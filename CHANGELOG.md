@@ -1,3 +1,9 @@
+## 0.8.2qk — Working station docks
+
+- Visit Sentinel Anchorage in Meridian, Ember Quarry in Redwake, Verdant Reserve in Acheron and Crosswind Exchange in Helios Verge.
+- Career traffic lands, waits and departs from open bays. Each new port reserves a separate bay for the player.
+- The four station designs share freight containers and reuse existing ships and point-defence turrets. Every faction has two paint finishes.
+
 ## 0.8.2qj — Solo multiplayer launch
 
 - Play vs bots opens a private round without starting a network connection. Start round leads through the loadout and launches as soon as you confirm.

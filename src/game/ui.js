@@ -485,7 +485,7 @@ const radarWarpFraction = (fraction, combat, scan, scanDisplay = 0.7, combatDisp
     return scanDisplay + (fraction - scan) * ((1 - scanDisplay) / (1 - scan));
 };
 
-const GAME_VERSION = '0.8.2qj';
+const GAME_VERSION = '0.8.2qk';
 const shipRoleLabel = role => ({allrounder:'All-rounder',industrial:'Industrial freighter',interceptor:'Interceptor',fighter:'Fighter',bomber:'Bomber',transport:'Transport'}[role] ?? role);
 // Local art review flags. `dev-dock` opens any concourse directly and
 // `dev-ship` selects the initial hull, so visual checks do not require a
@@ -1204,7 +1204,7 @@ export class GameUI {
     }
     locationAssetUrls(locationId, shipId = this.save?.player?.shipId ?? 'wayfarer') {
         const location = LOCATIONS[locationId];
-        const art = ACTIVE_DOCK_ART_BY_LOCATION[locationId];
+        const art = ACTIVE_DOCK_ART_BY_LOCATION[LOCATIONS[locationId]?.dockArt ?? locationId];
         if (!location || !art)
             return [];
         const urls = [art.concourse];
@@ -1236,7 +1236,7 @@ export class GameUI {
         // approach/hyperdrive. Do not create another WebGL context or render
         // a hidden film while the pilot is flying.
         if (LOCATIONS[locationId]?.kind === 'station' && this.concourseShip?.paused && !this.concourseShip.transit)
-            void this.concourseShip.prepareStation(locationId).catch(() => {});
+            void this.concourseShip.prepareStation(locationId,this.save?.world.seed).catch(() => {});
         return this.preloadLocationAssets(locationId, { slot: 'location-next', priority: 'low', shipId });
     }
     preloadSessionAssets(save, { priority = 'high', includeLocation = true } = {}) {
@@ -2366,7 +2366,7 @@ export class GameUI {
             if(generation!==this.concourseGeneration||!host.isConnected)return;
             this.concourseShip??=new ConcourseShip();this.concourseShip.flightPresentation=this.actions?.flightPresentation?.();this.concourseShip.onAnimationSound=this.actions?.cinematicSound;this.concourseShip.soundEnvironment=LOCATIONS[this.dockLocation].kind;this.concourseShip.waitingArrival=Boolean(arrival);this.concourseShip.attach(host,button);
             const player=this.save.player,id=this.getVesperShipId();
-            const options={paint:player.shipPaints?.[id]??'original',fit:player.outfitting?.loadouts?.[id],fleet:player.droneFleet};
+            const options={paint:player.shipPaints?.[id]??'original',fit:player.outfitting?.loadouts?.[id],fleet:player.droneFleet,worldSeed:this.save.world.seed};
             const ready=await settleWarmupPromise(this.concourseShip.configure(id,SHIPS[id].variant,options,this.dockLocation),false,15000);
             resolveModel?.(ready);
             if(generation!==this.concourseGeneration||!host.isConnected)return;
@@ -4525,7 +4525,7 @@ export class GameUI {
             : screen === 'market'
                 ? t('{name} market', { name: location.name })
                 : location.name;
-        const art = ACTIVE_DOCK_ART_BY_LOCATION[locationId];
+        const art = ACTIVE_DOCK_ART_BY_LOCATION[location.dockArt ?? locationId];
         if (art) {
             const source = VESPER_HOVER_PREVIEW && locationId === 'vesper' && screen === 'concourse'
                 ? './art/locations/simplified/vesper-preview.webp'

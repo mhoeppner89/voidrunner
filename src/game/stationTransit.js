@@ -6,9 +6,13 @@ import {playerBerth} from './playerDocking.js';
 import {stationModelOffsetZ,stationVisualSurfaceRadius} from './stationTraffic.js';
 import {STATION_DOCKS} from './stationDocks.js';
 import {addStationOccupants} from './stationOccupants.js';
+import {addStationDressing,stationFinishIndex} from './stationDressing.js';
+import {stationModelPath} from './stationTemplates.js';
 import {freezeStaticTransforms} from './renderWork.js';
 import {applySpaceLighting} from './spaceLighting.js';
 import {stationYaw,stationRotatePoint} from './stationOrientation.js';
+import {GLB_SHIP_CONFIG,npcShipScaleForVariant} from './render.js';
+import {applyShipLivery} from './shipLivery.js';
 
 export const STATION_TRANSIT_DURATION={entry:4200,exit:3600};
 const ease=t=>t*t*(3-2*t),forward=new THREE.Vector3(0,0,-1);
@@ -27,12 +31,43 @@ export class StationTransit {
   const sky=new THREE.Mesh(this.geometry,this.background);sky.frustumCulled=false;sky.renderOrder=-100;this.scene.add(sky);
   this.moon=new THREE.Mesh(new THREE.SphereGeometry(73.8,40,24),new THREE.MeshStandardMaterial({color:0x343947,roughness:1,metalness:0}));this.moon.position.set(0,0,-75.15);this.moon.visible=false;this.scene.add(this.moon);
  }
- prepare(id){
-  if(this.id===id)return this.ready;
-  this.id=id;const generation=this.generation=(this.generation??0)+1;
-  this.ready=loadGlb(`assets/models/stations/${id}.glb`).then(async model=>{
+ async prepareTraffic(id, roster = [], cancelled = () => false){
+  this.clearTraffic();
+  if(!roster.length)return;
+  const location=LOCATIONS[id],scale=18/stationVisualSurfaceRadius(id);
+  const group=new THREE.Group();group.name='berthed career traffic';
+  const results=await Promise.allSettled(roster.map(async actor=>{
+   const config=GLB_SHIP_CONFIG[actor.variant];
+   if(!config?.file)return;
+   const ship=await loadGlb(`assets/models/ships/${config.file}`);
+   if(cancelled()||this.disposed){disposeObject(ship);return;}
+   applyShipLivery(ship,actor.faction,actor.variant);
+   ship.rotation.y=config.yaw;
+   ship.scale.setScalar(config.scale*npcShipScaleForVariant(actor.variant)*(config.baseScale??1));
+   const pivot=new THREE.Group();pivot.add(ship);group.add(pivot);
+   pivot.position.fromArray(actor.position).sub(new THREE.Vector3().fromArray(location.position)).multiplyScalar(scale);
+   pivot.quaternion.fromArray(actor.rotation);pivot.scale.setScalar(scale);
+   ship.traverse(node=>{if(node.isMesh)this.patchMaterial?.(node.material);});
+  }));
+  if(cancelled()||this.disposed){disposeObject(group);return;}
+  if(results.some(result=>result.status==='rejected'))console.warn('Some parked traffic could not be drawn for the station transit.');
+  this.traffic=group;this.scene.add(group);
+ }
+ clearTraffic(){
+  if(!this.traffic)return;
+  this.traffic.removeFromParent();disposeObject(this.traffic);this.traffic=undefined;
+ }
+ prepare(id,worldSeed){
+  const location=LOCATIONS[id];
+  const finish=location?.stationTemplate ? stationFinishIndex(id,worldSeed) : 0;
+  if(this.id===id&&this.finish===finish)return this.ready;
+  this.id=id;this.finish=finish;const generation=this.generation=(this.generation??0)+1;
+  this.ready=loadGlb(stationModelPath(id,location?.stationTemplate)).then(async model=>{
    if(this.disposed||generation!==this.generation){disposeObject(model);return false;}
-   try{await addStationOccupants(model,id,undefined,hull=>this.occupantScale?.(id,hull));}
+   try{
+    if(location?.stationTemplate)addStationDressing(model,location.faction,finish,finish);
+    else await addStationOccupants(model,id,undefined,hull=>this.occupantScale?.(id,hull));
+   }
    catch(error){disposeObject(model);throw error;}
    if(this.disposed||generation!==this.generation){disposeObject(model);return false;}
    if(this.model){this.scene.remove(this.model);disposeObject(this.model);}
@@ -78,6 +113,6 @@ export class StationTransit {
   this.engineLight.position.copy(this.point).addScaledVector(this.out,(entry?1:-1)*this.shipLength*.4);this.engineLight.position.y+=this.shipHeight*.5;
   return {x:this.point.x,y:this.point.y,z:this.point.z,pitch:this.euler.x,yaw:this.euler.y,roll:this.euler.z,scale:this.shipScale,thrust:entry?.22+.25*(1-q):.5+q*.5,fade:Math.max(0,Math.min(1,t/.09,(1-t)/.12))};
  }
- release(){this.scene.environment=null;}
+ release(){this.scene.environment=null;this.clearTraffic();}
  dispose(){if(this.disposed)return;this.disposed=true;this.generation=(this.generation??0)+1;this.release();if(this.model)disposeObject(this.model);this.geometry.dispose();this.background.dispose();this.moon.geometry.dispose();this.moon.material.dispose();}
 }

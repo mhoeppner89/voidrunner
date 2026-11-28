@@ -33,7 +33,7 @@ import { ARRIVAL_DROP_SECONDS, DEPLOYMENT_SECONDS } from './jumpArrival.js';
 import { nearestPlayerBerth, playerBerth, playerBerths, setPlayerBerthResolver, preparePlayerLaunch, stepPlayerDocking } from './playerDocking.js';
 import {fittedPlayerBerths,fitSessionPlayerBerths} from './shipLanding.js';
 setPlayerBerthResolver(fitSessionPlayerBerths);
-import { stationApproach, reserveStationDock, stationVisualSurfaceRadius, stationSurfaceDistance } from './stationTraffic.js';
+import { stationApproach, reserveStationDock, stationTrafficBerthCount, stationVisualSurfaceRadius, stationSurfaceDistance } from './stationTraffic.js';
 import { capitalCollisionVariant, SHIP_COLLIDERS, PLAYER_CONTACT_SCALE, segmentShipColliderHit, shipVsStation, shipVsSphere, shipVsObstacle, shipVsShip } from './shipCollision.js';
 import { addOrderedObstacle, removeObstacleFromCell, addObstacleToSegmentGrid, indexObstacleCells, visitObstacleCells } from './obstacleQueries.js';
 import { segmentMeshHit } from './meshQueries.js';
@@ -1310,6 +1310,7 @@ export class GameSession {
     scanCooldown = 0;
     encounterCounter = 0;
     stationTrafficCounter = 0;
+    stationTrafficVisits = new Map();
     nextCapitalTrafficCheckAt = 0;
     capitalSpawnedHomes = new Set();
     // The last moment the player ran the mining/salvage beam, so opportunist
@@ -12420,8 +12421,15 @@ export class GameSession {
             // "Near" means within STATION_TRAFFIC_RANGE of the dock's approach
             // sphere (not the planet centre), so the lanes fill around planets
             // too, not just the small stations.
-            if (player.distanceTo(vec(location.position)) - clearance > STATION_TRAFFIC_RANGE)
+            const distance = player.distanceTo(vec(location.position));
+            if (distance - clearance > STATION_TRAFFIC_RANGE) {
+                if (location.stationTemplate) this.stationTrafficVisits.delete(id);
                 continue;
+            }
+            if (location.stationTemplate) {
+                this.updateTemplateTraffic(location, distance);
+                continue;
+            }
             const existing = this.ships.filter((ship) => ship.hull > 0 && ship.stationTraffic === id).length;
             if (existing >= STATION_TRAFFIC_TARGET)
                 continue;
@@ -12459,6 +12467,53 @@ export class GameSession {
                 reserveStationDock(this,ship,id,true);
             if(ship.frigateEncounterId)return;
         }
+    }
+    updateTemplateTraffic(location, distance) {
+        const {id, faction, dockRadius, radius, trafficHulls} = location;
+        const previous = this.stationTrafficVisits.get(id);
+        const now = this.save.world.time;
+        if (previous?.next > now) return;
+        if (this.renderer && !this.renderer.stationColliders?.has(id)) {
+            if (!this.renderer.stationModelLoads?.has(id)) void this.renderer.ensureStationModels?.(location.systemId, id);
+            return;
+        }
+        const bays = stationTrafficBerthCount(id);
+        const traffic = this.ships.filter(ship => ship.hull > 0 && !ship.hostile && !ship.captured && !ship.poweredDown && ship.stationTraffic === id
+            && (ship.stationDock || tupleDistanceSq(ship.position, location.position) < (dockRadius + 800) ** 2));
+        if (traffic.length >= Math.min(STATION_TRAFFIC_TARGET, bays + 1)) {
+            this.stationTrafficVisits.set(id, {next: now + 5});
+            return;
+        }
+        const rng = seededRandom(`${this.save.world.seed}:station-traffic:${id}:${++this.stationTrafficCounter}`);
+        const gate = stationApproach(id);
+        const origin = new THREE.Vector3().fromArray(location.position);
+        const arrival = new THREE.Vector3().fromArray(gate);
+        const outward = arrival.clone().sub(origin).normalize();
+        const side = new THREE.Vector3().crossVectors(outward, UP);
+        arrival.addScaledVector(outward, randomBetween(rng, 470, 680))
+            .addScaledVector(side, randomBetween(rng, -240, 240));
+        if (arrival.distanceToSquared(vec(this.save.player.position)) < 500 ** 2) arrival.addScaledVector(outward, 550);
+        const homeFaction = faction === 'pirates' || faction === 'alliance' && (this.save.player.reputation.alliance ?? 0) <= -30
+            ? 'independents' : faction;
+        const seedCount = !previous && !traffic.length && distance > radius * 1.65
+            ? (bays >= 3 ? 1 + Number(rng() < .65) : 1) : 0;
+        for (let i = 0; i < Math.max(1, seedCount); i++) {
+            const ship = this.spawnShip('trader', arrival.toArray(), undefined, undefined, undefined, {
+                faction: homeFaction, hullId: trafficHulls[Math.floor(rng() * trafficHulls.length)],
+                guild: faction === 'pirates' ? 'mining' : undefined,
+            });
+            ship.stationTraffic = id;
+            ship.stationTrafficLane = Math.floor(rng() * bays);
+            ship.task.origin = id;
+            ship.task.port = id;
+            ship.destination = gate;
+            if (i >= seedCount || !reserveStationDock(this, ship, id, true)) {
+                const inbound = new THREE.Vector3().fromArray(gate).sub(arrival).normalize();
+                ship.rotation = quatTuple(new THREE.Quaternion().setFromUnitVectors(FORWARD, inbound));
+                ship.velocity = tuple(inbound.multiplyScalar(12));
+            }
+        }
+        this.stationTrafficVisits.set(id, {next: now + randomBetween(rng, 16, 29)});
     }
     // Mission hostiles start where the pilot can see them. Keep the chosen
     // point when it is clear of rock and wreckage and in line of sight from
@@ -13236,7 +13291,11 @@ export class GameSession {
         const extents=this.playerHullExtents(),height=extents[1];
         const berths=fittedPlayerBerths(id,playerShipVariant(this.save.player.shipId),this.renderer?.stationColliders?.get(id));
         const berth=berths.find(b=>b.padIndex===(this.save.player.stationPadIndex??0))??berths[0]??playerBerth(id,height);
-        return {berth,height,extents};
+        const traffic = LOCATIONS[id]?.stationTemplate && this.ships?.filter(ship =>
+            ship.hull > 0 && ship.stationDock?.id === id && ship.stationDock.phase === 'docked').map(ship => ({
+            variant: ship.variant, faction: ship.faction, position: [...ship.position], rotation: [...ship.rotation],
+        }));
+        return {berth,height,extents,worldSeed:this.save.world.seed,traffic};
     }
     updateStationLandingGuidance() {
         const player=this.save.player,id=player.currentTargetId,location=LOCATIONS[id];

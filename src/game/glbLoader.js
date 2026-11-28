@@ -310,6 +310,7 @@ export async function buildGlbScene(arrayBuffer, imageBatch, { omitDetailMaps = 
         const node = json.nodes[nodeIndex];
         const object = new THREE.Group();
         object.name = node.name ?? '';
+        if (/^socket_(cargo|turret)_/.test(object.name)) object.userData.stationProp = node.extras;
         if (node.matrix) {
             object.matrix.fromArray(node.matrix);
             object.matrixAutoUpdate = false;

@@ -3,13 +3,15 @@ import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import {stationModelOffsetZ,stationVisualSurfaceRadius} from '../../src/game/stationTraffic.js';
 import {stationYaw,stationRotatePoint} from '../../src/game/stationOrientation.js';
+import {LOCATIONS} from '../../src/game/data.js';
+import {stationModelPath} from '../../src/game/stationTemplates.js';
 
 // Geometry-only GLB reader: test the shipping vertices and node transforms,
 // without a browser/image decoder or an invented collision proxy.
 // `authored: true` keeps the authoring frame (no system yaw): assertions
 // written in source coordinates sample the right places on every station.
 export function stationModel(id, {authored = false} = {}) {
-    const b=fs.readFileSync(new URL(`../../assets/models/stations/${id}.glb`,import.meta.url));
+    const b=fs.readFileSync(new URL(`../../${stationModelPath(id,LOCATIONS[id]?.stationTemplate)}`,import.meta.url));
     const jsonLength=b.readUInt32LE(12), gltf=JSON.parse(b.toString('utf8',20,20+jsonLength));
     const binary=20+jsonLength+8;
     function attribute(index,size) {
@@ -24,12 +26,16 @@ export function stationModel(id, {authored = false} = {}) {
     }
     const nodes=gltf.nodes.map(node=>{
         const group=new THREE.Group();
+        group.name=node.name??'';
+        if(/^socket_(cargo|turret)_/.test(group.name))group.userData.stationProp=node.extras;
         if(node.matrix){group.matrix.fromArray(node.matrix);group.matrixAutoUpdate=false;}
         else {if(node.translation)group.position.fromArray(node.translation);if(node.rotation)group.quaternion.fromArray(node.rotation);if(node.scale)group.scale.fromArray(node.scale);}
         if(node.mesh!==undefined) for(const p of gltf.meshes[node.mesh].primitives) {
             assert.equal(p.mode??4,4);
             const geo=new THREE.BufferGeometry();geo.setAttribute('position',attribute(p.attributes.POSITION,3));if(p.indices!==undefined)geo.setIndex(attribute(p.indices,1));
-            group.add(new THREE.Mesh(geo,new THREE.MeshBasicMaterial()));
+            const material=new THREE.MeshBasicMaterial();
+            material.name=gltf.materials?.[p.material]?.name??'';
+            group.add(new THREE.Mesh(geo,material));
         }
         return group;
     });

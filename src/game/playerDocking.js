@@ -10,13 +10,13 @@ export const LANDING_ASSIST_SECONDS = 1.25;
 // marked spot out of the NPC lane and use a separate approach vector.
 export function playerBerths(id, height = 2) {
     const spec = STATION_DOCKS[id], location = LOCATIONS[id];
-    if (!spec || !location) return [];
-    const scale = location.radius * (id === 'blackglass' ? .2 : .95) / spec.radius;
+    if (!location) return [];
+    const scale = location.radius * (id === 'blackglass' ? .2 : .95) / (spec?.radius ?? 100);
     return stationPlayerBerths(id, height).map((berth, padIndex) => {
-        const padSpec = (spec.playerPads ?? spec.lanes)[padIndex];
+        const padSpec = (spec?.playerPads ?? spec?.lanes)?.[padIndex];
         berth.id = id;
         berth.height = height;
-        berth.captureRadius = Math.max(18, padSpec[3] * scale * .55);
+        berth.captureRadius = Math.max(18, (berth.width ?? padSpec[3] * scale) * .55);
         // The marking sits on the authored deck, below ship-center height.
         berth.surface = [berth.pad[0], berth.pad[1] - height, berth.pad[2]];
         berth.corridorRadius = Math.max(berth.captureRadius * 1.2, height * 3, 16);

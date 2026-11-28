@@ -44,6 +44,8 @@ import {fieldModelURL,fetchModelBytes,modelNetworkBusy} from './modelDelivery.js
 import { loadGlb,modelLoaderBusy } from './glbLoader.js';
 import { paintShipMaterial, shipPaintFrames } from './shipLivery.js';
 import { addStationOccupants, STATION_OCCUPANTS } from './stationOccupants.js';
+import { addStationDressing, stationFinishIndex } from './stationDressing.js';
+import { stationModelPath } from './stationTemplates.js';
 import { addStationActivity, updateStationActivity } from './stationActivity.js';
 import { playerBerth } from './playerDocking.js';
 import { buildStationColliderAsync } from './stationCollision.js';
@@ -261,7 +263,8 @@ const ENGINE_FLARE_BURNING_BOOST = 1.45;
 // Distance from the camera at which an NPC's hull model starts downloading.
 const STATION_ASSET_IDS = ['helix', 'rook', 'cairn', 'argent', 'gatehouse-twelve',
     'blackglass', 'cinder', 'torchwell', 'nacre', 'shepherd',
-    'haven', 'league-yard', 'cinderfall'];
+    'haven', 'league-yard', 'cinderfall',
+    ...Object.values(LOCATIONS).filter(location => location.stationTemplate).map(location => location.id)];
 const GLB_FETCH_FIGHTER = 2500, GLB_FETCH_CAPITAL = 6000;
 export class SpaceRenderer {
     container;
@@ -414,6 +417,7 @@ export class SpaceRenderer {
     }
     *buildScene(container, seed, asteroids, graveyard, wreckNodes, quality, systemId = 'helios-verge', regionalFields = new Map(), initialShipVariants = []) {
         this.container = container;
+        this.worldSeed = seed;
         this.asteroids = asteroids;
         this.regionalFields = regionalFields;
         this.qualityMode = quality;
@@ -1566,8 +1570,13 @@ export class SpaceRenderer {
             const root = this.locationMeshes.get(id);
             if (!root) continue;
             const loadStationAsset = url => loadGlb(url, undefined, { omitDetailMaps: this.isIOS });
-            const pending = loadStationAsset(`assets/models/stations/${id}.glb`).then(async model => {
+            const location = LOCATIONS[id];
+            const pending = loadStationAsset(stationModelPath(id, location.stationTemplate)).then(async model => {
                 if (this.disposed) { this.disposeObject(model); return; }
+                if (location.stationTemplate) {
+                    const finish = stationFinishIndex(id, this.worldSeed);
+                    addStationDressing(model, location.faction, finish, finish);
+                }
                 // Use the exact rendered transform for physical surfaces.
                 // Build before adding parked ships and decorative activity.
                 model.scale.setScalar(LOCATIONS[id].radius * (id === 'blackglass' ? .2 : .95) / 100);
@@ -1575,7 +1584,7 @@ export class SpaceRenderer {
                 model.rotation.y = stationYaw(id);
                 const collider = await buildStationColliderAsync(model, LOCATIONS[id].position, {shouldCancel: () => this.disposed});
                 if (!collider) { this.disposeObject(model); return; }
-                try { await addStationOccupants(model, id, loadStationAsset, hull => stationOccupantScale(id,hull)); }
+                try { if (!location.stationTemplate) await addStationOccupants(model, id, loadStationAsset, hull => stationOccupantScale(id,hull)); }
                 catch (error) { console.warn(`Station ${id} dock occupants unavailable.`, error); }
                 if (this.disposed) { this.disposeObject(model); return; }
                 // Traffic shares bays with authored parked ships. Save their

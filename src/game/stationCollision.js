@@ -6,6 +6,7 @@ function* stationColliderBuild(model, origin) {
     model.updateMatrixWorld(true);
     const triangles = [];
     const point = new THREE.Vector3();
+    const instanceMatrix = new THREE.Matrix4();
     const meshes = [];
     model.traverse(mesh => { if (mesh.isMesh && mesh.visible) meshes.push(mesh); });
     for (const mesh of meshes) {
@@ -13,12 +14,20 @@ function* stationColliderBuild(model, origin) {
         if (!positions) continue;
         const indices = mesh.geometry.index;
         const count = indices?.count ?? positions.count;
-        for (let i = 0; i + 2 < count; i += 3) {
-            for (let j = 0; j < 3; j++) {
-                point.fromBufferAttribute(positions, indices ? indices.getX(i + j) : i + j).applyMatrix4(mesh.matrixWorld);
-                triangles.push(point.x, point.y, point.z);
+        for (let instance = 0; instance < (mesh.isInstancedMesh ? mesh.count : 1); instance++) {
+            let transform = mesh.matrixWorld;
+            if (mesh.isInstancedMesh) {
+                mesh.getMatrixAt(instance, instanceMatrix);
+                transform = instanceMatrix.premultiply(mesh.matrixWorld);
             }
-            if (i % 3072 === 3069) yield;
+            for (let i = 0; i + 2 < count; i += 3) {
+                for (let j = 0; j < 3; j++) {
+                    point.fromBufferAttribute(positions, indices ? indices.getX(i + j) : i + j).applyMatrix4(transform);
+                    triangles.push(point.x, point.y, point.z);
+                }
+                if (i % 3072 === 3069) yield;
+            }
+            if (mesh.isInstancedMesh) yield;
         }
     }
     const vertices = new Float64Array(triangles);

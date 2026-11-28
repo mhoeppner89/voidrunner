@@ -4,6 +4,7 @@ export const STATION_YAW_DEGREES = Object.freeze({
     helix:355, rook:203, haven:129, 'league-yard':253, cinderfall:325,
     cairn:135, argent:214, 'gatehouse-twelve':54, blackglass:88,
     cinder:320, torchwell:229, nacre:317, shepherd:172,
+    'sentinel-anchorage':134, 'ember-quarry':244, 'verdant-reserve':115, 'crosswind-exchange':228,
 });
 export const stationYaw = id => (STATION_YAW_DEGREES[id] ?? 0) * Math.PI / 180;
 // Cold-path transform of a point about the location anchor. Inverse is used

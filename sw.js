@@ -2,7 +2,7 @@
 // and any future code-split modules enter this cache when the app requests
 // them, instead of blocking the first service-worker install on every asset
 // in the game.
-const CACHE = 'voidrunner-v722-jump-arrivals';
+const CACHE = 'voidrunner-v729-station-traffic';
 
 // Static title imports and the first room for an offline return. Flight code
 // and optional models enter the release cache when a session requests them.
@@ -21,6 +21,8 @@ const CORE_ASSETS = [
   './src/game/controllerUi.js',
   './src/game/retroDisplay.js',
   './src/game/stationOrientation.js',
+  './src/game/genericStationPorts.js',
+  './src/game/stationTemplates.js',
   './src/game/interfaceTerms.js',
   './src/game/transitAudio.js',
   './assets/fonts/void-vga.ttf',

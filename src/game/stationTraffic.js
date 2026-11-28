@@ -2,6 +2,27 @@ import * as THREE from 'three';
 import { LOCATIONS } from './data.js';
 import { STATION_DOCKS } from './stationDocks.js';
 import {stationYaw,stationRotatePoint} from './stationOrientation.js';
+import { STATION_TEMPLATES } from './stationTemplates.js';
+
+const templateFor = id => STATION_TEMPLATES[LOCATIONS[id]?.stationTemplate];
+export function stationTrafficBerthCount(id) {
+    const template = templateFor(id);
+    return template ? template.bays.length - 1 : STATION_DOCKS[id]?.lanes.length ?? 0;
+}
+
+function templateBerth(id, bay, height) {
+    const origin = LOCATIONS[id].position;
+    const radius = stationVisualSurfaceRadius(id);
+    const scale = radius / 100;
+    const pad = bay.position.map((n, axis) => origin[axis] + scale * (n - bay.outward[axis] * bay.depth * .57));
+    pad[1] += height + 1.75;
+    const relative = pad.map((n, axis) => n - origin[axis]);
+    const along = relative.reduce((sum, n, axis) => sum + n * bay.outward[axis], 0);
+    const sideSquared = relative.reduce((sum, n, axis) => sum + (n - along * bay.outward[axis]) ** 2, 0);
+    const reach = Math.sqrt((radius * 1.15 + 120) ** 2 - sideSquared) - along;
+    const gate = pad.map((n, axis) => n + bay.outward[axis] * reach);
+    return worldBerth(id, { pad, gate, width: bay.width * scale });
+}
 
 // Station GLBs are normalized to a 100-unit source radius before the root is
 // scaled. Keep guidance thresholds on the same visible hull edge as the model.
@@ -86,13 +107,18 @@ function worldBerth(id,berth) {
     return {id,...berth};
 }
 export function stationBerth(id, lane = 0, height = 2) {
+    const bays = templateFor(id)?.bays;
+    if (bays) return bays[lane + 1] && templateBerth(id, bays[lane + 1], height);
     const spec = STATION_DOCKS[id];
     return berthFromSpec(id, spec?.lanes[lane], height, 'npc');
 }
 export function stationPlayerBerths(id, height = 2) {
     const spec = STATION_DOCKS[id];
-    return (spec?.playerPads ?? spec?.lanes ?? []).map((padSpec, padIndex) => ({
-        ...berthFromSpec(id, padSpec, height, true),
+    const bays = templateFor(id)?.bays;
+    const berths = bays ? [templateBerth(id, bays[0], height)]
+        : (spec?.playerPads ?? spec?.lanes ?? []).map(pad => berthFromSpec(id, pad, height, true));
+    return berths.map((berth, padIndex) => ({
+        ...berth,
         padIndex,
         padId: `${id}-pad-${String(padIndex + 1).padStart(2, '0')}`,
         label: `PAD ${String(padIndex + 1).padStart(2, '0')}`,
@@ -100,7 +126,7 @@ export function stationPlayerBerths(id, height = 2) {
 }
 const approaches = new Map();
 export function stationApproach(id) {
-    if (!STATION_DOCKS[id]) return undefined;
+    if (!stationTrafficBerthCount(id)) return undefined;
     if (!approaches.has(id)) approaches.set(id,stationBerth(id).gate);
     return approaches.get(id);
 }
@@ -115,30 +141,64 @@ function sharedEntryBusy(session,id,ship){
     return false;
 }
 export function reserveStationDock(session,ship,id,departing=false) {
-    const spec=STATION_DOCKS[id];
-    if(!spec || ship.capitalClass || ship.hostile || ship.captured || ship.poweredDown)return false;
+    const count=stationTrafficBerthCount(id);
+    const template=templateFor(id);
+    if(!count || ship.capitalClass || ship.hostile || ship.captured || ship.poweredDown)return false;
     // Wait for the actual model/parked bounds before assigning a live route.
     if(session.renderer?.stationModelLoads && !session.renderer.stationColliders?.has(id)){ship.stationQueue=id;return false;}
     if(!departing&&sharedEntryBusy(session,id,ship)){ship.stationQueue=id;return false;}
     const hull=session.npcHullExtents(ship);
     let lane=-1,berth;
-    for(let i=0;i<spec.lanes.length;i++) {
+    for(let offset=0;offset<count;offset++) {
+        const i=((ship.stationTrafficLane ?? 0) + offset) % count;
         if(session.stationLandingBerth?.id===id&&session.stationLandingBerth.sharedNpcLaneIndex===i
             ||session.departureClearance?.id===id&&session.departureClearance.sharedNpcLaneIndex===i)continue;
         if(session.ships.some(s=>s!==ship&&s.hull>0&&s.stationDock?.id===id&&s.stationDock.lane===i))continue;
         const candidate=stationBerth(id,i,hull[1]);
-        if(!clearParkedBerth(candidate,hull,session.renderer?.stationDockObstacles?.get(id)))continue;
+        if(template ? hull[0]*2+6>candidate.width : !clearParkedBerth(candidate,hull,session.renderer?.stationDockObstacles?.get(id)))continue;
         lane=i;berth=candidate;break;
     }
     if(lane<0){ship.stationQueue=id;return false;}
     delete ship.stationQueue;
     ship.stationDock={id,lane,...berth,phase:departing?'docked':'align',elapsed:0};
+    if(template) {
+        // Readable loading pauses vary by ship and arrival time, with enough
+        // open berths for other traffic to keep moving.
+        const time=session.save.world.time;
+        ship.stationDock.stay=23 + (Math.floor(time * 37 + lane * 29) % 53);
+        if(!departing) ship.stationDock.approach=exteriorApproach(ship.position,berth.gate,LOCATIONS[id].position,stationVisualSurfaceRadius(id));
+    }
     if(departing) {
         for(let i=0;i<3;i++){ship.position[i]=berth.pad[i];ship.velocity[i]=0;}
-        ship.rotation.splice(0,4,0,Math.sin(stationYaw(id)/2),0,Math.cos(stationYaw(id)/2));
-        ship.stationDock.until=session.save.world.time+6;
+        if(template) {
+            ship.jumpArrivalAt=undefined;
+            rotateTowardBerth(ship,berth);
+        }
+        else ship.rotation.splice(0,4,0,Math.sin(stationYaw(id)/2),0,Math.cos(stationYaw(id)/2));
+        ship.stationDock.until=session.save.world.time+(template?ship.stationDock.stay:6);
     }
     return true;
+}
+
+// Cross between approach gates outside the station instead of drawing a
+// straight line through the hub for a bay on the opposite side.
+function exteriorApproach(position, gate, center, radius) {
+    const origin = new THREE.Vector3().fromArray(center);
+    const from = new THREE.Vector3().fromArray(position).sub(origin).normalize();
+    const to = new THREE.Vector3().fromArray(gate).sub(origin).normalize();
+    const angle = from.angleTo(to);
+    if (angle < .27) return [];
+    const outside = radius * 1.15 + 120;
+    const rotation = new THREE.Quaternion().setFromUnitVectors(from, to);
+    const angleStep = Math.ceil(angle / (Math.PI / 7));
+    const waypoints = [];
+    const q = new THREE.Quaternion();
+    // The last point is the exact gate, added by the regular inbound leg.
+    for (let step=0; step<angleStep; step++) {
+        q.identity().slerp(rotation, step / angleStep);
+        waypoints.push(from.clone().applyQuaternion(q).multiplyScalar(outside).add(origin).toArray());
+    }
+    return waypoints;
 }
 
 export function clearParkedBerth(berth,hull,obstacles=[]) {
@@ -162,6 +222,15 @@ export function clearParkedBerth(berth,hull,obstacles=[]) {
 }
 const rotation=new THREE.Quaternion(),goal=new THREE.Quaternion(),direction=new THREE.Vector3();
 const forward=new THREE.Vector3(0,0,-1);
+function rotateTowardBerth(ship, berth) {
+    direction.set(berth.pad[0]-berth.gate[0],berth.pad[1]-berth.gate[1],berth.pad[2]-berth.gate[2]).normalize();
+    goal.setFromUnitVectors(forward,direction).toArray(ship.rotation);
+}
+function nextInbound(ship) {
+    const dock=ship.stationDock;
+    const point=dock.approach?.shift()??dock.gate;
+    segment(ship,'inbound',point,Math.max(3,Math.hypot(...point.map((x,i)=>x-ship.position[i]))/(dock.approach?56:15)));
+}
 function segment(ship,phase,to,duration,via) {
     const dock=ship.stationDock;
     dock.phase=phase;dock.from=[...ship.position];dock.to=to;dock.elapsed=0;dock.duration=duration;
@@ -194,9 +263,10 @@ export function updateStationDock(session,ship,dt) {
     // Emergency departure stays in the clear lane before combat takes over.
     if(ship.hostile && d.phase==='docked')d.until=0;
     if(d.phase==='align') {
-        segment(ship,'inbound',d.gate,Math.max(3,Math.hypot(...d.gate.map((x,i)=>x-ship.position[i]))/15));
+        nextInbound(ship);
     }
     if(d.phase==='inbound' && move(ship,dt)) {
+        if(d.to!==d.gate){nextInbound(ship);return true;}
         // Finish heading alignment outside the hull before entering the door.
         d.phase='orient';ship.velocity.fill(0);
     } else if(d.phase==='orient') {
@@ -206,7 +276,7 @@ export function updateStationDock(session,ship,dt) {
         if(rotation.angleTo(goal)<1e-5)segment(ship,'landing',d.pad,Math.max(8,Math.hypot(...d.pad.map((x,i)=>x-ship.position[i]))/18),d.throat);
         return true;
     } else if(d.phase==='landing' && move(ship,dt)) {
-        d.phase='docked';d.until=session.save.world.time+8;
+        d.phase='docked';d.until=session.save.world.time+(d.stay??8);
         ship.velocity.fill(0);
     } else if(d.phase==='docked') {
         ship.velocity.fill(0);

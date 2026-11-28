@@ -2,6 +2,7 @@ export {GUILD_FACTIONS} from './factions.js';
 import { STATION_DOCKS } from './stationDocks.js';
 import {LEAGUE_HULLS} from './leagueContent.js';
 import { GALAXY_LOCATIONS } from './galaxyContent.js';
+import { GENERIC_STATION_PORTS } from './genericStationPorts.js';
 import { JUMP_ROUTES, SYSTEMS, systemHops } from './galaxy.js';
 import {careerRegion} from './careerDanger.js';
 
@@ -357,7 +358,7 @@ for (const route of JUMP_ROUTES) {
 }
 
 export const LOCATIONS = Object.freeze(Object.fromEntries(Object.entries({
-    ...HELIOS_WITH_SYSTEM, ...GALAXY_LOCATIONS, ...jumpPointLocations,
+    ...HELIOS_WITH_SYSTEM, ...GALAXY_LOCATIONS, ...GENERIC_STATION_PORTS, ...jumpPointLocations,
 }).map(([id,location])=>[id,{...location,
     security:careerRegion(location.systemId,id),
     encounterRate:careerRegion(location.systemId,id).jumpChance,
@@ -729,6 +730,7 @@ export const LOCATION_ORDER = Object.freeze([
     'meridian-prime', 'argent', 'gatehouse-twelve', 'foundry-lanes',
     'blackglass', 'cinder', 'torchwell', 'redwake-belt',
     'nacre', 'boreal', 'shepherd', 'pale-rings',
+    ...Object.keys(GENERIC_STATION_PORTS),
 ]);
 export const SYSTEM_MAP_EXTENT = 256000;
 export const ROUTE_DISTANCE_SCALE = 480;

@@ -2288,3 +2288,24 @@ Download/startup optimization: cold Pixel 7 measurements found unused capital hu
 - Ships arriving in view use a short inbound streak and flash at their existing spawn point. Career traffic and pursuers, Arena reinforcements, Spectator fleets and multiplayer pilots use the same effect. Carrier bays, station departures and race grids keep their physical launch paths.
 - Practice and multiplayer pilots spend two seconds in hyperdrive before controls resume. Arena Run uses the final two seconds of its existing countdown. The multiplayer host reserves each spawn point, holds the opening clock, and keeps jumping pilots out of collision and weapons checks until arrival. Relaunches use the same protected entry while the round continues.
 - All 1,796 automated checks and the packed build passed. Verified the cockpit, traffic and Spectator views on desktop Chromium, Android Chrome and iPhone WebKit. A linked desktop-to-iPhone browser match verified the opening jump, phone controls, scoring, refit and relaunch, then a mixed human and bot rematch.
+
+## Generic station models
+
+- Astra 6.2 built the four station models in reference order. The naval fortress has four side bays and a drydock. The asteroid refinery has two ore-loading bays. The agricultural biosphere has four glazed cultivation pods and two freight bays. The trade port has six berths across three terminals.
+- The static GLBs are in `assets/models/stations/` and await location assignments. Editable Blender scenes, regeneration scripts and socket measurements are in the corresponding local `authoring/models/stations/generic-*/` folders.
+- Each model uses under 40,000 triangles and at most 16 material batches. Measured all 15 approach corridors against the loaded geometry and Voidrunner’s station collider. The four-model preview is in `output/generic-stations/station-lineup.jpg`.
+- The packaged Chromium checks passed for all four models, with 1,088 ship-clearance samples. The biosphere glass also passed on packaged WebKit. Cold first flight transferred 13.52 MB against the 18 MB budget.
+
+## Generic station scale and reference refinement
+
+- Astra 6.2 revised all four models. The trade port now has eight spokes, four terminal heads and construction-aligned plating. The fortress gained refit galleries and continuous hangar decks. The refinery gained a connected casting hall, quarry pockets and scale cues. The biosphere gained layered planting beds, pressure endcaps and more detailed freight locks.
+- `python3 tools/assets/normalize-station-templates.py` converts the four raw Blender exports to the 100-unit radius expected by the station renderer. It keeps the normalized socket dimensions and camera in each local model report. The scale checks use Rook, Torchwell, Shepherd and Helix as size references.
+- The final packaged sweep passed 259 ship-and-berth combinations and 31,598 hull poses. It used all 15 flyable hulls, representative traffic and Skidbladnir at the fortress drydock. The fortress ramps were leveled after the low approach exposed a lip.
+- The four packaged models rendered in Chromium, with the revised biosphere also checked in WebKit. Cold first flight transferred 13.59 MB against the 18 MB budget. The final previews are `output/generic-stations/station-lineup-revised.jpg`, `station-berth-scale.jpg` and `trade-port-panel-comparison.jpg`.
+
+## Working station docks
+
+- Installed the four templates as Sentinel Anchorage, Ember Quarry, Verdant Reserve and Crosswind Exchange. Each keeps one bay available for the player. Existing Career trade AI sends local traffic through separate bays and backs it out before turning. Docking films use the live roster of parked ships.
+- The station models carry sockets for shared freight containers and the fortress point-defence mounts. Both finishes for each faction use the same panel maps and change plate and trim colors and roughness. The Career seed keeps the paint consistent between flight and docking scenes.
+- Packaged Chromium verified occupied and empty berths, full launches and fresh arrivals at all four locations. iPhone-sized WebKit repeated the traffic check at Crosswind. The preview is `output/generic-stations/station-faction-finishes.jpg`.
+- A final Crosswind flyby with another navigation target selected verified that the port loads and traffic starts on approach. Cold first flight transferred 13.55 MB against the 18 MB budget.

@@ -13,6 +13,7 @@ import {ConcourseDeck,concourseGroundFade} from './concourseDeck.js';
 import {CONCOURSE_LAYOUTS} from './concourseLayouts.js';
 import {pixelRenderSize} from './retroDisplay.js';
 import {configureShaderDiagnostics,prepareRenderScene,warmRenderBuffers,waitForRenderWork} from './renderWork.js';
+import {LOCATIONS} from './data.js';
 
 // One bounded renderer, reused between dock screens, draws the owned hull,
 // exhaust, shadow and floor reflection over the painted plate.
@@ -38,7 +39,7 @@ export const CONCOURSE_STAGING=Object.freeze({
  boreal:staging('boreal',{key:0xa8c9ed,sky:0x426b9b,ground:0x213b62,rim:0x68acff,keyIntensity:2.4,fill:.7,rimIntensity:.7,environment:.85,reflection:.09,position:[-2,8,-5]}),
  shepherd:staging('shepherd',{key:0x9cbddd,sky:0x3d5479,ground:0x1b2b45,rim:0x6b91bf,keyIntensity:1.9,fill:.48,rimIntensity:.55,environment:.55,exposure:.98,reflection:.04}),
 });
-export const concourseLighting=id=>CONCOURSE_STAGING[id]??CONCOURSE_STAGING.helix;
+export const concourseLighting=id=>CONCOURSE_STAGING[LOCATIONS[id]?.dockArt??id]??CONCOURSE_STAGING.helix;
 const smooth=t=>t*t*(3-2*t);
 export function concoursePose(phase,t,time=0,path){
  t=THREE.MathUtils.clamp(t,0,1);
@@ -115,7 +116,7 @@ export class ConcourseShip {
  }
  async configure(shipId,variant,options,location){
   const locationChanged=this.location!==location;
-  this.setLocation(location);if(this.profile&&location&& !['vesper','azure','meridian-prime','boreal'].includes(location))void this.prepareStation(location).catch(()=>{});const key=JSON.stringify([shipId,options.paint,options.fit,options.fleet]);
+  this.setLocation(location);if(this.profile&&location&& !['vesper','azure','meridian-prime','boreal'].includes(location))void this.prepareStation(location,options.worldSeed).catch(()=>{});const key=JSON.stringify([shipId,options.paint,options.fit,options.fleet]);
   if(this.key===key){const ready=await this.ready;if(ready&&locationChanged&&!this.transit)return this.prepareDockScene();return ready;}
   this.key=key;const generation=++this.generation;this.host?.classList.remove('has-model');
   this.ready=(async()=>{
@@ -325,7 +326,7 @@ export class ConcourseShip {
    Object.assign(this.button.style,{left:`${left}px`,top:`${top}px`,width:`${width}px`,height:`${height}px`});
   }
  }
- prepareStation(location){this.stationView??=new StationTransit(stabilizeConcourseNormals,stationOccupantScale);return this.stationView.prepare(location);}
+ prepareStation(location,worldSeed){this.stationView??=new StationTransit(stabilizeConcourseNormals,stationOccupantScale);return this.stationView.prepare(location,worldSeed);}
  async playAtmosphere(host,direction,location,canStart,surface){return this.playExterior(host,direction,location,canStart,surface,false);}
  async playStation(host,direction,location,canStart,data){return this.playExterior(host,direction,location,canStart,data,true);}
  async playExterior(host,direction,location,canStart,data,station){
@@ -334,8 +335,11 @@ export class ConcourseShip {
   let shot;
   this.exteriorEnvironment??=createSpaceEnvironment();
   if(station){
-   if(!await this.prepareStation(location)||this.disposed||this.contextLost||this.transitGeneration!==generation)return false;
+   if(!await this.prepareStation(location,data?.worldSeed)||this.disposed||this.contextLost||this.transitGeneration!==generation)return false;
    shot=this.stationView;
+   const cancelled=()=>this.disposed||this.contextLost||this.transitGeneration!==generation;
+   await shot.prepareTraffic(location,data?.traffic,cancelled);
+   if(cancelled())return false;
    const size=this.modelBounds.getSize(this.point);
    shot.configure(this.pivot,this.exteriorEnvironment,location,direction,{...data,hullLength:Math.max(size.x,size.y,size.z),hullHeight:size.y});
   }else{

@@ -1,4 +1,5 @@
 import {careerRegion,routePiratePressure} from './careerDanger.js';
+import { GENERIC_STATION_PORTS } from './genericStationPorts.js';
 // Galaxy data and navigation helpers.
 //
 // This module deliberately owns no rendering or game-state code.  It is a
@@ -189,6 +190,11 @@ Object.assign(LOCATION_DEFINITIONS, {
 
 // `locationIds` is the integration-facing name.  Keep `locations` as a
 // readable alias for consumers that treat a system record as a catalogue.
+for (const {id, name, kind, systemId, major, services} of Object.values(GENERIC_STATION_PORTS)) {
+    LOCATION_DEFINITIONS[id] = {id, name, kind, systemId, major,
+        services: ['repairs', 'ordnance', ...(services.market ? ['market'] : [])]};
+    SYSTEM_DEFINITIONS[systemId].locations.push(id);
+}
 for (const system of Object.values(SYSTEM_DEFINITIONS)) {
     system.locationIds = system.locations.slice();
     system.security = careerRegion(system.id);
