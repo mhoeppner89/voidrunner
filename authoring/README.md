@@ -1,6 +1,6 @@
 # Current model sources
 
-The source index is `manifest.json`. It records the installed GLB and editable Blender source for each of the 19 hulls and two drones, plus retained station and frigate assemblies. Ordnance and turret source libraries are also preserved locally.
+The source index is `manifest.json`. It records the installed GLBs and editable Blender files for ships, drones, stations and frigate assemblies. Ordnance and turret source libraries are also preserved locally. See [Civilian hulls](CIVILIAN_HULLS.md) for the freight, service and passenger ships' scale and build steps.
 
 - `models/<id>/<id>.blend`: current editable scene, with packed textures.
 - `models/<id>/textures`: editable texture files where available.

@@ -1,5 +1,8 @@
 import * as THREE from 'three';
 
+import { SYSTEMS } from './galaxy.js';
+import { sunPositionForSystem } from './data.js';
+
 export const SPACE_EXPOSURE=1.18;
 export const SYSTEM_STAR_PROFILE = Object.freeze({
     'helios-verge': Object.freeze({
@@ -61,12 +64,50 @@ export const SYSTEM_STAR_PROFILE = Object.freeze({
     }),
 });
 
+// Each spectral class sets the apparent stellar disc, light on hull paint,
+// and the colour of the local sky. Existing systems keep their authored rigs.
+const spectra = {
+    F: [20500, 0xfff5dd, '#fff1c2', '#dec592', 0xffddab, 0x929fb4],
+    G: [17500, 0xffe6a4, '#ffebaa', '#e99f4c', 0xffca90, 0x948ba9],
+    K: [13200, 0xffc78a, '#ffcf90', '#e77837', 0xffb582, 0x9189a8],
+    M: [10200, 0xff8068, '#ffa87c', '#bd3c32', 0xf78e72, 0x8c819e],
+    'white-dwarf': [4200, 0xedf7ff, '#e2f4ff', '#899ebe', 0xe2ebff, 0x8a93a9],
+};
+const spectralProfiles = Object.fromEntries(Object.entries(spectra).map(([kind,[radius,core,inner,outer,key,fill]]) => [kind,{
+    radius, core, corona:[[inner,outer,radius*2.5,.53],[inner,outer,radius*5,.22],[inner,outer,radius*8,.08]],
+    hemisphere:[0xe5dbcd,0x222638,2.05], fill:[fill,.8], key:[key,4.4], rim:[0x8caec4,1.05],
+}]));
+export function systemStarProfile(id, index = 0) {
+    if (index === 0 && SYSTEM_STAR_PROFILE[id]) return SYSTEM_STAR_PROFILE[id];
+    const kind=SYSTEMS[id]?.stellar?.primaries[index]?.kind;
+    return spectralProfiles[kind] ?? (index===0 ? SYSTEM_STAR_PROFILE['helios-verge'] : undefined);
+}
+// Rotate the second sightline away from the first in the same frame used by
+// the hull lights. A wide companion lies farther away and has a smaller disc.
+export function companionSunPosition(id) {
+    const stellar=SYSTEMS[id]?.stellar;
+    if(!stellar?.primaries[1])return undefined;
+    const direction=new THREE.Vector3(...sunPositionForSystem(id));
+    const distance=direction.length(), wide=stellar.topology==='wide';
+    direction.applyAxisAngle(new THREE.Vector3(0,1,0),wide?.92:.15);
+    direction.y+=distance*(wide?.15:.055);
+    return direction.normalize().multiplyScalar(distance).toArray();
+}
 export function applySpaceLighting(rig,systemId){
- const profile=SYSTEM_STAR_PROFILE[systemId]??SYSTEM_STAR_PROFILE['helios-verge'];
+ const profile=systemStarProfile(systemId);
  const [sky,ground,hemi]=profile.hemisphere;rig.hemi.color.setHex(sky);rig.hemi.groundColor.setHex(ground);rig.hemi.intensity=hemi;
  rig.fill.color.setHex(profile.fill[0]);rig.fill.intensity=profile.fill[1];
  rig.key.color.setHex(systemId==='acheron'?0xffd5a0:profile.key[0]);rig.key.intensity=systemId==='acheron'?3.5:profile.key[1];rig.key.position.set(-.45,.18,1).normalize();
  rig.rim.color.setHex(profile.rim[0]);rig.rim.intensity=profile.rim[1];rig.rim.position.set(.58,-.24,-.78).normalize();
+ if(SYSTEMS[systemId]?.stellar && systemId!=='helios-verge'){
+  rig.key.position.fromArray(sunPositionForSystem(systemId)).normalize();
+  const companion=companionSunPosition(systemId);
+  if(companion){
+   rig.rim.position.fromArray(companion).normalize();
+   rig.rim.color.setHex(systemStarProfile(systemId,1).key[0]);
+   rig.rim.intensity=SYSTEMS[systemId].stellar.topology==='wide'?.65:1.7;
+  }
+ }
 }
 // Exact flight IBL: exterior films must not inherit a hangar's painted walls.
 export function createSpaceEnvironment(){

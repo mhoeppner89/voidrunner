@@ -1,6 +1,7 @@
-import {finishStartupWork, yieldStartup} from './startupWork.js';
+import {finishStartupWork, runStartupWork, yieldStartup} from './startupWork.js';
+import { CIVILIAN_FLIGHT_MODELS } from './civilianFlightModels.js';
 import { shieldBypassFor } from './weaponDamage.js';
-import {SYSTEM_STAR_PROFILE,SPACE_EXPOSURE,applySpaceLighting,createSpaceEnvironment} from './spaceLighting.js';
+import {systemStarProfile,companionSunPosition,SPACE_EXPOSURE,applySpaceLighting,createSpaceEnvironment} from './spaceLighting.js';
 import {stabilizeMaterialNormals} from './materialNormals.js';
 import {createPixelResolveMaterial,createPixelSceneTarget,pixelTargetSamples,bindPixelResolve,FINITE_COLOUR_GLSL} from './pixelResolve.js';
 import {pixelRenderSize} from './retroDisplay.js';
@@ -36,6 +37,9 @@ import { createRingVolume } from './ringVolume.js';
 import { createRingParticles } from './ringParticles.js';
 import {createBlackHole} from './blackHole.js';
 import {createJumpGateStructure} from './jumpGate.js';
+import { SYSTEMS } from './galaxy.js';
+import { siteFixtureMesh } from './marchSiteFixtures.js';
+import { createChartedBody,prepareChartedSurface,createRingPlane,createCometTail,createServiceBeacon,createSurfacePort,createTransferFixtures } from './marchScenery.js';
 import { LOCATIONS, SUN_POSITION, sunPositionForSystem } from './data.js';
 import { createVoxelShipModel, createVoxelStationModel, paletteForFaction, shipVariantForRole } from './voxelModels.js';
 import { clamp, seededRandom } from './random.js';
@@ -104,6 +108,13 @@ export const sceneQualityForDevice = ({ qualityMode, isIOS = false }) =>
 // cockpit edges, text, or the galactic sky.
 const BLOOM_DOWNSAMPLE = 4;
 const SYSTEM_RENDER_STYLE = Object.freeze({
+    ...Object.fromEntries(Object.values(SYSTEMS).filter(system=>system.stellar).map(system=>{
+        const primary=systemStarProfile(system.id);
+        return [system.id, {
+            clear: 0x0d1528, fog: primary.fill[0], density: .000065, stars: 0xf1e9da,
+            band: 0xbecbd9, bandOpacity: .57, nebula: primary.core, nebulaOpacity: .38,
+        }];
+    })),
     acheron:{clear:0x070d17,fog:0x202538,density:.00006,stars:0xe2edff,band:0xbac3d8,bandOpacity:.35,nebula:0x655978,nebulaOpacity:.23},
     'helios-verge': { clear: 0x0a1735, fog: 0x2a1e44, density: 0.000115, stars: 0xfff1df, band: 0xffffff, bandOpacity: 0.72, nebula: 0xd8a38c, nebulaOpacity: 0.72 },
     meridian: { clear: 0x0d2032, fog: 0x284358, density: 0.000105, stars: 0xe4f4ff, band: 0xffffff, bandOpacity: 0.68, nebula: 0x91b5c3, nebulaOpacity: 0.68 },
@@ -132,6 +143,12 @@ const factionColor = (faction) => {
 // Exported so the shipyard's buy-ship preview (shipPreview.js) loads the same
 // hulls with the same orientation and world scale.
 export const GLB_SHIP_CONFIG = {
+    ...Object.fromEntries(Object.entries(CIVILIAN_FLIGHT_MODELS).map(([id, hull]) => [id, {
+        file: id + '.glb', scale: 1, baseScale: 1, yaw: 0, enginePorts: hull.enginePorts,
+        preload: false, preserveColor: true, authoredPaint: true, flightScale: 1,
+        placeholderVariant: 'atlas-freighter', placeholderScale: hull.length / 28,
+        flareSize: Math.min(3, hull.length * .024),
+    }])),
     blade: {file:'blade.glb',preload:false,yaw:Math.PI,scale:7,preserveColor:true,enginePorts:[[.4,.014,-.853],[-.4,.014,-.853],[.615,-.096,-.828],[-.615,-.096,-.828]]},
     speedster: {"file":"speedster.glb","preload":false,"yaw":-1.5707963267948966,"scale":5.5,"preserveColor":true,"enginePorts":[[1.0001183,0.03203719975870786,-0.2366122063879456],[1.0001183,-0.1416319903051757,-0.2366122063879456],[1.0001183,0.03203719975870786,0.2366060063879455],[1.0001183,-0.1416319903051757,0.2366060063879455]],"baseScale":1},
     legionary: {"file":"legionary.glb","preload":false,"yaw":3.141592653589793,"scale":6.2,"preserveColor":true,"enginePorts":[[-0.22998502814076316,0.09499940654455041,-0.9942740614435436],[0.23022086814076315,0.09499940654455041,-0.9942740614435436]],"baseScale":1},
@@ -214,7 +231,7 @@ const NPC_FIGHTER_VARIANTS = new Set(['speedster','legionary','andromeda','astra
     'lancer',
     'warden',
 ]);
-export const npcShipScaleForVariant = (variant) => NPC_FIGHTER_VARIANTS.has(variant) ? NPC_FIGHTER_SCALE : NPC_CAPITAL_SCALE;
+export const npcShipScaleForVariant = (variant) => GLB_SHIP_CONFIG[variant]?.flightScale ?? (NPC_FIGHTER_VARIANTS.has(variant) ? NPC_FIGHTER_SCALE : NPC_CAPITAL_SCALE);
 // One scale contract for parked hulls in flight, the station workshop and films.
 export function stationOccupantScale(id,hull) {
     if(hull.startsWith('concord-'))return undefined;
@@ -653,7 +670,7 @@ export class SpaceRenderer {
         return this.starTextureCache.get(key);
     }
     applySystemStarProfile(systemId) {
-        const profile = SYSTEM_STAR_PROFILE[systemId] ?? SYSTEM_STAR_PROFILE['helios-verge'];
+        const profile = systemStarProfile(systemId);
         if (this.starBody) {
             this.starBody.scale.setScalar(profile.radius);
             this.starBody.material.color.setHex(profile.core);
@@ -1486,7 +1503,8 @@ export class SpaceRenderer {
         yield;
         this.createRookStation();
         for (const id of Object.keys(LOCATIONS)) {
-            if (this.locationMeshes.has(id) || id === 'shardbelt' || id === 'mourning-line')
+            if (this.locationMeshes.has(id) || id === 'shardbelt' || id === 'mourning-line' ||
+                (LOCATIONS[id].systemId !== 'helios-verge' && SYSTEMS[LOCATIONS[id].systemId]?.stellar))
                 continue;
             yield;
             this.createGenericLocation(id);
@@ -1502,7 +1520,40 @@ export class SpaceRenderer {
         const accent = new THREE.Color(location.accent ?? '#80bad0');
         const secondary = new THREE.Color(location.secondary ?? '#243444');
         const rng = seededRandom(`generic-location:${id}`);
-        if (location.kind === 'planet') {
+        if (location.surfaceHostId) {
+            group.add(createSurfacePort(location, LOCATIONS[location.surfaceHostId]));
+        }
+        else if (location.kind === 'waypoint') {
+            group.add(createServiceBeacon());
+            const fixtures=siteFixtureMesh(id);
+            if (fixtures) group.add(fixtures);
+        }
+        else if (location.bodyKind && location.kind === 'planet') {
+            const body = createChartedBody(location);
+            group.add(body);
+            this.worldSurfaceMaterials ??= new Map();
+            this.worldSurfaceMaterials.set(id, body.material);
+            this.worldTextureLoads??=[];
+            // Build active planet maps in short slices after a jump. A single
+            // queue shares that budget between all moons, even on a fast revisit.
+            this.chartedSurfacesReady=(this.chartedSurfacesReady??Promise.resolve()).then(async ()=>{
+                if(this.disposed)return;
+                await runStartupWork(prepareChartedSurface(body,location,()=>this.disposed));
+                this.renderRevision=(this.renderRevision??0)+1;
+            });
+            this.worldTextureLoads.push(this.chartedSurfacesReady);
+            if (['ocean','gas-giant','ice-giant'].includes(location.bodyKind)) {
+                const radius=location.radius*1.018;
+                const haze=this.createAtmosphereMaterial(accent,radius,.31,.03,1,location.position);
+                haze.uniforms.uSunDirection.value.fromArray(sunPositionForSystem(location.systemId)).normalize();
+                const shell=new THREE.Mesh(new THREE.SphereGeometry(radius,48,28),haze);
+                shell.raycast=()=>{};group.add(shell);
+            }
+            if (location.bodyKind === 'comet') group.add(createCometTail(location, sunPositionForSystem(location.systemId)));
+            const rings = Object.values(LOCATIONS).find(l => l.bodyKind === 'ring' && l.parentId === id);
+            if (rings) group.add(createRingPlane(location,rings));
+        }
+        else if (location.kind === 'planet') {
             const planet = new THREE.Mesh(
                 new THREE.SphereGeometry(location.radius, 64, 40),
                 new THREE.MeshStandardMaterial({
@@ -1524,7 +1575,7 @@ export class SpaceRenderer {
             group.add(halo);
         }
         else if (location.kind === 'jump-point') {
-            group.add(this.createJumpPointVisual(id, location, accent, secondary, rng));
+            if (!location.discoveryRouteId) group.add(this.createJumpPointVisual(id, location, accent, secondary, rng));
         }
         else if (location.kind === 'field' || location.kind === 'rings') {
             this.createRegionalAsteroidField(group, id, location, accent, secondary);
@@ -1564,6 +1615,8 @@ export class SpaceRenderer {
             group.add(station);
             this.makeFogExempt(station);
         }
+        if (location.kind==='planet' && location.berthClasses?.some(type => type!=='pad'))
+            group.add(createTransferFixtures(location));
         this.tagTargetable(group, 'location', id);
         this.locationRoot.add(group);
         this.locationMeshes.set(id, group);
@@ -1583,7 +1636,7 @@ export class SpaceRenderer {
                 if (this.disposed) { this.disposeObject(model); return; }
                 if (location.stationTemplate) {
                     const finish = stationFinishIndex(id, this.worldSeed);
-                    addStationDressing(model, location.faction, finish, finish, location.stationTemplate);
+                    addStationDressing(model, location.faction, finish, finish, location.stationTemplate, location);
                 }
                 if (location.assemblyHull) {
                     try { await loadStationAssemblyShip(model, location, loadStationAsset); }
@@ -1595,6 +1648,11 @@ export class SpaceRenderer {
                 model.scale.setScalar(LOCATIONS[id].radius * (id === 'blackglass' ? .2 : .95) / 100);
                 model.position.fromArray(stationRotatePoint(id,[0,0,stationModelOffsetZ(id)]));
                 model.rotation.y = stationYaw(id);
+                if (location.berthClasses?.some(type=>type!=='pad')) {
+                    const rigs=createTransferFixtures(location);
+                    rigs.scale.setScalar(1/model.scale.x);rigs.rotation.y=-stationYaw(id);
+                    model.add(rigs);
+                }
                 const collider = await buildStationColliderAsync(model, LOCATIONS[id].position, {shouldCancel: () => this.disposed});
                 if (!collider) { this.disposeObject(model); return; }
                 try { if (!location.stationTemplate) await addStationOccupants(model, id, loadStationAsset, hull => stationOccupantScale(id,hull)); }
@@ -1753,7 +1811,10 @@ export class SpaceRenderer {
             'foundry-lanes': { texture: 'foundry-slag', dark: 0x3f4447, light: 0xb99770, color: 0x9d8c78, roughness: 0.94, metalness: 0.2, dust: 0xb88a57 },
             'redwake-belt': { texture: 'redwake-rock', dark: 0x211d24, light: 0x8f4a3b, color: 0x66505a, roughness: 1, metalness: 0.03, dust: 0x8a3c36 },
             'pale-rings': { texture: 'pale-ring-ice', dark: 0x587381, light: 0xd8f2f5, color: 0xc8e0e8, roughness: 0.78, metalness: 0.015, dust: 0xafdfea, emissive: 0x102c42 },
-        }[id];
+        }[id] ?? (location.bodyKind && {
+            texture:'field-'+id, dark:secondary.getHex(), light:accent.getHex(), color:0xd9d6d2,
+            roughness:.94, metalness:location.bodyKind==='debris-disk'?.28:.06, dust:accent.getHex(),
+        });
         if (!style)
             return;
         const map = this.createPixelPanelTexture(style.texture, style.dark, style.light, 'rock', 128);
@@ -2433,6 +2494,10 @@ export class SpaceRenderer {
         // solid surface may be picked; the shells are render-only.
         halo.traverse((object) => { object.raycast = () => undefined; });
         haze.traverse((object) => { object.raycast = () => undefined; });
+        if(location.berthClasses?.some(type=>type!=='pad')){
+            const rigs=createTransferFixtures(location);
+            this.tagTargetable(rigs,'location',id);group.add(rigs);
+        }
         this.tagTargetable(surface, 'location', id);
         this.locationRoot.add(group);
         this.locationMeshes.set(id, group);
@@ -3811,7 +3876,7 @@ export class SpaceRenderer {
             wrapper.userData.battleshipArmament=createBattleshipArmament(wrapper.userData.battleshipArmorMaterial);
             wrapper.add(wrapper.userData.battleshipArmament);
         }
-        if(config.authoredPaint){
+        if(config.collisionSource){
             wrapper.userData.corvetteParts=capitalHull({variant}).mounts.map(m=>['engine','generator','pod','booster','stack','bay','hangar','mast','rack','dish','capacitor','rangefinder','emitter'].includes(m.kind)?group.getObjectByName(m.node):null);
         }
         if(variant==='concord-carrier')wrapper.userData.carrierArmament=bindCarrierArmament(group);
@@ -3845,7 +3910,7 @@ export class SpaceRenderer {
             wrapper.add(wrapper.userData.shell);
         }
         wrapper.userData.glb = true;
-        if(config.authoredPaint||variant==='concord-cruiser'||variant==='concord-frigate'||variant==='concord-battleship'||variant==='concord-carrier'){wrapper.userData.capitalExhaust=createCapitalEngineExhaust(variant);wrapper.add(wrapper.userData.capitalExhaust);}
+        if(config.collisionSource||variant==='concord-cruiser'||variant==='concord-frigate'||variant==='concord-battleship'||variant==='concord-carrier'){wrapper.userData.capitalExhaust=createCapitalEngineExhaust(variant);wrapper.add(wrapper.userData.capitalExhaust);}
         // Racing hulls cannot be destroyed: clipping their detailed hull into
         // explosion sections is wasted background work during a timed race.
         if (!entity.race) (this.wreckFactory??=new ShipWreckFactory()).schedule(wrapper);
@@ -5437,7 +5502,17 @@ export class SpaceRenderer {
         this.systemId = SYSTEM_RENDER_STYLE[systemId] ? systemId : 'helios-verge';
         const style = SYSTEM_RENDER_STYLE[this.systemId];
 
-        for (const [id, material] of this.worldSurfaceMaterials ?? []) this.applyWorldSurface(material, id);
+        // The extra systems stream on first arrival. A career start in the
+        // Verge pays no texture or geometry cost for their satellites and gates.
+        if (SYSTEMS[this.systemId]?.stellar && this.systemId!=='helios-verge') {
+            for (const id of SYSTEMS[this.systemId].locations) {
+                if (this.locationMeshes.has(id)) continue;
+                this.createGenericLocation(id);
+                const root=this.locationMeshes.get(id);
+                if (root) {root.updateMatrix();root.matrixAutoUpdate=false;skipHiddenWorldMatrices(root);}
+            }
+        }
+        for (const [id, material] of this.worldSurfaceMaterials ?? []) if (!LOCATIONS[id].bodyKind) this.applyWorldSurface(material, id);
         this.renderer.setClearColor(style.clear, 1);
         if (this.scene.fog) {
             this.scene.fog.color.setHex(style.fog);
@@ -5462,6 +5537,23 @@ export class SpaceRenderer {
         const sunPosition = sunPositionForSystem(this.systemId);
         for (const visual of this.sunVisuals)
             visual.position.set(...sunPosition);
+        const companion=companionSunPosition(this.systemId);
+        if (companion) {
+            if (!this.companionStar) {
+                const disc=this.starBody.clone();disc.material=disc.material.clone();
+                const halo=this.starCoronas[0].clone();halo.material=halo.material.clone();
+                disc.position.set(0,0,0);halo.position.set(0,0,0);
+                this.companionStar = new THREE.Group();this.companionStar.name='Companion star';
+                this.companionStar.add(disc,halo);this.skyRoot.add(this.companionStar);
+            }
+            const profile=systemStarProfile(this.systemId,1), [disc,halo]=this.companionStar.children;
+            const scale=SYSTEMS[this.systemId].stellar.topology==='wide'?.35:.9;
+            disc.scale.setScalar(profile.radius*scale);disc.material.color.setHex(profile.core);
+            const [inner,outer,size,opacity]=profile.corona[0];
+            halo.material.map=this.starTexture(inner,outer);halo.scale.setScalar(size*scale);halo.material.opacity=opacity;
+            this.companionStar.position.fromArray(companion);
+        }
+        if (this.companionStar) this.companionStar.visible=Boolean(companion);
         for (const [id, mesh] of this.locationMeshes)
             mesh.visible = LOCATIONS[id]?.systemId === this.systemId;
         if (this.selectedLocationId && LOCATIONS[this.selectedLocationId]?.systemId !== this.systemId)

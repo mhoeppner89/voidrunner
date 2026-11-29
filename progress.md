@@ -2344,3 +2344,17 @@ Download/startup optimization: cold Pixel 7 measurements found unused capital hu
 - Synced the measured fixtures and editable source hashes. Source verification, the offline package and 121 focused docking, collision, camera and streaming tests passed.
 - Packaged Chromium completed approach, berth arrival and departure for all thirteen stations. The film fixture now preloads the selected port as the game does. The standard Helix recovery checks also passed in Chromium. iPhone-sized WebKit completed films at Rook, Blackglass and Torchwell. Cold first flight transferred 13.63 MB against the 18 MB budget.
 - Matched packaged front and rear renders are in `output/legacy-station-upgrade/comparison-front.jpg` and `output/legacy-station-upgrade/comparison-rear.jpg`.
+
+## Third generic station layouts
+
+- Registered a separate third port for each stock family across the five Career systems. All new anchors are on the approach side of the original ports' hangars. The three layouts use the same family finishes and have separate files and berths.
+- Astra produced all twelve third models with 41 measured berths. The base meshes use 13,852–38,628 triangles. The player routes fit all 15 flyable hulls. The service routes fit their assigned traffic and the full-size NPC Atlas. Twinlift's Janus uses the existing ship at flight scale.
+- The package and 172 focused checks passed. The same-finish comparison of all 36 generic station models is in `output/station-third/third-station-layouts.jpg`. The wider Career catalogue passed the existing sector chart checks in iPhone-sized WebKit.
+- Packaged Chromium selected, docked and launched at all twelve new ports and ran 250 simulated seconds of traffic per port without local ship damage. Horizon Terraces also passed in packaged iPhone-sized WebKit. Cold first flight transferred 13.69 MB against the 18 MB budget.
+
+## Helios March in Career
+
+- Astra 6.2 integrated the first Galaxy Model sector. Helios Verge retains its original port and obstacle coordinates. Two new gates connect it to the March. Nine new systems add 13 public links, three surface settlements, 13 orbital docks, and the two-relay Kestrel–Siltbank shortcut. Seven ports with existing branches have distinct runtime IDs so those earlier docks and market saves remain valid.
+- The sector uses 24 authored civilian services, scheduled patrols and escorts. Larger ships use exterior transfer berths, and freight settles once whether or not the destination system is loaded. The Weir Exchange tanker flight delivered 35 units of water through its physical approach and reduced the local price. All 240 player hull/station combinations and 5,494 civilian approach samples cleared the modeled geometry.
+- In packaged desktop Chromium, the pilot flew 17 jumps across every new link, docked and relaunched at all 16 new ports, bought machinery at Netloft and sold it at a profit at Dovetail. Both relay scans unlocked the direct shortcut and stored it in the save. The playtest also caught and verified fixes for surface departures that pointed towards the host body and surface concourses that requested a station GLB.
+- The offline package and focused route, save, landing, localization and freight checks passed. iPhone-sized WebKit and Android-sized Chromium each replayed four jumps, the Crosswind Exchange landing and the Netloft surface departure. Browser reports are in `output/helios-march/`; the in-game scenery previews are in `output/march-visuals/contact.jpg`.

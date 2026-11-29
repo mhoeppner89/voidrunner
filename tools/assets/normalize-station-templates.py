@@ -28,7 +28,7 @@ SCALED_SOCKET_FIELDS = (
 
 
 def station_family(station_id):
-    return station_id.removesuffix("-alt")
+    return station_id.removesuffix("-alt").removesuffix("-gamma")
 
 
 def scaled(values, factor):
@@ -109,6 +109,6 @@ if __name__ == "__main__":
     args = cli.parse_args()
     unknown = sorted(station for station in set(args.station) if station_family(station) not in REFERENCE_PORTS)
     if unknown:
-        cli.error(f"unknown station {unknown[0]!r}. Choose a template or its -alt layout.")
+        cli.error(f"unknown station {unknown[0]!r}. Choose a template or its -alt or -gamma layout.")
     for variant in args.station or REFERENCE_PORTS:
         normalize(variant)

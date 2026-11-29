@@ -8,7 +8,7 @@ import {normalizeEquipmentInventory,registerInventoryDefinitions,captureEquipmen
 import {migrateFactionReputation,migrateFactionTags} from './factions.js';
 import { createInitialMarket, normalizeMarketIntel, refreshAllPrices } from './economy.js';
 import { DEFAULT_NAV_LOCATION_BY_SYSTEM, DOCK_LOCATION_IDS, LOCATIONS, MISSION_LOCATION_IDS, SHIPS, commodityIds, navLocationIdsForSystem } from './data.js';
-import { SYSTEM_IDS, getRoute, hasSystem } from './galaxy.js';
+import { SYSTEM_IDS, getRoute, hasSystem, routeAvailable } from './galaxy.js';
 import { refreshMissionOffers } from './missions.js';
 import { normalizeRaceRecord } from './racing.js';
 import { clamp } from './random.js';
@@ -156,6 +156,8 @@ export const createNewSave = (seed = (Date.now() ^ Math.floor(Math.random() * 0x
             plannedSystemId: null,
             plannedDestinationId: null,
             pendingJump: null,
+            discoveredRouteIds: [],
+            marchTrafficCalls: [],
             depletedAsteroids: {},
             depletedWrecks: {},
             completedMissionIds: [],
@@ -721,6 +723,10 @@ export const hydrateSave = (candidate) => {
             ...(candidate.world ?? {}),
             market: mergeMarket(candidate.world?.market, fallback.world.market),
             marketIntel: normalizeMarketIntel(candidate.world?.marketIntel),
+            discoveredRouteIds: [...new Set((Array.isArray(candidate.world?.discoveredRouteIds) ? candidate.world.discoveredRouteIds : [])
+                .filter(id => typeof id === 'string' && getRoute(id)?.kind === 'ungated'))],
+            marchTrafficCalls: [...new Set((Array.isArray(candidate.world?.marchTrafficCalls) ? candidate.world.marchTrafficCalls : [])
+                .filter(id => typeof id === 'string' && id.length > 0 && id.length <= 160))].slice(-128),
             offers: { ...fallback.world.offers, ...(candidate.world?.offers ?? {}) },
             depletedAsteroids: candidate.world?.depletedAsteroids ?? {},
             depletedWrecks: candidate.world?.depletedWrecks ?? {},
@@ -768,10 +774,15 @@ export const hydrateSave = (candidate) => {
     // are running Redwake's world.
     save.player.systemId = dockedSystemId
         ?? (hasSystem(save.player.systemId) ? save.player.systemId : (anchoredSystemId ?? 'helios-verge'));
-    const localNavIds = navLocationIdsForSystem(save.player.systemId);
+    const localNavIds = navLocationIdsForSystem(save.player.systemId).filter(id => {
+        const routeId = LOCATIONS[id]?.discoveryRouteId;
+        return !routeId || save.world.discoveredRouteIds.includes(routeId);
+    });
     if (!localNavIds.includes(save.player.navTargetId))
         save.player.navTargetId = DEFAULT_NAV_LOCATION_BY_SYSTEM[save.player.systemId] ?? localNavIds[0] ?? 'shardbelt';
-    if (save.player.currentTargetId && LOCATIONS[save.player.currentTargetId]?.systemId !== save.player.systemId)
+    const savedTarget = LOCATIONS[save.player.currentTargetId];
+    if (save.player.currentTargetId && (savedTarget?.systemId !== save.player.systemId
+        || (savedTarget.discoveryRouteId && !save.world.discoveredRouteIds.includes(savedTarget.discoveryRouteId))))
         save.player.currentTargetId = undefined;
     if (save.world.pendingJump) {
         const pending = save.world.pendingJump;
@@ -790,7 +801,7 @@ export const hydrateSave = (candidate) => {
             && pending.toSystemId === route.fromSystemId
             && pending.fromLocationId === route.toLocationId
             && pending.toLocationId === route.fromLocationId;
-        if (!route || !validArrival || !validDeparture || (!exactForward && !exactReverse))
+        if (!route || !routeAvailable(route, save.world.discoveredRouteIds) || !validArrival || !validDeparture || (!exactForward && !exactReverse))
             save.world.pendingJump = null;
     }
     if (!hasSystem(save.world.plannedSystemId)) {

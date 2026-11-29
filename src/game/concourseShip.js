@@ -116,7 +116,9 @@ export class ConcourseShip {
  }
  async configure(shipId,variant,options,location){
   const locationChanged=this.location!==location;
-  this.setLocation(location);if(this.profile&&location&& !['vesper','azure','meridian-prime','boreal'].includes(location))void this.prepareStation(location,options.worldSeed).catch(()=>{});const key=JSON.stringify([shipId,options.paint,options.fit,options.fleet]);
+  this.setLocation(location);
+  if(this.profile&&LOCATIONS[location]?.kind==='station')void this.prepareStation(location,options.worldSeed).catch(()=>{});
+  const key=JSON.stringify([shipId,options.paint,options.fit,options.fleet]);
   if(this.key===key){const ready=await this.ready;if(ready&&locationChanged&&!this.transit)return this.prepareDockScene();return ready;}
   this.key=key;const generation=++this.generation;this.host?.classList.remove('has-model');
   this.ready=(async()=>{

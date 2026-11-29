@@ -7,6 +7,7 @@ import {stationModelOffsetZ,stationVisualSurfaceRadius} from './stationTraffic.j
 import {STATION_DOCKS} from './stationDocks.js';
 import {addStationOccupants} from './stationOccupants.js';
 import {addStationDressing,stationFinishIndex} from './stationDressing.js';
+import {createTransferFixtures} from './marchScenery.js';
 import {stationModelPath} from './stationTemplates.js';
 import {freezeStaticTransforms} from './renderWork.js';
 import {applySpaceLighting} from './spaceLighting.js';
@@ -66,13 +67,16 @@ export class StationTransit {
    if(this.disposed||generation!==this.generation){disposeObject(model);return false;}
    try{
     if(location?.stationTemplate){
-     addStationDressing(model,location.faction,finish,finish,location.stationTemplate);
+     addStationDressing(model,location.faction,finish,finish,location.stationTemplate,location);
      if(location.assemblyHull)await loadStationAssemblyShip(model,location).catch(error=>console.warn(`Station ${id} assembly ship unavailable.`,error));
     }else await addStationOccupants(model,id,undefined,hull=>this.occupantScale?.(id,hull));
    }
    catch(error){disposeObject(model);throw error;}
    if(this.disposed||generation!==this.generation){disposeObject(model);return false;}
    if(this.model){this.scene.remove(this.model);disposeObject(this.model);}
+   if(location.berthClasses?.some(type=>type!=='pad')){
+    const rigs=createTransferFixtures(location);rigs.scale.setScalar(100/stationVisualSurfaceRadius(id));rigs.rotation.y=-stationYaw(id);model.add(rigs);
+   }
    this.model=model;model.scale.setScalar(.18);model.name=`cinematic-station-${id}`;
    freezeStaticTransforms(model);
    model.traverse(o=>{if(!o.isMesh)return;for(const m of Array.isArray(o.material)?o.material:[o.material]){m.fog=false;m.envMapIntensity=.3;this.patchMaterial?.(m);for(const t of Object.values(m))if(t?.isTexture){t.anisotropy=2;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.NearestFilter;}}});

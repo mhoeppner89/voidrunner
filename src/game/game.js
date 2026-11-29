@@ -34,7 +34,7 @@ import { nearestPlayerBerth, playerBerth, playerBerths, setPlayerBerthResolver, 
 import {fittedPlayerBerths,fitSessionPlayerBerths} from './shipLanding.js';
 setPlayerBerthResolver(fitSessionPlayerBerths);
 import { stationApproach, reserveStationDock, stationTrafficBerthCount, stationVisualSurfaceRadius, stationSurfaceDistance } from './stationTraffic.js';
-import { capitalCollisionVariant, SHIP_COLLIDERS, PLAYER_CONTACT_SCALE, segmentShipColliderHit, shipVsStation, shipVsSphere, shipVsObstacle, shipVsShip } from './shipCollision.js';
+import { capitalCollisionVariant, MARCH_HULL_EXTENTS, SHIP_COLLIDERS, PLAYER_CONTACT_SCALE, segmentShipColliderHit, shipVsStation, shipVsSphere, shipVsObstacle, shipVsShip } from './shipCollision.js';
 import { addOrderedObstacle, removeObstacleFromCell, addObstacleToSegmentGrid, indexObstacleCells, visitObstacleCells } from './obstacleQueries.js';
 import { segmentMeshHit } from './meshQueries.js';
 import {createMiningContacts,updateMiningContacts} from './miningSurface.js';
@@ -73,7 +73,10 @@ import * as THREE from 'three';
 import { AudioManager } from './audio.js';
 import { FrameBudget, flightFrameRate } from './frameBudget.js';
 import { COMMODITIES, CONCORD_CAPITAL_CLASSES, DEFAULT_NAV_LOCATION_BY_SYSTEM, DOCK_LOCATION_IDS, EQUIPMENT, GUILD_RANK_NAMES, LOCATIONS, MARKET_LOCATION_IDS, SHIPS, activityLocationIdsForSystem, displaySpeed, dockLocationIdsForSystem, hyperdriveArrivalRadius, locationInstanceRadius, navLocationIdsForSystem, sectorEncounterChance, spawnClearance } from './data.js';
-import { SYSTEMS, getRoute, hasSystem, jumpPiracyRisk, planRoute } from './galaxy.js';
+import { marchSiteObstacles } from './marchSiteFixtures.js';
+import { MARCH_HULLS } from './marchTrafficData.js';
+import { marchTrafficSystem, settleUnloadedMarchFreight, stageMarchTraffic } from './marchTraffic.js';
+import { SYSTEMS, routeAvailable, getRoute, hasSystem, jumpPiracyRisk, planRoute } from './galaxy.js';
 import {careerRegion,encounterDelay,careerGroupSize,careerPilotTier,careerCombatHull,portPoliceStrength} from './careerDanger.js';
 import { buyCommodity, cargoCapacity, cargoFree, cargoMass, denPrice, recordMarketVisit, refreshAllPrices, sellCommodity, SYNDICATE_DEN_FAVOR, tickEconomy } from './economy.js';
 import { InputManager } from './input.js';
@@ -844,6 +847,11 @@ const CAPITAL_SHIP_STATS = Object.freeze({
 // so collision and avoidance remain exact and allocation-free in the hot path.
 // Player collision stays at authored scale; combat fighters use the reduced
 // 1.6x presentation while civilian traffic and capital hulls remain at 2x.
+for (const [variant, extent] of Object.entries(MARCH_HULL_EXTENTS)) {
+    HULL_FLIGHT_STATS[variant] = {
+        collisionRadius: Math.max(extent[0],extent[1]), hullHalfExtents:extent,
+    };
+}
 const NPC_HULL_FLIGHT_STATS = Object.freeze(Object.fromEntries(Object.entries(HULL_FLIGHT_STATS).map(([variant, stats]) => [variant, Object.freeze({
     ...stats,
     collisionRadius: stats.collisionRadius * npcShipScaleForVariant(variant),
@@ -1583,7 +1591,12 @@ export class GameSession {
         this.flightPrepared = true;
     }
     currentNavLocationIds() {
-        return navLocationIdsForSystem(this.save.player.systemId);
+        const ids = navLocationIdsForSystem(this.save.player.systemId);
+        if (!ids.some(id => LOCATIONS[id]?.discoveryRouteId)) return ids;
+        return ids.filter(id => this.locationCharted(LOCATIONS[id]));
+    }
+    locationCharted(location) {
+        return !location?.discoveryRouteId || this.save.world.discoveredRouteIds?.includes(location.discoveryRouteId);
     }
     currentDockLocationIds() {
         return dockLocationIdsForSystem(this.save.player.systemId);
@@ -1678,7 +1691,7 @@ export class GameSession {
                 this.applyTarget({ kind: 'location', id: destinationId, position: destination.position, name: destination.name });
             return true;
         }
-        const route = planRoute(this.save.player.systemId, destinationId);
+        const route = planRoute(this.save.player.systemId, destinationId, {discoveredRouteIds:this.save.world.discoveredRouteIds});
         if (!route?.ok || !route.nextJumpPointId)
             return false;
         this.save.world.plannedSystemId = destination.systemId;
@@ -2714,6 +2727,7 @@ export class GameSession {
         let next;
         let nearestDistance = Number.POSITIVE_INFINITY;
         for (const id of this.currentNavLocationIds()) {
+            if (LOCATIONS[id].kind === 'waypoint' && LOCATIONS[id].anchorId) continue;
             const distance = Math.sqrt(tupleDistanceSq(player, LOCATIONS[id].position));
             if (distance <= locationInstanceRadius(id) && distance < nearestDistance) {
                 next = id;
@@ -3207,7 +3221,8 @@ export class GameSession {
         advanceCover(this,dt,MAX_FIELD_OBSTACLE_RADIUS);
         this.save.world.time += dt;
         this.updateHyperdriveDroneRecovery(dt);
-        tickEconomy(this.save.world, dt);
+        if (tickEconomy(this.save.world, dt) && !this.arena && !isTutorialGuided(this.save))
+            settleUnloadedMarchFreight(this);
         refreshMissionOffers(this.save);
         this.gunCooldown -= dt;
         this.playerShieldDelay -= dt;
@@ -4391,7 +4406,7 @@ export class GameSession {
                     // Arrival is a spawn event too. Check the destination
                     // instance, not just the source instance currently used by
                     // the obstacle grid.
-                    this.ensurePlayerEntryClearance(position, nav.kind==='waypoint'?nav.destinationId:nav.id, outward);
+                    this.ensurePlayerEntryClearance(position, nav.kind==='waypoint'?(nav.destinationId ?? nav.anchorId ?? nav.id):nav.id, outward);
                 }
                 const lessonTarget = nav.id === 'mourning-line' ? this.tutorialFieldTarget() : undefined;
                 if (lessonTarget?.kind === 'wreck')
@@ -4428,7 +4443,7 @@ export class GameSession {
                 if (nav.kind === 'field' || nav.kind === 'graveyard' || nav.kind === 'rings')
                     this.setFieldEntryPosition(position, nav.id, outward);
                 else
-                    this.ensurePlayerEntryClearance(position, nav.kind==='waypoint'?nav.destinationId:nav.id, outward);
+                    this.ensurePlayerEntryClearance(position, nav.kind==='waypoint'?(nav.destinationId ?? nav.anchorId ?? nav.id):nav.id, outward);
                 this.save.player.position = tuple(position);
             }
             this.autopilot = false;
@@ -4447,7 +4462,9 @@ export class GameSession {
         let armedThisStep = false;
         if (!this.armedJumpPointId) {
             const jumpPoint = this.readyJumpPoint(position);
-            if (jumpPoint) {
+            // An ungated fix needs an intentional drive command. Automatically
+            // activating here would send an arriving pilot straight back.
+            if (jumpPoint && !jumpPoint.discoveryRouteId) {
                 armedThisStep = this.startGalaxyJump(jumpPoint);
                 // A manual pilot can enter and cross the aperture in one fixed
                 // step, so preserve the side from the start of the step. A
@@ -6502,6 +6519,10 @@ export class GameSession {
         if (this.scanCooldown > 0)
             return;
         const target = this.getTargetRef();
+        if (target?.kind === 'location' && LOCATIONS[target.id]?.scanRouteId) {
+            if (!this.save.world.scannedNodes.includes(target.id)) this.scanTarget();
+            return;
+        }
         if (!target || (target.kind !== 'ship' && target.kind !== 'asteroid' && target.kind !== 'wreck'))
             return;
         const entity = target.kind === 'ship'
@@ -6526,6 +6547,18 @@ export class GameSession {
             return;
         }
         if (target.kind === 'location') {
+            const routeId = LOCATIONS[target.id]?.scanRouteId;
+            if (routeId && !this.arena && !this.save.world.scannedNodes.includes(target.id)) {
+                if (this.surfaceDistance(vec(this.save.player.position),target) > this.playerStats().scanRange) return;
+                this.save.world.scannedNodes.push(target.id);
+                const relays = this.currentNavLocationIds().filter(id => LOCATIONS[id].scanRouteId === routeId);
+                const known = this.save.world.discoveredRouteIds ??= [];
+                if (!known.includes(routeId) && relays.length && relays.every(id => this.save.world.scannedNodes.includes(id))) {
+                    known.push(routeId);
+                    this.ui.pushSensor(t('DISTRESS RELAYS FIXED · SILTBANK PASSAGE CHARTED'), 'success', 6500);
+                } else this.ui.pushSensor(t('RELAY SCANNED · LOCATE THE SECOND DISTRESS RELAY'), 'info', 5000);
+                this.persistSave();
+            }
             // Distance for a locked POI now lives on the target monitor heading;
             // the old NAV-database pop-up card is gone.
             this.scanCooldown = 0.35;
@@ -6861,7 +6894,7 @@ export class GameSession {
             return undefined;
         if (destination.systemId === this.save.player.systemId)
             return { kind: 'location', id: destination.id, position: destination.position, name: destination.name };
-        const plan = planRoute(this.save.player.systemId, destinationId);
+        const plan = planRoute(this.save.player.systemId, destinationId, {discoveredRouteIds:this.save.world.discoveredRouteIds});
         const jumpPoint = LOCATIONS[plan?.nextJumpPointId];
         if (!plan?.ok || !jumpPoint)
             return undefined;
@@ -6876,7 +6909,7 @@ export class GameSession {
     plotSystemRoute(systemId, destinationId = null) {
         if (!hasSystem(systemId))
             return false;
-        const plan = planRoute(this.save.player.systemId, destinationId ?? systemId);
+        const plan = planRoute(this.save.player.systemId, destinationId ?? systemId, {discoveredRouteIds:this.save.world.discoveredRouteIds});
         if (!plan?.ok)
             return false;
         this.save.world.plannedSystemId = systemId;
@@ -6933,6 +6966,7 @@ export class GameSession {
                 return;
             const locationId = id;
             const location = LOCATIONS[locationId];
+            if (!this.locationCharted(location)) return;
             if (location.systemId !== this.save.player.systemId) {
                 this.plotSystemRoute(location.systemId, locationId);
                 return;
@@ -7208,8 +7242,12 @@ export class GameSession {
     startGalaxyJump(jumpPoint) {
         if(!tutorialGateOpen(this.save)){this.setHyperdriveStatus(t('JUMP GATE CLOSED · REPAIRS IN PROGRESS'),5000);return false;}
         const route = getRoute(jumpPoint.routeId);
-        if (!route || !jumpPoint.destinationSystemId || !LOCATIONS[jumpPoint.destinationLocationId])
+        if (!route || !routeAvailable(route,this.save.world.discoveredRouteIds) || !jumpPoint.destinationSystemId || !LOCATIONS[jumpPoint.destinationLocationId])
             return false;
+        if (route.kind === 'ungated') {
+            if (this.activeRace || driveRecoveryRemaining(this) > 0) return false;
+            return this.beginGalaxyGateTransition(jumpPoint);
+        }
         if (!this.requestDroneDeparture('arm-gate', jumpPoint.id)) return false;
         const playerPosition = vec(this.save.player.position, this.tmpGateRelative);
         const normal = this.jumpPointNormal(jumpPoint);
@@ -7223,7 +7261,7 @@ export class GameSession {
     beginGalaxyGateTransition(jumpPoint) {
         if(!tutorialGateOpen(this.save)){this.setHyperdriveStatus(t('JUMP GATE CLOSED · REPAIRS IN PROGRESS'),5000);return false;}
         const route = getRoute(jumpPoint.routeId);
-        if (!route || !jumpPoint.destinationSystemId || !LOCATIONS[jumpPoint.destinationLocationId])
+        if (!route || !routeAvailable(route,this.save.world.discoveredRouteIds) || !jumpPoint.destinationSystemId || !LOCATIONS[jumpPoint.destinationLocationId])
             return false;
         if (!this.requestDroneDeparture('cross-gate', jumpPoint.id)) return false;
         this.lostTargetId = undefined;
@@ -7252,7 +7290,7 @@ export class GameSession {
         this.hyperdriveEncounterAt = null;
         this.save.player.velocity = [0, 0, 0];
         this.save.player.angularVelocity = [0, 0, 0];
-        this.setHyperdriveStatus(t('GATE TRANSIT · {system} · NO COST', { system: SYSTEMS[jump.toSystemId].name }), 1800);
+        this.setHyperdriveStatus(t(route.kind === 'ungated' ? 'UNCHARTED PASSAGE · {system}' : 'GATE TRANSIT · {system} · NO COST', { system: SYSTEMS[jump.toSystemId].name }), 1800);
         this.audio.play('hyperActive');
         this.persistSave();
         return true;
@@ -7356,6 +7394,7 @@ export class GameSession {
         this.ships.length = 0;
         this.capitalSpawnedHomes.clear();
         this.nextCapitalTrafficCheckAt = 0;
+        this.marchTraffic = undefined;
         // A system jump can replace one traffic population with another of the
         // same size. Reconcile the empty boundary now so the renderer's steady-
         // count fast path cannot retain meshes from the system we just left.
@@ -7403,7 +7442,7 @@ export class GameSession {
     finishGalaxyJump(jump, announce = true, spawnTraffic = true, rollPiracy = true) {
         const route = getRoute(jump?.routeId);
         const arrival = LOCATIONS[jump?.toLocationId];
-        if (!route || !arrival || !hasSystem(jump?.toSystemId)) {
+        if (!route || !routeAvailable(route,this.save.world.discoveredRouteIds) || !arrival || !hasSystem(jump?.toSystemId)) {
             this.galaxyJump = null;
             this.save.world.pendingJump = null;
             this.autopilot = false;
@@ -7434,7 +7473,7 @@ export class GameSession {
         const plannedSystemId = this.save.world.plannedSystemId;
         const plannedDestinationId = this.save.world.plannedDestinationId;
         const onward = plannedSystemId && plannedSystemId !== player.systemId
-            ? planRoute(player.systemId, plannedDestinationId ?? plannedSystemId)
+            ? planRoute(player.systemId, plannedDestinationId ?? plannedSystemId, {discoveredRouteIds:this.save.world.discoveredRouteIds})
             : null;
         const localDestination = plannedDestinationId && LOCATIONS[plannedDestinationId]?.systemId === player.systemId
             ? plannedDestinationId
@@ -7481,7 +7520,7 @@ export class GameSession {
         return true;
     }
     debugJumpToSystem(systemId) {
-        const plan = planRoute(this.save.player.systemId, systemId);
+        const plan = planRoute(this.save.player.systemId, systemId, {discoveredRouteIds:this.save.world.discoveredRouteIds});
         const point = LOCATIONS[plan?.nextJumpPointId];
         if (!plan?.ok || !point)
             return false;
@@ -7841,7 +7880,7 @@ export class GameSession {
                 &&(regroup||!(ship.combatThreatUntil>this.save.world.time))){
                 this.updateSensorAwareness(ship,dt);
                 const leader=ship.convoyLeader,slot=ship.formationSlot;
-                this.tmpD.set(slot*45,10,ship.formationTrail??55).applyQuaternion(this.tmpQ.fromArray(leader.rotation)).add(this.tmpE.fromArray(leader.position)).toArray(ship.formationPoint);
+                this.tmpD.set(slot*(ship.formationSpacing??45),10,ship.formationTrail??55).applyQuaternion(this.tmpQ.fromArray(leader.rotation)).add(this.tmpE.fromArray(leader.position)).toArray(ship.formationPoint);
                 ship.destination=ship.formationPoint;this.updateTravelAI(ship,dt);
             }else if (ship.tutorialCompanion)
                 this.updateTutorialCompanion(ship, dt);
@@ -8305,6 +8344,12 @@ export class GameSession {
     // or a flat observation accordingly. Returns undefined when no station
     // market is available, so the caller falls back to a plain greet.
     marketBanterLine(ship) {
+        const service = ship.schedule;
+        if (service?.manifest?.length && service.phase !== 'transfer' && !(service.incoming && service.phase === 'depart' && !service.returnTo)) {
+            const item = service.manifest[0], destination = LOCATIONS[service.destinationId];
+            const cargo = item.manifest ?? COMMODITIES[item.commodityId]?.name;
+            if (cargo && destination) return t('We have {cargo} for {port}.', {cargo:t(cargo), port:destination.name});
+        }
         const locationId = ship.stationTraffic;
         const market = this.save.world.market?.[locationId];
         const location = LOCATIONS[locationId];
@@ -8937,6 +8982,7 @@ export class GameSession {
     // readout once the ship is scanned (see buildHudModel). Trade and smuggle
     // legs name the ports so the hierarchy reads in-game.
     shipRoleLabel(ship) {
+        if (ship.schedule && MARCH_HULLS[ship.variant]) return MARCH_HULLS[ship.variant].name;
         return t(ship.guild==='bounty'&&ship.faction==='independents'?'BOUNTY HUNTER':ship.capitalClass ? ship.capitalClass.toUpperCase() : ship.role.toUpperCase());
     }
     shipTaskLabel(ship) {
@@ -8945,6 +8991,7 @@ export class GameSession {
             return t('IN TRANSIT');
         const short = (id) => (id && LOCATIONS[id] ? LOCATIONS[id].shortName : undefined);
         switch (task.kind) {
+            case 'scheduled': return ship.schedule.patrol ? ship.schedule.airspace : ship.name;
             case 'trade': {
                 const from = short(task.origin);
                 const to = short(task.port);
@@ -9001,6 +9048,8 @@ export class GameSession {
         if (ship.hostile)
             return 'HUNT';
         switch (ship.task?.kind) {
+            case 'scheduled':
+                return ship.schedule.patrol ? 'PATROL' : ship.schedule.phase === 'transfer' ? 'TRANSFER' : 'IN TRANSIT';
             case 'mine':
                 return 'MINING';
             case 'salvage':
@@ -9999,6 +10048,7 @@ export class GameSession {
         tupleInto(ship.velocity, velocity);
     }
     updateTravelAI(ship, dt, waypoint, tacticSpeed) {
+        if (ship.hull <= 0 || (ship.task?.kind === 'scheduled' && ship.schedule.phase === 'transfer')) return;
         const flightStats=this.npcFlightStats(ship);
         if(flightStats&&!ship.capitalClass)this.updateTurrets(ship,ship.id,dt);
         ship.burning = false;
@@ -11036,7 +11086,9 @@ export class GameSession {
                 ship.combatThreatUntil = this.save.world.time + 2;
             }
         }
-        if(ship.cargoHolds&&(ship.variant!=='caravan'||!this.arena&&ship.shield<ship.maxShield*.5)&&attackerId&&attackerId!=='environment'&&ship.hull>0&&!ship.surrendered&&!ship.captured){
+        const convoyUnderFire = attackerId && attackerId !== 'environment' && ship.hull > 0 && !ship.surrendered && !ship.captured;
+        const evasiveConvoy = ship.cargoHolds && (ship.variant !== 'caravan' || !this.arena && ship.shield < ship.maxShield*.5);
+        if(evasiveConvoy && convoyUnderFire){
             ship.targetId=attackerId;
             if(!ship.convoyEscape){
                 let nearest=Infinity;
@@ -11050,6 +11102,8 @@ export class GameSession {
                 }
                 ship.convoyDistress=true;
             }
+        }
+        if ((evasiveConvoy || ship.schedule) && convoyUnderFire) {
             for(const escort of this.ships)if(escort.convoyLeader===ship&&!escort.surrendered&&!escort.captured){
                 escort.targetId=attackerId;escort.hostile=attackerId==='player';escort.standingDown=false;
                 escort.combatThreatId=attackerId;escort.combatThreatUntil=this.save.world.time+9;
@@ -12075,8 +12129,12 @@ export class GameSession {
         // Keep the approach lanes populated: station traffic tops up before the
         // encounter timer (or the near-dock skip) decides anything.
         if (this.activeFrigateEncounterNearby()) return;
-        this.updateCapitalTraffic();
-        this.updateStationTraffic();
+        const scheduled = !isTutorialGuided(this.save) && !!marchTrafficSystem(this.save.player.systemId);
+        if (scheduled) stageMarchTraffic(this);
+        else {
+            this.updateCapitalTraffic();
+            this.updateStationTraffic();
+        }
         if(this.activeFrigateEncounterNearby())return;
         if (this.ships.some(ship => ship.hull > 0 && ship.jumpPursuit)) return;
         // The family prologue owns its one controlled hostile and its pacing.
@@ -12246,6 +12304,12 @@ export class GameSession {
         const patrolCutoffAdjusted = 1 - pirateTail;
         const pirateVisibility = DARK_ENCOUNTER_MULT + (1 - DARK_ENCOUNTER_MULT) * exposureFraction;
         const pirateCutoff = patrolCutoffAdjusted + pirateTail * pirateVisibility;
+        if (scheduled && (bucket < minerCutoff || bucket >= traderCutoff && bucket < patrolCutoffAdjusted)) {
+            // Public work and security calls already use their authored hulls,
+            // jurisdiction and caps. Hostile encounters keep their own timer.
+            this.nextEncounterAt = this.save.world.time + encounterDelay(region,rng);
+            return;
+        }
         if (bucket < minerCutoff) {
             recordSortieEncounter(this.save, 'ambient', 'miner');
             const miner = this.spawnShip('miner', this.encounterPosition(rng, 180));
@@ -12253,15 +12317,19 @@ export class GameSession {
             miner.destination = tuple(vec(zone.position).add(new THREE.Vector3(randomBetween(rng, -70, 70), randomBetween(rng, -35, 35), randomBetween(rng, -70, 70))));
         }
         else if (bucket < traderCutoff) {
-            const trader = this.spawnShip('trader', this.encounterPosition(rng, 225), undefined, undefined, undefined, this.leagueTrafficOptions('trader',locationId,rng));
+            let trader = scheduled
+                ? this.ships.find(ship => ship.schedule && ship.role === 'trader' && !ship.hostile && !ship.captured && ship.hull > 0
+                    && tupleDistanceSq(ship.position,this.save.player.position) < 1400 ** 2)
+                : this.spawnShip('trader', this.encounterPosition(rng, 225), undefined, undefined, undefined, this.leagueTrafficOptions('trader',locationId,rng));
             if (!this.activeFrigateEncounterNearby() && rng() < .55 * region.piratePressure * (1 - police)) {
+                trader ??= this.spawnShip('trader',this.encounterPosition(rng,225),undefined,undefined,undefined,{faction:'independents'});
                 recordSortieEncounter(this.save, 'distress', 'trader-lane');
                 const pirate = this.spawnCareerRaider('pirate', this.encounterPosition(rng, 850), region, rng);
                 pirate.targetId = trader.id;
                 this.ui.pushSensor(t('Distress traffic: pirates attacking a civilian vessel.'), 'danger', 5200);
                 this.audio.play('alert');
             }
-            else {
+            else if (!scheduled) {
                 recordSortieEncounter(this.save, 'ambient', 'trader');
             }
         }
@@ -12604,6 +12672,10 @@ export class GameSession {
     spawnInitialTraffic() {
         if(restoreFrigateEncounter(this,ENCOUNTER_LOCK_RADIUS))return;
         const systemId = this.save.player.systemId;
+        if (!this.arena && !isTutorialGuided(this.save) && marchTrafficSystem(systemId)) {
+            stageMarchTraffic(this);
+            return;
+        }
         const rng = seededRandom(`${this.save.world.seed}:initial-traffic:${systemId}:${Math.floor(this.save.world.time / 60)}`);
         const docks = this.currentDockLocationIds();
         const activities = this.currentActivityLocationIds();
@@ -13433,12 +13505,10 @@ export class GameSession {
     activeDockObstacle() {
         // Every visibility ray checks the active dock. Fields and open space
         // have no dock radius, so they need no copy or search of the port list.
-        if (!LOCATIONS[this.activeInstanceId]?.dockRadius)
-            return undefined;
-        const dockLocation = this.currentDockLocationIds().find((id) => id === this.activeInstanceId);
-        if (!dockLocation)
-            return undefined;
-        const location = LOCATIONS[dockLocation];
+        const active = LOCATIONS[this.activeInstanceId];
+        if (!active?.dockRadius && !(active?.bodyKind && active.kind === 'planet')) return;
+        const location = LOCATIONS[active.surfaceHostId] ?? active;
+        const dockLocation = location.id;
         return {
             id: dockLocation,
             x: location.position[0],
@@ -13515,13 +13585,19 @@ export class GameSession {
     }
     activeFieldObstacles(instanceId = this.activeInstanceId) {
         const derelicts=instanceId===this.activeInstanceId&&this.coverSections?.length?[...this.coverSections]:[];
-        for(const entry of this.renderer?.derelictCollisionObstacles?.values()??[])if(entry.systemId===this.save.player.systemId)derelicts.push(...entry.obstacles);
+        const systemId = this.save.player.systemId;
+        if (this.marchFixtureSystem !== systemId) {
+            this.marchFixtureSystem = systemId;
+            this.marchFixtureObstacles = marchSiteObstacles(systemId);
+        }
+        if (this.marchFixtureObstacles?.length) derelicts.push(...this.marchFixtureObstacles);
+        for(const entry of this.renderer?.derelictCollisionObstacles?.values()??[])if(entry.systemId===systemId)derelicts.push(...entry.obstacles);
         if (instanceId === 'shardbelt') {
             // Geometry is shared; query stamps belong to this session's grid.
             this.asteroidTerrainObstacles ??= getAsteroidTerrain().obstacles.map(obstacle => ({ ...obstacle }));
             return [...this.asteroidFieldObstacles(this.asteroids), ...this.asteroidTerrainObstacles,...derelicts];
         }
-        const regionalField = this.regionalFields?.get(instanceId);
+        const regionalField = this.regionalFields?.get(instanceId) ?? this.regionalFields?.get(LOCATIONS[instanceId]?.anchorId);
         if (regionalField)
             return [...this.asteroidFieldObstacles(regionalField),...derelicts];
         if (instanceId === 'mourning-line') {
@@ -14656,11 +14732,12 @@ export class GameSession {
                 this.departureClearance = undefined;
                 const center = vec(location.position);
                 const launchDistance = (location.dockRadius ?? location.radius * 1.7) + 8;
-                // Planet launches retain their existing clear radial start;
-                // station launches have already cleared the exterior gate.
+                const host = LOCATIONS[location.surfaceHostId];
+                // Surface ports use an atmospheric entry above the globe.
+                // Leave radially so the live cockpit points out of that globe.
                 const obstacleRadius = location.kind === 'planet' ? location.radius + 60 : location.radius * 0.73;
-                const others = this.currentNavLocationIds().filter((id) => id !== locationId);
-                let direction = center.clone().normalize();
+                const others = host ? [] : this.currentNavLocationIds().filter((id) => id !== locationId);
+                let direction = host ? center.clone().sub(vec(host.position)).normalize() : center.clone().normalize();
                 if (direction.lengthSq() < 0.1)
                     direction.set(0, 0, 1);
                 let bestCount = -1;
@@ -14721,7 +14798,7 @@ export class GameSession {
     }
 
     setNav(locationId, options = {}) {
-        if (!LOCATIONS[locationId] || LOCATIONS[locationId].systemId !== this.save.player.systemId)
+        if (!LOCATIONS[locationId] || !this.locationCharted(LOCATIONS[locationId]) || LOCATIONS[locationId].systemId !== this.save.player.systemId)
             return false;
         if (!options.preservePlan) {
             this.save.world.plannedSystemId = null;
@@ -16127,7 +16204,8 @@ export class GameSession {
                 hudTarget = {
                     kind: 'location',
                     name: location.name,
-                    subtitle: `${t(location.kind.toUpperCase())} · ${t('NAV POINT')}`,
+                    subtitle: location.discoveryRouteId && this.readyJumpPoint()?.id === location.id
+                        ? t('ACTIVATE HYPERDRIVE') : `${t(location.kind.toUpperCase())} · ${t('NAV POINT')}`,
                     objectKind: location.kind,
                     distance,
                     scanned: this.save.player.discovered.includes(location.id),

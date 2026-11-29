@@ -409,7 +409,7 @@ const actions = {
     cinematicSound: (...args) => session?.audio?.cinematicSound(...args),
     stationTransitData: id => session?.stationTransitData(id),
     flightPresentation: () => ({qualityMode:session?.save.settings.quality??'auto',qualityScale:session?.renderer?.lastQualityScale??1}),
-    planetSurface: id => session?.renderer?.worldSurfaceMaterials?.get(id)?.map,
+    planetSurface: id => session?.renderer?.worldSurfaceMaterials?.get(LOCATIONS[id]?.surfaceHostId ?? id)?.map,
     startNew: tutorial => beginSession('new', undefined, tutorial !== false),
     resume: () => beginSession('resume'),
     startArenaRun: (resume=false,hard=false) => beginSession('arena',{run:true,resume,hard}),

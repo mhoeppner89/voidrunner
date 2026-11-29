@@ -1,5 +1,6 @@
 import {finishStartupWork,runStartupWork} from './startupWork.js';
 import {Triangle,Vector3} from 'three';
+export {MARCH_HULL_EXTENTS} from './marchHullExtents.js';
 import {SHIP_COLLISION_DATA} from './shipCollisionData.js';
 import {segmentMeshHit,prepareMeshQueryIndex} from './meshQueries.js';
 import {prepareSurfaceMeshIndex} from './surfaceMeshCandidates.js';
@@ -36,6 +37,28 @@ function* buildShipColliders() {
 }
 export const SHIP_COLLIDERS = typeof window === 'undefined'
     ? finishStartupWork(buildShipColliders()) : await runStartupWork(buildShipColliders());
+// Only a scheduled civilian needs this fleet's exact flight geometry. Fetch
+// it on its first call, then build just the indices for hulls that are used.
+let marchLoaded = false, marchLoading;
+export function loadMarchColliders() {
+    return marchLoading ??= import('./marchShipCollisionData.js').then(({MARCH_SHIP_COLLISION_DATA}) => {
+        for (const [id,data] of Object.entries(MARCH_SHIP_COLLISION_DATA)) {
+            Object.defineProperty(SHIP_COLLIDERS,id,{configurable:true, get() {
+                const profile = decodeProfile(data);
+                Object.defineProperty(SHIP_COLLIDERS,id,{value:profile});
+                return profile;
+            }});
+        }
+        marchLoaded = true;
+    }).catch(error => {
+        marchLoading = undefined;
+        throw error;
+    });
+}
+export function marchCollidersReady() {
+    return marchLoaded;
+}
+if (typeof window === 'undefined') await loadMarchColliders();
 // Only a pod loss changes this shape. All ships with the same remaining hold
 // share one prepared collision profile for shots, physical contact and HUD sightlines.
 const cargoParts=new Map();

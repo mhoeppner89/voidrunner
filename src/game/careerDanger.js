@@ -1,6 +1,8 @@
 // Career geography controls frequency and fleet strength, never a hull's equipment.
 const SYSTEM_DANGER = Object.freeze({
-    'helios-verge': .18, meridian: .26, acheron: .48, 'pale-ring': .65, redwake: .88,
+    'helios-verge': .18, thalassa: .22, crosswind: .18, needlepoint: .43, breakwater: .12,
+    dovetail: .34, siltbank: .28, 'horizon-drift': .21, 'kestrel-gap': .56, latchkey: .30,
+    meridian: .26, acheron: .48, 'pale-ring': .65, redwake: .88,
 });
 const LOCATION_DANGER = Object.freeze({
     helix: .08, rook: .05, azure: .12, vesper: .18, shardbelt: .32,

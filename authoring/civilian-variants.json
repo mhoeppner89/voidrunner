@@ -1,0 +1,18 @@
+[
+  {"id":"aegir-alpha","family":"aegir","name":"Aegir Straddle","role":"Block-lift hauler","length":128},
+  {"id":"aegir-beta","family":"aegir","name":"Aegir Spindle","role":"Construction-cable hauler","length":196},
+  {"id":"dvergr-alpha","family":"dvergr","name":"Dvergr Longwall","role":"Bucket-wheel miner","length":62},
+  {"id":"dvergr-beta","family":"dvergr","name":"Dvergr Sifter","role":"Rubble separator","length":46},
+  {"id":"hermod-alpha","family":"hermod","name":"Hermod Turnstone","role":"Parcel-rack shuttle","length":14.4},
+  {"id":"hermod-beta","family":"hermod","name":"Hermod Nightjar","role":"Overnight courier","length":21.6},
+  {"id":"portunus-alpha","family":"portunus","name":"Portunus Crossdock","role":"Cross-loading feeder","length":78},
+  {"id":"portunus-beta","family":"portunus","name":"Portunus Switchyard","role":"Articulated pallet train","length":134},
+  {"id":"khepri-alpha","family":"khepri","name":"Khepri Linkspan","role":"Rail-clamp tug","length":35},
+  {"id":"khepri-beta","family":"khepri","name":"Khepri Highpull","role":"Heavy recovery tractor","length":43},
+  {"id":"theia-alpha","family":"theia","name":"Theia Crosssound","role":"Commuter ferry","length":96},
+  {"id":"theia-beta","family":"theia","name":"Theia Solstice","role":"Long-distance sleeper","length":164},
+  {"id":"ran-alpha","family":"ran","name":"Rán Estuary","role":"Bulk transfer tanker","length":120},
+  {"id":"ran-beta","family":"ran","name":"Rán Fractionator","role":"Mobile gas refinery","length":176},
+  {"id":"daedalus-alpha","family":"daedalus","name":"Daedalus Slipway","role":"Flying repair cradle","length":76},
+  {"id":"daedalus-beta","family":"daedalus","name":"Daedalus Millwright","role":"Machine-shop tender","length":62}
+]

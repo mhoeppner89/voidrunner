@@ -168,10 +168,15 @@ function batches(label, geometry, material, matrices) {
     return mesh;
 }
 
-export function addStationDressing(station, faction, selection = 0, seed = 0, template) {
+export function addStationDressing(station, faction, selection = 0, seed = 0, template, location) {
     const old = station.getObjectByName('station fittings');
     if (old) return old;
-    const scheme = stationFinish(faction, selection, template);
+    const scheme = {...stationFinish(faction, selection, template)};
+    if (location?.visual?.finish) {
+        const accent=new THREE.Color(location.accent).getHex(), base=new THREE.Color(location.secondary).getHex();
+        Object.assign(scheme, {name:location.visual.finish, plate:base, secondary:accent, belt:base, marking:accent,
+            paintCoverage:.82, stencil:accent, light:accent});
+    }
     paintStation(station, scheme);
     station.updateMatrixWorld(true);
     const toStation = station.matrixWorld.clone().invert();

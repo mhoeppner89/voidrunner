@@ -23,6 +23,7 @@ import { stationApproach, reserveStationDock, updateStationDock } from './statio
 // call, keyed exactly like the old travel-AI re-roll) — never the ship's
 // aiRng/proxRng combat streams, so headless combat probes stay byte-identical.
 import { COMMODITIES, LOCATIONS, activityLocationIdsForSystem, dockLocationIdsForSystem, marketLocationIdsForSystem } from './data.js';
+import { tickMarchTraffic } from './marchTraffic.js';
 import { deliverCargo } from './economy.js';
 import { pick, randomBetween, seededRandom } from './random.js';
 import { interruptFieldTactic, releaseUnavailablePilot, flyFieldTactic, tryFieldAmbush } from './combatTactics.js';
@@ -400,6 +401,9 @@ export function tickTask(ship, session, knownThreat) {
         return;
     }
     switch (task.kind) {
+        case 'scheduled':
+            tickMarchTraffic(session, ship);
+            break;
         case 'hunt':
             huntTick(ship, session, task);
             break;

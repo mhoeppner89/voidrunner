@@ -20,7 +20,8 @@ import {
 } from '../../src/game/galaxy.js';
 
 test('all systems are visible from the beginning and expose planned locations', () => {
-    assert.deepEqual(Object.keys(SYSTEMS), ['helios-verge', 'meridian', 'redwake', 'pale-ring', 'acheron']);
+    assert.deepEqual(Object.keys(SYSTEMS), ['helios-verge', 'meridian', 'redwake', 'pale-ring', 'acheron',
+        'thalassa', 'crosswind', 'needlepoint', 'breakwater', 'dovetail', 'siltbank', 'horizon-drift', 'kestrel-gap', 'latchkey']);
     for (const system of Object.values(SYSTEMS)) {
         assert.equal(system.visible, true);
         assert.equal(system.visibleFromStart, true);
@@ -42,7 +43,8 @@ test('all systems are visible from the beginning and expose planned locations', 
 });
 
 test('jump routes are symmetric and use stable endpoint location IDs', () => {
-    assert.equal(JUMP_ROUTES.length, 4);
+    assert.equal(JUMP_ROUTES.filter(route => route.kind === 'gate').length, 17);
+    assert.equal(JUMP_ROUTES.filter(route => route.kind === 'ungated').length, 1);
     const expected = [
         ['pale-ring','acheron','pale-acheron-point','acheron-pale-point'],
         ['helios-verge', 'meridian', 'verge-meridian-point', 'meridian-verge-point'],
@@ -69,7 +71,7 @@ test('jump routes are symmetric and use stable endpoint location IDs', () => {
         assert.equal(getLocation(toPoint).routeId, route.id);
     }
 
-    assert.deepEqual(directlyConnectedRoutes('helios-verge').map((route) => route.toSystemId), ['meridian']);
+    assert.deepEqual(directlyConnectedRoutes('helios-verge').map((route) => route.toSystemId), ['meridian', 'crosswind', 'breakwater']);
     assert.deepEqual(directlyConnectedRoutes('meridian').map((route) => route.toSystemId), ['helios-verge', 'pale-ring']);
     assert.deepEqual(directlyConnectedRoutes('pale-ring').map((route) => route.toSystemId), ['meridian', 'redwake', 'acheron']);
     assert.deepEqual(directlyConnectedRoutes('redwake').map((route) => route.toSystemId), ['pale-ring']);
@@ -86,6 +88,21 @@ test('shortest paths follow the Helios–Meridian–Pale Ring–Redwake corridor
     assert.equal(systemHops('meridian', 'redwake'), 2);
     assert.equal(systemHops('meridian', 'pale-ring'), 1);
     assert.equal(systemHops('helios-verge', 'redwake'), 3);
+});
+
+test('the Kestrel vector is bidirectional and only appears in a discovered route plan', () => {
+    const discovered = {discoveredRouteIds:['siltbank--kestrel-gap']};
+    for (const [from,to] of [['siltbank','kestrel-gap'], ['kestrel-gap','siltbank']]) {
+        assert.equal(planRoute(from, to).hops, 2);
+        assert.equal(routesForSystem(from).some(route => route.toSystemId === to), false);
+        const plan = planRoute(from, to, discovered);
+        assert.equal(plan.hops, 1);
+        assert.equal(plan.firstRoute.kind, 'ungated');
+        assert.deepEqual(plan.firstRoute.endpointLocationIds, [from + '--' + to + '-point', to + '--' + from + '-point']);
+        assert.equal(LOCATIONS[plan.nextJumpPointId].discoveryRouteId, 'siltbank--kestrel-gap');
+        assert.equal(planRoute(from, plan.nextJumpPointId).reason, 'uncharted-destination');
+        assert.equal(planRoute(from, plan.nextJumpPointId, discovered).ok, true);
+    }
 });
 
 test('remote route plans report jump points and zero travel cost', () => {

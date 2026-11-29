@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {LOCATIONS} from './data.js';
+import {hashString} from './random.js';
 import {applySpaceLighting} from './spaceLighting.js';
 
 // An exterior camera shot, not a second flight simulation. It borrows the
@@ -12,7 +13,12 @@ export function planetTransitPalette(id){
   'meridian-prime':{sky:0x689cb5,haze:0xc6d9cc,land:0x7f9673,sea:0x345c6d,cloud:0xe7e5d4,water:1,seed:19},
   boreal:{sky:0x638ba8,haze:0xc2dbe5,land:0xb6c4c7,sea:0x3c657c,cloud:0xe9edf0,water:1,seed:29},
  };
- return palettes[id]??palettes.vesper;
+ if(palettes[id])return palettes[id];
+ const location=LOCATIONS[id],host=LOCATIONS[location?.surfaceHostId]??location;
+ const icy=host?.bodyKind?.startsWith('ice'),ocean=host?.bodyKind==='ocean';
+ const base=palettes[location?.visual?.sourceLocationId]??(icy?palettes.boreal:ocean?palettes.azure:palettes.vesper);
+ return {...base,land:host?.secondary?new THREE.Color(host.secondary).getHex():base.land,
+     sky:icy?0x7893a1:base.sky,water:ocean?1:0,seed:37+hashString(id)%65521};
 }
 const ease=t=>t*t*(3-2*t);
 export function planetTransitPose(direction,t){

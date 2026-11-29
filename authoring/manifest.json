@@ -336,6 +336,174 @@
       "runtimeSha256": "5c4cb248157710d1e05857c6f8f1a2f2de698254a906833120b47fca608494f0",
       "source": "authoring/models/stations/gatehouse-twelve/gatehouse-twelve.blend",
       "sourceSha256": "dd3319bb0400135ea56ca78f542b9bca5a7946064d0dad6a830dd50e70219924"
+    },
+    {
+      "id": "aegir",
+      "runtime": "assets/models/ships/aegir.glb",
+      "runtimeSha256": "6267dfc67c663b37f9257fbbfe95cae865ba783625471e7ab27795eaad6e0006",
+      "source": "authoring/models/aegir/aegir.blend",
+      "sourceSha256": "e57550bf78338a7ffb35969c902ea9887a06dd105acba651b871b501b06a75e3"
+    },
+    {
+      "id": "dvergr",
+      "runtime": "assets/models/ships/dvergr.glb",
+      "runtimeSha256": "a841ffde0bde96abfbe1be985ba0a02d271723ffe9efb5f59cbc39992da807bc",
+      "source": "authoring/models/dvergr/dvergr.blend",
+      "sourceSha256": "7a13ea60b55b18c108f18dd58079088f85937ef9d720d1f131072f303f008417"
+    },
+    {
+      "id": "hermod",
+      "runtime": "assets/models/ships/hermod.glb",
+      "runtimeSha256": "77211aec77013eb34ccfbd141787cd1bf5b6e0c1c6051aa7487105f7b64bcd37",
+      "source": "authoring/models/hermod/hermod.blend",
+      "sourceSha256": "59fa66f45e95df9e1f1a42e05f0cfea999b6911084fecca740dae1cf95831312"
+    },
+    {
+      "id": "portunus",
+      "runtime": "assets/models/ships/portunus.glb",
+      "runtimeSha256": "cf1f4eea8b7a59981b38ccc32683ea0eb8f578d29da547080ddd39e0a45e000c",
+      "source": "authoring/models/portunus/portunus.blend",
+      "sourceSha256": "c11c16a00d4db2d4e3f22154c028ffbcb9b9feecc9a3cbcb5f13b145f28dd6fa"
+    },
+    {
+      "id": "khepri",
+      "runtime": "assets/models/ships/khepri.glb",
+      "runtimeSha256": "8bd1712bdb59ede55b0ec5d86592fb2c88edead766c1c9e04c2abf538d2f8e19",
+      "source": "authoring/models/khepri/khepri.blend",
+      "sourceSha256": "b1124eac5da0fb88862ac8d172577125b6daaf49ebd31200a73d555b87b15191"
+    },
+    {
+      "id": "theia",
+      "runtime": "assets/models/ships/theia.glb",
+      "runtimeSha256": "a1f0a24b637e68743cce39ad99861e9e34a28358295747bc7dbf7b08f74a7f08",
+      "source": "authoring/models/theia/theia.blend",
+      "sourceSha256": "6d47e751cb2c1f4cd4be638139d0d846ff74e0698888d8fc91132c1c917cb271"
+    },
+    {
+      "id": "ran",
+      "runtime": "assets/models/ships/ran.glb",
+      "runtimeSha256": "2d40723854bca5d85b09fd0224372efe12d55b79a81406cce0bfe630f287be7d",
+      "source": "authoring/models/ran/ran.blend",
+      "sourceSha256": "358a63ec561a15dcba9ca0762d4e942f7148bff9607399bd5bfcc7193d63dd34"
+    },
+    {
+      "id": "daedalus",
+      "runtime": "assets/models/ships/daedalus.glb",
+      "runtimeSha256": "145ebb1e8d0d3028793556bcb99bc0ac44cb3ab1ba16daded63361d566a271bb",
+      "source": "authoring/models/daedalus/daedalus.blend",
+      "sourceSha256": "3e2c8246544446039734d5f9f910f920cbb33c2338d69f328949d9a65e6f2456"
+    },
+    {
+      "id": "aegir-alpha",
+      "runtime": "assets/models/ships/aegir-alpha.glb",
+      "runtimeSha256": "ecc4c05c0066e8fe1aeb21cba827d213629c4843ec537e15e3a27600bec49cbc",
+      "source": "authoring/models/aegir-alpha/aegir-alpha.blend",
+      "sourceSha256": "04b3e43827f64462d4a3b506d60dfdb731d58577ce7331c5e4c346bed91315ec"
+    },
+    {
+      "id": "aegir-beta",
+      "runtime": "assets/models/ships/aegir-beta.glb",
+      "runtimeSha256": "5712a3ebbdbc7907ca07c58f4355eb9c94c8f8841d7d0112956e6a376464e0af",
+      "source": "authoring/models/aegir-beta/aegir-beta.blend",
+      "sourceSha256": "16548fdb5918b332add2e85a2b5d92d55e6624f6fb4e4f216d3780d43503368b"
+    },
+    {
+      "id": "dvergr-alpha",
+      "runtime": "assets/models/ships/dvergr-alpha.glb",
+      "runtimeSha256": "9d91bc53c82773453685404f446211fa85b16bccffe89bd793ae7d03f81b01d5",
+      "source": "authoring/models/dvergr-alpha/dvergr-alpha.blend",
+      "sourceSha256": "62c10997dce3ac31f6f41013f07d3e6bfeb0a76b9926f728568017e4c86f83c9"
+    },
+    {
+      "id": "dvergr-beta",
+      "runtime": "assets/models/ships/dvergr-beta.glb",
+      "runtimeSha256": "b317169c2bd966cc40802f96dab7fa9622ba1f11cba6893da7ca7a7c2fef8201",
+      "source": "authoring/models/dvergr-beta/dvergr-beta.blend",
+      "sourceSha256": "393576bebf21593241ad92fd06ce8ceaa7f703f148cf2375d627328eb94bd589"
+    },
+    {
+      "id": "hermod-alpha",
+      "runtime": "assets/models/ships/hermod-alpha.glb",
+      "runtimeSha256": "f9064c8cdff37a9f4b52be8fb9e1108113335b833514bde0a2b8098ff4bc0165",
+      "source": "authoring/models/hermod-alpha/hermod-alpha.blend",
+      "sourceSha256": "4966416d1b55e79ee96c3ab4c63f1fabf60bc17e24dbf3027fd15d7c79679f3d"
+    },
+    {
+      "id": "hermod-beta",
+      "runtime": "assets/models/ships/hermod-beta.glb",
+      "runtimeSha256": "10c0594d84756d2481ca295ef8a54e6f78fb283f27428568e62f48c98950c904",
+      "source": "authoring/models/hermod-beta/hermod-beta.blend",
+      "sourceSha256": "18fec085216a09d9617c4d8bad5f26e70642aecdd19e2b2698a86a1c7d4180e0"
+    },
+    {
+      "id": "portunus-alpha",
+      "runtime": "assets/models/ships/portunus-alpha.glb",
+      "runtimeSha256": "5716d2311fe84abb07a3752a5509ccd270602c957d084996e9e6333425f6f16e",
+      "source": "authoring/models/portunus-alpha/portunus-alpha.blend",
+      "sourceSha256": "6fe1d42da4c50f5153930a1e712c3667df04026bd8ecaab10b02cc1b2ab7a55d"
+    },
+    {
+      "id": "portunus-beta",
+      "runtime": "assets/models/ships/portunus-beta.glb",
+      "runtimeSha256": "56e13fc1f1f46fc81aa9bd1855d0d84d00fa9c8e11b848c0fd478d3906633e1c",
+      "source": "authoring/models/portunus-beta/portunus-beta.blend",
+      "sourceSha256": "9956520bb2734af5f5eef08f20f92db249c0c9db5328947dbc7758e7e9c5528e"
+    },
+    {
+      "id": "khepri-alpha",
+      "runtime": "assets/models/ships/khepri-alpha.glb",
+      "runtimeSha256": "60bda38f44b5d58c9e48a8b1c99f37d2137f5527ecb85e0241c31f0da80107ce",
+      "source": "authoring/models/khepri-alpha/khepri-alpha.blend",
+      "sourceSha256": "e6bf0bea7aa88256e6452da0131522c5514e7a9b2b9ca89ab57a39a31925e29e"
+    },
+    {
+      "id": "khepri-beta",
+      "runtime": "assets/models/ships/khepri-beta.glb",
+      "runtimeSha256": "5bf1d4e22dba9076f869c4a3d7e71bfcbfcbb8c493c7290c2f25932fe923956c",
+      "source": "authoring/models/khepri-beta/khepri-beta.blend",
+      "sourceSha256": "a21c5798bda5610dece46940284d02f37ea4045a437fb277df7be239ed3d83bf"
+    },
+    {
+      "id": "theia-alpha",
+      "runtime": "assets/models/ships/theia-alpha.glb",
+      "runtimeSha256": "7f310a7cccea361d58d57615f8a5b886776f6435e98d6ed926073c467226be0c",
+      "source": "authoring/models/theia-alpha/theia-alpha.blend",
+      "sourceSha256": "9ae8e7ab4716002af849ee94ac5236a1fc4ae529ba7734a22c949d380a8f419c"
+    },
+    {
+      "id": "theia-beta",
+      "runtime": "assets/models/ships/theia-beta.glb",
+      "runtimeSha256": "b1d3639718b5bcb114ced5101aa78ec46ecad7a70f9b7632d1328c75eadc6aa3",
+      "source": "authoring/models/theia-beta/theia-beta.blend",
+      "sourceSha256": "fc1f9cb2f5f455a8047aa7edeecb4746116e1f650db53713e6f1157bb1f6ff2d"
+    },
+    {
+      "id": "ran-alpha",
+      "runtime": "assets/models/ships/ran-alpha.glb",
+      "runtimeSha256": "3b6f6c4a95149db494a4e4dfccfcc2abdcd998d75fffed57222ffa7bbe004e7a",
+      "source": "authoring/models/ran-alpha/ran-alpha.blend",
+      "sourceSha256": "9335b65ea6b61ec4a261ed90001670572ba7569d480d88254d8c2a34b601c882"
+    },
+    {
+      "id": "ran-beta",
+      "runtime": "assets/models/ships/ran-beta.glb",
+      "runtimeSha256": "91f6de2fd8f22b301fa7e946249ece58b99c709a681490769cf4dc7102290562",
+      "source": "authoring/models/ran-beta/ran-beta.blend",
+      "sourceSha256": "c9a3623c95d89451d6d021741f8098efc6851604456c5ae053f46bb12fe8d45f"
+    },
+    {
+      "id": "daedalus-alpha",
+      "runtime": "assets/models/ships/daedalus-alpha.glb",
+      "runtimeSha256": "11926199ae71123b49f3422eb087d07f83124f63720f5309c6bb862575642a85",
+      "source": "authoring/models/daedalus-alpha/daedalus-alpha.blend",
+      "sourceSha256": "bfb41581eb0bebb57d5da1a083326008c0c1b87c43605e061e286a5f9d45d0c7"
+    },
+    {
+      "id": "daedalus-beta",
+      "runtime": "assets/models/ships/daedalus-beta.glb",
+      "runtimeSha256": "8c7caeb03986eaa5e306a089ebde23d00f15c1433cd81509e87d485aaef8c1ff",
+      "source": "authoring/models/daedalus-beta/daedalus-beta.blend",
+      "sourceSha256": "b517248f26763430df1b246bec1337e7e9e4189ac0c74dac9ca80d9879c43301"
     }
   ],
   "extraSources": [

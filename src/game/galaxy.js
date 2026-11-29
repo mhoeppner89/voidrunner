@@ -1,5 +1,7 @@
 import {careerRegion,routePiratePressure} from './careerDanger.js';
 import { GENERIC_STATION_PORTS } from './genericStationPorts.js';
+import {MARCH_SYSTEMS, MARCH_LOCATIONS} from './heliosMarch.js';
+import {MARCH_CHART, MARCH_ROUTES} from './heliosMarchModel.js';
 // Galaxy data and navigation helpers.
 //
 // This module deliberately owns no rendering or game-state code.  It is a
@@ -157,12 +159,19 @@ const routeDefinition = (id, fromSystemId, toSystemId, fromLocationId, toLocatio
     pirateMultiplier,
 });
 
-const ROUTE_DEFINITIONS = [
-    routeDefinition('verge-meridian', 'helios-verge', 'meridian', 'verge-meridian-point', 'meridian-verge-point'),
-    routeDefinition('meridian-pale', 'meridian', 'pale-ring', 'verge-pale-point', 'pale-verge-point'),
-    routeDefinition('pale-redwake', 'pale-ring', 'redwake', 'verge-redwake-point', 'redwake-verge-point', 1.85),
-    routeDefinition('pale-acheron','pale-ring','acheron','pale-acheron-point','acheron-pale-point',1.25),
+// Keep the four original IDs, arrival anchors and pressure multipliers.
+const legacyRouteOrder = ['verge-meridian', 'meridian-pale', 'pale-redwake', 'pale-acheron'];
+const routeRegistry = [
+    ...legacyRouteOrder.map(id => MARCH_ROUTES.find(route => route.id === id)),
+    ...MARCH_ROUTES.filter(route => !route.endpointLocationIds),
 ];
+const ROUTE_DEFINITIONS = routeRegistry.map(route => {
+    const {fromSystemId: from, toSystemId: to} = route;
+    const [departure, arrival] = route.endpointLocationIds ?? [from + '--' + to + '-point', to + '--' + from + '-point'];
+    const pressure = {'pale-redwake':1.85, 'pale-acheron':1.25}[route.id]
+        ?? (route.endpointLocationIds ? 1 : {patrolled:.75, open:1, exposed:1.55}[route.security]);
+    return {...routeDefinition(route.id, from, to, departure, arrival, pressure), ...route};
+});
 
 const jumpPoint = (id, systemId, routeId, pairedLocationId) => ({
     id,
@@ -175,24 +184,33 @@ const jumpPoint = (id, systemId, routeId, pairedLocationId) => ({
     services: ['navigation'],
 });
 
-Object.assign(LOCATION_DEFINITIONS, {
-    'pale-acheron-point': jumpPoint('pale-acheron-point','pale-ring','pale-acheron','acheron-pale-point'),
-    'acheron-pale-point': jumpPoint('acheron-pale-point','acheron','pale-acheron','pale-acheron-point'),
-    'verge-meridian-point': jumpPoint('verge-meridian-point', 'helios-verge', 'verge-meridian', 'meridian-verge-point'),
-    'meridian-verge-point': jumpPoint('meridian-verge-point', 'meridian', 'verge-meridian', 'verge-meridian-point'),
-    // Keep the six endpoint IDs stable for existing careers. Their system and
-    // route metadata now form a four-system chain instead of a Helios hub.
-    'verge-pale-point': jumpPoint('verge-pale-point', 'meridian', 'meridian-pale', 'pale-verge-point'),
-    'pale-verge-point': jumpPoint('pale-verge-point', 'pale-ring', 'meridian-pale', 'verge-pale-point'),
-    'verge-redwake-point': jumpPoint('verge-redwake-point', 'pale-ring', 'pale-redwake', 'redwake-verge-point'),
-    'redwake-verge-point': jumpPoint('redwake-verge-point', 'redwake', 'pale-redwake', 'verge-redwake-point'),
-});
+for (const system of Object.values(MARCH_SYSTEMS)) {
+    if (SYSTEM_DEFINITIONS[system.id]) {
+        const existing = SYSTEM_DEFINITIONS[system.id];
+        Object.assign(existing, {sectorId:system.sectorId, chart:system.chart, stellar:system.stellar,
+            density:system.density, authority:system.authority, landmark:system.landmark, flightSite:system.flightSite});
+    } else SYSTEM_DEFINITIONS[system.id] = {...system, locations:[]};
+}
+for (const {id, chart, sector} of MARCH_CHART) {
+    Object.assign(SYSTEM_DEFINITIONS[id], {chart, sectorId:sector});
+}
+for (const route of ROUTE_DEFINITIONS) {
+    for (const [systemId, id, paired] of [
+        [route.fromSystemId, route.fromLocationId, route.toLocationId],
+        [route.toSystemId, route.toLocationId, route.fromLocationId],
+    ]) {
+        LOCATION_DEFINITIONS[id] = jumpPoint(id, systemId, route.id, paired);
+        if (route.kind === 'ungated') LOCATION_DEFINITIONS[id].discoveryRouteId = route.id;
+        const ids = SYSTEM_DEFINITIONS[systemId].locations;
+        if (!ids.includes(id)) ids.push(id);
+    }
+}
 
 // `locationIds` is the integration-facing name.  Keep `locations` as a
 // readable alias for consumers that treat a system record as a catalogue.
 const chartServiceNames = {repair: 'repairs', shipyard: 'ships'};
-for (const {id, name, kind, systemId, major, services} of Object.values(GENERIC_STATION_PORTS)) {
-    LOCATION_DEFINITIONS[id] = {id, name, kind, systemId, major, services: Object.keys(services)
+for (const {id, name, kind, systemId, major, services} of Object.values({...GENERIC_STATION_PORTS, ...MARCH_LOCATIONS})) {
+    LOCATION_DEFINITIONS[id] = {id, name, kind, systemId, major, services: Object.keys(services ?? {})
         .filter(service => services[service]).map(service => chartServiceNames[service] ?? service)};
     SYSTEM_DEFINITIONS[systemId].locations.push(id);
 }
@@ -364,19 +382,24 @@ const orientedRoute = (route, originSystemId) => {
     };
 };
 
-export const directlyConnectedRoutes = (systemId) => {
+// The raw catalogue also contains uncharted vectors. Every route planner
+// defaults to the public gate network until the pilot supplies discoveries.
+export const routeAvailable = (route, discoveredRouteIds = []) => Boolean(route &&
+    (route.kind !== 'ungated' || (Array.isArray(discoveredRouteIds) && discoveredRouteIds.includes(route.id))));
+
+export const directlyConnectedRoutes = (systemId, options = {}) => {
     const id = systemIdFromInput(systemId);
     if (!id)
         return [];
     return JUMP_ROUTES
-        .filter((route) => route.fromSystemId === id || route.toSystemId === id)
+        .filter((route) => (route.fromSystemId === id || route.toSystemId === id) && routeAvailable(route, options?.discoveredRouteIds))
         .map((route) => orientedRoute(route, id));
 };
 
 export const connectedRoutes = directlyConnectedRoutes;
 export const routesForSystem = directlyConnectedRoutes;
 export const directRoutesFrom = directlyConnectedRoutes;
-export const directlyConnectedSystems = (systemId) => directlyConnectedRoutes(systemId)
+export const directlyConnectedSystems = (systemId, options) => directlyConnectedRoutes(systemId, options)
     .map((route) => route.toSystemId);
 export const neighborsOf = directlyConnectedSystems;
 
@@ -385,7 +408,7 @@ const routeBetweenIds = (firstSystemId, secondSystemId) => {
     return route ? orientedRoute(route, firstSystemId) : undefined;
 };
 
-export const shortestSystemPath = (from, to) => {
+export const shortestSystemPath = (from, to, options) => {
     const fromSystemId = systemIdFromInput(from);
     const toSystemId = systemIdFromInput(to);
     if (!fromSystemId || !toSystemId)
@@ -397,7 +420,7 @@ export const shortestSystemPath = (from, to) => {
     const previous = new Map([[fromSystemId, null]]);
     for (let cursor = 0; cursor < queue.length; cursor += 1) {
         const current = queue[cursor];
-        for (const neighbor of directlyConnectedSystems(current)) {
+        for (const neighbor of directlyConnectedSystems(current, options)) {
             if (previous.has(neighbor))
                 continue;
             previous.set(neighbor, current);
@@ -421,8 +444,8 @@ export const shortestSystemPath = (from, to) => {
 export const shortestPath = shortestSystemPath;
 export const findShortestPath = shortestSystemPath;
 
-export const shortestRoutePath = (from, to) => {
-    const path = shortestSystemPath(from, to);
+export const shortestRoutePath = (from, to, options) => {
+    const path = shortestSystemPath(from, to, options);
     if (!path)
         return null;
     const routes = [];
@@ -431,8 +454,8 @@ export const shortestRoutePath = (from, to) => {
     return routes;
 };
 
-export const systemHops = (from, to) => {
-    const path = shortestSystemPath(from, to);
+export const systemHops = (from, to, options) => {
+    const path = shortestSystemPath(from, to, options);
     return path ? path.length - 1 : null;
 };
 
@@ -476,12 +499,15 @@ export const planRemoteDestination = (origin, destination, options = {}) => {
         return planFailure('invalid-destination', origin, destination);
 
     const originLocationId = getLocation(origin)?.id;
-    const destinationLocationId = getLocation(destination)?.id;
-    const systemPath = shortestSystemPath(originSystemId, destinationSystemId);
+    const destinationLocation = getLocation(destination);
+    const destinationLocationId = destinationLocation?.id;
+    if (destinationLocation?.discoveryRouteId && !routeAvailable(getRoute(destinationLocation.discoveryRouteId), options?.discoveredRouteIds))
+        return planFailure('uncharted-destination', origin, destination);
+    const systemPath = shortestSystemPath(originSystemId, destinationSystemId, options);
     if (!systemPath)
         return planFailure('unreachable-destination', origin, destination);
 
-    const routes = shortestRoutePath(originSystemId, destinationSystemId) ?? [];
+    const routes = shortestRoutePath(originSystemId, destinationSystemId, options) ?? [];
     const firstRoute = routes.length > 0 ? routes[0] : null;
     const lastRoute = routes.length > 0 ? routes[routes.length - 1] : null;
     const jumpArrivalLocationId = lastRoute?.toLocationId ?? null;

@@ -169,11 +169,79 @@ const alternatePorts = [
     },
 ];
 
+const thirdPorts = [
+    {
+        base: 'sentinel-anchorage', id: 'wardstone-keep', name: 'Wardstone Keep', shortName: 'WARDSTONE',
+        systemId: 'pale-ring', position: [30000, 32000, -140000],
+        description: 'A Concord refit post that supplies patrols along the Pale Ring routes. Visiting crews use its public landing deck.',
+    },
+    {
+        base: 'ember-quarry', id: 'coppercut-quarry', name: 'Coppercut Quarry', shortName: 'COPPERCUT',
+        systemId: 'redwake', position: [0, -21000, 165000],
+        description: 'Red Talon cutters sort ore at the quarry face. Haulers bring in machinery and take processed loads out from its transfer bays.',
+    },
+    {
+        base: 'verdant-reserve', id: 'saffron-orchard', name: 'Saffron Orchard', shortName: 'SAFFRON',
+        systemId: 'acheron', position: [-45000, 27000, 120000],
+        description: 'Sealed Alliance farms ship fruit, seeds and growing stock to nearby habitats.',
+    },
+    {
+        base: 'crosswind-exchange', id: 'aperture-exchange', name: 'Aperture Exchange', shortName: 'APERTURE',
+        systemId: 'meridian', position: [70000, 21000, -100000],
+        description: 'Local merchants gather machinery and technical goods here before independent crews carry them into the outer systems.',
+    },
+    {
+        base: 'farwatch-observatory', id: 'sidereal-laboratory', name: 'Sidereal Laboratory', shortName: 'SIDEREAL',
+        systemId: 'acheron', position: [115000, 28000, -90000],
+        description: 'Alliance observers track distant sources from an isolated instrument rig. Couriers bring spare optics and collect survey logs.',
+    },
+    {
+        base: 'anvil-assembly-yard', id: 'twinlift-drydock', name: 'Twinlift Drydock', shortName: 'TWINLIFT',
+        systemId: 'meridian', position: [-140000, 15000, 90000],
+        description: 'Fleet crews maintain Concord frigates at this orbital drydock. Visiting ships have their own service berth.',
+    },
+    {
+        base: 'torchline-gasworks', id: 'ringflame-works', name: 'Ringflame Works', shortName: 'RINGFLAME',
+        systemId: 'redwake', position: [-70000, -28000, -35000],
+        description: 'Ringflame separates volatile shipments into stable compounds for Redwake industry. Tankers and pilots use the outer service decks.',
+    },
+    {
+        base: 'lumen-promenade', id: 'horizon-terraces', name: 'Horizon Terraces', shortName: 'HORIZON',
+        systemId: 'helios-verge', position: [-130000, 17000, 65000],
+        description: 'A resort and market with gardens and lounges for pilots between flights through Helios Verge.',
+        people: [{
+            id: 'juno-reed', name: 'Juno Reed', role: 'Terrace host', portraitFaction: 'independents', marketTipster: true,
+            lines: ['Take the upper promenade if you have an hour. The terrace kitchens are buying fresh provisions.'],
+        }],
+    },
+    {
+        base: 'cipher-relay', id: 'tripoint-relay', name: 'Tripoint Relay', shortName: 'TRIPOINT',
+        systemId: 'pale-ring', position: [5000, 19000, 45000],
+        description: 'Independent couriers exchange secured transmissions and archive modules in the relay’s service bays.',
+    },
+    {
+        base: 'sable-stockade', id: 'saltvault-stockade', name: 'Saltvault Stockade', shortName: 'SALTVAULT',
+        systemId: 'redwake', position: [95000, -35000, 10000],
+        description: 'The Red Talons operate isolated cell blocks linked to a guarded transfer hub. Supply crews use the marked outside berth.',
+    },
+    {
+        base: 'vireo-quarantine-annex', id: 'triskel-annex', name: 'Triskel Annex', shortName: 'TRISKEL',
+        systemId: 'acheron', position: [-60000, -19000, -50000],
+        description: 'A frontier survey outpost with isolated laboratory wings and a separate landing deck for civilian deliveries.',
+    },
+    {
+        base: 'bulwark-garrison', id: 'resolute-garrison', name: 'Resolute Garrison', shortName: 'RESOLUTE',
+        systemId: 'helios-verge', position: [145000, 37000, -25000],
+        description: 'Concord escorts service their ships here before returning to the Helios patrol lanes.',
+    },
+];
+
 const originalsById = Object.fromEntries(originalPorts.map(location => [location.id, location]));
-const variants = alternatePorts.map(({base, ...layout}) => {
+const withLayout = (ports, suffix) => ports.map(({base, ...layout}) => {
     const original = originalsById[base];
-    return {...original, ...layout, stationLayout: `${original.stationTemplate}-alt`};
+    return {...original, ...layout, stationLayout: `${original.stationTemplate}-${suffix}`};
 });
+const variants = [...withLayout(alternatePorts, 'alt'), ...withLayout(thirdPorts, 'gamma')];
 
 export const GENERIC_STATION_PORTS = Object.fromEntries([...originalPorts, ...variants].map(location => [location.id, {
     kind: 'station', major: false, secondary: '#253540', people: [], shipsForSale: [], ...location,

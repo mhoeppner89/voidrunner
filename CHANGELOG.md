@@ -1,3 +1,14 @@
+## 0.8.2qq — Helios March
+
+- Added nine Career systems, 13 public gate links and 16 docks, including three surface landings. Helios Verge keeps its original locations and gains gates to Crosswind and Breakwater.
+- The galaxy chart shows patrol coverage and exposed routes. Scanning both Kestrel Gap relays reveals an ungated shortcut to Siltbank.
+- Station variants, civilian ships, scheduled patrols and escorts follow the sector's economy. Freight deliveries change local commodity supply and prices.
+
+## 0.8.2qp — Third station layouts
+
+- A third exterior of each of the twelve generic station types is available at its own Career port.
+- Each layout has measured landing decks, routes for NPC traffic and the existing faction finishes.
+
 ## 0.8.2qo — Legacy station refits
 
 - Rebuilt or refined the exteriors of all thirteen original Career stations, with more distinct industrial, commercial, scientific and military layouts.

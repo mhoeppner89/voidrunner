@@ -13,6 +13,16 @@ import { STATION_TEMPLATES, stationModelId } from '../../src/game/stationTemplat
 import { GameSession } from '../../src/game/game.js';
 import { loadStationAssemblyShip, npcShipScaleForVariant } from '../../src/game/render.js';
 
+test('each generic station family has three separate Career layouts', () => {
+    const ports = Object.values(GENERIC_STATION_PORTS);
+    const layoutsByFamily = Map.groupBy(ports, port => port.stationTemplate);
+    assert.equal(layoutsByFamily.size, 12);
+    for (const [family, layouts] of layoutsByFamily) {
+        assert.equal(layouts.length, 3, family);
+        assert.equal(new Set(layouts.map(stationModelId)).size, 3, family);
+    }
+});
+
 for (const location of Object.values(GENERIC_STATION_PORTS)) {
     const {id, systemId, stationTemplate, stationLayout, faction, trafficHulls, assemblyHull} = location;
     test(`${id}: shared fittings and both finishes keep every active route clear`, async () => {

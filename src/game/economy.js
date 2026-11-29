@@ -78,6 +78,7 @@ export const tickEconomy = (world, seconds) => {
         }
     }
     refreshAllPrices(world.market, world.seed, world.economyClock);
+    return true;
 };
 const safeCargoNumber = (value) => {
     const parsed = Number(value);

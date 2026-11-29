@@ -20,7 +20,7 @@ import {cockpitDamageMarkup,CANOPY_APERTURES} from './cockpitDamage.js';
 import {RUN_EQUIPMENT_RARITY,RUN_WAVES,HULL_STAGES,DECISION_STAGES,isPendingDecision,waveAct,readArenaRun,arenaRecord,runScore,runRewardPlan,runHullOffers,runWingmanOffers,WING_ORDERS,WING_ORDER_LABEL,WING_ORDER_HINT,WING_ORDER_SHORT,normalizeWingOrder,wingmanOrder} from './arenaRun.js';
 import {MAX_RUN_WINGMEN} from './shipPool.js';
 import { COMMODITIES, CONCORD_CAPITAL_CLASSES, DOCK_LOCATION_IDS, EQUIPMENT, FACTION_NAMES, GUILD_NAMES, GUILD_RANK_NAMES, LOCATIONS, SHIPS, SYSTEM_MAP_EXTENT, commodityIds, displaySpeed, routeDistanceBetween } from './data.js';
-import { JUMP_ROUTES, SYSTEMS, planRoute } from './galaxy.js';
+import { JUMP_ROUTES, SYSTEMS, planRoute, routeAvailable } from './galaxy.js';
 import { bestKnownTradeRoute, cargoCapacity, cargoMass, currentProfitableRoutes, denPrice, knownMarketQuotes, quoteCommodityTrade, SYNDICATE_DEN_FAVOR } from './economy.js';
 import { formatCredits, formatDuration, formatNumber } from './random.js';
 import { equipmentUnlocked, getEffectiveShipStats, dockServiceQuote, repaintCost } from './shipStats.js';
@@ -310,16 +310,34 @@ const GUILD_BENEFIT_KEYS = Object.freeze({
 // The regional chart follows the real four-system corridor, but bends it into
 // a broad zig-zag so the route has rhythm and room for full labels.
 const REGIONAL_SYSTEM_LAYOUT = Object.freeze({
-    acheron: Object.freeze({left:87,top:73}),
-    'helios-verge': Object.freeze({ left: 14, top: 69 }),
-    meridian: Object.freeze({ left: 38, top: 29 }),
-    'pale-ring': Object.freeze({ left: 64, top: 68 }),
-    redwake: Object.freeze({ left: 87, top: 27 }),
+    'helios-verge': { left: 54, top: 31 },
+    thalassa: { left: 56, top: 60 },
+    crosswind: { left: 36, top: 49 },
+    needlepoint: { left: 32, top: 84 },
+    breakwater: { left: 36, top: 14 },
+    dovetail: { left: 11, top: 82 },
+    siltbank: { left: 11, top: 58 },
+    'horizon-drift': { left: 11, top: 14 },
+    'kestrel-gap': { left: 53, top: 84 },
+    latchkey: { left: 11, top: 36 },
+    meridian: { left: 70, top: 16 },
+    'pale-ring': { left: 79, top: 46 },
+    redwake: { left: 90, top: 16 },
+    acheron: { left: 89, top: 76 },
 });
-const REGIONAL_SYSTEM_ORDER = Object.freeze(['helios-verge', 'meridian', 'pale-ring', 'redwake', 'acheron']);
+const REGIONAL_SYSTEM_ORDER = Object.keys(REGIONAL_SYSTEM_LAYOUT);
 const SYSTEM_STAR_TYPES = Object.freeze({
     acheron:'BLACK HOLE',
     'helios-verge': 'YELLOW STAR',
+    thalassa: 'ORANGE DWARF',
+    crosswind: 'BINARY STARS',
+    needlepoint: 'BINARY STARS',
+    breakwater: 'YELLOW-WHITE STAR',
+    dovetail: 'WHITE DWARF',
+    siltbank: 'ORANGE DWARF',
+    'horizon-drift': 'BINARY STARS',
+    'kestrel-gap': 'RED DWARF',
+    latchkey: 'ORANGE DWARF',
     meridian: 'WHITE STAR',
     redwake: 'RED DWARF',
     'pale-ring': 'BLUE GIANT',
@@ -486,7 +504,7 @@ const radarWarpFraction = (fraction, combat, scan, scanDisplay = 0.7, combatDisp
     return scanDisplay + (fraction - scan) * ((1 - scanDisplay) / (1 - scan));
 };
 
-const GAME_VERSION = '0.8.2qo';
+const GAME_VERSION = '0.8.2qq';
 const shipRoleLabel = role => ({allrounder:'All-rounder',industrial:'Industrial freighter',interceptor:'Interceptor',fighter:'Fighter',bomber:'Bomber',transport:'Transport'}[role] ?? role);
 // Local art review flags. `dev-dock` opens any concourse directly and
 // `dev-ship` selects the initial hull, so visual checks do not require a
@@ -3588,7 +3606,7 @@ export class GameUI {
             || (raceCourseId && this.save.world.raceRecords?.[raceCourseId]?.active === true);
         const originId = active ? this.dockLocation : (mission.origin ?? this.dockLocation);
         const originSystemId = LOCATIONS[originId]?.systemId ?? this.save.player.systemId;
-        const plan = planRoute(originSystemId, targetId);
+        const plan = planRoute(originSystemId, targetId, { discoveredRouteIds: this.save?.world.discoveredRouteIds });
         const hops = plan?.ok ? plan.hopCount : 0;
         return {
             targetId,
@@ -6025,13 +6043,18 @@ export class GameUI {
             return;
         const panel = this.root.querySelector('#map-panel');
         const system = SYSTEMS[model.systemId] ?? SYSTEMS['helios-verge'];
-        const localIds = model.navLocationIds ?? Object.keys(LOCATIONS).filter((id) => LOCATIONS[id].systemId === system.id);
+        const chartedRoutes = JUMP_ROUTES.filter(route => routeAvailable(route, this.save.world.discoveredRouteIds));
+        const chartedRouteIds = new Set(chartedRoutes.map(route => route.id));
+        const localIds = (model.navLocationIds ?? Object.keys(LOCATIONS).filter((id) => LOCATIONS[id].systemId === system.id))
+            .filter(id => !LOCATIONS[id].discoveryRouteId || chartedRouteIds.has(LOCATIONS[id].discoveryRouteId));
         const localMapPoints = layoutSystemMapPoints(localIds, system.id);
         const playerPoint = systemMapPoint(model.playerPosition, undefined, system.id);
         const contactTone = (contact) => contact.gate ? 'gate' : contact.claim ? 'claim' : contact.hostile ? 'hostile' : contact.kind === 'asteroid' || contact.kind === 'pickup' ? 'resource' : contact.kind === 'wreck' ? 'wreck' : 'ship';
         const systemRank = new Map(REGIONAL_SYSTEM_ORDER.map((id, index) => [id, index]));
         const visibleSystems = [...(model.systems ?? Object.values(SYSTEMS))]
             .sort((first, second) => (systemRank.get(first.id) ?? 99) - (systemRank.get(second.id) ?? 99));
+        const visibleSystemIds = new Set(visibleSystems.map(entry => entry.id));
+        const visibleRoutes = chartedRoutes.filter(route => visibleSystemIds.has(route.fromSystemId) && visibleSystemIds.has(route.toSystemId));
         panel.innerHTML = `
       <div class="modal-card map-card" data-active-view="${this.mapView}">
         <header>
@@ -6078,13 +6101,14 @@ export class GameUI {
         </div>
         <div id="map-galaxy-view" class="map-view map-view-galaxy" role="tabpanel" aria-labelledby="map-galaxy-tab" data-map-view-panel="galaxy" hidden>
           <section class="map-section galaxy-map-section">
-            <div class="map-section-heading"><span>${t('ROUTE NETWORK')} · ${t('DANGER')}</span><b>${t('{count} SYSTEMS · {jumps} JUMPS', {count:visibleSystems.length,jumps:JUMP_ROUTES.length})}</b></div>
-            <nav class="regional-galaxy-map galaxy-map-stage" aria-label="${t('Regional systems')}">
+            <div class="map-section-heading"><span>${t('ROUTE NETWORK')} · ${t('DANGER')}</span><b>${t('{count} SYSTEMS · {jumps} JUMPS', {count:visibleSystems.length,jumps:visibleRoutes.length})}</b></div>
+            <nav class="regional-galaxy-map galaxy-map-stage expanded-network" aria-label="${t('Regional systems')}">
               <svg class="regional-route-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-                ${JUMP_ROUTES.map((route) => {
+                ${visibleRoutes.map((route) => {
             const from = REGIONAL_SYSTEM_LAYOUT[route.fromSystemId];
             const to = REGIONAL_SYSTEM_LAYOUT[route.toSystemId];
-            return from && to ? `<line data-route-id="${escapeHtml(route.id)}" data-from-system="${escapeHtml(route.fromSystemId)}" data-to-system="${escapeHtml(route.toSystemId)}" x1="${from.left}" y1="${from.top}" x2="${to.left}" y2="${to.top}"></line>` : '';
+            const tone = route.kind === 'ungated' ? 'ungated' : route.security ?? 'open';
+            return from && to ? `<line class="route-${escapeHtml(tone)}" data-route-id="${escapeHtml(route.id)}" data-from-system="${escapeHtml(route.fromSystemId)}" data-to-system="${escapeHtml(route.toSystemId)}" x1="${from.left}" y1="${from.top}" x2="${to.left}" y2="${to.top}"></line>` : '';
         }).join('')}
               </svg>
               ${visibleSystems.map((entry) => {
@@ -6095,9 +6119,15 @@ export class GameUI {
             const state = objective ? t('MISSION OBJECTIVE') : current ? t('CURRENT') : planned ? t('ROUTE SET') : t('VISIBLE');
             const order = (systemRank.get(entry.id) ?? 0) + 1;
             const danger = SYSTEMS[entry.id]?.security.label ?? 'LOW';
-            return `<button class="regional-system system-${escapeHtml(entry.id)} ${current ? 'current' : ''} ${planned ? 'planned' : ''} ${objective ? 'mission-objective' : ''}" style="left:${point.left}%;top:${point.top}%" data-system-order="${order}" data-map-target-kind="system" data-map-target-id="${escapeHtml(entry.id)}" aria-label="${escapeHtml(entry.name)} · ${escapeHtml(state)} · ${t('DANGER')}: ${t(danger)}"><em>${String(order).padStart(2, '0')}</em><i aria-hidden="true"></i><span>${objective ? escapeHtml(state) : t(danger)}</span><b>${escapeHtml(entry.name)}</b></button>`;
+            return `<button class="regional-system system-${escapeHtml(entry.id)} ${current ? 'current' : ''} ${planned ? 'planned' : ''} ${objective ? 'mission-objective' : ''}" style="--chart-x:${point.left}%;--chart-y:${point.top}%" data-system-order="${order}" data-map-target-kind="system" data-map-target-id="${escapeHtml(entry.id)}" aria-label="${escapeHtml(entry.name)} · ${escapeHtml(state)} · ${t('DANGER')}: ${t(danger)}"><i aria-hidden="true"></i><b>${escapeHtml(entry.name)}</b></button>`;
         }).join('')}
             </nav>
+            <div class="galaxy-route-key">
+              <span class="route-patrolled"><i aria-hidden="true"></i>${t('PATROLLED ROUTE')}</span>
+              <span class="route-open"><i aria-hidden="true"></i>${t('OPEN ROUTE')}</span>
+              <span class="route-exposed"><i aria-hidden="true"></i>${t('EXPOSED ROUTE')}</span>
+              ${visibleRoutes.some(route => route.kind === 'ungated') ? `<span class="route-ungated"><i aria-hidden="true"></i>${t('UNGATED ROUTE')}</span>` : ''}
+            </div>
           </section>
         </div>
         <footer>${!model.autopilotAvailable?`<span>${t('HYPERDRIVE LOCKED — {threat}.', { threat: model.threatLabel ?? t('hostile proximity') })}</span>`:''}</footer>

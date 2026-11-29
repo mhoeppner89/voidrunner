@@ -685,17 +685,44 @@ export const REGIONAL_ASTEROID_FIELD_IDS = Object.freeze([
     'foundry-lanes',
     'redwake-belt',
     'pale-rings',
+    ...Object.values(LOCATIONS).filter(location => location.bodyKind && (location.kind==='field' || location.kind==='rings')).map(location => location.id),
 ]);
 const REGIONAL_FIELD_PROFILES = Object.freeze({
     'foundry-lanes': Object.freeze({ count: 92, flatten: 0.34, corridor: 250, maxRock: 66, landmarks: 7 }),
     'redwake-belt': Object.freeze({ count: 138, flatten: 0.58, corridor: 210, maxRock: 82, landmarks: 12 }),
     'pale-rings': Object.freeze({ count: 168, flatten: 0.075, corridor: 180, maxRock: 58, landmarks: 9, rings: true }),
 });
+const chartedFieldProfiles = {
+    'asteroid-group': {count:86, flatten:.38, corridor:300, maxRock:110, landmarks:12},
+    'asteroid-belt': {count:110, flatten:.23, corridor:280, maxRock:125, landmarks:8},
+    'debris-disk': {count:98, flatten:.1, corridor:220, maxRock:74, landmarks:12, rings:true},
+    ring: {count:95, flatten:.06, corridor:180, maxRock:54, landmarks:6, rings:true},
+    asteroid: {count:16, flatten:.49, corridor:340, maxRock:84, landmarks:3},
+};
+// The fork's two walls enclose a crooked passage. Both distress fixes lie in
+// the open corridor, with the reverse bend masked by a slab north of the exit.
+function forkFragments(location) {
+    const outer = location.id==='kestrel-gap:outer-fork';
+    const course = outer ? [[-430,1450],[-370,770],[-110,260],[270,-150],[430,-590],[250,-1220]]
+        : [[-200,1020],[20,410],[-160,-160],[130,-950]];
+    const nodes=[];
+    for(const [index,[x,z]] of course.entries())for(const side of [-1,1]){
+        nodes.push({
+            id:location.id+'-cliff-'+index+'-'+side,fieldId:location.id,
+            position:add(location.position,[x+side*(outer?635:610),35+(index%3)*45,z]),
+            radius:360,scale:[1.15,1.32,1.58],rotation:[.1*(index%2),side*.11,.09*side],
+            shape:(index+(side>0?1:0))%4,landmark:true,velocity:[0,0,0],rotationSpeed:[0,0,0],moving:false,
+        });
+    }
+    if(outer)nodes.push({...nodes[3],id:location.id+'-overhang',position:add(location.position,[35,720,155]),scale:[2.14,.54,1.18]});
+    return nodes;
+}
 export const generateRegionalAsteroidField = (seed, locationId) => {
     const location = LOCATIONS[locationId];
-    const profile = REGIONAL_FIELD_PROFILES[locationId];
+    const profile = REGIONAL_FIELD_PROFILES[locationId] ?? chartedFieldProfiles[location?.bodyKind];
     if (!location || !profile)
         return [];
+    const fork = locationId==='kestrel-gap:outer-fork' || locationId==='kestrel-gap:inner-fork';
     const rng = seededRandom(`${seed}:regional-asteroids:${locationId}`);
     const nodes = [];
     for (let index = 0; index < profile.count; index += 1) {
@@ -729,6 +756,7 @@ export const generateRegionalAsteroidField = (seed, locationId) => {
         const scale = profile.rings
             ? [randomBetween(rng, 1.15, 2.35), randomBetween(rng, 0.16, 0.42), randomBetween(rng, 0.7, 1.65)]
             : [randomBetween(rng, 0.68, 1.58), randomBetween(rng, 0.62, 1.34), randomBetween(rng, 0.72, 1.66)];
+        if (fork && Math.abs(local[0]) < 1250 && Math.abs(local[2]) < 1700) continue;
         nodes.push({
             id: `${locationId}-asteroid-${index}`,
             fieldId: locationId,
@@ -743,6 +771,7 @@ export const generateRegionalAsteroidField = (seed, locationId) => {
             landmark,
         });
     }
+    if (fork) nodes.push(...forkFragments(location));
     return nodes;
 };
 // The rendered rock is a distorted icosahedron scaled by node.scale on each
