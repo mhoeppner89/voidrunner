@@ -7,6 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import station_builder as B
 import station_concourses as C
 import station_detailing as D
+import station_refit_core
 B.init('helix','Helix Freeport · inhabited commercial refinery',palette={
     'hull':(.20,.28,.34),'armor':(.46,.52,.55),'metal':(.32,.39,.43),
     'copper':(.42,.22,.10),'ochre':(.72,.46,.15)})
@@ -80,9 +81,9 @@ for z,r,h in [(-24,27,8),(-5,39,9),(17,31,8)]:
     deck=lathe('Pressure deck shell',[(z-h/2-1,r-2),(z-h/2,r),(z+h/2,r),(z+h/2+1,r-2)],'hull')
     deck['station_panel_scale']=4
     for zz in [z-h/2-.3,z+h/2+.3]:
-        ring('Deck structural lip',r+.4,2.4,zz,.65,'metal')
+        ring('Deck structural lip',r+.4,2.4,zz,.65,'metal',36)
     windows(r,z-h/2+1,2,'Occupied deck windows')
-    ring('Continuous roof shield mounting saddle',r-1,3.2,z+h/2+.25,1,'metal')
+    ring('Continuous roof shield mounting saddle',r-1,3.2,z+h/2+.25,1,'metal',36)
     for i in range(12):
         a=i*math.tau/12
         ring('Ceramic pressure shield',r+.15,2.9,z+h/2+.95,.65,'armor',2,a+.018,a+math.tau/12-.018)
@@ -132,9 +133,14 @@ freight_parts=len(B.parts)-freight_parts
 # Exposed refinery equipment below the occupied decks, with continuous plumbing.
 for i in range(6):
     a=i*math.tau/6+.35;x,y=20*math.cos(a),20*math.sin(a)
-    tank('Refinery pressure vessel',x,y,-34,2.3,13,collar_segments=8)
-    beam('Pressure vessel structural mount',(x,y,-29.8),(x*.55,y*.55,-23),.8)
-    tube('Refinery transfer main',[(x,y,-41),(x,y,-44),(x*.48,y*.48,-44)],.32,'copper')
+    # Integrate the reinforced waist into each pressure-vessel shell. The
+    # outlet drops into one short elbow on the common ventral manifold.
+    lathe('Refinery pressure vessel',[(-41.2,.65),(-39.7,2.15),(-38.8,2.40),
+        (-30.1,2.40),(-28.5,2.10),(-27.5,1.4)],'copper',10,(x,y))
+    band=ring('Refinery jacket clamp',2.42,.25,-32.2,.65,'metal',10)
+    band.location.x=x;band.location.y=y
+    beam('Pressure vessel structural mount',(x,y,-29.8),(x*.55,y*.55,-23),.95)
+    tube('Refinery transfer main',[(x,y,-40.9),(x,y,-44),(x*.48,y*.48,-44)],.44,'copper',6)
 ring('Ventral plant maintenance rim',12,2,-44,1.2,'metal',32)
 for i in range(6):
     a=i*math.tau/6+.35
@@ -274,7 +280,7 @@ for label,r,width,z,start,end in [
     ('upper outer',21.55,12.5,22.6,0,math.tau)]:
     # Housing now sits directly on the real roof. Only the upper district
     # needs its common raised foundation; middle lanes remain inset markings.
-    if label.startswith('upper'):ring('Helix city '+label+' pressure street',r,width,z,1.2,'hull',64,start,end)
+    if label.startswith('upper'):ring('Helix city '+label+' pressure street',r,width,z,1.2,'hull',40,start,end)
 # Narrow inset service lanes read as streets, rather than black plinths under
 # each housing row. The engineering corridors remain open around their roots.
 for label,r,z,start,end in [
@@ -282,7 +288,7 @@ for label,r,z,start,end in [
     ('middle rear',28.8,.512,math.radians(42),math.radians(138)),
     ('middle left',28.8,.512,math.radians(162),math.radians(230)),
     ('upper',22.4,23.212,0,math.tau)]:
-    ring('Helix inset district service lane '+label,r,1.0,z,.025,'metal',max(8,round(64*(end-start)/math.tau)),start,end)
+    ring('Helix inset district service lane '+label,r,1.0,z,.025,'metal',max(8,round(40*(end-start)/math.tau)),start,end)
 for roof,r,count,base,w,d,low,high in [
     ('middle',32.2,30,1.35,5.8,4.5,4,7.4),('middle',25.5,24,1.35,5.2,4.1,3.3,5.4),
     ('upper',25.4,28,23.15,5.0,4.1,6,13.5),('upper',16.6,20,23.15,4.6,2.6,2.5,4.5)]:
@@ -361,8 +367,8 @@ for i,park in enumerate(parks):
     fs=[(j*segments+k,j*segments+(k+1)%segments,(j+1)*segments+(k+1)%segments,(j+1)*segments+k)for j in range(levels-1)for k in range(segments)]
     fs.extend(((levels-1)*segments+k,(levels-1)*segments+(k+1)%segments,levels*segments)for k in range(segments))
     mesh(name+' glass dome',vs,fs,'canopy')
-    for k in range(6):
-        a=k*math.tau/6
+    for k in range(4):
+        a=k*math.tau/4
         points=[(rx*math.cos(phi)*math.cos(a),ry*math.cos(phi)*math.sin(a),z+h*math.sin(phi))for phi in [j*math.pi/(2*levels)for j in range(levels+1)]]
         vs=[]
         for phi,point in zip([j*math.pi/(2*levels)for j in range(levels+1)],points):
@@ -390,4 +396,5 @@ m['architecture']={'revision':'inhabited-refinery-city-v3','originalRadius':84.4
     'silhouettePartsAdded':len(B.parts)-city_start+freight_parts,
     'silhouette':'tiered refinery city, dense inhabited roof districts and paired sealed freight holds',
     'restoredFrom':'febb5f8','cityBlocks':city_blocks,'cityConnections':city_links,'parks':parks,'exteriorStreetDoors':False,'cityWindowCount':sum(b['roomWindows']for b in city_blocks),'cityLitWindowCount':sum(b['litWindows']for b in city_blocks),'enclosedFreightHolds':2}
+station_refit_core.apply('helix',m)
 export_model('helix',m,'Three circular refinery decks with dense enclosed urban districts, paired sealed freight holds and a clear shared arrival atrium.')

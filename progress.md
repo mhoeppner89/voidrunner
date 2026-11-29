@@ -2309,3 +2309,38 @@ Download/startup optimization: cold Pixel 7 measurements found unused capital hu
 - The station models carry sockets for shared freight containers and the fortress point-defence mounts. Both finishes for each faction use the same panel maps and change plate and trim colors and roughness. The Career seed keeps the paint consistent between flight and docking scenes.
 - Packaged Chromium verified occupied and empty berths, full launches and fresh arrivals at all four locations. iPhone-sized WebKit repeated the traffic check at Crosswind. The preview is `output/generic-stations/station-faction-finishes.jpg`.
 - A final Crosswind flyby with another navigation target selected verified that the port loads and traffic starts on approach. Cold first flight transferred 13.55 MB against the 18 MB budget.
+
+## Observatory, shipyard, gasworks and resort
+
+- Astra 6.2 built the station exteriors from the supplied reference sheet. Each port uses shared freight assets and Career berths. Farwatch, Anvil, Torchline and Lumen have two finishes tied to the Career seed.
+- Anvil loads the original Janus frigate into its service socket at flight scale. The runtime collider includes that hull. The largest NPC Atlas exposed a rail collision on the first test. Astra moved the rail and narrowed the adjacent walk, and the full route test passed.
+- A live Farwatch run exposed a conflict between arrivals and ships turning out at the same gate. Incoming ships now hold above the gate. Departures retain their lane until clear.
+- The four base meshes have 33,904–39,948 triangles. The eight packaged renders are in `output/station-expansion/new-station-finishes.jpg`. The packaging build and 123 focused checks passed. Cold first flight transferred 13.65 MB against the 18 MB budget.
+- Packaged Chromium completed player docking and launch plus 250 simulated seconds of traffic per port without damage to local ships. Farwatch and Lumen also passed in isolated iPhone-sized WebKit runs. Anvil’s shipyard and Lumen’s lounge opened through the dock tabs.
+
+## Relay, stockade, quarantine annex and garrison
+
+- Added Cipher Relay, Sable Stockade, Vireo Quarantine Annex and Bulwark Garrison on existing Career routes. The models reuse the station plate maps, cargo seats and, where appropriate, standard turret mounts.
+- Cipher, Sable and Vireo passed the full player and local traffic clearance checks at their registered game scale. Astra replaced overlapping faces on Vireo’s draft aprons with level marked deck plates. The three source models also passed live Chromium arrival, dock, launch and traffic cycles before the finish pass.
+- Bulwark’s four side bays fit all 15 player hulls and the full-size NPC Atlas. The garrison seats six shared turret models on authored mounts. All four exteriors passed player approach and departure camera checks.
+- Astra built two finish variants for each approved model. The Career seed keeps the choice consistent between flight and docking. The packaged renders are in `output/station-batch-three/new-station-finishes.jpg`.
+- The offline build and 127 focused checks passed. The cold first flight transferred 13.65 MB against the 18 MB budget.
+- Packaged Chromium docked and relaunched the player at all four ports. Each port ran for 250 simulated seconds with arrivals, departures, changing berth occupancy and no damage to local ships. iPhone-sized WebKit repeated the Bulwark run with a full-size Atlas in a service bay.
+
+## Alternate station layouts
+
+- Each generic station type gets a second Career location with a physical variant. Both layouts appear in the same save. Flight, collision, traffic and docking films resolve the same layout, while faction paint still uses the station type.
+- The first nine layouts passed player, full-size Atlas and camera checks. Source Chromium completed live player and traffic cycles at Spindle and Keelworks, including the Janus assembly at Keelworks. The expanded sector charts passed the existing iPhone-sized WebKit layout and selection checks.
+- Final models retain the original plate and fitting libraries. Astra fixed mismatched UV layers on the fortified models and moved Ironlock’s watch balcony to clear its turret. The gameplay check moved four new ports inside the approach side of the established hangars and turned the new visitor decks toward their local routes.
+- All 41 variant berths passed authoring clearance checks. In flight coordinates, the traffic lanes fit assigned ships and the full-size NPC Atlas, and the player berths fit all 15 flyable hulls. The packaged renderer compared all 12 pairs with the same faction finish in `output/station-layouts/station-layout-comparison.jpg`.
+- The final offline build and 159 focused checks passed. Two existing GPU tests now mock the parked-ship preparation phase before testing the fence. The cold first flight transferred 13.83 MB against the 18 MB budget.
+- Packaged Chromium selected every alternate from the sector chart, docked and relaunched the player, and ran 250 simulated seconds of local traffic per port without damage. iPhone-sized WebKit repeated the Lantern Promenade check and passed the final navigation layout check in all five systems.
+
+## Original station exterior refits
+
+- Captured matched baseline front and rear views for all thirteen original ports in `output/legacy-station-upgrade/`. The baseline station structure and docking checks passed all 73 cases. Astra is rebuilding the simpler frontier ports and refining the established stations around their authored berths and hull scale.
+- Astra rebuilt the Blackglass cliff and market galleries, deepened Cairn's salvage docks and Torchwell's fuel piers, and gave the remaining ports distinct service, scientific, commercial or military structures.
+- All thirteen final GLBs reproduced byte-for-byte through the standard Blender entry points. They retained the original source radii, player pads, traffic lanes, occupant positions and camera settings. Blender found no detached components, and the 81 named clearance and structural checks passed. All models use one atlas and stay below 40,000 triangles and 2.5 MB apiece.
+- Synced the measured fixtures and editable source hashes. Source verification, the offline package and 121 focused docking, collision, camera and streaming tests passed.
+- Packaged Chromium completed approach, berth arrival and departure for all thirteen stations. The film fixture now preloads the selected port as the game does. The standard Helix recovery checks also passed in Chromium. iPhone-sized WebKit completed films at Rook, Blackglass and Torchwell. Cold first flight transferred 13.63 MB against the 18 MB budget.
+- Matched packaged front and rear renders are in `output/legacy-station-upgrade/comparison-front.jpg` and `output/legacy-station-upgrade/comparison-rear.jpg`.

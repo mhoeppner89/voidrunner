@@ -13,6 +13,9 @@ import station_detailing as D
 import station_volumes as V
 import station_silhouettes as S
 import station_armament as W
+import station_refit_core
+import station_refit_frontier
+import station_refit_acheron
 from mathutils import Vector
 from station_builder import box,beam,lathe,ring,tube,windows,tank,container,block,truss,radiator,dish,export_model
 
@@ -418,4 +421,10 @@ for station_id in requested:
     finish_details(station_id)
     D.apply(station_id,metadata)
     if station_id=='rook':W.rook(metadata)
+    if station_id in station_refit_core.DESIGNS:
+        station_refit_core.apply(station_id, metadata)
+    elif station_id in station_refit_frontier.REFITS:
+        description = station_refit_frontier.apply(station_id, metadata)
+    else:
+        description = station_refit_acheron.apply(station_id, metadata, description)
     export_model(station_id,metadata,description)

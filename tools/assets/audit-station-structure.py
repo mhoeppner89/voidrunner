@@ -82,7 +82,9 @@ def practical_clearance(station_id,armament=None):
         ('Port freight hold joins the pressure decks','Helix port sealed freight hold$','Pressure deck shell'),
         ('Starboard freight hold joins the pressure decks','Helix starboard sealed freight hold$','Pressure deck shell'),
         ('Command cylinder seats in the service cone','Command pressure cylinder','Upper services cone'),
-        ('Radiator manifolds meet thick plates','Radiator manifold','Thick radiator plate')],
+        ('Radiator manifolds meet thick plates','Radiator manifold','Thick radiator plate'),
+        ('Helix drum plates overlap refinery decks','Helix stepped drum cladding','Pressure deck shell'),
+        ('Helix commercial jambs attach to the atrium shoulders','Helix commercial portal pilaster','Entrance shoulder')],
       'rook':[
         ('Command bridge meets armored wings','Rook overhead command bridge','Rook tall armored arrival wing'),
         ('Central roof joins the forward pressure gable','Rook central armored roof','Rook forward roof pressure gable'),
@@ -93,7 +95,9 @@ def practical_clearance(station_id,armament=None):
         ('Closed lower keel meets the reactor casemate','Rook continuous armored lower keel','Bastion deep armored reactor casemate'),
         ('Closed lower keel joins both armored wings','Rook continuous armored lower keel','Rook tall armored arrival wing'),
         ('Casemate transfer seats in defense hull','Casemate occupied transfer','Rook integrated defense casemate'),
-        ('Command service trunk meets stern body','Rook command gallery protected service trunk','Rook inhabited stern command body')],
+        ('Command service trunk meets stern body','Rook command gallery protected service trunk','Rook inhabited stern command body'),
+        ('Rook watch citadel meets the central armored roof','Rook command watch citadel','Rook central armored roof'),
+        ('Rook cheek armor seats in the tall bastions','Rook bastion sloped cuirass','Rook tall armored arrival wing')],
       'cairn':[
         ('Upper gallery sits on workshop','Cairn upper workshop gallery','Side machine workshop'),
         ('Rear roof gallery seats on canopy','Workshop roof occupied gallery','Workshop landing canopy'),
@@ -101,14 +105,18 @@ def practical_clearance(station_id,armament=None):
       'argent':[
         ('Assembly control meets supporting leg','Argent transverse assembly control','Assembly gantry torus load leg'),
         ('Gantry leg seats in inhabited torus','Assembly gantry torus load leg','Main assembly torus'),
-        ('Arrival lounge seats on terrace roof','Argent arrival observation lounge','Torus terrace overhead')],
+        ('Arrival lounge seats on terrace roof','Argent arrival observation lounge','Torus terrace overhead'),
+        ('Argent crane bogies support the transverse gallery','Argent traversing gantry bogie','Argent transverse assembly control'),
+        ('Argent ring cladding attaches to the torus lip','Argent ring upper spliced plating','Torus armor lip')],
       'gatehouse-twelve':[
         ('Inspection control seats on hall','Gatehouse inspection control floor','Inspection hall roof'),
         ('Administration passage meets control floor','Control floor administration passage','Gatehouse inspection control floor'),
         ('Staffed rear checkpoint joins occupied upper floor','Gatehouse rear staffed inspection office','Control floor administration passage'),
         ('Rear checkpoint picture window seats in wall','Staffed checkpoint panoramic glazing','Gatehouse rear staffed inspection office'),
         ('Interior scanner heads meet structural beam','Supported scanner head','Inspection scanner overhead'),
-        ('Dish column reaches reflector','Antenna mounting column','Traffic control antenna')],
+        ('Dish column reaches reflector','Antenna mounting column','Traffic control antenna'),
+        ('Gatehouse shield saddles sit on bonded vaults','Gatehouse armored vault saddle','Gatehouse bonded vault compartment'),
+        ('Gatehouse scanning gantry connects to inspection control','Gatehouse bonded control gantry','Gatehouse inspection control floor')],
       'blackglass':[
         ('Service lock embedded in real rock','Blackglass rock-seated service lock','Moon rock cliff with excavated galleries'),
         ('Platform braces meet rock','Cliff freight platform rock anchor','Moon rock cliff with excavated galleries')],

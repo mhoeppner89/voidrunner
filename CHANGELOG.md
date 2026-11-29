@@ -1,3 +1,24 @@
+## 0.8.2qo — Legacy station refits
+
+- Rebuilt or refined the exteriors of all thirteen original Career stations, with more distinct industrial, commercial, scientific and military layouts.
+- The refits use the established station scale, player landing decks and NPC approach lanes.
+
+## 0.8.2qn — Alternate station layouts
+
+- Each of the twelve generic station types now has a second structural layout at a separate Career port.
+- Each layout has its own modeled berths and collision surfaces. Faction finishes and dock traffic are available at both ports of each type.
+
+## 0.8.2qm — Relay and frontier stations
+
+- Cipher Relay, Sable Stockade, Vireo Quarantine Annex and Bulwark Garrison join the Career map.
+- Each port has a dedicated player deck, working NPC berths and two faction finishes.
+
+## 0.8.2ql — Four new Career stations
+
+- Visit Farwatch Observatory in Pale Ring, Anvil Assembly Yard in Meridian, Torchline Gasworks in Redwake, and Lumen Promenade in Acheron.
+- Local ships occupy working berths and appear in docking films. Anvil’s gantry holds the existing Janus frigate at flight scale.
+- Each port has two faction finishes and a clear landing bay for the player.
+
 ## 0.8.2qk — Working station docks
 
 - Visit Sentinel Anchorage in Meridian, Ember Quarry in Redwake, Verdant Reserve in Acheron and Crosswind Exchange in Helios Verge.

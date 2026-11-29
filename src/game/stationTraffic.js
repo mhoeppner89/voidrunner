@@ -2,9 +2,9 @@ import * as THREE from 'three';
 import { LOCATIONS } from './data.js';
 import { STATION_DOCKS } from './stationDocks.js';
 import {stationYaw,stationRotatePoint} from './stationOrientation.js';
-import { STATION_TEMPLATES } from './stationTemplates.js';
+import { STATION_TEMPLATES, stationModelId } from './stationTemplates.js';
 
-const templateFor = id => STATION_TEMPLATES[LOCATIONS[id]?.stationTemplate];
+const templateFor = id => STATION_TEMPLATES[stationModelId(LOCATIONS[id])];
 export function stationTrafficBerthCount(id) {
     const template = templateFor(id);
     return template ? template.bays.length - 1 : STATION_DOCKS[id]?.lanes.length ?? 0;
@@ -124,10 +124,17 @@ export function stationPlayerBerths(id, height = 2) {
         label: `PAD ${String(padIndex + 1).padStart(2, '0')}`,
     }));
 }
+// Arrivals hold above the gate while departing traffic clears it horizontally.
+const HOLDING_HEIGHT = 160;
+const DEPARTURE_CLEARANCE = 170;
 const approaches = new Map();
 export function stationApproach(id) {
     if (!stationTrafficBerthCount(id)) return undefined;
-    if (!approaches.has(id)) approaches.set(id,stationBerth(id).gate);
+    if (!approaches.has(id)) {
+        const point = stationBerth(id).gate;
+        if (templateFor(id)) point[1] += HOLDING_HEIGHT;
+        approaches.set(id,point);
+    }
     return approaches.get(id);
 }
 
@@ -298,7 +305,16 @@ export function updateStationDock(session,ship,dt) {
         direction.set(d.gate[0]-heading[0],d.gate[1]-heading[1],d.gate[2]-heading[2]).normalize();
         goal.setFromUnitVectors(forward,direction);
         rotation.fromArray(ship.rotation).rotateTowards(goal,dt*.8).toArray(ship.rotation);
-        if(rotation.angleTo(goal)<1e-5){delete ship.stationDock;ship.stationDockCompleted=d.id;}
+        if(rotation.angleTo(goal)<1e-5){
+            if(templateFor(d.id)){
+                // Keep this ship's lane occupied as it flies past the gate.
+                const clear=d.gate.map((value,i)=>value+direction.getComponent(i)*DEPARTURE_CLEARANCE);
+                segment(ship,'clearing',clear,8);
+            } else {delete ship.stationDock;ship.stationDockCompleted=d.id;}
+        }
+        return true;
+    } else if(d.phase==='clearing'){
+        if(move(ship,dt)){delete ship.stationDock;ship.stationDockCompleted=d.id;}
         return true;
     }
     if(d.phase==='turnout')return true;

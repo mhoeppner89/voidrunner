@@ -214,8 +214,10 @@ test('cutscene canvas resize waits for prior GPU work and can be skipped before 
   const v=Object.create(ConcourseShip.prototype);let ready=false,attached=0,animated=0,deleted=0;
   const gl={SYNC_GPU_COMMANDS_COMPLETE:1,ALREADY_SIGNALED:2,CONDITION_SATISFIED:3,WAIT_FAILED:4,
    fenceSync:()=>({}),flush(){},clientWaitSync:()=>ready?2:0,deleteSync:()=>deleted++};
-  Object.assign(v,{host:{},exteriorEnvironment:{},modelBounds:new THREE.Box3(new THREE.Vector3(-1,-1,-1),new THREE.Vector3(1,1,1)),point:new THREE.Vector3(),pivot:new THREE.Group(),scene:new THREE.Scene(),target:{},finish:{uniforms:{uExposure:{value:1}}},renderer:{getContext:()=>gl,shadowMap:{},getRenderTarget:()=>null,setRenderTarget(){},compile(){},info:{programs:[]}},stationView:{scene:new THREE.Scene(),camera:new THREE.PerspectiveCamera(),configure(){}},stop(){},finishAnimation(){},endAtmosphere(){this.transit=undefined;},prepareStation:async()=>true,attach:()=>attached++,animate:async()=>{animated++;return true;}});
-  const pending=v.playExterior({},'entry','helix',undefined,{},true);await Promise.resolve();await Promise.resolve();
+  Object.assign(v,{host:{},exteriorEnvironment:{},modelBounds:new THREE.Box3(new THREE.Vector3(-1,-1,-1),new THREE.Vector3(1,1,1)),point:new THREE.Vector3(),pivot:new THREE.Group(),scene:new THREE.Scene(),target:{},finish:{uniforms:{uExposure:{value:1}}},renderer:{getContext:()=>gl,shadowMap:{},getRenderTarget:()=>null,setRenderTarget(){},compile(){},info:{programs:[]}},stationView:{scene:new THREE.Scene(),camera:new THREE.PerspectiveCamera(),prepareTraffic:async()=>{},configure(){}},stop(){},finishAnimation(){},endAtmosphere(){this.transit=undefined;},prepareStation:async()=>true,attach:()=>attached++,animate:async()=>{animated++;return true;}});
+  const pending=v.playExterior({},'entry','helix',undefined,{},true);
+  await Promise.race([pending,new Promise(resolve=>setImmediate(resolve))]);
+  assert.ok(v.transitPreparing,'the GPU wait starts after preparing the parked ships');
   assert.equal(attached,0,'resizing is not allowed while the preceding frame is pending');
   if(cancel)v.skipAtmosphere();else ready=true;
   assert.equal(await pending,true);assert.equal(attached,cancel?0:1);assert.equal(animated,cancel?0:1);assert.ok(deleted>=1,'GPU fence is released');v.transitWarmupTarget?.dispose();
@@ -226,9 +228,12 @@ test('completed arrival waits for its last GPU frame before restoring the dock c
  const {ConcourseShip}=await import('../../src/game/concourseShip.js'),v=Object.create(ConcourseShip.prototype);
  let ready=true,ended=false,animated=false;
  const gl={SYNC_GPU_COMMANDS_COMPLETE:1,ALREADY_SIGNALED:2,CONDITION_SATISFIED:3,WAIT_FAILED:4,fenceSync:()=>({}),flush(){},clientWaitSync:()=>ready?2:0,deleteSync(){}};
- Object.assign(v,{host:{},exteriorEnvironment:{},modelBounds:new THREE.Box3(new THREE.Vector3(-1,-1,-1),new THREE.Vector3(1,1,1)),point:new THREE.Vector3(),pivot:new THREE.Group(),scene:new THREE.Scene(),target:{},finish:{uniforms:{uExposure:{value:1}}},renderer:{getContext:()=>gl,shadowMap:{},getRenderTarget:()=>null,setRenderTarget(){},compile(){},info:{programs:[]}},stationView:{scene:new THREE.Scene(),camera:new THREE.PerspectiveCamera(),configure(){}},stop(){},finishAnimation(){},endAtmosphere(){if(this.transit)ended=true;this.transit=undefined;},prepareStation:async()=>true,attach(){},animate:async()=>{animated=true;ready=false;return true;}});
+ let markAnimated;
+ const started=new Promise(resolve=>{markAnimated=resolve;});
+ Object.assign(v,{host:{},exteriorEnvironment:{},modelBounds:new THREE.Box3(new THREE.Vector3(-1,-1,-1),new THREE.Vector3(1,1,1)),point:new THREE.Vector3(),pivot:new THREE.Group(),scene:new THREE.Scene(),target:{},finish:{uniforms:{uExposure:{value:1}}},renderer:{getContext:()=>gl,shadowMap:{},getRenderTarget:()=>null,setRenderTarget(){},compile(){},info:{programs:[]}},stationView:{scene:new THREE.Scene(),camera:new THREE.PerspectiveCamera(),prepareTraffic:async()=>{},configure(){}},stop(){},finishAnimation(){},endAtmosphere(){if(this.transit)ended=true;this.transit=undefined;},prepareStation:async()=>true,attach(){},animate:async()=>{animated=true;ready=false;markAnimated();return true;}});
  const pending=v.playExterior({},'entry','helix',undefined,{},true);
- while(!animated)await new Promise(resolve=>setTimeout(resolve,0));
+ await Promise.race([pending,started]);
+ assert.ok(animated);
  assert.equal(ended,false);assert.ok(v.transitPreparing,'skip remains available while finishing the last frame');
  ready=true;assert.equal(await pending,true);assert.equal(ended,true);v.transitWarmupTarget.dispose();
 });

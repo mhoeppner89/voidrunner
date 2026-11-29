@@ -11,7 +11,7 @@ import {stationModelPath} from './stationTemplates.js';
 import {freezeStaticTransforms} from './renderWork.js';
 import {applySpaceLighting} from './spaceLighting.js';
 import {stationYaw,stationRotatePoint} from './stationOrientation.js';
-import {GLB_SHIP_CONFIG,npcShipScaleForVariant} from './render.js';
+import {GLB_SHIP_CONFIG,npcShipScaleForVariant,loadStationAssemblyShip} from './render.js';
 import {applyShipLivery} from './shipLivery.js';
 
 export const STATION_TRANSIT_DURATION={entry:4200,exit:3600};
@@ -62,11 +62,13 @@ export class StationTransit {
   const finish=location?.stationTemplate ? stationFinishIndex(id,worldSeed) : 0;
   if(this.id===id&&this.finish===finish)return this.ready;
   this.id=id;this.finish=finish;const generation=this.generation=(this.generation??0)+1;
-  this.ready=loadGlb(stationModelPath(id,location?.stationTemplate)).then(async model=>{
+  this.ready=loadGlb(stationModelPath(location)).then(async model=>{
    if(this.disposed||generation!==this.generation){disposeObject(model);return false;}
    try{
-    if(location?.stationTemplate)addStationDressing(model,location.faction,finish,finish);
-    else await addStationOccupants(model,id,undefined,hull=>this.occupantScale?.(id,hull));
+    if(location?.stationTemplate){
+     addStationDressing(model,location.faction,finish,finish,location.stationTemplate);
+     if(location.assemblyHull)await loadStationAssemblyShip(model,location).catch(error=>console.warn(`Station ${id} assembly ship unavailable.`,error));
+    }else await addStationOccupants(model,id,undefined,hull=>this.occupantScale?.(id,hull));
    }
    catch(error){disposeObject(model);throw error;}
    if(this.disposed||generation!==this.generation){disposeObject(model);return false;}

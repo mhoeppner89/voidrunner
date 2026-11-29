@@ -2,10 +2,10 @@
   "helix": {
     "id": "helix",
     "sourceRadius": 84.42890708589043,
-    "triangles": 38759,
+    "triangles": 37679,
     "materials": 10,
-    "bytes": 2487948,
-    "sourceParts": 2079,
+    "bytes": 2462820,
+    "sourceParts": 2119,
     "detachedGroups": [],
     "description": "Three circular refinery decks with dense enclosed urban districts, paired sealed freight holds and a clear shared arrival atrium.",
     "windowSupport": {
@@ -20,21 +20,21 @@
       "maxStandOff": 0.075
     },
     "surfaceCleanup": {
-      "coplanarSubtractions": 743,
-      "overlapAreaRemoved": 511.9181,
+      "coplanarSubtractions": 735,
+      "overlapAreaRemoved": 517.2875,
       "tolerance": 0.0001
     },
     "contactOcclusion": {
       "samples": 6,
       "radius": 2.4,
       "minimum": 0.58,
-      "vertices": 116277
+      "vertices": 113037
     },
     "packing": {
-      "verticesBefore": 116277,
-      "verticesAfter": 73637,
+      "verticesBefore": 113037,
+      "verticesAfter": 72034,
       "positionPrecision": 0.00001,
-      "unusedUvBytesRemoved": 576528
+      "unusedUvBytesRemoved": 519144
     },
     "portalWidth": 14,
     "portalHeight": 9,
@@ -154,11 +154,11 @@
     "crewDoorWidth": 0.1623077930137162,
     "detailParts": 693,
     "architecture": {
-      "revision": "inhabited-refinery-city-v3",
+      "revision": "core-ports-refit-v1",
       "originalRadius": 84.42890708589043,
-      "partsAdded": 803,
+      "partsAdded": 791,
       "strategy": "tiered refinery spindle with inhabited roof districts",
-      "silhouettePartsAdded": 803,
+      "silhouettePartsAdded": 791,
       "silhouette": "tiered refinery city, dense inhabited roof districts and paired sealed freight holds",
       "restoredFrom": "febb5f8",
       "cityBlocks": [
@@ -1467,7 +1467,9 @@
       "exteriorStreetDoors": false,
       "cityWindowCount": 38656,
       "cityLitWindowCount": 308,
-      "enclosedFreightHolds": 2
+      "enclosedFreightHolds": 2,
+      "refit": "Segmented refinery drums, copper heat manifolds and a signed commercial atrium.",
+      "refitParts": 82
     },
     "detailScale": {
       "ordinaryWindowWorldSize": [
@@ -1497,6 +1499,8 @@
         "Starboard freight hold joins the pressure decks",
         "Command cylinder seats in the service cone",
         "Radiator manifolds meet thick plates",
+        "Helix drum plates overlap refinery decks",
+        "Helix commercial jambs attach to the atrium shoulders",
         "Every original reflector feed seats in the dish skin",
         "Reflector bowls clear Upper services cone",
         "Reflector bowls clear Command pressure cylinder",
@@ -1520,39 +1524,39 @@
   "rook": {
     "id": "rook",
     "sourceRadius": 66.17620712925944,
-    "triangles": 31189,
+    "triangles": 33983,
     "materials": 9,
-    "bytes": 1984592,
-    "sourceParts": 1554,
+    "bytes": 2313884,
+    "sourceParts": 1679,
     "detachedGroups": [],
     "description": "Paired deep armored arrival wings joined by a closed pitched armored roof above the vertical landing hall, with an inhabited command bridge, continuous lower keel and stern engineering body.",
     "windowSupport": {
-      "supportedFaces": 2388,
-      "discardedFaces": 64,
+      "supportedFaces": 2370,
+      "discardedFaces": 82,
       "facadeFaces": [
-        593,
         594,
-        757,
+        593,
+        739,
         444
       ],
       "maxStandOff": 0.075
     },
     "surfaceCleanup": {
-      "coplanarSubtractions": 340,
-      "overlapAreaRemoved": 66.3638,
+      "coplanarSubtractions": 370,
+      "overlapAreaRemoved": 67.5328,
       "tolerance": 0.0001
     },
     "contactOcclusion": {
       "samples": 6,
       "radius": 2.4,
       "minimum": 0.58,
-      "vertices": 93567
+      "vertices": 101949
     },
     "packing": {
-      "verticesBefore": 93567,
-      "verticesAfter": 59837,
+      "verticesBefore": 101949,
+      "verticesAfter": 69332,
       "positionPrecision": 0.00001,
-      "unusedUvBytesRemoved": 499584
+      "unusedUvBytesRemoved": 533496
     },
     "portalWidth": 5.25,
     "portalHeight": 30,
@@ -1784,12 +1788,14 @@
       }
     ],
     "architecture": {
-      "revision": "inhabited-districts-v1",
+      "revision": "core-ports-refit-v1",
       "originalRadius": 66.17620712925944,
       "partsAdded": 20,
       "strategy": "paired armored arrival wings and deep service hull",
       "silhouettePartsAdded": 9,
-      "silhouette": "armored military bastions joined by a reinforced roof, narrow arrival hall and a continuous reactor keel"
+      "silhouette": "armored military bastions joined by a reinforced roof, narrow arrival hall and a continuous reactor keel",
+      "refit": "Layered Concord bastion cuirasses, flank magazine shields and an elevated watch bridge.",
+      "refitParts": 125
     },
     "crewDoorHeight": 0.21768489187256393,
     "crewDoorWidth": 0.1166169063603021,
@@ -2635,7 +2641,7 @@
     "physicalDetachedGroups": [],
     "physicalContactTolerance": 0.05,
     "windowSizeAudit": {
-      "panes": 2388,
+      "panes": 2370,
       "maximumShortEdgeWorld": 1.4000008374970987,
       "capitalReferenceHeight": 2.486
     },
@@ -2651,6 +2657,8 @@
         "Closed lower keel joins both armored wings",
         "Casemate transfer seats in defense hull",
         "Command service trunk meets stern body",
+        "Rook watch citadel meets the central armored roof",
+        "Rook cheek armor seats in the tall bastions",
         "Central armored roof seats in both bastions",
         "Marked central underside gap is filled by a closed pressure hull",
         "port capital berth joins its lower pressure pod",
@@ -2667,39 +2675,39 @@
   "cairn": {
     "id": "cairn",
     "sourceRadius": 43.812098785609436,
-    "triangles": 20755,
+    "triangles": 24421,
     "materials": 9,
-    "bytes": 1262924,
-    "sourceParts": 557,
+    "bytes": 1483048,
+    "sourceParts": 714,
     "detachedGroups": [],
-    "description": "Open salvage yard with a tensioned gantry hoist, machine shops, reclaimed engines and a sheltered working landing apron.",
+    "description": "A salvaged freighter keel carries a travelling lattice crane, a suspended drive barrel and a sawtooth-roof machine shop above its sheltered repair apron.",
     "windowSupport": {
-      "supportedFaces": 2445,
-      "discardedFaces": 19,
+      "supportedFaces": 2447,
+      "discardedFaces": 17,
       "facadeFaces": [
-        636,
-        630,
-        588,
-        591
+        637,
+        631,
+        589,
+        590
       ],
       "maxStandOff": 0.075
     },
     "surfaceCleanup": {
-      "coplanarSubtractions": 486,
-      "overlapAreaRemoved": 125.0067,
+      "coplanarSubtractions": 676,
+      "overlapAreaRemoved": 127.3298,
       "tolerance": 0.0001
     },
     "contactOcclusion": {
       "samples": 6,
       "radius": 2.4,
-      "minimum": 0.581,
-      "vertices": 62265
+      "minimum": 0.58,
+      "vertices": 73263
     },
     "packing": {
-      "verticesBefore": 62265,
-      "verticesAfter": 37382,
+      "verticesBefore": 73263,
+      "verticesAfter": 43883,
       "positionPrecision": 0.00001,
-      "unusedUvBytesRemoved": 330936
+      "unusedUvBytesRemoved": 386568
     },
     "portalWidth": 24,
     "portalHeight": 16,
@@ -2816,12 +2824,12 @@
       }
     },
     "architecture": {
-      "revision": "inhabited-districts-v1",
+      "revision": "frontier-refit-v2",
       "originalRadius": 43.812098785609436,
       "partsAdded": 51,
       "strategy": "reclaimed freighter keel",
-      "silhouettePartsAdded": 95,
-      "silhouette": "inhabited workshop bay, traveling salvage crane and stern repair stores"
+      "silhouettePartsAdded": 252,
+      "silhouette": "A salvaged freighter keel carries a travelling lattice crane, a suspended drive barrel and a sawtooth-roof machine shop above its sheltered repair apron."
     },
     "crewDoorHeight": 0.26606537724054313,
     "crewDoorWidth": 0.1425350235217195,
@@ -2842,7 +2850,7 @@
     "physicalDetachedGroups": [],
     "physicalContactTolerance": 0.05,
     "windowSizeAudit": {
-      "panes": 2445,
+      "panes": 2447,
       "maximumShortEdgeWorld": 1.4000083113586568,
       "capitalReferenceHeight": 2.486
     },
@@ -2859,10 +2867,10 @@
   "argent": {
     "id": "argent",
     "sourceRadius": 76.72142364228878,
-    "triangles": 21630,
+    "triangles": 26031,
     "materials": 9,
-    "bytes": 1368556,
-    "sourceParts": 502,
+    "bytes": 1728580,
+    "sourceParts": 677,
     "detachedGroups": [],
     "description": "Orbital assembly torus around a working frigate drydock; ring workstations and supported assembly arms.",
     "windowSupport": {
@@ -2877,21 +2885,21 @@
       "maxStandOff": 0.075
     },
     "surfaceCleanup": {
-      "coplanarSubtractions": 603,
-      "overlapAreaRemoved": 238.9877,
+      "coplanarSubtractions": 681,
+      "overlapAreaRemoved": 492.9334,
       "tolerance": 0.0001
     },
     "contactOcclusion": {
       "samples": 6,
       "radius": 2.4,
       "minimum": 0.58,
-      "vertices": 64890
+      "vertices": 78093
     },
     "packing": {
-      "verticesBefore": 64890,
-      "verticesAfter": 41317,
+      "verticesBefore": 78093,
+      "verticesAfter": 51488,
       "positionPrecision": 0.00001,
-      "unusedUvBytesRemoved": 352464
+      "unusedUvBytesRemoved": 391440
     },
     "portalWidth": 17,
     "portalHeight": 8,
@@ -3024,12 +3032,14 @@
       }
     },
     "architecture": {
-      "revision": "inhabited-districts-v1",
+      "revision": "core-ports-refit-v1",
       "originalRadius": 76.72142364228878,
       "partsAdded": 99,
       "strategy": "open assembly torus and suspended service frame",
       "silhouettePartsAdded": 134,
-      "silhouette": "inhabited assembly torus, observation lounge and one working gantry"
+      "silhouette": "inhabited assembly torus, observation lounge and one working gantry",
+      "refit": "Segmented assembly torus, triangulated traveling crane and articulated service tools.",
+      "refitParts": 175
     },
     "crewDoorHeight": 0.17061843656550507,
     "crewDoorWidth": 0.09140273387437771,
@@ -3059,6 +3069,8 @@
         "Assembly control meets supporting leg",
         "Gantry leg seats in inhabited torus",
         "Arrival lounge seats on terrace roof",
+        "Argent crane bogies support the transverse gallery",
+        "Argent ring cladding attaches to the torus lip",
         "All terrace lamps seat in ceiling"
       ],
       "intersectionTolerance": 0.005,
@@ -3068,17 +3080,17 @@
   "blackglass": {
     "id": "blackglass",
     "sourceRadius": 62.13694553162394,
-    "triangles": 9771,
+    "triangles": 14104,
     "materials": 10,
-    "bytes": 662400,
-    "sourceParts": 621,
+    "bytes": 1530060,
+    "sourceParts": 761,
     "detachedGroups": [],
-    "description": "Open moon-cliff terrace below two deeply excavated warm tavern galleries, with rock anchors and cantilevered foundations.",
+    "description": "A basalt escarpment encloses two irregular vaulted market caves, amber shopfronts and recessed fabric awnings. A freight lift connects the inhabited rock face to the cantilevered moon dock.",
     "windowSupport": {
-      "supportedFaces": 280,
-      "discardedFaces": 0,
+      "supportedFaces": 279,
+      "discardedFaces": 1,
       "facadeFaces": [
-        40,
+        39,
         40,
         140,
         60
@@ -3086,21 +3098,21 @@
       "maxStandOff": 0.075
     },
     "surfaceCleanup": {
-      "coplanarSubtractions": 201,
-      "overlapAreaRemoved": 32.7052,
+      "coplanarSubtractions": 216,
+      "overlapAreaRemoved": 77.3258,
       "tolerance": 0.0001
     },
     "contactOcclusion": {
       "samples": 6,
       "radius": 2.4,
       "minimum": 0.58,
-      "vertices": 29313
+      "vertices": 42312
     },
     "packing": {
-      "verticesBefore": 29313,
-      "verticesAfter": 18938,
+      "verticesBefore": 42312,
+      "verticesAfter": 30508,
       "positionPrecision": 0.00001,
-      "unusedUvBytesRemoved": 132552
+      "unusedUvBytesRemoved": 134400
     },
     "portalWidth": 30,
     "portalHeight": 0,
@@ -3212,12 +3224,12 @@
       "hall": null
     },
     "architecture": {
-      "revision": "inhabited-districts-v1",
+      "revision": "frontier-refit-v2",
       "originalRadius": 62.13694553162394,
       "partsAdded": 11,
       "strategy": "rock-anchored cliff terrace",
-      "silhouettePartsAdded": 41,
-      "silhouette": "rock-seated freeport, recessed warm cave markets and anchored freight apron"
+      "silhouettePartsAdded": 181,
+      "silhouette": "A basalt escarpment encloses two irregular vaulted market caves, amber shopfronts and recessed fabric awnings. A freight lift connects the inhabited rock face to the cantilevered moon dock."
     },
     "crewDoorHeight": 0.17008288010481007,
     "crewDoorWidth": 0.0911158286275768,
@@ -3238,7 +3250,7 @@
     "physicalDetachedGroups": [],
     "physicalContactTolerance": 0.05,
     "windowSizeAudit": {
-      "panes": 280,
+      "panes": 279,
       "maximumShortEdgeWorld": 1.4000069965650301,
       "capitalReferenceHeight": 2.486
     },
@@ -3254,12 +3266,12 @@
   "cinder": {
     "id": "cinder",
     "sourceRadius": 67.62396025078685,
-    "triangles": 17308,
+    "triangles": 21960,
     "materials": 10,
-    "bytes": 1033832,
-    "sourceParts": 421,
+    "bytes": 1327400,
+    "sourceParts": 559,
     "detachedGroups": [],
-    "description": "Tall connected ore-fractionation towers with pipe bridges, sorting house, cooling wings and freight berths.",
+    "description": "Three jacketed reduction towers are linked by a covered inclined skip hoist and gas collectors. The glowing slag tap and hooded freight intake face the open ore dock.",
     "windowSupport": {
       "supportedFaces": 1542,
       "discardedFaces": 0,
@@ -3272,21 +3284,21 @@
       "maxStandOff": 0.075
     },
     "surfaceCleanup": {
-      "coplanarSubtractions": 638,
-      "overlapAreaRemoved": 52.5952,
+      "coplanarSubtractions": 644,
+      "overlapAreaRemoved": 52.8644,
       "tolerance": 0.0001
     },
     "contactOcclusion": {
       "samples": 6,
       "radius": 2.4,
-      "minimum": 0.581,
-      "vertices": 51924
+      "minimum": 0.58,
+      "vertices": 65880
     },
     "packing": {
-      "verticesBefore": 51924,
-      "verticesAfter": 30645,
+      "verticesBefore": 65880,
+      "verticesAfter": 38745,
       "positionPrecision": 0.00001,
-      "unusedUvBytesRemoved": 299496
+      "unusedUvBytesRemoved": 334632
     },
     "portalWidth": 19,
     "portalHeight": 10,
@@ -3398,12 +3410,12 @@
       "hall": null
     },
     "architecture": {
-      "revision": "inhabited-districts-v1",
+      "revision": "frontier-refit-v2",
       "originalRadius": 67.62396025078685,
       "partsAdded": 37,
       "strategy": "deep fractionation and smelter hull",
-      "silhouettePartsAdded": 81,
-      "silhouette": "fractionation towers, horizontal heat-recovery plant and operations street"
+      "silhouettePartsAdded": 219,
+      "silhouette": "Three jacketed reduction towers are linked by a covered inclined skip hoist and gas collectors. The glowing slag tap and hooded freight intake face the open ore dock."
     },
     "crewDoorHeight": 0.16948360965109488,
     "crewDoorWidth": 0.0907947908845151,
@@ -3440,39 +3452,39 @@
   "torchwell": {
     "id": "torchwell",
     "sourceRadius": 56.588608523483096,
-    "triangles": 16130,
+    "triangles": 22939,
     "materials": 10,
-    "bytes": 992680,
-    "sourceParts": 369,
+    "bytes": 1411356,
+    "sourceParts": 510,
     "detachedGroups": [],
-    "description": "Exposed refueling apron, a rear triad of reservoirs and low service house, matching the open frontier concourse.",
+    "description": "A frontier pumping station reuses a walking-beam oil pump to feed its domed reservoir battery and loading arms. Bulk propellant spheres hang below the open service apron.",
     "windowSupport": {
-      "supportedFaces": 703,
-      "discardedFaces": 5,
+      "supportedFaces": 705,
+      "discardedFaces": 3,
       "facadeFaces": [
+        168,
         167,
-        166,
         184,
         186
       ],
       "maxStandOff": 0.075
     },
     "surfaceCleanup": {
-      "coplanarSubtractions": 383,
-      "overlapAreaRemoved": 816.2952,
+      "coplanarSubtractions": 703,
+      "overlapAreaRemoved": 820.3857,
       "tolerance": 0.0001
     },
     "contactOcclusion": {
       "samples": 6,
       "radius": 2.4,
       "minimum": 0.58,
-      "vertices": 48390
+      "vertices": 68817
     },
     "packing": {
-      "verticesBefore": 48390,
-      "verticesAfter": 28484,
+      "verticesBefore": 68817,
+      "verticesAfter": 40112,
       "positionPrecision": 0.00001,
-      "unusedUvBytesRemoved": 230640
+      "unusedUvBytesRemoved": 284496
     },
     "portalWidth": 38,
     "portalHeight": 0,
@@ -3584,12 +3596,12 @@
       "hall": null
     },
     "architecture": {
-      "revision": "inhabited-districts-v1",
+      "revision": "frontier-refit-v2",
       "originalRadius": 56.588608523483096,
       "partsAdded": 50,
       "strategy": "bulk propellant spheres under an open service apron",
-      "silhouettePartsAdded": 71,
-      "silhouette": "compact frontier fuel depot with tank racks and connected service rooms"
+      "silhouettePartsAdded": 212,
+      "silhouette": "A frontier pumping station reuses a walking-beam oil pump to feed its domed reservoir battery and loading arms. Bulk propellant spheres hang below the open service apron."
     },
     "crewDoorHeight": 0.21792788905064095,
     "crewDoorWidth": 0.11674708341998621,
@@ -3610,7 +3622,7 @@
     "physicalDetachedGroups": [],
     "physicalContactTolerance": 0.05,
     "windowSizeAudit": {
-      "panes": 703,
+      "panes": 705,
       "maximumShortEdgeWorld": 1.4000020153441857,
       "capitalReferenceHeight": 2.486
     },
@@ -3627,39 +3639,39 @@
   "nacre": {
     "id": "nacre",
     "sourceRadius": 69.19421949553792,
-    "triangles": 30018,
-    "materials": 9,
-    "bytes": 1847012,
-    "sourceParts": 349,
+    "triangles": 38730,
+    "materials": 10,
+    "bytes": 2380128,
+    "sourceParts": 434,
     "detachedGroups": [],
-    "description": "Pearlescent laboratory cluster with pressure vessels, enclosed transfer tunnels, life support and an exposed circular science terrace.",
+    "description": "Twin gimballed spectrographs with segmented primary mirrors crown the pearl-white pressure laboratories. Enclosed clean passages join the exposed sample-return terrace.",
     "windowSupport": {
-      "supportedFaces": 4808,
-      "discardedFaces": 64,
+      "supportedFaces": 4504,
+      "discardedFaces": 368,
       "facadeFaces": [
-        1202,
-        1202,
-        1202,
-        1202
+        1130,
+        1130,
+        1122,
+        1122
       ],
       "maxStandOff": 0.075
     },
     "surfaceCleanup": {
-      "coplanarSubtractions": 865,
-      "overlapAreaRemoved": 101.0071,
+      "coplanarSubtractions": 890,
+      "overlapAreaRemoved": 105.1905,
       "tolerance": 0.0001
     },
     "contactOcclusion": {
       "samples": 6,
       "radius": 2.4,
       "minimum": 0.58,
-      "vertices": 90054
+      "vertices": 116190
     },
     "packing": {
-      "verticesBefore": 90054,
-      "verticesAfter": 55455,
+      "verticesBefore": 116190,
+      "verticesAfter": 69242,
       "positionPrecision": 0.00001,
-      "unusedUvBytesRemoved": 488784
+      "unusedUvBytesRemoved": 500688
     },
     "portalWidth": 26,
     "portalHeight": 0,
@@ -3776,7 +3788,9 @@
       "partsAdded": 28,
       "strategy": "laboratory pressure cluster",
       "silhouettePartsAdded": 86,
-      "silhouette": "rounded research habitat, panoramic observation dome and laboratory pressure necks"
+      "silhouette": "rounded research habitat, panoramic observation dome and laboratory pressure necks",
+      "exteriorRefitParts": 85,
+      "exteriorRefit": "Twin gimballed spectrographs with segmented primary mirrors crown the pearl-white pressure laboratories. Enclosed clean passages join the exposed sample-return terrace."
     },
     "crewDoorHeight": 0.1655364102764065,
     "crewDoorWidth": 0.08868021979093205,
@@ -3797,7 +3811,7 @@
     "physicalDetachedGroups": [],
     "physicalContactTolerance": 0.05,
     "windowSizeAudit": {
-      "panes": 4808,
+      "panes": 4504,
       "maximumShortEdgeWorld": 1.4000201198602436,
       "capitalReferenceHeight": 2.486
     },
@@ -3814,12 +3828,12 @@
   "shepherd": {
     "id": "shepherd",
     "sourceRadius": 73.45663382096357,
-    "triangles": 11459,
+    "triangles": 14981,
     "materials": 10,
-    "bytes": 726136,
-    "sourceParts": 277,
+    "bytes": 943576,
+    "sourceParts": 356,
     "detachedGroups": [],
-    "description": "A tall inhabited navigation lighthouse, braced deep-space dish, remote service workshop and open landing aprons.",
+    "description": "A caged Fresnel lantern crowns the inhabited navigation tower. A fork-mounted, steerable deep-space dish and its waveguides sit above the remote service deck.",
     "windowSupport": {
       "supportedFaces": 590,
       "discardedFaces": 64,
@@ -3839,14 +3853,14 @@
     "contactOcclusion": {
       "samples": 6,
       "radius": 2.4,
-      "minimum": 0.581,
-      "vertices": 34377
+      "minimum": 0.58,
+      "vertices": 44943
     },
     "packing": {
-      "verticesBefore": 34377,
-      "verticesAfter": 20310,
+      "verticesBefore": 44943,
+      "verticesAfter": 26550,
       "positionPrecision": 0.00001,
-      "unusedUvBytesRemoved": 139920
+      "unusedUvBytesRemoved": 184080
     },
     "portalWidth": 30,
     "portalHeight": 0,
@@ -3958,12 +3972,12 @@
       "hall": null
     },
     "architecture": {
-      "revision": "inhabited-districts-v1",
+      "revision": "frontier-refit-v2",
       "originalRadius": 73.45663382096357,
       "partsAdded": 16,
       "strategy": "inhabited lighthouse and reactor keel",
-      "silhouettePartsAdded": 36,
-      "silhouette": "navigation lighthouse with mounted antenna equipment and connected service gallery"
+      "silhouettePartsAdded": 115,
+      "silhouette": "A caged Fresnel lantern crowns the inhabited navigation tower. A fork-mounted, steerable deep-space dish and its waveguides sit above the remote service deck."
     },
     "crewDoorHeight": 0.34112987842552744,
     "crewDoorWidth": 0.18274814915653254,
@@ -4001,39 +4015,39 @@
   "haven": {
     "id": "haven",
     "sourceRadius": 53.369191767187296,
-    "triangles": 34299,
+    "triangles": 37887,
     "materials": 10,
-    "bytes": 2095524,
-    "sourceParts": 677,
+    "bytes": 2335068,
+    "sourceParts": 940,
     "detachedGroups": [],
-    "description": "Open circular trading courtyard within an inhabited blue-and-gold habitat ring, linked galleries, market awnings and high skybridge.",
+    "description": "Ten covered merchant arcades wrap the blue and brass trading court. Each has a stepped boardwalk, glazed shopfront and bonded vault below the civic skybridge.",
     "windowSupport": {
-      "supportedFaces": 7481,
-      "discardedFaces": 21,
+      "supportedFaces": 6327,
+      "discardedFaces": 19,
       "facadeFaces": [
-        2074,
-        2071,
-        1668,
-        1668
+        1698,
+        1707,
+        1562,
+        1360
       ],
       "maxStandOff": 0.075
     },
     "surfaceCleanup": {
-      "coplanarSubtractions": 358,
-      "overlapAreaRemoved": 637.3004,
+      "coplanarSubtractions": 743,
+      "overlapAreaRemoved": 717.6624,
       "tolerance": 0.0001
     },
     "contactOcclusion": {
       "samples": 6,
       "radius": 2.4,
       "minimum": 0.58,
-      "vertices": 102897
+      "vertices": 113661
     },
     "packing": {
-      "verticesBefore": 102897,
-      "verticesAfter": 64197,
+      "verticesBefore": 113661,
+      "verticesAfter": 70251,
       "positionPrecision": 0.00001,
-      "unusedUvBytesRemoved": 608544
+      "unusedUvBytesRemoved": 606864
     },
     "portalWidth": 21.599999999999998,
     "portalHeight": 25,
@@ -4155,7 +4169,9 @@
       "partsAdded": 30,
       "strategy": "inhabited torus and pressure bowl",
       "silhouettePartsAdded": 100,
-      "silhouette": "curved trading habitat, stepped civic districts and enclosed pedestrian galleries"
+      "silhouette": "curved trading habitat, stepped civic districts and enclosed pedestrian galleries",
+      "exteriorRefitParts": 263,
+      "exteriorRefit": "Ten covered merchant arcades wrap the blue and brass trading court. Each has a stepped boardwalk, glazed shopfront and bonded vault below the civic skybridge."
     },
     "crewDoorHeight": 0.24076327113016824,
     "crewDoorWidth": 0.12898032381973296,
@@ -4176,7 +4192,7 @@
     "physicalDetachedGroups": [],
     "physicalContactTolerance": 0.05,
     "windowSizeAudit": {
-      "panes": 7481,
+      "panes": 6327,
       "maximumShortEdgeWorld": 1.4000236723226578,
       "capitalReferenceHeight": 2.486
     },
@@ -4192,39 +4208,39 @@
   "league-yard": {
     "id": "league-yard",
     "sourceRadius": 87.61906180075616,
-    "triangles": 27228,
+    "triangles": 30564,
     "materials": 9,
-    "bytes": 1667252,
-    "sourceParts": 1575,
+    "bytes": 1888524,
+    "sourceParts": 1755,
     "detachedGroups": [],
-    "description": "Long cruiser drydock with connected crane ribs, service spines, propellant saddles and a directly connected factory landing hall.",
+    "description": "Twin high traveling gantries carry winches, plate spreaders and cabs above the occupied cruiser cradle. Outboard machine shops feed the covered factory hall.",
     "windowSupport": {
-      "supportedFaces": 3170,
-      "discardedFaces": 22,
+      "supportedFaces": 3103,
+      "discardedFaces": 89,
       "facadeFaces": [
-        877,
-        877,
-        773,
+        853,
+        855,
+        752,
         643
       ],
       "maxStandOff": 0.075
     },
     "surfaceCleanup": {
-      "coplanarSubtractions": 590,
-      "overlapAreaRemoved": 99.6469,
+      "coplanarSubtractions": 742,
+      "overlapAreaRemoved": 136.9004,
       "tolerance": 0.0001
     },
     "contactOcclusion": {
       "samples": 6,
       "radius": 2.4,
       "minimum": 0.58,
-      "vertices": 81684
+      "vertices": 91692
     },
     "packing": {
-      "verticesBefore": 81684,
-      "verticesAfter": 50530,
+      "verticesBefore": 91692,
+      "verticesAfter": 56758,
       "positionPrecision": 0.00001,
-      "unusedUvBytesRemoved": 471384
+      "unusedUvBytesRemoved": 499512
     },
     "portalWidth": 23,
     "portalHeight": 15,
@@ -4362,7 +4378,9 @@
       "partsAdded": 145,
       "strategy": "longitudinal drydock frame and work modules",
       "silhouettePartsAdded": 143,
-      "silhouette": "long fabrication districts, factory arrival hall and working bridge cranes"
+      "silhouette": "long fabrication districts, factory arrival hall and working bridge cranes",
+      "exteriorRefitParts": 180,
+      "exteriorRefit": "Twin high traveling gantries carry winches, plate spreaders and cabs above the occupied cruiser cradle. Outboard machine shops feed the covered factory hall."
     },
     "crewDoorHeight": 0.30743530456405666,
     "crewDoorWidth": 0.16469748458788747,
@@ -4383,7 +4401,7 @@
     "physicalDetachedGroups": [],
     "physicalContactTolerance": 0.05,
     "windowSizeAudit": {
-      "panes": 3170,
+      "panes": 3103,
       "maximumShortEdgeWorld": 1.400009336438307,
       "capitalReferenceHeight": 2.486
     },
@@ -4400,39 +4418,39 @@
   "cinderfall": {
     "id": "cinderfall",
     "sourceRadius": 56.65351361979899,
-    "triangles": 31955,
+    "triangles": 39117,
     "materials": 10,
-    "bytes": 1923556,
-    "sourceParts": 490,
+    "bytes": 2355404,
+    "sourceParts": 701,
     "detachedGroups": [],
-    "description": "Open industrial court within inhabited pressure galleries, warm process towers, conveyor and exposed ventral heat plant.",
+    "description": "Stepped workers’ apartment blocks flank the inhabited industrial court. Boiler flues, jacketed dust returns and staggered stacks rise behind its overhead conveyor.",
     "windowSupport": {
-      "supportedFaces": 6165,
-      "discardedFaces": 291,
+      "supportedFaces": 6265,
+      "discardedFaces": 303,
       "facadeFaces": [
-        1733,
-        1732,
+        1792,
+        1777,
         1344,
-        1356
+        1352
       ],
       "maxStandOff": 0.075
     },
     "surfaceCleanup": {
-      "coplanarSubtractions": 1021,
-      "overlapAreaRemoved": 207.8205,
+      "coplanarSubtractions": 1105,
+      "overlapAreaRemoved": 209.3526,
       "tolerance": 0.0001
     },
     "contactOcclusion": {
       "samples": 6,
       "radius": 2.4,
       "minimum": 0.58,
-      "vertices": 95865
+      "vertices": 117351
     },
     "packing": {
-      "verticesBefore": 95865,
-      "verticesAfter": 58381,
+      "verticesBefore": 117351,
+      "verticesAfter": 70767,
       "positionPrecision": 0.00001,
-      "unusedUvBytesRemoved": 543744
+      "unusedUvBytesRemoved": 624864
     },
     "portalWidth": 18,
     "portalHeight": 22,
@@ -4554,7 +4572,9 @@
       "partsAdded": 24,
       "strategy": "industrial pressure bowl and reduction vessels",
       "silhouettePartsAdded": 85,
-      "silhouette": "inhabited industrial court with grounded furnaces, flues and process bridges"
+      "silhouette": "inhabited industrial court with grounded furnaces, flues and process bridges",
+      "exteriorRefitParts": 211,
+      "exteriorRefit": "Stepped workers’ apartment blocks flank the inhabited industrial court. Boiler flues, jacketed dust returns and staggered stacks rise behind its overhead conveyor."
     },
     "crewDoorHeight": 0.29817638747262626,
     "crewDoorWidth": 0.15973735043176404,
@@ -4575,7 +4595,7 @@
     "physicalDetachedGroups": [],
     "physicalContactTolerance": 0.05,
     "windowSizeAudit": {
-      "panes": 6165,
+      "panes": 6265,
       "maximumShortEdgeWorld": 1.400002073296538,
       "capitalReferenceHeight": 2.486
     },
@@ -4591,18 +4611,18 @@
   "gatehouse-twelve": {
     "id": "gatehouse-twelve",
     "sourceRadius": 49.874241873349874,
-    "triangles": 16270,
+    "triangles": 18834,
     "materials": 9,
-    "bytes": 1017668,
-    "sourceParts": 450,
+    "bytes": 1223188,
+    "sourceParts": 550,
     "detachedGroups": [],
     "description": "Customs checkpoint with a full inspection gantry, bonded warehouses, administration and a covered shared inspection deck.",
     "windowSupport": {
-      "supportedFaces": 2580,
-      "discardedFaces": 0,
+      "supportedFaces": 2565,
+      "discardedFaces": 15,
       "facadeFaces": [
-        693,
-        747,
+        690,
+        735,
         564,
         576
       ],
@@ -4617,13 +4637,13 @@
       "samples": 6,
       "radius": 2.4,
       "minimum": 0.58,
-      "vertices": 48810
+      "vertices": 56502
     },
     "packing": {
-      "verticesBefore": 48810,
-      "verticesAfter": 30018,
+      "verticesBefore": 56502,
+      "verticesAfter": 35824,
       "positionPrecision": 0.00001,
-      "unusedUvBytesRemoved": 257016
+      "unusedUvBytesRemoved": 280104
     },
     "portalWidth": 30,
     "portalHeight": 11,
@@ -4740,12 +4760,14 @@
       }
     },
     "architecture": {
-      "revision": "inhabited-districts-v1",
+      "revision": "core-ports-refit-v1",
       "originalRadius": 49.874241873349874,
       "partsAdded": 32,
       "strategy": "bonded vault and vertical customs core",
       "silhouettePartsAdded": 117,
-      "silhouette": "deep inspection terminal with occupied control floor and bonded warehouses"
+      "silhouette": "deep inspection terminal with occupied control floor and bonded warehouses",
+      "refit": "Stepped control tower, shielded bonded vaults and an illuminated inspection gantry.",
+      "refitParts": 100
     },
     "crewDoorHeight": 0.20723369199452857,
     "crewDoorWidth": 0.11101804928278314,
@@ -4766,7 +4788,7 @@
     "physicalDetachedGroups": [],
     "physicalContactTolerance": 0.05,
     "windowSizeAudit": {
-      "panes": 2580,
+      "panes": 2565,
       "maximumShortEdgeWorld": 1.4000166307032502,
       "capitalReferenceHeight": 2.486
     },
@@ -4778,6 +4800,8 @@
         "Rear checkpoint picture window seats in wall",
         "Interior scanner heads meet structural beam",
         "Dish column reaches reflector",
+        "Gatehouse shield saddles sit on bonded vaults",
+        "Gatehouse scanning gantry connects to inspection control",
         "Scanner operates beneath the occupied hall roof"
       ],
       "intersectionTolerance": 0.005,

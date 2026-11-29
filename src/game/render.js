@@ -43,7 +43,7 @@ import { GRAVEYARD_MODEL_COLLIDERS, GRAVEYARD_MODEL_WRECKS, getAsteroidBaseMeshe
 import {fieldModelURL,fetchModelBytes,modelNetworkBusy} from './modelDelivery.js';
 import { loadGlb,modelLoaderBusy } from './glbLoader.js';
 import { paintShipMaterial, shipPaintFrames } from './shipLivery.js';
-import { addStationOccupants, STATION_OCCUPANTS } from './stationOccupants.js';
+import { addStationAssemblyShip, addStationOccupants, STATION_OCCUPANTS } from './stationOccupants.js';
 import { addStationDressing, stationFinishIndex } from './stationDressing.js';
 import { stationModelPath } from './stationTemplates.js';
 import { addStationActivity, updateStationActivity } from './stationActivity.js';
@@ -223,6 +223,14 @@ export function stationOccupantScale(id,hull) {
     if(!config||!spec)return undefined;
     const world=LOCATIONS[id].radius*(id==='blackglass'?.2:.95)/spec.radius;
     return config.scale*npcShipScaleForVariant(variant)*(config.baseScale??1)/world;
+}
+
+export function loadStationAssemblyShip(model, location, load) {
+    const variant = location.assemblyHull;
+    const config = GLB_SHIP_CONFIG[variant];
+    const scale = config.scale * npcShipScaleForVariant(variant) * (config.baseScale ?? 1)
+        / (stationVisualSurfaceRadius(location.id) / 100);
+    return addStationAssemblyShip(model, config.path, config.yaw, scale, load);
 }
 
 // Race entities carry their own hull variant so the starting grid can show
@@ -1571,14 +1579,19 @@ export class SpaceRenderer {
             if (!root) continue;
             const loadStationAsset = url => loadGlb(url, undefined, { omitDetailMaps: this.isIOS });
             const location = LOCATIONS[id];
-            const pending = loadStationAsset(stationModelPath(id, location.stationTemplate)).then(async model => {
+            const pending = loadStationAsset(stationModelPath(location)).then(async model => {
                 if (this.disposed) { this.disposeObject(model); return; }
                 if (location.stationTemplate) {
                     const finish = stationFinishIndex(id, this.worldSeed);
-                    addStationDressing(model, location.faction, finish, finish);
+                    addStationDressing(model, location.faction, finish, finish, location.stationTemplate);
+                }
+                if (location.assemblyHull) {
+                    try { await loadStationAssemblyShip(model, location, loadStationAsset); }
+                    catch (error) { console.warn(`Station ${id} assembly ship unavailable.`, error); }
+                    if (this.disposed) { this.disposeObject(model); return; }
                 }
                 // Use the exact rendered transform for physical surfaces.
-                // Build before adding parked ships and decorative activity.
+                // Include the fixed assembly ship and exclude traffic and lights.
                 model.scale.setScalar(LOCATIONS[id].radius * (id === 'blackglass' ? .2 : .95) / 100);
                 model.position.fromArray(stationRotatePoint(id,[0,0,stationModelOffsetZ(id)]));
                 model.rotation.y = stationYaw(id);

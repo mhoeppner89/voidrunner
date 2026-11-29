@@ -190,9 +190,10 @@ Object.assign(LOCATION_DEFINITIONS, {
 
 // `locationIds` is the integration-facing name.  Keep `locations` as a
 // readable alias for consumers that treat a system record as a catalogue.
+const chartServiceNames = {repair: 'repairs', shipyard: 'ships'};
 for (const {id, name, kind, systemId, major, services} of Object.values(GENERIC_STATION_PORTS)) {
-    LOCATION_DEFINITIONS[id] = {id, name, kind, systemId, major,
-        services: ['repairs', 'ordnance', ...(services.market ? ['market'] : [])]};
+    LOCATION_DEFINITIONS[id] = {id, name, kind, systemId, major, services: Object.keys(services)
+        .filter(service => services[service]).map(service => chartServiceNames[service] ?? service)};
     SYSTEM_DEFINITIONS[systemId].locations.push(id);
 }
 for (const system of Object.values(SYSTEM_DEFINITIONS)) {

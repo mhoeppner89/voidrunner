@@ -132,6 +132,7 @@ const observerTime = (seconds) => {
 // Every dock screen resolves through one explicit art record. This keeps minor
 // ports on their dedicated mission terminals and prevents a missing plate from
 // silently falling back to an unrelated concourse image.
+const dockArtId = id => LOCATIONS[id]?.dockArt ?? id;
 const DOCK_ART_BY_LOCATION = Object.freeze({
     helix: Object.freeze({
         concourse: './art/locations/v3/helix-hd-v1.png',
@@ -485,7 +486,7 @@ const radarWarpFraction = (fraction, combat, scan, scanDisplay = 0.7, combatDisp
     return scanDisplay + (fraction - scan) * ((1 - scanDisplay) / (1 - scan));
 };
 
-const GAME_VERSION = '0.8.2qk';
+const GAME_VERSION = '0.8.2qo';
 const shipRoleLabel = role => ({allrounder:'All-rounder',industrial:'Industrial freighter',interceptor:'Interceptor',fighter:'Fighter',bomber:'Bomber',transport:'Transport'}[role] ?? role);
 // Local art review flags. `dev-dock` opens any concourse directly and
 // `dev-ship` selects the initial hull, so visual checks do not require a
@@ -1204,7 +1205,7 @@ export class GameUI {
     }
     locationAssetUrls(locationId, shipId = this.save?.player?.shipId ?? 'wayfarer') {
         const location = LOCATIONS[locationId];
-        const art = ACTIVE_DOCK_ART_BY_LOCATION[LOCATIONS[locationId]?.dockArt ?? locationId];
+        const art = ACTIVE_DOCK_ART_BY_LOCATION[dockArtId(locationId)];
         if (!location || !art)
             return [];
         const urls = [art.concourse];
@@ -2711,7 +2712,7 @@ export class GameUI {
         const scale = Math.max(imageRect.width / naturalWidth, imageRect.height / naturalHeight);
         const renderedWidth = naturalWidth * scale;
         const renderedHeight = naturalHeight * scale;
-        const anchors = CONCOURSE_PREVIEW_ANCHORS[this.dockLocation] ?? CONCOURSE_PREVIEW_ANCHORS.vesper;
+        const anchors = CONCOURSE_PREVIEW_ANCHORS[dockArtId(this.dockLocation)] ?? CONCOURSE_PREVIEW_ANCHORS.vesper;
         const contentLeft = imageRect.left + (imageRect.width - renderedWidth) / 2;
         // A wide phone crops the bottom of tall painted rooms. Move that crop
         // toward the floor before fitting the hull, keeping ship and pad together.
@@ -3222,7 +3223,7 @@ export class GameUI {
             state.lastRendered = identity;
         }
         const choices = node.choices ?? [{label:this.adventureLabel('Weiter','Continue'),next:node.next ?? '@end'}];
-        const art = !state.space ? ACTIVE_DOCK_ART_BY_LOCATION[this.dockLocation]?.bar : undefined;
+        const art = !state.space ? ACTIVE_DOCK_ART_BY_LOCATION[dockArtId(this.dockLocation)]?.bar : undefined;
         panel.style.backgroundImage = art ? `linear-gradient(90deg,rgba(2,8,16,.35),rgba(2,8,16,.90)),url("${art}")` : '';
         panel.classList.remove('is-hidden');
         panel.setAttribute('aria-label',state.person.name);
@@ -4525,7 +4526,7 @@ export class GameUI {
             : screen === 'market'
                 ? t('{name} market', { name: location.name })
                 : location.name;
-        const art = ACTIVE_DOCK_ART_BY_LOCATION[location.dockArt ?? locationId];
+        const art = ACTIVE_DOCK_ART_BY_LOCATION[dockArtId(locationId)];
         if (art) {
             const source = VESPER_HOVER_PREVIEW && locationId === 'vesper' && screen === 'concourse'
                 ? './art/locations/simplified/vesper-preview.webp'

@@ -495,6 +495,24 @@ export const STATION_OCCUPANTS = {
     ]
   }
 };
+export async function addStationAssemblyShip(station, url, yaw, scale, load = loadGlb) {
+    const socket = station.getObjectByName('socket_service_ship_001');
+    if (!socket) throw new Error('Assembly yard is missing its ship socket.');
+    station.updateMatrixWorld(true);
+    const relative = station.matrixWorld.clone().invert().multiply(socket.matrixWorld);
+    const seat = new THREE.Group();
+    seat.name = 'assembly-ship';
+    relative.decompose(seat.position, seat.quaternion, new THREE.Vector3());
+    const ship = await load(url);
+    ship.rotation.y = yaw + Math.PI;
+    ship.scale.setScalar(scale);
+    const center = new THREE.Box3().setFromObject(ship).getCenter(new THREE.Vector3());
+    ship.position.sub(center);
+    seat.add(ship);
+    station.add(seat);
+    return seat;
+}
+
 export async function addStationOccupants(station, id, load = loadGlb, shipScale = null) {
     const spec=STATION_OCCUPANTS[id];
     if(!spec)return;

@@ -28,10 +28,14 @@ test('the station scene releases its own resources without disposing the borrowe
 });
 
 test('tracking cameras keep a clear view through the actual station geometry',async()=>{
- const {stationModel}=await import('../helpers/station-model.mjs'),{buildStationCollider}=await import('../../src/game/stationCollision.js'),{fittedPlayerBerths}=await import('../../src/game/shipLanding.js'),{SHIP_COLLIDERS,PLAYER_CONTACT_SCALE}=await import('../../src/game/shipCollision.js'),{LOCATIONS,SHIPS}=await import('../../src/game/data.js');
+ const {modelGeometry,stationModel}=await import('../helpers/station-model.mjs'),{buildStationCollider}=await import('../../src/game/stationCollision.js'),{fittedPlayerBerths}=await import('../../src/game/shipLanding.js'),{SHIP_COLLIDERS,PLAYER_CONTACT_SCALE}=await import('../../src/game/shipCollision.js'),{LOCATIONS,SHIPS}=await import('../../src/game/data.js');
+ const {loadStationAssemblyShip}=await import('../../src/game/render.js');
+ const ids=[...Object.keys(STATION_DOCKS),...Object.values(LOCATIONS).filter(location=>location.stationLayout).map(location=>location.id)];
  const shot=new StationTransit(),hull=new THREE.Group(),ray=new THREE.Raycaster(),target=new THREE.Vector3(),direction=new THREE.Vector3();
- try{for(const id of Object.keys(STATION_DOCKS)){
-  const model=stationModel(id),collider=buildStationCollider(model,LOCATIONS[id].position);model.scale.setScalar(.18);model.position.set(0,0,0);model.updateMatrixWorld(true);
+ try{for(const id of ids){
+  const location=LOCATIONS[id],model=stationModel(id);
+  if(location.assemblyHull)await loadStationAssemblyShip(model,location,modelGeometry);
+  const collider=buildStationCollider(model,location.position);model.scale.setScalar(.18);model.position.set(0,0,0);model.updateMatrixWorld(true);
   for(const hullId of ['wayfarer','atlas','talon']){
    const variant=SHIPS[hullId].variant,extents=SHIP_COLLIDERS[variant].extent.map(n=>n*PLAYER_CONTACT_SCALE),berth=fittedPlayerBerths(id,variant,collider)[0];assert.ok(berth,`${id}/${hullId} has a clear berth`);
    for(const phase of ['entry','exit']){

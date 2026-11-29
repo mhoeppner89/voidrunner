@@ -1,4 +1,4 @@
-export const GENERIC_STATION_PORTS = Object.fromEntries([
+const originalPorts = [
     {
         id: 'sentinel-anchorage', name: 'Sentinel Anchorage', shortName: 'SENTINEL', systemId: 'meridian',
         stationTemplate: 'generic-fortress', faction: 'concord', dockArt: 'gatehouse-twelve',
@@ -30,7 +30,152 @@ export const GENERIC_STATION_PORTS = Object.fromEntries([
         economy: { ore: .96, food: .97, machinery: .94, electronics: 1.06 },
         trafficHulls: ['mule', 'atlas', 'torsas'],
     },
-].map(location => [location.id, {
-    ...location, kind: 'station', major: false, secondary: '#253540', people: [], shipsForSale: [],
-    services: { repair: true, ordnance: true, market: Boolean(location.economy) },
+    {
+        id: 'farwatch-observatory', name: 'Farwatch Observatory', shortName: 'FARWATCH', systemId: 'pale-ring',
+        stationTemplate: 'generic-observatory', faction: 'alliance', dockArt: 'nacre',
+        position: [80000, 27000, -30000], radius: 800, dockRadius: 1450, accent: '#a4c9b9', guilds: ['merchant'],
+        description: 'The Alliance tracks deep-space signals from this quiet station. Visiting crews ferry instruments to its outer observation decks.',
+        economy: { electronics: 1.18, machinery: 1.12, water: 1.08 },
+        trafficHulls: ['torsas', 'astra', 'prospector'],
+    },
+    {
+        id: 'anvil-assembly-yard', name: 'Anvil Assembly Yard', shortName: 'ANVIL', systemId: 'meridian',
+        stationTemplate: 'generic-shipyard', faction: 'concord', dockArt: 'argent',
+        position: [-55000, 24500, 40000], radius: 230, dockRadius: 660, accent: '#d6b174', guilds: ['merchant'],
+        description: 'Concord crews assemble and refit Janus frigates within the yard’s open gantries. The civilian decks sell and service smaller hulls.',
+        economy: { machinery: 1.13, electronics: 1.10, ore: 1.05 },
+        services: { shipyard: true, outfitting: true },
+        shipsForSale: ['talon', 'blade', 'lancer', 'mule'],
+        trafficHulls: ['talon', 'mule', 'atlas'],
+        assemblyHull: 'concord-frigate',
+    },
+    {
+        id: 'torchline-gasworks', name: 'Torchline Gasworks', shortName: 'TORCHLINE', systemId: 'redwake',
+        stationTemplate: 'generic-gasworks', faction: 'pirates', dockArt: 'torchwell',
+        position: [-90000, -29000, 145000], radius: 900, dockRadius: 1650, accent: '#d69263', guilds: ['mining'],
+        description: 'Red Talon crews condense captured volatiles into refrigerants and industrial feedstock. Independent haulers work its outer berths.',
+        economy: { water: .80, machinery: 1.13, electronics: 1.06 },
+        trafficHulls: ['prospector', 'mule', 'scrapper'],
+    },
+    {
+        id: 'lumen-promenade', name: 'Lumen Promenade', shortName: 'LUMEN', systemId: 'acheron',
+        stationTemplate: 'generic-resort', faction: 'independents', dockArt: 'haven',
+        position: [-40000, 21000, 20000], radius: 920, dockRadius: 1650, accent: '#a7b5e6', guilds: ['merchant'],
+        description: 'An independent market and resort with glass gardens, balcony restaurants and passenger berths around a common promenade.',
+        economy: { food: 1.21, water: 1.14, medicine: 1.08 },
+        services: { bar: true },
+        people: [{
+            id: 'sela-orr', name: 'Sela Orr', role: 'Promenade host', portraitFaction: 'independents', marketTipster: true,
+            lines: ['The glass gardens are open to flight crews between shifts. The market pays well for fresh supplies.'],
+        }],
+        trafficHulls: ['torsas', 'mule', 'speedster'],
+    },
+    {
+        id: 'cipher-relay', name: 'Cipher Relay', shortName: 'CIPHER', systemId: 'helios-verge',
+        stationTemplate: 'generic-data-relay', faction: 'independents', dockArt: 'helix',
+        position: [15000, 11500, -55000], radius: 670, dockRadius: 1280, accent: '#d0ae80', guilds: ['merchant'],
+        description: 'Couriers service isolated data vaults and receiver banks at this independent communications relay.',
+        economy: { electronics: 1.18, machinery: 1.08, water: 1.12 },
+        trafficHulls: ['lancer', 'mule', 'atlas'],
+    },
+    {
+        id: 'sable-stockade', name: 'Sable Stockade', shortName: 'SABLE', systemId: 'redwake',
+        stationTemplate: 'generic-stockade', faction: 'pirates', dockArt: 'blackglass',
+        position: [-30000, -41000, 45000], radius: 700, dockRadius: 1340, accent: '#b78375', guilds: ['syndicate'],
+        description: 'The Red Talons hold prisoners in armored blocks. Supply crews and visiting pilots use the outer transfer deck.',
+        trafficHulls: ['scrapper', 'mule', 'atlas'],
+    },
+    {
+        id: 'vireo-quarantine-annex', name: 'Vireo Quarantine Annex', shortName: 'VIREO', systemId: 'acheron',
+        stationTemplate: 'generic-quarantine', faction: 'alliance', dockArt: 'haven',
+        position: [10000, -20000, 55000], radius: 740, dockRadius: 1380, accent: '#adc7b3', guilds: ['merchant'],
+        description: 'Alliance crews use sealed capsule labs to study unfamiliar life from frontier surveys. A separate transfer deck handles visiting pilots.',
+        economy: { medicine: 1.23, electronics: 1.09, water: 1.13 },
+        trafficHulls: ['torsas', 'prospector', 'atlas'],
+    },
+    {
+        id: 'bulwark-garrison', name: 'Bulwark Garrison', shortName: 'BULWARK', systemId: 'meridian',
+        stationTemplate: 'generic-garrison', faction: 'concord', dockArt: 'gatehouse-twelve',
+        position: [-105000, 38000, 60000], radius: 590, dockRadius: 1130, accent: '#9fb6d0', guilds: ['bounty'],
+        description: 'An armored Concord outpost supports patrols and escorts on Meridian’s shipping lanes. Its flight decks take visiting hulls for service.',
+        trafficHulls: ['talon', 'blade', 'atlas'],
+    },
+];
+
+const alternatePorts = [
+    {
+        base: 'sentinel-anchorage', id: 'breakwater-bastion', name: 'Breakwater Bastion', shortName: 'BREAKWATER',
+        systemId: 'helios-verge', position: [76000, 27000, 92000],
+        description: 'Concord crews refit patrol craft between escorts on the Meridian route. Visiting pilots use the public flight deck.',
+    },
+    {
+        base: 'ember-quarry', id: 'slatefall-quarry', name: 'Slatefall Quarry', shortName: 'SLATEFALL',
+        systemId: 'redwake', position: [60000, -12000, 75000],
+        description: 'Red Talon machinery cuts and grades ore on site. The transfer bays take ore haulers between shifts.',
+    },
+    {
+        base: 'verdant-reserve', id: 'morrow-gardens', name: 'Morrow Gardens', shortName: 'MORROW',
+        systemId: 'acheron', position: [31000, -15000, -108000],
+        description: 'Alliance growers cultivate fruit and medicinal crops in separate sealed farms. Freight decks bring in water and growing media.',
+    },
+    {
+        base: 'crosswind-exchange', id: 'spindle-exchange', name: 'Spindle Exchange', shortName: 'SPINDLE',
+        systemId: 'meridian', position: [-10000, -8500, -92000],
+        description: 'Independent freight crews consolidate Meridian cargo here before taking it out along the jump routes.',
+    },
+    {
+        base: 'farwatch-observatory', id: 'parallax-observatory', name: 'Parallax Observatory', shortName: 'PARALLAX',
+        systemId: 'pale-ring', position: [-91000, 22000, -85000],
+        description: 'A deep-sky survey station. Its crews receive new instruments and send observation records out by courier.',
+    },
+    {
+        base: 'anvil-assembly-yard', id: 'keelworks-yard', name: 'Keelworks Yard', shortName: 'KEELWORKS',
+        systemId: 'meridian', position: [0, 31000, 35000],
+        description: 'Keelworks services Concord frigates in open space. The outer berths take cargo deliveries and service visiting ships.',
+    },
+    {
+        base: 'torchline-gasworks', id: 'coldtrap-gasworks', name: 'Coldtrap Gasworks', shortName: 'COLDTRAP',
+        systemId: 'redwake', position: [-148000, -34000, 66000],
+        description: 'The Red Talons separate and store the gas shipped in from Redwake’s collectors. Tankers load at the outer decks.',
+    },
+    {
+        base: 'lumen-promenade', id: 'lantern-promenade', name: 'Lantern Promenade', shortName: 'LANTERN',
+        systemId: 'helios-verge', position: [-120000, 19000, -46000],
+        description: 'Independent crews visit the promenade’s gardens, lounge and market between runs through Helios Verge.',
+        people: [{
+            id: 'ira-venn', name: 'Ira Venn', role: 'Promenade host', portraitFaction: 'independents', marketTipster: true,
+            lines: ['Take the garden walk while the deck crews turn your ship around. Fresh provisions sell well here.'],
+        }],
+    },
+    {
+        base: 'cipher-relay', id: 'needlepoint-relay', name: 'Needlepoint Relay', shortName: 'NEEDLEPOINT',
+        systemId: 'pale-ring', position: [69000, 12000, 141000],
+        description: 'Independent couriers carry sealed archives between this relay and research stations in the Pale Ring.',
+    },
+    {
+        base: 'sable-stockade', id: 'ironlock-stockade', name: 'Ironlock Stockade', shortName: 'IRONLOCK',
+        systemId: 'redwake', position: [40000, 23000, -98000],
+        description: 'An armored Red Talon detention station with transfer decks set apart from its cell blocks.',
+    },
+    {
+        base: 'vireo-quarantine-annex', id: 'lazaret-annex', name: 'Lazaret Annex', shortName: 'LAZARET',
+        systemId: 'acheron', position: [80000, -26000, 95000],
+        description: 'Alliance survey crews transfer sealed cargo to the isolation labs. Visitors stay on the outer service decks.',
+    },
+    {
+        base: 'bulwark-garrison', id: 'wardline-garrison', name: 'Wardline Garrison', shortName: 'WARDLINE',
+        systemId: 'meridian', position: [105000, 35000, -40000],
+        description: 'Concord escorts cycle through the garrison’s flight bays on their way to the eastern shipping lanes.',
+    },
+];
+
+const originalsById = Object.fromEntries(originalPorts.map(location => [location.id, location]));
+const variants = alternatePorts.map(({base, ...layout}) => {
+    const original = originalsById[base];
+    return {...original, ...layout, stationLayout: `${original.stationTemplate}-alt`};
+});
+
+export const GENERIC_STATION_PORTS = Object.fromEntries([...originalPorts, ...variants].map(location => [location.id, {
+    kind: 'station', major: false, secondary: '#253540', people: [], shipsForSale: [], ...location,
+    services: { repair: true, ordnance: true, market: Boolean(location.economy), ...location.services },
 }]));

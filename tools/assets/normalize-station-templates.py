@@ -12,11 +12,23 @@ REFERENCE_PORTS = {
     "generic-refinery": "torchwell",
     "generic-biosphere": "shepherd",
     "generic-trade-port": "helix",
+    "generic-observatory": "nacre",
+    "generic-shipyard": "argent",
+    "generic-gasworks": "torchwell",
+    "generic-resort": "haven",
+    "generic-data-relay": "helix",
+    "generic-stockade": "blackglass",
+    "generic-quarantine": "haven",
+    "generic-garrison": "gatehouse-twelve",
 }
 MODEL_RADIUS = 100.0
 SCALED_SOCKET_FIELDS = (
-    "clearWidth", "clearHeight", "clearInwardLength", "clearOutwardLength", "measuredDeckRelief",
+    "clearWidth", "clearHeight", "clearInwardLength", "clearOutwardLength", "measuredDeckRelief", "floorHeight",
 )
+
+
+def station_family(station_id):
+    return station_id.removesuffix("-alt")
 
 
 def scaled(values, factor):
@@ -79,7 +91,7 @@ def normalize(station_id):
     report["coordinateUnits"] = "Top-level coordinates use authoring units. Runtime coordinates use the normalized GLB."
     report["runtime"] = {
         "radius": MODEL_RADIUS,
-        "comparisonLocation": REFERENCE_PORTS[station_id],
+        "comparisonLocation": REFERENCE_PORTS[station_family(station_id)],
         "scaleFromAuthoring": factor,
         "boundsMin": scaled(report["boundsMin"], factor),
         "boundsMax": scaled(report["boundsMax"], factor),
@@ -93,10 +105,10 @@ def normalize(station_id):
 if __name__ == "__main__":
     cli = ArgumentParser(description=__doc__)
     cli.add_argument("station", nargs="*", metavar="STATION",
-                     help="Generic station ID. Omit to normalize all four.")
+                     help="Generic station ID. Omit to normalize every template.")
     args = cli.parse_args()
-    unknown = sorted(set(args.station) - REFERENCE_PORTS.keys())
+    unknown = sorted(station for station in set(args.station) if station_family(station) not in REFERENCE_PORTS)
     if unknown:
-        cli.error(f"unknown station {unknown[0]!r}. Choose from {', '.join(REFERENCE_PORTS)}")
+        cli.error(f"unknown station {unknown[0]!r}. Choose a template or its -alt layout.")
     for variant in args.station or REFERENCE_PORTS:
         normalize(variant)

@@ -1,27 +1,55 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import { stationModel } from '../helpers/station-model.mjs';
+import { modelGeometry, stationModel } from '../helpers/station-model.mjs';
 import { LOCATIONS, SHIPS, dockLocationIdsForSystem } from '../../src/game/data.js';
 import { GENERIC_STATION_PORTS } from '../../src/game/genericStationPorts.js';
-import { stationBerth, stationTrafficBerthCount, reserveStationDock, updateStationDock } from '../../src/game/stationTraffic.js';
+import { stationApproach, stationBerth, stationTrafficBerthCount, reserveStationDock, updateStationDock } from '../../src/game/stationTraffic.js';
 import { fittedPlayerBerths } from '../../src/game/shipLanding.js';
 import { shipVsStation } from '../../src/game/shipCollision.js';
 import { addStationDressing, stationFinish, stationFinishIndex } from '../../src/game/stationDressing.js';
 import { buildStationCollider } from '../../src/game/stationCollision.js';
+import { STATION_TEMPLATES, stationModelId } from '../../src/game/stationTemplates.js';
 import { GameSession } from '../../src/game/game.js';
-import { npcShipScaleForVariant } from '../../src/game/render.js';
+import { loadStationAssemblyShip, npcShipScaleForVariant } from '../../src/game/render.js';
 
-for (const {id, systemId, faction, trafficHulls} of Object.values(GENERIC_STATION_PORTS)) {
-    test(`${id}: shared fittings and both finishes keep every active route clear`, () => {
+for (const location of Object.values(GENERIC_STATION_PORTS)) {
+    const {id, systemId, stationTemplate, stationLayout, faction, trafficHulls, assemblyHull} = location;
+    test(`${id}: shared fittings and both finishes keep every active route clear`, async () => {
         assert.ok(dockLocationIdsForSystem(systemId).includes(id));
+        if (stationLayout) {
+            const original = Object.values(GENERIC_STATION_PORTS).find(port =>
+                port.stationTemplate === stationTemplate && !port.stationLayout);
+            assert.ok(original && stationModelId(original) !== stationModelId(location));
+            assert.ok(dockLocationIdsForSystem(original.systemId).includes(original.id));
+        }
         assert.notEqual(stationFinishIndex(id, 4242), stationFinishIndex(id, 4243));
-        assert.notDeepEqual(stationFinish(faction, 0), stationFinish(faction, 1));
+        assert.notDeepEqual(stationFinish(faction, 0, stationTemplate), stationFinish(faction, 1, stationTemplate));
         const model = stationModel(id);
-        const fittings = addStationDressing(model, faction);
+        const fittings = addStationDressing(model, faction, 0, 0, stationTemplate);
         assert.ok(fittings.getObjectByName('Corrugated freight containers')?.count > 0);
-        assert.equal(Boolean(fittings.getObjectByName('Station point-defence mount')), faction === 'concord');
+        if (['generic-fortress', 'generic-garrison'].includes(stationTemplate))
+            assert.ok(fittings.getObjectByName('Station point-defence mount'));
         assert.equal(addStationDressing(model, faction), fittings);
+        // New exports record the deck floor and clearance in normalized units.
+        for (const [index, bay] of STATION_TEMPLATES[stationModelId(location)].bays.entries()) {
+            const name = `socket_dock_${String(index + 1).padStart(2,'0')}`;
+            const socket = model.getObjectByName(name)?.userData.dockSocket;
+            if (!stationLayout && !Number.isFinite(socket?.floorHeight)) continue;
+            assert.ok(Number.isFinite(socket?.floorHeight), `${id} has a measured deck at ${name}`);
+            const measured = [socket.position[0], socket.floorHeight, socket.position[2],
+                ...socket.outward, socket.clearWidth, socket.clearInwardLength];
+            const configured = [...bay.position, ...bay.outward, bay.width, bay.depth];
+            measured.forEach((value, coordinate) =>
+                assert.ok(Math.abs(value - configured[coordinate]) < .002, `${id} ${name} coordinate ${coordinate}`));
+        }
+        if (assemblyHull) {
+            const seat = await loadStationAssemblyShip(model, location, modelGeometry);
+            assert.ok(seat.children[0].children.length);
+            const socket = model.getObjectByName('socket_service_ship_001');
+            const center = seat.getWorldPosition(new THREE.Vector3());
+            assert.ok(center.distanceTo(socket.getWorldPosition(new THREE.Vector3())) < 1e-5);
+        }
         const origin = LOCATIONS[id].position;
         const collider = buildStationCollider(model, origin);
         for (const [hullId, def] of Object.entries(SHIPS)) {
@@ -31,11 +59,11 @@ for (const {id, systemId, faction, trafficHulls} of Object.values(GENERIC_STATIO
 
         const position = new THREE.Vector3(), rotation = new THREE.Quaternion(), contact = {};
         const count = stationTrafficBerthCount(id);
-        for (let lane = 0; lane < count; lane++) for (const hullId of trafficHulls) {
+        const checkedTraffic = stationLayout && !trafficHulls.includes('atlas') ? [...trafficHulls, 'atlas'] : trafficHulls;
+        for (let lane = 0; lane < count; lane++) for (const hullId of checkedTraffic) {
             const variant = SHIPS[hullId]?.variant ?? hullId;
             const hull = GameSession.prototype.npcHullExtents({variant});
-            const gate = stationBerth(id, 0, hull[1]).gate;
-            const ship = {hull:100, variant, stationTrafficLane:lane, position:[...gate], velocity:[0,0,0], rotation:[0,0,0,1]};
+            const ship = {hull:100, variant, stationTrafficLane:lane, position:[...stationApproach(id)], velocity:[0,0,0], rotation:[0,0,0,1]};
             const session = {ships:[ship], save:{world:{time:0}}, npcHullExtents:() => hull};
             assert.ok(reserveStationDock(session, ship, id));
             assert.equal(ship.stationDock.lane,lane);
@@ -74,4 +102,36 @@ test('approaching a new port preloads its real bays before spawning traffic', ()
     GameSession.prototype.updateTemplateTraffic.call(session,location,2000);
     GameSession.prototype.updateTemplateTraffic.call(session,location,2000);
     assert.deepEqual(requested,[[location.systemId,location.id]]);
+});
+
+
+test('queued Farwatch traffic waits above the gate until the departure clears its lane', () => {
+    const id = 'farwatch-observatory';
+    const gate = stationBerth(id).gate;
+    const holding = stationApproach(id);
+    assert.equal(holding[0],gate[0]);
+    assert.equal(holding[2],gate[2]);
+    assert.ok(holding[1] - gate[1] >= 150);
+    const ships = Array.from({length:2}, () => ({
+        hull:100, position:[...holding], velocity:[0,0,0], rotation:[0,0,0,1],
+    }));
+    const [departing, arriving] = ships;
+    const session = {ships, save:{world:{time:0}}, npcHullExtents:() => [3,2,5]};
+    assert.ok(reserveStationDock(session,departing,id,true));
+    departing.stationDock.until = 0;
+    let checkedBeyondGate = false;
+    for (let step=0; step<1200 && departing.stationDock; step++) {
+        session.save.world.time += .1;
+        updateStationDock(session,departing,.1);
+        if (!departing.stationDock) break;
+        assert.equal(reserveStationDock(session,arriving,id),false);
+        const fromGate = Math.hypot(...departing.position.map((x,i) => x-gate[i]));
+        if (departing.stationDock.phase==='clearing' && fromGate>35) checkedBeyondGate = true;
+    }
+    assert.ok(checkedBeyondGate,'outbound ship owns the lane beyond turnout');
+    assert.equal(departing.stationDockCompleted,id);
+    assert.ok(Math.hypot(...departing.position.map((x,i) => x-gate[i]))>=150);
+    assert.ok(reserveStationDock(session,arriving,id));
+    assert.equal(arriving.stationDock.lane,0);
+    assert.deepEqual(arriving.position,holding);
 });
