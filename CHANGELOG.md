@@ -1,3 +1,12 @@
+## 0.8.2qw — Fly-in, station flicker and carrier wings
+
+- **Arena fly-in.** The last two seconds of the countdown now really fly you in: your ship and your wingmen streak in from 1,200 units along their headings and brake into the start. Every start has a clear approach; the carrier hangar and Heart tunnel starts turned slightly to get one. Practice sorties do the same.
+- **No more station flicker.** Distant station plating, antennas and decks no longer shimmer in flight (flight uses a more precise depth buffer), and freight containers stop flashing through their frames.
+- **Carrier wings.** Skidbladnir and Red Brigid fly two patrol escorts, scramble the rest when a fight comes close and recover them after 12 quiet seconds; fighters leave the hangar one at a time.
+- **Barrage.** Rockets in a salvo burst at least 0.2 s apart.
+- **Long dogfights end.** After two minutes on one target, pilots stop breaking off to recharge shields and commit to their shots.
+- **Balance.** Beam Laser aim assist is 30% narrower; Tier III hulls gain 5% shields and hull, Bellona is faster; hull prices and multiplayer kill points follow measured combat strength; Arena levels 11, 17, 19 and 21 are re-paced.
+
 ## 0.8.2qv — Career quality pass
 
 - **New careers.** The galaxy has changed, so careers from earlier builds can't be continued: the title explains this and starts a new career. Arena records, unlocks and settings are kept. Every new career starts with 3,500 credits, with or without the tutorial (a test value had given 500,000).
