@@ -23,6 +23,9 @@ export async function makeCamera(s){
             if(from==='lure'){
                 const hunter=s.spawnShip('pirate',c.clone().add(new T.Vector3(293,40,-490)).toArray(),undefined,'Wardline pursuer',{tier:'novice'});
                 hunter.hostile=true;hunter.targetId='player';
+                // Give the pursuer one closing pass before its guns come up.
+                hunter.fireCooldown=3;
+                hunter.combatFit?.fireAt?.fill(s.save.world.time+3);
                 hunter.rotation=[0,1,0,0];hunter.velocity=[0,0,48];
                 s.selectTarget('ship',hunter.id,'automatic');
             }
