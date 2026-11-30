@@ -9,9 +9,6 @@ import { WEAPONS } from '../../src/game/weapons.js';
 import { startWithConfirmedLoadouts } from '../helpers/multiplayer.mjs';
 import { session } from '../helpers/session.mjs';
 
-import { fieldWorld } from '../helpers/field-world.mjs';
-import { arenaSite } from '../../src/game/arenaSites.js';
-
 const noop = () => {};
 
 test('an in-view jump cue is consumed once and excludes physical launches', () => {
@@ -51,39 +48,21 @@ test('Arena entry flies the cockpit toward its spawn, then drops out of hyperdri
     assert.equal(solo.save.player.throttle, 1);
 });
 
-test('carrier and tunnel approaches fit the staged hull along the full path', () => {
-    for (const id of ['mourning-carrier', 'shardbelt-heart']) {
-        const s = fieldWorld(718);
-        s.stageArenaSite(id);
-        const p = s.save.player, end = new Vector3(...p.position);
-        const site = arenaSite(id), obstacles = s.activeFieldObstacles();
-        s.deploymentRemaining = DEPLOYMENT_SECONDS;
-        s.updateSimulation(MATCH_STEP, {});
-        const from = new Vector3(...p.prevPosition);
-        const distance = end.distanceTo(from);
-        assert.ok(distance < 1200, id);
-        if (id === 'mourning-carrier') assert.equal(distance, 0);
-        else assert.ok(distance >= 100);
-        assert.equal(s.lineBlocked(from, end), false);
-        for (let i = 0; i <= 100; i++)
-            assert.ok(s.siteSpotClear(site, from.clone().lerp(end, i / 100), obstacles, s.playerCollisionRadius()), id);
-    }
-});
-
 test('the practice wingman approaches along its own nose while opposing ships hold position', () => {
     const s = session();
     s.arena = {scenario: '2v3'};
     s.audio.setStationMode = noop;
     s.clearCombatDebris = noop;
+    const capital = s.spawnCorvette('drover', [0,0,500]);
+    capital.rotation = [0,0,0,1];
     s.setupArena(s.arena, false);
     const wing = s.ships.find(ship => ship.practiceWingman);
     const end = new Vector3(...wing.position), reverse = new Vector3(0,0,1).applyQuaternion(new Quaternion(...wing.rotation));
-    const capital = s.spawnCorvette('drover', [0,0,500]);
-    capital.rotation = [0,0,0,1];
     const others = s.ships.filter(ship => ship !== wing), positions = others.map(ship => [...ship.position]);
     s.updateSimulation(1, {});
-    assert.ok(s.save.player.prevPosition[2] > 100 && s.save.player.prevPosition[2] < 500,
-        'the capital clips the pilot approach while the wingman has a clear approach');
+    const pilotFrom = new Vector3(...s.save.player.prevPosition);
+    assert.ok(Math.abs(pilotFrom.length()-1200)<1e-6 && Math.hypot(pilotFrom.x,pilotFrom.y)>40,
+        'the full approach angles around the capital behind the authored start');
     assert.ok(end.clone().addScaledVector(reverse,150).distanceTo(new Vector3(...wing.position)) < 1e-8);
     s.updateSimulation(1, {});
     assert.deepEqual(wing.position, end.toArray());

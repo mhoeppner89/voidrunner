@@ -2467,7 +2467,7 @@ export class GameSession {
         // the arena flight silent until the first restart.
         this.audio.setStationMode(false);
         if (site) {
-            this.stageArenaSite(config.site);
+            this.stageArenaSite(config.site, !config.preparing && !config.multiplayer && !config.testMode);
             center.fromArray(player.position);
         }
         else {
@@ -2484,6 +2484,13 @@ export class GameSession {
         else {
             player.rotation = [0, 0, 0, 1];
         }
+        }
+        if (!site && this.deploymentRemaining > 0) {
+            this.arenaStage = undefined;
+            const pose = { position: center, forward: FORWARD.clone().applyQuaternion(quat(player.rotation)), entries: [] };
+            this.stagePilotApproach(pose, this.deploymentSweep(arenaSite(), instanceId));
+            center.toArray(player.position);
+            this.tmpQ.setFromUnitVectors(FORWARD, pose.forward).toArray(player.rotation);
         }
         player.velocity = [0, 0, 0];
         player.angularVelocity = [0, 0, 0];
@@ -2519,6 +2526,10 @@ export class GameSession {
                     ship.rotation = quatTuple(new THREE.Quaternion().setFromUnitVectors(FORWARD, dir));
                 };
                 faceToward(wingman, attackerPos);
+                if (this.deploymentRemaining > 0) {
+                    this.stageWingApproach(wingman, this.deploymentSweep(site ?? arenaSite(), instanceId));
+                    wingmanPos.fromArray(wingman.position);
+                }
                 faceToward(wingAttacker, wingmanPos);
             }
             if (withWingman) {
@@ -7740,9 +7751,14 @@ export class GameSession {
             this.hyperdriveFx = 'none';
         }
     }
-    deploymentPath(actor, radius, sweep) {
-        const start = vec(actor.position);
-        const reverse = FORWARD.clone().negate().applyQuaternion(quat(actor.rotation));
+    deploymentSweep(site = arenaSite(this.arenaStage?.siteId), instanceId = site.instanceId) {
+        return { site, obstacles: this.activeFieldObstacles(instanceId), local: new THREE.Vector3(),
+            ray: new THREE.Vector3(), q: new THREE.Quaternion(), rayTests: 0 };
+    }
+    deploymentPath(actor, sweep, endPose = vec(actor.position), heading = FORWARD.clone().applyQuaternion(quat(actor.rotation))) {
+        const radius = actor === this.save.player ? this.playerCollisionRadius() : npcCollisionRadius(actor);
+        const start = endPose.clone();
+        const reverse = heading.clone().negate();
         const margin = 8;
         const limit = DEPLOYMENT_DISTANCE + margin + radius;
         let clear = fieldClearDistance(sweep, start, reverse, radius + margin, limit);
@@ -7754,27 +7770,28 @@ export class GameSession {
         }
         // Use the staging clearance as well as the swept ray. In a curved
         // bore the centreline can miss the rock while the hull grazes it.
-        const site = arenaSite(this.arenaStage?.siteId);
-        for (let span = 0; sweep.obstacles.length && span < clear; span += margin) {
-            end.copy(start).addScaledVector(reverse, span);
-            if (!this.siteSpotClear(site, end, sweep.obstacles, radius + margin)) {
-                clear = span;
+        for (let span = 0; sweep.obstacles.length && span < clear + margin; span += margin) {
+            const sampled = Math.min(span, clear);
+            end.copy(start).addScaledVector(reverse, sampled);
+            if (!this.siteSpotClear(sweep.site, end, sweep.obstacles, radius + margin)) {
+                clear = sampled;
                 break;
             }
         }
         const distance = clear - margin - radius;
-        return { actor, start, offset: reverse.multiplyScalar(distance >= 100 ? distance : 0) };
+        const length = distance >= 100 ? Math.min(DEPLOYMENT_DISTANCE, distance) : 0;
+        return { actor, start, radius, length, offset: reverse.multiplyScalar(length) };
     }
     advanceDeployment(previous, remaining) {
         if (remaining > DEPLOYMENT_SECONDS + 1e-8) return;
-        if (!this.deploymentPaths) {
+        if (this.deploymentPaths?.[0].actor !== this.save.player) {
             if (remaining === 0) return;
-            const sweep = { obstacles: this.activeFieldObstacles(), local: new THREE.Vector3(),
-                ray: new THREE.Vector3(), q: new THREE.Quaternion(), rayTests: 0 };
-            this.deploymentPaths = [this.deploymentPath(this.save.player, this.playerCollisionRadius(), sweep)];
+            // A restored countdown can start between fixed steps.
+            const sweep = this.deploymentSweep();
+            this.deploymentPaths = [this.deploymentPath(this.save.player, sweep)];
             for (const ship of this.ships) {
                 if (ship.arenaRunWingman || ship.practiceWingman)
-                    this.deploymentPaths.push(this.deploymentPath(ship, npcCollisionRadius(ship), sweep));
+                    this.deploymentPaths.push(this.deploymentPath(ship, sweep));
             }
         }
         const before = Math.min(1, previous / DEPLOYMENT_SECONDS) ** 3;

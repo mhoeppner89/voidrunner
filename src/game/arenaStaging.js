@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { LOCATIONS, DEFAULT_NAV_LOCATION_BY_SYSTEM, sunPositionForSystem } from './data.js';
 import { SHARDBELT_PASSAGES } from './asteroidRoutes.js';
 import { GRAVEYARD_MODEL_WRECKS } from './graveyardLayout.js';
+import { DEPLOYMENT_DISTANCE } from './jumpArrival.js';
 import { arenaSite } from './arenaSites.js';
 import { requestFieldRoadmap } from './fieldRoadmap.js';
 
@@ -22,6 +23,7 @@ export const ENTRY_CLEARANCE = 36;
 // Never materialise an opponent on top of the pilot.
 export const MIN_ENTRY_DISTANCE = 520;
 export const REINFORCEMENT_DELAY = 4;
+const TUNNEL_START = 7;
 const COVER_SAMPLES = 96;
 // Close enough that even a slow hull is in the fight within seconds.
 const COVER_DISTANCES = [650, 850, 1050];
@@ -53,7 +55,7 @@ const entry = (position, where, label, front = where !== 'astern' && where !== '
 export const ArenaStagingMethods = {
     // Put the pilot at the site's start, in its system and field, and plan the
     // entry points. Returns the pose; the plan is kept on `this.arenaStage`.
-    stageArenaSite(siteId) {
+    stageArenaSite(siteId, flyIn = true) {
         this.clearCombatDebris?.();
         const site = arenaSite(siteId), player = this.save.player;
         if (player.systemId !== site.systemId || this.renderer?.systemId !== site.systemId) {
@@ -67,6 +69,7 @@ export const ArenaStagingMethods = {
             this.updateActiveInstance?.(true);
         }
         const pose = this.siteStartPose(site);
+        if (flyIn) this.stagePilotApproach(pose, this.deploymentSweep(site));
         player.position = pose.position.toArray();
         player.rotation = new THREE.Quaternion().setFromUnitVectors(FORWARD, pose.forward).toArray();
         player.navTargetId = site.instanceId ?? DEFAULT_NAV_LOCATION_BY_SYSTEM[site.systemId] ?? 'shardbelt';
@@ -76,6 +79,105 @@ export const ArenaStagingMethods = {
         const entries = [...(pose.entries ?? []), ...this.siteFillEntries(site, pose)];
         this.arenaStage = { siteId, entries: entries.map((item) => ({ ...item, position: item.position.toArray() })) };
         return pose;
+    },
+
+    // Keep the authored view where possible. Try small turns before moving
+    // toward the field exit. A moved pilot must still see the hangar deck or
+    // freight lane and leave the authored contacts at their opening distances.
+    stagePilotApproach(pose, sweep) {
+        const { position, forward, entries } = pose, site = sweep.site;
+        const player = this.save.player;
+        const first = this.deploymentPath(player, sweep, position, forward);
+        this.deploymentPaths = [first];
+        if (first.length >= DEPLOYMENT_DISTANCE - 1e-8) return;
+        const original = position.clone(), nose = forward.clone();
+        const right = nose.clone().cross(Math.abs(nose.y) > .99 ? FORWARD : UP).normalize();
+        const up = right.clone().cross(nose);
+        const heading = new THREE.Vector3(), point = new THREE.Vector3();
+        const bay = site.stage === 'bay' && this.carrierBayAxis();
+        const deck = bay && [0,.45,.9].map(k => bay.center.clone().addScaledVector(bay.axis, k * bay.halfLength));
+        const bore = site.stage === 'tunnel' && passage(site.passage);
+        const outward = bore ? bore[0].clone().sub(bore[1]).normalize() : nose.clone().negate();
+        const accept = (point, direction) => {
+            const path = this.deploymentPath(player, sweep, point, direction);
+            if (path.length < DEPLOYMENT_DISTANCE - 1e-8) return false;
+            // Moving toward the bore mouth can bring its rear entry too close.
+            // Restage that contact on the verified arrival line.
+            const rear = bore && entries.find(e => e.where === 'astern' && e.position.distanceTo(point) < MIN_ENTRY_DISTANCE);
+            if (rear) {
+                const replacement = point.clone().add(path.offset);
+                if (!this.siteSpotClear(site, replacement, sweep.obstacles, ENTRY_CLEARANCE)) return false;
+                rear.position.copy(replacement);
+            }
+            position.copy(point);
+            forward.copy(direction);
+            this.deploymentPaths[0] = path;
+            return true;
+        };
+        for (let step = 0; step <= 64; step++) {
+            if (bore && step <= TUNNEL_START) point.copy(bore[TUNNEL_START - step]);
+            else if (bore) point.copy(bore[0]).addScaledVector(outward, (step - TUNNEL_START) * 48);
+            else point.copy(original).addScaledVector(outward, step * 48);
+            if (step) {
+                if (!this.siteSpotClear(site, point, sweep.obstacles, this.playerSpawnClearance())
+                    || entries.some(e => !(bore && e.where === 'astern') && e.position.distanceTo(point) < MIN_ENTRY_DISTANCE)
+                    || deck && deck.some(p => this.lineBlocked(point, p))
+                    || site.stage === 'lane' && entries.some(e => this.lineBlocked(point, e.position))) continue;
+                if (accept(point, nose)) return;
+            }
+            for (const degrees of [2,4,6,10,15,22,30]) {
+                const a = degrees * Math.PI / 180;
+                for (let i = 0; i < 16; i++) {
+                    const b = i * Math.PI / 8;
+                    heading.copy(nose).multiplyScalar(Math.cos(a))
+                        .addScaledVector(right, Math.sin(a)*Math.cos(b)).addScaledVector(up, Math.sin(a)*Math.sin(b));
+                    if (accept(point, heading)) return;
+                }
+            }
+        }
+    },
+
+    // Preserve the planned formation first. If a route crosses another hull,
+    // try the pilot's heading, then nearby slots on parallel approach lines.
+    stageWingApproach(ship, sweep = this.deploymentSweep()) {
+        const pilot = this.save.player, rotation = new THREE.Quaternion().fromArray(pilot.rotation);
+        const forward = FORWARD.clone().applyQuaternion(rotation);
+        const right = new THREE.Vector3(1, 0, 0).applyQuaternion(rotation), up = UP.clone().applyQuaternion(rotation);
+        const slot = new THREE.Vector3(...ship.position), point = slot.clone();
+        const ray = new THREE.Ray(), lane = new THREE.Line3(), closest = new THREE.Vector3();
+        const accept = (heading, orientation) => {
+            if (!this.siteSpotClear(sweep.site, point, sweep.obstacles, 26)) return false;
+            const path = this.deploymentPath(ship, sweep, point, heading);
+            if (path.length < DEPLOYMENT_DISTANCE - 1e-8) return false;
+            ray.origin.copy(point).add(path.offset);
+            ray.direction.copy(heading);
+            for (const other of this.deploymentPaths) {
+                lane.start.copy(other.start);
+                lane.end.copy(other.start).add(other.offset);
+                let gap = ray.distanceSqToSegment(lane.start, lane.end, closest);
+                if (ray.origin.distanceToSquared(closest) > path.length ** 2) {
+                    lane.closestPointToPoint(point, true, closest);
+                    gap = point.distanceToSquared(closest);
+                }
+                if (gap < (other.radius + path.radius + 8) ** 2) return false;
+            }
+            point.toArray(ship.position);
+            ship.rotation = [...orientation];
+            ship.prevPosition?.set(ship.position);
+            ship.prevRotation?.set(ship.rotation);
+            this.deploymentPaths.push(path);
+            return true;
+        };
+        if (ship.practiceWingman && accept(FORWARD.clone().applyQuaternion(new THREE.Quaternion(...ship.rotation)), ship.rotation)) return;
+        // Beyond the ordinary formation, expand the search geometrically.
+        // The finite field always has a parallel lane outside its obstacles.
+        for (let offset = 0; ; offset = offset < 240 ? offset + 24 : offset * 1.5) {
+            for (let i = 0; i < (offset ? 16 : 1); i++) {
+                const angle = i * Math.PI / 8;
+                point.copy(slot).addScaledVector(right, offset * Math.cos(angle)).addScaledVector(up, offset * Math.sin(angle));
+                if (accept(forward, pilot.rotation)) return;
+            }
+        }
     },
 
     siteStartPose(site) {
@@ -109,7 +211,7 @@ export const ArenaStagingMethods = {
         case 'tunnel': {
             // Inside the bore, a third of the way in. Opponents come head-on from
             // further down; reinforcements enter through the mouth behind.
-            const points = passage(site.passage), start = 7;
+            const points = passage(site.passage), start = TUNNEL_START;
             position.copy(points[start]);
             forward.copy(points[start + 1]).sub(points[start - 1]).normalize();
             const bore = points.slice(start + 9, start + 17).filter((point) => clear(point));

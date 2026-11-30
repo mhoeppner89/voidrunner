@@ -95,7 +95,7 @@ export const ArenaRunMethods={
    // Wingman losses belong to the interrupted attempt: a resumed wave restores
    // the crew that started it, exactly like the player checkpoint above.
    if(Array.isArray(r.checkpointWingmen))r.wingmen=clone(r.checkpointWingmen);delete r.checkpointWingmen;}
-  this.setupArena({run:true,site:RUN_WAVES[r.wave].site,environment:RUN_WAVES[r.wave].environment,scenario:'free-flight'},false);
+  this.setupArena({run:true,preparing:true,site:RUN_WAVES[r.wave].site,environment:RUN_WAVES[r.wave].environment,scenario:'free-flight'},false);
   refreshRunHullOffers(this.save);refreshRunWingmanOffers(this.save);refreshRunRewardOffers(this.save);writeArenaRun(this.save);this.showRunPreparation();
  },
  showRunPreparation(){this.preloadRunWaveModels();this.ui.setWingTactics?.([],0);this.ui.showArenaRun(this.save);},
@@ -159,12 +159,7 @@ export const ArenaRunMethods={
    .add(new THREE.Vector3().fromArray(this.save.player.position));
  },
  spawnRunWingman(wingman,index){
-  const obstacles=this.activeFieldObstacles?.()??[];
-  const point=new THREE.Vector3();
-  for(let attempt=0;attempt<WINGMAN_OFFSETS.length;attempt++){
-   this.wingmanPosition(index+attempt,point);
-   if(attempt===WINGMAN_OFFSETS.length-1||this.entryPositionClear(point,obstacles,26))break;
-  }
+  const point=this.wingmanPosition(index);
   const ship=this.spawnShip('patrol',point.toArray(),undefined,wingman.name,{tier:'veteran',temperament:'steady'},{faction:wingFactionFor(this.save.arenaRun)});
   // spawnShip keys the hull off the role; a hired veteran may fly any hull in
   // the pool, so patch the render variant (GLB/voxel key) and the fitting hull
@@ -185,7 +180,7 @@ export const ArenaRunMethods={
   ship.velocity[0]=0;ship.velocity[1]=0;ship.velocity[2]=0;
  ship.targetId=undefined;ship.wingmanTargetId=undefined;
  ship.arenaRunWingmanOrder=wingmanOrder(wingman,this.save.arenaRun);
- ship.rotation=[...this.save.player.rotation];
+ this.stageWingApproach(ship);
   ship.prevRotation=new Float64Array(ship.rotation);
   ship.prevPosition=new Float64Array(ship.position);
   ship.task={kind:'hunt',anchor:[...ship.position],destination:undefined};

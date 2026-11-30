@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../../vendor/three.module.min.js';
+import {wingmanFitFor} from '../../src/game/shipPool.js';
+import {DEPLOYMENT_DISTANCE} from '../../src/game/jumpArrival.js';
+import {session} from '../helpers/session.mjs';
 import {fieldWorld} from '../helpers/field-world.mjs';
 const {ARENA_SITES,ARENA_SITE_IDS}=await import('../../src/game/arenaSites.js');
 const {MIN_ENTRY_DISTANCE,ENTRY_CLEARANCE}=await import('../../src/game/arenaStaging.js');
@@ -10,6 +13,32 @@ const {LOCATIONS}=await import('../../src/game/data.js');
 
 const world=seed=>fieldWorld(seed);
 const v=a=>new THREE.Vector3(...a);
+
+function assertApproaches(session,site,label,count) {
+ const paths=session.deploymentPaths,obstacles=session.activeFieldObstacles();
+ assert.equal(paths.length,count,label);
+ session.advanceDeployment(2,2);
+ for(const [i,path] of paths.entries()){
+  const from=v(path.actor.position),to=path.start,span=to.clone().sub(from);
+  assert.ok(Math.abs(span.length()-DEPLOYMENT_DISTANCE)<1e-6,label+' clamped path '+i);
+  const forward=new THREE.Vector3(0,0,-1).applyQuaternion(new THREE.Quaternion(...path.actor.rotation));
+  assert.ok(span.normalize().dot(forward)>1-1e-10,label+' heading');
+  const rear=from.clone().addScaledVector(forward,-path.radius-8);
+  assert.ok(!session.lineBlocked(rear,to),label+' obstructed approach');
+  for(let j=0;j<=160;j++)
+   assert.ok(session.siteSpotClear(site,to.clone().lerp(rear,j/160),obstacles,path.radius+8),label+' hull clearance '+i);
+  for(const other of paths.slice(0,i)){
+   // The cross-section of both corridors must stay separate, even if
+   // the pilots reach the closest points at different moments.
+   const line=new THREE.Line3(v(other.actor.position),other.start),nearest=new THREE.Vector3();
+   for(let k=0;k<=240;k++){
+    const sample=from.clone().lerp(to,k/240);
+    assert.ok(sample.distanceTo(line.closestPointToPoint(sample,true,nearest))>path.radius+other.radius+8,label+' crossing approaches');
+   }
+  }
+ }
+ session.advanceDeployment(2,0);
+}
 
 test('every Arena site stages a clear start in its own system with front and flanking entries',()=>{
  for(const seed of [175,718,941])for(const id of ARENA_SITE_IDS){
@@ -28,7 +57,39 @@ test('every Arena site stages a clear start in its own system with front and fla
   }
   const opening=s.arenaSiteEntry(0,false),reinforcement=s.arenaSiteEntry(1,true);
   assert.ok(opening?.front,label);assert.ok(reinforcement&&!reinforcement.front,`${label} reinforcement comes from another side`);
+  s.save.arenaRun={wingmen:['talon','atlas'].map((hullId,i)=>({id:'wing'+i,name:'Wing '+i,hullId,alive:true,fit:wingmanFitFor(hullId)}))};
+  s.spawnRunWingmen();
+  assertApproaches(s,site,label,3);
  }
+});
+
+test('all three Practice layouts stage full approaches for the pilot and wingman',()=>{
+ for(const seed of [175,718,941])for(const environment of ['open','asteroid-field','debris-field']){
+  const s=world(seed);
+  s.arena={scenario:'2v3',environment};
+  s.audio.setStationMode=()=>{};
+  s.setupArena(s.arena,false);
+  s.updateActiveInstance(true);
+  assertApproaches(s,ARENA_SITES['verge-lanes'],environment+'@'+seed,2);
+ }
+});
+
+test('a blocked exit moves the drop point, and a crossing wing approach is restaged',()=>{
+ const s=session();
+ s.audio.setStationMode=()=>{};
+ s.obstacles=[{id:'rock',x:0,y:0,z:190,radius:150,collisionRadius:150,losRadius:150}];
+ s.setupArena({scenario:'free-flight'},false);
+ const p=s.save.player;
+ assert.ok(p.position[2]>340,'the pilot drops beyond the rock obstructing all forward-facing approaches');
+ const wing=s.spawnShip('patrol',[100,0,p.position[2]+500]);
+ wing.practiceWingman=true;
+ const forward=new THREE.Vector3(0,0,-1);
+ wing.rotation=new THREE.Quaternion().setFromUnitVectors(forward,new THREE.Vector3(1,0,0)).toArray();
+ const slot=[...wing.position];
+ s.stageWingApproach(wing);
+ assert.deepEqual(wing.position,slot,'turning the wingman keeps its clear slot');
+ assert.deepEqual(wing.rotation,p.rotation,'the crossing line is replaced by a parallel approach');
+ assertApproaches(s,ARENA_SITES['verge-lanes'],'blocked exit',2);
 });
 
 test('all 25 level groups have a staged opening and reinforcement entry on their authored site',()=>{
