@@ -40,14 +40,18 @@ export function inGas(session,p) {
     const squared=x*x+y*y+z*z;
     return squared>eyeRadius**2 && squared<radius**2;
 }
-export function dustBlocks(start,end) {
+export function dustClearanceSquared(start,end) {
+    let nearest=Infinity;
     for(const lane of lanes){
         const x=(start.x-center[0]-lane.x)/lane.rx, y=(start.y-center[1]-lane.y)/lane.ry, z=(start.z-center[2]-lane.z)/lane.rz;
         const dx=(end.x-start.x)/lane.rx, dy=(end.y-start.y)/lane.ry, dz=(end.z-start.z)/lane.rz;
         const t=Math.max(0,Math.min(1,-(x*dx+y*dy+z*dz)/(dx*dx+dy*dy+dz*dz||1)));
-        if((x+t*dx)**2+(y+t*dy)**2+(z+t*dz)**2<1)return true;
+        nearest=Math.min(nearest,(x+t*dx)**2+(y+t*dy)**2+(z+t*dz)**2);
     }
-    return false;
+    return nearest;
+}
+export function dustBlocks(start,end) {
+    return dustClearanceSquared(start,end)<1;
 }
 // Squared distance to a curtain's skin. The optional vector points from the
 // nearest point on its central plane toward the ship, including at the ends.
