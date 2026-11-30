@@ -1,13 +1,18 @@
 import {chromium} from 'playwright';
 import {existsSync} from 'node:fs';
-import {mkdir} from 'node:fs/promises';
+import {mkdir,writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
+import {tmpdir} from 'node:os';
+import {dockPlan} from './drydock-plan.mjs';
 
-const directory=resolve('output/drydock/blockout');
+const directory=resolve('output/drydock/round-2');
 await mkdir(directory,{recursive:true});
 const chrome=process.env.VR_CHROME??'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+// Chrome can stall while resolving a long worktree launch directory on macOS.
+const cwd=process.cwd();process.chdir(tmpdir());
 const browser=await chromium.launch({executablePath:existsSync(chrome)?chrome:undefined,
     args:['--disable-gpu','--enable-unsafe-swiftshader','--mute-audio']});
+process.chdir(cwd);
 try {
     const page=await browser.newPage({viewport:{width:1280,height:720},serviceWorkers:'block'});
     const errors=[];
@@ -31,6 +36,10 @@ try {
     for(const key of ['approach','gallery','ribs','keel','crane']){
         await page.evaluate(k=>reviewDockCamera(k),key);
         await page.screenshot({path:resolve(directory,key+'.png')});
+    }
+    for(const top of [true,false]){
+        const png=await page.evaluate(dockPlan,top);
+        await writeFile(resolve(directory,top?'top.png':'side.png'),Buffer.from(png,'base64'));
     }
     if(errors.length)throw Error(errors.join('\n'));
 } finally {

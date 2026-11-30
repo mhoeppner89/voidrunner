@@ -1,6 +1,7 @@
 import * as T from 'three';
 
-import { DRYDOCK } from './drydockLayout.js';
+import { t } from '../i18n.js';
+import { DRYDOCK, dockLight, platedBay, lampsAt, beamLength, beamSlope, beamAcross, beamDown } from './drydockLayout.js';
 
 const steel=0x73848c, dark=0x455660, armor=0xc4cbd0, trim=0x879ba6, ochre=0xc49655;
 const parts=[];
@@ -18,11 +19,16 @@ function beam(a,b,width,depth,color) {
 for(const x of [-315,315]){
     for(let i=0;i<8;i++){
         const z=-770+i*220;
-        box([x,0,z],[18,402,18],steel);
+        box([x,0,z],[12,402,17],steel);
         if(i===7)break;
-        for(const y of [-190,-12,185])box([x,y,z+110],[44,12,220],trim);
-        const sign=i%2?1:-1;
-        beam([x,-12,z],[x,sign*178-12,z+220],10,10,dark);
+        for(const y of [-190,-12,185])box([x,y,z+110],[28,12,220],trim);
+        // Full-height diagonal bracing is legible through the open bays.
+        for (const y of [-190,-12]) {
+            beam([x,y,z],[x,y+185,z+220],6,11,steel);
+            beam([x,y+185,z],[x,y,z+220],6,11,steel);
+            box([x,y+93,z+110],[8,7,220],dark);
+        }
+        if (platedBay(Math.sign(x),i)) box([x,80,z+110],[10,152,183],armor);
     }
 }
 for(const z of [-770,-330,330,770]){
@@ -52,7 +58,7 @@ for(let i=1;i<prowProfiles.length;i++){
     // Clockwise station outline seen from the stern.
     for(let j=0;j<indices.length;j+=3)[indices[j+1],indices[j+2]]=[indices[j+2],indices[j+1]];
     parts.push({p:[0,0,(z1+z0)/2],size:[2*Math.max(w0,w1),2*Math.max(h0,h1),z1-z0],
-        color:i%2?armor:trim,q:new T.Quaternion(),crane:-1,vertices,indices});
+        color:i%2?armor:trim,q:new T.Quaternion(),crane:-1,vertices,indices,bulkhead:i===prowProfiles.length-1});
 }
 box([0,85,-322],[128,23,145],dark);
 box([0,112,-310],[67,40,78],trim);
@@ -63,12 +69,12 @@ box([0,139,-351],[68,6,3],0x819fa9);
 for(let i=0;i<8;i++){
     const z=-150+i*116,w=164-Math.max(i-4,0)*12,h=81;
     for(const s of [-1,1]){
-        beam([s*w,-33,z],[s*w,45,z],16,19,trim);
+        beam([s*w,-33,z],[s*w,45,z],16,19,dark);
         beam([s*w,45,z],[s*w*.73,h,z],18,18,armor);
         beam([s*w,-33,z],[s*w*.60,-h,z],20,20,trim);
         if(i<5||s===-1)beam([s*w*.73,h,z],[s*18,h,z],14,17,steel);
     }
-    box([0,-h,z],[w*1.25,18,22],dark);
+    box([0,-h,z],[w*1.25,18,22],0x38434c);
     if(i===1||i===3||i===6){
         const s=i===3?-1:1;
         box([s*101,-2,z+43],[85,12,99],trim);
@@ -122,7 +128,7 @@ export function createDockState(origin) {
         }
         return o;
     });
-    return {obstacles,moving,time:0,warnings:[false,false]};
+    return {origin,obstacles,moving,time:0,warnings:[false,false],lightCheckAt:0,light:0,approachingLight:false,forecast:new T.Vector3()};
 }
 export function advanceDock(session,dt){
     const dock=session.drydock;
@@ -140,6 +146,24 @@ export function advanceDock(session,dt){
         if(warning&&!dock.warnings[i])session.audio?.play?.('yard-crane');
         dock.warnings[i]=warning;
     }
+    if (!session.arena?.observer && dock.time>=dock.lightCheckAt) {
+        dock.lightCheckAt=dock.time+.1;
+        const {position,velocity}=session.save.player, light=dockLight(session,position);
+        let approaching=false;
+        if (!light && Math.hypot(...velocity)>1) {
+            for(let ahead=.25;ahead<=2;ahead+=.25){
+                for(let axis=0;axis<3;axis++)dock.forecast.setComponent(axis,position[axis]+velocity[axis]*ahead);
+                if(dockLight(session,dock.forecast)>0){approaching=true;break;}
+            }
+        }
+        if(approaching && !dock.approachingLight){
+            session.audio?.play?.('yard-floodlight');
+            session.setOwnMonitorStatus(t('FLOODLIGHT AHEAD'),1500);
+        }
+        if(light && light!==dock.light)session.setOwnMonitorStatus(light>0?t('FLOODLIT · EXPOSED'):t('HULL SHADOW'),1600);
+        dock.light=light;
+        dock.approachingLight=approaching;
+    }
     session.renderer.locationMeshes?.get(DRYDOCK)?.userData.poseDock?.(dock.time);
 }
 
@@ -154,7 +178,10 @@ export function createDockMesh(phone) {
         const m=new T.Matrix4(),p=new T.Vector3(),scale=new T.Vector3(),color=new T.Color();
         boxes.forEach((b,i)=>{
             batch.setMatrixAt(i,m.compose(p.fromArray(b.p),b.q,scale.fromArray(b.size)));
-            batch.setColorAt(i,color.setHex(b.color));
+            color.setHex(b.color);
+            // The unfinished hull has no work lights below its upper skin.
+            if(crane<0 && Math.abs(b.p[0])<170 && b.p[1]<83 && b.p[2]>=-175)color.multiplyScalar(.20);
+            batch.setColorAt(i,color);
         });
         parent.add(batch);
     }
@@ -162,7 +189,17 @@ export function createDockMesh(phone) {
         const geometry=new T.BufferGeometry();
         geometry.setAttribute('position',new T.Float32BufferAttribute(b.vertices,3));geometry.setIndex(b.indices);
         const flat=geometry.toNonIndexed();flat.computeVertexNormals();geometry.dispose();
-        const mesh=new T.Mesh(flat,new T.MeshLambertMaterial({color:b.color,fog:false}));
+        // Shade the last exposed bulkhead at the dark end of the rib corridor.
+        const inward=b.bulkhead;
+        if(inward){
+            const normals=flat.getAttribute('normal'),paint=[];
+            for(let i=0;i<normals.count;i++){
+                const value=normals.getZ(i)>.99 ? .12 : 1;
+                paint.push(value,value,value);
+            }
+            flat.setAttribute('color',new T.Float32BufferAttribute(paint,3));
+        }
+        const mesh=new T.Mesh(flat,new T.MeshLambertMaterial({color:b.color,vertexColors:inward,fog:false}));
         mesh.position.fromArray(b.p);root.add(mesh);
     }
     for(let i=0;i<2;i++){
@@ -177,6 +214,21 @@ export function createDockMesh(phone) {
     weld.setAttribute('position',new T.Float32BufferAttribute(points,3));
     const sparks=new T.Points(weld,new T.PointsMaterial({color:0xb6efff,size:3.5}));
     root.add(sparks);
+    // The light volume and the sensor share the lamp axis, length and aperture.
+    const cone=new T.ConeGeometry(beamLength*beamSlope,beamLength,phone?10:20,1,true);
+    cone.translate(0,-beamLength/2,0);
+    const volume=new T.InstancedMesh(cone,new T.MeshBasicMaterial({color:0xffd989,transparent:true,
+        opacity:.085,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending}),lampsAt.length*2);
+    const lampPose=new T.Object3D(),axis=new T.Vector3(),down=new T.Vector3(0,-1,0);
+    let lampIndex=0;
+    for(const z of lampsAt)for(const side of [-1,1]){
+        lampPose.position.set(side*315,249,z);
+        lampPose.quaternion.setFromUnitVectors(down,axis.set(-side*beamAcross,-beamDown,0));
+        lampPose.updateMatrix();
+        volume.setMatrixAt(lampIndex++,lampPose.matrix);
+    }
+    volume.raycast=()=>{};
+    root.add(volume);
     root.userData.poseDock=time=>{
         for(let i=0;i<2;i++){
             cranes[i].position.z=craneMotion(time,i);

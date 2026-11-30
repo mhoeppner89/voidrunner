@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import {combatPatienceExpired,combatTargetEligible} from './combatTargeting.js';
 import {corridorClear, planCombatRoute, requestFieldRoadmap} from './fieldRoadmap.js';
 import {steerFlightTurn, integrateFlightVelocity} from './flightDynamics.js';
+import {DRYDOCK,dockLight,inCover} from './locations/drydockLayout.js';
 import {wingOrderGate} from './wingOrders.js';
 
 // Hull roles govern engagement geometry and weapons; pilot skill governs execution.
@@ -178,7 +179,8 @@ function beginCoverSearch(session, ship, start, attacker, motion, budget, threat
     search.field = session.activeInstanceId;
     search.budget = budget;
     search.fastest = budget + .5;
-    search.index = -1;
+    search.index = session.activeInstanceId===DRYDOCK ? -2 : -1;
+    search.score = Infinity;
     search.replan = replan;
     search.pending = true;
     search.ready = search.found = false;
@@ -191,7 +193,12 @@ function evaluateCoverHeading(session, ship, search) {
     const {start, attacker, motion} = search;
     const stats = ship.combatFit.stats, targetSpeed = motion.length();
     const i = search.index++;
-    const direction = i < 0 ? radial.fromArray(search.velocity).normalize() : directions[i];
+    let direction;
+    if (i===-2) {
+        const [x,y,z]=session.drydock.origin;
+        direction=radial.set(x+Math.max(-125,Math.min(125,start.x-x)),y-133,
+            z+Math.max(-580,Math.min(650,start.z-z))).sub(start).normalize();
+    } else direction = i < 0 ? radial.fromArray(search.velocity).normalize() : directions[i];
     if (!direction.lengthSq()) return;
     forecastStart(search, start);
     rolloutGoal.copy(start).addScaledVector(direction,ship.speed * search.budget);
@@ -207,10 +214,10 @@ function evaluateCoverHeading(session, ship, search) {
         rolloutDelta.subVectors(rolloutPosition,rolloutEye).normalize().multiplyScalar(targetSpeed);
         rolloutCourse.lerp(rolloutDelta,.5);
         rolloutEye.addScaledVector(rolloutCourse,.5);
-        if (!session.lineBlocked(rolloutPosition,rolloutEye,ship.id)) continue;
+        if (!inCover(session,rolloutPosition,rolloutEye,ship.id)) continue;
         rolloutStop.copy(rolloutPosition).addScaledVector(rolloutVelocity,Math.max(.5,rolloutVelocity.length()/(2*stats.acceleration)));
         predicted.copy(attacker).addScaledVector(motion,Math.min(age,3));
-        if (!session.lineBlocked(rolloutStop,rolloutEye) || !session.lineBlocked(rolloutStop,predicted)
+        if (!inCover(session,rolloutStop,rolloutEye) || !inCover(session,rolloutStop,predicted)
             || !corridorClear(session,rolloutPosition,rolloutStop) || !corridorClear(session,start,rolloutStop)) continue;
         // The expensive wing rays are only needed on a path with a real
         // shadow at its end. A blocked earlier chord rules out this turn.
@@ -219,7 +226,14 @@ function evaluateCoverHeading(session, ship, search) {
             if (!corridorClear(session,forecastPoints[j-1],forecastPoints[j])) { clear = false; break; }
         }
         if (!clear) break;
-        search.fastest=age;
+        // Prefer a reachable dark berth to a brief crossing behind a strut.
+        // Spend up to one extra second to reach its deeper shelter.
+        const dock=session.activeInstanceId===DRYDOCK;
+        const score=age-(dock && dockLight(session,rolloutStop)<0 ? 1 : 0);
+        if(score>=search.score)break;
+        search.score=score;
+        search.fastest=dock ? Math.min(search.budget+.5,score+1.5) : age;
+        search.arrival=age;
         search.best.copy(rolloutStop);
         search.found=true;
         break;
@@ -265,13 +279,13 @@ function coverRoute(session, ship, start, attacker, motion, budget, threatId, re
     // The pilot and attacker kept flying while the headings were evaluated.
     // Verify the entry and shadow from their latest observed positions.
     if (search.found && corridorClear(session,start,search.best)
-        && session.lineBlocked(search.best,predicted.copy(attacker).addScaledVector(motion,Math.min(search.fastest,3)))) {
+        && inCover(session,search.best,predicted.copy(attacker).addScaledVector(motion,Math.min(search.arrival,3)))) {
         return directRoute(ship, search.best);
     }
     if (motion.lengthSq() > 25 || !requestFieldRoadmap(session,ship.position)?.ready) return;
     const route = planCombatRoute(session,ship,start,attacker,0,'cover',null,ship.speed*budget);
     if (route && routeTime(ship,start,route) <= budget
-        && session.lineBlocked(leg,predicted.copy(attacker).addScaledVector(motion,budget))) return route;
+        && inCover(session,leg,predicted.copy(attacker).addScaledVector(motion,budget))) return route;
 }
 
 function activeFieldTactic(session, ship) {
@@ -495,7 +509,7 @@ function observeAttacker(session, ship, tactic) {
     const attacker = actorById(session, tactic.threatId);
     if (!attacker || (tactic.threatId === 'player' && !session.shipTracksPlayer(ship))) return false;
     point.fromArray(attacker.position);
-    if (session.lineBlocked(position, point, ship.id)) return false;
+    if (inCover(session,point,position,ship.id)) return false;
     point.toArray(tactic.anchor);
     if (attacker.velocity) approach.fromArray(attacker.velocity).toArray(tactic.motion);
     tactic.lastSeen = session.save.world.time;
@@ -507,14 +521,14 @@ function observeAttacker(session, ship, tactic) {
 // rounds the obstacle. A parked pilot no longer needs the old approach leg.
 function canHoldCover(session, ship, tactic) {
     point.fromArray(tactic.anchor);
-    const hidden = tactic.threatId === 'player' ? ship.playerTrackOccluded : session.lineBlocked(position, point, ship.id);
+    const hidden = session.activeInstanceId===DRYDOCK ? inCover(session,position,point,ship.id) : tactic.threatId === 'player' ? ship.playerTrackOccluded : session.lineBlocked(position, point, ship.id);
     if (!hidden) return false;
     if (tactic.holdUntil) return true;
     stoppingPoint.fromArray(ship.velocity);
     const brakingTime = stoppingPoint.length() / ship.combatFit.stats.acceleration;
     stoppingPoint.multiplyScalar(Math.max(.5, brakingTime * .5)).add(position);
     point.addScaledVector(approach.fromArray(tactic.motion), Math.min(1, session.save.world.time - (tactic.lastSeen ?? tactic.started)));
-    return corridorClear(session, position, stoppingPoint) && session.lineBlocked(stoppingPoint, point, ship.id);
+    return corridorClear(session, position, stoppingPoint) && inCover(session,stoppingPoint,point,ship.id);
 }
 
 function rerouteToCover(session, ship, tactic) {
@@ -534,7 +548,7 @@ function routeEndReason(session, ship, tactic, now) {
     const cover = tactic.kind === 'cover';
     if (cover) {
         const visible = observeAttacker(session, ship, tactic);
-        if (!visible && canHoldCover(session, ship, tactic)) {
+        if ((!visible || session.activeInstanceId===DRYDOCK) && canHoldCover(session, ship, tactic)) {
             if (!tactic.holdUntil) {
                 clearCoverSearch(ship);
                 tactic.replanning = false;
@@ -557,7 +571,7 @@ function routeEndReason(session, ship, tactic, now) {
             stoppingPoint.fromArray(route[last]);
             const remaining = Math.min(2, position.distanceTo(stoppingPoint) / ship.speed);
             predicted.copy(point).addScaledVector(approach.fromArray(tactic.motion), remaining);
-            if (!session.lineBlocked(point, stoppingPoint, ship.id) && !session.lineBlocked(predicted, stoppingPoint, ship.id))
+            if (!inCover(session,stoppingPoint,point,ship.id) && !inCover(session,stoppingPoint,predicted,ship.id))
                 return rerouteToCover(session, ship, tactic) ? undefined : 'exposed';
         }
     }

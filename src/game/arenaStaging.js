@@ -206,7 +206,11 @@ export const ArenaStagingMethods = {
             const at = p => center.clone().add(new THREE.Vector3(...p));
             position.copy(at(drydockStaging.pilot));
             forward.copy(at(drydockStaging.aim)).sub(position).normalize();
-            for (const p of drydockStaging.stern) add(at(p), 'ahead', 'Contacts off the open stern.');
+            for (const [i,p] of drydockStaging.stern.entries()) {
+                const arrival=entry(at(p),'ahead','Contacts off the open stern.');
+                arrival.slots=drydockStaging.stern.map((_,j)=>at(drydockStaging.stern[(i+j)%drydockStaging.stern.length]).toArray());
+                entries.push(arrival);
+            }
             for (const p of drydockStaging.overhead) add(at(p), 'above', 'Contacts above the crane rails.', false);
             break;
         }

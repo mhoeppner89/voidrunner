@@ -3,7 +3,7 @@ import { LOCATIONS } from './data.js';
 import { SHARDBELT_PASSAGES } from './asteroidRoutes.js';
 import { GRAVEYARD_MODEL_WRECKS } from './graveyardLayout.js';
 
-import { DRYDOCK, dockPortals } from './locations/drydockLayout.js';
+import { DRYDOCK, dockPortals, inCover } from './locations/drydockLayout.js';
 
 // Field roadmap: pathfinding for combat pilots through terrain.
 //
@@ -304,7 +304,7 @@ export function planCombatRoute(session, ship, start, target, engage, tactic, pr
         map.closed[i] = q; expansions += 1;
         node(i, s.a);
         if (tactic === 'cover') {
-            if (session.lineBlocked(s.a, target, ship.id)) { goal = i; break; }
+            if (inCover(session,s.a,target,ship.id)) { goal = i; break; }
         } else if (s.a.distanceTo(target) <= engage && !session.lineBlocked(s.a, target, ship?.id)) {
             // The pressure axis points from the target to the bait. Require
             // at least a 90-degree split, reached by going around terrain.

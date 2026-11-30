@@ -1,36 +1,46 @@
-# Twinlift Drydock block-out
+# Twinlift Drydock block-out, round 2
 
-In the location review tool, choose **Twinlift Drydock**. The five flight paths show the approach, the length of the starboard gallery, the open ribs, the space below the keel and the suspended plate in the crane lane. Captures are in `output/drydock/blockout/`. The top and side plans mark the pilot drop, the stern entry positions and the reinforcements above the stern.
+Choose **Twinlift Drydock** in the location review tool to compare the two block-outs. Five flight paths visit the galleries, ribs, keel and crane lane. The top and side plans show the armour, light cones, shadow, stern patrol and overhead relief. All eight captures are in `output/drydock/round-2/`.
 
-The construction berth lies 3,812 flight units from Twinlift Drydock port in Keelworks. The 1,378-unit unfinished hull has eight exposed transverse ribs. Three scaffold levels flank its sides. Each overhead bridge carries a hanging plate along 192 units of rail. The bridge flashes and sounds the yard alarm for two seconds before reversing. Floodlights are visual fixtures in this prototype.
+The 1,378-unit unfinished battleship remains 3,812 flight units from Twinlift Drydock port in Keelworks. Three gallery levels flank eight exposed ribs. Both rail cranes carry solid plates and sound their warning two seconds before reversing.
 
-## Collision and routing
+## Gallery cover
 
-A four-unit grid of 36,190 shots crossed the starboard scaffold, from local x = 380 to x = 250. Of those, 7,072 hit a beam or gallery and 29,118 passed through. A separate shot crossed the suspended plate’s previous position after the bridge moved. The plate stopped the same shot at its new position.
+Five of the fourteen middle bays have a solid armour plate. The opposite gallery keeps a firing gap at each plated bay. A four-unit grid sampled both galleries across the full 220-by-197-unit bays. Every ray travelled from outside the frame to inside the gallery using the live projectile collision query.
 
-The combat roadmap found fighter-width routes into the ribs from the open stern, either side and below the keel. All four routes passed the corridor check. A cover search also found a reachable point hidden from a pilot outside the lattice.
+| Horizontal / vertical angle | Open bays blocked | Plated bays blocked |
+| --- | ---: | ---: |
+| 0° / 0° | 30.4% | 78.6% |
+| +25° / +10° | 37.2% | 85.9% |
+| −35° / −15° | 38.0% | 86.0% |
+
+Each angle covers 24,255 open-bay shots and 13,475 plated-bay shots. Run `node --import ./tests/helpers/offline-imports.mjs tools/playtest/probes/drydock-cover.mjs` to reproduce the survey.
+
+## Upper and lower approaches
+
+Fixed floodlights shine across the upper galleries from eight towers. Their visible cones reveal dark or broadcasting ships to sensors out to at least 2,200 units and extend missile acquisition range by 35%. Steel still interrupts sight and lock. A projected crossing warns the pilot up to two seconds ahead.
+
+Inside the ribs and under the keel, a ship drops off a pursuer's live track beyond 145 units. The pursuer searches the last sighting and can reacquire at close range. The existing shield recovery tactic now checks these shadows as well as solid cover. In the fixed-step flight check a damaged veteran entered the keel shadow and confirmed cover after 1.55 seconds, across a physically clear firing line. A healthy ace searching the last sighting climbed from 65 to 239 units above the dock centre in three seconds and crossed the upper gallery. The four measured roadmap approaches from the stern, both sides and under the keel remain clear across a fighter's width.
 
 ## Level 16
 
-The opening patrol comes from the stern. Reinforcements arrive above it. Both Victoria fighters carry full pulse-cannon banks and screen the wingman. The level retains its roster, missile stocks and three-hostile cap.
+The original seed 718 patrol arrived in a group 917–952 units from the pilot. Its first tracked shot at the pilot came 4.20 seconds after the countdown and its first hit landed at 6.78 seconds. The pilot died at 19.32 seconds.
 
-| Seed | Endurance time | Endurance damage | Ordinary flight |
-| --- | ---: | ---: | --- |
-| 175 | 91.70 s | 554.7 | Cleared in 88.37 s |
-| 718 | 97.33 s | 866.5 | Pilot lost at 19.32 s |
-| 941 | 94.13 s | 167.9 | Cleared in 91.12 s |
+The new drop overlooks the yard from above the starboard bow. The patrol emerges through three separate openings at the stern, 1,396–1,551 units from the pilot. On seed 718 the first tracked shot came at 6.18 seconds and the first hit at 7.60 seconds. For comparison, the same pilot's first hit on seed 718 came at 8.53 seconds on level 17 and 16.32 seconds on level 15.
 
-The endurance median was 94.13 seconds. All six runs peaked at three hostiles. The pilot and both supported wing slots cleared their full 1,200-unit approaches.
+| Seed | Endurance clear | Endurance damage | Ordinary flight | Ordinary damage |
+| --- | ---: | ---: | --- | ---: |
+| 175 | 90.30 s | 725.4 | Pilot lost at 77.47 s | 576.0 |
+| 718 | 102.48 s | 831.1 | Cleared in 94.97 s | 321.4 |
+| 941 | 91.20 s | 307.7 | Cleared in 99.15 s | 246.0 |
+
+The endurance median was 91.20 seconds and 725.4 damage. The ordinary-flight panel had one loss. Every run peaked at three hostiles.
 
 ## Render cost
 
-The frame-time probe used high quality, scale 0.72, empty flight scenes and GPU readback. The desktop and Pixel 7 landscape profiles ran on the same Apple M3 Pro with ANGLE Metal. The Pixel profile emulates its viewport and touch settings.
+The empty-gallery frame-time probe used high quality, scale 0.72 and GPU readback on an Apple M3 Pro with ANGLE Metal. The Pixel 7 landscape profile emulated its viewport and touch settings.
 
-| Profile | Drydock gallery median | Pale Rings median | Drydock frame interval | Pale Rings frame interval |
-| --- | ---: | ---: | ---: | ---: |
-| Desktop | 1.8 ms | 2.5 ms | 16.7 ms | 16.7 ms |
-| Pixel 7 landscape | 1.4 ms | 4.0 ms | 16.7 ms | 16.7 ms |
-
-The packaged offline install is 2,786,678 bytes. The final cold first-flight check transferred 13,993,534 bytes against the 18,000,000-byte budget. An earlier cold run under load also fetched the 22 MB Torsas model and exceeded budget.
-
-For layout review, the main question is whether the staggered deck plates give pilots enough reason to change levels during a close pursuit.
+| Profile | Drydock median render | Pale Rings median render | Median frame interval, both sites |
+| --- | ---: | ---: | ---: |
+| Desktop | 2.0 ms | 2.9 ms | 16.7 ms |
+| Pixel 7 landscape | 1.4 ms | 2.7 ms | 16.7 ms |
