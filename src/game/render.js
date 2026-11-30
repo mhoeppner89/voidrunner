@@ -48,7 +48,7 @@ import {fieldModelURL,fetchModelBytes,modelNetworkBusy} from './modelDelivery.js
 import { loadGlb,modelLoaderBusy } from './glbLoader.js';
 import { paintShipMaterial, shipPaintFrames } from './shipLivery.js';
 import { addStationAssemblyShip, addStationOccupants, STATION_OCCUPANTS } from './stationOccupants.js';
-import { addStationDressing, stationFinishIndex } from './stationDressing.js';
+import { paintStation, stationFinish, addStationDressing, stationFinishIndex } from './stationDressing.js';
 import { stationModelPath } from './stationTemplates.js';
 import { addStationActivity, updateStationActivity } from './stationActivity.js';
 import { playerBerth } from './playerDocking.js';
@@ -1637,7 +1637,10 @@ export class SpaceRenderer {
                 if (stale()) { this.disposeObject(model); return; }
                 if (location.stationTemplate) {
                     const finish = stationFinishIndex(id, this.worldSeed);
-                    addStationDressing(model, location.faction, finish, finish, location.stationTemplate, location);
+                    addStationDressing(model, location.faction, finish, finish, location.stationTemplate);
+                }
+                if (!location.stationTemplate && location.stationLayout) {
+                    paintStation(model, stationFinish(location.faction, stationFinishIndex(id, this.worldSeed), location.stationLayout));
                 }
                 if (location.assemblyHull) {
                     try { await loadStationAssemblyShip(model, location, loadStationAsset); }

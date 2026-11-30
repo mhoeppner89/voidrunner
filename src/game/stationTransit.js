@@ -5,7 +5,7 @@ import {LOCATIONS} from './data.js';
 import {playerBerth} from './playerDocking.js';
 import {stationDockSpec,stationModelOffsetZ,stationVisualSurfaceRadius} from './stationTraffic.js';
 import {addStationOccupants} from './stationOccupants.js';
-import {addStationDressing,stationFinishIndex} from './stationDressing.js';
+import {paintStation, stationFinish, addStationDressing,stationFinishIndex} from './stationDressing.js';
 import {createTransferFixtures} from './marchScenery.js';
 import {stationModelPath} from './stationTemplates.js';
 import {freezeStaticTransforms} from './renderWork.js';
@@ -59,16 +59,19 @@ export class StationTransit {
  }
  prepare(id,worldSeed){
   const location=LOCATIONS[id];
-  const finish=location?.stationTemplate ? stationFinishIndex(id,worldSeed) : 0;
+  const finish=location?.stationTemplate || location?.stationLayout ? stationFinishIndex(id,worldSeed) : 0;
   if(this.id===id&&this.finish===finish)return this.ready;
   this.id=id;this.finish=finish;const generation=this.generation=(this.generation??0)+1;
   this.ready=loadGlb(stationModelPath(location)).then(async model=>{
    if(this.disposed||generation!==this.generation){disposeObject(model);return false;}
    try{
     if(location?.stationTemplate){
-     addStationDressing(model,location.faction,finish,finish,location.stationTemplate,location);
+     addStationDressing(model,location.faction,finish,finish,location.stationTemplate);
      if(location.assemblyHull)await loadStationAssemblyShip(model,location).catch(error=>console.warn(`Station ${id} assembly ship unavailable.`,error));
-    }else await addStationOccupants(model,id,undefined,hull=>this.occupantScale?.(id,hull));
+    }else {
+     if(location?.stationLayout)paintStation(model,stationFinish(location.faction,finish,location.stationLayout));
+     await addStationOccupants(model,id,undefined,hull=>this.occupantScale?.(id,hull));
+    }
    }
    catch(error){disposeObject(model);throw error;}
    if(this.disposed||generation!==this.generation){disposeObject(model);return false;}
