@@ -14,7 +14,7 @@ export const paleRingInnerRadius = host => host.radius * 1.24;
 export function paleIceBergs(location, host, rng) {
     const inner = paleRingInnerRadius(host), width = location.ringOuterRadius-inner;
     const rocks = [];
-    function berg(radialOffset, along, height, radius, landmark) {
+    function berg(radialOffset, along, height, radius, landmark, shape = rocks.length % 4) {
         const orbit = location.orbitRadius+radialOffset;
         const x = Math.sqrt(orbit*orbit-along*along);
         rocks.push({
@@ -22,13 +22,13 @@ export function paleIceBergs(location, host, rng) {
             position:[host.position[0]+x,location.position[1]+height,host.position[2]+along],
             radius, scale:[1.05+rng()*.52,.45+rng()*.52,.82+rng()*.52],
             rotation:[(rng()-.5)*.8,rng()*Math.PI,(rng()-.5)*.8],
-            shape:rocks.length%4,landmark,moving:false,velocity:[0,0,0],rotationSpeed:[0,0,0],
+            shape,landmark,moving:false,velocity:[0,0,0],rotationSpeed:[0,0,0],
         });
     }
     // A fractured outer ridge flanks the level-eight climb, with an open
     // slot between the near pair and a taller shoulder beyond the first turn.
-    for(const [x,z,y,r] of [[1690,-640,55,94],[1820,-790,-18,53],[2540,-970,44,124],
-        [2660,-1190,-54,63],[960,340,65,112],[870,475,-36,58],[-1530,-830,28,138]]) berg(x,z,y,r,true);
+    for(const [x,z,y,r,shape] of [[1690,-640,55,94,4],[1820,-790,-18,53,1],[2540,-970,44,124,5],
+        [2660,-1190,-54,63,0],[960,340,65,112,6],[870,475,-36,58,2],[-1530,-830,28,138,5]]) berg(x,z,y,r,true,shape);
     while(rocks.length<103) {
         const radial=(rng()-.5)*location.radius*1.8, along=(rng()-.5)*location.radius*1.95;
         const u=(location.orbitRadius+radial-inner)/width;

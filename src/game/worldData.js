@@ -1,6 +1,7 @@
 import {finishStartupWork,runStartupWork} from './startupWork.js';
 import * as THREE from 'three';
 import { generateShardbeltDeposits } from './asteroidFieldLayout.js';
+import {getPaleBergMeshes} from './paleIceGeometry.js';
 import {paleIceBergs} from './paleRingBands.js';
 import { LOCATIONS } from './data.js';
 import { pick, randomBetween, randomInt, seededRandom } from './random.js';
@@ -128,7 +129,7 @@ export const asteroidCollisionMesh = (node) => {
     if (!node._collisionMesh) {
         // A node without a shape (hand-built fixtures, legacy saves) falls
         // back to variant 0 so collision never dereferences an empty slot.
-        const bases = getAsteroidBaseMeshes();
+        const bases = node.fieldId==='pale-rings' ? getPaleBergMeshes() : getAsteroidBaseMeshes();
         const base = bases[Number.isFinite(node.shape) ? node.shape % bases.length : 0];
         const sx = node.radius * node.scale[0];
         const sy = node.radius * node.scale[1];

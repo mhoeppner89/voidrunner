@@ -36,6 +36,7 @@ import {createDetachedPod} from './shipWreckFx.js';
 import {createFlareFx} from './flareFx.js';
 import {FLARE_LIFE} from './countermeasures.js';
 import * as THREE from 'three';
+import {getPaleBergMeshes} from './paleIceGeometry.js';
 import {createPaleRing,paleBergMaterial} from './paleRingScenery.js';
 import { createRingVolume } from './ringVolume.js';
 import { createRingParticles } from './ringParticles.js';
@@ -1821,7 +1822,7 @@ export class SpaceRenderer {
             return;
         let material;
         if(id==='pale-rings') {
-            material=paleBergMaterial(sunPositionForSystem(location.systemId),LOCATIONS[location.parentId].position);
+            material=paleBergMaterial(sunPositionForSystem(location.systemId),LOCATIONS[location.parentId].position,this.touchDevice);
         } else {
             const map = this.createPixelPanelTexture(style.texture, style.dark, style.light, 'rock', 128);
             map.repeat.set(3.6, 3.6);
@@ -1840,7 +1841,8 @@ export class SpaceRenderer {
             });
             this.simplifyAppleMaterial(material);
         }
-        const geometries = getAsteroidBaseMeshes().map((entry) => entry.geometry);
+        const bases = id==='pale-rings' ? getPaleBergMeshes() : getAsteroidBaseMeshes();
+        const geometries = bases.map(entry=>entry.geometry);
         const byShape = new Map();
         nodes.forEach((node) => {
             const shape = (node.shape ?? 0) + (node.moving ? geometries.length : 0);

@@ -1,6 +1,9 @@
 import * as THREE from 'three';
 import {createFlightEffectMaterial} from './flightDepth.js';
 import {paleRingDepth,paleRingInnerRadius} from './paleRingBands.js';
+import {iceBodyGeometry} from './paleIceGeometry.js';
+import {iceSurfaceTexture,iceSurfaceVertex,iceSurfaceFragment} from './paleIcePaint.js';
+import {paleRingMist} from './paleRingMist.js';
 import {seededRandom} from './random.js';
 
 // Optical-depth slices give translucent material an actual depth test against
@@ -9,13 +12,22 @@ import {seededRandom} from './random.js';
 // individual bodies before a slice crosses the pilot.
 export function createPaleRing(host, field, sunPosition, touchDevice) {
     const root=new THREE.Group(), inner=paleRingInnerRadius(host), outer=field.ringOuterRadius;
-    const profile=new Uint8Array(2048);
-    for(let i=0;i<profile.length;i++)profile[i]=Math.round(127*paleRingDepth((i+.5)/profile.length));
-    const bands=new THREE.DataTexture(profile,profile.length,1,THREE.RedFormat);
+    const samples=2048, profile=new Uint8Array(samples*4);
+    for(let i=0;i<samples;i++){
+        const u=(i+.5)/samples;
+        profile[i*4]=Math.round(127*paleRingDepth(u));
+        // Broad density for close haze. Average over the width of a dust
+        // stream so fine radial structure never projects as converging lines.
+        let sum=0;
+        for(let tap=-6;tap<=6;tap++)sum+=(7-Math.abs(tap))*paleRingDepth(u+tap*.008);
+        profile[i*4+1]=Math.round(165*sum/49);
+        profile[i*4+3]=255;
+    }
+    const bands=new THREE.DataTexture(profile,samples,1);
     bands.magFilter=bands.minFilter=THREE.LinearFilter;
     bands.needsUpdate=true;
     const uniforms={
-        depthScale:{value:1}, bands:{value:bands}, limits:{value:new THREE.Vector2(inner,outer)},
+        nearMix:{value:0},minerals:{value:iceSurfaceTexture()},depthScale:{value:1}, bands:{value:bands}, limits:{value:new THREE.Vector2(inner,outer)},
         sun:{value:new THREE.Vector3(...sunPosition).sub(new THREE.Vector3(...host.position)).normalize()},
         eye:{value:new THREE.Vector3()}, clock:{value:0},
     };
@@ -32,7 +44,7 @@ export function createPaleRing(host, field, sunPosition, touchDevice) {
             attribute float layerWeight;
             void main(){here=position;weight=layerWeight;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
         fragmentShader:density+`
-            uniform vec3 eye,sun;uniform float depthScale;
+            uniform vec3 eye,sun;uniform float depthScale,nearMix;
             varying vec3 here; varying float weight;
             void main(){
                 vec3 ray=here-eye;float d=length(ray);ray/=max(1.,d);
@@ -41,7 +53,7 @@ export function createPaleRing(host, field, sunPosition, touchDevice) {
                 float ripple=18.*sin(here.z*.00051+here.x*.00013)+9.*sin(here.z*.00131);
                 float tau=depthAt(here.xz+normalize(here.xz)*ripple);
                 float fade=smoothstep(480.,6800.,d)*smoothstep(.001,.065,grazing);
-                float a=1.-exp(-tau*weight*depthScale*fade/max(.22,grazing));
+                float a=(1.-nearMix)*(1.-exp(-tau*weight*depthScale*fade/max(.22,grazing)));
                 if(a<.002)discard;
                 float along=dot(here,sun);
                 float shadow=along<0.?smoothstep(.94,1.05,length(here-along*sun)/${host.radius.toFixed(1)}):1.;
@@ -75,32 +87,50 @@ export function createPaleRing(host, field, sunPosition, touchDevice) {
             return mod(seed+tangent*mod(clock,65536.)*.9-eye.xz+span*.5,span)-span*.5+eye.xz;
         }`;
     const rng=seededRandom('cantle crushed ice');
-    const ice=createFlightEffectMaterial({uniforms,
-        vertexShader:density+wrap+`
-            uniform vec3 sun; varying vec3 paint;
+    const ice=createFlightEffectMaterial({uniforms,defines:touchDevice?{ICE_COMPACT:1}:{},
+        vertexShader:density+wrap+iceSurfaceVertex+`
             void main(){
                 vec3 center=instanceMatrix[3].xyz;
                 center.xz=tile(center.xz,3600.);
                 float tau=depthAt(center.xz);
                 float range=length(center-eye);
                 float scale=smoothstep(0.,.48,tau)*(1.-smoothstep(1350.,1780.,range));
-                vec3 p=center+mat3(instanceMatrix)*position*scale;
-                vec3 n=normalize(mat3(instanceMatrix)*normal);
-                vec3 view=normalize(eye-p);
-                float facet=max(0.,dot(n,sun)),glint=pow(max(0.,dot(n,normalize(sun+view))),18.);
-                paint=mix(vec3(.12,.27,.39),vec3(.83,.94,1.),.13+.87*facet)+glint*.96;
+                mat3 basis=mat3(instanceMatrix);
+                vec3 p=center+basis*position*scale;
+                setIceSurface(basis,eye-p);
                 gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
-            }`,fragmentShader:`varying vec3 paint;void main(){gl_FragColor=vec4(paint,1.);}`});
-    const chunks=new THREE.InstancedMesh(touchDevice ? new THREE.OctahedronGeometry(1) : new THREE.IcosahedronGeometry(1),ice,touchDevice ? 440 : 1800);
+            }`,fragmentShader:iceSurfaceFragment});
+    ice.map=uniforms.minerals.value;
     const part=new THREE.Object3D();
-    for(let i=0;i<chunks.count;i++){
-        part.position.set(rng()*3600,(rng()-rng())*220,rng()*3600);
-        const size=.25+8*rng()**2;
-        part.scale.set(size*(.6+rng()),size*(.32+.6*rng()),size);
-        part.rotation.set(rng()*6,rng()*6,rng()*6);part.updateMatrix();chunks.setMatrixAt(i,part.matrix);
+    function debris(variant,detail,count,minimum,span){
+        const mesh=new THREE.InstancedMesh(iceBodyGeometry(variant,detail),ice,count);
+        for(let i=0;i<count;i++){
+            part.position.set(rng()*3600,(rng()-rng())*220,rng()*3600);
+            const size=minimum+span*rng()**2;
+            // Stubby aggregates, slivers and occasional spalled plates.
+            const shape=i%9;
+            part.scale.set(size*(shape===2?2.1:.7+rng()*.58),
+                size*(shape===1?.26:.59+rng()*.48),size*(.78+rng()*.48));
+            part.rotation.set(rng()*6,rng()*6,rng()*6);
+            part.updateMatrix();mesh.setMatrixAt(i,part.matrix);
+        }
+        mesh.frustumCulled=false;root.add(mesh);return mesh;
     }
-    chunks.frustumCulled=false;root.add(chunks);
+    const chips=debris(2,0,touchDevice?255:1050,.2,2.4);
+    const chunks=debris(4,1,touchDevice?65:250,2.4,6.8);
 
+    // Debris shed from the ridge. This cluster stays at its real orbital
+    // coordinates when the camera moves, including across recycling tiles.
+    const fragments=new THREE.InstancedMesh(iceBodyGeometry(3,2),paleBergMaterial(sunPosition,host.position,touchDevice),30);
+    for(let i=0;i<fragments.count;i++){
+        const t=rng(), size=2.2+8.6*rng()**2;
+        part.position.set(field.orbitRadius+780+145*t+(rng()-.5)*95,
+            38+(rng()-.5)*80,720-130*t+(rng()-.5)*100);
+        part.scale.set(size*(i%5===0?1.82:1.04),size*(i%6===0?.34:.86),size);
+        part.rotation.set(rng()*6,rng()*6,rng()*6);part.updateMatrix();fragments.setMatrixAt(i,part.matrix);
+    }
+    fragments.computeBoundingSphere();root.add(fragments);
+    const mist=paleRingMist(uniforms,touchDevice);root.add(mist);
     const grains=new THREE.BufferGeometry(), offsets=new Float32Array(400*3);
     for(let i=0;i<offsets.length;i++)offsets[i]=rng()*96;
     grains.setAttribute('position',new THREE.BufferAttribute(offsets,3));
@@ -122,7 +152,19 @@ export function createPaleRing(host, field, sunPosition, touchDevice) {
         const eye=uniforms.eye.value.copy(camera).sub(center), radius=Math.hypot(eye.x,eye.z);
         uniforms.clock.value=time;
         chunks.visible=Math.abs(eye.y)<2010 && radius>inner-1800 && radius<outer+1800;
-        chunks.count=touchDevice?(low?240:440):(low?480:economical?820:1800);
+        chips.visible=chunks.visible;
+        chips.count=touchDevice?(low?135:255):(low?260:economical?440:1050);
+        chunks.count=touchDevice?(low?35:65):(low?65:economical?110:250);
+        // Keep the approved high-altitude band profile. Inside the annulus
+        // replace it completely with the integrated mist.
+        const altitude=THREE.MathUtils.smoothstep(Math.abs(eye.y),470,3400);
+        const outside=Math.max(inner-radius,radius-outer,0);
+        const nearMix=(1-altitude)*(1-THREE.MathUtils.smoothstep(outside,1000,7000));
+        uniforms.nearMix.value=nearMix;
+        haze.visible=nearMix<.999;
+        mist.visible=nearMix>.001;
+        mist.position.copy(eye);
+        fragments.visible=chunks.visible && eye.distanceToSquared(fragments.boundingSphere.center)<3600*3600;
         const layers=low?2:economical?3:5;
         geo.setDrawRange(low?192*6:0,layers*192*6);
         uniforms.depthScale.value=low?1/.46:layers===3?1/.86:1;
@@ -132,31 +174,19 @@ export function createPaleRing(host, field, sunPosition, touchDevice) {
     return root;
 }
 
-// Paint ice in fracture coordinates. The original belt rocks carry warm
-// mineral colours; their shared collision geometry also fits a cold fracture.
-export function paleBergMaterial(sunPosition,hostPosition) {
-    return createFlightEffectMaterial({
-        uniforms:{sun:{value:new THREE.Vector3(...sunPosition).sub(new THREE.Vector3(...hostPosition)).normalize()}},
-        vertexShader:`varying vec3 local,normalWorld,view;
+export function paleBergMaterial(sunPosition,hostPosition,touchDevice) {
+    const minerals=iceSurfaceTexture();
+    const material=createFlightEffectMaterial({
+        defines:touchDevice?{ICE_COMPACT:1}:{},
+        uniforms:{minerals:{value:minerals},sun:{value:new THREE.Vector3(...sunPosition).sub(new THREE.Vector3(...hostPosition)).normalize()}},
+        vertexShader:iceSurfaceVertex+`
             void main(){
-                local=position;
-                mat3 basis=mat3(instanceMatrix);
-                normalWorld=normalize(basis*(normal/vec3(dot(basis[0],basis[0]),dot(basis[1],basis[1]),dot(basis[2],basis[2]))));
                 vec4 world=modelMatrix*instanceMatrix*vec4(position,1.);
-                view=cameraPosition-world.xyz;
+                setIceSurface(mat3(instanceMatrix),cameraPosition-world.xyz);
                 gl_Position=projectionMatrix*viewMatrix*world;
             }`,
-        fragmentShader:`varying vec3 local,normalWorld,view;uniform vec3 sun;
-            void main(){
-                vec3 n=normalize(normalWorld),v=normalize(view);
-                float lambert=max(0.,dot(n,sun));
-                float rim=pow(1.-abs(dot(n,v)),2.);
-                float stratum=local.y*9.+local.z*2.+.27*sin(local.x*8.+local.z*3.);
-                float vein=smoothstep(.70,.95,sin(stratum*5.))*(1.-smoothstep(.08,.5,fwidth(stratum)));
-                float frost=.34+.31*n.y+.13*sin(stratum)+.12*vein;
-                vec3 ice=mix(vec3(.12,.29,.43),vec3(.71,.85,.91),clamp(frost,0.,1.));
-                gl_FragColor=vec4(ice*(.56+.86*lambert)+vec3(.14,.26,.33)*rim
-                    +.71*pow(max(0.,dot(n,normalize(sun+v))),23.),1.);
-            }`,
+        fragmentShader:iceSurfaceFragment,
     });
+    material.map=minerals;
+    return material;
 }

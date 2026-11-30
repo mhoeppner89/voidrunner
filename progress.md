@@ -2434,3 +2434,9 @@ Pale Rings location rebuild (review branch)
 - Review paths and capture instructions live in tools/playtest/location-review. The generated originals are under output/pale-rings.
 - Verified 1,976 automated tests and Arena progression on desktop Chrome, Pixel 7 Chrome and iPhone WebKit. The worktree needed the eight ignored capital-hull collision JSON fixtures from the primary checkout to run the full suite.
 - A matched, alternating SwiftShader comparison at the same in-band camera measured desktop median 33.6 to 36.8 ms and Pixel 7 median 41.7 to 37.0 ms. Cold first flight measured 13.68 MB of the 18 MB budget.
+
+Pale Rings ice art review
+- Sculpted rounded ice-rock masses, exposed dark bedding and recessed shelves. The bergs use the same indexed geometry for drawing, collision and projectile cover. The in-band horizon now uses scattering mist.
+- Captured eight matched views for the first rebuild and this revision, including berg cover and the fragment group. The comparison sheet is in output/pale-rings/comparison.jpg.
+- All 1,976 tests passed. Android Chrome and iPhone WebKit passed the level 8 and 13 encounters. All six review paths ran and the new capture pairs decoded.
+- Median completed frames on SwiftShader (original / first rebuild / revised) were 25.9 / 25.7 / 25.2 ms on the Pixel 7 landscape profile and 34.1 / 37.0 / 35.1 ms on desktop. Cold first flight downloaded 13,748,571 bytes of the 18 MB budget.

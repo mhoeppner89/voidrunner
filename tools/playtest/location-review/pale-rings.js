@@ -5,6 +5,9 @@ export const views = {
     'skim-300': [[250,300,700],[-700,30,-1000]],
     'inside-along': [[680,14,500],[550,0,-1200]],
     'below-gap': [[-100,-510,-520],[320,45,-1400]],
+    'berg-cover': [[674,113,315],[958,58,343]],
+    'fragments-wide': [[547,114,790],[856,46,666]],
+    'fragment-group': [[653,73,691],[858,52,664]],
     'berg-pass': [[1200,35,-590],[1700,75,-1200]],
     'inside-through': [[680,12,500],[320,-520,-50]],
 };
@@ -12,6 +15,8 @@ export const paths = {
     'Approach from 20 km': ['approach-20km','surface-3km'],
     'Skim the surface': ['surface-3km','skim-300'],
     'Dive through a gap': ['skim-300','below-gap'],
+    'Berg cover position': ['berg-pass','berg-cover'],
+    'Fragment group': ['fragments-wide','fragment-group'],
     'Fight among the bergs': ['inside-along','berg-pass'],
 };
 
