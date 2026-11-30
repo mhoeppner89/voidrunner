@@ -137,9 +137,9 @@ export const RUN_ACTS=[
  ]},
  {id:'concord',name:'Concord Frontier Fleet',faction:'concord',waves:[
   level("Show of force","twinlift-drydock","A Mercury ace leads the patrol out of the open stern. Watch above the cranes.",[
-    group(ace('talon',1,{guns:['pulse-cannon','pulse-cannon']}),veteran('blade',1,{guns:['pulse-cannon','pulse-cannon'],screenWing:true}),fleetGuard('vanguard')),
-    group(veteran('talon',0,{guns:['pulse-cannon','ion-blaster']}),fleetGuard('vanguard')),
-    group({...batteryAce('vanguard'),guns:['mortar','pulse-cannon']},fleetGuard('talon'),veteran('blade',0,{guns:['pulse-cannon','pulse-cannon']}))]),
+    group(ace('talon',1),veteran('blade',1,{guns:gunBank('blade','pulse-cannon'),screenWing:true}),fleetGuard('vanguard')),
+    group(veteran('talon'),fleetGuard('vanguard')),
+    group(batteryAce('vanguard'),fleetGuard('talon'),veteran('blade',0,{guns:gunBank('blade','pulse-cannon'),screenWing:true}))]),
   level("Victoria dance","mourning-carrier","Victoria fighters take turns covering the carrier deck.",[
     group(ace('blade',2),interceptor('vanguard')),
     group(veteran('blade',1),veteran('legionary',0,{screenWing:true})),
