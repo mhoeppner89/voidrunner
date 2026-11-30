@@ -149,6 +149,13 @@ const wreckNodeCollisionRadius = (node) => {
     return node.radius * 1.6 * WRECK_NODE_GEOMETRY_RADII[shape];
 };
 
+export function crucibleSalvage(depleted,scanned=[]){
+    const instanceId='coppercut:crucible',id='crucible-drive-spindle',origin=LOCATIONS[instanceId].position;
+    const initialRemaining=6,remaining=depleted[id] ?? initialRemaining;
+    return {id,instanceId,name:'Crusher drive spindle',position:[origin[0]-255,origin[1]-82,origin[2]+180],
+        radius:13,shape:3,rotation:[0,0,.7],salvage:'machinery',initialRemaining,remaining,
+        salvageDamaged:remaining<initialRemaining,scanned:scanned.includes(id)};
+}
 export const generateWreckNodes = (seed, depleted, scanned = []) => {
     const rng = seededRandom(`${seed}:wreck-nodes`);
     const center = LOCATIONS['mourning-line'].position;

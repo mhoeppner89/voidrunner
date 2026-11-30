@@ -2454,3 +2454,9 @@ Pale Rings ice and band review
 - Verified ten matched views against 6b762a74 and exercised all eight review paths. The two extra positions show the berg face and a crossing through the fragment group. See output/pale-rings/comparison.jpg.
 - All 1,976 tests passed. Cold first flight downloaded 13,749,397 bytes of the 18 MB budget.
 - In alternating SwiftShader runs, median completed frames from 6b762a74 to this revision measured 24.7 to 25.7 ms at the desktop opening and 29.6 to 29.9 ms inside. The Pixel 7 landscape profile measured 24.8 to 25.3 ms at the opening and 24.9 to 25.2 ms inside.
+
+The Crucible prototype
+- Coppercut now has a hollow consortium mine with a main shaft, an opposite vent, two flanking galleries and a crusher hall. Level 12 uses the mine. The location review has five camera paths and a horizontal section in output/crucible/blockout.
+- Both drills warn for two seconds before sweeping. The crusher and two conveyors rotate against the same fixed-step clock as their colliders. Coppercut recovery contracts target the loose drive spindle.
+- Level 12 cleared in 87.92, 158.82 and 88.35 seconds on seeds 175, 718 and 941. Each run peaked at three hostiles. Three reinforcements flew through the east gallery each time. The drills registered eight damage ticks on seed 941 and zero on the other two. The separate 100-second combat probes measured 0.5, 1.4 and 0 terrain contacts per fighter-minute, with one completed flank on each seed. The route planner found a hull-clear path around each gallery pillar in an obstructed pursuit.
+- All 1,986 tests passed. Cold first flight downloaded 13,860,595 bytes against the 18 MB budget. Median completed frames inside the mine and Pale Rings were 57.5 and 174.2 ms on desktop SwiftShader and 45.4 and 96.5 ms on the emulated Pixel 7 profile.

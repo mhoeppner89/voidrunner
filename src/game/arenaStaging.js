@@ -195,6 +195,13 @@ export const ArenaStagingMethods = {
         const add = (point, ...rest) => { if (point) entries.push(entry(point, ...rest)); };
         const center = site.instanceId ? new THREE.Vector3(...LOCATIONS[site.instanceId].position) : new THREE.Vector3();
         switch (site.stage) {
+        case 'mine':
+            position.copy(local(site.instanceId,[0,0,1570]));
+            for(const offset of [[-45,24,780],[65,-10,725],[-320,16,780]])
+                add(local(site.instanceId,offset),'ahead','Contact inside the main shaft.');
+            for(const offset of [[475,50,-430],[60,0,-525]])
+                add(local(site.instanceId,offset),'flank','Contact entering from the vent.');
+            break;
         case 'horizon': {
             // Face the black hole: the disk is the brightest thing in the sky
             // and the opening contacts come straight out of it.
@@ -320,6 +327,7 @@ export const ArenaStagingMethods = {
     // Entries beyond the authored ones: cover positions in fields, flanks in
     // open space, and a plain line ahead as the last resort everywhere.
     siteFillEntries(site, pose) {
+        if(site.stage === 'mine') return [];
         const result = [], origin = pose.position, forward = pose.forward;
         const right = new THREE.Vector3().crossVectors(forward, UP);
         if (right.lengthSq() < 1e-6) right.set(1, 0, 0);

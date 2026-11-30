@@ -118,7 +118,7 @@ export const RUN_ACTS=[
     group(veteran('legionary',1),novice('speedster')),
     group(veteran('legionary'),veteran('speedster',0,{screenWing:true})),
     group(fleetGuard('legionary'),fleetGuard('andromeda'),novice('speedster'))]),
-  level("Courier run","shardbelt-rim","A Thor reinforces the courier screen at the rim.",[
+  level("Courier run","crucible","A Thor reinforces the courier screen through the mine vent.",[
     group(veteran('legionary',1),veteran('speedster')),
     group(veteran('andromeda',1),veteran('speedster'),veteran('legionary')),
     group(veteran('andromeda'),veteran('legionary'),veteran('speedster'))]),

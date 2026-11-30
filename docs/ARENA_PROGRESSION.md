@@ -62,7 +62,7 @@ The arrows mark authored arrivals. N, V and A stand for novice, veteran and ace.
 | 9 | Brigid | mourning-center | Argo N + Freya V → Atlas Hauler V → Brigid V + Hestia N | Clear |
 | 10 | Red Brigid | verge-lanes | Morrigan V + Loki N → Red Brigid V → Balor V + Balor N | Destroy carrier and launched fighters |
 | 11 | Patrol shift | acheron-horizon | Tyr V (1) + Loki N → Tyr V + Loki V → Tyr V + Thor V + Loki N | Clear |
-| 12 | Courier run | shardbelt-rim | Tyr V (1) + Loki V → Thor V (1) + Loki V + Tyr V → Thor V + Tyr V + Loki V | Clear |
+| 12 | Courier run | crucible | Tyr V (1) + Loki V → Thor V (1) + Loki V + Tyr V → Thor V + Tyr V + Loki V | Clear |
 | 13 | Strike | pale-rings | Thor V (3) + Tyr V + Loki V (1) → Thor A (3) + Loki V → Thor V (3) + Tyr V + Tyr V (1) | Defend Njord |
 | 14 | Honorguard | mourning-battleship | Artemis V + Tyr V + Thor V → Heimdall V + Loki V (1) → Odin A + Tyr V | Clear |
 | 15 | Veteran wing | shardbelt-chimney | Odin A (1) + Loki V + Tyr V → Tyr V + Thor V (1) + Odin V → Skidbladnir V | Destroy carrier and launched fighters |

@@ -134,6 +134,7 @@ const CORE_ASSETS = [
   './src/game/startupWork.js',
   './src/game/hullCardView.js',
   './src/game/arenaSites.js',
+  './src/game/locations/crucibleLayout.js',
   './src/game/fieldRoadmap.js',
   './src/game/itemIcons.js',
   './src/game/itemSprites.js',

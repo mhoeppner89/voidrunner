@@ -43,6 +43,8 @@ import { createRingParticles } from './ringParticles.js';
 import {createBlackHole,updateBlackHole,bindBlackHoleShadow,createLensLayer} from './blackHole.js';
 import {createJumpGateStructure} from './jumpGate.js';
 import { SYSTEMS } from './galaxy.js';
+import {CRUCIBLE} from './locations/crucibleLayout.js';
+import {createCrucible} from './locations/crucibleView.js';
 import { siteFixtureMesh } from './marchSiteFixtures.js';
 import { createChartedBody,prepareChartedSurface,createRingPlane,createCometTail,createServiceBeacon,createSurfacePort,createTransferFixtures } from './marchScenery.js';
 import { LOCATIONS, SUN_POSITION, sunPositionForSystem } from './data.js';
@@ -1515,7 +1517,10 @@ export class SpaceRenderer {
         const accent = new THREE.Color(location.accent ?? '#80bad0');
         const secondary = new THREE.Color(location.secondary ?? '#243444');
         const rng = seededRandom(`generic-location:${id}`);
-        if (location.surfaceHostId) {
+        if(id===CRUCIBLE){
+            this.crucibleView=createCrucible(group,this.touchDevice || this.sceneQuality==='low');
+        }
+        else if (location.surfaceHostId) {
             group.add(createSurfacePort(location, LOCATIONS[location.surfaceHostId]));
         }
         else if (location.kind === 'waypoint') {
@@ -3140,7 +3145,6 @@ export class SpaceRenderer {
         // Salvage nodes are solid chunks of the wreck, not wireframe markers: a
         // handful of irregular geometries and a value tint read as debris worth
         // extracting rather than "yellow lines forming a shape".
-        const root = this.instanceRoots.get('mourning-line');
         // Brighter base + stronger accent so the panel/dirt detail actually
         // reads on a small chunk instead of collapsing into a flat dark blob.
         // The material color stays a light value tint (it multiplies the map),
@@ -3186,7 +3190,7 @@ export class SpaceRenderer {
             if(node.combatLoot){this.addCombatLootNode(node);return;}
             const geometryIndex = node.shape % geometries.length;
             const tier = materialFor(node) === techMaterial ? 'tech' : 'bulk';
-            const key = `${geometryIndex}:${tier}`;
+            const key = `${geometryIndex}:${tier}:${node.instanceId ?? "mourning-line"}`;
             const entries = groups.get(key) ?? [];
             entries.push({
                 node,
@@ -3206,6 +3210,8 @@ export class SpaceRenderer {
         const loosePlate=new THREE.ExtrudeGeometry(plateShape,{depth:.055,bevelEnabled:false});
         groups.forEach((entries, key) => {
             const [geometryIndex, tier] = key.split(':');
+            const instanceId=entries[0].node.instanceId ?? 'mourning-line';
+            const root=this.instanceRoots.get(instanceId);
             const variants = [];
             for (const entry of entries) {
                 entry.variants = variants;
@@ -3229,7 +3235,7 @@ export class SpaceRenderer {
                 plate.instanceMatrix.setUsage(THREE.DynamicDrawUsage);plate.frustumCulled=false;
                 plate.name='opened-wreck-loose-plate';root?.add(plate);
             }
-            const batch = { mesh, entries: [], damaged, face, plate };
+            const batch = { mesh, entries: [], damaged, face, plate, instanceId };
             variants.push(batch); // intact, then the six possible impact faces
             this.wreckBatches.push(batch);
             if(!damaged)entries.forEach((entry) => this.wreckNodeMeshes.set(entry.node.id, mesh));
@@ -5088,7 +5094,7 @@ export class SpaceRenderer {
         this.selectedLocationId = locationId;
         this.selectedPickupId = pickupId;
         this.updateAsteroidInstances();
-        if (this.activeInstanceId === 'mourning-line')
+        if (this.activeInstanceId === 'mourning-line' || this.activeInstanceId===CRUCIBLE)
             this.updateWreckNodeInstances();
     }
     setArmedJumpPoint(id) {
@@ -5569,6 +5575,7 @@ export class SpaceRenderer {
         this.setActiveInstance(undefined);
     }
     retireSystemLocations(systemId) {
+        if(systemId==='coppercut')this.crucibleView=undefined;
         if(systemId==='pale-ring'){this.paleRing=undefined;this.paleDrifters=undefined;}
         const retired = new Set();
         for (const [id, root] of this.locationMeshes) {
@@ -5653,7 +5660,7 @@ export class SpaceRenderer {
             if(shadows){this.renderer.shadowMap.needsUpdate=true;this.sunLight.shadow.needsUpdate=true;this.asteroidShadowRefreshAt=0;}
         }
         this.updateDistantInstanceVisibility();
-        if (id === 'mourning-line') this.updateWreckNodeInstances();
+        if (id === 'mourning-line' || id===CRUCIBLE) this.updateWreckNodeInstances();
     }
     updateDistantInstanceVisibility() {
         for (const id of ['shardbelt', 'mourning-line']) {
@@ -5702,8 +5709,8 @@ export class SpaceRenderer {
             for (const { mesh } of this.asteroidMeshes)
                 targets.push(mesh);
         }
-        if (this.activeInstanceId === 'mourning-line') {
-            for (const { mesh } of this.wreckBatches) if (mesh.visible) targets.push(mesh);
+        if (this.activeInstanceId === 'mourning-line' || this.activeInstanceId===CRUCIBLE) {
+            for (const { mesh, instanceId } of this.wreckBatches) if (mesh.visible && instanceId === this.activeInstanceId) targets.push(mesh);
         }
         targets.push(...[...(this.combatLootMeshes?.values()??[])].filter(m=>m.visible));
         targets.push(...this.pickupMeshes.values());
@@ -6694,7 +6701,7 @@ export class SpaceRenderer {
             if (this.azureSurface)
                 this.azureSurface.rotation.y += dt * 0.009;
         }
-        if (mourningVisible)
+        if (mourningVisible || this.activeInstanceId===CRUCIBLE)
             this.updateWreckNodeInstances(dt);
         for (const field of this.shieldFields?.values() ?? [])
             if (field.visible) this.updateShieldField(field, dt);

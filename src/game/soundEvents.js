@@ -117,6 +117,7 @@ export const SOUND_EVENTS = {
     missileLaunch: { bus: 'ui', channel: 'missile-pips', spacing: 1.5, priority: 3, layers: [['missile-alert', 1]] },
     alert: { bus: 'ui', spacing: 0.65, priority: 2, layers: [['alert', 1]] },
     // The generic caution keeps its name: dozens of gameplay systems raise it.
+    mineKlaxon: { bus: 'world', range: 1700, spacing: .5, layers: [['alert', 1]] },
     warning: { bus: 'ui', spacing: 0.65, priority: 2, layers: [['alert', 1]] },
     threat: { bus: 'ui', spacing: 1.5, priority: 3, layers: [['alert', 0.9]] },
     success: { bus: 'ui', spacing: 0.2, priority: 2, layers: [['ui-confirm', 1]] },

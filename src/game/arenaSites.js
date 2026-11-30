@@ -37,6 +37,8 @@ export const ARENA_SITES = Object.freeze({
         tip: 'Beside a broken battleship. They come over and under the hull.' }),
     'foundry-lanes': Object.freeze({ name: 'Foundry Lanes', place: 'Meridian', systemId: 'meridian', environment: 'asteroid-field', instanceId: 'foundry-lanes', stage: 'lane',
         tip: 'A cleared freight lane between rock walls. A joust down the lane.' }),
+    crucible: Object.freeze({name:'The Crucible',place:'Coppercut',systemId:'coppercut',instanceId:'coppercut:crucible',environment:'asteroid-field',stage:'mine',
+        tip:'Follow the amber lamps into the main shaft. The galleries bypass the drill floor.'}),
     'redwake-belt': Object.freeze({ name: 'Redwake Belt', place: 'Redwake', systemId: 'redwake', environment: 'asteroid-field', instanceId: 'redwake-belt', stage: 'shell',
         tip: 'Pirate rock. Contacts use the big rocks for cover.' }),
     'pale-rings': Object.freeze({ name: 'Pale Rings', place: 'Pale Ring', systemId: 'pale-ring', environment: 'asteroid-field', instanceId: 'pale-rings', stage: 'sheet',

@@ -52,6 +52,9 @@ import {FLAK} from './bargeLaunchers.js';
 const LAUNCH_STATION_WAIT_MS = 3000;
 const FLAK_STILL=Object.freeze([0,0,0]);
 import {MISSILE_PADDING,cockpitLockState,updateMissileWarning,guideMissile,beginRackLock,rackLockProgress,torpedoMobilityFactor,wearFighterDrive,relativeIntercept,closestHullPoint} from './weaponFlight.js';
+import {crucibleSalvage} from './missionWorldData.js';
+import {CRUCIBLE,rockDistance} from './locations/crucibleLayout.js';
+import {mineState,tickMine,mineEscape,mineWarrantPosition} from './locations/crucibleFlight.js';
 import {fieldClearDistance,fieldCombatSteering} from './fieldCombatNav.js';
 import {DEFAULT_NPC_AIM_ERROR,npcTrackedVelocity,npcGunneryProfile,npcTriggerCone,npcTriggerReady,npcShotDirection,recordNpcShot,applyNpcTurnLead} from './npcGunnery.js';
 import {ArenaRunMethods} from './arenaRunSession.js';
@@ -1466,6 +1469,7 @@ export class GameSession {
         this.initializeExploration();
         this.initializeDistress();
         this.wreckNodes = generateWreckNodes(save.world.seed, save.world.depletedWrecks, save.world.scannedNodes);
+        this.wreckNodes.push(crucibleSalvage(save.world.depletedWrecks,save.world.scannedNodes));
         for(const node of this.wreckNodes){const point=save.world.salvageImpactFaces?.[node.id];if(Array.isArray(point)&&point.length===3&&point.every(Number.isFinite)&&Math.hypot(...point)<3)node.salvageImpactLocal=point;}
         if(!save.arena)for(const wreck of Object.values(save.world.combatWrecks??{}))if(wreck.contents?.length||wreck.derelict)this.wreckNodes.push(combatWreckNode(wreck));
         this.input = new InputManager(ui.root);
@@ -2744,13 +2748,14 @@ export class GameSession {
         if (!force && next === this.activeInstanceId)
             return;
         if(!this.arena&&next!==this.activeInstanceId)this.clearCombatDebris();
+        if(next===CRUCIBLE)this.crucible ??= mineState(LOCATIONS[next].position);
         this.activeInstanceId = next;
         this.renderer.setActiveInstance(next);
         const current = this.getTargetRef(false);
         const tutorialTarget = this.tutorialFieldTarget();
         if (current?.kind === 'asteroid' && next !== 'shardbelt' && current.id !== tutorialTarget?.id)
             this.clearTarget();
-        if (current?.kind === 'wreck' && !current.combatLoot && next !== 'mourning-line' && current.id !== tutorialTarget?.id)
+        if (current?.kind === 'wreck' && !current.combatLoot && next !== (current.instanceId ?? 'mourning-line') && current.id !== tutorialTarget?.id)
             this.clearTarget();
         const lesson = this.tutorialSummary()?.stepId;
         if (!this.arena && ((next === 'shardbelt' && lesson === 'mine-shardbelt')
@@ -3263,6 +3268,7 @@ export class GameSession {
             actions.roll = 0;
         this.snapshotInterpolationState(dt);
         this.renderer.updateWorld(dt);
+        if(this.activeInstanceId===CRUCIBLE)tickMine(this,dt,segmentShipHullHit);
         advanceCover(this,dt,MAX_FIELD_OBSTACLE_RADIUS);
         this.save.world.time += dt;
         this.updatePassageSignals();
@@ -6184,7 +6190,7 @@ export class GameSession {
     extractAsteroid() { return false; }
     hitSalvageWreck(nodeId, damage, hit, direction) {
         const node=this.wreckNodes.find(entry=>entry.id===nodeId && !entry.combatLoot && entry.remaining>0);
-        if(!node || this.activeInstanceId!=='mourning-line' || !(damage>0))return;
+        if(!node || this.activeInstanceId!==(node.instanceId ?? 'mourning-line') || !(damage>0))return;
         if(!node.scanned){
             if(this.save.player.currentTargetId===node.id)this.setMonitorStatus(t('Scan this wreck first.'));
             return;
@@ -6893,7 +6899,7 @@ export class GameSession {
                     const destination = LOCATIONS[mission.destination];
                     goals.push({ kind: 'location', id: mission.destination, position: destination.position, name: destination.name });
                 }
-                else if (this.activeInstanceId === 'mourning-line') {
+                else if (this.activeInstanceId === (mission.targetZone ?? 'mourning-line')) {
                     const wreck = this.wreckNodes.find((node) => node.id === mission.targetNodeId && node.remaining > 0);
                     if (wreck)
                         goals.push({ kind: 'wreck', id: wreck.id, position: wreck.position, name: t('Recovery: {wreck}', { wreck: mission.targetName ?? wreck.name }), scanned: wreck.scanned });
@@ -6933,7 +6939,7 @@ export class GameSession {
         }
         {
             for (const node of this.wreckNodes)
-                if ((node.combatLoot ? node.systemId === this.save.player.systemId : this.activeInstanceId === 'mourning-line') && node.remaining > 0 && player.distanceTo(vec(node.position)) - node.radius < stats.radarRange)
+                if ((node.combatLoot ? node.systemId === this.save.player.systemId : this.activeInstanceId === (node.instanceId ?? 'mourning-line')) && node.remaining > 0 && player.distanceTo(vec(node.position)) - node.radius < stats.radarRange)
                     others.push({ kind: 'wreck', id: node.id, position: node.position, name: node.name, scanned: node.scanned });
         }
         for (const pickup of this.pickups) {
@@ -7091,7 +7097,7 @@ export class GameSession {
         }
         else {
             const node = this.wreckNodes.find((entry) => entry.id === id && (entry.remaining > 0 || !entry.combatLoot));
-            if (node && (node.combatLoot ? node.systemId === this.save.player.systemId : this.activeInstanceId === 'mourning-line')) {
+            if (node && (node.combatLoot ? node.systemId === this.save.player.systemId : this.activeInstanceId === (node.instanceId ?? 'mourning-line'))) {
                 this.save.player.mode = 'salvage';
                 target = { kind, id, position: node.position, name: node.name };
             }
@@ -7191,7 +7197,7 @@ export class GameSession {
             return;
         }
         const wreck = this.wreckNodes.find((entry) => entry.id === id && (entry.remaining > 0 || !entry.combatLoot));
-        if (wreck && (wreck.combatLoot || this.activeInstanceId === 'mourning-line') && player.distanceTo(vec(wreck.position)) > stats.radarRange) {
+        if (wreck && (wreck.combatLoot || this.activeInstanceId === (wreck.instanceId ?? 'mourning-line')) && player.distanceTo(vec(wreck.position)) > stats.radarRange) {
             this.clearTarget();
             return;
         }
@@ -7254,8 +7260,8 @@ export class GameSession {
             return { kind: 'asteroid', id, position: asteroid.position, name: asteroid.tunnelPart ? 'Rock Crown Deposit' : 'Asteroid Deposit' };
         }
         const wreck = this.wreckNodes.find((entry) => entry.id === id && (entry.remaining > 0 || !entry.combatLoot));
-        if (wreck && (wreck.combatLoot ? wreck.systemId === this.save.player.systemId : !clearInvalid || this.activeInstanceId === 'mourning-line'))
-            return { kind: 'wreck', id, position: wreck.position, name: wreck.name, combatLoot:Boolean(wreck.combatLoot) };
+        if (wreck && (wreck.combatLoot ? wreck.systemId === this.save.player.systemId : !clearInvalid || this.activeInstanceId === (wreck.instanceId ?? 'mourning-line')))
+            return { kind: 'wreck', id, position: wreck.position, name: wreck.name, instanceId:wreck.instanceId, combatLoot:Boolean(wreck.combatLoot) };
         const gate = this.raceGateTarget(id);
         if (gate)
             return gate;
@@ -10010,6 +10016,10 @@ export class GameSession {
             desired.copy(navOut);navGoal=terrainMove.waypoint;spiraling=false;
             if(terrainMove.started===this.save.world.time){ship.fieldNav.until=0;ship.fieldNav.nextPlan=0;}
         }
+        if(this.activeInstanceId===CRUCIBLE){
+            const escape=mineEscape(this.crucible,ship,this.tmpMineEscape ??= new THREE.Vector3());
+            if(escape){navGoal=escape;desired.copy(escape).sub(position).normalize();spiraling=false;}
+        }
         const fieldNav = flightStats ? fieldCombatSteering(this,ship,navGoal,desired,dt,navOut) : undefined;
         const navBrake = fieldNav ? 1-clamp(fieldNav.speedLimit/ship.speed,0,1) : steerToward(this, ship, navGoal, {
             goalDir: desired,
@@ -10289,6 +10299,8 @@ export class GameSession {
             if (routed) destination = routed;
         }
         const navOut = this.tmpNavDesired ?? (this.tmpNavDesired = new THREE.Vector3());
+        if(this.activeInstanceId===CRUCIBLE)
+            destination=mineEscape(this.crucible,ship,this.tmpMineEscape ??= new THREE.Vector3()) ?? destination;
         const goalDirection=(this.tmpTravelGoalDirection ??= new THREE.Vector3()).copy(destination).sub(position).normalize();
         // A lost-contact sweep has no authored route. Its changing search
         // bearing needs the same turn prediction as a moving combat target.
@@ -12286,10 +12298,20 @@ export class GameSession {
             const approachRadius = zone.dockRadius ?? zone.radius;
             if (player.distanceTo(vec(zone.position)) > approachRadius + 190)
                 continue;
-            const rng = seededRandom(`${this.save.world.seed}:bounty:${mission.id}:${Math.floor(this.save.world.time / 60)}`);
-            const offset = new THREE.Vector3(rng() - 0.5, (rng() - 0.5) * 0.45, rng() - 0.5).normalize().multiplyScalar(randomBetween(rng, 700, 950));
-            const spawnPosition = this.visibleSpawnPosition(player.clone().add(offset));
-            this.clearSpawnPosition(spawnPosition, zone);
+            let spawnPosition;
+            if(zone.id===CRUCIBLE){
+                if(this.activeInstanceId!==CRUCIBLE || this.crucible.nextWarrantCheck>this.save.world.time)continue;
+                spawnPosition=mineWarrantPosition(this,player,this.tmpMineWarrant ??= new THREE.Vector3());
+                if(!spawnPosition){
+                    this.crucible.nextWarrantCheck=this.save.world.time+.5;
+                    continue;
+                }
+            }else{
+                const rng = seededRandom(`${this.save.world.seed}:bounty:${mission.id}:${Math.floor(this.save.world.time / 60)}`);
+                const offset = new THREE.Vector3(rng() - 0.5, (rng() - 0.5) * 0.45, rng() - 0.5).normalize().multiplyScalar(randomBetween(rng, 700, 950));
+                spawnPosition=this.visibleSpawnPosition(player.clone().add(offset));
+                this.clearSpawnPosition(spawnPosition,zone);
+            }
             // Warrants pin a pilot profile at offer time, so a named ace keeps
             // the same skill and temperament across every spawn of that warrant
             // (and across reloads): the player learns the name, not the roll.
@@ -12317,7 +12339,7 @@ export class GameSession {
         const missions = this.save.activeMissions ?? [];
         if (activeInstance === 'shardbelt' && missions.some((mission) => mission.kind === 'mining' && mission.claimNodeId))
             return { kind: 'mining-claim', level: 1.25, message: t('Claim traffic detected — the warrant board is not the only one watching this seam.') };
-        if (activeInstance === 'mourning-line' && missions.some((mission) => mission.kind === 'salvage' && mission.targetNodeId))
+        if (missions.some((mission) => mission.kind === 'salvage' && mission.targetNodeId && activeInstance===(mission.targetZone ?? 'mourning-line')))
             return { kind: 'salvage-claim', level: 1.25, message: t('Recovery traffic detected — unstable wreckage is drawing scavengers.') };
         const sealed = missions.find((mission) => mission.kind === 'smuggle' || mission.kind === 'delivery' || mission.kind === 'transport');
         if (sealed && this.save.player.sealedCargo?.length) {
@@ -13840,6 +13862,30 @@ export class GameSession {
         obstacle.minReach = collisionMesh.minReach;
         return obstacle;
     }
+    addSalvageObstacles(obstacles,instanceId){
+        for (const node of this.wreckNodes) {
+            if (node.combatLoot || (node.instanceId ?? 'mourning-line')!==instanceId)
+                continue;
+            const collisionMesh = wreckNodeCollisionMesh(node);
+            const q = (this.tmpFieldQuaternion ??= new THREE.Quaternion()).setFromEuler((this.tmpFieldEuler ??= new THREE.Euler()).set(...node.rotation, 'XYZ'));
+            const [hx, hy, hz] = collisionMesh.halfExtents;
+            obstacles.push({
+                id: node.id,
+                x: node.position[0],
+                y: node.position[1],
+                z: node.position[2],
+                radius: collisionMesh.radius,
+                losRadius: collisionMesh.radius,
+                collisionRadius: collisionMesh.radius,
+                maxReach: collisionMesh.radius,
+                shape: 'wreck-node-mesh',
+                meshVerts: collisionMesh.verts,
+                meshIndices: collisionMesh.indices,
+                minReach: collisionMesh.minReach,
+                box: { hx, hy, hz, qx: q.x, qy: q.y, qz: q.z, qw: q.w },
+            });
+        }
+    }
     activeFieldObstacles(instanceId = this.activeInstanceId) {
         const derelicts=instanceId===this.activeInstanceId&&this.coverSections?.length?[...this.coverSections]:[];
         const systemId = this.save.player.systemId;
@@ -13853,6 +13899,12 @@ export class GameSession {
             // Geometry is shared; query stamps belong to this session's grid.
             this.asteroidTerrainObstacles ??= getAsteroidTerrain().obstacles.map(obstacle => ({ ...obstacle }));
             return [...this.asteroidFieldObstacles(this.asteroids), ...this.asteroidTerrainObstacles,...derelicts];
+        }
+        if(instanceId===CRUCIBLE){
+            this.crucible ??= mineState(LOCATIONS[instanceId].position);
+            const obstacles=[...this.crucible.obstacles,...derelicts];
+            this.addSalvageObstacles(obstacles,instanceId);
+            return obstacles;
         }
         const regionalField = this.regionalFields?.get(instanceId) ?? this.regionalFields?.get(LOCATIONS[instanceId]?.anchorId);
         if (regionalField)
@@ -13882,28 +13934,7 @@ export class GameSession {
                     box: { hx, hy, hz, qx, qy, qz, qw },
                 });
             }
-            for (const node of this.wreckNodes) {
-                if (node.combatLoot)
-                    continue;
-                const collisionMesh = wreckNodeCollisionMesh(node);
-                const q = (this.tmpFieldQuaternion ??= new THREE.Quaternion()).setFromEuler((this.tmpFieldEuler ??= new THREE.Euler()).set(...node.rotation, 'XYZ'));
-                const [hx, hy, hz] = collisionMesh.halfExtents;
-                obstacles.push({
-                    id: node.id,
-                    x: node.position[0],
-                    y: node.position[1],
-                    z: node.position[2],
-                    radius: collisionMesh.radius,
-                    losRadius: collisionMesh.radius,
-                    collisionRadius: collisionMesh.radius,
-                    maxReach: collisionMesh.radius,
-                    shape: 'wreck-node-mesh',
-                    meshVerts: collisionMesh.verts,
-                    meshIndices: collisionMesh.indices,
-                    minReach: collisionMesh.minReach,
-                    box: { hx, hy, hz, qx: q.x, qy: q.y, qz: q.z, qw: q.w },
-                });
-            }
+            this.addSalvageObstacles(obstacles,instanceId);
             return [...obstacles,...derelicts];
         }
         return derelicts;
@@ -13937,6 +13968,10 @@ export class GameSession {
         return SHIP_COLLIDERS[playerShipVariant(this.save.player.shipId)].radius*this.playerHullScale() + ENTRY_CLEARANCE;
     }
     entryPositionClear(position, obstacles, clearance = this.playerSpawnClearance()) {
+        if(this.activeInstanceId===CRUCIBLE && this.crucible){
+            const o=this.crucible.origin;
+            if(rockDistance(position.x-o[0],position.y-o[1],position.z-o[2])<clearance+12)return false;
+        }
         if (obstacles.at(-1)?.terrain) {
             const origin = LOCATIONS.shardbelt.position;
             if (shardbeltSolidDistance(position.x-origin[0],position.y-origin[1],position.z-origin[2]) < clearance)
@@ -13951,6 +13986,7 @@ export class GameSession {
         const clearanceSq = clearance * clearance;
         const padding = Math.abs(clearance) + 1e-6;
         for (const obstacle of obstacles) {
+            if(obstacle.mineSurface && this.activeInstanceId===CRUCIBLE)continue;
             const ox = position.x - obstacle.x;
             const oy = position.y - obstacle.y;
             const oz = position.z - obstacle.z;
@@ -14267,7 +14303,7 @@ export class GameSession {
         const shardbelt = this.activeInstanceId === 'shardbelt';
         const mourning = this.activeInstanceId === 'mourning-line';
         const paleRings = this.activeInstanceId === 'pale-rings';
-        const nodes = shardbelt ? this.asteroids : mourning ? this.graveyard : paleRings ? this.regionalFields?.get('pale-rings') : undefined;
+        const nodes = this.activeInstanceId===CRUCIBLE ? (this.crucibleStaticNodes ??= []) : shardbelt ? this.asteroids : mourning ? this.graveyard : paleRings ? this.regionalFields?.get('pale-rings') : undefined;
         const wreckNodes = mourning ? this.wreckNodes : undefined;
         const drift = this.fieldGridDrift;
         if (sameField && drift && drift.nodes === nodes && drift.count === nodes.length
@@ -16725,7 +16761,7 @@ export class GameSession {
             const claimNodes = new Set(this.activeSalvageClaims().map((mission) => mission.targetNodeId));
             const wrecks = this.wreckNodes
                 .filter((node) => node.remaining > 0 && !claimNodes.has(node.id) && node.id !== tutorialTarget?.id)
-                .filter(node=>node.combatLoot?node.systemId===this.save.player.systemId&&(!node.sensorRange||node.id===this.save.player.currentTargetId||player.distanceTo(vec(node.position))<node.sensorRange):this.activeInstanceId==='mourning-line')
+                .filter(node=>node.combatLoot?node.systemId===this.save.player.systemId&&(!node.sensorRange||node.id===this.save.player.currentTargetId||player.distanceTo(vec(node.position))<node.sensorRange):this.activeInstanceId===(node.instanceId ?? 'mourning-line'))
                 .map((node) => buildContact('wreck', node.id, node.name, node.scanned ? (SCAN_COMMODITY_LABELS[node.salvage] ?? COMMODITIES[node.salvage].name.toUpperCase()) : 'UNSCANNED WRECK', node.position, wreckRange, false, node.scanned))
                 .filter((contact) => Boolean(contact))
                 .sort(prioritize)
@@ -16990,7 +17026,7 @@ export class GameSession {
                     add(node.position, 'resource', node.id === this.save.player.currentTargetId);
         }
         for (const node of this.wreckNodes) {
-            if (!(node.combatLoot ? node.systemId === this.save.player.systemId : this.save.player.mode === 'salvage' && this.activeInstanceId === 'mourning-line')
+            if (!(node.combatLoot ? node.systemId === this.save.player.systemId : this.save.player.mode === 'salvage' && this.activeInstanceId === (node.instanceId ?? 'mourning-line'))
                 || (node.remaining <= 0 && node.id !== this.save.player.currentTargetId) || node.id === tutorialTarget?.id
                 || (node.sensorRange&&node.id!==this.save.player.currentTargetId&&Math.hypot(node.position[0]-this.save.player.position[0],node.position[1]-this.save.player.position[1],node.position[2]-this.save.player.position[2])>node.sensorRange)
                 || !(node.combatLoot || node.scanned || node.id === this.save.player.currentTargetId)) continue;

@@ -1,3 +1,4 @@
+import {CRUCIBLE,main,west,east} from './locations/crucibleLayout.js';
 import * as THREE from 'three';
 import { LOCATIONS } from './data.js';
 import { SHARDBELT_PASSAGES } from './asteroidRoutes.js';
@@ -52,6 +53,12 @@ const RAYS = Object.freeze([[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0,
 
 // Bores and open wreck interiors: free space the lattice is too coarse for.
 function portalPoints(instanceId) {
+    if(instanceId===CRUCIBLE){
+        const origin=LOCATIONS[instanceId].position;
+        const chains=[main,[main[0],...west,main[4],...main.slice(5)],
+            [main.at(-1),...east,main[3],...main.slice(0,3).reverse()]];
+        return chains.map(chain=>chain.map(point=>point.map((n,i)=>n+origin[i])));
+    }
     if (instanceId === 'shardbelt') {
         const origin = LOCATIONS.shardbelt.position;
         return SHARDBELT_PASSAGES.map((passage) => passage.points.map((p) => [p[0] + origin[0], p[1] + origin[1], p[2] + origin[2]]));
@@ -81,6 +88,11 @@ export function fieldRoadmapState(session) { return session.fieldRoadmap; }
 export function requestFieldRoadmap(session, center, recenter = false) {
     const instanceId = session.activeInstanceId;
     if (!instanceId || !LOCATIONS[instanceId]) return undefined;
+    if(instanceId===CRUCIBLE && !recenter){
+        // A graph centred at the main mouth otherwise omits the far vent.
+        const origin=LOCATIONS[instanceId].position;
+        if(Math.max(Math.abs(center[0]-origin[0]),Math.abs(center[1]-origin[1]),Math.abs(center[2]-origin[2]))<=RADIUS)center=origin;
+    }
     const current = session.fieldRoadmap;
     if (!recenter && current && current.instanceId === instanceId) {
         // Keep the graph while the target has a full cell of neighbours.

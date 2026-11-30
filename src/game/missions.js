@@ -5,7 +5,7 @@ import { defaultLoadoutFor, loadoutFor } from './outfitting.js';
 import {careerCombatHull} from './careerDanger.js';
 import { createMissionOfferRefresher } from './missionOfferRefresh.js';
 import { COMMODITIES, DOCK_LOCATION_IDS, GUILD_RANK_NAMES, LOCATIONS, MISSION_LOCATION_IDS, commodityIds, routeDistanceBetween } from './data.js';
-import { generateWreckNodes, miningClaimCandidates, miningClaimName } from './missionWorldData.js';
+import { crucibleSalvage, generateWreckNodes, miningClaimCandidates, miningClaimName } from './missionWorldData.js';
 import { cargoFree, SYNDICATE_DEN_FAVOR } from './economy.js';
 import { clamp, formatNumber, pick, proceduralCallsign, randomBetween, randomInt, seededRandom } from './random.js';
 import { rollPilot, TIER_LABELS, TEMPERAMENT_LABELS } from './pilots.js';
@@ -187,6 +187,7 @@ export const missionTitle = (mission) => {
         return t('Dark run: {quantity} {commodity}', { quantity: mission.quantity, commodity: t(COMMODITIES[mission.commodity]?.name ?? mission.commodity ?? '') });
     if (mission.kind === 'mining')
         return t('Mine the {claim} claim', { claim: t(mission.claimName ?? mission.title) });
+    if (mission.kind === 'salvage' && mission.targetZone==='coppercut:crucible') return t(mission.briefing);
     if (mission.kind === 'salvage')
         return t('Recover {quantity} {commodity}', { quantity: mission.quantity, commodity: t(COMMODITIES[mission.commodity]?.name ?? mission.commodity ?? '') });
     if (mission.kind === 'delivery')
@@ -250,6 +251,7 @@ let wreckSeed, wreckLanguage, wreckSites;
 function boardWrecks(world) {
     if (world.seed !== wreckSeed || getLanguage() !== wreckLanguage || !wreckSites) {
         wreckSites = generateWreckNodes(world.seed, {});
+        wreckSites.push(crucibleSalvage({}));
         wreckSeed = world.seed;
         wreckLanguage = getLanguage();
     }
@@ -568,24 +570,26 @@ export const generateMissionOffers = (locationId, save, count = 7, cycle = Math.
     // Union recovery slot on Helios boards. The target is a real Mourning Line
     // deposit, not an abstract cargo request: only drops released and picked up
     // under that claim count, so purchased cargo cannot fulfill it.
-    if (count > 0 && LOCATIONS[locationId].systemId === LOCATIONS['mourning-line'].systemId) {
+    const salvageZone = system.id==='coppercut' ? 'coppercut:crucible' : 'mourning-line';
+    if (count > 0 && system.id === LOCATIONS[salvageZone].systemId) {
         const candidates = boardWrecks(save.world)
+            .filter(node=>(node.instanceId ?? 'mourning-line')===salvageZone)
             .filter((node) => remainingWreckCargo(save.world,node) > 0 && !postedSalvageNodeIds.has(node.id) && !activeSalvageNodeIds.has(node.id));
         const target = pick(rng, candidates);
         if (target) {
             postedSalvageNodeIds.add(target.id);
             const rank = save.player.guildRank.salvage ?? 0;
-            const danger = dangerBase + LOCATIONS['mourning-line'].security.danger * 1.6 + randomBetween(rng, 0.2, 0.9);
+            const danger = dangerBase + LOCATIONS[salvageZone].security.danger * 1.6 + randomBetween(rng, 0.2, 0.9);
             const quantity = randomInt(rng, 1, Math.min(salvageUnitsRemaining(remainingWreckCargo(save.world,target)), 2 + rank));
             const reward = salvageReward(quantity, target.salvage, danger, rank);
             offers.push({
                 id: `${locationId}-${cycle}-salvage-${Math.floor(rng() * 99999)}`,
                 kind: 'salvage',
                 title: t('Recover {quantity} {commodity}', { quantity, commodity: t(COMMODITIES[target.salvage].name) }),
-                issuer: pick(rng, salvageIssuers),
+                issuer: system.id==='coppercut'?'Coppercut Quarry Dispatch':pick(rng, salvageIssuers),
                 origin: locationId,
                 destination: locationId,
-                targetZone: 'mourning-line',
+                targetZone: salvageZone,
                 targetNodeId: target.id,
                 targetName: target.name,
                 targetPosition: [...target.position],
@@ -601,7 +605,7 @@ export const generateMissionOffers = (locationId, save, count = 7, cycle = Math.
                 guild: 'salvage',
                 guildRep: 7 + Math.floor(quantity / 2) + rank,
                 faction: 'independents',
-                briefing: t('Scan and shoot {wreck} in the Mourning Line, collect {quantity} units of {commodity}, then bring them to {station}. Only cargo recovered from this wreck counts; market cargo cannot clear the claim.', { quantity, commodity: t(COMMODITIES[target.salvage].name), wreck: target.name, station: LOCATIONS[locationId].name }),
+                briefing: salvageZone!=='mourning-line' ? 'Scan the crusher drive spindle in The Crucible. Shoot it to free the machinery, collect your contracted load and return to Coppercut Quarry.' : t('Scan and shoot {wreck} in the Mourning Line, collect {quantity} units of {commodity}, then bring them to {station}. Only cargo recovered from this wreck counts; market cargo cannot clear the claim.', { quantity, commodity: t(COMMODITIES[target.salvage].name), wreck: target.name, station: LOCATIONS[locationId].name }),
             });
         }
     }
