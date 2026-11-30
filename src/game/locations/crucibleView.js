@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {crucibleRock} from './crucibleRock.js';
-import {machinery,heads,beamPhase,beamAngle,west,east} from './crucibleLayout.js';
+import {machinery,heads,DRILL,drillPose,west,east} from './crucibleLayout.js';
 
 export function createCrucible(group,phone){
     const geometry=crucibleRock().geometry, positions=geometry.attributes.position;
@@ -43,21 +43,27 @@ export function createCrucible(group,phone){
     fittings.forEach(([x,y,z],i)=>lights.setMatrixAt(i,matrix.makeScale(9,4,36).setPosition(x,y,z)));
     group.add(lights);
     const lasers=heads.map(p=>{
-        const beam=new T.Mesh(cube,new T.MeshBasicMaterial({color:0xff6332}));group.add(beam);
+        const face=new T.Mesh(cube,new T.MeshBasicMaterial({color:0xff7139,transparent:true,opacity:.27,depthWrite:false}));
+        const beam=new T.Group();beam.add(face);group.add(beam);
+        const bands=new T.InstancedMesh(cube,new T.MeshBasicMaterial({color:0xffb56b}),5);
+        for(let i=0;i<5;i++)bands.setMatrixAt(i,matrix.makeScale(1,.018,1.02).setPosition(0,i*.245-.49,0));
+        beam.add(bands);
         const lamp=new T.Mesh(new T.IcosahedronGeometry(20),new T.MeshBasicMaterial());lamp.position.fromArray(p);group.add(lamp);
-        return {beam,lamp};
+        return {beam,lamp,face,bands,pose:{}};
     });
     function update(time){
         for(let i=0;i<3;i++)machines[i].rotation.y=time*machinery[i].rate;
         for(let i=0;i<heads.length;i++){
-            const phase=beamPhase(time,i),angle=beamAngle(phase),dx=(i?-1:1)*Math.cos(angle),dz=Math.sin(angle);
-            const {beam,lamp}=lasers[i],p=heads[i];
-            lamp.material.color.setHex(phase<2?(Math.sin(phase*18)>0?0xffffa1:0xff9a27):phase<5?0xffefe0:0x85482a);
-            beam.visible=phase<5;
+            const {beam,lamp,face,bands,pose}=lasers[i],p=heads[i];
+            const {phase,dx,dz,length}=drillPose(time,i,pose);
+            const warning=phase<DRILL.warning;
+            lamp.material.color.setHex(warning?(Math.sin(phase*18)>0?0xffffa1:0xff9a27):phase<6?0xffefe0:0x85482a);
+            beam.visible=phase<DRILL.warning+DRILL.sweep;
             if(beam.visible){
-                beam.scale.set(750,phase<2?1:6,phase<2?1:6);
-                beam.position.set(p[0]+375*dx,p[1],p[2]+375*dz);beam.rotation.y=-Math.atan2(dz,dx);
-                beam.material.color.setHex(phase<2?0xb87e37:0xff6435);
+                beam.scale.set(length,2*DRILL.halfHeight,warning?1:2*DRILL.halfWidth);
+                beam.position.set(p[0]+length*.5*dx,p[1],p[2]+length*.5*dz);beam.rotation.y=-Math.atan2(dz,dx);
+                face.visible=!warning;
+                bands.material.color.setHex(warning?0xb87e37:0xffb56b);
             }
         }
     }

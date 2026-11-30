@@ -197,9 +197,9 @@ export const ArenaStagingMethods = {
         switch (site.stage) {
         case 'mine':
             position.copy(local(site.instanceId,[0,0,1570]));
-            for(const offset of [[-45,24,780],[65,-10,725],[-320,16,780]])
+            for(const offset of [[-45,24,215],[65,-10,185],[0,16,835]])
                 add(local(site.instanceId,offset),'ahead','Contact inside the main shaft.');
-            for(const offset of [[475,50,-430],[60,0,-525]])
+            for(const offset of [[440,50,-330],[75,0,-665]])
                 add(local(site.instanceId,offset),'flank','Contact entering from the vent.');
             break;
         case 'horizon': {

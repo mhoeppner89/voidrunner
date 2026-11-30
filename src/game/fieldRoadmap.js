@@ -1,4 +1,4 @@
-import {CRUCIBLE,main,west,east} from './locations/crucibleLayout.js';
+import {CRUCIBLE,main,west,east,galleryBypass} from './locations/crucibleLayout.js';
 import * as THREE from 'three';
 import { LOCATIONS } from './data.js';
 import { SHARDBELT_PASSAGES } from './asteroidRoutes.js';
@@ -56,7 +56,7 @@ function portalPoints(instanceId) {
     if(instanceId===CRUCIBLE){
         const origin=LOCATIONS[instanceId].position;
         const chains=[main,[main[0],...west,main[4],...main.slice(5)],
-            [main.at(-1),...east,main[3],...main.slice(0,3).reverse()]];
+            [main.at(-1),...east,main[3],...main.slice(0,3).reverse()],galleryBypass];
         return chains.map(chain=>chain.map(point=>point.map((n,i)=>n+origin[i])));
     }
     if (instanceId === 'shardbelt') {

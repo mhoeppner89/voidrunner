@@ -102,7 +102,7 @@ export const DE_CATALOG = {
     "Intercept the Brigid and its escorts. Its drone hangar supplies repairs.": "Fange die Brigid und ihren Geleitschutz ab. Ihr Drohnenhangar ermöglicht Reparaturen.",
     "Red Brigid launches four Balors. Disable its hangars to stop replacements.": "Die Red Brigid startet vier Balor-Jäger. Schalte ihre Hangars aus, damit kein Ersatz startet.",
     "Intercept the League patrols above Acheron.": "Fange über Acheron die Patrouillen der Liga ab.",
-    "A Thor reinforces the courier screen through the mine vent.": "Eine Thor stößt durch den Lüftungsschacht zur Eskorte des Kuriers.",
+    "A Thor is coming through the vent. The drills alternate: two seconds of warning, four seconds of cutting. Take the galleries or cross on the changeover.": "Eine Thor kommt durch den Lüftungsschacht. Die Bohrlaser wechseln sich ab. Nach zwei Sekunden Warnung schneiden sie vier Sekunden lang. Nutze die Seitenstollen oder quere die Halle beim Wechsel.",
     "The Crucible": "Der Schmelztiegel",
     "Follow the amber lamps into the main shaft. The galleries bypass the drill floor.": "Folge den gelben Lampen in den Hauptschacht. Über die Seitenstollen kannst du die Bohrhalle umgehen.",
     "Contact inside the main shaft.": "Kontakt im Hauptschacht.",

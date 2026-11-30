@@ -3268,7 +3268,7 @@ export class GameSession {
             actions.roll = 0;
         this.snapshotInterpolationState(dt);
         this.renderer.updateWorld(dt);
-        if(this.activeInstanceId===CRUCIBLE)tickMine(this,dt,segmentShipHullHit);
+        if(this.activeInstanceId===CRUCIBLE)tickMine(this,dt,npcFlightVariant,npcShipScaleForVariant);
         advanceCover(this,dt,MAX_FIELD_OBSTACLE_RADIUS);
         this.save.world.time += dt;
         this.updatePassageSignals();
@@ -10016,10 +10016,9 @@ export class GameSession {
             desired.copy(navOut);navGoal=terrainMove.waypoint;spiraling=false;
             if(terrainMove.started===this.save.world.time){ship.fieldNav.until=0;ship.fieldNav.nextPlan=0;}
         }
-        if(this.activeInstanceId===CRUCIBLE){
-            const escape=mineEscape(this.crucible,ship,this.tmpMineEscape ??= new THREE.Vector3());
-            if(escape){navGoal=escape;desired.copy(escape).sub(position).normalize();spiraling=false;}
-        }
+        const mineMove=this.activeInstanceId===CRUCIBLE && !missileBreak && !routed
+            && mineEscape(this.crucible,ship,this.tmpMineEscape ??= new THREE.Vector3(),targetPosition,targetVelocity,ship.arenaRunEnemy);
+        if(mineMove){navGoal=mineMove;desired.copy(mineMove).sub(position).normalize();spiraling=false;}
         const fieldNav = flightStats ? fieldCombatSteering(this,ship,navGoal,desired,dt,navOut) : undefined;
         const navBrake = fieldNav ? 1-clamp(fieldNav.speedLimit/ship.speed,0,1) : steerToward(this, ship, navGoal, {
             goalDir: desired,
@@ -10036,13 +10035,13 @@ export class GameSession {
         // On the clear leg of a bypass a fighter can coast and point its
         // guns across the pass. Unassisted flight with zero thrust holds
         // the velocity that the full momentum corridor just cleared.
-        const coastShot=fieldNav?.clearCoast && offensiveHeading && !missileBreak && !terrainMove && !routed
+        const coastShot=!mineMove && fieldNav?.clearCoast && offensiveHeading && !missileBreak && !terrainMove && !routed
             && !judgment && !shipAvoidance && ship.combatPlan.visible && !ship.combatPlan.overshoot
             && distance<ship.fireRange && distance>ship.combatPlan.preferredRange*.55
             && fieldNav.nose.dot(lead)>.85 && Math.abs(velocity.dot(direct))<currentSpeed*.85;
         if(coastShot){desired.copy(lead);spiraling=false;}
         let aceMove;
-        if (!missileBreak && !judgment && !terrainMove && !routed && flightStats && (ship.pilot?.tier==='ace'||ship.pilot?.tier==='veteran'||ship.pilot?.tier==='novice')) {
+        if (!mineMove && !missileBreak && !judgment && !terrainMove && !routed && flightStats && (ship.pilot?.tier==='ace'||ship.pilot?.tier==='veteran'||ship.pilot?.tier==='novice')) {
             const nose=(this.tmpAceNose ??= new THREE.Vector3()).copy(FORWARD).applyQuaternion(orientation);
             const travel=(this.tmpAceTravel ??= new THREE.Vector3()).copy(velocity).normalize();
             const ahead=(this.tmpAceAhead ??= new THREE.Vector3()).copy(position).addScaledVector(velocity,Math.max(1.8,currentSpeed/flightStats.acceleration+1.6));
@@ -10189,7 +10188,8 @@ export class GameSession {
             const drifting=trackingPass||coastShot||!missileBreak&&!judgment&&!terrainMove&&(committedShot&&ship.combatPlan?.aimingRun&&!ship.combatPlan.overshoot&&distance>ship.combatPlan.preferredRange*.55&&Math.abs(velocity.dot(direct))<currentSpeed*.85&&fieldNav.safeForManeuver&&!shipAvoidance||aceMove?.kind==='drift-pass'||aceMove?.kind==='boost-reversal'&&moveAge>=.65&&moveAge<2.4);
             const poweredDrift=!coastShot&&!missileBreak&&!judgment&&!terrainMove&&offensiveHeading&&ship.pilot?.tier==='ace'&&ship.combatPlan?.crossfire?.outnumbered&&distance<600&&distance>60&&!ship.combatPlan?.finishing&&currentSpeed>ship.speed*.5&&fieldNav.safeForManeuver&&!shipAvoidance;
             this.onNpcThrottle?.(ship,gunSpeed,beforeTerrain,firingPass,drifting||poweredDrift,routed,aceMove,judgment,terrainMove);
-            if (ambushAim) this.integrateNpcFlight(ship,position,velocity,orientation,this.tmpQ2,0,false,true,dt,true);
+            if (mineMove) this.integrateNpcFlight(ship,position,velocity,orientation,this.tmpQ2,Math.min(fieldNav.speedLimit,ship.mineHold?8:ship.speed*.85),false,true,dt);
+            else if (ambushAim) this.integrateNpcFlight(ship,position,velocity,orientation,this.tmpQ2,0,false,true,dt,true);
             else if (flankAim) this.integrateNpcFlight(ship,position,velocity,orientation,this.tmpQ2,0,false,false,dt,true);
             else this.integrateNpcFlight(ship,position,velocity,orientation,this.tmpQ2,poweredDrift?(velocity.dot(direct)<-currentSpeed*.25&&distance<350?0:desiredSpeed):drifting?0:desiredSpeed,ship.burning && (poweredDrift||!drifting),!drifting&&!poweredDrift,dt,coastShot||!fieldNav.active&&(drifting||poweredDrift||!fieldNav.roundField&&ship.combatIntent==='hunt'));
             forward.copy(FORWARD).applyQuaternion(orientation).normalize();
@@ -10300,7 +10300,7 @@ export class GameSession {
         }
         const navOut = this.tmpNavDesired ?? (this.tmpNavDesired = new THREE.Vector3());
         if(this.activeInstanceId===CRUCIBLE)
-            destination=mineEscape(this.crucible,ship,this.tmpMineEscape ??= new THREE.Vector3()) ?? destination;
+            destination=mineEscape(this.crucible,ship,this.tmpMineEscape ??= new THREE.Vector3(),destination,undefined,ship.arenaRunEnemy) ?? destination;
         const goalDirection=(this.tmpTravelGoalDirection ??= new THREE.Vector3()).copy(destination).sub(position).normalize();
         // A lost-contact sweep has no authored route. Its changing search
         // bearing needs the same turn prediction as a moving combat target.
@@ -10370,7 +10370,11 @@ export class GameSession {
         if (urgentBurn) travelSpeed = ship.afterburnSpeed;
         if (waypoint) travelSpeed = tacticLegSpeed(tacticSpeed, forward.dot(goalDirection),
             flightStats.acceleration, position.distanceTo(destination));
-        if (flightStats) this.integrateNpcFlight(ship,position,velocity,orientation,this.tmpQ2,Math.min(travelSpeed,fieldNav.speedLimit),urgentBurn,true,dt);
+        if (flightStats) {
+            const waitingForDrill=this.activeInstanceId===CRUCIBLE && ship.mineHold;
+            const requested=waitingForDrill?Math.min(travelSpeed,8):travelSpeed;
+            this.integrateNpcFlight(ship,position,velocity,orientation,this.tmpQ2,Math.min(requested,fieldNav.speedLimit),urgentBurn && !waitingForDrill,true,dt);
+        }
         else {
             velocity.lerp(forward.multiplyScalar(travelSpeed), 1 - Math.exp(-0.55 * dt));
             position.addScaledVector(velocity, dt);

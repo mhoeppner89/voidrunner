@@ -21,7 +21,7 @@ function draw(now){
     if(selected.simulationPaths?.includes($('preset').value)){
         for(let i=0;i<Math.floor(elapsed*60)-Math.floor((elapsed-dt)*60);i++)flight.updateSimulation(1/60,{});
     }else flight.renderer.updateWorld(dt);
-    camera(from,to,fraction*fraction*(3-2*fraction));
+    camera(from,to,fraction*fraction*(3-2*fraction),elapsed);
     if(fraction<1)animation=requestAnimationFrame(draw);else stop();
 }
 async function select(){
