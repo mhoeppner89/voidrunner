@@ -5860,8 +5860,49 @@ dealer's tabs, or its two-column showroom) used to stretch the whole dock to
   overflow: hidden;
 }
 
+.galaxy-sector-tabs,
+.galaxy-sector-gates {
+  display: flex;
+  gap: 4px;
+  padding: 4px 8px;
+  background: #050e23;
+}
+
+.galaxy-sector-tabs > button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 38px;
+  padding: 4px;
+  color: var(--void-muted);
+  font-size: clamp(10px, 1.25vw, 14px);
+}
+
+.galaxy-sector-tabs > button[aria-pressed="true"] {
+  color: var(--void-gold);
+  border-color: var(--void-gold);
+  background: #102544;
+}
+
+.galaxy-sector-gates {
+  overflow-x: auto;
+  touch-action: pan-x;
+}
+
+.galaxy-sector-gates[hidden] { display: none; }
+
+.galaxy-sector-gates > button {
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 3px 8px;
+  color: var(--route-ink);
+  border-left: 2px solid var(--route-ink);
+  font-size: 11px;
+}
+
+.galaxy-sector-gates small { display: block; color: var(--void-muted); }
+
 .galaxy-map-stage.expanded-network {
-  min-height: 300px;
+  min-height: 213px;
   pointer-events: none;
 }
 
@@ -5871,6 +5912,7 @@ dealer's tabs, or its two-column showroom) used to stretch the whole dock to
   top: calc(var(--chart-y) - 22px);
   transform: none;
   min-height: 44px;
+  max-height: 44px;
   grid-template-columns: 12px minmax(0, 1fr);
   grid-template-rows: auto;
   align-items: center;
@@ -9737,7 +9779,19 @@ dealer's tabs, or its two-column showroom) used to stretch the whole dock to
  #map-panel .local-map-section .map-section-heading b { flex:0 0 auto; max-width:none; white-space:nowrap; }
  #map-panel .galaxy-map-section { display:flex; flex-direction:column; min-height:0; flex:1; }
  #map-panel .galaxy-map-stage { flex:1; height:100%; min-height:0; }
+ #map-panel .galaxy-map-section { overflow:auto; }
+ #map-panel .galaxy-sector-tabs, #map-panel .galaxy-sector-gates, #map-panel .galaxy-route-key { flex:0 0 auto; }
+ #map-panel .galaxy-map-stage.expanded-network { flex:1 0 140px; height:auto; }
  #map-panel .map-card > footer { flex:0 0 auto; }
+}
+
+@media (max-height: 520px) {
+ #map-panel .map-view-galaxy .map-section-heading { min-height:24px; padding-block:4px; }
+ #map-panel .galaxy-sector-tabs { padding-block:3px; }
+ #map-panel .galaxy-sector-tabs > button { min-height:32px; }
+ #map-panel .galaxy-sector-gates { padding-block:3px; }
+ #map-panel .galaxy-sector-gates > button { min-height:31px; }
+ #map-panel .galaxy-route-key { padding-block:4px; }
 }
 
 #map-panel .map-node.selected::after { display:none; }

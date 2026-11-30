@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import {access, readFile} from 'node:fs/promises';
-import {COMMODITIES, DOCK_LOCATION_IDS, LOCATIONS, SHIPS} from '../../src/game/data.js';
-import {marchPortId} from '../../src/game/heliosMarch.js';
+import {COMMODITIES, DEFAULT_DOCK_LOCATION_BY_SYSTEM, DEFAULT_NAV_LOCATION_BY_SYSTEM, DOCK_LOCATION_IDS, LOCATIONS, SHIPS} from '../../src/game/data.js';
+import {careerPortId} from '../../src/game/sectorLocations.js';
+import {JUMP_ROUTES, SYSTEMS} from '../../src/game/galaxy.js';
 import {TRAFFIC_HULLS} from '../../src/game/corvetteMounts.js';
 import {FACTION_FLEETS} from '../../src/game/factions.js';
 import {GENERIC_STATION_PORTS} from '../../src/game/genericStationPorts.js';
@@ -135,9 +136,26 @@ for (const system of systems.values()) {
 assert.deepEqual(model.systems.flatMap(system => system.ports)
     .filter(port => port.placement.keepAuthoredPose).map(port => port.id).sort(), originalHelios.sort());
 const expectedDocks = new Set([...ports.values()].map(port => port.legacyLocationId).filter(Boolean));
-for (const system of model.systems.filter(system => system.sectorId === 'helios-march')) {
+assert.deepEqual(Object.keys(SYSTEMS).sort(), [...systems.keys()].sort());
+for (const system of model.systems) {
+    assert.ok(SYSTEMS[system.id].trafficModel, system.id);
+    if (system.sectorId !== 'helios-march') {
+        for (const body of system.bodies) {
+            const live = Object.values(LOCATIONS).find(l => l.authoredBodyId === body.id)
+                ?? SYSTEMS[system.id].background.find(reference => reference.id === body.id);
+            assert.ok(live, body.id);
+            assert.ok(live.position.every(Number.isFinite), body.id);
+            if (body.kind !== 'background') {
+                assert.equal(live.systemId,system.id);
+                assert.deepEqual(live.surfaceLandingPortIds,body.surfaceLandingPortIds.map(careerPortId));
+            }
+        }
+        for (const site of system.workSites) assert.equal(LOCATIONS[site.id]?.systemId,system.id,site.id);
+    }
+    assert.equal(LOCATIONS[DEFAULT_NAV_LOCATION_BY_SYSTEM[system.id]].systemId, system.id);
+    assert.equal(LOCATIONS[DEFAULT_DOCK_LOCATION_BY_SYSTEM[system.id]].systemId, system.id);
     for (const port of system.ports) {
-        const id = marchPortId(port.id);
+        const id = careerPortId(port.id);
         expectedDocks.add(id);
         const live = LOCATIONS[id];
         assert.equal(live.systemId, system.id, port.id);
@@ -148,6 +166,26 @@ for (const system of model.systems.filter(system => system.sectorId === 'helios-
 }
 assert.deepEqual([...expectedDocks].sort(), DOCK_LOCATION_IDS.slice().sort());
 
+for (const route of JUMP_ROUTES) {
+    const from = LOCATIONS[route.fromLocationId], to = LOCATIONS[route.toLocationId];
+    assert.equal(from.destinationLocationId,to.id,route.id);
+    assert.equal(to.destinationLocationId,from.id,route.id);
+    for (const end of [from,to]) {
+        assert.equal(end.position.length,3, end.id);
+        assert.ok(end.position.every(Number.isFinite), end.id);
+        for (const place of Object.values(LOCATIONS)) {
+            if (place.systemId !== end.systemId || place.id === end.id ||
+                !['planet','station','jump-point'].includes(place.kind)) continue;
+            const distance = Math.hypot(...end.position.map((v,i) => v - place.position[i]));
+            assert.ok(distance > end.radius + place.radius, end.id + ' overlaps ' + place.id);
+        }
+    }
+    if (route.kind === 'ungated') {
+        const fixes = Object.values(LOCATIONS).filter(l => l.scanRouteId === route.id);
+        assert.ok(fixes.length > 0, route.id + ' requires a discoverable flight fix');
+        assert.ok(fixes.every(fix => fix.systemId === route.discovery.systemId), route.id);
+    }
+}
 const civilianIds = new Set();
 for (const service of services.values()) {
     civilianIds.add(service.hullId);

@@ -1,3 +1,9 @@
+## 0.8.2qr — The full Career galaxy
+
+- Opened Meridian Core, Acheron Reach, Pale Survey and Redwake Expanse. The galaxy chart now shows 50 systems across five sectors with their public crossings and discoverable shortcuts.
+- Added the modeled ports and landings, including the converted Unmoored Assembly carrier and asteroid-side mining docks. Old port and gate IDs still resolve in existing saves.
+- Activated cross-sector freighters, couriers, service crews, convoys and patrols. Scheduled deliveries change market stock even while the destination system is unloaded.
+
 ## 0.8.2qq — Helios March
 
 - Added nine Career systems, 13 public gate links and 16 docks, including three surface landings. Helios Verge keeps its original locations and gains gates to Crosswind and Breakwater.

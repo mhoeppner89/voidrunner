@@ -1,6 +1,8 @@
 import {careerRegion,routePiratePressure} from './careerDanger.js';
 import { GENERIC_STATION_PORTS } from './genericStationPorts.js';
 import {MARCH_SYSTEMS, MARCH_LOCATIONS} from './heliosMarch.js';
+import { SECTOR_SYSTEMS, SECTOR_LOCATIONS, CAREER_ROUTES } from './sectorLocations.js';
+export { GALAXY_SECTORS } from './sectorLocations.js';
 import {MARCH_CHART, MARCH_ROUTES} from './heliosMarchModel.js';
 // Galaxy data and navigation helpers.
 //
@@ -161,9 +163,11 @@ const routeDefinition = (id, fromSystemId, toSystemId, fromLocationId, toLocatio
 
 // Keep the four original IDs, arrival anchors and pressure multipliers.
 const legacyRouteOrder = ['verge-meridian', 'meridian-pale', 'pale-redwake', 'pale-acheron'];
+const marchRouteIds = new Set(MARCH_ROUTES.map(route => route.id));
 const routeRegistry = [
-    ...legacyRouteOrder.map(id => MARCH_ROUTES.find(route => route.id === id)),
+    ...legacyRouteOrder.map(id => CAREER_ROUTES.find(route => route.id === id)),
     ...MARCH_ROUTES.filter(route => !route.endpointLocationIds),
+    ...CAREER_ROUTES.filter(route => !marchRouteIds.has(route.id)),
 ];
 const ROUTE_DEFINITIONS = routeRegistry.map(route => {
     const {fromSystemId: from, toSystemId: to} = route;
@@ -184,17 +188,16 @@ const jumpPoint = (id, systemId, routeId, pairedLocationId) => ({
     services: ['navigation'],
 });
 
-for (const system of Object.values(MARCH_SYSTEMS)) {
-    if (SYSTEM_DEFINITIONS[system.id]) {
-        const existing = SYSTEM_DEFINITIONS[system.id];
-        Object.assign(existing, {sectorId:system.sectorId, chart:system.chart, stellar:system.stellar,
-            density:system.density, authority:system.authority, landmark:system.landmark, flightSite:system.flightSite});
-    } else SYSTEM_DEFINITIONS[system.id] = {...system, locations:[]};
+for (const system of Object.values({...MARCH_SYSTEMS,...SECTOR_SYSTEMS})) {
+    const existing = SYSTEM_DEFINITIONS[system.id];
+    SYSTEM_DEFINITIONS[system.id] = {...system, ...existing, sectorId:system.sectorId, chart:system.chart,
+        stellar:system.stellar, density:system.density, authority:system.authority, landmark:system.landmark,
+        economicRole:system.economicRole, flightSite:system.flightSite, trafficModel:true, locations:existing?.locations ?? []};
 }
 for (const {id, chart, sector} of MARCH_CHART) {
     Object.assign(SYSTEM_DEFINITIONS[id], {chart, sectorId:sector});
 }
-for (const route of ROUTE_DEFINITIONS) {
+function addChartRoute(route) {
     for (const [systemId, id, paired] of [
         [route.fromSystemId, route.fromLocationId, route.toLocationId],
         [route.toSystemId, route.toLocationId, route.fromLocationId],
@@ -209,11 +212,16 @@ for (const route of ROUTE_DEFINITIONS) {
 // `locationIds` is the integration-facing name.  Keep `locations` as a
 // readable alias for consumers that treat a system record as a catalogue.
 const chartServiceNames = {repair: 'repairs', shipyard: 'ships'};
-for (const {id, name, kind, systemId, major, services} of Object.values({...GENERIC_STATION_PORTS, ...MARCH_LOCATIONS})) {
+function addChartLocation({id, name, kind, systemId, major, services}) {
     LOCATION_DEFINITIONS[id] = {id, name, kind, systemId, major, services: Object.keys(services ?? {})
         .filter(service => services[service]).map(service => chartServiceNames[service] ?? service)};
     SYSTEM_DEFINITIONS[systemId].locations.push(id);
 }
+// Retain the original chart ordering for saved targets and seeded selectors.
+ROUTE_DEFINITIONS.slice(0,MARCH_ROUTES.length).forEach(addChartRoute);
+Object.values({...GENERIC_STATION_PORTS,...MARCH_LOCATIONS}).forEach(addChartLocation);
+ROUTE_DEFINITIONS.slice(MARCH_ROUTES.length).forEach(addChartRoute);
+Object.values(SECTOR_LOCATIONS).forEach(addChartLocation);
 for (const system of Object.values(SYSTEM_DEFINITIONS)) {
     system.locationIds = system.locations.slice();
     system.security = careerRegion(system.id);
@@ -387,12 +395,14 @@ const orientedRoute = (route, originSystemId) => {
 export const routeAvailable = (route, discoveredRouteIds = []) => Boolean(route &&
     (route.kind !== 'ungated' || (Array.isArray(discoveredRouteIds) && discoveredRouteIds.includes(route.id))));
 
+const localRoutes = Object.fromEntries(SYSTEM_IDS.map(id => [id, JUMP_ROUTES.filter(route =>
+    route.fromSystemId === id || route.toSystemId === id)]));
 export const directlyConnectedRoutes = (systemId, options = {}) => {
     const id = systemIdFromInput(systemId);
     if (!id)
         return [];
-    return JUMP_ROUTES
-        .filter((route) => (route.fromSystemId === id || route.toSystemId === id) && routeAvailable(route, options?.discoveredRouteIds))
+    return localRoutes[id]
+        .filter((route) => routeAvailable(route, options?.discoveredRouteIds))
         .map((route) => orientedRoute(route, id));
 };
 
@@ -420,7 +430,9 @@ export const shortestSystemPath = (from, to, options) => {
     const previous = new Map([[fromSystemId, null]]);
     for (let cursor = 0; cursor < queue.length; cursor += 1) {
         const current = queue[cursor];
-        for (const neighbor of directlyConnectedSystems(current, options)) {
+        for (const route of localRoutes[current]) {
+            if (!routeAvailable(route, options?.discoveredRouteIds)) continue;
+            const neighbor = route.fromSystemId === current ? route.toSystemId : route.fromSystemId;
             if (previous.has(neighbor))
                 continue;
             previous.set(neighbor, current);
@@ -491,8 +503,8 @@ export const planRemoteDestination = (origin, destination, options = {}) => {
         destination = origin.destination ?? origin.to ?? origin.destinationId;
         origin = origin.origin ?? origin.from ?? origin.originId;
     }
-    const originSystemId = systemIdFromInput(origin);
-    const destinationSystemId = systemIdFromInput(destination);
+    const originSystemId = getLocation(origin)?.systemId ?? systemIdFromInput(origin);
+    const destinationSystemId = getLocation(destination)?.systemId ?? systemIdFromInput(destination);
     if (!originSystemId)
         return planFailure('invalid-origin', origin, destination);
     if (!destinationSystemId)

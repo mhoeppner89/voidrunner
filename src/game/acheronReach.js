@@ -1,0 +1,90 @@
+// Coordinates and port offsets are in thousands of flight units. Radii,
+// stellar lighting and jump endpoint positions are in flight units.
+const bodyPoses = {
+    'acheron:inner-accretion-disk':[25,28,-86,60], 'acheron:crownfall-belt':[-120,-26,-115,3400],
+    'verdant:seedstone':[-145,7,-88,7100], 'verdant:silva':[76,-9,104,19200],
+    'verdant:trellis':[105,8,89,5650], 'verdant:frond':[46,-11,127,4200],
+    'morrow:morrow':[-73,4,-108,10600], 'morrow:fen':[126,-16,93,12300],
+    'vireo:vireo':[-88,9,72,15200], 'vireo:shoal':[-117,15,93,4500], 'vireo:lark':[152,-15,-77,7200],
+    'lumen:lumen':[82,-11,-91,13600], 'lumen:ferry':[118,-4,-77,4200], 'lumen:gloam':[-135,11,98,14300],
+    'keelward:hinge':[-83,5,73,10800], 'keelward:rivet':[-118,6,91,4100],
+    'keelward:breakers-arc':[-66,2,87,4500],
+    'harrowbank:harrowbank':[61,-7,-100,11900], 'harrowbank:range':[89,5,-117,5400],
+    'harrowbank:outer-asteroid-belt':[-143,11,109,4400],
+    'braidwater:cistern':[-78,6,-89,17500], 'braidwater:the-braids':[-44,6,-89,3200],
+    'braidwater:lock':[-40,9,-99,4500], 'braidwater:spill':[-106,4,-132,5350],
+    'watchfire:beacon':[81,1,84,9700], 'watchfire:mantle':[51,8,99,4400], 'watchfire:hingelet':[-128,-15,-102,6900],
+    'unmoored:pilgrim':[-77,2,68,23800], 'unmoored:hearth':[-116,5,81,4300],
+};
+const portOffsets = {
+    haven:[0,0,0], 'league-yard':[0,0,0], cinderfall:[280,50,-35],
+    'verdant-reserve':[1.4,7.2,-1.4], 'millpond-storage':[-14,15,-13],
+    'morrow-gardens':[1,8,10], 'saffron-orchard':[-7,9,7],
+    'vireo-quarantine-annex':[-7,5,2], 'shorecall-clinic':[2.8,6,3],
+    'lumen-promenade':[7,4,3], 'rivet-yard':[4.5,2.5,1.5], 'towline-exchange':[-7,7,3],
+    'harrow-range-office':[4.2,5.6,-1], 'injector-bank':[-5.5,7.8,2],
+    'braidwater-locks':[39,9,3], 'common-tank-pier':[-8,8,-4],
+    'beacon-hold':[7,9,-5], 'reserve-collar':[-6,3.5,3], 'unmoored-assembly':[-6,4,3],
+};
+const markets = {
+    haven:{food:1.31, medicine:1.20, machinery:.85, luxuries:1.27},
+    'league-yard':{machinery:1.36, scrap:1.35, electronics:1.23},
+    cinderfall:{ore:1.34, scrap:1.30, machinery:.83, food:1.24},
+    'verdant-reserve':{water:1.34, machinery:1.23, food:.63}, 'millpond-storage':{water:1.29, food:.71, machinery:1.18},
+    'morrow-gardens':{food:.78, water:1.30, electronics:1.32, luxuries:.78},
+    'saffron-orchard':{water:1.26, electronics:1.24, luxuries:.68, food:.84},
+    'vireo-quarantine-annex':{medicine:1.36, water:1.25, machinery:1.21},
+    'shorecall-clinic':{medicine:1.43, machinery:1.24, water:1.27},
+    'lumen-promenade':{food:1.32, luxuries:1.47, medicine:1.14},
+    'rivet-yard':{scrap:.66, machinery:1.34, food:1.21}, 'towline-exchange':{scrap:.72, machinery:1.25, food:1.15},
+    'harrow-range-office':{electronics:1.37, machinery:1.23}, 'injector-bank':{electronics:1.31, machinery:1.21, scrap:.86},
+    'braidwater-locks':{water:.78, machinery:1.31, electronics:1.16},
+    'common-tank-pier':{water:.72, machinery:1.29, food:1.18},
+    'beacon-hold':{arms:1.30, machinery:1.28, medicine:1.15}, 'reserve-collar':{machinery:1.34, electronics:1.26, food:1.18},
+    'unmoored-assembly':{food:1.42, machinery:1.35, water:1.21, medicine:1.24, scrap:.87},
+};
+const portPaint = {
+    haven:['#c9ab69','#3a6086'], 'league-yard':['#d4b66d','#426887'], cinderfall:['#8caac0','#5a6070'],
+    'verdant-reserve':['#cbdfe1','#64835a'], 'millpond-storage':['#e0d6ac','#48685b'],
+    'morrow-gardens':['#a7c789','#524f7d'], 'saffron-orchard':['#d2ab53','#a4aaa5'],
+    'vireo-quarantine-annex':['#87c9c0','#939ea0'], 'shorecall-clinic':['#e1ded2','#48799d'],
+    'lumen-promenade':['#d3aa5c','#405591'], 'rivet-yard':['#e58c56','#556674'],
+    'towline-exchange':['#ded5ad','#435f56'], 'harrow-range-office':['#e99b59','#5e7890'],
+    'injector-bank':['#d3b15e','#565d65'], 'braidwater-locks':['#dce5df','#3e6294'],
+    'common-tank-pier':['#b3d9d5','#344e6b'], 'beacon-hold':['#d6c58e','#4d6985'],
+    'reserve-collar':['#e49c61','#343e59'], 'unmoored-assembly':['#bf805c','#62666b'],
+};
+const fix=(id,name,anchorId,offset,description,scanRouteId)=>({id,name,anchorId,offset,description,scanRouteId});
+const fixes = [
+    fix('acheron:work-crownfall-workface','Crownfall Workface','acheron:crownfall-belt',[1.4,1.3,1.6],'Copper-lit working face off the main belt. The ore carts and survey platform stand on the quiet side of the loading lane.'),
+    fix('verdant:mirror-arc','Mirror Arc','verdant:trellis',[1.8,6.25,-.8],'Three shade vanes follow the curve of the glacier. The drifting crop module sits outside the last mirror.'),
+    fix('morrow:dusk-gardens','Dusk Gardens','morrow:morrow',[-2,8.2,8.4],'Screened beds follow the frost boundary. The sample courier takes the open light-side lane beyond the shade screens.'),
+    fix('vireo:shoal-transfer','Shoal Transfer','vireo:shoal',[-2,5.2,2],'Two separately marked collars receive ambulances and the incoming supply run above Shoal.'),
+    fix('lumen:ferry-crossing','Ferry Crossing','lumen:ferry',[6,2,1],'Shuttle and sleeper routes cross off the far side of the moon. The lower platform handles the shuttle crews leaving for work.'),
+    fix('keelward:breaker-ribs','Breaker Ribs','keelward:breakers-arc',[.3,1.85,1.1],'A row of broken drydock ribs leaves open space for tugs to swing their tows. Old weld marks pick out the working side.'),
+    fix('harrowbank:dead-straight','Dead Straight','harrowbank:range',[2.8,4.8,2.1],'The three range booms line up with the chain of impact pits. An instrument pod missed recovery at the far end.'),
+    fix('harrowbank:instrument-pod','Lost Trial Instrument Pod','harrowbank:range',[2.8,4.8,2.82],'Scan the detached module beside the last range gate. Its two stored reference fixes resolve a bearing for Morrow.','harrowbank--morrow'),
+    fix('braidwater:transfer-plane','Outer Transfer Plane','braidwater:cistern',[39,7,2],'Cobalt and frost-white tanks mark the separate reserves just above the ring plane.'),
+    fix('watchfire:stoneblind','Stoneblind','watchfire:mantle',[-4.3,2.2,2.5],'The farther side of Mantle screens the reserve formations. Brass lights along the escort cradles guide returned ships.'),
+    fix('unmoored:tug-lamps','Hearth Tug Lamps','unmoored:hearth',[-4.8,2.5,2],'An amber string of approach lamps shines above Hearth. Cargo and passenger boats separate here on their way to the converted carrier.'),
+];
+const contacts = {
+    'rivet-yard':{id:'lale-fras',name:'Lale Fras',role:'Tow pilot',portraitFaction:'alliance',marketTipster:true,lines:['We buy drive spares and sell reclaimed metal. Unity takes steel by the hold. Approach Breaker’s Arc over the broken rib and the tow has room to swing.']},
+    'harrow-range-office':{id:'mira-bas',name:'Mira Bas',role:'Range recorder',portraitFaction:'alliance',lines:['A test pod went missing at the far end of the Dead Straight. Read its two stored bearings and you can follow the old Morrow flight.']},
+    'verdant-reserve':{id:'nis-kern',name:'Nis Kern',role:'Greenhouse tender',portraitFaction:'alliance',marketTipster:true,lines:['Water comes from Braidwater. We ship Protein out. Unmoored feeds a carrier full of families and buys whatever our tanks can grow.']},
+    'unmoored-assembly':{id:'ari-tovin',name:'Ari Tovin',role:'Assembly steward',portraitFaction:'independents',marketTipster:true,lines:['The old flight deck takes passengers. Habitation crews collect parts and provisions at the cargo collar. Verdant is our nearest food supplier.']},
+};
+export const ACHERON_REACH_LAYOUT = {
+    bodyPoses, portOffsets, markets, portPaint, fixes, contacts,
+    bodyAliases:{'acheron:crownfall-belt':'acheron-belt'},
+    sunPositions:{acheron:[150000,160000,-850000], verdant:[600000,235000,-595000], morrow:[620000,-90000,-645000],
+        vireo:[-550000,240000,620000], lumen:[-540000,130000,680000], keelward:[610000,210000,-610000],
+        harrowbank:[660000,135000,570000], braidwater:[-610000,145000,620000], watchfire:[-660000,180000,-550000],
+        unmoored:[0,0,0]},
+    gatePositions:{
+        'keelward--helios-verge-point':[-61200,5800,84600], 'keelward--kestrel-gap-point':[-42000,12400,117000],
+        'harrowbank--morrow-point':[94100,12700,-109000], 'morrow--harrowbank-point':[-89000,6600,-109000],
+        'braidwater--wardline-point':[-24700,19200,-79300], 'vireo--thalassa-point':[-143000,34700,109000],
+        'watchfire--ironlock-point':[41100,14200,106000],
+    },
+};

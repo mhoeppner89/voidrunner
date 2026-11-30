@@ -5,7 +5,8 @@ import { GALAXY_LOCATIONS } from './galaxyContent.js';
 import { GENERIC_STATION_PORTS } from './genericStationPorts.js';
 import { JUMP_ROUTES, SYSTEMS, systemHops } from './galaxy.js';
 import {careerRegion} from './careerDanger.js';
-import {MARCH_LOCATIONS, MARCH_VERGE_PORTS, MARCH_GATE_POSITIONS, MARCH_DEFAULT_DOCKS, MARCH_DEFAULT_NAV, MARCH_SUN_POSITIONS} from './heliosMarch.js';
+import {SECTOR_LOCATIONS, SECTOR_LEGACY_METADATA, SECTOR_GATE_POSITIONS, SECTOR_DEFAULT_DOCKS, SECTOR_DEFAULT_NAV, SECTOR_SUN_POSITIONS} from './sectorLocations.js';
+import {MARCH_LOCATIONS, MARCH_VERGE_PORTS, MARCH_DEFAULT_DOCKS, MARCH_DEFAULT_NAV, MARCH_SUN_POSITIONS} from './heliosMarch.js';
 
 export {FACTION_NAMES} from './factions.js';
 export const GUILD_NAMES = {
@@ -320,7 +321,7 @@ const HELIOS_WITH_SYSTEM = Object.fromEntries(Object.entries(HELIOS_LOCATIONS).m
 }]));
 
 const JUMP_POINT_POSITIONS = Object.freeze({
-    ...MARCH_GATE_POSITIONS,
+    ...SECTOR_GATE_POSITIONS,
     'pale-acheron-point': [-230000,-20000,-190000],
     'acheron-pale-point': [240000,10000,200000],
     'verge-meridian-point': [250000, 45000, 210000],
@@ -341,13 +342,13 @@ for (const route of JUMP_ROUTES) {
         jumpPointLocations[id] = {
             id,
             systemId,
-            name: route.kind === 'ungated' ? `${destinationSystem.name} Evacuation Vector` : `${destinationSystem.name} Jump Point`,
+            name: route.kind === 'ungated' ? (route.id === 'siltbank--kestrel-gap' ? `${destinationSystem.name} Evacuation Vector` : `${destinationSystem.name} Passage`) : `${destinationSystem.name} Jump Point`,
             shortName: `TO ${destinationSystem.shortName}`,
             kind: 'jump-point',
             position: JUMP_POINT_POSITIONS[id],
             radius: 460,
-            faction: systemId === 'acheron' ? 'alliance' : systemId === 'redwake' ? 'pirates'
-                : MARCH_DEFAULT_DOCKS[systemId] && systemId !== 'breakwater' ? 'independents' : 'concord',
+            faction: SYSTEMS[systemId].faction ?? (systemId === 'acheron' ? 'alliance' : systemId === 'redwake' ? 'pirates'
+                : MARCH_DEFAULT_DOCKS[systemId] && systemId !== 'breakwater' ? 'independents' : 'concord'),
             accent: systemId === 'redwake' ? '#d26759' : '#80bad0',
             secondary: '#202c38',
             description: route.kind === 'ungated' ? route.risk : (route.purpose ?? `A stabilized jump approach linking ${SYSTEMS[systemId].name} with ${destinationSystem.name}.`),
@@ -362,8 +363,8 @@ for (const route of JUMP_ROUTES) {
 }
 
 export const LOCATIONS = Object.freeze(Object.fromEntries(Object.entries({
-    ...HELIOS_WITH_SYSTEM, ...GALAXY_LOCATIONS, ...GENERIC_STATION_PORTS, ...MARCH_LOCATIONS, ...jumpPointLocations,
-}).map(([id,location])=>[id,{...location,...MARCH_VERGE_PORTS[id],
+    ...HELIOS_WITH_SYSTEM, ...GALAXY_LOCATIONS, ...GENERIC_STATION_PORTS, ...MARCH_LOCATIONS, ...jumpPointLocations, ...SECTOR_LOCATIONS,
+}).map(([id,location])=>[id,{...location,...MARCH_VERGE_PORTS[id],...SECTOR_LEGACY_METADATA[id],
     security:careerRegion(location.systemId,id),
     encounterRate:careerRegion(location.systemId,id).jumpChance,
     guildPresence:Object.freeze(Object.fromEntries((location.guilds??[]).map((guild,i)=>[guild,i===0?1:.45]))),
@@ -373,7 +374,7 @@ export const LOCATIONS = Object.freeze(Object.fromEntries(Object.entries({
 // rendered and simulated, while these anchors keep each navigation chart
 // visually distinct.
 export const SYSTEM_SUN_POSITIONS = Object.freeze({
-    ...MARCH_SUN_POSITIONS,
+    ...MARCH_SUN_POSITIONS, ...SECTOR_SUN_POSITIONS,
     acheron: [150000,160000,-850000],
     'helios-verge': [-360000, 144000, 800000],
     meridian: [620000, 110000, 690000],
@@ -383,7 +384,7 @@ export const SYSTEM_SUN_POSITIONS = Object.freeze({
 export const SUN_POSITION = SYSTEM_SUN_POSITIONS['helios-verge'];
 export const sunPositionForSystem = (systemId) => SYSTEM_SUN_POSITIONS[systemId] ?? SUN_POSITION;
 export const DEFAULT_NAV_LOCATION_BY_SYSTEM = Object.freeze({
-    ...MARCH_DEFAULT_NAV,
+    ...MARCH_DEFAULT_NAV, ...SECTOR_DEFAULT_NAV,
     acheron: 'acheron-belt',
     'helios-verge': 'shardbelt',
     meridian: 'foundry-lanes',
@@ -391,7 +392,7 @@ export const DEFAULT_NAV_LOCATION_BY_SYSTEM = Object.freeze({
     'pale-ring': 'pale-rings',
 });
 export const DEFAULT_DOCK_LOCATION_BY_SYSTEM = Object.freeze({
-    ...MARCH_DEFAULT_DOCKS,
+    ...MARCH_DEFAULT_DOCKS, ...SECTOR_DEFAULT_DOCKS,
     acheron: 'haven',
     'helios-verge': 'helix',
     meridian: 'meridian-prime',
@@ -737,7 +738,7 @@ export const LOCATION_ORDER = Object.freeze([
     'meridian-prime', 'argent', 'gatehouse-twelve', 'foundry-lanes',
     'blackglass', 'cinder', 'torchwell', 'redwake-belt',
     'nacre', 'boreal', 'shepherd', 'pale-rings',
-    ...Object.keys(GENERIC_STATION_PORTS), ...Object.keys(MARCH_LOCATIONS),
+    ...Object.keys(GENERIC_STATION_PORTS), ...Object.keys(MARCH_LOCATIONS), ...Object.keys(SECTOR_LOCATIONS),
 ]);
 export const SYSTEM_MAP_EXTENT = 256000;
 export const ROUTE_DISTANCE_SCALE = 480;
@@ -763,7 +764,7 @@ export const hyperdriveArrivalRadius = (location) => {
         return JUMP_POINT_ACTIVATION_RADIUS;
     // Station arrivals should begin outside the landing beacon ring. That
     // leaves a visible, flyable approach after the local hyperdrive drops out.
-    if (STATION_DOCKS[location.id]) return Math.max(location.radius * 1.05, location.radius + 450);
+    if (STATION_DOCKS[location.stationLayout ?? location.id]) return Math.max(location.radius * 1.05, location.radius + 450);
     // Planets are huge now: exit hyperdrive well clear of the surface so the
     // approach reads as a long glide in (and the low-res surface texture stays
     // out of close-up range). 7km above the surface.

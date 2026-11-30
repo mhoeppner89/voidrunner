@@ -695,6 +695,8 @@ const REGIONAL_FIELD_PROFILES = Object.freeze({
 const chartedFieldProfiles = {
     'asteroid-group': {count:86, flatten:.38, corridor:300, maxRock:110, landmarks:12},
     'asteroid-belt': {count:110, flatten:.23, corridor:280, maxRock:125, landmarks:8},
+    'debris-arc': {count:83, flatten:.19, corridor:265, maxRock:96, landmarks:9},
+    'orbital-debris': {count:62, flatten:.18, corridor:300, maxRock:62, landmarks:6},
     'debris-disk': {count:98, flatten:.1, corridor:220, maxRock:74, landmarks:12, rings:true},
     ring: {count:95, flatten:.06, corridor:180, maxRock:54, landmarks:6, rings:true},
     asteroid: {count:16, flatten:.49, corridor:340, maxRock:84, landmarks:3},
@@ -715,6 +717,34 @@ function forkFragments(location) {
         });
     }
     if(outer)nodes.push({...nodes[3],id:location.id+'-overhang',position:add(location.position,[35,720,155]),scale:[2.14,.54,1.18]});
+    return nodes;
+}
+// The working cuts use the same rock transforms for terrain and drawing.
+// Coordinates are relative to the charted asteroid, in ordinary flight units.
+function quarryRocks(location) {
+    const nodes=[];
+    const rock=(x,y,z,radius,scale,rotation)=>{
+        const i=nodes.length;
+        nodes.push({id:location.id+'-face-'+i,fieldId:location.id,position:add(location.position,[x,y,z]),
+            radius,scale,rotation,shape:i%4,landmark:true,velocity:[0,0,0],rotationSpeed:[0,0,0],moving:false});
+    };
+    if(location.id==='coppercut:talus'){
+        // Receding benches expose the vein without closing the canyon mouth.
+        for(const side of [-1,1])for(let row=0;row<3;row++)for(let i=-2;i<=2;i++)
+            rock(side*(620+row*200),-145+row*213,i*345,170,[1.15,.83,1.48],[.09*i,side*.11,.04*row]);
+    }else if(location.id==='slatefall:slategate'){
+        for(let i=0;i<4;i++)for(let j=-1;j<2;j++)
+            rock(-640+i*285,180+i*80,j*485,215,[1.05,.46,1.52],[.06*(i%2),.17*j,.13]);
+    }else if(location.id==='ember-drift:kiln'){
+        for(let i=0;i<12;i++){
+            if(i===2||i===3)continue;
+            const a=i*Math.PI/6;
+            rock(635*Math.cos(a),230+85*Math.sin(2*a),620*Math.sin(a),190,[1.45,.87,1.12],[.1,a,.15]);
+        }
+    }else if(location.id==='sable-cut:fang'||location.id==='sable-cut:cleft'){
+        const sign=location.id==='sable-cut:fang'?-1:1;
+        for(let i=0;i<3;i++)rock(sign*(i-1)*250,180*i-90,(i-1)*420,400,[.82,1.29,1.21],[.08,sign*.23,.15]);
+    }
     return nodes;
 }
 export const generateRegionalAsteroidField = (seed, locationId) => {
@@ -749,6 +779,12 @@ export const generateRegionalAsteroidField = (seed, locationId) => {
             const side = local[0] < 0 ? -1 : 1;
             local[0] += side * (profile.corridor + randomBetween(rng, 35, 150));
         }
+        if(location.bodyKind==='debris-arc') {
+            // A broken fan beside the working ribs. The gaps between its
+            // fingers give a tow enough room to turn a load clear.
+            const finger=index%4, t=rng(), bearing=-.92+finger*.43+(rng()-.5)*.12;
+            local=[(700+2500*t)*Math.sin(bearing),-120+(rng()-.5)*360,(700+2500*t)*Math.cos(bearing)];
+        }
         const landmark = index < profile.landmarks;
         const radius = landmark
             ? randomBetween(rng, profile.maxRock * 1.05, profile.maxRock * 1.75)
@@ -771,7 +807,35 @@ export const generateRegionalAsteroidField = (seed, locationId) => {
             landmark,
         });
     }
+    if (locationId === 'spindle:the-spindle') {
+        // The transfer aprons face opposite lobes. Kept as real rock nodes
+        // so the dark neck and the pilot's collision surface agree.
+        for (const [i, x] of [-820, 0, 805].entries()) {
+            nodes.push({
+                id:locationId+'-lobe-'+i, fieldId:locationId, position:add(location.position,[x, i===2?75:0, 0]),
+                radius:i===1?490:770, scale:i===1?[1.7,.77,.89]:[1.25,1,.98],
+                rotation:[.13*i,.21*i,-.06], shape:i, landmark:true,
+                velocity:[0,0,0],rotationSpeed:[0,0,0],moving:false,
+            });
+        }
+    }
     if (fork) nodes.push(...forkFragments(location));
+    if(location.bodyKind==='asteroid'){
+        const faces=quarryRocks(location);
+        if(faces.length){
+            // Keep loose boulders on the shoulder of the authored workface.
+            for(let i=nodes.length-1;i>=0;i--) {
+                const point=nodes[i].position;
+                if(Math.hypot(point[0]-location.position[0],point[2]-location.position[2])<1800)nodes.splice(i,1);
+            }
+            nodes.push(...faces);
+        }
+    }
+    if(location.id==='wardstone:outer-ice-shelf')nodes.push({
+        id:location.id+'-fin',fieldId:location.id,position:add(location.position,[1010,1700,855]),
+        radius:260,scale:[.33,1.92,.91],rotation:[.14,-.22,.09],shape:1,landmark:true,
+        velocity:[0,0,0],rotationSpeed:[0,0,0],moving:false,
+    });
     return nodes;
 };
 // The rendered rock is a distorted icosahedron scaled by node.scale on each

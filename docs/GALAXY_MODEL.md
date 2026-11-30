@@ -36,7 +36,7 @@ The remaining port records assign orbital, free-orbit or formation approaches. A
 
 These are NPC design envelopes. Player pad access uses the existing landing rules. Surface facilities marked for heavy traffic use an orbital transfer, such as the Azure lift or Vesper ore hopper rendezvous. Transfers are service waypoints, so they add no landable ports to Helios. Large cargo, tanker and passenger ships use exterior fixtures. The kilometre-long Concord cruiser assembles beyond Sentinel’s approach as part of an occasional fleet rotation. Unmoored Assembly uses the Concord carrier as its adaptation source, with a repurposed flight deck and new exterior service collars.
 
-The model checks that the assets and berth classes exist and that assigned ships fit the class’s length envelope. Each planned exterior fixture still needs final nozzle, wing and turning clearance checks against its in-game geometry, particularly at reused stations and converted Unmoored.
+The model checks that the assets and berth classes exist and that assigned ships fit the class’s length envelope. The active exterior fixtures use the same hull sizes in the station scene, traffic routes and clearance checks, including the converted carrier at Unmoored.
 
 ## Traffic and security
 
@@ -44,7 +44,7 @@ Rates use ten active simulation minutes. A port-to-port service lists departures
 
 An escort rule specifies the faction, formation and which departures it joins. For example, Crosswind’s port transfer runs without attached escorts inside the protected cargo approaches. The Kestrel recovery tow takes an Artemis and a Tyr on every departure. Tripoint to Cinder takes a hired wing on every supply leg, and that wing stays outside the Blackglass corridor. Patrols have separate rates, home ports, formations and airspace. Needlepoint, Farwatch, Sidereal and Longwatch have no standing patrol. Protected rendezvous and local patrol boundaries are authored separately from faction standing.
 
-Leave the larger economy on its timetable when a system is unloaded. When the pilot is present, stagger departures and stage the nearest leg that has a free compatible approach. Escorts count with their own group and the capital budget is one group at a time. The planned caps are two civilian groups in quiet scenes, four in working scenes and six in hubs, alongside one or two patrol groups. Guided Helios tutorial encounters take priority.
+Leave the larger economy on its timetable when a system is unloaded. When the pilot is present, stagger departures and stage the nearest leg that has a free compatible approach. Escorts count with their own group and the capital budget is one group at a time. The local caps are two civilian groups in quiet scenes, four in working scenes and six in hubs, alongside one or two patrol groups. Guided Helios tutorial encounters take priority.
 
 ## Material flows
 
@@ -55,6 +55,6 @@ The normal schedule pairs freight with a real buyer or working site, and return 
 - **Volatiles.** Torchline’s orbital collectors feed the High Draw harvest. Rán Fractionators haul raw volatiles to Ringflame, which supplies Coldtrap reserve tanks and the Kiln furnaces. Coldtrap sends industrial coolant to Cinder.
 - **Ore.** Talus’s fixed face and Dvergr shifts supply the Coppercut loadout. Aegir haulers take ore to Kiln, return with drills and empty hoppers, and carry finished metal from Kiln to Cinder on a distinct service.
 
-Helios March is flyable in Career. Its ports use the listed station variants, and its active schedules stage ships and escorts at the modeled approaches. Freight deliveries affect market stock and prices. The full roster continues to guide expansion into the other four sectors and the system stories.
+All five sectors are flyable in Career. Their ports use the listed station variants, and active schedules stage ships and escorts at the modeled approaches. Freight deliveries affect market stock and prices. Existing branches keep their original coordinates and save IDs. The system-specific stories remain in the universe design.
 
 Run `node tools/maintenance/verify-galaxy-model.mjs` to check the model against the current asset, location, faction and route catalogues, including landing assignments, service coverage, berth compatibility and the quantified material balances.

@@ -5,8 +5,10 @@ import { isolateBrowserProfiles } from '../helpers/browser-profiles.mjs';
 
 await isolateBrowserProfiles(import.meta.url, ['desktop', 'android', 'iphone']);
 const profile = process.env.VR_PROFILES;
+const sector = process.env.VR_SECTOR ?? 'helios-march';
+const exhaustive = profile === 'desktop' || process.env.VR_FULL === '1';
 const base = process.env.VR_BASE_URL ?? 'http://127.0.0.1:4201';
-const output = 'output/helios-march';
+const output = `output/${sector}`;
 const device = {
     desktop: { viewport: { width: 1280, height: 800 } },
     android: devices['Pixel 7 landscape'],
@@ -22,10 +24,15 @@ const browser = await (profile === 'iphone' ? webkit : chromium).launch({
     }),
 });
 const page = await browser.newPage({ ...device, reducedMotion: 'reduce' });
+const press = control => profile === 'desktop' ? control.click() : control.tap();
 const errors = [];
 page.on('pageerror', error => errors.push(error.message));
 page.on('console', message => {
     if (message.type() === 'error') console.error(profile, message.text());
+});
+page.on('requestfailed', request => {
+    if (request.resourceType() === 'script' && request.failure()?.errorText !== 'net::ERR_ABORTED')
+        console.error(profile, request.failure()?.errorText, new URL(request.url()).pathname);
 });
 page.on('response', response => {
     const { pathname } = new URL(response.url());
@@ -35,12 +42,18 @@ page.on('response', response => {
 });
 const shot = name => page.screenshot({ path: `${output}/${profile}-${name}.png` });
 page.setDefaultTimeout(90_000);
-const ready = () => page.waitForFunction(() => window.__VOID_PRIVATEER__?.getRuntime()?.flightPrepared
-    && document.querySelector('#loading-screen').classList.contains('is-hidden'), null, { timeout: 160_000 });
+const ready = async () => {
+    const result = await page.waitForFunction(() => {
+        if (window.__VOID_PRIVATEER__?.getRuntime()?.flightPrepared && document.querySelector('#loading-screen').classList.contains('is-hidden')) return 'ready';
+        const failure = document.querySelector('#title-startup-error');
+        return failure && !failure.classList.contains('is-hidden') && 'failed';
+    }, null, { timeout: 160_000 });
+    assert.equal(await result.jsonValue(), 'ready', 'Career startup returned to the title');
+};
 const current = () => page.evaluate(() => __VOID_PRIVATEER__.getRuntime().save.player.systemId);
-const galaxy = () => page.locator('#map-panel [data-map-view="galaxy"]').click();
+const galaxy = () => press(page.locator('#map-panel [data-map-view="galaxy"]'));
 const chooseSystem = async id => {
-    const button = page.locator(`#map-galaxy-view [data-map-target-id="${id}"]`);
+    const button = page.locator(`#map-galaxy-view .galaxy-map-stage [data-map-target-id="${id}"]`);
     const point = await button.evaluate(element => {
         const { x, y, width, height } = element.getBoundingClientRect();
         const center = [Math.round(x + width / 2), Math.round(y + height / 2)];
@@ -63,7 +76,8 @@ const chooseSystem = async id => {
         throw Error(id + ' did not plot from chart: ' + JSON.stringify(await page.evaluate(() => window.marchChartEvents)), { cause: error });
     }
 };
-const routeLines = page.locator('#map-galaxy-view line[data-route-id]');
+const chart = page.locator('#map-galaxy-view .galaxy-map-stage');
+const selectSector = id => press(page.locator(`[data-map-galaxy-sector="${id}"]`));
 
 try {
     await page.addInitScript(() => {
@@ -80,7 +94,7 @@ try {
     await page.evaluate(async () => {
         const runtime = __VOID_PRIVATEER__.getRuntime();
         const { LOCATIONS, hyperdriveArrivalRadius } = await import('/src/game/data.js');
-        const { MARCH_LOCATIONS } = await import('/src/game/heliosMarch.js');
+        const { JUMP_ROUTES, SYSTEMS, getRoute, planRoute } = await import('/src/game/galaxy.js');
         const { stationModelOffsetZ, stationSurfaceDistance, stationVisualSurfaceRadius } = await import('/src/game/stationTraffic.js');
         const { stationRotatePoint } = await import('/src/game/stationOrientation.js');
         const { Vector3, Quaternion } = await import('three');
@@ -106,11 +120,28 @@ try {
         redraw();
         window.marchPlaytest = {
             map() { runtime.openMap(); },
-            localDocks() {
-                return runtime.currentDockLocationIds().filter(id => MARCH_LOCATIONS[id] && player.systemId !== 'helios-verge');
+            catalogue(sector) {
+                const systems = Object.values(SYSTEMS).filter(system => system.sectorId === sector).map(system => system.id);
+                const routes = JUMP_ROUTES.filter(route => systems.includes(route.fromSystemId) || systems.includes(route.toSystemId));
+                const docks = Object.values(LOCATIONS).filter(port => systems.includes(port.systemId) && port.authoredPortId && port.dockRadius);
+                return { systems, routes, docks:docks.map(port => ({
+                    id:port.id, systemId:port.systemId, kind:port.kind, authoredPortId:port.authoredPortId,
+                })),
+                    scans:Object.values(LOCATIONS).filter(fix => routes.some(route => route.id === fix.scanRouteId))
+                        .map(fix => ({ id:fix.id, systemId:fix.systemId, routeId:fix.scanRouteId })) };
             },
-            jump(system, plotted = false) {
-                if (!plotted && !runtime.plotSystemRoute(system)) throw Error('Cannot plot ' + system);
+            plan(system) {
+                return planRoute({systemId:player.systemId}, {systemId:system}, {discoveredRouteIds:runtime.save.world.discoveredRouteIds});
+            },
+            localDocks() {
+                return runtime.currentDockLocationIds().filter(id => LOCATIONS[id].authoredPortId && player.systemId !== 'helios-verge');
+            },
+            jump(system, plotted = false, routeId) {
+                if (routeId) {
+                    const id = getRoute(routeId).endpoints[player.systemId];
+                    runtime.selectTarget('location', id, 'map');
+                    if (player.navTargetId !== id) throw Error('Cannot lock ' + id);
+                } else if (!plotted && !runtime.plotSystemRoute(system)) throw Error('Cannot plot ' + system);
                 const point = LOCATIONS[player.navTargetId];
                 if (point.destinationSystemId !== system) throw Error('Wrong gate ' + point.id + ' for ' + system);
                 const normal = runtime.jumpPointNormal(point, new Vector3());
@@ -152,7 +183,7 @@ try {
                 runtime.selectTarget('location', id, 'map');
                 let center = new Vector3(...port.position);
                 let out = new Vector3(...port.position).sub(new Vector3(...(LOCATIONS[port.surfaceHostId]?.position ?? [0, 0, 0]))).normalize();
-                let distance = 180;
+                let distance = port.surfaceHostId ? 180 : port.radius + (port.dockRadius - port.radius) / 2;
                 if (port.kind === 'station') {
                     await runtime.renderer.ensureStationModels(port.systemId, id);
                     const anchor = port.position;
@@ -171,8 +202,8 @@ try {
             async launch(id) {
                 if (!await runtime.launch() || player.dockedAt) throw Error('Launch failed from ' + id);
                 const port = LOCATIONS[id];
-                const host = LOCATIONS[port.surfaceHostId];
-                if (host) {
+                const host = LOCATIONS[port.surfaceHostId] ?? (port.kind === 'planet' ? port : undefined);
+                if (port.surfaceHostId) {
                     const outward = new Vector3(...player.position).sub(new Vector3(...host.position)).normalize();
                     const heading = forward.clone().applyQuaternion(new Quaternion(...player.rotation));
                     if (outward.dot(heading) < 0.97) throw Error('Launch points back towards ' + host.name);
@@ -192,29 +223,48 @@ try {
                 for (let i = 0; i < 24; i++) step();
                 return { scanned: runtime.save.world.scannedNodes.includes(id), routes: [...runtime.save.world.discoveredRouteIds] };
             },
-            trade() {
-                return { credits: player.credits, quantity: player.cargo.machinery ?? 0 };
+            trade(commodity = 'machinery') {
+                return { credits: player.credits, quantity: player.cargo[commodity] ?? 0 };
+            },
+            async bookmark(id) {
+                const location = LOCATIONS[id];
+                await runtime.renderer.chartedSurfacesReady;
+                if (location.kind === 'station') await runtime.renderer.ensureStationModels(location.systemId, id);
+                const focus = new Vector3(...location.position);
+                const offset = new Vector3(-.7, .32, .95).normalize().multiplyScalar(Math.max(900, location.radius * 2.55));
+                if (id === 'triskel:petrel-plumes') {
+                    const moon = LOCATIONS['triskel:petrel'];
+                    const radial = new Vector3(.20, .96, .17).normalize();
+                    focus.fromArray(moon.position).addScaledVector(radial,moon.radius*1.09);
+                    offset.set(0, -.04, 1).normalize().multiplyScalar(3600);
+                }
+                stage(focus.clone().add(offset), offset.negate().normalize());
+                redraw();
             },
         };
     });
     await page.evaluate(() => marchPlaytest.map());
     await galaxy();
-    assert.equal(await page.locator('#map-galaxy-view [data-map-target-kind="system"]').count(), 14);
-    assert.equal(await routeLines.count(), 17);
-    assert.equal(await page.locator('#map-galaxy-view line.route-ungated').count(), 0);
+    await selectSector(sector);
+    assert.equal(await chart.locator('[data-map-target-kind="system"]').count(), 10);
+    assert.equal(await chart.locator('line.route-ungated').count(), 0);
     await shot('chart');
 
-    const itinerary = profile === 'desktop'
+    if (sector === 'helios-march') await playMarch();
+    else await playSector();
+} catch (error) {
+    await shot('failure').catch(() => {});
+    throw error;
+} finally {
+    await browser.close();
+}
+
+async function playMarch() {
+    const itinerary = exhaustive
         ? ['breakwater', 'crosswind', 'horizon-drift', 'latchkey', 'crosswind', 'thalassa', 'crosswind', 'siltbank', 'dovetail',
             'needlepoint', 'crosswind', 'kestrel-gap', 'needlepoint', 'kestrel-gap']
         : ['crosswind', 'thalassa', 'crosswind', 'siltbank'];
     const results = { jumps: [], docks: [] };
-    const trade = async (kind) => {
-        await page.evaluate(() => __VOID_PRIVATEER__.getRuntime().ui.openMarketPoint('commodities'));
-        await page.locator('.commodity-card[data-commodity-id="machinery"]').click();
-        await page.locator(`[data-trade^="${kind}:machinery:"]`).first().click();
-        return page.evaluate(() => marchPlaytest.trade());
-    };
     await chooseSystem(itinerary[0]);
     const beforeTrade = await page.evaluate(() => marchPlaytest.trade());
     let bought;
@@ -227,16 +277,16 @@ try {
         visited.add(system);
         const ports = await page.evaluate(() => marchPlaytest.localDocks());
         for (const id of ports) {
-            if (profile !== 'desktop' && !['netloft-workshop', 'march-crosswind-exchange'].includes(id)) continue;
+            if (!exhaustive && !['netloft-workshop', 'march-crosswind-exchange'].includes(id)) continue;
             console.log(profile, 'dock', id);
             if (id === 'march-crosswind-exchange') results.localDriveArrival = await page.evaluate(id => marchPlaytest.localDrive(id), id);
             const landed = await page.evaluate(id => marchPlaytest.dock(id), id);
             if (id === 'march-crosswind-exchange') await shot('station');
-            if (id === 'netloft-workshop' && profile === 'desktop') {
+            if (id === 'netloft-workshop' && exhaustive) {
                 bought = await trade('buy');
                 assert.ok(bought.quantity > beforeTrade.quantity && bought.credits < beforeTrade.credits);
             }
-            if (id === 'dovetail-cooperative-plant' && profile === 'desktop') {
+            if (id === 'dovetail-cooperative-plant' && exhaustive) {
                 assert.ok(bought, 'The trade route reached Netloft first');
                 results.trade = await trade('sell');
                 assert.equal(results.trade.quantity, beforeTrade.quantity);
@@ -248,7 +298,7 @@ try {
             if (id === 'netloft-workshop') await shot('surface');
         }
     }
-    if (profile === 'desktop') {
+    if (exhaustive) {
         assert.equal(results.docks.length, 16);
         const scan = (number, approach) => page.evaluate(({ number, approach }) =>
             marchPlaytest.scan('kestrel-gap:distress-relay-' + number, approach), { number, approach });
@@ -259,8 +309,7 @@ try {
         assert.deepEqual(savedRoutes, ['siltbank--kestrel-gap']);
         await page.evaluate(() => marchPlaytest.map());
         await galaxy();
-        assert.equal(await routeLines.count(), 18);
-        assert.equal(await page.locator('#map-galaxy-view line.route-ungated').count(), 1);
+        assert.equal(await chart.locator('line.route-ungated').count(), 1);
         await shot('discovered');
         await chooseSystem('siltbank');
         results.jumps.push(await page.evaluate(() => marchPlaytest.jump('siltbank', true)));
@@ -272,9 +321,101 @@ try {
     assert.deepEqual(errors, []);
     await writeFile(`${output}/${profile}.json`, JSON.stringify(results, null, 2));
     console.log(profile, results.jumps.length, 'jumps and', results.docks.length, 'docking approaches passed');
-} catch (error) {
-    await shot('failure').catch(() => {});
-    throw error;
-} finally {
-    await browser.close();
+}
+
+async function trade(kind, commodity = 'machinery') {
+    await page.evaluate(() => __VOID_PRIVATEER__.getRuntime().ui.openMarketPoint('commodities'));
+    await press(page.locator(`.commodity-card[data-commodity-id="${commodity}"]`));
+    await press(page.locator(`[data-trade^="${kind}:${commodity}:"]`).first());
+    return page.evaluate(id => marchPlaytest.trade(id), commodity);
+}
+
+async function playSector() {
+    const { systems, routes, docks, scans } = await page.evaluate(id => marchPlaytest.catalogue(id), sector);
+    assert.equal(systems.length, 10);
+    const entry = systems[0];
+    const results = { sector, jumps: [], docks: [], discoveries: [] };
+    const docked = new Set(), covered = new Set();
+    const [supplier, buyer, commodity] = {
+        'meridian-core': ['foundry-exchange', 'stringer-freight-pier', 'machinery'],
+        'acheron-reach': ['verdant-reserve', 'unmoored-assembly', 'food'],
+        'pale-survey': ['whitewater-loadout', 'handshake-pier', 'water'],
+        'redwake-expanse': ['coppercut-quarry', 'ember-quarry', 'ore'],
+    }[sector];
+    const go = async (destination, routeId, plotted = false) => {
+        const jump = await page.evaluate(({ destination, plotted, routeId }) => marchPlaytest.jump(destination, plotted, routeId), { destination, plotted, routeId });
+        results.jumps.push(jump);
+        covered.add(jump.routeId);
+    };
+    const travel = async (destination, plotted = false) => {
+        if (await current() === destination) return;
+        const plan = await page.evaluate(system => marchPlaytest.plan(system), destination);
+        assert.ok(plan?.ok && plan.systemPath.at(-1) === destination, JSON.stringify(plan));
+        for (const [index, system] of plan.systemPath.slice(1).entries()) await go(system, undefined, plotted && index === 0);
+    };
+    const dock = async (port, action) => {
+        console.log(profile, sector, 'dock', port.id);
+        const landed = await page.evaluate(id => marchPlaytest.dock(id), port.id);
+        if (action) await action();
+        landed.clearance = await page.evaluate(id => marchPlaytest.launch(id), port.id);
+        if (!docked.has(port.id)) results.docks.push(landed);
+        docked.add(port.id);
+    };
+    await chooseSystem(entry);
+    await travel(entry, true);
+    const origin = docks.find(port => port.authoredPortId === supplier);
+    const destination = docks.find(port => port.authoredPortId === buyer);
+    assert.ok(origin && destination, JSON.stringify({supplier,buyer}));
+    await travel(origin.systemId);
+    const before = await page.evaluate(id => marchPlaytest.trade(id), commodity);
+    await dock(origin, async () => { results.bought = await trade('buy',commodity); });
+    assert.ok(results.bought.quantity > before.quantity && results.bought.credits < before.credits);
+    await travel(destination.systemId);
+    await dock(destination, async () => { results.sold = await trade('sell',commodity); await shot('trade'); });
+    assert.ok(results.sold.credits > before.credits, JSON.stringify({ before, bought:results.bought, sold:results.sold }));
+    assert.equal(results.sold.quantity, before.quantity);
+    results.profit = results.sold.credits - before.credits;
+    if (exhaustive) {
+        for (const systemId of systems) {
+            await travel(systemId);
+            for (const port of docks.filter(port => port.systemId === systemId && !docked.has(port.id))) await dock(port);
+        }
+        for (const route of routes.filter(route => route.kind === 'gate' && !covered.has(route.id))) {
+            if (covered.has(route.id)) continue;
+            const source = await current() === route.toSystemId ? route.toSystemId : route.fromSystemId;
+            const target = source === route.fromSystemId ? route.toSystemId : route.fromSystemId;
+            await travel(source);
+            console.log(profile, sector, 'gate', route.id);
+            await go(target, route.id);
+        }
+        for (const route of routes.filter(route => route.kind === 'ungated')) {
+            const fixes = scans.filter(fix => fix.routeId === route.id);
+            assert.ok(fixes.length, route.id);
+            for (const [index, fix] of fixes.entries()) {
+                await travel(fix.systemId);
+                const distant = await page.evaluate(id => marchPlaytest.scan(id,false), fix.id);
+                assert.equal(distant.scanned, false);
+                const close = await page.evaluate(id => marchPlaytest.scan(id,true), fix.id);
+                assert.equal(close.scanned, true);
+                assert.equal(close.routes.includes(route.id), index === fixes.length - 1);
+            }
+            await travel(route.fromSystemId);
+            await go(route.toSystemId, route.id);
+            results.discoveries.push(route.id);
+        }
+        assert.equal(results.docks.length, docks.length);
+        assert.ok(routes.every(route => covered.has(route.id)));
+    }
+    const sight = {
+        'meridian-core': ['serein', 'serein:serein'],
+        'acheron-reach': ['unmoored', 'unmoored-assembly'],
+        'pale-survey': ['triskel', 'triskel:petrel-plumes'],
+        'redwake-expanse': ['coppercut', 'coppercut:work-scale-run-deep-cut'],
+    }[sector];
+    await travel(sight[0]);
+    await page.evaluate(id => marchPlaytest.bookmark(id), sight[1]);
+    await shot('landmark');
+    await writeFile(`${output}/${profile}.json`, JSON.stringify(results, null, 2));
+    assert.deepEqual(errors, []);
+    console.log(profile, sector, results.jumps.length, 'jumps and', results.docks.length, 'docking approaches passed');
 }

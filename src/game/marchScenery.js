@@ -5,10 +5,34 @@ import { getTransferApproach } from './transferBerths.js';
 const surfaceColors = {
     rocky: [0x343740, 0xb18e70], 'rocky-moon': [0x423e42, 0xa49c93],
     'ice-moon': [0x657886, 0xe5eee4], 'ice-planet': [0x647e85, 0xc3dfd9],
+    temperate: [0x254d63, 0x97a57c], 'dwarf-planet': [0x5f6770,0xbabfb5],
     ocean: [0x235477, 0x8a9a76], 'gas-giant': [0x835940, 0xd9c692],
     'ice-giant': [0x547387, 0xb9d0ce], comet: [0x504b49, 0xd6d4c3],
 };
 const localColors = {
+    'redwake:carmine':[0x523f41,0xa47a69], 'ember-drift:ferrum':[0x332b2d,0xcd6843],
+    'slatefall:gable':[0x655b56,0xa7998b], 'coppercut:vitria':[0x474347,0x916453],
+    'coppercut:garnet':[0x75534b,0xc99677], 'torchline:bellows':[0x564d55,0xddc9ad],
+    'ringflame:crucible':[0x76564d,0xb99883], 'saltvault:saltern':[0x898073,0xe6dfc8],
+    'ironlock:gaol':[0x6c4540,0xb27159], 'sable-cut:pike':[0x36383c,0x797470],
+    'hushstep:hush':[0x423e43,0x948780], 'hushstep:anchor':[0x25262c,0x585358],
+    'pale-ring:cantle':[0x4f697e,0xbac4b7], 'boreal:boreal':[0x44778f,0xd5e9ec],
+    'farwatch:cowl':[0x383b42,0x787976], 'parallax:aster':[0x667485,0xbac3bc],
+    'parallax:skein':[0x8a8078,0xddd0ad], 'sidereal:merit':[0x5e7a86,0xc3c5aa],
+    'longwatch:cusp':[0x4c4750,0xa79b92], 'tripoint:confluence':[0x64646c,0xc0ae92],
+    'triskel:petrel':[0x66848f,0xd6e2df], 'triskel:brim':[0x402d2d,0xcf714b],
+    'lazaret:hemlock':[0x756257,0xcaad83], 'wardstone:hail':[0x64727c,0xc2d0cb],
+    'verdant:trellis':[0x4c6469,0xbbd4d6], 'morrow:morrow':[0x626475,0xc4a17d],
+    'vireo:vireo':[0x225472,0x92a97c], 'lumen:lumen':[0x163b63,0x648b76],
+    'keelward:hinge':[0x6a6769,0xc9b89f], 'harrowbank:range':[0x8f8c88,0xe3dfcd],
+    'braidwater:cistern':[0x334f87,0x88b8ca], 'watchfire:beacon':[0x37353d,0x94827d],
+    'unmoored:pilgrim':[0x131824,0x303744], 'unmoored:hearth':[0x393d43,0x756d69],
+    'argent:brand':[0x30252a,0xd2582d], 'anvil:callus':[0x544845,0xc7b29b],
+    'bulwark:ward':[0x455d6b,0xd1cbad], 'keelworks:tenon':[0x25252b,0xb0a79b],
+    'spindle:fallow':[0x775c4e,0xd9bd8b], 'wardline:brindle':[0x1b4354,0x707c68],
+    'wardline:vigil':[0x2b272b,0x795046], 'serein:serein':[0x806456,0xd2b294],
+    'ash-register:cauter':[0x342f36,0xbc603c], 'crownlight:crownlight':[0x20516c,0xa8ac7a],
+    'crownlight:porcelain':[0x7b7771,0xe7ddd0],
     'thalassa:gale': [0x362f32, 0x8c7766], 'thalassa:eider': [0x8a634d, 0xe2cb9f],
     'crosswind:bale': [0x816454, 0xcbb99a], 'breakwater:palisade': [0x606664, 0xe3cda8],
     'dovetail:clinker': [0x373b44, 0x6c7277], 'siltbank:siltbank': [0x383637, 0x938579],
@@ -38,21 +62,40 @@ function* reliefMap(location, width = 320) {
     const canvas=document.createElement('canvas');
     canvas.width=width;canvas.height=height;
     const context=canvas.getContext('2d'), pixels=context.createImageData(width,height);
-    const kind=location.bodyKind, giant=kind==='gas-giant'||kind==='ice-giant';
+    const kind=location.bodyKind, giant=kind==='gas-giant'||kind==='ice-giant'||kind==='rogue-giant';
     const [low,high]=(localColors[location.id]??surfaceColors[kind]??surfaceColors.rocky).map(rgb);
+    const archipelago=location.id==='crownlight:crownlight';
+    const ocean=kind==='ocean'||kind==='temperate'&&location.id!=='serein:serein';
+    const scar=location.id==='anvil:callus'||location.id==='crownlight:porcelain';
+    const salt=location.id==='serein:serein';
+    const basalt=['ash-register:cauter','argent:brand','ember-drift:ferrum','coppercut:vitria','triskel:brim'].includes(location.id);
+    const aurora=location.id==='bulwark:ward', iceCap=location.id==='wardline:brindle';
+    const dusk=location.id==='morrow:morrow', glacier=location.id==='verdant:trellis';
+    const range=location.id==='harrowbank:range', pinnedStorm=location.id==='vireo:vireo';
+    const plankton=location.id==='lumen:lumen', whitePoles=location.id==='keelward:hinge';
+    const fractures=location.id==='boreal:boreal'||location.id==='triskel:petrel';
+    const dustFront=location.id==='lazaret:hemlock', polar=location.id==='tripoint:confluence';
+    const bellows=location.id==='torchline:bellows', saltFlat=location.id==='saltvault:saltern';
+    const stripe=location.id==='hushstep:hush';
     const scars=[];
-    if(!giant&&kind!=='ocean')for(let i=0;i<20;i++){
+    if(!giant&&!ocean)for(let i=0;i<20;i++){
         const latitude=(grid[i*3]/255-.5)*Math.PI,longitude=grid[i*3+1]*Math.PI/128;
         const angularRadius=.04+grid[i*3+2]/1200;
         scars.push([Math.cos(latitude)*Math.cos(longitude),Math.sin(latitude),Math.cos(latitude)*Math.sin(longitude),1-Math.cos(angularRadius)]);
     }
+    if(range) for(let n=-3;n<=3;n++){
+        const a=n*.12+.38;
+        scars.push([Math.sin(a)*.74,Math.cos(a),Math.sin(a)*.67,.0016+.0006*(n%2)]);
+    }
     // The Black Mare lies under the two industrial approaches. Tideglass sits
     // on the rim of the dark polar hollow in Rimewall's ice.
     const basin=location.id==='siltbank:siltbank'?[.11,.94,.32,.18]:
-        location.id==='thalassa:rimewall'?[.23,.97,.06,.044]:null;
+        location.id==='thalassa:rimewall'?[.23,.97,.06,.044]:
+        location.id==='anvil:callus'?[.13,.95,.28,.051]:
+        location.id==='crownlight:porcelain'?[.59,.72,.36,.085]:null;
     const sinLon=[],cosLon=[];
     for(let x=0;x<width;x++){sinLon[x]=Math.sin(x/width*2*Math.PI);cosLon[x]=Math.cos(x/width*2*Math.PI);}
-    const cloudColor=[218,232,229];
+    const cloudColor=aurora?[107,225,173]:plankton?[101,182,212]:[218,232,229];
     for(let y=0;y<height;y++){
         const v=y/(height-1), horizontal=Math.sin(v*Math.PI), py=Math.cos(v*Math.PI);
         for(let x=0;x<width;x++){
@@ -67,9 +110,29 @@ function* reliefMap(location, width = 320) {
                 const fine=Math.sin(v*203+warp*8);
                 relief=.49+.18*bands+.055*fine+.21*(mid-.5)+.13*(grain-.5);
                 if(kind==='ice-giant')relief=.37+.55*relief+.12*horizontal;
-            }else if(kind==='ocean'){
-                relief=smooth(clamp01((relief-.53)*10));
+                if(bellows){
+                    const crest=Math.abs(py-.16*Math.sin(px*6+.46*Math.sin(pz*8))-.16*(mid-.5));
+                    cloud=.79*clamp01(1-crest/.085);
+                }
+                if(aurora){
+                    const curtain=Math.abs(py)-.89-.045*Math.sin(x/width*6*Math.PI+mid);
+                    cloud=.8*clamp01(1-Math.abs(curtain)/.038);
+                }
+            }else if(ocean){
+                if(archipelago){
+                    const belt=Math.abs(py-.38*Math.sin(x/width*4*Math.PI));
+                    relief=smooth(clamp01((mid*.55+grain*.45-.40-belt*.65)*8));
+                }else relief=smooth(clamp01((relief-.53)*10));
                 cloud=.82*smooth(clamp01((mid*.49+broad*.20+grain*.31-.59)*5.8));
+                if(pinnedStorm){
+                    const eye=Math.hypot(px-.37,pz-.26)+.06*(grain-.5);
+                    if(py>0)cloud=Math.max(cloud*smooth(clamp01((eye-.10)/.05)),.88*clamp01(1-Math.abs(eye-.19)/.09));
+                }
+                if(plankton){
+                    const flat=.48*Math.sin(x/width*4*Math.PI)+.10*(mid-.5);
+                    cloud=Math.max(cloud*.50,.60*clamp01(1-Math.abs(py-flat)/.05)*(.5+.5*grain));
+                }
+                if(iceCap)cloud=Math.max(cloud,smooth(clamp01((Math.abs(py)-.74+.06*(mid-.5))*17)));
             }else{
                 for(const [cx,cy,cz,rad] of scars){
                     const d=(1-px*cx-py*cy-pz*cz)/rad;
@@ -82,8 +145,41 @@ function* reliefMap(location, width = 320) {
                     const seam=.22*sinLon[x]+.10*cosLon[x]*sinLon[x]+.085*(mid-.5)+.035*(grain-.5);
                     cloud=.88*clamp01(1-Math.abs(py-seam)/(.029+.035*grain));
                 }
+                if(saltFlat){
+                    const seabed=clamp01((py+.76*px-.10)*4);
+                    const cracks=Math.min(Math.abs(Math.sin(px*31+mid*2)),Math.abs(Math.sin((pz*.72+py*.45)*29+broad)));
+                    cloud=.82*seabed*smooth(clamp01(cracks*4));
+                }
+                if(stripe)cloud=.76*clamp01(1-Math.abs(py-.31*px-.12*Math.sin(pz*4)-.1*(mid-.5))/.078);
+                if(fractures){
+                    const seam=Math.abs(pz-.31*px-.3*Math.sin(px*6)-.22*(mid-.5));
+                    const fork=Math.abs(pz+.42*px+.2*Math.sin(px*8)+.11*(mid-.5));
+                    relief+=.37-.52*clamp01(1-Math.min(seam,fork*1.7)/.06);
+                }
+                if(dustFront)relief+=.25*Math.sin(pz*27+px*3+.5*mid)*smooth(clamp01(py+.2));
+                if(polar)cloud=smooth(clamp01((Math.abs(py)-.68+.09*(mid-.5))*12));
+                if(glacier){
+                    const fault=.15+.45*px+.12*(broad-.5);
+                    cloud=.86*clamp01((.32-Math.abs(pz-fault))*9)*clamp01((py-.09)*4);
+                }
+                if(whitePoles)cloud=.9*smooth(clamp01((Math.abs(py)-.78+.08*(mid-.5))*13));
+                if(dusk){
+                    const day=px*.70-pz*.71;
+                    relief+=.14*clamp01((day+.12)*4);
+                    cloud=.68*smooth(clamp01((-day+.12*(mid-.5))*3));
+                }
+                if(salt){
+                    const distance=(1-(px*.19+py*.98+pz*.055))/.066;
+                    cloud=Math.max(cloud,.96*(1-smooth(clamp01((distance-.74-.12*(mid-.5))/.26))));
+                }
+                if(basalt){
+                    const molten=smooth(clamp01((mid*.7+broad*.3-.44)*7));
+                    const sunFace=(location.id==='argent:brand'||location.id==='ember-drift:ferrum')?clamp01(.48+px*.46+pz*.34):1;
+                    relief=.16+.8*molten*sunFace+.12*(grain-.5);
+                }
                 if(basin){
                     const d=(1-px*basin[0]-py*basin[1]-pz*basin[2])/basin[3];
+                    if(scar)relief+=.21*(1-smooth(clamp01(d/.75)))+.18*Math.max(0,Math.cos(d*19))*(1-smooth(clamp01(d)));
                     relief+=.43*Math.max(0,1-Math.abs(d-.89)*4)-.48*(1-smooth(clamp01((d-.48)/.36)));
                 }
             }
@@ -99,9 +195,39 @@ function* reliefMap(location, width = 320) {
     return map;
 }
 
+// Backlit ice sheets bend along Petrel's fracture. They are optical dust,
+// so targeting and avoidance still see the actual ice moon underneath.
+function petrelPlumes(radius) {
+    const group=new THREE.Group();
+    const normal=new THREE.Vector3(.20,.96,.17).normalize();
+    group.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),normal);
+    group.position.copy(normal).multiplyScalar(radius*.991);
+    const material=new THREE.ShaderMaterial({
+        transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,
+        vertexShader:'varying vec2 plumeUv; void main(){plumeUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+        fragmentShader:`varying vec2 plumeUv;
+            void main(){float u=plumeUv.x,v=plumeUv.y;
+                float strand=.50+.50*pow(abs(sin(u*37.+v*1.6)),2.);
+                float a=.48*strand*sin(u*3.14159)*(1.-smoothstep(.1,1.,v));
+                gl_FragColor=vec4(.59,.82,.94,a);}`,
+    });
+    for(let sheet=0;sheet<3;sheet++){
+        const geo=new THREE.PlaneGeometry(1,1,32,6),p=geo.attributes.position,uv=geo.attributes.uv;
+        for(let i=0;i<p.count;i++){
+            const u=uv.getX(i),v=uv.getY(i),line=u-.5;
+            p.setXYZ(i,(line*.37+.11*(sheet-1))*radius,
+                radius*(v*(.12+.16*Math.sin(u*Math.PI))-.018*line*line),
+                radius*(.05*Math.sin(u*5+sheet)+.05*sheet+.09*v*v));
+        }
+        geo.computeBoundingSphere();
+        const ice=new THREE.Mesh(geo,material);ice.raycast=()=>{};group.add(ice);
+    }
+    group.name='Petrel ice curtains';return group;
+}
 export function createChartedBody(location) {
     const material = new THREE.MeshStandardMaterial({color:location.accent, roughness:location.bodyKind==='ocean'?.52:.95, fog:false});
     const body = new THREE.Mesh(new THREE.SphereGeometry(location.radius,64,40),material);
+    if(location.id==='triskel:petrel')body.add(petrelPlumes(location.radius));
     body.name = location.name;
     return body;
 }
@@ -120,23 +246,37 @@ export function* prepareChartedSurface(body,location,shouldCancel) {
     body.material.needsUpdate=true;
 }
 
-export function createRingPlane(host, field) {
+export function createRingPlane(host, field, sunPosition) {
     const outer = field.ringOuterRadius ?? host.radius*2.2;
     const inner = host.radius*1.24, radialSteps=84;
     const geometry=new THREE.RingGeometry(inner,outer,128,radialSteps), colors=[];
     const p=geometry.attributes.position;
+    const spoke=new THREE.Vector3().fromArray(field.position).sub(new THREE.Vector3().fromArray(host.position)).normalize();
+    const normal=new THREE.Vector3(0,1,0).addScaledVector(spoke,-spoke.y).normalize();
+    const orientation=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1),normal);
+    const sunward=sunPosition&&new THREE.Vector3(...sunPosition).sub(new THREE.Vector3(...host.position)).normalize();
+    const shadow=sunward&&(host.id==='ringflame:crucible'||host.id==='pale-ring:cantle');
+    const point=new THREE.Vector3(), red=host.id==='ringflame:crucible';
     for(let i=0;i<p.count;i++){
         const u=(Math.hypot(p.getX(i),p.getY(i))-inner)/(outer-inner);
         const bright=.77+.11*Math.sin(u*46)+.09*Math.sin(u*123);
-        const gap=u>.61&&u<.655?.20:1;
-        colors.push(bright*gap,bright*.87*gap,bright*.7*gap);
+        const gap=field.id==='braidwater:the-braids'
+            ? (.49+.39*Math.cos(u*2*Math.PI)) : u>.61&&u<.655?.20:1;
+        let illuminated=bright*gap;
+        if(shadow){
+            point.fromBufferAttribute(p,i).applyQuaternion(orientation);
+            const along=point.dot(sunward);
+            if(along<0){
+                const across=Math.sqrt(Math.max(0,point.lengthSq()-along*along))/host.radius;
+                illuminated*=.23+.77*smooth(clamp01((across-.88)/.22));
+            }
+        }
+        colors.push(illuminated,illuminated*(red?.66:.87),illuminated*(red?.49:.7));
     }
     geometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
     const ring=new THREE.Mesh(geometry,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.68,side:THREE.DoubleSide,depthWrite:false,fog:false}));
     // Keep the navigable arc in the ring plane.
-    const spoke=new THREE.Vector3().fromArray(field.position).sub(new THREE.Vector3().fromArray(host.position)).normalize();
-    const normal=new THREE.Vector3(0,1,0).addScaledVector(spoke,-spoke.y).normalize();
-    ring.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),normal);
+    ring.quaternion.copy(orientation);
     ring.name=field.name;ring.raycast=()=>{};
     return ring;
 }

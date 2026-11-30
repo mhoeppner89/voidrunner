@@ -14,7 +14,7 @@ import { recordSortieCredit, recordSortieMission } from './careerMetrics.js';
 export function contractRegionDanger(originId, destinationId) {
     const origin=LOCATIONS[originId], destination=LOCATIONS[destinationId];
     if (!origin || !destination) return 0;
-    const route=planRoute(origin.systemId,destination.systemId);
+    const route=planRoute({systemId:origin.systemId},{systemId:destination.systemId});
     return Math.max(origin.security.danger,destination.security.danger,
         ...(route?.systemPath ?? []).map(id => SYSTEMS[id].security.danger));
 }

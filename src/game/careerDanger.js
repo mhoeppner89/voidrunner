@@ -2,6 +2,14 @@
 const SYSTEM_DANGER = Object.freeze({
     'helios-verge': .18, thalassa: .22, crosswind: .18, needlepoint: .43, breakwater: .12,
     dovetail: .34, siltbank: .28, 'horizon-drift': .21, 'kestrel-gap': .56, latchkey: .30,
+    argent:.25, anvil:.20, bulwark:.10, keelworks:.28, spindle:.32, wardline:.28,
+    serein:.16, 'ash-register':.41, crownlight:.15,
+    verdant:.27, morrow:.32, vireo:.37, lumen:.28, keelward:.55, harrowbank:.46,
+    braidwater:.31, watchfire:.57, unmoored:.62,
+    boreal:.55, farwatch:.66, parallax:.44, sidereal:.60, longwatch:.73,
+    tripoint:.46, triskel:.57, lazaret:.52, wardstone:.38,
+    'ember-drift':.82, slatefall:.78, coppercut:.80, torchline:.72, ringflame:.75,
+    saltvault:.88, ironlock:.92, 'sable-cut':.94, hushstep:.68,
     meridian: .26, acheron: .48, 'pale-ring': .65, redwake: .88,
 });
 const LOCATION_DANGER = Object.freeze({

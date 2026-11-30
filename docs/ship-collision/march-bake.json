@@ -18,6 +18,114 @@
     ]
   },
   {
+    "variant": "dvergr",
+    "path": "assets/models/ships/dvergr.glb",
+    "sha256": "a841ffde0bde96abfbe1be985ba0a02d271723ffe9efb5f59cbc39992da807bc",
+    "triangles": 19180,
+    "vertices": 10875,
+    "boxes": 1572,
+    "grid": [
+      77,
+      49,
+      128
+    ],
+    "extent": [
+      14.58006763458252,
+      13.253628730773926,
+      24.5
+    ]
+  },
+  {
+    "variant": "hermod",
+    "path": "assets/models/ships/hermod.glb",
+    "sha256": "77211aec77013eb34ccfbd141787cd1bf5b6e0c1c6051aa7487105f7b64bcd37",
+    "triangles": 5596,
+    "vertices": 6052,
+    "boxes": 986,
+    "grid": [
+      122,
+      48,
+      128
+    ],
+    "extent": [
+      7.62000036239624,
+      2.36299991607666,
+      8
+    ]
+  },
+  {
+    "variant": "portunus",
+    "path": "assets/models/ships/portunus.glb",
+    "sha256": "cf1f4eea8b7a59981b38ccc32683ea0eb8f578d29da547080ddd39e0a45e000c",
+    "triangles": 8952,
+    "vertices": 5008,
+    "boxes": 1084,
+    "grid": [
+      73,
+      48,
+      128
+    ],
+    "extent": [
+      30.32500457763672,
+      16.3004207611084,
+      53.000003814697266
+    ]
+  },
+  {
+    "variant": "khepri",
+    "path": "assets/models/ships/khepri.glb",
+    "sha256": "8bd1712bdb59ede55b0ec5d86592fb2c88edead766c1c9e04c2abf538d2f8e19",
+    "triangles": 17784,
+    "vertices": 10042,
+    "boxes": 1942,
+    "grid": [
+      96,
+      48,
+      128
+    ],
+    "extent": [
+      14.21923542022705,
+      7.274072647094727,
+      19.000001907348633
+    ]
+  },
+  {
+    "variant": "theia",
+    "path": "assets/models/ships/theia.glb",
+    "sha256": "a1f0a24b637e68743cce39ad99861e9e34a28358295747bc7dbf7b08f74a7f08",
+    "triangles": 19168,
+    "vertices": 21286,
+    "boxes": 652,
+    "grid": [
+      48,
+      48,
+      128
+    ],
+    "extent": [
+      18.729799270629883,
+      13.646440505981445,
+      66
+    ]
+  },
+  {
+    "variant": "ran",
+    "path": "assets/models/ships/ran.glb",
+    "sha256": "2d40723854bca5d85b09fd0224372efe12d55b79a81406cce0bfe630f287be7d",
+    "triangles": 13040,
+    "vertices": 6972,
+    "boxes": 1377,
+    "grid": [
+      51,
+      48,
+      128
+    ],
+    "extent": [
+      30.050188064575195,
+      14.920000076293945,
+      76
+    ]
+  },
+  {
     "variant": "daedalus",
     "path": "assets/models/ships/daedalus.glb",
     "sha256": "145ebb1e8d0d3028793556bcb99bc0ac44cb3ab1ba16daded63361d566a271bb",
@@ -36,57 +144,75 @@
     ]
   },
   {
-    "variant": "daedalus-alpha",
-    "path": "assets/models/ships/daedalus-alpha.glb",
-    "sha256": "11926199ae71123b49f3422eb087d07f83124f63720f5309c6bb862575642a85",
-    "triangles": 16180,
-    "vertices": 9133,
-    "boxes": 1049,
+    "variant": "aegir-alpha",
+    "path": "assets/models/ships/aegir-alpha.glb",
+    "sha256": "ecc4c05c0066e8fe1aeb21cba827d213629c4843ec537e15e3a27600bec49cbc",
+    "triangles": 12788,
+    "vertices": 7160,
+    "boxes": 1070,
     "grid": [
-      59,
+      63,
       48,
       128
     ],
     "extent": [
-      17.333410263061523,
-      14.653351783752441,
-      38
+      31.199996948242188,
+      21.825000762939453,
+      64
     ]
   },
   {
-    "variant": "daedalus-beta",
-    "path": "assets/models/ships/daedalus-beta.glb",
-    "sha256": "8c7caeb03986eaa5e306a089ebde23d00f15c1433cd81509e87d485aaef8c1ff",
-    "triangles": 23276,
-    "vertices": 12803,
-    "boxes": 1315,
+    "variant": "aegir-beta",
+    "path": "assets/models/ships/aegir-beta.glb",
+    "sha256": "5712a3ebbdbc7907ca07c58f4355eb9c94c8f8841d7d0112956e6a376464e0af",
+    "triangles": 21952,
+    "vertices": 11564,
+    "boxes": 1934,
     "grid": [
-      70,
-      56,
+      48,
+      48,
       128
     ],
     "extent": [
-      21.047691345214844,
-      19.123132705688477,
-      31.000001907348633
+      22.57102394104004,
+      29.799999237060547,
+      98
     ]
   },
   {
-    "variant": "dvergr",
-    "path": "assets/models/ships/dvergr.glb",
-    "sha256": "a841ffde0bde96abfbe1be985ba0a02d271723ffe9efb5f59cbc39992da807bc",
-    "triangles": 19180,
-    "vertices": 10875,
-    "boxes": 1572,
+    "variant": "dvergr-alpha",
+    "path": "assets/models/ships/dvergr-alpha.glb",
+    "sha256": "9d91bc53c82773453685404f446211fa85b16bccffe89bd793ae7d03f81b01d5",
+    "triangles": 15324,
+    "vertices": 8550,
+    "boxes": 1197,
     "grid": [
-      77,
-      49,
+      48,
+      48,
       128
     ],
     "extent": [
-      14.58006763458252,
-      13.253628730773926,
-      24.5
+      10.317582130432129,
+      12.791147232055664,
+      31
+    ]
+  },
+  {
+    "variant": "dvergr-beta",
+    "path": "assets/models/ships/dvergr-beta.glb",
+    "sha256": "b317169c2bd966cc40802f96dab7fa9622ba1f11cba6893da7ca7a7c2fef8201",
+    "triangles": 18812,
+    "vertices": 10548,
+    "boxes": 2262,
+    "grid": [
+      104,
+      55,
+      128
+    ],
+    "extent": [
+      18.58744239807129,
+      13.724575996398926,
+      23.000001907348633
     ]
   },
   {
@@ -126,42 +252,6 @@
     ]
   },
   {
-    "variant": "khepri",
-    "path": "assets/models/ships/khepri.glb",
-    "sha256": "8bd1712bdb59ede55b0ec5d86592fb2c88edead766c1c9e04c2abf538d2f8e19",
-    "triangles": 17784,
-    "vertices": 10042,
-    "boxes": 1942,
-    "grid": [
-      96,
-      48,
-      128
-    ],
-    "extent": [
-      14.21923542022705,
-      7.274072647094727,
-      19.000001907348633
-    ]
-  },
-  {
-    "variant": "khepri-alpha",
-    "path": "assets/models/ships/khepri-alpha.glb",
-    "sha256": "60bda38f44b5d58c9e48a8b1c99f37d2137f5527ecb85e0241c31f0da80107ce",
-    "triangles": 14508,
-    "vertices": 8130,
-    "boxes": 1588,
-    "grid": [
-      120,
-      54,
-      128
-    ],
-    "extent": [
-      16.30253791809082,
-      7.902091979980469,
-      17.5
-    ]
-  },
-  {
     "variant": "portunus-alpha",
     "path": "assets/models/ships/portunus-alpha.glb",
     "sha256": "5716d2311fe84abb07a3752a5509ccd270602c957d084996e9e6333425f6f16e",
@@ -198,21 +288,39 @@
     ]
   },
   {
-    "variant": "ran-alpha",
-    "path": "assets/models/ships/ran-alpha.glb",
-    "sha256": "3b6f6c4a95149db494a4e4dfccfcc2abdcd998d75fffed57222ffa7bbe004e7a",
-    "triangles": 14280,
-    "vertices": 7666,
-    "boxes": 2675,
+    "variant": "khepri-alpha",
+    "path": "assets/models/ships/khepri-alpha.glb",
+    "sha256": "60bda38f44b5d58c9e48a8b1c99f37d2137f5527ecb85e0241c31f0da80107ce",
+    "triangles": 14508,
+    "vertices": 8130,
+    "boxes": 1588,
     "grid": [
-      79,
-      48,
+      120,
+      54,
       128
     ],
     "extent": [
-      36.83000183105469,
-      19.306421279907227,
-      60.000003814697266
+      16.30253791809082,
+      7.902091979980469,
+      17.5
+    ]
+  },
+  {
+    "variant": "khepri-beta",
+    "path": "assets/models/ships/khepri-beta.glb",
+    "sha256": "5bf1d4e22dba9076f869c4a3d7e71bfcbfcbb8c493c7290c2f25932fe923956c",
+    "triangles": 17448,
+    "vertices": 9751,
+    "boxes": 2755,
+    "grid": [
+      79,
+      76,
+      128
+    ],
+    "extent": [
+      13.125452041625977,
+      19.434558868408203,
+      21.500001907348633
     ]
   },
   {
@@ -231,6 +339,96 @@
       24.53000259399414,
       10.25628662109375,
       48
+    ]
+  },
+  {
+    "variant": "theia-beta",
+    "path": "assets/models/ships/theia-beta.glb",
+    "sha256": "b1d3639718b5bcb114ced5101aa78ec46ecad7a70f9b7632d1328c75eadc6aa3",
+    "triangles": 23129,
+    "vertices": 23635,
+    "boxes": 872,
+    "grid": [
+      48,
+      48,
+      128
+    ],
+    "extent": [
+      15.65000057220459,
+      17.490436553955078,
+      82
+    ]
+  },
+  {
+    "variant": "ran-alpha",
+    "path": "assets/models/ships/ran-alpha.glb",
+    "sha256": "3b6f6c4a95149db494a4e4dfccfcc2abdcd998d75fffed57222ffa7bbe004e7a",
+    "triangles": 14280,
+    "vertices": 7666,
+    "boxes": 2675,
+    "grid": [
+      79,
+      48,
+      128
+    ],
+    "extent": [
+      36.83000183105469,
+      19.306421279907227,
+      60.000003814697266
+    ]
+  },
+  {
+    "variant": "ran-beta",
+    "path": "assets/models/ships/ran-beta.glb",
+    "sha256": "91f6de2fd8f22b301fa7e946249ece58b99c709a681490769cf4dc7102290562",
+    "triangles": 24348,
+    "vertices": 13036,
+    "boxes": 1033,
+    "grid": [
+      48,
+      48,
+      128
+    ],
+    "extent": [
+      23.983776092529297,
+      39.2125358581543,
+      88
+    ]
+  },
+  {
+    "variant": "daedalus-alpha",
+    "path": "assets/models/ships/daedalus-alpha.glb",
+    "sha256": "11926199ae71123b49f3422eb087d07f83124f63720f5309c6bb862575642a85",
+    "triangles": 16180,
+    "vertices": 9133,
+    "boxes": 1049,
+    "grid": [
+      59,
+      48,
+      128
+    ],
+    "extent": [
+      17.333410263061523,
+      14.653351783752441,
+      38
+    ]
+  },
+  {
+    "variant": "daedalus-beta",
+    "path": "assets/models/ships/daedalus-beta.glb",
+    "sha256": "8c7caeb03986eaa5e306a089ebde23d00f15c1433cd81509e87d485aaef8c1ff",
+    "triangles": 23276,
+    "vertices": 12803,
+    "boxes": 1315,
+    "grid": [
+      70,
+      56,
+      128
+    ],
+    "extent": [
+      21.047691345214844,
+      19.123132705688477,
+      31.000001907348633
     ]
   }
 ]

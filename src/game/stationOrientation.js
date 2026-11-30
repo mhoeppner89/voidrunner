@@ -1,19 +1,21 @@
 import { STATION_TEMPLATES,stationModelId } from './stationTemplates.js';
+import { SECTOR_LOCATIONS } from './sectorLocations.js';
 import { MARCH_LOCATIONS } from './heliosMarch.js';
 
 // Authored station front is +Z in the runtime. Yaw faces the populated part
 // of each system, with level decks; shared by geometry, berths and films.
-const marchHeadings = {};
-for (const port of Object.values(MARCH_LOCATIONS)) {
-    const host = MARCH_LOCATIONS[port.placement?.anchorId];
+const portHeadings = {};
+const authored = {...MARCH_LOCATIONS, ...SECTOR_LOCATIONS};
+for (const port of Object.values(authored)) {
+    const host = authored[port.placement?.anchorId];
     if (port.kind !== 'station' || !host) continue;
     // Face the exterior approach away from the planet or rock formation.
-    const outward=STATION_TEMPLATES[stationModelId(port)].bays[0].outward;
+    const outward=STATION_TEMPLATES[stationModelId(port)]?.bays[0].outward ?? [0,0,1];
     const approach=Math.atan2(port.position[0]-host.position[0],port.position[2]-host.position[2]);
-    marchHeadings[port.id] = (approach - Math.atan2(outward[0],outward[2])) * 180 / Math.PI;
+    portHeadings[port.id] = (approach - Math.atan2(outward[0],outward[2])) * 180 / Math.PI;
 }
 export const STATION_YAW_DEGREES = Object.freeze({
-    ...marchHeadings,
+    ...portHeadings,
     helix:355, rook:203, haven:129, 'league-yard':253, cinderfall:325,
     cairn:135, argent:214, 'gatehouse-twelve':54, blackglass:88,
     cinder:320, torchwell:229, nacre:317, shepherd:172,

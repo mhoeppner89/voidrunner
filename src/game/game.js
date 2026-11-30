@@ -75,7 +75,7 @@ import { FrameBudget, flightFrameRate } from './frameBudget.js';
 import { COMMODITIES, CONCORD_CAPITAL_CLASSES, DEFAULT_NAV_LOCATION_BY_SYSTEM, DOCK_LOCATION_IDS, EQUIPMENT, GUILD_RANK_NAMES, LOCATIONS, MARKET_LOCATION_IDS, SHIPS, activityLocationIdsForSystem, displaySpeed, dockLocationIdsForSystem, hyperdriveArrivalRadius, locationInstanceRadius, navLocationIdsForSystem, sectorEncounterChance, spawnClearance } from './data.js';
 import { marchSiteObstacles } from './marchSiteFixtures.js';
 import { MARCH_HULLS } from './marchTrafficData.js';
-import { marchTrafficSystem, settleUnloadedMarchFreight, stageMarchTraffic } from './marchTraffic.js';
+import { cancelScheduledSailing, checkpointSailingCargo, marchTrafficSystem, settleUnloadedMarchFreight, stageMarchTraffic } from './marchTraffic.js';
 import { SYSTEMS, routeAvailable, getRoute, hasSystem, jumpPiracyRisk, planRoute } from './galaxy.js';
 import {careerRegion,encounterDelay,careerGroupSize,careerPilotTier,careerCombatHull,portPoliceStrength} from './careerDanger.js';
 import { buyCommodity, cargoCapacity, cargoFree, cargoMass, denPrice, recordMarketVisit, refreshAllPrices, sellCommodity, SYNDICATE_DEN_FAVOR, tickEconomy } from './economy.js';
@@ -1691,7 +1691,7 @@ export class GameSession {
                 this.applyTarget({ kind: 'location', id: destinationId, position: destination.position, name: destination.name });
             return true;
         }
-        const route = planRoute(this.save.player.systemId, destinationId, {discoveredRouteIds:this.save.world.discoveredRouteIds});
+        const route = planRoute({systemId:this.save.player.systemId}, destinationId, {discoveredRouteIds:this.save.world.discoveredRouteIds});
         if (!route?.ok || !route.nextJumpPointId)
             return false;
         this.save.world.plannedSystemId = destination.systemId;
@@ -6549,14 +6549,17 @@ export class GameSession {
         if (target.kind === 'location') {
             const routeId = LOCATIONS[target.id]?.scanRouteId;
             if (routeId && !this.arena && !this.save.world.scannedNodes.includes(target.id)) {
+                const route = getRoute(routeId);
+                if (!route || (routeId === 'helios-verge--keelward' && !tutorialGateOpen(this.save))) return;
                 if (this.surfaceDistance(vec(this.save.player.position),target) > this.playerStats().scanRange) return;
                 this.save.world.scannedNodes.push(target.id);
                 const relays = this.currentNavLocationIds().filter(id => LOCATIONS[id].scanRouteId === routeId);
                 const known = this.save.world.discoveredRouteIds ??= [];
                 if (!known.includes(routeId) && relays.length && relays.every(id => this.save.world.scannedNodes.includes(id))) {
                     known.push(routeId);
-                    this.ui.pushSensor(t('DISTRESS RELAYS FIXED · SILTBANK PASSAGE CHARTED'), 'success', 6500);
-                } else this.ui.pushSensor(t('RELAY SCANNED · LOCATE THE SECOND DISTRESS RELAY'), 'info', 5000);
+                    const other = route.fromSystemId === this.save.player.systemId ? route.toSystemId : route.fromSystemId;
+                    this.ui.pushSensor(t('PASSAGE CHARTED · {system}', {system:SYSTEMS[other].name.toUpperCase()}), 'success', 6500);
+                } else this.ui.pushSensor(t('FIX RECORDED · {done}/{total}', {done:relays.filter(id => this.save.world.scannedNodes.includes(id)).length,total:relays.length}), 'info', 5000);
                 this.persistSave();
             }
             // Distance for a locked POI now lives on the target monitor heading;
@@ -6894,7 +6897,7 @@ export class GameSession {
             return undefined;
         if (destination.systemId === this.save.player.systemId)
             return { kind: 'location', id: destination.id, position: destination.position, name: destination.name };
-        const plan = planRoute(this.save.player.systemId, destinationId, {discoveredRouteIds:this.save.world.discoveredRouteIds});
+        const plan = planRoute({systemId:this.save.player.systemId}, destinationId, {discoveredRouteIds:this.save.world.discoveredRouteIds});
         const jumpPoint = LOCATIONS[plan?.nextJumpPointId];
         if (!plan?.ok || !jumpPoint)
             return undefined;
@@ -6909,7 +6912,7 @@ export class GameSession {
     plotSystemRoute(systemId, destinationId = null) {
         if (!hasSystem(systemId))
             return false;
-        const plan = planRoute(this.save.player.systemId, destinationId ?? systemId, {discoveredRouteIds:this.save.world.discoveredRouteIds});
+        const plan = planRoute({systemId:this.save.player.systemId}, destinationId ?? {systemId}, {discoveredRouteIds:this.save.world.discoveredRouteIds});
         if (!plan?.ok)
             return false;
         this.save.world.plannedSystemId = systemId;
@@ -7473,7 +7476,7 @@ export class GameSession {
         const plannedSystemId = this.save.world.plannedSystemId;
         const plannedDestinationId = this.save.world.plannedDestinationId;
         const onward = plannedSystemId && plannedSystemId !== player.systemId
-            ? planRoute(player.systemId, plannedDestinationId ?? plannedSystemId, {discoveredRouteIds:this.save.world.discoveredRouteIds})
+            ? planRoute({systemId:player.systemId}, plannedDestinationId ?? {systemId:plannedSystemId}, {discoveredRouteIds:this.save.world.discoveredRouteIds})
             : null;
         const localDestination = plannedDestinationId && LOCATIONS[plannedDestinationId]?.systemId === player.systemId
             ? plannedDestinationId
@@ -7520,7 +7523,7 @@ export class GameSession {
         return true;
     }
     debugJumpToSystem(systemId) {
-        const plan = planRoute(this.save.player.systemId, systemId, {discoveredRouteIds:this.save.world.discoveredRouteIds});
+        const plan = planRoute({systemId:this.save.player.systemId}, {systemId}, {discoveredRouteIds:this.save.world.discoveredRouteIds});
         const point = LOCATIONS[plan?.nextJumpPointId];
         if (!plan?.ok || !point)
             return false;
@@ -8345,7 +8348,7 @@ export class GameSession {
     // market is available, so the caller falls back to a plain greet.
     marketBanterLine(ship) {
         const service = ship.schedule;
-        if (service?.manifest?.length && service.phase !== 'transfer' && !(service.incoming && service.phase === 'depart' && !service.returnTo)) {
+        if (service?.manifest?.length && service.phase !== 'transfer' && !(service.terminal && service.phase === 'depart' && !service.returnTo)) {
             const item = service.manifest[0], destination = LOCATIONS[service.destinationId];
             const cargo = item.manifest ?? COMMODITIES[item.commodityId]?.name;
             if (cargo && destination) return t('We have {cargo} for {port}.', {cargo:t(cargo), port:destination.name});
@@ -8982,7 +8985,7 @@ export class GameSession {
     // readout once the ship is scanned (see buildHudModel). Trade and smuggle
     // legs name the ports so the hierarchy reads in-game.
     shipRoleLabel(ship) {
-        if (ship.schedule && MARCH_HULLS[ship.variant]) return MARCH_HULLS[ship.variant].name;
+        if (ship.schedule?.hullId) return MARCH_HULLS[ship.schedule.hullId].name;
         return t(ship.guild==='bounty'&&ship.faction==='independents'?'BOUNTY HUNTER':ship.capitalClass ? ship.capitalClass.toUpperCase() : ship.role.toUpperCase());
     }
     shipTaskLabel(ship) {
@@ -10074,7 +10077,7 @@ export class GameSession {
             tupleInto(ship.velocity, velocity);
             return;
         }
-        if (ship.stationQueue && ['trade','smuggle'].includes(ship.task?.kind)) {
+        if (ship.stationQueue && (['trade','smuggle'].includes(ship.task?.kind) || ship.schedule?.phase === 'approach')) {
             velocity.multiplyScalar(Math.exp(-3 * dt));
             position.addScaledVector(velocity,dt);
             tupleInto(ship.position,position);tupleInto(ship.velocity,velocity);
@@ -11307,6 +11310,7 @@ export class GameSession {
     surrenderShip(ship, options = {}) {
         if(this.arena)return;
         if (this.lostTargetId === ship.id) this.lostTargetId = undefined;
+        cancelScheduledSailing(this,ship);
         ship.surrendered = true;
         ship.hostile = false;
         ship.fleeing = false;
@@ -11800,6 +11804,7 @@ export class GameSession {
             if (quest && ['raider-standoff','defeat-raider'].includes(quest.stepId)) quest.flags.firstRaiderKilledAfterSurrender=true;
         }
         this.cancelPendingMug(ship);
+        cancelScheduledSailing(this,ship);
         ship.hull = 0;
         if(ship.launchOwner)carrierFighterDestroyed(this,ship);
         if(ship.variant==='caravan'&&ship.droneFleet){
@@ -12480,11 +12485,14 @@ export class GameSession {
     // re-routes them by role once they arrive, so the lanes stay in motion
     // without any per-ship scripting. Ships are tagged so each station keeps
     // its own budget, and they despawn naturally when the player leaves.
-    updateStationTraffic() {
+    updateStationTraffic(legacyOnly = false) {
         if(this.activeFrigateEncounterNearby())return;
+        this.stationTrafficVisits ??= new Map();
+        this.stationTrafficCounter ??= 0;
         const player = vec(this.save.player.position);
         for (const id of this.currentDockLocationIds()) {
             const location = LOCATIONS[id];
+            if (legacyOnly && location.authoredPortId) continue;
             const clearance = location.dockRadius ?? location.radius ?? 0;
             // "Near" means within STATION_TRAFFIC_RANGE of the dock's approach
             // sphere (not the planet centre), so the lanes fill around planets
@@ -12671,16 +12679,19 @@ export class GameSession {
     }
     spawnInitialTraffic() {
         if(restoreFrigateEncounter(this,ENCOUNTER_LOCK_RADIUS))return;
-        const systemId = this.save.player.systemId;
-        if (!this.arena && !isTutorialGuided(this.save) && marchTrafficSystem(systemId)) {
+        const {systemId,dockedAt,lastDockedAt,position} = this.save.player;
+        const lastPort = LOCATIONS[dockedAt ?? lastDockedAt];
+        // A branch retained in its old system keeps its seeded local convoy.
+        const atLegacyPort = lastPort?.systemId === systemId && !lastPort.authoredPortId
+            && tupleDistanceSq(position,lastPort.position) <= ((lastPort.dockRadius ?? lastPort.radius) + STATION_TRAFFIC_RANGE) ** 2;
+        if (!this.arena && !isTutorialGuided(this.save) && marchTrafficSystem(systemId) && !atLegacyPort) {
             stageMarchTraffic(this);
             return;
         }
         const rng = seededRandom(`${this.save.world.seed}:initial-traffic:${systemId}:${Math.floor(this.save.world.time / 60)}`);
         const docks = this.currentDockLocationIds();
         const activities = this.currentActivityLocationIds();
-        const savedDock = this.save.player.dockedAt ?? this.save.player.lastDockedAt;
-        const dockId = LOCATIONS[savedDock]?.systemId === systemId ? savedDock : docks[0];
+        const dockId = lastPort?.systemId === systemId ? lastPort.id : docks[0];
         const around = (location) => {
             const direction = new THREE.Vector3(rng() - 0.5, (rng() - 0.5) * 0.5, rng() - 0.5).normalize();
             return tuple(vec(location.position).clone().addScaledVector(direction, spawnClearance(location) + randomBetween(rng, 60, 260)));
@@ -12945,11 +12956,12 @@ export class GameSession {
     // Traffic generation replays an entry at the same system and authored spawn
     // coordinates after a reload. Only damaged or claimed hulls need a record.
     checkpointCorvette(ship) {
+        if (ship.schedule) checkpointSailingCargo(this,ship);
         const key = ship.capitalSpawnKey;
-        if (!key || this.arena) return;
+        if (!key || this.arena || (ship.schedule && ship.hull === -1)) return;
         const world = this.save.world;
         if (ship.captured || ship.hull <= 0) {
-            (world.capitalTraffic ??= {})[key] = {retired:true};
+            (world.capitalTraffic ??= {})[key] = {retired:true,sailingDeparture:ship.sailingDeparture};
             return;
         }
         const mounts = capitalHull(ship).mounts;
@@ -12957,6 +12969,7 @@ export class GameSession {
             && !ship.lostDroneBays && !mounts.some(m => ship.capitalMountHull[m.index] < m.hull)) return;
         const ledger = world.capitalTraffic ??= {};
         const record = ledger[key] ??= {};
+        if (ship.sailingDeparture !== undefined) record.sailingDeparture = ship.sailingDeparture;
         record.mounts = ship.capitalMountHull;
         if(ship.variant==='picket')record.picketLayout=2;
         record.lostDroneBays = ship.lostDroneBays;
@@ -12975,15 +12988,20 @@ export class GameSession {
     spawnTrafficCapital(variant,position,traffic=false,pilotOverride){
         const spec=TRAFFIC_HULLS[variant];if(!spec)return;
         const origin=position??this.tmpD.set(0,0,-800).applyQuaternion(this.tmpQ.fromArray(this.save.player.rotation)).add(this.tmpE.fromArray(this.save.player.position)).toArray();
-        const key = !traffic || this.arena ? undefined : [this.save.player.systemId,variant,...origin].join(':');
-        const checkpointGroup=key&&(spec.capitalClass==='frigate'||spec.role==='patrol');
+        const sailing = typeof traffic === 'object' ? traffic : undefined;
+        const key = !traffic || this.arena ? undefined : sailing?.key ?? [this.save.player.systemId,variant,...origin].join(':');
+        const checkpointGroup=key&&!sailing&&(spec.capitalClass==='frigate'||spec.role==='patrol');
         if(checkpointGroup){
             if(!this.frigateTrafficReady&&this.save.world.frigateEncounter?.members.some(member=>member.state.capitalSpawnKey===key))
                 restoreFrigateEncounter(this);
             const existing=this.ships.find(actor=>actor.capitalSpawnKey===key&&actor.hull>0);
             if(existing)return existing;
         }
-        const saved = key && this.save.world.capitalTraffic?.[key];
+        let saved = key && this.save.world.capitalTraffic?.[key];
+        if (sailing && saved && saved.sailingDeparture !== sailing.departure) {
+            delete this.save.world.capitalTraffic[key];
+            saved = undefined;
+        }
         if (saved?.retired) return;
         const ship=this.spawnShip(spec.role,origin,undefined,spec.name,pilotOverride,{faction:spec.faction});
         ship.variant=variant;ship.capitalClass=spec.capitalClass??'corvette';ship.cargoHolds=spec.cargoHolds;ship.velocity.fill(0);ship.dark=false;ship.smuggling=false;
@@ -12991,6 +13009,7 @@ export class GameSession {
         if(!this.restoringFrigateEncounter)equipCapitalLoot(this,ship);
         if(checkpointGroup){ship.frigateEncounterId=ship.id;this.frigateTrafficReady=true;}
         ship.capitalSpawnKey = key;
+        if (sailing) ship.sailingDeparture = sailing.departure;
         if (saved) {
             ship.capitalMountHull = [...saved.mounts];
             restoreHeimdallLasers(ship);

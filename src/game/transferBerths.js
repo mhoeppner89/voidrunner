@@ -1,6 +1,6 @@
 import { LOCATIONS } from './data.js';
 import { stationBerth, stationVisualSurfaceRadius } from './stationTraffic.js';
-import { stationYaw } from './stationOrientation.js';
+import { stationRotatePoint, stationYaw } from './stationOrientation.js';
 
 // These are exterior service approaches. A station keeps its player pad and
 // each cargo class has its own lane, above the station's horizontal hangars.
@@ -14,9 +14,10 @@ const offset = (point, direction, distance) => point.map((value, axis) => value 
 export function getTransferApproach(location, berthClass, hullLength = 0) {
     if (!location || !(berthClass in serviceBearing)) return undefined;
     const bearing = serviceBearing[berthClass] + stationYaw(location.id);
+    const cliffTransfer = location.id === 'blackglass' && berthClass !== 'pad';
     const host = LOCATIONS[location.surfaceHostId] ?? location;
-    if (location.kind === 'planet') {
-        const normal = location.surfaceHostId
+    if (location.kind === 'planet' || cliffTransfer) {
+        const normal = cliffTransfer ? stationRotatePoint(location.id,[0,0,1]) : location.surfaceHostId
             ? unit(location.position.map((value, axis) => value - host.position[axis]))
             : [0, 1, 0];
         // Tangents separate orbital lifts over the same surface site. A remote
@@ -37,7 +38,15 @@ export function getTransferApproach(location, berthClass, hullLength = 0) {
             return {position: berth.pad, fixture: berth.pad, outward, gate: berth.gate, throat: berth.throat};
         }
     }
-    const outward = unit([Math.sin(bearing), .67, Math.cos(bearing)]);
+    let outward = unit([Math.sin(bearing), .67, Math.cos(bearing)]);
+    const anchor = LOCATIONS[location.placement?.anchorId];
+    if (anchor && location.placement.kind === 'asteroid-attached') {
+        const normal = unit(location.position.map((n,i) => n - anchor.position[i]));
+        // Approach a quay fixed to rock from its open hemisphere. Preserve the
+        // separate lateral bearings for cranes, couplings and the rescue collar.
+        const radial = outward.reduce((sum,n,i) => sum + n * normal[i],0);
+        outward = unit(outward.map((n,i) => n + Math.max(0,.5-radial) * normal[i]));
+    }
     const hub = offset(location.position, outward, stationVisualSurfaceRadius(location.id) + 45);
     return {position: offset(hub, outward, hullLength / 2 + 16), fixture: hub, outward};
 }

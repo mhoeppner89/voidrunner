@@ -3,8 +3,7 @@ import {loadGlb} from './glbLoader.js';
 import {disposeObject} from './shipPreview.js';
 import {LOCATIONS} from './data.js';
 import {playerBerth} from './playerDocking.js';
-import {stationModelOffsetZ,stationVisualSurfaceRadius} from './stationTraffic.js';
-import {STATION_DOCKS} from './stationDocks.js';
+import {stationDockSpec,stationModelOffsetZ,stationVisualSurfaceRadius} from './stationTraffic.js';
 import {addStationOccupants} from './stationOccupants.js';
 import {addStationDressing,stationFinishIndex} from './stationDressing.js';
 import {createTransferFixtures} from './marchScenery.js';
@@ -85,7 +84,7 @@ export class StationTransit {
  }
  configure(pivot,environment,id,direction,data={},profile){
   this.scene.add(pivot);this.scene.environment=environment;this.direction=direction;this.duration=STATION_TRANSIT_DURATION[direction];
-  this.cameraLayout=STATION_DOCKS[id]?.cinematic;
+  this.cameraLayout=stationDockSpec(id)?.cinematic;
   // The cliff port's inhabited caves sit above its exposed landing terrace.
   this.cameraElevation=id==='blackglass'?.25:(this.cameraLayout?.elevation??.3);
   this.cliffPort=id==='blackglass';

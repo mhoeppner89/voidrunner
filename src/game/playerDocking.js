@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { LOCATIONS } from './data.js';
-import { STATION_DOCKS } from './stationDocks.js';
-import { stationPlayerBerths } from './stationTraffic.js';
+import { stationDockSpec, stationPlayerBerths } from './stationTraffic.js';
 
 export const LANDING_CAPTURE_SPEED = 1.5;
 export const LANDING_ASSIST_SECONDS = 1.25;
@@ -9,7 +8,7 @@ export const LANDING_ASSIST_SECONDS = 1.25;
 // Player pads are authored on hangar floors and platform decks. Keep each
 // marked spot out of the NPC lane and use a separate approach vector.
 export function playerBerths(id, height = 2) {
-    const spec = STATION_DOCKS[id], location = LOCATIONS[id];
+    const spec = stationDockSpec(id), location = LOCATIONS[id];
     if (!location) return [];
     const scale = location.radius * (id === 'blackglass' ? .2 : .95) / (spec?.radius ?? 100);
     return stationPlayerBerths(id, height).map((berth, padIndex) => {

@@ -2,7 +2,7 @@
 // and any future code-split modules enter this cache when the app requests
 // them, instead of blocking the first service-worker install on every asset
 // in the game.
-const CACHE = 'voidrunner-v735-helios-march';
+const CACHE = 'voidrunner-v736-galaxy-sectors';
 
 // Static title imports and the first room for an offline return. Flight code
 // and optional models enter the release cache when a session requests them.
@@ -105,6 +105,13 @@ const CORE_ASSETS = [
   './src/game/galaxyContent.js',
   './src/game/heliosMarch.js',
   './src/game/heliosMarchModel.js',
+  './src/game/sectorModel.js',
+  './src/game/sectorLayouts.js',
+  './src/game/sectorLocations.js',
+  './src/game/meridianCore.js',
+  './src/game/acheronReach.js',
+  './src/game/paleSurvey.js',
+  './src/game/redwakeExpanse.js',
   './src/game/i18n-de.js',
   './src/game/equipmentNaming.js',
   './src/game/i18n.js',

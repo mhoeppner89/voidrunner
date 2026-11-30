@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import model from '../../authoring/galaxy-model.json' with {type:'json'};
+import chart from '../../authoring/universe-jump-map.json' with {type:'json'};
 import {
-    JUMP_ROUTES,
+    GALAXY_SECTORS, JUMP_ROUTES,
     LOCATIONS,
     SYSTEMS,
     cargoHoldValue,
@@ -20,8 +22,14 @@ import {
 } from '../../src/game/galaxy.js';
 
 test('all systems are visible from the beginning and expose planned locations', () => {
-    assert.deepEqual(Object.keys(SYSTEMS), ['helios-verge', 'meridian', 'redwake', 'pale-ring', 'acheron',
+    assert.deepEqual(Object.keys(SYSTEMS).slice(0,14), ['helios-verge', 'meridian', 'redwake', 'pale-ring', 'acheron',
         'thalassa', 'crosswind', 'needlepoint', 'breakwater', 'dovetail', 'siltbank', 'horizon-drift', 'kestrel-gap', 'latchkey']);
+    assert.deepEqual(GALAXY_SECTORS, chart.sectors);
+    assert.deepEqual(Object.keys(SYSTEMS).sort(), model.systems.map(s => s.id).sort());
+    for (const system of model.systems) {
+        assert.ok(SYSTEMS[system.id].trafficModel, system.id);
+        assert.deepEqual(SYSTEMS[system.id].chart, chart.systems.find(s => s.id === system.id).chart);
+    }
     for (const system of Object.values(SYSTEMS)) {
         assert.equal(system.visible, true);
         assert.equal(system.visibleFromStart, true);
@@ -43,8 +51,8 @@ test('all systems are visible from the beginning and expose planned locations', 
 });
 
 test('jump routes are symmetric and use stable endpoint location IDs', () => {
-    assert.equal(JUMP_ROUTES.filter(route => route.kind === 'gate').length, 17);
-    assert.equal(JUMP_ROUTES.filter(route => route.kind === 'ungated').length, 1);
+    const authored = chart.routes.filter(route => SYSTEMS[route.fromSystemId] && SYSTEMS[route.toSystemId]);
+    assert.deepEqual(JUMP_ROUTES.map(r => r.id).sort(), authored.map(r => r.id).sort());
     const expected = [
         ['pale-ring','acheron','pale-acheron-point','acheron-pale-point'],
         ['helios-verge', 'meridian', 'verge-meridian-point', 'meridian-verge-point'],
@@ -71,10 +79,10 @@ test('jump routes are symmetric and use stable endpoint location IDs', () => {
         assert.equal(getLocation(toPoint).routeId, route.id);
     }
 
-    assert.deepEqual(directlyConnectedRoutes('helios-verge').map((route) => route.toSystemId), ['meridian', 'crosswind', 'breakwater']);
-    assert.deepEqual(directlyConnectedRoutes('meridian').map((route) => route.toSystemId), ['helios-verge', 'pale-ring']);
-    assert.deepEqual(directlyConnectedRoutes('pale-ring').map((route) => route.toSystemId), ['meridian', 'redwake', 'acheron']);
-    assert.deepEqual(directlyConnectedRoutes('redwake').map((route) => route.toSystemId), ['pale-ring']);
+    for (const id of Object.keys(SYSTEMS)) {
+        const expected = authored.filter(r => r.kind === 'gate' && [r.fromSystemId,r.toSystemId].includes(id));
+        assert.deepEqual(directlyConnectedRoutes(id).map(r => r.id).sort(), expected.map(r => r.id).sort(), id);
+    }
 });
 
 test('shortest paths follow the Helios–Meridian–Pale Ring–Redwake corridor', () => {
@@ -135,6 +143,19 @@ test('remote route plans report jump points and zero travel cost', () => {
     assert.deepEqual(local.systemPath, ['helios-verge']);
     assert.equal(local.arrivalLocationId, 'cairn');
     assert.deepEqual(local.cost, { credits: 0 });
+});
+
+test('a system plot and an original port with the same name keep distinct destinations', () => {
+    for (const id of ['argent','boreal'].filter(id => SYSTEMS[id])) {
+        const original = getLocation(id);
+        const port = planRoute('helix', id);
+        const star = planRoute('helix', {systemId:id});
+        assert.equal(port.destinationLocationId, id);
+        assert.equal(port.destinationSystemId, original.systemId);
+        assert.equal(star.destinationLocationId, null);
+        assert.equal(star.destinationSystemId, id);
+        assert.equal(planRoute({systemId:id},id).originSystemId,id);
+    }
 });
 
 test('jump piracy pressure rises with cargo value and is greater on Redwake', () => {

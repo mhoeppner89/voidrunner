@@ -644,7 +644,7 @@ const nearestThreat = (session, ship) => {
 const CIVILIAN_FLEE_RANGE = 420;
 const isAmbientCivilian = (session, ship) => {
     return !(session.arena || ship.race || ship.tutorialCompanion || ship.tutorialEncounter
-        || ship.storyPersonId || ship.explorationGroup || ship.distressActor || ship.authorizedTarget
+        || ship.storyPersonId || ship.explorationGroup || ship.distressActor || (ship.authorizedTarget && !ship.schedule?.hullId)
         || ship.surrendered || ship.fleeing || ship.standingDown || ship.arrestedBy
         || (ship.role !== 'trader' && ship.role !== 'miner') || !ship.task);
 };

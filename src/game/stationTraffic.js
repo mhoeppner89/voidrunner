@@ -4,10 +4,11 @@ import { STATION_DOCKS } from './stationDocks.js';
 import {stationYaw,stationRotatePoint} from './stationOrientation.js';
 import { STATION_TEMPLATES, stationModelId } from './stationTemplates.js';
 
+export const stationDockSpec = id => STATION_DOCKS[stationModelId(LOCATIONS[id])];
 const templateFor = id => STATION_TEMPLATES[stationModelId(LOCATIONS[id])];
 export function stationTrafficBerthCount(id) {
     const template = templateFor(id);
-    return template ? template.bays.length - 1 : STATION_DOCKS[id]?.lanes.length ?? 0;
+    return template ? template.bays.length - 1 : stationDockSpec(id)?.lanes.length ?? 0;
 }
 
 function templateBerth(id, bay, height) {
@@ -46,7 +47,7 @@ export function stationSurfaceDistance(id, position) {
 
 // The same model transform as render.ensureStationModels, including Blackglass's moon offset.
 function berthFromSpec(id, laneSpec, height = 2, radialGate = false) {
-    const spec = STATION_DOCKS[id], location = LOCATIONS[id];
+    const spec = stationDockSpec(id), location = LOCATIONS[id];
     if (!spec || !location || !laneSpec) return null;
     const [x,y,z,,length] = laneSpec;
     const scale = location.radius * (id === 'blackglass' ? .2 : .95) / spec.radius;
@@ -61,7 +62,7 @@ function berthFromSpec(id, laneSpec, height = 2, radialGate = false) {
         const radius = Math.hypot(dx,dy,dz) || 1;
         // These two yards have side beams across a radial path. Other exterior
         // pads retain their own radial approach (e.g. Haven's perimeter decks).
-        const approach = spec.approachVector ?? (radialGate==='npc'||id==='cinder'||id==='torchwell'?[0,-1,0]:undefined);
+        const approach = spec.approachVector ?? (radialGate==='npc'||['cinder','torchwell'].includes(stationModelId(location))?[0,-1,0]:undefined);
         const gateRadius = approach
             ? Math.max(radius + 100, stationVisualSurfaceRadius(id) + 120)
             : Math.max(radius + 100, stationVisualSurfaceRadius(id) * 1.15 + 100);
@@ -109,11 +110,11 @@ function worldBerth(id,berth) {
 export function stationBerth(id, lane = 0, height = 2) {
     const bays = templateFor(id)?.bays;
     if (bays) return bays[lane + 1] && templateBerth(id, bays[lane + 1], height);
-    const spec = STATION_DOCKS[id];
+    const spec = stationDockSpec(id);
     return berthFromSpec(id, spec?.lanes[lane], height, 'npc');
 }
 export function stationPlayerBerths(id, height = 2) {
-    const spec = STATION_DOCKS[id];
+    const spec = stationDockSpec(id);
     const bays = templateFor(id)?.bays;
     const berths = bays ? [templateBerth(id, bays[0], height)]
         : (spec?.playerPads ?? spec?.lanes ?? []).map(pad => berthFromSpec(id, pad, height, true));
@@ -142,7 +143,7 @@ export function stationApproach(id) {
 export function stationDockRoute(berth){return berth.throat?[berth.gate,berth.throat,berth.pad]:[berth.gate,berth.pad];}
 
 function sharedEntryBusy(session,id,ship){
-    if(!STATION_DOCKS[id]?.sharedEntry)return false;
+    if(!stationDockSpec(id)?.sharedEntry)return false;
     if(session.stationLandingBerth?.id===id||session.departureClearance?.id===id)return true;
     for(const other of session.ships)if(other!==ship&&other.hull>0&&other.stationDock?.id===id&&other.stationDock.phase!=='docked')return true;
     return false;

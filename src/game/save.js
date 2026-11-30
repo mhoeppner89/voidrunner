@@ -726,7 +726,7 @@ export const hydrateSave = (candidate) => {
             discoveredRouteIds: [...new Set((Array.isArray(candidate.world?.discoveredRouteIds) ? candidate.world.discoveredRouteIds : [])
                 .filter(id => typeof id === 'string' && getRoute(id)?.kind === 'ungated'))],
             marchTrafficCalls: [...new Set((Array.isArray(candidate.world?.marchTrafficCalls) ? candidate.world.marchTrafficCalls : [])
-                .filter(id => typeof id === 'string' && id.length > 0 && id.length <= 160))].slice(-128),
+                .filter(id => typeof id === 'string' && id.length > 0 && id.length <= 160))].slice(-4096),
             offers: { ...fallback.world.offers, ...(candidate.world?.offers ?? {}) },
             depletedAsteroids: candidate.world?.depletedAsteroids ?? {},
             depletedWrecks: candidate.world?.depletedWrecks ?? {},

@@ -5,6 +5,11 @@ function bay(x, z, y, heading, width, depth) {
 }
 
 export const STATION_TEMPLATES = {
+    // The converted carrier's exterior aprons continue its main and aft hangars.
+    'unmoored-concord-carrier': { bays: [
+        bay(5.5,55,-18.6,0,22,12), bay(5.5,-55,-18.6,Math.PI,22,12),
+        bay(60.7,46,-16.9,0,14,11), bay(60.7,-46,-16.9,Math.PI,14,11),
+    ] },
     'generic-fortress': { bays: [
         bay(66.299, 15.1208, -5.5226, Math.PI / 2, 16.284, 16.284),
         bay(66.299, -15.1208, -5.5226, Math.PI / 2, 16.284, 16.284),

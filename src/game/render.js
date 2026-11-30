@@ -289,7 +289,8 @@ const ENGINE_FLARE_BURNING_BOOST = 1.45;
 const STATION_ASSET_IDS = ['helix', 'rook', 'cairn', 'argent', 'gatehouse-twelve',
     'blackglass', 'cinder', 'torchwell', 'nacre', 'shepherd',
     'haven', 'league-yard', 'cinderfall',
-    ...Object.values(LOCATIONS).filter(location => location.stationTemplate).map(location => location.id)];
+    ...Object.values(LOCATIONS).filter(location => location.kind === 'station' &&
+        (location.stationTemplate || location.stationLayout)).map(location => location.id)];
 const GLB_FETCH_FIGHTER = 2500, GLB_FETCH_CAPITAL = 6000;
 export class SpaceRenderer {
     container;
@@ -1533,16 +1534,15 @@ export class SpaceRenderer {
             group.add(body);
             this.worldSurfaceMaterials ??= new Map();
             this.worldSurfaceMaterials.set(id, body.material);
-            this.worldTextureLoads??=[];
             // Build active planet maps in short slices after a jump. A single
             // queue shares that budget between all moons, even on a fast revisit.
             this.chartedSurfacesReady=(this.chartedSurfacesReady??Promise.resolve()).then(async ()=>{
-                if(this.disposed)return;
-                await runStartupWork(prepareChartedSurface(body,location,()=>this.disposed));
+                const stale = () => this.disposed || this.locationMeshes.get(id) !== group;
+                if(stale())return;
+                await runStartupWork(prepareChartedSurface(body,location,stale));
                 this.renderRevision=(this.renderRevision??0)+1;
             });
-            this.worldTextureLoads.push(this.chartedSurfacesReady);
-            if (['ocean','gas-giant','ice-giant'].includes(location.bodyKind)) {
+            if (['ocean','gas-giant','ice-giant','temperate','rogue-giant'].includes(location.bodyKind)) {
                 const radius=location.radius*1.018;
                 const haze=this.createAtmosphereMaterial(accent,radius,.31,.03,1,location.position);
                 haze.uniforms.uSunDirection.value.fromArray(sunPositionForSystem(location.systemId)).normalize();
@@ -1550,8 +1550,8 @@ export class SpaceRenderer {
                 shell.raycast=()=>{};group.add(shell);
             }
             if (location.bodyKind === 'comet') group.add(createCometTail(location, sunPositionForSystem(location.systemId)));
-            const rings = Object.values(LOCATIONS).find(l => l.bodyKind === 'ring' && l.parentId === id);
-            if (rings) group.add(createRingPlane(location,rings));
+            const rings = Object.values(LOCATIONS).find(l => l.ringOuterRadius && l.parentId === id);
+            if (rings) group.add(createRingPlane(location, rings, sunPositionForSystem(location.systemId)));
         }
         else if (location.kind === 'planet') {
             const planet = new THREE.Mesh(
@@ -1630,10 +1630,11 @@ export class SpaceRenderer {
             if (this.stationModelLoads.has(id)) continue;
             const root = this.locationMeshes.get(id);
             if (!root) continue;
+            const stale = () => this.disposed || this.locationMeshes.get(id) !== root;
             const loadStationAsset = url => loadGlb(url, undefined, { omitDetailMaps: this.isIOS });
             const location = LOCATIONS[id];
             const pending = loadStationAsset(stationModelPath(location)).then(async model => {
-                if (this.disposed) { this.disposeObject(model); return; }
+                if (stale()) { this.disposeObject(model); return; }
                 if (location.stationTemplate) {
                     const finish = stationFinishIndex(id, this.worldSeed);
                     addStationDressing(model, location.faction, finish, finish, location.stationTemplate, location);
@@ -1641,7 +1642,7 @@ export class SpaceRenderer {
                 if (location.assemblyHull) {
                     try { await loadStationAssemblyShip(model, location, loadStationAsset); }
                     catch (error) { console.warn(`Station ${id} assembly ship unavailable.`, error); }
-                    if (this.disposed) { this.disposeObject(model); return; }
+                    if (stale()) { this.disposeObject(model); return; }
                 }
                 // Use the exact rendered transform for physical surfaces.
                 // Include the fixed assembly ship and exclude traffic and lights.
@@ -1653,11 +1654,11 @@ export class SpaceRenderer {
                     rigs.scale.setScalar(1/model.scale.x);rigs.rotation.y=-stationYaw(id);
                     model.add(rigs);
                 }
-                const collider = await buildStationColliderAsync(model, LOCATIONS[id].position, {shouldCancel: () => this.disposed});
+                const collider = await buildStationColliderAsync(model, LOCATIONS[id].position, {shouldCancel: stale});
                 if (!collider) { this.disposeObject(model); return; }
                 try { if (!location.stationTemplate) await addStationOccupants(model, id, loadStationAsset, hull => stationOccupantScale(id,hull)); }
                 catch (error) { console.warn(`Station ${id} dock occupants unavailable.`, error); }
-                if (this.disposed) { this.disposeObject(model); return; }
+                if (stale()) { this.disposeObject(model); return; }
                 // Traffic shares bays with authored parked ships. Save their
                 // actual bounds so incoming hulls stop in front of them.
                 const dockObstacles=[];
@@ -1695,9 +1696,9 @@ export class SpaceRenderer {
                 // frame that reveals the new station.
                 this.stationWarmupTarget ??= new THREE.WebGLRenderTarget(1, 1, {type: THREE.HalfFloatType});
                 await prepareRenderScene(this.renderer, model, this.camera, this.stationWarmupTarget, {
-                    lightingScene: this.scene, shouldCancel: () => this.disposed || this.contextLost,
+                    lightingScene: this.scene, shouldCancel: () => stale() || this.contextLost,
                 });
-                if (this.disposed) { this.disposeObject(model); return; }
+                if (stale()) { this.disposeObject(model); return; }
                 for (const old of [...root.children]) {
                     if (old.name === 'blackglass-moon') continue;
                     root.remove(old); this.disposeObject(old);
@@ -1714,6 +1715,7 @@ export class SpaceRenderer {
                 this.tagTargetable(root, 'location', id);
                 this.renderRevision = (this.renderRevision ?? 0) + 1;
             }).catch(error => {
+                if (stale()) return;
                 console.warn(`Station ${id} model unavailable; retaining fallback.`, error);
                 this.stationModelLoads.delete(id);
             });
@@ -5502,9 +5504,17 @@ export class SpaceRenderer {
         this.systemId = SYSTEM_RENDER_STYLE[systemId] ? systemId : 'helios-verge';
         const style = SYSTEM_RENDER_STYLE[this.systemId];
 
-        // The extra systems stream on first arrival. A career start in the
-        // Verge pays no texture or geometry cost for their satellites and gates.
+        // Keep the active charted system and its most recent neighbour warm.
+        // A long tour must not keep every station, planet and asteroid batch.
         if (SYSTEMS[this.systemId]?.stellar && this.systemId!=='helios-verge') {
+            this.recentSystems ??= new Set();
+            this.recentSystems.delete(this.systemId);
+            this.recentSystems.add(this.systemId);
+            if (this.recentSystems.size > 2) {
+                const oldest = this.recentSystems.values().next().value;
+                this.recentSystems.delete(oldest);
+                this.retireSystemLocations(oldest);
+            }
             for (const id of SYSTEMS[this.systemId].locations) {
                 if (this.locationMeshes.has(id)) continue;
                 this.createGenericLocation(id);
@@ -5533,32 +5543,90 @@ export class SpaceRenderer {
         if(!this.blackHole){this.blackHole=createBlackHole();this.skyRoot.add(this.blackHole);}
         this.blackHole.visible=blackHoleSystem;
         this.blackHole.position.set(...sunPositionForSystem('acheron'));
-        for(const visual of this.sunVisuals)visual.visible=!blackHoleSystem;
+        const starless = SYSTEMS[this.systemId]?.stellar?.topology === 'starless';
+        for(const visual of this.sunVisuals)visual.visible=!blackHoleSystem && !starless;
         const sunPosition = sunPositionForSystem(this.systemId);
         for (const visual of this.sunVisuals)
             visual.position.set(...sunPosition);
-        const companion=companionSunPosition(this.systemId);
-        if (companion) {
-            if (!this.companionStar) {
-                const disc=this.starBody.clone();disc.material=disc.material.clone();
-                const halo=this.starCoronas[0].clone();halo.material=halo.material.clone();
-                disc.position.set(0,0,0);halo.position.set(0,0,0);
-                this.companionStar = new THREE.Group();this.companionStar.name='Companion star';
-                this.companionStar.add(disc,halo);this.skyRoot.add(this.companionStar);
-            }
-            const profile=systemStarProfile(this.systemId,1), [disc,halo]=this.companionStar.children;
-            const scale=SYSTEMS[this.systemId].stellar.topology==='wide'?.35:.9;
-            disc.scale.setScalar(profile.radius*scale);disc.material.color.setHex(profile.core);
-            const [inner,outer,size,opacity]=profile.corona[0];
-            halo.material.map=this.starTexture(inner,outer);halo.scale.setScalar(size*scale);halo.material.opacity=opacity;
-            this.companionStar.position.fromArray(companion);
-        }
-        if (this.companionStar) this.companionStar.visible=Boolean(companion);
+        this.updateCompanionStars();
+        this.updateDistantLandmark();
         for (const [id, mesh] of this.locationMeshes)
             mesh.visible = LOCATIONS[id]?.systemId === this.systemId;
         if (this.selectedLocationId && LOCATIONS[this.selectedLocationId]?.systemId !== this.systemId)
             this.selectedLocationId = undefined;
         this.setActiveInstance(undefined);
+    }
+    retireSystemLocations(systemId) {
+        const retired = new Set();
+        for (const [id, root] of this.locationMeshes) {
+            if (LOCATIONS[id].systemId !== systemId) continue;
+            retired.add(id);
+            this.locationMeshes.delete(id);
+            this.worldSurfaceMaterials?.delete(id);
+            this.stationModelLoads?.delete(id);
+            this.stationColliders?.delete(id);
+            this.stationDockObstacles?.delete(id);
+            root.removeFromParent();
+            this.disposeObject(root);
+        }
+        this.jumpPointVisuals = this.jumpPointVisuals.filter(visual => !retired.has(visual.id));
+        this.regionalAsteroidMeshes = this.regionalAsteroidMeshes.filter(visual => !retired.has(visual.id));
+    }
+    updateCompanionStars() {
+        this.companionStars ??= [];
+        for (let index = 1; index <= 2; index++) {
+            const position = companionSunPosition(this.systemId, index);
+            let group = this.companionStars[index];
+            if (!position) {
+                if (group) group.visible = false;
+                continue;
+            }
+            if (!group) {
+                const disc = this.starBody.clone(), halo = this.starCoronas[0].clone();
+                disc.material = disc.material.clone();
+                halo.material = halo.material.clone();
+                disc.position.set(0, 0, 0);
+                halo.position.set(0, 0, 0);
+                group = this.companionStars[index] = new THREE.Group();
+                group.name = 'Companion star ' + index;
+                group.add(disc, halo);
+                this.skyRoot.add(group);
+            }
+            const profile = systemStarProfile(this.systemId, index), [disc, halo] = group.children;
+            const scale = index === 2 ? .25 : SYSTEMS[this.systemId].stellar.topology === 'wide' ? .35 : .9;
+            const [inner, outer, size, opacity] = profile.corona[0];
+            disc.scale.setScalar(profile.radius * scale);
+            disc.material.color.setHex(profile.core);
+            halo.scale.setScalar(size * scale);
+            halo.material.map = this.starTexture(inner, outer);
+            halo.material.opacity = opacity;
+            group.position.fromArray(position);
+            group.visible = true;
+        }
+    }
+    updateDistantLandmark() {
+        const landmark = SYSTEMS[this.systemId]?.background?.[0];
+        if (!landmark) {
+            if (this.distantLandmark) this.distantLandmark.visible = false;
+            return;
+        }
+        if (!this.distantLandmark) {
+            this.distantLandmark = new THREE.Sprite(new THREE.SpriteMaterial({
+                blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false,
+            }));
+            this.skyRoot.add(this.distantLandmark);
+        }
+        const sprite = this.distantLandmark;
+        const pulsar = landmark.id.endsWith('reference-pulsar');
+        sprite.name = landmark.name;
+        sprite.visible = true;
+        sprite.userData.pulsar = pulsar;
+        sprite.position.fromArray(landmark.position).normalize().multiplyScalar(740000);
+        sprite.material.map = pulsar ? this.starTexture('#f4fdff', '#809ac7') : this.starTexture('#f4a072', '#79425c');
+        sprite.material.opacity = pulsar ? .85 : .32;
+        sprite.material.rotation = pulsar ? 0 : -.45;
+        if (pulsar) sprite.scale.set(18000, 5100, 1);
+        else sprite.scale.set(365000, 98000, 1);
     }
     setActiveInstance(id) {
         if (LOCATIONS[id]?.kind === 'station') void this.ensureStationModels(this.systemId, id);
@@ -6409,6 +6477,9 @@ export class SpaceRenderer {
         // Collision geometry advances at the fixed simulation rate, regardless
         // of the presentation budget. Cosmetic updates are batched per render.
         this.skyTime += dt;
+        if (this.distantLandmark?.visible && this.distantLandmark.userData.pulsar) {
+            this.distantLandmark.material.opacity = .52 + .42 * Math.max(0, Math.sin(this.skyTime * 5.4)) ** 6;
+        }
         this.pendingWorldVisualDt = (this.pendingWorldVisualDt ?? 0) + dt;
         const shardbeltVisible = Boolean(this.instanceRoots.get('shardbelt')?.visible);
         if (shardbeltVisible) {

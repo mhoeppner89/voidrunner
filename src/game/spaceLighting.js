@@ -67,10 +67,15 @@ export const SYSTEM_STAR_PROFILE = Object.freeze({
 // Each spectral class sets the apparent stellar disc, light on hull paint,
 // and the colour of the local sky. Existing systems keep their authored rigs.
 const spectra = {
+    A: [23600, 0xe7f5ff, '#f4fbff', '#84c0ff', 0xd7ecff, 0x8caacf],
+    'B-giant': [38500, 0xe9fbff, '#ffffff', '#599bea', 0xc5ebff, 0x7199ca],
     F: [20500, 0xfff5dd, '#fff1c2', '#dec592', 0xffddab, 0x929fb4],
     G: [17500, 0xffe6a4, '#ffebaa', '#e99f4c', 0xffca90, 0x948ba9],
     K: [13200, 0xffc78a, '#ffcf90', '#e77837', 0xffb582, 0x9189a8],
+    'K-subgiant': [27100, 0xffce94, '#ffe2ae', '#ea8835', 0xffbd79, 0x9b8c9c],
     M: [10200, 0xff8068, '#ffa87c', '#bd3c32', 0xf78e72, 0x8c819e],
+    'M-giant': [44300, 0xffa75e, '#ffd1a0', '#a6302e', 0xff9465, 0x956b85],
+    'brown-dwarf': [7000, 0xa76358, '#bf8172', '#602c43', 0xd18e7b, 0x76758e],
     'white-dwarf': [4200, 0xedf7ff, '#e2f4ff', '#899ebe', 0xe2ebff, 0x8a93a9],
 };
 const spectralProfiles = Object.fromEntries(Object.entries(spectra).map(([kind,[radius,core,inner,outer,key,fill]]) => [kind,{
@@ -79,18 +84,18 @@ const spectralProfiles = Object.fromEntries(Object.entries(spectra).map(([kind,[
 }]));
 export function systemStarProfile(id, index = 0) {
     if (index === 0 && SYSTEM_STAR_PROFILE[id]) return SYSTEM_STAR_PROFILE[id];
-    const kind=SYSTEMS[id]?.stellar?.primaries[index]?.kind;
+    const kind=SYSTEMS[id]?.stellar?.primaries?.[index]?.kind;
     return spectralProfiles[kind] ?? (index===0 ? SYSTEM_STAR_PROFILE['helios-verge'] : undefined);
 }
 // Rotate the second sightline away from the first in the same frame used by
 // the hull lights. A wide companion lies farther away and has a smaller disc.
-export function companionSunPosition(id) {
+export function companionSunPosition(id, index = 1) {
     const stellar=SYSTEMS[id]?.stellar;
-    if(!stellar?.primaries[1])return undefined;
+    if(!stellar?.primaries?.[index] || !systemStarProfile(id,index))return undefined;
     const direction=new THREE.Vector3(...sunPositionForSystem(id));
-    const distance=direction.length(), wide=stellar.topology==='wide';
-    direction.applyAxisAngle(new THREE.Vector3(0,1,0),wide?.92:.15);
-    direction.y+=distance*(wide?.15:.055);
+    const distance=direction.length(), wide=stellar.topology==='wide'||index===2;
+    direction.applyAxisAngle(new THREE.Vector3(0,1,0),index===2 ? -.8 : wide ? .92 : .15);
+    direction.y+=distance*(index===2 ? -.18 : wide ? .15 : .055);
     return direction.normalize().multiplyScalar(distance).toArray();
 }
 export function applySpaceLighting(rig,systemId){
@@ -99,7 +104,9 @@ export function applySpaceLighting(rig,systemId){
  rig.fill.color.setHex(profile.fill[0]);rig.fill.intensity=profile.fill[1];
  rig.key.color.setHex(systemId==='acheron'?0xffd5a0:profile.key[0]);rig.key.intensity=systemId==='acheron'?3.5:profile.key[1];rig.key.position.set(-.45,.18,1).normalize();
  rig.rim.color.setHex(profile.rim[0]);rig.rim.intensity=profile.rim[1];rig.rim.position.set(.58,-.24,-.78).normalize();
- if(SYSTEMS[systemId]?.stellar && systemId!=='helios-verge'){
+ if(SYSTEMS[systemId]?.stellar?.topology==='starless'){
+  rig.key.intensity=.7;rig.hemi.intensity=1.35;rig.fill.intensity=.65;rig.rim.intensity=.75;
+ }else if(SYSTEMS[systemId]?.stellar && !SYSTEM_STAR_PROFILE[systemId] && systemId!=='acheron'){
   rig.key.position.fromArray(sunPositionForSystem(systemId)).normalize();
   const companion=companionSunPosition(systemId);
   if(companion){

@@ -1,6 +1,5 @@
 import * as THREE from 'three';
-import {STATION_DOCKS} from './stationDocks.js';
-import {stationBerth} from './stationTraffic.js';
+import {stationBerth, stationDockSpec} from './stationTraffic.js';
 import {shipVsStation,SHIP_COLLIDERS,PLAYER_CONTACT_SCALE} from './shipCollision.js';
 import {playerShipVariant} from './voxelModels.js';
 import {playerBerths} from './playerDocking.js';
@@ -36,8 +35,8 @@ export function fittedPlayerBerths(id,variant,collider){
     if(!accepted.length){
         // A large hull may not fit the small perimeter pads. Use a real central
         // traffic berth, reserved from NPCs while the player lands/departs.
-        for(let lane=0;lane<(STATION_DOCKS[id]?.lanes.length??0);lane++){
-            const b=stationBerth(id,lane,height),padIndex=(STATION_DOCKS[id].playerPads?.length??0)+lane;
+        for(let lane=0;lane<(stationDockSpec(id)?.lanes.length??0);lane++){
+            const b=stationBerth(id,lane,height),padIndex=(stationDockSpec(id).playerPads?.length??0)+lane;
             Object.assign(b,{id,height,padIndex,padId:`${id}-traffic-${lane}`,label:`PAD ${String(lane+1).padStart(2,'0')}`,sharedNpcLaneIndex:lane,captureRadius:18,corridorRadius:24,surface:[b.pad[0],b.pad[1]-height,b.pad[2]]});
             if(routeFits(b,variant,PLAYER_CONTACT_SCALE,collider))accepted.push(b);
         }
