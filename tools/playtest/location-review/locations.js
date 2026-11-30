@@ -1,4 +1,5 @@
 import {makeCamera as dockCamera,paths as dockPaths,settleArrival} from './drydock.js';
+import {makeCamera as veilCamera, paths as veilPaths} from './veil.js';
 import {makeCamera as paleRingsCamera,paths as paleRingsPaths} from './pale-rings.js';
 import {makeCamera as acheronCamera} from './acheron.js';
 
@@ -31,4 +32,8 @@ export const locations=[{
     comparison:[['blockout-flight','Approved block-out'],['art','Art pass']],prepare:settleArrival,makeCamera:dockCamera,paths:dockPaths,simulationPaths:Object.keys(dockPaths),
     captures:{'Level 16 drop':'drop','Approach':'approach','Middle gallery cover':'gallery','Through the ribs':'ribs','Under the keel':'keel',
         'Floodlit crane lane':'crane','Plated bay':'plated','Open bay':'open','Sodium cone':'sodium','Keel shadow':'shadow','Rib maze':'ribMaze','Crane bridge':'bridge','Bow and bridge':'bow','Engine delivery':'engines','View toward Twinlift port':'port','Top layout':'top','Side layout':'side'},
+},{
+    name:'The Veil',site:'the-veil',captureDirectory:'veil',comparison:[['blockout','First block-out'],['blockout-2','Reactive sheets']],
+    scenario:'free-flight',makeCamera:veilCamera,paths:veilPaths,pathSeconds:{'Arc discharge':2.35},
+    captures:{'Approach from outside':'approach','Entering the murk':'murk','Dust lane ambush':'lane','Arc discharge':'arc','The eye':'eye','Layout':'layout'},
 }];

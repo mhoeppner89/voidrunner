@@ -1,3 +1,4 @@
+import {holdVeilFire} from './locations/veil.js';
 import {TRAFFIC_HULLS} from './corvetteMounts.js';
 import {segmentShipColliderHit,surfaceGroupAt} from './shipCollision.js';
 import {t} from './i18n.js';
@@ -295,7 +296,7 @@ export function updateFrigateBatteries(session,ship,dt,targetPosition,targetVelo
   }
   if(now<gun.fireAt||gun.direction.dot(s.direction)<.998)continue;
   const factor=disruptionFactor(ship,now),cost=weapon.energyCost*factor;
-  if(ship.energy<cost)continue;
+  if(ship.energy<cost || holdVeilFire(session,ship,weapon.kind))continue;
   s.lead.copy(s.position).addScaledVector(gun.direction,8.6);
   if(session.lineBlocked(s.position,s.lead,ship.id))continue;
   ship.energy-=cost;
@@ -357,7 +358,7 @@ export function updateCorvetteWeapons(session,ship,dt,targetPosition,targetVeloc
   s.turn.slerp(newIdentity,1-Math.min(1,dt/Math.max(.00001,gun.direction.angleTo(s.direction))));
   gun.direction.applyQuaternion(s.turn).normalize();
   session.renderer.showTurret?.((gun.key??=ship.id+'-main-'+m.index),s.position,gun.direction,'S','broadside',s.q,1,0,1,1,ship,m.index);
-  if(!aim||now<gun.fireAt||gun.direction.dot(s.direction)<.998||ship.energy<weapon.energyCost)continue;
+  if(!aim||now<gun.fireAt||gun.direction.dot(s.direction)<.998||ship.energy<weapon.energyCost || holdVeilFire(session,ship,weapon.kind))continue;
   s.lead.copy(s.position).addScaledVector(s.local.set(0,1,0).applyQuaternion(s.q),1.3).addScaledVector(gun.direction,6);
   session.spawnGunProjectile(ship.id,weapon,s.lead,gun.direction,ship.velocity,ship.targetId,gun.key);
   session.renderer.spawnMuzzleFlash?.(s.lead.x,s.lead.y,s.lead.z,0xffb366);

@@ -137,6 +137,7 @@ const CORE_ASSETS = [
   './src/game/locations/crucibleLayout.js',
   './src/game/fieldRoadmap.js',
   './src/game/locations/drydockLayout.js',
+  './src/game/locations/veil.js',
   './src/game/itemIcons.js',
   './src/game/itemSprites.js',
   './src/game/equipmentStatPresentation.js',

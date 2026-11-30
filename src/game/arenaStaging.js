@@ -59,6 +59,7 @@ export const ArenaStagingMethods = {
     stageArenaSite(siteId, flyIn = true) {
         this.clearCombatDebris?.();
         const site = arenaSite(siteId), player = this.save.player;
+        if(site.stage==='veil')this.veilArcHits=0;
         if (player.systemId !== site.systemId || this.renderer?.systemId !== site.systemId) {
             player.systemId = site.systemId;
             this.renderer?.setSystem?.(site.systemId);
@@ -79,7 +80,7 @@ export const ArenaStagingMethods = {
         if (flyIn) this.stagePilotApproach(pose, this.deploymentSweep(site));
         player.position = pose.position.toArray();
         player.rotation = new THREE.Quaternion().setFromUnitVectors(FORWARD, pose.forward).toArray();
-        player.navTargetId = site.instanceId ?? DEFAULT_NAV_LOCATION_BY_SYSTEM[site.systemId] ?? 'shardbelt';
+        player.navTargetId = site.navId ?? site.instanceId ?? DEFAULT_NAV_LOCATION_BY_SYSTEM[site.systemId] ?? 'shardbelt';
         this.updateActiveInstance?.(true);
         // Start the combat roadmap now: it completes during the countdown.
         if (site.instanceId && this.activeInstanceId === site.instanceId) requestFieldRoadmap(this, player.position);
@@ -221,6 +222,16 @@ export const ArenaStagingMethods = {
             for (const p of drydockStaging.overhead) add(at(p), 'above', 'Contacts above the crane rails.', false);
             break;
         }
+        case 'veil': {
+            center.fromArray(LOCATIONS[site.navId].position);
+            const at=(x,y,z)=>center.clone().add(new THREE.Vector3(x,y,z));
+            position.copy(at(40,35,910));
+            add(at(-80,35,-695),'ahead','Contact beyond the research beacon.');
+            add(at(590,-50,-565),'ahead','Drive noise behind the eastern dust lane.');
+            add(at(-420,10,395),'flank','Contact emerging from the western dust lane.');
+            add(at(617,-30,-90),'flank','Drive noise behind the eastern dust lane.');
+            break;
+        }
         case 'horizon': {
             // Face the black hole: the disk is the brightest thing in the sky
             // and the opening contacts come straight out of it.
@@ -347,6 +358,8 @@ export const ArenaStagingMethods = {
     // open space, and a plain line ahead as the last resort everywhere.
     siteFillEntries(site, pose) {
         if(site.stage === 'mine') return [];
+        // Both Veil reinforcement entries open into dust. Keep arrivals on those approaches.
+        if(site.stage==='veil')return [];
         const result = [], origin = pose.position, forward = pose.forward;
         const right = new THREE.Vector3().crossVectors(forward, UP);
         if (right.lengthSq() < 1e-6) right.set(1, 0, 0);

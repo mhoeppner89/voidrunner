@@ -27,6 +27,7 @@ import {OrdnanceMarkers} from './ordnanceMarkers.js';
 import {capitalHull,capitalMountPosition,capitalReadout,restoreHeimdallLasers} from './capitalHulls.js';
 import {carrierFighterDestroyed,updateCarrierDeparture,updateCarrierRecovery,updateTrafficLaunches} from './arenaBattle.js';
 import {FlareSalvo,FLARE_LIFE,COUNTERMEASURE_COOLDOWN,updateCountermeasures} from './countermeasures.js';
+import {inGas, dustBlocks, radarLimit, advanceVeil, avoidVeilArc, holdVeilFire, veilGunFired, center as veilCenter, veilTraffic} from './locations/veil.js';
 import {advancePicketRotor,capitalRelation,fieldRackProgress,jammed,jammedRound,lockJammed,leavingScreen} from './picketField.js';
 import {TRAFFIC_HULLS,restorePicketMounts,restoreRookeryBays,FRIGATE_TRAFFIC,CORVETTE_TRAFFIC,patrolCapital,convoyVariant,raidCorvette,raidCarrier} from './corvetteMounts.js';
 import {CRUISER_GUN,equipCruiser,updateCruiserAttack,updateCruiserBatteries,damageCruiserMount,segmentCruiserMountHit,cruiserSubsystemExplosionScale} from './cruiserCombat.js';
@@ -2733,7 +2734,7 @@ export class GameSession {
             if (target.kind === 'ship') this.arena.multiplayer.selectTarget(target.id);
             return;
         }
-        this.selectTarget(target.kind, target.id);
+        this.selectTarget(target.kind, target.id, 'visual');
         if(Number.isInteger(target.mount)&&capitalHull(this.ships.find(s=>s.id===target.id)??{})?.mounts[target.mount]?.targetable)this.capitalSubtarget={id:target.id,index:target.mount};
     }
     updateActiveInstance(force = false) {
@@ -3286,6 +3287,7 @@ export class GameSession {
         if (this.activeInstanceId === DRYDOCK && this.drydock) advanceDock(this,dt);
         advanceCover(this,dt,MAX_FIELD_OBSTACLE_RADIUS);
         this.save.world.time += dt;
+        if(this.save.player.systemId==='sidereal')advanceVeil(this,dt);
         this.updatePassageSignals();
         this.updateHyperdriveDroneRecovery(dt);
         if (tickEconomy(this.save.world, dt) && !this.arena && !isTutorialGuided(this.save))
@@ -4968,6 +4970,7 @@ export class GameSession {
         let nearest=obstacleHit?.t ?? 1;
         let victim,droneVictim;
         const owner=this.ships.find(x=>x.id===ownerId);
+        if(owner || ownerId==='player')veilGunFired(this,(owner??this.save.player).position,weapon.kind);
         const lance=weapon.id==='lance';
         if(ownerId!=='player') {
             const player=this.save.player;
@@ -5033,6 +5036,7 @@ export class GameSession {
         const shotVel=this.tmpP0.copy(direction).multiplyScalar(weapon.speed).add(this.tmpP3.fromArray(velocity));
         this.projStore.setVelV(slot,shotVel);
         const owner=ownerId==='player'?undefined:this.ships.find(s=>s.id===ownerId);
+        if(owner || ownerId==='player')veilGunFired(this,(owner??this.save.player).position,weapon.kind);
         // Legendary crit cadence counts each owner's shots of that weapon.
         let damage=weaponShotDamage(weapon),crit=false;
         if(weapon.critEvery>0){const counts=this.critShotCounts??={},key=mountId??ownerId;counts[key]=(counts[key]??0)+1;if(counts[key]%weapon.critEvery===0){damage*=weapon.critMultiplier??2;crit=true;}}
@@ -7065,7 +7069,7 @@ export class GameSession {
         }
         else if (kind === 'ship') {
             const ship = this.ships.find((entry) => entry.id === id && !entry.claimed && !entry.captured && entry.hull > 0);
-            if (ship && this.canTargetShip(ship)) {
+            if (ship && (this.canTargetShip(ship) || source==='visual' && inGas(this,this.save.player.position) && this.visualVeilTrack(ship))) {
                 this.save.player.mode = 'combat';
                 target = { kind, id, position: ship.position, name: ship.name };
             }
@@ -7454,6 +7458,7 @@ export class GameSession {
         this.renderer?.clearEffects?.();
     }
     clearTransientSpace() {
+        this.veilSheets=undefined;this.veilSampleAt=0;
         this.clearCombatDebris();
         if (this.pendingFlakBursts) this.pendingFlakBursts.length = 0;
         this.frigateTrafficReady=false;
@@ -8735,16 +8740,17 @@ export class GameSession {
         const position = this.tmpB.set(ship.position[0], ship.position[1], ship.position[2]);
         const distance = position.distanceTo(player);
         const playerLight = dockLight(this,player), shipLight = dockLight(this,position);
-        const playerExposureRange = this.playerExposureRange(playerLight);
-        const playerSensorRange = dockSensorRange(shipLight, ship.dark
+        const playerExposureRange = Math.min(this.playerExposureRange(playerLight),inGas(this,ship.position)?radarLimit:Infinity);
+        const sensorRange = dockSensorRange(shipLight, ship.dark
             ? this.npcSignatureRange(ship)
             : this.playerStats().radarRange * (ship.hostile ? THREAT_NEAREST_MULT : 1.45));
+        const playerSensorRange = inGas(this,player) ? Math.min(radarLimit,sensorRange) : sensorRange;
         // A ship outside both sensor envelopes is decaying by range alone. Do
         // not cast a potentially long obstacle ray that cannot change either
         // result; dense fields may carry many ambient ships.
         const sensorRelevant = distance <= Math.max(playerExposureRange, playerSensorRange, SENSOR_CLOSE_VISUAL_RANGE);
         const occluded = sensorRelevant && this.lineBlocked(position, player);
-        ship.playerTrackOccluded = occluded || playerLight<0 && distance>closeInShadow;
+        ship.playerTrackOccluded = inGas(this,ship.position) && distance>radarLimit || occluded || playerLight<0 && distance>closeInShadow;
         const shipHidden = occluded || shipLight<0 && distance>closeInShadow;
 
         ship.playerAwareness = stepSensorAwareness(
@@ -8846,6 +8852,16 @@ export class GameSession {
             this.beginSearch(ship, ship.lastResolvedPlayer ?? player, 'hostile');
             this.announceSearchStart(ship, 'hostile');
         }
+        if(huntingPlayer && !resolvedNow && inGas(this,ship.position)
+            && this.save.world.time >= (ship.searchCooldownUntil??0)){
+            const heard=this.veilNoiseAt!==undefined && this.veilNoiseAt!==ship.veilHeardAt
+                && this.save.world.time-this.veilNoiseAt<.25 && position.distanceToSquared(player)<850**2;
+            if(heard && this.save.world.time-(ship.veilHeardAt??-Infinity)>3){
+                ship.veilHeardAt=this.veilNoiseAt;
+                this.tmpC.set(Math.round(player.x/100)*100,Math.round(player.y/100)*100,Math.round(player.z/100)*100);
+                this.beginSearch(ship,this.tmpC,'hostile');
+            }else if(!ship.search)this.beginSearch(ship,veilCenter,'hostile');
+        }
         ship.resolvedPlayerLast = resolvedNow;
         if (!ship.search)
             return false;
@@ -8921,6 +8937,8 @@ export class GameSession {
                         anchor.y + (rng() - 0.5) * SEARCH_RADIUS * 0.5,
                         anchor.z + Math.sin(angle) * radial,
                     );
+                    if(attempt===0 && inGas(this,ship.position) && position.distanceToSquared(this.tmpD.fromArray(veilCenter))<1200**2)
+                        this.tmpP2.lerp(this.tmpD,.75);
                     if (!obstacles.length || this.entryPositionClear(this.tmpP2, obstacles, shipRadius + 16)) {
                         fan = tuple(this.tmpP2);
                         break;
@@ -9390,7 +9408,7 @@ export class GameSession {
                 ? this.ships.find((entry) => entry.id === ship.wingmanTargetId && entry.hull > 0 && !entry.arenaFriendlyObjective)
                 : undefined;
             ship.targetId = wingTarget?.id;
-            if (!wingTarget || dockConceals(this,wingTarget.position,ship.position))
+            if (!wingTarget || inGas(this,ship.position) && !this.canSee(ship.position,wingTarget.position,wingTarget.dark,npcSpeed(wingTarget.velocity),wingTarget.speed) || dockConceals(this,wingTarget.position,ship.position))
                 return undefined;
             ship.npcTargetReason = 'wingman';
             return npcTargetSnapshot(ship, wingTarget.position, wingTarget.velocity);
@@ -9564,6 +9582,7 @@ export class GameSession {
             ship.targetId = undefined;
             return undefined;
         }
+        if(inGas(this,ship.position) && !this.canSee(ship.position,target.position,target.dark,npcSpeed(target.velocity),target.speed))return undefined;
         return npcTargetSnapshot(ship, target.position, target.velocity);
     }
     npcFlightStats(ship) {
@@ -10823,6 +10842,7 @@ export class GameSession {
             const fit=ship.combatFit, index=opportunity?.index??ship.combatWeaponIndex;
             const weapon=weaponForOutfit(fit.guns?.[fit.gunIndices?.[index]??index]);
             if (!weapon || this.save.world.time < fit.fireAt[index] || this.save.world.time<(ship.gunBurstPauseUntil??0)) return;
+            if(holdVeilFire(this,ship,weapon.kind))return;
             const anchor=SHIP_MOUNT_ANCHORS[fit.hullId]?.guns[fit.gunIndices?.[index]??index]??[0,0,-2.5];
             const start=new THREE.Vector3().fromArray(anchor).multiplyScalar(npcShipScaleForVariant(npcFlightVariant(ship))).applyQuaternion(new THREE.Quaternion().fromArray(ship.rotation)).add(vec(ship.position));
             const target=opportunity?.target??(ship.patrolMemoryActive?undefined:ship.targetId==='player'?this.save.player:this.ships.find(s=>s.id===ship.targetId&&s.hull>0));
@@ -10860,6 +10880,8 @@ export class GameSession {
         // direction — aces shoot where they aim. Jitter is seeded per ship.
         const aim = ship.pilot?.aim ?? 0.72;
         const tactics = combatProfile(ship);
+        const kind=tactics?.role==='gunship'?'gauss':'laser';
+        if(holdVeilFire(this,ship,kind))return;
         const aimDir=new THREE.Vector3();
         if(!npcShotDirection(ship,undefined,direction,aimDir,this.save.world.time))return;
         const hull = this.npcHullExtents(ship);
@@ -10874,7 +10896,7 @@ export class GameSession {
         this.renderer.spawnMuzzleFlash(position.x, position.y, position.z, ship.faction === 'pirates' ? 0xff4b39 : 0x75cfff);
         this.projectiles.push({
             id: `p-${++this.projectileCounter}`,
-            kind: tactics?.role === 'gunship' ? 'gauss' : 'laser',
+            kind,
             ownerId: ship.id,
             slot,
             damage: (tactics?.damage ?? ship.gunDamage)*WEAPON_DAMAGE_SCALE,
@@ -10883,6 +10905,7 @@ export class GameSession {
             faction: ship.faction,
             visualScale: ship.projectileVisualScale,
         });
+        veilGunFired(this,ship.position,kind);
         this.playWorldSound(this.projectiles[this.projectiles.length - 1].kind, ship.capitalClass ? 0.8 : 0.55, position.x, position.y, position.z);
         ship.emissionHeat = addEmissionHeat(ship.emissionHeat ?? 0, ship.capitalClass ? 180 : 90);
         // Fire rate scales with aim: aces keep the trigger down, novices wait.
@@ -12448,6 +12471,10 @@ export class GameSession {
         const police = this.policePresence(player);
         const exposureFraction = clamp(this.playerExposureRange() / NPC_SENSOR_RANGE, 0, 1);
         const exposed = this.utilityActive || exposureFraction >= 0.55;
+        if(inGas(this,player) && rng()<.45 && veilTraffic(this,rng)){
+            this.nextEncounterAt=this.save.world.time+encounterDelay(region,rng);
+            return;
+        }
         const missionPressure = this.missionEncounterPressure();
         if (missionPressure && this.save.world.time >= (this.missionThreatNextAt ?? 0)
             && rng() < 0.22 * region.piratePressure * missionPressure.level * (exposed ? 1.25 : 0.7) && police < 0.72) {
@@ -13503,6 +13530,7 @@ export class GameSession {
         this.playerEmissionHeat = stepEmissionHeat(this.playerEmissionHeat, dt);
     }
     addPlayerEmission(amount) {
+        if(inGas(this,this.save.player.position))this.veilNoiseAt=this.save.world.time;
         this.playerEmissionHeat = addEmissionHeat(this.playerEmissionHeat, amount);
     }
     playerPhysicalSignatureRange() {
@@ -13596,7 +13624,7 @@ export class GameSession {
         const target = Array.isArray(targetPosition) ? vec(targetPosition, this.tmpRadarPos) : targetPosition;
         const distance = observer.distanceTo(target);
         const range = dockSensorRange(dockLight(this,target),targetDark ? this.darkVisibilityRange(targetSpeed, targetMaxSpeed) : NPC_SENSOR_RANGE);
-        if (distance > range)
+        if (distance > range || inGas(this,observer) && distance>radarLimit)
             return false;
         return !this.lineBlocked(observer, target);
     }
@@ -13613,6 +13641,7 @@ export class GameSession {
     // its speed band. Shared by the radar, the nav map, the target monitor
     // and the per-frame lock keeper so every view agrees on where a lock dies.
     lockTrackedRange(ship) {
+        if(inGas(this,this.save.player.position))return VISUAL_LOCK_RANGE;
         const normal=ship.dark ? VISUAL_LOCK_RANGE : Math.max(this.playerStats().radarRange * 1.45, VISUAL_LOCK_RANGE);
         return dockSensorRange(dockLight(this,ship.position),normal);
     }
@@ -13626,7 +13655,12 @@ export class GameSession {
         return Boolean(this.arena || ship.id === this.save.player.currentTargetId || (ship.playerSensorAwareness ?? 0) >= SENSOR_TRACK_THRESHOLD);
     }
     // A pilot can cycle or reacquire a ship throughout the same horizon that holds a lock.
+    visualVeilTrack(ship) {
+        const a=this.tmpRadarPlayer.fromArray(this.save.player.position), b=this.tmpRadarPos.fromArray(ship.position);
+        return !ship.jumpPursuit && a.distanceToSquared(b)<=VISUAL_LOCK_RANGE**2 && !this.lineBlocked(a,b,ship.id);
+    }
     canTargetShip(ship) {
+        if(inGas(this,this.save.player.position) && tupleDistanceSq(ship.position,this.save.player.position)>radarLimit**2)return false;
         return this.playerSeesShip(ship, this.lockTrackedRange(ship));
     }
     playerSeesShip(ship, range) {
@@ -14616,7 +14650,8 @@ export class GameSession {
             bestUrgency = urgency;
             this.tmpShipAvoid.set(ex, ey, ez).multiplyScalar(urgency * (npc ? NPC_SHIP_AVOID_STEER : SHIP_AVOID_STEER) / length);
         }
-        return bestUrgency > 0 ? this.tmpShipAvoid : undefined;
+        if(bestUrgency>0)return this.tmpShipAvoid;
+        if(this.save.player.systemId==='sidereal')return avoidVeilArc(this,self,position,velocity,this.tmpShipAvoid);
     }
     getAvoidanceVector(position, desired, range, speed = 0) {
         let ax = 0;
@@ -14831,7 +14866,8 @@ export class GameSession {
             return innerHit;
         return Math.min(innerHit, outerHit);
     }
-    lineBlocked(start, end, ignoreId) {
+    lineBlocked(start, end, ignoreId, solidsOnly=false) {
+        if(!solidsOnly && this.save?.player?.systemId==='sidereal' && dustBlocks(start,end))return true;
         return this.firstObstacleHitInfo(start, end, ignoreId, true) !== undefined;
     }
     // The line-test entry point: returns the nearest obstacle hit's parameter
@@ -16203,6 +16239,7 @@ export class GameSession {
         return screen;
     }
     syncRender(dt, now) {
+        if(this.renderer.veil){this.renderer.veilTime=this.save.world.time;this.renderer.veilSheets=this.veilSheets;}
         if(this.renderer.coverVisuals?.size)this.renderer.syncCover(clamp(this.simAccumulator/SIM_STEP,0,1),dt);
         if (this.arena?.observer) {
             const focus = this.updateObserverFocus();
@@ -16669,7 +16706,7 @@ export class GameSession {
             // NPC sensors can currently resolve the player: their full horizon
             // with identity live, or the changing physical signature while dark.
             // mk2 grows the player's outer and scan rings, not NPC sensor reach.
-            radarRings: [this.playerVisibilityFraction(), stats.scanRange / stats.radarRange, 1],
+            radarRings: [inGas(this,this.save.player.position) ? radarLimit/stats.radarRange : this.playerVisibilityFraction(), stats.scanRange / stats.radarRange, 1],
             // Combat-range anchor for the radar's non-linear radial scale, as
             // a fraction of the horizon (200 km on a 1000 km radar): the inner
             // disc is expanded up to this fraction (see drawRadar).
@@ -16733,6 +16770,7 @@ export class GameSession {
             // before it is stable enough to lock or identify.
             const shipPos = vec(ship.position);
             const distance = player.distanceTo(shipPos);
+            if(inGas(this,player) && distance>radarLimit)continue;
             const occluded = dockConceals(this,shipPos,player) || this.lineBlocked(player, shipPos);
             const awareness = ship.playerSensorAwareness ?? 0;
             const seen = !occluded && awareness >= SENSOR_CONTACT_THRESHOLD;
@@ -16961,10 +16999,12 @@ export class GameSession {
         // outer ring is exactly the radarRange ring and the inner rings can be
         // calibrated against it (see radarRings in buildHudModel).
         const range = this.playerStats().radarRange;
+        const gas=inGas(this,player);
         const add = (position, type, selected, surfaceOffset = 0, ghost = false, lostAlpha = 0, race = false, faint = false, offset = 0) => {
             const relative = this.tmpRadarRel.fromArray(position, offset).sub(player).applyQuaternion(inverse);
             const distance = Math.hypot(relative.x, relative.z) - surfaceOffset;
             const navigation=type==='signal'||(type==='location'||type==='wreck')&&selected;
+            if(gas && !navigation && relative.length()-surfaceOffset>radarLimit)return;
             if (!ghost && distance > (type==='hostile'||type==='friendly'||type==='neutral' ? dockSensorRange(dockLight(this,position),range*1.45) : range*1.45) && !navigation)
                 return;
             // Lost contacts are last-known traces: only draw them within a
@@ -17000,6 +17040,7 @@ export class GameSession {
         for (const ship of this.ships) {
             if (ship.hull <= 0)
                 continue;
+            if(gas && player.distanceToSquared(this.tmpRadarPos.fromArray(ship.position))>radarLimit**2)continue;
             // A staged dark return first appears as a hollow, pulsing contact;
             // sustained exposure resolves it into the normal solid blip.
             const selected = ship.id === this.save.player.currentTargetId;

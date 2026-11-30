@@ -37,6 +37,7 @@ import {createFlareFx} from './flareFx.js';
 import {FLARE_LIFE} from './countermeasures.js';
 import * as THREE from 'three';
 import {getPaleBergMeshes} from './paleIceGeometry.js';
+import {createVeil,updateVeilShip} from './locations/veilScenery.js';
 import {createPaleRing,paleBergMaterial} from './paleRingScenery.js';
 import { createRingVolume } from './ringVolume.js';
 import { createRingParticles } from './ringParticles.js';
@@ -1531,7 +1532,10 @@ export class SpaceRenderer {
             group.userData.poseDock = dock.userData.poseDock;
         }
         else if (location.kind === 'waypoint') {
-            group.add(createServiceBeacon());
+            if(id==='sidereal:the-veil'){
+                this.veil=createVeil(this.touchDevice);
+                group.add(this.veil.userData.beacon,this.veil);
+            }else group.add(createServiceBeacon());
             const fixtures=siteFixtureMesh(id);
             if (fixtures) group.add(fixtures);
         }
@@ -4102,6 +4106,10 @@ export class SpaceRenderer {
                 mesh.userData.jumpReveal = this.spawnShipArrival(mesh, entity);
             if (mesh.userData.jumpReveal?.done) mesh.userData.jumpReveal = undefined;
             mesh.visible = entity.hull > 0 && !entity.jumpPursuit && !mesh.userData.jumpReveal;
+            if(mesh.visible){
+                const inVeil=this.systemId==='sidereal' && this.veil?.visible;
+                if(inVeil || mesh.userData.veilTransmission<1)updateVeilShip(mesh,this.camera.position,exhaustTime,inVeil);
+            }
             const emissiveIntensity = entity.race ? 0.24 + damage * 0.12 : entity.hostile ? 0.18 + damage * 0.28 : damage * 0.12;
             const emissiveMaterials = mesh.userData.emissiveMaterials;
             if (emissiveMaterials) {
@@ -4155,6 +4163,7 @@ export class SpaceRenderer {
                     const engine=entity.capitalClass==='cruiser'?capitalHull(entity).engines[flareIndex]:undefined;
                     const output=entity.capitalClass==='frigate'?frigateEngineFraction(entity,flareIndex):engine?(entity.capitalMountHull?.[engine.index]??engine.hull)/engine.hull:1;
                     flare.material.opacity = entity.stationDock?.phase === "docked" ? 0 : baseOpacity * boost * output * (entity.crippled ? .24+.22*Math.sin(exhaustTime*31+flareIndex) : 1);
+                    flare.material.opacity *= mesh.userData.veilTransmission??1;
                     flare.material.visible = flare.material.opacity !== 0;
                     flare.scale.setScalar(baseSize * (boost > 1 ? 1.08 : 1));
                 }
@@ -5583,6 +5592,7 @@ export class SpaceRenderer {
     }
     retireSystemLocations(systemId) {
         if(systemId==='coppercut')this.crucibleView=undefined;
+        if(systemId==='sidereal')this.veil=undefined;
         if(systemId==='pale-ring'){this.paleRing=undefined;this.paleDrifters=undefined;}
         const retired = new Set();
         for (const [id, root] of this.locationMeshes) {
@@ -7242,6 +7252,7 @@ export class SpaceRenderer {
         // Keep the atmosphere shells' camera-distance uniform fresh so the
         // near-field dome fade tracks the pilot's altitude.
         const cam = this.camera.position;
+        if(this.veil?.parent.visible)this.veil.userData.update(cam,this.veilTime??0,this.scene.fog,SYSTEM_RENDER_STYLE.sidereal,this.veilSheets);
         if(this.paleRing?.parent.visible) {
             const quality=this.isIOS && this.qualityMode==='high' ? 'low' : this.qualityMode;
             this.paleRing.userData.update(cam,this.skyTime,quality,this.lastQualityScale);

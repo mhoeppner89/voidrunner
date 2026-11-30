@@ -22,6 +22,10 @@
 //   gain     overall trim
 export const SOUND_EVENTS = {
     // ------------------------------------------------------------- weapons
+    // Fit the three-second rising whine to the two-second flight warning.
+    'veil-charge': {bus:'world',range:1500,layers:[
+        ['jam-static',.25],['lance-whine',.48,{rate:1.55}],['jam-static',.55,{delay:1.58,rate:1.12}]]},
+    'veil-discharge': {bus:'world',range:1700,layers:[['ion',.7],['ion-sizzle',.75]]},
     'flare-dispense': {bus:'cockpit',layers:[['flare-dispense',.85,{vary:.05}],['thump',.25]]},
     'lance-charge': {bus:'world',range:1800,layers:[['lance-whine',.85]]},
     'lance-freeze': {bus:'cockpit',priority:3,layers:[['break-cue',.8],['lance-lock',.45]]},

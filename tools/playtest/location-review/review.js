@@ -15,13 +15,14 @@ function compare(){
     }));
 }
 function stop(){cancelAnimationFrame(animation);previous=0;$('pause').disabled=true;}
+function pathDuration(){return selected.pathSeconds?.[$('preset').value]??12;}
 function draw(now){
     const dt=previous?Math.min(.06,(now-previous)/1000):0;previous=now;elapsed+=dt;
-    const [from,to]=selected.paths[$('preset').value],fraction=Math.min(1,elapsed/12);
+    const [from,to]=selected.paths[$('preset').value],fraction=Math.min(1,elapsed/pathDuration());
     if(selected.simulationPaths?.includes($('preset').value)){
         for(let i=0;i<Math.floor(elapsed*60)-Math.floor((elapsed-dt)*60);i++)flight.updateSimulation(1/60,{});
     }else flight.renderer.updateWorld(dt);
-    camera(from,to,fraction*fraction*(3-2*fraction),elapsed);
+    camera(from,to,selected.pathSeconds?.[$('preset').value]?fraction:fraction*fraction*(3-2*fraction),elapsed);
     if(fraction<1)animation=requestAnimationFrame(draw);else stop();
 }
 async function select(){
@@ -38,7 +39,7 @@ async function select(){
 function reset(){stop();elapsed=0;camera(selected.paths[$('preset').value][0]);}
 choices($('location'),locations.map((item,i)=>[i,item.name]));
 $('location').onchange=select;$('capture').onchange=compare;$('preset').onchange=()=>camera&&reset();
-$('pause').onclick=stop;$('play').onclick=()=>{stop();if(elapsed>=12)elapsed=0;$('pause').disabled=false;animation=requestAnimationFrame(draw);};
+$('pause').onclick=stop;$('play').onclick=()=>{stop();if(elapsed>=pathDuration())elapsed=0;$('pause').disabled=false;animation=requestAnimationFrame(draw);};
 await select();
 try{
     const deadline=performance.now()+120000;

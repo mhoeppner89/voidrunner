@@ -148,7 +148,7 @@ export const RUN_ACTS=[
     group(railAce('vanguard',2),ionGuard('blade'),ionGuard('vanguard','capital-shield-generator')),
     group(railAce('vanguard',1),ionGuard('blade'),ionGuard('vanguard','capital-shield-generator')),
     group(ionGuard('vanguard'),ionGuard('vanguard'),ionGuard('vanguard','capital-shield-generator'))]),
-  level("Screened","foundry-lanes","Break the Tacita screen. Destroy its emitter to restore missile guidance.",[
+  level("Screened","the-veil","Take the clear eye. Its sensors work at full range, but the Tacita can jam locks there.",[
     group(ace('lancer',1),veteran('talon',0,{screenWing:true}),enemy('picket',{capital:true,role:'capital',tier:'veteran'})),
     group(veteran('lancer',1),ionGuard('vanguard'),veteran('legionary',0,{screenWing:true})),
     group(ace('blade',2),ionGuard('vanguard'),veteran('talon',1))]),

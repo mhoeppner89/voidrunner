@@ -1,5 +1,6 @@
 // Tacita's field follows its mast through rolls. Test the shooter’s allegiance
 // once for both ends of a lock, including locks on the picket itself.
+import {inGas} from './locations/veil.js';
 import * as THREE from 'three';
 import {factionsOpposed} from './factions.js';
 import {capitalMountPosition} from './capitalHulls.js';
@@ -45,6 +46,7 @@ function threatensPatrol(session,picket,actor,target){
         (picket.combatThreatId===id&&picket.combatThreatUntil>session.save.world.time);
 }
 export function jammed(session,actor,point,other,target){
+    if(inGas(session,point))return false;
     for(const picket of session.ships){
         if(picket.variant!=='picket'||picket.hull<=0||picket.capitalMountHull[0]<=0||!threatensPatrol(session,picket,actor,target))continue;
         capitalMountPosition(picket,0,centre);
@@ -65,6 +67,7 @@ export function ordnanceEnemy(session,capital,round){
     return threatensPatrol(session,capital,owner,target)||(!owner&&factionsOpposed(capital.faction,round.faction));
 }
 export function jammedRound(session,round,position){
+    if(inGas(session,position))return false;
     for(const p of session.ships){
         if(p.variant!=='picket'||p.hull<=0||p.capitalMountHull[0]<=0)continue;
         capitalMountPosition(p,0,centre);
@@ -77,7 +80,7 @@ export function jammedRound(session,round,position){
 export function fieldRackProgress(session,actor,target,record,before,launcher,tier,distance,alignment,aspect,dt,mobility){
     if(!before)record.lockAge=0;
     const interference=lockJammed(session,actor,target);
-    const next=rackLockProgress(before,launcher,tier,distance,alignment,aspect,dt,mobility*(interference ? .5 : 1));
+    const next=rackLockProgress(before,launcher,tier,distance,alignment,aspect,dt,mobility*(interference || inGas(session,actor.position) ? .5 : 1));
     if(before<1||next<1){
         const seconds=rackLockSeconds(launcher,tier,aspect);
         record.lockAge=(record.lockAge??0)+dt/seconds;

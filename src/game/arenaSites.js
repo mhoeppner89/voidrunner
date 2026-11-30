@@ -19,6 +19,8 @@
 //   shell     inside a belt's rock shell, opponents behind the large rocks
 //   sheet     above a thin ice ring: they rise through the ice
 export const ARENA_SITES = Object.freeze({
+    'the-veil': Object.freeze({name:'The Veil', place:'Sidereal', systemId:'sidereal', environment:'open', stage:'veil', navId:'sidereal:the-veil',
+        tip:'Gas limits radar to 600 and doubles lock time. The beacon marks clear space. Energy fire charges the sheets. Cross the gaps or leave on the hiss.'}),
     'verge-lanes': Object.freeze({ name: 'Verge lanes', place: 'Helios Verge', systemId: 'helios-verge', environment: 'open', stage: 'open',
         tip: 'Open space. Nothing to hide behind; late arrivals swing in on a flank.' }),
     'acheron-horizon': Object.freeze({ name: 'Event horizon', place: 'Acheron', systemId: 'acheron', environment: 'open', stage: 'horizon',
