@@ -62,7 +62,7 @@ node tools/playtest/probes/perf-probe.mjs
 | Shader sources in src/game | Depth handling |
 |---|---|
 | render.js atmosphere, planet ring plane, Tacita field and shield-hit field | Flight effect material. Depth-tested effects use Three's logarithmic fragment encoding on fallback. |
-| blackHole.js disc, capitalEngineExhaust.js cones and jets, derelictFx.js drive leak, laserFx.js smoke | Same flight effect material. |
+| blackHole.js disc, capitalEngineExhaust.js cones and jets, derelictFx.js drive leak, laserFx.js smoke, flareFx.js countermeasures | Same flight effect material. |
 | explosionFx.js explosion particles, impactFx.js streaks, shock rings and arcs | Same flight effect material, including the cloned impact variants. |
 | marchScenery.js Petrel plumes and comet tail, voxelModels.js hull rim | Same flight effect material. |
 | ringParticles.js | Hardware depth testing/writing is off. Nearby grains compare their depth against the scene using the active encoding. Screen-space canopy contacts skip that comparison. |

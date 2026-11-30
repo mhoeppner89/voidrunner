@@ -33,6 +33,8 @@ import {createTurretModel,paintFrigateTurret} from './turretModels.js';
 import {createFrigateSystems,updateFrigateSystems,setFrigateComponentDamage,frigateEngineFraction} from './frigateComponents.js';
 import {capitalHull} from './capitalHulls.js';
 import {createDetachedPod} from './shipWreckFx.js';
+import {createFlareFx} from './flareFx.js';
+import {FLARE_LIFE} from './countermeasures.js';
 import * as THREE from 'three';
 import { createRingVolume } from './ringVolume.js';
 import { createRingParticles } from './ringParticles.js';
@@ -5855,6 +5857,18 @@ export class SpaceRenderer {
         this.utilityBeamMaterial.opacity = 0.54 + Math.sin(performance.now() * 0.03) * 0.18;
         this.utilityBeam.visible = true;
     }
+    showFlareSalvo(salvo) {
+        const mesh=this.flareMesh??=createFlareFx(),u=mesh.material.uniforms;
+        mesh.position.copy(salvo.origin);
+        u.drift.value.copy(salvo.drift);
+        for(let i=0;i<6;i++){
+            u.starts.value[i].copy(salvo.starts[i]);
+            u.dirs.value[i].copy(salvo.directions[i]);
+        }
+        u.age.value=0;
+        this.activeFlares=salvo;
+        this.scene.add(mesh);
+    }
     prepareFlakBursts() {
         if(this.flakBursts)return;
         this.flakBursts=Array.from({length:12},(_,i)=>{
@@ -6422,6 +6436,7 @@ export class SpaceRenderer {
         return reveal;
     }
     clearEffects() {
+        this.flareMesh?.removeFromParent();this.activeFlares=null;
         if(this.flakBursts)for(const burst of this.flakBursts)burst.object.removeFromParent();
         if(this.coverVisuals){
             for(const view of this.coverVisuals.values()){view.mesh.removeFromParent();view.dispose();}
@@ -6446,6 +6461,11 @@ export class SpaceRenderer {
         this.effects.length=0;
     }
     updateEffects(dt) {
+        if(this.activeFlares){
+            const age=this.activeFlares.age;
+            this.flareMesh.material.uniforms.age.value=age;
+            if(age>=FLARE_LIFE){this.flareMesh.removeFromParent();this.activeFlares=null;}
+        }
         if(this.flakBursts)for(const burst of this.flakBursts){
             if(!burst.object.parent)continue;
             if(burst.age+dt>=burst.maxLife)burst.object.removeFromParent();
@@ -6804,6 +6824,8 @@ export class SpaceRenderer {
         this.laserFx.weaponImpact({position:[0,0,0],normal:[0,0,1],kind:'gauss',shielded:true});
         this.laserFx.rockImpact([0,0,1],[0,0,0]);
         for (const effect of this.effects.splice(first)) root.add(effect.object);
+        this.flareMesh??=createFlareFx();
+        root.add(this.flareMesh);
         root.add(createShipExplosion([0,0,0],1,{variant:'breach'}).object);
         this.prepareFlakBursts();
         const actor = {id:'combat-warmup',position:[0,0,0],rotation:[0,0,0,1],hull:1,shield:1};
@@ -7414,6 +7436,7 @@ export class SpaceRenderer {
     }
     disposeResources() {
         this.clearEffects();
+        if(this.flareMesh){this.flareMesh.removeFromParent();this.disposeObject(this.flareMesh);}
         if(this.flakBursts)for(const burst of this.flakBursts)burst.dispose();
         if(this.broadsideModel)this.disposeObject(this.broadsideModel);
         for(const mesh of this.combatLootMeshes?.values()??[]){mesh.userData.derelictVents?.dispose();const effect=mesh.userData.derelictEffect;if(effect){this.scene.remove(effect.object);effect.dispose();}if(mesh.userData.derelictSource)this.disposeObject(mesh.userData.derelictSource);}

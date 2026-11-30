@@ -39,12 +39,12 @@ export function runShipTotals(player,outfitting=player.outfitting){
  for(const id of fit.launchers??[]){const w=id&&launcherForOutfit(id);if(w)missile+=(w.damage??0)*(w.volley??1)*(w.capacity??1);}
  const regen=stats.reactorOutput??0;
  return {firepower:burst,sustained:draw>0?burst*Math.min(1,regen/draw):burst,draw,regen,turret,missile,
-  shield:stats.shield,hull:stats.hull,recharge:stats.shieldRegeneration??0,energy:stats.energyCapacity,
+  aim:100*stats.assistMultiplier,decoy:stats.decoyChance,shield:stats.shield,hull:stats.hull,recharge:stats.shieldRegeneration??0,energy:stats.energyCapacity,
   speed:displaySpeed(stats.maxSpeed),turn:stats.angularAcceleration};
 }
 // Rows in reading order: offence, energy, defence, handling.
 const TOTAL_ROWS=[['firepower','Firepower','/s'],['sustained','Sustained fire','/s'],['draw','Weapon draw','/s',true],['turret','Turret fire','/s'],['missile','Missile load',''],
- ['shield','SHIELD',''],['hull','HULL',''],['recharge','Shield recharge','/s'],['energy','Energy capacity',''],['regen','Energy regeneration','/s'],['speed','Speed',''],['turn','Turning','']];
+ ['aim','Aim cone','%'],['decoy','Decoy chance','%'],['shield','SHIELD',''],['hull','HULL',''],['recharge','Shield recharge','/s'],['energy','Energy capacity',''],['regen','Energy regeneration','/s'],['speed','Speed',''],['turn','Turning','']];
 
 export function renderArenaRun(ui,save){
  const r=save.arenaRun,p=save.player,stats=getEffectiveShipStats(p),wave=RUN_WAVES[r.wave],fit=loadoutFor(p),spec=HARDPOINT_SPECS[p.shipId];
@@ -75,7 +75,7 @@ export function renderArenaRun(ui,save){
  const modifierRows=id=>{
   const d=item(id);if(!d)return [];
   const rows=[],gain=EQUIPMENT_RARITIES[d.rarity]?.gain??1;
-  if(gain>1)rows.push({kind:'grade',label:t(EQUIPMENT_RARITIES[d.rarity].name),text:t(['gun','launcher','turret'].includes(d.category)?'+{value}% damage':'+{value}% effect',{value:Math.round((gain-1)*100)})});
+  if(gain>1&&d.baseId!=='countermeasures')rows.push({kind:'grade',label:t(EQUIPMENT_RARITIES[d.rarity].name),text:t(['gun','launcher','turret'].includes(d.category)?'+{value}% damage':'+{value}% effect',{value:Math.round((gain-1)*100)})});
   for(const a of equipmentAffixLines(d))rows.push({kind:'affix',id:a.id,label:a.name,text:a.text,quality:a.quality});
   return rows;
  };

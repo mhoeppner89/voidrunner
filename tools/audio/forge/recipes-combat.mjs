@@ -517,6 +517,32 @@ export default {
             return d.reverb(d.widen(d.fade(mono, 0.001, 0.25), R, 0.5), { time: 1.2, mix: 0.18, seed: 231 + v });
         },
     },
+    // Countermeasure dispenser, heard through the hull: a solenoid clack, a
+    // fast left/right ripple of six cartridge pops (the fan of flares), then
+    // the crackling magnesium sizzle burning away behind the ship.
+    'flare-dispense': {
+        variants: 2, peak: -3, group: 'flight',
+        make: (v, R) => {
+            const T = 1.9, out = d.canvas(T);
+            const clack = blend([tick(R, { hz: 1800 + v * 200, ms: 2 }), 1],
+                [d.mul(d.bandpass(d.noise(0.06, R), 1150 + v * 90, 3), d.perc(0.06, 0.0005, 0.012)), 0.8]);
+            d.place(out, clack, 0, 0.55);
+            for (let i = 0; i < 6; i += 1) {
+                const pop = blend([thud(0.2, 160 - i * 6 + v * 8, 62, { sweep: 0.018, tau: 0.035, push: 2.2 }), 0.8],
+                    [tick(R, { hz: 3400, ms: 1.5 }), 0.55],
+                    [burst(R, 0.09, { from: 7000, to: 900, sweep: 0.02, tau: 0.022 }), 0.7]);
+                const at = 0.035 + i * 0.068 + R.range(-0.01, 0.01);
+                d.place(out, pop, at, 0.95 - i * 0.07, (i % 2 ? 0.55 : -0.55) * (0.6 + i * 0.08));
+            }
+            const S = T - 0.08;
+            let gate = 1, until = 0;
+            const crackle = d.noise(S, R, 'pink').map((x, i) => { if (i >= until) { gate = R() < 0.18 ? R.range(1.4, 2.2) : R.range(0.35, 0.9); until = i + Math.floor(d.SR / R.range(40, 90)); } return x * gate; });
+            const sizzle = d.mul(d.bandpass(crackle, d.line(S, [[0, 4200 + v * 300], [S, 2600]], 'exp'), 1.2),
+                d.curve(S, (t) => Math.min(1, t / 0.18) * Math.exp(-Math.max(0, t - 0.18) / 0.6)));
+            d.place(out, d.widen(sizzle, R, 0.8), 0.08, 2.4);
+            return d.reverb(d.fade(out, 0.0005, 0.3), { time: 0.6, size: 0.5, mix: 0.12, damp: 0.5, seed: 251 + v });
+        },
+    },
     // A rocket's high-explosive warhead going off: the split-second crack and
     // mid "kraack" still lead (so a salvo reads as separate bursts), but now
     // over a chesty boom, a fireball whoomph and a rolling rumble tail.

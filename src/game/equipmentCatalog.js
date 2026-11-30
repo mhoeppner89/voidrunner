@@ -129,6 +129,7 @@ export function resolveEquipmentDefinition(base, record) {
   else if(CAPACITY_KEYS.includes(key))effects[key]=value*modifiers.effect;
  }
  // Collection distance is a fixed technology specification, never an affix roll.
+ if(base.id==='countermeasures')effects.decoyChance=[70,80,90][tier-1];
  if(base.id==='loot-collector')effects.lootRange=[150,200,250][tier-1]*(1+rarityRank(rarityId)*.05);
  for(const [key,value] of bonuses)addEffect(effects,key,value);
  for(const [key,value] of Object.entries(named?.effects??{}))addEffect(effects,key,value);
@@ -154,7 +155,7 @@ export function equipmentRating(item){
  const named=item.rarity==='named'&&item.trait?1.12:1;
  let score;
  if(WEAPON.includes(item.category))score=m.damage/m.cooldown*(m.lockTime??1)**-.35*m.energy**-.35*m.range**.35*m.accuracy**.25*((m.shield??1)*(m.hull??1))**.35*(1+(m.siphon??0)*.6)*m.mass**-.05;
- else score=m.effect*m.mass**-.05*(1+(item.affixRolls??[]).filter(a=>EQUIPMENT_AFFIXES[a.id]?.bonus).length*.06);
+ else score=(item.baseId==='countermeasures'?30/(100-item.effects.decoyChance):m.effect)*m.mass**-.05*(1+(item.affixRolls??[]).filter(a=>EQUIPMENT_AFFIXES[a.id]?.bonus).length*.06);
  return Math.round(100*score*named);
 }
 const percent=v=>Math.round(Math.abs(v)*100);

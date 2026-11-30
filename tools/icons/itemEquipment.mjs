@@ -11,6 +11,7 @@
 // Tier II adds the first TIER_EQUIPMENT_PARTS entry, tier III both. Every tier
 // is fitted at the tier-III scale so upgrades add hardware without shrinking.
 export const EQUIPMENT_PARTS={
+ 'countermeasures':[['hull',-13,1,-7,7],['trim',-10,-7,-7,7],['metal',0,11,-6,-3,{taper:[-11,-7]}],['glow',10,13,-11,-7],['metal',0,14,-2,2],['glow',13,16,-2,2],['metal',0,11,3,6,{taper:[7,11]}],['glow',10,13,7,11]],
  // Pulse laser: blocky receiver on a mount, two gunmetal barrels in shrouds, cyan tips.
  'pulse-cannon':[['hull',-14,-1,-5,5],['dark',-12,-4,-3.5,-1.5],['hull',-9,-4,5,8],['metal',-1,11,-4.5,-1.5],['metal',-1,11,1.5,4.5],['dark',-1,8,-1.5,1.5],['trim',9,14,-5,-1],['trim',9,14,1,5],['glow',14,15.5,-4,-2],['glow',14,15.5,2,4],['glow',-13,-11,1,3.5]],
  // Beam laser: tapered emitter housing, barrel through two focusing rings, crystal lens.
@@ -75,6 +76,7 @@ export const EQUIPMENT_PARTS={
 };
 // Tier II adds the first entry's parts, tier III both.
 export const TIER_EQUIPMENT_PARTS={
+ 'countermeasures':[[['trim',-5,-3,-7,7]],[['hull',-13,-8,7,10],['glow',-12,-9,8,10]]],
  'engine-mk2':[[['trim',6,8,-6,6]],[['hull',-2,10,-8,-5.5],['hull',-2,10,5.5,8]]],
  'thrusters-mk2':[[['metal',-6,-3,-8,-5.5]],[['metal',3,6,5.5,8],['trim',5,7,-6,6]]],
  'sustained-reactor':[[['metal',-4,4,-8.5,-6.5]],[['trim',-12,-10.5,-6.5,6.5],['trim',10.5,12,-6.5,6.5]]],

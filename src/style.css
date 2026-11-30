@@ -369,6 +369,9 @@ button.compact {
 .range-band span:empty { display:none; }
 .screen-range.is-on { animation:screen-range 2.25s linear; }
 @keyframes screen-range { 0%,4%,9%,88% { opacity:1; } 5%,8%,100% { opacity:0; } }
+#screen-cm { grid-area:outline; align-self:end; justify-self:center; z-index:1; padding:0 2px; background:#06151c; color:#a8ffde; font:700 clamp(10px,.85vw,13px)/1.1 monospace; white-space:nowrap; pointer-events:none; }
+#screen-cm[data-fired="true"] { color:#fff; background:#7a225e; animation:cm-pulse .25s steps(2) 4; }
+@keyframes cm-pulse { 50% { color:#ff98e2; } }
 .screen-break { position:absolute; inset:0; z-index:6; display:flex; align-items:center; justify-content:center; background:rgba(150,14,8,.92); opacity:0; pointer-events:none; }
 .screen-break b { font:700 clamp(16px,2.2vw,30px)/1 var(--pixel-font); letter-spacing:.16em; color:#ffe3d8; text-shadow:0 0 6px rgba(255,60,40,.9),0 1px 0 #2a0402; }
 .screen-break.is-on { animation:screen-break .6s steps(1,end); }

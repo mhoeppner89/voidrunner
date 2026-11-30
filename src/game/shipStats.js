@@ -92,6 +92,7 @@ export const getEffectiveShipStats = (player) => {
         salvageRate,
         salvageRange,
         assistMultiplier: selectedEffects.reduce((best,e)=>Math.max(best,e.assistMultiplier??1),1),
+        decoyChance: selectedEffects.reduce((best,e)=>Math.max(best,e.decoyChance??0),0),
         lootRange: selectedEffects.reduce((range,e)=>Math.max(range,e.lootRange??0),0),
     };
 };

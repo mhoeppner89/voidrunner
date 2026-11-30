@@ -146,7 +146,7 @@ test('only selected veteran and ace fighter fits carry the recoverable computer'
 test('shop and inventory use the tiered Fire Control name in both languages',()=>{
  const base=BASE_OUTFIT_ITEMS['fire-control'];
  try{
-  for(const [lang,label] of [['en','Fire Control'],['de','Feuerleitung']]){
+  for(const [lang,label] of [['en','Fire Control'],['de','Zielhilfe']]){
    setLanguage(lang);
    for(const [i,tier] of ['I','II','III'].entries()){
     const item=resolveEquipmentDefinition(base,{tier:i+1,rarity:'common'});
