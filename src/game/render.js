@@ -38,7 +38,7 @@ import {FLARE_LIFE} from './countermeasures.js';
 import * as THREE from 'three';
 import { createRingVolume } from './ringVolume.js';
 import { createRingParticles } from './ringParticles.js';
-import {createBlackHole} from './blackHole.js';
+import {createBlackHole,updateBlackHole} from './blackHole.js';
 import {createJumpGateStructure} from './jumpGate.js';
 import { SYSTEMS } from './galaxy.js';
 import { siteFixtureMesh } from './marchSiteFixtures.js';
@@ -5536,9 +5536,8 @@ export class SpaceRenderer {
         }
         this.applySystemStarProfile(this.systemId);
         const blackHoleSystem=this.systemId==='acheron';
-        if(!this.blackHole){this.blackHole=createBlackHole();this.skyRoot.add(this.blackHole);}
+        if(!this.blackHole){this.blackHole=createBlackHole(sunPositionForSystem('acheron'),this.touchDevice);this.scene.add(this.blackHole);}
         this.blackHole.visible=blackHoleSystem;
-        this.blackHole.position.set(...sunPositionForSystem('acheron'));
         const starless = SYSTEMS[this.systemId]?.stellar?.topology === 'starless';
         for(const visual of this.sunVisuals)visual.visible=!blackHoleSystem && !starless;
         const sunPosition = sunPositionForSystem(this.systemId);
@@ -7210,6 +7209,10 @@ export class SpaceRenderer {
                 this.updateAsteroidInstances(refresh ? undefined : this.viewFrustum);
             }
         }
+        if (this.blackHole?.visible) {
+            this.sunLight.position.copy(this.blackHole.position).sub(cam).normalize();
+            updateBlackHole(this);
+        }
         const ringNearby = !this.isIOS && this.ringVolumeEnabled && this.locationMeshes.get('azure')?.visible
             && this.viewFrustum.intersectsSphere(this.ringVolume.bounds);
         if (this.ringVolumeEnabled && this.azureRingSurface)
@@ -7381,6 +7384,7 @@ export class SpaceRenderer {
     };
     onContextRestored = () => {
         this.contextLost = false;
+        if(this.blackHoleSky)this.blackHoleSky.version=undefined;
         this.resize();
     };
     // Model loading can replace provisional meshes during warmup as well as
@@ -7471,6 +7475,8 @@ export class SpaceRenderer {
         this.stationColliders?.clear();
         this.stationDockObstacles?.clear();
         this.stationWarmupTarget?.dispose();
+        this.blackHoleSky?.target.dispose();
+        this.blackHole?.material.uniforms.grain.value.dispose();
         this.pixelSceneTarget?.dispose();this.pixelResolveMaterial?.dispose();this.pixelQuad?.geometry.dispose();
         this.bloomSceneTarget?.dispose();
         this.ringVolumeTarget?.dispose();

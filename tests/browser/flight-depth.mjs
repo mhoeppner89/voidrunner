@@ -63,15 +63,34 @@ try {
             r.render(scene,camera);r.setRenderTarget(null);
             r.state.setPolygonOffset(true,-1,-2);
             const offset=[gl.getParameter(gl.POLYGON_OFFSET_FACTOR),gl.getParameter(gl.POLYGON_OFFSET_UNITS)];
+            // Put a red hull in front of and behind the physical shadow. The
+            // bounding sphere surrounds both surfaces on the near side.
+            const {createBlackHole}=await import('/src/game/blackHole.js');
+            const hole=createBlackHole([0,0,-300000],true);
+            scene.remove(back);
+            stock.onBeforeRender=()=>{};
+            stock.material.transparent=false;
+            stock.scale.setScalar(30);
+            scene.add(hole);
+            hole.worldToLocal(hole.material.uniforms.eye.value.copy(camera.position));
+            const shadowTest=[];
+            for(const z of [-15000,-60000]){
+                stock.position.z=z;
+                r.setRenderTarget(target);r.render(scene,camera);r.setRenderTarget(null);
+                r.readRenderTargetPixels(target,8,8,1,1,pixel);
+                shadowTest.push(T.DataUtils.fromHalfFloat(pixel[0])>.9?'hull':'shadow');
+            }
+            hole.geometry.dispose();hole.material.uniforms.grain.value.dispose();hole.material.dispose();
             const gpu=gl.getExtension('WEBGL_debug_renderer_info');
             const result={clipControl,reversed,log:r.capabilities.logarithmicDepthBuffer,samples,
-                renderer:gpu?gl.getParameter(gpu.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER),colors,offset,draws};
+                renderer:gpu?gl.getParameter(gpu.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER),colors,offset,draws,shadowTest};
             target.dispose();plane.dispose();effect.material.dispose();stock.material.dispose();r.dispose();
             return result;
         },forceLog);
         console.log(process.env.VR_PROFILES,{forceLog,...result});
         assert.equal(result.reversed,result.clipControl && !forceLog);
         assert.equal(result.log,!result.reversed);
+        assert.deepEqual(result.shadowTest,['hull','shadow']);
         assert.deepEqual(result.colors,['red','red','green','green']);
         assert.deepEqual(result.draws,['near','far','far','near']);
         assert.deepEqual(result.offset,result.reversed?[1,2]:[-1,-2]);

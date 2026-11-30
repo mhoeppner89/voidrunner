@@ -2427,3 +2427,5 @@ Follow-up: career station surfaces flickered during approach.
 The mobile depth review moved polygon offset handling into the flight context and kept the Three.js vendor files upstream. Flight effects retain logarithmic depth when cloned or customized. HUD markers use camera-space distance for front/behind and clipping. See [Flight depth](docs/flight-depth.md) for shader coverage and mobile measurements.
 
 Arena equipment follow-up. Hull Reinforcement, Fire Control (Zielhilfe) and Countermeasures (Täuschkörper) now appear in Arena draws. The fixed-course tier-I trials averaged 15 shield damage per seeker and 16.2 per swarm across 100 seeds, down from 60 for each without flares.
+
+Acheron location review. The accretion disk has a fixed world position and tilt. The lens samples only the seeded sky. Matched career and Arena captures live under `output/black-hole`, with live camera paths in `tools/playtest/location-review`. The branch awaits visual approval.
