@@ -2434,3 +2434,23 @@ Follow-up: Help pilots find ungated jump points. Added chart signals, cockpit pr
 Acheron location review. The accretion disk has a fixed world position and tilt. The lens samples only the seeded sky. Matched career and Arena captures live under `output/black-hole`, with live camera paths in `tools/playtest/location-review`. The branch awaits visual approval.
 
 Acheron art revision. The procedural polar texture carries sheared filaments, dark lanes and hot spots across a white-yellow, gold and red disk. The close-pass shadow rejects bloom from foreground gas, and the sky cube stores sparse lensed stars separately from the galactic band so their streaks fade with radius.
+
+Pale Rings location rebuild (review branch)
+- Captured the level-eight opening and five matched camera views. The old opaque-looking surface was Cantle's constant-opacity annulus. Azure has a separate renderer.
+- Cantle's ring bands now control the dust, chipped ice and combat cover. The regional field uses 103 physical bergs and updates four drifting fragments separately.
+- Review paths and capture instructions live in tools/playtest/location-review. The generated originals are under output/pale-rings.
+- Verified 1,976 automated tests and Arena progression on desktop Chrome, Pixel 7 Chrome and iPhone WebKit. The worktree needed the eight ignored capital-hull collision JSON fixtures from the primary checkout to run the full suite.
+- A matched, alternating SwiftShader comparison at the same in-band camera measured desktop median 33.6 to 36.8 ms and Pixel 7 median 41.7 to 37.0 ms. Cold first flight measured 13.68 MB of the 18 MB budget.
+
+Pale Rings ice art review
+- Sculpted rounded ice-rock masses, exposed dark bedding and recessed shelves. The bergs use the same indexed geometry for drawing, collision and projectile cover. The in-band horizon now uses scattering mist.
+- Captured eight matched views for the first rebuild and this revision, including berg cover and the fragment group. The comparison sheet is in output/pale-rings/comparison.jpg.
+- All 1,976 tests passed. Android Chrome and iPhone WebKit passed the level 8 and 13 encounters. All six review paths ran and the new capture pairs decoded.
+- Median completed frames on SwiftShader (original / first rebuild / revised) were 25.9 / 25.7 / 25.2 ms on the Pixel 7 landscape profile and 34.1 / 37.0 / 35.1 ms on desktop. Cold first flight downloaded 13,748,571 bytes of the 18 MB budget.
+
+Pale Rings ice and band review
+- Restored the sunlit ring divisions beneath the level-eight opening and strengthened the blue in-plane haze. Small ice splinters recycle in a tighter volume. The 103 physical bergs keep their sculpted collision surfaces.
+- Sampled the procedural silicate mask by triangle area. The mineral seams cover 5.4–6.7% across the seven base meshes. Filtered normal slopes and a second frost scale preserve detail at cover distance.
+- Verified ten matched views against 6b762a74 and exercised all eight review paths. The two extra positions show the berg face and a crossing through the fragment group. See output/pale-rings/comparison.jpg.
+- All 1,976 tests passed. Cold first flight downloaded 13,749,397 bytes of the 18 MB budget.
+- In alternating SwiftShader runs, median completed frames from 6b762a74 to this revision measured 24.7 to 25.7 ms at the desktop opening and 29.6 to 29.9 ms inside. The Pixel 7 landscape profile measured 24.8 to 25.3 ms at the opening and 24.9 to 25.2 ms inside.

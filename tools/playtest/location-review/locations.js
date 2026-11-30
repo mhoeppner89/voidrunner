@@ -1,7 +1,16 @@
-import {makeCamera} from './acheron.js';
+import {makeCamera as paleRingsCamera,paths as paleRingsPaths} from './pale-rings.js';
+import {makeCamera as acheronCamera} from './acheron.js';
 
 export const locations=[{
-    name:'Acheron black hole',site:'acheron-horizon',captureDirectory:'black-hole',captureStages:['before','first-review','after'],scenario:'free-flight',makeCamera,
+    name:'Pale Rings',comparison:[['second-pass','Previous ice and haze'],['after','Revised ring']],environment:'asteroid-field',simulationPaths:['Fight among the bergs'],site:'pale-rings',makeCamera:paleRingsCamera,paths:paleRingsPaths,
+    captures:{
+        'Level 8 opening':'level-8-start','20 km':'approach-20km','3 km':'surface-3km',
+        '300 units':'skim-300','Along the band':'inside-along','Through the band':'inside-through',
+        'Cover position':'berg-cover','Fragment group':'fragment-group',
+        'Berg face detail':'berg-face','Crossing the fragments':'fragment-crossing',
+    },
+},{
+    name:'Acheron black hole',site:'acheron-horizon',captureDirectory:'black-hole',comparison:[['before','Original'],['first-review','First review'],['after','Current']],scenario:'free-flight',makeCamera:acheronCamera,
     paths:{
         'Far system view':['far','far'], 'Orbit from face-on to edge-on':['orbit','orbit'],
         'Close pass by the disk plane':['pass','pass'], 'Arena opening':['arena','arena'],

@@ -14266,7 +14266,8 @@ export class GameSession {
         // invalidation (including damaged salvage) still rebuilds every bucket.
         const shardbelt = this.activeInstanceId === 'shardbelt';
         const mourning = this.activeInstanceId === 'mourning-line';
-        const nodes = shardbelt ? this.asteroids : mourning ? this.graveyard : undefined;
+        const paleRings = this.activeInstanceId === 'pale-rings';
+        const nodes = shardbelt ? this.asteroids : mourning ? this.graveyard : paleRings ? this.regionalFields?.get('pale-rings') : undefined;
         const wreckNodes = mourning ? this.wreckNodes : undefined;
         const drift = this.fieldGridDrift;
         if (sameField && drift && drift.nodes === nodes && drift.count === nodes.length
@@ -14283,7 +14284,7 @@ export class GameSession {
         const canRefresh = nodes && this.activeFieldObstacles === GameSession.prototype.activeFieldObstacles;
         this.fieldGridDrift = canRefresh ? {
             nodes, count: nodes.length, wreckNodes, wreckCount: wreckNodes?.length, size, systemId,
-            makeObstacle: shardbelt ? this.asteroidFieldObstacle : this.graveyardPieceObstacle,
+            makeObstacle: shardbelt || paleRings ? this.asteroidFieldObstacle : this.graveyardPieceObstacle,
             entries: [], maxReach: 0,
         } : null;
         // activeFieldObstacles emits the field's collidable pieces first,

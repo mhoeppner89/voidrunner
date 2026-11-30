@@ -135,3 +135,25 @@ test('Arena Run visits every site and changes site between consecutive waves',()
  for(let i=1;i<RUN_WAVES.length;i++)assert.notEqual(RUN_WAVES[i].site,RUN_WAVES[i-1].site,`waves ${i} and ${i+1}`);
  assert.equal(new Set(RUN_WAVES.map(w=>ARENA_SITES[w.site].systemId)).size,5,'all five systems host a fight');
 });
+
+test('Pale Rings berg blocks a bolt and the pilot at the surface indexed for steering',()=>{
+ const s=world(718);s.stageArenaSite('pale-rings');
+ const rocks=s.regionalFields.get('pale-rings'),berg=rocks.find(rock=>rock.landmark);
+ const center=v(berg.position),from=center.clone();from.y+=300;
+ const hit=s.firstObstacleHitInfo(from,center);
+ assert.equal(hit?.obstacle.id,berg.id);
+ const nearby=[];s.forEachObstacleInBox(center.x-1,center.y-1,center.z-1,center.x+1,center.y+1,center.z+1,o=>nearby.push(o.id));
+ assert.ok(nearby.includes(berg.id),'steering sees the authored ridge');
+ const gap=v(LOCATIONS['pale-rings'].position).add(new THREE.Vector3(145,0,0));
+ assert.ok(!s.lineBlocked(gap.clone().add(new THREE.Vector3(0,350,0)),gap.clone().sub(new THREE.Vector3(0,350,0))),'the outer division has a crossing');
+ const expected=from.clone().lerp(center,hit.t),pilot=expected.clone();
+ s.tmpCollide=new THREE.Vector3();s.resolvePlayerCollisions(pilot,new THREE.Vector3());
+ assert.ok(expected.distanceTo(pilot)>.01,'ship separates at the visible surface');
+ let impact;s.renderer.spawnImpact=()=>{};s.renderer.spawnRockImpact=point=>{impact=v(point);};
+ const slot=s.projStore.alloc();
+ s.projStore.setPosV(slot,from);s.projStore.setVel(slot,0,-18000,0);
+ const bolt={slot,id:'ice-test',kind:'laser',ownerId:'player',damage:1,life:5};
+ s.projectiles.push(bolt);s.updateProjectiles(1/60);
+ assert.equal(bolt.life,0);assert.ok(impact.distanceTo(expected)<.02);
+ assert.equal(s.fieldGridDrift.entries.length,rocks.filter(r=>r.moving).length);
+});
