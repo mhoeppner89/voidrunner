@@ -22,7 +22,7 @@
 //   gain     overall trim
 export const SOUND_EVENTS = {
     // ------------------------------------------------------------- weapons
-    'flare-dispense': {bus:'cockpit',layers:[['thump',.55],['missile-exhaust',.35,{rate:1.6,delay:.04}]]},
+    'flare-dispense': {bus:'cockpit',layers:[['flare-dispense',.85,{vary:.05}],['thump',.25]]},
     'lance-charge': {bus:'world',range:1800,layers:[['lance-whine',.85]]},
     'lance-freeze': {bus:'cockpit',priority:3,layers:[['break-cue',.8],['lance-lock',.45]]},
     'lance-fire': {bus:'world',range:2000,layers:[['lance-shot',.95]]},

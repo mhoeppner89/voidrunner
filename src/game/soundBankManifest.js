@@ -314,6 +314,13 @@ export const FORGED_SOUNDS = {
   ],
   "group": "flight"
  },
+ "flare-dispense": {
+  "files": [
+   "fx/flare-dispense-0.mp3",
+   "fx/flare-dispense-1.mp3"
+  ],
+  "group": "flight"
+ },
  "flak-burst": {
   "files": [
    "fx/flak-burst-0.mp3",
