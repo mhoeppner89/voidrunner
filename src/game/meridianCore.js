@@ -87,6 +87,8 @@ const fixes = [
     fix('argent:ingot-turn', 'Ingot Turn', 'argent:brand', [-8, 5, 8], 'Construction hoops straddle the furnace light. Freighters swing around their open ends to clear the slag traffic.'),
     fix('anvil:hammer-scar', 'Hammer Scar', 'anvil:callus', [1.4, 7, .8], 'Three test marks lead past the open ribs of a freighter awaiting its payload trial.'),
     fix('bulwark:aurora-line', 'Aurora Line', 'bulwark:pharos', [2, 5.4, 4.5], 'Blue and amber station-keeping lights divide the transport formation from the escort lane.'),
+    {...fix('keelworks:battleship-berth', 'Twinlift Construction Berth', 'keelworks-twinlift-drydock', [-3.6,.6,1.1],
+        'An unfinished Concord battleship stands between the twin crane rails. The open stern leads into the rib galleries.'), kind:'field', radius:1900},
     fix('keelworks:tenon-reserve', 'Tenon Reserve', 'keelworks:tenon', [6, 4.5, -2], 'Retired hulls sit in open cradles along the terminator. The last transfer craft still carries its test recorder.'),
     fix('keelworks:transfer-recorder', 'Reserve Transfer Craft Recorder', 'keelworks:tenon', [6.34, 4.51, -2.35], 'Scan the recorder under the open engine cowling to recover the transfer pilot’s Acheron bearing.', 'keelworks--acheron'),
     fix('spindle:bonded-neck', 'Bonded Neck', 'spindle:the-spindle', [0, 1.5, .7], 'The public apron and bonded cages sit on opposite sides of this narrow neck. Sealed freight crosses between white tally posts.'),

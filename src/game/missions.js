@@ -380,7 +380,8 @@ export const generateMissionOffers = (locationId, save, count = 7, cycle = Math.
         if (isBounty) {
             const rank = save.player.guildRank.bounty;
             const reserved = index === count - 2 ? 'system' : index === count - 1 ? 'sector' : undefined;
-            const targetZone = destinationFor('bounty', reserved);
+            const targetZone = reserved === 'system' && system.id === 'keelworks' && rng() < .5
+                ? 'keelworks:battleship-berth' : destinationFor('bounty', reserved);
             const danger = dangerBase + LOCATIONS[targetZone].security.danger * 1.6 + randomBetween(rng, 0.35, 1.4) + rank * 0.25;
             const targetName = proceduralCallsign(rng);
             const reward = bountyReward(danger, rank, targetZone);

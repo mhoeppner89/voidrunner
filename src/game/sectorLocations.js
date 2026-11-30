@@ -128,7 +128,7 @@ for (const system of integrated) {
     const addFix = fix => {
         const anchorId = alias(fix.anchorId), host = resolveLocation(anchorId);
         SECTOR_LOCATIONS[fix.id] = {id:fix.id, name:fix.name, shortName:fix.name.toUpperCase(), systemId, faction,
-            anchorId, kind:'waypoint', radius:fix.scanRouteId ? 12 : 42,
+            anchorId, kind:fix.kind ?? 'waypoint', radius:fix.radius ?? (fix.scanRouteId ? 12 : 42),
             position:shifted(host.position,fix.offset), accent:fix.scanRouteId ? '#e6b271' : '#83bcc9', secondary:'#385662',
             description:fix.description ?? flightSite, ...(fix.scanRouteId ? {scanRouteId:fix.scanRouteId} : {})};
         SECTOR_DEFAULT_NAV[systemId] ??= fix.id;

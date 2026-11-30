@@ -3,6 +3,7 @@ import { LOCATIONS, DEFAULT_NAV_LOCATION_BY_SYSTEM, sunPositionForSystem } from 
 import { SHARDBELT_PASSAGES } from './asteroidRoutes.js';
 import { GRAVEYARD_MODEL_WRECKS } from './graveyardLayout.js';
 import { DEPLOYMENT_DISTANCE } from './jumpArrival.js';
+import { staging as drydockStaging } from './locations/drydockLayout.js';
 import { arenaSite } from './arenaSites.js';
 import { requestFieldRoadmap } from './fieldRoadmap.js';
 
@@ -67,6 +68,12 @@ export const ArenaStagingMethods = {
         if (site.instanceId) {
             player.position = [...LOCATIONS[site.instanceId].position];
             this.updateActiveInstance?.(true);
+        }
+        if (site.stage === 'drydock' && this.drydock) {
+            this.drydock = undefined;
+            this.obstacleGridBuiltAt = -Infinity;
+            this.fieldRoadmap = undefined;
+            this.renderer?.locationMeshes?.get(site.instanceId)?.userData.poseDock?.(0);
         }
         const pose = this.siteStartPose(site);
         if (flyIn) this.stagePilotApproach(pose, this.deploymentSweep(site));
@@ -195,6 +202,14 @@ export const ArenaStagingMethods = {
         const add = (point, ...rest) => { if (point) entries.push(entry(point, ...rest)); };
         const center = site.instanceId ? new THREE.Vector3(...LOCATIONS[site.instanceId].position) : new THREE.Vector3();
         switch (site.stage) {
+        case 'drydock': {
+            const at = p => center.clone().add(new THREE.Vector3(...p));
+            position.copy(at(drydockStaging.pilot));
+            forward.copy(at(drydockStaging.aim)).sub(position).normalize();
+            for (const p of drydockStaging.stern) add(at(p), 'ahead', 'Contacts off the open stern.');
+            for (const p of drydockStaging.overhead) add(at(p), 'above', 'Contacts above the crane rails.', false);
+            break;
+        }
         case 'horizon': {
             // Face the black hole: the disk is the brightest thing in the sky
             // and the opening contacts come straight out of it.
@@ -330,7 +345,7 @@ export const ArenaStagingMethods = {
         const clear = (point) => this.siteSpotClear(site, point, obstacles);
         // Inside a bore the authored entries are the fight; cover elsewhere in
         // the rock would put an opponent in another tunnel or outside.
-        if (site.instanceId && site.stage !== 'tunnel') result.push(...this.siteCoverEntries(site, origin, forward));
+        if (site.instanceId && site.stage !== 'tunnel' && site.stage !== 'drydock') result.push(...this.siteCoverEntries(site, origin, forward));
         const authored = pose.entries ?? [], all = () => [...authored, ...result];
         // Every site keeps two opening entries and one flank: a plain line
         // ahead and open flanks fill in wherever the terrain offers less.

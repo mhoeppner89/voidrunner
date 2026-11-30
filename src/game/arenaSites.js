@@ -39,6 +39,8 @@ export const ARENA_SITES = Object.freeze({
         tip: 'A cleared freight lane between rock walls. A joust down the lane.' }),
     'redwake-belt': Object.freeze({ name: 'Redwake Belt', place: 'Redwake', systemId: 'redwake', environment: 'asteroid-field', instanceId: 'redwake-belt', stage: 'shell',
         tip: 'Pirate rock. Contacts use the big rocks for cover.' }),
+    'twinlift-drydock': Object.freeze({name:'Twinlift Drydock', place:'Keelworks', systemId:'keelworks', environment:'debris-field', instanceId:'keelworks:battleship-berth', stage:'drydock',
+        tip:'Enter through the open stern. The crane bridges cross the upper galleries.'}),
     'pale-rings': Object.freeze({ name: 'Pale Rings', place: 'Pale Ring', systemId: 'pale-ring', environment: 'asteroid-field', instanceId: 'pale-rings', stage: 'sheet',
         tip: 'Above a thin ice ring. They rise through the ice below you.' }),
 });

@@ -43,6 +43,8 @@ import { createRingParticles } from './ringParticles.js';
 import {createBlackHole,updateBlackHole,bindBlackHoleShadow,createLensLayer} from './blackHole.js';
 import {createJumpGateStructure} from './jumpGate.js';
 import { SYSTEMS } from './galaxy.js';
+import { DRYDOCK } from './locations/drydockLayout.js';
+import { createDockMesh } from './locations/drydock.js';
 import { siteFixtureMesh } from './marchSiteFixtures.js';
 import { createChartedBody,prepareChartedSurface,createRingPlane,createCometTail,createServiceBeacon,createSurfacePort,createTransferFixtures } from './marchScenery.js';
 import { LOCATIONS, SUN_POSITION, sunPositionForSystem } from './data.js';
@@ -1517,6 +1519,11 @@ export class SpaceRenderer {
         const rng = seededRandom(`generic-location:${id}`);
         if (location.surfaceHostId) {
             group.add(createSurfacePort(location, LOCATIONS[location.surfaceHostId]));
+        }
+        else if (id === DRYDOCK) {
+            const dock = createDockMesh(this.touchDevice);
+            group.add(dock);
+            group.userData.poseDock = dock.userData.poseDock;
         }
         else if (location.kind === 'waypoint') {
             group.add(createServiceBeacon());

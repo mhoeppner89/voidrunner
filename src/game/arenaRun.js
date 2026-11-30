@@ -136,7 +136,7 @@ export const RUN_ACTS=[
     group(capital('skidbladnir','veteran'))],{objective:{kind:'destroy',label:'Destroy carrier',done:'Carrier destroyed',failed:'Carrier escaped',clearLaunches:true},launch:{...SKIDBLADNIR_LAUNCH,fighter:veteran(SKIDBLADNIR_LAUNCH.fighter)}}),
  ]},
  {id:'concord',name:'Concord Frontier Fleet',faction:'concord',waves:[
-  level("Show of force","verge-lanes","A Mercury ace leads the first patrol onto the lanes.",[
+  level("Show of force","twinlift-drydock","A Mercury ace leads the patrol out of the open stern. Watch above the cranes.",[
     group(ace('talon',1),veteran('blade',1),fleetGuard('vanguard')),
     group(veteran('talon'),fleetGuard('vanguard')),
     group(batteryAce('vanguard'),fleetGuard('talon'),veteran('blade'))]),

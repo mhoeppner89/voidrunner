@@ -3,6 +3,8 @@ import { LOCATIONS } from './data.js';
 import { SHARDBELT_PASSAGES } from './asteroidRoutes.js';
 import { GRAVEYARD_MODEL_WRECKS } from './graveyardLayout.js';
 
+import { DRYDOCK, dockPortals } from './locations/drydockLayout.js';
+
 // Field roadmap: pathfinding for combat pilots through terrain.
 //
 // The combat steering (fieldCombatSteering) is local: it sees ~500 km ahead
@@ -52,6 +54,7 @@ const RAYS = Object.freeze([[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0,
 
 // Bores and open wreck interiors: free space the lattice is too coarse for.
 function portalPoints(instanceId) {
+    if (instanceId === DRYDOCK) return dockPortals(LOCATIONS[instanceId].position);
     if (instanceId === 'shardbelt') {
         const origin = LOCATIONS.shardbelt.position;
         return SHARDBELT_PASSAGES.map((passage) => passage.points.map((p) => [p[0] + origin[0], p[1] + origin[1], p[2] + origin[2]]));

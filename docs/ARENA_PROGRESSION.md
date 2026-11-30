@@ -66,7 +66,7 @@ The arrows mark authored arrivals. N, V and A stand for novice, veteran and ace.
 | 13 | Strike | pale-rings | Thor V (3) + Tyr V + Loki V (1) → Thor A (3) + Loki V → Thor V (3) + Tyr V + Tyr V (1) | Defend Njord |
 | 14 | Honorguard | mourning-battleship | Artemis V + Tyr V + Thor V → Heimdall V + Loki V (1) → Odin A + Tyr V | Clear |
 | 15 | Veteran wing | shardbelt-chimney | Odin A (1) + Loki V + Tyr V → Tyr V + Thor V (1) + Odin V → Skidbladnir V | Destroy carrier and launched fighters |
-| 16 | Show of force | verge-lanes | Mercury A (1) + Victoria V (1) + Bellona V → Mercury V + Bellona V → Bellona A + Mercury V + Victoria V | Clear |
+| 16 | Show of force | twinlift-drydock | Mercury A (1) + Victoria V (1) + Bellona V → Mercury V + Bellona V → Bellona A + Mercury V + Victoria V | Clear |
 | 17 | Victoria dance | mourning-carrier | Victoria A (2) + Bellona V → Victoria V (1) + Tyr V → Victoria V + Victoria V + Bellona V | Clear |
 | 18 | Battery test | acheron-horizon | Bellona A (2) + Victoria V + Bellona V → Bellona A (1) + Victoria V + Bellona V → Bellona V + Bellona V + Bellona V | Clear |
 | 19 | Screened | foundry-lanes | Artemis A (1) + Mercury V + Tacita V → Artemis V (1) + Bellona V + Tyr V → Victoria A (2) + Bellona V + Mercury V (1) | Clear |

@@ -75,6 +75,8 @@ import * as THREE from 'three';
 import { AudioManager } from './audio.js';
 import { FrameBudget, flightFrameRate } from './frameBudget.js';
 import { COMMODITIES, CONCORD_CAPITAL_CLASSES, DEFAULT_NAV_LOCATION_BY_SYSTEM, DOCK_LOCATION_IDS, EQUIPMENT, GUILD_RANK_NAMES, LOCATIONS, MARKET_LOCATION_IDS, SHIPS, activityLocationIdsForSystem, displaySpeed, dockLocationIdsForSystem, hyperdriveArrivalRadius, locationInstanceRadius, locationCollisionRadius, navLocationIdsForSystem, sectorEncounterChance, spawnClearance } from './data.js';
+import { DRYDOCK } from './locations/drydockLayout.js';
+import { createDockState, advanceDock, dockSalvage } from './locations/drydock.js';
 import { marchSiteObstacles } from './marchSiteFixtures.js';
 import { MARCH_HULLS } from './marchTrafficData.js';
 import { cancelScheduledSailing, checkpointSailingCargo, settleUnloadedMarchFreight, stageMarchTraffic, stagesMarchTraffic } from './marchTraffic.js';
@@ -2746,6 +2748,17 @@ export class GameSession {
         if(!this.arena&&next!==this.activeInstanceId)this.clearCombatDebris();
         this.activeInstanceId = next;
         this.renderer.setActiveInstance(next);
+        if (next === DRYDOCK && !this.arena && !this.save.arenaRun && !this.save.world.drydockPalletsIssued) {
+            const wrecks = this.save.world.combatWrecks ??= {};
+            for (const pallet of dockSalvage(LOCATIONS[DRYDOCK].position)) {
+                if (wrecks[pallet.id]) continue;
+                wrecks[pallet.id] = pallet;
+                const node = combatWreckNode(pallet);
+                this.wreckNodes.push(node);
+                this.renderer.addCombatLootNode?.(node);
+            }
+            this.save.world.drydockPalletsIssued = true;
+        }
         const current = this.getTargetRef(false);
         const tutorialTarget = this.tutorialFieldTarget();
         if (current?.kind === 'asteroid' && next !== 'shardbelt' && current.id !== tutorialTarget?.id)
@@ -3263,6 +3276,7 @@ export class GameSession {
             actions.roll = 0;
         this.snapshotInterpolationState(dt);
         this.renderer.updateWorld(dt);
+        if (this.activeInstanceId === DRYDOCK && this.drydock) advanceDock(this,dt);
         advanceCover(this,dt,MAX_FIELD_OBSTACLE_RADIUS);
         this.save.world.time += dt;
         this.updatePassageSignals();
@@ -13854,6 +13868,10 @@ export class GameSession {
             this.asteroidTerrainObstacles ??= getAsteroidTerrain().obstacles.map(obstacle => ({ ...obstacle }));
             return [...this.asteroidFieldObstacles(this.asteroids), ...this.asteroidTerrainObstacles,...derelicts];
         }
+        if (instanceId === DRYDOCK) {
+            this.drydock ??= createDockState(LOCATIONS[DRYDOCK].position);
+            return [...this.drydock.obstacles,...derelicts];
+        }
         const regionalField = this.regionalFields?.get(instanceId) ?? this.regionalFields?.get(LOCATIONS[instanceId]?.anchorId);
         if (regionalField)
             return [...this.asteroidFieldObstacles(regionalField),...derelicts];
@@ -14267,7 +14285,9 @@ export class GameSession {
         const shardbelt = this.activeInstanceId === 'shardbelt';
         const mourning = this.activeInstanceId === 'mourning-line';
         const paleRings = this.activeInstanceId === 'pale-rings';
-        const nodes = shardbelt ? this.asteroids : mourning ? this.graveyard : paleRings ? this.regionalFields?.get('pale-rings') : undefined;
+        const drydock = this.activeInstanceId === DRYDOCK;
+        if (drydock) this.drydock ??= createDockState(LOCATIONS[DRYDOCK].position);
+        const nodes = drydock ? this.drydock.obstacles : shardbelt ? this.asteroids : mourning ? this.graveyard : paleRings ? this.regionalFields?.get('pale-rings') : undefined;
         const wreckNodes = mourning ? this.wreckNodes : undefined;
         const drift = this.fieldGridDrift;
         if (sameField && drift && drift.nodes === nodes && drift.count === nodes.length
@@ -14284,7 +14304,7 @@ export class GameSession {
         const canRefresh = nodes && this.activeFieldObstacles === GameSession.prototype.activeFieldObstacles;
         this.fieldGridDrift = canRefresh ? {
             nodes, count: nodes.length, wreckNodes, wreckCount: wreckNodes?.length, size, systemId,
-            makeObstacle: shardbelt || paleRings ? this.asteroidFieldObstacle : this.graveyardPieceObstacle,
+            makeObstacle: drydock ? node => node : shardbelt || paleRings ? this.asteroidFieldObstacle : this.graveyardPieceObstacle,
             entries: [], maxReach: 0,
         } : null;
         // activeFieldObstacles emits the field's collidable pieces first,
@@ -14816,7 +14836,9 @@ export class GameSession {
                 return;
             }
             if (obstacle.box) {
-                const hit = segmentBoxHit(start, end, obstacle);
+                const from = sweepCover && obstacle.deltaZ ? (this.dockSweepStart ??= new THREE.Vector3()).copy(start) : start;
+                if (from !== start) from.z += obstacle.deltaZ;
+                const hit = segmentBoxHit(from, end, obstacle);
                 if (hit !== undefined && (best === undefined || hit < best)) {
                     best = hit;
                     bestObstacle = obstacle;
@@ -17100,6 +17122,7 @@ export class GameSession {
         return contacts;
     }
     zoneLabel(zone) {
+        if (this.activeInstanceId === DRYDOCK) return t('TWINLIFT / CONSTRUCTION BERTH');
         if (zone === 'asteroid-field')
             return t('SHATTERED CROWN / COLLISION HAZARD');
         if (zone === 'graveyard')

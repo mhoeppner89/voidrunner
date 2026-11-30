@@ -2454,3 +2454,7 @@ Pale Rings ice and band review
 - Verified ten matched views against 6b762a74 and exercised all eight review paths. The two extra positions show the berg face and a crossing through the fragment group. See output/pale-rings/comparison.jpg.
 - All 1,976 tests passed. Cold first flight downloaded 13,749,397 bytes of the 18 MB budget.
 - In alternating SwiftShader runs, median completed frames from 6b762a74 to this revision measured 24.7 to 25.7 ms at the desktop opening and 29.6 to 29.9 ms inside. The Pixel 7 landscape profile measured 24.8 to 25.3 ms at the opening and 24.9 to 25.2 ms inside.
+
+## Twinlift Drydock block-out
+
+Level 16 now stages at the unfinished Concord battleship beside Twinlift Drydock in Keelworks. Three gallery levels, eight open ribs and two moving plate cranes share their visible and physical geometry. Review the five flight paths in the location review tool and the annotated top and side views under `output/drydock/blockout/`. The optional floodlight sensor effect is deferred for the layout review.

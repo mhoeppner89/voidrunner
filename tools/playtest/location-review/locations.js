@@ -1,3 +1,4 @@
+import {makeCamera as dockCamera,paths as dockPaths} from './drydock.js';
 import {makeCamera as paleRingsCamera,paths as paleRingsPaths} from './pale-rings.js';
 import {makeCamera as acheronCamera} from './acheron.js';
 
@@ -19,4 +20,9 @@ export const locations=[{
         'System view':'far','Face-on':'face','45° above the disk':'inclined','Edge-on':'edge',
         'Close pass':'pass','Arena opening':'arena',
     },
+},{
+    name:'Twinlift Drydock',site:'twinlift-drydock',environment:'debris-field',scenario:'free-flight',captureDirectory:'drydock',
+    comparison:[['blockout','Block-out']],makeCamera:dockCamera,paths:dockPaths,simulationPaths:Object.keys(dockPaths),
+    captures:{'Approach':'approach','Along the frame':'gallery','Through the ribs':'ribs','Under the keel':'keel',
+        'Crane lane':'crane','Top layout':'top','Side layout':'side'},
 }];

@@ -204,7 +204,9 @@ export function sailingApproach(call) {
     const target = berth.gate ?? berth.position;
     const range = watch ? 180 : incoming ? 480 + hull.length : gate ? 220 : berth.gate ? 0 : 24;
     const exit = offset(target,berth.outward,watch ? 1500 : 2600);
-    const patrolStart = watch && offset(target,unit([berth.outward[2],.15,-berth.outward[0]]),850);
+    const patrolStart = watch && (id === 'keelworks-twinlift-drydock'
+        ? offset(LOCATIONS['keelworks:battleship-berth'].position,[0,1,0],650)
+        : offset(target,unit([berth.outward[2],.15,-berth.outward[0]]),850));
     return {target, range, exit, patrolStart, visitSeconds:Math.min(135,call.period*.65)};
 }
 
