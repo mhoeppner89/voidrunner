@@ -28,6 +28,7 @@ import {capitalHull,capitalMountPosition,capitalReadout,restoreHeimdallLasers} f
 import {carrierFighterDestroyed,updateCarrierDeparture,updateCarrierRecovery,updateTrafficLaunches} from './arenaBattle.js';
 import {FlareSalvo,FLARE_LIFE,COUNTERMEASURE_COOLDOWN,updateCountermeasures} from './countermeasures.js';
 import {inGas, dustBlocks, radarLimit, advanceVeil, avoidVeilArc, holdVeilFire, veilGunFired, center as veilCenter, veilTraffic} from './locations/veil.js';
+import {stepWeather,stormHeading,batteryHeading,checkPreviousDeckTarget,hiddenByCloud,sensorFactor,playerSensorFactor,deckDensity,deckAmbush,radarOffline} from './locations/thunderheadWeather.js';
 import {advancePicketRotor,capitalRelation,fieldRackProgress,jammed,jammedRound,lockJammed,leavingScreen} from './picketField.js';
 import {TRAFFIC_HULLS,restorePicketMounts,restoreRookeryBays,FRIGATE_TRAFFIC,CORVETTE_TRAFFIC,patrolCapital,convoyVariant,raidCorvette,raidCarrier} from './corvetteMounts.js';
 import {CRUISER_GUN,equipCruiser,updateCruiserAttack,updateCruiserBatteries,damageCruiserMount,segmentCruiserMountHit,cruiserSubsystemExplosionScale} from './cruiserCombat.js';
@@ -163,6 +164,7 @@ const npcTargetIsValid = (session, ship, entry, observerCombat, retaliation = fa
         return false;
     if (dockConceals(session,entry.position,ship.position)) return false;
     if (entry.arenaFriendlyObjective && !ship.arenaRunEnemy) return false;
+    if(session.activeInstanceId==='thunderhead-deck' && (radarOffline(session,ship)||hiddenByCloud(ship.position,entry.position,session.deckWeather)))return false;
     if (observerCombat)
         return Boolean(entry.observerTeam && entry.observerTeam !== ship.observerTeam);
     const probe=ship.factionProbe??={ownerId:ship.id};
@@ -2757,6 +2759,10 @@ export class GameSession {
         if(!this.arena&&next!==this.activeInstanceId)this.clearCombatDebris();
         if(next===CRUCIBLE)this.crucible ??= mineState(LOCATIONS[next].position);
         if(next===WARDLINE_FIELD || this.minefield)enterMinefield(this,next);
+        if(this.deckWeather&&next!=='thunderhead-deck'){
+            this.renderer.thunderhead?.setWeather(null,0);
+            this.deckWeather=undefined;
+        }
         this.activeInstanceId = next;
         this.renderer.setActiveInstance(next);
         if (next === DRYDOCK && !this.arena && !this.save.arenaRun && !this.save.world.drydockPalletsIssued) {
@@ -3292,6 +3298,7 @@ export class GameSession {
         advanceCover(this,dt,MAX_FIELD_OBSTACLE_RADIUS);
         this.save.world.time += dt;
         if(this.save.player.systemId==='sidereal')advanceVeil(this,dt);
+        if(this.activeInstanceId==='thunderhead-deck')stepWeather(this,dt);
         this.updatePassageSignals();
         this.updateHyperdriveDroneRecovery(dt);
         if (tickEconomy(this.save.world, dt) && !this.arena && !isTutorialGuided(this.save))
@@ -7211,6 +7218,7 @@ export class GameSession {
             const shipPosition = vec(ship.position, this.tmpRadarPos);
             const distance = player.distanceTo(shipPosition);
             if (ship.jumpPursuit || distance > this.lockTrackedRange(ship)) {
+                if(this.deckWeather && ship.deckHidden)this.deckWeather.selectedLocksLost++;
                 this.dropTargetLock(ship);
                 return;
             }
@@ -8757,17 +8765,30 @@ export class GameSession {
         const position = this.tmpB.set(ship.position[0], ship.position[1], ship.position[2]);
         const distance = position.distanceTo(player);
         const playerLight = dockLight(this,player), shipLight = dockLight(this,position);
-        const playerExposureRange = Math.min(this.playerExposureRange(playerLight),inGas(this,ship.position)?radarLimit:Infinity);
+        const storm=this.activeInstanceId==='thunderhead-deck';
+        const attenuation=storm?playerSensorFactor(this,ship):1;
+        const hidden=storm && ship.deckHidden;
+        const clearExposureRange = Math.min(this.playerExposureRange(playerLight),inGas(this,ship.position)?radarLimit:Infinity);
+        const playerExposureRange=clearExposureRange*attenuation;
         const sensorRange = dockSensorRange(shipLight, ship.dark
             ? this.npcSignatureRange(ship)
             : this.playerStats().radarRange * (ship.hostile ? THREAT_NEAREST_MULT : 1.45));
-        const playerSensorRange = inGas(this,player) ? Math.min(radarLimit,sensorRange) : sensorRange;
+        const playerSensorRange = (inGas(this,player) ? Math.min(radarLimit,sensorRange) : sensorRange)*attenuation;
         // A ship outside both sensor envelopes is decaying by range alone. Do
         // not cast a potentially long obstacle ray that cannot change either
         // result; dense fields may carry many ambient ships.
         const sensorRelevant = distance <= Math.max(playerExposureRange, playerSensorRange, SENSOR_CLOSE_VISUAL_RANGE);
-        const occluded = sensorRelevant && this.lineBlocked(position, player);
-        ship.playerTrackOccluded = inGas(this,ship.position) && distance>radarLimit || occluded || playerLight<0 && distance>closeInShadow;
+        const occluded = hidden || sensorRelevant && this.lineBlocked(position, player);
+        if(storm && this.deckWeather && ship.hostile){
+            if((hidden || distance>playerExposureRange && distance<=clearExposureRange) && ship.deckTracksPilot)this.deckWeather.npcConcealments++;
+            ship.deckTracksPilot=!occluded && !radarOffline(this,ship) && distance<=playerExposureRange
+                && ship.playerAwareness>=SENSOR_TRACK_THRESHOLD;
+            const clearPilotRange=ship.dark?VISUAL_LOCK_RANGE:Math.max(this.playerStats().radarRange*1.45,VISUAL_LOCK_RANGE);
+            if((hidden || distance>clearPilotRange*attenuation && distance<=clearPilotRange) && ship.deckPilotTracking)this.deckWeather.playerConcealments++;
+            ship.deckPilotTracking=!occluded && !radarOffline(this,this.save.player)
+                && distance<=this.lockTrackedRange(ship) && this.playerTracksShip(ship);
+        }
+        ship.playerTrackOccluded = storm && (radarOffline(this,ship)||distance>playerExposureRange) || inGas(this,ship.position) && distance>radarLimit || occluded || playerLight<0 && distance>closeInShadow;
         const shipHidden = occluded || shipLight<0 && distance>closeInShadow;
 
         ship.playerAwareness = stepSensorAwareness(
@@ -8799,7 +8820,7 @@ export class GameSession {
             || ship.scanned
             || ship.playerSensorAwareness >= SENSOR_IDENTIFY_THRESHOLD)
             ship.identifiedByPlayer = true;
-        if (ship.playerSensorAwareness >= SENSOR_CONTACT_THRESHOLD && !(shipLight<0 && shipHidden)) {
+        if (ship.playerSensorAwareness >= SENSOR_CONTACT_THRESHOLD && (!storm || !occluded && distance<=this.lockTrackedRange(ship)) && !(shipLight<0 && shipHidden)) {
             const last = ship.lastSeenPosition ?? (ship.lastSeenPosition = [0, 0, 0]);
             last[0] = ship.position[0];
             last[1] = ship.position[1];
@@ -9401,6 +9422,7 @@ export class GameSession {
         return rings;
     }
     resolveShipTarget(ship) {
+        if(this.deckWeather)checkPreviousDeckTarget(this,ship);
         const authored=this.explorationCombatTarget(ship);
         if(authored!==undefined)return authored;
         const now = this.save.world.time;
@@ -9425,9 +9447,10 @@ export class GameSession {
                 ? this.ships.find((entry) => entry.id === ship.wingmanTargetId && entry.hull > 0 && !entry.arenaFriendlyObjective)
                 : undefined;
             ship.targetId = wingTarget?.id;
-            if (!wingTarget || inGas(this,ship.position) && !this.canSee(ship.position,wingTarget.position,wingTarget.dark,npcSpeed(wingTarget.velocity),wingTarget.speed) || dockConceals(this,wingTarget.position,ship.position))
+            if (!wingTarget || inGas(this,ship.position) && !this.canSee(ship.position,wingTarget.position,wingTarget.dark,npcSpeed(wingTarget.velocity),wingTarget.speed) || dockConceals(this,wingTarget.position,ship.position) || this.activeInstanceId==='thunderhead-deck' && (radarOffline(this,ship)||hiddenByCloud(ship.position,wingTarget.position,this.deckWeather)))
                 return undefined;
             ship.npcTargetReason = 'wingman';
+            this.deckWeather?.trackedOpponents.set(ship,wingTarget);
             return npcTargetSnapshot(ship, wingTarget.position, wingTarget.velocity);
         }
         if (ship.surrendered || ship.standingDown || this.deferentialPilot(ship)) {
@@ -9595,11 +9618,12 @@ export class GameSession {
             return npcTargetSnapshot(ship, this.save.player.position, this.save.player.velocity);
         }
         const target = this.ships.find((entry) => entry.id === ship.targetId && entry.hull > 0);
-        if (!target) {
+        if (!target || this.activeInstanceId==='thunderhead-deck' && (radarOffline(this,ship)||hiddenByCloud(ship.position,target.position,this.deckWeather))) {
             ship.targetId = undefined;
             return undefined;
         }
         if(inGas(this,ship.position) && !this.canSee(ship.position,target.position,target.dark,npcSpeed(target.velocity),target.speed))return undefined;
+        this.deckWeather?.trackedOpponents.set(ship,target);
         return npcTargetSnapshot(ship, target.position, target.velocity);
     }
     npcFlightStats(ship) {
@@ -10080,6 +10104,8 @@ export class GameSession {
         if(mineMove){navGoal=mineMove;desired.copy(mineMove).sub(position).normalize();spiraling=false;}
         if(this.activeInstanceId===WARDLINE_FIELD && !routed && !terrainMove && !missileBreak && offensiveHeading)
             minePressure(this,ship,position,desired);
+        const weatherTurn=this.activeInstanceId==='thunderhead-deck' && stormHeading(this,ship,position,desired);
+        if(weatherTurn)navGoal=(this.tmpStormGoal??=new THREE.Vector3()).copy(position).addScaledVector(desired,400);
         const fieldNav = flightStats ? fieldCombatSteering(this,ship,navGoal,desired,dt,navOut) : undefined;
         const navBrake = fieldNav ? 1-clamp(fieldNav.speedLimit/ship.speed,0,1) : steerToward(this, ship, navGoal, {
             goalDir: desired,
@@ -10097,13 +10123,13 @@ export class GameSession {
         // On the clear leg of a bypass a fighter can coast and point its
         // guns across the pass. Unassisted flight with zero thrust holds
         // the velocity that the full momentum corridor just cleared.
-        const coastShot=!mineMove && fieldNav?.clearCoast && offensiveHeading && !missileBreak && !terrainMove && !routed
+        const coastShot=!mineMove && !weatherTurn && fieldNav?.clearCoast && offensiveHeading && !missileBreak && !terrainMove && !routed
             && !judgment && !shipAvoidance && ship.combatPlan.visible && !ship.combatPlan.overshoot
             && distance<ship.fireRange && distance>ship.combatPlan.preferredRange*.55
             && fieldNav.nose.dot(lead)>.85 && Math.abs(velocity.dot(direct))<currentSpeed*.85;
         if(coastShot){desired.copy(lead);spiraling=false;}
         let aceMove;
-        if (!mineMove && !missileBreak && !judgment && !terrainMove && !routed && flightStats && (ship.pilot?.tier==='ace'||ship.pilot?.tier==='veteran'||ship.pilot?.tier==='novice')) {
+        if (!mineMove && !weatherTurn && !missileBreak && !judgment && !terrainMove && !routed && flightStats && (ship.pilot?.tier==='ace'||ship.pilot?.tier==='veteran'||ship.pilot?.tier==='novice')) {
             const nose=(this.tmpAceNose ??= new THREE.Vector3()).copy(FORWARD).applyQuaternion(orientation);
             const travel=(this.tmpAceTravel ??= new THREE.Vector3()).copy(velocity).normalize();
             const ahead=(this.tmpAceAhead ??= new THREE.Vector3()).copy(position).addScaledVector(velocity,Math.max(1.8,currentSpeed/flightStats.acceleration+1.6));
@@ -10378,7 +10404,10 @@ export class GameSession {
         const goalDirection=(this.tmpTravelGoalDirection ??= new THREE.Vector3()).copy(destination).sub(position).normalize();
         // A lost-contact sweep has no authored route. Its changing search
         // bearing needs the same turn prediction as a moving combat target.
-        const sweeping = !waypoint && ship.search?.phase === 'sweep';
+        const escaping=this.activeInstanceId==='thunderhead-deck' && (stormHeading(this,ship,position,goalDirection,true)
+            || !waypoint && batteryHeading(ship,position,goalDirection));
+        if(escaping)destination=(this.tmpStormGoal??=new THREE.Vector3()).copy(position).addScaledVector(goalDirection,400);
+        const sweeping = escaping || !waypoint && ship.search?.phase === 'sweep';
         const fieldNav=flightStats?fieldCombatSteering(this,ship,destination,goalDirection,dt,navOut,sweeping):undefined;
         const brake = fieldNav?0:steerToward(this, ship, destination, {
             speed: velocity.length(),
@@ -10389,7 +10418,7 @@ export class GameSession {
             route: true,
         }, navOut);
         const directLeg = waypoint && ship.fieldTactic?.direct;
-        const desired = this.tmpI.copy(directLeg || waypoint && tacticSpeed === 0 ? goalDirection : navOut);
+        const desired = this.tmpI.copy(!escaping && (directLeg || waypoint && tacticSpeed === 0) ? goalDirection : navOut);
         const shipAvoidance = this.getShipAvoidance(position, velocity, ship);
         if(this.activeInstanceId===WARDLINE_FIELD)mineAvoidance(this.minefield,ship,desired);
         if (shipAvoidance)
@@ -10443,7 +10472,8 @@ export class GameSession {
             && position.distanceTo(destination) > 650 && forward.dot(goalDirection) > .8
             && fieldNav.canBoost && (ship.energy ?? 0) > flightStats.energyCapacity * BURN_RESERVE);
         if (urgentBurn) travelSpeed = ship.afterburnSpeed;
-        if (waypoint) travelSpeed = tacticLegSpeed(tacticSpeed, forward.dot(goalDirection),
+        if (escaping) travelSpeed=ship.speed;
+        else if (waypoint) travelSpeed = tacticLegSpeed(tacticSpeed, forward.dot(goalDirection),
             flightStats.acceleration, position.distanceTo(destination));
         if (flightStats) {
             const waitingForDrill=this.activeInstanceId===CRUCIBLE && ship.mineHold;
@@ -10870,6 +10900,11 @@ export class GameSession {
         fit.launchAt=time+Math.max(gap,baseCooldown)*cadence*disruptionFactor(ship,time);
     }
     fireNpcGun(ship, direction, opportunity) {
+        if(this.activeInstanceId==='thunderhead-deck'){
+            const id=opportunity?.targetId??ship.targetId;
+            const target=opportunity?.target??(id==='player'?this.save.player:this.ships.find(s=>s.id===id));
+            if(!target||radarOffline(this,ship)||hiddenByCloud(ship.position,target.position,this.deckWeather))return;
+        }
         if(!npcPlayerAttackWindow(this,ship,opportunity?.targetId??ship.targetId))return;
         const disruption=disruptionFactor(ship,this.save.world.time);
         if (ship.combatFit && (ship.campaignCombat || !ship.tutorialEnemy && !ship.tutorialCompanion) && !ship.capitalClass) {
@@ -11115,7 +11150,10 @@ export class GameSession {
                         }
                     }
                 }
-                if (!targetPosition)projectile.lostTrack=true;
+                if(this.activeInstanceId==='thunderhead-deck' && targetPosition && deckDensity(targetPosition,this.deckWeather)>.48){
+                    projectile.lostTrack=true;
+                    if(this.deckWeather)this.deckWeather.guidanceBreaks++;
+                }else if (!targetPosition)projectile.lostTrack=true;
                 else {
                     projectile.lostTrack=!guideMissile(velocity,targetPosition.sub(start),projectile,stepDt,targetVelocity&&this.tmpP5.fromArray(targetVelocity),targetRotation);
                     this.projStore.setVelV(projectile.slot, velocity);
@@ -12398,7 +12436,10 @@ export class GameSession {
                 const offset = new THREE.Vector3(rng() - 0.5, (rng() - 0.5) * 0.45, rng() - 0.5).normalize().multiplyScalar(randomBetween(rng, 700, 950));
                 spawnPosition=this.visibleSpawnPosition(player.clone().add(offset));
                 if(zone.id===WARDLINE_FIELD)spawnPosition.fromArray(zone.position).add(new THREE.Vector3(-420,55,695));
-            else this.clearSpawnPosition(spawnPosition, zone);
+                            else if(zone.id==='thunderhead-deck'){
+                const shoulder=new THREE.Vector3(...deckAmbush(rng,0));
+                spawnPosition.copy(this.visibleSpawnPosition(shoulder));
+            }else this.clearSpawnPosition(spawnPosition, zone);
             }
             // Warrants pin a pilot profile at offer time, so a named ace keeps
             // the same skill and temperament across every spawn of that warrant
@@ -12676,7 +12717,7 @@ export class GameSession {
             const escorts = [];
             let lead;
             for (let i = 0; i < count && lead?.variant !== 'rookery'; i += 1) {
-                const pirate = this.spawnCareerRaider(i === 0 ? 'pirate' : 'escort', this.encounterPosition(rng, raidSpawnDistance(i, rng())), region, rng, true);
+                const pirate = this.spawnCareerRaider(i === 0 ? 'pirate' : 'escort', this.activeInstanceId==='thunderhead-deck'?deckAmbush(rng,i):this.encounterPosition(rng, raidSpawnDistance(i, rng())), region, rng, true);
                 if (i === 0)
                     lead = pirate;
                 else
@@ -13661,11 +13702,12 @@ export class GameSession {
     // tuples or THREE.Vector3 (patrol targeting passes ship tuples, chatter
     // passes scratch vectors), so both are normalized here.
     canSee(observerPosition, targetPosition, targetDark, targetSpeed = 0, targetMaxSpeed = 1) {
+        if(this.activeInstanceId==='thunderhead-deck' && (radarOffline(this,observerPosition)||hiddenByCloud(observerPosition,targetPosition,this.deckWeather)))return false;
         // Radar scratch: safe in the sim path because HUD runs after.
         const observer = Array.isArray(observerPosition) ? vec(observerPosition, this.tmpRadarPlayer) : observerPosition;
         const target = Array.isArray(targetPosition) ? vec(targetPosition, this.tmpRadarPos) : targetPosition;
         const distance = observer.distanceTo(target);
-        const range = dockSensorRange(dockLight(this,target),targetDark ? this.darkVisibilityRange(targetSpeed, targetMaxSpeed) : NPC_SENSOR_RANGE);
+        const range = dockSensorRange(dockLight(this,target),targetDark ? this.darkVisibilityRange(targetSpeed, targetMaxSpeed) : NPC_SENSOR_RANGE) * (this.activeInstanceId==='thunderhead-deck'?sensorFactor(observer,target,this.deckWeather):1);
         if (distance > range || inGas(this,observer) && distance>radarLimit)
             return false;
         return !this.lineBlocked(observer, target);
@@ -13683,6 +13725,11 @@ export class GameSession {
     // its speed band. Shared by the radar, the nav map, the target monitor
     // and the per-frame lock keeper so every view agrees on where a lock dies.
     lockTrackedRange(ship) {
+        if(this.activeInstanceId==='thunderhead-deck'){
+            if(radarOffline(this,this.save.player))return 0;
+            const factor=playerSensorFactor(this,ship);
+            return ship.deckHidden?300:(ship.dark?VISUAL_LOCK_RANGE:Math.max(this.playerStats().radarRange*1.45,VISUAL_LOCK_RANGE))*factor;
+        }
         if(inGas(this,this.save.player.position))return VISUAL_LOCK_RANGE;
         const normal=ship.dark ? VISUAL_LOCK_RANGE : Math.max(this.playerStats().radarRange * 1.45, VISUAL_LOCK_RANGE);
         return dockSensorRange(dockLight(this,ship.position),normal);
@@ -16769,6 +16816,7 @@ export class GameSession {
     }
     buildNavigationMapModel() {
         const contacts = [];
+        const storm=this.activeInstanceId==='thunderhead-deck';
         const tutorialTarget = this.tutorialFieldTarget();
         const player = vec(this.save.player.position);
         const inverse = quat(this.save.player.rotation).invert();
@@ -16809,6 +16857,7 @@ export class GameSession {
         for (const ship of this.ships) {
             if (ship.hull <= 0 || ship.jumpPursuit)
                 continue;
+            if(storm&&player.distanceTo(this.tmpRadarPos.fromArray(ship.position))>this.lockTrackedRange(ship))continue;
             // Mirror the radar's staged contact: a faint return can be plotted
             // before it is stable enough to lock or identify.
             const shipPos = vec(ship.position);
@@ -17035,6 +17084,8 @@ export class GameSession {
     }
     radarContacts() {
         const contacts = [];
+        const storm=this.activeInstanceId==='thunderhead-deck';
+        if(storm&&radarOffline(this,this.save.player))return contacts;
         const tutorialTarget = this.tutorialFieldTarget();
         const player = vec(this.save.player.position, this.tmpRadarPlayer);
         const inverse = quat(this.save.player.rotation, this.tmpRadarInv).invert();
@@ -17086,6 +17137,7 @@ export class GameSession {
             if (ship.hull <= 0)
                 continue;
             if(gas && player.distanceToSquared(this.tmpRadarPos.fromArray(ship.position))>radarLimit**2)continue;
+            if(storm && player.distanceTo(this.tmpRadarPos.fromArray(ship.position))>this.lockTrackedRange(ship))continue;
             // A staged dark return first appears as a hollow, pulsing contact;
             // sustained exposure resolves it into the normal solid blip.
             const selected = ship.id === this.save.player.currentTargetId;

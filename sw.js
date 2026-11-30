@@ -139,6 +139,8 @@ const CORE_ASSETS = [
   './src/game/fieldRoadmap.js',
   './src/game/locations/drydockLayout.js',
   './src/game/locations/veil.js',
+  './src/game/locations/thunderheadWeather.js',
+  './src/game/locations/thunderheadLayout.js',
   './src/game/itemIcons.js',
   './src/game/itemSprites.js',
   './src/game/equipmentStatPresentation.js',

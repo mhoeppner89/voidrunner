@@ -1,4 +1,5 @@
 import {holdVeilFire} from './locations/veil.js';
+import {sightBlocked} from './locations/thunderheadWeather.js';
 import {segmentShipColliderHit} from './shipCollision.js';
 import {modifiedWeapon} from './equipmentCatalog.js';
 import {FLEET_TURRET_CLEARANCE} from './fleetTurretClearance.js';
@@ -175,7 +176,7 @@ export function updateAutomaticTurrets(session,actor,ownerId,dt,pilotControl) {
                 // Ship bursts also leave the energy for one missile intercept.
                 const reserve=Math.max(12,stats.energyCapacity*0.25)+(pdc&&!intercept?interceptWeapon.interceptEnergy:0);
                 if(actor.energy<reserve+cost)state.status='TURRETS WAITING FOR ENERGY';
-                else if((intercept||now>=state.acquireAt) && state.direction.dot(desired)>Math.cos(0.001) && now>=(intercept?state.interceptAt:state.fireAt) && (intercept||player||target!==session.save.player||npcPlayerAttackWindow(session,actor,'player')) && !session.lineBlocked(state.position,point,ownerId) && !shipBlocksRay(session,actor,ownerId,target,point,state) && (pdc||player||!holdVeilFire(session,actor,laser.kind)) && spendEnergy(actor,cost)) {
+                else if((intercept||now>=state.acquireAt) && state.direction.dot(desired)>Math.cos(0.001) && now>=(intercept?state.interceptAt:state.fireAt) && (intercept||player||target!==session.save.player||npcPlayerAttackWindow(session,actor,'player')) && !sightBlocked(session,state.position,point,ownerId) && !shipBlocksRay(session,actor,ownerId,target,point,state) && (pdc||player||!holdVeilFire(session,actor,laser.kind)) && spendEnergy(actor,cost)) {
                     const color=player?0xdce9ff:0xff8a5b;
                     state.muzzle.copy(state.position).addScaledVector(state.direction,(pdc ? .94 : .82)*(mount.size==='M'?1.3:1)*modelScale);
                     if(intercept) {

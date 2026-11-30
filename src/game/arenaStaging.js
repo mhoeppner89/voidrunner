@@ -4,6 +4,7 @@ import { SHARDBELT_PASSAGES } from './asteroidRoutes.js';
 import { GRAVEYARD_MODEL_WRECKS } from './graveyardLayout.js';
 import { DEPLOYMENT_DISTANCE } from './jumpArrival.js';
 import { staging as drydockStaging } from './locations/drydockLayout.js';
+import {entry as stormEntry,contacts as stormContacts,reinforcements as stormFlanks} from './locations/thunderheadLayout.js';
 import { arenaSite } from './arenaSites.js';
 import { requestFieldRoadmap } from './fieldRoadmap.js';
 
@@ -85,7 +86,7 @@ export const ArenaStagingMethods = {
         this.updateActiveInstance?.(true);
         // Start the combat roadmap now: it completes during the countdown.
         if (site.instanceId && this.activeInstanceId === site.instanceId) requestFieldRoadmap(this, player.position);
-        const entries = [...(pose.entries ?? []), ...this.siteFillEntries(site, pose)];
+        const entries = [...(pose.entries ?? []), ...(site.stage === 'storm' ? [] : this.siteFillEntries(site, pose))];
         this.arenaStage = { siteId, entries: entries.map((item) => ({ ...item, position: item.position.toArray() })) };
         return pose;
     },
@@ -240,6 +241,14 @@ export const ArenaStagingMethods = {
             add(relative(63,47,-412),'ahead','Second contact above the sweep exit.');
             add(relative(952,120,-465),'flank','Contact entering the picket spur.',false);
             add(relative(-410,255,170),'above','Contact diving over the inner belt.',false);
+            break;
+        }
+        case 'storm': {
+            position.copy(local(site.instanceId,stormEntry));
+            const placements=stormContacts.map(point=>local(site.instanceId,point));
+            for(const point of placements)add(point,'ahead','Contact in the cloud canyon.');
+            entries[0].groupPositions=placements.map(point=>point.toArray());
+            for(const point of stormFlanks)add(local(site.instanceId,point),'flank','Contact off the lee ridge.');
             break;
         }
         case 'horizon': {
@@ -496,6 +505,13 @@ export const ArenaStagingMethods = {
             return this.siteSpotClear(site, new THREE.Vector3(x, y, z), obstacles);
         };
         const front = entries.filter((item) => item.front), rear = entries.filter((item) => !item.front);
+        // Storm reinforcements emerge from the nearest clear ridge flank as
+        // the fight moves, keeping each warning tied to an actual canyon.
+        if(reinforcement && site.stage==='storm'){
+            const distance=item=>Math.hypot(item.position[0]-player[0],item.position[1]-player[1],item.position[2]-player[2]);
+            const nearby=rear.filter(usable).sort((a,b)=>distance(a)-distance(b));
+            if(nearby.length)return nearby[0];
+        }
         const order = reinforcement ? [rear, front] : [front, rear];
         for (const group of order) {
             for (let step = 0; step < group.length; step += 1) {

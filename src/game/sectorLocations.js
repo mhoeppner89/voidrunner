@@ -156,6 +156,13 @@ SECTOR_LOCATIONS['wardline:picket-recorder'] = {
     description:'The recorder locker sits beneath the broken bridge of Picket Nine.',
 };
 
+const bellows = SECTOR_LOCATIONS['torchline:bellows'];
+SECTOR_LOCATIONS['thunderhead-deck'] = {
+    id:'thunderhead-deck',systemId:'torchline',parentId:bellows.id,kind:'field',faction:'pirates',
+    name:'Thunderhead Deck',shortName:'THUNDERHEAD',radius:2950,accent:'#e5bf89',secondary:'#575569',
+    position:[bellows.position[0],bellows.position[1]+bellows.radius+620,bellows.position[2]],
+    description:'Below High Draw, raiders hide in the anvil clouds over Bellows. Charged cloud banks disrupt radar before a lightning strike.',
+};
 const enabled = new Set([...Object.keys(MARCH_SYSTEMS), ...Object.keys(SECTOR_SYSTEMS),
     'meridian','acheron','pale-ring','redwake']);
 export const CAREER_ROUTES = MODEL_ROUTES.filter(r => r.endpointLocationIds ||

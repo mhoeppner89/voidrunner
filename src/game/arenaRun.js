@@ -55,10 +55,15 @@ const batteryAce=(id,missiles=0)=>ace(id,missiles,{
  guns:gunBank(id,'mortar'),
  utilities:['capital-shield-generator','capital-shield-generator','armor-mk2','engine-mk2'],
 });
-const railAce=(id,missiles=0)=>ace(id,missiles,{
+// The ridge shelters these mortar crews between passes. Their field fits
+// put the spare mass into gun power; the leads keep their rail batteries.
+const deckAce=(id,missiles=0)=>ace(id,missiles,{
  guns:gunBank(id,'gauss-cannon','mortar'),
- utilities:['capital-shield-generator','capital-shield-generator','armor-mk2','engine-mk2'],
+ utilities:['shield-mk2','capacitor-bank','engine-mk2','sustained-reactor'],
 });
+const deckGuard=(id,shielded=false)=>({...ionGuard(id),utilities:[
+ shielded?'shield-mk2':'armor-mk2','engine-mk2','sustained-reactor','capacitor-bank',
+]});
 const strikeAce=(id,missiles=0)=>ace(id,missiles,{
  guns:gunBank(id,'mortar'),
  utilities:['capital-shield-generator','recovery-shield','armor-mk2','thrusters-mk2'],
@@ -144,10 +149,10 @@ export const RUN_ACTS=[
     group(ace('blade',2),interceptor('vanguard')),
     group(veteran('blade',1),veteran('legionary',0,{screenWing:true})),
     group(veteran('blade'),veteran('blade'),interceptor('vanguard'))]),
-  level("Battery test","acheron-horizon","Victoria fighters screen the Bellona batteries.",[
-    group(railAce('vanguard',2),ionGuard('blade'),ionGuard('vanguard','capital-shield-generator')),
-    group(railAce('vanguard',1),ionGuard('blade'),ionGuard('vanguard','capital-shield-generator')),
-    group(ionGuard('vanguard'),ionGuard('vanguard'),ionGuard('vanguard','capital-shield-generator'))]),
+  level("Battery test","thunderhead-deck","Victoria fighters screen the Bellona batteries.",[
+    group(deckAce('vanguard',2),deckGuard('blade'),deckGuard('vanguard',true)),
+    group(deckAce('vanguard',1),deckGuard('blade'),deckGuard('vanguard',true)),
+    group(deckGuard('vanguard'),deckGuard('vanguard'),deckGuard('vanguard',true))]),
   level("Screened","the-veil","Take the clear eye. Its sensors work at full range, but the Tacita can jam locks there.",[
     group(ace('lancer',1),veteran('talon',0,{screenWing:true}),enemy('picket',{capital:true,role:'capital',tier:'veteran'})),
     group(veteran('lancer',1),ionGuard('vanguard'),veteran('legionary',0,{screenWing:true})),

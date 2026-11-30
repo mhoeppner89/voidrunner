@@ -198,7 +198,8 @@ try {
     for (const scene of SCENES) {
         const fleet=scene==='concord-frigate'||scene==='traffic-frigates';
         const horizon = scene === 'acheron-horizon';
-        const rings = scene === 'pale-rings';
+        const storm=scene==='thunderhead-deck';
+        const rings = scene === 'pale-rings'||storm;
         const lane=scene==='wardline-minefield'||scene==='foundry-lanes';
         const veil = scene === 'the-veil';
         const drydock = scene === 'twinlift-drydock';
@@ -279,9 +280,9 @@ try {
             const rt = __VOID_PRIVATEER__.getRuntime();
             if(rt.save.world.seed!==${Number(process.env.VR_SEED ?? 718) >>> 0})throw Error('Incorrect ring seed');
             rt.clearTransientSpace();
-            rt.setupArena({site:'pale-rings',scenario:'free-flight',testMode:'performance'},false);
-            const {makeCamera} = await import('/tools/playtest/location-review/pale-rings.js');
-            (await makeCamera(rt))('inside-along');
+            rt.setupArena({site:${JSON.stringify(scene)},scenario:'free-flight',testMode:'performance'},false);
+            const {makeCamera} = await import('/tools/playtest/location-review/${storm?'thunderhead':'pale-rings'}.js');
+            (await makeCamera(rt))(${JSON.stringify(storm?'canyon':'inside-along')});
             rt.save.player.throttle = 0;
             await rt.renderer.chartedSurfacesReady;
         })()`);

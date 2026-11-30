@@ -26,4 +26,4 @@ export const paths = {
 };
 
 export const makeCamera=session=>makeSiteCamera(session,'pale-rings',views);
-export {makeSiteCamera as locationCamera} from './site-camera.js';
+export {makeSiteCamera,makeSiteCamera as locationCamera} from './site-camera.js';

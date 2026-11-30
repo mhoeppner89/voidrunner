@@ -21,6 +21,8 @@
 export const ARENA_SITES = Object.freeze({
     'the-veil': Object.freeze({name:'The Veil', place:'Sidereal', systemId:'sidereal', environment:'open', stage:'veil', navId:'sidereal:the-veil',
         tip:'Gas limits radar to 600 and doubles lock time. The beacon marks clear space. Energy fire charges the sheets. Cross the gaps or leave on the hiss.'}),
+    'thunderhead-deck': Object.freeze({name:'Thunderhead Deck',place:'Bellows',systemId:'torchline',environment:'asteroid-field',instanceId:'thunderhead-deck',stage:'storm',
+        tip:'The saddle exposes you to the battery. Use either cloud canyon to break sight. Move away from a lightning glow.'}),
     'verge-lanes': Object.freeze({ name: 'Verge lanes', place: 'Helios Verge', systemId: 'helios-verge', environment: 'open', stage: 'open',
         tip: 'Open space. Nothing to hide behind; late arrivals swing in on a flank.' }),
     'wardline-minefield': Object.freeze({name:'Wardline Minefield',place:'Wardline',systemId:'wardline',environment:'debris-field',instanceId:'wardline-minefield',stage:'mines',

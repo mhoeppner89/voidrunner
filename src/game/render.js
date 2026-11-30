@@ -39,6 +39,7 @@ import * as THREE from 'three';
 import {getPaleBergMeshes} from './paleIceGeometry.js';
 import {createVeil,updateVeilShip} from './locations/veilScenery.js';
 import {createMinefieldArt} from './locations/minefieldArt.js';
+import {createThunderhead} from './locations/thunderheadScenery.js';
 import {createPaleRing,paleBergMaterial} from './paleRingScenery.js';
 import { createRingVolume } from './ringVolume.js';
 import { createRingParticles } from './ringParticles.js';
@@ -1831,6 +1832,7 @@ export class SpaceRenderer {
         const style = {
             'foundry-lanes': { texture: 'foundry-slag', dark: 0x3f4447, light: 0xb99770, color: 0x9d8c78, roughness: 0.94, metalness: 0.2, dust: 0xb88a57 },
             'redwake-belt': { texture: 'redwake-rock', dark: 0x211d24, light: 0x8f4a3b, color: 0x66505a, roughness: 1, metalness: 0.03, dust: 0x8a3c36 },
+            'thunderhead-deck': {color:0xb8a5ba},
             'pale-rings': { color: 0xc8e0e8 },
         }[id] ?? (location.bodyKind && {
             texture:'field-'+id, dark:secondary.getHex(), light:accent.getHex(), color:0xd9d6d2,
@@ -1839,7 +1841,10 @@ export class SpaceRenderer {
         if (!style)
             return;
         let material;
-        if(id==='pale-rings') {
+        if(id==='thunderhead-deck'){
+            this.thunderhead=createThunderhead(group,this.touchDevice,sunPositionForSystem(location.systemId));
+            material=new THREE.MeshBasicMaterial({color:0x96899c});
+        } else if(id==='pale-rings') {
             material=paleBergMaterial(sunPositionForSystem(location.systemId),LOCATIONS[location.parentId].position);
         } else {
             const map = this.createPixelPanelTexture(style.texture, style.dark, style.light, 'rock', 128);
@@ -1902,7 +1907,7 @@ export class SpaceRenderer {
 
         // Fine dust makes each field read as one environment at long range;
         // the solid deformed rocks remain the only collidable geometry.
-        if (id === 'pale-rings') return; // Cantle supplies the local frost.
+        if (id === 'pale-rings'||id==='thunderhead-deck') return; // Cantle supplies the local frost.
         const dustCount = 130;
         const dustPositions = new Float32Array(dustCount * 3);
         const rng = seededRandom(`regional-dust:${id}`);
@@ -4107,7 +4112,7 @@ export class SpaceRenderer {
             if (arrivalTime !== undefined && takeShipJumpArrival(entity, arrivalTime))
                 mesh.userData.jumpReveal = this.spawnShipArrival(mesh, entity);
             if (mesh.userData.jumpReveal?.done) mesh.userData.jumpReveal = undefined;
-            mesh.visible = entity.hull > 0 && !entity.jumpPursuit && !mesh.userData.jumpReveal;
+            mesh.visible = !(this.activeInstanceId==='thunderhead-deck' && entity.deckHidden) && entity.hull > 0 && !entity.jumpPursuit && !mesh.userData.jumpReveal;
             if(mesh.visible){
                 const inVeil=this.systemId==='sidereal' && this.veil?.visible;
                 if(inVeil || mesh.userData.veilTransmission<1)updateVeilShip(mesh,this.camera.position,exhaustTime,inVeil);
@@ -5596,6 +5601,7 @@ export class SpaceRenderer {
         if(systemId==='coppercut')this.crucibleView=undefined;
         if(systemId==='sidereal')this.veil=undefined;
         if(systemId==='wardline')this.minefieldArt=undefined;
+        if(systemId==='torchline')this.thunderhead=undefined;
         if(systemId==='pale-ring'){this.paleRing=undefined;this.paleDrifters=undefined;}
         const retired = new Set();
         for (const [id, root] of this.locationMeshes) {
@@ -7257,6 +7263,7 @@ export class SpaceRenderer {
         const cam = this.camera.position;
         if(this.veil?.parent.visible)this.veil.userData.update(cam,this.veilTime??0,this.scene.fog,SYSTEM_RENDER_STYLE.sidereal,this.veilSheets);
         this.minefieldArt?.update(this.skyTime,cam);
+        if(this.systemId==='torchline')this.thunderhead?.updateView(cam);
         if(this.paleRing?.parent.visible) {
             const quality=this.isIOS && this.qualityMode==='high' ? 'low' : this.qualityMode;
             this.paleRing.userData.update(cam,this.skyTime,quality,this.lastQualityScale);

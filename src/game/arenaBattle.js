@@ -324,7 +324,8 @@ function groupPlans(session,specs,anchor) {
     // the author lists a fighter first. No partial group is spawned on failure.
     for(const capitalPass of [true,false])for(const [i,spec] of specs.entries()){
         if(Boolean(isRunCapital(spec))!==capitalPass)continue;
-        const plan=formationEntry(session,center,i,spec,capitals,obstacles);
+        const station=anchor.groupPositions?.[i];
+        const plan=formationEntry(session,station?{position:station}:center,station?0:i,spec,capitals,obstacles);
         if(!plan)return false;
         plans[i]=plan;
         if(i===0)center=plan;
@@ -342,6 +343,7 @@ function arrive(session,battle,specs,anchor) {
     for(const [i,spec] of specs.entries()){
         const ship=session.spawnRunShip(spec,battle.serial++,plans[i]);
         if(!ship)return false;
+        if(session.arenaStage?.siteId==='thunderhead-deck')ship.batteryStation=[...ship.position];
         screen?.push(ship);
         if(spec.primary)battle.target=ship;
         if(spec.attackObjective){ship.arenaObjectiveAttacker=true;ship.targetId=battle.target?.id;}

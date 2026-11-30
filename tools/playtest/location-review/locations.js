@@ -5,6 +5,7 @@ import {makeCamera as paleRingsCamera,paths as paleRingsPaths} from './pale-ring
 import {makeCamera as acheronCamera} from './acheron.js';
 
 import {makeCamera as crucibleCamera,paths as cruciblePaths} from './crucible.js';
+import * as thunderhead from './thunderhead.js';
 
 export const locations=[{
     name:'Pale Rings',comparison:[['second-pass','Previous ice and haze'],['after','Revised ring']],environment:'asteroid-field',simulationPaths:['Fight among the bergs'],site:'pale-rings',makeCamera:paleRingsCamera,paths:paleRingsPaths,
@@ -42,4 +43,7 @@ export const locations=[{
     scenario:'free-flight',comparison:[['blockout','Approved block-out'],['art','Art pass']],makeCamera:mineCamera,paths:minePaths,
     simulationPaths:['Lane run','Lane ambush','Loose mine','Chain reaction','Lure pursuit','Arming radius','Chain ripple'],
     captures:{'Approach':'approach','Lane run':'lane','Lane ambush':'ambush','Loose mine':'drift','Chain reaction':'chain','Lure pursuit':'lure','Mine casing':'casing','Picket Nine':'hulk','Survey buoy':'buoy','Arming radius':'ring','Chain ripple':'ripple','Field chart':'layout'},
+},{
+    name:'Thunderhead Deck',site:'thunderhead-deck',environment:'asteroid-field',scenario:'free-flight',
+    captureDirectory:'thunderhead',comparison:[['blockout','First block-out',Object.values(thunderhead.captures).filter(key=>!['saddle','tunnel'].includes(key))],['blockout-v2','Storm ridge']],...thunderhead,
 }];
