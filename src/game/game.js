@@ -12574,14 +12574,17 @@ export class GameSession {
                 if (location.stationTemplate) this.stationTrafficVisits.delete(id);
                 continue;
             }
-            if (this.failedTrafficPorts?.has(id)) continue;
+            if (this.trafficStageRetryAt?.get(id) > this.save.world.time) continue;
             const originalCount = this.ships.length;
             try {
-                if (this.stageLocalPortTraffic(location, distance, clearance)) return;
+                const frigateStaged = this.stageLocalPortTraffic(location, distance, clearance);
+                this.trafficStageRetryAt?.delete(id);
+                if (frigateStaged) return;
             } catch (error) {
                 this.ships.splice(originalCount);
-                (this.failedTrafficPorts ??= new Set()).add(id);
-                console.error('Unable to stage port traffic', id, error);
+                this.trafficStageRetryAt ??= new Map();
+                if (!this.trafficStageRetryAt.has(id)) console.error('Unable to stage port traffic', id, error);
+                this.trafficStageRetryAt.set(id, this.save.world.time + 20);
             }
         }
     }

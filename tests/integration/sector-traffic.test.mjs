@@ -397,3 +397,26 @@ test('local site jobs settle once on patrol arrival and on a selected survey sca
         assert.ok(save.world.completedMissionIds.includes(offer.id));
     }
 });
+
+test('a failed local spawn rolls back and later traffic can use the same port', t => {
+    const game = session();
+    game.activeFrigateEncounterNearby = () => false;
+    game.currentDockLocationIds = () => ['helix'];
+    game.save.player.position = [...LOCATIONS.helix.position];
+    const log = t.mock.method(console,'error',() => {});
+    let calls = 0;
+    game.stageLocalPortTraffic = () => {
+        game.ships.push({id:'local',hull:1});
+        if (++calls < 3) throw Error('invalid spawn');
+    };
+    for (let i=0;i<60;i++) game.updateStationTraffic();
+    assert.equal(calls,1);
+    assert.equal(game.ships.length,0);
+    game.save.world.time += 21;
+    game.updateStationTraffic();
+    assert.equal(game.ships.length,0);
+    game.save.world.time += 21;
+    game.updateStationTraffic();
+    assert.equal(game.ships.length,1);
+    assert.equal(log.mock.calls.length,1);
+});
