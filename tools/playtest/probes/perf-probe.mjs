@@ -5,7 +5,7 @@ import { join } from 'node:path';
 
 const ROOT = '/Users/mhoeppner/Desktop/Voidrunner';
 const BASE_URL = process.env.VR_BASE_URL ?? 'http://127.0.0.1:4173/';
-const PORT = 9339;
+const PORT = Number(process.env.VR_CDP_PORT ?? 9339);
 // VR_PHONE pins the touch viewport and render scale. The GPU readback then
 // measures a completed frame. NO_CLIP_CONTROL exercises the shipping fallback.
 const PHONE = Boolean(process.env.VR_PHONE);
@@ -91,17 +91,20 @@ const measureFps = (seconds = 2.5) => evaluate(`(() => new Promise((resolve) => 
     requestAnimationFrame(loop);
 }))()`);
 
-const measureRenderPath = () => evaluate(`(() => {
+const measureRenderPath = (scene) => evaluate(`(() => {
     const rt = window.__VOID_PRIVATEER__.getRuntime();
     if (rt.frameId) cancelAnimationFrame(rt.frameId);
     rt.frameId = 0;
     rt.simAccumulator = 0;
+    if (${scene === 'pale-rings'} && (rt.activeInstanceId!=='pale-rings'
+        || Math.hypot(rt.save.player.position[0]-120680,rt.save.player.position[1]-14,rt.save.player.position[2]-92500)>2))
+        throw Error('Ring benchmark moved off its inside view: '+rt.save.player.position);
     const webgl = rt.renderer.renderer;
     const gl = webgl.getContext();
     const previousAutoReset = webgl.info.autoReset;
     webgl.info.autoReset = false;
     const samples = [];
-    const pixel = ${PHONE} ? new Uint8Array(4) : null;
+    const pixel = ${PHONE || scene === 'pale-rings'} ? new Uint8Array(4) : null;
     let calls = 0;
     let triangles = 0;
     for (let index = 0; index < 24; index += 1) {
@@ -168,6 +171,9 @@ try {
     await send('Page.enable');
     await send('Runtime.enable');
     if (PHONE) {
+        if (SCENES.includes('pale-rings')) await send('Emulation.setUserAgentOverride', {
+            userAgent:'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Mobile Safari/537.36',platform:'Linux armv8l',
+        });
         await send('Emulation.setDeviceMetricsOverride', {width:915,height:412,deviceScaleFactor:2.625,mobile:true});
         await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
     }
@@ -191,7 +197,8 @@ try {
 
     for (const scene of SCENES) {
         const fleet=scene==='concord-frigate'||scene==='traffic-frigates';
-        const environment=fleet?'open':scene;
+        const rings = scene === 'pale-rings';
+        const environment=fleet || rings ? 'open':scene;
         if (scene === 'station-approach') {
             await evaluate(`document.querySelector('[data-ui-command="new"]').click();
                 document.querySelector('[data-ui-command="skip-new-career"]').click(); true`);
@@ -214,7 +221,18 @@ try {
                     throw Error('Station missing from approach view');
             })()`);
         } else {
-            await evaluate(`window.__VOID_PRIVATEER__.startArena(${JSON.stringify(environment)}, '1v3'); true`);
+            if (rings) await evaluate(`(() => {
+                const now=Date.now, random=Math.random;
+                Date.now=()=>{
+                    if(new Error().stack.includes('at createNewSave')){
+                        Date.now=now;
+                        Math.random=()=>{Math.random=random;return 0;};
+                        return ${Number(process.env.VR_SEED ?? 718) >>> 0};
+                    }
+                    return now();
+                };
+            })()`);
+            await evaluate(`window.__VOID_PRIVATEER__.startArena(${JSON.stringify(environment)}, ${JSON.stringify(rings?'free-flight':'1v3')}); true`);
             await waitFor(`(() => { const rt = window.__VOID_PRIVATEER__.getRuntime(); return rt?.arena?.environment === ${JSON.stringify(environment)} && rt.flightPrepared && document.querySelector('#loading-screen')?.classList.contains('is-hidden'); })()`, 120000);
         }
         await evaluate(`(() => {
@@ -223,6 +241,16 @@ try {
             save.player.hull = 1e9;
             save.player.shield = 1e9;
             return true;
+        })()`);
+        if (rings) await evaluate(`(async () => {
+            const rt = __VOID_PRIVATEER__.getRuntime();
+            if(rt.save.world.seed!==${Number(process.env.VR_SEED ?? 718) >>> 0})throw Error('Incorrect ring seed');
+            rt.clearTransientSpace();
+            rt.setupArena({site:'pale-rings',scenario:'free-flight',testMode:'performance'},false);
+            const {makeCamera} = await import('/tools/playtest/location-review/pale-rings.js');
+            (await makeCamera(rt))('inside-along');
+            rt.save.player.throttle = 0;
+            await rt.renderer.chartedSurfacesReady;
         })()`);
         if(fleet)await evaluate(`(async()=>{
             const rt=__VOID_PRIVATEER__.getRuntime(),p=rt.save.player,T=await import('three');
@@ -255,7 +283,7 @@ try {
                 const requested = ${JSON.stringify(mode)};
                 const baseMode = requested.startsWith('high-') ? 'high' : requested;
                 rt.setSetting('quality', baseMode);
-                if (${PHONE}) {
+                if (${PHONE || rings}) {
                     rt.sampleFlightQuality = () => {};
                     rt.renderer.setQualityScale(.72);
                 }
@@ -275,7 +303,7 @@ try {
             await sleep(mode === 'auto' ? 3200 : 900);
             if (process.env.VR_PERF_SETTLE_MS) await sleep(Number(process.env.VR_PERF_SETTLE_MS));
             const fps = await measureFps(Number(process.env.VR_PERF_SECONDS) || 2.5);
-            if (PHONE && scene !== 'station-approach') await evaluate(`(async () => {
+            if (PHONE && !rings && scene !== 'station-approach') await evaluate(`(async () => {
                 const rt=__VOID_PRIVATEER__.getRuntime();
                 cancelAnimationFrame(rt.frameId);
                 rt.clearTransientSpace();
@@ -298,7 +326,7 @@ try {
                 await Promise.all(rt.renderer.glbShipLoading.values());
                 rt.snapshotInterpolationState();rt.syncRender(0,performance.now());
             })()`);
-            const render = await measureRenderPath();
+            const render = await measureRenderPath(scene);
             console.log(JSON.stringify({ scene, mode, fps: Number(fps.fps.toFixed(1)), frameMedianMs: Number(fps.median.toFixed(1)), frameP90Ms: Number(fps.p90.toFixed(1)), worstMs: Number(fps.worst.toFixed(1)), ...render }));
             if (RENDER_BREAKDOWN && mode === MODES[0]) {
                 const breakdown = await evaluate(`(() => {

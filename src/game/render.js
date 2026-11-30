@@ -36,6 +36,7 @@ import {createDetachedPod} from './shipWreckFx.js';
 import {createFlareFx} from './flareFx.js';
 import {FLARE_LIFE} from './countermeasures.js';
 import * as THREE from 'three';
+import {createPaleRing,paleBergMaterial} from './paleRingScenery.js';
 import { createRingVolume } from './ringVolume.js';
 import { createRingParticles } from './ringParticles.js';
 import {createBlackHole} from './blackHole.js';
@@ -1543,7 +1544,10 @@ export class SpaceRenderer {
             }
             if (location.bodyKind === 'comet') group.add(createCometTail(location, sunPositionForSystem(location.systemId)));
             const rings = Object.values(LOCATIONS).find(l => l.ringOuterRadius && l.parentId === id);
-            if (rings) group.add(createRingPlane(location, rings, sunPositionForSystem(location.systemId)));
+            if (rings?.id === 'pale-rings') {
+                this.paleRing = createPaleRing(location,rings,sunPositionForSystem(location.systemId),this.touchDevice);
+                group.add(this.paleRing);
+            } else if (rings) group.add(createRingPlane(location, rings, sunPositionForSystem(location.systemId)));
         }
         else if (location.kind === 'planet') {
             const planet = new THREE.Mesh(
@@ -1808,33 +1812,38 @@ export class SpaceRenderer {
         const style = {
             'foundry-lanes': { texture: 'foundry-slag', dark: 0x3f4447, light: 0xb99770, color: 0x9d8c78, roughness: 0.94, metalness: 0.2, dust: 0xb88a57 },
             'redwake-belt': { texture: 'redwake-rock', dark: 0x211d24, light: 0x8f4a3b, color: 0x66505a, roughness: 1, metalness: 0.03, dust: 0x8a3c36 },
-            'pale-rings': { texture: 'pale-ring-ice', dark: 0x587381, light: 0xd8f2f5, color: 0xc8e0e8, roughness: 0.78, metalness: 0.015, dust: 0xafdfea, emissive: 0x102c42 },
+            'pale-rings': { color: 0xc8e0e8 },
         }[id] ?? (location.bodyKind && {
             texture:'field-'+id, dark:secondary.getHex(), light:accent.getHex(), color:0xd9d6d2,
             roughness:.94, metalness:location.bodyKind==='debris-disk'?.28:.06, dust:accent.getHex(),
         });
         if (!style)
             return;
-        const map = this.createPixelPanelTexture(style.texture, style.dark, style.light, 'rock', 128);
-        map.repeat.set(3.6, 3.6);
-        const material = new THREE.MeshStandardMaterial({
-            color: style.color,
-            map,
-            bumpMap: map,
-            bumpScale: id === 'pale-rings' ? 0.62 : 1.05,
-            roughness: style.roughness,
-            metalness: style.metalness,
-            flatShading: true,
-            vertexColors: true,
-            emissive: style.emissive ?? 0x000000,
-            emissiveIntensity: style.emissive ? 0.22 : 0,
-            fog: false,
-        });
-        this.simplifyAppleMaterial(material);
+        let material;
+        if(id==='pale-rings') {
+            material=paleBergMaterial(sunPositionForSystem(location.systemId),LOCATIONS[location.parentId].position);
+        } else {
+            const map = this.createPixelPanelTexture(style.texture, style.dark, style.light, 'rock', 128);
+            map.repeat.set(3.6, 3.6);
+            material = new THREE.MeshStandardMaterial({
+                color: style.color,
+                map,
+                bumpMap: map,
+                bumpScale: 1.05,
+                roughness: style.roughness,
+                metalness: style.metalness,
+                flatShading: true,
+                vertexColors: true,
+                emissive: style.emissive ?? 0x000000,
+                emissiveIntensity: style.emissive ? 0.22 : 0,
+                fog: false,
+            });
+            this.simplifyAppleMaterial(material);
+        }
         const geometries = getAsteroidBaseMeshes().map((entry) => entry.geometry);
         const byShape = new Map();
         nodes.forEach((node) => {
-            const shape = node.shape ?? 0;
+            const shape = (node.shape ?? 0) + (node.moving ? geometries.length : 0);
             const entries = byShape.get(shape) ?? [];
             entries.push(node);
             byShape.set(shape, entries);
@@ -1853,13 +1862,18 @@ export class SpaceRenderer {
                 this.tmpQuaternion.setFromEuler(this.tmpEuler);
                 this.tmpScale.set(node.radius * node.scale[0], node.radius * node.scale[1], node.radius * node.scale[2]);
                 mesh.setMatrixAt(index, this.tmpMatrix.compose(this.tmpPosition, this.tmpQuaternion, this.tmpScale));
-                tint.setHex(style.color).offsetHSL((index % 5 - 2) * 0.006, 0, (index % 7 - 3) * 0.018 + (node.landmark ? 0.045 : 0));
-                mesh.setColorAt(index, tint);
+                if(id!=='pale-rings') {
+                    tint.setHex(style.color).offsetHSL((index % 5 - 2) * 0.006, 0, (index % 7 - 3) * 0.018 + (node.landmark ? 0.045 : 0));
+                    mesh.setColorAt(index, tint);
+                }
             });
             mesh.instanceMatrix.needsUpdate = true;
-            // Every regional rock is static. The batch bounds can be tested
-            // against both the camera and tap rays without ever refitting.
+            if (entries[0].moving) {
+                this.paleDrifters={mesh,entries,location};
+                mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+            }
             mesh.computeBoundingSphere();
+            if (entries[0].moving) mesh.boundingSphere.radius+=240;
             if (mesh.instanceColor)
                 mesh.instanceColor.needsUpdate = true;
             group.add(mesh);
@@ -1868,21 +1882,22 @@ export class SpaceRenderer {
 
         // Fine dust makes each field read as one environment at long range;
         // the solid deformed rocks remain the only collidable geometry.
-        const dustCount = id === 'pale-rings' ? 220 : 130;
+        if (id === 'pale-rings') return; // Cantle supplies the local frost.
+        const dustCount = 130;
         const dustPositions = new Float32Array(dustCount * 3);
         const rng = seededRandom(`regional-dust:${id}`);
         for (let index = 0; index < dustCount; index += 1) {
             const angle = rng() * Math.PI * 2;
             const radial = location.radius * (0.18 + Math.sqrt(rng()) * 0.8);
             dustPositions[index * 3] = Math.cos(angle) * radial;
-            dustPositions[index * 3 + 1] = (rng() - 0.5) * location.radius * (id === 'pale-rings' ? 0.08 : 0.36);
+            dustPositions[index * 3 + 1] = (rng() - 0.5) * location.radius * 0.36;
             dustPositions[index * 3 + 2] = Math.sin(angle) * radial;
         }
         const dustGeometry = new THREE.BufferGeometry();
         dustGeometry.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3));
         const dust = new THREE.Points(dustGeometry, new THREE.PointsMaterial({
             color: style.dust,
-            size: id === 'pale-rings' ? 9 : 6,
+            size: 6,
             transparent: true,
             opacity: id === 'redwake-belt' ? 0.24 : 0.3,
             depthWrite: false,
@@ -5553,6 +5568,7 @@ export class SpaceRenderer {
         this.setActiveInstance(undefined);
     }
     retireSystemLocations(systemId) {
+        if(systemId==='pale-ring'){this.paleRing=undefined;this.paleDrifters=undefined;}
         const retired = new Set();
         for (const [id, root] of this.locationMeshes) {
             if (LOCATIONS[id].systemId !== systemId) continue;
@@ -6516,6 +6532,13 @@ export class SpaceRenderer {
                 }
             }
         }
+        if(this.activeInstanceId==='pale-rings' && this.paleDrifters) {
+            for(const rock of this.paleDrifters.entries) {
+                rock.driftPhase+=dt*.004;
+                rock.position[2]=rock.driftOrigin+120*Math.sin(rock.driftPhase);
+                rock.rotation[1]+=rock.rotationSpeed[1]*dt;
+            }
+        }
         for(const mesh of this.raceBoostMeshes??[])if(mesh.visible){mesh.children[0].rotation.y+=dt;mesh.children[1].rotation.z-=dt*.6;}
         const mourningVisible = Boolean(this.instanceRoots.get('mourning-line')?.visible);
         if (mourningVisible) {
@@ -6534,6 +6557,17 @@ export class SpaceRenderer {
         const dt = this.pendingWorldVisualDt ?? 0;
         this.pendingWorldVisualDt = 0;
         if (dt <= 0) return;
+        if(this.activeInstanceId==='pale-rings' && this.paleDrifters) {
+            const {entries,mesh,location}=this.paleDrifters;
+            for(let i=0;i<entries.length;i++) {
+                const rock=entries[i];
+                this.tmpPosition.fromArray(rock.position).sub(this.tmpScale.fromArray(location.position));
+                this.tmpQuaternion.setFromEuler(this.tmpEuler.set(...rock.rotation));
+                this.tmpScale.fromArray(rock.scale).multiplyScalar(rock.radius);
+                mesh.setMatrixAt(i,this.tmpMatrix.compose(this.tmpPosition,this.tmpQuaternion,this.tmpScale));
+            }
+            mesh.instanceMatrix.needsUpdate=true;
+        }
         for(const mesh of this.combatLootMeshes?.values()??[])if(mesh.userData.derelictEffect?.object.visible)mesh.userData.derelictVents?.update(dt);
         if(this.combatLootResources)pulseLootBeams(this.combatLootResources,this.skyTime??0);
         this.updatePdcTracers(dt);
@@ -7189,6 +7223,10 @@ export class SpaceRenderer {
         // Keep the atmosphere shells' camera-distance uniform fresh so the
         // near-field dome fade tracks the pilot's altitude.
         const cam = this.camera.position;
+        if(this.paleRing?.parent.visible) {
+            const quality=this.isIOS && this.qualityMode==='high' ? 'low' : this.qualityMode;
+            this.paleRing.userData.update(cam,this.skyTime,quality,this.lastQualityScale);
+        }
         for (const shell of this.atmosphereShells) {
             shell.material.uniforms.uCamDist.value = Math.hypot(cam.x - shell.center.x, cam.y - shell.center.y, cam.z - shell.center.z);
         }

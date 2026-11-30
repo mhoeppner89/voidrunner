@@ -1,6 +1,7 @@
 import {finishStartupWork,runStartupWork} from './startupWork.js';
 import * as THREE from 'three';
 import { generateShardbeltDeposits } from './asteroidFieldLayout.js';
+import {paleIceBergs} from './paleRingBands.js';
 import { LOCATIONS } from './data.js';
 import { pick, randomBetween, randomInt, seededRandom } from './random.js';
 import { t } from './i18n.js';
@@ -690,7 +691,6 @@ export const REGIONAL_ASTEROID_FIELD_IDS = Object.freeze([
 const REGIONAL_FIELD_PROFILES = Object.freeze({
     'foundry-lanes': Object.freeze({ count: 92, flatten: 0.34, corridor: 250, maxRock: 66, landmarks: 7 }),
     'redwake-belt': Object.freeze({ count: 138, flatten: 0.58, corridor: 210, maxRock: 82, landmarks: 12 }),
-    'pale-rings': Object.freeze({ count: 168, flatten: 0.075, corridor: 180, maxRock: 58, landmarks: 9, rings: true }),
 });
 const chartedFieldProfiles = {
     'asteroid-group': {count:86, flatten:.38, corridor:300, maxRock:110, landmarks:12},
@@ -749,6 +749,7 @@ function quarryRocks(location) {
 }
 export const generateRegionalAsteroidField = (seed, locationId) => {
     const location = LOCATIONS[locationId];
+    if(locationId==='pale-rings')return paleIceBergs(location,LOCATIONS[location.parentId],seededRandom(seed+':pale-ring-ice'));
     const profile = REGIONAL_FIELD_PROFILES[locationId] ?? chartedFieldProfiles[location?.bodyKind];
     if (!location || !profile)
         return [];
@@ -759,7 +760,7 @@ export const generateRegionalAsteroidField = (seed, locationId) => {
         const angle = rng() * Math.PI * 2;
         let local;
         if (profile.rings) {
-            // Pale Ring is a broad, thin ice sheet with a readable inner lane.
+            // Generic charted rings have a thin sheet with an open inner lane.
             // A little radial wobble keeps it natural rather than diagrammatic.
             const radial = location.radius * (0.24 + Math.sqrt(rng()) * 0.7);
             local = [

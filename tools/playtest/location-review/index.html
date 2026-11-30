@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Location review · Voidrunner</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10171e;color:#e3edf2;font:15px system-ui}main{max-width:1280px;margin:auto;padding:16px}
+h1{font-size:22px;margin:0 0 12px}nav,section{display:flex;gap:14px;align-items:end;flex-wrap:wrap;margin:12px 0}
+label{display:grid;gap:5px;color:#b9c9d4}select,button{padding:7px 10px;background:#1a2934;color:white;border:1px solid #536877;border-radius:4px}
+iframe{width:100%;aspect-ratio:16/9;border:1px solid #344757;background:#04080a}figure{flex:1;min-width:220px;margin:0}img{width:100%;height:auto}figcaption{margin-bottom:5px}
+</style>
+<main><h1>Location review</h1>
+<nav><label>Location<select id="location"></select></label><label>Flight path<select id="preset"></select></label>
+<button id="play" disabled>Fly path</button><button id="pause" disabled>Pause</button><output id="status">Loading flight…</output></nav>
+<iframe title="Live flight camera" src="../../../game.html?startup-probe=1"></iframe>
+<section><label>Compare captures<select id="capture"></select></label></section><section id="pair"></section>
+</main><script type="importmap">{"imports":{"three":"../../../vendor/three.module.min.js"}}</script>
+<script type="module" src="./review.js"></script></html>

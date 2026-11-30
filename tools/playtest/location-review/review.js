@@ -1,0 +1,52 @@
+import {locations} from './locations.js';
+const $=id=>document.getElementById(id);
+const frame=document.querySelector('iframe');
+let flight, camera, selected, animation, elapsed=0, previous=0;
+function choices(select,entries) {
+    select.replaceChildren(...entries.map(([value,label])=>new Option(label,value)));
+}
+function compare(){
+    $('pair').replaceChildren(...['before','after'].map(tag=>{
+        const figure=document.createElement('figure'),caption=document.createElement('figcaption');
+        const image=new Image();image.alt=selected.name+' '+tag+', '+$('capture').selectedOptions[0].text;
+        image.onerror=()=>{image.replaceWith('Capture unavailable in this checkout');};
+        image.src='/output/'+(selected.captureDirectory??selected.site)+'/'+tag+'/'+$('capture').value+'.png';
+        caption.textContent=tag==='before'?'Before':'After';figure.append(caption,image);return figure;
+    }));
+}
+function stop(){cancelAnimationFrame(animation);previous=0;$('pause').disabled=true;}
+function draw(now){
+    const dt=previous?Math.min(.06,(now-previous)/1000):0;previous=now;elapsed+=dt;
+    const [from,to]=selected.paths[$('preset').value],fraction=Math.min(1,elapsed/12);
+    if(selected.simulationPaths?.includes($('preset').value)){
+        for(let i=0;i<Math.floor(elapsed*60)-Math.floor((elapsed-dt)*60);i++)flight.updateSimulation(1/60,{});
+    }else flight.renderer.updateWorld(dt);
+    camera(from,to,fraction*fraction*(3-2*fraction));
+    if(fraction<1)animation=requestAnimationFrame(draw);else stop();
+}
+async function select(){
+    stop();selected=locations[$('location').value];
+    choices($('preset'),Object.keys(selected.paths).map(key=>[key,key]));
+    choices($('capture'),Object.entries(selected.captures).map(([label,key])=>[key,label]));compare();
+    if(!flight)return;
+    flight.clearTransientSpace();
+    flight.setupArena({site:selected.site,environment:selected.environment??'open',scenario:selected.scenario??'1v2',testMode:'review'},false);
+    flight.updateActiveInstance(true);
+    camera=await selected.makeCamera(flight);$('play').disabled=false;
+    reset();$('status').textContent='';
+}
+function reset(){stop();elapsed=0;camera(selected.paths[$('preset').value][0]);}
+choices($('location'),locations.map((item,i)=>[i,item.name]));
+$('location').onchange=select;$('capture').onchange=compare;$('preset').onchange=()=>camera&&reset();
+$('pause').onclick=stop;$('play').onclick=()=>{stop();if(elapsed>=12)elapsed=0;$('pause').disabled=false;animation=requestAnimationFrame(draw);};
+await select();
+try{
+    const deadline=performance.now()+120000;
+    while(!frame.contentWindow.__VOID_PRIVATEER__?.startArena){
+        if(performance.now()>deadline)throw Error('Flight startup timed out.');
+        await new Promise(done=>setTimeout(done,100));
+    }
+    const api=frame.contentWindow.__VOID_PRIVATEER__;await api.startArena('open','free-flight');
+    flight=api.getRuntime();frame.contentWindow.cancelAnimationFrame(flight.frameId);flight.audio.setVolumes(0,0);
+    await select();
+}catch(error){$('status').textContent=error.message;}

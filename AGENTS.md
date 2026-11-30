@@ -217,3 +217,5 @@
 - Once cockpit composition is approved, fit monitor rectangles/content insets to its actual alpha openings in code. Preserve the original detailed PNG; do not repeatedly regenerate bezels or cut their rims with an aperture stencil for minor alignment. Keep the approved hand/base assets and adjust their common fixed socket placement in code.
 
 - Morrigan (`demon`) includes the approved separate exterior armor layer `demon-forward-hull-v1.png`, at 13% forward / 18% outward. Keep its full transparent canvas registered to the original frame. Its optional asset/placement belong to the cockpit definition, are warmed with that hull, and join the cached HUD alpha plus canopy-damage mask. Do not add per-frame readbacks or model rendering for this static layer. Mercury/Tyr retain their original views without added noses.
+
+- Pale Rings uses Cantle's orbital radii for the distant bands, cosmetic ice and combat bergs. Keep the four moving fragments in their own instance batch and the field's incremental obstacle grid. Review the fly-throughs in `tools/playtest/location-review`; Azure has its own ring renderer.

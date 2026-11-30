@@ -2427,3 +2427,10 @@ Follow-up: career station surfaces flickered during approach.
 The mobile depth review moved polygon offset handling into the flight context and kept the Three.js vendor files upstream. Flight effects retain logarithmic depth when cloned or customized. HUD markers use camera-space distance for front/behind and clipping. See [Flight depth](docs/flight-depth.md) for shader coverage and mobile measurements.
 
 Arena equipment follow-up. Hull Reinforcement, Fire Control (Zielhilfe) and Countermeasures (Täuschkörper) now appear in Arena draws. The fixed-course tier-I trials averaged 15 shield damage per seeker and 16.2 per swarm across 100 seeds, down from 60 for each without flares.
+
+Pale Rings location rebuild (review branch)
+- Captured the level-eight opening and five matched camera views. The old opaque-looking surface was Cantle's constant-opacity annulus. Azure has a separate renderer.
+- Cantle's ring bands now control the dust, chipped ice and combat cover. The regional field uses 103 physical bergs and updates four drifting fragments separately.
+- Review paths and capture instructions live in tools/playtest/location-review. The generated originals are under output/pale-rings.
+- Verified 1,976 automated tests and Arena progression on desktop Chrome, Pixel 7 Chrome and iPhone WebKit. The worktree needed the eight ignored capital-hull collision JSON fixtures from the primary checkout to run the full suite.
+- A matched, alternating SwiftShader comparison at the same in-band camera measured desktop median 33.6 to 36.8 ms and Pixel 7 median 41.7 to 37.0 ms. Cold first flight measured 13.68 MB of the 18 MB budget.
