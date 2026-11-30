@@ -1,3 +1,14 @@
+## 0.8.2qv — Career quality pass
+
+- **New careers.** The galaxy has changed, so careers from earlier builds can't be continued: the title explains this and starts a new career. Arena records, unlocks and settings are kept. Every new career starts with 3,500 credits, with or without the tutorial (a test value had given 500,000).
+- **Flight fixes.** Visiting Crosswind Exchange during the prologue and patrols colliding at Redwake no longer stop the game. A ship that fails to update is removed instead of halting flight.
+- **One name, one station.** 31 pairs of same-named stations were merged: 89 distinct ports, all with scheduled traffic. Contracts only send you to serviced ports.
+- **Faster docking.** Every station docks in about 20 seconds at 60% throttle (many took over a minute).
+- **Traffic.** Couriers no longer fly through planets, ships stop colliding with Braidwater Locks, stuck freighters move again, and Helios Verge markets restock.
+- **Contracts.** Boards refresh one at a time (no more stutter every few minutes). Single-port systems offer local patrol, survey and bounty work, and warrants allow at least 90 seconds per jump.
+- **Stations look like their owners.** Expansion stations wear their faction's colours: Concord navy and white, League sand and orange, Free Merchant ivory and teal, Red Talon oxblood, research white and cyan, industrial steel and hazard yellow. Each port has its own concourse within a system; story stations keep theirs.
+- **Cleaner menus.** Developer wording is gone from the shipyard, equipment, mission board and maps; speeds and distances show units. German covers all cargo radio. Every new system and station has music.
+
 ## 0.8.2qu — Original Helios Verge layout
 
 - Restored Helios Verge’s original five ports, two flight sites, and local traffic. The new jumps remain, and the Keelward passage is charted by scanning Mourning Line.
