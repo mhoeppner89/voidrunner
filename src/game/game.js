@@ -7676,7 +7676,19 @@ export class GameSession {
             return { message: t('Hyperdrive requires a clear vector: align your ship with the nav point.'), kind: 'warning', duration: 3800 };
         // We stop at the arrival shell, not at the station/planet core or
         // field center. Obstacles beyond that shell cannot obstruct this leg.
-        const pathEnd = toNav.clone().multiplyScalar(Math.max(0, 1 - arrivalRadius / toNav.length())).add(player);
+        const pathEnd = toNav.multiplyScalar(Math.max(0, 1 - arrivalRadius / toNav.length())).add(player);
+        // The local obstacle grid only knows the active instance. A long leg
+        // can cross a different planet before that planet's collision loads.
+        const center = new THREE.Vector3();
+        for (const id of navLocationIdsForSystem(this.save.player.systemId)) {
+            const body = LOCATIONS[id];
+            if (body.kind !== 'planet' || !(body.bodyKind || body.dockRadius)) continue;
+            center.fromArray(body.position);
+            const radius = this.locationCollisionRadius(body);
+            if (player.distanceToSquared(center) > radius * radius &&
+                segmentSphereHit(player, pathEnd, center, radius) !== undefined)
+                return { message: t('Hyperdrive path obstructed by {name}.', { name: body.name }), kind: 'danger' };
+        }
         if (this.lineBlocked(player, pathEnd))
             return { message: t('Hyperdrive path obstructed.'), kind: 'danger' };
         return null;

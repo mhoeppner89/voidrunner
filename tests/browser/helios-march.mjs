@@ -159,22 +159,28 @@ try {
                 }
                 return transit;
             },
-            localDriveFromGate(id) {
+            localDrive(id, { fromGate = false, blockedBy } = {}) {
                 const port = LOCATIONS[id];
                 runtime.selectTarget('location', id, 'map');
                 const center = new Vector3(...port.position);
                 const arrival = hyperdriveArrivalRadius(port);
-                const gate = runtime.readyJumpPoint();
-                if (!gate) throw Error('The pilot is outside the arrival gate zone');
-                // Let the inbound gate arm on a normal flight tick, then align
-                // without moving the pilot away from the actual arrival point.
-                step();
-                if (runtime.armedJumpPointId !== gate.id) throw Error('The inbound gate did not arm');
+                if (fromGate) {
+                    const gate = runtime.readyJumpPoint();
+                    if (!gate) throw Error('The pilot is outside the arrival gate zone');
+                    // Let the inbound gate arm on a normal flight tick.
+                    step();
+                    if (runtime.armedJumpPointId !== gate.id) throw Error('The inbound gate did not arm');
+                }
                 const direction = center.clone().sub(new Vector3(...player.position)).normalize();
                 player.rotation = new Quaternion().setFromUnitVectors(forward, direction).toArray();
                 player.angularVelocity = [0, 0, 0];
                 runtime.resetPlayerInterpolation(true);
                 runtime.handleActions({ autopilot: true });
+                if (blockedBy) {
+                    if (runtime.autopilot || !runtime.hyperdriveStatus.includes(blockedBy))
+                        throw Error('Drive did not report ' + blockedBy + ': ' + runtime.hyperdriveStatus);
+                    return runtime.hyperdriveStatus;
+                }
                 if (!runtime.autopilot) throw Error('Cannot spool for ' + id + ': ' + runtime.hyperdriveStatus);
                 // Hold incidental radio calls and ambushes for this arrival check.
                 runtime.hyperdriveEncounterAt = null;
@@ -284,7 +290,12 @@ async function playMarch() {
         if (visited.has(system)) continue;
         visited.add(system);
         if (system === 'crosswind') {
-            results.localDriveArrival = await page.evaluate(() => marchPlaytest.localDriveFromGate('march-crosswind-exchange'));
+            const viaBreakwater = itinerary[index - 1] === 'breakwater';
+            if (viaBreakwater) {
+                results.obstructedLeg = await page.evaluate(() => marchPlaytest.localDrive('march-crosswind-exchange', { fromGate: true, blockedBy: 'Bale' }));
+                results.detourArrival = await page.evaluate(() => marchPlaytest.localDrive('turntable-mooring', { fromGate: true }));
+            }
+            results.localDriveArrival = await page.evaluate(fromGate => marchPlaytest.localDrive('march-crosswind-exchange', { fromGate }), !viaBreakwater);
         }
         const ports = await page.evaluate(() => marchPlaytest.localDocks());
         for (const id of ports) {

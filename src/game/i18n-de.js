@@ -1103,6 +1103,7 @@ export const DE_CATALOG = {
     'Already inside the selected nav drop zone.': "Du bist bereits am gewählten Navigationsziel.",
     'Hyperdrive requires a clear vector: align your ship with the nav point.': "Richte das Schiff auf dein Navigationsziel aus, um den Hyperdrive zu starten.",
     'Hyperdrive path obstructed.': "Ein Hindernis blockiert den Hyperdrive-Kurs.",
+    'Hyperdrive path obstructed by {name}.': "{name} blockiert den Hyperdrive-Kurs.",
     '{mode} systems selected.': '{mode}-Systeme aktiviert.',
     'Transponder offline — dark to sensors. Slow to half speed to hide best.': "Transponder ausgeschaltet. Drossle den Antrieb und vermeide Schüsse, damit Sensoren dich schwerer erkennen.",
     'Transponder online — full sensor signature.': "Transponder eingeschaltet. Deine Kennung ist für andere Schiffe sichtbar.",

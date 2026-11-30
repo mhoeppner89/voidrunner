@@ -1,3 +1,7 @@
+## 0.8.2qt — Hyperdrive route clearance
+
+- Hyperdrive checks charted planets along the entire leg before charging. An obstructed route names the body in the cockpit.
+
 ## 0.8.2qs — Career gate departures
 
 - Hyperdrive follows the selected destination after a system jump, even while the return gate is within reach. Selected gates and discovered shortcuts still work.

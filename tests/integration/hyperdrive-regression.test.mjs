@@ -48,6 +48,30 @@ test('destination surface beyond the arrival shell does not block engagement; in
  s.activeDockObstacle=()=>({id:'cover',x:s.save.player.position[0],y:s.save.player.position[1],z:s.save.player.position[2]-500,radius:100,losRadius:100});
  assert.equal(s.hyperdriveBlockReason()?.kind,'danger');
 });
+test('a planet outside the active instance blocks a hyperdrive leg before it charges', () => {
+ const session = flight();
+ const player = session.save.player;
+ const gate = LOCATIONS['crosswind--breakwater-point'];
+ const position = new THREE.Vector3(...gate.position);
+ player.systemId = gate.systemId;
+ player.position = position.toArray();
+ session.activeInstanceId = gate.id;
+ function plot(id) {
+  player.navTargetId = id;
+  const heading = new THREE.Vector3(...LOCATIONS[id].position).sub(position).normalize();
+  player.rotation = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, -1), heading).toArray();
+ }
+ plot('march-crosswind-exchange');
+ assert.deepEqual(session.hyperdriveBlockReason(), {
+  kind: 'danger',
+  message: t('Hyperdrive path obstructed by {name}.', { name: 'Bale' }),
+ });
+ session.toggleHyperdrive();
+ assert.equal(session.hyperdriveFx, 'none');
+ assert.deepEqual(player.position, position.toArray());
+ plot('turntable-mooring');
+ assert.equal(session.hyperdriveBlockReason(), null);
+});
 test('charge completes and arrives without the renderer advancing drive state',()=>{
  const s=flight();s.toggleHyperdrive();assert.equal(s.hyperdriveFx,'spooling');
  for(let i=0;i<600&&s.autopilot;i++){s.save.world.time+=1/60;s.updatePlayer(1/60,axes);}

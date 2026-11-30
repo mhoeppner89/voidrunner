@@ -1,5 +1,9 @@
 Original prompt: Review and revise all equipment names for ambiguity and visible tiers.
 
+Follow-up: hyperdrive route clearance (0.8.2qt).
+- The Breakwater arrival gate in Crosswind lines up with Bale on the direct leg to Crosswind Exchange. Validate charted planets along the whole leg, then use the existing local obstacle checks.
+- Added coverage for preflight rejection and the route via Turntable Mooring.
+
 Follow-up: Career hyperdrive after a system jump (0.8.2qs).
 - Verified all 50 systems on GitHub Pages through the in-game Galaxy chart. Reproduced the inbound gate taking over the hyperdrive command after a jump from Helios Verge to Meridian.
 - Local hyperdrive now follows the selected destination inside an arrival gate's activation zone. Added flight checks for an in-range gate and an already armed gate, plus a complete gate-to-port leg in the Helios March browser playtest.
