@@ -51,12 +51,23 @@ export function createRingParticles(ringTexture) {
             }`,
         fragmentShader:`
             uniform sampler2D sceneDepth;
+            #ifdef USE_LOGDEPTHBUF
+            uniform float logDepthBufFC;
+            #endif
             uniform vec2 resolution;
             varying float opacity, contact;
             varying vec2 streakDirection;
             varying float elongation;
             void main() {
-                if (contact < 0.5 && gl_FragCoord.z > texture2D(sceneDepth,gl_FragCoord.xy/resolution).x + 0.000001) discard;
+                float depth = texture2D(sceneDepth,gl_FragCoord.xy/resolution).x;
+                #ifdef USE_REVERSEDEPTHBUF
+                if (contact < 0.5 && gl_FragCoord.z < depth - 0.000001) discard;
+                #elif defined(USE_LOGDEPTHBUF)
+                float grainDepth = log2(1.0+1.0/gl_FragCoord.w)*logDepthBufFC*.5;
+                if (contact < 0.5 && grainDepth > depth + 0.000001) discard;
+                #else
+                if (contact < 0.5 && gl_FragCoord.z > depth + 0.000001) discard;
+                #endif
                 vec2 p = (gl_PointCoord-0.5)*2.0;
                 vec2 shaped = vec2(dot(p,streakDirection),dot(p,vec2(-streakDirection.y,streakDirection.x))*elongation);
                 float shape = 1.0-smoothstep(0.25,1.0,length(shaped));

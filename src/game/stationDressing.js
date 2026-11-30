@@ -146,6 +146,10 @@ function cargoGeometry() {
     section.closePath();
     freightGeometry = new THREE.ExtrudeGeometry(section, { depth: 1, bevelEnabled: false, curveSegments: 1 });
     freightGeometry.rotateX(-Math.PI / 2);
+    // Recess the painted shell inside the full-size steel caps and posts.
+    // At full socket size its roof and floor exactly duplicate both caps.
+    freightGeometry.scale(.98, .84, .98);
+    freightGeometry.translate(0, .08, 0);
     freightGeometry.userData.shared = true;
     return freightGeometry;
 }
@@ -155,8 +159,8 @@ const section = (x, y, z, w, h, d) =>
     new THREE.Matrix4().makeScale(w, h, d).setPosition(x, y, z);
 const freightFrame = [
     section(0,.05,0,1,.1,1), section(0,.95,0,1,.1,1),
-    ...[-1,1].flatMap(x => [-1,1].map(z => section(x*.475,.5,z*.477,.062,1,.055))),
-    section(-.13,.51,.503,.019,.71,.016), section(.13,.51,.503,.019,.71,.016),
+    ...[-1,1].flatMap(x => [-1,1].map(z => section(x*.475,.5,z*.477,.062,.8,.055))),
+    section(-.13,.51,.493,.019,.71,.016), section(.13,.51,.493,.019,.71,.016),
 ];
 
 function batches(label, geometry, material, matrices) {

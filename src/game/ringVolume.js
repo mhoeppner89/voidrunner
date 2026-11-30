@@ -133,9 +133,15 @@ export function createRingVolume(surface, radius, composite = false) {
                 // its rounded centre can otherwise clip the FRONT of the ring.
                 // The analytic sphere intersection below supplies exact planet
                 // occlusion. Nearby ships/rocks still bound the ray with depth.
+                #ifdef USE_REVERSEDEPTHBUF
+                float viewDistance = cameraNear/(depth+(1.0-depth)*cameraNear/cameraFar);
+                #elif defined(USE_LOGDEPTHBUF)
+                float viewDistance = exp2(depth*log2(1.0+cameraFar))-1.0;
+                #else
                 float farDepth = min(1.0, depth + 1.0/16777216.0);
                 float viewDistance = cameraNear /
                     ((1.0-farDepth) + farDepth*(cameraNear/cameraFar));
+                #endif
                 float leave = min(100.0,viewDistance*length(localPosition-origin)/planetRadius);`)
             .replaceAll('discard;', 'return;')
             .replace('gl_FragColor = vec4(color/max(opacity,0.001),opacity);',

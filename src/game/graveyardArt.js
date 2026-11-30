@@ -290,7 +290,7 @@ export function clipWreckSections(wreck, flightCamera) {
             const frame=renderer.info.render.frame;
             if(frame!==lastFrame){
                 projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
-                frustum.setFromProjectionMatrix(projection);
+                frustum.setFromProjectionMatrix(projection,camera.coordinateSystem,camera.reversedDepth);
                 lastFrame=frame;
             }
             let first=0,last=boxes.length-1;

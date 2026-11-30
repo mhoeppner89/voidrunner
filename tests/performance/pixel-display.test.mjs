@@ -73,6 +73,21 @@ test('scene edges use only supported, bounded multisampling',()=>{
  assert.equal(pixelTargetSamples(renderer(new Int32Array([8,4,2]))),2);assert.equal(pixelTargetSamples(renderer([8,4])),0);assert.equal(pixelTargetSamples(renderer([8])),0);assert.equal(pixelTargetSamples({}),0);
  const m=createPixelResolveMaterial();assert.equal(m.uniforms.uStrength.value,0,'the phone resolve has no bloom work');assert.equal(m.toneMapped,false);m.dispose();
 });
+test('flight depth keeps neighbouring panels distinct three kilometres out',()=>{
+ const view=Object.create(SpaceRenderer.prototype);
+ view.renderer={domElement:{width:48,height:30},capabilities:{reversedDepthBuffer:true}};
+ view.ensurePixelPipeline();
+ assert.equal(view.pixelSceneTarget.depthTexture.type,THREE.FloatType);
+ const camera=new THREE.PerspectiveCamera(74,1,.08,2000000);
+ camera._reversedDepth=true;
+ camera.updateProjectionMatrix();
+ view.camera=camera;view.tmpPosition=new THREE.Vector3();view.viewportWidth=48;view.viewportHeight=30;
+ const depth=distance=>Math.fround(new THREE.Vector3(0,0,-distance).project(camera).z);
+ assert.ok(depth(3000)>depth(3000.01));
+ assert.equal(view.projectToScreen([0,0,-3000]).visible,true);
+ assert.equal(view.projectToScreen([0,0,3000]).behind,true);
+ view.pixelSceneTarget.dispose();view.pixelResolveMaterial.dispose();view.pixelQuad.geometry.dispose();
+});
 test('painted pixel textures keep close pixels but blend between distant mip levels',()=>{
  const r=Object.create(SpaceRenderer.prototype);r.pixelTextures=new Set();r.renderer={capabilities:{getMaxAnisotropy:()=>16}};
  const texture=r.configurePixelTexture(new THREE.Texture());assert.equal(texture.magFilter,THREE.NearestFilter);assert.equal(texture.minFilter,THREE.LinearMipmapLinearFilter);assert.equal(texture.anisotropy,4);assert.ok(texture.generateMipmaps);texture.dispose();

@@ -19,11 +19,14 @@ for(const [name,engine,device]of [['desktop',chromium,{viewport:{width:1280,heig
     const T=await import('three'),{loadGlb}=await import('/src/game/glbLoader.js'),{LOCATIONS}=await import('/src/game/data.js'),{disposeObject}=await import('/src/game/shipPreview.js');
     const r=stationReview,root=r.model,parked=root.getObjectByName('station-docked-ships');if(parked)parked.visible=false;
     const previousUrl=`/output/station-polish/${id}-before.glb`,old=await fetch(previousUrl,{method:'HEAD'}).then(response=>response.ok?loadGlb(previousUrl):null),target=new T.WebGLRenderTarget(640,360,{samples:4}),previous=new Uint8Array(640*360*4),pixels=new Uint8Array(previous.length),runs=[];
+    // Match the flight scene's depth attachment, including its precision.
+    target.depthTexture=new T.DepthTexture(640,360,r.renderer.capabilities.reversedDepthBuffer?T.FloatType:T.UnsignedIntType);
     const projection={near:r.camera.near,far:r.camera.far,aspect:r.camera.aspect};
-    const scale=LOCATIONS[id].radius*(id==='blackglass'?.2:.95)/100;let maps=0,colors=0;
+    const {careerPortId}=await import('/src/game/sectorLocations.js');
+    const scale=LOCATIONS[careerPortId(id)].radius*(id==='blackglass'?.2:.95)/100;let maps=0,colors=0;
     root.traverse(o=>{if(!o.isMesh)return;if(o.geometry.attributes.color&&o.material.vertexColors)colors++;if(o.material.map){maps++;if(o.material.map.minFilter!==T.LinearMipmapLinearFilter||!o.material.map.generateMipmaps)throw Error('Missing mip filtering');}});
     for(const view of ['concourse','terminal','overview','habitat','engineering','underside','rear']){
-     r.setView(view);r.camera.near=.08/scale;r.camera.far=2000000/scale;r.camera.aspect=640/360;r.camera.updateProjectionMatrix();const start=r.camera.position.clone(),focus=start.clone().add(r.camera.getWorldDirection(new T.Vector3()).multiplyScalar(40));
+     r.setView(view,false);r.camera.near=.08/scale;r.camera.far=2000000/scale;r.camera.aspect=640/360;r.camera.updateProjectionMatrix();const start=r.camera.position.clone(),focus=start.clone().add(r.camera.getWorldDirection(new T.Vector3()).multiplyScalar(40));
      for(const [build,model]of [...(old?[['previous',old]]:[]),['current',root]]){
       r.scene.remove(root,old);r.scene.add(model);let worst=0;
       for(let step=0;step<4;step++){
@@ -34,7 +37,7 @@ for(const [name,engine,device]of [['desktop',chromium,{viewport:{width:1280,heig
       runs.push({view,build,changedFraction:worst});
      }
     }
-    r.scene.remove(old);r.scene.add(root);if(parked)parked.visible=true;if(old)disposeObject(old);target.dispose();Object.assign(r.camera,projection);r.camera.updateProjectionMatrix();r.setView('concourse');r.renderer.setRenderTarget(null);r.renderer.render(r.scene,r.camera);
+    r.scene.remove(old);r.scene.add(root);if(parked)parked.visible=true;if(old)disposeObject(old);target.dispose();Object.assign(r.camera,projection);r.camera.updateProjectionMatrix();r.setView('concourse',false);r.renderer.setRenderTarget(null);r.renderer.render(r.scene,r.camera);
     return {maps,colors,runs};
    },id);
    assert.ok(result.maps>0&&result.colors>=8,`${id}: atlas and contact shading loaded`);
