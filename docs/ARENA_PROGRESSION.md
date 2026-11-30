@@ -69,7 +69,7 @@ The arrows mark authored arrivals. N, V and A stand for novice, veteran and ace.
 | 16 | Show of force | verge-lanes | Mercury A (1) + Victoria V (1) + Bellona V → Mercury V + Bellona V → Bellona A + Mercury V + Victoria V | Clear |
 | 17 | Victoria dance | mourning-carrier | Victoria A (2) + Bellona V → Victoria V (1) + Tyr V → Victoria V + Victoria V + Bellona V | Clear |
 | 18 | Battery test | acheron-horizon | Bellona A (2) + Victoria V + Bellona V → Bellona A (1) + Victoria V + Bellona V → Bellona V + Bellona V + Bellona V | Clear |
-| 19 | Screened | foundry-lanes | Artemis A (1) + Mercury V + Tacita V → Artemis V (1) + Bellona V + Tyr V → Victoria A (2) + Bellona V + Mercury V (1) | Clear |
+| 19 | Screened | the-veil | Artemis A (1) + Mercury V + Tacita V → Artemis V (1) + Bellona V + Tyr V → Victoria A (2) + Bellona V + Mercury V (1) | Clear |
 | 20 | Heavy metal | pale-rings | Victoria A (2) + Bellona V + Bellona V → Bellona A (2) + Bellona V + Victoria V → Victoria A (2) + Bellona A (2) + Bellona V | Clear |
 | 21 | Picket | mourning-battleship | Bellona A (2) + Mercury V + Loki V + Victoria V → Tacita V + Artemis V + Bellona V → Victoria A (2) + Bellona V + Mercury V + Tyr V | Clear |
 | 22 | Reserves | redwake-belt | Victoria A (2) + Artemis V + Bellona V + Bellona V → Mercury A (1) + Bellona V + Victoria V → Artemis A (2) + Victoria V + Bellona V + Mercury V | Clear |

@@ -27,6 +27,7 @@ import {OrdnanceMarkers} from './ordnanceMarkers.js';
 import {capitalHull,capitalMountPosition,capitalReadout,restoreHeimdallLasers} from './capitalHulls.js';
 import {carrierFighterDestroyed,updateCarrierDeparture,updateCarrierRecovery,updateTrafficLaunches} from './arenaBattle.js';
 import {FlareSalvo,FLARE_LIFE,COUNTERMEASURE_COOLDOWN,updateCountermeasures} from './countermeasures.js';
+import {inGas, dustBlocks, radarLimit, advanceVeil, avoidVeilArc, center as veilCenter, veilTraffic} from './locations/veil.js';
 import {advancePicketRotor,capitalRelation,fieldRackProgress,jammed,jammedRound,lockJammed,leavingScreen} from './picketField.js';
 import {TRAFFIC_HULLS,restorePicketMounts,restoreRookeryBays,FRIGATE_TRAFFIC,CORVETTE_TRAFFIC,patrolCapital,convoyVariant,raidCorvette,raidCarrier} from './corvetteMounts.js';
 import {CRUISER_GUN,equipCruiser,updateCruiserAttack,updateCruiserBatteries,damageCruiserMount,segmentCruiserMountHit,cruiserSubsystemExplosionScale} from './cruiserCombat.js';
@@ -2726,7 +2727,7 @@ export class GameSession {
             if (target.kind === 'ship') this.arena.multiplayer.selectTarget(target.id);
             return;
         }
-        this.selectTarget(target.kind, target.id);
+        this.selectTarget(target.kind, target.id, 'visual');
         if(Number.isInteger(target.mount)&&capitalHull(this.ships.find(s=>s.id===target.id)??{})?.mounts[target.mount]?.targetable)this.capitalSubtarget={id:target.id,index:target.mount};
     }
     updateActiveInstance(force = false) {
@@ -3265,6 +3266,7 @@ export class GameSession {
         this.renderer.updateWorld(dt);
         advanceCover(this,dt,MAX_FIELD_OBSTACLE_RADIUS);
         this.save.world.time += dt;
+        if(this.save.player.systemId==='sidereal')advanceVeil(this,dt);
         this.updatePassageSignals();
         this.updateHyperdriveDroneRecovery(dt);
         if (tickEconomy(this.save.world, dt) && !this.arena && !isTutorialGuided(this.save))
@@ -7043,7 +7045,7 @@ export class GameSession {
         }
         else if (kind === 'ship') {
             const ship = this.ships.find((entry) => entry.id === id && !entry.claimed && !entry.captured && entry.hull > 0);
-            if (ship && this.canTargetShip(ship)) {
+            if (ship && (this.canTargetShip(ship) || source==='visual' && inGas(this,this.save.player.position) && this.visualVeilTrack(ship))) {
                 this.save.player.mode = 'combat';
                 target = { kind, id, position: ship.position, name: ship.name };
             }
@@ -8712,16 +8714,17 @@ export class GameSession {
         const player = this.tmpA.set(this.save.player.position[0], this.save.player.position[1], this.save.player.position[2]);
         const position = this.tmpB.set(ship.position[0], ship.position[1], ship.position[2]);
         const distance = position.distanceTo(player);
-        const playerExposureRange = this.playerExposureRange();
-        const playerSensorRange = ship.dark
+        const playerExposureRange = Math.min(this.playerExposureRange(),inGas(this,ship.position)?radarLimit:Infinity);
+        const sensorRange = ship.dark
             ? this.npcSignatureRange(ship)
             : this.playerStats().radarRange * (ship.hostile ? THREAT_NEAREST_MULT : 1.45);
+        const playerSensorRange = inGas(this,player) ? Math.min(radarLimit,sensorRange) : sensorRange;
         // A ship outside both sensor envelopes is decaying by range alone. Do
         // not cast a potentially long obstacle ray that cannot change either
         // result; dense fields may carry many ambient ships.
         const sensorRelevant = distance <= Math.max(playerExposureRange, playerSensorRange, SENSOR_CLOSE_VISUAL_RANGE);
         const occluded = sensorRelevant && this.lineBlocked(position, player);
-        ship.playerTrackOccluded = Boolean(occluded);
+        ship.playerTrackOccluded = Boolean(occluded || inGas(this,ship.position) && distance>radarLimit);
 
         ship.playerAwareness = stepSensorAwareness(
             ship.playerAwareness ?? 0,
@@ -8733,7 +8736,7 @@ export class GameSession {
         );
         if (this.playerIdentityBroadcasting() && ship.playerAwareness >= SENSOR_CONTACT_THRESHOLD)
             ship.playerIdentified = true;
-        if (ship.playerAwareness >= SENSOR_TRACK_THRESHOLD && !occluded) {
+        if (ship.playerAwareness >= SENSOR_TRACK_THRESHOLD && !ship.playerTrackOccluded) {
             const last = ship.lastResolvedPlayer ?? (ship.lastResolvedPlayer = [0, 0, 0]);
             last[0] = player.x;
             last[1] = player.y;
@@ -8822,6 +8825,16 @@ export class GameSession {
             this.beginSearch(ship, ship.lastResolvedPlayer ?? player, 'hostile');
             this.announceSearchStart(ship, 'hostile');
         }
+        if(huntingPlayer && !resolvedNow && inGas(this,ship.position)
+            && this.save.world.time >= (ship.searchCooldownUntil??0)){
+            const heard=this.veilNoiseAt!==undefined && this.veilNoiseAt!==ship.veilHeardAt
+                && this.save.world.time-this.veilNoiseAt<.25 && position.distanceToSquared(player)<850**2;
+            if(heard && this.save.world.time-(ship.veilHeardAt??-Infinity)>3){
+                ship.veilHeardAt=this.veilNoiseAt;
+                this.tmpC.set(Math.round(player.x/100)*100,Math.round(player.y/100)*100,Math.round(player.z/100)*100);
+                this.beginSearch(ship,this.tmpC,'hostile');
+            }else if(!ship.search)this.beginSearch(ship,veilCenter,'hostile');
+        }
         ship.resolvedPlayerLast = resolvedNow;
         if (!ship.search)
             return false;
@@ -8895,6 +8908,8 @@ export class GameSession {
                         anchor.y + (rng() - 0.5) * SEARCH_RADIUS * 0.5,
                         anchor.z + Math.sin(angle) * radial,
                     );
+                    if(attempt===0 && inGas(this,ship.position) && position.distanceToSquared(this.tmpD.fromArray(veilCenter))<1200**2)
+                        this.tmpP2.lerp(this.tmpD,.75);
                     if (!obstacles.length || this.entryPositionClear(this.tmpP2, obstacles, shipRadius + 16)) {
                         fan = tuple(this.tmpP2);
                         break;
@@ -9364,7 +9379,7 @@ export class GameSession {
                 ? this.ships.find((entry) => entry.id === ship.wingmanTargetId && entry.hull > 0 && !entry.arenaFriendlyObjective)
                 : undefined;
             ship.targetId = wingTarget?.id;
-            if (!wingTarget)
+            if (!wingTarget || inGas(this,ship.position) && !this.canSee(ship.position,wingTarget.position,wingTarget.dark,npcSpeed(wingTarget.velocity),wingTarget.speed))
                 return undefined;
             ship.npcTargetReason = 'wingman';
             return npcTargetSnapshot(ship, wingTarget.position, wingTarget.velocity);
@@ -9538,6 +9553,7 @@ export class GameSession {
             ship.targetId = undefined;
             return undefined;
         }
+        if(inGas(this,ship.position) && !this.canSee(ship.position,target.position,target.dark,npcSpeed(target.velocity),target.speed))return undefined;
         return npcTargetSnapshot(ship, target.position, target.velocity);
     }
     npcFlightStats(ship) {
@@ -12398,6 +12414,10 @@ export class GameSession {
         const police = this.policePresence(player);
         const exposureFraction = clamp(this.playerExposureRange() / NPC_SENSOR_RANGE, 0, 1);
         const exposed = this.utilityActive || exposureFraction >= 0.55;
+        if(inGas(this,player) && rng()<.45 && veilTraffic(this,rng)){
+            this.nextEncounterAt=this.save.world.time+encounterDelay(region,rng);
+            return;
+        }
         const missionPressure = this.missionEncounterPressure();
         if (missionPressure && this.save.world.time >= (this.missionThreatNextAt ?? 0)
             && rng() < 0.22 * region.piratePressure * missionPressure.level * (exposed ? 1.25 : 0.7) && police < 0.72) {
@@ -13453,6 +13473,7 @@ export class GameSession {
         this.playerEmissionHeat = stepEmissionHeat(this.playerEmissionHeat, dt);
     }
     addPlayerEmission(amount) {
+        if(inGas(this,this.save.player.position))this.veilNoiseAt=this.save.world.time;
         this.playerEmissionHeat = addEmissionHeat(this.playerEmissionHeat, amount);
     }
     playerPhysicalSignatureRange() {
@@ -13546,7 +13567,7 @@ export class GameSession {
         const target = Array.isArray(targetPosition) ? vec(targetPosition, this.tmpRadarPos) : targetPosition;
         const distance = observer.distanceTo(target);
         const range = targetDark ? this.darkVisibilityRange(targetSpeed, targetMaxSpeed) : NPC_SENSOR_RANGE;
-        if (distance > range)
+        if (distance > range || inGas(this,observer) && distance>radarLimit)
             return false;
         return !this.lineBlocked(observer, target);
     }
@@ -13563,6 +13584,7 @@ export class GameSession {
     // its speed band. Shared by the radar, the nav map, the target monitor
     // and the per-frame lock keeper so every view agrees on where a lock dies.
     lockTrackedRange(ship) {
+        if(inGas(this,this.save.player.position))return VISUAL_LOCK_RANGE;
         if (ship.dark)
             return VISUAL_LOCK_RANGE;
         return Math.max(this.playerStats().radarRange * 1.45, VISUAL_LOCK_RANGE);
@@ -13577,7 +13599,12 @@ export class GameSession {
         return Boolean(this.arena || ship.id === this.save.player.currentTargetId || (ship.playerSensorAwareness ?? 0) >= SENSOR_TRACK_THRESHOLD);
     }
     // A pilot can cycle or reacquire a ship throughout the same horizon that holds a lock.
+    visualVeilTrack(ship) {
+        const a=this.tmpRadarPlayer.fromArray(this.save.player.position), b=this.tmpRadarPos.fromArray(ship.position);
+        return !ship.jumpPursuit && a.distanceToSquared(b)<=VISUAL_LOCK_RANGE**2 && !this.lineBlocked(a,b,ship.id);
+    }
     canTargetShip(ship) {
+        if(inGas(this,this.save.player.position) && tupleDistanceSq(ship.position,this.save.player.position)>radarLimit**2)return false;
         return this.playerSeesShip(ship, this.lockTrackedRange(ship));
     }
     playerSeesShip(ship, range) {
@@ -14547,7 +14574,8 @@ export class GameSession {
             bestUrgency = urgency;
             this.tmpShipAvoid.set(ex, ey, ez).multiplyScalar(urgency * (npc ? NPC_SHIP_AVOID_STEER : SHIP_AVOID_STEER) / length);
         }
-        return bestUrgency > 0 ? this.tmpShipAvoid : undefined;
+        if(bestUrgency>0)return this.tmpShipAvoid;
+        if(this.save.player.systemId==='sidereal')return avoidVeilArc(this,position,velocity,this.tmpShipAvoid);
     }
     getAvoidanceVector(position, desired, range, speed = 0) {
         let ax = 0;
@@ -14763,6 +14791,7 @@ export class GameSession {
         return Math.min(innerHit, outerHit);
     }
     lineBlocked(start, end, ignoreId) {
+        if(this.save?.player?.systemId==='sidereal' && dustBlocks(start,end))return true;
         return this.firstObstacleHitInfo(start, end, ignoreId, true) !== undefined;
     }
     // The line-test entry point: returns the nearest obstacle hit's parameter
@@ -16132,6 +16161,7 @@ export class GameSession {
         return screen;
     }
     syncRender(dt, now) {
+        if(this.renderer.veil)this.renderer.veilTime=this.save.world.time;
         if(this.renderer.coverVisuals?.size)this.renderer.syncCover(clamp(this.simAccumulator/SIM_STEP,0,1),dt);
         if (this.arena?.observer) {
             const focus = this.updateObserverFocus();
@@ -16598,7 +16628,7 @@ export class GameSession {
             // NPC sensors can currently resolve the player: their full horizon
             // with identity live, or the changing physical signature while dark.
             // mk2 grows the player's outer and scan rings, not NPC sensor reach.
-            radarRings: [this.playerVisibilityFraction(), stats.scanRange / stats.radarRange, 1],
+            radarRings: [inGas(this,this.save.player.position) ? radarLimit/stats.radarRange : this.playerVisibilityFraction(), stats.scanRange / stats.radarRange, 1],
             // Combat-range anchor for the radar's non-linear radial scale, as
             // a fraction of the horizon (200 km on a 1000 km radar): the inner
             // disc is expanded up to this fraction (see drawRadar).
@@ -16662,6 +16692,7 @@ export class GameSession {
             // before it is stable enough to lock or identify.
             const shipPos = vec(ship.position);
             const distance = player.distanceTo(shipPos);
+            if(inGas(this,player) && distance>radarLimit)continue;
             const occluded = this.lineBlocked(player, shipPos);
             const awareness = ship.playerSensorAwareness ?? 0;
             const seen = !occluded && awareness >= SENSOR_CONTACT_THRESHOLD;
@@ -16890,10 +16921,12 @@ export class GameSession {
         // outer ring is exactly the radarRange ring and the inner rings can be
         // calibrated against it (see radarRings in buildHudModel).
         const range = this.playerStats().radarRange;
+        const gas=inGas(this,player);
         const add = (position, type, selected, surfaceOffset = 0, ghost = false, lostAlpha = 0, race = false, faint = false, offset = 0) => {
             const relative = this.tmpRadarRel.fromArray(position, offset).sub(player).applyQuaternion(inverse);
             const distance = Math.hypot(relative.x, relative.z) - surfaceOffset;
             const navigation=type==='signal'||(type==='location'||type==='wreck')&&selected;
+            if(gas && !navigation && relative.length()-surfaceOffset>radarLimit)return;
             if (!ghost && distance > range * 1.45&&!navigation)
                 return;
             // Lost contacts are last-known traces: only draw them within a
@@ -16929,6 +16962,7 @@ export class GameSession {
         for (const ship of this.ships) {
             if (ship.hull <= 0)
                 continue;
+            if(gas && player.distanceToSquared(this.tmpRadarPos.fromArray(ship.position))>radarLimit**2)continue;
             // A staged dark return first appears as a hollow, pulsing contact;
             // sustained exposure resolves it into the normal solid blip.
             const selected = ship.id === this.save.player.currentTargetId;

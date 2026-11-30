@@ -72,7 +72,7 @@ export const ArenaStagingMethods = {
         if (flyIn) this.stagePilotApproach(pose, this.deploymentSweep(site));
         player.position = pose.position.toArray();
         player.rotation = new THREE.Quaternion().setFromUnitVectors(FORWARD, pose.forward).toArray();
-        player.navTargetId = site.instanceId ?? DEFAULT_NAV_LOCATION_BY_SYSTEM[site.systemId] ?? 'shardbelt';
+        player.navTargetId = site.navId ?? site.instanceId ?? DEFAULT_NAV_LOCATION_BY_SYSTEM[site.systemId] ?? 'shardbelt';
         this.updateActiveInstance?.(true);
         // Start the combat roadmap now: it completes during the countdown.
         if (site.instanceId && this.activeInstanceId === site.instanceId) requestFieldRoadmap(this, player.position);
@@ -195,6 +195,15 @@ export const ArenaStagingMethods = {
         const add = (point, ...rest) => { if (point) entries.push(entry(point, ...rest)); };
         const center = site.instanceId ? new THREE.Vector3(...LOCATIONS[site.instanceId].position) : new THREE.Vector3();
         switch (site.stage) {
+        case 'veil': {
+            center.fromArray(LOCATIONS[site.navId].position);
+            const at=(x,y,z)=>center.clone().add(new THREE.Vector3(x,y,z));
+            position.copy(at(40,35,680));
+            add(at(-80,35,-115),'ahead','Contact near the research beacon.');
+            add(at(140,-50,-160),'ahead','Contact crossing the eye.');
+            add(at(450,-40,95),'flank','Contact emerging from the dust.');
+            break;
+        }
         case 'horizon': {
             // Face the black hole: the disk is the brightest thing in the sky
             // and the opening contacts come straight out of it.

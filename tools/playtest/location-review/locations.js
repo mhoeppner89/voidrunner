@@ -1,3 +1,4 @@
+import {makeCamera as veilCamera, paths as veilPaths} from './veil.js';
 import {makeCamera as paleRingsCamera,paths as paleRingsPaths} from './pale-rings.js';
 import {makeCamera as acheronCamera} from './acheron.js';
 
@@ -19,4 +20,8 @@ export const locations=[{
         'System view':'far','Face-on':'face','45° above the disk':'inclined','Edge-on':'edge',
         'Close pass':'pass','Arena opening':'arena',
     },
+},{
+    name:'The Veil',site:'the-veil',captureDirectory:'veil',comparison:[['blockout','Prototype']],
+    scenario:'free-flight',makeCamera:veilCamera,paths:veilPaths,
+    captures:{'Approach from outside':'approach','Entering the murk':'murk','Dust lane':'lane','Arc discharge':'arc','The eye':'eye','Layout':'layout'},
 }];

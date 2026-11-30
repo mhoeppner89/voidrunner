@@ -2454,3 +2454,7 @@ Pale Rings ice and band review
 - Verified ten matched views against 6b762a74 and exercised all eight review paths. The two extra positions show the berg face and a crossing through the fragment group. See output/pale-rings/comparison.jpg.
 - All 1,976 tests passed. Cold first flight downloaded 13,749,397 bytes of the 18 MB budget.
 - In alternating SwiftShader runs, median completed frames from 6b762a74 to this revision measured 24.7 to 25.7 ms at the desktop opening and 29.6 to 29.9 ms inside. The Pixel 7 landscape profile measured 24.8 to 25.3 ms at the opening and 24.9 to 25.2 ms inside.
+
+The Veil prototype
+- Sidereal’s Dimbit waypoint is separate from the Vernier scan baseline. Screened brings the same 1,750-unit ion pocket into Arena level 19. The clear eye has a 315-unit radius.
+- Shared analytic volumes set the radar and rack limits, dust occlusion, arc avoidance and shield discharge. A visible hull can be picked past radar range. Searchers investigate gun reports or seek the eye. The location review has five camera presets. Block-out captures and measurements live under output/veil/.

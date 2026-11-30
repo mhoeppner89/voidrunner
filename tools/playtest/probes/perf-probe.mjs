@@ -91,7 +91,7 @@ const measureFps = (seconds = 2.5) => evaluate(`(() => new Promise((resolve) => 
     requestAnimationFrame(loop);
 }))()`);
 
-const measureRenderPath = (readback = PHONE) => evaluate(`(() => {
+const measureRenderPath = (scene, readback = PHONE) => evaluate(`(() => {
     const rt = window.__VOID_PRIVATEER__.getRuntime();
     if (rt.frameId) cancelAnimationFrame(rt.frameId);
     rt.frameId = 0;
@@ -171,7 +171,7 @@ try {
     await send('Page.enable');
     await send('Runtime.enable');
     if (PHONE) {
-        if (SCENES.includes('pale-rings')) await send('Emulation.setUserAgentOverride', {
+        if (SCENES.includes('pale-rings') || SCENES.includes('the-veil')) await send('Emulation.setUserAgentOverride', {
             userAgent:'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Mobile Safari/537.36',platform:'Linux armv8l',
         });
         await send('Emulation.setDeviceMetricsOverride', {width:915,height:412,deviceScaleFactor:2.625,mobile:true});
@@ -199,7 +199,8 @@ try {
         const fleet=scene==='concord-frigate'||scene==='traffic-frigates';
         const horizon = scene === 'acheron-horizon';
         const rings = scene === 'pale-rings';
-        const environment=fleet || horizon || rings ? 'open' : scene;
+        const veil = scene === 'the-veil';
+        const environment=fleet || horizon || rings || veil ? 'open' : scene;
         if (scene === 'station-approach') {
             await evaluate(`document.querySelector('[data-ui-command="new"]').click();
                 document.querySelector('[data-ui-command="skip-new-career"]').click(); true`);
@@ -222,7 +223,7 @@ try {
                     throw Error('Station missing from approach view');
             })()`);
         } else {
-            if (rings) await evaluate(`(() => {
+            if (rings || veil) await evaluate(`(() => {
                 const now=Date.now, random=Math.random;
                 Date.now=()=>{
                     if(new Error().stack.includes('at createNewSave')){
@@ -233,7 +234,7 @@ try {
                     return now();
                 };
             })()`);
-            await evaluate(`window.__VOID_PRIVATEER__.startArena(${JSON.stringify(environment)}, ${JSON.stringify(rings?'free-flight':'1v3')}); true`);
+            await evaluate(`window.__VOID_PRIVATEER__.startArena(${JSON.stringify(environment)}, ${JSON.stringify(rings||veil?'free-flight':'1v3')}); true`);
             await waitFor(`(() => { const rt = window.__VOID_PRIVATEER__.getRuntime(); return rt?.arena?.environment === ${JSON.stringify(environment)} && rt.flightPrepared && document.querySelector('#loading-screen')?.classList.contains('is-hidden'); })()`, 120000);
         }
         await evaluate(`(() => {
@@ -258,6 +259,13 @@ try {
             const {makeCamera} = await import('/tools/playtest/location-review/pale-rings.js');
             (await makeCamera(rt))('inside-along');
             rt.save.player.throttle = 0;
+            await rt.renderer.chartedSurfacesReady;
+        })()`);
+        if (veil) await evaluate(`(async () => {
+            const rt=__VOID_PRIVATEER__.getRuntime();rt.clearTransientSpace();
+            rt.setupArena({site:'the-veil',scenario:'free-flight',testMode:'performance'},false);
+            const {makeCamera}=await import('/tools/playtest/location-review/veil.js');
+            (await makeCamera(rt))('murk');rt.save.player.throttle=0;
             await rt.renderer.chartedSurfacesReady;
         })()`);
         if(fleet)await evaluate(`(async()=>{
@@ -291,7 +299,7 @@ try {
                 const requested = ${JSON.stringify(mode)};
                 const baseMode = requested.startsWith('high-') ? 'high' : requested;
                 rt.setSetting('quality', baseMode);
-                if (${PHONE || rings}) {
+                if (${PHONE || rings || veil}) {
                     rt.sampleFlightQuality = () => {};
                     rt.renderer.setQualityScale(.72);
                 }
@@ -311,7 +319,7 @@ try {
             await sleep(mode === 'auto' ? 3200 : 900);
             if (process.env.VR_PERF_SETTLE_MS) await sleep(Number(process.env.VR_PERF_SETTLE_MS));
             const fps = await measureFps(Number(process.env.VR_PERF_SECONDS) || 2.5);
-            if (PHONE && !horizon && !rings && scene !== 'station-approach') await evaluate(`(async () => {
+            if (PHONE && !horizon && !rings && !veil && scene !== 'station-approach') await evaluate(`(async () => {
                 const rt=__VOID_PRIVATEER__.getRuntime();
                 cancelAnimationFrame(rt.frameId);
                 rt.clearTransientSpace();
@@ -334,7 +342,7 @@ try {
                 await Promise.all(rt.renderer.glbShipLoading.values());
                 rt.snapshotInterpolationState();rt.syncRender(0,performance.now());
             })()`);
-            const render = await measureRenderPath(PHONE || horizon || rings);
+            const render = await measureRenderPath(scene, PHONE || horizon || rings || veil);
             console.log(JSON.stringify({ scene, mode, fps: Number(fps.fps.toFixed(1)), frameMedianMs: Number(fps.median.toFixed(1)), frameP90Ms: Number(fps.p90.toFixed(1)), worstMs: Number(fps.worst.toFixed(1)), ...render }));
             if (horizon && process.env.VR_PREVIOUS_BLACK_HOLE) {
                 // Both materials draw into the same warmed flight frame. Reverse

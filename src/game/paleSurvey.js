@@ -51,6 +51,7 @@ const fixes = [
     fix('farwatch:dead-transit-pass','Dead Transit Flyby','farwatch:dead-transit',[.7,2.2,-1.1],'The dead relay sails catch sunlight in sequence. Their different angles identify the source of an unexpected ranging signal.'),
     fix('parallax:aster-baseline','Aster Baseline','parallax:aster',[6.2,9.1,4.1],'The staffed baseline sights across the two stellar districts to the gold-lit reflector at Skein.'),
     fix('parallax:skein-reflector','Skein Reflector','parallax:skein',[-8,11,-5],'A single reflecting panel faces Aster across the binary. The outer receiver is unstaffed.'),
+    fix('sidereal:the-veil','The Veil','sidereal:dimbit',[-22,7,12],'A silent research beacon marks the clear eye. Dust lanes hide smugglers. Charged filaments drain shields.'),
     fix('sidereal:vernier-range','Vernier Range','sidereal:vernier',[3.2,4.2,.8],'Two timing buoys bracket a failed reference clock. Scan all three to reconstruct the Longwatch transfer bearing.'),
     fix('sidereal:timing-buoy-one','Vernier Timing Buoy One','sidereal:vernier',[3.03,4.28,.64],'Read the first fixed timing reference. The second buoy and loose clock are on the same baseline.','sidereal--longwatch'),
     fix('sidereal:timing-buoy-two','Vernier Timing Buoy Two','sidereal:vernier',[3.31,4.39,1.08],'Read the second reference time near the far end of the Vernier baseline.','sidereal--longwatch'),

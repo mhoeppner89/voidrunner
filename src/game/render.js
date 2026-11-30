@@ -37,6 +37,8 @@ import {createFlareFx} from './flareFx.js';
 import {FLARE_LIFE} from './countermeasures.js';
 import * as THREE from 'three';
 import {getPaleBergMeshes} from './paleIceGeometry.js';
+import {dustBlocks} from './locations/veil.js';
+import {createVeil} from './locations/veilScenery.js';
 import {createPaleRing,paleBergMaterial} from './paleRingScenery.js';
 import { createRingVolume } from './ringVolume.js';
 import { createRingParticles } from './ringParticles.js';
@@ -1520,6 +1522,19 @@ export class SpaceRenderer {
         }
         else if (location.kind === 'waypoint') {
             group.add(createServiceBeacon());
+            if(id==='sidereal:the-veil'){
+                const beacon=group.children[0];
+                beacon.rotation.z=.62;
+                const mast=new THREE.Mesh(new THREE.CylinderGeometry(.6,.9,27,6),new THREE.MeshStandardMaterial({color:0xb1a296}));
+                mast.rotation.z=Math.PI/2;beacon.add(mast);
+                const solar=new THREE.MeshStandardMaterial({color:0x365679,metalness:.45,roughness:.65});
+                for(const [x,length] of [[-16,13],[13,6]]){
+                    const panel=new THREE.Mesh(new THREE.BoxGeometry(length,.65,9),solar);
+                    panel.position.set(x,0,0);panel.rotation.x=x<0?.45:-.85;beacon.add(panel);
+                }
+                this.veil=createVeil(this.touchDevice);
+                group.add(this.veil);
+            }
             const fixtures=siteFixtureMesh(id);
             if (fixtures) group.add(fixtures);
         }
@@ -4089,6 +4104,13 @@ export class SpaceRenderer {
                 mesh.userData.jumpReveal = this.spawnShipArrival(mesh, entity);
             if (mesh.userData.jumpReveal?.done) mesh.userData.jumpReveal = undefined;
             mesh.visible = entity.hull > 0 && !entity.jumpPursuit && !mesh.userData.jumpReveal;
+            if(mesh.visible && this.systemId==='sidereal' && this.veil?.visible){
+                if(exhaustTime>=(mesh.userData.veilCheckAt??0)){
+                    mesh.userData.veilHidden=dustBlocks(this.camera.position,mesh.position);
+                    mesh.userData.veilCheckAt=exhaustTime+.10;
+                }
+                mesh.visible=!mesh.userData.veilHidden;
+            }
             const emissiveIntensity = entity.race ? 0.24 + damage * 0.12 : entity.hostile ? 0.18 + damage * 0.28 : damage * 0.12;
             const emissiveMaterials = mesh.userData.emissiveMaterials;
             if (emissiveMaterials) {
@@ -5569,6 +5591,7 @@ export class SpaceRenderer {
         this.setActiveInstance(undefined);
     }
     retireSystemLocations(systemId) {
+        if(systemId==='sidereal')this.veil=undefined;
         if(systemId==='pale-ring'){this.paleRing=undefined;this.paleDrifters=undefined;}
         const retired = new Set();
         for (const [id, root] of this.locationMeshes) {
@@ -7228,6 +7251,7 @@ export class SpaceRenderer {
         // Keep the atmosphere shells' camera-distance uniform fresh so the
         // near-field dome fade tracks the pilot's altitude.
         const cam = this.camera.position;
+        if(this.veil?.parent.visible)this.veil.userData.update(cam,this.veilTime??0,this.scene.fog,SYSTEM_RENDER_STYLE.sidereal);
         if(this.paleRing?.parent.visible) {
             const quality=this.isIOS && this.qualityMode==='high' ? 'low' : this.qualityMode;
             this.paleRing.userData.update(cam,this.skyTime,quality,this.lastQualityScale);
