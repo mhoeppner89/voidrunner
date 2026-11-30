@@ -133,7 +133,8 @@ test('Arena Run visits every site and changes site between consecutive waves',()
  for(const wave of RUN_WAVES){assert.ok(ARENA_SITES[wave.site],wave.name);assert.equal(wave.environment,ARENA_SITES[wave.site].environment);}
  assert.deepEqual(new Set(RUN_WAVES.map(w=>w.site)),new Set(ARENA_SITE_IDS));
  for(let i=1;i<RUN_WAVES.length;i++)assert.notEqual(RUN_WAVES[i].site,RUN_WAVES[i-1].site,`waves ${i} and ${i+1}`);
- assert.deepEqual(new Set(RUN_WAVES.map(w=>ARENA_SITES[w.site].systemId)),new Set(ARENA_SITE_IDS.map(id=>ARENA_SITES[id].systemId)));
+ const systems=new Set(RUN_WAVES.map(w=>ARENA_SITES[w.site].systemId));
+ for(const id of ['helios-verge','acheron','meridian','redwake','pale-ring','sidereal'])assert.ok(systems.has(id),id+' hosts a fight');
 });
 
 test('Pale Rings berg blocks a bolt and the pilot at the surface indexed for steering',()=>{

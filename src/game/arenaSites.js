@@ -20,7 +20,7 @@
 //   sheet     above a thin ice ring: they rise through the ice
 export const ARENA_SITES = Object.freeze({
     'the-veil': Object.freeze({name:'The Veil', place:'Sidereal', systemId:'sidereal', environment:'open', stage:'veil', navId:'sidereal:the-veil',
-        tip:'Follow the beacon into clear space. Dark dust hides ships. Leave brightening blue strands before they discharge.'}),
+        tip:'Gas limits radar to 600 and doubles lock time. The beacon marks clear space. Leave brightening strands before they discharge.'}),
     'verge-lanes': Object.freeze({ name: 'Verge lanes', place: 'Helios Verge', systemId: 'helios-verge', environment: 'open', stage: 'open',
         tip: 'Open space. Nothing to hide behind; late arrivals swing in on a flank.' }),
     'acheron-horizon': Object.freeze({ name: 'Event horizon', place: 'Acheron', systemId: 'acheron', environment: 'open', stage: 'horizon',

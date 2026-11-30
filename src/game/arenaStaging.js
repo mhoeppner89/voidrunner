@@ -198,9 +198,9 @@ export const ArenaStagingMethods = {
         case 'veil': {
             center.fromArray(LOCATIONS[site.navId].position);
             const at=(x,y,z)=>center.clone().add(new THREE.Vector3(x,y,z));
-            position.copy(at(40,35,680));
-            add(at(-80,35,-115),'ahead','Contact near the research beacon.');
-            add(at(140,-50,-160),'ahead','Contact crossing the eye.');
+            position.copy(at(40,35,910));
+            add(at(-80,35,-695),'ahead','Contact beyond the research beacon.');
+            add(at(140,-50,-740),'ahead','Contact approaching the eye.');
             add(at(450,-40,95),'flank','Contact emerging from the dust.');
             break;
         }
