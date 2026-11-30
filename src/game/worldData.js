@@ -2,6 +2,7 @@ import {finishStartupWork,runStartupWork} from './startupWork.js';
 import * as THREE from 'three';
 import { generateShardbeltDeposits } from './asteroidFieldLayout.js';
 import {getPaleBergMeshes} from './paleIceGeometry.js';
+import {coreNodes} from './locations/thunderheadLayout.js';
 import {paleIceBergs} from './paleRingBands.js';
 import { LOCATIONS } from './data.js';
 import { pick, randomBetween, randomInt, seededRandom } from './random.js';
@@ -684,6 +685,7 @@ export const generateAsteroidField = generateShardbeltDeposits;
 // They still use the exact same deformed base meshes as Shardbelt so their
 // visible surfaces and hard collision stay in lockstep.
 export const REGIONAL_ASTEROID_FIELD_IDS = Object.freeze([
+    'thunderhead-deck',
     'foundry-lanes',
     'redwake-belt',
     'pale-rings',
@@ -750,6 +752,7 @@ function quarryRocks(location) {
 }
 export const generateRegionalAsteroidField = (seed, locationId) => {
     const location = LOCATIONS[locationId];
+    if(locationId==='thunderhead-deck')return coreNodes(location);
     if(locationId==='pale-rings')return paleIceBergs(location,LOCATIONS[location.parentId],seededRandom(seed+':pale-ring-ice'));
     const profile = REGIONAL_FIELD_PROFILES[locationId] ?? chartedFieldProfiles[location?.bodyKind];
     if (!location || !profile)

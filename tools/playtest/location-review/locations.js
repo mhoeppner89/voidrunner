@@ -1,6 +1,8 @@
 import {makeCamera as paleRingsCamera,paths as paleRingsPaths} from './pale-rings.js';
 import {makeCamera as acheronCamera} from './acheron.js';
 
+import * as thunderhead from './thunderhead.js';
+
 export const locations=[{
     name:'Pale Rings',comparison:[['second-pass','Previous ice and haze'],['after','Revised ring']],environment:'asteroid-field',simulationPaths:['Fight among the bergs'],site:'pale-rings',makeCamera:paleRingsCamera,paths:paleRingsPaths,
     captures:{
@@ -19,4 +21,7 @@ export const locations=[{
         'System view':'far','Face-on':'face','45° above the disk':'inclined','Edge-on':'edge',
         'Close pass':'pass','Arena opening':'arena',
     },
+},{
+    name:'Thunderhead Deck',site:'thunderhead-deck',environment:'asteroid-field',scenario:'free-flight',
+    captureDirectory:'thunderhead',comparison:[['blockout','Prototype']],...thunderhead,
 }];

@@ -19,6 +19,8 @@
 //   shell     inside a belt's rock shell, opponents behind the large rocks
 //   sheet     above a thin ice ring: they rise through the ice
 export const ARENA_SITES = Object.freeze({
+    'thunderhead-deck': Object.freeze({name:'Thunderhead Deck',place:'Bellows',systemId:'torchline',environment:'asteroid-field',instanceId:'thunderhead-deck',stage:'storm',
+        tip:'Slip inside a cloud to break a missile lock. Leave the bright bank before lightning strikes.'}),
     'verge-lanes': Object.freeze({ name: 'Verge lanes', place: 'Helios Verge', systemId: 'helios-verge', environment: 'open', stage: 'open',
         tip: 'Open space. Nothing to hide behind; late arrivals swing in on a flank.' }),
     'acheron-horizon': Object.freeze({ name: 'Event horizon', place: 'Acheron', systemId: 'acheron', environment: 'open', stage: 'horizon',

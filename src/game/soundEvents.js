@@ -22,6 +22,8 @@
 //   gain     overall trim
 export const SOUND_EVENTS = {
     // ------------------------------------------------------------- weapons
+    'deck-crackle': {bus:'world',range:1900,layers:[['jam-static',.65],['lance-whine',.28,{rate:.7}]]},
+    'deck-thunder': {bus:'world',range:2800,layers:[['blast-crack',.65],['sub-boom',.85,{delay:.09}]]},
     'flare-dispense': {bus:'cockpit',layers:[['flare-dispense',.85,{vary:.05}],['thump',.25]]},
     'lance-charge': {bus:'world',range:1800,layers:[['lance-whine',.85]]},
     'lance-freeze': {bus:'cockpit',priority:3,layers:[['break-cue',.8],['lance-lock',.45]]},

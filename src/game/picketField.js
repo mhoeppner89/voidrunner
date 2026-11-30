@@ -1,5 +1,6 @@
 // Tacita's field follows its mast through rolls. Test the shooter’s allegiance
 // once for both ends of a lock, including locks on the picket itself.
+import {deckDensity,sensorFactor,radarOffline} from './locations/thunderheadWeather.js';
 import * as THREE from 'three';
 import {factionsOpposed} from './factions.js';
 import {capitalMountPosition} from './capitalHulls.js';
@@ -75,6 +76,13 @@ export function jammedRound(session,round,position){
 // Count elapsed acquisition time in units of an ordinary lock at the current
 // aspect and pilot tier. A fully settled track can be held without a deadline.
 export function fieldRackProgress(session,actor,target,record,before,launcher,tier,distance,alignment,aspect,dt,mobility){
+    if(session.activeInstanceId==='thunderhead-deck'){
+        if(radarOffline(session,actor)||deckDensity(target?.position)>.48){
+            if(before>0&&session.deckWeather)session.deckWeather.lockBreaks++;
+            return 0;
+        }
+        mobility*=sensorFactor(actor.position,target?.position);
+    }
     if(!before)record.lockAge=0;
     const interference=lockJammed(session,actor,target);
     const next=rackLockProgress(before,launcher,tier,distance,alignment,aspect,dt,mobility*(interference ? .5 : 1));

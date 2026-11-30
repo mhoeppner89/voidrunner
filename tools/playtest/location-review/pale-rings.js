@@ -24,10 +24,11 @@ export const paths = {
     'Fight among the bergs': ['inside-along','berg-pass'],
 };
 
-export async function makeCamera(session) {
+export const makeCamera=session=>makeSiteCamera(session,'pale-rings',views);
+export async function makeSiteCamera(session,site,views) {
     const T = await import('three');
     const {LOCATIONS} = await import('/src/game/data.js');
-    const center = new T.Vector3(...LOCATIONS['pale-rings'].position);
+    const center = new T.Vector3(...LOCATIONS[site].position);
     const eye = new T.Vector3(), aim = new T.Vector3(), up = new T.Vector3(0,1,0);
     const rotation = new T.Quaternion(), matrix = new T.Matrix4(), end = new T.Vector3();
     return (from, to = from, fraction = 0) => {

@@ -91,7 +91,7 @@ const measureFps = (seconds = 2.5) => evaluate(`(() => new Promise((resolve) => 
     requestAnimationFrame(loop);
 }))()`);
 
-const measureRenderPath = (readback = PHONE) => evaluate(`(() => {
+const measureRenderPath = (scene,readback = PHONE) => evaluate(`(() => {
     const rt = window.__VOID_PRIVATEER__.getRuntime();
     if (rt.frameId) cancelAnimationFrame(rt.frameId);
     rt.frameId = 0;
@@ -198,7 +198,8 @@ try {
     for (const scene of SCENES) {
         const fleet=scene==='concord-frigate'||scene==='traffic-frigates';
         const horizon = scene === 'acheron-horizon';
-        const rings = scene === 'pale-rings';
+        const storm=scene==='thunderhead-deck';
+        const rings = scene === 'pale-rings'||storm;
         const environment=fleet || horizon || rings ? 'open' : scene;
         if (scene === 'station-approach') {
             await evaluate(`document.querySelector('[data-ui-command="new"]').click();
@@ -254,9 +255,9 @@ try {
             const rt = __VOID_PRIVATEER__.getRuntime();
             if(rt.save.world.seed!==${Number(process.env.VR_SEED ?? 718) >>> 0})throw Error('Incorrect ring seed');
             rt.clearTransientSpace();
-            rt.setupArena({site:'pale-rings',scenario:'free-flight',testMode:'performance'},false);
-            const {makeCamera} = await import('/tools/playtest/location-review/pale-rings.js');
-            (await makeCamera(rt))('inside-along');
+            rt.setupArena({site:${JSON.stringify(scene)},scenario:'free-flight',testMode:'performance'},false);
+            const {makeCamera} = await import('/tools/playtest/location-review/${storm?'thunderhead':'pale-rings'}.js');
+            (await makeCamera(rt))(${JSON.stringify(storm?'canyon':'inside-along')});
             rt.save.player.throttle = 0;
             await rt.renderer.chartedSurfacesReady;
         })()`);
@@ -334,7 +335,7 @@ try {
                 await Promise.all(rt.renderer.glbShipLoading.values());
                 rt.snapshotInterpolationState();rt.syncRender(0,performance.now());
             })()`);
-            const render = await measureRenderPath(PHONE || horizon || rings);
+            const render = await measureRenderPath(scene,PHONE || horizon || rings);
             console.log(JSON.stringify({ scene, mode, fps: Number(fps.fps.toFixed(1)), frameMedianMs: Number(fps.median.toFixed(1)), frameP90Ms: Number(fps.p90.toFixed(1)), worstMs: Number(fps.worst.toFixed(1)), ...render }));
             if (horizon && process.env.VR_PREVIOUS_BLACK_HOLE) {
                 // Both materials draw into the same warmed flight frame. Reverse

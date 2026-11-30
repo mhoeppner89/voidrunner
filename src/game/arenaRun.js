@@ -144,7 +144,7 @@ export const RUN_ACTS=[
     group(ace('blade',2),interceptor('vanguard')),
     group(veteran('blade',1),veteran('legionary',0,{screenWing:true})),
     group(veteran('blade'),veteran('blade'),interceptor('vanguard'))]),
-  level("Battery test","acheron-horizon","Victoria fighters screen the Bellona batteries.",[
+  level("Battery test","thunderhead-deck","Victoria fighters screen the Bellona batteries.",[
     group(railAce('vanguard',2),ionGuard('blade'),ionGuard('vanguard','capital-shield-generator')),
     group(railAce('vanguard',1),ionGuard('blade'),ionGuard('vanguard','capital-shield-generator')),
     group(ionGuard('vanguard'),ionGuard('vanguard'),ionGuard('vanguard','capital-shield-generator'))]),

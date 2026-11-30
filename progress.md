@@ -2454,3 +2454,10 @@ Pale Rings ice and band review
 - Verified ten matched views against 6b762a74 and exercised all eight review paths. The two extra positions show the berg face and a crossing through the fragment group. See output/pale-rings/comparison.jpg.
 - All 1,976 tests passed. Cold first flight downloaded 13,749,397 bytes of the 18 MB budget.
 - In alternating SwiftShader runs, median completed frames from 6b762a74 to this revision measured 24.7 to 25.7 ms at the desktop opening and 29.6 to 29.9 ms inside. The Pixel 7 landscape profile measured 24.8 to 25.3 ms at the opening and 24.9 to 25.2 ms inside.
+
+Thunderhead Deck prototype (requested for location review)
+- Staged Battery test over Bellows in Torchline. Eight thunderhead shoulders flank a clear central lane. Each has a solid core. Two lift columns and four repeating lightning cells use the same local coordinates in career, Arena and the review cameras.
+- The six flight views and tactical plan are available in the location review under Thunderhead Deck. Run its capture-thunderhead script against a served checkout to regenerate output/thunderhead/blockout.
+- Controlled checks cover acquisition at all eight shoulders, a live guided round, lift, warning timing, radar recovery and attack steering. The lead designer reviews the block-out before final art and sound.
+- Level 18 cleared on seeds 175, 718 and 941 in 125.90, 115.10 and 98.48 seconds. Peak hostiles stayed at three. The 48 strikes hit neither side and the gun pilot recorded no broken missile tracks. In controlled flight all eight cloud shoulders broke a rack lock, a guided round stayed ballistic, and one test strike hit the pilot and one NPC. Review whether one cell should cross the central firing lane.
+- Median completed SwiftShader frames at the canyon and Pale Rings were 63.0 and 115.8 ms on desktop (reverse-order repeat), and 65.1 and 77.6 ms on the Pixel 7 profile. Background builds affected absolute times. First flight used 13,860,138 bytes. The full suite passed 1,982 of 1,983 on its first run; the radar HUD failure passed after its fix, along with four new weather tests.

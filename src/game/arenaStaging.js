@@ -3,6 +3,7 @@ import { LOCATIONS, DEFAULT_NAV_LOCATION_BY_SYSTEM, sunPositionForSystem } from 
 import { SHARDBELT_PASSAGES } from './asteroidRoutes.js';
 import { GRAVEYARD_MODEL_WRECKS } from './graveyardLayout.js';
 import { DEPLOYMENT_DISTANCE } from './jumpArrival.js';
+import {entry as stormEntry,contacts as stormContacts} from './locations/thunderheadLayout.js';
 import { arenaSite } from './arenaSites.js';
 import { requestFieldRoadmap } from './fieldRoadmap.js';
 
@@ -195,6 +196,10 @@ export const ArenaStagingMethods = {
         const add = (point, ...rest) => { if (point) entries.push(entry(point, ...rest)); };
         const center = site.instanceId ? new THREE.Vector3(...LOCATIONS[site.instanceId].position) : new THREE.Vector3();
         switch (site.stage) {
+        case 'storm':
+            position.copy(local(site.instanceId,stormEntry));
+            for(const point of stormContacts)add(local(site.instanceId,point),'ahead','Contact in the cloud canyon.');
+            break;
         case 'horizon': {
             // Face the black hole: the disk is the brightest thing in the sky
             // and the opening contacts come straight out of it.
