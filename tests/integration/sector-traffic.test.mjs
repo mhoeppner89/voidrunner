@@ -3,7 +3,7 @@ import {test} from 'node:test';
 import {Quaternion,Vector3} from 'three';
 import {CAPITAL_HULLS} from '../../src/game/capitalHulls.js';
 import {LOCATIONS} from '../../src/game/data.js';
-import {SYSTEMS} from '../../src/game/galaxy.js';
+import {planRoute,SYSTEMS} from '../../src/game/galaxy.js';
 import {MARCH_SERVICES} from '../../src/game/marchTrafficData.js';
 import {settleUnloadedMarchFreight,stageMarchTraffic,stagesMarchTraffic,tickMarchTraffic} from '../../src/game/marchTraffic.js';
 import {npcShipScaleForVariant} from '../../src/game/render.js';
@@ -97,7 +97,7 @@ test('Helios has its original local traffic and its ore convoy appears from Meri
     game.spawnInitialTraffic();
     assert.deepEqual(game.ships.map(ship => ship.role), ['trader', 'patrol', 'miner']);
     settleUnloadedMarchFreight(game);
-    assert.ok(game.marchFreightCalendar.every(call => call.systemId !== 'helios-verge'));
+    assert.ok(game.marchFreightCalendar.some(call => call.systemId === 'helios-verge' && call.targetId === 'helix' && call.name === 'freeport-freight' && call.reverse && call.cargo.food > 0));
     for (const [system,id] of [['meridian','meridian-verge-point'],['argent','foundry-exchange']]) {
         game.ships.length = 0;
         const call = timetable(game,system).find(c => c.service?.id === serviceId && !c.reverse && c.id === id);
@@ -279,5 +279,121 @@ test('Redwake ore goes to the Kiln and the independent Blackglass freighter stay
         const stock = game.save.world.market[id][commodity], before = stock.supply;
         flyToTransfer(game,lead);
         assert.equal(stock.supply,Math.min(99,before+Math.ceil(count*.8)));
+    }
+});
+
+test('every scheduled approach and departure stays above all local planets with hull clearance', () => {
+    const game = session();
+    for (const system of Object.values(SYSTEMS).filter(s => stagesMarchTraffic(s.id))) {
+        const planets = Object.values(LOCATIONS).filter(p => p.systemId === system.id && p.kind === 'planet' && !p.surfaceHostId);
+        for (const call of timetable(game,system.id)) {
+            const start = new Vector3(...(call.berth.gate ?? call.berth.position));
+            const direction = new Vector3(...call.berth.outward);
+            for (const planet of planets) {
+                const relative = start.clone().sub(new Vector3(...planet.position));
+                const t = Math.max(0,Math.min(2600,-relative.dot(direction)));
+                const clearance = relative.addScaledVector(direction,t).length() - planet.radius;
+                assert.ok(clearance >= call.hull.length / 2, system.id+' '+call.id+' '+planet.id+' '+clearance);
+            }
+        }
+    }
+});
+
+test('a patrol recovering a lost sweep destination resumes its own route', () => {
+    const s=session(),ship={schedule:{phase:'sweep',exit:[1200,0,0],berth:{position:[50,0,0]},visitUntil:Infinity},position:[600,0,0]};
+    tickMarchTraffic(s,ship);
+    assert.equal(ship.destination,ship.schedule.berth.position);
+});
+
+test('each market has a scheduled consignment and every contract port is unique and served', async () => {
+    const {MARKET_LOCATION_IDS,DOCK_LOCATION_IDS}=await import('../../src/game/data.js');
+    const {careerPortId}=await import('../../src/game/sectorLocations.js');
+    const {DE_CATALOG}=await import('../../src/game/i18n-de.js');
+    const {generateMissionOffers}=await import('../../src/game/missions.js');
+    const names=DOCK_LOCATION_IDS.map(id=>LOCATIONS[id].name);
+    assert.equal(new Set(names).size,names.length);
+    const served=new Set(MARCH_SERVICES.flatMap(s=>s.itinerary.map(stop=>careerPortId(stop.portId))));
+    const game=session();
+    settleUnloadedMarchFreight(game);
+    for(const id of MARKET_LOCATION_IDS) assert.ok(game.marchFreightCalendar.some(call=>call.targetId===id),id);
+    for(const id of DOCK_LOCATION_IDS) {
+        assert.ok(served.has(id),id);
+        for(const offer of generateMissionOffers(id,game.save)) {
+            for(const target of [offer.destination,offer.targetZone].filter(Boolean)) {
+                const route = planRoute(LOCATIONS[id].systemId,LOCATIONS[target].systemId);
+                assert.ok(route.ok,target);
+                if(LOCATIONS[target].dockRadius) assert.ok(served.has(target),target);
+                if (route.hops && offer.deadline != null)
+                    assert.ok(offer.deadline - game.save.world.time >= 90 * route.hops + 50,offer.id);
+            }
+        }
+    }
+    for(const service of MARCH_SERVICES) for(const item of [...service.outbound,...service.backhaul])
+        if(item.manifest) assert.ok(DE_CATALOG[item.manifest],item.manifest);
+});
+
+test('a failed flight update removes only the faulty ship and logs it once', t => {
+    const game = session();
+    const faulty = {id:'faulty',hull:10}, healthy = {id:'healthy',hull:10};
+    game.ships = [faulty, healthy];
+    const log = t.mock.method(console, 'error', () => {});
+    let updates = 0;
+    game.updateShip = ship => {
+        if (ship === faulty) throw Error('invalid flight state');
+        updates++;
+    };
+    game.updateShips(1/60);
+    game.updateShips(1/60);
+    assert.ok(faulty.hull <= 0);
+    assert.equal(healthy.hull, 10);
+    assert.equal(updates, 2);
+    assert.equal(log.mock.calls.length, 1);
+});
+
+test('a missing station collider retries on a clock and never on every step', () => {
+    const game = session();
+    const port = LOCATIONS['march-crosswind-exchange'];
+    let requests = 0;
+    game.stationTrafficVisits = new Map();
+    game.renderer = {stationColliders:new Map(), ensureStationModels:() => { requests++; }};
+    for (let i = 0; i < 60; i++) {
+        game.updateTemplateTraffic(port, 2768);
+        game.save.world.time += 1/60;
+    }
+    assert.equal(requests, 1);
+    game.save.world.time += 15;
+    game.updateTemplateTraffic(port, 2768);
+    assert.equal(requests, 2);
+});
+
+test('local site jobs settle once on patrol arrival and on a selected survey scan', async () => {
+    const {acceptMission,completeSiteWork} = await import('../../src/game/missions.js');
+    const game = session(), save = game.save;
+    const port = 'march-needlepoint-relay';
+    game.ui.showToast = () => {};
+    game.persistSave = () => {};
+    game.audio.play = () => {};
+    save.player.systemId = LOCATIONS[port].systemId;
+    save.player.dockedAt = port;
+    for (const kind of ['patrol','survey']) {
+        const offer = save.world.offers[port].find(entry => entry.kind === kind);
+        const credits = save.player.credits;
+        assert.ok(acceptMission(save,port,offer.id).ok);
+        const site = LOCATIONS[offer.destination];
+        assert.equal(site.systemId,save.player.systemId);
+        save.player.position = site.position.map(n => n + 10000);
+        if (kind === 'patrol') assert.deepEqual(completeSiteWork(save,kind),[]);
+        else {
+            game.getTargetRef = () => ({kind:'location', id:site.id});
+            game.autoScanTarget();
+            assert.ok(save.activeMissions.some(m => m.id === offer.id));
+        }
+        save.player.position = [...site.position];
+        if (kind === 'patrol') {
+            assert.equal(completeSiteWork(save,kind).length,1);
+            assert.deepEqual(completeSiteWork(save,kind),[]);
+        } else game.autoScanTarget();
+        assert.equal(save.player.credits,credits + offer.reward);
+        assert.ok(save.world.completedMissionIds.includes(offer.id));
     }
 });

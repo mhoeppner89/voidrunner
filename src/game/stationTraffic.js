@@ -11,7 +11,7 @@ export function stationTrafficBerthCount(id) {
     return template ? template.bays.length - 1 : stationDockSpec(id)?.lanes.length ?? 0;
 }
 
-function templateBerth(id, bay, height) {
+function templateBerth(id, bay, height, player = false) {
     const origin = LOCATIONS[id].position;
     const radius = stationVisualSurfaceRadius(id);
     const scale = radius / 100;
@@ -20,7 +20,8 @@ function templateBerth(id, bay, height) {
     const relative = pad.map((n, axis) => n - origin[axis]);
     const along = relative.reduce((sum, n, axis) => sum + n * bay.outward[axis], 0);
     const sideSquared = relative.reduce((sum, n, axis) => sum + (n - along * bay.outward[axis]) ** 2, 0);
-    const reach = Math.sqrt((radius * 1.15 + 120) ** 2 - sideSquared) - along;
+    const gateRadius = player ? radius * 1.06 + 80 : radius * 1.15 + 120;
+    const reach = Math.sqrt(gateRadius ** 2 - sideSquared) - along;
     const gate = pad.map((n, axis) => n + bay.outward[axis] * reach);
     return worldBerth(id, { pad, gate, width: bay.width * scale });
 }
@@ -116,7 +117,7 @@ export function stationBerth(id, lane = 0, height = 2) {
 export function stationPlayerBerths(id, height = 2) {
     const spec = stationDockSpec(id);
     const bays = templateFor(id)?.bays;
-    const berths = bays ? [templateBerth(id, bays[0], height)]
+    const berths = bays ? [templateBerth(id, bays[0], height, true)]
         : (spec?.playerPads ?? spec?.lanes ?? []).map(pad => berthFromSpec(id, pad, height, true));
     return berths.map((berth, padIndex) => ({
         ...berth,
@@ -251,7 +252,12 @@ function segment(ship,phase,to,duration,via) {
 function move(ship,dt) {
     const d=ship.stationDock;
     d.elapsed=Math.min(d.duration,d.elapsed+dt);
-    const t=d.elapsed/d.duration,blend=t*t*t*(10+t*(-15+6*t));
+    const t=d.elapsed/d.duration;
+    // Ease only the first and last second. Long legs should spend their
+    // middle at cruise, without several seconds crawling at either end.
+    const ramp = Math.min(.5, 1/d.duration);
+    const blend = t < ramp ? t*t/(2*ramp*(1-ramp))
+        : t > 1-ramp ? 1-(1-t)**2/(2*ramp*(1-ramp)) : (t-ramp/2)/(1-ramp);
     let from=d.from,to=d.to,along=blend;
     if(d.via){
         const distance=blend*d.routeLength;

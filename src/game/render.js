@@ -286,11 +286,7 @@ const ENGINE_FLARE_SIZE_ATLAS = 1.6;
 const ENGINE_FLARE_HOSTILE_BOOST = 1.12;
 const ENGINE_FLARE_BURNING_BOOST = 1.45;
 // Distance from the camera at which an NPC's hull model starts downloading.
-const STATION_ASSET_IDS = ['helix', 'rook', 'cairn', 'argent', 'gatehouse-twelve',
-    'blackglass', 'cinder', 'torchwell', 'nacre', 'shepherd',
-    'haven', 'league-yard', 'cinderfall',
-    ...Object.values(LOCATIONS).filter(location => location.kind === 'station' &&
-        (location.stationTemplate || location.stationLayout)).map(location => location.id)];
+const STATION_ASSET_IDS = Object.values(LOCATIONS).filter(location => location.kind === 'station').map(location => location.id);
 const GLB_FETCH_FIGHTER = 2500, GLB_FETCH_CAPITAL = 6000;
 export class SpaceRenderer {
     container;
@@ -1627,7 +1623,7 @@ export class SpaceRenderer {
         this.stationDockObstacles ??= new Map();
         for (const id of STATION_ASSET_IDS) {
             if ((stationId && stationId !== id) || LOCATIONS[id].systemId !== systemId) continue;
-            if (this.stationModelLoads.has(id)) continue;
+            if (this.stationModelLoads.has(id) || this.stationRetryAt?.get(id) > performance.now()) continue;
             const root = this.locationMeshes.get(id);
             if (!root) continue;
             const stale = () => this.disposed || this.locationMeshes.get(id) !== root;
@@ -1717,11 +1713,12 @@ export class SpaceRenderer {
             }).catch(error => {
                 if (stale()) return;
                 console.warn(`Station ${id} model unavailable; retaining fallback.`, error);
+                (this.stationRetryAt ??= new Map()).set(id, performance.now() + 15000);
                 this.stationModelLoads.delete(id);
             });
             this.stationModelLoads.set(id, pending);
         }
-        return stationId ? this.stationModelLoads.get(stationId) : Promise.all(this.stationModelLoads.values());
+        return stationId ? this.stationModelLoads.get(stationId) ?? Promise.resolve() : Promise.all(this.stationModelLoads.values());
     }
     createJumpPointVisual(id, location, accent, secondary, rng) {
         const landmark = new THREE.Group();

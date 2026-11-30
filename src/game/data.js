@@ -1,11 +1,10 @@
 export {GUILD_FACTIONS} from './factions.js';
-import { STATION_DOCKS } from './stationDocks.js';
 import {LEAGUE_HULLS} from './leagueContent.js';
 import { GALAXY_LOCATIONS } from './galaxyContent.js';
 import { GENERIC_STATION_PORTS } from './genericStationPorts.js';
 import { JUMP_ROUTES, SYSTEMS, systemHops } from './galaxy.js';
 import {careerRegion} from './careerDanger.js';
-import {SECTOR_LOCATIONS, SECTOR_LEGACY_METADATA, SECTOR_GATE_POSITIONS, SECTOR_DEFAULT_DOCKS, SECTOR_DEFAULT_NAV, SECTOR_SUN_POSITIONS} from './sectorLocations.js';
+import {relocatedPortIds, SECTOR_LOCATIONS, SECTOR_LEGACY_METADATA, SECTOR_GATE_POSITIONS, SECTOR_DEFAULT_DOCKS, SECTOR_DEFAULT_NAV, SECTOR_SUN_POSITIONS} from './sectorLocations.js';
 import {MARCH_LOCATIONS, MARCH_DEFAULT_DOCKS, MARCH_DEFAULT_NAV, MARCH_SUN_POSITIONS, RETIRED_HELIOS_PORTS} from './heliosMarch.js';
 
 export {FACTION_NAMES} from './factions.js';
@@ -365,7 +364,9 @@ for (const route of JUMP_ROUTES) {
 
 export const LOCATIONS = Object.freeze(Object.fromEntries(Object.entries({
     ...HELIOS_WITH_SYSTEM, ...GALAXY_LOCATIONS, ...GENERIC_STATION_PORTS, ...MARCH_LOCATIONS, ...jumpPointLocations, ...SECTOR_LOCATIONS,
-}).filter(([id]) => !RETIRED_HELIOS_PORTS.has(id)).map(([id,location])=>[id,{...location,...SECTOR_LEGACY_METADATA[id],
+}).filter(([id]) => !RETIRED_HELIOS_PORTS.has(id) && !relocatedPortIds.has(id)).map(([id,location])=>[id,{...location,...SECTOR_LEGACY_METADATA[id],
+    // Cap the difference between arriving at the port and receiving clearance.
+    ...(location.kind === 'station' ? {dockRadius:Math.min(location.dockRadius, location.radius + 650)} : {}),
     security:careerRegion(location.systemId,id),
     encounterRate:careerRegion(location.systemId,id).jumpChance,
     guildPresence:Object.freeze(Object.fromEntries((location.guilds??[]).map((guild,i)=>[guild,i===0?1:.45]))),
@@ -765,7 +766,7 @@ export const hyperdriveArrivalRadius = (location) => {
         return JUMP_POINT_ACTIVATION_RADIUS;
     // Station arrivals should begin outside the landing beacon ring. That
     // leaves a visible, flyable approach after the local hyperdrive drops out.
-    if (STATION_DOCKS[location.stationLayout ?? location.id]) return Math.max(location.radius * 1.05, location.radius + 450);
+    if (location.kind === 'station') return Math.max(location.radius * 1.05, location.radius + 450);
     // Planets are huge now: exit hyperdrive well clear of the surface so the
     // approach reads as a long glide in (and the low-res surface texture stays
     // out of close-up range). 7km above the surface.

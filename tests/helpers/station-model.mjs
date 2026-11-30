@@ -1,3 +1,7 @@
+import {STATION_DOCKS} from '../../src/game/stationDocks.js';
+import {careerPortId} from '../../src/game/sectorLocations.js';
+// The authored geometry is keyed by model, while flight uses the serviced port.
+export const stationDockFixtures = Object.fromEntries(Object.entries(STATION_DOCKS).map(([model, spec]) => [careerPortId(model), spec]));
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';

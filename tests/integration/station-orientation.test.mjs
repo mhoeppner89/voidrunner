@@ -1,9 +1,14 @@
 import test from 'node:test';import assert from 'node:assert/strict';import * as T from 'three';
-import {LOCATIONS} from '../../src/game/data.js';import {STATION_DOCKS} from '../../src/game/stationDocks.js';import {stationYaw,stationRotatePoint} from '../../src/game/stationOrientation.js';import {playerBerth,preparePlayerLaunch} from '../../src/game/playerDocking.js';import {stationSurfaceDistance,stationModelOffsetZ,stationVisualSurfaceRadius,clearParkedBerth} from '../../src/game/stationTraffic.js';import {StationTransit} from '../../src/game/stationTransit.js';
-const exceptions=new Set(['rook:verge-meridian-point','league-yard:acheron-pale-point','argent:verge-pale-point']);
-test('all normal intra-system destinations approach the hangar side; only three surrounding jump routes remain behind',()=>{
+import {LOCATIONS} from '../../src/game/data.js';import {stationDockFixtures as STATION_DOCKS} from '../helpers/station-model.mjs';import {stationYaw,stationRotatePoint} from '../../src/game/stationOrientation.js';import {playerBerth,preparePlayerLaunch} from '../../src/game/playerDocking.js';import {stationSurfaceDistance,stationModelOffsetZ,stationVisualSurfaceRadius,clearParkedBerth} from '../../src/game/stationTraffic.js';import {StationTransit} from '../../src/game/stationTransit.js';
+const exceptions=new Set(['rook:verge-meridian-point','league-yard:acheron-pale-point']);
+test('hub stations face the traffic lanes and relocated stations face away from their host',()=>{
  let front=0,total=0;const behind=[];
  for(const id of Object.keys(STATION_DOCKS)){const l=LOCATIONS[id],b=playerBerth(id),out=new T.Vector3(...b.gate).sub(new T.Vector3(...b.pad)).normalize();
+ if(l.placement?.anchorId && l.authoredPortId !== id){
+  const host=LOCATIONS[l.placement.anchorId];
+  assert.ok(out.dot(new T.Vector3(...l.position).sub(new T.Vector3(...host.position)).normalize())>0,id+' has an outward approach');
+  continue;
+ }
  for(const p of Object.values(LOCATIONS).filter(p=>p.id!==id&&p.systemId===l.systemId)){const dot=out.dot(new T.Vector3(...p.position).sub(new T.Vector3(...l.position)).normalize()),key=id+':'+p.id;total++;if(dot>0){front++;assert.ok(!exceptions.has(key),key+' exception is obsolete');}else{behind.push(key);assert.ok(exceptions.has(key),key+' arrives from behind');assert.equal(p.kind,'jump-point');}}
  }assert.deepEqual(new Set(behind),exceptions);assert.ok(front/total>.95,`${front}/${total}`);
 });

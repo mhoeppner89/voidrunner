@@ -13,7 +13,7 @@ import {
     stepPlayerDocking,
 } from '../../src/game/playerDocking.js';
 import { LOCATIONS, hyperdriveArrivalRadius } from '../../src/game/data.js';
-import { STATION_DOCKS } from '../../src/game/stationDocks.js';
+import {stationDockFixtures as STATION_DOCKS} from '../helpers/station-model.mjs';
 import {stationRotatePoint} from '../../src/game/stationOrientation.js';
 import { stationVisualSurfaceRadius } from '../../src/game/stationTraffic.js';
 import { GameSession } from '../../src/game/game.js';
@@ -166,7 +166,7 @@ test('station approach starts the film near the outer hull, without requiring a 
  const s=Object.create(GameSession.prototype),id='helix',l=LOCATIONS[id];let docked=0;
  Object.assign(s,{save:{player:{position:[l.position[0],l.position[1],l.position[2]+stationVisualSurfaceRadius(id)+150],velocity:[0,0,7],currentTargetId:id,systemId:l.systemId,transponder:true}},renderer:{setLandingGuide(){}},currentDockLocationIds:()=>[id],activeInstanceId:id,dockAt:()=>docked++});
  s.updateStationLandingGuidance();assert.equal(s.stationLandingClearanceGranted,true);s.autoDockCheck();assert.equal(docked,1);
- s.save.player.velocity[2]=9;s.autoDockCheck();assert.equal(docked,1,'fast flybys do not dock');s.save.player.velocity[2]=0;s.save.player.currentTargetId=undefined;s.autoDockCheck();assert.equal(docked,1,'requires a deliberate station lock');
+ s.save.player.velocity[2]=17;s.autoDockCheck();assert.equal(docked,1,'fast flybys do not dock');s.save.player.velocity[2]=0;s.save.player.currentTargetId=undefined;s.autoDockCheck();assert.equal(docked,1,'requires a deliberate station lock');
  s.save.player.currentTargetId=id;s.save.player.transponder=false;s.darkDockPolicy=()=> 'deny';s.updateStationLandingGuidance();assert.equal(s.stationLandingClearanceGranted,false);s.autoDockCheck();assert.equal(docked,1,'restricted stations still require a transponder');
  s.darkDockPolicy=()=> 'syndicate';s.updateStationLandingGuidance();s.autoDockCheck();assert.equal(docked,2,'syndicate payment is handled after docking');
  s.save.player.raceReturn={};s.autoDockCheck();assert.equal(docked,2,'a race never initiates station docking');

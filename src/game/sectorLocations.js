@@ -13,6 +13,8 @@ export function careerPortId(authoredId) {
         ? port.systemId + '-' + port.id : marchPortId(authoredId);
 }
 
+export const relocatedPortIds = new Set([...Object.keys(GENERIC_STATION_PORTS), ...modelPorts.keys()].filter(id => careerPortId(id) !== id));
+
 const legacy = {...GALAXY_LOCATIONS, ...GENERIC_STATION_PORTS};
 export const SECTOR_SYSTEMS = {};
 export const SECTOR_LOCATIONS = {};
@@ -109,19 +111,14 @@ for (const system of integrated) {
         const radius = surface ? 110 : source?.radius ?? (yard ? 510 : patrol ? 920 : 740);
         const [accent,secondary] = layout.portPaint[port.id];
         const guilds = source?.guilds ?? (patrol ? ['bounty'] : family === 'generic-refinery' ? ['mining','merchant'] : ['merchant']);
-        let displayName = port.name;
-        if (source) {
-            const landmark = host.name === port.name ? resolveLocation(host.parentId)?.name : host.name;
-            if (landmark) displayName += ' (' + landmark + ')';
-        }
         SECTOR_LOCATIONS[id] = {
-            ...metadata, id, systemId, faction:port.factionId, name:displayName,
+            ...metadata, id, systemId, faction:port.factionId, name:port.name,
             shortName:port.name.split(' ')[0].toUpperCase(), description:port.placement.description,
             kind:surface ? 'planet' : 'station', major:true, position:shifted(host.position,layout.portOffsets[port.id]),
             radius, dockRadius:surface ? 680 : radius + 650, accent, secondary, economy, marketBias, guilds,
             services:{repair:true,ordnance:true,market:true,missions:true,outfitting:yard || patrol,shipyard:yard,bar:!!contact},
             shipsForSale:yard ? source?.shipsForSale ?? (port.factionId === 'alliance' ? ['astra','speedster','lancer'] : ['prospector','mule','atlas']) : [],
-            people:contact ? [contact] : [],
+            people:[...(source?.people ?? []), ...(contact ? [contact] : [])],
             ...(surface ? {surfaceHostId:anchorId, dockArt:port.visual.sourceLocationId}
                 : {stationLayout:variant, dockArt:source?.dockArt ?? dockArt[family] ?? (legacy[variant] ? variant : 'haven'),
                     ...(family.startsWith('generic-') ? {stationTemplate:family} : {}),

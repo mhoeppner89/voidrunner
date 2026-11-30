@@ -11,6 +11,21 @@ const unit = vector => {
 };
 const offset = (point, direction, distance) => point.map((value, axis) => value + direction[axis] * distance);
 
+// Outside the bay a courier can leave on a tangent. Keep the entire
+// transfer lane on the open side of any planet its straight extension meets.
+function clearBearing(location, gate, outward, length) {
+    for (const body of Object.values(LOCATIONS)) {
+        if (body.systemId !== location.systemId || body.kind !== 'planet' || body.surfaceHostId) continue;
+        const radial = gate.map((n,i) => n - body.position[i]);
+        const inward = -radial.reduce((sum,n,i) => sum + n*outward[i], 0);
+        const closest = Math.max(0, Math.min(2800, inward));
+        if (Math.hypot(...offset(radial,outward,closest)) >= body.radius + length*.65) continue;
+        const normal = unit(radial);
+        outward = unit(offset(outward,normal,Math.max(0,inward / Math.hypot(...radial)) + .25));
+    }
+    return outward;
+}
+
 export function getTransferApproach(location, berthClass, hullLength = 0) {
     if (!location || !(berthClass in serviceBearing)) return undefined;
     const bearing = serviceBearing[berthClass] + stationYaw(location.id);
@@ -35,7 +50,7 @@ export function getTransferApproach(location, berthClass, hullLength = 0) {
         const berth = stationBerth(location.id, 0, Math.max(3, hullLength * .16));
         if (berth) {
             const outward = unit(berth.gate.map((value, axis) => value - (berth.throat ?? berth.pad)[axis]));
-            return {position: berth.pad, fixture: berth.pad, outward, gate: berth.gate, throat: berth.throat};
+            return {position: berth.pad, fixture: berth.pad, outward:clearBearing(location,berth.gate,outward,hullLength), gate: berth.gate, throat: berth.throat};
         }
     }
     let outward = unit([Math.sin(bearing), .67, Math.cos(bearing)]);
@@ -47,6 +62,7 @@ export function getTransferApproach(location, berthClass, hullLength = 0) {
         const radial = outward.reduce((sum,n,i) => sum + n * normal[i],0);
         outward = unit(outward.map((n,i) => n + Math.max(0,.5-radial) * normal[i]));
     }
-    const hub = offset(location.position, outward, stationVisualSurfaceRadius(location.id) + 45);
+    outward = clearBearing(location,location.position,outward,hullLength);
+    const hub = offset(location.position, outward, stationVisualSurfaceRadius(location.id) + 45 + hullLength);
     return {position: offset(hub, outward, hullLength / 2 + 16), fixture: hub, outward};
 }
