@@ -38,7 +38,7 @@ import {FLARE_LIFE} from './countermeasures.js';
 import * as THREE from 'three';
 import { createRingVolume } from './ringVolume.js';
 import { createRingParticles } from './ringParticles.js';
-import {createBlackHole} from './blackHole.js';
+import {createBlackHole,updateBlackHole,bindBlackHoleShadow,createLensLayer} from './blackHole.js';
 import {createJumpGateStructure} from './jumpGate.js';
 import { SYSTEMS } from './galaxy.js';
 import { siteFixtureMesh } from './marchSiteFixtures.js';
@@ -5536,9 +5536,8 @@ export class SpaceRenderer {
         }
         this.applySystemStarProfile(this.systemId);
         const blackHoleSystem=this.systemId==='acheron';
-        if(!this.blackHole){this.blackHole=createBlackHole();this.skyRoot.add(this.blackHole);}
+        if(!this.blackHole){this.blackHole=createBlackHole(sunPositionForSystem('acheron'),this.touchDevice);this.scene.add(this.blackHole);}
         this.blackHole.visible=blackHoleSystem;
-        this.blackHole.position.set(...sunPositionForSystem('acheron'));
         const starless = SYSTEMS[this.systemId]?.stellar?.topology === 'starless';
         for(const visual of this.sunVisuals)visual.visible=!blackHoleSystem && !starless;
         const sunPosition = sunPositionForSystem(this.systemId);
@@ -6727,7 +6726,7 @@ export class SpaceRenderer {
             depthWrite: false,
             toneMapped: false,
         });
-        this.bloomCompositeMaterial = createPixelResolveMaterial();
+        this.bloomCompositeMaterial = createPixelResolveMaterial({shadowBloom:true});
         this.bloomCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
         this.bloomQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.bloomCompositeMaterial);
         this.bloomQuad.frustumCulled = false;
@@ -6806,6 +6805,10 @@ export class SpaceRenderer {
         // Retain the small representatives so their programs stay resident.
         root.position.set(1e9, 1e9, 1e9);
         createDriveLeak(root);
+        // The lens captures point-source brightness in vertex alpha. Compile
+        // that PointsMaterial variant before the first Acheron sky capture.
+        const stars=this.skyRoot?.children.find(child=>child.isPoints);
+        if(stars)root.add(createLensLayer(stars,1));
         this.prepareTrafficWarmup(root);
         for (const kind of ['laser', 'gauss', 'pdc', 'ripper', 'ion', 'mortar', 'missile']) {
             const launchers = kind === 'missile' ? ['seeker', 'swarm', 'torpedo','flak'] : [undefined];
@@ -7210,6 +7213,11 @@ export class SpaceRenderer {
                 this.updateAsteroidInstances(refresh ? undefined : this.viewFrustum);
             }
         }
+        let lensVisible = false;
+        if (this.blackHole?.visible) {
+            this.sunLight.position.copy(this.blackHole.position).sub(cam).normalize();
+            lensVisible = updateBlackHole(this);
+        }
         const ringNearby = !this.isIOS && this.ringVolumeEnabled && this.locationMeshes.get('azure')?.visible
             && this.viewFrustum.intersectsSphere(this.ringVolume.bounds);
         if (this.ringVolumeEnabled && this.azureRingSurface)
@@ -7276,6 +7284,7 @@ export class SpaceRenderer {
         // Pass 4: composite scene + bloom to the screen. With bloom off the
         // strength is zeroed, so the pass is a plain tone-mapped copy.
         bindPixelResolve(this.bloomCompositeMaterial,sceneTexture,this.bloomSceneTarget,this.camera,this.renderer.toneMappingExposure);
+        bindBlackHoleShadow(this.bloomCompositeMaterial.uniforms,this.camera,lensVisible && this.blackHole);
         this.bloomCompositeMaterial.uniforms.tBloom.value = this.bloomBlurTargets[0].texture;
         this.bloomCompositeMaterial.uniforms.uStrength.value = bloomOn ? 0.6 : 0;
         this.bloomQuad.material = this.bloomCompositeMaterial;
@@ -7381,6 +7390,7 @@ export class SpaceRenderer {
     };
     onContextRestored = () => {
         this.contextLost = false;
+        if(this.blackHoleSky)this.blackHoleSky.version=undefined;
         this.resize();
     };
     // Model loading can replace provisional meshes during warmup as well as
@@ -7471,6 +7481,14 @@ export class SpaceRenderer {
         this.stationColliders?.clear();
         this.stationDockObstacles?.clear();
         this.stationWarmupTarget?.dispose();
+        if(this.blackHoleSky){
+            for(const layer of this.blackHoleSky.scene.children){
+                layer.material.dispose();
+                if(layer.isPoints)layer.geometry.dispose();
+            }
+            this.blackHoleSky.target.dispose();
+        }
+        this.blackHole?.material.uniforms.paint.value.dispose();
         this.pixelSceneTarget?.dispose();this.pixelResolveMaterial?.dispose();this.pixelQuad?.geometry.dispose();
         this.bloomSceneTarget?.dispose();
         this.ringVolumeTarget?.dispose();

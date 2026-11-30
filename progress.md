@@ -2430,3 +2430,7 @@ Arena equipment follow-up. Hull Reinforcement, Fire Control (Zielhilfe) and Coun
 
 Follow-up: Help pilots find ungated jump points. Added chart signals, cockpit proximity cues, dock rumours and survey-board contracts. The integration fixture scans both Kestrel relays and checks settlement after a save round-trip.
 - Restricted passage rumours to dock regulars. The selected signal now shows its fitted scan range, then its scan state and fix count.
+
+Acheron location review. The accretion disk has a fixed world position and tilt. The lens samples only the seeded sky. Matched career and Arena captures live under `output/black-hole`, with live camera paths in `tools/playtest/location-review`. The branch awaits visual approval.
+
+Acheron art revision. The procedural polar texture carries sheared filaments, dark lanes and hot spots across a white-yellow, gold and red disk. The close-pass shadow rejects bloom from foreground gas, and the sky cube stores sparse lensed stars separately from the galactic band so their streaks fade with radius.

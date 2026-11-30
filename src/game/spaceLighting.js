@@ -104,6 +104,7 @@ export function applySpaceLighting(rig,systemId){
  rig.fill.color.setHex(profile.fill[0]);rig.fill.intensity=profile.fill[1];
  rig.key.color.setHex(systemId==='acheron'?0xffd5a0:profile.key[0]);rig.key.intensity=systemId==='acheron'?3.5:profile.key[1];rig.key.position.set(-.45,.18,1).normalize();
  rig.rim.color.setHex(profile.rim[0]);rig.rim.intensity=profile.rim[1];rig.rim.position.set(.58,-.24,-.78).normalize();
+ if(systemId==='acheron')rig.key.position.fromArray(sunPositionForSystem(systemId)).normalize();
  if(SYSTEMS[systemId]?.stellar?.topology==='starless'){
   rig.key.intensity=.7;rig.hemi.intensity=1.35;rig.fill.intensity=.65;rig.rim.intensity=.75;
  }else if(SYSTEMS[systemId]?.stellar && !SYSTEM_STAR_PROFILE[systemId] && systemId!=='acheron'){

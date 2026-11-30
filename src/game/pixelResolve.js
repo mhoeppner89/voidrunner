@@ -21,16 +21,26 @@ export const NEUTRAL_TONE_GLSL=`
 `;
 // Minify real scene detail before the final pixel output. Depth prevents
 // distant scenery from smearing nearby hulls; the sky keeps its sharp stars.
-export function createPixelResolveMaterial({preserveAlpha=false}={}){
+export function createPixelResolveMaterial({preserveAlpha=false,shadowBloom=false}={}){
  return new THREE.ShaderMaterial({
-  defines:preserveAlpha?{PRESERVE_SCENE_ALPHA:1}:{},
-  uniforms:{tScene:{value:null},tDepth:{value:null},tBloom:{value:null},uStrength:{value:0},uExposure:{value:1.18},uFade:{value:1},uResolution:{value:new THREE.Vector2(1,1)},uNearFar:{value:new THREE.Vector2(.5,1e8)}},
+  defines:{...(preserveAlpha?{PRESERVE_SCENE_ALPHA:1}:{}),...(shadowBloom?{SHADOW_BLOOM:1}:{})},
+  uniforms:{tScene:{value:null},tDepth:{value:null},tBloom:{value:null},uStrength:{value:0},uShadowCone:{value:new THREE.Vector4(0,0,0,2)},uViewSlopes:{value:new THREE.Vector4()},uExposure:{value:1.18},uFade:{value:1},uResolution:{value:new THREE.Vector2(1,1)},uNearFar:{value:new THREE.Vector2(.5,1e8)}},
   vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
   fragmentShader:`
   uniform sampler2D tScene,tDepth,tBloom;
   uniform float uStrength,uExposure,uFade;
   uniform vec2 uResolution,uNearFar;
   varying vec2 vUv;
+  #ifdef SHADOW_BLOOM
+  uniform vec4 uShadowCone,uViewSlopes;
+  float bloomCoverage(vec3 surface){
+   if(uShadowCone.w>1.)return 1.;
+   vec3 ray=vec3((vUv*2.-1.+uViewSlopes.zw)*uViewSlopes.xy,-1.);
+   float axial=dot(ray,uShadowCone.xyz);
+   bool inside=uShadowCone.w<0. || (axial>0. && axial*axial>=uShadowCone.w*dot(ray,ray));
+   return inside?smoothstep(.0001,.04,max(surface.r,max(surface.g,surface.b))):1.;
+  }
+  #endif
   ${FINITE_COLOUR_GLSL}
   float viewDistance(float d){
    #ifdef USE_REVERSEDEPTHBUF
@@ -89,7 +99,13 @@ export function createPixelResolveMaterial({preserveAlpha=false}={}){
    float alpha=texture2D(tScene,vUv).a;
    colour/=max(alpha,.001);
    #endif
-   if(uStrength>0.)colour+=finiteColour(texture2D(tBloom,vUv).rgb)*uStrength;
+   if(uStrength>0.){
+    float strength=uStrength;
+    #ifdef SHADOW_BLOOM
+    strength*=bloomCoverage(colour);
+    #endif
+    colour+=finiteColour(texture2D(tBloom,vUv).rgb)*strength;
+   }
    colour=sRGBTransferOETF(neutralToneMapping(colour));
    colour*=1.-illustratedInk(depth)*.43;
    #ifdef PRESERVE_SCENE_ALPHA

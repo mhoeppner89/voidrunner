@@ -5,7 +5,7 @@ import { join } from 'node:path';
 
 const ROOT = '/Users/mhoeppner/Desktop/Voidrunner';
 const BASE_URL = process.env.VR_BASE_URL ?? 'http://127.0.0.1:4173/';
-const PORT = 9339;
+const PORT = Number(process.env.VR_CDP_PORT ?? 9339);
 // VR_PHONE pins the touch viewport and render scale. The GPU readback then
 // measures a completed frame. NO_CLIP_CONTROL exercises the shipping fallback.
 const PHONE = Boolean(process.env.VR_PHONE);
@@ -91,7 +91,7 @@ const measureFps = (seconds = 2.5) => evaluate(`(() => new Promise((resolve) => 
     requestAnimationFrame(loop);
 }))()`);
 
-const measureRenderPath = () => evaluate(`(() => {
+const measureRenderPath = (readback = PHONE) => evaluate(`(() => {
     const rt = window.__VOID_PRIVATEER__.getRuntime();
     if (rt.frameId) cancelAnimationFrame(rt.frameId);
     rt.frameId = 0;
@@ -101,7 +101,7 @@ const measureRenderPath = () => evaluate(`(() => {
     const previousAutoReset = webgl.info.autoReset;
     webgl.info.autoReset = false;
     const samples = [];
-    const pixel = ${PHONE} ? new Uint8Array(4) : null;
+    const pixel = ${readback} ? new Uint8Array(4) : null;
     let calls = 0;
     let triangles = 0;
     for (let index = 0; index < 24; index += 1) {
@@ -191,7 +191,8 @@ try {
 
     for (const scene of SCENES) {
         const fleet=scene==='concord-frigate'||scene==='traffic-frigates';
-        const environment=fleet?'open':scene;
+        const horizon = scene === 'acheron-horizon';
+        const environment=fleet || horizon ? 'open' : scene;
         if (scene === 'station-approach') {
             await evaluate(`document.querySelector('[data-ui-command="new"]').click();
                 document.querySelector('[data-ui-command="skip-new-career"]').click(); true`);
@@ -223,6 +224,13 @@ try {
             save.player.hull = 1e9;
             save.player.shield = 1e9;
             return true;
+        })()`);
+        if(horizon)await evaluate(`(() => {
+            const rt=__VOID_PRIVATEER__.getRuntime();
+            rt.clearTransientSpace();
+            rt.setupArena({...rt.arena, site:'acheron-horizon',scenario:'free-flight',testMode:'performance'},false);
+            rt.save.player.throttle=0;
+            rt.snapshotInterpolationState();
         })()`);
         if(fleet)await evaluate(`(async()=>{
             const rt=__VOID_PRIVATEER__.getRuntime(),p=rt.save.player,T=await import('three');
@@ -275,7 +283,7 @@ try {
             await sleep(mode === 'auto' ? 3200 : 900);
             if (process.env.VR_PERF_SETTLE_MS) await sleep(Number(process.env.VR_PERF_SETTLE_MS));
             const fps = await measureFps(Number(process.env.VR_PERF_SECONDS) || 2.5);
-            if (PHONE && scene !== 'station-approach') await evaluate(`(async () => {
+            if (PHONE && !horizon && scene !== 'station-approach') await evaluate(`(async () => {
                 const rt=__VOID_PRIVATEER__.getRuntime();
                 cancelAnimationFrame(rt.frameId);
                 rt.clearTransientSpace();
@@ -298,8 +306,45 @@ try {
                 await Promise.all(rt.renderer.glbShipLoading.values());
                 rt.snapshotInterpolationState();rt.syncRender(0,performance.now());
             })()`);
-            const render = await measureRenderPath();
+            const render = await measureRenderPath(PHONE || horizon);
             console.log(JSON.stringify({ scene, mode, fps: Number(fps.fps.toFixed(1)), frameMedianMs: Number(fps.median.toFixed(1)), frameP90Ms: Number(fps.p90.toFixed(1)), worstMs: Number(fps.worst.toFixed(1)), ...render }));
+            if (horizon && process.env.VR_PREVIOUS_BLACK_HOLE) {
+                // Both materials draw into the same warmed flight frame. Reverse
+                // the order in each pair to distribute host GPU load evenly.
+                const blocks = await evaluate(`(async () => {
+                    const rt=__VOID_PRIVATEER__.getRuntime(), flight=rt.renderer;
+                    cancelAnimationFrame(rt.frameId);
+                    const {createBlackHole}=await import(${JSON.stringify(process.env.VR_PREVIOUS_BLACK_HOLE)});
+                    const {sunPositionForSystem}=await import('/src/game/data.js');
+                    const legacy=createBlackHole();
+                    legacy.position.fromArray(sunPositionForSystem('acheron'));
+                    flight.skyRoot.add(legacy);
+                    const gl=flight.renderer.getContext(), pixel=new Uint8Array(4), result=[];
+                    try {
+                        for(const phase of ['before','after','after','before','after','before','before','after']){
+                            legacy.visible=phase==='before';
+                            flight.blackHole.visible=!legacy.visible;
+                            const times=[];
+                            for(let i=0;i<18;i++){
+                                const start=performance.now();
+                                rt.syncRender(0,start);
+                                gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);
+                                if(i>=2)times.push(performance.now()-start);
+                            }
+                            times.sort((a,b)=>a-b);
+                            result.push({phase,medianMs:(times[7]+times[8])/2});
+                        }
+                    } finally {
+                        flight.skyRoot.remove(legacy);
+                        flight.disposeObject(legacy);
+                        flight.blackHole.visible=true;
+                        rt.lastFrame=performance.now();
+                        rt.frameId=requestAnimationFrame(rt.frame);
+                    }
+                    return result;
+                })()`);
+                console.log(JSON.stringify({scene,mode,blocks}));
+            }
             if (RENDER_BREAKDOWN && mode === MODES[0]) {
                 const breakdown = await evaluate(`(() => {
                     const rt = window.__VOID_PRIVATEER__.getRuntime();

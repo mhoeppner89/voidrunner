@@ -54,3 +54,32 @@ void main() {
 #endif`;
     return material;
 }
+
+// The surface inside a ray-traced volume can be nearer than the proxy mesh.
+// The fragment shader supplies its positive camera-space depth in flightEyeDepth.
+export function createFlightRayMaterial(options) {
+    return new THREE.ShaderMaterial({...options,
+        vertexShader:`varying vec2 depthProjection;
+#define main flightRayMain
+${options.vertexShader}
+#undef main
+void main() {
+    flightRayMain();
+    depthProjection = vec2(projectionMatrix[2][2], projectionMatrix[3][2]);
+}`,
+        fragmentShader:`#include <logdepthbuf_pars_fragment>
+varying vec2 depthProjection;
+float flightEyeDepth;
+#define main flightRayMain
+${options.fragmentShader}
+#undef main
+void main() {
+    flightRayMain();
+#ifdef USE_LOGDEPTHBUF
+    gl_FragDepth = log2(1. + flightEyeDepth) * logDepthBufFC * .5;
+#else
+    gl_FragDepth = clamp(depthProjection.y / flightEyeDepth - depthProjection.x, 0., 1.);
+#endif
+}`,
+    });
+}

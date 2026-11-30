@@ -17,6 +17,8 @@
 - `vec(array, out)` / `quat(array, out)` return the **same object** as the passed scratch. `updatePlayer` aliases the live player position/velocity/rotation into `this.tmpA/B/C/Q`, and `resolvePlayerCollisions`'s `collide()` wrote the bounce normal into `this.tmpA` — which overwrote the player position with a unit vector, teleporting the ship to ~1 unit from the origin ("crashed into an asteroid, survived, teleported to open space"). Never write into a scratch vector that currently aliases live state; the collision normal uses dedicated `this.tmpCollide`.
 - The per-ship AI (`updateAttackAI`/`updateTravelAI`/`resolveShipTarget`/`getShipAvoidance`) is deliberately allocation-free and reuses `tmpD..tmpL`; adding `new THREE.Vector3()`/`clone()` into these hot paths reintroduces GC hitches.
 
+- Acheron's disk stays in world space. Its bounded lens samples a cached cube of the real sky layers. Keep flight geometry out of that cube. Review the camera paths at `tools/playtest/location-review/index.html` and measure the on-screen effect with the `acheron-horizon` frame-time probe scene.
+
 ## HUD / UI state rules
 
 - `ui.updateHud()` only runs while flying (`syncRender` gates on `!save.player.dockedAt`, throttled to ~every 42ms). DOM assertions on HUD values (target hint, bars, flight strip) are stale while docked — probes must `launch()` first.
