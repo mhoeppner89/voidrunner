@@ -893,3 +893,5 @@ export const routeDistanceBetween = (a, b) => {
 export const commodityIds = Object.keys(COMMODITIES);
 export const equipmentIds = Object.keys(EQUIPMENT);
 export const locationByDockId = (id) => LOCATIONS[id];
+
+export const locationCollisionRadius = location => location.kind === 'planet' ? location.radius + 2 : location.radius * 0.72;

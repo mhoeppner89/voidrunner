@@ -11,7 +11,7 @@ import { getTransferApproach } from './transferBerths.js';
 import { MARCH_HULLS, MARCH_SERVICES, MARCH_TRAFFIC_CAPS, MARCH_TRAFFIC_SYSTEMS } from './marchTrafficData.js';
 
 const forward = new Vector3(0, 0, -1);
-const STAGING_RANGE = 6800;
+export const STAGING_RANGE = 6800;
 const workSites = {
     'helios-verge:work-shattered-crown-workface': 'shardbelt',
     'helios-verge:work-carrier-tow-mark': 'mourning-line',
@@ -31,7 +31,7 @@ export function stagesMarchTraffic(systemId) {
 // A service makes calls in the order port, gate departure, gate arrival, ...,
 // destination. Each direction has its own clock. A work sortie's return shares
 // the outbound departure number and its escort roll.
-function serviceStops(service) {
+export function serviceStops(service) {
     if (!service.itinerary.every(stop => marchTrafficSystem(stop.systemId))) return [];
     const stops = [];
     for (let i = 0; i < service.itinerary.length; i++) {
@@ -75,7 +75,7 @@ function sailingToken(systemId, name, reverse, index, departure) {
     return [systemId,name,reverse?1:0,index,departure].join('/');
 }
 
-function makeTimetable(systemId, seed) {
+export function makeTimetable(systemId, seed) {
     const calls = [];
     for (const service of MARCH_SERVICES) {
         if (!service.itinerary.some(stop => stop.systemId === systemId)) continue;
@@ -127,7 +127,7 @@ for (const service of MARCH_SERVICES) {
     }
 }
 const storesManifests = new Set([...marketSupplies].filter(([id]) => !freightMarkets.has(id)).map(([,manifest]) => manifest));
-const sailingManifest = entries => storesManifests.has(entries) ? [...entries,{commodityId:'food', plannedUnitsPerDeparture:2}] : entries;
+export const sailingManifest = entries => storesManifests.has(entries) ? [...entries,{commodityId:'food', plannedUnitsPerDeparture:2}] : entries;
 
 const manifestCargo = (entries, hull) => Object.fromEntries(entries.filter(item => item.commodityId)
     .map(item => [item.commodityId, item.plannedUnitsPerDeparture ?? (hull.berthClass === 'pad' ? 2 : Math.max(3, Math.round(hull.length / 12)))]));
@@ -194,6 +194,20 @@ function stagingClear(session, pos, radius) {
         || distance(pos,ship.position) > radius + Math.hypot(...session.npcHullExtents(ship)) + 16);
 }
 
+export const transferSeconds = 12;
+export const civilianCruiseSpeed = hull => hull.berthClass === 'pad' ? 65 : 38;
+
+// Local flight geometry for one timetable call, before traffic separation.
+export function sailingApproach(call) {
+    const {watch, incoming, id, hull, berth} = call;
+    const gate = LOCATIONS[id].kind === 'jump-point';
+    const target = berth.gate ?? berth.position;
+    const range = watch ? 180 : incoming ? 480 + hull.length : gate ? 220 : berth.gate ? 0 : 24;
+    const exit = offset(target,berth.outward,watch ? 1500 : 2600);
+    const patrolStart = watch && offset(target,unit([berth.outward[2],.15,-berth.outward[0]]),850);
+    return {target, range, exit, patrolStart, visitSeconds:Math.min(135,call.period*.65)};
+}
+
 function stageCall(session, call, departure, token) {
     const {watch, service, hull, berth, incoming, id} = call;
     if (hull.asset && !Object.hasOwn(SHIP_COLLIDERS,service.hullId)) {
@@ -210,8 +224,8 @@ function stageCall(session, call, departure, token) {
     const player = session.save.player.position, zone = LOCATIONS[id];
     const gate = zone.kind === 'jump-point';
     const isPad = !!berth.gate;
-    const berthTarget = berth.gate ?? berth.position;
-    let range = watch ? 180 : incoming ? 480 + hull.length : gate ? 220 : isPad ? 0 : 24;
+    const approach = sailingApproach(call), berthTarget = approach.target;
+    let range = approach.range;
     if (distance(offset(berthTarget,berth.outward,range),player) < 240 + hull.length)
         range += 420 + hull.length;
     const pos = offset(berthTarget,berth.outward,range);
@@ -233,7 +247,7 @@ function stageCall(session, call, departure, token) {
             service.name,undefined,{hullId,faction});
         if (hull.asset) {
             lead.variant = service.hullId;
-            lead.speed = hull.berthClass === 'pad' ? 65 : 38;
+            lead.speed = civilianCruiseSpeed(hull);
             lead.afterburnSpeed = lead.speed;
             lead.turnRate = Math.min(1.3, 17 / hull.length);
             lead.combatFit.stats = {...lead.combatFit.stats, maxSpeed:lead.speed,
@@ -243,12 +257,12 @@ function stageCall(session, call, departure, token) {
     if (!lead) return;
     const manifest = watch ? [] : sailingManifest(call.reverse ? service.backhaul : service.outbound);
     const name = service?.id ?? call.key;
-    const destination = offset(berthTarget,berth.outward,watch ? 1500 : 2600);
+    const destination = approach.exit;
     const schedule = {serviceId:name,departure,direction:call.reverse?'return':'outbound',
         targetId:id, route:call.route, destinationId:call.route?.at(-1), manifest, slot:call.slot, token, berth,
         patrol:!!watch, phase:watch ? 'sweep' : incoming ? 'approach' : 'depart', exit:destination,
         terminal:incoming && call.index === call.route?.length - 1, hullId:service?.hullId,
-        incoming, isPad, gate, visitUntil:session.save.world.time + Math.min(135,call.period*.65),
+        incoming, isPad, gate, visitUntil:session.save.world.time + approach.visitSeconds,
         airspace:watch?.airspace};
     if (service?.cadence.basis === 'round-trip' && !call.reverse) schedule.roundTrip = true;
     if (incoming && schedule.roundTrip) {
@@ -260,7 +274,7 @@ function stageCall(session, call, departure, token) {
     lead.stationTraffic = id;
     lead.task = {kind:'scheduled'};
     lead.destination = watch || !incoming ? destination : berthTarget;
-    if (watch) lead.destination = offset(berthTarget,unit([berth.outward[2],.15,-berth.outward[0]]),850);
+    if (watch) lead.destination = approach.patrolStart;
     else lead.cargo = cargoInTransit(session.save.world,name,call.reverse,departure,manifestCargo(manifest,hull));
     face(lead, incoming ? berth.outward.map(n=>-n) : berth.outward);
     if (isPad && !incoming && !watch && range === 0)
@@ -470,7 +484,7 @@ export function tickMarchTraffic(session,ship) {
     }
     if (s.isPad) {s.phase='depart';ship.destination=s.exit;return;}
     s.phase='transfer';
-    s.until=now + 12;
+    s.until=now + transferSeconds;
     ship.velocity.fill(0);
     ship.destination=ship.position.slice();
 }

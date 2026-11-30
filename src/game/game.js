@@ -73,12 +73,12 @@ import { combatProfile, interceptTime, tacticLegSpeed, advanceCoverSearches, rel
 import * as THREE from 'three';
 import { AudioManager } from './audio.js';
 import { FrameBudget, flightFrameRate } from './frameBudget.js';
-import { COMMODITIES, CONCORD_CAPITAL_CLASSES, DEFAULT_NAV_LOCATION_BY_SYSTEM, DOCK_LOCATION_IDS, EQUIPMENT, GUILD_RANK_NAMES, LOCATIONS, MARKET_LOCATION_IDS, SHIPS, activityLocationIdsForSystem, displaySpeed, dockLocationIdsForSystem, hyperdriveArrivalRadius, locationInstanceRadius, navLocationIdsForSystem, sectorEncounterChance, spawnClearance } from './data.js';
+import { COMMODITIES, CONCORD_CAPITAL_CLASSES, DEFAULT_NAV_LOCATION_BY_SYSTEM, DOCK_LOCATION_IDS, EQUIPMENT, GUILD_RANK_NAMES, LOCATIONS, MARKET_LOCATION_IDS, SHIPS, activityLocationIdsForSystem, displaySpeed, dockLocationIdsForSystem, hyperdriveArrivalRadius, locationInstanceRadius, locationCollisionRadius, navLocationIdsForSystem, sectorEncounterChance, spawnClearance } from './data.js';
 import { marchSiteObstacles } from './marchSiteFixtures.js';
 import { MARCH_HULLS } from './marchTrafficData.js';
 import { cancelScheduledSailing, checkpointSailingCargo, settleUnloadedMarchFreight, stageMarchTraffic, stagesMarchTraffic } from './marchTraffic.js';
 import { SYSTEMS, routeAvailable, getRoute, hasSystem, jumpPiracyRisk, planRoute } from './galaxy.js';
-import {careerRegion,encounterDelay,careerGroupSize,careerPilotTier,careerCombatHull,portPoliceStrength} from './careerDanger.js';
+import {STATION_TRAFFIC_RANGE,STATION_TRAFFIC_TARGET,POLICE_RADIUS,encounterDistances,raidSpawnDistance,traderRaidChance,ambientEncounterCutoffs,DARK_ENCOUNTER_MULT,careerRegion,encounterDelay,careerGroupSize,careerPilotTier,careerCombatHull,portPoliceStrength} from './careerDanger.js';
 import { buyCommodity, cargoCapacity, cargoFree, cargoMass, denPrice, recordMarketVisit, refreshAllPrices, sellCommodity, SYNDICATE_DEN_FAVOR, tickEconomy } from './economy.js';
 import { InputManager } from './input.js';
 import { acceptMission, awardCareerProgress, completeBountyMission, completeSiteWork, completeMissionsAtDock, discardMission as discardActiveMission, failExpiredMissions, failMission, joinGuild, missionTitle, refreshMissionOffers, VALUABLE_CARGO_LABELS, } from './missions.js';
@@ -315,16 +315,6 @@ const CLAIM_DISPUTE_LINES = [
     t('That is my ore you are beaming. Step off or get spaced.'),
     t('You have cut enough of my rock. Take what you have and go.'),
 ];
-// Selling gold marks the player (see economy.js GOLD_HEAT_SECONDS). While the
-// heat is fresh, the Shattered Crown's ambient encounter windows shift so pirate
-// intercepts roughly double — but from a low base, because mining is meant to
-// be mostly safe: base windows are miner 0.42, trader 0.68, patrol 0.90
-// (pirate 10%), and gold heat moves them to miner 0.36, trader 0.58, patrol
-// 0.80 (pirate 20%).
-const GOLD_HEAT_MINER_CUTOFF = 0.36;
-const GOLD_HEAT_TRADER_CUTOFF = 0.58;
-const GOLD_HEAT_PATROL_CUTOFF = 0.80;
-const ASTEROID_PATROL_CUTOFF = 0.90;
 // Most pirate encounters open with a standoff ("mugging") instead of gunfire:
 // the lead hails and demands a share of the most valuable cargo — or, when the
 // hold is empty, a toll priced off the ship and its outfit (never the pilot's
@@ -440,10 +430,6 @@ const MARKET_BANTER_FLAT_LINES = [
     t('Just offloaded {commodity} at {price} cr. Steady money, no fuss.'),
     t('{price} cr for {commodity} at {station}. Fair enough, I suppose.'),
 ];
-// Station approach traffic keeps docks and planets feeling inhabited: a small
-// rotating cast of traders, patrols, and miners working the approach lane.
-const STATION_TRAFFIC_RANGE = 1500;
-const STATION_TRAFFIC_TARGET = 3;
 // Concord capital traffic is landmark-scale, not part of the random encounter
 // table. One frigate may work Rook's Helios lanes; Meridian Prime also fields
 // a frigate and its sole battleship guard. No other system can spawn one.
@@ -594,9 +580,6 @@ const PATROL_BUST_LINES = [
 // for word to travel, so a follow-on hyperdrive ambush can use the opportunist
 // lines instead of a plain mug.
 const SEEN_WORKING_SECONDS = 120;
-// How far "civilization" reaches: within POLICE_RADIUS of a dock the patrols
-// own the lanes and the pirate window shrinks toward nothing.
-const POLICE_RADIUS = 1400;
 const ENCOUNTER_LOCK_RADIUS = 8000;
 // Pilots can reach a port before the player's active instance changes.
 const flightBodies = new Map();
@@ -657,9 +640,6 @@ const LOST_CONTACT_LIFETIME = LOST_CONTACT_HOLD_SECONDS + LOST_CONTACT_FADE_SECO
 // a one-frame flicker, Star-Sector style. Only occlusion earns the grace; a
 // signature that simply vanishes (range) opens the search immediately.
 const OCCLUSION_TRACK_SECONDS = 2.5;
-// A quiet dark pilot is far harder to ambush: encounter and intercept odds
-// retain this small floor, then rise continuously with physical exposure.
-const DARK_ENCOUNTER_MULT = 0.35;
 // The threat-awareness multipliers: a hostile identity broadcast can be
 // resolved beyond the ordinary radar horizon, giving the pilot actionable
 // early warning. Dark contacts receive no multiplier and must build a track
@@ -12500,17 +12480,8 @@ export class GameSession {
         // Shattered Crown lanes — the intercept window roughly doubles and the miner,
         // trader, and patrol windows shrink to make room.
         const goldHeat = zone === 'asteroid-field' && this.save.world.goldHeatUntil > this.save.world.time;
-        const minerCutoff = zone === 'asteroid-field' ? (goldHeat ? GOLD_HEAT_MINER_CUTOFF : 0.42) : zone === 'graveyard' ? 0.28 : 0.22;
-        const traderCutoff = zone === 'graveyard' ? 0.72 : zone === 'asteroid-field' ? (goldHeat ? GOLD_HEAT_TRADER_CUTOFF : 0.68) : 0.5;
-        const patrolCutoff = zone === 'asteroid-field' ? (goldHeat ? GOLD_HEAT_PATROL_CUTOFF : ASTEROID_PATROL_CUTOFF) : 0.78;
-        // Near civilization the patrol window widens, shrinking the pirate tail;
-        // a dark pilot shrinks it further (nobody sees them to ambush). The gap
-        // between the pirate cutoff and 1 becomes a quiet lane: nothing spawns.
-        // Regional pressure reserves a larger security/quiet window in safe lanes.
-        const pirateTail = clamp((1 - patrolCutoff) * region.piratePressure * (1 - police * .9), 0, 1 - traderCutoff);
-        const patrolCutoffAdjusted = 1 - pirateTail;
-        const pirateVisibility = DARK_ENCOUNTER_MULT + (1 - DARK_ENCOUNTER_MULT) * exposureFraction;
-        const pirateCutoff = patrolCutoffAdjusted + pirateTail * pirateVisibility;
+        const {minerCutoff,traderCutoff,patrolCutoffAdjusted,pirateCutoff} =
+            ambientEncounterCutoffs(zone,goldHeat,region,police,exposureFraction);
         if (scheduled && (bucket < minerCutoff || bucket >= traderCutoff && bucket < patrolCutoffAdjusted)) {
             // Public work and security calls already use their authored hulls,
             // jurisdiction and caps. Hostile encounters keep their own timer.
@@ -12519,7 +12490,7 @@ export class GameSession {
         }
         if (bucket < minerCutoff) {
             recordSortieEncounter(this.save, 'ambient', 'miner');
-            const miner = this.spawnShip('miner', this.encounterPosition(rng, 180));
+            const miner = this.spawnShip('miner', this.encounterPosition(rng, encounterDistances.miner));
             const zone = LOCATIONS[this.currentActivityLocationIds()[0] ?? 'shardbelt'];
             miner.destination = tuple(vec(zone.position).add(new THREE.Vector3(randomBetween(rng, -70, 70), randomBetween(rng, -35, 35), randomBetween(rng, -70, 70))));
         }
@@ -12527,11 +12498,11 @@ export class GameSession {
             let trader = scheduled
                 ? this.ships.find(ship => ship.schedule && ship.role === 'trader' && !ship.hostile && !ship.captured && ship.hull > 0
                     && tupleDistanceSq(ship.position,this.save.player.position) < 1400 ** 2)
-                : this.spawnShip('trader', this.encounterPosition(rng, 225), undefined, undefined, undefined, this.leagueTrafficOptions('trader',locationId,rng));
-            if (!this.activeFrigateEncounterNearby() && rng() < .55 * region.piratePressure * (1 - police)) {
-                trader ??= this.spawnShip('trader',this.encounterPosition(rng,225),undefined,undefined,undefined,{faction:'independents'});
+                : this.spawnShip('trader', this.encounterPosition(rng, encounterDistances.trader), undefined, undefined, undefined, this.leagueTrafficOptions('trader',locationId,rng));
+            if (!this.activeFrigateEncounterNearby() && rng() < traderRaidChance(region, police)) {
+                trader ??= this.spawnShip('trader',this.encounterPosition(rng, encounterDistances.trader),undefined,undefined,undefined,{faction:'independents'});
                 recordSortieEncounter(this.save, 'distress', 'trader-lane');
-                const pirate = this.spawnCareerRaider('pirate', this.encounterPosition(rng, 850), region, rng);
+                const pirate = this.spawnCareerRaider('pirate', this.encounterPosition(rng, encounterDistances.traderAttacker), region, rng);
                 pirate.targetId = trader.id;
                 this.ui.pushSensor(t('Distress traffic: pirates attacking a civilian vessel.'), 'danger', 5200);
                 this.audio.play('alert');
@@ -12542,7 +12513,7 @@ export class GameSession {
         }
         else if (bucket < patrolCutoffAdjusted) {
             recordSortieEncounter(this.save, 'patrol', 'security-lane');
-            this.spawnShip('patrol', this.encounterPosition(rng, 650), undefined, undefined, undefined, this.leagueTrafficOptions('patrol',locationId,rng));
+            this.spawnShip('patrol', this.encounterPosition(rng, encounterDistances.patrol), undefined, undefined, undefined, this.leagueTrafficOptions('patrol',locationId,rng));
         }
         else if (bucket < pirateCutoff) {
             recordSortieEncounter(this.save, 'ambient', `pirate-group:${zone}`);
@@ -12550,7 +12521,7 @@ export class GameSession {
             const escorts = [];
             let lead;
             for (let i = 0; i < count && lead?.variant !== 'rookery'; i += 1) {
-                const pirate = this.spawnCareerRaider(i === 0 ? 'pirate' : 'escort', this.encounterPosition(rng, 700 + i * 90 + rng() * 140), region, rng, true);
+                const pirate = this.spawnCareerRaider(i === 0 ? 'pirate' : 'escort', this.encounterPosition(rng, raidSpawnDistance(i, rng())), region, rng, true);
                 if (i === 0)
                     lead = pirate;
                 else
@@ -14208,7 +14179,7 @@ export class GameSession {
         return moved;
     }
     locationCollisionRadius(location) {
-        return location.kind === 'planet' ? location.radius + 2 : location.radius * 0.72;
+        return locationCollisionRadius(location);
     }
     // Distance reads for large bodies are measured to the collidable surface,
     // not the center: scanning, mining, salvage, and landing all care how far

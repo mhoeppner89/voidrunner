@@ -66,3 +66,45 @@ export function routePiratePressure(route, arrivalSystemId) {
     if (arrivalSystemId) return careerRegion(arrivalSystemId).piratePressure;
     return Math.max(...route.systemIds.map(id => careerRegion(id).piratePressure));
 }
+
+// Selling gold marks the player (see economy.js GOLD_HEAT_SECONDS). While the
+// heat is fresh, the Shattered Crown's ambient encounter windows shift so pirate
+// intercepts roughly double — but from a low base, because mining is meant to
+// be mostly safe: base windows are miner 0.42, trader 0.68, patrol 0.90
+// (pirate 10%), and gold heat moves them to miner 0.36, trader 0.58, patrol
+// 0.80 (pirate 20%).
+const GOLD_HEAT_MINER_CUTOFF = 0.36;
+const GOLD_HEAT_TRADER_CUTOFF = 0.58;
+const GOLD_HEAT_PATROL_CUTOFF = 0.80;
+const ASTEROID_PATROL_CUTOFF = 0.90;
+// A quiet dark pilot is far harder to ambush: encounter and intercept odds
+// retain this small floor, then rise continuously with physical exposure.
+export const DARK_ENCOUNTER_MULT = 0.35;
+export function ambientEncounterCutoffs(zone,goldHeat,region,police,exposureFraction) {
+    const minerCutoff = zone === 'asteroid-field' ? (goldHeat ? GOLD_HEAT_MINER_CUTOFF : 0.42) : zone === 'graveyard' ? 0.28 : 0.22;
+    const traderCutoff = zone === 'graveyard' ? 0.72 : zone === 'asteroid-field' ? (goldHeat ? GOLD_HEAT_TRADER_CUTOFF : 0.68) : 0.5;
+    const patrolCutoff = zone === 'asteroid-field' ? (goldHeat ? GOLD_HEAT_PATROL_CUTOFF : ASTEROID_PATROL_CUTOFF) : 0.78;
+    // Near civilization the patrol window widens, shrinking the pirate tail;
+    // a dark pilot shrinks it further (nobody sees them to ambush). The gap
+    // between the pirate cutoff and 1 becomes a quiet lane: nothing spawns.
+    // Regional pressure reserves a larger security/quiet window in safe lanes.
+    const pirateTail = Math.min(1 - traderCutoff, Math.max(0, (1 - patrolCutoff) * region.piratePressure * (1 - police * .9)));
+    const patrolCutoffAdjusted = 1 - pirateTail;
+    const pirateVisibility = DARK_ENCOUNTER_MULT + (1 - DARK_ENCOUNTER_MULT) * exposureFraction;
+    const pirateCutoff = patrolCutoffAdjusted + pirateTail * pirateVisibility;
+    return {minerCutoff,traderCutoff,patrolCutoffAdjusted,pirateCutoff};
+}
+
+// Station approach traffic keeps docks and planets feeling inhabited: a small
+// rotating cast of traders, patrols, and miners working the approach lane.
+export const STATION_TRAFFIC_RANGE = 1500;
+export const STATION_TRAFFIC_TARGET = 3;
+// How far "civilization" reaches: within POLICE_RADIUS of a dock the patrols
+// own the lanes and the pirate window shrinks toward nothing.
+export const POLICE_RADIUS = 1400;
+
+export const traderRaidChance = (region, police) => .55 * region.piratePressure * (1 - police);
+
+// Encounter distances relative to the pilot, before line-of-sight and terrain corrections.
+export const encounterDistances = Object.freeze({miner:180, trader:225, patrol:650, traderAttacker:850});
+export const raidSpawnDistance = (index, roll) => 700 + index * 90 + roll * 140;
