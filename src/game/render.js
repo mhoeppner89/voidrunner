@@ -7262,7 +7262,7 @@ export class SpaceRenderer {
         // near-field dome fade tracks the pilot's altitude.
         const cam = this.camera.position;
         if(this.veil?.parent.visible)this.veil.userData.update(cam,this.veilTime??0,this.scene.fog,SYSTEM_RENDER_STYLE.sidereal,this.veilSheets);
-        this.minefieldArt?.update(this.skyTime,cam);
+        if(this.minefieldArt)this.minefieldArt.clock.value=this.skyTime;
         if(this.systemId==='torchline')this.thunderhead?.updateView(cam);
         if(this.paleRing?.parent.visible) {
             const quality=this.isIOS && this.qualityMode==='high' ? 'low' : this.qualityMode;
