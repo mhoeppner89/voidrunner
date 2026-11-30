@@ -1,3 +1,9 @@
+## 0.8.2qx — Countermeasures and a smoother fly-in
+
+- **Countermeasures (Täuschkörper).** A new system fires six flares automatically when a homing missile closes on you (within 800). Each missile is fooled with a 70 / 80 / 90 % chance by tier, then the dispenser reloads for 30 s. Fooled missiles lose their warning marker; BREAK still sounds for any that weren't. Your own-ship monitor shows CM READY or the reload. Found as a rare Arena reward from level 3, sold at military yards and Blackglass, and rarely carried by traders.
+- **More Arena rewards.** Fire Control (German now "Zielhilfe") and Hull Reinforcement can be drawn in Arena.
+- **Fly-in fix.** The Arena fly-in now runs through the whole 3-2-1 countdown: no more still first second followed by a jump back, and the ship keeps moving until it drops out.
+
 ## 0.8.2qw — Fly-in, station flicker and carrier wings
 
 - **Arena fly-in.** The last two seconds of the countdown now really fly you in: your ship and your wingmen streak in from 1,200 units along their headings and brake into the start. Every start has a clear approach; the carrier hangar and Heart tunnel starts turned slightly to get one. Practice sorties do the same.
