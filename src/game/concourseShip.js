@@ -13,7 +13,7 @@ import {ConcourseDeck,concourseGroundFade} from './concourseDeck.js';
 import {CONCOURSE_LAYOUTS} from './concourseLayouts.js';
 import {pixelRenderSize} from './retroDisplay.js';
 import {configureShaderDiagnostics,prepareRenderScene,warmRenderBuffers,waitForRenderWork} from './renderWork.js';
-import {LOCATIONS} from './data.js';
+import {LOCATIONS,dockArtId} from './data.js';
 
 // One bounded renderer, reused between dock screens, draws the owned hull,
 // exhaust, shadow and floor reflection over the painted plate.
@@ -39,7 +39,7 @@ export const CONCOURSE_STAGING=Object.freeze({
  boreal:staging('boreal',{key:0xa8c9ed,sky:0x426b9b,ground:0x213b62,rim:0x68acff,keyIntensity:2.4,fill:.7,rimIntensity:.7,environment:.85,reflection:.09,position:[-2,8,-5]}),
  shepherd:staging('shepherd',{key:0x9cbddd,sky:0x3d5479,ground:0x1b2b45,rim:0x6b91bf,keyIntensity:1.9,fill:.48,rimIntensity:.55,environment:.55,exposure:.98,reflection:.04}),
 });
-export const concourseLighting=id=>CONCOURSE_STAGING[LOCATIONS[id]?.dockArt??id]??CONCOURSE_STAGING.helix;
+export const concourseLighting=id=>CONCOURSE_STAGING[dockArtId(id)]??CONCOURSE_STAGING.helix;
 const smooth=t=>t*t*(3-2*t);
 export function concoursePose(phase,t,time=0,path){
  t=THREE.MathUtils.clamp(t,0,1);
@@ -164,7 +164,7 @@ export class ConcourseShip {
  }
  makeGlow(){const c=document.createElement('canvas');c.width=c.height=32;const ctx=c.getContext('2d'),g=ctx.createRadialGradient(16,16,0,16,16,16);g.addColorStop(0,'white');g.addColorStop(.15,'#c0f6ff');g.addColorStop(.4,'#408bdc');g.addColorStop(1,'transparent');ctx.fillStyle=g;ctx.fillRect(0,0,32,32);const t=new THREE.CanvasTexture(c);t.userData.shared=true;return t;}
  setLocation(id){
-  if(this.location===id)return;this.location=id;this.backdropKey=undefined;this.finish.uniforms.uHasBackdrop.value=0;this.outputHost?.classList.remove('has-concourse-composite');this.profile=concourseLighting(id);this.deck.setLocation(id);const l=this.profile;
+  if(this.location===id)return;this.location=id;this.backdropKey=undefined;this.finish.uniforms.uHasBackdrop.value=0;this.outputHost?.classList.remove('has-concourse-composite');this.profile=concourseLighting(id);this.deck.setLocation(dockArtId(id));const l=this.profile;
   this.hemi.color.setHex(l.sky);this.hemi.groundColor.setHex(l.ground);this.hemi.intensity=l.fill*1.2;this.sun.color.setHex(l.key);this.sun.position.fromArray(l.position);this.sun.intensity=l.keyIntensity;this.rim.color.setHex(l.rim);this.rim.position.fromArray(l.rimPosition);this.rim.intensity=l.rimIntensity;this.ground.material.opacity=l.shadow;this.finish.uniforms.uExposure.value=l.exposure;
   this.scene.environmentIntensity=l.environment*2.5;this.camera.position.set(7,l.elevation,-9);this.camera.lookAt(0,0,0);this.reflection.configure(l.reflection);this.setLayout(l);if(this.model&&!this.transit)this.resetPose();
   // Small reflected sky/deck gradient gives metallic hulls their local colour.

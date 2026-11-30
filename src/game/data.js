@@ -400,6 +400,8 @@ export const DEFAULT_DOCK_LOCATION_BY_SYSTEM = Object.freeze({
     redwake: 'cinder',
     'pale-ring': 'nacre',
 });
+export const dockArtId = id => LOCATIONS[id]?.dockArt ?? id;
+
 export const DOCK_LOCATION_IDS = Object.freeze(Object.keys(LOCATIONS).filter((id) =>
     LOCATIONS[id].dockRadius && Object.values(LOCATIONS[id].services ?? {}).some(Boolean)));
 export const MARKET_LOCATION_IDS = Object.freeze(DOCK_LOCATION_IDS.filter((id) => LOCATIONS[id].services?.market));
