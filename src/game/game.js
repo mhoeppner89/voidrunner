@@ -9200,6 +9200,12 @@ export class GameSession {
     // trigger cannot re-open on the same spot immediately.
     endSearch(ship, outcome) {
         const kind = ship.search?.kind;
+        // A battery that recovered contact on range-control intel has a new
+        // firing position. Returning to the old one would cross the curtain again.
+        if (outcome === 'found' && ship.search?.urgent && ship.batteryStation) {
+            for (let i=0;i<3;i++) ship.batteryStation[i]=ship.position[i];
+            ship.batteryReturning=false;
+        }
         ship.search = undefined;
         ship.searchHold = false;
         ship.destination = undefined;
@@ -9447,7 +9453,9 @@ export class GameSession {
                 ? this.ships.find((entry) => entry.id === ship.wingmanTargetId && entry.hull > 0 && !entry.arenaFriendlyObjective)
                 : undefined;
             ship.targetId = wingTarget?.id;
-            if (!wingTarget || inGas(this,ship.position) && !this.canSee(ship.position,wingTarget.position,wingTarget.dark,npcSpeed(wingTarget.velocity),wingTarget.speed) || dockConceals(this,wingTarget.position,ship.position) || this.activeInstanceId==='thunderhead-deck' && (radarOffline(this,ship)||hiddenByCloud(ship.position,wingTarget.position,this.deckWeather)))
+            if (!wingTarget || dockConceals(this,wingTarget.position,ship.position)
+                || inGas(this,ship.position) && !this.canSee(ship.position,wingTarget.position,wingTarget.dark,npcSpeed(wingTarget.velocity),wingTarget.speed)
+                || this.activeInstanceId==='thunderhead-deck' && (radarOffline(this,ship)||hiddenByCloud(ship.position,wingTarget.position,this.deckWeather)))
                 return undefined;
             ship.npcTargetReason = 'wingman';
             this.deckWeather?.trackedOpponents.set(ship,wingTarget);
@@ -10405,7 +10413,7 @@ export class GameSession {
         // A lost-contact sweep has no authored route. Its changing search
         // bearing needs the same turn prediction as a moving combat target.
         const escaping=this.activeInstanceId==='thunderhead-deck' && (stormHeading(this,ship,position,goalDirection,true)
-            || !waypoint && batteryHeading(ship,position,goalDirection));
+            || !waypoint && !ship.search?.urgent && batteryHeading(ship,position,goalDirection));
         if(escaping)destination=(this.tmpStormGoal??=new THREE.Vector3()).copy(position).addScaledVector(goalDirection,400);
         const sweeping = escaping || !waypoint && ship.search?.phase === 'sweep';
         const fieldNav=flightStats?fieldCombatSteering(this,ship,destination,goalDirection,dt,navOut,sweeping):undefined;
@@ -12436,10 +12444,10 @@ export class GameSession {
                 const offset = new THREE.Vector3(rng() - 0.5, (rng() - 0.5) * 0.45, rng() - 0.5).normalize().multiplyScalar(randomBetween(rng, 700, 950));
                 spawnPosition=this.visibleSpawnPosition(player.clone().add(offset));
                 if(zone.id===WARDLINE_FIELD)spawnPosition.fromArray(zone.position).add(new THREE.Vector3(-420,55,695));
-                            else if(zone.id==='thunderhead-deck'){
-                const shoulder=new THREE.Vector3(...deckAmbush(rng,0));
-                spawnPosition.copy(this.visibleSpawnPosition(shoulder));
-            }else this.clearSpawnPosition(spawnPosition, zone);
+                else if(zone.id==='thunderhead-deck'){
+                    const shoulder=new THREE.Vector3(...deckAmbush(rng,0));
+                    spawnPosition.copy(this.visibleSpawnPosition(shoulder));
+                }else this.clearSpawnPosition(spawnPosition, zone);
             }
             // Warrants pin a pilot profile at offer time, so a named ace keeps
             // the same skill and temperament across every spawn of that warrant

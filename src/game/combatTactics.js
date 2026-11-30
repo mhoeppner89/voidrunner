@@ -1,9 +1,9 @@
-import {sightBlocked} from './locations/thunderheadWeather.js';
+import {fieldCover,sightBlocked} from './locations/thunderheadWeather.js';
 import * as THREE from 'three';
 import {combatPatienceExpired,combatTargetEligible} from './combatTargeting.js';
 import {corridorClear, planCombatRoute, requestFieldRoadmap} from './fieldRoadmap.js';
 import {steerFlightTurn, integrateFlightVelocity} from './flightDynamics.js';
-import {DRYDOCK,dockLight,inCover} from './locations/drydockLayout.js';
+import {DRYDOCK,dockLight} from './locations/drydockLayout.js';
 import {veilCoverAvailable,veilCoverDirection,lanes} from './locations/veil.js';
 import {wingOrderGate} from './wingOrders.js';
 
@@ -678,8 +678,4 @@ export function ambushShot(session, ship, targetId) {
     session.onFieldTacticEnd?.(ship, 'sprung');
     session.tacticalBark(ship, 'spring');
     finishTactic(ship, tactic, session.save.world.time);
-}
-
-function fieldCover(session, subject, eye, id) {
-    return session.activeInstanceId === DRYDOCK ? inCover(session, subject, eye, id) : sightBlocked(session, subject, eye, id);
 }

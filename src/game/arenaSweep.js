@@ -34,9 +34,14 @@ export function updateArenaSweep(session, dt) {
     if (!arena || arena.observer)
         return;
     const player = session.save.player;
-    const state = arena.sweep ??= { hidden: 0, nextAt: SWEEP_GRACE, warned: false, calloutAt: 0 };
+    // Range control scans the fast-moving rain curtains more frequently.
+    const storm = session.activeInstanceId === 'thunderhead-deck';
+    const grace = storm ? 4 : SWEEP_GRACE;
+    const state = arena.sweep ??= { hidden: 0, nextAt: grace, warned: false, calloutAt: 0 };
     let hunters = 0, spotter;
     for (const ship of session.ships) {
+        if (storm && !spotter && ship.arenaRunEnemy && ship.hostile && ship.hull > 0 && session.shipTracksPlayer(ship))
+            spotter = ship;
         if (!hunter(ship))
             continue;
         hunters++;
@@ -50,7 +55,7 @@ export function updateArenaSweep(session, dt) {
     const now = session.save.world.time;
     if (player.hull <= 0 || player.dockedAt || !hunters || spotter) {
         state.hidden = 0;
-        state.nextAt = SWEEP_GRACE;
+        state.nextAt = grace;
         state.warned = false;
         if (spotter && now >= state.calloutAt) {
             state.calloutAt = now + CALLOUT_INTERVAL;
@@ -75,7 +80,7 @@ export function updateArenaSweep(session, dt) {
     }
     if (state.hidden < state.nextAt)
         return;
-    state.nextAt += SWEEP_INTERVAL;
+    state.nextAt += storm ? 4 : SWEEP_INTERVAL;
     state.warned = false;
     for (const ship of session.ships) {
         if (!hunter(ship))

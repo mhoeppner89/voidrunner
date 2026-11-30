@@ -1,11 +1,11 @@
 import {CRUCIBLE,main,west,east,galleryBypass} from './locations/crucibleLayout.js';
-import {sightBlocked} from './locations/thunderheadWeather.js';
+import {fieldCover,sightBlocked} from './locations/thunderheadWeather.js';
 import * as THREE from 'three';
 import { LOCATIONS } from './data.js';
 import { SHARDBELT_PASSAGES } from './asteroidRoutes.js';
 import { GRAVEYARD_MODEL_WRECKS } from './graveyardLayout.js';
 
-import { DRYDOCK, dockPortals, inCover } from './locations/drydockLayout.js';
+import { DRYDOCK, dockPortals } from './locations/drydockLayout.js';
 
 // Field roadmap: pathfinding for combat pilots through terrain.
 //
@@ -394,8 +394,4 @@ export function combatRouteWaypoint(session, ship, position, target, engage, out
     if (r.index === r.waypoints.length - 1 && r.leg < WAYPOINT_REACHED) { r.active = false; return undefined; }
     r.active = true;
     return out.copy(waypoint);
-}
-
-function fieldCover(session, subject, eye, id) {
-    return session.activeInstanceId === DRYDOCK ? inCover(session, subject, eye, id) : sightBlocked(session, subject, eye, id);
 }

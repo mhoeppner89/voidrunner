@@ -1,3 +1,4 @@
+import {DRYDOCK,inCover} from './drydockLayout.js';
 import {LOCATIONS} from '../data.js';
 import {DECK,clouds,cells,setCurtain,strikeRadius,lifts,densityAt,cloudHides} from './thunderheadLayout.js';
 
@@ -6,6 +7,9 @@ export function deckDensity(p,w){return densityAt(origin,p,w?.banks);}
 export function hiddenByCloud(a,b,w){return cloudHides(origin,a,b,w?.banks);}
 export function sightBlocked(session,a,b,ignore){
     return (session.activeInstanceId===DECK&&hiddenByCloud(a,b,session.deckWeather))||session.lineBlocked(a,b,ignore);
+}
+export function fieldCover(session, subject, eye, id) {
+    return session.activeInstanceId === DRYDOCK ? inCover(session, subject, eye, id) : sightBlocked(session, subject, eye, id);
 }
 export function sensorFactor(a,b,w){return 1-.83*Math.max(deckDensity(a,w),deckDensity(b,w));}
 // Radar awareness and the HUD share a 10 Hz sample per contact. Acquisition
@@ -29,7 +33,7 @@ export function newWeather(){
     // The painter, sensor chords and cover planner share its live centre.
     const curtains=cells.map(c=>setCurtain(c,0,[0,0,0,0,0,0]));
     return {elapsed:0,banks:[...clouds,...curtains],cells:cells.map((c,i)=>({centre:curtains[i],spot:[0,0,0],
-        next:2+i*2.7,due:Infinity,flashUntil:0,turn:i,sequence:0})),blackouts:new WeakMap(),trackedOpponents:new WeakMap(),lastWarning:new WeakMap(),
+        next:2+i*2.7,due:Infinity,flashUntil:0,sequence:0})),blackouts:new WeakMap(),trackedOpponents:new WeakMap(),nextWarning:new WeakMap(),lastStrike:new WeakMap(),
         strikes:0,playerHits:0,npcHits:0,hostileHits:0,playerConcealments:0,npcConcealments:0,hostileLostWing:0,wingLostHostile:0,selectedLocksLost:0,lockBreaks:0,guidanceBreaks:0};
 }
 // The player has a radar track on each visible contact. NPC-to-NPC losses
@@ -55,10 +59,12 @@ function strikeShip(s,actor,spot){
     const p=actor.position;
     if((p[0]-origin[0]-spot[0])**2+(p[1]-origin[1]-spot[1])**2+(p[2]-origin[2]-spot[2])**2>strikeRadius**2)return;
     const w=s.deckWeather;
+    if(w.elapsed-(w.lastStrike.get(actor)??-Infinity)<15)return;
+    w.lastStrike.set(actor,w.elapsed);
     actor.shield=Math.max(0,actor.shield-55);
     // Discharge the struck hull. Neighbouring cells give its radar time to
     // recover rather than marking it again during the same electrical burst.
-    w.lastWarning.set(actor,w.elapsed);
+    w.nextWarning.set(actor,w.elapsed+15);
     w.blackouts.set(actor,s.save.world.time+2.5);
     w.blackouts.set(actor.position,s.save.world.time+2.5);
     if(actor===s.save.player){s.playerShieldDelay=3;w.playerHits++;}
@@ -66,30 +72,20 @@ function strikeShip(s,actor,spot){
 }
 function charge(s,cell,shape){
     const n=s.ships.length+1,w=s.deckWeather;
-    let target,chosen=0,best=-Infinity;
-    for(let i=0;i<n;i++){
-        const index=(cell.turn+i)%n,actor=index?s.ships[index-1]:s.save.player;
+    let target,eligible=0;
+    for(let index=0;index<n;index++){
+        const actor=index?s.ships[index-1]:s.save.player;
         if(actor.hull<=0||actor.poweredDown||actor.captured||actor.jumpPursuit||actor.dockedAt||!index&&s.arena?.observer)continue;
         const p=actor.position,x=p[0]-origin[0],y=p[1]-origin[1],z=p[2]-origin[2];
         if(((x-cell.centre[0])/shape[2])**2+((z-cell.centre[2])/shape[3])**2>1||Math.abs(y-80)>530)continue;
-        // Overlapping cells prefer a ship which has had a longer clear run.
-        // Leave a struck pilot a chance to see its radar recover.
-        const last=w.lastWarning.get(actor)??-Infinity;
-        const quiet=w.elapsed-last;
-        if(quiet<5)continue;
-        // A slow contact stays under the electrical column. Prefer it among
-        // equally rested candidates; a boost during the warning still works.
-        const speed=Math.hypot(actor.velocity[0],actor.velocity[1],actor.velocity[2]);
-        const priority=Math.min(quiet,18)+4*Math.max(0,1-speed/75);
-        if(priority<=best)continue;
-        best=priority;target=actor;chosen=index;
+        if((w.nextWarning.get(actor)??0)>w.elapsed)continue;
+        if(Math.random()<1/++eligible)target=actor;
     }
     if(!target)return false;
     const point=target.position;
     for(let i=0;i<3;i++)cell.spot[i]=point[i]-origin[i];
-    cell.turn=(chosen+1)%n;
     cell.due=w.elapsed+2;
-    w.lastWarning.set(target,w.elapsed);
+    w.nextWarning.set(target,cell.due+15);
     s.playWorldSound?.('deck-crackle',1,...point);
     return true;
 }

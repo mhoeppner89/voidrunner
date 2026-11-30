@@ -51,6 +51,21 @@ test('a moving cell warns at a fixed point two seconds before impact; moving shi
     assert.notDeepEqual(cell.centre,start);
     assert.deepEqual(cell.centre.slice(0,3),cellPosition(cells[0],s.deckWeather.elapsed,[0,0,0]));
 });
+test('overlapping lightning cells give each struck hull fifteen seconds to recover',()=>{
+    const s=fixture(),w=s.deckWeather,first=w.cells[0],second=w.cells[1];
+    const p=s.save.player;
+    p.position=world(...first.spot);
+    for(const cell of w.cells)cell.next=Infinity;
+    first.due=second.due=1;
+    stepWeather(s,1);
+    assert.equal(w.playerHits,1);
+    second.due=15;
+    stepWeather(s,14);
+    assert.equal(w.playerHits,1);
+    second.due=16;
+    stepWeather(s,1);
+    assert.equal(w.playerHits,2);
+});
 test('drafts lift a crossing hull and a warned ace starts its evasive turn before a novice',()=>{
     const s=fixture(),a=s.save.player,b=s.ships[0],heading=new Vector3(0,0,-1);
     a.position=world(...lifts[0]);b.position=[...a.position];stepWeather(s,.1);

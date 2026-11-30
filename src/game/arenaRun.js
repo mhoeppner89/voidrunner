@@ -57,6 +57,10 @@ const batteryAce=(id,missiles=0)=>ace(id,missiles,{
 });
 // The ridge shelters these mortar crews between passes. Their field fits
 // put the spare mass into gun power; the leads keep their rail batteries.
+const railAce=(id,missiles=0)=>ace(id,missiles,{
+ guns:gunBank(id,'gauss-cannon','mortar'),
+ utilities:['capital-shield-generator','capital-shield-generator','armor-mk2','engine-mk2'],
+});
 const deckAce=(id,missiles=0)=>ace(id,missiles,{
  guns:gunBank(id,'gauss-cannon','mortar'),
  utilities:['shield-mk2','capacitor-bank','engine-mk2','sustained-reactor'],

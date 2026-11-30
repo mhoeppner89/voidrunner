@@ -1,3 +1,10 @@
+## 0.8.2qz — New places to fly
+
+- Fly around Acheron’s black hole to see its three-dimensional disk edge-on and watch its gravity bend the sky. In the rebuilt Pale Rings, you can see through the bands and take cover behind solid icebergs.
+- Five career locations also host Arena fights. Dodge the sweeping drills in Coppercut’s Crucible (level 12). Slip beneath the cranes at Twinlift Drydock in Keelworks (16). Use cloud banks to shake pursuit and leave the lightning glow at Thunderhead Deck above Bellows in Torchline (18).
+- In Sidereal’s Veil (19), gunfire charges the gas sheets and the clear eye restores radar range. At Wardline Minefield (23), follow the marked lanes or draw a pursuer into the mines.
+- Listen for hidden-passage signals, follow rumours in port and take charting contracts to map new routes.
+
 ## 0.8.2qy — Mission boards close to home
 
 - **Boards are full again during the tutorial.** While the jump gate is closed, every board in the starting system posts a full set of local work (the five-sector galaxy had left them nearly empty).
