@@ -179,7 +179,7 @@ function beginCoverSearch(session, ship, start, attacker, motion, budget, threat
     search.field = session.activeInstanceId;
     search.budget = budget;
     search.fastest = budget + .5;
-    search.index = session.activeInstanceId===DRYDOCK ? -2 : -1;
+    search.index = session.activeInstanceId===DRYDOCK && session.drydock ? -2 : -1;
     search.score = Infinity;
     search.replan = replan;
     search.pending = true;
