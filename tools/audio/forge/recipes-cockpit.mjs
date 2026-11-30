@@ -159,6 +159,32 @@ export default {
             return d.reverb(sequence(1.5, [[sweep, 0, 0.3], [ping, 0.02, 1], [echo, 0.21, 0.42, -0.7], [echo, 0.4, 0.2, 0.7], [echo, 0.59, 0.1, -0.5]]), { time: 1.6, mix: 0.3, seed: 213 });
         },
     },
+    // An unidentified transmitter caught on the short band: a soft falling
+    // two-note call through radio static, repeated once, fainter and further
+    // off. Low-mid and slow-attack so it reads as "something out there", not
+    // as a UI ding.
+    'signal-ping': {
+        variants: 2, peak: -9, group: 'flight',
+        make: (v, R) => {
+            const T = 2.4, [high, low] = [[NOTE.E5, NOTE.A4], [NOTE.D5, NOTE.A4]][v];
+            const mix = (len, parts) => {
+                const out = new Float32Array(Math.round(len * d.SR));
+                for (const [sig, at, gain] of parts) {
+                    const o = Math.round(at * d.SR);
+                    for (let i = 0; i < sig.length && o + i < out.length; i += 1) out[o + i] += sig[i] * gain;
+                }
+                return out;
+            };
+            const tone = (hz, len) => d.mul(d.fm(len, hz, 2, d.line(len, [[0, 0.7], [len, 0.15]])), d.perc(len, 0.045, len * 0.38));
+            const call = mix(1.0, [[tone(high, 0.42), 0, 1], [tone(low, 0.6), 0.3, 0.9]]);
+            let gate = 1, until = 0;
+            const crackle = d.noise(T, R, 'pink').map((x, i) => { if (i >= until) { gate = R() < 0.15 ? R.range(1, 1.8) : R.range(0.2, 0.6); until = i + Math.floor(d.SR / R.range(25, 60)); } return x * gate; });
+            const statik = d.mul(d.bandpass(crackle, 1700, 0.9), d.swell(T, 0.35, 1.6, 2.2));
+            const mono = mix(T, [[call, 0.12, 1], [d.lowpass(call, 1400), 1.15, 0.38], [statik, 0, 0.16]]);
+            const radio = d.drive(d.highpass(d.lowpass(mono, 2600), 330), 1.3);
+            return d.reverb(d.widen(radio, R, 0.5), { time: 1.4, mix: 0.28, damp: 0.5, seed: 221 + v });
+        },
+    },
     'pickup-chime': {
         variants: 2, peak: -9, group: 'flight', mono: true,
         make: (v, R) => room(sequence(0.36, [[thud(0.1, 180, 90, { tau: 0.025 }), 0, 0.5], [key([NOTE.E5, NOTE.D5][v], 0.2, { tau: 0.05 }), 0.01, 0.8, -0.2], [key([NOTE.A5, NOTE.G5][v], 0.28, { tau: 0.08 }), 0.07, 1, 0.2]]), 215 + v),

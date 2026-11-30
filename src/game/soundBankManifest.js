@@ -476,6 +476,13 @@ export const FORGED_SOUNDS = {
   ],
   "group": "flight"
  },
+ "signal-ping": {
+  "files": [
+   "fx/signal-ping-0.mp3",
+   "fx/signal-ping-1.mp3"
+  ],
+  "group": "flight"
+ },
  "pickup-chime": {
   "files": [
    "fx/pickup-chime-0.mp3",
