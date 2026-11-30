@@ -78,6 +78,8 @@ import * as THREE from 'three';
 import { AudioManager } from './audio.js';
 import { FrameBudget, flightFrameRate } from './frameBudget.js';
 import { COMMODITIES, CONCORD_CAPITAL_CLASSES, DEFAULT_NAV_LOCATION_BY_SYSTEM, DOCK_LOCATION_IDS, EQUIPMENT, GUILD_RANK_NAMES, LOCATIONS, MARKET_LOCATION_IDS, SHIPS, activityLocationIdsForSystem, displaySpeed, dockLocationIdsForSystem, hyperdriveArrivalRadius, locationInstanceRadius, locationCollisionRadius, navLocationIdsForSystem, sectorEncounterChance, spawnClearance } from './data.js';
+import { DRYDOCK, dockLight, dockSensorRange, closeInShadow, dockConceals, dockLockDistance, upperHuntPoint } from './locations/drydockLayout.js';
+import { createDockState, advanceDock, dockSalvage } from './locations/drydock.js';
 import { marchSiteObstacles } from './marchSiteFixtures.js';
 import { MARCH_HULLS } from './marchTrafficData.js';
 import { cancelScheduledSailing, checkpointSailingCargo, settleUnloadedMarchFreight, stageMarchTraffic, stagesMarchTraffic } from './marchTraffic.js';
@@ -155,6 +157,7 @@ function npcTargetSnapshot(ship, position, velocity) {
 const npcTargetIsValid = (session, ship, entry, observerCombat, retaliation = false) => {
     if (!entry || entry === ship || !combatTargetEligible(entry))
         return false;
+    if (dockConceals(session,entry.position,ship.position)) return false;
     if (entry.arenaFriendlyObjective && !ship.arenaRunEnemy) return false;
     if (observerCombat)
         return Boolean(entry.observerTeam && entry.observerTeam !== ship.observerTeam);
@@ -2751,6 +2754,17 @@ export class GameSession {
         if(next===CRUCIBLE)this.crucible ??= mineState(LOCATIONS[next].position);
         this.activeInstanceId = next;
         this.renderer.setActiveInstance(next);
+        if (next === DRYDOCK && !this.arena && !this.save.arenaRun && !this.save.world.drydockPalletsIssued) {
+            const wrecks = this.save.world.combatWrecks ??= {};
+            for (const pallet of dockSalvage(LOCATIONS[DRYDOCK].position)) {
+                if (wrecks[pallet.id]) continue;
+                wrecks[pallet.id] = pallet;
+                const node = combatWreckNode(pallet);
+                this.wreckNodes.push(node);
+                this.renderer.addCombatLootNode?.(node);
+            }
+            this.save.world.drydockPalletsIssued = true;
+        }
         const current = this.getTargetRef(false);
         const tutorialTarget = this.tutorialFieldTarget();
         if (current?.kind === 'asteroid' && next !== 'shardbelt' && current.id !== tutorialTarget?.id)
@@ -3269,6 +3283,7 @@ export class GameSession {
         this.snapshotInterpolationState(dt);
         this.renderer.updateWorld(dt);
         if(this.activeInstanceId===CRUCIBLE)tickMine(this,dt,npcFlightVariant,npcShipScaleForVariant);
+        if (this.activeInstanceId === DRYDOCK && this.drydock) advanceDock(this,dt);
         advanceCover(this,dt,MAX_FIELD_OBSTACLE_RADIUS);
         this.save.world.time += dt;
         this.updatePassageSignals();
@@ -5272,10 +5287,11 @@ export class GameSession {
             }
             const before=lock.progress;
             const mobility=torpedoMobilityFactor(lock.launcher,p.velocity,target.velocity,direction,distance);
-            lock.tooFast=mobility===0&&distance<=lock.launcher.lockRange;
-            lock.progress=fieldRackProgress(this,p,target,lock,before,lock.launcher,null,distance,alignment,aspect,dt,mobility);
+            const lockDistance=dockLockDistance(this,target.position,distance);
+            lock.tooFast=mobility===0&&lockDistance<=lock.launcher.lockRange;
+            lock.progress=fieldRackProgress(this,p,target,lock,before,lock.launcher,null,lockDistance,alignment,aspect,dt,mobility);
             if(p.launcherFireMode==='together'){
-                if(distance<=lock.launcher.lockRange && !(this.launcherReadyAt?.[`${p.shipId}:${key}`]>this.save.world.time))
+                if(lockDistance<=lock.launcher.lockRange && !(this.launcherReadyAt?.[`${p.shipId}:${key}`]>this.save.world.time))
                     together=Math.min(together,lock.progress);
             }else if(selected)this.rackProgress=lock.progress;
         }
@@ -5293,7 +5309,7 @@ export class GameSession {
             const lock=this.rackLocks?.get(key);
             if(!entry.rounds||!lock||lock.target.id!==targetId||
                 this.launcherReadyAt?.[`${p.shipId}:${key}`]>this.save.world.time||
-                tupleDistanceSq(p.position,lock.target.position)>entry.launcher.lockRange**2)continue;
+                dockLockDistance(this,lock.target.position,Math.sqrt(tupleDistanceSq(p.position,lock.target.position)))>entry.launcher.lockRange)continue;
             if(mode==='together'){
                 if(lock.tooFast)return true;
             }else{
@@ -5332,7 +5348,7 @@ export class GameSession {
         const mode = player.launcherFireMode;
         const now = this.save.world.time;
         this.launcherReadyAt ??= {};
-        const distance = Math.hypot(...ship.position.map((v,i)=>v-player.position[i]));
+        const distance = dockLockDistance(this,ship.position,Math.sqrt(tupleDistanceSq(ship.position,player.position)));
         const ordered = magazines.slice(selectedIndex).concat(magazines.slice(0,selectedIndex));
         const candidates = mode === 'single' ? [ordered[0]] : ordered;
         const ready = candidates.filter(entry => entry.rounds > 0 && distance <= entry.launcher.lockRange
@@ -8718,28 +8734,30 @@ export class GameSession {
         const player = this.tmpA.set(this.save.player.position[0], this.save.player.position[1], this.save.player.position[2]);
         const position = this.tmpB.set(ship.position[0], ship.position[1], ship.position[2]);
         const distance = position.distanceTo(player);
-        const playerExposureRange = this.playerExposureRange();
-        const playerSensorRange = ship.dark
+        const playerLight = dockLight(this,player), shipLight = dockLight(this,position);
+        const playerExposureRange = this.playerExposureRange(playerLight);
+        const playerSensorRange = dockSensorRange(shipLight, ship.dark
             ? this.npcSignatureRange(ship)
-            : this.playerStats().radarRange * (ship.hostile ? THREAT_NEAREST_MULT : 1.45);
+            : this.playerStats().radarRange * (ship.hostile ? THREAT_NEAREST_MULT : 1.45));
         // A ship outside both sensor envelopes is decaying by range alone. Do
         // not cast a potentially long obstacle ray that cannot change either
         // result; dense fields may carry many ambient ships.
         const sensorRelevant = distance <= Math.max(playerExposureRange, playerSensorRange, SENSOR_CLOSE_VISUAL_RANGE);
         const occluded = sensorRelevant && this.lineBlocked(position, player);
-        ship.playerTrackOccluded = Boolean(occluded);
+        ship.playerTrackOccluded = occluded || playerLight<0 && distance>closeInShadow;
+        const shipHidden = occluded || shipLight<0 && distance>closeInShadow;
 
         ship.playerAwareness = stepSensorAwareness(
             ship.playerAwareness ?? 0,
             distance,
             playerExposureRange,
-            occluded,
-            this.playerIdentityBroadcasting(),
+            ship.playerTrackOccluded,
+            playerLight>0 || this.playerIdentityBroadcasting(),
             dt,
         );
         if (this.playerIdentityBroadcasting() && ship.playerAwareness >= SENSOR_CONTACT_THRESHOLD)
             ship.playerIdentified = true;
-        if (ship.playerAwareness >= SENSOR_TRACK_THRESHOLD && !occluded) {
+        if (ship.playerAwareness >= SENSOR_TRACK_THRESHOLD && !ship.playerTrackOccluded) {
             const last = ship.lastResolvedPlayer ?? (ship.lastResolvedPlayer = [0, 0, 0]);
             last[0] = player.x;
             last[1] = player.y;
@@ -8750,15 +8768,15 @@ export class GameSession {
             ship.playerSensorAwareness ?? 0,
             distance,
             playerSensorRange,
-            occluded,
-            !ship.dark,
+            shipHidden,
+            shipLight>0 || !ship.dark,
             dt,
         );
         if ((!ship.dark && ship.playerSensorAwareness >= SENSOR_CONTACT_THRESHOLD)
             || ship.scanned
             || ship.playerSensorAwareness >= SENSOR_IDENTIFY_THRESHOLD)
             ship.identifiedByPlayer = true;
-        if (ship.playerSensorAwareness >= SENSOR_CONTACT_THRESHOLD) {
+        if (ship.playerSensorAwareness >= SENSOR_CONTACT_THRESHOLD && !(shipLight<0 && shipHidden)) {
             const last = ship.lastSeenPosition ?? (ship.lastSeenPosition = [0, 0, 0]);
             last[0] = ship.position[0];
             last[1] = ship.position[1];
@@ -8893,7 +8911,9 @@ export class GameSession {
                 const obstacles = this.activeFieldObstacles();
                 const shipRadius = npcCollisionRadius(ship);
                 let fan = undefined;
-                for (let attempt = 0; attempt < 5; attempt += 1) {
+                if (upperHuntPoint(this,ship,position,anchor,this.tmpP2)
+                    && this.entryPositionClear(this.tmpP2,obstacles,shipRadius+16)) fan=tuple(this.tmpP2);
+                for (let attempt = 0; !fan && attempt < 5; attempt += 1) {
                     const angle = rng() * Math.PI * 2;
                     const radial = SEARCH_RADIUS * (0.2 + rng() * 0.8);
                     this.tmpP2.set(
@@ -9370,7 +9390,7 @@ export class GameSession {
                 ? this.ships.find((entry) => entry.id === ship.wingmanTargetId && entry.hull > 0 && !entry.arenaFriendlyObjective)
                 : undefined;
             ship.targetId = wingTarget?.id;
-            if (!wingTarget)
+            if (!wingTarget || dockConceals(this,wingTarget.position,ship.position))
                 return undefined;
             ship.npcTargetReason = 'wingman';
             return npcTargetSnapshot(ship, wingTarget.position, wingTarget.velocity);
@@ -9954,6 +9974,9 @@ export class GameSession {
             // toward (0,0,0) and read as fleeing on spawn).
             if(flightStats)combatPursuitDirection(ship,targetPosition,lead,distance,desired).multiplyScalar(distance);
             else desired.copy(predicted);
+            if (this.activeInstanceId===DRYDOCK && !committedShot && distance>ship.fireRange
+                && ship.combatPlan?.visible && upperHuntPoint(this,ship,position,targetPosition,this.tmpL))
+                desired.subVectors(this.tmpL,position);
             if(!committedShot&&!ship.combatPlan?.aimingRun)desired.addScaledVector(lateral, ship.passBiasSign * standoff);
             // Separate attack planes in a group. At firing distance the offset
             // fades, so wingmen establish crossfire without spoiling their aim.
@@ -10687,11 +10710,12 @@ export class GameSession {
             if(current)point.copy(primaryPoint);else point.fromArray(candidate.position);
             bearing.subVectors(point,start);
             const distance=bearing.length();
-            if(distance<minRange||distance>launcher.lockRange)continue;
+            const lockDistance=dockLockDistance(this,candidate.position,distance);
+            if(distance<minRange||lockDistance>launcher.lockRange)continue;
             bearing.multiplyScalar(1/distance);
             const targetId=isPlayer?'player':candidate.id;
             const previous=fit.lockRack==='torpedo'&&fit.lockTarget===targetId?fit.lock:0;
-            if(!rackLockProgress(previous,launcher,null,distance,forward.dot(bearing),0,1))continue;
+            if(!rackLockProgress(previous,launcher,null,lockDistance,forward.dot(bearing),0,1))continue;
             const mobile=torpedoMobilityFactor(launcher,ship.velocity,candidate.velocity,bearing,distance)===0;
             if(mobile&&!previous)continue;
             // Keep the existing target while motion drains its lock; switching racks would erase it.
@@ -10748,7 +10772,7 @@ export class GameSession {
         const alignment=forward.dot(dir);
         const aspect=victim?.rotation?aim.scratch.copy(FORWARD).applyQuaternion(aim.rotation.fromArray(victim.rotation)).dot(dir):0;
         const mobility=torpedoMobilityFactor(launcher,ship.velocity,victim?.velocity,dir,distance);
-        fit.lock=fieldRackProgress(this,ship,victim,fit,Math.min(1,fit.lock??0),launcher,ship.pilot?.tier,distance,alignment,aspect,dt,mobility);
+        fit.lock=fieldRackProgress(this,ship,victim,fit,Math.min(1,fit.lock??0),launcher,ship.pilot?.tier,dockLockDistance(this,victim?.position,distance),alignment,aspect,dt,mobility);
         if(distance<80 || !fit.lock || this.lineBlocked(start,targetPosition,ship.id)){fit.lock=0;fit.warned=false;return;}
         if(targetId==='player'){
             this.warnPlayerLock(t('MISSILE LOCK — BREAK AWAY'),!fit.warned);
@@ -13505,8 +13529,8 @@ export class GameSession {
             NPC_SENSOR_RANGE,
         );
     }
-    playerExposureRange() {
-        return this.playerIdentityBroadcasting() ? NPC_SENSOR_RANGE : this.playerPhysicalSignatureRange();
+    playerExposureRange(light = dockLight(this,this.save.player.position)) {
+        return dockSensorRange(light,this.playerIdentityBroadcasting() ? NPC_SENSOR_RANGE : this.playerPhysicalSignatureRange());
     }
     raiseLocalSecurityAlert(seconds) {
         const systemId = this.save.player.systemId;
@@ -13571,7 +13595,7 @@ export class GameSession {
         const observer = Array.isArray(observerPosition) ? vec(observerPosition, this.tmpRadarPlayer) : observerPosition;
         const target = Array.isArray(targetPosition) ? vec(targetPosition, this.tmpRadarPos) : targetPosition;
         const distance = observer.distanceTo(target);
-        const range = targetDark ? this.darkVisibilityRange(targetSpeed, targetMaxSpeed) : NPC_SENSOR_RANGE;
+        const range = dockSensorRange(dockLight(this,target),targetDark ? this.darkVisibilityRange(targetSpeed, targetMaxSpeed) : NPC_SENSOR_RANGE);
         if (distance > range)
             return false;
         return !this.lineBlocked(observer, target);
@@ -13589,9 +13613,8 @@ export class GameSession {
     // its speed band. Shared by the radar, the nav map, the target monitor
     // and the per-frame lock keeper so every view agrees on where a lock dies.
     lockTrackedRange(ship) {
-        if (ship.dark)
-            return VISUAL_LOCK_RANGE;
-        return Math.max(this.playerStats().radarRange * 1.45, VISUAL_LOCK_RANGE);
+        const normal=ship.dark ? VISUAL_LOCK_RANGE : Math.max(this.playerStats().radarRange * 1.45, VISUAL_LOCK_RANGE);
+        return dockSensorRange(dockLight(this,ship.position),normal);
     }
     shipTracksPlayer(ship) {
         return Boolean(this.arena?.observer || !ship.playerTrackOccluded && (ship.playerAwareness ?? 0) >= SENSOR_TRACK_THRESHOLD);
@@ -13613,7 +13636,7 @@ export class GameSession {
         const shipPos = this.tmpRadarPos.set(ship.position[0], ship.position[1], ship.position[2]);
         const distance = player.distanceTo(shipPos);
         if (locked) range = this.lockTrackedRange(ship);
-        else range ??= Math.min(this.playerStats().radarRange, this.lockTrackedRange(ship));
+        else range = dockSensorRange(dockLight(this,shipPos),range ?? Math.min(this.playerStats().radarRange, this.lockTrackedRange(ship)));
         if (distance > range)
             return false;
         if (locked)
@@ -13909,6 +13932,10 @@ export class GameSession {
             const obstacles=[...this.crucible.obstacles,...derelicts];
             this.addSalvageObstacles(obstacles,instanceId);
             return obstacles;
+        }
+        if (instanceId === DRYDOCK) {
+            this.drydock ??= createDockState(LOCATIONS[DRYDOCK].position);
+            return [...this.drydock.obstacles,...derelicts];
         }
         const regionalField = this.regionalFields?.get(instanceId) ?? this.regionalFields?.get(LOCATIONS[instanceId]?.anchorId);
         if (regionalField)
@@ -14307,7 +14334,9 @@ export class GameSession {
         const shardbelt = this.activeInstanceId === 'shardbelt';
         const mourning = this.activeInstanceId === 'mourning-line';
         const paleRings = this.activeInstanceId === 'pale-rings';
-        const nodes = this.activeInstanceId===CRUCIBLE ? (this.crucibleStaticNodes ??= []) : shardbelt ? this.asteroids : mourning ? this.graveyard : paleRings ? this.regionalFields?.get('pale-rings') : undefined;
+        const drydock = this.activeInstanceId === DRYDOCK;
+        if (drydock) this.drydock ??= createDockState(LOCATIONS[DRYDOCK].position);
+        const nodes = this.activeInstanceId===CRUCIBLE ? (this.crucibleStaticNodes ??= []) : drydock ? this.drydock.obstacles : shardbelt ? this.asteroids : mourning ? this.graveyard : paleRings ? this.regionalFields?.get('pale-rings') : undefined;
         const wreckNodes = mourning ? this.wreckNodes : undefined;
         const drift = this.fieldGridDrift;
         if (sameField && drift && drift.nodes === nodes && drift.count === nodes.length
@@ -14324,7 +14353,7 @@ export class GameSession {
         const canRefresh = nodes && this.activeFieldObstacles === GameSession.prototype.activeFieldObstacles;
         this.fieldGridDrift = canRefresh ? {
             nodes, count: nodes.length, wreckNodes, wreckCount: wreckNodes?.length, size, systemId,
-            makeObstacle: shardbelt || paleRings ? this.asteroidFieldObstacle : this.graveyardPieceObstacle,
+            makeObstacle: drydock ? node => node : shardbelt || paleRings ? this.asteroidFieldObstacle : this.graveyardPieceObstacle,
             entries: [], maxReach: 0,
         } : null;
         // activeFieldObstacles emits the field's collidable pieces first,
@@ -14856,7 +14885,9 @@ export class GameSession {
                 return;
             }
             if (obstacle.box) {
-                const hit = segmentBoxHit(start, end, obstacle);
+                const from = sweepCover && obstacle.deltaZ ? (this.dockSweepStart ??= new THREE.Vector3()).copy(start) : start;
+                if (from !== start) from.z += obstacle.deltaZ;
+                const hit = segmentBoxHit(from, end, obstacle);
                 if (hit !== undefined && (best === undefined || hit < best)) {
                     best = hit;
                     bestObstacle = obstacle;
@@ -16566,7 +16597,7 @@ export class GameSession {
         const showMonitorStatus = this.save.world.time < this.monitorStatusUntil
             && !(hudTarget?.signalMark && this.monitorStatusTone === 'signal');
         const cargo = cargoMass(this.save.player);
-        const signatureRange = this.playerPhysicalSignatureRange();
+        const signatureRange = dockSensorRange(dockLight(this,this.save.player.position),this.playerPhysicalSignatureRange());
         const driveDestination = !this.autopilot && this.hyperdriveFx === 'none' ? this.hyperdriveDestination() : undefined;
         return {
             cmStatus: stats.decoyChance ? (this.save.player.countermeasureCooldown>COUNTERMEASURE_COOLDOWN-1 ? 'flares' : Math.ceil(this.save.player.countermeasureCooldown||0)) : undefined,
@@ -16702,7 +16733,7 @@ export class GameSession {
             // before it is stable enough to lock or identify.
             const shipPos = vec(ship.position);
             const distance = player.distanceTo(shipPos);
-            const occluded = this.lineBlocked(player, shipPos);
+            const occluded = dockConceals(this,shipPos,player) || this.lineBlocked(player, shipPos);
             const awareness = ship.playerSensorAwareness ?? 0;
             const seen = !occluded && awareness >= SENSOR_CONTACT_THRESHOLD;
             const selected = ship.id === this.save.player.currentTargetId;
@@ -16731,7 +16762,7 @@ export class GameSession {
             const subtitle = faint
                 ? t('FAINT SENSOR RETURN')
                 : `${identified ? this.shipRoleLabel(ship) : t('UNKNOWN VESSEL')} · ${identified ? (ship.hostile ? t('HOSTILE') : t(FACTION_LABEL(ship.faction))) : t('NO ID')}${ghost ? ` · ${t('CONTACT LOST')}` : ''}${distressActive ? ` · ${t('DISTRESS CALL')}` : ''}`;
-            const contact = buildContact('ship', ship.id, name, subtitle, ghost ? (ship.lastSeenPosition ?? ship.position) : ship.position, shipRange, ship.hostile, false, ghost);
+            const contact = buildContact('ship', ship.id, name, subtitle, ghost ? (ship.lastSeenPosition ?? ship.position) : ship.position, dockSensorRange(dockLight(this,ship.position),shipRange), ship.hostile, false, ghost);
             if (contact) {
                 contact.ghost = ghost;
                 contact.faint = faint;
@@ -16934,7 +16965,7 @@ export class GameSession {
             const relative = this.tmpRadarRel.fromArray(position, offset).sub(player).applyQuaternion(inverse);
             const distance = Math.hypot(relative.x, relative.z) - surfaceOffset;
             const navigation=type==='signal'||(type==='location'||type==='wreck')&&selected;
-            if (!ghost && distance > range * 1.45&&!navigation)
+            if (!ghost && distance > (type==='hostile'||type==='friendly'||type==='neutral' ? dockSensorRange(dockLight(this,position),range*1.45) : range*1.45) && !navigation)
                 return;
             // Lost contacts are last-known traces: only draw them within a
             // generous window around the horizon so a ship that fled far doesn't
@@ -16978,6 +17009,7 @@ export class GameSession {
             // An unresolved return cannot be seen, and a tracked lock survives
             // occlusion. Only a resolved, untracked contact needs a terrain ray.
             const seen = awareness >= SENSOR_CONTACT_THRESHOLD && !tracked
+                && !dockConceals(this,this.tmpRadarPos.fromArray(ship.position),player)
                 && !this.lineBlocked(player, this.tmpRadarPos.fromArray(ship.position));
             const type = ship.hostile ? 'hostile' : ship.role === 'patrol' ? 'friendly' : 'neutral';
             if (seen || tracked) {
@@ -17140,6 +17172,7 @@ export class GameSession {
         return contacts;
     }
     zoneLabel(zone) {
+        if (this.activeInstanceId === DRYDOCK) return t('TWINLIFT / CONSTRUCTION BERTH');
         if (zone === 'asteroid-field')
             return t('SHATTERED CROWN / COLLISION HAZARD');
         if (zone === 'graveyard')

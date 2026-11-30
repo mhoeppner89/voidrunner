@@ -1,3 +1,4 @@
+import {dockConceals} from '../locations/drydockLayout.js';
 import { Matrix4, Quaternion, Vector3 } from 'three';
 import { aceManeuver, maneuverBank, maneuverHeading, maneuverSpeed } from '../aceManeuvers.js';
 import { selectCombatFocus } from '../combatAwareness.js';
@@ -68,6 +69,7 @@ export class MatchBotEnvironment {
     activeDockObstacle() { return undefined; }
     get largeSteeringObstacles() { return this.scene.largeSteeringObstacles; }
     get obstacleQueryStamp() { return this.scene.obstacleQueryStamp; }
+    get drydock() { return this.scene.drydock; }
     get fieldRoadmap() { return this.scene.fieldRoadmap; }
     set fieldRoadmap(map) { this.scene.fieldRoadmap = map; }
     forEachObstacleInBox(...args) { return this.scene.forEachObstacleInBox(...args); }
@@ -140,7 +142,7 @@ export class MatchBot {
             end.fromArray(other.position);
             const distance = position.distanceTo(end);
             const cost = distance - (other === current ? 150 : 0) - (other.id === actor.combatThreatId && time < actor.combatThreatUntil ? 100 : 0);
-            if (cost >= best || env.lineBlocked(position, end, actor.id)) continue;
+            if (cost >= best || dockConceals(env,end,position) || env.lineBlocked(position, end, actor.id)) continue;
             target = other;
             best = cost;
         }
@@ -149,7 +151,7 @@ export class MatchBot {
         if (target) {
             selectCombatFocus(env, actor);
             const focus = env.ships.find(other => other.id === actor.targetId && other.hull > 0);
-            this.target = focus && (focus === target || !env.lineBlocked(position, end.fromArray(focus.position), actor.id)) ? focus : target;
+            this.target = focus && (focus === target || !dockConceals(env,focus.position,actor.position) && !env.lineBlocked(position, end.fromArray(focus.position), actor.id)) ? focus : target;
             actor.targetId = this.target.id;
             if (this.target !== current) this.clearTactic(env);
             this.lastSeen.fromArray(this.target.position);

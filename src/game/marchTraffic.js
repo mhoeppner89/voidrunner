@@ -1,4 +1,6 @@
 import { Quaternion, Vector3 } from 'three';
+import {DRYDOCK} from './locations/drydockLayout.js';
+import {rebasePatrolTask} from './shipAI.js';
 import { LOCATIONS } from './data.js';
 import { deliverCargo } from './economy.js';
 import { getRoute, SYSTEMS } from './galaxy.js';
@@ -204,7 +206,9 @@ export function sailingApproach(call) {
     const target = berth.gate ?? berth.position;
     const range = watch ? 180 : incoming ? 480 + hull.length : gate ? 220 : berth.gate ? 0 : 24;
     const exit = offset(target,berth.outward,watch ? 1500 : 2600);
-    const patrolStart = watch && offset(target,unit([berth.outward[2],.15,-berth.outward[0]]),850);
+    const patrolStart = watch && (id === 'keelworks-twinlift-drydock'
+        ? offset(LOCATIONS['keelworks:battleship-berth'].position,[0,1,0],650)
+        : offset(target,unit([berth.outward[2],.15,-berth.outward[0]]),850));
     return {target, range, exit, patrolStart, visitSeconds:Math.min(135,call.period*.65)};
 }
 
@@ -308,6 +312,21 @@ export function stageMarchTraffic(session) {
         .map(ship=>ship.schedule.slot));
     let patrols = active.filter(ship=>ship.schedule.patrol).length, civilians = active.length-patrols;
     let capital = session.ships.some(ship=>ship.capitalClass && ship.hull>0);
+    // A commissioned Tacita watches the construction berth from above and
+    // outside the gantries. Its fixed traffic record retains damage or loss.
+    if (!capital && !session.arena && session.activeInstanceId===DRYDOCK) {
+        const [x,y,z]=LOCATIONS[DRYDOCK].position;
+        const anchor=[x+1060,y+520,z-650];
+        const fromStarboard=player.position[0]<anchor[0];
+        const position=[anchor[0]+(fromStarboard?320:-320),anchor[1],anchor[2]];
+        const picket=session.spawnTrafficCapital('picket',position,{key:'keelworks:twinlift-watch',departure:0});
+        if(picket){
+            picket.patrolAnchor=anchor;
+            picket.patrolRadiusMin=210;picket.patrolRadiusMax=355;picket.patrolVertical=45;
+            rebasePatrolTask(picket,session,'keelworks-twinlift-drydock');
+            capital=true;patrols++;
+        }
+    }
     const due = [];
     for (const call of state.calls) {
         if (!call.berth || occupied.has(call.slot)) continue;

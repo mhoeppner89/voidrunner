@@ -136,10 +136,10 @@ export const RUN_ACTS=[
     group(capital('skidbladnir','veteran'))],{objective:{kind:'destroy',label:'Destroy carrier',done:'Carrier destroyed',failed:'Carrier escaped',clearLaunches:true},launch:{...SKIDBLADNIR_LAUNCH,fighter:veteran(SKIDBLADNIR_LAUNCH.fighter)}}),
  ]},
  {id:'concord',name:'Concord Frontier Fleet',faction:'concord',waves:[
-  level("Show of force","verge-lanes","A Mercury ace leads the first patrol onto the lanes.",[
-    group(ace('talon',1),veteran('blade',1),fleetGuard('vanguard')),
+  level("Show of force","twinlift-drydock","A Mercury ace leads the patrol out of the open stern. Watch above the cranes.",[
+    group(ace('talon',1),veteran('blade',1,{guns:gunBank('blade','pulse-cannon'),screenWing:true}),fleetGuard('vanguard')),
     group(veteran('talon'),fleetGuard('vanguard')),
-    group(batteryAce('vanguard'),fleetGuard('talon'),veteran('blade'))]),
+    group(batteryAce('vanguard'),fleetGuard('talon'),veteran('blade',0,{guns:gunBank('blade','pulse-cannon'),screenWing:true}))]),
   level("Victoria dance","mourning-carrier","Victoria fighters take turns covering the carrier deck.",[
     group(ace('blade',2),interceptor('vanguard')),
     group(veteran('blade',1),veteran('legionary',0,{screenWing:true})),

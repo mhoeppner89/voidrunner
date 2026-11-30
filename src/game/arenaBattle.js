@@ -295,7 +295,8 @@ function formationEntry(session,anchor,index,spec,capitals,obstacles){
         }
         return true;
     };
-    if(index){
+    if (anchor.slots?.[index]) origin.fromArray(anchor.slots[index]);
+    else if(index){
         const angle=(index-1)*Math.PI*2/3;
         origin.add(point.set(Math.cos(angle)*58,Math.sin(angle)*58,10*index).applyQuaternion(rotation));
     }

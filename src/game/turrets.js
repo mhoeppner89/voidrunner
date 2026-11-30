@@ -2,6 +2,7 @@ import {segmentShipColliderHit} from './shipCollision.js';
 import {modifiedWeapon} from './equipmentCatalog.js';
 import {FLEET_TURRET_CLEARANCE} from './fleetTurretClearance.js';
 import {FRIGATE_CLEARANCE} from './frigateMounts.js';
+import {dockConceals} from './locations/drydockLayout.js';
 import { combatTargetEligible, tracksActivePlayer } from './combatTargeting.js';
 import { disruptionFactor } from './weaponDamage.js';
 import * as THREE from 'three';
@@ -78,11 +79,11 @@ function selectedHostile(session,actor,ownerId,player) {
     const targetId=player ? (selected?.kind==='ship' ? selected.id : undefined) : actor.targetId;
     if(!targetId)return;
     if (!player && targetId === 'player') {
-        if (actor.capitalShieldCapacity && !tracksActivePlayer(session, actor)) return;
+        if (dockConceals(session,session.save.player.position,actor.position) || actor.capitalShieldCapacity && !tracksActivePlayer(session, actor)) return;
         return actor.hostile && session.save.player.hull > 0 ? session.save.player : undefined;
     }
     for(const ship of session.ships){
-        if(ship.id!==targetId || !combatTargetEligible(ship))continue;
+        if(ship.id!==targetId || !combatTargetEligible(ship) || dockConceals(session,ship.position,actor.position))continue;
         if(player)return ship.hostile ? ship : undefined;
         const probe=actor.turretTargetProbe??={ownerId};
         probe.faction=actor.faction;probe.targetId=targetId;

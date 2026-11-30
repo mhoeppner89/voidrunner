@@ -4,6 +4,8 @@ import { LOCATIONS } from './data.js';
 import { SHARDBELT_PASSAGES } from './asteroidRoutes.js';
 import { GRAVEYARD_MODEL_WRECKS } from './graveyardLayout.js';
 
+import { DRYDOCK, dockPortals, inCover } from './locations/drydockLayout.js';
+
 // Field roadmap: pathfinding for combat pilots through terrain.
 //
 // The combat steering (fieldCombatSteering) is local: it sees ~500 km ahead
@@ -59,6 +61,7 @@ function portalPoints(instanceId) {
             [main.at(-1),...east,main[3],...main.slice(0,3).reverse()],galleryBypass];
         return chains.map(chain=>chain.map(point=>point.map((n,i)=>n+origin[i])));
     }
+    if (instanceId === DRYDOCK) return dockPortals(LOCATIONS[instanceId].position);
     if (instanceId === 'shardbelt') {
         const origin = LOCATIONS.shardbelt.position;
         return SHARDBELT_PASSAGES.map((passage) => passage.points.map((p) => [p[0] + origin[0], p[1] + origin[1], p[2] + origin[2]]));
@@ -313,7 +316,7 @@ export function planCombatRoute(session, ship, start, target, engage, tactic, pr
         map.closed[i] = q; expansions += 1;
         node(i, s.a);
         if (tactic === 'cover') {
-            if (session.lineBlocked(s.a, target, ship.id)) { goal = i; break; }
+            if (inCover(session,s.a,target,ship.id)) { goal = i; break; }
         } else if (s.a.distanceTo(target) <= engage && !session.lineBlocked(s.a, target, ship?.id)) {
             // The pressure axis points from the target to the bait. Require
             // at least a 90-degree split, reached by going around terrain.
