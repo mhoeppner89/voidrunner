@@ -88,6 +88,23 @@ test('flight depth keeps neighbouring panels distinct three kilometres out',()=>
  assert.equal(view.projectToScreen([0,0,3000]).behind,true);
  view.pixelSceneTarget.dispose();view.pixelResolveMaterial.dispose();view.pixelQuad.geometry.dispose();
 });
+test('flight marker bearings and touch rays agree in either depth convention',()=>{
+ for(const reversed of [false,true]){
+  const view=Object.create(SpaceRenderer.prototype),camera=new THREE.PerspectiveCamera(75,1,.08,2000000);
+  camera._reversedDepth=reversed;camera.updateProjectionMatrix();
+  camera.position.set(10,-5,3);camera.rotateY(.3);camera.updateMatrixWorld();
+  Object.assign(view,{camera,viewportWidth:200,viewportHeight:200,tmpPosition:new THREE.Vector3()});
+  for(const [z,visible,behind] of [[-100,true,false],[-1e7,false,false],[-.01,false,false],[100,false,true]]){
+   const world=camera.localToWorld(new THREE.Vector3(0,0,z));
+   const screen=view.projectToScreen(world);
+   assert.equal(screen.visible,visible);assert.equal(screen.behind,behind);
+  }
+  const cursor=new THREE.Vector2(.43,-.27),ray=new THREE.Raycaster();
+  ray.setFromCamera(cursor,camera);
+  const out=view.projectToScreen(ray.ray.at(175,new THREE.Vector3()));
+  assert.ok(Math.abs(out.x-143)<1e-8 && Math.abs(out.y-127)<1e-8 && out.visible);
+ }
+});
 test('painted pixel textures keep close pixels but blend between distant mip levels',()=>{
  const r=Object.create(SpaceRenderer.prototype);r.pixelTextures=new Set();r.renderer={capabilities:{getMaxAnisotropy:()=>16}};
  const texture=r.configurePixelTexture(new THREE.Texture());assert.equal(texture.magFilter,THREE.NearestFilter);assert.equal(texture.minFilter,THREE.LinearMipmapLinearFilter);assert.equal(texture.anisotropy,4);assert.ok(texture.generateMipmaps);texture.dispose();

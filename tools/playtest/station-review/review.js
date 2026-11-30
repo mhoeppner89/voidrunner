@@ -18,7 +18,19 @@ const detailViews={
  nacre:[[0,9,0],[-38,-9,0]],shepherd:[[-10,32,-8],[10,32,-8]],haven:[[0,16,0],[0,-7,-25]],'league-yard':[[0,16,-57],[0,7,0]],cinderfall:[[0,23,0],[25,-8,-8]]
 };
 const params=new URLSearchParams(location.search),select=document.querySelector('#station');for(const id of Object.keys(STATION_DOCKS))select.add(new Option(LOCATIONS[careerPortId(id)].name,id));select.value=params.get('station')??'helix';if(['overview','concourse','terminal','habitat','engineering','underside','rear'].includes(params.get('view')))view=params.get('view');reference=params.get('reference')==='1';document.querySelector('#reference').hidden=!reference;document.querySelector('#artwork').setAttribute('aria-pressed',reference);
-function updateUrl(){const next=`?${params}`;if(location.search!==next)history.replaceState(null,'',next);}
+let urlTimer, lastUrlWrite=-Infinity;
+function updateUrl(){
+ // Keep share links current when a reviewer steps rapidly through views.
+ // WebKit rate-limits history changes, so coalesce a burst into its last URL.
+ if(urlTimer)return;
+ const write=()=>{
+  urlTimer=undefined;
+  const next=`?${params}`;
+  if(location.search!==next){history.replaceState(null,'',next);lastUrlWrite=performance.now();}
+ };
+ const delay=500-(performance.now()-lastUrlWrite);
+ if(delay>0)urlTimer=setTimeout(write,delay);else write();
+}
 function orbit(){const range=distance/(['overview','underside','rear'].includes(view)?Math.min(1,camera.aspect):1);camera.position.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)).multiplyScalar(range).add(target);camera.lookAt(target);camera.updateMatrixWorld();render();}
 function setView(name,saveUrl=true){view=name;if(saveUrl){params.set('view',name);updateUrl();}camera.fov=name==='concourse'?65:45;camera.updateProjectionMatrix();const id=select.value,helix=id==='helix',s=100/STATION_DOCKS[id].radius;
  if(name==='overview'){target.set(0,0,0);distance=275;yaw=.7;pitch=.3;}

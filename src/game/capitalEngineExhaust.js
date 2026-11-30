@@ -1,3 +1,4 @@
+import {createFlightEffectMaterial} from './flightDepth.js';
 import * as THREE from 'three';
 import {CAPITAL_HULLS} from './capitalHulls.js';
 import {CRUISER_MOUNTS} from './cruiserModelData.js';
@@ -32,7 +33,7 @@ void main(){
  gl_FragColor=vec4(color,alpha*uOutput);
  #include <colorspace_fragment>
 }`;
-function shader(jet,phase,innerRadius=0){return new THREE.ShaderMaterial({vertexShader,fragmentShader,uniforms:{uTime:{value:phase},uOutput:{value:1},uDrive:{value:.35},uJet:{value:jet},uInnerRadius:{value:innerRadius}},transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4,toneMapped:false});}
+function shader(jet,phase,innerRadius=0){return createFlightEffectMaterial({vertexShader,fragmentShader,uniforms:{uTime:{value:phase},uOutput:{value:1},uDrive:{value:.35},uJet:{value:jet},uInnerRadius:{value:innerRadius}},transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4,toneMapped:false});}
 function renderOnly(o){o.raycast=()=>{};return o;}
 export function capitalExhaustLayout(variant){
  if(variant==='concord-battleship')return BATTLESHIP_ENGINE_GLOWS;

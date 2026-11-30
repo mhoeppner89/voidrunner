@@ -1,3 +1,4 @@
+import {createFlightEffectMaterial} from './flightDepth.js';
 // Laser FX (visual gauntlet overhaul) — bolts, muzzle flashes, impacts.
 //
 // Why this exists: at Voidrunner's world scale one internal-resolution pixel
@@ -292,7 +293,7 @@ export class LaserFx {
         g.setAttribute('position',new THREE.Float32BufferAttribute([-1,-1,0,1,-1,0,1,1,0,-1,1,0],3));
         g.setAttribute('lane',new THREE.InstancedBufferAttribute(Float32Array.from({length:count},(_,i)=>i/count),1));
         g.instanceCount=count;
-        const mat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,
+        const mat=createFlightEffectMaterial({transparent:true,depthWrite:false,
             uniforms:{age:{value:0},smoke:{value:this.cloudTexture('smoke')}},
             vertexShader:`attribute float lane; uniform float age; varying vec2 puffUV; varying float opacity;
                 void main(){float t=fract(age/.55+lane); float size=.55+2.8*t;

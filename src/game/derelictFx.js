@@ -1,3 +1,4 @@
+import {createFlightEffectMaterial} from './flightDepth.js';
 import * as THREE from 'three';
 import {prepareSurfaceMeshIndex} from './surfaceMeshCandidates.js';
 import {prepareMeshQueryIndex} from './meshQueries.js';
@@ -63,7 +64,7 @@ function createVentPlume(root,anchors,name,sparks=false){
         flames[i]=particle>=6?2:particle===0?1:0;
     }
     geometry.setAttribute('origin',new THREE.InstancedBufferAttribute(origins,3));geometry.setAttribute('direction',new THREE.InstancedBufferAttribute(directions,3));geometry.setAttribute('phase',new THREE.InstancedBufferAttribute(phases,1));geometry.setAttribute('flame',new THREE.InstancedBufferAttribute(flames,1));geometry.instanceCount=count;
-    const time={value:0},material=new THREE.ShaderMaterial({uniforms:{time},transparent:true,depthWrite:false,
+    const time={value:0},material=createFlightEffectMaterial({uniforms:{time},transparent:true,depthWrite:false,
         vertexShader:`attribute vec3 origin;attribute vec3 direction;attribute float phase;attribute float flame;uniform float time;varying vec2 puffUv;varying float age;varying float seed;
         void main(){age=mix(mod(time+phase,3.),.12+.035*sin(time*11.+phase*7.),flame);seed=phase;puffUv=position.xy;
             vec3 centre=origin+direction*age*(3.+phase*.4);centre+=vec3(sin(phase*4.+age),cos(phase*3.+age*.7),sin(age*.9))*age*.65;

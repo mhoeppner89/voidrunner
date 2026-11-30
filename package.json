@@ -59,7 +59,7 @@
     "test:browser:race-contact": "node tools/playtest/race-session.mjs && node tests/browser/race-contact.mjs",
     "test:browser:race-hulls": "node tools/playtest/race-session.mjs && node tests/browser/race-hulls.mjs",
     "balance:racing": "node --import ./tests/helpers/offline-imports.mjs tools/balance/racing-hulls.mjs",
-    "test:browser:station-surfaces": "node tools/playtest/station-review.mjs && node tests/browser/station-surfaces.mjs",
+    "test:browser:station-surfaces": "node tools/playtest/station-review.mjs && node tests/browser/station-surfaces.mjs && node tests/browser/flight-depth.mjs",
     "test:browser:survey": "node tests/browser/tutorial-survey.mjs",
     "test:browser:tutorial-refuel-marker": "node tests/browser/tutorial-refuel-marker.mjs",
     "test:browser:carrier-hiding": "node tests/browser/carrier-hiding.mjs",

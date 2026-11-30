@@ -169,11 +169,7 @@ function announce(session,warning,elapsed) {
     }
     const point=warning.entry.position;
     if(!session.renderer.camera)return;
-    const vector=(session.runMarkerVector??=new THREE.Vector3()).fromArray(point).project(session.renderer.camera);
-    const projection=warning.projection??={visible:true};
-    projection.x=(vector.x+1)*session.renderer.viewportWidth/2;
-    projection.y=(1-vector.y)*session.renderer.viewportHeight/2;
-    projection.behind=session.renderer.camera.reversedDepth ? vector.z<0 : vector.z>1;
+    const projection=session.renderer.projectToScreen(point,warning.projection??={});
     const marker=warning.marker??={};
     const edge=session.targetEdge(projection,false,marker);
     if(!edge){marker.x=projection.x;marker.y=projection.y;}

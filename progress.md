@@ -2416,3 +2416,5 @@ Follow-up: career station surfaces flickered during approach.
 - Captured all 80 stations across 49 systems at 300, 1,000 and 3,000 units. The old flight depth buffer merged antenna panels, landing deck details and hull trim. The shared cargo shell also overlapped its steel caps.
 - Flight uses floating-point reversed depth with clip control and logarithmic depth on other WebGL2 devices. Recessed the shared painted cargo geometry. The camera still covers the original flight distances.
 - The 3,000-unit median changed-pixel rate fell from 5.63% to 0.026%. Per-station results and the three worst before/after strips are in output/station-flicker/. The diagnostic is tools/playtest/probes/station-flicker.mjs.
+
+The mobile depth review moved polygon offset handling into the flight context and kept the Three.js vendor files upstream. Flight effects retain logarithmic depth when cloned or customized. HUD markers use camera-space distance for front/behind and clipping. See [Flight depth](docs/flight-depth.md) for shader coverage and mobile measurements.

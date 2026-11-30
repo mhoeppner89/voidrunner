@@ -9,10 +9,20 @@ export function createFlightRenderer(powerPreference, {canvas = document.createE
     });
     if (!context) throw Error('WebGL2 is unavailable for flight.');
     const reversedDepthBuffer = Boolean(context.getExtension('EXT_clip_control'));
-    if (!reversedDepthBuffer) installLogarithmicEffectDepth();
     const renderer = new THREE.WebGLRenderer({canvas, context, reversedDepthBuffer,
         logarithmicDepthBuffer:!reversedDepthBuffer});
     if (reversedDepthBuffer) {
+        // Three r179 sends the authored polygon offset directly to GL. Reverse
+        // its sign in the flight context only. Cached GL state keeps this off
+        // the per-draw path, and dock/preview contexts retain the authored sign.
+        const polygonOffset = WebGL2RenderingContext.prototype.polygonOffset;
+        context.polygonOffset = (factor, units) => renderer.state.buffers.depth.getReversed()
+            ? polygonOffset.call(context, -factor, -units)
+            : polygonOffset.call(context, factor, units);
+        // Within a material batch, draw the nearest opaque surface first so
+        // later fragments can fail the hardware depth test before shading.
+        renderer.setOpaqueSort((a,b) => a.groupOrder-b.groupOrder
+            || a.renderOrder-b.renderOrder || a.material.id-b.material.id || b.z-a.z || a.id-b.id);
         // Transparent panes still draw farthest first when Z decreases with distance.
         renderer.setTransparentSort((a,b) => a.groupOrder-b.groupOrder
             || a.renderOrder-b.renderOrder || a.z-b.z || a.id-b.id);
@@ -20,29 +30,27 @@ export function createFlightRenderer(powerPreference, {canvas = document.createE
     return renderer;
 }
 
-let installed = false;
-function installLogarithmicEffectDepth() {
-    if (installed) return;
-    installed = true;
-    const compile = THREE.ShaderMaterial.prototype.onBeforeCompile;
-    THREE.ShaderMaterial.prototype.onBeforeCompile = function(shader, renderer) {
-        compile.call(this, shader, renderer);
-        if (!renderer?.capabilities.logarithmicDepthBuffer || (!this.depthTest && !this.depthWrite)) return;
-        // Built-in materials include Three's depth chunks already. Custom
-        // effects supply their own main(), sometimes with early returns.
-        if (shader.vertexShader.includes('logdepthbuf_vertex')) return;
-        shader.vertexShader = '#include <logdepthbuf_pars_vertex>\n' +
-            shader.vertexShader.replace(/void\s+main\s*\(/, 'void flightVertex(') + `
-            void main() {
-                flightVertex();
-                vFragDepth = 1.0 + gl_Position.w;
-                vIsPerspective = float(projectionMatrix[2][3] == -1.0);
-            }`;
-        shader.fragmentShader = '#include <logdepthbuf_pars_fragment>\n' +
-            shader.fragmentShader.replace(/void\s+main\s*\(/, 'void flightFragment(') + `
-            void main() {
-                flightFragment();
-                #include <logdepthbuf_fragment>
-            }`;
-    };
+// Put the depth operation in the shader source so material clones and custom
+// onBeforeCompile hooks keep it. The hardware path compiles the original main.
+export function createFlightEffectMaterial(options) {
+    const material = new THREE.ShaderMaterial(options);
+    const renameMain = '#ifdef USE_LOGDEPTHBUF\n#define main flightEffectMain\n#endif\n';
+    material.vertexShader = '#include <logdepthbuf_pars_vertex>\n' + renameMain + material.vertexShader + `
+#ifdef USE_LOGDEPTHBUF
+#undef main
+void main() {
+    flightEffectMain();
+    vFragDepth = 1.0 + gl_Position.w;
+    vIsPerspective = float(projectionMatrix[2][3] == -1.0);
+}
+#endif`;
+    material.fragmentShader = '#include <logdepthbuf_pars_fragment>\n' + renameMain + material.fragmentShader + `
+#ifdef USE_LOGDEPTHBUF
+#undef main
+void main() {
+    flightEffectMain();
+    #include <logdepthbuf_fragment>
+}
+#endif`;
+    return material;
 }

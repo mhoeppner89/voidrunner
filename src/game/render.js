@@ -3,7 +3,7 @@ import { CIVILIAN_FLIGHT_MODELS } from './civilianFlightModels.js';
 import { shieldBypassFor } from './weaponDamage.js';
 import {systemStarProfile,companionSunPosition,SPACE_EXPOSURE,applySpaceLighting,createSpaceEnvironment} from './spaceLighting.js';
 import {stabilizeMaterialNormals} from './materialNormals.js';
-import {createFlightRenderer} from './flightDepth.js';
+import {createFlightRenderer, createFlightEffectMaterial} from './flightDepth.js';
 import {createPixelResolveMaterial,createPixelSceneTarget,pixelTargetSamples,bindPixelResolve,FINITE_COLOUR_GLSL} from './pixelResolve.js';
 import {pixelRenderSize} from './retroDisplay.js';
 import { createAsteroidTerrain } from './asteroidTerrain.js';
@@ -2259,7 +2259,7 @@ export class SpaceRenderer {
     // a gradient; the far-side limb glow (the atmosphere seen around the
     // planet from a distance) is untouched.
     createAtmosphereMaterial(atmosphere, shellRadius, intensity, scatterBoost, sunMod, center) {
-        const material = new THREE.ShaderMaterial({
+        const material = createFlightEffectMaterial({
             uniforms: {
                 uColor: { value: new THREE.Color(atmosphere) },
                 uSunDirection: { value: this.sunDirection.clone().normalize() },
@@ -2503,7 +2503,7 @@ export class SpaceRenderer {
         // a soft planet shadow across the anti-sun side of the plane, and
         // sun-facing brightening. All per-fragment math, zero textures updated.
         // `ringNormal` is the mesh's true plane normal (from its quaternion).
-        return new THREE.ShaderMaterial({
+        return createFlightEffectMaterial({
             uniforms: {
                 uRingMap: { value: this.createRingTexture() },
                 uSunDirection: { value: this.sunDirection.clone().normalize() },
@@ -3953,7 +3953,7 @@ export class SpaceRenderer {
         for (const material of ownedMaterials) if(!material.userData?.shared)material.dispose();
     }
     createPicketShell(){
-        const material=new THREE.ShaderMaterial({
+        const material=createFlightEffectMaterial({
             uniforms:{time:{value:0},strength:{value:1}},
             vertexShader:`varying float edge; varying vec3 local;
                 void main(){vec4 p=modelViewMatrix*vec4(position,1.);local=normal;
@@ -6017,7 +6017,7 @@ export class SpaceRenderer {
             } else {
                 this.shieldFieldGeometry ??= new THREE.SphereGeometry(1, 20, 12);
                 this.shieldFieldGeometry.userData.shared = true;
-                field = new THREE.Mesh(this.shieldFieldGeometry, new THREE.ShaderMaterial({
+                field = new THREE.Mesh(this.shieldFieldGeometry, createFlightEffectMaterial({
                     uniforms: {fade: {value: 1}, interior: {value: 0},
                         hits: {value: Array.from({length:4},()=>new THREE.Vector3(0,0,1))},
                         ages: {value: [1,1,1,1]}},
@@ -7266,13 +7266,18 @@ export class SpaceRenderer {
         // an array returns undefined coordinates and makes every live ship
         // marker disappear (NaN transforms), most visibly on pirates.
         const vector = position?.isVector3
-            ? this.tmpPosition.copy(position).project(this.camera)
-            : tupleToVector(position, this.tmpPosition).project(this.camera);
-        const behind = this.camera.reversedDepth ? vector.z < 0 : vector.z > 1;
+            ? this.tmpPosition.copy(position)
+            : tupleToVector(position, this.tmpPosition);
+        vector.applyMatrix4(this.camera.matrixWorldInverse);
+        const distance = -vector.z;
+        // At the eye plane perspective division is undefined. A finite
+        // bearing lets the HUD place the edge arrow on the correct side.
+        if (distance === 0) vector.z = Number.EPSILON;
+        vector.applyMatrix4(this.camera.projectionMatrix);
         out.x = (vector.x * .5 + .5) * this.viewportWidth;
         out.y = (.5 - vector.y * .5) * this.viewportHeight;
-        out.visible = vector.z >= (this.camera.reversedDepth ? 0 : -1) && vector.z <= 1 && Math.abs(vector.x) <= 1.2 && Math.abs(vector.y) <= 1.2;
-        out.behind = behind;
+        out.visible = distance >= this.camera.near && distance <= this.camera.far && Math.abs(vector.x) <= 1.2 && Math.abs(vector.y) <= 1.2;
+        out.behind = distance <= 0;
         return out;
     }
     projectTargetToScreen(kind, id, fallbackPosition, mount) {

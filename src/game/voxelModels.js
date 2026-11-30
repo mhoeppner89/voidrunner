@@ -1,3 +1,4 @@
+import {createFlightEffectMaterial} from './flightDepth.js';
 import { stationFallbackData } from './stationFallbackData.js';
 import * as THREE from 'three';
 import { SHIPS } from './data.js';
@@ -703,7 +704,7 @@ const createVoxelMeshes = (hullGeometry, glowGeometry, unit, palette, roughness,
     // neon accent alone reads flat.
     const sunColor = new THREE.Color(0xffb070);
     const shadowColor = new THREE.Color(0x4d6fa0);
-    const rimMaterial = new THREE.ShaderMaterial({
+    const rimMaterial = createFlightEffectMaterial({
         uniforms: {
             uColor: { value: new THREE.Color(palette.accent ?? palette.engine ?? 0x6ad9f1) },
             uSun: { value: sunColor },
