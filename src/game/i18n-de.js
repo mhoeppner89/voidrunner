@@ -4194,7 +4194,7 @@ export const DE_CATALOG = {
     "licensed cold-chain empties": "Zugelassenes Kühlkettenleergut",
     "coastal packing": "Verpackungen für Küstenfracht",
     "empty reserve tanks": "Leere Reservetanks",
-    "We have {cargo} for {port}.": "Wir haben {cargo} für {port} an Bord.",
+    "We have {cargo} for {port}.": "Wir bringen die Sendung „{cargo}“ nach {port}.",
     "The frontier has changed. Your old career has ended. Start a new one.": "Das Grenzgebiet hat sich verändert. Deine alte Karriere ist beendet. Beginne eine neue.",
     "Patrol {site}": "Patrouille bei {site}",
     "SURVEY": "ERKUNDUNG",

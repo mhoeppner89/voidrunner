@@ -22,6 +22,7 @@ test('bars retain only the story cast and quest-driven visits',async()=>{
     const cast = Object.values(LOCATIONS).flatMap(location => (location.people ?? []).map(person => [location.id,person]));
     assert.deepEqual(cast.filter(([id])=>id==='helix').map(([,p])=>p.id),['mara-vek','rin-vek']);
     for (const [id,p] of cast) if (id !== 'helix') assert.ok(LOCATIONS[id].authoredPortId && p.role && p.name,id);
+    assert.ok(LOCATIONS['lumen-lumen-promenade'].services.bar);
     assert.ok(cast.some(([id,p])=>id==='lumen-lumen-promenade' && p.id==='sela-orr' && p.marketTipster));
     const ui=Object.create(GameUI.prototype);ui.save=createNewSave(5821,{tutorial:true});ui.dockLocation='helix';
     const q=getTutorialQuest(ui.save);
