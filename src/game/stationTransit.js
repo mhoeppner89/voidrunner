@@ -66,10 +66,10 @@ export class StationTransit {
    if(this.disposed||generation!==this.generation){disposeObject(model);return false;}
    try{
     if(location?.stationTemplate){
-     addStationDressing(model,location.faction,finish,finish,location.stationTemplate);
+     addStationDressing(model,location.faction,finish,finish,location.stationTemplate,location.systemId);
      if(location.assemblyHull)await loadStationAssemblyShip(model,location).catch(error=>console.warn(`Station ${id} assembly ship unavailable.`,error));
     }else {
-     if(location?.stationLayout)paintStation(model,stationFinish(location.faction,finish,location.stationLayout));
+     if(location?.stationLayout)paintStation(model,stationFinish(location.faction,finish,location.stationLayout),location.systemId);
      await addStationOccupants(model,id,undefined,hull=>this.occupantScale?.(id,hull));
     }
    }

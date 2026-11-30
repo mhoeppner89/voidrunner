@@ -8,7 +8,7 @@ import { RETIRED_HELIOS_PORTS } from '../../src/game/heliosMarch.js';
 import { stationApproach, stationBerth, stationTrafficBerthCount, reserveStationDock, updateStationDock } from '../../src/game/stationTraffic.js';
 import { fittedPlayerBerths } from '../../src/game/shipLanding.js';
 import { shipVsStation } from '../../src/game/shipCollision.js';
-import { addStationDressing, stationFinish, stationFinishIndex } from '../../src/game/stationDressing.js';
+import { addStationDressing, paintStation, stationFinish, stationFinishIndex } from '../../src/game/stationDressing.js';
 import { buildStationCollider } from '../../src/game/stationCollision.js';
 import { STATION_TEMPLATES, stationModelId } from '../../src/game/stationTemplates.js';
 import { GameSession } from '../../src/game/game.js';
@@ -22,6 +22,36 @@ test('each generic station family has three separate Career layouts', () => {
         assert.equal(layouts.length, 3, family);
         assert.equal(new Set(layouts.map(stationModelId)).size, 3, family);
     }
+});
+
+test('station paint reaches the broad hull surfaces and preserves mapped and luminous detail', () => {
+    const atlas = new THREE.Texture();
+    const make = name => Object.assign(new THREE.MeshStandardMaterial({map: atlas, color: 0x888888}), {name});
+    const hull = ['armor', 'gunmetal', 'frame', 'galvanized rail', 'Unmoored weathered copper', 'torchwell · metal'].map(make);
+    const protectedSurfaces = [
+        make('ceramic stencil'), make('basalt'), make('suite windows'),
+        Object.assign(make('frame'), {transparent: true}),
+        Object.assign(make('armor'), {emissiveMap: atlas}),
+        Object.assign(make('armor'), {emissive: new THREE.Color(0x883300)}),
+        Object.assign(make('oxide stripe'), {polygonOffset: true}),
+    ];
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(), [...hull, ...protectedSurfaces]);
+    const finish = stationFinish('concord', 0, 'generic-garrison');
+    paintStation(mesh, finish, 'redwake');
+    const firstCoat = hull.map(m => m.color.clone());
+    for (const material of hull) {
+        assert.equal(material.userData.stationPaint, finish.key, material.name);
+        assert.equal(material.map, atlas);
+    }
+    assert.ok(hull[0].color.b > hull[0].color.r, 'blue main plating');
+    assert.ok(hull[2].color.g > hull[0].color.g * 2, 'pale structural frame');
+    for (const material of protectedSurfaces) {
+        assert.equal(material.userData.stationPaint, undefined, material.name);
+        assert.equal(material.color.getHex(), 0x888888);
+    }
+    paintStation(mesh, stationFinish('pirates', 1, 'generic-stockade'), 'hushstep');
+    paintStation(mesh, finish, 'redwake');
+    hull.forEach((m, i) => assert.ok(m.color.equals(firstCoat[i]), m.name));
 });
 
 for (const design of Object.values(GENERIC_STATION_PORTS)) {

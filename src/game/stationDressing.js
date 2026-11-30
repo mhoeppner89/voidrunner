@@ -2,59 +2,121 @@ import * as THREE from 'three';
 import { canonicalFaction } from './factions.js';
 import { createTurretModel } from './turretModels.js';
 import { hashString } from './random.js';
+import { systemStarProfile } from './spaceLighting.js';
 
-// Hull paint is applied once when a model loads. The two finishes differ in
-// weathering while keeping the operator's colours recognizable at a distance.
+// Pigments are sRGB. Three multiplies these linearized factors by the original
+// albedo maps, retaining the panel lines, dirt and local contrast at every mip.
 function finishes(name, plate, secondary, belt, marking) {
-    return [.94, .80].map(coverage => ({name, key: name + coverage, plate, secondary, belt, marking, coverage}));
+    return [1, .78].map(value => ({name, key: name + value, plate, secondary, belt, marking, value}));
 }
 export const STATION_FINISHES = {
-    concord: finishes('Naval', 0x223c62, 0xc5d8e7, 0x293746, 0x91b8d2),
-    alliance: finishes('League', 0xb5a27e, 0xd2c5a2, 0x665e4a, 0xe87c36),
-    independents: finishes('Freeport', 0xe4dcc5, 0x487c7f, 0x285859, 0xbc794b),
-    pirates: finishes('Red Talon', 0x773a41, 0x995655, 0x473f42, 0x98423d),
-    research: finishes('Survey', 0xd7e1df, 0xeaf1ed, 0x6e858b, 0x3cb7c5),
-    industrial: finishes('Industrial', 0x788188, 0xa3adb0, 0x4c5357, 0xe6ba3e),
+    concord: finishes('Naval', 0x193967, 0xc6e5ff, 0x224c87, 0x93cfff),
+    alliance: finishes('League', 0xc2b477, 0xe4d7a3, 0x9a945c, 0xff741b),
+    independents: finishes('Freeport', 0xf1e8cb, 0x127d82, 0x176469, 0xd78449),
+    pirates: finishes('Red Talon', 0x88233e, 0xb85355, 0x581e32, 0xce7458),
 };
+const serviceCoats = {
+    industrial: {plate: 0xa2bbc8, secondary: 0xdbeaf0, belt: 0x697e90, marking: 0xffcf19},
+    research: {plate: 0xe4eaeb, secondary: 0xffffff, belt: 0x96b8c3, marking: 0x14bac9},
+};
+const serviceFinishes = {};
+for (const [service, coat] of Object.entries(serviceCoats)) {
+    serviceFinishes[service] = {};
+    for (const [faction, variants] of Object.entries(STATION_FINISHES)) {
+        serviceFinishes[service][faction] = variants.map(base => ({
+            ...base, ...coat, key: service + base.key,
+            // The operator owns the structural ribs. Work bays carry the
+            // service colour on their rails and pressure collars.
+            rib: faction === 'independents' ? base.belt : base.plate,
+            rail: coat.marking,
+            frame: service === 'industrial' ? coat.marking : coat.belt,
+        }));
+    }
+}
 const typeFinishes = {
     'generic-observatory': 'research', 'generic-quarantine': 'research',
     'generic-refinery': 'industrial', 'generic-gasworks': 'industrial', torchwell: 'industrial',
 };
-const armor = /^(armor|linen|ceramic armor|service lining|Unmoored smoke gray armor|(?:argent|torchwell) · hull)$/i;
-const panels = /^(pale armor|porcelain|armor trim|clean transfer enamel|(?:argent|torchwell) · armor)$/i;
-const belts = /^(gunmetal|painted aqua|basalt frame|frame|quarry steel|mill steel)$/i;
-const stripes = /^(oxide stripe|utility ochre|station ochre|ochre|(?:argent|torchwell) · ochre)$/i;
+
+// The broadest surfaces differ by hull. These are the exterior material names
+// from the shipping GLBs, including their shared atlas and untextured sections.
+const paintRoles = new Map();
+function assignRole(role, names) {
+    for (const name of names) paintRoles.set(name, role);
+}
+assignRole('plate', ['armor', 'linen', 'sill', 'ceramic armor', 'service lining', 'Unmoored smoke gray armor',
+    'Unmoored weathered copper', 'argent · hull', 'torchwell · hull']);
+assignRole('secondary', ['pale armor', 'porcelain', 'armor trim', 'clean transfer enamel',
+    'Carrier · fitted service panels', 'argent · armor', 'torchwell · armor']);
+assignRole('belt', ['mechanics', 'gunmetal', 'gunmetal trim', 'basalt frame', 'painted aqua', 'argent · metal',
+    'torchwell · metal', 'Exposed titanium']);
+assignRole('frame', ['frame']);
+assignRole('rib', ['girder web', 'sleeves', 'instrument steel', 'quarry steel', 'mill steel',
+    'brushed fittings', 'anodised joint', 'argent · copper', 'torchwell · copper']);
+assignRole('rail', ['galvanized rail', 'hydraulic enamel', 'pressure copper', 'copper conduit',
+    'Copper edge rails', 'warning ochre']);
+assignRole('marking', ['oxide stripe', 'utility ochre', 'argent · ochre', 'torchwell · ochre']);
 
 export function stationFinishIndex(id, worldSeed) {
     return hashString(`${id}:${worldSeed ?? ''}`) & 1;
 }
 
 export function stationFinish(faction, selection = 0, template) {
-    const key = typeFinishes[template] ?? canonicalFaction(faction);
-    return (STATION_FINISHES[key] ?? STATION_FINISHES.independents)[selection & 1];
+    const allegiance = canonicalFaction(faction);
+    const palettes = serviceFinishes[typeFinishes[template]] ?? STATION_FINISHES;
+    return (palettes[allegiance] ?? palettes.independents)[selection & 1];
 }
 
-const tint = new THREE.Color();
-function paintMaterial(material, scheme) {
-    if (!material?.color || material.userData.stationPaint === scheme.key) return;
-    const name = material.name;
-    const tone = armor.test(name) ? scheme.plate : panels.test(name) ? scheme.secondary
-        : belts.test(name) ? scheme.belt : stripes.test(name) ? scheme.marking : undefined;
-    if (tone === undefined) return;
+// Mix the coating for the local star. Under Redwake's red dwarf the same
+// neutral panel reflects several times more red than blue. A partial white
+// balance keeps the pigment readable while preserving the local light and shade.
+const paintBalances = new Map();
+const sampleLight = new THREE.Color();
+function paintBalance(systemId) {
+    const profile = systemStarProfile(systemId);
+    let balance = paintBalances.get(profile);
+    if (balance) return balance;
+    const [sky, , skyPower] = profile.hemisphere;
+    const [key, keyPower] = profile.key;
+    balance = new THREE.Color(key).multiplyScalar(keyPower * .5);
+    balance.add(sampleLight.setHex(sky).multiplyScalar(skyPower * .5));
+    balance.add(sampleLight.setHex(profile.fill[0]).multiplyScalar(profile.fill[1]));
+    const mean = balance.r * .2126 + balance.g * .7152 + balance.b * .0722;
+    balance.setRGB((mean / balance.r) ** .8, (mean / balance.g) ** .8, (mean / balance.b) ** .8);
+    paintBalances.set(profile, balance);
+    return balance;
+}
+
+function paintMaterial(material, scheme, balance) {
+    if (!material?.color || material.transparent || material.polygonOffset || material.emissiveMap
+        || material.emissive?.getHex()
+        || (material.userData.stationPaint === scheme.key && material.userData.stationPaintBalance === balance)) return;
+    const role = paintRoles.get(material.name);
+    if (!role) return;
+    const pigment = scheme[role] ?? (role === 'rail' ? scheme.marking : scheme.secondary);
     const state = material.userData;
-    state.stationBaseR ??= material.color.r;
-    state.stationBaseG ??= material.color.g;
-    state.stationBaseB ??= material.color.b;
-    material.color.setRGB(state.stationBaseR, state.stationBaseG, state.stationBaseB).lerp(tint.setHex(tone), scheme.coverage);
+    const color = material.color;
+    // Retain authored differences in brightness between fittings assigned the
+    // same paint. Cache the original value so reapplying a finish cannot compound it.
+    state.stationPaintValue ??= .72 + .36 * Math.sqrt(.2126 * color.r + .7152 * color.g + .0722 * color.b);
+    color.setHex(pigment).multiply(balance).multiplyScalar(state.stationPaintValue * scheme.value);
+    // Pigment covers the bare metal. The original ORM map still supplies
+    // spatial variation, and the base alloy still shows on unpainted hardware.
+    if (material.isMeshStandardMaterial) {
+        material.metalness = Math.min(material.metalness, .32);
+        material.roughness = Math.max(material.roughness, .62);
+    }
     state.stationPaint = scheme.key;
+    state.stationPaintBalance = balance;
 }
 
-export function paintStation(station, scheme) {
+export function paintStation(station, scheme, systemId) {
+    const balance = paintBalance(systemId);
     station.traverse(node => {
         if (!node.isMesh) return;
         if (Array.isArray(node.material)) {
-            for (const material of node.material) paintMaterial(material, scheme);
-        } else paintMaterial(node.material, scheme);
+            for (const material of node.material) paintMaterial(material, scheme, balance);
+        } else paintMaterial(node.material, scheme, balance);
     });
 }
 
@@ -98,11 +160,11 @@ function batches(label, geometry, material, matrices) {
     return mesh;
 }
 
-export function addStationDressing(station, faction, selection = 0, seed = 0, template) {
+export function addStationDressing(station, faction, selection = 0, seed = 0, template, systemId) {
     const old = station.getObjectByName('station fittings');
     if (old) return old;
     const scheme = stationFinish(faction, selection, template);
-    paintStation(station, scheme);
+    paintStation(station, scheme, systemId);
     station.updateMatrixWorld(true);
     const toStation = station.matrixWorld.clone().invert();
     const cargo = [], turrets = [];

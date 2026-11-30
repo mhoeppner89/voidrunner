@@ -1637,10 +1637,10 @@ export class SpaceRenderer {
                 if (stale()) { this.disposeObject(model); return; }
                 if (location.stationTemplate) {
                     const finish = stationFinishIndex(id, this.worldSeed);
-                    addStationDressing(model, location.faction, finish, finish, location.stationTemplate);
+                    addStationDressing(model, location.faction, finish, finish, location.stationTemplate, systemId);
                 }
                 if (!location.stationTemplate && location.stationLayout) {
-                    paintStation(model, stationFinish(location.faction, stationFinishIndex(id, this.worldSeed), location.stationLayout));
+                    paintStation(model, stationFinish(location.faction, stationFinishIndex(id, this.worldSeed), location.stationLayout), systemId);
                 }
                 if (location.assemblyHull) {
                     try { await loadStationAssemblyShip(model, location, loadStationAsset); }
