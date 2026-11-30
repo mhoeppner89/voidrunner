@@ -1,5 +1,9 @@
 Original prompt: Review and revise all equipment names for ambiguity and visible tiers.
 
+Follow-up: restore the starting system (0.8.2qu).
+- Removed six prototype stations, their local scheduled traffic and the added transfer fixtures. The original Helios landmarks and gates use their authored positions.
+- The Keelward passage is charted at Mourning Line. Imported saves remap retired station references to the corresponding finished ports.
+
 Follow-up: hyperdrive route clearance (0.8.2qt).
 - The Breakwater arrival gate in Crosswind lines up with Bale on the direct leg to Crosswind Exchange. Validate charted planets along the whole leg, then use the existing local obstacle checks.
 - Added coverage for preflight rejection and the route via Turntable Mooring.

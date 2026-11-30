@@ -199,7 +199,7 @@ Real analogues informed the proposed layouts, including planets around close ste
 
 | Ungated route | Discovery site | Gate jumps saved |
 | --- | --- | ---: |
-| Helios Verge ↔ Keelward | Mourning Line, detached mooring cradle behind the carrier wreck | 2 |
+| Helios Verge ↔ Keelward | Scan Mourning Line from the edge of the wreck field after the prologue | 2 |
 | Siltbank ↔ Kestrel Gap | Two distress relays at the Kestrel cleft | 1 |
 | Dovetail ↔ Argent | Foundry tender at the Demolition Pocket | 4 |
 | Keelworks ↔ Acheron | Transfer craft in the Tenon Reserve | 3 |

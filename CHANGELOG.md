@@ -1,3 +1,8 @@
+## 0.8.2qu — Original Helios Verge layout
+
+- Restored Helios Verge’s original five ports, two flight sites, and local traffic. The new jumps remain, and the Keelward passage is charted by scanning Mourning Line.
+- Career saves at a removed prototype station move to its finished port. During the prologue, docked pilots resume at Helix.
+
 ## 0.8.2qt — Hyperdrive route clearance
 
 - Hyperdrive checks charted planets along the entire leg before charging. An obstructed route names the body in the cockpit.

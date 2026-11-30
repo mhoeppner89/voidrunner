@@ -24,6 +24,10 @@ export function marchTrafficSystem(systemId) {
     return SYSTEMS[systemId]?.trafficModel ? MARCH_TRAFFIC_SYSTEMS[systemId] : undefined;
 }
 
+export function stagesMarchTraffic(systemId) {
+    return systemId !== 'helios-verge' && Boolean(marchTrafficSystem(systemId));
+}
+
 // A service makes calls in the order port, gate departure, gate arrival, ...,
 // destination. Each direction has its own clock. A work sortie's return shares
 // the outbound departure number and its escort roll.
@@ -256,7 +260,7 @@ function stageCall(session, call, departure, token) {
 
 export function stageMarchTraffic(session) {
     const {player,world} = session.save, systemId = player.systemId;
-    if (!marchTrafficSystem(systemId)) return;
+    if (!stagesMarchTraffic(systemId)) return;
     let state = session.marchTraffic;
     if (state?.systemId !== systemId) state = session.marchTraffic = {
         systemId, calls:makeTimetable(systemId,world.seed), last:new Map(), loading:new Set(), next:0,
@@ -362,6 +366,7 @@ export function settleUnloadedMarchFreight(session) {
             if (!stops.length) continue;
             for (const reverse of [false,true]) {
                 const targetId = reverse ? stops[0] : stops.at(-1), systemId = LOCATIONS[targetId]?.systemId;
+                if (!stagesMarchTraffic(systemId)) continue;
                 const cargo = manifestCargo(reverse ? service.backhaul : service.outbound, MARCH_HULLS[service.hullId]);
                 if (!world.market?.[targetId] || !Object.keys(cargo).length) continue;
                 const index = stops.length - 1, phase = sailingPhase(service,world.seed,period,reverse,index,stops.length);

@@ -78,9 +78,7 @@ function cargoStand(site, x, y, z, count, finish='cargo') {
     }
 }
 
-// Cradles and recorders recovered on the original March approaches.
-cradle('helios-verge:tug-itinerary',36,1,-15,57,false);
-add('helios-verge:tug-itinerary','enamel',[37,-4,-18],[5,5,8],[.15,0,.12]);
+// Recorder recovered at the Dovetail salvage approach.
 cradle('dovetail:foundry-recorder',33,-3,-21,58,true);
 add('dovetail:foundry-recorder','enamel',[35,9,-29],[7,4,7],[.16,-.1,0]);
 

@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { modelGeometry, stationModel } from '../helpers/station-model.mjs';
 import { LOCATIONS, SHIPS, dockLocationIdsForSystem } from '../../src/game/data.js';
 import { GENERIC_STATION_PORTS } from '../../src/game/genericStationPorts.js';
+import { RETIRED_HELIOS_PORTS } from '../../src/game/heliosMarch.js';
 import { stationApproach, stationBerth, stationTrafficBerthCount, reserveStationDock, updateStationDock } from '../../src/game/stationTraffic.js';
 import { fittedPlayerBerths } from '../../src/game/shipLanding.js';
 import { shipVsStation } from '../../src/game/shipCollision.js';
@@ -23,15 +24,17 @@ test('each generic station family has three separate Career layouts', () => {
     }
 });
 
-for (const location of Object.values(GENERIC_STATION_PORTS)) {
-    const {id, systemId, stationTemplate, stationLayout, faction, trafficHulls, assemblyHull} = location;
+for (const design of Object.values(GENERIC_STATION_PORTS)) {
+    const location = LOCATIONS[RETIRED_HELIOS_PORTS.get(design.id) ?? design.id];
+    const {id, systemId, stationTemplate, stationLayout, faction, assemblyHull} = location;
+    const {trafficHulls} = design;
+    const layoutVariant = stationLayout && stationLayout !== stationTemplate;
     test(`${id}: shared fittings and both finishes keep every active route clear`, async () => {
         assert.ok(dockLocationIdsForSystem(systemId).includes(id));
-        if (stationLayout) {
+        if (layoutVariant) {
             const original = Object.values(GENERIC_STATION_PORTS).find(port =>
                 port.stationTemplate === stationTemplate && !port.stationLayout);
             assert.ok(original && stationModelId(original) !== stationModelId(location));
-            assert.ok(dockLocationIdsForSystem(original.systemId).includes(original.id));
         }
         assert.notEqual(stationFinishIndex(id, 4242), stationFinishIndex(id, 4243));
         assert.notDeepEqual(stationFinish(faction, 0, stationTemplate), stationFinish(faction, 1, stationTemplate));
@@ -45,7 +48,7 @@ for (const location of Object.values(GENERIC_STATION_PORTS)) {
         for (const [index, bay] of STATION_TEMPLATES[stationModelId(location)].bays.entries()) {
             const name = `socket_dock_${String(index + 1).padStart(2,'0')}`;
             const socket = model.getObjectByName(name)?.userData.dockSocket;
-            if (!stationLayout && !Number.isFinite(socket?.floorHeight)) continue;
+            if (!layoutVariant && !Number.isFinite(socket?.floorHeight)) continue;
             assert.ok(Number.isFinite(socket?.floorHeight), `${id} has a measured deck at ${name}`);
             const measured = [socket.position[0], socket.floorHeight, socket.position[2],
                 ...socket.outward, socket.clearWidth, socket.clearInwardLength];
@@ -69,7 +72,7 @@ for (const location of Object.values(GENERIC_STATION_PORTS)) {
 
         const position = new THREE.Vector3(), rotation = new THREE.Quaternion(), contact = {};
         const count = stationTrafficBerthCount(id);
-        const checkedTraffic = stationLayout && !trafficHulls.includes('atlas') ? [...trafficHulls, 'atlas'] : trafficHulls;
+        const checkedTraffic = layoutVariant && !trafficHulls.includes('atlas') ? [...trafficHulls, 'atlas'] : trafficHulls;
         for (let lane = 0; lane < count; lane++) for (const hullId of checkedTraffic) {
             const variant = SHIPS[hullId]?.variant ?? hullId;
             const hull = GameSession.prototype.npcHullExtents({variant});
@@ -94,7 +97,7 @@ for (const location of Object.values(GENERIC_STATION_PORTS)) {
 }
 
 test('approaching a new port preloads its real bays before spawning traffic', () => {
-    const location = LOCATIONS['crosswind-exchange'];
+    const location = LOCATIONS['march-crosswind-exchange'];
     const requested = [];
     const session = {
         save: {world:{time:0}},

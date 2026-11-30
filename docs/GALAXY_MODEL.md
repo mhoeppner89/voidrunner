@@ -2,7 +2,7 @@
 
 The career expansion has a system, port and traffic roster in [galaxy-model.json](../authoring/galaxy-model.json). Its schedules reference the public gates in the [jump map](../authoring/universe-jump-map.json). The [universe design](UNIVERSE_LAYOUT.md) describes the five sectors, landmarks and local stories.
 
-The model covers **50 systems, 168 charted bodies and fields, 89 landing ports, and 114 civilian services**. It carries forward all 53 existing locations by ID and preserves the authored poses of Helix, Rookhaven, Vesper, Azure and Cairn. Eight civilian ship families and their sixteen variants are scheduled alongside five existing hulls. All 50 systems have a security roster. Eighty services have a convoy escort rule.
+The model covers **50 systems, 168 charted bodies and fields, 89 landing ports, and 114 civilian services**. Helios Verge keeps its original five ports and two flight sites. Six prototype ports from Helios Verge now have their finished locations in other systems. Eight civilian ship families and their sixteen variants are scheduled alongside five existing hulls. All 50 systems have a security roster. Eighty services have a convoy escort rule.
 
 ## Landing and berths
 
@@ -34,7 +34,7 @@ The remaining port records assign orbital, free-orbit or formation approaches. A
 | Passenger gangway | 178 | Theia ferries and sleepers |
 | Capital cradle | 240 | Corvettes and frigates in specialized yards |
 
-These are NPC design envelopes. Player pad access uses the existing landing rules. Surface facilities marked for heavy traffic use an orbital transfer, such as the Azure lift or Vesper ore hopper rendezvous. Transfers are service waypoints, so they add no landable ports to Helios. Large cargo, tanker and passenger ships use exterior fixtures. The kilometre-long Concord cruiser assembles beyond Sentinel’s approach as part of an occasional fleet rotation. Unmoored Assembly uses the Concord carrier as its adaptation source, with a repurposed flight deck and new exterior service collars.
+These are NPC design envelopes. Player pad access uses the existing landing rules. The Azure lift and Vesper ore hopper rendezvous are part of the trade model. Helios Verge uses its original local traffic and port geometry. At other ports, large cargo, tanker and passenger ships use exterior fixtures. The kilometre-long Concord cruiser assembles beyond Sentinel’s approach as part of an occasional fleet rotation. Unmoored Assembly uses the Concord carrier as its adaptation source, with a repurposed flight deck and new exterior service collars.
 
 The model checks that the assets and berth classes exist and that assigned ships fit the class’s length envelope. The active exterior fixtures use the same hull sizes in the station scene, traffic routes and clearance checks, including the converted carrier at Unmoored.
 
@@ -55,6 +55,6 @@ The normal schedule pairs freight with a real buyer or working site, and return 
 - **Volatiles.** Torchline’s orbital collectors feed the High Draw harvest. Rán Fractionators haul raw volatiles to Ringflame, which supplies Coldtrap reserve tanks and the Kiln furnaces. Coldtrap sends industrial coolant to Cinder.
 - **Ore.** Talus’s fixed face and Dvergr shifts supply the Coppercut loadout. Aegir haulers take ore to Kiln, return with drills and empty hoppers, and carry finished metal from Kiln to Cinder on a distinct service.
 
-All five sectors are flyable in Career. Their ports use the listed station variants, and active schedules stage ships and escorts at the modeled approaches. Freight deliveries affect market stock and prices. Existing branches keep their original coordinates and save IDs. The system-specific stories remain in the universe design.
+All five sectors are flyable in Career. Their ports use the listed station variants, and active schedules stage ships and escorts at the modeled approaches outside Helios Verge. Freight deliveries affect market stock and prices in those systems. Career saves refer to the finished ports when a prototype closes. The system-specific stories remain in the universe design.
 
 Run `node tools/maintenance/verify-galaxy-model.mjs` to check the model against the current asset, location, faction and route catalogues, including landing assignments, service coverage, berth compatibility and the quantified material balances.

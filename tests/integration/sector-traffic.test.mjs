@@ -5,7 +5,7 @@ import {CAPITAL_HULLS} from '../../src/game/capitalHulls.js';
 import {LOCATIONS} from '../../src/game/data.js';
 import {SYSTEMS} from '../../src/game/galaxy.js';
 import {MARCH_SERVICES} from '../../src/game/marchTrafficData.js';
-import {settleUnloadedMarchFreight,stageMarchTraffic,tickMarchTraffic} from '../../src/game/marchTraffic.js';
+import {settleUnloadedMarchFreight,stageMarchTraffic,stagesMarchTraffic,tickMarchTraffic} from '../../src/game/marchTraffic.js';
 import {npcShipScaleForVariant} from '../../src/game/render.js';
 import {hydrateSave} from '../../src/game/save.js';
 import {SHIP_COLLIDERS,shipVsStation} from '../../src/game/shipCollision.js';
@@ -49,7 +49,7 @@ const enabled = MARCH_SERVICES.filter(s => s.itinerary.every(stop => SYSTEMS[sto
 for (const sectorId of new Set(Object.values(SYSTEMS).filter(s => s.trafficModel).map(s => s.sectorId))) {
     test(sectorId + ' fleets use their shipping hull and clear the station throughout the exterior turn', () => {
         const game = session(), found = new Set();
-        for (const system of Object.values(SYSTEMS).filter(s => s.trafficModel && s.sectorId === sectorId)) {
+        for (const system of Object.values(SYSTEMS).filter(s => stagesMarchTraffic(s.id) && s.sectorId === sectorId)) {
             const calls = timetable(game,system.id);
             const surfaces = new Map(), checked = new Set();
             for (const call of calls) {
@@ -86,9 +86,19 @@ for (const sectorId of new Set(Object.values(SYSTEMS).filter(s => s.trafficModel
     });
 }
 
-test('a Helios ore convoy calls at the original Meridian gate and unloads at Argent', () => {
+test('Helios has its original local traffic and its ore convoy appears from Meridian onward', () => {
     const game = fieldWorld(175), serviceId = 'argent-vesper-ore-orders';
-    for (const [system,id] of [['helios-verge','verge-meridian-point'],['meridian','meridian-verge-point'],['argent','foundry-exchange']]) {
+    game.arena = undefined;
+    game.save.player.systemId = 'helios-verge';
+    game.save.player.position = [...LOCATIONS['verge-meridian-point'].position];
+    stageMarchTraffic(game);
+    assert.equal(game.marchTraffic, undefined);
+    assert.ok(game.ships.every(ship => !ship.schedule));
+    game.spawnInitialTraffic();
+    assert.deepEqual(game.ships.map(ship => ship.role), ['trader', 'patrol', 'miner']);
+    settleUnloadedMarchFreight(game);
+    assert.ok(game.marchFreightCalendar.every(call => call.systemId !== 'helios-verge'));
+    for (const [system,id] of [['meridian','meridian-verge-point'],['argent','foundry-exchange']]) {
         game.ships.length = 0;
         const call = timetable(game,system).find(c => c.service?.id === serviceId && !c.reverse && c.id === id);
         const lead = visit(game,call);
@@ -178,12 +188,12 @@ test('surrendered escorts and seized cargo stay off the later legs of the same s
     const game = session(), serviceId = 'argent-vesper-ore-orders';
     game.hyperdriveInterceptIds = new Set();
     game.chatterOpen = () => false;
-    const first = timetable(game,'helios-verge').find(c => c.service?.id === serviceId && !c.reverse && c.id === 'verge-meridian-point');
+    const first = timetable(game,'meridian').find(c => c.service?.id === serviceId && !c.reverse && c.id === 'meridian-verge-point');
     const convoy = visit(game,first);
     const lost = game.ships.find(ship => ship.convoyLeader === convoy && ship.hullId === 'legionary');
     game.surrenderShip(lost,{action:'down'});
     game.ships.length = 0;
-    const gate = timetable(game,'meridian').find(c => c.service?.id === serviceId && !c.reverse && c.id === 'meridian-verge-point');
+    const gate = timetable(game,'meridian').find(c => c.service?.id === serviceId && !c.reverse && c.id === 'meridian--argent-point');
     const arriving = visit(game,gate);
     assert.deepEqual(game.ships.filter(s => s.convoyLeader === arriving).map(s => s.hullId),['lancer']);
     game.surrenderShip(arriving,{action:'down'});

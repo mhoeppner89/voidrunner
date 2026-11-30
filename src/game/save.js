@@ -9,6 +9,7 @@ import {migrateFactionReputation,migrateFactionTags} from './factions.js';
 import { createInitialMarket, normalizeMarketIntel, refreshAllPrices } from './economy.js';
 import { DEFAULT_NAV_LOCATION_BY_SYSTEM, DOCK_LOCATION_IDS, LOCATIONS, MISSION_LOCATION_IDS, SHIPS, commodityIds, navLocationIdsForSystem } from './data.js';
 import { SYSTEM_IDS, getRoute, hasSystem, routeAvailable } from './galaxy.js';
+import { RETIRED_HELIOS_PORTS } from './heliosMarch.js';
 import { refreshMissionOffers } from './missions.js';
 import { normalizeRaceRecord } from './racing.js';
 import { clamp } from './random.js';
@@ -17,7 +18,7 @@ import { AMMO_CAPACITY, LEGACY_GUN_AMMO, WEAPON_ORDER, WEAPONS, LAUNCHERS, launc
 import { HULL_HARDPOINTS, legacySharedGunCount, usesSharedWeaponMounts, sharedWeaponEntries, outfitSlotValues, canonicalOutfitId,collapseOutfittingToSingleShip, createOutfittingState, normalizeOutfitting, projectLegacyEquipment, projectLegacyWeaponId } from './outfitting.js';
 import { combinedHullIntegrity, normalizeEnergy } from './combatResources.js';
 import { normalizeQuestStates } from './quests.js';
-import { startTutorialCampaign, migrateTutorialCampaign } from './tutorialCampaign.js';
+import { startTutorialCampaign, migrateTutorialCampaign, tutorialGateOpen } from './tutorialCampaign.js';
 import { normalizeDroneFleet } from './droneData.js';
 import { normalizeActiveSortie, normalizeSortieHistory } from './careerMetrics.js';
 export const DRONE_TEST_MODE = typeof location !== 'undefined' && new URLSearchParams(location.search).get('drone-test') === '1';
@@ -33,7 +34,7 @@ export const SAVE_KEY = TURRET_TEST_MODE ? 'voidrunner-turret-test-v1'
 export const INVENTORY_MIGRATION_BACKUP_KEY=`${SAVE_KEY}-pre-inventory`;
 export const DRONE_MIGRATION_BACKUP_KEY = `${SAVE_KEY}-pre-drones`;
 export const SETTINGS_KEY = 'void-privateer-settings-v1';
-export const SAVE_VERSION = 21;
+export const SAVE_VERSION = 22;
 // Test-funds build: a fresh career starts with enough credits to try any ship,
 // outfitting module or trade route without grinding first.
 export const STARTING_CREDITS = 500000;
@@ -625,12 +626,45 @@ function migrateSharedMagazines(player, run) {
         state.missiles = Object.values(next).reduce((total,mag) => total + mag.rounds,0);
     }
 }
+function migrateRetiredHeliosPorts(save) {
+    const retiredDock = RETIRED_HELIOS_PORTS.get(save.player?.dockedAt);
+    const retiredLastDock = RETIRED_HELIOS_PORTS.has(save.player?.lastDockedAt);
+    const retiredDestination = RETIRED_HELIOS_PORTS.get(save.world?.plannedDestinationId);
+    const remap = value => {
+        for (const [key, entry] of Object.entries(value)) {
+            const port = RETIRED_HELIOS_PORTS.get(entry);
+            if (port) value[key] = port;
+            else if (entry === 'helios-verge:tug-itinerary') value[key] = 'mourning-line';
+            else if (entry && typeof entry === 'object') remap(entry);
+        }
+    };
+    // The same ID is used by docked ships, equipment records and contracts.
+    remap(save);
+    for (const ledger of [save.world?.market, save.world?.marketIntel, save.world?.underworld]) {
+        if (!ledger) continue;
+        for (const [oldId, newId] of RETIRED_HELIOS_PORTS) {
+            if (!Object.hasOwn(ledger, oldId)) continue;
+            ledger[newId] ??= ledger[oldId];
+            delete ledger[oldId];
+        }
+    }
+    if (retiredDock) {
+        const port = LOCATIONS[tutorialGateOpen(save) ? retiredDock : 'helix'];
+        Object.assign(save.player, {dockedAt: port.id, lastDockedAt: port.id, systemId: port.systemId,
+            position: [...port.position], stationPadIndex: 0});
+    } else if (retiredLastDock && save.player.systemId === 'helios-verge') {
+        save.player.lastDockedAt = 'helix';
+    }
+    if (retiredDestination) save.world.plannedSystemId = LOCATIONS[retiredDestination].systemId;
+}
+
 export const hydrateSave = (candidate) => {
     candidate = candidate && typeof candidate === 'object' && !Array.isArray(candidate) ? candidate : {};
     const parsedVersion = Number(candidate.version ?? 1);
     const sourceVersion = Number.isFinite(parsedVersion) ? parsedVersion : 1;
     // Copy the input: hydration must never mutate an imported save.
     candidate = JSON.parse(JSON.stringify(candidate));
+    if (sourceVersion < 22) migrateRetiredHeliosPorts(candidate);
     migrateFactionTags(candidate);
     // Preserve progress in careers saved before the tutorial map-step rename.
     for (const quest of Array.isArray(candidate.quests) ? candidate.quests : [])

@@ -153,14 +153,11 @@ export const CAREER_ROUTES = MODEL_ROUTES.filter(r => r.endpointLocationIds ||
 // Scan targets are local places, with the route's own instructions and risk on the chart.
 const marchRecorders = [
     {id:'dovetail:foundry-recorder', route:'dovetail--argent', site:'dovetail:demolition-pocket', name:'Foundry Tender Recorder', delta:[-.32,.08,.26]},
-    {id:'helios-verge:tug-itinerary', route:'helios-verge--keelward', site:'mourning-line', name:'Detached Mooring Cradle', delta:[-1.35,.48,1.7]},
 ];
 for (const {id, route, site, name, delta} of marchRecorders) {
     const definition = CAREER_ROUTES.find(r => r.id === route);
     if (!definition) continue;
-    const host = MARCH_LOCATIONS[site];
-    // Mourning Line has a fixed, pre-expansion pose in data.js.
-    const origin = host?.position ?? [-149994,21496,142758];
+    const origin = MARCH_LOCATIONS[site].position;
     SECTOR_LOCATIONS[id] = {id, name, shortName:name.toUpperCase(), systemId:definition.discovery.systemId,
         kind:'waypoint', radius:12, anchorId:site, position:shifted(origin,delta), faction:'independents',
         accent:'#e6b271', secondary:'#385662', description:definition.discovery.action, scanRouteId:route};

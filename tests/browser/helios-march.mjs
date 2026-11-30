@@ -93,10 +93,10 @@ try {
     assert.equal(await page.evaluate(() => __VOID_PRIVATEER__.launch()), true);
     await page.evaluate(async () => {
         const runtime = __VOID_PRIVATEER__.getRuntime();
-        const { LOCATIONS, hyperdriveArrivalRadius } = await import('/src/game/data.js');
-        const { JUMP_ROUTES, SYSTEMS, getRoute, planRoute } = await import('/src/game/galaxy.js');
-        const { stationModelOffsetZ, stationSurfaceDistance, stationVisualSurfaceRadius } = await import('/src/game/stationTraffic.js');
-        const { stationRotatePoint } = await import('/src/game/stationOrientation.js');
+        const { LOCATIONS, hyperdriveArrivalRadius } = await import('./src/game/data.js');
+        const { JUMP_ROUTES, SYSTEMS, getRoute, planRoute } = await import('./src/game/galaxy.js');
+        const { stationModelOffsetZ, stationSurfaceDistance, stationVisualSurfaceRadius } = await import('./src/game/stationTraffic.js');
+        const { stationRotatePoint } = await import('./src/game/stationOrientation.js');
         const { Vector3, Quaternion } = await import('three');
         cancelAnimationFrame(runtime.frameId);
         const player = runtime.save.player;
@@ -233,7 +233,8 @@ try {
                 const relay = LOCATIONS[id];
                 runtime.selectTarget('location', id, 'map');
                 const out = new Vector3(0, 1, 0);
-                stage(new Vector3(...relay.position).addScaledVector(out, approach ? 20 : 10000), out);
+                const range = relay.kind === 'graveyard' ? relay.radius : 0;
+                stage(new Vector3(...relay.position).addScaledVector(out, approach ? range + 20 : 10000), out);
                 for (let i = 0; i < 24; i++) step();
                 return { scanned: runtime.save.world.scannedNodes.includes(id), routes: [...runtime.save.world.discoveredRouteIds] };
             },
@@ -258,6 +259,11 @@ try {
         };
     });
     await page.evaluate(() => marchPlaytest.map());
+    const heliosLocations = await page.locator('#map-sector-view .system-map [data-map-target-kind="location"]')
+        .evaluateAll(nodes => nodes.map(node => node.dataset.mapTargetId).sort());
+    assert.deepEqual(heliosLocations, ['azure', 'cairn', 'helios-verge--breakwater-point',
+        'helios-verge--crosswind-point', 'helix', 'mourning-line', 'rook', 'shardbelt', 'verge-meridian-point', 'vesper']);
+    await shot('verge');
     await galaxy();
     await selectSector(sector);
     assert.equal(await chart.locator('[data-map-target-kind="system"]').count(), 10);
@@ -326,7 +332,7 @@ async function playMarch() {
         assert.deepEqual(await scan(1, false), { scanned: false, routes: [] });
         assert.deepEqual(await scan(1, true), { scanned: true, routes: [] });
         assert.deepEqual(await scan(2, true), { scanned: true, routes: ['siltbank--kestrel-gap'] });
-        const savedRoutes = await page.evaluate(async () => (await import('/src/game/save.js')).loadGame().world.discoveredRouteIds);
+        const savedRoutes = await page.evaluate(async () => (await import('./src/game/save.js')).loadGame().world.discoveredRouteIds);
         assert.deepEqual(savedRoutes, ['siltbank--kestrel-gap']);
         await page.evaluate(() => marchPlaytest.map());
         await galaxy();
@@ -338,6 +344,12 @@ async function playMarch() {
             results.jumps.push(await page.evaluate(system => marchPlaytest.jump(system), system));
         }
         assert.equal(new Set(results.jumps.map(jump => jump.routeId)).size, 14);
+        const scanMourningLine = approach => page.evaluate(
+            approach => marchPlaytest.scan('mourning-line', approach), approach);
+        assert.equal((await scanMourningLine(false)).scanned, false);
+        assert.ok((await scanMourningLine(true)).routes.includes('helios-verge--keelward'));
+        results.jumps.push(await page.evaluate(() => marchPlaytest.jump('keelward', false, 'helios-verge--keelward')));
+        assert.equal(await current(), 'keelward');
     }
     assert.deepEqual(errors, []);
     await writeFile(`${output}/${profile}.json`, JSON.stringify(results, null, 2));

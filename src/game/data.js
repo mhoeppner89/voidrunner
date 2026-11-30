@@ -6,7 +6,7 @@ import { GENERIC_STATION_PORTS } from './genericStationPorts.js';
 import { JUMP_ROUTES, SYSTEMS, systemHops } from './galaxy.js';
 import {careerRegion} from './careerDanger.js';
 import {SECTOR_LOCATIONS, SECTOR_LEGACY_METADATA, SECTOR_GATE_POSITIONS, SECTOR_DEFAULT_DOCKS, SECTOR_DEFAULT_NAV, SECTOR_SUN_POSITIONS} from './sectorLocations.js';
-import {MARCH_LOCATIONS, MARCH_VERGE_PORTS, MARCH_DEFAULT_DOCKS, MARCH_DEFAULT_NAV, MARCH_SUN_POSITIONS} from './heliosMarch.js';
+import {MARCH_LOCATIONS, MARCH_DEFAULT_DOCKS, MARCH_DEFAULT_NAV, MARCH_SUN_POSITIONS, RETIRED_HELIOS_PORTS} from './heliosMarch.js';
 
 export {FACTION_NAMES} from './factions.js';
 export const GUILD_NAMES = {
@@ -291,6 +291,7 @@ const HELIOS_LOCATIONS = {
         accent: '#a2b9b0',
         secondary: '#293738',
         description: 'A battlefield graveyard of shattered hulls, unstable reactors, and salvage claims with flexible ownership.',
+        scanRouteId: 'helios-verge--keelward',
     },
 };
 
@@ -364,7 +365,7 @@ for (const route of JUMP_ROUTES) {
 
 export const LOCATIONS = Object.freeze(Object.fromEntries(Object.entries({
     ...HELIOS_WITH_SYSTEM, ...GALAXY_LOCATIONS, ...GENERIC_STATION_PORTS, ...MARCH_LOCATIONS, ...jumpPointLocations, ...SECTOR_LOCATIONS,
-}).map(([id,location])=>[id,{...location,...MARCH_VERGE_PORTS[id],...SECTOR_LEGACY_METADATA[id],
+}).filter(([id]) => !RETIRED_HELIOS_PORTS.has(id)).map(([id,location])=>[id,{...location,...SECTOR_LEGACY_METADATA[id],
     security:careerRegion(location.systemId,id),
     encounterRate:careerRegion(location.systemId,id).jumpChance,
     guildPresence:Object.freeze(Object.fromEntries((location.guilds??[]).map((guild,i)=>[guild,i===0?1:.45]))),
@@ -739,7 +740,7 @@ export const LOCATION_ORDER = Object.freeze([
     'blackglass', 'cinder', 'torchwell', 'redwake-belt',
     'nacre', 'boreal', 'shepherd', 'pale-rings',
     ...Object.keys(GENERIC_STATION_PORTS), ...Object.keys(MARCH_LOCATIONS), ...Object.keys(SECTOR_LOCATIONS),
-]);
+].filter(id => Object.hasOwn(LOCATIONS, id)));
 export const SYSTEM_MAP_EXTENT = 256000;
 export const ROUTE_DISTANCE_SCALE = 480;
 export const displaySpeed = (unitsPerSecond) => unitsPerSecond * 2;

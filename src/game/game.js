@@ -75,7 +75,7 @@ import { FrameBudget, flightFrameRate } from './frameBudget.js';
 import { COMMODITIES, CONCORD_CAPITAL_CLASSES, DEFAULT_NAV_LOCATION_BY_SYSTEM, DOCK_LOCATION_IDS, EQUIPMENT, GUILD_RANK_NAMES, LOCATIONS, MARKET_LOCATION_IDS, SHIPS, activityLocationIdsForSystem, displaySpeed, dockLocationIdsForSystem, hyperdriveArrivalRadius, locationInstanceRadius, navLocationIdsForSystem, sectorEncounterChance, spawnClearance } from './data.js';
 import { marchSiteObstacles } from './marchSiteFixtures.js';
 import { MARCH_HULLS } from './marchTrafficData.js';
-import { cancelScheduledSailing, checkpointSailingCargo, marchTrafficSystem, settleUnloadedMarchFreight, stageMarchTraffic } from './marchTraffic.js';
+import { cancelScheduledSailing, checkpointSailingCargo, settleUnloadedMarchFreight, stageMarchTraffic, stagesMarchTraffic } from './marchTraffic.js';
 import { SYSTEMS, routeAvailable, getRoute, hasSystem, jumpPiracyRisk, planRoute } from './galaxy.js';
 import {careerRegion,encounterDelay,careerGroupSize,careerPilotTier,careerCombatHull,portPoliceStrength} from './careerDanger.js';
 import { buyCommodity, cargoCapacity, cargoFree, cargoMass, denPrice, recordMarketVisit, refreshAllPrices, sellCommodity, SYNDICATE_DEN_FAVOR, tickEconomy } from './economy.js';
@@ -6551,7 +6551,9 @@ export class GameSession {
             if (routeId && !this.arena && !this.save.world.scannedNodes.includes(target.id)) {
                 const route = getRoute(routeId);
                 if (!route || (routeId === 'helios-verge--keelward' && !tutorialGateOpen(this.save))) return;
-                if (this.surfaceDistance(vec(this.save.player.position),target) > this.playerStats().scanRange) return;
+                const location = LOCATIONS[target.id];
+                const distance = vec(this.save.player.position).distanceTo(vec(location.position)) - location.radius;
+                if (distance > this.playerStats().scanRange) return;
                 this.save.world.scannedNodes.push(target.id);
                 const relays = this.currentNavLocationIds().filter(id => LOCATIONS[id].scanRouteId === routeId);
                 const known = this.save.world.discoveredRouteIds ??= [];
@@ -12149,7 +12151,7 @@ export class GameSession {
         // Keep the approach lanes populated: station traffic tops up before the
         // encounter timer (or the near-dock skip) decides anything.
         if (this.activeFrigateEncounterNearby()) return;
-        const scheduled = !isTutorialGuided(this.save) && !!marchTrafficSystem(this.save.player.systemId);
+        const scheduled = !isTutorialGuided(this.save) && stagesMarchTraffic(this.save.player.systemId);
         if (scheduled) stageMarchTraffic(this);
         else {
             this.updateCapitalTraffic();
@@ -12699,7 +12701,7 @@ export class GameSession {
         // A branch retained in its old system keeps its seeded local convoy.
         const atLegacyPort = lastPort?.systemId === systemId && !lastPort.authoredPortId
             && tupleDistanceSq(position,lastPort.position) <= ((lastPort.dockRadius ?? lastPort.radius) + STATION_TRAFFIC_RANGE) ** 2;
-        if (!this.arena && !isTutorialGuided(this.save) && marchTrafficSystem(systemId) && !atLegacyPort) {
+        if (!this.arena && !isTutorialGuided(this.save) && stagesMarchTraffic(systemId) && !atLegacyPort) {
             stageMarchTraffic(this);
             return;
         }

@@ -2,8 +2,7 @@ import {
     MARCH_BODIES, MARCH_CHART, MARCH_MODEL_SYSTEMS, MARCH_PORTS, MARCH_ROUTES, MARCH_WORK_SITES,
 } from './heliosMarchModel.js';
 
-// Seven model ports also have a working branch in the original career. Keep
-// those IDs (and their save inventories) anchored at the original stations.
+// These ports have stable IDs in the expanded system layouts.
 const branchNames = {
     'crosswind-exchange': 'Crosswind Exchange (Bale)',
     'lantern-promenade': 'Lantern Promenade (Tern)',
@@ -14,6 +13,9 @@ const branchNames = {
     'cipher-relay': 'Cipher Relay (Thread)',
 };
 export const marchPortId = id => Object.hasOwn(branchNames, id) ? 'march-' + id : id;
+export const RETIRED_HELIOS_PORTS = new Map(MARCH_PORTS
+    .filter(port => port.legacySystemId === 'helios-verge' && port.systemId !== 'helios-verge')
+    .map(port => [port.legacyLocationId, marchPortId(port.id)]));
 
 export const MARCH_SYSTEMS = Object.fromEntries(MARCH_MODEL_SYSTEMS.map(system => [system.id, {
     ...system, chart: MARCH_CHART.find(entry => entry.id === system.id).chart,
@@ -162,17 +164,13 @@ const barContacts = {
         lines: ['Our rescue crews marked two distress relays in the Outer Fork. A close scan of both gives you the bearings for the old Siltbank passage.'],
     },
 };
-export const MARCH_VERGE_PORTS = {};
 for (const port of MARCH_PORTS) {
+    if (port.systemId === 'helios-verge') continue;
     const id = marchPortId(port.id);
     const metadata = {
         authoredPortId:port.id, placement:port.placement, visual:port.visual,
         berthClasses:port.berthClasses, remoteTransferClasses:port.remoteTransferClasses ?? [],
     };
-    if (port.systemId === 'helios-verge') {
-        MARCH_VERGE_PORTS[id] = metadata;
-        continue;
-    }
     const host = locations[port.placement.anchorId];
     const surface = port.placement.kind === 'surface';
     const variant = port.visual.variantId;

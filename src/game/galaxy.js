@@ -1,6 +1,6 @@
 import {careerRegion,routePiratePressure} from './careerDanger.js';
 import { GENERIC_STATION_PORTS } from './genericStationPorts.js';
-import {MARCH_SYSTEMS, MARCH_LOCATIONS} from './heliosMarch.js';
+import {MARCH_SYSTEMS, MARCH_LOCATIONS, RETIRED_HELIOS_PORTS} from './heliosMarch.js';
 import { SECTOR_SYSTEMS, SECTOR_LOCATIONS, CAREER_ROUTES } from './sectorLocations.js';
 export { GALAXY_SECTORS } from './sectorLocations.js';
 import {MARCH_CHART, MARCH_ROUTES} from './heliosMarchModel.js';
@@ -219,7 +219,8 @@ function addChartLocation({id, name, kind, systemId, major, services}) {
 }
 // Retain the original chart ordering for saved targets and seeded selectors.
 ROUTE_DEFINITIONS.slice(0,MARCH_ROUTES.length).forEach(addChartRoute);
-Object.values({...GENERIC_STATION_PORTS,...MARCH_LOCATIONS}).forEach(addChartLocation);
+Object.values({...GENERIC_STATION_PORTS,...MARCH_LOCATIONS})
+    .filter(location => !RETIRED_HELIOS_PORTS.has(location.id)).forEach(addChartLocation);
 ROUTE_DEFINITIONS.slice(MARCH_ROUTES.length).forEach(addChartRoute);
 Object.values(SECTOR_LOCATIONS).forEach(addChartLocation);
 for (const system of Object.values(SYSTEM_DEFINITIONS)) {
