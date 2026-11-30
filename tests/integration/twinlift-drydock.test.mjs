@@ -117,3 +117,23 @@ test('a damaged veteran flies under the keel and holds shield cover',()=>{
     assert.ok(!s.lineBlocked(new Vector3(...ship.position),new Vector3(...s.save.player.position)),
         'the hull shadow protects the pilot even across a physically clear firing line');
 });
+
+test('the career yard watch keeps one Tacita on a distant patrol and honours its loss',async()=>{
+    const {stageMarchTraffic}=await import('../../src/game/marchTraffic.js');
+    const s=fieldWorld();
+    s.arena=undefined;s.save.player.systemId='keelworks';
+    s.save.player.position=[...LOCATIONS[DRYDOCK].position];
+    s.updateActiveInstance(true);
+    stageMarchTraffic(s);
+    const guards=()=>s.ships.filter(ship=>ship.variant==='picket');
+    const [ship]=guards();
+    assert.equal(ship?.faction,'concord');
+    assert.equal(ship.task.kind,'patrol');
+    assert.ok(ship.task.points.every(p=>p[1]-s.save.player.position[1]>450));
+    s.save.world.time+=5;stageMarchTraffic(s);
+    assert.deepEqual(guards(),[ship]);
+    s.ships=s.ships.filter(s=>s!==ship);
+    (s.save.world.capitalTraffic??={})[ship.capitalSpawnKey]={retired:true,sailingDeparture:0};
+    s.save.world.time+=5;stageMarchTraffic(s);
+    assert.equal(guards().length,0);
+});

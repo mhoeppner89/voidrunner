@@ -1,17 +1,19 @@
 import * as T from 'three';
 
 import { t } from '../i18n.js';
-import { DRYDOCK, dockLight, platedBay, lampsAt, beamLength, beamSlope, beamAcross, beamDown } from './drydockLayout.js';
+import { DRYDOCK, dockLight, platedBay } from './drydockLayout.js';
 
 const steel=0x73848c, dark=0x455660, armor=0xc4cbd0, trim=0x879ba6, ochre=0xc49655;
-const parts=[];
-function box(p,size,color,tilt=[0,0,0],crane=-1) {
-    parts.push({p,size,color,q:new T.Quaternion().setFromEuler(new T.Euler(...tilt)),crane});
+export const dockParts=[];
+const parts=dockParts;
+let finish=4;
+function box(p,size,color,tilt=[0,0,0],crane=-1,paint=finish) {
+    parts.push({p,size,color,q:new T.Quaternion().setFromEuler(new T.Euler(...tilt)),crane,paint});
 }
 function beam(a,b,width,depth,color) {
     const start=new T.Vector3(...a),end=new T.Vector3(...b),dir=end.clone().sub(start);
     parts.push({p:start.lerp(end,.5).toArray(),size:[width,depth,dir.length()],color,
-        q:new T.Quaternion().setFromUnitVectors(new T.Vector3(0,0,1),dir.normalize()),crane:-1});
+        q:new T.Quaternion().setFromUnitVectors(new T.Vector3(0,0,1),dir.normalize()),crane:-1,paint:finish});
 }
 
 // Three working galleries on each side. Alternating braces leave open bays
@@ -21,14 +23,14 @@ for(const x of [-315,315]){
         const z=-770+i*220;
         box([x,0,z],[12,402,17],steel);
         if(i===7)break;
-        for(const y of [-190,-12,185])box([x,y,z+110],[28,12,220],trim);
+        for(const y of [-190,-12,185])box([x,y,z+110],[28,12,220],trim,undefined,-1,6);
         // Full-height diagonal bracing is legible through the open bays.
         for (const y of [-190,-12]) {
             beam([x,y,z],[x,y+185,z+220],6,11,steel);
             beam([x,y+185,z],[x,y,z+220],6,11,steel);
             box([x,y+93,z+110],[8,7,220],dark);
         }
-        if (platedBay(Math.sign(x),i)) box([x,80,z+110],[10,152,183],armor);
+        if (platedBay(Math.sign(x),i)) box([x,80,z+110],[10,152,183],armor,undefined,-1,3);
     }
 }
 for(const z of [-770,-330,330,770]){
@@ -60,13 +62,15 @@ for(let i=1;i<prowProfiles.length;i++){
     parts.push({p:[0,0,(z1+z0)/2],size:[2*Math.max(w0,w1),2*Math.max(h0,h1),z1-z0],
         color:i%2?armor:trim,q:new T.Quaternion(),crane:-1,vertices,indices,bulkhead:i===prowProfiles.length-1});
 }
+finish=0;
 box([0,85,-322],[128,23,145],dark);
 box([0,112,-310],[67,40,78],trim);
-box([0,138,-327],[96,18,46],armor);
-box([0,139,-351],[68,6,3],0x819fa9);
+box([0,138,-327],[96,18,46],armor,undefined,-1,1);
+box([0,139,-351],[68,6,3],0x819fa9,undefined,-1,10);
 
 // Open stern, hollow transverse ribs and offset unfinished deck plates.
 for(let i=0;i<8;i++){
+    finish=i%3===0?5:4;
     const z=-150+i*116,w=164-Math.max(i-4,0)*12,h=81;
     for(const s of [-1,1]){
         beam([s*w,-33,z],[s*w,45,z],16,19,dark);
@@ -85,25 +89,27 @@ for(const s of [-1,1]){
     box([s*112,-48,619],[30,35,135],steel);
     box([s*112,-48,688],[39,42,16],dark);
     const x=s*260,z=s*365;
+    finish=11;
     box([x,20,z],[45,22,73],ochre);
-    box([x,36,z-13],[23,14,28],trim);
-    for(const flank of [-1,1])box([x+flank*25,16,z+6],[14,14,63],dark);
-    for(let i=0;i<4;i++)box([s*248,-165+i*8,-z+i*2],[85,6,108],i%2?steel:trim);
+    box([x,36,z-13],[23,14,28],trim,undefined,-1,10);
+    for(const flank of [-1,1])box([x+flank*25,16,z+6],[14,14,63],dark,undefined,-1,7);
+    for(let i=0;i<4;i++)box([s*248,-165+i*8,-z+i*2],[85,6,108],i%2?steel:trim,undefined,-1,12);
+    finish=4;
 }
 
 // Each bridge runs in its own half of the dock. Its trolley carries a plate
 // through the upper crossing lane. Amber beacons precede each departure.
 for(let c=0;c<2;c++){
     const z=c?375:-390,s=c?1:-1;
-    const add=(p,size,color)=>box(p,size,color,[0,0,0],c);
+    const add=(p,size,color,paint=4)=>box(p,size,color,[0,0,0],c,paint);
     for(const x of [-315,315]){
         add([x,201,z],[51,22,64],dark);
-        add([x,233,z],[23,62,28],ochre);
+        add([x,233,z],[23,62,28],ochre,11);
     }
-    add([0,263,z],[649,23,29],ochre);
+    add([0,263,z],[649,23,29],ochre,2);
     add([s*92,245,z],[61,18,42],dark);
     for(const dx of [-20,20])add([s*92+dx,197,z],[4,91,5],trim);
-    add([s*92,141,z],[107,24,17],armor);
+    add([s*92,141,z],[107,24,17],armor,12);
 }
 
 export function craneMotion(time,index){
@@ -165,79 +171,6 @@ export function advanceDock(session,dt){
         dock.approachingLight=approaching;
     }
     session.renderer.locationMeshes?.get(DRYDOCK)?.userData.poseDock?.(dock.time);
-}
-
-export function createDockMesh(phone) {
-    const root=new T.Group(),cube=new T.BoxGeometry(),material=new T.MeshLambertMaterial({fog:false});
-    const cranes=[new T.Group(),new T.Group()],lamps=[];
-    root.add(...cranes);
-    for(const crane of [-1,0,1]){
-        const parent=crane<0?root:cranes[crane];
-        const boxes=parts.filter(p=>p.crane===crane&&!p.vertices);
-        const batch=new T.InstancedMesh(cube,material,boxes.length);
-        const m=new T.Matrix4(),p=new T.Vector3(),scale=new T.Vector3(),color=new T.Color();
-        boxes.forEach((b,i)=>{
-            batch.setMatrixAt(i,m.compose(p.fromArray(b.p),b.q,scale.fromArray(b.size)));
-            color.setHex(b.color);
-            // The unfinished hull has no work lights below its upper skin.
-            if(crane<0 && Math.abs(b.p[0])<170 && b.p[1]<83 && b.p[2]>=-175)color.multiplyScalar(.20);
-            batch.setColorAt(i,color);
-        });
-        parent.add(batch);
-    }
-    for(const b of parts.filter(p=>p.vertices)){
-        const geometry=new T.BufferGeometry();
-        geometry.setAttribute('position',new T.Float32BufferAttribute(b.vertices,3));geometry.setIndex(b.indices);
-        const flat=geometry.toNonIndexed();flat.computeVertexNormals();geometry.dispose();
-        // Shade the last exposed bulkhead at the dark end of the rib corridor.
-        const inward=b.bulkhead;
-        if(inward){
-            const normals=flat.getAttribute('normal'),paint=[];
-            for(let i=0;i<normals.count;i++){
-                const value=normals.getZ(i)>.99 ? .12 : 1;
-                paint.push(value,value,value);
-            }
-            flat.setAttribute('color',new T.Float32BufferAttribute(paint,3));
-        }
-        const mesh=new T.Mesh(flat,new T.MeshLambertMaterial({color:b.color,vertexColors:inward,fog:false}));
-        mesh.position.fromArray(b.p);root.add(mesh);
-    }
-    for(let i=0;i<2;i++){
-        const lamp=new T.Mesh(cube,new T.MeshBasicMaterial({color:0xffae38}));
-        lamp.scale.set(74,7,30);lamp.position.set(i?92:-92,279,i?375:-390);
-        cranes[i].add(lamp);lamps.push(lamp);
-    }
-    const weld=new T.BufferGeometry(),points=[];
-    for(let i=0;i<(phone?6:18);i++){
-        const j=i%3;points.push((j===1?-1:1)*(160+i%4),44+i%5,(-150+j*232)+i%6);
-    }
-    weld.setAttribute('position',new T.Float32BufferAttribute(points,3));
-    const sparks=new T.Points(weld,new T.PointsMaterial({color:0xb6efff,size:3.5}));
-    root.add(sparks);
-    // The light volume and the sensor share the lamp axis, length and aperture.
-    const cone=new T.ConeGeometry(beamLength*beamSlope,beamLength,phone?10:20,1,true);
-    cone.translate(0,-beamLength/2,0);
-    const volume=new T.InstancedMesh(cone,new T.MeshBasicMaterial({color:0xffd989,transparent:true,
-        opacity:.085,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending}),lampsAt.length*2);
-    const lampPose=new T.Object3D(),axis=new T.Vector3(),down=new T.Vector3(0,-1,0);
-    let lampIndex=0;
-    for(const z of lampsAt)for(const side of [-1,1]){
-        lampPose.position.set(side*315,249,z);
-        lampPose.quaternion.setFromUnitVectors(down,axis.set(-side*beamAcross,-beamDown,0));
-        lampPose.updateMatrix();
-        volume.setMatrixAt(lampIndex++,lampPose.matrix);
-    }
-    volume.raycast=()=>{};
-    root.add(volume);
-    root.userData.poseDock=time=>{
-        for(let i=0;i<2;i++){
-            cranes[i].position.z=craneMotion(time,i);
-            lamps[i].visible=craneWarning(time,i)&&Math.floor(time*6)%2===0;
-        }
-        sparks.visible=Math.sin(time*29)+Math.sin(time*17)>.1;
-    };
-    root.userData.poseDock(0);
-    return root;
 }
 
 // Two loose pallets fixed to the site. Issued once per career so collecting

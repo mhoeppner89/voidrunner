@@ -44,7 +44,7 @@ import {createBlackHole,updateBlackHole,bindBlackHoleShadow,createLensLayer} fro
 import {createJumpGateStructure} from './jumpGate.js';
 import { SYSTEMS } from './galaxy.js';
 import { DRYDOCK } from './locations/drydockLayout.js';
-import { createDockMesh } from './locations/drydock.js';
+import { createDockMesh } from './locations/drydockArt.js';
 import { siteFixtureMesh } from './marchSiteFixtures.js';
 import { createChartedBody,prepareChartedSurface,createRingPlane,createCometTail,createServiceBeacon,createSurfacePort,createTransferFixtures } from './marchScenery.js';
 import { LOCATIONS, SUN_POSITION, sunPositionForSystem } from './data.js';
