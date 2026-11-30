@@ -4,11 +4,11 @@ import * as THREE from 'three';
 import { modelGeometry, stationModel } from '../helpers/station-model.mjs';
 import { LOCATIONS, SHIPS, dockLocationIdsForSystem } from '../../src/game/data.js';
 import { GENERIC_STATION_PORTS } from '../../src/game/genericStationPorts.js';
-import { RETIRED_HELIOS_PORTS } from '../../src/game/heliosMarch.js';
+import { careerPortId } from '../../src/game/sectorLocations.js';
 import { stationApproach, stationBerth, stationTrafficBerthCount, reserveStationDock, updateStationDock } from '../../src/game/stationTraffic.js';
 import { fittedPlayerBerths } from '../../src/game/shipLanding.js';
 import { shipVsStation } from '../../src/game/shipCollision.js';
-import { addStationDressing, stationFinish, stationFinishIndex } from '../../src/game/stationDressing.js';
+import { addStationDressing, paintStation, stationFinish, stationFinishIndex } from '../../src/game/stationDressing.js';
 import { buildStationCollider } from '../../src/game/stationCollision.js';
 import { STATION_TEMPLATES, stationModelId } from '../../src/game/stationTemplates.js';
 import { GameSession } from '../../src/game/game.js';
@@ -24,8 +24,48 @@ test('each generic station family has three separate Career layouts', () => {
     }
 });
 
+test('station paint reaches the broad hull surfaces and preserves mapped and luminous detail', () => {
+    const atlas = new THREE.Texture();
+    const make = name => Object.assign(new THREE.MeshStandardMaterial({map: atlas, color: 0x888888}), {name});
+    const hull = ['armor', 'gunmetal', 'frame', 'galvanized rail', 'Unmoored weathered copper', 'torchwell · metal'].map(make);
+    const protectedSurfaces = [
+        make('ceramic stencil'), make('basalt'), make('suite windows'),
+        Object.assign(make('frame'), {transparent: true}),
+        Object.assign(make('armor'), {emissiveMap: atlas}),
+        Object.assign(make('armor'), {emissive: new THREE.Color(0x883300)}),
+        Object.assign(make('oxide stripe'), {polygonOffset: true}),
+    ];
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(), [...hull, ...protectedSurfaces]);
+    const finish = stationFinish('concord', 0, 'generic-garrison');
+    paintStation(mesh, finish, 'redwake');
+    const firstCoat = hull.map(m => m.color.clone());
+    for (const material of hull) {
+        assert.equal(material.userData.stationPaint, finish.key, material.name);
+        assert.equal(material.map, atlas);
+    }
+    assert.ok(hull[0].color.b > hull[0].color.r, 'blue main plating');
+    assert.ok(hull[2].color.g > hull[0].color.g * 2, 'pale structural frame');
+    for (const material of protectedSurfaces) {
+        assert.equal(material.userData.stationPaint, undefined, material.name);
+        assert.equal(material.color.getHex(), 0x888888);
+    }
+    paintStation(mesh, stationFinish('pirates', 1, 'generic-stockade'), 'hushstep');
+    paintStation(mesh, finish, 'redwake');
+    hull.forEach((m, i) => assert.ok(m.color.equals(firstCoat[i]), m.name));
+    const panel = make('pale armor');
+    const panelMesh = new THREE.Mesh(mesh.geometry, panel);
+    const ceiling = new THREE.Color(0xcccccc).r;
+    for (const type of ['generic-garrison', 'generic-quarantine', 'generic-refinery']) {
+        for (const system of ['argent', 'redwake', 'serein']) {
+            paintStation(panelMesh, stationFinish('concord', 0, type), system);
+            assert.ok(Math.max(panel.color.r, panel.color.g, panel.color.b) <= ceiling + 1e-12);
+            assert.equal(panel.map, atlas);
+        }
+    }
+});
+
 for (const design of Object.values(GENERIC_STATION_PORTS)) {
-    const location = LOCATIONS[RETIRED_HELIOS_PORTS.get(design.id) ?? design.id];
+    const location = LOCATIONS[careerPortId(design.id)];
     const {id, systemId, stationTemplate, stationLayout, faction, assemblyHull} = location;
     const {trafficHulls} = design;
     const layoutVariant = stationLayout && stationLayout !== stationTemplate;
@@ -119,7 +159,7 @@ test('approaching a new port preloads its real bays before spawning traffic', ()
 
 
 test('queued Farwatch traffic waits above the gate until the departure clears its lane', () => {
-    const id = 'farwatch-observatory';
+    const id = careerPortId('farwatch-observatory');
     const gate = stationBerth(id).gate;
     const holding = stationApproach(id);
     assert.equal(holding[0],gate[0]);

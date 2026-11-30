@@ -1,4 +1,4 @@
-import {planRoute,SYSTEMS} from './galaxy.js';
+import {planRoute,systemHops,SYSTEMS} from './galaxy.js';
 import {careerCombatHull} from './careerDanger.js';
 import { createMissionOfferRefresher } from './missionOfferRefresh.js';
 import { COMMODITIES, DOCK_LOCATION_IDS, GUILD_RANK_NAMES, LOCATIONS, MISSION_LOCATION_IDS, commodityIds, routeDistanceBetween } from './data.js';
@@ -6,7 +6,7 @@ import { generateWreckNodes, miningClaimCandidates, miningClaimName } from './mi
 import { cargoFree, SYNDICATE_DEN_FAVOR } from './economy.js';
 import { clamp, formatNumber, pick, proceduralCallsign, randomBetween, randomInt, seededRandom } from './random.js';
 import { rollPilot, TIER_LABELS, TEMPERAMENT_LABELS } from './pilots.js';
-import { t } from './i18n.js';
+import { getLanguage, t } from './i18n.js';
 import { RACE_COURSES, raceBriefingLine, raceOffersForLocation, raceCourseUnlocked, normalizeRaceRecord } from './racing.js';
 import { LOCAL_CONTRACT_CHAIN_IDS, findNextLocalContractStage, localContractToMissionOffer } from './localContracts.js';
 import { tutorialContentUnlocked, tutorialGateOpen } from './tutorialCampaign.js';
@@ -29,7 +29,7 @@ const SMUGGLE_COMMODITIES = ['arms', 'luxuries', 'electronics', 'medicine'];
 // Special labeled cargo only comes from transport contracts; the game's AI
 // reads this list to call out valuable sealed load (see game.js cargoFlavor).
 export const VALUABLE_CARGO_LABELS = ['sealed diplomatic case', 'reactor-control package', 'medical coldbox', 'priority machine tooling', 'survey archive'];
-const missionCycle = (worldTime) => Math.floor(worldTime / 150);
+const jumpAllowance = (from, to) => 90 * systemHops(LOCATIONS[from].systemId, LOCATIONS[to].systemId);
 // Bonus bounty-guild reputation for taking down a named ace warrant: the
 // registry pays extra for the hardest names on the board.
 const ACE_WARRANT_REP = 10;
@@ -158,8 +158,22 @@ export const missionBriefing = (mission) => {
 // whole cargo unit whenever it consumes that remainder. Mission progress must
 // therefore count extraction cycles, not raw remaining mass.
 const salvageUnitsRemaining = (remaining) => Math.ceil(Math.max(0, Number(remaining) || 0));
-const wreckNodeForSave = (save, nodeId) => generateWreckNodes(save.world.seed, save.world.depletedWrecks, save.world.scannedNodes)
-    .find((node) => node.id === nodeId);
+// Wreck placement is seeded. Boards share its immutable geometry while
+// reading the current amount from the save on every offer and settlement.
+let wreckSeed, wreckLanguage, wreckSites;
+function boardWrecks(world) {
+    if (world.seed !== wreckSeed || getLanguage() !== wreckLanguage || !wreckSites) {
+        wreckSites = generateWreckNodes(world.seed, {});
+        wreckSeed = world.seed;
+        wreckLanguage = getLanguage();
+    }
+    return wreckSites;
+}
+const remainingWreckCargo = (world, node) => Math.max(0,world.depletedWrecks[node.id] ?? node.remaining);
+function wreckNodeForSave(save, id) {
+    const node = boardWrecks(save.world).find(node => node.id === id);
+    return node && {...node, remaining:remainingWreckCargo(save.world,node)};
+}
 const withAuthoredLocalOffer = (offers, locationId, save) => {
     const ordinaryOffers = offers.filter((offer) => !offer.authored);
     if (!tutorialContentUnlocked(save))
@@ -174,8 +188,7 @@ const withAuthoredLocalOffer = (offers, locationId, save) => {
     });
     return [...localOffers, ...ordinaryOffers];
 };
-export const generateMissionOffers = (locationId, save, count = 7) => {
-    const cycle = missionCycle(save.world.time);
+export const generateMissionOffers = (locationId, save, count = 7, cycle = Math.floor(save.world.time / 150 + MISSION_LOCATION_IDS.indexOf(locationId) / MISSION_LOCATION_IDS.length)) => {
     const rng = seededRandom(`${save.world.seed}:missions:${cycle}:${locationId}`);
     const offers = [];
     // Races are repeatable events: the board always posts all three fixed
@@ -252,22 +265,21 @@ export const generateMissionOffers = (locationId, save, count = 7) => {
     const activeSalvageNodeIds = new Set(save.activeMissions
         .filter((mission) => mission.kind === 'salvage' && mission.targetNodeId)
         .map((mission) => mission.targetNodeId));
+    const system = SYSTEMS[LOCATIONS[locationId].systemId];
+    const localSites = system.locationIds.filter(id => ['waypoint','field','graveyard'].includes(LOCATIONS[id]?.kind));
+    const singlePort = !system.locationIds.some(id => id !== locationId && DOCK_LOCATION_IDS.includes(id));
     for (let index = 0; index < count; index += 1) {
         const isBounty = index >= Math.ceil(count * 0.62);
         const id = `${locationId}-${cycle}-${index}-${Math.floor(rng() * 99999)}`;
         if (isBounty) {
             const rank = save.player.guildRank.bounty;
-            // Warrants always send you to a different dockable POI: a target in
-            // your current system (or in a non-dock field) reads as "hunt near
-            // the station you're standing at" and the encounter can never
-            // trigger, because the spawn check sits inside the approach path.
             const targets = DOCK_LOCATION_IDS.filter((id) => id !== locationId);
             // Reserve the last two warrant slots for a local and an outbound
             // job. Both are generated even while the tutorial gate is closed.
             const desiredLocal = index === count - 2 ? true : index === count - 1 ? false : undefined;
             const matchingTargets = desiredLocal === undefined ? targets : targets.filter(id =>
                 (LOCATIONS[id].systemId === LOCATIONS[locationId].systemId) === desiredLocal);
-            const targetZone = pick(rng, matchingTargets.length ? matchingTargets : targets);
+            const targetZone = pick(rng, matchingTargets.length ? matchingTargets : desiredLocal && localSites.length ? localSites : targets);
             const danger = dangerBase + LOCATIONS[targetZone].security.danger * 1.6 + randomBetween(rng, 0.35, 1.4) + rank * 0.25;
             const targetName = proceduralCallsign(rng);
             const reward = bountyReward(danger, rank, targetZone);
@@ -306,13 +318,25 @@ export const generateMissionOffers = (locationId, save, count = 7) => {
                 danger,
                 pilot,
                 hullId:careerCombatHull('pirates','bounty',LOCATIONS[targetZone].security,rng),
-                deadline: save.world.time + randomInt(rng, 300, 620),
+                deadline: save.world.time + randomInt(rng, 300, 620) + jumpAllowance(locationId, targetZone),
                 status: 'offered',
                 guild: 'bounty',
                 guildRep: 7 + Math.floor(danger * 3),
                 faction: locationId === 'rook' ? 'concord' : LOCATIONS[locationId].faction,
                 briefing: t('{name} has been positively identified near {station}. Locate the ship, confirm identity, and destroy it. Expect armed resistance{escorts}.{profile}', { name: targetName, station: LOCATIONS[targetZone].name, escorts: danger > 2 ? t(' and possible escorts') : '', profile: pilotProfile }),
             });
+            continue;
+        }
+        if (singlePort && localSites.length && (index === 0 || index === 1)) {
+            const kind = index === 0 ? 'patrol' : 'survey';
+            const destination = pick(rng, localSites);
+            const titleKey = kind === 'patrol' ? 'Patrol {site}' : 'Survey {site}';
+            const briefingKey = kind === 'patrol' ? 'Fly within 600 units of {site} to report on the patrol lane.' : 'Scan {site} within sensor range.';
+            const params = {site:LOCATIONS[destination].name};
+            offers.push({id,kind,origin:locationId,destination,titleKey,titleParams:params,title:t(titleKey,params),
+                briefingKey,briefingParams:params,briefing:t(briefingKey,params),issuer:pick(rng,bountyIssuers),
+                reward:randomInt(rng,900,1500),deposit:50,guild:kind === 'patrol' ? 'bounty' : 'merchant',
+                guildRep:4,faction:LOCATIONS[locationId].faction,status:'offered',deadline:save.world.time + 450});
             continue;
         }
         // Ore-hungry stations (they import ore at a premium, so buying it
@@ -343,7 +367,7 @@ export const generateMissionOffers = (locationId, save, count = 7) => {
                 quantity,
                 reward,
                 deposit: Math.round(reward * 0.06),
-                deadline: save.world.time + randomInt(rng, 240, 460),
+                deadline: save.world.time + randomInt(rng, 240, 460) + jumpAllowance(locationId, destination),
                 status: 'offered',
                 guild: 'syndicate',
                 guildRep: 8 + Math.floor(distance / 160) + Math.floor(quantity / 2),
@@ -444,14 +468,14 @@ export const generateMissionOffers = (locationId, save, count = 7) => {
     // deposit, not an abstract cargo request: only drops released and picked up
     // under that claim count, so purchased cargo cannot fulfill it.
     if (count > 0 && LOCATIONS[locationId].systemId === LOCATIONS['mourning-line'].systemId) {
-        const candidates = generateWreckNodes(save.world.seed, save.world.depletedWrecks, save.world.scannedNodes)
-            .filter((node) => node.remaining > 0 && !postedSalvageNodeIds.has(node.id) && !activeSalvageNodeIds.has(node.id));
+        const candidates = boardWrecks(save.world)
+            .filter((node) => remainingWreckCargo(save.world,node) > 0 && !postedSalvageNodeIds.has(node.id) && !activeSalvageNodeIds.has(node.id));
         const target = pick(rng, candidates);
         if (target) {
             postedSalvageNodeIds.add(target.id);
             const rank = save.player.guildRank.salvage ?? 0;
             const danger = dangerBase + LOCATIONS['mourning-line'].security.danger * 1.6 + randomBetween(rng, 0.2, 0.9);
-            const quantity = randomInt(rng, 1, Math.min(salvageUnitsRemaining(target.remaining), 2 + rank));
+            const quantity = randomInt(rng, 1, Math.min(salvageUnitsRemaining(remainingWreckCargo(save.world,target)), 2 + rank));
             const reward = salvageReward(quantity, target.salvage, danger, rank);
             offers.push({
                 id: `${locationId}-${cycle}-salvage-${Math.floor(rng() * 99999)}`,
@@ -464,7 +488,7 @@ export const generateMissionOffers = (locationId, save, count = 7) => {
                 targetNodeId: target.id,
                 targetName: target.name,
                 targetPosition: [...target.position],
-                targetRemaining: target.remaining,
+                targetRemaining: remainingWreckCargo(save.world,target),
                 salvaged: 0,
                 commodity: target.salvage,
                 quantity,
@@ -484,7 +508,7 @@ export const generateMissionOffers = (locationId, save, count = 7) => {
 };
 export const refreshMissionOffers = createMissionOfferRefresher({
     locationIds: MISSION_LOCATION_IDS,
-    generateOffers: generateMissionOffers,
+    generateOffers: (id, save, cycle) => generateMissionOffers(id, save, 7, cycle),
     syncAuthored: withAuthoredLocalOffer,
     syncRaces: (existing, locationId, save) => [
         ...generateMissionOffers(locationId, save).filter(offer => offer.kind === 'race'),
@@ -643,6 +667,18 @@ const awardMission = (save, mission) => {
         note: rank.rankedUp ? t(' Rank advanced: {rank}.', { rank: t(rank.name) }) : '',
     });
 };
+export function completeSiteWork(save, kind, scannedId) {
+    const messages = [];
+    for (const mission of save.activeMissions) {
+        if (mission.kind !== kind || (kind === 'survey' && mission.destination !== scannedId)) continue;
+        const site = LOCATIONS[mission.destination];
+        if (site?.systemId !== save.player.systemId) continue;
+        const distance = Math.hypot(...site.position.map((n,i) => n - save.player.position[i]));
+        if (kind === 'patrol' && distance > site.radius + 600) continue;
+        messages.push(awardMission(save, mission));
+    }
+    return messages;
+}
 export const completeMissionsAtDock = (save, locationId) => {
     const messages = [];
     const candidates = [...save.activeMissions];

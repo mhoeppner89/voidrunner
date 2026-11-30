@@ -1,11 +1,27 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import {DOCK_LOCATION_IDS} from '../../src/game/data.js';
+import {DOCK_LOCATION_IDS,LOCATIONS,dockArtId} from '../../src/game/data.js';
 import {concoursePose,concourseLighting,ConcourseShip,CONCOURSE_STAGING,frameConcourseCamera,stabilizeConcourseNormals} from '../../src/game/concourseShip.js';
 import {ConcourseReflection} from '../../src/game/concourseReflection.js';
 import {CONCOURSE_PADS,ConcourseDeck,concourseGroundFade} from '../../src/game/concourseDeck.js';
 import {readFile} from 'node:fs/promises';
+
+const plateIds = [...new Set(DOCK_LOCATION_IDS.map(dockArtId))].sort();
+
+test('story concourses remain exclusive and neighbouring exchange docks use distinct plates',()=>{
+ for(const story of ['helix','rook','vesper','azure','cairn']){
+  assert.deepEqual(DOCK_LOCATION_IDS.filter(id=>dockArtId(id)===story),[story]);
+ }
+ const systems = new Map();
+ for(const id of DOCK_LOCATION_IDS){
+  const {systemId}=LOCATIONS[id],plate=dockArtId(id);
+  if(!systems.has(systemId))systems.set(systemId,new Set());
+  const plates=systems.get(systemId);
+  assert.ok(!plates.has(plate),systemId+' repeats '+plate);
+  plates.add(plate);
+ }
+});
 
 test('landing settles into the hover pose without crossing the pad; departure climbs and clears the frame',()=>{
  const idle=concoursePose('idle',0,0),landed=concoursePose('landing',1);
@@ -25,7 +41,7 @@ test('ports provide warm/cool reflected light and physically consistent key dire
  for(const l of [hangar,desert,ocean])assert.ok(l.position[1]>0&&l.shadow>0&&l.shadow<1);
 });
 test('every landing plate has calibrated light, scale and a floor-appropriate reflection',()=>{
- assert.deepEqual(Object.keys(CONCOURSE_STAGING).sort(),[...DOCK_LOCATION_IDS].sort());
+ assert.deepEqual(Object.keys(CONCOURSE_STAGING).sort(),plateIds);
  for(const id of DOCK_LOCATION_IDS){const l=concourseLighting(id);assert.ok(l.position[1]>0&&l.scale>0&&l.environment>0&&l.keyIntensity>0);assert.ok(l.reflection>=0&&l.reflection<.25);}
  assert.equal(concourseLighting('vesper').reflection,0,'dry concrete does not become a mirror');
  assert.ok(concourseLighting('cairn').reflection>concourseLighting('azure').reflection,'polished metal reflects more than a dry apron');
@@ -33,13 +49,13 @@ test('every landing plate has calibrated light, scale and a floor-appropriate re
 });
 test('all final port angles and scales exactly match the approved editor export',async()=>{
  const approved=JSON.parse(await readFile(new URL('../fixtures/landing-layout-final.json',import.meta.url),'utf8'));
- assert.deepEqual(Object.keys(approved.locations).sort(),[...DOCK_LOCATION_IDS].sort());
- for(const id of DOCK_LOCATION_IDS){const profile=concourseLighting(id);assert.deepEqual({scale:profile.scale,rotationDeg:profile.rotationDeg},approved.locations[id],id);}
+ assert.deepEqual(Object.keys(approved.locations).sort(),plateIds);
+ for(const id of DOCK_LOCATION_IDS){const profile=concourseLighting(id);assert.deepEqual({scale:profile.scale,rotationDeg:profile.rotationDeg},approved.locations[dockArtId(id)],id);}
 });
 test('all desktop and phone placements exactly match the approved version 2 export',async()=>{
  const approved=JSON.parse(await readFile(new URL('../fixtures/landing-placement-final.json',import.meta.url),'utf8'));
- assert.deepEqual(Object.keys(approved.locations).sort(),[...DOCK_LOCATION_IDS].sort());
- for(const id of DOCK_LOCATION_IDS){const p=concourseLighting(id);assert.deepEqual({scale:p.scale,rotationDeg:p.rotationDeg,placements:p.placements},approved.locations[id],id);}
+ assert.deepEqual(Object.keys(approved.locations).sort(),plateIds);
+ for(const id of DOCK_LOCATION_IDS){const p=concourseLighting(id);assert.deepEqual({scale:p.scale,rotationDeg:p.rotationDeg,placements:p.placements},approved.locations[dockArtId(id)],id);}
 });
 test('full-plate camera preserves the exact stage framing without clipping at the stage edge',()=>{
  const stage=new THREE.OrthographicCamera(-6,6,4.5,-4.5,.1,80),full=new THREE.OrthographicCamera();stage.position.set(7,5,-9);stage.lookAt(0,0,0);stage.updateMatrixWorld();
@@ -105,7 +121,7 @@ test('skipping the pad landing settles the ship and completes its arrival',()=>{
 });
 
 test('painted pad masks cover every port and remain convex with a feathered inside edge',()=>{
- assert.deepEqual(Object.keys(CONCOURSE_PADS).sort(),[...DOCK_LOCATION_IDS].sort());
+ assert.deepEqual(Object.keys(CONCOURSE_PADS).sort(),plateIds);
  const uv={value:new THREE.Vector4()},deck=new ConcourseDeck(uv),edges=deck.uniforms.uDeckEdges.value;
  for(const[id,points]of Object.entries(CONCOURSE_PADS)){
   deck.setLocation(id);assert.ok(points.length>=3&&points.length<=8);assert.equal(deck.uniforms.uDeckUV,uv);

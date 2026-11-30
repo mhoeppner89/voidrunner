@@ -39,8 +39,8 @@ function launchStep(s,c,dt,config=ROOKERY_LAUNCH){
 
 function deploy(s){for(let i=0;i<360;i++){s.save.world.time+=1/60;updateNpcDrones(s,1/60);}}
 function drones(ship){return Object.values(ship.droneFleet.unitsById).map(u=>[u.id,u.hull,u.state,[...u.position]]);}
-test('a late Boreal checkpoint restores the same moving convoy, cargo, escorts and physical drones twice',()=>{
-    let s=session(2);s.save.player.systemId='pale-ring';s.save.player.lastDockedAt='boreal';s.save.player.position=[...LOCATIONS.boreal.position];s.spawnInitialTraffic();
+test('a late Nacre checkpoint restores the same moving convoy, cargo, escorts and physical drones twice',()=>{
+    let s=session(2);s.save.player.systemId='pale-ring';s.save.player.lastDockedAt='nacre';s.save.player.position=[...LOCATIONS.nacre.position];s.spawnShip('trader',s.save.player.position.map((n,i)=>n+(i===2?800:0)),undefined,undefined,undefined,{convoy:'caravan'});
     const c=s.ships.find(x=>x.variant==='caravan');assert.ok(c);const origin=[...c.position];c.rotation=[0,0,0,1];c.position[2]+=200;c.shield=0;c.cargo={ore:19};
     const stack=CAPITAL_HULLS.caravan.mounts.find(m=>m.node==='stack_0');
     s.damageShip(c,150,'environment',stack.hitCenter.map((n,i)=>n+c.position[i]));
@@ -297,10 +297,10 @@ test('spectator carriers pass their selected tier to Balors independently of Are
     assert.deepEqual([false,true].map(h=>battleState(RUN_WAVES[9],9,h).launchFighter.tier),['veteran','ace']);
 });
 
-test('an older damage-only ledger restores the nearby Boreal hull after its minute seed changes',()=>{
+test('an older damage-only ledger restores the nearby Nacre hull after its minute seed changes',()=>{
     const old=session(2);
-    old.save.player.systemId='pale-ring';old.save.player.lastDockedAt='boreal';
-    old.save.player.position=[...LOCATIONS.boreal.position];old.spawnInitialTraffic();
+    old.save.player.systemId='pale-ring';old.save.player.lastDockedAt='nacre';
+    old.save.player.position=[...LOCATIONS.nacre.position];old.spawnShip('trader',old.save.player.position.map((n,i)=>n+(i===2?800:0)),undefined,undefined,undefined,{convoy:'caravan'});
     const c=old.ships.find(ship=>ship.variant==='caravan');c.rotation=[0,0,0,1];c.shield=0;c.cargo={ore:19};
     const stack=CAPITAL_HULLS.caravan.mounts.find(m=>m.node==='stack_0');
     old.damageShip(c,150,'environment',stack.hitCenter.map((v,i)=>v+c.position[i]));

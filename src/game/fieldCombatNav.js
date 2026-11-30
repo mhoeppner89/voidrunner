@@ -197,6 +197,7 @@ export function fieldCombatSteering(session,ship,goal,desired,dt,out,combat=true
   s.nextPlan=now+.20+(Number(ship.id?.replace(/\D/g,''))%5||0)*.007;s.plans++;
   s.obstacles.length=0;s.noExit=false;
   const dock=session.activeDockObstacle();if(dock)s.obstacles.push(dock);
+  session.addNearbyFlightBodies?.(p,look+reach,dock,s.obstacles);
   const radius=look+(session.activeInstanceId==='shardbelt'?240:180);
   session.forEachObstacleInBox(p.x-radius,p.y-radius,p.z-radius,p.x+radius,p.y+radius,p.z+radius,o=>s.obstacles.push(o));
   if(session.largeSteeringObstacles){

@@ -5,7 +5,7 @@ import {stationModel} from '../helpers/station-model.mjs';
 import {buildStationCollider,hullVsStation} from '../../src/game/stationCollision.js';
 import {GameSession} from '../../src/game/game.js';
 import {LOCATIONS} from '../../src/game/data.js';
-import {STATION_DOCKS} from '../../src/game/stationDocks.js';
+import {stationDockFixtures as STATION_DOCKS} from '../helpers/station-model.mjs';
 import {playerBerths} from '../../src/game/playerDocking.js';
 import {fittedPlayerBerths} from '../../src/game/shipLanding.js';
 import {stationModelOffsetZ,stationSurfaceDistance,stationVisualSurfaceRadius} from '../../src/game/stationTraffic.js';

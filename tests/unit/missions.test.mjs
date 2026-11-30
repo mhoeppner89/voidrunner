@@ -231,7 +231,7 @@ const projection = (offers) => offers.map((offer) => ({
     const cargoBefore = cargoMass(overloaded.player);
     assert.equal(acceptMission(overloaded, 'helix', 'helix-0-0-overloaded').ok, false);
     assert.equal(cargoMass(overloaded.player), cargoBefore);
-    assert.equal(overloaded.player.credits, 500000);
+    assert.equal(overloaded.player.credits, 3500);
     assert.equal(overloaded.activeMissions.length, 0);
 
     const full = fresh(205);

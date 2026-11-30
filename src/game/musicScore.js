@@ -1,3 +1,5 @@
+import { LOCATIONS } from './data.js';
+import { SYSTEMS } from './galaxy.js';
 import SPACE from './musicSpace.js';
 import FLIGHT from './musicFlight.js';
 import DOCKED from './musicDocked.js';
@@ -5,7 +7,29 @@ import DOCKED from './musicDocked.js';
 // The score catalogue: every piece, which ones are cleared for live play,
 // how the rotating contexts pace themselves and which theme each dock gets.
 export const MUSIC_CONTEXTS = Object.freeze(['open', 'planet', 'field', 'graveyard', 'stealth', 'combat', 'station']);
-export const MUSIC_PIECES = Object.freeze([...SPACE, ...FLIGHT, ...DOCKED]);
+const sectorHome = {'helios-march':'helios-verge', 'meridian-core':'meridian', 'acheron-reach':'acheron', 'pale-survey':'pale-ring', 'redwake-expanse':'redwake'};
+function regionalPiece(piece) {
+    if (piece.systems) {
+        const systems = {...piece.systems};
+        for (const system of Object.values(SYSTEMS)) {
+            const weight = systems[sectorHome[system.sectorId]];
+            if (weight) systems[system.id] ??= weight;
+        }
+        return {...piece, systems};
+    }
+    if (!piece.regions) return piece;
+    const regions = {};
+    for (const location of Object.values(LOCATIONS)) {
+        const sector = SYSTEMS[location.systemId]?.sectorId;
+        const reference = location.kind === 'field' || location.kind === 'rings'
+            ? ({'redwake-expanse':'redwake-belt','pale-survey':'pale-rings','acheron-reach':'acheron-belt','meridian-core':'foundry-lanes'}[sector] ?? 'shardbelt')
+            : location.kind === 'planet' ? (/ice|frost/.test(location.bodyKind) ? 'boreal' : location.bodyKind === 'ocean' ? 'azure' : 'vesper') : undefined;
+        const weight = piece.regions[location.id] ?? piece.regions[location.authoredPortId] ?? piece.regions[reference];
+        if (weight) regions[location.id] = weight;
+    }
+    return {...piece, regions};
+}
+export const MUSIC_PIECES = Object.freeze([...SPACE.map(regionalPiece), ...FLIGHT.map(regionalPiece), ...DOCKED]);
 export const PIECE_BY_ID = Object.freeze(Object.fromEntries(MUSIC_PIECES.map((piece) => [piece.id, piece])));
 export const PIECES_BY_CONTEXT = Object.freeze(Object.fromEntries(MUSIC_CONTEXTS.map((context) => [context, MUSIC_PIECES.filter((piece) => piece.context === context)])));
 
@@ -38,7 +62,13 @@ export const isApproved = (piece) => APPROVED_PIECES.has(piece.id);
 
 // Docked themes by location; unknown or unapproved docks get the lounge.
 export const DOCK_FALLBACK = 'dock-lounge';
-export const DOCK_THEMES = Object.freeze(Object.fromEntries(PIECES_BY_CONTEXT.station.flatMap((piece) => (piece.locations ?? []).map((id) => [id, piece.id]))));
+const originalDocks = Object.fromEntries(DOCKED.flatMap(piece => piece.locations.map(id => [id,piece.id])));
+export const DOCK_THEMES = Object.freeze(Object.fromEntries(Object.values(LOCATIONS)
+    .filter(location => ['station','planet'].includes(location.kind))
+    .map(location => [location.id, originalDocks[location.id] ?? originalDocks[location.authoredPortId]
+        ?? originalDocks[location.dockArt] ?? (location.faction === 'pirates' ? 'dock-blackglass'
+            : location.kind === 'planet' ? (/ice/.test(location.bodyKind) ? 'dock-boreal' : 'dock-vesper')
+            : location.faction === 'concord' ? 'dock-bastion' : 'dock-harbour')])));
 export function dockThemeFor(dockId) {
     const piece = PIECE_BY_ID[DOCK_THEMES[dockId]];
     return piece && isApproved(piece) ? piece : PIECE_BY_ID[DOCK_FALLBACK];

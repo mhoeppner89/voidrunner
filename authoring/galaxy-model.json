@@ -285,9 +285,9 @@
       "sectorId": "helios-march",
       "density": "hub",
       "authority": "Independent ports, Concord at Rookhaven",
-      "economicRole": "Frontier crossroads and career start. Azure supplies Protein and water. Vesper sells ore and buys provisions and drill parts. Helix trades and services ships. Cairn handles recoveries.",
+      "economicRole": "Frontier trade crossroads. Azure supplies Protein and water. Vesper sells ore and buys provisions and drill parts. Helix trades and services ships. Cairn handles recoveries.",
       "landmark": "Azure Reach’s blue oceans and broad rings give way to the broken arcs of the Shattered Crown and the wreck silhouettes at Mourning Line.",
-      "flightSite": "Keep the authored Shattered Crown tunnels, the carrier’s open hangar and the Cairn salvage and race approaches.",
+      "flightSite": "Salvagers work the Shattered Crown tunnels and the carrier’s open hangar. Racers approach Cairn from the marked lane.",
       "stellar": {
         "topology": "single",
         "description": "One warm yellow star (G-type proposed).",
@@ -349,7 +349,7 @@
           "placement": {
             "kind": "formation",
             "anchorId": "helios-verge:shattered-crown",
-            "description": "Keep the authored pose at the refinery spindle, outside the active rock field.",
+            "description": "Freighters dock at the refinery spindle, clear of the working rock field.",
             "keepAuthoredPose": true
           },
           "visual": {
@@ -376,7 +376,7 @@
           "placement": {
             "kind": "free-orbit",
             "anchorId": "helios-verge:primary-a",
-            "description": "Keep the authored watch station pose on the outer traffic approach and the existing underside capital collars.",
+            "description": "The watch station overlooks the outer approach. Capital ships moor beneath the station.",
             "keepAuthoredPose": true
           },
           "visual": {
@@ -401,7 +401,7 @@
           "placement": {
             "kind": "surface",
             "anchorId": "helios-verge:vesper",
-            "description": "Keep the authored mining dome landing. Ore hoppers exchange loads at a non-landing orbital transfer point.",
+            "description": "Pilots land at the mining dome. Ore hoppers unload in orbit.",
             "keepAuthoredPose": true
           },
           "visual": {
@@ -428,7 +428,7 @@
           "placement": {
             "kind": "surface",
             "anchorId": "helios-verge:azure-reach",
-            "description": "Keep the authored coastal landing and ring approach. Lift tanks, pallet freight and passengers to separate orbital transfers.",
+            "description": "The ring approach leads to the coastal landing. Tankers, pallet freighters and passenger ships have separate orbital transfers.",
             "keepAuthoredPose": true
           },
           "visual": {
@@ -459,7 +459,7 @@
           "placement": {
             "kind": "formation",
             "anchorId": "helios-verge:mourning-line",
-            "description": "Keep the authored workshop approach beside the wreck field. Stage oversized loads on the outward tow side, away from the race line.",
+            "description": "The workshop stands beside the wreck field. Tugs handle oversized loads beyond the race lane.",
             "keepAuthoredPose": true
           },
           "visual": {
@@ -912,7 +912,7 @@
           "placement": {
             "kind": "orbit",
             "anchorId": "needlepoint:orris",
-            "description": "Low far-side pass below the main approach’s radio horizon. Send outbound couriers beyond the limb before transmitting."
+            "description": "The relay passes below the radio horizon on the far side. Couriers clear the limb before transmitting."
           },
           "visual": {
             "type": "station-glb",
@@ -1137,7 +1137,7 @@
           "placement": {
             "kind": "orbit",
             "anchorId": "dovetail:clinker",
-            "description": "High orbit over the White Seam. Shield outbound sorted scrap from nearby cutting work."
+            "description": "Cutters work high above the White Seam. Shielded racks protect sorted scrap from flying debris."
           },
           "visual": {
             "type": "station-glb",
@@ -1502,7 +1502,7 @@
           "placement": {
             "kind": "formation",
             "anchorId": "kestrel-gap:outer-fork",
-            "description": "In the lee of Outer Fork, outside the second bend. Mark the external tow saddle from the outer lane."
+            "description": "The shelter sits in the lee of Outer Fork. Its tow saddle faces the outer lane."
           },
           "visual": {
             "type": "station-glb",
@@ -1557,7 +1557,7 @@
       "authority": "Independent dispatch office",
       "economicRole": "Clears charter jobs for small carriers and repair tenders. Imports Electronics and pays couriers to move orders to ports outside broadcast range.",
       "landmark": "Keytail’s curved dust tail marks the occasional passage through the outer freight lane. The relay mounts its busiest antennas above Thread’s cratered rim.",
-      "flightSite": "The Keytail intercept is a solar-side sampling route. Tie courier activity to the comet’s crossing season and stage tender diversions where crossing traffic is easiest to see.",
+      "flightSite": "The Keytail intercept is a solar-side sampling route. Couriers follow the comet during crossing season. Tenders stand by where the sampling route crosses the freight lane.",
       "stellar": {
         "topology": "single",
         "description": "One orange dwarf.",
@@ -1647,7 +1647,7 @@
       "authority": "Concord administration, independent exchange",
       "economicRole": "Main consumer market and entry clearance for Helios traffic. Buys provisions, medicine and finished goods. Aperture consolidates outbound Machinery and Electronics.",
       "landmark": "Meridian Prime’s coastal cities trace a long line of amber lights along the night-side ocean. Patera passes behind the high customs approach.",
-      "flightSite": "Gatehouse Twelve’s high inspection lane lets the player follow a convoy into the lights, then approach the old evacuation marker to match a gate log to the recorder.",
+      "flightSite": "Convoys clear inspection under the lights at Gatehouse Twelve. The recorder at the old evacuation marker holds a copy of the gate log.",
       "stellar": {
         "topology": "single",
         "description": "One yellow-white star (G-type proposed).",
@@ -1700,7 +1700,7 @@
           "placement": {
             "kind": "surface",
             "anchorId": "meridian:meridian-prime",
-            "description": "Host the city landing on the settled coast. Transfer freight and liner passengers at orbital lifts under separate inspections."
+            "description": "Pilots land on the settled coast. Freight and passenger crews clear inspection at separate orbital lifts."
           },
           "visual": {
             "type": "surface-landing-template",
@@ -2005,7 +2005,7 @@
           "placement": {
             "kind": "orbit",
             "anchorId": "anvil:callus",
-            "description": "Higher moon orbit on the outbound approach from Hammer Scar. Unload assemblies away from trial traffic."
+            "description": "Crews unload assemblies in high orbit beyond the Hammer Scar trial lane."
           },
           "visual": {
             "type": "station-glb",
@@ -2103,7 +2103,7 @@
           "placement": {
             "kind": "orbit",
             "anchorId": "bulwark:ward",
-            "description": "High polar approach outside the bright auroral belt. Split the formation corridor from the civil pier."
+            "description": "The fleet forms up above the auroral belt. Civilian crews approach by the outer pier."
           },
           "visual": {
             "type": "station-glb",
@@ -2344,7 +2344,7 @@
       "authority": "Independent brokers under Concord bonded rules",
       "economicRole": "Transfers sealed cargo through Concord territory under a bonded manifest. Re-exports machinery and carries import consignments to Meridian or Crownlight.",
       "landmark": "The Spindle’s joined lobes make an unmistakable hourglass silhouette. Dust and motion blur conceal its narrow neck from some approaches.",
-      "flightSite": "A public cargo apron and a bonded yard use opposite sides of the neck. Follow a physical container between the two without confusing its manifest transfers for a real move.",
+      "flightSite": "A public cargo apron and a bonded yard use opposite sides of the neck. Follow a physical container between the two by checking its seal at each handoff.",
       "stellar": {
         "topology": "single",
         "description": "One white main-sequence star.",
@@ -2970,7 +2970,7 @@
           "placement": {
             "kind": "free-orbit",
             "anchorId": "acheron:primary-pair",
-            "description": "Civil outer circumbinary lane on the quiet side of the industrial approaches. Keep the black hole distant."
+            "description": "Passenger ships approach from the quiet side of the yards, with the black hole far astern."
           },
           "visual": {
             "type": "station-glb",
@@ -2996,7 +2996,7 @@
           "placement": {
             "kind": "free-orbit",
             "anchorId": "acheron:primary-pair",
-            "description": "Outer construction lane beyond Haven’s passenger track. Reserve the open cradle and tow throat for full-length hulls."
+            "description": "The construction lane runs beyond Haven’s passenger track. Full-length hulls enter the open cradle under tow."
           },
           "visual": {
             "type": "station-glb",
@@ -4096,7 +4096,7 @@
           "placement": {
             "kind": "orbit",
             "anchorId": "unmoored:hearth",
-            "description": "Converted Concord carrier in Hearth orbit. Reuse its flight deck and add exterior habitation, cargo and passenger collars after removing the weapon fittings."
+            "description": "Families live aboard a disarmed Concord carrier in Hearth orbit. Cargo tugs and passenger shuttles dock beside the old flight deck."
           },
           "visual": {
             "type": "carrier-conversion",
@@ -4332,7 +4332,7 @@
           "placement": {
             "kind": "surface",
             "anchorId": "boreal:boreal",
-            "description": "Use the existing fracture rim landing by the bore field. Lift the ice and water to Whitewater for tanker transfer."
+            "description": "Pilots land at the fracture rim beside the bore field. Lifts carry ice and water up to Whitewater’s tankers."
           },
           "visual": {
             "type": "surface-landing-template",
@@ -4354,7 +4354,7 @@
           "placement": {
             "kind": "orbit",
             "anchorId": "boreal:boreal",
-            "description": "High equatorial loadout across the bore-field ascent line. Separate water couplings and spares rack from utility traffic."
+            "description": "Tankers load above the bore field. Utility craft collect spares at a separate rack."
           },
           "visual": {
             "type": "station-glb",
@@ -4449,7 +4449,7 @@
           "placement": {
             "kind": "orbit",
             "anchorId": "farwatch:cowl",
-            "description": "Clear view over Cowl’s dark limb. Keep courier docks outside the drifting Dead Transit lines."
+            "description": "The observatory looks out over Cowl’s dark limb. Couriers dock clear of the drifting satellites."
           },
           "visual": {
             "type": "station-glb",
@@ -4535,7 +4535,7 @@
           "placement": {
             "kind": "orbit",
             "anchorId": "parallax:aster",
-            "description": "Staffed Aster-side baseline. The unmanned reflector at Skein remains flyable and offers no landing menu."
+            "description": "Survey crews work at Aster. The reflector at Skein is unmanned and has no landing pad."
           },
           "visual": {
             "type": "station-glb",
@@ -4712,7 +4712,7 @@
           "placement": {
             "kind": "orbit",
             "anchorId": "longwatch:cusp",
-            "description": "Quiet-side orbit beneath the line of sight to the main working approach. Leave the outer receiver unmanned."
+            "description": "The station listens from quiet orbit below the main approach. Its outer receiver is unmanned."
           },
           "visual": {
             "type": "station-glb",
@@ -5041,7 +5041,7 @@
           "placement": {
             "kind": "orbit",
             "anchorId": "lazaret:bleach",
-            "description": "Outer calm moon approach with separate vented arms. Hold cleared and unprocessed hulls on opposite sides."
+            "description": "The wash arms stand in quiet orbit near the moon. Cleared ships and incoming tenders dock on opposite sides."
           },
           "visual": {
             "type": "station-glb",
@@ -5162,7 +5162,7 @@
           "placement": {
             "kind": "orbit",
             "anchorId": "wardstone:aft",
-            "description": "Outer logistics orbit facing the icy shelf. Keep the last rescue beacons beyond the loading track."
+            "description": "The depot faces the outer ice shelf. The last rescue beacons stand beyond its loading track."
           },
           "visual": {
             "type": "station-glb",
@@ -5265,7 +5265,7 @@
           "placement": {
             "kind": "surface",
             "anchorId": "redwake:blackglass",
-            "description": "Keep the authored cliff-built platform on the dark moon. Restricted modules hand off at the cliff-high transfer point via tenders."
+            "description": "Tenders ferry restricted loads to the platform high on the dark moon’s cliff face."
           },
           "visual": {
             "type": "station-glb",

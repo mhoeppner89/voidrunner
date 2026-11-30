@@ -19,7 +19,7 @@ import { CanvasSizeCache } from './canvasSizeCache.js';
 import {cockpitDamageMarkup,CANOPY_APERTURES} from './cockpitDamage.js';
 import {RUN_EQUIPMENT_RARITY,RUN_WAVES,HULL_STAGES,DECISION_STAGES,isPendingDecision,waveAct,readArenaRun,arenaRecord,runScore,runRewardPlan,runHullOffers,runWingmanOffers,WING_ORDERS,WING_ORDER_LABEL,WING_ORDER_HINT,WING_ORDER_SHORT,normalizeWingOrder,wingmanOrder} from './arenaRun.js';
 import {MAX_RUN_WINGMEN} from './shipPool.js';
-import { COMMODITIES, CONCORD_CAPITAL_CLASSES, DOCK_LOCATION_IDS, EQUIPMENT, FACTION_NAMES, GUILD_NAMES, GUILD_RANK_NAMES, LOCATIONS, SHIPS, SYSTEM_MAP_EXTENT, commodityIds, displaySpeed, routeDistanceBetween } from './data.js';
+import { COMMODITIES, CONCORD_CAPITAL_CLASSES, DOCK_LOCATION_IDS, EQUIPMENT, FACTION_NAMES, GUILD_NAMES, GUILD_RANK_NAMES, dockArtId, LOCATIONS, SHIPS, SYSTEM_MAP_EXTENT, commodityIds, displaySpeed, routeDistanceBetween, ROUTE_DISTANCE_SCALE } from './data.js';
 import { GALAXY_SECTORS, JUMP_ROUTES, SYSTEMS, planRoute, routeAvailable } from './galaxy.js';
 import { bestKnownTradeRoute, cargoCapacity, cargoMass, currentProfitableRoutes, denPrice, knownMarketQuotes, quoteCommodityTrade, SYNDICATE_DEN_FAVOR } from './economy.js';
 import { formatCredits, formatDuration, formatNumber } from './random.js';
@@ -132,7 +132,7 @@ const observerTime = (seconds) => {
 // Every dock screen resolves through one explicit art record. This keeps minor
 // ports on their dedicated mission terminals and prevents a missing plate from
 // silently falling back to an unrelated concourse image.
-const dockArtId = id => LOCATIONS[id]?.dockArt ?? id;
+
 const DOCK_ART_BY_LOCATION = Object.freeze({
     helix: Object.freeze({
         concourse: './art/locations/v3/helix-hd-v1.png',
@@ -1395,7 +1395,7 @@ export class GameUI {
           <div class="title-cockpit-frame" aria-hidden="true"></div>
           <div class="title-card">
             <div class="title-utilities" role="group">
-              <span class="title-version">BUILD ${GAME_VERSION}</span>
+              <span class="title-version">v${GAME_VERSION}</span>
               <button class="title-lang-button" data-ui-command="toggle-language" aria-label="${t('Switch language')}" title="${getLanguage() === 'de' ? 'English' : 'Deutsch'}">${getLanguage() === 'de' ? '🇬🇧' : '🇩🇪'}</button>
               <button class="title-fullscreen-button" data-ui-command="toggle-fullscreen" aria-label="${t('Toggle fullscreen')}">⛶</button>
             </div>
@@ -2157,7 +2157,7 @@ export class GameUI {
                 console.debug('Unhandled UI command', command, element);
         }
     }
-    showNewCareerConfirmation() {
+    showNewCareerConfirmation(notice) {
         const panel = this.root.querySelector('#new-career-panel');
         if (!panel || this.newCareerConfirm) return;
         this.newCareerConfirm = true;
@@ -2165,8 +2165,11 @@ export class GameUI {
         if (title) title.inert = true;
         panel.classList.remove('is-hidden');
         const warning = panel.querySelector('#new-career-description');
-        if (warning) warning.hidden = !this.hasCareerSave;
-        if (this.hasCareerSave) panel.setAttribute?.('aria-describedby', 'new-career-description');
+        if (warning) {
+            warning.textContent = notice || t('Your current career autosave will be replaced. This cannot be undone.');
+            warning.hidden = !notice && !this.hasCareerSave;
+        }
+        if (notice || this.hasCareerSave) panel.setAttribute?.('aria-describedby', 'new-career-description');
         else panel.removeAttribute?.('aria-describedby');
         panel.querySelector(this.hasCareerSave ? '[data-ui-command="cancel-new-career"]' : '[data-ui-command="confirm-new-career"]')?.focus({preventScroll:true});
         panel.onkeydown = event => {
@@ -3259,7 +3262,7 @@ export class GameUI {
             state.lastRendered = identity;
         }
         const choices = node.choices ?? [{label:this.adventureLabel('Weiter','Continue'),next:node.next ?? '@end'}];
-        const art = !state.space ? ACTIVE_DOCK_ART_BY_LOCATION[dockArtId(this.dockLocation)]?.bar : undefined;
+        const art = !state.space ? ACTIVE_DOCK_ART_BY_LOCATION[LOCATIONS[this.dockLocation]?.serviceArt ?? dockArtId(this.dockLocation)]?.bar : undefined;
         panel.style.backgroundImage = art ? `linear-gradient(90deg,rgba(2,8,16,.35),rgba(2,8,16,.90)),url("${art}")` : '';
         panel.classList.remove('is-hidden');
         panel.setAttribute('aria-label',state.person.name);
@@ -3493,7 +3496,7 @@ export class GameUI {
         const quoteRows = remoteQuotes.length ? remoteQuotes.slice(0, 4).map((quote) => {
             const margin = quote.price - price;
             const best = bestRoute?.destinationId === quote.locationId && margin > 0;
-            return `<li class="${margin > 0 ? 'profitable' : margin < 0 ? 'loss' : ''} ${best ? 'is-best' : ''}"><span><b>${escapeHtml(LOCATIONS[quote.locationId]?.name ?? quote.locationId)}</b><small>${this.marketAge(quote.seenAt)}</small></span><strong class="sx-price">${formatCredits(quote.price)}</strong><em>${margin > 0 ? '+' : margin < 0 ? '−' : ''}${formatCredits(Math.abs(margin))}/${t('UNIT')}</em></li>`;
+            return `<li class="${margin > 0 ? 'profitable' : margin < 0 ? 'loss' : ''} ${best ? 'is-best' : ''}"><span><b>${escapeHtml(LOCATIONS[quote.locationId]?.name ?? t('Unknown destination'))}</b><small>${this.marketAge(quote.seenAt)}</small></span><strong class="sx-price">${formatCredits(quote.price)}</strong><em>${margin > 0 ? '+' : margin < 0 ? '−' : ''}${formatCredits(Math.abs(margin))}/${t('UNIT')}</em></li>`;
         }).join('') : `<li class="market-intel-empty">${t('Visit another port to record a comparison price.')}</li>`;
         const mass = cargoMass(player), capacity = cargoCapacity(player), adding = commodity.mass * quantity;
         const pct = (value) => Math.max(0, Math.min(100, value / Math.max(1, capacity) * 100)).toFixed(1);
@@ -3630,9 +3633,9 @@ export class GameUI {
             targetId,
             originId,
             targetName: target.name,
-            systemName: SYSTEMS[target.systemId]?.name ?? target.systemId,
+            systemName: SYSTEMS[target.systemId]?.name ?? t('Unknown destination'),
             hops,
-            distance: routeDistanceBetween(originId, targetId),
+            distance: routeDistanceBetween(originId, targetId) * ROUTE_DISTANCE_SCALE,
         };
     }
     jumpCountLabel(count, uppercase = false) {
@@ -3641,6 +3644,7 @@ export class GameUI {
         return t(uppercase ? '{count} JUMPS' : '{count} jumps', { count });
     }
     missionProgress(mission) {
+        if (mission.kind === 'survey' || mission.kind === 'patrol') return missionTitle(mission);
         if (mission.kind === 'mining')
             return t('{done}/{total} units mined', { done: Math.min(mission.quantity, mission.mined ?? 0), total: mission.quantity });
         if (mission.kind === 'salvage')
@@ -3736,7 +3740,7 @@ export class GameUI {
           <header class="mission-dossier-header"><div class="mission-dossier-title"><span class="mission-kind">${this.missionBadge(mission)} · ${risk.label}</span>${look.pips}<h3>${escapeHtml(missionTitle(mission))}</h3><p>${escapeHtml(t(mission.issuer ?? ''))}</p></div><div class="mission-reward"><span class="sx-label">${t('Reward')}</span><strong>${formatCredits(mission.reward)}</strong>${complication && !complicationLost ? `<small>+${formatCredits(complication.bonus)} ${t('bonus')}</small>` : ''}</div></header><div class="mission-dossier-scroll">
           ${mission.authored?`<p class="mission-briefing">${escapeHtml(missionBriefing(mission))}</p>`: ''}
           ${mission.authored ? `<div class="mission-chain-mark"><span>${t('LOCAL STORY')}</span><b>${escapeHtml(t(mission.chainLabel))}</b><small>${escapeHtml(t(mission.stageLabel))}</small></div>` : ''}
-          <div class="mission-route-strip"><div class="mission-route-node"><span class="sx-label">${t('From')}</span><b>${escapeHtml(LOCATIONS[route.originId]?.shortName ?? this.dockLocation.toUpperCase())}</b><small>${escapeHtml(SYSTEMS[LOCATIONS[route.originId]?.systemId]?.name ?? '')}</small></div><div class="mission-route-line" aria-hidden="true"><i></i>${Array.from({ length: Math.min(4, hops) }, () => '<i></i>').join('')}<i></i></div><em>${route.hops ? this.jumpCountLabel(route.hops, true) : t('{distance}u LOCAL', { distance: Math.max(1, Math.round(route.distance)) })}</em><div class="mission-route-node is-target"><span class="sx-label">${t('To')}</span><b>${escapeHtml(LOCATIONS[route.targetId]?.shortName ?? route.targetName)}</b><small>${escapeHtml(route.systemName ?? '')}</small></div></div>
+          <div class="mission-route-strip"><div class="mission-route-node"><span class="sx-label">${t('From')}</span><b>${escapeHtml(LOCATIONS[route.originId]?.shortName ?? t('Unknown destination'))}</b><small>${escapeHtml(SYSTEMS[LOCATIONS[route.originId]?.systemId]?.name ?? '')}</small></div><div class="mission-route-line" aria-hidden="true"><i></i>${Array.from({ length: Math.min(4, hops) }, () => '<i></i>').join('')}<i></i></div><em>${route.hops ? this.jumpCountLabel(route.hops, true) : t('{distance} km LOCAL', { distance: formatNumber(route.distance) })}</em><div class="mission-route-node is-target"><span class="sx-label">${t('To')}</span><b>${escapeHtml(LOCATIONS[route.targetId]?.shortName ?? route.targetName)}</b><small>${escapeHtml(route.systemName ?? '')}</small></div></div>
           <dl class="mission-terms">
             <div><dt>${t('DEADLINE')}</dt><dd>${this.deadlineLabel(mission)}</dd></div>
             ${mission.deposit>0?`<div><dt>${t('BOND')}</dt><dd>${formatCredits(mission.deposit)}</dd></div>`:''}
@@ -4406,8 +4410,8 @@ export class GameUI {
         const best = (pick) => Math.max(...sold.map(pick).filter(Number.isFinite), 1);
         const stats = [
             ['CRUISE SPEED', displaySpeed(ship.maxSpeed), displaySpeed(ship.maxSpeed) - displaySpeed(current.maxSpeed), 0, best((entry) => displaySpeed(entry.maxSpeed))],
-            ['ACCELERATION', ship.acceleration, ship.acceleration - current.acceleration, 0, best((entry) => entry.acceleration)],
-            ['TURN RATE', ship.angularAcceleration.toFixed(2), ship.angularAcceleration - current.angularAcceleration, 2, best((entry) => entry.angularAcceleration)],
+            ['ACCELERATION', displaySpeed(ship.acceleration), displaySpeed(ship.acceleration - current.acceleration), 0, best((entry) => displaySpeed(entry.acceleration))],
+            ['Turn accel.', Math.round(ship.angularAcceleration * 180 / Math.PI), (ship.angularAcceleration - current.angularAcceleration) * 180 / Math.PI, 0, best((entry) => entry.angularAcceleration * 180 / Math.PI)],
             ['SHIELD', ship.shield, ship.shield - current.shield, 0, best((entry) => entry.shield)],
             ['HULL INTEGRITY', ship.hull, ship.hull - current.hull, 0, best((entry) => entry.hull)],
             ['CARGO', capacity, capacity - current.cargo, 0, best((entry) => entry.cargo)],
@@ -4416,14 +4420,15 @@ export class GameUI {
         const specLabel=label=>t({'CRUISE SPEED':'Speed','ACCELERATION':'Accel.','TURN RATE':'Turning','SHIELD':'Shield','HULL INTEGRITY':'Hull','CARGO':'Cargo'}[label]??label);
         const missingCredits = Math.max(0, amountDue - Number(this.save.player.credits ?? 0));
         const excessCargo = Math.max(0, carriedMass - capacity);
-        const blockedMessage = quote.code === 'stored-elsewhere' ? t('Stored at {place}', { place: LOCATIONS[stored.locationId]?.name ?? stored.locationId }) : quote.code === 'reputation-required' ? t('Alliance standing {value} required', { value: quote.requiredReputation }) : quote.code === 'insufficient-credits'
+        const blockedMessage = quote.code === 'stored-elsewhere' ? t('Stored at {place}', { place: LOCATIONS[stored.locationId]?.name ?? t('Unknown destination') }) : quote.code === 'reputation-required' ? t('Alliance standing {value} required', { value: quote.requiredReputation }) : quote.code === 'insufficient-credits'
             ? t('{credits} MORE NEEDED', { credits: formatCredits(missingCredits) })
             : quote.code === 'cargo-over-capacity'
                 ? t('UNLOAD {mass} CARGO MASS', { mass: formatNumber(excessCargo) })
                 : !quote.ok && !active
                     ? t('TRADE UNAVAILABLE')
                     : '';
-        const spec = ([label, value, delta, digits = 0, max]) => `<div class="ship-spec"><span title="${t(label)}">${specLabel(label)}</span><b>${value}</b>${active ? '' : this.statDelta(delta, digits)}<i class="ship-spec-bar" aria-hidden="true"><i style="width:${Math.max(4, Math.min(100, Number(value) / max * 100)).toFixed(1)}%"></i></i></div>`;
+        const units = {'CRUISE SPEED':'km/s', 'ACCELERATION':'km/s²', 'Turn accel.':'°/s²', 'AFTERBURNER':'km/s'};
+        const spec = ([label, value, delta, digits = 0, max]) => `<div class="ship-spec"><span title="${t(label)}">${specLabel(label)} ${units[label] ?? ''}</span><b>${value}</b>${active ? '' : this.statDelta(delta, digits)}<i class="ship-spec-bar" aria-hidden="true"><i style="width:${Math.max(4, Math.min(100, Number(value) / max * 100)).toFixed(1)}%"></i></i></div>`;
         const mounts = [['Guns','Guns','equipment',hardpoints.guns.length],['Missiles','Missiles','missile',hardpoints.launchers.length],['Utility','Utility','gear',hardpoints.utility.length],['Drone bays','Drones','drones',hardpoints.droneBays?.length??0],['Turret','Turret','bounty',hardpoints.turrets?.length??0]];
         return `<article class="ship-showroom ${active ? 'is-current' : ''}">
           <section class="ship-showroom-stage sx-panel" aria-labelledby="ship-showroom-name">
@@ -4438,12 +4443,12 @@ export class GameUI {
               <div class="ship-hardpoints" aria-label="${t('INSTALLED EQUIPMENT')}">${mounts.map(([label, short, icon, n]) => `<div title="${t(label)}" aria-label="${t(label)}">${uiIcon(icon, 18)}<span>${t(short)}</span><b>${n}</b></div>`).join('')}</div>
               <div class="ship-spec-grid ship-spec-more">${stats.slice(6).map(spec).join('')}</div>
               <p class="ship-description sx-copy">${escapeHtml(t(ship.description))}</p>
-              <p class="ship-career-note">${(ship.progressesTo ?? []).length ? t('Suggested next ships: {ships}', { ships: ship.progressesTo.map(id=>SHIPS[id].name).join(' · ') }) : t('Top tier in this role')}${ship.price ? ` · ${t('Outfitting budget: {low}–{high} extra.', { low: formatCredits(Math.round(ship.price*.2)), high: formatCredits(Math.round(ship.price*.35)) })}` : ''}</p>
+              ${ship.price ? `<p class="ship-career-note">${t('Allow {low}–{high} for fittings.', { low: formatCredits(Math.round(ship.price*.2)), high: formatCredits(Math.round(ship.price*.35)) })}</p>` : ''}
               <p class="ship-handling-note">${t('Handling falls up to 24% as the cargo hold fills.')}</p>
             </div>
             ${active ? '' : `<div class="ship-trade-panel">
               ${stored || !tradeIn ? '' : `<div class="ship-trade-numbers"><span><small>${t('TRADE-IN · {name}', { name: current.name })}</small><b>${tradeIn > 0 ? '−' : ''}${formatCredits(tradeIn)}</b></span></div>`}
-              ${stored ? `<small class="ship-trade-stored">${escapeHtml(LOCATIONS[stored.locationId]?.name ?? stored.locationId)}</small>` : ''}
+              ${stored ? `<small class="ship-trade-stored">${escapeHtml(LOCATIONS[stored.locationId]?.name ?? t('Unknown destination'))}</small>` : ''}
               <button type="button" class="primary ship-trade-button sx-btn sx-btn-primary" data-ship-id="${saleId}" ${quote.ok ? '' : 'disabled'}><span>${stored ? t('SWITCH') : t('Exchange')} · ${stored ? escapeHtml(ship.name) : formatCredits(Math.abs(amountDue))}${!stored && amountDue < 0 ? ' +' : ''}</span>${blockedMessage ? `<small>${escapeHtml(blockedMessage)}</small>` : ''}</button>
               ${stored ? '' : `<button type="button" class="ship-trade-button sx-btn sx-btn-secondary" data-ship-id="${saleId}" data-keep-ship="true" ${keepQuote.ok ? '' : 'disabled'}><span>${t('Buy')} · ${formatCredits(ship.price)}</span><small>${t('Keep')} ${escapeHtml(current.name)}</small></button>`}
             </div>`}
@@ -4566,8 +4571,8 @@ export class GameUI {
         if (art) {
             const source = VESPER_HOVER_PREVIEW && locationId === 'vesper' && screen === 'concourse'
                 ? './art/locations/simplified/vesper-preview.webp'
-                : art[screen] ?? art.concourse;
-            return `<img ${screen==='concourse'?'data-concourse-plate':''} src="${source}" alt="${t('HD view')} · ${escapeHtml(label)}" draggable="false">`;
+                : (screen === 'concourse' ? art.concourse : ACTIVE_DOCK_ART_BY_LOCATION[location.serviceArt ?? dockArtId(locationId)]?.[screen]) ?? art.concourse;
+            return `<img ${screen==='concourse'?'data-concourse-plate':''} src="${source}" alt="${escapeHtml(label)}" draggable="false">`;
         }
         const screenLabel = screen === 'bar' ? t(socialVenueKey(location)) : screen === 'market' ? t('MARKET') : t('CONCOURSE');
         return `<div class="procedural-location-plate system-${escapeHtml(location.systemId ?? 'helios-verge')}" style="--plate-accent:${escapeHtml(location.accent ?? '#80b7c8')};--plate-secondary:${escapeHtml(location.secondary ?? '#182b36')}" role="img" aria-label="${escapeHtml(location.name)} · ${escapeHtml(screenLabel)}"><span>${escapeHtml(location.shortName)}</span><b>${escapeHtml(screenLabel)}</b><i aria-hidden="true"></i></div>`;
@@ -6112,7 +6117,7 @@ export class GameUI {
                 ${model.contacts.map((contact) => `<button class="tactical-contact ${contactTone(contact)} ${contact.ghost ? 'ghost' : ''} ${contact.distress ? 'distress' : ''} ${contact.selected ? 'selected' : ''}" style="left:${(50 + contact.x * 42).toFixed(2)}%;top:${(50 + contact.y * 42).toFixed(2)}%;opacity:${contact.ghost ? (contact.lostAlpha ?? 0.9) : 1}" data-map-target-kind="${contact.kind}" data-map-target-id="${escapeHtml(contact.id)}" aria-label="${escapeHtml(contact.name)}"><i></i>${contact.gate && Math.abs(contact.altitude ?? 0) > 0.02 ? `<b class="tactical-alt ${(contact.altitude ?? 0) > 0 ? 'up' : 'down'}" style="--alt:${Math.min(1, Math.abs(contact.altitude ?? 0)).toFixed(2)}"></b>` : ''}</button>`).join('')}
               </div>
               <div class="contact-list">
-                ${model.contacts.length ? model.contacts.map((contact) => `<button class="contact-row ${contactTone(contact)} ${contact.selected ? 'selected' : ''}" data-map-target-kind="${contact.kind}" data-map-target-id="${escapeHtml(contact.id)}"><i></i><span><b>${escapeHtml(contact.name)}</b><small>${escapeHtml(t(contact.subtitle))}</small></span><em>${Math.round(contact.distance)}u</em></button>`).join('') : `<div class="contact-empty"><b>${t('NO LOCAL CONTACTS')}</b><span>${t('Only contacts inside sensor range appear here.')}</span></div>`}
+                ${model.contacts.length ? model.contacts.map((contact) => `<button class="contact-row ${contactTone(contact)} ${contact.selected ? 'selected' : ''}" data-map-target-kind="${contact.kind}" data-map-target-id="${escapeHtml(contact.id)}"><i></i><span><b>${escapeHtml(contact.name)}</b><small>${escapeHtml(t(contact.subtitle))}</small></span><em>${formatNumber(contact.distance)} km</em></button>`).join('') : `<div class="contact-empty"><b>${t('NO LOCAL CONTACTS')}</b><span>${t('Only contacts inside sensor range appear here.')}</span></div>`}
               </div>
             </section>
           </div>

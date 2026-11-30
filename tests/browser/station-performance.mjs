@@ -37,7 +37,7 @@ for(const[name,engine,device]of [['desktop',chromium,{viewport:{width:1440,heigh
   await page.locator('[data-ui-command="new"]').click();await page.locator('[data-ui-command="skip-new-career"]').click();
   const ready=async()=>{await page.waitForFunction(()=>__VOID_PRIVATEER__.getRuntime()?.flightPrepared);await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().ui.prepareDockView());await page.waitForFunction(()=>{const r=__VOID_PRIVATEER__.getRuntime();return !r.ui.concourseArrivalPending&&r.ui.concourseShip?.model&&document.querySelector('#loading-screen').classList.contains('is-hidden');});};await ready();console.log(name,'startup ready');if(name==='android')await cdp.send('Emulation.setCPUThrottlingRate',{rate:Number(process.env.VR_CPU_RATE??4)});
   await page.evaluate(()=>{stationPerf.draws={};const r=__VOID_PRIVATEER__.getRuntime();for(const [name,renderer]of [['flight',r.renderer.renderer],['dock',r.ui.concourseShip.renderer]]){const render=renderer.render;renderer.render=function(scene,camera){const start=performance.now();try{return render.call(this,scene,camera);}finally{const key=stationPerf.stage+':'+name+':'+(scene.isScene?'scene':'resolve'),a=stationPerf.draws[key]??=[];if(a.length<2000)a.push({ms:performance.now()-start,...this.info.render});}};}});
-  const ids=(process.env.VR_STATIONS??'helix,argent,blackglass').split(',');
+  const ids=(process.env.VR_STATIONS??'helix,argent-argent,blackglass').split(',');
   const report=[];
   for(const id of ids){
    console.log(name,id,'flyby');

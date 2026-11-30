@@ -1,11 +1,10 @@
 export {GUILD_FACTIONS} from './factions.js';
-import { STATION_DOCKS } from './stationDocks.js';
 import {LEAGUE_HULLS} from './leagueContent.js';
 import { GALAXY_LOCATIONS } from './galaxyContent.js';
 import { GENERIC_STATION_PORTS } from './genericStationPorts.js';
 import { JUMP_ROUTES, SYSTEMS, systemHops } from './galaxy.js';
 import {careerRegion} from './careerDanger.js';
-import {SECTOR_LOCATIONS, SECTOR_LEGACY_METADATA, SECTOR_GATE_POSITIONS, SECTOR_DEFAULT_DOCKS, SECTOR_DEFAULT_NAV, SECTOR_SUN_POSITIONS} from './sectorLocations.js';
+import {relocatedPortIds, SECTOR_LOCATIONS, SECTOR_LEGACY_METADATA, SECTOR_GATE_POSITIONS, SECTOR_DEFAULT_DOCKS, SECTOR_DEFAULT_NAV, SECTOR_SUN_POSITIONS} from './sectorLocations.js';
 import {MARCH_LOCATIONS, MARCH_DEFAULT_DOCKS, MARCH_DEFAULT_NAV, MARCH_SUN_POSITIONS, RETIRED_HELIOS_PORTS} from './heliosMarch.js';
 
 export {FACTION_NAMES} from './factions.js';
@@ -363,9 +362,92 @@ for (const route of JUMP_ROUTES) {
     }
 }
 
+// Temporary concourse assignments until dedicated expansion art is approved.
+// IDs survive display-name changes and keep neighbours visually distinct.
+const expansionConcourse = {
+    'anvil-anvil-assembly-yard': 'argent',
+    'aperture-exchange': 'haven',
+    'argent-argent': 'argent',
+    'ash-register-vault': 'shepherd',
+    'baseline-depot': 'argent',
+    'beacon-hold': 'argent',
+    'bonded-pier': 'argent',
+    'boreal-boreal': 'boreal',
+    'braidwater-locks': 'torchwell',
+    'bulwark-bulwark-garrison': 'gatehouse-twelve',
+    'bulwark-sentinel-anchorage': 'argent',
+    'claim-step': 'shepherd',
+    'clean-berth': 'boreal',
+    'common-tank-pier': 'cinder',
+    'coppercut-coppercut-quarry': 'cinder',
+    'crownlight-city': 'meridian-prime',
+    'dovetail-cooperative-plant': 'cinder',
+    'drifthead-terminal': 'haven',
+    'ember-drift-ember-quarry': 'cinder',
+    'farwatch-farwatch-observatory': 'nacre',
+    'foundry-exchange': 'cinder',
+    'glass-wash-clinic': 'nacre',
+    'handshake-pier': 'argent',
+    'harrow-range-office': 'nacre',
+    'highglass-gallery': 'haven',
+    'hushstep-torchwell': 'torchwell',
+    'injector-bank': 'league-yard',
+    'ironlock-ironlock-stockade': 'blackglass',
+    'keelworks-keelworks-yard': 'argent',
+    'keelworks-twinlift-drydock': 'league-yard',
+    'kestrel-shelter': 'gatehouse-twelve',
+    'last-light-observatory': 'nacre',
+    'lazaret-lazaret-annex': 'nacre',
+    'lumen-lumen-promenade': 'meridian-prime',
+    'march-breakwater-bastion': 'argent',
+    'march-cipher-relay': 'shepherd',
+    'march-crosswind-exchange': 'haven',
+    'march-horizon-terraces': 'meridian-prime',
+    'march-lantern-promenade': 'meridian-prime',
+    'march-needlepoint-relay': 'shepherd',
+    'march-resolute-garrison': 'gatehouse-twelve',
+    'millpond-storage': 'meridian-prime',
+    'morrow-morrow-gardens': 'haven',
+    'morrow-saffron-orchard': 'meridian-prime',
+    'netloft-workshop': 'cinderfall',
+    'oath-quay': 'haven',
+    'parallax-parallax-observatory': 'nacre',
+    'reserve-collar': 'gatehouse-twelve',
+    'ringflame-coldtrap-gasworks': 'cinder',
+    'ringflame-ringflame-works': 'torchwell',
+    'rivet-yard': 'argent',
+    'sable-cut-sable-stockade': 'blackglass',
+    'saltvault-saltvault-stockade': 'blackglass',
+    'sawline-depot': 'argent',
+    'serein-colony': 'meridian-prime',
+    'shorecall-clinic': 'boreal',
+    'sidereal-sidereal-laboratory': 'nacre',
+    'siltbank-colony': 'cinder',
+    'slatefall-slatefall-quarry': 'cinder',
+    'spindle-spindle-exchange': 'haven',
+    'stringer-freight-pier': 'league-yard',
+    'tideglass-cooperative': 'boreal',
+    'torchline-torchline-gasworks': 'torchwell',
+    'towline-exchange': 'haven',
+    'tripoint-tripoint-relay': 'shepherd',
+    'triskel-triskel-annex': 'nacre',
+    'truce-mooring': 'argent',
+    'turntable-mooring': 'argent',
+    'unmoored-assembly': 'league-yard',
+    'verdant-verdant-reserve': 'haven',
+    'vireo-vireo-quarantine-annex': 'nacre',
+    'wardline-wardline-garrison': 'gatehouse-twelve',
+    'wardstone-wardstone-keep': 'gatehouse-twelve',
+    'weir-exchange': 'haven',
+    'whitewater-loadout': 'torchwell',
+};
+
 export const LOCATIONS = Object.freeze(Object.fromEntries(Object.entries({
     ...HELIOS_WITH_SYSTEM, ...GALAXY_LOCATIONS, ...GENERIC_STATION_PORTS, ...MARCH_LOCATIONS, ...jumpPointLocations, ...SECTOR_LOCATIONS,
-}).filter(([id]) => !RETIRED_HELIOS_PORTS.has(id)).map(([id,location])=>[id,{...location,...SECTOR_LEGACY_METADATA[id],
+}).filter(([id]) => !RETIRED_HELIOS_PORTS.has(id) && !relocatedPortIds.has(id)).map(([id,location])=>[id,{...location,...SECTOR_LEGACY_METADATA[id],
+    ...(expansionConcourse[id] ? {dockArt: expansionConcourse[id], serviceArt: location.dockArt ?? id} : {}),
+    // Cap the difference between arriving at the port and receiving clearance.
+    ...(location.kind === 'station' ? {dockRadius:Math.min(location.dockRadius, location.radius + 650)} : {}),
     security:careerRegion(location.systemId,id),
     encounterRate:careerRegion(location.systemId,id).jumpChance,
     guildPresence:Object.freeze(Object.fromEntries((location.guilds??[]).map((guild,i)=>[guild,i===0?1:.45]))),
@@ -400,6 +482,8 @@ export const DEFAULT_DOCK_LOCATION_BY_SYSTEM = Object.freeze({
     redwake: 'cinder',
     'pale-ring': 'nacre',
 });
+export const dockArtId = id => LOCATIONS[id]?.dockArt ?? id;
+
 export const DOCK_LOCATION_IDS = Object.freeze(Object.keys(LOCATIONS).filter((id) =>
     LOCATIONS[id].dockRadius && Object.values(LOCATIONS[id].services ?? {}).some(Boolean)));
 export const MARKET_LOCATION_IDS = Object.freeze(DOCK_LOCATION_IDS.filter((id) => LOCATIONS[id].services?.market));
@@ -765,7 +849,7 @@ export const hyperdriveArrivalRadius = (location) => {
         return JUMP_POINT_ACTIVATION_RADIUS;
     // Station arrivals should begin outside the landing beacon ring. That
     // leaves a visible, flyable approach after the local hyperdrive drops out.
-    if (STATION_DOCKS[location.stationLayout ?? location.id]) return Math.max(location.radius * 1.05, location.radius + 450);
+    if (location.kind === 'station') return Math.max(location.radius * 1.05, location.radius + 450);
     // Planets are huge now: exit hyperdrive well clear of the surface so the
     // approach reads as a long glide in (and the low-res surface texture stays
     // out of close-up range). 7km above the surface.

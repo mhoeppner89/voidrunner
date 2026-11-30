@@ -1,7 +1,7 @@
 import {careerRegion,routePiratePressure} from './careerDanger.js';
 import { GENERIC_STATION_PORTS } from './genericStationPorts.js';
 import {MARCH_SYSTEMS, MARCH_LOCATIONS, RETIRED_HELIOS_PORTS} from './heliosMarch.js';
-import { SECTOR_SYSTEMS, SECTOR_LOCATIONS, CAREER_ROUTES } from './sectorLocations.js';
+import { relocatedPortIds, SECTOR_SYSTEMS, SECTOR_LOCATIONS, CAREER_ROUTES } from './sectorLocations.js';
 export { GALAXY_SECTORS } from './sectorLocations.js';
 import {MARCH_CHART, MARCH_ROUTES} from './heliosMarchModel.js';
 // Galaxy data and navigation helpers.
@@ -223,7 +223,9 @@ Object.values({...GENERIC_STATION_PORTS,...MARCH_LOCATIONS})
     .filter(location => !RETIRED_HELIOS_PORTS.has(location.id)).forEach(addChartLocation);
 ROUTE_DEFINITIONS.slice(MARCH_ROUTES.length).forEach(addChartRoute);
 Object.values(SECTOR_LOCATIONS).forEach(addChartLocation);
+for (const id of relocatedPortIds) delete LOCATION_DEFINITIONS[id];
 for (const system of Object.values(SYSTEM_DEFINITIONS)) {
+    system.locations = system.locations.filter(id => !relocatedPortIds.has(id));
     system.locationIds = system.locations.slice();
     system.security = careerRegion(system.id);
 }
