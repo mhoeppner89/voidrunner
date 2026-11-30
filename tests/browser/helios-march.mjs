@@ -159,14 +159,22 @@ try {
                 }
                 return transit;
             },
-            localDrive(id) {
+            localDriveFromGate(id) {
                 const port = LOCATIONS[id];
                 runtime.selectTarget('location', id, 'map');
-                const outward = new Vector3(0, 1, 0);
                 const center = new Vector3(...port.position);
                 const arrival = hyperdriveArrivalRadius(port);
-                stage(center.clone().addScaledVector(outward, arrival + 4200), outward.clone().negate());
-                runtime.toggleHyperdrive();
+                const gate = runtime.readyJumpPoint();
+                if (!gate) throw Error('The pilot is outside the arrival gate zone');
+                // Let the inbound gate arm on a normal flight tick, then align
+                // without moving the pilot away from the actual arrival point.
+                step();
+                if (runtime.armedJumpPointId !== gate.id) throw Error('The inbound gate did not arm');
+                const direction = center.clone().sub(new Vector3(...player.position)).normalize();
+                player.rotation = new Quaternion().setFromUnitVectors(forward, direction).toArray();
+                player.angularVelocity = [0, 0, 0];
+                runtime.resetPlayerInterpolation(true);
+                runtime.handleActions({ autopilot: true });
                 if (!runtime.autopilot) throw Error('Cannot spool for ' + id + ': ' + runtime.hyperdriveStatus);
                 // Hold incidental radio calls and ambushes for this arrival check.
                 runtime.hyperdriveEncounterAt = null;
@@ -275,11 +283,13 @@ async function playMarch() {
         assert.equal(await current(), system);
         if (visited.has(system)) continue;
         visited.add(system);
+        if (system === 'crosswind') {
+            results.localDriveArrival = await page.evaluate(() => marchPlaytest.localDriveFromGate('march-crosswind-exchange'));
+        }
         const ports = await page.evaluate(() => marchPlaytest.localDocks());
         for (const id of ports) {
             if (!exhaustive && !['netloft-workshop', 'march-crosswind-exchange'].includes(id)) continue;
             console.log(profile, 'dock', id);
-            if (id === 'march-crosswind-exchange') results.localDriveArrival = await page.evaluate(id => marchPlaytest.localDrive(id), id);
             const landed = await page.evaluate(id => marchPlaytest.dock(id), id);
             if (id === 'march-crosswind-exchange') await shot('station');
             if (id === 'netloft-workshop' && exhaustive) {

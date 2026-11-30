@@ -4460,7 +4460,7 @@ export class GameSession {
             this.audio.play('hyperDrop');
         }
         let armedThisStep = false;
-        if (!this.armedJumpPointId) {
+        if (!this.autopilot && !this.armedJumpPointId) {
             const jumpPoint = this.readyJumpPoint(position);
             // An ungated fix needs an intentional drive command. Automatically
             // activating here would send an arriving pilot straight back.
@@ -7202,7 +7202,7 @@ export class GameSession {
             this.clearTarget();
         return undefined;
     }
-    readyJumpPoint(position = this.save.player.position) {
+    readyJumpPoint(position = this.save.player.position, destinationId) {
         const px = Number(position?.x ?? position?.[0]);
         const py = Number(position?.y ?? position?.[1]);
         const pz = Number(position?.z ?? position?.[2]);
@@ -7211,6 +7211,8 @@ export class GameSession {
         let nearest;
         let nearestDistanceSq = Number.POSITIVE_INFINITY;
         for (const id of this.currentNavLocationIds()) {
+            if (destinationId && id !== destinationId)
+                continue;
             const jumpPoint = LOCATIONS[id];
             if (jumpPoint?.kind !== 'jump-point')
                 continue;
@@ -7575,29 +7577,30 @@ export class GameSession {
         if(this.save.player.raceReturn)return;
         if(this.arena?.run || this.arena?.multiplayer || this.playerDocking)return;
         if (this.pendingDroneDeparture) { this.cancelDroneDeparture(); return; }
-        if (this.armedJumpPointId) {
+        if (this.autopilot) {
+            this.disengageHyperdrive();
+            return;
+        }
+        const nav = this.hyperdriveDestination();
+        if (this.armedJumpPointId === nav.id) {
             // Gates are physical fly-through links, not another drive toggle.
             // Keep the proximity lock live if the player taps the monitor or
             // presses J out of habit; crossing the aperture is the action.
             this.setHyperdriveStatus(t('GATE LIVE · FLY THROUGH THE APERTURE'), 3200);
             return;
         }
-        if (this.autopilot) {
-            this.disengageHyperdrive();
-            return;
-        }
-        const jumpPoint = this.readyJumpPoint();
         const lesson = this.tutorialSummary();
         if (lesson?.active && (lesson.stepId === 'plot-vesper' || lesson.stepId === 'flight-checks')) {
             this.setHyperdriveStatus(t(lesson.objective),5000);
             return;
         }
+        const jumpPoint = nav.kind === 'jump-point' && this.readyJumpPoint(undefined, nav.id);
         if (jumpPoint) {
             if (!this.requestDroneDeparture('hyperdrive')) return;
             this.startGalaxyJump(jumpPoint);
             return;
         }
-        const block = this.hyperdriveBlockReason();
+        const block = this.hyperdriveBlockReason(nav);
         if (block) {
             this.setHyperdriveStatus(block.message, block.duration ?? 3000);
             if (block.kind !== 'info')
@@ -7605,8 +7608,9 @@ export class GameSession {
             return;
         }
         const player = vec(this.save.player.position);
-        const nav = this.hyperdriveDestination();
         if (!this.requestDroneDeparture('hyperdrive')) return;
+        // A nearby return gate must give way to an explicitly selected leg.
+        this.disarmGalaxyJump();
         this.hyperdriveReturnThrottle = this.save.player.throttle;
         this.lostTargetId = undefined;
         const pitch=actions.pitch??0,yaw=actions.yaw??0,roll=actions.roll??0;
@@ -7656,11 +7660,10 @@ export class GameSession {
     // the button light and the press feedback can never drift apart.
     // Encounter cooldown suppresses new ambushes; pursued local jumps separately
     // need a short drive recovery before another escape leg.
-    hyperdriveBlockReason() {
+    hyperdriveBlockReason(nav = this.hyperdriveDestination()) {
         const player = vec(this.save.player.position);
         const recovery=driveRecoveryRemaining(this);
         if (recovery>0) return {message:t('DRIVE RECOVERY · {seconds}s',{seconds:Math.ceil(recovery)}),kind:'info'};
-        const nav = this.hyperdriveDestination();
         const arrivalRadius = hyperdriveArrivalRadius(nav);
         if (nav.kind==='waypoint'&&player.distanceTo(vec(nav.position))<=SURVEY_JUMP_MIN_DISTANCE)return {message:t(nav.distress?'Close the last stretch on normal engines.':'Approach the wreck on normal engines.'),kind:'info'};
         if (nav.kind === 'jump-point' && player.distanceTo(vec(nav.position)) <= arrivalRadius + 0.5)
@@ -16276,6 +16279,7 @@ export class GameSession {
         } : undefined;
         const cargo = cargoMass(this.save.player);
         const signatureRange = this.playerPhysicalSignatureRange();
+        const driveDestination = !this.autopilot && this.hyperdriveFx === 'none' ? this.hyperdriveDestination() : undefined;
         return {
             speed: this.autopilot ? speed / (HYPERDRIVE_CRUISE_SPEED / HYPERDRIVE_DISPLAY_SPEED) : displaySpeed(speed),
             maxSpeed: this.autopilot ? HYPERDRIVE_DISPLAY_SPEED : this.save.player.raceReturn?displaySpeed(stats.afterburnSpeed):displaySpeed(this.afterburning && speed >= 0.9 * stats.maxSpeed ? stats.afterburnSpeed : stats.maxSpeed),
@@ -16322,7 +16326,7 @@ export class GameSession {
             // immediately after breaking the drive; threat state alone would
             // otherwise produce READY and INTERRUPTED on the same card.
             gateArmed: Boolean(this.armedJumpPointId),
-            hyperdriveReady: !this.armedJumpPointId && !this.autopilot && this.hyperdriveFx === 'none' && !this.hyperdriveBlockReason(),
+            hyperdriveReady: Boolean(driveDestination && this.armedJumpPointId !== driveDestination.id && !this.hyperdriveBlockReason(driveDestination)),
             loadPercent: Math.round((cargo / Math.max(1, stats.cargo)) * 100),
             // Handling reflects the cargo-load penalty on turn/acceleration.
             handlingPercent: Math.round(this.flightLoadScale(cargo) * 100),

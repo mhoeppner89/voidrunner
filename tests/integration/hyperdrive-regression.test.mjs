@@ -10,6 +10,34 @@ const {LOCATIONS,hyperdriveArrivalRadius}=await import('../../src/game/data.js')
 import {flight} from '../helpers/hyperdrive-flight.mjs';
 import {t} from '../../src/game/i18n.js';
 const axes={pitch:0,yaw:0,roll:0,throttleDelta:0};
+
+for (const alreadyArmed of [false, true]) {
+ test(`the selected local leg can leave an arrival gate (${alreadyArmed ? 'armed' : 'in range'})`, () => {
+  const session = flight();
+  session.readyJumpPoint = GameSession.prototype.readyJumpPoint;
+  session.tmpGateRelative = new THREE.Vector3();
+  session.tmpGateNormal = new THREE.Vector3();
+  const player = session.save.player;
+  const gate = LOCATIONS['meridian-verge-point'];
+  const destination = LOCATIONS['meridian-prime'];
+  const exitDirection = new THREE.Vector3(...gate.position).normalize().negate();
+  const position = new THREE.Vector3(...gate.position).addScaledVector(exitDirection, gate.radius * 0.82);
+  const heading = new THREE.Vector3(...destination.position).sub(position).normalize();
+  player.systemId = gate.systemId;
+  player.position = position.toArray();
+  player.rotation = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, -1), heading).toArray();
+  player.navTargetId = destination.id;
+  assert.equal(session.readyJumpPoint(), gate);
+  if (alreadyArmed) assert.ok(session.startGalaxyJump(gate));
+
+  session.toggleHyperdrive();
+  assert.equal(session.hyperdriveFx, 'spooling');
+  assert.ok(!session.armedJumpPointId);
+  session.updatePlayer(1 / 60, axes);
+  assert.ok(!session.armedJumpPointId, 'spooling does not arm the gate again');
+ });
+}
+
 test('changing navigation immediately drops cruise speed and restores throttle',()=>{
  const s=flight();s.autopilot=true;s.hyperdriveFx='active';s.save.player.velocity=[0,0,-50000];s.save.player.throttle=1;s.hyperdriveEncounterAt=20;
  s.setNav('vesper');assert.equal(s.autopilot,false);assert.ok(Math.hypot(...s.save.player.velocity)<=s.playerStats().maxSpeed*1.05);assert.equal(s.save.player.throttle,.37);assert.equal(s.hyperdriveEncounterAt,null);assert.equal(s.hyperdriveFx,'drop');

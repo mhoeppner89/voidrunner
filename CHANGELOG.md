@@ -1,3 +1,7 @@
+## 0.8.2qs — Career gate departures
+
+- Hyperdrive follows the selected destination after a system jump, even while the return gate is within reach. Selected gates and discovered shortcuts still work.
+
 ## 0.8.2qr — The full Career galaxy
 
 - Opened Meridian Core, Acheron Reach, Pale Survey and Redwake Expanse. The galaxy chart now shows 50 systems across five sectors with their public crossings and discoverable shortcuts.

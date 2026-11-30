@@ -1,5 +1,9 @@
 Original prompt: Review and revise all equipment names for ambiguity and visible tiers.
 
+Follow-up: Career hyperdrive after a system jump (0.8.2qs).
+- Verified all 50 systems on GitHub Pages through the in-game Galaxy chart. Reproduced the inbound gate taking over the hyperdrive command after a jump from Helios Verge to Meridian.
+- Local hyperdrive now follows the selected destination inside an arrival gate's activation zone. Added flight checks for an in-range gate and an already armed gate, plus a complete gate-to-port leg in the Helios March browser playtest.
+
 Follow-up: remaining tier-1 cockpits in separate GPT-6.1 Sol/high chats.
 - Queried the complete SHIPS catalogue including League hulls: only Hestia/wayfarer, Balor/scrapper and Loki/speedster are tier 1; Hestia is already approved. Mercury and Gaia are tier 2. User explicitly requested a thread for each remaining tier-1 hull.
 - Created local shared-project user-owned chats: Balor 01a1e5b9-7f72-7032-8a2d-e398fd481f6a; Loki 01a1e5b9-9092-7e51-9c7f-4970b98c40e8. Both use gpt-6.1-sol with high thinking and own only their hull factory, canopy survey and hull README. They prepare unpainted layout reviews for approval; no new artwork/live activation yet.
