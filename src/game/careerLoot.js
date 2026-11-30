@@ -35,6 +35,11 @@ export function equipCareerItems(session,ship,{tutorialMiningPirate=false}={}){
   if(guaranteed)ship.guaranteedLootId=item.id;
   fit[key][i]=item.id;ship.equipmentRecords.push({item,key,index:i});
  }
+ // A trader may carry an unfitted dispenser as freight. Salvage rolls normally.
+ if(ship.role==='trader' && rng()<.05){
+  const item=rollEquipmentRecord('countermeasures',rng,tier,ship.lootKey+'-freight',{luck,owned});
+  ship.equipmentRecords.push({item,key:'freight',index:0});
+ }
  fit.weaponDefinitions=fit.gunIndices.map(i=>weaponForOutfit(fit.guns[i]));
  const stats=getEffectiveShipStats({shipId:fit.hullId,outfitting:{schema:6,locker:{},loadouts:{[fit.hullId]:{...fit,mountSchema:5}}}});
  fit.stats=stats;fit.resources={...stats,shield:stats.shield};ship.energy=stats.energyCapacity;

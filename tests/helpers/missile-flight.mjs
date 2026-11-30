@@ -7,6 +7,9 @@ import {LAUNCHERS} from '../../src/game/weapons.js';
 import {segmentShipColliderHit} from '../../src/game/shipCollision.js';
 import {npcShipScaleForVariant} from '../../src/game/render.js';
 import {SHIPS} from '../../src/game/data.js';
+import {FlareSalvo,updateCountermeasures} from '../../src/game/countermeasures.js';
+import {seededRandom} from '../../src/game/random.js';
+import {weaponDamage} from '../../src/game/weaponDamage.js';
 import {session} from './session.mjs';
 
 const dt=1/60,up=new Vector3(0,1,0),rollAxis=new Vector3(0,0,1);
@@ -81,7 +84,42 @@ export function missileCells(id,{npc,hullId,lead=0,circle,aspect=Math.PI,coast,r
   return {range,hits,total,byRoll,lanesByRoll};
  });
 }
+// A straight, unbroken course against an actual salvo. Retain a full shield
+// for each trial so all damage is reported in the same (shield) units.
+export function countermeasureTrial(id,fitted,seed=1){
+ const s=session(),p=s.save.player,rack=LAUNCHERS[id],random=seededRandom(seed);
+ p.velocity=[0,0,-30];s.flareSalvo=new FlareSalvo();
+ if(fitted)p.outfitting.loadouts[p.shipId].utility[0]='countermeasures';
+ const stats=s.playerStats();s.playerStats=()=>stats;
+ let damage=0;
+ s.damagePlayer=(amount,reason,combat,weapon)=>{damage+=weaponDamage(Infinity,amount,weapon).shield;};
+ for(let i=0;i<rack.volley;i++){
+  const slot=s.projStore.alloc(),angle=2*Math.PI*(i+.5)/rack.volley;
+  s.projStore.setPos(slot,0,0,-600);
+  const speed=new Vector3(rack.spreadRad*Math.cos(angle),rack.spreadRad*Math.sin(angle),1).normalize().multiplyScalar(rack.speed);
+  s.projStore.setVelV(slot,speed);
+  s.projectiles.push({kind:'missile',targetId:'player',ownerId:'trial',launcherId:id,slot,life:rack.life,
+   damage:rack.damage,homingTurn:rack.homingTurn,homingSpeed:rack.homingSpeed,hitWeapon:rack});
+ }
+ updateCountermeasures(s,0,random);
+ const decoyed=s.projectiles.filter(shot=>shot.flareIndex!==undefined).length;
+ for(let tick=0;tick<rack.life*60;tick++){
+  p.position[2]+=p.velocity[2]*dt;
+  s.updateProjectiles(dt);
+ }
+ return {damage,decoyed};
+}
 if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href){
+ if(process.argv.includes('--countermeasures')){
+  for(const id of ['seeker','swarm'])for(const fitted of [false,true]){
+   let damage=0,decoyed=0;
+   for(let seed=0;seed<100;seed++){
+    const trial=countermeasureTrial(id,fitted,seed);damage+=trial.damage;decoyed+=trial.decoyed;
+   }
+   console.log(id,{fitted,meanShieldDamage:damage/100,decoyed});
+  }
+  process.exit(0);
+ }
  const rows=[];
  for(const npc of [undefined,npcFixture()])for(const id of ['seeker','swarm','torpedo'])
   for(const move of [0,...Array.from({length:12},(_,i)=>(i+1)/4),'unboosted','boosted',...Object.keys(steadyFlights)]){

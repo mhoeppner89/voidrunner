@@ -47,15 +47,16 @@ export function rollRarity(rng,{luck=0,named=true}={}){
  return 'common';
 }
 // Distinct affixes from the hardware's pool, each with a roll quality in [0,1].
-export function rollAffixes(category,rarity,rng){
- const pool=Object.keys(EQUIPMENT_AFFIXES).filter(a=>EQUIPMENT_AFFIXES[a].categories.includes(category)),affixes=[],rolls=[];
+export function rollAffixes(category,rarity,rng,affixPool){
+ const pool=affixPool ? [...affixPool] : Object.keys(EQUIPMENT_AFFIXES).filter(a=>EQUIPMENT_AFFIXES[a].categories.includes(category));
+ const affixes=[],rolls=[];
  while(affixes.length<(EQUIPMENT_RARITIES[rarity]?.affixes??0)&&pool.length){affixes.push(pool.splice(Math.floor(rng()*pool.length),1)[0]);rolls.push(Math.round(rng()*100)/100);}
  return {affixes,rolls};
 }
 export function rollEquipmentRecord(baseId,rng,tier=1,id,{luck=0,owned}={}){
  const category=BASE_OUTFIT_ITEMS[baseId]?.category;
  const rarity=category==='drone'?'common':rollRarity(rng,{luck,named:Boolean(NAMED_EQUIPMENT[baseId])&&!owned?.has(baseId)});
- return createEquipmentRecord(baseId,{id,tier,rarity,...rollAffixes(category,rarity,rng)});
+ return createEquipmentRecord(baseId,{id,tier,rarity,...rollAffixes(category,rarity,rng,BASE_OUTFIT_ITEMS[baseId]?.affixPool)});
 }
 export function refreshInventoryProjection(player){
  const inventory=player.inventory;if(!inventory)return;
@@ -141,7 +142,7 @@ export function specialEquipmentOffers(player, stationId, world = {}) {
   const base=candidates.splice(Math.floor(rng()*candidates.length),1)[0];
   const tiers=shopEquipmentTiers(stationId).filter(t=>t>=(base.tier??1));if(!tiers.length)continue;
   const tier=tiers[Math.floor(rng()*tiers.length)],grade=rng(),rarity=grade<.06?'epic':grade<.3?'rare':'uncommon';
-  const {affixes,rolls}=rollAffixes(base.category,rarity,rng);
+  const {affixes,rolls}=rollAffixes(base.category,rarity,rng,base.affixPool);
   const offerId=`${stationId}:${period}:${i}`;
   if(!player.inventory?.shopPurchases?.[offerId])result.push({offerId,baseId:base.id,tier,rarity,affixes,rolls});
  }

@@ -29,6 +29,12 @@ test('shipyard prices reflect the combat ladder and the value of specialist hull
 });
 test('each non-drone model gains a real primary benefit with tier and rarity',()=>{
  for(const base of Object.values(BASE_OUTFIT_ITEMS).filter(x=>x.category!=='drone')){
+  if(base.id==='countermeasures'){
+   for(const tier of [1,2,3])for(const rarity of ['common','uncommon','rare','epic']){
+    assert.equal(def(base,tier,rarity).effects.decoyChance,60+10*tier);
+   }
+   continue;
+  }
   const tier=base.tier??1, rank=x=>{
    if(['gun','launcher','turret'].includes(base.category))return x.modifiers.damage;
    if(base.id==='loot-collector')return x.effects.lootRange;

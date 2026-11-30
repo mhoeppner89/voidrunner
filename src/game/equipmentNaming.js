@@ -91,7 +91,8 @@ export const EQUIPMENT_NAMING = {
       "en": "Cargo Expansion",
       "de": "Frachterweiterung"
     },
-    "fire-control": {"en":"Fire Control","de":"Feuerleitung"},
+    "fire-control": {"en":"Fire Control","de":"Zielhilfe"},
+    "countermeasures": {"en":"Countermeasures","de":"Täuschkörper"},
     "loot-collector": {"en": "Tractor Beam", "de": "Traktorstrahl"},
     "salvage-mk2": {
       "en": "Salvage Targeting",

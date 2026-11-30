@@ -273,6 +273,7 @@ export const runScore=r=>Math.max(0,Math.round(r.cleared*1000+(r.phase==='won'?2
 // deterministic eq-arena records with rolled affixes (and, at the top, a
 // legendary trait) from the shared equipment catalog.
 export const RUN_EQUIPMENT_RARITY=Object.freeze({
+ 'fire-control':'uncommon','armor-mk2':'uncommon',countermeasures:'rare',
  'pulse-cannon':'common','beam-emitter':'common','ripper':'common','seeker-launcher':'common','pdc':'common',
  'gauss-cannon':'uncommon','ion-blaster':'uncommon','mortar':'uncommon','tracking-turret':'uncommon',
  'engine-mk2':'uncommon','thrusters-mk2':'uncommon','capacitor-bank':'uncommon','sustained-reactor':'uncommon','shield-mk2':'uncommon','shield-seeker-launcher':'uncommon',
@@ -280,10 +281,10 @@ export const RUN_EQUIPMENT_RARITY=Object.freeze({
 });
 const rewardPools={
  offense:['pulse-cannon','ripper','gauss-cannon','ion-blaster','mortar','pulse-cannon-t2','pulse-cannon-t3','shield-seeker-launcher','swarm-launcher','shield-swarm-launcher','torpedo-launcher'],
- survival:['pdc','tracking-turret','shield-mk2','recovery-shield','pdc-drone','repair-drone'],
- handling:['engine-mk2','thrusters-mk2','capacitor-bank','sustained-reactor'],
+ survival:['armor-mk2','countermeasures','pdc','tracking-turret','shield-mk2','recovery-shield','pdc-drone','repair-drone'],
+ handling:['fire-control','engine-mk2','thrusters-mk2','capacitor-bank','sustained-reactor'],
 };
-const rewardWave={'pulse-cannon-t2':3,'pulse-cannon-t3':8,'swarm-launcher':3,'torpedo-launcher':5,'mortar':2,'gauss-cannon':2};
+const rewardWave={'fire-control':2,countermeasures:3,'pulse-cannon-t2':3,'pulse-cannon-t3':8,'swarm-launcher':3,'torpedo-launcher':5,'mortar':2,'gauss-cannon':2};
 const REWARD_GRADES=RARITY_ORDER;
 function runRewardItem(save,id){
  const item=OUTFIT_ITEMS[id];if(!item||item.category==='drone')return id;
@@ -303,7 +304,7 @@ function runRewardItem(save,id){
  const rarity=REWARD_GRADES[rank];
  const key=`eq-arena-${r.seed}-${r.wave}-${id}-t${tier}-${rarity}`;
  r.rewardRecords??={};
- const record=r.rewardRecords[key]??createEquipmentRecord(id,{id:key,tier,rarity,...rollAffixes(item.category,rarity,seededRandom(`${r.seed}:reward-affix:${r.wave}:${id}:${tier}:${rarity}`))});
+ const record=r.rewardRecords[key]??createEquipmentRecord(id,{id:key,tier,rarity,...rollAffixes(item.category,rarity,seededRandom(`${r.seed}:reward-affix:${r.wave}:${id}:${tier}:${rarity}`),item.affixPool)});
  r.rewardRecords[key]=record;return record.id;
 }
 function enoughRunEquipment(save,id,owned){
@@ -348,7 +349,7 @@ export function runOffers(save){
  if(r.wave===0&&r.openingPicks===0)return ['pulse-cannon','beam-emitter','ripper'].filter(id=>runRewardPlan(save,id));
  const rng=seededRandom(`${r.seed}:reward:${r.wave}:${p.shipId}`);
  const eligible=id=>runRewardPlan(save,id)&&!enoughRunEquipment(save,id,owned);
- const candidates=Object.fromEntries(Object.entries(rewardPools).map(([key,ids])=>[key,ids.filter(id=>r.wave===0||r.wave>=(rewardWave[id]??1)).map(id=>runRewardItem(save,id)).filter(eligible).map(id=>({id,sort:rng()})).sort((a,b)=>a.sort-b.sort).map(x=>x.id)]));
+ const candidates=Object.fromEntries(Object.entries(rewardPools).map(([key,ids])=>[key,ids.filter(id=>r.wave===0 ? id!=='fire-control'&&id!=='countermeasures' : r.wave>=(rewardWave[id]??1)).map(id=>runRewardItem(save,id)).filter(eligible).map(id=>({id,sort:rng()})).sort((a,b)=>a.sort-b.sort).map(x=>x.id)]));
  const offers=[];
  // Offer a fitted counter to the frigate. Stored copies do not block the offer.
  if(r.wave===RUN_WAVES.length-1){

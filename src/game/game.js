@@ -25,6 +25,7 @@ import {CapitalMarkers} from './capitalMarkers.js';
 import {OrdnanceMarkers} from './ordnanceMarkers.js';
 import {capitalHull,capitalMountPosition,capitalReadout,restoreHeimdallLasers} from './capitalHulls.js';
 import {carrierFighterDestroyed,updateCarrierDeparture,updateCarrierRecovery,updateTrafficLaunches} from './arenaBattle.js';
+import {FlareSalvo,FLARE_LIFE,COUNTERMEASURE_COOLDOWN,updateCountermeasures} from './countermeasures.js';
 import {advancePicketRotor,capitalRelation,fieldRackProgress,jammed,jammedRound,lockJammed,leavingScreen} from './picketField.js';
 import {TRAFFIC_HULLS,restorePicketMounts,restoreRookeryBays,FRIGATE_TRAFFIC,CORVETTE_TRAFFIC,patrolCapital,convoyVariant,raidCorvette,raidCarrier} from './corvetteMounts.js';
 import {CRUISER_GUN,equipCruiser,updateCruiserAttack,updateCruiserBatteries,damageCruiserMount,segmentCruiserMountHit,cruiserSubsystemExplosionScale} from './cruiserCombat.js';
@@ -1260,6 +1261,7 @@ export class GameSession {
     tmpP5 = new THREE.Vector3();
     // Over-penetration sweep anchor: holds the mid-flight restart position
     // while a piercing slug re-sweeps the rest of its step (updateProjectiles).
+    flareSalvo = new FlareSalvo();
     tmpP6 = new THREE.Vector3();
     // Radar/HUD scratch: buildHudModel runs after sim steps, so these never
     // alias live flight/collision vectors.
@@ -10927,6 +10929,7 @@ export class GameSession {
         return segmentSphereHit(start,end,center,FLAK.proximity)??Infinity;
     }
     updateProjectiles(dt) {
+        updateCountermeasures(this,dt);
         this.updateFlakBursts();
         const units = droneUnits(this);
         const player = this.save.player;
@@ -10948,6 +10951,16 @@ export class GameSession {
             }
             const isMissile = projectile.kind === 'missile' || projectile.kind === 'torpedo';
             if(isMissile&&!projectile.lostTrack&&jammedRound(this,projectile,start))projectile.lostTrack=true;
+            if(projectile.flareIndex!==undefined && !projectile.lostTrack){
+                const salvo=this.flareSalvo;
+                if(salvo.age>=FLARE_LIFE)projectile.lostTrack=true;
+                else {
+                    const offset=this.tmpP4.copy(salvo.points[projectile.flareIndex]).sub(start);
+                    offset.addScaledVector(salvo.drift,offset.length()/Math.max(1,velocity.length()));
+                    projectile.lostTrack=!guideMissile(velocity,offset,projectile,stepDt);
+                    this.projStore.setVelV(projectile.slot,velocity);
+                }
+            }
             if (isMissile && projectile.targetId && !projectile.lostTrack) {
                 let targetPosition,targetVelocity,targetRotation;
                 if (projectile.targetId === 'player') {
@@ -16479,6 +16492,7 @@ export class GameSession {
         const signatureRange = this.playerPhysicalSignatureRange();
         const driveDestination = !this.autopilot && this.hyperdriveFx === 'none' ? this.hyperdriveDestination() : undefined;
         return {
+            cmStatus: stats.decoyChance ? (this.save.player.countermeasureCooldown>COUNTERMEASURE_COOLDOWN-1 ? 'flares' : Math.ceil(this.save.player.countermeasureCooldown||0)) : undefined,
             speed: this.autopilot ? speed / (HYPERDRIVE_CRUISE_SPEED / HYPERDRIVE_DISPLAY_SPEED) : displaySpeed(speed),
             maxSpeed: this.autopilot ? HYPERDRIVE_DISPLAY_SPEED : this.save.player.raceReturn?displaySpeed(stats.afterburnSpeed):displaySpeed(this.afterburning && speed >= 0.9 * stats.maxSpeed ? stats.afterburnSpeed : stats.maxSpeed),
             throttle: this.save.player.throttle,

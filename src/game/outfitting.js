@@ -198,6 +198,14 @@ const itemRecords = [
         availability: ['helix','rook','vesper'], art: './art/outfitting/radar-mk2.webp',
     },
     {
+        id: 'countermeasures', name: 'Countermeasures', category: 'utility', price: 6000, mass: 2,
+        description: 'Automatically deploys flares when a guided missile closes within 800 km. Each incoming missile within 1,200 km can be diverted. Recharges in 30 seconds.',
+        stat: '70 / 80 / 90% decoy chance', effects: { decoyChance: 70 },
+        affixPool: ['light','warded','reinforced','overclocked'],
+        restrictedStock: true, availability: ['rook','league-yard','blackglass','argent-argent','anvil-anvil-assembly-yard','keelworks-keelworks-yard','keelworks-twinlift-drydock'],
+        art: './art/outfitting/swarm-launcher.webp',
+    },
+    {
         id: 'loot-collector', name: 'Tractor Beam', category: 'utility',
         price: 4000, mass: 2,
         description: 'Automatically beams loose cargo and dropped equipment into the hold. Clear line of sight and cargo space required. The strongest fitted collector determines range.',
@@ -946,7 +954,7 @@ export const itemAvailable = (player, itemOrId, locationId = player?.dockedAt) =
     const item = itemFor(itemOrId);
     if (!item)
         return false;
-    if (item.availability?.length && locationId && LOCATIONS[locationId]?.faction !== 'alliance' && !item.availability.includes(locationId))
+    if (item.availability?.length && locationId && (item.restrictedStock || LOCATIONS[locationId]?.faction !== 'alliance') && !item.availability.includes(locationId))
         return false;
     if (item.requiredGuild && guildRank(player, item.requiredGuild) < (item.requiredRank ?? 0))
         return false;

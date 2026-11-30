@@ -14,6 +14,7 @@ export const EQUIPMENT_STAT_FIELDS=[
  {key:'cargo',label:'Cargo capacity',effects:['cargoCapacity']},
  {key:'radarRange',label:'Radar range',unit:'km',effects:['radarMultiplier']},
  {key:'scanRange',label:'Scan range',unit:'km',effects:['scanMultiplier']},
+ {key:'decoyChance',label:'Decoy chance',unit:'%',effects:['decoyChance']},
  {key:'assistMultiplier',label:'Aim cone',unit:'%',scale:100,effects:['assistMultiplier']},
  {key:'lootRange',label:'Loot collection range',unit:'km',effects:['lootRange']},
  {key:'salvageRange',label:'Drone recovery range',unit:'km',effects:['salvageRange']},
@@ -36,7 +37,7 @@ export function equipmentEffectStats(item){
   if(!effect)return [];
   const ratio=effect.endsWith('Multiplier')||effect==='salvageRate';
   const value=ratio?(item.effects[effect]-1)*100:item.effects[effect];
-  return [{key:field.key,label:field.label,value,unit:ratio?'%':['salvageRange','lootRange'].includes(effect)?' km':'',...(field.lowerBetter?{lowerBetter:true}:{})}];
+  return [{key:field.key,label:field.label,value,unit:ratio||effect==='decoyChance'?'%':['salvageRange','lootRange'].includes(effect)?' km':'',...(field.lowerBetter?{lowerBetter:true}:{})}];
  });
 }
 
