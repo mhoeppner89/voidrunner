@@ -2,7 +2,7 @@
 // and any future code-split modules enter this cache when the app requests
 // them, instead of blocking the first service-worker install on every asset
 // in the game.
-const CACHE = 'voidrunner-v742-countermeasures';
+const CACHE = 'voidrunner-v743-mission-reach';
 
 // Static title imports and the first room for an offline return. Flight code
 // and optional models enter the release cache when a session requests them.
@@ -92,6 +92,9 @@ const CORE_ASSETS = [
   './src/game/data.js',
   './src/game/factions.js',
   './src/game/careerDanger.js',
+  './src/game/combatFitScore.js',
+  './src/game/combatFitFeatures.js',
+  './src/game/combatFitCoefficients.js',
   './src/game/leagueContent.js',
   './src/game/stationDocks.js',
   './src/game/stationTraffic.js',

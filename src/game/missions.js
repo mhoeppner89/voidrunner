@@ -1,4 +1,6 @@
 import {planRoute,systemHops,SYSTEMS} from './galaxy.js';
+import { combatFitScore } from './combatFitScore.js';
+import { defaultLoadoutFor, loadoutFor } from './outfitting.js';
 import {careerCombatHull} from './careerDanger.js';
 import { createMissionOfferRefresher } from './missionOfferRefresh.js';
 import { COMMODITIES, DOCK_LOCATION_IDS, GUILD_RANK_NAMES, LOCATIONS, MISSION_LOCATION_IDS, commodityIds, routeDistanceBetween } from './data.js';
@@ -11,12 +13,44 @@ import { RACE_COURSES, raceBriefingLine, raceOffersForLocation, raceCourseUnlock
 import { LOCAL_CONTRACT_CHAIN_IDS, findNextLocalContractStage, localContractToMissionOffer } from './localContracts.js';
 import { tutorialContentUnlocked, tutorialGateOpen } from './tutorialCampaign.js';
 import { recordSortieCredit, recordSortieMission } from './careerMetrics.js';
+// Boards use the charted public routes. Cache their fixed geography across cycles.
+const contractRoutes = new Map();
+function contractRoute(from, to) {
+    const key = from + '/' + to;
+    let route = contractRoutes.get(key);
+    if (!route) {
+        const path = planRoute({systemId:from}, {systemId:to}).systemPath;
+        route = { jumps: path.length - 1, danger: Math.max(...path.map(id => SYSTEMS[id].security.danger)) };
+        contractRoutes.set(key, route);
+    }
+    return route;
+}
 export function contractRegionDanger(originId, destinationId) {
-    const origin=LOCATIONS[originId], destination=LOCATIONS[destinationId];
+    const origin = LOCATIONS[originId], destination = LOCATIONS[destinationId];
     if (!origin || !destination) return 0;
-    const route=planRoute({systemId:origin.systemId},{systemId:destination.systemId});
-    return Math.max(origin.security.danger,destination.security.danger,
-        ...(route?.systemPath ?? []).map(id => SYSTEMS[id].security.danger));
+    return Math.max(origin.security.danger, destination.security.danger,
+        contractRoute(origin.systemId, destination.systemId).danger);
+}
+
+const CONTRACT_REACH = {system: .6, sector: .3, galaxy: .1};
+const DANGER_ANCHORS = [['wayfarer', .45], ['talon', .7], ['lancer', 1]].map(([id, ceiling]) => {
+    const fit = defaultLoadoutFor(id);
+    if (id === 'wayfarer') fit.launchers.fill(null); // Career starter earns its first launcher.
+    return { score: combatFitScore(id, fit, null, true), ceiling };
+});
+
+export function contractDangerCeiling(player) {
+    const hull = player.shipId ?? 'wayfarer';
+    const fit = player.outfitting?.loadouts?.[hull] ?? loadoutFor(player, hull);
+    const score = combatFitScore(hull, fit, null, true);
+    for (let i = 1; i < DANGER_ANCHORS.length; i++) {
+        const low = DANGER_ANCHORS[i - 1], high = DANGER_ANCHORS[i];
+        if (score <= high.score) {
+            const fraction = clamp((score - low.score) / (high.score - low.score), 0, 1);
+            return low.ceiling + fraction * (high.ceiling - low.ceiling);
+        }
+    }
+    return 1;
 }
 const GUILD_NAMES_FALLBACK = (guild) => guild === 'merchant' ? 'Merchant Guild' : guild === 'bounty' ? 'Bounty Registry' : guild === 'mining' ? 'Prospectors Guild' : guild === 'syndicate' ? 'Red Talon Syndicate' : 'Salvage Union';
 const merchantIssuers = ['Kestrel Freight', 'Orison Combine', 'Free Haulers Desk', 'Sable Route Logistics', 'Guild Dispatch'];
@@ -33,10 +67,58 @@ const jumpAllowance = (from, to) => 90 * systemHops(LOCATIONS[from].systemId, LO
 // Bonus bounty-guild reputation for taking down a named ace warrant: the
 // registry pays extra for the hardest names on the board.
 const ACE_WARRANT_REP = 10;
-const chooseDestination = (rng, origin) => {
-    const candidates = DOCK_LOCATION_IDS.filter((id) => id !== origin);
-    return pick(rng, candidates);
+// While the tutorial gate is closed, boards post only work inside the
+// starting system. Filtering after generation emptied them once the galaxy
+// grew to five sectors (about one destination in twenty was local).
+// A system with no other port keeps galaxy-wide picks; the pilot cannot reach
+// its board before the gate opens, and missionAvailableThroughGate hides them.
+const reachableFrom = (save, origin) => {
+    if (tutorialGateOpen(save)) return () => true;
+    const systemId = LOCATIONS[origin]?.systemId;
+    if (!DOCK_LOCATION_IDS.some((id) => id !== origin && LOCATIONS[id]?.systemId === systemId)) return () => true;
+    return (id) => LOCATIONS[id]?.systemId === systemId;
 };
+// Group eligible ports once per board, then roll reach before comparing dangers.
+function boardDestinationPicker(locationId, save, localSites, rng) {
+    const system = SYSTEMS[LOCATIONS[locationId].systemId];
+    const ceiling = contractDangerCeiling(save.player);
+    const reachable = reachableFrom(save, locationId);
+    const pools = { system: [], sector: [], galaxy: [] };
+    for (const id of DOCK_LOCATION_IDS) {
+        if (id === locationId || !reachable(id)) continue;
+        const target = SYSTEMS[LOCATIONS[id].systemId];
+        const tier = target === system ? 'system' : target.sectorId === system.sectorId ? 'sector' : 'galaxy';
+        pools[tier].push(id);
+    }
+    function choose(ids, kind) {
+        let total = 0;
+        const ends = ids.map(id => {
+            const zone = LOCATIONS[id];
+            const jumps = contractRoute(system.id, zone.systemId).jumps;
+            const danger = kind === 'bounty' ? zone.security.danger : contractRegionDanger(locationId, id);
+            total += (danger > ceiling ? .1 : 1) / Math.max(1, jumps * jumps);
+            return total;
+        });
+        const draw = rng() * total;
+        return ids[ends.findIndex(end => draw < end)];
+    }
+    return (kind, reserved) => {
+        if (pools.sector.length === 0 && pools.galaxy.length === 0)
+            return choose(pools.system.filter(id => kind !== 'smuggle' || id !== 'rook'), kind);
+        const roll = reserved ? 0 : rng() * (CONTRACT_REACH.system + CONTRACT_REACH.sector + CONTRACT_REACH.galaxy);
+        const reach = reserved ?? (roll < CONTRACT_REACH.system ? 'system'
+            : roll < CONTRACT_REACH.system + CONTRACT_REACH.sector ? 'sector' : 'galaxy');
+        if (reserved === 'system' && !pools.system.length && localSites.length)
+            return choose(localSites, kind);
+        const tiers = reach === 'system' ? ['system', 'sector', 'galaxy']
+            : reach === 'sector' ? ['sector', 'galaxy'] : ['galaxy'];
+        for (const tier of tiers) {
+            const ids = kind === 'smuggle' ? pools[tier].filter(id => id !== 'rook') : pools[tier];
+            if (ids.length) return choose(ids, kind);
+        }
+        throw new Error('No reachable mission destination from ' + locationId);
+    };
+}
 // Check every location required by an offer, including bounty and race targets.
 // Existing posted offers stay intact so they reappear when the gate opens.
 export const missionAvailableThroughGate = (save, mission, locationId = mission?.origin) => {
@@ -268,18 +350,14 @@ export const generateMissionOffers = (locationId, save, count = 7, cycle = Math.
     const system = SYSTEMS[LOCATIONS[locationId].systemId];
     const localSites = system.locationIds.filter(id => ['waypoint','field','graveyard'].includes(LOCATIONS[id]?.kind));
     const singlePort = !system.locationIds.some(id => id !== locationId && DOCK_LOCATION_IDS.includes(id));
+    const destinationFor = boardDestinationPicker(locationId, save, localSites, rng);
     for (let index = 0; index < count; index += 1) {
         const isBounty = index >= Math.ceil(count * 0.62);
         const id = `${locationId}-${cycle}-${index}-${Math.floor(rng() * 99999)}`;
         if (isBounty) {
             const rank = save.player.guildRank.bounty;
-            const targets = DOCK_LOCATION_IDS.filter((id) => id !== locationId);
-            // Reserve the last two warrant slots for a local and an outbound
-            // job. Both are generated even while the tutorial gate is closed.
-            const desiredLocal = index === count - 2 ? true : index === count - 1 ? false : undefined;
-            const matchingTargets = desiredLocal === undefined ? targets : targets.filter(id =>
-                (LOCATIONS[id].systemId === LOCATIONS[locationId].systemId) === desiredLocal);
-            const targetZone = pick(rng, matchingTargets.length ? matchingTargets : desiredLocal && localSites.length ? localSites : targets);
+            const reserved = index === count - 2 ? 'system' : index === count - 1 ? 'sector' : undefined;
+            const targetZone = destinationFor('bounty', reserved);
             const danger = dangerBase + LOCATIONS[targetZone].security.danger * 1.6 + randomBetween(rng, 0.35, 1.4) + rank * 0.25;
             const targetName = proceduralCallsign(rng);
             const reward = bountyReward(danger, rank, targetZone);
@@ -350,7 +428,7 @@ export const generateMissionOffers = (locationId, save, count = 7, cycle = Math.
         const denOpen = (save.world.underworld?.[locationId] ?? 0) >= SYNDICATE_DEN_FAVOR;
         if (denOpen && (index === 2 || index === 4)) {
             const commodity = pick(rng, SMUGGLE_COMMODITIES);
-            const destination = pick(rng, DOCK_LOCATION_IDS.filter((id) => id !== locationId && id !== 'rook'));
+            const destination = destinationFor('smuggle');
             const distance = routeDistanceBetween(locationId, destination);
             const quantity = randomInt(rng, 3, 8);
             const rank = save.player.guildRank.syndicate ?? 0;
@@ -418,7 +496,7 @@ export const generateMissionOffers = (locationId, save, count = 7, cycle = Math.
         // market cargo for a delivery fee, so it is gone. Getting cargo from a
         // specific rock is what the mining claims are for.
         const kind = pick(rng, ['delivery', 'transport']);
-        const destination = chooseDestination(rng, locationId);
+        const destination = destinationFor(kind);
         const distance = routeDistanceBetween(locationId, destination);
         const rank = save.player.guildRank.merchant;
         const danger = dangerBase + contractRegionDanger(locationId,destination) * 1.6 + randomBetween(rng, 0.05, 0.8);

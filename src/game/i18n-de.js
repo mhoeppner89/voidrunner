@@ -1242,6 +1242,8 @@ export const DE_CATALOG = {
     'LIVE ROUTE TIP · CURRENT BOARD': "HANDELSTIPP · AKTUELLE ANGEBOTE",
     'Load {commodity} here at {buyPrice}. {destination} is paying {sellPrice} — about {profit} per unit if the board holds.': "Kaufe hier {commodity} für {buyPrice}. In {destination} werden {sellPrice} gezahlt. Bleiben die Preise stabil, verdienst du etwa {profit} pro Einheit.",
     'DANGER': 'GEFAHR',
+    'TARGET AREA RISK': 'RISIKO IM ZIELGEBIET',
+    'ROUTE RISK': 'ROUTENRISIKO',
     'MODERATE': 'MITTEL',
     'LOW': 'NIEDRIG',
     'MEDIUM': 'MITTEL',

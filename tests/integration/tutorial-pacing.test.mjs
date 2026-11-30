@@ -37,3 +37,19 @@ test('failed flight preparation releases the launch lock for another attempt',as
  await assert.rejects(session.launch(),/Expected preparation failure/);assert.equal(session.launchPreparing,false);
  session.prepareDockedFlightRuntime=async()=>false;assert.equal(await session.launch(),false);assert.equal(session.launchPreparing,false);
 });
+test('while the gate is closed every starting-system board posts only local work, and opens up with the gate',async()=>{
+ const {missionAvailableThroughGate,refreshMissionOffers}=await import('../../src/game/missions.js');
+ const {SYSTEMS}=await import('../../src/game/galaxy.js');
+ const {save,quest}=tutorialFixture('earn-standing');quest.flags.openWorld=true;quest.flags.gateOpen=false;
+ const home=LOCATIONS.helix.systemId,boards=SYSTEMS[home].locationIds.filter(id=>LOCATIONS[id].services?.missions);
+ for(const time of [4000,9000,15000]){
+  save.world.time=time;refreshMissionOffers(save,true);
+  for(const id of boards){
+   const work=save.world.offers[id].filter(o=>o.kind!=='race');
+   assert.ok(work.length>=5,`${id} at ${time}s posts a full board`);
+   for(const offer of work)assert.ok(missionAvailableThroughGate(save,offer,id),`${id} ${offer.kind} → ${offer.destination??offer.targetZone} stays in ${home}`);
+  }
+ }
+ quest.flags.gateOpen=true;refreshMissionOffers(save,true);
+ assert.ok(boards.some(id=>save.world.offers[id].some(o=>[o.destination,o.targetZone].some(l=>l&&LOCATIONS[l].systemId!==home))),'an open gate brings outbound work back');
+});

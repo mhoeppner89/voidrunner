@@ -1,3 +1,9 @@
+## 0.8.2qy — Mission boards close to home
+
+- **Boards are full again during the tutorial.** While the jump gate is closed, every board in the starting system posts a full set of local work (the five-sector galaxy had left them nearly empty).
+- **Work stays mostly nearby.** About half of all contracts stay in the system, four in ten go elsewhere in the sector and fewer than one in ten cross sectors, mostly to neighbouring ones.
+- **Your ship sets the risk.** Boards rarely send a lightly armed ship into dangerous space; a strong Tier III fit sees the dangerous jobs. Each contract shows its route risk (bounties: the target area's risk).
+
 ## 0.8.2qx — Countermeasures and a smoother fly-in
 
 - **Countermeasures (Täuschkörper).** A new system fires six flares automatically when a homing missile closes on you (within 800). Each missile is fooled with a 70 / 80 / 90 % chance by tier, then the dispenser reloads for 30 s. Fooled missiles lose their warning marker; BREAK still sounds for any that weren't. Your own-ship monitor shows CM READY or the reload. Found as a rare Arena reward from level 3, sold at military yards and Blackglass, and rarely carried by traders.

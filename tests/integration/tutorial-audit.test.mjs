@@ -41,7 +41,8 @@ test('closed tutorial gate hides outbound offers without removing them or active
 
 test('new contract boards offer local and outbound work across systems and seeds',()=>{
  for(const seed of [5,123,73201,88888]){
-  const {save}=tutorialFixture('earn-standing');save.world.seed=seed;
+  // Outbound work needs an open gate; closed-gate boards stay local.
+  const {save,quest}=tutorialFixture('earn-standing');save.world.seed=seed;quest.flags.gateOpen=true;
   for(const id of MISSION_LOCATION_IDS.filter(id=>LOCATIONS[id].services?.missions)){
    const offers=generateMissionOffers(id,save);const warrants=offers.filter(m=>m.kind==='bounty');
    assert.ok(warrants.some(m=>LOCATIONS[m.targetZone]?.systemId===LOCATIONS[id].systemId),`${seed} ${id} local`);
