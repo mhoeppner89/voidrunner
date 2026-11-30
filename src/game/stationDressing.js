@@ -16,8 +16,8 @@ export const STATION_FINISHES = {
     pirates: finishes('Red Talon', 0x88233e, 0xb85355, 0x581e32, 0xce7458),
 };
 const serviceCoats = {
-    industrial: {plate: 0xa2bbc8, secondary: 0xdbeaf0, belt: 0x697e90, marking: 0xffcf19},
-    research: {plate: 0xe4eaeb, secondary: 0xffffff, belt: 0x96b8c3, marking: 0x14bac9},
+    industrial: {plate: 0xa4b0b4, secondary: 0xc8c5bc, belt: 0x697e90, marking: 0xffcf19},
+    research: {plate: 0xbec5c5, secondary: 0xcaccce, belt: 0x96b8c3, marking: 0x14bac9},
 };
 const serviceFinishes = {};
 for (const [service, coat] of Object.entries(serviceCoats)) {
@@ -87,6 +87,10 @@ function paintBalance(systemId) {
     return balance;
 }
 
+// Linear albedo corresponding to 80% sRGB value. Limit the pigment before
+// the texture and lighting stages so grime and specular highlights still read.
+const offWhite = new THREE.Color(0xcccccc).r;
+
 function paintMaterial(material, scheme, balance) {
     if (!material?.color || material.transparent || material.polygonOffset || material.emissiveMap
         || material.emissive?.getHex()
@@ -99,7 +103,11 @@ function paintMaterial(material, scheme, balance) {
     // Retain authored differences in brightness between fittings assigned the
     // same paint. Cache the original value so reapplying a finish cannot compound it.
     state.stationPaintValue ??= .72 + .36 * Math.sqrt(.2126 * color.r + .7152 * color.g + .0722 * color.b);
-    color.setHex(pigment).multiply(balance).multiplyScalar(state.stationPaintValue * scheme.value);
+    color.setHex(pigment);
+    const pale = Math.min(color.r, color.g, color.b) >= .35;
+    color.multiply(balance).multiplyScalar(state.stationPaintValue * scheme.value);
+    const peak = Math.max(color.r, color.g, color.b);
+    if (pale && peak > offWhite) color.multiplyScalar(offWhite / peak);
     // Pigment covers the bare metal. The original ORM map still supplies
     // spatial variation, and the base alloy still shows on unpainted hardware.
     if (material.isMeshStandardMaterial) {

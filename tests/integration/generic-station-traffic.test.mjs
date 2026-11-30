@@ -52,6 +52,16 @@ test('station paint reaches the broad hull surfaces and preserves mapped and lum
     paintStation(mesh, stationFinish('pirates', 1, 'generic-stockade'), 'hushstep');
     paintStation(mesh, finish, 'redwake');
     hull.forEach((m, i) => assert.ok(m.color.equals(firstCoat[i]), m.name));
+    const panel = make('pale armor');
+    const panelMesh = new THREE.Mesh(mesh.geometry, panel);
+    const ceiling = new THREE.Color(0xcccccc).r;
+    for (const type of ['generic-garrison', 'generic-quarantine', 'generic-refinery']) {
+        for (const system of ['argent', 'redwake', 'serein']) {
+            paintStation(panelMesh, stationFinish('concord', 0, type), system);
+            assert.ok(Math.max(panel.color.r, panel.color.g, panel.color.b) <= ceiling + 1e-12);
+            assert.equal(panel.map, atlas);
+        }
+    }
 });
 
 for (const design of Object.values(GENERIC_STATION_PORTS)) {
