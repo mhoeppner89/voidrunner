@@ -23,8 +23,11 @@ try {
         s.finishDeployment();
         s.updateActiveInstance(true);
         await s.renderer.chartedSurfacesReady;
+        s.snapshotInterpolationState();
+        s.syncRender(0,performance.now());
         window.reviewDockCamera=await (await import('/tools/playtest/location-review/drydock.js')).makeCamera(s);
     });
+    await page.screenshot({path:resolve(directory,'drop.png')});
     for(const key of ['approach','gallery','ribs','keel','crane']){
         await page.evaluate(k=>reviewDockCamera(k),key);
         await page.screenshot({path:resolve(directory,key+'.png')});

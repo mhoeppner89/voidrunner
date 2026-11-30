@@ -1,8 +1,8 @@
 export const DRYDOCK = 'keelworks:battleship-berth';
 export const staging = {
-    pilot:[770,270,820], aim:[0,20,60],
+    pilot:[760,300,1340], aim:[0,20,60],
     stern:[[-40,65,880],[80,40,965],[150,70,830]],
-    overhead:[[-210,525,200],[95,570,-145],[-330,420,525]],
+    overhead:[[205,650,530],[95,730,660],[-105,570,580]],
 };
 
 export function dockPortals(origin){

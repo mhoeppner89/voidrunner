@@ -2458,3 +2458,5 @@ Pale Rings ice and band review
 ## Twinlift Drydock block-out
 
 Level 16 now stages at the unfinished Concord battleship beside Twinlift Drydock in Keelworks. Three gallery levels, eight open ribs and two moving plate cranes share their visible and physical geometry. Review the five flight paths in the location review tool and the annotated top and side views under `output/drydock/blockout/`. The optional floodlight sensor effect is deferred for the layout review.
+
+The level 16 drop is off the starboard stern quarter, with the reinforcement group over the stern. After changing the patrol fits and entry bearings, seeds 175, 718 and 941 gave an endurance median of 98.18 s, peak three hostiles and one ordinary-health pilot loss. All four measured NPC routes into the ribs passed hull-width checks. Of 36,190 rays across the starboard scaffold, 7,072 struck steel.

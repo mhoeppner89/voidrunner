@@ -23,6 +23,6 @@ export const locations=[{
 },{
     name:'Twinlift Drydock',site:'twinlift-drydock',environment:'debris-field',scenario:'free-flight',captureDirectory:'drydock',
     comparison:[['blockout','Block-out']],makeCamera:dockCamera,paths:dockPaths,simulationPaths:Object.keys(dockPaths),
-    captures:{'Approach':'approach','Along the frame':'gallery','Through the ribs':'ribs','Under the keel':'keel',
+    captures:{'Level 16 drop':'drop','Approach':'approach','Along the frame':'gallery','Through the ribs':'ribs','Under the keel':'keel',
         'Crane lane':'crane','Top layout':'top','Side layout':'side'},
 }];
