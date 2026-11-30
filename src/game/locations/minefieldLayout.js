@@ -1,3 +1,4 @@
+export const blastRadius=120;
 export const FIELD = 'wardline-minefield';
 // Survey stations on the long sweep and on the climbing Picket Nine spur.
 export const lanes=[
@@ -7,8 +8,10 @@ export const lanes=[
 ];
 
 export const mines=[];
+export const anchors=[];
 const knots=[[-60,-18,-29],[12,31,-44],[62,-8,26],[-23,13,48]];
 function cluster(x,y,z,count,angle=0){
+    anchors.push({first:mines.length,count,position:[x,y-63,z+6]});
     const c=Math.cos(angle),s=Math.sin(angle);
     for(let i=0;i<count;i++){
         const [dx,dy,dz]=knots[i];
@@ -36,6 +39,7 @@ for(const [x,y,z,n] of [[-60,348,-655,3],[42,-342,-325,4],[70,290,380,3],[-90,-3
 
 // A broken line reaches into the elbow. The lower anchor is still outside
 // the lamps, but its two remaining casings lie at different heights.
+anchors.push({first:mines.length,count:2,position:[-141,49,302]});
 mines.push([-154,99,277],[-76,129,324]);
 // Loose individual casings sweep laterally across the surveyed route.
 export const driftStart=mines.length;

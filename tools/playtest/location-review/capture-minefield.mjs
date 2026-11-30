@@ -1,8 +1,10 @@
 import {chromium} from 'playwright';
-import {mkdir} from 'node:fs/promises';
+import {existsSync} from 'node:fs';
+import {mkdir,readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {tmpdir} from 'node:os';
-const out=resolve('output/minefield/blockout');
+const before=resolve('output/minefield/blockout');
+const out=resolve(process.env.VR_OUTPUT_DIR??'output/minefield/art');
 await mkdir(out,{recursive:true});
 process.chdir(tmpdir());
 const browser=await chromium.launch({executablePath:process.env.VR_CHROME??'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
@@ -22,7 +24,7 @@ try {
         const {makeCamera}=await import('/tools/playtest/location-review/minefield.js');
         window.pose=await makeCamera(s);
     });
-    for(const [name,from,to,steps] of [['approach','approach','intersection',0],['lane','lane','cross',45],['drift','drift','drift',36],['ambush','ambush','ambush',92],['chain','chain','chain',187],['lure','lure','escape',138]]){
+    for(const [name,from,to,steps] of [['approach','approach','intersection',0],['lane','lane','cross',45],['drift','drift','drift',36],['ambush','ambush','ambush',92],['chain','chain','chain',187],['lure','lure','escape',138],['casing','casing','casing',0],['hulk','hulk','hulk',0],['buoy','buoy','buoy',0],['ring','ring','ring',97],['ripple','ripple','ripple',189]]){
         if(process.env.VR_VIEWS && !process.env.VR_VIEWS.split(',').includes(name))continue;
         const result=await page.evaluate(async({from,to,steps})=>{
             const s=__VOID_PRIVATEER__.getRuntime();
@@ -84,5 +86,16 @@ try {
         for(const [a,h] of mines){g.fillStyle=tint(h);g.fillRect(811+a*.106,635-h*.18,3,3);}
     },layout);
     await chart.screenshot({path:resolve(out,'layout.png')});
+    if(out!==before && !process.env.VR_VIEWS && existsSync(resolve(before,'ripple.png'))){
+        const compare=await browser.newPage({viewport:{width:1440,height:480},deviceScaleFactor:1});
+        const cards=[];
+        for(const [id,title] of [['approach','Approach'],['casing','Mine casing'],['hulk','Picket Nine'],['buoy','Survey buoy'],['ring','Arming radius'],['ripple','Chain ripple']]){
+            const pair=await Promise.all([before,out].map(async dir=>'data:image/png;base64,'+(await readFile(resolve(dir,id+'.png'))).toString('base64')));
+            cards.push('<section><h2>'+title+'</h2>'+pair.map(src=>'<img src="'+src+'">').join('')+'</section>');
+        }
+        await compare.setContent('<style>*{box-sizing:border-box}body{margin:0;padding:24px;background:#111c23;color:#f1eee5;font:18px system-ui}header,section{display:grid;grid-template-columns:1fr 1fr;gap:7px 12px}header{font-weight:bold;font-size:23px}h2{grid-column:span 2;font-size:16px;margin:12px 0 0;color:#a8c0c5}img{width:100%;height:220px;object-fit:cover;object-position:50% 40%}</style><header><span>Approved block-out</span><span>Wardline art pass</span></header>'+cards.join(''));
+        await compare.evaluate(()=>Promise.all(Array.from(document.images,img=>img.decode())));
+        await compare.screenshot({path:resolve(out,'comparison.png'),fullPage:true});
+    }
     if(errors.length)throw Error(errors.join('\n'));
 }finally{await browser.close();}

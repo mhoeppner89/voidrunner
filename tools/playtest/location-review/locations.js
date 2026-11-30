@@ -22,7 +22,7 @@ export const locations=[{
     },
 },{
     name:'Wardline Minefield',site:'wardline-minefield',captureDirectory:'minefield',
-    scenario:'free-flight',comparison:[['round1','First block-out',['approach','lane','chain','lure','layout']],['blockout','Revised belts']],makeCamera:mineCamera,paths:minePaths,
-    simulationPaths:['Lane run','Lane ambush','Loose mine','Chain reaction','Lure pursuit'],
-    captures:{'Approach':'approach','Lane run':'lane','Lane ambush':'ambush','Loose mine':'drift','Chain reaction':'chain','Lure pursuit':'lure','Field chart':'layout'},
+    scenario:'free-flight',comparison:[['blockout','Approved block-out'],['art','Art pass']],makeCamera:mineCamera,paths:minePaths,
+    simulationPaths:['Lane run','Lane ambush','Loose mine','Chain reaction','Lure pursuit','Arming radius','Chain ripple'],
+    captures:{'Approach':'approach','Lane run':'lane','Lane ambush':'ambush','Loose mine':'drift','Chain reaction':'chain','Lure pursuit':'lure','Mine casing':'casing','Picket Nine':'hulk','Survey buoy':'buoy','Arming radius':'ring','Chain ripple':'ripple','Field chart':'layout'},
 }];

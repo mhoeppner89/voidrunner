@@ -7231,7 +7231,7 @@ export class SpaceRenderer {
         // Keep the atmosphere shells' camera-distance uniform fresh so the
         // near-field dome fade tracks the pilot's altitude.
         const cam = this.camera.position;
-        if(this.minefieldArt)this.minefieldArt.clock.value=this.skyTime;
+        this.minefieldArt?.update(this.skyTime,cam);
         if(this.paleRing?.parent.visible) {
             const quality=this.isIOS && this.qualityMode==='high' ? 'low' : this.qualityMode;
             this.paleRing.userData.update(cam,this.skyTime,quality,this.lastQualityScale);

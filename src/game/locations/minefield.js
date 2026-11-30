@@ -1,9 +1,9 @@
 import {Vector3} from 'three';
-import {FIELD, fixtures, mines, driftStart, drifters, lanes} from './minefieldLayout.js';
+import {FIELD, fixtures, mines, driftStart, drifters, lanes, blastRadius as radius} from './minefieldLayout.js';
 import {LOCATIONS} from '../data.js';
 import {closestHullPoint} from '../weaponFlight.js';
 
-const radius=120, cell=180, chainRange=145;
+const cell=180, chainRange=145;
 const key=(x,z)=>x*65536+z;
 const distanceSq=(p,m)=>(p[0]-m.x)**2+(p[1]-m.y)**2+(p[2]-m.z)**2;
 const offset=p=>p.map((n,j)=>n+LOCATIONS[FIELD].position[j]);
@@ -67,7 +67,8 @@ export function createMinefield(s) {
 
 function updateLight(s,m) {
     const c=LOCATIONS[FIELD].position;
-    s.renderer.minefieldArt?.setMine(m.index,m.spent,m.deadline>0,m.x-c[0],m.y-c[1],m.z-c[2]);
+    s.renderer.minefieldArt?.setMine(m.index,m.spent,m.deadline>0,m.x-c[0],m.y-c[1],m.z-c[2],
+        (s.renderer.skyTime??0)+m.deadline-s.save.world.time,m.chain ? .22+.09*(m.index%3) : 1.85);
 }
 // Only the six unmoored mines move. Invalidate the collision grid when a
 // casing crosses a centre or bounding-sphere cell face.
@@ -98,6 +99,7 @@ export function enterMinefield(s,next) {
     if(next===FIELD){
         if(!s.minefield){
             s.minefield=createMinefield(s);
+            s.renderer.minefieldArt?.reset();
             s.obstacleGridBuiltAt=-Infinity;
             s.fieldRoadmap=undefined;
         }
@@ -158,6 +160,8 @@ export function burstMine(s,m,cause,owner='environment',intendedId){
     m.spent=true;f.stats[cause]++;updateLight(s,m);
     if(f.saved)f.saved.spent[m.index]=3600*(2+(m.index%7)*.4);
     s.obstacleGridBuiltAt=-Infinity;
+    const c=LOCATIONS[FIELD].position;
+    s.renderer.minefieldArt?.blast(m.x-c[0],m.y-c[1],m.z-c[2],s.renderer.skyTime,radius);
     s.renderer.spawnFlakBurst?.(f.point.set(m.x,m.y,m.z));
     s.playWorldSound('ward-mine-burst',1,m.x,m.y,m.z);
     if(!s.arena?.observer)damage(s,m,s.save.player,true,owner);
