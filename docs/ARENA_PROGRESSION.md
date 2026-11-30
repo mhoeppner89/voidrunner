@@ -162,3 +162,13 @@ Levels 9 and 10 were retested after the frigate fixes on seeds 175, 718 and 941.
 | 9 | 85.72 | 259.3 | 3 | 89.85 | 390.7 | 0 |
 | 10 | 101.95 | 439.3 | 5 | 98.07 | 432.8 | 1 |
 | 11 | 87.60 | 168.8 | 3 | 92.17 | 188.4 | 0 |
+
+## Wardline Minefield block-out
+
+Level 23 stages the opening Bellona ace with a magrail and mortar bank at the sweep fork. Reinforcements can enter above the inner belt or through the Picket Nine spur. In the revised block-out, a veteran hit a loose mine within 94–103 units of the pilot on all three seeds. In ordinary flight, the pilot cleared seed 718. The other two losses occurred after the opening ambush. No mine delivered a fatal hit to the pilot.
+
+| Seed | Endurance seconds | Peak hostiles | Pilot mine hits | Pilot mine damage | Hostile mine damage | Chain detonations |
+|---:|---:|---:|---:|---:|---:|---:|
+| 175 | 120.33 | 4 | 1 | 56 | 570 | 9 |
+| 718 | 109.73 | 4 | 3 | 169 | 537 | 14 |
+| 941 | 127.98 | 4 | 2 | 94 | 351 | 8 |

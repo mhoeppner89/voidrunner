@@ -167,7 +167,7 @@ export const RUN_ACTS=[
     {...group(strikeAce('talon',1),patrolGuard('vanguard','capital-shield-generator'),patrolGuard('blade','capital-shield-generator')),at:35},
     group(strikeAce('lancer',2),patrolGuard('blade'),patrolGuard('vanguard','capital-shield-generator'),patrolGuard('talon'))]),
   level("Ace screen","wardline-minefield","Pairs of aces hold the swept lanes through the Wardline Minefield.",[
-    group(batteryAce('vanguard',2),fleetGuard('blade'),fleetGuard('vanguard','capital-shield-generator'),fleetGuard('lancer')),
+    group(railAce('vanguard',2),fleetGuard('blade'),fleetGuard('vanguard','capital-shield-generator'),fleetGuard('lancer')),
     {...group(batteryAce('talon',1),fleetGuard('vanguard','capital-shield-generator'),fleetGuard('lancer','capital-shield-generator'),batteryAce('vanguard')),at:30},
     group(batteryAce('blade',2),batteryAce('vanguard',2),fleetGuard('vanguard','capital-shield-generator'),fleetGuard('talon'))]),
   level("Elite guard","mourning-center","A reserve Mercury escorts the last Artemis ace.",[

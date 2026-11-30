@@ -147,7 +147,7 @@ SECTOR_LOCATIONS['wardline-minefield'] = {
     id:'wardline-minefield', systemId:'wardline', kind:'field', faction:'concord',
     name:'Wardline Minefield',shortName:'WARDLINE MINES',position:[-96200,24600,116200],
     radius:2450,accent:'#8ab8a6',secondary:'#645b4e',
-    description:'Picket hulks mark the Concord–League front of the last war. Green lamps mark two swept lanes. The tethers outside them still drift back into line.',
+    description:'Picket hulks mark the Concord–League front of the last war. Green lamps mark the last sweep. Loose mines drift across the bend and the spur to Picket Nine.',
 };
 SECTOR_LOCATIONS['wardline:picket-recorder'] = {
     id:'wardline:picket-recorder',systemId:'wardline',kind:'waypoint',faction:'concord',

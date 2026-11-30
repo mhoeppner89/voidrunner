@@ -2460,3 +2460,10 @@ Wardline Minefield prototype
 - Review paths and capture tooling live in tools/playtest/location-review. The block-out images and verification logs are under output/minefield. The hulls, signals and sounds await visual review.
 - The three level 23 endurance runs cleared in 104, 105 and 115 seconds with four enemies at peak. Seven proximity triggers and one gun hit set off 24 neighboring mines. NPCs took 331 blast damage across the three runs. The pilot took zero. The separate lure demonstration dealt 262 to its pursuer.
 - At the swept-lane opening, the M3 Pro completed a median frame in 2.5 ms against 3.5 ms at Foundry Lanes. The emulated Pixel 7 landscape profile under SwiftShader measured 76 ms against 155 ms while the host was running concurrent tests. Cold first flight transferred 13,883,605 bytes against the 18 MB budget.
+
+Wardline Minefield, second block-out
+- Six loose casings drift across two surveyed lanes. The 248 mines span 741 flight units vertically. The original 1,200-unit Arena deployment ends before the first fouled bend.
+- Veteran and ace pilots can line up on a casing in sight, choose an available mount and fire when the pilot enters the blast area. A hit on the selected casing records the gunner, tier, time and distance to the pilot. At the lane shoulder pursuers approach from the open side. Novices start avoiding the mines later.
+- The six level 23 sorties each recorded one deliberate enemy detonation near the pilot. The endurance pilot took 1–3 blast hits per sortie and finished all three within the Act V time target. Mines killed two NPCs in the endurance panel. In ordinary flight seed 718 cleared and the other two pilots died to other damage.
+- The location review has loose-mine and lane-ambush presets alongside the approach, lane run, chain and lure. The revised chart includes the elevation profile and drift tracks.
+- Median completed frames at the pilot drop measured 2.8 ms at Wardline and 4.0 ms at Foundry Lanes on M3 Pro Metal. With the emulated Pixel 7 viewport and SwiftShader under concurrent host load, the same comparison was 182.8 ms and 201.5 ms. Cold first flight transferred 13,864,438 bytes.

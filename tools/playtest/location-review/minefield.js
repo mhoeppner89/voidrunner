@@ -1,14 +1,16 @@
 const shots={
-    approach:[[-160,410,2280],[0,0,-280]],
-    intersection:[[90,170,700],[0,0,-480]],
-    lane:[[0,16,1180],[0,0,-1320]],
-    cross:[[0,24,80],[430,28,-490]],
+    approach:[[-380,340,1750],[-60,0,180]],
+    intersection:[[95,160,770],[-120,20,-260]],
+    lane:[[0,36,795],[-52,38,413]],
+    cross:[[-100,60,-115],[425,70,-300]],
+    drift:[[-65,26,565],[-7,61,420]],
+    ambush:[[-50,70,485],[-15,62,400]],
     chain:[[350,80,-57],[304,55,-384]],
     lure:[[288,42,-212],[285,25,-400]],
     escape:[[172,80,-47],[285,25,-370]],
 };
 export const paths={'Approach':['approach','intersection'],'Lane run':['lane','cross'],
-    'Chain reaction':['chain','chain'],'Lure pursuit':['lure','escape']};
+    'Lane ambush':['ambush','ambush'],'Loose mine':['drift','drift'],'Chain reaction':['chain','chain'],'Lure pursuit':['lure','escape']};
 export async function makeCamera(s){
     const T=await import('three');
     const {LOCATIONS}=await import('/src/game/data.js');
@@ -20,6 +22,13 @@ export async function makeCamera(s){
         if(prior!==from || !fraction){
             s.clearTransientSpace();s.setupArena({site:'wardline-minefield',scenario:'free-flight',testMode:'review'},false);
             fired=false;prior=from;
+            if(from==='ambush'){
+                const at=c.clone().add(new T.Vector3(-3,61,154));
+                const guard=s.spawnShip('pirate',at.toArray(),undefined,'Sweep guard',{tier:'veteran'});
+                guard.hostile=true;guard.targetId='player';
+                guard.rotation=q.setFromUnitVectors(new T.Vector3(0,0,-1),aim.fromArray(shots.ambush[0]).add(c).sub(at).normalize()).toArray();
+                s.selectTarget('ship',guard.id,'automatic');
+            }
             if(from==='lure'){
                 const hunter=s.spawnShip('pirate',c.clone().add(new T.Vector3(293,40,-490)).toArray(),undefined,'Wardline pursuer',{tier:'novice'});
                 hunter.hostile=true;hunter.targetId='player';

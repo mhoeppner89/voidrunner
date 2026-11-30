@@ -41,13 +41,14 @@ export function createMinefieldArt(group,phone){
     const rates=new T.InstancedBufferAttribute(new Float32Array(mines.length).fill(2.7),1);
     cap.setAttribute('wardRate',rates);
     const lamps=new T.InstancedMesh(cap,glow,mines.length);
-    const setMine=(i,spent,armed)=>{
-        transform.position.fromArray(mines[i]);transform.scale.setScalar(spent?0:1);
+    const setMine=(i,spent,armed,x=mines[i][0],y=mines[i][1],z=mines[i][2])=>{
+        transform.position.set(x,y,z);transform.scale.setScalar(spent?0:1);
         transform.rotation.set(.13*Math.sin(i),i*1.7,.15*Math.cos(i));
         transform.updateMatrix();
         body.setMatrixAt(i,transform.matrix);lamps.setMatrixAt(i,transform.matrix);
         body.instanceMatrix.needsUpdate=lamps.instanceMatrix.needsUpdate=true;
-        rates.setX(i,armed?21:2.7);rates.needsUpdate=true;
+        const rate=armed?21:Math.fround(2.7);
+        if(rates.getX(i)!==rate){rates.setX(i,rate);rates.needsUpdate=true;}
     };
     for(let i=0;i<mines.length;i++)setMine(i,false,false);
     group.add(body,lamps);

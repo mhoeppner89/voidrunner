@@ -4,8 +4,9 @@ import {Vector3} from 'three';
 import {hydrateSave} from '../../src/game/save.js';
 import {recoverWreckEntry} from '../../src/game/careerLoot.js';
 import {fieldWorld} from '../helpers/field-world.mjs';
-import {createMinefield,enterMinefield,burstMine,tickMinefield} from '../../src/game/locations/minefield.js';
-import {FIELD,mines} from '../../src/game/locations/minefieldLayout.js';
+import {createMinefield,enterMinefield,burstMine,tickMinefield,sightMine,mineShotReady,mineAvoidance,minefieldArrival} from '../../src/game/locations/minefield.js';
+import {LOCATIONS} from '../../src/game/data.js';
+import {FIELD,mines,driftStart} from '../../src/game/locations/minefieldLayout.js';
 import {PICKET_LOCKER,picketClaim} from '../../src/game/locations/minefieldSalvage.js';
 import {generateMissionOffers,acceptMission,completeMissionsAtDock} from '../../src/game/missions.js';
 
@@ -19,10 +20,10 @@ function setup(){
 function advance(s,seconds){
     for(let i=0;i<Math.round(seconds*60);i++){s.save.world.time+=1/60;tickMinefield(s);}
 }
-test('Wardline sweep clears the arming envelope from fly-in start to the intersection',()=>{
+test('Wardline keeps the 1,200-unit fly-in clear before the fouled sweep',()=>{
     const s=setup(),c=s.deploymentPaths[0].start;
     for(const m of s.minefield.mines){
-        const dz=m.z-Math.max(c.z-790,Math.min(m.z,c.z+1200));
+        const dz=m.z-Math.max(c.z,Math.min(m.z,c.z+1200));
         assert.ok(Math.hypot(m.x-c.x,m.y-c.y,dz)>120);
     }
     const mine=s.minefield.mines[0],end=new Vector3(...mine.position);
@@ -44,6 +45,50 @@ test('a pilot can leave the cluster armed by a pursuing ship without taking its 
     assert.equal(f.stats.npcKills,1);assert.equal(f.stats.playerDamage,0);
     assert.equal(f.stats.npcDamage,70);assert.equal(f.stats.chain,3);
 });
+test('a loose casing crosses the lamp line and remains collidable at its current position',()=>{
+    const s=setup(),m=s.minefield.mines[driftStart],initial=m.x;
+    s.obstacleCellSize=32;s.ensureObstacleGrid();
+    advance(s,16);
+    assert.ok(m.x-initial>45);
+    const end=new Vector3(...m.position);
+    assert.equal(s.firstObstacleHitInfo(end.clone().add(new Vector3(0,65,0)),end).obstacle,m);
+    const old=end.clone();old.x=initial;
+    assert.equal(s.firstObstacleHitInfo(old.clone().add(new Vector3(0,65,0)),old),undefined);
+});
+
+test('a veteran tracks a fouled lane before firing, and the gunner only gets credit for hitting the selected mine',()=>{
+    const s=setup(),f=s.minefield,m=f.mines[0];
+    const gun={kind:'beam',range:450,energyCost:3};
+    const pilot={id:'guard',pilot:{tier:'novice'},targetId:'player',energy:20,
+        position:[m.x-150,m.y,m.z],combatFit:{weaponDefinitions:[gun],fireAt:[0]}};
+    const nose=new Vector3(0,0,-1),gunner=new Vector3(m.x-270,m.y,m.z);
+    const p=s.save.player;
+    p.position=[m.x-150,m.y,m.z];advance(s,.15);
+    assert.equal(sightMine(s,pilot,gunner),undefined);
+    f.threats.set(pilot,m);mineAvoidance(f,pilot,nose);assert.equal(nose.x,0);
+    pilot.pilot.tier='veteran';mineAvoidance(f,pilot,nose);assert.ok(nose.x<0);
+    assert.equal(sightMine(s,pilot,gunner),m);
+    assert.equal(mineShotReady(s),false);
+    p.position[0]+=50;advance(s,.15);
+    assert.ok(mineShotReady(s));
+    assert.equal(sightMine(s,pilot,gunner),m);
+    p.position[1]+=400;
+    burstMine(s,m,'shot',pilot.id,'another-casing');
+    assert.equal(f.stats.deliberateHits,0);
+    const neighbor=f.mines[1];burstMine(s,neighbor,'shot',pilot.id,neighbor.id);
+    assert.equal(f.stats.events[0].mine,neighbor.index);
+    assert.equal(f.stats.deliberateHits,1);
+});
+
+test('a career raider approaching the end of the Picket Nine spur arrives at encounter range',()=>{
+    const c=new Vector3(...LOCATIONS[FIELD].position);
+    const pilot=c.clone().add(new Vector3(1220,140,-430));
+    const requested=pilot.clone().add(new Vector3(850,0,0));
+    const arrival=new Vector3(...minefieldArrival(requested,pilot,850,()=>.5));
+    assert.ok(arrival.distanceTo(pilot)>=850);
+    assert.ok(arrival.x<pilot.x,'the raider arrives from inside the surveyed field');
+});
+
 test('depletion survives a career reload, and recovery counts only time outside the field',()=>{
     const s=setup();s.arena=null;s.minefield=createMinefield(s);
     burstMine(s,s.minefield.mines[0],'shot');

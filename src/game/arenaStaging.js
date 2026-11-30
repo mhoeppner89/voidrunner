@@ -199,10 +199,10 @@ export const ArenaStagingMethods = {
         case 'mines': {
             position.copy(center);position.z+=790;
             const relative=(x,y,z)=>center.clone().add(new THREE.Vector3(x,y,z));
-            add(relative(0,0,-300),'ahead','Contact in the north sweep.');
-            add(relative(70,55,-410),'ahead','Second contact between the green lights.');
-            add(relative(-800,25,0),'flank','Contact entering the cross lane.',false);
-            add(relative(630,340,65),'above','Contact diving over the pickets.',false);
+            add(relative(-44,15,-290),'ahead','Contact waiting at the fork.');
+            add(relative(63,47,-412),'ahead','Second contact above the sweep exit.');
+            add(relative(952,120,-465),'flank','Contact entering the picket spur.',false);
+            add(relative(-410,255,170),'above','Contact diving over the inner belt.',false);
             break;
         }
         case 'horizon': {

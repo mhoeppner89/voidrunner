@@ -22,7 +22,7 @@ export const locations=[{
     },
 },{
     name:'Wardline Minefield',site:'wardline-minefield',captureDirectory:'minefield',
-    scenario:'free-flight',comparison:[['blockout','Prototype']],makeCamera:mineCamera,paths:minePaths,
-    simulationPaths:['Chain reaction','Lure pursuit'],
-    captures:{'Approach':'approach','Lane run':'lane','Chain reaction':'chain','Lure pursuit':'lure','Field chart':'layout'},
+    scenario:'free-flight',comparison:[['round1','First block-out',['approach','lane','chain','lure','layout']],['blockout','Revised belts']],makeCamera:mineCamera,paths:minePaths,
+    simulationPaths:['Lane run','Lane ambush','Loose mine','Chain reaction','Lure pursuit'],
+    captures:{'Approach':'approach','Lane run':'lane','Lane ambush':'ambush','Loose mine':'drift','Chain reaction':'chain','Lure pursuit':'lure','Field chart':'layout'},
 }];

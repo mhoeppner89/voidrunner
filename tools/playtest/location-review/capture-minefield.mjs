@@ -6,7 +6,7 @@ const out=resolve('output/minefield/blockout');
 await mkdir(out,{recursive:true});
 process.chdir(tmpdir());
 const browser=await chromium.launch({executablePath:process.env.VR_CHROME??'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-    args:['--mute-audio','--no-sandbox','--disable-gpu-sandbox','--disable-gpu','--enable-unsafe-swiftshader']});
+    args:['--mute-audio','--no-sandbox','--disable-gpu-sandbox','--use-gl=angle','--use-angle=metal']});
 try {
     const page=await browser.newPage({viewport:{width:1280,height:720},serviceWorkers:'block'});
     const errors=[];
@@ -22,7 +22,7 @@ try {
         const {makeCamera}=await import('/tools/playtest/location-review/minefield.js');
         window.pose=await makeCamera(s);
     });
-    for(const [name,from,to,steps] of [['approach','approach','intersection',0],['lane','lane','cross',45],['chain','chain','chain',187],['lure','lure','escape',138]]){
+    for(const [name,from,to,steps] of [['approach','approach','intersection',0],['lane','lane','cross',45],['drift','drift','drift',36],['ambush','ambush','ambush',92],['chain','chain','chain',187],['lure','lure','escape',138]]){
         if(process.env.VR_VIEWS && !process.env.VR_VIEWS.split(',').includes(name))continue;
         const result=await page.evaluate(async({from,to,steps})=>{
             const s=__VOID_PRIVATEER__.getRuntime();
@@ -39,19 +39,28 @@ try {
         await page.screenshot({path:resolve(out,name+'.png')});
     }
     const layout=await page.evaluate(async()=>{
-        const {mines,fixtures}=await import('/src/game/locations/minefieldLayout.js');
+        const {mines,fixtures,lanes,drifters,driftStart}=await import('/src/game/locations/minefieldLayout.js');
         const {LOCATIONS}=await import('/src/game/data.js');
         const s=__VOID_PRIVATEER__.getRuntime(),c=LOCATIONS['wardline-minefield'].position;
-        return {mines,fixtures,entries:s.arenaStage.entries.slice(0,4).map(e=>e.position.map((n,i)=>n-c[i]))};
+        return {mines,fixtures,lanes,drifters,driftStart,entries:s.arenaStage.entries.slice(0,4).map(e=>e.position.map((n,i)=>n-c[i]))};
     });
     const chart=await browser.newPage({viewport:{width:1000,height:780},deviceScaleFactor:1});
     await chart.setContent('<canvas width="1000" height="780" style="position:fixed;inset:0"></canvas>');
-    await chart.evaluate(({mines,fixtures,entries})=>{
+    await chart.evaluate(({mines,fixtures,lanes,drifters,driftStart,entries})=>{
         const g=document.querySelector('canvas').getContext('2d');
-        const x=n=>400+n*.174,z=n=>400+n*.174;
+        const x=n=>350+n*.174,z=n=>411+n*.174;
         g.fillStyle='#111d25';g.fillRect(0,0,1000,780);
-        g.fillStyle='#142e32';g.fillRect(x(-116),z(-1940),232*.174,3880*.174);g.fillRect(x(-1280),z(-116),2560*.174,232*.174);
-        g.fillStyle='#ef775d';for(const [a,,b] of mines){g.beginPath();g.arc(x(a),z(b),2.6,0,2*Math.PI);g.fill();}
+        for(const lane of lanes){
+            g.beginPath();lane.forEach(([a,,b],i)=>i?g.lineTo(x(a),z(b)):g.moveTo(x(a),z(b)));
+            g.lineWidth=26;g.strokeStyle='#23433e';g.lineJoin='round';g.stroke();
+        }
+        g.lineWidth=1;
+        const tint=h=>h>115?'#ffbf95':h< -115?'#ad657a':'#ee806e';
+        for(const [a,h,b] of mines.slice(0,driftStart)){g.fillStyle=tint(h);g.beginPath();g.arc(x(a),z(b),2.6,0,2*Math.PI);g.fill();}
+        for(const [a,,b,dx,dz] of drifters){
+            g.strokeStyle='#7edee4';g.lineWidth=2;g.beginPath();g.moveTo(x(a-dx),z(b-dz));g.lineTo(x(a+dx),z(b+dz));g.stroke();
+            g.beginPath();g.arc(x(a),z(b),4,0,2*Math.PI);g.stroke();
+        }
         for(const f of fixtures){g.fillStyle=f.lit?'#8fdfb6':'#9a9e9a';const [a,,b]=f.local,[w,,h]=f.size;g.fillRect(x(a-w/2),z(b-h/2),Math.max(2,w*.174),Math.max(2,h*.174));}
         g.strokeStyle='#bdd7ef';g.setLineDash([6,4]);g.beginPath();g.moveTo(x(0),z(1990));g.lineTo(x(0),z(790));g.stroke();
         function marker(a,b,n,col){
@@ -60,13 +69,19 @@ try {
         }
         marker(0,790,'P','#b7d9ed');entries.forEach(([a,,b],i)=>marker(a,b,i+1,'#f3c477'));
         g.fillStyle='#e7e5d6';g.font='bold 28px sans-serif';g.fillText('Wardline Minefield',40,45);
-        g.font='16px sans-serif';g.fillStyle='#9fb7b8';g.fillText('Plan view · 240 mines · north is −Z',40,71);
-        const notes=['P   Pilot drop','1   North sweep','2   North sweep, high','3   Cross lane','4   Above the pickets'];
-        g.font='20px sans-serif';g.fillStyle='#edcf9f';notes.forEach((v,i)=>g.fillText(v,700,245+i*34));
-        g.font='15px sans-serif';g.fillStyle='#9bdfbe';g.fillText('Green   Cleared lanes and lamps',700,470);
-        g.fillStyle='#ee8c78';g.fillText('Red       Live tether clusters',700,498);
-        g.fillStyle='#c2c3b9';g.fillText('Gray     Picket hulks and buoys',700,526);
-        g.fillStyle='#b7d9ed';g.fillText('Dash    1,200-unit fly-in',700,554);
+        g.font='16px sans-serif';g.fillStyle='#9fb7b8';g.fillText('Plan view · '+mines.length+' mines · north is −Z',40,71);
+        const notes=['P   Pilot drop','1   Sweep fork','2   High sweep exit','3   Picket spur','4   Over the inner belt'];
+        g.font='18px sans-serif';g.fillStyle='#edcf9f';notes.forEach((v,i)=>g.fillText(v,660,142+i*29));
+        g.font='15px sans-serif';g.fillStyle='#9bdfbe';g.fillText('Green   Survey lamps and marked lanes',660,330);
+        g.fillStyle='#ee8c78';g.fillText('Coral     Tethered clusters',660,355);
+        g.fillStyle='#7edee4';g.fillText('Cyan     Loose casings and drift paths',660,380);
+        g.fillStyle='#c2c3b9';g.fillText('Gray     Picket hulks and buoys',660,405);
+        g.fillStyle='#b7d9ed';g.fillText('Dash    1,200-unit fly-in',660,430);
+        const ys=mines.map(p=>p[1]),lo=Math.min(...ys),hi=Math.max(...ys);
+        g.font='bold 17px sans-serif';g.fillStyle='#eedac2';g.fillText('Elevation across the belts',660,517);
+        g.font='14px sans-serif';g.fillStyle='#a5bbc4';g.fillText(Math.round(hi-lo)+' units from lowest to highest casing',660,542);
+        g.setLineDash([]);g.strokeStyle='#36505e';g.beginPath();g.moveTo(655,635);g.lineTo(962,635);g.stroke();
+        for(const [a,h] of mines){g.fillStyle=tint(h);g.fillRect(811+a*.106,635-h*.18,3,3);}
     },layout);
     await chart.screenshot({path:resolve(out,'layout.png')});
     if(errors.length)throw Error(errors.join('\n'));
