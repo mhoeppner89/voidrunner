@@ -2427,3 +2427,5 @@ Follow-up: career station surfaces flickered during approach.
 The mobile depth review moved polygon offset handling into the flight context and kept the Three.js vendor files upstream. Flight effects retain logarithmic depth when cloned or customized. HUD markers use camera-space distance for front/behind and clipping. See [Flight depth](docs/flight-depth.md) for shader coverage and mobile measurements.
 
 Arena equipment follow-up. Hull Reinforcement, Fire Control (Zielhilfe) and Countermeasures (Täuschkörper) now appear in Arena draws. The fixed-course tier-I trials averaged 15 shield damage per seeker and 16.2 per swarm across 100 seeds, down from 60 for each without flares.
+
+Follow-up: Help pilots find ungated jump points. Added chart signals, cockpit proximity cues, dock rumours and survey-board contracts. The integration fixture scans both Kestrel relays and checks settlement after a save round-trip.

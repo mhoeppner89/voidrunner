@@ -1,3 +1,4 @@
+import { passages, passageOpen, sitesByRoute } from './passageDiscovery.js';
 import {planRoute,systemHops,SYSTEMS} from './galaxy.js';
 import { combatFitScore } from './combatFitScore.js';
 import { defaultLoadoutFor, loadoutFor } from './outfitting.js';
@@ -122,6 +123,9 @@ function boardDestinationPicker(locationId, save, localSites, rng) {
 // Check every location required by an offer, including bounty and race targets.
 // Existing posted offers stay intact so they reappear when the gate opens.
 export const missionAvailableThroughGate = (save, mission, locationId = mission?.origin) => {
+    if (mission?.kind === 'chart' && (!passageOpen(save, mission.routeId)
+        || save.world.discoveredRouteIds?.includes(mission.routeId)
+        || save.activeMissions.some(other => other.kind === 'chart' && other.routeId === mission.routeId))) return false;
     if (tutorialGateOpen(save)) return true;
     const systemId = LOCATIONS[locationId]?.systemId;
     if (!systemId) return false;
@@ -350,6 +354,25 @@ export const generateMissionOffers = (locationId, save, count = 7, cycle = Math.
     const system = SYSTEMS[LOCATIONS[locationId].systemId];
     const localSites = system.locationIds.filter(id => ['waypoint','field','graveyard'].includes(LOCATIONS[id]?.kind));
     const singlePort = !system.locationIds.some(id => id !== locationId && DOCK_LOCATION_IDS.includes(id));
+    const chartRng = seededRandom(`${save.world.seed}:chart:${cycle}:${locationId}`);
+    if (chartRng() < 1 / 3 && (tutorialGateOpen(save) || system.id === save.player.systemId)) {
+        const candidates = passages.filter(route => (route.fromSystemId === system.id || route.toSystemId === system.id)
+            && missionAvailableThroughGate(save, {kind:'chart', routeId:route.id, origin:locationId,
+                destination:sitesByRoute.get(route.id)[0].id}));
+        if (candidates.length) {
+            const route = pick(chartRng, candidates);
+            const destination = sitesByRoute.get(route.id)[0].id;
+            const danger = contractRegionDanger(locationId, destination);
+            const params = {site:route.discovery.pointOfInterest, system:SYSTEMS[route.discovery.systemId].name};
+            const titleKey = 'Chart the passage near {site}';
+            const briefingKey = 'Our recovery tugs need a second way home. Follow the signals near {site} in {system} and bring us a confirmed jump bearing.';
+            offers.push({id:`chart-${locationId}-${cycle}-${route.id}`, kind:'chart', routeId:route.id, origin:locationId,
+                destination, titleKey, titleParams:params, title:t(titleKey,params), briefingKey, briefingParams:params,
+                briefing:t(briefingKey,params), danger:dangerBase + danger * 1.6, issuer:'Salvage Union Dispatch',
+                reward:Math.round(2.5 * (900 + 600 * danger)), deposit:50, deadline:null, status:'offered',
+                guild:'salvage', guildRep:4, faction:LOCATIONS[locationId].faction});
+        }
+    }
     const destinationFor = boardDestinationPicker(locationId, save, localSites, rng);
     for (let index = 0; index < count; index += 1) {
         const isBounty = index >= Math.ceil(count * 0.62);
@@ -595,7 +618,7 @@ export const refreshMissionOffers = createMissionOfferRefresher({
 });
 export const acceptMission = (save, locationId, missionId) => {
     const offered = save.world.offers[locationId]?.find((mission) => mission.id === missionId);
-    if (!offered || offered.status !== 'offered')
+    if (!offered || offered.status !== 'offered' || (offered.kind === 'chart' && !missionAvailableThroughGate(save, offered, locationId)))
         return { ok: false, message: t('Contract is no longer available.') };
     if (!missionAvailableThroughGate(save, offered, locationId))
         return { ok: false, message: t('JUMP GATE CLOSED · REPAIRS IN PROGRESS') };
@@ -745,6 +768,10 @@ const awardMission = (save, mission) => {
         note: rank.rankedUp ? t(' Rank advanced: {rank}.', { rank: t(rank.name) }) : '',
     });
 };
+export function completeChartContracts(save, routeId) {
+    return save.activeMissions.filter(m => m.kind === 'chart' && m.routeId === routeId)
+        .map(m => awardMission(save, m));
+}
 export function completeSiteWork(save, kind, scannedId) {
     const messages = [];
     for (const mission of save.activeMissions) {

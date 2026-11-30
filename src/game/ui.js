@@ -1,3 +1,4 @@
+import { passageRumour, signalDetails, sitesByRoute } from './passageDiscovery.js';
 import {CAPITAL_MARKER_COUNT} from './capitalMarkerCount.js';
 import {ORDNANCE_MARKER_LIMIT} from './ordnanceMarkers.js';
 import {getCockpitDefinition} from './cockpitDefinitions.js';
@@ -2997,12 +2998,15 @@ export class GameUI {
             topics.push({ id: 'work', label: t('WORK') });
         if (person.marketTipster)
             topics.push({ id: 'market', label: t('TRADE TIP') });
+        if (passageRumour(this.save, this.dockLocation, person.id))
+            topics.push({id:'rumour', label:t('Heard anything out there?')});
         return topics.slice(0, 4);
     }
     dialogueMission(person) {
         return this.save.activeMissions.find((mission) => mission.origin === this.dockLocation || mission.destination === this.dockLocation);
     }
     dialogueResponse(person, topicId) {
+        if (topicId === 'rumour') return {text:passageRumour(this.save, this.dockLocation, person.id)};
         const memory = this.save.world.npcMemory?.[person.id] ?? { topics: {}, talks: 0 };
         const count = Math.max(0, (memory.topics?.[topicId] ?? 1) - 1);
         const lines = (person.lines || []).map((line) => t(line));
@@ -3155,7 +3159,7 @@ export class GameUI {
             market: ['Womit lässt sich hier Geld verdienen?', 'What trades well around here?'],
         };
         state.node = { text: state.node.text,
-            choices: this.dialogueTopics(state.person).filter(topic => !state.asked.has(topic.id)).map(topic => ({topic:topic.id,label:this.adventureLabel(...labels[topic.id])}))
+            choices: this.dialogueTopics(state.person).filter(topic => !state.asked.has(topic.id)).map(topic => ({topic:topic.id,label:labels[topic.id] ? this.adventureLabel(...labels[topic.id]) : topic.label}))
                 .concat({label:this.adventureLabel('Wir sprechen uns später.','I will catch you later.'),complete:true}) };
         if (render) this.renderAdventure();
     }
@@ -3591,6 +3595,8 @@ export class GameUI {
         return Number.isFinite(mission.deadline) ? formatDuration(mission.deadline - this.save.world.time) : t('NO DEADLINE');
     }
     missionTargetId(mission) {
+        if (mission.kind === 'chart')
+            return sitesByRoute.get(mission.routeId)?.find(site => !this.save.world.scannedNodes.includes(site.id))?.id ?? mission.destination;
         if (mission.kind === 'mining' && mission.claimNodeId)
             return 'shardbelt';
         if (mission.kind === 'salvage')
@@ -3633,7 +3639,7 @@ export class GameUI {
         return {
             targetId,
             originId,
-            targetName: target.name,
+            targetName: signalDetails(this.save, target)?.name ?? target.name,
             systemName: SYSTEMS[target.systemId]?.name ?? t('Unknown destination'),
             hops,
             distance: routeDistanceBetween(originId, targetId) * ROUTE_DISTANCE_SCALE,
@@ -3645,6 +3651,10 @@ export class GameUI {
         return t(uppercase ? '{count} JUMPS' : '{count} jumps', { count });
     }
     missionProgress(mission) {
+        if (mission.kind === 'chart') {
+            const sites = sitesByRoute.get(mission.routeId);
+            return t('Fix {done}/{total}', {done:sites.filter(site => this.save.world.scannedNodes.includes(site.id)).length, total:sites.length});
+        }
         if (mission.kind === 'survey' || mission.kind === 'patrol') return missionTitle(mission);
         if (mission.kind === 'mining')
             return t('{done}/{total} units mined', { done: Math.min(mission.quantity, mission.mined ?? 0), total: mission.quantity });
@@ -3743,7 +3753,7 @@ export class GameUI {
           <header class="mission-dossier-header"><div class="mission-dossier-title"><span class="mission-kind">${this.missionBadge(mission)} · ${risk.label}</span>${look.pips}<h3>${escapeHtml(missionTitle(mission))}</h3><p>${escapeHtml(t(mission.issuer ?? ''))}</p></div><div class="mission-reward"><span class="sx-label">${t('Reward')}</span><strong>${formatCredits(mission.reward)}</strong>${complication && !complicationLost ? `<small>+${formatCredits(complication.bonus)} ${t('bonus')}</small>` : ''}</div></header><div class="mission-dossier-scroll">
           ${mission.authored?`<p class="mission-briefing">${escapeHtml(missionBriefing(mission))}</p>`: ''}
           ${mission.authored ? `<div class="mission-chain-mark"><span>${t('LOCAL STORY')}</span><b>${escapeHtml(t(mission.chainLabel))}</b><small>${escapeHtml(t(mission.stageLabel))}</small></div>` : ''}
-          <div class="mission-route-strip"><div class="mission-route-node"><span class="sx-label">${t('From')}</span><b>${escapeHtml(LOCATIONS[route.originId]?.shortName ?? t('Unknown destination'))}</b><small>${escapeHtml(SYSTEMS[LOCATIONS[route.originId]?.systemId]?.name ?? '')}</small></div><div class="mission-route-line" aria-hidden="true"><i></i>${Array.from({ length: Math.min(4, hops) }, () => '<i></i>').join('')}<i></i></div><em>${route.hops ? this.jumpCountLabel(route.hops, true) : t('{distance} km LOCAL', { distance: formatNumber(route.distance) })}</em><div class="mission-route-node is-target"><span class="sx-label">${t('To')}</span><b>${escapeHtml(LOCATIONS[route.targetId]?.shortName ?? route.targetName)}</b><small>${escapeHtml(route.systemName ?? '')}</small></div></div>
+          <div class="mission-route-strip"><div class="mission-route-node"><span class="sx-label">${t('From')}</span><b>${escapeHtml(LOCATIONS[route.originId]?.shortName ?? t('Unknown destination'))}</b><small>${escapeHtml(SYSTEMS[LOCATIONS[route.originId]?.systemId]?.name ?? '')}</small></div><div class="mission-route-line" aria-hidden="true"><i></i>${Array.from({ length: Math.min(4, hops) }, () => '<i></i>').join('')}<i></i></div><em>${route.hops ? this.jumpCountLabel(route.hops, true) : t('{distance} km LOCAL', { distance: formatNumber(route.distance) })}</em><div class="mission-route-node is-target"><span class="sx-label">${t('To')}</span><b>${escapeHtml(signalDetails(this.save, LOCATIONS[route.targetId])?.name ?? LOCATIONS[route.targetId]?.shortName ?? route.targetName)}</b><small>${escapeHtml(route.systemName ?? '')}</small></div></div>
           <dl class="mission-terms">
             ${zoneDanger != null ? `<div><dt>${mission.kind === 'bounty' ? t('TARGET AREA RISK') : t('ROUTE RISK')}</dt><dd>${t(dangerLabel(zoneDanger))}</dd></div>` : ''}
             <div><dt>${t('DEADLINE')}</dt><dd>${this.deadlineLabel(mission)}</dd></div>
@@ -3771,9 +3781,10 @@ export class GameUI {
     renderMissions() {
         const { offers, active } = this.missionBoardCounts();
         const all = this.missionBoardTab === 'active' ? active : offers;
-        const kinds = [...new Set(all.map((mission) => mission.authored ? 'authored' : mission.kind))];
+        const category = mission => mission.authored ? 'authored' : mission.kind === 'chart' ? 'survey' : mission.kind;
+        const kinds = [...new Set(all.map(category))];
         const filter = kinds.includes(this.missionKindFilter) ? this.missionKindFilter : 'all';
-        const source = filter === 'all' ? all : all.filter((mission) => (mission.authored ? 'authored' : mission.kind) === filter);
+        const source = filter === 'all' ? all : all.filter(mission => category(mission) === filter);
         const selected = source.find((mission) => mission.id === this.missionSelectedId) ?? source[0];
         if (selected)
             this.missionSelectedId = selected.id;
@@ -4863,7 +4874,8 @@ export class GameUI {
         readout.classList.toggle('is-capital-warning',capital&&(target.capitalTorpedoWarning||!target.capitalDisarmed&&['CHARGING','SALVO'].includes(target.capitalAttack)));
         const driveNotice = !model?.monitorStatus && model?.hyperdriveStatus;
         const reward = Boolean(model?.monitorStatus) && model.monitorTone === 'reward';
-        readout.classList.toggle('is-alert', Boolean(model?.monitorStatus) && !reward);
+        readout.classList.toggle('is-alert', Boolean(model?.monitorStatus) && !reward && model.monitorTone !== 'signal');
+        readout.classList.toggle('is-passage-signal', model?.monitorTone === 'signal' || (!model?.monitorStatus && !driveNotice && !!target?.description));
         readout.classList.toggle('is-reward', reward);
         readout.classList.toggle('is-hyperdrive-status', Boolean(driveNotice));
         readout.classList.toggle('is-dock-prompt', Boolean(model?.dockPrompt && !model.monitorStatus && !driveNotice));
@@ -4889,6 +4901,8 @@ export class GameUI {
         subtarget?.classList.toggle('is-hidden',!target?.capitalSubtarget);
         this.targetLayout?.classList.toggle('has-capital-target',capital);
         this.targetScreen?.classList.toggle('has-capital-target',capital);
+        this.targetScreen?.classList.toggle('has-passage-signal', !!target?.signalMark);
+        this.targetScreen?.classList.toggle('is-charted', target?.signalMark === '✓');
         this.targetScreen?.classList.toggle('has-corvette-target',Boolean(target?.trafficCapital));
         this.targetScreen?.classList.toggle('has-capital-controls',!!target?.capitalSubtarget);
         if(target?.capitalSubtarget){
@@ -5186,8 +5200,8 @@ export class GameUI {
             clearHull();
             return;
         }
-        setText('#screen-target-name', target.name.toUpperCase());
-        setHudTitle(this.el('#screen-target-name'), target.name);
+        setText('#screen-target-name', (target.signalMark ? target.signalMark + ' ' : '') + target.name.toUpperCase());
+        setHudTitle(this.el('#screen-target-name'), target.description ?? target.name);
         setBar('#screen-target-shield', percent(target.shield ?? 0, target.maxShield ?? 0));
         setBar('#screen-target-hull', Number.isInteger(target.capitalMount)
             ? percent(target.capitalSelected ?? 0, target.capitalSelectedMax ?? 0)
@@ -5681,7 +5695,7 @@ export class GameUI {
                 continue;
             }
             const size = (contact.selected ? 5.5 : 3.2) * ratio;
-            const color = contact.lootRarity ? (EQUIPMENT_RARITIES[contact.lootRarity]?.color ?? EQUIPMENT_RARITIES.common.color) : contact.type === 'hostile' ? '#ff5a43' : contact.type === 'friendly' ? '#6cc8e4' : contact.type === 'location' ? '#e6b95f' : contact.type === 'resource' ? '#b8c97b' : contact.type === 'wreck' ? '#87b5aa' : contact.type === 'pickup' ? '#f2df91' : contact.type === 'distress' ? '#ff9442' : '#c9cbc6';
+            const color = contact.lootRarity ? (EQUIPMENT_RARITIES[contact.lootRarity]?.color ?? EQUIPMENT_RARITIES.common.color) : contact.type === 'hostile' ? '#ff5a43' : contact.type === 'friendly' ? '#6cc8e4' : contact.type === 'signal' ? '#e6b271' : contact.type === 'location' ? '#e6b95f' : contact.type === 'resource' ? '#b8c97b' : contact.type === 'wreck' ? '#87b5aa' : contact.type === 'pickup' ? '#f2df91' : contact.type === 'distress' ? '#ff9442' : '#c9cbc6';
             // A distress beacon from beyond the horizon (see radarContacts): a
             // pulsing diamond at the disc rim aimed at the source, with a
             // distance readout tucked just inside it.
@@ -6081,6 +6095,11 @@ export class GameUI {
         const chartedRouteIds = new Set(chartedRoutes.map(route => route.id));
         const localIds = (model.navLocationIds ?? Object.keys(LOCATIONS).filter((id) => LOCATIONS[id].systemId === system.id))
             .filter(id => !LOCATIONS[id].discoveryRouteId || chartedRouteIds.has(LOCATIONS[id].discoveryRouteId));
+        const signals = new Map();
+        for (const id of localIds) {
+            const signal = signalDetails(this.save, LOCATIONS[id]);
+            if (signal) signals.set(id, signal);
+        }
         const localMapPoints = layoutSystemMapPoints(localIds, system.id);
         const playerPoint = systemMapPoint(model.playerPosition, undefined, system.id);
         const contactTone = (contact) => contact.gate ? 'gate' : contact.claim ? 'claim' : contact.hostile ? 'hostile' : contact.kind === 'asteroid' || contact.kind === 'pickup' ? 'resource' : contact.kind === 'wreck' ? 'wreck' : 'ship';
@@ -6105,7 +6124,7 @@ export class GameUI {
           ${tutorialCampaignSummary(this.save)?.stepId==='plot-vesper'?`<p class="map-tutorial-instruction">${t('Select Vesper on the navigation map.')}</p>`:''}
           <div class="navigation-map-layout sector-map-layout">
             <section class="map-section system-map-section">
-              <div class="map-section-heading"><span>${t('SYSTEM POINTS')} <em class="system-star-key star-${escapeHtml(system.id)}"><i aria-hidden="true"></i>${t(stellarLabel(system))}</em></span><b>${escapeHtml(mapLocationLabel(LOCATIONS[model.navTargetId]))} · ${t('DANGER')}: ${t(LOCATIONS[model.navTargetId]?.security.label ?? system.security.label)}</b></div>
+              <div class="map-section-heading"><span>${t('SYSTEM POINTS')} <em class="system-star-key star-${escapeHtml(system.id)}"><i aria-hidden="true"></i>${t(stellarLabel(system))}</em></span><b>${escapeHtml(signals.get(model.navTargetId)?.name ?? mapLocationLabel(LOCATIONS[model.navTargetId]))} · ${t('DANGER')}: ${t(LOCATIONS[model.navTargetId]?.security.label ?? system.security.label)}</b></div>
               <div class="system-map sector-system-map map-stage" aria-label="${escapeHtml(system.name)} ${t('Sector chart')}">
                 <div class="map-orbit orbit-a" aria-hidden="true"></div><div class="map-orbit orbit-b" aria-hidden="true"></div><div class="map-orbit orbit-c" aria-hidden="true"></div>
                 <div class="map-star star-${escapeHtml(system.id)}" aria-hidden="true"></div>
@@ -6114,21 +6133,25 @@ export class GameUI {
             const location = LOCATIONS[id];
             const point = localMapPoints.get(id) ?? systemMapPoint(location.position, id, system.id);
             const selected = model.navTargetId === id || model.currentTargetId === id;
-            const objective = model.tutorial?.active && model.tutorial.destinationId === id;
+            const signal = signals.get(id);
+            const label = signal?.name ?? mapLocationLabel(location);
+            const objective = (model.tutorial?.active && model.tutorial.destinationId === id)
+                || (signal && this.save.activeMissions.some(m => m.kind === 'chart' && m.routeId === location.scanRouteId));
             const kind = this.save.player.discovered.includes(id) ? t(location.kind) : t('UNSURVEYED');
-            return `<button class="map-node kind-${location.kind} ${selected ? 'selected' : ''} ${objective ? 'mission-objective' : ''}" style="left:${point.left.toFixed(2)}%;top:${point.top.toFixed(2)}%" data-map-layout="spatial" data-map-target-kind="location" data-map-target-id="${id}" aria-label="${escapeHtml(mapLocationLabel(location))} · ${escapeHtml(kind)} · ${t('DANGER')}: ${t(location.security.label)}${objective ? ` · ${t('MISSION OBJECTIVE')}` : ''}"><i aria-hidden="true"></i><b>${escapeHtml(mapLocationLabel(location))}</b></button>`;
+            return `<button class="map-node kind-${location.kind} ${signal ? `passage-signal signal-${signal.state}` : ''} ${selected ? 'selected' : ''} ${objective ? 'mission-objective' : ''}" style="left:${point.left.toFixed(2)}%;top:${point.top.toFixed(2)}%" data-map-layout="spatial" data-map-target-kind="location" data-map-target-id="${id}" title="${escapeHtml(signal?.progress ? signal.progress + ' · ' + signal.detail : signal?.detail ?? label)}" aria-label="${escapeHtml(label)} · ${escapeHtml(kind)} · ${t('DANGER')}: ${t(location.security.label)}${objective ? ` · ${t('MISSION OBJECTIVE')}` : ''}"><i aria-hidden="true">${signal?.mark ?? ''}</i><b>${escapeHtml(label)}</b></button>`;
         }).join('')}
               </div>
             </section>
             <section class="map-section local-map-section">
-              <div class="map-section-heading"><span>${t('LOCAL CONTACTS')}</span><b>${model.contacts.length} ${t('TRACKED')}</b></div>
+              <div class="map-section-heading"><span>${t('LOCAL CONTACTS')}</span><b>${model.contacts.length + signals.size} ${t('TRACKED')}</b></div>
               <div class="tactical-map map-stage">
                 <div class="tactical-rings"></div><div class="tactical-player"></div>
                 ${(model.searchRings ?? []).map((ring) => `<span class="tactical-search-ring ${ring.color}" style="left:${(50 + ring.x * 42).toFixed(2)}%;top:${(50 + ring.y * 42).toFixed(2)}%;width:${Math.max(6, ring.fraction * 84).toFixed(1)}%;height:${Math.max(6, ring.fraction * 84).toFixed(1)}%"></span>`).join('')}
                 ${model.contacts.map((contact) => `<button class="tactical-contact ${contactTone(contact)} ${contact.ghost ? 'ghost' : ''} ${contact.distress ? 'distress' : ''} ${contact.selected ? 'selected' : ''}" style="left:${(50 + contact.x * 42).toFixed(2)}%;top:${(50 + contact.y * 42).toFixed(2)}%;opacity:${contact.ghost ? (contact.lostAlpha ?? 0.9) : 1}" data-map-target-kind="${contact.kind}" data-map-target-id="${escapeHtml(contact.id)}" aria-label="${escapeHtml(contact.name)}"><i></i>${contact.gate && Math.abs(contact.altitude ?? 0) > 0.02 ? `<b class="tactical-alt ${(contact.altitude ?? 0) > 0 ? 'up' : 'down'}" style="--alt:${Math.min(1, Math.abs(contact.altitude ?? 0)).toFixed(2)}"></b>` : ''}</button>`).join('')}
               </div>
               <div class="contact-list">
-                ${model.contacts.length ? model.contacts.map((contact) => `<button class="contact-row ${contactTone(contact)} ${contact.selected ? 'selected' : ''}" data-map-target-kind="${contact.kind}" data-map-target-id="${escapeHtml(contact.id)}"><i></i><span><b>${escapeHtml(contact.name)}</b><small>${escapeHtml(t(contact.subtitle))}</small></span><em>${formatNumber(contact.distance)} km</em></button>`).join('') : `<div class="contact-empty"><b>${t('NO LOCAL CONTACTS')}</b><span>${t('Only contacts inside sensor range appear here.')}</span></div>`}
+                ${Array.from(signals, ([id, signal]) => `<button class="contact-row passage-signal signal-${signal.state}" data-map-target-kind="location" data-map-target-id="${id}"><i aria-hidden="true">${signal.mark}</i><span><b>${escapeHtml(signal.name)}</b><small>${escapeHtml(signal.detail)}</small></span><em>${escapeHtml(signal.progress ?? '')}</em></button>`).join('')}
+                ${model.contacts.length ? model.contacts.map((contact) => `<button class="contact-row ${contactTone(contact)} ${contact.selected ? 'selected' : ''}" data-map-target-kind="${contact.kind}" data-map-target-id="${escapeHtml(contact.id)}"><i></i><span><b>${escapeHtml(contact.name)}</b><small>${escapeHtml(t(contact.subtitle))}</small></span><em>${formatNumber(contact.distance)} km</em></button>`).join('') : signals.size ? '' : `<div class="contact-empty"><b>${t('NO LOCAL CONTACTS')}</b><span>${t('Only contacts inside sensor range appear here.')}</span></div>`}
               </div>
             </section>
           </div>
@@ -6251,7 +6274,7 @@ export class GameUI {
         const missions = this.save.activeMissions;
         const missionRows = missions.length
             ? missions.map((mission) => {
-                const destinationId = mission.kind === 'bounty' ? mission.targetZone : mission.destination;
+                const destinationId = mission.kind === 'chart' ? this.missionTargetId(mission) : mission.kind === 'bounty' ? mission.targetZone : mission.destination;
                 const destination = destinationId && Object.prototype.hasOwnProperty.call(LOCATIONS, destinationId) ? LOCATIONS[destinationId] : undefined;
                 const where = mission.kind === 'bounty'
                     ? (destination ? t('HUNT NEAR {name}', { name: destination.name.toUpperCase() }) : t('HUNT TARGET UNKNOWN'))
@@ -6263,7 +6286,7 @@ export class GameUI {
                             ? ((mission.salvaged ?? 0) >= mission.quantity
                                 ? t('RETURN TO {name}', { name: (LOCATIONS[mission.destination]?.name ?? 'DOCK').toUpperCase() })
                                 : t('SALVAGE {name}', { name: (mission.targetName ?? 'MOURNING LINE CLAIM').toUpperCase() }))
-                        : (destination ? t('FLY TO {name}', { name: destination.name.toUpperCase() }) : '—');
+                        : (destination ? t('FLY TO {name}', { name: (signalDetails(this.save, destination)?.name ?? destination.name).toUpperCase() }) : '—');
                 const progress = mission.kind === 'mining' && mission.claimNodeId
                     ? `<div><dt>${t('PROGRESS')}</dt><dd>${mission.mined ?? 0}/${mission.quantity} ${t('MINED')}</dd></div>`
                     : mission.kind === 'salvage' && mission.targetNodeId

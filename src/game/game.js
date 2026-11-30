@@ -1,3 +1,4 @@
+import { SIGNAL_RANGE, sitesBySystem, sitesByRoute, passageOpen, unresolvedSignal, signalDetails } from './passageDiscovery.js';
 import {finishStartupWork, runStartupWork} from './startupWork.js';
 import { normalizeControllerBindings } from './controllerBindings.js';
 import { Haptics } from './haptics.js';
@@ -81,7 +82,7 @@ import { SYSTEMS, routeAvailable, getRoute, hasSystem, jumpPiracyRisk, planRoute
 import {careerRegion,encounterDelay,careerGroupSize,careerPilotTier,careerCombatHull,portPoliceStrength} from './careerDanger.js';
 import { buyCommodity, cargoCapacity, cargoFree, cargoMass, denPrice, recordMarketVisit, refreshAllPrices, sellCommodity, SYNDICATE_DEN_FAVOR, tickEconomy } from './economy.js';
 import { InputManager } from './input.js';
-import { acceptMission, awardCareerProgress, completeBountyMission, completeSiteWork, completeMissionsAtDock, discardMission as discardActiveMission, failExpiredMissions, failMission, joinGuild, missionTitle, refreshMissionOffers, VALUABLE_CARGO_LABELS, } from './missions.js';
+import { acceptMission, awardCareerProgress, completeBountyMission, completeChartContracts, completeSiteWork, completeMissionsAtDock, discardMission as discardActiveMission, failExpiredMissions, failMission, joinGuild, missionTitle, refreshMissionOffers, VALUABLE_CARGO_LABELS, } from './missions.js';
 import { RACE_QUEST_ID, createRaceRacers, crossedRaceGate, generateRaceCourse, normalizeRaceRecord, raceCourseUnlocked, racePayout, raceRankLabel, raceRacerTarget, recordRaceResult, stageRaceRacers, updateRaceRacer, advanceRaceRacerGates } from './racing.js';
 import { hashString, hashUnsignedDecimal, mulberrySample, clamp, damp, formatCredits, pick, proceduralCallsign, proceduralVesselName, randomBetween, randomInt, seededRandom } from './random.js';
 import { EntityStore } from './entityStore.js';
@@ -3212,6 +3213,42 @@ export class GameSession {
             this.lastFrame = performance.now();
         }
     }
+    signalSitesHeard;
+    signalCheckAt = 0;
+    signalCueAt = 0;
+    updatePassageSignals() {
+        const {player, world} = this.save;
+        if (this.arena) return;
+        if (this.signalSystem !== player.systemId || player.dockedAt) {
+            this.signalSitesHeard?.clear();
+            this.signalSystem = player.systemId;
+            this.signalCheckAt = 0;
+        }
+        if (player.dockedAt || world.time < this.signalCheckAt || world.time < this.signalCueAt) return;
+        this.signalCheckAt = world.time + 0.25;
+        const sites = sitesBySystem.get(player.systemId);
+        if (!sites || this.autopilot || this.galaxyJump || this.hyperdriveFx !== 'none' || isTutorialGuided(this.save)) return;
+        let nearest, distance = SIGNAL_RANGE;
+        const position = player.position;
+        this.signalSitesHeard ??= new Set();
+        for (const site of sites) {
+            if (this.signalSitesHeard.has(site.id) || !unresolvedSignal(this.save, site)) continue;
+            const range = Math.sqrt(tupleDistanceSq(position, site.position));
+            if (range <= distance) { nearest = site; distance = range; }
+        }
+        if (!nearest) return;
+        const radar = this.playerStats().radarRange;
+        for (const ship of this.ships) {
+            if (ship.hostile && ship.hull > 0 && !ship.surrendered && !ship.jumpPursuit
+                && tupleDistanceSq(position, ship.position) <= radar * radar) return;
+        }
+        this.signalCueAt = world.time + 20;
+        this.signalSitesHeard.add(nearest.id);
+        const line = t('UNIDENTIFIED SIGNAL · {distance} km', {distance:Math.round(distance)});
+        this.ui.pushSensor(line);
+        this.setMonitorStatus(line, 5500, 'signal');
+        this.audio.play('signal-ping');
+    }
     updateSimulation(dt, actions) {
         // The combat roadmap builds in slices, also during an Arena countdown.
         if (this.fieldRoadmap && !this.fieldRoadmap.ready) advanceFieldRoadmap(this, 4);
@@ -3248,6 +3285,7 @@ export class GameSession {
         this.renderer.updateWorld(dt);
         advanceCover(this,dt,MAX_FIELD_OBSTACLE_RADIUS);
         this.save.world.time += dt;
+        this.updatePassageSignals();
         this.updateHyperdriveDroneRecovery(dt);
         if (tickEconomy(this.save.world, dt) && !this.arena && !isTutorialGuided(this.save))
             settleUnloadedMarchFreight(this);
@@ -4487,7 +4525,7 @@ export class GameSession {
             this.save.player.velocity = tuple(FORWARD.clone().applyQuaternion(orientation).multiplyScalar(10));
             this.resetPlayerInterpolation();
             this.hyperdriveWaypoint=undefined;this.tutorialSurveyTrack=undefined;
-            this.setHyperdriveStatus(t('ARRIVAL · {name}', { name: nav.name }), 3400);
+            this.setHyperdriveStatus(t('ARRIVAL · {name}', { name: unresolvedSignal(this.save, nav) ? t('Unidentified signal') : nav.name }), 3400);
             this.audio.play('hyperDrop');
         }
         let armedThisStep = false;
@@ -6592,15 +6630,16 @@ export class GameSession {
             const routeId = site?.scanRouteId;
             if (routeId && !this.arena && !this.save.world.scannedNodes.includes(target.id)) {
                 const route = getRoute(routeId);
-                if (!route || (routeId === 'helios-verge--keelward' && !tutorialGateOpen(this.save))) return;
+                if (!route || !passageOpen(this.save, routeId)) return;
                 const location = LOCATIONS[target.id];
                 const distance = vec(this.save.player.position).distanceTo(vec(location.position)) - location.radius;
                 if (distance > this.playerStats().scanRange) return;
                 this.save.world.scannedNodes.push(target.id);
-                const relays = this.currentNavLocationIds().filter(id => LOCATIONS[id].scanRouteId === routeId);
+                const relays = sitesByRoute.get(routeId).map(site => site.id);
                 const known = this.save.world.discoveredRouteIds ??= [];
                 if (!known.includes(routeId) && relays.length && relays.every(id => this.save.world.scannedNodes.includes(id))) {
                     known.push(routeId);
+                    for (const message of completeChartContracts(this.save, routeId)) this.ui.showToast(message, 'success');
                     const other = route.fromSystemId === this.save.player.systemId ? route.toSystemId : route.fromSystemId;
                     this.ui.pushSensor(t('PASSAGE CHARTED · {system}', {system:SYSTEMS[other].name.toUpperCase()}), 'success', 6500);
                 } else this.ui.pushSensor(t('FIX RECORDED · {done}/{total}', {done:relays.filter(id => this.save.world.scannedNodes.includes(id)).length,total:relays.length}), 'info', 5000);
@@ -7697,7 +7736,7 @@ export class GameSession {
             this.distressPickupAt = this.save.world.time + travelSeconds * randomBetween(rng, 0.3, 0.65);
         }
         }
-        this.setHyperdriveStatus(t('VECTOR SET · {name}', { name: nav.name }), 3200);
+        this.setHyperdriveStatus(t('VECTOR SET · {name}', { name: unresolvedSignal(this.save, nav) ? t('Unidentified signal') : nav.name }), 3200);
         this.audio.play('hyperSpool');
     }
     // Why a jump cannot start right now (null = clear). Shared by the toggle
@@ -13363,6 +13402,7 @@ export class GameSession {
             const discoveryRadius = location.radius + (location.kind === 'planet' ? 160 : 120);
             if (Math.sqrt(tupleDistanceSq(player.position, location.position)) <= discoveryRadius && !player.discovered.includes(id)) {
                 player.discovered.push(id);
+                if (unresolvedSignal(this.save, location)) continue;
                 this.ui.pushSensor(t('NAV DISCOVERY: {name}', { name: location.name }), 'success', 4600);
                 this.audio.play('discovery');
             }
@@ -14862,6 +14902,7 @@ export class GameSession {
         this.renderer?.clearDrones?.();
         this.autopilot = false;
         this.afterburning = false;
+        this.signalSitesHeard?.clear();
         this.save.player.systemId = LOCATIONS[locationId].systemId;
         this.clearCombatDebris();
         this.save.player.dockedAt = locationId;
@@ -15054,7 +15095,7 @@ export class GameSession {
         }
         this.changeNavTarget(locationId);
         this.updateAssetWarmup(true);
-        this.ui.pushSensor(t('NAV set: {name}.', { name: LOCATIONS[locationId].name }), 'info');
+        this.ui.pushSensor(t('NAV set: {name}.', { name: signalDetails(this.save, LOCATIONS[locationId])?.name ?? LOCATIONS[locationId].name }), 'info');
         this.audio.play('uiTab');
         return true;
     }
@@ -16450,13 +16491,18 @@ export class GameSession {
             }
             else {
                 const location = LOCATIONS[target.id];
+                const signal = signalDetails(this.save, location);
                 hudTarget = {
                     kind: 'location',
-                    name: location.name,
+                    name: signal?.name ?? location.name,
+                    readout: signal?.progress ?? signal?.detail,
+                    signalMark: signal?.mark,
+                    description: signal?.detail,
+                    contents: signal?.progress ? {material:'', detail:signal.detail} : undefined,
                     subtitle: location.discoveryRouteId && this.readyJumpPoint()?.id === location.id
                         ? t('ACTIVATE HYPERDRIVE') : `${t(location.kind.toUpperCase())} · ${t('NAV POINT')}`,
                     objectKind: location.kind,
-                    distance,
+                    distance: signal?.state === 'unknown' ? Math.sqrt(tupleDistanceSq(this.save.player.position, location.position)) : distance,
                     scanned: this.save.player.discovered.includes(location.id),
                     ...screen,
                 };
@@ -16543,7 +16589,7 @@ export class GameSession {
             shipName: this.save.player.raceReturn?raceHull(this.save.player.shipId).name:SHIPS[this.save.player.shipId].name,
             shipId: this.save.player.shipId,
             playerVariant: playerShipVariant(this.save.player.shipId),
-            navName: nav.shortName,
+            navName: unresolvedSignal(this.save, nav) ? t('Unidentified signal') : nav.shortName,
             navDistance: player.distanceTo(this.tmpRadarPos.set(nav.position[0], nav.position[1], nav.position[2])),
             autopilot: this.autopilot,
             hyperdrive: this.hyperdriveFxState(),
@@ -16872,7 +16918,7 @@ export class GameSession {
         const add = (position, type, selected, surfaceOffset = 0, ghost = false, lostAlpha = 0, race = false, faint = false, offset = 0) => {
             const relative = this.tmpRadarRel.fromArray(position, offset).sub(player).applyQuaternion(inverse);
             const distance = Math.hypot(relative.x, relative.z) - surfaceOffset;
-            const navigation=(type==='location'||type==='wreck')&&selected;
+            const navigation=type==='signal'||(type==='location'||type==='wreck')&&selected;
             if (!ghost && distance > range * 1.45&&!navigation)
                 return;
             // Lost contacts are last-known traces: only draw them within a
@@ -16957,7 +17003,10 @@ export class GameSession {
             }
         }
         for (const id of this.currentNavLocationIds()){
-            const contact=add(LOCATIONS[id].position, 'location', id === this.save.player.currentTargetId, LOCATIONS[id].radius);
+            const site = LOCATIONS[id];
+            const signal = unresolvedSignal(this.save, site)
+                && player.distanceToSquared(this.tmpRadarPos.fromArray(site.position)) <= SIGNAL_RANGE * SIGNAL_RANGE;
+            const contact=add(site.position, signal ? 'signal' : 'location', id === this.save.player.currentTargetId, site.radius);
             if(contact)contact.id=id;
         }
         if (this.save.player.mode === 'mining') {

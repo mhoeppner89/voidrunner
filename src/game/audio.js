@@ -554,6 +554,11 @@ export class AudioManager {
         const spatial = distance > 0;
         const out = context.createGain();
         out.gain.value = strength * (event.gain ?? 1);
+        if (event.attack) {
+            const peak = out.gain.value;
+            out.gain.setValueAtTime(0, now + delay);
+            out.gain.linearRampToValueAtTime(peak, now + delay + event.attack);
+        }
         const nodes = [out];
         let tail = out;
         if (spatial && (distance > 25 || rear > 0.15)) {

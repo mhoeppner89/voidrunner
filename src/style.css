@@ -10085,3 +10085,56 @@ dealer's tabs, or its two-column showroom) used to stretch the whole dock to
   #game-shell[data-cockpit-paint] .dash-face b { inset:0; font-size:min(11px,74cqh,24cqw); letter-spacing:.04em; text-shadow:none }
   #game-shell[data-cockpit-paint] .painted-xpdr b { padding-left:16% }
 }
+
+#map-panel .passage-signal > i {
+  display: grid;
+  place-items: center;
+  min-width: 1em;
+  height: 1em;
+  color: #e6b271;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  transform: none;
+  font: bold 14px/1 sans-serif;
+}
+#map-panel .signal-charted { opacity: .7; }
+#map-panel .contact-row.passage-signal small { white-space: normal; }
+#game-shell .cockpit-screen-target:not(.has-capital-target) .screen-target-readout.is-passage-signal {
+  flex: 0 0 auto;
+  height: auto;
+  min-height: 22%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.05;
+  color: #e6b271;
+}
+#map-panel .sector-system-map .passage-signal.mission-objective {
+  border-color: #e6b271;
+  box-shadow: inset 0 -2px #e6b271;
+}
+#screen-target-readout.is-passage-signal { text-wrap: balance; }
+#game-shell .cockpit-screen-target.has-passage-signal .screen-heading {
+  height: auto;
+  flex: 0 0 auto;
+}
+#game-shell .has-passage-signal #screen-target-name {
+  white-space: normal;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+#game-shell .has-passage-signal.is-charted #screen-target-name { color: #ae9c82; }
+#game-shell .has-passage-signal .screen-target-contents {
+  container-type: inline-size;
+  align-items: flex-start;
+}
+#game-shell .has-passage-signal .screen-target-contents b:empty { display: none; }
+#game-shell .has-passage-signal .screen-target-contents span {
+  width: max-content;
+  white-space: nowrap;
+  animation: passage-description 14s linear infinite alternate;
+}
+@keyframes passage-description {
+  0%, 15% { transform: translateX(0); }
+  85%, 100% { transform: translateX(min(0px, calc(100cqw - 100%))); }
+}

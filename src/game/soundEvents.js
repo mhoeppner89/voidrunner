@@ -85,6 +85,7 @@ export const SOUND_EVENTS = {
     afterburnerOn: { bus: 'cockpit', room: 0.1, space: 0.15, spacing: 0.4, priority: 2, layers: [['ab-ignite', 0.8, { vary: 0.04 }], ['thump', 0.3, { rate: 0.75 }]] },
     afterburnerOff: { bus: 'cockpit', room: 0.1, spacing: 0.4, layers: [['ab-off', 0.8, { vary: 0.05 }]] },
     rangeTick: { bus: 'cockpit', spacing: 0.2, layers: [['ui-click', 0.35]] },
+    'signal-ping': { bus: 'cockpit', attack: 0.1, layers: [['scan-ping', 0.3, { rate: 0.5 }]] },
     scan: { bus: 'cockpit', room: 0.1, space: 0.2, layers: [['scan-ping', 0.9]] },
     dock: { bus: 'cockpit', room: 0.2, space: 0.15, priority: 2, layers: [['dock', 0.85], ['dock-clamp', 0.7]] },
     pickup: { bus: 'cockpit', room: 0.14, layers: [['pickup', 0.5, { vary: 0.05 }], ['pickup-chime', 0.8]] },
