@@ -187,6 +187,8 @@
 
 ## Repository housekeeping
 
+- Open the [career system atlas](tools/playtest/system-atlas/README.md) to review gates, scan unlocks, service timetables, clearance checks and measured radar traffic across all systems.
+
 - `npm run clean:generated` previews cleanup; `npm run clean:generated -- --apply` archives non-raster output (including dialogue exports, native drafts and source snapshots) locally before removing `output/`, `dist/` and Python caches under `tools/`. The archive is ignored under `.workbench/generated-archives/`; keep it until its retained files are no longer needed.
 - Preserve current `authoring/models`, `authoring/references`, private lore and unique branch commits. Remove local branches only after verifying their tips are ancestors of main; never rewrite published history for routine cleanup.
 - Keep `DE_CATALOG` as one table; do not append translation assignment blocks. The catalog test checks duplicates and placeholder preservation.
