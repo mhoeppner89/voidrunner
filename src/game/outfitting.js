@@ -172,7 +172,7 @@ const itemRecords = [
     {
         id: 'armor-mk2', name: "Hull Reinforcement", category: 'defense',
         price: 6500,
-        description: 'Segmented plates reinforce the pressure hull without adding another cockpit damage layer.', stat: '+60 hull integrity',
+        description: 'Segmented plates reinforce the pressure hull.', stat: '+60 hull integrity',
         effects: { hullCapacity: 60 }, availability: ['rook', 'vesper'],
         art: './art/outfitting/armor-mk2.webp',
     },
