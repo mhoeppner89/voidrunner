@@ -22,7 +22,7 @@ try {
         const {makeCamera}=await import('/tools/playtest/location-review/minefield.js');
         window.pose=await makeCamera(s);
     });
-    for(const [name,from,to,steps] of [['approach','approach','intersection',0],['lane','lane','cross',45],['chain','chain','chain',187],['lure','lure','escape',65]]){
+    for(const [name,from,to,steps] of [['approach','approach','intersection',0],['lane','lane','cross',45],['chain','chain','chain',187],['lure','lure','escape',138]]){
         if(process.env.VR_VIEWS && !process.env.VR_VIEWS.split(',').includes(name))continue;
         const result=await page.evaluate(async({from,to,steps})=>{
             const s=__VOID_PRIVATEER__.getRuntime();

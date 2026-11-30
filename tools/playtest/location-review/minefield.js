@@ -21,8 +21,10 @@ export async function makeCamera(s){
             s.clearTransientSpace();s.setupArena({site:'wardline-minefield',scenario:'free-flight',testMode:'review'},false);
             fired=false;prior=from;
             if(from==='lure'){
-                const hunter=s.spawnShip('pirate',c.clone().add(new T.Vector3(330,25,-490)).toArray(),undefined,'Wardline pursuer',{tier:'novice'});
+                const hunter=s.spawnShip('pirate',c.clone().add(new T.Vector3(293,40,-490)).toArray(),undefined,'Wardline pursuer',{tier:'novice'});
                 hunter.hostile=true;hunter.targetId='player';
+                hunter.rotation=[0,1,0,0];hunter.velocity=[0,0,48];
+                s.selectTarget('ship',hunter.id,'automatic');
             }
         }
         const a=shots[from],b=shots[to];
@@ -37,5 +39,6 @@ export async function makeCamera(s){
             fired=true;
         }
         if(draw){s.snapshotInterpolationState();s.syncRender(0,performance.now());}
+        else s.renderer.updateWorldVisuals();
     };
 }

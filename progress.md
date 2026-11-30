@@ -2456,5 +2456,7 @@ Pale Rings ice and band review
 - In alternating SwiftShader runs, median completed frames from 6b762a74 to this revision measured 24.7 to 25.7 ms at the desktop opening and 29.6 to 29.9 ms inside. The Pixel 7 landscape profile measured 24.8 to 25.3 ms at the opening and 24.9 to 25.2 ms inside.
 
 Wardline Minefield prototype
-- The two beacon-marked sweeps cross between 240 proximity mines, three broken pickets and the level 23 entry lanes. Career depletion recovers after two to four-and-a-half hours spent away from the field.
+- The two beacon-marked sweeps cross between 240 proximity mines, three broken pickets and the level 23 entry lanes. Career depletion recovers after 2–4.4 game hours spent away from the field.
 - Review paths and capture tooling live in tools/playtest/location-review. The block-out images and verification logs are under output/minefield. The hulls, signals and sounds await visual review.
+- The three level 23 endurance runs cleared in 104, 105 and 115 seconds with four enemies at peak. Seven proximity triggers and one gun hit set off 24 neighboring mines. NPCs took 331 blast damage across the three runs. The pilot took zero. The separate lure demonstration dealt 259 to its pursuer.
+- At the swept-lane opening, the M3 Pro completed a median frame in 2.5 ms against 3.5 ms at Foundry Lanes. The emulated Pixel 7 landscape profile under SwiftShader measured 76 ms against 155 ms while the host was running concurrent tests. Cold first flight transferred 13,883,605 bytes against the 18 MB budget.
