@@ -8,6 +8,8 @@ export const views = {
     'berg-cover': [[674,113,315],[958,58,343]],
     'fragments-wide': [[547,114,790],[856,46,666]],
     'fragment-group': [[653,73,691],[858,52,664]],
+    'berg-face': [[763,102,325],[949,92,336]],
+    'fragment-crossing': [[924,67,826],[824,41,632]],
     'berg-pass': [[1200,35,-590],[1700,75,-1200]],
     'inside-through': [[680,12,500],[320,-520,-50]],
 };
@@ -17,6 +19,8 @@ export const paths = {
     'Dive through a gap': ['skim-300','below-gap'],
     'Berg cover position': ['berg-pass','berg-cover'],
     'Fragment group': ['fragments-wide','fragment-group'],
+    'Approach the ice face': ['berg-cover','berg-face'],
+    'Cross the fragments': ['fragment-crossing','fragment-group'],
     'Fight among the bergs': ['inside-along','berg-pass'],
 };
 

@@ -24,7 +24,7 @@ export function paleRingMist(uniforms,touchDevice) {
                 float radius=(length(p.xz)-limits.x)/(limits.y-limits.x);
                 float band=texture2D(bands,vec2(clamp(radius,0.,1.),.5)).g;
                 float plume=.86+.14*sin(p.z*.00078+sin(p.x*.00089));
-                float h=p.y/(178.+67.*band);
+                float h=p.y/(124.+76.*band);
                 return band*plume*exp(-h*h);
             }
             void main(){
@@ -32,8 +32,8 @@ export function paleRingMist(uniforms,touchDevice) {
                 float tau=.065*density(eye+ray*270.)+.13*density(eye+ray*820.)
                     +.21*density(eye+ray*1640.)+.36*density(eye+ray*2980.)+.54*density(eye+ray*5000.);
                 float forward=pow(max(0.,dot(ray,sun)),6.);
-                vec3 colour=mix(vec3(.070,.089,.111),vec3(.25,.275,.28),forward);
-                mist=vec4(colour,nearMix*(1.-exp(-tau*1.35)));
+                vec3 colour=mix(vec3(.19,.34,.45),vec3(.63,.82,.92),forward);
+                mist=vec4(colour,nearMix*(1.-exp(-tau*1.83)));
                 gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
             }`,
         fragmentShader:`varying vec4 mist;void main(){gl_FragColor=mist;}`,

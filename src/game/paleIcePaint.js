@@ -1,14 +1,15 @@
 import * as THREE from 'three';
 import {seededRandom} from './random.js';
 
-// Tileable crushed mineral, branching joints and grain. RGBA stores frost variation,
-// relief, sediment and fractures. The shader lights the resulting surface.
+// Filtered relief slopes in RG, ice grain in B and sparse fracture lines in A.
+// Interpolating slopes keeps the reflected light smooth even at touching distance.
 let source;
 export function iceSurfaceTexture() {
     if(source)return source.clone();
     const size=256, cells=12, rng=seededRandom('Cantle alluvial ice');
     const data=new Uint8Array(size*size*4), sites=new Float32Array(cells*cells*3);
     for(let i=0;i<sites.length;i++)sites[i]=rng();
+    const relief=new Float32Array(size*size);
     const noiseGrid=new Float32Array(128*128);
     for(let i=0;i<noiseGrid.length;i++)noiseGrid[i]=rng();
     function noise(u,v,frequency) {
@@ -38,13 +39,20 @@ export function iceSurfaceTexture() {
         }
         const scar=(1-saturate((second-closest)*14)) * saturate((coarse+.22*mineral-.39)*4);
         const strata=.5+.5*Math.sin(4*b+1.6*Math.sin(a)+5*warpY+1.2*grain);
-        const rubble=saturate((coarse*.52+grain*.26+speck*.08+strata*.14-.46)*4.6);
+        const frost=coarse*.48+grain*.30+speck*.08+strata*.14;
         const height=.50*coarse+.20*grain+.07*speck+.18*strata-.14*scar;
         const k=(y*size+x)*4;
-        data[k]=255*saturate(.6*coarse+.28*grain+.12*speck);
-        data[k+1]=255*saturate(height);
-        data[k+2]=255*rubble;
+        relief[y*size+x]=height;
+        data[k+2]=255*frost;
         data[k+3]=255*saturate(scar);
+    }
+    const last=size-1;
+    for(let y=0;y<size;y++)for(let x=0;x<size;x++) {
+        const du=relief[y*size+((x+1)&last)]-relief[y*size+((x-1)&last)];
+        const dv=relief[((y+1)&last)*size+x]-relief[((y-1)&last)*size+x];
+        const k=4*(y*size+x);
+        data[k]=Math.round(127.5+127*Math.tanh(du*8));
+        data[k+1]=Math.round(127.5+127*Math.tanh(dv*8));
     }
     const texture=new THREE.DataTexture(data,size,size);
     texture.wrapS=texture.wrapT=THREE.RepeatWrapping;
@@ -56,56 +64,60 @@ export function iceSurfaceTexture() {
 export const iceSurfaceFragment=`
     uniform sampler2D minerals;
     uniform vec3 sun;
-    varying vec3 local,normalWorld,view,rock;
-    varying vec2 grainUv;varying float reliefScale;
+    varying vec3 local,normalWorld,view,rock,slopeU,slopeV;
+    varying vec2 grainUv;
     void main() {
         vec3 n=normalize(normalWorld),v=normalize(view);
         vec4 grain=texture2D(minerals,grainUv);
         #ifdef ICE_COMPACT
             vec4 fine=grain;
         #else
-            vec4 fine=texture2D(minerals,grainUv*3.77+vec2(.31,.67));
+            // Fine frost is a separately filtered layer. Its wavelength on a
+            // landmark berg is a few metres, down to centimetres per texel.
+            vec4 fine=texture2D(minerals,grainUv*15.3+vec2(.31,.67));
         #endif
-        float height=(grain.g+.10*fine.g)*reliefScale;
-        vec3 dx=dFdx(-view),dy=dFdy(-view);
-        vec3 across=cross(dy,n),along=cross(n,dx);
-        float det=dot(dx,across);
-        vec3 slope=(across*dFdx(height)+along*dFdy(height))*(sign(det)/max(abs(det),.0000001));
-        n=normalize(n-slope*inversesqrt(1.+1.55*dot(slope,slope)));
+        vec2 slopes=(grain.rg-.5)*.81+(fine.rg-.5)*.21;
+        vec3 wrinkle=slopeU*slopes.x+slopeV*slopes.y;
+        n=normalize(n-wrinkle+n*dot(n,wrinkle));
+
         float bed=local.y+.19*local.x-.12*local.z+.10*sin(local.z*3.9+local.x*2.1);
-        float seam=abs(bed+.13+(grain.r-.5)*.24);
-        float core=max(rock.r,.87*(1.-smoothstep(.015,.16,seam)));
-        float dust=smoothstep(.22,.85,grain.b*.6+fine.b*.26+core*.52);
-        float snow=smoothstep(.29,.80,grain.r*.47+rock.g*.43+fine.r*.10);
-        vec3 fresh=mix(vec3(.105,.175,.195),vec3(.55,.58,.55),snow);
-        vec3 stone=mix(vec3(.040,.034,.029),vec3(.18,.16,.13),grain.r);
-        vec3 paint=mix(fresh,stone,dust*.91);
-        float fracture=max(grain.a*.73,fine.a*.28);
-        paint*=1.-.53*core-.28*fracture;
+        float seam=abs(bed+.13+(grain.b-.5)*.25);
+        float core=max(rock.r,.75*(1.-smoothstep(.018,.15,seam)));
+        // Silicate is confined to the narrow centre of a bedding joint and
+        // isolated fracture veins. The broad exposed core is blue glacial ice.
+        float dust=max((1.-smoothstep(.028,.093,seam))*smoothstep(.23,.46,grain.b),
+                        smoothstep(.44,.77,grain.a)*smoothstep(.54,.65,grain.b));
+        float shelf=smoothstep(.35,.76,rock.g*.52+grain.b*.40+fine.b*.08);
+        float frost=clamp(.24+.78*shelf-.59*core,0.,1.);
+        vec3 crust=mix(vec3(.20,.50,.70),vec3(.94,.98,1.),frost);
+        crust=mix(crust,vec3(.07,.24,.39),core*.67);
+        crust=mix(crust,vec3(.18,.15,.13),dust*.86);
+        crust*=1.-.16*core-.30*grain.a;
         float ndl=dot(n,sun);
-        float light=smoothstep(-.075,.72,ndl)*(.44+.56*max(ndl,0.));
-        vec3 colour=paint*(vec3(.036,.054,.079)+light*vec3(1.,.98,.92));
-        float rim=pow(1.-max(0.,dot(n,v)),3.)*smoothstep(-.06,.40,ndl);
-        float frost=(.05+.12*grain.b)*(1.-dust);
-        colour+=vec3(.65,.83,.94)*rim*frost;
-        float glint=pow(max(0.,dot(n,normalize(sun+v))),75.);
-        colour+=glint*max(ndl,0.)*(1.-dust)*(.08+.62*grain.g);
-        float haze=smoothstep(230.,3200.,length(view))*.77;
-        colour=mix(colour,vec3(.081,.102,.122),haze);
+        float direct=smoothstep(-.075,.72,ndl)*(.44+.56*max(ndl,0.));
+        vec3 shade=mix(vec3(.005,.023,.049),vec3(.019,.074,.125),frost);
+        vec3 colour=mix(shade*(1.-.43*dust-.20*core)*(.67+.33*smoothstep(-1.,0.,ndl)),crust,direct);
+        float edge=pow(1.-clamp(dot(n,v),0.,1.),3.);
+        float scatter=edge*(.22+.78*smoothstep(-.54,.34,ndl))*(1.-dust);
+        colour+=vec3(.085,.35,.55)*scatter;
+        float glint=pow(max(0.,dot(n,normalize(sun+v))),100.);
+        colour+=vec3(.89,.97,1.)*glint*max(ndl,0.)*(.25+.78*fine.b)*(1.-dust);
+        float haze=smoothstep(230.,3200.,length(view))*.73;
+        colour=mix(colour,vec3(.145,.245,.31),haze);
         gl_FragColor=vec4(colour,1.);
     }`;
 
-// Two oblique axes keep the cracks continuous around ledges. Small mineral
-// flecks break up the bedding without repeating latitude stripes.
+// These oblique coordinates wrap continuously over shelves and fractured faces.
 export const iceSurfaceVertex=`
-    uniform vec3 sun;
     attribute vec3 geology;
-    varying vec3 local,normalWorld,view,rock;
-    varying vec2 grainUv;varying float reliefScale;
+    varying vec3 local,normalWorld,view,rock,slopeU,slopeV;
+    varying vec2 grainUv;
     void setIceSurface(mat3 basis,vec3 toEye) {
         local=position;rock=geology;view=toEye;
-        reliefScale=.075*min(length(basis[0]),min(length(basis[1]),length(basis[2])));
-        normalWorld=normalize(basis*(normal/vec3(dot(basis[0],basis[0]),dot(basis[1],basis[1]),dot(basis[2],basis[2]))));
-        grainUv=vec2(dot(local,vec3(.81,.25,.58))+.16*local.z*local.y,
-                     dot(local,vec3(-.31,.91,.29))+.18*local.x*local.z)*.82;
+        vec3 squared=vec3(dot(basis[0],basis[0]),dot(basis[1],basis[1]),dot(basis[2],basis[2]));
+        normalWorld=normalize(basis*(normal/squared));
+        vec3 u=vec3(.81,.25,.58),w=vec3(-.31,.91,.29);
+        grainUv=vec2(dot(local,u)+.16*local.z*local.y,dot(local,w)+.18*local.x*local.z)*.82;
+        slopeU=normalize(basis*((u+.16*vec3(0.,local.z,local.y))/squared));
+        slopeV=normalize(basis*((w+.18*vec3(local.z,0.,local.x))/squared));
     }`;

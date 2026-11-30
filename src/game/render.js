@@ -1822,7 +1822,7 @@ export class SpaceRenderer {
             return;
         let material;
         if(id==='pale-rings') {
-            material=paleBergMaterial(sunPositionForSystem(location.systemId),LOCATIONS[location.parentId].position,this.touchDevice);
+            material=paleBergMaterial(sunPositionForSystem(location.systemId),LOCATIONS[location.parentId].position);
         } else {
             const map = this.createPixelPanelTexture(style.texture, style.dark, style.light, 'rock', 128);
             map.repeat.set(3.6, 3.6);

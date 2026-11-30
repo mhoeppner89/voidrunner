@@ -5,7 +5,7 @@ import {existsSync} from 'node:fs';
 import {mkdir,readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 const tag=process.argv[2]??'after';
-if(!['before','first-pass','after'].includes(tag))throw Error('Choose before, first-pass or after');
+if(!['before','first-pass','second-pass','after'].includes(tag))throw Error('Choose before, first-pass, second-pass or after');
 const output=resolve('output/pale-rings',tag);
 await mkdir(output,{recursive:true});
 const source=await readFile(new URL('./pale-rings.js',import.meta.url),'utf8');
@@ -45,7 +45,7 @@ try {
         const {makeCamera}=await import('/tools/playtest/location-review/pale-rings.js');
         window.reviewCamera=await makeCamera(s);
     });
-    const views=['level-8-start','approach-20km','surface-3km','skim-300','inside-along','inside-through','berg-cover','fragment-group'];
+    const views=['level-8-start','approach-20km','surface-3km','skim-300','inside-along','inside-through','berg-cover','fragment-group','berg-face','fragment-crossing'];
     const selected=process.env.VR_VIEWS?.split(',')??views;
     for(const key of selected){
         if(!views.includes(key))throw Error('Unknown Pale Rings view: '+key);

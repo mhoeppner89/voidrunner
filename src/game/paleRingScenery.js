@@ -18,16 +18,21 @@ export function createPaleRing(host, field, sunPosition, touchDevice) {
         profile[i*4]=Math.round(127*paleRingDepth(u));
         // Broad density for close haze. Average over the width of a dust
         // stream so fine radial structure never projects as converging lines.
-        let sum=0;
-        for(let tap=-6;tap<=6;tap++)sum+=(7-Math.abs(tap))*paleRingDepth(u+tap*.008);
+        let sum=0, mid=0;
+        for(let tap=-6;tap<=6;tap++){
+            const weight=7-Math.abs(tap);
+            sum+=weight*paleRingDepth(u+tap*.008);
+            mid+=weight*paleRingDepth(u+tap*.0016);
+        }
         profile[i*4+1]=Math.round(165*sum/49);
+        profile[i*4+2]=Math.round(127*mid/49);
         profile[i*4+3]=255;
     }
     const bands=new THREE.DataTexture(profile,samples,1);
     bands.magFilter=bands.minFilter=THREE.LinearFilter;
     bands.needsUpdate=true;
     const uniforms={
-        nearMix:{value:0},minerals:{value:iceSurfaceTexture()},depthScale:{value:1}, bands:{value:bands}, limits:{value:new THREE.Vector2(inner,outer)},
+        heightSpread:{value:1},nearMix:{value:0},minerals:{value:iceSurfaceTexture()},depthScale:{value:1}, bands:{value:bands}, limits:{value:new THREE.Vector2(inner,outer)},
         sun:{value:new THREE.Vector3(...sunPosition).sub(new THREE.Vector3(...host.position)).normalize()},
         eye:{value:new THREE.Vector3()}, clock:{value:0},
     };
@@ -41,24 +46,37 @@ export function createPaleRing(host, field, sunPosition, touchDevice) {
     const material=createFlightEffectMaterial({uniforms,transparent:true,side:THREE.DoubleSide,
         forceSinglePass:true,depthWrite:false,
         vertexShader:`varying vec3 here; varying float weight;
-            attribute float layerWeight;
-            void main(){here=position;weight=layerWeight;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+            attribute float layerWeight;uniform float heightSpread;
+            void main(){here=position;here.y*=heightSpread;weight=layerWeight;gl_Position=projectionMatrix*modelViewMatrix*vec4(here,1.);}`,
         fragmentShader:density+`
             uniform vec3 eye,sun;uniform float depthScale,nearMix;
+            uniform sampler2D minerals;
             varying vec3 here; varying float weight;
             void main(){
                 vec3 ray=here-eye;float d=length(ray);ray/=max(1.,d);
                 float grazing=abs(ray.y);
-                if(d<=480. || grazing<=.001)discard;
+                if(d<=170. || grazing<=.002)discard;
                 float ripple=18.*sin(here.z*.00051+here.x*.00013)+9.*sin(here.z*.00131);
-                float tau=depthAt(here.xz+normalize(here.xz)*ripple);
-                float fade=smoothstep(480.,6800.,d)*smoothstep(.001,.065,grazing);
-                float a=(1.-nearMix)*(1.-exp(-tau*weight*depthScale*fade/max(.22,grazing)));
+                float u=(length(here.xz)+ripple-limits.x)/(limits.y-limits.x);
+                vec3 profile=texture2D(bands,vec2(clamp(u,0.,1.),.5)).rgb;
+                // At a shallow viewing angle only broad bands can be resolved.
+                // Keep their divisions visible beyond a few hundred units.
+                float resolved=smoothstep(.017,.13,grazing);
+                float tau=mix(profile.g*1.54,profile.r*2.,resolved);
+                if(nearMix>.001){
+                    vec2 flow=vec2((length(here.xz)-limits.x)*.00032,here.z*.00010);
+                    float fleck=texture2D(minerals,flow).b;
+                    float dust=mix(profile.g*1.54,profile.b*2.,smoothstep(.035,.32,grazing));
+                    tau=mix(tau,dust*(.24+.78*smoothstep(.22,.75,fleck)),nearMix);
+                }
+                float fade=smoothstep(170.,620.,d)*smoothstep(.002,mix(.03,.085,nearMix),grazing);
+                float sheet=mix(1.,smoothstep(45.,245.,abs(eye.y)),nearMix);
+                float a=sheet*(1.-exp(-tau*weight*depthScale*fade/max(.25,grazing)));
                 if(a<.002)discard;
                 float along=dot(here,sun);
                 float shadow=along<0.?smoothstep(.94,1.05,length(here-along*sun)/${host.radius.toFixed(1)}):1.;
                 float light=.51+.26*step(0.,-ray.y*sun.y)+.65*pow(max(0.,dot(ray,sun)),6.);
-                vec3 ice=mix(vec3(.32,.48,.60),vec3(.85,.91,.92),min(1.,tau));
+                vec3 ice=mix(vec3(.35,.61,.77),vec3(.83,.94,1.),min(1.,tau));
                 gl_FragColor=vec4(ice*light*mix(.28,1.,shadow),a);
             }`});
     material.map=bands; // Owned by this location and released with its meshes.
@@ -89,12 +107,13 @@ export function createPaleRing(host, field, sunPosition, touchDevice) {
     const rng=seededRandom('cantle crushed ice');
     const ice=createFlightEffectMaterial({uniforms,defines:touchDevice?{ICE_COMPACT:1}:{},
         vertexShader:density+wrap+iceSurfaceVertex+`
+            attribute float tileSpan;
             void main(){
                 vec3 center=instanceMatrix[3].xyz;
-                center.xz=tile(center.xz,3600.);
+                center.xz=tile(center.xz*(tileSpan/3600.),tileSpan);
                 float tau=depthAt(center.xz);
                 float range=length(center-eye);
-                float scale=smoothstep(0.,.48,tau)*(1.-smoothstep(1350.,1780.,range));
+                float scale=smoothstep(.01,.44,tau)*(1.-smoothstep(tileSpan*.37,tileSpan*.49,range));
                 mat3 basis=mat3(instanceMatrix);
                 vec3 p=center+basis*position*scale;
                 setIceSurface(basis,eye-p);
@@ -102,8 +121,11 @@ export function createPaleRing(host, field, sunPosition, touchDevice) {
             }`,fragmentShader:iceSurfaceFragment});
     ice.map=uniforms.minerals.value;
     const part=new THREE.Object3D();
-    function debris(variant,detail,count,minimum,span){
-        const mesh=new THREE.InstancedMesh(iceBodyGeometry(variant,detail),ice,count);
+    function debris(variant,detail,count,minimum,span,tileSpan){
+        const geometry=iceBodyGeometry(variant,detail);
+        geometry.setAttribute('tileSpan',new THREE.BufferAttribute(
+            new Float32Array(geometry.attributes.position.count).fill(tileSpan),1));
+        const mesh=new THREE.InstancedMesh(geometry,ice,count);
         for(let i=0;i<count;i++){
             part.position.set(rng()*3600,(rng()-rng())*220,rng()*3600);
             const size=minimum+span*rng()**2;
@@ -116,12 +138,12 @@ export function createPaleRing(host, field, sunPosition, touchDevice) {
         }
         mesh.frustumCulled=false;root.add(mesh);return mesh;
     }
-    const chips=debris(2,0,touchDevice?255:1050,.2,2.4);
-    const chunks=debris(4,1,touchDevice?65:250,2.4,6.8);
+    const chips=debris(2,0,touchDevice?255:1050,.24,2.4,1160);
+    const chunks=debris(4,1,touchDevice?65:250,2.4,6.8,2680);
 
     // Debris shed from the ridge. This cluster stays at its real orbital
     // coordinates when the camera moves, including across recycling tiles.
-    const fragments=new THREE.InstancedMesh(iceBodyGeometry(3,2),paleBergMaterial(sunPosition,host.position,touchDevice),30);
+    const fragments=new THREE.InstancedMesh(iceBodyGeometry(3,2),paleBergMaterial(sunPosition,host.position),30);
     for(let i=0;i<fragments.count;i++){
         const t=rng(), size=2.2+8.6*rng()**2;
         part.position.set(field.orbitRadius+780+145*t+(rng()-.5)*95,
@@ -131,17 +153,18 @@ export function createPaleRing(host, field, sunPosition, touchDevice) {
     }
     fragments.computeBoundingSphere();root.add(fragments);
     const mist=paleRingMist(uniforms,touchDevice);root.add(mist);
-    const grains=new THREE.BufferGeometry(), offsets=new Float32Array(400*3);
+    const grains=new THREE.BufferGeometry(), offsets=new Float32Array(560*3);
     for(let i=0;i<offsets.length;i++)offsets[i]=rng()*96;
     grains.setAttribute('position',new THREE.BufferAttribute(offsets,3));
     const frost=new THREE.Points(grains,createFlightEffectMaterial({uniforms,transparent:true,depthWrite:false,
-        vertexShader:density+wrap+`varying float alpha;
+        vertexShader:density+wrap+`uniform vec3 sun;varying float alpha;
             void main(){vec3 p=mod(position-eye+48.,96.)-48.;
                 float dist=length(p);vec3 world=p+eye;
-                alpha=.68*min(1.,depthAt(world.xz))*(1.-smoothstep(45.,230.,abs(world.y)))
+                float sparkle=pow(.5+.5*sin(dot(position,vec3(.73,.41,.29))+clock*.75+dot(p/max(1.,dist),sun)*4.),8.);
+                alpha=(.42+1.9*sparkle)*min(1.,depthAt(world.xz))*(1.-smoothstep(75.,255.,abs(world.y)))
                     *(1.-smoothstep(28.,47.,dist))*smoothstep(1.,5.,dist);
                 gl_Position=projectionMatrix*modelViewMatrix*vec4(world,1.);
-                gl_PointSize=clamp(28./max(1.,dist),1.,3.);
+                gl_PointSize=clamp((31.+28.*sparkle)/max(1.,dist),1.,3.);
             }`,fragmentShader:`varying float alpha;void main(){
                 gl_FragColor=vec4(.76,.89,1.,alpha*(1.-smoothstep(.12,.5,length(gl_PointCoord-.5))));}`}));
     frost.frustumCulled=false;root.add(frost);
@@ -155,29 +178,38 @@ export function createPaleRing(host, field, sunPosition, touchDevice) {
         chips.visible=chunks.visible;
         chips.count=touchDevice?(low?135:255):(low?260:economical?440:1050);
         chunks.count=touchDevice?(low?35:65):(low?65:economical?110:250);
-        // Keep the approved high-altitude band profile. Inside the annulus
-        // replace it completely with the integrated mist.
+        // Mist fills the nearby volume. The distant sheet reappears as soon
+        // as a climb gives the pilot a view of its broad face.
         const altitude=THREE.MathUtils.smoothstep(Math.abs(eye.y),470,3400);
         const outside=Math.max(inner-radius,radius-outer,0);
         const nearMix=(1-altitude)*(1-THREE.MathUtils.smoothstep(outside,1000,7000));
         uniforms.nearMix.value=nearMix;
-        haze.visible=nearMix<.999;
+        haze.visible=nearMix<.999 || Math.abs(eye.y)>45;
         mist.visible=nearMix>.001;
         mist.position.copy(eye);
         fragments.visible=chunks.visible && eye.distanceToSquared(fragments.boundingSphere.center)<3600*3600;
         const layers=low?2:economical?3:5;
-        geo.setDrawRange(low?192*6:0,layers*192*6);
-        uniforms.depthScale.value=low?1/.46:layers===3?1/.86:1;
+        // Inside the mist, the broad dust bands need only one distant
+        // sample on economical settings. Separate their heights gradually
+        // on the climb, preserving the integrated optical depth.
+        const spread=low || economical ? THREE.MathUtils.smoothstep(Math.abs(eye.y),620,1300) : 1;
+        uniforms.heightSpread.value=spread;
+        if(spread===0){
+            geo.setDrawRange(0,192*6);
+            uniforms.depthScale.value=1/.4;
+        }else{
+            geo.setDrawRange(low?192*6:0,layers*192*6);
+            uniforms.depthScale.value=low?1/.46:layers===3?1/.86:1;
+        }
         frost.visible=Math.abs(eye.y)<280 && radius>inner-48 && radius<outer+48;
-        grains.setDrawRange(0,touchDevice?(low?64:112):(low?180:400));
+        grains.setDrawRange(0,touchDevice?(low?96:156):(low?240:560));
     };
     return root;
 }
 
-export function paleBergMaterial(sunPosition,hostPosition,touchDevice) {
+export function paleBergMaterial(sunPosition,hostPosition) {
     const minerals=iceSurfaceTexture();
     const material=createFlightEffectMaterial({
-        defines:touchDevice?{ICE_COMPACT:1}:{},
         uniforms:{minerals:{value:minerals},sun:{value:new THREE.Vector3(...sunPosition).sub(new THREE.Vector3(...hostPosition)).normalize()}},
         vertexShader:iceSurfaceVertex+`
             void main(){
