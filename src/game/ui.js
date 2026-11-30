@@ -3259,7 +3259,7 @@ export class GameUI {
             state.lastRendered = identity;
         }
         const choices = node.choices ?? [{label:this.adventureLabel('Weiter','Continue'),next:node.next ?? '@end'}];
-        const art = !state.space ? ACTIVE_DOCK_ART_BY_LOCATION[dockArtId(this.dockLocation)]?.bar : undefined;
+        const art = !state.space ? ACTIVE_DOCK_ART_BY_LOCATION[LOCATIONS[this.dockLocation]?.serviceArt ?? dockArtId(this.dockLocation)]?.bar : undefined;
         panel.style.backgroundImage = art ? `linear-gradient(90deg,rgba(2,8,16,.35),rgba(2,8,16,.90)),url("${art}")` : '';
         panel.classList.remove('is-hidden');
         panel.setAttribute('aria-label',state.person.name);
@@ -4567,7 +4567,7 @@ export class GameUI {
         if (art) {
             const source = VESPER_HOVER_PREVIEW && locationId === 'vesper' && screen === 'concourse'
                 ? './art/locations/simplified/vesper-preview.webp'
-                : art[screen] ?? art.concourse;
+                : (screen === 'concourse' ? art.concourse : ACTIVE_DOCK_ART_BY_LOCATION[location.serviceArt ?? dockArtId(locationId)]?.[screen]) ?? art.concourse;
             return `<img ${screen==='concourse'?'data-concourse-plate':''} src="${source}" alt="${escapeHtml(label)}" draggable="false">`;
         }
         const screenLabel = screen === 'bar' ? t(socialVenueKey(location)) : screen === 'market' ? t('MARKET') : t('CONCOURSE');

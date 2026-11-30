@@ -475,7 +475,7 @@ const expansionConcourse = {
 export const LOCATIONS = Object.freeze(Object.fromEntries(Object.entries({
     ...HELIOS_WITH_SYSTEM, ...GALAXY_LOCATIONS, ...GENERIC_STATION_PORTS, ...MARCH_LOCATIONS, ...jumpPointLocations, ...SECTOR_LOCATIONS,
 }).filter(([id]) => !RETIRED_HELIOS_PORTS.has(id)).map(([id,location])=>[id,{...location,...SECTOR_LEGACY_METADATA[id],
-    ...(expansionConcourse[id] ? {dockArt: expansionConcourse[id]} : {}),
+    ...(expansionConcourse[id] ? {dockArt: expansionConcourse[id], serviceArt: location.dockArt ?? id} : {}),
     security:careerRegion(location.systemId,id),
     encounterRate:careerRegion(location.systemId,id).jumpChance,
     guildPresence:Object.freeze(Object.fromEntries((location.guilds??[]).map((guild,i)=>[guild,i===0?1:.45]))),
