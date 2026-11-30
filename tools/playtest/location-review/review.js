@@ -32,7 +32,7 @@ async function select(){
     if(!flight)return;
     flight.clearTransientSpace();
     flight.setupArena({site:selected.site,environment:selected.environment??'open',scenario:selected.scenario??'1v2',testMode:'review'},false);
-    flight.updateActiveInstance(true);selected.prepare?.(flight);
+    flight.updateActiveInstance(true);
     camera=await selected.makeCamera(flight);$('play').disabled=false;
     reset();$('status').textContent='';
 }
