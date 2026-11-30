@@ -66,6 +66,7 @@ export const ArenaStagingMethods = {
         }
         // Activate the field first: planning needs its obstacle grid for
         // line-of-sight checks.
+        if (this.arena && site.stage === 'mines') this.minefield=null;
         if (site.instanceId) {
             player.position = [...LOCATIONS[site.instanceId].position];
             this.updateActiveInstance?.(true);
@@ -230,6 +231,15 @@ export const ArenaStagingMethods = {
             add(at(590,-50,-565),'ahead','Drive noise behind the eastern dust lane.');
             add(at(-420,10,395),'flank','Contact emerging from the western dust lane.');
             add(at(617,-30,-90),'flank','Drive noise behind the eastern dust lane.');
+            break;
+        }
+        case 'mines': {
+            position.copy(center);position.z+=790;
+            const relative=(x,y,z)=>center.clone().add(new THREE.Vector3(x,y,z));
+            add(relative(-44,15,-290),'ahead','Contact waiting at the fork.');
+            add(relative(63,47,-412),'ahead','Second contact above the sweep exit.');
+            add(relative(952,120,-465),'flank','Contact entering the picket spur.',false);
+            add(relative(-410,255,170),'above','Contact diving over the inner belt.',false);
             break;
         }
         case 'horizon': {

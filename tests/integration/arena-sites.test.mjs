@@ -134,6 +134,7 @@ test('Arena Run visits every site and changes site between consecutive waves',()
  assert.deepEqual(new Set(RUN_WAVES.map(w=>w.site)),new Set(ARENA_SITE_IDS));
  for(let i=1;i<RUN_WAVES.length;i++)assert.notEqual(RUN_WAVES[i].site,RUN_WAVES[i-1].site,`waves ${i} and ${i+1}`);
  assert.deepEqual(new Set(RUN_WAVES.map(w=>ARENA_SITES[w.site].systemId)),new Set(Object.values(ARENA_SITES).map(s=>s.systemId)));
+ assert.equal(RUN_WAVES[22].site,'wardline-minefield','the ace screen holds the Wardline sweep');
 });
 
 test('Pale Rings berg blocks a bolt and the pilot at the surface indexed for steering',()=>{

@@ -23,6 +23,8 @@ export const ARENA_SITES = Object.freeze({
         tip:'Gas limits radar to 600 and doubles lock time. The beacon marks clear space. Energy fire charges the sheets. Cross the gaps or leave on the hiss.'}),
     'verge-lanes': Object.freeze({ name: 'Verge lanes', place: 'Helios Verge', systemId: 'helios-verge', environment: 'open', stage: 'open',
         tip: 'Open space. Nothing to hide behind; late arrivals swing in on a flank.' }),
+    'wardline-minefield': Object.freeze({name:'Wardline Minefield',place:'Wardline',systemId:'wardline',environment:'debris-field',instanceId:'wardline-minefield',stage:'mines',
+        tip:'Follow the green lamps through the sweep. Red lamps quicken before a mine bursts.'}),
     'acheron-horizon': Object.freeze({ name: 'Event horizon', place: 'Acheron', systemId: 'acheron', environment: 'open', stage: 'horizon',
         tip: 'Open space facing the black hole. They come out of the glare.' }),
     'shardbelt-rim': Object.freeze({ name: 'Shardbelt rim', place: 'Helios Verge', systemId: 'helios-verge', environment: 'asteroid-field', instanceId: 'shardbelt', stage: 'rim',

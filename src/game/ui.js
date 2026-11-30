@@ -5689,6 +5689,13 @@ export class GameUI {
             const [wx, wy] = warpPoint(contact.x, contact.y);
             const x = wx * radius;
             const y = wy * radius;
+            if(contact.type==='mine'||contact.type==='armed-mine'){
+                const armed=contact.type==='armed-mine',size=(armed?2.5:1.75)*ratio;
+                ctx.strokeStyle=armed?'#ff785f':'#bd6e62';
+                ctx.lineWidth=Math.max(1,ratio);
+                ctx.strokeRect(x-size,y-size,size*2,size*2);
+                continue;
+            }
             if(contact.type==='missile'){
                 ctx.fillStyle='#ff9b55';
                 ctx.fillRect(x-2*ratio,y-2*ratio,4*ratio,4*ratio);

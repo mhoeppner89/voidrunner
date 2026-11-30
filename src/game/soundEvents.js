@@ -28,6 +28,8 @@ export const SOUND_EVENTS = {
     'veil-discharge': {bus:'world',range:1700,layers:[['ion',.7],['ion-sizzle',.75]]},
     'flare-dispense': {bus:'cockpit',layers:[['flare-dispense',.85,{vary:.05}],['thump',.25]]},
     'lance-charge': {bus:'world',range:1800,layers:[['lance-whine',.85]]},
+    'ward-mine-alert': {bus:'world',range:380,spacing:.18,priority:3,layers:[['lock-warble',.9],['lance-lock',.45]]},
+    'ward-mine-burst': {bus:'world',range:1500,farSpacing:0,priority:3,layers:[['explosion',.85],['flak-burst',.65]]},
     'lance-freeze': {bus:'cockpit',priority:3,layers:[['break-cue',.8],['lance-lock',.45]]},
     'lance-fire': {bus:'world',range:2000,layers:[['lance-shot',.95]]},
     'ecm-hum': {bus:'world',range:650,layers:[['ecm-loop',.42]]},

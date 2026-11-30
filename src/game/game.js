@@ -113,6 +113,9 @@ import { deliverMiningPayload, destroyMiningUnit, finishMiningRecall, miningRese
 import { createMiningDroneSystem } from './droneSystem.js';
 import { createPdcDroneController, destroyPdcDrone } from './dronePdc.js';
 import { quoteDroneService, commitDroneService } from './droneService.js';
+import {PICKET_LOCKER,picketLocker} from './locations/minefieldSalvage.js';
+import {enterMinefield, tickMinefield, burstMine, mineAvoidance, minePressure, sightMine, mineShotReady, minefieldArrival, patrolSweep} from './locations/minefield.js';
+import {FIELD as WARDLINE_FIELD} from './locations/minefieldLayout.js';
 import { asteroidCollisionMesh, asteroidCollisionRadius, ASTEROID_COLLISION_FACTOR, generateAsteroidField, buildGraveyardPieces, generateRegionalAsteroidField, generateWreckNodes, graveyardCollisionMesh, graveyardZoneAt, graveyardZoneLabel, GRAVEYARD_GEOMETRY_PROFILES, GRAVEYARD_MODEL_COLLIDERS, GRAVEYARD_MODEL_COLLIDER_MAX_RADIUS, GRAVEYARD_MODEL_WRECKS, REGIONAL_ASTEROID_FIELD_IDS, wreckNodeCollisionMesh, wreckNodeCollisionRadius } from './worldData.js';
 import { steerToward } from './npcNav.js';
 import { steerRacePilot } from './raceNavigation.js';
@@ -2753,6 +2756,7 @@ export class GameSession {
             return;
         if(!this.arena&&next!==this.activeInstanceId)this.clearCombatDebris();
         if(next===CRUCIBLE)this.crucible ??= mineState(LOCATIONS[next].position);
+        if(next===WARDLINE_FIELD || this.minefield)enterMinefield(this,next);
         this.activeInstanceId = next;
         this.renderer.setActiveInstance(next);
         if (next === DRYDOCK && !this.arena && !this.save.arenaRun && !this.save.world.drydockPalletsIssued) {
@@ -3363,6 +3367,7 @@ export class GameSession {
         this.autoDockCheck();
         this.updateActiveInstance();
         this.updateAssetWarmup();
+        if(this.activeInstanceId===WARDLINE_FIELD)tickMinefield(this);
         this.updateBountySpawns();
         if (this.save.activeMissions.some(m => m.kind === 'patrol')) {
             for (const message of completeSiteWork(this.save,'patrol')) this.ui.showToast(message,'success');
@@ -4661,8 +4666,8 @@ export class GameSession {
             this.forEachHullObstacle(position, margin, SHIP_COLLIDERS[collisionVariant].contactRadius * this.playerHullScale(), obstacle => {
                 if(obstacle.cover)return;
                 const hit=shipVsObstacle(position,shipQuat,collisionVariant,this.playerHullScale(),obstacle,contact);
-                if (hit)
-                    resolveContact(label);
+                if(hit && obstacle.shape==='mine'){burstMine(this,obstacle,'collision');return;}
+                if (hit) resolveContact(label);
             });
         }
     }
@@ -4964,7 +4969,7 @@ export class GameSession {
         out.multiplyScalar(length).add(position).sub(muzzle).normalize();
         return out;
     }
-    fireBeam(ownerId, weapon, start, direction, beamId) {
+    fireBeam(ownerId, weapon, start, direction, beamId, intendedId) {
         const end=start.clone().addScaledVector(direction,weapon.range);
         const obstacleHit=this.firstObstacleHitInfo(start,end,ownerId);
         let nearest=obstacleHit?.t ?? 1;
@@ -5005,7 +5010,8 @@ export class GameSession {
             const impact = this.renderer.weaponImpact(impactActor, victim === 'player' ? this.playerHullExtents() : victim ? this.npcHullExtents(victim) : impactActor.half, end, start, weapon, color);
             if (impact?.isVector3) end.copy(impact);
         } else if (victim || droneVictim || nearest < 1) this.renderer.spawnImpact(hullHit, color, false);
-        if(ownerId==='player'&&!victim&&!droneVictim&&obstacleHit?.obstacle?.shape==='wreck-node-mesh')
+        if(!victim&&!droneVictim&&obstacleHit?.obstacle.shape==='mine')burstMine(this,obstacleHit.obstacle,'shot',ownerId,intendedId);
+        if(ownerId==='player'&&!victim&&!droneVictim&&(obstacleHit?.obstacle?.shape==='wreck-node-mesh'||obstacleHit?.obstacle?.id===PICKET_LOCKER))
             this.hitSalvageWreck(obstacleHit.obstacle.id,weapon.damageFlat,hullHit,direction);
         if(droneVictim){if(droneVictim.ownerId)damageNpcDrone(this,droneVictim,weapon.damageFlat);else this.damagePdcDrone(droneVictim.id,weapon.damageFlat,'beam fire');}
         else if(victim==='player')this.damagePlayer(weapon.damageFlat,weapon.kind==='pdc'?'weapons fire':'beam fire',false,weapon,hullHit,start,ownerId);
@@ -6209,8 +6215,10 @@ export class GameSession {
     // Mining is owned exclusively by the drone transaction system.
     extractAsteroid() { return false; }
     hitSalvageWreck(nodeId, damage, hit, direction) {
-        const node=this.wreckNodes.find(entry=>entry.id===nodeId && !entry.combatLoot && entry.remaining>0);
-        if(!node || this.activeInstanceId!==(node.instanceId ?? 'mourning-line') || !(damage>0))return;
+        const locker=nodeId===PICKET_LOCKER && this.activeInstanceId===WARDLINE_FIELD && !this.arena;
+        const node=locker?(this.minefield.locker??=picketLocker(this.save.world)):this.wreckNodes.find(entry=>entry.id===nodeId && !entry.combatLoot);
+        if(!node || node.remaining<=0 || !locker && this.activeInstanceId!==(node.instanceId ?? 'mourning-line') || !(damage>0))return;
+        if(locker)node.scanned=this.save.world.scannedNodes.includes(nodeId);
         if(!node.scanned){
             if(this.save.player.currentTargetId===node.id)this.setMonitorStatus(t('Scan this wreck first.'));
             return;
@@ -6594,6 +6602,11 @@ export class GameSession {
         if (this.scanCooldown > 0)
             return;
         const target = this.getTargetRef();
+        if(target?.id===PICKET_LOCKER && !this.arena && !this.save.world.scannedNodes.includes(target.id)
+            && tupleDistanceSq(this.save.player.position,LOCATIONS[target.id].position)<=this.playerStats().scanRange**2){
+            this.save.world.scannedNodes.push(target.id);this.setMonitorStatus(t('RECORDER LOCKER IDENTIFIED'));
+            this.persistSave();return;
+        }
         if (target?.kind === 'location' && this.save.activeMissions?.some(m => m.kind === 'survey' && m.destination === target.id)) {
             const site = LOCATIONS[target.id];
             if (vec(this.save.player.position).distanceTo(vec(site.position)) <= site.radius + this.playerStats().scanRange) this.scanTarget();
@@ -6918,6 +6931,10 @@ export class GameSession {
                 if (doneSalvaging || !mission.targetNodeId) {
                     const destination = LOCATIONS[mission.destination];
                     goals.push({ kind: 'location', id: mission.destination, position: destination.position, name: destination.name });
+                }
+                else if(mission.targetNodeId===PICKET_LOCKER){
+                    const site=LOCATIONS[PICKET_LOCKER];
+                    goals.push({kind:'location',id:site.id,position:site.position,name:site.name});
                 }
                 else if (this.activeInstanceId === (mission.targetZone ?? 'mourning-line')) {
                     const wreck = this.wreckNodes.find((node) => node.id === mission.targetNodeId && node.remaining > 0);
@@ -10061,6 +10078,8 @@ export class GameSession {
         const mineMove=this.activeInstanceId===CRUCIBLE && !missileBreak && !routed
             && mineEscape(this.crucible,ship,this.tmpMineEscape ??= new THREE.Vector3(),targetPosition,targetVelocity,ship.arenaRunEnemy);
         if(mineMove){navGoal=mineMove;desired.copy(mineMove).sub(position).normalize();spiraling=false;}
+        if(this.activeInstanceId===WARDLINE_FIELD && !routed && !terrainMove && !missileBreak && offensiveHeading)
+            minePressure(this,ship,position,desired);
         const fieldNav = flightStats ? fieldCombatSteering(this,ship,navGoal,desired,dt,navOut) : undefined;
         const navBrake = fieldNav ? 1-clamp(fieldNav.speedLimit/ship.speed,0,1) : steerToward(this, ship, navGoal, {
             goalDir: desired,
@@ -10071,6 +10090,7 @@ export class GameSession {
         }, navOut);
         desired.copy(navOut);
         const shipAvoidance = this.getShipAvoidance(position, velocity, ship);
+        if(this.activeInstanceId===WARDLINE_FIELD)mineAvoidance(this.minefield,ship,desired);
         if (shipAvoidance)
             desired.add(shipAvoidance);
         desired.normalize();
@@ -10114,6 +10134,10 @@ export class GameSession {
         const flankAim = this.save.world.time < (ship.flankShotUntil ?? 0) && ship.targetId === ship.flankShotTarget
             && ship.combatPlan.visible && !missileBreak && !shipAvoidance && !routed && fieldNav.safeForManeuver;
         if (ambushAim || flankAim) { desired.copy(lead); spiraling = false; }
+        const mineTarget=this.activeInstanceId===WARDLINE_FIELD && !missileBreak && !routed
+            && !ship.fleeing && !ship.holdFire && !ship.pursuitHoldFire && !ship.combatPlan?.recovery?.active
+            && fieldNav && !fieldNav.brakeOnly && sightMine(this,ship,position);
+        if(mineTarget && !fieldNav.active && !shipAvoidance){desired.copy(this.minefield.aim);spiraling=false;}
         // Smooth, no-roll turn toward the pursuit vector (this kills the old spin).
         const right = this.tmpJ.crossVectors(desired, UP);
         if (right.lengthSq() < 1e-6)
@@ -10253,6 +10277,14 @@ export class GameSession {
         // predicted is a relative vector and may have been reused during a
         // spiral. LOS must end on the actual world-space firing ray.
         shotEnd.copy(position).addScaledVector(lead, distance);
+        if(mineTarget && mineShotReady(this) && ship.fireCooldown<=0 && forward.dot(this.minefield.aim)>Math.cos(npcTriggerCone(ship,fit.weaponDefinitions[ship.mineMount],now))){
+            if(now>=fit.fireAt[ship.mineMount]){
+                const attempt=ship.mineShot??={};
+                attempt.target=mineTarget;attempt.targetId=mineTarget.id;attempt.index=ship.mineMount;
+                this.fireNpcGun(ship,this.minefield.aim,attempt);
+            }
+            return;
+        }
         if (shotAvailable && facing > fireGate && triggerReady && (ship.patrolMemoryActive ? this.save.world.time-ship.patrolMemory.seenAt<0.8 && forwardWeapon?.kind!=='beam' : !this.lineBlocked(position, shotEnd, ship.id)) && (!flightStats||!friendlyFiringLaneBlocked(this,ship,position,lead,distance))) {
             this.fireNpcGun(ship, lead);
         }
@@ -10359,6 +10391,7 @@ export class GameSession {
         const directLeg = waypoint && ship.fieldTactic?.direct;
         const desired = this.tmpI.copy(directLeg || waypoint && tacticSpeed === 0 ? goalDirection : navOut);
         const shipAvoidance = this.getShipAvoidance(position, velocity, ship);
+        if(this.activeInstanceId===WARDLINE_FIELD)mineAvoidance(this.minefield,ship,desired);
         if (shipAvoidance)
             desired.add(shipAvoidance);
         desired.normalize();
@@ -10502,6 +10535,7 @@ export class GameSession {
             if(obstacle.cover)return;
             for(let pass=0;pass<(ship.raceHull?3:1);pass++){
                 if(!shipVsObstacle(position,shipQuat,collisionVariant,collisionScale,obstacle,contact))break;
+                if(obstacle.shape==='mine'){burstMine(this,obstacle,'collision');break;}
                 resolveContact();
             }
         });
@@ -10856,7 +10890,8 @@ export class GameSession {
             if(weapon.kind!=='beam')dir.multiplyScalar(distance).add(vec(ship.position)).sub(start).normalize();
             fit.fireAt[index]=this.save.world.time+weapon.cooldown*disruption;
             recordNpcShot(ship,this.save.world.time);
-            if (weapon.kind==='beam') this.fireBeam(ship.id,weapon,start,dir,`${ship.id}-${index}`);
+            if(opportunity?.target?.shape==='mine')this.minefield.stats.deliberateShots++;
+            if (weapon.kind==='beam') this.fireBeam(ship.id,weapon,start,dir,`${ship.id}-${index}`,opportunity?.targetId);
             else {
                 const count=weapon.pellets ?? 1;
                 for(let pellet=0;pellet<count;pellet++) {
@@ -11227,7 +11262,8 @@ export class GameSession {
                     }
                     else
                         this.audio.playAtDirection('impact', projectile.kind === 'gauss' ? 0.6 : projectile.kind === 'ripper' || projectile.kind === 'pdc' ? 0.3 : 0.45, playerPosition.distanceTo(hitPosition), localHit.x, localHit.z);
-                    if(projectile.ownerId==='player' && hitKind==='obstacle' && hitObstacle?.shape==='wreck-node-mesh')
+                    if(hitKind==='obstacle' && hitObstacle?.shape==='mine')burstMine(this,hitObstacle,'shot',projectile.ownerId,projectile.targetId);
+                    if(projectile.ownerId==='player' && hitKind==='obstacle' && (hitObstacle?.shape==='wreck-node-mesh'||hitObstacle?.id===PICKET_LOCKER))
                         this.hitSalvageWreck(hitObstacle.id,projectile.damage,tuple(hitPosition),{x:velocity.x,y:velocity.y,z:velocity.z});
                     // Over-penetration: punch through the ship and keep the
                     // remaining step. Rocks, the player, and a spent pierce
@@ -12361,7 +12397,8 @@ export class GameSession {
                 const rng = seededRandom(`${this.save.world.seed}:bounty:${mission.id}:${Math.floor(this.save.world.time / 60)}`);
                 const offset = new THREE.Vector3(rng() - 0.5, (rng() - 0.5) * 0.45, rng() - 0.5).normalize().multiplyScalar(randomBetween(rng, 700, 950));
                 spawnPosition=this.visibleSpawnPosition(player.clone().add(offset));
-                this.clearSpawnPosition(spawnPosition,zone);
+                if(zone.id===WARDLINE_FIELD)spawnPosition.fromArray(zone.position).add(new THREE.Vector3(-420,55,695));
+            else this.clearSpawnPosition(spawnPosition, zone);
             }
             // Warrants pin a pilot profile at offer time, so a named ace keeps
             // the same skill and temperament across every spawn of that warrant
@@ -12596,7 +12633,7 @@ export class GameSession {
         const goldHeat = zone === 'asteroid-field' && this.save.world.goldHeatUntil > this.save.world.time;
         const {minerCutoff,traderCutoff,patrolCutoffAdjusted,pirateCutoff} =
             ambientEncounterCutoffs(zone,goldHeat,region,police,exposureFraction);
-        if (scheduled && (bucket < minerCutoff || bucket >= traderCutoff && bucket < patrolCutoffAdjusted)) {
+        if (scheduled && (bucket < minerCutoff || this.activeInstanceId!==WARDLINE_FIELD && bucket >= traderCutoff && bucket < patrolCutoffAdjusted)) {
             // Public work and security calls already use their authored hulls,
             // jurisdiction and caps. Hostile encounters keep their own timer.
             this.nextEncounterAt = this.save.world.time + encounterDelay(region,rng);
@@ -12627,7 +12664,11 @@ export class GameSession {
         }
         else if (bucket < patrolCutoffAdjusted) {
             recordSortieEncounter(this.save, 'patrol', 'security-lane');
-            this.spawnShip('patrol', this.encounterPosition(rng, encounterDistances.patrol), undefined, undefined, undefined, this.leagueTrafficOptions('patrol',locationId,rng));
+            const patrol=this.spawnShip('patrol', this.encounterPosition(rng, encounterDistances.patrol), undefined, undefined, undefined, this.leagueTrafficOptions('patrol',locationId,rng));
+            if(this.activeInstanceId===WARDLINE_FIELD && patrol.task?.kind==='patrol'){
+                patrol.task.points=patrolSweep();
+                patrol.task.pointIndex=1;patrol.destination=patrol.task.points[1];
+            }
         }
         else if (bucket < pirateCutoff) {
             recordSortieEncounter(this.save, 'ambient', `pirate-group:${zone}`);
@@ -12934,6 +12975,7 @@ export class GameSession {
         offset.y += randomBetween(rng, -35, 35);
         if (offset.length() < distance)
             offset.normalize().multiplyScalar(distance);
+        if(this.activeInstanceId===WARDLINE_FIELD)return minefieldArrival(player.clone().add(offset),player,distance,rng);
         const position = this.visibleSpawnPosition(player.clone().add(offset));
         // Keep spawns clear of the huge planetary bodies and their landing zones.
         for (const id of this.currentDockLocationIds())
@@ -13971,6 +14013,7 @@ export class GameSession {
             this.drydock ??= createDockState(LOCATIONS[DRYDOCK].position);
             return [...this.drydock.obstacles,...derelicts];
         }
+        if(instanceId===WARDLINE_FIELD && this.minefield)return [...this.minefield.obstacles.filter(o=>!o.spent),...derelicts];
         const regionalField = this.regionalFields?.get(instanceId) ?? this.regionalFields?.get(LOCATIONS[instanceId]?.anchorId);
         if (regionalField)
             return [...this.asteroidFieldObstacles(regionalField),...derelicts];
@@ -17025,6 +17068,8 @@ export class GameSession {
         // A logged distress signal is a navigation contact before anyone is in
         // sensor range; it sits on the rim until the source is close enough to
         // resolve, exactly like a ship's distress beacon.
+        if(this.activeInstanceId===WARDLINE_FIELD && this.minefield)
+            for(const m of this.minefield.mines)if(!m.spent && player.distanceToSquared(m)<460**2)add(m.position,m.deadline?'armed-mine':'mine',false);
         const distressSignal = this.save.world.distress?.active;
         if (distressSignal) {
             const relative = this.tmpRadarRel.set(distressSignal.position[0], distressSignal.position[1], distressSignal.position[2]).sub(player).applyQuaternion(inverse);

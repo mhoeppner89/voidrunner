@@ -6,7 +6,7 @@ function choices(select,entries) {
     select.replaceChildren(...entries.map(([value,label])=>new Option(label,value)));
 }
 function compare(){
-    $('pair').replaceChildren(...(selected.comparison??[['before','Before'],['after','After']]).map(([tag,label])=>{
+    $('pair').replaceChildren(...(selected.comparison??[['before','Before'],['after','After']]).filter(([,,captures])=>!captures||captures.includes($('capture').value)).map(([tag,label])=>{
         const figure=document.createElement('figure'),caption=document.createElement('figcaption');
         const image=new Image();image.alt=selected.name+' '+tag+', '+$('capture').selectedOptions[0].text;
         image.onerror=()=>{image.replaceWith('Capture unavailable in this checkout');};

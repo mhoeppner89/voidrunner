@@ -115,6 +115,7 @@ try {
      const drills=RUN_WAVES[wave].site==='crucible' && mine?.stats
       ? {drills:{...mine.stats,events:[...mine.events]}} : {};
      return {...drills,level,seed,panel:lethal?'flight':'endurance',site:RUN_WAVES[wave].site,player:p.shipId,wingmen:wingmen.map(w=>w.hullId),seconds:+Math.max(0,ticks/60-3).toFixed(2),damage:+run.damage.toFixed(1),peak,
+      ...(s.minefield?{mines:s.minefield.stats}:{}),
       outcome:p.hull<=0||run.phase==='lost'?'pilot lost':run.phase==='combat'?'timeout':objective??'clear',objective,cutoff:seconds};
     }finally{Math.random=originalRandom;}
    },{level,seed,seconds,lethal});

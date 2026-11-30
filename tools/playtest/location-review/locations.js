@@ -1,5 +1,6 @@
 import {makeCamera as dockCamera,paths as dockPaths,settleArrival} from './drydock.js';
 import {makeCamera as veilCamera, paths as veilPaths} from './veil.js';
+import {makeCamera as mineCamera,paths as minePaths} from './minefield.js';
 import {makeCamera as paleRingsCamera,paths as paleRingsPaths} from './pale-rings.js';
 import {makeCamera as acheronCamera} from './acheron.js';
 
@@ -36,4 +37,9 @@ export const locations=[{
     name:'The Veil',site:'the-veil',captureDirectory:'veil',comparison:[['blockout','First block-out'],['blockout-2','Reactive sheets']],
     scenario:'free-flight',makeCamera:veilCamera,paths:veilPaths,pathSeconds:{'Arc discharge':2.35},
     captures:{'Approach from outside':'approach','Entering the murk':'murk','Dust lane ambush':'lane','Arc discharge':'arc','The eye':'eye','Layout':'layout'},
+},{
+    name:'Wardline Minefield',site:'wardline-minefield',captureDirectory:'minefield',
+    scenario:'free-flight',comparison:[['blockout','Approved block-out'],['art','Art pass']],makeCamera:mineCamera,paths:minePaths,
+    simulationPaths:['Lane run','Lane ambush','Loose mine','Chain reaction','Lure pursuit','Arming radius','Chain ripple'],
+    captures:{'Approach':'approach','Lane run':'lane','Lane ambush':'ambush','Loose mine':'drift','Chain reaction':'chain','Lure pursuit':'lure','Mine casing':'casing','Picket Nine':'hulk','Survey buoy':'buoy','Arming radius':'ring','Chain ripple':'ripple','Field chart':'layout'},
 }];
