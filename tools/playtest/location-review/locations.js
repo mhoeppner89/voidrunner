@@ -23,5 +23,5 @@ export const locations=[{
     },
 },{
     name:'Thunderhead Deck',site:'thunderhead-deck',environment:'asteroid-field',scenario:'free-flight',
-    captureDirectory:'thunderhead',comparison:[['blockout','Prototype']],...thunderhead,
+    captureDirectory:'thunderhead',comparison:[['blockout','First block-out',['saddle','tunnel']],['blockout-v2','Storm ridge']],...thunderhead,
 }];

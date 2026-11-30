@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {sightBlocked} from './locations/thunderheadWeather.js';
 import {planCoverBreak} from './combatTactics.js';
 import {SHIPS} from './data.js';
 import {SHIELD_RECHARGE_RATE} from './combatResources.js';
@@ -93,7 +94,7 @@ export function continueShieldRecovery(session,ship,dt){
  const target=ship.targetId==='player'?session.save.player:session.ships.find(s=>s.id===ship.targetId&&combatTargetEligible(s));
  if(!target||target.hull<=0){r.active=false;return false;}
  r.candidate.fromArray(ship.position);r.end.fromArray(target.position);
- const visible=(ship.targetId!=='player'||session.shipTracksPlayer(ship))&&!session.lineBlocked(r.candidate,r.end,ship.id);
+ const visible=(ship.targetId!=='player'||session.shipTracksPlayer(ship))&&!sightBlocked(session,r.candidate,r.end,ship.id);
  if(visible){r.targetPosition.copy(r.end);if(target.velocity)r.targetVelocity.fromArray(target.velocity);else r.targetVelocity.set(0,0,0);}
  else r.targetVelocity.set(0,0,0);
  ship.recoveryTargetHidden=!visible;

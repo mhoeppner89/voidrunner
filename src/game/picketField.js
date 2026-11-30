@@ -77,11 +77,11 @@ export function jammedRound(session,round,position){
 // aspect and pilot tier. A fully settled track can be held without a deadline.
 export function fieldRackProgress(session,actor,target,record,before,launcher,tier,distance,alignment,aspect,dt,mobility){
     if(session.activeInstanceId==='thunderhead-deck'){
-        if(radarOffline(session,actor)||deckDensity(target?.position)>.48){
+        if(radarOffline(session,actor)||deckDensity(target?.position,session.deckWeather)>.48){
             if(before>0&&session.deckWeather)session.deckWeather.lockBreaks++;
             return 0;
         }
-        mobility*=sensorFactor(actor.position,target?.position);
+        mobility*=sensorFactor(actor.position,target?.position,session.deckWeather);
     }
     if(!before)record.lockAge=0;
     const interference=lockJammed(session,actor,target);

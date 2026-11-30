@@ -1,3 +1,4 @@
+import {sightBlocked} from './locations/thunderheadWeather.js';
 import * as THREE from 'three';
 import { LOCATIONS } from './data.js';
 import { SHARDBELT_PASSAGES } from './asteroidRoutes.js';
@@ -301,12 +302,12 @@ export function planCombatRoute(session, ship, start, target, engage, tactic, pr
         map.closed[i] = q; expansions += 1;
         node(i, s.a);
         if (tactic === 'cover') {
-            if (session.lineBlocked(s.a, target, ship.id)) { goal = i; break; }
-        } else if (s.a.distanceTo(target) <= engage && !session.lineBlocked(s.a, target, ship?.id)) {
+            if (sightBlocked(session,s.a, target, ship.id)) { goal = i; break; }
+        } else if (s.a.distanceTo(target) <= engage && !sightBlocked(session,s.a, target, ship?.id)) {
             // The pressure axis points from the target to the bait. Require
             // at least a 90-degree split, reached by going around terrain.
             if (!tactic || (map.parent[i] >= 0 && s.b.subVectors(s.a, target).dot(pressureAxis) <= 0
-                && session.lineBlocked(start, s.a))) { goal = i; break; }
+                && sightBlocked(session,start, s.a))) { goal = i; break; }
         }
         for (let k = map.offsets[i]; k < map.offsets[i + 1]; k += 1) {
             const j = map.neighbours[k];

@@ -94,7 +94,7 @@ try {
        // The final frigate carries its own batteries. Break the escort screen
        // before attacking it, on both the previous and current sortie.
        const rank=h=>level===25?Number(Boolean(h.capitalClass)):h.arenaObjectiveAttacker?0:h.capitalClass?1:2;
-       mark=enemies.filter(h=>!s.lineBlocked(a.fromArray(p.position),b.fromArray(h.position))).sort((l,r)=>rank(l)-rank(r)||distance(l)-distance(r))[0];
+       mark=enemies.filter(h=>(!s.deckWeather||s.canTargetShip(h))&&!s.lineBlocked(a.fromArray(p.position),b.fromArray(h.position))).sort((l,r)=>rank(l)-rank(r)||distance(l)-distance(r))[0];
        if(mark&&p.currentTargetId!==mark.id)s.selectTarget('ship',mark.id,'automatic');
       }
       const actions={};
@@ -111,7 +111,14 @@ try {
       s.updateSimulation(step,actions);
       objective=s.runBattle?.outcome??objective;
      }
-     return {level,seed,...(s.deckWeather?{weather:{strikes:s.deckWeather.strikes,npcHits:s.deckWeather.npcHits,playerHits:s.deckWeather.playerHits,lockBreaks:s.deckWeather.lockBreaks,guidanceBreaks:s.deckWeather.guidanceBreaks}}:{}),panel:lethal?'flight':'endurance',site:RUN_WAVES[wave].site,player:p.shipId,wingmen:wingmen.map(w=>w.hullId),seconds:+Math.max(0,ticks/60-3).toFixed(2),damage:+run.damage.toFixed(1),peak,
+     let weather;
+     if(s.deckWeather){
+      const {playerConcealments,npcConcealments,selectedLocksLost,wingLostHostile,hostileLostWing,
+       strikes,playerHits,npcHits,hostileHits,lockBreaks,guidanceBreaks}=s.deckWeather;
+      weather={playerConcealments,npcConcealments,wingLostHostile,hostileLostWing,selectedLocksLost,
+       strikes,playerHits,npcHits,hostileHits,lockBreaks,guidanceBreaks};
+     }
+     return {level,seed,...(weather?{weather}:{}),panel:lethal?'flight':'endurance',site:RUN_WAVES[wave].site,player:p.shipId,wingmen:wingmen.map(w=>w.hullId),seconds:+Math.max(0,ticks/60-3).toFixed(2),damage:+run.damage.toFixed(1),peak,
       outcome:p.hull<=0||run.phase==='lost'?'pilot lost':run.phase==='combat'?'timeout':objective??'clear',objective,cutoff:seconds};
     }finally{Math.random=originalRandom;}
    },{level,seed,seconds,lethal});

@@ -1,3 +1,4 @@
+import {sightBlocked} from './locations/thunderheadWeather.js';
 import * as THREE from 'three';
 import {combatPatienceExpired,combatTargetEligible} from './combatTargeting.js';
 import {corridorClear, planCombatRoute, requestFieldRoadmap} from './fieldRoadmap.js';
@@ -207,10 +208,10 @@ function evaluateCoverHeading(session, ship, search) {
         rolloutDelta.subVectors(rolloutPosition,rolloutEye).normalize().multiplyScalar(targetSpeed);
         rolloutCourse.lerp(rolloutDelta,.5);
         rolloutEye.addScaledVector(rolloutCourse,.5);
-        if (!session.lineBlocked(rolloutPosition,rolloutEye,ship.id)) continue;
+        if (!sightBlocked(session,rolloutPosition,rolloutEye,ship.id)) continue;
         rolloutStop.copy(rolloutPosition).addScaledVector(rolloutVelocity,Math.max(.5,rolloutVelocity.length()/(2*stats.acceleration)));
         predicted.copy(attacker).addScaledVector(motion,Math.min(age,3));
-        if (!session.lineBlocked(rolloutStop,rolloutEye) || !session.lineBlocked(rolloutStop,predicted)
+        if (!sightBlocked(session,rolloutStop,rolloutEye) || !sightBlocked(session,rolloutStop,predicted)
             || !corridorClear(session,rolloutPosition,rolloutStop) || !corridorClear(session,start,rolloutStop)) continue;
         // The expensive wing rays are only needed on a path with a real
         // shadow at its end. A blocked earlier chord rules out this turn.
@@ -265,13 +266,13 @@ function coverRoute(session, ship, start, attacker, motion, budget, threatId, re
     // The pilot and attacker kept flying while the headings were evaluated.
     // Verify the entry and shadow from their latest observed positions.
     if (search.found && corridorClear(session,start,search.best)
-        && session.lineBlocked(search.best,predicted.copy(attacker).addScaledVector(motion,Math.min(search.fastest,3)))) {
+        && sightBlocked(session,search.best,predicted.copy(attacker).addScaledVector(motion,Math.min(search.fastest,3)))) {
         return directRoute(ship, search.best);
     }
     if (motion.lengthSq() > 25 || !requestFieldRoadmap(session,ship.position)?.ready) return;
     const route = planCombatRoute(session,ship,start,attacker,0,'cover',null,ship.speed*budget);
     if (route && routeTime(ship,start,route) <= budget
-        && session.lineBlocked(leg,predicted.copy(attacker).addScaledVector(motion,budget))) return route;
+        && sightBlocked(session,leg,predicted.copy(attacker).addScaledVector(motion,budget))) return route;
 }
 
 function activeFieldTactic(session, ship) {
@@ -315,7 +316,7 @@ function sidePosition(session, start, target, motion, bait, range) {
     const radius = Math.min(range * .6, Math.max(100, radial.length() * .6));
     predicted.copy(target).addScaledVector(motion, 2);
     candidate.copy(predicted).addScaledVector(side, radius).addScaledVector(pressureAxis, -radius * .5);
-    if (!session.lineBlocked(candidate, predicted) && corridorClear(session, start, candidate)) return candidate;
+    if (!sightBlocked(session,candidate, predicted) && corridorClear(session, start, candidate)) return candidate;
 }
 
 function maintainsPressure(session, bait, targetId, target) {
@@ -323,7 +324,7 @@ function maintainsPressure(session, bait, targetId, target) {
         && !bait.fieldTactic?.kind && !bait.combatPlan.recovery?.active
         && (targetId !== 'player' || session.shipTracksPlayer(bait)) && bait.fireRange > 0
         && point.fromArray(bait.position).distanceToSquared(target) <= bait.fireRange ** 2
-        && !session.lineBlocked(point, target, bait.id);
+        && !sightBlocked(session,point, target, bait.id);
 }
 
 export function planTerrainFlank(session, ship, plan, team, target, now) {
@@ -383,11 +384,11 @@ export function planApproachAmbush(session, ship, plan, target, now) {
         for (const direction of directions) {
             candidate.copy(plan.position).addScaledVector(direction, 60);
             const eta = departureTime(ship, plan.position, candidate);
-            if (eta >= fastest || !session.lineBlocked(target, candidate)
+            if (eta >= fastest || !sightBlocked(session,target, candidate)
                 || !corridorClear(session, plan.position, candidate)
                 || !corridorClear(session, previous.copy(plan.travel).multiplyScalar(.5).add(plan.position), candidate)) continue;
-            const needsPeek = session.lineBlocked(approach, candidate);
-            if (needsPeek && session.lineBlocked(approach, plan.position)) continue;
+            const needsPeek = sightBlocked(session,approach, candidate);
+            if (needsPeek && sightBlocked(session,approach, plan.position)) continue;
             fastest = eta;
             cover = best.copy(candidate);
             peek = needsPeek;
@@ -403,7 +404,7 @@ export function planApproachAmbush(session, ship, plan, target, now) {
     for (let age=.5; age<=3; age+=.5) {
         if (!forecastLeg(session,ship,cover,.5)) return;
         predicted.copy(target).addScaledVector(plan.targetVelocity,age);
-        if (rolloutPosition.distanceToSquared(cover) < 60**2 && session.lineBlocked(rolloutPosition,predicted)) {
+        if (rolloutPosition.distanceToSquared(cover) < 60**2 && sightBlocked(session,rolloutPosition,predicted)) {
             entersShadow = true;
             break;
         }
@@ -432,15 +433,15 @@ export function tryFieldAmbush(session, ship, now) {
     const speed = Math.hypot(...ship.velocity);
     const brakingTime = speed / ship.combatFit.stats.acceleration;
     stoppingPoint.fromArray(ship.velocity).multiplyScalar(brakingTime * .5).add(position);
-    if (!corridorClear(session, position, stoppingPoint) || !session.lineBlocked(stoppingPoint, point, ship.id)
+    if (!corridorClear(session, position, stoppingPoint) || !sightBlocked(session,stoppingPoint, point, ship.id)
         || session.lineBlocked(point, approach) || stoppingPoint.distanceTo(approach) > range) return;
     let peek;
-    if (session.lineBlocked(stoppingPoint, approach)) {
+    if (sightBlocked(session,stoppingPoint, approach)) {
         let fastest = 3;
         for (const direction of directions) {
             candidate.copy(stoppingPoint).addScaledVector(direction,60);
             const eta = departureTime(ship,stoppingPoint,candidate);
-            if (eta >= fastest || session.lineBlocked(candidate,approach)
+            if (eta >= fastest || sightBlocked(session,candidate,approach)
                 || !corridorClear(session,stoppingPoint,candidate) || !corridorClear(session,position,candidate)) continue;
             fastest = eta;
             peek = best.copy(candidate);
@@ -495,7 +496,7 @@ function observeAttacker(session, ship, tactic) {
     const attacker = actorById(session, tactic.threatId);
     if (!attacker || (tactic.threatId === 'player' && !session.shipTracksPlayer(ship))) return false;
     point.fromArray(attacker.position);
-    if (session.lineBlocked(position, point, ship.id)) return false;
+    if (sightBlocked(session,position, point, ship.id)) return false;
     point.toArray(tactic.anchor);
     if (attacker.velocity) approach.fromArray(attacker.velocity).toArray(tactic.motion);
     tactic.lastSeen = session.save.world.time;
@@ -507,14 +508,14 @@ function observeAttacker(session, ship, tactic) {
 // rounds the obstacle. A parked pilot no longer needs the old approach leg.
 function canHoldCover(session, ship, tactic) {
     point.fromArray(tactic.anchor);
-    const hidden = tactic.threatId === 'player' ? ship.playerTrackOccluded : session.lineBlocked(position, point, ship.id);
+    const hidden = tactic.threatId === 'player' ? ship.playerTrackOccluded : sightBlocked(session,position, point, ship.id);
     if (!hidden) return false;
     if (tactic.holdUntil) return true;
     stoppingPoint.fromArray(ship.velocity);
     const brakingTime = stoppingPoint.length() / ship.combatFit.stats.acceleration;
     stoppingPoint.multiplyScalar(Math.max(.5, brakingTime * .5)).add(position);
     point.addScaledVector(approach.fromArray(tactic.motion), Math.min(1, session.save.world.time - (tactic.lastSeen ?? tactic.started)));
-    return corridorClear(session, position, stoppingPoint) && session.lineBlocked(stoppingPoint, point, ship.id);
+    return corridorClear(session, position, stoppingPoint) && sightBlocked(session,stoppingPoint, point, ship.id);
 }
 
 function rerouteToCover(session, ship, tactic) {
@@ -557,7 +558,7 @@ function routeEndReason(session, ship, tactic, now) {
             stoppingPoint.fromArray(route[last]);
             const remaining = Math.min(2, position.distanceTo(stoppingPoint) / ship.speed);
             predicted.copy(point).addScaledVector(approach.fromArray(tactic.motion), remaining);
-            if (!session.lineBlocked(point, stoppingPoint, ship.id) && !session.lineBlocked(predicted, stoppingPoint, ship.id))
+            if (!sightBlocked(session,point, stoppingPoint, ship.id) && !sightBlocked(session,predicted, stoppingPoint, ship.id))
                 return rerouteToCover(session, ship, tactic) ? undefined : 'exposed';
         }
     }
@@ -565,7 +566,7 @@ function routeEndReason(session, ship, tactic, now) {
         const target = actorById(session, tactic.targetId);
         if (!maintainsPressure(session, tactic.bait, tactic.targetId, sight.fromArray(target.position))) return 'pressureLost';
         const visible = (tactic.targetId !== 'player' || session.shipTracksPlayer(ship))
-            && !session.lineBlocked(position, sight.fromArray(target.position), ship.id);
+            && !sightBlocked(session,position, sight.fromArray(target.position), ship.id);
         if (visible) {
             pressureAxis.fromArray(tactic.bait.position).sub(sight).normalize();
             radial.subVectors(position, sight);
@@ -611,7 +612,7 @@ function tacticEndReason(session, ship, tactic, now) {
         point.fromArray(tactic.route[0]);
         if (!corridorClear(session, position, point)) return 'routeFailed';
         if (position.distanceTo(point) < 80 && ship.playerTrackOccluded
-            && session.lineBlocked(position, sight.fromArray(tactic.anchor), ship.id)) {
+            && sightBlocked(session,position, sight.fromArray(tactic.anchor), ship.id)) {
             tactic.holdUntil = tactic.until = now + AMBUSH_HOLD;
             if (tactic.peek) {
                 point.fromArray(tactic.peek).toArray(tactic.route[0]);

@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {createFlightEffectMaterial} from '../flightDepth.js';
 import {seededRandom} from '../random.js';
-import {clouds,strikes,lifts} from './thunderheadLayout.js';
+import {clouds,cells,lifts,strikeRadius} from './thunderheadLayout.js';
 
 // Paint one shared stamp at field creation. Its scalloped silhouette and light
 // direction survive downsampling, including on the handset's shorter batch.
@@ -63,11 +63,11 @@ export function createThunderhead(group,phone,sunPosition){
     batch.setAttribute('offset',new T.Float32BufferAttribute(corners,2));
     batch.setAttribute('uv',new T.Float32BufferAttribute(uv,2));batch.setIndex(indices);
     const material=createFlightEffectMaterial({transparent:true,depthWrite:false,uniforms:{
-        stamp:{value:stamp},flash:{value:0},zone:{value:new T.Vector3()},
+        stamp:{value:stamp},cells:{value:cells.map(()=>new T.Vector4())},
     },vertexShader:`attribute vec2 offset; varying vec2 vUV; varying float light,fade;
-        uniform vec3 zone; uniform float flash;
+        uniform vec4 cells[3];
         void main(){vUV=uv;vec4 p=modelViewMatrix*vec4(position,1.);
-        light=flash*max(0.,1.-distance(zone,position)/720.);
+        light=0.;for(int i=0;i<3;i++){light+=cells[i].w*max(0.,1.-distance(cells[i].xyz,position)/620.);}
         fade=smoothstep(0.,120.,-p.z);
         p.xy+=offset;gl_Position=projectionMatrix*p;}`,
     fragmentShader:`uniform sampler2D stamp;varying vec2 vUV;varying float light,fade;
@@ -104,9 +104,11 @@ export function createThunderhead(group,phone,sunPosition){
         }`}));
     sky.renderOrder=-5;sky.raycast=()=>{};group.add(sky);
     const veil=new T.Mesh(new T.PlaneGeometry(2,2),createFlightEffectMaterial({
-        transparent:true,depthTest:false,depthWrite:false,uniforms:{alpha:{value:0}},
-        vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',
-        fragmentShader:'uniform float alpha;void main(){gl_FragColor=vec4(.54,.51,.58,alpha);}',
+        transparent:true,depthTest:false,depthWrite:false,uniforms:{alpha:{value:0},charge:{value:0}},
+        vertexShader:'varying vec2 border;void main(){border=position.xy;gl_Position=vec4(position.xy,0.,1.);}',
+        fragmentShader:`varying vec2 border;uniform float alpha,charge;
+            void main(){float glow=charge*smoothstep(.15,1.3,length(border));
+            gl_FragColor=vec4(mix(vec3(.54,.51,.58),vec3(.85,.70,1.),glow),max(alpha,glow*.52));}`,
     }));
     veil.frustumCulled=false;veil.raycast=()=>{};veil.renderOrder=12;veil.visible=false;group.add(veil);
     const streamPositions=[];
@@ -121,18 +123,56 @@ export function createThunderhead(group,phone,sunPosition){
     group.add(drafts);
     const pts=[[12,345,0],[-45,210,-6],[2,156,3],[-38,74,0],[12,98,4],[-12,0,0],[36,-130,15]];
     const boltGeo=new T.BufferGeometry().setFromPoints(pts.map(p=>new T.Vector3(...p)));
-    const bolt=new T.Line(boltGeo,new T.LineBasicMaterial({color:0xfff0cf}));
-    bolt.visible=false;group.add(bolt);
+    const bolts=[],warnings=[],anvils=[];
+    for(const shape of cells){
+        const bolt=new T.Line(boltGeo,new T.LineBasicMaterial({color:0xfff0cf}));
+        const warning=new T.Sprite(new T.SpriteMaterial({map:stamp,color:0xdfb2ff,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));
+        const anvil=new T.Sprite(new T.SpriteMaterial({map:stamp,color:0x79738e,opacity:.46,transparent:true,depthWrite:false}));
+        anvil.scale.set(shape[2]*1.05,480,1);
+        bolt.visible=warning.visible=false;
+        for(const mesh of [bolt,warning,anvil])mesh.raycast=()=>{};
+        group.add(bolt,warning,anvil);bolts.push(bolt);warnings.push(warning);anvils.push(anvil);
+    }
+    const eye=new T.Vector3();
     return {updateView(camera){
+        eye.copy(camera).sub(group.position);
+        let charge=0;
+        for(let i=0;i<warnings.length;i++){
+            const light=material.uniforms.cells.value[i];
+            if(light.w<=0)continue;
+            const falloff=1-eye.distanceTo(warnings[i].position)/(strikeRadius*1.65);
+            charge=Math.max(charge,falloff*light.w);
+        }
+        veil.material.uniforms.charge.value=charge;
+        veil.visible=charge>0||veil.material.uniforms.alpha.value>.005;
         const distance=camera.distanceTo(group.position);
         sky.visible=distance<12000;
         drafts.visible=distance<6500;
         bank.visible=distance<32000;
-    },setWeather(index,time,density){
-        material.uniforms.zone.value.fromArray(strikes[index]);
-        material.uniforms.flash.value=time<4?0:time<6?.28+(time-4)*.43:Math.max(0,1.8-5*(time-6));
+    },
+    setWeather(weather,density){
+        const now=weather?.elapsed??0;
+        for(let i=0;i<cells.length;i++){
+            const cell=weather?.cells[i],bolt=bolts[i],warning=warnings[i],anvil=anvils[i];
+            anvil.visible=!!cell;
+            if(cell){
+                anvil.position.fromArray(cell.centre);
+                anvil.scale.x=cell.centre[3]*2.4;
+            }
+            const left=cell?cell.due-now:Infinity;
+            const flash=cell && cell.flashUntil>now;
+            bolt.visible=!!flash;
+            warning.visible=left<=2||!!flash;
+            const uniform=material.uniforms.cells.value[i];
+            uniform.w=0;
+            if(!warning.visible)continue;
+            const power=flash?1.5:1-left*.35;
+            warning.position.fromArray(cell.spot);warning.scale.setScalar(100+power*130);
+            warning.material.opacity=power*(.8+.2*Math.cos(now*22));
+            bolt.position.copy(warning.position);
+            uniform.set(...cell.spot,power);
+        }
         sky.material.uniforms.inside.value=density;veil.visible=density>.01;veil.material.uniforms.alpha.value=density*.58;
-        bolt.position.fromArray(strikes[index]);bolt.visible=time>=6&&time<6.32;
-        drafts.position.y=8*Math.sin(time*2.7);
+        drafts.position.y=8*Math.sin(now*2.7);
     }};
 }

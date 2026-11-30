@@ -1,3 +1,4 @@
+import {sightBlocked} from './locations/thunderheadWeather.js';
 import * as THREE from 'three';
 import {combatPatienceExpired,combatTargetEligible} from './combatTargeting.js';
 import {WEAPONS,weaponRange,weaponShotDamage} from './weapons.js';
@@ -136,7 +137,7 @@ export function planCombatFlight(session,ship,targetPosition,targetVelocity,lead
  s.position.fromArray(ship.position);s.travel.fromArray(ship.velocity);s.nose.copy(FORWARD).applyQuaternion(s.q.fromArray(ship.rotation));
  s.relative.copy(targetPosition).sub(s.position);s.direct.copy(s.relative).normalize();
  s.targetVelocity.copy(targetVelocity??s.delta.set(0,0,0));
- s.visible=!ship.patrolMemoryActive&&!ship.recoveryTargetHidden&&!session.lineBlocked(s.position,targetPosition,ship.id);
+ s.visible=!ship.patrolMemoryActive&&!ship.recoveryTargetHidden&&!sightBlocked(session,s.position,targetPosition,ship.id);
  observeNpcTargetMotion(ship,targetVelocity,now,s.visible);
  const target=s.visible?(ship.targetId==='player'?session.save.player:session.ships.find(x=>x.id===ship.targetId)):undefined;
  s.targetNose.copy(s.direct);
@@ -197,7 +198,7 @@ export function planCombatFlight(session,ship,targetPosition,targetVelocity,lead
  const threat=threatId==='player'?session.save.player:session.ships.find(x=>x.id===threatId);
  if(threat?.position&&!ship.patrolMemoryActive&&(threatId!=='player'||ship.targetId==='player'||session.shipTracksPlayer(ship))){
   s.delta.fromArray(threat.position);
-  if(!session.lineBlocked(s.position,s.delta,ship.id)){
+  if(!sightBlocked(session,s.position,s.delta,ship.id)){
    s.threatId=threatId;s.threatPosition.copy(s.delta);if(threat.rotation)s.threatNose.copy(FORWARD).applyQuaternion(s.q.fromArray(threat.rotation));
   }
  }

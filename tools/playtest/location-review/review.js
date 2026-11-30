@@ -6,7 +6,10 @@ function choices(select,entries) {
     select.replaceChildren(...entries.map(([value,label])=>new Option(label,value)));
 }
 function compare(){
-    $('pair').replaceChildren(...(selected.comparison??[['before','Before'],['after','After']]).map(([tag,label])=>{
+    const key=$('capture').value;
+    const versions=(selected.comparison??[['before','Before'],['after','After']])
+        .filter(([, , omitted])=>!omitted?.includes(key));
+    $('pair').replaceChildren(...versions.map(([tag,label])=>{
         const figure=document.createElement('figure'),caption=document.createElement('figcaption');
         const image=new Image();image.alt=selected.name+' '+tag+', '+$('capture').selectedOptions[0].text;
         image.onerror=()=>{image.replaceWith('Capture unavailable in this checkout');};
@@ -15,13 +18,14 @@ function compare(){
     }));
 }
 function stop(){cancelAnimationFrame(animation);previous=0;$('pause').disabled=true;}
+const presetSeconds=()=>selected.timedPaths?.[$('preset').value]??12;
 function draw(now){
     const dt=previous?Math.min(.06,(now-previous)/1000):0;previous=now;elapsed+=dt;
-    const [from,to]=selected.paths[$('preset').value],fraction=Math.min(1,elapsed/12);
+    const [from,to]=selected.paths[$('preset').value],fraction=Math.min(1,elapsed/presetSeconds());
     if(selected.simulationPaths?.includes($('preset').value)){
         for(let i=0;i<Math.floor(elapsed*60)-Math.floor((elapsed-dt)*60);i++)flight.updateSimulation(1/60,{});
     }else flight.renderer.updateWorld(dt);
-    camera(from,to,fraction*fraction*(3-2*fraction));
+    camera(from,to,selected.timedPaths?.[$('preset').value]?fraction:fraction*fraction*(3-2*fraction));
     if(fraction<1)animation=requestAnimationFrame(draw);else stop();
 }
 async function select(){
@@ -37,8 +41,11 @@ async function select(){
 }
 function reset(){stop();elapsed=0;camera(selected.paths[$('preset').value][0]);}
 choices($('location'),locations.map((item,i)=>[i,item.name]));
+const requestedSite=new URLSearchParams(window.location.search).get('site');
+const requestedIndex=locations.findIndex(item=>item.site===requestedSite);
+if(requestedIndex>=0)$('location').value=String(requestedIndex);
 $('location').onchange=select;$('capture').onchange=compare;$('preset').onchange=()=>camera&&reset();
-$('pause').onclick=stop;$('play').onclick=()=>{stop();if(elapsed>=12)elapsed=0;$('pause').disabled=false;animation=requestAnimationFrame(draw);};
+$('pause').onclick=stop;$('play').onclick=()=>{stop();if(elapsed>=presetSeconds())elapsed=0;$('pause').disabled=false;animation=requestAnimationFrame(draw);};
 await select();
 try{
     const deadline=performance.now()+120000;

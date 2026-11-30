@@ -3,7 +3,7 @@ import { LOCATIONS, DEFAULT_NAV_LOCATION_BY_SYSTEM, sunPositionForSystem } from 
 import { SHARDBELT_PASSAGES } from './asteroidRoutes.js';
 import { GRAVEYARD_MODEL_WRECKS } from './graveyardLayout.js';
 import { DEPLOYMENT_DISTANCE } from './jumpArrival.js';
-import {entry as stormEntry,contacts as stormContacts} from './locations/thunderheadLayout.js';
+import {entry as stormEntry,contacts as stormContacts,reinforcements as stormFlanks} from './locations/thunderheadLayout.js';
 import { arenaSite } from './arenaSites.js';
 import { requestFieldRoadmap } from './fieldRoadmap.js';
 
@@ -77,7 +77,7 @@ export const ArenaStagingMethods = {
         this.updateActiveInstance?.(true);
         // Start the combat roadmap now: it completes during the countdown.
         if (site.instanceId && this.activeInstanceId === site.instanceId) requestFieldRoadmap(this, player.position);
-        const entries = [...(pose.entries ?? []), ...this.siteFillEntries(site, pose)];
+        const entries = [...(pose.entries ?? []), ...(site.stage === 'storm' ? [] : this.siteFillEntries(site, pose))];
         this.arenaStage = { siteId, entries: entries.map((item) => ({ ...item, position: item.position.toArray() })) };
         return pose;
     },
@@ -196,10 +196,14 @@ export const ArenaStagingMethods = {
         const add = (point, ...rest) => { if (point) entries.push(entry(point, ...rest)); };
         const center = site.instanceId ? new THREE.Vector3(...LOCATIONS[site.instanceId].position) : new THREE.Vector3();
         switch (site.stage) {
-        case 'storm':
+        case 'storm': {
             position.copy(local(site.instanceId,stormEntry));
-            for(const point of stormContacts)add(local(site.instanceId,point),'ahead','Contact in the cloud canyon.');
+            const placements=stormContacts.map(point=>local(site.instanceId,point));
+            for(const point of placements)add(point,'ahead','Contact in the cloud canyon.');
+            entries[0].groupPositions=placements.map(point=>point.toArray());
+            for(const point of stormFlanks)add(local(site.instanceId,point),'flank','Contact off the lee ridge.');
             break;
+        }
         case 'horizon': {
             // Face the black hole: the disk is the brightest thing in the sky
             // and the opening contacts come straight out of it.
@@ -451,6 +455,13 @@ export const ArenaStagingMethods = {
             return this.siteSpotClear(site, new THREE.Vector3(x, y, z), obstacles);
         };
         const front = entries.filter((item) => item.front), rear = entries.filter((item) => !item.front);
+        // Storm reinforcements emerge from the nearest clear ridge flank as
+        // the fight moves, keeping each warning tied to an actual canyon.
+        if(reinforcement && site.stage==='storm'){
+            const distance=item=>Math.hypot(item.position[0]-player[0],item.position[1]-player[1],item.position[2]-player[2]);
+            const nearby=rear.filter(usable).sort((a,b)=>distance(a)-distance(b));
+            if(nearby.length)return nearby[0];
+        }
         const order = reinforcement ? [rear, front] : [front, rear];
         for (const group of order) {
             for (let step = 0; step < group.length; step += 1) {

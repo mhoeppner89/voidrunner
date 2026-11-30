@@ -4093,7 +4093,7 @@ export class SpaceRenderer {
             if (arrivalTime !== undefined && takeShipJumpArrival(entity, arrivalTime))
                 mesh.userData.jumpReveal = this.spawnShipArrival(mesh, entity);
             if (mesh.userData.jumpReveal?.done) mesh.userData.jumpReveal = undefined;
-            mesh.visible = entity.hull > 0 && !entity.jumpPursuit && !mesh.userData.jumpReveal;
+            mesh.visible = !(this.activeInstanceId==='thunderhead-deck' && entity.deckHidden) && entity.hull > 0 && !entity.jumpPursuit && !mesh.userData.jumpReveal;
             const emissiveIntensity = entity.race ? 0.24 + damage * 0.12 : entity.hostile ? 0.18 + damage * 0.28 : damage * 0.12;
             const emissiveMaterials = mesh.userData.emissiveMaterials;
             if (emissiveMaterials) {
