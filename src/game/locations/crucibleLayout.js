@@ -25,10 +25,24 @@ function bore(x,y,z,chain,radius){
     }
     return best-radius;
 }
+// Impact bowls are cuts in the outer skin; the flight surface and the
+// visible rim share these centres. Keep them away from either bore mouth.
+const bowls=[
+    [.55,.42,.76,270],[-.60,.12,.80,208],[.62,-.48,.61,138],[-.35,.76,.55,145],
+    [.76,.54,.31,182],[.97,-.12,.1,236],[-.82,.54,-.22,218],[-.65,-.67,.31,158],
+    [.32,.83,-.44,260],[-.58,.22,-.78,230],[.66,.35,-.65,165],[.38,-.88,-.25,190],
+].map(([x,y,z,r])=>{
+    const d=Math.hypot(x,y,z),k=1.02/d;
+    return [910*x*k,590*y*k,1430*z*k,r];
+});
 export function rockDistance(x,y,z){
     const skin=(Math.hypot(x/910,y/590,z/1430)-1)*780
         +24*Math.sin(z*.009+x*.004)*Math.cos(y*.011)+19*Math.cos(x*.015+y*.007);
-    const crater=230-Math.hypot(x+430,y-350,z-840);
+    let crater=230-Math.hypot(x+430,y-350,z-840);
+    if(skin>-190)for(const [cx,cy,cz,r] of bowls){
+        if(Math.abs(x-cx)<r && Math.abs(y-cy)<r && Math.abs(z-cz)<r)
+            crater=Math.max(crater,r-Math.hypot(x-cx,y-cy,z-cz));
+    }
     const chamber=(Math.hypot(x/525,y/249,z/475)-1)*300;
     const shaft=bore(x,y,z,main,105+90*clamp((z+400)/900,0,1));
     return Math.max(skin,crater,-Math.min(chamber,shaft,bore(x,y,z,west,110),bore(x,y,z,east,103)));
@@ -46,3 +60,13 @@ export function drillPose(time,index,out){
     out.phase=phase;out.dx=dx;out.dz=dz;out.length=Math.min(DRILL.reach,(Math.sqrt(b*b-a*c)-b)/a);
     return out;
 }
+
+// Outside the 1,200-unit insertion corridor. Both the scenery and collision
+// grid use these positions; the tug hulks are moored, never live traffic.
+export const oreHulks=[
+    {p:[-578,142,1270],yaw:.46,scale:1.35},
+    {p:[493,-88,1320],yaw:-.56,scale:.98},
+    {p:[-740,195,1035],yaw:.82,scale:.78},
+];
+export const piratePad={p:[-234,-171,148],size:[112,6,82]};
+export const landingFrame=[[-204,-115],[-204,90],[-128,180],[128,180],[204,90],[204,-115]];

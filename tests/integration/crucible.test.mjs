@@ -120,3 +120,15 @@ test('the gallery bypass clears both moving conveyors and the entire drill cycle
         assert.ok(corridorClear(s,a.add(origin),b.add(origin)));
     }
 });
+
+test('a continuous drill crossing costs at most one quarter of a stock Mercury per sweep',()=>{
+    const s=fieldWorld();s.stageArenaSite('crucible');
+    const mine=s.crucible,actor=s.save.player;
+    actor.shipId='talon';actor.position=mine.origin.map((v,i)=>v+heads[0][i]+(i===0?2:0));
+    s.ships=[];s.playWorldSound=()=>{};let damage=0;
+    s.damagePlayer=amount=>damage+=amount;
+    for(let i=0;i<360;i++)tickMine(s,1/60,n=>n.variant,()=>1);
+    assert.equal(damage,112.5);assert.equal(mine.stats.pilot,1);
+    for(let i=0;i<720;i++)tickMine(s,1/60,n=>n.variant,()=>1);
+    assert.equal(damage,225);assert.equal(mine.stats.pilot,2);
+});

@@ -1,8 +1,11 @@
 import * as T from 'three';
 import {SHIP_COLLIDERS,shipVsBox} from '../shipCollision.js';
+import {SHIPS} from '../data.js';
 import {playerShipVariant} from '../voxelModels.js';
 import {crucibleRock} from './crucibleRock.js';
-import {machinery,heads,DRILL,drillPose} from './crucibleLayout.js';
+import {machinery,heads,DRILL,drillPose,oreHulks,piratePad,landingFrame} from './crucibleLayout.js';
+
+const crossingLimit=(SHIPS.talon.shield+SHIPS.talon.hull)*.25;
 
 export function mineState(origin){
     const obstacles=crucibleRock().obstacles.map(o=>({...o,x:o.x+origin[0],y:o.y+origin[1],z:o.z+origin[2]}));
@@ -17,10 +20,22 @@ export function mineState(origin){
         }
         obstacles.push(o);return o;
     });
+    const solid=(id,p,size,rotation)=>{
+        const [hx,hy,hz]=size.map(n=>n*.5),r=Math.hypot(hx,hy,hz);
+        obstacles.push({id:'mine-'+id,x:p[0]+origin[0],y:p[1]+origin[1],z:p[2]+origin[2],shape:'box',radius:r,
+            collisionRadius:r,losRadius:r,maxReach:r,box:{hx,hy,hz,qx:rotation.x,qy:rotation.y,qz:rotation.z,qw:rotation.w}});
+    };
+    const q=new T.Quaternion(),up=new T.Vector3(0,1,0);
+    solid('pad',piratePad.p,piratePad.size,q);
+    oreHulks.forEach(({p,yaw,scale},i)=>solid('hulk-'+i,p,[40*scale,24*scale,108*scale],q.setFromAxisAngle(up,yaw)));
+    landingFrame.slice(1).forEach(([x,y],i)=>{
+        const [ax,ay]=landingFrame[i],line=new T.Vector3(x-ax,y-ay,0);
+        solid('frame-'+i,[(ax+x)/2,(ay+y)/2,1436],[11,line.length(),16],q.setFromUnitVectors(up,line.normalize()));
+    });
     return {origin,obstacles,moving,time:0,hits:0,stats:{pilot:0,wing:0,hostile:0,other:0,waits:0,baits:0},events:[],
         rotation:new T.Quaternion(),position:new T.Vector3(),contact:{},
         beams:heads.map(()=>({phase:DRILL.period,box:{hy:DRILL.halfHeight,hz:DRILL.halfWidth,qx:0,qz:0},
-            experienced:{},novice:{},touching:new Set(),previous:new Set()}))};
+            exposure:new Map(),experienced:{},novice:{},touching:new Set(),previous:new Set()}))};
 }
 const guardPosts=[[0,35,720],[80,25,-710],[-450,32,545],[465,55,-455],[-245,60,130]];
 export function mineWarrantPosition(session,pilot,out){
@@ -91,10 +106,14 @@ function touches(mine,beam,actor,variant,scale){
     if(Math.abs(beam.x-p.x)>beam.length/2+radius || Math.abs(beam.z-p.z)>beam.length/2+radius || Math.abs(beam.y-p.y)>DRILL.halfHeight+radius)return false;
     return shipVsBox(p,mine.rotation.fromArray(actor.rotation),variant,scale,beam,mine.contact);
 }
-function contact(mine,beam,actor,side){
+function crossingDamage(mine,beam,actor,side,dt){
     beam.touching.add(actor);
     if(!beam.previous.has(actor))mine.stats[side]++;
     mine.hits++;
+    const used=beam.exposure.get(actor)??0;
+    const damage=Math.min(45*dt,crossingLimit-used);
+    if(damage>0)beam.exposure.set(actor,used+damage);
+    return damage;
 }
 export function tickMine(session,dt,npcVariant,npcScale){
     const mine=session.crucible;
@@ -107,20 +126,25 @@ export function tickMine(session,dt,npcVariant,npcScale){
         const beam=mine.beams[i],previousPhase=beam.phase,head=mine.moving[i+3];
         drillPose(mine.time,i,beam);
         const previous=beam.previous;beam.previous=beam.touching;beam.touching=previous;beam.touching.clear();
-        if(beam.phase<previousPhase && beam.phase<DRILL.warning)session.playWorldSound('mineKlaxon',1,head.x,head.y,head.z);
+        if(beam.phase<previousPhase && beam.phase<DRILL.warning){
+            beam.exposure.clear();
+            session.playWorldSound('mineKlaxon',1,head.x,head.y,head.z);
+        }
         if(beam.phase<DRILL.warning || beam.phase>=DRILL.warning+DRILL.sweep)continue;
         const half=beam.length*.5,angle=-Math.atan2(beam.dz,beam.dx);
         beam.x=head.x+half*beam.dx;beam.y=head.y;beam.z=head.z+half*beam.dz;
         beam.box.hx=half;beam.box.qy=Math.sin(angle/2);beam.box.qw=Math.cos(angle/2);
         const pilot=session.save.player;
         if(!session.arena?.observer && touches(mine,beam,pilot,playerShipVariant(pilot.shipId),session.playerHullScale())){
-            contact(mine,beam,pilot,'pilot');session.damagePlayer(45*dt,'mining laser',false);
+            const damage=crossingDamage(mine,beam,pilot,'pilot',dt);
+            if(damage>0)session.damagePlayer(damage,'mining laser',false);
         }
         for(const ship of session.ships)if(ship.hull>0){
             const variant=npcVariant(ship);
             if(touches(mine,beam,ship,ship.collisionVariant??variant,npcScale(variant))){
-                contact(mine,beam,ship,ship.arenaRunEnemy||ship.hostile?'hostile':ship.arenaRunWingman||ship.wingOrder?'wing':'other');
-                session.damageShip(ship,45*dt,'environment');
+                const side=ship.arenaRunEnemy||ship.hostile?'hostile':ship.arenaRunWingman||ship.wingOrder?'wing':'other';
+                const damage=crossingDamage(mine,beam,ship,side,dt);
+                if(damage>0)session.damageShip(ship,damage,'environment');
             }
         }
     }

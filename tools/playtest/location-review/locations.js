@@ -23,6 +23,6 @@ export const locations=[{
     },
 },{
     name:'The Crucible',site:'crucible',environment:'asteroid-field',scenario:'free-flight',
-    comparison:[['blockout-round1','Original block-out'],['blockout','Alternating drills']],makeCamera:crucibleCamera,paths:cruciblePaths,
-    captures:{'Approach':'approach','Main shaft':'mouth','Cavern':'cavern','Tunnel flank':'flank','Beam sweep':'sweep','Plan at shaft level':'layout'},
+    comparison:[['blockout','Approved block-out'],['art','Art pass']],makeCamera:crucibleCamera,paths:cruciblePaths,
+    captures:{'Approach':'approach','Main shaft':'mouth','Cavern':'cavern','Tunnel flank':'flank','Beam sweep':'sweep','Lower bypass':'lower-bypass','Drill head':'head','Beam on rock':'impact','Crusher drum':'crusher','Gallery bracing':'gallery','Venting gas':'vent','Pirate pad':'pad','Plan at shaft level':'layout'},
 }];
