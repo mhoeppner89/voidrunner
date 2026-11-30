@@ -201,3 +201,16 @@ test('the combat score holds through a strafing run out of range',async()=>{
  frames(3,1);frames(16,0);assert.equal(audio.currentContext,'open','the fight ends after the hold');
  assert.equal(contexts.filter((c,i)=>i&&c!==contexts[i-1]).length,2,'exactly one switch into combat and one out');
 });
+
+test('the live catalogue assigns approved local music across the expanded galaxy', () => {
+ for (const systemId of SYSTEM_IDS) {
+  assert.ok(PIECES_BY_CONTEXT.open.some(piece => APPROVED_PIECES.has(piece.id) && piece.systems?.[systemId] > 0), systemId);
+ }
+ for (const location of Object.values(LOCATIONS)) {
+  if (location.dockRadius) assert.ok(APPROVED_PIECES.has(DOCK_THEMES[location.id]),location.id);
+  const context = location.kind === 'rings' ? 'field' : location.kind;
+  if (context === 'field' || context === 'planet') {
+   assert.ok(PIECES_BY_CONTEXT[context].some(piece => APPROVED_PIECES.has(piece.id) && piece.regions?.[location.id] > 0),location.id);
+  }
+ }
+});

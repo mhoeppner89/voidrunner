@@ -112,6 +112,23 @@ function makeTimetable(systemId, seed) {
     return calls;
 }
 
+// A market served only by crew, mail or specialist equipment takes a
+// small stores consignment on one regular inbound sailing.
+const marketSupplies = new Map();
+const freightMarkets = new Set();
+for (const service of MARCH_SERVICES) {
+    for (const reverse of [false, true]) {
+        const stop = reverse ? service.itinerary[0] : service.itinerary.at(-1);
+        const portId = careerPortId(stop.portId);
+        if (!LOCATIONS[portId]?.services?.market) continue;
+        const manifest = reverse ? service.backhaul : service.outbound;
+        if (manifest.some(item => item.commodityId)) freightMarkets.add(portId);
+        else if (!marketSupplies.has(portId)) marketSupplies.set(portId, manifest);
+    }
+}
+const storesManifests = new Set([...marketSupplies].filter(([id]) => !freightMarkets.has(id)).map(([,manifest]) => manifest));
+const sailingManifest = entries => storesManifests.has(entries) ? [...entries,{commodityId:'food', plannedUnitsPerDeparture:2}] : entries;
+
 const manifestCargo = (entries, hull) => Object.fromEntries(entries.filter(item => item.commodityId)
     .map(item => [item.commodityId, item.plannedUnitsPerDeparture ?? (hull.berthClass === 'pad' ? 2 : Math.max(3, Math.round(hull.length / 12)))]));
 
@@ -224,7 +241,7 @@ function stageCall(session, call, departure, token) {
         }
     }
     if (!lead) return;
-    const manifest = watch ? [] : call.reverse ? service.backhaul : service.outbound;
+    const manifest = watch ? [] : sailingManifest(call.reverse ? service.backhaul : service.outbound);
     const name = service?.id ?? call.key;
     const destination = offset(berthTarget,berth.outward,watch ? 1500 : 2600);
     const schedule = {serviceId:name,departure,direction:call.reverse?'return':'outbound',
@@ -235,7 +252,7 @@ function stageCall(session, call, departure, token) {
         airspace:watch?.airspace};
     if (service?.cadence.basis === 'round-trip' && !call.reverse) schedule.roundTrip = true;
     if (incoming && schedule.roundTrip) {
-        schedule.returnManifest = service.backhaul;
+        schedule.returnManifest = sailingManifest(service.backhaul);
         schedule.returnTo = call.route[0];
     }
     lead.schedule = schedule;
@@ -270,8 +287,10 @@ export function stageMarchTraffic(session) {
     session.updateStationTraffic?.(true);
     const caps = MARCH_TRAFFIC_CAPS[MARCH_TRAFFIC_SYSTEMS[systemId].density];
     const active = session.ships.filter(ship => ship.schedule && ship.hull > 0);
-    const occupied = new Set(active.filter(ship => ship.schedule.phase !== 'depart'
-        || distance(ship.position,ship.schedule.berth.gate ?? ship.schedule.berth.position) < 380)
+    const occupied = new Set(active.filter(ship => ship.stationDock || ship.stationQueue || ship.schedule.phase !== 'depart'
+        // An arrival stages up to about 1,200 units out when the pilot is
+        // near its lane. Let the departing hull pass that entry point first.
+        || distance(ship.position,ship.schedule.berth.gate ?? ship.schedule.berth.position) < 1400)
         .map(ship=>ship.schedule.slot));
     let patrols = active.filter(ship=>ship.schedule.patrol).length, civilians = active.length-patrols;
     let capital = session.ships.some(ship=>ship.capitalClass && ship.hull>0);
@@ -293,7 +312,16 @@ export function stageMarchTraffic(session) {
     due.sort((a,b)=>a.rank-b.rank);
     for (const {call,departure,token} of due) {
         if (occupied.has(call.slot) || (call.watch ? patrols>=caps.patrol : civilians>=caps.civilian) || (call.capital && capital)) continue;
-        const staged = stageCall(session,call,departure,token);
+        const originalCount = session.ships.length;
+        let staged;
+        try {
+            staged = stageCall(session,call,departure,token);
+        } catch (error) {
+            session.ships.splice(originalCount);
+            console.error('Unable to stage scheduled flight', token, error);
+            state.last.set(call,departure);
+            continue;
+        }
         if (!staged) continue;
         occupied.add(call.slot);
         if (staged !== 'loading') state.last.set(call,departure);
@@ -366,8 +394,8 @@ export function settleUnloadedMarchFreight(session) {
             if (!stops.length) continue;
             for (const reverse of [false,true]) {
                 const targetId = reverse ? stops[0] : stops.at(-1), systemId = LOCATIONS[targetId]?.systemId;
-                if (!stagesMarchTraffic(systemId)) continue;
-                const cargo = manifestCargo(reverse ? service.backhaul : service.outbound, MARCH_HULLS[service.hullId]);
+                if (!marchTrafficSystem(systemId)) continue;
+                const cargo = manifestCargo(sailingManifest(reverse ? service.backhaul : service.outbound), MARCH_HULLS[service.hullId]);
                 if (!world.market?.[targetId] || !Object.keys(cargo).length) continue;
                 const index = stops.length - 1, phase = sailingPhase(service,world.seed,period,reverse,index,stops.length);
                 const approach = transferAt(targetId,MARCH_HULLS[service.hullId]);
@@ -380,7 +408,7 @@ export function settleUnloadedMarchFreight(session) {
         const departure = Math.floor((world.time - call.phase) / call.period);
         const arrival = call.phase + departure * call.period;
         if (arrival <= 0 || (arrival <= world.time - 45 && call.pending !== departure)) continue;
-        if (call.systemId === player.systemId && distance(player.position,call.approach) <= STAGING_RANGE) {
+        if (stagesMarchTraffic(call.systemId) && call.systemId === player.systemId && distance(player.position,call.approach) <= STAGING_RANGE) {
             call.pending = departure;
             continue;
         }
@@ -398,11 +426,16 @@ export function tickMarchTraffic(session,ship) {
     const s = ship.schedule, now = session.save.world.time;
     if (s.phase === 'sweep') {
         if (now > s.visitUntil) {s.phase='depart';ship.destination=s.exit;}
-        else if (distance(ship.position,ship.destination)<75)
+        else if (!ship.destination || distance(ship.position,ship.destination)<75)
             ship.destination = ship.destination === s.berth.position ? s.exit : s.berth.position;
         return;
     }
     if (s.phase === 'transfer') {
+        // Swing the bow out during the scheduled handover, before engaging
+        // thrust. Long tankers cannot reverse inside a station approach.
+        const turn = session.tmpQ.fromArray(ship.rotation);
+        const heading = session.tmpQ2.setFromUnitVectors(forward,session.tmpD.fromArray(s.berth.outward));
+        turn.rotateTowards(heading, Math.PI / (12 * 60)).toArray(ship.rotation);
         if (now >= s.until) {
             s.phase='depart';
             ship.destination=s.exit;
@@ -416,14 +449,20 @@ export function tickMarchTraffic(session,ship) {
         return;
     }
     if (s.phase === 'depart') {
+        ship.destination = s.exit;
         if (distance(ship.position,s.exit)<80) endCall(session,ship);
         return;
     }
+    ship.destination = s.berth.gate ?? s.berth.position;
     if (s.isPad && ship.stationDockCompleted !== s.targetId) {
         if (ship.stationQueue === s.targetId || distance(ship.position,s.berth.gate)<70) reserveStationDock(session,ship,s.targetId);
         return;
     }
-    if (!s.isPad && distance(ship.position,s.berth.position)>Math.max(16,Math.min(38,ship.speed))) return;
+    // Dockside cranes and hoses have reach along their exterior lane.
+    // Begin the handover before a long hull overshoots the coupling and
+    // attempts a full turn beside the station.
+    const capture = s.gate ? 38 : Math.max(30,(MARCH_HULLS[s.hullId]?.length ?? 0) * .85);
+    if (!s.isPad && distance(ship.position,s.berth.position) > capture) return;
     if (s.gate) {endCall(session,ship);return;}
     if (s.terminal) {
         finishCall(session,s.token,s.targetId,ship.cargo);

@@ -12,7 +12,7 @@ import {createNewSave} from '../../src/game/save.js';
 import {EntityStore} from '../../src/game/entityStore.js';
 import {stationModel} from '../helpers/station-model.mjs';
 import {buildStationCollider} from '../../src/game/stationCollision.js';
-import {STATION_DOCKS} from '../../src/game/stationDocks.js';
+import {stationDockFixtures as STATION_DOCKS} from '../helpers/station-model.mjs';
 import {LOCATIONS} from '../../src/game/data.js';
 import {stationBerth,stationPlayerBerths,stationDockRoute} from '../../src/game/stationTraffic.js';
 import {fittedPlayerBerths} from '../../src/game/shipLanding.js';

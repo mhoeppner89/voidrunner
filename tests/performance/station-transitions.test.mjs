@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import {StationTransit,STATION_TRANSIT_DURATION} from '../../src/game/stationTransit.js';
-import {STATION_DOCKS} from '../../src/game/stationDocks.js';
+import {stationDockFixtures as STATION_DOCKS} from '../helpers/station-model.mjs';
 import {playerBerth} from '../../src/game/playerDocking.js';
 
 test('all station shots follow authored berths, face their travel direction and keep each hull framed',()=>{

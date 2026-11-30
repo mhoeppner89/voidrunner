@@ -80,7 +80,7 @@ import { SYSTEMS, routeAvailable, getRoute, hasSystem, jumpPiracyRisk, planRoute
 import {careerRegion,encounterDelay,careerGroupSize,careerPilotTier,careerCombatHull,portPoliceStrength} from './careerDanger.js';
 import { buyCommodity, cargoCapacity, cargoFree, cargoMass, denPrice, recordMarketVisit, refreshAllPrices, sellCommodity, SYNDICATE_DEN_FAVOR, tickEconomy } from './economy.js';
 import { InputManager } from './input.js';
-import { acceptMission, awardCareerProgress, completeBountyMission, completeMissionsAtDock, discardMission as discardActiveMission, failExpiredMissions, failMission, joinGuild, missionTitle, refreshMissionOffers, VALUABLE_CARGO_LABELS, } from './missions.js';
+import { acceptMission, awardCareerProgress, completeBountyMission, completeSiteWork, completeMissionsAtDock, discardMission as discardActiveMission, failExpiredMissions, failMission, joinGuild, missionTitle, refreshMissionOffers, VALUABLE_CARGO_LABELS, } from './missions.js';
 import { RACE_QUEST_ID, createRaceRacers, crossedRaceGate, generateRaceCourse, normalizeRaceRecord, raceCourseUnlocked, racePayout, raceRankLabel, raceRacerTarget, recordRaceResult, stageRaceRacers, updateRaceRacer, advanceRaceRacerGates } from './racing.js';
 import { hashString, hashUnsignedDecimal, mulberrySample, clamp, damp, formatCredits, pick, proceduralCallsign, proceduralVesselName, randomBetween, randomInt, seededRandom } from './random.js';
 import { EntityStore } from './entityStore.js';
@@ -597,7 +597,17 @@ const SEEN_WORKING_SECONDS = 120;
 // own the lanes and the pirate window shrinks toward nothing.
 const POLICE_RADIUS = 1400;
 const ENCOUNTER_LOCK_RADIUS = 8000;
-const AUTO_DOCK_SPEED = 8;
+// Pilots can reach a port before the player's active instance changes.
+const flightBodies = new Map();
+for (const location of Object.values(LOCATIONS)) {
+    if (location.surfaceHostId || !['station','planet'].includes(location.kind)) continue;
+    const bodies = flightBodies.get(location.systemId) ?? [];
+    const [x,y,z] = location.position;
+    bodies.push({id:location.id, planet:location.kind === 'planet', x,y,z,radius:location.radius,
+        collisionRadius:location.kind === 'planet' ? location.radius + 2 : location.radius * .72});
+    flightBodies.set(location.systemId,bodies);
+}
+const AUTO_DOCK_SPEED = 16;
 const STATION_LANDING_BEACON_RANGE = 400;
 const STATION_LANDING_CLEARANCE_RANGE = 200;
 const COMBAT_CALM_SECONDS = 40;
@@ -3295,6 +3305,9 @@ export class GameSession {
         this.updateActiveInstance();
         this.updateAssetWarmup();
         this.updateBountySpawns();
+        if (this.save.activeMissions.some(m => m.kind === 'patrol')) {
+            for (const message of completeSiteWork(this.save,'patrol')) this.ui.showToast(message,'success');
+        }
         this.updateExploration();
         this.updateDistress();
         // The debris escort needs 60 Hz for the trail and the corridor tube;
@@ -6519,6 +6532,11 @@ export class GameSession {
         if (this.scanCooldown > 0)
             return;
         const target = this.getTargetRef();
+        if (target?.kind === 'location' && this.save.activeMissions?.some(m => m.kind === 'survey' && m.destination === target.id)) {
+            const site = LOCATIONS[target.id];
+            if (vec(this.save.player.position).distanceTo(vec(site.position)) <= site.radius + this.playerStats().scanRange) this.scanTarget();
+            return;
+        }
         if (target?.kind === 'location' && LOCATIONS[target.id]?.scanRouteId) {
             if (!this.save.world.scannedNodes.includes(target.id)) this.scanTarget();
             return;
@@ -6547,7 +6565,13 @@ export class GameSession {
             return;
         }
         if (target.kind === 'location') {
-            const routeId = LOCATIONS[target.id]?.scanRouteId;
+            const site = LOCATIONS[target.id];
+            if (site && this.save.activeMissions?.some(m => m.kind === 'survey' && m.destination === target.id)
+                && vec(this.save.player.position).distanceTo(vec(site.position)) <= site.radius + this.playerStats().scanRange) {
+                for (const message of completeSiteWork(this.save,'survey',target.id)) this.ui.showToast(message,'success');
+                this.persistSave();
+            }
+            const routeId = site?.scanRouteId;
             if (routeId && !this.arena && !this.save.world.scannedNodes.includes(target.id)) {
                 const route = getRoute(routeId);
                 if (!route || (routeId === 'helios-verge--keelward' && !tutorialGateOpen(this.save))) return;
@@ -7801,157 +7825,174 @@ export class GameSession {
         if (this.coverSearchQueue?.length) advanceCoverSearches(this);
         const playerPosition = vec(this.save.player.position, this.tmpShipPlayer);
         for (const ship of this.ships) {
-            if (ship.hull <= 0 || ship.jumpPursuit || ship.race || ship.tutorialCompanion || ship.tutorialPatrol)
-                releaseUnavailablePilot(this, ship);
-            if (ship.hull <= 0 || ship.jumpPursuit)
-                continue;
-            // Race pilots are kinematic props of an active race: updateRaceRacer
-            // drives them gate-to-gate, so the AI/collision/chatter stack must
-            // not touch them (a trade AI would fly them off to a port mid-race).
-            if (ship.race)
-                continue;
-            // Plasma burn chews the hull for a few seconds after a mortar hit:
-            // ticked damage so the death/bounty pipeline sees normal hits.
-            if (ship.burn !== undefined) {
-                if (this.save.world.time < ship.burn.until) {
-                    ship.burn.tick -= dt;
-                    if (ship.burn.tick <= 0) {
-                        ship.burn.tick = 0.5;
-                        this.damageShip(ship, ship.burn.dps * 0.5, ship.burn.attackerId, undefined, undefined, undefined, true);
-                    }
-                }
-                else
-                    delete ship.burn;
-            }
-            ship.lifetime += dt;
-            if (ship.hull <= 0) continue;
-            if (ship.carrierLaunch&&updateCarrierDeparture(this,ship,dt)) {
-                this.resolveNpcCollisions(ship);
-                if(ship.combatBumpAt===this.save.world.time)ship.carrierLaunch=undefined;
-                continue;
-            }
-            // ?? 0 guard: a spawn path that forgets these fields (probe seeds,
-            // future spawners) must not NaN-poison the timers — a NaN
-            // fireCooldown silently produced a pirate that NEVER fired.
-            ship.fireCooldown = (ship.fireCooldown ?? 0) - dt;
-            ship.missileCooldown = (ship.missileCooldown ?? 0) - dt;
-            ship.shieldDelay = (ship.shieldDelay ?? 0) - dt;
-            if (!ship.poweredDown && ship.combatFit && !ship.capitalClass && (ship.campaignCombat || !ship.tutorialCompanion && !ship.tutorialEnemy))
-                regenerateCombatResources(ship, ship.combatFit.resources, dt, ship.shieldDelay);
-            else {
-                const shieldRateScale = combatShieldRechargeScale(ship, dt);
-                if (!ship.poweredDown && ship.shieldDelay <= 0)
-                    ship.shield = Math.min(ship.maxShield, ship.shield + dt * (TRAFFIC_HULLS[ship.variant] ? ship.shieldRegen : passiveShieldRechargeRate(ship.shieldRegen ?? 3.8, ship.capitalClass)) * shieldRateScale);
-            }
-            // The standoff clock runs down: once it expires the hunters open
-            // fire (or they already did if the pilot shot first). A hired
-            // wingman's held weapons are a standing order rather than a stale
-            // mug flag, so this housekeeping must leave them alone.
-            if (ship.holdFire && !ship.arenaExit && !ship.tutorialCompanion && !ship.tutorialPatrol && !ship.arenaRunWingman && this.save.world.time >= (ship.demandUntil ?? 0))
-                this.endMugStandoff(ship);
-            // The per-ship AI hierarchy — task (what the ship wants) → interaction
-            // (tasks colliding) → behavior (how it moves this frame). See shipAI.js:
-            // the old flat if/else dispatch (patrol-engage → search → attack →
-            // travel) now lives there as updateShipAI, with the task layer feeding
-            // travel waypoints and the interaction layer running emergent mugs.
-            if((ship.variant==='ironjaw'||ship.variant==='barge')&&ship.convoyLeader?.hull>0&&!ship.targetId)ship.targetId=ship.convoyLeader.targetId;
-            if(ship.launchOwner&&ship.convoyLeader?.hull>0&&!ship.surrendered&&!ship.captured){
-                ship.targetId??=ship.convoyLeader.targetId;
-                if(ship.targetId==='player'&&ship.convoyLeader.hostile)ship.hostile=true;
-            }
-            const screenTarget=ship.convoyLeader?.variant==='picket'&&ship.targetId
-                ?ship.targetId==='player'?this.save.player:this.ships.find(actor=>actor.id===ship.targetId):undefined;
-            const regroup=screenTarget&&leavingScreen(ship,screenTarget.position);
-            if(ship.arenaExit){
-                ship.destination=ship.arenaExit;
-                this.updateTravelAI(ship,dt);
-                this.resolveNpcCollisions(ship);
-                continue;
-            }
-            if(ship.arenaJumpPoint){
-                // The transport follows the surveyed jump lane; a single
-                // surviving drive still gets it there at reduced speed.
-                this.tmpD.fromArray(ship.arenaJumpPoint).sub(this.tmpE.fromArray(ship.position));
-                const distance=this.tmpD.length(),speed=ship.arenaCruise*(ship.engineThrust??1);
-                this.tmpD.normalize().multiplyScalar(speed).toArray(ship.velocity);
-                if(speed>0)this.tmpE.addScaledVector(this.tmpD,Math.min(dt,distance/speed)).toArray(ship.position);
-                this.updateSensorAwareness(ship,dt);
-            }
-            else if(ship.engineThrust===0){
-                this.updateSensorAwareness(ship,dt);
-                if(!ship.surrendered&&!ship.captured)this.resolveShipTarget(ship);
-                this.updateTravelAI(ship,dt);
-            }
-            else if(ship.convoyEscape&&!ship.surrendered&&!ship.captured){
-                this.updateSensorAwareness(ship,dt);
-                ship.destination=ship.convoyEscape;
-                if(this.tmpD.fromArray(ship.position).distanceToSquared(this.tmpE.fromArray(ship.destination))<=60*60){
-                    if(LOCATIONS[ship.convoyPort].kind==='jump-point'){
-                        this.renderer.spawnHyperdriveStreak?.(ship.position,ship.velocity,paletteForFaction(ship.faction,ship.hostile).engine);
-                        ship.hull=-1;
-                        if (this.save.world.capitalTraffic?.[ship.capitalSpawnKey]) this.checkpointCorvette(ship);
-                        continue;
-                    }
-                    ship.task.kind='trade';ship.task.port=ship.convoyPort;ship.task.phase='leg';
-                    ship.targetId=ship.convoyEscape=undefined;ship.stationDockCompleted=ship.convoyPort;
-                }else this.updateTravelAI(ship,dt);
-                if(ship.convoyDistress&&this.chatterOpen()&&this.sayPilotLine(ship,t(ship.variant==='caravan'?'Brigid taking heavy fire. Escorts, cover our turn!':'Convoy under attack. All escorts engage!')))ship.convoyDistress=false;
-            }else if(ship.convoyLeader&&(!ship.targetId||regroup)&&ship.convoyLeader.hull>0&&!ship.surrendered&&!ship.captured
-                &&(regroup||!(ship.combatThreatUntil>this.save.world.time))){
-                this.updateSensorAwareness(ship,dt);
-                const leader=ship.convoyLeader,slot=ship.formationSlot;
-                this.tmpD.set(slot*(ship.formationSpacing??45),10,ship.formationTrail??55).applyQuaternion(this.tmpQ.fromArray(leader.rotation)).add(this.tmpE.fromArray(leader.position)).toArray(ship.formationPoint);
-                ship.destination=ship.formationPoint;this.updateTravelAI(ship,dt);
-            }else if (ship.tutorialCompanion)
-                this.updateTutorialCompanion(ship, dt);
-            else if(ship.tutorialPatrol) this.updateTutorialPatrol(ship,dt);
-            else if (!ship.arenaObjectiveAttacker || !this.flyRunBombingPass(ship,dt))
-                updateShipAI(this, ship, dt);
-            if(TRAFFIC_HULLS[ship.variant]?.launch && !ship.arenaRunEnemy && !ship.poweredDown && !ship.captured && !ship.surrendered && !ship.holdFire)
-                updateTrafficLaunches(this,ship,TRAFFIC_HULLS[ship.variant].launch);
-            if(TRAFFIC_HULLS[ship.variant]&&ship.capitalBatteriesAt!==this.save.world.time){
-                let enemy;
-                if (ship.targetId === 'player') {
-                    if (tracksActivePlayer(this, ship)) enemy = this.save.player;
-                } else if (ship.targetId) {
-                    for (const actor of this.ships) if (actor.id === ship.targetId && combatTargetEligible(actor)) { enemy = actor; break; }
-                }
-                updateCorvetteWeapons(this,ship,dt,enemy?this.tmpD.fromArray(enemy.position):undefined,enemy?.velocity);
-            }
-            if(ship.capitalClass==='cruiser' && ship.cruiserBatteriesAt!==this.save.world.time)updateCruiserBatteries(this,ship,dt);
-            if(ship.variant==='concord-frigate' && ship.capitalBatteriesAt!==this.save.world.time)updateFrigateBatteries(this,ship,dt);
-            this.resolveNpcCollisions(ship);
-            const position = vec(ship.position, this.tmpShipPos);
-            // Priority order for the one-voice slot: the one-shot recognition
-            // line lands first (a wary re-encounter shouldn't lose it to generic
-            // combat chatter), then the proximity mutter, then the timed lines.
-            if ((ship.arenaRunWingman || ship.tutorialCompanion) && ship.hull > 0 && this.save.world.time >= (ship.tailCheckAt ?? 0)) {
-                ship.tailCheckAt = this.save.world.time + .5;
-                const tail = wingTailThreat(this, ship, position, playerPosition, this.tmpI, this.tmpJ);
-                if (tail !== ship.warnedTailId) {
-                    ship.warnedTailId = tail && this.tacticalBark(ship, 'tail') ? tail : undefined;
-                }
-            }
-            if (!this.arena?.observer && !ship.tutorialCompanion) {
-                this.maybeRecognitionLine(ship, position, playerPosition);
-                this.maybeProximityLine(ship, position, playerPosition);
-                this.maybePilotLine(ship, position, playerPosition);
-                // Neutral/friendly passing lines sit at the bottom of the priority
-                // stack: a greeting never steals the floor from a fight.
-                this.maybeNeutralChatter(ship, position, playerPosition);
-            }
-            if (!this.arena && position.distanceTo(playerPosition) > this.playerStats().radarRange * 1.3 && ship.lifetime > 40 && !(ship.pursuitLeaseUntil > this.save.world.time) && !ship.stationDock && !ship.missionId && !ship.captured && !(ship.launchOwner&&ship.convoyLeader?.hull>0) && (!ship.capitalClass||TRAFFIC_HULLS[ship.variant]) && !ship.tutorialCompanion && !ship.tutorialEnemy && !ship.arenaRunEnemy && !ship.arenaRunWingman) {
-                // An NPC hyperdrive hop: trade, smuggle, and flee pilots jump to
-                // another port — mark the departure with a warp streak instead of
-                // a silent cull (renderer.spawnHyperdriveStreak).
-                const hopping = ship.task?.kind === 'trade' || ship.task?.kind === 'smuggle' || ship.task?.kind === 'flee';
-                if (hopping) {
-                    const palette = paletteForFaction(ship.faction, ship.hostile);
-                    this.renderer.spawnHyperdriveStreak?.(ship.position, ship.velocity, palette.engine);
-                }
+            if (ship.hull <= 0) { releaseUnavailablePilot(this, ship); continue; }
+            try {
+                this.updateShip(ship, dt, playerPosition);
+            } catch (error) {
+                console.error('Removing ship after flight update failed', ship.id, error);
                 ship.hull = -1;
-                if (this.save.world.capitalTraffic?.[ship.capitalSpawnKey]) this.checkpointCorvette(ship);
             }
+        }
+    }
+    updateShip(ship, dt, playerPosition) {
+        if (ship.hull <= 0 || ship.jumpPursuit || ship.race || ship.tutorialCompanion || ship.tutorialPatrol)
+            releaseUnavailablePilot(this, ship);
+        if (ship.hull <= 0 || ship.jumpPursuit)
+            return;
+        // Race pilots are kinematic props of an active race: updateRaceRacer
+        // drives them gate-to-gate, so the AI/collision/chatter stack must
+        // not touch them (a trade AI would fly them off to a port mid-race).
+        if (ship.race)
+            return;
+        // Plasma burn chews the hull for a few seconds after a mortar hit:
+        // ticked damage so the death/bounty pipeline sees normal hits.
+        if (ship.burn !== undefined) {
+            if (this.save.world.time < ship.burn.until) {
+                ship.burn.tick -= dt;
+                if (ship.burn.tick <= 0) {
+                    ship.burn.tick = 0.5;
+                    this.damageShip(ship, ship.burn.dps * 0.5, ship.burn.attackerId, undefined, undefined, undefined, true);
+                }
+            }
+            else
+                delete ship.burn;
+        }
+        ship.lifetime += dt;
+        if (ship.hull <= 0) return;
+        if (ship.carrierLaunch&&updateCarrierDeparture(this,ship,dt)) {
+            this.resolveNpcCollisions(ship);
+            if(ship.combatBumpAt===this.save.world.time)ship.carrierLaunch=undefined;
+            return;
+        }
+        // ?? 0 guard: a spawn path that forgets these fields (probe seeds,
+        // future spawners) must not NaN-poison the timers — a NaN
+        // fireCooldown silently produced a pirate that NEVER fired.
+        ship.fireCooldown = (ship.fireCooldown ?? 0) - dt;
+        ship.missileCooldown = (ship.missileCooldown ?? 0) - dt;
+        ship.shieldDelay = (ship.shieldDelay ?? 0) - dt;
+        if (!ship.poweredDown && ship.combatFit && !ship.capitalClass && (ship.campaignCombat || !ship.tutorialCompanion && !ship.tutorialEnemy))
+            regenerateCombatResources(ship, ship.combatFit.resources, dt, ship.shieldDelay);
+        else {
+            const shieldRateScale = combatShieldRechargeScale(ship, dt);
+            if (!ship.poweredDown && ship.shieldDelay <= 0)
+                ship.shield = Math.min(ship.maxShield, ship.shield + dt * (TRAFFIC_HULLS[ship.variant] ? ship.shieldRegen : passiveShieldRechargeRate(ship.shieldRegen ?? 3.8, ship.capitalClass)) * shieldRateScale);
+        }
+        // The standoff clock runs down: once it expires the hunters open
+        // fire (or they already did if the pilot shot first). A hired
+        // wingman's held weapons are a standing order rather than a stale
+        // mug flag, so this housekeeping must leave them alone.
+        if (ship.holdFire && !ship.arenaExit && !ship.tutorialCompanion && !ship.tutorialPatrol && !ship.arenaRunWingman && this.save.world.time >= (ship.demandUntil ?? 0))
+            this.endMugStandoff(ship);
+        // The per-ship AI hierarchy — task (what the ship wants) → interaction
+        // (tasks colliding) → behavior (how it moves this frame). See shipAI.js:
+        // the old flat if/else dispatch (patrol-engage → search → attack →
+        // travel) now lives there as updateShipAI, with the task layer feeding
+        // travel waypoints and the interaction layer running emergent mugs.
+        if((ship.variant==='ironjaw'||ship.variant==='barge')&&ship.convoyLeader?.hull>0&&!ship.targetId)ship.targetId=ship.convoyLeader.targetId;
+        if(ship.launchOwner&&ship.convoyLeader?.hull>0&&!ship.surrendered&&!ship.captured){
+            ship.targetId??=ship.convoyLeader.targetId;
+            if(ship.targetId==='player'&&ship.convoyLeader.hostile)ship.hostile=true;
+        }
+        const screenTarget=ship.convoyLeader?.variant==='picket'&&ship.targetId
+            ?ship.targetId==='player'?this.save.player:this.ships.find(actor=>actor.id===ship.targetId):undefined;
+        const regroup=screenTarget&&leavingScreen(ship,screenTarget.position);
+        if(ship.arenaExit){
+            ship.destination=ship.arenaExit;
+            this.updateTravelAI(ship,dt);
+            this.resolveNpcCollisions(ship);
+            return;
+        }
+        if(ship.arenaJumpPoint){
+            // The transport follows the surveyed jump lane; a single
+            // surviving drive still gets it there at reduced speed.
+            this.tmpD.fromArray(ship.arenaJumpPoint).sub(this.tmpE.fromArray(ship.position));
+            const distance=this.tmpD.length(),speed=ship.arenaCruise*(ship.engineThrust??1);
+            this.tmpD.normalize().multiplyScalar(speed).toArray(ship.velocity);
+            if(speed>0)this.tmpE.addScaledVector(this.tmpD,Math.min(dt,distance/speed)).toArray(ship.position);
+            this.updateSensorAwareness(ship,dt);
+        }
+        else if(ship.engineThrust===0){
+            this.updateSensorAwareness(ship,dt);
+            if(!ship.surrendered&&!ship.captured)this.resolveShipTarget(ship);
+            this.updateTravelAI(ship,dt);
+        }
+        else if(ship.convoyEscape&&!ship.surrendered&&!ship.captured){
+            this.updateSensorAwareness(ship,dt);
+            ship.destination=ship.convoyEscape;
+            if(this.tmpD.fromArray(ship.position).distanceToSquared(this.tmpE.fromArray(ship.destination))<=60*60){
+                if(LOCATIONS[ship.convoyPort].kind==='jump-point'){
+                    this.renderer.spawnHyperdriveStreak?.(ship.position,ship.velocity,paletteForFaction(ship.faction,ship.hostile).engine);
+                    ship.hull=-1;
+                    if (this.save.world.capitalTraffic?.[ship.capitalSpawnKey]) this.checkpointCorvette(ship);
+                    return;
+                }
+                ship.task.kind='trade';ship.task.port=ship.convoyPort;ship.task.phase='leg';
+                ship.targetId=ship.convoyEscape=undefined;ship.stationDockCompleted=ship.convoyPort;
+            }else this.updateTravelAI(ship,dt);
+            if(ship.convoyDistress&&this.chatterOpen()&&this.sayPilotLine(ship,t(ship.variant==='caravan'?'Brigid taking heavy fire. Escorts, cover our turn!':'Convoy under attack. All escorts engage!')))ship.convoyDistress=false;
+        }else if(ship.convoyLeader&&(!ship.targetId||regroup)&&ship.convoyLeader.hull>0&&!ship.surrendered&&!ship.captured
+            &&(regroup||!(ship.combatThreatUntil>this.save.world.time))){
+            this.updateSensorAwareness(ship,dt);
+            const leader=ship.convoyLeader,slot=ship.formationSlot;
+            if (leader.schedule?.isPad && (leader.stationDock || leader.stationQueue)) {
+                const berth = leader.schedule.berth;
+                this.tmpD.fromArray(berth.gate).addScaledVector(this.tmpE.fromArray(berth.outward), 300 + Math.abs(slot)*100).toArray(ship.formationPoint);
+                ship.destination=ship.formationPoint;
+                this.updateTravelAI(ship,dt);
+                this.resolveNpcCollisions(ship);
+                return;
+            }
+            this.tmpD.set(slot*(ship.formationSpacing??45),10,ship.formationTrail??55).applyQuaternion(this.tmpQ.fromArray(leader.rotation)).add(this.tmpE.fromArray(leader.position)).toArray(ship.formationPoint);
+            ship.destination=ship.formationPoint;this.updateTravelAI(ship,dt);
+        }else if (ship.tutorialCompanion)
+            this.updateTutorialCompanion(ship, dt);
+        else if(ship.tutorialPatrol) this.updateTutorialPatrol(ship,dt);
+        else if (!ship.arenaObjectiveAttacker || !this.flyRunBombingPass(ship,dt))
+            updateShipAI(this, ship, dt);
+        if(TRAFFIC_HULLS[ship.variant]?.launch && !ship.arenaRunEnemy && !ship.poweredDown && !ship.captured && !ship.surrendered && !ship.holdFire)
+            updateTrafficLaunches(this,ship,TRAFFIC_HULLS[ship.variant].launch);
+        if(TRAFFIC_HULLS[ship.variant]&&ship.capitalBatteriesAt!==this.save.world.time){
+            let enemy;
+            if (ship.targetId === 'player') {
+                if (tracksActivePlayer(this, ship)) enemy = this.save.player;
+            } else if (ship.targetId) {
+                for (const actor of this.ships) if (actor.id === ship.targetId && combatTargetEligible(actor)) { enemy = actor; break; }
+            }
+            updateCorvetteWeapons(this,ship,dt,enemy?this.tmpD.fromArray(enemy.position):undefined,enemy?.velocity);
+        }
+        if(ship.capitalClass==='cruiser' && ship.cruiserBatteriesAt!==this.save.world.time)updateCruiserBatteries(this,ship,dt);
+        if(ship.variant==='concord-frigate' && ship.capitalBatteriesAt!==this.save.world.time)updateFrigateBatteries(this,ship,dt);
+        this.resolveNpcCollisions(ship);
+        const position = vec(ship.position, this.tmpShipPos);
+        // Priority order for the one-voice slot: the one-shot recognition
+        // line lands first (a wary re-encounter shouldn't lose it to generic
+        // combat chatter), then the proximity mutter, then the timed lines.
+        if ((ship.arenaRunWingman || ship.tutorialCompanion) && ship.hull > 0 && this.save.world.time >= (ship.tailCheckAt ?? 0)) {
+            ship.tailCheckAt = this.save.world.time + .5;
+            const tail = wingTailThreat(this, ship, position, playerPosition, this.tmpI, this.tmpJ);
+            if (tail !== ship.warnedTailId) {
+                ship.warnedTailId = tail && this.tacticalBark(ship, 'tail') ? tail : undefined;
+            }
+        }
+        if (!this.arena?.observer && !ship.tutorialCompanion) {
+            this.maybeRecognitionLine(ship, position, playerPosition);
+            this.maybeProximityLine(ship, position, playerPosition);
+            this.maybePilotLine(ship, position, playerPosition);
+            // Neutral/friendly passing lines sit at the bottom of the priority
+            // stack: a greeting never steals the floor from a fight.
+            this.maybeNeutralChatter(ship, position, playerPosition);
+        }
+        if (!this.arena && position.distanceTo(playerPosition) > this.playerStats().radarRange * 1.3 && ship.lifetime > 40 && !(ship.pursuitLeaseUntil > this.save.world.time) && !ship.stationDock && !ship.missionId && !ship.captured && !(ship.launchOwner&&ship.convoyLeader?.hull>0) && (!ship.capitalClass||TRAFFIC_HULLS[ship.variant]) && !ship.tutorialCompanion && !ship.tutorialEnemy && !ship.arenaRunEnemy && !ship.arenaRunWingman) {
+            // An NPC hyperdrive hop: trade, smuggle, and flee pilots jump to
+            // another port — mark the departure with a warp streak instead of
+            // a silent cull (renderer.spawnHyperdriveStreak).
+            const hopping = ship.task?.kind === 'trade' || ship.task?.kind === 'smuggle' || ship.task?.kind === 'flee';
+            if (hopping) {
+                const palette = paletteForFaction(ship.faction, ship.hostile);
+                this.renderer.spawnHyperdriveStreak?.(ship.position, ship.velocity, palette.engine);
+            }
+            ship.hull = -1;
+            if (this.save.world.capitalTraffic?.[ship.capitalSpawnKey]) this.checkpointCorvette(ship);
         }
     }
     // The comms surfaces color each line by the speaker's relation to the
@@ -10175,6 +10216,14 @@ export class GameSession {
         // An escorted transport runs near its cruise speed: the pilot sets the
         // line, and a half-throttle mule would make the storm clock unwinnable.
         if (ship.distressEscort) travelSpeed = ship.speed * 0.9;
+        if (ship.task?.kind === 'scheduled' && ship.schedule.phase === 'approach') {
+            const range = position.distanceTo(destination);
+            travelSpeed = Math.min(travelSpeed, Math.max(7, range * .22));
+            // A loaded freighter can spend several seconds turning after it
+            // yields to traffic. Reduce its forward run until it faces the berth.
+            if (!ship.schedule.isPad && range < 650)
+                travelSpeed *= clamp((forward.dot(goalDirection) + .15) / .95, .2, 1);
+        }
         if (ship.variant==='caravan'&&!ship.convoyEscape) {
             for(const escort of this.ships)if(escort.convoyLeader===ship&&escort.hull>0&&position.distanceToSquared(this.tmpD.fromArray(escort.position))>200*200){
                 travelSpeed*=.5;break;
@@ -10274,6 +10323,12 @@ export class GameSession {
             if (id === 'blackglass' && shipVsSphere(position,shipQuat,collisionVariant,collisionScale,
                 location.position[0],location.position[1],location.position[2],location.radius*.82,contact)) resolveContact();
         });
+        if (!this.arena) for (const body of flightBodies.get(this.save.player.systemId) ?? []) {
+            if (!body.planet) continue;
+            const range = body.collisionRadius + SHIP_COLLIDERS[collisionVariant].radius * collisionScale;
+            if ((position.x-body.x)**2 + (position.y-body.y)**2 + (position.z-body.z)**2 > range*range) continue;
+            if (shipVsSphere(position,shipQuat,collisionVariant,collisionScale,body.x,body.y,body.z,body.collisionRadius,contact)) resolveContact();
+        }
         const margin = MAX_FIELD_OBSTACLE_RADIUS + Math.max(hullExtents[0], hullExtents[1], hullExtents[2]);
         this.resolveCoverContacts(ship,position,velocity,shipQuat,collisionVariant,collisionScale,hullExtents,contact);
         this.forEachHullObstacle(position, margin, SHIP_COLLIDERS[collisionVariant].contactRadius * collisionScale, obstacle => {
@@ -10289,7 +10344,7 @@ export class GameSession {
         if (impactDamage > 0)
             this.damageShip(ship, impactDamage, 'environment', tuple(position));
         if (clipped && impactDamage > 0.5) {
-            ship.destination = undefined;
+            if (!ship.schedule) ship.destination = undefined;
             // A badly damaged ship flees toward open space instead of re-rolling
             // straight back into the clutter it just bounced off.
             ship.seekClearSpace = ship.maxHull > 0 && ship.hull / ship.maxHull < NPC_BADLY_DAMAGED_HULL_RATIO;
@@ -10407,7 +10462,7 @@ export class GameSession {
                 if (dmg > 0)
                     this.damageShip(ship, dmg, 'player', tuple(playerPos));
                 if (dmg > 0.5) {
-                    ship.destination = undefined;
+                    if (!ship.schedule) ship.destination = undefined;
                     if (this.npcCollisionCooldown <= 0) {
                         this.npcCollisionCooldown = 2.5;
                         this.ui.pushEvent(t('{name} clipped you.', { name: ship.name }), 'warning', 3600);
@@ -12155,7 +12210,7 @@ export class GameSession {
         if (scheduled) stageMarchTraffic(this);
         else {
             this.updateCapitalTraffic();
-            this.updateStationTraffic();
+            this.updateStationTraffic(stagesMarchTraffic(this.save.player.systemId));
         }
         if(this.activeFrigateEncounterNearby())return;
         if (this.ships.some(ship => ship.hull > 0 && ship.jumpPursuit)) return;
@@ -12519,47 +12574,62 @@ export class GameSession {
                 if (location.stationTemplate) this.stationTrafficVisits.delete(id);
                 continue;
             }
-            if (location.stationTemplate) {
-                this.updateTemplateTraffic(location, distance);
-                continue;
+            if (this.trafficStageRetryAt?.get(id) > this.save.world.time) continue;
+            const originalCount = this.ships.length;
+            try {
+                const frigateStaged = this.stageLocalPortTraffic(location, distance, clearance);
+                this.trafficStageRetryAt?.delete(id);
+                if (frigateStaged) return;
+            } catch (error) {
+                this.ships.splice(originalCount);
+                this.trafficStageRetryAt ??= new Map();
+                if (!this.trafficStageRetryAt.has(id)) console.error('Unable to stage port traffic', id, error);
+                this.trafficStageRetryAt.set(id, this.save.world.time + 20);
             }
-            const existing = this.ships.filter((ship) => ship.hull > 0 && ship.stationTraffic === id).length;
-            if (existing >= STATION_TRAFFIC_TARGET)
-                continue;
-            const rng = seededRandom(`${this.save.world.seed}:station-traffic:${id}:${++this.stationTrafficCounter}`);
-            const role = location.guilds?.includes('bounty') && rng() < .25 ? 'bounty'
-                : rng() < .18 + portPoliceStrength(location) * .32 + (location.faction === 'pirates' ? .25 : 0) ? 'patrol'
-                : location.guilds?.includes('mining') && rng() < .5 ? 'miner' : 'trader';
-            const direction = new THREE.Vector3(rng() - 0.5, (rng() - 0.5) * 0.5, rng() - 0.5).normalize();
-            const ship = this.spawnShip(role, tuple(vec(location.position).clone().addScaledVector(direction, clearance + randomBetween(rng, 60, 260))), undefined, undefined, undefined, this.leagueTrafficOptions(role,id,rng));
-            ship.stationTraffic = id;
-            // A patrol posted here beats a lane around its own port, not Rook —
-            // that is where the smugglers actually are (see updatePatrolArrest).
-            if (role === 'patrol')
-                rebasePatrolTask(ship, this, id);
-            // A trader away from the bastion sometimes runs dark with a
-            // restricted hold: a smuggle task keeps them off Rook's lanes and a
-            // patrol that resolves them flags them (see shipAI.js).
-            else if (role === 'trader' && !ship.capitalClass && id !== 'rook' && rng() < SMUGGLE_CHANCE) {
-                ship.smuggling = true;
-                ship.dark = true;
-                ship.task = createSmuggleTask(ship, this, id);
-            }
-            else if (role === 'trader') {
-                // Tag the home port so the trade task picks a market-aware next
-                // leg (see shipAI.js nextTradeLeg) instead of the player's dock.
-                ship.task.origin = id;
-            }
-            // Point the lane ship at the station itself so it visibly works the
-            // approach; the task layer re-routes it once it arrives.
-            ship.destination = stationApproach(id) ?? tuple(vec(location.position).add(new THREE.Vector3(randomBetween(rng, -50, 50), randomBetween(rng, -25, 25), randomBetween(rng, -50, 50))));
-            if (ship.task?.kind === 'trade' || ship.task?.kind === 'smuggle') ship.task.port = id;
-            // New local traffic begins at an unoccupied berth, then visibly launches.
-            // Avoid creating a ship under the player's nose; later arrivals use the lane.
-            if (existing === 0 && player.distanceTo(vec(location.position)) > location.radius * 1.8)
-                reserveStationDock(this,ship,id,true);
-            if(ship.frigateEncounterId)return;
         }
+    }
+    stageLocalPortTraffic(location, distance, clearance) {
+        const {id} = location;
+        if (location.stationTemplate) {
+            this.updateTemplateTraffic(location, distance);
+            return;
+        }
+        const existing = this.ships.filter((ship) => ship.hull > 0 && ship.stationTraffic === id).length;
+        if (existing >= STATION_TRAFFIC_TARGET)
+            return;
+        const rng = seededRandom(`${this.save.world.seed}:station-traffic:${id}:${++this.stationTrafficCounter}`);
+        const role = location.guilds?.includes('bounty') && rng() < .25 ? 'bounty'
+            : rng() < .18 + portPoliceStrength(location) * .32 + (location.faction === 'pirates' ? .25 : 0) ? 'patrol'
+            : location.guilds?.includes('mining') && rng() < .5 ? 'miner' : 'trader';
+        const direction = new THREE.Vector3(rng() - 0.5, (rng() - 0.5) * 0.5, rng() - 0.5).normalize();
+        const ship = this.spawnShip(role, tuple(vec(location.position).clone().addScaledVector(direction, clearance + randomBetween(rng, 60, 260))), undefined, undefined, undefined, this.leagueTrafficOptions(role,id,rng));
+        ship.stationTraffic = id;
+        // A patrol posted here beats a lane around its own port, not Rook —
+        // that is where the smugglers actually are (see updatePatrolArrest).
+        if (role === 'patrol')
+            rebasePatrolTask(ship, this, id);
+        // A trader away from the bastion sometimes runs dark with a
+        // restricted hold: a smuggle task keeps them off Rook's lanes and a
+        // patrol that resolves them flags them (see shipAI.js).
+        else if (role === 'trader' && !ship.capitalClass && id !== 'rook' && rng() < SMUGGLE_CHANCE) {
+            ship.smuggling = true;
+            ship.dark = true;
+            ship.task = createSmuggleTask(ship, this, id);
+        }
+        else if (role === 'trader') {
+            // Tag the home port so the trade task picks a market-aware next
+            // leg (see shipAI.js nextTradeLeg) instead of the player's dock.
+            ship.task.origin = id;
+        }
+        // Point the lane ship at the station itself so it visibly works the
+        // approach; the task layer re-routes it once it arrives.
+        ship.destination = stationApproach(id) ?? tuple(vec(location.position).add(new THREE.Vector3(randomBetween(rng, -50, 50), randomBetween(rng, -25, 25), randomBetween(rng, -50, 50))));
+        if (ship.task?.kind === 'trade' || ship.task?.kind === 'smuggle') ship.task.port = id;
+        // New local traffic begins at an unoccupied berth, then visibly launches.
+        // Avoid creating a ship under the player's nose; later arrivals use the lane.
+        if (existing === 0 && distance > location.radius * 1.8)
+            reserveStationDock(this,ship,id,true);
+        return Boolean(ship.frigateEncounterId);
     }
     updateTemplateTraffic(location, distance) {
         const {id, faction, dockRadius, radius, trafficHulls} = location;
@@ -12567,7 +12637,10 @@ export class GameSession {
         const now = this.save.world.time;
         if (previous?.next > now) return;
         if (this.renderer && !this.renderer.stationColliders?.has(id)) {
-            if (!this.renderer.stationModelLoads?.has(id)) void this.renderer.ensureStationModels?.(location.systemId, id);
+            if (!(previous?.modelRetryAt > now) && !this.renderer.stationModelLoads?.has(id)) {
+                this.stationTrafficVisits.set(id, {modelRetryAt: now + 15});
+                void this.renderer.ensureStationModels?.(location.systemId, id);
+            }
             return;
         }
         const bays = stationTrafficBerthCount(id);
@@ -13537,6 +13610,14 @@ export class GameSession {
     // are the favor — no separate counter, the ledger remembers.
     denUnlockedAt(locationId) {
         return (this.save.world.underworld?.[locationId] ?? 0) >= SYNDICATE_DEN_FAVOR;
+    }
+    addNearbyFlightBodies(position, range, active, obstacles) {
+        if (this.arena) return;
+        for (const body of flightBodies.get(this.save.player.systemId) ?? []) {
+            if (body.id === active?.id) continue;
+            if ((position.x-body.x)**2 + (position.y-body.y)**2 + (position.z-body.z)**2 <= (range+body.radius)**2)
+                obstacles.push(body);
+        }
     }
     activeDockObstacle() {
         // Every visibility ray checks the active dock. Fields and open space

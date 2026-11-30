@@ -2157,7 +2157,7 @@ export class GameUI {
                 console.debug('Unhandled UI command', command, element);
         }
     }
-    showNewCareerConfirmation() {
+    showNewCareerConfirmation(notice) {
         const panel = this.root.querySelector('#new-career-panel');
         if (!panel || this.newCareerConfirm) return;
         this.newCareerConfirm = true;
@@ -2165,8 +2165,11 @@ export class GameUI {
         if (title) title.inert = true;
         panel.classList.remove('is-hidden');
         const warning = panel.querySelector('#new-career-description');
-        if (warning) warning.hidden = !this.hasCareerSave;
-        if (this.hasCareerSave) panel.setAttribute?.('aria-describedby', 'new-career-description');
+        if (warning) {
+            warning.textContent = notice || t('Your current career autosave will be replaced. This cannot be undone.');
+            warning.hidden = !notice && !this.hasCareerSave;
+        }
+        if (notice || this.hasCareerSave) panel.setAttribute?.('aria-describedby', 'new-career-description');
         else panel.removeAttribute?.('aria-describedby');
         panel.querySelector(this.hasCareerSave ? '[data-ui-command="cancel-new-career"]' : '[data-ui-command="confirm-new-career"]')?.focus({preventScroll:true});
         panel.onkeydown = event => {
@@ -3641,6 +3644,7 @@ export class GameUI {
         return t(uppercase ? '{count} JUMPS' : '{count} jumps', { count });
     }
     missionProgress(mission) {
+        if (mission.kind === 'survey' || mission.kind === 'patrol') return missionTitle(mission);
         if (mission.kind === 'mining')
             return t('{done}/{total} units mined', { done: Math.min(mission.quantity, mission.mined ?? 0), total: mission.quantity });
         if (mission.kind === 'salvage')

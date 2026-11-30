@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { LOCATIONS } from '../../src/game/data.js';
 import { getRoute, planRoute } from '../../src/game/galaxy.js';
-import { createEquipmentRecord } from '../../src/game/equipmentInventory.js';
-import { createNewSave, hydrateSave } from '../../src/game/save.js';
+
+import { createNewSave, hydrateSave, loadGame, SAVE_KEY, SETTINGS_KEY } from '../../src/game/save.js';
 
 test('March saves keep the charted passage and resume transit only for a valid route', () => {
     const route = getRoute('siltbank--kestrel-gap');
@@ -49,47 +49,22 @@ test('March saves keep the charted passage and resume transit only for a valid r
     assert.equal(hydrateSave(save).world.pendingJump, null);
 });
 
-test('prototype port saves preserve docked ships, lockers, contracts and the planned destination', () => {
-    const save = createNewSave(512, { tutorial: false });
-    save.version = 21;
-    save.player.dockedAt = save.player.lastDockedAt = 'crosswind-exchange';
-    save.player.ownedShips.push('scrapper');
-    save.player.storedShips.scrapper = {locationId: 'crosswind-exchange'};
-    const item = createEquipmentRecord('pulse-cannon', {location: {kind: 'station', stationId: 'cipher-relay'}});
-    save.player.inventory = {version: 1, items: {[item.id]: item}};
-    save.activeMissions = [{id: 'demo-courier', kind: 'transport', origin: 'crosswind-exchange', destination: 'cipher-relay'}];
-    save.world.plannedDestinationId = 'cipher-relay';
-    save.world.plannedSystemId = 'helios-verge';
-    save.world.scannedNodes = ['helios-verge:tug-itinerary'];
-    save.world.discoveredRouteIds = ['helios-verge--keelward'];
-
-    const resumed = hydrateSave(save);
-    assert.equal(resumed.player.systemId, 'crosswind');
-    assert.equal(resumed.player.dockedAt, 'march-crosswind-exchange');
-    assert.deepEqual(resumed.player.position, LOCATIONS['march-crosswind-exchange'].position);
-    assert.equal(resumed.player.storedShips.scrapper.locationId, 'march-crosswind-exchange');
-    assert.equal(resumed.player.inventory.items[item.id].location.stationId, 'march-cipher-relay');
-    assert.deepEqual(resumed.activeMissions[0], {
-        id: 'demo-courier', kind: 'transport', origin: 'march-crosswind-exchange', destination: 'march-cipher-relay',
-    });
-    assert.equal(resumed.world.plannedDestinationId, 'march-cipher-relay');
-    assert.equal(resumed.world.plannedSystemId, 'latchkey');
-    assert.deepEqual(resumed.world.scannedNodes, ['mourning-line']);
-    assert.deepEqual(resumed.world.discoveredRouteIds, ['helios-verge--keelward']);
-    assert.equal(save.player.dockedAt, 'crosswind-exchange');
-});
-
-test('pilots still in the prologue resume at Helix, and flights keep their position', () => {
-    const save = createNewSave(512, { tutorial: true });
-    save.version = 21;
-    save.player.dockedAt = save.player.lastDockedAt = 'crosswind-exchange';
-    const docked = hydrateSave(save);
-    assert.equal(docked.player.dockedAt, 'helix');
-    assert.equal(docked.player.systemId, 'helios-verge');
-    save.player.dockedAt = undefined;
-    save.player.position = [-19900, 21200, 48000];
-    const flying = hydrateSave(save);
-    assert.equal(flying.player.dockedAt, undefined);
-    assert.equal(flying.player.lastDockedAt, 'helix');
-    assert.deepEqual(flying.player.position, save.player.position);
+test('pre-frontier docked and airborne saves start over and preserve global records', t => {
+    const store = new Map([['voidrunner-arena-record-v1','earned']]);
+    const previous = globalThis.window;
+    globalThis.window = {localStorage:{getItem:key=>store.get(key)??null,setItem:(key,value)=>store.set(key,value)}};
+    try {
+        for (const dockedAt of ['crosswind-exchange',undefined]) {
+            const save = createNewSave(512);
+            save.version=21;
+            save.player.dockedAt=dockedAt;
+            store.set(SAVE_KEY,JSON.stringify(save));
+            let retired=false;
+            assert.equal(loadGame(()=>{retired=true;}),undefined);
+            assert.equal(retired,true);
+            assert.equal(JSON.parse(store.get(SETTINGS_KEY)).music,save.settings.music);
+            assert.equal(store.get('voidrunner-arena-record-v1'),'earned');
+        }
+        for (const tutorial of [true,false]) assert.equal(createNewSave(512,{tutorial}).player.credits,3500);
+    } finally { globalThis.window=previous; }
 });

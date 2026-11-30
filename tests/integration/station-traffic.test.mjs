@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { reserveStationDock, updateStationDock, stationBerth } from '../../src/game/stationTraffic.js';
-import { STATION_DOCKS } from '../../src/game/stationDocks.js';
+import {stationDockFixtures as STATION_DOCKS} from '../helpers/station-model.mjs';
 import { SHIP_LIVERIES, paintShipMaterial } from '../../src/game/shipLivery.js';
 for(const id of Object.keys(STATION_DOCKS))test(`${id}: continuous arrival, rest and departure`,()=>{
  const berth=stationBerth(id,0,2),ship={hull:100,position:berth.gate.map((n,i)=>n+(i===2?20:0)),velocity:[0,0,0],rotation:[0,0,0,1]},session={ships:[ship],save:{world:{time:0}},npcHullExtents:()=>[3,2,5]};

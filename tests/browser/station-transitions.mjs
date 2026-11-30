@@ -14,7 +14,11 @@ for(const[name,engine,device]of [['desktop',chromium,{viewport:{width:1440,heigh
   await page.addInitScript(()=>{localStorage.setItem('void-privateer-settings-v1',JSON.stringify({music:0,effects:0}));const C=window.AudioContext??window.webkitAudioContext;if(C)C.prototype.resume=async function(){await this.suspend();};});
   await page.goto(`${base}/game.html?revision=0.8.2jm&debug-shaders`);await page.waitForFunction(()=>window.__VOID_PRIVATEER__?.newGame);await page.waitForFunction(()=>navigator.serviceWorker.controller);await page.reload();await page.locator('[data-ui-command="new"]').click();await page.locator('[data-ui-command="skip-new-career"]').click();
   const ready=async()=>{await page.waitForFunction(()=>__VOID_PRIVATEER__.getRuntime()?.flightPrepared);await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().ui.prepareDockView());await page.waitForFunction(()=>{const r=__VOID_PRIVATEER__.getRuntime();return !r.ui.concourseArrivalPending&&r.ui.concourseShip?.model&&r.ui.concourseShip.host?.classList.contains('has-model')&&document.querySelector('#loading-screen').classList.contains('is-hidden');});};await ready();
-  const ids=await page.evaluate(async()=>Object.keys((await import('/src/game/stationDocks.js')).STATION_DOCKS));
+  const ids=await page.evaluate(async()=>{
+   const {STATION_DOCKS}=await import('/src/game/stationDocks.js');
+   const {careerPortId}=await import('/src/game/sectorLocations.js');
+   return Object.keys(STATION_DOCKS).map(id=>careerPortId(id));
+  });
   const cases=(process.env.VR_RECOVERY_ONLY?[]:ids).filter(id=>!process.env.VR_STATIONS||process.env.VR_STATIONS.split(',').includes(id)).flatMap(id=>(process.env.VR_HULLS?.split(',')??['wayfarer']).map(hull=>[id,hull]));if(!process.env.VR_STATIONS&&!process.env.VR_RECOVERY_ONLY)cases.push(['helix','atlas'],['nacre','talon']);
   for(const[id,hull]of cases){
    console.log(name,id,hull);
@@ -28,7 +32,8 @@ for(const[name,engine,device]of [['desktop',chromium,{viewport:{width:1440,heigh
     const r=__VOID_PRIVATEER__.getRuntime(),shot=r.ui.concourseShip.transit,{STATION_OCCUPANTS}=await import('/src/game/stationOccupants.js');
     const {stationYaw}=await import('/src/game/stationOrientation.js');if(Math.abs(shot.model.rotation.y-stationYaw(id))>1e-10)throw Error(id+' cinematic yaw mismatch');const flightModel=r.renderer.locationMeshes.get(id).getObjectByName('station-'+id);if(Math.abs(flightModel.rotation.y-stationYaw(id))>1e-10)throw Error(id+' flight yaw mismatch');
     const cinematic=shot.model.getObjectByName('station-docked-ships'),live=r.renderer.locationMeshes.get(id).getObjectByName('station-docked-ships');
-    const ships=STATION_OCCUPANTS[id].ships.map(item=>{
+    const {stationModelId}=await import('/src/game/stationTemplates.js'),{LOCATIONS}=await import('/src/game/data.js');
+    const ships=STATION_OCCUPANTS[stationModelId(LOCATIONS[id])].ships.map(item=>{
      const a=cinematic?.getObjectByName(`berthed-${item.id??item.hull}`),b=live?.getObjectByName(`berthed-${item.id??item.hull}`);
      return {hull:item.hull,present:!!a&&!!b,sameScale:!!a&&!!b&&Math.abs(a.scale.x-b.scale.x)<1e-10};
     });

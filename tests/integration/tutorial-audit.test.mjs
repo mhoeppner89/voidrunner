@@ -61,3 +61,13 @@ test('mining and hiding cards expose the current action without announcing the n
  const {save,quest}=tutorialFixture('mining-contract');assert.match(tutorialCardContent(save).objective,/Talk to Rin/);assert.doesNotMatch(tutorialCardContent(save).objective+' '+tutorialCardContent(save).instruction,/accept|contract/i);quest.flags.miningExplained=true;assert.match(tutorialCardContent(save).objective,/Accept the marked/);
  quest.stepId='hide-patrol';save.player.transponder=true;assert.match(tutorialCardContent(save).objective,/transponder/);assert.doesNotMatch(tutorialCardContent(save).instruction,/hangar/);save.player.transponder=false;assert.match(tutorialCardContent(save).objective,/hangar/);
 });
+
+test('Crosswind Exchange can be approached while the black box is still at the wreck',()=>{
+ const {save,quest,session}=tutorialFixture('salvage-black-box');
+ const port=LOCATIONS['march-crosswind-exchange'];
+ quest.flags.gateOpen=true;
+ Object.assign(save.player,{systemId:port.systemId,dockedAt:undefined,position:port.position.map((n,i)=>n+(i===2?2768:0))});
+ session.renderer.stationColliders=new Map([[port.id,{}]]);
+ for(let i=0;i<4;i++)session.updateDynamicEncounters();
+ assert.equal(session.ships.filter(s=>s.stationTraffic===port.id).length,0);
+});

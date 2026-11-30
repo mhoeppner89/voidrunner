@@ -7,7 +7,7 @@ import {stationDockSpec,stationModelOffsetZ,stationVisualSurfaceRadius} from './
 import {addStationOccupants} from './stationOccupants.js';
 import {paintStation, stationFinish, addStationDressing,stationFinishIndex} from './stationDressing.js';
 import {createTransferFixtures} from './marchScenery.js';
-import {stationModelPath} from './stationTemplates.js';
+import {stationModelId,stationModelPath} from './stationTemplates.js';
 import {freezeStaticTransforms} from './renderWork.js';
 import {applySpaceLighting} from './spaceLighting.js';
 import {stationYaw,stationRotatePoint} from './stationOrientation.js';
@@ -70,7 +70,7 @@ export class StationTransit {
      if(location.assemblyHull)await loadStationAssemblyShip(model,location).catch(error=>console.warn(`Station ${id} assembly ship unavailable.`,error));
     }else {
      if(location?.stationLayout)paintStation(model,stationFinish(location.faction,finish,location.stationLayout),location.systemId);
-     await addStationOccupants(model,id,undefined,hull=>this.occupantScale?.(id,hull));
+     await addStationOccupants(model,stationModelId(location),undefined,hull=>this.occupantScale?.(id,hull));
     }
    }
    catch(error){disposeObject(model);throw error;}

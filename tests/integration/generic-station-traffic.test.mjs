@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { modelGeometry, stationModel } from '../helpers/station-model.mjs';
 import { LOCATIONS, SHIPS, dockLocationIdsForSystem } from '../../src/game/data.js';
 import { GENERIC_STATION_PORTS } from '../../src/game/genericStationPorts.js';
-import { RETIRED_HELIOS_PORTS } from '../../src/game/heliosMarch.js';
+import { careerPortId } from '../../src/game/sectorLocations.js';
 import { stationApproach, stationBerth, stationTrafficBerthCount, reserveStationDock, updateStationDock } from '../../src/game/stationTraffic.js';
 import { fittedPlayerBerths } from '../../src/game/shipLanding.js';
 import { shipVsStation } from '../../src/game/shipCollision.js';
@@ -65,7 +65,7 @@ test('station paint reaches the broad hull surfaces and preserves mapped and lum
 });
 
 for (const design of Object.values(GENERIC_STATION_PORTS)) {
-    const location = LOCATIONS[RETIRED_HELIOS_PORTS.get(design.id) ?? design.id];
+    const location = LOCATIONS[careerPortId(design.id)];
     const {id, systemId, stationTemplate, stationLayout, faction, assemblyHull} = location;
     const {trafficHulls} = design;
     const layoutVariant = stationLayout && stationLayout !== stationTemplate;
@@ -159,7 +159,7 @@ test('approaching a new port preloads its real bays before spawning traffic', ()
 
 
 test('queued Farwatch traffic waits above the gate until the departure clears its lane', () => {
-    const id = 'farwatch-observatory';
+    const id = careerPortId('farwatch-observatory');
     const gate = stationBerth(id).gate;
     const holding = stationApproach(id);
     assert.equal(holding[0],gate[0]);

@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import {stationModel} from '../helpers/station-model.mjs';
 import {GameSession} from '../../src/game/game.js';
 import {SHIPS,LOCATIONS} from '../../src/game/data.js';
-import {STATION_DOCKS} from '../../src/game/stationDocks.js';
+import {stationDockFixtures as STATION_DOCKS} from '../helpers/station-model.mjs';
 import {stationYaw} from '../../src/game/stationOrientation.js';
 import {reserveStationDock,updateStationDock,stationBerth,clearParkedBerth} from '../../src/game/stationTraffic.js';
 import {buildStationCollider,hullVsStation} from '../../src/game/stationCollision.js';

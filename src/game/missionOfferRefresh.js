@@ -34,12 +34,14 @@ export function createMissionOfferRefresher({
     const worlds = new WeakMap();
     return function refreshMissionOffers(save, force = false) {
         const world = save.world;
-        const cycle = Math.floor(world.time / cycleSeconds);
         const authoredDirty = world.localContractOffersDirty === true;
         const racesDirty = world.raceOffersDirty === true;
         let boards = worlds.get(world);
+        let remaining = boards && !force ? 1 : Infinity;
         if (!boards) worlds.set(world, boards = new Map());
-        for (const locationId of locationIds) {
+        for (let index = 0; index < locationIds.length; index++) {
+            const locationId = locationIds[index];
+            const cycle = Math.floor(world.time / cycleSeconds + index / locationIds.length);
             const current = world.offers[locationId];
             const existing = Array.isArray(current) ? current : EMPTY_OFFERS;
             let entry = boards.get(locationId);
@@ -49,10 +51,11 @@ export function createMissionOfferRefresher({
             }
             const knownCycle = entry.offers === existing
                 ? entry.cycle : offerCycleFromId(existing, locationId);
-            if (force || knownCycle !== cycle) {
+            if (force || knownCycle !== cycle && remaining > 0) {
+                remaining--;
                 // Cache only successfully generated boards. A thrown generator
                 // leaves the dirty flag set and can be retried on the next call.
-                const next = generateOffers(locationId, save);
+                const next = generateOffers(locationId, save, cycle);
                 world.offers[locationId] = next;
                 entry.offers = next;
                 entry.cycle = cycle;

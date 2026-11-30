@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import {DOCK_LOCATION_IDS,dockArtId} from '../../src/game/data.js';
+import {DOCK_LOCATION_IDS,LOCATIONS,dockArtId} from '../../src/game/data.js';
 import {concoursePose,concourseLighting,ConcourseShip,CONCOURSE_STAGING,frameConcourseCamera,stabilizeConcourseNormals} from '../../src/game/concourseShip.js';
 import {ConcourseReflection} from '../../src/game/concourseReflection.js';
 import {CONCOURSE_PADS,ConcourseDeck,concourseGroundFade} from '../../src/game/concourseDeck.js';
@@ -13,8 +13,14 @@ test('story concourses remain exclusive and neighbouring exchange docks use dist
  for(const story of ['helix','rook','vesper','azure','cairn']){
   assert.deepEqual(DOCK_LOCATION_IDS.filter(id=>dockArtId(id)===story),[story]);
  }
- const crosswind=['march-crosswind-exchange','march-lantern-promenade','turntable-mooring'];
- assert.equal(new Set(crosswind.map(dockArtId)).size,crosswind.length);
+ const systems = new Map();
+ for(const id of DOCK_LOCATION_IDS){
+  const {systemId}=LOCATIONS[id],plate=dockArtId(id);
+  if(!systems.has(systemId))systems.set(systemId,new Set());
+  const plates=systems.get(systemId);
+  assert.ok(!plates.has(plate),systemId+' repeats '+plate);
+  plates.add(plate);
+ }
 });
 
 test('landing settles into the hover pose without crossing the pad; departure climbs and clears the frame',()=>{

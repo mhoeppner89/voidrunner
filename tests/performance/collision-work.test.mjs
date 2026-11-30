@@ -57,6 +57,7 @@ test('field visibility checks leave the dock list alone and still use the stream
     session.renderer = { stationColliders: new Map([['helix', collider]]) };
     assert.equal(session.activeDockObstacle().stationCollider, collider);
     session.save.player.systemId = 'redwake';
+    session.activeInstanceId = 'redwake-belt';
     assert.equal(session.activeDockObstacle(), undefined);
 });
 

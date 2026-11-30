@@ -49,7 +49,7 @@ import { loadGlb,modelLoaderBusy } from './glbLoader.js';
 import { paintShipMaterial, shipPaintFrames } from './shipLivery.js';
 import { addStationAssemblyShip, addStationOccupants, STATION_OCCUPANTS } from './stationOccupants.js';
 import { paintStation, stationFinish, addStationDressing, stationFinishIndex } from './stationDressing.js';
-import { stationModelPath } from './stationTemplates.js';
+import { stationModelId, stationModelPath } from './stationTemplates.js';
 import { addStationActivity, updateStationActivity } from './stationActivity.js';
 import { playerBerth } from './playerDocking.js';
 import { buildStationColliderAsync } from './stationCollision.js';
@@ -236,7 +236,7 @@ export const npcShipScaleForVariant = (variant) => GLB_SHIP_CONFIG[variant]?.fli
 export function stationOccupantScale(id,hull) {
     if(hull.startsWith('concord-'))return undefined;
     const variant=({wayfarer:'kestrel',vanguard:'warden',atlas:'atlas-freighter'})[hull]??hull;
-    const config=GLB_SHIP_CONFIG[variant],spec=STATION_OCCUPANTS[id];
+    const config=GLB_SHIP_CONFIG[variant],spec=STATION_OCCUPANTS[stationModelId(LOCATIONS[id])];
     if(!config||!spec)return undefined;
     const world=LOCATIONS[id].radius*(id==='blackglass'?.2:.95)/spec.radius;
     return config.scale*npcShipScaleForVariant(variant)*(config.baseScale??1)/world;
@@ -286,11 +286,7 @@ const ENGINE_FLARE_SIZE_ATLAS = 1.6;
 const ENGINE_FLARE_HOSTILE_BOOST = 1.12;
 const ENGINE_FLARE_BURNING_BOOST = 1.45;
 // Distance from the camera at which an NPC's hull model starts downloading.
-const STATION_ASSET_IDS = ['helix', 'rook', 'cairn', 'argent', 'gatehouse-twelve',
-    'blackglass', 'cinder', 'torchwell', 'nacre', 'shepherd',
-    'haven', 'league-yard', 'cinderfall',
-    ...Object.values(LOCATIONS).filter(location => location.kind === 'station' &&
-        (location.stationTemplate || location.stationLayout)).map(location => location.id)];
+const STATION_ASSET_IDS = Object.values(LOCATIONS).filter(location => location.kind === 'station').map(location => location.id);
 const GLB_FETCH_FIGHTER = 2500, GLB_FETCH_CAPITAL = 6000;
 export class SpaceRenderer {
     container;
@@ -1627,7 +1623,7 @@ export class SpaceRenderer {
         this.stationDockObstacles ??= new Map();
         for (const id of STATION_ASSET_IDS) {
             if ((stationId && stationId !== id) || LOCATIONS[id].systemId !== systemId) continue;
-            if (this.stationModelLoads.has(id)) continue;
+            if (this.stationModelLoads.has(id) || this.stationRetryAt?.get(id) > performance.now()) continue;
             const root = this.locationMeshes.get(id);
             if (!root) continue;
             const stale = () => this.disposed || this.locationMeshes.get(id) !== root;
@@ -1659,7 +1655,7 @@ export class SpaceRenderer {
                 }
                 const collider = await buildStationColliderAsync(model, LOCATIONS[id].position, {shouldCancel: stale});
                 if (!collider) { this.disposeObject(model); return; }
-                try { if (!location.stationTemplate) await addStationOccupants(model, id, loadStationAsset, hull => stationOccupantScale(id,hull)); }
+                try { if (!location.stationTemplate) await addStationOccupants(model, stationModelId(location), loadStationAsset, hull => stationOccupantScale(id,hull)); }
                 catch (error) { console.warn(`Station ${id} dock occupants unavailable.`, error); }
                 if (stale()) { this.disposeObject(model); return; }
                 // Traffic shares bays with authored parked ships. Save their
@@ -1677,7 +1673,7 @@ export class SpaceRenderer {
                 this.stationDockObstacles.set(id,dockObstacles);
                 model.rotation.y=stationYaw(id);
                 model.position.fromArray(stationRotatePoint(id,[0,0,stationModelOffsetZ(id)]));
-                const activity=addStationActivity(model, id);
+                const activity=addStationActivity(model, stationModelId(location));
                 freezeStaticTransforms(model,new Set(activity.lifts.map(entry=>entry.lift)));
                 model.name = `station-${id}`;
                 model.userData.stationAsset = id;
@@ -1720,11 +1716,12 @@ export class SpaceRenderer {
             }).catch(error => {
                 if (stale()) return;
                 console.warn(`Station ${id} model unavailable; retaining fallback.`, error);
+                (this.stationRetryAt ??= new Map()).set(id, performance.now() + 15000);
                 this.stationModelLoads.delete(id);
             });
             this.stationModelLoads.set(id, pending);
         }
-        return stationId ? this.stationModelLoads.get(stationId) : Promise.all(this.stationModelLoads.values());
+        return stationId ? this.stationModelLoads.get(stationId) ?? Promise.resolve() : Promise.all(this.stationModelLoads.values());
     }
     createJumpPointVisual(id, location, accent, secondary, rng) {
         const landmark = new THREE.Group();

@@ -119,13 +119,13 @@ test('remote route plans report jump points and zero travel cost', () => {
     assert.deepEqual(route.cost, { credits: 0 });
     assert.deepEqual(route.jumpCost, { credits: 0 });
 
-    const plan = planRoute('helix', 'argent');
+    const plan = planRoute('helix', 'gatehouse-twelve');
     assert.equal(plan.ok, true);
     assert.deepEqual(plan.systemPath, ['helios-verge', 'meridian']);
     assert.deepEqual(plan.routeIds, ['verge-meridian']);
     assert.equal(plan.nextJumpPointId, 'verge-meridian-point');
     assert.equal(plan.jumpArrivalLocationId, 'meridian-verge-point');
-    assert.equal(plan.destinationLocationId, 'argent');
+    assert.equal(plan.destinationLocationId, 'gatehouse-twelve');
     assert.equal(plan.requiresLocalTransfer, true);
     assert.deepEqual(plan.cost, { credits: 0 });
     assert.equal(plan.creditCost, 0);
@@ -147,10 +147,11 @@ test('remote route plans report jump points and zero travel cost', () => {
 
 test('a system plot and an original port with the same name keep distinct destinations', () => {
     for (const id of ['argent','boreal'].filter(id => SYSTEMS[id])) {
-        const original = getLocation(id);
-        const port = planRoute('helix', id);
+        const portId = id + '-' + id;
+        const original = getLocation(portId);
+        const port = planRoute('helix', portId);
         const star = planRoute('helix', {systemId:id});
-        assert.equal(port.destinationLocationId, id);
+        assert.equal(port.destinationLocationId, portId);
         assert.equal(port.destinationSystemId, original.systemId);
         assert.equal(star.destinationLocationId, null);
         assert.equal(star.destinationSystemId, id);

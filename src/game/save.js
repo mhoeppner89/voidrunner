@@ -9,7 +9,6 @@ import {migrateFactionReputation,migrateFactionTags} from './factions.js';
 import { createInitialMarket, normalizeMarketIntel, refreshAllPrices } from './economy.js';
 import { DEFAULT_NAV_LOCATION_BY_SYSTEM, DOCK_LOCATION_IDS, LOCATIONS, MISSION_LOCATION_IDS, SHIPS, commodityIds, navLocationIdsForSystem } from './data.js';
 import { SYSTEM_IDS, getRoute, hasSystem, routeAvailable } from './galaxy.js';
-import { RETIRED_HELIOS_PORTS } from './heliosMarch.js';
 import { refreshMissionOffers } from './missions.js';
 import { normalizeRaceRecord } from './racing.js';
 import { clamp } from './random.js';
@@ -35,9 +34,7 @@ export const INVENTORY_MIGRATION_BACKUP_KEY=`${SAVE_KEY}-pre-inventory`;
 export const DRONE_MIGRATION_BACKUP_KEY = `${SAVE_KEY}-pre-drones`;
 export const SETTINGS_KEY = 'void-privateer-settings-v1';
 export const SAVE_VERSION = 22;
-// Test-funds build: a fresh career starts with enough credits to try any ship,
-// outfitting module or trade route without grinding first.
-export const STARTING_CREDITS = 500000;
+export const STARTING_CREDITS = 3500;
 const LEGACY_LOCATION_POSITIONS = {
     helix: [-14400, 1800, 12400],
     rook: [16400, 3200, 15200],
@@ -626,45 +623,12 @@ function migrateSharedMagazines(player, run) {
         state.missiles = Object.values(next).reduce((total,mag) => total + mag.rounds,0);
     }
 }
-function migrateRetiredHeliosPorts(save) {
-    const retiredDock = RETIRED_HELIOS_PORTS.get(save.player?.dockedAt);
-    const retiredLastDock = RETIRED_HELIOS_PORTS.has(save.player?.lastDockedAt);
-    const retiredDestination = RETIRED_HELIOS_PORTS.get(save.world?.plannedDestinationId);
-    const remap = value => {
-        for (const [key, entry] of Object.entries(value)) {
-            const port = RETIRED_HELIOS_PORTS.get(entry);
-            if (port) value[key] = port;
-            else if (entry === 'helios-verge:tug-itinerary') value[key] = 'mourning-line';
-            else if (entry && typeof entry === 'object') remap(entry);
-        }
-    };
-    // The same ID is used by docked ships, equipment records and contracts.
-    remap(save);
-    for (const ledger of [save.world?.market, save.world?.marketIntel, save.world?.underworld]) {
-        if (!ledger) continue;
-        for (const [oldId, newId] of RETIRED_HELIOS_PORTS) {
-            if (!Object.hasOwn(ledger, oldId)) continue;
-            ledger[newId] ??= ledger[oldId];
-            delete ledger[oldId];
-        }
-    }
-    if (retiredDock) {
-        const port = LOCATIONS[tutorialGateOpen(save) ? retiredDock : 'helix'];
-        Object.assign(save.player, {dockedAt: port.id, lastDockedAt: port.id, systemId: port.systemId,
-            position: [...port.position], stationPadIndex: 0});
-    } else if (retiredLastDock && save.player.systemId === 'helios-verge') {
-        save.player.lastDockedAt = 'helix';
-    }
-    if (retiredDestination) save.world.plannedSystemId = LOCATIONS[retiredDestination].systemId;
-}
-
 export const hydrateSave = (candidate) => {
     candidate = candidate && typeof candidate === 'object' && !Array.isArray(candidate) ? candidate : {};
     const parsedVersion = Number(candidate.version ?? 1);
     const sourceVersion = Number.isFinite(parsedVersion) ? parsedVersion : 1;
     // Copy the input: hydration must never mutate an imported save.
     candidate = JSON.parse(JSON.stringify(candidate));
-    if (sourceVersion < 22) migrateRetiredHeliosPorts(candidate);
     migrateFactionTags(candidate);
     // Preserve progress in careers saved before the tutorial map-step rename.
     for (const quest of Array.isArray(candidate.quests) ? candidate.quests : [])
@@ -1004,7 +968,7 @@ export const hydrateSave = (candidate) => {
     migrateTutorialCampaign(save);
     return save;
 };
-export const loadGame = () => {
+export const loadGame = (onRetiredCareer) => {
     if (!storageAvailable())
         return undefined;
     try {
@@ -1012,8 +976,11 @@ export const loadGame = () => {
         if (!raw)
             return undefined;
         const parsed = JSON.parse(raw);
-        backupBeforeDroneMigration(raw, parsed);
-        if(Number(parsed.version??1)<20&&!window.localStorage.getItem(INVENTORY_MIGRATION_BACKUP_KEY))window.localStorage.setItem(INVENTORY_MIGRATION_BACKUP_KEY,raw);
+        if (Number(parsed.version ?? 1) <= 21) {
+            if (parsed.settings) saveSettingsPreferences({...parsed.settings, ...loadSettingsPreferences()});
+            onRetiredCareer?.();
+            return undefined;
+        }
         return hydrateSave(parsed);
     }
     catch (error) {
@@ -1023,7 +990,7 @@ export const loadGame = () => {
 };
 export const hasSavedGame = () => {
     try {
-        return storageAvailable() && Boolean(window.localStorage.getItem(SAVE_KEY));
+        return storageAvailable() && Number(JSON.parse(window.localStorage.getItem(SAVE_KEY))?.version ?? 1) > 21;
     }
     catch {
         return false;
