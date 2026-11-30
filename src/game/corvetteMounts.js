@@ -107,10 +107,10 @@ export const ROOKERY_LAUNCH={
     bays:[rookeryBays[0],rookeryBays[2],rookeryBays[1],rookeryBays[3]]
         .map(({node})=>({subsystem:node,socket:node.replace('bay_','launch_')})),
     sockets:Object.fromEntries(rookeryBays.map(({node,position:[,,z],bearing})=>[node.replace('bay_','launch_'),{
-        start_game_position:[bearing*14.4,0,z],game_position:[bearing*24.6,0,z],direction_game:[bearing,0,0]}])),
+        start_game_position:[bearing*15.2,0,z],game_position:[bearing*24.6,0,z],direction_game:[bearing,0,0]}])),
 };
 export const SKIDBLADNIR_LAUNCH={fighter:'speedster',sockets:SKIDBLADNIR_LAUNCH_SOCKETS,
-    bays:Object.keys(SKIDBLADNIR_LAUNCH_SOCKETS).map(socket=>({subsystem:socket.replace('launch_','bay_'),socket})),
+    bays:[1,2,3].flatMap(i=>['port','starboard'].map(side=>({subsystem:`bay_${side}_${i}`,socket:`launch_${side}_${i}`}))),
 };
 export const TRAFFIC_HULLS={...CORVETTES,
     caravan:{name:'Brigid',capitalClass:'frigate',shield:500,hull:2000,speed:20,turn:.15,regen:10,cargoHolds:4,
@@ -129,7 +129,7 @@ export const TRAFFIC_HULLS={...CORVETTES,
         mounts:SKIDBLADNIR_MOUNTS,launch:SKIDBLADNIR_LAUNCH},
 };
 export const CORVETTE_TRAFFIC={convoyChance:.15,raidChance:.15,minRaidTier:2,bargeShare:1/3};
-export const FRIGATE_TRAFFIC={convoyChance:.05,minConvoyTier:2,towChance:.25,raidChance:.05,minRaidTier:3,raidEscorts:2};
+export const FRIGATE_TRAFFIC={convoyChance:.05,minConvoyTier:2,towChance:.25,raidChance:.05,minRaidTier:3};
 export function raidCarrier(_systemId,region,rng){return (region.piratePressure??1)>0&&careerRaidTier(region)>=FRIGATE_TRAFFIC.minRaidTier&&rng()<FRIGATE_TRAFFIC.raidChance;}
 export function convoyVariant(owner,region,rng,allowFrigate=true){
     if(owner!=='independents')return false;

@@ -14,7 +14,7 @@ const fields = [
     'position','rotation','velocity','portraitIndex','recognitionName','lastResolvedPlayer','playerIntelPosition','hull','maxHull','shield','maxShield','energy','shieldDelay','combatFit',
     'capitalClass','capitalSpawnKey','capitalMountHull','missingPods','lostDroneBays','ecmStoppedAt',
     'cargo','equipmentRecords','lootKey','repairDronesHeld','hostile','targetId','combatThreatId','combatThreatUntil',
-    'frigateEncounterId','launchOwner','launchBay','carrierLaunch','formationSlot','formationPoint','formationTrail','convoyEscape','convoyPort',
+    'frigateEncounterId','launchOwner','launchBay','carrierLaunch','carrierReturning','formationSlot','formationPoint','formationTrail','convoyEscape','convoyPort',
     'convoyFormed','convoyDistress','scanned','dark','surrendered','poweredDown','standingDown','fleeing','claimed','driveWear','crippled',
     'playerDamageTaken','identifiedByPlayer','playerIdentified','playerAwareness','playerSensorAwareness',
     'fireCooldown','missileCooldown','spawnTime','lifetime','attackPhase','stationDock','stationTraffic','stationDockCompleted','mugCapable','pendingMug','pendingMugLeaderId',
@@ -25,8 +25,9 @@ function checkpointShip(ship) {
     for(const key of fields)if(ship[key]!==undefined)state[key]=ship[key];
     if(ship.variant==='picket')state.picketLayout=2;
     return {state,leader:ship.convoyLeader?.id,
-        lanes:ship.carrierBattle?.lanes?.map(({subsystem,fighterId,nextAt,retryAt,replacement,controlLost})=>
-            ({subsystem,fighterId,nextAt,retryAt,replacement,controlLost})),
+        lanes:ship.carrierBattle?.lanes?.map(({subsystem,fighterId,nextAt,retryAt,replacement,controlLost,parked})=>
+            ({subsystem,fighterId,nextAt,retryAt,replacement,controlLost,parked})),
+        nextLaunchAt:ship.carrierBattle?.nextLaunchAt,combatUntil:ship.carrierBattle?.combatUntil,
         drones:ship.droneFleet&&Object.values(ship.droneFleet.unitsById).map(({prevPosition,prevRotation,...unit})=>unit)};
 }
 export function checkpointFrigateEncounter(session) {
@@ -69,7 +70,7 @@ export function restoreFrigateEncounter(session,legacyRange) {
     const ships=new Map();
     session.restoringFrigateEncounter=true;
     try {
-        for(const {state,lanes,drones} of saved.members){
+        for(const {state,lanes,drones,nextLaunchAt,combatUntil} of saved.members){
             const ship=TRAFFIC_HULLS[state.variant]
                 ?session.spawnTrafficCapital(state.variant,state.position,false,state.pilot)
                 :session.spawnShip(state.role,state.position,undefined,state.name,state.pilot,{hullId:state.hullId,faction:state.faction,guild:state.guild});
@@ -88,7 +89,7 @@ export function restoreFrigateEncounter(session,legacyRange) {
             if(TRAFFIC_HULLS[ship.variant])ship.collisionVariant=capitalCollisionVariant(ship.variant,ship.missingPods);
             if(ship.capitalClass)applyCapitalSubsystemEffects(ship);
             if(lanes&&TRAFFIC_HULLS[ship.variant]?.launch){
-                const battle=ship.carrierBattle={target:ship,trafficCarrier:ship};
+                const battle=ship.carrierBattle={target:ship,trafficCarrier:ship,nextLaunchAt,combatUntil};
                 const now=session.save.world.time;
                 for(const bay of carrierSlots(battle,TRAFFIC_HULLS[ship.variant].launch,now)){
                     const record=lanes.find(lane=>currentRookeryBay(lane.subsystem)===bay.subsystem);
@@ -97,6 +98,7 @@ export function restoreFrigateEncounter(session,legacyRange) {
                     bay.nextAt=record.nextAt??(Number.isFinite(record.remaining)?now+record.remaining:bay.nextAt);
                     bay.retryAt=record.retryAt??(Number.isFinite(record.retryIn)?now+record.retryIn:undefined);
                     bay.replacement=record.replacement;bay.controlLost=record.controlLost;
+                    bay.parked=record.parked;
                 }
             }
             if(drones)restoreNpcDrones(session,ship,drones);

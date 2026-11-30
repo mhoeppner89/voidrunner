@@ -5,7 +5,7 @@ import {tutorialFixture} from '../helpers/tutorial.mjs';
 import {createNewSave,loadGame} from '../../src/game/save.js';
 import {LOCATIONS} from '../../src/game/data.js';
 import {CAPITAL_HULLS} from '../../src/game/capitalHulls.js';
-import {carrierFighterDestroyed,updateCarrierDeparture,updateTrafficLaunches,battleState} from '../../src/game/arenaBattle.js';
+import {carrierFighterDestroyed,updateCarrierDeparture,updateCarrierRecovery,updateTrafficLaunches,battleState,CARRIER_RECOVERY_DISTANCE} from '../../src/game/arenaBattle.js';
 import {ROOKERY_LAUNCH,SKIDBLADNIR_LAUNCH,patrolCapital,raidCarrier,raidCorvette} from '../../src/game/corvetteMounts.js';
 import {careerRegion} from '../../src/game/careerDanger.js';
 import {applyCapitalSubsystemEffects,updateCapitalBroadsideAttack} from '../../src/game/capitalCombat.js';
@@ -29,12 +29,17 @@ function reload(s){
     assert.ok(s.persistSave());const save=loadGame();const resumed=session();resumed.save=save;resumed.spawnInitialTraffic();return resumed;
 }
 function carrier(s){
-    const c=s.spawnTrafficCapital('rookery',[0,90000,0],true);c.rotation=[0,0,0,1];c.targetId='player';return c;
+    const c=s.spawnTrafficCapital('rookery',[0,90000,0],true);
+    Object.assign(c,{rotation:[0,0,0,1],targetId:'player',hostile:true,playerAwareness:1});
+    return c;
 }
 const launched=(s,c)=>s.ships.filter(f=>f.launchOwner===c.id&&f.hull>0);
 function launchStep(s,c,dt,config=ROOKERY_LAUNCH){
     s.save.world.time+=dt;
     updateTrafficLaunches(s,c,config);
+}
+function launchWing(s,c,seconds,config=ROOKERY_LAUNCH){
+    for(let i=0;i<seconds*4;i++)launchStep(s,c,.25,config);
 }
 
 function deploy(s){for(let i=0;i<360;i++){s.save.world.time+=1/60;updateNpcDrones(s,1/60);}}
@@ -57,7 +62,7 @@ test('a late Nacre checkpoint restores the same moving convoy, cargo, escorts an
     }
 });
 test('carrier reload restores a living berth and the exact remaining replacement clock',()=>{
-    let s=session();const c=carrier(s);launchStep(s,c,12);
+    let s=session();const c=carrier(s);launchWing(s,c,16);
     const flight=launched(s,c);assert.equal(flight.length,4);flight[1].hull-=17;c.position[2]+=70;
     flight[0].hull=0;carrierFighterDestroyed(s,flight[0]);
     launchStep(s,c,7);
@@ -74,7 +79,7 @@ test('carrier reload restores a living berth and the exact remaining replacement
     launchStep(s,restored,.01);assert.equal(launched(s,restored).length,4);
 });
 test('the same saved spawn restores only once, and surviving launches retain their IDs after carrier loss',()=>{
-    let s=session();const c=carrier(s);launchStep(s,c,12);
+    let s=session();const c=carrier(s);launchWing(s,c,16);
     const ids=launched(s,c).map(ship=>ship.id);const savedKey=c.capitalSpawnKey;
     s=reload(s);
     assert.equal(s.spawnTrafficCapital('rookery',[0,90000,0],true),s.ships.find(ship=>ship.capitalSpawnKey===savedKey));
@@ -87,7 +92,7 @@ test('the same saved spawn restores only once, and surviving launches retain the
     assert.ok(!ids.includes(s.spawnShip('escort',[0,90500,0]).id));
 });
 test('old carrier checkpoints keep excess fighters without letting the carrier add to them',()=>{
-    const s=session(),c=carrier(s);launchStep(s,c,12);
+    const s=session(),c=carrier(s);launchWing(s,c,16);
     const extra=s.spawnShip('escort',[0,90500,0],undefined,undefined,undefined,{faction:'pirates',hullId:'scrapper'});
     extra.launchOwner=c.id;extra.frigateEncounterId=c.id;
     checkpointFrigateEncounter(s);
@@ -109,7 +114,7 @@ test('old carrier checkpoints keep excess fighters without letting the carrier a
 });
 test('four Balors visibly exit their own hangars, following a moving and turning carrier',()=>{
     const s=session(),c=carrier(s);
-    launchStep(s,c,12);
+    launchWing(s,c,16);
     const wing=launched(s,c);
     assert.equal(wing.length,4);
     const forward=new THREE.Vector3(0,0,-1), axis=new THREE.Vector3(0,1,0);
@@ -171,7 +176,7 @@ test('a Balor already on the rail continues outward after the carrier is destroy
     assert.ok(f.position.every(Number.isFinite)&&f.hull>0);
 });
 test('a legacy two-bay carrier restores the damaged side and its occupied fighter slot',()=>{
-    const s=session(),c=carrier(s);launchStep(s,c,7.5);
+    const s=session(),c=carrier(s);launchWing(s,c,8.5);
     checkpointFrigateEncounter(s);
     const saved=structuredClone(s.save);
     const carrierRecord=saved.world.frigateEncounter.members.find(member=>member.state.id===c.id);
@@ -196,7 +201,7 @@ test('a rock across the port rail holds that berth while the other three bays la
     const s=session(),c=carrier(s);
     const [x,y,z]=ROOKERY_LAUNCH.sockets.launch_port_1.game_position;
     s.activeFieldObstacles=()=>[{x:x-10,y:y+90000,z,radius:4,collisionRadius:4}];
-    launchStep(s,c,12);
+    launchWing(s,c,16);
     assert.equal(launched(s,c).length,3);
     assert.ok(!launched(s,c).some(f=>f.launchBay==='bay_port_1'));
 });
@@ -204,9 +209,11 @@ test('a fighter occupying a rail endpoint holds that bay until the exit is clear
     const first=session(),model=carrier(first);launchStep(first,model,6);
     const [pilot]=launched(first,model);updateCarrierDeparture(first,pilot,pilot.carrierLaunch.duration);
     const s=session(),c=carrier(s),guard=s.spawnShip('escort',pilot.position,undefined,undefined,undefined,{hullId:'scrapper'});
-    launchStep(s,c,12);assert.equal(launched(s,c).length,3);guard.position[1]+=500;
-    launchStep(s,c,1);assert.equal(launched(s,c).length,3);
-    launchStep(s,c,1);assert.equal(launched(s,c).length,4);
+    launchWing(s,c,16);assert.equal(launched(s,c).length,3);guard.position[1]+=500;
+    const bay=c.carrierBattle.lanes.find(slot=>slot.subsystem==='bay_port_1');
+    const nextAt=Math.max(bay.retryAt,c.carrierBattle.nextLaunchAt);
+    launchStep(s,c,nextAt-s.save.world.time-.01);assert.equal(launched(s,c).length,3);
+    launchStep(s,c,.01);assert.equal(launched(s,c).length,4);
 });
 test('continuous rail obstruction backs off each bay for two simulated seconds',()=>{
     const s=session(),c=carrier(s);s.activeFieldObstacles=()=>[{x:0,y:90000,z:0,radius:1,box:{hx:90,hy:40,hz:90,qx:0,qy:0,qz:0,qw:1}}];
@@ -221,7 +228,7 @@ test('continuous rail obstruction backs off each bay for two simulated seconds',
     assert.equal(checks,2*perRetry);
     c.carrierBattle.lanes.forEach((bay,index)=>assert.equal(bay.pose,poses[index]));
 });
-test('a League patrol fields six Lokis on its own hangars without an extra scripted escort pair',()=>{
+test('a League patrol keeps two escorts, then launches the other four in sequence for combat',()=>{
     assert.equal(patrolCapital('alliance',{danger:.99},()=>.12),'skidbladnir');
     assert.notEqual(patrolCapital('alliance',{danger:.48},()=>.12),'skidbladnir');
     const s=session();s.save.player.systemId='acheron';
@@ -229,10 +236,23 @@ test('a League patrol fields six Lokis on its own hangars without an extra scrip
     assert.equal(options.patrolCapital,'skidbladnir');
     const carrier=s.spawnShip('patrol',[0,90000,0],undefined,undefined,undefined,options);
     carrier.rotation=[0,0,0,1];assert.equal(s.ships.length,1);
-    for(let i=0;i<16;i++){
-        launchStep(s,carrier,1,SKIDBLADNIR_LAUNCH);
-        for(const fighter of launched(s,carrier))fighter.position[1]+=100;
-    }
+    const step=()=>{
+        const dt=1/60;
+        for(const f of launched(s,carrier))if(f.carrierLaunch){
+            updateCarrierDeparture(s,f,dt);
+            if(!f.carrierLaunch)f.position[1]+=100;
+        }
+        launchStep(s,carrier,dt,SKIDBLADNIR_LAUNCH);
+        assert.ok(launched(s,carrier).filter(f=>f.carrierLaunch).length<=1,'only one Loki is on a launch rail at a time');
+    };
+    for(let i=0;i<60*30;i++)step();
+    assert.deepEqual(launched(s,carrier).map(f=>f.launchBay),['bay_port_1','bay_starboard_1']);
+    const pirate=s.spawnShip('escort',[0,90000,2500],undefined,undefined,undefined,{faction:'pirates'});
+    carrier.targetId=pirate.id;
+    for(let i=0;i<60*4;i++)step();
+    assert.equal(launched(s,carrier).length,2,'a distant contact does not scramble the reserve');
+    pirate.position[2]=1200;
+    for(let i=0;i<60*12;i++)step();
     const wing=launched(s,carrier);
     assert.equal(wing.length,6);
     assert.ok(wing.every(f=>f.hullId==='speedster'&&f.faction==='alliance'&&f.convoyLeader===carrier&&!f.hostile));
@@ -241,6 +261,57 @@ test('a League patrol fields six Lokis on its own hangars without an extra scrip
         assert.equal(Math.sign(f.position[0]),Math.sign(socket.direction_game[0]));
         assert.equal(f.position[2],socket.game_position[2]);
         assert.ok(f.velocity[0]*socket.direction_game[0]>0);
+    }
+});
+test('surplus fighters dock after combat and return from a checkpoint with their damage',()=>{
+    let s=session();let c=carrier(s);launchWing(s,c,16);
+    for(const f of launched(s,c))updateCarrierDeparture(s,f,5);
+    c.targetId=undefined;c.hostile=false;
+    for(const f of launched(s,c)){f.targetId=undefined;f.position[1]+=500;}
+    const [escort,mate]=launched(s,c);
+    escort.combatThreatId=mate.id;
+    escort.combatThreatUntil=s.save.world.time+15;
+    launchStep(s,c,13);
+    const [reserve]=launched(s,c).filter(f=>f.carrierReturning);
+    const bay=c.carrierBattle.lanes.find(slot=>slot.fighterId===reserve.id);
+    const {name,shield}=reserve;
+    const guns=[...reserve.combatFit.guns];
+    reserve.hull-=17;
+    const hull=reserve.hull;
+    const socket=ROOKERY_LAUNCH.sockets[bay.socket];
+    reserve.position=socket.game_position.map((v,i)=>v+c.position[i]+socket.direction_game[i]*CARRIER_RECOVERY_DISTANCE);
+    assert.ok(updateCarrierRecovery(s,reserve,1/60));
+    assert.ok(reserve.carrierLaunch.returning);
+    updateCarrierDeparture(s,reserve,reserve.carrierLaunch.duration);
+    assert.equal(reserve.hull,-1);
+    assert.equal(bay.parked.hull,hull);
+    s=reload(s);c=s.ships.find(ship=>ship.id===c.id);
+    const restored=c.carrierBattle.lanes.find(slot=>slot.subsystem===bay.subsystem);
+    assert.equal(restored.parked.name,name);
+    assert.equal(restored.parked.hull,hull);
+    Object.assign(c,{targetId:'player',hostile:true,playerAwareness:1});
+    launchStep(s,c,1/60);
+    assert.equal(restored.parked,undefined);
+    assert.equal(restored.fighter.name,name);
+    assert.equal(restored.fighter.hull,hull);
+    assert.equal(restored.fighter.shield,shield);
+    assert.deepEqual(restored.fighter.combatFit.guns,guns);
+});
+
+test('both carriers’ rails clear their full-size fighters in both directions',()=>{
+    const carrierPos=new THREE.Vector3(), carrierRotation=new THREE.Quaternion();
+    for(const [variant,launch] of [['skidbladnir',SKIDBLADNIR_LAUNCH],['rookery',ROOKERY_LAUNCH]]){
+      for(const socket of Object.values(launch.sockets)){
+        const direction=new THREE.Vector3(...socket.direction_game),origin=new THREE.Vector3(...socket.start_game_position);
+        for(const facing of [-1,1]){
+            const heading=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,-1),direction.clone().multiplyScalar(facing));
+            for(let distance=0;distance<=40;distance+=.5){
+                const at=origin.clone().addScaledVector(direction,distance);
+                assert.equal(shipVsShip(carrierPos,carrierRotation,variant,npcShipScaleForVariant(variant),
+                    at,heading,launch.fighter,npcShipScaleForVariant(launch.fighter),{}),false,at.toArray().join(','));
+            }
+        }
+      }
     }
 });
 test('Rookery avoids the measured 55-unit rock across its pursuit course',()=>{
@@ -293,7 +364,9 @@ test('eligible pirate raids roll capitals by local danger and pirate presence ac
 test('spectator carriers pass their selected tier to Balors independently of Arena normal and hard tiers',()=>{
     const s=session();s.arena={observer:true};s.observerDifficulty='ace';s.observerAimError=1;
     const c=s.spawnObserverDraftUnit({id:'rooks',shipType:'rookery',team:'red',tier:'ace',fit:'varied',position:[0,0,0]});
-    launchStep(s,c,12);assert.equal(c.pilot.tier,'ace');assert.deepEqual(launched(s,c).map(f=>f.pilot.tier),Array(4).fill('ace'));
+    const opponent=s.spawnObserverDraftUnit({id:'opponent',shipType:'speedster',team:'blue',tier:'ace',fit:'varied',position:[0,0,700]});
+    c.targetId=opponent.id;
+    launchWing(s,c,16);assert.equal(c.pilot.tier,'ace');assert.deepEqual(launched(s,c).map(f=>f.pilot.tier),Array(4).fill('ace'));
     assert.deepEqual([false,true].map(h=>battleState(RUN_WAVES[9],9,h).launchFighter.tier),['veteran','ace']);
 });
 

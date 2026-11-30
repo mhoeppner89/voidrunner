@@ -28,7 +28,7 @@ export const BARGE=Object.freeze({
 });
 // Pirate fire control: one re-lead at correctAt of the flight, turning at
 // most correctTurn, then straight again; the BREAK cue follows that update.
-export const FLAK=Object.freeze({id:'flak',speed:90,damage:90,radius:70,minimum:20,
+export const FLAK=Object.freeze({id:'flak',speed:90,damage:90,radius:70,minimum:20,burstInterval:.2,
     proximity:45,spread:6*Math.PI/180,jitter:.4,correctAt:.4,correctTurn:10*Math.PI/180,lockRange:BARGE.lockRange,lockTime:BARGE.lockTime});
 const BLIND=Object.freeze({...FLAK,lockRange:BARGE.lockRange/2,lockTime:BARGE.lockTime*2});
 

@@ -117,7 +117,13 @@ export function combatThrottle(ship,now,distance,closing,targetRadial,noseDot,pr
  const speedFloor=ship.speed*(matching?.25+.4*clamp((distance/preferred-.65)/.35,0,1):.65);
  const overshoot=hunting&&ship.combatPlan?.overshoot;
  canBoost=canBoost&&!overshoot;
- const request=threatened || !hunting || (noseDot>.65 && distance>preferred*1.2 && closing<ship.speed*.5);
+ const closingGap=noseDot>.65&&distance>preferred*1.2&&closing<ship.speed*.5;
+ // In a long fight, keep the capacitor for the guns instead of burning on
+ // every break. A clear pursuit and an imminent missile can still use boost.
+ const missileBreak=now<(ship.missileBreakUntil??0);
+ const canSpend=missileBreak||hunting&&reserve&&distance>preferred*1.2;
+ const impatient=ship.combatPlan?.impatient;
+ const request=impatient?canSpend&&(closingGap||missileBreak):threatened||!hunting||closingGap;
  if(canBoost&&request&&spare&&now>=(ship.combatBoostReadyAt??0)){
   const novice=ship.pilot?.tier==='novice';
   const stats=ship.combatFit.stats,speed=Math.hypot(...ship.velocity);
@@ -130,7 +136,7 @@ export function combatThrottle(ship,now,distance,closing,targetRadial,noseDot,pr
  // Closing burn: a long, clear approach is flown on the afterburner instead
  // of crawling in at cruise; the reserve stays for the fight itself.
  if(hunting&&!threatened&&canBoost&&noseDot>.8&&distance>Math.max(preferred*2.6,650)&&reserve){ship.burning=true;return ship.afterburnSpeed;}
- ship.burning=Boolean(canBoost&&energy>0&&now<(ship.combatBoostUntil??0));
+ ship.burning=Boolean(canBoost&&energy>0&&now<(ship.combatBoostUntil??0)&&(!impatient||canSpend));
  if(ship.burning)return ship.afterburnSpeed;
  const turningShot=hunting&&ship.combatPlan?.aimingRun&&ship.combatPlan.angularRate>.15&&!threatened;
  let speed=(matching||turningShot&&(!artillery||firingPass))?clamp(targetRadial+(distance-preferred)*.6,speedFloor,ship.speed):ship.speed;

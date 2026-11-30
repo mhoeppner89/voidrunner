@@ -2301,6 +2301,38 @@ Download/startup optimization: cold Pixel 7 measurements found unused capital hu
 - Practice and multiplayer pilots spend two seconds in hyperdrive before controls resume. Arena Run uses the final two seconds of its existing countdown. The multiplayer host reserves each spawn point, holds the opening clock, and keeps jumping pilots out of collision and weapons checks until arrival. Relaunches use the same protected entry while the round continues.
 - All 1,796 automated checks and the packed build passed. Verified the cockpit, traffic and Spectator views on desktop Chromium, Android Chrome and iPhone WebKit. A linked desktop-to-iPhone browser match verified the opening jump, phone controls, scoring, refit and relaunch, then a mixed human and bot rematch.
 
+## Carrier scrambles and Barrage bursts
+
+- Skidbladnir and Red Brigid fly two patrol escorts from their own wings. A nearby enemy or hostile fire calls up the reserve. One fighter clears its hangar rail before the next launches. Arena carrier battles use the same serial launches.
+- Extra fighters recover to intact bays after 12 seconds without a combat contact. The approach is checked for terrain and traffic. Returning pilots keep their damage and fitted equipment across Career checkpoints. A lost fighter still starts its bay’s 30-second replacement clock.
+- Barrage rockets burst at least 0.2 seconds apart within a salvo. The flash, sound event and blast damage use the queued contact point and time. The evasion panel still measures about 265 damage holding course and zero when breaking on cue.
+- Chromium and iPhone WebKit verified both patrol pairs, the sequential deployment and recovery of their full wings, and six separate Barrage bursts with the corresponding sound events.
+
+## Beam aim and long engagements
+
+- Reduced the Beam Laser Cannon’s assist cone by 30% for players and NPC pilots. The same weapon definition applies in multiplayer.
+- After two minutes against a target, pilots end shield withdrawals, keep more energy for firing, and commit longer to clear shots. Missile breaks and terrain and hull clearance still apply. A new target or more than 20 seconds without combat planning starts a fresh timer.
+- Reran the same 8,870 veteran duels. Draws fell from 1,100 to 353, and bouts over five minutes fell from 1,589 to 874. All 1,050 factory-fit duels finished. In Hestia’s single-gun comparison the Beam Laser still won all ten fights, while median duration increased from 101 to 148 seconds.
+- All 205 focused checks passed. Chromium’s live Observer mode verified the shared beam cone and both pilots switching behavior after the two-minute mark.
+
+## Tier III hull balance
+
+- Raised base shields and hull strength by about 5% on all five Tier III hulls. Bellona also gained cruise speed, boost speed, acceleration, and turning authority. Mercury’s acceleration fell from 50 to 48.
+- Replayed 1,460 matched veteran duels. Bellona’s factory wins increased from 86 to 111 out of 140. It went from 4–6 to 6–4 against Tyr when each used weapons at its own tier. Mercury won 122 of 140 equal-gear duels, behind Artemis at 128.
+- All 1,803 checks and the offline build passed. Chromium verified the six live hulls’ stats and ran a Bellona Observer duel. The balance report is in `output/tier-three-tuning/report.md`.
+
+## Duel-based multiplayer and Arena tuning
+
+- Multiplayer now estimates kill points from the fitted hull, weapons and support gear using ratings from 84,050 veteran duels. Each deployment locks that life’s points. Stock Hestia, Balor and Loki earn 106, 101 and 83 points per kill.
+- Tuned Arena levels 11, 17, 19 and 21. Across three matched starts, Victoria Dance fell from a median of 259 to 68 seconds and cleared all three endurance trials. Patrol Shift cleared three of three trials with normal damage, up from two. Screened and Picket each cleared two of three.
+- All 94 focused checks passed on the first pass. Reran the 71 Arena checks after the final Screened adjustment. The offline build and live Chromium bot match passed. Paired results are in `output/arena-score-pacing/report.md`.
+
+## Hull prices
+
+- Repriced career hulls using the shared, factory and upgraded duel results. Cargo, drone bays and capital-strike roles have a separate value. Mercury is 110,000 credits, Tyr 120,000, Gaia 90,000, Argo 110,000 and Atlas 230,000. The Hestia is free.
+- Multiplayer prices the stock combat fit within each tier. Every Tier I alternative still fits in the first death payout. Prices are quoted and charged from the same catalogue.
+- The focused economy, ship, tutorial and multiplayer checks and the offline build passed. Live Chromium verified a Mercury purchase, the 55,000-credit Mercury trade-in toward Atlas, and Balor’s 900-credit multiplayer purchase and relaunch. The linked desktop-to-iPhone browser match verified the 1,000-credit Loki purchase and relaunch.
+
 ## Generic station models
 
 - Astra 6.2 built the four station models in reference order. The naval fortress has four side bays and a drydock. The asteroid refinery has two ore-loading bays. The agricultural biosphere has four glazed cultivation pods and two freight bays. The trade port has six berths across three terminals.

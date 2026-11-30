@@ -233,6 +233,32 @@ test('a single BREAK falls inside the measured evasion window in the fixed-step 
     assert.ok(drover.damage>=300);
 });
 
+test('a salvo that reaches terrain in one step bursts and deals damage in sequence',()=>{
+    const {s,ship}=stage();
+    s.save.player.position=[0,0,-13];
+    s.firstObstacleHitInfo=()=>({t:.5});
+    const volley={},bursts=[],sounds=[],damage=[];
+    s.renderer.spawnFlakBurst=point=>bursts.push([s.save.world.time,point.x]);
+    s.playWorldSound=effect=>{if(effect==='flak-burst')sounds.push(s.save.world.time);};
+    s.damagePlayer=()=>damage.push(s.save.world.time);
+    for(let i=0;i<6;i++){
+        const slot=s.projStore.alloc();
+        s.projStore.setPos(slot,i,0,0);
+        s.projStore.setVel(slot,0,0,-90);
+        s.projectiles.push({slot,life:1,kind:'missile',launcherId:'flak',flakVolley:volley,flightTime:1,
+            ownerId:ship.id,faction:ship.faction,threatensPilot:true,wobblePhase:0,wobbleX:0,wobbleY:0,wobbleZ:0});
+    }
+    for(let i=0;i<72;i++){
+        s.save.world.time+=STEP;
+        s.updateProjectiles(STEP);
+        if(i===0)assert.equal(s.projectiles.every(shot=>shot.life===0),true,'contact retires the inbound rockets');
+    }
+    assert.deepEqual(bursts.map(([,x])=>x),[0,1,2,3,4,5]);
+    assert.deepEqual(sounds,bursts.map(([at])=>at));
+    assert.deepEqual(damage,sounds);
+    for(let i=1;i<bursts.length;i++)assert.ok(Math.abs(bursts[i][0]-bursts[i-1][0]-FLAK.burstInterval)<1e-7);
+});
+
 test('each flak rocket re-leads once mid-flight, turning at most correctTurn, and retimes its fuze',()=>{
     const {s,ship}=stage(),p=s.save.player;
     s.firstObstacleHitInfo=()=>undefined;s.renderer.spawnFlakBurst=()=>{};

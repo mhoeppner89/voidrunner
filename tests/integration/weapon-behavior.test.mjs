@@ -66,13 +66,13 @@ test('mounted pulse and magnetic guns keep independent cadence and stop on empty
 });
 test('beam assist snaps within its cone and respects range and the assist setting; arena equips two beams and an automatic laser turret',()=>{
  const s=session();s.save.settings.aimAssist=true;
- const ship={id:'aim',hull:100,position:[20,0,-100],velocity:[50,0,0]};s.ships=[ship];
+ const ship={id:'aim',hull:100,position:[16,0,-100],velocity:[50,0,0]};s.ships=[ship];
  const base=new THREE.Vector3(0,0,-1),out=new THREE.Vector3(),target={kind:'ship',id:'aim'};
  const aim=()=>s.weaponAimDirection(new THREE.Vector3(),[0,0,0],WEAPONS.beam,target,base,out);
  assert.ok(aim().angleTo(new THREE.Vector3(...ship.position))<1e-7);
- ship.position=[40,0,-100];assert.ok(aim().equals(base));
- ship.position=[20,0,-WEAPONS.beam.range];assert.ok(aim().equals(base));
- ship.position=[20,0,-100];s.save.settings.aimAssist=false;assert.ok(aim().equals(base));
+ ship.position=[20,0,-100];assert.ok(aim().equals(base),'outside the narrower assist cone');
+ ship.position=[16,0,-WEAPONS.beam.range];assert.ok(aim().equals(base));
+ ship.position=[16,0,-100];s.save.settings.aimAssist=false;assert.ok(aim().equals(base));
  s.configureArenaImpulseFit('beam');const fit=loadoutFor(s.save.player);
  assert.deepEqual(fit.guns.filter(Boolean),['beam-emitter','beam-emitter']);assert.deepEqual(fit.turrets,['tracking-turret']);
  assert.ok(Object.values(fit.fireGroups.assignments).every(g=>g==='A'));

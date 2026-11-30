@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {combatTargetEligible} from './combatTargeting.js';
+import {combatPatienceExpired,combatTargetEligible} from './combatTargeting.js';
 import {WEAPONS,weaponRange,weaponShotDamage} from './weapons.js';
 import {observeNpcTargetMotion} from './npcGunnery.js';
 import {planCrossfire,npcPlayerAttackWindow} from './combatAwareness.js';
@@ -7,6 +7,9 @@ import {advanceCoverSearches,planTerrainFlank,planApproachAmbush} from './combat
 import {planShieldRecovery} from './combatRecovery.js';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const UP=new THREE.Vector3(0,1,0),FORWARD=new THREE.Vector3(0,0,-1);
+// Short tactical breaks belong to the same fight. A prolonged pause in combat
+// planning starts a new engagement even if the previous target returns.
+const ENGAGEMENT_GAP=20;
 // Nature changes choices, not skill, propulsion or collision clearance.
 const STYLES={
  timid:{range:1.12,lead:.82,commit:.8,risk:.78,shield:.5,away:.34,vertical:0},
@@ -106,7 +109,12 @@ function chooseEscape(session,ship,s,now,novice) {
 
 export function planCombatFlight(session,ship,targetPosition,targetVelocity,lead,distance,closing) {
  const now=session.save.world.time,s=ship.combatPlan??=state();
- if(s.targetId!==ship.targetId){s.targetId=ship.targetId;s.next=0;s.lastProgress=now;s.bestFacing=-1;s.bestRangeError=Infinity;s.reapproachUntil=0;s.passUntil=0;ship.repositionUntil=0;ship.fireCommitUntil=0;}
+ const targetChanged=s.targetId!==ship.targetId;
+ if(targetChanged){s.targetId=ship.targetId;s.next=0;s.lastProgress=now;s.bestFacing=-1;s.bestRangeError=Infinity;s.reapproachUntil=0;s.passUntil=0;ship.repositionUntil=0;ship.fireCommitUntil=0;}
+ if(targetChanged||s.engagementStartedAt===undefined||now-s.engagementUpdatedAt>ENGAGEMENT_GAP)s.engagementStartedAt=now;
+ s.engagementUpdatedAt=now;
+ const impatient=combatPatienceExpired(ship,now);
+ if(s.impatient!==impatient){s.impatient=impatient;s.next=0;}
  if(ship.coverSearch?.pending)advanceCoverSearches(session);
  if(now<s.next)return s;
  const novice=ship.pilot?.tier==='novice',ace=ship.pilot?.tier==='ace';
@@ -170,15 +178,16 @@ export function planCombatFlight(session,ship,targetPosition,targetVelocity,lead
  const trackingWeapon=weapon??mainWeapon;
  s.aimingRun=s.visible&&trackingWeapon&&distance<weaponRange(trackingWeapon)&&facing>.35;
  const effectiveReserve=ship.shield+ship.hull*.4;
- ship.fireCommitDamageLimit=Math.max(5,effectiveReserve*(ace?.3:.22)*style.risk);
+ ship.fireCommitDamageLimit=Math.max(5,effectiveReserve*(ace?.3:.22)*style.risk*(impatient?1.5:1));
  let salvo=0;for(const id of ship.combatFit.weapons)salvo+=weaponShotDamage(WEAPONS[id]);
  const finishing=target&&target.hull+target.shield<=salvo*3;
  // Scatter fits must first close to useful pellet density; an early aiming
  // coast at maximum reach gives long-range opponents a free standoff.
  const commitRange=weapon?.id==='ripper'?175:weapon?weaponRange(weapon):0;
  s.finishing=ace&&finishing&&ship.hull+ship.shield>(target.hull+target.shield)*1.3&&distance>45&&facing>.94;
- if(!novice&&s.attackWindowOpen&&s.visible&&weapon&&facing>.94&&distance>s.clearance+Math.max(0,closing)*.8&&distance<commitRange&&ship.energy>=weapon.energyCost&&now>=(ship.combatFit.fireAt[ship.combatWeaponIndex]??0)-.2&&now>=(ship.gunBurstPauseUntil??0)&&now>=(ship.fireCommitReadyAt??0)&&(ship.shield>ship.maxShield*style.shield||ace&&finishing&&ship.hull>ship.maxHull*.6)&&!friendlyFiringLaneBlocked(session,ship,s.position,lead,distance)){
-  ship.fireCommitUntil=now+(ace?1:.8)*style.commit;ship.fireCommitReadyAt=now+1.8;
+ const canCommit=ship.shield>ship.maxShield*style.shield||ace&&finishing&&ship.hull>ship.maxHull*.6||impatient&&ship.hull>ship.maxHull*.35;
+ if(!novice&&s.attackWindowOpen&&s.visible&&weapon&&facing>.94&&distance>s.clearance+Math.max(0,closing)*.8&&distance<commitRange&&ship.energy>=weapon.energyCost&&now>=(ship.combatFit.fireAt[ship.combatWeaponIndex]??0)-.2&&now>=(ship.gunBurstPauseUntil??0)&&now>=(ship.fireCommitReadyAt??0)&&canCommit&&!friendlyFiringLaneBlocked(session,ship,s.position,lead,distance)){
+  ship.fireCommitUntil=now+(ace?1:.8)*style.commit*(impatient?1.5:1);ship.fireCommitReadyAt=now+1.8;
   ship.fireCommitStarted=now;ship.fireCommitPressure=(ship.combatPressure??0)*Math.exp(-Math.max(0,now-(ship.combatPressureAt??now))/1.5);
  }
 

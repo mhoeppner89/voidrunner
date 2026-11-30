@@ -217,8 +217,7 @@ test('frigate traffic rolls only on qualifying routes and suppresses a new carri
     s.save.world.distress.active=null;
     const carrier=s.spawnCareerRaider('pirate',[0,0,900],high,()=>0,true);
     assert.equal(carrier.variant,'rookery');
-    const balor=s.spawnCareerRaider('escort',[80,0,900],high,()=>0,true,carrier);
-    assert.equal(balor.hullId,'scrapper');
+    assert.deepEqual(s.ships,[carrier],'the raid uses the carrier wing for escorts');
     assert.notEqual(s.spawnCareerRaider('pirate',[0,0,600],high,()=>0,true).variant,'rookery');
 });
 
@@ -226,12 +225,14 @@ test('career Rookery gives its intact bays one regional Balor each',async()=>{
     const {carrierFighterDestroyed,updateTrafficLaunches}=await import('../../src/game/arenaBattle.js');
     const {ROOKERY_LAUNCH}=await import('../../src/game/corvetteMounts.js');
     const {s,ship}=stage('rookery',false);
-    s.siteSpotClear=()=>true;s.careerRegionAt=()=>({danger:.9});ship.targetId='player';
+    s.siteSpotClear=()=>true;s.careerRegionAt=()=>({danger:.9});
+    Object.assign(ship,{targetId:'player',hostile:true,playerAwareness:1});
     const tick=dt=>{s.save.world.time+=dt;updateTrafficLaunches(s,ship,ROOKERY_LAUNCH);};
     const fighters=()=>s.ships.filter(s=>s.hull>0&&s.launchOwner===ship.id);
     tick(5.9);assert.equal(fighters().length,0);
     tick(.1);assert.equal(fighters().length,1);
-    tick(4.5);assert.equal(fighters().length,4);
+    for(let i=0;i<40;i++)tick(.25);
+    assert.equal(fighters().length,4);
     assert.ok(fighters().every(f=>f.hullId==='scrapper'&&f.pilot.tier==='ace'&&f.targetId==='player'));
     const initial=fighters().map(f=>f.id);
     tick(120);assert.deepEqual(fighters().map(f=>f.id),initial);

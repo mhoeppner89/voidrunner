@@ -1,4 +1,5 @@
 import { SHIPS } from '../data.js';
+import { combatFitScore } from '../combatFitScore.js';
 import { equipmentBaseId, registerEquipmentDefinition, resolveEquipmentDefinition } from '../equipmentCatalog.js';
 import {
     BASE_OUTFIT_ITEMS, createOutfittingState, HULL_HARDPOINTS, itemFitsMount,
@@ -6,27 +7,14 @@ import {
 } from '../outfitting.js';
 
 export const MULTIPLAYER_DEATH_CREDITS = 1000;
-const HULL_PRICES = [0, 1000, 2000, 4000];
-const HULL_POINTS = [0, 100, 80, 60];
+const HULL_BASE_PRICES = [0, 900, 2000, 4000];
+const HULL_TIER_REFERENCE_SCORES = [0, 1250, 1800, 2250];
 const EQUIPMENT_PRICE_DIVISOR = 8;
+const STARTER_COMBAT_SCORE = 1200;
+const KILL_POINTS_SCALE = 2500;
 
 const hulls = Object.values(SHIPS).filter(ship => Object.hasOwn(HULL_HARDPOINTS, ship.id));
 const hullById = new Map(hulls.map(ship => [ship.id, ship]));
-const hullCombatValue = new Map();
-const bestCombatValueByTier = [0, 0, 0, 0];
-for (const ship of hulls) {
-    const { guns, launchers } = HULL_HARDPOINTS[ship.id];
-    const value = (ship.shield + ship.hull) / 75 + ship.afterburnSpeed / 15 + ship.angularAcceleration * 1.5
-        + ship.reactorOutput / 2.5 + (guns.length + launchers.length) * 2;
-    hullCombatValue.set(ship.id, value);
-    bestCombatValueByTier[ship.tier] = Math.max(bestCombatValueByTier[ship.tier], value);
-}
-
-function stockHullPoints(ship) {
-    const difference = bestCombatValueByTier[ship.tier] - hullCombatValue.get(ship.id);
-    return HULL_POINTS[ship.tier] + Math.min(10, Math.round(difference));
-}
-
 const shopItems = new Map();
 const itemsByTier = [[], [], [], []];
 for (const base of Object.values(BASE_OUTFIT_ITEMS)) {
@@ -78,31 +66,23 @@ export function starterMultiplayerFit(shipId, gear) {
     return outfit;
 }
 
-const stockFits = new Map(hulls.map(ship => [ship.id, stockMultiplayerFit(ship.id).loadouts[ship.id]]));
-function gearCombatValue(id) {
-    const item = shopItems.get(id);
-    if (!item) return 0;
-    // Targeting systems support the main weapons indirectly.
-    if (item.baseId === 'radar-mk2') return item.price * 0.35;
-    if (item.baseId === 'fire-control') return item.price * 0.65;
-    return item.price;
+function killPointsForScore(score) {
+    return Math.min(135, Math.round(30 + 70 * 10 ** ((STARTER_COMBAT_SCORE - score) / KILL_POINTS_SCALE)));
 }
 
-// Installed combat gear above the stock value of its socket subtracts
-// one point per 100 credits of added combat value.
+// The host locks these points at launch, including delayed projectile credit.
 export function multiplayerKillPoints(shipId, outfit, replacement = null) {
-    const stock = stockFits.get(shipId);
-    const loadout = outfit.loadouts[shipId];
-    let extraValue = 0;
-    for (const slot of LOADOUT_KEYS) {
-        for (const [index, current] of loadout[slot].entries()) {
-            const id = replacement?.slot === slot && replacement.index === index ? replacement.id : current;
-            extraValue += Math.max(0, gearCombatValue(id) - gearCombatValue(stock[slot][index]));
-        }
-    }
-    return Math.max(25, stockHullPoints(hullById.get(shipId)) - Math.round(extraValue / 100));
+    return killPointsForScore(combatFitScore(shipId, outfit.loadouts[shipId], replacement, true));
 }
 
+const stockOffers = new Map(hulls.map(({ id, tier }) => {
+    const { loadouts } = stockMultiplayerFit(id);
+    const score = combatFitScore(id, loadouts[id], null, true);
+    // Price the stock combat fit within its tier's budget. All Tier I
+    // alternatives fit within the first death's payout.
+    const price = HULL_BASE_PRICES[tier] + Math.round((score - HULL_TIER_REFERENCE_SCORES[tier]) * 0.6 / 100) * 100;
+    return [id, { price, points: killPointsForScore(score) }];
+}));
 export const multiplayerScorePreview = pointsPerKill => ({ pointsPerKill, scoreMultiplier: pointsPerKill / 100 });
 
 function equipmentOffer(pilot, item) {
@@ -137,8 +117,9 @@ export function multiplayerShopFor(pilot) {
     return {
         hulls: hulls.map(ship => {
             const ownedFit = ownedFits.get(ship.id);
-            const price = ownedFit ? 0 : HULL_PRICES[ship.tier];
-            const points = ownedFit ? multiplayerKillPoints(ship.id, ownedFit) : stockHullPoints(ship);
+            const stock = stockOffers.get(ship.id);
+            const price = ownedFit ? 0 : stock.price;
+            const points = ownedFit ? multiplayerKillPoints(ship.id, ownedFit) : stock.points;
             return {
                 id: ship.id, name: ship.name, tier: ship.tier, price, owned: Boolean(ownedFit),
                 equipped: ship.id === shipId, affordable: credits >= price, ...multiplayerScorePreview(points),
@@ -153,7 +134,7 @@ export function purchaseMultiplayerHull(pilot, shipId) {
     if (!ship) return { ok: false, code: 'unknown-ship' };
     if (pilot.shipId === shipId) return { ok: false, code: 'already-equipped' };
     const ownedFit = pilot.ownedFits.get(shipId);
-    const price = ownedFit ? 0 : HULL_PRICES[ship.tier];
+    const price = ownedFit ? 0 : stockOffers.get(shipId).price;
     if (pilot.credits < price) return { ok: false, code: 'insufficient-credits' };
 
     const outfit = ownedFit ?? stockMultiplayerFit(shipId);

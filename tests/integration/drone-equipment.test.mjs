@@ -35,7 +35,10 @@ test('ordinary lasers sell only while another installed ammo-free weapon remains
 test('drones buy, replace, store and sell through ordinary equipment without duplicate ownership',()=>{
  const p=createNewSave(920).player,mounts=inventoryMounts(p.shipId),fit=p.outfitting.loadouts.wayfarer,miner=mountItemId(fit,mounts.at(-1));
  assert.equal(mounts.at(-1).mount.id,slot);assert.equal(mounts.at(-2).key,'utility');assert.equal(mounts.at(-2).index,2);
- const value=playerStrengthValue(p),buy=equipmentAction(p,'buy',{baseId:'pdc-drone'});assert.ok(buy.ok);assert.equal(playerStrengthValue(p)-value,750,'drone investment counts once under the existing equipment plus half-cash formula');assert.equal(p.inventory.items[buy.id].location.kind,'station');assert.equal(cargoMass(p),0);
+ const value=playerStrengthValue(p),credits=p.credits,buy=equipmentAction(p,'buy',{baseId:'pdc-drone'});
+ assert.ok(buy.ok);assert.equal(credits-p.credits,2400);
+ assert.equal(playerStrengthValue(p)-value,1200,'drone investment counts once under the existing equipment plus half-cash formula');
+ assert.equal(p.inventory.items[buy.id].location.kind,'station');assert.equal(cargoMass(p),0);
  assert.ok(equipmentAction(p,'install',{id:buy.id,mountId:slot}).ok);assert.equal(p.outfitting.loadouts.wayfarer.droneBays[0].mode,'pdc');
  assert.equal(p.inventory.items[miner].location.kind,'cargo');assert.equal(cargoMass(p),1);
  const id=p.inventory.items[buy.id].droneUnitId;p.droneFleet.unitsById[id].hull=17;

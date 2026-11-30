@@ -26,7 +26,7 @@ The 25-level run uses at most three authored groups per level. Encounters build 
      | V, levels 21–24 | 1:45–2:30 | 1:30–2:15 |
      | Level 25 | 3:00–4:30 | 3:00–4:30 |
 
-   - First contact uses two groups. Every level has at most three groups in total, including the two follow-up escort screens at the final frigate. Red Njord's Balor reinforcements travel in its authored groups. Red Brigid and Skidbladnir launch one fighter per intact hangar and replace losses after 30 seconds.
+   - First contact uses two groups. Every level has at most three groups in total, including the two follow-up escort screens at the final frigate. Red Njord's Balor reinforcements travel in its authored groups. Red Brigid and Skidbladnir launch from one hangar at a time. Each intact hangar supports one fighter and can replace a loss after 30 seconds.
 4. **Objectives** appear on levels 4 (Red Njord Barrage, since 0.8.2pw), 5, 8, 10, 13, 15 and 25. When an objective is decided, the remaining hostiles break off and jump out within 10 s. They never surrender; that rule holds in Arena.
    - **Failing an objective does not end the run.** The level still counts as cleared, but its reward pick is skipped. Losing the pilot still ends the run, as today.
    - **Objective status on screen:** the objective banner, status strip, ticker and comms log show at the start, at 60/30/10 s left where a timer applies, and with the result. The objective target can be selected as usual.
@@ -61,17 +61,17 @@ The arrows mark authored arrivals. N, V and A stand for novice, veteran and ace.
 | 8 | Convoy | pale-rings | Gaia V + Freya V + Argo V → Njord N + Hestia V + Loki V → Freya V + Hestia N | Stop Njord |
 | 9 | Brigid | mourning-center | Argo N + Freya V → Atlas Hauler V → Brigid V + Hestia N | Clear |
 | 10 | Red Brigid | verge-lanes | Morrigan V + Loki N → Red Brigid V → Balor V + Balor N | Destroy carrier and launched fighters |
-| 11 | Patrol shift | acheron-horizon | Tyr V (1) + Loki N + Thor V → Tyr V + Loki V → Tyr V + Thor V + Loki N | Clear |
+| 11 | Patrol shift | acheron-horizon | Tyr V (1) + Loki N → Tyr V + Loki V → Tyr V + Thor V + Loki N | Clear |
 | 12 | Courier run | shardbelt-rim | Tyr V (1) + Loki V → Thor V (1) + Loki V + Tyr V → Thor V + Tyr V + Loki V | Clear |
 | 13 | Strike | pale-rings | Thor V (3) + Tyr V + Loki V (1) → Thor A (3) + Loki V → Thor V (3) + Tyr V + Tyr V (1) | Defend Njord |
 | 14 | Honorguard | mourning-battleship | Artemis V + Tyr V + Thor V → Heimdall V + Loki V (1) → Odin A + Tyr V | Clear |
 | 15 | Veteran wing | shardbelt-chimney | Odin A (1) + Loki V + Tyr V → Tyr V + Thor V (1) + Odin V → Skidbladnir V | Destroy carrier and launched fighters |
 | 16 | Show of force | verge-lanes | Mercury A (1) + Victoria V (1) + Bellona V → Mercury V + Bellona V → Bellona A + Mercury V + Victoria V | Clear |
-| 17 | Victoria dance | mourning-carrier | Victoria A (2) + Bellona V + Victoria V → Victoria V (1) + Bellona V + Victoria V → Victoria V + Victoria V + Bellona V | Clear |
+| 17 | Victoria dance | mourning-carrier | Victoria A (2) + Bellona V → Victoria V (1) + Tyr V → Victoria V + Victoria V + Bellona V | Clear |
 | 18 | Battery test | acheron-horizon | Bellona A (2) + Victoria V + Bellona V → Bellona A (1) + Victoria V + Bellona V → Bellona V + Bellona V + Bellona V | Clear |
-| 19 | Screened | foundry-lanes | Artemis A (2) + Victoria V + Tacita V → Artemis A (2) + Bellona V + Artemis V → Victoria A (2) + Bellona V + Mercury V (1) | Clear |
+| 19 | Screened | foundry-lanes | Artemis A (1) + Mercury V + Tacita V → Artemis V (1) + Bellona V + Tyr V → Victoria A (2) + Bellona V + Mercury V (1) | Clear |
 | 20 | Heavy metal | pale-rings | Victoria A (2) + Bellona V + Bellona V → Bellona A (2) + Bellona V + Victoria V → Victoria A (2) + Bellona A (2) + Bellona V | Clear |
-| 21 | Picket | mourning-battleship | Bellona A (2) + Mercury V + Bellona V + Victoria V → Tacita V + Artemis V + Bellona V → Victoria A (2) + Bellona V + Mercury V + Bellona V | Clear |
+| 21 | Picket | mourning-battleship | Bellona A (2) + Mercury V + Loki V + Victoria V → Tacita V + Artemis V + Bellona V → Victoria A (2) + Bellona V + Mercury V + Tyr V | Clear |
 | 22 | Reserves | redwake-belt | Victoria A (2) + Artemis V + Bellona V + Bellona V → Mercury A (1) + Bellona V + Victoria V → Artemis A (2) + Victoria V + Bellona V + Mercury V | Clear |
 | 23 | Ace screen | verge-lanes | Bellona A (2) + Victoria V + Bellona V + Artemis V → Mercury A (1) + Bellona V + Artemis V + Bellona A → Victoria A (2) + Bellona A (2) + Bellona V + Mercury V | Clear |
 | 24 | Elite guard | mourning-center | Artemis A (2) + Bellona A (2) + Bellona V + Victoria V → Victoria A (2) + Mercury A (1) + Bellona V + Bellona V → Artemis A (2) + Victoria V + Bellona V + Mercury V | Clear |
@@ -80,6 +80,8 @@ The arrows mark authored arrivals. N, V and A stand for novice, veteran and ace.
 The Barrage arrives alongside its second Loki. Red Brigid calls a Balor pair at 60% hull or 35 seconds. Heimdall calls its Odin and Tyr at 65% hull or 40 seconds. The Act V picket opens with four fighters. Its 30-second relief group can arrive while two of those fighters are still alive.
 
 Later guard flights carry shield boosters or armour and a full bank of guns. They engage a live wingman on arrival, leaving the strike leader to press the player. Bellona batteries carry mortars and some mount a lead gauss cannon. The 25th level retains its original frigate and two escort screens.
+
+The fighter roster uses the veteran duel ratings as a reference for fitted hull strength. The live sortie probe checks the impact of pilot skill, terrain, escorts and capital ships. Patrol Shift eases into Act III, Victoria Dance introduces Tier III in smaller groups, Screened uses one Artemis ace, and Picket uses faster, lighter wing screens.
 
 ## Measuring
 

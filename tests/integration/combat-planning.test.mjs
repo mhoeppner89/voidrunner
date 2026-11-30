@@ -21,6 +21,15 @@ function plan(s,ship,velocity=origin,lead=forward){
  const distance=Math.hypot(...ship.position),closing=-ship.velocity[2]+velocity.z;
  return planCombatFlight(s,ship,origin,velocity,lead,distance,closing);
 }
+test('a veteran with low shields commits to a clear shot after two minutes',()=>{
+ const {s,ship}=setup('veteran');
+ ship.velocity=[0,0,0];ship.shield=0;
+ for(let time=0;time<=120;time+=10){s.save.world.time=time;plan(s,ship);}
+ assert.equal(holdingFiringWindow(ship,120),false);
+ s.save.world.time=120+1/60;plan(s,ship);
+ assert.equal(holdingFiringWindow(ship,s.save.world.time),true);
+ assert.ok(ship.fireCommitUntil>s.save.world.time+1);
+});
 test('removed weapon entries leave the NPC firing and crossfire paths harmless',()=>{
  const {s,ship}=setup('ace',[0,0,200]);
  ship.combatFit.weapons=['removed-outfit'];ship.combatFit.weaponDefinitions=[undefined];ship.combatFit.guns=['removed-outfit'];ship.combatFit.gunIndices=[0];ship.combatFit.attackOrder=[0];ship.combatFit.fireAt=[0];ship.combatFit.turrets=[];

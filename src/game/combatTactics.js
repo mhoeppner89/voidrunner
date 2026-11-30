@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {combatTargetEligible} from './combatTargeting.js';
+import {combatPatienceExpired,combatTargetEligible} from './combatTargeting.js';
 import {corridorClear, planCombatRoute, requestFieldRoadmap} from './fieldRoadmap.js';
 import {steerFlightTurn, integrateFlightVelocity} from './flightDynamics.js';
 import {wingOrderGate} from './wingOrders.js';
@@ -600,6 +600,7 @@ function tacticEndReason(session, ship, tactic, now) {
     if (!eligible(ship)) return ship.hull <= 0 ? 'killed' : 'unavailable';
     if (now >= tactic.until) return tactic.firingUntil ? 'noShot' : 'expired';
     if (ship.targetId !== tactic.targetId) return 'targetChanged';
+    if (tactic.kind === 'cover' && combatPatienceExpired(ship,now)) return 'impatient';
     if (ship.arenaRunWingman && (!wingOrderGate(ship.wingOrder) || ship.wingmanTargetId !== tactic.targetId)) return 'wingOrder';
     const target = actorById(session, tactic.targetId);
     if (!target || target.hull <= 0) return 'targetLost';

@@ -42,7 +42,7 @@ export function flakTrial(mode,seed,breakAt){
             s.updateProjectiles(dt);
             updateMissileWarning(flight,s.projectiles,s.projStore,p);
             if(flight.missileBreak){firstCue??=now-launchAt;cues++;}
-            if(age>1&&s.projectiles.every(x=>x.life<=0))break;
+            if(age>1&&!s.pendingFlakBursts?.length&&s.projectiles.every(x=>x.life<=0))break;
         }
         return {damage,hits,rockets:s.projectiles.length,cues,firstCue};
     }finally{Math.random=original;}

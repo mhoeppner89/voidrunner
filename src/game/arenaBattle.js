@@ -7,6 +7,8 @@ import {SHIP_COLLIDERS,shipVsSphere} from './shipCollision.js';
 import {npcShipScaleForVariant} from './render.js';
 import {SHIPS} from './data.js';
 import {t} from './i18n.js';
+import {combatTargetEligible, tracksActivePlayer} from './combatTargeting.js';
+import {factionsOpposed} from './factions.js';
 
 const REGION_TIERS=['novice','veteran','ace'];
 const WARNING = 5;
@@ -185,6 +187,12 @@ export const CARRIER_REPLACEMENT_SECONDS = 30;
 const FIRST_LAUNCH_SECONDS = 6;
 const LAUNCH_STAGGER_SECONDS = 1.5;
 const RAIL_RETRY_SECONDS = 2;
+const PATROL_ESCORTS = 2;
+const COMBAT_LAUNCH_RANGE = 1650;
+const RECOVERY_QUIET_SECONDS = 12;
+export const CARRIER_RECOVERY_DISTANCE = 80;
+const RECOVERY_CAPTURE_RANGE = 200;
+const RAIL_CLEAR_SECONDS = .3;
 
 export function carrierSlots(battle, config, startTime) {
     if (!battle.lanes) {
@@ -204,6 +212,7 @@ function loseFighter(bay, at) {
     bay.retryAt = undefined;
     bay.replacement = true;
     bay.warned = false;
+    bay.parked = undefined;
 }
 export function carrierFighterDestroyed(session, fighter) {
     if (!fighter.launchOwner || !fighter.launchBay) return;
@@ -229,15 +238,28 @@ function launchEntry(battle, bay) {
     return bay.pose;
 }
 const capPosition=new THREE.Vector3(),capRotation=new THREE.Quaternion(),contact={};
+function railFighterRadius(hullId) {
+    const variant=SHIPS[hullId]?.variant??hullId;
+    return Math.max(18,(SHIP_COLLIDERS[variant]?.contactRadius??18)*npcShipScaleForVariant(variant)+3);
+}
+function trafficClearAt(session, point, radius, ignored, secondIgnored) {
+    for(const ship of session.ships){
+        if(!alive(ship)||ship===ignored||ship===secondIgnored)continue;
+        if(shipVsSphere(capPosition.fromArray(ship.position),capRotation.fromArray(ship.rotation),
+            ship.collisionVariant??ship.variant,npcShipScaleForVariant(ship.variant),point.x,point.y,point.z,radius,contact))return false;
+    }
+    const player=session.save.player;
+    if(session.arena?.observer||player.dockedAt)return true;
+    return capPosition.fromArray(player.position).distanceTo(point)>=radius+session.playerCollisionRadius();
+}
 // Find the closest clear exit outside the carrier. Rechecking from the
 // moving socket keeps a blocked hangar from launching through cover or traffic.
-function railExit(session, carrier, bay, anchor, spec) {
-    const variant=SHIPS[spec.hullId]?.variant??spec.hullId;
-    const radius=Math.max(18,(SHIP_COLLIDERS[variant]?.contactRadius??18)*npcShipScaleForVariant(variant)+3);
+function railExit(session, carrier, bay, anchor, spec, recovering) {
+    const radius=railFighterRadius(spec.hullId);
     const {point,outward}=bay,origin=bay.origin.fromArray(anchor.position);
     outward.fromArray(bay.anchor?.direction_game ?? bay.mount.normal).applyQuaternion(bay.rotation).normalize();
     capPosition.fromArray(carrier.position);capRotation.fromArray(carrier.rotation);
-    let distance=16;
+    let distance=recovering?CARRIER_RECOVERY_DISTANCE:16;
     for(;distance<=256;distance+=8){
         point.copy(origin).addScaledVector(outward,distance);
         if(!shipVsSphere(capPosition,capRotation,carrier.collisionVariant??carrier.variant,npcShipScaleForVariant(carrier.variant),point.x,point.y,point.z,radius,contact))break;
@@ -251,15 +273,9 @@ function railExit(session, carrier, bay, anchor, spec) {
         point.copy(origin).addScaledVector(outward,Math.min(d,distance));
         if(!session.siteSpotClear(site,point,obstacles,radius+4))return null;
     }
-    const player=session.save.player;
     for(let d=start?-interior:distance;d<distance+8;d+=8){
         point.copy(origin).addScaledVector(outward,Math.min(d,distance));
-        for(const ship of session.ships){
-            if(!alive(ship)||ship===carrier)continue;
-            const model=ship.collisionVariant??ship.variant;
-            if(shipVsSphere(capPosition.fromArray(ship.position),capRotation.fromArray(ship.rotation),model,npcShipScaleForVariant(ship.variant),point.x,point.y,point.z,radius,contact))return null;
-        }
-        if(!session.arena?.observer&&!player.dockedAt&&capPosition.fromArray(player.position).distanceTo(point)<radius+session.playerCollisionRadius())return null;
+        if(!trafficClearAt(session,point,radius,carrier,recovering))return null;
     }
     if(start){
         point.fromArray(start).applyQuaternion(bay.rotation).add(capPosition.fromArray(carrier.position));
@@ -347,17 +363,27 @@ function deployFighter(session, battle, bay, spec) {
     const plan = origin && railExit(session, carrier, bay, origin, spec);
     if (!plan) return false;
     const traffic = battle.trafficCarrier;
+    const parked = bay.parked;
     let fighter;
     if (traffic) {
         const tier=carrier.observerTeam?carrier.pilot.tier:REGION_TIERS[careerRaidTier(session.careerRegionAt(carrier.position))-1];
-        fighter=session.spawnShip('escort',plan.position,undefined,undefined,{tier},{faction:carrier.faction,hullId:spec.hullId});
+        fighter=session.spawnShip('escort',plan.position,undefined,parked?.name,parked?.pilot??{tier},
+            {faction:carrier.faction,hullId:spec.hullId,parkedFighter:parked});
     } else fighter=session.spawnRunShip(spec,battle.serial++,plan);
     if (!fighter) return false;
+    if(parked){
+        fighter.hull=Math.min(fighter.maxHull,parked.hull);
+        fighter.shield=Math.min(fighter.maxShield,parked.shield);
+        fighter.crippled=parked.crippled;
+        fighter.driveWear=parked.driveWear;
+        bay.parked=undefined;
+    }
     fighter.launchOwner=carrier.id;
     fighter.launchBay=bay.subsystem;
     fighter.frigateEncounterId=carrier.frigateEncounterId;
     if (traffic) {
-        fighter.targetId=carrier.targetId;fighter.hostile=carrier.hostile;fighter.observerTeam=carrier.observerTeam;
+        fighter.targetId=battle.combatUntil>session.save.world.time?carrier.targetId:undefined;
+        fighter.hostile=carrier.hostile;fighter.observerTeam=carrier.observerTeam;
         fighter.observerShipType=carrier.observerTeam?spec.hullId:undefined;
         if (!carrier.observerTeam) {
             fighter.convoyLeader=carrier;
@@ -366,22 +392,87 @@ function deployFighter(session, battle, bay, spec) {
             fighter.formationTrail=55+bay.order%3*20;
         }
     } else fighter.arenaLaunched=true;
-    bay.rotation.setFromUnitVectors(NOSE,bay.outward).toArray(fighter.rotation);
     if(bay.anchor?.start_game_position){
-        fighter.carrierLaunch={
-            localStart:bay.anchor.start_game_position,localDirection:bay.anchor.direction_game,
-            length:plan.railLength,duration:Math.max(1.8,plan.railLength/(fighter.speed*.48)),elapsed:0,
-            framePosition:[...carrier.position],frameRotation:[...carrier.rotation],frameVelocity:[...carrier.velocity],
-        };
-    }
+        startFighterRail(carrier,bay,fighter,plan.railLength);
+        bay.rotation.setFromUnitVectors(NOSE,bay.point.fromArray(bay.anchor.direction_game))
+            .premultiply(capRotation.fromArray(carrier.rotation)).toArray(fighter.rotation);
+    }else bay.rotation.setFromUnitVectors(NOSE,bay.outward).toArray(fighter.rotation);
     const rail=fighter.carrierLaunch;
     const speed=rail?rail.length*.2/rail.duration:fighter.speed*.5;
     bay.point.fromArray(carrier.velocity).addScaledVector(bay.outward,speed).toArray(fighter.velocity);
     bay.fighter=fighter;bay.fighterId=fighter.id;
     return true;
 }
+function startFighterRail(carrier, bay, fighter, length, returning = false) {
+    fighter.carrierLaunch={
+        localStart:bay.anchor.start_game_position,localDirection:bay.anchor.direction_game,length,
+        duration:Math.max(1.8,length/(fighter.speed*.48)),elapsed:0,returning,
+        framePosition:[...carrier.position],frameRotation:[...carrier.rotation],frameVelocity:[...carrier.velocity],
+    };
+}
+function dockWingFighter(fighter,bay,now) {
+    bay.parked={name:fighter.name,pilot:fighter.pilot,hull:fighter.hull,shield:fighter.shield,
+        driveWear:fighter.driveWear,crippled:fighter.crippled,combatFit:fighter.combatFit,
+        equipmentRecords:fighter.equipmentRecords,lootKey:fighter.lootKey};
+    bay.fighter=bay.fighterId=undefined;
+    bay.nextAt=now;
+    bay.retryAt=undefined;
+    bay.warned=false;
+    fighter.hull=-1; // Stowed, with no kill or debris.
+}
+function recoveryApproachClear(session,fighter,bay,rendezvous,distance) {
+    const from=(bay.approachStart??=new THREE.Vector3()).fromArray(fighter.position);
+    const to=(bay.approachEnd??=new THREE.Vector3()).fromArray(rendezvous);
+    const radius=railFighterRadius(fighter.hullId)+4;
+    const obstacles=session.launchRailObstacles(),site=arenaSite(session.arenaStage?.siteId);
+    const samples=Math.max(1,Math.ceil(distance/8));
+    for(let step=1;step<=samples;step++){
+        bay.point.lerpVectors(from,to,step/samples);
+        if(obstacles.length&&!session.siteSpotClear(site,bay.point,obstacles,radius))return false;
+        if(!trafficClearAt(session,bay.point,radius,fighter))return false;
+    }
+    return true;
+}
 
-const departurePoint=new THREE.Vector3(),departureDirection=new THREE.Vector3();
+export function updateCarrierRecovery(session,fighter,dt) {
+    if(!fighter.carrierReturning)return false;
+    const carrier=fighter.convoyLeader??session.ships.find(ship=>ship.id===fighter.launchOwner);
+    const battle=carrier?.carrierBattle;
+    const bay=battle?.lanes.find(slot=>slot.fighterId===fighter.id);
+    if(!alive(carrier)||!combatTargetEligible(fighter)||!bay?.open||battle.combatUntil>session.save.world.time){
+        fighter.carrierReturning=false;
+        return false;
+    }
+    const origin=launchEntry(battle,bay);
+    const {point,outward}=bay;
+    outward.fromArray(bay.anchor.direction_game).applyQuaternion(bay.rotation);
+    // Join outside the broad ship-avoidance radius. The checked final approach
+    // then follows the rail through the open mouth instead of circling it.
+    point.addScaledVector(outward,CARRIER_RECOVERY_DISTANCE);
+    const rendezvous=bay.rendezvous??=[0,0,0];
+    point.toArray(rendezvous);
+    const now=session.save.world.time;
+    const distance=Math.hypot(rendezvous[0]-fighter.position[0],rendezvous[1]-fighter.position[1],rendezvous[2]-fighter.position[2]);
+    if(distance<=RECOVERY_CAPTURE_RANGE&&now>=(bay.recoveryRetryAt??0)&&!battle.lanes.some(slot=>slot.fighter?.carrierLaunch)){
+        const plan=railExit(session,carrier,bay,origin,battle.fighter,fighter);
+        if(plan&&recoveryApproachClear(session,fighter,bay,rendezvous,distance)){
+            startFighterRail(carrier,bay,fighter,plan.railLength,true);
+            if(distance>.5){
+                const local=bay.point.fromArray(fighter.position).sub(bay.origin.fromArray(carrier.position))
+                    .applyQuaternion(bay.rotation.invert()).toArray();
+                fighter.carrierLaunch.approach={local,duration:Math.max(.5,distance/(fighter.speed*.75)),elapsed:0};
+            }
+            fighter.carrierReturning=false;
+            return true;
+        }
+        bay.recoveryRetryAt=now+RAIL_RETRY_SECONDS;
+    }
+    fighter.targetId=undefined;
+    session.updateTravelAI(fighter,dt,rendezvous,Math.min(fighter.speed*.8,64));
+    return true;
+}
+
+const departurePoint=new THREE.Vector3(),departureDirection=new THREE.Vector3(),departureApproachStart=new THREE.Vector3();
 const departureRotation=new THREE.Quaternion(),departureFrame=new THREE.Quaternion();
 export function updateCarrierDeparture(session,fighter,dt){
     const rail=fighter.carrierLaunch;
@@ -391,28 +482,72 @@ export function updateCarrierDeparture(session,fighter,dt){
         return false;
     }
     const carrier=session.ships.find(ship=>ship.id===fighter.launchOwner&&alive(ship));
+    const battle=carrier?.carrierBattle;
+    const bay=rail.returning?battle?.lanes.find(slot=>slot.fighterId===fighter.id):undefined;
+    if(rail.returning&&(!bay||carrier.capitalMountHull[bay.index]<=0||battle.combatUntil>session.save.world.time)){
+        if(rail.approach){
+            fighter.carrierLaunch=undefined;
+            return false;
+        }
+        rail.returning=false;
+        rail.elapsed=rail.duration-rail.elapsed;
+        if(battle)battle.nextLaunchAt=Math.max(battle.nextLaunchAt??0,session.save.world.time+rail.duration-rail.elapsed+RAIL_CLEAR_SECONDS);
+    }
     for(let i=0;i<3;i++){
         rail.framePosition[i]=carrier?carrier.position[i]:rail.framePosition[i]+rail.frameVelocity[i]*dt;
         if(carrier)rail.frameVelocity[i]=carrier.velocity[i];
     }
     if(carrier)for(let i=0;i<4;i++)rail.frameRotation[i]=carrier.rotation[i];
-    rail.elapsed=Math.min(rail.duration,rail.elapsed+dt);
-    const progress=rail.elapsed/rail.duration;
-    const distance=rail.length*progress*(.2+.8*progress);
     departureFrame.fromArray(rail.frameRotation);
     departureDirection.fromArray(rail.localDirection);
-    departurePoint.fromArray(rail.localStart).addScaledVector(departureDirection,distance).applyQuaternion(departureFrame);
+    const approach=rail.approach;
+    if(approach){
+        approach.elapsed=Math.min(approach.duration,approach.elapsed+dt);
+        departureApproachStart.fromArray(approach.local);
+        departurePoint.fromArray(rail.localStart).addScaledVector(departureDirection,rail.length);
+        departureDirection.copy(departurePoint).sub(departureApproachStart).normalize();
+        departurePoint.lerp(departureApproachStart,1-approach.elapsed/approach.duration);
+        if(approach.elapsed>=approach.duration)rail.approach=undefined;
+    }else{
+        rail.elapsed=Math.min(rail.duration,rail.elapsed+dt);
+        const progress=rail.returning?1-rail.elapsed/rail.duration:rail.elapsed/rail.duration;
+        const distance=rail.length*progress*(.2+.8*progress);
+        departurePoint.fromArray(rail.localStart).addScaledVector(departureDirection,distance);
+        if(rail.returning)departureDirection.negate();
+    }
+    departurePoint.applyQuaternion(departureFrame);
     departurePoint.x+=rail.framePosition[0];departurePoint.y+=rail.framePosition[1];departurePoint.z+=rail.framePosition[2];
-    departureDirection.applyQuaternion(departureFrame);
-    departureRotation.setFromUnitVectors(NOSE,departureDirection).toArray(fighter.rotation);
+    departureRotation.setFromUnitVectors(NOSE,departureDirection).premultiply(departureFrame).toArray(fighter.rotation);
     if(dt>0){
         fighter.velocity[0]=(departurePoint.x-fighter.position[0])/dt;
         fighter.velocity[1]=(departurePoint.y-fighter.position[1])/dt;
         fighter.velocity[2]=(departurePoint.z-fighter.position[2])/dt;
     }
     departurePoint.toArray(fighter.position);
-    if(rail.elapsed>=rail.duration)fighter.carrierLaunch=undefined;
+    if(rail.elapsed>=rail.duration){
+        fighter.carrierLaunch=undefined;
+        if(rail.returning) dockWingFighter(fighter,bay,session.save.world.time);
+    }
     return true;
+}
+function opposingPilot(session, ship, id) {
+    if(!id)return;
+    const other=session.ships.find(actor=>actor.id===id&&combatTargetEligible(actor));
+    if(other&&(ship.observerTeam
+        ? other.observerTeam&&other.observerTeam!==ship.observerTeam
+        : factionsOpposed(ship.faction,other.faction)))return other;
+}
+function approachingCombat(session, ship) {
+    if(!combatTargetEligible(ship)||ship.pursuitHoldFire)return false;
+    if(ship.combatThreatUntil>session.save.world.time){
+        if(ship.combatThreatId==='player'&&!session.arena?.observer&&ship.hostile)return true;
+        if(opposingPilot(session,ship,ship.combatThreatId))return true;
+    }
+    const target=ship.targetId==='player'
+        ? ship.hostile&&tracksActivePlayer(session,ship)&&session.save.player
+        : opposingPilot(session,ship,ship.targetId);
+    return Boolean(target&&Math.hypot(target.position[0]-ship.position[0],
+        target.position[1]-ship.position[1],target.position[2]-ship.position[2])<=COMBAT_LAUNCH_RANGE);
 }
 function updateCarrierWing(session,battle,config,spec) {
     const carrier=battle.target;
@@ -420,10 +555,35 @@ function updateCarrierWing(session,battle,config,spec) {
     const now=session.save.world.time;
     const lanes=carrierSlots(battle,config,carrier.spawnTime??now);
     const mastDisabled=battle.mastIndex!==undefined&&!(carrier.capitalMountHull[battle.mastIndex]>0);
+    const legacyLaunchClock=battle.nextLaunchAt===undefined;
+    let aloft=0, recovering=false, engaged=Boolean(battle.trafficCarrier&&approachingCombat(session,carrier));
+    for(const fighter of session.ships){
+        if(fighter.launchOwner!==carrier.id||!alive(fighter))continue;
+        aloft++;
+        if(fighter.carrierLaunch?.returning)recovering=true;
+        // Older checkpoints have rail progress but no carrier-wide launch clock.
+        if(legacyLaunchClock&&fighter.carrierLaunch&&!fighter.carrierLaunch.returning)
+            battle.nextLaunchAt=Math.max(battle.nextLaunchAt??0,now+fighter.carrierLaunch.duration-fighter.carrierLaunch.elapsed+RAIL_CLEAR_SECONDS);
+        if(battle.trafficCarrier&&!engaged&&approachingCombat(session,fighter))engaged=true;
+    }
+    if(engaged)battle.combatUntil=now+RECOVERY_QUIET_SECONDS;
+    const limit=!battle.trafficCarrier||battle.combatUntil>now?lanes.length:PATROL_ESCORTS;
+    let escorts=0;
     for(const bay of lanes){
-        if(bay.fighter?.hull===0)loseFighter(bay,now);
+        if(bay.fighterId&&!alive(bay.fighter))loseFighter(bay,now);
         bay.open=carrier.capitalMountHull[bay.index]>0;
-        if(!bay.open||bay.fighterId)continue;
+        if(!bay.open&&bay.fighterId)escorts++;
+    }
+    for(const bay of lanes){
+        if(bay.fighterId){
+            if(limit===PATROL_ESCORTS){
+                bay.fighter.targetId=undefined;
+                if(bay.open&&escorts++>=PATROL_ESCORTS&&!bay.fighter.carrierLaunch&&bay.anchor?.start_game_position)
+                    bay.fighter.carrierReturning=true;
+            }
+            continue;
+        }
+        if(!bay.open||aloft>=limit||recovering||now+1e-6<(battle.nextLaunchAt??0))continue;
         // Flight-control loss delays the opening launch only. Combat losses
         // always get their full, fixed 30-second turnaround.
         if(mastDisabled&&!bay.replacement&&!bay.controlLost){
@@ -431,12 +591,11 @@ function updateCarrierWing(session,battle,config,spec) {
             bay.controlLost=true;
         }
         if(now+1e-6<Math.max(bay.nextAt,bay.retryAt??0))continue;
-        // Legacy saves can have more pilots than bays. Let those pilots fly
-        // out their existing lives before filling spare berths.
-        let aloft=0;
-        for(const fighter of session.ships)if(fighter.launchOwner===carrier.id&&alive(fighter))aloft++;
-        if(aloft>=lanes.length)break;
         if(!deployFighter(session,battle,bay,spec))bay.retryAt=now+RAIL_RETRY_SECONDS;
+        else {
+            aloft++;
+            battle.nextLaunchAt=now+Math.max(LAUNCH_STAGGER_SECONDS,(bay.fighter.carrierLaunch?.duration??0)+RAIL_CLEAR_SECONDS);
+        }
     }
     return lanes;
 }
@@ -462,7 +621,7 @@ function warnCarrierWing(session,battle,lanes,elapsed) {
         bay.warned=true;
     }
     warning.entry=launchEntry(battle,warning.bay);
-    warning.at=elapsed+Math.max(0,warning.bay.nextAt-now,(warning.bay.retryAt??0)-now);
+    warning.at=elapsed+Math.max(0,warning.bay.nextAt-now,(warning.bay.retryAt??0)-now,(battle.nextLaunchAt??0)-now);
     announce(session,warning,elapsed);
 }
 function opening(session,wave,battle,elapsed) {

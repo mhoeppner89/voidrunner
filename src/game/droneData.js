@@ -26,11 +26,11 @@ export const canonicalDroneType = type => type === 'attack' ? 'pdc' : type;
 // Provisional tuning from the approved 0.8.2 addendum, in simulation units.
 export const DRONE_TYPES = freeze({
     repair: freeze({ maxHull: 25, collisionRadius: 0.65, cruiseSpeed: 160,
-        acceleration: 160, payloadUnits: 0, replacementPrice: 900, repairRate: 3, energyPerHull: 2 }),
+        acceleration: 160, payloadUnits: 0, replacementPrice: 900, repairRate: 3.3, energyPerHull: 2 }),
     mining: freeze({ maxHull: 20, collisionRadius: 0.5, cruiseSpeed: 120,
         acceleration: 120, payloadUnits: 2, cutSecondsPerUnit: 2.4, replacementPrice: 250 }),
     pdc: freeze({ maxHull: 40, collisionRadius: 0.75, cruiseSpeed: 160,
-        acceleration: 160, payloadUnits: 0, replacementPrice: 1500,
+        acceleration: 160, payloadUnits: 0, replacementPrice: 2400,
         escortDistance: 15, escortOrbitSeconds: 12, shotInterval: 0.4,
         projectileSpeed: 500, interceptRange: 300, attackRange: 300 }),
 });

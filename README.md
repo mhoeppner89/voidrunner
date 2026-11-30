@@ -44,7 +44,7 @@ In flight, choose how much loose cargo to jettison from the equipment and cargo 
 
 Mission boards offer local and inter-system contracts. During the tutorial's gate repairs, inaccessible offers remain hidden until the gate opens.
 
-Equipment improves its primary performance with technology tier and rarity. Gear above the hull tier draws up to 6% of the bare reactor output per excess tier and installed item; the equipment screen shows the regeneration load. Exceptional equipment is less common in wrecks, while stations may stock one-off colored items that rotate after 30 minutes of simulation time and cost substantially more than common gear. Shipyard hull prices are doubled.
+Equipment improves its primary performance with technology tier and rarity. Gear above the hull tier draws up to 6% of the bare reactor output per excess tier and installed item; the equipment screen shows the regeneration load. Exceptional equipment is less common in wrecks, while stations may stock one-off colored items that rotate after 30 minutes of simulation time and cost substantially more than common gear. Shipyard prices reflect combat strength, cargo space, drone capacity and strike roles. Multiplayer hull prices reflect the strength of the stock combat fit.
 
 Jump gates have a segmented, deep industrial frame with power modules, maintenance details and an unobstructed flight aperture. Run `node tools/playtest/jump-gate-review.mjs` and open `/output/jump-gate-review/index.html` to inspect the gate from both sides and compare it with a ship at in-game scale.
 

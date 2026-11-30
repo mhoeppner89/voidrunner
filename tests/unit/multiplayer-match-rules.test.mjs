@@ -95,6 +95,20 @@ test('each death grants credits once and weighted kill points stay banked when a
     assert.equal(match.players.get(HOST).credits, purchase.credits);
 });
 
+test('the kill preview follows fitted combat strength independently of shop price', () => {
+    const match = twoPilotMatch();
+    const baseline = match.snapshot().players[0].pointsPerKill;
+    startWithConfirmedLoadouts(match);
+    match.recordDeath(HOST, GUEST);
+    const shop = match.shopFor(HOST);
+    const utility = id => shop.equipment.find(offer => offer.id === id);
+    const turn = utility('thrusters-mk2'), speed = utility('engine-mk2'), radar = utility('radar-mk2');
+    assert.ok(turn.retailPrice < speed.retailPrice);
+    assert.ok(turn.slots[0].pointsPerKill < speed.slots[0].pointsPerKill);
+    assert.ok(speed.slots[0].pointsPerKill <= baseline);
+    assert.equal(radar.slots[0].pointsPerKill, baseline);
+});
+
 test('confirmed opening fits gate deployment, use eligible equipment and carry their initial kill value', () => {
     const match = twoPilotMatch();
     assert.equal(match.start(HOST).code, 'loadouts-not-ready');
@@ -137,6 +151,13 @@ test('the shop fits only matching equipment tiers and keeps paid hulls and gear 
     match.recordDeath(HOST, GUEST);
     const firstShop = match.shopFor(HOST);
     assert.deepEqual(new Set(firstShop.hulls.map(hull => hull.tier)), new Set([1, 2, 3]));
+    const hull = id => firstShop.hulls.find(offer => offer.id === id);
+    assert.ok(hull('talon').price > hull('mule').price);
+    assert.ok(hull('talon').pointsPerKill < hull('mule').pointsPerKill);
+    assert.ok(hull('atlas').price < hull('blade').price);
+    assert.ok(hull('speedster').price > hull('scrapper').price && hull('speedster').affordable);
+    assert.equal(hull('wayfarer').owned, true);
+    assert.equal(hull('wayfarer').price, 0);
     assert.ok(firstShop.equipment.every(item => item.tier === 1));
     assert.equal(match.buyHull(HOST, 'talon').code, 'insufficient-credits');
     assert.equal(match.buyEquipment(HOST, 'pvp-pulse-cannon-t2', 'guns', 0).code, 'wrong-tier');

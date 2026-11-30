@@ -115,8 +115,8 @@ export const RUN_ACTS=[
  ]},
  {id:'league',name:'Frontier League',faction:'alliance',waves:[
   level("Patrol shift","acheron-horizon","Intercept the League patrols above Acheron.",[
-    group(veteran('legionary',1),novice('speedster'),fleetGuard('andromeda')),
-    group(veteran('legionary'),fleetGuard('speedster')),
+    group(veteran('legionary',1),novice('speedster')),
+    group(veteran('legionary'),veteran('speedster',0,{screenWing:true})),
     group(fleetGuard('legionary'),fleetGuard('andromeda'),novice('speedster'))]),
   level("Courier run","shardbelt-rim","A Thor reinforces the courier screen at the rim.",[
     group(veteran('legionary',1),veteran('speedster')),
@@ -141,17 +141,17 @@ export const RUN_ACTS=[
     group(veteran('talon'),fleetGuard('vanguard')),
     group(batteryAce('vanguard'),fleetGuard('talon'),veteran('blade'))]),
   level("Victoria dance","mourning-carrier","Victoria fighters take turns covering the carrier deck.",[
-    group(ace('blade',2),interceptor('vanguard'),veteran('blade')),
-    group(veteran('blade',1),interceptor('vanguard'),veteran('blade')),
-    group(veteran('blade'),veteran('blade'),interceptor('vanguard','capital-shield-generator'))]),
+    group(ace('blade',2),interceptor('vanguard')),
+    group(veteran('blade',1),veteran('legionary',0,{screenWing:true})),
+    group(veteran('blade'),veteran('blade'),interceptor('vanguard'))]),
   level("Battery test","acheron-horizon","Victoria fighters screen the Bellona batteries.",[
     group(railAce('vanguard',2),ionGuard('blade'),ionGuard('vanguard','capital-shield-generator')),
     group(railAce('vanguard',1),ionGuard('blade'),ionGuard('vanguard','capital-shield-generator')),
     group(ionGuard('vanguard'),ionGuard('vanguard'),ionGuard('vanguard','capital-shield-generator'))]),
   level("Screened","foundry-lanes","Break the Tacita screen. Destroy its emitter to restore missile guidance.",[
-    group(ace('lancer',2),ionGuard('blade'),enemy('picket',{capital:true,role:'capital',tier:'veteran'})),
-    group(ace('lancer',2),ionGuard('vanguard','capital-shield-generator'),ionGuard('lancer')),
-    group(ace('blade',2),ionGuard('vanguard','capital-shield-generator'),veteran('talon',1))]),
+    group(ace('lancer',1),veteran('talon',0,{screenWing:true}),enemy('picket',{capital:true,role:'capital',tier:'veteran'})),
+    group(veteran('lancer',1),ionGuard('vanguard'),veteran('legionary',0,{screenWing:true})),
+    group(ace('blade',2),ionGuard('vanguard'),veteran('talon',1))]),
   level("Heavy metal","pale-rings","Break the fleet screen before the heavy ace pair arrives.",[
     group(batteryAce('blade',2),fleetGuard('vanguard'),fleetGuard('vanguard','capital-shield-generator')),
     group(batteryAce('vanguard',2),fleetGuard('vanguard','capital-shield-generator'),fleetGuard('blade')),
@@ -159,9 +159,9 @@ export const RUN_ACTS=[
  ]},
  {id:'capital',name:'Concord Capital',faction:'concord',waves:[
   level("Picket","mourning-battleship","The capital picket sends its aces in succession.",[
-    group(batteryAce('vanguard',2),fleetGuard('talon'),fleetGuard('vanguard','capital-shield-generator'),fleetGuard('blade')),
+    group(batteryAce('vanguard',2),fleetGuard('talon'),veteran('speedster',0,{screenWing:true}),fleetGuard('blade')),
     {...group(capital('picket','veteran'),fleetGuard('lancer','capital-shield-generator'),fleetGuard('vanguard','capital-shield-generator')),at:30},
-    group(batteryAce('blade',2),fleetGuard('vanguard','capital-shield-generator'),fleetGuard('talon'),fleetGuard('vanguard','capital-shield-generator'))]),
+    group(batteryAce('blade',2),fleetGuard('vanguard','capital-shield-generator'),fleetGuard('talon'),veteran('legionary',0,{screenWing:true}))]),
   level("Reserves","redwake-belt","Fleet reserves are on station in the belt.",[
     group(strikeAce('blade',2),patrolGuard('lancer'),patrolGuard('vanguard','capital-shield-generator'),patrolGuard('vanguard')),
     {...group(strikeAce('talon',1),patrolGuard('vanguard','capital-shield-generator'),patrolGuard('blade','capital-shield-generator')),at:35},

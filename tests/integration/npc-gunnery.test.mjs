@@ -33,8 +33,8 @@ test('forward aim correction stays narrow, while beams retain the shared acquisi
   assert.equal(npcShotDirection(ship,WEAPONS.pulse,dir(6.1),out),false);
   for(const angle of [30,90,180])assert.equal(npcShotDirection(ship,WEAPONS.pulse,dir(angle),out),false);
   assert.equal(npcForwardCone(WEAPONS.beam),weaponAssistCone(WEAPONS.beam));
-  assert.ok(npcShotDirection(ship,WEAPONS.beam,dir(14),out));assert.ok(out.angleTo(dir(14))<1.5*Math.PI/180);
-  assert.equal(npcShotDirection(ship,WEAPONS.beam,dir(15),out),false);
+  assert.ok(npcShotDirection(ship,WEAPONS.beam,dir(10),out));assert.ok(out.angleTo(dir(10))<1.5*Math.PI/180);
+  assert.equal(npcShotDirection(ship,WEAPONS.beam,dir(11),out),false);
  }
 });
 test('novice pulse fire uses seven-shot bursts with clear pauses',()=>{
@@ -59,10 +59,10 @@ test('actual NPC firing rejects sideways shots without spending energy and uses 
 
 test('NPC beam assistance aims from the physical mount and refuses a target outside the shared cone',()=>{
  const s=fixture(),ship=s.spawnShip('pirate',[0,0,0],undefined,undefined,{tier:'novice'});ship.rotation=[0,0,0,1];ship.targetId='player';ship.combatWeaponIndex=0;installWeapon(ship,0,'beam');s.save.world.time=1;
- s.save.player.position=dir(8).multiplyScalar(150).toArray();let shots=0;
+ s.save.player.position=dir(4).multiplyScalar(150).toArray();let shots=0;
  s.fireBeam=(owner,w,start,ray)=>{shots++;const error=ray.angleTo(new THREE.Vector3().fromArray(s.save.player.position).sub(start));assert.ok(error>0&&error<2.1*Math.PI/180);};
- s.fireNpcGun(ship,dir(8));assert.equal(shots,1);
- s.save.world.time=2;s.save.player.position=dir(25).multiplyScalar(150).toArray();s.fireNpcGun(ship,dir(25));assert.equal(shots,1);
+ s.fireNpcGun(ship,dir(4));assert.equal(shots,1);
+ s.save.world.time=2;s.save.player.position=dir(11).multiplyScalar(150).toArray();s.fireNpcGun(ship,dir(11));assert.equal(shots,1);
 });
 
 

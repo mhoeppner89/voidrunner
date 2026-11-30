@@ -134,7 +134,8 @@ test('Arena carriers fill their own hangars once and replace only losses from in
 });
 test('destroy objectives resolve on the primary; the carrier also requires all launched fighters',()=>{
  const s=reachPrimary(stage(10)),b=s.runBattle;
- advance(s,25);advance(s,5);const launched=opponents(s).filter(x=>x.arenaLaunched);
+ for(let i=0;i<24;i++)advance(s,1);
+ const launched=opponents(s).filter(x=>x.arenaLaunched);
  assert.equal(launched.length,4);b.target.hull=0;advance(s,1);assert.equal(b.outcome,null);
  launched.forEach(x=>x.hull=0);advance(s,1);assert.equal(b.outcome,'success');
  for(const level of [5,10,25]){

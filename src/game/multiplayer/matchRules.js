@@ -64,11 +64,12 @@ function spawnPilot(pilot) {
 
 function pilotSnapshot(pilot) {
     const { id, name, slot, team, starterShipId, shipId, credits, score, kills, deaths, connected, alive, life } = pilot;
+    const points = alive ? pilot.pointsByLife[life] : multiplayerKillPoints(shipId, pilot.outfitting);
     return {
         id, name, slot, team, starterShipId, shipId, credits, score, kills, deaths, connected, alive, life,
         starterGear: { ...pilot.starterGear }, starterReady: pilot.starterReady,
         ...(pilot.bot ? { bot: { ...pilot.bot } } : {}),
-        ...multiplayerScorePreview(multiplayerKillPoints(shipId, pilot.outfitting)),
+        ...multiplayerScorePreview(points),
     };
 }
 

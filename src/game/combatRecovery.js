@@ -20,7 +20,7 @@ export function planShieldRecovery(session,ship,plan,target,now,distance){
   const age=now-r.started;
   const recovered=age>4.5&&ship.shield>=r.shieldGoal&&ship.shieldDelay<=0;
   const stalled=r.mode==='range'&&age>7&&distance<r.startRange+50&&ship.shieldDelay>0;
-  if(ship.fleeing||ship.holdFire||recovered||now>=r.until||stalled){
+  if(ship.fleeing||ship.holdFire||recovered||now>=r.until||stalled||plan.impatient){
    r.active=false;r.readyAt=now+18;r.lastResult=recovered?'recovered':stalled?'pursued':'ended';r.finishedAt=now;
    plan.reapproachUntil=0;ship.breakUntil=0;ship.repositionUntil=0;
   }
@@ -30,7 +30,7 @@ export function planShieldRecovery(session,ship,plan,target,now,distance){
  const inField=hasCover && now>=(ship.nextCoverBreak??0);
  const underFire=inField && ship.shieldDelay>0 && ship.shield<ship.maxShield*.6;
  const finishable=target&&target.shield<1&&target.hull<=(target.maxHull??hull?.hull??0)*.4&&ship.hull>ship.maxHull*.4;
- if(!r.active&&now>=r.readyAt&&r.attempts<(ace?2:1)&&plan.visible&&target&&!target.combatPlan?.recovery?.active&&!finishable&&!ship.fleeing&&!ship.holdFire&&(critical||underFire)){
+ if(!r.active&&!plan.impatient&&now>=r.readyAt&&r.attempts<(ace?2:1)&&plan.visible&&target&&!target.combatPlan?.recovery?.active&&!finishable&&!ship.fleeing&&!ship.holdFire&&(critical||underFire)){
   let routed;
   if(inField && now >= (ship.coverCheckAt ?? 0)){
    routed=planCoverBreak(session,ship,plan,now);

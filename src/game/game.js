@@ -14,7 +14,7 @@ import {createRaceDrive,stepRaceDrive,collectRaceStabilizer,sweptBoostHit,raceDi
 import {createRepairDroneState,prepareRepairDrone,applyDroneRepair} from './repairDrones.js';
 import {checkpointFrigateEncounter,restoreFrigateEncounter} from './frigateEncounters.js';
 import {orphanNpcDrone,equipCareerItems,equipCapitalLoot,makeCareerWreck,combatWreckNode,recoverWreckEntry,lootInReach,lootCollectionEnabled,updateCombatLoot} from './careerLoot.js';
-import {equipmentAction,normalizeEquipmentInventory,refreshInventoryProjection,rollEquipmentRecord,inventoryMounts} from './equipmentInventory.js';
+import {equipmentAction,normalizeEquipmentInventory,refreshInventoryProjection,rollEquipmentRecord,inventoryMounts,registerInventoryDefinitions} from './equipmentInventory.js';
 import {highestLootRarity} from './lootVisuals.js';
 import {equipmentBaseId,forgetEquipmentDefinition} from './equipmentCatalog.js';
 import {FLEET_PAINTS} from './fleetPaintCatalog.js';
@@ -24,7 +24,7 @@ import {canonicalFaction,preferredNpcHull,FACTION_NAMES} from './factions.js';
 import {CapitalMarkers} from './capitalMarkers.js';
 import {OrdnanceMarkers} from './ordnanceMarkers.js';
 import {capitalHull,capitalMountPosition,capitalReadout,restoreHeimdallLasers} from './capitalHulls.js';
-import {carrierFighterDestroyed,updateCarrierDeparture,updateTrafficLaunches} from './arenaBattle.js';
+import {carrierFighterDestroyed,updateCarrierDeparture,updateCarrierRecovery,updateTrafficLaunches} from './arenaBattle.js';
 import {advancePicketRotor,capitalRelation,fieldRackProgress,jammed,jammedRound,lockJammed,leavingScreen} from './picketField.js';
 import {TRAFFIC_HULLS,restorePicketMounts,restoreRookeryBays,FRIGATE_TRAFFIC,CORVETTE_TRAFFIC,patrolCapital,convoyVariant,raidCorvette,raidCarrier} from './corvetteMounts.js';
 import {CRUISER_GUN,equipCruiser,updateCruiserAttack,updateCruiserBatteries,damageCruiserMount,segmentCruiserMountHit,cruiserSubsystemExplosionScale} from './cruiserCombat.js';
@@ -2585,6 +2585,7 @@ export class GameSession {
         }
         this.ships = [];
         this.projectiles = [];
+        if (this.pendingFlakBursts) this.pendingFlakBursts.length = 0;
         this.pdcAssignments.clear();
         this.pdcDefenseChannels?.clear();
         this.pickups = [];
@@ -7398,6 +7399,7 @@ export class GameSession {
     }
     clearTransientSpace() {
         this.clearCombatDebris();
+        if (this.pendingFlakBursts) this.pendingFlakBursts.length = 0;
         this.frigateTrafficReady=false;
         if(!this.arena)this.save.world.frigateEncounter=null;
         this.lostTargetId = undefined;
@@ -7448,11 +7450,11 @@ export class GameSession {
         const count = careerGroupSize(region, rng);
         const escorts = [];
         let lead;
-        for (let index = 0; index < (lead?.variant==='rookery'?1+FRIGATE_TRAFFIC.raidEscorts:count); index += 1) {
+        for (let index = 0; index < count && lead?.variant !== 'rookery'; index += 1) {
             const offset = new THREE.Vector3(rng() - 0.5, (rng() - 0.5) * 0.45, rng() - 0.5)
                 .normalize()
                 .multiplyScalar(PIRATE_ARRIVAL_MIN + index * 120 + rng() * 180);
-            const pirate = this.spawnCareerRaider(index === 0 ? 'pirate' : 'escort', tuple(player.clone().add(offset)), region, rng,true,lead);
+            const pirate = this.spawnCareerRaider(index === 0 ? 'pirate' : 'escort', tuple(player.clone().add(offset)), region, rng, true);
             if (index === 0)
                 lead = pirate;
             else
@@ -7772,13 +7774,13 @@ export class GameSession {
         const count = careerGroupSize(region, rng);
         const escorts = [];
         let lead;
-        for (let index = 0; index < (lead?.variant==='rookery'?1+FRIGATE_TRAFFIC.raidEscorts:count); index += 1) {
+        for (let index = 0; index < count && lead?.variant !== 'rookery'; index += 1) {
             // The lead spawns inside the dark-detection line so a dark pilot can
             // always see — and target — who is hailing them; escorts may ride
             // the dark band and emerge as the fight develops.
             const spawnRange = PIRATE_ARRIVAL_MIN + index * 120 + rng() * 180;
             const offset = new THREE.Vector3(rng() - 0.5, (rng() - 0.5) * 0.5, rng() - 0.5).normalize().multiplyScalar(spawnRange);
-            const pirate = this.spawnCareerRaider(index === 0 ? 'pirate' : 'escort', tuple(player.clone().add(offset)), region, rng,true,lead);
+            const pirate = this.spawnCareerRaider(index === 0 ? 'pirate' : 'escort', tuple(player.clone().add(offset)), region, rng, true);
             this.hyperdriveInterceptIds.add(pirate.id);
             if (index === 0)
                 lead = pirate;
@@ -7860,6 +7862,7 @@ export class GameSession {
         ship.lifetime += dt;
         if (ship.hull <= 0) return;
         if (ship.carrierLaunch&&updateCarrierDeparture(this,ship,dt)) {
+            if(ship.hull<0)return;
             this.resolveNpcCollisions(ship);
             if(ship.combatBumpAt===this.save.world.time)ship.carrierLaunch=undefined;
             return;
@@ -7889,7 +7892,7 @@ export class GameSession {
         // travel) now lives there as updateShipAI, with the task layer feeding
         // travel waypoints and the interaction layer running emergent mugs.
         if((ship.variant==='ironjaw'||ship.variant==='barge')&&ship.convoyLeader?.hull>0&&!ship.targetId)ship.targetId=ship.convoyLeader.targetId;
-        if(ship.launchOwner&&ship.convoyLeader?.hull>0&&!ship.surrendered&&!ship.captured){
+        if(ship.launchOwner&&ship.convoyLeader?.hull>0&&ship.convoyLeader.carrierBattle?.combatUntil>this.save.world.time&&!ship.surrendered&&!ship.captured){
             ship.targetId??=ship.convoyLeader.targetId;
             if(ship.targetId==='player'&&ship.convoyLeader.hostile)ship.hostile=true;
         }
@@ -7930,6 +7933,8 @@ export class GameSession {
                 ship.targetId=ship.convoyEscape=undefined;ship.stationDockCompleted=ship.convoyPort;
             }else this.updateTravelAI(ship,dt);
             if(ship.convoyDistress&&this.chatterOpen()&&this.sayPilotLine(ship,t(ship.variant==='caravan'?'Brigid taking heavy fire. Escorts, cover our turn!':'Convoy under attack. All escorts engage!')))ship.convoyDistress=false;
+        }else if(updateCarrierRecovery(this,ship,dt)){
+            this.updateSensorAwareness(ship,dt);
         }else if(ship.convoyLeader&&(!ship.targetId||regroup)&&ship.convoyLeader.hull>0&&!ship.surrendered&&!ship.captured
             &&(regroup||!(ship.combatThreatUntil>this.save.world.time))){
             this.updateSensorAwareness(ship,dt);
@@ -7949,7 +7954,7 @@ export class GameSession {
         else if(ship.tutorialPatrol) this.updateTutorialPatrol(ship,dt);
         else if (!ship.arenaObjectiveAttacker || !this.flyRunBombingPass(ship,dt))
             updateShipAI(this, ship, dt);
-        if(TRAFFIC_HULLS[ship.variant]?.launch && !ship.arenaRunEnemy && !ship.poweredDown && !ship.captured && !ship.surrendered && !ship.holdFire)
+        if(TRAFFIC_HULLS[ship.variant]?.launch && !ship.arenaRunEnemy && !ship.poweredDown && !ship.captured && !ship.surrendered)
             updateTrafficLaunches(this,ship,TRAFFIC_HULLS[ship.variant].launch);
         if(TRAFFIC_HULLS[ship.variant]&&ship.capitalBatteriesAt!==this.save.world.time){
             let enemy;
@@ -10819,7 +10824,33 @@ export class GameSession {
         }
         if(hit<=1)end.lerp(start,1-hit);
         this.projStore.setPosV(shot.slot,end);
-        if(hit<=1||shot.life<=0)this.burstFlak(shot,end);
+        if(hit<=1||shot.life<=0)this.queueFlakBurst(shot,end);
+    }
+    queueFlakBurst(shot, point) {
+        const volley = shot.flakVolley;
+        if (!volley) { this.burstFlak(shot, point); return; }
+        const now = this.save.world.time;
+        const at = Math.max(now, volley.nextBurstAt ?? now);
+        volley.nextBurstAt = at + FLAK.burstInterval;
+        if (at <= now + 1e-8) this.burstFlak(shot, point);
+        else {
+            // Remove the rocket and its marker at impact. The blast stays at
+            // the contact point while the rest of the salvo makes room for it.
+            shot.life = 0;
+            (this.pendingFlakBursts ??= []).push({ shot, position: point.toArray(), at });
+        }
+    }
+    updateFlakBursts() {
+        const queue = this.pendingFlakBursts;
+        if (!queue?.length) return;
+        const point = this.tmpFlakBurstPoint ??= new THREE.Vector3();
+        const now = this.save.world.time;
+        let remaining = 0;
+        for (const burst of queue) {
+            if (burst.at <= now + 1e-8) this.burstFlak(burst.shot, point.fromArray(burst.position));
+            else queue[remaining++] = burst;
+        }
+        queue.length = remaining;
     }
     flakProximity(start,end,actor) {
         const center=this.tmpP4.fromArray(actor.position);
@@ -10827,6 +10858,7 @@ export class GameSession {
         return segmentSphereHit(start,end,center,FLAK.proximity)??Infinity;
     }
     updateProjectiles(dt) {
+        this.updateFlakBursts();
         const units = droneUnits(this);
         const player = this.save.player;
         const playerPos = vec(this.save.player.position, this.tmpP3);
@@ -12256,7 +12288,7 @@ export class GameSession {
             && rng() < 0.22 * region.piratePressure * missionPressure.level * (exposed ? 1.25 : 0.7) && police < 0.72) {
             this.missionThreatNextAt = this.save.world.time + randomBetween(rng, 78, 118);
             const lead = this.spawnCareerRaider('pirate', this.encounterPosition(rng, 800), region, rng,true);
-            const escorts = Array.from({length:lead.variant==='rookery'?FRIGATE_TRAFFIC.raidEscorts:careerGroupSize(region, rng)-1}, (_, i) => this.spawnCareerRaider('escort', this.encounterPosition(rng, 950+i*120), region, rng,true,lead));
+            const escorts = Array.from({length:lead.variant==='rookery'?0:careerGroupSize(region, rng)-1}, (_, i) => this.spawnCareerRaider('escort', this.encounterPosition(rng, 950+i*120), region, rng, true));
             this.addRaidCorvette(lead,escorts,region,rng);
             this.stageHunterGroup(lead, escorts, { forceTrack: true });
             recordSortieEncounter(this.save, 'mission', missionPressure.kind);
@@ -12285,8 +12317,8 @@ export class GameSession {
                 const count = careerGroupSize(region, rng);
                 const escorts = [];
                 let lead;
-                for (let i = 0; i < (lead?.variant==='rookery'?1+FRIGATE_TRAFFIC.raidEscorts:count); i += 1) {
-                    const pirate = this.spawnCareerRaider(i === 0 ? 'pirate' : 'escort', this.encounterPosition(rng, 780 + i * 110), region, rng,true,lead);
+                for (let i = 0; i < count && lead?.variant !== 'rookery'; i += 1) {
+                    const pirate = this.spawnCareerRaider(i === 0 ? 'pirate' : 'escort', this.encounterPosition(rng, 780 + i * 110), region, rng, true);
                     if (i === 0)
                         lead = pirate;
                     else
@@ -12330,8 +12362,8 @@ export class GameSession {
             const count = careerGroupSize(region, rng);
             const escorts = [];
             let lead;
-            for (let i = 0; i < (lead?.variant==='rookery'?1+FRIGATE_TRAFFIC.raidEscorts:count); i += 1) {
-                const pirate = this.spawnCareerRaider(i === 0 ? 'pirate' : 'escort', this.encounterPosition(rng, 780 + i * 110), region, rng,true,lead);
+            for (let i = 0; i < count && lead?.variant !== 'rookery'; i += 1) {
+                const pirate = this.spawnCareerRaider(i === 0 ? 'pirate' : 'escort', this.encounterPosition(rng, 780 + i * 110), region, rng, true);
                 if (i === 0)
                     lead = pirate;
                 else
@@ -12419,8 +12451,8 @@ export class GameSession {
             const count = careerGroupSize(region, rng);
             const escorts = [];
             let lead;
-            for (let i = 0; i < (lead?.variant==='rookery'?1+FRIGATE_TRAFFIC.raidEscorts:count); i += 1) {
-                const pirate = this.spawnCareerRaider(i === 0 ? 'pirate' : 'escort', this.encounterPosition(rng, 700 + i * 90 + rng() * 140), region, rng,true,lead);
+            for (let i = 0; i < count && lead?.variant !== 'rookery'; i += 1) {
+                const pirate = this.spawnCareerRaider(i === 0 ? 'pirate' : 'escort', this.encounterPosition(rng, 700 + i * 90 + rng() * 140), region, rng, true);
                 if (i === 0)
                     lead = pirate;
                 else
@@ -12803,15 +12835,11 @@ export class GameSession {
     }
     // Keep a spawned group tied to the region that rolled it, even if an
     // arrival offset puts its ships just outside that region's boundary.
-    spawnCareerRaider(role, position, region, rng, raid=false, leader) {
+    spawnCareerRaider(role, position, region, rng, raid=false) {
         if(raid&&role==='pirate'&&!this.arena&&raidCarrier(this.save.player.systemId,region,rng)&&this.careerFrigateEncounterOpen()){
             const point=this.visibleSpawnPosition(this.tmpD.fromArray(position),{clearance:SHIP_COLLIDERS.rookery.contactRadius*2,required:true});
             const carrier=point&&this.spawnTrafficCapital('rookery',point.toArray(),true,{tier:careerPilotTier(region,rng)});
             if(carrier)return carrier;
-        }
-        if(leader?.variant==='rookery'){
-            const escort=this.spawnShip('escort',position,undefined,undefined,{tier:careerPilotTier(region,rng)},{faction:'pirates',hullId:'scrapper'});
-            escort.frigateEncounterId=leader.frigateEncounterId;return escort;
         }
         return this.spawnShip(role, position, undefined, undefined, {tier:careerPilotTier(region,rng)},
             {faction:'pirates',hullId:careerCombatHull('pirates',role,region,rng)});
@@ -13021,10 +13049,15 @@ export class GameSession {
                 && seededRandom(`${this.save.world.seed}:routine-inspection:${index}`)() < 0.22,
             routineInspectionDone: false,
         };
-        ship.combatFit = createEnemyLoadout(ship, index);
+        const parked = fleetOptions.parkedFighter;
+        ship.combatFit = parked?.combatFit ?? createEnemyLoadout(ship, index);
         // Live hulls and controlled duels use the same durability. Tutorials
         // and capital spawners explicitly replace these values afterwards.
-        if(!this.restoringFrigateEncounter)equipCareerItems(this,ship,{tutorialMiningPirate:fleetOptions.tutorialEncounter==='mining'});
+        if (parked?.combatFit) {
+            ship.equipmentRecords=parked.equipmentRecords;
+            ship.lootKey=parked.lootKey;
+            for(const {item} of ship.equipmentRecords??[])registerInventoryDefinitions({items:{[item.id]:item}});
+        } else if(!this.restoringFrigateEncounter)equipCareerItems(this,ship,{tutorialMiningPirate:fleetOptions.tutorialEncounter==='mining'});
         ship.maxShield=ship.shield=ship.combatFit.stats.shield;
         ship.maxHull=ship.hull=ship.combatFit.stats.hull;
         ship.combatFit.resources.shield=ship.maxShield;
@@ -15228,6 +15261,7 @@ export class GameSession {
         player.raceGateIndex = 0;
         this.resetPlayerInterpolation(true);
         this.projectiles = [];
+        if (this.pendingFlakBursts) this.pendingFlakBursts.length = 0;
         this.pickups = [];
         this.pdcAssignments.clear();
         this.pdcDefenseChannels?.clear();

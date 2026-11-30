@@ -23,7 +23,7 @@ export const WEAPONS = {
     pulse:{id:'pulse',nameKey:'PULSE LASER',hudNameKey:'PULSE',kind:'laser',slot:1,
         speed:PROJECTILE_SPEEDS.normal,range:450,cooldown:.17,damageFlat:15,energyCost:3.2,assist:1,audioKey:'laser'},
     beam:{id:'beam',nameKey:'BEAM EMITTER',hudNameKey:'BEAM',kind:'beam',slot:7,
-        speed:100000,range:350,cooldown:.4,damageFlat:13,energyCost:3.5,assist:1.4,audioKey:'beam'},
+        speed:100000,range:350,cooldown:.4,damageFlat:13,energyCost:3.5,assist:.98,audioKey:'beam'},
     gauss:{id:'gauss',nameKey:'MAGRAIL',hudNameKey:'MAGRAIL',kind:'gauss',slot:2,
         speed:PROJECTILE_SPEEDS.gauss,range:600,cooldown:1.1,damageFlat:56,energyCost:14,shieldBypass:.15,assist:.5,audioKey:'gauss'},
     pdc:{id:'pdc',nameKey:'POINT-DEFENSE CLUSTER',hudNameKey:'PDC',kind:'pdc',slot:3,equipmentId:'pdc-cluster',

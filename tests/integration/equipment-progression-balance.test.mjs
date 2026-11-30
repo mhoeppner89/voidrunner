@@ -11,10 +11,21 @@ import {balanceFit, firingTrace} from '../helpers/player-balance.mjs';
 import {weaponForOutfit} from '../../src/game/weapons.js';
 
 const def=(base,tier,rarity='common',affixes=[])=>resolveEquipmentDefinition(base,{id:'probe',baseId:base.id,tier,rarity,affixes});
-test('every purchasable hull is twice its former price and the starter stays free',()=>{
- const former={wayfarer:0,vanguard:105000,scrapper:18000,demon:45000,mule:65000,talon:40000,prospector:35000,lancer:90000,atlas:110000,blade:120000,speedster:20000,legionary:50000,andromeda:55000,torsas:45000,astra:90000};
- assert.deepEqual(Object.keys(SHIPS).sort(),Object.keys(former).sort());
- for(const [id,price] of Object.entries(former))assert.equal(SHIPS[id].price,price*2,id);
+test('shipyard prices reflect the combat ladder and the value of specialist hulls',()=>{
+ assert.equal(SHIPS.wayfarer.price,0);
+ assert.ok(SHIPS.speedster.price>SHIPS.scrapper.price);
+ assert.ok(SHIPS.legionary.price>SHIPS.talon.price);
+ assert.ok(SHIPS.talon.price>SHIPS.demon.price);
+ assert.ok(SHIPS.blade.price>SHIPS.lancer.price&&SHIPS.lancer.price>SHIPS.vanguard.price);
+ assert.ok(SHIPS.prospector.price<SHIPS.torsas.price,'Gaia is the accessible mining hull');
+ assert.ok(SHIPS.mule.price>SHIPS.torsas.price,'Argo carries the largest Tier II hold');
+ assert.ok(SHIPS.atlas.price>=SHIPS.lancer.price,'Atlas is a top-tier industrial platform');
+ for(const {id,price,tier} of Object.values(SHIPS)){
+  if(id==='wayfarer')continue;
+  assert.ok(price>0&&price%1000===0,id);
+  const lower=Object.values(SHIPS).filter(ship=>ship.tier<tier);
+  assert.ok(lower.every(ship=>ship.price<price),id);
+ }
 });
 test('each non-drone model gains a real primary benefit with tier and rarity',()=>{
  for(const base of Object.values(BASE_OUTFIT_ITEMS).filter(x=>x.category!=='drone')){

@@ -8,6 +8,7 @@ import {regenerateCombatResources} from '../../src/game/combatResources.js';
 import {combatThrottle} from '../../src/game/combatPiloting.js';
 import {planCombatFlight} from '../../src/game/combatPlanning.js';
 import {continueShieldRecovery} from '../../src/game/combatRecovery.js';
+import {flyFieldTactic} from '../../src/game/combatTactics.js';
 import {aceManeuver} from '../../src/game/aceManeuvers.js';
 import {updateShipAI} from '../../src/game/shipAI.js';
 
@@ -61,6 +62,53 @@ test('recovery limits stop a pursued ace repeating unsuccessful escapes indefini
   s.save.world.time=r.readyAt+1;plan(s,ship);
  }
  assert.equal(r.active,false);assert.equal(r.attempts,2);
+});
+test('a continuous engagement becomes impatient only after two minutes, ending tactical withdrawal',()=>{
+ const {s,ship}=setup();
+ ship.shield=ship.maxShield;
+ for(let time=0;time<=110;time+=10){s.save.world.time=time;assert.equal(plan(s,ship).impatient,false);}
+ ship.shield=8;
+ s.save.world.time=119.5;
+ const p=plan(s,ship);
+ assert.equal(p.recovery.active,true);
+ s.save.world.time=120;
+ assert.equal(plan(s,ship).impatient,false);
+ assert.equal(p.recovery.active,true);
+ s.save.world.time=120+1/60;
+ assert.equal(plan(s,ship).impatient,true);
+ assert.equal(p.recovery.active,false);
+ assert.equal(p.recovery.finishedAt,s.save.world.time);
+ p.recovery.attempts=0;p.recovery.readyAt=0;
+ s.save.world.time=121;plan(s,ship);
+ assert.equal(p.recovery.active,false,'do not start another withdrawal while pressing the same target');
+ ship.targetId='new-target';
+ assert.equal(plan(s,ship).impatient,false);
+ assert.equal(p.engagementStartedAt,121);
+ s.save.world.time=150;plan(s,ship);
+ assert.equal(p.engagementStartedAt,150,'a long interruption starts a new engagement');
+});
+test('a fighter already in cover rejoins the fight when patience expires',()=>{
+ const {s,ship}=setup();
+ const p=plan(s,ship);
+ s.save.world.time=121;
+ ship.fieldTactic={kind:'cover',targetId:ship.targetId,until:130,checkAt:121};
+ let reason;s.onFieldTacticEnd=(_ship,result)=>{reason=result;};
+ assert.equal(flyFieldTactic(s,ship,1/60),false);
+ assert.equal(reason,'impatient');
+ assert.equal(ship.fieldTactic.kind,null);
+ assert.equal(p.recovery.active,false);
+});
+test('impatient pilots save defensive boost for missile breaks',()=>{
+ const {ship}=setup();
+ ship.combatPlan={impatient:true};ship.combatIntent='evade';
+ ship.combatBoostUntil=124;
+ combatThrottle(ship,121,180,0,0,-1,240,true,Math.PI);
+ assert.equal(ship.burning,false);
+ ship.missileBreakUntil=122;
+ combatThrottle(ship,121,180,0,0,-1,240,true,Math.PI);
+ assert.equal(ship.burning,true);
+ combatThrottle(ship,121,180,0,0,-1,240,false,Math.PI);
+ assert.equal(ship.burning,false);
 });
 test('a slower hull can seek real cover; losing sight does not cancel recovery or reveal hidden movement',()=>{
  const {s,ship}=setup('veteran','bounty');s.save.player.shipId='talon';
