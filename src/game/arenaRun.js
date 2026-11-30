@@ -254,7 +254,17 @@ export function readArenaRun(){try{
  refreshRunHullOffers(save);refreshRunWingmanOffers(save);refreshRunRewardOffers(save);return save;
  }catch{return null;}}
 
-export function writeArenaRun(save){try{const clean={...save,player:{...save.player}};delete clean.player.turretRuntime;delete clean.player.prevPosition;delete clean.player.prevRotation;window.localStorage.setItem(ARENA_RUN_KEY,JSON.stringify(clean));return true;}catch{return false;}}
+export function writeArenaRun(save){
+ try{
+  const clean={...save,player:{...save.player}},run=save.arenaRun;
+  if(run?.phase==='combat'&&run.countdown>0&&run.checkpoint)clean.player.position=run.checkpoint.position;
+  delete clean.player.turretRuntime;
+  delete clean.player.prevPosition;
+  delete clean.player.prevRotation;
+  window.localStorage.setItem(ARENA_RUN_KEY,JSON.stringify(clean));
+  return true;
+ }catch{return false;}
+}
 export function arenaRecord(){try{return JSON.parse(window.localStorage.getItem(ARENA_RECORD_KEY))??{};}catch{return {};}}
 export function recordArenaRun(save){const r=save.arenaRun,old=arenaRecord();try{window.localStorage.setItem(ARENA_RECORD_KEY,JSON.stringify({unlockedHard:old.unlockedHard||r.phase==='won',best:Math.max(old.best??0,runScore(r)),last:{cleared:r.cleared,score:runScore(r)}}));}catch{}}
 export const runScore=r=>Math.max(0,Math.round(r.cleared*1000+(r.phase==='won'?2000:0)-r.elapsed*2-r.damage*2-r.missiles*20));

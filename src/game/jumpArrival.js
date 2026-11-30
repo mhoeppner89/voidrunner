@@ -1,4 +1,5 @@
 export const DEPLOYMENT_SECONDS = 2;
+export const DEPLOYMENT_DISTANCE = 1200;
 export const ARRIVAL_DROP_SECONDS = .45;
 const SHIP_ARRIVAL_WINDOW = .8;
 

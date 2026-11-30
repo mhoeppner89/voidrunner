@@ -29,7 +29,7 @@ import {advancePicketRotor,capitalRelation,fieldRackProgress,jammed,jammedRound,
 import {TRAFFIC_HULLS,restorePicketMounts,restoreRookeryBays,FRIGATE_TRAFFIC,CORVETTE_TRAFFIC,patrolCapital,convoyVariant,raidCorvette,raidCarrier} from './corvetteMounts.js';
 import {CRUISER_GUN,equipCruiser,updateCruiserAttack,updateCruiserBatteries,damageCruiserMount,segmentCruiserMountHit,cruiserSubsystemExplosionScale} from './cruiserCombat.js';
 import { prepareLocalPursuit, updateLocalPursuit, driveRecoveryRemaining, PLAYER_RADAR_RANGE, PIRATE_ARRIVAL_MIN } from './combatTravel.js';
-import { ARRIVAL_DROP_SECONDS, DEPLOYMENT_SECONDS } from './jumpArrival.js';
+import { ARRIVAL_DROP_SECONDS, DEPLOYMENT_SECONDS, DEPLOYMENT_DISTANCE } from './jumpArrival.js';
 import { nearestPlayerBerth, playerBerth, playerBerths, setPlayerBerthResolver, preparePlayerLaunch, stepPlayerDocking } from './playerDocking.js';
 import {fittedPlayerBerths,fitSessionPlayerBerths} from './shipLanding.js';
 setPlayerBerthResolver(fitSessionPlayerBerths);
@@ -50,7 +50,7 @@ import {FLAK} from './bargeLaunchers.js';
 const LAUNCH_STATION_WAIT_MS = 3000;
 const FLAK_STILL=Object.freeze([0,0,0]);
 import {MISSILE_PADDING,cockpitLockState,updateMissileWarning,guideMissile,beginRackLock,rackLockProgress,torpedoMobilityFactor,wearFighterDrive,relativeIntercept,closestHullPoint} from './weaponFlight.js';
-import {fieldCombatSteering} from './fieldCombatNav.js';
+import {fieldClearDistance,fieldCombatSteering} from './fieldCombatNav.js';
 import {DEFAULT_NPC_AIM_ERROR,npcTrackedVelocity,npcGunneryProfile,npcTriggerCone,npcTriggerReady,npcShotDirection,recordNpcShot,applyNpcTurnLead} from './npcGunnery.js';
 import {ArenaRunMethods} from './arenaRunSession.js';
 import {ArenaStagingMethods} from './arenaStaging.js';
@@ -2415,6 +2415,7 @@ export class GameSession {
     }
     setupArena(config, announce = true) {
         this.clearCombatDebris();
+        this.deploymentPaths = undefined;
         this.deploymentRemaining = config.run || config.multiplayer || config.testMode ? 0 : DEPLOYMENT_SECONDS;
         this.deploymentDropUntil = undefined;
         this.lostTargetId = undefined;
@@ -2510,6 +2511,7 @@ export class GameSession {
                 const wingmanPos = center.clone().addScaledVector(wingDir, -170);
                 const attackerPos = center.clone().addScaledVector(wingDir, 1100);
                 wingman = this.spawnShip('patrol', tuple(wingmanPos));
+                wingman.practiceWingman = true;
                 const wingAttacker = this.spawnShip('escort', tuple(attackerPos), undefined, undefined, hostilePilot,{faction:'pirates'});
                 wingAttacker.targetId = wingman.id;
                 const faceToward = (ship, toward) => {
@@ -3207,11 +3209,13 @@ export class GameSession {
             return;
         }
         if (this.deploymentRemaining > 0) {
-            this.deploymentRemaining = Math.max(0, this.deploymentRemaining - dt);
+            const previous = this.deploymentRemaining;
+            this.deploymentRemaining = Math.max(0, previous - dt);
             if (this.deploymentRemaining < 1e-8) {
                 this.deploymentRemaining = 0;
-                this.finishDeployment();
             }
+            this.advanceDeployment(previous, this.deploymentRemaining);
+            if (!this.deploymentRemaining) this.finishDeployment();
             return;
         }
         // Headless drivers (probes, tests) may pass sparse action objects:
@@ -7735,6 +7739,54 @@ export class GameSession {
         } else if (this.hyperdriveFx === 'active' && !this.autopilot) {
             this.hyperdriveFx = 'none';
         }
+    }
+    deploymentPath(actor, radius, sweep) {
+        const start = vec(actor.position);
+        const reverse = FORWARD.clone().negate().applyQuaternion(quat(actor.rotation));
+        const margin = 8;
+        const limit = DEPLOYMENT_DISTANCE + margin + radius;
+        let clear = fieldClearDistance(sweep, start, reverse, radius + margin, limit);
+        const end = start.clone().addScaledVector(reverse, limit);
+        for (const ship of this.ships) {
+            if (!ship.capitalClass || ship.hull <= 0) continue;
+            const hit = segmentShipHullHit(start, end, ship, this.npcHullExtents(ship), radius + margin);
+            if (hit !== undefined) clear = Math.min(clear, hit * limit);
+        }
+        // Use the staging clearance as well as the swept ray. In a curved
+        // bore the centreline can miss the rock while the hull grazes it.
+        const site = arenaSite(this.arenaStage?.siteId);
+        for (let span = 0; sweep.obstacles.length && span < clear; span += margin) {
+            end.copy(start).addScaledVector(reverse, span);
+            if (!this.siteSpotClear(site, end, sweep.obstacles, radius + margin)) {
+                clear = span;
+                break;
+            }
+        }
+        const distance = clear - margin - radius;
+        return { actor, start, offset: reverse.multiplyScalar(distance >= 100 ? distance : 0) };
+    }
+    advanceDeployment(previous, remaining) {
+        if (remaining > DEPLOYMENT_SECONDS + 1e-8) return;
+        if (!this.deploymentPaths) {
+            if (remaining === 0) return;
+            const sweep = { obstacles: this.activeFieldObstacles(), local: new THREE.Vector3(),
+                ray: new THREE.Vector3(), q: new THREE.Quaternion(), rayTests: 0 };
+            this.deploymentPaths = [this.deploymentPath(this.save.player, this.playerCollisionRadius(), sweep)];
+            for (const ship of this.ships) {
+                if (ship.arenaRunWingman || ship.practiceWingman)
+                    this.deploymentPaths.push(this.deploymentPath(ship, npcCollisionRadius(ship), sweep));
+            }
+        }
+        const before = Math.min(1, previous / DEPLOYMENT_SECONDS) ** 3;
+        const after = Math.min(1, remaining / DEPLOYMENT_SECONDS) ** 3;
+        for (const { actor, start, offset } of this.deploymentPaths) {
+            actor.prevPosition ??= new Float64Array(3);
+            actor.prevRotation ??= new Float64Array(4);
+            actor.prevRotation.set(actor.rotation);
+            this.tmpA.copy(start).addScaledVector(offset, before).toArray(actor.prevPosition);
+            this.tmpA.copy(start).addScaledVector(offset, after).toArray(actor.position);
+        }
+        if (remaining === 0) this.deploymentPaths = undefined;
     }
     deploymentActive() {
         const run = this.arena?.run && this.save.arenaRun;

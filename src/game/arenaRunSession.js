@@ -430,7 +430,11 @@ export const ArenaRunMethods={
  tickArenaRun(dt){
   const r=this.save.arenaRun;if(!r||r.phase!=='combat')return;
   this.syncWingmanOrders();
-  if(r.countdown>0){r.countdown=r.countdown-dt>1e-8?r.countdown-dt:0;const site=arenaSite(RUN_WAVES[r.wave].site);this.ui.showRunCountdown?.(Math.ceil(r.countdown),t(RUN_WAVES[r.wave].name),`${t(site.name)} · ${t(site.place)}`);if(r.countdown>0)return;r.startedAt=this.save.world.time;}
+  if(r.countdown>0){
+   const previous=r.countdown;
+   r.countdown=previous-dt>1e-8?previous-dt:0;
+   this.advanceDeployment(previous,r.countdown);
+   const site=arenaSite(RUN_WAVES[r.wave].site);this.ui.showRunCountdown?.(Math.ceil(r.countdown),t(RUN_WAVES[r.wave].name),`${t(site.name)} · ${t(site.place)}`);if(r.countdown>0)return;r.startedAt=this.save.world.time;}
   r.elapsed+=dt;const wave=RUN_WAVES[r.wave],elapsed=this.save.world.time-r.startedAt;
   // Arena opponents never flee, surrender or hold fire, and they press the
   // player by default — but a lock onto a living wingman is left alone so the
