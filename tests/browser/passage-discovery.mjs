@@ -3,7 +3,9 @@ import {mkdir, readFile} from 'node:fs/promises';
 import {createServer} from 'node:http';
 import {extname, resolve, sep} from 'node:path';
 import {chromium, devices} from 'playwright';
+import {isolateBrowserProfiles} from '../helpers/browser-profiles.mjs';
 
+await isolateBrowserProfiles(import.meta.url, ['desktop', 'pixel7']);
 const root = resolve('.');
 const output = resolve('output/passage-discovery');
 await mkdir(output, {recursive:true});
@@ -22,6 +24,7 @@ const base = 'http://127.0.0.1:' + server.address().port;
 if (process.platform === 'darwin') process.chdir('/Users/mhoeppner/Desktop/Voidrunner');
 try {
     for (const [profile, device] of [['desktop', {viewport:{width:1440,height:900}}], ['pixel7', devices['Pixel 7 landscape']]]) {
+        if (profile !== process.env.VR_PROFILES) continue;
         const browser = await chromium.launch({channel:'chrome', args:['--no-sandbox','--disable-gpu-sandbox',
             '--mute-audio','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
         try {
@@ -37,34 +40,42 @@ try {
             await page.addInitScript(() => localStorage.setItem('voidrunner-lang','en'));
             await page.goto(base + '/game.html?startup-probe=1');
             await page.waitForFunction(() => window.__VOID_PRIVATEER__?.newGame);
-            await page.evaluate(() => __VOID_PRIVATEER__.newGame());
+            await page.evaluate(async () => {
+                const {createNewSave, saveGame} = await import('/src/game/save.js');
+                const {LOCATIONS} = await import('/src/game/data.js');
+                const port = LOCATIONS['kestrel-shelter'];
+                const save = createNewSave(830);
+                Object.assign(save.player, {systemId:port.systemId, dockedAt:port.id, lastDockedAt:port.id,
+                    navTargetId:port.id, position:[...port.position]});
+                saveGame(save);
+                await __VOID_PRIVATEER__.resume();
+            });
             await page.waitForFunction(() => __VOID_PRIVATEER__.getRuntime() && document.querySelector('#loading-screen').classList.contains('is-hidden'));
             await page.evaluate(async () => {
                 const rt = __VOID_PRIVATEER__.getRuntime();
-                const {skipTutorialCampaign} = await import('/src/game/tutorialCampaign.js');
-                skipTutorialCampaign(rt.save);
                 rt.audio.setVolumes(0,0);
                 rt.ui.hideStory(false);
                 rt.ui.closeAdventure(false);
-                rt.ui.showDock(rt.save,'helix');
+                rt.ui.showDock(rt.save,'kestrel-shelter');
                 rt.ui.dockTab = 'bar';
                 rt.ui.dockTerminal = 'bar';
                 rt.ui.barPanel = 'people';
                 rt.ui.renderDock();
-                rt.ui.talkToPerson('mara-vek');
+                rt.ui.talkToPerson('ren-cair');
             });
-            await page.getByRole('button', {name:'I have a few questions.'}).click();
+            await page.getByRole('button', {name:'Continue'}).click();
             await page.getByRole('button', {name:'Heard anything out there?'}).click();
+            assert.match(await page.locator('#adventure-panel').innerText(), /Ren Cair/i);
             await capture('rumour');
             await page.evaluate(async () => {
                 const rt = __VOID_PRIVATEER__.getRuntime();
                 rt.ui.closeAdventure(false);
                 const {generateMissionOffers} = await import('/src/game/missions.js');
                 for (let cycle = 0; cycle < 100; cycle++) {
-                    const board = generateMissionOffers('helix', rt.save, 7, cycle);
+                    const board = generateMissionOffers('kestrel-shelter', rt.save, 7, cycle);
                     const chart = board.find(m => m.kind === 'chart');
                     if (!chart) continue;
-                    rt.save.world.offers.helix = board;
+                    rt.save.world.offers['kestrel-shelter'] = board;
                     rt.ui.barPanel = 'missions';
                     rt.ui.missionSelectedId = chart.id;
                     rt.ui.missionMobileDetail = true;
@@ -86,36 +97,58 @@ try {
                 rt.ui.updateCockpitKit(1/60);
                 rt.ui.showMap(rt.buildNavigationMapModel());
             });
-            await page.locator('.map-node.signal-unknown').waitFor();
+            await page.locator('.map-node.signal-unknown').first().waitFor();
             assert.ok(await page.locator('.map-node.signal-unknown.mission-objective').count());
             await capture('map');
-            await page.locator('.map-node.signal-unknown').click();
+            await page.locator('.map-node[data-map-target-id="kestrel-gap:distress-relay-1"]').click();
             await page.evaluate(async () => {
                 const rt = __VOID_PRIVATEER__.getRuntime();
                 const {LOCATIONS} = await import('/src/game/data.js');
-                rt.save.player.position = [...LOCATIONS['mourning-line'].position];
-                rt.save.player.position[0] += 1500;
+                rt.save.player.position = [...LOCATIONS['kestrel-gap:distress-relay-1'].position];
+                rt.save.player.position[0] += LOCATIONS['kestrel-gap:distress-relay-1'].radius + 1500;
                 rt.save.world.time += 25;
                 rt.updatePassageSignals();
                 rt.resetPlayerInterpolation(true);
                 rt.ui.updateCockpitKit(1/60);
                 rt.syncRender(1/60, performance.now());
                 rt.ui.updateHud(rt.buildHudModel());
-                if (!rt.radarContacts().some(c => c.id === 'mourning-line' && c.type === 'signal'))
+                if (!rt.radarContacts().some(c => c.id === 'kestrel-gap:distress-relay-1' && c.type === 'signal'))
                     throw Error('Missing signal on radar');
                 rt.renderer.render();
             });
-            assert.match(await page.locator('#screen-target-readout').innerText(), /UNIDENTIFIED SIGNAL · 1500 km/);
+            const readout = page.locator('#screen-target-readout');
+            assert.equal(await readout.innerText(), 'SCAN WITHIN 500 km');
             await capture('flight');
+            await page.evaluate(async () => {
+                const rt = __VOID_PRIVATEER__.getRuntime();
+                const {LOCATIONS} = await import('/src/game/data.js');
+                const site = LOCATIONS[rt.save.player.currentTargetId];
+                rt.save.player.position = [...site.position];
+                rt.save.player.position[0] += site.radius + rt.playerStats().scanRange;
+                rt.ui.updateHud(rt.buildHudModel());
+            });
+            assert.equal(await readout.innerText(), 'SCANNING…');
             await page.evaluate(() => {
                 const rt = __VOID_PRIVATEER__.getRuntime();
-                rt.scanTarget();
+                rt.autoScanTarget();
                 rt.ui.updateHud(rt.buildHudModel());
+            });
+            assert.equal(await readout.innerText(), 'FIX 1/2');
+            await page.evaluate(async () => {
+                const rt = __VOID_PRIVATEER__.getRuntime();
+                const {LOCATIONS} = await import('/src/game/data.js');
+                const site = LOCATIONS['kestrel-gap:distress-relay-2'];
+                rt.selectTarget('location', site.id);
+                rt.save.player.position = [...site.position];
+                rt.scanCooldown = 0;
+                rt.autoScanTarget();
                 rt.ui.showMap(rt.buildNavigationMapModel());
             });
             assert.ok(await page.locator('.map-node.signal-charted').count());
             assert.ok(await page.locator('.contact-row.signal-charted').getByText('Passage charted').count());
             assert.deepEqual(errors, []);
+            console.log(profile, 'verified rumour, scan range, first fix and charted passage');
+            await page.context().close();
         } finally { await browser.close(); }
     }
 } finally { server.closeAllConnections(); server.close(); }

@@ -2429,3 +2429,4 @@ The mobile depth review moved polygon offset handling into the flight context an
 Arena equipment follow-up. Hull Reinforcement, Fire Control (Zielhilfe) and Countermeasures (Täuschkörper) now appear in Arena draws. The fixed-course tier-I trials averaged 15 shield damage per seeker and 16.2 per swarm across 100 seeds, down from 60 for each without flares.
 
 Follow-up: Help pilots find ungated jump points. Added chart signals, cockpit proximity cues, dock rumours and survey-board contracts. The integration fixture scans both Kestrel relays and checks settlement after a save round-trip.
+- Restricted passage rumours to dock regulars. The selected signal now shows its fitted scan range, then its scan state and fix count.

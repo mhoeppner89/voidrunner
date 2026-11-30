@@ -20,6 +20,12 @@ export const passageOpen = (save, id) => !save.arena && (id !== 'helios-verge--k
 export const unresolvedSignal = (save, site) => site.scanRouteId && passageOpen(save, site.scanRouteId)
     && !save.world.discoveredRouteIds?.includes(site.scanRouteId) && !save.world.scannedNodes?.includes(site.id);
 
+// A relay scans at its hull and Mourning Line at the edge of its wreck field.
+export function signalScanDistance(site, position) {
+    return Math.max(0, Math.hypot(position[0] - site.position[0], position[1] - site.position[1],
+        position[2] - site.position[2]) - site.radius);
+}
+
 export function signalDetails(save, site) {
     if (!site?.scanRouteId || !passageOpen(save, site.scanRouteId)) return;
     if (unresolvedSignal(save, site)) {
@@ -77,7 +83,9 @@ const rumourLines = {
 };
 
 const touches = (route, system) => route.fromSystemId === system || route.toSystemId === system;
-export function passageRumour(save, port, personId) {
+export function passageRumour(save, port, person) {
+    if (!person?.dockRegular || person.story) return;
+    const personId = person.id;
     const system = LOCATIONS[port]?.systemId;
     const nearby = passages.filter(route => passageOpen(save, route.id) && !save.world.discoveredRouteIds?.includes(route.id)
         && (touches(route, system) || JUMP_ROUTES.some(gate => gate.kind !== 'ungated' && touches(gate, system)

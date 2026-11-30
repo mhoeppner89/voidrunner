@@ -118,7 +118,7 @@ for (const system of integrated) {
             radius, dockRadius:surface ? 680 : radius + 650, accent, secondary, economy, marketBias, guilds,
             services:{repair:true,ordnance:true,market:true,missions:true,outfitting:yard || patrol,shipyard:yard,bar:!!contact || !!source?.services?.bar},
             shipsForSale:yard ? source?.shipsForSale ?? (port.factionId === 'alliance' ? ['astra','speedster','lancer'] : ['prospector','mule','atlas']) : [],
-            people:[...(source?.people ?? []), ...(contact ? [contact] : [])],
+            people:[...(source?.people ?? []), ...(contact ? [{...contact, dockRegular:true}] : [])],
             ...(surface ? {surfaceHostId:anchorId, dockArt:port.visual.sourceLocationId}
                 : {stationLayout:variant, dockArt:source?.dockArt ?? dockArt[family] ?? (legacy[variant] ? variant : 'haven'),
                     ...(family.startsWith('generic-') ? {stationTemplate:family} : {}),

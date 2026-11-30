@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {GameUI} from '../../src/game/ui.js';
 import {createNewSave, hydrateSave} from '../../src/game/save.js';
-import {LOCATIONS, MISSION_LOCATION_IDS} from '../../src/game/data.js';
+import {LOCATIONS, MISSION_LOCATION_IDS, DOCK_LOCATION_IDS} from '../../src/game/data.js';
 import {systemHops} from '../../src/game/galaxy.js';
 import {setLanguage} from '../../src/game/i18n.js';
-import {getTutorialQuest} from '../../src/game/tutorialCampaign.js';
+import {getTutorialQuest, tutorialPeople, TUTORIAL_STEPS} from '../../src/game/tutorialCampaign.js';
 import {acceptMission, generateMissionOffers} from '../../src/game/missions.js';
 import {passages, passageRumour, signalDetails, sitesByRoute} from '../../src/game/passageDiscovery.js';
 import {session} from '../helpers/session.mjs';
@@ -13,6 +13,7 @@ import {session} from '../helpers/session.mjs';
 const routeId = 'siltbank--kestrel-gap';
 const [first, second] = sitesByRoute.get(routeId);
 const port = 'kestrel-shelter';
+const regular = LOCATIONS[port].people[0];
 function fly() {
     const game = session();
     game.arena = undefined;
@@ -134,20 +135,48 @@ test('dock rumours cover both endpoints and direct gate neighbours, rotate and r
         for (const id of MISSION_LOCATION_IDS) {
             const system = LOCATIONS[id].systemId;
             const nearby = Math.min(systemHops(system, route.fromSystemId), systemHops(system, route.toSystemId)) <= 1;
-            assert.equal(!!passageRumour(save, id, 'pilot'), nearby, route.id + ' at ' + id);
+            assert.equal(!!passageRumour(save, id, regular), nearby, route.id + ' at ' + id);
         }
         ui.dockLocation = MISSION_LOCATION_IDS.find(id => LOCATIONS[id].systemId === route.discovery.systemId);
-        const person = {id:'pilot'};
+        const person = regular;
         assert.ok(ui.dialogueTopics(person).some(topic => topic.id === 'rumour'));
         for (const lang of ['en','de']) {
             setLanguage(lang);
-            save.world.npcMemory.pilot = {topics:{rumour:0}};
+            save.world.npcMemory[person.id] = {topics:{rumour:0}};
             const answer = ui.dialogueResponse(person, 'rumour').text;
-            save.world.npcMemory.pilot.topics.rumour++;
+            save.world.npcMemory[person.id].topics.rumour++;
             assert.notEqual(ui.dialogueResponse(person, 'rumour').text, answer);
         }
         save.world.discoveredRouteIds.push(route.id);
         assert.ok(!ui.dialogueTopics(person).some(topic => topic.id === 'rumour'));
+    }
+});
+
+test('story cast never offer dock rumours at any port or tutorial step', () => {
+    const save = createNewSave(830, {tutorial:true});
+    const ui = Object.create(GameUI.prototype);
+    ui.save = save;
+    const quest = getTutorialQuest(save);
+    quest.flags.gateOpen = true;
+    const story = new Map(LOCATIONS.helix.people.map(person => [person.id, person]));
+    for (const step of Object.keys(TUTORIAL_STEPS)) {
+        quest.stepId = step;
+        for (const port of DOCK_LOCATION_IDS) {
+            for (const person of [...tutorialPeople(save, port), ...(LOCATIONS[port].people ?? []).filter(p => p.story)])
+                story.set(person.id, person);
+        }
+    }
+    assert.ok(story.has('mara-vek') && story.has('rin-vek') && story.has('paul'));
+    for (const step of [...Object.keys(TUTORIAL_STEPS), 'skipped']) {
+        quest.stepId = step;
+        quest.flags.skipped = step === 'skipped';
+        for (const port of DOCK_LOCATION_IDS) {
+            ui.dockLocation = port;
+            for (const person of story.values()) {
+                assert.equal(ui.dialogueTopics(person).some(topic => topic.id === 'rumour'), false,
+                    person.id + ' at ' + port + ' during ' + step);
+            }
+        }
     }
 });
 
@@ -175,7 +204,7 @@ test('each eligible board has at most one seeded chart offer and filters stale p
     Object.assign(ui, {save, dockLocation:port});
     assert.deepEqual(ui.missionBoardSource('available'), []);
     const closed = createNewSave(917, {tutorial:true});
-    assert.equal(passageRumour(closed, 'helix', 'pilot'), undefined);
+    assert.equal(passageRumour(closed, 'helix', regular), undefined);
     for (let cycle = 0; cycle < 30; cycle++)
         assert.ok(!generateMissionOffers('helix', closed, 7, cycle).some(m => m.kind === 'chart'));
 });

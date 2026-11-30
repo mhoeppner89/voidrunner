@@ -1,4 +1,4 @@
-import { SIGNAL_RANGE, sitesBySystem, sitesByRoute, passageOpen, unresolvedSignal, signalDetails } from './passageDiscovery.js';
+import { SIGNAL_RANGE, sitesBySystem, sitesByRoute, passageOpen, unresolvedSignal, signalDetails, signalScanDistance } from './passageDiscovery.js';
 import {finishStartupWork, runStartupWork} from './startupWork.js';
 import { normalizeControllerBindings } from './controllerBindings.js';
 import { Haptics } from './haptics.js';
@@ -84,7 +84,7 @@ import { buyCommodity, cargoCapacity, cargoFree, cargoMass, denPrice, recordMark
 import { InputManager } from './input.js';
 import { acceptMission, awardCareerProgress, completeBountyMission, completeChartContracts, completeSiteWork, completeMissionsAtDock, discardMission as discardActiveMission, failExpiredMissions, failMission, joinGuild, missionTitle, refreshMissionOffers, VALUABLE_CARGO_LABELS, } from './missions.js';
 import { RACE_QUEST_ID, createRaceRacers, crossedRaceGate, generateRaceCourse, normalizeRaceRecord, raceCourseUnlocked, racePayout, raceRankLabel, raceRacerTarget, recordRaceResult, stageRaceRacers, updateRaceRacer, advanceRaceRacerGates } from './racing.js';
-import { hashString, hashUnsignedDecimal, mulberrySample, clamp, damp, formatCredits, pick, proceduralCallsign, proceduralVesselName, randomBetween, randomInt, seededRandom } from './random.js';
+import { hashString, hashUnsignedDecimal, mulberrySample, clamp, damp, formatCredits, formatNumber, pick, proceduralCallsign, proceduralVesselName, randomBetween, randomInt, seededRandom } from './random.js';
 import { EntityStore } from './entityStore.js';
 import {spawnCover,advanceCover,bumpCover,WRECK_IMPACT} from './wreckCover.js';
 import { NPC_FIGHTER_SCALE, SpaceRenderer, npcShipScaleForVariant } from './render.js';
@@ -6631,9 +6631,7 @@ export class GameSession {
             if (routeId && !this.arena && !this.save.world.scannedNodes.includes(target.id)) {
                 const route = getRoute(routeId);
                 if (!route || !passageOpen(this.save, routeId)) return;
-                const location = LOCATIONS[target.id];
-                const distance = vec(this.save.player.position).distanceTo(vec(location.position)) - location.radius;
-                if (distance > this.playerStats().scanRange) return;
+                if (signalScanDistance(site, this.save.player.position) > this.playerStats().scanRange) return;
                 this.save.world.scannedNodes.push(target.id);
                 const relays = sitesByRoute.get(routeId).map(site => site.id);
                 const known = this.save.world.discoveredRouteIds ??= [];
@@ -16492,17 +16490,20 @@ export class GameSession {
             else {
                 const location = LOCATIONS[target.id];
                 const signal = signalDetails(this.save, location);
+                const range = signal ? signalScanDistance(location, this.save.player.position) : distance;
                 hudTarget = {
                     kind: 'location',
                     name: signal?.name ?? location.name,
-                    readout: signal?.progress ?? signal?.detail,
+                    readout: signal?.state === 'unknown'
+                        ? (range <= stats.scanRange ? t('SCANNING…') : t('SCAN WITHIN {scanRange} km', {scanRange:formatNumber(stats.scanRange)}))
+                        : signal?.progress?.toUpperCase(),
                     signalMark: signal?.mark,
                     description: signal?.detail,
                     contents: signal?.progress ? {material:'', detail:signal.detail} : undefined,
                     subtitle: location.discoveryRouteId && this.readyJumpPoint()?.id === location.id
                         ? t('ACTIVATE HYPERDRIVE') : `${t(location.kind.toUpperCase())} · ${t('NAV POINT')}`,
                     objectKind: location.kind,
-                    distance: signal?.state === 'unknown' ? Math.sqrt(tupleDistanceSq(this.save.player.position, location.position)) : distance,
+                    distance: range,
                     scanned: this.save.player.discovered.includes(location.id),
                     ...screen,
                 };
@@ -16550,6 +16551,8 @@ export class GameSession {
             label: this.mugDemandLabel(mug.demand),
             seconds: mug.secondsLeft,
         } : undefined;
+        const showMonitorStatus = this.save.world.time < this.monitorStatusUntil
+            && !(hudTarget?.signalMark && this.monitorStatusTone === 'signal');
         const cargo = cargoMass(this.save.player);
         const signatureRange = this.playerPhysicalSignatureRange();
         const driveDestination = !this.autopilot && this.hyperdriveFx === 'none' ? this.hyperdriveDestination() : undefined;
@@ -16609,8 +16612,8 @@ export class GameSession {
             speaker: this.commsSpeakerHud(),
             dockPrompt,
             rackProgress: this.rackProgress??0,
-            monitorStatus: tooFast ? t('TOO FAST') : this.save.world.time < this.monitorStatusUntil ? this.monitorStatus : undefined,
-            monitorTone: !tooFast && this.save.world.time < this.monitorStatusUntil ? this.monitorStatusTone : undefined,
+            monitorStatus: tooFast ? t('TOO FAST') : showMonitorStatus ? this.monitorStatus : undefined,
+            monitorTone: !tooFast && showMonitorStatus ? this.monitorStatusTone : undefined,
             ownMonitorStatus: this.save.world.time < this.ownMonitorStatusUntil ? this.ownMonitorStatus : undefined,
             standoff,
             patrolReply: this.patrolReplyActive(),

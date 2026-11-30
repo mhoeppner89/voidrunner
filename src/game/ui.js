@@ -2998,7 +2998,7 @@ export class GameUI {
             topics.push({ id: 'work', label: t('WORK') });
         if (person.marketTipster)
             topics.push({ id: 'market', label: t('TRADE TIP') });
-        if (passageRumour(this.save, this.dockLocation, person.id))
+        if (passageRumour(this.save, this.dockLocation, person))
             topics.push({id:'rumour', label:t('Heard anything out there?')});
         return topics.slice(0, 4);
     }
@@ -3006,7 +3006,7 @@ export class GameUI {
         return this.save.activeMissions.find((mission) => mission.origin === this.dockLocation || mission.destination === this.dockLocation);
     }
     dialogueResponse(person, topicId) {
-        if (topicId === 'rumour') return {text:passageRumour(this.save, this.dockLocation, person.id)};
+        if (topicId === 'rumour') return {text:passageRumour(this.save, this.dockLocation, person)};
         const memory = this.save.world.npcMemory?.[person.id] ?? { topics: {}, talks: 0 };
         const count = Math.max(0, (memory.topics?.[topicId] ?? 1) - 1);
         const lines = (person.lines || []).map((line) => t(line));
