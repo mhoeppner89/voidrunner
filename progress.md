@@ -2429,3 +2429,5 @@ The mobile depth review moved polygon offset handling into the flight context an
 Arena equipment follow-up. Hull Reinforcement, Fire Control (Zielhilfe) and Countermeasures (Täuschkörper) now appear in Arena draws. The fixed-course tier-I trials averaged 15 shield damage per seeker and 16.2 per swarm across 100 seeds, down from 60 for each without flares.
 
 Acheron location review. The accretion disk has a fixed world position and tilt. The lens samples only the seeded sky. Matched career and Arena captures live under `output/black-hole`, with live camera paths in `tools/playtest/location-review`. The branch awaits visual approval.
+
+Acheron art revision. The procedural polar texture carries sheared filaments, dark lanes and hot spots across a white-yellow, gold and red disk. The close-pass shadow rejects bloom from foreground gas, and the sky cube stores sparse lensed stars separately from the galactic band so their streaks fade with radius.

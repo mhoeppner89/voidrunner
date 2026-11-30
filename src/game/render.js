@@ -38,7 +38,7 @@ import {FLARE_LIFE} from './countermeasures.js';
 import * as THREE from 'three';
 import { createRingVolume } from './ringVolume.js';
 import { createRingParticles } from './ringParticles.js';
-import {createBlackHole,updateBlackHole} from './blackHole.js';
+import {createBlackHole,updateBlackHole,bindBlackHoleShadow} from './blackHole.js';
 import {createJumpGateStructure} from './jumpGate.js';
 import { SYSTEMS } from './galaxy.js';
 import { siteFixtureMesh } from './marchSiteFixtures.js';
@@ -6726,7 +6726,7 @@ export class SpaceRenderer {
             depthWrite: false,
             toneMapped: false,
         });
-        this.bloomCompositeMaterial = createPixelResolveMaterial();
+        this.bloomCompositeMaterial = createPixelResolveMaterial({shadowBloom:true});
         this.bloomCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
         this.bloomQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.bloomCompositeMaterial);
         this.bloomQuad.frustumCulled = false;
@@ -7209,9 +7209,10 @@ export class SpaceRenderer {
                 this.updateAsteroidInstances(refresh ? undefined : this.viewFrustum);
             }
         }
+        let lensVisible = false;
         if (this.blackHole?.visible) {
             this.sunLight.position.copy(this.blackHole.position).sub(cam).normalize();
-            updateBlackHole(this);
+            lensVisible = updateBlackHole(this);
         }
         const ringNearby = !this.isIOS && this.ringVolumeEnabled && this.locationMeshes.get('azure')?.visible
             && this.viewFrustum.intersectsSphere(this.ringVolume.bounds);
@@ -7279,6 +7280,7 @@ export class SpaceRenderer {
         // Pass 4: composite scene + bloom to the screen. With bloom off the
         // strength is zeroed, so the pass is a plain tone-mapped copy.
         bindPixelResolve(this.bloomCompositeMaterial,sceneTexture,this.bloomSceneTarget,this.camera,this.renderer.toneMappingExposure);
+        bindBlackHoleShadow(this.bloomCompositeMaterial.uniforms,this.camera,lensVisible && this.blackHole);
         this.bloomCompositeMaterial.uniforms.tBloom.value = this.bloomBlurTargets[0].texture;
         this.bloomCompositeMaterial.uniforms.uStrength.value = bloomOn ? 0.6 : 0;
         this.bloomQuad.material = this.bloomCompositeMaterial;
@@ -7475,8 +7477,14 @@ export class SpaceRenderer {
         this.stationColliders?.clear();
         this.stationDockObstacles?.clear();
         this.stationWarmupTarget?.dispose();
-        this.blackHoleSky?.target.dispose();
-        this.blackHole?.material.uniforms.grain.value.dispose();
+        if(this.blackHoleSky){
+            for(const layer of this.blackHoleSky.scene.children){
+                layer.material.dispose();
+                if(layer.isPoints)layer.geometry.dispose();
+            }
+            this.blackHoleSky.target.dispose();
+        }
+        this.blackHole?.material.uniforms.paint.value.dispose();
         this.pixelSceneTarget?.dispose();this.pixelResolveMaterial?.dispose();this.pixelQuad?.geometry.dispose();
         this.bloomSceneTarget?.dispose();
         this.ringVolumeTarget?.dispose();

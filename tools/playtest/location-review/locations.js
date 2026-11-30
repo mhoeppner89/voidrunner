@@ -1,7 +1,7 @@
 import {makeCamera} from './acheron.js';
 
 export const locations=[{
-    name:'Acheron black hole',site:'acheron-horizon',captureDirectory:'black-hole',scenario:'free-flight',makeCamera,
+    name:'Acheron black hole',site:'acheron-horizon',captureDirectory:'black-hole',captureStages:['before','first-review','after'],scenario:'free-flight',makeCamera,
     paths:{
         'Far system view':['far','far'], 'Orbit from face-on to edge-on':['orbit','orbit'],
         'Close pass by the disk plane':['pass','pass'], 'Arena opening':['arena','arena'],

@@ -20,8 +20,9 @@ try {
             }
         }
         const page = await ctx.newPage();
-        page.on('pageerror', e => console.error(e));
-        page.on('console', m => {if(m.type()==='error') console.error(m.text().slice(0,1800));});
+        const errors=[];
+        page.on('pageerror', e => { errors.push(e.message);console.error(e); });
+        page.on('console', m => {if(m.type()==='error'){ const message=m.text();console.error(message.slice(0,1800));if(/shader|WebGLProgram/i.test(message))errors.push(message); }});
         await page.addInitScript(()=>{localStorage.setItem('__VOID_PRIVATEER_PROBE_LANG__','en');let seed=4242;
             const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
             const now=Date.now;
@@ -55,5 +56,6 @@ try {
             if(phase==='before'&&career)await shot(true);
         }
         await ctx.close();
+        if(errors.length)throw Error(errors.join('\n'));
     }
 } finally { await browser.close(); }

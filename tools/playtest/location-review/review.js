@@ -6,12 +6,12 @@ function choices(select,entries) {
     select.replaceChildren(...entries.map(([value,label])=>new Option(label,value)));
 }
 function compare(){
-    $('pair').replaceChildren(...['before','after'].map(tag=>{
+    $('pair').replaceChildren(...(selected.captureStages??['before','after']).map(tag=>{
         const figure=document.createElement('figure'),caption=document.createElement('figcaption');
         const image=new Image();image.alt=selected.name+' '+tag+', '+$('capture').selectedOptions[0].text;
         image.onerror=()=>{image.replaceWith('Capture unavailable in this checkout');};
         image.src='/output/'+(selected.captureDirectory??selected.site)+'/'+tag+'/'+$('capture').value+'.png';
-        caption.textContent=tag==='before'?'Before':'After';figure.append(caption,image);return figure;
+        caption.textContent=tag==='before'?'Original':tag==='first-review'?'First review':'Current';figure.append(caption,image);return figure;
     }));
 }
 function stop(){cancelAnimationFrame(animation);previous=0;$('pause').disabled=true;}
