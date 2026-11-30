@@ -22,7 +22,8 @@ let sessionStarting;
 let gameSessionModulePromise;
 let multiplayer;
 let multiplayerLoading;
-let cachedSave = loadGame();
+let retiredCareer = false;
+let cachedSave = loadGame(() => { retiredCareer = true; });
 const loadGameSession = () => {
     gameSessionModulePromise ??= import('./game/game.js');
     return gameSessionModulePromise;
@@ -57,6 +58,10 @@ const showTitleScreen = () => {
     // combat, or dock feedback onto the title screen or into the next sortie.
     ui.clearStatusMessages();
     ui.showTitle(Boolean(cachedSave), titleSave());
+    if (retiredCareer) {
+        retiredCareer = false;
+        ui.showNewCareerConfirmation(t('The frontier has changed. Your old career has ended. Start a new one.'));
+    }
 };
 const devPreviewParams = new URLSearchParams(location.search);
 const startupProbe = devPreviewParams.has('startup-probe');

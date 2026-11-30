@@ -8,7 +8,7 @@ import {getEffectiveShipStats} from '../../src/game/shipStats.js';
 import {cargoMass} from '../../src/game/economy.js';
 import {createEnemyLoadout} from '../../src/game/enemyLoadouts.js';
 import {equipCareerItems,makeCareerWreck,combatWreckNode,recoverWreckEntry,CAPTURE_SURVIVAL_MULTIPLIER} from '../../src/game/careerLoot.js';
-const make=()=>createNewSave(714,{tutorial:false});
+const make=()=>{const save=createNewSave(714,{tutorial:false});save.player.credits=500000;return save;};
 const ids=p=>Object.keys(p.inventory.items).sort();
 test('all hulls expose four physical mount types without size restrictions',()=>{
  for(const spec of Object.values(HULL_HARDPOINTS)){
@@ -123,11 +123,11 @@ test('inventory recovery cannot reach through a blocked salvage line',()=>{
  s.tmpP3=s.tmpP4={fromArray(){return this;}};s.lineBlocked=()=>true;
  const entry=w.contents.find(e=>e.item);assert.equal(recoverWreckEntry(s,w.id,entry.id).code,'BEAM OBSTRUCTED');assert.ok(w.contents.includes(entry));
 });
-test('old saves receive one untouched inventory-migration backup',async()=>{
+test('loading a retired career preserves the original slot without importing its inventory',async()=>{
  const {loadGame,SAVE_KEY,INVENTORY_MIGRATION_BACKUP_KEY}=await import('../../src/game/save.js');
  const previous=globalThis.window,store=new Map(),old=make();old.version=19;delete old.player.inventory;
  const original=JSON.stringify(old);store.set(SAVE_KEY,original);globalThis.window={localStorage:{getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)}};
- try{assert.ok(loadGame());assert.equal(store.get(INVENTORY_MIGRATION_BACKUP_KEY),original);store.set(SAVE_KEY,JSON.stringify({...old,player:{...old.player,credits:1}}));loadGame();assert.equal(store.get(INVENTORY_MIGRATION_BACKUP_KEY),original);}finally{if(previous===undefined)delete globalThis.window;else globalThis.window=previous;}
+ try{assert.equal(loadGame(),undefined);assert.equal(store.get(SAVE_KEY),original);assert.equal(store.has(INVENTORY_MIGRATION_BACKUP_KEY),false);}finally{if(previous===undefined)delete globalThis.window;else globalThis.window=previous;}
 });
 
 test('multiple launchers spend one energy charge per canister and cannot overdraw the capacitor',async()=>{
