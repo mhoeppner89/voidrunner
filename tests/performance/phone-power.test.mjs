@@ -7,6 +7,7 @@ const {GameSession}=await import('../../src/game/game.js');
 const {SpaceRenderer,isAppleTouchDevice,renderBaseWidth,sceneQualityForDevice,IOS_INITIAL_SCALE}=await import('../../src/game/render.js');
 const {FrameBudget,flightFrameRate}=await import('../../src/game/frameBudget.js');
 const {createRingVolume}=await import('../../src/game/ringVolume.js');
+const {createPixelResolveMaterial}=await import('../../src/game/pixelResolve.js');
 const {AudioManager}=await import('../../src/game/audio.js');
 const {ShipEngineAudio}=await import('../../src/game/audioEngine.js');
 const {createNewSave,hydrateSave}=await import('../../src/game/save.js');
@@ -166,7 +167,7 @@ test('ring bounds reject offscreen ray marching and keep overhead and inside-rin
     r.ringVolume=volume;r.ringVolumeEnabled=true;r.hyperdriveFxRoot={visible:false};r.bloomCamera=new THREE.Camera();
     r.bloomSceneTarget={width:100,height:50,texture:{},depthTexture:{}};r.bloomBlurTargets=[{texture:{}},{texture:{}}];
     const material=()=>({uniforms:{uResolution:{value:new THREE.Vector2()},uDirection:{value:new THREE.Vector2()},tDiffuse:{},uExposure:{},tScene:{},tDepth:{},uNearFar:{value:new THREE.Vector2()},tBloom:{},uStrength:{}}});
-    r.bloomCompositeMaterial=material();r.bloomBrightMaterial=material();r.bloomBlurMaterial=material();r.bloomQuad={};
+    r.bloomCompositeMaterial=createPixelResolveMaterial({shadowBloom:true});r.bloomBrightMaterial=material();r.bloomBlurMaterial=material();r.bloomQuad={};
     r.qualityMode='high';let calls=0;r.renderer={toneMappingExposure:1,setRenderTarget(){},render(){calls++;}};
     r.ringParticles={update(){return false;}};
     r.camera.lookAt(0,0,2000);r.render();assert.equal(calls,5,'scene, three bloom passes and composite only');
