@@ -64,6 +64,7 @@ export const ArenaStagingMethods = {
         }
         // Activate the field first: planning needs its obstacle grid for
         // line-of-sight checks.
+        if (this.arena && site.stage === 'mines') this.minefield=null;
         if (site.instanceId) {
             player.position = [...LOCATIONS[site.instanceId].position];
             this.updateActiveInstance?.(true);
@@ -195,6 +196,15 @@ export const ArenaStagingMethods = {
         const add = (point, ...rest) => { if (point) entries.push(entry(point, ...rest)); };
         const center = site.instanceId ? new THREE.Vector3(...LOCATIONS[site.instanceId].position) : new THREE.Vector3();
         switch (site.stage) {
+        case 'mines': {
+            position.copy(center);position.z+=790;
+            const relative=(x,y,z)=>center.clone().add(new THREE.Vector3(x,y,z));
+            add(relative(0,0,-300),'ahead','Contact in the north sweep.');
+            add(relative(70,55,-410),'ahead','Second contact between the green lights.');
+            add(relative(-800,25,0),'flank','Contact entering the cross lane.',false);
+            add(relative(630,340,65),'above','Contact diving over the pickets.',false);
+            break;
+        }
         case 'horizon': {
             // Face the black hole: the disk is the brightest thing in the sky
             // and the opening contacts come straight out of it.

@@ -3,6 +3,7 @@ import {planRoute,systemHops,SYSTEMS} from './galaxy.js';
 import { combatFitScore } from './combatFitScore.js';
 import { defaultLoadoutFor, loadoutFor } from './outfitting.js';
 import {careerCombatHull} from './careerDanger.js';
+import {PICKET_LOCKER,picketLocker,picketClaim} from './locations/minefieldSalvage.js';
 import { createMissionOfferRefresher } from './missionOfferRefresh.js';
 import { COMMODITIES, DOCK_LOCATION_IDS, GUILD_RANK_NAMES, LOCATIONS, MISSION_LOCATION_IDS, commodityIds, routeDistanceBetween } from './data.js';
 import { generateWreckNodes, miningClaimCandidates, miningClaimName } from './missionWorldData.js';
@@ -232,6 +233,7 @@ export const missionBriefing = (mission) => {
         return t('{quantity} units of {commodity} that the manifest cannot show. Collect the sealed crate, run dark, and deliver to {station}. A patrol that resolves you seizes the crate and fines you — stay off the cordon.', { quantity: mission.quantity, commodity: t(COMMODITIES[mission.commodity]?.name ?? mission.commodity), station: LOCATIONS[mission.destination]?.name ?? mission.destination });
     if (mission.kind === 'mining')
         return t('{station} holds the papers on the {claim} in the Shattered Crown. Cut the whole seam — {quantity} units — and deliver it back. No deadline: the claim is yours until it runs dry. Bought ore won\'t clear the manifest.', { station: LOCATIONS[mission.origin]?.name ?? mission.origin, claim: t(mission.claimName), quantity: mission.quantity });
+    if(mission.targetNodeId===PICKET_LOCKER)return t(mission.briefing);
     if (mission.kind === 'salvage')
         return t('Recover {quantity} units of {commodity} from {wreck} in the Mourning Line and bring them back to {station}. Only components cut from that deposit count; market cargo cannot clear the claim.', { quantity: mission.quantity, commodity: t(COMMODITIES[mission.commodity]?.name ?? mission.commodity), wreck: mission.targetName, station: LOCATIONS[mission.origin]?.name ?? mission.origin });
     if (mission.kind === 'delivery')
@@ -257,6 +259,7 @@ function boardWrecks(world) {
 }
 const remainingWreckCargo = (world, node) => Math.max(0,world.depletedWrecks[node.id] ?? node.remaining);
 function wreckNodeForSave(save, id) {
+    if(id===PICKET_LOCKER)return picketLocker(save.world);
     const node = boardWrecks(save.world).find(node => node.id === id);
     return node && {...node, remaining:remainingWreckCargo(save.world,node)};
 }
@@ -563,6 +566,10 @@ export const generateMissionOffers = (locationId, save, count = 7, cycle = Math.
                 : t('Carry a {cargo} to {station}. The case occupies {mass} cargo mass and the client values punctuality above discretion.', { cargo: t(cargoLabel), station: LOCATIONS[destination].name, mass: quantity.toFixed(1) }),
             ...(complication ? { complication } : {}),
         });
+    }
+    if(locationId==='oath-quay' || locationId==='wardline-wardline-garrison'){
+        const claim=picketClaim(save,locationId,cycle);
+        if(claim)offers.push(claim);
     }
     // Keep the existing ordinary board intact and add one concrete Salvage
     // Union recovery slot on Helios boards. The target is a real Mourning Line

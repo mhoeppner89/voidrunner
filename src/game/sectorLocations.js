@@ -142,6 +142,20 @@ for (const system of integrated) {
     }
 }
 
+// The old picket line lies outside Brindle's civilian handoff.
+SECTOR_LOCATIONS['wardline-minefield'] = {
+    id:'wardline-minefield', systemId:'wardline', kind:'field', faction:'concord',
+    name:'Wardline Minefield',shortName:'WARDLINE MINES',position:[-96200,24600,116200],
+    radius:2450,accent:'#8ab8a6',secondary:'#645b4e',
+    description:'Picket hulks mark the Concord–League front of the last war. Green lamps mark two swept lanes. The tethers outside them still drift back into line.',
+};
+SECTOR_LOCATIONS['wardline:picket-recorder'] = {
+    id:'wardline:picket-recorder',systemId:'wardline',kind:'waypoint',faction:'concord',
+    anchorId:'wardline-minefield',name:'Picket Nine',shortName:'PICKET NINE',
+    position:SECTOR_LOCATIONS['wardline-minefield'].position.map((v,i)=>v+[455,96,-573][i]),radius:12,
+    description:'The recorder locker sits beneath the broken bridge of Picket Nine.',
+};
+
 const enabled = new Set([...Object.keys(MARCH_SYSTEMS), ...Object.keys(SECTOR_SYSTEMS),
     'meridian','acheron','pale-ring','redwake']);
 export const CAREER_ROUTES = MODEL_ROUTES.filter(r => r.endpointLocationIds ||

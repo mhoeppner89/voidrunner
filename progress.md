@@ -2454,3 +2454,7 @@ Pale Rings ice and band review
 - Verified ten matched views against 6b762a74 and exercised all eight review paths. The two extra positions show the berg face and a crossing through the fragment group. See output/pale-rings/comparison.jpg.
 - All 1,976 tests passed. Cold first flight downloaded 13,749,397 bytes of the 18 MB budget.
 - In alternating SwiftShader runs, median completed frames from 6b762a74 to this revision measured 24.7 to 25.7 ms at the desktop opening and 29.6 to 29.9 ms inside. The Pixel 7 landscape profile measured 24.8 to 25.3 ms at the opening and 24.9 to 25.2 ms inside.
+
+Wardline Minefield prototype
+- The two beacon-marked sweeps cross between 240 proximity mines, three broken pickets and the level 23 entry lanes. Career depletion recovers after two to four-and-a-half hours spent away from the field.
+- Review paths and capture tooling live in tools/playtest/location-review. The block-out images and verification logs are under output/minefield. The hulls, signals and sounds await visual review.

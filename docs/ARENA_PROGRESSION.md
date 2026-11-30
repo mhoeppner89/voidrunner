@@ -73,7 +73,7 @@ The arrows mark authored arrivals. N, V and A stand for novice, veteran and ace.
 | 20 | Heavy metal | pale-rings | Victoria A (2) + Bellona V + Bellona V → Bellona A (2) + Bellona V + Victoria V → Victoria A (2) + Bellona A (2) + Bellona V | Clear |
 | 21 | Picket | mourning-battleship | Bellona A (2) + Mercury V + Loki V + Victoria V → Tacita V + Artemis V + Bellona V → Victoria A (2) + Bellona V + Mercury V + Tyr V | Clear |
 | 22 | Reserves | redwake-belt | Victoria A (2) + Artemis V + Bellona V + Bellona V → Mercury A (1) + Bellona V + Victoria V → Artemis A (2) + Victoria V + Bellona V + Mercury V | Clear |
-| 23 | Ace screen | verge-lanes | Bellona A (2) + Victoria V + Bellona V + Artemis V → Mercury A (1) + Bellona V + Artemis V + Bellona A → Victoria A (2) + Bellona A (2) + Bellona V + Mercury V | Clear |
+| 23 | Ace screen | wardline-minefield | Bellona A (2) + Victoria V + Bellona V + Artemis V → Mercury A (1) + Bellona V + Artemis V + Bellona A → Victoria A (2) + Bellona A (2) + Bellona V + Mercury V | Clear |
 | 24 | Elite guard | mourning-center | Artemis A (2) + Bellona A (2) + Bellona V + Victoria V → Victoria A (2) + Mercury A (1) + Bellona V + Bellona V → Artemis A (2) + Victoria V + Bellona V + Mercury V | Clear |
 | 25 | The line | shardbelt-rim | Concord frigate A + Victoria A (2) + Victoria A (2) + Bellona V (2) + Victoria V (2) → Mercury A + Mercury A → Bellona A (2) + Victoria A (2) | Destroy frigate |
 

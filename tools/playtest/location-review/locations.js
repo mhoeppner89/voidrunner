@@ -1,3 +1,4 @@
+import {makeCamera as mineCamera,paths as minePaths} from './minefield.js';
 import {makeCamera as paleRingsCamera,paths as paleRingsPaths} from './pale-rings.js';
 import {makeCamera as acheronCamera} from './acheron.js';
 
@@ -19,4 +20,9 @@ export const locations=[{
         'System view':'far','Face-on':'face','45° above the disk':'inclined','Edge-on':'edge',
         'Close pass':'pass','Arena opening':'arena',
     },
+},{
+    name:'Wardline Minefield',site:'wardline-minefield',captureDirectory:'minefield',
+    scenario:'free-flight',comparison:[['blockout','Prototype']],makeCamera:mineCamera,paths:minePaths,
+    simulationPaths:['Chain reaction','Lure pursuit'],
+    captures:{'Approach':'approach','Lane run':'lane','Chain reaction':'chain','Lure pursuit':'lure','Field chart':'layout'},
 }];

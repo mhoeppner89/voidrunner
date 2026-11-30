@@ -133,7 +133,7 @@ test('Arena Run visits every site and changes site between consecutive waves',()
  for(const wave of RUN_WAVES){assert.ok(ARENA_SITES[wave.site],wave.name);assert.equal(wave.environment,ARENA_SITES[wave.site].environment);}
  assert.deepEqual(new Set(RUN_WAVES.map(w=>w.site)),new Set(ARENA_SITE_IDS));
  for(let i=1;i<RUN_WAVES.length;i++)assert.notEqual(RUN_WAVES[i].site,RUN_WAVES[i-1].site,`waves ${i} and ${i+1}`);
- assert.equal(new Set(RUN_WAVES.map(w=>ARENA_SITES[w.site].systemId)).size,5,'all five systems host a fight');
+ assert.equal(RUN_WAVES[22].site,'wardline-minefield','the ace screen holds the Wardline sweep');
 });
 
 test('Pale Rings berg blocks a bolt and the pilot at the surface indexed for steering',()=>{

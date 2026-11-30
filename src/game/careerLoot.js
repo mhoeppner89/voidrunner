@@ -208,7 +208,7 @@ function transferWreckEntry(session,wreck,entryId,bulk){
  const rank=entry.kind==='equipment'?rarityRank(entry.item?.rarity):0;
  if(rank>=2){session.audio?.play?.('reward',[.55,.8,1][rank-2]);session.setOwnMonitorStatus?.(`+${t(EQUIPMENT_RARITIES[entry.item.rarity].name).toUpperCase()}`,rank>=3?4200:3000);session.lootStatusUntil=session.save.world.time+3;}
  session.recordExtractionProgress?.('salvage',result.amount??1);
- if(entry.kind==='cargo' && entry.sourceNodeId && entry.sourceClaimId && entry.commodity===session.wreckNodes.find(n=>n.id===entry.sourceNodeId)?.salvage)
+ if(entry.kind==='cargo' && entry.sourceNodeId && entry.sourceClaimId && entry.commodity===(session.wreckNodes.find(n=>n.id===entry.sourceNodeId)?.salvage ?? session.activeSalvageClaim?.(entry.sourceNodeId)?.commodity))
   session.recordClaimSalvage?.(entry.sourceNodeId,result.amount??1,entry.sourceClaimId);
  if(entry.kind!=='cargo'||entry.quantity<=0)wreck.contents.splice(index,1);
  node.lootRarity=highestLootRarity(wreck.contents);

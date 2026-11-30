@@ -112,6 +112,7 @@ const CORE_ASSETS = [
   './src/game/sectorLayouts.js',
   './src/game/sectorLocations.js',
   './src/game/meridianCore.js',
+  './src/game/locations/minefieldSalvage.js',
   './src/game/acheronReach.js',
   './src/game/paleSurvey.js',
   './src/game/redwakeExpanse.js',

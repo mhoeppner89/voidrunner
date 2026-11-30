@@ -37,6 +37,7 @@ import {createFlareFx} from './flareFx.js';
 import {FLARE_LIFE} from './countermeasures.js';
 import * as THREE from 'three';
 import {getPaleBergMeshes} from './paleIceGeometry.js';
+import {createMinefieldArt} from './locations/minefieldArt.js';
 import {createPaleRing,paleBergMaterial} from './paleRingScenery.js';
 import { createRingVolume } from './ringVolume.js';
 import { createRingParticles } from './ringParticles.js';
@@ -1574,6 +1575,7 @@ export class SpaceRenderer {
         else if (location.kind === 'jump-point') {
             if (!location.discoveryRouteId) group.add(this.createJumpPointVisual(id, location, accent, secondary, rng));
         }
+        else if(id==='wardline-minefield')this.minefieldArt=createMinefieldArt(group,this.touchDevice);
         else if (location.kind === 'field' || location.kind === 'rings') {
             this.createRegionalAsteroidField(group, id, location, accent, secondary);
         }
@@ -5569,6 +5571,7 @@ export class SpaceRenderer {
         this.setActiveInstance(undefined);
     }
     retireSystemLocations(systemId) {
+        if(systemId==='wardline')this.minefieldArt=undefined;
         if(systemId==='pale-ring'){this.paleRing=undefined;this.paleDrifters=undefined;}
         const retired = new Set();
         for (const [id, root] of this.locationMeshes) {
@@ -7228,6 +7231,7 @@ export class SpaceRenderer {
         // Keep the atmosphere shells' camera-distance uniform fresh so the
         // near-field dome fade tracks the pilot's altitude.
         const cam = this.camera.position;
+        if(this.minefieldArt)this.minefieldArt.clock.value=this.skyTime;
         if(this.paleRing?.parent.visible) {
             const quality=this.isIOS && this.qualityMode==='high' ? 'low' : this.qualityMode;
             this.paleRing.userData.update(cam,this.skyTime,quality,this.lastQualityScale);
