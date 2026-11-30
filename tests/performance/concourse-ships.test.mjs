@@ -9,6 +9,14 @@ import {readFile} from 'node:fs/promises';
 
 const plateIds = [...new Set(DOCK_LOCATION_IDS.map(dockArtId))].sort();
 
+test('story concourses remain exclusive and neighbouring exchange docks use distinct plates',()=>{
+ for(const story of ['helix','rook','vesper','azure','cairn']){
+  assert.deepEqual(DOCK_LOCATION_IDS.filter(id=>dockArtId(id)===story),[story]);
+ }
+ const crosswind=['march-crosswind-exchange','march-lantern-promenade','turntable-mooring'];
+ assert.equal(new Set(crosswind.map(dockArtId)).size,crosswind.length);
+});
+
 test('landing settles into the hover pose without crossing the pad; departure climbs and clears the frame',()=>{
  const idle=concoursePose('idle',0,0),landed=concoursePose('landing',1);
  for(const key of ['x','y','z','yaw','pitch','roll','scale'])assert.ok(Math.abs(landed[key]-idle[key])<1e-12,key);
