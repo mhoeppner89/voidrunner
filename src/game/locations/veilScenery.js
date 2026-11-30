@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {createFlightEffectMaterial} from '../flightDepth.js';
-import {center, radius, eyeRadius, lanes, sheets, arcPhase, localRadius} from './veil.js';
+import {center, radius, eyeRadius, lanes, sheets, halfHeight, localRadius} from './veil.js';
 
 // Bake turbulent bands onto one panoramic impostor. Flight shades each pixel
 // with one texture lookup regardless of the path length through the pocket.
@@ -85,21 +85,53 @@ export function createVeil(phone) {
         dust.position.set(lane.x,lane.y,lane.z);dust.scale.set(lane.rx,lane.ry,lane.rz);root.add(dust);
     }
     const arcs=sheets.map(sheet=>{
-        const a=new T.Vector3(...sheet.a),b=new T.Vector3(...sheet.b),points=[];
-        for(let i=0;i<=16;i++){
-            const t=i/16,envelope=Math.sin(Math.PI*t),p=a.clone().lerp(b,t);
-            p.y+=envelope*15*Math.sin(i*2.7);p.z+=envelope*11*Math.sin(i*1.9);points.push(p);
+        const points=[];
+        for(const span of sheet.spans){
+            const a=new T.Vector3(...span.a),b=new T.Vector3(...span.b);
+            for(let i=points.length?1:0;i<=12;i++){
+                const t=i/12,envelope=Math.sin(Math.PI*t),p=a.clone().lerp(b,t);
+                p.y+=envelope*13*Math.sin(i*2.7);p.z+=envelope*8*Math.sin(i*1.9);points.push(p);
+            }
         }
         const m=new T.MeshBasicMaterial({color:0x94d9ff,transparent:true,depthWrite:false,fog:false});
-        const strand=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(points),32,2.4,4,false),m);root.add(strand);
-        for(const p of [a,b]){
-            const node=new T.Mesh(new T.IcosahedronGeometry(10,0),m);node.position.copy(p);root.add(node);
+        root.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(points),40,2.4,4,false),m));
+        const curtain=new T.MeshBasicMaterial({color:0x538bed,transparent:true,depthWrite:false,side:T.DoubleSide});
+        curtain.forceSinglePass=true;
+        const vertices=[];
+        for(const span of sheet.spans){
+            const {a,b}=span;
+            for(const [p,sign] of [[a,1],[a,-1],[b,1],[b,1],[a,-1],[b,-1]])vertices.push(p[0],p[1]+sign*halfHeight,p[2]);
         }
-        return m;
+        const face=new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(vertices,3));
+        root.add(new T.Mesh(face,curtain));
+        const nodeGeo=new T.IcosahedronGeometry(9,0);
+        for(const p of sheet.points){
+            const node=new T.Mesh(nodeGeo,m);node.position.fromArray(p);root.add(node);
+        }
+        // A unit-length zigzag is oriented and stretched to the actual hit.
+        const bolt=[],indices=[];
+        for(let i=0;i<10;i++){
+            const kink=i!==0 && i!==9;
+            for(let j=0;j<4;j++){
+                const angle=j*Math.PI/2;
+                bolt.push((kink?Math.sin(i*8)*5:0)+1.55*Math.cos(angle),i/9,
+                    (kink?Math.cos(i*5)*4:0)+1.55*Math.sin(angle));
+                if(i<9){
+                    const a=i*4+j,b=i*4+(j+1)%4;
+                    indices.push(a,a+4,b,b,a+4,b+4);
+                }
+            }
+        }
+        const boltGeo=new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(bolt,3));
+        boltGeo.setIndex(indices);
+        const link=new T.Mesh(boltGeo,new T.MeshBasicMaterial({color:0xc2f4ff,transparent:true,fog:false,depthWrite:false}));
+        link.frustumCulled=false;link.visible=false;root.add(link);
+        return {strand:m,curtain,link};
     });
+    const up=new T.Vector3(0,1,0),jump=new T.Vector3();
     root.traverse(o=>{o.raycast=()=>{};});
     const fogColor=new T.Color(0x282640),base=new T.Color();
-    root.userData.update=(cam,time,fog,style)=>{
+    root.userData.update=(cam,time,fog,style,states)=>{
         const r=localRadius(cam);
         root.visible=r<35000;
         const gas=Math.min(1,Math.max(0,(radius-r)/220),Math.max(0,(r-eyeRadius)/110));
@@ -111,8 +143,19 @@ export function createVeil(phone) {
         material.uniforms.outside.value=r<radius?0:1;
         material.uniforms.cover.value=.45+.51*Math.min(1,Math.max(0,(r-eyeRadius*.65)/220));
         for(let i=0;i<arcs.length;i++){
-            const phase=arcPhase(time,sheets[i]);
-            arcs[i].opacity=phase>=10 && phase<10.35?1:phase>=8 && phase<10?.15+.38*(phase-8):.075;
+            const state=states?.[i],arc=arcs[i],flash=time<(state?.flashUntil??0);
+            const warning=state?.warningUntil?Math.max(0,1-(state.warningUntil-time)/2):0;
+            const charge=state?.charge??sheets[i].initial;
+            arc.strand.opacity=flash?1:.08+.34*charge+.55*warning;
+            arc.curtain.opacity=flash?.24:.012+.028*charge+.13*warning;
+            arc.link.visible=flash && state.linked;
+            if(arc.link.visible){
+                arc.link.position.fromArray(state.source);
+                jump.fromArray(state.hit).sub(arc.link.position);
+                arc.link.scale.set(1,jump.length(),1);
+                arc.link.quaternion.setFromUnitVectors(up,jump.normalize());
+                arc.link.material.opacity=Math.min(1,(state.flashUntil-time)*4);
+            }
         }
         for(const sprite of billows){
             const p=sprite.position;

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {veilCoverAvailable} from './locations/veil.js';
 import {planCoverBreak} from './combatTactics.js';
 import {SHIPS} from './data.js';
 import {SHIELD_RECHARGE_RATE} from './combatResources.js';
@@ -26,7 +27,7 @@ export function planShieldRecovery(session,ship,plan,target,now,distance){
   }
  }
  const critical=ship.shield<ship.maxShield*(novice?.35:ace?.2:.25)*(timid?1.4:aggressive?.75:1);
- const hasCover=session.activeInstanceId || session.coverSections?.length;
+ const hasCover=session.activeInstanceId || session.coverSections?.length || veilCoverAvailable(session,ship);
  const inField=hasCover && now>=(ship.nextCoverBreak??0);
  const underFire=inField && ship.shieldDelay>0 && ship.shield<ship.maxShield*.6;
  const finishable=target&&target.shield<1&&target.hull<=(target.maxHull??hull?.hull??0)*.4&&ship.hull>ship.maxHull*.4;

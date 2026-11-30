@@ -58,6 +58,7 @@ export const ArenaStagingMethods = {
     stageArenaSite(siteId, flyIn = true) {
         this.clearCombatDebris?.();
         const site = arenaSite(siteId), player = this.save.player;
+        if(site.stage==='veil')this.veilArcHits=0;
         if (player.systemId !== site.systemId || this.renderer?.systemId !== site.systemId) {
             player.systemId = site.systemId;
             this.renderer?.setSystem?.(site.systemId);
@@ -200,8 +201,9 @@ export const ArenaStagingMethods = {
             const at=(x,y,z)=>center.clone().add(new THREE.Vector3(x,y,z));
             position.copy(at(40,35,910));
             add(at(-80,35,-695),'ahead','Contact beyond the research beacon.');
-            add(at(140,-50,-740),'ahead','Contact approaching the eye.');
-            add(at(450,-40,95),'flank','Contact emerging from the dust.');
+            add(at(590,-50,-565),'ahead','Drive noise behind the eastern dust lane.');
+            add(at(-420,10,395),'flank','Contact emerging from the western dust lane.');
+            add(at(617,-30,-90),'flank','Drive noise behind the eastern dust lane.');
             break;
         }
         case 'horizon': {
@@ -329,6 +331,8 @@ export const ArenaStagingMethods = {
     // Entries beyond the authored ones: cover positions in fields, flanks in
     // open space, and a plain line ahead as the last resort everywhere.
     siteFillEntries(site, pose) {
+        // Both Veil reinforcement entries open into dust. Keep arrivals on those approaches.
+        if(site.stage==='veil')return [];
         const result = [], origin = pose.position, forward = pose.forward;
         const right = new THREE.Vector3().crossVectors(forward, UP);
         if (right.lengthSq() < 1e-6) right.set(1, 0, 0);

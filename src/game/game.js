@@ -27,7 +27,7 @@ import {OrdnanceMarkers} from './ordnanceMarkers.js';
 import {capitalHull,capitalMountPosition,capitalReadout,restoreHeimdallLasers} from './capitalHulls.js';
 import {carrierFighterDestroyed,updateCarrierDeparture,updateCarrierRecovery,updateTrafficLaunches} from './arenaBattle.js';
 import {FlareSalvo,FLARE_LIFE,COUNTERMEASURE_COOLDOWN,updateCountermeasures} from './countermeasures.js';
-import {inGas, dustBlocks, radarLimit, advanceVeil, avoidVeilArc, center as veilCenter, veilTraffic} from './locations/veil.js';
+import {inGas, dustBlocks, radarLimit, advanceVeil, avoidVeilArc, holdVeilFire, veilGunFired, center as veilCenter, veilTraffic} from './locations/veil.js';
 import {advancePicketRotor,capitalRelation,fieldRackProgress,jammed,jammedRound,lockJammed,leavingScreen} from './picketField.js';
 import {TRAFFIC_HULLS,restorePicketMounts,restoreRookeryBays,FRIGATE_TRAFFIC,CORVETTE_TRAFFIC,patrolCapital,convoyVariant,raidCorvette,raidCarrier} from './corvetteMounts.js';
 import {CRUISER_GUN,equipCruiser,updateCruiserAttack,updateCruiserBatteries,damageCruiserMount,segmentCruiserMountHit,cruiserSubsystemExplosionScale} from './cruiserCombat.js';
@@ -4949,6 +4949,7 @@ export class GameSession {
         let nearest=obstacleHit?.t ?? 1;
         let victim,droneVictim;
         const owner=this.ships.find(x=>x.id===ownerId);
+        if(owner || ownerId==='player')veilGunFired(this,(owner??this.save.player).position,weapon.kind);
         const lance=weapon.id==='lance';
         if(ownerId!=='player') {
             const player=this.save.player;
@@ -5014,6 +5015,7 @@ export class GameSession {
         const shotVel=this.tmpP0.copy(direction).multiplyScalar(weapon.speed).add(this.tmpP3.fromArray(velocity));
         this.projStore.setVelV(slot,shotVel);
         const owner=ownerId==='player'?undefined:this.ships.find(s=>s.id===ownerId);
+        if(owner || ownerId==='player')veilGunFired(this,(owner??this.save.player).position,weapon.kind);
         // Legendary crit cadence counts each owner's shots of that weapon.
         let damage=weaponShotDamage(weapon),crit=false;
         if(weapon.critEvery>0){const counts=this.critShotCounts??={},key=mountId??ownerId;counts[key]=(counts[key]??0)+1;if(counts[key]%weapon.critEvery===0){damage*=weapon.critMultiplier??2;crit=true;}}
@@ -7434,6 +7436,7 @@ export class GameSession {
         this.renderer?.clearEffects?.();
     }
     clearTransientSpace() {
+        this.veilSheets=undefined;this.veilSampleAt=0;
         this.clearCombatDebris();
         if (this.pendingFlakBursts) this.pendingFlakBursts.length = 0;
         this.frigateTrafficReady=false;
@@ -10799,6 +10802,7 @@ export class GameSession {
             const fit=ship.combatFit, index=opportunity?.index??ship.combatWeaponIndex;
             const weapon=weaponForOutfit(fit.guns?.[fit.gunIndices?.[index]??index]);
             if (!weapon || this.save.world.time < fit.fireAt[index] || this.save.world.time<(ship.gunBurstPauseUntil??0)) return;
+            if(holdVeilFire(this,ship,weapon.kind))return;
             const anchor=SHIP_MOUNT_ANCHORS[fit.hullId]?.guns[fit.gunIndices?.[index]??index]??[0,0,-2.5];
             const start=new THREE.Vector3().fromArray(anchor).multiplyScalar(npcShipScaleForVariant(npcFlightVariant(ship))).applyQuaternion(new THREE.Quaternion().fromArray(ship.rotation)).add(vec(ship.position));
             const target=opportunity?.target??(ship.patrolMemoryActive?undefined:ship.targetId==='player'?this.save.player:this.ships.find(s=>s.id===ship.targetId&&s.hull>0));
@@ -10836,6 +10840,8 @@ export class GameSession {
         // direction — aces shoot where they aim. Jitter is seeded per ship.
         const aim = ship.pilot?.aim ?? 0.72;
         const tactics = combatProfile(ship);
+        const kind=tactics?.role==='gunship'?'gauss':'laser';
+        if(holdVeilFire(this,ship,kind))return;
         const aimDir=new THREE.Vector3();
         if(!npcShotDirection(ship,undefined,direction,aimDir,this.save.world.time))return;
         const hull = this.npcHullExtents(ship);
@@ -10850,7 +10856,7 @@ export class GameSession {
         this.renderer.spawnMuzzleFlash(position.x, position.y, position.z, ship.faction === 'pirates' ? 0xff4b39 : 0x75cfff);
         this.projectiles.push({
             id: `p-${++this.projectileCounter}`,
-            kind: tactics?.role === 'gunship' ? 'gauss' : 'laser',
+            kind,
             ownerId: ship.id,
             slot,
             damage: (tactics?.damage ?? ship.gunDamage)*WEAPON_DAMAGE_SCALE,
@@ -10859,6 +10865,7 @@ export class GameSession {
             faction: ship.faction,
             visualScale: ship.projectileVisualScale,
         });
+        veilGunFired(this,ship.position,kind);
         this.playWorldSound(this.projectiles[this.projectiles.length - 1].kind, ship.capitalClass ? 0.8 : 0.55, position.x, position.y, position.z);
         ship.emissionHeat = addEmissionHeat(ship.emissionHeat ?? 0, ship.capitalClass ? 180 : 90);
         // Fire rate scales with aim: aces keep the trigger down, novices wait.
@@ -14575,7 +14582,7 @@ export class GameSession {
             this.tmpShipAvoid.set(ex, ey, ez).multiplyScalar(urgency * (npc ? NPC_SHIP_AVOID_STEER : SHIP_AVOID_STEER) / length);
         }
         if(bestUrgency>0)return this.tmpShipAvoid;
-        if(this.save.player.systemId==='sidereal')return avoidVeilArc(this,position,velocity,this.tmpShipAvoid);
+        if(this.save.player.systemId==='sidereal')return avoidVeilArc(this,self,position,velocity,this.tmpShipAvoid);
     }
     getAvoidanceVector(position, desired, range, speed = 0) {
         let ax = 0;
@@ -14790,8 +14797,8 @@ export class GameSession {
             return innerHit;
         return Math.min(innerHit, outerHit);
     }
-    lineBlocked(start, end, ignoreId) {
-        if(this.save?.player?.systemId==='sidereal' && dustBlocks(start,end))return true;
+    lineBlocked(start, end, ignoreId, solidsOnly=false) {
+        if(!solidsOnly && this.save?.player?.systemId==='sidereal' && dustBlocks(start,end))return true;
         return this.firstObstacleHitInfo(start, end, ignoreId, true) !== undefined;
     }
     // The line-test entry point: returns the nearest obstacle hit's parameter
@@ -16161,7 +16168,7 @@ export class GameSession {
         return screen;
     }
     syncRender(dt, now) {
-        if(this.renderer.veil)this.renderer.veilTime=this.save.world.time;
+        if(this.renderer.veil){this.renderer.veilTime=this.save.world.time;this.renderer.veilSheets=this.veilSheets;}
         if(this.renderer.coverVisuals?.size)this.renderer.syncCover(clamp(this.simAccumulator/SIM_STEP,0,1),dt);
         if (this.arena?.observer) {
             const focus = this.updateObserverFocus();

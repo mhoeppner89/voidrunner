@@ -21,7 +21,7 @@ export const locations=[{
         'Close pass':'pass','Arena opening':'arena',
     },
 },{
-    name:'The Veil',site:'the-veil',captureDirectory:'veil',comparison:[['blockout','Prototype']],
-    scenario:'free-flight',makeCamera:veilCamera,paths:veilPaths,
-    captures:{'Approach from outside':'approach','Entering the murk':'murk','Dust lane':'lane','Arc discharge':'arc','The eye':'eye','Layout':'layout'},
+    name:'The Veil',site:'the-veil',captureDirectory:'veil',comparison:[['blockout','First block-out'],['blockout-2','Reactive sheets']],
+    scenario:'free-flight',makeCamera:veilCamera,paths:veilPaths,pathSeconds:{'Arc discharge':2.35},
+    captures:{'Approach from outside':'approach','Entering the murk':'murk','Dust lane ambush':'lane','Arc discharge':'arc','The eye':'eye','Layout':'layout'},
 }];

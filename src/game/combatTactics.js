@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import {combatPatienceExpired,combatTargetEligible} from './combatTargeting.js';
 import {corridorClear, planCombatRoute, requestFieldRoadmap} from './fieldRoadmap.js';
 import {steerFlightTurn, integrateFlightVelocity} from './flightDynamics.js';
+import {veilCoverAvailable,veilCoverDirection,lanes} from './locations/veil.js';
 import {wingOrderGate} from './wingOrders.js';
 
 // Hull roles govern engagement geometry and weapons; pilot skill governs execution.
@@ -178,7 +179,7 @@ function beginCoverSearch(session, ship, start, attacker, motion, budget, threat
     search.field = session.activeInstanceId;
     search.budget = budget;
     search.fastest = budget + .5;
-    search.index = -1;
+    search.index = veilCoverAvailable(session,ship) ? -1-lanes.length : -1;
     search.replan = replan;
     search.pending = true;
     search.ready = search.found = false;
@@ -191,7 +192,7 @@ function evaluateCoverHeading(session, ship, search) {
     const {start, attacker, motion} = search;
     const stats = ship.combatFit.stats, targetSpeed = motion.length();
     const i = search.index++;
-    const direction = i < 0 ? radial.fromArray(search.velocity).normalize() : directions[i];
+    const direction = i < -1 ? veilCoverDirection(start,-i-2,radial) : i < 0 ? radial.fromArray(search.velocity).normalize() : directions[i];
     if (!direction.lengthSq()) return;
     forecastStart(search, start);
     rolloutGoal.copy(start).addScaledVector(direction,ship.speed * search.budget);
@@ -289,7 +290,7 @@ function teammateCommitted(session, ship) {
 }
 
 export function planCoverBreak(session, ship, plan, now) {
-    if (!eligible(ship) || (!session.activeInstanceId && !session.coverSections?.length) || ship.fieldTactic?.kind || teammateCommitted(session, ship)) return;
+    if (!eligible(ship) || (!session.activeInstanceId && !session.coverSections?.length && !veilCoverAvailable(session,ship)) || ship.fieldTactic?.kind || teammateCommitted(session, ship)) return;
     const attacker = actorById(session, plan.threatId ?? ship.targetId);
     const motion = approach.set(0,0,0);
     if (attacker?.velocity) motion.fromArray(attacker.velocity);
