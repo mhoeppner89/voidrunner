@@ -200,7 +200,7 @@ export function createBlackHole(bearing = sunPositionForSystem('acheron'), touch
 
 // Keep the diffuse sky in RGB and star luminance in alpha. Only the baked
 // lens image has fewer stars; the ordinary sky keeps its full star field.
-function lensLayer(source) {
+export function createLensLayer(source,pointLimit=Infinity) {
     const layer=source.clone(false), material=source.material.clone();
     layer.material=material;
     material.blending=THREE.CustomBlending;
@@ -211,7 +211,7 @@ function lensLayer(source) {
     material.blendDstAlpha=THREE.OneFactor;
     if(source.isPoints){
         const {position,color}=source.geometry.attributes;
-        const count=Math.floor(position.count/2), rgba=new Float32Array(count*4);
+        const count=Math.min(pointLimit,Math.floor(position.count/2)), rgba=new Float32Array(count*4);
         for(let i=0;i<count;i++){
             rgba[i*4+3]=.2126*color.getX(i)+.7152*color.getY(i)+.0722*color.getZ(i);
         }
@@ -238,8 +238,8 @@ export function bindBlackHoleShadow(uniforms,camera,mesh) {
     uniforms.uViewSlopes.value.set(1/p[0],1/p[5],p[8],p[9]);
 }
 
-// A static cube of the actual seeded sky. Shared geometry and materials keep
-// the galaxy artwork, nebulae and star positions registered to flight. Only
+// A static cube of the actual seeded sky. Its galaxy texture, nebulae
+// and star positions stay registered to the ordinary flight sky. Only
 // sky layers participate, so ships cannot appear twice around the ring.
 export function updateBlackHole(flight) {
     const mesh = flight.blackHole;
@@ -252,7 +252,7 @@ export function updateBlackHole(flight) {
         const target = new THREE.WebGLCubeRenderTarget(flight.touchDevice?256:512, {depthBuffer:false});
         const scene = new THREE.Scene();
         for (const child of flight.skyRoot.children) {
-            if(child.renderOrder<=-10)scene.add(lensLayer(child));
+            if(child.renderOrder<=-10)scene.add(createLensLayer(child));
         }
         cache = flight.blackHoleSky = {target,scene,camera:new THREE.CubeCamera(1,1500000,target)};
         uniforms.sky.value = target.texture;

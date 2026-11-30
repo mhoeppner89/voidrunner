@@ -38,7 +38,7 @@ import {FLARE_LIFE} from './countermeasures.js';
 import * as THREE from 'three';
 import { createRingVolume } from './ringVolume.js';
 import { createRingParticles } from './ringParticles.js';
-import {createBlackHole,updateBlackHole,bindBlackHoleShadow} from './blackHole.js';
+import {createBlackHole,updateBlackHole,bindBlackHoleShadow,createLensLayer} from './blackHole.js';
 import {createJumpGateStructure} from './jumpGate.js';
 import { SYSTEMS } from './galaxy.js';
 import { siteFixtureMesh } from './marchSiteFixtures.js';
@@ -6805,6 +6805,10 @@ export class SpaceRenderer {
         // Retain the small representatives so their programs stay resident.
         root.position.set(1e9, 1e9, 1e9);
         createDriveLeak(root);
+        // The lens captures point-source brightness in vertex alpha. Compile
+        // that PointsMaterial variant before the first Acheron sky capture.
+        const stars=this.skyRoot?.children.find(child=>child.isPoints);
+        if(stars)root.add(createLensLayer(stars,1));
         this.prepareTrafficWarmup(root);
         for (const kind of ['laser', 'gauss', 'pdc', 'ripper', 'ion', 'mortar', 'missile']) {
             const launchers = kind === 'missile' ? ['seeker', 'swarm', 'torpedo','flak'] : [undefined];
