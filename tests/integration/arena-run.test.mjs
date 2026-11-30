@@ -496,7 +496,7 @@ test('new runs enter a frozen countdown directly, preserving throttle at every w
  s.startRunWave();
  assert.equal(r.phase,'combat');assert.equal(r.countdown,3);assert.equal(s.ships.length,0);
  const position=[...p.position];p.throttle=.83;s.updateSimulation(1,{});
- assert.equal(p.position[2]-position[2],1200);assert.equal(p.throttle,.83);assert.equal(r.countdown,2);assert.equal(s.ships.length,0);
+ assert.ok(Math.abs(p.position[2]-position[2]+1200*5/9)<1e-6,'one second of the countdown flies 5/9 of the approach');assert.equal(p.throttle,.83);assert.equal(r.countdown,2);assert.equal(s.ships.length,0);
  s.tickArenaRun(2);assert.equal(s.ships.length,1);finishArenaLevel(s);
  assert.equal(r.phase,'prepare');assert.equal(p.throttle,.83);
  const id=r.offers.find(x=>x!=='repair');s.arenaRunAction('reward',id);assert.equal(r.rewardChosen,false);
@@ -504,29 +504,32 @@ test('new runs enter a frozen countdown directly, preserving throttle at every w
  const saved=readArenaRun();const resumed=runSession();resumed.save=saved;resumed.setupRun();assert.equal(resumed.save.player.throttle,.83);
  resumed.startRunWave();assert.equal(resumed.save.player.throttle,.83);
 });
-test('solo deployment brakes into the checkpoint pose on fixed steps while the world is frozen',()=>{
+test('solo deployment flies in across the whole countdown and brakes into the checkpoint pose while the world is frozen',()=>{
  storage();
  const s=runSession(0);
  s.audio.play=()=>{};
  s.startRunWave();
- const p=s.save.player,clock=s.save.world.time,dt=1/60;
- const end=new THREE.Vector3(...p.position),rotation=[...p.rotation],velocity=[...p.velocity];
+ const p=s.save.player,clock=s.save.world.time,dt=1/60,steps=180;
+ const end=new THREE.Vector3(...s.save.arenaRun.checkpoint.position),rotation=[...p.rotation],velocity=[...p.velocity];
  const nose=new THREE.Vector3(0,0,-1).applyQuaternion(new THREE.Quaternion(...rotation));
- for(let i=0;i<60;i++)s.updateSimulation(dt,{});
+ // The first drawn frame already sits at the far end: no still second, no jump back.
+ assert.ok(new THREE.Vector3(...p.position).distanceTo(end.clone().addScaledVector(nose,-1200))<1e-8);
+ assert.deepEqual([...p.prevPosition],[...p.position]);
+ assert.ok(s.deploymentActive(),'hyperdrive shows from the first countdown frame');
  let last=Infinity;
- for(let step=1;step<=120;step++){
+ for(let step=1;step<=steps;step++){
   const before=[...p.position];
   s.updateSimulation(dt,{fire:true});
   assert.deepEqual([...p.prevPosition],before);
   const position=new THREE.Vector3(...p.position);
-  const expected=end.clone().addScaledVector(nose,-1200*(1-step/120)**3);
-  assert.ok(position.distanceTo(expected)<1e-8);
+  const expected=end.clone().addScaledVector(nose,-1200*(1-step/steps)**2);
+  assert.ok(position.distanceTo(expected)<1e-8,`step ${step}`);
   const travel=position.distanceTo(new THREE.Vector3(...before));
   assert.ok(travel>0&&travel<last);
   last=travel;
   assert.deepEqual(p.rotation,rotation);
   assert.equal(s.save.world.time,clock);
-  if(step===60){
+  if(step===90){
    writeArenaRun(s.save);
    const saved=readArenaRun();
    assert.deepEqual(saved.player.position,end.toArray());
@@ -534,7 +537,7 @@ test('solo deployment brakes into the checkpoint pose on fixed steps while the w
    resumed.save=saved;
    resumed.updateSimulation(dt,{});
    assert.ok(new THREE.Vector3(...resumed.save.player.position).distanceTo(
-    end.clone().addScaledVector(nose,-1200*(59/120)**3))<1e-8);
+    end.clone().addScaledVector(nose,-1200*(89/180)**2))<1e-8);
   }
  }
  assert.deepEqual(p.position,end.toArray());

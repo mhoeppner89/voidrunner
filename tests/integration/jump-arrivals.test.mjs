@@ -63,7 +63,7 @@ test('the practice wingman approaches along its own nose while opposing ships ho
     const pilotFrom = new Vector3(...s.save.player.prevPosition);
     assert.ok(Math.abs(pilotFrom.length()-1200)<1e-6 && Math.hypot(pilotFrom.x,pilotFrom.y)>40,
         'the full approach angles around the capital behind the authored start');
-    assert.ok(end.clone().addScaledVector(reverse,150).distanceTo(new Vector3(...wing.position)) < 1e-8);
+    assert.ok(end.clone().addScaledVector(reverse,300).distanceTo(new Vector3(...wing.position)) < 1e-8);
     s.updateSimulation(1, {});
     assert.deepEqual(wing.position, end.toArray());
     assert.deepEqual(others.map(ship => ship.position), positions);

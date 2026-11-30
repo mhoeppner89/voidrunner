@@ -15,6 +15,7 @@ import {t} from './i18n.js';
 import {arenaSite} from './arenaSites.js';
 import {LAUNCHERS} from './weapons.js';
 import {battleState,isRunCapital,tickBattle} from './arenaBattle.js';
+import {ARENA_COUNTDOWN_SECONDS} from './jumpArrival.js';
 const clone=x=>JSON.parse(JSON.stringify(x));
 // A hired wingman flies patrol doctrine on the Free Merchants' colours. That
 // faction opposes the arena's Red Talon opponents (so a wingman fights them and
@@ -138,8 +139,8 @@ export const ArenaRunMethods={
   r.phase='combat';r.checkpointStoredRounds=clone(r.storedRounds??{});r.checkpoint=clone(this.save.player);delete r.checkpoint.turretRuntime;delete r.checkpoint.prevPosition;delete r.checkpoint.prevRotation;
   r.checkpointStats={elapsed:r.elapsed,damage:r.damage,missiles:r.missiles};
   r.checkpointWingmen=clone(r.wingmen??[]);
-  this.ui.setObjectiveStrip?.(null);this.ui.hideObjectiveBanner?.();r.countdown=3;r.startedAt=this.save.world.time;this.runBattle=battleState(wave,r.wave,r.hard);r.waveMissiles=this.save.player.missiles??0;delete r.clearAt;
-  writeArenaRun(this.save);this.ui.hideArena();this.ui.hidePause();this.ui.showHud();
+  this.ui.setObjectiveStrip?.(null);this.ui.hideObjectiveBanner?.();r.countdown=ARENA_COUNTDOWN_SECONDS;r.startedAt=this.save.world.time;this.runBattle=battleState(wave,r.wave,r.hard);r.waveMissiles=this.save.player.missiles??0;delete r.clearAt;
+  writeArenaRun(this.save);this.placeDeploymentStart();this.ui.hideArena();this.ui.hidePause();this.ui.showHud();
   this.audio.freshFight?.();
   const site=arenaSite(wave.site);
   this.ui.pushEvent(t('Wave {wave} of {total}',{wave:r.wave+1,total:RUN_WAVES.length})+' · '+t(wave.name)+' · '+t(site.name)+', '+t(site.place),'info',5000);
@@ -428,7 +429,7 @@ export const ArenaRunMethods={
   if(r.countdown>0){
    const previous=r.countdown;
    r.countdown=previous-dt>1e-8?previous-dt:0;
-   this.advanceDeployment(previous,r.countdown);
+   this.advanceDeployment(previous,r.countdown,ARENA_COUNTDOWN_SECONDS);
    const site=arenaSite(RUN_WAVES[r.wave].site);this.ui.showRunCountdown?.(Math.ceil(r.countdown),t(RUN_WAVES[r.wave].name),`${t(site.name)} · ${t(site.place)}`);if(r.countdown>0)return;r.startedAt=this.save.world.time;}
   r.elapsed+=dt;const wave=RUN_WAVES[r.wave],elapsed=this.save.world.time-r.startedAt;
   // Arena opponents never flee, surrender or hold fire, and they press the

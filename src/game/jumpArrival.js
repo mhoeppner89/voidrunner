@@ -1,5 +1,11 @@
 export const DEPLOYMENT_SECONDS = 2;
 export const DEPLOYMENT_DISTANCE = 1200;
+// An Arena Run arrival spans its whole 3-2-1 countdown, so the pilot is
+// already streaking in when the first number shows (no still first second).
+export const ARENA_COUNTDOWN_SECONDS = 3;
+// Quadratic ease-out: fast out of hyperspace, still visibly moving in the
+// last second (a cubic over 3 s crawled ~40 units through it).
+export const DEPLOYMENT_EASE = 2;
 export const ARRIVAL_DROP_SECONDS = .45;
 const SHIP_ARRIVAL_WINDOW = .8;
 

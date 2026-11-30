@@ -29,7 +29,7 @@ import {advancePicketRotor,capitalRelation,fieldRackProgress,jammed,jammedRound,
 import {TRAFFIC_HULLS,restorePicketMounts,restoreRookeryBays,FRIGATE_TRAFFIC,CORVETTE_TRAFFIC,patrolCapital,convoyVariant,raidCorvette,raidCarrier} from './corvetteMounts.js';
 import {CRUISER_GUN,equipCruiser,updateCruiserAttack,updateCruiserBatteries,damageCruiserMount,segmentCruiserMountHit,cruiserSubsystemExplosionScale} from './cruiserCombat.js';
 import { prepareLocalPursuit, updateLocalPursuit, driveRecoveryRemaining, PLAYER_RADAR_RANGE, PIRATE_ARRIVAL_MIN } from './combatTravel.js';
-import { ARRIVAL_DROP_SECONDS, DEPLOYMENT_SECONDS, DEPLOYMENT_DISTANCE } from './jumpArrival.js';
+import { ARRIVAL_DROP_SECONDS, DEPLOYMENT_SECONDS, DEPLOYMENT_DISTANCE, ARENA_COUNTDOWN_SECONDS, DEPLOYMENT_EASE } from './jumpArrival.js';
 import { nearestPlayerBerth, playerBerth, playerBerths, setPlayerBerthResolver, preparePlayerLaunch, stepPlayerDocking } from './playerDocking.js';
 import {fittedPlayerBerths,fitSessionPlayerBerths} from './shipLanding.js';
 setPlayerBerthResolver(fitSessionPlayerBerths);
@@ -7782,20 +7782,36 @@ export class GameSession {
         const length = distance >= 100 ? Math.min(DEPLOYMENT_DISTANCE, distance) : 0;
         return { actor, start, radius, length, offset: reverse.multiplyScalar(length) };
     }
-    advanceDeployment(previous, remaining) {
-        if (remaining > DEPLOYMENT_SECONDS + 1e-8) return;
+    ensureDeploymentPaths() {
+        if (this.deploymentPaths?.[0].actor === this.save.player) return;
+        // A restored countdown can start between fixed steps.
+        const sweep = this.deploymentSweep();
+        this.deploymentPaths = [this.deploymentPath(this.save.player, sweep)];
+        for (const ship of this.ships) {
+            if (ship.arenaRunWingman || ship.practiceWingman)
+                this.deploymentPaths.push(this.deploymentPath(ship, sweep));
+        }
+    }
+    // Put every arriving ship at the far end of its approach before the first
+    // frame draws, so the arrival never shows the staged pose and then jumps.
+    placeDeploymentStart() {
+        this.ensureDeploymentPaths();
+        for (const { actor, start, offset } of this.deploymentPaths) {
+            this.tmpA.copy(start).add(offset).toArray(actor.position);
+            actor.prevPosition ??= new Float64Array(3);
+            actor.prevRotation ??= new Float64Array(4);
+            actor.prevPosition.set(actor.position);
+            actor.prevRotation.set(actor.rotation);
+        }
+    }
+    advanceDeployment(previous, remaining, duration = DEPLOYMENT_SECONDS) {
+        if (remaining > duration + 1e-8) return;
         if (this.deploymentPaths?.[0].actor !== this.save.player) {
             if (remaining === 0) return;
-            // A restored countdown can start between fixed steps.
-            const sweep = this.deploymentSweep();
-            this.deploymentPaths = [this.deploymentPath(this.save.player, sweep)];
-            for (const ship of this.ships) {
-                if (ship.arenaRunWingman || ship.practiceWingman)
-                    this.deploymentPaths.push(this.deploymentPath(ship, sweep));
-            }
+            this.ensureDeploymentPaths();
         }
-        const before = Math.min(1, previous / DEPLOYMENT_SECONDS) ** 3;
-        const after = Math.min(1, remaining / DEPLOYMENT_SECONDS) ** 3;
+        const before = Math.min(1, previous / duration) ** DEPLOYMENT_EASE;
+        const after = Math.min(1, remaining / duration) ** DEPLOYMENT_EASE;
         for (const { actor, start, offset } of this.deploymentPaths) {
             actor.prevPosition ??= new Float64Array(3);
             actor.prevRotation ??= new Float64Array(4);
@@ -7808,7 +7824,7 @@ export class GameSession {
     deploymentActive() {
         const run = this.arena?.run && this.save.arenaRun;
         return this.deploymentRemaining > 0 || this.arena?.multiplayer?.me?.deployTicks > 0
-            || (run?.phase === 'combat' && run.countdown > 0 && run.countdown <= DEPLOYMENT_SECONDS + 1e-8);
+            || (run?.phase === 'combat' && run.countdown > 0);
     }
     finishDeployment() {
         this.deploymentDropUntil = this.save.world.time + ARRIVAL_DROP_SECONDS;
