@@ -1,10 +1,16 @@
 import { spawn } from 'node:child_process';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 const ROOT = '/Users/mhoeppner/Desktop/Voidrunner';
 const BASE_URL = process.env.VR_BASE_URL ?? 'http://127.0.0.1:4173/';
 const PORT = 9339;
+// VR_PHONE pins the touch viewport and render scale. The GPU readback then
+// measures a completed frame. NO_CLIP_CONTROL exercises the shipping fallback.
+const PHONE = Boolean(process.env.VR_PHONE);
 // A fresh profile avoids service-worker reloads contaminating measurements.
-const PROFILE = process.env.VR_CHROME_PROFILE ?? `/tmp/vr-perf-${process.pid}-profile`;
+const PROFILE = process.env.VR_CHROME_PROFILE ?? await mkdtemp(join(tmpdir(), 'vr-perf-'));
 const SCENES = (process.env.VR_PERF_SCENES ?? 'open,asteroid-field,debris-field').split(',');
 const MODES = (process.env.VR_PERF_MODES ?? 'high,auto,low').split(',');
 const CPU_PROFILE = process.env.VR_CPU_PROFILE === '1';
@@ -95,13 +101,15 @@ const measureRenderPath = () => evaluate(`(() => {
     const previousAutoReset = webgl.info.autoReset;
     webgl.info.autoReset = false;
     const samples = [];
+    const pixel = ${PHONE} ? new Uint8Array(4) : null;
     let calls = 0;
     let triangles = 0;
     for (let index = 0; index < 24; index += 1) {
         webgl.info.reset();
         const startedAt = performance.now();
         rt.syncRender(0, startedAt);
-        gl.finish();
+        if (pixel) gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+        else gl.finish();
         samples.push(performance.now() - startedAt);
         calls = webgl.info.render.calls;
         triangles = webgl.info.render.triangles;
@@ -113,6 +121,8 @@ const measureRenderPath = () => evaluate(`(() => {
     const canvas = webgl.domElement;
     const rendererInfo = gl.getExtension('WEBGL_debug_renderer_info');
     return {
+        ships: rt.ships.length, projectiles: rt.projectiles.length, appleTouch: rt.renderer.isIOS,
+        depthMode: webgl.capabilities.reversedDepthBuffer ? 'reversed' : webgl.capabilities.logarithmicDepthBuffer ? 'logarithmic' : 'standard',
         gpu: rendererInfo && gl.getParameter(rendererInfo.UNMASKED_RENDERER_WEBGL),
         meanMs: samples.reduce((sum, value) => sum + value, 0) / samples.length,
         medianMs: samples[Math.floor(samples.length / 2)],
@@ -157,10 +167,20 @@ try {
     };
     await send('Page.enable');
     await send('Runtime.enable');
+    if (PHONE) {
+        await send('Emulation.setDeviceMetricsOverride', {width:915,height:412,deviceScaleFactor:2.625,mobile:true});
+        await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
+    }
+    if (process.env.NO_CLIP_CONTROL) {
+        await send('Page.addScriptToEvaluateOnNewDocument', {source: `const getExtension = WebGL2RenderingContext.prototype.getExtension;
+            WebGL2RenderingContext.prototype.getExtension = function(name) {
+                return name === 'EXT_clip_control' ? null : getExtension.call(this,name);
+            };`});
+    }
     if (CPU_RATE > 1) await send('Emulation.setCPUThrottlingRate', {rate: CPU_RATE});
     if (process.env.VR_SEED) {
         const seed = Number(process.env.VR_SEED) >>> 0;
-        await send('Page.addScriptToEvaluateOnNewDocument', {source: `(() => { let state = ${seed}; Math.random = () => ((state = (Math.imul(state, 1664525) + 1013904223) >>> 0) / 4294967296); })()`});
+        await send('Page.addScriptToEvaluateOnNewDocument', {source: `(() => { ${PHONE ? 'Date.now = () => 1760000000000;' : ''} let state = ${seed}; Math.random = () => ((state = (Math.imul(state, 1664525) + 1013904223) >>> 0) / 4294967296); })()`});
     }
     if (CPU_PROFILE) {
         await send('Profiler.enable');
@@ -172,10 +192,31 @@ try {
     for (const scene of SCENES) {
         const fleet=scene==='concord-frigate'||scene==='traffic-frigates';
         const environment=fleet?'open':scene;
-        await evaluate(`window.__VOID_PRIVATEER__.startArena(${JSON.stringify(environment)}, '1v3'); true`);
-        // The session exists before flight warmup and the loading veil finish.
-        // Measuring then attributes startup compilation to playable flight.
-        await waitFor(`(() => { const rt = window.__VOID_PRIVATEER__.getRuntime(); return rt?.arena?.environment === ${JSON.stringify(environment)} && rt.flightPrepared && document.querySelector('#loading-screen')?.classList.contains('is-hidden'); })()`, 120000);
+        if (scene === 'station-approach') {
+            await evaluate(`document.querySelector('[data-ui-command="new"]').click();
+                document.querySelector('[data-ui-command="skip-new-career"]').click(); true`);
+            await waitFor('__VOID_PRIVATEER__.getRuntime()?.flightPrepared',120000);
+            await evaluate(`(async () => {
+                const rt=__VOID_PRIVATEER__.getRuntime(), id='helix', {LOCATIONS}=await import('/src/game/data.js');
+                const {stationModelOffsetZ,stationVisualSurfaceRadius}=await import('/src/game/stationTraffic.js');
+                await __VOID_PRIVATEER__.launch();
+                rt.ui.cancelVesperLaunchTransition();
+                const p=rt.save.player, port=LOCATIONS[id];
+                p.systemId=port.systemId;
+                rt.renderer.setSystem(p.systemId);
+                await rt.renderer.ensureStationModels(p.systemId,id);
+                p.position=[...port.position];
+                p.position[2]+=stationModelOffsetZ(id)+stationVisualSurfaceRadius(id)+300;
+                p.rotation=[0,0,0,1];p.velocity.fill(0);p.throttle=0;
+                rt.snapshotInterpolationState();rt.updateActiveInstance(true);rt.syncRender(0,performance.now());
+                const model=rt.renderer.locationMeshes.get(id)?.getObjectByName('station-'+id);
+                if (!model || !rt.renderer.projectToScreen(model.getWorldPosition(model.position.clone())).visible)
+                    throw Error('Station missing from approach view');
+            })()`);
+        } else {
+            await evaluate(`window.__VOID_PRIVATEER__.startArena(${JSON.stringify(environment)}, '1v3'); true`);
+            await waitFor(`(() => { const rt = window.__VOID_PRIVATEER__.getRuntime(); return rt?.arena?.environment === ${JSON.stringify(environment)} && rt.flightPrepared && document.querySelector('#loading-screen')?.classList.contains('is-hidden'); })()`, 120000);
+        }
         await evaluate(`(() => {
             const save = window.__VOID_PRIVATEER__.getState();
             save.player.armor = 1e9;
@@ -214,6 +255,10 @@ try {
                 const requested = ${JSON.stringify(mode)};
                 const baseMode = requested.startsWith('high-') ? 'high' : requested;
                 rt.setSetting('quality', baseMode);
+                if (${PHONE}) {
+                    rt.sampleFlightQuality = () => {};
+                    rt.renderer.setQualityScale(.72);
+                }
                 if (requested === 'high-no-bloom') {
                     rt.renderer.bloomEnabled = () => false;
                 }
@@ -228,7 +273,31 @@ try {
                 return true;
             })()`);
             await sleep(mode === 'auto' ? 3200 : 900);
-            const fps = await measureFps();
+            if (process.env.VR_PERF_SETTLE_MS) await sleep(Number(process.env.VR_PERF_SETTLE_MS));
+            const fps = await measureFps(Number(process.env.VR_PERF_SECONDS) || 2.5);
+            if (PHONE && scene !== 'station-approach') await evaluate(`(async () => {
+                const rt=__VOID_PRIVATEER__.getRuntime();
+                cancelAnimationFrame(rt.frameId);
+                rt.clearTransientSpace();
+                rt.save.world.time=100;rt.entityCounter=0;rt.projectileCounter=0;
+                rt.save.world.seed=${Number(process.env.VR_SEED) >>> 0};
+                let state=${Number(process.env.VR_SEED) >>> 0};
+                const random=Math.random;
+                Math.random=()=>((state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296);
+                rt.setupArena({...rt.arena,testMode:'performance'},false);
+                rt.save.player.throttle=0;
+                if (${JSON.stringify(scene)}==='open') {
+                    // A reproducible firing pass in the pilot's view.
+                    for (const [i,ship] of rt.ships.entries()) {
+                        ship.position=[(i-1)*40,8,-260-i*20];ship.velocity.fill(0);
+                    }
+                    for(let step=0;step<120;step++) rt.updateSimulation(1/60,{});
+                }
+                Math.random=random;
+                for(const ship of rt.ships)rt.renderer.ensureGlbShipModel(ship.variant);
+                await Promise.all(rt.renderer.glbShipLoading.values());
+                rt.snapshotInterpolationState();rt.syncRender(0,performance.now());
+            })()`);
             const render = await measureRenderPath();
             console.log(JSON.stringify({ scene, mode, fps: Number(fps.fps.toFixed(1)), frameMedianMs: Number(fps.median.toFixed(1)), frameP90Ms: Number(fps.p90.toFixed(1)), worstMs: Number(fps.worst.toFixed(1)), ...render }));
             if (RENDER_BREAKDOWN && mode === MODES[0]) {
@@ -304,4 +373,5 @@ finally {
     ws?.close();
     chrome.kill();
     httpd?.kill();
+    if (!process.env.VR_CHROME_PROFILE) await rm(PROFILE,{recursive:true,force:true,maxRetries:4});
 }

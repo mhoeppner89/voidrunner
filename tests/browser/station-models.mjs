@@ -57,14 +57,36 @@ for(const [name,engine,device]of [['desktop',chromium,{viewport:{width:1440,heig
    });assert.equal(moorings.count,2);assert.deepEqual(moorings.failures,[]);
   }
   if(name==='desktop'&&!process.env.VR_VIEWS_ONLY){
-   const traffic=await page.evaluate(async id=>{
-    const T=await import('three'),{LOCATIONS,SHIPS}=await import('/src/game/data.js'),{STATION_DOCKS}=await import('/src/game/stationDocks.js'),{stationBerth,stationDockRoute,clearParkedBerth,stationModelOffsetZ}=await import('/src/game/stationTraffic.js'),{buildStationCollider}=await import('/src/game/stationCollision.js'),{GameSession}=await import('/src/game/game.js'),{shipVsStation}=await import('/src/game/shipCollision.js'),{npcShipScaleForVariant}=await import('/src/game/render.js');
-    const root=stationReview.model.clone(true),origin=LOCATIONS[id].position;root.scale.setScalar(LOCATIONS[id].radius*(id==='blackglass'?.2:.95)/100);const {stationYaw,stationRotatePoint}=await import('/src/game/stationOrientation.js');root.position.fromArray(stationRotatePoint(id,[0,0,stationModelOffsetZ(id)]));root.rotation.y=stationYaw(id);root.updateMatrixWorld(true);
-    const dock=root.getObjectByName('station-docked-ships'),obstacles=dock.children.filter(n=>n.userData.stationOccupant).map(n=>{const b=new T.Box3().setFromObject(n);return{min:b.min.toArray().map((v,i)=>v+origin[i]),max:b.max.toArray().map((v,i)=>v+origin[i])};});dock.removeFromParent();
-    const collider=buildStationCollider(root,origin),rotation=new T.Quaternion(),position=new T.Vector3(),contact={},failures=[];let routes=0;
-    for(const [hullId,def]of Object.entries(SHIPS))for(let lane=0;lane<STATION_DOCKS[id].lanes.length;lane++){
-     const hull=GameSession.prototype.npcHullExtents.call({}, {variant:def.variant}),b=stationBerth(id,lane,hull[1]);if(!clearParkedBerth(b,hull,obstacles)){failures.push(`${hullId}/${lane} blocked by parked hull`);continue;}
-     const route=stationDockRoute(b);for(let segment=1;segment<route.length;segment++)for(let i=0;i<=60;i++){position.fromArray(route[segment-1]).lerp(new T.Vector3(...route[segment]),i/60);if(shipVsStation(position,rotation,def.variant,npcShipScaleForVariant(def.variant),collider,contact)){failures.push(`${hullId}/${lane} clips station after parked-ship adjustment`);break;}for(const o of obstacles)if(position.x+hull[0]>o.min[0]&&position.x-hull[0]<o.max[0]&&position.y+hull[1]>o.min[1]&&position.y-hull[1]<o.max[1]&&position.z+hull[2]>o.min[2]&&position.z-hull[2]<o.max[2])failures.push(`${hullId}/${lane} clips parked hull`);}
+   const traffic=await page.evaluate(async modelId=>{
+    const {careerPortId}=await import('/src/game/sectorLocations.js'),id=careerPortId(modelId);
+    const T=await import('three'),{LOCATIONS,SHIPS}=await import('/src/game/data.js'),{STATION_DOCKS}=await import('/src/game/stationDocks.js'),{stationBerth,stationDockRoute,clearParkedBerth,stationModelOffsetZ,stationVisualSurfaceRadius}=await import('/src/game/stationTraffic.js'),{buildStationCollider}=await import('/src/game/stationCollision.js'),{GameSession}=await import('/src/game/game.js'),{shipVsStation}=await import('/src/game/shipCollision.js'),{npcShipScaleForVariant}=await import('/src/game/render.js');
+    const {stationYaw,stationRotatePoint}=await import('/src/game/stationOrientation.js');
+    const root=stationReview.model.clone(true),origin=LOCATIONS[id].position;
+    root.scale.setScalar(stationVisualSurfaceRadius(id)/100);
+    // The live renderer stores parked bounds in the authored station frame.
+    root.rotation.y=0;root.position.set(0,0,stationModelOffsetZ(id));root.updateMatrixWorld(true);
+    const dock=root.getObjectByName('station-docked-ships'),obstacles=dock.children.filter(n=>n.userData.stationOccupant).map(n=>{
+     const b=new T.Box3().setFromObject(n);
+     return{min:b.min.toArray().map((v,i)=>v+origin[i]),max:b.max.toArray().map((v,i)=>v+origin[i])};
+    });dock.removeFromParent();
+    root.position.fromArray(stationRotatePoint(id,root.position.toArray()));
+    root.rotation.y=stationYaw(id);root.updateMatrixWorld(true);
+    const collider=buildStationCollider(root,origin),nose=new T.Vector3(0,0,-1),position=new T.Vector3(),contact={},failures=[];let routes=0;
+    for(const [hullId,def]of Object.entries(SHIPS))for(let lane=0;lane<STATION_DOCKS[modelId].lanes.length;lane++){
+     const hull=GameSession.prototype.npcHullExtents.call({}, {variant:def.variant}),berth=stationBerth(id,lane,hull[1]);
+     if(!clearParkedBerth(berth,hull,obstacles)){failures.push(`${id}/${hullId}/${lane} blocked by parked hull`);continue;}
+     const route=stationDockRoute(berth).map(p=>new T.Vector3(...p));
+     const rotation=new T.Quaternion().setFromUnitVectors(nose,route[1].clone().sub(route[0]).normalize());
+     for(let segment=1;segment<route.length;segment++)for(let i=0;i<=60;i++){
+      position.lerpVectors(route[segment-1],route[segment],i/60);
+      if(shipVsStation(position,rotation,def.variant,npcShipScaleForVariant(def.variant),collider,contact)){
+       failures.push(`${id}/${hullId}/${lane} clips station after parked-ship adjustment`);break;
+      }
+      const local=stationRotatePoint(id,position.toArray(),origin,true);
+      if(obstacles.some(o=>local.every((v,axis)=>v+hull[axis]>o.min[axis]&&v-hull[axis]<o.max[axis]))){
+       failures.push(`${id}/${hullId}/${lane} clips parked hull`);break;
+      }
+     }
      routes++;
     }return{routes,parked:obstacles.length,failures};
    },id);assert.equal(traffic.routes,30);assert.ok(traffic.parked>=2);assert.deepEqual(traffic.failures,[]);

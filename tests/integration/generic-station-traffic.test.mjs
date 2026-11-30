@@ -24,6 +24,24 @@ test('each generic station family has three separate Career layouts', () => {
     }
 });
 
+test('freight roofs and floors have one visible surface at each cargo seat', () => {
+    const model = new THREE.Group();
+    const socket = new THREE.Group();
+    socket.name = 'socket_cargo_001';
+    socket.userData.stationProp = {width: 1, height: 1, depth: 1};
+    model.add(socket);
+    const fittings = addStationDressing(model, 'independents');
+    fittings.updateWorldMatrix(true, true);
+    for (const sign of [-1, 1]) {
+        const ray = new THREE.Raycaster(new THREE.Vector3(.12, .5 + sign * 2, .13),
+            new THREE.Vector3(0, -sign, 0));
+        const hits = ray.intersectObject(fittings, true);
+        assert.equal(hits[0].object.name, 'Freight container frames');
+        const paint = hits.find(hit => hit.object.name === 'Corrugated freight containers');
+        assert.ok(paint.distance - hits[0].distance > .01);
+    }
+});
+
 test('station paint reaches the broad hull surfaces and preserves mapped and luminous detail', () => {
     const atlas = new THREE.Texture();
     const make = name => Object.assign(new THREE.MeshStandardMaterial({map: atlas, color: 0x888888}), {name});

@@ -1,3 +1,4 @@
+import {createFlightEffectMaterial} from './flightDepth.js';
 import * as THREE from 'three';
 import { seededRandom } from './random.js';
 import { createStreakBurst, createShockRing } from './impactFx.js';
@@ -70,7 +71,7 @@ export function createShipExplosion(position, scale = 1, { velocity, variant, se
     // Breach burns hotter and whiter, with thin smoke; chains leave more soot.
     const heat = { value: kind === 'breach' ? .35 : 0 }, soot = { value: kind === 'chain' || kind === 'breakup' ? 1.25 : 1 };
     const flashTint = { value: new THREE.Color(kind === 'breach' ? 0xcfe8ff : 0xffe3a6) };
-    const material = new THREE.ShaderMaterial({
+    const material = createFlightEffectMaterial({
         uniforms: { time, pace, heat, soot, flashTint, flak: {value:Number(flak)} }, transparent: true, depthWrite: false,
         vertexShader: `
             attribute vec3 drift; attribute vec3 params; attribute vec3 offset; uniform float time; uniform float pace; uniform float flak;

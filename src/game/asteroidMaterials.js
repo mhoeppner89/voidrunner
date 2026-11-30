@@ -16,8 +16,9 @@ export function configureAsteroidShadows(renderer,sun,center,size=1024){
     sun.castShadow=true;
     sun.shadow.mapSize.set(size,size);
     Object.assign(sun.shadow.camera,{left:-2700,right:2700,top:2700,bottom:-2700,near:100,far:12000});
+    if (renderer.capabilities?.reversedDepthBuffer) sun.shadow.camera._reversedDepth = true;
     sun.shadow.camera.updateProjectionMatrix();
-    sun.shadow.bias=-.00045;sun.shadow.normalBias=7;sun.shadow.intensity=.95;
+    sun.shadow.bias=renderer.capabilities?.reversedDepthBuffer ? .00045 : -.00045;sun.shadow.normalBias=7;sun.shadow.intensity=.95;
     sun.shadow.autoUpdate=false;sun.shadow.needsUpdate=true;
     renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
     renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;

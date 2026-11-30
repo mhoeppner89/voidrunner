@@ -32,7 +32,22 @@ export function createPixelResolveMaterial({preserveAlpha=false}={}){
   uniform vec2 uResolution,uNearFar;
   varying vec2 vUv;
   ${FINITE_COLOUR_GLSL}
-  float viewDistance(float d){return uNearFar.x/max(.00000001,1.0-d*(1.0-uNearFar.x/uNearFar.y));}
+  float viewDistance(float d){
+   #ifdef USE_REVERSEDEPTHBUF
+   return uNearFar.x/(d+(1.-d)*uNearFar.x/uNearFar.y);
+   #elif defined(USE_LOGDEPTHBUF)
+   return exp2(d*log2(1.+uNearFar.y))-1.;
+   #else
+   return uNearFar.x/((1.-d)+d*uNearFar.x/uNearFar.y);
+   #endif
+  }
+  bool isSky(float d){
+   #ifdef USE_REVERSEDEPTHBUF
+   return d<=0.;
+   #else
+   return d>=.9999999;
+   #endif
+  }
   vec3 sceneSample(vec2 uv,vec3 centre,float distance){
    float d=texture2D(tDepth,uv).r;
    float keep=step(distance*.85,viewDistance(d));
@@ -40,7 +55,7 @@ export function createPixelResolveMaterial({preserveAlpha=false}={}){
   }
   vec3 filteredScene(float depth){
    vec3 centre=finiteColour(texture2D(tScene,vUv).rgb);
-   if(depth>=.9999999)return centre;
+   if(isSky(depth))return centre;
    float distance=viewDistance(depth),softness=smoothstep(20000.,80000.,distance);
    if(softness<.001)return centre;
    vec2 offset=vec2(.75)/uResolution;
@@ -51,7 +66,7 @@ export function createPixelResolveMaterial({preserveAlpha=false}={}){
   // Use the depth texture already produced by the scene pass. Only geometry
   // edges are inked, so surface textures, sky, cockpit and HUD stay clean.
   float illustratedInk(float depth){
-   if(depth>=.9999999)return 0.;
+   if(isSky(depth))return 0.;
    float c=viewDistance(depth);
    vec2 t=1./uResolution;
    float l=viewDistance(texture2D(tDepth,vUv-vec2(t.x,0.)).r);
@@ -91,11 +106,14 @@ export function pixelTargetSamples(renderer){
  if(!gl?.getInternalformatParameter)return 0;
  const counts=gl.getInternalformatParameter(gl.RENDERBUFFER,gl.RGBA16F,gl.SAMPLES);
  // Do not silently promote a 2x budget to 4x HDR colour/depth resolves.
- return counts?.includes(2)?2:0;
+ if(!counts?.includes(2))return 0;
+ const depthFormat=renderer.capabilities?.reversedDepthBuffer?gl.DEPTH_COMPONENT32F:gl.DEPTH_COMPONENT24;
+ const depthCounts=gl.getInternalformatParameter(gl.RENDERBUFFER,depthFormat,gl.SAMPLES);
+ return depthCounts?.includes(2)?2:0;
 }
-export function createPixelSceneTarget(width,height,samples=0){
+export function createPixelSceneTarget(width,height,samples=0,reversedDepth=false){
  const target=new THREE.WebGLRenderTarget(width,height,{type:THREE.HalfFloatType,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,depthBuffer:true,stencilBuffer:false,colorSpace:THREE.LinearSRGBColorSpace,samples});
- target.depthTexture=new THREE.DepthTexture(width,height,THREE.UnsignedIntType);
+ target.depthTexture=new THREE.DepthTexture(width,height,reversedDepth?THREE.FloatType:THREE.UnsignedIntType);
  return target;
 }
 export function bindPixelResolve(material,texture,target,camera,exposure){

@@ -1,8 +1,9 @@
+import {createFlightEffectMaterial} from './flightDepth.js';
 import * as THREE from 'three';
 // A single sky quad: dark shadow, accretion disk and the lensed far-side disk.
 // Fixed apparent orientation, no geometry/depth overlap and no full-screen pass.
 export function createBlackHole() {
- const material=new THREE.ShaderMaterial({transparent:true,depthWrite:false,depthTest:true,toneMapped:false,
+ const material=createFlightEffectMaterial({transparent:true,depthWrite:false,depthTest:true,toneMapped:false,
  vertexShader:`varying vec2 uvp;void main(){uvp=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
  fragmentShader:`precision highp float;varying vec2 uvp;
  float band(float d,float w){return exp(-d*d/(w*w));}

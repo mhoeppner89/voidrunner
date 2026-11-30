@@ -3,6 +3,7 @@ import { CIVILIAN_FLIGHT_MODELS } from './civilianFlightModels.js';
 import { shieldBypassFor } from './weaponDamage.js';
 import {systemStarProfile,companionSunPosition,SPACE_EXPOSURE,applySpaceLighting,createSpaceEnvironment} from './spaceLighting.js';
 import {stabilizeMaterialNormals} from './materialNormals.js';
+import {createFlightRenderer, createFlightEffectMaterial} from './flightDepth.js';
 import {createPixelResolveMaterial,createPixelSceneTarget,pixelTargetSamples,bindPixelResolve,FINITE_COLOUR_GLSL} from './pixelResolve.js';
 import {pixelRenderSize} from './retroDisplay.js';
 import { createAsteroidTerrain } from './asteroidTerrain.js';
@@ -456,18 +457,11 @@ export class SpaceRenderer {
         this.shell = this.container.closest('#game-shell');
         this.graveyard = graveyard;
         this.wreckNodes = wreckNodes;
-        this.renderer = new THREE.WebGLRenderer({
-            antialias: false,
-            alpha: false,
-            // Safari's low-power hint can select a particularly conservative
-            // WebGL path. iOS gets the performance context because its render
-            // profile is already capped for battery and fill-rate reasons.
-            powerPreference: this.touchDevice && !this.isIOS ? 'low-power' : 'high-performance',
-            // Geometry uses the scene target's depth texture. The canvas
-            // receives only the final full-screen colour pass.
-            depth: false,
-            stencil: false,
-        });
+        this.renderer = createFlightRenderer(this.touchDevice && !this.isIOS ? 'low-power' : 'high-performance');
+        if (this.renderer.capabilities.reversedDepthBuffer) {
+            this.camera._reversedDepth = true; // Set before the first CPU frustum query.
+            this.camera.updateProjectionMatrix();
+        }
         configureShaderDiagnostics(this.renderer);
         installWreckDrawRanges(this.renderer, this.camera);
         this.renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -2265,7 +2259,7 @@ export class SpaceRenderer {
     // a gradient; the far-side limb glow (the atmosphere seen around the
     // planet from a distance) is untouched.
     createAtmosphereMaterial(atmosphere, shellRadius, intensity, scatterBoost, sunMod, center) {
-        const material = new THREE.ShaderMaterial({
+        const material = createFlightEffectMaterial({
             uniforms: {
                 uColor: { value: new THREE.Color(atmosphere) },
                 uSunDirection: { value: this.sunDirection.clone().normalize() },
@@ -2509,7 +2503,7 @@ export class SpaceRenderer {
         // a soft planet shadow across the anti-sun side of the plane, and
         // sun-facing brightening. All per-fragment math, zero textures updated.
         // `ringNormal` is the mesh's true plane normal (from its quaternion).
-        return new THREE.ShaderMaterial({
+        return createFlightEffectMaterial({
             uniforms: {
                 uRingMap: { value: this.createRingTexture() },
                 uSunDirection: { value: this.sunDirection.clone().normalize() },
@@ -2932,7 +2926,7 @@ export class SpaceRenderer {
         camera.position.copy(eye);
         camera.updateMatrixWorld();
         const frustum = new THREE.Frustum().setFromProjectionMatrix(
-            new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+            new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse),camera.coordinateSystem,this.camera.reversedDepth);
         const scores = new Map();
         for (const wreck of GRAVEYARD_MODEL_WRECKS) {
             const point = new THREE.Vector3(...wreck.local).add(new THREE.Vector3(...origin));
@@ -3959,7 +3953,7 @@ export class SpaceRenderer {
         for (const material of ownedMaterials) if(!material.userData?.shared)material.dispose();
     }
     createPicketShell(){
-        const material=new THREE.ShaderMaterial({
+        const material=createFlightEffectMaterial({
             uniforms:{time:{value:0},strength:{value:1}},
             vertexShader:`varying float edge; varying vec3 local;
                 void main(){vec4 p=modelViewMatrix*vec4(position,1.);local=normal;
@@ -6023,7 +6017,7 @@ export class SpaceRenderer {
             } else {
                 this.shieldFieldGeometry ??= new THREE.SphereGeometry(1, 20, 12);
                 this.shieldFieldGeometry.userData.shared = true;
-                field = new THREE.Mesh(this.shieldFieldGeometry, new THREE.ShaderMaterial({
+                field = new THREE.Mesh(this.shieldFieldGeometry, createFlightEffectMaterial({
                     uniforms: {fade: {value: 1}, interior: {value: 0},
                         hits: {value: Array.from({length:4},()=>new THREE.Vector3(0,0,1))},
                         ages: {value: [1,1,1,1]}},
@@ -6734,7 +6728,7 @@ export class SpaceRenderer {
         });
         if (this.bloomSceneTarget)
             this.bloomSceneTarget.dispose();
-        this.bloomSceneTarget = createPixelSceneTarget(sceneWidth,sceneHeight,pixelTargetSamples(this.renderer));
+        this.bloomSceneTarget = createPixelSceneTarget(sceneWidth,sceneHeight,pixelTargetSamples(this.renderer),this.renderer.capabilities?.reversedDepthBuffer);
         this.ringVolumeTarget?.dispose();
         this.ringVolumeTarget = null;
         for (const target of this.bloomBlurTargets)
@@ -6754,7 +6748,7 @@ export class SpaceRenderer {
         }
         if(!this.pixelSceneTarget||this.pixelSceneTarget.width!==width||this.pixelSceneTarget.height!==height){
             this.pixelSceneTarget?.dispose();
-            this.pixelSceneTarget=createPixelSceneTarget(width,height,pixelTargetSamples(this.renderer));
+            this.pixelSceneTarget=createPixelSceneTarget(width,height,pixelTargetSamples(this.renderer),this.renderer.capabilities?.reversedDepthBuffer);
         }
     }
     renderPixelScene(){
@@ -7178,7 +7172,7 @@ export class SpaceRenderer {
         }
         this.camera.updateWorldMatrix(true, false);
         this.viewProjection.multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse);
-        this.viewFrustum.setFromProjectionMatrix(this.viewProjection);
+        this.viewFrustum.setFromProjectionMatrix(this.viewProjection,this.camera.coordinateSystem,this.camera.reversedDepth);
         if (this.instanceRoots.get('mourning-line')?.visible || this.instanceRoots.get('shardbelt')?.visible) {
             if (this.instanceRoots.get('mourning-line')?.visible)
                 this.updateGraveyardInstances(this.viewFrustum);
@@ -7272,13 +7266,18 @@ export class SpaceRenderer {
         // an array returns undefined coordinates and makes every live ship
         // marker disappear (NaN transforms), most visibly on pirates.
         const vector = position?.isVector3
-            ? this.tmpPosition.copy(position).project(this.camera)
-            : tupleToVector(position, this.tmpPosition).project(this.camera);
-        const behind = vector.z > 1;
+            ? this.tmpPosition.copy(position)
+            : tupleToVector(position, this.tmpPosition);
+        vector.applyMatrix4(this.camera.matrixWorldInverse);
+        const distance = -vector.z;
+        // At the eye plane perspective division is undefined. A finite
+        // bearing lets the HUD place the edge arrow on the correct side.
+        if (distance === 0) vector.z = Number.EPSILON;
+        vector.applyMatrix4(this.camera.projectionMatrix);
         out.x = (vector.x * .5 + .5) * this.viewportWidth;
         out.y = (.5 - vector.y * .5) * this.viewportHeight;
-        out.visible = vector.z >= -1 && vector.z <= 1 && Math.abs(vector.x) <= 1.2 && Math.abs(vector.y) <= 1.2;
-        out.behind = behind;
+        out.visible = distance >= this.camera.near && distance <= this.camera.far && Math.abs(vector.x) <= 1.2 && Math.abs(vector.y) <= 1.2;
+        out.behind = distance <= 0;
         return out;
     }
     projectTargetToScreen(kind, id, fallbackPosition, mount) {

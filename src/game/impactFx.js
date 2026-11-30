@@ -1,3 +1,4 @@
+import {createFlightEffectMaterial} from './flightDepth.js';
 // GPU-driven building blocks for weapon impacts and explosions.
 //
 // Every burst is one instanced draw whose motion, cooling and fading run in
@@ -120,7 +121,7 @@ function material(kind, uniforms) {
     let base = baseMaterials.get(kind);
     if (!base) {
         const shaders = { streak: [STREAK_VERTEX, STREAK_FRAGMENT], ring: [RING_VERTEX, RING_FRAGMENT], arc: [ARC_VERTEX, ARC_FRAGMENT] }[kind];
-        base = new THREE.ShaderMaterial({
+        base = createFlightEffectMaterial({
             uniforms: {}, vertexShader: shaders[0], fragmentShader: shaders[1],
             transparent: true, depthWrite: false, blending: THREE.CustomBlending,
             // Premultiplied additive: colour adds, alpha never darkens.

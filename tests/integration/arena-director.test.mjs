@@ -6,7 +6,7 @@ import {fieldWorld} from '../helpers/field-world.mjs';
 import {newArenaRun,RUN_WAVES} from '../../src/game/arenaRun.js';
 import {wingmanFitFor} from '../../src/game/shipPool.js';
 import {shipVsSphere} from '../../src/game/shipCollision.js';
-import {npcShipScaleForVariant} from '../../src/game/render.js';
+import {SpaceRenderer,npcShipScaleForVariant} from '../../src/game/render.js';
 import {capitalHull} from '../../src/game/capitalHulls.js';
 import {damageCapitalMount} from '../../src/game/capitalCombat.js';
 import {tickBattle} from '../../src/game/arenaBattle.js';
@@ -142,7 +142,8 @@ test('Hard promotes carrier-launched fighters',()=>{
 test('moving socket warning reuses its pose and its Three.js scratch objects',()=>{
  const s=stage(10),d=reach(s),b=s.runBattle,wave=RUN_WAVES[9];
  b.groups.length=b.group;
- s.renderer.camera=new T.PerspectiveCamera();s.renderer.viewportWidth=1440;s.renderer.viewportHeight=900;
+ Object.assign(s.renderer,{camera:new T.PerspectiveCamera(),viewportWidth:1440,viewportHeight:900,
+     tmpPosition:new T.Vector3(),projectToScreen:SpaceRenderer.prototype.projectToScreen});
  const markers=new Set();s.ui.setRunInbound=point=>{if(point)markers.add(point);};
  let elapsed=s.save.world.time-s.save.arenaRun.startedAt;
  const step=()=>{s.save.world.time+=1/60;tickBattle(s,wave,elapsed+=1/60);};

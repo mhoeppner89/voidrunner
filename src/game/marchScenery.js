@@ -1,3 +1,4 @@
+import {createFlightEffectMaterial} from './flightDepth.js';
 import * as THREE from 'three';
 import { hashString } from './random.js';
 import { getTransferApproach } from './transferBerths.js';
@@ -202,7 +203,7 @@ function petrelPlumes(radius) {
     const normal=new THREE.Vector3(.20,.96,.17).normalize();
     group.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),normal);
     group.position.copy(normal).multiplyScalar(radius*.991);
-    const material=new THREE.ShaderMaterial({
+    const material=createFlightEffectMaterial({
         transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,
         vertexShader:'varying vec2 plumeUv; void main(){plumeUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
         fragmentShader:`varying vec2 plumeUv;
@@ -286,7 +287,7 @@ export function createCometTail(location,sunPosition) {
     const side=new THREE.Vector3().crossVectors(axis,new THREE.Vector3(0,1,0)).normalize();
     const up=new THREE.Vector3().crossVectors(axis,side), point=new THREE.Vector3();
     const root=new THREE.Group(),r=location.radius;
-    const glow=new THREE.ShaderMaterial({
+    const glow=createFlightEffectMaterial({
         transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,
         vertexShader:`varying float uTail;varying vec3 vNormal;varying vec3 vView;
             void main(){vec4 mv=modelViewMatrix*vec4(position,1.);vView=-mv.xyz;

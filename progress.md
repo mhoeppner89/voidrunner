@@ -2412,5 +2412,16 @@ Download/startup optimization: cold Pixel 7 measurements found unused capital hu
 - Redwake Expanse was activated last. Packaged Chromium logged 52 jumps and 14 docking approaches. Coppercut ore sold at Ember Quarry at a profit. The fixed-step traffic tests caught a freighter interrupting its cargo route for a fighter attack and confirmed the corrected Kiln and Blackglass deliveries.
 - Across the browser reports, pilots flew all 85 links and used all 68 model ports in the four added sectors. The final package also passed the original 17-jump, 16-dock Helios March course in iPhone-sized WebKit. Android-sized Chromium checked Acheron's carrier dock and trade route. The offline package and 177 focused checks passed. Reports and screenshots are under each sector's directory in `output/`.
 
+## Arena hyperdrive fly-in
+
 - Solo Arena and Practice now fly the pilot and staged wingmen into position during the last two seconds of deployment. At seed 718 the approach measured 1,200 units in Verge lanes and Grave pocket, 414.7 in the Heart tunnel and zero at the obstructed carrier hangar. The full 1,960-test suite and all three Arena browser profiles passed. Six Level 1 cockpit captures are in `output/arena-fly-in/`.
 - Arena staging now selects full 1,200-unit approaches before the countdown. Across seeds 175, 718 and 941, the Heart tunnel and carrier hangar each needed a four-degree heading change at the original drop point. The pilot and two wingmen cleared all eleven sites, and the Practice pilot and wingman cleared all three layouts. Six cockpit frames for each revised approach are under `output/arena-fly-in/shardbelt-heart/` and `output/arena-fly-in/mourning-carrier/`.
+
+## Station flicker
+
+Follow-up: career station surfaces flickered during approach.
+- Captured all 80 stations across 49 systems at 300, 1,000 and 3,000 units. The old flight depth buffer merged antenna panels, landing deck details and hull trim. The shared cargo shell also overlapped its steel caps.
+- Flight uses floating-point reversed depth with clip control and logarithmic depth on other WebGL2 devices. Recessed the shared painted cargo geometry. The camera still covers the original flight distances.
+- The 3,000-unit median changed-pixel rate fell from 5.63% to 0.026%. Per-station results and the three worst before/after strips are in output/station-flicker/. The diagnostic is tools/playtest/probes/station-flicker.mjs.
+
+The mobile depth review moved polygon offset handling into the flight context and kept the Three.js vendor files upstream. Flight effects retain logarithmic depth when cloned or customized. HUD markers use camera-space distance for front/behind and clipping. See [Flight depth](docs/flight-depth.md) for shader coverage and mobile measurements.
