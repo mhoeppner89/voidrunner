@@ -62,11 +62,16 @@ export function visitObstacleCells(index, x0, y0, z0, x1, y1, z1, stamp, callbac
 }
 
 // Weapon rays can touch any cell inside the obstacle's full corner reach.
-export function addObstacleToSegmentGrid(grid, obstacle, size, cellKey, keys, ordered = false) {
+export function addObstacleToSegmentGrid(grid, obstacle, size, cellKey, keys, ordered = false, bounds) {
     const reach = Math.max(obstacle.radius, obstacle.losRadius ?? obstacle.radius);
     const x0 = Math.floor((obstacle.x - reach) / size), x1 = Math.floor((obstacle.x + reach) / size);
     const y0 = Math.floor((obstacle.y - reach) / size), y1 = Math.floor((obstacle.y + reach) / size);
     const z0 = Math.floor((obstacle.z - reach) / size), z1 = Math.floor((obstacle.z + reach) / size);
+    if (bounds) {
+        bounds.minX = Math.min(bounds.minX, x0); bounds.maxX = Math.max(bounds.maxX, x1);
+        bounds.minY = Math.min(bounds.minY, y0); bounds.maxY = Math.max(bounds.maxY, y1);
+        bounds.minZ = Math.min(bounds.minZ, z0); bounds.maxZ = Math.max(bounds.maxZ, z1);
+    }
     for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) for (let z = z0; z <= z1; z++) {
         const key = cellKey(x, y, z);
         if (ordered) addOrderedObstacle(grid, key, obstacle);

@@ -14482,6 +14482,9 @@ export class GameSession {
         }
         const grid = new Map();
         const segmentGrid = new Map();
+        const segmentBounds = {grid:segmentGrid, minX:Infinity, maxX:-Infinity,
+            minY:Infinity, maxY:-Infinity, minZ:Infinity, maxZ:-Infinity};
+        this.obstacleSegmentBounds = segmentBounds;
         this.largeSteeringObstacles = [];
         const obstacles = this.activeFieldObstacles();
         const canRefresh = nodes && this.activeFieldObstacles === GameSession.prototype.activeFieldObstacles;
@@ -14526,7 +14529,7 @@ export class GameSession {
             const largeIndex = obstacle.radius > (shardbelt ? 240 : 180)
                 ? this.largeSteeringObstacles.push(obstacle) - 1 : -1;
             const keys = movingNode ? [] : undefined;
-            if(!obstacle.cover)addObstacleToSegmentGrid(segmentGrid, obstacle, size, this.cellKey, keys);
+            if(!obstacle.cover)addObstacleToSegmentGrid(segmentGrid, obstacle, size, this.cellKey, keys, false, segmentBounds);
             if (movingNode)
                 this.fieldGridDrift.entries.push({ node: movingNode, obstacle, centerKey, keys, largeIndex });
         }
@@ -14559,7 +14562,7 @@ export class GameSession {
             }
             for (const oldKey of entry.keys) removeObstacleFromCell(this.obstacleSegmentGrid, oldKey, before);
             entry.keys.length = 0;
-            if(!after.cover)addObstacleToSegmentGrid(this.obstacleSegmentGrid, after, size, this.cellKey, entry.keys, true);
+            if(!after.cover)addObstacleToSegmentGrid(this.obstacleSegmentGrid, after, size, this.cellKey, entry.keys, true, this.obstacleSegmentBounds);
             if (entry.largeIndex >= 0) this.largeSteeringObstacles[entry.largeIndex] = after;
             entry.obstacle = after;
         }
@@ -14644,6 +14647,22 @@ export class GameSession {
         const dx = end.x - start.x;
         const dy = end.y - start.y;
         const dz = end.z - start.z;
+        // A trader's destination can be thousands of empty cells beyond the
+        // active field. Skip disjoint segments. For a departure, retain one
+        // whole cell past the outermost bucket to cover roundoff at ties.
+        let stop = 1;
+        const bounds = this.obstacleSegmentBounds;
+        if (bounds?.grid === this.obstacleSegmentGrid) {
+            if (Math.max(cx,ex) < bounds.minX - 1 || Math.min(cx,ex) > bounds.maxX + 1
+                || Math.max(cy,ey) < bounds.minY - 1 || Math.min(cy,ey) > bounds.maxY + 1
+                || Math.max(cz,ez) < bounds.minZ - 1 || Math.min(cz,ez) > bounds.maxZ + 1) return;
+            if (ex > bounds.maxX && dx > 0) stop = Math.min(stop, ((bounds.maxX + 2)*size - start.x)/dx);
+            if (ex < bounds.minX && dx < 0) stop = Math.min(stop, ((bounds.minX - 1)*size - start.x)/dx);
+            if (ey > bounds.maxY && dy > 0) stop = Math.min(stop, ((bounds.maxY + 2)*size - start.y)/dy);
+            if (ey < bounds.minY && dy < 0) stop = Math.min(stop, ((bounds.minY - 1)*size - start.y)/dy);
+            if (ez > bounds.maxZ && dz > 0) stop = Math.min(stop, ((bounds.maxZ + 2)*size - start.z)/dz);
+            if (ez < bounds.minZ && dz < 0) stop = Math.min(stop, ((bounds.minZ - 1)*size - start.z)/dz);
+        }
         const stepX = dx >= 0 ? 1 : -1;
         const stepY = dy >= 0 ? 1 : -1;
         const stepZ = dz >= 0 ? 1 : -1;
@@ -14653,40 +14672,36 @@ export class GameSession {
         let tMaxX = dx !== 0 ? ((stepX > 0 ? (cx + 1) * size : cx * size) - start.x) / dx : Infinity;
         let tMaxY = dy !== 0 ? ((stepY > 0 ? (cy + 1) * size : cy * size) - start.y) / dy : Infinity;
         let tMaxZ = dz !== 0 ? ((stepZ > 0 ? (cz + 1) * size : cz * size) - start.z) / dz : Infinity;
-        const visit = (x, y, z) => {
-            const bucket = this.obstacleSegmentGrid.get(this.cellKey(x, y, z));
-            if (!bucket)
-                return;
-            for (const obstacle of bucket) {
-                if (obstacle._queryStamp === stamp)
-                    continue;
-                obstacle._queryStamp = stamp;
-                if (callback(obstacle) === true) return true;
+        for (;;) {
+            const bucket = this.obstacleSegmentGrid.get(this.cellKey(cx, cy, cz));
+            if (bucket) {
+                for (const obstacle of bucket) {
+                    if (obstacle._queryStamp === stamp) continue;
+                    obstacle._queryStamp = stamp;
+                    if (callback(obstacle) === true) return true;
+                }
             }
-        };
-        if (visit(cx, cy, cz)) return true;
-        while (cx !== ex || cy !== ey || cz !== ez) {
+            if (cx === ex && cy === ey && cz === ez) return;
             // Never step an axis whose plane crossing lies beyond the ray's end
             // (tMax > 1): a ray landing exactly on a grid corner ties all three
             // tMax values at the endpoint, and stepping past it overshoots the
             // target cell forever (the DDA then grinds to its guard and eats
             // ~200k grid lookups per query — the player parked at the world
             // origin hits this constantly). Ties step X first.
-            if (tMaxX <= tMaxY && tMaxX <= tMaxZ && tMaxX <= 1) {
+            if (tMaxX <= tMaxY && tMaxX <= tMaxZ && tMaxX <= stop) {
                 cx += stepX;
                 tMaxX += tDeltaX;
             }
-            else if (tMaxY <= tMaxZ && tMaxY <= 1) {
+            else if (tMaxY <= tMaxZ && tMaxY <= stop) {
                 cy += stepY;
                 tMaxY += tDeltaY;
             }
-            else if (tMaxZ <= 1) {
+            else if (tMaxZ <= stop) {
                 cz += stepZ;
                 tMaxZ += tDeltaZ;
             }
             else
                 break;
-            if (visit(cx, cy, cz)) return true;
         }
     }
     getShipAvoidance(position, velocity, self) {
