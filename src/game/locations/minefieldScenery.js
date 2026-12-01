@@ -39,31 +39,33 @@ function guidePoint(a,b,t){
 // spans are clipped to the near plane before computing the projected tangent.
 function cableMesh(starts,ends,radii){
     const geometry=new T.InstancedBufferGeometry().copy(new T.PlaneGeometry(2,2));
-    geometry.setAttribute('start',new T.InstancedBufferAttribute(new Float32Array(starts),3));
+    // Pack the distance where a strand disappears alongside its first endpoint.
+    geometry.setAttribute('startAndReach',new T.InstancedBufferAttribute(new Float32Array(starts),4));
     geometry.setAttribute('end',new T.InstancedBufferAttribute(new Float32Array(ends),3));
     geometry.setAttribute('radius',new T.InstancedBufferAttribute(new Float32Array(radii),1));
     geometry.instanceCount=radii.length;
     const viewport=new T.Vector4(),height={value:500};
     const material=createFlightEffectMaterial({uniforms:{height},transparent:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true,
-        vertexShader:`attribute vec3 start,end;attribute float radius;uniform float height;
-        varying float edge,coverage,depth;
+        vertexShader:`attribute vec4 startAndReach;attribute vec3 end;attribute float radius;uniform float height;
+        varying float edge,coverage,relativeDepth;
         void main(){
-            vec3 a=(modelViewMatrix*vec4(start,1.)).xyz,b=(modelViewMatrix*vec4(end,1.)).xyz;
-            if(min(a.z,b.z)>-1.){gl_Position=vec4(2.,2.,2.,1.);return;}
+            vec3 a=(modelViewMatrix*vec4(startAndReach.xyz,1.)).xyz,b=(modelViewMatrix*vec4(end,1.)).xyz;
+            if(min(a.z,b.z)>-1. || max(a.z,b.z)<-startAndReach.w){gl_Position=vec4(2.,2.,2.,1.);return;}
             if(a.z> -1.)a=mix(a,b,(-1.-a.z)/(b.z-a.z));
             if(b.z> -1.)b=mix(b,a,(-1.-b.z)/(a.z-b.z));
             vec2 delta=b.xy/(-b.z)-a.xy/(-a.z);
             vec2 perpendicular=vec2(-delta.y,delta.x)/max(.000001,length(delta));
-            vec3 p=mix(a,b,position.y*.5+.5);depth=-p.z;
-            float pixel=2.*depth/(height*projectionMatrix[1][1]);
+            vec3 p=mix(a,b,position.y*.5+.5);
+            relativeDepth=-p.z/startAndReach.w;
+            float pixel=-2.*p.z/(height*projectionMatrix[1][1]);
             float width=max(radius,1.05*pixel);
             coverage=min(1.,radius/width);edge=position.x;
             p.xy+=perpendicular*edge*width;
             gl_Position=projectionMatrix*vec4(p,1.);
         }`,
-        fragmentShader:`varying float edge,coverage,depth;
+        fragmentShader:`varying float edge,coverage,relativeDepth;
         void main(){
-            float haze=smoothstep(310.,1540.,depth);
+            float haze=smoothstep(.20,1.,relativeDepth);
             float a=(1.-smoothstep(.20,1.,abs(edge)))*coverage*(1.-haze);
             float strand=.50+.50*max(0.,1.-abs(edge+.23)*1.6);
             vec3 color=mix(vec3(.19,.22,.24)*strand,vec3(.028,.039,.056),haze);
@@ -75,33 +77,52 @@ function cableMesh(starts,ends,radii){
 }
 function rigging(group,phone){
     const starts=[],ends=[],radii=[],steel=metalAssembly({lightRig:phone}),deck=0x65727a,brass=0xb48c55;
-    const cable=(a,b,radius=1.2)=>{starts.push(a.x,a.y,a.z);ends.push(b.x,b.y,b.z);radii.push(radius);};
+    const cable=(a,b,radius=1.2,reach=1540)=>{starts.push(a.x,a.y,a.z,reach);ends.push(b.x,b.y,b.z);radii.push(radius);};
     const mast=(x,y,z,r,h)=>{
         const foot=v(x,y-h,z),head=v(x,y,z);
         steel.rod(foot,head,r*.58,r*.35,deck,6);
         steel.rod(v(x,y-h*.78,z),v(x,y-h*.67,z),r,r,brass,8);
         steel.rod(v(x,y-2,z),head,r*1.35,r*.95,0x535b5c,8);
     };
+    // Slack lies across the raked string. Each span returns to the clamp
+    // at its end, including the two shorter leads to the ballast weights.
+    function slackSpan(a,b,bow){
+        const length=a.distanceTo(b),slack=length*.062;
+        const segments=length<50?2:4;
+        let last=a;
+        for(let i=1;i<=segments;i++){
+            const t=i/segments;
+            const next=a.clone().lerp(b,t).addScaledVector(bow,4*t*(1-t)*slack);
+            cable(last,next,.72,660);
+            last=next;
+        }
+    }
+    function ballast(end,direction,side){
+        const at=n=>end.clone().addScaledVector(direction,n*side);
+        steel.rod(end,at(2.4),1.25,1.8,brass,6,true);
+        steel.rod(at(2.4),at(6),1.8,4.2,deck,6,true);
+        steel.rod(at(6),at(10.6),4.2,3.8,0x535e65,6,true);
+        steel.rod(at(10.6),at(12.2),3.8,3.15,0x9d804e,6);
+    }
+    const clampOffset=v(-8.9,0,1.3);
     for(const {strings,step} of curtains){
-        let priorHead,priorFoot;
+        const direction=v(...step).normalize();
         for(const {first,count} of strings){
-            const direction=v(...step).normalize();
-            const clampOffset=v(-8.9,0,1.3);
             const head=v(...mines[first]).add(clampOffset).addScaledVector(direction,-37);
             const foot=v(...mines[first+count-1]).add(clampOffset).addScaledVector(direction,37);
-            cable(head,foot,.72);
+            const bow=v(-1,-.28,.34*Math.sin(first*.7));
+            bow.addScaledVector(direction,-bow.dot(direction)).normalize();
+            let last=head;
             for(let i=first;i<first+count;i++){
                 const mount=v(...mines[i]).add(clampOffset);
+                slackSpan(last,mount,bow);
                 steel.rod(mount.clone().addScaledVector(direction,-1.7),mount.clone().addScaledVector(direction,1.7),1.18,1.18,brass,6);
                 steel.rod(mount,mount.clone().add(v(1.7,0,0)),.95,.8,deck,5);
+                last=mount;
             }
-            if(priorHead){cable(priorHead,head,1.35);cable(priorFoot,foot,1.0);}
-            // Swaged end sockets take the cable loads at the two spars.
-            for(const end of [head,foot]){
-                steel.rod(end.clone().add(v(-6,0,0)),end.clone().add(v(6,0,0)),2.5,2.5,deck,6);
-                steel.rod(end.clone().add(v(-1,0,0)),end.clone().add(v(1,0,0)),3.1,3.1,brass,6);
-            }
-            priorHead=head;priorFoot=foot;
+            slackSpan(last,foot,bow);
+            ballast(head,direction,-1);
+            ballast(foot,direction,1);
         }
     }
     // Paired skeletal lantern towers. Their lenses sit on the survey fixtures.

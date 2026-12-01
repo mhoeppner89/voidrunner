@@ -16,11 +16,11 @@ export function metalAssembly({lightRig=false}={}){
         for(const i of g.index.array)idx.push(i+offset);
         g.dispose();
     }
-    function rod(a,b,r0,r1,hex,sides=8){
+    function rod(a,b,r0,r1,hex,sides=8,openEnds=false){
         const axis=new T.Vector3().subVectors(b,a);
         // Enclosed pipe ends and round bevels are subpixel on the distant rig.
         const narrow=lightRig&&Math.max(r0,r1)<2.5;
-        const g=new T.CylinderGeometry(r1,r0,axis.length(),lightRig?Math.min(sides,narrow?4:6):sides,1,narrow);
+        const g=new T.CylinderGeometry(r1,r0,axis.length(),lightRig?Math.min(sides,narrow?4:6):sides,1,narrow||openEnds);
         quat.setFromUnitVectors(up,axis.normalize());
         part(g.applyQuaternion(quat).translate((a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2),hex);
     }
