@@ -296,7 +296,12 @@ try {
         })()`);
         if(fleet)await evaluate(`(async()=>{
             const rt=__VOID_PRIVATEER__.getRuntime(),p=rt.save.player,T=await import('three');
-            rt.ships.length=0;p.velocity.fill(0);p.throttle=0;p.rotation=[0,0,0,1];
+            // The deployment rail moves the camera by up to 1,200 units.
+            // Build the measuring pose after the pilot has finished that rail.
+            const arrivalDeadline=performance.now()+30000;
+            while(rt.deploymentActive() && performance.now()<arrivalDeadline)await new Promise(requestAnimationFrame);
+            if(rt.deploymentActive())throw Error('Benchmark deployment did not finish');
+            rt.ships.length=0;p.velocity.fill(0);p.angularVelocity.fill(0);p.throttle=0;p.rotation=[0,0,0,1];
             const origin=new T.Vector3(...p.position),pose=(x,y,z)=>origin.clone().add(new T.Vector3(x,y,z)).toArray();
             const ids=${JSON.stringify(scene)}==='concord-frigate'?['concord-frigate']:['caravan','rookery'];
             for(const [i,id] of ids.entries()){
