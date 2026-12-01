@@ -160,6 +160,20 @@ test('boolean LOS stops early; projectiles retain nearest obstacle and ignored I
     assert.equal(visits, 2);
 });
 
+test('long departures keep the outermost obstacle and skip cells beyond the field', () => {
+    const s = gridSession([{id:'edge', x:0, y:0, z:80, radius:20}]);
+    s.ensureObstacleGrid();
+    let cells = 0;
+    const key = s.cellKey;
+    s.cellKey = (x,y,z) => { cells++; return key(x,y,z); };
+    for (const sign of [-1,1]) {
+        const ids = [];
+        s.forEachObstacleAlongSegment({x:0,y:0,z:100}, {x:0,y:0,z:sign*100000}, o => ids.push(o.id));
+        assert.deepEqual(ids, ['edge']);
+    }
+    assert.ok(cells < 25, String(cells));
+});
+
 test('grid rebuild cadence and instance switches rebuild the sparse index together', () => {
     const nodes = [{ id: 'a', x: 0, y: 0, z: 0, radius: 1 }], s = gridSession(nodes);
     s.ensureObstacleGrid(); const old = s.obstacleBoxIndex;
