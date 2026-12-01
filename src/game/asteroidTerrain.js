@@ -11,7 +11,7 @@ import { yieldStartup } from './startupWork.js';
 // Rendering uses ten meshes; collision divides those exact triangles into
 // small surface tiles so the spatial grid never queries a field-sized sphere.
 const STEP = 56, TILE = 168;
-let cached, preparing, work;
+let cached, preparing, work, tileWork, preparingTiles, collisionTiles;
 const corners = [[0,0,0],[1,0,0],[1,1,0],[0,1,0],[0,0,1],[1,0,1],[1,1,1],[0,1,1]];
 const tetrahedra = [[0,5,1,6],[0,1,2,6],[0,2,3,6],[0,3,7,6],[0,7,4,6],[0,4,5,6]];
 const edges = [[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]];
@@ -82,8 +82,7 @@ function* smoothRockNormals(geometry,fragment) {
     geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));geometry.setIndex(indices);
 }
 function* buildAsteroidTerrain() {
-    const fragments = [], tiles = new Map();
-    const origin = LOCATIONS.shardbelt.position;
+    const fragments = [], collisionSources = [];
     // Every fragment samples the same parent asteroid on the same grid.
     // Compute those expensive noise/crater terms once, at full precision;
     // each fragment still applies its own fractures and passages below.
@@ -143,14 +142,7 @@ function* buildAsteroidTerrain() {
             if(Math.hypot(nx,ny,nz)<1e-10)return;
             if(nx*(inside[0]-a[0])+ny*(inside[1]-a[1])+nz*(inside[2]-a[2])>0){const swap=b;b=c;c=swap;}
             const ia=vertex(a),ib=vertex(b),ic=vertex(c); indices.push(ia,ib,ic);
-            const tileCoord=axis=>Math.floor((positions[ia*3+axis]+positions[ib*3+axis]+positions[ic*3+axis])/3/TILE);
-            const key=tileCoord(0)+':'+tileCoord(1)+':'+tileCoord(2);
-            let tile=tiles.get(key);
-            if(!tile){tile={triangles:[],min:[Infinity,Infinity,Infinity],max:[-Infinity,-Infinity,-Infinity]};tiles.set(key,tile);}
-            for(let k=indices.length-3;k<indices.length;k++)for(let axis=0;axis<3;axis++){
-                const v=positions[indices[k]*3+axis];tile.triangles.push(v);
-                tile.min[axis]=Math.min(tile.min[axis],v);tile.max[axis]=Math.max(tile.max[axis],v);
-            }
+
         };
         for(let z=0;z<nz-1;z++)for(let y=0;y<ny-1;y++){
           for(let x=0;x<nx-1;x++){
@@ -182,9 +174,36 @@ function* buildAsteroidTerrain() {
         geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
         geometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
         geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
-        geometry.setIndex(indices);yield* smoothRockNormals(geometry,f);geometry.computeBoundingSphere();
+        geometry.setIndex(indices);
+        collisionSources.push({positions:new Float64Array(positions),indices:geometry.index.array});
+        yield* smoothRockNormals(geometry,f);geometry.computeBoundingSphere();
         fragments.push({id:f.id,geometry,triangles:indices.length/3});
     }
+    // The surface is visible well outside the collision field. Retain the
+    // original doubles until the tile builder runs, so local offsets round
+    // exactly as they did when triangles were emitted inline.
+    tileWork = buildCollisionTiles(collisionSources);
+    return {fragments, get obstacles() { return finishCollisionTiles(); },
+        triangles:fragments.reduce((sum,f)=>sum+f.triangles,0)};
+}
+
+function* buildCollisionTiles(sources) {
+    const tiles = new Map(), origin=LOCATIONS.shardbelt.position;
+    for (const {positions,indices} of sources) {
+        for (let t=0;t<indices.length;t+=3) {
+            const ia=indices[t], ib=indices[t+1], ic=indices[t+2];
+            const tileCoord=axis=>Math.floor((positions[ia*3+axis]+positions[ib*3+axis]+positions[ic*3+axis])/3/TILE);
+            const key=tileCoord(0)+':'+tileCoord(1)+':'+tileCoord(2);
+            let tile=tiles.get(key);
+            if(!tile){tile={triangles:[],min:[Infinity,Infinity,Infinity],max:[-Infinity,-Infinity,-Infinity]};tiles.set(key,tile);}
+            for(let k=t;k<t+3;k++)for(let axis=0;axis<3;axis++){
+                const v=positions[indices[k]*3+axis];tile.triangles.push(v);
+                tile.min[axis]=Math.min(tile.min[axis],v);tile.max[axis]=Math.max(tile.max[axis],v);
+            }
+            if ((t & 1023) === 0) yield;
+        }
+    }
+    sources.length=0;
     const obstacles=[];
     let tileCount=0;
     for(const [key,tile] of tiles){
@@ -199,7 +218,16 @@ function* buildAsteroidTerrain() {
             meshVerts:verts,meshIndices:indices,box:{hx:half[0],hy:half[1],hz:half[2],qx:0,qy:0,qz:0,qw:1}});
         if((++tileCount&15)===0)yield;
     }
-    return {fragments,obstacles,triangles:fragments.reduce((sum,f)=>sum+f.triangles,0)};
+    return obstacles;
+}
+
+function advanceTiles() {
+    const result=tileWork.next();
+    if (result.done) {collisionTiles=result.value;tileWork=undefined;}
+}
+function finishCollisionTiles() {
+    while (!collisionTiles) advanceTiles();
+    return collisionTiles;
 }
 
 export function getAsteroidTerrain() {
@@ -212,7 +240,7 @@ export function getAsteroidTerrain() {
 
 // The parent fragments and loose rocks share the same visibility boundary.
 export const SHARDBELT_VISIBILITY_RANGE = 25000;
-export function approachingAsteroidTerrain(systemId, position, destination) {
+export function approachingAsteroidTerrain(systemId, position, destination, range = SHARDBELT_VISIBILITY_RANGE + 6000) {
     if (systemId !== LOCATIONS.shardbelt.systemId || !position) return false;
     const origin = LOCATIONS.shardbelt.position;
     let x = position[0]-origin[0], y = position[1]-origin[1], z = position[2]-origin[2];
@@ -222,14 +250,32 @@ export function approachingAsteroidTerrain(systemId, position, destination) {
         const t = lengthSq ? Math.max(0, Math.min(1, -(x*dx+y*dy+z*dz)/lengthSq)) : 0;
         x += dx*t; y += dy*t; z += dz*t;
     }
-    return x*x + y*y + z*z <= (SHARDBELT_VISIBILITY_RANGE + 6000)**2;
+    return x*x + y*y + z*z <= range**2;
 }
 
 export function warmAsteroidTerrain(systemId, position, destination) {
-    if (!cached && !preparing && approachingAsteroidTerrain(systemId, position, destination)) void prepareAsteroidTerrain(2);
+    if (collisionTiles || !approachingAsteroidTerrain(systemId,position,destination)) return;
+    const near=approachingAsteroidTerrain(systemId,position,destination,SHARDBELT_COLLISION_WARMUP);
+    if (!cached || (near && !preparingTiles)) void prepareAsteroidTerrain(2,near);
 }
 
-export async function prepareAsteroidTerrain(sliceMs = 8) {
+export const SHARDBELT_COLLISION_WARMUP = 9000;
+export async function prepareAsteroidTerrain(sliceMs=8, includeCollisions=true) {
+    const terrain=await prepareSurface(sliceMs);
+    if (includeCollisions && !collisionTiles) {
+        preparingTiles ??= (async()=>{
+            let deadline=performance.now()+sliceMs;
+            while (!collisionTiles) {
+                advanceTiles();
+                if (performance.now()>=deadline) {await yieldStartup();deadline=performance.now()+sliceMs;}
+            }
+        })().finally(()=>{preparingTiles=undefined;});
+        await preparingTiles;
+    }
+    return terrain;
+}
+
+async function prepareSurface(sliceMs) {
     if(cached)return cached;
     if(preparing)return preparing;
     const task=(async()=>{

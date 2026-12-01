@@ -276,8 +276,9 @@ const beginSession = (mode, arena, tutorial = true) => {
             ui.preloadSessionAssets(save, { priority: 'high', includeLocation: mode !== 'arena' && mode !== 'observer' }),
         ]);
         const gameModule = await loadGameSession();
-        const {prepareAsteroidTerrain, approachingAsteroidTerrain} = await import('./game/asteroidTerrain.js');
-        if (arena || approachingAsteroidTerrain(save.player.systemId, save.player.position)) await prepareAsteroidTerrain();
+        const {prepareAsteroidTerrain, approachingAsteroidTerrain, SHARDBELT_COLLISION_WARMUP} = await import('./game/asteroidTerrain.js');
+        if (arena || approachingAsteroidTerrain(save.player.systemId, save.player.position))
+            await prepareAsteroidTerrain(8, Boolean(arena) || approachingAsteroidTerrain(save.player.systemId,save.player.position,undefined,SHARDBELT_COLLISION_WARMUP));
         const {prepareAzureRingImage,preparePlanetSurfaceTextures} = await import('./game/render.js');
         if (save.player.systemId === LOCATIONS.azure.systemId) prepareAzureRingImage();
         await preparePlanetSurfaceTextures();
