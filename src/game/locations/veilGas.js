@@ -65,22 +65,33 @@ function makeDust(root,texture,flashPosition,flash){
             float along=max(0.,-dot(eye,ray));
             vec3 q=eye+along*ray;
             float radius=length(q);
+            // Integrate a front fold and a deeper cavity on the actual chord.
+            // Their separation changes continuously as the observer crosses it.
+            float axis=-dot(eye,ray);
+            vec3 perpendicular=eye+ray*axis;
+            float halfChord=sqrt(max(0.,1.45-dot(perpendicular,perpendicular)));
+            float nearT=max(0.,axis-halfChord),farT=max(0.,axis+halfChord);
+            vec3 front=eye+ray*mix(nearT,farT,.22);
+            vec3 back=eye+ray*mix(nearT,farT,.79);
             // The projected column carries a cool shadow, a second lit fold
             // and backscatter at its broken edge, all in lane coordinates.
-            vec3 uvw=q*vec3(.31,.41,.83)+vec3(seed,.23,.6);
+            vec3 scale=vec3(.37,.45,.86),offset=vec3(seed,.23,.6);
+            vec3 uvw=front*scale+offset;
             float plume=texture(smoke,uvw).r;
-            float fold=texture(smoke,uvw*2.35+ray*.12+plume*.27).r;
+            float fold=texture(smoke,back*scale*2.35+offset+plume*.27).r;
             float grain=texture(smoke,uvw*5.2+fold*.21).r;
             float edge=1.09+.62*(plume-.5)+.28*(fold-.5)+.115*(grain-.5);
             float column=edge-radius;
             float density=smoothstep(-.21,.22,column);
             float lip=exp(-19.*abs(column-.025))*(.30+.7*fold);
-            float facing=.48+.52*dot(normalize(q+.001),lit);
+            float facing=.48+.52*dot(normalize(front+.001),lit);
             float ridge=pow(clamp(.5+2.8*(plume-.5)+1.4*(fold-.5),0.,1.),2.);
-            vec3 shadow=mix(vec3(.004,.008,.017),vec3(.036,.054,.084),ridge*(.3+.7*facing));
+            vec3 shadow=mix(vec3(.004,.008,.017),vec3(.088,.11,.14),ridge*(.32+.68*facing));
             shadow+=mix(vec3(.10,.24,.25),vec3(.29,.15,.20),smoothstep(.2,.8,fold))*lip*(.5+.7*facing);
-            float litGas=max(0.,1.-length(origin+q*size-flashPosition)/650.);
-            gl_FragColor=vec4(shadow+vec3(.19,.43,.65)*flash*litGas*litGas,clamp(density*(.82+.17*fold)+.2*lip,0.,.99));
+            float filigree=smoothstep(.42,.73,grain)*smoothstep(.41,.70,plume);
+            shadow+=vec3(.046,.070,.075)*filigree*(.3+.7*facing);
+            float litGas=max(0.,1.-length(origin+front*size-flashPosition)/650.);
+            gl_FragColor=vec4(shadow+vec3(.19,.43,.65)*flash*litGas*litGas,clamp(density*(1.-exp(-(farT-nearT)*(.68+1.55*fold)))+.18*lip,0.,.97));
         `+finish);
         // Keep the density texture reachable by the renderer's disposal pass.
         if(index===0)mat.map=texture;

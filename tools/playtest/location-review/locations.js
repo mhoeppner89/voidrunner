@@ -35,9 +35,9 @@ export const locations=[{
     captures:{'Level 16 drop':'drop','Approach':'approach','Middle gallery cover':'gallery','Through the ribs':'ribs','Under the keel':'keel',
         'Floodlit crane lane':'crane','Top layout':'top','Side layout':'side'},
 },{
-    name:'The Veil',site:'the-veil',captureDirectory:'veil',comparison:[['blockout','First block-out'],['blockout-2','Reactive sheets']],
-    scenario:'free-flight',makeCamera:veilCamera,paths:veilPaths,pathSeconds:{'Arc discharge':2.35},
-    captures:{'Approach from outside':'approach','Entering the murk':'murk','Dust lane ambush':'lane','Arc discharge':'arc','The eye':'eye','Layout':'layout'},
+    name:'The Veil',site:'the-veil',captureDirectory:'veil',comparison:[['before','Previous nebula'],['after','Revised nebula']],
+    scenario:'free-flight',makeCamera:veilCamera,paths:veilPaths,pathSeconds:{'Arc discharge':2.35,'Arc impact':2.35,'Along the ion sheet':2.35},
+    captures:{'Approach from outside':'approach','Entering the murk':'murk','Dust lane ambush':'lane','Arc discharge':'arc','The eye':'eye','Approaching full charge':'charge','Warning at the hull':'warning','Discharge at the hull':'strike','Along the sheet':'along','Dust edge':'edge','Crossing a dust lane':'crossing','Research beacon':'beacon'},
 },{
     name:'Wardline Minefield',site:'wardline-minefield',captureDirectory:'minefield',
     scenario:'free-flight',comparison:[['blockout','Approved block-out'],['art','Art pass']],makeCamera:mineCamera,paths:minePaths,
