@@ -10,6 +10,7 @@ import {pathToFileURL} from 'node:url';
 import {resolve} from 'node:path';
 import {GCProfiler} from 'node:v8';
 import {createHash} from 'node:crypto';
+import {readSync,writeSync} from 'node:fs';
 
 const root = pathToFileURL(resolve(process.env.ROOT ?? '.')).href;
 const {GameSession} = await import(root + '/src/game/game.js');
@@ -19,6 +20,7 @@ const {advanceFieldRoadmap} = await import(root + '/src/game/fieldRoadmap.js');
 const {LOCATIONS} = await import(root + '/src/game/data.js');
 const {seededRandom} = await import(root + '/src/game/random.js');
 
+const baton = process.env.PAIRED_STEPS ? Buffer.alloc(1) : undefined;
 const seed = Number(process.env.SEED ?? 718);
 const steps = Number(process.env.STEPS ?? 2400);
 if (!Number.isSafeInteger(steps) || steps < 1) throw Error('STEPS must be a positive integer');
@@ -96,6 +98,12 @@ async function measure(scene) {
     const heapStart = process.memoryUsage().heapUsed;
     const cpuStart = process.cpuUsage();
     for (let i=0; i<steps; i++) {
+        // A paired runner gives each process 60 consecutive steps. Waiting for
+        // the other build stays outside the per-step timer and sample window.
+        if (baton && i%60===0) {
+            writeSync(1,'ready\n');
+            if (readSync(0,baton,0,1,null)!==1) throw Error('Paired runner disconnected');
+        }
         const threadStart = threadTimes && process.threadCpuUsage();
         const start = performance.now();
         profile?.start(i);
