@@ -1648,7 +1648,7 @@ export class SpaceRenderer {
             const root = this.locationMeshes.get(id);
             if (!root) continue;
             const stale = () => this.disposed || this.locationMeshes.get(id) !== root;
-            const loadStationAsset = url => loadGlb(url, undefined, { omitDetailMaps: this.isIOS, renderer:this.renderer });
+            const loadStationAsset = url => loadGlb(url, undefined, { omitDetailMaps: this.isIOS, renderer:this.renderer, exactPositions:true });
             const location = LOCATIONS[id];
             const pending = loadStationAsset(stationModelPath(location)).then(async model => {
                 if (stale()) { this.disposeObject(model); return; }

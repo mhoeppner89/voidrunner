@@ -16,7 +16,9 @@ function geometryLayout(view, accessor) {
     if (!stride || view.byteLength % stride || (mode === 'ATTRIBUTES' && stride % 4)) return;
     return {mode, byteStride:stride, count:view.byteLength / stride};
 }
-export async function packModelDelivery(root) {
+export async function packModelDelivery(root, {quantize = false} = {}) {
+    const quantizer = quantize ? await import('./quantize-model-geometry.mjs') : undefined;
+    const reports = [];
     await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready]);
     const models = join(root,'assets/models');
     const shared = join(models,'shared');
@@ -41,6 +43,8 @@ export async function packModelDelivery(root) {
     }
     for (const name of files) {
         const {scene, views} = await read(name);
+        const trial = quantizer && /^(stations|capital)\//.test(name) ? quantizer.quantizeGeometry(name,scene,views) : undefined;
+        if (trial) reports.push(trial.stats);
         const images = new Map((scene.images??[]).map(image=>[image.bufferView,image]));
         const chunks = [];
         let length = 0, virtualLength = 0;
@@ -57,13 +61,14 @@ export async function packModelDelivery(root) {
                 view.byteLength = 4;
             }
             view.byteOffset = length;
+            const filter = trial?.filters.get(i);
             if (layout) {
                 const encoded = MeshoptEncoder.encodeGltfBuffer(bytes,layout.count,layout.byteStride,layout.mode);
-                if (encoded.length + 128 < bytes.length) {
+                if (filter || encoded.length + 128 < bytes.length) {
                     const decoded = Buffer.alloc(bytes.length);
                     MeshoptDecoder.decodeGltfBuffer(decoded,layout.count,layout.byteStride,encoded,layout.mode);
                     if (!bytes.equals(decoded)) throw Error('Geometry mismatch: '+name+' bufferView '+i);
-                    view.extensions = {...view.extensions,[EXT]:{buffer:0,byteOffset:length,byteLength:encoded.length,...layout}};
+                    view.extensions = {...view.extensions,[EXT]:{buffer:0,byteOffset:length,byteLength:encoded.length,...layout,...(filter ? {filter} : {})}};
                     view.buffer = 1;
                     view.byteOffset = virtualLength;
                     virtualLength += padded(bytes.length);
@@ -90,4 +95,5 @@ export async function packModelDelivery(root) {
         await writeFile(join(models,name + '.gz'),packed);
         await unlink(join(models,name));
     }
+    return reports;
 }

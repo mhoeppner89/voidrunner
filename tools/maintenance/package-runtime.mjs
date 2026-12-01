@@ -82,7 +82,12 @@ async function packageRuntime(output) {
         await cp(join(upstream,'LICENSE'), join(kit,'LICENSE'));
         await cp('tools/assets/licenses/basis-universal.txt', join(kit,'libs/basis/LICENSE'));
     }
-    await packModelDelivery(output);
+    const geometryReport = await packModelDelivery(output, {quantize:process.env.VR_QUANTIZE_GEOMETRY === '1'});
+    if (geometryReport.length) {
+        const dir=resolve('output/optimize/size');
+        await mkdir(dir,{recursive:true});
+        await writeFile(join(dir,'geometry-quantization.json'), JSON.stringify(geometryReport,null,2));
+    }
     await packColliders(output);
     const worker = join(output, 'sw.js');
     const workerSource = await readFile(worker, 'utf8');

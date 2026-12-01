@@ -114,7 +114,7 @@ export async function loadGlb(url, imageBatch, options) {
     } finally { activeLoads--; }
 }
 
-export async function buildGlbScene(arrayBuffer, imageBatch, { omitDetailMaps = false, reuseImages = false, modelURL, renderer } = {}) {
+export async function buildGlbScene(arrayBuffer, imageBatch, { omitDetailMaps = false, reuseImages = false, modelURL, renderer, exactPositions = false } = {}) {
     const { json, bin } = parseContainer(arrayBuffer);
     const views = (json.bufferViews ?? []).map(view => bin.subarray(view.byteOffset ?? 0, (view.byteOffset ?? 0) + view.byteLength));
     if (json.extensionsRequired?.includes('EXT_meshopt_compression')) {
@@ -125,7 +125,7 @@ export async function buildGlbScene(arrayBuffer, imageBatch, { omitDetailMaps = 
             if (!ext) continue;
             const bytes = new Uint8Array(view.byteLength);
             MeshoptDecoder.decodeGltfBuffer(bytes, ext.count, ext.byteStride,
-                bin.subarray(ext.byteOffset, ext.byteOffset + ext.byteLength), ext.mode);
+                bin.subarray(ext.byteOffset, ext.byteOffset + ext.byteLength), ext.mode, ext.filter);
             views[index] = bytes;
         }
     }
@@ -265,7 +265,7 @@ export async function buildGlbScene(arrayBuffer, imageBatch, { omitDetailMaps = 
         return material;
     });
 
-    const buildGeometry = (primitive) => {
+    const buildGeometry = (primitive, decodeNode) => {
         const geometry = new THREE.BufferGeometry();
         const readAccessor = (index) => {
             const accessor = json.accessors[index];
@@ -296,12 +296,24 @@ export async function buildGlbScene(arrayBuffer, imageBatch, { omitDetailMaps = 
             }
             return out;
         };
-        const position = readAccessor(primitive.attributes.POSITION);
+        let position = readAccessor(primitive.attributes.POSITION);
+        if (decodeNode?.scale) {
+            const restored = new Float32Array(position.length);
+            const words = new Uint32Array(restored.buffer);
+            const index = json.accessors[primitive.attributes.POSITION].extras.voidPositionResiduals;
+            const source = views[index];
+            const corrections = exactPositions ? new DataView(source.buffer,source.byteOffset,source.byteLength) : undefined;
+            for (let i=0;i<position.length;i++) {
+                restored[i] = position[i]*decodeNode.scale[0] + decodeNode.translation[i%3];
+                if (corrections) words[i] ^= corrections.getUint32(i*4,true);
+            }
+            position = restored;
+        }
         geometry.setAttribute('position', new THREE.BufferAttribute(position, 3));
         if (primitive.attributes.NORMAL !== undefined)
-            geometry.setAttribute('normal', new THREE.BufferAttribute(readAccessor(primitive.attributes.NORMAL), 3));
+            geometry.setAttribute('normal', new THREE.BufferAttribute(readAccessor(primitive.attributes.NORMAL), 3, json.accessors[primitive.attributes.NORMAL].normalized ?? false));
         if (primitive.attributes.TANGENT !== undefined)
-            geometry.setAttribute('tangent', new THREE.BufferAttribute(readAccessor(primitive.attributes.TANGENT), 4));
+            geometry.setAttribute('tangent', new THREE.BufferAttribute(readAccessor(primitive.attributes.TANGENT), 4, json.accessors[primitive.attributes.TANGENT].normalized ?? false));
         if (primitive.attributes.TEXCOORD_0 !== undefined)
             geometry.setAttribute('uv', new THREE.BufferAttribute(readAccessor(primitive.attributes.TEXCOORD_0), 2));
         if (primitive.attributes.COLOR_0 !== undefined) {
@@ -333,19 +345,23 @@ export async function buildGlbScene(arrayBuffer, imageBatch, { omitDetailMaps = 
             if (node.scale)
                 object.scale.fromArray(node.scale);
         }
-        if (node.mesh !== undefined) {
-            for (const primitive of json.meshes[node.mesh].primitives) {
+        const addMesh = (id,decodeNode) => {
+            for (const primitive of json.meshes[id].primitives) {
                 const material = materials[primitive.material ?? 0];
                 if (primitive.attributes.COLOR_0 !== undefined) material.vertexColors = true;
-                const mesh = new THREE.Mesh(buildGeometry(primitive), material);
-                mesh.name = json.meshes[node.mesh].name ?? object.name;
+                const mesh = new THREE.Mesh(buildGeometry(primitive,decodeNode), material);
+                mesh.name = json.meshes[id].name ?? object.name;
                 mesh.castShadow = true;
                 object.add(mesh);
             }
-        }
+        };
+        if (node.mesh !== undefined) addMesh(node.mesh);
         parent.add(object);
-        for (const child of node.children ?? [])
-            buildNode(child, object);
+        for (const child of node.children ?? []) {
+            const part = json.nodes[child];
+            if (part.extras?.voidPackedPrimitive) addMesh(part.mesh,part);
+            else buildNode(child, object);
+        }
     };
     const scene = json.scenes?.[json.scene ?? 0] ?? json.scenes?.[0];
     for (const node of scene?.nodes ?? [0])
