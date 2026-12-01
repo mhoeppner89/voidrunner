@@ -7269,7 +7269,9 @@ export class SpaceRenderer {
                         const material = source.clone();
                         if (!paintShipMaterial(material, faction, undefined, variant)) { material.dispose();continue; }
                         stabilizeMaterialNormals(material);
-                        const key = material.customProgramCacheKey() + '|' + signature;
+                        // Each livery keeps its own uniform values even when it shares a program.
+                        const detailed = variant === 'concord-frigate' && faction === 'pirates';
+                        const key = faction + '|' + detailed + '|' + signature;
                         if (signatures.has(key)) { material.dispose();continue; }
                         const mesh = makeMesh(material);mesh.name = 'traffic-faction-warmup';root.add(mesh);warmFade(material);signatures.add(key);
                     }
