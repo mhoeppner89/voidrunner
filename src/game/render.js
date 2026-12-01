@@ -3078,10 +3078,25 @@ export class SpaceRenderer {
         }
         this.updateGraveyardModelVisibility();
     }
-    updateWreckCache(now, calm, flightSeconds = now / 1000) {
-        if (!calm) this.quietFlightStart = undefined;
-        else this.quietFlightStart ??= flightSeconds;
-        if (!this.offscreenHull && this.wreckCacheDone && this.backgroundStationsReady === this.systemId) return;
+    startFlightHullStreaming() {
+        this.flightHullStreaming = true;
+        for (const variant of this.deferredHullModels ?? []) this.ensureGlbShipModel(variant);
+        this.deferredHullModels?.clear();
+    }
+    // A conservative camera-space box encloses these fighter hulls and their
+    // interpolation offset, including a hull that straddles the near plane.
+    hullWithinView(point, margin) {
+        const cam = this.camera;
+        if (!cam?.matrixWorldInverse) return true;
+        const view = this.tmpPosition.copy(point).applyMatrix4(cam.matrixWorldInverse);
+        const radius = 64, depth = -view.z;
+        if (depth < -radius) return false;
+        const halfHeight = (Math.max(0,depth) + radius) / cam.projectionMatrix.elements[5];
+        return Math.abs(view.x) <= halfHeight * cam.aspect * margin + radius &&
+            Math.abs(view.y) <= halfHeight * margin + radius;
+    }
+    updateWreckCache(now, calm) {
+        if (this.wreckCacheDone && this.backgroundStationsReady === this.systemId) return;
         const connection = globalThis.navigator?.connection;
         const idle = calm && !this.disposed && !modelLoaderBusy() && !modelNetworkBusy() && !this.graveyardStreaming &&
             navigator.onLine && navigator.serviceWorker?.controller && !connection?.saveData &&
@@ -3097,12 +3112,6 @@ export class SpaceRenderer {
         this.wreckCacheAfter ??= now + 5000;
         if (now < this.wreckCacheAfter || this.wreckCachePort) return;
         if (this.backgroundStationLoad) return;
-        if (this.offscreenHull && flightSeconds - this.quietFlightStart >= 5 &&
-            !this.glbShipModels.has(this.offscreenHull) && !this.glbShipLoading.has(this.offscreenHull)) {
-            this.ensureGlbShipModel(this.offscreenHull);
-            this.wreckCacheAfter = now + 5000;
-            return;
-        }
         if (this.backgroundStationsReady !== this.systemId && this.stationColliders?.size) {
             let nearest, distance = Infinity, localReady = false;
             for (const id of STATION_ASSET_IDS) {
@@ -4006,6 +4015,10 @@ export class SpaceRenderer {
     // Replace a voxel placeholder with the real hull once its GLB resolves.
     swapShipMesh(entity, voxelMesh, model, variant) {
         const resolvedVariant = variant ?? shipVariantForEntity(entity);
+        if (voxelMesh.userData.deferredAtlas && voxelMesh.userData.presented && voxelMesh.visible) {
+            this.camera?.updateMatrixWorld();
+            if (this.hullWithinView(voxelMesh.position, 1.3)) return;
+        }
         const glbMesh = this.createGlbShipMesh(entity, model, GLB_SHIP_CONFIG[resolvedVariant], resolvedVariant);
         glbMesh.position.copy(voxelMesh.position);
         glbMesh.quaternion.copy(voxelMesh.quaternion);
@@ -4106,13 +4119,14 @@ export class SpaceRenderer {
     }
     syncShips(entities, alpha = 0, arrivalTime, dt = 0, weather) {
         const revision = ++this.shipSyncRevision,exhaustTime=performance.now()*.001;
-        this.offscreenHull = undefined;
+        this.deferredHullModels?.clear();
         let liveCount = 0;
         entities.forEach((entity) => {
             if (entity.hull <= 0 || entity.jumpPursuit) return;
             let mesh = this.shipMeshes.get(entity.id);
             if (mesh?.userData.syncRevision !== revision) liveCount++;
             const variant = shipVariantForEntity(entity);
+            let deferredAtlas = false;
             // Fetch a hull only once it can matter on screen: the locked target
             // always, fighters within 2.5 km, capital hulls within 6 km. A far
             // NPC used to pull a 22 MB hull over mobile data; until its model
@@ -4122,20 +4136,15 @@ export class SpaceRenderer {
                 const reach = entity.capitalClass ? GLB_FETCH_CAPITAL : GLB_FETCH_FIGHTER;
                 const distanceSq = camera && p ? (p[0]-camera.x)**2 + (p[1]-camera.y)**2 + (p[2]-camera.z)**2 : 0;
                 if (entity.id === this.targetId || distanceSq < reach * reach) {
-                    // The two 4K atlases can each occupy the link for several
-                    // seconds. Reserve immediate transfers for close hulls and
-                    // a generous area around the view. Quiet flight primes the rest.
-                    let defer = false;
-                    if (GLB_SHIP_CONFIG[variant].largeAtlas && distanceSq > 1000**2 && entity.id !== this.targetId &&
-                        globalThis.navigator?.serviceWorker?.controller && this.camera.matrixWorldInverse) {
-                        const view = this.tmpPosition.fromArray(p).applyMatrix4(this.camera.matrixWorldInverse);
-                        defer = view.z >= 0;
-                        if (!defer) {
-                            view.applyMatrix4(this.camera.projectionMatrix);
-                            defer = Math.abs(view.x) > 2 || Math.abs(view.y) > 2;
-                        }
+                    // Defer only while preparing a docked flight. A close,
+                    // approaching, selected or near-frustum hull starts now.
+                    if (!this.flightHullStreaming && GLB_SHIP_CONFIG[variant].largeAtlas &&
+                        distanceSq > 1000**2 && entity.id !== this.targetId && this.camera?.matrixWorldInverse) {
+                        const speed = entity.velocity ? Math.hypot(...entity.velocity) : 0;
+                        deferredAtlas = distanceSq > (1000 + speed * 2)**2 &&
+                            !this.hullWithinView(this.tmpPosition.fromArray(p), 2);
                     }
-                    if (defer) this.offscreenHull ??= variant;
+                    if (deferredAtlas) (this.deferredHullModels ??= new Set()).add(variant);
                     else this.ensureGlbShipModel(variant);
                 }
             }
@@ -4174,6 +4183,7 @@ export class SpaceRenderer {
                 this.dynamicRoot.add(mesh);
                 this.shipMeshes.set(entity.id, mesh);
             }
+            if (deferredAtlas) mesh.userData.deferredAtlas = true;
             if (mesh.userData.dronePorts === undefined)
                 mesh.userData.dronePorts = mesh.getObjectByName('drone-docking-ports') ?? null;
             this.syncDronePorts(mesh.userData.dronePorts, entity.droneFleet, entity, dt);

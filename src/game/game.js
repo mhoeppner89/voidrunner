@@ -1582,6 +1582,7 @@ export class GameSession {
     async prepareFlightScene() {
         if (!this.renderer)
             return;
+        if (!this.save.player.dockedAt) this.renderer.startFlightHullStreaming?.();
         await prepareFlightColliders([playerShipVariant(this.save.player.shipId), ...this.ships.map(npcFlightVariant)]);
         // Populate the visible scene before compiling so the warm-up includes
         // the actual traffic variants and the current local environment.
@@ -3163,7 +3164,7 @@ export class GameSession {
         // departure film, which reduced motion skips.
         this.renderer?.updateWreckCache?.(now, flying && !this.save.player.dockedAt && !this.launchPreparing &&
             !this.ui.isModalOpen && !this.arena && this.hyperdriveFx === 'none' && !this.deathTimer &&
-            this.ui.planetTransitOverlay?.dataset.awaitingFlight !== 'true' && !nearbyEnemies && !hostileContact && !missileThreat && this.audio.currentContext !== 'combat', this.save.world.time);
+            this.ui.planetTransitOverlay?.dataset.awaitingFlight !== 'true' && !nearbyEnemies && !hostileContact && !missileThreat && this.audio.currentContext !== 'combat');
         if (flying !== this.cadenceFlying) {
             this.cadenceFlying = flying;
             this.renderBudget?.restart();
@@ -15263,6 +15264,7 @@ export class GameSession {
             return true;
         } finally {
             this.launchPreparing = false;
+            if (!this.save.player.dockedAt) this.renderer?.startFlightHullStreaming?.();
         }
     }
 
