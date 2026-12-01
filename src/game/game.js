@@ -13446,10 +13446,13 @@ export class GameSession {
                 ship.fleeing = saved.fleeing;
             }
         }
-        queueCapitalSections(this,ship,variant,npcShipScaleForVariant(variant));
+        this.prepareCapitalSections(ship);
         // The hull model streams from syncShips once it is within range or
         // targeted (render.js GLB_FETCH_*); Arena preloads its level's hulls.
         return ship;
+    }
+    prepareCapitalSections(ship){
+        queueCapitalSections(this,ship,ship.variant,npcShipScaleForVariant(ship.variant));
     }
     corvetteSubsystemDestroyed(ship,index){
         const m=capitalHull(ship).mounts[index];
@@ -13461,6 +13464,7 @@ export class GameSession {
         if(ship.missingPods&bit)return;
         ship.missingPods=(ship.missingPods??0)|bit;
         ship.collisionVariant=capitalCollisionVariant(ship.variant,ship.missingPods);
+        this.prepareCapitalSections(ship);
         if(m.kind==='emitter'){
             ship.ecmStoppedAt=this.save.world.time;
             this.playWorldSound?.('ecm-collapse',1,...ship.position);
@@ -13526,7 +13530,7 @@ export class GameSession {
         if(capitalClass==='frigate')equipFrigate(ship);
         if(capitalClass==='cruiser')equipCruiser(ship);
         equipCapitalLoot(this,ship);
-        queueCapitalSections(this,ship,variant,npcShipScaleForVariant(variant));
+        this.prepareCapitalSections(ship);
         // The model streams from syncShips within 6 km or when targeted; the
         // correctly scaled voxel silhouette covers the load window.
         return ship;
