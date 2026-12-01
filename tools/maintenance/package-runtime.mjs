@@ -5,6 +5,7 @@ import {fileURLToPath} from 'node:url';
 import {gzipSync} from 'node:zlib';
 import {COCKPITS, hasPaintedCockpit, paintedCockpitAssets} from '../../src/game/cockpitDefinitions.js';
 import {packWrecks, verifyWrecks} from '../assets/pack-graveyard-models.mjs';
+import {packColliders} from '../assets/pack-colliders.mjs';
 import {packModelDelivery} from '../assets/pack-model-delivery.mjs';
 
 const cockpitFiles = new Set(Object.keys(COCKPITS).flatMap(id => paintedCockpitAssets(id)).map(url => fileURLToPath(url)));
@@ -65,6 +66,7 @@ async function packageRuntime(output) {
     for (const category of ['ships','capital'])
         execFileSync('python3',['tools/assets/pack-hull-textures.py',join(output,'assets/models',category),category],{stdio:'inherit'});
     await packModelDelivery(output);
+    await packColliders(output);
     const worker = join(output, 'sw.js');
     const workerSource = await readFile(worker, 'utf8');
     await writeFile(worker, workerSource.replaceAll("./assets/models/ships/wayfarer.glb'", "./assets/models/ships/wayfarer.glb.gz'"));
