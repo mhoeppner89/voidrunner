@@ -240,17 +240,17 @@ function relativeMatrix(bq){
     rotate(0,1,0,bq.x,bq.y,bq.z,bq.w,rotated);rotate(rotated.x,rotated.y,rotated.z,-qx,-qy,-qz,qw,rotated);matrix[1]=rotated.x;matrix[4]=rotated.y;matrix[7]=rotated.z;
     rotate(0,0,1,bq.x,bq.y,bq.z,bq.w,rotated);rotate(rotated.x,rotated.y,rotated.z,-qx,-qy,-qz,qw,rotated);matrix[2]=rotated.x;matrix[5]=rotated.y;matrix[8]=rotated.z;
 }
-let boxX,boxY,boxZ;
+const boxCenter = {x:0, y:0, z:0};
 function boxContact(j){const b=currentProfile.boxes;halfA[0]=(b[j+3]-b[j])/2;halfA[1]=(b[j+4]-b[j+1])/2;halfA[2]=(b[j+5]-b[j+2])/2;
-    if(boxBoxContact(boxX-(b[j]+b[j+3])/2,boxY-(b[j+1]+b[j+4])/2,boxZ-(b[j+2]+b[j+5])/2,halfA,halfB,matrix,contactScratch))record();
+    if(boxBoxContact(boxCenter.x-(b[j]+b[j+3])/2,boxCenter.y-(b[j+1]+b[j+4])/2,boxCenter.z-(b[j+2]+b[j+5])/2,halfA,halfB,matrix,contactScratch))record();
 }
 function boxBounds(){const ex=Math.abs(matrix[0])*halfB[0]+Math.abs(matrix[1])*halfB[1]+Math.abs(matrix[2])*halfB[2],ey=Math.abs(matrix[3])*halfB[0]+Math.abs(matrix[4])*halfB[1]+Math.abs(matrix[5])*halfB[2],ez=Math.abs(matrix[6])*halfB[0]+Math.abs(matrix[7])*halfB[1]+Math.abs(matrix[8])*halfB[2];
-    bounds[0]=boxX-ex;bounds[1]=boxY-ey;bounds[2]=boxZ-ez;bounds[3]=boxX+ex;bounds[4]=boxY+ey;bounds[5]=boxZ+ez;
+    bounds[0]=boxCenter.x-ex;bounds[1]=boxCenter.y-ey;bounds[2]=boxCenter.z-ez;bounds[3]=boxCenter.x+ex;bounds[4]=boxCenter.y+ey;bounds[5]=boxCenter.z+ez;
 }
 const obstacleQuaternion={x:0,y:0,z:0,w:1};
 export function shipVsBox(position,q,variant,scale,obstacle,out,stats){
     begin(position,q,variant,scale,out,stats);const b=obstacle.box;obstacleQuaternion.x=b.qx;obstacleQuaternion.y=b.qy;obstacleQuaternion.z=b.qz;obstacleQuaternion.w=b.qw;relativeMatrix(obstacleQuaternion);
-    rotate(obstacle.x-position.x,obstacle.y-position.y,obstacle.z-position.z,-qx,-qy,-qz,qw,rotated);boxX=rotated.x/scale;boxY=rotated.y/scale;boxZ=rotated.z/scale;
+    rotate(obstacle.x-position.x,obstacle.y-position.y,obstacle.z-position.z,-qx,-qy,-qz,qw,rotated);boxCenter.x=rotated.x/scale;boxCenter.y=rotated.y/scale;boxCenter.z=rotated.z/scale;
     halfB[0]=b.hx/scale;halfB[1]=b.hy/scale;halfB[2]=b.hz/scale;boxBounds();visits(boxContact);return deepest>0;
 }
 export function shipVsMesh(position,q,variant,scale,obstacle,out,stats){
@@ -337,18 +337,18 @@ export function shipVsShip(posA,qA,variantA,scaleA,posB,qB,variantB,scaleB,out,s
     let pending=2;pairs[0]=0;pairs[1]=0;
     while(pending){const ib=pairs[--pending],ia=pairs[--pending],na=a.nodes[ia],nb=b.nodes[ib];
         const x=(nb.minX+nb.maxX)*ratio/2,y=(nb.minY+nb.maxY)*ratio/2,z=(nb.minZ+nb.maxZ)*ratio/2;
-        boxX=matrix[0]*x+matrix[1]*y+matrix[2]*z+ox;boxY=matrix[3]*x+matrix[4]*y+matrix[5]*z+oy;boxZ=matrix[6]*x+matrix[7]*y+matrix[8]*z+oz;
+        boxCenter.x=matrix[0]*x+matrix[1]*y+matrix[2]*z+ox;boxCenter.y=matrix[3]*x+matrix[4]*y+matrix[5]*z+oy;boxCenter.z=matrix[6]*x+matrix[7]*y+matrix[8]*z+oz;
         halfB[0]=(nb.maxX-nb.minX)*ratio/2;halfB[1]=(nb.maxY-nb.minY)*ratio/2;halfB[2]=(nb.maxZ-nb.minZ)*ratio/2;boxBounds();
         if(stats)stats.boundsTests=(stats.boundsTests??0)+1;
         if(na.maxX<bounds[0]||na.minX>bounds[3]||na.maxY<bounds[1]||na.minY>bounds[4]||na.maxZ<bounds[2]||na.minZ>bounds[5])continue;
         halfA[0]=(na.maxX-na.minX)*.5;halfA[1]=(na.maxY-na.minY)*.5;halfA[2]=(na.maxZ-na.minZ)*.5;
-        if(!boxBoxOverlap(boxX-(na.minX+na.maxX)*.5,boxY-(na.minY+na.maxY)*.5,boxZ-(na.minZ+na.maxZ)*.5,halfA,halfB,matrix))continue;
+        if(!boxBoxOverlap(boxCenter.x-(na.minX+na.maxX)*.5,boxCenter.y-(na.minY+na.maxY)*.5,boxCenter.z-(na.minZ+na.maxZ)*.5,halfA,halfB,matrix))continue;
         // Keep authored traversal order: the first solid cell supplies the
         // response normal. Prune empty regions without changing that contact.
         if(!na.leaf){pairs[pending++]=ia+1;pairs[pending++]=ib;pairs[pending++]=a.nodes[ia+1].skip;pairs[pending++]=ib;continue;}
         if(!nb.leaf){pairs[pending++]=ia;pairs[pending++]=ib+1;pairs[pending++]=ia;pairs[pending++]=b.nodes[ib+1].skip;continue;}
         for(let j=nb.first;j<nb.end;j++){const k=b.order[j],v=b.boxes,x=(v[k]+v[k+3])*ratio/2,y=(v[k+1]+v[k+4])*ratio/2,z=(v[k+2]+v[k+5])*ratio/2;
-            boxX=matrix[0]*x+matrix[1]*y+matrix[2]*z+ox;boxY=matrix[3]*x+matrix[4]*y+matrix[5]*z+oy;boxZ=matrix[6]*x+matrix[7]*y+matrix[8]*z+oz;
+            boxCenter.x=matrix[0]*x+matrix[1]*y+matrix[2]*z+ox;boxCenter.y=matrix[3]*x+matrix[4]*y+matrix[5]*z+oy;boxCenter.z=matrix[6]*x+matrix[7]*y+matrix[8]*z+oz;
             halfB[0]=(v[k+3]-v[k])*ratio/2;halfB[1]=(v[k+4]-v[k+1])*ratio/2;halfB[2]=(v[k+5]-v[k+2])*ratio/2;
             boxBounds();
             for(let i=na.first;i<na.end;i++){
