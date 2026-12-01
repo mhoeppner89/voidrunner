@@ -4,12 +4,11 @@
 const pending = new Map();
 const downloaded = new Set();
 
-export async function readGzipResponse(response) {
+export async function readGzipResponse(response, magic) {
     // When the host supplies Content-Encoding, fetch has already inflated the file.
     if (response.headers.get('content-encoding')?.toLowerCase().split(/,\s*/).includes('gzip')) {
         const bytes = await response.arrayBuffer();
-        const header = new Uint8Array(bytes, 0, Math.min(2, bytes.byteLength));
-        if (header[0] !== 0x1f || header[1] !== 0x8b) return bytes;
+        if (bytes.byteLength >= 4 && new DataView(bytes).getUint32(0, true) === magic) return bytes;
         // A server can also gzip an already packed file as a transport encoding.
         response = new Response(bytes);
     }
@@ -42,7 +41,7 @@ export function fetchModelBytes(url, priority = 'auto') {
             // Content-Encoding have already let fetch decode this body.
             const packed = /\.glb\.gz(?:[?#]|$)/.test(key);
             const bytes = packed
-                ? await readGzipResponse(response)
+                ? await readGzipResponse(response, 0x46546c67)
                 : await response.arrayBuffer();
             if (packed && (bytes.byteLength < 12 || new DataView(bytes).getUint32(0,true) !== 0x46546c67))
                 throw new Error(`Invalid packed GLB ${key}`);

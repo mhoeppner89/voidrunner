@@ -1,5 +1,8 @@
 import {readGzipResponse} from './modelDelivery.js';
 
+// VRC1, followed by the little-endian collision payload.
+export const COLLISION_MAGIC = 0x31435256;
+
 // The build writes exact Float32 bit patterns once per distinct coordinate in
 // each axis. A reference selects the original bits, including signed zero.
 function expandAxes(buffer, axes, count) {
@@ -35,15 +38,20 @@ export function unpackShipColliders(buffer, profiles) {
 }
 
 export async function loadCollisionBuffer(url) {
+    let bytes;
     if (url.protocol === 'file:' && globalThis.process?.versions?.node) {
         const {readFile} = await import('node:fs/promises');
         const {gunzipSync} = await import('node:zlib');
         const raw = gunzipSync(await readFile(url));
-        return raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength);
+        bytes = raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength);
+    } else {
+        const response = await fetch(url);
+        if (!response.ok) throw Error('Could not load collision data: ' + response.status);
+        bytes = await readGzipResponse(response, COLLISION_MAGIC);
     }
-    const response = await fetch(url);
-    if (!response.ok) throw Error('Could not load collision data: ' + response.status);
-    return readGzipResponse(response);
+    if (bytes.byteLength < 4 || new DataView(bytes).getUint32(0, true) !== COLLISION_MAGIC)
+        throw Error('Invalid collision archive');
+    return bytes.slice(4);
 }
 
 export async function loadShipColliders(url, profiles) {

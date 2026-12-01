@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {applyAsteroidLightResponse} from './asteroidMaterials.js';
-import {LOCATIONS, locationInstanceRadius} from './data.js';
+import {LOCATIONS} from './data.js';
 import { SHARDBELT_FRAGMENTS, fragmentDistance, fragmentToWorld, worldToFragment, parentSkinDistance, parentRockDistance, rockNoise, stoneNoise } from './asteroidFieldLayout.js';
 import { prepareMeshQueryIndex, segmentMeshHit } from './meshQueries.js';
 import { prepareSurfaceMeshIndex } from './surfaceMeshCandidates.js';
@@ -210,17 +210,23 @@ export function getAsteroidTerrain() {
     cached=result.value;work=undefined;return cached;
 }
 
-// Start preparing several seconds before even a hyperdrive arrival. Restored
-// sessions inside this range finish the work behind the startup veil.
-export function approachingAsteroidTerrain(systemId, pos) {
-    if (systemId !== LOCATIONS.shardbelt.systemId || !pos) return false;
+// The parent fragments and loose rocks share the same visibility boundary.
+export const SHARDBELT_VISIBILITY_RANGE = 25000;
+export function approachingAsteroidTerrain(systemId, position, destination) {
+    if (systemId !== LOCATIONS.shardbelt.systemId || !position) return false;
     const origin = LOCATIONS.shardbelt.position;
-    const range = locationInstanceRadius('shardbelt') + 6000;
-    return (pos[0]-origin[0])**2 + (pos[1]-origin[1])**2 + (pos[2]-origin[2])**2 <= range**2;
+    let x = position[0]-origin[0], y = position[1]-origin[1], z = position[2]-origin[2];
+    if (destination) {
+        const dx = destination[0]-position[0], dy = destination[1]-position[1], dz = destination[2]-position[2];
+        const lengthSq = dx*dx + dy*dy + dz*dz;
+        const t = lengthSq ? Math.max(0, Math.min(1, -(x*dx+y*dy+z*dz)/lengthSq)) : 0;
+        x += dx*t; y += dy*t; z += dz*t;
+    }
+    return x*x + y*y + z*z <= (SHARDBELT_VISIBILITY_RANGE + 6000)**2;
 }
 
-export function warmAsteroidTerrain(systemId, position) {
-    if (!cached && !preparing && approachingAsteroidTerrain(systemId, position)) void prepareAsteroidTerrain(2);
+export function warmAsteroidTerrain(systemId, position, destination) {
+    if (!cached && !preparing && approachingAsteroidTerrain(systemId, position, destination)) void prepareAsteroidTerrain(2);
 }
 
 export async function prepareAsteroidTerrain(sliceMs = 8) {

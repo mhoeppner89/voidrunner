@@ -1586,10 +1586,11 @@ export class GameSession {
         await prepareFlightColliders([playerShipVariant(this.save.player.shipId), ...this.ships.map(npcFlightVariant)]);
         // Populate the visible scene before compiling so the warm-up includes
         // the actual traffic variants and the current local environment.
+        this.renderer.updateCamera(this.save.player.position, this.save.player.prevPosition, this.save.player.rotation, this.save.player.prevRotation, this.save.player.angularVelocity, 0, false, 0, 0);
+        this.renderer.combatHullPriority = Boolean(this.arena || this.audio?.currentContext === 'combat');
         this.renderer.syncShips(this.ships);
         this.renderer.syncProjectiles(this.projectiles, this.projStore);
         this.renderer.syncPickups(this.pickups, this.pickupStore);
-        this.renderer.updateCamera(this.save.player.position, this.save.player.prevPosition, this.save.player.rotation, this.save.player.prevRotation, this.save.player.angularVelocity, 0, false, 0, 0);
         // A hidden multiplayer canvas may never finish optional shader
         // warmup. The next visible frame can compile what it actually uses.
         if (!this.arena?.multiplayer || typeof document === 'undefined' || !document.hidden) {
@@ -2812,7 +2813,7 @@ export class GameSession {
         if (!force && this.save.world.time < this.nextAssetWarmupAt)
             return;
         this.nextAssetWarmupAt = this.save.world.time + 0.8;
-        warmAsteroidTerrain(this.save.player.systemId, this.save.player.position);
+        warmAsteroidTerrain(this.save.player.systemId, this.save.player.position, this.autopilot ? this.hyperdriveDestination()?.position : undefined);
         const planned = this.save.world.plannedDestinationId;
         const nav = this.save.player.navTargetId;
         let candidate = DOCK_LOCATION_IDS.includes(planned)
@@ -3162,6 +3163,7 @@ export class GameSession {
         // time underneath opaque station screens.
         // Docking and launch start a fresh cadence history independent of the
         // departure film, which reduced motion skips.
+        if (this.renderer) this.renderer.combatHullPriority = Boolean(this.arena || nearbyEnemies || hostileContact || missileThreat || this.audio.currentContext === 'combat');
         this.renderer?.updateWreckCache?.(now, flying && !this.save.player.dockedAt && !this.launchPreparing &&
             !this.ui.isModalOpen && !this.arena && this.hyperdriveFx === 'none' && !this.deathTimer &&
             this.ui.planetTransitOverlay?.dataset.awaitingFlight !== 'true' && !nearbyEnemies && !hostileContact && !missileThreat && this.audio.currentContext !== 'combat');
@@ -7400,6 +7402,7 @@ export class GameSession {
         this.armedJumpPointSide = 0;
         this.renderer.setArmedJumpPoint?.();
         this.recallMiningDrones('system-jump');
+        warmAsteroidTerrain(jump.toSystemId, LOCATIONS[jump.toLocationId]?.position);
         this.galaxyJump = jump;
         this.save.world.pendingJump = { ...jump };
         this.save.world.plannedSystemId ??= jump.toSystemId;
@@ -7735,7 +7738,7 @@ export class GameSession {
         const pitch=actions.pitch??0,yaw=actions.yaw??0,roll=actions.roll??0;
         this.hyperdriveEntrySteering=Math.max(Math.abs(pitch),Math.abs(yaw),Math.abs(roll))>0.35?{pitch,yaw,roll}:undefined;
         this.hyperdriveWaypoint=nav.kind==='waypoint'?nav:undefined;
-        warmAsteroidTerrain(this.save.player.systemId, nav.position);
+        warmAsteroidTerrain(this.save.player.systemId, this.save.player.position, nav.position);
         this.renderer?.prepareDestination?.(nav.position);
         this.recallMiningDrones('hyperdrive');
         this.autopilot = true;

@@ -6,7 +6,7 @@ import {stabilizeMaterialNormals} from './materialNormals.js';
 import {createFlightRenderer, createFlightEffectMaterial} from './flightDepth.js';
 import {createPixelResolveMaterial,createPixelSceneTarget,pixelTargetSamples,bindPixelResolve,FINITE_COLOUR_GLSL} from './pixelResolve.js';
 import {pixelRenderSize} from './retroDisplay.js';
-import {createAsteroidTerrain, activateAsteroidTerrain} from './asteroidTerrain.js';
+import {createAsteroidTerrain, activateAsteroidTerrain, SHARDBELT_VISIBILITY_RANGE} from './asteroidTerrain.js';
 import {createAsteroidFragmentMaterials, ASTEROID_FINISH_PALETTES,configureAsteroidShadows} from './asteroidMaterials.js';
 import {createLootVisualResources,createLootVisual,setLootVisualRarity,disposeLootVisualResources,pulseLootBeams} from './lootVisuals.js';
 import {FLEET_EQUIPMENT,equipmentHullId,droneDock} from './fleetEquipmentData.js';
@@ -89,8 +89,7 @@ const COCKPIT_ZOOM_IDLE = 1.018;
 // remain visible for 40,000 km. The Mourning root stays awake slightly beyond
 // that range so an offset wreck is not hidden by the field-centre cull before
 // its own exact 40,000 km check runs.
-const FIELD_CULL_RANGE = 25000;
-const FIELD_CULL_RANGE_SQ = FIELD_CULL_RANGE * FIELD_CULL_RANGE;
+const FIELD_CULL_RANGE_SQ = SHARDBELT_VISIBILITY_RANGE ** 2;
 export const WRECK_RENDER_DISTANCE = 40000;
 const WRECK_RENDER_DISTANCE_SQ = WRECK_RENDER_DISTANCE * WRECK_RENDER_DISTANCE;
 const MOURNING_ROOT_VISIBILITY_RANGE = WRECK_RENDER_DISTANCE + 6000;
@@ -3088,6 +3087,7 @@ export class SpaceRenderer {
     hullWithinView(point, margin) {
         const cam = this.camera;
         if (!cam?.matrixWorldInverse) return true;
+        cam.updateMatrixWorld();
         const view = this.tmpPosition.copy(point).applyMatrix4(cam.matrixWorldInverse);
         const radius = 64, depth = -view.z;
         if (depth < -radius) return false;
@@ -4015,8 +4015,7 @@ export class SpaceRenderer {
     // Replace a voxel placeholder with the real hull once its GLB resolves.
     swapShipMesh(entity, voxelMesh, model, variant) {
         const resolvedVariant = variant ?? shipVariantForEntity(entity);
-        if (voxelMesh.userData.deferredAtlas && voxelMesh.userData.presented && voxelMesh.visible) {
-            this.camera?.updateMatrixWorld();
+        if (GLB_SHIP_CONFIG[resolvedVariant]?.largeAtlas && voxelMesh.userData.presented && voxelMesh.visible) {
             if (this.hullWithinView(voxelMesh.position, 1.3)) return;
         }
         const glbMesh = this.createGlbShipMesh(entity, model, GLB_SHIP_CONFIG[resolvedVariant], resolvedVariant);
@@ -4117,6 +4116,26 @@ export class SpaceRenderer {
             setCoverage(mesh, initial * (1 - t));
         }});
     }
+    queueTrafficHull(entity, variant) {
+        const config = GLB_SHIP_CONFIG[variant];
+        if (!config || this.glbShipModels.has(variant) || this.glbShipLoading.has(variant)) return;
+        const priority = this.combatHullPriority || entity.hostile || entity.missionId || entity.frigateEncounterId ||
+            entity.tutorialEnemy || entity.arenaRunEnemy || entity.arenaRunWingman || entity.id === this.targetId;
+        if (!priority) {
+            const camera = this.camera?.position, p = entity.position;
+            const distanceSq = camera && p ? (p[0]-camera.x)**2 + (p[1]-camera.y)**2 + (p[2]-camera.z)**2 : 0;
+            const reach = entity.capitalClass ? GLB_FETCH_CAPITAL : GLB_FETCH_FIGHTER;
+            if (distanceSq >= reach * reach) return;
+            if (!this.flightHullStreaming && config.largeAtlas && distanceSq > 1000**2 && this.camera?.matrixWorldInverse) {
+                const speed = entity.velocity ? Math.hypot(...entity.velocity) : 0;
+                if (distanceSq > (1000 + speed * 2)**2 && !this.hullWithinView(this.tmpPosition.fromArray(p), 2)) {
+                    (this.deferredHullModels ??= new Set()).add(variant);
+                    return;
+                }
+            }
+        }
+        this.ensureGlbShipModel(variant);
+    }
     syncShips(entities, alpha = 0, arrivalTime, dt = 0, weather) {
         const revision = ++this.shipSyncRevision,exhaustTime=performance.now()*.001;
         this.deferredHullModels?.clear();
@@ -4126,28 +4145,7 @@ export class SpaceRenderer {
             let mesh = this.shipMeshes.get(entity.id);
             if (mesh?.userData.syncRevision !== revision) liveCount++;
             const variant = shipVariantForEntity(entity);
-            let deferredAtlas = false;
-            // Fetch a hull only once it can matter on screen: the locked target
-            // always, fighters within 2.5 km, capital hulls within 6 km. A far
-            // NPC used to pull a 22 MB hull over mobile data; until its model
-            // arrives it keeps the voxel placeholder (swapped in place below).
-            if (GLB_SHIP_CONFIG[variant] && !this.glbShipModels.has(variant) && !this.glbShipLoading.has(variant)) {
-                const camera = this.camera?.position, p = entity.position;
-                const reach = entity.capitalClass ? GLB_FETCH_CAPITAL : GLB_FETCH_FIGHTER;
-                const distanceSq = camera && p ? (p[0]-camera.x)**2 + (p[1]-camera.y)**2 + (p[2]-camera.z)**2 : 0;
-                if (entity.id === this.targetId || distanceSq < reach * reach) {
-                    // Defer only while preparing a docked flight. A close,
-                    // approaching, selected or near-frustum hull starts now.
-                    if (!this.flightHullStreaming && GLB_SHIP_CONFIG[variant].largeAtlas &&
-                        distanceSq > 1000**2 && entity.id !== this.targetId && this.camera?.matrixWorldInverse) {
-                        const speed = entity.velocity ? Math.hypot(...entity.velocity) : 0;
-                        deferredAtlas = distanceSq > (1000 + speed * 2)**2 &&
-                            !this.hullWithinView(this.tmpPosition.fromArray(p), 2);
-                    }
-                    if (deferredAtlas) (this.deferredHullModels ??= new Set()).add(variant);
-                    else this.ensureGlbShipModel(variant);
-                }
-            }
+            this.queueTrafficHull(entity, variant);
             // A race grid can supply an explicit hull variant even though the
             // entity role remains `trader`. Reconcile a changed variant just
             // like a newly spawned entity so a recycled id cannot keep the old
@@ -4183,7 +4181,6 @@ export class SpaceRenderer {
                 this.dynamicRoot.add(mesh);
                 this.shipMeshes.set(entity.id, mesh);
             }
-            if (deferredAtlas) mesh.userData.deferredAtlas = true;
             if (mesh.userData.dronePorts === undefined)
                 mesh.userData.dronePorts = mesh.getObjectByName('drone-docking-ports') ?? null;
             this.syncDronePorts(mesh.userData.dronePorts, entity.droneFleet, entity, dt);
@@ -5859,7 +5856,7 @@ export class SpaceRenderer {
             root.visible = rootId === this.activeInstanceId && LOCATIONS[rootId]?.systemId === this.systemId;
         });
         const shadows=this.activeInstanceId==='shardbelt';
-        if (shadows) activateAsteroidTerrain(this.asteroidTerrain);
+
         if(this.renderer?.shadowMap&&this.sunLight&&this.renderer.shadowMap.enabled!==shadows){
             this.renderer.shadowMap.enabled=shadows;this.sunLight.castShadow=shadows;
             if(shadows){this.renderer.shadowMap.needsUpdate=true;this.sunLight.shadow.needsUpdate=true;this.asteroidShadowRefreshAt=0;}
@@ -5877,6 +5874,7 @@ export class SpaceRenderer {
                 continue;
             }
             if (this.activeInstanceId === id) {
+                if (id === 'shardbelt') activateAsteroidTerrain(this.asteroidTerrain);
                 root.visible = true;
                 if (id === 'mourning-line') void this.ensureGraveyardModels();
                 continue;
@@ -5888,7 +5886,9 @@ export class SpaceRenderer {
             const visibilityRangeSq = id === 'mourning-line'
                 ? MOURNING_ROOT_VISIBILITY_RANGE_SQ
                 : FIELD_CULL_RANGE_SQ;
-            root.visible = dx * dx + dy * dy + dz * dz <= visibilityRangeSq;
+            const visible = dx * dx + dy * dy + dz * dz <= visibilityRangeSq;
+            if (id === 'shardbelt' && visible) activateAsteroidTerrain(this.asteroidTerrain);
+            root.visible = visible;
             if (id === 'mourning-line' && root.visible)
                 void this.ensureGraveyardModels();
         }

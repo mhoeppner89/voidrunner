@@ -45,8 +45,10 @@ const readStoredLanguage = () => {
 };
 currentLanguage = readStoredLanguage() ?? DEFAULT_LANGUAGE;
 
+const normalizeLanguage = value => SUPPORTED_LANGUAGES.includes(value) ? value : DEFAULT_LANGUAGE;
+
 export async function prepareLanguage(language) {
-    if (language === 'de' && !germanCatalog)
+    if (normalizeLanguage(language) === 'de' && !germanCatalog)
         germanCatalog = (await import('./i18n-de.js')).DE_CATALOG;
 }
 // Headless tools can switch language synchronously within one process.
@@ -58,7 +60,7 @@ if (typeof document !== 'undefined')
 export const getLanguage = () => currentLanguage;
 
 export const setLanguage = (language) => {
-    const next = SUPPORTED_LANGUAGES.includes(language) ? language : DEFAULT_LANGUAGE;
+    const next = normalizeLanguage(language);
     currentLanguage = next;
     try {
         if (typeof localStorage !== 'undefined')
