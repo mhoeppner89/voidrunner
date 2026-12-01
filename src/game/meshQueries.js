@@ -117,7 +117,7 @@ export function visitRayTriangleRanges(vertices, indices, ray, limit, visit) {
 // and ate shots in open space. The segment is transformed into the rock's
 // local frame (translate + inverse rotation), then Möller–Trumbore tests each
 // triangle; t is preserved by the rigid transform.
-export const segmentMeshHit = (start, end, obstacle, anyHit = false, stats) => {
+export const segmentMeshHit = (start, end, obstacle, anyHit = false, stats, unordered = false) => {
     const mesh = obstacle.meshVerts;
     const indices = obstacle.meshIndices;
     if (!mesh || !indices)
@@ -188,7 +188,7 @@ export const segmentMeshHit = (start, end, obstacle, anyHit = false, stats) => {
     // A nearest-distance ray is independent of face order. Reuse the hull
     // contact index on wreck surfaces: its leaves are grouped by location,
     // including across the interleaved authored faces of a torn wreck.
-    const spatial = !anyHit && obstacle.shape === 'wreck-mesh' && obstacle.surfaceOnly && indices.length > LEAF_TRIANGLES * 3
+    const spatial = (!anyHit || unordered) && obstacle.shape === 'wreck-mesh' && obstacle.surfaceOnly && indices.length > LEAF_TRIANGLES * 3
         ? prepareSurfaceMeshIndex(mesh, indices) : undefined;
     return localMeshHit(mesh, indices, sx, sy, sz, dx, dy, dz, anyHit, stats, spatial);
 };

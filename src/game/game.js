@@ -14983,7 +14983,7 @@ export class GameSession {
     }
     lineBlocked(start, end, ignoreId, solidsOnly=false) {
         if(!solidsOnly && this.save?.player?.systemId==='sidereal' && dustBlocks(start,end))return true;
-        return this.firstObstacleHitInfo(start, end, ignoreId, true) !== undefined;
+        return this.firstObstacleHitInfo(start, end, ignoreId, true, false, true) !== undefined;
     }
     // The line-test entry point: returns the nearest obstacle hit's parameter
     // t along the segment (or undefined). Callers that need to know WHAT was
@@ -14991,7 +14991,7 @@ export class GameSession {
     firstObstacleHit(start, end, ignoreId) {
         return this.firstObstacleHitInfo(start, end, ignoreId)?.t;
     }
-    firstObstacleHitInfo(start, end, ignoreId, anyHit = false, sweepCover = false) {
+    firstObstacleHitInfo(start, end, ignoreId, anyHit = false, sweepCover = false, visibilityOnly = false) {
         let best;
         let bestObstacle;
         const test = (obstacle) => {
@@ -15027,7 +15027,7 @@ export class GameSession {
                 // A drifting wreck section moved this step: sweep the segment in
                 // its frame, or a surface that closed on a slow torpedo is missed.
                 const from = sweepCover && obstacle.cover ? (this.coverSweepStart ??= new THREE.Vector3()).copy(start).sub(obstacle.prevPosition).add(obstacle.position) : start;
-                const hit = segmentMeshHit(from, end, obstacle, anyHit);
+                const hit = segmentMeshHit(from, end, obstacle, anyHit, undefined, visibilityOnly);
                 if (hit !== undefined && (best === undefined || hit < best)) {
                     best = hit;
                     bestObstacle = obstacle;
@@ -15052,7 +15052,7 @@ export class GameSession {
             const clearance = obstacle.losRadius + 1.5;
             if (sx * sx + sy * sy + sz * sz < clearance * clearance)
                 return;
-            const hit = segmentSphereHit(start, end, { x: obstacle.x, y: obstacle.y, z: obstacle.z }, obstacle.losRadius);
+            const hit = segmentSphereHit(start, end, obstacle, obstacle.losRadius);
             if (hit !== undefined && (best === undefined || hit < best)) {
                 best = hit;
                 bestObstacle = obstacle;
@@ -15065,6 +15065,7 @@ export class GameSession {
             if(this.coverSections&&!this.ignoreCover)for(const body of this.coverSections)if(test(body)===true)break;
         }else
             this.forEachObstacleAlongSegment(start, end, test);
+        if (visibilityOnly) return best;
         return best === undefined ? undefined : { t: best, obstacle: bestObstacle };
     }
     dockCandidate() {
