@@ -119,30 +119,45 @@ export function requestFieldRoadmap(session, center, recenter = false) {
 }
 
 // Advance the build for up to `budgetMs`. Cheap once the roadmap is ready.
-export function advanceFieldRoadmap(session, budgetMs = 4) {
+export function advanceFieldRoadmap(session, budgetMs = 4, maxBatches = Infinity) {
     const map = session.fieldRoadmap;
     if (!map || map.ready) return map;
     if (map.instanceId !== session.activeInstanceId) { session.fieldRoadmap = undefined; return undefined; }
     // The cached graph outlives drifting wreck cover: build it against the
     // field alone. Live route checks (entry legs, string-pulling) still see cover.
     session.ignoreCover = true;
-    try { return buildFieldRoadmap(session, map, budgetMs); } finally { session.ignoreCover = false; }
+    try { return buildFieldRoadmap(session, map, budgetMs, maxBatches); } finally { session.ignoreCover = false; }
 }
-function buildFieldRoadmap(session, map, budgetMs) {
+function buildFieldRoadmap(session, map, budgetMs, maxBatches) {
     const started = performance.now(), deadline = started + budgetMs;
     const scratch = map.scratch ??= { a: new THREE.Vector3(), b: new THREE.Vector3(), c: new THREE.Vector3(), d: new THREE.Vector3(), side: new THREE.Vector3(), up: new THREE.Vector3() };
     const { n, spacing } = map, half = (n - 1) / 2;
+    // Consecutive lattice points share a Y/Z row. Retain the same boxes and
+    // spheres entryPositionClear could reach on that row, in their original
+    // order. Refresh at each slice in case a mobile obstacle has moved.
+    let rowY, rowZ;
+    const row = scratch.row ??= [];
+    const includesTerrain = map.obstacles.at(-1)?.terrain;
     const nodeFree = (point) => {
-        if (session.entryPositionClear(point, map.obstacles, NODE_CLEARANCE)) return true;
+        if (rowY !== point.y || rowZ !== point.z) {
+            rowY = point.y; rowZ = point.z;
+            row.length = 0;
+            for (const o of map.obstacles) {
+                const b=o.box, reach=(b ? b.hx+b.hy+b.hz : Math.abs(o.collisionRadius)) + NODE_CLEARANCE + 1e-6;
+                if (Math.abs(o.y-rowY)>reach || Math.abs(o.z-rowZ)>reach) continue;
+                row.push(o);
+            }
+        }
+        if (session.entryPositionClear(point, row, NODE_CLEARANCE, Boolean(includesTerrain))) return true;
         if (!map.meshFallback) return false;
         for (const ray of RAYS) if (session.lineBlocked(point, scratch.d.copy(point).addScaledVector(ray, NODE_CLEARANCE * 1.3))) return false;
         return true;
     };
     const addNode = (x, y, z) => { map.positions.push(x, y, z); return map.positions.length / 3 - 1; };
-    while (performance.now() < deadline) {
+    for (let batch = 0; batch < maxBatches && (budgetMs === Infinity || performance.now() < deadline); batch++) {
         if (map.phase === 'nodes') {
             const total = n * n * n;
-            for (let step = 0; step < 64 && map.cursor < total; step += 1, map.cursor += 1) {
+            for (let step = 0; step < 16 && map.cursor < total; step += 1, map.cursor += 1) {
                 const i = map.cursor, ix = i % n, iy = Math.floor(i / n) % n, iz = Math.floor(i / (n * n));
                 scratch.a.set(map.center[0] + (ix - half) * spacing, map.center[1] + (iy - half) * spacing, map.center[2] + (iz - half) * spacing);
                 if (nodeFree(scratch.a)) map.lattice[i] = addNode(scratch.a.x, scratch.a.y, scratch.a.z);
@@ -164,7 +179,7 @@ function buildFieldRoadmap(session, map, budgetMs) {
         }
         else if (map.phase === 'edges') {
             const total = n * n * n;
-            for (let step = 0; step < 24 && map.cursor < total; step += 1, map.cursor += 1) {
+            for (let step = 0; step < 4 && map.cursor < total; step += 1, map.cursor += 1) {
                 const i = map.cursor, a = map.lattice[i];
                 if (a < 0) continue;
                 const ix = i % n, iy = Math.floor(i / n) % n, iz = Math.floor(i / (n * n));
@@ -179,28 +194,29 @@ function buildFieldRoadmap(session, map, budgetMs) {
         }
         else if (map.phase === 'portal-edges') {
             const chains = map.portalNodes;
-            for (; map.cursor < chains.length; map.cursor += 1) {
-                const ids = chains[map.cursor];
-                for (let k = 0; k < ids.length; k += 1) {
-                    const a = ids[k];
-                    if (a < 0) continue;
-                    // Along the bore: the next free point, and the one after
-                    // so a single blocked sample does not cut the chain.
-                    for (const step of [1, 2]) {
-                        const b = ids[k + step];
-                        if (b !== undefined && b >= 0 && edgeClear(session, map, a, b, scratch)) { map.edgeA.push(a); map.edgeB.push(b); break; }
-                    }
-                    // Out to the lattice: neighbouring cells within ~1.5 spacing.
-                    const p = map.positions, x = p[a * 3], y = p[a * 3 + 1], z = p[a * 3 + 2];
-                    const cx = Math.round((x - map.center[0]) / spacing + half), cy = Math.round((y - map.center[1]) / spacing + half), cz = Math.round((z - map.center[2]) / spacing + half);
-                    for (let dz = -1; dz <= 1; dz += 1) for (let dy = -1; dy <= 1; dy += 1) for (let dx = -1; dx <= 1; dx += 1) {
-                        const jx = cx + dx, jy = cy + dy, jz = cz + dz;
-                        if (jx < 0 || jy < 0 || jz < 0 || jx >= n || jy >= n || jz >= n) continue;
-                        const b = map.lattice[(jz * n + jy) * n + jx];
-                        if (b >= 0 && edgeClear(session, map, a, b, scratch)) { map.edgeA.push(a); map.edgeB.push(b); }
-                    }
+            const ids = chains[map.cursor];
+            const k = map.portalCursor++;
+            const a = ids?.[k];
+            if (a !== undefined && a >= 0) {
+                // Along the bore: the next free point, and the one after
+                // so a single blocked sample does not cut the chain.
+                for (const step of [1, 2]) {
+                    const b = ids[k + step];
+                    if (b !== undefined && b >= 0 && edgeClear(session, map, a, b, scratch)) { map.edgeA.push(a); map.edgeB.push(b); break; }
                 }
-                if (performance.now() >= deadline) { map.cursor += 1; break; }
+                // Out to the lattice: neighbouring cells within ~1.5 spacing.
+                const p = map.positions, x = p[a * 3], y = p[a * 3 + 1], z = p[a * 3 + 2];
+                const cx = Math.round((x - map.center[0]) / spacing + half), cy = Math.round((y - map.center[1]) / spacing + half), cz = Math.round((z - map.center[2]) / spacing + half);
+                for (let dz = -1; dz <= 1; dz += 1) for (let dy = -1; dy <= 1; dy += 1) for (let dx = -1; dx <= 1; dx += 1) {
+                    const jx = cx + dx, jy = cy + dy, jz = cz + dz;
+                    if (jx < 0 || jy < 0 || jz < 0 || jx >= n || jy >= n || jz >= n) continue;
+                    const b = map.lattice[(jz * n + jy) * n + jx];
+                    if (b >= 0 && edgeClear(session, map, a, b, scratch)) { map.edgeA.push(a); map.edgeB.push(b); }
+                }
+            }
+            if (!ids || map.portalCursor >= ids.length) {
+                map.cursor++;
+                map.portalCursor = 0;
             }
             if (map.cursor >= chains.length) finishRoadmap(map);
         }
@@ -265,16 +281,18 @@ export function planCombatRoute(session, ship, start, target, engage, tactic, pr
     const heap = s.heap; heap.length = 0;
     // A shadow or a side-on firing position can lie in any direction. Set
     // the heuristic to zero to find the nearest reachable one by route length.
-    const f = tactic ? i => map.cost[i] : (i) => map.cost[i] + Math.max(0, Math.hypot(p[i * 3] - target.x, p[i * 3 + 1] - target.y, p[i * 3 + 2] - target.z) - engage * 0.8);
+    const priority = map.priority ??= new Float64Array(map.nodeCount);
     const push = (i) => {
+        priority[i] = tactic ? map.cost[i] : map.cost[i] + Math.max(0,
+            Math.hypot(p[i*3]-target.x, p[i*3+1]-target.y, p[i*3+2]-target.z) - engage*.8);
         heap.push(i);
-        for (let k = heap.length - 1; k > 0;) { const up = (k - 1) >> 1; if (f(heap[k]) >= f(heap[up])) break; [heap[k], heap[up]] = [heap[up], heap[k]]; k = up; }
+        for (let k = heap.length - 1; k > 0;) { const up = (k - 1) >> 1; if (priority[heap[k]] >= priority[heap[up]]) break; [heap[k], heap[up]] = [heap[up], heap[k]]; k = up; }
     };
     const pop = () => {
         const top = heap[0], last = heap.pop();
         if (heap.length) {
             heap[0] = last;
-            for (let k = 0; ;) { const l = k * 2 + 1, r = l + 1; let m = k; if (l < heap.length && f(heap[l]) < f(heap[m])) m = l; if (r < heap.length && f(heap[r]) < f(heap[m])) m = r; if (m === k) break; [heap[k], heap[m]] = [heap[m], heap[k]]; k = m; }
+            for (let k = 0; ;) { const l = k * 2 + 1, r = l + 1; let m = k; if (l < heap.length && priority[heap[l]] < priority[heap[m]]) m = l; if (r < heap.length && priority[heap[r]] < priority[heap[m]]) m = r; if (m === k) break; [heap[k], heap[m]] = [heap[m], heap[k]]; k = m; }
         }
         return top;
     };

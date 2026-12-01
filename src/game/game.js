@@ -3262,7 +3262,7 @@ export class GameSession {
     }
     updateSimulation(dt, actions) {
         // The combat roadmap builds in slices, also during an Arena countdown.
-        if (this.fieldRoadmap && !this.fieldRoadmap.ready) advanceFieldRoadmap(this, 4);
+        if (this.fieldRoadmap && !this.fieldRoadmap.ready) advanceFieldRoadmap(this, Infinity, this.save.arenaRun?.countdown > 0 ? 10 : 32);
         if(this.arena?.run&&this.save.arenaRun.phase!=='combat')return;
         if (this.arena?.run && this.save.arenaRun.countdown > 0) {
             this.tickArenaRun(dt);
@@ -14132,12 +14132,12 @@ export class GameSession {
         const hull = this.playerHullExtents();
         return SHIP_COLLIDERS[playerShipVariant(this.save.player.shipId)].radius*this.playerHullScale() + ENTRY_CLEARANCE;
     }
-    entryPositionClear(position, obstacles, clearance = this.playerSpawnClearance()) {
+    entryPositionClear(position, obstacles, clearance = this.playerSpawnClearance(), includesTerrain = obstacles.at(-1)?.terrain) {
         if(this.activeInstanceId===CRUCIBLE && this.crucible){
             const o=this.crucible.origin;
             if(rockDistance(position.x-o[0],position.y-o[1],position.z-o[2])<clearance+12)return false;
         }
-        if (obstacles.at(-1)?.terrain) {
+        if (includesTerrain) {
             const origin = LOCATIONS.shardbelt.position;
             if (shardbeltSolidDistance(position.x-origin[0],position.y-origin[1],position.z-origin[2]) < clearance)
                 return false;
