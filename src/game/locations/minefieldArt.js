@@ -1,115 +1,173 @@
 import * as T from 'three';
 import {loadLocationPaint} from './locationPaint.js';
-import {markAttributeSpan} from '../renderWork.js';
-import {seededRandom} from '../random.js';
-import {mines,fixtures} from './minefieldLayout.js';
+import {createShockRing} from '../impactFx.js';
+import {createHullDebris} from '../explosionFx.js';
+import {createFlightEffectMaterial} from '../flightDepth.js';
+import {mines} from './minefieldLayout.js';
+import {contactMine} from './minefieldMetal.js';
+import {dressField} from './minefieldScenery.js';
 
-// All metal fittings and the lamp lens share the casing's index buffer.
-// Preserve the sphere UVs. Other parts read a white swatch under vertex paint.
-function casing(phone){
-    const positions=[],normals=[],colors=[],uv=[],indices=[],lens=[];
-    const tint=new T.Color(),up=new T.Vector3(0,1,0);
-    function piece(shape,colour,{paint=false,lamp=false}={}){
-        const {position,normal,uv:coords}=shape.attributes;
-        const offset=positions.length/3;
-        tint.setHex(colour);
-        positions.push(...position.array);normals.push(...normal.array);
-        for(let i=0;i<position.count;i++){
-            uv.push(paint?coords.getX(i):.985,paint?coords.getY(i):.975);
-            colors.push(tint.r,tint.g,tint.b);lens.push(lamp?1:0);
-        }
-        for(const i of shape.index.array)indices.push(offset+i);
-        shape.dispose();
-    }
-    const sides=phone?10:12;
-    piece(new T.SphereGeometry(8,sides,6),0xffffff,{paint:true});
-    piece(new T.CylinderGeometry(8.15,8.15,.85,sides,1,true),0x554d40);
-    piece(new T.CylinderGeometry(8.18,8.18,.18,sides,1,true).translate(0,.35,0),0xb3a38b);
-    // Opposed banks of contact horns have corroded collars and bare metal tips.
-    for(let i=0;i<8;i++){
-        const a=i*Math.PI/4,axis=new T.Vector3(Math.cos(a),i%2 ? .46 : -.38,Math.sin(a)).normalize();
-        const q=new T.Quaternion().setFromUnitVectors(up,axis);
-        piece(new T.CylinderGeometry(1.0,1.65,1.9,5,1,true).translate(0,7.85,0).applyQuaternion(q),0x82715b);
-        piece(new T.ConeGeometry(.94,4.9,5,1,true).translate(0,11.1,0).applyQuaternion(q),0xb3afa1);
-    }
-    piece(new T.CylinderGeometry(2.6,3.2,1.4,8,1,true).translate(0,7.6,0),0x4c4941);
-    piece(new T.SphereGeometry(1,8,2,0,Math.PI*2,0,Math.PI/2).scale(2.28,1.6,2.28).translate(0,8.55,0),0xffffff,{lamp:true});
-    piece(new T.CylinderGeometry(2.0,1.35,2.8,6,1,true).translate(0,-8,0),0x65594c);
-    piece(new T.CylinderGeometry(.42,.55,8,4,1,true).rotateZ(.15).translate(.6,-13,0),0x928779);
-    piece(new T.CylinderGeometry(.32,.23,4,3,1,true).rotateZ(-.35).translate(.55,-18.7,0),0x8c8173);
-    const geo=new T.BufferGeometry();
-    for(const [name,values,size] of [['position',positions,3],['normal',normals,3],['color',colors,3],['uv',uv,2],['signalLens',lens,1]])
-        geo.setAttribute(name,new T.Float32BufferAttribute(values,size));
-    geo.setIndex(indices);return geo;
+const detailRange=225;
+const uniform=value=>({value});
+const pulse=`
+    float fuse=max(0.,deadline-simTime);
+    float armed=step(.0001,fuse);
+    float progress=armed*(1.-clamp(fuse/1.85,0.,1.));
+    float cycle=mix(time*.28+phase,progress*(2.+progress*5.),armed);
+    float flash=pow(.5+.5*cos(cycle*6.283),mix(2.,5.,armed));
+`;
+
+function casingPaint(clock,simClock){
+    const material=new T.MeshBasicMaterial({vertexColors:true});
+    if(typeof document==='undefined')return material;
+    const primer=document.createElement('canvas');primer.width=primer.height=32;
+    const g=primer.getContext('2d');g.fillStyle='#748086';g.fillRect(0,0,32,32);g.fillStyle='white';g.fillRect(30,0,2,2);
+    material.userData.paintReady=loadLocationPaint(material,new URL('../../../assets/textures/locations/wardline-plate.webp',import.meta.url),primer,map=>{material.map=map;});
+    material.onBeforeCompile=s=>{
+        s.uniforms.time=clock;s.uniforms.simTime=simClock;
+        s.vertexShader='uniform float time,simTime; attribute float fuseEnd,signalLens; varying vec3 wardNormal,wardView; varying float lamp;\n'+s.vertexShader.replace('#include <color_vertex>',`#include <color_vertex>
+            float deadline=fuseEnd, phase=instanceMatrix[3].x*.013;
+            ${pulse}
+            lamp=signalLens*mix(.10+.13*flash,.34+flash*(1.65+progress*2.),armed);
+            wardNormal=mat3(instanceMatrix)*normal;
+            wardView=cameraPosition-(modelMatrix*instanceMatrix*vec4(position,1.)).xyz;`);
+        s.fragmentShader='varying vec3 wardNormal,wardView; varying float lamp;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+            vec3 N=normalize(wardNormal), V=normalize(wardView);
+            vec3 L=normalize(vec3(-.562,.265,.810));
+            float sun=max(dot(N,L),0.);
+            float metal=clamp(diffuseColor.b*2.5+.13,0.,.85);
+            float spec=pow(max(0.,dot(N,normalize(L+V))),mix(12.,57.,metal));
+            float rim=pow(1.-max(0.,dot(V,N)),3.);
+            diffuseColor.rgb=diffuseColor.rgb*(vec3(.18,.22,.29)+vec3(1.35,1.13,.91)*sun)
+                +metal*(vec3(.67,.53,.36)*spec+vec3(.13,.21,.25)*rim);
+            diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.04,.008)*lamp,step(.01,lamp));`);
+    };
+    return material;
 }
 
-function mineMaterial(clock){
-    const mat=new T.MeshBasicMaterial({vertexColors:true,color:0xffffff});
-    if(typeof document!=='undefined'){
-        const primer=document.createElement('canvas');primer.width=primer.height=32;
-        const g=primer.getContext('2d');g.fillStyle='#748065';g.fillRect(0,0,32,32);
-        g.fillStyle='white';g.fillRect(30,0,2,2);
-        mat.userData.paintReady=loadLocationPaint(mat,
-            new URL('../../../assets/textures/locations/wardline-casing.webp',import.meta.url),primer,map=>{mat.map=map;});
+// The distant batch has one facing quad per mine. At inspection range the
+// steel body replaces its silhouette; the optical halo stays on the lens.
+function distantMines(clock,simClock){
+    const geo=new T.InstancedBufferGeometry().copy(new T.PlaneGeometry(2,2));
+    const sites=new T.InstancedBufferAttribute(new Float32Array(mines.flat()),3);
+    const states=new T.InstancedBufferAttribute(new Float32Array(mines.length),1);
+    geo.setAttribute('site',sites);geo.setAttribute('fuseEnd',states);geo.instanceCount=mines.length;
+    const mat=createFlightEffectMaterial({uniforms:{time:clock,simTime:simClock,tiles:uniform(null)},transparent:true,depthWrite:false,
+        vertexShader:`attribute vec3 site; attribute float fuseEnd;
+        uniform float time,simTime; varying vec2 disc,tile,lens;
+        varying float bright,detail,flare,haze;
+        void main(){
+            float phase=site.x*.013,deadline=fuseEnd;${pulse}
+            vec4 center=modelViewMatrix*vec4(site,1.);
+            haze=smoothstep(240.,2050.,length(center.xyz));
+            detail=step(length(center.xyz),${detailRange.toFixed(1)});
+            float id=float(gl_InstanceID);
+            vec3 tip=vec3(-sin(.15*cos(id)),cos(.15*cos(id)),0.)*9.;
+            tip=vec3(tip.x*cos(id*1.7),tip.y,-tip.x*sin(id*1.7));
+            float pitch=.13*sin(id);
+            tip=vec3(tip.x,tip.y*cos(pitch)-tip.z*sin(pitch),tip.y*sin(pitch)+tip.z*cos(pitch));
+            center.xyz+=detail*mat3(modelViewMatrix)*tip;
+            vec2 up=vec2(modelViewMatrix[1].xy);
+            up=length(up)>.01?normalize(up):vec2(0.,1.);
+            vec2 right=vec2(up.y,-up.x);
+            flare=mix(.42,clamp(-center.z*.0011,.48,1.8)*(1.+progress*(.68+flash*.66)),armed);
+            disc=position.xy*(17.+8.*flare);
+            center.xy+=right*disc.x+up*disc.y;
+            bright=mix((.05+.12*flash)*(1.-.72*haze)*(1.-detail),.38+flash*(.68+.54*progress),armed);
+            lens=vec2(0.,(1.-detail)*9.);
+            tile=vec2(mod(id,4.),1.-mod(floor(id/4.),2.));
+            gl_Position=projectionMatrix*center;if(deadline<0.)gl_Position=vec4(2.,2.,2.,1.);
+        }`,
+        fragmentShader:`uniform sampler2D tiles;varying vec2 disc,tile,lens;
+        varying float bright,detail,flare,haze;
+        void main(){
+            vec2 uv=disc/32.+.5;
+            vec4 body=texture2D(tiles,(tile+clamp(uv,.002,.998))/vec2(4.,2.));
+            // The atlas includes the photographed lamp. Dim that patch under
+            // the live signal so eight baked red lenses cannot masquerade as
+            // eight armed mines on a distant string.
+            float glass=smoothstep(6.,8.5,disc.y)*smoothstep(.07,.24,body.r-max(body.g,body.b));
+            body.rgb*=1.-.84*glass;
+            body.rgb=mix(body.rgb,body.rgb*.18+vec3(.007,.009,.016),haze);
+            body.a*=1.-detail;
+            vec2 eye=(disc-lens)/flare;
+            float halo=exp(-dot(eye,eye)*.28)*bright*.43;
+            float core=(1.-smoothstep(.48,1.52,length(eye)))*bright;
+            float a=max(core,halo);
+            float alpha=a+body.a*(1.-a);if(alpha<.006)discard;
+            vec3 rgb=body.rgb*body.a*(1.-a)+(vec3(1.,.026,.004)+core*vec3(.55,.21,.045))*a;
+            gl_FragColor=vec4(rgb/alpha,alpha);
+        }`});
+    let retired=false;
+    mat.addEventListener('dispose',()=>{retired=true;mat.uniforms.tiles.value?.dispose();});
+    const ready=typeof document==='undefined'||new T.TextureLoader().loadAsync(
+        new URL('../../../assets/textures/locations/wardline-contacts.webp',import.meta.url).href).then(map=>{
+        if(retired){map.dispose();return false;}
+        map.colorSpace=T.SRGBColorSpace;mat.uniforms.tiles.value=map;return true;
+    }).catch(()=>false);
+    const mesh=new T.Mesh(geo,mat);mesh.frustumCulled=false;mesh.raycast=()=>{};
+    return {mesh,sites,states,ready};
+}
+
+// Keep the shock and casing programs in the location warm-up traversal.
+// The flak pool supplies flash and smoke. A chain can reuse the oldest slot.
+function burstPool(group){
+    const slots=[];
+    for(let i=0;i<6;i++){
+        const ring=createShockRing({radius:87,life:.63,thickness:.1,hex:0xffc48d,opacity:.84});
+        const shards=createHullDebris([i,0,0],1.8);
+        const root=new T.Group();root.add(ring.object,shards.object);root.visible=false;group.add(root);
+        slots.push({ring,shards,root,age:0,start:0});
     }
-    mat.onBeforeCompile=shader=>{
-        shader.uniforms.wardTime=clock;
-        shader.vertexShader='uniform float wardTime; attribute float wardRate,signalLens;\n'+shader.vertexShader.replace('#include <color_vertex>',`#include <color_vertex>
-            float phase=float(gl_InstanceID)*.91;
-            float key=max(0.,dot(mat3(instanceMatrix)*normal,vec3(-.48,.76,.44)));
-            vColor.rgb*=mix(vec3(.86,.91,1.),vec3(1.06,1.02,.92),.5+.5*cos(phase))*(.46+.58*key);
-            if(signalLens>.5){
-                float pulse=.5+.5*sin(wardTime*wardRate+phase);
-                vColor.rgb=mix(vec3(.21,.006,.003),vec3(1.45,.055,.012),pulse*pulse);
-            }`);
-    };
-    return mat;
+    let next=0;
+    function burst(x,y,z,now){
+        const slot=slots[next];next=(next+1)%slots.length;
+        slot.ring.update(-slot.age);slot.shards.update(-slot.age);
+        slot.age=0;slot.start=now;slot.root.position.set(x,y,z);
+        slot.ring.object.visible=true;slot.shards.object.position.set(0,0,0);
+        slot.root.visible=true;
+    }
+    function advance(now){
+        for(let i=0;i<slots.length;i++){
+            const s=slots[i];if(!s.root.visible)continue;
+            const age=now-s.start,dt=age-s.age;
+            if(age<0||age>s.shards.maxLife){s.root.visible=false;continue;}
+            s.ring.update(dt);s.ring.object.visible=age<.63;
+            s.shards.update(dt);
+            s.age=age;
+        }
+    }
+    return {burst,advance,reset(){for(const slot of slots)slot.root.visible=false;}};
 }
 
 export function createMinefieldArt(group,phone){
-    const transform=new T.Object3D(),color=new T.Color(),clock={value:0};
-    const body=new T.InstancedMesh(casing(phone),mineMaterial(clock),mines.length);
-    const idle=Math.fround(1.5);
-    const rates=new T.InstancedBufferAttribute(new Float32Array(mines.length).fill(idle),1);
-    body.geometry.setAttribute('wardRate',rates);
-    const setMine=(i,spent,armed,x=mines[i][0],y=mines[i][1],z=mines[i][2])=>{
-        transform.position.set(x,y,z);transform.scale.setScalar(spent?0:1);
-        transform.rotation.set(.13*Math.sin(i),i*1.7,.15*Math.cos(i));
-        transform.updateMatrix();body.setMatrixAt(i,transform.matrix);
-        markAttributeSpan(body.instanceMatrix,i*16,(i+1)*16);
-        const rate=armed?21:idle;
-        if(rates.getX(i)!==rate){rates.setX(i,rate);rates.needsUpdate=true;}
+    const clock=uniform(0),simClock=uniform(0),far=distantMines(clock,simClock);
+    const body=new T.InstancedMesh(contactMine(),casingPaint(clock,simClock),mines.length);
+    const timers=new T.InstancedBufferAttribute(new Float32Array(mines.length),1);
+    body.geometry.setAttribute('fuseEnd',timers);body.frustumCulled=false;body.raycast=()=>{};
+    const matrices=new Float32Array(mines.length*16),pose=new T.Object3D(),eye=new T.Vector3();
+    const setMine=(i,spent,armed,x=mines[i][0],y=mines[i][1],z=mines[i][2],deadline=0)=>{
+        pose.position.set(x,y,z);pose.rotation.set(.13*Math.sin(i),i*1.7,.15*Math.cos(i));
+        pose.updateMatrix();pose.matrix.toArray(matrices,i*16);
+        far.sites.setXYZ(i,x,y,z);far.sites.needsUpdate=true;
+        const state=spent?-1:armed?deadline:0;
+        if(far.states.getX(i)!==Math.fround(state)){far.states.setX(i,state);far.states.needsUpdate=true;}
     };
     for(let i=0;i<mines.length;i++)setMine(i,false,false);
-    group.add(body);
-    const fittings=[...fixtures];
-    const add=(local,size,color,roll=0)=>fittings.push({local,size,color,roll});
-    // Dead warning spars keep their old crossarms, torn reflectors and counterweights.
-    for(const f of fixtures.filter(f=>f.size[1]===37)){
-        const [x,y,z]=f.local;
-        add([x,y-12,z],[13,13,12],0x625e4f,.12);
-        add([x+7,y+6,z],[14,2,4],0xa58250,-.65);
-        add([x-9,y+8,z],[12,7,3],0x8d7854,.23);
-    }
-    const rng=seededRandom('Wardline edge fragments');
-    for(let i=0;i<16;i++){
-        const x=(i%2?1:-1)*(1410+rng()*230),y=rng()*500-250,z=rng()*3020-1510;
-        add([x,y,z],[8+rng()*24,2,9+rng()*22],i%3?0x686763:0x805b49,rng()*3);
-    }
-    for(const lit of [false,true]){
-        const pieces=fittings.filter(f=>Boolean(f.lit)===lit);
-        const batch=new T.InstancedMesh(new T.BoxGeometry(),lit?new T.MeshBasicMaterial():new T.MeshLambertMaterial(),pieces.length);
-        pieces.forEach((f,i)=>{
-            transform.rotation.set(0,0,f.roll??0);
-            transform.position.fromArray(f.local);transform.scale.fromArray(f.size);transform.updateMatrix();
-            batch.setMatrixAt(i,transform.matrix);batch.setColorAt(i,color.setHex(f.color));
-        });
-        group.add(batch);
-    }
-    const flecks=[];
-    for(let i=0;i<(phone?120:260);i++)flecks.push((rng()-.5)*2850,(rng()-.5)*700,(rng()-.5)*3350);
-    const dust=new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(flecks,3));
-    const glitter=new T.Points(dust,new T.PointsMaterial({color:0x9b9d92,size:1.55,opacity:.38,transparent:true,depthWrite:false}));
-    glitter.raycast=()=>{};group.add(glitter);
-    return {setMine,clock,paintReady:body.material.userData.paintReady};
+    // Three visits LOD.update before uploading child instance attributes.
+    const lod=new T.LOD();lod.raycast=()=>{};lod.add(body,far.mesh);group.add(lod);
+    lod.update=camera=>{
+        camera.getWorldPosition(eye);lod.worldToLocal(eye);
+        let count=0;
+        for(let i=0;i<mines.length;i++){
+            const offset=i*16,state=far.states.getX(i);
+            if(state<0 || (matrices[offset+12]-eye.x)**2+(matrices[offset+13]-eye.y)**2+(matrices[offset+14]-eye.z)**2>detailRange**2)continue;
+            for(let j=0;j<16;j++)body.instanceMatrix.array[count*16+j]=matrices[offset+j];
+            timers.setX(count++,state);
+        }
+        body.count=count;body.visible=count>0;
+        if(count){body.instanceMatrix.needsUpdate=true;timers.needsUpdate=true;}
+    };
+    const scenery=dressField(group,clock,phone),blasts=burstPool(group);
+    return {setMine,clock,blast:blasts.burst,reset:blasts.reset,advance(now){simClock.value=now;blasts.advance(now);},paintReady:Promise.all([body.material.userData.paintReady,far.ready,scenery]).then(results=>results.every(Boolean))};
 }
