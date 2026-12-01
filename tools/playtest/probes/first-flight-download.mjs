@@ -63,7 +63,7 @@ const server = createServer(async (req,res) => {
         },rate>=9?40:150);
     } catch { res.writeHead(404);res.end(); }
 });
-await new Promise(done=>server.listen(0,'127.0.0.1',done));
+await new Promise(done=>server.listen(Number(process.env.VR_HTTP_PORT ?? 0),'127.0.0.1',done));
 const chrome = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const browser = await chromium.launch({executablePath:existsSync(chrome)?chrome:undefined,
     args:['--mute-audio','--no-sandbox','--disable-gpu-sandbox','--use-angle='+(process.env.VR_ANGLE??'swiftshader')]});
@@ -71,6 +71,11 @@ try {
     const context = await browser.newContext(devices['Pixel 7 landscape']);
     const page = await context.newPage();
     const cdp = await context.newCDPSession(page);
+    await cdp.send('Performance.enable');
+    const compileMs = async () => {
+        const {metrics} = await cdp.send('Performance.getMetrics');
+        return 1000 * metrics.find(entry => entry.name === 'V8CompileDuration').value;
+    };
     // Fix only the two inputs to the normal new-career seed. Restore the clocks
     // before simulation, traffic generation and the loading screen run.
     await page.addInitScript(() => {
@@ -110,6 +115,7 @@ try {
         const began=Date.now(),bytes=total,offset=transfers.length;
         await page.goto(url,{waitUntil:'domcontentloaded',timeout:180000});
         await page.waitForFunction(()=>window.__VOID_PRIVATEER__?.newGame);
+        const titleMs=Date.now()-began, titleCompileMs=await compileMs();
         let failures=0;
         const onConsole=message=>{if(message.text().startsWith('Session startup failed.')) failures++;};
         page.on('console',onConsole);
@@ -141,7 +147,7 @@ try {
         const requests=transfers.slice(offset).map(entry=>({...entry}));
         // A cold page can leave a large cache write running across navigation.
         // Separate that traffic from requests made by the returning page.
-        report[phase]={ms:elapsed,bytes:total-bytes,requestBytes:requests.reduce((sum,r)=>sum+r.bytes,0),
+        report[phase]={titleMs,titleCompileMs,compileMs:await compileMs(),ms:elapsed,bytes:total-bytes,requestBytes:requests.reduce((sum,r)=>sum+r.bytes,0),
             failures,...await memory()};
         console.log(phase,report[phase]);
         await writeFile(join(out,phase+'-requests.json'),JSON.stringify(requests,null,2));
