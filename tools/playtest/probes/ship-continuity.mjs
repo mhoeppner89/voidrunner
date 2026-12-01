@@ -6,12 +6,16 @@ import {mkdir, writeFile} from 'node:fs/promises';
 const base=process.env.VR_BASE_URL ?? 'http://127.0.0.1:4173';
 const out=process.env.OUT ?? 'output/ship-continuity.json';
 const chrome='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-const browser=await chromium.launch({executablePath:existsSync(chrome)?chrome:undefined,args:['--no-sandbox','--disable-gpu-sandbox','--mute-audio','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const angle=process.env.VR_GPU==='metal'?'metal':'swiftshader';
+const browser=await chromium.launch({executablePath:existsSync(chrome)?chrome:undefined,args:['--no-sandbox','--disable-gpu-sandbox','--mute-audio','--use-gl=angle','--use-angle='+angle,'--enable-unsafe-swiftshader']});
 const report=[];
 try {
     const page=await browser.newPage({viewport:{width:1280,height:720},serviceWorkers:'block'});
     page.on('console',m=>{if(m.type()==='error')console.error(m.text());});
     page.on('pageerror',error=>console.error(error.message));
+    await page.addInitScript(()=>{
+        localStorage.setItem('void-privateer-settings-v1',JSON.stringify({music:0,effects:0,vibration:false,language:'en'}));
+    });
     await page.goto(base+'/game.html?startup-probe=1',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>!!window.__VOID_PRIVATEER__?.startArenaRun);
     await page.evaluate(async()=>{
