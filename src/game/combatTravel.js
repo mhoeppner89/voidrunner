@@ -19,7 +19,7 @@ export function prepareLocalPursuit(session) {
         const at=new THREE.Vector3(...ship.position);
         if(at.distanceTo(p)>1200||session.lineBlocked(at,p,ship.id))continue;
         ship.jumpPursuit={arrivalAt:null};
-        session.renderer?.spawnHyperdriveStreak?.(ship.position,ship.velocity,0xf0b66b);
+        session.renderer?.spawnHyperdriveStreak?.(ship.position,ship.velocity,0xf0b66b, ship.id);
         count++;
     }
     if(count)session.setMonitorStatus(t('PURSUIT · HOSTILES FOLLOWING'),4000);

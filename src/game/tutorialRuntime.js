@@ -113,7 +113,7 @@ export const TutorialRuntimeMethods={
             ship.destination=ship.tutorialDepartureGoal;
             this.updateTravelAI(ship,dt);
             if(this.save.world.time-ship.tutorialDepartureAt>=6){
-                this.renderer.spawnHyperdriveStreak?.(ship.position,ship.velocity);
+                this.renderer.spawnHyperdriveStreak?.(ship.position,ship.velocity, undefined, ship.id);
                 ship.hull=-1;q.flags.paulDeparted=true;
                 if(this.save.player.currentTargetId===ship.id)this.clearTarget();
                 this.persistSave();

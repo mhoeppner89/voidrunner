@@ -54,7 +54,7 @@ function logObjective(session,line,tone='info',summary=line) {
 function jump(session,ship) {
     const direction = new THREE.Vector3().fromArray(ship.velocity);
     if(direction.lengthSq()<1)direction.copy(NOSE).applyQuaternion(new THREE.Quaternion().fromArray(ship.rotation));
-    session.renderer.spawnHyperdriveStreak?.(ship.position,direction.toArray());
+    session.renderer.spawnHyperdriveStreak?.(ship.position,direction.toArray(), undefined, ship.id);
     ship.arenaJumped=true;ship.hull=-1;
 }
 const KICKER={destroy:'Primary target',stop:'Intercept',defend:'Escort'};

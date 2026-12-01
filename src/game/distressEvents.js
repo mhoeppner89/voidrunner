@@ -1803,7 +1803,7 @@ export const DistressMethods = {
         const base = Math.round(setup.payment * (0.55 + 0.45 * hullFraction));
         const clean = active.progress.strayed ? 0 : Math.round(setup.payment * DISTRESS_ESCORT_CLEAN_BONUS);
         const reward = base + clean;
-        this.renderer?.spawnHyperdriveStreak?.(ship.position, [0, 0, 1], 0xf0b66b);
+        this.renderer?.spawnHyperdriveStreak?.(ship.position, [0, 0, 1], 0xf0b66b, ship.id);
         this.ships = this.ships.filter(entry => entry !== ship);
         this.renderer?.syncShips?.(this.ships);
         this.finishDistress(active, 'escaped', {

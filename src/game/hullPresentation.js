@@ -4,6 +4,8 @@ import {MathUtils} from 'three';
 import {deckDensity} from './locations/thunderheadWeather.js';
 import {dustClearanceSquared} from './locations/veil.js';
 
+const paintDefaults = new WeakMap();
+
 export function approachCoverage(value, target, step) {
     return value < target ? Math.min(target, value + step) : Math.max(target, value - step);
 }
@@ -25,25 +27,48 @@ export function setCoverage(root, value) {
     const data = root.userData;
     if (value === (data.coverage ?? 1)) return;
     data.coverage = value;
-    if (!data.fadeMaterials) {
-        const materials = new Set();
+    if (!root.fadeMaterials) {
+        const materials = new Set(), owned = new Map();
+        const privatePaint = material => {
+            if (!material.userData.shared) return material;
+            let copy = owned.get(material);
+            if (!copy) {
+                copy = material.clone();
+                copy.onBeforeCompile = material.onBeforeCompile;
+                copy.customProgramCacheKey = material.customProgramCacheKey;
+                copy.userData.shared = false;
+                copy.userData.borrowedTextures = true;
+                owned.set(material,copy);
+            }
+            return copy;
+        };
         root.traverse(node => {
             if (!node.material) return;
             if (Array.isArray(node.material)) {
+                if (node.material.some(m=>m.userData.shared)) node.material=node.material.map(privatePaint);
                 for (const m of node.material) materials.add(m);
-            } else materials.add(node.material);
+            } else {
+                node.material=privatePaint(node.material);
+                materials.add(node.material);
+            }
         });
-        data.fadeMaterials = [...materials].filter(m => !m.userData.shared).map(material => ({
-            material, opacity: material.opacity, hash: material.alphaHash,
-        }));
+        root.fadeMaterials = [];
+        for (const material of materials) {
+            let entry = paintDefaults.get(material);
+            if (!entry) {
+                entry = {material, opacity:material.opacity, hash:material.alphaHash,
+                    output:material.uniforms?.uOutput?.value, intensity:material.uniforms?.uIntensity?.value};
+                paintDefaults.set(material,entry);
+            }
+            root.fadeMaterials.push(entry);
+        }
     }
-    for (const entry of data.fadeMaterials) {
+    for (const entry of root.fadeMaterials) {
         const m = entry.material;
         m.opacity = entry.opacity * value;
         const hash = entry.hash || (!m.transparent && value < 1);
         if (hash !== m.alphaHash) { m.alphaHash = hash; m.needsUpdate = true; }
-        // Custom exhaust and rim shaders supply their own alpha.
-        if (m.uniforms?.uOutput) m.uniforms.uOutput.value *= value;
-        if (m.uniforms?.uIntensity) m.uniforms.uIntensity.value *= value;
+        if (m.uniforms?.uOutput) m.uniforms.uOutput.value = entry.output * value;
+        if (m.uniforms?.uIntensity) m.uniforms.uIntensity.value = entry.intensity * value;
     }
 }

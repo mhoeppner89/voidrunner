@@ -350,7 +350,7 @@ function endCall(session,ship) {
     session.checkpointCorvette(ship);
     finishCall(session,ship.schedule.token);
     for (const member of session.ships) if (member === ship || member.convoyLeader === ship && !member.captured && !member.surrendered) {
-        session.renderer?.spawnHyperdriveStreak?.(member.position,member.velocity,0xa8dce4);
+        session.renderer?.spawnHyperdriveStreak?.(member.position,member.velocity,0xa8dce4, member.id);
         member.hull = -1;
     }
 }

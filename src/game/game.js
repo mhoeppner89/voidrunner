@@ -2756,7 +2756,7 @@ export class GameSession {
         }
         if (!force && next === this.activeInstanceId)
             return;
-        if(!this.arena&&next!==this.activeInstanceId)this.clearCombatDebris();
+        if(!this.arena&&next!==this.activeInstanceId)this.clearCombatDebris(true);
         if(next===CRUCIBLE)this.crucible ??= mineState(LOCATIONS[next].position);
         if(next===WARDLINE_FIELD || this.minefield)enterMinefield(this,next);
         if(this.deckWeather&&next!=='thunderhead-deck'){
@@ -4088,7 +4088,7 @@ export class GameSession {
         this.renderer.syncRaceBoosts?.([]);
         if (race?.racers?.length) {
             for (const racer of race.racers) {
-                this.renderer.spawnHyperdriveStreak?.(racer.position, racer.velocity, paletteForFaction(racer.faction, false).engine);
+                this.renderer.spawnHyperdriveStreak?.(racer.position, racer.velocity, paletteForFaction(racer.faction, false).engine, racer.id);
             }
         }
         this.ships = this.ships.filter((ship) => !ship.race);
@@ -7474,13 +7474,14 @@ export class GameSession {
         }
         return this.beginGalaxyGateTransition(jumpPoint);
     }
-    clearCombatDebris() {
+    clearCombatDebris(localBoundary = false) {
         if(this.coverSections?.length){
             this.coverSections.length=0;
             this.obstacleGridBuiltAt=-Infinity;
         }
         this.capitalBlastUntil=0;
-        this.renderer?.clearEffects?.();
+        if(localBoundary)this.renderer?.retireLocalWrecks?.();
+        else this.renderer?.clearEffects?.();
     }
     clearTransientSpace() {
         this.veilSheets=undefined;this.veilSampleAt=0;
@@ -8080,7 +8081,7 @@ export class GameSession {
             ship.destination=ship.convoyEscape;
             if(this.tmpD.fromArray(ship.position).distanceToSquared(this.tmpE.fromArray(ship.destination))<=60*60){
                 if(LOCATIONS[ship.convoyPort].kind==='jump-point'){
-                    this.renderer.spawnHyperdriveStreak?.(ship.position,ship.velocity,paletteForFaction(ship.faction,ship.hostile).engine);
+                    this.renderer.spawnHyperdriveStreak?.(ship.position,ship.velocity,paletteForFaction(ship.faction,ship.hostile).engine, ship.id);
                     ship.hull=-1;
                     if (this.save.world.capitalTraffic?.[ship.capitalSpawnKey]) this.checkpointCorvette(ship);
                     return;
@@ -8150,7 +8151,7 @@ export class GameSession {
             const hopping = ship.task?.kind === 'trade' || ship.task?.kind === 'smuggle' || ship.task?.kind === 'flee';
             if (hopping) {
                 const palette = paletteForFaction(ship.faction, ship.hostile);
-                this.renderer.spawnHyperdriveStreak?.(ship.position, ship.velocity, palette.engine);
+                this.renderer.spawnHyperdriveStreak?.(ship.position, ship.velocity, palette.engine, ship.id);
             }
             ship.hull = -1;
             if (this.save.world.capitalTraffic?.[ship.capitalSpawnKey]) this.checkpointCorvette(ship);

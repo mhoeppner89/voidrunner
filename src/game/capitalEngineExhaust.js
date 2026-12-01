@@ -59,14 +59,14 @@ export function createCapitalEngineExhaust(variant){
  }
  return root;
 }
-export function updateCapitalEngineExhaust(root,ship,time=0){
+export function updateCapitalEngineExhaust(root,ship,time=0,coverage=1){
  const v=ship.velocity??[0,0,0],drive=ship.stationDock?.phase==='docked'?0:ship.burning?1:Math.min(1,Math.hypot(v[0],v[1],v[2])/Math.max(1,ship.capitalBaseSpeed??ship.speed??1))*.7+.15;
  for(let i=0;i<root.children.length;i++){
   const engine=root.children[i],{layout:m,face,halo,jets}=engine.userData;
   const health=Math.max(0,Math.min(1,(ship.capitalMountHull?.[m.index]??m.maxHull)/m.maxHull));engine.visible=health>0&&ship.stationDock?.phase!=='docked';
-  face.material.uniforms.uTime.value=time+i*.8;face.material.uniforms.uOutput.value=health;face.material.uniforms.uDrive.value=drive;
-  halo.material.opacity=health*(.13+.1*drive);
+  face.material.uniforms.uTime.value=time+i*.8;face.material.uniforms.uOutput.value=health*coverage;face.material.uniforms.uDrive.value=drive;
+  halo.material.opacity=coverage*health*(.13+.1*drive);
   const length=m.radius*(.65+drive*1.4);
-  for(const jet of jets){jet.scale.set(m.radius*1.65,length,1);jet.position.z=length/2+.1;jet.material.uniforms.uTime.value=time+i*.8;jet.material.uniforms.uOutput.value=health;jet.material.uniforms.uDrive.value=drive;}
+  for(const jet of jets){jet.scale.set(m.radius*1.65,length,1);jet.position.z=length/2+.1;jet.material.uniforms.uTime.value=time+i*.8;jet.material.uniforms.uOutput.value=health*coverage;jet.material.uniforms.uDrive.value=drive;}
  }
 }

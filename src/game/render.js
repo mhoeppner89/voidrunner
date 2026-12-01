@@ -2992,6 +2992,7 @@ export class SpaceRenderer {
             this.pixelTextures.add(this.graveyardPlating);
             for (const config of GRAVEYARD_MODEL_WRECKS) {
                 const wreck = createCollisionWreck(config, center, GRAVEYARD_MODEL_COLLIDERS, this.graveyardPlating);
+                wreck.userData.revealAt=this.skyTime ?? 0;
                 root.add(freezeStaticTransforms(wreck));
                 this.graveyardModelMeshes.push(wreck);
             }
@@ -3031,6 +3032,13 @@ export class SpaceRenderer {
             let wreck = batches.get(variant);
             if (wreck) {
                 wreck = wreck.clone(true);
+                wreck.traverse(child=>{
+                    if(!child.isMesh)return;
+                    const source=child.material, owned=source.clone();
+                    owned.onBeforeCompile=source.onBeforeCompile;
+                    owned.customProgramCacheKey=source.customProgramCacheKey;
+                    child.material=owned;
+                });
                 wreck.name = config.id;
                 wreck.rotation.set(...config.rotation);
                 wreck.scale.setScalar(config.scale);
@@ -3059,8 +3067,14 @@ export class SpaceRenderer {
             root.add(wreck);
             clipWreckSections(wreck,this.camera);
             this.graveyardModelMeshes[index] = wreck;
-            fallback.removeFromParent();
-            this.disposeObject(fallback);
+            wreck.userData.revealAt=this.skyTime ?? 0;
+            if(root.visible && fallback.visible){
+                const start=fallback.userData.coverage ?? 1, duration=.65;
+                let age=0;
+                this.effects.push({object:fallback,life:duration,maxLife:duration,update:dt=>{
+                    age+=dt;setCoverage(fallback,start*Math.max(0,1-age/duration));
+                },dispose:()=>{fallback.removeFromParent();this.disposeObject(fallback);}});
+            } else {fallback.removeFromParent();this.disposeObject(fallback);}
         }
         this.updateGraveyardModelVisibility();
     }
@@ -3123,7 +3137,11 @@ export class SpaceRenderer {
             const dx = wreck.position.x - cam.x;
             const dy = wreck.position.y - cam.y;
             const dz = wreck.position.z - cam.z;
-            wreck.visible = rootVisible && dx * dx + dy * dy + dz * dz <= WRECK_RENDER_DISTANCE_SQ;
+            const distanceSq=dx*dx+dy*dy+dz*dz;
+            const coverage=rootVisible ? (1-THREE.MathUtils.smoothstep(distanceSq,34000**2,WRECK_RENDER_DISTANCE_SQ))
+                * Math.min(1,((this.skyTime ?? 1)-(wreck.userData.revealAt ?? -1))/.65) : 0;
+            wreck.visible=coverage>0;
+            if(wreck.visible)setCoverage(wreck,coverage);
         }
     }
     updateGraveyardInstances(frustum) {
@@ -3135,8 +3153,9 @@ export class SpaceRenderer {
                 const dx = piece.position[0] - cam.x;
                 const dy = piece.position[1] - cam.y;
                 const dz = piece.position[2] - cam.z;
-                if (dx * dx + dy * dy + dz * dz > WRECK_RENDER_DISTANCE_SQ)
-                    continue;
+                const distanceSq=dx*dx+dy*dy+dz*dz;
+                if (distanceSq > WRECK_RENDER_DISTANCE_SQ) continue;
+                const rangeScale=1-THREE.MathUtils.smoothstep(distanceSq,34000**2,WRECK_RENDER_DISTANCE_SQ);
                 this.viewSphere.center.set(...piece.position);
                 this.viewSphere.radius = batch.originRadius * Math.max(
                     Math.abs(piece.scale[0]), Math.abs(piece.scale[1]), Math.abs(piece.scale[2])) + 1;
@@ -3144,11 +3163,15 @@ export class SpaceRenderer {
                     continue;
                 // Compact surviving instances, instead of drawing hidden ones
                 // at tiny scale. Keep unchanged static matrices on the GPU.
-                if (batch.renderedPieces[count] !== piece || piece.moving) {
+                if (batch.renderedPieces[count] !== piece || piece.moving || (batch.rangeScales?.[count] ?? 1)!==rangeScale) {
                     this.tmpPosition.set(...piece.position);
                     this.tmpEuler.set(...piece.rotation);
                     this.tmpQuaternion.setFromEuler(this.tmpEuler);
-                    this.tmpScale.set(...piece.scale);
+                    if(rangeScale!==1 || batch.rangeScales){
+                        batch.rangeScales??=new Float64Array(batch.pieces.length).fill(1);
+                        batch.rangeScales[count]=rangeScale;
+                    }
+                    this.tmpScale.set(...piece.scale).multiplyScalar(rangeScale);
                     this.tmpMatrix.compose(this.tmpPosition, this.tmpQuaternion, this.tmpScale);
                     batch.mesh.setMatrixAt(count, this.tmpMatrix);
                     matrixStart = Math.min(matrixStart, count * 16);
@@ -3274,7 +3297,13 @@ export class SpaceRenderer {
     updateExplorationDerelict(mesh,node,visible){
         if(!node.derelict)return;
         const data=mesh.userData;
-        if(data.derelictEffect){data.derelictEffect.object.visible=visible;return;}
+        if(data.derelictEffect){
+            const object=data.derelictEffect.object;
+            object.visible=visible;
+            if(visible)setCoverage(object,Math.min(1,(this.skyTime-data.derelictRevealAt)/1.1)*
+                (1-THREE.MathUtils.smoothstep(object.position.distanceToSquared(this.camera.position),34000**2,WRECK_RENDER_DISTANCE_SQ)));
+            return;
+        }
         if(!visible)return;
         const variant=node.derelict,model=this.glbShipModels.get(variant);
         if(!model){this.ensureGlbShipModel(variant);return;}
@@ -3290,7 +3319,7 @@ export class SpaceRenderer {
         if(this.wreckFactory.jobs.size)return;
         const effect=this.wreckFactory.create(data.derelictSource,data.derelictActor);
         if(!effect)return;
-        effect.update(5);this.scene.add(effect.object);data.derelictEffect=effect;
+        effect.update(5);setCoverage(effect.object,0);data.derelictRevealAt=this.skyTime;this.scene.add(effect.object);data.derelictEffect=effect;
         this.derelictCollisionObstacles??=new Map();
         this.derelictCollisionObstacles.set(node.id,{systemId:node.systemId,obstacles:derelictSurfaceObstacles(effect.object,node.id)});
         this.staticObstacleRevision=(this.staticObstacleRevision??0)+1;
@@ -3298,7 +3327,14 @@ export class SpaceRenderer {
         this.disposeObject(data.derelictSource);delete data.derelictSource;
     }
     removeCombatLootNode(id) {
-        const mesh=this.combatLootMeshes?.get(id);if(mesh){mesh.userData.derelictVents?.dispose();const effect=mesh.userData.derelictEffect;if(effect){this.scene.remove(effect.object);effect.dispose();}if(mesh.userData.derelictSource)this.disposeObject(mesh.userData.derelictSource);this.scene.remove(mesh);this.combatLootMeshes.delete(id);}
+        const mesh=this.combatLootMeshes?.get(id);if(mesh){mesh.userData.derelictVents?.dispose();const effect=mesh.userData.derelictEffect;if(effect){
+            if(effect.object.visible){
+                let age=0;const start=effect.object.userData.coverage??1;
+                this.effects.push({object:effect.object,life:1.1,maxLife:1.1,update:dt=>{
+                    age+=dt;setCoverage(effect.object,start*Math.max(0,1-age/1.1));
+                },dispose:()=>effect.dispose()});
+            } else {this.scene.remove(effect.object);effect.dispose();}
+        }if(mesh.userData.derelictSource)this.disposeObject(mesh.userData.derelictSource);this.scene.remove(mesh);this.combatLootMeshes.delete(id);}
         if(this.derelictCollisionObstacles?.delete(id))this.staticObstacleRevision=(this.staticObstacleRevision??0)+1;
     }
     updateCombatLootNodes() {
@@ -3346,7 +3382,7 @@ export class SpaceRenderer {
                 entry.rotation[1] -= dt * .17;
             } else if (!colorChanged) continue;
 
-            const scale = wreckNodeVisualScale(node);
+            const scale = wreckNodeVisualScale(node)*(1-THREE.MathUtils.smoothstep(dx*dx+dy*dy+dz*dz,34000**2,WRECK_RENDER_DISTANCE_SQ));
             this.tmpPosition.fromArray(node.position);
             this.tmpEuler.set(...entry.rotation);
             this.tmpQuaternion.setFromEuler(this.tmpEuler);
@@ -4044,7 +4080,7 @@ export class SpaceRenderer {
         const dispose = () => mesh.userData.glb ? this.disposeGlbShip(mesh) : this.disposeObject(mesh);
         mesh.removeFromParent();
         if (!this.scene || !mesh.visible || !mesh.userData.presented) { dispose(); return; }
-        const jump = reason === 'exit' && this.inJumpView(mesh, ship);
+        const jump = reason === 'exit' && !ship?.carrierLaunch && (!ship?.launchOwner || mesh.userData.departureColor) && !ship?.stationDock && this.inJumpView(mesh, ship);
         const duration = reason === 'model' ? .4 : reason === 'destroy' ? .18 : jump ? .55 : 1.1;
         const initial = mesh.userData.coverage ?? 1;
         if (jump) this.spawnShipArrival(mesh, ship, true);
@@ -4115,7 +4151,7 @@ export class SpaceRenderer {
             }
             if (mesh.userData.dronePorts === undefined)
                 mesh.userData.dronePorts = mesh.getObjectByName('drone-docking-ports') ?? null;
-            this.syncDronePorts(mesh.userData.dronePorts, entity.droneFleet, entity);
+            this.syncDronePorts(mesh.userData.dronePorts, entity.droneFleet, entity, dt);
             mesh.userData.syncRevision = revision;
             mesh.position.set(...entity.position);
             if (entity.prevPosition && alpha >= 0) {
@@ -4137,7 +4173,7 @@ export class SpaceRenderer {
                 updateFrigateSystems(mesh.userData.frigateSystems,entity);
             }
             this.syncCapitalParts(mesh,entity);
-            if(mesh.userData.capitalExhaust)updateCapitalEngineExhaust(mesh.userData.capitalExhaust,entity,exhaustTime);
+
             const damage = 1 - entity.hull / entity.maxHull;
             const baseScale = Number(mesh.userData.baseScale ?? 1);
             // Rigid hulls keep a fixed scale. Engine effects carry the animation.
@@ -4160,11 +4196,19 @@ export class SpaceRenderer {
                 data.swapCoverage = approachCoverage(data.swapCoverage, 1, dt / .4);
             const weatherHere = this.activeInstanceId === 'thunderhead-deck' || this.systemId === 'sidereal' && this.veil?.visible;
             if (weatherHere || data.cloudCoverage < 1) {
-                const target = weatherHere ? cloudTransmission(this,entity,mesh.position,weather) : 1;
-                data.cloudCoverage = first ? target : approachCoverage(data.cloudCoverage ?? 1,target,dt / .7);
+                data.weatherSampleIn = (data.weatherSampleIn ?? 0) - dt;
+                if (data.weatherSampleIn <= 0 || data.weatherSite !== this.activeInstanceId || !weatherHere) {
+                    data.weatherTarget = weatherHere ? cloudTransmission(this,entity,mesh.position,weather) : 1;
+                    data.weatherSampleIn = .1;
+                    data.weatherSite = this.activeInstanceId;
+                }
+                data.cloudCoverage = first ? data.weatherTarget :
+                    approachCoverage(data.cloudCoverage ?? 1,data.weatherTarget,dt / .7);
             }
             const coverage = data.entryCoverage * (data.swapCoverage ?? 1) * (data.cloudCoverage ?? 1);
             mesh.visible = coverage > 0;
+            setCoverage(mesh, coverage);
+            if(data.capitalExhaust)updateCapitalEngineExhaust(data.capitalExhaust,entity,exhaustTime,coverage);
             const emissiveIntensity = entity.race ? 0.24 + damage * 0.12 : entity.hostile ? 0.18 + damage * 0.28 : damage * 0.12;
             const emissiveMaterials = mesh.userData.emissiveMaterials;
             if (emissiveMaterials) {
@@ -4195,12 +4239,12 @@ export class SpaceRenderer {
                 else if(shell.userData.collapse===undefined)shell.userData.collapse=shell.userData.wasOnline?exhaustTime:exhaustTime-1;
                 const fraction=shell.userData.collapse===undefined?1:Math.max(0,1-(exhaustTime-shell.userData.collapse));
                 shell.visible=fraction>0;shell.scale.setScalar(fraction);
-                shell.material.uniforms.time.value=exhaustTime;shell.material.uniforms.strength.value=fraction;
+                shell.material.uniforms.time.value=exhaustTime;shell.material.uniforms.strength.value=fraction*coverage;
                 shell.userData.wasOnline=entity.capitalMountHull?.[0]>0;
             }
             const rimMaterial = mesh.userData.rimMaterial;
             if (rimMaterial?.uniforms) {
-                rimMaterial.uniforms.uIntensity.value = entity.hostile ? 0.7 + damage * 0.2 : 0.62;
+                rimMaterial.uniforms.uIntensity.value = (entity.hostile ? 0.7 + damage * 0.2 : 0.62) * coverage;
             }
             if(entity.crippled){
                 const leak=mesh.userData.driveLeak??=createDriveLeak(mesh);
@@ -4223,7 +4267,6 @@ export class SpaceRenderer {
                     flare.scale.setScalar(baseSize * (boost > 1 ? 1.08 : 1));
                 }
             }
-            setCoverage(mesh, coverage);
         });
         // Every current ID is in the map now. An equal-count replacement
         // leaves an extra old entry until this sweep removes it.
@@ -4263,7 +4306,7 @@ export class SpaceRenderer {
         const group=new THREE.Group();group.name='drone-docking-ports';group.userData.hullId=hullId;
         group.userData.dockVisuals=new Map();return group;
     }
-    syncDronePorts(ports, fleet, actor) {
+    syncDronePorts(ports, fleet, actor, dt = 1/60) {
         if(!ports)return;
         const hull=FLEET_EQUIPMENT[ports.userData.hullId];if(!hull)return;
         const ids=actor?.npcDrones?.context.unitIds;
@@ -4274,7 +4317,11 @@ export class SpaceRenderer {
             const id=bays[bay].unitIds[slot],unit=fleet?.unitsById?.[id];if(!unit||unit.hull<=0)continue;
             let visual=ports.userData.dockVisuals.get(id);
             if(unit.state!=='stowed'){
-                if(visual){visual.revision=revision;visual.root.visible=false;visual.pad.visible=false;}
+                if(visual){
+                    visual.revision=revision;
+                    const coverage=approachCoverage(visual.root.userData.coverage??1,0,dt/.4);
+                    setCoverage(visual.root,coverage);visual.root.visible=coverage>0;visual.pad.visible=false;
+                }
                 continue;
             }
             const dock=droneDock(ports.userData.hullId,unit.type,bay,slot);if(!dock)continue;
@@ -4287,7 +4334,10 @@ export class SpaceRenderer {
                 pad.position.fromArray(dock.point);pad.quaternion.copy(visual.root.quaternion);pad.raycast=()=>{};
                 ports.add(pad);visual.pad=pad;
             }
-            visual.revision=revision;visual.root.visible=true;visual.pad.visible=true;
+            if(!visual.revision)setCoverage(visual.root,0);
+            visual.revision=revision;
+            const coverage=approachCoverage(visual.root.userData.coverage??1,1,dt/.4);
+            setCoverage(visual.root,coverage);visual.root.visible=coverage>0;visual.pad.visible=true;
         }
         for(const[id,v]of ports.userData.dockVisuals)if(v.revision!==revision) {
             ports.remove(v.root,v.pad);this.disposeObject(v.root);this.disposeObject(v.pad);ports.userData.dockVisuals.delete(id);
@@ -4366,7 +4416,7 @@ export class SpaceRenderer {
                     setCoverage(proxy,(1-fraction)*coverage);setCoverage(model,fraction*coverage);
                 },dispose:()=>{proxy.removeFromParent();this.disposeObject(proxy);}});
             } else this.disposeObject(proxy);
-            root.userData.fadeMaterials=undefined;
+            root.fadeMaterials=undefined;
             root.userData.newDroneModel=true;
         });
         return { root, beam, engine, lamp, type: unit.type, revision: 0, glow: .2, ready };
@@ -6483,7 +6533,12 @@ export class SpaceRenderer {
     // An NPC hyperdrive departure: a short additive warp streak along the
     // ship's heading that flares and fades as the hull jumps away to another
     // port (see the despawn cull in updateShips).
-    spawnHyperdriveStreak(position, velocity, color = 0x9fd8ff) {
+    spawnHyperdriveStreak(position, velocity, color = 0x9fd8ff, id) {
+        const mesh = this.shipMeshes.get(id);
+        if (mesh?.userData.presented && mesh.visible && this.inJumpView(mesh, mesh.presentationActor)) {
+            mesh.userData.departureColor = color;
+            return;
+        }
         const streak = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 130), new THREE.MeshBasicMaterial({
             color,
             transparent: true,
@@ -6522,7 +6577,7 @@ export class SpaceRenderer {
         object.quaternion.copy(mesh.quaternion);
         const texture = this.hyperdriveFlashMaterial.map;
         const appearance = { map: texture, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false };
-        const trailPaint = new THREE.MeshBasicMaterial({ ...appearance, color: 0x79c9ff, side: THREE.DoubleSide, forceSinglePass: true });
+        const trailPaint = new THREE.MeshBasicMaterial({ ...appearance, color: departure ? mesh.userData.departureColor ?? 0x79c9ff : 0x79c9ff, side: THREE.DoubleSide, forceSinglePass: true });
         const flashPaint = new THREE.SpriteMaterial({ ...appearance, color: 0xcaf0ff });
         const geometry = new THREE.PlaneGeometry();
         const trail = new THREE.Group();
@@ -6567,6 +6622,20 @@ export class SpaceRenderer {
             flashPaint.dispose();
         } });
         return reveal;
+    }
+    retireLocalWrecks() {
+        // The pilot crossed a field boundary in continuous flight. Collision
+        // leaves immediately, but the camera can still face the previous field.
+        for (const effect of this.effects) if (effect.combatWreck) effect.life=Math.min(effect.life,1);
+        if (!this.coverVisuals) return;
+        for (const view of this.coverVisuals.values()) {
+            const start=view.mesh.scale.x;
+            let age=0;
+            this.effects.push({object:view.mesh,life:1,maxLife:1,update:dt=>{
+                age+=dt;view.mesh.scale.setScalar(start*Math.max(0,1-age));
+            },dispose:view.dispose});
+        }
+        this.coverVisuals.clear();
     }
     clearEffects() {
         this.flareMesh?.removeFromParent();this.activeFlares=null;
@@ -6613,7 +6682,7 @@ export class SpaceRenderer {
             if (effect.followObject?.parent)
                 effect.followObject.getWorldPosition(effect.object.position);
             stepTransientEffect(effect, dt, ratio);
-            if (effect.combatWreck && effect.life < 1) effect.object.scale.multiplyScalar(1 - Math.min(1, dt / Math.max(dt, effect.life + dt)));
+            if (dt > 0 && effect.combatWreck && effect.life < 1) effect.object.scale.multiplyScalar(1 - Math.min(1, dt / Math.max(dt, effect.life + dt)));
             if (effect.life <= 0) {
                 this.scene.remove(effect.object);
                 if(effect.dispose)effect.dispose();else this.disposeObject(effect.object);
@@ -7068,15 +7137,19 @@ export class SpaceRenderer {
                         mesh.userData.borrowedWarmupTextures = true;
                         return mesh;
                     };
+                    const warmFade = sourcePaint => {
+                        if (sourcePaint.transparent) return;
+                        const material = sourcePaint.clone();
+                        material.onBeforeCompile = sourcePaint.onBeforeCompile;
+                        material.customProgramCacheKey = sourcePaint.customProgramCacheKey;
+                        material.alphaHash = true;
+                        root.add(makeMesh(material));
+                    };
                     if (!signatures.has('base|' + signature)) {
                         const mesh = makeMesh(source.clone());mesh.name = 'traffic-material-warmup';
                         stabilizeMaterialNormals(mesh.material);
                         root.add(mesh);signatures.add('base|' + signature);
-                        if (!source.transparent) {
-                            const fade = makeMesh(mesh.material.clone());
-                            fade.material.alphaHash = true;
-                            root.add(fade);
-                        }
+                        warmFade(mesh.material);
                     }
                     if((variant==='drover'||variant==='caravan'||variant==='barge') && !signatures.has('detached-pod|'+signature)){
                         const mesh=makeMesh(source.clone());
@@ -7093,7 +7166,7 @@ export class SpaceRenderer {
                         applyWayfarerLivery(group, paint);
                         if (mesh.material === source) { mesh.geometry.dispose(); continue; }
                         stabilizeMaterialNormals(mesh.material);
-                        mesh.name = 'traffic-wayfarer-warmup'; root.add(group); signatures.add(key);
+                        mesh.name = 'traffic-wayfarer-warmup'; root.add(group); warmFade(mesh.material); signatures.add(key);
                     }
                     if (!signatures.has('paint|' + signature)) {
                         let painted = false;
@@ -7102,7 +7175,7 @@ export class SpaceRenderer {
                             applyIndependentPaint(group, paint, variant);
                             if (mesh.material === source) { mesh.geometry.dispose();continue; }
                             stabilizeMaterialNormals(mesh.material);
-                            mesh.name = 'traffic-paint-warmup';root.add(group);painted = true;
+                            mesh.name = 'traffic-paint-warmup';root.add(group);warmFade(mesh.material);painted = true;
                         }
                         if (painted) signatures.add('paint|' + signature);
                     }
@@ -7112,7 +7185,7 @@ export class SpaceRenderer {
                         stabilizeMaterialNormals(material);
                         const key = material.customProgramCacheKey() + '|' + signature;
                         if (signatures.has(key)) { material.dispose();continue; }
-                        const mesh = makeMesh(material);mesh.name = 'traffic-faction-warmup';root.add(mesh);signatures.add(key);
+                        const mesh = makeMesh(material);mesh.name = 'traffic-faction-warmup';root.add(mesh);warmFade(material);signatures.add(key);
                     }
                 }
             }
