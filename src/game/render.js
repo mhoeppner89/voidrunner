@@ -4188,12 +4188,6 @@ export class SpaceRenderer {
                 data.jumpReveal = this.spawnShipArrival(mesh, entity);
             if (first) data.entryCoverage = 0;
             data.entryCoverage = approachCoverage(data.entryCoverage ?? 1, 1, dt / (data.jumpReveal ? .38 : 1.1));
-            if (data.jumpReveal) {
-                data.jumpReveal.object.position.copy(mesh.position);
-                data.jumpReveal.object.quaternion.copy(mesh.quaternion);
-                mesh.translateZ(data.jumpReveal.offset);
-                if (data.jumpReveal.done) data.jumpReveal = undefined;
-            }
             if (data.swapCoverage !== undefined)
                 data.swapCoverage = approachCoverage(data.swapCoverage, 1, dt / .4);
             const weatherHere = this.activeInstanceId === 'thunderhead-deck' || this.systemId === 'sidereal' && this.veil?.visible;
@@ -4206,6 +4200,14 @@ export class SpaceRenderer {
                 }
                 data.cloudCoverage = first ? data.weatherTarget :
                     approachCoverage(data.cloudCoverage ?? 1,data.weatherTarget,dt / .7);
+            }
+            if (data.jumpReveal) {
+                data.jumpReveal.object.position.copy(mesh.position);
+                data.jumpReveal.object.quaternion.copy(mesh.quaternion);
+                data.jumpReveal.transmission = data.cloudCoverage ?? 1;
+                data.jumpReveal.object.visible = data.jumpReveal.transmission > 0;
+                mesh.translateZ(data.jumpReveal.offset);
+                if (data.jumpReveal.done) data.jumpReveal = undefined;
             }
             const coverage = data.entryCoverage * (data.swapCoverage ?? 1) * (data.cloudCoverage ?? 1);
             mesh.visible = coverage > 0;
@@ -6601,14 +6603,14 @@ export class SpaceRenderer {
         const size = ship.capitalClass ? 3.2 : 1;
         const motion = this.reducedHyperdriveMotion ? .2 : 1;
         const life = .65;
-        const reveal = { object, done: false, offset: 0 };
+        const reveal = { object, done: false, offset: 0, transmission: mesh.userData.cloudCoverage ?? 1 };
         let age = 0;
         const direction = departure ? new THREE.Vector3(0,0,1).applyQuaternion(mesh.quaternion) : null;
         const update = (dt) => {
             age += dt;
             const phase = Math.min(1, age / .52);
             const inbound = departure ? phase : 1 - phase;
-            reveal.done = phase === 1;
+            reveal.done = age >= life;
             const fade = Math.max(0, 1 - Math.max(0, age - .14) / (life - .14));
             const offset = (departure ? -100 : 125) * size * inbound ** DEPLOYMENT_EASE * motion;
             reveal.offset = offset;
@@ -6616,11 +6618,11 @@ export class SpaceRenderer {
             const length = 160 * size * fade * motion;
             trail.position.z = offset + length * .5;
             trail.scale.set(5 * size * fade, 5 * size * fade, length);
-            trailPaint.opacity = fade * (.44 + .3 * inbound) * (motion < 1 ? .5 : 1);
+            trailPaint.opacity = reveal.transmission * fade * (.44 + .3 * inbound) * (motion < 1 ? .5 : 1);
             flash.position.z = offset;
             flash.scale.setScalar((11 + 29 * (1 - inbound)) * size);
             const pulse = departure ? Math.max(0,1-Math.abs(age-.45)/.2) : Math.max(0,1-age/.12);
-            flashPaint.opacity = Math.min(1,fade * fade * (.3 + .48 * (1 - inbound)) + pulse*.65)
+            flashPaint.opacity = reveal.transmission * Math.min(1,fade * fade * (.3 + .48 * (1 - inbound)) + pulse*.65)
                 * (motion < 1 ? .55 : 1);
         };
         update(0);
