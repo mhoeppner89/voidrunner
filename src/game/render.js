@@ -3882,6 +3882,13 @@ export class SpaceRenderer {
         model.rotation.y = config.yaw;
         model.scale.setScalar(config.scale * npcShipScaleForVariant(variant));
         if(variant==='lancer')batchStaticShipPrimitives(model);
+        if(variant==='picket'||variant==='caravan'){
+            // Stacks detach and nacelles darken independently. Join plating
+            // within one mounted component so each keeps its damage state.
+            const kind=variant==='picket'?'engine':'stack';
+            const components=capitalHull({variant}).mounts.filter(m=>m.kind===kind);
+            batchStaticShipPrimitives(model,new Set(components.map(m=>model.getObjectByName(m.node))));
+        }
         return model;
     }
     // A GLB ship with per-ship material tints (faction livery), engine flares

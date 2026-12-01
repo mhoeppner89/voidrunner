@@ -10,6 +10,36 @@ const THREE = await import('three');
 const { buildGlbScene } = await import('../../src/game/glbLoader.js');
 const { GLB_SHIP_CONFIG, SpaceRenderer } = await import('../../src/game/render.js');
 const { GameUI } = await import('../../src/game/ui.js');
+const { batchStaticShipPrimitives, fractureGeometry } = await import('../../src/game/shipGeometry.js');
+
+test('static plating batches preserve independent component visibility and original fracture inputs', () => {
+    const model = new THREE.Group(), paint = new THREE.MeshStandardMaterial();
+    const components = [new THREE.Group(), new THREE.Group()];
+    const surfaces = new Map();
+    for (const component of components) {
+        model.add(component);
+        component.matrixAutoUpdate = false;
+        for (let i = 0; i < 2; i++) {
+            const geometry = new THREE.PlaneGeometry();
+            const mesh = new THREE.Mesh(geometry, paint);
+            mesh.matrixAutoUpdate = false;
+            component.add(mesh);
+            surfaces.set(mesh, geometry.attributes.position);
+        }
+    }
+    batchStaticShipPrimitives(model, new Set(components));
+    for (const component of components) {
+        const [hull, joined] = component.children;
+        assert.equal(hull.geometry.index.count, 12);
+        assert.equal(hull.layers.mask, 1);
+        assert.equal(joined.layers.mask, 0);
+    }
+    for (const [mesh, positions] of surfaces) assert.equal(fractureGeometry(mesh).attributes.position, positions);
+    components[0].visible = false;
+    let visibleTriangles = 0;
+    model.traverseVisible(mesh => { if (mesh.isMesh && mesh.layers.mask) visibleTriangles += mesh.geometry.index.count / 3; });
+    assert.equal(visibleTriangles, 4);
+});
 
 function cockpitNodeMocks() {
     const bezels = new Map();
