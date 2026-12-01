@@ -1,3 +1,4 @@
+import {batchStaticShipPrimitives} from './shipGeometry.js';
 import {finishStartupWork, runStartupWork, yieldStartup} from './startupWork.js';
 import { CIVILIAN_FLIGHT_MODELS } from './civilianFlightModels.js';
 import { shieldBypassFor } from './weaponDamage.js';
@@ -3880,6 +3881,7 @@ export class SpaceRenderer {
         model.userData.paintHullRoot=true;
         model.rotation.y = config.yaw;
         model.scale.setScalar(config.scale * npcShipScaleForVariant(variant));
+        if(variant==='lancer')batchStaticShipPrimitives(model);
         return model;
     }
     // A GLB ship with per-ship material tints (faction livery), engine flares
@@ -7201,6 +7203,7 @@ export class SpaceRenderer {
                     const mesh = new THREE.Mesh(object.geometry, source.clone());
                     stabilizeMaterialNormals(mesh.material);
                     mesh.name = 'traffic-geometry-warmup';
+                    mesh.layers.mask = object.layers.mask;
                     mesh.userData.borrowedWarmupTextures = true;
                     mesh.userData.borrowedWarmupGeometry = true;
                     root.add(mesh); geometries.add(object.geometry);

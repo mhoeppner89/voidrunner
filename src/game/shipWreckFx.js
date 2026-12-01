@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {hashString,seededRandom} from './random.js';
+import {fractureGeometry} from './shipGeometry.js';
 import {blastHeft} from './explosionFx.js';
 // Hull diagonal (world units) up to which a break-up stays fighter-violent.
 const WRECK_FIGHTER_LENGTH=36;
@@ -109,9 +110,10 @@ function collect(source){
         }
         const matrix=new THREE.Matrix4().multiplyMatrices(inverse,mesh.matrixWorld);
         if(attachment){hardware.push({mesh,matrix});return;}
-        if(!mesh.geometry.boundingBox)mesh.geometry.computeBoundingBox();
-        bounds.union(mesh.geometry.boundingBox.clone().applyMatrix4(matrix));
-        meshes.push({mesh,matrix,component});
+        const geometry=fractureGeometry(mesh);
+        if(!geometry.boundingBox)geometry.computeBoundingBox();
+        bounds.union(geometry.boundingBox.clone().applyMatrix4(matrix));
+        meshes.push({mesh,geometry,matrix,component});
     });
     // Material sharing is part of the key, but UUIDs are not: livery clones
     // retain the same slot relationships while owning their colour/textures.
@@ -143,8 +145,8 @@ export function wreckLayoutKey(data){
     const bounds=data.fractureBounds;
     const quantize=n=>Math.round(n*1e5);
     let hash=hashString(bounds?[...bounds.min.toArray(),...bounds.max.toArray()].map(quantize).join(','):'');
-    for(const [i,{mesh,matrix,component}] of data.meshes.entries())
-        hash=hashString(`${geometryHash(mesh.geometry)};${matrix.elements.map(quantize)};${data.slots[i]};${component??''}|`,hash);
+    for(const [i,{geometry,matrix,component}] of data.meshes.entries())
+        hash=hashString(`${geometryHash(geometry)};${matrix.elements.map(quantize)};${data.slots[i]};${component??''}|`,hash);
     return data.variant+'-'+hash.toString(36);
 }
 const newGeometry=()=>new THREE.BufferGeometry();
@@ -214,7 +216,7 @@ function* structureFor(triangles,origin,size,allocate){
 }
 function* compile(data,owned,allocate){
     const components=new Map(),p=new THREE.Vector3(),n=new THREE.Vector3();
-    for(let i=0;i<data.meshes.length;i++){const {mesh,matrix}=data.meshes[i],g=mesh.geometry,a=g.attributes,normal=new THREE.Matrix3().getNormalMatrix(matrix),vertices=[];
+    for(let i=0;i<data.meshes.length;i++){const {geometry:g,matrix}=data.meshes[i],a=g.attributes,normal=new THREE.Matrix3().getNormalMatrix(matrix),vertices=[];
         for(let j=0;j<a.position.count;j++){
             if(j%2048===0)yield;
             p.fromBufferAttribute(a.position,j).applyMatrix4(matrix);if(a.normal)n.fromBufferAttribute(a.normal,j).applyMatrix3(normal).normalize();else n.set(0,1,0);
