@@ -27,6 +27,13 @@ function laneBank(lane,i,side){
     const dx=b[0]-a[0],dz=b[2]-a[2],offset=75*side*(i+1<lane.length?1:-1)/Math.hypot(dx,dz);
     return v(a[0]+dz*offset,a[1]+5,a[2]-dx*offset);
 }
+// Keep the guide wire below a pilot on the survey plane. Its two receding
+// sides then describe the width of the lane even when viewed straight along it.
+function guidePoint(a,b,t){
+    const p=a.clone().lerp(b,t);
+    p.y-=20+14*Math.sin(Math.PI*t);
+    return p;
+}
 function rigging(group){
     const lines=[],steel=metalAssembly(),deck=0x65727a,brass=0xb48c55;
     const cable=(a,b)=>lines.push(a.x,a.y,a.z,b.x,b.y,b.z);
@@ -66,10 +73,11 @@ function rigging(group){
     }
     for(const lane of lanes)for(const side of [-1,1])for(let i=1;i<lane.length;i++){
         const a=laneBank(lane,i-1,side),b=laneBank(lane,i,side);
-        cable(a,b);
-        for(let k=1;k<=3;k++){
-            const mid=a.clone().lerp(b,k/4);
-            steel.rod(mid.clone().add(v(0,-1.7,0)),mid.clone().add(v(0,.15,0)),.72,1.15,deck,6);
+        let previous=guidePoint(a,b,0);
+        for(let k=1;k<=4;k++){
+            const mid=guidePoint(a,b,k/4);
+            cable(previous,mid);previous=mid;
+            if(k<4)steel.rod(mid.clone().add(v(0,-1.7,0)),mid.clone().add(v(0,.15,0)),.72,1.15,deck,6);
         }
     }
     // Rail-mounted derricks survive above the broken deployment deck. Open
@@ -111,7 +119,7 @@ function approachLights(group,clock){
             if(i+1===lane.length)continue;
             const b=laneBank(lane,i+1,side);
             for(let k=1;k<=3;k++){
-                const point=a.clone().lerp(b,k/4);
+                const point=guidePoint(a,b,k/4);
                 centers.push(point.x,point.y,point.z);
                 phases.push((i+k/4)*.145);sizes.push(.32);
             }
