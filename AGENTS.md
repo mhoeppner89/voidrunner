@@ -225,3 +225,7 @@
 - Morrigan (`demon`) includes the approved separate exterior armor layer `demon-forward-hull-v1.png`, at 13% forward / 18% outward. Keep its full transparent canvas registered to the original frame. Its optional asset/placement belong to the cockpit definition, are warmed with that hull, and join the cached HUD alpha plus canopy-damage mask. Do not add per-frame readbacks or model rendering for this static layer. Mercury/Tyr retain their original views without added noses.
 
 - Pale Rings uses Cantle's orbital radii for the distant bands, cosmetic ice and combat bergs. Keep the four moving fragments in their own instance batch and the field's incremental obstacle grid. Use the same indexed berg meshes for rendering and collision. The 380-unit Arena opening should show the band divisions beneath the pilot. At ring height, use the scattering mist to mark the plane. Review the fly-throughs in `tools/playtest/location-review`; Azure has its own ring renderer.
+
+## Ship visibility
+
+Ships entering or leaving a visible fight need a continuous hull transition. Use the shared renderer for jump entries, departures, cloud transmission and model crossfades. A physical launch follows its bay rail. Keep targeting and fixed-step simulation independent of all visual offsets. With the runtime served, run `VR_BASE_URL=http://127.0.0.1:4173 node tools/playtest/probes/ship-continuity.mjs` to check seed 718 across all 25 Arena levels and a career flight. See [the visibility audit](docs/ship-visibility.md) for the paths and footprint measurement.

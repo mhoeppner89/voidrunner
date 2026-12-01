@@ -9,6 +9,7 @@ const PORT = Number(process.env.VR_CDP_PORT ?? 9339);
 // VR_PHONE pins the touch viewport and render scale. The GPU readback then
 // measures a completed frame. NO_CLIP_CONTROL exercises the shipping fallback.
 const PHONE = Boolean(process.env.VR_PHONE);
+const READBACK = process.env.VR_PERF_READBACK === '1';
 // A fresh profile avoids service-worker reloads contaminating measurements.
 const PROFILE = process.env.VR_CHROME_PROFILE ?? await mkdtemp(join(tmpdir(), 'vr-perf-'));
 const SCENES = (process.env.VR_PERF_SCENES ?? 'open,asteroid-field,debris-field').split(',');
@@ -310,9 +311,13 @@ try {
             }
             for(const ship of rt.ships)rt.renderer.ensureGlbShipModel(ship.variant);
             await Promise.all(rt.renderer.glbShipLoading.values());rt.snapshotInterpolationState();rt.syncRender(0,performance.now());
+            // Captures compare the same fully arrived hulls on both builds.
+            const deadline=performance.now()+15000;
+            while(rt.ships.some(s=>(rt.renderer.shipMeshes.get(s.id)?.userData.coverage??1)<1)
+                && performance.now()<deadline)await new Promise(requestAnimationFrame);
             for(const ship of rt.ships){
                 const mesh=rt.renderer.shipMeshes.get(ship.id);
-                if(!mesh?.userData.glb||!mesh.visible||Math.abs(mesh.position.clone().project(rt.renderer.camera).x)>1)
+                if(!mesh?.userData.glb||!mesh.visible||(mesh.userData.coverage??1)<1||Math.abs(mesh.position.clone().project(rt.renderer.camera).x)>1)
                     throw Error('Benchmark hull missing from view: '+ship.variant);
             }
         })()`);
@@ -367,7 +372,7 @@ try {
                 await Promise.all(rt.renderer.glbShipLoading.values());
                 rt.snapshotInterpolationState();rt.syncRender(0,performance.now());
             })()`);
-            const render = await measureRenderPath(scene, PHONE || horizon || rings || drydock || veil || lane);
+            const render = await measureRenderPath(scene, READBACK || PHONE || horizon || rings || drydock || veil || lane);
             console.log(JSON.stringify({ scene, mode, fps: Number(fps.fps.toFixed(1)), frameMedianMs: Number(fps.median.toFixed(1)), frameP90Ms: Number(fps.p90.toFixed(1)), worstMs: Number(fps.worst.toFixed(1)), ...render }));
             if (horizon && process.env.VR_PREVIOUS_BLACK_HOLE) {
                 // Both materials draw into the same warmed flight frame. Reverse
