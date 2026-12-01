@@ -1532,6 +1532,7 @@ export class SpaceRenderer {
             const dock = createDockMesh(this.touchDevice);
             group.add(dock);
             group.userData.poseDock = dock.userData.poseDock;
+            group.userData.paintReady = dock.userData.paintReady;
         }
         else if (location.kind === 'waypoint') {
             if(id==='sidereal:the-veil'){

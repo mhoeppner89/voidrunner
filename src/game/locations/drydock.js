@@ -1,5 +1,6 @@
 import * as T from 'three';
 
+import {paintedDock} from './drydockPaint.js';
 import { t } from '../i18n.js';
 import { DRYDOCK, dockLight, platedBay, lampsAt, beamLength, beamSlope, beamAcross, beamDown } from './drydockLayout.js';
 
@@ -168,43 +169,13 @@ export function advanceDock(session,dt){
 }
 
 export function createDockMesh(phone) {
-    const root=new T.Group(),cube=new T.BoxGeometry(),material=new T.MeshLambertMaterial({fog:false});
+    const root=new T.Group(),cube=new T.BoxGeometry();
     const cranes=[new T.Group(),new T.Group()],lamps=[];
     root.add(...cranes);
-    for(const crane of [-1,0,1]){
-        const parent=crane<0?root:cranes[crane];
-        const boxes=parts.filter(p=>p.crane===crane&&!p.vertices);
-        const batch=new T.InstancedMesh(cube,material,boxes.length);
-        const m=new T.Matrix4(),p=new T.Vector3(),scale=new T.Vector3(),color=new T.Color();
-        boxes.forEach((b,i)=>{
-            batch.setMatrixAt(i,m.compose(p.fromArray(b.p),b.q,scale.fromArray(b.size)));
-            color.setHex(b.color);
-            // The unfinished hull has no work lights below its upper skin.
-            if(crane<0 && Math.abs(b.p[0])<170 && b.p[1]<83 && b.p[2]>=-175)color.multiplyScalar(.20);
-            batch.setColorAt(i,color);
-        });
-        parent.add(batch);
-    }
-    for(const b of parts.filter(p=>p.vertices)){
-        const geometry=new T.BufferGeometry();
-        geometry.setAttribute('position',new T.Float32BufferAttribute(b.vertices,3));geometry.setIndex(b.indices);
-        const flat=geometry.toNonIndexed();flat.computeVertexNormals();geometry.dispose();
-        // Shade the last exposed bulkhead at the dark end of the rib corridor.
-        const inward=b.bulkhead;
-        if(inward){
-            const normals=flat.getAttribute('normal'),paint=[];
-            for(let i=0;i<normals.count;i++){
-                const value=normals.getZ(i)>.99 ? .12 : 1;
-                paint.push(value,value,value);
-            }
-            flat.setAttribute('color',new T.Float32BufferAttribute(paint,3));
-        }
-        const mesh=new T.Mesh(flat,new T.MeshLambertMaterial({color:b.color,vertexColors:inward,fog:false}));
-        mesh.position.fromArray(b.p);root.add(mesh);
-    }
+    paintedDock(parts,[root,...cranes],cube);
     for(let i=0;i<2;i++){
         const lamp=new T.Mesh(cube,new T.MeshBasicMaterial({color:0xffae38}));
-        lamp.scale.set(74,7,30);lamp.position.set(i?92:-92,279,i?375:-390);
+        lamp.scale.set(15,9,15);lamp.position.set(i?92:-92,279,i?375:-390);
         cranes[i].add(lamp);lamps.push(lamp);
     }
     const weld=new T.BufferGeometry(),points=[];
@@ -215,10 +186,19 @@ export function createDockMesh(phone) {
     const sparks=new T.Points(weld,new T.PointsMaterial({color:0xb6efff,size:3.5}));
     root.add(sparks);
     // The light volume and the sensor share the lamp axis, length and aperture.
-    const cone=new T.ConeGeometry(beamLength*beamSlope,beamLength,phone?10:20,1,true);
+    const cone=new T.ConeGeometry(beamLength*beamSlope,beamLength,phone?10:16,3,true);
     cone.translate(0,-beamLength/2,0);
-    const volume=new T.InstancedMesh(cone,new T.MeshBasicMaterial({color:0xffd989,transparent:true,
-        opacity:.085,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending}),lampsAt.length*2);
+    // With additive blending, tinting the far vertices black dissolves the
+    // shaft into the unlit lane without a hard polygon at the cone mouth.
+    const falloff=[];
+    for(let i=0;i<cone.attributes.position.count;i++){
+        const along=1+cone.attributes.position.getY(i)/beamLength;
+        const glow=along*along;
+        falloff.push(glow,glow,glow);
+    }
+    cone.setAttribute('color',new T.Float32BufferAttribute(falloff,3));
+    const volume=new T.InstancedMesh(cone,new T.MeshBasicMaterial({color:0xffa347,transparent:true,
+        vertexColors:true,opacity:.26,depthWrite:false,side:T.FrontSide,blending:T.AdditiveBlending}),lampsAt.length*2);
     const lampPose=new T.Object3D(),axis=new T.Vector3(),down=new T.Vector3(0,-1,0);
     let lampIndex=0;
     for(const z of lampsAt)for(const side of [-1,1]){

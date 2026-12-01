@@ -31,7 +31,7 @@ export const locations=[{
     captures:{'Approach':'approach','Main shaft':'mouth','Cavern':'cavern','Tunnel flank':'flank','Beam sweep':'sweep','Lower bypass':'lower-bypass','Drill head':'head','Beam on rock':'impact','Crusher drum':'crusher','Gallery bracing':'gallery','Venting gas':'vent','Pirate pad':'pad','Plan at shaft level':'layout'},
 },{
     name:'Twinlift Drydock',site:'twinlift-drydock',environment:'debris-field',scenario:'free-flight',captureDirectory:'drydock',
-    comparison:[['blockout','First block-out'],['round-2','Cover and lighting']],makeCamera:dockCamera,paths:dockPaths,simulationPaths:Object.keys(dockPaths),
+    comparison:[['round-2','Approved block-out'],['art','Art pass']],makeCamera:dockCamera,paths:dockPaths,simulationPaths:Object.keys(dockPaths),
     captures:{'Level 16 drop':'drop','Approach':'approach','Middle gallery cover':'gallery','Through the ribs':'ribs','Under the keel':'keel',
         'Floodlit crane lane':'crane','Top layout':'top','Side layout':'side'},
 },{
