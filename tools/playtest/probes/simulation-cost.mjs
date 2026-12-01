@@ -69,6 +69,7 @@ function measure(scene) {
     const actions = {pitch:0, yaw:0, roll:0, throttleDelta:0};
     const stats = session.playerStats();
     const durations = new Float64Array(steps);
+    const threadTimes = typeof process.threadCpuUsage === 'function' ? new Float64Array(steps) : undefined;
     const hash = createHash('sha256');
     let peakShips = 0;
     function tick() {
@@ -86,9 +87,14 @@ function measure(scene) {
     const heapStart = process.memoryUsage().heapUsed;
     const cpuStart = process.cpuUsage();
     for (let i=0; i<steps; i++) {
+        const threadStart = threadTimes && process.threadCpuUsage();
         const start = performance.now();
         tick();
         durations[i] = performance.now() - start;
+        if (threadTimes) {
+            const cpu = process.threadCpuUsage(threadStart);
+            threadTimes[i] = (cpu.user + cpu.system) / 1000;
+        }
         peakShips = Math.max(peakShips, session.ships.length);
         if (i%60 === 0) hash.update(JSON.stringify(session.ships.map(s => [s.id,s.hull,s.position,s.velocity,s.rotation,s.targetId])));
     }
@@ -98,8 +104,10 @@ function measure(scene) {
     const reclaimed = records.reduce((sum, event) => sum + event.beforeGC.heapStatistics.usedHeapSize - event.afterGC.heapStatistics.usedHeapSize, 0);
     if (!peakShips || (arena && save.arenaRun.phase !== 'combat')) throw Error('The measured panel must stay in flight');
     durations.sort();
+    threadTimes?.sort();
     console.log(JSON.stringify({scene, seed, steps, peakShips, shots:session.projectileCounter, trace:hash.digest('hex'),
         p50:durations[Math.floor(steps*.5)], p95:durations[Math.floor(steps*.95)], mean:durations.reduce((a,b)=>a+b)/steps,
+        threadP50:threadTimes?.[Math.floor(steps*.5)], threadP95:threadTimes?.[Math.floor(steps*.95)],
         cpuMsPerStep:(cpu.user + cpu.system) / (1000*steps),
         heapBytesPerStep:(heapEnd-heapStart+reclaimed)/steps, collections:records.length}));
 }
