@@ -4344,6 +4344,8 @@ export class SpaceRenderer {
             setCoverage(visual.root,coverage);visual.root.visible=coverage>0;visual.pad.visible=true;
         }
         for(const[id,v]of ports.userData.dockVisuals)if(v.revision!==revision) {
+            const coverage=approachCoverage(v.root.userData.coverage??1,0,dt/.4);
+            if(v.root.visible && coverage>0){setCoverage(v.root,coverage);continue;}
             ports.remove(v.root,v.pad);this.disposeObject(v.root);this.disposeObject(v.pad);ports.userData.dockVisuals.delete(id);
         }
     }
@@ -4438,7 +4440,7 @@ export class SpaceRenderer {
                 || !['mining','pdc','repair'].includes(unit.type)) continue;
             let visual = this.droneVisuals[id];
             if (visual && visual.type !== unit.type) {
-                this.removeDroneVisual(id);
+                this.removeDroneVisual(id,true);
                 visual = undefined;
             }
             // A delivery briefly stows both miners. Disposing their materials
@@ -4571,11 +4573,18 @@ export class SpaceRenderer {
         }
         positions.needsUpdate=true;colors.needsUpdate=true;
     }
-    removeDroneVisual(id) {
+    removeDroneVisual(id, changingModel = false) {
         const visual = this.droneVisuals[id];
         if (!visual) return;
         this.dynamicRoot.remove(visual.root, visual.beam);
-        this.disposeObject(visual.root);
+        if(changingModel && visual.root.visible && this.scene){
+            const root=visual.root,start=root.userData.coverage??1;
+            this.scene.add(root);
+            let age=0;
+            this.effects.push({object:root,life:.4,maxLife:.4,update:dt=>{
+                age+=dt;setCoverage(root,start*Math.max(0,1-age/.4));
+            },dispose:()=>this.disposeObject(root)});
+        } else this.disposeObject(visual.root);
         this.disposeObject(visual.beam);
         delete this.droneVisuals[id];
     }
