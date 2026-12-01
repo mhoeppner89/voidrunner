@@ -106,6 +106,22 @@ test('opponents inside one field lattice keep the same roadmap while it builds',
  assert.notEqual(requestFieldRoadmap(s,[x+2500,y,z]),map);
 });
 
+test('a timed roadmap can pause inside a portal chain and its lattice links without changing the graph',t=>{
+ const s={activeInstanceId:'shardbelt',activeFieldObstacles:()=>[],entryPositionClear:()=>true,lineBlocked:()=>false};
+ requestFieldRoadmap(s,LOCATIONS.shardbelt.position);
+ const reference=advanceFieldRoadmap(s,Infinity);
+ const map=requestFieldRoadmap(s,reference.center,true);
+ let clock=0,partialChain=false,partialLinks=false;
+ t.mock.method(performance,'now',()=>clock+=.25);
+ for(let i=0;i<4000&&!map.ready;i++){
+  advanceFieldRoadmap(s,4,16);
+  if(map.phase==='portals'&&map.portalNodes[map.cursor]?.length>0)partialChain=true;
+  if(map.portalLayer!==undefined)partialLinks=true;
+ }
+ assert.ok(partialChain&&partialLinks&&map.ready);
+ for(const key of ['positionsArray','offsets','neighbours'])assert.deepEqual(map[key],reference[key],key);
+});
+
 test('steering sees the end of a long wreck section before its centre enters the local query',()=>{
  const s=session(),goal=v([0,0,-300]),heading=v([0,0,-1]),out=new THREE.Vector3();
  const plate={id:'long-plate',shape:'debris-mesh',x:650,y:0,z:-65,radius:710,losRadius:710,

@@ -3267,10 +3267,10 @@ export class GameSession {
         if (this.sectionJobs?.length) advanceCapitalSections(this);
         // The combat roadmap builds in slices, also during an Arena countdown.
         if (this.fieldRoadmap && !this.fieldRoadmap.ready) {
-            // Fixed work makes routes available on the same tick on every CPU.
-            // Staging has the full countdown. Pursuers need their route sooner.
+            // Staging finishes on a fixed tick. During combat a slower device
+            // can yield before completing its sixteen batches.
             const staging=this.arena?.run && this.save.arenaRun.countdown>0;
-            advanceFieldRoadmap(this, Infinity, staging ? 10 : 16);
+            advanceFieldRoadmap(this, staging ? Infinity : 4, staging ? 10 : 16);
         }
         if(this.arena?.run&&this.save.arenaRun.phase!=='combat')return;
         if (this.arena?.run && this.save.arenaRun.countdown > 0) {

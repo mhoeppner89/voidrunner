@@ -154,10 +154,12 @@ function buildFieldRoadmap(session, map, budgetMs, maxBatches) {
         return true;
     };
     const addNode = (x, y, z) => { map.positions.push(x, y, z); return map.positions.length / 3 - 1; };
-    for (let batch = 0; batch < maxBatches && (budgetMs === Infinity || performance.now() < deadline); batch++) {
+    const timeUp = () => budgetMs !== Infinity && performance.now() >= deadline;
+    build: for (let batch = 0; batch < maxBatches && !timeUp(); batch++) {
         if (map.phase === 'nodes') {
             const total = n * n * n;
             for (let step = 0; step < 16 && map.cursor < total; step += 1, map.cursor += 1) {
+                if (timeUp()) break build;
                 const i = map.cursor, ix = i % n, iy = Math.floor(i / n) % n, iz = Math.floor(i / (n * n));
                 scratch.a.set(map.center[0] + (ix - half) * spacing, map.center[1] + (iy - half) * spacing, map.center[2] + (iz - half) * spacing);
                 if (nodeFree(scratch.a)) map.lattice[i] = addNode(scratch.a.x, scratch.a.y, scratch.a.z);
@@ -167,19 +169,21 @@ function buildFieldRoadmap(session, map, budgetMs, maxBatches) {
         else if (map.phase === 'portals') {
             // Every portal point inside the cube becomes a node; consecutive
             // points of one bore are linked in the edge phase.
-            for (const chain of map.portals) {
-                const ids = [];
-                for (const p of chain) {
+            for (; map.cursor < map.portals.length; map.cursor++) {
+                const chain = map.portals[map.cursor], ids = map.portalNodes[map.cursor] ??= [];
+                for (; ids.length < chain.length;) {
+                    if (timeUp()) break build;
+                    const p = chain[ids.length];
                     if (Math.abs(p[0] - map.center[0]) > RADIUS || Math.abs(p[1] - map.center[1]) > RADIUS || Math.abs(p[2] - map.center[2]) > RADIUS) { ids.push(-1); continue; }
                     ids.push(nodeFree(scratch.a.fromArray(p)) ? addNode(p[0], p[1], p[2]) : -1);
                 }
-                map.portalNodes.push(ids);
             }
             map.phase = 'edges'; map.cursor = 0;
         }
         else if (map.phase === 'edges') {
             const total = n * n * n;
             for (let step = 0; step < 4 && map.cursor < total; step += 1, map.cursor += 1) {
+                if (timeUp()) break build;
                 const i = map.cursor, a = map.lattice[i];
                 if (a < 0) continue;
                 const ix = i % n, iy = Math.floor(i / n) % n, iz = Math.floor(i / (n * n));
@@ -195,25 +199,34 @@ function buildFieldRoadmap(session, map, budgetMs, maxBatches) {
         else if (map.phase === 'portal-edges') {
             const chains = map.portalNodes;
             const ids = chains[map.cursor];
-            const k = map.portalCursor++;
+            const k = map.portalCursor;
             const a = ids?.[k];
             if (a !== undefined && a >= 0) {
                 // Along the bore: the next free point, and the one after
                 // so a single blocked sample does not cut the chain.
-                for (const step of [1, 2]) {
-                    const b = ids[k + step];
-                    if (b !== undefined && b >= 0 && edgeClear(session, map, a, b, scratch)) { map.edgeA.push(a); map.edgeB.push(b); break; }
+                if (map.portalLayer === undefined) {
+                    for (const step of [1, 2]) {
+                        const b = ids[k + step];
+                        if (b !== undefined && b >= 0 && edgeClear(session, map, a, b, scratch)) { map.edgeA.push(a); map.edgeB.push(b); break; }
+                    }
+                    map.portalLayer = -1;
                 }
                 // Out to the lattice: neighbouring cells within ~1.5 spacing.
                 const p = map.positions, x = p[a * 3], y = p[a * 3 + 1], z = p[a * 3 + 2];
                 const cx = Math.round((x - map.center[0]) / spacing + half), cy = Math.round((y - map.center[1]) / spacing + half), cz = Math.round((z - map.center[2]) / spacing + half);
-                for (let dz = -1; dz <= 1; dz += 1) for (let dy = -1; dy <= 1; dy += 1) for (let dx = -1; dx <= 1; dx += 1) {
-                    const jx = cx + dx, jy = cy + dy, jz = cz + dz;
-                    if (jx < 0 || jy < 0 || jz < 0 || jx >= n || jy >= n || jz >= n) continue;
-                    const b = map.lattice[(jz * n + jy) * n + jx];
-                    if (b >= 0 && edgeClear(session, map, a, b, scratch)) { map.edgeA.push(a); map.edgeB.push(b); }
+                for (; map.portalLayer <= 1; map.portalLayer++) {
+                    if (timeUp()) break build;
+                    const jz = cz + map.portalLayer;
+                    for (let dy = -1; dy <= 1; dy += 1) for (let dx = -1; dx <= 1; dx += 1) {
+                        const jx = cx + dx, jy = cy + dy;
+                        if (jx < 0 || jy < 0 || jz < 0 || jx >= n || jy >= n || jz >= n) continue;
+                        const b = map.lattice[(jz * n + jy) * n + jx];
+                        if (b >= 0 && edgeClear(session, map, a, b, scratch)) { map.edgeA.push(a); map.edgeB.push(b); }
+                    }
                 }
+                map.portalLayer = undefined;
             }
+            map.portalCursor++;
             if (!ids || map.portalCursor >= ids.length) {
                 map.cursor++;
                 map.portalCursor = 0;
