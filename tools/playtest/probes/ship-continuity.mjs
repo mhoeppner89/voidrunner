@@ -53,7 +53,7 @@ try {
                 }
                 const width=Math.min(1,x1)-Math.max(-1,x0),height=Math.min(1,y1)-Math.max(-1,y0);
                 if(width<=0||height<=0)return 0;
-                return Math.max(width*innerWidth/2,height*r.renderer.domElement.clientHeight/2);
+                return Math.max(width*r.renderer.domElement.clientWidth/2,height*r.renderer.domElement.clientHeight/2);
             }
             window.samplePass=(label,point,offset,action,advance,frames=42)=>{
                 camera.position.fromArray(point).add(new T.Vector3(...offset));camera.lookAt(...point);camera.updateMatrixWorld();
@@ -72,7 +72,7 @@ try {
                     for(const [id,mesh] of r.shipMeshes)observe(id,mesh);
                     for(const fx of r.effects){
                         if(fx.hullId)observe(fx.hullId,fx.object);
-                        if(fx.object.userData.hullId)covered.add(fx.object.userData.hullId);
+                        if(fx.object.visible && fx.object.userData.hullId)covered.add(fx.object.userData.hullId);
                         // Older builds' effects have no owner. Match at the ignition point only.
                         if(fx.object.name==='ship-jump-arrival'||fx.streak){
                             for(const [id,mesh] of r.shipMeshes)if(mesh.position.distanceToSquared(fx.object.position)<4)covered.add(id);
@@ -126,6 +126,14 @@ try {
                 const incoming=s.ships.find(a=>!previousIds.has(a.id));
                 pass('group '+(before+1),incoming??anchor);
                 if(b.group===before)throw Error('Reinforcement failed to arrive at level '+level);
+            }
+            // Fly the actual objective arrival branch while the transport is in
+            // the camera. Moving the finish to the hull preserves its screen pose.
+            if(b.target?.arenaJumpPoint && b.target.hull>0){
+                const transport=b.target;
+                transport.arenaJumpPoint=[...transport.position];
+                pass('transport jump',transport,()=>tickBattle(s,wave,elapsed+9));
+                if(!transport.arenaJumped)throw Error('Missing transport jump at level '+level);
             }
             const exits=s.ships.filter(a=>a.hull>0);
             if(exits.length){
