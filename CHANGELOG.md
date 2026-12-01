@@ -1,3 +1,8 @@
+## 0.8.2rc — Station rooms
+
+- Ash Register Vault, Serein Colony, Glass Wash Clinic and Anvil Assembly Yard have their own dock art. Serein's canteen is lit for the evening, and Glass Wash has a decontamination gate.
+- Station bars and markets sound like rooms. In a bar you hear distant conversation, glasses, mugs and chairs over a warmer room tone; in a market, crates being set down, scanner beeps and pneumatics.
+
 ## 0.8.2rb — No more popping ships
 
 - Ships no longer appear or vanish abruptly. Arrivals and departures in view jump through hyperdrive, distant traffic fades in and out, ships fade into Thunderhead's clouds and the Veil's dust, and a destroyed hull stays until its explosion covers it.
