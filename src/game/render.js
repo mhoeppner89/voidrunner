@@ -1648,7 +1648,7 @@ export class SpaceRenderer {
             const root = this.locationMeshes.get(id);
             if (!root) continue;
             const stale = () => this.disposed || this.locationMeshes.get(id) !== root;
-            const loadStationAsset = url => loadGlb(url, undefined, { omitDetailMaps: this.isIOS });
+            const loadStationAsset = url => loadGlb(url, undefined, { omitDetailMaps: this.isIOS, renderer:this.renderer });
             const location = LOCATIONS[id];
             const pending = loadStationAsset(stationModelPath(location)).then(async model => {
                 if (stale()) { this.disposeObject(model); return; }
@@ -3819,7 +3819,7 @@ export class SpaceRenderer {
         const config = GLB_SHIP_CONFIG[variant];
         if (!config)
             return;
-        const promise = loadGlb(config.path ?? `assets/models/ships/${config.file}`)
+        const promise = loadGlb(config.path ?? `assets/models/ships/${config.file}`,undefined,{renderer:this.renderer})
             .then(async (model) => {
                 if(config.broadsidePath&&!this.broadsideModel){
                     try{

@@ -114,7 +114,7 @@ export async function loadGlb(url, imageBatch, options) {
     } finally { activeLoads--; }
 }
 
-export async function buildGlbScene(arrayBuffer, imageBatch, { omitDetailMaps = false, reuseImages = false, modelURL } = {}) {
+export async function buildGlbScene(arrayBuffer, imageBatch, { omitDetailMaps = false, reuseImages = false, modelURL, renderer } = {}) {
     const { json, bin } = parseContainer(arrayBuffer);
     const views = (json.bufferViews ?? []).map(view => bin.subarray(view.byteOffset ?? 0, (view.byteOffset ?? 0) + view.byteLength));
     if (json.extensionsRequired?.includes('EXT_meshopt_compression')) {
@@ -133,7 +133,7 @@ export async function buildGlbScene(arrayBuffer, imageBatch, { omitDetailMaps = 
     // Apple station materials discard normal and roughness/metalness maps.
     // A packed image can also supply ambient occlusion or colour, so resolve
     // retained slots to image indices before skipping any decoder work.
-    const imageIndex = (texture, index) => texture?.extensions?.EXT_texture_webp?.source ?? texture?.source ?? index;
+    const imageIndex = (texture, index) => texture?.extensions?.KHR_texture_basisu?.source ?? texture?.extensions?.EXT_texture_webp?.source ?? texture?.source ?? index;
     let requiredImages;
     if (omitDetailMaps) {
         requiredImages = new Set();
@@ -145,21 +145,31 @@ export async function buildGlbScene(arrayBuffer, imageBatch, { omitDetailMaps = 
         }
     }
     const sources = [];
-    for (const [index, image] of (json.images ?? []).entries()) {
-        if (requiredImages && !requiredImages.has(index)) continue;
-        const bytes = image.uri
-            ? new Uint8Array(await fetchModelBytes(new URL(image.uri, new URL(modelURL, document.baseURI))))
-            : views[image.bufferView];
-        sources[index] = await decodeImageSource(bytes, image.mimeType ?? 'image/png', imageBatch, reuseImages);
-    }
+    let ktx;
+    try {
+        for (const [index, image] of (json.images ?? []).entries()) {
+            if (requiredImages && !requiredImages.has(index)) continue;
+            const bytes = image.uri
+                ? new Uint8Array(await fetchModelBytes(new URL(image.uri, new URL(modelURL, document.baseURI))))
+                : views[image.bufferView];
+            if (image.mimeType === 'image/ktx2') {
+                if (!ktx) {
+                    const {KTX2Loader} = await import('../../vendor/three-ktx2/loaders/KTX2Loader.js');
+                    ktx = new KTX2Loader().setTranscoderPath(new URL('../../vendor/three-ktx2/libs/basis/',import.meta.url).href)
+                        .setWorkerLimit(1).detectSupport(renderer ?? {extensions:{has:()=>false}});
+                }
+                sources[index] = await new Promise((resolve,reject) => ktx.parse(bytes.slice().buffer,resolve,reject));
+            } else sources[index] = await decodeImageSource(bytes, image.mimeType ?? 'image/png', imageBatch, reuseImages);
+        }
+    } finally { ktx?.dispose(); }
     const wrapping = (value) => value === 33071 ? THREE.ClampToEdgeWrapping : value === 33648 ? THREE.MirroredRepeatWrapping : THREE.RepeatWrapping;
     const textureDefs = json.textures ?? sources.map((_, source) => ({ source }));
     const textures = textureDefs.map((definition, index) => {
         const source = sources[imageIndex(definition, index)];
         if (!source)
             return undefined;
-        const texture = new THREE.Texture();
-        texture.source = source;
+        const texture = source.isTexture ? source.clone() : new THREE.Texture();
+        if (!source.isTexture) texture.source = source;
         // Keep painted panel detail legible at grazing angles. Three.js clamps
         // this request to the device's supported anisotropy level.
         texture.anisotropy = 8;

@@ -49,7 +49,7 @@ export async function packModelDelivery(root) {
             const image = images.get(i);
             const layout = geometryLayout(view, scene.accessors.find(a=>a.bufferView===i));
             if (image && name !== 'ships/wayfarer.glb' && usedImages.get(digest(bytes)) > 1) {
-                const file = join(shared,digest(bytes)+'.'+({'image/png':'png','image/webp':'webp','image/jpeg':'jpg'}[image.mimeType]));
+                const file = join(shared,digest(bytes)+'.'+({'image/png':'png','image/webp':'webp','image/jpeg':'jpg','image/ktx2':'ktx2'}[image.mimeType]));
                 await writeFile(file, bytes);
                 image.uri = relative(dirname(join(models,name)),file).split('\\').join('/');
                 delete image.bufferView;

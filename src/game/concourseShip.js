@@ -132,7 +132,7 @@ export class ConcourseShip {
   if(this.key===key){const ready=await this.ready;if(ready&&locationChanged&&!this.transit)return this.prepareDockScene();return ready;}
   this.key=key;const generation=++this.generation;this.host?.classList.remove('has-model');
   this.ready=(async()=>{
-   const model=await loadPreviewGlb(variant,options);
+   const model=await loadPreviewGlb(variant,options,this.renderer);
    if(this.disposed||generation!==this.generation){if(model)disposeObject(model);return false;}
    if(!model)return false;
    this.pivot.clear();for(const glow of this.glows)glow.material.dispose();if(this.model)disposeObject(this.model);this.model=model;
@@ -338,7 +338,7 @@ export class ConcourseShip {
    Object.assign(this.button.style,{left:`${left}px`,top:`${top}px`,width:`${width}px`,height:`${height}px`});
   }
  }
- prepareStation(location,worldSeed){this.stationView??=new StationTransit(stabilizeConcourseNormals,stationOccupantScale);return this.stationView.prepare(location,worldSeed);}
+ prepareStation(location,worldSeed){this.stationView??=new StationTransit(stabilizeConcourseNormals,stationOccupantScale,this.renderer);return this.stationView.prepare(location,worldSeed);}
  async playAtmosphere(host,direction,location,canStart,surface){return this.playExterior(host,direction,location,canStart,surface,false);}
  async playStation(host,direction,location,canStart,data){return this.playExterior(host,direction,location,canStart,data,true);}
  async playExterior(host,direction,location,canStart,data,station){

@@ -70,6 +70,18 @@ async function packageRuntime(output) {
     await verifyWrecks(output);
     for (const category of ['ships','capital'])
         execFileSync('python3',['tools/assets/pack-hull-textures.py',join(output,'assets/models',category),category],{stdio:'inherit'});
+    if (process.env.VR_KTX2_HULLS === '1') {
+        execFileSync('python3',['tools/assets/pack-hull-ktx2.py',join(output,'assets/models/ships')],{stdio:'inherit'});
+        const upstream = dirname(fileURLToPath(import.meta.resolve('three'))) + '/../';
+        const kit = join(output,'vendor/three-ktx2');
+        for (const path of ['loaders/KTX2Loader.js','libs/ktx-parse.module.js','libs/zstddec.module.js',
+            'utils/WorkerPool.js','math/ColorSpaces.js','libs/basis']) {
+            await mkdir(dirname(join(kit,path)),{recursive:true});
+            await cp(join(upstream,'examples/jsm',path),join(kit,path),{recursive:true});
+        }
+        await cp(join(upstream,'LICENSE'), join(kit,'LICENSE'));
+        await cp('tools/assets/licenses/basis-universal.txt', join(kit,'libs/basis/LICENSE'));
+    }
     await packModelDelivery(output);
     await packColliders(output);
     const worker = join(output, 'sw.js');
