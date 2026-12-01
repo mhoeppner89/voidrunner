@@ -2516,3 +2516,4 @@ Twinlift retains its authored obstacles and crane travel. The static berth and e
 Wardline's mine casing, contact horns, tether and pulsing lens now share one indexed instance draw. Drift, spending and warning rates still follow the simulation. The same close-up is available in both review sets.
 
 Ship visibility. Arena and career now hand retiring hulls to the renderer. Cloud and dust coverage, ship and drone model delivery, and cockpit-proximity changes use continuous transitions. Fixed-step targeting and sensor logic remain in the simulation.
+The visibility probe recorded 4,562 fixed-camera frames, including both transport jumps. Baseline had three uncovered hull changes. The implementation had zero. The six-ship Metal comparison drew 41 calls and 63,728 triangles per frame on both builds.
