@@ -1532,6 +1532,7 @@ export class SpaceRenderer {
             const dock = createDockMesh(this.touchDevice);
             group.add(dock);
             group.userData.poseDock = dock.userData.poseDock;
+            group.userData.paintReady = dock.userData.paintReady;
         }
         else if (location.kind === 'waypoint') {
             if(id==='sidereal:the-veil'){
@@ -1843,7 +1844,9 @@ export class SpaceRenderer {
         let material;
         if(id==='thunderhead-deck'){
             this.thunderhead=createThunderhead(group,this.touchDevice,sunPositionForSystem(location.systemId));
-            material=new THREE.MeshBasicMaterial({color:0x96899c});
+            // Keep the indexed core meshes available for picking. Cloud stamps
+            // supply their visible envelope from every approach.
+            material=new THREE.MeshBasicMaterial({visible:false});
         } else if(id==='pale-rings') {
             material=paleBergMaterial(sunPositionForSystem(location.systemId),LOCATIONS[location.parentId].position);
         } else {

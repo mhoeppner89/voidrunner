@@ -5,7 +5,7 @@ import {resolve} from 'node:path';
 import {tmpdir} from 'node:os';
 import {dockPlan} from './drydock-plan.mjs';
 
-const directory=resolve('output/drydock/round-2');
+const directory=resolve('output/drydock/art');
 await mkdir(directory,{recursive:true});
 const chrome=process.env.VR_CHROME??'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 // Chrome can stall while resolving a long worktree launch directory on macOS.
@@ -28,6 +28,7 @@ try {
         s.finishDeployment();
         s.updateActiveInstance(true);
         await s.renderer.chartedSurfacesReady;
+        if(!await s.renderer.locationMeshes.get(s.activeInstanceId).userData.paintReady)throw Error('Dock paint failed to load');
         s.snapshotInterpolationState();
         s.syncRender(0,performance.now());
         window.reviewDockCamera=await (await import('/tools/playtest/location-review/drydock.js')).makeCamera(s);

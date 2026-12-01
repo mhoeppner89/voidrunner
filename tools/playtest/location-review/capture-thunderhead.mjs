@@ -4,7 +4,7 @@ import {existsSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {clouds,cells,cellPosition,setCurtain,strikeRadius,lifts,entry,contacts,reinforcements,canyonRoutes} from '../../../src/game/locations/thunderheadLayout.js';
 
-const dir=resolve('output/thunderhead/blockout-v2');
+const dir=resolve('output/thunderhead/art');
 await mkdir(dir,{recursive:true});
 const checkout=process.cwd();
 const chrome=process.env.VR_CHROME??'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
@@ -62,6 +62,7 @@ async function captureFlightViews(page){
         s.setupArena({site:'thunderhead-deck',environment:'asteroid-field',scenario:'free-flight',testMode:'review'},false);
         if(s.activeInstanceId!=='thunderhead-deck'||!s.renderer.thunderhead)throw Error('Missing deck');
         console.log('Deck capture: staged');await s.renderer.chartedSurfacesReady;await s.ui.cockpitArtwork?.ready;
+        if(!await s.renderer.thunderhead.paintReady)throw Error('Cloud paint failed to load');
         const {makeCamera}=await import('/tools/playtest/location-review/thunderhead.js');
         window.shot=await makeCamera(s);
     });

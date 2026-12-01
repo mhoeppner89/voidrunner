@@ -31,7 +31,7 @@ export const locations=[{
     captures:{'Approach':'approach','Main shaft':'mouth','Cavern':'cavern','Tunnel flank':'flank','Beam sweep':'sweep','Lower bypass':'lower-bypass','Drill head':'head','Beam on rock':'impact','Crusher drum':'crusher','Gallery bracing':'gallery','Venting gas':'vent','Pirate pad':'pad','Plan at shaft level':'layout'},
 },{
     name:'Twinlift Drydock',site:'twinlift-drydock',environment:'debris-field',scenario:'free-flight',captureDirectory:'drydock',
-    comparison:[['blockout','First block-out'],['round-2','Cover and lighting']],makeCamera:dockCamera,paths:dockPaths,simulationPaths:Object.keys(dockPaths),
+    comparison:[['round-2','Approved block-out'],['art','Art pass']],makeCamera:dockCamera,paths:dockPaths,simulationPaths:Object.keys(dockPaths),
     captures:{'Level 16 drop':'drop','Approach':'approach','Middle gallery cover':'gallery','Through the ribs':'ribs','Under the keel':'keel',
         'Floodlit crane lane':'crane','Top layout':'top','Side layout':'side'},
 },{
@@ -40,10 +40,10 @@ export const locations=[{
     captures:{'Approach from outside':'approach','Entering the murk':'murk','Dust lane ambush':'lane','Arc discharge':'arc','The eye':'eye','Layout':'layout'},
 },{
     name:'Wardline Minefield',site:'wardline-minefield',captureDirectory:'minefield',
-    scenario:'free-flight',comparison:[['round1','First block-out',['approach','lane','chain','lure','layout']],['blockout','Revised belts']],makeCamera:mineCamera,paths:minePaths,
+    scenario:'free-flight',comparison:[['blockout','Approved block-out'],['art','Art pass']],makeCamera:mineCamera,paths:minePaths,
     simulationPaths:['Lane run','Lane ambush','Loose mine','Chain reaction','Lure pursuit'],
-    captures:{'Approach':'approach','Lane run':'lane','Lane ambush':'ambush','Loose mine':'drift','Chain reaction':'chain','Lure pursuit':'lure','Field chart':'layout'},
+    captures:{'Mine casing':'casing','Approach':'approach','Lane run':'lane','Lane ambush':'ambush','Loose mine':'drift','Chain reaction':'chain','Lure pursuit':'lure','Field chart':'layout'},
 },{
     name:'Thunderhead Deck',site:'thunderhead-deck',environment:'asteroid-field',scenario:'free-flight',
-    captureDirectory:'thunderhead',comparison:[['blockout','First block-out',Object.values(thunderhead.captures).filter(key=>!['saddle','tunnel'].includes(key))],['blockout-v2','Storm ridge']],...thunderhead,
+    captureDirectory:'thunderhead',comparison:[['blockout-v2','Approved block-out'],['art','Art pass']],...thunderhead,
 }];
