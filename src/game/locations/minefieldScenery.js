@@ -34,8 +34,8 @@ function guidePoint(a,b,t){
     p.y-=20+14*Math.sin(Math.PI*t);
     return p;
 }
-function rigging(group){
-    const lines=[],steel=metalAssembly(),deck=0x65727a,brass=0xb48c55;
+function rigging(group,phone){
+    const lines=[],steel=metalAssembly({lightRig:phone}),deck=0x65727a,brass=0xb48c55;
     const cable=(a,b)=>lines.push(a.x,a.y,a.z,b.x,b.y,b.z);
     const mast=(x,y,z,r,h)=>{
         const foot=v(x,y-h,z),head=v(x,y,z);
@@ -174,7 +174,7 @@ function atmosphere(group,phone){
 }
 
 export function dressField(group,clock,phone){
-    const frame=rigging(group);approachLights(group,clock);
+    const frame=rigging(group,phone);approachLights(group,clock);
     if(typeof document==='undefined')return true;
     const sky=atmosphere(group,phone);
     let retired=false;frame.addEventListener('dispose',()=>{retired=true;});
@@ -182,13 +182,30 @@ export function dressField(group,clock,phone){
         model.traverse(o=>{
             if(!o.isMesh)return;
             o.raycast=()=>{};
+            o.castShadow=false;
             const original=o.material;
             if(retired){o.geometry.dispose();original.map?.dispose();}
             else o.material=litSteel(o.geometry,original.map);
             original.dispose();
         });
         if(retired)return false;
-        group.add(model);return true;
+        // Both views contain the same four wrecks. Keep high-resolution
+        // plating for a close flight past any one of them.
+        const detailed=model.getObjectByName('Wardline picket hulks');
+        const distant=model.getObjectByName('Outer picket silhouettes');
+        const lod=new T.LOD(),eye=new T.Vector3();
+        lod.add(detailed,distant);lod.raycast=()=>{};
+        lod.update=camera=>{
+            camera.getWorldPosition(eye);lod.worldToLocal(eye);
+            const {x,y,z}=eye;
+            const margin=detailed.visible?1.12:1;
+            detailed.visible=(x+690)**2+(y-250)**2+(z+2400)**2<(1800*margin)**2
+                || (x-455)**2+(y-56)**2+(z+500)**2<(380*margin)**2
+                || (x+440)**2+(y+35)**2+(z-900)**2<(380*margin)**2
+                || (x+850)**2+(y-105)**2+(z+1140)**2<(380*margin)**2;
+            distant.visible=!detailed.visible;
+        };
+        group.add(lod);return true;
     }).catch(()=>false);
     return Promise.all([sky,wreck]).then(results=>results.every(Boolean));
 }

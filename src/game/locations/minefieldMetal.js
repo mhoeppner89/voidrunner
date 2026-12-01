@@ -2,7 +2,7 @@ import * as T from 'three';
 
 // Bake fittings into one indexed mesh. The white corner of the plate atlas
 // carries vertex-painted steel, enamel, brass and the lamp glass.
-export function metalAssembly(){
+export function metalAssembly({lightRig=false}={}){
     const pos=[],norm=[],uv=[],rgb=[],lens=[],idx=[];
     const tint=new T.Color(),up=new T.Vector3(0,1,0),quat=new T.Quaternion();
     function part(g,hex,paint=false,signal=0){
@@ -18,7 +18,9 @@ export function metalAssembly(){
     }
     function rod(a,b,r0,r1,hex,sides=8){
         const axis=new T.Vector3().subVectors(b,a);
-        const g=new T.CylinderGeometry(r1,r0,axis.length(),sides);
+        // Enclosed pipe ends and round bevels are subpixel on the distant rig.
+        const narrow=lightRig&&Math.max(r0,r1)<2.5;
+        const g=new T.CylinderGeometry(r1,r0,axis.length(),lightRig?Math.min(sides,narrow?4:6):sides,1,narrow);
         quat.setFromUnitVectors(up,axis.normalize());
         part(g.applyQuaternion(quat).translate((a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2),hex);
     }
