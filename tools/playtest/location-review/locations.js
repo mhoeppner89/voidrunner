@@ -45,5 +45,5 @@ export const locations=[{
     captures:{'Approach':'approach','Lane run':'lane','Lane ambush':'ambush','Loose mine':'drift','Chain reaction':'chain','Lure pursuit':'lure','Field chart':'layout'},
 },{
     name:'Thunderhead Deck',site:'thunderhead-deck',environment:'asteroid-field',scenario:'free-flight',
-    captureDirectory:'thunderhead',comparison:[['blockout','First block-out',Object.values(thunderhead.captures).filter(key=>!['saddle','tunnel'].includes(key))],['blockout-v2','Storm ridge']],...thunderhead,
+    captureDirectory:'thunderhead',comparison:[['blockout-v2','Approved block-out'],['art','Art pass']],...thunderhead,
 }];

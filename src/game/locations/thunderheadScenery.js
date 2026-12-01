@@ -1,40 +1,22 @@
 import * as T from 'three';
 import {createFlightEffectMaterial} from '../flightDepth.js';
+import {loadLocationPaint} from './locationPaint.js';
 import {seededRandom} from '../random.js';
 import {clouds,cells,lifts,strikeRadius} from './thunderheadLayout.js';
 
-// Paint one shared stamp at field creation. Its scalloped silhouette and light
-// direction survive downsampling, including on the handset's shorter batch.
-function cloudStamp(rng){
-    const c=document.createElement('canvas');c.width=c.height=192;
-    const g=c.getContext('2d'),image=g.createImageData(192,192);
-    const noise=Float32Array.from({length:64*64},()=>rng());
-    function grain(x,y){
-        const i=Math.floor(x),j=Math.floor(y);
-        let u=x-i,v=y-j;u*=u*(3-2*u);v*=v*(3-2*v);
-        const row=(j&63)*64,next=((j+1)&63)*64,a=i&63,b=(i+1)&63;
-        return (noise[row+a]*(1-u)+noise[row+b]*u)*(1-v)+(noise[next+a]*(1-u)+noise[next+b]*u)*v;
-    }
-    function billow(x,y){
-        return grain(x,y)*.56+grain(x*2+9,y*2)*.26+grain(x*4,y*4+7)*.13+grain(x*8,y*8)*.05;
-    }
-    for(let y=0;y<192;y++)for(let x=0;x<192;x++){
-        const u=(x-96)/92,v=(y-100)/87;
-        const n=billow(x*.054,y*.054);
-        const edge=1-u*u-v*v+(n-.55)*.76;
-        const coverage=Math.max(0,Math.min(1,edge*4.5));
-        const light=Math.max(0,Math.min(1,.37-v*.38-u*.11+
-            (n-billow(x*.054-0.18,y*.054-.34))*1.6+n*.24));
-        const k=(y*192+x)*4;
-        image.data[k]=85+157*light;image.data[k+1]=80+140*light;
-        image.data[k+2]=99+104*light;image.data[k+3]=255*coverage*coverage*(3-2*coverage);
-    }
-    g.putImageData(image,0,0);
-    const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;return tex;
-}
-
+// Lighting, turbulence and precipitation are baked. The cloud batch samples
+// one colour/opacity stamp regardless of the number of overlapping banks.
 export function createThunderhead(group,phone,sunPosition){
-    const rng=seededRandom('Bellows upper atmosphere'),stamp=cloudStamp(rng);
+    const rng=seededRandom('Bellows upper atmosphere');
+    // The local deck also flies offline before its optional paint has cached.
+    const fallback=document.createElement('canvas');
+    fallback.width=fallback.height=32;
+    const brush=fallback.getContext('2d');
+    const edge=brush.createRadialGradient(14,12,2,16,16,16);
+    edge.addColorStop(0,'#e1ba91');edge.addColorStop(.72,'#987e89');edge.addColorStop(1,'#65546c00');
+    brush.fillStyle=edge;brush.fillRect(0,0,32,32);
+    const base=document.createElement('canvas');base.width=base.height=1;
+    const fill=base.getContext('2d');fill.fillStyle='#be9d97';fill.fillRect(0,0,1,1);
     const geo=new T.PlaneGeometry(1,1),centres=[],corners=[],uv=[],indices=[];
     function puff(x,y,z,w,h){
         const i=centres.length/3;
@@ -45,15 +27,15 @@ export function createThunderhead(group,phone,sunPosition){
         indices.push(i,i+2,i+1,i+2,i+3,i+1);
     }
     for(const [x,y,z,rx,ry,rz] of clouds){
-        puff(x,y-ry*.25,z,rx*2.15,ry*2.15);
-        for(let i=0;i<(phone?6:11);i++){
+        puff(x,y-ry*.25,z,rx*2.62,ry*2.62);
+        for(let i=0;i<(phone?4:6);i++){
             const a=i*2.4,top=i%3!==0,size=.55+rng()*.22;
             puff(x+rx*Math.cos(a)*(top?.62:.35),y+ry*(top?.45+rng()*.2:-.44),
                 z+rz*Math.sin(a)*.48,rx*(top?2.45:1.75)*size,ry*(top?1.12:1.62)*size);
         }
     }
     // A lower, distant second bank closes the skyline between the playable towers.
-    for(let i=0;i<(phone?22:34);i++){
+    for(let i=0;i<(phone?18:26);i++){
         const a=i*2.4,r=3200+rng()*2100;
         puff(Math.cos(a)*r,-330+rng()*130,Math.sin(a)*r,1200+rng()*1350,400+rng()*470);
     }
@@ -63,7 +45,7 @@ export function createThunderhead(group,phone,sunPosition){
     batch.setAttribute('offset',new T.Float32BufferAttribute(corners,2));
     batch.setAttribute('uv',new T.Float32BufferAttribute(uv,2));batch.setIndex(indices);
     const material=createFlightEffectMaterial({transparent:true,depthWrite:false,uniforms:{
-        stamp:{value:stamp},cells:{value:cells.map(()=>new T.Vector4())},
+        stamp:{value:null},cells:{value:cells.map(()=>new T.Vector4())},
     },vertexShader:`attribute vec2 offset; varying vec2 vUV; varying float light,fade;
         uniform vec4 cells[3];
         void main(){vUV=uv;vec4 p=modelViewMatrix*vec4(position,1.);
@@ -75,11 +57,10 @@ export function createThunderhead(group,phone,sunPosition){
         gl_FragColor=vec4(c.rgb+light*vec3(.62,.54,.87),c.a*fade);
         #include <colorspace_fragment>
         }`});
-    material.addEventListener('dispose',()=>stamp.dispose());
     const bank=new T.Mesh(batch,material);bank.frustumCulled=false;bank.raycast=()=>{};group.add(bank);
-    const floor=new T.PlaneGeometry(17500,17500,phone?52:92,phone?52:92);
+    const floor=new T.PlaneGeometry(17500,17500,phone?40:64,phone?40:64);
     floor.rotateX(-Math.PI/2);
-    const colors=[],color=new T.Color(),shade=new T.Color(0x64596b),crest=new T.Color(0xc8ad91);
+    const colors=[],color=new T.Color(),shade=new T.Color(0xa093a8),crest=new T.Color(0xffedcd);
     for(let k=0;k<floor.attributes.position.count;k++){
         const x=floor.attributes.position.getX(k),z=floor.attributes.position.getZ(k);
         const drift=Math.sin(x*.0014+z*.0005)*.8+Math.sin(x*.0035-z*.001)*.32;
@@ -119,22 +100,35 @@ export function createThunderhead(group,phone,sunPosition){
         }
     }
     const lines=new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(streamPositions,3));
-    const drafts=new T.LineSegments(lines,new T.LineBasicMaterial({color:0xbce7df,transparent:true,opacity:.55,depthWrite:false}));
+    const drafts=new T.LineSegments(lines,new T.LineBasicMaterial({color:0xbce7df,transparent:true,opacity:.24,depthWrite:false}));
     group.add(drafts);
     const pts=[[12,345,0],[-45,210,-6],[2,156,3],[-38,74,0],[12,98,4],[-12,0,0],[36,-130,15]];
     const boltGeo=new T.BufferGeometry().setFromPoints(pts.map(p=>new T.Vector3(...p)));
     const bolts=[],warnings=[],anvils=[];
     for(const shape of cells){
         const bolt=new T.Line(boltGeo,new T.LineBasicMaterial({color:0xfff0cf}));
-        const warning=new T.Sprite(new T.SpriteMaterial({map:stamp,color:0xdfb2ff,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));
-        const anvil=new T.Sprite(new T.SpriteMaterial({map:stamp,color:0x79738e,opacity:.46,transparent:true,depthWrite:false}));
-        anvil.scale.set(shape[2]*1.05,480,1);
+        const warning=new T.Sprite(new T.SpriteMaterial({color:0xdfb2ff,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));
+        const anvil=new T.Sprite(new T.SpriteMaterial({color:0xffffff,opacity:.95,transparent:true,depthWrite:false}));
+        anvil.scale.set(shape[2]*1.05,725,1);
         bolt.visible=warning.visible=false;
         for(const mesh of [bolt,warning,anvil])mesh.raycast=()=>{};
         group.add(bolt,warning,anvil);bolts.push(bolt);warnings.push(warning);anvils.push(anvil);
     }
+    const paintReady=Promise.all([
+        loadLocationPaint(material,new URL('../../../assets/textures/locations/thunderhead-cloud.webp',import.meta.url),fallback,map=>{
+            material.uniforms.stamp.value=map;
+            for(const warning of warnings)warning.material.map=map;
+        }),
+        loadLocationPaint(material,new URL('../../../assets/textures/locations/thunderhead-cell.webp',import.meta.url),fallback,map=>{
+            for(const anvil of anvils)anvil.material.map=map;
+        }),
+        loadLocationPaint(deck.material,new URL('../../../assets/textures/locations/thunderhead-sea.webp',import.meta.url),base,map=>{
+            map.wrapS=map.wrapT=T.RepeatWrapping;map.repeat.set(16,16);
+            deck.material.map=map;
+        }),
+    ]).then(results=>results.every(Boolean));
     const eye=new T.Vector3();
-    return {updateView(camera){
+    return {paintReady,updateView(camera){
         eye.copy(camera).sub(group.position);
         let charge=0;
         for(let i=0;i<warnings.length;i++){
@@ -157,10 +151,11 @@ export function createThunderhead(group,phone,sunPosition){
             anvil.visible=!!cell;
             if(cell){
                 anvil.position.fromArray(cell.centre);
-                anvil.scale.x=cell.centre[3]*2.4;
+                anvil.scale.x=cell.centre[3]*3.2;
             }
             const left=cell?cell.due-now:Infinity;
             const flash=cell && cell.flashUntil>now;
+            anvil.material.color.setRGB(flash ? 1.85 : 1,flash ? 1.65 : 1,flash ? 2.25 : 1);
             bolt.visible=!!flash;
             warning.visible=left<=2||!!flash;
             const uniform=material.uniforms.cells.value[i];

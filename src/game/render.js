@@ -1843,7 +1843,9 @@ export class SpaceRenderer {
         let material;
         if(id==='thunderhead-deck'){
             this.thunderhead=createThunderhead(group,this.touchDevice,sunPositionForSystem(location.systemId));
-            material=new THREE.MeshBasicMaterial({color:0x96899c});
+            // Keep the indexed core meshes available for picking. Cloud stamps
+            // supply their visible envelope from every approach.
+            material=new THREE.MeshBasicMaterial({visible:false});
         } else if(id==='pale-rings') {
             material=paleBergMaterial(sunPositionForSystem(location.systemId),LOCATIONS[location.parentId].position);
         } else {
