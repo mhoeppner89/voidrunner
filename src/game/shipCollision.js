@@ -356,7 +356,21 @@ export function shipVsShip(posA,qA,variantA,scaleA,posB,qB,variantB,scaleB,out,s
         // Keep authored traversal order: the first solid cell supplies the
         // response normal. Prune empty regions without changing that contact.
         if(!na.leaf){pairs[pending++]=ia+1;pairs[pending++]=ib;pairs[pending++]=a.nodes[ia+1].skip;pairs[pending++]=ib;continue;}
-        if(!nb.leaf){pairs[pending++]=ia;pairs[pending++]=ib+1;pairs[pending++]=ia;pairs[pending++]=b.nodes[ib+1].skip;continue;}
+        if(!nb.leaf){
+            // A leaf groups several fitted solids. Its enclosing box can
+            // bridge an entire empty bay. Visit the other hull's children
+            // only if at least one of those solids can reach their parent.
+            let touches=false;
+            const cells=a.boxes, pad=1e-7*(1+Math.abs(boxCenter.x)+Math.abs(boxCenter.y)+Math.abs(boxCenter.z)+halfB[0]+halfB[1]+halfB[2]);
+            for(let i=na.first;i<na.end;i++){
+                const k=a.order[i];
+                if(cells[k+3]>=bounds[0]-pad && cells[k]<=bounds[3]+pad &&
+                   cells[k+4]>=bounds[1]-pad && cells[k+1]<=bounds[4]+pad &&
+                   cells[k+5]>=bounds[2]-pad && cells[k+2]<=bounds[5]+pad){touches=true;break;}
+            }
+            if(touches){pairs[pending++]=ia;pairs[pending++]=ib+1;pairs[pending++]=ia;pairs[pending++]=b.nodes[ib+1].skip;}
+            continue;
+        }
         for(let j=nb.first;j<nb.end;j++){const k=b.order[j],v=b.boxes,x=(v[k]+v[k+3])*ratio/2,y=(v[k+1]+v[k+4])*ratio/2,z=(v[k+2]+v[k+5])*ratio/2;
             boxCenter.x=matrix[0]*x+matrix[1]*y+matrix[2]*z+ox;boxCenter.y=matrix[3]*x+matrix[4]*y+matrix[5]*z+oy;boxCenter.z=matrix[6]*x+matrix[7]*y+matrix[8]*z+oz;
             halfB[0]=(v[k+3]-v[k])*ratio/2;halfB[1]=(v[k+4]-v[k+1])*ratio/2;halfB[2]=(v[k+5]-v[k+2])*ratio/2;
