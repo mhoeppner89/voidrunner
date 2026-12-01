@@ -1,6 +1,5 @@
 import * as T from 'three';
 import {loadGlb} from '../glbLoader.js';
-import {fieldModelURL} from '../modelDelivery.js';
 import {seededRandom} from '../random.js';
 import {createFlightEffectMaterial} from '../flightDepth.js';
 import {fixtures,mines,moorings,driftStart,lanes} from './minefieldLayout.js';
@@ -8,6 +7,26 @@ import {metalAssembly} from './minefieldMetal.js';
 
 const v=(x,y,z)=>new T.Vector3(x,y,z);
 const TAU=Math.PI*2;
+// Fixed steelwork shares the Wardline key and a cool sky fill. Bake the
+// diffuse term once; its direction is constant across the surveyed volume.
+function litSteel(geometry,map){
+    const normals=geometry.attributes.normal,colors=geometry.attributes.color;
+    for(let i=0;i<normals.count;i++){
+        const nx=normals.getX(i),ny=normals.getY(i),nz=normals.getZ(i);
+        const sun=Math.max(0,-.562*nx+.265*ny+.810*nz);
+        const sky=.22+.12*ny,edge=Math.max(0,.68*nx+.45*ny-.57*nz);
+        colors.setXYZ(i,colors.getX(i)*(sky+sun*1.52+edge*.21),
+            colors.getY(i)*(sky*1.14+sun*1.28+edge*.31),colors.getZ(i)*(sky*1.5+sun*1.03+edge*.42));
+    }
+    return new T.MeshBasicMaterial({map:map??null,vertexColors:true,side:T.DoubleSide});
+}
+// The final fixture uses the preceding segment for its transverse axis. Keep
+// its port/starboard ordering along the direction of travel.
+function laneBank(lane,i,side){
+    const a=lane[i],b=lane[i+1]??lane[i-1];
+    const dx=b[0]-a[0],dz=b[2]-a[2],offset=75*side*(i+1<lane.length?1:-1)/Math.hypot(dx,dz);
+    return v(a[0]+dz*offset,a[1]+5,a[2]-dx*offset);
+}
 function rigging(group){
     const lines=[],steel=metalAssembly(),deck=0x65727a,brass=0xb48c55;
     const cable=(a,b)=>lines.push(a.x,a.y,a.z,b.x,b.y,b.z);
@@ -45,49 +64,93 @@ function rigging(group){
             steel.rod(v(x+dx*1.9,y-20,z+dz*1.9),v(x+dx*4.3,y-9,z+dz*4.3),.52,.68,brass,5);
         }
     }
-    const structure=new T.Mesh(steel.geometry(),new T.MeshLambertMaterial({vertexColors:true}));
+    for(const lane of lanes)for(const side of [-1,1])for(let i=1;i<lane.length;i++){
+        const a=laneBank(lane,i-1,side),b=laneBank(lane,i,side);
+        cable(a,b);
+        for(let k=1;k<=3;k++){
+            const mid=a.clone().lerp(b,k/4);
+            steel.rod(mid.clone().add(v(0,-1.7,0)),mid.clone().add(v(0,.15,0)),.72,1.15,deck,6);
+        }
+    }
+    // Rail-mounted derricks survive above the broken deployment deck. Open
+    // triangular bracing and a suspended spreader give the hulk a scale cue.
+    const crane=(x,y,z,reach)=>{
+        const local=(dx,dy,dz)=>v(x+dx,y+dy,z+dz);
+        const heel=local(0,0,0),tip=local(reach,143,18),crown=local(16,123,0);
+        for(const side of [-1,1]){
+            const foot=local(-28,0,side*27),top=local(16,123,side*11);
+            steel.rod(foot,top,4,2.4,deck,6);
+            steel.rod(heel,top,3.8,2.1,brass,6);
+            steel.rod(top,tip,3,1.9,deck,6);
+            for(let i=0;i<5;i++){
+                const t=i/5,n=(i+1)/5;
+                steel.rod(foot.clone().lerp(top,t),heel.clone().lerp(top,n),1.6,1.6,brass,5);
+            }
+        }
+        steel.rod(heel,tip,4.2,2.5,0x899093,6);
+        cable(crown,local(reach*.56,102,12));cable(tip,local(reach,38,18));
+        steel.rod(local(reach-14,38,18),local(reach+14,38,18),1.8,1.8,brass,5);
+    };
+    crane(-1050,364,-2310,148);crane(-876,344,-2338,116);
+    const hardware=steel.geometry();
+    const structure=new T.Mesh(hardware,litSteel(hardware));
     structure.raycast=()=>{};group.add(structure);
     const cables=new T.LineSegments(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(lines,3)),
         new T.LineBasicMaterial({color:0x78858b,transparent:true,opacity:.46,depthWrite:false}));
     cables.raycast=()=>{};group.add(cables);
+    return structure.material;
 }
 
 function approachLights(group,clock){
-    const centers=[],phases=[];
+    const centers=[],phases=[],sizes=[];
     for(const lane of lanes)for(let i=0;i<lane.length;i++){
-        const a=lane[i],b=lane[i+1]??lane[i-1],len=Math.hypot(b[0]-a[0],b[2]-a[2]);
         for(const side of [-1,1]){
-            centers.push(a[0]+side*75*(b[2]-a[2])/len,a[1]+5,a[2]-side*75*(b[0]-a[0])/len);
-            phases.push(i*.145);
+            const a=laneBank(lane,i,side);
+            centers.push(a.x,a.y,a.z);
+            phases.push(i*.145);sizes.push(1);
+            if(i+1===lane.length)continue;
+            const b=laneBank(lane,i+1,side);
+            for(let k=1;k<=3;k++){
+                const point=a.clone().lerp(b,k/4);
+                centers.push(point.x,point.y,point.z);
+                phases.push((i+k/4)*.145);sizes.push(.32);
+            }
         }
     }
     const geo=new T.InstancedBufferGeometry().copy(new T.PlaneGeometry(2,2));
     geo.setAttribute('site',new T.InstancedBufferAttribute(new Float32Array(centers),3));
-    geo.setAttribute('phase',new T.InstancedBufferAttribute(new Float32Array(phases),1));geo.instanceCount=phases.length;
+    geo.setAttribute('phase',new T.InstancedBufferAttribute(new Float32Array(phases),1));geo.setAttribute('lampSize',new T.InstancedBufferAttribute(new Float32Array(sizes),1));geo.instanceCount=phases.length;
     const mat=createFlightEffectMaterial({uniforms:{time:clock},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
-        vertexShader:`attribute vec3 site;attribute float phase;uniform float time;varying vec2 p;varying float lamp;
+        vertexShader:`attribute vec3 site;attribute float phase,lampSize;uniform float time;varying vec2 p;varying float lamp;
         void main(){lamp=pow(max(0.,cos((time*.59-phase)*6.283)),10.);
             vec4 view=modelViewMatrix*vec4(site,1.);float reach=clamp(-view.z*.012,9.,24.);
-            p=position.xy; view.xy+=p*reach*(1.+.5*lamp);gl_Position=projectionMatrix*view;}`,
+            p=position.xy; view.xy+=p*reach*lampSize*(1.+.5*lamp);gl_Position=projectionMatrix*view;}`,
         fragmentShader:`varying vec2 p;varying float lamp;
         void main(){float r=dot(p,p);float core=exp(-r*95.);float ray=exp(-abs(p.y)*47.-abs(p.x)*4.);
-            float a=(exp(-r*6.)*.37+ray*.39+core)*(.67+lamp*.7);
-            gl_FragColor=vec4(mix(vec3(.12,.81,.56),vec3(.69,1.,.88),core),a);}`});
+            float a=(exp(-r*7.)*.52+ray*.58+core)*(.78+lamp*.9);
+            gl_FragColor=vec4(mix(vec3(.03,1.15,.42),vec3(.50,1.65,.91),core),a);}`});
     const mesh=new T.Mesh(geo,mat);mesh.frustumCulled=false;mesh.raycast=()=>{};group.add(mesh);
 }
 
 function atmosphere(group,phone){
     const rng=seededRandom('Wardline suspended metal dust');
-    const material=new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.85,blending:T.AdditiveBlending,
-        depthWrite:false,side:T.DoubleSide,fog:false});
-    // A broad, inclined sheet behind the wreck, with two wisps at field depth.
-    const add=(x,y,z,w,h,roll,mat)=>{
-        const plane=new T.Mesh(new T.PlaneGeometry(w,h),mat);plane.position.set(x,y,z);
-        plane.rotation.z=roll;plane.raycast=()=>{};group.add(plane);
+    const material=new T.MeshBasicMaterial({vertexColors:true,transparent:true,blending:T.AdditiveBlending,
+        depthWrite:false,side:T.DoubleSide,fog:false,forceSinglePass:true});
+    // Each wisp has its own distance and intensity, but the same optical map.
+    const positions=[],colors=[],uv=[],indices=[];
+    const sheet=(x,y,z,w,h,roll,brightness)=>{
+        const geom=new T.PlaneGeometry(w,h).rotateZ(roll).translate(x,y,z),offset=positions.length/3;
+        positions.push(...geom.attributes.position.array);uv.push(...geom.attributes.uv.array);
+        for(let i=0;i<4;i++)colors.push(brightness,brightness,brightness);
+        indices.push(...geom.index.array.map(i=>i+offset));geom.dispose();
     };
-    add(-350,580,-6460,17500,4900,-.17,material);
-    const haze=material.clone();haze.opacity=.16;
-    add(-860,155,-1020,2200,240,-.36,haze);add(760,40,-1310,1640,180,-.37,haze);
+    sheet(-350,580,-6460,17500,4900,-.17,.85);
+    sheet(-860,155,-1020,2200,240,-.36,.16);sheet(760,40,-1310,1640,180,-.37,.16);
+    const geometry=new T.BufferGeometry();
+    for(const [name,arr,size] of [['position',positions,3],['uv',uv,2],['color',colors,3]])
+        geometry.setAttribute(name,new T.Float32BufferAttribute(arr,size));
+    geometry.setIndex(indices);
+    const cirrus=new T.Mesh(geometry,material);cirrus.visible=false;cirrus.raycast=()=>{};group.add(cirrus);
     const dust=[];
     for(let i=0;i<(phone?140:380);i++)dust.push((rng()-.5)*2950,(rng()-.5)*730,(rng()-.5)*3500);
     const points=new T.Points(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(dust,3)),
@@ -97,21 +160,24 @@ function atmosphere(group,phone){
     return new T.TextureLoader().loadAsync(new URL('../../../assets/textures/locations/wardline-cirrus.webp',import.meta.url).href).then(map=>{
         if(retired){map.dispose();return false;}
         map.colorSpace=T.SRGBColorSpace;
-        material.map=haze.map=map;material.needsUpdate=haze.needsUpdate=true;
+        material.map=map;material.needsUpdate=true;cirrus.visible=true;
         return true;
     }).catch(()=>false);
 }
 
 export function dressField(group,clock,phone){
-    rigging(group);approachLights(group,clock);
+    const frame=rigging(group);approachLights(group,clock);
     if(typeof document==='undefined')return true;
     const sky=atmosphere(group,phone);
-    let retired=false;group.children.at(-1).material.addEventListener('dispose',()=>{retired=true;});
-    const wreck=loadGlb(fieldModelURL(new URL('../../../assets/models/wrecks/wardline-pickets.glb',import.meta.url).href)).then(model=>{
+    let retired=false;frame.addEventListener('dispose',()=>{retired=true;});
+    const wreck=loadGlb(new URL('../../../assets/models/locations/wardline-pickets.glb',import.meta.url).href).then(model=>{
         model.traverse(o=>{
             if(!o.isMesh)return;
             o.raycast=()=>{};
-            if(retired){o.geometry.dispose();o.material.map?.dispose();o.material.dispose();}
+            const original=o.material;
+            if(retired){o.geometry.dispose();original.map?.dispose();}
+            else o.material=litSteel(o.geometry,original.map);
+            original.dispose();
         });
         if(retired)return false;
         group.add(model);return true;

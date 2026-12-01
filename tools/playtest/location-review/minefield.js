@@ -2,8 +2,8 @@ import {mines} from '../../../src/game/locations/minefieldLayout.js';
 
 const [x,y,z]=mines[0];
 const shots={
-    start:[[0,0,790],[-44,15,-290]],
-    hulk:[[-340,390,-1210],[-690,285,-2240]],
+    start:[[0,0,790],[0,0,-290]],
+    hulk:[[-300,510,-970],[-685,150,-2300]],
     casing:[[x+24,y+9,z+38],[x,y-2,z]],
     approach:[[-380,340,1750],[-60,0,180]],
     intersection:[[95,160,770],[-120,20,-260]],

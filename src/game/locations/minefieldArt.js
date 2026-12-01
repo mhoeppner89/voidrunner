@@ -1,5 +1,7 @@
 import * as T from 'three';
 import {loadLocationPaint} from './locationPaint.js';
+import {createShockRing} from '../impactFx.js';
+import {createHullDebris} from '../explosionFx.js';
 import {createFlightEffectMaterial} from '../flightDepth.js';
 import {mines} from './minefieldLayout.js';
 import {contactMine} from './minefieldMetal.js';
@@ -17,6 +19,7 @@ const pulse=`
 
 function casingPaint(clock,simClock){
     const material=new T.MeshBasicMaterial({vertexColors:true});
+    if(typeof document==='undefined')return material;
     const primer=document.createElement('canvas');primer.width=primer.height=32;
     const g=primer.getContext('2d');g.fillStyle='#748086';g.fillRect(0,0,32,32);g.fillStyle='white';g.fillRect(30,0,2,2);
     material.userData.paintReady=loadLocationPaint(material,new URL('../../../assets/textures/locations/wardline-plate.webp',import.meta.url),primer,map=>{material.map=map;});
@@ -49,38 +52,85 @@ function distantMines(clock,simClock){
     const sites=new T.InstancedBufferAttribute(new Float32Array(mines.flat()),3);
     const states=new T.InstancedBufferAttribute(new Float32Array(mines.length),1);
     geo.setAttribute('site',sites);geo.setAttribute('fuseEnd',states);geo.instanceCount=mines.length;
-    const mat=createFlightEffectMaterial({uniforms:{time:clock,simTime:simClock},transparent:true,depthWrite:false,
+    const mat=createFlightEffectMaterial({uniforms:{time:clock,simTime:simClock,tiles:uniform(null)},transparent:true,depthWrite:false,
         vertexShader:`attribute vec3 site; attribute float fuseEnd;
-        uniform float time,simTime; varying vec2 disc; varying float bright,detail,flare,turn;
+        uniform float time,simTime; varying vec2 disc,tile,lens;
+        varying float bright,detail,flare;
         void main(){
             float phase=site.x*.013,deadline=fuseEnd;${pulse}
             vec4 center=modelViewMatrix*vec4(site,1.);
             detail=step(length(center.xyz),${detailRange.toFixed(1)});
-            center.xyz+=mat3(viewMatrix)*vec3(0.,detail*9.,0.);
-            float size=clamp(-center.z*.011,15.,36.);
-            float grow=1.+progress*(.75+flash*.72);
-            center.xy+=position.xy*size*grow;
-            disc=position.xy*size*grow;
-            bright=.34+.66*flash+armed*.35; flare=size/15.*grow;turn=phase;
+            float id=float(gl_InstanceID);
+            vec3 tip=vec3(-sin(.15*cos(id)),cos(.15*cos(id)),0.)*9.;
+            tip=vec3(tip.x*cos(id*1.7),tip.y,-tip.x*sin(id*1.7));
+            float pitch=.13*sin(id);
+            tip=vec3(tip.x,tip.y*cos(pitch)-tip.z*sin(pitch),tip.y*sin(pitch)+tip.z*cos(pitch));
+            center.xyz+=detail*mat3(modelViewMatrix)*tip;
+            vec2 up=vec2(modelViewMatrix[1].xy);
+            up=length(up)>.01?normalize(up):vec2(0.,1.);
+            vec2 right=vec2(up.y,-up.x);
+            flare=clamp(-center.z*.00135,.75,2.4)*(1.+progress*(.75+flash*.72));
+            disc=position.xy*(17.+8.*flare);
+            center.xy+=right*disc.x+up*disc.y;
+            bright=.28+.64*flash+armed*.5;
+            lens=vec2(0.,(1.-detail)*9.);
+            tile=vec2(mod(id,4.),1.-mod(floor(id/4.),2.));
             gl_Position=projectionMatrix*center;if(deadline<0.)gl_Position=vec4(2.,2.,2.,1.);
         }`,
-        fragmentShader:`varying vec2 disc; varying float bright,detail,flare,turn;
+        fragmentShader:`uniform sampler2D tiles;varying vec2 disc,tile,lens;
+        varying float bright,detail,flare;
         void main(){
-            float r=length(disc);
-            float horn=pow(max(0.,cos(atan(disc.y,disc.x)*7.+turn)),15.);
-            float shell=(1.-detail)*(1.-smoothstep(7.6+4.5*horn,8.6+4.5*horn,r));
-            vec2 eye=disc-vec2(0.,(1.-detail)*8.2);
-            float d=length(eye);float halo=exp(-d*d/(22.*flare*flare))*bright;
-            float core=1.-smoothstep(1.,2.8*flare,d);
-            vec2 n=disc/8.;float key=clamp(dot(vec3(n,sqrt(max(0.,1.-dot(n,n)))),vec3(-.54,.48,.68)),0.,1.);
-            vec3 hull=mix(vec3(.045,.065,.077),vec3(.45,.44,.32),key);
-            float seam=1.-smoothstep(.4,1.25,abs(disc.y+disc.x*.13));
-            hull*=1.-seam*.36;
-            float alpha=max(shell,max(core,halo*.79));if(alpha<.012)discard;
-            gl_FragColor=vec4(mix(hull,vec3(1.,.115,.037)+core*vec3(.35,.39,.18),max(core,halo)),alpha);
+            vec2 uv=disc/32.+.5;
+            vec4 body=texture2D(tiles,(tile+clamp(uv,.002,.998))/vec2(4.,2.));
+            body.a*=1.-detail;
+            vec2 eye=(disc-lens)/flare;
+            float halo=exp(-dot(eye,eye)*.067)*bright*.56;
+            float core=(1.-smoothstep(.48,1.52,length(eye)))*bright;
+            float a=max(core,halo);
+            float alpha=a+body.a*(1.-a);if(alpha<.006)discard;
+            vec3 rgb=body.rgb*body.a*(1.-a)+(vec3(1.,.026,.004)+core*vec3(.55,.21,.045))*a;
+            gl_FragColor=vec4(rgb/alpha,alpha);
         }`});
+    let retired=false;
+    mat.addEventListener('dispose',()=>{retired=true;mat.uniforms.tiles.value?.dispose();});
+    const ready=typeof document==='undefined'||new T.TextureLoader().loadAsync(
+        new URL('../../../assets/textures/locations/wardline-contacts.webp',import.meta.url).href).then(map=>{
+        if(retired){map.dispose();return false;}
+        map.colorSpace=T.SRGBColorSpace;mat.uniforms.tiles.value=map;return true;
+    }).catch(()=>false);
     const mesh=new T.Mesh(geo,mat);mesh.frustumCulled=false;mesh.raycast=()=>{};
-    return {mesh,sites,states};
+    return {mesh,sites,states,ready};
+}
+
+// Keep the shock and casing programs in the location warm-up traversal.
+// The flak pool supplies flash and smoke. A chain can reuse the oldest slot.
+function burstPool(group){
+    const slots=[];
+    for(let i=0;i<6;i++){
+        const ring=createShockRing({radius:87,life:.63,thickness:.1,hex:0xffc48d,opacity:.84});
+        const shards=createHullDebris([i,0,0],1.8);
+        const root=new T.Group();root.add(ring.object,shards.object);root.visible=false;group.add(root);
+        slots.push({ring,shards,root,age:0,start:0});
+    }
+    let next=0;
+    function burst(x,y,z,now){
+        const slot=slots[next];next=(next+1)%slots.length;
+        slot.ring.update(-slot.age);slot.shards.update(-slot.age);
+        slot.age=0;slot.start=now;slot.root.position.set(x,y,z);
+        slot.ring.object.visible=true;slot.shards.object.position.set(0,0,0);
+        slot.root.visible=true;
+    }
+    function advance(now){
+        for(let i=0;i<slots.length;i++){
+            const s=slots[i];if(!s.root.visible)continue;
+            const age=now-s.start,dt=age-s.age;
+            if(age<0||age>s.shards.maxLife){s.root.visible=false;continue;}
+            s.ring.update(dt);s.ring.object.visible=age<.63;
+            s.shards.update(dt);
+            s.age=age;
+        }
+    }
+    return {burst,advance,reset(){for(const slot of slots)slot.root.visible=false;}};
 }
 
 export function createMinefieldArt(group,phone){
@@ -98,7 +148,7 @@ export function createMinefieldArt(group,phone){
     };
     for(let i=0;i<mines.length;i++)setMine(i,false,false);
     // Three visits LOD.update before uploading child instance attributes.
-    const lod=new T.LOD();lod.add(body,far.mesh);group.add(lod);
+    const lod=new T.LOD();lod.raycast=()=>{};lod.add(body,far.mesh);group.add(lod);
     lod.update=camera=>{
         camera.getWorldPosition(eye);lod.worldToLocal(eye);
         let count=0;
@@ -111,6 +161,6 @@ export function createMinefieldArt(group,phone){
         body.count=count;body.visible=count>0;
         if(count){body.instanceMatrix.needsUpdate=true;timers.needsUpdate=true;}
     };
-    const scenery=dressField(group,clock,phone);
-    return {setMine,clock,simClock,paintReady:Promise.all([body.material.userData.paintReady,scenery]).then(results=>results.every(Boolean))};
+    const scenery=dressField(group,clock,phone),blasts=burstPool(group);
+    return {setMine,clock,blast:blasts.burst,reset:blasts.reset,advance(now){simClock.value=now;blasts.advance(now);},paintReady:Promise.all([body.material.userData.paintReady,far.ready,scenery]).then(results=>results.every(Boolean))};
 }
