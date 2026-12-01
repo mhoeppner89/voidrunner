@@ -99,7 +99,7 @@ function pixelTexture(width, height, shade) {
 }
 
 
-function roundCore(fx, kind, color) {
+function roundCore(fx, kind, color, instanced = false) {
     fx.roundGeometries ??= new Map();
     let geometry = fx.roundGeometries.get(kind);
     if (!geometry) {
@@ -112,8 +112,28 @@ function roundCore(fx, kind, color) {
         }
         geometry.userData.shared = true;
         fx.roundGeometries.set(kind, geometry);
+    } else {
+        // Three allocates one UUID per geometry and per material. Seeded FX and
+        // spread share that random stream. A cache hit must consume the same ID.
+        if (fx.batchRounds && (kind === 'pdc' || kind === 'ripper') && !fx.roundBatchMaterial) {
+            fx.roundBatchMaterial = new THREE.MeshBasicMaterial();
+        } else if (fx.batchRounds && (kind === 'pdc' || kind === 'ripper') && !fx.roundBatches?.has(kind)) {
+            const batch = new THREE.InstancedMesh(geometry, fx.roundBatchMaterial, 16);
+            batch.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+            batch.setColorAt(0, fx.roundBatchMaterial.color);
+            batch.instanceColor.setUsage(THREE.DynamicDrawUsage);
+            batch.visible = false;
+            (fx.roundBatches ??= new Map()).set(kind, batch);
+        } else THREE.MathUtils.generateUUID();
     }
-    const paint = fx.materialFor('round-core-' + color, () => new THREE.MeshBasicMaterial({color}));
+    const key = 'round-core-' + color;
+    if (fx.materials.has(key)) THREE.MathUtils.generateUUID();
+    const paint = fx.materialFor(key, () => new THREE.MeshBasicMaterial({color}));
+    if (instanced) {
+        const batch = new THREE.InstancedMesh(geometry, paint, 1);
+        batch.setColorAt(0, paint.color);
+        return batch;
+    }
     return new THREE.Mesh(geometry, paint);
 }
 
@@ -185,7 +205,7 @@ export class LaserFx {
     }
     // Every projectile's in-flight visual. The renderer pools the result per
     // kind/faction/launcher and disposes it through disposeObject.
-    projectileFor(projectile) {
+    projectileFor(projectile, instanced = false) {
         let mesh;
         if (projectile.kind === 'laser') {
             // Gauntlet overhaul: hot core + crossed additive glow pair
@@ -212,7 +232,7 @@ export class LaserFx {
             // Point-defense stub: a short COLD white-blue dart — kept
             // far from the pulse laser's amber so the two streams
             // never read as the same gun at combat distance.
-            mesh = roundCore(this, 'pdc', projectile.faction === 'player' ? 0xdce9ff : 0xff8a5b);
+            mesh = roundCore(this, 'pdc', projectile.faction === 'player' ? 0xdce9ff : 0xff8a5b, instanced);
         }
         else if (projectile.kind === 'ripper') {
             // Scattergun pellet: a small warm spark; seven per shell
@@ -658,6 +678,13 @@ export class LaserFx {
         this.effects.push({ object: points, points, velocities, life, maxLife: life, damping });
     }
     dispose() {
+        for (const batch of this.roundBatches?.values() ?? []) {
+            batch.removeFromParent();
+            batch.dispose();
+        }
+        this.roundBatches?.clear();
+        this.roundBatchMaterial?.dispose();
+        this.roundBatchMaterial = null;
         for (const geometry of this.roundGeometries?.values() ?? []) geometry.dispose();
         this.roundGeometries?.clear();
         this.salvageGeometry?.dispose();this.salvageGeometry=undefined;

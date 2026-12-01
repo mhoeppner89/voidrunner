@@ -31,6 +31,20 @@ test('idle visual stock is bounded per type and overall; overflow is released',(
  assert.equal(r.pooledProjectileCount,96);assert.ok([...r.projectilePools.values()].every(p=>p.length<=12));
  r.clearProjectilePools();r.laserFx.dispose();assert.equal(disposed,1);assert.equal(r.projectilePools.size,0);assert.equal(r.pooledProjectileCount,0);
 });
+test('sharing round cores keeps the same random draws on every projectile creation', () => {
+    const {r} = fixture(), originalRandom = Math.random;
+    let draws = 0;
+    Math.random = () => { draws++; return originalRandom(); };
+    try {
+        new THREE.Mesh(new THREE.CylinderGeometry(.025, .065, 3.2, 4), new THREE.MeshBasicMaterial());
+        const expected = draws;
+        for (const faction of ['player', 'pirates', 'player', 'pirates', 'player']) {
+            draws = 0;
+            r.createProjectileMesh({kind: 'pdc', faction});
+            assert.equal(draws, expected);
+        }
+    } finally { Math.random = originalRandom; }
+});
 test('a dense salvo batches opaque cores with their interpolated position and faction colour', () => {
     const {r, store, shot} = fixture();
     r.camera = new THREE.PerspectiveCamera();
@@ -42,7 +56,7 @@ test('a dense salvo batches opaque cores with their interpolated position and fa
         return {...round, kind: 'ripper', tint: index % 2 ? 0x54a3ff : undefined};
     });
     r.syncProjectiles(rounds, store, .5);
-    const batch = r.roundBatches.get('ripper');
+    const batch = r.laserFx.roundBatches.get('ripper');
     assert.equal(batch.count, rounds.length);
     batch.updateMatrixWorld();
     const transform = new THREE.Matrix4(), color = new THREE.Color();

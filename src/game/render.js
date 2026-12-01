@@ -96,7 +96,7 @@ const WRECK_RENDER_DISTANCE_SQ = WRECK_RENDER_DISTANCE * WRECK_RENDER_DISTANCE;
 const MOURNING_ROOT_VISIBILITY_RANGE = WRECK_RENDER_DISTANCE + 6000;
 const MOURNING_ROOT_VISIBILITY_RANGE_SQ = MOURNING_ROOT_VISIBILITY_RANGE * MOURNING_ROOT_VISIBILITY_RANGE;
 const SHADER_WARMUP_TIMEOUT_MS = 8000;
-const planetSurfaceCanvases=new Map();
+const planetSurfaceCanvases=new Map(), preparedPlanetTextures=new Map();
 let preparingPlanetTextures;
 const planetTextureKey=(seed,base,accent,size,water)=>`${seed}:${base}:${accent}:${size}:${Boolean(water)}`;
 const IOS_RENDER_WIDTH = 640;
@@ -502,7 +502,13 @@ export class SpaceRenderer {
         const fields = new Set(['shardbelt', 'mourning-line']);
         for (const node of wreckNodes)
             if (!node.combatLoot && node.instanceId) fields.add(node.instanceId);
-        for (const id of fields) {
+        for (const id of Object.keys(LOCATIONS)) {
+            if (!fields.has(id)) {
+                // Three uses Math.random for a Group's UUID. Preserve seeded
+                // scenery and flight draws when omitting an empty branch.
+                THREE.MathUtils.generateUUID();
+                continue;
+            }
             const root = new THREE.Group();
             root.name = `poi-instance-${id}`;
             root.visible = false;
@@ -1047,8 +1053,10 @@ export class SpaceRenderer {
     }
     createPixelPanelTexture(seed, base, accent, kind = 'metal', size = 64, water = false) {
         if(kind==='planet'){
-            const key=planetTextureKey(seed,base,accent,size,water),prepared=planetSurfaceCanvases.get(key);
-            if(prepared)return this.configurePixelTexture(new THREE.CanvasTexture(prepared));
+            const key=planetTextureKey(seed,base,accent,size,water),prepared=preparedPlanetTextures.get(key);
+            if(prepared){preparedPlanetTextures.delete(key);return this.configurePixelTexture(prepared);}
+            const canvas=planetSurfaceCanvases.get(key);
+            if(canvas)return this.configurePixelTexture(new THREE.CanvasTexture(canvas));
         }
         const work=this.buildPixelPanelTexture(seed,base,accent,kind,size,water);let result;
         do result=work.next();while(!result.done);
@@ -4626,36 +4634,31 @@ export class SpaceRenderer {
         }
         return mesh;
     }
-    createProjectileMesh(projectile) {
+    createProjectileMesh(projectile, instanced = false) {
         // Projectile visuals live in laserFx.js, shared with the FX review.
         this.laserFx ??= new LaserFx(this.scene, this.effects);
-        return this.laserFx.projectileFor(projectile);
+        this.laserFx.batchRounds = true;
+        return this.laserFx.projectileFor(projectile, instanced);
     }
     updateRoundBatches(kind, sources) {
         // Keep the pellet's glint in the sorted transparent pass. Only the
         // opaque cores of enough simultaneous rounds share an instanced draw.
-        let batch = this.roundBatches?.get(kind);
+        const batch = this.laserFx?.roundBatches?.get(kind);
+        if (!batch) return;
         if (sources.length < 6) {
-            if (batch) {
-                batch.visible = false;
-                for (const mesh of sources) mesh.layers.enable(0);
-            }
+            batch.visible = false;
+            for (const mesh of sources) mesh.layers.enable(0);
             return;
         }
-        if (!batch || sources.length > batch.instanceMatrix.count) {
-            if (batch) {
-                batch.removeFromParent();
-                batch.dispose();
-            }
-            const capacity = Math.max(16, 2 ** Math.ceil(Math.log2(sources.length)));
-            this.roundBatchMaterial ??= new THREE.MeshBasicMaterial();
-            batch = new THREE.InstancedMesh(sources[0].geometry, this.roundBatchMaterial, capacity);
+        if (sources.length > batch.instanceMatrix.count) {
+            batch.dispose();
+            const capacity = 2 ** Math.ceil(Math.log2(sources.length));
+            batch.instanceMatrix = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 16), 16);
+            batch.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 3), 3);
             batch.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-            batch.setColorAt(0, sources[0].material.color);
             batch.instanceColor.setUsage(THREE.DynamicDrawUsage);
-            this.dynamicRoot.add(batch);
-            (this.roundBatches ??= new Map()).set(kind, batch);
         }
+        if (!batch.parent) this.dynamicRoot.add(batch);
         // Keep translations camera-relative before converting to float32.
         batch.position.copy(this.camera?.position ?? sources[0].position);
         const offset = this.tmpRoundPosition ??= new THREE.Vector3();
@@ -7124,13 +7127,7 @@ export class SpaceRenderer {
         for (const kind of ['laser', 'gauss', 'pdc', 'ripper', 'ion', 'mortar', 'missile']) {
             const launchers = kind === 'missile' ? ['seeker', 'swarm', 'torpedo','flak'] : [undefined];
             for (const launcherId of launchers) {
-                const mesh = this.createProjectileMesh({kind, faction:'player', launcherId});
-                root.add(mesh);
-                if (kind === 'pdc') {
-                    const batch = new THREE.InstancedMesh(mesh.geometry, mesh.material, 1);
-                    batch.setColorAt(0, mesh.material.color);
-                    root.add(batch);
-                }
+                root.add(this.createProjectileMesh({kind, faction:'player', launcherId}, kind === 'pdc'));
             }
         }
         this.laserFx ??= new LaserFx(this.scene, this.effects);
@@ -7807,8 +7804,7 @@ export class SpaceRenderer {
         }
         this.shipMeshes.clear();
         this.clearProjectilePools();
-        for (const batch of this.roundBatches?.values() ?? []) { batch.removeFromParent(); batch.dispose(); }
-        this.roundBatchMaterial?.dispose();
+        for (const batch of this.laserFx?.roundBatches?.values() ?? []) batch.removeFromParent();
         this.disposeCombatWarmup();
         this.disposeObject(this.scene);
         this.scene.environment?.dispose();
@@ -7874,17 +7870,23 @@ export class SpaceRenderer {
 // two source canvases survive session changes. Each renderer owns its GPU textures.
 export async function preparePlanetSurfaceTextures() {
     const specs=[['vesper-surface',0xa85f36,0xd78a54,false],['azure-surface',0x1e5d8f,0x79c8ea,true]];
-    if(specs.every(([seed,base,accent,water])=>planetSurfaceCanvases.has(planetTextureKey(seed,base,accent,1024,water))))return;
+    if(specs.every(([seed,base,accent,water])=>preparedPlanetTextures.has(planetTextureKey(seed,base,accent,1024,water))))return;
     if(preparingPlanetTextures)return preparingPlanetTextures;
     const task=(async()=>{
         const owner=Object.create(SpaceRenderer.prototype);owner.pixelTextures=new Set();
         for(const [seed,base,accent,water] of specs){
             const key=planetTextureKey(seed,base,accent,1024,water);
-            if(planetSurfaceCanvases.has(key))continue;
+            if(preparedPlanetTextures.has(key))continue;
+            const cached=planetSurfaceCanvases.get(key);
+            if(cached){preparedPlanetTextures.set(key,new THREE.CanvasTexture(cached));continue;}
             const work=owner.buildPixelPanelTexture(seed,base,accent,'planet',1024,water);let deadline=performance.now()+8;
             for(;;){
                 const result=work.next();
-                if(result.done){planetSurfaceCanvases.set(key,result.value.image);break;}
+                if(result.done){
+                    planetSurfaceCanvases.set(key,result.value.image);
+                    preparedPlanetTextures.set(key,result.value);
+                    break;
+                }
                 // Use a normal task boundary so the browser can paint the
                 // loading screen between slices, even on Chromium.
                 if(performance.now()>=deadline){await yieldStartup();deadline=performance.now()+8;}
