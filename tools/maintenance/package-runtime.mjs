@@ -3,7 +3,7 @@ import {access, chmod, cp, mkdir, mkdtemp, readFile, readdir, rename, rm, writeF
 import {basename, dirname, join, relative, resolve, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {gzipSync} from 'node:zlib';
-import {COCKPITS, paintedCockpitAssets} from '../../src/game/cockpitDefinitions.js';
+import {COCKPITS, hasPaintedCockpit, paintedCockpitAssets} from '../../src/game/cockpitDefinitions.js';
 import {packWrecks, verifyWrecks} from '../assets/pack-graveyard-models.mjs';
 import {packModelDelivery} from '../assets/pack-model-delivery.mjs';
 
@@ -14,6 +14,8 @@ function includeRuntimeAsset(path) {
     if (/^art\/(locations|portraits)\/v\d+(\/|$)/.test(key)) return false;
     if (/^art\/portraits\/[^/]+\.webp$/.test(key) || /^art\/outfitting\/v2(\/|$)/.test(key)) return false;
     if (/^assets\/remaster\/(ship-isometric|landed-)/.test(key)) return false;
+    const legacy = /^assets\/remaster\/cockpit-([a-z]+)-sprite(?:-v\d+)?\.png$/.exec(key);
+    if (key === 'assets/remaster/cockpit-frame.webp' || (legacy && hasPaintedCockpit(legacy[1]))) return false;
     if (key.startsWith('assets/cockpits/')) return cockpitFiles.has(resolve(path));
     // packWrecks emits one verified gzip payload for each current field wreck.
     return !/^assets\/models\/wrecks\/[^/]+\.glb(?:\.gz)?$/.test(key);
@@ -60,8 +62,12 @@ async function packageRuntime(output) {
     }
     await packWrecks(output);
     await verifyWrecks(output);
-    execFileSync('python3',['tools/assets/pack-hull-textures.py',join(output,'assets/models/ships')],{stdio:'inherit'});
+    for (const category of ['ships','capital'])
+        execFileSync('python3',['tools/assets/pack-hull-textures.py',join(output,'assets/models',category),category],{stdio:'inherit'});
     await packModelDelivery(output);
+    const worker = join(output, 'sw.js');
+    const workerSource = await readFile(worker, 'utf8');
+    await writeFile(worker, workerSource.replaceAll("./assets/models/ships/wayfarer.glb'", "./assets/models/ships/wayfarer.glb.gz'"));
     execFileSync('python3',['tools/assets/pack-screen-art.py',output],{stdio:'inherit'});
     // Source definitions still describe the approved PNG masters. Publish the
     // same names with the lossless WebP extension in the shipping modules.

@@ -1,6 +1,7 @@
 // Repack existing accessor layouts without moving vertices or changing triangle order.
-import {readFile, writeFile, readdir, mkdir} from 'node:fs/promises';
+import {readFile, writeFile, readdir, mkdir, unlink} from 'node:fs/promises';
 import {dirname, join, relative} from 'node:path';
+import {gzipSync, gunzipSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
 import {MeshoptEncoder, MeshoptDecoder} from 'meshoptimizer';
 
@@ -83,6 +84,10 @@ export async function packModelDelivery(root) {
         header.write('glTF');header.writeUInt32LE(2,4);header.writeUInt32LE(28+jsonLength+length,8);
         header.writeUInt32LE(jsonLength,12);header.write('JSON',16);
         const binHeader = Buffer.alloc(8);binHeader.writeUInt32LE(length);binHeader.write('BIN',4);
-        await writeFile(join(models,name),Buffer.concat([header,json,Buffer.alloc(jsonLength-json.length,32),binHeader,...chunks]));
+        const glb = Buffer.concat([header,json,Buffer.alloc(jsonLength-json.length,32),binHeader,...chunks]);
+        const packed = gzipSync(glb, {level:9});
+        if (!gunzipSync(packed).equals(glb)) throw Error('Packed GLB mismatch: '+name);
+        await writeFile(join(models,name + '.gz'),packed);
+        await unlink(join(models,name));
     }
 }
