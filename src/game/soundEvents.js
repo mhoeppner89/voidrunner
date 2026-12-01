@@ -23,13 +23,13 @@
 export const SOUND_EVENTS = {
     // ------------------------------------------------------------- weapons
     // Fit the three-second rising whine to the two-second flight warning.
-    'veil-charge': {bus:'world',range:1500,layers:[['ion-charge',.85,{vary:.04}]]},
+    'veil-charge': {bus:'world',range:1500,layers:[['ion-charge',1,{vary:.04}]]},
     'veil-discharge': {bus:'world',range:1700,layers:[['ion-arc',.9,{vary:.05}],['ion',.4]]},
     'deck-crackle': {bus:'world',range:1900,layers:[['storm-crackle',.85,{vary:.04}]]},
     'deck-thunder': {bus:'world',range:2800,priority:3,layers:[['thunderclap',1,{vary:.05}],['blast-crack',.3]]},
     'flare-dispense': {bus:'cockpit',layers:[['flare-dispense',.85,{vary:.05}],['thump',.25]]},
     'lance-charge': {bus:'world',range:1800,layers:[['lance-whine',.85]]},
-    'ward-mine-alert': {bus:'world',range:380,spacing:.18,priority:3,layers:[['mine-arm',.8,{vary:.03}]]},
+    'ward-mine-alert': {bus:'world',range:380,spacing:.18,priority:3,layers:[['mine-arm',.55,{vary:.03}]]},
     'ward-mine-burst': {bus:'world',range:1500,farSpacing:0,priority:3,layers:[['explosion',.85],['flak-burst',.65]]},
     'lance-freeze': {bus:'cockpit',priority:3,layers:[['break-cue',.8],['lance-lock',.45]]},
     'lance-fire': {bus:'world',range:2000,layers:[['lance-shot',.95]]},
@@ -126,7 +126,7 @@ export const SOUND_EVENTS = {
     missileLaunch: { bus: 'ui', channel: 'missile-pips', spacing: 1.5, priority: 3, layers: [['missile-alert', 1]] },
     alert: { bus: 'ui', spacing: 0.65, priority: 2, layers: [['alert', 1]] },
     // The generic caution keeps its name: dozens of gameplay systems raise it.
-    mineKlaxon: { bus: 'world', range: 1700, spacing: .5, layers: [['drill-klaxon', .9], ['drill-bore', .5, { delay: 2, vary: .04 }]] },
+    mineKlaxon: { bus: 'world', range: 1700, spacing: .5, layers: [['drill-klaxon', .75], ['drill-bore', .5, { delay: 2, vary: .04 }]] },
     warning: { bus: 'ui', spacing: 0.65, priority: 2, layers: [['alert', 1]] },
     threat: { bus: 'ui', spacing: 1.5, priority: 3, layers: [['alert', 0.9]] },
     success: { bus: 'ui', spacing: 0.2, priority: 2, layers: [['ui-confirm', 1]] },

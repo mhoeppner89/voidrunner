@@ -1,3 +1,11 @@
+## 0.8.2rb — No more popping ships
+
+- Ships no longer appear or vanish abruptly. Arrivals and departures in view jump through hyperdrive, distant traffic fades in and out, ships fade into Thunderhead's clouds and the Veil's dust, and a destroyed hull stays until its explosion covers it.
+- Wardline Minefield is laid in cable curtains with green lane strobes leading through. Dormant mines glint, arming mines pulse red, and a derelict minelayer drifts at the edge.
+- Thunderhead Deck has sunlit, self-shadowed cloud banks, rain shafts and passing wisps. Lightning gathers a charge glow on its target before a branching, three-stroke flash. The Veil's gas sheets fold and glow, and their charge crawls visibly before they discharge.
+- Twinlift Drydock, Coppercut Quarry, Torchline Gasworks, Sidereal Laboratory, Wardline Garrison and Crownlight City have their own dock art, with real game ships in their markets.
+- The location hazard sounds are cleaner and better balanced: the thunder carries on small speakers, mine pips no longer thump, and the Veil's charge warning is easier to hear.
+
 ## 0.8.2ra — Finished locations
 
 - Thunderhead Deck now has billowing ochre cloud tops with towering anvils, darker storm cells and rain veils. Twinlift Drydock has a navy-steel battleship hull in its girders, hazard-striped cranes and orange floodlight beams. The Wardline mines are weathered and spiked, with slowly pulsing red arming lamps.

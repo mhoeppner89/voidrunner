@@ -9,6 +9,162 @@
     "paint": "original"
   },
   "locations": {
+    "wardline-wardline-garrison": {
+      "scale": 1.3,
+      "rotationDeg": {
+        "yaw": -6,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.786,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.79,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "crownlight-city": {
+      "scale": 1.24,
+      "rotationDeg": {
+        "yaw": 17,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.46,
+            "y": 0.73,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.46,
+            "y": 0.78,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "torchline-torchline-gasworks": {
+      "scale": 1.22,
+      "rotationDeg": {
+        "yaw": -42,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.51,
+            "y": 0.735,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.51,
+            "y": 0.79,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "sidereal-sidereal-laboratory": {
+      "scale": 1.18,
+      "rotationDeg": {
+        "yaw": 16,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.715,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.78,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "coppercut-coppercut-quarry": {
+      "scale": 1.35,
+      "rotationDeg": {
+        "yaw": 80,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.64,
+            "y": 0.805,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.627,
+            "y": 0.79,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "keelworks-twinlift-drydock": {
+      "scale": 1.3,
+      "rotationDeg": {
+        "yaw": -8,
+        "pitch": 2,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.83,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.79,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
     "helix": {
       "scale": 1.5444,
       "rotationDeg": {

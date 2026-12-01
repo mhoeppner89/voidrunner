@@ -165,6 +165,11 @@ const DOCK_ART_BY_LOCATION = Object.freeze({
         bar: './art/locations/v5/bar-meridian-prime-hd-v1.png',
         market: './art/locations/v5/market-meridian-prime-hd-v1.png',
     }),
+    'crownlight-city': Object.freeze({
+        concourse: './art/locations/v7/concourse-crownlight-hd-clean-v2.png',
+        bar: './art/locations/v7/mission-crownlight-hd-clean-v2.png',
+        market: './art/locations/v7/market-crownlight-hd-clean-v2.png',
+    }),
     argent: Object.freeze({
         concourse: './art/locations/v6/concourse-argent-hd-v2.png',
         bar: './art/locations/v6/bar-argent-hd-v2.png',
@@ -173,6 +178,11 @@ const DOCK_ART_BY_LOCATION = Object.freeze({
     'gatehouse-twelve': Object.freeze({
         concourse: './art/locations/v6/concourse-gatehouse-twelve-hd-v2.png',
         bar: './art/locations/v6/mission-gatehouse-twelve-hd-v1.png',
+    }),
+    'wardline-wardline-garrison': Object.freeze({
+        concourse: './art/locations/v7/concourse-wardline-hd-clean-v2.png',
+        bar: './art/locations/v7/mission-wardline-hd-clean-v2.png',
+        market: './art/locations/v7/market-wardline-hd-clean-v2.png',
     }),
     blackglass: Object.freeze({
         concourse: './art/locations/v6/concourse-blackglass-hd-v2.png',
@@ -184,14 +194,34 @@ const DOCK_ART_BY_LOCATION = Object.freeze({
         bar: './art/locations/v6/bar-cinder-hd-v2.png',
         market: './art/locations/v6/market-cinder-hd-v2.png',
     }),
+    'coppercut-coppercut-quarry': Object.freeze({
+        concourse: './art/locations/v7/concourse-coppercut-hd-clean-v2.png',
+        bar: './art/locations/v7/bar-coppercut-hd-clean-v2.png',
+        market: './art/locations/v7/market-coppercut-hd-clean-v2.png',
+    }),
+    'keelworks-twinlift-drydock': Object.freeze({
+        concourse: './art/locations/v7/concourse-twinlift-hd-clean-v2.png',
+        bar: './art/locations/v7/mission-twinlift-hd-clean-v2.png',
+        market: './art/locations/v7/market-twinlift-hd-clean-v2.png',
+    }),
     torchwell: Object.freeze({
         concourse: './art/locations/v6/concourse-torchwell-hd-v2.png',
         bar: './art/locations/v6/mission-torchwell-hd-v1.png',
+    }),
+    'torchline-torchline-gasworks': Object.freeze({
+        concourse: './art/locations/v7/concourse-torchline-hd-clean-v2.png',
+        bar: './art/locations/v7/mission-torchline-hd-clean-v2.png',
+        market: './art/locations/v7/market-torchline-hd-clean-v2.png',
     }),
     nacre: Object.freeze({
         concourse: './art/locations/v6/concourse-nacre-hd-v2.png',
         bar: './art/locations/v5/bar-nacre-hd-v1.png',
         market: './art/locations/v5/market-nacre-hd-v1.png',
+    }),
+    'sidereal-sidereal-laboratory': Object.freeze({
+        concourse: './art/locations/v7/concourse-sidereal-hd-clean-v2.png',
+        bar: './art/locations/v7/bar-sidereal-hd-clean-v2.png',
+        market: './art/locations/v7/market-sidereal-hd-clean-v2.png',
     }),
     boreal: Object.freeze({
         concourse: './art/locations/v6/concourse-boreal-hd-v2.png',
@@ -232,6 +262,33 @@ const ACTIVE_DOCK_ART_BY_LOCATION = Object.freeze(Object.fromEntries(
         ]))),
     ]),
 ));
+// Centers of the painted service-room features, in uncropped image UVs.
+const DOCK_ROOM_HOTSPOTS = {
+    'crownlight-city': {
+        bar: { missions: [.22, .34], guilds: [.80, .34] },
+        market: { commodities: [.16, .64], equipment: [.45, .55], shipyard: [.81, .66] },
+    },
+    'wardline-wardline-garrison': {
+        bar: { missions: [.20, .31], guilds: [.87, .34] },
+        market: { commodities: [.17, .61], equipment: [.48, .55], shipyard: [.82, .60] },
+    },
+    'coppercut-coppercut-quarry': {
+        bar: { missions: [.09, .27], guilds: [.87, .27], people: [[.18, .64], [.47, .68], [.75, .62]] },
+        market: { commodities: [.17, .58], equipment: [.51, .51], shipyard: [.84, .56] },
+    },
+    'keelworks-twinlift-drydock': {
+        bar: { missions: [.29, .31], guilds: [.82, .33] },
+        market: { commodities: [.19, .62], equipment: [.51, .53], shipyard: [.84, .52] },
+    },
+    'torchline-torchline-gasworks': {
+        bar: { missions: [.29, .31], guilds: [.81, .34] },
+        market: { commodities: [.16, .64], equipment: [.49, .55], shipyard: [.82, .59] },
+    },
+    'sidereal-sidereal-laboratory': {
+        bar: { missions: [.17, .30], guilds: [.83, .30], people: [[.18, .64], [.47, .64], [.75, .62]] },
+        market: { commodities: [.18, .62], equipment: [.43, .53], shipyard: [.79, .58] },
+    },
+};
 const ORIGINAL_NPC_PORTRAIT_BY_ID = Object.freeze({
     'captain-dorne': './art/portraits/v2/captain-dorne-hd-v2.webp',
     'devi-castor': './art/portraits/v2/devi-castor-hd-v2.webp',
@@ -522,7 +579,7 @@ const radarWarpFraction = (fraction, combat, scan, scanDisplay = 0.7, combatDisp
     return scanDisplay + (fraction - scan) * ((1 - scanDisplay) / (1 - scan));
 };
 
-const GAME_VERSION = '0.8.2ra';
+const GAME_VERSION = '0.8.2rb';
 const shipRoleLabel = role => ({allrounder:'All-rounder',industrial:'Industrial freighter',interceptor:'Interceptor',fighter:'Fighter',bomber:'Bomber',transport:'Transport'}[role] ?? role);
 // Local art review flags. `dev-dock` opens any concourse directly and
 // `dev-ship` selects the initial hull, so visual checks do not require a
@@ -565,12 +622,18 @@ const CONCOURSE_PREVIEW_ANCHORS = Object.freeze({
     cinderfall: Object.freeze({ shipX: 850, shipY: 740, shadowX: 850, shadowY: 800, services: { x: 1340, y: 614 }, market: { x: 314, y: 549 }, bar: { x: 1045, y: 517 } }),
     cairn: Object.freeze({ shipX: 820, shipY: 600, shadowX: 770, shadowY: 720, shipScale: 1.15, shadowScale: 1.15, services: { x: 240, y: 480 }, market: { x: 1000, y: 450 }, bar: { x: 1350, y: 440 } }),
     'meridian-prime': Object.freeze({ shipX: 500, shipY: 620, shadowX: 450, shadowY: 735, shipScale: 1.18, shadowScale: 1.18, services: { x: 1320, y: 620 }, market: { x: 1380, y: 360 }, bar: { x: 1050, y: 480 } }),
+    'crownlight-city': Object.freeze({ shadowX: 770, shadowY: 691, services: { x: 1334, y: 520 }, market: { x: 203, y: 484 }, bar: { x: 1189, y: 344 } }),
     argent: Object.freeze({ shipX: 840, shipY: 600, shadowX: 790, shadowY: 705, shipScale: 1.18, shadowScale: 1.18, services: { x: 440, y: 500 }, market: { x: 1320, y: 500 }, bar: { x: 650, y: 300 } }),
     'gatehouse-twelve': Object.freeze({ shipX: 560, shipY: 600, shadowX: 510, shadowY: 710, shipScale: 1.08, shadowScale: 1.08, services: { x: 260, y: 420 }, market: { x: 1100, y: 400 }, bar: { x: 1300, y: 300 } }),
+    'wardline-wardline-garrison': Object.freeze({ shadowX: 836, shadowY: 750, services: { x: 156, y: 505 }, market: { x: 1307, y: 506 }, bar: { x: 492, y: 459 } }),
     blackglass: Object.freeze({ shipX: 420, shipY: 620, shadowX: 370, shadowY: 730, shipScale: 1.05, shadowScale: 1.05, services: { x: 1320, y: 700 }, market: { x: 1260, y: 480 }, bar: { x: 1250, y: 250 } }),
     cinder: Object.freeze({ shipX: 1130, shipY: 610, shadowX: 1070, shadowY: 725, shipScale: 1.15, shadowScale: 1.15, services: { x: 1280, y: 520 }, market: { x: 250, y: 680 }, bar: { x: 300, y: 350 } }),
+    'coppercut-coppercut-quarry': Object.freeze({ shadowX: 1050, shadowY: 768, services: { x: 1340, y: 595 }, market: { x: 540, y: 587 }, bar: { x: 125, y: 604 } }),
+    'keelworks-twinlift-drydock': Object.freeze({ shadowX: 836, shadowY: 790, services: { x: 205, y: 585 }, market: { x: 1320, y: 585 }, bar: { x: 760, y: 512 } }),
     torchwell: Object.freeze({ shipX: 840, shipY: 600, shadowX: 790, shadowY: 710, shipScale: 1.05, shadowScale: 1.05, services: { x: 420, y: 540 }, market: { x: 700, y: 480 }, bar: { x: 900, y: 470 } }),
+    'torchline-torchline-gasworks': Object.freeze({ shadowX: 856, shadowY: 706, services: { x: 119, y: 557 }, market: { x: 990, y: 520 }, bar: { x: 324, y: 475 } }),
     nacre: Object.freeze({ shipX: 390, shipY: 610, shadowX: 340, shadowY: 720, shipScale: 1.1, shadowScale: 1.1, services: { x: 40, y: 650 }, market: { x: 900, y: 410 }, bar: { x: 340, y: 390 } }),
+    'sidereal-sidereal-laboratory': Object.freeze({ shadowX: 836, shadowY: 690, services: { x: 877, y: 466 }, market: { x: 1189, y: 482 }, bar: { x: 185, y: 483 } }),
     boreal: Object.freeze({ shipX: 1230, shipY: 640, shadowX: 1175, shadowY: 750, shipScale: 1.15, shadowScale: 1.15, services: { x: 300, y: 620 }, market: { x: 650, y: 540 }, bar: { x: 960, y: 330 } }),
     shepherd: Object.freeze({ shipX: 450, shipY: 610, shadowX: 400, shadowY: 710, shipScale: 1.05, shadowScale: 1.05, services: { x: 690, y: 560 }, market: { x: 900, y: 450 }, bar: { x: 370, y: 360 } }),
 });
@@ -2818,6 +2881,13 @@ export class GameUI {
         const ship=scene.querySelector('.concourse-model-stage.has-model + .concourse-hover-ship');
         if(ship){const a=ship.getBoundingClientRect(),b=scene.getBoundingClientRect();occupied.push({x:a.left-b.left,y:a.top-b.top,w:a.width,h:a.height});}
         const pointers=scene.querySelectorAll('.scene-pointers > .scene-pointer');
+        const room = DOCK_ROOM_HOTSPOTS[this.dockLocation]?.[this.dockTerminal];
+        const illustration = room && scene.closest('#dock-screen')?.querySelector('.dock-backdrop img');
+        const imageRect = illustration?.getBoundingClientRect();
+        const sceneRect = imageRect && scene.getBoundingClientRect();
+        const imageAspect = VESPER_ART_WIDTH / VESPER_ART_HEIGHT;
+        const plateWidth = imageRect && Math.max(imageRect.width, imageRect.height * imageAspect);
+        const plateHeight = plateWidth / imageAspect;
         // Restore CSS anchors before measuring: fitting must not accumulate a
         // new offset on each resize, font load or return to the room.
         if(!scene.classList.contains('concourse-screen'))for(const pointer of pointers){pointer.style.left='';pointer.style.top='';}
@@ -2825,7 +2895,14 @@ export class GameUI {
             const w=pointer.offsetWidth,h=pointer.offsetHeight;
             const right=Math.max(inset,width-w-inset),bottom=Math.max(inset,height-h-inset);
             const clampX=x=>Math.max(inset,Math.min(right,x)),clampY=y=>Math.max(inset,Math.min(bottom,y));
-            const preferred={x:clampX(pointer.offsetLeft),y:clampY(pointer.offsetTop)};
+            const personIndex = Number(pointer.style.getPropertyValue('--person-column'));
+            const point = pointer.dataset.personId
+                ? room?.people?.[personIndex]
+                : room?.[pointer.dataset.marketPoint ?? pointer.dataset.barPanel];
+            const preferred = point && sceneRect ? {
+                x: clampX(imageRect.left + (imageRect.width - plateWidth) / 2 + plateWidth * point[0] - sceneRect.left - w / 2),
+                y: clampY(imageRect.top + (imageRect.height - plateHeight) / 2 + plateHeight * point[1] - sceneRect.top - h / 2),
+            } : {x:clampX(pointer.offsetLeft),y:clampY(pointer.offsetTop)};
             const overlap=(x,y)=>occupied.reduce((sum,b)=>sum+Math.max(0,Math.min(x+w+gap,b.x+b.w)-Math.max(x-gap,b.x))*Math.max(0,Math.min(y+h+gap,b.y+b.h)-Math.max(y-gap,b.y)),0);
             let best=preferred,bestScore=overlap(best.x,best.y)*1e6;
             if(bestScore){

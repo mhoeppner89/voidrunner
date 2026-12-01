@@ -766,6 +766,54 @@ export const CONCOURSE_LAYOUTS=freeze({
    }
   }
  },
+ "coppercut-coppercut-quarry": {
+  scale: 1.35,
+  rotationDeg: { yaw: 80, pitch: 0, roll: 0 },
+  placements: {
+   desktop: { ship: { x: .64, y: .805, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .627, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
+ "keelworks-twinlift-drydock": {
+  scale: 1.3,
+  rotationDeg: { yaw: -8, pitch: 2, roll: 0 },
+  placements: {
+   desktop: { ship: { x: .5, y: .83, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .5, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
+ "torchline-torchline-gasworks": {
+  scale: 1.22,
+  rotationDeg: { yaw: -42, pitch: 0, roll: 0 },
+  placements: {
+   desktop: { ship: { x: .51, y: .735, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .51, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
+ "sidereal-sidereal-laboratory": {
+  scale: 1.18,
+  rotationDeg: { yaw: 16, pitch: 0, roll: 0 },
+  placements: {
+   desktop: { ship: { x: .5, y: .715, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .5, y: .78, zoom: 1 }, buttons: {} }
+  }
+ },
+ "crownlight-city": {
+  scale: 1.24,
+  rotationDeg: { yaw: 17, pitch: 0, roll: 0 },
+  placements: {
+   desktop: { ship: { x: .46, y: .73, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .46, y: .78, zoom: 1 }, buttons: {} }
+  }
+ },
+ "wardline-wardline-garrison": {
+  scale: 1.3,
+  rotationDeg: { yaw: -6, pitch: 0, roll: 0 },
+  placements: {
+   desktop: { ship: { x: .5, y: .786, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .5, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
  "torchwell": {
   "scale": 1.32,
   "rotationDeg": {
