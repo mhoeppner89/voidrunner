@@ -2,7 +2,7 @@ import {chromium} from 'playwright';
 import {mkdir} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {tmpdir} from 'node:os';
-const out=resolve('output/minefield/art');
+const out=resolve('output/minefield',process.env.VR_CAPTURE_SET??'after');
 await mkdir(out,{recursive:true});
 process.chdir(tmpdir());
 const browser=await chromium.launch({executablePath:process.env.VR_CHROME??'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
@@ -22,7 +22,7 @@ try {
         const {makeCamera}=await import('/tools/playtest/location-review/minefield.js');
         window.pose=await makeCamera(s);
     });
-    for(const [name,from,to,steps] of [['casing','casing','casing',0],['approach','approach','intersection',0],['lane','lane','cross',45],['drift','drift','drift',36],['ambush','ambush','ambush',92],['chain','chain','chain',187],['lure','lure','escape',138]]){
+    for(const [name,from,to,steps] of [['start','start','start',0],['hulk','hulk','hulk',0],['casing','casing','casing',0],['approach','approach','intersection',0],['lane','lane','cross',45],['drift','drift','drift',36],['ambush','ambush','ambush',92],['chain','chain','chain',187],['lure','lure','escape',138]]){
         if(process.env.VR_VIEWS && !process.env.VR_VIEWS.split(',').includes(name))continue;
         const result=await page.evaluate(async({from,to,steps})=>{
             const s=__VOID_PRIVATEER__.getRuntime();
