@@ -353,7 +353,7 @@ export class AudioManager {
         // Sneaking past patrols that are not attacking keeps the stealth theme.
         this.currentContext = this.stationMode ? 'station' : this.musicContext === 'stealth' && nearbyEnemies === 0 ? 'stealth' : fighting ? 'combat' : this.musicContext;
         this.music.update(dt, this.currentContext, this.dangerLevel, flight);
-        this.ambience.update(dt, this.currentContext, flight?.dockKind);
+        this.ambience.update(dt, this.currentContext, flight?.dockKind, flight?.dockRoom);
         if (flying) this.updateCockpit(dt, afterburner, damage, flight);
         else this.alarmCycles = 0;
     }

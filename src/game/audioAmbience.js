@@ -10,6 +10,8 @@
 // Details:  [event, minSeconds, maxSeconds, level] per place.
 const DETAILS = {
     station: [['clank', 6, 15, 0.5], ['pneumatic', 9, 22, 0.45], ['paChirp', 35, 75, 0.5]],
+    bar: [['roomBabble', 3, 8, .45], ['roomClink', 5, 14, .4], ['roomCup', 7, 18, .35], ['roomChair', 14, 32, .3], ['clank', 20, 45, .2]],
+    market: [['roomCrate', 6, 15, .45], ['roomBeep', 8, 20, .3], ['pneumatic', 10, 25, .35], ['clank', 9, 20, .3]],
     planetDock: [['pneumatic', 14, 30, 0.35], ['clank', 12, 26, 0.3]],
     field: [['rockKnock', 5, 13, 0.6]],
     graveyard: [['metalGroan', 8, 18, 0.6]],
@@ -45,6 +47,8 @@ export class AmbienceAudio {
         band('lowpass', 360, 0.5, 0.11, this.cockpit); band('bandpass', 2600, 0.7, 0.022, this.cockpit);
         hum(58, 0.0045, this.cockpit); hum(116.3, 0.0022, this.cockpit); hum(174.6, 0.001, this.cockpit);
         // Station hangar: a big machine room heard through bulkheads.
+        this.bar = bed();
+        band('lowpass', 400, 0.5, 0.12, this.bar);
         this.station = bed();
         band('lowpass', 230, 0.5, 0.29, this.station); band('bandpass', 900, 0.5, 0.054, this.station);
         hum(50, 0.011, this.station); hum(100.4, 0.0055, this.station);
@@ -62,14 +66,16 @@ export class AmbienceAudio {
         noise.start();
     }
 
-    update(dt, context, dockKind) {
+    update(dt, context, dockKind, room) {
         const { manager } = this, now = manager.context.currentTime;
         const docked = manager.stationMode, planetside = docked && dockKind === 'planet';
         manager.setEngineTarget(this.cockpit.gain, docked ? 0 : 1, now, 0.4);
-        manager.setEngineTarget(this.station.gain, docked && !planetside ? 1 : 0, now, 0.5);
+        const inBar = docked && room === 'bar';
+        manager.setEngineTarget(this.bar.gain, inBar ? 1 : 0, now, .5);
+        manager.setEngineTarget(this.station.gain, docked && !planetside ? (inBar ? .6 : 1) : 0, now, 0.5);
         manager.setEngineTarget(this.planet.gain, planetside ? 1 : 0, now, 0.5);
         manager.setEngineTarget(this.region.gain, docked ? 0 : REGION_PRESENCE[context] ?? 0, now, 1.2);
-        const place = docked ? (planetside ? 'planetDock' : 'station') : context;
+        const place = docked ? (room === 'bar' || room === 'market' ? room : planetside ? 'planetDock' : 'station') : context;
         if (place !== this.place) { this.place = place; this.timers.clear(); }
         const details = DETAILS[place];
         for (let index = 0; details && index < details.length; index += 1) {

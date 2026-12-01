@@ -3131,6 +3131,7 @@ export class GameSession {
         flight.yaw = spin ? clamp(spin[1] / 1.2, -1, 1) || 0 : 0;
         flight.shield = stats.shield > 0 ? clamp(this.save.player.shield / stats.shield, 0, 1) || 0 : 1;
         flight.hyper = this.deploymentActive() || this.hyperdriveFx === 'active' || this.hyperdriveFx === 'gate';
+        flight.dockRoom = this.save.player.dockedAt ? this.ui.dockRoom : undefined;
         flight.dockKind = LOCATIONS[this.save.player.dockedAt]?.kind;
         flight.dockId = this.save.player.dockedAt || undefined;
         flight.systemId = this.save.player.systemId;
