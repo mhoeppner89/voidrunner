@@ -99,6 +99,24 @@ function pixelTexture(width, height, shade) {
 }
 
 
+function roundCore(fx, kind, color) {
+    fx.roundGeometries ??= new Map();
+    let geometry = fx.roundGeometries.get(kind);
+    if (!geometry) {
+        switch (kind) {
+            case 'gauss': geometry = new THREE.CapsuleGeometry(.075, 6.4, 3, 6).rotateX(Math.PI/2); break;
+            case 'ripper': geometry = new THREE.CapsuleGeometry(.055, .48, 2, 4).rotateX(Math.PI/2); break;
+            case 'pdc': geometry = new THREE.CylinderGeometry(.025, .065, 3.2, 4).rotateX(Math.PI/2); break;
+            case 'ion': geometry = new THREE.OctahedronGeometry(.2, 0); break;
+            case 'mortar': geometry = new THREE.SphereGeometry(.42, 10, 8); break;
+        }
+        geometry.userData.shared = true;
+        fx.roundGeometries.set(kind, geometry);
+    }
+    const paint = fx.materialFor('round-core-' + color, () => new THREE.MeshBasicMaterial({color}));
+    return new THREE.Mesh(geometry, paint);
+}
+
 export class LaserFx {
     constructor(scene, effects) {
         this.scene = scene;
@@ -180,8 +198,7 @@ export class LaserFx {
             // core, three times the laser bolt's length so the lane it
             // owns reads at a glance, plus a cold additive glow at the head.
             const tint = projectile.tint;
-            mesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 6.4, 3, 6), new THREE.MeshBasicMaterial({ color: tint ? lighten(tint, .5) : 0xcfeeff }));
-            mesh.geometry.rotateX(Math.PI / 2);
+            mesh = roundCore(this, 'gauss', tint ? lighten(tint, .5) : 0xcfeeff);
             const glow = new THREE.Sprite(new THREE.SpriteMaterial({
                 map: tint ? this.radialTexture(`sprite-tint-${tint}`, cssHex(lighten(tint, .75)), cssHex(tint)) : this.radialTexture('sprite-#eaffff-#4fb8d8', '#eaffff', '#4fb8d8'),
                 transparent: true,
@@ -195,23 +212,19 @@ export class LaserFx {
             // Point-defense stub: a short COLD white-blue dart — kept
             // far from the pulse laser's amber so the two streams
             // never read as the same gun at combat distance.
-            mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.065, 3.2, 4), new THREE.MeshBasicMaterial({
-                color: projectile.faction === 'player' ? 0xdce9ff : 0xff8a5b,
-            }));
-            mesh.geometry.rotateX(Math.PI / 2);
+            mesh = roundCore(this, 'pdc', projectile.faction === 'player' ? 0xdce9ff : 0xff8a5b);
         }
         else if (projectile.kind === 'ripper') {
             // Scattergun pellet: a small warm spark; seven per shell
             // reads as a cloud without any one pellet drawing attention.
             const tint = projectile.tint;
-            mesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.48, 2, 4), new THREE.MeshBasicMaterial({ color: tint ? lighten(tint, .35) : 0xffb066 }));
+            mesh = roundCore(this, 'ripper', tint ? lighten(tint, .35) : 0xffb066);
             const glint = new THREE.Sprite(new THREE.SpriteMaterial({
                 map: tint ? this.radialTexture(`sprite-tint-${tint}`, cssHex(lighten(tint, .75)), cssHex(tint)) : this.radialTexture('sprite-#ffe9c9-#ff7a2b', '#ffe9c9', '#ff7a2b'),
                 transparent: true,
                 blending: THREE.AdditiveBlending,
                 depthWrite: false,
             }));
-            mesh.geometry.rotateX(Math.PI/2);
             glint.scale.setScalar(0.42);
             glint.material.opacity=.55;
             mesh.add(glint);
@@ -219,7 +232,7 @@ export class LaserFx {
         else if (projectile.kind === 'ion') {
             // Ion Lance bolt: a cool cyan blob with an arcing halo —
             // reads as energy discharge rather than a kinetic round.
-            mesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.2, 0), new THREE.MeshBasicMaterial({ color: projectile.tint ? lighten(projectile.tint, .4) : 0x69e4f2 }));
+            mesh = roundCore(this, 'ion', projectile.tint ? lighten(projectile.tint, .4) : 0x69e4f2);
             const arc = new THREE.Sprite(new THREE.SpriteMaterial({
                 map: this.cloudTexture('ion'), color: projectile.tint ?? 0x6bdfff,
                 transparent: true,
@@ -233,7 +246,7 @@ export class LaserFx {
         else if (projectile.kind === 'mortar') {
             // Sunlance orb: big slow ember with a heavy additive halo —
             // the slowest thing in the sky, so it must look dangerous.
-            mesh = new THREE.Mesh(new THREE.SphereGeometry(0.42, 10, 8), new THREE.MeshBasicMaterial({ color: projectile.tint ? lighten(projectile.tint, .6) : 0xffe2a0 }));
+            mesh = roundCore(this, 'mortar', projectile.tint ? lighten(projectile.tint, .6) : 0xffe2a0);
             const halo = new THREE.Sprite(new THREE.SpriteMaterial({
                 map: this.cloudTexture('plasma'), color: projectile.tint ?? 0xff7729,
                 transparent: true,
@@ -645,6 +658,8 @@ export class LaserFx {
         this.effects.push({ object: points, points, velocities, life, maxLife: life, damping });
     }
     dispose() {
+        for (const geometry of this.roundGeometries?.values() ?? []) geometry.dispose();
+        this.roundGeometries?.clear();
         this.salvageGeometry?.dispose();this.salvageGeometry=undefined;
         if (this.shared) {
             this.shared.coreGeometry.dispose();

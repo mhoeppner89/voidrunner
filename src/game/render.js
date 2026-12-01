@@ -4597,6 +4597,7 @@ export class SpaceRenderer {
         for (const id in this.droneVisuals) this.removeDroneVisual(id);
     }
     retireProjectileMesh(mesh) {
+        mesh.layers.enable(0);
         this.dynamicRoot.remove(mesh);
         // Keep a bounded stock of inactive visuals. Their GPU buffers/materials
         // survive between salvos instead of being destroyed for every round.
@@ -4630,9 +4631,60 @@ export class SpaceRenderer {
         this.laserFx ??= new LaserFx(this.scene, this.effects);
         return this.laserFx.projectileFor(projectile);
     }
+    updateRoundBatches(kind, sources) {
+        // Keep the pellet's glint in the sorted transparent pass. Only the
+        // opaque cores of enough simultaneous rounds share an instanced draw.
+        let batch = this.roundBatches?.get(kind);
+        if (sources.length < 6) {
+            if (batch) {
+                batch.visible = false;
+                for (const mesh of sources) mesh.layers.enable(0);
+            }
+            return;
+        }
+        if (!batch || sources.length > batch.instanceMatrix.count) {
+            if (batch) {
+                batch.removeFromParent();
+                batch.dispose();
+            }
+            const capacity = Math.max(16, 2 ** Math.ceil(Math.log2(sources.length)));
+            this.roundBatchMaterial ??= new THREE.MeshBasicMaterial();
+            batch = new THREE.InstancedMesh(sources[0].geometry, this.roundBatchMaterial, capacity);
+            batch.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+            batch.setColorAt(0, sources[0].material.color);
+            batch.instanceColor.setUsage(THREE.DynamicDrawUsage);
+            this.dynamicRoot.add(batch);
+            (this.roundBatches ??= new Map()).set(kind, batch);
+        }
+        // Keep translations camera-relative before converting to float32.
+        batch.position.copy(this.camera?.position ?? sources[0].position);
+        const offset = this.tmpRoundPosition ??= new THREE.Vector3();
+        const transform = this.tmpRoundMatrix ??= new THREE.Matrix4();
+        let count = 0;
+        for (const mesh of sources) {
+            // A slot can be superseded during this same sync.
+            if (mesh.parent !== this.dynamicRoot) continue;
+            offset.copy(mesh.position).sub(batch.position);
+            transform.compose(offset, mesh.quaternion, mesh.scale);
+            batch.setMatrixAt(count, transform);
+            batch.setColorAt(count, mesh.material.color);
+            mesh.layers.disable(0);
+            count++;
+        }
+        batch.count = count;
+        batch.visible = count > 0;
+        if (count) {
+            batch.computeBoundingSphere();
+            markAttributeSpan(batch.instanceMatrix, 0, count * 16);
+            markAttributeSpan(batch.instanceColor, 0, count * 3);
+        }
+    }
     syncProjectiles(projectiles, store, alpha = 0) {
         const revision = ++this.projectileSyncRevision;
         let liveCount = 0;
+        const ripperCores = this.ripperCores ??= [];
+        const pdcCores = this.pdcCores ??= [];
+        ripperCores.length = pdcCores.length = 0;
         const pos = store.pos;
         const vel = store.vel;
         const prevPos = store.prevPos;
@@ -4655,6 +4707,10 @@ export class SpaceRenderer {
                 this.projectileMeshes.set(projectile.slot, mesh);
             }
             const i = projectile.slot * 3;
+            if (mesh.userData.syncRevision !== revision) {
+                if (projectile.kind === 'ripper') ripperCores.push(mesh);
+                else if (projectile.kind === 'pdc') pdcCores.push(mesh);
+            }
             mesh.userData.syncRevision = revision;
             mesh.position.set(pos[i], pos[i + 1], pos[i + 2]);
             if (alpha > 0) {
@@ -4696,6 +4752,8 @@ export class SpaceRenderer {
                     plume.material.opacity = 0.35 + Math.sin(this.skyTime * 47 + projectile.slot * 3.3) * 0.08;
             }
         });
+        this.updateRoundBatches('ripper', ripperCores);
+        this.updateRoundBatches('pdc', pdcCores);
         if (this.projectileMeshes.size === liveCount) return;
         for (const [key, mesh] of this.projectileMeshes) {
             if (mesh.userData.syncRevision !== revision) {
@@ -7068,6 +7126,11 @@ export class SpaceRenderer {
             for (const launcherId of launchers) {
                 const mesh = this.createProjectileMesh({kind, faction:'player', launcherId});
                 root.add(mesh);
+                if (kind === 'pdc') {
+                    const batch = new THREE.InstancedMesh(mesh.geometry, mesh.material, 1);
+                    batch.setColorAt(0, mesh.material.color);
+                    root.add(batch);
+                }
             }
         }
         this.laserFx ??= new LaserFx(this.scene, this.effects);
@@ -7238,7 +7301,10 @@ export class SpaceRenderer {
         // Layout representatives own tiny geometry; actual hull buffers and
         // every texture remain owned by the GLB cache.
         const borrowed=[];
-        this.combatWarmupRoot.traverse(object=>{if(object.userData.borrowedWarmupTextures)borrowed.push(object);});
+        this.combatWarmupRoot.traverse(object=>{
+            if(object.isInstancedMesh)object.dispose();
+            if(object.userData.borrowedWarmupTextures)borrowed.push(object);
+        });
         for(const mesh of borrowed){mesh.removeFromParent();if(!mesh.userData.borrowedWarmupGeometry)mesh.geometry.dispose();mesh.material.dispose();}
         this.disposeObject(this.combatWarmupRoot);this.combatWarmupRoot=null;
     }
@@ -7741,6 +7807,8 @@ export class SpaceRenderer {
         }
         this.shipMeshes.clear();
         this.clearProjectilePools();
+        for (const batch of this.roundBatches?.values() ?? []) { batch.removeFromParent(); batch.dispose(); }
+        this.roundBatchMaterial?.dispose();
         this.disposeCombatWarmup();
         this.disposeObject(this.scene);
         this.scene.environment?.dispose();
