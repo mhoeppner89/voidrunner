@@ -223,7 +223,7 @@ async function trimOptionalArt(cache) {
 // separately. Fetch handlers register that promise with waitUntil(), so the
 // worker cannot be terminated between serving a response and persisting it.
 const cacheResponse = (request, response) => {
-  if (!response || !response.ok || (isArtAsset(request) && isHtmlResponse(response)))
+  if (!response || !response.ok || response.status === 206 || (isArtAsset(request) && isHtmlResponse(response)))
     return { response, persistence: Promise.resolve() };
   try {
     const copy = response.clone();
@@ -338,6 +338,15 @@ self.addEventListener('fetch', (event) => {
 self.addEventListener('message', event => {
   const {type, file} = event.data ?? {};
   const port = event.ports[0];
+  if (type === 'cache-hull') {
+    const {url,blob}=event.data;
+    const asset=new URL(url,self.location.href);
+    const ships=new URL('./assets/models/ships/',self.location.href);
+    if (![new URL('torsas.glb.gz',ships).href,new URL('lancer.glb.gz',ships).href].includes(asset.href) ||
+        !(blob instanceof Blob) || !blob.size) return;
+    event.waitUntil(caches.open(CACHE).then(cache=>cache.put(asset.href,new Response(blob))).catch(()=>{}));
+    return;
+  }
   if (type !== 'cache-wreck' || !port || !/^assets\/models\/wrecks\/[\w-]+\.glb(?:\.gz)?$/.test(file)) return;
   const connection = self.navigator?.connection;
   if (foregroundTransfers || wreckTransfer || saveDataRequested || connection?.saveData ||

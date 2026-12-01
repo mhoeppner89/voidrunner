@@ -56,10 +56,19 @@ const server = createServer(async (req,res) => {
             if (req.headers['if-none-match'] === file.headers.etag) {
                 res.writeHead(304,{etag:file.headers.etag});res.end();return;
             }
-            res.writeHead(200,file.headers);
+            let data=file.data, headers=file.headers, status=200;
+            const requested=/^bytes=(\d+)-(\d*)$/.exec(req.headers.range ?? '');
+            if (requested && !process.env.VR_NO_RANGES && pathname.endsWith('.glb.gz') &&
+                (!req.headers['if-range'] || req.headers['if-range']===file.headers.etag)) {
+                const start=Number(requested[1]), end=requested[2]?Math.min(+requested[2],data.length-1):data.length-1;
+                if (start>end) {res.writeHead(416);res.end();return;}
+                headers={...headers,'content-range':`bytes ${start}-${end}/${data.length}`,'content-length':end-start+1};
+                data=data.subarray(start,end+1);status=206;
+            }
+            res.writeHead(status,headers);
             const entry = {pathname,bytes:0};
             transfers.push(entry);
-            pending.push({res,data:file.data,entry});
+            pending.push({res,data,entry});
         },rate>=9?40:150);
     } catch { res.writeHead(404);res.end(); }
 });

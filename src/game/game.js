@@ -1588,6 +1588,7 @@ export class GameSession {
         // the actual traffic variants and the current local environment.
         this.renderer.updateCamera(this.save.player.position, this.save.player.prevPosition, this.save.player.rotation, this.save.player.prevRotation, this.save.player.angularVelocity, 0, false, 0, 0);
         this.renderer.combatHullPriority = Boolean(this.arena || this.audio?.currentContext === 'combat');
+        this.renderer.hullCameraSpeed = Math.hypot(...(this.save.player.velocity ?? []));
         this.renderer.syncShips(this.ships);
         this.renderer.syncProjectiles(this.projectiles, this.projStore);
         this.renderer.syncPickups(this.pickups, this.pickupStore);
@@ -16372,6 +16373,7 @@ export class GameSession {
         // Interpolation fraction: where the next sim step sits between the last
         // completed step (prev*) and the current state. Zero when docked/paused.
         const alpha = clamp(this.simAccumulator / SIM_STEP, 0, 1);
+        this.renderer.hullCameraSpeed = speed;
         this.renderer.raceSpeedIntensity=this.activeRace?.state==='running'?clamp((speed/Math.max(1,stats.maxSpeed)-.8)/.9,0,1):0;
         this.renderer.updateCamera(this.save.player.position, this.save.player.prevPosition, this.save.player.rotation, this.save.player.prevRotation, this.save.player.angularVelocity, clamp(speed / Math.max(1, stats.afterburnSpeed), 0, 2), this.afterburning || (this.autopilot && speed > stats.afterburnSpeed), dt, alpha);
         this.renderer.setHyperdriveFx(fxState.fx, fxState.progress, dt);

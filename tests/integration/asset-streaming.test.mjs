@@ -54,6 +54,11 @@ test('first-frame camera, closing speed and combat decide large hull transfer an
     ship.velocity[2] = 500;
     r.queueTrafficHull(ship,'lancer');
     assert.deepEqual(loads.splice(0), ['lancer']);
+    ship.position[2] = -4000;
+    r.hullCameraSpeed = 1800;
+    r.queueTrafficHull(ship,'torsas');
+    assert.deepEqual(loads.splice(0), ['torsas']);
+    r.hullCameraSpeed = 0;
     ship.position[2] = -12000;
     for (const flags of [{hostile:true},{missionId:'ambush'},{frigateEncounterId:'convoy'}]) {
         r.queueTrafficHull({...ship,...flags},'torsas');
@@ -69,4 +74,30 @@ test('collision header distinguishes transport decoding and double gzip with gzi
     for (const [body,headers] of [[payload,{'content-encoding':'gzip'}],[gzipSync(payload),{'content-encoding':'gzip'}],[gzipSync(payload),{}]]) {
         assert.deepEqual(Buffer.from(await readGzipResponse(new Response(body,{headers}),COLLISION_MAGIC)),payload);
     }
+});
+
+test('a speculative hull fetch starts now, promotes in place and handles a host without ranges', async () => {
+    const {fetchBackgroundHull} = await import('../../src/game/backgroundHull.js');
+    const original = globalThis.fetch, data = new Uint8Array(400000).map((_,i)=>i%251);
+    const ranges=[], state={foreground:false};
+    try {
+        globalThis.fetch=async (_url,{headers})=>{
+            ranges.push(headers.Range);
+            const [,a,b]=/^bytes=(\d+)-(\d*)$/.exec(headers.Range);
+            const start=+a,end=b?+b:data.byteLength-1;
+            return new Response(data.subarray(start,end+1),{status:206,headers:{'content-range':`bytes ${start}-${end}/${data.length}`,etag:'"fixture"'}});
+        };
+        const loading=fetchBackgroundHull('hull',state);
+        assert.equal(ranges.length,1);
+        while (!state.wake) await new Promise(resolve=>setTimeout(resolve,0));
+        state.foreground=true;state.wake();
+        const {response,blob}=await loading;
+        assert.deepEqual(ranges,['bytes=0-131071','bytes=131072-']);
+        assert.deepEqual(new Uint8Array(await response.arrayBuffer()),data);
+        assert.equal(blob.size,data.length);
+        globalThis.fetch=async()=>new Response(data);
+        const fallback=await fetchBackgroundHull('hull',{foreground:false});
+        assert.deepEqual(new Uint8Array(await fallback.response.arrayBuffer()),data);
+        assert.equal(fallback.blob,undefined);
+    } finally {globalThis.fetch=original;}
 });

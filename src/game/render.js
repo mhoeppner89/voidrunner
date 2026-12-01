@@ -57,7 +57,7 @@ import { LOCATIONS, SUN_POSITION, sunPositionForSystem } from './data.js';
 import { createVoxelShipModel, createVoxelStationModel, paletteForFaction, shipVariantForRole } from './voxelModels.js';
 import { clamp, seededRandom } from './random.js';
 import { GRAVEYARD_MODEL_COLLIDERS, GRAVEYARD_MODEL_WRECKS, getAsteroidBaseMeshes, getGraveyardGeometry, getWreckNodeGeometry, getDamagedWreckNodeGeometry, salvageImpactFace, wreckNodeVisualScale } from './worldData.js';
-import {fieldModelURL,fetchModelBytes,modelNetworkBusy} from './modelDelivery.js';
+import {fieldModelURL,fetchModelBytes,modelNetworkBusy,promoteHullDownload} from './modelDelivery.js';
 import { loadGlb,modelLoaderBusy } from './glbLoader.js';
 import { paintShipMaterial, shipPaintFrames } from './shipLivery.js';
 import { addStationAssemblyShip, addStationOccupants, STATION_OCCUPANTS } from './stationOccupants.js';
@@ -3024,7 +3024,7 @@ export class SpaceRenderer {
     }
     startFlightHullStreaming() {
         this.flightHullStreaming = true;
-        for (const variant of this.deferredHullModels ?? []) this.ensureGlbShipModel(variant);
+        for (const variant of this.deferredHullModels ?? []) this.ensureGlbShipModel(variant, true);
         this.deferredHullModels?.clear();
     }
     // A conservative camera-space box encloses these fighter hulls and their
@@ -3752,9 +3752,15 @@ export class SpaceRenderer {
                 this.ensureGlbShipModel(variant);
         }
     }
-    ensureGlbShipModel(variant) {
-        if (this.glbShipModels.has(variant) || this.glbShipLoading.has(variant))
+    ensureGlbShipModel(variant, background = false) {
+        if (this.glbShipModels.has(variant)) return;
+        if (this.glbShipLoading.has(variant)) {
+            if (!background && this.backgroundHullLoads?.delete(variant)) {
+                const config = GLB_SHIP_CONFIG[variant];
+                promoteHullDownload(config.path ?? `assets/models/ships/${config.file}`);
+            }
             return;
+        }
         // A previously failed fetch parked no cache entry; hold the retry back
         // briefly (and back off per attempt) so an outage cannot turn the
         // per-frame sync into a request storm.
@@ -3764,7 +3770,9 @@ export class SpaceRenderer {
         const config = GLB_SHIP_CONFIG[variant];
         if (!config)
             return;
-        const promise = loadGlb(config.path ?? `assets/models/ships/${config.file}`,undefined,{renderer:this.renderer})
+        if (background) (this.backgroundHullLoads ??= new Set()).add(variant);
+        const promise = loadGlb(config.path ?? `assets/models/ships/${config.file}`,undefined,
+            {renderer:this.renderer, transferPriority:background?'background-hull':'auto'})
             .then(async (model) => {
                 if(config.broadsidePath&&!this.broadsideModel){
                     try{
@@ -3815,6 +3823,7 @@ export class SpaceRenderer {
                 // the back-off delay.
                 console.warn(`GLB hull ${variant} (${config.path ?? config.file}) failed to load; using voxels.`, error);
                 this.glbShipModels.delete(variant);
+                this.backgroundHullLoads?.delete(variant);
                 this.glbShipLoading.delete(variant);
                 const attempts = (this.glbRetryCount?.get(variant) ?? 0) + 1;
                 (this.glbRetryCount ??= new Map()).set(variant, attempts);
@@ -3961,7 +3970,8 @@ export class SpaceRenderer {
     swapShipMesh(entity, voxelMesh, model, variant) {
         const resolvedVariant = variant ?? shipVariantForEntity(entity);
         if (GLB_SHIP_CONFIG[resolvedVariant]?.largeAtlas && voxelMesh.userData.presented && voxelMesh.visible) {
-            if (this.hullWithinView(voxelMesh.position, 1.3)) return;
+            if (this.hullWithinView(voxelMesh.position, 1.3) ||
+                this.hullWithinView(this.tmpPosition.fromArray(entity.position), 1.3)) return;
         }
         const glbMesh = this.createGlbShipMesh(entity, model, GLB_SHIP_CONFIG[resolvedVariant], resolvedVariant);
         glbMesh.position.copy(voxelMesh.position);
@@ -4063,18 +4073,20 @@ export class SpaceRenderer {
     }
     queueTrafficHull(entity, variant) {
         const config = GLB_SHIP_CONFIG[variant];
-        if (!config || this.glbShipModels.has(variant) || this.glbShipLoading.has(variant)) return;
+        if (!config || this.glbShipModels.has(variant) || (this.glbShipLoading.has(variant) && !this.backgroundHullLoads?.has(variant))) return;
         const priority = this.combatHullPriority || entity.hostile || entity.missionId || entity.frigateEncounterId ||
-            entity.tutorialEnemy || entity.arenaRunEnemy || entity.arenaRunWingman || entity.id === this.targetId;
+            entity.tutorialEnemy || entity.faction === 'pirates' || entity.role === 'bounty' || entity.arenaRunEnemy || entity.arenaRunWingman || entity.id === this.targetId;
         if (!priority) {
             const camera = this.camera?.position, p = entity.position;
             const distanceSq = camera && p ? (p[0]-camera.x)**2 + (p[1]-camera.y)**2 + (p[2]-camera.z)**2 : 0;
             const reach = entity.capitalClass ? GLB_FETCH_CAPITAL : GLB_FETCH_FIGHTER;
-            if (distanceSq >= reach * reach) return;
-            if (!this.flightHullStreaming && config.largeAtlas && distanceSq > 1000**2 && this.camera?.matrixWorldInverse) {
-                const speed = entity.velocity ? Math.hypot(...entity.velocity) : 0;
-                if (distanceSq > (1000 + speed * 2)**2 && !this.hullWithinView(this.tmpPosition.fromArray(p), 2)) {
-                    (this.deferredHullModels ??= new Set()).add(variant);
+            const speed = config.largeAtlas ? (this.hullCameraSpeed ?? 0) + (entity.velocity ? Math.hypot(...entity.velocity) : 0) : 0;
+            const approach = 1000 + speed * 2;
+            if (distanceSq >= Math.max(reach,approach)**2 && !this.backgroundHullLoads?.has(variant)) return;
+            if (config.largeAtlas && distanceSq > approach**2 && this.camera?.matrixWorldInverse) {
+                if (!this.hullWithinView(this.tmpPosition.fromArray(p), 2)) {
+                    if (this.flightHullStreaming) this.ensureGlbShipModel(variant,true);
+                    else (this.deferredHullModels ??= new Set()).add(variant);
                     return;
                 }
             }

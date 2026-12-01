@@ -109,7 +109,7 @@ export async function loadGlb(url, imageBatch, options) {
         // Previously cached full models can still serve an offline visit.
         const arrayBuffer = options?.packed
             ? await fetchModelBytes(url + '.gz').catch(() => fetchModelBytes(url))
-            : await fetchModelBytes(url);
+            : await fetchModelBytes(url, options?.transferPriority);
         return await buildGlbScene(arrayBuffer, imageBatch, {...options, modelURL:url, reuseImages:true});
     } finally { activeLoads--; }
 }
