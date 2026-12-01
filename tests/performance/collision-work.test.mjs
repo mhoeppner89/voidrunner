@@ -201,3 +201,18 @@ test('radar traces terrain only when occlusion could change a contact', async ()
     assert.ok(contacts.some(contact => contact.type === 'neutral' && contact.selected));
     assert.deepEqual(session.ships.map(ship => ship.lastSeenAt), [undefined, 100, undefined]);
 });
+
+test('hull queries include large neighbours and follow the live hull after a contact', () => {
+    const near={id:'near',x:3,y:0,z:0,radius:2};
+    const unreachable={id:'far',x:5,y:8,z:8,radius:1};
+    const large={id:'large',x:41,y:0,z:0,radius:1,meshVerts:[],maxReach:38};
+    const next={id:'next',x:61,y:0,z:0,radius:1};
+    const grid=new Map([[0,[near,unreachable]],[4,[large]],[6,[next]]]);
+    const index=indexObstacleCells(grid,10),position={x:1,y:0,z:0},hits=[];
+    visitObstacleCells(index,-10,-10,-10,10,10,10,1,o=>{
+        hits.push(o.id);
+        if(o===near)position.x=3;
+        if(o===large)position.x=60;
+    },undefined,position,1);
+    assert.deepEqual(hits,['near','large','next']);
+});

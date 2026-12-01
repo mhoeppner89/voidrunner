@@ -39,7 +39,7 @@ import {fittedPlayerBerths,fitSessionPlayerBerths} from './shipLanding.js';
 setPlayerBerthResolver(fitSessionPlayerBerths);
 import { stationApproach, reserveStationDock, stationTrafficBerthCount, stationVisualSurfaceRadius, stationSurfaceDistance } from './stationTraffic.js';
 import { capitalCollisionVariant, MARCH_HULL_EXTENTS, SHIP_COLLIDERS, PLAYER_CONTACT_SCALE, segmentShipColliderHit, shipVsStation, shipVsSphere, shipVsObstacle, shipVsShip } from './shipCollision.js';
-import { addOrderedObstacle, removeObstacleFromCell, addObstacleToSegmentGrid, indexObstacleCells, visitObstacleCells } from './obstacleQueries.js';
+import { addOrderedObstacle, removeObstacleFromCell, addObstacleToSegmentGrid, hullObstacleReach, indexObstacleCells, visitObstacleCells } from './obstacleQueries.js';
 import { segmentMeshHit } from './meshQueries.js';
 import {createMiningContacts,updateMiningContacts} from './miningSurface.js';
 import { DRONE_PORTS } from './droneFlight.js';
@@ -3266,7 +3266,12 @@ export class GameSession {
     updateSimulation(dt, actions) {
         if (this.sectionJobs?.length) advanceCapitalSections(this);
         // The combat roadmap builds in slices, also during an Arena countdown.
-        if (this.fieldRoadmap && !this.fieldRoadmap.ready) advanceFieldRoadmap(this, Infinity, this.save.arenaRun?.countdown > 0 ? 10 : 32);
+        if (this.fieldRoadmap && !this.fieldRoadmap.ready) {
+            // Fixed work makes routes available on the same tick on every CPU.
+            // Staging has the full countdown. Pursuers need their route sooner.
+            const staging=this.arena?.run && this.save.arenaRun.countdown>0;
+            advanceFieldRoadmap(this, Infinity, staging ? 10 : 32);
+        }
         if(this.arena?.run&&this.save.arenaRun.phase!=='combat')return;
         if (this.arena?.run && this.save.arenaRun.countdown > 0) {
             this.tickArenaRun(dt);
@@ -14564,6 +14569,7 @@ export class GameSession {
             if (key === entry.centerKey) {
                 const bucket = this.obstacleGrid.get(key);
                 bucket[bucket.indexOf(before)] = after;
+                if(after!==before && hullObstacleReach(after)>hullObstacleReach(before))centerCellsChanged=true;
             } else {
                 removeObstacleFromCell(this.obstacleGrid, entry.centerKey, before);
                 addOrderedObstacle(this.obstacleGrid, key, after);
@@ -14588,11 +14594,14 @@ export class GameSession {
     }
     forEachHullObstacle(position, margin, hullReach, callback) {
         const {x, y, z} = position;
-        if (this.activeInstanceId === 'shardbelt' && this.forEachObstacleInBox === GameSession.prototype.forEachObstacleInBox) {
+        // These grids hold immutable position snapshots until their next
+        // refresh. Drydock platforms move live between grid updates.
+        const id=this.activeInstanceId;
+        if ((id==='shardbelt'||id==='mourning-line'||id==='pale-rings') && this.forEachObstacleInBox === GameSession.prototype.forEachObstacleInBox) {
             this.ensureObstacleGrid();
             const drift = this.fieldGridDrift;
             if (drift) {
-                const size = this.obstacleCellSize, reach = drift.maxReach + hullReach + 0.01;
+                const size = this.obstacleCellSize, reach = hullReach + 0.01;
                 visitObstacleCells(this.obstacleBoxIndex, Math.floor((x-margin)/size), Math.floor((y-margin)/size),
                     Math.floor((z-margin)/size), Math.floor((x+margin)/size), Math.floor((y+margin)/size),
                     Math.floor((z+margin)/size), ++this.obstacleQueryStamp, callback, undefined, position, reach);
