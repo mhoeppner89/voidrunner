@@ -7461,16 +7461,16 @@ export class SpaceRenderer {
         if(this.veil?.parent.visible)this.veil.userData.update(cam,this.veilTime??0,this.scene.fog,SYSTEM_RENDER_STYLE.sidereal,this.veilSheets);
         if(this.minefieldArt)this.minefieldArt.clock.value=this.skyTime;
         if(this.systemId==='torchline')this.thunderhead?.updateView(cam);
-        if(this.paleRing?.parent.visible) {
-            const quality=this.isIOS && this.qualityMode==='high' ? 'low' : this.qualityMode;
-            this.paleRing.userData.update(cam,this.skyTime,quality,this.lastQualityScale);
-        }
         for (const shell of this.atmosphereShells) {
             shell.material.uniforms.uCamDist.value = Math.hypot(cam.x - shell.center.x, cam.y - shell.center.y, cam.z - shell.center.z);
         }
         this.camera.updateWorldMatrix(true, false);
         this.viewProjection.multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse);
         this.viewFrustum.setFromProjectionMatrix(this.viewProjection,this.camera.coordinateSystem,this.camera.reversedDepth);
+        if(this.paleRing?.parent.visible) {
+            const quality=this.isIOS && this.qualityMode==='high' ? 'low' : this.qualityMode;
+            this.paleRing.userData.update(cam,this.skyTime,quality,this.lastQualityScale,this.viewFrustum);
+        }
         if (this.instanceRoots.get('mourning-line')?.visible || this.instanceRoots.get('shardbelt')?.visible) {
             if (this.instanceRoots.get('mourning-line')?.visible)
                 this.updateGraveyardInstances(this.viewFrustum);
