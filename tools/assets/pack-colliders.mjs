@@ -25,6 +25,19 @@ function packProfiles(profiles) {
         length += padding + bytes.length;
         return length - bytes.length;
     }
+    function packReferences(values) {
+        const words = [];
+        for (let i=0;i<values.length;i++) {
+            const delta = values[i] - (values[i-1] ?? 0);
+            let word = ((delta << 1) ^ (delta >> 31)) >>> 0;
+            while (word >= 128) {
+                words.push(128 | (word & 127));
+                word >>>= 7;
+            }
+            words.push(word);
+        }
+        return append(Buffer.from(words));
+    }
     function pack(profile) {
         const result = {...profile};
         for (const [key, stride] of [['vertices', 3], ['boxes', 6]]) {
@@ -37,17 +50,15 @@ function packProfiles(profiles) {
                     if (!dictionary.has(bits[i])) dictionary.set(bits[i], dictionary.size);
                     references.push(dictionary.get(bits[i]));
                 }
-                const Ref = dictionary.size <= 256 ? Uint8Array : dictionary.size <= 65536 ? Uint16Array : Uint32Array;
                 axes.push([append(Buffer.from(Uint32Array.from(dictionary.keys()).buffer)), dictionary.size,
-                    append(Buffer.from(Ref.from(references).buffer))]);
+                    packReferences(references)]);
             }
             result[key] = [axes, bits.length / stride];
         }
         const indices = Buffer.from(profile.indices, 'base64');
         const Index = profile.indexBytes === 2 ? Uint16Array : Uint32Array;
-        const deltas = new Index(indices.buffer, indices.byteOffset, indices.length / profile.indexBytes);
-        for (let i = deltas.length - 1; i > 0; i--) deltas[i] -= deltas[i - 1];
-        result.indices = [append(indices), deltas.length];
+        const values = new Index(indices.buffer, indices.byteOffset, indices.length / profile.indexBytes);
+        result.indices = [packReferences(values), values.length];
         if (profile.parts) result.parts = Object.fromEntries(Object.entries(profile.parts).map(([id, part]) => [id, pack(part)]));
         return result;
     }

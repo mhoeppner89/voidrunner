@@ -1,17 +1,29 @@
 import {readGzipResponse} from './modelDelivery.js';
 
-// VRC1, followed by the little-endian collision payload.
-export const COLLISION_MAGIC = 0x31435256;
+// VRC2, followed by the little-endian collision payload.
+export const COLLISION_MAGIC = 0x32435256;
 
 // The build writes exact Float32 bit patterns once per distinct coordinate in
 // each axis. A reference selects the original bits, including signed zero.
+function decodeReferences(buffer, offset, target, axis=0, stride=1, dictionary) {
+    const bytes = new Uint8Array(buffer);
+    let previous = 0;
+    for (let i=axis;i<target.length;i+=stride) {
+        let word=0, shift=0, byte;
+        do {
+            byte=bytes[offset++];
+            word |= (byte & 127) << shift;
+            shift += 7;
+        } while (byte & 128);
+        previous += (word >>> 1) ^ -(word & 1);
+        target[i] = dictionary ? dictionary[previous] : previous;
+    }
+}
 function expandAxes(buffer, axes, count) {
     const words = new Uint32Array(count * axes.length);
     for (const [axis, [dictionaryOffset, size, referenceOffset]] of axes.entries()) {
         const dictionary = new Uint32Array(buffer, dictionaryOffset, size);
-        const Reference = size <= 256 ? Uint8Array : size <= 65536 ? Uint16Array : Uint32Array;
-        const references = new Reference(buffer, referenceOffset, count);
-        for (let i = 0; i < count; i++) words[i * axes.length + axis] = dictionary[references[i]];
+        decodeReferences(buffer,referenceOffset,words,axis,axes.length,dictionary);
     }
     return new Float32Array(words.buffer);
 }
@@ -28,9 +40,12 @@ export function unpackShipColliders(buffer, profiles) {
         }
         const Index = profile.indexBytes === 2 ? Uint16Array : Uint32Array;
         const [offset, count] = profile.indices;
-        const indices = new Index(buffer, offset, count);
-        for (let i = 1; i < count; i++) indices[i] += indices[i - 1];
-        profile.indices = indices;
+        Object.defineProperty(profile, 'indices', {configurable:true, enumerable:true, get() {
+            const value = new Index(count);
+            decodeReferences(buffer,offset,value);
+            Object.defineProperty(profile,'indices',{value});
+            return value;
+        }});
         for (const part of Object.values(profile.parts ?? {})) restore(part);
     }
     for (const profile of Object.values(profiles)) restore(profile);
