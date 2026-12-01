@@ -691,23 +691,6 @@ export class SpaceRenderer {
     createEnvironmentMap() {
         this.scene.environment = createSpaceEnvironment();
     }
-    // Transparent canvases store empty pixels as transparent BLACK (0,0,0,0).
-    // GPU mipmap generation averages RGB uniformly — not alpha-weighted — so
-    // at distance the mip chain bleeds that black into the wisps' RGB while
-    // alpha stays visible: distant clouds/rings speckle with dark dots. This
-    // pass rewrites RGB to white under the existing alpha so mips fade to
-    // white; blending only multiplies by material color, so near-field pixels
-    // are unchanged.
-    opaqueRgbUnderAlpha(context, width, height) {
-        const image = context.getImageData(0, 0, width, height);
-        const pixels = image.data;
-        for (let i = 0; i < pixels.length; i += 4) {
-            pixels[i] = 255;
-            pixels[i + 1] = 255;
-            pixels[i + 2] = 255;
-        }
-        context.putImageData(image, 0, 0);
-    }
     radialTexture(inner, outer) {
         const cache = this.radialTextureCache ??= new Map();
         const key = `${inner}|${outer}`;
@@ -2653,45 +2636,7 @@ export class SpaceRenderer {
         });
     }
     createRingTexture() {
-        // Overhauled Azure ring plate: real ring systems read as MACRO regions
-        // (dim C, bright B, the Cassini division, A with its Encke gap) each
-        // filled with dozens of fine stochastic bands — one gradient of noise
-        // reads as static, not as ice. 1024x32 so mipmaps stay crisp.
-        const canvas = document.createElement('canvas');
-        canvas.width = 1024;
-        canvas.height = 32;
-        const context = canvas.getContext('2d');
-        const rng = seededRandom('azure-ring-bands');
-        // Macro regions: [start, end, base luminance, fine-band density].
-        const regions = [
-            { start: 0.0, end: 0.09, lum: 0.30, density: 0.5 },   // C ring: dim rubble
-            { start: 0.10, end: 0.44, lum: 0.92, density: 1.0 },  // B ring: brightest
-            { start: 0.44, end: 0.485, lum: 0.04, density: 0.2 }, // Cassini division
-            { start: 0.49, end: 0.80, lum: 0.68, density: 0.85 }, // A ring
-            { start: 0.795, end: 0.815, lum: 0.06, density: 0.2 },// Encke gap
-            { start: 0.82, end: 0.97, lum: 0.5, density: 0.6 },   // outer A
-            { start: 0.975, end: 1.0, lum: 0.22, density: 0.4 },  // fringe
-        ];
-        const gradient = context.createLinearGradient(0, 0, 1024, 0);
-        for (const region of regions) {
-            const bands = Math.round(14 + region.density * 46);
-            let cursor = region.start;
-            while (cursor < region.end) {
-                const width = Math.min(region.end - cursor, 0.0022 + rng() * 0.010 * (0.4 + region.density));
-                const end = cursor + width;
-                const wobble = (rng() - 0.5) * 0.34;
-                const alpha = Math.max(0, Math.min(1, (region.lum + wobble) * (0.55 + rng() * 0.45)));
-                gradient.addColorStop(Math.min(1, cursor), `rgba(255, 255, 255, ${alpha.toFixed(3)})`);
-                gradient.addColorStop(Math.min(1, end), `rgba(255, 255, 255, ${(alpha * 0.78).toFixed(3)})`);
-                cursor = end + rng() * 0.0035;
-            }
-        }
-        context.fillStyle = gradient;
-        context.fillRect(0, 0, 1024, 32);
-        // Same mip-bleed guard as the cloud decks: keep RGB white under the
-        // alpha so the distant ring dims instead of speckling black.
-        this.opaqueRgbUnderAlpha(context, 1024, 32);
-        const texture = new THREE.CanvasTexture(canvas);
+        const texture = new THREE.CanvasTexture(prepareAzureRingImage());
         texture.colorSpace = THREE.SRGBColorSpace;
         texture.magFilter = THREE.LinearFilter;
         texture.minFilter = THREE.LinearMipmapLinearFilter;
@@ -7836,6 +7781,58 @@ export class SpaceRenderer {
 
 // Generate the two fixed planet surfaces in short loading-time slices. The
 // next renderer consumes the prepared textures and owns/disposes them normally.
+let azureRingImage;
+export function prepareAzureRingImage() {
+    if (azureRingImage) return azureRingImage;
+    // Overhauled Azure ring plate: real ring systems read as MACRO regions
+    // (dim C, bright B, the Cassini division, A with its Encke gap) each
+    // filled with dozens of fine stochastic bands — one gradient of noise
+    // reads as static, not as ice. 1024x32 so mipmaps stay crisp.
+    const canvas = document.createElement('canvas');
+    canvas.width = 1024;
+    canvas.height = 32;
+    const context = canvas.getContext('2d');
+    const rng = seededRandom('azure-ring-bands');
+    // Macro regions: [start, end, base luminance, fine-band density].
+    const regions = [
+        { start: 0.0, end: 0.09, lum: 0.30, density: 0.5 },   // C ring: dim rubble
+        { start: 0.10, end: 0.44, lum: 0.92, density: 1.0 },  // B ring: brightest
+        { start: 0.44, end: 0.485, lum: 0.04, density: 0.2 }, // Cassini division
+        { start: 0.49, end: 0.80, lum: 0.68, density: 0.85 }, // A ring
+        { start: 0.795, end: 0.815, lum: 0.06, density: 0.2 },// Encke gap
+        { start: 0.82, end: 0.97, lum: 0.5, density: 0.6 },   // outer A
+        { start: 0.975, end: 1.0, lum: 0.22, density: 0.4 },  // fringe
+    ];
+    const gradient = context.createLinearGradient(0, 0, 1024, 0);
+    for (const region of regions) {
+        const bands = Math.round(14 + region.density * 46);
+        let cursor = region.start;
+        while (cursor < region.end) {
+            const width = Math.min(region.end - cursor, 0.0022 + rng() * 0.010 * (0.4 + region.density));
+            const end = cursor + width;
+            const wobble = (rng() - 0.5) * 0.34;
+            const alpha = Math.max(0, Math.min(1, (region.lum + wobble) * (0.55 + rng() * 0.45)));
+            gradient.addColorStop(Math.min(1, cursor), `rgba(255, 255, 255, ${alpha.toFixed(3)})`);
+            gradient.addColorStop(Math.min(1, end), `rgba(255, 255, 255, ${(alpha * 0.78).toFixed(3)})`);
+            cursor = end + rng() * 0.0035;
+        }
+    }
+    context.fillStyle = gradient;
+    context.fillRect(0, 0, 1024, 32);
+    // Same mip-bleed guard as the cloud decks: keep RGB white under the
+    // alpha so the distant ring dims instead of speckling black.
+    const image = context.getImageData(0, 0, 1024, 32);
+    const pixels = image.data;
+    for (let i = 0; i < pixels.length; i += 4) {
+        pixels[i] = 255;
+        pixels[i + 1] = 255;
+        pixels[i + 2] = 255;
+    }
+    context.putImageData(image, 0, 0);
+    azureRingImage = canvas;
+    return canvas;
+}
+
 export async function preparePlanetSurfaceTextures() {
     const specs=[['vesper-surface',0xa85f36,0xd78a54,false],['azure-surface',0x1e5d8f,0x79c8ea,true]];
     if(specs.every(([seed,base,accent,water])=>preparedPlanetTextures.has(planetTextureKey(seed,base,accent,1024,water))))return;
