@@ -1,3 +1,8 @@
+## 0.8.2ra — Finished locations
+
+- Thunderhead Deck now has billowing ochre cloud tops with towering anvils, darker storm cells and rain veils. Twinlift Drydock has a navy-steel battleship hull in its girders, hazard-striped cranes and orange floodlight beams. The Wardline mines are weathered and spiked, with slowly pulsing red arming lamps.
+- Every location hazard has its own sound. The lightning charge crackles before the thunderclap, ion sheets whine before they arc, mines pip faster as they arm, the Crucible drills sound a siren before they grind, and the Drydock cranes sound a horn.
+
 ## 0.8.2qz — New places to fly
 
 - Fly around Acheron’s black hole to see its three-dimensional disk edge-on and watch its gravity bend the sky. In the rebuilt Pale Rings, you can see through the bands and take cover behind solid icebergs.
