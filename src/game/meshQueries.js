@@ -3,11 +3,14 @@
 // and translation stay per-query, so drifting obstacles reuse the hierarchy.
 // Weak keys release it with the geometry; editing geometry in place requires
 // invalidateMeshQueryCache(vertices). No rendering or collision surface changes.
+import {invalidateSurfaceMeshIndex, prepareSurfaceMeshIndex} from './surfaceMeshCandidates.js';
+
 const trees = new WeakMap();
 const LEAF_TRIANGLES = 12;
 
 export function invalidateMeshQueryCache(vertices) {
     trees.delete(vertices);
+    invalidateSurfaceMeshIndex(vertices);
 }
 
 // Cold-start warmup for baked ship surfaces; no BVH construction in combat.
@@ -182,12 +185,17 @@ export const segmentMeshHit = (start, end, obstacle, anyHit = false, stats) => {
     // points beyond it are still tested against the real surface.
     if (Number.isFinite(obstacle.minReach) && ocx * ocx + ocy * ocy + ocz * ocz <= obstacle.minReach * obstacle.minReach)
         return undefined;
-    return localMeshHit(mesh, indices, sx, sy, sz, dx, dy, dz, anyHit, stats);
+    // A nearest-distance ray is independent of face order. Reuse the hull
+    // contact index on field surfaces: its leaves are grouped by location,
+    // including across the interleaved authored faces of a torn wreck.
+    const spatial = !anyHit && obstacle.surfaceOnly && indices.length > LEAF_TRIANGLES * 3
+        ? prepareSurfaceMeshIndex(mesh, indices) : undefined;
+    return localMeshHit(mesh, indices, sx, sy, sz, dx, dy, dz, anyHit, stats, spatial);
 };
 
-function localMeshHit(mesh, indices, sx, sy, sz, dx, dy, dz, anyHit, stats) {
+function localMeshHit(mesh, indices, sx, sy, sz, dx, dy, dz, anyHit, stats, spatial) {
     // Tiny colliders cost less to scan directly than to walk a hierarchy.
-    const tree = indices.length > LEAF_TRIANGLES * 3 ? meshTree(mesh, indices, stats) : null;
+    const tree = spatial?.nodes ?? (indices.length > LEAF_TRIANGLES * 3 ? meshTree(mesh, indices, stats) : null);
     let best;
     for (let nodeIndex = 0; nodeIndex < (tree?.length ?? 1);) {
         const node = tree?.[nodeIndex];
@@ -200,7 +208,9 @@ function localMeshHit(mesh, indices, sx, sy, sz, dx, dy, dz, anyHit, stats) {
             nodeIndex++;
             if (!node.leaf) continue;
         } else nodeIndex++;
-        for (let t = node?.first ?? 0, end = node?.end ?? indices.length; t < end; t += 3) {
+        const stride = spatial ? 1 : 3;
+        for (let i = node?.first ?? 0, end = node?.end ?? indices.length; i < end; i += stride) {
+            const t = spatial ? spatial.order[i] : i;
             if (stats) stats.triangleTests = (stats.triangleTests ?? 0) + 1;
             const i0 = indices[t] * 3;
             const i1 = indices[t + 1] * 3;
