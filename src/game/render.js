@@ -5134,12 +5134,15 @@ export class SpaceRenderer {
     // One local pocket of torn plating around the stranded transport. It sells
     // "the field is turning between us and open space" anywhere a signal can
     // spawn, instead of depending on the graveyard layout. Cosmetic only.
-    syncDistressPocket(view) {
-        if (!view) {
-            if (this.distressPocketRoot)
-                this.distressPocketRoot.visible = false;
-            return;
+    syncDistressPocket(view, dt = 1/60) {
+        const previous=this.distressPocketRoot;
+        if(previous && (!view || this.distressPocketKey!==view.key)){
+            const coverage=approachCoverage(previous.userData.coverage??1,0,dt);
+            setCoverage(previous,coverage);
+            previous.visible=coverage>0;
+            if(coverage>0)return;
         }
+        if(!view)return;
         if (!this.distressPocketRoot) {
             const root = new THREE.Group();
             root.name = 'distress-pocket';
@@ -5181,8 +5184,11 @@ export class SpaceRenderer {
                 this.distressPocketPanels.push(panel);
             }
         }
+        if(root.userData.coverage===undefined)setCoverage(root,0);
+        const coverage=approachCoverage(root.userData.coverage,1,dt);
+        setCoverage(root,coverage);
         root.position.set(view.center[0], view.center[1], view.center[2]);
-        root.visible = true;
+        root.visible = coverage>0;
         const time = this.skyTime ?? 0;
         for (const panel of this.distressPocketPanels) {
             const spin = panel.userData.spin, base = panel.userData.baseRotation;

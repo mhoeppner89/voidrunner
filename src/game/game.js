@@ -16387,7 +16387,7 @@ export class GameSession {
             ? undefined : this.save.world.time;
         this.renderer.syncShips(this.ships, alpha, arrivalTime, dt, this.deckWeather);
         this.renderer.syncDistressBeacons?.(this.distressBeaconView());
-        this.renderer.syncDistressPocket?.(this.distressPocketView());
+        this.renderer.syncDistressPocket?.(this.distressPocketView(),dt);
         this.renderer.syncProjectiles(this.projectiles, this.projStore, alpha);
         this.renderer.syncPickups(this.pickups, this.pickupStore, alpha);
         this.renderDroneFleet??={unitsById:{}};this.renderDroneFleet.unitsById=droneUnits(this);
