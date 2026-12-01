@@ -276,11 +276,8 @@ const beginSession = (mode, arena, tutorial = true) => {
             ui.preloadSessionAssets(save, { priority: 'high', includeLocation: mode !== 'arena' && mode !== 'observer' }),
         ]);
         const gameModule = await loadGameSession();
-        // Build the immutable asteroid surface in small slices while the
-        // loading veil is visible. The renderer and collision code reuse the
-        // exact same cached terrain once the session is constructed.
-        const {prepareAsteroidTerrain} = await import('./game/asteroidTerrain.js');
-        await prepareAsteroidTerrain();
+        const {prepareAsteroidTerrain, approachingAsteroidTerrain} = await import('./game/asteroidTerrain.js');
+        if (arena || approachingAsteroidTerrain(save.player.systemId, save.player.position)) await prepareAsteroidTerrain();
         const {preparePlanetSurfaceTextures} = await import('./game/render.js');
         await preparePlanetSurfaceTextures();
         const { GameSession } = gameModule;

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {applyAsteroidLightResponse} from './asteroidMaterials.js';
-import { LOCATIONS } from './data.js';
+import {LOCATIONS, locationInstanceRadius} from './data.js';
 import { SHARDBELT_FRAGMENTS, fragmentDistance, fragmentToWorld, worldToFragment, parentSkinDistance, parentRockDistance, rockNoise, stoneNoise } from './asteroidFieldLayout.js';
 import { prepareMeshQueryIndex, segmentMeshHit } from './meshQueries.js';
 import { prepareSurfaceMeshIndex } from './surfaceMeshCandidates.js';
@@ -11,7 +11,7 @@ import { yieldStartup } from './startupWork.js';
 // Rendering uses ten meshes; collision divides those exact triangles into
 // small surface tiles so the spatial grid never queries a field-sized sphere.
 const STEP = 56, TILE = 168;
-let cached,preparing;
+let cached, preparing, work;
 const corners = [[0,0,0],[1,0,0],[1,1,0],[0,1,0],[0,0,1],[1,0,1],[1,1,1],[0,1,1]];
 const tetrahedra = [[0,5,1,6],[0,1,2,6],[0,2,3,6],[0,3,7,6],[0,7,4,6],[0,4,5,6]];
 const edges = [[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]];
@@ -204,23 +204,35 @@ function* buildAsteroidTerrain() {
 
 export function getAsteroidTerrain() {
     if(cached)return cached;
-    const work=buildAsteroidTerrain();let result;
+    work ??= buildAsteroidTerrain();
+    let result;
     do result=work.next();while(!result.done);
-    cached=result.value;return cached;
+    cached=result.value;work=undefined;return cached;
 }
 
-// The game starts this before constructing its flight renderer, while the
-// loading veil is visible. Small slices allow the browser to paint and handle
-// input; tests/tools that need an immediate result keep the synchronous API.
-export async function prepareAsteroidTerrain() {
+// Start preparing several seconds before even a hyperdrive arrival. Restored
+// sessions inside this range finish the work behind the startup veil.
+export function approachingAsteroidTerrain(systemId, pos) {
+    if (systemId !== LOCATIONS.shardbelt.systemId || !pos) return false;
+    const origin = LOCATIONS.shardbelt.position;
+    const range = locationInstanceRadius('shardbelt') + 6000;
+    return (pos[0]-origin[0])**2 + (pos[1]-origin[1])**2 + (pos[2]-origin[2])**2 <= range**2;
+}
+
+export function warmAsteroidTerrain(systemId, position) {
+    if (!cached && !preparing && approachingAsteroidTerrain(systemId, position)) void prepareAsteroidTerrain(2);
+}
+
+export async function prepareAsteroidTerrain(sliceMs = 8) {
     if(cached)return cached;
     if(preparing)return preparing;
     const task=(async()=>{
-        const work=buildAsteroidTerrain();let deadline=performance.now()+8;
+        work ??= buildAsteroidTerrain();
+        let deadline=performance.now()+sliceMs;
         while(!cached){
             const result=work.next();
-            if(result.done){cached=result.value;break;}
-            if(performance.now()>=deadline){await yieldStartup();deadline=performance.now()+8;}
+            if(result.done){cached=result.value;work=undefined;break;}
+            if(performance.now()>=deadline){await yieldStartup();deadline=performance.now()+sliceMs;}
         }
         return cached;
     })();
@@ -228,7 +240,7 @@ export async function prepareAsteroidTerrain() {
     try{return await task;}finally{if(preparing===task)preparing=undefined;}
 }
 
-export function createAsteroidTerrain() {
+export function createAsteroidTerrain(defer = false) {
     const group=new THREE.Group();group.name='shardbelt-shattered-parent';
     group.position.fromArray(LOCATIONS.shardbelt.position);
     const material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:.025});
@@ -258,8 +270,37 @@ diffuseColor.rgb*=.68+stoneTone*.62+fleck*.055;
 diffuseColor.rgb+=mineral*vec3(.026,.019,.009);`);
     };
     material.customProgramCacheKey=()=> 'shardbelt-rock-v9-distant-haze';
-    for(const f of getAsteroidTerrain().fragments){const mesh=new THREE.Mesh(f.geometry,material);mesh.name=f.id;mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);}
+    if (defer && !cached) {
+        // Keep the actual terrain material in both shadow warmup passes
+        // without allocating a distant field's surfaces and collision trees.
+        const empty = new THREE.BufferGeometry();
+        for (const [name, size] of [['position',3], ['normal',3], ['color',3], ['uv',2]])
+            empty.setAttribute(name, new THREE.Float32BufferAttribute([], size));
+        empty.setIndex([]);
+        const warmup = new THREE.Mesh(empty, material);
+        warmup.castShadow = warmup.receiveShadow = true;
+        group.add(warmup);
+        group.userData.terrainWarmup = warmup;
+    } else addTerrainMeshes(group, material);
     return group;
+}
+
+function addTerrainMeshes(group, material) {
+    for (const fragment of getAsteroidTerrain().fragments) {
+        const mesh = new THREE.Mesh(fragment.geometry, material);
+        mesh.name = fragment.id;
+        mesh.castShadow = mesh.receiveShadow = true;
+        group.add(mesh);
+    }
+}
+
+export function activateAsteroidTerrain(group) {
+    const warmup = group?.userData.terrainWarmup;
+    if (!warmup) return;
+    group.remove(warmup);
+    warmup.geometry.dispose();
+    delete group.userData.terrainWarmup;
+    addTerrainMeshes(group, warmup.material);
 }
 
 // A terrain tile's bounding sphere contains empty tunnel space. Navigation

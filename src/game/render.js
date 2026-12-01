@@ -6,7 +6,7 @@ import {stabilizeMaterialNormals} from './materialNormals.js';
 import {createFlightRenderer, createFlightEffectMaterial} from './flightDepth.js';
 import {createPixelResolveMaterial,createPixelSceneTarget,pixelTargetSamples,bindPixelResolve,FINITE_COLOUR_GLSL} from './pixelResolve.js';
 import {pixelRenderSize} from './retroDisplay.js';
-import { createAsteroidTerrain } from './asteroidTerrain.js';
+import {createAsteroidTerrain, activateAsteroidTerrain} from './asteroidTerrain.js';
 import {createAsteroidFragmentMaterials, ASTEROID_FINISH_PALETTES,configureAsteroidShadows} from './asteroidMaterials.js';
 import {createLootVisualResources,createLootVisual,setLootVisualRarity,disposeLootVisualResources,pulseLootBeams} from './lootVisuals.js';
 import {FLEET_EQUIPMENT,equipmentHullId,droneDock} from './fleetEquipmentData.js';
@@ -2768,7 +2768,7 @@ export class SpaceRenderer {
         });
     }
     createAsteroids() {
-        this.asteroidTerrain = createAsteroidTerrain();
+        this.asteroidTerrain = createAsteroidTerrain(true);
         this.instanceRoots.get('shardbelt')?.add(this.asteroidTerrain);
         // Several distinct distorted base rocks so the belt reads as varied terrain
         // rather than one rescaled boulder repeated hundreds of times.
@@ -5824,6 +5824,7 @@ export class SpaceRenderer {
             root.visible = rootId === this.activeInstanceId && LOCATIONS[rootId]?.systemId === this.systemId;
         });
         const shadows=this.activeInstanceId==='shardbelt';
+        if (shadows) activateAsteroidTerrain(this.asteroidTerrain);
         if(this.renderer?.shadowMap&&this.sunLight&&this.renderer.shadowMap.enabled!==shadows){
             this.renderer.shadowMap.enabled=shadows;this.sunLight.castShadow=shadows;
             if(shadows){this.renderer.shadowMap.needsUpdate=true;this.sunLight.shadow.needsUpdate=true;this.asteroidShadowRefreshAt=0;}

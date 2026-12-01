@@ -6,7 +6,7 @@ import { connectedGamepad } from './gamepad.js';
 import {ExplorationMethods} from './exploration.js';
 import {DistressMethods} from './distressEvents.js';
 import {DISTRESS_ANSWER_RANGE, distressLabel, distressSetup, distressText} from './distressData.js';
-import { getAsteroidTerrain } from './asteroidTerrain.js';
+import {getAsteroidTerrain, warmAsteroidTerrain} from './asteroidTerrain.js';
 import { shardbeltSolidDistance, SHARDBELT_LAYOUT_VERSION } from './asteroidFieldLayout.js';
 import {RACE_HULLS,raceHull,takeRaceHull,returnRaceHull,integrateRaceTurn,integrateRaceVelocity} from './raceHulls.js';
 import {createRaceContacts,raceBody,resolveRaceContacts} from './raceContact.js';
@@ -38,7 +38,7 @@ import { nearestPlayerBerth, playerBerth, playerBerths, setPlayerBerthResolver, 
 import {fittedPlayerBerths,fitSessionPlayerBerths} from './shipLanding.js';
 setPlayerBerthResolver(fitSessionPlayerBerths);
 import { stationApproach, reserveStationDock, stationTrafficBerthCount, stationVisualSurfaceRadius, stationSurfaceDistance } from './stationTraffic.js';
-import { capitalCollisionVariant, MARCH_HULL_EXTENTS, SHIP_COLLIDERS, PLAYER_CONTACT_SCALE, segmentShipColliderHit, shipVsStation, shipVsSphere, shipVsObstacle, shipVsShip } from './shipCollision.js';
+import { capitalCollisionVariant, MARCH_HULL_EXTENTS, SHIP_COLLIDER_EXTENTS, SHIP_COLLIDERS, prepareFlightColliders, PLAYER_CONTACT_SCALE, segmentShipColliderHit, shipVsStation, shipVsSphere, shipVsObstacle, shipVsShip } from './shipCollision.js';
 import { addOrderedObstacle, removeObstacleFromCell, addObstacleToSegmentGrid, indexObstacleCells, visitObstacleCells } from './obstacleQueries.js';
 import { segmentMeshHit } from './meshQueries.js';
 import {createMiningContacts,updateMiningContacts} from './miningSurface.js';
@@ -804,7 +804,7 @@ const HULL_FLIGHT_STATS = {
 };
 // Frigate mount sockets use their original calibration; its slightly larger
 // broadphase bounds stay conservative. Narrowphase uses the measured profile.
-for(const [variant,profile] of Object.entries(SHIP_COLLIDERS))if(HULL_FLIGHT_STATS[variant]&&variant!=='concord-frigate')HULL_FLIGHT_STATS[variant].hullHalfExtents=profile.extent;
+for(const [variant,extent] of Object.entries(SHIP_COLLIDER_EXTENTS))if(HULL_FLIGHT_STATS[variant]&&variant!=='concord-frigate')HULL_FLIGHT_STATS[variant].hullHalfExtents=extent;
 const PLAYER_HULL_EXTENTS=Object.fromEntries(Object.entries(HULL_FLIGHT_STATS).map(([variant,stats])=>[variant,Object.freeze(stats.hullHalfExtents.map(n=>n*PLAYER_CONTACT_SCALE))]));
 const CAPITAL_CLASS_BY_VARIANT = Object.freeze({
     drover:'corvette', ironjaw:'corvette', barge:'corvette', siege:'corvette', picket:'corvette', caravan:'frigate', rookery:'frigate', skidbladnir:'frigate',
@@ -1582,6 +1582,7 @@ export class GameSession {
     async prepareFlightScene() {
         if (!this.renderer)
             return;
+        await prepareFlightColliders([playerShipVariant(this.save.player.shipId), ...this.ships.map(npcFlightVariant)]);
         // Populate the visible scene before compiling so the warm-up includes
         // the actual traffic variants and the current local environment.
         this.renderer.syncShips(this.ships);
@@ -2810,6 +2811,7 @@ export class GameSession {
         if (!force && this.save.world.time < this.nextAssetWarmupAt)
             return;
         this.nextAssetWarmupAt = this.save.world.time + 0.8;
+        warmAsteroidTerrain(this.save.player.systemId, this.save.player.position);
         const planned = this.save.world.plannedDestinationId;
         const nav = this.save.player.navTargetId;
         let candidate = DOCK_LOCATION_IDS.includes(planned)
@@ -7732,6 +7734,7 @@ export class GameSession {
         const pitch=actions.pitch??0,yaw=actions.yaw??0,roll=actions.roll??0;
         this.hyperdriveEntrySteering=Math.max(Math.abs(pitch),Math.abs(yaw),Math.abs(roll))>0.35?{pitch,yaw,roll}:undefined;
         this.hyperdriveWaypoint=nav.kind==='waypoint'?nav:undefined;
+        warmAsteroidTerrain(this.save.player.systemId, nav.position);
         this.renderer?.prepareDestination?.(nav.position);
         this.recallMiningDrones('hyperdrive');
         this.autopilot = true;
