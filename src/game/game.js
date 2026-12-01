@@ -956,26 +956,29 @@ const segmentSphereHit = (start, end, center, radius) => {
 };
 // Fitted hull surfaces share the renderer's calibration. Capital components
 // retain their independently aimed mount envelopes.
-const segmentShipHullHit = (start,end,ship,halfExtents,padding=0) => {
-    // Most projectile sweeps pass nowhere near most ships. Reject those with
-    // the hull's conservative world-axis bounds before the rotated ellipsoid
-    // and frigate-mount tests. Frigate mounts extend beyond the hull bounds, so
-    // their existing exact path must handle the entire sweep.
-    if (ship.capitalClass !== 'frigate') {
-        const radius = SHIP_COLLIDERS[npcFlightVariant(ship)].radius*npcShipScaleForVariant(npcFlightVariant(ship)) + padding;
-        const minX = Math.min(start.x, end.x);
-        const maxX = Math.max(start.x, end.x);
-        const minY = Math.min(start.y, end.y);
-        const maxY = Math.max(start.y, end.y);
-        const minZ = Math.min(start.z, end.z);
-        const maxZ = Math.max(start.z, end.z);
-        const position = ship.position;
-        if (position[0] + radius < minX || position[0] - radius > maxX
-            || position[1] + radius < minY || position[1] - radius > maxY
-            || position[2] + radius < minZ || position[2] - radius > maxZ)
-            return undefined;
-    }
-    const hull=segmentShipColliderHit(start,end,ship.position,ship.rotation,ship.collisionVariant??npcFlightVariant(ship),npcShipScaleForVariant(npcFlightVariant(ship)),padding,undefined,ship.rotorAngle);
+const shotHullRadii = Object.create(null);
+const sweepBounds = {minX:0,maxX:0,minY:0,maxY:0,minZ:0,maxZ:0};
+function setSweepBounds(bounds,start,end) {
+    bounds.minX=Math.min(start.x,end.x); bounds.maxX=Math.max(start.x,end.x);
+    bounds.minY=Math.min(start.y,end.y); bounds.maxY=Math.max(start.y,end.y);
+    bounds.minZ=Math.min(start.z,end.z); bounds.maxZ=Math.max(start.z,end.z);
+    return bounds;
+}
+function sweepReachesShip(bounds,ship,variant,padding) {
+    // Frigate mounts project beyond the fitted hull and require an exact test.
+    if(ship.capitalClass==='frigate')return true;
+    const r=(shotHullRadii[variant]??=SHIP_COLLIDERS[variant].radius*npcShipScaleForVariant(variant))+padding;
+    const pos=ship.position;
+    return !(pos[0]+r<bounds.minX || pos[0]-r>bounds.maxX || pos[1]+r<bounds.minY ||
+        pos[1]-r>bounds.maxY || pos[2]+r<bounds.minZ || pos[2]-r>bounds.maxZ);
+}
+const segmentShipHullHit = (start,end,ship,padding=0) => {
+    const variant=npcFlightVariant(ship);
+    if(!sweepReachesShip(setSweepBounds(sweepBounds,start,end),ship,variant,padding))return undefined;
+    return preciseShipHullHit(start,end,ship,variant,padding);
+};
+const preciseShipHullHit = (start,end,ship,variant,padding) => {
+    const hull=segmentShipColliderHit(start,end,ship.position,ship.rotation,ship.collisionVariant??variant,npcShipScaleForVariant(variant),padding,undefined,ship.rotorAngle);
     const mount=ship.capitalClass==='cruiser'?segmentCruiserMountHit(start,end,ship,padding):segmentCapitalMountHit(start,end,ship,padding);
     return mount===undefined?hull:hull===undefined?mount:Math.min(hull,mount);
 };
@@ -4994,7 +4997,7 @@ export class GameSession {
         for(const ship of this.ships) {
             if(ship.id===ownerId || ship.hull<=0 || ship.race)continue;
             if(!lance && owner && !this.projectileCanHitShip({ownerId,faction:owner.faction,targetId:owner.targetId},ship))continue;
-            const hit=segmentShipHullHit(start,end,ship,this.npcHullExtents(ship),0);
+            const hit=segmentShipHullHit(start,end,ship,0);
             if(hit!==undefined && hit<nearest){nearest=hit;victim=ship;}
         }
         const units=droneUnits(this);
@@ -7839,7 +7842,7 @@ export class GameSession {
         const end = start.clone().addScaledVector(reverse, limit);
         for (const ship of this.ships) {
             if (!ship.capitalClass || ship.hull <= 0) continue;
-            const hit = segmentShipHullHit(start, end, ship, this.npcHullExtents(ship), radius + margin);
+            const hit = segmentShipHullHit(start, end, ship, radius + margin);
             if (hit !== undefined) clear = Math.min(clear, hit * limit);
         }
         // Use the staging clearance as well as the swept ray. In a curved
@@ -11068,7 +11071,7 @@ export class GameSession {
         for(const ship of this.ships){
             if(ship.id===shot.ownerId||ship.hull<=0||ship.jumpPursuit)continue;
             if(this.flakEnemy(shot,ship))hit=Math.min(hit,this.flakProximity(start,end,ship));
-            hit=Math.min(hit,segmentShipHullHit(start,end,ship,this.npcHullExtents(ship),0)??Infinity);
+            hit=Math.min(hit,segmentShipHullHit(start,end,ship,0)??Infinity);
         }
         if(hit<=1)end.lerp(start,1-hit);
         this.projStore.setPosV(shot.slot,end);
@@ -11204,9 +11207,9 @@ export class GameSession {
                     for (const id in units) {
                         const unit = units[id];
                         if(unit.ownerId===projectile.ownerId||!unit.ownerId&&projectile.ownerId==='player')continue;
-                        if(unit.ownerId&&projectile.ownerId!=='player'){const owner=this.ships.find(s=>s.id===unit.ownerId);if(!owner||!this.projectileCanHitShip(projectile,owner))continue;}
                         if (!DRONE_TYPES[unit.type] || !(unit.hull > 0) || !unit.position
                             || unit.state === 'stowed' || unit.state === 'destroyed') continue;
+                        if(unit.ownerId&&projectile.ownerId!=='player'){const owner=this.ships.find(s=>s.id===unit.ownerId);if(!owner||!this.projectileCanHitShip(projectile,owner))continue;}
                         const hit = segmentSphereHit(sweepFrom, end, this.tmpP4.fromArray(unit.position),
                             DRONE_TYPES.pdc.collisionRadius + (isMissile ? MISSILE_PADDING : 0.12));
                         if (hit !== undefined && hit < bestT) {
@@ -11214,14 +11217,18 @@ export class GameSession {
                         }
                     }
                 }
+                const padding=isMissile ? MISSILE_PADDING : 0.12;
+                const bounds=setSweepBounds(this.projectileSweepBounds??={},sweepFrom,end);
                 for (const ship of this.ships) {
                     if (ship.id === projectile.ownerId || ship.hull <= 0 || ship.jumpPursuit)
                         continue;
                     if (ship.id === projectile.lastHitId)
                         continue;
+                    const variant=npcFlightVariant(ship);
+                    if (!sweepReachesShip(bounds,ship,variant,padding)) continue;
                     if (projectile.ownerId !== 'player' && !this.projectileCanHitShip(projectile, ship))
                         continue;
-                    const hit = segmentShipHullHit(sweepFrom, end, ship, this.npcHullExtents(ship), isMissile ? MISSILE_PADDING : 0.12);
+                    const hit = preciseShipHullHit(sweepFrom, end, ship, variant, padding);
                     if (hit !== undefined && hit < bestT) {
                         bestT = hit;
                         hitKind = 'ship';
@@ -16295,7 +16302,7 @@ export class GameSession {
                 if(scatter)start.addScaledVector(dir,.35);
                 const end=this.tmpG.copy(dir).multiplyScalar(gun.speed).add(this.tmpH.fromArray(p.velocity))
                     .sub(this.tmpH.fromArray(ship.velocity)).multiplyScalar(gun.life).add(start);
-                if(segmentShipHullHit(start,end,ship,this.npcHullExtents(ship),.12)!==undefined)return true;
+                if(segmentShipHullHit(start,end,ship,.12)!==undefined)return true;
             }
         }
         return false;
