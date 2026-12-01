@@ -96,7 +96,7 @@ const WRECK_RENDER_DISTANCE_SQ = WRECK_RENDER_DISTANCE * WRECK_RENDER_DISTANCE;
 const MOURNING_ROOT_VISIBILITY_RANGE = WRECK_RENDER_DISTANCE + 6000;
 const MOURNING_ROOT_VISIBILITY_RANGE_SQ = MOURNING_ROOT_VISIBILITY_RANGE * MOURNING_ROOT_VISIBILITY_RANGE;
 const SHADER_WARMUP_TIMEOUT_MS = 8000;
-const preparedPlanetTextures=new Map();
+const planetSurfaceCanvases=new Map();
 let preparingPlanetTextures;
 const planetTextureKey=(seed,base,accent,size,water)=>`${seed}:${base}:${accent}:${size}:${Boolean(water)}`;
 const IOS_RENDER_WIDTH = 640;
@@ -1042,8 +1042,8 @@ export class SpaceRenderer {
     }
     createPixelPanelTexture(seed, base, accent, kind = 'metal', size = 64, water = false) {
         if(kind==='planet'){
-            const key=planetTextureKey(seed,base,accent,size,water),prepared=preparedPlanetTextures.get(key);
-            if(prepared){preparedPlanetTextures.delete(key);return this.configurePixelTexture(prepared);}
+            const key=planetTextureKey(seed,base,accent,size,water),prepared=planetSurfaceCanvases.get(key);
+            if(prepared)return this.configurePixelTexture(new THREE.CanvasTexture(prepared));
         }
         const work=this.buildPixelPanelTexture(seed,base,accent,kind,size,water);let result;
         do result=work.next();while(!result.done);
@@ -7798,20 +7798,20 @@ export class SpaceRenderer {
 }
 
 // Generate the two fixed planet surfaces in short loading-time slices. The
-// next renderer consumes the prepared textures and owns/disposes them normally.
+// two source canvases survive session changes. Each renderer owns its GPU textures.
 export async function preparePlanetSurfaceTextures() {
     const specs=[['vesper-surface',0xa85f36,0xd78a54,false],['azure-surface',0x1e5d8f,0x79c8ea,true]];
-    if(specs.every(([seed,base,accent,water])=>preparedPlanetTextures.has(planetTextureKey(seed,base,accent,1024,water))))return;
+    if(specs.every(([seed,base,accent,water])=>planetSurfaceCanvases.has(planetTextureKey(seed,base,accent,1024,water))))return;
     if(preparingPlanetTextures)return preparingPlanetTextures;
     const task=(async()=>{
         const owner=Object.create(SpaceRenderer.prototype);owner.pixelTextures=new Set();
         for(const [seed,base,accent,water] of specs){
             const key=planetTextureKey(seed,base,accent,1024,water);
-            if(preparedPlanetTextures.has(key))continue;
+            if(planetSurfaceCanvases.has(key))continue;
             const work=owner.buildPixelPanelTexture(seed,base,accent,'planet',1024,water);let deadline=performance.now()+8;
             for(;;){
                 const result=work.next();
-                if(result.done){preparedPlanetTextures.set(key,result.value);break;}
+                if(result.done){planetSurfaceCanvases.set(key,result.value.image);break;}
                 // Use a normal task boundary so the browser can paint the
                 // loading screen between slices, even on Chromium.
                 if(performance.now()>=deadline){await yieldStartup();deadline=performance.now()+8;}
