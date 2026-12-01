@@ -633,6 +633,9 @@ const ensureRouteGrid = (session) => {
     // can never merge a straight line through a 1-cell-wide gap, because the
     // wall cells beside the gap are always inside the check box.
     const grid = { fingerprint, builtAt: now, empty: false, blocked, nx, ny, nz, cell, minX, minY, minZ, obstacles };
+    // Drift rebuilds the marks every 1.5 s. A search epoch owns its entries,
+    // so the work arrays can survive a rebuild with the same cell count.
+    if (cached?.search?.cost.length === blocked.length) grid.search = cached.search;
     session.routeGrid = grid;
     return grid;
 };
@@ -700,9 +703,16 @@ const routeAStar = (grid, sx, sy, sz, gx, gy, gz, shipClearance) => {
     const ggx = minX + (goal[0] + 0.5) * cell;
     const ggy = minY + (goal[1] + 0.5) * cell;
     const ggz = minZ + (goal[2] + 0.5) * cell;
-    const gCost = new Float64Array(total).fill(Infinity);
-    const parent = new Int32Array(total).fill(-1);
-    const closed = new Uint8Array(total);
+    const search = grid.search ??= {
+        cost: new Float64Array(total), priority: new Float64Array(total),
+        parent: new Int32Array(total), stamp: new Int32Array(total), epoch: 0, heap: [],
+    };
+    // A positive stamp is open and its negative is closed. Other epochs
+    // represent unvisited cells regardless of the previous costs or parents.
+    if (search.epoch === 0x7fffffff) { search.stamp.fill(0); search.epoch = 0; }
+    const epoch = ++search.epoch;
+    const {cost:gCost, priority, parent, stamp, heap} = search;
+    stamp[sIdx] = epoch;
     gCost[sIdx] = 0;
     const hOf = (ci) => {
         const cx = ci % nx;
@@ -714,11 +724,13 @@ const routeAStar = (grid, sx, sy, sz, gx, gy, gz, shipClearance) => {
         return Math.sqrt(dx * dx + dy * dy + dz * dz);
     };
     const heapCmp = (a, b) => {
-        const fa = gCost[a] + hOf(a);
-        const fb = gCost[b] + hOf(b);
+        const fa = priority[a];
+        const fb = priority[b];
         return fa !== fb ? fa - fb : a - b;
     };
-    const heap = [sIdx];
+    priority[sIdx] = hOf(sIdx);
+    heap.length = 1;
+    heap[0] = sIdx;
     const heapPush = (v) => {
         heap.push(v);
         let i = heap.length - 1;
@@ -761,9 +773,9 @@ const routeAStar = (grid, sx, sy, sz, gx, gy, gz, shipClearance) => {
     while (heap.length && iterations < ROUTE_ITER_CAP) {
         iterations += 1;
         const cur = heapPop();
-        if (closed[cur])
+        if (stamp[cur] === -epoch)
             continue;
-        closed[cur] = 1;
+        stamp[cur] = -epoch;
         if (cur === gIdx) {
             found = true;
             break;
@@ -783,7 +795,7 @@ const routeAStar = (grid, sx, sy, sz, gx, gy, gz, shipClearance) => {
             if (ncy < bandLo || ncy > bandHi)
                 continue;
             const ni = idx(ncx, ncy, ncz);
-            if (closed[ni] || blocked[ni])
+            if (stamp[ni] === -epoch || blocked[ni])
                 continue;
             // No corner cutting: a diagonal step must keep the axis-aligned
             // neighbors of its bounding box free, or the path slices through
@@ -804,7 +816,9 @@ const routeAStar = (grid, sx, sy, sz, gx, gy, gz, shipClearance) => {
                 continue;
             const step = Math.sqrt(ndx * ndx + ndy * ndy + ndz * ndz) * cell * (1 + Math.abs(ndy) * (ROUTE_VERTICAL_PENALTY - 1));
             const ng = gCost[cur] + step;
-            if (ng < gCost[ni]) {
+            if (stamp[ni] !== epoch || ng < gCost[ni]) {
+                stamp[ni] = epoch;
+                priority[ni] = ng + hOf(ni);
                 gCost[ni] = ng;
                 parent[ni] = cur;
                 heapPush(ni);
