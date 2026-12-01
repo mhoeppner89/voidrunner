@@ -54,7 +54,8 @@ export function batchStaticShipPrimitives(model){
     model.traverse(mesh=>{
         if(!mesh.isMesh)return;
         uses.set(mesh.geometry,(uses.get(mesh.geometry)??0)+1);
-        if(!mesh.visible||mesh.material?.transparent||Array.isArray(mesh.material))return;
+        if(!mesh.visible||!mesh.layers.mask||mesh.material?.transparent||Array.isArray(mesh.material))return;
+        for(let node=mesh;node&&node!==model;node=node.parent)if(node.matrixAutoUpdate)return;
         const key=[mesh.material.id,mesh.castShadow,mesh.receiveShadow,mesh.layers.mask,mesh.renderOrder,...mesh.matrixWorld.elements].join('|');
         const group=groups.get(key);
         if(group)group.push(mesh);else groups.set(key,[mesh]);
