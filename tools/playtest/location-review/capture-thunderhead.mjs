@@ -4,7 +4,7 @@ import {existsSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {clouds,cells,cellPosition,setCurtain,strikeRadius,lifts,entry,contacts,reinforcements,canyonRoutes} from '../../../src/game/locations/thunderheadLayout.js';
 
-const dir=resolve('output/thunderhead/art');
+const dir=resolve('output/thunderhead', process.env.VR_CAPTURE_PHASE ?? 'after');
 await mkdir(dir,{recursive:true});
 const checkout=process.cwd();
 const chrome=process.env.VR_CHROME??'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
@@ -66,8 +66,11 @@ async function captureFlightViews(page){
         const {makeCamera}=await import('/tools/playtest/location-review/thunderhead.js');
         window.shot=await makeCamera(s);
     });
-    for(const key of ['orbit','skim','canyon','cloud','strike','updraft','saddle','tunnel']){
-        await page.evaluate(key=>shot(key,key,key==='strike'?.94:0),key);
+    const frames={orbit:['orbit'],skim:['skim'],canyon:['canyon'],cloud:['cloud'],updraft:['updraft'],saddle:['saddle'],tunnel:['tunnel'],
+        crossing:['cloud','exit',.55],warning:['strike','strike',1.85/2.7],strike:['strike','strike',2.014/2.7],
+        restrike:['strike','strike',2.124/2.7],afterimage:['strike','strike',2.36/2.7]};
+    for(const [key,args] of Object.entries(frames)){
+        await page.evaluate(args=>shot(...args),args);
         await page.screenshot({path:resolve(dir,key+'.png')});console.log(key);
     }
     if(errors.length)throw Error(errors.join('\n'));

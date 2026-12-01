@@ -6,6 +6,8 @@ export const views={
     lane:[[-175,65,620],[-410,20,390]],
     arc:[[98,112,1135],[85,65,834]],
     eye:[[115,30,140],[0,2,0]],
+    farLane:[[-610,30,190],[-420,45,395]],
+    farSheet:[[395,125,945],[77,65,834]],
     edge:[[-295,19,480],[-365,14,395]],
     charge:[[170,40,1070],[60,8,808]],
     strike:[[133,96,984],[93,60,833]],
@@ -13,7 +15,7 @@ export const views={
 };
 export const paths={'Approach from outside':['approach','murk'],'Entering the murk':['murk','eye'],
     'Dust lane ambush':['lane','lane'],'Arc discharge':['arc','arc'],'The eye':['eye','eye'],
-    'Ship at the dust edge':['edge','edge'],'Sheet approaching full charge':['charge','charge'],
+    'Ship at the dust edge':['edge','edge'],'Across the dust lane':['lane','farLane'],'Along the ion sheet':['arc','farSheet'],'Sheet approaching full charge':['charge','charge'],
     'Arc impact':['strike','strike'],'Research beacon':['beacon','beacon']};
 export async function makeCamera(session){
     const from=new T.Vector3(),aim=new T.Vector3(),end=new T.Vector3(),origin=new T.Vector3(...center);

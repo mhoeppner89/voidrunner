@@ -2,8 +2,8 @@ import {chromium} from 'playwright';
 import {mkdir} from 'node:fs/promises';
 import {resolve} from 'node:path';
 
-const phase=process.argv[2]??'art',base=process.env.VR_BASE_URL??'http://127.0.0.1:4173/';
-if(!['art','blockout-2'].includes(phase))throw Error('Use art or blockout-2');
+const phase=process.argv[2]??'after',base=process.env.VR_BASE_URL??'http://127.0.0.1:4173/';
+if(!['before','after','art','blockout-2'].includes(phase))throw Error('Unknown capture phase');
 const directory=resolve('output/veil',phase);
 await mkdir(directory,{recursive:true});
 const browser=await chromium.launch({executablePath:process.env.VR_CHROME??'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
@@ -24,13 +24,14 @@ try {
         const {makeCamera}=await import('/tools/playtest/location-review/veil.js');
         window.drawVeil=await makeCamera(s);
     });
-    for(const [key,t] of Object.entries({approach:0,murk:0,lane:.85,arc:.88,eye:0,edge:.85,charge:.96,strike:.87,beacon:.47})){
+    for(const [key,t] of Object.entries({approach:0,murk:0,lane:.85,arc:.88,eye:0,edge:.85,charge:.96,strike:.87,beacon:.47,crossing:.57,warning:.78,along:.64})){
         // Preserve the five already reviewed prototype images.
         if(phase==='blockout-2' && !['edge','charge','strike','beacon'].includes(key))continue;
         await page.evaluate(async([key,t])=>{
             const r=__VOID_PRIVATEER__.getRuntime().renderer;
-            window.drawVeil(key,key,t);await r.veil?.userData.ready;
-            await Promise.all(r.glbShipLoading.values());window.drawVeil(key,key,t);
+            const path=key==='crossing'?['lane','farLane']:key==='along'?['arc','farSheet']:key==='warning'?['strike','strike']:[key,key];
+            window.drawVeil(...path,t);await r.veil?.userData.ready;
+            await Promise.all(r.glbShipLoading.values());window.drawVeil(...path,t);
         },[key,t]);
         await page.screenshot({path:directory+'/'+key+'.png',timeout:180000});
     }

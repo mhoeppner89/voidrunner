@@ -12,7 +12,7 @@ export function createVeil(phone){
     const light=new T.PointLight(0xffbf79,8,95,2);
     root.add(light);
     root.traverse(node=>{node.raycast=()=>{};});
-    root.userData.beacon=beacon.root;root.userData.ready=gas.ready;
+    root.userData.beacon=beacon.root;root.userData.ready=Promise.all([gas.ready,curtains.ready]);
     const eye=new T.Vector3(),point=new T.Vector3(),origin=new T.Vector3(...center);
     const fogColor=new T.Color(0x24323e),base=new T.Color();
     root.userData.update=(cam,time,fog,style,states)=>{
@@ -22,7 +22,7 @@ export function createVeil(phone){
         fog.density=style.density+density*.00168;
         root.visible=r<35000;
         if(!root.visible)return;
-        const blink=beacon.blink(time),strength=curtains(time,states,eye,point);
+        const blink=beacon.blink(time),strength=curtains.update(time,states,eye,point);
         gas.update(eye,r,blink,point,strength);
         if(strength>.002){
             light.color.setHex(0x90d8ff);light.position.copy(point);light.position.y+=9;

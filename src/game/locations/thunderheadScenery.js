@@ -2,172 +2,193 @@ import * as T from 'three';
 import {createFlightEffectMaterial} from '../flightDepth.js';
 import {loadLocationPaint} from './locationPaint.js';
 import {seededRandom} from '../random.js';
-import {clouds,cells,lifts,strikeRadius} from './thunderheadLayout.js';
+import {clouds,cells,lifts} from './thunderheadLayout.js';
+import {createStormEffects} from './thunderheadStorm.js';
 
-// Lighting, turbulence and precipitation are baked. The cloud batch samples
-// one colour/opacity stamp regardless of the number of overlapping banks.
+function primer(atlas){
+    const c=document.createElement('canvas');c.width=c.height=64;
+    const g=c.getContext('2d');
+    if(!atlas){g.fillStyle='#be9d97';g.fillRect(0,0,64,64);return c;}
+    for(let i=0;i<4;i++){
+        const x=i%2*32,y=(i>>1)*32,fill=g.createRadialGradient(x+19,y+13,1,x+16,y+16,16);
+        fill.addColorStop(0,'#ffdea9');fill.addColorStop(.58,'#997c84');fill.addColorStop(1,'#4c435600');
+        g.fillStyle=fill;g.fillRect(x,y,32,32);
+    }
+    return c;
+}
+
 export function createThunderhead(group,phone,sunPosition){
-    const rng=seededRandom('Bellows upper atmosphere');
-    // The local deck also flies offline before its optional paint has cached.
-    const fallback=document.createElement('canvas');
-    fallback.width=fallback.height=32;
-    const brush=fallback.getContext('2d');
-    const edge=brush.createRadialGradient(14,12,2,16,16,16);
-    edge.addColorStop(0,'#e1ba91');edge.addColorStop(.72,'#987e89');edge.addColorStop(1,'#65546c00');
-    brush.fillStyle=edge;brush.fillRect(0,0,32,32);
-    const base=document.createElement('canvas');base.width=base.height=1;
-    const fill=base.getContext('2d');fill.fillStyle='#be9d97';fill.fillRect(0,0,1,1);
-    const geo=new T.PlaneGeometry(1,1),centres=[],corners=[],uv=[],indices=[];
-    function puff(x,y,z,w,h){
-        const i=centres.length/3;
-        for(let k=0;k<4;k++){
-            centres.push(x,y,z);corners.push(geo.attributes.position.getX(k)*w,geo.attributes.position.getY(k)*h);
-            uv.push(geo.attributes.uv.getX(k),geo.attributes.uv.getY(k));
+    const rng=seededRandom('Bellows convection');
+    const sun=new T.Vector3(...sunPosition).sub(group.position);
+    sun.y=0;sun.normalize();sun.y=.17;sun.normalize();
+    const centres=[],offsets=[],uv=[],styles=[],indices=[],cards=[];
+    // Conservative eight-sided outlines of the four baked alpha masks avoid
+    // shading their empty borders when a large bank fills the windshield.
+    const outlines=[
+        [[.95,.58],[.63,.91],[.32,.91],[.05,.64],[.05,.38],[.30,.13],[.70,.13],[.95,.38]],
+        [[.95,.53],[.67,.81],[.37,.81],[.07,.51],[.07,.39],[.27,.20],[.73,.20],[.95,.43]],
+        [[.99,.59],[.83,.75],[.17,.75],[.05,.63],[.05,.20],[.27,0],[.90,0],[.99,.08]],
+        [[.89,.48],[.77,.61],[.21,.61],[.05,.44],[.05,.35],[.18,.23],[.77,.23],[.89,.35]],
+    ];
+    const fan=[0,1,2,0,2,3,0,3,4,0,4,5,0,5,6,0,6,7];
+    function puff(x,y,z,w,h,kind,strength,cell=-1){
+        const id=cards.length,n=id*8;
+        cards.push({x,y,z,cell,id,distance:0});
+        for(const [u,v] of outlines[kind]){
+            centres.push(x,y,z);offsets.push((u-.5)*w,(v-.5)*h);
+            uv.push(u,v);styles.push(kind,strength,cell);
         }
-        indices.push(i,i+2,i+1,i+2,i+3,i+1);
+        for(const k of fan)indices.push(n+k);
+    }
+    for(let i=0;i<30;i++){
+        const a=i*2.39996,r=3300+rng()*4400;
+        puff(Math.cos(a)*r,-120+rng()*240,Math.sin(a)*r,1900+rng()*2200,750+rng()*1650,i%3,.9);
     }
     for(const [x,y,z,rx,ry,rz] of clouds){
-        puff(x,y-ry*.25,z,rx*2.62,ry*2.62);
-        for(let i=0;i<(phone?4:6);i++){
-            const a=i*2.4,top=i%3!==0,size=.55+rng()*.22;
-            puff(x+rx*Math.cos(a)*(top?.62:.35),y+ry*(top?.45+rng()*.2:-.44),
-                z+rz*Math.sin(a)*.48,rx*(top?2.45:1.75)*size,ry*(top?1.12:1.62)*size);
+        puff(x,y-ry*.25,z,rx*2.9,ry*2.25,1,1);
+        for(let i=0;i<(phone?3:4);i++){
+            const a=i*2.4+rng(),w=.66+rng()*.36;
+            puff(x+rx*Math.cos(a)*.56,y+ry*(.23+rng()*.24),z+rz*Math.sin(a)*.55,rx*1.85*w,ry*2.15*w,i%2,1);
+        }
+        // Thin fragments below the shelf sit at flight height. Their changing
+        // angular velocity during a pass gives a scale to the larger towers.
+        for(let i=0;i<5;i++){
+            const a=rng()*6.28;
+            puff(x+rx*Math.cos(a)*rng(),y+ry*(rng()-.48),z+rz*Math.sin(a)*rng(),80+rng()*170,35+rng()*78,3,.68);
         }
     }
-    // A lower, distant second bank closes the skyline between the playable towers.
-    for(let i=0;i<(phone?18:26);i++){
-        const a=i*2.4,r=3200+rng()*2100;
-        puff(Math.cos(a)*r,-330+rng()*130,Math.sin(a)*r,1200+rng()*1350,400+rng()*470);
+    for(const [x,y,z,r] of lifts)for(let i=0;i<8;i++){
+        const a=i*1.9;
+        puff(x+r*.86*Math.cos(a),y-205+i*75,z+r*.86*Math.sin(a),130,58,3,.62);
     }
-    geo.dispose();
-    const batch=new T.BufferGeometry();
-    batch.setAttribute('position',new T.Float32BufferAttribute(centres,3));
-    batch.setAttribute('offset',new T.Float32BufferAttribute(corners,2));
-    batch.setAttribute('uv',new T.Float32BufferAttribute(uv,2));batch.setIndex(indices);
-    const material=createFlightEffectMaterial({transparent:true,depthWrite:false,uniforms:{
-        stamp:{value:null},cells:{value:cells.map(()=>new T.Vector4())},
-    },vertexShader:`attribute vec2 offset; varying vec2 vUV; varying float light,fade;
-        uniform vec4 cells[3];
-        void main(){vUV=uv;vec4 p=modelViewMatrix*vec4(position,1.);
-        light=0.;for(int i=0;i<3;i++){light+=cells[i].w*max(0.,1.-distance(cells[i].xyz,position)/620.);}
-        fade=smoothstep(0.,120.,-p.z);
-        p.xy+=offset;gl_Position=projectionMatrix*p;}`,
-    fragmentShader:`uniform sampler2D stamp;varying vec2 vUV;varying float light,fade;
-        void main(){vec4 c=texture2D(stamp,vUV);if(c.a<.025)discard;
-        gl_FragColor=vec4(c.rgb+light*vec3(.62,.54,.87),c.a*fade);
-        #include <colorspace_fragment>
+    for(let i=0;i<cells.length;i++)puff(0,0,0,cells[i][2]*2.05,740,2,.91,i);
+    const geo=new T.BufferGeometry();
+    for(const [key,data,size] of [['position',centres,3],['offset',offsets,2],['uv',uv,2],['style',styles,3]])
+        geo.setAttribute(key,new T.Float32BufferAttribute(data,size));
+    geo.setIndex(indices);geo.index.setUsage(T.DynamicDrawUsage);
+    const lights=cells.map(()=>new T.Vector4()),rain=cells.map(()=>new T.Vector3());
+    const mat=createFlightEffectMaterial({transparent:true,depthWrite:false,uniforms:{
+        stamp:{value:null},lights:{value:lights},rain:{value:rain},sun:{value:sun},time:{value:0},inside:{value:0}},
+        vertexShader:`attribute vec2 offset;attribute vec3 style;
+        uniform vec4 lights[3];uniform vec3 rain[3],sun;uniform float time,inside;
+        varying vec2 tex;varying vec4 tint;varying float fog;
+        void main(){vec3 c=position;float str=style.y;int cell=int(style.z);
+            if(cell>=0){c=rain[cell];str*=step(-5000.,c.y);}
+            if(style.x>2.5){c.x+=12.*sin(.23*time+c.y);c.y+=7.*sin(.37*time+c.z);}
+            vec4 p=modelViewMatrix*vec4(c,1.);
+            float illumination=0.;for(int i=0;i<3;i++){illumination+=lights[i].w*max(0.,1.-distance(lights[i].xyz,c)/800.);}
+            vec3 sunlight=mat3(viewMatrix)*sun;
+            tex=(vec2(mod(style.x,2.),1.-floor(style.x*.5))+vec2(uv.x,uv.y))*.5;
+            float depth=-p.z;
+            fog=smoothstep(600.,9000.,depth)*.69;
+            float face=.74+.16*sunlight.z+.23*sunlight.x*(uv.x-.5);
+            if(cell>=0)face*=.40+.40*smoothstep(.43,.88,uv.y);
+            tint=vec4(vec3(face*(1.-inside*.22))+illumination*vec3(.85,.70,1.5),
+                str*smoothstep(4.,style.x>2.5?38.:125.,depth));
+            p.xy+=offset;gl_Position=projectionMatrix*p;}`,
+        fragmentShader:`uniform sampler2D stamp;varying vec2 tex;varying vec4 tint;varying float fog;
+        void main(){vec4 c=texture2D(stamp,tex);if(c.a<.012)discard;
+            gl_FragColor=vec4(mix(c.rgb*tint.rgb,vec3(.46,.29,.26),fog),c.a*tint.a);
+            #include <colorspace_fragment>
         }`});
-    const bank=new T.Mesh(batch,material);bank.frustumCulled=false;bank.raycast=()=>{};group.add(bank);
-    const floor=new T.PlaneGeometry(17500,17500,phone?40:64,phone?40:64);
-    floor.rotateX(-Math.PI/2);
-    const colors=[],color=new T.Color(),shade=new T.Color(0xa093a8),crest=new T.Color(0xffedcd);
-    for(let k=0;k<floor.attributes.position.count;k++){
-        const x=floor.attributes.position.getX(k),z=floor.attributes.position.getZ(k);
-        const drift=Math.sin(x*.0014+z*.0005)*.8+Math.sin(x*.0035-z*.001)*.32;
-        const band=.5+.5*Math.sin(z*.0042+drift*2.35);
-        const ripple=Math.cos(z*.009+drift+x*.0012);
-        floor.attributes.position.setY(k,-330-(x*x+z*z)/45200+65*band+24*ripple);
-        color.copy(shade).lerp(crest,band*.62+ripple*.08+.14);colors.push(color.r,color.g,color.b);
+    const bank=new T.Mesh(geo,mat);bank.frustumCulled=false;group.add(bank);
+    const floor=new T.PlaneGeometry(23000,23000,phone?36:64,phone?36:64);floor.rotateX(-Math.PI/2);
+    const colors=[],haze=new T.Color(0xd0a899),key=new T.Color();
+    for(let i=0;i<floor.attributes.position.count;i++){
+        const x=floor.attributes.position.getX(i),z=floor.attributes.position.getZ(i),r=Math.hypot(x,z);
+        const wave=Math.sin(z*.0037+1.6*Math.sin(x*.0014))*.62+Math.sin(z*.006-x*.002)*.38;
+        floor.attributes.position.setY(i,-345-r*r/62000+65*wave);
+        key.setRGB(.75+wave*.10,.69+wave*.09,.75+wave*.06).lerp(haze,T.MathUtils.smoothstep(r,1500,10500));
+        colors.push(key.r,key.g,key.b);
     }
     floor.setAttribute('color',new T.Float32BufferAttribute(colors,3));
-    const deck=new T.Mesh(floor,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}));
-    deck.raycast=()=>{};group.add(deck);
-    // Warm haze toward the horizon, thinning above the cloud tops.
-    const sky=new T.Mesh(new T.SphereGeometry(13000,28,16),createFlightEffectMaterial({
-        side:T.BackSide,transparent:true,depthWrite:false,uniforms:{inside:{value:0},sunDir:{value:new T.Vector3(...sunPosition).sub(group.position).normalize()}},
-        vertexShader:'varying vec3 dir;void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-        fragmentShader:`varying vec3 dir;uniform float inside;uniform vec3 sunDir;
-        void main(){vec3 n=normalize(dir);float horizon=exp(-4.*abs(n.y+.02));float sun=max(0.,dot(n,sunDir));
-        vec3 col=mix(vec3(.14,.16,.29),vec3(.69,.46,.32),horizon)+vec3(.74,.50,.23)*pow(sun,60.);
-        col+=vec3(.95,.83,.62)*smoothstep(.9982,.9988,sun);
-        gl_FragColor=vec4(mix(col,vec3(.3,.27,.33),inside),min(.98,.64+horizon*.30+inside*.3));
-        #include <colorspace_fragment>
+    const deck=new T.Mesh(floor,new T.MeshBasicMaterial({vertexColors:true,fog:false,transparent:true,depthWrite:false,side:T.DoubleSide}));
+    deck.material.forceSinglePass=true;
+    deck.renderOrder=-3;
+    deck.material.onBeforeCompile=shader=>{
+        shader.vertexShader='varying float deckDistance;\n'+shader.vertexShader.replace('#include <project_vertex>',
+            '#include <project_vertex>\n deckDistance=length(mvPosition.xyz);');
+        shader.fragmentShader='varying float deckDistance;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',
+            'diffuseColor.a*=1.-smoothstep(6400.,10800.,deckDistance); outgoingLight=mix(outgoingLight,vec3(.49,.31,.27),smoothstep(2200.,9400.,deckDistance)*.98);\n #include <opaque_fragment>');
+    };
+    group.add(deck);
+    const sky=new T.Mesh(new T.SphereGeometry(16000,36,22),createFlightEffectMaterial({
+        side:T.BackSide,depthWrite:true,uniforms:{sun:{value:sun},alt:{value:0}},
+        vertexShader:`varying vec3 dir,skyColor;uniform vec3 sun;uniform float alt;
+        void main(){dir=normalize(position);float h=exp(-3.2*abs(dir.y+.05));float s=max(0.,dot(dir,sun));
+            skyColor=mix(vec3(.066,.103,.19)*(1.-alt*.47),vec3(.51,.32,.28),h)
+                +vec3(.80,.41,.13)*pow(s,9.)+vec3(1.,.72,.39)*pow(s,140.);
+            gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+        fragmentShader:`varying vec3 dir,skyColor;uniform vec3 sun;
+        void main(){float disc=smoothstep(.9989,.9995,dot(normalize(dir),sun));
+            gl_FragColor=vec4(skyColor+vec3(3.,2.8,2.1)*disc,1.);
+            #include <colorspace_fragment>
         }`}));
-    sky.renderOrder=-5;sky.raycast=()=>{};group.add(sky);
-    const veil=new T.Mesh(new T.PlaneGeometry(2,2),createFlightEffectMaterial({
-        transparent:true,depthTest:false,depthWrite:false,uniforms:{alpha:{value:0},charge:{value:0}},
-        vertexShader:'varying vec2 border;void main(){border=position.xy;gl_Position=vec4(position.xy,0.,1.);}',
-        fragmentShader:`varying vec2 border;uniform float alpha,charge;
-            void main(){float glow=charge*smoothstep(.15,1.3,length(border));
-            gl_FragColor=vec4(mix(vec3(.54,.51,.58),vec3(.85,.70,1.),glow),max(alpha,glow*.52));}`,
+    sky.renderOrder=-5;group.add(sky);
+    const flash=new T.Mesh(new T.PlaneGeometry(2,2),createFlightEffectMaterial({
+        transparent:true,depthTest:false,depthWrite:false,uniforms:{amount:{value:0}},
+        vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',
+        fragmentShader:'uniform float amount;void main(){gl_FragColor=vec4(.91,.82,1.,amount);}'
     }));
-    veil.frustumCulled=false;veil.raycast=()=>{};veil.renderOrder=12;veil.visible=false;group.add(veil);
-    const streamPositions=[];
-    for(const [x,,z,r] of lifts)for(let k=0;k<(phone?4:7);k++)for(let j=0;j<20;j++){
-        for(let end=0;end<2;end++){
-            const h=(j+end)/20,a=h*4+k*2.4;
-            streamPositions.push(x+r*.76*Math.cos(a),-260+h*695,z+r*.76*Math.sin(a));
-        }
-    }
-    const lines=new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(streamPositions,3));
-    const drafts=new T.LineSegments(lines,new T.LineBasicMaterial({color:0xbce7df,transparent:true,opacity:.24,depthWrite:false}));
-    group.add(drafts);
-    const pts=[[12,345,0],[-45,210,-6],[2,156,3],[-38,74,0],[12,98,4],[-12,0,0],[36,-130,15]];
-    const boltGeo=new T.BufferGeometry().setFromPoints(pts.map(p=>new T.Vector3(...p)));
-    const bolts=[],warnings=[],anvils=[];
-    for(const shape of cells){
-        const bolt=new T.Line(boltGeo,new T.LineBasicMaterial({color:0xfff0cf}));
-        const warning=new T.Sprite(new T.SpriteMaterial({color:0xdfb2ff,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));
-        const anvil=new T.Sprite(new T.SpriteMaterial({color:0xffffff,opacity:.95,transparent:true,depthWrite:false}));
-        anvil.scale.set(shape[2]*1.05,725,1);
-        bolt.visible=warning.visible=false;
-        for(const mesh of [bolt,warning,anvil])mesh.raycast=()=>{};
-        group.add(bolt,warning,anvil);bolts.push(bolt);warnings.push(warning);anvils.push(anvil);
-    }
+    flash.frustumCulled=false;flash.visible=false;group.add(flash);
+    flash.renderOrder=4;
+    const storm=createStormEffects(group,rng,cells);
+    for(const mesh of [deck,sky,flash,bank])mesh.raycast=()=>{};
     const paintReady=Promise.all([
-        loadLocationPaint(material,new URL('../../../assets/textures/locations/thunderhead-cloud.webp',import.meta.url),fallback,map=>{
-            material.uniforms.stamp.value=map;
-            for(const warning of warnings)warning.material.map=map;
-        }),
-        loadLocationPaint(material,new URL('../../../assets/textures/locations/thunderhead-cell.webp',import.meta.url),fallback,map=>{
-            for(const anvil of anvils)anvil.material.map=map;
-        }),
-        loadLocationPaint(deck.material,new URL('../../../assets/textures/locations/thunderhead-sea.webp',import.meta.url),base,map=>{
-            map.wrapS=map.wrapT=T.RepeatWrapping;map.repeat.set(16,16);
-            deck.material.map=map;
+        loadLocationPaint(mat,new URL('../../../assets/textures/locations/thunderhead-atlas.webp',import.meta.url),primer(true),map=>{mat.uniforms.stamp.value=map;}),
+        loadLocationPaint(deck.material,new URL('../../../assets/textures/locations/thunderhead-sea.webp',import.meta.url),primer(false),map=>{
+            map.wrapS=map.wrapT=T.RepeatWrapping;map.repeat.set(9,9);deck.material.map=map;
         }),
     ]).then(results=>results.every(Boolean));
-    const eye=new T.Vector3();
+    // Bellows' surface and its scattering shell are replaced by the local
+    // deck inside the sky dome. Drawing the distant globe into opaque depth
+    // would ink its limb across the near clouds in the pixel resolve.
+    let planet,submerged=false;
+    function setLocalSky(active){
+        planet??=group.parent?.getObjectByName('generic-location-torchline:bellows');
+        if(!planet || active===submerged)return;
+        for(const child of planet.children){
+            if(child.geometry?.type==='SphereGeometry' && child.material)child.material.visible=!active;
+        }
+        submerged=active;
+    }
+    geo.addEventListener('dispose',()=>setLocalSky(false));
+    const eye=new T.Vector3(),sortedEye=new T.Vector3(Infinity,0,0);
+    let weather,sortAt=-Infinity;
+    // Insertion sort reuses the previous order and needs no temporary array.
     return {paintReady,updateView(camera){
         eye.copy(camera).sub(group.position);
-        let charge=0;
-        for(let i=0;i<warnings.length;i++){
-            const light=material.uniforms.cells.value[i];
-            if(light.w<=0)continue;
-            const falloff=1-eye.distanceTo(warnings[i].position)/(strikeRadius*1.65);
-            charge=Math.max(charge,falloff*light.w);
-        }
-        veil.material.uniforms.charge.value=charge;
-        veil.visible=charge>0||veil.material.uniforms.alpha.value>.005;
-        const distance=camera.distanceTo(group.position);
-        sky.visible=distance<12000;
-        drafts.visible=distance<6500;
+        const distance=eye.length();
+        sky.visible=distance<12800;
+        setLocalSky(sky.visible);
+        sky.material.uniforms.alt.value=T.MathUtils.smoothstep(eye.y,120,3500);
         bank.visible=distance<32000;
-    },
-    setWeather(weather,density){
         const now=weather?.elapsed??0;
-        for(let i=0;i<cells.length;i++){
-            const cell=weather?.cells[i],bolt=bolts[i],warning=warnings[i],anvil=anvils[i];
-            anvil.visible=!!cell;
-            if(cell){
-                anvil.position.fromArray(cell.centre);
-                anvil.scale.x=cell.centre[3]*3.2;
+        if(bank.visible && (sortedEye.distanceToSquared(eye)>24**2||Math.abs(now-sortAt)>1)){
+            // Sort the batched quads themselves. Sorting their single draw call
+            // lets distant banks paint over the interior during a crossing.
+            for(const card of cards){
+                const p=rain[card.cell];
+                card.distance=(eye.x-(p?.x??card.x))**2+(eye.y-(p?.y??card.y))**2+(eye.z-(p?.z??card.z))**2;
             }
-            const left=cell?cell.due-now:Infinity;
-            const flash=cell && cell.flashUntil>now;
-            anvil.material.color.setRGB(flash ? 1.85 : 1,flash ? 1.65 : 1,flash ? 2.25 : 1);
-            bolt.visible=!!flash;
-            warning.visible=left<=2||!!flash;
-            const uniform=material.uniforms.cells.value[i];
-            uniform.w=0;
-            if(!warning.visible)continue;
-            const power=flash?1.5:1-left*.35;
-            warning.position.fromArray(cell.spot);warning.scale.setScalar(100+power*130);
-            warning.material.opacity=power*(.8+.2*Math.cos(now*22));
-            bolt.position.copy(warning.position);
-            uniform.set(...cell.spot,power);
+            for(let i=1;i<cards.length;i++){
+                const next=cards[i];let j=i;
+                while(j>0 && cards[j-1].distance<next.distance){cards[j]=cards[j-1];j--;}
+                cards[j]=next;
+            }
+            for(let i=0;i<cards.length;i++){
+                const n=cards[i].id*8,j=i*fan.length;
+                for(let k=0;k<fan.length;k++)geo.index.array[j+k]=n+fan[k];
+            }
+            geo.index.needsUpdate=true;sortedEye.copy(eye);sortAt=now;
         }
-        sky.material.uniforms.inside.value=density;veil.visible=density>.01;veil.material.uniforms.alpha.value=density*.58;
-        drafts.position.y=8*Math.sin(now*2.7);
+        const amount=storm(weather,lights,eye,group.position);
+        flash.visible=amount>.003;flash.material.uniforms.amount.value=amount;
+    },setWeather(state,density){
+        weather=state;mat.uniforms.inside.value=density;mat.uniforms.time.value=state?.elapsed??0;
+        for(let i=0;i<rain.length;i++){
+            if(state)rain[i].fromArray(state.cells[i].centre);
+            else rain[i].set(0,-9000,0);
+        }
     }};
 }

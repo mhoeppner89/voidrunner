@@ -82,6 +82,7 @@ function charge(s,cell,shape){
         if(Math.random()<1/++eligible)target=actor;
     }
     if(!target)return false;
+    cell.target=target; // Visual charge follows the hull while the strike point stays fixed.
     const point=target.position;
     for(let i=0;i<3;i++)cell.spot[i]=point[i]-origin[i];
     cell.due=w.elapsed+2;
@@ -100,7 +101,7 @@ export function stepWeather(s,dt){
             if(!s.arena?.observer)strikeShip(s,s.save.player,p);
             for(const ship of s.ships)if(ship.hull>0)strikeShip(s,ship,p);
             s.playWorldSound?.('deck-thunder',1,p[0]+origin[0],p[1]+origin[1],p[2]+origin[2]);
-            cell.due=Infinity;cell.flashUntil=w.elapsed+.32;w.strikes++;
+            cell.target=null;cell.due=Infinity;cell.flashUntil=w.elapsed+.32;w.strikes++;
         }
         if(w.elapsed>=cell.next){
             cell.next=w.elapsed+(charge(s,cell,shape)?6+(++cell.sequence*3+i)%5:.5);
