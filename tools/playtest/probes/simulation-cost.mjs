@@ -1,6 +1,8 @@
 // Fixed 60 Hz simulation, without a renderer or a browser event loop.
 // node --expose-gc --import ./tests/helpers/offline-imports.mjs tools/playtest/probes/simulation-cost.mjs
 // ROOT selects the checkout to measure. STEPS, SEED and SCENES select the panel.
+// Times are ms per fixed step. Estimated JS heap allocation is net heap growth
+// plus memory reclaimed by V8, excluding external typed-array backing stores.
 import {pathToFileURL} from 'node:url';
 import {resolve} from 'node:path';
 import {GCProfiler} from 'node:v8';
@@ -16,6 +18,7 @@ const {seededRandom} = await import(root + '/src/game/random.js');
 
 const seed = Number(process.env.SEED ?? 718);
 const steps = Number(process.env.STEPS ?? 2400);
+if (!Number.isSafeInteger(steps) || steps < 1) throw Error('STEPS must be a positive integer');
 const noop = () => {};
 const methods = names => Object.fromEntries(names.split(' ').map(name => [name, noop]));
 const ui = {...methods('attachSave setTouchSteering setTouchScale showToast pushEvent setWingTactics showArenaRun hideDock hideTitle showHud hideArena hidePause showObjectiveBanner setObjectiveStrip showPilotLine setTutorialHint setWarning pushSensor'), root: {querySelector: noop, querySelectorAll: () => []}};
@@ -81,6 +84,7 @@ function measure(scene) {
     const gc = new GCProfiler();
     gc.start();
     const heapStart = process.memoryUsage().heapUsed;
+    const cpuStart = process.cpuUsage();
     for (let i=0; i<steps; i++) {
         const start = performance.now();
         tick();
@@ -88,12 +92,15 @@ function measure(scene) {
         peakShips = Math.max(peakShips, session.ships.length);
         if (i%60 === 0) hash.update(JSON.stringify(session.ships.map(s => [s.id,s.hull,s.position,s.velocity,s.rotation,s.targetId])));
     }
+    const cpu = process.cpuUsage(cpuStart);
     const heapEnd = process.memoryUsage().heapUsed;
     const records = gc.stop().statistics;
     const reclaimed = records.reduce((sum, event) => sum + event.beforeGC.heapStatistics.usedHeapSize - event.afterGC.heapStatistics.usedHeapSize, 0);
+    if (!peakShips || (arena && save.arenaRun.phase !== 'combat')) throw Error('The measured panel must stay in flight');
     durations.sort();
     console.log(JSON.stringify({scene, seed, steps, peakShips, shots:session.projectileCounter, trace:hash.digest('hex'),
         p50:durations[Math.floor(steps*.5)], p95:durations[Math.floor(steps*.95)], mean:durations.reduce((a,b)=>a+b)/steps,
+        cpuMsPerStep:(cpu.user + cpu.system) / (1000*steps),
         heapBytesPerStep:(heapEnd-heapStart+reclaimed)/steps, collections:records.length}));
 }
 
