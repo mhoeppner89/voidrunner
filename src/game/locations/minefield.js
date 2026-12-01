@@ -1,3 +1,5 @@
+import {createShockRing} from '../impactFx.js';
+import {createHullDebris} from '../explosionFx.js';
 import {Vector3} from 'three';
 import {FIELD, fixtures, mines, driftStart, drifters, lanes} from './minefieldLayout.js';
 import {LOCATIONS} from '../data.js';
@@ -67,7 +69,7 @@ export function createMinefield(s) {
 
 function updateLight(s,m) {
     const c=LOCATIONS[FIELD].position;
-    s.renderer.minefieldArt?.setMine(m.index,m.spent,m.deadline>0,m.x-c[0],m.y-c[1],m.z-c[2]);
+    s.renderer.minefieldArt?.setMine(m.index,m.spent,m.deadline>0,m.x-c[0],m.y-c[1],m.z-c[2],m.deadline);
 }
 // Only the six unmoored mines move. Invalidate the collision grid when a
 // casing crosses a centre or bounding-sphere cell face.
@@ -159,6 +161,11 @@ export function burstMine(s,m,cause,owner='environment',intendedId){
     if(f.saved)f.saved.spent[m.index]=3600*(2+(m.index%7)*.4);
     s.obstacleGridBuiltAt=-Infinity;
     s.renderer.spawnFlakBurst?.(f.point.set(m.x,m.y,m.z));
+    if(s.renderer.minefieldArt && s.renderer.effects){
+        const ring=createShockRing({position:m.position,radius:87,life:.63,thickness:.1,hex:0xffc48d,opacity:.84});
+        const shards=createHullDebris(m.position,1.8);
+        s.renderer.scene.add(ring.object,shards.object);s.renderer.effects.push(ring,shards);
+    }
     s.playWorldSound('ward-mine-burst',1,m.x,m.y,m.z);
     if(!s.arena?.observer)damage(s,m,s.save.player,true,owner);
     for(const ship of s.ships)damage(s,m,ship,false,owner);
@@ -176,6 +183,7 @@ export function burstMine(s,m,cause,owner='environment',intendedId){
 }
 export function tickMinefield(s){
     const f=s.minefield,now=s.save.world.time;
+    if(s.renderer.minefieldArt?.simClock)s.renderer.minefieldArt.simClock.value=now;
     moveLooseMines(s,f,now);
     if(now>=f.scanAt){
         f.scanAt=now+.125;f.stamp++;

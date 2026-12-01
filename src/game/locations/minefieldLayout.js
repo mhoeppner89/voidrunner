@@ -7,8 +7,10 @@ export const lanes=[
 ];
 
 export const mines=[];
+export const moorings=[];
 const knots=[[-60,-18,-29],[12,31,-44],[62,-8,26],[-23,13,48]];
 function cluster(x,y,z,count,angle=0){
+    moorings.push({x,y:y-92,z,first:mines.length,count});
     const c=Math.cos(angle),s=Math.sin(angle);
     for(let i=0;i<count;i++){
         const [dx,dy,dz]=knots[i];
