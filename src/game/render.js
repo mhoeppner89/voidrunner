@@ -497,7 +497,12 @@ export class SpaceRenderer {
         this.locationRoot.matrixAutoUpdate = false;
         this.dynamicRoot.matrixAutoUpdate = false;
         this.locationRoot.name = 'persistent-locations';
-        Object.keys(LOCATIONS).forEach((id) => {
+        // Charted locations use locationRoot. Only field dust, Shardbelt rock
+        // and salvage batches need a separate scene branch for their instance.
+        const fields = new Set(['shardbelt', 'mourning-line']);
+        for (const node of wreckNodes)
+            if (!node.combatLoot && node.instanceId) fields.add(node.instanceId);
+        for (const id of fields) {
             const root = new THREE.Group();
             root.name = `poi-instance-${id}`;
             root.visible = false;
@@ -505,7 +510,7 @@ export class SpaceRenderer {
             skipHiddenWorldMatrices(root);
             this.instanceRoots.set(id, root);
             this.scene.add(root);
-        });
+        }
         this.scene.add(this.camera);
         this.createLighting();
         this.createEnvironmentMap();
