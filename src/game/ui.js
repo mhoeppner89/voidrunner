@@ -248,9 +248,9 @@ const DOCK_ART_BY_LOCATION = Object.freeze({
         bar: './art/locations/v6/mission-shepherd-hd-v1.png',
     }),
     'ash-register-vault': Object.freeze({
-        concourse: './art/locations/v7/concourse-ash-register-hd-clean-v2.png',
-        bar: './art/locations/v7/bar-ash-register-hd-clean-v2.png',
-        market: './art/locations/v7/market-ash-register-hd-clean-v2.png',
+        concourse: './art/locations/simplified/concourse-ash-register-hd-clean-v2.webp',
+        bar: './art/locations/simplified/bar-ash-register-hd-clean-v2.webp',
+        market: './art/locations/simplified/market-ash-register-hd-clean-v2.webp',
     }),
     haven: Object.freeze({
         concourse: './art/locations/simplified/acheron-haven-concourse.webp',
