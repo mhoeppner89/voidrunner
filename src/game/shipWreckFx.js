@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {seededRandom} from './random.js';
+import {hashString,seededRandom} from './random.js';
 import {blastHeft} from './explosionFx.js';
 // Hull diagonal (world units) up to which a break-up stays fighter-violent.
 const WRECK_FIGHTER_LENGTH=36;
@@ -123,7 +123,32 @@ function collect(source){
     }).join(';');
     return{meshes,hardware,bounds,materials,slots,signature,detached,fractureBounds:source.userData.fractureBounds,variant:source.userData.variant};
 }
-function* geometryFor(triangles,origin,planes=[],size=new THREE.Vector3(1,1,1)){
+// A material can be shared or split by a livery. The header must describe
+// the exact draw order for this geometry, transform and material partition.
+const geometryHashes=new WeakMap();
+function geometryHash(geometry){
+    if(geometryHashes.has(geometry))return geometryHashes.get(geometry);
+    let hash=2166136261;
+    for(const attribute of [geometry.attributes.position,geometry.index]){
+        if(!attribute)continue;
+        const array=attribute.array??attribute.data.array;
+        const bytes=new Uint8Array(array.buffer,array.byteOffset,array.byteLength);
+        for(let i=0;i<bytes.length;i++)hash=Math.imul(hash^bytes[i],16777619);
+    }
+    hash=hashString(JSON.stringify(geometry.groups),hash);
+    geometryHashes.set(geometry,hash);
+    return hash;
+}
+export function wreckLayoutKey(data){
+    const bounds=data.fractureBounds;
+    const quantize=n=>Math.round(n*1e5);
+    let hash=hashString(bounds?[...bounds.min.toArray(),...bounds.max.toArray()].map(quantize).join(','):'');
+    for(const [i,{mesh,matrix,component}] of data.meshes.entries())
+        hash=hashString(`${geometryHash(mesh.geometry)};${matrix.elements.map(quantize)};${data.slots[i]};${component??''}|`,hash);
+    return data.variant+'-'+hash.toString(36);
+}
+const newGeometry=()=>new THREE.BufferGeometry();
+function* geometryFor(triangles,origin,planes=[],size=new THREE.Vector3(1,1,1),allocate=newGeometry){
     const length=Math.max(size.x,size.y,size.z),tearScale=Math.min(size.x,size.z)*.004;
     const count=triangles.length*3;
     const positions=new Float32Array(count*3),normals=new Float32Array(count*3),colors=new Float32Array(count*3);
@@ -150,7 +175,7 @@ function* geometryFor(triangles,origin,planes=[],size=new THREE.Vector3(1,1,1)){
         }
         if((++processed&255)===0)yield;
     }
-    const g=new THREE.BufferGeometry();
+    const g=allocate();
     g.setAttribute('position',new THREE.BufferAttribute(positions,3));
     g.setAttribute('normal',new THREE.BufferAttribute(normals,3));
     g.setAttribute('uv',new THREE.BufferAttribute(uvs,2));
@@ -161,7 +186,7 @@ function* geometryFor(triangles,origin,planes=[],size=new THREE.Vector3(1,1,1)){
 }
 // Extruded cut rims and transverse internal frames. Bars are clipped to the
 // actual cross-section, including separated engine nacelles and thin wings.
-function* structureFor(triangles,origin,size){
+function* structureFor(triangles,origin,size,allocate){
     const groups=new Map(),length=Math.max(size.x,size.y,size.z),width=length*.0022,depth=length*.012,positions=[];
     for(const t of triangles)if(t.mat===-1){const key=t.v[0].n.map(x=>Math.round(x*1e5)).join(',');if(!groups.has(key))groups.set(key,[]);groups.get(key).push(t);}
     const add=(p)=>positions.push(p.x-origin.x,p.y-origin.y,p.z-origin.z);
@@ -185,9 +210,9 @@ function* structureFor(triangles,origin,size){
             }
         }
     }
-    if(!positions.length)return null;const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geometry.computeVertexNormals();geometry.computeBoundingSphere();geometry.userData.shared=true;return geometry;
+    if(!positions.length)return null;const geometry=allocate();geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geometry.computeVertexNormals();geometry.computeBoundingSphere();geometry.userData.shared=true;return geometry;
 }
-function* compile(data,owned){
+function* compile(data,owned,allocate){
     const components=new Map(),p=new THREE.Vector3(),n=new THREE.Vector3();
     for(let i=0;i<data.meshes.length;i++){const {mesh,matrix}=data.meshes[i],g=mesh.geometry,a=g.attributes,normal=new THREE.Matrix3().getNormalMatrix(matrix),vertices=[];
         for(let j=0;j<a.position.count;j++){
@@ -234,10 +259,10 @@ function* compile(data,owned){
             const byMaterial=new Map();
             for(const t of tris){if(!byMaterial.has(t.mat))byMaterial.set(t.mat,[]);byMaterial.get(t.mat).push(t);}
             for(const [slot,t]of byMaterial){
-                yield;const geometry=yield* geometryFor(t,origin,planes,size);
+                yield;const geometry=yield* geometryFor(t,origin,planes,size,allocate);
                 owned.add(geometry);parts.push({slot,geometry,component});
             }
-            yield;const structure=yield* structureFor(tris,origin,size);
+            yield;const structure=yield* structureFor(tris,origin,size,allocate);
             if(structure){owned.add(structure);parts.push({slot:-2,geometry:structure,component});}
         }
         sections.push({key,origin,mass:Math.max(epsilon,mass),radius:box.getSize(new THREE.Vector3()).length()*.5,parts});
@@ -257,26 +282,110 @@ function interiorTexture(){
 
 export class ShipWreckFactory {
     cache=new Map();jobs=new Map();geometries=new Set();disposed=false;
-    job(data){if(!this.jobs.has(data.signature))this.jobs.set(data.signature,compile(data,this.geometries));return this.jobs.get(data.signature);}
-    step(key,job){const result=job.next();if(result.done){this.cache.set(key,result.value);this.jobs.delete(key);}return result.done;}
-    prepare(source){
-        if(this.disposed)return;const data=collect(source);if(!data.meshes.length)return;
-        if(!this.cache.has(data.signature)){const job=this.job(data);while(!this.step(data.signature,job)){} }
-        return{template:this.cache.get(data.signature),data};
+    job(data){
+        let job=this.jobs.get(data.signature);
+        if(job)return job;
+        job={data,geometries:[],next:0};
+        const allocate=()=>{
+            let geometry=job.geometries[job.next++];
+            if(!geometry){geometry=newGeometry();job.geometries.push(geometry);}
+            else {
+                // A section may already be displaying its collision surface.
+                // Release those GPU buffers before installing the detailed set.
+                geometry.dispose();geometry.setIndex(null);geometry.deleteAttribute('normal');
+                geometry.boundingSphere=null;geometry.setDrawRange(0,Infinity);
+                delete geometry.userData.awaitingFracture;
+            }
+            return geometry;
+        };
+        job.iterator=compile(data,this.geometries,allocate);
+        this.jobs.set(data.signature,job);
+        return job;
+    }
+    step(key,job){
+        const result=job.iterator.next();
+        if(result.done){this.cache.set(key,result.value);this.jobs.delete(key);}
+        return result.done;
+    }
+    prepare(source,layouts){
+        if(this.disposed)return;
+        const data=collect(source);
+        if(!data.meshes.length)return;
+        let template=this.cache.get(data.signature);
+        if(!template){
+            const job=this.job(data);
+            if(layouts){
+                const header=job.header??layouts[wreckLayoutKey(job.data)];
+                if(header){
+                    if(!job.preview){
+                        // Reserve the same BufferGeometry objects, in the same
+                        // order, that a synchronous first kill would create.
+                        let index=0;
+                        const sections=header.map(([key,origin,mass,radius,entries])=>({
+                            key,origin:new THREE.Vector3(...origin),mass,radius,
+                            parts:entries.map(entry=>{
+                                const slot=Array.isArray(entry)?entry[0]:entry;
+                                const component=Array.isArray(entry)?entry[1]:undefined;
+                                let geometry=job.geometries[index++];
+                                if(!geometry){
+                                    geometry=newGeometry();geometry.userData.shared=true;
+                                    geometry.userData.awaitingFracture=true;
+                                    geometry.setDrawRange(0,0);
+                                    job.geometries.push(geometry);this.geometries.add(geometry);
+                                }
+                                return {slot,component,geometry};
+                            })
+                        }));
+                        job.preview={sections,size:job.data.bounds.getSize(new THREE.Vector3()),materials:job.data.materials};
+                        job.header=header;
+                    }
+                    this.urgent??=new Set();this.urgent.add(data.signature);
+                    this.scheduleSlice();
+                    return {template:job.preview,data};
+                }
+            }
+            while(!this.step(data.signature,job)){}
+            template=this.cache.get(data.signature);
+        }
+        return {template,data};
     }
     schedule(source){
-        if(this.disposed)return;const data=collect(source);if(!data.meshes.length||this.cache.has(data.signature))return;this.job(data);
-        if(this.task!==undefined)return;
-        // Mesh reads, clipping and internal frames yield separately. A large
-        // carrier must not consume its entire preparation cost in one frame.
-        const run=deadline=>{this.task=undefined;if(this.disposed)return;const entry=this.jobs.entries().next().value;if(!entry)return;
-            const until=performance.now()+4;do{if(this.step(...entry))break;}while(performance.now()<until&&(!deadline||deadline.timeRemaining()>1));
-            if(this.jobs.size)this.queue(run);
-        };this.queue(run);
+        if(this.disposed)return;
+        const data=collect(source);
+        if(!data.meshes.length||this.cache.has(data.signature))return;
+        this.job(data);
+        this.scheduleSlice();
     }
-    queue(run){this.task=globalThis.requestIdleCallback?requestIdleCallback(run,{timeout:1500}):setTimeout(run,16);}
-    create(source,ship,externalHardware=[]){
-        const prepared=this.prepare(source);if(!prepared)return null;
+    scheduleSlice(){
+        if(this.task!==undefined){
+            if(!this.urgent?.size||this.urgentTask)return;
+            this.cancelSlice();
+        }
+        this.urgentTask=Boolean(this.urgent?.size);
+        const run=deadline=>{
+            this.task=undefined;
+            if(this.disposed)return;
+            const key=this.urgent?.values().next().value??this.jobs.keys().next().value;
+            const job=this.jobs.get(key);
+            if(job){
+                const until=performance.now()+4;
+                do{if(this.step(key,job))break;}
+                while(performance.now()<until&&(!deadline||deadline.timeRemaining()>1));
+            }
+            if(!this.jobs.has(key))this.urgent?.delete(key);
+            if(this.jobs.size)this.scheduleSlice();
+        };
+        // A pending kill gets a short task after paint even if idle time is
+        // scarce. Ordinary encounter preparation still uses idle callbacks.
+        this.useTimer=this.urgentTask||!globalThis.requestIdleCallback;
+        this.task=this.useTimer?setTimeout(run,this.urgentTask?4:16):requestIdleCallback(run,{timeout:1500});
+    }
+    cancelSlice(){
+        if(this.useTimer)clearTimeout(this.task);else globalThis.cancelIdleCallback?.(this.task);
+        this.task=undefined;
+    }
+    create(source,ship,externalHardware=[],layouts){
+        const prepared=this.prepare(source,layouts);if(!prepared)return null;
         const {template,data}=prepared,root=new THREE.Group();source.getWorldPosition(root.position);source.getWorldQuaternion(root.quaternion);source.getWorldScale(root.scale);
         const random=seededRandom(`${ship.id}:${ship.position.join(':')}:fracture`),materials=new Map(),ownedHardware=new Set();
         // Borrow the live hull atlas; custom effect cleanup owns only these
@@ -331,11 +440,25 @@ export class ShipWreckFactory {
             for(const material of materials.values())material.dispose();
             interior.dispose();structureMaterial.dispose();for(const geometry of ownedHardware)geometry.dispose();
         };
-        const effect={releaseSection(key,origin,scale=1){
+        const effect={releaseSection(key,origin,scale=1,body){
             const i=parts.findIndex(p=>p.key===key);if(i<0)return;
             const [part]=parts.splice(i,1),mesh=new THREE.Group();
             mesh.add(part.group);part.group.scale.setScalar(scale);
             part.group.position.copy(part.origin).multiplyScalar(scale).sub(origin);
+            // On a first kill the physical section appears immediately and
+            // keeps moving with the same body as the detailed hull fills in.
+            const preview=body&&part.group.children.find(child=>child.geometry.userData.awaitingFracture)?.geometry;
+            if(preview&&!preview.attributes.position){
+                const position=new Float32Array(body.meshVerts.length);
+                for(let j=0;j<position.length;j+=3){
+                    position[j]=(body.meshVerts[j]+origin.x)/scale-part.origin.x;
+                    position[j+1]=(body.meshVerts[j+1]+origin.y)/scale-part.origin.y;
+                    position[j+2]=(body.meshVerts[j+2]+origin.z)/scale-part.origin.z;
+                }
+                preview.setAttribute('position',new THREE.BufferAttribute(position,3));
+                preview.setIndex(new THREE.BufferAttribute(body.meshIndices,1));
+                preview.computeVertexNormals();preview.computeBoundingSphere();preview.setDrawRange(0,Infinity);
+            }
             owners++;
             return {mesh,dispose:release};
         },object:root,combatWreck:true,life:180,maxLife:180,sections:parts,update(dt){
@@ -348,8 +471,8 @@ export class ShipWreckFactory {
         }};effect.update(0);return effect;
     }
     dispose(){
-        if(this.disposed)return;this.disposed=true;if(this.task!==undefined){if(globalThis.cancelIdleCallback)cancelIdleCallback(this.task);else clearTimeout(this.task);}
-        for(const job of this.jobs.values())job.return();this.jobs.clear();for(const geometry of this.geometries)geometry.dispose();this.geometries.clear();this.cache.clear();this.texture?.dispose();
+        if(this.disposed)return;this.disposed=true;if(this.task!==undefined)this.cancelSlice();
+        for(const job of this.jobs.values())job.iterator.return();this.urgent?.clear();this.jobs.clear();for(const geometry of this.geometries)geometry.dispose();this.geometries.clear();this.cache.clear();this.texture?.dispose();
     }
 }
 

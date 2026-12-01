@@ -6196,11 +6196,11 @@ export class SpaceRenderer {
             this.syncCapitalParts(source,ship);
             this.wreckFactory??=new ShipWreckFactory();
             const hardware=[...(this.turretMeshes?.values()??[])].filter(mesh=>mesh.visible&&mesh.userData.attachment?.ownerId===ship.id);
-            effect=this.wreckFactory.create(source,ship,hardware);
+            effect=this.wreckFactory.create(source,ship,hardware,this.wreckLayouts);
             if(effect){this.scene.add(effect.object);this.effects.push(effect);}
         }
         for(const body of sections){
-            const visual=effect?.releaseSection(body.key,body.origin,source.userData.baseScale);
+            const visual=effect?.releaseSection(body.key,body.origin,source.userData.baseScale,body);
             // A death can beat the model download. The actual collision surface
             // gives that section a visible hull even on a cold or offline start.
             let mesh=visual?.mesh;
@@ -7411,6 +7411,9 @@ export class SpaceRenderer {
     async prepareActiveScene({timeoutMs = SHADER_WARMUP_TIMEOUT_MS, assetTimeoutMs = 350} = {}) {
         if (this.disposed || this.contextLost)
             return;
+        // A title visit never needs the flight fracture headers. Start this
+        // small request alongside the encounter assets behind the loading veil.
+        const layouts=import('./wreckLayouts.js').then(module=>{this.wreckLayouts=module.wreckLayouts;},()=>{});
         let timeoutId;
         let timedOut = false;
         let combatWarmup;
@@ -7421,7 +7424,7 @@ export class SpaceRenderer {
             // Stations and parked hulls can finish loading after the primitive
             // scene. Include them before compiling, not on the first flyby.
             await Promise.race([
-                Promise.all([nearby, ...(this.stationModelLoads?.values() ?? []), ...(this.glbShipLoading?.values() ?? [])]),
+                Promise.all([layouts,nearby, ...(this.stationModelLoads?.values() ?? []), ...(this.glbShipLoading?.values() ?? [])]),
                 new Promise(resolve => { timeoutId = setTimeout(resolve, assetTimeoutMs); }),
             ]);
             clearTimeout(timeoutId); timeoutId = undefined;
