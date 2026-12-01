@@ -16344,11 +16344,11 @@ export class GameSession {
             this.renderer.setCockpitVisible(false);
             this.renderer.updateObserverCamera(focus, this.observerZoom, dt);
             const alpha = clamp(this.simAccumulator / SIM_STEP, 0, 1);
-            this.renderer.syncShips(this.ships, alpha, this.observerStarted ? this.save.world.time : undefined);
+            this.renderer.syncShips(this.ships, alpha, this.observerStarted ? this.save.world.time : undefined, dt, this.deckWeather);
             this.renderer.syncProjectiles(this.projectiles, this.projStore, alpha);
             this.renderer.syncPickups(this.pickups, this.pickupStore, alpha);
             this.renderDroneFleet??={unitsById:{}};this.renderDroneFleet.unitsById=droneUnits(this);
-            this.renderer.syncDrones?.(this.renderDroneFleet, undefined, alpha);
+            this.renderer.syncDrones?.(this.renderDroneFleet, undefined, alpha, undefined, dt);
             this.renderer.render();
             this.ui.updateObserverView(this.observerViewModel());
             this.renderFrameCount = (this.renderFrameCount ?? 0) + 1;
@@ -16384,13 +16384,13 @@ export class GameSession {
         this.renderer.setSolarFront?.(Number.isFinite(stormLeft) ? clamp((90 - stormLeft) / 90, 0, 1) : 0);
         const arrivalTime = this.deploymentActive() || (this.arena?.run && this.save.arenaRun?.countdown > 0)
             ? undefined : this.save.world.time;
-        this.renderer.syncShips(this.ships, alpha, arrivalTime);
+        this.renderer.syncShips(this.ships, alpha, arrivalTime, dt, this.deckWeather);
         this.renderer.syncDistressBeacons?.(this.distressBeaconView());
         this.renderer.syncDistressPocket?.(this.distressPocketView());
         this.renderer.syncProjectiles(this.projectiles, this.projStore, alpha);
         this.renderer.syncPickups(this.pickups, this.pickupStore, alpha);
         this.renderDroneFleet??={unitsById:{}};this.renderDroneFleet.unitsById=droneUnits(this);
-        this.renderer.syncDrones?.(this.renderDroneFleet, this.miningDroneContext, alpha, this.save.player);
+        this.renderer.syncDrones?.(this.renderDroneFleet, this.miningDroneContext, alpha, this.save.player, dt);
         this.renderer.render();
         this.renderFrameCount = (this.renderFrameCount ?? 0) + 1;
         if(this.combatSightBlocked())this.hitTickUntil=0;

@@ -2514,3 +2514,5 @@ Thunderhead Deck prototype (requested for location review)
 Arena site art, 0.8.2qz block-out comparison. Thunderhead Deck uses baked cloud lighting, sheared rain under the storm cells and a seamless cloud deck. Billboard colours follow the existing strike clock. The collision cores and sensor geometry still use their original coordinates. The review pairs the approved storm ridge with the art pass.
 Twinlift retains its authored obstacles and crane travel. The static berth and each moving bridge share a painted batch. The review compares the approved galleries with the navy plating, riveted steelwork and sodium shafts.
 Wardline's mine casing, contact horns, tether and pulsing lens now share one indexed instance draw. Drift, spending and warning rates still follow the simulation. The same close-up is available in both review sets.
+
+Ship visibility. Arena and career now hand retiring hulls to the renderer. Cloud and dust coverage, ship and drone model delivery, and cockpit-proximity changes use continuous transitions. Fixed-step targeting and sensor logic remain in the simulation.
