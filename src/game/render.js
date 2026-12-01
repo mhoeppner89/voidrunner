@@ -4092,7 +4092,7 @@ export class SpaceRenderer {
             if (replacement) {
                 mesh.position.copy(replacement.position);
                 mesh.quaternion.copy(replacement.quaternion);
-            } else if (jump) mesh.translateZ(-360 * (ship?.capitalClass ? 2 : 1) * dt * t);
+            }
             setCoverage(mesh, initial * (1 - t));
         }});
     }
@@ -4189,6 +4189,8 @@ export class SpaceRenderer {
             if (first) data.entryCoverage = 0;
             data.entryCoverage = approachCoverage(data.entryCoverage ?? 1, 1, dt / (data.jumpReveal ? .38 : 1.1));
             if (data.jumpReveal) {
+                data.jumpReveal.object.position.copy(mesh.position);
+                data.jumpReveal.object.quaternion.copy(mesh.quaternion);
                 mesh.translateZ(data.jumpReveal.offset);
                 if (data.jumpReveal.done) data.jumpReveal = undefined;
             }
@@ -6599,8 +6601,9 @@ export class SpaceRenderer {
         const size = ship.capitalClass ? 3.2 : 1;
         const motion = this.reducedHyperdriveMotion ? .2 : 1;
         const life = .65;
-        const reveal = { done: false, offset: 0 };
+        const reveal = { object, done: false, offset: 0 };
         let age = 0;
+        const direction = departure ? new THREE.Vector3(0,0,1).applyQuaternion(mesh.quaternion) : null;
         const update = (dt) => {
             age += dt;
             const phase = Math.min(1, age / .52);
@@ -6609,20 +6612,21 @@ export class SpaceRenderer {
             const fade = Math.max(0, 1 - Math.max(0, age - .14) / (life - .14));
             const offset = (departure ? -100 : 125) * size * inbound ** DEPLOYMENT_EASE * motion;
             reveal.offset = offset;
+            if(departure)mesh.position.copy(object.position).addScaledVector(direction,offset);
             const length = 160 * size * fade * motion;
             trail.position.z = offset + length * .5;
             trail.scale.set(5 * size * fade, 5 * size * fade, length);
             trailPaint.opacity = fade * (.44 + .3 * inbound) * (motion < 1 ? .5 : 1);
             flash.position.z = offset;
             flash.scale.setScalar((11 + 29 * (1 - inbound)) * size);
-            flashPaint.opacity = fade * fade * (.3 + .48 * (1 - inbound)) * (motion < 1 ? .55 : 1);
+            const pulse = departure ? Math.max(0,1-Math.abs(age-.45)/.2) : Math.max(0,1-age/.12);
+            flashPaint.opacity = Math.min(1,fade * fade * (.3 + .48 * (1 - inbound)) + pulse*.65)
+                * (motion < 1 ? .55 : 1);
         };
         update(0);
-        this.activeShipArrivals = (this.activeShipArrivals ?? 0) + 1;
         this.effects.push({ object, life, maxLife: life, update, dispose: () => {
             reveal.done = true;
             reveal.offset = 0;
-            this.activeShipArrivals--;
             geometry.dispose();
             trailPaint.dispose();
             flashPaint.dispose();
