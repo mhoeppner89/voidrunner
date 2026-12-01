@@ -186,9 +186,9 @@ export const segmentMeshHit = (start, end, obstacle, anyHit = false, stats) => {
     if (Number.isFinite(obstacle.minReach) && ocx * ocx + ocy * ocy + ocz * ocz <= obstacle.minReach * obstacle.minReach)
         return undefined;
     // A nearest-distance ray is independent of face order. Reuse the hull
-    // contact index on field surfaces: its leaves are grouped by location,
+    // contact index on wreck surfaces: its leaves are grouped by location,
     // including across the interleaved authored faces of a torn wreck.
-    const spatial = !anyHit && obstacle.surfaceOnly && indices.length > LEAF_TRIANGLES * 3
+    const spatial = !anyHit && obstacle.shape === 'wreck-mesh' && obstacle.surfaceOnly && indices.length > LEAF_TRIANGLES * 3
         ? prepareSurfaceMeshIndex(mesh, indices) : undefined;
     return localMeshHit(mesh, indices, sx, sy, sz, dx, dy, dz, anyHit, stats, spatial);
 };

@@ -96,6 +96,16 @@ test('inside-envelope exclusion and nearest-hit/any-hit semantics remain separat
     const a = { x: 0, y: 0, z: 10 }, b = { x: 0, y: 0, z: -10 };
     assert.equal(segmentMeshHit(a, b, o), .25);
     assert.equal(segmentMeshHit(a, b, o, true), .75, 'boolean caller may stop on an earlier authored triangle');
+
+    // The packed spatial order starts with the more negative Z faces. Both
+    // queries still return their respective authored results after a rebuild.
+    o.shape = 'wreck-mesh'; o.surfaceOnly = true;
+    assert.equal(segmentMeshHit(a, b, o), .25);
+    assert.equal(segmentMeshHit(a, b, o, true), .75);
+    for (let i=2; i<o.meshVerts.length; i+=3) o.meshVerts[i] += 2.5;
+    invalidateMeshQueryCache(o.meshVerts);
+    assert.equal(segmentMeshHit(a, b, o), .125);
+    assert.equal(segmentMeshHit(a, b, o, true), .625);
 });
 
 function gridSession(obstacles) {
