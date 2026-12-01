@@ -166,7 +166,7 @@ export const GLB_SHIP_CONFIG = {
     speedster: {"file":"speedster.glb","preload":false,"yaw":-1.5707963267948966,"scale":5.5,"preserveColor":true,"enginePorts":[[1.0001183,0.03203719975870786,-0.2366122063879456],[1.0001183,-0.1416319903051757,-0.2366122063879456],[1.0001183,0.03203719975870786,0.2366060063879455],[1.0001183,-0.1416319903051757,0.2366060063879455]],"baseScale":1},
     legionary: {"file":"legionary.glb","preload":false,"yaw":3.141592653589793,"scale":6.2,"preserveColor":true,"enginePorts":[[-0.22998502814076316,0.09499940654455041,-0.9942740614435436],[0.23022086814076315,0.09499940654455041,-0.9942740614435436]],"baseScale":1},
     andromeda: {"file":"andromeda.glb","preload":false,"yaw":3.141592653589793,"scale":7.8,"preserveColor":true,"enginePorts":[[-0.737764712970642,0.17231140209561419,-1.0000058],[-0.39315525525100903,0.1924181090281994,-1.0000058],[0.3945235052510089,0.1924181090281994,-1.0000058],[0.7391329629706419,0.17231140209561419,-1.0000058]],"baseScale":1.02},
-    torsas: {"file":"torsas.glb","preload":false,"yaw":3.141592653589793,"scale":8,"preserveColor":true,"enginePorts":[[-0.15821532570958222,0.15638847918536986,-0.5108093776],[-0.26014211857273023,0.0025420379585170405,-0.9997417],[0.15755787570958213,0.15638847918536986,-0.5108093776],[0.2594846685727301,0.0025420379585170405,-0.9997417]],"baseScale":1},
+    torsas: {"file":"torsas.glb","largeAtlas":true,"preload":false,"yaw":3.141592653589793,"scale":8,"preserveColor":true,"enginePorts":[[-0.15821532570958222,0.15638847918536986,-0.5108093776],[-0.26014211857273023,0.0025420379585170405,-0.9997417],[0.15755787570958213,0.15638847918536986,-0.5108093776],[0.2594846685727301,0.0025420379585170405,-0.9997417]],"baseScale":1},
     astra: {"file":"astra.glb","preload":false,"yaw":3.141592653589793,"scale":6.4,"preserveColor":true,"enginePorts":[[-0.1989281777886161,0.33521115527140183,-0.9999958],[0.2011804477886162,0.33521115527140183,-0.9999958],[-0.569028656447556,-0.04264054431568204,-0.9999958],[0.571280926447556,-0.04264054431568204,-0.9999958],[-0.569028656447556,-0.29794574673938723,-0.9999958],[0.571280926447556,-0.29794574673938723,-0.9999958],[-0.18892546214918532,-0.3183701629332837,-0.9999958],[0.19117773214918532,-0.3183701629332837,-0.9999958]],"baseScale":1},
     kestrel: {"file":"wayfarer.glb","yaw":1.5707963267948966,"scale":6.1,"enginePorts":[[-1.001,0.133,0.085],[-1.001,0.133,-0.085],[-1.001,-0.224,0.085],[-1.001,-0.224,-0.085]],"preserveColor":true,"baseScale":1},
     warden: {"file":"vanguard.glb","yaw":1.5707963267948966,"scale":5.9,"enginePorts":[[-0.995,-0.285,0.34],[-0.995,0.105,0.34],[-0.995,-0.285,-0.34],[-0.995,0.105,-0.34]],"preserveColor":true,"baseScale":1,"engineColor":16747300,"turretPaintVariant":"concord-frigate"},
@@ -175,7 +175,7 @@ export const GLB_SHIP_CONFIG = {
     scrapper: {file:'scrapper.glb',yaw:Math.PI,scale:6.5,preserveColor:true,enginePorts:[[-.181,-.016,-.813],[.181,-.016,-.813]]},
     talon: {"file":"talon.glb","yaw":1.5707963267948966,"scale":5.65,"enginePorts":[[-0.917,-0.148,0.221],[-0.919,-0.026,0.183],[-0.917,-0.148,-0.221],[-0.919,-0.026,-0.183]],"preserveColor":true,"baseScale":1},
     prospector: {"file":"prospector.glb","yaw":1.5707963267948966,"scale":6.7,"enginePorts":[[-0.9579181385095029,-0.27000001072883606,0.27900001406669617],[-0.9579181385095029,-0.27000001072883606,0],[-0.9579181385095029,-0.27000001072883606,-0.27900001406669617],[-0.9579181385095029,0.09399999678134918,0.27900001406669617],[-0.9579181385095029,0.09399999678134918,0],[-0.9579181385095029,0.09399999678134918,-0.27900001406669617]],"preserveColor":true,"baseScale":1.04},
-    lancer: {"file":"lancer.glb","yaw":1.5707963267948966,"scale":6.65,"enginePorts":[[-0.967,0.016,0.235],[-0.537,-0.075,0.444],[-0.967,0.016,-0.235],[-0.537,-0.075,-0.444]],"preserveColor":true,"baseScale":1.02},
+    lancer: {"file":"lancer.glb","largeAtlas":true,"yaw":1.5707963267948966,"scale":6.65,"enginePorts":[[-0.967,0.016,0.235],[-0.537,-0.075,0.444],[-0.967,0.016,-0.235],[-0.537,-0.075,-0.444]],"preserveColor":true,"baseScale":1.02},
     'atlas-freighter': {"file":"atlas.glb","yaw":1.5707963267948966,"scale":13.4,"enginePorts":[[-0.962998153751814,-0.1940000057220459,0.20100000500679016],[-0.962998153751814,-0.1940000057220459,-0.20100000500679016],[-0.962998153751814,-0.014000000432133675,0.20100000500679016],[-0.962998153751814,-0.014000000432133675,-0.20100000500679016],[-0.962998153751814,0.16599999368190765,0.20100000500679016],[-0.962998153751814,0.16599999368190765,-0.20100000500679016]],"preserveColor":true,"baseScale":0.92},
     // Capital hulls preserve their authored Concord paint and load only when
     // one actually enters the scene. Carrier and cruiser were normalized to a
@@ -3078,8 +3078,10 @@ export class SpaceRenderer {
         }
         this.updateGraveyardModelVisibility();
     }
-    updateWreckCache(now, calm) {
-        if (this.wreckCacheDone && this.backgroundStationsReady === this.systemId) return;
+    updateWreckCache(now, calm, flightSeconds = now / 1000) {
+        if (!calm) this.quietFlightStart = undefined;
+        else this.quietFlightStart ??= flightSeconds;
+        if (!this.offscreenHull && this.wreckCacheDone && this.backgroundStationsReady === this.systemId) return;
         const connection = globalThis.navigator?.connection;
         const idle = calm && !this.disposed && !modelLoaderBusy() && !modelNetworkBusy() && !this.graveyardStreaming &&
             navigator.onLine && navigator.serviceWorker?.controller && !connection?.saveData &&
@@ -3095,6 +3097,12 @@ export class SpaceRenderer {
         this.wreckCacheAfter ??= now + 5000;
         if (now < this.wreckCacheAfter || this.wreckCachePort) return;
         if (this.backgroundStationLoad) return;
+        if (this.offscreenHull && flightSeconds - this.quietFlightStart >= 5 &&
+            !this.glbShipModels.has(this.offscreenHull) && !this.glbShipLoading.has(this.offscreenHull)) {
+            this.ensureGlbShipModel(this.offscreenHull);
+            this.wreckCacheAfter = now + 5000;
+            return;
+        }
         if (this.backgroundStationsReady !== this.systemId && this.stationColliders?.size) {
             let nearest, distance = Infinity, localReady = false;
             for (const id of STATION_ASSET_IDS) {
@@ -4098,6 +4106,7 @@ export class SpaceRenderer {
     }
     syncShips(entities, alpha = 0, arrivalTime, dt = 0, weather) {
         const revision = ++this.shipSyncRevision,exhaustTime=performance.now()*.001;
+        this.offscreenHull = undefined;
         let liveCount = 0;
         entities.forEach((entity) => {
             if (entity.hull <= 0 || entity.jumpPursuit) return;
@@ -4111,8 +4120,24 @@ export class SpaceRenderer {
             if (GLB_SHIP_CONFIG[variant] && !this.glbShipModels.has(variant) && !this.glbShipLoading.has(variant)) {
                 const camera = this.camera?.position, p = entity.position;
                 const reach = entity.capitalClass ? GLB_FETCH_CAPITAL : GLB_FETCH_FIGHTER;
-                const near = !camera || !p || (p[0] - camera.x) ** 2 + (p[1] - camera.y) ** 2 + (p[2] - camera.z) ** 2 < reach * reach;
-                if (near || entity.id === this.targetId) this.ensureGlbShipModel(variant);
+                const distanceSq = camera && p ? (p[0]-camera.x)**2 + (p[1]-camera.y)**2 + (p[2]-camera.z)**2 : 0;
+                if (entity.id === this.targetId || distanceSq < reach * reach) {
+                    // The two 4K atlases can each occupy the link for several
+                    // seconds. Reserve immediate transfers for close hulls and
+                    // a generous area around the view. Quiet flight primes the rest.
+                    let defer = false;
+                    if (GLB_SHIP_CONFIG[variant].largeAtlas && distanceSq > 1000**2 && entity.id !== this.targetId &&
+                        globalThis.navigator?.serviceWorker?.controller && this.camera.matrixWorldInverse) {
+                        const view = this.tmpPosition.fromArray(p).applyMatrix4(this.camera.matrixWorldInverse);
+                        defer = view.z >= 0;
+                        if (!defer) {
+                            view.applyMatrix4(this.camera.projectionMatrix);
+                            defer = Math.abs(view.x) > 2 || Math.abs(view.y) > 2;
+                        }
+                    }
+                    if (defer) this.offscreenHull ??= variant;
+                    else this.ensureGlbShipModel(variant);
+                }
             }
             // A race grid can supply an explicit hull variant even though the
             // entity role remains `trader`. Reconcile a changed variant just

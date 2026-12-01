@@ -3163,7 +3163,7 @@ export class GameSession {
         // departure film, which reduced motion skips.
         this.renderer?.updateWreckCache?.(now, flying && !this.save.player.dockedAt && !this.launchPreparing &&
             !this.ui.isModalOpen && !this.arena && this.hyperdriveFx === 'none' && !this.deathTimer &&
-            this.ui.planetTransitOverlay?.dataset.awaitingFlight !== 'true' && !nearbyEnemies && !hostileContact && !missileThreat && this.audio.currentContext !== 'combat');
+            this.ui.planetTransitOverlay?.dataset.awaitingFlight !== 'true' && !nearbyEnemies && !hostileContact && !missileThreat && this.audio.currentContext !== 'combat', this.save.world.time);
         if (flying !== this.cadenceFlying) {
             this.cadenceFlying = flying;
             this.renderBudget?.restart();
