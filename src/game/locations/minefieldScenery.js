@@ -65,7 +65,8 @@ function cableMesh(starts,ends,radii){
         void main(){
             float haze=smoothstep(310.,1540.,depth);
             float a=(1.-smoothstep(.20,1.,abs(edge)))*coverage*(1.-haze);
-            vec3 color=mix(vec3(.25,.28,.29),vec3(.037,.048,.067),haze);
+            float strand=.50+.50*max(0.,1.-abs(edge+.23)*1.6);
+            vec3 color=mix(vec3(.19,.22,.24)*strand,vec3(.028,.039,.056),haze);
             gl_FragColor=vec4(color,a*.84);
         }`});
     const mesh=new T.Mesh(geometry,material);mesh.frustumCulled=false;mesh.raycast=()=>{};
@@ -85,10 +86,16 @@ function rigging(group,phone){
         let priorHead,priorFoot;
         for(const {first,count} of strings){
             const direction=v(...step).normalize();
-            const head=v(...mines[first]).addScaledVector(direction,-37);
-            const foot=v(...mines[first+count-1]).addScaledVector(direction,37);
-            cable(head,foot,1.35);
-            if(priorHead){cable(priorHead,head,2.1);cable(priorFoot,foot,1.55);}
+            const clampOffset=v(-8.9,0,1.3);
+            const head=v(...mines[first]).add(clampOffset).addScaledVector(direction,-37);
+            const foot=v(...mines[first+count-1]).add(clampOffset).addScaledVector(direction,37);
+            cable(head,foot,.72);
+            for(let i=first;i<first+count;i++){
+                const mount=v(...mines[i]).add(clampOffset);
+                steel.rod(mount.clone().addScaledVector(direction,-1.7),mount.clone().addScaledVector(direction,1.7),1.18,1.18,brass,6);
+                steel.rod(mount,mount.clone().add(v(1.7,0,0)),.95,.8,deck,5);
+            }
+            if(priorHead){cable(priorHead,head,1.35);cable(priorFoot,foot,1.0);}
             // Swaged end sockets take the cable loads at the two spars.
             for(const end of [head,foot]){
                 steel.rod(end.clone().add(v(-6,0,0)),end.clone().add(v(6,0,0)),2.5,2.5,deck,6);
@@ -106,7 +113,7 @@ function rigging(group,phone){
         }
         if(!f.lit)continue;
         mast(x,y-6,z,6,34);
-        for(const [dy,r0,r1,h,c] of [[-18,3.8,7.3,4,deck],[-12,7,5,3.2,brass],[-5,10.8,9.5,2,deck],[3.6,10.1,6.8,2.5,0xb4bbae]]){
+        for(const [dy,r0,r1,h,c] of [[-18,3.8,7.3,4,deck],[-12,7,5,3.2,brass],[-5,10.8,9.5,2,deck],[-2.8,7.6,7.6,6.1,0x126448],[-.6,7.95,7.95,.5,0x71d2a6],[3.6,10.1,6.8,2.5,0xb4bbae]]){
             steel.rod(v(x,y+dy,z),v(x,y+dy+h,z),r0,r1,c,12);
         }
         for(let k=0;k<4;k++){
@@ -120,7 +127,7 @@ function rigging(group,phone){
         let previous=guidePoint(a,b,0);
         for(let k=1;k<=4;k++){
             const mid=guidePoint(a,b,k/4);
-            cable(previous,mid);previous=mid;
+            cable(previous,mid,.52);previous=mid;
             if(k<4)steel.rod(mid.clone().add(v(0,-1.7,0)),mid.clone().add(v(0,.15,0)),.72,1.15,deck,6);
         }
     }

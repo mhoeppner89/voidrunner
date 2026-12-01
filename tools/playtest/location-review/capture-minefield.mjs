@@ -41,14 +41,14 @@ try {
         await page.screenshot({path:resolve(out,name+'.png')});
     }
     const layout=await page.evaluate(async()=>{
-        const {mines,fixtures,lanes,drifters,driftStart}=await import('/src/game/locations/minefieldLayout.js');
+        const {mines,fixtures,lanes,drifters,driftStart,curtains}=await import('/src/game/locations/minefieldLayout.js');
         const {LOCATIONS}=await import('/src/game/data.js');
         const s=__VOID_PRIVATEER__.getRuntime(),c=LOCATIONS['wardline-minefield'].position;
-        return {mines,fixtures,lanes,drifters,driftStart,entries:s.arenaStage.entries.slice(0,4).map(e=>e.position.map((n,i)=>n-c[i]))};
+        return {mines,fixtures,lanes,drifters,driftStart,curtains,entries:s.arenaStage.entries.slice(0,4).map(e=>e.position.map((n,i)=>n-c[i]))};
     });
     const chart=await browser.newPage({viewport:{width:1000,height:780},deviceScaleFactor:1});
     await chart.setContent('<canvas width="1000" height="780" style="position:fixed;inset:0"></canvas>');
-    await chart.evaluate(({mines,fixtures,lanes,drifters,driftStart,entries})=>{
+    await chart.evaluate(({mines,fixtures,lanes,drifters,driftStart,curtains,entries})=>{
         const g=document.querySelector('canvas').getContext('2d');
         const x=n=>350+n*.174,z=n=>411+n*.174;
         g.fillStyle='#111d25';g.fillRect(0,0,1000,780);
@@ -58,6 +58,12 @@ try {
         }
         g.lineWidth=1;
         const tint=h=>h>115?'#ffbf95':h< -115?'#ad657a':'#ee806e';
+        for(const curtain of curtains??[]){
+            for(const {first,count} of curtain.strings){
+                const a=mines[first],b=mines[first+count-1];
+                g.strokeStyle='#687775';g.beginPath();g.moveTo(x(a[0]),z(a[2]));g.lineTo(x(b[0]),z(b[2]));g.stroke();
+            }
+        }
         for(const [a,h,b] of mines.slice(0,driftStart)){g.fillStyle=tint(h);g.beginPath();g.arc(x(a),z(b),2.6,0,2*Math.PI);g.fill();}
         for(const [a,,b,dx,dz] of drifters){
             g.strokeStyle='#7edee4';g.lineWidth=2;g.beginPath();g.moveTo(x(a-dx),z(b-dz));g.lineTo(x(a+dx),z(b+dz));g.stroke();
@@ -75,7 +81,7 @@ try {
         const notes=['P   Pilot drop','1   Sweep fork','2   High sweep exit','3   Picket spur','4   Over the inner belt'];
         g.font='18px sans-serif';g.fillStyle='#edcf9f';notes.forEach((v,i)=>g.fillText(v,660,142+i*29));
         g.font='15px sans-serif';g.fillStyle='#9bdfbe';g.fillText('Green   Survey lamps and marked lanes',660,330);
-        g.fillStyle='#ee8c78';g.fillText('Coral     Tethered clusters',660,355);
+        g.fillStyle='#ee8c78';g.fillText(curtains?'Coral     Contact-mine curtains':'Coral     Tethered clusters',660,355);
         g.fillStyle='#7edee4';g.fillText('Cyan     Loose casings and drift paths',660,380);
         g.fillStyle='#c2c3b9';g.fillText('Gray     Picket hulks and buoys',660,405);
         g.fillStyle='#b7d9ed';g.fillText('Dash    1,200-unit fly-in',660,430);
