@@ -152,7 +152,9 @@ test('own hull redraws for content, size and canvas changes; targets remain live
     window.devicePixelRatio = 2; draw(1); assert.equal(clears, first + 2, 'monitor pixels stay on the CSS grid across DPR changes');
     ui.ownHullCanvas = { ...canvas }; draw(1); assert.equal(clears, first + 3);
     ui.drawHullOutline(canvas, 'kestrel'); ui.drawHullOutline(canvas, 'kestrel');
-    assert.equal(clears, first + 5, 'target redraws must not be skipped');
+    assert.equal(clears, first + 4, 'an unchanged target keeps its pixels');
+    ui.drawHullOutline(canvas, 'kestrel', .01);
+    assert.equal(clears, first + 5, 'a turning target redraws immediately');
 });
 
 test('small monitor bitmaps keep their displayed aspect ratio without legacy size floors',()=>{
