@@ -40,7 +40,7 @@ export const locations=[{
     captures:{'Approach from outside':'approach','Entering the murk':'murk','Dust lane ambush':'lane','Arc discharge':'arc','The eye':'eye','Layout':'layout'},
 },{
     name:'Wardline Minefield',site:'wardline-minefield',captureDirectory:'minefield',
-    scenario:'free-flight',comparison:[['art','Previous art'],['after','Revised field']],makeCamera:mineCamera,paths:minePaths,
+    scenario:'free-flight',comparison:[['round2/before','Tether clusters'],['round2/after','Cable curtains']],makeCamera:mineCamera,paths:minePaths,
     simulationPaths:['Lane run','Lane ambush','Loose mine','Chain reaction','Lure pursuit'],
     captures:{'Level 23 opening':'start','Minelayer hulk':'hulk','Mine casing':'casing','Approach':'approach','Lane run':'lane','Lane ambush':'ambush','Loose mine':'drift','Chain reaction':'chain','Lure pursuit':'lure','Field chart':'layout'},
 },{

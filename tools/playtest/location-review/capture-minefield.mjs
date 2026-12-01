@@ -2,7 +2,7 @@ import {chromium} from 'playwright';
 import {mkdir} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {tmpdir} from 'node:os';
-const out=resolve('output/minefield',process.env.VR_CAPTURE_SET??'after');
+const out=resolve('output/minefield',process.env.VR_CAPTURE_SET??'round2/after');
 await mkdir(out,{recursive:true});
 process.chdir(tmpdir());
 const browser=await chromium.launch({executablePath:process.env.VR_CHROME??'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',

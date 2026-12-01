@@ -2,7 +2,7 @@ import * as T from 'three';
 import {loadGlb} from '../glbLoader.js';
 import {seededRandom} from '../random.js';
 import {createFlightEffectMaterial} from '../flightDepth.js';
-import {fixtures,mines,moorings,driftStart,lanes} from './minefieldLayout.js';
+import {fixtures,mines,curtains,lanes} from './minefieldLayout.js';
 import {metalAssembly} from './minefieldMetal.js';
 
 const v=(x,y,z)=>new T.Vector3(x,y,z);
@@ -25,34 +25,78 @@ function litSteel(geometry,map){
 function laneBank(lane,i,side){
     const a=lane[i],b=lane[i+1]??lane[i-1];
     const dx=b[0]-a[0],dz=b[2]-a[2],offset=75*side*(i+1<lane.length?1:-1)/Math.hypot(dx,dz);
-    return v(a[0]+dz*offset,a[1]+5,a[2]-dx*offset);
+    return v(a[0]+dz*offset,a[1]+9,a[2]-dx*offset);
 }
 // Keep the guide wire below a pilot on the survey plane. Its two receding
 // sides then describe the width of the lane even when viewed straight along it.
 function guidePoint(a,b,t){
     const p=a.clone().lerp(b,t);
-    p.y-=20+14*Math.sin(Math.PI*t);
+    p.y-=36+10*Math.sin(Math.PI*t);
     return p;
 }
+// Camera-facing cable strips keep a fractional-pixel strand stable on the
+// phone render target. The outer pixel carries proportional coverage. Long
+// spans are clipped to the near plane before computing the projected tangent.
+function cableMesh(starts,ends,radii){
+    const geometry=new T.InstancedBufferGeometry().copy(new T.PlaneGeometry(2,2));
+    geometry.setAttribute('start',new T.InstancedBufferAttribute(new Float32Array(starts),3));
+    geometry.setAttribute('end',new T.InstancedBufferAttribute(new Float32Array(ends),3));
+    geometry.setAttribute('radius',new T.InstancedBufferAttribute(new Float32Array(radii),1));
+    geometry.instanceCount=radii.length;
+    const viewport=new T.Vector4(),height={value:500};
+    const material=createFlightEffectMaterial({uniforms:{height},transparent:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true,
+        vertexShader:`attribute vec3 start,end;attribute float radius;uniform float height;
+        varying float edge,coverage,depth;
+        void main(){
+            vec3 a=(modelViewMatrix*vec4(start,1.)).xyz,b=(modelViewMatrix*vec4(end,1.)).xyz;
+            if(min(a.z,b.z)>-1.){gl_Position=vec4(2.,2.,2.,1.);return;}
+            if(a.z> -1.)a=mix(a,b,(-1.-a.z)/(b.z-a.z));
+            if(b.z> -1.)b=mix(b,a,(-1.-b.z)/(a.z-b.z));
+            vec2 delta=b.xy/(-b.z)-a.xy/(-a.z);
+            vec2 perpendicular=vec2(-delta.y,delta.x)/max(.000001,length(delta));
+            vec3 p=mix(a,b,position.y*.5+.5);depth=-p.z;
+            float pixel=2.*depth/(height*projectionMatrix[1][1]);
+            float width=max(radius,1.05*pixel);
+            coverage=min(1.,radius/width);edge=position.x;
+            p.xy+=perpendicular*edge*width;
+            gl_Position=projectionMatrix*vec4(p,1.);
+        }`,
+        fragmentShader:`varying float edge,coverage,depth;
+        void main(){
+            float haze=smoothstep(310.,1540.,depth);
+            float a=(1.-smoothstep(.20,1.,abs(edge)))*coverage*(1.-haze);
+            vec3 color=mix(vec3(.25,.28,.29),vec3(.037,.048,.067),haze);
+            gl_FragColor=vec4(color,a*.84);
+        }`});
+    const mesh=new T.Mesh(geometry,material);mesh.frustumCulled=false;mesh.raycast=()=>{};
+    mesh.onBeforeRender=renderer=>{height.value=renderer.getCurrentViewport(viewport).w;};
+    return mesh;
+}
 function rigging(group,phone){
-    const lines=[],steel=metalAssembly({lightRig:phone}),deck=0x65727a,brass=0xb48c55;
-    const cable=(a,b)=>lines.push(a.x,a.y,a.z,b.x,b.y,b.z);
+    const starts=[],ends=[],radii=[],steel=metalAssembly({lightRig:phone}),deck=0x65727a,brass=0xb48c55;
+    const cable=(a,b,radius=1.2)=>{starts.push(a.x,a.y,a.z);ends.push(b.x,b.y,b.z);radii.push(radius);};
     const mast=(x,y,z,r,h)=>{
         const foot=v(x,y-h,z),head=v(x,y,z);
         steel.rod(foot,head,r*.58,r*.35,deck,6);
         steel.rod(v(x,y-h*.78,z),v(x,y-h*.67,z),r,r,brass,8);
         steel.rod(v(x,y-2,z),head,r*1.35,r*.95,0x535b5c,8);
     };
-    function moor(x,y,z,first,count){
-        mast(x,y,z,3.8,22);
-        for(let i=first;i<first+count;i++){
-            const [mx,my,mz]=mines[i];
-            const tip=v(mx,my-13,mz),mid=v((x+mx)*.5,(y+my)*.5-12,(z+mz)*.5);
-            cable(v(x,y,z),mid);cable(mid,tip);
+    for(const {strings,step} of curtains){
+        let priorHead,priorFoot;
+        for(const {first,count} of strings){
+            const direction=v(...step).normalize();
+            const head=v(...mines[first]).addScaledVector(direction,-37);
+            const foot=v(...mines[first+count-1]).addScaledVector(direction,37);
+            cable(head,foot,1.35);
+            if(priorHead){cable(priorHead,head,2.1);cable(priorFoot,foot,1.55);}
+            // Swaged end sockets take the cable loads at the two spars.
+            for(const end of [head,foot]){
+                steel.rod(end.clone().add(v(-6,0,0)),end.clone().add(v(6,0,0)),2.5,2.5,deck,6);
+                steel.rod(end.clone().add(v(-1,0,0)),end.clone().add(v(1,0,0)),3.1,3.1,brass,6);
+            }
+            priorHead=head;priorFoot=foot;
         }
     }
-    for(const a of moorings)moor(a.x,a.y,a.z,a.first,a.count);
-    moor(-121,31,297,driftStart-2,2);
     // Paired skeletal lantern towers. Their lenses sit on the survey fixtures.
     for(const f of fixtures){
         const [x,y,z]=f.local;
@@ -61,14 +105,14 @@ function rigging(group,phone){
             steel.rod(v(x-14,y+11,z),v(x+14,y+16,z),2,1.3,brass);
         }
         if(!f.lit)continue;
-        mast(x,y-4,z,3.1,18);
-        for(const [dy,r0,r1,h,c] of [[-8,2,4,3,deck],[-5,4,2.4,2.3,brass],[-2.8,5.5,5,.9,deck],[1.6,5.15,3.7,1.2,0xa69976]]){
+        mast(x,y-6,z,6,34);
+        for(const [dy,r0,r1,h,c] of [[-18,3.8,7.3,4,deck],[-12,7,5,3.2,brass],[-5,10.8,9.5,2,deck],[3.6,10.1,6.8,2.5,0xb4bbae]]){
             steel.rod(v(x,y+dy,z),v(x,y+dy+h,z),r0,r1,c,12);
         }
         for(let k=0;k<4;k++){
             const dx=Math.cos(k*TAU/4),dz=Math.sin(k*TAU/4);
-            steel.rod(v(x+dx*4.8,y-2,z+dz*4.8),v(x+dx*4,y+2,z+dz*4),.49,.4,0x414951,5);
-            steel.rod(v(x+dx*1.9,y-20,z+dz*1.9),v(x+dx*4.3,y-9,z+dz*4.3),.52,.68,brass,5);
+            steel.rod(v(x+dx*9.3,y-3,z+dz*9.3),v(x+dx*8.6,y+4,z+dz*8.6),.68,.64,0x414951,5);
+            steel.rod(v(x+dx*3.2,y-37,z+dz*3.2),v(x+dx*6.8,y-18,z+dz*6.8),.9,1.25,brass,5);
         }
     }
     for(const lane of lanes)for(const side of [-1,1])for(let i=1;i<lane.length;i++){
@@ -103,9 +147,7 @@ function rigging(group,phone){
     const hardware=steel.geometry();
     const structure=new T.Mesh(hardware,litSteel(hardware));
     structure.raycast=()=>{};group.add(structure);
-    const cables=new T.LineSegments(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(lines,3)),
-        new T.LineBasicMaterial({color:0x78858b,transparent:true,opacity:.46,depthWrite:false}));
-    cables.raycast=()=>{};group.add(cables);
+    group.add(cableMesh(starts,ends,radii));
     return structure.material;
 }
 
@@ -121,7 +163,7 @@ function approachLights(group,clock){
             for(let k=1;k<=3;k++){
                 const point=guidePoint(a,b,k/4);
                 centers.push(point.x,point.y,point.z);
-                phases.push((i+k/4)*.145);sizes.push(.32);
+                phases.push((i+k/4)*.145);sizes.push(.46);
             }
         }
     }
@@ -130,13 +172,13 @@ function approachLights(group,clock){
     geo.setAttribute('phase',new T.InstancedBufferAttribute(new Float32Array(phases),1));geo.setAttribute('lampSize',new T.InstancedBufferAttribute(new Float32Array(sizes),1));geo.instanceCount=phases.length;
     const mat=createFlightEffectMaterial({uniforms:{time:clock},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
         vertexShader:`attribute vec3 site;attribute float phase,lampSize;uniform float time;varying vec2 p;varying float lamp;
-        void main(){lamp=pow(max(0.,cos((time*.59-phase)*6.283)),10.);
-            vec4 view=modelViewMatrix*vec4(site,1.);float reach=clamp(-view.z*.012,9.,24.);
-            p=position.xy; view.xy+=p*reach*lampSize*(1.+.5*lamp);gl_Position=projectionMatrix*view;}`,
+        void main(){lamp=pow(max(0.,cos((time*.68-phase)*6.283)),7.);
+            vec4 view=modelViewMatrix*vec4(site,1.);float reach=clamp(-view.z*.021,17.,42.);
+            p=position.xy; view.xy+=p*reach*lampSize*(1.+.38*lamp);gl_Position=projectionMatrix*view;}`,
         fragmentShader:`varying vec2 p;varying float lamp;
-        void main(){float r=dot(p,p);float core=exp(-r*95.);float ray=exp(-abs(p.y)*47.-abs(p.x)*4.);
-            float a=(exp(-r*7.)*.52+ray*.58+core)*(.78+lamp*.9);
-            gl_FragColor=vec4(mix(vec3(.03,1.15,.42),vec3(.50,1.65,.91),core),a);}`});
+        void main(){float r=dot(p,p);float core=exp(-dot(p*vec2(.72,1.4),p*vec2(.72,1.4))*31.);float ray=exp(-abs(p.y)*47.-abs(p.x)*4.);
+            float a=(exp(-r*8.)*.30+ray*.56+core)*(.93+lamp*1.32);
+            gl_FragColor=vec4(mix(vec3(.032,1.14,.42),vec3(1.33,1.85,1.52),core*(.32+.68*lamp)),a);}`});
     const mesh=new T.Mesh(geo,mat);mesh.frustumCulled=false;mesh.raycast=()=>{};group.add(mesh);
 }
 

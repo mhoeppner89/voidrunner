@@ -13,7 +13,7 @@ const pulse=`
     float fuse=max(0.,deadline-simTime);
     float armed=step(.0001,fuse);
     float progress=armed*(1.-clamp(fuse/1.85,0.,1.));
-    float cycle=mix(time*.38+phase,progress*(2.+progress*5.),armed);
+    float cycle=mix(time*.28+phase,progress*(2.+progress*5.),armed);
     float flash=pow(.5+.5*cos(cycle*6.283),mix(2.,5.,armed));
 `;
 
@@ -28,7 +28,7 @@ function casingPaint(clock,simClock){
         s.vertexShader='uniform float time,simTime; attribute float fuseEnd,signalLens; varying vec3 wardNormal,wardView; varying float lamp;\n'+s.vertexShader.replace('#include <color_vertex>',`#include <color_vertex>
             float deadline=fuseEnd, phase=instanceMatrix[3].x*.013;
             ${pulse}
-            lamp=signalLens*(.28+flash*(1.55+progress*2.));
+            lamp=signalLens*mix(.10+.13*flash,.34+flash*(1.65+progress*2.),armed);
             wardNormal=mat3(instanceMatrix)*normal;
             wardView=cameraPosition-(modelMatrix*instanceMatrix*vec4(position,1.)).xyz;`);
         s.fragmentShader='varying vec3 wardNormal,wardView; varying float lamp;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
@@ -55,10 +55,11 @@ function distantMines(clock,simClock){
     const mat=createFlightEffectMaterial({uniforms:{time:clock,simTime:simClock,tiles:uniform(null)},transparent:true,depthWrite:false,
         vertexShader:`attribute vec3 site; attribute float fuseEnd;
         uniform float time,simTime; varying vec2 disc,tile,lens;
-        varying float bright,detail,flare;
+        varying float bright,detail,flare,haze;
         void main(){
             float phase=site.x*.013,deadline=fuseEnd;${pulse}
             vec4 center=modelViewMatrix*vec4(site,1.);
+            haze=smoothstep(240.,2050.,length(center.xyz));
             detail=step(length(center.xyz),${detailRange.toFixed(1)});
             float id=float(gl_InstanceID);
             vec3 tip=vec3(-sin(.15*cos(id)),cos(.15*cos(id)),0.)*9.;
@@ -69,22 +70,28 @@ function distantMines(clock,simClock){
             vec2 up=vec2(modelViewMatrix[1].xy);
             up=length(up)>.01?normalize(up):vec2(0.,1.);
             vec2 right=vec2(up.y,-up.x);
-            flare=clamp(-center.z*.00135,.75,2.4)*(1.+progress*(.75+flash*.72));
+            flare=mix(.42,clamp(-center.z*.0011,.48,1.8)*(1.+progress*(.68+flash*.66)),armed);
             disc=position.xy*(17.+8.*flare);
             center.xy+=right*disc.x+up*disc.y;
-            bright=.28+.64*flash+armed*.5;
+            bright=mix((.05+.12*flash)*(1.-.72*haze)*(1.-detail),.38+flash*(.68+.54*progress),armed);
             lens=vec2(0.,(1.-detail)*9.);
             tile=vec2(mod(id,4.),1.-mod(floor(id/4.),2.));
             gl_Position=projectionMatrix*center;if(deadline<0.)gl_Position=vec4(2.,2.,2.,1.);
         }`,
         fragmentShader:`uniform sampler2D tiles;varying vec2 disc,tile,lens;
-        varying float bright,detail,flare;
+        varying float bright,detail,flare,haze;
         void main(){
             vec2 uv=disc/32.+.5;
             vec4 body=texture2D(tiles,(tile+clamp(uv,.002,.998))/vec2(4.,2.));
+            // The atlas includes the photographed lamp. Dim that patch under
+            // the live signal so eight baked red lenses cannot masquerade as
+            // eight armed mines on a distant string.
+            float glass=smoothstep(6.,8.5,disc.y)*smoothstep(.07,.24,body.r-max(body.g,body.b));
+            body.rgb*=1.-.84*glass;
+            body.rgb=mix(body.rgb,body.rgb*.18+vec3(.007,.009,.016),haze);
             body.a*=1.-detail;
             vec2 eye=(disc-lens)/flare;
-            float halo=exp(-dot(eye,eye)*.067)*bright*.56;
+            float halo=exp(-dot(eye,eye)*.28)*bright*.43;
             float core=(1.-smoothstep(.48,1.52,length(eye)))*bright;
             float a=max(core,halo);
             float alpha=a+body.a*(1.-a);if(alpha<.006)discard;
