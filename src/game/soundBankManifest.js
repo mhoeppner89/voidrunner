@@ -824,5 +824,43 @@ export const FORGED_SOUNDS = {
    "fx/drill-bore-0.mp3"
   ],
   "group": "flight"
+ },
+ "room-babble": {
+  "files": [
+   "fx/room-babble-0.mp3",
+   "fx/room-babble-1.mp3"
+  ],
+  "group": "ui"
+ },
+ "room-clink": {
+  "files": [
+   "fx/room-clink-0.mp3",
+   "fx/room-clink-1.mp3"
+  ],
+  "group": "ui"
+ },
+ "room-cup": {
+  "files": [
+   "fx/room-cup-0.mp3"
+  ],
+  "group": "ui"
+ },
+ "room-chair": {
+  "files": [
+   "fx/room-chair-0.mp3"
+  ],
+  "group": "ui"
+ },
+ "room-crate": {
+  "files": [
+   "fx/room-crate-0.mp3"
+  ],
+  "group": "ui"
+ },
+ "room-beep": {
+  "files": [
+   "fx/room-beep-0.mp3"
+  ],
+  "group": "ui"
  }
 };

@@ -31,7 +31,10 @@ export const CONCOURSE_STAGING=Object.freeze({
  cairn:staging('cairn',{key:0xffd19b,sky:0x7f9ebd,ground:0x65513e,rim:0x89bae2,keyIntensity:2.8,fill:.65,rimIntensity:.65,exposure:.98,environment:.85,reflection:.12,position:[-3,7,-5]}),
  'meridian-prime':staging('meridian-prime',{key:0xe6eef1,sky:0x94bcda,ground:0x58666f,rim:0x9ccbef,keyIntensity:2.8,fill:1.05,reflection:.045,position:[-2,9,-4]}),
  'crownlight-city':staging('crownlight-city',{key:0xcfdbef,sky:0x5c769a,ground:0x293949,rim:0xffbf79,keyIntensity:1.95,fill:.75,rimIntensity:.48,reflection:.03,position:[-4,9,-5]}),
+ 'serein-colony':staging('serein-colony',{key:0xd9d9f0,sky:0x667ca4,ground:0x585160,rim:0xffb77d,keyIntensity:1.95,fill:.77,rimIntensity:.55,reflection:.028,position:[-5,8,-5]}),
+ 'glass-wash-clinic':staging('glass-wash-clinic',{key:0xe9f2ee,sky:0x6688a0,ground:0x384849,rim:0xa7d7c5,keyIntensity:2.28,fill:.76,rimIntensity:.52,reflection:.034,position:[-5,8,-5]}),
  argent:staging('argent',{key:0xe4e7e9,sky:0x8daac1,ground:0x414b59,rim:0xffca83,keyIntensity:2.3,fill:.8,rimIntensity:.35,reflection:.08}),
+ 'anvil-anvil-assembly-yard':staging('anvil-anvil-assembly-yard',{key:0xe3e9f2,sky:0x6d87a8,ground:0x343e4c,rim:0xffbd80,keyIntensity:2.22,fill:.72,rimIntensity:.54,reflection:.034,position:[-4,9,-5]}),
  'gatehouse-twelve':staging('gatehouse-twelve',{key:0xbfd7eb,sky:0x6989aa,ground:0x29374a,rim:0x68acdf,fill:.7,rimIntensity:.55,reflection:.07,position:[-3,7,-5]}),
  'wardline-wardline-garrison':staging('wardline-wardline-garrison',{key:0xd9e7f2,sky:0x678098,ground:0x273c4d,rim:0x8edea3,keyIntensity:2.35,fill:.72,rimIntensity:.42,reflection:.035,position:[-3,8,-5]}),
  blackglass:staging('blackglass',{key:0xb6d1e8,sky:0x3e5a7b,ground:0x293447,rim:0xffc288,keyIntensity:2,fill:.45,rimIntensity:.3,environment:.5,exposure:.98,reflection:.025,position:[-2,8,-5]}),
@@ -44,6 +47,7 @@ export const CONCOURSE_STAGING=Object.freeze({
  'sidereal-sidereal-laboratory':staging('sidereal-sidereal-laboratory',{key:0xe3effb,sky:0x8a9bc7,ground:0x48566a,rim:0x9ebeed,keyIntensity:2.35,fill:1,rimIntensity:.4,environment:.8,reflection:.035,position:[-5,9,-4]}),
  boreal:staging('boreal',{key:0xa8c9ed,sky:0x426b9b,ground:0x213b62,rim:0x68acff,keyIntensity:2.4,fill:.7,rimIntensity:.7,environment:.85,reflection:.09,position:[-2,8,-5]}),
  shepherd:staging('shepherd',{key:0x9cbddd,sky:0x3d5479,ground:0x1b2b45,rim:0x6b91bf,keyIntensity:1.9,fill:.48,rimIntensity:.55,environment:.55,exposure:.98,reflection:.04}),
+ 'ash-register-vault':staging('ash-register-vault',{key:0xffdfb8,sky:0x526783,ground:0x333746,rim:0x9cb5d3,keyIntensity:2,fill:.67,rimIntensity:.58,reflection:.032,position:[-5,7,-4]}),
 });
 export const concourseLighting=id=>CONCOURSE_STAGING[dockArtId(id)]??CONCOURSE_STAGING.helix;
 const smooth=t=>t*t*(3-2*t);

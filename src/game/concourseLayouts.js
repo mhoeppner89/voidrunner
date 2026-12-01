@@ -814,6 +814,38 @@ export const CONCOURSE_LAYOUTS=freeze({
    phone: { ship: { x: .5, y: .79, zoom: 1 }, buttons: {} }
   }
  },
+ "ash-register-vault": {
+  scale: 1.24,
+  rotationDeg: { yaw: -14, pitch: 0, roll: 0 },
+  placements: {
+   desktop: { ship: { x: .5, y: .795, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .5, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
+ "serein-colony": {
+  scale: 1.22,
+  rotationDeg: { yaw: 16, pitch: 0, roll: 0 },
+  placements: {
+   desktop: { ship: { x: .5, y: .754, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .5, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
+ "glass-wash-clinic": {
+  scale: 1.24,
+  rotationDeg: { yaw: -10, pitch: 0, roll: 0 },
+  placements: {
+   desktop: { ship: { x: .5, y: .792, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .5, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
+ "anvil-anvil-assembly-yard": {
+  scale: 1.28,
+  rotationDeg: { yaw: 16, pitch: 0, roll: 0 },
+  placements: {
+   desktop: { ship: { x: .5, y: .795, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .5, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
  "torchwell": {
   "scale": 1.32,
   "rotationDeg": {

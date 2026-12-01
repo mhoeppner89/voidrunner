@@ -142,6 +142,13 @@ export const SOUND_EVENTS = {
     clank: { bus: 'world', space: 0.2, priority: 0, layers: [['clank', 1, { vary: 0.12 }]] },
     pneumatic: { bus: 'world', space: 0.15, priority: 0, layers: [['pneumatic', 1, { vary: 0.1 }]] },
     paChirp: { bus: 'world', space: 0.2, priority: 0, layers: [['pa-chirp', 1]] },
+    // Living rooms: details AmbienceAudio scatters over the docked room bed.
+    roomBabble: { bus: 'world', space: 0.5, priority: 0, layers: [['room-babble', 1, { vary: 0.05 }]] },
+    roomClink: { bus: 'world', space: 0.4, priority: 0, layers: [['room-clink', 1, { vary: 0.08 }]] },
+    roomCup: { bus: 'world', space: 0.3, priority: 0, layers: [['room-cup', 1, { vary: 0.1 }]] },
+    roomChair: { bus: 'world', space: 0.35, priority: 0, layers: [['room-chair', 1, { vary: 0.12 }]] },
+    roomCrate: { bus: 'world', space: 0.3, priority: 0, layers: [['room-crate', 1, { vary: 0.1 }]] },
+    roomBeep: { bus: 'world', space: 0.25, priority: 0, layers: [['room-beep', 1, { vary: 0.03 }]] },
     rockKnock: { bus: 'world', space: 0.3, priority: 0, layers: [['rock-knock', 1, { vary: 0.15 }]] },
     metalGroan: { bus: 'world', space: 0.3, priority: 0, layers: [['metal-groan', 1, { vary: 0.1 }]] },
     voidWhisper: { bus: 'world', space: 0.35, priority: 0, layers: [['void-whisper', 1, { vary: 0.06 }]] },

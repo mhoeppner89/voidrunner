@@ -170,10 +170,25 @@ const DOCK_ART_BY_LOCATION = Object.freeze({
         bar: './art/locations/v7/mission-crownlight-hd-clean-v2.png',
         market: './art/locations/v7/market-crownlight-hd-clean-v2.png',
     }),
+    'serein-colony': Object.freeze({
+        concourse: './art/locations/v7/concourse-serein-hd-clean-v2.png',
+        bar: './art/locations/v7/bar-serein-hd-clean-v3.png',
+        market: './art/locations/v7/market-serein-hd-clean-v2.png',
+    }),
+    'glass-wash-clinic': Object.freeze({
+        concourse: './art/locations/v7/concourse-glass-wash-hd-clean-v2.png',
+        bar: './art/locations/v7/mission-glass-wash-hd-clean-v2.png',
+        market: './art/locations/v7/market-glass-wash-hd-clean-v2.png',
+    }),
     argent: Object.freeze({
         concourse: './art/locations/v6/concourse-argent-hd-v2.png',
         bar: './art/locations/v6/bar-argent-hd-v2.png',
         market: './art/locations/v6/market-argent-hd-v2.png',
+    }),
+    'anvil-anvil-assembly-yard': Object.freeze({
+        concourse: './art/locations/v7/concourse-anvil-hd-clean-v2.png',
+        bar: './art/locations/v7/mission-anvil-hd-clean-v2.png',
+        market: './art/locations/v7/market-anvil-hd-clean-v2.png',
     }),
     'gatehouse-twelve': Object.freeze({
         concourse: './art/locations/v6/concourse-gatehouse-twelve-hd-v2.png',
@@ -232,6 +247,11 @@ const DOCK_ART_BY_LOCATION = Object.freeze({
         concourse: './art/locations/v6/concourse-shepherd-hd-v2.png',
         bar: './art/locations/v6/mission-shepherd-hd-v1.png',
     }),
+    'ash-register-vault': Object.freeze({
+        concourse: './art/locations/v7/concourse-ash-register-hd-clean-v2.png',
+        bar: './art/locations/v7/bar-ash-register-hd-clean-v2.png',
+        market: './art/locations/v7/market-ash-register-hd-clean-v2.png',
+    }),
     haven: Object.freeze({
         concourse: './art/locations/simplified/acheron-haven-concourse.webp',
         bar: './art/locations/simplified/acheron-haven-bar.webp',
@@ -264,6 +284,22 @@ const ACTIVE_DOCK_ART_BY_LOCATION = Object.freeze(Object.fromEntries(
 ));
 // Centers of the painted service-room features, in uncropped image UVs.
 const DOCK_ROOM_HOTSPOTS = {
+    'glass-wash-clinic': {
+        bar: { missions: [.14, .29], guilds: [.85, .29] },
+        market: { commodities: [.17, .58], equipment: [.44, .54], shipyard: [.82, .58] },
+    },
+    'anvil-anvil-assembly-yard': {
+        bar: { missions: [.19, .16], guilds: [.84, .16] },
+        market: { commodities: [.17, .62], equipment: [.43, .52], shipyard: [.82, .63] },
+    },
+    'ash-register-vault': {
+        bar: { missions: [.24, .26], guilds: [.78, .27], people: [[.18, .62], [.47, .63], [.75, .62]] },
+        market: { commodities: [.15, .60], equipment: [.43, .56], shipyard: [.82, .59] },
+    },
+    'serein-colony': {
+        bar: { missions: [.22, .28], guilds: [.78, .28], people: [[.18, .64], [.47, .64], [.75, .63]] },
+        market: { commodities: [.14, .61], equipment: [.48, .55], shipyard: [.81, .59] },
+    },
     'crownlight-city': {
         bar: { missions: [.22, .34], guilds: [.80, .34] },
         market: { commodities: [.16, .64], equipment: [.45, .55], shipyard: [.81, .66] },
@@ -623,9 +659,12 @@ const CONCOURSE_PREVIEW_ANCHORS = Object.freeze({
     cairn: Object.freeze({ shipX: 820, shipY: 600, shadowX: 770, shadowY: 720, shipScale: 1.15, shadowScale: 1.15, services: { x: 240, y: 480 }, market: { x: 1000, y: 450 }, bar: { x: 1350, y: 440 } }),
     'meridian-prime': Object.freeze({ shipX: 500, shipY: 620, shadowX: 450, shadowY: 735, shipScale: 1.18, shadowScale: 1.18, services: { x: 1320, y: 620 }, market: { x: 1380, y: 360 }, bar: { x: 1050, y: 480 } }),
     'crownlight-city': Object.freeze({ shadowX: 770, shadowY: 691, services: { x: 1334, y: 520 }, market: { x: 203, y: 484 }, bar: { x: 1189, y: 344 } }),
+    'serein-colony': Object.freeze({ shadowX: 836, shadowY: 708, services: { x: 142, y: 529 }, market: { x: 1275, y: 538 }, bar: { x: 532, y: 498 } }),
+    'glass-wash-clinic': Object.freeze({ shadowX: 836, shadowY: 746, services: { x: 232, y: 538 }, market: { x: 1290, y: 529 }, bar: { x: 704, y: 287 } }),
     argent: Object.freeze({ shipX: 840, shipY: 600, shadowX: 790, shadowY: 705, shipScale: 1.18, shadowScale: 1.18, services: { x: 440, y: 500 }, market: { x: 1320, y: 500 }, bar: { x: 650, y: 300 } }),
     'gatehouse-twelve': Object.freeze({ shipX: 560, shipY: 600, shadowX: 510, shadowY: 710, shipScale: 1.08, shadowScale: 1.08, services: { x: 260, y: 420 }, market: { x: 1100, y: 400 }, bar: { x: 1300, y: 300 } }),
     'wardline-wardline-garrison': Object.freeze({ shadowX: 836, shadowY: 750, services: { x: 156, y: 505 }, market: { x: 1307, y: 506 }, bar: { x: 492, y: 459 } }),
+    'anvil-anvil-assembly-yard': Object.freeze({ shadowX: 836, shadowY: 752, services: { x: 148, y: 508 }, market: { x: 1283, y: 535 }, bar: { x: 722, y: 272 } }),
     blackglass: Object.freeze({ shipX: 420, shipY: 620, shadowX: 370, shadowY: 730, shipScale: 1.05, shadowScale: 1.05, services: { x: 1320, y: 700 }, market: { x: 1260, y: 480 }, bar: { x: 1250, y: 250 } }),
     cinder: Object.freeze({ shipX: 1130, shipY: 610, shadowX: 1070, shadowY: 725, shipScale: 1.15, shadowScale: 1.15, services: { x: 1280, y: 520 }, market: { x: 250, y: 680 }, bar: { x: 300, y: 350 } }),
     'coppercut-coppercut-quarry': Object.freeze({ shadowX: 1050, shadowY: 768, services: { x: 1340, y: 595 }, market: { x: 540, y: 587 }, bar: { x: 125, y: 604 } }),
@@ -636,6 +675,7 @@ const CONCOURSE_PREVIEW_ANCHORS = Object.freeze({
     'sidereal-sidereal-laboratory': Object.freeze({ shadowX: 836, shadowY: 690, services: { x: 877, y: 466 }, market: { x: 1189, y: 482 }, bar: { x: 185, y: 483 } }),
     boreal: Object.freeze({ shipX: 1230, shipY: 640, shadowX: 1175, shadowY: 750, shipScale: 1.15, shadowScale: 1.15, services: { x: 300, y: 620 }, market: { x: 650, y: 540 }, bar: { x: 960, y: 330 } }),
     shepherd: Object.freeze({ shipX: 450, shipY: 610, shadowX: 400, shadowY: 710, shipScale: 1.05, shadowScale: 1.05, services: { x: 690, y: 560 }, market: { x: 900, y: 450 }, bar: { x: 370, y: 360 } }),
+    'ash-register-vault': Object.freeze({ shadowX: 836, shadowY: 750, services: { x: 155, y: 500 }, market: { x: 1290, y: 535 }, bar: { x: 727, y: 492 } }),
 });
 const INITIAL_PREVIEW_SHIP_ID = VESPER_SHIP_PROFILES[DEV_PREVIEW_SHIP_ID]
     ? DEV_PREVIEW_SHIP_ID

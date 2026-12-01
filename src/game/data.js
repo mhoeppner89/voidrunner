@@ -365,10 +365,10 @@ for (const route of JUMP_ROUTES) {
 // Temporary concourse assignments until dedicated expansion art is approved.
 // IDs survive display-name changes and keep neighbours visually distinct.
 const expansionConcourse = {
-    'anvil-anvil-assembly-yard': 'argent',
+    'anvil-anvil-assembly-yard': 'anvil-anvil-assembly-yard',
     'aperture-exchange': 'haven',
     'argent-argent': 'argent',
-    'ash-register-vault': 'shepherd',
+    'ash-register-vault': 'ash-register-vault',
     'baseline-depot': 'argent',
     'beacon-hold': 'argent',
     'bonded-pier': 'argent',
@@ -386,7 +386,7 @@ const expansionConcourse = {
     'ember-drift-ember-quarry': 'cinder',
     'farwatch-farwatch-observatory': 'nacre',
     'foundry-exchange': 'cinder',
-    'glass-wash-clinic': 'nacre',
+    'glass-wash-clinic': 'glass-wash-clinic',
     'handshake-pier': 'argent',
     'harrow-range-office': 'nacre',
     'highglass-gallery': 'haven',
@@ -419,7 +419,7 @@ const expansionConcourse = {
     'sable-cut-sable-stockade': 'blackglass',
     'saltvault-saltvault-stockade': 'blackglass',
     'sawline-depot': 'argent',
-    'serein-colony': 'meridian-prime',
+    'serein-colony': 'serein-colony',
     'shorecall-clinic': 'boreal',
     'sidereal-sidereal-laboratory': 'sidereal-sidereal-laboratory',
     'siltbank-colony': 'cinder',
