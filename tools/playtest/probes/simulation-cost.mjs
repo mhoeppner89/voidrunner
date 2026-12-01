@@ -1,6 +1,9 @@
 // Fixed 60 Hz simulation, without a renderer or a browser event loop.
 // node --expose-gc --import ./tests/helpers/offline-imports.mjs tools/playtest/probes/simulation-cost.mjs
 // ROOT selects the checkout to measure. STEPS, SEED and SCENES select the panel.
+// carrier-events includes the first group, all six bays and capital breakup.
+// career-raid adds a warrant encounter. ATTRIBUTION=directory writes sampled
+// CPU subsystems and GC pauses for each step. Use separate clean runs for timings.
 // Times are ms per fixed step. Estimated JS heap allocation is net heap growth
 // plus memory reclaimed by V8, excluding external typed-array backing stores.
 import {pathToFileURL} from 'node:url';
@@ -34,10 +37,11 @@ class HeadlessSession extends GameSession {
     preloadRunWaveModels() {}
 }
 
-function measure(scene) {
+async function measure(scene) {
     Math.random = seededRandom(seed);
-    const arena = scene === 'carrier';
-    if (!arena && scene !== 'career') throw Error('SCENES accepts career and carrier');
+    const carrierEvents = scene === 'carrier-events', warrant = scene === 'career-raid';
+    const arena = scene === 'carrier' || carrierEvents;
+    if (!arena && scene !== 'career' && !warrant) throw Error('Unknown scene ' + scene);
     const save = arena ? newArenaRun(false, seed) : createNewSave(seed, {tutorial:false});
     if (arena) {
         save.player.outfitting.loadouts[save.player.shipId].guns[0] = 'pulse-cannon';
@@ -71,16 +75,21 @@ function measure(scene) {
     const durations = new Float64Array(steps);
     const threadTimes = typeof process.threadCpuUsage === 'function' ? new Float64Array(steps) : undefined;
     const hash = createHash('sha256');
-    let peakShips = 0;
+    let peakShips = 0, count = 0, deathStep, bays = 0, spawnedWarrant = false;
+    const events = [];
+    const event = (step, name) => events.push({step,name});
+    const profile = process.env.ATTRIBUTION
+        ? await (await import('./simulation-step-profile.mjs')).beginStepProfile(scene, steps, process.env.ATTRIBUTION)
+        : undefined;
     function tick() {
-        // Finish each requested graph before the next step so wall-clock slice
-        // boundaries cannot change a pilot's route between benchmark runs.
-        if (session.fieldRoadmap && !session.fieldRoadmap.ready) advanceFieldRoadmap(session, Infinity);
+        // Optional parity mode removes timing noise from graph availability.
+        // Tail measurements use the game's normal budgeted graph advances.
+        if (process.env.DRAIN_ROADMAP && session.fieldRoadmap && !session.fieldRoadmap.ready) advanceFieldRoadmap(session, Infinity);
         save.player.hull = stats.hull;
         save.player.shield = stats.shield;
         session.updateSimulation(1/60, actions);
     }
-    for (let i=0; i<300; i++) tick();
+    for (let i=0; i<(carrierEvents ? 0 : 300); i++) tick();
     globalThis.gc?.();
     const gc = new GCProfiler();
     gc.start();
@@ -89,27 +98,56 @@ function measure(scene) {
     for (let i=0; i<steps; i++) {
         const threadStart = threadTimes && process.threadCpuUsage();
         const start = performance.now();
+        profile?.start(i);
+        if (warrant && i===60) {
+            save.activeMissions.push({kind:'bounty',id:'probe-warrant',targetZone:'mourning-line',
+                targetName:'Probe warrant',hullId:'talon',reward:7000,danger:1});
+        }
+        if (carrierEvents && deathStep === i) {
+            session.destroyShip(session.runBattle.target, 'environment');
+            event(i, 'capital breakup');
+            if (!session.coverSections.length) throw Error('Capital did not produce wreck sections');
+        }
         tick();
+        profile?.end(i);
         durations[i] = performance.now() - start;
         if (threadTimes) {
             const cpu = process.threadCpuUsage(threadStart);
             threadTimes[i] = (cpu.user + cpu.system) / 1000;
         }
+        count = i+1;
+        if (carrierEvents) {
+            if (session.runBattle.group && !peakShips) event(i, 'opening group arrived');
+            const launched = session.runBattle.lanes?.filter(b => b.fighterId).length ?? 0;
+            if (launched>bays) {
+                event(i, 'launched bay '+launched);
+                bays = launched;
+                if (bays===session.runBattle.lanes.length) deathStep=i+120;
+            }
+        }
+        if (warrant && !spawnedWarrant && session.ships.some(s => s.missionId==='probe-warrant')) {
+            spawnedWarrant=true; event(i, 'warrant group arrived');
+        }
         peakShips = Math.max(peakShips, session.ships.length);
         if (i%60 === 0) hash.update(JSON.stringify(session.ships.map(s => [s.id,s.hull,s.position,s.velocity,s.rotation,s.targetId])));
+        if (carrierEvents && i === deathStep+119) break;
     }
     const cpu = process.cpuUsage(cpuStart);
     const heapEnd = process.memoryUsage().heapUsed;
     const records = gc.stop().statistics;
     const reclaimed = records.reduce((sum, event) => sum + event.beforeGC.heapStatistics.usedHeapSize - event.afterGC.heapStatistics.usedHeapSize, 0);
     if (!peakShips || (arena && save.arenaRun.phase !== 'combat')) throw Error('The measured panel must stay in flight');
-    durations.sort();
-    threadTimes?.sort();
-    console.log(JSON.stringify({scene, seed, steps, peakShips, shots:session.projectileCounter, trace:hash.digest('hex'),
-        p50:durations[Math.floor(steps*.5)], p95:durations[Math.floor(steps*.95)], mean:durations.reduce((a,b)=>a+b)/steps,
-        threadP50:threadTimes?.[Math.floor(steps*.5)], threadP95:threadTimes?.[Math.floor(steps*.95)],
-        cpuMsPerStep:(cpu.user + cpu.system) / (1000*steps),
-        heapBytesPerStep:(heapEnd-heapStart+reclaimed)/steps, collections:records.length}));
+    if (carrierEvents && (!deathStep || count<deathStep+120)) throw Error('Incomplete carrier event panel: '+JSON.stringify(events));
+    if (warrant && !spawnedWarrant) throw Error('Missing warrant encounter');
+    const attribution = await profile?.finish(count,durations,threadTimes,events);
+    for (const row of events) {row.wallMs=durations[row.step];row.threadMs=threadTimes?.[row.step];}
+    const wall = durations.subarray(0,count).sort(), thread = threadTimes?.subarray(0,count).sort();
+    const percentile = (a,q) => a?.[Math.min(count-1,Math.floor(count*q))];
+    console.log(JSON.stringify({scene, seed, steps:count, peakShips, events, attribution, shots:session.projectileCounter, trace:hash.digest('hex'),
+        p50:percentile(wall,.5), p95:percentile(wall,.95), p99:percentile(wall,.99), max:wall[count-1], mean:wall.reduce((a,b)=>a+b)/count,
+        threadP50:percentile(thread,.5), threadP95:percentile(thread,.95), threadP99:percentile(thread,.99), threadMax:thread?.[count-1],
+        cpuMsPerStep:(cpu.user + cpu.system) / (1000*count),
+        heapBytesPerStep:(heapEnd-heapStart+reclaimed)/count, collections:records.length}));
 }
 
-for (const scene of (process.env.SCENES ?? 'carrier,career').split(',')) measure(scene);
+for (const scene of (process.env.SCENES ?? 'carrier,career,carrier-events,career-raid').split(',')) await measure(scene);
