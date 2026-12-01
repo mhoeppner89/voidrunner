@@ -1,6 +1,5 @@
 import { passageRumour, signalDetails, sitesByRoute } from './passageDiscovery.js';
-import {CAPITAL_MARKER_COUNT} from './capitalMarkerCount.js';
-import {ORDNANCE_MARKER_LIMIT} from './ordnanceMarkers.js';
+import {CAPITAL_MARKER_COUNT, ORDNANCE_MARKER_LIMIT} from './capitalMarkerCount.js';
 import {getCockpitDefinition} from './cockpitDefinitions.js';
 import { CONTROLLER_ACTIONS, CONTROLLER_BUTTON_LABELS, defaultControllerBindings, normalizeControllerBindings, rebindController, requiredMenuBinding } from './controllerBindings.js';
 import {UI_TERMS,socialVenueKey,missionBoardKey} from './interfaceTerms.js';

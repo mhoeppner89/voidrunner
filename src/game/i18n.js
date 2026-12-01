@@ -19,7 +19,7 @@
 // once a career is running. Language changes always reload the page — the HUD
 // and title shell are built once, so a reload guarantees every surface
 // renders in the same language.
-import { DE_CATALOG } from './i18n-de.js';
+let germanCatalog;
 import {UI_TERMS} from './interfaceTerms.js';
 
 export const SUPPORTED_LANGUAGES = ['de', 'en'];
@@ -44,6 +44,14 @@ const readStoredLanguage = () => {
     }
 };
 currentLanguage = readStoredLanguage() ?? DEFAULT_LANGUAGE;
+
+export async function prepareLanguage(language) {
+    if (language === 'de' && !germanCatalog)
+        germanCatalog = (await import('./i18n-de.js')).DE_CATALOG;
+}
+// Headless tools can switch language synchronously within one process.
+if (currentLanguage === 'de' || typeof window === 'undefined' || globalThis.process?.versions?.node)
+    await prepareLanguage('de');
 if (typeof document !== 'undefined')
     document.documentElement.lang = currentLanguage;
 
@@ -65,7 +73,7 @@ export const setLanguage = (language) => {
 };
 
 export const interfaceText = (text, language=currentLanguage) => typeof text==='string'&&text.includes('{ui.')
-    ? text.replace(/\{ui\.([a-zA-Z]+)\}/g,(token,key)=>UI_TERMS[key]?(language==='de'?DE_CATALOG[UI_TERMS[key]]??UI_TERMS[key]:UI_TERMS[key]):token)
+    ? text.replace(/\{ui\.([a-zA-Z]+)\}/g,(token,key)=>UI_TERMS[key]?(language==='de'?germanCatalog?.[UI_TERMS[key]]??UI_TERMS[key]:UI_TERMS[key]):token)
     : text;
 
 export const translate = (text, params) => {
@@ -73,7 +81,7 @@ export const translate = (text, params) => {
     if(typeof text==='string'&&(text.includes('Shardbelt')||text.includes('SHARDBELT')))text=text.replace(/\bShardbelt\b/g,'Shattered Crown').replace(/\bSHARDBELT\b/g,'SHATTERED CROWN');
     let out = text;
     if (currentLanguage === 'de' && typeof text === 'string') {
-        const translation = DE_CATALOG[text];
+        const translation = germanCatalog?.[text];
         if (translation !== undefined && translation !== null)
             out = translation;
     }

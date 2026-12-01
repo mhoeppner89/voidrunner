@@ -4,12 +4,10 @@ import {newArenaRun,readArenaRun,writeArenaRun,arenaRecord} from './game/arenaRu
 import { AudioManager } from './game/audio.js';
 import { TURRET_TEST_MODE, DRONE_TEST_MODE, LANDING_PREVIEW_ID, createNewSave, defaultSettings, loadGame, loadSettingsPreferences, saveGame, saveSettingsPreferences } from './game/save.js';
 import { DOCK_LOCATION_IDS, LOCATIONS, SHIPS } from './game/data.js';
-import { getLanguage, setLanguage, t } from './game/i18n.js';
+import { getLanguage, prepareLanguage, setLanguage, t } from './game/i18n.js';
 import { GameUI } from './game/ui.js';
 import { Haptics } from './game/haptics.js';
 import { ControllerUI } from './game/controllerUi.js';
-import { playerBerth } from './game/playerDocking.js';
-import { stationVisualSurfaceRadius } from './game/stationTraffic.js';
 import { tutorialCampaignSummary } from './game/tutorialCampaign.js';
 import { playerStrengthBreakdown } from './game/playerStrength.js';
 import { yieldStartup } from './game/startupWork.js';
@@ -72,9 +70,6 @@ const requestedLandingPreviewPad = Number(devPreviewParams.get('dev-landing-pad'
 const landingPreviewPadNumber = Number.isSafeInteger(requestedLandingPreviewPad) && requestedLandingPreviewPad > 0
     ? requestedLandingPreviewPad
     : 1;
-const landingPreviewBerth = LANDING_PREVIEW_ID
-    ? playerBerth(LANDING_PREVIEW_ID, 6, landingPreviewPadNumber - 1) ?? playerBerth(LANDING_PREVIEW_ID, 6)
-    : null;
 const vesperHoverPreview = devPreviewParams.get('vesper-hover') === '1';
 const devAutoStart = devPreviewParams.get('dev-autostart') === '1';
 const debrisCollisionTest = devPreviewParams.get('test') === 'debris-collision';
@@ -183,7 +178,9 @@ const beginSession = (mode, arena, tutorial = true) => {
                 window.localStorage.removeItem('__VOID_PRIVATEER_PROBE_LANG__');
         }
         catch { /* Storage may be unavailable; use the current language setting. */ }
-        setLanguage(probeLanguage ?? save.settings?.language);
+        const language = probeLanguage ?? save.settings?.language;
+        await prepareLanguage(language);
+        setLanguage(language);
         if (vesperHoverPreview && mode !== 'arena') {
             // Keep the visual preview reachable from either title-screen button
             // without changing the normal career flow when the flag is absent.
@@ -206,7 +203,10 @@ const beginSession = (mode, arena, tutorial = true) => {
         }
         if (LANDING_PREVIEW_ID && mode !== 'arena' && mode !== 'observer') {
             const location = LOCATIONS[LANDING_PREVIEW_ID];
-            const berth = landingPreviewBerth;
+            const [{playerBerth}, {stationVisualSurfaceRadius}] = await Promise.all([
+                import('./game/playerDocking.js'), import('./game/stationTraffic.js'),
+            ]);
+            const berth = playerBerth(LANDING_PREVIEW_ID, 6, landingPreviewPadNumber - 1) ?? playerBerth(LANDING_PREVIEW_ID, 6);
             const outwardX = berth.gate[0] - location.position[0];
             const outwardY = berth.gate[1] - location.position[1];
             const outwardZ = berth.gate[2] - location.position[2];
@@ -602,9 +602,10 @@ if ('serviceWorker' in navigator && !window.VoidrunnerNative && isProductionBuil
     // takes over on the NEXT full page load (skipWaiting + clients.claim),
     // never by force-reloading the running page — that surprise reload was
     // dumping players straight back to the title screen mid-interaction.
-    window.addEventListener('load', () => {
-        void navigator.serviceWorker.register('./sw.js').catch(() => undefined);
-    });
+    const registerWorker = () => { void navigator.serviceWorker.register('./sw.js').catch(() => undefined); };
+    // Module evaluation can resume after the load event when booting a language pack.
+    if (document.readyState === 'complete') registerWorker();
+    else window.addEventListener('load', registerWorker, {once:true});
 }
 window.__VOID_PRIVATEER__ = {
     ...(devPreviewParams.get('multiplayer-test') === '1' ? {

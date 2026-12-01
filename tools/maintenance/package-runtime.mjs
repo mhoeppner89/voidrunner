@@ -3,6 +3,7 @@ import {access, chmod, cp, mkdir, mkdtemp, readFile, readdir, rename, rm, writeF
 import {basename, dirname, join, relative, resolve, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {gzipSync} from 'node:zlib';
+import {minifyRuntime} from './minify-runtime.mjs';
 import {COCKPITS, hasPaintedCockpit, paintedCockpitAssets} from '../../src/game/cockpitDefinitions.js';
 import {packWrecks, verifyWrecks} from '../assets/pack-graveyard-models.mjs';
 import {packColliders} from '../assets/pack-colliders.mjs';
@@ -50,6 +51,7 @@ async function verifyOfflineShell(output) {
         }
     }
     await checkShell(join(output,'src/main.js'));
+    await checkShell(join(output,'src/game/i18n-de.js'));
 }
 
 async function packageRuntime(output) {
@@ -59,7 +61,10 @@ async function packageRuntime(output) {
     for (const name of ['game.html','index.html']) {
         const path = join(output,name);
         const html = await readFile(path,'utf8');
-        await writeFile(path,html.replace(/<html\b/,'<html data-packed-models'));
+        // Start the selected language while the browser discovers the title
+        // graph. Both entry points share one evaluated i18n module.
+        await writeFile(path,html.replace(/<html\b/,'<html data-packed-models')
+            .replace('</script>', '</script>\n    <script type="module" async src="./src/game/i18n.js"></script>'));
     }
     await packWrecks(output);
     await verifyWrecks(output);
@@ -83,6 +88,7 @@ async function packageRuntime(output) {
         const dest = relative(process.cwd(),path).replace(/\.png$/,'.webp');
         await access(join(output,dest));
     }
+    await minifyRuntime(output);
     await verifyOfflineShell(output);
 }
 
