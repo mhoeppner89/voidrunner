@@ -93,7 +93,7 @@ import { acceptMission, awardCareerProgress, completeBountyMission, completeChar
 import { RACE_QUEST_ID, createRaceRacers, crossedRaceGate, generateRaceCourse, normalizeRaceRecord, raceCourseUnlocked, racePayout, raceRankLabel, raceRacerTarget, recordRaceResult, stageRaceRacers, updateRaceRacer, advanceRaceRacerGates } from './racing.js';
 import { hashString, hashUnsignedDecimal, mulberrySample, clamp, damp, formatCredits, formatNumber, pick, proceduralCallsign, proceduralVesselName, randomBetween, randomInt, seededRandom } from './random.js';
 import { EntityStore } from './entityStore.js';
-import {spawnCover,advanceCover,bumpCover,WRECK_IMPACT} from './wreckCover.js';
+import {spawnCover,advanceCover,bumpCover,queueCapitalSections,advanceCapitalSections,WRECK_IMPACT} from './wreckCover.js';
 import { NPC_FIGHTER_SCALE, SpaceRenderer, npcShipScaleForVariant } from './render.js';
 import { saveGame } from './save.js';
 import { beginSortie, finishSortie, markSortieDocked, recordSortieCredit, recordSortieEncounter, recordSortieUpgrade } from './careerMetrics.js';
@@ -3261,6 +3261,7 @@ export class GameSession {
         this.audio.play('signal-ping');
     }
     updateSimulation(dt, actions) {
+        if (this.sectionJobs?.length) advanceCapitalSections(this);
         // The combat roadmap builds in slices, also during an Arena countdown.
         if (this.fieldRoadmap && !this.fieldRoadmap.ready) advanceFieldRoadmap(this, Infinity, this.save.arenaRun?.countdown > 0 ? 10 : 32);
         if(this.arena?.run&&this.save.arenaRun.phase!=='combat')return;
@@ -13433,6 +13434,7 @@ export class GameSession {
                 ship.fleeing = saved.fleeing;
             }
         }
+        queueCapitalSections(this,ship,variant,npcShipScaleForVariant(variant));
         // The hull model streams from syncShips once it is within range or
         // targeted (render.js GLB_FETCH_*); Arena preloads its level's hulls.
         return ship;
@@ -13512,6 +13514,7 @@ export class GameSession {
         if(capitalClass==='frigate')equipFrigate(ship);
         if(capitalClass==='cruiser')equipCruiser(ship);
         equipCapitalLoot(this,ship);
+        queueCapitalSections(this,ship,variant,npcShipScaleForVariant(variant));
         // The model streams from syncShips within 6 km or when targeted; the
         // correctly scaled voxel silhouette covers the load window.
         return ship;
