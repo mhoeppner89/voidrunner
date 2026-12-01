@@ -333,7 +333,14 @@ export function shipVsObstacle(position,q,variant,scale,obstacle,out,stats){
 const pairs=new Uint32Array(1024);
 export function shipVsShip(posA,qA,variantA,scaleA,posB,qB,variantB,scaleB,out,stats){
     begin(posA,qA,variantA,scaleA,out,stats);const a=currentProfile,b=SHIP_COLLIDERS[variantB]??SHIP_COLLIDERS.kestrel,ratio=scaleB/scaleA;
-    relativeMatrix(qB);rotate(posB.x-posA.x,posB.y-posA.y,posB.z-posA.z,-qx,-qy,-qz,qw,rotated);const ox=rotated.x/scaleA,oy=rotated.y/scaleA,oz=rotated.z/scaleA;
+    const dx=posB.x-posA.x, dy=posB.y-posA.y, dz=posB.z-posA.z;
+    // contactRadius encloses the root box, including its off-centre corners.
+    const reach=a.contactRadius*scaleA + b.contactRadius*scaleB + 1e-5;
+    if (dx*dx + dy*dy + dz*dz > reach*reach) {
+        if (stats) stats.boundsTests=(stats.boundsTests??0)+1;
+        return false;
+    }
+    relativeMatrix(qB);rotate(dx,dy,dz,-qx,-qy,-qz,qw,rotated);const ox=rotated.x/scaleA,oy=rotated.y/scaleA,oz=rotated.z/scaleA;
     let pending=2;pairs[0]=0;pairs[1]=0;
     while(pending){const ib=pairs[--pending],ia=pairs[--pending],na=a.nodes[ia],nb=b.nodes[ib];
         const x=(nb.minX+nb.maxX)*ratio/2,y=(nb.minY+nb.maxY)*ratio/2,z=(nb.minZ+nb.maxZ)*ratio/2;
