@@ -389,8 +389,14 @@ export function planApproachAmbush(session, ship, plan, target, now) {
         || now < (ship.ambushCheckAt ?? 0) || !ambusherAvailable(session, ship)) return;
     ship.ambushCheckAt = now + 1;
     approach.copy(target).addScaledVector(plan.targetVelocity, 3);
-    if (session.lineBlocked(target, approach)) return;
-    let cover = session.findCoverPoint(plan.position, target, true, approach);
+    // The chosen shadow must be within 2 s of cruise or one 60-unit
+    // departure, and also within gun range of the projected target. If
+    // those spheres are disjoint, no heading can pass the final range test.
+    const seek = ship.speed * 2;
+    const firingRange = Math.min(ship.fireRange, 400);
+    if (plan.position.distanceTo(approach) > Math.max(60, seek) + firingRange + 1e-6
+        || session.lineBlocked(target, approach)) return;
+    let cover = session.findCoverPoint(plan.position, target, true, approach, seek);
     let peek = false;
     if (!cover || plan.position.distanceTo(cover) > ship.speed * 2) {
         if (plan.travel.lengthSq() < 20 ** 2) return;
@@ -411,7 +417,7 @@ export function planApproachAmbush(session, ship, plan, target, now) {
     }
     if (!cover || teammateCommitted(session, ship)) return;
     const futureRange = approach.distanceTo(cover);
-    if (futureRange > Math.min(ship.fireRange, 400) || futureRange + 20 > target.distanceTo(cover)) return;
+    if (futureRange > firingRange || futureRange + 20 > target.distanceTo(cover)) return;
     // A clear straight leg is insufficient if the pilot will slide past it.
     // The hull must actually reach shadow before the approaching mark does.
     forecastStart(ship,plan.position);

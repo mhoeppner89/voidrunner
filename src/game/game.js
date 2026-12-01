@@ -14824,7 +14824,7 @@ export class GameSession {
         }
         return this.tmpAvoidance.set(ax, ay, az);
     }
-    findCoverPoint(position, threatPosition, requireCorridor = false, approach) {
+    findCoverPoint(position, threatPosition, requireCorridor = false, approach, maxDistance = Infinity) {
         const obstacles = this.activeFieldObstacles();
         let bestDistance = COVER_SEEK_RANGE;
         let best;
@@ -14844,7 +14844,7 @@ export class GameSession {
             for (const offset of (requireCorridor ? COVER_SHOULDERS : COVER_CENTER)) {
                 candidate.set(obstacle.x, obstacle.y, obstacle.z).addScaledVector(away, depth).addScaledVector(side, offset * radius);
                 const distance = position.distanceTo(candidate);
-                if (distance >= bestDistance || !this.lineBlocked(threatPosition, candidate)
+                if (distance > maxDistance || distance >= bestDistance || !this.lineBlocked(threatPosition, candidate)
                     || requireCorridor && !corridorClear(this, position, candidate)
                     || approach && this.lineBlocked(candidate, approach)) continue;
                 best = (this.coverResult ??= new THREE.Vector3()).copy(candidate);
