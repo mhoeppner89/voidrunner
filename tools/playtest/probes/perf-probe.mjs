@@ -313,12 +313,16 @@ try {
             await Promise.all(rt.renderer.glbShipLoading.values());rt.snapshotInterpolationState();rt.syncRender(0,performance.now());
             // Captures compare the same fully arrived hulls on both builds.
             const deadline=performance.now()+15000;
-            while(rt.ships.some(s=>(rt.renderer.shipMeshes.get(s.id)?.userData.coverage??1)<1)
+            const settled=s=>{
+                const mesh=rt.renderer.shipMeshes.get(s.id);
+                return mesh?.visible && mesh.userData.glb && (mesh.userData.coverage??1)>=1;
+            };
+            while(!rt.ships.every(settled)
                 && performance.now()<deadline)await new Promise(requestAnimationFrame);
             for(const ship of rt.ships){
                 const mesh=rt.renderer.shipMeshes.get(ship.id);
                 if(!mesh?.userData.glb||!mesh.visible||(mesh.userData.coverage??1)<1||Math.abs(mesh.position.clone().project(rt.renderer.camera).x)>1)
-                    throw Error('Benchmark hull missing from view: '+ship.variant);
+                    throw Error('Benchmark hull missing from view: '+JSON.stringify({variant:ship.variant,glb:mesh?.userData.glb,visible:mesh?.visible,coverage:mesh?.userData.coverage,ndcX:mesh?.position.clone().project(rt.renderer.camera).x}));
             }
         })()`);
         await sleep(1800);
