@@ -3270,7 +3270,7 @@ export class GameSession {
             // Fixed work makes routes available on the same tick on every CPU.
             // Staging has the full countdown. Pursuers need their route sooner.
             const staging=this.arena?.run && this.save.arenaRun.countdown>0;
-            advanceFieldRoadmap(this, Infinity, staging ? 10 : 32);
+            advanceFieldRoadmap(this, Infinity, staging ? 10 : 16);
         }
         if(this.arena?.run&&this.save.arenaRun.phase!=='combat')return;
         if (this.arena?.run && this.save.arenaRun.countdown > 0) {
