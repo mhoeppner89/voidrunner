@@ -394,12 +394,13 @@ export function planApproachAmbush(session, ship, plan, target, now) {
     // those spheres are disjoint, no heading can pass the final range test.
     const seek = ship.speed * 2;
     const firingRange = Math.min(ship.fireRange, 400);
-    if (plan.position.distanceTo(approach) > Math.max(60, seek) + firingRange + 1e-6
+    const approachDistance = plan.position.distanceTo(approach);
+    if (approachDistance > Math.max(60, seek) + firingRange + 1e-6
         || session.lineBlocked(target, approach)) return;
     let cover = session.findCoverPoint(plan.position, target, true, approach, seek);
     let peek = false;
     if (!cover || plan.position.distanceTo(cover) > ship.speed * 2) {
-        if (plan.travel.lengthSq() < 20 ** 2) return;
+        if (approachDistance > 60 + firingRange + 1e-6 || plan.travel.lengthSq() < 20 ** 2) return;
         let fastest = 3;
         cover = undefined;
         for (const direction of directions) {
