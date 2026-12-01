@@ -82,7 +82,6 @@ async function packageRuntime(output) {
         await cp(join(upstream,'LICENSE'), join(kit,'LICENSE'));
         await cp('tools/assets/licenses/basis-universal.txt', join(kit,'libs/basis/LICENSE'));
     }
-    execFileSync('python3',['tools/assets/pack-drone-warmup.py',join(output,'assets/models/drones')],{stdio:'inherit'});
     const geometryReport = await packModelDelivery(output, {quantize:process.env.VR_QUANTIZE_GEOMETRY === '1'});
     if (geometryReport.length) {
         const dir=resolve('output/optimize/size');
