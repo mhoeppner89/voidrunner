@@ -776,5 +776,53 @@ export const FORGED_SOUNDS = {
    "fx/m-gong-0.mp3"
   ],
   "group": "music"
+ },
+ "storm-crackle": {
+  "files": [
+   "fx/storm-crackle-0.mp3"
+  ],
+  "group": "flight"
+ },
+ "thunderclap": {
+  "files": [
+   "fx/thunderclap-0.mp3"
+  ],
+  "group": "flight"
+ },
+ "ion-charge": {
+  "files": [
+   "fx/ion-charge-0.mp3"
+  ],
+  "group": "flight"
+ },
+ "ion-arc": {
+  "files": [
+   "fx/ion-arc-0.mp3"
+  ],
+  "group": "flight"
+ },
+ "mine-arm": {
+  "files": [
+   "fx/mine-arm-0.mp3"
+  ],
+  "group": "flight"
+ },
+ "crane-alarm": {
+  "files": [
+   "fx/crane-alarm-0.mp3"
+  ],
+  "group": "flight"
+ },
+ "drill-klaxon": {
+  "files": [
+   "fx/drill-klaxon-0.mp3"
+  ],
+  "group": "flight"
+ },
+ "drill-bore": {
+  "files": [
+   "fx/drill-bore-0.mp3"
+  ],
+  "group": "flight"
  }
 };

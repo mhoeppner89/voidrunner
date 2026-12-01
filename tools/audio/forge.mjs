@@ -15,10 +15,11 @@ import { fileURLToPath } from 'node:url';
 import * as d from './forge/dsp.mjs';
 import combat from './forge/recipes-combat.mjs';
 import cockpit from './forge/recipes-cockpit.mjs';
+import hazards from './forge/recipes-hazards.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const outDir = join(root, 'assets', 'audio', 'fx');
-const recipes = { ...combat, ...cockpit };
+const recipes = { ...combat, ...cockpit, ...hazards };
 const args = process.argv.slice(2), keepWav = args.includes('--wav');
 const only = args.filter((arg) => !arg.startsWith('--'));
 const wavDir = keepWav ? join(root, 'output', 'audio-forge') : join(tmpdir(), `voidrunner-forge-${process.pid}`);
