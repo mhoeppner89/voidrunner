@@ -4381,7 +4381,7 @@ export class SpaceRenderer {
             ports.remove(v.root,v.pad);this.disposeObject(v.root);this.disposeObject(v.pad);ports.userData.dockVisuals.delete(id);
         }
     }
-    createDroneVisual(unit) {
+    createDroneVisual(unit, materialWarmup = false) {
         const pdc = unit.type === 'pdc';
         const color = unit.type === 'repair' ? 0x68ffb0 : pdc ? 0x69e4f2 : 0xffd05c;
         const root = new THREE.Group();
@@ -4424,7 +4424,8 @@ export class SpaceRenderer {
         beam.visible = false;
         this.dynamicRoot.add(root, beam);
         this.droneModels ??= new Map();
-        const kind = pdc ? 'combat' : 'mining';
+        const proxy = materialWarmup && globalThis.document?.documentElement?.hasAttribute('data-packed-models');
+        const kind = (proxy ? 'warm-' : '') + (pdc ? 'combat' : 'mining');
         if (!this.droneModels.has(kind)) this.droneModels.set(kind,
             loadGlb(`assets/models/drones/${kind}-drone.glb`).then(model => {
                 if (this.disposed) { this.disposeObject(model); return null; }
@@ -7121,7 +7122,7 @@ export class SpaceRenderer {
         this.shieldFields.delete(actor.id);
         const droneReady=[];
         for(const type of ['mining','pdc','repair']){
-            const visual=this.createDroneVisual({id:`warm-${type}`,type});
+            const visual=this.createDroneVisual({id:`warm-${type}`,type}, true);
             root.add(visual.root,visual.beam);droneReady.push(visual.ready);
             this.updateMiningDebris(visual.root,true,0);this.updateMiningDebris(visual.root,true,1);
             this.updateRepairSparks(visual.root,true,1);
