@@ -1,4 +1,8 @@
+import {mines} from '../../../src/game/locations/minefieldLayout.js';
+
+const [x,y,z]=mines[0];
 const shots={
+    casing:[[x+24,y+9,z+38],[x,y-2,z]],
     approach:[[-380,340,1750],[-60,0,180]],
     intersection:[[95,160,770],[-120,20,-260]],
     lane:[[0,36,795],[-52,38,413]],
@@ -9,7 +13,7 @@ const shots={
     lure:[[288,42,-212],[285,25,-400]],
     escape:[[172,80,-47],[285,25,-370]],
 };
-export const paths={'Approach':['approach','intersection'],'Lane run':['lane','cross'],
+export const paths={'Mine casing':['casing','casing'],'Approach':['approach','intersection'],'Lane run':['lane','cross'],
     'Lane ambush':['ambush','ambush'],'Loose mine':['drift','drift'],'Chain reaction':['chain','chain'],'Lure pursuit':['lure','escape']};
 export async function makeCamera(s){
     const T=await import('three');

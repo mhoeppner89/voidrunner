@@ -40,9 +40,9 @@ export const locations=[{
     captures:{'Approach from outside':'approach','Entering the murk':'murk','Dust lane ambush':'lane','Arc discharge':'arc','The eye':'eye','Layout':'layout'},
 },{
     name:'Wardline Minefield',site:'wardline-minefield',captureDirectory:'minefield',
-    scenario:'free-flight',comparison:[['round1','First block-out',['approach','lane','chain','lure','layout']],['blockout','Revised belts']],makeCamera:mineCamera,paths:minePaths,
+    scenario:'free-flight',comparison:[['blockout','Approved block-out'],['art','Art pass']],makeCamera:mineCamera,paths:minePaths,
     simulationPaths:['Lane run','Lane ambush','Loose mine','Chain reaction','Lure pursuit'],
-    captures:{'Approach':'approach','Lane run':'lane','Lane ambush':'ambush','Loose mine':'drift','Chain reaction':'chain','Lure pursuit':'lure','Field chart':'layout'},
+    captures:{'Mine casing':'casing','Approach':'approach','Lane run':'lane','Lane ambush':'ambush','Loose mine':'drift','Chain reaction':'chain','Lure pursuit':'lure','Field chart':'layout'},
 },{
     name:'Thunderhead Deck',site:'thunderhead-deck',environment:'asteroid-field',scenario:'free-flight',
     captureDirectory:'thunderhead',comparison:[['blockout-v2','Approved block-out'],['art','Art pass']],...thunderhead,
