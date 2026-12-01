@@ -7,8 +7,9 @@ import {join} from 'node:path';
 
 const groups = [
     ['wreck breakup', ['spawnCover','sectionProfiles','destroyShip']],
+    ['wreck preparation', ['advanceCapitalSections','buildSections']],
     ['wreck physics', ['advanceCover']],
-    ['roadmap', ['buildFieldRoadmap','advanceFieldRoadmap']],
+    ['roadmap', ['buildFieldRoadmap','advanceFieldRoadmap','planCombatRoute']],
     ['travel A*', ['routeAStar','ensureRouteGrid']],
     ['ambush', ['planApproachAmbush','tryFieldAmbush']],
     ['cover planning', ['advanceCoverSearches','coverRoute','planCoverBreak']],
@@ -76,9 +77,10 @@ export async function beginStepProfile(scene, steps, directory) {
                     rows[i].gcMs += Math.max(0, Math.min(hi,end[i])-Math.max(lo,start[i]))/1000;
             }
             const byWall = [...rows].sort((a,b) => b.wallMs-a.wallMs);
-            const tail = fraction => {
+            const byThread = [...rows].sort((a,b) => b.threadMs-a.threadMs);
+            const tail = (ranked,fraction) => {
                 const totals = {};
-                for (const row of byWall.slice(0, Math.max(1,Math.ceil(count*fraction)))) {
+                for (const row of ranked.slice(0, Math.max(1,Math.ceil(count*fraction)))) {
                     for (const [name,n] of Object.entries(row.samples)) totals[name]=(totals[name]??0)+n;
                 }
                 return Object.fromEntries(Object.entries(totals).sort((a,b)=>b[1]-a[1]));
@@ -87,7 +89,8 @@ export async function beginStepProfile(scene, steps, directory) {
             const path = join(directory,scene+'.json');
             await writeFile(path, JSON.stringify({events,rows}));
             await writeFile(join(directory,scene+'.cpuprofile'), JSON.stringify(profile));
-            return {path, top5PercentSamples:tail(.05), top1PercentSamples:tail(.01)};
+            return {path, top5PercentSamples:tail(byWall,.05), top1PercentSamples:tail(byWall,.01),
+                threadTop5:cpu && tail(byThread,.05), threadTop1:cpu && tail(byThread,.01)};
         },
     };
 }

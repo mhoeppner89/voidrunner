@@ -75,7 +75,7 @@ async function measure(scene) {
     const durations = new Float64Array(steps);
     const threadTimes = typeof process.threadCpuUsage === 'function' ? new Float64Array(steps) : undefined;
     const hash = createHash('sha256');
-    let peakShips = 0, count = 0, deathStep, bays = 0, spawnedWarrant = false;
+    let peakShips = 0, count = 0, deathStep, bays = 0, spawnedWarrant = false, stagingMapReady = false;
     const events = [];
     const event = (step, name) => events.push({step,name});
     const profile = process.env.ATTRIBUTION
@@ -117,6 +117,9 @@ async function measure(scene) {
         }
         count = i+1;
         if (carrierEvents) {
+            if (!stagingMapReady && session.fieldRoadmap?.ready) {
+                stagingMapReady=true; event(i,'staging roadmap ready');
+            }
             if (session.runBattle.group && !peakShips) event(i, 'opening group arrived');
             const launched = session.runBattle.lanes?.filter(b => b.fighterId).length ?? 0;
             if (launched>bays) {
