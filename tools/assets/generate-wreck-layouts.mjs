@@ -47,6 +47,9 @@ export async function buildWreckLayouts(){
                     for(const livery of liveries){
                         const entity={id:'layout',variant,role,faction:'independents',livery,position:[0,0,0],velocity:[0,0,0]};
                         const source=renderer.createGlbShipMesh(entity,model,config,variant);
+                        source.children[0].traverse(mesh=>{
+                            if(mesh.isMesh)mesh.material=Array.isArray(mesh.material)?mesh.material.map(m=>m.clone()):mesh.material.clone();
+                        });
                         const {template,data}=factory.prepare(source),key=wreckLayoutKey(data);
                         const header=template.sections.map(s=>[s.key,s.origin.toArray(),s.mass,s.radius,
                             s.parts.map(p=>p.component?[p.slot,p.component]:p.slot)]);

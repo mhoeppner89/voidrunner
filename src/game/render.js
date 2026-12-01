@@ -6198,7 +6198,7 @@ export class SpaceRenderer {
             this.syncCapitalParts(source,ship);
             this.wreckFactory??=new ShipWreckFactory();
             const hardware=[...(this.turretMeshes?.values()??[])].filter(mesh=>mesh.visible&&mesh.userData.attachment?.ownerId===ship.id);
-            effect=this.wreckFactory.create(source,ship,hardware,this.wreckLayouts);
+            effect=this.wreckFactory.create(source,ship,hardware,this.wreckLayouts??{});
             if(effect){this.scene.add(effect.object);this.effects.push(effect);}
         }
         for(const body of sections){
