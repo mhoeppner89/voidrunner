@@ -14,6 +14,21 @@ ROOT = Path(__file__).resolve().parents[2]
 CACHE = ROOT / '.workbench' / 'hull-delivery'
 
 
+def has_default_colour(image):
+    if image.format != 'PNG' or image.info.get('icc_profile') or image.getexif().get(274, 1) != 1:
+        return False
+    # A PNG sRGB chunk specifies the same standard colour space as a WebP
+    # with no ICC profile. Reject independent gamma or primaries overrides.
+    info = image.info
+    if 'srgb' in info:
+        return (info.get('gamma', 0.45455) == 0.45455 and
+                info.get('chromaticity', SRGB_PRIMARIES) == SRGB_PRIMARIES)
+    return not info.keys() & {'gamma', 'chromaticity', 'exif'}
+
+
+SRGB_PRIMARIES = (0.3127, 0.329, 0.64, 0.33, 0.3, 0.6, 0.15, 0.06)
+
+
 def pack(name, source, output):
     json_length, = struct.unpack_from('<I', source, 12)
     scene = json.loads(source[20:20 + json_length])
@@ -25,8 +40,8 @@ def pack(name, source, output):
         data = binary[start:start + view['byteLength']]
         if index in images:
             with Image.open(BytesIO(data)) as original:
-                # Preserve the decoder and colour interpretation of tagged maps and JPEGs.
-                if original.format == 'PNG' and not original.info.keys() & {'icc_profile', 'gamma', 'srgb', 'chromaticity', 'exif'}:
+                # Preserve nonstandard colour transforms and orientation.
+                if has_default_colour(original):
                     rgba = original.convert('RGBA')
                     encoded = BytesIO()
                     rgba.save(encoded, 'WEBP', lossless=True, method=5, exact=True)
