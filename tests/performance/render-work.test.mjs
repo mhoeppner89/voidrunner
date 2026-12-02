@@ -213,3 +213,41 @@ await new Promise(r=>setTimeout(r,70));const next=run('second',1000);
 assert.deepEqual(await Promise.all([first,next]),[false,true]);
 assert.deepEqual(queries.map(([label])=>label),['second']);
 });
+
+test('flight waits for both drone coverage programs even when an older link exceeds the asset timeout', async () => {
+    const owner = Object.create(SpaceRenderer.prototype), scene = new THREE.Scene();
+    const root = new THREE.Group(), drone = new THREE.Group();
+    drone.name = 'drone:warm-pdc';
+    const lamp = new THREE.Mesh(), plating = new THREE.Mesh();
+    plating.material.alphaHash = true;
+    drone.add(lamp, plating); root.add(drone);
+    const variants = [], uniforms = [];
+    let release = false, done = false, submitted;
+    const submittedBoth = new Promise(resolve => { submitted = resolve; });
+    const slow = {isReady: () => release, getUniforms: () => uniforms.push('first')};
+    const fast = {isReady: () => true, getUniforms: () => uniforms.push('last')};
+    Object.assign(owner, {
+        scene, camera: new THREE.PerspectiveCamera(), combatWarmupRoot: root, bloomSceneTarget: {},
+        prepareCombatWarmup: () => root, bloomEnabled: () => true,
+        renderer: {
+            info: {programs: [slow, fast]}, extensions: {has: () => true},
+            getRenderTarget: () => null, setRenderTarget() {},
+            compile() {
+                variants.push([lamp.material.alphaHash, plating.material.alphaHash]);
+                if (variants.length === 4) submitted();
+            },
+        },
+    });
+    const preparation = owner.prepareActiveScene({timeoutMs: 1}).then(() => { done = true; });
+    await submittedBoth;
+    await new Promise(resolve => setTimeout(resolve, 10));
+    assert.deepEqual(variants, [[false,true],[true,false],[false,true],[true,false]]);
+    assert.equal(done, false);
+    assert.deepEqual(uniforms, []);
+    release = true;
+    await preparation;
+    assert.deepEqual(uniforms, ['first','last']);
+    assert.equal(lamp.material.alphaHash, false);
+    assert.equal(plating.material.alphaHash, true);
+    for (const mesh of [lamp, plating]) { mesh.material.dispose(); mesh.geometry.dispose(); }
+});

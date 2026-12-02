@@ -1,7 +1,7 @@
 // Render-only work reduction. Explicit world-space queries still use Three's
 // updateWorldMatrix(), including for hidden objects; gameplay is unaffected.
 const guardedRoots = new WeakSet();
-const preparedApplePrograms = new WeakSet();
+const preparedPrograms = new WeakSet();
 const appleCompileBatches = new WeakMap();
 
 // All streamed scenes use the same WebGL command queue. Other stations and
@@ -108,8 +108,12 @@ export async function prepareRenderScene(renderer, scene, camera, target, {timeo
     if (shouldCancel()) return false;
     const uploaded = prepareSceneTextures(renderer, scene, shouldCancel);
     if (uploaded === false || (uploaded !== true && !await uploaded)) return false;
+    const programs = compileScenePrograms(renderer, scene, camera, target, lightingScene);
+    return prepareLinkedPrograms(renderer, programs, {timeoutMs, shouldCancel, appleDriver});
+}
+
+export function compileScenePrograms(renderer, scene, camera, target, lightingScene) {
     const previous = renderer.getRenderTarget();
-    let programs;
     try {
         renderer.setRenderTarget(target);
         const materials = renderer.compile(scene, camera, lightingScene);
@@ -128,31 +132,42 @@ export async function prepareRenderScene(renderer, scene, camera, target, {timeo
                 else if (state?.currentProgram) relevant.add(state.currentProgram);
                 else { complete = false; break; }
             }
-            programs = complete ? [...relevant] : [...(renderer.info?.programs ?? [])];
-        } else programs = [...(renderer.info?.programs ?? [])];
+            return complete ? [...relevant] : [...(renderer.info?.programs ?? [])];
+        } else return [...(renderer.info?.programs ?? [])];
     } finally { renderer.setRenderTarget(previous); }
+}
+
+// Snapshot the actual programs, not each material's currentProgram. A material
+// can switch shadow/geometry variants while another batch is still linking.
+export async function prepareLinkedPrograms(renderer, programs, {timeoutMs = Infinity, shouldCancel = () => false, appleDriver = isAppleTouchDevice()} = {}) {
     const deadline = performance.now() + timeoutMs;
-    const parallelApple = appleDriver && renderer.extensions?.has?.('KHR_parallel_shader_compile');
-    if (parallelApple) {
-        programs = programs.filter(program => !preparedApplePrograms.has(program));
+    const parallel = renderer.extensions?.has?.('KHR_parallel_shader_compile');
+    if (parallel) {
+        programs = programs.filter(program => !preparedPrograms.has(program));
         if (!programs.length) return !shouldCancel();
-        // Even fenceSync can synchronously wait behind a cold WebKit link.
-        // Dispatch the queued work without a round trip. The measured cold
-        // link took 85 ms; allow that first link to run before polling KHR.
-        if (!await awaitAppleCompileBatch(renderer, deadline)) return false;
+        if (appleDriver) {
+            // WebKit can synchronize even a fence behind a newly submitted link.
+            if (!await awaitAppleCompileBatch(renderer, deadline)) return false;
+        } else {
+            renderer.getContext?.()?.flush?.();
+            await yieldRenderSetup();
+        }
     } else if (programs.length) {
-        const ready = await waitForRenderWork(renderer, {timeoutMs: Math.max(0, deadline - performance.now()), shouldCancel});
+        const ready = await waitForRenderWork(renderer, {timeoutMs, shouldCancel});
         if (!ready || shouldCancel()) return false;
     }
     // Poll program readiness ourselves. Three's compileAsync keeps polling
     // disposed material properties after cancellation or a context reset.
+    // A streamed material may lose its final owner while another stage links.
+    const released = program => 'program' in program && !program.program;
     while (!shouldCancel()) {
-        if (programs.every(program => !program.isReady || program.isReady())) {
+        if (programs.every(program => released(program) || !program.isReady || program.isReady())) {
             let uniformDeadline = performance.now() + 3;
             for (const program of programs) {
                 if (shouldCancel()) return false;
+                if (released(program)) continue;
                 program.getUniforms?.();
-                if (parallelApple) preparedApplePrograms.add(program);
+                if (parallel) preparedPrograms.add(program);
                 if (performance.now() >= uniformDeadline) {
                     await yieldRenderSetup();
                     uniformDeadline = performance.now() + 3;
