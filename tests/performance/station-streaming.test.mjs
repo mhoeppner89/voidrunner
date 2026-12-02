@@ -34,15 +34,14 @@ test('preparing a streamed scene does not wait for unrelated shader programs',as
  scene.children[0].geometry.dispose();material.dispose();
 });
 
-test('shader readiness queries wait for queued linking even with parallel compilation',async()=>{
- const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera();let ready=false,uniforms=0,deleted=0;
- const gl={SYNC_GPU_COMMANDS_COMPLETE:1,ALREADY_SIGNALED:2,CONDITION_SATISFIED:3,TIMEOUT_EXPIRED:4,WAIT_FAILED:5,
-  fenceSync:()=>({}),flush(){},clientWaitSync:()=>ready?3:4,deleteSync:()=>deleted++};
+test('parallel shader warmup polls KHR completion before inspecting uniforms',async()=>{
+ const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera();let ready=false,uniforms=0,flushes=0;
+ const gl={flush(){flushes++;},fenceSync(){throw Error('GPU queue fence in the parallel compiler');}};
  const renderer={getContext:()=>gl,getRenderTarget:()=>null,setRenderTarget(){},compile(){},extensions:{has:()=>true},
-  info:{programs:[{isReady:()=>true,getUniforms(){uniforms++;}}]}};
- const pending=prepareRenderScene(renderer,scene,camera,{}, {timeoutMs:1000});
- await Promise.resolve();assert.equal(uniforms,0,'do not synchronously query a still-pending linked shader');
- ready=true;assert.equal(await pending,true);assert.equal(uniforms,1);assert.equal(deleted,1);
+  info:{programs:[{isReady:()=>ready,getUniforms(){assert.ok(ready);uniforms++;}}]}};
+ const pending=prepareRenderScene(renderer,scene,camera,{}, {timeoutMs:1000,appleDriver:false});
+ await new Promise(resolve=>setTimeout(resolve,15));assert.equal(uniforms,0);assert.equal(flushes,1);
+ ready=true;assert.equal(await pending,true);assert.equal(uniforms,1);
 });
 
 test('flight waits for streamed station assemblies before compiling their shaders',async()=>{
@@ -124,23 +123,36 @@ test('traffic warmup retains voxel fallbacks and one paint representative per ma
  geometry.dispose();material.dispose();map.dispose();
 });
 
-test('later hull buffer preparation draws only new off-camera geometry and restores state on failure',()=>{
- const r=Object.create(SpaceRenderer.prototype),stage=new THREE.Group(),hull=new THREE.Mesh(new THREE.BoxGeometry(),new THREE.MeshStandardMaterial()),other=new THREE.Mesh(new THREE.BoxGeometry(),new THREE.MeshStandardMaterial());
- hull.userData.borrowedWarmupGeometry=true;stage.add(hull,other);r.scene=new THREE.Scene();r.scene.add(stage);r.camera=new THREE.PerspectiveCamera();r.stationWarmupTarget={};let target={name:'visible'};const previous=target;
- r.renderer={getRenderTarget:()=>target,setRenderTarget:t=>target=t,shadowMap:{enabled:true},render(){assert.equal(hull.frustumCulled,false);assert.equal(other.frustumCulled,true);assert.equal(this.shadowMap.enabled,false);assert.equal(target,r.stationWarmupTarget);throw Error('lost context');}};
- assert.throws(()=>r.prepareTrafficBuffers(stage),/lost context/);assert.equal(target,previous);assert.equal(r.renderer.shadowMap.enabled,true);assert.equal(hull.frustumCulled,true);assert.equal(other.frustumCulled,true);
- hull.geometry.dispose();hull.material.dispose();other.geometry.dispose();other.material.dispose();
+test('traffic buffer uploads isolate the new hull and preserve live scene and shadow state on failure',async()=>{
+ const r=Object.create(SpaceRenderer.prototype),stage=new THREE.Group(),hull=new THREE.Mesh(),representative=new THREE.Mesh();
+ hull.userData.borrowedWarmupGeometry=true;stage.add(hull,representative);
+ r.scene=new THREE.Scene();r.camera=new THREE.PerspectiveCamera();r.stationWarmupTarget={};
+ const light=new THREE.DirectionalLight(),world=new THREE.Mesh();r.scene.add(light,world);
+ const children=r.scene.children,original={};let target=original;
+ const shadowMap={enabled:true,type:THREE.PCFSoftShadowMap,autoUpdate:true,needsUpdate:true};
+ r.sunLight=light;light.castShadow=true;const submitted={enabled:false,type:THREE.PCFShadowMap,cast:false,fog:null,environment:null};
+ r.renderer={shadowMap,getRenderTarget:()=>target,setRenderTarget:t=>target=t,render(scene){
+  assert.deepEqual(scene.children,[light,hull]);assert.equal(target,r.stationWarmupTarget);
+  assert.equal(hull.frustumCulled,false);assert.equal(shadowMap.enabled,false);assert.equal(light.castShadow,false);
+  assert.equal(shadowMap.needsUpdate,false);throw Error('context lost');
+ }};
+ await assert.rejects(r.prepareTrafficBuffers(stage,submitted),/context lost/);
+ assert.equal(r.scene.children,children);assert.equal(hull.parent,stage);assert.equal(hull.frustumCulled,true);
+ assert.equal(light.castShadow,true);assert.deepEqual(shadowMap,{enabled:true,type:THREE.PCFSoftShadowMap,autoUpdate:true,needsUpdate:true});assert.equal(target,original);
 });
 
-test('new traffic buffers are actually drawn even when the warmup root is detached',()=>{
- const r=Object.create(SpaceRenderer.prototype),root=new THREE.Group(),stage=new THREE.Group(),hull=new THREE.Mesh(new THREE.BoxGeometry(),new THREE.MeshBasicMaterial());
- hull.userData.borrowedWarmupGeometry=true;stage.add(hull);root.add(stage);r.combatWarmupRoot=root;r.scene=new THREE.Scene();r.camera=new THREE.PerspectiveCamera();r.stationWarmupTarget={};
- let target=null,draws=0;r.renderer={getRenderTarget:()=>target,setRenderTarget:t=>target=t,shadowMap:{enabled:true},render(scene){draws++;assert.equal(root.parent,scene,'the hidden root must participate in the draw');assert.equal(hull.frustumCulled,false);}};
- r.prepareTrafficBuffers(stage);
- assert.equal(draws,1);assert.equal(root.parent,null,'the temporary root does not remain in the flight scene');assert.equal(hull.frustumCulled,true);assert.equal(target,null);
- r.renderer.render=()=>{throw Error('context lost');};assert.throws(()=>r.prepareTrafficBuffers(stage),/context lost/);
- assert.equal(root.parent,null,'failed warmup also restores the detached root');assert.equal(hull.frustumCulled,true);assert.equal(target,null);
- hull.geometry.dispose();hull.material.dispose();
+test('streamed traffic draws each new offscreen hull once and restores the world between slices',async()=>{
+ const r=Object.create(SpaceRenderer.prototype),stage=new THREE.Group(),world=new THREE.Group();
+ for(let i=0;i<35;i++){const hull=new THREE.Mesh();hull.userData.borrowedWarmupGeometry=true;stage.add(hull);}
+ r.scene=new THREE.Scene();r.scene.add(world);r.camera=new THREE.PerspectiveCamera();r.stationWarmupTarget={};
+ let target=null;const drawn=[];
+ r.renderer={getRenderTarget:()=>target,setRenderTarget:t=>target=t,shadowMap:{},render(scene){
+  assert.ok(scene.children.length<=16);drawn.push(...scene.children);
+ }};
+ const uploading=r.prepareTrafficBuffers(stage);
+ assert.equal(drawn.length,16);assert.equal(target,null);assert.deepEqual(r.scene.children,[world]);
+ await uploading;assert.deepEqual(drawn,stage.children);assert.equal(stage.parent,null);
+ assert.ok(stage.children.every(mesh=>mesh.frustumCulled&&mesh.parent===stage));
 });
 
 test('GPU preparation waits asynchronously for queued work and releases fences on completion, cancellation and timeout',async()=>{
@@ -293,4 +305,27 @@ test('quiet station streaming waits for first flight, honors data saving and loa
     assert.deepEqual(requests, ['rook']);
     complete();
     await renderer.backgroundStationLoad;
+});
+
+test('departure freighter preparation reuses both sides of the retained paint and restores every material',()=>{
+ const r=Object.create(SpaceRenderer.prototype),template=new THREE.Group(),map=new THREE.Texture();
+ const paint=new THREE.MeshStandardMaterial({map,normalMap:map,metalnessMap:map,roughnessMap:map,emissiveMap:map});
+ paint.name='Wayfarer Concord authored PBR';
+ template.add(new THREE.Mesh(new THREE.BoxGeometry(),paint));
+ const root=r.combatWarmupRoot=new THREE.Group();
+ r.prepareTrafficWarmup(root,[['kestrel',template]]);
+ const seen=[],sourcePaints=new Set();let selected=0,target=null;
+ root.traverse(mesh=>{if(mesh.userData.departureFreighterPaint){selected++;sourcePaints.add(mesh.material);}});
+ assert.ok(selected>0);
+ r.prepareFreighterPaint=true;r.scene=new THREE.Scene();r.camera=new THREE.Camera();
+ const programs=[{id:1},{id:2}];
+ r.renderer={getRenderTarget:()=>target,setRenderTarget:t=>target=t,info:{programs},compile(batch){
+  const flags=new Set();batch.traverse(mesh=>{assert.equal(mesh.material.side,THREE.DoubleSide);flags.add(Boolean(mesh.material.emissiveMap));});
+  seen.push([...flags]);
+ }};
+ assert.deepEqual(r.compileDepartureFreighterPaint({}),programs);
+ assert.deepEqual(seen,[[true],[false]]);
+ assert.deepEqual(r.compileDepartureFreighterPaint({}),[]);
+ for(const source of sourcePaints){assert.equal(source.side,THREE.FrontSide);assert.equal(source.emissiveMap,map);}
+ assert.equal(target,null);r.disposeCombatWarmup();template.children[0].geometry.dispose();paint.dispose();map.dispose();
 });

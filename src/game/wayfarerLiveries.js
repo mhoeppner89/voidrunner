@@ -72,9 +72,16 @@ export function resolveWayfarerLivery(faction='concord',seed=''){
   return WAYFARER_INDEPENDENT_LIVERIES[hash%WAYFARER_INDEPENDENT_LIVERIES.length];
 }
 
+const paintIds=Object.keys(WAYFARER_LIVERIES);
+const patternMask=paintIds.map((id,index)=>{
+  const scheme=WAYFARER_LIVERIES[id];
+  const mask=scheme.original?'mainZone=band(sourceRow,6.,.10);accentZone=max(band(sourceRow,5.,.10),band(sourceRow,4.,.10));':scheme.mask;
+  return `if(wfPattern==${index}){${mask}}`;
+}).join(' else ');
+
 const declarations=`
   uniform vec3 wfMain,wfNeutral,wfAccent;
-  uniform float wfPatternContrast;
+  uniform float wfPatternContrast;uniform int wfPattern;
   varying vec3 wfPaintPosition;
   float band(float value,float center,float width){
     float aa=max(fwidth(value),.0008);
@@ -97,6 +104,7 @@ function paintMaterial(source,frame,id,contrast){
     shader.uniforms.wfMain={value:new THREE.Color(scheme.main??0x23394e)};
     shader.uniforms.wfNeutral={value:new THREE.Color(scheme.neutral??0xbdbaa5)};
     shader.uniforms.wfAccent={value:new THREE.Color(scheme.accent??0xc6a048)};
+    shader.uniforms.wfPattern={value:paintIds.indexOf(id)};
     shader.uniforms.wfPatternContrast={value:contrast?1:0};
     shader.uniforms.wfPaintFrame={value:frame};
     shader.vertexShader='uniform mat4 wfPaintFrame; varying vec3 wfPaintPosition;\n'+shader.vertexShader;
@@ -106,7 +114,7 @@ function paintMaterial(source,frame,id,contrast){
       vec3 p=wfPaintPosition;float x=p.x,y=p.y,z=p.z;
       float mainZone=0.,accentZone=0.,neutralPatch=0.;
       float sourceRow=floor(clamp(1.-vMapUv.y,0.,.9999)*8.);
-      ${scheme.original?'mainZone=band(sourceRow,6.,.10);accentZone=max(band(sourceRow,5.,.10),band(sourceRow,4.,.10));':scheme.mask}
+      ${patternMask}
       mainZone=clamp(mainZone,0.,1.);accentZone=clamp(accentZone,0.,1.);
       vec3 paint=mix(wfNeutral,wfMain,mainZone);
       paint=mix(paint,wfAccent,accentZone);paint=mix(paint,wfNeutral,neutralPatch);
@@ -124,7 +132,7 @@ function paintMaterial(source,frame,id,contrast){
       diffuseColor.rgb=mix(diffuseColor.rgb,finish,coating);
     `);
   };
-  material.customProgramCacheKey=()=>`wayfarer-paint-pattern-v1-${id}-${contrast?1:0}`;
+  material.customProgramCacheKey=()=>'wayfarer-paint-layout-v2';
   material.needsUpdate=true;return material;
 }
 

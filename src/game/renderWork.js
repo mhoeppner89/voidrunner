@@ -1,7 +1,7 @@
 // Render-only work reduction. Explicit world-space queries still use Three's
 // updateWorldMatrix(), including for hidden objects; gameplay is unaffected.
 const guardedRoots = new WeakSet();
-const preparedApplePrograms = new WeakSet();
+const preparedPrograms = new WeakSet();
 const appleCompileBatches = new WeakMap();
 
 // All streamed scenes use the same WebGL command queue. Other stations and
@@ -62,6 +62,33 @@ export async function waitForRenderWork(renderer,{timeoutMs=8000,shouldCancel=()
     }finally{gl.deleteSync(sync);}
 }
 
+// Submit each material and its real vertex/index buffers, including every
+// multi-material group. One primitive and one instance are sufficient to
+// create their GPU bindings during a hidden upload.
+export function drawWarmupBuffers(renderer, scene, camera) {
+    const draw = renderer.renderBufferDirect;
+    if (!draw) return renderer.render(scene, camera);
+    const target = renderer.getRenderTarget?.(), slice = {start: 0, count: 0};
+    renderer.renderBufferDirect = function (view, passScene, geometry, material, object, group) {
+        // Three may render a different camera/target while constructing an
+        // environment map. Preserve those persistent auxiliary surfaces.
+        if (view !== camera || passScene !== scene || renderer.getRenderTarget?.() !== target)
+            return draw.call(renderer, view, passScene, geometry, material, object, group);
+        slice.start = Math.max(geometry.drawRange.start, group?.start ?? 0);
+        slice.count = group ? Math.max(0, Math.min(3, group.start + group.count - slice.start)) : 3;
+        const count = object.count, instances = geometry.instanceCount;
+        if (object.isInstancedMesh) object.count = Math.min(1, count);
+        else if (geometry.isInstancedBufferGeometry) geometry.instanceCount = Math.min(1, instances);
+        try { draw.call(renderer, view, passScene, geometry, material, object, slice); }
+        finally {
+            if (object.isInstancedMesh) object.count = count;
+            else if (geometry.isInstancedBufferGeometry) geometry.instanceCount = instances;
+        }
+    };
+    try { renderer.render(scene, camera); }
+    finally { renderer.renderBufferDirect = draw; }
+}
+
 export function warmRenderBuffers(renderer,scene,camera,target,roots=[scene]) {
     if(!renderer.render)return;
     const previous=renderer.getRenderTarget(),shadows=renderer.shadowMap.enabled,culled=[];
@@ -108,8 +135,12 @@ export async function prepareRenderScene(renderer, scene, camera, target, {timeo
     if (shouldCancel()) return false;
     const uploaded = prepareSceneTextures(renderer, scene, shouldCancel);
     if (uploaded === false || (uploaded !== true && !await uploaded)) return false;
+    const programs = compileScenePrograms(renderer, scene, camera, target, lightingScene);
+    return prepareLinkedPrograms(renderer, programs, {timeoutMs, shouldCancel, appleDriver});
+}
+
+export function compileScenePrograms(renderer, scene, camera, target, lightingScene) {
     const previous = renderer.getRenderTarget();
-    let programs;
     try {
         renderer.setRenderTarget(target);
         const materials = renderer.compile(scene, camera, lightingScene);
@@ -128,31 +159,42 @@ export async function prepareRenderScene(renderer, scene, camera, target, {timeo
                 else if (state?.currentProgram) relevant.add(state.currentProgram);
                 else { complete = false; break; }
             }
-            programs = complete ? [...relevant] : [...(renderer.info?.programs ?? [])];
-        } else programs = [...(renderer.info?.programs ?? [])];
+            return complete ? [...relevant] : [...(renderer.info?.programs ?? [])];
+        } else return [...(renderer.info?.programs ?? [])];
     } finally { renderer.setRenderTarget(previous); }
+}
+
+// Snapshot the actual programs, not each material's currentProgram. A material
+// can switch shadow/geometry variants while another batch is still linking.
+export async function prepareLinkedPrograms(renderer, programs, {timeoutMs = Infinity, shouldCancel = () => false, appleDriver = isAppleTouchDevice()} = {}) {
     const deadline = performance.now() + timeoutMs;
-    const parallelApple = appleDriver && renderer.extensions?.has?.('KHR_parallel_shader_compile');
-    if (parallelApple) {
-        programs = programs.filter(program => !preparedApplePrograms.has(program));
-        if (!programs.length) return !shouldCancel();
-        // Even fenceSync can synchronously wait behind a cold WebKit link.
-        // Dispatch the queued work without a round trip. The measured cold
-        // link took 85 ms; allow that first link to run before polling KHR.
-        if (!await awaitAppleCompileBatch(renderer, deadline)) return false;
+    const parallel = renderer.extensions?.has?.('KHR_parallel_shader_compile');
+    programs = programs.filter(program => !preparedPrograms.has(program));
+    if (!programs.length) return !shouldCancel();
+    if (parallel) {
+        if (appleDriver) {
+            // WebKit can synchronize even a fence behind a newly submitted link.
+            if (!await awaitAppleCompileBatch(renderer, deadline)) return false;
+        } else {
+            renderer.getContext?.()?.flush?.();
+            await yieldRenderSetup();
+        }
     } else if (programs.length) {
-        const ready = await waitForRenderWork(renderer, {timeoutMs: Math.max(0, deadline - performance.now()), shouldCancel});
+        const ready = await waitForRenderWork(renderer, {timeoutMs, shouldCancel});
         if (!ready || shouldCancel()) return false;
     }
     // Poll program readiness ourselves. Three's compileAsync keeps polling
     // disposed material properties after cancellation or a context reset.
+    // A streamed material may lose its final owner while another stage links.
+    const released = program => 'program' in program && !program.program;
     while (!shouldCancel()) {
-        if (programs.every(program => !program.isReady || program.isReady())) {
+        if (programs.every(program => released(program) || !program.isReady || program.isReady())) {
             let uniformDeadline = performance.now() + 3;
             for (const program of programs) {
                 if (shouldCancel()) return false;
+                if (released(program)) continue;
                 program.getUniforms?.();
-                if (parallelApple) preparedApplePrograms.add(program);
+                if (parallel || program.program) preparedPrograms.add(program);
                 if (performance.now() >= uniformDeadline) {
                     await yieldRenderSetup();
                     uniformDeadline = performance.now() + 3;
@@ -164,6 +206,17 @@ export async function prepareRenderScene(renderer, scene, camera, target, {timeo
         await new Promise(resolve => setTimeout(resolve, 10));
     }
     return false;
+}
+
+// More hulls or stations can submit links during texture uploads or driver
+// polling. Drain the new handles before a hidden draw touches their uniforms.
+export async function finishSubmittedPrograms(renderer, shouldCancel) {
+    for (;;) {
+        if (shouldCancel()) return false;
+        const pending = renderer.info?.programs?.filter(p => p.program && !preparedPrograms.has(p));
+        if (!pending?.length) return true;
+        if (!await prepareLinkedPrograms(renderer, pending, {shouldCancel})) return false;
+    }
 }
 
 export function skipHiddenWorldMatrices(root) {

@@ -1589,6 +1589,8 @@ export class GameSession {
         await prepareFlightColliders([playerShipVariant(this.save.player.shipId), ...this.ships.map(npcFlightVariant)]);
         // Populate the visible scene before compiling so the warm-up includes
         // the actual traffic variants and the current local environment.
+        // Hull streaming measures distance from the camera, including before
+        // the first frame at a distant berth.
         this.renderer.updateCamera(this.save.player.position, this.save.player.prevPosition, this.save.player.rotation, this.save.player.prevRotation, this.save.player.angularVelocity, 0, false, 0, 0);
         this.renderer.targetId = this.ships.find(ship => ship.id === this.save.player.currentTargetId)?.id;
         this.renderer.combatHullPriority = Boolean(this.arena || this.audio?.currentContext === 'combat');
@@ -1599,7 +1601,7 @@ export class GameSession {
         // A hidden multiplayer canvas may never finish optional shader
         // warmup. The next visible frame can compile what it actually uses.
         if (!this.arena?.multiplayer || typeof document === 'undefined' || !document.hidden) {
-            await this.renderer.prepareActiveScene?.();
+            await this.renderer.prepareActiveScene?.({docked: Boolean(this.save.player.dockedAt)});
             this.renderer.markVisibleShipsPresented?.();
             this.renderer.render();
         }

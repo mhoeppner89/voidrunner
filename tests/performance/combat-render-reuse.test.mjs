@@ -21,15 +21,58 @@ test('repeated salvos reuse their GPU resources without changing transforms or f
  assert.ok(new THREE.Vector3(0,0,-1).applyQuaternion(mesh.quaternion).distanceTo(new THREE.Vector3(1,0,0))<1e-12);
  const c={...b,faction:'pirates'};r.syncProjectiles([c],store);const enemy=r.projectileMeshes.get(c.slot);assert.notEqual(enemy,mesh);assert.equal(enemy.material.color.getHex(),0xff8a5b);
  r.syncProjectiles([b],store);assert.equal(r.projectileMeshes.get(b.slot),mesh);assert.equal(disposed,0);
- r.syncProjectiles([],store);r.clearProjectilePools();assert.equal(disposed,2);assert.equal(r.pooledProjectileCount,0);r.clearProjectilePools();assert.equal(disposed,2);
+ r.syncProjectiles([],store);r.clearProjectilePools();assert.equal(disposed,0);assert.equal(r.pooledProjectileCount,0);r.laserFx.dispose();assert.equal(disposed,2);r.laserFx.dispose();assert.equal(disposed,2);
 });
 test('idle visual stock is bounded per type and overall; overflow is released',()=>{
  const {r,store,shot}=fixture();let disposed=0;
- const shots=Array.from({length:20},()=>shot());r.syncProjectiles(shots,store);for(const m of r.projectileMeshes.values())m.geometry.addEventListener('dispose',()=>disposed++);
- r.syncProjectiles([],store);assert.equal(r.pooledProjectileCount,12);assert.equal(disposed,8);
+ const shots=Array.from({length:20},()=>shot());r.syncProjectiles(shots,store);const cores=new Set([...r.projectileMeshes.values()].map(m=>m.geometry));assert.equal(cores.size,1);cores.forEach(g=>g.addEventListener('dispose',()=>disposed++));
+ r.syncProjectiles([],store);assert.equal(r.pooledProjectileCount,12);assert.equal(disposed,0);
  for(let i=0;i<100;i++){const p=shot(`test-${i}`);r.syncProjectiles([p],store);r.syncProjectiles([],store);}
  assert.equal(r.pooledProjectileCount,96);assert.ok([...r.projectilePools.values()].every(p=>p.length<=12));
- r.clearProjectilePools();assert.equal(r.projectilePools.size,0);assert.equal(r.pooledProjectileCount,0);
+ r.clearProjectilePools();r.laserFx.dispose();assert.equal(disposed,1);assert.equal(r.projectilePools.size,0);assert.equal(r.pooledProjectileCount,0);
+});
+test('sharing round cores keeps the same random draws on every projectile creation', () => {
+    const {r} = fixture(), originalRandom = Math.random;
+    let draws = 0;
+    Math.random = () => { draws++; return originalRandom(); };
+    try {
+        new THREE.Mesh(new THREE.CylinderGeometry(.025, .065, 3.2, 4), new THREE.MeshBasicMaterial());
+        const expected = draws;
+        for (const faction of ['player', 'pirates', 'player', 'pirates', 'player']) {
+            draws = 0;
+            r.createProjectileMesh({kind: 'pdc', faction});
+            assert.equal(draws, expected);
+        }
+    } finally { Math.random = originalRandom; }
+});
+test('a dense salvo batches opaque cores with their interpolated position and faction colour', () => {
+    const {r, store, shot} = fixture();
+    r.camera = new THREE.PerspectiveCamera();
+    r.camera.position.set(1e6, 200, -300);
+    const rounds = Array.from({length: 7}, (_, index) => {
+        const round = shot(index % 2 ? 'pirates' : 'player');
+        store.setPos(round.slot, 1e6 + index, 200, -345);
+        store.prevPos.set([1e6 + index, 200, -325], round.slot * 3);
+        return {...round, kind: 'ripper', tint: index % 2 ? 0x54a3ff : undefined};
+    });
+    r.syncProjectiles(rounds, store, .5);
+    const batch = r.laserFx.roundBatches.get('ripper');
+    assert.equal(batch.count, rounds.length);
+    batch.updateMatrixWorld();
+    const transform = new THREE.Matrix4(), color = new THREE.Color();
+    for (const [index, round] of rounds.entries()) {
+        const source = r.projectileMeshes.get(round.slot);
+        batch.getMatrixAt(index, transform);
+        const position = new THREE.Vector3().setFromMatrixPosition(transform).applyMatrix4(batch.matrixWorld);
+        assert.deepEqual(position.toArray(), [1e6 + index, 200, -335]);
+        batch.getColorAt(index, color);
+        assert.equal(color.getHex(), source.material.color.getHex());
+        assert.equal(source.layers.test(r.camera.layers), false);
+        assert.equal(source.children[0].layers.test(r.camera.layers), true);
+    }
+    r.syncProjectiles(rounds.slice(0, 5), store);
+    assert.equal(batch.visible, false);
+    for (const source of r.projectileMeshes.values()) assert.equal(source.layers.test(r.camera.layers), true);
 });
 test('reuse resets close-camera scale and the heading of stationary ordnance',()=>{
  const {r,store,shot}=fixture(),a=shot();r.syncProjectiles([a],store);const mesh=r.projectileMeshes.get(a.slot);mesh.scale.setScalar(.15);mesh.quaternion.setFromAxisAngle(new THREE.Vector3(1,0,0),1);
