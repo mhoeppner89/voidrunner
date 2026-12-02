@@ -58,8 +58,8 @@ test('packed models support both static gzip files and HTTP-decoded gzip respons
     glb.write('glTF');glb.writeUInt32LE(2,4);glb.writeUInt32LE(12,8);
     t.mock.method(globalThis,'fetch',async url=>url.includes('/static/')
         ? new Response(gzipSync(glb))
-        : new Response(glb,{headers:{'Content-Encoding':'gzip'}}));
-    for(const host of ['static','encoded']){
+        : new Response(url.includes('/double/') ? gzipSync(glb) : glb,{headers:{'Content-Encoding':'gzip'}}));
+    for(const host of ['static','encoded','double']){
         const bytes=await fetchModelBytes(`https://example.invalid/${host}/wreck.glb.gz`);
         assert.deepEqual(Buffer.from(bytes),glb);
     }

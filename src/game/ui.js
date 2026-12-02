@@ -1,6 +1,5 @@
 import { passageRumour, signalDetails, sitesByRoute } from './passageDiscovery.js';
-import {CAPITAL_MARKER_COUNT} from './capitalMarkerCount.js';
-import {ORDNANCE_MARKER_LIMIT} from './ordnanceMarkers.js';
+import {CAPITAL_MARKER_COUNT, ORDNANCE_MARKER_LIMIT} from './capitalMarkerCount.js';
 import {getCockpitDefinition} from './cockpitDefinitions.js';
 import { CONTROLLER_ACTIONS, CONTROLLER_BUTTON_LABELS, defaultControllerBindings, normalizeControllerBindings, rebindController, requiredMenuBinding } from './controllerBindings.js';
 import {UI_TERMS,socialVenueKey,missionBoardKey} from './interfaceTerms.js';
@@ -248,9 +247,9 @@ const DOCK_ART_BY_LOCATION = Object.freeze({
         bar: './art/locations/v6/mission-shepherd-hd-v1.png',
     }),
     'ash-register-vault': Object.freeze({
-        concourse: './art/locations/v7/concourse-ash-register-hd-clean-v2.png',
-        bar: './art/locations/v7/bar-ash-register-hd-clean-v2.png',
-        market: './art/locations/v7/market-ash-register-hd-clean-v2.png',
+        concourse: './art/locations/simplified/concourse-ash-register-hd-clean-v2.webp',
+        bar: './art/locations/simplified/bar-ash-register-hd-clean-v2.webp',
+        market: './art/locations/simplified/market-ash-register-hd-clean-v2.webp',
     }),
     haven: Object.freeze({
         concourse: './art/locations/simplified/acheron-haven-concourse.webp',

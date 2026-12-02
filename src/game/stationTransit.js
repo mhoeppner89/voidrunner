@@ -19,7 +19,8 @@ const ease=t=>t*t*(3-2*t),forward=new THREE.Vector3(0,0,-1);
 // Real authored berth coordinates and the same normalized GLB transform as
 // flight. The film owns only one station at a time and reuses the dock renderer.
 export class StationTransit {
- constructor(patchMaterial,occupantScale){
+ constructor(patchMaterial,occupantScale,renderer){
+  this.loadModel=url=>loadGlb(url,undefined,{renderer});
   this.patchMaterial=patchMaterial;this.occupantScale=occupantScale;this.scene=new THREE.Scene();this.camera=new THREE.PerspectiveCamera(38,1,.04,350);
   this.scene.matrixAutoUpdate=false;
   this.point=new THREE.Vector3();this.look=new THREE.Vector3();this.out=new THREE.Vector3();this.right=new THREE.Vector3();this.pad=new THREE.Vector3();this.gate=new THREE.Vector3();this.rotation=new THREE.Quaternion();this.euler=new THREE.Euler();
@@ -39,7 +40,7 @@ export class StationTransit {
   const results=await Promise.allSettled(roster.map(async actor=>{
    const config=GLB_SHIP_CONFIG[actor.variant];
    if(!config?.file)return;
-   const ship=await loadGlb(`assets/models/ships/${config.file}`);
+   const ship=await this.loadModel(`assets/models/ships/${config.file}`);
    if(cancelled()||this.disposed){disposeObject(ship);return;}
    applyShipLivery(ship,actor.faction,actor.variant);
    ship.rotation.y=config.yaw;
@@ -62,15 +63,15 @@ export class StationTransit {
   const finish=location?.stationTemplate || location?.stationLayout ? stationFinishIndex(id,worldSeed) : 0;
   if(this.id===id&&this.finish===finish)return this.ready;
   this.id=id;this.finish=finish;const generation=this.generation=(this.generation??0)+1;
-  this.ready=loadGlb(stationModelPath(location)).then(async model=>{
+  this.ready=this.loadModel(stationModelPath(location)).then(async model=>{
    if(this.disposed||generation!==this.generation){disposeObject(model);return false;}
    try{
     if(location?.stationTemplate){
      addStationDressing(model,location.faction,finish,finish,location.stationTemplate,location.systemId);
-     if(location.assemblyHull)await loadStationAssemblyShip(model,location).catch(error=>console.warn(`Station ${id} assembly ship unavailable.`,error));
+     if(location.assemblyHull)await loadStationAssemblyShip(model,location,this.loadModel).catch(error=>console.warn(`Station ${id} assembly ship unavailable.`,error));
     }else {
      if(location?.stationLayout)paintStation(model,stationFinish(location.faction,finish,location.stationLayout),location.systemId);
-     await addStationOccupants(model,stationModelId(location),undefined,hull=>this.occupantScale?.(id,hull));
+     await addStationOccupants(model,stationModelId(location),this.loadModel,hull=>this.occupantScale?.(id,hull));
     }
    }
    catch(error){disposeObject(model);throw error;}

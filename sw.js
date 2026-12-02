@@ -20,9 +20,7 @@ const CORE_ASSETS = [
   './src/game/haptics.js',
   './src/game/controllerUi.js',
   './src/game/retroDisplay.js',
-  './src/game/stationOrientation.js',
   './src/game/genericStationPorts.js',
-  './src/game/stationTemplates.js',
   './src/game/interfaceTerms.js',
   './src/game/transitAudio.js',
   './assets/fonts/void-vga.ttf',
@@ -40,10 +38,8 @@ const CORE_ASSETS = [
   './src/game/raceHulls.js',
   './src/game/racePilot.js',
   './src/game/flightDynamics.js',
-  './src/game/combatTactics.js',
   './src/game/enemyLoadouts.js',
   './src/game/weaponDamage.js',
-  './src/game/weaponFlight.js',
   './src/game/cockpitDamage.js',
   './src/game/cockpitArtwork.js',
   './src/game/cockpitDefinitions.js',
@@ -77,7 +73,6 @@ const CORE_ASSETS = [
   './src/game/musicDocked.js',
   './src/game/frigateMounts.js',
   './src/game/capitalHulls.js',
-  './src/game/ordnanceMarkers.js',
   './src/game/capitalMarkerCount.js',
   './src/game/corvetteMounts.js',
   './src/game/skidbladnirMounts.js',
@@ -96,9 +91,6 @@ const CORE_ASSETS = [
   './src/game/combatFitFeatures.js',
   './src/game/combatFitCoefficients.js',
   './src/game/leagueContent.js',
-  './src/game/stationDocks.js',
-  './src/game/stationTraffic.js',
-  './src/game/playerDocking.js',
   './src/game/combatTravel.js',
   './src/game/droneData.js',
   './src/game/droneMining.js',
@@ -135,12 +127,6 @@ const CORE_ASSETS = [
   './src/game/startupWork.js',
   './src/game/hullCardView.js',
   './src/game/arenaSites.js',
-  './src/game/locations/crucibleLayout.js',
-  './src/game/fieldRoadmap.js',
-  './src/game/locations/drydockLayout.js',
-  './src/game/locations/veil.js',
-  './src/game/locations/thunderheadWeather.js',
-  './src/game/locations/thunderheadLayout.js',
   './src/game/itemIcons.js',
   './src/game/itemSprites.js',
   './src/game/equipmentStatPresentation.js',
@@ -156,6 +142,7 @@ const CORE_ASSETS = [
   './src/game/careerMetrics.js',
   './src/game/playerStrength.js',
   './src/game/shipProfiles.js',
+  './src/game/hullTables.js',
   './src/game/shipTopDownProfile.js',
   './src/game/shipStats.js',
   './src/game/shipTrade.js',
@@ -207,7 +194,7 @@ self.addEventListener('activate', (event) => {
 // authoritative for this release: the cache name changes on deploy, and a
 // background revalidation here would duplicate the GLB/image warmup requests
 // issued by the title shell.
-const IMMUTABLE_ART = /\.(?:png|jpe?g|webp|gif|svg|avif|ico|woff2?|ttf|otf|mp3|ogg|glb(?:\.gz)?)$/i;
+const IMMUTABLE_ART = /\.(?:png|jpe?g|webp|gif|svg|avif|ico|woff2?|ttf|otf|mp3|ogg|wasm|ktx2|bin\.gz|glb(?:\.gz)?)$/i;
 const isSameOrigin = (request) => new URL(request.url).origin === self.location.origin;
 const isArtAsset = (request) => IMMUTABLE_ART.test(new URL(request.url).pathname);
 // Some static hosts return their HTML entry page with status 200 for missing
@@ -232,18 +219,24 @@ async function trimOptionalArt(cache) {
   for (const old of optional.slice(0, Math.ceil(optional.length / 3))) await cache.delete(old);
 }
 
+const largeHulls = new Set(['lancer','torsas'].map(id =>
+  new URL('./assets/models/ships/' + id + '.glb.gz', self.location.href).href));
+// A server can ignore Range and send a complete asset with Vary: Range.
+// Share that full response with ordinary and ranged requests during offline play.
+const assetCacheKey = request => largeHulls.has(request.url) || request.headers?.get('range') ? request.url : request;
+
 // Return the response immediately while exposing the cache-write promise
 // separately. Fetch handlers register that promise with waitUntil(), so the
 // worker cannot be terminated between serving a response and persisting it.
 const cacheResponse = (request, response) => {
-  if (!response || !response.ok || (isArtAsset(request) && isHtmlResponse(response)))
+  if (!response || !response.ok || response.status === 206 || (isArtAsset(request) && isHtmlResponse(response)))
     return { response, persistence: Promise.resolve() };
   try {
     const copy = response.clone();
     const persistence = caches.open(CACHE)
       .then(async cache => {
         if (isArtAsset(request)) await trimOptionalArt(cache).catch(() => {});
-        await cache.put(request, copy);
+        await cache.put(assetCacheKey(request), copy);
       })
       .catch(() => undefined);
     return { response, persistence };
@@ -255,22 +248,87 @@ const cacheResponse = (request, response) => {
   }
 };
 
+// Pace only the two full-resolution hulls. The worker which fetches the
+// validated ranges also owns the release cache and the ordinary cache write.
+const hullTransfers = new Map();
+const HULL_BLOCK = 128 * 1024;
+const hullResponse = ({body, init}) => new Response(body, init);
+async function fullHullBody(response) {
+  return {body:await response.blob(), init:{status:response.status, headers:response.headers}};
+}
+async function readPacedHull(url, state) {
+  const parts = [];
+  let offset = 0, total, validator;
+  try {
+    do {
+      const began = Date.now();
+      const headers = {Range:`bytes=${offset}-${state.foreground ? '' : offset + HULL_BLOCK - 1}`};
+      if (validator) headers['If-Range'] = validator;
+      const response = await fetch(url, {headers, priority:state.foreground ? 'high' : 'low', cache:'no-cache'});
+      if (response.status === 200) return fullHullBody(response);
+      const range = /^bytes (\d+)-(\d+)\/(\d+)$/.exec(response.headers.get('content-range') ?? '');
+      const etag = response.headers.get('etag');
+      const version = (etag && !etag.startsWith('W/') ? etag : null) ?? response.headers.get('last-modified');
+      if (response.status !== 206 || isHtmlResponse(response) || !range || !version || (validator && version !== validator) ||
+          +range[1] !== offset || +range[2] < offset || +range[3] <= +range[2] ||
+          (total !== undefined && +range[3] !== total) || response.headers.get('content-encoding')) {
+        await response.body?.cancel();
+        break;
+      }
+      const part = await response.blob();
+      if (part.size !== +range[2] - offset + 1) break;
+      parts.push(part);
+      validator = version;
+      total = +range[3];
+      offset += part.size;
+      if (offset === total) return {body:new Blob(parts, {type:'application/gzip'})};
+      if (!state.foreground) {
+        await new Promise(resolve => {
+          const timer = setTimeout(resolve, Math.max(0, 750 - (Date.now() - began)));
+          state.wake = () => {clearTimeout(timer); resolve();};
+        });
+        state.wake = undefined;
+      }
+    } while (offset < total);
+  } catch { /* An interrupted or transport-encoded range needs a complete response. */ }
+  return fullHullBody(await fetch(url, {priority:state.foreground ? 'high' : 'low', cache:'no-cache'}));
+}
+
 // One network request produces both promises. Callers use `response` for the
 // fetch result and register `persistence` with the active FetchEvent.
 let foregroundTransfers = 0;
 let wreckTransfer;
 const fetchAndCache = (request) => {
+  const url = request.url;
+  const background = request.headers?.get('X-Voidrunner-Hull-Prefetch') === '1' && largeHulls.has(url);
+  const active = hullTransfers.get(url);
+  if (active && !request.headers?.get('Range')) {
+    if (!background) {active.foreground = true; active.wake?.();}
+    return {response:active.body.then(hullResponse, () => undefined), lifetime:active.lifetime};
+  }
   foregroundTransfers++;
   wreckTransfer?.abort();
   let persistence = Promise.resolve();
-  const response = fetch(request, { cache: 'no-cache' })
+  let network, state;
+  if (background) {
+    state = {foreground:false};
+    // Each waiting client can read the validated body independently. Only the
+    // initiating request passes through cacheResponse and its quota handling.
+    state.body = readPacedHull(url, state);
+    network = state.body.then(hullResponse);
+  } else network = fetch(request, {cache:'no-cache'});
+  const response = network
     .then((networkResponse) => {
       const cached = cacheResponse(request, networkResponse);
       persistence = cached.persistence;
       return cached.response;
     })
     .catch(() => undefined);
-  const lifetime = response.then(() => persistence, () => persistence).finally(() => { foregroundTransfers--; });
+  const lifetime = response.then(() => persistence, () => persistence).finally(() => {
+    foregroundTransfers--;
+    if (state) hullTransfers.delete(url);
+  });
+  if (state) {state.lifetime = lifetime; hullTransfers.set(url, state);}
   return { response, lifetime };
 };
 
@@ -306,7 +364,7 @@ const cacheFirst = (request) => {
   const response = (async () => {
     try {
       const cache = await caches.open(CACHE);
-      const cached = await cache.match(request);
+      const cached = await cache.match(assetCacheKey(request));
       if (cached && cached.ok && !isHtmlResponse(cached))
         return cached;
     }

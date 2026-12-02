@@ -6,7 +6,7 @@ import {stabilizeMaterialNormals} from './materialNormals.js';
 import {createFlightRenderer, createFlightEffectMaterial} from './flightDepth.js';
 import {createPixelResolveMaterial,createPixelSceneTarget,pixelTargetSamples,bindPixelResolve,FINITE_COLOUR_GLSL} from './pixelResolve.js';
 import {pixelRenderSize} from './retroDisplay.js';
-import { createAsteroidTerrain } from './asteroidTerrain.js';
+import {createAsteroidTerrain, activateAsteroidTerrain, SHARDBELT_VISIBILITY_RANGE} from './asteroidTerrain.js';
 import {createAsteroidFragmentMaterials, ASTEROID_FINISH_PALETTES,configureAsteroidShadows} from './asteroidMaterials.js';
 import {createLootVisualResources,createLootVisual,setLootVisualRarity,disposeLootVisualResources,pulseLootBeams} from './lootVisuals.js';
 import {FLEET_EQUIPMENT,equipmentHullId,droneDock} from './fleetEquipmentData.js';
@@ -57,7 +57,7 @@ import { LOCATIONS, SUN_POSITION, sunPositionForSystem } from './data.js';
 import { createVoxelShipModel, createVoxelStationModel, paletteForFaction, shipVariantForRole } from './voxelModels.js';
 import { clamp, seededRandom } from './random.js';
 import { GRAVEYARD_MODEL_COLLIDERS, GRAVEYARD_MODEL_WRECKS, getAsteroidBaseMeshes, getGraveyardGeometry, getWreckNodeGeometry, getDamagedWreckNodeGeometry, salvageImpactFace, wreckNodeVisualScale } from './worldData.js';
-import {fieldModelURL,fetchModelBytes,modelNetworkBusy} from './modelDelivery.js';
+import {fieldModelURL,fetchModelBytes,modelNetworkBusy,promoteHullDownload} from './modelDelivery.js';
 import { loadGlb,modelLoaderBusy } from './glbLoader.js';
 import { paintShipMaterial, shipPaintFrames } from './shipLivery.js';
 import { addStationAssemblyShip, addStationOccupants, STATION_OCCUPANTS } from './stationOccupants.js';
@@ -89,8 +89,7 @@ const COCKPIT_ZOOM_IDLE = 1.018;
 // remain visible for 40,000 km. The Mourning root stays awake slightly beyond
 // that range so an offset wreck is not hidden by the field-centre cull before
 // its own exact 40,000 km check runs.
-const FIELD_CULL_RANGE = 25000;
-const FIELD_CULL_RANGE_SQ = FIELD_CULL_RANGE * FIELD_CULL_RANGE;
+const FIELD_CULL_RANGE_SQ = SHARDBELT_VISIBILITY_RANGE ** 2;
 export const WRECK_RENDER_DISTANCE = 40000;
 const WRECK_RENDER_DISTANCE_SQ = WRECK_RENDER_DISTANCE * WRECK_RENDER_DISTANCE;
 const MOURNING_ROOT_VISIBILITY_RANGE = WRECK_RENDER_DISTANCE + 6000;
@@ -166,7 +165,7 @@ export const GLB_SHIP_CONFIG = {
     speedster: {"file":"speedster.glb","preload":false,"yaw":-1.5707963267948966,"scale":5.5,"preserveColor":true,"enginePorts":[[1.0001183,0.03203719975870786,-0.2366122063879456],[1.0001183,-0.1416319903051757,-0.2366122063879456],[1.0001183,0.03203719975870786,0.2366060063879455],[1.0001183,-0.1416319903051757,0.2366060063879455]],"baseScale":1},
     legionary: {"file":"legionary.glb","preload":false,"yaw":3.141592653589793,"scale":6.2,"preserveColor":true,"enginePorts":[[-0.22998502814076316,0.09499940654455041,-0.9942740614435436],[0.23022086814076315,0.09499940654455041,-0.9942740614435436]],"baseScale":1},
     andromeda: {"file":"andromeda.glb","preload":false,"yaw":3.141592653589793,"scale":7.8,"preserveColor":true,"enginePorts":[[-0.737764712970642,0.17231140209561419,-1.0000058],[-0.39315525525100903,0.1924181090281994,-1.0000058],[0.3945235052510089,0.1924181090281994,-1.0000058],[0.7391329629706419,0.17231140209561419,-1.0000058]],"baseScale":1.02},
-    torsas: {"file":"torsas.glb","preload":false,"yaw":3.141592653589793,"scale":8,"preserveColor":true,"enginePorts":[[-0.15821532570958222,0.15638847918536986,-0.5108093776],[-0.26014211857273023,0.0025420379585170405,-0.9997417],[0.15755787570958213,0.15638847918536986,-0.5108093776],[0.2594846685727301,0.0025420379585170405,-0.9997417]],"baseScale":1},
+    torsas: {"file":"torsas.glb","largeAtlas":true,"preload":false,"yaw":3.141592653589793,"scale":8,"preserveColor":true,"enginePorts":[[-0.15821532570958222,0.15638847918536986,-0.5108093776],[-0.26014211857273023,0.0025420379585170405,-0.9997417],[0.15755787570958213,0.15638847918536986,-0.5108093776],[0.2594846685727301,0.0025420379585170405,-0.9997417]],"baseScale":1},
     astra: {"file":"astra.glb","preload":false,"yaw":3.141592653589793,"scale":6.4,"preserveColor":true,"enginePorts":[[-0.1989281777886161,0.33521115527140183,-0.9999958],[0.2011804477886162,0.33521115527140183,-0.9999958],[-0.569028656447556,-0.04264054431568204,-0.9999958],[0.571280926447556,-0.04264054431568204,-0.9999958],[-0.569028656447556,-0.29794574673938723,-0.9999958],[0.571280926447556,-0.29794574673938723,-0.9999958],[-0.18892546214918532,-0.3183701629332837,-0.9999958],[0.19117773214918532,-0.3183701629332837,-0.9999958]],"baseScale":1},
     kestrel: {"file":"wayfarer.glb","yaw":1.5707963267948966,"scale":6.1,"enginePorts":[[-1.001,0.133,0.085],[-1.001,0.133,-0.085],[-1.001,-0.224,0.085],[-1.001,-0.224,-0.085]],"preserveColor":true,"baseScale":1},
     warden: {"file":"vanguard.glb","yaw":1.5707963267948966,"scale":5.9,"enginePorts":[[-0.995,-0.285,0.34],[-0.995,0.105,0.34],[-0.995,-0.285,-0.34],[-0.995,0.105,-0.34]],"preserveColor":true,"baseScale":1,"engineColor":16747300,"turretPaintVariant":"concord-frigate"},
@@ -175,7 +174,7 @@ export const GLB_SHIP_CONFIG = {
     scrapper: {file:'scrapper.glb',yaw:Math.PI,scale:6.5,preserveColor:true,enginePorts:[[-.181,-.016,-.813],[.181,-.016,-.813]]},
     talon: {"file":"talon.glb","yaw":1.5707963267948966,"scale":5.65,"enginePorts":[[-0.917,-0.148,0.221],[-0.919,-0.026,0.183],[-0.917,-0.148,-0.221],[-0.919,-0.026,-0.183]],"preserveColor":true,"baseScale":1},
     prospector: {"file":"prospector.glb","yaw":1.5707963267948966,"scale":6.7,"enginePorts":[[-0.9579181385095029,-0.27000001072883606,0.27900001406669617],[-0.9579181385095029,-0.27000001072883606,0],[-0.9579181385095029,-0.27000001072883606,-0.27900001406669617],[-0.9579181385095029,0.09399999678134918,0.27900001406669617],[-0.9579181385095029,0.09399999678134918,0],[-0.9579181385095029,0.09399999678134918,-0.27900001406669617]],"preserveColor":true,"baseScale":1.04},
-    lancer: {"file":"lancer.glb","yaw":1.5707963267948966,"scale":6.65,"enginePorts":[[-0.967,0.016,0.235],[-0.537,-0.075,0.444],[-0.967,0.016,-0.235],[-0.537,-0.075,-0.444]],"preserveColor":true,"baseScale":1.02},
+    lancer: {"file":"lancer.glb","largeAtlas":true,"yaw":1.5707963267948966,"scale":6.65,"enginePorts":[[-0.967,0.016,0.235],[-0.537,-0.075,0.444],[-0.967,0.016,-0.235],[-0.537,-0.075,-0.444]],"preserveColor":true,"baseScale":1.02},
     'atlas-freighter': {"file":"atlas.glb","yaw":1.5707963267948966,"scale":13.4,"enginePorts":[[-0.962998153751814,-0.1940000057220459,0.20100000500679016],[-0.962998153751814,-0.1940000057220459,-0.20100000500679016],[-0.962998153751814,-0.014000000432133675,0.20100000500679016],[-0.962998153751814,-0.014000000432133675,-0.20100000500679016],[-0.962998153751814,0.16599999368190765,0.20100000500679016],[-0.962998153751814,0.16599999368190765,-0.20100000500679016]],"preserveColor":true,"baseScale":0.92},
     // Capital hulls preserve their authored Concord paint and load only when
     // one actually enters the scene. Carrier and cruiser were normalized to a
@@ -301,6 +300,7 @@ const ENGINE_FLARE_BURNING_BOOST = 1.45;
 // Distance from the camera at which an NPC's hull model starts downloading.
 const STATION_ASSET_IDS = Object.values(LOCATIONS).filter(location => location.kind === 'station').map(location => location.id);
 const GLB_FETCH_FIGHTER = 2500, GLB_FETCH_CAPITAL = 6000;
+const LARGE_HULL_PREFETCH_RANGE = 4000;
 export class SpaceRenderer {
     container;
     scene = new THREE.Scene();
@@ -691,23 +691,6 @@ export class SpaceRenderer {
     }
     createEnvironmentMap() {
         this.scene.environment = createSpaceEnvironment();
-    }
-    // Transparent canvases store empty pixels as transparent BLACK (0,0,0,0).
-    // GPU mipmap generation averages RGB uniformly — not alpha-weighted — so
-    // at distance the mip chain bleeds that black into the wisps' RGB while
-    // alpha stays visible: distant clouds/rings speckle with dark dots. This
-    // pass rewrites RGB to white under the existing alpha so mips fade to
-    // white; blending only multiplies by material color, so near-field pixels
-    // are unchanged.
-    opaqueRgbUnderAlpha(context, width, height) {
-        const image = context.getImageData(0, 0, width, height);
-        const pixels = image.data;
-        for (let i = 0; i < pixels.length; i += 4) {
-            pixels[i] = 255;
-            pixels[i + 1] = 255;
-            pixels[i + 2] = 255;
-        }
-        context.putImageData(image, 0, 0);
     }
     radialTexture(inner, outer) {
         const cache = this.radialTextureCache ??= new Map();
@@ -1649,7 +1632,7 @@ export class SpaceRenderer {
             const root = this.locationMeshes.get(id);
             if (!root) continue;
             const stale = () => this.disposed || this.locationMeshes.get(id) !== root;
-            const loadStationAsset = url => loadGlb(url, undefined, { omitDetailMaps: this.isIOS });
+            const loadStationAsset = url => loadGlb(url, undefined, { omitDetailMaps: this.isIOS, renderer:this.renderer, exactPositions:true });
             const location = LOCATIONS[id];
             const pending = loadStationAsset(stationModelPath(location)).then(async model => {
                 if (stale()) { this.disposeObject(model); return; }
@@ -2654,45 +2637,7 @@ export class SpaceRenderer {
         });
     }
     createRingTexture() {
-        // Overhauled Azure ring plate: real ring systems read as MACRO regions
-        // (dim C, bright B, the Cassini division, A with its Encke gap) each
-        // filled with dozens of fine stochastic bands — one gradient of noise
-        // reads as static, not as ice. 1024x32 so mipmaps stay crisp.
-        const canvas = document.createElement('canvas');
-        canvas.width = 1024;
-        canvas.height = 32;
-        const context = canvas.getContext('2d');
-        const rng = seededRandom('azure-ring-bands');
-        // Macro regions: [start, end, base luminance, fine-band density].
-        const regions = [
-            { start: 0.0, end: 0.09, lum: 0.30, density: 0.5 },   // C ring: dim rubble
-            { start: 0.10, end: 0.44, lum: 0.92, density: 1.0 },  // B ring: brightest
-            { start: 0.44, end: 0.485, lum: 0.04, density: 0.2 }, // Cassini division
-            { start: 0.49, end: 0.80, lum: 0.68, density: 0.85 }, // A ring
-            { start: 0.795, end: 0.815, lum: 0.06, density: 0.2 },// Encke gap
-            { start: 0.82, end: 0.97, lum: 0.5, density: 0.6 },   // outer A
-            { start: 0.975, end: 1.0, lum: 0.22, density: 0.4 },  // fringe
-        ];
-        const gradient = context.createLinearGradient(0, 0, 1024, 0);
-        for (const region of regions) {
-            const bands = Math.round(14 + region.density * 46);
-            let cursor = region.start;
-            while (cursor < region.end) {
-                const width = Math.min(region.end - cursor, 0.0022 + rng() * 0.010 * (0.4 + region.density));
-                const end = cursor + width;
-                const wobble = (rng() - 0.5) * 0.34;
-                const alpha = Math.max(0, Math.min(1, (region.lum + wobble) * (0.55 + rng() * 0.45)));
-                gradient.addColorStop(Math.min(1, cursor), `rgba(255, 255, 255, ${alpha.toFixed(3)})`);
-                gradient.addColorStop(Math.min(1, end), `rgba(255, 255, 255, ${(alpha * 0.78).toFixed(3)})`);
-                cursor = end + rng() * 0.0035;
-            }
-        }
-        context.fillStyle = gradient;
-        context.fillRect(0, 0, 1024, 32);
-        // Same mip-bleed guard as the cloud decks: keep RGB white under the
-        // alpha so the distant ring dims instead of speckling black.
-        this.opaqueRgbUnderAlpha(context, 1024, 32);
-        const texture = new THREE.CanvasTexture(canvas);
+        const texture = new THREE.CanvasTexture(prepareAzureRingImage());
         texture.colorSpace = THREE.SRGBColorSpace;
         texture.magFilter = THREE.LinearFilter;
         texture.minFilter = THREE.LinearMipmapLinearFilter;
@@ -2768,7 +2713,7 @@ export class SpaceRenderer {
         });
     }
     createAsteroids() {
-        this.asteroidTerrain = createAsteroidTerrain();
+        this.asteroidTerrain = createAsteroidTerrain(true);
         this.instanceRoots.get('shardbelt')?.add(this.asteroidTerrain);
         // Several distinct distorted base rocks so the belt reads as varied terrain
         // rather than one rescaled boulder repeated hundreds of times.
@@ -3077,6 +3022,24 @@ export class SpaceRenderer {
             } else {fallback.removeFromParent();this.disposeObject(fallback);}
         }
         this.updateGraveyardModelVisibility();
+    }
+    startFlightHullStreaming() {
+        this.flightHullStreaming = true;
+        for (const variant of this.deferredHullModels ?? []) this.ensureGlbShipModel(variant, true);
+        this.deferredHullModels?.clear();
+    }
+    // A conservative camera-space box encloses these fighter hulls and their
+    // interpolation offset, including a hull that straddles the near plane.
+    hullWithinView(point, margin) {
+        const cam = this.camera;
+        if (!cam?.matrixWorldInverse) return true;
+        cam.updateMatrixWorld();
+        const view = this.tmpPosition.copy(point).applyMatrix4(cam.matrixWorldInverse);
+        const radius = 64, depth = -view.z;
+        if (depth < -radius) return false;
+        const halfHeight = (Math.max(0,depth) + radius) / cam.projectionMatrix.elements[5];
+        return Math.abs(view.x) <= halfHeight * cam.aspect * margin + radius &&
+            Math.abs(view.y) <= halfHeight * margin + radius;
     }
     updateWreckCache(now, calm) {
         if (this.wreckCacheDone && this.backgroundStationsReady === this.systemId) return;
@@ -3783,16 +3746,22 @@ export class SpaceRenderer {
     // --- GLB hulls ----------------------------------------------------------
     // Start the per-variant fetches; ships spawn with the voxel placeholder
     // until a variant's model resolves (see swapShipMesh).
-    preloadGlbShips(variants = []) {
+    preloadGlbShips(variants = [], {encounter = false} = {}) {
         for (const variant of new Set(variants)) {
             const config = GLB_SHIP_CONFIG[variant];
-            if (config && config.preload !== false)
+            if (config && (encounter || config.preload !== false))
                 this.ensureGlbShipModel(variant);
         }
     }
-    ensureGlbShipModel(variant) {
-        if (this.glbShipModels.has(variant) || this.glbShipLoading.has(variant))
+    ensureGlbShipModel(variant, background = false) {
+        if (this.glbShipModels.has(variant)) return;
+        if (this.glbShipLoading.has(variant)) {
+            if (!background && this.backgroundHullLoads?.delete(variant)) {
+                const config = GLB_SHIP_CONFIG[variant];
+                promoteHullDownload(config.path ?? `assets/models/ships/${config.file}`);
+            }
             return;
+        }
         // A previously failed fetch parked no cache entry; hold the retry back
         // briefly (and back off per attempt) so an outage cannot turn the
         // per-frame sync into a request storm.
@@ -3802,7 +3771,9 @@ export class SpaceRenderer {
         const config = GLB_SHIP_CONFIG[variant];
         if (!config)
             return;
-        const promise = loadGlb(config.path ?? `assets/models/ships/${config.file}`)
+        if (background) (this.backgroundHullLoads ??= new Set()).add(variant);
+        const promise = loadGlb(config.path ?? `assets/models/ships/${config.file}`,undefined,
+            {renderer:this.renderer, transferPriority:background ? 'low' : (config.largeAtlas ? 'high' : 'auto')})
             .then(async (model) => {
                 if(config.broadsidePath&&!this.broadsideModel){
                     try{
@@ -3853,6 +3824,7 @@ export class SpaceRenderer {
                 // the back-off delay.
                 console.warn(`GLB hull ${variant} (${config.path ?? config.file}) failed to load; using voxels.`, error);
                 this.glbShipModels.delete(variant);
+                this.backgroundHullLoads?.delete(variant);
                 this.glbShipLoading.delete(variant);
                 const attempts = (this.glbRetryCount?.get(variant) ?? 0) + 1;
                 (this.glbRetryCount ??= new Map()).set(variant, attempts);
@@ -3995,9 +3967,27 @@ export class SpaceRenderer {
         if (!entity.race) (this.wreckFactory??=new ShipWreckFactory()).schedule(wrapper);
         return wrapper;
     }
+    markVisibleShipsPresented() {
+        // The first flight draw has no elapsed simulation time. Its visible
+        // hulls still need the same replacement fade as every subsequent draw.
+        for (const mesh of this.shipMeshes.values()) {
+            if (mesh.visible) mesh.userData.presented = true;
+        }
+    }
+    priorityTrafficHull(entity) {
+        return this.combatHullPriority || entity.hostile || entity.missionId || entity.frigateEncounterId ||
+            entity.distressEventId || entity.campaignCombat || entity.tutorialEnemy || entity.tutorialEncounter ||
+            entity.explorationGroup || entity.race ||
+            entity.faction === 'pirates' || entity.role === 'bounty' || entity.arenaRunEnemy ||
+            entity.arenaRunWingman || (this.targetId != null && entity.id === this.targetId);
+    }
     // Replace a voxel placeholder with the real hull once its GLB resolves.
     swapShipMesh(entity, voxelMesh, model, variant) {
         const resolvedVariant = variant ?? shipVariantForEntity(entity);
+        if (GLB_SHIP_CONFIG[resolvedVariant]?.largeAtlas && voxelMesh.userData.presented && voxelMesh.visible && !this.priorityTrafficHull(entity)) {
+            if (this.hullWithinView(voxelMesh.position, 1.3) ||
+                this.hullWithinView(this.tmpPosition.fromArray(entity.position), 1.3)) return;
+        }
         const glbMesh = this.createGlbShipMesh(entity, model, GLB_SHIP_CONFIG[resolvedVariant], resolvedVariant);
         glbMesh.position.copy(voxelMesh.position);
         glbMesh.quaternion.copy(voxelMesh.quaternion);
@@ -4096,24 +4086,38 @@ export class SpaceRenderer {
             setCoverage(mesh, initial * (1 - t));
         }});
     }
+    queueTrafficHull(entity, variant) {
+        const config = GLB_SHIP_CONFIG[variant];
+        if (!config || this.glbShipModels.has(variant) || (this.glbShipLoading.has(variant) && !this.backgroundHullLoads?.has(variant))) return;
+        if (!this.priorityTrafficHull(entity)) {
+            const camera = this.camera?.position, p = entity.position;
+            const distanceSq = camera && p ? (p[0]-camera.x)**2 + (p[1]-camera.y)**2 + (p[2]-camera.z)**2 : 0;
+            const reach = entity.capitalClass ? GLB_FETCH_CAPITAL : GLB_FETCH_FIGHTER;
+            if (config.largeAtlas) {
+                const speed = (this.hullCameraSpeed ?? 0) + (entity.velocity ? Math.hypot(...entity.velocity) : 0);
+                const approach = 1000 + speed * 2;
+                if (distanceSq > approach**2 &&
+                    (distanceSq > reach**2 || !this.hullWithinView(this.tmpPosition.fromArray(p), 2))) {
+                    if (distanceSq <= LARGE_HULL_PREFETCH_RANGE**2 && !this.backgroundHullLoads?.has(variant)) {
+                        if (this.flightHullStreaming) this.ensureGlbShipModel(variant, true);
+                        else (this.deferredHullModels ??= new Set()).add(variant);
+                    }
+                    return;
+                }
+            } else if (distanceSq >= reach**2) return;
+        }
+        this.ensureGlbShipModel(variant);
+    }
     syncShips(entities, alpha = 0, arrivalTime, dt = 0, weather) {
         const revision = ++this.shipSyncRevision,exhaustTime=performance.now()*.001;
+        this.deferredHullModels?.clear();
         let liveCount = 0;
         entities.forEach((entity) => {
             if (entity.hull <= 0 || entity.jumpPursuit) return;
             let mesh = this.shipMeshes.get(entity.id);
             if (mesh?.userData.syncRevision !== revision) liveCount++;
             const variant = shipVariantForEntity(entity);
-            // Fetch a hull only once it can matter on screen: the locked target
-            // always, fighters within 2.5 km, capital hulls within 6 km. A far
-            // NPC used to pull a 22 MB hull over mobile data; until its model
-            // arrives it keeps the voxel placeholder (swapped in place below).
-            if (GLB_SHIP_CONFIG[variant] && !this.glbShipModels.has(variant) && !this.glbShipLoading.has(variant)) {
-                const camera = this.camera?.position, p = entity.position;
-                const reach = entity.capitalClass ? GLB_FETCH_CAPITAL : GLB_FETCH_FIGHTER;
-                const near = !camera || !p || (p[0] - camera.x) ** 2 + (p[1] - camera.y) ** 2 + (p[2] - camera.z) ** 2 < reach * reach;
-                if (near || entity.id === this.targetId) this.ensureGlbShipModel(variant);
-            }
+            this.queueTrafficHull(entity, variant);
             // A race grid can supply an explicit hull variant even though the
             // entity role remains `trader`. Reconcile a changed variant just
             // like a newly spawned entity so a recycled id cannot keep the old
@@ -5824,6 +5828,7 @@ export class SpaceRenderer {
             root.visible = rootId === this.activeInstanceId && LOCATIONS[rootId]?.systemId === this.systemId;
         });
         const shadows=this.activeInstanceId==='shardbelt';
+
         if(this.renderer?.shadowMap&&this.sunLight&&this.renderer.shadowMap.enabled!==shadows){
             this.renderer.shadowMap.enabled=shadows;this.sunLight.castShadow=shadows;
             if(shadows){this.renderer.shadowMap.needsUpdate=true;this.sunLight.shadow.needsUpdate=true;this.asteroidShadowRefreshAt=0;}
@@ -5841,6 +5846,7 @@ export class SpaceRenderer {
                 continue;
             }
             if (this.activeInstanceId === id) {
+                if (id === 'shardbelt') activateAsteroidTerrain(this.asteroidTerrain);
                 root.visible = true;
                 if (id === 'mourning-line') void this.ensureGraveyardModels();
                 continue;
@@ -5852,7 +5858,9 @@ export class SpaceRenderer {
             const visibilityRangeSq = id === 'mourning-line'
                 ? MOURNING_ROOT_VISIBILITY_RANGE_SQ
                 : FIELD_CULL_RANGE_SQ;
-            root.visible = dx * dx + dy * dy + dz * dz <= visibilityRangeSq;
+            const visible = dx * dx + dy * dy + dz * dz <= visibilityRangeSq;
+            if (id === 'shardbelt' && visible) activateAsteroidTerrain(this.asteroidTerrain);
+            root.visible = visible;
             if (id === 'mourning-line' && root.visible)
                 void this.ensureGraveyardModels();
         }
@@ -7799,6 +7807,58 @@ export class SpaceRenderer {
 
 // Generate the two fixed planet surfaces in short loading-time slices. The
 // next renderer consumes the prepared textures and owns/disposes them normally.
+let azureRingImage;
+export function prepareAzureRingImage() {
+    if (azureRingImage) return azureRingImage;
+    // Overhauled Azure ring plate: real ring systems read as MACRO regions
+    // (dim C, bright B, the Cassini division, A with its Encke gap) each
+    // filled with dozens of fine stochastic bands — one gradient of noise
+    // reads as static, not as ice. 1024x32 so mipmaps stay crisp.
+    const canvas = document.createElement('canvas');
+    canvas.width = 1024;
+    canvas.height = 32;
+    const context = canvas.getContext('2d');
+    const rng = seededRandom('azure-ring-bands');
+    // Macro regions: [start, end, base luminance, fine-band density].
+    const regions = [
+        { start: 0.0, end: 0.09, lum: 0.30, density: 0.5 },   // C ring: dim rubble
+        { start: 0.10, end: 0.44, lum: 0.92, density: 1.0 },  // B ring: brightest
+        { start: 0.44, end: 0.485, lum: 0.04, density: 0.2 }, // Cassini division
+        { start: 0.49, end: 0.80, lum: 0.68, density: 0.85 }, // A ring
+        { start: 0.795, end: 0.815, lum: 0.06, density: 0.2 },// Encke gap
+        { start: 0.82, end: 0.97, lum: 0.5, density: 0.6 },   // outer A
+        { start: 0.975, end: 1.0, lum: 0.22, density: 0.4 },  // fringe
+    ];
+    const gradient = context.createLinearGradient(0, 0, 1024, 0);
+    for (const region of regions) {
+        const bands = Math.round(14 + region.density * 46);
+        let cursor = region.start;
+        while (cursor < region.end) {
+            const width = Math.min(region.end - cursor, 0.0022 + rng() * 0.010 * (0.4 + region.density));
+            const end = cursor + width;
+            const wobble = (rng() - 0.5) * 0.34;
+            const alpha = Math.max(0, Math.min(1, (region.lum + wobble) * (0.55 + rng() * 0.45)));
+            gradient.addColorStop(Math.min(1, cursor), `rgba(255, 255, 255, ${alpha.toFixed(3)})`);
+            gradient.addColorStop(Math.min(1, end), `rgba(255, 255, 255, ${(alpha * 0.78).toFixed(3)})`);
+            cursor = end + rng() * 0.0035;
+        }
+    }
+    context.fillStyle = gradient;
+    context.fillRect(0, 0, 1024, 32);
+    // Same mip-bleed guard as the cloud decks: keep RGB white under the
+    // alpha so the distant ring dims instead of speckling black.
+    const image = context.getImageData(0, 0, 1024, 32);
+    const pixels = image.data;
+    for (let i = 0; i < pixels.length; i += 4) {
+        pixels[i] = 255;
+        pixels[i + 1] = 255;
+        pixels[i + 2] = 255;
+    }
+    context.putImageData(image, 0, 0);
+    azureRingImage = canvas;
+    return canvas;
+}
+
 export async function preparePlanetSurfaceTextures() {
     const specs=[['vesper-surface',0xa85f36,0xd78a54,false],['azure-surface',0x1e5d8f,0x79c8ea,true]];
     if(specs.every(([seed,base,accent,water])=>preparedPlanetTextures.has(planetTextureKey(seed,base,accent,1024,water))))return;

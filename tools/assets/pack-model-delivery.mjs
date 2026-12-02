@@ -1,6 +1,7 @@
 // Repack existing accessor layouts without moving vertices or changing triangle order.
-import {readFile, writeFile, readdir, mkdir} from 'node:fs/promises';
+import {readFile, writeFile, readdir, mkdir, unlink} from 'node:fs/promises';
 import {dirname, join, relative} from 'node:path';
+import {gzipSync, gunzipSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
 import {MeshoptEncoder, MeshoptDecoder} from 'meshoptimizer';
 
@@ -15,7 +16,9 @@ function geometryLayout(view, accessor) {
     if (!stride || view.byteLength % stride || (mode === 'ATTRIBUTES' && stride % 4)) return;
     return {mode, byteStride:stride, count:view.byteLength / stride};
 }
-export async function packModelDelivery(root) {
+export async function packModelDelivery(root, {quantize = false} = {}) {
+    const quantizer = quantize ? await import('./quantize-model-geometry.mjs') : undefined;
+    const reports = [];
     await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready]);
     const models = join(root,'assets/models');
     const shared = join(models,'shared');
@@ -40,6 +43,8 @@ export async function packModelDelivery(root) {
     }
     for (const name of files) {
         const {scene, views} = await read(name);
+        const trial = quantizer && /^(stations|capital)\//.test(name) ? quantizer.quantizeGeometry(name,scene,views) : undefined;
+        if (trial) reports.push(trial.stats);
         const images = new Map((scene.images??[]).map(image=>[image.bufferView,image]));
         const chunks = [];
         let length = 0, virtualLength = 0;
@@ -48,7 +53,7 @@ export async function packModelDelivery(root) {
             const image = images.get(i);
             const layout = geometryLayout(view, scene.accessors.find(a=>a.bufferView===i));
             if (image && name !== 'ships/wayfarer.glb' && usedImages.get(digest(bytes)) > 1) {
-                const file = join(shared,digest(bytes)+'.'+({'image/png':'png','image/webp':'webp','image/jpeg':'jpg'}[image.mimeType]));
+                const file = join(shared,digest(bytes)+'.'+({'image/png':'png','image/webp':'webp','image/jpeg':'jpg','image/ktx2':'ktx2'}[image.mimeType]));
                 await writeFile(file, bytes);
                 image.uri = relative(dirname(join(models,name)),file).split('\\').join('/');
                 delete image.bufferView;
@@ -56,13 +61,14 @@ export async function packModelDelivery(root) {
                 view.byteLength = 4;
             }
             view.byteOffset = length;
+            const filter = trial?.filters.get(i);
             if (layout) {
                 const encoded = MeshoptEncoder.encodeGltfBuffer(bytes,layout.count,layout.byteStride,layout.mode);
-                if (encoded.length + 128 < bytes.length) {
+                if (filter || encoded.length + 128 < bytes.length) {
                     const decoded = Buffer.alloc(bytes.length);
                     MeshoptDecoder.decodeGltfBuffer(decoded,layout.count,layout.byteStride,encoded,layout.mode);
                     if (!bytes.equals(decoded)) throw Error('Geometry mismatch: '+name+' bufferView '+i);
-                    view.extensions = {...view.extensions,[EXT]:{buffer:0,byteOffset:length,byteLength:encoded.length,...layout}};
+                    view.extensions = {...view.extensions,[EXT]:{buffer:0,byteOffset:length,byteLength:encoded.length,...layout,...(filter ? {filter} : {})}};
                     view.buffer = 1;
                     view.byteOffset = virtualLength;
                     virtualLength += padded(bytes.length);
@@ -83,6 +89,11 @@ export async function packModelDelivery(root) {
         header.write('glTF');header.writeUInt32LE(2,4);header.writeUInt32LE(28+jsonLength+length,8);
         header.writeUInt32LE(jsonLength,12);header.write('JSON',16);
         const binHeader = Buffer.alloc(8);binHeader.writeUInt32LE(length);binHeader.write('BIN',4);
-        await writeFile(join(models,name),Buffer.concat([header,json,Buffer.alloc(jsonLength-json.length,32),binHeader,...chunks]));
+        const glb = Buffer.concat([header,json,Buffer.alloc(jsonLength-json.length,32),binHeader,...chunks]);
+        const packed = gzipSync(glb, {level:9});
+        if (!gunzipSync(packed).equals(glb)) throw Error('Packed GLB mismatch: '+name);
+        await writeFile(join(models,name + '.gz'),packed);
+        await unlink(join(models,name));
     }
+    return reports;
 }

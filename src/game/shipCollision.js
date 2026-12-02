@@ -1,4 +1,4 @@
-import {finishStartupWork,runStartupWork} from './startupWork.js';
+import {runStartupWork} from './startupWork.js';
 import {Triangle,Vector3} from 'three';
 export {MARCH_HULL_EXTENTS} from './marchHullExtents.js';
 import {CIVILIAN_COLLIDER_LOADERS} from './marchShipCollisionData.js';
@@ -9,7 +9,12 @@ import {triangleCellContact,boxBoxContact,boxBoxOverlap} from './collisionSat.js
 import {graveyardCollisionMesh} from './worldData.js';
 // Small contact tolerance only. Weapon hulls are identical for player/NPC.
 export const PLAYER_CONTACT_SCALE=.96;
-function decode(text,Type){const raw=atob(text),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);return new Type(bytes.buffer);}
+function decode(value, Type) {
+    if (value instanceof Type) return value;
+    const raw = atob(value), bytes = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+    return new Type(bytes.buffer);
+}
 function boxTree(boxes){
     const nodes=[],order=Array.from({length:boxes.length/6},(_,i)=>i*6);
     function build(first,end){
@@ -28,16 +33,33 @@ function decodeProfile(data){
     const contactRadius=Math.hypot(Math.max(Math.abs(root.minX),Math.abs(root.maxX)),Math.max(Math.abs(root.minY),Math.abs(root.maxY)),Math.max(Math.abs(root.minZ),Math.abs(root.maxZ)));
     return {extent:data.extent,min:data.min,max:data.max,sha256:data.sha256,meshVerts,meshIndices,boxes,...tree,radius:Math.hypot(...data.extent),contactRadius};
 }
-function* buildShipColliders() {
-    const colliders = {};
-    for (const [id, data] of Object.entries(SHIP_COLLISION_DATA)) {
-        colliders[id] = decodeProfile(data);
-        yield;
-    }
-    return colliders;
+// Encounters can introduce a hull synchronously. Keep all combat records
+// available, but construct an index only for hulls that actually enter play.
+export const SHIP_COLLIDER_EXTENTS = {};
+export const SHIP_COLLIDERS = {};
+for (const [id, data] of Object.entries(SHIP_COLLISION_DATA)) {
+    SHIP_COLLIDER_EXTENTS[id] = data.extent;
+    Object.defineProperty(SHIP_COLLIDERS, id, {enumerable:true, configurable:true, get() {
+        const profile = decodeProfile(data);
+        if (id === 'picket') {
+            picketBody = collisionPart('picket', 'body');
+            picketMast = collisionPart('picket', 'emitter');
+            picketRotor = collisionPart('picket', 'emitter_rotor');
+        }
+        Object.defineProperty(SHIP_COLLIDERS, id, {value:profile});
+        return profile;
+    }});
 }
-export const SHIP_COLLIDERS = typeof window === 'undefined'
-    ? finishStartupWork(buildShipColliders()) : await runStartupWork(buildShipColliders());
+
+export function prepareFlightColliders(variants) {
+    function* prepare() {
+        for (const id of new Set(variants)) {
+            void SHIP_COLLIDERS[id];
+            yield;
+        }
+    }
+    return runStartupWork(prepare());
+}
 // A scheduled civilian loads only its own contact and weapon surfaces.
 const civilianLoads = new Map();
 export function loadCivilianCollider(id) {
@@ -65,8 +87,7 @@ function collisionPart(variant,name){
     if(!cargoParts.has(key))cargoParts.set(key,decodeProfile(SHIP_COLLISION_DATA[variant].parts[name]));
     return cargoParts.get(key);
 }
-const picketBody=collisionPart('picket','body'),picketMast=collisionPart('picket','emitter');
-const picketRotor=collisionPart('picket','emitter_rotor');
+let picketBody, picketMast, picketRotor;
 const picketRanges={};
 let firstVertex=0;
 for(const [name,end] of Object.entries(SHIP_COLLISION_DATA.picket.groupEnds)){

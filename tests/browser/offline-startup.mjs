@@ -17,7 +17,7 @@ assert.ok(currentCache, 'The served worker must declare a release cache');
 const hulls=(process.env.VR_COCKPIT_HULLS??process.env.VR_COCKPIT_HULL??'wayfarer').split(',');
 for(const hull of hulls){
 const sourceCockpitAssets=paintedCockpitAssets(hull).map(url=>'assets/'+new URL(url).pathname.split('/assets/').at(-1));
-const modelAssets=[`assets/models/ships/${hull}.glb`,...(hull==='scrapper'?['concord','alliance','independents'].map(paint=>fleetPaintPath(hull,paint)):[])];
+const sourceModelAssets=[`assets/models/ships/${hull}.glb`,...(hull==='scrapper'?['concord','alliance','independents'].map(paint=>fleetPaintPath(hull,paint)):[])];
 const out=`output/offline-startup/${hull}`;await mkdir(out,{recursive:true});
 const reportPath=`/${out}/report-fixture.html`;
 const fixtures=new Map([[reportPath,'<!doctype html><title>Cached QA report</title><h1>Cached QA report</h1>']]);
@@ -35,6 +35,7 @@ for(const [name,engine,device] of profiles){
   await page.addInitScript(()=>{localStorage.setItem('void-privateer-settings-v1',JSON.stringify({music:0,effects:0}));const C=window.AudioContext??window.webkitAudioContext;if(C)C.prototype.resume=async function(){await this.suspend();};});
   await page.goto(`${origin.url}/game.html`);await page.waitForFunction(()=>window.__VOID_PRIVATEER__?.newGame);
   const packed=await page.evaluate(()=>document.documentElement.hasAttribute('data-packed-models'));
+  const modelAssets=packed?sourceModelAssets.map(file=>file+'.gz'):sourceModelAssets;
   const cockpitAssets=packed?sourceCockpitAssets.map(file=>file.replace(/\.png$/,'.webp')):sourceCockpitAssets;
   await page.waitForFunction(()=>navigator.serviceWorker.controller);
   await page.reload();await page.waitForFunction(()=>window.__VOID_PRIVATEER__?.newGame);
@@ -75,8 +76,8 @@ for(const [name,engine,device] of profiles){
   // module, rather than holding a mobile career on its loading screen forever.
   await page.waitForFunction(async()=>Boolean(await(await caches.open((await caches.keys()).find(n=>n.startsWith('voidrunner-')))).match(new URL('src/game/game.js',document.baseURI))));
   origin.stallGameModule(true);
-  const recovered=await page.evaluate(async()=>{const start=performance.now(),response=await fetch('src/game/game.js');return{ok:response.ok,elapsed:performance.now()-start,text:(await response.text()).slice(0,80)};});
-  origin.stallGameModule(false);assert.ok(recovered.ok&&recovered.elapsed<10000&&recovered.text.includes('import'),JSON.stringify(recovered));
+  const recovered=await page.evaluate(async()=>{const start=performance.now(),response=await fetch('src/game/game.js');return{ok:response.ok,elapsed:performance.now()-start,module:/\bimport\s*[{*\w'"]/u.test(await response.text())};});
+  origin.stallGameModule(false);assert.ok(recovered.ok&&recovered.elapsed<10000&&recovered.module,JSON.stringify(recovered));
   const chapterCount=await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().tutorialSummary().chapterCount);assert.equal(chapterCount,6);
   await page.waitForFunction(async ({name,modelAssets,cockpitAssets})=>{if(!(await caches.keys()).includes(name))return false;const c=await caches.open(name);return(await Promise.all(['art/locations/simplified/helix-hd-v1.webp','art/portraits/simplified/rin-vek-hd-v1.webp',...modelAssets,'assets/fonts/void-vga-text.ttf',...cockpitAssets,'src/game/cockpitArtwork.js','src/game/cockpitDefinitions.js','src/game/retroDisplay.js','src/game/pixelResolve.js','src/game/illustratedLighting.js'].map(p=>c.match(new URL(p,document.baseURI))))).every(Boolean);},{name:currentCache,modelAssets,cockpitAssets});
   // Cache a real report, then prove an unvisited report is not the game.

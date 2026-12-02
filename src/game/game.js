@@ -6,7 +6,7 @@ import { connectedGamepad } from './gamepad.js';
 import {ExplorationMethods} from './exploration.js';
 import {DistressMethods} from './distressEvents.js';
 import {DISTRESS_ANSWER_RANGE, distressLabel, distressSetup, distressText} from './distressData.js';
-import { getAsteroidTerrain } from './asteroidTerrain.js';
+import {getAsteroidTerrain, warmAsteroidTerrain} from './asteroidTerrain.js';
 import { shardbeltSolidDistance, SHARDBELT_LAYOUT_VERSION } from './asteroidFieldLayout.js';
 import {RACE_HULLS,raceHull,takeRaceHull,returnRaceHull,integrateRaceTurn,integrateRaceVelocity} from './raceHulls.js';
 import {createRaceContacts,raceBody,resolveRaceContacts} from './raceContact.js';
@@ -38,7 +38,7 @@ import { nearestPlayerBerth, playerBerth, playerBerths, setPlayerBerthResolver, 
 import {fittedPlayerBerths,fitSessionPlayerBerths} from './shipLanding.js';
 setPlayerBerthResolver(fitSessionPlayerBerths);
 import { stationApproach, reserveStationDock, stationTrafficBerthCount, stationVisualSurfaceRadius, stationSurfaceDistance } from './stationTraffic.js';
-import { capitalCollisionVariant, MARCH_HULL_EXTENTS, SHIP_COLLIDERS, PLAYER_CONTACT_SCALE, segmentShipColliderHit, shipVsStation, shipVsSphere, shipVsObstacle, shipVsShip } from './shipCollision.js';
+import { capitalCollisionVariant, MARCH_HULL_EXTENTS, SHIP_COLLIDER_EXTENTS, SHIP_COLLIDERS, prepareFlightColliders, PLAYER_CONTACT_SCALE, segmentShipColliderHit, shipVsStation, shipVsSphere, shipVsObstacle, shipVsShip } from './shipCollision.js';
 import { addOrderedObstacle, removeObstacleFromCell, addObstacleToSegmentGrid, hullObstacleReach, indexObstacleCells, visitObstacleCells } from './obstacleQueries.js';
 import { segmentMeshHit } from './meshQueries.js';
 import {createMiningContacts,updateMiningContacts} from './miningSurface.js';
@@ -804,7 +804,7 @@ const HULL_FLIGHT_STATS = {
 };
 // Frigate mount sockets use their original calibration; its slightly larger
 // broadphase bounds stay conservative. Narrowphase uses the measured profile.
-for(const [variant,profile] of Object.entries(SHIP_COLLIDERS))if(HULL_FLIGHT_STATS[variant]&&variant!=='concord-frigate')HULL_FLIGHT_STATS[variant].hullHalfExtents=profile.extent;
+for(const [variant,extent] of Object.entries(SHIP_COLLIDER_EXTENTS))if(HULL_FLIGHT_STATS[variant]&&variant!=='concord-frigate')HULL_FLIGHT_STATS[variant].hullHalfExtents=extent;
 const PLAYER_HULL_EXTENTS=Object.fromEntries(Object.entries(HULL_FLIGHT_STATS).map(([variant,stats])=>[variant,Object.freeze(stats.hullHalfExtents.map(n=>n*PLAYER_CONTACT_SCALE))]));
 const CAPITAL_CLASS_BY_VARIANT = Object.freeze({
     drover:'corvette', ironjaw:'corvette', barge:'corvette', siege:'corvette', picket:'corvette', caravan:'frigate', rookery:'frigate', skidbladnir:'frigate',
@@ -1585,16 +1585,22 @@ export class GameSession {
     async prepareFlightScene() {
         if (!this.renderer)
             return;
+        if (!this.save.player.dockedAt) this.renderer.startFlightHullStreaming?.();
+        await prepareFlightColliders([playerShipVariant(this.save.player.shipId), ...this.ships.map(npcFlightVariant)]);
         // Populate the visible scene before compiling so the warm-up includes
         // the actual traffic variants and the current local environment.
+        this.renderer.updateCamera(this.save.player.position, this.save.player.prevPosition, this.save.player.rotation, this.save.player.prevRotation, this.save.player.angularVelocity, 0, false, 0, 0);
+        this.renderer.targetId = this.ships.find(ship => ship.id === this.save.player.currentTargetId)?.id;
+        this.renderer.combatHullPriority = Boolean(this.arena || this.audio?.currentContext === 'combat');
+        this.renderer.hullCameraSpeed = Math.hypot(...(this.save.player.velocity ?? []));
         this.renderer.syncShips(this.ships);
         this.renderer.syncProjectiles(this.projectiles, this.projStore);
         this.renderer.syncPickups(this.pickups, this.pickupStore);
-        this.renderer.updateCamera(this.save.player.position, this.save.player.prevPosition, this.save.player.rotation, this.save.player.prevRotation, this.save.player.angularVelocity, 0, false, 0, 0);
         // A hidden multiplayer canvas may never finish optional shader
         // warmup. The next visible frame can compile what it actually uses.
         if (!this.arena?.multiplayer || typeof document === 'undefined' || !document.hidden) {
             await this.renderer.prepareActiveScene?.();
+            this.renderer.markVisibleShipsPresented?.();
             this.renderer.render();
         }
         this.flightPrepared = true;
@@ -2813,6 +2819,7 @@ export class GameSession {
         if (!force && this.save.world.time < this.nextAssetWarmupAt)
             return;
         this.nextAssetWarmupAt = this.save.world.time + 0.8;
+        warmAsteroidTerrain(this.save.player.systemId, this.save.player.position, this.autopilot ? this.hyperdriveDestination()?.position : undefined);
         const planned = this.save.world.plannedDestinationId;
         const nav = this.save.player.navTargetId;
         let candidate = DOCK_LOCATION_IDS.includes(planned)
@@ -3162,6 +3169,7 @@ export class GameSession {
         // time underneath opaque station screens.
         // Docking and launch start a fresh cadence history independent of the
         // departure film, which reduced motion skips.
+        if (this.renderer) this.renderer.combatHullPriority = Boolean(this.arena || nearbyEnemies || hostileContact || missileThreat || this.audio.currentContext === 'combat');
         this.renderer?.updateWreckCache?.(now, flying && !this.save.player.dockedAt && !this.launchPreparing &&
             !this.ui.isModalOpen && !this.arena && this.hyperdriveFx === 'none' && !this.deathTimer &&
             this.ui.planetTransitOverlay?.dataset.awaitingFlight !== 'true' && !nearbyEnemies && !hostileContact && !missileThreat && this.audio.currentContext !== 'combat');
@@ -7406,6 +7414,7 @@ export class GameSession {
         this.armedJumpPointSide = 0;
         this.renderer.setArmedJumpPoint?.();
         this.recallMiningDrones('system-jump');
+        warmAsteroidTerrain(jump.toSystemId, LOCATIONS[jump.toLocationId]?.position);
         this.galaxyJump = jump;
         this.save.world.pendingJump = { ...jump };
         this.save.world.plannedSystemId ??= jump.toSystemId;
@@ -7741,6 +7750,7 @@ export class GameSession {
         const pitch=actions.pitch??0,yaw=actions.yaw??0,roll=actions.roll??0;
         this.hyperdriveEntrySteering=Math.max(Math.abs(pitch),Math.abs(yaw),Math.abs(roll))>0.35?{pitch,yaw,roll}:undefined;
         this.hyperdriveWaypoint=nav.kind==='waypoint'?nav:undefined;
+        warmAsteroidTerrain(this.save.player.systemId, this.save.player.position, nav.position);
         this.renderer?.prepareDestination?.(nav.position);
         this.recallMiningDrones('hyperdrive');
         this.autopilot = true;
@@ -15299,6 +15309,7 @@ export class GameSession {
             return true;
         } finally {
             this.launchPreparing = false;
+            if (!this.save.player.dockedAt) this.renderer?.startFlightHullStreaming?.();
         }
     }
 
@@ -16403,6 +16414,7 @@ export class GameSession {
         // Interpolation fraction: where the next sim step sits between the last
         // completed step (prev*) and the current state. Zero when docked/paused.
         const alpha = clamp(this.simAccumulator / SIM_STEP, 0, 1);
+        this.renderer.hullCameraSpeed = speed;
         this.renderer.raceSpeedIntensity=this.activeRace?.state==='running'?clamp((speed/Math.max(1,stats.maxSpeed)-.8)/.9,0,1):0;
         this.renderer.updateCamera(this.save.player.position, this.save.player.prevPosition, this.save.player.rotation, this.save.player.prevRotation, this.save.player.angularVelocity, clamp(speed / Math.max(1, stats.afterburnSpeed), 0, 2), this.afterburning || (this.autopilot && speed > stats.afterburnSpeed), dt, alpha);
         this.renderer.setHyperdriveFx(fxState.fx, fxState.progress, dt);
