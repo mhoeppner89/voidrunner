@@ -1582,7 +1582,6 @@ export class GameSession {
     async prepareFlightScene() {
         if (!this.renderer)
             return;
-        if (!this.save.player.dockedAt) this.renderer.startFlightHullStreaming?.();
         await prepareFlightColliders([playerShipVariant(this.save.player.shipId), ...this.ships.map(npcFlightVariant)]);
         // Populate the visible scene before compiling so the warm-up includes
         // the actual traffic variants and the current local environment.
@@ -3172,6 +3171,7 @@ export class GameSession {
             this.ui.planetTransitOverlay?.dataset.awaitingFlight !== 'true' && !nearbyEnemies && !hostileContact && !missileThreat && this.audio.currentContext !== 'combat');
         if (flying !== this.cadenceFlying) {
             this.cadenceFlying = flying;
+            this.flightStartFrame = this.renderFrameCount ?? 0;
             this.renderBudget?.restart();
         }
         if(!flying || this.ui.isModalOpen){
@@ -15270,7 +15270,6 @@ export class GameSession {
             return true;
         } finally {
             this.launchPreparing = false;
-            if (!this.save.player.dockedAt) this.renderer?.startFlightHullStreaming?.();
         }
     }
 
@@ -16398,7 +16397,9 @@ export class GameSession {
         this.renderer.setSolarFront?.(Number.isFinite(stormLeft) ? clamp((90 - stormLeft) / 90, 0, 1) : 0);
         const arrivalTime = this.deploymentActive() || (this.arena?.run && this.save.arenaRun?.countdown > 0)
             ? undefined : this.save.world.time;
-        this.renderer.syncShips(this.ships, alpha, arrivalTime, dt, this.deckWeather);
+        // Let the first two flight draws finish before distant traffic shares the link.
+        const allowDistantPrefetch = dt > 0 && !this.launchPreparing && this.renderFrameCount - this.flightStartFrame >= 2;
+        this.renderer.syncShips(this.ships, alpha, arrivalTime, dt, this.deckWeather, allowDistantPrefetch);
         this.renderer.syncDistressBeacons?.(this.distressBeaconView());
         this.renderer.syncDistressPocket?.(this.distressPocketView(),dt);
         this.renderer.syncProjectiles(this.projectiles, this.projStore, alpha);

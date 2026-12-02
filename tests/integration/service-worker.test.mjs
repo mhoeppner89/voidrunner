@@ -25,9 +25,8 @@ function workerFixture(scope='https://example.test/voidrunner/') {
   };
  };
  const self={navigator:{storage},location:new URL('sw.js',scope),clients:{claim:async()=>{}},skipWaiting:async()=>{},addEventListener:(name,fn)=>handlers.set(name,fn)};
- vm.runInNewContext(source,{self,URL,Response,Blob,Promise,AbortController,setTimeout,clearTimeout,caches:{open:async name=>cacheFor(name),keys:async()=>[...stores.keys()],delete:async name=>stores.delete(name)},fetch:async (request,options)=>{
+ vm.runInNewContext(source,{self,URL,Response,Promise,AbortController,setTimeout,clearTimeout,caches:{open:async name=>cacheFor(name),keys:async()=>[...stores.keys()],delete:async name=>stores.delete(name)},fetch:async request=>{
   requests.push(key(request));if(hang)return new Promise(()=>{});if(!online)throw Error('offline');
-  if(typeof networkResponse==='function')return networkResponse(request,options);
   return networkResponse?.clone()??new Response('network asset',{headers:{'content-type':contentType}});
  }});
  const cacheName=source.match(/const CACHE = '([^']+)'/)[1];
@@ -110,62 +109,12 @@ test('partial and unsatisfiable hull responses never enter the release cache',as
  }
 });
 
-test('hull downloads trim optional art and an old client cannot overwrite the release response',async()=>{
+test('an ordinary hull fetch trims optional art before keeping the complete response',async()=>{
  const w=workerFixture(), file='./assets/models/ships/torsas.glb.gz', optional='./art/locations/optional-room.webp';
  await w.cache.put(optional,new Response('optional'));
  w.storage.estimate=async()=>({usage:95,quota:100});
  w.online(true);w.respondWith(new Response('current release'));
  assert.equal(await (await w.fetch(file,'cors')).text(),'current release');
  assert.equal(await w.cache.match(optional),undefined);
- const writes=[];
- w.handlers.get('message')({ports:[],data:{type:'cache-hull',url:file,blob:new Blob(['previous release'])},waitUntil:promise=>writes.push(promise)});
- await Promise.all(writes);
  assert.equal(await (await w.cache.match(file)).text(),'current release');
-});
-
-test('a promoted background hull uses one transfer and caches the validated whole body after trimming',async()=>{
- const w=workerFixture(),file='./assets/models/ships/torsas.glb.gz',optional='./art/locations/old-room.webp';
- const requests=[],block=128*1024,total=2*block+9,data=Uint8Array.from({length:total},(_,i)=>i%251);
- let sentFirst,allowFirst;
- const started=new Promise(resolve=>{sentFirst=resolve;});
- const gate=new Promise(resolve=>{allowFirst=resolve;});
- w.online(true);w.storage.estimate=async()=>({usage:95,quota:100});
- await w.cache.put(optional,new Response('old room'));
- w.respondWith(async (_request,opts)=>{
-  const range=opts.headers.Range;
-  requests.push([range,opts.priority,opts.headers['If-Range']]);
-  const start=range===`bytes=0-${block-1}`?0:block;
-  if(!start){sentFirst();await gate;}
-  const end=start?total:block;
-  return new Response(data.subarray(start,end),{status:206,headers:{etag:'"hull"','content-range':`bytes ${start}-${end-1}/${total}`}});
- });
- const load=w.fetch(file,'cors',false,{'X-Voidrunner-Hull-Prefetch':'1'});
- await started;
- assert.equal(await w.cache.match(file),undefined);
- const high=w.fetch(file,'cors');
- await new Promise(resolve=>setTimeout(resolve,0));
- allowFirst();
- const responses=await Promise.all([load,high]);
- for(const r of responses)assert.deepEqual(new Uint8Array(await r.arrayBuffer()),data);
- assert.deepEqual(requests,[[`bytes=0-${block-1}`,'low',undefined],[`bytes=${block}-`,'high','"hull"']]);
- assert.equal(await w.cache.match(optional),undefined);
- w.online(false);
- assert.deepEqual(new Uint8Array(await (await w.fetch(file,'cors')).arrayBuffer()),data);
- assert.equal(w.requests.length,2);
-});
-
-test('a 416 partway through a hull retries the whole file and discards the obsolete prefix',async()=>{
- const w=workerFixture(),file='./assets/models/ships/lancer.glb.gz',ranges=[];
- w.online(true);
- w.respondWith((_request,opts)=>{
-  const range=opts.headers?.Range;
-  ranges.push(range??null);
-  if(ranges.length===1)return new Response('old',{status:206,headers:{'content-range':'bytes 0-2/9',etag:'"old"'}});
-  if(range)return new Response(null,{status:416,headers:{'content-range':'bytes */2'}});
-  return new Response('ok',{headers:{vary:'Range'}});
- });
- assert.equal(await (await w.fetch(file,'cors',false,{'X-Voidrunner-Hull-Prefetch':'1'})).text(),'ok');
- assert.deepEqual(ranges,['bytes=0-131071','bytes=3-131074',null]);
- w.online(false);
- assert.equal(await (await w.fetch(file,'cors')).text(),'ok');
 });

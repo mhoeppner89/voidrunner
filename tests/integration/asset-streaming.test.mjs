@@ -48,9 +48,8 @@ test('first-frame camera, closing speed and combat decide large hull transfer an
     ship.position[2] = -1800;
     r.queueTrafficHull(ship,'torsas');
     assert.deepEqual(loads, []);
-    r.startFlightHullStreaming();
+    r.queueTrafficHull(ship,'torsas',true);
     assert.deepEqual(loads.splice(0), ['torsas']);
-    r.flightHullStreaming = false;
     ship.velocity[2] = 500;
     r.queueTrafficHull(ship,'lancer');
     assert.deepEqual(loads.splice(0), ['lancer']);
@@ -69,25 +68,31 @@ test('first-frame camera, closing speed and combat decide large hull transfer an
     assert.deepEqual(loads,['lancer']);
 });
 
-test('distant atlases start in the launch queue without promoting far visible traffic', () => {
+test('settled flight prefetches local distant traffic and urgent ships can start sooner', () => {
     const loads = [];
     const r = Object.assign(Object.create(SpaceRenderer.prototype), {
         camera:new THREE.PerspectiveCamera(60,1), tmpPosition:new THREE.Vector3(),
-        glbShipModels:new Map(), glbShipLoading:new Map(), backgroundHullLoads:new Set(),
+        glbShipModels:new Map(), glbShipLoading:new Map(),
         ensureGlbShipModel:(id, background = false) => loads.push([id,background])
     });
     const ship = {id:'trader', position:[0,0,-3500]};
-    r.queueTrafficHull(ship,'torsas');
+    r.queueTrafficHull(ship,'torsas',false);
     assert.deepEqual(loads,[]);
-    r.startFlightHullStreaming();
+    r.queueTrafficHull(ship,'torsas',true);
     assert.deepEqual(loads.splice(0),[['torsas',true]]);
-    r.backgroundHullLoads.add('torsas');
     r.glbShipLoading.set('torsas',Promise.resolve());
-    ship.position[2] = -12000;
-    r.queueTrafficHull(ship,'torsas');
+    r.queueTrafficHull({...ship,hostile:true},'torsas',true);
     assert.deepEqual(loads,[]);
+    r.glbShipLoading.clear();
+    ship.position[2] = -12000;
+    r.queueTrafficHull(ship,'torsas',true);
+    assert.deepEqual(loads,[]);
+    r.targetId = ship.id;
+    r.queueTrafficHull(ship,'torsas',false);
+    assert.deepEqual(loads.splice(0),[['torsas',false]]);
+    r.targetId = undefined;
     ship.position[2] = -2200;
-    r.queueTrafficHull(ship,'torsas');
+    r.queueTrafficHull(ship,'torsas',false);
     assert.deepEqual(loads,[['torsas',false]]);
 });
 
@@ -147,23 +152,28 @@ test('collision header distinguishes transport decoding and double gzip with gzi
     }
 });
 
-test('foreground demand promotes an ordinary low-priority hull fetch for every waiting consumer', async () => {
-    const {fetchModelBytes,promoteHullDownload} = await import('../../src/game/modelDelivery.js');
-    const original = globalThis.fetch, calls = [], payload = new Uint8Array([5,8,2]);
+test('foreground demand shares the same ordinary fetch through inflation', async () => {
+    const {fetchModelBytes} = await import('../../src/game/modelDelivery.js');
+    const original = globalThis.fetch, calls = [];
+    const model = Buffer.from([0x67,0x6c,0x54,0x46,2,0,0,0,12,0,0,0]);
+    const gzip = gzipSync(model);
+    let stream;
     globalThis.fetch = async (url,options) => {
-        calls.push({url,priority:options.priority,range:options.headers?.Range});
-        if (options.priority === 'low') {
-            return new Promise((resolve,reject) => options.signal.addEventListener('abort',()=>reject(options.signal.reason),{once:true}));
-        }
-        return new Response(payload);
+        calls.push({url,options});
+        return new Response(new ReadableStream({start(controller) {
+            stream = controller;
+            controller.enqueue(gzip.subarray(0,12));
+        }}));
     };
     try {
-        const path = 'https://example.test/torsas.glb';
+        const path = 'https://example.test/torsas.glb.gz';
         const background = fetchModelBytes(path,'low');
-        assert.equal(fetchModelBytes(path,'low'),background);
-        promoteHullDownload(path);
         assert.equal(fetchModelBytes(path,'high'),background);
-        assert.deepEqual(new Uint8Array(await background),payload);
-        assert.deepEqual(calls, ['low','high'].map(priority => ({url:path,priority,range:undefined})));
+        await new Promise(resolve => setImmediate(resolve));
+        assert.equal(fetchModelBytes(path),background);
+        stream.enqueue(gzip.subarray(12));
+        stream.close();
+        assert.deepEqual(Buffer.from(await background),model);
+        assert.deepEqual(calls,[{url:path,options:{priority:'low',cache:'default'}}]);
     } finally {globalThis.fetch = original;}
 });
