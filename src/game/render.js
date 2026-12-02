@@ -7700,9 +7700,13 @@ export class SpaceRenderer {
         return prepareLinkedPrograms(renderer, [...(renderer.info?.programs ?? [])], {shouldCancel});
     }
     async prepareActiveScene({timeoutMs = SHADER_WARMUP_TIMEOUT_MS, assetTimeoutMs = 350, docked = false} = {}) {
-        this.startTrafficLinks?.();
-        if (this.disposed || this.contextLost || globalThis.document?.hidden)
+        if (this.disposed || this.contextLost || globalThis.document?.hidden) {
+            this.startTrafficLinks?.();
             return false;
+        }
+        // Without parallel compilation the initial traffic and the visible
+        // world share one driver queue. Submit the world's buffers first.
+        if (!docked || this.renderer.extensions?.has?.('KHR_parallel_shader_compile')) this.startTrafficLinks?.();
         // A title visit never needs the flight fracture headers. Start this
         // small request alongside the encounter assets behind the loading veil.
         this.prepareFreighterPaint = docked && !this.renderer.extensions?.has?.('KHR_parallel_shader_compile');
@@ -7769,6 +7773,7 @@ export class SpaceRenderer {
             if (!await wait(finishSubmittedPrograms(this.renderer, shouldCancel, timeoutMs))) return false;
             this.prepareSceneBuffers();
             if (!await wait(waitForRenderWork(this.renderer,{timeoutMs,shouldCancel}))) return false;
+            this.startTrafficLinks?.();
             // A hull may have started linking while the world was preparing.
             // Finish submitted GPU work behind the veil. Network-only loads
             // keep their normal streaming behaviour.
@@ -7783,6 +7788,7 @@ export class SpaceRenderer {
             return false;
         }
         finally {
+            this.startTrafficLinks?.();
             interrupted = true;
             clearTimeout(timer);
             globalThis.document?.removeEventListener?.('visibilitychange', onVisibility);
