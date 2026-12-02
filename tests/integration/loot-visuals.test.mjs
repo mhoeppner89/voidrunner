@@ -3,7 +3,7 @@ import {test} from 'node:test';
 import * as THREE from '../../vendor/three.module.min.js';
 import {highestLootRarity,createLootVisualResources,createLootVisual,setLootVisualRarity,disposeLootVisualResources} from '../../src/game/lootVisuals.js';
 import {SpaceRenderer} from '../../src/game/render.js';
-import {combatWreckNode,recoverWreckEntry,makeCareerWreck} from '../../src/game/careerLoot.js';
+import {announceWreckDrop,combatWreckNode,recoverWreckEntry,makeCareerWreck} from '../../src/game/careerLoot.js';
 import {hydrateSave} from '../../src/game/save.js';
 import {EntityStore} from '../../src/game/entityStore.js';
 import {createEquipmentRecord} from '../../src/game/equipmentInventory.js';
@@ -89,4 +89,19 @@ test('loose cargo drifts briefly and settles even with salvage controls held',()
  assert.notDeepEqual(read(),before);assert.ok(pickup.life>0);
  assert.deepEqual(Array.from(session.pickupStore.vel.subarray(pickup.slot*3,pickup.slot*3+3)),[0,0,0]);
  const settled=read();for(let i=0;i<60;i++)session.updatePickups(1/60);assert.deepEqual(read(),settled);
+});
+
+test('a wreck announces its best surviving item once and ordinary loot stays silent',()=>{
+ const {session,events,save}=tutorialFixture(),sounds=[];
+ session.audio.play=id=>sounds.push(id);
+ for(const [rarity,summary] of [['common',null],['uncommon',null],['rare','RARE DROP'],['epic','EPIC DROP'],['named','LEGENDARY DROP']]){
+  const item=createEquipmentRecord('pulse-cannon',{rarity});
+  const contents=[{item:createEquipmentRecord('pulse-cannon')},{item}];
+  const node=combatWreckNode({contents}),before=events.length;
+  announceWreckDrop(session,{contents},node);
+  if(!summary){assert.equal(events.length,before);assert.equal(node.lootPulseUntil,undefined);continue;}
+  assert.equal(events.length,before+1);assert.match(events.at(-1)[0],/Pulse Laser/);
+  assert.equal(events.at(-1)[3],summary);assert.equal(node.lootPulseUntil,save.world.time+3);
+ }
+ assert.deepEqual(sounds,['lootDrop','lootDrop','lootDrop']);
 });

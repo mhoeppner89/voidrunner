@@ -2527,3 +2527,10 @@ Sensor reports share the own-ship recorder. Combat warnings retain priority and 
 
 The navigation-feedback browser check exercises three active contracts, the route across launch, dock controls and notice placement on landscape phones. Its design captures are under output/qol-b. The full automated suite passed 2,060 tests, and the render suite passed 82. The supplemental mining drone-departure assertion and the Crosswind bar-dialogue fixture also fail on the base commit.
 The supplemental discovery review expects 28 scenes, while its menu has 32. Running its distress map check separately confirmed the same destination assertion on the base commit.
+
+RPG clarity release stream
+
+- Career wrecks announce their highest surviving grade from Rare up. The crate pulses on the radar for three seconds. A blocked automatic pickup gives one warning and a soft deny sound per crate every three seconds.
+- Career equipment details use the Arena fitting calculation and show the gun energy budget. Both inventory sorts are available in English and German. The shipyard compares reactor output and energy capacity.
+- The Journal and the docked guild board show all four factions, their relation and hull gates, and all five guild ranks with the next promotion.
+- All 2,063 automated tests and 82 render checks passed. The isolated drop and rare pickup cues measured −31.1 and −23.2 LUFS. The desktop and landscape phone review images are in output/qol-c/index.html, including both small shipyard viewports.

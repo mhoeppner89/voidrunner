@@ -122,3 +122,21 @@ test('unmounted Comet Tail marks reduced boost energy use as an improvement',asy
  const html=renderEquipmentInventory({save:s,inventoryTab:'remote',inventoryItemId:comet.id});
  assert.match(html,/class="inventory-stat is-better" data-stat="burnEnergyMultiplier"/);
 });
+
+test('career shop, storage and in-flight cargo preview the selected or first compatible socket',async()=>{
+ const {renderEquipmentInventory}=await import('../../src/game/equipmentUi.js');
+ const {createEquipmentRecord}=await import('../../src/game/equipmentInventory.js');
+ const save=createNewSave(99,{tutorial:false}),player=save.player;
+ player.dockedAt='helix';
+ const module=createEquipmentRecord('loot-collector',{location:{kind:'station',stationId:'helix'}});
+ player.inventory.items[module.id]=module;
+ const inspect=(tab,id,mount)=>renderEquipmentInventory({save,inventoryTab:tab,inventoryItemId:id,inventoryMountId:mount});
+ const shop=inspect('shop','shop-pulse-cannon-2','wayfarer-gun-1');
+ assert.match(shop,/run-ship-after/);assert.match(shop,/data-total="firepower"/);assert.match(shop,/data-mount-id="wayfarer-gun-1"/);
+ const storage=inspect('storage',module.id);
+ assert.match(storage,/data-total="lootRange"/);assert.match(storage,/run-ship-budget/);
+ module.location={kind:'cargo'};player.dockedAt=undefined;
+ const cargo=inspect('cargo',module.id);
+ assert.match(cargo,/data-total="lootRange"/);assert.doesNotMatch(cargo,/data-inventory-action="install"/);
+ assert.ok(!player.outfitting.loadouts.wayfarer.utility.includes(module.id));
+});

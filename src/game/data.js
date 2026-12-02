@@ -15,6 +15,7 @@ export const GUILD_NAMES = {
     salvage: 'Salvage Union',
     syndicate: 'Red Talon Syndicate',
 };
+export const GUILD_RANK_THRESHOLDS = Object.freeze([0, 20, 65, 145]);
 export const GUILD_RANK_NAMES = {
     merchant: ['Independent', 'Factor', 'Broker', 'Master Trader'],
     bounty: ['Unlicensed', 'Deputy', 'Hunter', 'Warrant Marshal'],
@@ -22,6 +23,13 @@ export const GUILD_RANK_NAMES = {
     salvage: ['Picker', 'Rigger', 'Recovery Chief', 'Relic Broker'],
     syndicate: ['Unmarked', 'Fence', 'Fixer', 'Kingpin'],
 };
+export function guildStanding(player, id) {
+    const rep = Math.max(0, Number(player.guildRep?.[id]) || 0);
+    const rank = Math.min(GUILD_RANK_THRESHOLDS.length - 1, Math.max(0, Math.trunc(player.guildRank?.[id]) || 0));
+    const start = GUILD_RANK_THRESHOLDS[rank], nextThreshold = GUILD_RANK_THRESHOLDS[rank + 1];
+    const progress = nextThreshold ? Math.max(0, Math.min(100, 100 * (rep - start) / (nextThreshold - start))) : 100;
+    return {rep, rank, nextThreshold, progress};
+}
 export const COMMODITIES = {
     water: {
         id: 'water',

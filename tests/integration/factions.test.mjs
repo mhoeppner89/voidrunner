@@ -51,3 +51,14 @@ test('independent affiliation stays unpainted while political liveries and oppon
 test('guild terminal displays independent affiliation, strong local presence and preferred hulls in both languages',()=>{
  const ui=Object.create(GameUI.prototype);ui.save=createNewSave(88,{tutorial:false});ui.save.player.dockedAt='rook';ui.localGuildIds=()=>['bounty'];ui.guildRepresentative=()=>undefined;ui.renderBountyRegistry=()=>'';for(const lang of ['en','de']){setLanguage(lang);const html=ui.renderGuilds();for(const id of GUILD_SHIP_PREFERENCES.bounty)assert.ok(html.includes(SHIPS[id].name));assert.match(html,lang==='en'?/Independent guild/:/Unabhängige Gilde/);}setLanguage('en');
 });
+
+test('standings show the inclusive relation and hull gates and the next earned guild rank',()=>{
+ setLanguage('en');
+ const save=createNewSave(88,{tutorial:false}),ui=Object.create(GameUI.prototype);ui.save=save;
+ Object.assign(save.player.reputation,{alliance:-1,concord:30,pirates:-30,independents:-29});
+ Object.assign(save.player.guildRep,{merchant:43,bounty:145});Object.assign(save.player.guildRank,{merchant:1,bounty:3});
+ const html=ui.renderStandings();
+ for(const standing of ['Wary · −1','Friendly · +30','Hostile · −30','Neutral · −29','Next rank · Broker','43 / 65','Warrant Marshal','MAXIMUM STANDING'])assert.ok(html.includes(standing),standing);
+ assert.equal((html.match(/role="meter"/g)??[]).length,4);
+ save.player.reputation.alliance=0;assert.ok(ui.renderStandings().includes('Neutral · 0'));
+});

@@ -1,3 +1,8 @@
+import {getLanguage,t} from './i18n.js';
+import {PDC_TURRET,TRACKING_LASER,weaponForOutfit,launcherForOutfit} from './weapons.js';
+import {modifiedWeapon} from './equipmentCatalog.js';
+import {getEffectiveShipStats} from './shipStats.js';
+import {loadoutFor,OUTFIT_ITEMS} from './outfitting.js';
 import {weaponDamage} from './weaponDamage.js';
 import {displaySpeed} from './data.js';
 // Shared concrete labels/conversions for comparisons. Values come from the
@@ -46,4 +51,85 @@ export function magazineLabel(rack,surface){
  const volley=rack.volley>1?` × ${rack.volley}`:'';
  const damage=weaponDamage(surface==='shield'?Infinity:0,rack.damage,rack)[surface];
  return `${Number(damage.toFixed(1))}${volley} × ${rack.capacity}`;
+}
+
+function shotsPerSecond(weapon) {
+    if (!weapon.burstSize) return 1 / (weapon.cooldown || 1);
+    const interval = weapon.shotInterval ?? weapon.cooldown;
+    return weapon.burstSize / (interval * weapon.burstSize + (weapon.burstPause ?? 0));
+}
+
+export function sustainedDps(weapon) {
+    if (!weapon || weapon.ordnanceId) return undefined;
+    const crit = weapon.critEvery ? 1 + ((weapon.critMultiplier ?? 2) - 1) / weapon.critEvery : 1;
+    return (weapon.damageFlat ?? weapon.damage ?? 0) * (weapon.pellets ?? 1) * shotsPerSecond(weapon) * crit;
+}
+
+export function runShipTotals(player, outfitting = player.outfitting) {
+    const ship = {...player, outfitting}, stats = getEffectiveShipStats(ship), fit = loadoutFor(ship);
+    let firepower = 0, draw = 0, turret = 0, missile = 0;
+    for (const id of fit.guns) {
+        const gun = id && weaponForOutfit(id);
+        if (!gun) continue;
+        firepower += sustainedDps(gun) ?? 0;
+        draw += (gun.energyCost ?? 0) * shotsPerSecond(gun);
+    }
+    for (const id of fit.turrets) {
+        const item = id && OUTFIT_ITEMS[id];
+        if (!item) continue;
+        const weapon = item.turretKind === 'pdc' ? PDC_TURRET : TRACKING_LASER;
+        turret += sustainedDps(modifiedWeapon(weapon, item)) ?? 0;
+    }
+    for (const id of fit.launchers) {
+        const rack = id && launcherForOutfit(id);
+        if (rack) missile += (rack.damage ?? 0) * (rack.volley ?? 1) * (rack.capacity ?? 1);
+    }
+    const regen = stats.reactorOutput ?? 0;
+    return {
+        firepower, sustained: draw > 0 ? firepower * Math.min(1, regen / draw) : firepower, draw, regen, turret, missile,
+        aim: 100 * stats.assistMultiplier, decoy: stats.decoyChance, shield: stats.shield, hull: stats.hull,
+        recharge: stats.shieldRegeneration ?? 0, energy: stats.energyCapacity, cargo: stats.cargo,
+        radarRange: stats.radarRange, scanRange: stats.scanRange, lootRange: stats.lootRange,
+        salvageRange: stats.salvageRange, salvageRate: stats.salvageRate, acceleration: displaySpeed(stats.acceleration),
+        burnUse: stats.burnEnergyMultiplier * 100, lateral: stats.lateralMultiplier * 100,
+        speed: displaySpeed(stats.maxSpeed), turn: stats.angularAcceleration,
+    };
+}
+// Rows in reading order: offence, energy, defence, handling.
+const TOTAL_ROWS=[['firepower','Firepower','/s'],['sustained','Sustained fire','/s'],['draw','Weapon draw','/s',true],['turret','Turret fire','/s'],['missile','Missile load',''],
+ ['aim','Aim cone','%'],['decoy','Decoy chance','%'],['shield','SHIELD',''],['hull','HULL',''],['recharge','Shield recharge','/s'],['energy','Energy capacity',''],['regen','Energy regeneration','/s'],['speed','Speed',''],['turn','Turning','']];
+
+const CAREER_TOTAL_ROWS=[['cargo','Cargo capacity',''],['radarRange','Radar range',' km'],['scanRange','Scan range',' km'],
+ ['lootRange','Loot collection range',' km'],['salvageRange','Drone recovery range',' km'],['salvageRate','Salvage impact','×'],
+ ['acceleration','Acceleration',' km/s²'],['burnUse','Boost energy use','%',true],['lateral','Drift correction','%']];
+
+// Only the changed socket arrays need a copy. The live fit stays available to
+// the purchase and install handlers while the pilot inspects a possible fit.
+export function previewOutfitting(player,changes,id){
+ const {outfitting,shipId}=player;
+ const current=outfitting.loadouts[shipId],fit={...current};
+ for(const change of changes){
+  for(const key of [change.key,change.otherKey]){
+   if(!current[key])continue;
+   if(fit[key]===current[key])fit[key]=[...current[key]];
+   fit[key][change.index]=key===change.key?id:null;
+  }
+ }
+ return {...outfitting,loadouts:{...outfitting.loadouts,[shipId]:fit}};
+}
+
+const esc=value=>String(value??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'})[c]);
+export function renderShipAfter(before, after, {heading='Ship after', career=false}={}) {
+    const format = new Intl.NumberFormat(getLanguage(), {maximumFractionDigits: 1});
+    const num = value => format.format(Number(value) || 0);
+    const fields = career ? [...TOTAL_ROWS, ...CAREER_TOTAL_ROWS] : TOTAL_ROWS;
+    const changed = fields.filter(([key]) => Math.abs((after[key] ?? 0) - (before[key] ?? 0)) > .05);
+    const rows = career ? changed : changed.slice(0, 5);
+    const body = rows.map(([key, label, unit, lowerBetter]) => {
+        const old = before[key] ?? 0, value = after[key] ?? 0, delta = value - old;
+        const good = lowerBetter ? delta < 0 : delta > 0;
+        return `<span class="run-ship-row" data-total="${key}"><span>${esc(t(label))}</span><b><span class="run-ship-was">${num(old)}<i aria-hidden="true">→</i></span>${num(value)}${unit?`<small>${esc(unit)}</small>`:''}</b><em class="${good?'up':'down'}">${delta>0?'+':'−'}${num(Math.abs(delta))}</em></span>`;
+    }).join('') || `<span class="run-ship-row is-quiet"><span>${esc(t('No change to ship totals'))}</span></span>`;
+    const budget = career || after.draw > 0 ? `<span class="run-ship-budget${after.draw>after.regen?' is-over':''}">${esc(t('Guns draw {draw}/s · reactor {regen}/s',{draw:num(after.draw),regen:num(after.regen)}))}</span>` : '';
+    return `<span class="run-ship-after"><small>${esc(t(heading))}</small><span class="run-ship-rows">${body}</span>${budget}</span>`;
 }

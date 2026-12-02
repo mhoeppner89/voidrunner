@@ -1,5 +1,5 @@
 import { ARENA_SITES } from '../arenaSites.js';
-import { runShipTotals } from '../arenaRunView.js';
+import { runShipTotals } from '../equipmentStatPresentation.js';
 import { SHIPS } from '../data.js';
 import { hullCardMaxima, renderHullCard } from '../hullCardView.js';
 import { getLanguage, t } from '../i18n.js';

@@ -113,3 +113,20 @@ test('loot target distance matches collection range even for drops from capital 
  const f=fixture(),w=drop(f,[150,0,0]);f.save.player.currentTargetId=w.id;
  const ref=f.session.getTargetRef();assert.equal(ref.combatLoot,true);assert.equal(f.session.surfaceDistance(f.session.tmpP0.set(0,0,0),ref),150);
 });
+
+test('full-hold warnings throttle each crate independently while collection continues to retry',()=>{
+ const f=fixture(),sounds=[];
+ f.session.audio.play=(id)=>sounds.push(id);
+ f.save.player.cargo.ore=1000;
+ const first=drop(f,[0,0,0]);
+ const time=f.save.world.time;
+ const check=offset=>{f.save.world.time=time+offset;f.session.updatePickups(0);};
+ const count=()=>f.events.filter(e=>e[3]==='CARGO FULL').length;
+ check(0);assert.equal(count(),1);
+ check(.5);drop(f,[0,0,0]);check(1);assert.equal(count(),2);
+ check(2.5);assert.equal(count(),2);check(3);assert.equal(count(),3);
+ assert.deepEqual(sounds,['deny','deny','deny']);
+ f.save.player.cargo.ore=0;check(3.5);
+ assert.equal(f.save.world.combatWrecks[first.id],undefined);
+ assert.equal(Object.keys(f.save.world.combatWrecks).length,0);
+});

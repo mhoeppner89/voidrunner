@@ -14,12 +14,12 @@ import {renderArenaRun} from './arenaRunView.js';
 import {FLEET_PAINTS,fleetHullId} from './fleetPaintCatalog.js';
 import {PAINT_LAYOUTS,paintPatternsForHull,PAINT_PALETTES,editablePaint,normalizePaintDesign,samePaint} from './paintDesign.js';
 import {SHIP_PAINT_MASKS} from './shipPaintMaskCatalog.js';
-import {GUILD_SHIP_PREFERENCES} from './factions.js';
+import {GUILD_SHIP_PREFERENCES,HOSTILE_REPUTATION,ALLIED_REPUTATION,factionStanding} from './factions.js';
 import { CanvasSizeCache } from './canvasSizeCache.js';
 import {cockpitDamageMarkup,CANOPY_APERTURES} from './cockpitDamage.js';
 import {RUN_EQUIPMENT_RARITY,RUN_WAVES,HULL_STAGES,DECISION_STAGES,isPendingDecision,waveAct,readArenaRun,arenaRecord,runScore,runRewardPlan,runHullOffers,runWingmanOffers,WING_ORDERS,WING_ORDER_LABEL,WING_ORDER_HINT,WING_ORDER_SHORT,normalizeWingOrder,wingmanOrder} from './arenaRun.js';
 import {MAX_RUN_WINGMEN} from './shipPool.js';
-import { COMMODITIES, CONCORD_CAPITAL_CLASSES, DOCK_LOCATION_IDS, EQUIPMENT, FACTION_NAMES, GUILD_NAMES, GUILD_RANK_NAMES, dockArtId, LOCATIONS, SHIPS, SYSTEM_MAP_EXTENT, commodityIds, displaySpeed, navLocationIdsForSystem, routeDistanceBetween, ROUTE_DISTANCE_SCALE } from './data.js';
+import { COMMODITIES, CONCORD_CAPITAL_CLASSES, DOCK_LOCATION_IDS, EQUIPMENT, FACTION_NAMES, GUILD_NAMES, GUILD_RANK_NAMES, guildStanding, dockArtId, LOCATIONS, SHIPS, SYSTEM_MAP_EXTENT, commodityIds, displaySpeed, navLocationIdsForSystem, routeDistanceBetween, ROUTE_DISTANCE_SCALE } from './data.js';
 import { GALAXY_SECTORS, JUMP_ROUTES, SYSTEMS, planRoute, routeAvailable } from './galaxy.js';
 import { cargoCapacity, cargoMass, currentProfitableRoutes, denPrice, knownMarketQuotes, quoteCommodityTrade, SYNDICATE_DEN_FAVOR } from './economy.js';
 import { formatCredits, formatDuration, formatNumber } from './random.js';
@@ -4596,6 +4596,8 @@ export class GameUI {
             ['SHIELD', ship.shield, ship.shield - current.shield, 0, best((entry) => entry.shield)],
             ['HULL INTEGRITY', ship.hull, ship.hull - current.hull, 0, best((entry) => entry.hull)],
             ['CARGO', capacity, capacity - current.cargo, 0, best((entry) => entry.cargo)],
+            ['REACTOR', ship.reactorOutput, ship.reactorOutput - current.reactorOutput, 0, best(entry => entry.reactorOutput)],
+            ['ENERGY', ship.energyCapacity, ship.energyCapacity - current.energyCapacity, 0, best(entry => entry.energyCapacity)],
             ['AFTERBURNER', displaySpeed(ship.afterburnSpeed), displaySpeed(ship.afterburnSpeed) - displaySpeed(current.afterburnSpeed), 0, best((entry) => displaySpeed(entry.afterburnSpeed))],
         ];
         const specLabel=label=>t({'CRUISE SPEED':'Speed','ACCELERATION':'Accel.','TURN RATE':'Turning','SHIELD':'Shield','HULL INTEGRITY':'Hull','CARGO':'Cargo'}[label]??label);
@@ -4608,7 +4610,7 @@ export class GameUI {
                 : !quote.ok && !active
                     ? t('TRADE UNAVAILABLE')
                     : '';
-        const units = {'CRUISE SPEED':'km/s', 'ACCELERATION':'km/s²', 'Turn accel.':'°/s²', 'AFTERBURNER':'km/s'};
+        const units = {'CRUISE SPEED':'km/s', 'ACCELERATION':'km/s²', 'Turn accel.':'°/s²', 'AFTERBURNER':'km/s', 'REACTOR':'/s'};
         const spec = ([label, value, delta, digits = 0, max]) => `<div class="ship-spec"><span title="${t(label)}">${specLabel(label)} ${units[label] ?? ''}</span><b>${value}</b>${active ? '' : this.statDelta(delta, digits)}<i class="ship-spec-bar" aria-hidden="true"><i style="width:${Math.max(4, Math.min(100, Number(value) / max * 100)).toFixed(1)}%"></i></i></div>`;
         const mounts = [['Guns','Guns','equipment',hardpoints.guns.length],['Missiles','Missiles','missile',hardpoints.launchers.length],['Utility','Utility','gear',hardpoints.utility.length],['Drone bays','Drones','drones',hardpoints.droneBays?.length??0],['Turret','Turret','bounty',hardpoints.turrets?.length??0]];
         return `<article class="ship-showroom ${active ? 'is-current' : ''}">
@@ -4681,19 +4683,42 @@ export class GameUI {
             preview.dispose();return false;
         });
     }
+    renderStandings() {
+        const {player} = this.save;
+        const percent = value => (value + 100) / 2;
+        const signed = value => value > 0 ? '+' + value : String(value).replace('-', '−');
+        const factions = Object.entries(FACTION_NAMES).map(([id, name]) => {
+            const value = player.reputation?.[id] ?? 0;
+            const gates = [...new Set(Object.values(SHIPS).filter(ship => ship.requiredFaction === id).map(ship => ship.requiredReputation))];
+            const band = factionStanding(value, gates[0]);
+            // Signed standing grows out of the centre (0): a hostile value reads
+            // as a red bar to the left, never as a short positive fill. Ticks
+            // mark the relation thresholds; a hull requirement tick is gold.
+            const marks = [HOSTILE_REPUTATION, ALLIED_REPUTATION].map(limit => `<i style="left:${percent(limit)}%"></i>`).join('')
+                + gates.map(limit => `<i class="is-gate" style="left:${percent(limit)}%" title="${escapeHtml(t('Hull requirement'))}"></i>`).join('');
+            const fill = `left:${Math.min(50, percent(value))}%;width:${Math.abs(value) / 2}%`;
+            return `<div class="standing-row"><div><b>${escapeHtml(t(name))}</b><span>${t(band)} · ${signed(value)}</span></div>
+                <div class="standing-meter is-faction is-${band.toLowerCase()}" role="meter" aria-label="${escapeHtml(t(name))}" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="${value}" aria-valuetext="${escapeHtml(t(band))} · ${signed(value)}"><b style="${fill}"></b>${marks}</div></div>`;
+        }).join('');
+        const guilds = Object.entries(GUILD_NAMES).map(([id, name]) => {
+            const {rep, rank, nextThreshold:next, progress} = guildStanding(player, id);
+            const status = t(GUILD_RANK_NAMES[id][rank]);
+            const target = next ? t('Next rank · {rank}',{rank:t(GUILD_RANK_NAMES[id][rank+1])}) : t('MAXIMUM STANDING');
+            return `<div class="standing-row"><div><b>${escapeHtml(t(name))}</b><span>${escapeHtml(status)}</span></div>
+                <div class="standing-meter" aria-hidden="true"><b style="width:${progress}%"></b></div>
+                <small>${escapeHtml(target)}<span>${next ? rep + ' / ' + next : rep}</span></small></div>`;
+        }).join('');
+        return `<section class="standings sx-panel"><h3>${t('STANDINGS')}</h3><div class="standings-columns">
+            <div><h4>${t('FACTIONS')}</h4>${factions}</div><div><h4>${t('GUILDS')}</h4>${guilds}</div></div></section>`;
+    }
     renderGuilds() {
         const guildIds = this.localGuildIds();
         return `
       <div class="guild-terminal guild-board">
         <div class="guild-grid">
         ${guildIds.map((id) => {
-            const rep = this.save.player.guildRep[id];
-            const rank = this.save.player.guildRank[id];
+            const {rep, rank, nextThreshold, progress} = guildStanding(this.save.player, id);
             const joined = rep > 0;
-            const thresholds = [0, 20, 65, 145];
-            const nextThreshold = thresholds[Math.min(3, rank + 1)];
-            const currentThreshold = thresholds[rank] ?? 0;
-            const progress = rank >= 3 ? 100 : Math.max(0, Math.min(100, ((rep - currentThreshold) / Math.max(1, nextThreshold - currentThreshold)) * 100));
             const representative = this.guildRepresentative(id);
             const cost = guildJoinCost(id);
             const affordable = this.save.player.credits >= cost;
@@ -4713,6 +4738,7 @@ export class GameUI {
           </article>`;
         }).join('') || `<div class="guild-empty sx-panel"><b>${t('NO LOCAL GUILD DESK')}</b><p>${t('This port relays contracts but does not register new members.')}</p></div>`}
         </div>
+        ${this.renderStandings()}
       </div>
     `;
     }
@@ -5924,6 +5950,13 @@ export class GameUI {
             }
             ctx.fillStyle = color;
             ctx.strokeStyle = color;
+            if (contact.lootPulse !== undefined) {
+                ctx.globalAlpha = .25 + .75 * contact.lootPulse;
+                ctx.lineWidth = Math.max(1, 1.6 * ratio);
+                ctx.beginPath();
+                ctx.arc(x, y, size * (3.8 - 2.2 * contact.lootPulse), 0, Math.PI * 2);
+                ctx.stroke();
+            }
             ctx.globalAlpha = contact.altitude > 0 ? 1 : 0.62;
             if (contact.type === 'location') {
                 ctx.strokeRect(x - size, y - size, size * 2, size * 2);
@@ -6615,7 +6648,7 @@ export class GameUI {
         const explorationSection=explorationRows.length?`<section class="ship-menu-missions"><h3>${escapeHtml(explorationText(['ENTDECKUNGEN','DISCOVERIES']))}</h3>${explorationRows.map(row=>`<details><summary>${escapeHtml(row.title)}</summary><p>${escapeHtml(row.text)}</p>${row.action&&!player.dockedAt?`<button type="button" data-ui-command="exploration-journal" data-exploration-action="${row.action}">${escapeHtml(explorationText(row.action==='navigate'?['Wrack anvisieren','Target wreck']:['Notruf beantworten','Answer distress call']))}</button>`:''}</details>`).join('')}</section>`:'';
         const distressRows=distressJournal(this.save);
         const distressSection=distressRows.length?`<section class="ship-menu-missions"><h3>${escapeHtml(distressText(['NOTRUFE','DISTRESS CALLS']))}</h3>${distressRows.map(row=>`<details><summary>${escapeHtml(row.title)}</summary><p>${escapeHtml(row.text)}</p>${!player.dockedAt&&row.actions?.length?`<div class="ship-menu-actions">${row.actions.map(action=>`<button type="button" data-ui-command="distress-journal" data-distress-action="${action.id}">${escapeHtml(distressText(action.label))}</button>`).join('')}</div>`:''}</details>`).join('')}</section>`:'';
-        const journalPanel=`<div class="ship-console-grid ship-journal">${tutorialSection}${distressSection}${explorationSection}<section class="ship-menu-missions"><h3>${t('ACTIVE CONTRACTS · {count}/6',{count:missions.length})}</h3>${missionRows}</section>
+        const journalPanel=`<div class="ship-console-grid ship-journal">${tutorialSection}${distressSection}${explorationSection}<section class="ship-menu-missions"><h3>${t('ACTIVE CONTRACTS · {count}/6',{count:missions.length})}</h3>${missionRows}</section>${tab==='journal'?this.renderStandings():''}
           <details class="ship-menu-account"><summary>${t('COMBAT VALUE')} · ${formatCredits(combatValue)}</summary><p>${t('SHIP + EQUIPMENT · HALF CASH · NO CARGO')}</p></details>
           <details class="ship-menu-events"><summary>${t('RECENT EVENTS · {count}',{count:events.length})}</summary>${eventRows}</details></div>`;
         const prevPane=panel.querySelector('.ship-console')?.dataset.shipPane,wasHidden=panel.classList.contains('is-hidden');
