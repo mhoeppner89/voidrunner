@@ -3853,8 +3853,11 @@ export class SpaceRenderer {
                 const ready = this.prepareGlbShip(model, config, variant);
                 // Keep the cheap, already prepared placeholder until the new
                 // hull's material variants are ready for its first visible draw.
-                try { await this.prepareNewTrafficModel(variant, ready); }
+                const preparation = this.prepareNewTrafficModel(variant, ready);
+                (this.pendingTrafficWarmups ??= new Set()).add(preparation);
+                try { await preparation; }
                 catch (error) { console.warn(`Traffic material preparation interrupted for ${variant}.`, error); }
+                finally { this.pendingTrafficWarmups.delete(preparation); }
                 if (this.disposed) { this.disposeObject(model); return null; }
                 this.glbShipModels.set(variant, ready);
                 this.glbRetryCount?.delete(variant);
@@ -7222,7 +7225,7 @@ export class SpaceRenderer {
                     const signature = [source.type, source.side, source.flatShading, source.transparent, source.vertexColors,
                         object.geometry.attributes.color?.itemSize, tangents, Boolean(source.clearcoat), Boolean(source.alphaTest),
                         ...Object.keys(source).filter(key => source[key]?.isTexture).sort()].join('|');
-                    const makeMesh = material => {
+                    const makeMesh = (material, commonPaint = true) => {
                         const geometry = new THREE.BoxGeometry();
                         if (tangents) geometry.computeTangents();
                         if (source.vertexColors) {
@@ -7231,15 +7234,18 @@ export class SpaceRenderer {
                         }
                         const mesh = new THREE.Mesh(geometry, material);
                         mesh.userData.borrowedWarmupTextures = true;
+                        if (commonPaint && source.side === THREE.FrontSide && source.map && source.normalMap &&
+                            source.metalnessMap && source.roughnessMap && source.emissiveMap && !source.transparent)
+                            mesh.userData.departureFreighterPaint = true;
                         return mesh;
                     };
-                    const warmFade = sourcePaint => {
+                    const warmFade = (sourcePaint, commonPaint = true) => {
                         if (sourcePaint.transparent) return;
                         const material = sourcePaint.clone();
                         material.onBeforeCompile = sourcePaint.onBeforeCompile;
                         material.customProgramCacheKey = sourcePaint.customProgramCacheKey;
                         material.alphaHash = true;
-                        root.add(makeMesh(material));
+                        root.add(makeMesh(material, commonPaint));
                     };
                     if (!signatures.has('base|' + signature)) {
                         const mesh = makeMesh(source.clone());mesh.name = 'traffic-material-warmup';
@@ -7258,11 +7264,11 @@ export class SpaceRenderer {
                     if (variant === 'kestrel' || variant === 'wayfarer') for (const paint of WAYFARER_INDEPENDENT_LIVERIES) {
                         const key = 'wayfarer|' + paint + '|' + signature;
                         if (signatures.has(key)) continue;
-                        const group = new THREE.Group(), mesh = makeMesh(source); group.add(mesh);
+                        const group = new THREE.Group(), mesh = makeMesh(source, false); group.add(mesh);
                         applyWayfarerLivery(group, paint);
                         if (mesh.material === source) { mesh.geometry.dispose(); continue; }
                         stabilizeMaterialNormals(mesh.material);
-                        mesh.name = 'traffic-wayfarer-warmup'; root.add(group); warmFade(mesh.material); signatures.add(key);
+                        mesh.name = 'traffic-wayfarer-warmup'; root.add(group); warmFade(mesh.material, false); signatures.add(key);
                     }
                     if (!signatures.has('paint|' + signature)) {
                         let painted = false;
@@ -7289,6 +7295,38 @@ export class SpaceRenderer {
             }
         });
     }
+    compileDepartureFreighterPaint(target) {
+        if (!this.prepareFreighterPaint || !this.combatWarmupRoot) return [];
+        const meshes = [], originals = new Map();
+        this.combatWarmupRoot.traverse(mesh => {
+            if (!mesh.userData.departureFreighterPaint) return;
+            meshes.push(mesh);
+            const paint = mesh.material;
+            originals.set(paint, [paint.side, paint.emissiveMap]);
+        });
+        if (!meshes.length) return [];
+        this.prepareFreighterPaint = false;
+        // Incoming freighters use this same plated hull layout on both faces.
+        // Mule carries an emissive atlas, Atlas does not. Reuse the retained
+        // paint/coverage representatives without requesting either full GLB.
+        const batch = {traverse: visit => meshes.forEach(visit), traverseVisible() {}};
+        const programs = new Set();
+        try {
+            for (const [paint] of originals) paint.side = THREE.DoubleSide;
+            for (const emissive of [true, false]) {
+                if (!emissive) for (const [paint] of originals) paint.emissiveMap = null;
+                for (const program of compileScenePrograms(this.renderer, batch, this.camera, target, this.scene))
+                    programs.add(program);
+            }
+        } finally {
+            for (const [paint, [side, emissive]] of originals) {
+                paint.side = side;
+                paint.emissiveMap = emissive;
+                paint.needsUpdate = true;
+            }
+        }
+        return [...programs];
+    }
     async prepareNewTrafficModel(variant, model) {
         const root = this.combatWarmupRoot;
         if (!root || this.disposed || this.contextLost) return;
@@ -7306,6 +7344,7 @@ export class SpaceRenderer {
         const lighting = {enabled: shadow.enabled, type: shadow.type, cast: this.sunLight?.castShadow,
             fog: this.scene.fog, environment: this.scene.environment};
         const programs = compileScenePrograms(this.renderer, stage, this.camera, this.stationWarmupTarget, this.scene);
+        programs.push(...this.compileDepartureFreighterPaint(this.stationWarmupTarget));
         if (!await prepareLinkedPrograms(this.renderer, programs, {shouldCancel}) || shouldCancel()) return;
         await this.prepareTrafficBuffers(stage, lighting);
         await waitForRenderWork(this.renderer, {shouldCancel});
@@ -7471,13 +7510,15 @@ export class SpaceRenderer {
         } finally {
             await Promise.all(stages);
         }
+        this.compileDepartureFreighterPaint(sceneTarget);
         return prepareLinkedPrograms(renderer, [...(renderer.info?.programs ?? [])], {shouldCancel: () => this.disposed || this.contextLost});
     }
-    async prepareActiveScene({timeoutMs = SHADER_WARMUP_TIMEOUT_MS, assetTimeoutMs = 350} = {}) {
+    async prepareActiveScene({timeoutMs = SHADER_WARMUP_TIMEOUT_MS, assetTimeoutMs = 350, docked = false} = {}) {
         if (this.disposed || this.contextLost)
             return;
         // A title visit never needs the flight fracture headers. Start this
         // small request alongside the encounter assets behind the loading veil.
+        this.prepareFreighterPaint = docked && !this.renderer.extensions?.has?.('KHR_parallel_shader_compile');
         const layouts=import('./wreckLayouts.js').then(module=>{this.wreckLayouts=module.wreckLayouts;},()=>{});
         let timeoutId;
         let combatWarmup;
@@ -7520,6 +7561,11 @@ export class SpaceRenderer {
             await yieldStartup();
             this.prepareSceneBuffers();
             await waitForRenderWork(this.renderer,{timeoutMs,shouldCancel:()=>this.disposed||this.contextLost});
+            // A hull may have started linking while the world was preparing.
+            // Finish submitted GPU work behind the veil. Network-only loads
+            // keep their normal streaming behaviour.
+            while (this.pendingTrafficWarmups?.size && !this.disposed && !this.contextLost)
+                await Promise.allSettled([...this.pendingTrafficWarmups]);
         }
         catch (error) {
             // Shader compilation can be interrupted by a context reset. The
@@ -7527,6 +7573,7 @@ export class SpaceRenderer {
             console.warn('Flight-scene shader warm-up was interrupted.', error);
         }
         finally {
+            this.prepareFreighterPaint = false;
             if (combatWarmup) this.scene.remove(combatWarmup);
             if (timeoutId !== undefined)
                 clearTimeout(timeoutId);

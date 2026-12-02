@@ -1593,7 +1593,7 @@ export class GameSession {
         // A hidden multiplayer canvas may never finish optional shader
         // warmup. The next visible frame can compile what it actually uses.
         if (!this.arena?.multiplayer || typeof document === 'undefined' || !document.hidden) {
-            await this.renderer.prepareActiveScene?.();
+            await this.renderer.prepareActiveScene?.({docked: Boolean(this.save.player.dockedAt)});
             this.renderer.render();
         }
         this.flightPrepared = true;

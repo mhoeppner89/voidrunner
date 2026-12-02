@@ -306,3 +306,26 @@ test('quiet station streaming waits for first flight, honors data saving and loa
     complete();
     await renderer.backgroundStationLoad;
 });
+
+test('departure freighter preparation reuses both sides of the retained paint and restores every material',()=>{
+ const r=Object.create(SpaceRenderer.prototype),template=new THREE.Group(),map=new THREE.Texture();
+ const paint=new THREE.MeshStandardMaterial({map,normalMap:map,metalnessMap:map,roughnessMap:map,emissiveMap:map});
+ paint.name='Wayfarer Concord authored PBR';
+ template.add(new THREE.Mesh(new THREE.BoxGeometry(),paint));
+ const root=r.combatWarmupRoot=new THREE.Group();
+ r.prepareTrafficWarmup(root,[['kestrel',template]]);
+ const seen=[],sourcePaints=new Set();let selected=0,target=null;
+ root.traverse(mesh=>{if(mesh.userData.departureFreighterPaint){selected++;sourcePaints.add(mesh.material);}});
+ assert.ok(selected>0);
+ r.prepareFreighterPaint=true;r.scene=new THREE.Scene();r.camera=new THREE.Camera();
+ const programs=[{id:1},{id:2}];
+ r.renderer={getRenderTarget:()=>target,setRenderTarget:t=>target=t,info:{programs},compile(batch){
+  const flags=new Set();batch.traverse(mesh=>{assert.equal(mesh.material.side,THREE.DoubleSide);flags.add(Boolean(mesh.material.emissiveMap));});
+  seen.push([...flags]);
+ }};
+ assert.deepEqual(r.compileDepartureFreighterPaint({}),programs);
+ assert.deepEqual(seen,[[true],[false]]);
+ assert.deepEqual(r.compileDepartureFreighterPaint({}),[]);
+ for(const source of sourcePaints){assert.equal(source.side,THREE.FrontSide);assert.equal(source.emissiveMap,map);}
+ assert.equal(target,null);r.disposeCombatWarmup();template.children[0].geometry.dispose();paint.dispose();map.dispose();
+});
