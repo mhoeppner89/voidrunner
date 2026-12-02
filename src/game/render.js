@@ -25,7 +25,7 @@ import { createShipExplosion, createHullDebris } from './explosionFx.js';
 import {derelictSurfaceObstacles,createDerelictVents,createDriveLeak} from './derelictFx.js';
 import {fractureBounds} from './wreckCover.js';
 import {ShipWreckFactory} from './shipWreckFx.js';
-import { isAppleTouchDevice, skipHiddenWorldMatrices, markAttributeSpan, configureShaderDiagnostics, prepareSceneTextures, compileScenePrograms, prepareLinkedPrograms, prepareRenderScene, freezeStaticTransforms, waitForRenderWork } from './renderWork.js';
+import { isAppleTouchDevice, skipHiddenWorldMatrices, markAttributeSpan, configureShaderDiagnostics, prepareSceneTextures, drawWarmupBuffers, finishSubmittedPrograms, compileScenePrograms, prepareLinkedPrograms, prepareRenderScene, freezeStaticTransforms, waitForRenderWork } from './renderWork.js';
 import { DRONE_PORTS } from './droneFlight.js';
 import {cockpitDamageStage} from './cockpitDamage.js';
 import {createGraveyardPlating,prepareGraveyardModel,arrangeGraveyardModel,batchGraveyardModelAsync,clipWreckSections,createCollisionWreck,installWreckDrawRanges} from './graveyardArt.js';
@@ -1731,7 +1731,7 @@ export class SpaceRenderer {
                 // frame that reveals the new station.
                 this.stationWarmupTarget ??= new THREE.WebGLRenderTarget(1, 1, {type: THREE.HalfFloatType});
                 await prepareRenderScene(this.renderer, model, this.camera, this.stationWarmupTarget, {
-                    lightingScene: this.scene, shouldCancel: () => stale() || this.contextLost,
+                    lightingScene: this.scene, timeoutMs: Infinity, shouldCancel: () => stale() || this.contextLost,
                 });
                 if (stale()) { this.disposeObject(model); return; }
                 for (const old of [...root.children]) {
@@ -3068,7 +3068,7 @@ export class SpaceRenderer {
         this.stationWarmupTarget ??= new THREE.WebGLRenderTarget(1,1,{type:THREE.HalfFloatType});
         try {
             await prepareRenderScene(this.renderer,stage,this.camera,this.stationWarmupTarget,{
-                lightingScene:this.scene, timeoutMs:SHADER_WARMUP_TIMEOUT_MS, shouldCancel:()=>this.disposed || this.contextLost,
+                lightingScene:this.scene, timeoutMs:Infinity, shouldCancel:()=>this.disposed || this.contextLost,
             });
         } catch (error) {
             this.disposeObject(stage);
@@ -7398,7 +7398,7 @@ export class SpaceRenderer {
             shadow.autoUpdate = shadow.needsUpdate = false;
             for (const mesh of meshes) mesh.frustumCulled = false;
             renderer.setRenderTarget(this.stationWarmupTarget);
-            renderer.render(scene, this.camera);
+            drawWarmupBuffers(renderer, scene, this.camera);
         } finally {
             renderer.setRenderTarget(previous);
             scene.children = children;
@@ -7559,6 +7559,7 @@ export class SpaceRenderer {
             if (!await compile || this.disposed || this.contextLost) return;
             if (this.renderer.initTexture && !await prepareSceneTextures(this.renderer, this.scene, () => this.disposed || this.contextLost)) return;
             await yieldStartup();
+            if (!await finishSubmittedPrograms(this.renderer, () => this.disposed || this.contextLost)) return;
             this.prepareSceneBuffers();
             await waitForRenderWork(this.renderer,{timeoutMs,shouldCancel:()=>this.disposed||this.contextLost});
             // A hull may have started linking while the world was preparing.
@@ -7598,7 +7599,7 @@ export class SpaceRenderer {
             renderer.shadowMap.enabled = false;
             if (this.sunLight) this.sunLight.castShadow = false;
             renderer.setRenderTarget(this.stationWarmupTarget);
-            renderer.render(this.scene, this.camera);
+            drawWarmupBuffers(renderer, this.scene, this.camera);
         } finally {
             renderer.setRenderTarget(previous);
             renderer.shadowMap.enabled = shadows;

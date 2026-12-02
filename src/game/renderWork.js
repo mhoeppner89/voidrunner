@@ -62,6 +62,33 @@ export async function waitForRenderWork(renderer,{timeoutMs=8000,shouldCancel=()
     }finally{gl.deleteSync(sync);}
 }
 
+// Submit each material and its real vertex/index buffers, including every
+// multi-material group. One primitive and one instance are sufficient to
+// create their GPU bindings during a hidden upload.
+export function drawWarmupBuffers(renderer, scene, camera) {
+    const draw = renderer.renderBufferDirect;
+    if (!draw) return renderer.render(scene, camera);
+    const target = renderer.getRenderTarget?.(), slice = {start: 0, count: 0};
+    renderer.renderBufferDirect = function (view, passScene, geometry, material, object, group) {
+        // Three may render a different camera/target while constructing an
+        // environment map. Preserve those persistent auxiliary surfaces.
+        if (view !== camera || passScene !== scene || renderer.getRenderTarget?.() !== target)
+            return draw.call(renderer, view, passScene, geometry, material, object, group);
+        slice.start = Math.max(geometry.drawRange.start, group?.start ?? 0);
+        slice.count = group ? Math.max(0, Math.min(3, group.start + group.count - slice.start)) : 3;
+        const count = object.count, instances = geometry.instanceCount;
+        if (object.isInstancedMesh) object.count = Math.min(1, count);
+        else if (geometry.isInstancedBufferGeometry) geometry.instanceCount = Math.min(1, instances);
+        try { draw.call(renderer, view, passScene, geometry, material, object, slice); }
+        finally {
+            if (object.isInstancedMesh) object.count = count;
+            else if (geometry.isInstancedBufferGeometry) geometry.instanceCount = instances;
+        }
+    };
+    try { renderer.render(scene, camera); }
+    finally { renderer.renderBufferDirect = draw; }
+}
+
 export function warmRenderBuffers(renderer,scene,camera,target,roots=[scene]) {
     if(!renderer.render)return;
     const previous=renderer.getRenderTarget(),shadows=renderer.shadowMap.enabled,culled=[];
@@ -142,9 +169,9 @@ export function compileScenePrograms(renderer, scene, camera, target, lightingSc
 export async function prepareLinkedPrograms(renderer, programs, {timeoutMs = Infinity, shouldCancel = () => false, appleDriver = isAppleTouchDevice()} = {}) {
     const deadline = performance.now() + timeoutMs;
     const parallel = renderer.extensions?.has?.('KHR_parallel_shader_compile');
+    programs = programs.filter(program => !preparedPrograms.has(program));
+    if (!programs.length) return !shouldCancel();
     if (parallel) {
-        programs = programs.filter(program => !preparedPrograms.has(program));
-        if (!programs.length) return !shouldCancel();
         if (appleDriver) {
             // WebKit can synchronize even a fence behind a newly submitted link.
             if (!await awaitAppleCompileBatch(renderer, deadline)) return false;
@@ -167,7 +194,7 @@ export async function prepareLinkedPrograms(renderer, programs, {timeoutMs = Inf
                 if (shouldCancel()) return false;
                 if (released(program)) continue;
                 program.getUniforms?.();
-                if (parallel) preparedPrograms.add(program);
+                if (parallel || program.program) preparedPrograms.add(program);
                 if (performance.now() >= uniformDeadline) {
                     await yieldRenderSetup();
                     uniformDeadline = performance.now() + 3;
@@ -179,6 +206,17 @@ export async function prepareLinkedPrograms(renderer, programs, {timeoutMs = Inf
         await new Promise(resolve => setTimeout(resolve, 10));
     }
     return false;
+}
+
+// More hulls or stations can submit links during texture uploads or driver
+// polling. Drain the new handles before a hidden draw touches their uniforms.
+export async function finishSubmittedPrograms(renderer, shouldCancel) {
+    for (;;) {
+        if (shouldCancel()) return false;
+        const pending = renderer.info?.programs?.filter(p => p.program && !preparedPrograms.has(p));
+        if (!pending?.length) return true;
+        if (!await prepareLinkedPrograms(renderer, pending, {shouldCancel})) return false;
+    }
 }
 
 export function skipHiddenWorldMatrices(root) {
