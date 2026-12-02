@@ -58,7 +58,17 @@ for(const[name,engine,device]of profiles){
     }
     if(terminal==='bar'){
      for(const panel of ['missions','guilds']){await page.evaluate(panel=>{r.ui.barPanel=panel;r.ui.renderDock();},panel);await check(`${id}-${panel}`,capture);}
-     await page.evaluate(()=>{r.ui.barPanel='people';r.ui.barPersonId=r.ui.barPeople()[0]?.id;r.ui.renderDock();});await check(`${id}-dialogue`,capture);
+     await page.evaluate(()=>{r.ui.barPanel='people';r.ui.renderDock();});
+     await check(`${id}-people`,capture);
+     const contact=page.locator('.bar-person-pointer').first();
+     if(await contact.count()){
+      await contact.click();
+      const dialogue=page.locator('#adventure-panel');
+      await dialogue.waitFor({state:'visible'});
+      assert.ok(await dialogue.locator('.adventure-choices button').first().isVisible(),`${id}: contact offers no reply`);
+      if(capture)await page.screenshot({path:`${out}/${name}-${id}-dialogue.png`});
+      await dialogue.locator('[data-ui-command="adventure-exit"]').click();
+     }
     }
     await page.evaluate(()=>r.ui.switchToTerminal('concourse'));await ready();
    }
