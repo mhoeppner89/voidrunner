@@ -1,6 +1,15 @@
 // Political allegiance is separate from guild membership and local influence.
 export const FACTION_NAMES = Object.freeze({concord:'Concord',alliance:'Alliance',independents:'Independents',pirates:'Pirates'});
 export const FACTION_IDS = Object.freeze(Object.keys(FACTION_NAMES));
+// Relations change at the inclusive limits. Alliance hulls also require a
+// nonnegative standing at the shipyard.
+export const HOSTILE_REPUTATION=-30, ALLIED_REPUTATION=30;
+export function factionStanding(value,minimum){
+ if(value<=HOSTILE_REPUTATION)return 'Hostile';
+ if(value>=ALLIED_REPUTATION)return 'Friendly';
+ if(value<minimum)return 'Wary';
+ return 'Neutral';
+}
 const LEGACY = Object.freeze({'frontier-league':'alliance','red-talons':'pirates','free-merchants':'independents','frontier-miners':'independents','salvage-union':'independents'});
 export const canonicalFaction = id => Object.hasOwn(LEGACY,id) ? LEGACY[id] : id;
 export const GUILD_FACTIONS = Object.freeze({merchant:'independents',bounty:'independents',mining:'independents',salvage:'independents',syndicate:'independents'});

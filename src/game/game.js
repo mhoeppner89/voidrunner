@@ -14,14 +14,14 @@ import {planRaceTactics} from './raceTactics.js';
 import {createRaceDrive,stepRaceDrive,collectRaceStabilizer,sweptBoostHit,raceDistance,raceDraft,RACE_BOOST_SECONDS} from './raceDynamics.js';
 import {createRepairDroneState,prepareRepairDrone,applyDroneRepair} from './repairDrones.js';
 import {checkpointFrigateEncounter,restoreFrigateEncounter} from './frigateEncounters.js';
-import {orphanNpcDrone,equipCareerItems,equipCapitalLoot,makeCareerWreck,combatWreckNode,recoverWreckEntry,lootInReach,lootCollectionEnabled,updateCombatLoot} from './careerLoot.js';
+import {orphanNpcDrone,equipCareerItems,equipCapitalLoot,makeCareerWreck,combatWreckNode,announceWreckDrop,recoverWreckEntry,lootInReach,lootCollectionEnabled,updateCombatLoot} from './careerLoot.js';
 import {equipmentAction,normalizeEquipmentInventory,refreshInventoryProjection,rollEquipmentRecord,inventoryMounts,registerInventoryDefinitions} from './equipmentInventory.js';
 import {highestLootRarity} from './lootVisuals.js';
 import {equipmentBaseId,forgetEquipmentDefinition} from './equipmentCatalog.js';
 import {FLEET_PAINTS} from './fleetPaintCatalog.js';
 import {normalizePaintDesign,samePaint} from './paintDesign.js';
 import {FLEET_EQUIPMENT,droneDock} from './fleetEquipmentData.js';
-import {canonicalFaction,preferredNpcHull,FACTION_NAMES} from './factions.js';
+import {canonicalFaction,preferredNpcHull,FACTION_NAMES,HOSTILE_REPUTATION,ALLIED_REPUTATION} from './factions.js';
 import {CapitalMarkers} from './capitalMarkers.js';
 import {OrdnanceMarkers} from './ordnanceMarkers.js';
 import {capitalHull,capitalMountPosition,capitalReadout,restoreHeimdallLasers} from './capitalHulls.js';
@@ -8198,7 +8198,7 @@ export class GameSession {
         if(ship.hostile)return 'hostile';
         if(ship.arenaFriendlyObjective)return 'ally';
         const reputation=this.save.player.reputation?.[ship.faction]??0;
-        return reputation<=-30?'hostile':ship.arenaRunWingman||reputation>=30||this.deferentialPilot(ship)?'ally':'neutral';
+        return reputation<=HOSTILE_REPUTATION?'hostile':ship.arenaRunWingman||reputation>=ALLIED_REPUTATION||this.deferentialPilot(ship)?'ally':'neutral';
     }
     commsSpeakerShip(message=this.ui.commsMessage) {
         if(!message)return;
@@ -12993,7 +12993,7 @@ export class GameSession {
         arrival.addScaledVector(outward, randomBetween(rng, 470, 680))
             .addScaledVector(side, randomBetween(rng, -240, 240));
         if (arrival.distanceToSquared(vec(this.save.player.position)) < 500 ** 2) arrival.addScaledVector(outward, 550);
-        const homeFaction = faction === 'pirates' || faction === 'alliance' && (this.save.player.reputation.alliance ?? 0) <= -30
+        const homeFaction = faction === 'pirates' || faction === 'alliance' && (this.save.player.reputation.alliance ?? 0) <= HOSTILE_REPUTATION
             ? 'independents' : faction;
         const seedCount = !previous && !traffic.length && distance > radius * 1.65
             ? (bays >= 3 ? 1 + Number(rng() < .65) : 1) : 0;
@@ -13194,7 +13194,7 @@ export class GameSession {
         const index = ++this.entityCounter;
         const rng = seededRandom(`${this.save.world.seed}:ship:${index}:${Math.floor(this.save.world.time)}`);
         const faction = canonicalFaction(fleetOptions.faction ?? (role==='pirate'||role==='escort'?'pirates':role==='patrol'?'concord':'independents'));
-        const hostile = faction === 'pirates' || faction === 'alliance' && (this.save.player.reputation[faction] ?? 0) <= -30;
+        const hostile = faction === 'pirates' || faction === 'alliance' && (this.save.player.reputation[faction] ?? 0) <= HOSTILE_REPUTATION;
         // Every ship rolls a pilot at spawn (seeded, deterministic). The profile
         // is transient per-ship state — no save-schema change.
         const region = this.careerRegionAt(position);
@@ -15875,6 +15875,7 @@ export class GameSession {
     addCareerWreck(ship,captured=false) {
         const wreck=makeCareerWreck(this,ship,{captured});if(!wreck)return;
         const node=combatWreckNode(wreck);this.wreckNodes.push(node);
+        if(!captured)announceWreckDrop(this,wreck,node);
         this.renderer.addCombatLootNode?.(node);this.obstacleGridBuiltAt=-Infinity;
         this.persistSave();return wreck;
     }
@@ -17271,7 +17272,10 @@ export class GameSession {
                 || (node.sensorRange&&node.id!==this.save.player.currentTargetId&&Math.hypot(node.position[0]-this.save.player.position[0],node.position[1]-this.save.player.position[1],node.position[2]-this.save.player.position[2])>node.sensorRange)
                 || !(node.combatLoot || node.scanned || node.id === this.save.player.currentTargetId)) continue;
             const contact=add(node.position,'wreck',node.id===this.save.player.currentTargetId);
-            if(contact&&node.combatLoot)contact.lootRarity=node.lootRarity??'common';
+            if(contact&&node.combatLoot){
+                contact.lootRarity=node.lootRarity??'common';
+                if(node.lootPulseUntil>this.save.world.time)contact.lootPulse=(node.lootPulseUntil-this.save.world.time)%1;
+            }
         }
         for (const pickup of this.pickups)
             if (pickup.life > 0 && pickup.id !== tutorialTarget?.id)

@@ -25,6 +25,20 @@ import {EQUIPMENT_NAMING} from './equipmentNaming.js';
 // Player address is informal "du" throughout, matching the frontier voice of
 // the English lines. Values are plain text — never HTML.
 export const DE_CATALOG = {
+    'RARE DROP': 'SELTENER FUND',
+    'EPIC DROP': 'EPISCHER FUND',
+    'LEGENDARY DROP': 'LEGENDÄRER FUND',
+    '{grade} drop · {item}': 'Beutefund ({grade}) · {item}',
+    'Rating (high → low)': 'Wertung (absteigend)',
+    'Price (low → high)': 'Preis (aufsteigend)',
+    'Reactor output': 'Reaktorleistung',
+    'STANDINGS': 'ANSEHEN',
+    'FACTIONS': 'FRAKTIONEN',
+    'Hostile': 'Feindlich',
+    'Friendly': 'Freundlich',
+    'Wary': 'Skeptisch',
+    'Neutral': 'Neutral',
+    'Next rank · {rank}': 'Nächster Rang · {rank}',
     "My sister towed scrap out of Mourning Line. Swore she heard a Keelward tug on the short band.": "Meine Schwester hat Schrott aus der Mourning Line geschleppt. Sie schwört, sie hätte einen Schlepper aus Keelward auf Kurzwelle gehört.",
     "Listen at the edge of Mourning Line sometime. Those dead ships still get an answer from somewhere.": "Hör mal am Rand der Mourning Line hin. Irgendwo antwortet noch jemand auf die Rufe der toten Schiffe.",
     "Both relays in the Kestrel cleft still answer roll call. My gran used to run evacuees through there.": "Beide Relais in der Kestrel-Spalte melden sich noch beim Appell. Meine Oma hat da früher Leute rausgeholt.",

@@ -98,6 +98,7 @@ export const SOUND_EVENTS = {
     scan: { bus: 'cockpit', room: 0.1, space: 0.2, layers: [['scan-ping', 0.9]] },
     dock: { bus: 'cockpit', room: 0.2, space: 0.15, priority: 2, layers: [['dock', 0.85], ['dock-clamp', 0.7]] },
     pickup: { bus: 'cockpit', room: 0.14, layers: [['pickup', 0.5, { vary: 0.05 }], ['pickup-chime', 0.8]] },
+    lootDrop: { bus: 'ui', spacing: .25, layers: [['rack-search', .75, { rate: .65 }], ['ui-open', .38, { rate: .55, delay: .07 }]] },
     salvage: { bus: 'cockpit', room: 0.16, spacing: 1.65, layers: [['salvage', 0.9], ['mech-clack', 0.3, { rate: 0.7 }]] },
     hyperSpool: { bus: 'cockpit', room: 0.1, space: 0.2, priority: 3, layers: [['hyperSpool', 0.75], ['hyper-charge', 0.8]] },
     hyperActive: { bus: 'cockpit', space: 0.3, spacing: 1.5, duck: [0.4, 0.5, 1.8], muffle: 0.4, priority: 3, layers: [['hyper-engage', 1], ['hyperActive', 0.45]] },
