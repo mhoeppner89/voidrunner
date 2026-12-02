@@ -24,6 +24,7 @@ const CORE_ASSETS = [
   './src/style.css',
   './src/station-ui.css',
   './src/main.js',
+  './src/game/multiplayer/matchHostWorker.js',
   './src/game/modelDelivery.js',
   './src/game/gamepad.js',
   './src/game/controllerBindings.js',

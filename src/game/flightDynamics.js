@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three.module.min.js';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const delta = new THREE.Quaternion(), euler = new THREE.Euler();

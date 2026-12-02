@@ -1,5 +1,5 @@
 import {runStartupWork} from './startupWork.js';
-import {Triangle,Vector3} from 'three';
+import {Triangle,Vector3} from '../../vendor/three.module.min.js';
 export {MARCH_HULL_EXTENTS} from './marchHullExtents.js';
 import {CIVILIAN_COLLIDER_LOADERS} from './marchShipCollisionData.js';
 import {SHIP_COLLISION_DATA} from './shipCollisionData.js';

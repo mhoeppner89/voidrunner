@@ -2541,3 +2541,9 @@ Full screen and career transfer
 - Installed icons are generated from the existing favicon. The standalone title offers Load Career File on a fresh install.
 - Verified the two-column guide down to 568×320 and the standalone cockpit at 667×375, 812×375 and 896×414. Moved the lower missile controls inside the standalone safe area.
 - All 2,069 automated tests, five fullscreen browser profiles, 90 menu screens, 48 story conversations and three offline startup profiles passed. Screenshots are in `output/fullscreen/`. On real iPhones, check Safari’s Share and Home Screen flow, separate storage, the native Files picker and thumb reach in both landscape orientations.
+
+LAN host simulation
+
+- The host runs its match in a dedicated module worker. The cockpit and network peers use the same world snapshots. Worker startup failure uses the same authority on the page.
+- In the packaged, GPU-backed Heart tunnel scene the host sustained 30.0 fps. The p95 host-input-to-draw time changed from 71.5 to 71.6 ms. Cold software rendering fell from 16.7 to 9.1 fps while the simulation improved from 43.1 to 60.3 ticks/s.
+- All 2,066 automated tests passed, including worker/fallback snapshot parity. Browser checks covered mixed WebKit/Chromium play and a fresh worker in an offline, previously flown packaged round. The [measurement report](docs/multiplayer-host-cost.md) includes the probe commands and physical iPhone test procedure.

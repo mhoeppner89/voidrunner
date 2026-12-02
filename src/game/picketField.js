@@ -2,7 +2,7 @@
 // once for both ends of a lock, including locks on the picket itself.
 import {inGas} from './locations/veil.js';
 import {deckDensity,sensorFactor,radarOffline} from './locations/thunderheadWeather.js';
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three.module.min.js';
 import {factionsOpposed} from './factions.js';
 import {capitalMountPosition} from './capitalHulls.js';
 import {rackLockProgress,rackLockSeconds} from './weaponFlight.js';

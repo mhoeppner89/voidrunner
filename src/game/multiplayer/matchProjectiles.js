@@ -1,4 +1,4 @@
-import { Vector3 } from 'three';
+import { Vector3 } from '../../../vendor/three.module.min.js';
 import { SHIP_COLLIDERS } from '../shipCollision.js';
 import { closestHullPoint, guideMissile, MISSILE_PADDING } from '../weaponFlight.js';
 import { applyPilotWeaponHit } from './combatDamage.js';

@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three.module.min.js';
 import {stoneNoise} from './asteroidFieldLayout.js';
 
 export const ASTEROID_FINISH_PALETTES = Object.freeze({

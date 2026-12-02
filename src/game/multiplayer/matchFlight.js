@@ -5,7 +5,7 @@ import { FrameBudget } from '../frameBudget.js';
 import { t } from '../i18n.js';
 import { LAUNCHERS, WEAPONS } from '../weapons.js';
 import { updateMissileWarning } from '../weaponFlight.js';
-import { ARENA_LIMIT, MATCH_STEP } from './matchWorld.js';
+import { ARENA_LIMIT, MATCH_STEP } from './matchTiming.js';
 import { createPilotFitting } from './pilotFitting.js';
 import { matchClock } from './multiplayerView.js';
 
@@ -51,10 +51,8 @@ export class MatchFlight {
         this.matchTick = snapshot.tick;
         this.snapshotTime = time;
         this.snapshotInterval = Math.max(1, snapshot.tick - Math.max(0, previousTick)) * MATCH_STEP;
-        if (!controller.host) {
-            session.save.world.time = snapshot.tick * MATCH_STEP;
-            session.renderer.updateWorld(Math.max(0, snapshot.tick - Math.max(0, previousTick)) * MATCH_STEP);
-        }
+        session.save.world.time = snapshot.tick * MATCH_STEP;
+        session.renderer.updateWorld(Math.max(0, snapshot.tick - Math.max(0, previousTick)) * MATCH_STEP);
         controller.remainingSeconds = snapshot.remainingSeconds;
         const me = snapshot.actors.find(actor => actor.id === controller.localId);
         const enteredJump = me?.deployTicks > 0 && me.life !== this.me?.life;

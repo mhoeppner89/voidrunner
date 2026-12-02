@@ -1,5 +1,5 @@
 import {steerToward} from './npcNav.js';
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three.module.min.js';
 import {terrainFlightDistance} from './asteroidTerrain.js';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const forward=new THREE.Vector3(0,0,-1),worldUp=new THREE.Vector3(0,1,0);

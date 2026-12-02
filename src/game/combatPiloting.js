@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three.module.min.js';
 import {registerHitReaction} from './flightDynamics.js';
 import {hashString,mulberrySample} from './random.js';
 import {breakCueStart,breakCueEnd} from './weaponFlight.js';

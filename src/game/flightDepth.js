@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three.module.min.js';
 
 // Camera-space effects and the nearest canopy surface share a depth buffer
 // with station plating kilometres away. Prefer hardware depth testing. On

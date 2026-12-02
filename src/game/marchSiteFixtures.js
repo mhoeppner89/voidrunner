@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three.module.min.js';
 import { LOCATIONS } from './data.js';
 
 // Positions and dimensions are in flight units relative to the named nav fix.

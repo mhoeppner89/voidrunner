@@ -1,5 +1,5 @@
 import {fieldCover,sightBlocked} from './locations/thunderheadWeather.js';
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three.module.min.js';
 import {combatPatienceExpired,combatTargetEligible} from './combatTargeting.js';
 import {corridorClear, planCombatRoute, requestFieldRoadmap} from './fieldRoadmap.js';
 import {steerFlightTurn, integrateFlightVelocity} from './flightDynamics.js';

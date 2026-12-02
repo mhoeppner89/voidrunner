@@ -1,6 +1,6 @@
 import {createFlightEffectMaterial} from './flightDepth.js';
 import { stationFallbackData } from './stationFallbackData.js';
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three.module.min.js';
 import { SHIPS } from './data.js';
 export { shipTopDownProfile } from './shipTopDownProfile.js';
 const keyOf = (x, y, z) => `${x},${y},${z}`;

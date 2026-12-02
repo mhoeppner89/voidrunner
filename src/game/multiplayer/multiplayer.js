@@ -1,11 +1,11 @@
 import { t } from '../i18n.js';
-import { SHIPS } from '../data.js';
-import { createMultiplayerMatch } from './matchRules.js';
+import { arenaSite } from '../arenaSites.js';
+import { HostLink } from './hostLink.js';
+import { matchFieldData } from './matchFieldData.js';
 import { starterMultiplayerFit } from './matchShop.js';
 import { createPilotFitting } from './pilotFitting.js';
 import { PeerLink, roomTokenFromUrl } from './peerLink.js';
 import { NativeLink, nativeBridgeAvailable } from './nativeLink.js';
-import { MatchWorld } from './matchWorld.js';
 import { MatchFlight } from './matchFlight.js';
 import { MultiplayerView, matchClock } from './multiplayerView.js';
 
@@ -39,7 +39,7 @@ export class Multiplayer {
     }
 
     open(fromInvite) {
-        if (this.link || this.match) return;
+        if (this.link || this.authority) return;
         this.roomToken = !this.native && fromInvite ? roomTokenFromUrl() : undefined;
         this.screen = this.roomToken ? 'join' : 'welcome';
         this.status = '';
@@ -47,7 +47,7 @@ export class Multiplayer {
     }
 
     render() {
-        this.view.render({ ...this, pilot: this.localPilot(), soloReady: this.soloReady(), busy: Boolean(this.busy) });
+        this.view.render({ ...this, pilot: this.localPilot(), soloReady: this.soloReady(), busy: Boolean(this.busy || this.authority && !this.state) });
     }
 
     localPilot() {
@@ -113,8 +113,7 @@ export class Multiplayer {
                 this.launchAfterLoadout = false;
                 this.screen = 'lobby';
                 this.render();
-                this.command(action);
-                if (launch && this.soloReady() && this.state.canStart) this.command('start');
+                this.command(action, {launch});
                 return;
             }
         }
@@ -164,7 +163,7 @@ export class Multiplayer {
         if (action === 'start' && this.screen === 'lobby' && this.soloReady() && !this.localPilot()?.starterReady)
             return this.openLoadout(true);
         if (['start', 'rematch', 'respawn'].includes(action)) return this.command(action);
-        if (this.busy) return;
+        if (this.busy || this.authority && !this.state) return;
         const task = this.busy = {};
         this.status = '';
         this.render();
@@ -240,16 +239,18 @@ export class Multiplayer {
     }
 
     hostRoom(localOnly = false) {
+        if (this.authority) return;
         this.closeLink();
         const link = localOnly ? undefined : this.makeLink('host');
         this.localOnly = localOnly;
         this.host = true;
         this.localId = HOST;
-        this.match = createMultiplayerMatch({ hostId: HOST, hostName: this.name, seed: Math.floor(Math.random() * 0x100000000) });
-        if (localOnly) this.match.addBot(HOST, 'brick');
-        else if (this.native) link.host(this.match.players.get(HOST).name);
-        this.distributeState();
-        if (link && !this.native) void this.openRoomLink(link);
+        const authority = this.authority = new HostLink(
+            message => { if (this.authority === authority) this.hostMessage(message); },
+            reason => { if (this.authority === authority) this.hostFailure(reason); },
+            new URLSearchParams(location.search).get('multiplayer-test') === '1',
+        );
+        authority.send({type:'open', name:this.name, seed:Math.floor(Math.random() * 0x100000000), solo:localOnly});
     }
 
     openRoomLink(link) {
@@ -306,22 +307,13 @@ export class Multiplayer {
             message = { type: 'error', text };
         }
         if (this.host) {
-            if (message.type === 'hello') {
-                if (this.match.players.has(id)) return;
-                const joined = this.match.addPlayer(id, message.name);
-                if (!joined.ok) {
-                    this.send(id, { type: 'error', text: t(COMMAND_ERRORS[joined.code] ?? 'The room is unavailable.') });
-                    return;
-                }
-                this.send(id, { type: 'assign', id });
-                this.distributeState();
-            } else if (this.match.players.get(id)?.connected && !this.match.players.get(id).bot) {
-                if (message.type === 'command') this.handleCommand(id, message.action, message.args ?? {});
-                if (message.type === 'ready' && message.round === this.match.round) this.markReady(id);
-                if (message.type === 'leave') this.link.disconnect(id);
-                if (message.type === 'input' && this.live && message.round === this.match.round)
-                    this.world.receiveInput(id, message.input);
-            }
+            if (id === HOST) return;
+            if (message.type === 'hello') this.authority.send({type:'join', id, name:message.name});
+            if (message.type === 'command') this.authority.send({type:'command', id, action:message.action, args:message.args});
+            if (message.type === 'ready') this.authority.send({type:'ready', id, round:message.round});
+            if (message.type === 'leave') this.link.disconnect(id);
+            if (message.type === 'input' && this.live && message.round === this.state.round)
+                this.authority.send({type:'input', id, round:message.round, input:message.input});
             return;
         }
 
@@ -347,66 +339,72 @@ export class Multiplayer {
         }
     }
 
+    stageTestDuel() {
+        if (!this.host || !this.live || arenaSite(this.state.settings.siteId).instanceId ||
+            this.state.players.filter(pilot => pilot.alive).length !== 2) return false;
+        this.authority.send({type:'test-duel'});
+        return true;
+    }
+
     command(action, args = {}) {
         this.status = '';
-        if (this.host) this.handleCommand(HOST, action, args);
+        if (this.host) this.authority.send({type:'command', id:HOST, action, args});
         else this.send(HOST, { type: 'command', action, args });
     }
 
-    handleCommand(id, action, args) {
-        const { match } = this;
-        let result;
-        let spawnPoint;
-        switch (action) {
-            case 'configure': result = match.configure(id, args.patch); break;
-            case 'starter': result = match.selectStarter(id, args.shipId); break;
-            case 'starter-gear': result = match.selectStarterGear(id, args.slot, args.itemId); break;
-            case 'confirm-loadout': result = match.confirmStarter(id); break;
-            case 'team': result = match.setTeam(id, args.team); break;
-            case 'add-bot': result = match.addBot(id, args.characterId); break;
-            case 'remove-bot': result = match.removeBot(id, args.id); break;
-            case 'fill-bots': result = match.fillBotSeats(id); break;
-            case 'bot-difficulty': result = match.setBotDifficulty(id, args.id, args.difficulty); break;
-            case 'bot-team': result = match.setBotTeam(id, args.id, args.team); break;
-            case 'start': result = match.start(id); break;
-            case 'rematch': result = match.returnToLobby(id); break;
-            case 'buy-hull': result = match.buyHull(id, args.shipId); break;
-            case 'buy-equipment': result = match.buyEquipment(id, args.itemId, args.slot, args.index); break;
-            case 'respawn': {
-                const pilot = match.players.get(id);
-                if (!this.live || !match.canRefit(pilot)) break;
-                spawnPoint = this.world.chooseSpawn({ id, team: pilot.team, variant: SHIPS[pilot.shipId].variant });
-                result = spawnPoint ? match.respawn(id) : { ok: false, code: 'no-clear-spawn' };
-                break;
-            }
-            default: return;
+    hostMessage(message) {
+        const {type, id, round} = message;
+        if (type === 'assign') return this.send(id, {type, id});
+        if (type === 'error') {
+            const text = t(COMMAND_ERRORS[message.code] ?? 'That action is unavailable.');
+            if (id !== HOST) return this.send(id, {type, text});
+            this.status = text;
+            return this.render();
         }
-        if (!result?.ok) {
-            const text = t(COMMAND_ERRORS[result?.code] ?? 'That action is unavailable.');
-            if (id === this.localId) {
-                this.status = text;
-                this.render();
-            } else this.send(id, { type: 'error', text });
+        if (type === 'failure') return this.hostFailure();
+        if (type === 'timeout') {
+            for (const peer of message.ids) this.link?.disconnect(peer, 'Arena loading timed out.');
             return;
         }
-        if (action === 'start') this.ready = new Set();
-        if (action === 'respawn') {
-            this.world.spawn(result.actor, spawnPoint);
-            this.sendFit(id);
+        if (type === 'state') {
+            const {state, shops} = message;
+            if (this.native && this.link) {
+                if (!this.state) this.link.host(state.players[0].name);
+                this.link.setVisibility(state.phase === 'lobby' && state.players.length < 4);
+            }
+            const openingLobby = !this.state && state.phase === 'lobby';
+            this.applyState(state, shops[HOST]);
+            if (openingLobby && this.link && !this.native) void this.openRoomLink(this.link);
+            for (const peer of this.link?.peerIds ?? []) {
+                if (this.state !== state) break;
+                if (Object.hasOwn(shops, peer)) this.send(peer, {type, state, shop:shops[peer]});
+            }
+            return;
         }
-        this.distributeState();
+        if (!this.flight || this.state?.round !== round) return;
+        if (type === 'fit') {
+            if (id === HOST) this.flight.setFitting(message.fit);
+            else this.send(id, {type, round, fit:message.fit});
+        } else if (type === 'events') {
+            this.broadcast({type, round, events:message.events});
+            this.flight.presentEvents(message.events);
+        } else if (type === 'world') {
+            const opening = !this.live && this.state.phase === 'playing';
+            this.broadcast({type, round, snapshot:message.snapshot}, !message.force);
+            this.applyWorld(message.snapshot);
+            if (opening && this.live && this.state.round === round) {
+                clearTimeout(this.loadTimeout);
+                this.authority.send({type:'clock', round});
+            }
+        }
     }
 
-    distributeState() {
-        const state = this.match.snapshot();
-        if (this.native) this.link?.setVisibility(state.phase === 'lobby' && state.players.length < 4);
-        this.applyState(state, this.match.shopFor(HOST));
-        for (const peer of this.link?.peerIds ?? []) {
-            // A reliable send can close a slow peer and publish a newer roster immediately.
-            if (this.state !== state) break;
-            if (!this.match.players.get(peer)?.connected) continue;
-            this.send(peer, { type: 'state', state, shop: this.match.shopFor(peer) });
-        }
+    hostFailure(detail) {
+        if (detail) console.error('Multiplayer host:', detail);
+        this.leave();
+        this.screen = 'disconnected';
+        this.status = t(detail ? 'Could not load the arena.' : 'Could not find a clear launch position.');
+        this.render();
     }
 
     applyState(state, shop) {
@@ -421,7 +419,7 @@ export class Multiplayer {
             if (!this.native && this.host && this.link && previous?.phase === 'ended' && !this.roomUrl) void this.openRoomLink(this.link);
         } else if (state.phase === 'ended') {
             this.live = false;
-            this.stopClock();
+            clearTimeout(this.loadTimeout);
             this.screen = 'ended';
         } else if (state.phase === 'playing') {
             if (!this.flight) void this.prepareRound(state);
@@ -464,55 +462,9 @@ export class Multiplayer {
         }
         flight.attach(session);
         if (this.host) {
-            this.world = new MatchWorld(this.match, session, events => this.sendEvents(events), force => this.publishWorld(force));
-            for (const actor of this.world.actors()) {
-                if (this.world.spawn(actor)) continue;
-                this.leave();
-                this.screen = 'disconnected';
-                this.status = t('Could not find a clear launch position.');
-                this.render();
-                return;
-            }
-            this.loadTimeout = setTimeout(() => this.dropUnready(), 90_000);
-            this.markReady(HOST);
+            this.loadTimeout = setTimeout(() => this.authority?.send({type:'timeout', round:state.round}), 90_000);
+            this.authority.send({type:'prepare', round:state.round, field:matchFieldData(session)});
         } else this.send(HOST, { type: 'ready', round: state.round });
-    }
-
-    markReady(id) {
-        if (this.match.phase !== 'playing' || !this.ready || this.live) return;
-        this.ready.add(id);
-        const humans = this.match.connectedHumans();
-        if (!this.world || !humans.every(pilot => this.ready.has(pilot.id))) return;
-        clearTimeout(this.loadTimeout);
-        this.live = true;
-        for (const pilot of humans) this.sendFit(pilot.id);
-        this.publishWorld(true);
-        if (!this.live) return;
-        let last = performance.now();
-        this.clock = setInterval(() => {
-            const now = performance.now();
-            this.world?.advance((now - last) / 1000);
-            last = now;
-        }, 1000 / 60);
-    }
-
-    dropUnready() {
-        if (!this.live && this.match?.phase === 'playing')
-            for (const pilot of this.match.connectedHumans()) if (!this.ready.has(pilot.id)) this.link?.disconnect(pilot.id, 'Arena loading timed out.');
-    }
-
-    sendFit(id) {
-        const fit = this.world.fittingFor(id);
-        if (id === this.localId) this.flight.setFitting(fit);
-        else this.send(id, { type: 'fit', round: this.match.round, fit });
-    }
-
-    publishWorld(force) {
-        if (force) this.distributeState();
-        if (!this.world) return;
-        const snapshot = this.world.snapshot();
-        this.broadcast({ type: 'world', round: this.match.round, snapshot }, !force);
-        this.applyWorld(snapshot);
     }
 
     applyWorld(snapshot) {
@@ -537,28 +489,17 @@ export class Multiplayer {
     }
 
     sendInput(input, reliable) {
-        if (this.host) this.world?.receiveInput(this.localId, input);
+        if (this.host) this.authority.send({type:'input', id:HOST, round:this.state.round, input});
         else this.send(HOST, { type: 'input', round: this.state.round, input }, !reliable);
-    }
-
-    sendEvents(events) {
-        this.broadcast({ type: 'events', round: this.match.round, events });
-        this.flight.presentEvents(events);
-        if (events.some(event => event.type === 'death')) this.distributeState();
     }
 
     disconnected(id, reason) {
         if (this.host) {
-            if (!this.match.players.has(id)) {
-                if (this.screen === 'lobby' && reason !== 'Invite cancelled.') {
-                    this.status = reason;
-                    this.render();
-                }
-                return;
+            this.authority?.send({type:'disconnect', id});
+            if (!this.state?.players.some(pilot => pilot.id === id) && this.screen === 'lobby' && reason !== 'Invite cancelled.') {
+                this.status = reason;
+                this.render();
             }
-            this.match.removePlayer(id);
-            this.distributeState();
-            if (!this.live && this.match.phase === 'playing') this.markReady(HOST);
         } else {
             this.leave();
             this.screen = 'disconnected';
@@ -567,15 +508,8 @@ export class Multiplayer {
         }
     }
 
-    stopClock() {
-        clearInterval(this.clock);
-        clearTimeout(this.loadTimeout);
-        this.clock = undefined;
-    }
-
     clearFlight() {
-        this.stopClock();
-        this.world = undefined;
+        clearTimeout(this.loadTimeout);
         this.flight = undefined;
         this.live = false;
         this.stopFlight();
@@ -590,9 +524,11 @@ export class Multiplayer {
     leave() {
         if (this.link && !this.host) this.send(HOST, { type: 'leave' });
         this.closeLink();
+        this.authority?.close();
+        this.authority = undefined;
         if (this.flight) this.clearFlight();
         Object.assign(this, {
-            state: undefined, shop: undefined, match: undefined, host: false, localId: undefined,
+            state: undefined, shop: undefined, host: false, localId: undefined,
             localOnly: false, launchAfterLoadout: false,
             status: '', screen: '', invite: '', reply: '', roomUrl: '', roomToken: undefined, guestReply: '', busy: undefined,
             nativeRooms: [], nativeHosting: false, joiningNearby: undefined,

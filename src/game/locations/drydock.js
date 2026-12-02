@@ -1,4 +1,4 @@
-import * as T from 'three';
+import * as T from '../../../vendor/three.module.min.js';
 
 import {paintedDock} from './drydockPaint.js';
 import { t } from '../i18n.js';

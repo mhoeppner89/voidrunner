@@ -29,6 +29,9 @@ try {
     const page = await browser.newPage({ ...device, serviceWorkers: 'allow' });
     page.setDefaultTimeout(90_000);
     const errors = [];
+    page.on('console', message => {
+        if (/Session startup failed|Multiplayer (startup failed|host:)/.test(message.text())) errors.push(message.text());
+    });
     page.on('pageerror', error => errors.push(error.message));
     await page.addInitScript(({ publicRoom, nativeBridge, hiddenStartup }) => {
         localStorage.setItem('voidrunner-lang', 'en');
@@ -52,7 +55,7 @@ try {
     const action = name => page.locator(`[data-match-action="${name}"]`);
     const setting = name => page.locator(`[data-match-setting="${name}"]`);
     const screen = name => page.locator(`#multiplayer-panel[data-screen="${name}"]:not(.is-hidden)`);
-    await page.goto(new URL('/game.html?multiplayer-test=1', base).href);
+    await page.goto(new URL('game.html?multiplayer-test=1', base.endsWith('/') ? base : base + '/').href);
     await page.locator('[data-ui-command="multiplayer"]').click();
     await page.locator('[data-match-field="name"]').fill('Test pilot');
     await action(publicRoom ? 'host' : 'solo-bots').click();
@@ -106,16 +109,17 @@ try {
         throw error;
     }
     if (hiddenStartup) await page.evaluate(() => { window.testHidden = false; document.dispatchEvent(new Event('visibilitychange')); });
+    const worker = page.workers().find(worker => worker.url().includes('matchHostWorker.js'));
+    assert.ok(worker, 'the host ran the module worker');
     const launch = await page.evaluate(() => {
         const { controller } = __VOID_PRIVATEER__.getRuntime().arena.multiplayer;
-        controller.stopClock();
         return controller.state.players.map(pilot => [pilot.name, pilot.bot?.difficulty]);
     });
     assert.equal(launch.length, teams ? 4 : 2);
     assert.deepEqual(launch.find(([name]) => name === 'Brick'), ['Brick', 'ace']);
-    const play = await page.evaluate(() => {
-        const { controller } = __VOID_PRIVATEER__.getRuntime().arena.multiplayer;
-        const world = controller.world;
+    const play = await worker.evaluate(() => {
+        const {world} = matchAuthority;
+        clearInterval(matchAuthority.clock);
         const bot = world.match.players.get('bot:brick');
         const host = world.match.players.get('host');
         // Bring the pilot and Brick into each other's firing lanes to shorten
@@ -130,13 +134,13 @@ try {
             botHit = world.events.some(event => event.type === 'hit' && event.ownerId?.startsWith('bot:') && event.targetId !== event.ownerId);
             world.flushEvents();
         }
-        controller.publishWorld(true);
+        matchAuthority.publishWorld(true);
         const actor = bot.actor;
         if (!actor) throw Error('Brick died before the refit check');
         world.recordDeath(bot.id, host.id, actor.life);
         const payout = bot.credits;
         for (let i = 0; i < 181; i++) world.advance(1 / 60);
-        controller.publishWorld(true);
+        matchAuthority.publishWorld(true);
         return { botHit, payout, life: bot.life, boughtGear: bot.paidMounts.size > 0, finite: bot.actor?.position.every(Number.isFinite) };
     });
     assert.ok(play.botHit, 'a bot lands a real weapon hit');
