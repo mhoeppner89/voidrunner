@@ -1584,10 +1584,12 @@ export class GameSession {
             return;
         // Populate the visible scene before compiling so the warm-up includes
         // the actual traffic variants and the current local environment.
+        // Hull streaming measures distance from the camera, including before
+        // the first frame at a distant berth.
+        this.renderer.updateCamera(this.save.player.position, this.save.player.prevPosition, this.save.player.rotation, this.save.player.prevRotation, this.save.player.angularVelocity, 0, false, 0, 0);
         this.renderer.syncShips(this.ships);
         this.renderer.syncProjectiles(this.projectiles, this.projStore);
         this.renderer.syncPickups(this.pickups, this.pickupStore);
-        this.renderer.updateCamera(this.save.player.position, this.save.player.prevPosition, this.save.player.rotation, this.save.player.prevRotation, this.save.player.angularVelocity, 0, false, 0, 0);
         // A hidden multiplayer canvas may never finish optional shader
         // warmup. The next visible frame can compile what it actually uses.
         if (!this.arena?.multiplayer || typeof document === 'undefined' || !document.hidden) {
