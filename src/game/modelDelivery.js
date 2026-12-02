@@ -35,38 +35,40 @@ function modelKey(url) {
 }
 
 export function promoteHullDownload(url) {
-    const state = pending.get(modelKey(url));
-    if (state) {
-        state.foreground = true;
-        state.wake?.();
-    }
+    pending.get(modelKey(url))?.background?.abort();
+}
+
+async function readModel(key, priority, signal) {
+    const packed = /\.glb\.gz(?:[?#]|$)/.test(key);
+    const headers = packed && priority === 'low' && globalThis.navigator?.serviceWorker?.controller
+        ? {'X-Voidrunner-Hull-Prefetch':'1'} : undefined;
+    const response = await fetch(key, {priority, headers, signal, cache:downloaded.has(key) ? 'force-cache' : 'default'});
+    if (!response.ok) throw new Error(`GLB ${key}: HTTP ${response.status}`);
+    const bytes = packed ? await readGzipResponse(response, 0x46546c67) : await response.arrayBuffer();
+    if (packed && (bytes.byteLength < 12 || new DataView(bytes).getUint32(0, true) !== 0x46546c67))
+        throw new Error(`Invalid packed GLB ${key}`);
+    downloaded.add(key);
+    return bytes;
 }
 
 export function fetchModelBytes(url, priority = 'auto') {
     const key = modelKey(url);
-    const background = priority === 'background-hull';
     const active = pending.get(key);
     if (active) {
-        if (!background) promoteHullDownload(url);
+        if (priority !== 'low') active.background?.abort();
         return active.promise;
     }
-    const state = {foreground:!background};
-    const packed = /\.glb\.gz(?:[?#]|$)/.test(key);
-    const request = background && packed && globalThis.navigator?.onLine !== false
-        ? import('./backgroundHull.js').then(module=>module.fetchBackgroundHull(key,state))
-            .catch(async()=>({response:await fetch(key)}))
-        : fetch(key, {priority:background?'low':priority, cache:downloaded.has(key)?'force-cache':'default'}).then(response=>({response}));
-    state.promise = request.then(async ({response,blob})=>{
-        if (!response.ok) throw new Error(`GLB ${key}: HTTP ${response.status}`);
-        const bytes = packed ? await readGzipResponse(response,0x46546c67) : await response.arrayBuffer();
-        if (packed && (bytes.byteLength<12 || new DataView(bytes).getUint32(0,true)!==0x46546c67))
-            throw new Error(`Invalid packed GLB ${key}`);
-        if (blob) globalThis.navigator?.serviceWorker?.controller?.postMessage({type:'cache-hull',url:key,blob});
-        downloaded.add(key);
-        return bytes;
-    }).finally(()=>pending.delete(key));
-    pending.set(key,state);
-    return state.promise;
+    const background = priority === 'low' ? new AbortController() : undefined;
+    let transfer = readModel(key, priority, background?.signal);
+    if (background) {
+        transfer = transfer.catch(error => {
+            if (!background.signal.aborted) throw error;
+            return readModel(key, 'high');
+        });
+    }
+    const promise = transfer.finally(() => pending.delete(key));
+    pending.set(key, {background, promise});
+    return promise;
 }
 
 export function fieldModelURL(file) {

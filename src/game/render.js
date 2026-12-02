@@ -300,6 +300,7 @@ const ENGINE_FLARE_BURNING_BOOST = 1.45;
 // Distance from the camera at which an NPC's hull model starts downloading.
 const STATION_ASSET_IDS = Object.values(LOCATIONS).filter(location => location.kind === 'station').map(location => location.id);
 const GLB_FETCH_FIGHTER = 2500, GLB_FETCH_CAPITAL = 6000;
+const LARGE_HULL_PREFETCH_RANGE = 4000;
 export class SpaceRenderer {
     container;
     scene = new THREE.Scene();
@@ -3745,10 +3746,10 @@ export class SpaceRenderer {
     // --- GLB hulls ----------------------------------------------------------
     // Start the per-variant fetches; ships spawn with the voxel placeholder
     // until a variant's model resolves (see swapShipMesh).
-    preloadGlbShips(variants = []) {
+    preloadGlbShips(variants = [], {encounter = false} = {}) {
         for (const variant of new Set(variants)) {
             const config = GLB_SHIP_CONFIG[variant];
-            if (config && config.preload !== false)
+            if (config && (encounter || config.preload !== false))
                 this.ensureGlbShipModel(variant);
         }
     }
@@ -3772,7 +3773,7 @@ export class SpaceRenderer {
             return;
         if (background) (this.backgroundHullLoads ??= new Set()).add(variant);
         const promise = loadGlb(config.path ?? `assets/models/ships/${config.file}`,undefined,
-            {renderer:this.renderer, transferPriority:background?'background-hull':'auto'})
+            {renderer:this.renderer, transferPriority:background ? 'low' : (config.largeAtlas ? 'high' : 'auto')})
             .then(async (model) => {
                 if(config.broadsidePath&&!this.broadsideModel){
                     try{
@@ -3966,10 +3967,24 @@ export class SpaceRenderer {
         if (!entity.race) (this.wreckFactory??=new ShipWreckFactory()).schedule(wrapper);
         return wrapper;
     }
+    markVisibleShipsPresented() {
+        // The first flight draw has no elapsed simulation time. Its visible
+        // hulls still need the same replacement fade as every subsequent draw.
+        for (const mesh of this.shipMeshes.values()) {
+            if (mesh.visible) mesh.userData.presented = true;
+        }
+    }
+    priorityTrafficHull(entity) {
+        return this.combatHullPriority || entity.hostile || entity.missionId || entity.frigateEncounterId ||
+            entity.distressEventId || entity.campaignCombat || entity.tutorialEnemy || entity.tutorialEncounter ||
+            entity.explorationGroup || entity.race ||
+            entity.faction === 'pirates' || entity.role === 'bounty' || entity.arenaRunEnemy ||
+            entity.arenaRunWingman || (this.targetId != null && entity.id === this.targetId);
+    }
     // Replace a voxel placeholder with the real hull once its GLB resolves.
     swapShipMesh(entity, voxelMesh, model, variant) {
         const resolvedVariant = variant ?? shipVariantForEntity(entity);
-        if (GLB_SHIP_CONFIG[resolvedVariant]?.largeAtlas && voxelMesh.userData.presented && voxelMesh.visible) {
+        if (GLB_SHIP_CONFIG[resolvedVariant]?.largeAtlas && voxelMesh.userData.presented && voxelMesh.visible && !this.priorityTrafficHull(entity)) {
             if (this.hullWithinView(voxelMesh.position, 1.3) ||
                 this.hullWithinView(this.tmpPosition.fromArray(entity.position), 1.3)) return;
         }
@@ -4074,22 +4089,22 @@ export class SpaceRenderer {
     queueTrafficHull(entity, variant) {
         const config = GLB_SHIP_CONFIG[variant];
         if (!config || this.glbShipModels.has(variant) || (this.glbShipLoading.has(variant) && !this.backgroundHullLoads?.has(variant))) return;
-        const priority = this.combatHullPriority || entity.hostile || entity.missionId || entity.frigateEncounterId ||
-            entity.tutorialEnemy || entity.faction === 'pirates' || entity.role === 'bounty' || entity.arenaRunEnemy || entity.arenaRunWingman || entity.id === this.targetId;
-        if (!priority) {
+        if (!this.priorityTrafficHull(entity)) {
             const camera = this.camera?.position, p = entity.position;
             const distanceSq = camera && p ? (p[0]-camera.x)**2 + (p[1]-camera.y)**2 + (p[2]-camera.z)**2 : 0;
             const reach = entity.capitalClass ? GLB_FETCH_CAPITAL : GLB_FETCH_FIGHTER;
-            const speed = config.largeAtlas ? (this.hullCameraSpeed ?? 0) + (entity.velocity ? Math.hypot(...entity.velocity) : 0) : 0;
-            const approach = 1000 + speed * 2;
-            if (distanceSq >= Math.max(reach,approach)**2 && !this.backgroundHullLoads?.has(variant)) return;
-            if (config.largeAtlas && distanceSq > approach**2 && this.camera?.matrixWorldInverse) {
-                if (!this.hullWithinView(this.tmpPosition.fromArray(p), 2)) {
-                    if (this.flightHullStreaming) this.ensureGlbShipModel(variant,true);
-                    else (this.deferredHullModels ??= new Set()).add(variant);
+            if (config.largeAtlas) {
+                const speed = (this.hullCameraSpeed ?? 0) + (entity.velocity ? Math.hypot(...entity.velocity) : 0);
+                const approach = 1000 + speed * 2;
+                if (distanceSq > approach**2 &&
+                    (distanceSq > reach**2 || !this.hullWithinView(this.tmpPosition.fromArray(p), 2))) {
+                    if (distanceSq <= LARGE_HULL_PREFETCH_RANGE**2 && !this.backgroundHullLoads?.has(variant)) {
+                        if (this.flightHullStreaming) this.ensureGlbShipModel(variant, true);
+                        else (this.deferredHullModels ??= new Set()).add(variant);
+                    }
                     return;
                 }
-            }
+            } else if (distanceSq >= reach**2) return;
         }
         this.ensureGlbShipModel(variant);
     }

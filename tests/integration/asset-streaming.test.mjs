@@ -69,6 +69,77 @@ test('first-frame camera, closing speed and combat decide large hull transfer an
     assert.deepEqual(loads,['lancer']);
 });
 
+test('distant atlases start in the launch queue without promoting far visible traffic', () => {
+    const loads = [];
+    const r = Object.assign(Object.create(SpaceRenderer.prototype), {
+        camera:new THREE.PerspectiveCamera(60,1), tmpPosition:new THREE.Vector3(),
+        glbShipModels:new Map(), glbShipLoading:new Map(), backgroundHullLoads:new Set(),
+        ensureGlbShipModel:(id, background = false) => loads.push([id,background])
+    });
+    const ship = {id:'trader', position:[0,0,-3500]};
+    r.queueTrafficHull(ship,'torsas');
+    assert.deepEqual(loads,[]);
+    r.startFlightHullStreaming();
+    assert.deepEqual(loads.splice(0),[['torsas',true]]);
+    r.backgroundHullLoads.add('torsas');
+    r.glbShipLoading.set('torsas',Promise.resolve());
+    ship.position[2] = -12000;
+    r.queueTrafficHull(ship,'torsas');
+    assert.deepEqual(loads,[]);
+    ship.position[2] = -2200;
+    r.queueTrafficHull(ship,'torsas');
+    assert.deepEqual(loads,[['torsas',false]]);
+});
+
+test('the first flight draw and in-view combat hull replacements share the 0.4 second fade', async () => {
+    const {GameSession} = await import('../../src/game/game.js');
+    const createHull = () => {
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(),new THREE.MeshBasicMaterial());
+        mesh.userData.variant = 'torsas';
+        return mesh;
+    };
+    for (const flags of [{hostile:true},{distressEventId:'signal'},{frigateEncounterId:'convoy'},{missionId:'contract'},{campaignCombat:true},{id:'locked'}]) {
+        const ship = {id:'traffic',variant:'torsas',role:'trader',hull:50,maxHull:50,
+            position:[0,0,-1500],rotation:[0,0,0,1],...flags};
+        const voxel = createHull(), glb = createHull();
+        glb.userData.glb = true;
+        const r = Object.assign(Object.create(SpaceRenderer.prototype), {
+            scene:new THREE.Scene(), dynamicRoot:new THREE.Group(), effects:[],
+            camera:new THREE.PerspectiveCamera(60,1), tmpPosition:new THREE.Vector3(),
+            shipSyncRevision:0, glbShipModels:new Map(), glbShipLoading:new Map(),
+            shipMeshes:new Map([[ship.id,voxel]]), ensureGlbShipModel(){},
+            createGlbShipMesh:()=>glb, updateCamera(){}, prepareActiveScene(){}, syncProjectiles(){}, syncPickups(){},
+            render(){assert.equal(voxel.userData.presented,true);}
+        });
+        r.dynamicRoot.add(voxel);
+        const session = {renderer:r,save:{player:{shipId:'wayfarer',dockedAt:'helix',currentTargetId:'locked'}},ships:[ship]};
+        await GameSession.prototype.prepareFlightScene.call(session);
+        assert.equal(voxel.material.opacity,1);
+        r.glbShipModels.set('torsas',{});
+        r.syncShips([ship],0,undefined,.2);
+        assert.equal(r.shipMeshes.get(ship.id),glb);
+        assert.equal(r.effects[0].object,voxel);
+        assert.equal(r.effects[0].maxLife,.4);
+        r.effects[0].update(.2);
+        assert.equal(voxel.material.opacity,.5);
+        assert.equal(glb.material.opacity,.5);
+        r.syncShips([ship],0,undefined,.2);
+        r.effects[0].update(.2);
+        assert.equal(voxel.material.opacity,0);
+        assert.equal(glb.material.opacity,1);
+    }
+});
+
+test('encounter preloading includes large atlases and the whole announced distress roster', async () => {
+    const {DistressMethods} = await import('../../src/game/distressEvents.js');
+    const calls = [];
+    const renderer = Object.assign(Object.create(SpaceRenderer.prototype),{ensureGlbShipModel:id=>calls.push(id)});
+    renderer.preloadGlbShips(['torsas','lancer'], {encounter:true});
+    assert.deepEqual(calls.splice(0),['torsas','lancer']);
+    DistressMethods.distressPreloadHulls.call({renderer},{variant:'convoy',setup:0});
+    assert.deepEqual(calls,['mule','scrapper']);
+});
+
 test('collision header distinguishes transport decoding and double gzip with gzip-like coordinates', async () => {
     const payload = Buffer.from([0x56,0x52,0x43,0x32,0x1f,0x8b,0x08,0]);
     for (const [body,headers] of [[payload,{'content-encoding':'gzip'}],[gzipSync(payload),{'content-encoding':'gzip'}],[gzipSync(payload),{}]]) {
@@ -76,28 +147,23 @@ test('collision header distinguishes transport decoding and double gzip with gzi
     }
 });
 
-test('a speculative hull fetch starts now, promotes in place and handles a host without ranges', async () => {
-    const {fetchBackgroundHull} = await import('../../src/game/backgroundHull.js');
-    const original = globalThis.fetch, data = new Uint8Array(400000).map((_,i)=>i%251);
-    const ranges=[], state={foreground:false};
+test('foreground demand promotes an ordinary low-priority hull fetch for every waiting consumer', async () => {
+    const {fetchModelBytes,promoteHullDownload} = await import('../../src/game/modelDelivery.js');
+    const original = globalThis.fetch, calls = [], payload = new Uint8Array([5,8,2]);
+    globalThis.fetch = async (url,options) => {
+        calls.push({url,priority:options.priority,range:options.headers?.Range});
+        if (options.priority === 'low') {
+            return new Promise((resolve,reject) => options.signal.addEventListener('abort',()=>reject(options.signal.reason),{once:true}));
+        }
+        return new Response(payload);
+    };
     try {
-        globalThis.fetch=async (_url,{headers})=>{
-            ranges.push(headers.Range);
-            const [,a,b]=/^bytes=(\d+)-(\d*)$/.exec(headers.Range);
-            const start=+a,end=b?+b:data.byteLength-1;
-            return new Response(data.subarray(start,end+1),{status:206,headers:{'content-range':`bytes ${start}-${end}/${data.length}`,etag:'"fixture"'}});
-        };
-        const loading=fetchBackgroundHull('hull',state);
-        assert.equal(ranges.length,1);
-        while (!state.wake) await new Promise(resolve=>setTimeout(resolve,0));
-        state.foreground=true;state.wake();
-        const {response,blob}=await loading;
-        assert.deepEqual(ranges,['bytes=0-131071','bytes=131072-']);
-        assert.deepEqual(new Uint8Array(await response.arrayBuffer()),data);
-        assert.equal(blob.size,data.length);
-        globalThis.fetch=async()=>new Response(data);
-        const fallback=await fetchBackgroundHull('hull',{foreground:false});
-        assert.deepEqual(new Uint8Array(await fallback.response.arrayBuffer()),data);
-        assert.equal(fallback.blob,undefined);
-    } finally {globalThis.fetch=original;}
+        const path = 'https://example.test/torsas.glb';
+        const background = fetchModelBytes(path,'low');
+        assert.equal(fetchModelBytes(path,'low'),background);
+        promoteHullDownload(path);
+        assert.equal(fetchModelBytes(path,'high'),background);
+        assert.deepEqual(new Uint8Array(await background),payload);
+        assert.deepEqual(calls, ['low','high'].map(priority => ({url:path,priority,range:undefined})));
+    } finally {globalThis.fetch = original;}
 });

@@ -219,6 +219,12 @@ async function trimOptionalArt(cache) {
   for (const old of optional.slice(0, Math.ceil(optional.length / 3))) await cache.delete(old);
 }
 
+const largeHulls = new Set(['lancer','torsas'].map(id =>
+  new URL('./assets/models/ships/' + id + '.glb.gz', self.location.href).href));
+// A server can ignore Range and send a complete asset with Vary: Range.
+// Share that full response with ordinary and ranged requests during offline play.
+const assetCacheKey = request => largeHulls.has(request.url) || request.headers?.get('range') ? request.url : request;
+
 // Return the response immediately while exposing the cache-write promise
 // separately. Fetch handlers register that promise with waitUntil(), so the
 // worker cannot be terminated between serving a response and persisting it.
@@ -230,7 +236,7 @@ const cacheResponse = (request, response) => {
     const persistence = caches.open(CACHE)
       .then(async cache => {
         if (isArtAsset(request)) await trimOptionalArt(cache).catch(() => {});
-        await cache.put(request, copy);
+        await cache.put(assetCacheKey(request), copy);
       })
       .catch(() => undefined);
     return { response, persistence };
@@ -242,22 +248,87 @@ const cacheResponse = (request, response) => {
   }
 };
 
+// Pace only the two full-resolution hulls. The worker which fetches the
+// validated ranges also owns the release cache and the ordinary cache write.
+const hullTransfers = new Map();
+const HULL_BLOCK = 128 * 1024;
+const hullResponse = ({body, init}) => new Response(body, init);
+async function fullHullBody(response) {
+  return {body:await response.blob(), init:{status:response.status, headers:response.headers}};
+}
+async function readPacedHull(url, state) {
+  const parts = [];
+  let offset = 0, total, validator;
+  try {
+    do {
+      const began = Date.now();
+      const headers = {Range:`bytes=${offset}-${state.foreground ? '' : offset + HULL_BLOCK - 1}`};
+      if (validator) headers['If-Range'] = validator;
+      const response = await fetch(url, {headers, priority:state.foreground ? 'high' : 'low', cache:'no-cache'});
+      if (response.status === 200) return fullHullBody(response);
+      const range = /^bytes (\d+)-(\d+)\/(\d+)$/.exec(response.headers.get('content-range') ?? '');
+      const etag = response.headers.get('etag');
+      const version = (etag && !etag.startsWith('W/') ? etag : null) ?? response.headers.get('last-modified');
+      if (response.status !== 206 || isHtmlResponse(response) || !range || !version || (validator && version !== validator) ||
+          +range[1] !== offset || +range[2] < offset || +range[3] <= +range[2] ||
+          (total !== undefined && +range[3] !== total) || response.headers.get('content-encoding')) {
+        await response.body?.cancel();
+        break;
+      }
+      const part = await response.blob();
+      if (part.size !== +range[2] - offset + 1) break;
+      parts.push(part);
+      validator = version;
+      total = +range[3];
+      offset += part.size;
+      if (offset === total) return {body:new Blob(parts, {type:'application/gzip'})};
+      if (!state.foreground) {
+        await new Promise(resolve => {
+          const timer = setTimeout(resolve, Math.max(0, 750 - (Date.now() - began)));
+          state.wake = () => {clearTimeout(timer); resolve();};
+        });
+        state.wake = undefined;
+      }
+    } while (offset < total);
+  } catch { /* An interrupted or transport-encoded range needs a complete response. */ }
+  return fullHullBody(await fetch(url, {priority:state.foreground ? 'high' : 'low', cache:'no-cache'}));
+}
+
 // One network request produces both promises. Callers use `response` for the
 // fetch result and register `persistence` with the active FetchEvent.
 let foregroundTransfers = 0;
 let wreckTransfer;
 const fetchAndCache = (request) => {
+  const url = request.url;
+  const background = request.headers?.get('X-Voidrunner-Hull-Prefetch') === '1' && largeHulls.has(url);
+  const active = hullTransfers.get(url);
+  if (active && !request.headers?.get('Range')) {
+    if (!background) {active.foreground = true; active.wake?.();}
+    return {response:active.body.then(hullResponse, () => undefined), lifetime:active.lifetime};
+  }
   foregroundTransfers++;
   wreckTransfer?.abort();
   let persistence = Promise.resolve();
-  const response = fetch(request, { cache: 'no-cache' })
+  let network, state;
+  if (background) {
+    state = {foreground:false};
+    // Each waiting client can read the validated body independently. Only the
+    // initiating request passes through cacheResponse and its quota handling.
+    state.body = readPacedHull(url, state);
+    network = state.body.then(hullResponse);
+  } else network = fetch(request, {cache:'no-cache'});
+  const response = network
     .then((networkResponse) => {
       const cached = cacheResponse(request, networkResponse);
       persistence = cached.persistence;
       return cached.response;
     })
     .catch(() => undefined);
-  const lifetime = response.then(() => persistence, () => persistence).finally(() => { foregroundTransfers--; });
+  const lifetime = response.then(() => persistence, () => persistence).finally(() => {
+    foregroundTransfers--;
+    if (state) hullTransfers.delete(url);
+  });
+  if (state) {state.lifetime = lifetime; hullTransfers.set(url, state);}
   return { response, lifetime };
 };
 
@@ -293,7 +364,7 @@ const cacheFirst = (request) => {
   const response = (async () => {
     try {
       const cache = await caches.open(CACHE);
-      const cached = await cache.match(request);
+      const cached = await cache.match(assetCacheKey(request));
       if (cached && cached.ok && !isHtmlResponse(cached))
         return cached;
     }
@@ -338,15 +409,6 @@ self.addEventListener('fetch', (event) => {
 self.addEventListener('message', event => {
   const {type, file} = event.data ?? {};
   const port = event.ports[0];
-  if (type === 'cache-hull') {
-    const {url,blob}=event.data;
-    const asset=new URL(url,self.location.href);
-    const ships=new URL('./assets/models/ships/',self.location.href);
-    if (![new URL('torsas.glb.gz',ships).href,new URL('lancer.glb.gz',ships).href].includes(asset.href) ||
-        !(blob instanceof Blob) || !blob.size) return;
-    event.waitUntil(caches.open(CACHE).then(cache=>cache.put(asset.href,new Response(blob))).catch(()=>{}));
-    return;
-  }
   if (type !== 'cache-wreck' || !port || !/^assets\/models\/wrecks\/[\w-]+\.glb(?:\.gz)?$/.test(file)) return;
   const connection = self.navigator?.connection;
   if (foregroundTransfers || wreckTransfer || saveDataRequested || connection?.saveData ||

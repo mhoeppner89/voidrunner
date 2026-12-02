@@ -1587,6 +1587,7 @@ export class GameSession {
         // Populate the visible scene before compiling so the warm-up includes
         // the actual traffic variants and the current local environment.
         this.renderer.updateCamera(this.save.player.position, this.save.player.prevPosition, this.save.player.rotation, this.save.player.prevRotation, this.save.player.angularVelocity, 0, false, 0, 0);
+        this.renderer.targetId = this.ships.find(ship => ship.id === this.save.player.currentTargetId)?.id;
         this.renderer.combatHullPriority = Boolean(this.arena || this.audio?.currentContext === 'combat');
         this.renderer.hullCameraSpeed = Math.hypot(...(this.save.player.velocity ?? []));
         this.renderer.syncShips(this.ships);
@@ -1596,6 +1597,7 @@ export class GameSession {
         // warmup. The next visible frame can compile what it actually uses.
         if (!this.arena?.multiplayer || typeof document === 'undefined' || !document.hidden) {
             await this.renderer.prepareActiveScene?.();
+            this.renderer.markVisibleShipsPresented?.();
             this.renderer.render();
         }
         this.flightPrepared = true;
