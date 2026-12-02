@@ -1,3 +1,10 @@
+## 0.8.2rf — Find your way
+
+- **Contracts on the map.** The system and galaxy charts mark every active contract destination with a gold pip, badge sectors that hold objectives, and draw the plotted route with its jump count.
+- **The map from the dock.** Press K or the header map key while docked. An ACTIVE CONTRACTS list names each contract and where it leads, SHOW ON MAP centres it, and you can set a course before launch.
+- **One message line.** Sensor reports join the own-ship monitor ticker with short summaries, and combat warnings keep priority. Outside flight, title, dock and menu messages appear in one notice lane on the screen you are using instead of over the next one.
+- **A clear tow receipt.** After an emergency tow, the dock shows the fee, the lost cargo and ammunition and the hull condition, with a key straight to repairs.
+
 ## 0.8.2re — Fixes and shortcuts
 
 - **Best trades first.** Market quotes are sorted by margin, then by jumps and freshness, and each row names the system and its jump count. SET COURSE plots a route straight from a quote or a journal entry, and phones show the best route under the commodity.
