@@ -6,7 +6,7 @@ import {resolve} from 'node:path';
 import {GLB_SHIP_CONFIG, SpaceRenderer} from '../../src/game/render.js';
 import {buildGlbScene} from '../../src/game/glbLoader.js';
 import {FLEET_PAINTS, fleetHullId, fleetPaintPath} from '../../src/game/fleetPaintCatalog.js';
-import {ShipWreckFactory, wreckLayoutKey} from '../../src/game/shipWreckFx.js';
+import {ShipWreckFactory, wreckLayoutKey, rotorSectionHeaders} from '../../src/game/shipWreckFx.js';
 
 const root=new URL('../../',import.meta.url);
 const destination=new URL('src/game/wreckLayouts.js',root);
@@ -56,6 +56,7 @@ export async function buildWreckLayouts(){
                         const encoded=JSON.stringify(header);
                         if(layouts.has(key)&&layouts.get(key)!==encoded)throw Error('Ambiguous fracture header '+key);
                         layouts.set(key,encoded);
+                        if(variant==='picket')layouts.set(wreckLayoutKey(data,true),JSON.stringify(rotorSectionHeaders(data,false)));
                     }
                 }finally{factory.dispose();}
             }

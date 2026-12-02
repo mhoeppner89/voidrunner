@@ -19,7 +19,7 @@ test('cold kills allocate the same UUIDs at death and fill byte-identical buffer
         radialTexture:()=>null,wreckFactory:{schedule(){}},ensureGlbShipModel(){},createDronePorts:()=>new T.Group()
     });
     try {
-        for(const variant of ['hermod','dvergr','caravan','picket','concord-carrier']){
+        for(const variant of ['kestrel','lancer','hermod','dvergr','caravan','picket','concord-carrier']){
             const cfg=GLB_SHIP_CONFIG[variant],bytes=await readFile(cfg.path??'assets/models/ships/'+cfg.file);
             const model=renderer.prepareGlbShip(await buildGlbScene(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength)),cfg,variant);
             const actor={id:'victim',variant,role:'trader',faction:'independents',position:[15,64,-32],velocity:[1,-2,3]};
@@ -46,7 +46,7 @@ test('cold kills allocate the same UUIDs at death and fill byte-identical buffer
                         assert.equal(factory.jobs.size,1,variant+' must take the cold flight path');
                         const [key,job]=factory.jobs.entries().next().value;
                         assert.ok(job.preview);
-                        if(layouts===wreckLayouts)assert.ok(layouts[wreckLayoutKey(job.data)],'authored pose must hit the generated layout');
+                        if(layouts===wreckLayouts)assert.ok(layouts[wreckLayoutKey(job.data)]??layouts[wreckLayoutKey(job.data,true)],'authored pose must hit the generated layout');
                         while(!factory.step(key,job)){}
                         assert.equal(draws,killDraws,'idle filling must not draw random numbers');
                     }
@@ -65,9 +65,11 @@ test('cold kills allocate the same UUIDs at death and fill byte-identical buffer
             };
             for(const partlyPrepared of [false,true])assert.deepEqual(run(true,partlyPrepared),run(false,partlyPrepared),variant);
             if(variant==='picket'){
-                source.userData.rotor.rotation.set(.43,1.58,0,'YXZ');
-                source.userData.rotor.updateMatrix();
-                assert.deepEqual(run(true,false,{}),run(false,false),'turning damaged Tacita dish');
+                for(const [tilt,yaw] of [[0,2.1],[.43,1.58],[25*Math.PI/180,4]]){
+                    source.userData.rotor.rotation.set(tilt,yaw,0,'YXZ');
+                    source.userData.rotor.updateMatrix();
+                    assert.deepEqual(run(true,false),run(false,false),'turning Tacita dish');
+                }
             }
         }
     }finally{
