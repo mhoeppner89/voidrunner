@@ -60,7 +60,7 @@ try {
                     // First death immediately after flight publishes the GLB. The
                     // factory below has never seen this ship or its material partition.
                     r.glbShipModels=new Map();r.glbShipLoading=new Map();
-                    r.prepareNewTrafficModel=async()=>{};
+                    r.prepareNewTrafficModel=async()=>true;
                     if(mode==='after-race'){
                         r.shipMeshes.set('racer',{userData:{variant},presentationActor:{race:{}}});
                     }

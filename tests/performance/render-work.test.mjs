@@ -389,3 +389,45 @@ test('parallel drivers can build flight effects while encounter assets load, and
     r.scene.add(model);release();assert.equal(await ready,true);
     assert.deepEqual(calls,['effects','programs']);
 });
+
+test('hiding during texture upload stops subsequent uploads and program submission',async t=>{
+    const previous=Object.getOwnPropertyDescriptor(globalThis,'document'),doc={hidden:false};
+    Object.defineProperty(globalThis,'document',{configurable:true,value:doc});
+    t.after(()=>previous?Object.defineProperty(globalThis,'document',previous):delete globalThis.document);
+    const root=new THREE.Group(),paint=new THREE.MeshStandardMaterial({map:new THREE.Texture(),normalMap:new THREE.Texture()});
+    const mesh=new THREE.Mesh(new THREE.BoxGeometry(),paint);root.add(mesh);
+    let uploads=0;
+    const renderer={initTexture(){uploads++;doc.hidden=true;},compile(){assert.fail('hidden texture stage compiled');}};
+    assert.equal(await prepareRenderScene(renderer,root,{},{}),false);
+    assert.equal(uploads,1);
+    mesh.geometry.dispose();paint.map.dispose();paint.normalMap.dispose();paint.dispose();
+});
+
+test('an interrupted traffic stage releases its representatives and retries both shadow states',async()=>{
+    const r=Object.create(SpaceRenderer.prototype),root=new THREE.Group(),sun=new THREE.DirectionalLight();
+    const scene=new THREE.Scene();scene.add(sun);
+    const layouts=[],disposed=[],geometries=[],states=[];
+    let failed=true,target=null;
+    const gl={fenceSync:()=>({}),flush(){},deleteSync(){},ALREADY_SIGNALED:1,WAIT_FAILED:2,clientWaitSync:()=>failed?2:1};
+    const program={program:{},getUniforms(){}};
+    Object.assign(r,{scene,camera:new THREE.PerspectiveCamera(),combatWarmupRoot:root,sunLight:sun,
+        renderer:{getContext:()=>gl,getRenderTarget:()=>target,setRenderTarget:t=>target=t,shadowMap:{enabled:false,type:THREE.PCFSoftShadowMap},
+            compile(){states.push([this.shadowMap.enabled,sun.castShadow]);},info:{programs:[program]}},
+        prepareTrafficWarmup(stage){
+            if(stage.userData.paintWarmupSignatures.has('paint'))return;
+            stage.userData.paintWarmupSignatures.add('paint');
+            const m=new THREE.Mesh();m.userData.borrowedWarmupTextures=true;stage.add(m);layouts.push(m);
+            m.geometry.addEventListener('dispose',()=>geometries.push(m));
+            m.material.addEventListener('dispose',()=>disposed.push(m));
+        }});
+    assert.equal(await r.prepareNewTrafficModel('kestrel',{}),false);
+    assert.equal(root.linkedTraffic,undefined);assert.deepEqual(disposed,layouts);assert.deepEqual(geometries,layouts);
+    assert.equal(r.detachedTrafficStages.size,0);
+    failed=false;
+    assert.equal(await r.prepareNewTrafficModel('kestrel',{}),true);
+    assert.deepEqual(states,[[false,false],[true,true],[false,false],[true,true]]);
+    assert.equal(r.renderer.shadowMap.enabled,false);assert.equal(sun.castShadow,false);
+    assert.equal(await r.prepareNewTrafficModel('talon',{}),true);
+    assert.equal(layouts.length,2,'only successfully linked layouts may be skipped');
+    r.disposeCombatWarmup();r.stationWarmupTarget.dispose();assert.deepEqual(disposed,layouts);
+});

@@ -22,6 +22,8 @@ export const warmCustomPaint = hull => {
  const masks=SHIP_PAINT_MASKS[paintHullId(hull)];
  return masks?Promise.all([masks.patterns,...Object.values(masks.surfaces)].map(texture)):Promise.resolve([]);
 };
+export const hasCustomPaintSurface = (hull, material) =>
+ Boolean(SHIP_PAINT_MASKS[paintHullId(hull)]?.surfaces[material.name]);
 export function capturePaintSources(root){
  if(root.paintSources)return;
  root.paintSources=new Map();root.traverse(n=>{if(n.isMesh)root.paintSources.set(n,n.material);});
@@ -57,7 +59,7 @@ export function customPaintFrames(root,hull){
  }
  return frames;
 }
-export function applyCustomShipPaint(root,hull,value){
+export function applyCustomShipPaint(root,hull,value,{loadMasks=true}={}){
  hull=paintHullId(hull);const design=normalizePaintDesign(value,hull),masks=SHIP_PAINT_MASKS[hull];
  if(!design||!masks)return false;
  if(root.customPaintState){
@@ -80,7 +82,7 @@ export function applyCustomShipPaint(root,hull,value){
     const uniforms={cpMain:{value:new THREE.Color()},cpSecond:{value:new THREE.Color()},cpAccent:{value:new THREE.Color()},
      cpPattern:{value:0},cpFrame:{value:frames.get(node)},cpNormalFrame:{value:frames.normals.get(node)},cpSurface:{value:textures.get(file)??protectedSurface},cpAtlas:{value:textures.get(masks.patterns)??mainPattern}};
     updateUniforms(uniforms,state.design);Object.assign(shader.uniforms,uniforms);state.uniforms.push(uniforms);
-    if(!textures.has(file)||!textures.has(masks.patterns))void warmCustomPaint(hull).then(()=>{
+    if(loadMasks&&(!textures.has(file)||!textures.has(masks.patterns)))void warmCustomPaint(hull).then(()=>{
      if(root.customPaintState!==state)return;
      uniforms.cpSurface.value=textures.get(file);uniforms.cpAtlas.value=textures.get(masks.patterns);
     }).catch(error=>console.warn('Hull paint masks failed to load',error));

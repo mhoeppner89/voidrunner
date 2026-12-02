@@ -133,9 +133,10 @@ export function prepareSceneTextures(renderer, scene, shouldCancel = () => false
 // starts. Restore the target before awaiting the driver, so cancellation or a
 // concurrently visible view cannot inherit a temporary framebuffer.
 export async function prepareRenderScene(renderer, scene, camera, target, {timeoutMs = 2500, shouldCancel = () => false, lightingScene = scene, appleDriver = isAppleTouchDevice()} = {}) {
-    if (shouldCancel() || globalThis.document?.hidden) return false;
-    const uploaded = prepareSceneTextures(renderer, scene, shouldCancel);
-    if (uploaded === false || (uploaded !== true && !await uploaded)) return false;
+    const interrupted=()=>shouldCancel()||Boolean(globalThis.document?.hidden);
+    if (interrupted()) return false;
+    const uploaded = prepareSceneTextures(renderer, scene, interrupted);
+    if ((uploaded !== true && !await uploaded) || interrupted()) return false;
     const programs = compileScenePrograms(renderer, scene, camera, target, lightingScene);
     return prepareLinkedPrograms(renderer, programs, {timeoutMs, shouldCancel, appleDriver});
 }

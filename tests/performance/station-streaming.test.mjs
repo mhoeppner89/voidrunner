@@ -178,7 +178,7 @@ test('later NPC models keep their placeholder until material preparation complet
  globalThis.createImageBitmap=async()=>({width:1024,height:1024});
  const r=Object.create(SpaceRenderer.prototype);r.glbShipModels=new Map();r.glbShipLoading=new Map();let release,started;
  const preparing=new Promise(resolve=>started=resolve);
- r.prepareNewTrafficModel=async()=>{started();await new Promise(resolve=>release=resolve);};
+ r.prepareNewTrafficModel=async()=>{started();await new Promise(resolve=>release=resolve);return true;};
  r.ensureGlbShipModel('talon');await preparing;
  assert.equal(r.glbShipModels.has('talon'),false,'unprepared detail is never published to the next live frame');
  release();await r.glbShipLoading.get('talon');assert.ok(r.glbShipModels.get('talon'));r.disposeObject(r.glbShipModels.get('talon'));
@@ -328,4 +328,72 @@ test('departure freighter preparation reuses both sides of the retained paint an
  assert.deepEqual(r.compileDepartureFreighterPaint({}),[]);
  for(const source of sourcePaints){assert.equal(source.side,THREE.FrontSide);assert.equal(source.emissiveMap,map);}
  assert.equal(target,null);r.disposeCombatWarmup();template.children[0].geometry.dispose();paint.dispose();map.dispose();
+});
+
+test('an unlinked hull stays in its voxel and retries the decoded model and alternate paints',async()=>{
+ const r=Object.assign(Object.create(SpaceRenderer.prototype),{glbShipModels:new Map(),glbShipLoading:new Map()});
+ const model=new THREE.Group(),alt=new THREE.Group();let loads=0,attempts=0;
+ r.loadTrafficAsset=async()=>{loads++;return {model,alternates:new Map([['alliance',alt]])};};
+ r.contextGeneration=0;
+ r.prepareNewTrafficModel=async(v,m,alts)=>{
+     assert.equal(m,model);assert.deepEqual(alts,[alt]);
+     attempts++;
+     if(attempts===2)r.contextGeneration++; // Lost and restored before publication.
+     return attempts>1;
+ };
+ r.ensureGlbShipModel('scrapper');assert.equal(await r.glbShipLoading.get('scrapper'),null);
+ assert.equal(r.glbShipModels.size,0);assert.equal(r.glbShipPaintModels?.size??0,0);
+ r.glbRetryAt.clear();r.ensureGlbShipModel('scrapper');
+ assert.equal(await r.glbShipLoading.get('scrapper'),null,'links from a previous context cannot publish a hull');
+ r.glbRetryAt.clear();r.ensureGlbShipModel('scrapper');
+ assert.equal(await r.glbShipLoading.get('scrapper'),model);assert.equal(loads,1);
+ assert.equal(r.glbShipPaintModels.get('scrapper:alliance'),alt);assert.equal(r.unlinkedShipModels.size,0);
+});
+
+test('disposal during alternate paint decoding releases each scrapper model and stops subsequent fetches',async t=>{
+ const {readFile}=await import('node:fs/promises');
+ const bytes=await readFile(new URL('../../assets/models/ships/scrapper.glb',import.meta.url));
+ const old=Object.getOwnPropertyDescriptor(globalThis,'createImageBitmap');globalThis.createImageBitmap=async()=>({width:1,height:1});
+ t.after(()=>old?Object.defineProperty(globalThis,'createImageBitmap',old):delete globalThis.createImageBitmap);
+ const urls=[],disposed=[];
+ const r=Object.assign(Object.create(SpaceRenderer.prototype),{disposeObject:o=>disposed.push(o),glbShipModels:new Map(),glbShipLoading:new Map()});
+ t.mock.method(globalThis,'fetch',async url=>{
+   urls.push(String(url));if(urls.length===3)r.disposed=true;
+   return {ok:true,arrayBuffer:async()=>bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength)};
+ });
+ r.ensureGlbShipModel('scrapper');assert.equal(await r.glbShipLoading.get('scrapper'),null);
+ assert.equal(urls.length,3);assert.equal(new Set(disposed).size,3);
+ assert.equal(r.glbShipModels.size,0);assert.equal(r.glbShipPaintModels?.size??0,0);
+});
+
+test('interrupted station and graveyard links keep the visible fallback and its collision state', async t=>{
+ const {readFile}=await import('node:fs/promises');
+ const {LOCATIONS}=await import('../../src/game/data.js');
+ const {GRAVEYARD_MODEL_WRECKS}=await import('../../src/game/graveyardLayout.js');
+ const oldBitmap=Object.getOwnPropertyDescriptor(globalThis,'createImageBitmap');
+ globalThis.createImageBitmap=async()=>({width:1,height:1});
+ t.after(()=>oldBitmap?Object.defineProperty(globalThis,'createImageBitmap',oldBitmap):delete globalThis.createImageBitmap);
+ t.mock.method(globalThis,'fetch',async url=>new Response(await readFile(new URL(url,new URL('../../',import.meta.url)))));
+ const station='cairn',location=LOCATIONS[station],root=new THREE.Group(),fallback=new THREE.Group();
+ root.add(fallback);
+ const discarded=[],r=Object.assign(Object.create(SpaceRenderer.prototype),{
+  contextLost:true,locationMeshes:new Map([[station,root]]),worldSeed:123,
+  renderer:{capabilities:{getMaxAnisotropy:()=>1}},camera:new THREE.PerspectiveCamera(),scene:new THREE.Scene(),
+  disposeObject(object){discarded.push(object);SpaceRenderer.prototype.disposeObject.call(this,object);},
+ });
+ await r.ensureStationModels(location.systemId,station);
+ assert.deepEqual(root.children,[fallback]);
+ assert.ok(discarded.some(m=>m.name==='station-'+station),'the decoded station reached the GPU preparation gate');
+ assert.ok(r.stationRetryAt.get(station)>performance.now());
+ assert.equal(r.stationModelLoads.has(station),false);
+ assert.equal(r.stationColliders.has(station),false);
+ assert.equal(r.stationDockObstacles.has(station),false);
+
+ const config=GRAVEYARD_MODEL_WRECKS[0],field=new THREE.Group(),collision=new THREE.Group();
+ collision.name=config.id;collision.userData.collisionWreck=true;field.add(collision);
+ r.graveyardModelMeshes=[collision];r.graveyardPlating=new THREE.Texture();
+ await r.publishWreckSource(field,[0,0,0],config.file,[config],new Map());
+ assert.ok(discarded.at(-1).getObjectByName(config.id),'the prepared detail was discarded');
+ assert.deepEqual(field.children,[collision]);assert.deepEqual(r.graveyardModelMeshes,[collision]);
+ r.graveyardPlating.dispose();r.stationWarmupTarget.dispose();
 });

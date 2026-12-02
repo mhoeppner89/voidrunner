@@ -11,6 +11,9 @@ import { createAsteroidTerrain } from './asteroidTerrain.js';
 import {createAsteroidFragmentMaterials, ASTEROID_FINISH_PALETTES,configureAsteroidShadows} from './asteroidMaterials.js';
 import {createLootVisualResources,createLootVisual,setLootVisualRarity,disposeLootVisualResources,pulseLootBeams} from './lootVisuals.js';
 import {FLEET_EQUIPMENT,equipmentHullId,droneDock} from './fleetEquipmentData.js';
+import {applyCustomShipPaint,hasCustomPaintSurface} from './customShipPaint.js';
+import {editablePaint} from './paintDesign.js';
+import {applyAuthoredAlliancePalette} from './shipLivery.js';
 import {applyFleetPaint} from './fleetPaint.js';
 import {applyIndependentPaint} from './independentPaints.js';
 import {applyWayfarerLivery,WAYFARER_INDEPENDENT_LIVERIES} from './wayfarerLiveries.js';
@@ -21,10 +24,10 @@ import {createBattleshipArmament} from './battleshipModels.js';
 import {bindCarrierArmament} from './carrierModels.js';
 import {CRUISER_MOUNTS} from './cruiserModelData.js';
 import {createCruiserTurret,createCruiserPdc,createCruiserEngineDamage,updateCruiserEngineDamage} from './cruiserModels.js';
-import { createShipExplosion, createHullDebris } from './explosionFx.js';
+import { createShipExplosion, hullDebrisMaterial,createHullDebris } from './explosionFx.js';
 import {derelictSurfaceObstacles,createDerelictVents,createDriveLeak} from './derelictFx.js';
 import {fractureBounds} from './wreckCover.js';
-import {ShipWreckFactory,prepareFighterWreckSurfaces} from './shipWreckFx.js';
+import {ShipWreckFactory,prepareFighterWreckSurfaces,wreckHullMaterial,wreckInteriorMaterial,wreckStructureMaterial} from './shipWreckFx.js';
 import { SHADER_WARMUP_TIMEOUT_MS, isAppleTouchDevice, skipHiddenWorldMatrices, markAttributeSpan, configureShaderDiagnostics, prepareSceneTextures, drawWarmupBuffers, finishSubmittedPrograms, compileScenePrograms, prepareLinkedPrograms, prepareRenderScene, freezeStaticTransforms, waitForRenderWork } from './renderWork.js';
 import { DRONE_PORTS } from './droneFlight.js';
 import {cockpitDamageStage} from './cockpitDamage.js';
@@ -447,7 +450,17 @@ export class SpaceRenderer {
     rimLight;
     constructor(container, seed, asteroids, graveyard, wreckNodes, quality, systemId, regionalFields, initialShipVariants, staged = false) {
         const work = this.buildScene(container, seed, asteroids, graveyard, wreckNodes, quality, systemId, regionalFields, initialShipVariants);
-        if (staged) this.scenePreparation = work;
+        if (staged) {
+            this.scenePreparation = work;
+            // Decode during scene construction. Submit traffic shaders only
+            // once the flight warmup can service them, or on first visible use.
+            this.trafficLinkGate = new Promise(resolve => {
+                this.startTrafficLinks = () => {
+                    this.trafficLinkGate = this.startTrafficLinks = undefined;
+                    resolve();
+                };
+            });
+        }
         else finishStartupWork(work);
     }
     *buildScene(container, seed, asteroids, graveyard, wreckNodes, quality, systemId = 'helios-verge', regionalFields = new Map(), initialShipVariants = []) {
@@ -1705,7 +1718,6 @@ export class SpaceRenderer {
                     const origin=LOCATIONS[id].position;
                     dockObstacles.push({min:box.min.toArray().map((v,i)=>v+origin[i]),max:box.max.toArray().map((v,i)=>v+origin[i])});
                 });
-                this.stationDockObstacles.set(id,dockObstacles);
                 model.rotation.y=stationYaw(id);
                 model.position.fromArray(stationRotatePoint(id,[0,0,stationModelOffsetZ(id)]));
                 const activity=addStationActivity(model, stationModelId(location));
@@ -1729,10 +1741,16 @@ export class SpaceRenderer {
                 // fallback. The pilot never pays their first-use cost in the
                 // frame that reveals the new station.
                 this.stationWarmupTarget ??= new THREE.WebGLRenderTarget(1, 1, {type: THREE.HalfFloatType});
-                await prepareRenderScene(this.renderer, model, this.camera, this.stationWarmupTarget, {
+                const linked=await prepareRenderScene(this.renderer, model, this.camera, this.stationWarmupTarget, {
                     lightingScene: this.scene, timeoutMs: SHADER_WARMUP_TIMEOUT_MS, shouldCancel: () => stale() || this.contextLost,
                 });
                 if (stale()) { this.disposeObject(model); return; }
+                if (!linked) {
+                    this.disposeObject(model);
+                    this.stationModelLoads.delete(id);
+                    (this.stationRetryAt??=new Map()).set(id,performance.now()+1000);
+                    return;
+                }
                 for (const old of [...root.children]) {
                     if (old.name === 'blackglass-moon') continue;
                     root.remove(old); this.disposeObject(old);
@@ -1746,6 +1764,7 @@ export class SpaceRenderer {
                 if (id === 'helix') this.helixRotor = null;
                 root.add(model);
                 this.stationColliders.set(id, collider);
+                this.stationDockObstacles.set(id,dockObstacles);
                 this.tagTargetable(root, 'location', id);
                 this.renderRevision = (this.renderRevision ?? 0) + 1;
             }).catch(error => {
@@ -3066,9 +3085,12 @@ export class SpaceRenderer {
         }
         this.stationWarmupTarget ??= new THREE.WebGLRenderTarget(1,1,{type:THREE.HalfFloatType});
         try {
-            await prepareRenderScene(this.renderer,stage,this.camera,this.stationWarmupTarget,{
+            const linked=await prepareRenderScene(this.renderer,stage,this.camera,this.stationWarmupTarget,{
                 lightingScene:this.scene, timeoutMs:SHADER_WARMUP_TIMEOUT_MS, shouldCancel:()=>this.disposed || this.contextLost,
             });
+            // The collision wreck stays visible. The field loader retries while
+            // any collision wreck remains after this batch.
+            if(!linked){this.disposeObject(stage);return;}
         } catch (error) {
             this.disposeObject(stage);
             throw error;
@@ -3815,50 +3837,19 @@ export class SpaceRenderer {
         const config = GLB_SHIP_CONFIG[variant];
         if (!config)
             return;
-        const promise = loadGlb(config.path ?? `assets/models/ships/${config.file}`)
-            .then(async (model) => {
-                if(config.broadsidePath&&!this.broadsideModel){
-                    try{
-                        this.broadsideLoading??=loadGlb(config.broadsidePath).then(gun=>{
-                            if(this.disposed)this.disposeObject(gun);
-                            else this.broadsideModel=gun;
-                        }).finally(()=>{this.broadsideLoading=undefined;});
-                        await this.broadsideLoading;
-                    }catch(error){this.disposeObject(model);throw error;}
-                }
-                if (config.armamentPaintPath) {
-                    try {
-                        const paint = await loadGlb(config.armamentPaintPath);
-                        paint.visible = false;
-                        paint.traverse(o => { if (o.isMesh) o.raycast = () => {}; });
-                        model.add(paint);
-                    } catch (error) {
-                        this.disposeObject(model);
-                        throw error;
-                    }
-                }
-                if (this.disposed) {
-                    this.disposeObject(model);
-                    return null;
-                }
-                const wreckModels=[];
-                if(variant==='scrapper') {
-                    this.glbShipPaintModels??=new Map();
-                    for(const paint of ['concord','alliance','independents']) {
-                        const alternate=await loadGlb(fleetPaintPath(variant,paint));
-                        this.prepareGlbShip(alternate,config,variant);
-                        wreckModels.push(alternate);
-                        this.glbShipPaintModels.set(`${variant}:${paint}`,alternate);
-                    }
-                }
-                const ready = this.prepareGlbShip(model, config, variant);
-                // Keep the cheap, already prepared placeholder until the new
-                // hull's material variants are ready for its first visible draw.
-                const paintReady = Promise.resolve(this.prepareNewTrafficModel(variant, ready))
-                    .catch(error=>console.warn(`Traffic material preparation interrupted for ${variant}.`,error));
+        if(this.disposed||this.contextLost||globalThis.document?.hidden)return;
+        const retained=this.unlinkedShipModels?.get(variant);
+        this.unlinkedShipModels?.delete(variant);
+        const load=retained?Promise.resolve(retained):this.loadTrafficAsset(variant,config);
+        const promise=load.then(async asset=>{
+            if(!asset)return null;
+            const {model,alternates}=asset;
+            let retainedOrPublished=false;
+            try{
+                if(this.disposed)return null;
                 const scale=config.baseScale??1;
                 const bounds=fractureBounds(variant,npcShipScaleForVariant(variant)/scale);
-                const prepareCuts=()=>Promise.all([ready,...wreckModels].map(hull=>
+                const prepareCuts=()=>Promise.all([model,...alternates.values()].map(hull=>
                     prepareFighterWreckSurfaces(hull,variant,bounds,scale,()=>this.disposed)));
                 const clients=[...(this.shipMeshes?.values()??[])].filter(mesh=>mesh.userData.variant===variant);
                 const raceOnly=clients.length>0&&clients.every(mesh=>mesh.presentationActor?.race);
@@ -3866,19 +3857,38 @@ export class SpaceRenderer {
                     // Timed racers never die. A later combat pilot shares this
                     // download and starts the cut buffers on first demand.
                     let pending;
-                    ready.prepareCombatWreck=()=>pending??=prepareCuts().catch(error=>
+                    model.prepareCombatWreck=()=>pending??=prepareCuts().catch(error=>
                         console.warn(`Wreck preparation interrupted for ${variant}.`,error)
-                    ).finally(()=>{delete ready.prepareCombatWreck;});
+                    ).finally(()=>{delete model.prepareCombatWreck;});
                 }
-                const preparation=raceOnly?paintReady:Promise.all([paintReady,prepareCuts()]);
-                (this.pendingTrafficWarmups ??= new Set()).add(preparation);
-                try { await preparation; }
-                finally { this.pendingTrafficWarmups.delete(preparation); }
-                if (this.disposed) { this.disposeObject(model); return null; }
-                this.glbShipModels.set(variant, ready);
+                if(!raceOnly){
+                    delete model.prepareCombatWreck;
+                    asset.cutsReady??=prepareCuts();
+                }
+                const generation=this.contextGeneration;
+                const preparation=Promise.all([this.prepareNewTrafficModel(variant,model,[...alternates.values()]),asset.cutsReady]);
+                (this.pendingTrafficWarmups??=new Set()).add(preparation);
+                let linked;
+                try{[linked]=await preparation;}
+                finally{this.pendingTrafficWarmups.delete(preparation);}
+                if(this.disposed)return null;
+                if(!linked||this.contextLost||this.contextGeneration!==generation){
+                    (this.unlinkedShipModels??=new Map()).set(variant,asset);
+                    retainedOrPublished=true;
+                    this.glbShipLoading.delete(variant);
+                    (this.glbRetryAt??=new Map()).set(variant,performance.now()+1000);
+                    return null;
+                }
+                this.glbShipPaintModels??=new Map();
+                for(const [paint,hull] of alternates)this.glbShipPaintModels.set(variant+':'+paint,hull);
+                this.glbShipModels.set(variant,model);
+                retainedOrPublished=true;
                 this.glbRetryCount?.delete(variant);
-                return ready;
-            })
+                return model;
+            }finally{
+                if(!retainedOrPublished)this.disposeTrafficAsset(asset);
+            }
+        })
             .catch((error) => {
                 // A transient failure (offline flurries, captive portals, server
                 // hiccups) must not weld the placeholder shut for the session:
@@ -3893,6 +3903,46 @@ export class SpaceRenderer {
                 return null;
             });
         this.glbShipLoading.set(variant, promise);
+    }
+    async loadTrafficAsset(variant,config){
+        const model=await loadGlb(config.path??'assets/models/ships/'+config.file);
+        const asset={model,alternates:new Map()};
+        let transferred=false;
+        try{
+            if(this.disposed)return null;
+            if(config.broadsidePath&&!this.broadsideModel){
+                this.broadsideLoading??=loadGlb(config.broadsidePath).then(gun=>{
+                    if(this.disposed)this.disposeObject(gun);
+                    else this.broadsideModel=gun;
+                }).finally(()=>{this.broadsideLoading=undefined;});
+                await this.broadsideLoading;
+            }
+            if(config.armamentPaintPath&&!this.disposed){
+                const paint=await loadGlb(config.armamentPaintPath);
+                paint.visible=false;
+                paint.traverse(o=>{if(o.isMesh)o.raycast=()=>{};});
+                model.add(paint);
+            }
+            if(variant==='scrapper'){
+                for(const paint of ['concord','alliance','independents']){
+                    if(this.disposed)return null;
+                    const alternate=await loadGlb(fleetPaintPath(variant,paint));
+                    asset.alternates.set(paint,alternate);
+                    if(this.disposed)return null;
+                    this.prepareGlbShip(alternate,config,variant);
+                }
+            }
+            if(this.disposed)return null;
+            this.prepareGlbShip(model,config,variant);
+            transferred=true;
+            return asset;
+        }finally{
+            if(!transferred)this.disposeTrafficAsset(asset);
+        }
+    }
+    disposeTrafficAsset(asset){
+        this.disposeObject(asset.model);
+        for(const hull of asset.alternates.values())this.disposeObject(hull);
     }
     // Bake the per-variant yaw + scale into the shared model so every clone
     // inherits the same flight orientation and world size.
@@ -7138,8 +7188,9 @@ export class SpaceRenderer {
         return true;
     }
     prepareCombatWarmup() {
-        if (this.combatWarmupRoot) { this.prepareTrafficWarmup(this.combatWarmupRoot); return this.combatWarmupRoot; }
-        const root = this.combatWarmupRoot = new THREE.Group();
+        if (this.combatWarmupRoot) return this.combatWarmupRoot;
+        const root = this.combatWarmupRoot = this.earlyTrafficRoot??new THREE.Group();
+        this.earlyTrafficRoot=undefined;
         // Visible to compileAsync, outside every gameplay camera's frustum.
         // Retain the small representatives so their programs stay resident.
         root.position.set(1e9, 1e9, 1e9);
@@ -7153,7 +7204,8 @@ export class SpaceRenderer {
         // that PointsMaterial variant before the first Acheron sky capture.
         const stars=this.skyRoot?.children.find(child=>child.isPoints);
         if(stars)root.add(createLensLayer(stars,1));
-        this.prepareTrafficWarmup(root);
+        // An empty encounter still needs the ordinary and fading voxel programs.
+        this.prepareTrafficWarmup(root,[]);
         for (const kind of ['laser', 'gauss', 'pdc', 'ripper', 'ion', 'mortar', 'missile']) {
             const launchers = kind === 'missile' ? ['seeker', 'swarm', 'torpedo','flak'] : [undefined];
             for (const launcherId of launchers) {
@@ -7207,6 +7259,16 @@ export class SpaceRenderer {
             root.add(fading);
             root.userData.voxelWarmup = true;
         }
+        if(!root.userData.wreckWarmup){
+            // These three programs do not depend on the dead ship's livery.
+            const tex=new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1);
+            tex.colorSpace=THREE.SRGBColorSpace;tex.needsUpdate=true;
+            const shards=new THREE.InstancedMesh(new THREE.BoxGeometry(),hullDebrisMaterial(),1);
+            shards.setColorAt(0,new THREE.Color());
+            root.add(shards,new THREE.Mesh(new THREE.BoxGeometry(),wreckInteriorMaterial(tex)),
+                new THREE.Mesh(new THREE.BoxGeometry(),wreckStructureMaterial()));
+            root.userData.wreckWarmup=true;
+        }
         const signatures = root.userData.paintWarmupSignatures ??= new Set();
         const geometries = root.userData.trafficWarmupGeometries ??= new Set();
         if(this.broadsideModel && root.userData.warmedBroadside !== this.broadsideModel){
@@ -7250,7 +7312,23 @@ export class SpaceRenderer {
                             mesh.userData.departureFreighterPaint = true;
                         return mesh;
                     };
+                    const warmWreck=paint=>{
+                        // Cut surfaces carry RGB shading and the original paint
+                        // frame. Mounted hardware and capital previews can also
+                        // retain their authored tangents and RGBA colours.
+                        const sizes=object.geometry.attributes.color?.itemSize===4?[3,4]:[3];
+                        for(const size of sizes){
+                            const key='wreck|'+signature+'|'+paint.customProgramCacheKey()+'|'+size;
+                            if(signatures.has(key))continue;
+                            const mesh=makeMesh(wreckHullMaterial(paint),false),g=mesh.geometry;
+                            g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(g.attributes.position.count*size).fill(1),size));
+                            g.setAttribute('wreckSourcePosition',g.attributes.position);
+                            g.setAttribute('wreckSourceNormal',g.attributes.normal);
+                            root.add(mesh);signatures.add(key);
+                        }
+                    };
                     const warmFade = (sourcePaint, commonPaint = true) => {
+                        warmWreck(sourcePaint);
                         if (sourcePaint.transparent) return;
                         const material = sourcePaint.clone();
                         material.onBeforeCompile = sourcePaint.onBeforeCompile;
@@ -7272,6 +7350,18 @@ export class SpaceRenderer {
                         signatures.add('detached-pod|'+signature);
                     }
                     if (!source.map || GLB_SHIP_CONFIG[variant]?.authoredPaint) continue;
+                    const special=(id,apply)=>{
+                        const key=id+'|'+signature;
+                        if(signatures.has(key))return;
+                        const group=new THREE.Group(),mesh=makeMesh(source,false);
+                        group.add(mesh);apply(group);
+                        if(mesh.material===source){mesh.geometry.dispose();return;}
+                        stabilizeMaterialNormals(mesh.material);
+                        root.add(group);warmFade(mesh.material,false);signatures.add(key);
+                    };
+                    if(variant==='scrapper')special('authored-alliance',applyAuthoredAlliancePalette);
+                    if(hasCustomPaintSurface(variant,source))
+                        special('custom-paint',group=>applyCustomShipPaint(group,variant,editablePaint('original',variant),{loadMasks:false}));
                     if (variant === 'kestrel' || variant === 'wayfarer') for (const paint of WAYFARER_INDEPENDENT_LIVERIES) {
                         const key = 'wayfarer|' + paint + '|' + signature;
                         if (signatures.has(key)) continue;
@@ -7340,50 +7430,104 @@ export class SpaceRenderer {
         }
         return [...programs];
     }
-    async prepareNewTrafficModel(variant, model) {
-        const root = this.combatWarmupRoot;
-        if (!root || this.disposed || this.contextLost) return;
-        const stage = new THREE.Group();
-        // Claim shared geometry/paint keys immediately, but keep the new
-        // drawables out of the main hidden draw until their own links settle.
-        stage.userData = root.userData;
-        this.prepareTrafficWarmup(stage, [[variant, model]]);
-        if (!stage.children.length) return;
-        (this.detachedTrafficStages ??= new Set()).add(stage);
-        this.stationWarmupTarget ??= new THREE.WebGLRenderTarget(1, 1, {type: THREE.HalfFloatType});
-        const shouldCancel = () => this.disposed || this.contextLost || this.combatWarmupRoot !== root || globalThis.document?.hidden;
-        if (!await prepareSceneTextures(this.renderer, stage, shouldCancel) || shouldCancel()) return;
-        // A streamed hull can finish linking after the player crosses the
-        // asteroid shadow boundary. Upload with the lighting state we submitted.
-        const shadow = this.renderer.shadowMap;
-        const lighting = {enabled: shadow.enabled, type: shadow.type, cast: this.sunLight?.castShadow,
-            fog: this.scene.fog, environment: this.scene.environment};
-        const programs = compileScenePrograms(this.renderer, stage, this.camera, this.stationWarmupTarget, this.scene);
-        programs.push(...this.compileDepartureFreighterPaint(this.stationWarmupTarget,stage));
-        if (!await prepareLinkedPrograms(this.renderer, programs, {shouldCancel}) || shouldCancel()) return;
-        await this.prepareTrafficBuffers(stage, lighting);
-        if (!await waitForRenderWork(this.renderer, {shouldCancel}) || shouldCancel()) return;
-        stage.trafficBuffersReady = true;
-        // A running world warmup captured its own shadow and light variants.
-        // Hold late hulls off scene until that draw has finished.
-        if (root.parent !== this.scene && this.detachedTrafficStages.delete(stage)) root.add(stage);
+    async prepareNewTrafficModel(variant, model, alternates=[]) {
+        if(this.trafficLinkGate)await this.trafficLinkGate;
+        if(this.disposed||this.contextLost||globalThis.document?.hidden)return false;
+        if(!this.renderer)return true; // Offline model inspection has no GL context.
+        const root=this.combatWarmupRoot??(this.earlyTrafficRoot??=new THREE.Group());
+        // A stage can depend on keys linked by its predecessor. It never
+        // depends on another stage's provisional keys.
+        const previous=root.trafficTask;
+        const run=async()=>{
+            if(previous)await previous.catch(()=>{});
+            return this.linkTrafficModel(root,variant,model,alternates);
+        };
+        const task=run();root.trafficTask=task;
+        try{return await task;}
+        finally{if(root.trafficTask===task)delete root.trafficTask;}
+    }
+    async linkTrafficModel(root,variant,model,alternates){
+        const generation=this.contextGeneration;
+        const shouldCancel=()=>this.disposed||this.contextLost||this.contextGeneration!==generation||
+            (this.combatWarmupRoot??this.earlyTrafficRoot)!==root||Boolean(globalThis.document?.hidden);
+        if(shouldCancel())return false;
+        const stage=new THREE.Group(), committed=root.linkedTraffic??{};
+        stage.userData={...committed,paintWarmupSignatures:new Set(committed.paintWarmupSignatures),
+            trafficWarmupGeometries:new Set(committed.trafficWarmupGeometries)};
+        (this.detachedTrafficStages??=new Set()).add(stage);
+        let freighter=false;
+        try{
+            this.prepareTrafficWarmup(stage,[[variant,model],...alternates.map(hull=>[variant,hull])]);
+            if(!stage.children.length)return true;
+            this.stationWarmupTarget??=new THREE.WebGLRenderTarget(1,1,{type:THREE.HalfFloatType});
+            if(!await prepareSceneTextures(this.renderer,stage,shouldCancel)||shouldCancel())return false;
+            const shadow=this.renderer.shadowMap,lighting={enabled:shadow.enabled,type:shadow.type,
+                cast:this.sunLight?.castShadow,fog:this.scene.fog,environment:this.scene.environment};
+            const programs=new Set(),drawables=[];
+            stage.traverse(node=>{if(node.material)drawables.push(node);});
+            const batch=new THREE.Group();
+            batch.traverse=visit=>batch.children.forEach(visit);
+            batch.traverseVisible=batch.traverse;
+            let deadline=performance.now()+6;
+            for(let start=0;start<drawables.length;start+=16){
+                if(performance.now()>=deadline){
+                    await yieldStartup();
+                    if(shouldCancel())return false;
+                    deadline=performance.now()+6;
+                }
+                batch.children=drawables.slice(start,start+16);
+                const enabled=shadow.enabled,type=shadow.type,cast=this.sunLight?.castShadow;
+                try{
+                    for(const shadowed of [false,true]){
+                        shadow.enabled=shadowed;
+                        if(shadowed)shadow.type=THREE.PCFSoftShadowMap;
+                        if(this.sunLight)this.sunLight.castShadow=shadowed;
+                        for(const program of compileScenePrograms(this.renderer,batch,this.camera,this.stationWarmupTarget,this.scene))
+                            programs.add(program);
+                    }
+                }finally{
+                    shadow.enabled=enabled;shadow.type=type;
+                    if(this.sunLight)this.sunLight.castShadow=cast;
+                }
+            }
+            freighter=this.prepareFreighterPaint;
+            for(const program of this.compileDepartureFreighterPaint(this.stationWarmupTarget,stage))programs.add(program);
+            if(!await prepareLinkedPrograms(this.renderer,[...programs],{shouldCancel})||shouldCancel())return false;
+            await this.prepareTrafficBuffers(stage,lighting,shouldCancel);
+            if(!await waitForRenderWork(this.renderer,{shouldCancel})||shouldCancel())return false;
+            stage.trafficBuffersReady=true;
+            root.linkedTraffic=stage.userData;
+            stage.userData={};
+            if(root.parent!==this.scene){this.detachedTrafficStages.delete(stage);root.add(stage);}
+            return true;
+        }finally{
+            if(!stage.trafficBuffersReady&&this.detachedTrafficStages.delete(stage)){
+                if(freighter&&!this.prepareFreighterPaint)this.prepareFreighterPaint=true;
+                this.disposeWarmupStage(stage);
+            }
+        }
+    }
+    disposeWarmupStage(stage){
+        const borrowed=[];
+        stage.traverse(object=>{if(object.userData.borrowedWarmupTextures)borrowed.push(object);});
+        for(const mesh of borrowed){
+            mesh.removeFromParent();
+            if(mesh.isInstancedMesh)mesh.dispose();
+            if(!mesh.userData.borrowedWarmupGeometry)mesh.geometry.dispose();
+            mesh.material.dispose();
+        }
+        this.disposeObject(stage);
     }
     disposeCombatWarmup() {
-        if (!this.combatWarmupRoot) return;
-        this.combatWarmupRoot.removeFromParent();
-        for (const stage of this.detachedTrafficStages ?? []) this.combatWarmupRoot.add(stage);
+        const root=this.combatWarmupRoot??this.earlyTrafficRoot;
+        if(!root)return;
+        root.removeFromParent();
+        for(const stage of this.detachedTrafficStages??[])root.add(stage);
         this.detachedTrafficStages?.clear();
-        // Layout representatives own tiny geometry; actual hull buffers and
-        // every texture remain owned by the GLB cache.
-        const borrowed=[];
-        this.combatWarmupRoot.traverse(object=>{
-            if(object.isInstancedMesh)object.dispose();
-            if(object.userData.borrowedWarmupTextures)borrowed.push(object);
-        });
-        for(const mesh of borrowed){mesh.removeFromParent();if(!mesh.userData.borrowedWarmupGeometry)mesh.geometry.dispose();mesh.material.dispose();}
-        this.disposeObject(this.combatWarmupRoot);this.combatWarmupRoot=null;
+        this.disposeWarmupStage(root);
+        this.combatWarmupRoot=null;this.earlyTrafficRoot=undefined;
     }
-    async prepareTrafficBuffers(stage, lighting) {
+    async prepareTrafficBuffers(stage, lighting, shouldCancel=()=>this.disposed||this.contextLost) {
         if (!this.renderer.render || this.disposed || this.contextLost) return;
         const hulls = [];
         stage.traverse(mesh => { if (mesh.userData.borrowedWarmupGeometry) hulls.push(mesh); });
@@ -7393,7 +7537,7 @@ export class SpaceRenderer {
         this.scene.traverseVisible(object => { if (object.isLight) lights.push(object); });
         for (let start = 0; start < hulls.length; start += 16) {
             if (start) await yieldStartup();
-            if (this.disposed || this.contextLost) return;
+            if (shouldCancel()) return;
             const meshes = hulls.slice(start, start + 16);
             this.uploadTrafficBufferSlice(meshes, lights, lighting);
         }
@@ -7563,6 +7707,7 @@ export class SpaceRenderer {
         return prepareLinkedPrograms(renderer, [...(renderer.info?.programs ?? [])], {shouldCancel});
     }
     async prepareActiveScene({timeoutMs = SHADER_WARMUP_TIMEOUT_MS, assetTimeoutMs = 350, docked = false} = {}) {
+        this.startTrafficLinks?.();
         if (this.disposed || this.contextLost || globalThis.document?.hidden)
             return false;
         // A title visit never needs the flight fracture headers. Start this
@@ -7691,6 +7836,7 @@ export class SpaceRenderer {
         }
     }
     render() {
+        this.startTrafficLinks?.();
         this.updateCombatLootNodes();
         if (this.contextLost)
             return;
@@ -7902,6 +8048,9 @@ export class SpaceRenderer {
     onContextLost = (event) => {
         event.preventDefault();
         this.contextLost = true;
+        this.contextGeneration=(this.contextGeneration??0)+1;
+        const root=this.combatWarmupRoot??this.earlyTrafficRoot;
+        if(root)delete root.linkedTraffic;
     };
     onContextRestored = () => {
         this.contextLost = false;
@@ -7950,6 +8099,7 @@ export class SpaceRenderer {
         this.wreckCachePort?.postMessage('cancel');
         if (this.disposed) return;
         this.disposed = true;
+        this.startTrafficLinks?.();
         // Hide and detach immediately, but do not invalidate materials that
         // compileAsync is still polling during a quick session replacement.
         this.renderer.domElement.remove();
@@ -7993,6 +8143,10 @@ export class SpaceRenderer {
                 this.disposeObject(model);
         }
         this.glbShipModels.clear();
+        for(const hull of this.glbShipPaintModels?.values()??[])this.disposeObject(hull);
+        this.glbShipPaintModels?.clear();
+        for(const asset of this.unlinkedShipModels?.values()??[])this.disposeTrafficAsset(asset);
+        this.unlinkedShipModels?.clear();
         this.glbShipLoading.clear();
         this.stationColliders?.clear();
         this.stationDockObstacles?.clear();
@@ -8034,7 +8188,6 @@ export class SpaceRenderer {
         this.radialTextureCache?.clear();
         this.starTextureCache?.clear();
         this.screenTextures.length = 0;
-        for(const model of this.glbShipPaintModels?.values()??[])this.disposeObject(model);
         for (const pending of this.droneModels?.values() ?? []) pending.then(model => { if(model)this.disposeObject(model); });
         // Release Three's shared sprite quad once at session shutdown, after
         // all our sprites are gone; this also removes its WebGL listeners.
