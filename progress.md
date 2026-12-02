@@ -2517,3 +2517,10 @@ Wardline's mine casing, contact horns, tether and pulsing lens now share one ind
 
 Ship visibility. Arena and career now hand retiring hulls to the renderer. Cloud and dust coverage, ship and drone model delivery, and cockpit-proximity changes use continuous transitions. Fixed-step targeting and sensor logic remain in the simulation.
 The visibility probe recorded 4,562 fixed-camera frames, including both transport jumps. Baseline had three uncovered hull changes. The implementation had zero. The fixed fleet benchmark waits for the pilot and all six visible hulls to finish deployment before timing. The measured scene drew 238–245 calls and about 115,000 triangles on both builds.
+
+Navigation and feedback. The system chart, galaxy chart and contract dossier share the current contract destination. The dock map supports K, the header key and controller navigation. The galaxy chart shows the plotted route and hop count. Docked pilots can set a course before launch.
+
+Sensor reports share the own-ship recorder. Combat warnings retain priority and race progress stays on the race strip. The console notice lane handles title, dock and modal messages. Career recovery records the actual tow fee, cargo and magazine losses, and hull condition on arrival, with a shortcut to repair services.
+
+The navigation-feedback browser check exercises three active contracts, the route across launch, dock controls and notice placement on landscape phones. Its design captures are under output/qol-b. The full automated suite passed 2,060 tests, and the render suite passed 82. The supplemental mining drone-departure assertion and the Crosswind bar-dialogue fixture also fail on the base commit.
+The supplemental discovery review expects 28 scenes, while its menu has 32. Running its distress map check separately confirmed the same destination assertion on the base commit.

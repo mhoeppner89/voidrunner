@@ -159,9 +159,9 @@ export function advanceDock(session,dt){
         }
         if(approaching && !dock.approachingLight){
             session.audio?.play?.('yard-floodlight');
-            session.setOwnMonitorStatus(t('FLOODLIGHT AHEAD'),1500);
+            session.setOwnMonitorStatus(t('FLOODLIGHT AHEAD'),1500,t('FLOODLIGHT'));
         }
-        if(light && light!==dock.light)session.setOwnMonitorStatus(light>0?t('FLOODLIT · EXPOSED'):t('HULL SHADOW'),1600);
+        if(light && light!==dock.light)session.setOwnMonitorStatus(light>0?t('FLOODLIT · EXPOSED'):t('HULL SHADOW'),1600,t(light>0?'EXPOSED':'HULL SHADOW'));
         dock.light=light;
         dock.approachingLight=approaching;
     }

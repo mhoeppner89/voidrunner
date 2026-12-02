@@ -202,7 +202,7 @@ export const TutorialRuntimeMethods={
         const q=getTutorialQuest(this.save);if(!isTutorialActive(this.save)||q.stepId!=='sell-supplies'||this.save.player.dockedAt!=='vesper')return;
         const missing=Math.max(0,(q.flags.deliveryRequired??16)-(q.flags.suppliesSold??0)-(this.save.player.cargo.food??0));
         const amount=Math.min(missing,Math.floor(cargoFree(this.save.player)/COMMODITIES.food.mass));
-        if(amount>0){this.save.player.cargo.food=(this.save.player.cargo.food??0)+amount;this.ui.showToast(t('Rin replaced the lost delivery cargo.'),'info',5000);}
+        if(amount>0){this.save.player.cargo.food=(this.save.player.cargo.food??0)+amount;this.ui.showToast(t('Rin replaced the lost delivery cargo.'),'info',5000, t('CARGO REPLACED'));}
     },
     showTutorialDockBriefing(){
         if(this.ui.concourseArrivalPending)return;

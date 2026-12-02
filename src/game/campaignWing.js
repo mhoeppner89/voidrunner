@@ -76,7 +76,7 @@ export const CampaignWingMethods={
         // aggressive order started.
         if(next!==current)for(const ship of this.ships??[])if(ship.tutorialCompanion){ship.wingTargetId=undefined;ship.wingOrder=undefined;}
         this.save.wingOrder=next;
-        this.ui.pushEvent(t('Rin Vek to {order}',{order:t(WING_ORDER_LABEL[next])}),'info',3200);
+        this.ui.pushEvent(t('Rin Vek to {order}',{order:t(WING_ORDER_LABEL[next])}),'info',3200, t('WING ORDER'));
         this.publishCampaignWing();
         return true;
     },
@@ -129,7 +129,7 @@ export const CampaignWingMethods={
         ship.combatThreatId=undefined;ship.combatThreatUntil=0;
         ship.destination=[...ship.position];
         this.ui.showPilotLine?.(ship.storyPersonId==='paul'?'Paul':'Rin Vek',t(ship.storyPersonId==='paul'?'Hull breach. I am disabled. I will restart once the fighting is over.':'Hull breach. I am out for now and need time for repairs.'),'ally',9000);
-        this.ui.pushEvent(t('{name} is disabled until the fighting ends.',{name:ship.name}),'danger',7000);
+        this.ui.pushEvent(t('{name} is disabled until the fighting ends.',{name:ship.name}),'danger',7000, t('WINGMAN DISABLED'));
         return true;
     },
     powerUpEssentialCompanion(ship){

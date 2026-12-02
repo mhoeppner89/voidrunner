@@ -89,7 +89,7 @@ import { SYSTEMS, routeAvailable, getRoute, hasSystem, jumpPiracyRisk, planRoute
 import {STATION_TRAFFIC_RANGE,STATION_TRAFFIC_TARGET,POLICE_RADIUS,encounterDistances,raidSpawnDistance,traderRaidChance,ambientEncounterCutoffs,DARK_ENCOUNTER_MULT,careerRegion,encounterDelay,careerGroupSize,careerPilotTier,careerCombatHull,portPoliceStrength} from './careerDanger.js';
 import { buyCommodity, cargoCapacity, cargoFree, cargoMass, denPrice, recordMarketVisit, refreshAllPrices, sellCommodity, SYNDICATE_DEN_FAVOR, tickEconomy } from './economy.js';
 import { InputManager } from './input.js';
-import { acceptMission, awardCareerProgress, completeBountyMission, completeChartContracts, completeSiteWork, completeMissionsAtDock, discardMission as discardActiveMission, failExpiredMissions, failMission, joinGuild, missionTitle, refreshMissionOffers, VALUABLE_CARGO_LABELS, } from './missions.js';
+import { acceptMission, awardCareerProgress, completeBountyMission, completeChartContracts, completeSiteWork, completeMissionsAtDock, discardMission as discardActiveMission, failExpiredMissions, failMission, joinGuild, missionTargetId, missionTitle, refreshMissionOffers, VALUABLE_CARGO_LABELS, } from './missions.js';
 import { RACE_QUEST_ID, createRaceRacers, crossedRaceGate, generateRaceCourse, normalizeRaceRecord, raceCourseUnlocked, racePayout, raceRankLabel, raceRacerTarget, recordRaceResult, stageRaceRacers, updateRaceRacer, advanceRaceRacerGates } from './racing.js';
 import { hashString, hashUnsignedDecimal, mulberrySample, clamp, damp, formatCredits, formatNumber, pick, proceduralCallsign, proceduralVesselName, randomBetween, randomInt, seededRandom } from './random.js';
 import { EntityStore } from './entityStore.js';
@@ -1876,7 +1876,7 @@ export class GameSession {
         this.save.world.plannedSystemId = null;
         this.save.world.plannedDestinationId = null;
         this.save.player.navTargetId = DEFAULT_NAV_LOCATION_BY_SYSTEM[this.save.player.systemId] ?? this.currentNavLocationIds()[0];
-        this.ui.showToast(t('Tutorial skipped. Free flight, local stories and ordinary contracts are unlocked.'), 'info', 6200);
+        this.ui.showToast(t('Tutorial skipped. Free flight, local stories and ordinary contracts are unlocked.'), 'info', 6200, t('TRAINING SKIPPED'));
         this.ui.refreshDock(this.save);
         this.persistSave();
         return { ...result, summary: this.tutorialSummary() };
@@ -1950,7 +1950,7 @@ export class GameSession {
         // controls from the previous mode.
         this.ui.updateObserverView(this.observerViewModel());
         if (announce && this.observerStarted)
-            this.ui.pushEvent?.(t('NPC OBSERVER READY · {map}', { map: this.observerMap.toUpperCase() }), 'info', 4200);
+            this.ui.pushEvent?.(t('NPC OBSERVER READY · {map}', { map: this.observerMap.toUpperCase() }), 'info', 4200, t('OBSERVER READY'));
     }
     observerMapEntry(environment = this.observerMap) {
         return OBSERVER_MAPS.find((entry) => entry.id === environment) ?? OBSERVER_MAPS[0];
@@ -2559,13 +2559,13 @@ export class GameSession {
         }
         if (announce && !config.multiplayer) {
             if (debrisCollisionTest) {
-                this.ui.pushEvent(t('TEST FLIGHT · DEBRIS FIELD · NO HOSTILES'), 'info', 6200);
-                this.ui.pushEvent(t('Reload to return to the carrier bay.'), 'info', 6200);
+                this.ui.pushEvent(t('TEST FLIGHT · DEBRIS FIELD · NO HOSTILES'), 'info', 6200, t('TEST FLIGHT'));
+                this.ui.pushEvent(t('Reload to return to the carrier bay.'), 'info', 6200, t('TEST FLIGHT'));
             }
             else {
                 const envLabel = t(environment === 'asteroid-field' ? 'ASTEROID FIELD' : environment === 'debris-field' ? 'DEBRIS FIELD' : 'OPEN SPACE');
                 const difficultyLabel = t(TIER_LABELS[config.difficulty ?? 'veteran'] ?? 'Veteran').toUpperCase();
-                this.ui.pushEvent(t('COMBAT SIMULATOR · {scenario} · {env} · {difficulty} PILOTS', { scenario: scenario.toUpperCase(), env: envLabel, difficulty: difficultyLabel }), 'info', 5200);
+                this.ui.pushEvent(t('COMBAT SIMULATOR · {scenario} · {env} · {difficulty} PILOTS', { scenario: scenario.toUpperCase(), env: envLabel, difficulty: difficultyLabel }), 'info', 5200, t('SIMULATOR READY'));
             }
         }
     }
@@ -2626,7 +2626,7 @@ export class GameSession {
         this.ui.hideDock();
         this.ui.showHud();
         this.setupArena(this.arena, false);
-        this.ui.pushEvent(t('Ship destroyed — arena reset.'), 'warning', 3600);
+        this.ui.pushEvent(t('Ship destroyed — arena reset.'), 'warning', 3600, t('ARENA RESET'));
     }
     onObserverPointerDown(event) {
         // Touch pointers report `button` inconsistently across browsers
@@ -3014,8 +3014,8 @@ export class GameSession {
             }
             else if (actions.pause || actions.controllerDisconnected) {
                 this.simAccumulator = 0;
-                if (actions.controllerDisconnected) this.ui.showToast(t('Controller disconnected. Reconnect it or use keyboard/touch controls.'), 'warning', 6000);
                 this.ui.showPause();
+                if (actions.controllerDisconnected) this.ui.showToast(t('Controller disconnected. Reconnect it or use keyboard/touch controls.'), 'warning', 6000, t('CONTROLLER LOST'));
             }
             else if (actions.shipMenu) {
                 this.simAccumulator = 0;
@@ -3055,6 +3055,8 @@ export class GameSession {
             }
         }
         else {
+            if (actions.map && !this.ui.isModalOpen && !this.ui.controller?.blocksFlight) this.openMap();
+            if (actions.pause && this.ui.isModalOpen) this.ui.hideMap();
             // The docked world remains paused, but a restored physical return
             // can finish in fixed steps without changing drone health or ammo.
             this.pdcDockAccumulator = Math.min((this.pdcDockAccumulator ?? 0) + dt, SIM_STEP * MAX_SIM_STEPS);
@@ -3271,7 +3273,7 @@ export class GameSession {
         this.signalCueAt = world.time + 20;
         this.signalSitesHeard.add(nearest.id);
         const line = t('UNIDENTIFIED SIGNAL · {distance} km', {distance:Math.round(distance)});
-        this.ui.pushSensor(line);
+        this.ui.pushSensor(line, 'info', undefined, t('SIGNAL DETECTED'));
         this.setMonitorStatus(line, 5500, 'signal');
         this.audio.play('signal-ping');
     }
@@ -3399,7 +3401,7 @@ export class GameSession {
         if(this.activeInstanceId===WARDLINE_FIELD)tickMinefield(this);
         this.updateBountySpawns();
         if (this.save.activeMissions.some(m => m.kind === 'patrol')) {
-            for (const message of completeSiteWork(this.save,'patrol')) this.ui.showToast(message,'success');
+            for (const message of completeSiteWork(this.save,'patrol')) this.ui.showToast(message,'success', undefined, t('PATROL COMPLETE'));
         }
         this.updateExploration();
         this.updateDistress();
@@ -3427,7 +3429,7 @@ export class GameSession {
         if(this.arena&&!this.arena.observer)updateArenaSweep(this,dt);
         if (this.save.world.time - this.lastMissionCheck > 0.8) {
             this.lastMissionCheck = this.save.world.time;
-            failExpiredMissions(this.save).forEach((message) => this.ui.pushEvent(message, 'danger', 4800));
+            failExpiredMissions(this.save).forEach((message) => this.ui.pushEvent(message, 'danger', 4800, t('CONTRACT EXPIRED')));
         }
         if (this.save.world.time - this.lastAutosaveAt > 12) {
             this.lastAutosaveAt = this.save.world.time;
@@ -3547,12 +3549,10 @@ export class GameSession {
                 draft.audioCooldownUntil = now + 1.2;
             }
             if (!wasActive || sourceChanged) {
-                this.ui.pushSensor(t('SLIPSTREAM · {name}', { name: sourceName ?? t('RIVAL') }), 'success', 1000);
                 this.haptics?.pulse(35, 0.06, 0.2, 0, 18);
             }
         }
         else if (!active && wasActive) {
-            this.ui.pushSensor(t('SLIPSTREAM LOST'), 'info', 700);
             this.haptics?.pulse(45, 0.03, 0.16, 0, [10, 12, 10]);
         }
         draft.lastStrength = active ? strength : 0;
@@ -3794,7 +3794,6 @@ export class GameSession {
                     entryIndex: candidate.entryIndex ?? currentIndex,
                     exitIndex: candidate.exitIndex ?? candidate.exitGateIndex ?? currentIndex + 1,
                 };
-                this.ui.pushSensor(t('SHORTCUT COMMITTED · HOLD THE LINE'), 'success', 1500);
                 if (candidate.gates.length <= 1)
                     this.raceCompleteShortcut(race, now);
                 else
@@ -3817,7 +3816,6 @@ export class GameSession {
             return true;
         }
         this.syncRaceCourse(race);
-        this.ui.pushSensor(t('GATE {current}/{total} · {rank}', { current: player.raceGateIndex + 1, total: race.course.gates.length, rank: raceRankLabel(this.racePlayerRank()) }), 'success', 1400);
         return true;
     }
     raceCompleteShortcut(race, now) {
@@ -3839,7 +3837,6 @@ export class GameSession {
             this.finishRace();
             return;
         }
-        this.ui.pushSensor(t('SHORTCUT COMPLETE · REJOIN AT GATE {gate}', { gate: this.save.player.raceGateIndex + 1 }), 'success', 1600);
         this.syncRaceCourse(race);
     }
     raceAdvanceShortcut(race, previous, current, now) {
@@ -3907,7 +3904,6 @@ export class GameSession {
             const remaining = Math.ceil(race.startedAt - now);
             if (remaining !== race.lastCountdown && remaining <= 3) {
                 race.lastCountdown = remaining;
-                this.ui.pushSensor(t('{count}…', { count: remaining }), 'info', 900);
                 this.audio.play('countdown', 0.8);
             }
             return;
@@ -3917,7 +3913,6 @@ export class GameSession {
             race.playerStartTime = now;
             player.prevPosition?.set?.(player.position);
             this.syncRaceCourse(race);
-            this.ui.pushEvent(t('GO · PASS ALL {count} GATES', { count: race.course.gates.length }), 'success', 3200);
             this.audio.play('raceGo', 1);
         }
         const previous = player.prevPosition ?? player.position;
@@ -4072,8 +4067,7 @@ export class GameSession {
         this.save.world.raceRecords[race.course.id] = { ...result, active: false, failed: false };
         this.save.world.raceOffersDirty = true;
         this.renderer.pulseRaceGate?.(Math.max(0, race.course.gates.length - 1), { centered: true, finish: true });
-        this.ui.pushSensor(t('FINISH LINE · RESULTS LOCKED'), 'success', 1800);
-        this.ui.pushEvent(t('{course} FINISHED · {rank} · {amount}', { course: race.course.title.toUpperCase(), rank: raceRankLabel(rank), amount: `${payout >= 0 ? '+' : ''}${formatCredits(payout)}` }), payout >= 0 ? 'success' : 'danger', 8000);
+        this.ui.pushEvent(t('{course} FINISHED · {rank} · {amount}', { course: race.course.title.toUpperCase(), rank: raceRankLabel(rank), amount: `${payout >= 0 ? '+' : ''}${formatCredits(payout)}` }), payout >= 0 ? 'success' : 'danger', 8000, t('RACE FINISHED'));
         this.audio.play(payout >= 0 ? 'reward' : 'warning', 1);
         this.persistSave();
     }
@@ -4093,7 +4087,7 @@ export class GameSession {
         const quest = getQuest(this.save, RACE_QUEST_ID);
         if (quest && quest.completedAt === undefined && quest.stepId !== 'complete')
             quest.completedAt = this.save.world.time;
-        this.ui.pushEvent(message, 'danger', 6000);
+        this.ui.pushEvent(message, 'danger', 6000, t('RACE FORFEITED'));
         this.audio.play('warning', 1.0);
         this.persistSave();
     }
@@ -4416,7 +4410,7 @@ export class GameSession {
             this.snapToCombatSpeed();
             velocity.copy(vec(this.save.player.velocity));
             this.save.player.throttle = clamp(this.hyperdriveReturnThrottle, 0, 1);
-            this.setHyperdriveStatus(t('DISENGAGED · MANUAL INPUT'));
+            this.setHyperdriveStatus(t('DISENGAGED · MANUAL INPUT'), undefined, t('DISENGAGED'));
             this.audio.play('hyperDrop');
         }
         // Afterburner: the burn is live whenever the button is held (never in
@@ -4442,7 +4436,7 @@ export class GameSession {
                 this.hyperdriveFxUntil=this.save.world.time+HYPERDRIVE_INTERRUPT_DURATION;
                 this.snapToCombatSpeed();velocity.copy(vec(this.save.player.velocity));
                 this.save.player.throttle=clamp(this.hyperdriveReturnThrottle,0,1);
-                this.setHyperdriveStatus(t('HYPERDRIVE BREAK · INTERCEPT'),4200);
+                this.setHyperdriveStatus(t('HYPERDRIVE BREAK · INTERCEPT'),4200, t('INTERCEPTED'));
                 this.audio.play('hyperDrop');
             }
             if (this.autopilot) {
@@ -4562,7 +4556,7 @@ export class GameSession {
             this.save.player.velocity = tuple(FORWARD.clone().applyQuaternion(orientation).multiplyScalar(10));
             this.resetPlayerInterpolation();
             this.hyperdriveWaypoint=undefined;this.tutorialSurveyTrack=undefined;
-            this.setHyperdriveStatus(t('ARRIVAL · {name}', { name: unresolvedSignal(this.save, nav) ? t('Unidentified signal') : nav.name }), 3400);
+            this.setHyperdriveStatus(t('ARRIVAL · {name}', { name: unresolvedSignal(this.save, nav) ? t('Unidentified signal') : nav.name }), 3400, t('ARRIVED'));
             this.audio.play('hyperDrop');
         }
         let armedThisStep = false;
@@ -4643,7 +4637,7 @@ export class GameSession {
                 this.damagePlayer(this.save.player.raceReturn?Math.min(this.playerStats().hull*.25,(impactSpeed-3)*1.35):(impactSpeed - 3) * 1.65, label);
                 if (this.collisionMessageCooldown <= 0) {
                     this.collisionMessageCooldown = 1.4;
-                    this.ui.pushEvent(t('Collision: {label}', { label: t(label) }), 'danger');
+                    this.ui.pushEvent(t('Collision: {label}', { label: t(label) }), 'danger', undefined, t('Collision'));
                 }
             }
             this.autopilot = false;
@@ -4863,7 +4857,7 @@ export class GameSession {
                 }
             }
             if (!found) {
-                this.setOwnMonitorStatus(t('FIRE GROUP EMPTY'), 1600);
+                this.setOwnMonitorStatus(t('FIRE GROUP EMPTY'), 1600, t('GROUP EMPTY'));
                 return;
             }
             loadout.fireGroups ??= { activeGroup: 'A', assignments: {} };
@@ -4872,7 +4866,7 @@ export class GameSession {
             const weapon = WEAPONS[weaponId];
             this.gunCooldown = Math.max(this.gunCooldown, 0.12);
             if (weapon)
-                this.setOwnMonitorStatus(t('WEAPON · {name}', { name: t(weapon.nameKey) }), 1600);
+                this.setOwnMonitorStatus(t('WEAPON · {name}', { name: t(weapon.nameKey) }), 1600, t('GUN SELECTED'));
             this.audio.play('weaponSwitch', 0.8);
             if (selection !== previousGroup) this.handleTutorialEvent('weapon-switched',{group:selection});
             return;
@@ -4889,7 +4883,7 @@ export class GameSession {
                 }
             }
             if (!selectedGroup) {
-                this.setOwnMonitorStatus(t('{weapon} NOT INSTALLED', { weapon: t(weapon.nameKey) }), 2000);
+                this.setOwnMonitorStatus(t('{weapon} NOT INSTALLED', { weapon: t(weapon.nameKey) }), 2000, t('NO WEAPON'));
                 this.audio.play('deny', 0.7);
                 return;
             }
@@ -4898,14 +4892,14 @@ export class GameSession {
             this.syncWeaponProjection();
         }
         else if (!weaponOwned(player, weapon.id)) {
-            this.setOwnMonitorStatus(t('{weapon} NOT INSTALLED', { weapon: t(weapon.nameKey) }), 2000);
+            this.setOwnMonitorStatus(t('{weapon} NOT INSTALLED', { weapon: t(weapon.nameKey) }), 2000, t('NO WEAPON'));
             this.audio.play('deny', 0.7);
             return;
         }
         player.weaponId = weapon.id;
         this.gunCooldown = Math.max(this.gunCooldown, 0.12);
-        this.setOwnMonitorStatus(t('WEAPON · {name}', { name: t(weapon.nameKey) }), 1600);
-        this.ui.pushEvent(`${t('WEAPON · {name}', { name: t(weapon.nameKey) })} — ${t(weapon.envelopeKey, { range: Math.round(weaponRange(weapon)) })}`, 'info', 4200);
+        this.setOwnMonitorStatus(t('WEAPON · {name}', { name: t(weapon.nameKey) }), 1600, t('GUN SELECTED'));
+        this.ui.pushEvent(`${t('WEAPON · {name}', { name: t(weapon.nameKey) })} — ${t(weapon.envelopeKey, { range: Math.round(weaponRange(weapon)) })}`, 'info', 4200, t('GUN SELECTED'));
         this.audio.play('weaponSwitch', 0.8);
         if (this.activeFireGroup() !== previousGroup) this.handleTutorialEvent('weapon-switched',{group:this.activeFireGroup()});
     }
@@ -4929,7 +4923,7 @@ export class GameSession {
         const player = this.save.player;
         const entries = normalizeLauncherMagazines(player, { legacyMissiles: player.missiles });
         if (!entries.length) {
-            this.setOwnMonitorStatus(t('NO MISSILE RACK INSTALLED'));
+            this.setOwnMonitorStatus(t('NO MISSILE RACK INSTALLED'), undefined, t('NO LAUNCHER'));
             return;
         }
         const currentIndex = Math.max(0, entries.findIndex((entry) => entry.selected));
@@ -4940,8 +4934,8 @@ export class GameSession {
             rounds: next.rounds,
             capacity: next.capacity,
         });
-        this.setOwnMonitorStatus(message, 2200);
-        this.ui.pushEvent(message, next.rounds > 0 ? 'info' : 'warning', 3600);
+        this.setOwnMonitorStatus(message, 2200, t('RACK SELECTED'));
+        this.ui.pushEvent(message, next.rounds > 0 ? 'info' : 'warning', 3600, t('RACK SELECTED'));
         this.audio.play('weaponSwitch', 0.8);
     }
     // 2D cone spread with a gaussian-clumped center: the old single-axis tilt
@@ -5122,22 +5116,22 @@ export class GameSession {
             // always normalize before flight and use mounted hardpoints below.
             const weapon = this.currentWeapon();
             if (!weapon) {
-                this.setOwnMonitorStatus(t('NO WEAPON INSTALLED'), 1600);
+                this.setOwnMonitorStatus(t('NO WEAPON INSTALLED'), 1600, t('NO WEAPON'));
                 this.gunCooldown = 0.3;
                 return;
             }
             if (!weaponOwned(player, weapon.id)) {
-                this.setOwnMonitorStatus(t('{weapon} NOT INSTALLED', { weapon: t(weapon.nameKey) }), 2000);
+                this.setOwnMonitorStatus(t('{weapon} NOT INSTALLED', { weapon: t(weapon.nameKey) }), 2000, t('NO WEAPON'));
                 this.gunCooldown = 0.3;
                 return;
             }
             if (weapon.ammoId && (player.ammo[weapon.ammoId] ?? 0) <= 0) {
-                this.setOwnMonitorStatus(t('{weapon} EMPTY — SWAP', { weapon: t(weapon.nameKey) }), 1600);
+                this.setOwnMonitorStatus(t('{weapon} EMPTY — SWAP', { weapon: t(weapon.nameKey) }), 1600, t('GUN EMPTY'));
                 this.gunCooldown = 0.3;
                 return;
             }
             if (!spendEnergy(player, (weapon.energyCost ?? 0) * disruption)) {
-                this.setOwnMonitorStatus(t('CAPACITOR LOW'), 1200);
+                this.setOwnMonitorStatus(t('CAPACITOR LOW'), 1200, t('LOW ENERGY'));
                 this.gunCooldown = 0.12;
                 return;
             }
@@ -5230,9 +5224,9 @@ export class GameSession {
         if (!firedCount) {
             const weapon = this.currentWeapon();
             if (weapon?.ammoId && (player.ammo[weapon.ammoId] ?? 0) <= 0)
-                this.setOwnMonitorStatus(t('{weapon} EMPTY — SWAP', { weapon: t(weapon.nameKey) }), 1600);
+                this.setOwnMonitorStatus(t('{weapon} EMPTY — SWAP', { weapon: t(weapon.nameKey) }), 1600, t('GUN EMPTY'));
             else if ((player.energy ?? 0) < (weapon?.energyCost ?? 0))
-                this.setOwnMonitorStatus(t('CAPACITOR LOW'), 1200);
+                this.setOwnMonitorStatus(t('CAPACITOR LOW'), 1200, t('LOW ENERGY'));
             return;
         }
         this.gunCooldown = 0;
@@ -5258,7 +5252,9 @@ export class GameSession {
         this.monitorStatusUntil = this.save.world.time + duration / 1000;
     }
     // Keep full notices in the ship log; the cockpit uses compact labels.
-    setOwnMonitorStatus(message, duration = 2400) {
+    setOwnMonitorStatus(message, duration = 2400, summary = message) {
+        this.ownMonitorSummary = summary;
+
         if(message===t('CAPACITOR LOW')) {
             // Holding an empty trigger keeps the monitor readable without
             // filling the log or turning the refusal cue into an alarm.
@@ -5277,23 +5273,25 @@ export class GameSession {
                 [t('FIRE GROUP EMPTY')]: t('This fire group has no weapons. Switch groups or fit weapons at a station.'),
                 [t('PDC VENTING')]: t('Point defence is cooling down. It will fire again when ready.'),
             };
-            this.ui.pushEvent(explanations[message] ?? message, String(message).startsWith('+') ? 'success' : 'warning', duration);
+            this.ui.pushEvent(explanations[message] ?? message, String(message).startsWith('+') ? 'success' : 'warning', duration, summary);
         }
         // Duration is in milliseconds; save.world.time runs in seconds.
         this.ownMonitorStatus = message;
         this.ownMonitorStatusUntil = this.save.world.time + duration / 1000;
     }
     warnPlayerLock(message,first){
-        if(first)this.setOwnMonitorStatus(message,500);
+        const summary = message.length <= 16 ? message : t('BREAK LOCK');
+        if(first)this.setOwnMonitorStatus(message,500,summary);
         else{
             this.ownMonitorStatus=message;
+            this.ownMonitorSummary=summary;
             this.ownMonitorStatusUntil=this.save.world.time+.5;
         }
     }
     // Drive notices stay in the flight log; the control label stays fixed.
-    setHyperdriveStatus(message, duration = 3000) {
+    setHyperdriveStatus(message, duration = 3000, summary = message) {
         if (message !== this.hyperdriveStatus || this.save.world.time >= (this.hyperdriveStatusUntil ?? 0))
-            this.ui.pushEvent(message, 'info', duration);
+            this.ui.pushEvent(message, 'info', duration, summary);
         this.hyperdriveStatus = message;
         this.hyperdriveStatusUntil = this.save.world.time + duration / 1000;
     }
@@ -5472,7 +5470,7 @@ export class GameSession {
             this.addPlayerEmission(launcher.id === 'torpedo' ? 320 : 250);
             this.renderer.spawnMuzzleFlash(anchorX, anchorY, anchorZ, launcher.id === 'torpedo' ? 0xffa65e : 0xff7a42);
         }
-        if(!actualFired){this.setOwnMonitorStatus(t('CAPACITOR LOW'));return;}
+        if(!actualFired){this.setOwnMonitorStatus(t('CAPACITOR LOW'), undefined, t('LOW ENERGY'));return;}
         if (mode === 'alternating') {
             const firedIndex = magazines.findIndex(entry=>entry.mount.id===firing[0].mount.id);
             player.activeLauncherMountId = magazines[(firedIndex+1)%magazines.length].mount.id;
@@ -5592,7 +5590,7 @@ export class GameSession {
         this.pendingDroneDeparture = null;
         this.pdcRecallReason = null;
         if (pending) this.save.player.throttle = pending.throttle;
-        this.setHyperdriveStatus(t('DEPARTURE CANCELLED'), 2500);
+        this.setHyperdriveStatus(t('DEPARTURE CANCELLED'), 2500, t('DRIVE CANCELLED'));
     }
     updateDroneDeparture() {
         const pending = this.pendingDroneDeparture;
@@ -5683,7 +5681,7 @@ export class GameSession {
             delete fleet.unitsById[event.unitId];
             delete this.pdcDroneContext?.bayAnchors[event.unitId];
             delete this.pdcDroneContext?.escortAnchors[event.unitId];
-            this.ui?.pushEvent?.(t('Drone lost.'), 'warning', 4000);
+            this.ui?.pushEvent?.(t('Drone lost.'), 'warning', 4000, t('DRONE LOST'));
 
         }
         // Durable module records, including copied fire vectors, are safe for UI/debug consumers.
@@ -6091,7 +6089,7 @@ export class GameSession {
             : result.code === 'recalling' ? t('DRONES RECALLING · WAIT FOR RETURN') : action.label;
         this.utilityReadout = label;
         this.setMonitorStatus?.(label);
-        this.ui?.showToast?.(label, result.ok ? 'info' : 'warning', 3200);
+        this.ui?.showToast?.(label, result.ok ? 'info' : 'warning', 3200, result.ok ? t(result.code === 'recalling' ? 'DRONES RETURNING' : 'DRONES DEPLOYING') : t('DRONES BLOCKED'));
         return result;
     }
     updateMiningDrones(dt) {
@@ -6171,9 +6169,9 @@ export class GameSession {
             // slot, not a destroyed unit retained as unowned stock.
             delete fleet.unitsById[event.unitId];
             this.ui?.pushEvent?.(t('Mining drone lost · {ore} ore lost · {reason}',
-                { ore: event.lostUnits, reason: event.reason }), 'warning', 5000);
+                { ore: event.lostUnits, reason: event.reason }), 'warning', 5000, t('DRONE LOST'));
         } else if (event.code === 'recalling') {
-            this.ui?.pushSensor?.(t('Mining drones recalling: {reason}', { reason: event.reason }), 'warning', 3200);
+            this.ui?.pushSensor?.(t('Mining drones recalling: {reason}', { reason: event.reason }), 'warning', 3200, t('DRONES RETURNING'));
         }
     }
     droneFleetSummary() {
@@ -6298,7 +6296,7 @@ export class GameSession {
             if(!node.salvageDamaged){node.salvageDamaged=true;this.obstacleGridBuiltAt=-Infinity;}
             this.renderer.spawnSalvageRelease?.(hit,direction,released);
             this.audio.play('salvage',.6);
-            this.setOwnMonitorStatus(t('CARGO RELEASED'),1600);
+            this.setOwnMonitorStatus(t('CARGO RELEASED'),1600,t('CARGO FREE'));
         }
         this.triggerSalvageAmbush(node);
         if(node.remaining<=0){
@@ -6317,12 +6315,12 @@ export class GameSession {
         const grant = Math.min(amount, space);
         if (amount > grant) this.spawnPickup('gold', this.save.player.position, 'mining', amount - grant);
         if (grant <= 0) {
-            this.ui.pushEvent(t('GOLD FOUND · Free cargo space to collect it'), 'success', 5600);
+            this.ui.pushEvent(t('GOLD FOUND · Free cargo space to collect it'), 'success', 5600, t('GOLD POCKET'));
             return;
         }
         this.save.player.cargo.gold = (this.save.player.cargo.gold ?? 0) + grant;
         this.ui.queueSpacePickup?.({kind:'cargo',commodity:'gold',quantity:grant});
-        this.ui.pushEvent(t('Gold pocket struck: +{amount} GOLD.', { amount: grant }), 'success', 5600);
+        this.ui.pushEvent(t('Gold pocket struck: +{amount} GOLD.', { amount: grant }), 'success', 5600, t('GOLD POCKET'));
         this.audio.play('reward', 1);
     }
     recordExtractionProgress(source, amount) {
@@ -6330,13 +6328,13 @@ export class GameSession {
             this.save.player.stats.mined += amount;
             const rankMessage = awardCareerProgress(this.save, 'mining', 1, 'independents');
             if (rankMessage)
-                this.ui.pushEvent(rankMessage, 'success', 5000);
+                this.ui.pushEvent(rankMessage, 'success', 5000, t('RANK ADVANCED'));
         }
         else {
             this.save.player.stats.salvaged += amount;
             const rankMessage = awardCareerProgress(this.save, 'salvage', 1, 'independents');
             if (rankMessage)
-                this.ui.pushEvent(rankMessage, 'success', 5000);
+                this.ui.pushEvent(rankMessage, 'success', 5000, t('RANK ADVANCED'));
         }
     }
     activeMiningClaim(nodeId) {
@@ -6375,7 +6373,7 @@ export class GameSession {
                 fulfilled = mission;
         }
         if (fulfilled)
-            this.ui.pushEvent(t('Claim met: {claim} is dry. Return the ore to {station}.', { claim: fulfilled.claimName ?? fulfilled.claimNodeId, station: LOCATIONS[fulfilled.destination].name }), 'success', 6200);
+            this.ui.pushEvent(t('Claim met: {claim} is dry. Return the ore to {station}.', { claim: fulfilled.claimName ?? fulfilled.claimNodeId, station: LOCATIONS[fulfilled.destination].name }), 'success', 6200, t('CLAIM COMPLETE'));
         if (this.activeMiningClaim(nodeId))
             this.triggerClaimDispute(nodeId);
     }
@@ -6393,7 +6391,7 @@ export class GameSession {
             this.ui.pushEvent(t('Recovery complete: {wreck}. Return the components to {station}.', {
                 wreck: fulfilled.targetName ?? fulfilled.targetNodeId,
                 station: LOCATIONS[fulfilled.destination].name,
-            }), 'success', 6200);
+            }), 'success', 6200, t('SALVAGE COMPLETE'));
         }
     }
     triggerClaimDispute(nodeId) {
@@ -6421,7 +6419,7 @@ export class GameSession {
         rival.bountyValue = 0;
         this.stageHunterGroup(rival, [], { forceTrack: true });
         this.sayPilotLine(rival, CLAIM_DISPUTE_LINES[Math.floor(rng() * CLAIM_DISPUTE_LINES.length)]);
-        this.ui.pushEvent(t('Claim dispute: a rival prospector contests {claim}.', { claim: mission?.claimName ?? t('your staked rock') }), 'warning', 5600);
+        this.ui.pushEvent(t('Claim dispute: a rival prospector contests {claim}.', { claim: mission?.claimName ?? t('your staked rock') }), 'warning', 5600, t('CLAIM DISPUTED'));
         this.audio.play('threat');
         this.threatAcquireTarget();
     }
@@ -6502,7 +6500,7 @@ export class GameSession {
             });
         }
         else {
-            this.ui.pushEvent(t('Salvage claim challenged: hostile drives inbound.'), 'danger', 5200);
+            this.ui.pushEvent(t('Salvage claim challenged: hostile drives inbound.'), 'danger', 5200, t('CLAIM DISPUTED'));
         }
         this.threatAcquireTarget();
         this.audio.play('threat');
@@ -6614,15 +6612,16 @@ export class GameSession {
             this.save.player.stats.mined += amount;
             const rankMessage = awardCareerProgress(this.save, 'mining', 1, 'independents');
             if (rankMessage)
-                this.ui.pushEvent(rankMessage, 'success', 5000);
+                this.ui.pushEvent(rankMessage, 'success', 5000, t('RANK ADVANCED'));
         }
         else {
             this.save.player.stats.salvaged += amount;
             const rankMessage = awardCareerProgress(this.save, 'salvage', 1, 'independents');
             if (rankMessage)
-                this.ui.pushEvent(rankMessage, 'success', 5000);
+                this.ui.pushEvent(rankMessage, 'success', 5000, t('RANK ADVANCED'));
         }
-        this.setOwnMonitorStatus(t('+{commodity}', { commodity: t(COMMODITIES[pickup.commodity].name.toUpperCase()) }), 2200);
+        const receipt = t('+{commodity}', { commodity: t(COMMODITIES[pickup.commodity].name.toUpperCase()) });
+        this.setOwnMonitorStatus(receipt, 2200, receipt.length <= 16 ? receipt : t('CARGO COLLECTED'));
     }
     // The cockpit has no manual SCAN control anymore: a selected ship, asteroid,
     // or wreck is resolved automatically the moment the ship closes to scan
@@ -6672,7 +6671,7 @@ export class GameSession {
             const site = LOCATIONS[target.id];
             if (site && this.save.activeMissions?.some(m => m.kind === 'survey' && m.destination === target.id)
                 && vec(this.save.player.position).distanceTo(vec(site.position)) <= site.radius + this.playerStats().scanRange) {
-                for (const message of completeSiteWork(this.save,'survey',target.id)) this.ui.showToast(message,'success');
+                for (const message of completeSiteWork(this.save,'survey',target.id)) this.ui.showToast(message,'success', undefined, t('SURVEY COMPLETE'));
                 this.persistSave();
             }
             const routeId = site?.scanRouteId;
@@ -6685,10 +6684,10 @@ export class GameSession {
                 const known = this.save.world.discoveredRouteIds ??= [];
                 if (!known.includes(routeId) && relays.length && relays.every(id => this.save.world.scannedNodes.includes(id))) {
                     known.push(routeId);
-                    for (const message of completeChartContracts(this.save, routeId)) this.ui.showToast(message, 'success');
+                    for (const message of completeChartContracts(this.save, routeId)) this.ui.showToast(message, 'success', undefined, t('PASSAGE CHARTED'));
                     const other = route.fromSystemId === this.save.player.systemId ? route.toSystemId : route.fromSystemId;
-                    this.ui.pushSensor(t('PASSAGE CHARTED · {system}', {system:SYSTEMS[other].name.toUpperCase()}), 'success', 6500);
-                } else this.ui.pushSensor(t('FIX RECORDED · {done}/{total}', {done:relays.filter(id => this.save.world.scannedNodes.includes(id)).length,total:relays.length}), 'info', 5000);
+                    this.ui.pushSensor(t('PASSAGE CHARTED · {system}', {system:SYSTEMS[other].name.toUpperCase()}), 'success', 6500, t('PASSAGE CHARTED'));
+                } else this.ui.pushSensor(t('FIX RECORDED · {done}/{total}', {done:relays.filter(id => this.save.world.scannedNodes.includes(id)).length,total:relays.length}), 'info', 5000, t('FIX RECORDED'));
                 this.persistSave();
             }
             // Distance for a locked POI now lives on the target monitor heading;
@@ -7058,7 +7057,7 @@ export class GameSession {
                 this.save.world.plannedSystemId = null;
                 this.save.world.plannedDestinationId = null;
             }
-            this.ui.pushSensor(t('Already in {system}.', { system: SYSTEMS[systemId].name }), 'info');
+            this.ui.pushSensor(t('Already in {system}.', { system: SYSTEMS[systemId].name }), 'info', undefined, t('LOCAL SYSTEM'));
             return true;
         }
         const jumpPoint = LOCATIONS[plan.nextJumpPointId];
@@ -7072,7 +7071,7 @@ export class GameSession {
         this.ui.pushSensor(t('Route plotted: {system} · {hops} jump(s) · no travel cost.', {
             system: SYSTEMS[systemId].name,
             hops: plan.hopCount,
-        }), 'success', 5200);
+        }), 'success', 5200, t('ROUTE SET'));
         return true;
     }
     selectTarget(kind, id, source) {
@@ -7149,7 +7148,7 @@ export class GameSession {
                 const claim = this.activeMiningClaim(id);
                 if (claim) {
                     this.changeNavTarget('shardbelt');
-                    this.ui.pushSensor(t('NAV set: The Shattered Crown — {claim} vector locked.', { claim: claim.claimName ?? t('claim') }), 'info');
+                    this.ui.pushSensor(t('NAV set: The Shattered Crown — {claim} vector locked.', { claim: claim.claimName ?? t('claim') }), 'info', undefined, t('NAV SET'));
                     target = { kind: 'location', id: 'shardbelt', position: LOCATIONS.shardbelt.position, name: LOCATIONS.shardbelt.name };
                 }
             }
@@ -7375,11 +7374,11 @@ export class GameSession {
         this.armedJumpPointSide = 0;
         this.renderer.setArmedJumpPoint?.();
         if (message)
-            this.setHyperdriveStatus(t(message), 2600);
+            this.setHyperdriveStatus(t(message), 2600, t('GATE DISARMED'));
         return true;
     }
     startGalaxyJump(jumpPoint) {
-        if(!tutorialGateOpen(this.save)){this.setHyperdriveStatus(t('JUMP GATE CLOSED · REPAIRS IN PROGRESS'),5000);return false;}
+        if(!tutorialGateOpen(this.save)){this.setHyperdriveStatus(t('JUMP GATE CLOSED · REPAIRS IN PROGRESS'),5000, t('GATE CLOSED'));return false;}
         const route = getRoute(jumpPoint.routeId);
         if (!route || !routeAvailable(route,this.save.world.discoveredRouteIds) || !jumpPoint.destinationSystemId || !LOCATIONS[jumpPoint.destinationLocationId])
             return false;
@@ -7393,12 +7392,12 @@ export class GameSession {
         this.armedJumpPointId = jumpPoint.id;
         this.armedJumpPointSide = playerPosition.sub(vec(jumpPoint.position)).dot(normal);
         this.renderer.setArmedJumpPoint?.(jumpPoint.id);
-        this.setHyperdriveStatus(t('GATE LIVE · FLY THROUGH THE APERTURE'), 360000);
+        this.setHyperdriveStatus(t('GATE LIVE · FLY THROUGH THE APERTURE'), 360000, t('GATE READY'));
         this.audio.play('hyperSpool');
         return true;
     }
     beginGalaxyGateTransition(jumpPoint) {
-        if(!tutorialGateOpen(this.save)){this.setHyperdriveStatus(t('JUMP GATE CLOSED · REPAIRS IN PROGRESS'),5000);return false;}
+        if(!tutorialGateOpen(this.save)){this.setHyperdriveStatus(t('JUMP GATE CLOSED · REPAIRS IN PROGRESS'),5000, t('GATE CLOSED'));return false;}
         const route = getRoute(jumpPoint.routeId);
         if (!route || !routeAvailable(route,this.save.world.discoveredRouteIds) || !jumpPoint.destinationSystemId || !LOCATIONS[jumpPoint.destinationLocationId])
             return false;
@@ -7430,7 +7429,7 @@ export class GameSession {
         this.hyperdriveEncounterAt = null;
         this.save.player.velocity = [0, 0, 0];
         this.save.player.angularVelocity = [0, 0, 0];
-        this.setHyperdriveStatus(t(route.kind === 'ungated' ? 'UNCHARTED PASSAGE · {system}' : 'GATE TRANSIT · {system} · NO COST', { system: SYSTEMS[jump.toSystemId].name }), 1800);
+        this.setHyperdriveStatus(t(route.kind === 'ungated' ? 'UNCHARTED PASSAGE · {system}' : 'GATE TRANSIT · {system} · NO COST', { system: SYSTEMS[jump.toSystemId].name }), 1800, t('JUMP IN PROGRESS'));
         this.audio.play('hyperActive');
         this.persistSave();
         return true;
@@ -7481,17 +7480,17 @@ export class GameSession {
         // ring: anything that looks like open aperture is traversable.
         const apertureRadius = jumpPoint.radius * 0.515;
         if (radialSq > apertureRadius * apertureRadius) {
-            this.setHyperdriveStatus(t('MISSED APERTURE · TURN AND PASS THROUGH THE GATE'), 3200);
+            this.setHyperdriveStatus(t('MISSED APERTURE · TURN AND PASS THROUGH THE GATE'), 3200, t('GATE MISSED'));
             this.audio.play('deny');
             return false;
         }
         if (driveRecoveryRemaining(this) > 0) {
-            this.setHyperdriveStatus(t('DRIVE RECOVERY · {seconds}s', {seconds:Math.ceil(driveRecoveryRemaining(this))}), 2000);
+            this.setHyperdriveStatus(t('DRIVE RECOVERY · {seconds}s', {seconds:Math.ceil(driveRecoveryRemaining(this))}), 2000, t('DRIVE RECOVERY'));
             this.audio.play('deny');
             return false;
         }
         if (this.activeRace) {
-            this.setHyperdriveStatus(t('Finish or abandon the active race before jumping systems.'), 3800);
+            this.setHyperdriveStatus(t('Finish or abandon the active race before jumping systems.'), 3800, t('RACE ACTIVE'));
             this.audio.play('deny');
             return false;
         }
@@ -7578,7 +7577,7 @@ export class GameSession {
                 event: t('Jump-point interception: your hold drew attention.'),
             });
         else
-            this.ui.pushSensor(t('Raiders detected around the jump point.'), 'danger', 5200);
+            this.ui.pushSensor(t('Raiders detected around the jump point.'), 'danger', 5200, t('RAIDERS AT GATE'));
         this.audio.play('threat');
         return true;
     }
@@ -7654,8 +7653,8 @@ export class GameSession {
             this.spawnInitialTraffic();
         const intercepted = rollPiracy && !tutorialArrival ? this.spawnJumpPointPirates(route) : false;
         if (announce) {
-            this.setHyperdriveStatus(t('JUMP COMPLETE · {system}', { system: SYSTEMS[player.systemId].name }), 4400);
-            this.ui.pushEvent(t('Arrived in {system}. Inter-system travel cost: 0.', { system: SYSTEMS[player.systemId].name }), intercepted ? 'warning' : 'success', 5200);
+            this.setHyperdriveStatus(t('JUMP COMPLETE · {system}', { system: SYSTEMS[player.systemId].name }), 4400, t('JUMP COMPLETE'));
+            this.ui.pushEvent(t('Arrived in {system}. Inter-system travel cost: 0.', { system: SYSTEMS[player.systemId].name }), intercepted ? 'warning' : 'success', 5200, t('JUMP COMPLETE'));
             this.audio.play('hyperDrop');
         }
         this.handleTutorialEvent('system-arrived', { systemId: player.systemId, locationId: arrival.id, at: this.save.world.time });
@@ -7701,7 +7700,7 @@ export class GameSession {
         this.hyperdriveFxUntil = this.save.world.time + HYPERDRIVE_FX_DURATION;
         this.snapToCombatSpeed();
         this.save.player.throttle = clamp(this.hyperdriveReturnThrottle, 0, 1);
-        this.setHyperdriveStatus(t('DISENGAGED'));
+        this.setHyperdriveStatus(t('DISENGAGED'), undefined, t('DISENGAGED'));
         this.audio.play('hyperDrop');
         if (cancelledGalaxyJump)
             this.persistSave();
@@ -7724,12 +7723,12 @@ export class GameSession {
             // Gates are physical fly-through links, not another drive toggle.
             // Keep the proximity lock live if the player taps the monitor or
             // presses J out of habit; crossing the aperture is the action.
-            this.setHyperdriveStatus(t('GATE LIVE · FLY THROUGH THE APERTURE'), 3200);
+            this.setHyperdriveStatus(t('GATE LIVE · FLY THROUGH THE APERTURE'), 3200, t('GATE READY'));
             return;
         }
         const lesson = this.tutorialSummary();
         if (lesson?.active && (lesson.stepId === 'plot-vesper' || lesson.stepId === 'flight-checks')) {
-            this.setHyperdriveStatus(t(lesson.objective),5000);
+            this.setHyperdriveStatus(t(lesson.objective),5000, t('TRAINING LOCK'));
             return;
         }
         const jumpPoint = nav.kind === 'jump-point' && this.readyJumpPoint(undefined, nav.id);
@@ -7740,7 +7739,7 @@ export class GameSession {
         }
         const block = this.hyperdriveBlockReason(nav);
         if (block) {
-            this.setHyperdriveStatus(block.message, block.duration ?? 3000);
+            this.setHyperdriveStatus(block.message, block.duration ?? 3000, t('DRIVE BLOCKED'));
             if (block.kind !== 'info')
                 this.audio.play('deny');
             return;
@@ -7791,7 +7790,7 @@ export class GameSession {
             this.distressPickupAt = this.save.world.time + travelSeconds * randomBetween(rng, 0.3, 0.65);
         }
         }
-        this.setHyperdriveStatus(t('VECTOR SET · {name}', { name: unresolvedSignal(this.save, nav) ? t('Unidentified signal') : nav.name }), 3200);
+        this.setHyperdriveStatus(t('VECTOR SET · {name}', { name: unresolvedSignal(this.save, nav) ? t('Unidentified signal') : nav.name }), 3200, t('VECTOR SET'));
         this.audio.play('hyperSpool');
     }
     // Why a jump cannot start right now (null = clear). Shared by the toggle
@@ -7926,7 +7925,7 @@ export class GameSession {
         this.deploymentDropUntil = this.save.world.time + ARRIVAL_DROP_SECONDS;
         this.audio.play('hyperDrop');
         if (this.arena && !this.arena.run && !this.arena.multiplayer && this.arena.scenario !== 'free-flight')
-            this.ui.pushEvent(t('Hostiles inbound. Weapons free.'), 'danger', 3600);
+            this.ui.pushEvent(t('Hostiles inbound. Weapons free.'), 'danger', 3600, t('HOSTILES INBOUND'));
     }
     hyperdriveFxState() {
         // Rendering/HUD inspection must never advance the flight state.
@@ -7986,7 +7985,7 @@ export class GameSession {
                 }
                 : undefined);
         else
-            this.ui.pushSensor(t('Pirate intercept. Weapons free.'), 'danger', 4800);
+            this.ui.pushSensor(t('Pirate intercept. Weapons free.'), 'danger', 4800, t('PIRATES INBOUND'));
         this.threatAcquireTarget();
         this.audio.play('threat');
     }
@@ -8234,7 +8233,7 @@ export class GameSession {
     runRadio(line,title,detail='') {
         this.ui.showRangeCue?.(title,detail);
         this.ui.logCommsLine?.(t('Range control'),line,'ally');
-        this.ui.pushEvent(line,'warning',5000,line);
+        this.ui.pushEvent(line,'warning',5000, title);
         this.audio?.play?.('rangeTick');
     }
     tacticalBark(ship, event) {
@@ -8641,7 +8640,7 @@ export class GameSession {
         const line = PATROL_REPLY_LINES[Math.floor(patrol.proxRng() * PATROL_REPLY_LINES.length)];
         this.sayPilotLine(patrol, line);
         this.save.player.reputation.concord = clamp(this.save.player.reputation.concord + PATROL_REPLY_REP, -100, 100);
-        this.ui.pushEvent(t('Acknowledged by {name}. Concord courtesy +{rep}.', { name: patrol.name, rep: PATROL_REPLY_REP }), 'success', 4200);
+        this.ui.pushEvent(t('Acknowledged by {name}. Concord courtesy +{rep}.', { name: patrol.name, rep: PATROL_REPLY_REP }), 'success', 4200, t('CONCORD +{rep}', {rep:PATROL_REPLY_REP}));
         this.audio.play('confirm', 0.8);
         return true;
     }
@@ -8696,7 +8695,7 @@ export class GameSession {
         if (!this.save.world.scannedNodes.includes(node.id))
             this.save.world.scannedNodes.push(node.id);
         const tipCommodity = SCAN_COMMODITY_LABELS[node.salvage] ?? COMMODITIES[node.salvage].name.toUpperCase();
-        this.ui.pushSensor(t('Tip: {name} carries {commodity}. Flagged on scanner.', { name: node.name, commodity: t(tipCommodity) }), 'success', 6500);
+        this.ui.pushSensor(t('Tip: {name} carries {commodity}. Flagged on scanner.', { name: node.name, commodity: t(tipCommodity) }), 'success', 6500, t('MINERAL TIP'));
         return true;
     }
     // A trade contact: nudge one station's supply/demand so the tip is real
@@ -8716,7 +8715,7 @@ export class GameSession {
         const tipCommodity = SCAN_COMMODITY_LABELS[commodityId] ?? COMMODITIES[commodityId].name.toUpperCase();
         this.ui.pushSensor(sellTip
             ? t('Tip: {station} pays top credit for {commodity}.', { station: LOCATIONS[locationId].shortName, commodity: t(tipCommodity) })
-            : t('Tip: {station} sells {commodity} below market.', { station: LOCATIONS[locationId].shortName, commodity: t(tipCommodity) }), 'success', 6500);
+            : t('Tip: {station} sells {commodity} below market.', { station: LOCATIONS[locationId].shortName, commodity: t(tipCommodity) }), 'success', 6500, t('TRADE TIP'));
         return true;
     }
     // Taunt on a landed hit: ace-tier and flamboyant pilots like to talk while
@@ -9050,7 +9049,7 @@ export class GameSession {
         ship.searchHold = true;
         const line = PATROL_INSPECTION_LINES.hail[Math.floor(ship.proxRng() * PATROL_INSPECTION_LINES.hail.length)];
         this.sayPilotLine(ship, t(line, { name: ship.name, speed: PATROL_INSPECTION_SPEED }));
-        this.ui.pushSensor(t('PATROL HAIL · TRANSMIT ID · SLOW BELOW {speed}', { speed: PATROL_INSPECTION_SPEED }), 'warning', 5200);
+        this.ui.pushSensor(t('PATROL HAIL · TRANSMIT ID · SLOW BELOW {speed}', { speed: PATROL_INSPECTION_SPEED }), 'warning', 5200, t('PATROL HAIL'));
         this.audio.play('alert');
         return true;
     }
@@ -9113,7 +9112,7 @@ export class GameSession {
                 else {
                     const lines = PATROL_INSPECTION_LINES.clear;
                     this.sayPilotLine(ship, lines[Math.floor(ship.proxRng() * lines.length)]);
-                    this.ui.pushSensor(t('INSPECTION COMPLETE · MANIFEST CLEAR'), 'success', 4200);
+                    this.ui.pushSensor(t('INSPECTION COMPLETE · MANIFEST CLEAR'), 'success', 4200, t('MANIFEST CLEAR'));
                     this.clearPatrolInspection(ship);
                     this.audio.play('confirm');
                 }
@@ -9132,11 +9131,11 @@ export class GameSession {
             const identified = Boolean(ship.playerIdentified);
             if (identified) {
                 this.save.player.reputation.concord = clamp(this.save.player.reputation.concord + PATROL_REFUSAL_REP, -100, 100);
-                this.ui.pushEvent(t('Inspection refused. Concord standing {rep}.', { rep: PATROL_REFUSAL_REP }), 'danger', 4400);
+                this.ui.pushEvent(t('Inspection refused. Concord standing {rep}.', { rep: PATROL_REFUSAL_REP }), 'danger', 4400, t('CONCORD {rep}', {rep:PATROL_REFUSAL_REP}));
             }
             else {
                 this.raiseLocalSecurityAlert(90);
-                this.ui.pushEvent(t('Unidentified vessel escaped inspection. Local patrols are alert.'), 'warning', 4400);
+                this.ui.pushEvent(t('Unidentified vessel escaped inspection. Local patrols are alert.'), 'warning', 4400, t('PATROL ALERT'));
             }
             const lines = PATROL_INSPECTION_LINES.refusal;
             this.sayPilotLine(ship, lines[Math.floor(ship.proxRng() * lines.length)]);
@@ -9176,7 +9175,7 @@ export class GameSession {
         this.save.player.reputation.concord = clamp(this.save.player.reputation.concord + SMUGGLE_BUST_REP, -100, 100);
         const line = PATROL_BUST_LINES[Math.floor(patrol.proxRng() * PATROL_BUST_LINES.length)];
         this.sayPilotLine(patrol, line);
-        this.ui.pushEvent(t('Busted by {patrol}: {units} units of syndicate cargo seized, {fine} fine, Concord standing {rep}.{note}', { patrol: patrol.name, units, fine: formatCredits(paid), rep: SMUGGLE_BUST_REP, note: failed.length ? t(' Contract failed: {name}.', { name: failed[0] }) : '' }), 'danger', 6200);
+        this.ui.pushEvent(t('Busted by {patrol}: {units} units of syndicate cargo seized, {fine} fine, Concord standing {rep}.{note}', { patrol: patrol.name, units, fine: formatCredits(paid), rep: SMUGGLE_BUST_REP, note: failed.length ? t(' Contract failed: {name}.', { name: failed[0] }) : '' }), 'danger', 6200, t('CARGO SEIZED'));
         this.audio.play('warning');
     }
     // Comms the moment a ship that had the pilot resolved loses the signal and
@@ -10632,7 +10631,7 @@ export class GameSession {
                 this.autopilot=false;this.hyperdriveFx='interrupt';this.hyperdriveFxUntil=this.save.world.time+HYPERDRIVE_INTERRUPT_DURATION;
                 this.snapToCombatSpeed();velocity.fromArray(this.save.player.velocity);
                 this.save.player.throttle=clamp(this.hyperdriveReturnThrottle,0,1);
-                this.setHyperdriveStatus(t('Hyperdrive path obstructed.'),4200);this.audio.play('hyperDrop');
+                this.setHyperdriveStatus(t('Hyperdrive path obstructed.'),4200, t('PATH BLOCKED'));this.audio.play('hyperDrop');
             }
             const damage=bumpCover(body,actor,position,velocity,extents,contact,this.save.world.time);
             if(!damage)continue;
@@ -10729,7 +10728,7 @@ export class GameSession {
                     if (!ship.schedule) ship.destination = undefined;
                     if (this.npcCollisionCooldown <= 0) {
                         this.npcCollisionCooldown = 2.5;
-                        this.ui.pushEvent(t('{name} clipped you.', { name: ship.name }), 'warning', 3600);
+                        this.ui.pushEvent(t('{name} clipped you.', { name: ship.name }), 'warning', 3600, t('Collision'));
                     }
                 }
             }
@@ -11273,7 +11272,7 @@ export class GameSession {
                     if(missile.life<=0&&missile.launcherId==='torpedo'){
                         this.renderer.spawnExplosion(at,false,.5);
                         this.playWorldSound('explosion',.6,at[0],at[1],at[2]);
-                        if(projectile.ownerId==='player')this.ui.pushEvent?.(t('Torpedo destroyed'),'success',1600,'torpedo-kill');
+                        if(projectile.ownerId==='player')this.ui.pushEvent?.(t('Torpedo destroyed'),'success',1600, t('TORPEDO DOWN'));
                     }
                     break;
                 }
@@ -11459,7 +11458,7 @@ export class GameSession {
         if(disabledMount>=0&&ship.capitalMountHull[disabledMount]===0){
             this.renderer.spawnExplosion?.(position,true,(ship.capitalClass==='cruiser'?cruiserSubsystemExplosionScale(disabledMount):capitalSubsystemExplosionScale(disabledMount,capitalHull(ship))));
             if(TRAFFIC_HULLS[ship.variant])this.corvetteSubsystemDestroyed(ship,disabledMount);
-            if(attackerId==='player')this.ui.pushEvent(`${t(capitalHull(ship).mounts[disabledMount].labelKey)} · ${t('OFFLINE')}`,'info',3500);
+            if(attackerId==='player')this.ui.pushEvent(`${t(capitalHull(ship).mounts[disabledMount].labelKey)} · ${t('OFFLINE')}`,'info',3500, t('SUBSYSTEM OFF'));
         }
         if (amount > 0) disruptWeapons(ship, weapon, this.save.world.time, shieldBeforeHit);
         // Range Control owns the escort's allegiance. Damage still wears its
@@ -11568,7 +11567,7 @@ export class GameSession {
                 if (this.save.world.time >= (ship.nextDistressCallAt ?? 0)) {
                     ship.nextDistressCallAt = this.save.world.time + DISTRESS_CALL_REPEAT;
                     const distance = Math.round(vec(ship.position).distanceTo(vec(this.save.player.position)));
-                    this.ui.pushSensor(t('DISTRESS CALL — {name} at {distance} km.', { name: ship.name, distance }), 'danger', 5200);
+                    this.ui.pushSensor(t('DISTRESS CALL — {name} at {distance} km.', { name: ship.name, distance }), 'danger', 5200, t('DISTRESS CALL'));
                     this.audio.play('alert');
                     const distressPool = PILOT_LINES.timid.distress;
                     if (distressPool?.length && this.chatterOpen())
@@ -11670,7 +11669,7 @@ export class GameSession {
             if (ship.playerDamageTaken < threshold) {
                 if (this.save.world.time >= (ship.fireWarningAt ?? 0)) {
                     ship.fireWarningAt = this.save.world.time + 6;
-                    this.ui.pushEvent(t('Watch your fire — {vessel} hit!', { vessel: t(ship.role === 'patrol' ? 'patrol vessel' : 'civilian vessel') }), 'warning', 3600);
+                    this.ui.pushEvent(t('Watch your fire — {vessel} hit!', { vessel: t(ship.role === 'patrol' ? 'patrol vessel' : 'civilian vessel') }), 'warning', 3600, t('WATCH YOUR FIRE'));
                 }
             }
             else {
@@ -11682,11 +11681,11 @@ export class GameSession {
                 ship.crimeVictim = true;
                 if (identified) {
                     this.save.player.reputation[ship.faction] = clamp(this.save.player.reputation[ship.faction] - (ship.role === 'patrol' ? 16 : 9), -100, 100);
-                    this.ui.pushEvent(t('Unauthorized attack identified: {faction} reputation damaged.', { faction: t(FACTION_LABEL(ship.faction)) }), 'danger', 4500);
+                    this.ui.pushEvent(t('Unauthorized attack identified: {faction} reputation damaged.', { faction: t(FACTION_LABEL(ship.faction)) }), 'danger', 4500, t('STANDING LOST'));
                 }
                 else {
                     this.raiseLocalSecurityAlert(120);
-                    this.ui.pushEvent(t('Unidentified attack reported. No identity trace; local patrols alerted.'), 'warning', 4600);
+                    this.ui.pushEvent(t('Unidentified attack reported. No identity trace; local patrols alerted.'), 'warning', 4600, t('PATROL ALERT'));
                 }
                 this.alertPatrols(ship.position);
             }
@@ -11988,9 +11987,9 @@ export class GameSession {
             .replace(/\{seconds\}/g, String(seconds));
         this.sayPilotLine(lead, line);
         if (options.sensor)
-            this.ui.pushSensor(options.sensor, 'danger', 5200);
+            this.ui.pushSensor(options.sensor, 'danger', 5200, t('PIRATE HAIL'));
         if (options.event)
-            this.ui.pushEvent(options.event, 'warning', 6000);
+            this.ui.pushEvent(options.event, 'warning', 6000, t('PIRATE DEMAND'));
     }
     // Ambient intercepts default to mugging: demand whatever the hold will
     // bear, or break off when the pilot is flying empty and broke. `options`
@@ -12008,7 +12007,7 @@ export class GameSession {
             const rng = seededRandom(`${this.save.world.seed}:mug-empty:${lead.id}:${Math.floor(this.save.world.time)}`);
             const emptyLines = options.emptyLines ?? MUG_EMPTY_LINES;
             this.sayPilotLine(lead, emptyLines[Math.floor(rng() * emptyLines.length)]);
-            this.ui.pushSensor(options.emptySensor ?? t('Pirates closing — then breaking off: nothing worth the risk.'), 'info', 4800);
+            this.ui.pushSensor(options.emptySensor ?? t('Pirates closing — then breaking off: nothing worth the risk.'), 'info', 4800, t('PIRATES LEAVING'));
             return;
         }
         this.beginMug(lead, escorts, demand, {
@@ -12096,7 +12095,7 @@ export class GameSession {
         if (this.arena || this.save.player.dockedAt || !Object.hasOwn(COMMODITIES,commodityId)) return false;
         const tutorial = this.tutorialSummary();
         if (commodityId === 'food' && tutorial?.active && ['meet-family','buy-supplies','launch-helix','plot-vesper','flight-checks','fly-vesper','sell-supplies'].includes(tutorial.stepId)) {
-            this.ui.showToast(t('Keep the delivery cargo aboard until you sell it at Vesper.'), 'info', 4200);
+            this.ui.showToast(t('Keep the delivery cargo aboard until you sell it at Vesper.'), 'info', 4200, t('KEEP CARGO'));
             return false;
         }
         const owned = this.save.player.cargo[commodityId] ?? 0;
@@ -12111,9 +12110,9 @@ export class GameSession {
         this.save.player.cargo[commodityId] = owned-take;
         if(mugger){
             mugger.mug.demand.quantity=Math.max(0,mugger.mug.demand.quantity-take);
-            if(mugger.mug.demand.quantity===0){this.standDownMug(mugger);this.ui.pushEvent(t('Cargo jettisoned — pirates break off.'),'info',5200);}
+            if(mugger.mug.demand.quantity===0){this.standDownMug(mugger);this.ui.pushEvent(t('Cargo jettisoned — pirates break off.'),'info',5200, t('PIRATES LEAVING'));}
         }
-        this.ui.pushEvent(t('{commodity} jettisoned ({units} units).', { commodity: t(COMMODITIES[commodityId].name), units: take }), 'info', 5200);
+        this.ui.pushEvent(t('{commodity} jettisoned ({units} units).', { commodity: t(COMMODITIES[commodityId].name), units: take }), 'info', 5200, t('CARGO JETTISONED'));
         this.audio.play('ui', 0.6);
         this.persistSave();
         return true;
@@ -12152,12 +12151,12 @@ export class GameSession {
             this.save.player.credits += payment;
             recordSortieCredit(this.save, payment, 'bounties');
             this.save.player.reputation.concord = clamp(this.save.player.reputation.concord + 1, -100, 100);
-            this.ui.pushEvent(t('Pilot captured alive. You collected a bounty of {credits} (+20%).', { credits: formatCredits(payment) }), 'success', 4200, t('Bounty collected'));
+            this.ui.pushEvent(t('Pilot captured alive. You collected a bounty of {credits} (+20%).', { credits: formatCredits(payment) }), 'success', 4200, t('BOUNTY PAID'));
         }
         if (ship.missionId) {
             const result = completeBountyMission(this.save, ship.missionId);
             if (result.ok)
-                this.ui.pushEvent(result.message, 'success', 6500, t('Contract complete'));
+                this.ui.pushEvent(result.message, 'success', 6500, t('WARRANT CLEARED'));
         }
         const surrenderedTo = this.save.world.surrenderedTo ?? (this.save.world.surrenderedTo = {});
         surrenderedTo[ship.recognitionName ?? ship.name] = 'captured';
@@ -12250,23 +12249,23 @@ export class GameSession {
                 recordSortieCredit(this.save, payment, 'bounties');
                 this.save.player.reputation.concord = clamp(this.save.player.reputation.concord + 1, -100, 100);
                 if (payment > 0)
-                    this.ui.pushEvent(t('Hostile destroyed. You collected a bounty of {credits}.', { credits: formatCredits(payment) }), 'success', 4200, t('Bounty collected'));
+                    this.ui.pushEvent(t('Hostile destroyed. You collected a bounty of {credits}.', { credits: formatCredits(payment) }), 'success', 4200, t('BOUNTY PAID'));
             }
             else if (!ship.captured && !ship.arenaFriendlyObjective) {
                 const identified = ship.playerCrimeIdentified || this.crimeIdentified(ship, position);
                 if (identified) {
                     this.save.player.reputation[ship.faction] = clamp(this.save.player.reputation[ship.faction] - 18, -100, 100);
-                    this.ui.pushEvent(t('Civilian loss identified. {faction} standing severely reduced.', { faction: t(FACTION_LABEL(ship.faction)) }), 'danger', 5200);
+                    this.ui.pushEvent(t('Civilian loss identified. {faction} standing severely reduced.', { faction: t(FACTION_LABEL(ship.faction)) }), 'danger', 5200, t('CIVILIAN LOST'));
                 }
                 else {
                     this.raiseLocalSecurityAlert(150);
-                    this.ui.pushEvent(t('Unidentified vessel destroyed. Local security alert raised; no identity trace.'), 'warning', 5200);
+                    this.ui.pushEvent(t('Unidentified vessel destroyed. Local security alert raised; no identity trace.'), 'warning', 5200, t('SECURITY ALERT'));
                 }
             }
             if (ship.missionId && !ship.captured) {
                 const result = completeBountyMission(this.save, ship.missionId);
                 if (result.ok)
-                    this.ui.pushEvent(result.message, 'success', 6500, t('Contract complete'));
+                    this.ui.pushEvent(result.message, 'success', 6500, t('WARRANT CLEARED'));
             }
         }
         // A captured hull already paid out on claim — destroying the wreck is
@@ -12303,7 +12302,7 @@ export class GameSession {
 
         const remaining = applied.hull;
         if (disruptWeapons(this.save.player, weapon, this.save.world.time, shieldBeforeHit))
-            this.setOwnMonitorStatus(t('WEAPONS DISRUPTED'), 1000);
+            this.setOwnMonitorStatus(t('WEAPONS DISRUPTED'), 1000, t('GUNS DISRUPTED'));
         if (remaining > 0) {
             this.save.player.hull -= remaining;
             // Fragile-cargo bonuses care about actual structural damage, not a
@@ -12343,7 +12342,7 @@ export class GameSession {
             this.save.player.hull = 0;
             this.deathTimer = 2.1;
             this.renderer.spawnExplosion(this.save.player.position, false, 1.55);
-            this.ui.pushEvent(t('SHIP LOST: {source}. Emergency beacon transmitting.', { source }), 'danger', 6500);
+            this.ui.pushEvent(t('SHIP LOST: {source}. Emergency beacon transmitting.', { source }), 'danger', 6500, t('SHIP LOST'));
             this.audio.play('explosion', 1.6);
             this.audio?.stinger?.('death');
         }
@@ -12407,6 +12406,8 @@ export class GameSession {
             this.persistSave();
             return;
         }
+        const cargoBeforeTow = cargoMass(this.save.player);
+        const missilesLost = launcherMagazineEntries(this.save.player).reduce((sum, rack) => sum + rack.rounds, 0);
         const loss = Math.min(this.save.player.credits, Math.max(500, Math.floor(this.save.player.credits * 0.15)));
         this.save.player.credits -= loss;
         recordSortieCredit(this.save, -loss, 'losses');
@@ -12438,7 +12439,12 @@ export class GameSession {
         this.ui.hideHud();
         recordMarketVisit(this.save.world, dock);
         refreshMissionOffers(this.save);
-        this.ui.showDock(this.save, dock);
+        this.ui.showDock(this.save, dock, { recovery: {
+            fee: loss,
+            cargoLost: cargoBeforeTow - cargoMass(this.save.player),
+            missilesLost,
+            hullPercent: Math.round(100 * this.save.player.hull / stats.hull),
+        } });
         this.ui.showToast(t('Emergency tow complete. Recovery fee: {credits}.', { credits: formatCredits(loss) }), 'danger', 6500);
         finishSortie(this.save, dock, 'loss');
         this.persistSave();
@@ -12599,7 +12605,7 @@ export class GameSession {
             this.addRaidCorvette(lead,escorts,region,rng);
             this.stageHunterGroup(lead, escorts, { forceTrack: true });
             recordSortieEncounter(this.save, 'mission', missionPressure.kind);
-            this.ui.pushSensor(missionPressure.message, 'danger', 5200);
+            this.ui.pushSensor(missionPressure.message, 'danger', 5200, t('TRAFFIC DETECTED'));
             this.audio.play('threat');
             this.nextEncounterAt = this.save.world.time + encounterDelay(region, rng);
             return;
@@ -12650,7 +12656,7 @@ export class GameSession {
                         }
                     if (lead)
                         this.sayPilotLine(lead, t('Nothing worth the wait. Fly on, spacer.'));
-                    this.ui.pushSensor(t('Pirates closing — then breaking off: the beam lit the field but the hold is empty.'), 'info', 4800);
+                    this.ui.pushSensor(t('Pirates closing — then breaking off: the beam lit the field but the hold is empty.'), 'info', 4800, t('PIRATES LEAVING'));
                 }
                 this.threatAcquireTarget();
                 this.audio.play('alert');
@@ -12696,7 +12702,7 @@ export class GameSession {
                     }
                 if (lead)
                     this.sayPilotLine(lead, t('Nothing worth the wait. Fly on, spacer.'));
-                this.ui.pushSensor(t('Pirates closing — then breaking off: nothing worth the risk.'), 'info', 4800);
+                this.ui.pushSensor(t('Pirates closing — then breaking off: nothing worth the risk.'), 'info', 4800, t('PIRATES LEAVING'));
             }
             this.threatAcquireTarget();
             this.audio.play('alert');
@@ -12733,7 +12739,7 @@ export class GameSession {
                 recordSortieEncounter(this.save, 'distress', 'trader-lane');
                 const pirate = this.spawnCareerRaider('pirate', this.encounterPosition(rng, encounterDistances.traderAttacker), region, rng);
                 pirate.targetId = trader.id;
-                this.ui.pushSensor(t('Distress traffic: pirates attacking a civilian vessel.'), 'danger', 5200);
+                this.ui.pushSensor(t('Distress traffic: pirates attacking a civilian vessel.'), 'danger', 5200, t('DISTRESS CALL'));
                 this.audio.play('alert');
             }
             else if (!scheduled) {
@@ -13575,7 +13581,7 @@ export class GameSession {
             if (Math.sqrt(tupleDistanceSq(player.position, location.position)) <= discoveryRadius && !player.discovered.includes(id)) {
                 player.discovered.push(id);
                 if (unresolvedSignal(this.save, location)) continue;
-                this.ui.pushSensor(t('NAV DISCOVERY: {name}', { name: location.name }), 'success', 4600);
+                this.ui.pushSensor(t('NAV DISCOVERY: {name}', { name: location.name }), 'success', 4600, t('NEW LOCATION'));
                 this.audio.play('discovery');
             }
         }
@@ -15303,7 +15309,7 @@ export class GameSession {
             this.audio.setStationMode(false);
             this.ui.hideDock({awaitFlight:true});
             this.ui.showHud();
-            this.ui.pushEvent(t('Cleared for departure from {name}.', { name: location.name }), 'success', 5600, t('Departure cleared'));
+            this.ui.pushEvent(t('Cleared for departure from {name}.', { name: location.name }), 'success', 5600, t('LAUNCH CLEARED'));
             this.updateActiveInstance(true);
             this.updateAssetWarmup(true);
             this.ensureInitialTraffic();
@@ -15325,7 +15331,7 @@ export class GameSession {
         }
         this.changeNavTarget(locationId);
         this.updateAssetWarmup(true);
-        this.ui.pushSensor(t('NAV set: {name}.', { name: signalDetails(this.save, LOCATIONS[locationId])?.name ?? LOCATIONS[locationId].name }), 'info');
+        this.ui.pushSensor(t('NAV set: {name}.', { name: signalDetails(this.save, LOCATIONS[locationId])?.name ?? LOCATIONS[locationId].name }), 'info', undefined, t('NAV SET'));
         this.audio.play('uiTab');
         return true;
     }
@@ -15461,14 +15467,7 @@ export class GameSession {
         return result;
     }
     setMissionNavigation(mission) {
-        const targetId = mission?.kind === 'mining' && mission.claimNodeId
-            ? 'shardbelt'
-            : mission?.kind === 'salvage'
-                ? (mission.targetZone ?? 'mourning-line')
-                : mission?.kind === 'bounty'
-                    ? mission.targetZone
-                    : mission?.destination;
-        return this.setDestination(targetId);
+        return mission && this.setDestination(missionTargetId(this.save, mission));
     }
     setDestination(targetId) {
         const target = LOCATIONS[targetId];
@@ -15651,7 +15650,7 @@ export class GameSession {
         this.audio.setStationMode(false);
         this.ui.hideDock();
         this.ui.showHud();
-        this.ui.pushEvent(t('{course} · FOUR SHIPS · PASS ALL {count} GATES', { course: course.title.toUpperCase(), count: course.gates.length }), 'info', 6200);
+        this.ui.pushEvent(t('{course} · FOUR SHIPS · PASS ALL {count} GATES', { course: course.title.toUpperCase(), count: course.gates.length }), 'info', 6200, t('RACE GRID'));
     }
     repair() {
         if (!this.dockHasService('repair')) {
@@ -16133,10 +16132,8 @@ export class GameSession {
         this.persistSave();
         return true;
     }
-    openMap() {
-        if (this.save.player.dockedAt)
-            return;
-        this.ui.showMap(this.buildNavigationMapModel());
+    openMap(destinationId) {
+        this.ui.showMap(this.buildNavigationMapModel(), destinationId);
     }
     toggleTransponder() {
         if (this.save.player.dockedAt)
@@ -16145,13 +16142,13 @@ export class GameSession {
         this.save.player.transponder = !dark;
         this.ui.pushSensor(dark
             ? t('Identity offline. Cut thrust and avoid weapons or beams to cool your signature.')
-            : t('Identity online. Sensors can resolve your ship at full range.'), dark ? 'warning' : 'success', 4200);
+            : t('Identity online. Sensors can resolve your ship at full range.'), dark ? 'warning' : 'success', 4200, t(dark ? 'IDENTITY OFF' : 'IDENTITY ON'));
         this.audio.play('weaponSwitch', .65);
         this.persistSave();
     }
     saveNow() {
         const ok = this.persistSave();
-        this.ui.showToast(ok ? t('Career state saved locally.') : t('Save failed in this browser context.'), ok ? 'success' : 'danger');
+        this.ui.showToast(ok ? t('Career state saved locally.') : t('Save failed in this browser context.'), ok ? 'success' : 'danger', undefined, t(ok ? 'CAREER SAVED' : 'SAVE FAILED'));
     }
     resumeFlight() {
         this.ui.hidePause();
@@ -16850,6 +16847,7 @@ export class GameSession {
             rackProgress: this.rackProgress??0,
             monitorStatus: tooFast ? t('TOO FAST') : showMonitorStatus ? this.monitorStatus : undefined,
             monitorTone: !tooFast && showMonitorStatus ? this.monitorStatusTone : undefined,
+            ownMonitorSummary: this.ownMonitorSummary,
             ownMonitorStatus: this.save.world.time < this.ownMonitorStatusUntil ? this.ownMonitorStatus : undefined,
             standoff,
             patrolReply: this.patrolReplyActive(),
@@ -16881,6 +16879,27 @@ export class GameSession {
         };
     }
     buildNavigationMapModel() {
+        const activeRace = this.activeRace;
+        const chart = {
+            raceContract: activeRace && !['finished','failed'].includes(activeRace.state) ? {
+                kind: 'race', status: 'active', destination: activeRace.course.zone, deadline: activeRace.deadline,
+            } : undefined,
+            systemId: this.save.player.systemId,
+            systems: Object.values(SYSTEMS).map((system) => ({
+                id: system.id,
+                name: system.name,
+                shortName: system.shortName,
+                visible: true,
+            })),
+            navLocationIds: this.currentNavLocationIds(),
+            plannedSystemId: this.save.world.plannedSystemId,
+            plannedDestinationId: this.save.world.plannedDestinationId,
+            playerPosition: [...this.save.player.position],
+            navTargetId: this.save.player.navTargetId,
+            currentTargetId: this.save.player.currentTargetId,
+            tutorial: this.tutorialSummary(),
+        };
+        if (this.save.player.dockedAt) return { ...chart, contacts: [], autopilotAvailable: true };
         const contacts = [];
         const storm=this.activeInstanceId==='thunderhead-deck';
         const tutorialTarget = this.tutorialFieldTarget();
@@ -17126,20 +17145,7 @@ export class GameSession {
         }
         const nearestThreat = contacts.find((contact) => contact.hostile && contact.distance <= HYPERDRIVE_THREAT_RADIUS);
         return {
-            systemId: this.save.player.systemId,
-            systems: Object.values(SYSTEMS).map((system) => ({
-                id: system.id,
-                name: system.name,
-                shortName: system.shortName,
-                visible: true,
-            })),
-            navLocationIds: this.currentNavLocationIds(),
-            plannedSystemId: this.save.world.plannedSystemId,
-            plannedDestinationId: this.save.world.plannedDestinationId,
-            playerPosition: [...this.save.player.position],
-            navTargetId: this.save.player.navTargetId,
-            currentTargetId: this.save.player.currentTargetId,
-            tutorial: this.tutorialSummary(),
+            ...chart,
             contacts,
             searchRings,
             autopilotAvailable: !nearestThreat,

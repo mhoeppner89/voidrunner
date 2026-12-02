@@ -88,6 +88,6 @@ export function updateArenaSweep(session, dt) {
         ship.lastResolvedPlayer = [...player.position];
         urgent(session, ship, ship.lastResolvedPlayer);
     }
-    session.ui.pushEvent(t('Range sweep: your position is out.'), 'danger', 3200);
+    session.ui.pushEvent(t('Range sweep: your position is out.'), 'danger', 3200, t('POSITION EXPOSED'));
     session.audio?.play?.('scan');
 }

@@ -1,3 +1,4 @@
+import {t} from './i18n.js';
 import {restoreFighterDrive} from './weaponFlight.js';
 import * as THREE from '../../vendor/three.module.min.js';
 import {combatWreckNode} from './careerLoot.js';
@@ -122,7 +123,7 @@ export const ExplorationMethods={
    if(FREIGHTER_LOGS.every(p=>q.recovered.includes(p.id))){q.finale='available';supply(this);}
    this.ui.showStoryLine?.(text(log.title),text(log.text),'neutral','exploration-log-'+id);
    this.storyLineUntil=Infinity;
-   if(q.finale==='available')this.ui.pushEvent?.(text(['Kestrel Nine geortet · Koordinaten im Logbuch.','Kestrel Nine located · coordinates in the journal.']));
+   if(q.finale==='available')this.ui.pushEvent?.(text(['Kestrel Nine geortet · Koordinaten im Logbuch.','Kestrel Nine located · coordinates in the journal.']), 'info', undefined, t('KESTREL LOCATED'));
   }
   this.persistSave();
  },
