@@ -1,3 +1,10 @@
+## 0.8.2rh — Full screen everywhere
+
+- **Full screen on iPhone.** iPhone Safari cannot hide its toolbar, so the title screen and the full-screen key now show how to add Voidrunner to the Home Screen, where it opens full screen. The game has proper Home Screen icons.
+- **Career files.** The Home Screen app keeps its own saves, so you can save your career to a file in Safari and load it in the app. Options → Display has career save and load on every platform, which also works as a backup.
+- **Full screen on Android.** Phones switch to full screen and landscape on the first tap that starts play (Options → Display can turn it off). Where Chrome offers to install the game, the guide shows an Install key.
+- **Smoother hosting.** A LAN multiplayer host now runs the match on a background thread, so the match keeps its full 60 Hz even when the host's own view stutters. Join accepts a pasted room link as well as an invite code.
+
 ## 0.8.2rg — Know your gear
 
 - **Loot you notice.** A rare, epic or legendary drop gets its own callout, a sound and a radar pulse, so it is never lost in a fight. A full hold now says CARGO FULL when you try to scoop more.
