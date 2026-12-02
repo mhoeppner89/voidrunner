@@ -6629,7 +6629,7 @@ export class GameUI {
     }
     keyboardReference() {
         const bindings = [
-            ['W/S · ↑/↓', 'Pitch'], ['A/D · ←/→', 'Yaw'], ['Q/E', 'Roll'], ['R/F · +/−', 'Throttle'],
+            ['W/S · ↑/↓', 'Pitch'], ['A/D · ←/→', 'Yaw'], ['Q/E', 'Roll'], ['R/F · =/− · Num +/−', 'Throttle'],
             ['Shift', 'Boost / afterburner'], ['Space', 'Primary fire'], ['1–6', 'Select gun group'], ['X', 'Cycle fire group'],
             ['L', 'Cycle launcher'], ['M', 'Missile / mining drones'], ['T / Tab', 'Cycle target'], ['H', 'Nearest hostile'],
             ['V', 'Cycle capital subsystem'], ['Y / Z', 'Cycle wing order'], ['N', 'Cycle navigation destination'],
