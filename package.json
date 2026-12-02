@@ -10,6 +10,7 @@
     "icons:pixelize": "node tools/icons/pixelize.mjs",
     "test:downloads": "node tools/playtest/probes/first-flight-download.mjs",
     "test:render": "node --import ./tests/helpers/offline-imports.mjs --test tests/performance/render-work.test.mjs tests/integration/glb-packed-accessors.test.mjs tests/performance/renderer-resources.test.mjs tests/performance/phone-power.test.mjs",
+    "test:browser:fullscreen": "node tests/browser/fullscreen-install.mjs",
     "test:browser:arena": "node tests/browser/arena-progression.mjs",
     "test:browser:multiplayer": "node tests/browser/multiplayer-links.mjs && node tests/browser/multiplayer-gameplay.mjs",
     "test:browser:multiplayer-bots": "node tests/browser/multiplayer-bots.mjs",

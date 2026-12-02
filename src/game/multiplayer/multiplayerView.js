@@ -188,7 +188,7 @@ function joining(model) {
         title: t('Join multiplayer'),
         body: `<label class="match-field">${literal('Pilot name')}<input data-match-field="name" maxlength="24" autocomplete="nickname" value="${html(model.name)}"></label>
         ${model.roomToken ? `<p>${literal('Open this room while connected to the host’s Wi-Fi.')}</p>`
-        : `<label class="match-field">${literal('Room link or invite code')}<textarea data-match-field="invite" rows="3" spellcheck="false">${html(model.joinCode)}</textarea></label>`}
+        : `<label class="match-field">${literal('Paste the invite or room link.')}<textarea data-match-field="invite" rows="3" spellcheck="false">${html(model.joinCode)}</textarea></label>`}
         ${model.guestReply ? `<div class="match-code-row">${output('reply', 'Reply code', model.guestReply)}</div><p>${literal('Send the reply code to the host to finish joining.')}</p>` : ''}`,
         footer: `${back(t('Back'))}${model.guestReply ? '' : button('join-code', t(model.roomToken ? 'Join room' : 'Connect'), { primary: true, disabled: model.busy })}`,
     };

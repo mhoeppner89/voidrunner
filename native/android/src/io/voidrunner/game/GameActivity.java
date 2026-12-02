@@ -2,6 +2,8 @@ package io.voidrunner.game;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.content.Intent;
+import android.content.ActivityNotFoundException;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
@@ -12,6 +14,8 @@ import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
+import android.webkit.WebChromeClient;
+import android.webkit.ValueCallback;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import org.json.JSONException;
@@ -19,6 +23,8 @@ import org.json.JSONObject;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -29,6 +35,9 @@ public final class GameActivity extends Activity {
     private LanSession lan;
     private JSONObject pendingPermission;
     private boolean asking;
+    private static final int LOAD_CAREER = 2, SAVE_CAREER = 3;
+    private ValueCallback<Uri[]> careerInput;
+    private String careerOutput;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override public void onCreate(Bundle state) {
@@ -44,6 +53,17 @@ public final class GameActivity extends Activity {
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         settings.setMediaPlaybackRequiresUserGesture(false);
         view.setBackgroundColor(0xff070b0d);
+        view.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onShowFileChooser(WebView web, ValueCallback<Uri[]> result, FileChooserParams params) {
+                if (careerInput != null) careerInput.onReceiveValue(null);
+                careerInput = result;
+                Intent open = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                    .setType("application/json");
+                try { startActivityForResult(open, LOAD_CAREER); }
+                catch (ActivityNotFoundException error) { careerInput = null; result.onReceiveValue(null); }
+                return true;
+            }
+        });
         view.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest request) {
                 // The entire game is a single document. Links cannot replace the trusted page.
@@ -111,6 +131,17 @@ public final class GameActivity extends Activity {
     }
 
     public final class Bridge {
+        @JavascriptInterface public void saveCareerFile(String text) {
+            runOnUiThread(() -> {
+                if (view == null || text == null || careerOutput != null) return;
+                careerOutput = text;
+                Intent create = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                    .setType("application/json").putExtra(Intent.EXTRA_TITLE, "voidrunner-career.json");
+                try { startActivityForResult(create, SAVE_CAREER); }
+                catch (ActivityNotFoundException error) { careerOutput = null; careerSaveFailed(); }
+            });
+        }
+
         @JavascriptInterface public void postMessage(String raw) {
             if (raw == null || raw.length() > 2 * WirePeer.MAX_FRAME + 2048) return;
             try {
@@ -147,6 +178,31 @@ public final class GameActivity extends Activity {
         if (command == null || view == null) return;
         if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) lan.command(command);
         else lan.permissionDenied(command);
+    }
+
+    private void careerSaveFailed() {
+        if (view != null) view.evaluateJavascript("window.dispatchEvent(new Event('voidrunner-career-save-error'))", null);
+    }
+
+    @Override protected void onActivityResult(int request, int result, Intent data) {
+        super.onActivityResult(request, result, data);
+        Uri uri = result == RESULT_OK && data != null ? data.getData() : null;
+        if (uri != null && !"content".equals(uri.getScheme())) uri = null;
+        if (request == LOAD_CAREER && careerInput != null) {
+            careerInput.onReceiveValue(uri == null ? null : new Uri[]{uri});
+            careerInput = null;
+        } else if (request == SAVE_CAREER) {
+            String text = careerOutput;
+            careerOutput = null;
+            if (uri == null || text == null) return;
+            final Uri dest = uri;
+            new Thread(() -> {
+                try (OutputStream out = getContentResolver().openOutputStream(dest, "wt")) {
+                    if (out == null) throw new IOException();
+                    out.write(text.getBytes(StandardCharsets.UTF_8));
+                } catch (IOException | SecurityException error) { runOnUiThread(this::careerSaveFailed); }
+            }).start();
+        }
     }
 
     private void fullscreen() {

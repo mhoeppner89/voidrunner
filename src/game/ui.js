@@ -27,6 +27,7 @@ import { equipmentUnlocked, getEffectiveShipStats, dockServiceQuote, repaintCost
 import { AMMO_CAPACITY, WEAPON_ORDER, WEAPONS, TRACKING_LASER, LAUNCHERS, weaponForOutfit, launcherForOutfit, weaponRange, weaponShotDamage, weaponIdForOutfit, launcherMagazineEntries, weaponOwned } from './weapons.js';
 import { TIER_LABELS, TEMPERAMENT_LABELS } from './pilots.js';
 import {equipmentIcon, commodityIcon} from './itemIcons.js';
+import {FullscreenUI, installStripMarkup, careerFileKeys} from './fullscreenUi.js';
 import {uiIcon} from './uiIcons.js';
 import {magazineLabel,equipmentStatChanges} from './equipmentStatPresentation.js';
 import { shipTopDownProfile, shipProfilePath } from './shipTopDownProfile.js';
@@ -1123,10 +1124,12 @@ export class GameUI {
         this.cockpitArtwork = new PaintedCockpit(this.root, {toggleTransponder: () => {
             if (!this.isModalOpen) this.actions?.toggleTransponder?.();
         }});
+        this.fullscreen = new FullscreenUI(this);
         this.bindStaticEvents();
         bindEquipmentInventory(this);
         this.syncFullscreenButton();
         document.addEventListener('fullscreenchange', this.syncFullscreenButton);
+        document.addEventListener('webkitfullscreenchange', this.syncFullscreenButton);
         // React instantly to a physical rotation (phones/tablets) so the forced
         // landscape overlay clears the moment the device is flipped.
         if (typeof matchMedia === 'function') {
@@ -1494,7 +1497,7 @@ export class GameUI {
           </div>
           <div class="hud-corner-buttons">
             <button class="pause-button" data-ui-command="pause" aria-label="${t('Pause')}">Ⅱ</button>
-            <button class="fullscreen-button" data-ui-command="toggle-fullscreen" aria-label="${t('Toggle fullscreen')}">⛶</button>
+            <button data-fullscreen-control class="fullscreen-button" data-ui-command="toggle-fullscreen" aria-label="${t('Toggle fullscreen')}">⛶</button>
           </div>
         </section>
 
@@ -1505,7 +1508,7 @@ export class GameUI {
             <div class="title-utilities" role="group">
               <span class="title-version">v${GAME_VERSION}</span>
               <button class="title-lang-button" data-ui-command="toggle-language" aria-label="${t('Switch language')}" title="${getLanguage() === 'de' ? 'English' : 'Deutsch'}">${getLanguage() === 'de' ? '🇬🇧' : '🇩🇪'}</button>
-              <button class="title-fullscreen-button" data-ui-command="toggle-fullscreen" aria-label="${t('Toggle fullscreen')}">⛶</button>
+              <button data-fullscreen-control class="title-fullscreen-button" data-ui-command="toggle-fullscreen" aria-label="${t('Toggle fullscreen')}">⛶</button>
             </div>
             <h1>VOID<br><b>RUNNER</b></h1>
             <p>${t('Make your name.')}</p>
@@ -1513,15 +1516,19 @@ export class GameUI {
             <div class="title-actions">
               <button class="primary" data-ui-command="resume">${t('RESUME FLIGHT')}</button>
               <button data-ui-command="new">${t('NEW CAREER')}</button>
+              <button hidden data-ui-command="load-career">${t('LOAD CAREER FILE')}</button>
               <button data-ui-command="arena">${t('Arena')}</button>
               <button data-ui-command="multiplayer">${t('Multiplayer')}</button>
               <button data-ui-command="options">${t('OPTIONS')}</button>
             </div>
 
+            ${installStripMarkup()}
           </div>
           <div class="copyright-note">${t('LOCAL AUTOSAVE · TOUCH / PAD / KEYBOARD')}</div>
         </section>
 
+        <dialog id="display-dialog" aria-labelledby="display-heading"></dialog>
+        <input id="career-file" type="file" accept=".json,application/json" hidden>
         <section id="new-career-panel" class="new-career-panel is-hidden" role="alertdialog" aria-modal="true" aria-labelledby="new-career-heading" aria-describedby="new-career-description">
           <div class="new-career-card">
             <h2 id="new-career-heading">${t('Play the tutorial?')}</h2>
@@ -1548,7 +1555,7 @@ export class GameUI {
           <div class="rotate-phone" aria-hidden="true"></div>
           <strong>${t('FLIP TO LANDSCAPE')}</strong>
           <span>${t('Voidrunner is built for horizontal play.')}<br>${t('Rotate your device — or widen the window — to continue.')}</span>
-          <button type="button" data-ui-command="fullscreen">${t('GO FULLSCREEN')}</button>
+          <button type="button" data-fullscreen-control data-ui-command="fullscreen">${t('GO FULLSCREEN')}</button>
         </div>
         <div id="loading-screen" class="loading-screen is-hidden" role="status" aria-live="polite" aria-busy="true">
           <div class="loading-panel">
@@ -1948,6 +1955,8 @@ export class GameUI {
         if (action === 'talk-rin') this.openTutorialDecision();
     }
     handleCommand(command, element) {
+        if (['resume', 'new', 'arena', 'multiplayer', 'observer-start'].includes(command))
+            this.actions?.fullscreenOnStart?.();
         switch (command) {
             case 'story':
                 this.showStory(); break;
@@ -1973,6 +1982,13 @@ export class GameUI {
             case 'outfit-stage':
                 this.setOutfittingStage(element?.dataset.outfitStage);
                 break;
+            case 'install-help': this.fullscreen.help(); break;
+            case 'dismiss-install': this.fullscreen.dismiss(); break;
+            case 'install-app': void this.fullscreen.install(); break;
+            case 'close-display-dialog': this.fullscreen.dialog.close(); break;
+            case 'export-career': void this.fullscreen.exportFile(); break;
+            case 'load-career': this.fullscreen.input.click(); break;
+            case 'confirm-import': this.fullscreen.confirmImport(); break;
             case 'fullscreen':
                 this.actions?.requestFullscreen();
                 break;
@@ -2332,6 +2348,7 @@ export class GameUI {
         this.adventureQueue = [];
         this.save = save;
         this.hasCareerSave = Boolean(hasSave);
+        this.fullscreen?.sync();
         this.concourseGeneration=(this.concourseGeneration??0)+1;
         this.concourseShip?.dispose();this.concourseShip=undefined;
         this.concourseArrivalPending=false;
@@ -6765,7 +6782,7 @@ export class GameUI {
         <div class="settings-content">
         <div class="settings-pane" id="settings-flight-pane" data-settings-pane="flight" role="tabpanel" aria-labelledby="settings-flight-tab" ${selected==='flight'?'':'hidden'}><div class="pause-grid"><section><label><span>${t('Flight assist')}</span><input type="checkbox" data-setting="flightAssist" ${settings.flightAssist ? 'checked' : ''}></label><label><span>${t('Aim assistance')}</span><input type="checkbox" data-setting="aimAssist" ${settings.aimAssist ? 'checked' : ''}></label><label><span>${t('Easy mode · 50% damage taken')}</span><input type="checkbox" data-setting="easyMode" ${settings.easyMode ? 'checked' : ''}></label></section></div></div>
         <div class="settings-pane" id="settings-audio-pane" data-settings-pane="audio" role="tabpanel" aria-labelledby="settings-audio-tab" ${selected==='audio'?'':'hidden'}><div class="pause-grid"><section><label><span>${t('Music')}</span><input type="range" min="0" max="1" step="0.05" value="${settings.music}" data-setting="music"></label><label><span>${t('Effects')}</span><input type="range" min="0" max="1" step="0.05" value="${settings.effects}" data-setting="effects"></label></section></div></div>
-        <div class="settings-pane" id="settings-display-pane" data-settings-pane="display" role="tabpanel" aria-labelledby="settings-display-tab" ${selected==='display'?'':'hidden'}><div class="pause-grid"><section><label><span>${t('Power use')}</span><select data-setting="powerMode"><option value="auto" ${!settings.powerMode || settings.powerMode === 'auto' ? 'selected' : ''}>${t('Automatic')}</option><option value="battery" ${settings.powerMode === 'battery' ? 'selected' : ''}>${t('Battery saving · 30 FPS')}</option><option value="performance" ${settings.powerMode === 'performance' ? 'selected' : ''}>${t('Smoother motion · 60 FPS')}</option></select></label><label><span>${t('Reduced damage effects')}</span><input type="checkbox" data-setting="reducedDamageEffects" ${settings.reducedDamageEffects ? 'checked' : ''}></label><label><span>${t('Fullscreen')}</span><button type="button" class="fullscreen-switch" data-ui-command="toggle-fullscreen" role="switch" aria-label="${t('Toggle fullscreen')}" aria-checked="false">⛶</button></label></section><section><label><span>${t('Language')}</span><select data-setting="language"><option value="de" ${settings.language !== 'en' ? 'selected' : ''}>Deutsch</option><option value="en" ${settings.language === 'en' ? 'selected' : ''}>English</option></select></label></section></div></div>
+        <div class="settings-pane" id="settings-display-pane" data-settings-pane="display" role="tabpanel" aria-labelledby="settings-display-tab" ${selected==='display'?'':'hidden'}><div class="pause-grid"><section><label><span>${t('Power use')}</span><select data-setting="powerMode"><option value="auto" ${!settings.powerMode || settings.powerMode === 'auto' ? 'selected' : ''}>${t('Automatic')}</option><option value="battery" ${settings.powerMode === 'battery' ? 'selected' : ''}>${t('Battery saving · 30 FPS')}</option><option value="performance" ${settings.powerMode === 'performance' ? 'selected' : ''}>${t('Smoother motion · 60 FPS')}</option></select></label><label><span>${t('Reduced damage effects')}</span><input type="checkbox" data-setting="reducedDamageEffects" ${settings.reducedDamageEffects ? 'checked' : ''}></label><label data-fullscreen-control><span>${t('Fullscreen')}</span><button type="button" class="fullscreen-switch" data-ui-command="toggle-fullscreen" role="switch" aria-label="${t('Toggle fullscreen')}" aria-checked="false">⛶</button></label><label data-fullscreen-auto><span>${t('Full screen on start')}</span><input type="checkbox" data-setting="fullscreenOnStart" ${settings.fullscreenOnStart ? 'checked' : ''}></label></section><section><label><span>${t('Language')}</span><select data-setting="language"><option value="de" ${settings.language !== 'en' ? 'selected' : ''}>Deutsch</option><option value="en" ${settings.language === 'en' ? 'selected' : ''}>English</option></select></label><div class="career-file-keys">${careerFileKeys()}</div></section></div></div>
         <div class="settings-pane" id="settings-controls-pane" data-settings-pane="controls" role="tabpanel" aria-labelledby="settings-controls-tab" ${selected==='controls'?'':'hidden'}><div class="pause-grid"><section><label><span>${t('Haptics')}</span><input type="checkbox" data-setting="vibration" ${settings.vibration ? 'checked' : ''}></label><label><span>${t('Touch scale')}</span><input type="range" min="0.8" max="1.3" step="0.05" value="${settings.touchScale}" data-setting="touchScale"></label><label><span>${t('Invert pitch')}</span><input type="checkbox" data-setting="tiltInvertPitch" ${settings.tiltInvertPitch ? 'checked' : ''}></label><label><span>${t('Invert yaw')}</span><input type="checkbox" data-setting="tiltInvertYaw" ${settings.tiltInvertYaw ? 'checked' : ''}></label><p class="settings-help">${t('Inversion applies to the joystick, keyboard and controller.')}</p></section><section class="controller-settings"><h3>${t('Controller')}</h3><p class="settings-help" data-controller-status aria-live="polite">${t('Connect a controller and press a button.')}</p><button type="button" data-ui-command="test-vibration">${t('Test vibration')}</button><p class="settings-help" data-vibration-status aria-live="polite"></p><label><span>${t('Stick deadzone')}</span><input type="range" min="0.05" max="0.35" step="0.01" value="${settings.controllerDeadzone ?? 0.13}" data-setting="controllerDeadzone"></label><label><span>${t('Stick sensitivity')}</span><input type="range" min="0.5" max="1.8" step="0.05" value="${settings.controllerSensitivity ?? 1}" data-setting="controllerSensitivity"></label><p class="settings-help">${t('Menus: left stick navigate · {confirm} confirm · {back} back · {next} next control · right stick scroll.',{confirm:this.controllerButtonLabel((settings.controllerBindings??defaultControllerBindings()).menus.confirm),back:this.controllerButtonLabel((settings.controllerBindings??defaultControllerBindings()).menus.back),next:this.controllerButtonLabel((settings.controllerBindings??defaultControllerBindings()).menus.nextControl)})}</p></section></div><details class="ui-details controller-binding-editor"><summary>${t('Button assignments')}</summary><div data-controller-bindings>${this.controllerBindingMarkup(settings)}</div></details><section class="controls-reference"><details class="ui-details"><summary>${t('KEYBOARD / CONTROLLER')}</summary>${this.keyboardReference()}<p>${t('Controller: left stick steer · right stick roll / throttle. See Button assignments for your current buttons.')}</p></details></section></div>
         </div>`;
     }
@@ -7168,6 +7185,7 @@ export class GameUI {
     // switch, and the options/pause switch — mirrors the live fullscreen state
     // (icon flips between enter ⛶ and exit ⤡, active state glows gold).
     syncFullscreenButton = () => {
+        this.fullscreen?.sync();
         // Standard plus the webkit-prefixed element (older Safari/Edge), so the
         // switch mirrors fullscreen state on every engine.
         const full = Boolean(document.fullscreenElement ?? document.webkitFullscreenElement);
@@ -7175,6 +7193,13 @@ export class GameUI {
         this.root.querySelectorAll('.fullscreen-button, .title-fullscreen-button, .fullscreen-switch').forEach((button) => {
             button.textContent = icon;
             button.classList.toggle('is-fullscreen', full);
+            if (this.fullscreen?.mode.iosBrowser) {
+                button.setAttribute('aria-label', t('PLAY FULL SCREEN'));
+                button.setAttribute('aria-haspopup', 'dialog');
+                button.removeAttribute('role');
+                button.removeAttribute('aria-checked');
+                return;
+            }
             if (button.getAttribute('role') === 'switch')
                 button.setAttribute('aria-checked', String(full));
             else
@@ -7182,7 +7207,7 @@ export class GameUI {
         });
     };
     get isModalOpen() {
-        if (this.newCareerConfirm || this.storyOpen) return true;
+        if (this.fullscreen?.dialog.open || this.newCareerConfirm || this.storyOpen) return true;
         // The forced-landscape overlay is a modal too: while it blocks play the
         // sim must freeze (the frame loop drops the accumulator for any open
         // modal), so a pilot can't drift into a wall or a pirate's guns while

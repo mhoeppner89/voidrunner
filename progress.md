@@ -2534,3 +2534,10 @@ RPG clarity release stream
 - Career equipment details use the Arena fitting calculation and show the gun energy budget. Both inventory sorts are available in English and German. The shipyard compares reactor output and energy capacity.
 - The Journal and the docked guild board show all four factions, their relation and hull gates, and all five guild ranks with the next promotion.
 - All 2,063 automated tests and 82 render checks passed. The isolated drop and rare pickup cues measured −31.1 and −23.2 LUFS. The desktop and landscape phone review images are in output/qol-c/index.html, including both small shipyard viewports.
+
+
+Full screen and career transfer
+- Added platform-aware title and cockpit controls, the Home Screen guide and a confirmed career file restore. Storage keys include the controller bindings in settings, language, Arena slots and migration backups.
+- Installed icons are generated from the existing favicon. The standalone title offers Load Career File on a fresh install.
+- Verified the two-column guide down to 568×320 and the standalone cockpit at 667×375, 812×375 and 896×414. Moved the lower missile controls inside the standalone safe area.
+- All 2,069 automated tests, five fullscreen browser profiles, 90 menu screens, 48 story conversations and three offline startup profiles passed. Screenshots are in `output/fullscreen/`. On real iPhones, check Safari’s Share and Home Screen flow, separate storage, the native Files picker and thumb reach in both landscape orientations.

@@ -4,6 +4,9 @@
 const icon = (d, size = 20) => `<svg class="ui-icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" shape-rendering="crispEdges" aria-hidden="true" focusable="false">${d}</svg>`;
 
 const PATHS = Object.freeze({
+    share: '<path d="M5 10v11h14V10M12 15V3m-4 4 4-4 4 4"/>',
+    addHome: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 7v10M7 12h10"/>',
+    home: '<path d="m3 11 9-8 9 8M6 9v12h12V9M10 21v-7h4v7"/>',
     back: '<path d="M15 5l-7 7 7 7"/>',
     trade: '<path d="M3 8l9-4 9 4v9l-9 4-9-4z"/><path d="M3 8l9 4 9-4M12 12v9"/>',
     equipment: '<path d="M3 10h12l6 2-6 2H3z"/><path d="M7 14v5h4v-5M7 10V7h3v3"/>',
