@@ -44,6 +44,7 @@ const WING_OFFSETS = Array.from({length: 8}, (_, i) => [
     EDGE_HALF_WIDTH * Math.cos(i * Math.PI / 4), EDGE_HALF_WIDTH * Math.sin(i * Math.PI / 4)
 ]);
 const MAX_EXPANSIONS = 2500;
+const NODES_PER_BATCH = 16, EDGE_NODES_PER_BATCH = 4;
 // The 13 forward lattice neighbours (the other 13 are their reverses).
 const HALF_NEIGHBOURS = (() => {
     const list = [];
@@ -108,9 +109,14 @@ export function requestFieldRoadmap(session, center, recenter = false) {
     }
     const spacing = SPACING[instanceId] ?? DEFAULT_SPACING, n = Math.floor(RADIUS * 2 / spacing) + 1;
     const snap = (v) => Math.round(v / spacing) * spacing;
+    const portals = portalPoints(instanceId);
+    // The full-speed schedule includes one portal-node batch, then one link
+    // batch per portal point (an empty chain still takes one iteration).
+    const portalLinks = portals.reduce((count, chain) => count + Math.max(1, chain.length), 0);
     session.fieldRoadmap = {
         instanceId, spacing, n, center: [snap(center[0]), snap(center[1]), snap(center[2])],
-        phase: 'nodes', cursor: 0, portals: portalPoints(instanceId), portalCursor: 0,
+        phase: 'nodes', cursor: 0, portals, portalCursor: 0,
+        nominalBatchesLeft: Math.ceil(n ** 3 / NODES_PER_BATCH) + 1 + Math.ceil(n ** 3 / EDGE_NODES_PER_BATCH) + Math.max(1, portalLinks),
         lattice: new Int32Array(n * n * n).fill(-1), positions: [], edgeA: [], edgeB: [],
         meshFallback: instanceId === 'mourning-line', obstacles: session.activeFieldObstacles(instanceId).filter(o=>!o.cover),
         ready: false, buildMs: 0,
@@ -123,6 +129,7 @@ export function advanceFieldRoadmap(session, budgetMs = 4, maxBatches = Infinity
     const map = session.fieldRoadmap;
     if (!map || map.ready) return map;
     if (map.instanceId !== session.activeInstanceId) { session.fieldRoadmap = undefined; return undefined; }
+    if (Number.isFinite(maxBatches) && budgetMs > 0) map.nominalBatchesLeft = Math.max(0, map.nominalBatchesLeft - maxBatches);
     // The cached graph outlives drifting wreck cover: build it against the
     // field alone. Live route checks (entry legs, string-pulling) still see cover.
     session.ignoreCover = true;
@@ -158,7 +165,7 @@ function buildFieldRoadmap(session, map, budgetMs, maxBatches) {
     build: for (let batch = 0; batch < maxBatches && !timeUp(); batch++) {
         if (map.phase === 'nodes') {
             const total = n * n * n;
-            for (let step = 0; step < 16 && map.cursor < total; step += 1, map.cursor += 1) {
+            for (let step = 0; step < NODES_PER_BATCH && map.cursor < total; step += 1, map.cursor += 1) {
                 if (timeUp()) break build;
                 const i = map.cursor, ix = i % n, iy = Math.floor(i / n) % n, iz = Math.floor(i / (n * n));
                 scratch.a.set(map.center[0] + (ix - half) * spacing, map.center[1] + (iy - half) * spacing, map.center[2] + (iz - half) * spacing);
@@ -182,7 +189,7 @@ function buildFieldRoadmap(session, map, budgetMs, maxBatches) {
         }
         else if (map.phase === 'edges') {
             const total = n * n * n;
-            for (let step = 0; step < 4 && map.cursor < total; step += 1, map.cursor += 1) {
+            for (let step = 0; step < EDGE_NODES_PER_BATCH && map.cursor < total; step += 1, map.cursor += 1) {
                 if (timeUp()) break build;
                 const i = map.cursor, a = map.lattice[i];
                 if (a < 0) continue;

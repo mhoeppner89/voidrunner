@@ -108,13 +108,18 @@ test('opponents inside one field lattice keep the same roadmap while it builds',
 
 test('a timed roadmap can pause inside a portal chain and its lattice links without changing the graph',t=>{
  const s={activeInstanceId:'shardbelt',activeFieldObstacles:()=>[],entryPositionClear:()=>true,lineBlocked:()=>false};
- requestFieldRoadmap(s,LOCATIONS.shardbelt.position);
- const reference=advanceFieldRoadmap(s,Infinity);
+ const reference=requestFieldRoadmap(s,LOCATIONS.shardbelt.position);
+ let fullSpeedSteps=0;
+ while(!reference.ready){
+  advanceFieldRoadmap(s,Infinity,16);fullSpeedSteps++;
+  assert.equal(reference.nominalBatchesLeft===0,reference.ready);
+ }
  const map=requestFieldRoadmap(s,reference.center,true);
  let clock=0,partialChain=false,partialLinks=false;
  t.mock.method(performance,'now',()=>clock+=.25);
  for(let i=0;i<4000&&!map.ready;i++){
   advanceFieldRoadmap(s,4,16);
+  assert.equal(map.nominalBatchesLeft===0,i+1>=fullSpeedSteps);
   if(map.phase==='portals'&&map.portalNodes[map.cursor]?.length>0)partialChain=true;
   if(map.portalLayer!==undefined)partialLinks=true;
  }

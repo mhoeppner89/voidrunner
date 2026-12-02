@@ -353,7 +353,9 @@ export function planTerrainFlank(session, ship, plan, team, target, now) {
     // The bait must actually have contact. A stale lock behind rock does not count.
     if (!team.members.includes(ship) || !maintainsPressure(session, team.leader, ship.targetId, target)) return;
     const map = requestFieldRoadmap(session, ship.position);
-    if (!map?.ready) return;
+    // A checked direct flank can depart on its usual tick even when the
+    // time budget delayed the graph. A routed flank still needs the graph.
+    if (!map?.ready && map?.nominalBatchesLeft !== 0) return;
     pressureAxis.fromArray(team.leader.position).sub(target).normalize();
     const start = plan.position, range = Math.min(ship.fireRange, 500);
     if (start.distanceTo(target) > range * 1.5) return;
