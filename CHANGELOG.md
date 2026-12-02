@@ -1,3 +1,9 @@
+## 0.8.2rg — Know your gear
+
+- **Loot you notice.** A rare, epic or legendary drop gets its own callout, a sound and a radar pulse, so it is never lost in a fight. A full hold now says CARGO FULL when you try to scoop more.
+- **See what a part does to your ship.** Dealers and the fitting screen show the same "Ship after" totals used in Arena Run: firepower, sustained fire, shields, speed and the reactor budget, old → new. Equipment lists sort by rating or price, and the shipyard shows each hull's reactor and energy.
+- **Standings at a glance.** Faction standing bars run from hostile to friendly around a centre line, with the gates that open or close work marked, and guild desks show your next rank. They sit after the contracts and desks, so the actionable items come first.
+
 ## 0.8.2rf — Find your way
 
 - **Contracts on the map.** The system and galaxy charts mark every active contract destination with a gold pip, badge sectors that hold objectives, and draw the plotted route with its jump count.
