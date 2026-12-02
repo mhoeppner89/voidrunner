@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three.module.min.js';
 import {interceptTime} from './combatTactics.js';
 import {npcForwardCone,npcGunneryProfile} from './npcGunnery.js';
 import {WEAPONS,weaponRange} from './weapons.js';

@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three.module.min.js';
 import { FRIGATE_MOUNTS } from './frigateMounts.js';
 import { CRUISER_MOUNTS } from './cruiserModelData.js';
 import { TRAFFIC_HULLS } from './corvetteMounts.js';

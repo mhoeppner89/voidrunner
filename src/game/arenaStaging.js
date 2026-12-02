@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three.module.min.js';
 import { LOCATIONS, DEFAULT_NAV_LOCATION_BY_SYSTEM, sunPositionForSystem } from './data.js';
 import { SHARDBELT_PASSAGES } from './asteroidRoutes.js';
 import { GRAVEYARD_MODEL_WRECKS } from './graveyardLayout.js';

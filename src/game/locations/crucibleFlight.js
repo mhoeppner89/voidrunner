@@ -1,4 +1,4 @@
-import * as T from 'three';
+import * as T from '../../../vendor/three.module.min.js';
 import {SHIP_COLLIDERS,shipVsBox} from '../shipCollision.js';
 import {SHIPS} from '../data.js';
 import {playerShipVariant} from '../voxelModels.js';

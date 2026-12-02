@@ -1,4 +1,4 @@
-import {CanvasTexture,SRGBColorSpace,TextureLoader} from 'three';
+import {CanvasTexture,SRGBColorSpace,TextureLoader} from '../../../vendor/three.module.min.js';
 
 // WebGL texture storage has fixed dimensions. Swap the small offline primer
 // for a separate texture when the full-size image has decoded.

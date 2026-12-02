@@ -611,20 +611,7 @@ if ('serviceWorker' in navigator && !window.VoidrunnerNative && isProductionBuil
 }
 window.__VOID_PRIVATEER__ = {
     ...(devPreviewParams.get('multiplayer-test') === '1' ? {
-        stageMultiplayerDuel: () => {
-            const world = multiplayer?.world;
-            const actors = world?.actors();
-            if (actors?.length !== 2 || world.site.instanceId) return false;
-            const { x, y, z } = world.center;
-            for (const [index, actor] of actors.entries()) {
-                actor.position.splice(0, 3, x, y, z + (index === 0 ? 55 : -55));
-                actor.rotation.splice(0, 4, 0, index, 0, 1 - index);
-                actor.velocity.fill(0);
-                actor.angularVelocity.fill(0);
-                actor.throttle = 0;
-            }
-            return true;
-        },
+        stageMultiplayerDuel: () => multiplayer?.stageTestDuel() ?? false,
     } : {}),
     newGame: () => beginSession('new'),
     resume: () => beginSession('resume'),
@@ -841,7 +828,7 @@ window.advanceTime = (milliseconds) => {
         return;
     if (session.arena?.multiplayer) {
         if (devPreviewParams.get('multiplayer-test') === '1' && multiplayer.live)
-            multiplayer.world?.advance(Number(milliseconds) / 1000);
+            multiplayer.authority?.send({type:'test-advance', seconds:Number(milliseconds) / 1000});
         return;
     }
     const steps = Math.max(1, Math.min(600, Math.round(Number(milliseconds) / (1000 / 60))));

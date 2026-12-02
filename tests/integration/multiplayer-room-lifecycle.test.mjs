@@ -2,16 +2,22 @@ import assert from 'node:assert/strict';
 import { startWithConfirmedLoadouts } from '../helpers/multiplayer.mjs';
 import test from 'node:test';
 import { createMultiplayerMatch } from '../../src/game/multiplayer/matchRules.js';
+import { MatchHost } from '../../src/game/multiplayer/matchHost.js';
 import { Multiplayer } from '../../src/game/multiplayer/multiplayer.js';
 
 function host(ids) {
     const match = createMultiplayerMatch({ hostId: 'host' });
     for (const id of ids) assert.ok(match.addPlayer(id, id).ok);
-    return Object.assign(Object.create(Multiplayer.prototype), {
+    const room = Object.assign(Object.create(Multiplayer.prototype), {
         host: true, localId: 'host', match, screen: 'lobby', state: match.snapshot(),
         link: { peerIds: [...ids], send() {}, broadcast() {} },
         render() {}, view: { panel: { classList: { contains: () => true } } },
     });
+    const sim = new MatchHost(data => room.hostMessage(data));
+    sim.match = match;
+    room.sim = sim;
+    room.authority = {send:data => sim.receive(data)};
+    return room;
 }
 
 test('disconnecting during a four-pilot roster update keeps the seat open on every remaining screen', () => {
@@ -23,7 +29,7 @@ test('disconnecting during a four-pilot roster update keeps the seat open on eve
             room.disconnected('b', 'Peer left the session.');
         } else lastState.set(id, message.state);
     };
-    room.distributeState();
+    room.sim.publishState();
     for (const state of [room.state, ...lastState.values()])
         assert.deepEqual(state.players.map(p => p.id), ['host', 'a', 'c']);
     room.link.peerIds.push('d');
@@ -49,11 +55,11 @@ test('a round ending while the host loads disposes the late session and keeps th
         await loading;
         assert.deepEqual(stopped, [session]);
         assert.equal(room.screen, 'ended');
-        assert.equal(room.world, undefined);
-        assert.equal(room.clock, undefined);
+        assert.equal(room.sim.world, undefined);
+        assert.equal(room.sim.clock, undefined);
         assert.equal(room.loadTimeout, undefined);
     } finally {
-        room.stopClock();
+        room.sim.stop();
     }
 });
 
@@ -62,20 +68,20 @@ test('a slow peer leaving on the opening snapshot does not restart an ended roun
     startWithConfirmedLoadouts(room.match);
     room.state = room.match.snapshot();
     room.screen = 'preparing';
-    room.ready = new Set(['a']);
+    room.sim.ready = new Set(['a']);
     room.flight = { setFitting() {}, updateSnapshot() {} };
-    room.world = { snapshot: () => ({ tick: 0 }), fittingFor: () => ({ life: 1 }) };
+    room.sim.world = { snapshot: () => ({ tick: 0 }), fittingFor: () => ({ life: 1 }) };
     room.link.broadcast = () => {
         room.link.peerIds = [];
         room.disconnected('a', 'The connection could not keep up.');
     };
     try {
-        room.markReady('host');
+        room.sim.receive({type:'ready', id:'host', round:room.match.round});
         assert.equal(room.screen, 'ended');
         assert.equal(room.live, false);
-        assert.equal(room.clock, undefined);
+        assert.equal(room.sim.clock, undefined);
     } finally {
-        room.stopClock();
+        room.sim.stop();
     }
 });
 
@@ -83,28 +89,28 @@ test('a mixed room waits for human peers to load and sends fitting packets only 
     const room = host(['a']);
     assert.ok(room.match.addBot('host', 'brick').ok);
     assert.ok(startWithConfirmedLoadouts(room.match).ok);
-    room.ready = new Set();
-    room.world = {};
+    room.sim.ready = new Set();
+    room.sim.world = {};
     const fits = [], published = [];
-    room.sendFit = id => fits.push(id);
-    room.publishWorld = force => published.push(force);
+    room.sim.fit = id => fits.push(id);
+    room.sim.publishWorld = force => published.push(force);
     try {
-        room.markReady('host');
-        assert.notEqual(room.live, true);
+        room.sim.receive({type:'ready', id:'host', round:room.match.round});
+        assert.notEqual(room.sim.live, true);
         assert.deepEqual(published, []);
-        room.markReady('a');
-        assert.equal(room.live, true);
+        room.sim.receive({type:'ready', id:'a', round:room.match.round});
+        assert.equal(room.sim.live, true);
         assert.deepEqual(fits, ['host', 'a']);
         assert.deepEqual(published, [true]);
     } finally {
-        room.stopClock();
+        room.sim.stop();
     }
 });
 
 test('solo Start guides the host through confirmation and waits if a guest joins during the loadout', async () => {
     const room = host([]);
     assert.ok(room.match.addBot('host', 'brick').ok);
-    room.distributeState();
+    room.sim.publishState();
     room.prepareRound = () => { room.screen = 'preparing'; room.flight = {}; };
     await room.act('start');
     assert.equal(room.screen, 'loadout');

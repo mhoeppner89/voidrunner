@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three.module.min.js';
 
 const clamp = x => Math.max(0, Math.min(1, x));
 const gaussian = x => Math.exp(-x * x);

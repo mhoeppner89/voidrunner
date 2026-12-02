@@ -1,4 +1,4 @@
-import { Quaternion, Vector3 } from 'three';
+import { Quaternion, Vector3 } from '../../../vendor/three.module.min.js';
 import { arenaSite } from '../arenaSites.js';
 import { advanceCoverSearches, interruptFieldTactic } from '../combatTactics.js';
 import { SHIPS } from '../data.js';
@@ -14,9 +14,9 @@ import { createMatchCombat, initPilotCombat, stepMatchCombat } from './matchComb
 import { stepPilotFlight } from './pilotFlight.js';
 import { acceptPilotInput, createPilotInput, takePilotActions } from './pilotInput.js';
 
-export const MATCH_STEP = 1 / 60;
+import { ARENA_LIMIT, MATCH_STEP } from './matchTiming.js';
+export { ARENA_LIMIT, MATCH_STEP };
 export const DEPLOYMENT_TICKS = Math.round(DEPLOYMENT_SECONDS / MATCH_STEP);
-export const ARENA_LIMIT = 1700;
 const FIELD_REACH = Math.max(380, Math.ceil(GRAVEYARD_MODEL_COLLIDER_MAX_RADIUS + 4));
 const FORWARD = new Vector3(0, 0, -1);
 const ENVIRONMENT = Object.freeze({});

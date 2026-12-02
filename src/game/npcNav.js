@@ -17,7 +17,7 @@
 // Allocation-free: all math uses the session's navScratch (lazily created), so
 // Object.create-based headless harnesses work without touching the real
 // constructor.
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three.module.min.js';
 import { clamp } from './random.js';
 import { GRAVEYARD_GEOMETRY_PROFILES } from './worldData.js';
 import { pilotMod } from './pilots.js';

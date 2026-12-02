@@ -1,6 +1,6 @@
 import {CRUCIBLE,main,west,east,galleryBypass} from './locations/crucibleLayout.js';
 import {fieldCover,sightBlocked} from './locations/thunderheadWeather.js';
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three.module.min.js';
 import { LOCATIONS } from './data.js';
 import { SHARDBELT_PASSAGES } from './asteroidRoutes.js';
 import { GRAVEYARD_MODEL_WRECKS } from './graveyardLayout.js';

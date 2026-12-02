@@ -2534,3 +2534,9 @@ RPG clarity release stream
 - Career equipment details use the Arena fitting calculation and show the gun energy budget. Both inventory sorts are available in English and German. The shipyard compares reactor output and energy capacity.
 - The Journal and the docked guild board show all four factions, their relation and hull gates, and all five guild ranks with the next promotion.
 - All 2,063 automated tests and 82 render checks passed. The isolated drop and rare pickup cues measured −31.1 and −23.2 LUFS. The desktop and landscape phone review images are in output/qol-c/index.html, including both small shipyard viewports.
+
+LAN host simulation
+
+- The host runs its match in a dedicated module worker. The cockpit and network peers use the same world snapshots. Worker startup failure uses the same authority on the page.
+- In the packaged, GPU-backed Heart tunnel scene the host sustained 30.0 fps. The p95 host-input-to-draw time changed from 71.5 to 71.6 ms. Cold software rendering fell from 16.7 to 9.1 fps while the simulation improved from 43.1 to 60.3 ticks/s.
+- All 2,066 automated tests passed, including worker/fallback snapshot parity. Browser checks covered mixed WebKit/Chromium play and a fresh worker in an offline, previously flown packaged round. The [measurement report](docs/multiplayer-host-cost.md) includes the probe commands and physical iPhone test procedure.

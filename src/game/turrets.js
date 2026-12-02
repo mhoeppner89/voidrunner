@@ -7,7 +7,7 @@ import {FRIGATE_CLEARANCE} from './frigateMounts.js';
 import {dockConceals} from './locations/drydockLayout.js';
 import { combatTargetEligible, tracksActivePlayer } from './combatTargeting.js';
 import { disruptionFactor } from './weaponDamage.js';
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three.module.min.js';
 import {OUTFIT_ITEMS} from './outfitting.js';
 import {ordnanceEnemy} from './picketField.js';
 import {TURRET_LAYOUTS} from './turretLayouts.js';

@@ -1,5 +1,5 @@
 import {finishStartupWork,runStartupWork} from './startupWork.js';
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three.module.min.js';
 import { generateShardbeltDeposits } from './asteroidFieldLayout.js';
 import {getPaleBergMeshes} from './paleIceGeometry.js';
 import {coreNodes} from './locations/thunderheadLayout.js';
