@@ -18,7 +18,31 @@ for(const [name,engine,device] of [['desktop',chromium,{viewport:{width:1440,hei
   const old=await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().save.player.cargo.food??0);
   await page.locator('.commodity-card[data-commodity-id="food"]').click();await page.locator('[data-trade^="buy:food:"]').first().click();assert.ok(await page.evaluate(old=>(__VOID_PRIVATEER__.getRuntime().save.player.cargo.food??0)>old,old));
   const loaded=await check('with cargo');await page.screenshot({path:`${out}/${name}-cargo.png`});await page.locator('.commodity-card[data-commodity-id="arms"]').click();assert.equal(await page.locator('.trade-ticket-hero h3').textContent(),'Waffen');assert.equal(await page.locator('.trade-ticket-hero h3').evaluate(e=>getComputedStyle(e).color),'rgb(240, 92, 67)');await page.screenshot({path:`${out}/${name}-weapons.png`});
-  const rin=await page.evaluate(async()=>{const {ADVENTURE_DIALOGUES}=await import('/src/game/adventureDialogues.js');return ADVENTURE_DIALOGUES.rin.nodes.legal.text;});assert.match(rin.de,/Waffen sind rot markiert. Ihr Transport ist illegal/);assert.match(rin.en,/Transporting them is illegal/);
+  const rin=await page.evaluate(async()=>{const {ADVENTURE_DIALOGUES}=await import('/src/game/adventureDialogues.js');return ADVENTURE_DIALOGUES.rin.nodes.legal.text;});assert.match(rin.de,/rot markierte Waffenfracht.*Schmuggelware/);assert.match(rin.en,/Weapons cargo marked red.*contraband/);
+  // The actual ticket price and charted route determine which comparison is best.
+  await page.evaluate(() => {
+    const r = __VOID_PRIVATEER__.getRuntime();
+    r.skipTutorial();
+    const world = r.save.world;
+    world.market.helix.food.lastPrice = 35;
+    world.marketIntel = {helix: {food: {price: 99}}};
+    for (const [id, price, seenAt] of [['rook', 33, 50], ['vesper', 58, 10], ['azure', 58, 20],
+      ['meridian-prime', 58, 30], ['haven', 55, 40], ['nacre', 61, 30]]) {
+      world.marketIntel[id] = {food: {price, seenAt}};
+    }
+    r.ui.showDock(r.save, 'helix'); r.ui.openMarketPoint('commodities');
+  });
+  await page.locator('[data-commodity-id="food"]').click();
+  const best = page.locator('.best-known-route [data-mission-course]');
+  assert.equal(await best.getAttribute('data-mission-course'), 'nacre');
+  assert.deepEqual(await page.locator('.route-intelligence li [data-mission-course]').evaluateAll(keys => keys.map(k => k.dataset.missionCourse)),
+    ['nacre', 'azure', 'vesper', 'meridian-prime']);
+  await best.click();
+  const plotted = await page.evaluate(() => {
+    const {player, world} = __VOID_PRIVATEER__.getRuntime().save;
+    return {dock: player.dockedAt, destination: world.plannedDestinationId};
+  });
+  assert.deepEqual(plotted, {dock:'helix', destination:'nacre'});
   assert.deepEqual(errors,[]);report.push({name,initial,loaded,errors});console.log(name,'commodity cards and purchase passed');
  }finally{await browser.close();}
 }

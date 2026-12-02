@@ -5,7 +5,7 @@ import { defaultLoadoutFor, loadoutFor } from './outfitting.js';
 import {careerCombatHull} from './careerDanger.js';
 import {PICKET_LOCKER,picketLocker,picketClaim} from './locations/minefieldSalvage.js';
 import { createMissionOfferRefresher } from './missionOfferRefresh.js';
-import { COMMODITIES, DOCK_LOCATION_IDS, GUILD_RANK_NAMES, LOCATIONS, MISSION_LOCATION_IDS, commodityIds, routeDistanceBetween } from './data.js';
+import { COMMODITIES, DOCK_LOCATION_IDS, GUILD_RANK_NAMES, GUILD_RANK_THRESHOLDS, LOCATIONS, MISSION_LOCATION_IDS, commodityIds, routeDistanceBetween } from './data.js';
 import { crucibleSalvage, generateWreckNodes, miningClaimCandidates, miningClaimName } from './missionWorldData.js';
 import { cargoFree, SYNDICATE_DEN_FAVOR } from './economy.js';
 import { clamp, formatNumber, pick, proceduralCallsign, randomBetween, randomInt, seededRandom } from './random.js';
@@ -173,6 +173,18 @@ const raceCourseForMission = (mission) => {
 // stable mission fields so changing language never leaves old German text on
 // an English board (or vice versa). Authored contracts may supply canonical
 // English keys directly; old saves still fall back to their stored strings.
+export function missionTargetId(save, mission) {
+    if (mission.kind === 'chart')
+        return sitesByRoute.get(mission.routeId)?.find(site => !save.world.scannedNodes.includes(site.id))?.id ?? mission.destination;
+    if (mission.kind === 'mining' && mission.claimNodeId && (mission.mined ?? 0) < mission.quantity)
+        return 'shardbelt';
+    if (mission.kind === 'salvage' && (mission.salvaged ?? 0) < mission.quantity)
+        return mission.targetZone ?? 'mourning-line';
+    if (mission.kind === 'bounty')
+        return mission.targetZone;
+    return mission.destination;
+}
+
 export const missionTitle = (mission) => {
     if (!mission)
         return '';
@@ -694,10 +706,9 @@ const consumeProcurementCargo = (player, commodity, quantity) => {
     return true;
 };
 const updateGuildRank = (player, guild) => {
-    const thresholds = [0, 20, 65, 145];
     const oldRank = player.guildRank[guild];
     let nextRank = oldRank;
-    thresholds.forEach((threshold, index) => {
+    GUILD_RANK_THRESHOLDS.forEach((threshold, index) => {
         if (player.guildRep[guild] >= threshold)
             nextRank = index;
     });

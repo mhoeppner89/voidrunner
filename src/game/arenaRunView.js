@@ -11,7 +11,8 @@ import {PDC_TURRET,TRACKING_LASER,weaponForOutfit,launcherForOutfit} from './wea
 import {equipmentIcon} from './itemIcons.js';
 import {uiIcon} from './uiIcons.js';
 import {DRONE_TYPES} from './droneData.js';
-import {magazineLabel,equipmentStatChanges} from './equipmentStatPresentation.js';
+export {runShipTotals} from './equipmentStatPresentation.js';
+import {magazineLabel,equipmentStatChanges,sustainedDps,previewOutfitting,runShipTotals,renderShipAfter} from './equipmentStatPresentation.js';
 import {renderHullCard} from './hullCardView.js';
 import {HARDPOINT_SPECS,LOADOUT_KEYS,OUTFIT_ITEMS,itemFitsMount,loadoutFor} from './outfitting.js';
 import {getLanguage,t} from './i18n.js';
@@ -20,32 +21,6 @@ const esc=value=>String(value??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;
 const ROMAN=['','I','II','III'];
 const CATEGORY={gun:'Gun',launcher:'Launcher',turret:'Turret',drone:'Drone'};
 const SERVICES=['repair','rearm','resupply'];
-// Sustained damage per second of one mount (bursts, pellets, crit cadence).
-const sustainedDps=w=>{
- if(!w||w.ordnanceId)return undefined;
- const rate=w.burstSize?w.burstSize/((w.shotInterval??w.cooldown)*w.burstSize+(w.burstPause??0)):1/(w.cooldown||1);
- const crit=w.critEvery?1+((w.critMultiplier??2)-1)/w.critEvery:1;
- return (w.damageFlat??w.damage??0)*(w.pellets??1)*rate*crit;
-};
-
-// Whole-ship totals for one fitting state, so a reward can be read by what it
-// does to the ship rather than only by its own card stats.
-const shotsPerSecond=w=>w.burstSize?w.burstSize/((w.shotInterval??w.cooldown)*w.burstSize+(w.burstPause??0)):1/(w.cooldown||1);
-export function runShipTotals(player,outfitting=player.outfitting){
- const ship={...player,outfitting},stats=getEffectiveShipStats(ship),fit=loadoutFor(ship);
- let burst=0,draw=0,turret=0,missile=0;
- for(const id of fit.guns??[]){const w=id&&weaponForOutfit(id);if(!w)continue;burst+=sustainedDps(w)??0;draw+=(w.energyCost??0)*shotsPerSecond(w);}
- for(const id of fit.turrets??[]){const d=id&&OUTFIT_ITEMS[id];if(!d)continue;turret+=sustainedDps(modifiedWeapon(d.turretKind==='pdc'?PDC_TURRET:TRACKING_LASER,d))??0;}
- for(const id of fit.launchers??[]){const w=id&&launcherForOutfit(id);if(w)missile+=(w.damage??0)*(w.volley??1)*(w.capacity??1);}
- const regen=stats.reactorOutput??0;
- return {firepower:burst,sustained:draw>0?burst*Math.min(1,regen/draw):burst,draw,regen,turret,missile,
-  aim:100*stats.assistMultiplier,decoy:stats.decoyChance,shield:stats.shield,hull:stats.hull,recharge:stats.shieldRegeneration??0,energy:stats.energyCapacity,
-  speed:displaySpeed(stats.maxSpeed),turn:stats.angularAcceleration};
-}
-// Rows in reading order: offence, energy, defence, handling.
-const TOTAL_ROWS=[['firepower','Firepower','/s'],['sustained','Sustained fire','/s'],['draw','Weapon draw','/s',true],['turret','Turret fire','/s'],['missile','Missile load',''],
- ['aim','Aim cone','%'],['decoy','Decoy chance','%'],['shield','SHIELD',''],['hull','HULL',''],['recharge','Shield recharge','/s'],['energy','Energy capacity',''],['regen','Energy regeneration','/s'],['speed','Speed',''],['turn','Turning','']];
-
 export function renderArenaRun(ui,save){
  const r=save.arenaRun,p=save.player,stats=getEffectiveShipStats(p),wave=RUN_WAVES[r.wave],fit=loadoutFor(p),spec=HARDPOINT_SPECS[p.shipId];
  const done=r.phase==='won'||r.phase==='lost',pending=!done&&isPendingDecision(save);
@@ -115,8 +90,7 @@ export function renderArenaRun(ui,save){
    return `<span class="run-stats">${tile('Hull',type?.maxHull??0)}${tile('Range',d.droneType==='repair'?200:300,' km')}${d.droneType==='repair'?tile('Repair per second',type?.repairRate??0):tile('Intercepts',t('Missiles'))}</span>`;
   }
   // Systems preview the actual fitted outcome, including trade-offs.
-  const plan=runRewardPlan(save,id),outfitting=JSON.parse(JSON.stringify(p.outfitting)),afterFit=outfitting.loadouts[p.shipId];
-  for(const c of plan?.changes??[]){afterFit[c.key][c.index]=id;if(c.otherKey)afterFit[c.otherKey][c.index]=null;}
+  const plan=runRewardPlan(save,id),outfitting=previewOutfitting(p,plan?.changes??[],id);
   const rows=equipmentStatChanges(stats,getEffectiveShipStats({...p,outfitting}),d),primary=rows.filter(row=>row.primary),tradeoffs=rows.filter(row=>!row.primary);
   const unit=row=>row.unit&&row.unit!=='%'?` ${row.unit.trim()}`:row.unit??'';
   // Every loss from the item this replaces stays visible as a compact chip.
@@ -124,20 +98,8 @@ export function renderArenaRun(ui,save){
   return (primary.length?`<span class="run-stats">${primary.map(row=>tile(row.label,row.after,unit(row),row.after-row.before,row.lowerBetter,row.key)).join('')}</span>`:'')+chips;
  };
 
- // The ship's totals before and after a plan, showing only what changes.
  const totalsNow=runShipTotals(p);
- const shipAfter=(changes,id,heading='Ship after')=>{
-  const outfitting=JSON.parse(JSON.stringify(p.outfitting)),afterFit=outfitting.loadouts[p.shipId];
-  if(!afterFit)return '';
-  for(const c of changes){if(!afterFit[c.key])continue;afterFit[c.key][c.index]=id;if(c.otherKey)afterFit[c.otherKey][c.index]=null;}
-  const after=runShipTotals(p,outfitting);
-  const rows=TOTAL_ROWS.filter(([k])=>Math.abs((after[k]??0)-(totalsNow[k]??0))>.05).slice(0,5);
-  const body=rows.length?rows.map(([k,label,unit,lowerBetter])=>{const before=totalsNow[k]??0,value=after[k]??0,delta=value-before,good=lowerBetter?delta<0:delta>0;
-   return `<span class="run-ship-row" data-total="${k}"><span>${esc(t(label))}</span><b><span class="run-ship-was">${num(before)}<i aria-hidden="true">→</i></span>${num(value)}${unit?`<small>${esc(unit)}</small>`:''}</b><em class="${good?'up':'down'}">${delta>0?'+':'−'}${num(Math.abs(delta))}</em></span>`;}).join(''):`<span class="run-ship-row is-quiet"><span>${esc(t('No change to ship totals'))}</span></span>`;
-  // Energy budget: the one number that decides whether more guns help.
-  const budget=after.draw>0?`<span class="run-ship-budget${after.draw>after.regen?' is-over':''}">${esc(t('Guns draw {draw}/s · reactor {regen}/s',{draw:num(after.draw),regen:num(after.regen)}))}</span>`:'';
-  return `<span class="run-ship-after"><small>${esc(t(heading))}</small><span class="run-ship-rows">${body}</span>${budget}</span>`;
- };
+ const shipAfter=(changes,id,heading)=>renderShipAfter(totalsNow,runShipTotals(p,previewOutfitting(p,changes,id)),{heading});
 
  const leave=key('sx-btn-ghost run-leave',uiIcon('back',18),`data-ui-command="quit-title" aria-label="${esc(t('Save and leave'))}" title="${esc(t('Save and leave'))}"`);
  let body='',footer='',view=done?'result':pending?'hulls':!r.rewardChosen?'rewards':ui.runFitOpen?'fitting':'ready';

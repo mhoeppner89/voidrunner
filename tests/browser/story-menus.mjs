@@ -55,7 +55,9 @@ for(const [name,engine,device]of [['desktop',chromium,{viewport:{width:1440,heig
   await page.evaluate(()=>{const r=__VOID_PRIVATEER__.getRuntime();r.playTutorialBriefing('paul-hide');});await finish('paul-stealth-lesson',/XPDR.*Transponder.*Identität.*Sensoren/s);
   await page.evaluate(()=>{const r=__VOID_PRIVATEER__.getRuntime();r.save.quests.find(q=>q.id==='the-spare-key').stepId='mara-debrief';r.save.player.dockedAt='helix';r.ui.showDock(r.save,'helix');});await bar();await page.locator('[data-person-id="mara-vek"]').click();await finish('mara-open-world',/Sprungtor.*defekt/s);
   await page.evaluate(()=>{const r=__VOID_PRIVATEER__.getRuntime();r.save.player.credits=100000;r.queueTutorialMaraCall();});await finish('mara-cairn-call',/RENNBÜRO.*Cairn Yard/s);
-  await page.evaluate(()=>{const r=__VOID_PRIVATEER__.getRuntime();r.dockAt('cairn',true);});await bar();await page.locator('[data-person-id="rin-vek"]').click();await finish('rin-black-box',/BLACKBOX-SIGNAL.*Scan.*beschieße.*Rekorder/s);
+  await page.evaluate(()=>{const r=__VOID_PRIVATEER__.getRuntime();r.dockAt('cairn',true);});
+  await page.addLocatorHandler(page.locator('.planet-transit-skip:visible, .concourse-landing-skip:visible').first(), skip => skip.click());
+  await bar();await page.locator('[data-person-id="rin-vek"]').click();await finish('rin-black-box',/BLACKBOX-SIGNAL.*Scan.*beschieße.*Rekorder/s);
   await page.locator('[data-person-id="paul"]').click();await page.locator('#adventure-panel [data-ui-command="adventure-choice"]').first().click();assert.equal(await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().save.quests.find(q=>q.id==='the-spare-key').flags.paulInvited),true);
   await page.evaluate(()=>{const r=__VOID_PRIVATEER__.getRuntime();r.save.quests.find(q=>q.id==='the-spare-key').stepId='decode-black-box';r.save.player.dockedAt='helix';r.ui.showDock(r.save,'helix');});await bar();await page.locator('[data-person-id="mara-vek"]').click();await finish('mara-decoding',/Entschlüsselung.*Sprungtor ist wieder offen/s);assert.equal(await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().tutorialSummary().stepId),'complete');
   const desks=[];

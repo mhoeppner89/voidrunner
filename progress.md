@@ -2517,3 +2517,20 @@ Wardline's mine casing, contact horns, tether and pulsing lens now share one ind
 
 Ship visibility. Arena and career now hand retiring hulls to the renderer. Cloud and dust coverage, ship and drone model delivery, and cockpit-proximity changes use continuous transitions. Fixed-step targeting and sensor logic remain in the simulation.
 The visibility probe recorded 4,562 fixed-camera frames, including both transport jumps. Baseline had three uncovered hull changes. The implementation had zero. The fixed fleet benchmark waits for the pilot and all six visible hulls to finish deployment before timing. The measured scene drew 238–245 calls and about 115,000 triangles on both builds.
+
+Fixes and shortcuts (release stream A). Updated Arena drone tabs, comms dismissal, course selection, phone contract and trade layouts, pause actions, speed readouts and the bilingual controls reference. Review captures are under output/qol-a.
+Verification passed with 2,059 automated tests, 82 render tests, and 51 browser profile runs across 18 suites. All 50 system charts kept whole words in English and German at 568×320, 844×390 and 1440×900. The gallery in output/qol-a/index.html pairs the five screens on each device.
+
+Navigation and feedback. The system chart, galaxy chart and contract dossier share the current contract destination. The dock map supports K, the header key and controller navigation. The galaxy chart shows the plotted route and hop count. Docked pilots can set a course before launch.
+
+Sensor reports share the own-ship recorder. Combat warnings retain priority and race progress stays on the race strip. The console notice lane handles title, dock and modal messages. Career recovery records the actual tow fee, cargo and magazine losses, and hull condition on arrival, with a shortcut to repair services.
+
+The navigation-feedback browser check exercises three active contracts, the route across launch, dock controls and notice placement on landscape phones. Its design captures are under output/qol-b. The full automated suite passed 2,060 tests, and the render suite passed 82. The supplemental mining drone-departure assertion and the Crosswind bar-dialogue fixture also fail on the base commit.
+The supplemental discovery review expects 28 scenes, while its menu has 32. Running its distress map check separately confirmed the same destination assertion on the base commit.
+
+RPG clarity release stream
+
+- Career wrecks announce their highest surviving grade from Rare up. The crate pulses on the radar for three seconds. A blocked automatic pickup gives one warning and a soft deny sound per crate every three seconds.
+- Career equipment details use the Arena fitting calculation and show the gun energy budget. Both inventory sorts are available in English and German. The shipyard compares reactor output and energy capacity.
+- The Journal and the docked guild board show all four factions, their relation and hull gates, and all five guild ranks with the next promotion.
+- All 2,063 automated tests and 82 render checks passed. The isolated drop and rare pickup cues measured −31.1 and −23.2 LUFS. The desktop and landscape phone review images are in output/qol-c/index.html, including both small shipyard viewports.

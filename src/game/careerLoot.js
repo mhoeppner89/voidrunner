@@ -5,7 +5,7 @@ import {registerInventoryDefinitions,refreshInventoryProjection} from './equipme
 import {weaponForOutfit} from './weapons.js';
 import {OUTFIT_ITEMS,BASE_OUTFIT_ITEMS,LOADOUT_KEYS} from './outfitting.js';
 import {createEquipmentRecord,rollEquipmentRecord,receiveEquipment,itemSurvivalChance,ownedLegendaries,CARGO_SURVIVAL_CHANCE} from './equipmentInventory.js';
-import {equipmentBaseId,migratePulseRecord,forgetEquipmentDefinition,rarityRank,EQUIPMENT_RARITIES} from './equipmentCatalog.js';
+import {equipmentBaseId,equipmentName,migratePulseRecord,forgetEquipmentDefinition,rarityRank,EQUIPMENT_RARITIES} from './equipmentCatalog.js';
 import {seededRandom} from './random.js';
 import {getEffectiveShipStats} from './shipStats.js';
 import {cargoFree} from './economy.js';
@@ -62,6 +62,17 @@ export function combatWreckNode(wreck){
  for(const entry of wreck.contents)if(entry.item)registerInventoryDefinitions({items:{[entry.item.id]:entry.item}});
  const count=wreck.contents.reduce((n,e)=>n+(e.quantity??1),0);
  return {id:wreck.id,name:wreck.name,position:wreck.position,rotation:[0,0,0],radius:wreck.radius,shape:0,salvage:'scrap',remaining:count,scanned:wreck.scanned??false,combatLoot:true,locked:Boolean(wreck.locked),derelict:wreck.derelict,sensorRange:wreck.sensorRange,lootRarity:highestLootRarity(wreck.contents),systemId:wreck.systemId,instanceId:wreck.instanceId};
+}
+const DROP_LABELS={rare:'RARE DROP',epic:'EPIC DROP',named:'LEGENDARY DROP'};
+export function announceWreckDrop(session,wreck,node){
+ const label=DROP_LABELS[node.lootRarity];
+ if(!label)return;
+ const item=wreck.contents.find(entry=>entry.item?.rarity===node.lootRarity)?.item;
+ const name=equipmentName(OUTFIT_ITEMS[item?.id]);
+ const summary=t(label);
+ session.ui.pushEvent(name?t('{grade} drop · {item}',{grade:t(EQUIPMENT_RARITIES[node.lootRarity].name),item:name}):summary,'success',3600,summary);
+ session.audio?.play('lootDrop');
+ node.lootPulseUntil=session.save.world.time+3;
 }
 export function orphanNpcDrone(session,ship,unit){
  if(unit.orphaned)return;
@@ -161,14 +172,23 @@ export function updateCombatLoot(session,dt=0){
   if(!lootInReach(session,wreck.position,range,true,wreck.id))continue;
   // Bounded work even for imported wrecks with a very large manifest. Cargo
   // stacks transfer in bulk, retaining any remainder when the hold fills.
-  let recovered=false;
+  let recovered=false,blocked=false;
   for(const entry of wreck.contents.slice(0,64)){
    const result=transferWreckEntry(session,wreck,entry.id,true);
    if(result.ok){changed=true;recovered=true;}
+   if(result.code==='Cargo hold is full.'||result.code==='cargo-full'||result.ok&&entry.kind==='cargo'&&entry.quantity>0)blocked=true;
+  }
+  if(blocked){
+   const warnings=session.lootFullWarningAt??=new WeakMap(),now=session.save.world.time;
+   if(now>=(warnings.get(wreck)??-Infinity)){
+    session.ui.pushEvent?.(t('Your cargo hold is full. Sell or jettison cargo to make room.'),'warning',2400,t('CARGO FULL'));
+    session.audio?.play('deny',.55);
+    warnings.set(wreck,now+3);
+   }
   }
   if(recovered){
    if(range>0&&beams<4){session.renderer?.showCombatBeam?.('loot-collector-'+beams++,session.tmpP3.fromArray(session.save.player.position),session.tmpP4.fromArray(wreck.position),0x74d5c4,session.save.player);}
-   if(!(session.lootStatusUntil>session.save.world.time))session.setOwnMonitorStatus?.('+'+t('Loot'));
+   if(!blocked&&!(session.lootStatusUntil>session.save.world.time))session.setOwnMonitorStatus?.('+'+t('Loot'));
   }
   if(wreck.contents.length)retry.set(wreck,session.save.world.time+.5);
  }
@@ -212,6 +232,7 @@ function transferWreckEntry(session,wreck,entryId,bulk){
   session.recordClaimSalvage?.(entry.sourceNodeId,result.amount??1,entry.sourceClaimId);
  if(entry.kind!=='cargo'||entry.quantity<=0)wreck.contents.splice(index,1);
  node.lootRarity=highestLootRarity(wreck.contents);
+ if(!DROP_LABELS[node.lootRarity])delete node.lootPulseUntil;
  node.remaining=wreck.contents.reduce((n,e)=>n+(e.quantity??1),0);session._statsDirty=true;
  if(!node.remaining&&!wreck.derelict){delete session.save.world.combatWrecks[wreck.id];session.wreckNodes.splice(session.wreckNodes.indexOf(node),1);session.renderer?.removeCombatLootNode?.(node.id);if(session.save.player.currentTargetId===node.id)session.save.player.currentTargetId=undefined;}
  if(entry.tutorialRecorder)session.handleTutorialEvent?.('extracted',{nodeId:entry.sourceNodeId,commodityId:entry.commodity,amount:result.amount??1,source:'salvage',instanceId:wreck.instanceId});

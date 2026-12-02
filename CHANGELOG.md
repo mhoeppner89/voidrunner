@@ -1,3 +1,23 @@
+## 0.8.2rg — Know your gear
+
+- **Loot you notice.** A rare, epic or legendary drop gets its own callout, a sound and a radar pulse, so it is never lost in a fight. A full hold now says CARGO FULL when you try to scoop more.
+- **See what a part does to your ship.** Dealers and the fitting screen show the same "Ship after" totals used in Arena Run: firepower, sustained fire, shields, speed and the reactor budget, old → new. Equipment lists sort by rating or price, and the shipyard shows each hull's reactor and energy.
+- **Standings at a glance.** Faction standing bars run from hostile to friendly around a centre line, with the gates that open or close work marked, and guild desks show your next rank. They sit after the contracts and desks, so the actionable items come first.
+
+## 0.8.2rf — Find your way
+
+- **Contracts on the map.** The system and galaxy charts mark every active contract destination with a gold pip, badge sectors that hold objectives, and draw the plotted route with its jump count.
+- **The map from the dock.** Press K or the header map key while docked. An ACTIVE CONTRACTS list names each contract and where it leads, SHOW ON MAP centres it, and you can set a course before launch.
+- **One message line.** Sensor reports join the own-ship monitor ticker with short summaries, and combat warnings keep priority. Outside flight, title, dock and menu messages appear in one notice lane on the screen you are using instead of over the next one.
+- **A clear tow receipt.** After an emergency tow, the dock shows the fee, the lost cargo and ammunition and the hull condition, with a key straight to repairs.
+
+## 0.8.2re — Fixes and shortcuts
+
+- **Best trades first.** Market quotes are sorted by margin, then by jumps and freshness, and each row names the system and its jump count. SET COURSE plots a route straight from a quote or a journal entry, and phones show the best route under the commodity.
+- **Pause menu shortcuts.** The pause screen has NAV MAP, SAVE NOW and QUIT TO TITLE keys.
+- **Docking speed you can read.** Automatic docking now engages below 30 on the speed gauge, and the hint and patrol hails say "SLOW BELOW 30".
+- **Fixes.** The drone count on the ship sheet is correct again, the chat log closes with its panel, map labels wrap only between words, German star names are translated, Y and Z both give wing orders on any keyboard layout, and the key reference lists every control. Phone mission rows are taller and easier to tap.
+
 ## 0.8.2rd — Faster and smoother
 
 - **Smaller and quicker to start.** The packaged game is about 30 % smaller (227 → 155 MB) and a first flight downloads about 12 MB instead of 17. Ship models, textures and collision data are packed more tightly with no change to a single pixel or contact. The title screen no longer waits for flight code, and the Shattered Crown is built only when you approach it.

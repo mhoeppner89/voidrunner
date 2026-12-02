@@ -1,3 +1,4 @@
+import {t} from './i18n.js';
 import {restoreFighterDrive} from './weaponFlight.js';
 // Recurring distress encounters: scheduling, actors, assistance and the
 // exactly-once settlement of each event.
@@ -149,7 +150,7 @@ function disposeEncounter(session, active, {outcome, reward = 0, message, farewe
     clearDistressProps(session, active);
     session.save.world.distress.active = null;
     session.save.world.distress.nextAt = nowOf(session) + DISTRESS_GAP_MIN + seededRandom(`${active.seed}:gap:${active.id}`)() * (DISTRESS_GAP_MAX - DISTRESS_GAP_MIN);
-    if (message) session.ui?.pushEvent?.(distressText(message), tone, 5600, distressText(distressVariant(active.variant)?.title ?? ['Notruf', 'Distress call']));
+    if (message) session.ui?.pushEvent?.(distressText(message), tone, 5600, t('DISTRESS UPDATE'));
     if (farewell && session.playStoryLine) {
         const portrait = session.encounterPortraitForSpeaker?.(active.caller, undefined, active);
         // A baited call ends on the same channel it started: the voice that
@@ -374,9 +375,9 @@ export const DistressMethods = {
         this.save.player.currentTargetId = active.id;
         this.updateAssetWarmup?.(true);
         this.setDistressMonitor(active);
-        this.setHyperdriveStatus?.(distressText(['PEILUNG ÜBERNOMMEN · LOG SIEHT DEN KURS', 'BEARING TAKEN · JOURNAL HAS THE COURSE']), 4200);
-        this.ui?.pushSensor?.(distressText(['Peilung übernommen. Koordinaten im Logbuch, Sprung mit J.', 'Bearing taken. Coordinates are in the journal, jump with J.']), 'info', 5600);
-        this.ui?.pushEvent?.(distressText([`Notruf aufgenommen · ${active.caller}`, `Distress call logged · ${active.caller}`]), 'warning', 5200, distressText(distressLabel(active)));
+        this.setHyperdriveStatus?.(distressText(['PEILUNG ÜBERNOMMEN · LOG SIEHT DEN KURS', 'BEARING TAKEN · JOURNAL HAS THE COURSE']), 4200, t('BEARING TAKEN'));
+        this.ui?.pushSensor?.(distressText(['Peilung übernommen. Koordinaten im Logbuch, Sprung mit J.', 'Bearing taken. Coordinates are in the journal, jump with J.']), 'info', 5600, t('BEARING TAKEN'));
+        this.ui?.pushEvent?.(distressText([`Notruf aufgenommen · ${active.caller}`, `Distress call logged · ${active.caller}`]), 'warning', 5200, t('DISTRESS CALL'));
         this.persistSave?.();
         return true;
     },
@@ -801,7 +802,7 @@ export const DistressMethods = {
             }
             active.progress.betrayed = true;
             active.settlement.state = 'forfeited';
-            this.ui?.pushEvent?.(distressText(['Sie haben den Funk gekappt. Die Zahlung ist weg.', 'They have cut the channel. The payment is gone.']), 'danger', 5600);
+            this.ui?.pushEvent?.(distressText(['Sie haben den Funk gekappt. Die Zahlung ist weg.', 'They have cut the channel. The payment is gone.']), 'danger', 5600, t('PAYMENT LOST'));
             this.abandonDistress(active, 'betrayed');
             return;
         }
@@ -812,7 +813,7 @@ export const DistressMethods = {
             active.deadline = now + 240;
             this.retargetDistress(active);
             this.setDistressMonitor(active);
-            this.ui?.pushEvent?.(distressText(['Du bist im Kampf · 2.000 cr pro Schiff, das durchkommt.', 'You are in the fight · 2,000 cr per ship that makes it out.']), 'warning', 5600);
+            this.ui?.pushEvent?.(distressText(['Du bist im Kampf · 2.000 cr pro Schiff, das durchkommt.', 'You are in the fight · 2,000 cr per ship that makes it out.']), 'warning', 5600, t('ESCORT ENGAGED'));
         }
     },
 
@@ -851,7 +852,7 @@ export const DistressMethods = {
         }
         if (now < active.nextReminderAt) return;
         if (now - (active.progress.lastProgressAt ?? now) < 60) return;
-        this.ui?.pushSensor?.(distressText([`Erinnerung · ${distressText(distressObjective(active, this.save))}`, `Reminder · ${distressText(distressObjective(active, this.save))}`]), 'info', 5600);
+        this.ui?.pushSensor?.(distressText([`Erinnerung · ${distressText(distressObjective(active, this.save))}`, `Reminder · ${distressText(distressObjective(active, this.save))}`]), 'info', 5600, t('DISTRESS UPDATE'));
         active.nextReminderAt = now + 90;
     },
 
@@ -883,7 +884,7 @@ export const DistressMethods = {
             const portrait = this.encounterPortraitForSpeaker?.(active.caller, undefined, active);
             this.ui?.showStoryLine?.(active.caller, distressText(setup.recorder), 'neutral', undefined, portrait?.faction, portrait?.portraitIndex);
         }
-        this.ui?.pushEvent?.(distressText([`Funkkontakt · ${active.caller}`, `Comms contact · ${active.caller}`]), 'info', 5200);
+        this.ui?.pushEvent?.(distressText([`Funkkontakt · ${active.caller}`, `Comms contact · ${active.caller}`]), 'info', 5200, t('COMMS CONTACT'));
         this.setDistressMonitor(active);
         this.audio?.play?.('alert');
         this.persistSave?.();
@@ -993,7 +994,7 @@ export const DistressMethods = {
                     ship.distressTargetId = 'player';
                 }
                 if (spawned.length) {
-                    this.ui?.pushSensor?.(distressText(['Die Schiffe sind zurück. Sie haben dich gesehen.', 'The ships are back. They have seen you.']), 'danger', 5200);
+                    this.ui?.pushSensor?.(distressText(['Die Schiffe sind zurück. Sie haben dich gesehen.', 'The ships are back. They have seen you.']), 'danger', 5200, t('SHIPS RETURNING'));
                     this.audio?.play?.('threat');
                 }
             }
@@ -1008,7 +1009,7 @@ export const DistressMethods = {
                     active.progress.scanRevealed = true;
                     active.progress.lastProgressAt = now;
                     const setup = distressSetup(active.variant, active.setup);
-                    this.ui?.pushSensor?.(distressText([`Scan · ${distressText(setup.clue)}`, `Scan · ${distressText(setup.clue)}`]), 'warning', 6200);
+                    this.ui?.pushSensor?.(distressText([`Scan · ${distressText(setup.clue)}`, `Scan · ${distressText(setup.clue)}`]), 'warning', 6200, t('SCAN RESULT'));
                 }
             }
         }
@@ -1183,7 +1184,7 @@ export const DistressMethods = {
         }
         const portrait = this.encounterPortraitForSpeaker?.(active.caller, undefined, active);
         this.ui?.showStoryLine?.(active.caller, distressText(['Kluger Pilot. Zu klug.', 'Clever pilot. Too clever.']), 'hostile', undefined, portrait?.faction, portrait?.portraitIndex);
-        this.ui?.pushSensor?.(distressText(setup.clue), 'danger', 6200);
+        this.ui?.pushSensor?.(distressText(setup.clue), 'danger', 6200, t('DISTRESS CLUE'));
         this.setDistressMonitor(active);
         this.persistSave?.();
     },
@@ -1213,7 +1214,7 @@ export const DistressMethods = {
         const gap = distance(active.position, this.save.player.position);
         if (gap > DISTRESS_ANSWER_RANGE) {
             this.setMonitorStatus?.(distressText([`Signal zu schwach · komm auf ${Math.round(DISTRESS_ANSWER_RANGE)} km ran`, `Signal too weak · get within ${Math.round(DISTRESS_ANSWER_RANGE)} km`]), 4200);
-            this.ui?.pushSensor?.(distressText(['Der Notruf ist zu schwach. Folge dem Signal im Logbuch.', 'The signal is too weak. Follow it from the ship journal.']), 'info', 4200);
+            this.ui?.pushSensor?.(distressText(['Der Notruf ist zu schwach. Folge dem Signal im Logbuch.', 'The signal is too weak. Follow it from the ship journal.']), 'info', 4200, t('WEAK SIGNAL'));
             return false;
         }
         if (active.phase === 'signal') this.discoverDistress(active, nowOf(this));
@@ -1442,7 +1443,7 @@ export const DistressMethods = {
                 this.ui?.pushEvent?.(distressText(alongside
                     ? [`Übergabe · Sonnenfront in ${burstClock} · bleib auf der Spur`, `Handover · solar front in ${burstClock} · stay on the trail`]
                     : [`Sonnenfront in ${burstClock} · Uhr startet, wenn du längsseits bist`, `Solar front in ${burstClock} · clock starts when you are alongside`]
-                ), 'warning', 6200);
+                ), 'warning', 6200, t('SOLAR FRONT'));
                 this.persistSave?.();
                 return keepOpen();
             }
@@ -1695,7 +1696,7 @@ export const DistressMethods = {
             if (!p.burstAt) p.burstAt = now + DISTRESS_ESCORT_BURST;
             p.burstStage = 0;
             this.playDistressLine(active, ['Wir hängen an deiner Spur. Die Front läuft — bring uns raus.', 'We are on your trail. The front is moving — get us out.']);
-            this.ui?.pushEvent?.(distressText([`Übergabe · Sonnenfront in ${Math.floor(DISTRESS_ESCORT_BURST / 60)}:${String(DISTRESS_ESCORT_BURST % 60).padStart(2, '0')} · bleib auf der Spur`, `Handover · solar front in ${Math.floor(DISTRESS_ESCORT_BURST / 60)}:${String(DISTRESS_ESCORT_BURST % 60).padStart(2, '0')} · stay on the trail`]), 'warning', 6200);
+            this.ui?.pushEvent?.(distressText([`Übergabe · Sonnenfront in ${Math.floor(DISTRESS_ESCORT_BURST / 60)}:${String(DISTRESS_ESCORT_BURST % 60).padStart(2, '0')} · bleib auf der Spur`, `Handover · solar front in ${Math.floor(DISTRESS_ESCORT_BURST / 60)}:${String(DISTRESS_ESCORT_BURST % 60).padStart(2, '0')} · stay on the trail`]), 'warning', 6200, t('SOLAR FRONT'));
             this.setDistressMonitor(active);
         }
         // Until the handover the transport holds its position in the pocket:
@@ -1715,7 +1716,7 @@ export const DistressMethods = {
                 if (stage === 2) {
                     p.beaconsFailed = true;
                     this.playDistressLine(active, ['Eine Minute. Deine Bojen fallen aus — wir sehen nur noch dich.', 'One minute. Your beacons are dropping — we only see you.']);
-                    this.ui?.pushEvent?.(distressText(['Die Sonnenfront erreicht die Bojen. Der Kurs liegt jetzt bei dir.', 'The solar front is taking the beacons. The course is yours now.']), 'danger', 6200);
+                    this.ui?.pushEvent?.(distressText(['Die Sonnenfront erreicht die Bojen. Der Kurs liegt jetzt bei dir.', 'The solar front is taking the beacons. The course is yours now.']), 'danger', 6200, t('BEACONS LOST'));
                 }
                 if (stage === 3) this.playDistressLine(active, ['Dreißig Sekunden! Wo bleibt der Vektor?', 'Thirty seconds! Where is the vector?']);
             }
@@ -1734,7 +1735,7 @@ export const DistressMethods = {
                 ship.standingDown = true;
                 ship.destination = [...ship.position];
                 this.playDistressLine(active, ['Vektor frei. Wir spulen hoch — acht Sekunden!', 'Vector clear. Spinning up — eight seconds!']);
-                this.ui?.pushEvent?.(distressText(['Sprungkurs · 8 s bis zum Absprung', 'Jump vector · 8 s to departure']), 'warning', 5200);
+                this.ui?.pushEvent?.(distressText(['Sprungkurs · 8 s bis zum Absprung', 'Jump vector · 8 s to departure']), 'warning', 5200, t('JUMP IMMINENT'));
                 this.setDistressMonitor(active);
             }
             if (p.jumpAt && now >= p.jumpAt + DISTRESS_ESCORT_SPINUP) {
@@ -1916,7 +1917,7 @@ export const DistressMethods = {
         this.save.world.distress.history ??= [];
         this.save.world.distress.history.unshift({id: 'distress-survivors', variant: 'wreck', setup: 0, outcome: 'survivors-delivered', at: nowOf(this), reward});
         this.save.world.distress.history = this.save.world.distress.history.slice(0, 8);
-        this.ui?.pushEvent?.(distressText([`${units} ${units === 1 ? 'Überlebender' : 'Überlebende'} abgeliefert · ${formatCredits(reward)}`, `${units} ${units === 1 ? 'survivor' : 'survivors'} delivered · ${formatCredits(reward)}`]), 'success', 5600, distressText(['Überlebende', 'Survivors']));
+        this.ui?.pushEvent?.(distressText([`${units} ${units === 1 ? 'Überlebender' : 'Überlebende'} abgeliefert · ${formatCredits(reward)}`, `${units} ${units === 1 ? 'survivor' : 'survivors'} delivered · ${formatCredits(reward)}`]), 'success', 5600, t('SURVIVORS'));
         this.audio?.play?.('reward');
         this.persistSave?.();
         return reward;
