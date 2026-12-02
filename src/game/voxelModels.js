@@ -140,55 +140,55 @@ export class VoxelGrid {
             this.fillBox(x - r, x + r, y - r, y + r, z - r, z + r, material);
         }
     }
-    buildGeometry(unit, palette, materials) {
-        const positions = [];
-        const normals = [];
-        const colors = [];
-        const indices = [];
-        const baseColors = new Map(), base = new THREE.Color();
-        const half = unit * 0.5;
-        let vertexOffset = 0;
-        for (const [key, material] of this.cells) {
-            if (!materials.has(material))
-                continue;
-            const [xRaw, yRaw, zRaw] = key.split(',').map(Number);
-            const x = xRaw ?? 0;
-            const y = yRaw ?? 0;
-            const z = zRaw ?? 0;
-            // Interior voxels have no triangles. Test visibility before
-            // allocating a colour and computing their unused surface shade.
-            let visibleFaces = 0;
-            for (let i = 0; i < FACE_DEFS.length; i += 1) {
-                const direction = FACE_DEFS[i].direction;
-                if (!this.get(x + direction[0], y + direction[1], z + direction[2])) visibleFaces |= 1 << i;
+    exposedCells(materials) {
+        const cells=[];
+        let faces=0;
+        for(const [key,material] of this.cells){
+            const paint=materials.indexOf(material);
+            if(paint<0)continue;
+            const [x,y,z]=key.split(',').map(Number);
+            let mask=0;
+            for(let i=0;i<FACE_DEFS.length;i++){
+                const [dx,dy,dz]=FACE_DEFS[i].direction;
+                if(!this.get(x+dx,y+dy,z+dz)){mask|=1<<i;faces++;}
             }
-            if (!visibleFaces) continue;
-            let unshaded = baseColors.get(material);
-            if (!unshaded) { unshaded = new THREE.Color(palette[material]); baseColors.set(material, unshaded); }
-            base.copy(unshaded);
-            const shade = (coordinateShade(x, y, z) - 0.5) * (material === 'dark' ? 0.09 : 0.055);
-            base.offsetHSL(0, 0, shade);
-            for (let i = 0; i < FACE_DEFS.length; i += 1) {
-                if (!(visibleFaces & (1 << i))) continue;
-                const face = FACE_DEFS[i];
-                for (const corner of face.corners) {
-                    positions.push(x * unit + corner[0] * half, y * unit + corner[1] * half, z * unit + corner[2] * half);
-                    normals.push(face.normal[0], face.normal[1], face.normal[2]);
-                    colors.push(base.r, base.g, base.b);
-                }
-                indices.push(vertexOffset, vertexOffset + 1, vertexOffset + 2, vertexOffset, vertexOffset + 2, vertexOffset + 3);
-                vertexOffset += 4;
-            }
+            if(mask)cells.push(x,y,z,paint,mask);
         }
-        const geometry = new THREE.BufferGeometry();
-        geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-        geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
-        geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-        geometry.setIndex(indices);
-        geometry.computeBoundingBox();
-        geometry.computeBoundingSphere();
-        return geometry;
+        return {cells,faces,materials};
     }
+    buildGeometry(unit,palette,materials){
+        return voxelGeometry(this.exposedCells([...materials]),unit,palette);
+    }
+}
+function voxelGeometry({cells,faces,materials},unit,palette){
+    const positions=new Float32Array(faces*12),normals=new Float32Array(faces*12),colors=new Float32Array(faces*12);
+    const indices=faces*4>=65536?new Uint32Array(faces*6):new Uint16Array(faces*6);
+    const baseColors=materials.map(material=>new THREE.Color(palette[material])),base=new THREE.Color(),half=unit*.5;
+    let offset=0,index=0;
+    for(let i=0;i<cells.length;i+=5){
+        const x=cells[i],y=cells[i+1],z=cells[i+2],paint=cells[i+3],mask=cells[i+4];
+        const shade=(coordinateShade(x,y,z)-.5)*(materials[paint]==='dark'?.09:.055);
+        base.copy(baseColors[paint]).offsetHSL(0,0,shade);
+        for(let side=0;side<FACE_DEFS.length;side++){
+            if(!(mask&(1<<side)))continue;
+            const face=FACE_DEFS[side],vertex=offset/3;
+            for(const corner of face.corners){
+                positions[offset]=x*unit+corner[0]*half;positions[offset+1]=y*unit+corner[1]*half;positions[offset+2]=z*unit+corner[2]*half;
+                normals[offset]=face.normal[0];normals[offset+1]=face.normal[1];normals[offset+2]=face.normal[2];
+                colors[offset]=base.r;colors[offset+1]=base.g;colors[offset+2]=base.b;
+                offset+=3;
+            }
+            indices[index++]=vertex;indices[index++]=vertex+1;indices[index++]=vertex+2;
+            indices[index++]=vertex;indices[index++]=vertex+2;indices[index++]=vertex+3;
+        }
+    }
+    const geometry=new THREE.BufferGeometry();
+    geometry.setAttribute('position',new THREE.BufferAttribute(positions,3));
+    geometry.setAttribute('normal',new THREE.BufferAttribute(normals,3));
+    geometry.setAttribute('color',new THREE.BufferAttribute(colors,3));
+    geometry.setIndex(new THREE.BufferAttribute(indices,1));
+    geometry.computeBoundingBox();geometry.computeBoundingSphere();
+    return geometry;
 }
 const fillTaperedBody = (grid, z0, z1, profile, material) => {
     const minZ = Math.min(z0, z1);
@@ -763,12 +763,24 @@ const createVoxelMeshes = (hullGeometry, glowGeometry, unit, palette, roughness,
     group.userData.rimMaterial = rimMaterial;
     return { group, hullMaterial, glowMaterial, rimMaterial };
 };
+// Models with different identities or paint can use the same authored voxel
+// hull. Retain its exposed cells, without holding any materials or GPU buffers.
+const shipSurfaces=new WeakMap();
 export const createVoxelShipModel = (variant, palette) => {
-    const blueprint = SHIP_BUILDERS[variant]();
-    const { group, hullMaterial, glowMaterial, rimMaterial } = createVoxelMeshes(
-        blueprint.grid.buildGeometry(blueprint.unit, palette, new Set(['hull', 'dark', 'accent'])),
-        blueprint.grid.buildGeometry(blueprint.unit, palette, new Set(['canopy', 'engine', 'warning', 'window'])),
-        blueprint.unit, palette, 0.42, 0.25);
+    const builder=SHIP_BUILDERS[variant];
+    let blueprint=shipSurfaces.get(builder);
+    if(!blueprint){
+        const {grid,unit,enginePorts}=builder();
+        blueprint={unit,enginePorts,hull:grid.exposedCells(['hull','dark','accent']),
+            glow:grid.exposedCells(['canopy','engine','warning','window'])};
+        // These authored coordinates are integral and fit in sixteen bits.
+        blueprint.hull.cells=Int16Array.from(blueprint.hull.cells);
+        blueprint.glow.cells=Int16Array.from(blueprint.glow.cells);
+        shipSurfaces.set(builder,blueprint);
+    }
+    const {group,hullMaterial,glowMaterial,rimMaterial}=createVoxelMeshes(
+        voxelGeometry(blueprint.hull,blueprint.unit,palette),voxelGeometry(blueprint.glow,blueprint.unit,palette),
+        blueprint.unit,palette,.42,.25);
     group.name = `voxel-ship-${variant}`;
     group.userData.baseScale = 1;
     group.userData.variant = variant;
