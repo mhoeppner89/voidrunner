@@ -1772,8 +1772,14 @@
 }
 
 /* Navigation objectives share the node's existing icon slot. */
-#map-panel .mission-objective { border-color: var(--sx-gold); }
+/* Selection owns the node's gold border; an objective is a gold corner pip
+   plus its ringed icon, so the two never read alike. */
 #map-panel .mission-objective > i { outline: 2px solid var(--sx-gold); outline-offset: 2px; }
+#map-panel .map-node.mission-objective::before {
+  content: ""; position: absolute; top: -5px; right: -5px; width: 9px; height: 9px; z-index: 2;
+  background: var(--sx-gold); transform: rotate(45deg); box-shadow: 0 0 0 1px var(--sx-metal-deep); pointer-events: none;
+}
+#map-panel .regional-system.mission-objective { border-color: var(--sx-gold); }
 #map-panel .galaxy-sector-tabs .has-objectives::before {
   content: ""; display: inline-block; vertical-align: middle; width: 6px; height: 6px;
   margin-right: 4px; background: var(--sx-gold); border-radius: 50%; box-shadow: 0 0 0 1px var(--sx-metal-deep);

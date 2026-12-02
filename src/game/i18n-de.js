@@ -25,6 +25,7 @@ import {EQUIPMENT_NAMING} from './equipmentNaming.js';
 // Player address is informal "du" throughout, matching the frontier voice of
 // the English lines. Values are plain text — never HTML.
 export const DE_CATALOG = {
+    'TOWED': 'ABGESCHLEPPT',
     'ACTIVE CONTRACTS': 'AKTIVE AUFTRÄGE',
     'SURVIVORS': 'ÜBERLEBENDE',
     'BOUNTY PAID': 'KOPFGELD BEZAHLT',

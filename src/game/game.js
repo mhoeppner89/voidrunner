@@ -12445,7 +12445,9 @@ export class GameSession {
             missilesLost,
             hullPercent: Math.round(100 * this.save.player.hull / stats.hull),
         } });
-        this.ui.showToast(t('Emergency tow complete. Recovery fee: {credits}.', { credits: formatCredits(loss) }), 'danger', 6500);
+        // The recovery card states the fee: record the line in the journal
+        // without repeating it in the notice lane over the card.
+        this.ui.pushEvent(t('Emergency tow complete. Recovery fee: {credits}.', { credits: formatCredits(loss) }), 'danger', 6500, t('TOWED'), { notice: false });
         finishSortie(this.save, dock, 'loss');
         this.persistSave();
     }

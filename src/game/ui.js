@@ -2686,7 +2686,12 @@ export class GameUI {
       ${this.recoveryReceipt ? this.renderRecoveryReceipt() : this.renderMissionSettlements()}
     `;
         // renderDock replaces the header and its siblings on every purchase.
-        if (this.consoleNotice && !this.consoleNotice.isConnected) dock.append(this.consoleNotice);
+        // A notice raised by another screen (pause, map) must not resurface
+        // over the dock when its panel is replaced; a dock notice stays.
+        if (this.consoleNotice && !this.consoleNotice.isConnected) {
+            dock.append(this.consoleNotice);
+            if (this.consoleNotice.dataset.owner !== 'dock-screen') this.consoleNotice.hidden = true;
+        }
         this.syncPaintControls();
         if (this.dockTerminal === 'services') this.mountShipPreviews();
         if (this.dockTerminal === 'concourse') void this.mountConcourseShip();
@@ -5950,7 +5955,7 @@ export class GameUI {
     }
     // Own-ship flight recorder: combat/career events land on the own monitor's
     // ticker and persist in the ship menu's RECENT EVENTS (like the comms log).
-    pushEvent(message, tone = 'info', duration = 5600, summary = '') {
+    pushEvent(message, tone = 'info', duration = 5600, summary = '', {notice = true} = {}) {
         const now = this.save?.world?.time ?? 0;
         // `until` rides the sim clock (the ship-menu history ordering); the
         // ticker window itself expires on the REAL clock — sim time stalls
@@ -5958,7 +5963,7 @@ export class GameUI {
         // expiry left the last line stuck on the monitor forever (user
         // report: the bounty message never disappeared).
         const previous = this.recentEvents.at(-1);
-        const outsideFlight = (this.titleVisible || this.save?.player?.dockedAt || (this.root && this.isModalOpen))
+        const outsideFlight = notice && (this.titleVisible || this.save?.player?.dockedAt || (this.root && this.isModalOpen))
             && this.showConsoleNotice(message, tone, duration);
         const expiresAt = outsideFlight ? 0 : performance.now() + duration;
         if (previous?.message === message && previous.tone === tone && now - previous.at < 5) {
@@ -5983,6 +5988,7 @@ export class GameUI {
         if (!panel) return false;
         const lane = this.consoleNotice ??= this.root.querySelector('#console-notice');
         panel.append(lane);
+        lane.dataset.owner = panel.id;
         const header = panel.querySelector('.modal-card > header, .ship-console-header, .dock-header, .title-utilities, header');
         const bottom = header?.getBoundingClientRect().bottom ?? panel.getBoundingClientRect().top;
         lane.style.top = `${Math.max(0, bottom - panel.getBoundingClientRect().top) + 3}px`;
@@ -6272,8 +6278,11 @@ export class GameUI {
     mapContracts(missions) {
         const rows = missions.map(mission => {
             const route = this.missionRoute(mission);
-            return `<article class="map-contract"><div><strong>${escapeHtml(route.targetName)}</strong>
-              <small>${escapeHtml(route.systemName ?? '')} · ${this.jumpCountLabel(route.hops)}</small>
+            // Two contracts can share a destination: the title tells them apart,
+            // the second line says where and how far (LOCAL like the board).
+            const where = route.hops ? `${route.targetName} · ${route.systemName ?? ''} · ${this.jumpCountLabel(route.hops)}` : `${route.targetName} · ${t('LOCAL')}`;
+            return `<article class="map-contract"><div><strong>${escapeHtml(missionTitle(mission))}</strong>
+              <small>${escapeHtml(where)}</small>
               <small>${t('DEADLINE')} · ${this.deadlineLabel(mission)}</small></div>
               <button class="sx-btn sx-btn-secondary" data-mission-course="${escapeHtml(route.targetId ?? '')}" ${LOCATIONS[route.targetId] ? '' : 'disabled'}>${t('SET COURSE')}</button></article>`;
         });
