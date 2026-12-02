@@ -25,7 +25,7 @@ const itemName=d=>equipmentName(d);
 const itemLabel=d=>equipmentName(d,{affixes:false});
 const flight=d=>!d?undefined:d.category==='turret'?modifiedWeapon(d.turretKind==='pdc'?PDC_TURRET:TRACKING_LASER,d):weaponForOutfit(d.id)??launcherForOutfit(d.id);
 const tabLabels={cargo:'CARGO',storage:'STORAGE',shop:'SHOP',remote:'Other stations',loot:'Loot'};
-const SORT_LABELS={name:'Name',tier:'Tier',mass:'Mass',rating:'Rating (high → low)',price:'Price (low → high)'};
+const SORT_LABELS={name:'Name',tier:'Tier',mass:'Mass',rating:'Rating ↓',price:'Price ↑'};
 function compareItems(a,b,sort){
  const left=OUTFIT_ITEMS[a.id],right=OUTFIT_ITEMS[b.id];
  if(sort==='mass')return left.mass-right.mass;

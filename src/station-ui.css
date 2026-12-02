@@ -915,9 +915,14 @@
 :is(#dock-screen, #ship-panel) .standing-row > small { padding-top: 3px; font-size: 11px; color: var(--sx-text-3); }
 :is(#dock-screen, #ship-panel) .standing-meter { position: relative; height: 4px; background: var(--sx-line); margin-top: 3px; }
 :is(#dock-screen, #ship-panel) .standing-meter > b { display: block; height: 100%; background: var(--sx-cyan); }
-:is(#dock-screen, #ship-panel) .standing-meter.is-faction { margin-bottom: 14px; }
-:is(#dock-screen, #ship-panel) .standing-meter > i { position: absolute; top: -1px; height: 6px; border-left: 1px solid var(--sx-text); }
-:is(#dock-screen, #ship-panel) .standing-meter small { position: absolute; top: 7px; transform: translateX(-50%); color: var(--sx-text-3); font: 500 10px/1 var(--ui-text-font); }
+:is(#dock-screen, #ship-panel) .standing-meter.is-faction { height: 6px; margin-bottom: 4px; background: linear-gradient(90deg, transparent calc(50% - 0.5px), var(--sx-text-3) calc(50% - 0.5px), var(--sx-text-3) calc(50% + 0.5px), transparent calc(50% + 0.5px)), var(--sx-line); }
+:is(#dock-screen, #ship-panel) .standing-meter.is-faction > b { position: absolute; top: 0; }
+:is(#dock-screen, #ship-panel) .standing-meter.is-hostile > b { background: var(--sx-down); }
+:is(#dock-screen, #ship-panel) .standing-meter.is-wary > b { background: var(--sx-warn); }
+:is(#dock-screen, #ship-panel) .standing-meter.is-neutral > b { background: var(--sx-phosphor-dim); }
+:is(#dock-screen, #ship-panel) .standing-meter.is-friendly > b { background: var(--sx-up); }
+:is(#dock-screen, #ship-panel) .standing-meter > i { position: absolute; top: -2px; height: 10px; border-left: 1px solid var(--sx-text-2); }
+:is(#dock-screen, #ship-panel) .standing-meter > i.is-gate { border-left: 2px solid var(--sx-gold); }
 @media (max-height: 520px) and (orientation: landscape) {
   :is(#dock-screen, #ship-panel) .standings { padding: 7px 10px; }
   :is(#dock-screen, #ship-panel) .standings h3 { margin-bottom: 4px; }
