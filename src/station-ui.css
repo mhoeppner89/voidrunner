@@ -426,6 +426,13 @@
   #dock-screen .trade-hero-copy .sx-label { font-size: 11px; letter-spacing: 0.12em; }
   #dock-screen .trade-market-readout { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 10px 8px; }
   #dock-screen .trade-market-readout > div:nth-child(4) { display: none; }
+  /* Height pays for the best-route line: keep the big values and the price
+     band, drop the supply bar and trend footnote, and use a smaller hero. */
+  #dock-screen .trade-market-readout > div:not(:first-child) > :is(small, .sx-dual) { display: none; }
+  #dock-screen .trade-ticket-hero { grid-template-columns: 44px minmax(0, 1fr); padding: 6px 10px 4px; }
+  #dock-screen .trade-hero-art { height: 44px; }
+  #dock-screen .trade-hero-art svg { width: 44px; height: 44px; }
+  #dock-screen .trade-hero-copy h3 { font-size: 20px; }
   #dock-screen .route-intelligence { margin: 0 10px 6px; }
   #dock-screen .route-intelligence:not(:has(.best-known-route)), #dock-screen .route-intelligence > :is(ol, .sx-label), #dock-screen .best-known-route > :is(small, span), #dock-screen .den-footnote { display: none; }
   #dock-screen .best-known-route { align-items: center; gap: 6px; padding: 2px 6px; }
