@@ -129,3 +129,23 @@ test('first fighter death uses the exact cut buffers, material slots and UUIDs i
         for(const partial of [false,true])assert.deepEqual(capture(true,partial),expected,variant+' '+livery);
     }
 });
+
+test('a fighter buffer belongs to its geometry while the immutable model arrays can be shared across factories',async t=>{
+    const bitmap=globalThis.createImageBitmap;
+    globalThis.createImageBitmap=async()=>({width:1,height:1});
+    t.after(()=>{if(bitmap)globalThis.createImageBitmap=bitmap;else delete globalThis.createImageBitmap;});
+    const cfg=GLB_SHIP_CONFIG.kestrel,bytes=await readFile('assets/models/ships/'+cfg.file);
+    const r=Object.assign(Object.create(SpaceRenderer.prototype),{wreckFactory:{schedule(){}},
+        createDronePorts:()=>new T.Group(),radialTexture:()=>null});
+    const model=r.prepareGlbShip(await buildGlbScene(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength)),cfg,'kestrel');
+    const ship={id:'victim',variant:'kestrel',faction:'concord',role:'trader',position:[0,0,0]};
+    const source=r.createGlbShipMesh(ship,model,cfg,'kestrel');
+    await prepareFighterWreckSurfaces(model,'kestrel',source.userData.fractureBounds,source.userData.baseScale);
+    const factories=[new ShipWreckFactory(),new ShipWreckFactory()];
+    const attrs=factories.map(f=>f.prepare(source).template.sections.flatMap(s=>s.parts.map(p=>p.geometry.attributes.position)));
+    const single=attrs[0].findIndex((a,i)=>a.array===attrs[1][i].array);
+    assert.ok(single>=0);
+    assert.notEqual(attrs[0][single],attrs[1][single],'WebGLAttributes keys on the attribute object');
+    const values=attrs[1][single].array.slice();factories[0].dispose();
+    assert.deepEqual(attrs[1][single].array,values);factories[1].dispose();
+});

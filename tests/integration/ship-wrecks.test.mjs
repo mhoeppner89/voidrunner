@@ -159,3 +159,32 @@ test('flak bursts pool a cloud and 36 fast streaks with close-camera clipping',a
   assert.ok(Math.max(...Array.from({length:speed.count},(_,i)=>speed.getX(i)))>90);
  }finally{burst.dispose();}
 });
+
+test('wrecks recover authored opaque and glass coverage when the living ship dies during a fade',async()=>{
+    const {setCoverage}=await import('../../src/game/hullPresentation.js');
+    for(const [transparent,alphaHash,opacity] of [[false,false,1],[true,false,.38],[false,true,.9]]){
+        const root=source(),original=root.children[0].material;
+        Object.assign(original,{transparent,alphaHash,opacity});
+        setCoverage(root,.05);
+        const factory=new ShipWreckFactory(),fx=factory.create(root,actor);
+        const copy=fx.sections.flatMap(s=>s.group.children).find(m=>m.material.map===original.map).material;
+        assert.notEqual(copy,original);assert.equal(copy.opacity,opacity);
+        assert.equal(copy.transparent,transparent);assert.equal(copy.alphaHash,alphaHash);
+        assert.equal(original.opacity,opacity*.05);
+        fx.dispose();factory.dispose();dispose(root);
+    }
+});
+
+test('closed wrecks evict the least recent cuts while released cover pins its geometry',()=>{
+    const factory=new ShipWreckFactory(),root=source(),fx=factory.create(root,actor);
+    const part=fx.sections[0],mesh=part.group.children[0],original=mesh.geometry;
+    const cover=fx.releaseSection(part.key,new T.Vector3());
+    let releases=0;original.addEventListener('dispose',()=>releases++);fx.dispose();
+    for(let i=1;i<=20;i++){
+        root.children[0].rotation.y=i*.11;
+        factory.create(root,actor).dispose();
+    }
+    assert.equal(releases,0);assert.equal(factory.cache.size,7);
+    cover.dispose();assert.equal(releases,1);assert.equal(factory.cache.size,6);
+    factory.dispose();assert.equal(releases,1);dispose(root);
+});

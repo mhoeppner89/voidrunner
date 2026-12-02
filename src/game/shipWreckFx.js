@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {hashString,seededRandom} from './random.js';
 import {fractureGeometry} from './shipGeometry.js';
+import {restoreAuthoredCoverage} from './hullPresentation.js';
 import {yieldStartup} from './startupWork.js';
 import {blastHeft} from './explosionFx.js';
 // Hull diagonal (world units) up to which a break-up stays fighter-violent.
@@ -323,7 +324,13 @@ export async function prepareFighterWreckSurfaces(model,variant,bounds,scale,sto
     } finally { build.return(); }
 }
 function joinSurfaces(chunks) {
-    if(chunks.length===1)return chunks[0];
+    if(chunks.length===1){
+        // Share immutable CPU arrays, not Three's GPU buffer ownership.
+        const attributes={};
+        for(const [name,a] of Object.entries(chunks[0]))
+            attributes[name]=new THREE.BufferAttribute(a.array,a.itemSize,a.normalized);
+        return attributes;
+    }
     const attributes={};
     for(const [name,first] of Object.entries(chunks[0])){
         const values=new Float32Array(chunks.reduce((n,chunk)=>n+chunk[name].array.length,0));
@@ -470,8 +477,50 @@ function prepareWreckPreviews(job, data) {
     return views;
 }
 
+export function wreckHullMaterial(original){
+    const m=original.clone();
+    restoreAuthoredCoverage(m,original);
+    m.userData.shared=false;
+    m.roughness=Math.max(.82,m.roughness);
+    m.side=THREE.DoubleSide;
+    m.vertexColors=true;
+    const paint=original.onBeforeCompile,paintKey=original.customProgramCacheKey();
+    m.onBeforeCompile=(shader,renderer)=>{
+        paint.call(m,shader,renderer);
+        // Project the original livery, including custom paint, in its
+        // authored frame. The section itself is free to move and spin.
+        shader.vertexShader='attribute vec3 wreckSourcePosition;attribute vec3 wreckSourceNormal;\n'+shader.vertexShader
+            .replace(/(vrPaintFrame|wfPaintFrame|ipFrame|cpFrame)\*vec4\(position,/g,'$1*vec4(wreckSourcePosition,')
+            .replace(/(mat3\((?:vrPaintFrame|ipFrame)\)|cpNormalFrame)\*normal/g,'$1*wreckSourceNormal');
+    };
+    m.customProgramCacheKey=()=>paintKey+':wreck-source-frame';
+    return m;
+}
+export function wreckInteriorMaterial(texture){
+    return new THREE.MeshStandardMaterial({color:0xaaa69a,map:texture,roughness:.94,metalness:.58,emissive:0x8e3211,emissiveIntensity:.25,flatShading:true,side:THREE.DoubleSide});
+}
+export function wreckStructureMaterial(){
+    return new THREE.MeshStandardMaterial({color:0x727d85,roughness:.76,metalness:.62,side:THREE.DoubleSide});
+}
+
+// Keep six reusable inactive layouts. Live cosmetic wrecks and their released
+// cover bodies pin the exact rotor pose and material partition they were born with.
+const INACTIVE_WRECK_LIMIT=6;
 export class ShipWreckFactory {
     cache=new Map();jobs=new Map();geometries=new Set();disposed=false;
+    users=new Map();
+    trimCache(){
+        let inactive=0;
+        for(const key of this.cache.keys())if(!this.users.has(key))inactive++;
+        for(const [key,template] of this.cache){
+            if(inactive<=INACTIVE_WRECK_LIMIT)break;
+            if(this.users.has(key))continue;
+            this.cache.delete(key);inactive--;
+            for(const section of template.sections)for(const {geometry} of section.parts){
+                this.geometries.delete(geometry);geometry.dispose();
+            }
+        }
+    }
     job(data,model){
         let job=this.jobs.get(data.signature);
         if(job)return job;
@@ -515,7 +564,7 @@ export class ShipWreckFactory {
             }
         }
         if(result.done){
-            this.cache.set(key,result.value);this.jobs.delete(key);
+            this.cache.set(key,result.value);this.jobs.delete(key);this.trimCache();
         }
         return result.done;
     }
@@ -573,6 +622,7 @@ export class ShipWreckFactory {
             while(!this.step(data.signature,job)){}
             template=this.cache.get(data.signature);
         }
+        this.cache.delete(data.signature);this.cache.set(data.signature,template);
         return {template,data};
     }
     schedule(source){
@@ -618,27 +668,11 @@ export class ShipWreckFactory {
         // material clones. Duplicating texture handles would upload the same
         // large atlas again for every wreck in a battle.
         const damaged=original=>{
-            if(materials.has(original))return materials.get(original);
-            const m=original.clone();
-            m.userData.shared=false;
-            m.roughness=Math.max(.82,m.roughness);
-            m.side=THREE.DoubleSide;
-            m.vertexColors=true;
-            const paint=original.onBeforeCompile,paintKey=original.customProgramCacheKey();
-            m.onBeforeCompile=(shader,renderer)=>{
-                paint.call(m,shader,renderer);
-                // Project the original livery, including custom paint, in its
-                // authored frame. The section itself is free to move and spin.
-                shader.vertexShader='attribute vec3 wreckSourcePosition;attribute vec3 wreckSourceNormal;\n'+shader.vertexShader
-                    .replace(/(vrPaintFrame|wfPaintFrame|ipFrame|cpFrame)\*vec4\(position,/g,'$1*vec4(wreckSourcePosition,')
-                    .replace(/(mat3\((?:vrPaintFrame|ipFrame)\)|cpNormalFrame)\*normal/g,'$1*wreckSourceNormal');
-            };
-            m.customProgramCacheKey=()=>paintKey+':wreck-source-frame';
-            materials.set(original,m);
-            return m;
+            if(!materials.has(original))materials.set(original,wreckHullMaterial(original));
+            return materials.get(original);
         };
-        this.texture??=interiorTexture();const interior=new THREE.MeshStandardMaterial({color:0xaaa69a,map:this.texture,roughness:.94,metalness:.58,emissive:0x8e3211,emissiveIntensity:.25,flatShading:true,side:THREE.DoubleSide});
-        const structureMaterial=new THREE.MeshStandardMaterial({color:0x727d85,roughness:.76,metalness:.62,side:THREE.DoubleSide});
+        this.texture??=interiorTexture();
+        const interior=wreckInteriorMaterial(this.texture),structureMaterial=wreckStructureMaterial();
         const length=template.size.length(),worldLength=length*Math.max(root.scale.x,root.scale.y,root.scale.z),
             heft=blastHeft(worldLength,WRECK_FIGHTER_LENGTH,1.75),
             // Big hulls hold together a moment, then ease apart (user: capital
@@ -708,9 +742,14 @@ export class ShipWreckFactory {
         if(source.userData.glb)for(const extra of source.children.slice(1)){if(extra.name==='drone-docking-ports')continue;extra.traverseVisible(child=>{if(isSolid(child))attach(child,new THREE.Matrix4().multiplyMatrices(inverse,child.matrixWorld));});}
         for(const extra of externalHardware){extra.updateWorldMatrix(true,true);extra.traverseVisible(child=>{if(isSolid(child))attach(child,new THREE.Matrix4().multiplyMatrices(inverse,child.matrixWorld));});}
         root.name=`wreck-${ship.id}`;root.userData.wreckSections=parts;const drift=new THREE.Vector3().fromArray(ship.velocity??[0,0,0]),q=new THREE.Quaternion(),colors=[...materials.values()].filter(m=>m.color).map(m=>[m,m.color.clone()]);let age=0,disposed=false;
+        const signature=data.signature;
+        this.users.set(signature,(this.users.get(signature)??0)+1);
         let owners=1;
         const release=()=>{
             if(--owners)return;
+            const count=this.users.get(signature);
+            if(count>1)this.users.set(signature,count-1);
+            else {this.users.delete(signature);this.trimCache();}
             if(reveal){stopPreview();pending=undefined;reveal=undefined;}
             for(const material of materials.values())material.dispose();
             interior.dispose();structureMaterial.dispose();for(const geometry of ownedHardware)geometry.dispose();
@@ -763,7 +802,7 @@ export class ShipWreckFactory {
             if(geometry.userData.borrowedExterior)clearWreckPreview(geometry);
             else geometry.dispose();
         }
-        this.geometries.clear();this.cache.clear();this.texture?.dispose();
+        this.geometries.clear();this.cache.clear();this.users.clear();this.texture?.dispose();
     }
 }
 
