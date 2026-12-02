@@ -58,7 +58,7 @@ import { LOCATIONS, SUN_POSITION, sunPositionForSystem } from './data.js';
 import { createVoxelShipModel, createVoxelStationModel, paletteForFaction, shipVariantForRole } from './voxelModels.js';
 import { clamp, seededRandom } from './random.js';
 import { GRAVEYARD_MODEL_COLLIDERS, GRAVEYARD_MODEL_WRECKS, getAsteroidBaseMeshes, getGraveyardGeometry, getWreckNodeGeometry, getDamagedWreckNodeGeometry, salvageImpactFace, wreckNodeVisualScale } from './worldData.js';
-import {fieldModelURL,fetchModelBytes,modelNetworkBusy,promoteHullDownload} from './modelDelivery.js';
+import {fieldModelURL,fetchModelBytes,modelNetworkBusy} from './modelDelivery.js';
 import { loadGlb,modelLoaderBusy } from './glbLoader.js';
 import { paintShipMaterial, shipPaintFrames } from './shipLivery.js';
 import { addStationAssemblyShip, addStationOccupants, STATION_OCCUPANTS } from './stationOccupants.js';
@@ -3037,11 +3037,6 @@ export class SpaceRenderer {
         }
         this.updateGraveyardModelVisibility();
     }
-    startFlightHullStreaming() {
-        this.flightHullStreaming = true;
-        for (const variant of this.deferredHullModels ?? []) this.ensureGlbShipModel(variant, true);
-        this.deferredHullModels?.clear();
-    }
     // A conservative camera-space box encloses these fighter hulls and their
     // interpolation offset, including a hull that straddles the near plane.
     hullWithinView(point, margin) {
@@ -3768,14 +3763,7 @@ export class SpaceRenderer {
         }
     }
     ensureGlbShipModel(variant, background = false) {
-        if (this.glbShipModels.has(variant)) return;
-        if (this.glbShipLoading.has(variant)) {
-            if (!background && this.backgroundHullLoads?.delete(variant)) {
-                const config = GLB_SHIP_CONFIG[variant];
-                promoteHullDownload(config.path ?? `assets/models/ships/${config.file}`);
-            }
-            return;
-        }
+        if (this.glbShipModels.has(variant) || this.glbShipLoading.has(variant)) return;
         // A previously failed fetch parked no cache entry; hold the retry back
         // briefly (and back off per attempt) so an outage cannot turn the
         // per-frame sync into a request storm.
@@ -3785,7 +3773,6 @@ export class SpaceRenderer {
         const config = GLB_SHIP_CONFIG[variant];
         if (!config)
             return;
-        if (background) (this.backgroundHullLoads ??= new Set()).add(variant);
         const promise = loadGlb(config.path ?? `assets/models/ships/${config.file}`,undefined,
             {renderer:this.renderer, transferPriority:background ? 'low' : (config.largeAtlas ? 'high' : 'auto')})
             .then(async (model) => {
@@ -3841,7 +3828,6 @@ export class SpaceRenderer {
                 // the back-off delay.
                 console.warn(`GLB hull ${variant} (${config.path ?? config.file}) failed to load; using voxels.`, error);
                 this.glbShipModels.delete(variant);
-                this.backgroundHullLoads?.delete(variant);
                 this.glbShipLoading.delete(variant);
                 const attempts = (this.glbRetryCount?.get(variant) ?? 0) + 1;
                 (this.glbRetryCount ??= new Map()).set(variant, attempts);
@@ -4111,9 +4097,9 @@ export class SpaceRenderer {
             setCoverage(mesh, initial * (1 - t));
         }});
     }
-    queueTrafficHull(entity, variant) {
+    queueTrafficHull(entity, variant, allowDistantPrefetch) {
         const config = GLB_SHIP_CONFIG[variant];
-        if (!config || this.glbShipModels.has(variant) || (this.glbShipLoading.has(variant) && !this.backgroundHullLoads?.has(variant))) return;
+        if (!config || this.glbShipModels.has(variant) || this.glbShipLoading.has(variant)) return;
         if (!this.priorityTrafficHull(entity)) {
             const camera = this.camera?.position, p = entity.position;
             const distanceSq = camera && p ? (p[0]-camera.x)**2 + (p[1]-camera.y)**2 + (p[2]-camera.z)**2 : 0;
@@ -4123,26 +4109,23 @@ export class SpaceRenderer {
                 const approach = 1000 + speed * 2;
                 if (distanceSq > approach**2 &&
                     (distanceSq > reach**2 || !this.hullWithinView(this.tmpPosition.fromArray(p), 2))) {
-                    if (distanceSq <= LARGE_HULL_PREFETCH_RANGE**2 && !this.backgroundHullLoads?.has(variant)) {
-                        if (this.flightHullStreaming) this.ensureGlbShipModel(variant, true);
-                        else (this.deferredHullModels ??= new Set()).add(variant);
-                    }
+                    if (allowDistantPrefetch && distanceSq <= LARGE_HULL_PREFETCH_RANGE**2)
+                        this.ensureGlbShipModel(variant, true);
                     return;
                 }
             } else if (distanceSq >= reach**2) return;
         }
         this.ensureGlbShipModel(variant);
     }
-    syncShips(entities, alpha = 0, arrivalTime, dt = 0, weather) {
+    syncShips(entities, alpha = 0, arrivalTime, dt = 0, weather, allowDistantPrefetch = false) {
         const revision = ++this.shipSyncRevision,exhaustTime=performance.now()*.001;
-        this.deferredHullModels?.clear();
         let liveCount = 0;
         entities.forEach((entity) => {
             if (entity.hull <= 0 || entity.jumpPursuit) return;
             let mesh = this.shipMeshes.get(entity.id);
             if (mesh?.userData.syncRevision !== revision) liveCount++;
             const variant = shipVariantForEntity(entity);
-            this.queueTrafficHull(entity, variant);
+            this.queueTrafficHull(entity, variant, allowDistantPrefetch);
             // A race grid can supply an explicit hull variant even though the
             // entity role remains `trader`. Reconcile a changed variant just
             // like a newly spawned entity so a recycled id cannot keep the old

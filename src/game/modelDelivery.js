@@ -34,15 +34,9 @@ function modelKey(url) {
     return globalThis.document?.baseURI ? new URL(url, document.baseURI).href : String(url);
 }
 
-export function promoteHullDownload(url) {
-    pending.get(modelKey(url))?.background?.abort();
-}
-
-async function readModel(key, priority, signal) {
+async function readModel(key, priority) {
     const packed = /\.glb\.gz(?:[?#]|$)/.test(key);
-    const headers = packed && priority === 'low' && globalThis.navigator?.serviceWorker?.controller
-        ? {'X-Voidrunner-Hull-Prefetch':'1'} : undefined;
-    const response = await fetch(key, {priority, headers, signal, cache:downloaded.has(key) ? 'force-cache' : 'default'});
+    const response = await fetch(key, {priority, cache:downloaded.has(key) ? 'force-cache' : 'default'});
     if (!response.ok) throw new Error(`GLB ${key}: HTTP ${response.status}`);
     const bytes = packed ? await readGzipResponse(response, 0x46546c67) : await response.arrayBuffer();
     if (packed && (bytes.byteLength < 12 || new DataView(bytes).getUint32(0, true) !== 0x46546c67))
@@ -54,20 +48,9 @@ async function readModel(key, priority, signal) {
 export function fetchModelBytes(url, priority = 'auto') {
     const key = modelKey(url);
     const active = pending.get(key);
-    if (active) {
-        if (priority !== 'low') active.background?.abort();
-        return active.promise;
-    }
-    const background = priority === 'low' ? new AbortController() : undefined;
-    let transfer = readModel(key, priority, background?.signal);
-    if (background) {
-        transfer = transfer.catch(error => {
-            if (!background.signal.aborted) throw error;
-            return readModel(key, 'high');
-        });
-    }
-    const promise = transfer.finally(() => pending.delete(key));
-    pending.set(key, {background, promise});
+    if (active) return active;
+    const promise = readModel(key, priority).finally(() => pending.delete(key));
+    pending.set(key, promise);
     return promise;
 }
 
