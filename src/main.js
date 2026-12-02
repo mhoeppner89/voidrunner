@@ -1,3 +1,4 @@
+import { PROBE_LANGUAGE_KEY } from './game/storageKeys.js';
 import {fetchModelBytes} from './game/modelDelivery.js';
 import { normalizeControllerBindings } from './game/controllerBindings.js';
 import {newArenaRun,readArenaRun,writeArenaRun,arenaRecord} from './game/arenaRun.js';
@@ -173,9 +174,9 @@ const beginSession = (mode, arena, tutorial = true) => {
         // by a dev session used to override the player's saved choice forever.
         let probeLanguage = null;
         try {
-            probeLanguage = window.localStorage.getItem('__VOID_PRIVATEER_PROBE_LANG__');
+            probeLanguage = window.localStorage.getItem(PROBE_LANGUAGE_KEY);
             if (probeLanguage)
-                window.localStorage.removeItem('__VOID_PRIVATEER_PROBE_LANG__');
+                window.localStorage.removeItem(PROBE_LANGUAGE_KEY);
         }
         catch { /* Storage may be unavailable; use the current language setting. */ }
         const language = probeLanguage ?? save.settings?.language;
@@ -359,27 +360,40 @@ const withSession = (callback) => session
 // Standard plus the webkit-prefixed element (older Safari/Edge), so the
 // switch's enter/exit decision matches what the browser actually reports.
 const fullscreenElement = () => document.fullscreenElement ?? document.webkitFullscreenElement ?? null;
-const enterFullscreen = async () => {
-    try {
-        if (!fullscreenElement())
-            await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
-        const orientation = screen.orientation;
-        await orientation.lock?.('landscape');
-    }
-    catch {
-        ui.showToast(t('Fullscreen or orientation lock was declined by the browser.'), 'info', undefined, t('DISPLAY DENIED'));
-    }
-};
-const toggleFullscreen = async () => {
-    // A click on the switch while already fullscreen leaves fullscreen.
-    if (fullscreenElement()) {
-        try {
-            await document.exitFullscreen();
-        }
-        catch { /* ignore */ }
+const enterFullscreen = async (silent = false) => {
+    const {native, standalone, iosBrowser, canElementFullscreen} = ui.fullscreen.mode;
+    if (native || standalone) return;
+    if (iosBrowser) {
+        if (!silent) ui.fullscreen.help();
         return;
     }
-    await enterFullscreen();
+    if (!canElementFullscreen) return;
+    try {
+        if (!fullscreenElement()) {
+            const root = document.documentElement;
+            if (document.fullscreenEnabled !== false && root.requestFullscreen)
+                await root.requestFullscreen({navigationUI: 'hide'});
+            else await root.webkitRequestFullscreen();
+        }
+        await screen.orientation?.lock?.('landscape');
+    } catch {
+        if (!silent && !fullscreenElement())
+            ui.showToast(t('Fullscreen or orientation lock was declined by the browser.'), 'info', undefined, t('DISPLAY DENIED'));
+    }
+};
+let triedStartFullscreen = false;
+const fullscreenOnStart = () => {
+    if (triedStartFullscreen || !titleSettings.fullscreenOnStart) return;
+    triedStartFullscreen = true;
+    void enterFullscreen(true);
+};
+const toggleFullscreen = async () => {
+    if (fullscreenElement()) {
+        try {
+            if (document.exitFullscreen) await document.exitFullscreen();
+            else await document.webkitExitFullscreen();
+        } catch { /* The browser may already have exited. */ }
+    } else await enterFullscreen();
 };
 const assignSetting = (settings, key, value) => {
     if (key === 'music' || key === 'effects' || key === 'touchScale' || key === 'tiltSensitivity' || key === 'controllerDeadzone' || key === 'controllerSensitivity') {
@@ -391,7 +405,7 @@ const assignSetting = (settings, key, value) => {
     else if (key === 'steering') {
         settings.steering = 'stick';
     }
-    else if (key === 'tiltInvertPitch' || key === 'tiltInvertYaw' || key === 'flightAssist' || key === 'aimAssist' || key === 'vibration' || key === 'reducedDamageEffects' || key === 'easyMode') {
+    else if (key === 'tiltInvertPitch' || key === 'tiltInvertYaw' || key === 'flightAssist' || key === 'aimAssist' || key === 'vibration' || key === 'reducedDamageEffects' || key === 'easyMode' || key === 'fullscreenOnStart') {
         settings[key] = Boolean(value);
     }
     else if (key === 'quality' && (value === 'auto' || value === 'low' || value === 'high')) {
@@ -442,6 +456,15 @@ const actions = {
     observerReturnToEditor: () => session?.observerReturnToEditor(),
     observerClearFormation: () => session?.observerClearFormation(),
     observerRemoveShip: (unitId) => session?.observerRemoveShip(unitId),
+    fullscreenOnStart,
+    checkpointCareer: () => session?.persistSave(),
+    restartAfterImport: () => {
+        // Unload and visibility handlers normally checkpoint the old session.
+        // The confirmed file is now authoritative until the next boot.
+        if (session) cancelAnimationFrame(session.frameId);
+        session = undefined;
+        location.reload();
+    },
     requestFullscreen: () => void enterFullscreen(),
     toggleFullscreen: () => void toggleFullscreen(),
     launch: () => {

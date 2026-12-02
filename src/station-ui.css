@@ -155,7 +155,7 @@
 .sx-scroll { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(112, 214, 200, 0.35) transparent; }
 
 /* Buttons are hardware keys too. Specificity beats the global skins. */
-:is(#dock-screen, #ship-panel, #adventure-panel, #story-panel, #pause-panel, #map-panel, #arena-panel) .sx-btn {
+:is(#dock-screen, #ship-panel, #adventure-panel, #story-panel, #pause-panel, #map-panel, #arena-panel, #display-dialog, .install-strip) .sx-btn {
   position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
   min-height: 56px; padding: 8px 18px; margin: 0;
   font: 700 16px/1 var(--ui-text-font); letter-spacing: 0.12em; text-transform: uppercase; text-align: center; white-space: normal;
@@ -163,15 +163,15 @@
   box-shadow: 0 0 0 1px #000, 0 3px 0 rgba(0, 0, 0, 0.5);
   transition: filter 0.12s, transform 0.06s;
 }
-:is(#dock-screen, #ship-panel, #adventure-panel, #story-panel, #pause-panel, #map-panel, #arena-panel) .sx-btn small { font: 400 13px/1.1 var(--pixel-font); letter-spacing: 0; text-transform: none; opacity: 0.85; }
-:is(#dock-screen, #ship-panel, #adventure-panel, #story-panel, #pause-panel, #map-panel, #arena-panel) .sx-btn:hover:not(:disabled) { filter: brightness(1.1); }
-:is(#dock-screen, #ship-panel, #adventure-panel, #story-panel, #pause-panel, #map-panel, #arena-panel) .sx-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 0 0 1px #000, 0 1px 0 rgba(0, 0, 0, 0.5); }
-:is(#dock-screen, #ship-panel, #adventure-panel, #story-panel, #pause-panel, #map-panel, #arena-panel) .sx-btn:disabled { cursor: not-allowed; filter: grayscale(0.85) brightness(0.55); }
-:is(#dock-screen, #ship-panel, #adventure-panel, #story-panel, #pause-panel, #map-panel, #arena-panel) .sx-btn-primary { color: #2a1700; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35); background: linear-gradient(180deg, #ffe08e, #ffc94f 42%, #e49c33); border-color: #fff3c8 #8a5810 #6e4509 #ffe4a0; }
-:is(#dock-screen, #ship-panel, #adventure-panel, #story-panel, #pause-panel, #map-panel, #arena-panel) .sx-btn-secondary { color: #e2f7ff; text-shadow: 0 1px 0 #000; background: linear-gradient(180deg, var(--sx-key-top), var(--sx-key-mid) 55%, var(--sx-key-bot)); border-color: var(--sx-metal-hi) var(--sx-metal-deep) var(--sx-metal-deep) var(--sx-metal-edge); }
-:is(#dock-screen, #ship-panel, #adventure-panel, #story-panel, #pause-panel, #map-panel, #arena-panel) .sx-btn-ghost { min-height: 44px; color: var(--sx-phosphor); font-size: 14px; background: rgba(112, 214, 200, 0.05); border: 1px solid rgba(112, 214, 200, 0.4); box-shadow: none; }
-:is(#dock-screen, #ship-panel, #adventure-panel, #story-panel, #pause-panel, #map-panel, #arena-panel) .sx-btn-ghost:hover:not(:disabled) { color: #c8ffe4; background: rgba(112, 214, 200, 0.12); filter: none; }
-:is(#dock-screen, #ship-panel, #adventure-panel, #story-panel, #pause-panel, #map-panel, #arena-panel) .sx-btn-ghost:active:not(:disabled) { box-shadow: none; transform: translateY(1px); }
+:is(#dock-screen, #ship-panel, #adventure-panel, #story-panel, #pause-panel, #map-panel, #arena-panel, #display-dialog, .install-strip) .sx-btn small { font: 400 13px/1.1 var(--pixel-font); letter-spacing: 0; text-transform: none; opacity: 0.85; }
+:is(#dock-screen, #ship-panel, #adventure-panel, #story-panel, #pause-panel, #map-panel, #arena-panel, #display-dialog, .install-strip) .sx-btn:hover:not(:disabled) { filter: brightness(1.1); }
+:is(#dock-screen, #ship-panel, #adventure-panel, #story-panel, #pause-panel, #map-panel, #arena-panel, #display-dialog, .install-strip) .sx-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 0 0 1px #000, 0 1px 0 rgba(0, 0, 0, 0.5); }
+:is(#dock-screen, #ship-panel, #adventure-panel, #story-panel, #pause-panel, #map-panel, #arena-panel, #display-dialog, .install-strip) .sx-btn:disabled { cursor: not-allowed; filter: grayscale(0.85) brightness(0.55); }
+:is(#dock-screen, #ship-panel, #adventure-panel, #story-panel, #pause-panel, #map-panel, #arena-panel, #display-dialog, .install-strip) .sx-btn-primary { color: #2a1700; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35); background: linear-gradient(180deg, #ffe08e, #ffc94f 42%, #e49c33); border-color: #fff3c8 #8a5810 #6e4509 #ffe4a0; }
+:is(#dock-screen, #ship-panel, #adventure-panel, #story-panel, #pause-panel, #map-panel, #arena-panel, #display-dialog, .install-strip) .sx-btn-secondary { color: #e2f7ff; text-shadow: 0 1px 0 #000; background: linear-gradient(180deg, var(--sx-key-top), var(--sx-key-mid) 55%, var(--sx-key-bot)); border-color: var(--sx-metal-hi) var(--sx-metal-deep) var(--sx-metal-deep) var(--sx-metal-edge); }
+:is(#dock-screen, #ship-panel, #adventure-panel, #story-panel, #pause-panel, #map-panel, #arena-panel, #display-dialog, .install-strip) .sx-btn-ghost { min-height: 44px; color: var(--sx-phosphor); font-size: 14px; background: rgba(112, 214, 200, 0.05); border: 1px solid rgba(112, 214, 200, 0.4); box-shadow: none; }
+:is(#dock-screen, #ship-panel, #adventure-panel, #story-panel, #pause-panel, #map-panel, #arena-panel, #display-dialog, .install-strip) .sx-btn-ghost:hover:not(:disabled) { color: #c8ffe4; background: rgba(112, 214, 200, 0.12); filter: none; }
+:is(#dock-screen, #ship-panel, #adventure-panel, #story-panel, #pause-panel, #map-panel, #arena-panel, #display-dialog, .install-strip) .sx-btn-ghost:active:not(:disabled) { box-shadow: none; transform: translateY(1px); }
 :is(#dock-screen, #ship-panel, #adventure-panel, #story-panel, #pause-panel, #map-panel, #arena-panel) .sx-btn-danger { color: #fff2ee; text-shadow: 0 1px 0 #000; background: linear-gradient(180deg, #dc6450, #ac3a2b); border-color: #ffb8a8 #4a120b #360c07 #f28d7b; }
 
 /* Segmented control (on-screen tabs) and filter keys */
@@ -1901,4 +1901,55 @@
   }
   #map-panel .sector-system-map .map-node.kind-jump-point { width: 24%; min-width: 0; max-width: 24%; }
   #map-panel .sector-system-map .map-node > i { width: 8px; height: 8px; outline-offset: 1px; }
+}
+
+/* Installation and portable saves */
+#game-shell :is([data-fullscreen-control], [data-fullscreen-auto], .install-strip, [data-ui-command="install-app"], [data-ui-command="load-career"])[hidden] { display: none; }
+.install-strip {
+  display: flex; align-items: center; gap: 8px; margin-top: 16px; padding: 6px 8px;
+  background: var(--sx-panel); border-left: 2px solid var(--sx-phosphor);
+  font: 500 14px/1.2 var(--ui-text-font); color: var(--sx-text-2);
+}
+.install-strip > span { flex: 1; }
+.install-strip strong { color: var(--sx-phosphor); }
+#title-screen .install-strip button { flex: none; min-height: 36px; min-width: 36px; padding: 4px 8px; font: 600 13px/1 var(--ui-text-font); }
+#title-screen .install-strip [data-ui-command="dismiss-install"] { color: var(--sx-text-2); background: transparent; border: 0; box-shadow: none; font-size: 21px; }
+#display-dialog {
+  width: min(680px, calc(100% - var(--safe-left) - var(--safe-right) - 12px));
+  max-height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - 8px);
+  inset: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+  margin: auto; padding: 0; border: 0; background: transparent;
+  color: var(--sx-text); font: 500 17px/1.35 var(--ui-text-font);
+}
+#display-dialog::backdrop { background: rgba(2, 8, 18, .8); }
+#display-dialog .sx-panel-head { justify-content: space-between; gap: 12px; padding-block: 6px; }
+#display-dialog h2 { margin: 0; font: 400 26px/1 var(--pixel-font); color: var(--sx-gold); }
+#display-dialog .sx-btn { min-height: 42px; font: 600 15px/1.15 var(--ui-text-font); letter-spacing: .04em; }
+#display-dialog .sx-panel > p, .career-import { margin: 0; padding: 18px; }
+.career-import p { margin: 0 0 10px; }
+.install-columns { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+.install-steps { list-style: none; padding: 4px 16px; margin: 0; }
+.install-steps li { display: flex; gap: 12px; padding: 12px 0; align-items: center; }
+.install-steps li + li { border-top: 1px solid var(--sx-line); }
+.install-columns svg { flex: none; color: var(--sx-phosphor); }
+.install-steps span { display: block; color: var(--sx-text-2); }
+.install-directions, .install-career { padding: 18px; }
+.install-directions > p, .install-career > p { margin: 4px 0 14px; }
+.install-career { border-left: 1px solid var(--sx-line-2); background: var(--sx-panel); }
+.career-file-keys { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+#pause-panel .career-file-keys button { flex: 1; min-height: 44px; padding: 5px 8px; font: 600 14px/1.15 var(--ui-text-font); }
+@media (orientation: landscape) and (max-height: 520px) {
+  .title-card:has(.install-strip:not([hidden])) {
+    grid-template-areas: "utilities actions" "title actions" "tagline actions" "install actions";
+    grid-template-rows: repeat(4, auto); height: auto; max-width: 100%; gap: 4px 16px;
+  }
+  .install-strip { grid-area: install; gap: 3px; margin-top: 4px; padding: 2px 4px; font-size: 13px; }
+  .install-strip strong { display: block; }
+  .install-separator { display: none; }
+  #title-screen .install-strip button { min-height: 44px; min-width: 40px; }
+  #display-dialog { font-size: 15px; }
+  #display-dialog h2 { font-size: 22px; }
+  .install-steps li { padding: 8px 0; }
+  .install-directions, .install-career { padding: 12px; }
+  .title-card:has(.title-actions [data-ui-command="load-career"]:not([hidden])) .title-actions { gap: 3px; }
 }

@@ -16222,7 +16222,7 @@ export class GameSession {
             this.save.settings[key] = Boolean(value);
             this.input.configureTilt({ [key]: this.save.settings[key] });
         }
-        else if (key === 'flightAssist' || key === 'aimAssist' || key === 'vibration' || key === 'reducedDamageEffects' || key === 'easyMode') {
+        else if (key === 'flightAssist' || key === 'aimAssist' || key === 'vibration' || key === 'reducedDamageEffects' || key === 'easyMode' || key === 'fullscreenOnStart') {
             this.save.settings[key] = Boolean(value);
             if (key === 'vibration') {
                 this.input.configureGamepad(this.save.settings);

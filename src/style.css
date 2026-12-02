@@ -9982,7 +9982,8 @@ dealer's tabs, or its two-column showroom) used to stretch the whole dock to
   #game-shell[data-cockpit-touch=true] .touch-left .touch-throttle {
     left:max(0px, calc(env(safe-area-inset-left, 0px) - 3px));
   }
-  #game-shell[data-cockpit-touch=true] .touch-right :is(.touch-boost-right, .touch-fire) {
+  #game-shell[data-cockpit-touch=true] .touch-right :is(.touch-boost-right, .touch-fire),
+  #game-shell.is-standalone[data-cockpit-touch=true] .touch-secondary-row {
     position:relative;
     right:max(0px, calc(env(safe-area-inset-right, 0px) - 3px));
   }

@@ -5,6 +5,7 @@ review/
 *.tsbuildinfo
 *.DS_Store
 voidrunner-*.png
+!/assets/icons/voidrunner-*.png
 
 # Dev tooling — not part of the shipped game.
 .freebuff/
