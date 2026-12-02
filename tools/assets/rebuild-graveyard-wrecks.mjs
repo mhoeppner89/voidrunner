@@ -86,7 +86,7 @@ function glb(parts,sourceJson,sourceBin,materials,provenance) {
   // Do this after geometryFor: its cut-face recess/tear displacement can
   // separate a formerly closed cap from the hull and expose a flat sheet.
   const rendered=[];
-  for(const [slot,tris]of part.groups){if(!tris.length)continue;const g=wreckGeometryFor(tris,new T.Vector3(),part.planes,new T.Vector3(2.24,1,1)),a=g.attributes;
+  for(const [slot,tris]of part.groups){if(!tris.length)continue;const g=finish(wreckGeometryFor(tris,new T.Vector3(),part.planes,new T.Vector3(2.24,1,1))),a=g.attributes;
    for(let i=0;i<a.position.count;i+=3)rendered.push({mat:slot,v:[0,1,2].map(j=>({p:Array.from(a.position.array.subarray((i+j)*3,(i+j+1)*3)),n:Array.from(a.normal.array.subarray((i+j)*3,(i+j+1)*3)),uv:Array.from(a.uv.array.subarray((i+j)*2,(i+j+1)*2)),c:[1,1,1]}))});g.dispose();
   }
   const solid=solidifyWreckSurfaces(rendered,materials.length-2),groups=new Map();
@@ -94,7 +94,7 @@ function glb(parts,sourceJson,sourceBin,materials,provenance) {
   for(const t of solid.triangles){if(!groups.has(t.mat))groups.set(t.mat,[]);groups.get(t.mat).push(t);}
   const primitives=[];for(const [slot,tris]of groups){
     // The triangles are already displaced; mat=0 prevents a second cap recess.
-    const g=wreckGeometryFor(tris.map(t=>({...t,mat:0})),new T.Vector3(),[],new T.Vector3(2.24,1,1));
+    const g=finish(wreckGeometryFor(tris.map(t=>({...t,mat:0})),new T.Vector3(),[],new T.Vector3(2.24,1,1)));
     const unique=new Map(),positions=[],normals=[],uvs=[],indices=[];
     for(let i=0;i<g.attributes.position.count;i++) {
         const p=Array.from(g.attributes.position.array.subarray(i*3,i*3+3)),n=Array.from(g.attributes.normal.array.subarray(i*3,i*3+3)),uv=Array.from(g.attributes.uv.array.subarray(i*2,i*2+2));

@@ -238,7 +238,7 @@ test('flight waits for both drone coverage programs even when an older link exce
             },
         },
     });
-    const preparation = owner.prepareActiveScene({timeoutMs: 1}).then(() => { done = true; });
+    const preparation = owner.prepareActiveScene({timeoutMs: 1000, assetTimeoutMs: 1}).then(() => { done = true; });
     await submittedBoth;
     await new Promise(resolve => setTimeout(resolve, 10));
     assert.deepEqual(variants, [[false,true],[true,false],[false,true],[true,false]]);
@@ -287,4 +287,105 @@ test('the fallback drains links added during reflection and skips already prepar
     assert.ok(await finishSubmittedPrograms(renderer, () => false));
     assert.equal(seen.length, 2);
     assert.equal(await finishSubmittedPrograms(renderer, () => true), false);
+});
+
+test('flight veil releases on a stalled link, pending traffic, or a backgrounded tab', async () => {
+    const original=globalThis.document,doc=new EventTarget();
+    globalThis.document=doc;
+    try {
+        for(const reason of ['shader','traffic','hidden']){
+            doc.hidden=false;
+            const owner=Object.create(SpaceRenderer.prototype),root=new THREE.Group(),never=new Promise(()=>{});
+            let draws=0,submitted;
+            const started=new Promise(resolve=>{submitted=resolve;});
+            Object.assign(owner,{scene:new THREE.Scene(),camera:new THREE.PerspectiveCamera(),bloomSceneTarget:{},
+                prepareCombatWarmup:()=>root,bloomEnabled:()=>true,prepareSceneBuffers(){draws++;},
+                pendingTrafficWarmups:reason==='traffic'?new Set([never]):undefined,
+                renderer:{info:{programs:[]},getRenderTarget(){},setRenderTarget(){},compile(){}},
+                async compileFlightMaterials(target,cancel){
+                    submitted();
+                    if(reason==='traffic')return true;
+                    while(!cancel())await new Promise(r=>setTimeout(r,1));
+                    return false;
+                }});
+            const ready=owner.prepareActiveScene({timeoutMs:reason==='hidden'?5000:25});
+            await started;
+            if(reason==='hidden'){doc.hidden=true;doc.dispatchEvent(new Event('visibilitychange'));}
+            assert.equal(await ready,false);
+            assert.equal(root.parent,null);
+            assert.equal(draws,reason==='traffic'?1:0);
+            await new Promise(resolve=>setTimeout(resolve,5));
+            assert.equal(owner.pendingShaderCompiles.size,0);
+        }
+    } finally { if(original)globalThis.document=original;else delete globalThis.document; }
+});
+
+test('streamed traffic stays outside the scene until its own links and buffers are ready', async()=>{
+    const r=Object.create(SpaceRenderer.prototype),scene=new THREE.Scene(),root=new THREE.Group(),mesh=new THREE.Mesh();
+    let linked=false,submitted,uploaded=false;
+    const began=new Promise(resolve=>{submitted=resolve;});
+    scene.add(root);
+    Object.assign(r,{scene,combatWarmupRoot:root,camera:new THREE.PerspectiveCamera(),
+        prepareTrafficWarmup(stage){stage.add(mesh);},
+        renderer:{getRenderTarget(){},setRenderTarget(){},shadowMap:{},extensions:{has:()=>true},
+            compile(){submitted();},info:{programs:[{isReady:()=>linked,getUniforms(){assert.ok(linked);}}]}},
+        prepareTrafficBuffers(stage){assert.equal(stage.parent,null);uploaded=true;}});
+    const ready=r.prepareNewTrafficModel('mule',{});
+    await began;
+    assert.equal(scene.getObjectById(mesh.id),undefined);
+    assert.equal(r.detachedTrafficStages.size,1);
+    linked=true;await ready;
+    assert.equal(scene.getObjectById(mesh.id),undefined,'a stage cannot introduce a new lighting variant into an ongoing hidden draw');
+    Object.assign(r,{prepareCombatWarmup:()=>root,bloomEnabled:()=>true,bloomSceneTarget:{},
+        compileFlightMaterials:async()=>true,prepareSceneBuffers(){assert.equal(scene.getObjectById(mesh.id),undefined);}});
+    await r.prepareActiveScene();
+    assert.equal(root.getObjectById(mesh.id),mesh);
+    assert.equal(root.parent,null);
+    assert.equal(r.detachedTrafficStages.size,0);
+    assert.ok(uploaded);r.stationWarmupTarget.dispose();mesh.geometry.dispose();mesh.material.dispose();
+});
+
+test('flight retains tangent, RGBA and instanced program layouts and shares ordinary mesh submissions',async()=>{
+    const r=Object.create(SpaceRenderer.prototype),scene=new THREE.Scene(),material=new THREE.MeshStandardMaterial();
+    const make=()=>new THREE.Mesh(new THREE.BoxGeometry(),material);
+    const plain=make(),duplicate=make(),tangent=make(),rgba=make(),instanced=new THREE.InstancedMesh(plain.geometry,material,2);
+    tangent.geometry.computeTangents();rgba.geometry.setAttribute('color',new THREE.Float32BufferAttribute([1,1,1,1],4));
+    const sun=new THREE.DirectionalLight();scene.add(sun,plain,duplicate,tangent,rgba,instanced);
+    const calls=[];
+    Object.assign(r,{scene,camera:new THREE.PerspectiveCamera(),renderer:{info:{programs:[]},getRenderTarget(){},setRenderTarget(){},
+        compile(batch,camera,lighting){
+            const lights=[];lighting.traverseVisible(o=>{if(o.isLight)lights.push(o);});assert.deepEqual(lights,[sun]);
+            calls.push([...batch.children]);
+        }}});
+    await r.compileFlightMaterials({});
+    assert.equal(calls.length,2);
+    for(const batch of calls)assert.deepEqual(batch,[plain,tangent,rgba,instanced]);
+    for(const mesh of [plain,duplicate,tangent,rgba])mesh.geometry.dispose();
+    instanced.dispose();material.dispose();
+});
+
+test('a session that times out releases flight before its next visible render',async()=>{
+    const {GameSession}=await import('../../src/game/game.js');
+    let draws=0;
+    const session={save:{player:{}},renderer:{updateCamera(){},syncShips(){},syncProjectiles(){},syncPickups(){},
+        async prepareActiveScene(){return false;},render(){draws++;}}};
+    await GameSession.prototype.prepareFlightScene.call(session);
+    assert.ok(session.flightPrepared);
+    assert.equal(draws,0);
+    session.renderer.prepareActiveScene=async()=>true;
+    await GameSession.prototype.prepareFlightScene.call(session);assert.equal(draws,1);
+});
+
+test('parallel drivers can build flight effects while encounter assets load, and compile the final scene afterwards',async()=>{
+    const r=Object.create(SpaceRenderer.prototype),calls=[],model=new THREE.Group(),root=new THREE.Group();
+    let release;
+    const asset=new Promise(resolve=>{release=resolve;});
+    Object.assign(r,{scene:new THREE.Scene(),camera:new THREE.PerspectiveCamera(),glbShipLoading:new Map([['kestrel',asset]]),
+        bloomEnabled:()=>true,bloomSceneTarget:{},prepareCombatWarmup(){calls.push('effects');return root;},
+        renderer:{extensions:{has:()=>true},info:{programs:[]},getRenderTarget(){},setRenderTarget(){},compile(){}},
+        async compileFlightMaterials(){assert.equal(model.parent,this.scene);calls.push('programs');return true;},prepareSceneBuffers(){}});
+    const ready=r.prepareActiveScene({assetTimeoutMs:1000});
+    assert.deepEqual(calls,['effects']);
+    r.scene.add(model);release();assert.equal(await ready,true);
+    assert.deepEqual(calls,['effects','programs']);
 });

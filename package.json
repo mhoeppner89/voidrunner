@@ -19,7 +19,7 @@
     "test:browser": "node tests/browser/gameplay-smoke.mjs && node tests/browser/player-actions.mjs && node tests/browser/offline-startup.mjs",
     "test:browser:paul-farewell": "node tests/browser/tutorial-paul-farewell.mjs",
     "test:browser:tutorial": "node tests/browser/tutorial-departure.mjs && node tests/browser/tutorial-guidance.mjs && node tests/browser/tutorial-campaign.mjs && node tests/browser/vesper-lessons.mjs && node tests/browser/story-menus.mjs && node tests/browser/tutorial-mining.mjs",
-    "test:browser:wrecks": "node tests/browser/ship-wrecks.mjs",
+    "test:browser:wrecks": "node tests/browser/wreck-preparation.mjs && node tests/browser/ship-wrecks.mjs",
     "test:browser:weapons": "node tests/browser/weapon-groups.mjs",
     "test:browser:loot-collection": "node tests/browser/loot-collection.mjs",
     "test:browser:salvage": "node tests/browser/salvage-shooting.mjs",

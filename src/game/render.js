@@ -24,8 +24,8 @@ import {createCruiserTurret,createCruiserPdc,createCruiserEngineDamage,updateCru
 import { createShipExplosion, createHullDebris } from './explosionFx.js';
 import {derelictSurfaceObstacles,createDerelictVents,createDriveLeak} from './derelictFx.js';
 import {fractureBounds} from './wreckCover.js';
-import {ShipWreckFactory} from './shipWreckFx.js';
-import { isAppleTouchDevice, skipHiddenWorldMatrices, markAttributeSpan, configureShaderDiagnostics, prepareSceneTextures, drawWarmupBuffers, finishSubmittedPrograms, compileScenePrograms, prepareLinkedPrograms, prepareRenderScene, freezeStaticTransforms, waitForRenderWork } from './renderWork.js';
+import {ShipWreckFactory,prepareFighterWreckSurfaces} from './shipWreckFx.js';
+import { SHADER_WARMUP_TIMEOUT_MS, isAppleTouchDevice, skipHiddenWorldMatrices, markAttributeSpan, configureShaderDiagnostics, prepareSceneTextures, drawWarmupBuffers, finishSubmittedPrograms, compileScenePrograms, prepareLinkedPrograms, prepareRenderScene, freezeStaticTransforms, waitForRenderWork } from './renderWork.js';
 import { DRONE_PORTS } from './droneFlight.js';
 import {cockpitDamageStage} from './cockpitDamage.js';
 import {createGraveyardPlating,prepareGraveyardModel,arrangeGraveyardModel,batchGraveyardModelAsync,clipWreckSections,createCollisionWreck,installWreckDrawRanges} from './graveyardArt.js';
@@ -95,7 +95,6 @@ export const WRECK_RENDER_DISTANCE = 40000;
 const WRECK_RENDER_DISTANCE_SQ = WRECK_RENDER_DISTANCE * WRECK_RENDER_DISTANCE;
 const MOURNING_ROOT_VISIBILITY_RANGE = WRECK_RENDER_DISTANCE + 6000;
 const MOURNING_ROOT_VISIBILITY_RANGE_SQ = MOURNING_ROOT_VISIBILITY_RANGE * MOURNING_ROOT_VISIBILITY_RANGE;
-const SHADER_WARMUP_TIMEOUT_MS = 8000;
 const planetSurfaceCanvases=new Map(), preparedPlanetTextures=new Map();
 let preparingPlanetTextures;
 const planetTextureKey=(seed,base,accent,size,water)=>`${seed}:${base}:${accent}:${size}:${Boolean(water)}`;
@@ -1714,7 +1713,7 @@ export class SpaceRenderer {
                 // frame that reveals the new station.
                 this.stationWarmupTarget ??= new THREE.WebGLRenderTarget(1, 1, {type: THREE.HalfFloatType});
                 await prepareRenderScene(this.renderer, model, this.camera, this.stationWarmupTarget, {
-                    lightingScene: this.scene, timeoutMs: Infinity, shouldCancel: () => stale() || this.contextLost,
+                    lightingScene: this.scene, timeoutMs: SHADER_WARMUP_TIMEOUT_MS, shouldCancel: () => stale() || this.contextLost,
                 });
                 if (stale()) { this.disposeObject(model); return; }
                 for (const old of [...root.children]) {
@@ -3013,7 +3012,7 @@ export class SpaceRenderer {
         this.stationWarmupTarget ??= new THREE.WebGLRenderTarget(1,1,{type:THREE.HalfFloatType});
         try {
             await prepareRenderScene(this.renderer,stage,this.camera,this.stationWarmupTarget,{
-                lightingScene:this.scene, timeoutMs:Infinity, shouldCancel:()=>this.disposed || this.contextLost,
+                lightingScene:this.scene, timeoutMs:SHADER_WARMUP_TIMEOUT_MS, shouldCancel:()=>this.disposed || this.contextLost,
             });
         } catch (error) {
             this.disposeObject(stage);
@@ -3800,21 +3799,38 @@ export class SpaceRenderer {
                     this.disposeObject(model);
                     return null;
                 }
+                const wreckModels=[];
                 if(variant==='scrapper') {
                     this.glbShipPaintModels??=new Map();
                     for(const paint of ['concord','alliance','independents']) {
                         const alternate=await loadGlb(fleetPaintPath(variant,paint));
                         this.prepareGlbShip(alternate,config,variant);
+                        wreckModels.push(alternate);
                         this.glbShipPaintModels.set(`${variant}:${paint}`,alternate);
                     }
                 }
                 const ready = this.prepareGlbShip(model, config, variant);
                 // Keep the cheap, already prepared placeholder until the new
                 // hull's material variants are ready for its first visible draw.
-                const preparation = this.prepareNewTrafficModel(variant, ready);
+                const paintReady = Promise.resolve(this.prepareNewTrafficModel(variant, ready))
+                    .catch(error=>console.warn(`Traffic material preparation interrupted for ${variant}.`,error));
+                const scale=config.baseScale??1;
+                const bounds=fractureBounds(variant,npcShipScaleForVariant(variant)/scale);
+                const prepareCuts=()=>Promise.all([ready,...wreckModels].map(hull=>
+                    prepareFighterWreckSurfaces(hull,variant,bounds,scale,()=>this.disposed)));
+                const clients=[...(this.shipMeshes?.values()??[])].filter(mesh=>mesh.userData.variant===variant);
+                const raceOnly=clients.length>0&&clients.every(mesh=>mesh.presentationActor?.race);
+                if(raceOnly){
+                    // Timed racers never die. A later combat pilot shares this
+                    // download and starts the cut buffers on first demand.
+                    let pending;
+                    ready.prepareCombatWreck=()=>pending??=prepareCuts().catch(error=>
+                        console.warn(`Wreck preparation interrupted for ${variant}.`,error)
+                    ).finally(()=>{delete ready.prepareCombatWreck;});
+                }
+                const preparation=raceOnly?paintReady:Promise.all([paintReady,prepareCuts()]);
                 (this.pendingTrafficWarmups ??= new Set()).add(preparation);
                 try { await preparation; }
-                catch (error) { console.warn(`Traffic material preparation interrupted for ${variant}.`, error); }
                 finally { this.pendingTrafficWarmups.delete(preparation); }
                 if (this.disposed) { this.disposeObject(model); return null; }
                 this.glbShipModels.set(variant, ready);
@@ -3863,7 +3879,8 @@ export class SpaceRenderer {
         if (config.turretPaintVariant) this.ensureGlbShipModel(config.turretPaintVariant);
         const wrapper = new THREE.Group();
         const paint=resolveFleetPaint(variantOverride ?? shipVariantForEntity(entity),entity);
-        const group = (this.glbShipPaintModels?.get(`${variantOverride ?? shipVariantForEntity(entity)}:${paint.startsWith('independent-')?'independents':paint}`) ?? model).clone(true);
+        wrapper.wreckModel = this.glbShipPaintModels?.get(`${variantOverride ?? shipVariantForEntity(entity)}:${paint.startsWith('independent-')?'independents':paint}`) ?? model;
+        const group = wrapper.wreckModel.clone(true);
         wrapper.add(group);
         const variant = variantOverride ?? shipVariantForEntity(entity);
         const ports = this.createDronePorts(equipmentHullId(variant));
@@ -3994,6 +4011,7 @@ export class SpaceRenderer {
     }
     // Replace a voxel placeholder with the real hull once its GLB resolves.
     swapShipMesh(entity, voxelMesh, model, variant) {
+        if(!entity.race&&model.prepareCombatWreck){model.prepareCombatWreck();return;}
         const resolvedVariant = variant ?? shipVariantForEntity(entity);
         if (GLB_SHIP_CONFIG[resolvedVariant]?.largeAtlas && voxelMesh.userData.presented && voxelMesh.visible && !this.priorityTrafficHull(entity)) {
             if (this.hullWithinView(voxelMesh.position, 1.3) ||
@@ -4144,7 +4162,7 @@ export class SpaceRenderer {
             }
             if (!mesh) {
                 const ready = this.glbShipModels.get(variant);
-                if (ready) {
+                if (ready && (entity.race || !ready.prepareCombatWreck)) {
                     mesh = this.createGlbShipMesh(entity, ready, GLB_SHIP_CONFIG[variant], variant);
                 }
                 else {
@@ -7166,15 +7184,8 @@ export class SpaceRenderer {
         root.add(new THREE.Mesh(depthGeometry,depth));
         const depthInstances=new THREE.InstancedMesh(depthGeometry,depth,1);
         depthInstances.setColorAt(0,new THREE.Color(0xffffff));root.add(depthInstances);
-        const textures = new Set();
-        root.traverse(object => {
-            for (const material of Array.isArray(object.material) ? object.material : [object.material]) {
-                if (!material) continue;
-                for (const value of Object.values(material))
-                    if (value?.isTexture && value.image?.width > 0) textures.add(value);
-            }
-        });
-        for (const texture of textures) this.renderer.initTexture?.(texture);
+        // prepareActiveScene uploads these together with the world textures
+        // while their shader programs are linking.
         return root;
     }
     prepareTrafficWarmup(root, models = this.glbShipModels ?? []) {
@@ -7286,15 +7297,17 @@ export class SpaceRenderer {
             }
         });
     }
-    compileDepartureFreighterPaint(target) {
+    compileDepartureFreighterPaint(target, incoming) {
         if (!this.prepareFreighterPaint || !this.combatWarmupRoot) return [];
         const meshes = [], originals = new Map();
-        this.combatWarmupRoot.traverse(mesh => {
+        const collect = mesh => {
             if (!mesh.userData.departureFreighterPaint) return;
             meshes.push(mesh);
             const paint = mesh.material;
             originals.set(paint, [paint.side, paint.emissiveMap]);
-        });
+        };
+        this.combatWarmupRoot.traverse(collect);
+        incoming?.traverse(collect);
         if (!meshes.length) return [];
         this.prepareFreighterPaint = false;
         // Incoming freighters use this same plated hull layout on both faces.
@@ -7321,13 +7334,15 @@ export class SpaceRenderer {
     async prepareNewTrafficModel(variant, model) {
         const root = this.combatWarmupRoot;
         if (!root || this.disposed || this.contextLost) return;
-        const first = root.children.length, stage = new THREE.Group();
-        this.prepareTrafficWarmup(root, [[variant, model]]);
-        for (const child of root.children.slice(first)) stage.add(child);
+        const stage = new THREE.Group();
+        // Claim shared geometry/paint keys immediately, but keep the new
+        // drawables out of the main hidden draw until their own links settle.
+        stage.userData = root.userData;
+        this.prepareTrafficWarmup(stage, [[variant, model]]);
         if (!stage.children.length) return;
-        root.add(stage); // retain program references, including after NPCs leave
+        (this.detachedTrafficStages ??= new Set()).add(stage);
         this.stationWarmupTarget ??= new THREE.WebGLRenderTarget(1, 1, {type: THREE.HalfFloatType});
-        const shouldCancel = () => this.disposed || this.contextLost;
+        const shouldCancel = () => this.disposed || this.contextLost || this.combatWarmupRoot !== root || globalThis.document?.hidden;
         if (!await prepareSceneTextures(this.renderer, stage, shouldCancel) || shouldCancel()) return;
         // A streamed hull can finish linking after the player crosses the
         // asteroid shadow boundary. Upload with the lighting state we submitted.
@@ -7335,13 +7350,20 @@ export class SpaceRenderer {
         const lighting = {enabled: shadow.enabled, type: shadow.type, cast: this.sunLight?.castShadow,
             fog: this.scene.fog, environment: this.scene.environment};
         const programs = compileScenePrograms(this.renderer, stage, this.camera, this.stationWarmupTarget, this.scene);
-        programs.push(...this.compileDepartureFreighterPaint(this.stationWarmupTarget));
+        programs.push(...this.compileDepartureFreighterPaint(this.stationWarmupTarget,stage));
         if (!await prepareLinkedPrograms(this.renderer, programs, {shouldCancel}) || shouldCancel()) return;
         await this.prepareTrafficBuffers(stage, lighting);
-        await waitForRenderWork(this.renderer, {shouldCancel});
+        if (!await waitForRenderWork(this.renderer, {shouldCancel}) || shouldCancel()) return;
+        stage.trafficBuffersReady = true;
+        // A running world warmup captured its own shadow and light variants.
+        // Hold late hulls off scene until that draw has finished.
+        if (root.parent !== this.scene && this.detachedTrafficStages.delete(stage)) root.add(stage);
     }
     disposeCombatWarmup() {
         if (!this.combatWarmupRoot) return;
+        this.combatWarmupRoot.removeFromParent();
+        for (const stage of this.detachedTrafficStages ?? []) this.combatWarmupRoot.add(stage);
+        this.detachedTrafficStages?.clear();
         // Layout representatives own tiny geometry; actual hull buffers and
         // every texture remain owned by the GLB cache.
         const borrowed=[];
@@ -7404,7 +7426,7 @@ export class SpaceRenderer {
             meshes.forEach((mesh, i) => { mesh.frustumCulled = culling[i]; });
         }
     }
-    async compileFlightMaterials(sceneTarget) {
+    async compileFlightMaterials(sceneTarget, shouldCancel = () => this.disposed || this.contextLost) {
         const renderer = this.renderer, stages = [];
         const prepare = (object, camera, target, lightingScene = object) => {
             const previous = renderer.getRenderTarget();
@@ -7420,8 +7442,23 @@ export class SpaceRenderer {
         // Three compiles each renderable independently. Pass the original
         // objects (instancing and skinning affect shaders) and the actual
         // lighting scene. Restrict traversal to this slice without reparenting.
-        const drawables = [];
-        this.scene.traverse(object => { if (object.material) drawables.push(object); });
+        const drawables = [], standardMeshes = new Map();
+        this.scene.traverse(object => {
+            if (!object.material) return;
+            // Three's ordinary mesh programs vary with tangent and RGBA colour
+            // attributes. Keep all other renderable layouts as separate inputs.
+            const geometry = object.geometry;
+            if (object.type === 'Mesh' && !object.isInstancedMesh && !object.isBatchedMesh &&
+                !Array.isArray(object.material) && geometry &&
+                !Object.keys(geometry.morphAttributes).length) {
+                const flag = 1 << (Number(Boolean(geometry.attributes.tangent)) +
+                    (geometry.attributes.color?.itemSize === 4 ? 2 : 0));
+                const previous = standardMeshes.get(object.material) ?? 0;
+                if (previous & flag) return;
+                standardMeshes.set(object.material, previous | flag);
+            }
+            drawables.push(object);
+        });
         const batch = new THREE.Group();
         batch.traverse = visitor => batch.children.forEach(visitor);
         batch.traverseVisible = batch.traverse;
@@ -7440,31 +7477,42 @@ export class SpaceRenderer {
             });
         }
         const regions = [...(this.instanceRoots?.values() ?? [])];
+        // WebGLRenderer.compile traverses the lighting scene solely to gather
+        // visible lights. Hundreds of material slices use the same lights,
+        // fog and environment. Refresh the list after every asynchronous yield.
+        const lighting = Object.create(this.scene);
+        let lights;
+        lighting.traverseVisible = visit => lights.forEach(visit);
         let deadline = performance.now() + 8;
         try {
             for (const shadowed of [false, true]) {
                 for (let start = 0; start < Math.max(1, drawables.length); start += 32) {
                     if (performance.now() >= deadline) {
-                        await yieldStartup();
+                        await (globalThis.scheduler?.yield?.() ?? yieldStartup());
+                        lights = undefined;
                         deadline = performance.now() + 8;
                     }
-                    if (this.disposed || this.contextLost) return;
+                    if (shouldCancel()) return false;
                     const visibility = regions.map(root => root.visible);
                     const shadows = renderer.shadowMap?.enabled, type = renderer.shadowMap?.type;
                     const castShadow = this.sunLight?.castShadow;
                     try {
                         for (const root of regions) root.visible = true;
+                        if (!lights) {
+                            lights = [];
+                            this.scene.traverseVisible(object => { if (object.isLight) lights.push(object); });
+                        }
                         if (renderer.shadowMap) {
                             renderer.shadowMap.enabled = shadowed;
                             if (shadowed) renderer.shadowMap.type = THREE.PCFSoftShadowMap;
                         }
                         if (this.sunLight) this.sunLight.castShadow = shadowed;
                         batch.children = drawables.slice(start, start + 32);
-                        prepare(batch, this.camera, sceneTarget, this.scene);
+                        prepare(batch, this.camera, sceneTarget, lighting);
                         if (start === 0 && drones.length) {
                             batch.children = drones;
                             for (const paint of dronePaints) paint.alphaHash = !paint.alphaHash;
-                            try { prepare(batch, this.camera, sceneTarget, this.scene); }
+                            try { prepare(batch, this.camera, sceneTarget, lighting); }
                             finally { for (const paint of dronePaints) paint.alphaHash = !paint.alphaHash; }
                         }
                     } finally {
@@ -7501,34 +7549,51 @@ export class SpaceRenderer {
         } finally {
             await Promise.all(stages);
         }
+        if (shouldCancel()) return false;
         this.compileDepartureFreighterPaint(sceneTarget);
-        return prepareLinkedPrograms(renderer, [...(renderer.info?.programs ?? [])], {shouldCancel: () => this.disposed || this.contextLost});
+        return prepareLinkedPrograms(renderer, [...(renderer.info?.programs ?? [])], {shouldCancel});
     }
     async prepareActiveScene({timeoutMs = SHADER_WARMUP_TIMEOUT_MS, assetTimeoutMs = 350, docked = false} = {}) {
-        if (this.disposed || this.contextLost)
-            return;
+        if (this.disposed || this.contextLost || globalThis.document?.hidden)
+            return false;
         // A title visit never needs the flight fracture headers. Start this
         // small request alongside the encounter assets behind the loading veil.
         this.prepareFreighterPaint = docked && !this.renderer.extensions?.has?.('KHR_parallel_shader_compile');
         const layouts=import('./wreckLayouts.js').then(module=>{this.wreckLayouts=module.wreckLayouts;},()=>{});
         let timeoutId;
-        let combatWarmup;
+        let combatWarmup, interrupted = false, finishWait;
+        const stop = () => { interrupted = true; finishWait(false); };
+        const interrupt = new Promise(resolve => { finishWait = resolve; });
+        const onVisibility = () => { if (globalThis.document?.hidden) stop(); };
+        const deadline = performance.now() + timeoutMs;
+        const shouldCancel = () => interrupted || this.disposed || this.contextLost ||
+            globalThis.document?.hidden || performance.now() >= deadline;
+        const wait = task => Promise.race([task, interrupt]);
+        const timer = setTimeout(stop, timeoutMs);
+        globalThis.document?.addEventListener?.('visibilitychange', onVisibility);
         try {
             // updateCamera starts the wreck load when the field can be seen
             // (including from Cairn). Wait for that work behind the cover.
             const nearby = this.graveyardModelLoading;
             // Stations and parked hulls can finish loading after the primitive
             // scene. Include them before compiling, not on the first flyby.
-            await Promise.race([
-                Promise.all([layouts,nearby, ...(this.stationModelLoads?.values() ?? []), ...(this.glbShipLoading?.values() ?? [])]),
+            const encounterAssets = wait(Promise.race([
+                Promise.allSettled([layouts,nearby, ...(this.stationModelLoads?.values() ?? []), ...(this.glbShipLoading?.values() ?? [])]),
                 new Promise(resolve => { timeoutId = setTimeout(resolve, assetTimeoutMs); }),
-            ]);
+            ]));
+            // Build flight effects and request the drone models while nearby
+            // ships and stations are loading. Each incoming hull prepares its
+            // own shaders and buffers before it joins the hidden draw.
+            if (this.renderer.extensions?.has?.('KHR_parallel_shader_compile'))
+                combatWarmup = this.prepareCombatWarmup();
+            await encounterAssets;
             clearTimeout(timeoutId); timeoutId = undefined;
-            if (this.disposed || this.contextLost) return;
-            combatWarmup = this.prepareCombatWarmup();
+            if (shouldCancel()) return false;
+            combatWarmup ??= this.prepareCombatWarmup();
             // Tiny drone models must join the material warmup, rather than
             // replacing their placeholder for the first time during mining.
-            await Promise.race([this.droneWarmupReady,new Promise(resolve=>{timeoutId=setTimeout(resolve,timeoutMs);})]);
+            await wait(this.droneWarmupReady);
+            if (shouldCancel()) return false;
             clearTimeout(timeoutId);timeoutId=undefined;
             this.scene.add(combatWarmup);
             // The world always renders to a linear scene target. Only the final
@@ -7541,32 +7606,48 @@ export class SpaceRenderer {
                 this.ensurePixelPipeline();
                 sceneTarget = this.pixelSceneTarget;
             }
-            const compile = this.compileFlightMaterials(sceneTarget);
+            const compile = this.compileFlightMaterials(sceneTarget, shouldCancel);
             // Keep resources alive through cancellation and driver readiness.
             this.pendingShaderCompiles ??= new Set();
             this.pendingShaderCompiles.add(compile);
             const settled = () => this.pendingShaderCompiles.delete(compile);
             compile.then(settled, settled);
-            if (!await compile || this.disposed || this.contextLost) return;
-            if (this.renderer.initTexture && !await prepareSceneTextures(this.renderer, this.scene, () => this.disposed || this.contextLost)) return;
-            await yieldStartup();
-            if (!await finishSubmittedPrograms(this.renderer, () => this.disposed || this.contextLost)) return;
+            // Upload textures while the driver links. Neither operation draws
+            // the scene, and both restore the target before yielding.
+            const textures = this.renderer.initTexture ? prepareSceneTextures(this.renderer, this.scene, shouldCancel) : true;
+            const prepared = await wait(Promise.all([compile, textures]));
+            if (shouldCancel() || !prepared || prepared.includes(false)) return false;
+            await wait(yieldStartup());
+            if (shouldCancel()) return false;
+            if (!await wait(finishSubmittedPrograms(this.renderer, shouldCancel, timeoutMs))) return false;
             this.prepareSceneBuffers();
-            await waitForRenderWork(this.renderer,{timeoutMs,shouldCancel:()=>this.disposed||this.contextLost});
+            if (!await wait(waitForRenderWork(this.renderer,{timeoutMs,shouldCancel}))) return false;
             // A hull may have started linking while the world was preparing.
             // Finish submitted GPU work behind the veil. Network-only loads
             // keep their normal streaming behaviour.
-            while (this.pendingTrafficWarmups?.size && !this.disposed && !this.contextLost)
-                await Promise.allSettled([...this.pendingTrafficWarmups]);
+            while (this.pendingTrafficWarmups?.size && !shouldCancel())
+                await wait(Promise.allSettled([...this.pendingTrafficWarmups]));
+            return !shouldCancel();
         }
         catch (error) {
             // Shader compilation can be interrupted by a context reset. The
             // normal first render remains a safe fallback and must still run.
             console.warn('Flight-scene shader warm-up was interrupted.', error);
+            return false;
         }
         finally {
+            interrupted = true;
+            clearTimeout(timer);
+            globalThis.document?.removeEventListener?.('visibilitychange', onVisibility);
             this.prepareFreighterPaint = false;
-            if (combatWarmup) this.scene.remove(combatWarmup);
+            if (combatWarmup) {
+                this.scene.remove(combatWarmup);
+                for (const stage of this.detachedTrafficStages ?? []) {
+                    if (!stage.trafficBuffersReady) continue;
+                    this.detachedTrafficStages.delete(stage);
+                    combatWarmup.add(stage);
+                }
+            }
             if (timeoutId !== undefined)
                 clearTimeout(timeoutId);
         }

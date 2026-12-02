@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import * as T from 'three';
 import {buildWreckLayouts} from '../../tools/assets/generate-wreck-layouts.mjs';
-import {ShipWreckFactory,wreckLayoutKey} from '../../src/game/shipWreckFx.js';
+import {ShipWreckFactory,wreckLayoutKey,prepareFighterWreckSurfaces} from '../../src/game/shipWreckFx.js';
 import {wreckLayouts} from '../../src/game/wreckLayouts.js';
 import {SpaceRenderer,GLB_SHIP_CONFIG} from '../../src/game/render.js';
 import {buildGlbScene} from '../../src/game/glbLoader.js';
@@ -19,7 +19,7 @@ test('cold kills allocate the same UUIDs at death and fill byte-identical buffer
         radialTexture:()=>null,wreckFactory:{schedule(){}},ensureGlbShipModel(){},createDronePorts:()=>new T.Group()
     });
     try {
-        for(const variant of ['hermod','dvergr','caravan','picket','concord-carrier']){
+        for(const variant of ['kestrel','lancer','hermod','dvergr','caravan','picket','concord-carrier']){
             const cfg=GLB_SHIP_CONFIG[variant],bytes=await readFile(cfg.path??'assets/models/ships/'+cfg.file);
             const model=renderer.prepareGlbShip(await buildGlbScene(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength)),cfg,variant);
             const actor={id:'victim',variant,role:'trader',faction:'independents',position:[15,64,-32],velocity:[1,-2,3]};
@@ -43,10 +43,13 @@ test('cold kills allocate the same UUIDs at death and fill byte-identical buffer
                     const killDraws=draws,objects=[];
 
                     if(defer){
-                        assert.equal(factory.jobs.size,1,variant+' must take the cold flight path');
+                        const small=['kestrel','lancer','hermod'].includes(variant);
+                        assert.equal(factory.jobs.size,small?0:1,variant+' cold factory without a published model');
+                    }
+                    if(defer&&factory.jobs.size){
                         const [key,job]=factory.jobs.entries().next().value;
                         assert.ok(job.preview);
-                        if(layouts===wreckLayouts)assert.ok(layouts[wreckLayoutKey(job.data)],'authored pose must hit the generated layout');
+                        if(layouts===wreckLayouts)assert.ok(layouts[wreckLayoutKey(job.data)]??layouts[wreckLayoutKey(job.data,true)],'authored pose must hit the generated layout');
                         while(!factory.step(key,job)){}
                         assert.equal(draws,killDraws,'idle filling must not draw random numbers');
                     }
@@ -65,13 +68,64 @@ test('cold kills allocate the same UUIDs at death and fill byte-identical buffer
             };
             for(const partlyPrepared of [false,true])assert.deepEqual(run(true,partlyPrepared),run(false,partlyPrepared),variant);
             if(variant==='picket'){
-                source.userData.rotor.rotation.set(.43,1.58,0,'YXZ');
-                source.userData.rotor.updateMatrix();
-                assert.deepEqual(run(true,false,{}),run(false,false),'turning damaged Tacita dish');
+                for(const [tilt,yaw] of [[0,2.1],[.43,1.58],[25*Math.PI/180,4]]){
+                    source.userData.rotor.rotation.set(tilt,yaw,0,'YXZ');
+                    source.userData.rotor.updateMatrix();
+                    assert.deepEqual(run(true,false),run(false,false),'turning Tacita dish');
+                }
             }
         }
     }finally{
         Math.random=oldRandom;
         if(oldBitmap===undefined)delete globalThis.createImageBitmap;else globalThis.createImageBitmap=oldBitmap;
+    }
+});
+
+test('first fighter death uses the exact cut buffers, material slots and UUIDs in any flight pose',async t=>{
+    const bitmap=globalThis.createImageBitmap;
+    globalThis.createImageBitmap=async()=>({width:1,height:1});
+    t.after(()=>{if(bitmap)globalThis.createImageBitmap=bitmap;else delete globalThis.createImageBitmap;});
+    const renderer=Object.assign(Object.create(SpaceRenderer.prototype),{
+        radialTexture:()=>null,wreckFactory:{schedule(){}},ensureGlbShipModel(){},createDronePorts:()=>new T.Group(),
+    });
+    let count=0,state=1;
+    t.mock.method(Math,'random',()=>{count++;state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;});
+    for(const [variant,livery] of [['kestrel','independent-bands'],['legionary','alliance'],['talon','independent-surveyor'],['lancer','original']]){
+        const cfg=GLB_SHIP_CONFIG[variant],bytes=await readFile('assets/models/ships/'+cfg.file);
+        const model=renderer.prepareGlbShip(await buildGlbScene(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength)),cfg,variant);
+        const actor={id:'victim',variant,livery,faction:'independents',role:'trader',position:[2352,172,-963],velocity:[0,0,0]};
+        const source=renderer.createGlbShipMesh(actor,model,cfg,variant);
+        const capture=(cold,partial=false)=>{
+            const factory=new ShipWreckFactory();count=0;state=812;
+            try{
+                if(cold){
+                    factory.schedule(source);
+                    const job=factory.jobs.values().next().value;
+                    assert.ok(job.fighter,'idle work uses the published fighter surfaces');
+                    assert.equal(job.next,0,'death precedes the first geometry allocation');
+                    assert.equal(factory.cache.size,0,'first kill has no material template');
+                    if(partial)while(!job.next)assert.equal(factory.step(job.data.signature,job),false);
+                }
+                const effect=factory.create(source,actor,[],cold?wreckLayouts:undefined);
+                assert.equal(factory.jobs.size,0);
+                const hash=createHash('sha256'),ids=[];
+                effect.object.traverse(o=>{
+                    ids.push([o.uuid,o.geometry?.uuid,o.material?.uuid]);
+                    if(!o.geometry)return;
+                    for(const [name,attribute] of Object.entries(o.geometry.attributes)){
+                        const a=attribute.array;
+                        hash.update(name);hash.update(Buffer.from(a.buffer,a.byteOffset,a.byteLength));
+                    }
+                });
+                effect.dispose();
+                return {hash:hash.digest('hex'),ids,count};
+            }finally{factory.dispose();}
+        };
+        const expected=capture(false);
+        count=0;
+        await prepareFighterWreckSurfaces(model,variant,source.userData.fractureBounds,source.userData.baseScale);
+        assert.equal(count,0,'model preparation must not draw random numbers');
+        source.position.fromArray(actor.position);source.rotation.set(.33,-.74,.01);source.scale.setScalar(source.userData.baseScale);
+        for(const partial of [false,true])assert.deepEqual(capture(true,partial),expected,variant+' '+livery);
     }
 });

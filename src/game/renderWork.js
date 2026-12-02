@@ -1,5 +1,6 @@
 // Render-only work reduction. Explicit world-space queries still use Three's
 // updateWorldMatrix(), including for hidden objects; gameplay is unaffected.
+export const SHADER_WARMUP_TIMEOUT_MS = 8000;
 const guardedRoots = new WeakSet();
 const preparedPrograms = new WeakSet();
 const appleCompileBatches = new WeakMap();
@@ -44,7 +45,7 @@ export function freezeStaticTransforms(root, dynamic = new Set()) {
 // A hidden warmup draw queues GPU work; it is not necessarily finished when
 // render() returns. Wait without blocking input/animation, behind the loading
 // cover, instead of paying that queue at the next visible buffer upload.
-export async function waitForRenderWork(renderer,{timeoutMs=8000,shouldCancel=()=>false}={}) {
+export async function waitForRenderWork(renderer,{timeoutMs=SHADER_WARMUP_TIMEOUT_MS,shouldCancel=()=>false}={}) {
     const gl=renderer.getContext?.();
     if(!gl?.fenceSync||!gl.clientWaitSync)return true;
     if(shouldCancel())return false;
@@ -132,7 +133,7 @@ export function prepareSceneTextures(renderer, scene, shouldCancel = () => false
 // starts. Restore the target before awaiting the driver, so cancellation or a
 // concurrently visible view cannot inherit a temporary framebuffer.
 export async function prepareRenderScene(renderer, scene, camera, target, {timeoutMs = 2500, shouldCancel = () => false, lightingScene = scene, appleDriver = isAppleTouchDevice()} = {}) {
-    if (shouldCancel()) return false;
+    if (shouldCancel() || globalThis.document?.hidden) return false;
     const uploaded = prepareSceneTextures(renderer, scene, shouldCancel);
     if (uploaded === false || (uploaded !== true && !await uploaded)) return false;
     const programs = compileScenePrograms(renderer, scene, camera, target, lightingScene);
@@ -166,11 +167,13 @@ export function compileScenePrograms(renderer, scene, camera, target, lightingSc
 
 // Snapshot the actual programs, not each material's currentProgram. A material
 // can switch shadow/geometry variants while another batch is still linking.
-export async function prepareLinkedPrograms(renderer, programs, {timeoutMs = Infinity, shouldCancel = () => false, appleDriver = isAppleTouchDevice()} = {}) {
+export async function prepareLinkedPrograms(renderer, programs, {timeoutMs = SHADER_WARMUP_TIMEOUT_MS, shouldCancel = () => false, appleDriver = isAppleTouchDevice()} = {}) {
     const deadline = performance.now() + timeoutMs;
+    const interrupted = () => shouldCancel() || Boolean(globalThis.document?.hidden) || performance.now() >= deadline;
+    if (interrupted()) return false;
     const parallel = renderer.extensions?.has?.('KHR_parallel_shader_compile');
     programs = programs.filter(program => !preparedPrograms.has(program));
-    if (!programs.length) return !shouldCancel();
+    if (!programs.length) return !interrupted();
     if (parallel) {
         if (appleDriver) {
             // WebKit can synchronize even a fence behind a newly submitted link.
@@ -180,18 +183,18 @@ export async function prepareLinkedPrograms(renderer, programs, {timeoutMs = Inf
             await yieldRenderSetup();
         }
     } else if (programs.length) {
-        const ready = await waitForRenderWork(renderer, {timeoutMs, shouldCancel});
-        if (!ready || shouldCancel()) return false;
+        const ready = await waitForRenderWork(renderer, {timeoutMs, shouldCancel: interrupted});
+        if (!ready || interrupted()) return false;
     }
     // Poll program readiness ourselves. Three's compileAsync keeps polling
     // disposed material properties after cancellation or a context reset.
     // A streamed material may lose its final owner while another stage links.
     const released = program => 'program' in program && !program.program;
-    while (!shouldCancel()) {
+    while (!interrupted()) {
         if (programs.every(program => released(program) || !program.isReady || program.isReady())) {
             let uniformDeadline = performance.now() + 3;
             for (const program of programs) {
-                if (shouldCancel()) return false;
+                if (interrupted()) return false;
                 if (released(program)) continue;
                 program.getUniforms?.();
                 if (parallel || program.program) preparedPrograms.add(program);
@@ -210,12 +213,13 @@ export async function prepareLinkedPrograms(renderer, programs, {timeoutMs = Inf
 
 // More hulls or stations can submit links during texture uploads or driver
 // polling. Drain the new handles before a hidden draw touches their uniforms.
-export async function finishSubmittedPrograms(renderer, shouldCancel) {
+export async function finishSubmittedPrograms(renderer, shouldCancel, timeoutMs = SHADER_WARMUP_TIMEOUT_MS) {
+    const deadline = performance.now() + timeoutMs;
     for (;;) {
         if (shouldCancel()) return false;
         const pending = renderer.info?.programs?.filter(p => p.program && !preparedPrograms.has(p));
         if (!pending?.length) return true;
-        if (!await prepareLinkedPrograms(renderer, pending, {shouldCancel})) return false;
+        if (!await prepareLinkedPrograms(renderer, pending, {shouldCancel, timeoutMs: deadline-performance.now()})) return false;
     }
 }
 

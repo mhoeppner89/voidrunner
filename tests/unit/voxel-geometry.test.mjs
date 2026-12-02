@@ -16,3 +16,16 @@ test('voxel surfaces omit enclosed cells and shared faces without changing visib
  assert.ok(new Set(joined.attributes.color.array).size>3,'both exposed materials remain coloured');
  a.dispose();b.dispose();joined.dispose();
 });
+
+test('ships sharing a voxel blueprint retain their own materials, paint and geometry',async()=>{
+ const {createVoxelShipModel}=await import('../../src/game/voxelModels.js');
+ const ships=['mule','atlas-freighter','mule'].map((variant,i)=>createVoxelShipModel(variant,paletteForFaction(i===1?'pirates':'concord')));
+ const [first,other,repeat]=ships.map(s=>s.group.getObjectByName('voxel-hull'));
+ assert.deepEqual(first.geometry.attributes.position.array,other.geometry.attributes.position.array);
+ assert.deepEqual(first.geometry.index.array,other.geometry.index.array);
+ assert.notDeepEqual(first.geometry.attributes.color.array,other.geometry.attributes.color.array);
+ assert.deepEqual(first.geometry.attributes.color.array,repeat.geometry.attributes.color.array);
+ assert.notEqual(first.geometry.attributes.color.array,repeat.geometry.attributes.color.array);
+ assert.notEqual(first.material,repeat.material);
+ for(const ship of ships)ship.group.traverse(m=>{m.geometry?.dispose();m.material?.dispose();});
+});

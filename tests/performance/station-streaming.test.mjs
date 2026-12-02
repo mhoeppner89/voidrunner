@@ -53,7 +53,7 @@ test('flight waits for streamed station assemblies before compiling their shader
 test('flight warmup still finishes when a station request never resolves',async()=>{
  const r=Object.create(SpaceRenderer.prototype);let compiled=0;
  Object.assign(r,{stationModelLoads:new Map([['helix',new Promise(()=>{})]]),scene:new THREE.Scene(),camera:new THREE.PerspectiveCamera(),prepareCombatWarmup:()=>new THREE.Group(),isIOS:false,bloomEnabled:()=>true,bloomSceneTarget:{},renderer:{getRenderTarget:()=>null,setRenderTarget(){},compileAsync:async()=>{compiled++;}}});
- await r.prepareActiveScene({timeoutMs:1,assetTimeoutMs:1});assert.equal(compiled,2);
+ await r.prepareActiveScene({timeoutMs:1000,assetTimeoutMs:1});assert.equal(compiled,2);
 });
 
 test('docking lane colours upload only when the visible light sequence advances',()=>{

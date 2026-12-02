@@ -1597,12 +1597,14 @@ export class GameSession {
         this.renderer.syncShips(this.ships);
         this.renderer.syncProjectiles(this.projectiles, this.projStore);
         this.renderer.syncPickups(this.pickups, this.pickupStore);
-        // A hidden multiplayer canvas may never finish optional shader
-        // warmup. The next visible frame can compile what it actually uses.
-        if (!this.arena?.multiplayer || typeof document === 'undefined' || !document.hidden) {
-            await this.renderer.prepareActiveScene?.({docked: Boolean(this.save.player.dockedAt)});
-            this.renderer.markVisibleShipsPresented?.();
-            this.renderer.render();
+        // On a timeout or a backgrounded tab the first visible frame performs
+        // the fallback. A forced draw here would block the same loading veil.
+        if (!globalThis.document?.hidden) {
+            const ready = await this.renderer.prepareActiveScene?.({docked: Boolean(this.save.player.dockedAt)});
+            if (ready !== false && !globalThis.document?.hidden) {
+                this.renderer.markVisibleShipsPresented?.();
+                this.renderer.render();
+            }
         }
         this.flightPrepared = true;
     }
