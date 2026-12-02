@@ -1,3 +1,11 @@
+## 0.8.2rd — Faster and smoother
+
+- **Smaller and quicker to start.** The packaged game is about 30 % smaller (227 → 155 MB) and a first flight downloads about 12 MB instead of 17. Ship models, textures and collision data are packed more tightly with no change to a single pixel or contact. The title screen no longer waits for flight code, and the Shattered Crown is built only when you approach it.
+- **Less waiting at launch.** Shaders compile in parallel behind the loading screen and ships share their paint programs (377 → 241 in open space), so far fewer stutters appear the first time a new ship, effect or place shows up.
+- **Smoother big fights.** Simulation work per step fell by about a quarter in carrier battles and its slowest steps by over a third. A capital ship breaking up no longer stalls the game, and the first kill of a new ship type no longer freezes the frame while its wreck is cut. NPC pilots fly, search, flank and shoot exactly as before.
+- **Lighter rendering.** Ripper and PDC rounds draw in batches, Pale Rings skips ice you cannot see, and the radar and ship monitors redraw only when something changes.
+- Large hulls such as Torsas and Lancer load in the background after launch; hostile and targeted ships still load first and never appear as stand-ins.
+
 ## 0.8.2rc — Station rooms
 
 - Ash Register Vault, Serein Colony, Glass Wash Clinic and Anvil Assembly Yard have their own dock art. Serein's canteen is lit for the evening, and Glass Wash has a decontamination gate.
