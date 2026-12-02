@@ -77,7 +77,7 @@ export class ShipPreview {
 
         // Swap in the real hull once it loads; it carries the same baked yaw +
         // scale the flight scene uses, so the showroom matches the ship you fly.
-        loadPreviewGlb(variant,options).then((glb) => {
+        loadPreviewGlb(variant,options,this.renderer).then((glb) => {
             if (this.disposed) {
                 if (glb)
                     disposeObject(glb);
@@ -260,14 +260,14 @@ export class ShipPreview {
 // Load one GLB hull for the showroom, baking in the same per-variant yaw and
 // world scale the flight scene applies. Each preview owns its copy, so cards
 // can be disposed independently (variants never repeat in a dock's stock).
-export const loadPreviewGlb = async (variant,options={}) => {
+export const loadPreviewGlb = async (variant,options={},renderer) => {
  const config=GLB_SHIP_CONFIG[variant];if(!config)return null;
  const hullId=equipmentHullId(variant),hull=FLEET_EQUIPMENT[hullId];
  const entity={id:'player',faction:'player',livery:options.paint??'original'};
  const paint=resolveFleetPaint(hullId,entity);
  try {
   if(paint==='custom'||options.paintPreview)await warmCustomPaint(hullId);
-  const model=await loadGlb(fleetPaintPath(hullId,paint)??config.path??`assets/models/ships/${config.file}`);
+  const model=await loadGlb(fleetPaintPath(hullId,paint)??config.path??`assets/models/ships/${config.file}`,undefined,{renderer});
   model.rotation.y=config.yaw;model.scale.setScalar(config.scale*(config.baseScale??1));
   model.userData.paintHullRoot=true;
   const assembly=new THREE.Group();assembly.add(model);model.updateMatrixWorld(true);

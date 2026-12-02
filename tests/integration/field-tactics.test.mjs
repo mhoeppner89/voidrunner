@@ -136,6 +136,20 @@ test('one fighter holds pressure while its partner flies a hull-clear roadmap ro
     assert.ok(arrival.sub(target).dot(vector(bait.position).sub(target)) <= 0);
     assert.equal(ship.combatBumpAt,undefined);
 });
+test('a direct flank keeps its departure window while a time-limited graph is still building', () => {
+    const s=field(180,130,100), bait=fighter(s,[0,0,350]), ship=fighter(s,[0,-50,200]);
+    const map=requestFieldRoadmap(s,ship.position,true), target=vector(s.save.player.position);
+    const plan={position:vector(ship.position),visible:true,recovery:{active:false},targetVelocity:vector([-20,0,0])};
+    const team={members:s.ships,leader:bait};
+    bait.combatPlan={visible:true};bait.fireRange=ship.fireRange=450;
+    planTerrainFlank(s,ship,plan,team,target,0);
+    assert.ok(!ship.fieldTactic?.kind);
+    map.nominalBatchesLeft=0;
+    planTerrainFlank(s,ship,plan,team,target,3);
+    assert.equal(map.ready,false);
+    assert.equal(ship.fieldTactic?.kind,'flank');
+    assert.equal(ship.fieldTactic.route,ship.fieldDirectRoute);
+});
 test('a flanker reaches the live target’s side as the target moves past rock', () => {
     const s=field(180,130,100), bait=fighter(s,[0,0,350]), ship=fighter(s,[0,-50,200]);
     const start=vector(ship.position), target=vector(s.save.player.position), motion=vector([-20,0,0]);

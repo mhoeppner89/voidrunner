@@ -5,7 +5,8 @@
 import * as THREE from 'three';
 import {relativeIntercept} from './weaponFlight.js';
 
-export const ORDNANCE_MARKER_LIMIT = 8;
+import {ORDNANCE_MARKER_LIMIT} from './capitalMarkerCount.js';
+export {ORDNANCE_MARKER_LIMIT};
 export const TORPEDO_MARKER_RANGE = 2000;
 
 export class OrdnanceMarkers {

@@ -367,7 +367,7 @@ test('flight retains tangent, RGBA and instanced program layouts and shares ordi
 test('a session that times out releases flight before its next visible render',async()=>{
     const {GameSession}=await import('../../src/game/game.js');
     let draws=0;
-    const session={save:{player:{}},renderer:{updateCamera(){},syncShips(){},syncProjectiles(){},syncPickups(){},
+    const session={save:{player:{}},ships:[],renderer:{updateCamera(){},syncShips(){},syncProjectiles(){},syncPickups(){},
         async prepareActiveScene(){return false;},render(){draws++;}}};
     await GameSession.prototype.prepareFlightScene.call(session);
     assert.ok(session.flightPrepared);

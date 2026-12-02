@@ -201,7 +201,7 @@ export const DistressMethods = {
         const hulls = new Set(distressRoster(active.variant, active.setup).map(entry => entry.hullId).filter(Boolean));
         const setup = distressSetup(active.variant, active.setup);
         if (setup?.wreck?.derelict) hulls.add(setup.wreck.derelict);
-        this.renderer?.preloadGlbShips?.([...hulls]);
+        this.renderer?.preloadGlbShips?.([...hulls], {encounter:true});
     },
 
     // Pick a point 3,000–10,000 km along the current shipping vector. That is
@@ -920,7 +920,7 @@ export const DistressMethods = {
         const node = combatWreckNode(record);
         if (this.wreckNodes && !this.wreckNodes.some(entry => entry.id === id)) this.wreckNodes.push(node);
         this.renderer?.addCombatLootNode?.(node);
-        this.renderer?.preloadGlbShips?.([record.derelict]);
+        this.renderer?.preloadGlbShips?.([record.derelict], {encounter:true});
     },
 
     addDistressContainers(active) {

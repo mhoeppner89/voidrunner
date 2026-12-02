@@ -86,7 +86,10 @@ export function restoreFrigateEncounter(session,legacyRange) {
             ship.targetId=state.targetId;
             if(ship.pendingMugLeaderId)ship.demandUntil=Infinity;
             for(const {item} of ship.equipmentRecords??[])registerInventoryDefinitions({items:{[item.id]:item}});
-            if(TRAFFIC_HULLS[ship.variant])ship.collisionVariant=capitalCollisionVariant(ship.variant,ship.missingPods);
+            if(TRAFFIC_HULLS[ship.variant]){
+                ship.collisionVariant=capitalCollisionVariant(ship.variant,ship.missingPods);
+                if(ship.missingPods)session.prepareCapitalSections(ship);
+            }
             if(ship.capitalClass)applyCapitalSubsystemEffects(ship);
             if(lanes&&TRAFFIC_HULLS[ship.variant]?.launch){
                 const battle=ship.carrierBattle={target:ship,trafficCarrier:ship,nextLaunchAt,combatUntil};

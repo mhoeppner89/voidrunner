@@ -6,7 +6,7 @@ import { connectedGamepad } from './gamepad.js';
 import {ExplorationMethods} from './exploration.js';
 import {DistressMethods} from './distressEvents.js';
 import {DISTRESS_ANSWER_RANGE, distressLabel, distressSetup, distressText} from './distressData.js';
-import { getAsteroidTerrain } from './asteroidTerrain.js';
+import {getAsteroidTerrain, warmAsteroidTerrain} from './asteroidTerrain.js';
 import { shardbeltSolidDistance, SHARDBELT_LAYOUT_VERSION } from './asteroidFieldLayout.js';
 import {RACE_HULLS,raceHull,takeRaceHull,returnRaceHull,integrateRaceTurn,integrateRaceVelocity} from './raceHulls.js';
 import {createRaceContacts,raceBody,resolveRaceContacts} from './raceContact.js';
@@ -38,8 +38,8 @@ import { nearestPlayerBerth, playerBerth, playerBerths, setPlayerBerthResolver, 
 import {fittedPlayerBerths,fitSessionPlayerBerths} from './shipLanding.js';
 setPlayerBerthResolver(fitSessionPlayerBerths);
 import { stationApproach, reserveStationDock, stationTrafficBerthCount, stationVisualSurfaceRadius, stationSurfaceDistance } from './stationTraffic.js';
-import { capitalCollisionVariant, MARCH_HULL_EXTENTS, SHIP_COLLIDERS, PLAYER_CONTACT_SCALE, segmentShipColliderHit, shipVsStation, shipVsSphere, shipVsObstacle, shipVsShip } from './shipCollision.js';
-import { addOrderedObstacle, removeObstacleFromCell, addObstacleToSegmentGrid, indexObstacleCells, visitObstacleCells } from './obstacleQueries.js';
+import { capitalCollisionVariant, MARCH_HULL_EXTENTS, SHIP_COLLIDER_EXTENTS, SHIP_COLLIDERS, prepareFlightColliders, PLAYER_CONTACT_SCALE, segmentShipColliderHit, shipVsStation, shipVsSphere, shipVsObstacle, shipVsShip } from './shipCollision.js';
+import { addOrderedObstacle, removeObstacleFromCell, addObstacleToSegmentGrid, hullObstacleReach, indexObstacleCells, visitObstacleCells } from './obstacleQueries.js';
 import { segmentMeshHit } from './meshQueries.js';
 import {createMiningContacts,updateMiningContacts} from './miningSurface.js';
 import { DRONE_PORTS } from './droneFlight.js';
@@ -93,7 +93,7 @@ import { acceptMission, awardCareerProgress, completeBountyMission, completeChar
 import { RACE_QUEST_ID, createRaceRacers, crossedRaceGate, generateRaceCourse, normalizeRaceRecord, raceCourseUnlocked, racePayout, raceRankLabel, raceRacerTarget, recordRaceResult, stageRaceRacers, updateRaceRacer, advanceRaceRacerGates } from './racing.js';
 import { hashString, hashUnsignedDecimal, mulberrySample, clamp, damp, formatCredits, formatNumber, pick, proceduralCallsign, proceduralVesselName, randomBetween, randomInt, seededRandom } from './random.js';
 import { EntityStore } from './entityStore.js';
-import {spawnCover,advanceCover,bumpCover,WRECK_IMPACT} from './wreckCover.js';
+import {spawnCover,advanceCover,bumpCover,queueCapitalSections,advanceCapitalSections,WRECK_IMPACT} from './wreckCover.js';
 import { NPC_FIGHTER_SCALE, SpaceRenderer, npcShipScaleForVariant } from './render.js';
 import { saveGame } from './save.js';
 import { beginSortie, finishSortie, markSortieDocked, recordSortieCredit, recordSortieEncounter, recordSortieUpgrade } from './careerMetrics.js';
@@ -804,7 +804,7 @@ const HULL_FLIGHT_STATS = {
 };
 // Frigate mount sockets use their original calibration; its slightly larger
 // broadphase bounds stay conservative. Narrowphase uses the measured profile.
-for(const [variant,profile] of Object.entries(SHIP_COLLIDERS))if(HULL_FLIGHT_STATS[variant]&&variant!=='concord-frigate')HULL_FLIGHT_STATS[variant].hullHalfExtents=profile.extent;
+for(const [variant,extent] of Object.entries(SHIP_COLLIDER_EXTENTS))if(HULL_FLIGHT_STATS[variant]&&variant!=='concord-frigate')HULL_FLIGHT_STATS[variant].hullHalfExtents=extent;
 const PLAYER_HULL_EXTENTS=Object.fromEntries(Object.entries(HULL_FLIGHT_STATS).map(([variant,stats])=>[variant,Object.freeze(stats.hullHalfExtents.map(n=>n*PLAYER_CONTACT_SCALE))]));
 const CAPITAL_CLASS_BY_VARIANT = Object.freeze({
     drover:'corvette', ironjaw:'corvette', barge:'corvette', siege:'corvette', picket:'corvette', caravan:'frigate', rookery:'frigate', skidbladnir:'frigate',
@@ -956,26 +956,29 @@ const segmentSphereHit = (start, end, center, radius) => {
 };
 // Fitted hull surfaces share the renderer's calibration. Capital components
 // retain their independently aimed mount envelopes.
-const segmentShipHullHit = (start,end,ship,halfExtents,padding=0) => {
-    // Most projectile sweeps pass nowhere near most ships. Reject those with
-    // the hull's conservative world-axis bounds before the rotated ellipsoid
-    // and frigate-mount tests. Frigate mounts extend beyond the hull bounds, so
-    // their existing exact path must handle the entire sweep.
-    if (ship.capitalClass !== 'frigate') {
-        const radius = SHIP_COLLIDERS[npcFlightVariant(ship)].radius*npcShipScaleForVariant(npcFlightVariant(ship)) + padding;
-        const minX = Math.min(start.x, end.x);
-        const maxX = Math.max(start.x, end.x);
-        const minY = Math.min(start.y, end.y);
-        const maxY = Math.max(start.y, end.y);
-        const minZ = Math.min(start.z, end.z);
-        const maxZ = Math.max(start.z, end.z);
-        const position = ship.position;
-        if (position[0] + radius < minX || position[0] - radius > maxX
-            || position[1] + radius < minY || position[1] - radius > maxY
-            || position[2] + radius < minZ || position[2] - radius > maxZ)
-            return undefined;
-    }
-    const hull=segmentShipColliderHit(start,end,ship.position,ship.rotation,ship.collisionVariant??npcFlightVariant(ship),npcShipScaleForVariant(npcFlightVariant(ship)),padding,undefined,ship.rotorAngle);
+const shotHullRadii = Object.create(null);
+const sweepBounds = {minX:0,maxX:0,minY:0,maxY:0,minZ:0,maxZ:0};
+function setSweepBounds(bounds,start,end) {
+    bounds.minX=Math.min(start.x,end.x); bounds.maxX=Math.max(start.x,end.x);
+    bounds.minY=Math.min(start.y,end.y); bounds.maxY=Math.max(start.y,end.y);
+    bounds.minZ=Math.min(start.z,end.z); bounds.maxZ=Math.max(start.z,end.z);
+    return bounds;
+}
+function sweepReachesShip(bounds,ship,variant,padding) {
+    // Frigate mounts project beyond the fitted hull and require an exact test.
+    if(ship.capitalClass==='frigate')return true;
+    const r=(shotHullRadii[variant]??=SHIP_COLLIDERS[variant].radius*npcShipScaleForVariant(variant))+padding;
+    const pos=ship.position;
+    return !(pos[0]+r<bounds.minX || pos[0]-r>bounds.maxX || pos[1]+r<bounds.minY ||
+        pos[1]-r>bounds.maxY || pos[2]+r<bounds.minZ || pos[2]-r>bounds.maxZ);
+}
+const segmentShipHullHit = (start,end,ship,padding=0) => {
+    const variant=npcFlightVariant(ship);
+    if(!sweepReachesShip(setSweepBounds(sweepBounds,start,end),ship,variant,padding))return undefined;
+    return preciseShipHullHit(start,end,ship,variant,padding);
+};
+const preciseShipHullHit = (start,end,ship,variant,padding) => {
+    const hull=segmentShipColliderHit(start,end,ship.position,ship.rotation,ship.collisionVariant??variant,npcShipScaleForVariant(variant),padding,undefined,ship.rotorAngle);
     const mount=ship.capitalClass==='cruiser'?segmentCruiserMountHit(start,end,ship,padding):segmentCapitalMountHit(start,end,ship,padding);
     return mount===undefined?hull:hull===undefined?mount:Math.min(hull,mount);
 };
@@ -1582,11 +1585,15 @@ export class GameSession {
     async prepareFlightScene() {
         if (!this.renderer)
             return;
+        await prepareFlightColliders([playerShipVariant(this.save.player.shipId), ...this.ships.map(npcFlightVariant)]);
         // Populate the visible scene before compiling so the warm-up includes
         // the actual traffic variants and the current local environment.
         // Hull streaming measures distance from the camera, including before
         // the first frame at a distant berth.
         this.renderer.updateCamera(this.save.player.position, this.save.player.prevPosition, this.save.player.rotation, this.save.player.prevRotation, this.save.player.angularVelocity, 0, false, 0, 0);
+        this.renderer.targetId = this.ships.find(ship => ship.id === this.save.player.currentTargetId)?.id;
+        this.renderer.combatHullPriority = Boolean(this.arena || this.audio?.currentContext === 'combat');
+        this.renderer.hullCameraSpeed = Math.hypot(...(this.save.player.velocity ?? []));
         this.renderer.syncShips(this.ships);
         this.renderer.syncProjectiles(this.projectiles, this.projStore);
         this.renderer.syncPickups(this.pickups, this.pickupStore);
@@ -1594,7 +1601,10 @@ export class GameSession {
         // the fallback. A forced draw here would block the same loading veil.
         if (!globalThis.document?.hidden) {
             const ready = await this.renderer.prepareActiveScene?.({docked: Boolean(this.save.player.dockedAt)});
-            if (ready !== false && !globalThis.document?.hidden) this.renderer.render();
+            if (ready !== false && !globalThis.document?.hidden) {
+                this.renderer.markVisibleShipsPresented?.();
+                this.renderer.render();
+            }
         }
         this.flightPrepared = true;
     }
@@ -2812,6 +2822,7 @@ export class GameSession {
         if (!force && this.save.world.time < this.nextAssetWarmupAt)
             return;
         this.nextAssetWarmupAt = this.save.world.time + 0.8;
+        warmAsteroidTerrain(this.save.player.systemId, this.save.player.position, this.autopilot ? this.hyperdriveDestination()?.position : undefined);
         const planned = this.save.world.plannedDestinationId;
         const nav = this.save.player.navTargetId;
         let candidate = DOCK_LOCATION_IDS.includes(planned)
@@ -3161,11 +3172,13 @@ export class GameSession {
         // time underneath opaque station screens.
         // Docking and launch start a fresh cadence history independent of the
         // departure film, which reduced motion skips.
+        if (this.renderer) this.renderer.combatHullPriority = Boolean(this.arena || nearbyEnemies || hostileContact || missileThreat || this.audio.currentContext === 'combat');
         this.renderer?.updateWreckCache?.(now, flying && !this.save.player.dockedAt && !this.launchPreparing &&
             !this.ui.isModalOpen && !this.arena && this.hyperdriveFx === 'none' && !this.deathTimer &&
             this.ui.planetTransitOverlay?.dataset.awaitingFlight !== 'true' && !nearbyEnemies && !hostileContact && !missileThreat && this.audio.currentContext !== 'combat');
         if (flying !== this.cadenceFlying) {
             this.cadenceFlying = flying;
+            this.flightStartFrame = this.renderFrameCount ?? 0;
             this.renderBudget?.restart();
         }
         if(!flying || this.ui.isModalOpen){
@@ -3263,8 +3276,14 @@ export class GameSession {
         this.audio.play('signal-ping');
     }
     updateSimulation(dt, actions) {
+        if (this.sectionJobs?.length) advanceCapitalSections(this);
         // The combat roadmap builds in slices, also during an Arena countdown.
-        if (this.fieldRoadmap && !this.fieldRoadmap.ready) advanceFieldRoadmap(this, 4);
+        if (this.fieldRoadmap && !this.fieldRoadmap.ready) {
+            // Staging finishes on a fixed tick. During combat a slower device
+            // can yield before completing its sixteen batches.
+            const staging=this.arena?.run && this.save.arenaRun.countdown>0;
+            advanceFieldRoadmap(this, staging ? Infinity : 4, staging ? 10 : 16);
+        }
         if(this.arena?.run&&this.save.arenaRun.phase!=='combat')return;
         if (this.arena?.run && this.save.arenaRun.countdown > 0) {
             this.tickArenaRun(dt);
@@ -4995,7 +5014,7 @@ export class GameSession {
         for(const ship of this.ships) {
             if(ship.id===ownerId || ship.hull<=0 || ship.race)continue;
             if(!lance && owner && !this.projectileCanHitShip({ownerId,faction:owner.faction,targetId:owner.targetId},ship))continue;
-            const hit=segmentShipHullHit(start,end,ship,this.npcHullExtents(ship),0);
+            const hit=segmentShipHullHit(start,end,ship,0);
             if(hit!==undefined && hit<nearest){nearest=hit;victim=ship;}
         }
         const units=droneUnits(this);
@@ -7399,6 +7418,7 @@ export class GameSession {
         this.armedJumpPointSide = 0;
         this.renderer.setArmedJumpPoint?.();
         this.recallMiningDrones('system-jump');
+        warmAsteroidTerrain(jump.toSystemId, LOCATIONS[jump.toLocationId]?.position);
         this.galaxyJump = jump;
         this.save.world.pendingJump = { ...jump };
         this.save.world.plannedSystemId ??= jump.toSystemId;
@@ -7734,6 +7754,7 @@ export class GameSession {
         const pitch=actions.pitch??0,yaw=actions.yaw??0,roll=actions.roll??0;
         this.hyperdriveEntrySteering=Math.max(Math.abs(pitch),Math.abs(yaw),Math.abs(roll))>0.35?{pitch,yaw,roll}:undefined;
         this.hyperdriveWaypoint=nav.kind==='waypoint'?nav:undefined;
+        warmAsteroidTerrain(this.save.player.systemId, this.save.player.position, nav.position);
         this.renderer?.prepareDestination?.(nav.position);
         this.recallMiningDrones('hyperdrive');
         this.autopilot = true;
@@ -7840,7 +7861,7 @@ export class GameSession {
         const end = start.clone().addScaledVector(reverse, limit);
         for (const ship of this.ships) {
             if (!ship.capitalClass || ship.hull <= 0) continue;
-            const hit = segmentShipHullHit(start, end, ship, this.npcHullExtents(ship), radius + margin);
+            const hit = segmentShipHullHit(start, end, ship, radius + margin);
             if (hit !== undefined) clear = Math.min(clear, hit * limit);
         }
         // Use the staging clearance as well as the swept ray. In a curved
@@ -11069,7 +11090,7 @@ export class GameSession {
         for(const ship of this.ships){
             if(ship.id===shot.ownerId||ship.hull<=0||ship.jumpPursuit)continue;
             if(this.flakEnemy(shot,ship))hit=Math.min(hit,this.flakProximity(start,end,ship));
-            hit=Math.min(hit,segmentShipHullHit(start,end,ship,this.npcHullExtents(ship),0)??Infinity);
+            hit=Math.min(hit,segmentShipHullHit(start,end,ship,0)??Infinity);
         }
         if(hit<=1)end.lerp(start,1-hit);
         this.projStore.setPosV(shot.slot,end);
@@ -11205,9 +11226,9 @@ export class GameSession {
                     for (const id in units) {
                         const unit = units[id];
                         if(unit.ownerId===projectile.ownerId||!unit.ownerId&&projectile.ownerId==='player')continue;
-                        if(unit.ownerId&&projectile.ownerId!=='player'){const owner=this.ships.find(s=>s.id===unit.ownerId);if(!owner||!this.projectileCanHitShip(projectile,owner))continue;}
                         if (!DRONE_TYPES[unit.type] || !(unit.hull > 0) || !unit.position
                             || unit.state === 'stowed' || unit.state === 'destroyed') continue;
+                        if(unit.ownerId&&projectile.ownerId!=='player'){const owner=this.ships.find(s=>s.id===unit.ownerId);if(!owner||!this.projectileCanHitShip(projectile,owner))continue;}
                         const hit = segmentSphereHit(sweepFrom, end, this.tmpP4.fromArray(unit.position),
                             DRONE_TYPES.pdc.collisionRadius + (isMissile ? MISSILE_PADDING : 0.12));
                         if (hit !== undefined && hit < bestT) {
@@ -11215,14 +11236,18 @@ export class GameSession {
                         }
                     }
                 }
+                const padding=isMissile ? MISSILE_PADDING : 0.12;
+                const bounds=setSweepBounds(this.projectileSweepBounds??={},sweepFrom,end);
                 for (const ship of this.ships) {
                     if (ship.id === projectile.ownerId || ship.hull <= 0 || ship.jumpPursuit)
                         continue;
                     if (ship.id === projectile.lastHitId)
                         continue;
+                    const variant=npcFlightVariant(ship);
+                    if (!sweepReachesShip(bounds,ship,variant,padding)) continue;
                     if (projectile.ownerId !== 'player' && !this.projectileCanHitShip(projectile, ship))
                         continue;
-                    const hit = segmentShipHullHit(sweepFrom, end, ship, this.npcHullExtents(ship), isMissile ? MISSILE_PADDING : 0.12);
+                    const hit = preciseShipHullHit(sweepFrom, end, ship, variant, padding);
                     if (hit !== undefined && hit < bestT) {
                         bestT = hit;
                         hitKind = 'ship';
@@ -13435,9 +13460,13 @@ export class GameSession {
                 ship.fleeing = saved.fleeing;
             }
         }
+        this.prepareCapitalSections(ship);
         // The hull model streams from syncShips once it is within range or
         // targeted (render.js GLB_FETCH_*); Arena preloads its level's hulls.
         return ship;
+    }
+    prepareCapitalSections(ship){
+        queueCapitalSections(this,ship,ship.variant,npcShipScaleForVariant(ship.variant));
     }
     corvetteSubsystemDestroyed(ship,index){
         const m=capitalHull(ship).mounts[index];
@@ -13449,6 +13478,7 @@ export class GameSession {
         if(ship.missingPods&bit)return;
         ship.missingPods=(ship.missingPods??0)|bit;
         ship.collisionVariant=capitalCollisionVariant(ship.variant,ship.missingPods);
+        this.prepareCapitalSections(ship);
         if(m.kind==='emitter'){
             ship.ecmStoppedAt=this.save.world.time;
             this.playWorldSound?.('ecm-collapse',1,...ship.position);
@@ -13514,6 +13544,7 @@ export class GameSession {
         if(capitalClass==='frigate')equipFrigate(ship);
         if(capitalClass==='cruiser')equipCruiser(ship);
         equipCapitalLoot(this,ship);
+        this.prepareCapitalSections(ship);
         // The model streams from syncShips within 6 km or when targeted; the
         // correctly scaled voxel silhouette covers the load window.
         return ship;
@@ -14134,12 +14165,12 @@ export class GameSession {
         const hull = this.playerHullExtents();
         return SHIP_COLLIDERS[playerShipVariant(this.save.player.shipId)].radius*this.playerHullScale() + ENTRY_CLEARANCE;
     }
-    entryPositionClear(position, obstacles, clearance = this.playerSpawnClearance()) {
+    entryPositionClear(position, obstacles, clearance = this.playerSpawnClearance(), includesTerrain = obstacles.at(-1)?.terrain) {
         if(this.activeInstanceId===CRUCIBLE && this.crucible){
             const o=this.crucible.origin;
             if(rockDistance(position.x-o[0],position.y-o[1],position.z-o[2])<clearance+12)return false;
         }
-        if (obstacles.at(-1)?.terrain) {
+        if (includesTerrain) {
             const origin = LOCATIONS.shardbelt.position;
             if (shardbeltSolidDistance(position.x-origin[0],position.y-origin[1],position.z-origin[2]) < clearance)
                 return false;
@@ -14484,6 +14515,9 @@ export class GameSession {
         }
         const grid = new Map();
         const segmentGrid = new Map();
+        const segmentBounds = {grid:segmentGrid, minX:Infinity, maxX:-Infinity,
+            minY:Infinity, maxY:-Infinity, minZ:Infinity, maxZ:-Infinity};
+        this.obstacleSegmentBounds = segmentBounds;
         this.largeSteeringObstacles = [];
         const obstacles = this.activeFieldObstacles();
         const canRefresh = nodes && this.activeFieldObstacles === GameSession.prototype.activeFieldObstacles;
@@ -14528,7 +14562,7 @@ export class GameSession {
             const largeIndex = obstacle.radius > (shardbelt ? 240 : 180)
                 ? this.largeSteeringObstacles.push(obstacle) - 1 : -1;
             const keys = movingNode ? [] : undefined;
-            if(!obstacle.cover)addObstacleToSegmentGrid(segmentGrid, obstacle, size, this.cellKey, keys);
+            if(!obstacle.cover)addObstacleToSegmentGrid(segmentGrid, obstacle, size, this.cellKey, keys, false, segmentBounds);
             if (movingNode)
                 this.fieldGridDrift.entries.push({ node: movingNode, obstacle, centerKey, keys, largeIndex });
         }
@@ -14553,6 +14587,7 @@ export class GameSession {
             if (key === entry.centerKey) {
                 const bucket = this.obstacleGrid.get(key);
                 bucket[bucket.indexOf(before)] = after;
+                if(after!==before && hullObstacleReach(after)>hullObstacleReach(before))centerCellsChanged=true;
             } else {
                 removeObstacleFromCell(this.obstacleGrid, entry.centerKey, before);
                 addOrderedObstacle(this.obstacleGrid, key, after);
@@ -14561,7 +14596,7 @@ export class GameSession {
             }
             for (const oldKey of entry.keys) removeObstacleFromCell(this.obstacleSegmentGrid, oldKey, before);
             entry.keys.length = 0;
-            if(!after.cover)addObstacleToSegmentGrid(this.obstacleSegmentGrid, after, size, this.cellKey, entry.keys, true);
+            if(!after.cover)addObstacleToSegmentGrid(this.obstacleSegmentGrid, after, size, this.cellKey, entry.keys, true, this.obstacleSegmentBounds);
             if (entry.largeIndex >= 0) this.largeSteeringObstacles[entry.largeIndex] = after;
             entry.obstacle = after;
         }
@@ -14577,11 +14612,14 @@ export class GameSession {
     }
     forEachHullObstacle(position, margin, hullReach, callback) {
         const {x, y, z} = position;
-        if (this.activeInstanceId === 'shardbelt' && this.forEachObstacleInBox === GameSession.prototype.forEachObstacleInBox) {
+        // These grids hold immutable position snapshots until their next
+        // refresh. Drydock platforms move live between grid updates.
+        const id=this.activeInstanceId;
+        if ((id==='shardbelt'||id==='mourning-line'||id==='pale-rings') && this.forEachObstacleInBox === GameSession.prototype.forEachObstacleInBox) {
             this.ensureObstacleGrid();
             const drift = this.fieldGridDrift;
             if (drift) {
-                const size = this.obstacleCellSize, reach = drift.maxReach + hullReach + 0.01;
+                const size = this.obstacleCellSize, reach = hullReach + 0.01;
                 visitObstacleCells(this.obstacleBoxIndex, Math.floor((x-margin)/size), Math.floor((y-margin)/size),
                     Math.floor((z-margin)/size), Math.floor((x+margin)/size), Math.floor((y+margin)/size),
                     Math.floor((z+margin)/size), ++this.obstacleQueryStamp, callback, undefined, position, reach);
@@ -14646,6 +14684,22 @@ export class GameSession {
         const dx = end.x - start.x;
         const dy = end.y - start.y;
         const dz = end.z - start.z;
+        // A trader's destination can be thousands of empty cells beyond the
+        // active field. Skip disjoint segments. For a departure, retain one
+        // whole cell past the outermost bucket to cover roundoff at ties.
+        let stop = 1;
+        const bounds = this.obstacleSegmentBounds;
+        if (bounds?.grid === this.obstacleSegmentGrid) {
+            if (Math.max(cx,ex) < bounds.minX - 1 || Math.min(cx,ex) > bounds.maxX + 1
+                || Math.max(cy,ey) < bounds.minY - 1 || Math.min(cy,ey) > bounds.maxY + 1
+                || Math.max(cz,ez) < bounds.minZ - 1 || Math.min(cz,ez) > bounds.maxZ + 1) return;
+            if (ex > bounds.maxX && dx > 0) stop = Math.min(stop, ((bounds.maxX + 2)*size - start.x)/dx);
+            if (ex < bounds.minX && dx < 0) stop = Math.min(stop, ((bounds.minX - 1)*size - start.x)/dx);
+            if (ey > bounds.maxY && dy > 0) stop = Math.min(stop, ((bounds.maxY + 2)*size - start.y)/dy);
+            if (ey < bounds.minY && dy < 0) stop = Math.min(stop, ((bounds.minY - 1)*size - start.y)/dy);
+            if (ez > bounds.maxZ && dz > 0) stop = Math.min(stop, ((bounds.maxZ + 2)*size - start.z)/dz);
+            if (ez < bounds.minZ && dz < 0) stop = Math.min(stop, ((bounds.minZ - 1)*size - start.z)/dz);
+        }
         const stepX = dx >= 0 ? 1 : -1;
         const stepY = dy >= 0 ? 1 : -1;
         const stepZ = dz >= 0 ? 1 : -1;
@@ -14655,40 +14709,36 @@ export class GameSession {
         let tMaxX = dx !== 0 ? ((stepX > 0 ? (cx + 1) * size : cx * size) - start.x) / dx : Infinity;
         let tMaxY = dy !== 0 ? ((stepY > 0 ? (cy + 1) * size : cy * size) - start.y) / dy : Infinity;
         let tMaxZ = dz !== 0 ? ((stepZ > 0 ? (cz + 1) * size : cz * size) - start.z) / dz : Infinity;
-        const visit = (x, y, z) => {
-            const bucket = this.obstacleSegmentGrid.get(this.cellKey(x, y, z));
-            if (!bucket)
-                return;
-            for (const obstacle of bucket) {
-                if (obstacle._queryStamp === stamp)
-                    continue;
-                obstacle._queryStamp = stamp;
-                if (callback(obstacle) === true) return true;
+        for (;;) {
+            const bucket = this.obstacleSegmentGrid.get(this.cellKey(cx, cy, cz));
+            if (bucket) {
+                for (const obstacle of bucket) {
+                    if (obstacle._queryStamp === stamp) continue;
+                    obstacle._queryStamp = stamp;
+                    if (callback(obstacle) === true) return true;
+                }
             }
-        };
-        if (visit(cx, cy, cz)) return true;
-        while (cx !== ex || cy !== ey || cz !== ez) {
+            if (cx === ex && cy === ey && cz === ez) return;
             // Never step an axis whose plane crossing lies beyond the ray's end
             // (tMax > 1): a ray landing exactly on a grid corner ties all three
             // tMax values at the endpoint, and stepping past it overshoots the
             // target cell forever (the DDA then grinds to its guard and eats
             // ~200k grid lookups per query — the player parked at the world
             // origin hits this constantly). Ties step X first.
-            if (tMaxX <= tMaxY && tMaxX <= tMaxZ && tMaxX <= 1) {
+            if (tMaxX <= tMaxY && tMaxX <= tMaxZ && tMaxX <= stop) {
                 cx += stepX;
                 tMaxX += tDeltaX;
             }
-            else if (tMaxY <= tMaxZ && tMaxY <= 1) {
+            else if (tMaxY <= tMaxZ && tMaxY <= stop) {
                 cy += stepY;
                 tMaxY += tDeltaY;
             }
-            else if (tMaxZ <= 1) {
+            else if (tMaxZ <= stop) {
                 cz += stepZ;
                 tMaxZ += tDeltaZ;
             }
             else
                 break;
-            if (visit(cx, cy, cz)) return true;
         }
     }
     getShipAvoidance(position, velocity, self) {
@@ -14811,7 +14861,7 @@ export class GameSession {
         }
         return this.tmpAvoidance.set(ax, ay, az);
     }
-    findCoverPoint(position, threatPosition, requireCorridor = false, approach) {
+    findCoverPoint(position, threatPosition, requireCorridor = false, approach, maxDistance = Infinity) {
         const obstacles = this.activeFieldObstacles();
         let bestDistance = COVER_SEEK_RANGE;
         let best;
@@ -14831,7 +14881,7 @@ export class GameSession {
             for (const offset of (requireCorridor ? COVER_SHOULDERS : COVER_CENTER)) {
                 candidate.set(obstacle.x, obstacle.y, obstacle.z).addScaledVector(away, depth).addScaledVector(side, offset * radius);
                 const distance = position.distanceTo(candidate);
-                if (distance >= bestDistance || !this.lineBlocked(threatPosition, candidate)
+                if (distance > maxDistance || distance >= bestDistance || !this.lineBlocked(threatPosition, candidate)
                     || requireCorridor && !corridorClear(this, position, candidate)
                     || approach && this.lineBlocked(candidate, approach)) continue;
                 best = (this.coverResult ??= new THREE.Vector3()).copy(candidate);
@@ -14970,7 +15020,7 @@ export class GameSession {
     }
     lineBlocked(start, end, ignoreId, solidsOnly=false) {
         if(!solidsOnly && this.save?.player?.systemId==='sidereal' && dustBlocks(start,end))return true;
-        return this.firstObstacleHitInfo(start, end, ignoreId, true) !== undefined;
+        return this.firstObstacleHitInfo(start, end, ignoreId, true, false, true) !== undefined;
     }
     // The line-test entry point: returns the nearest obstacle hit's parameter
     // t along the segment (or undefined). Callers that need to know WHAT was
@@ -14978,7 +15028,7 @@ export class GameSession {
     firstObstacleHit(start, end, ignoreId) {
         return this.firstObstacleHitInfo(start, end, ignoreId)?.t;
     }
-    firstObstacleHitInfo(start, end, ignoreId, anyHit = false, sweepCover = false) {
+    firstObstacleHitInfo(start, end, ignoreId, anyHit = false, sweepCover = false, visibilityOnly = false) {
         let best;
         let bestObstacle;
         const test = (obstacle) => {
@@ -15014,7 +15064,7 @@ export class GameSession {
                 // A drifting wreck section moved this step: sweep the segment in
                 // its frame, or a surface that closed on a slow torpedo is missed.
                 const from = sweepCover && obstacle.cover ? (this.coverSweepStart ??= new THREE.Vector3()).copy(start).sub(obstacle.prevPosition).add(obstacle.position) : start;
-                const hit = segmentMeshHit(from, end, obstacle, anyHit);
+                const hit = segmentMeshHit(from, end, obstacle, anyHit, undefined, visibilityOnly);
                 if (hit !== undefined && (best === undefined || hit < best)) {
                     best = hit;
                     bestObstacle = obstacle;
@@ -15039,7 +15089,7 @@ export class GameSession {
             const clearance = obstacle.losRadius + 1.5;
             if (sx * sx + sy * sy + sz * sz < clearance * clearance)
                 return;
-            const hit = segmentSphereHit(start, end, { x: obstacle.x, y: obstacle.y, z: obstacle.z }, obstacle.losRadius);
+            const hit = segmentSphereHit(start, end, obstacle, obstacle.losRadius);
             if (hit !== undefined && (best === undefined || hit < best)) {
                 best = hit;
                 bestObstacle = obstacle;
@@ -15052,6 +15102,7 @@ export class GameSession {
             if(this.coverSections&&!this.ignoreCover)for(const body of this.coverSections)if(test(body)===true)break;
         }else
             this.forEachObstacleAlongSegment(start, end, test);
+        if (visibilityOnly) return best;
         return best === undefined ? undefined : { t: best, obstacle: bestObstacle };
     }
     dockCandidate() {
@@ -16278,7 +16329,7 @@ export class GameSession {
                 if(scatter)start.addScaledVector(dir,.35);
                 const end=this.tmpG.copy(dir).multiplyScalar(gun.speed).add(this.tmpH.fromArray(p.velocity))
                     .sub(this.tmpH.fromArray(ship.velocity)).multiplyScalar(gun.life).add(start);
-                if(segmentShipHullHit(start,end,ship,this.npcHullExtents(ship),.12)!==undefined)return true;
+                if(segmentShipHullHit(start,end,ship,.12)!==undefined)return true;
             }
         }
         return false;
@@ -16366,6 +16417,7 @@ export class GameSession {
         // Interpolation fraction: where the next sim step sits between the last
         // completed step (prev*) and the current state. Zero when docked/paused.
         const alpha = clamp(this.simAccumulator / SIM_STEP, 0, 1);
+        this.renderer.hullCameraSpeed = speed;
         this.renderer.raceSpeedIntensity=this.activeRace?.state==='running'?clamp((speed/Math.max(1,stats.maxSpeed)-.8)/.9,0,1):0;
         this.renderer.updateCamera(this.save.player.position, this.save.player.prevPosition, this.save.player.rotation, this.save.player.prevRotation, this.save.player.angularVelocity, clamp(speed / Math.max(1, stats.afterburnSpeed), 0, 2), this.afterburning || (this.autopilot && speed > stats.afterburnSpeed), dt, alpha);
         this.renderer.setHyperdriveFx(fxState.fx, fxState.progress, dt);
@@ -16388,7 +16440,9 @@ export class GameSession {
         this.renderer.setSolarFront?.(Number.isFinite(stormLeft) ? clamp((90 - stormLeft) / 90, 0, 1) : 0);
         const arrivalTime = this.deploymentActive() || (this.arena?.run && this.save.arenaRun?.countdown > 0)
             ? undefined : this.save.world.time;
-        this.renderer.syncShips(this.ships, alpha, arrivalTime, dt, this.deckWeather);
+        // Let the first two flight draws finish before distant traffic shares the link.
+        const allowDistantPrefetch = dt > 0 && !this.launchPreparing && this.renderFrameCount - this.flightStartFrame >= 2;
+        this.renderer.syncShips(this.ships, alpha, arrivalTime, dt, this.deckWeather, allowDistantPrefetch);
         this.renderer.syncDistressBeacons?.(this.distressBeaconView());
         this.renderer.syncDistressPocket?.(this.distressPocketView(),dt);
         this.renderer.syncProjectiles(this.projectiles, this.projStore, alpha);

@@ -3,8 +3,10 @@ import {access, chmod, cp, mkdir, mkdtemp, readFile, readdir, rename, rm, writeF
 import {basename, dirname, join, relative, resolve, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {gzipSync} from 'node:zlib';
-import {COCKPITS, paintedCockpitAssets} from '../../src/game/cockpitDefinitions.js';
+import {minifyRuntime} from './minify-runtime.mjs';
+import {COCKPITS, hasPaintedCockpit, paintedCockpitAssets} from '../../src/game/cockpitDefinitions.js';
 import {packWrecks, verifyWrecks} from '../assets/pack-graveyard-models.mjs';
+import {packColliders} from '../assets/pack-colliders.mjs';
 import {packModelDelivery} from '../assets/pack-model-delivery.mjs';
 
 const cockpitFiles = new Set(Object.keys(COCKPITS).flatMap(id => paintedCockpitAssets(id)).map(url => fileURLToPath(url)));
@@ -14,6 +16,8 @@ function includeRuntimeAsset(path) {
     if (/^art\/(locations|portraits)\/v\d+(\/|$)/.test(key)) return false;
     if (/^art\/portraits\/[^/]+\.webp$/.test(key) || /^art\/outfitting\/v2(\/|$)/.test(key)) return false;
     if (/^assets\/remaster\/(ship-isometric|landed-)/.test(key)) return false;
+    const legacy = /^assets\/remaster\/cockpit-([a-z]+)-sprite(?:-v\d+)?\.png$/.exec(key);
+    if (key === 'assets/remaster/cockpit-frame.webp' || (legacy && hasPaintedCockpit(legacy[1]))) return false;
     if (key.startsWith('assets/cockpits/')) return cockpitFiles.has(resolve(path));
     // packWrecks emits one verified gzip payload for each current field wreck.
     return !/^assets\/models\/wrecks\/[^/]+\.glb(?:\.gz)?$/.test(key);
@@ -47,6 +51,7 @@ async function verifyOfflineShell(output) {
         }
     }
     await checkShell(join(output,'src/main.js'));
+    await checkShell(join(output,'src/game/i18n-de.js'));
 }
 
 async function packageRuntime(output) {
@@ -56,12 +61,37 @@ async function packageRuntime(output) {
     for (const name of ['game.html','index.html']) {
         const path = join(output,name);
         const html = await readFile(path,'utf8');
-        await writeFile(path,html.replace(/<html\b/,'<html data-packed-models'));
+        // Start the selected language while the browser discovers the title
+        // graph. Both entry points share one evaluated i18n module.
+        await writeFile(path,html.replace(/<html\b/,'<html data-packed-models')
+            .replace('</script>', '</script>\n    <script type="module" async src="./src/game/i18n.js"></script>'));
     }
     await packWrecks(output);
     await verifyWrecks(output);
-    execFileSync('python3',['tools/assets/pack-hull-textures.py',join(output,'assets/models/ships')],{stdio:'inherit'});
-    await packModelDelivery(output);
+    for (const category of ['ships','capital'])
+        execFileSync('python3',['tools/assets/pack-hull-textures.py',join(output,'assets/models',category),category],{stdio:'inherit'});
+    if (process.env.VR_KTX2_HULLS === '1') {
+        execFileSync('python3',['tools/assets/pack-hull-ktx2.py',join(output,'assets/models/ships')],{stdio:'inherit'});
+        const upstream = dirname(fileURLToPath(import.meta.resolve('three'))) + '/../';
+        const kit = join(output,'vendor/three-ktx2');
+        for (const path of ['loaders/KTX2Loader.js','libs/ktx-parse.module.js','libs/zstddec.module.js',
+            'utils/WorkerPool.js','math/ColorSpaces.js','libs/basis']) {
+            await mkdir(dirname(join(kit,path)),{recursive:true});
+            await cp(join(upstream,'examples/jsm',path),join(kit,path),{recursive:true});
+        }
+        await cp(join(upstream,'LICENSE'), join(kit,'LICENSE'));
+        await cp('tools/assets/licenses/basis-universal.txt', join(kit,'libs/basis/LICENSE'));
+    }
+    const geometryReport = await packModelDelivery(output, {quantize:process.env.VR_QUANTIZE_GEOMETRY === '1'});
+    if (geometryReport.length) {
+        const dir=resolve('output/optimize/size');
+        await mkdir(dir,{recursive:true});
+        await writeFile(join(dir,'geometry-quantization.json'), JSON.stringify(geometryReport,null,2));
+    }
+    await packColliders(output);
+    const worker = join(output, 'sw.js');
+    const workerSource = await readFile(worker, 'utf8');
+    await writeFile(worker, workerSource.replaceAll("./assets/models/ships/wayfarer.glb'", "./assets/models/ships/wayfarer.glb.gz'"));
     execFileSync('python3',['tools/assets/pack-screen-art.py',output],{stdio:'inherit'});
     // Source definitions still describe the approved PNG masters. Publish the
     // same names with the lossless WebP extension in the shipping modules.
@@ -75,6 +105,7 @@ async function packageRuntime(output) {
         const dest = relative(process.cwd(),path).replace(/\.png$/,'.webp');
         await access(join(output,dest));
     }
+    await minifyRuntime(output);
     await verifyOfflineShell(output);
 }
 

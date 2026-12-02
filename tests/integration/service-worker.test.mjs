@@ -6,21 +6,32 @@ import vm from 'node:vm';
 const source=await readFile(new URL('../../sw.js',import.meta.url),'utf8');
 function workerFixture(scope='https://example.test/voidrunner/') {
  const handlers=new Map(),stores=new Map(),requests=[];
- let online=false,contentType='image/webp',hang=false;
+ let online=false,contentType='image/webp',hang=false,networkResponse;
+ const storage={};
  const key=input=>new URL(typeof input==='string'?input:input.url,scope).href;
  const cacheFor=name=>{
   if(!stores.has(name))stores.set(name,new Map());
   const store=stores.get(name);
-  return {match:async request=>store.get(key(request))?.clone(),put:async(request,response)=>store.set(key(request),response.clone())};
+  return {
+   match:async request=>{
+    const entry=store.get(key(request));if(!entry)return;
+    const vary=entry.response.headers.get('vary');
+    if(vary&&vary.split(',').some(name=>entry.request.headers.get(name.trim())!==(request.headers?.get(name.trim())??null)))return;
+    return entry.response.clone();
+   },
+   put:async(request,response)=>store.set(key(request),{request:new Request(key(request),{headers:request.headers}),response:response.clone()}),
+   keys:async()=>[...store.values()].map(entry=>entry.request),
+   delete:async request=>store.delete(key(request)),
+  };
  };
- const self={location:new URL('sw.js',scope),clients:{claim:async()=>{}},skipWaiting:async()=>{},addEventListener:(name,fn)=>handlers.set(name,fn)};
+ const self={navigator:{storage},location:new URL('sw.js',scope),clients:{claim:async()=>{}},skipWaiting:async()=>{},addEventListener:(name,fn)=>handlers.set(name,fn)};
  vm.runInNewContext(source,{self,URL,Response,Promise,AbortController,setTimeout,clearTimeout,caches:{open:async name=>cacheFor(name),keys:async()=>[...stores.keys()],delete:async name=>stores.delete(name)},fetch:async request=>{
   requests.push(key(request));if(hang)return new Promise(()=>{});if(!online)throw Error('offline');
-  return new Response('network asset',{headers:{'content-type':contentType}});
+  return networkResponse?.clone()??new Response('network asset',{headers:{'content-type':contentType}});
  }});
  const cacheName=source.match(/const CACHE = '([^']+)'/)[1];
- return {handlers,requests,cache:cacheFor(cacheName),online:value=>{online=value;},hang:value=>{hang=value;},contentType:value=>{contentType=value;},async event(name){let task;handlers.get(name)({waitUntil:p=>{task=p;}});await task;},async fetch(path,mode='navigate',responseOnly=false){
-  let response;const tasks=[];handlers.get('fetch')({request:{url:key(path),method:'GET',mode},respondWith:p=>{response=p;},waitUntil:p=>tasks.push(p)});
+ return {handlers,requests,storage,respondWith:r=>{networkResponse=r;},cache:cacheFor(cacheName),online:value=>{online=value;},hang:value=>{hang=value;},contentType:value=>{contentType=value;},async event(name){let task;handlers.get(name)({waitUntil:p=>{task=p;}});await task;},async fetch(path,mode='navigate',responseOnly=false,headers={}){
+  let response;const tasks=[];handlers.get('fetch')({request:{url:key(path),method:'GET',mode,headers:new Headers(headers)},respondWith:p=>{response=p;},waitUntil:p=>tasks.push(p)});
   const result=await response;if(!responseOnly)await Promise.all(tasks);return result;
  }};
 }
@@ -75,4 +86,35 @@ test('the worker grants one background wreck transfer and reuses the cached resp
  assert.equal(await fill(),true);
  assert.equal(w.requests.length,1);
  assert.ok(await w.cache.match(file));
+});
+
+test('a complete hull response to Range survives offline Vary matching under the ordinary URL',async()=>{
+ const w=workerFixture(), file='./assets/models/ships/torsas.glb.gz';
+ w.online(true);
+ w.respondWith(new Response('full hull',{headers:{vary:'Range'}}));
+ assert.equal(await (await w.fetch(file,'cors',false,{Range:'bytes=0-127'})).text(),'full hull');
+ w.online(false);
+ assert.equal(await (await w.fetch(file,'cors')).text(),'full hull');
+ assert.equal(await (await w.fetch(file,'cors',false,{Range:'bytes=128-255'})).text(),'full hull');
+ assert.equal(w.requests.length,1);
+});
+
+test('partial and unsatisfiable hull responses never enter the release cache',async()=>{
+ const w=workerFixture(), file='./assets/models/ships/lancer.glb.gz';
+ w.online(true);
+ for(const status of [206,416]){
+  w.respondWith(new Response('partial',{status,headers:{'content-range':status===206?'bytes 128-134/256':'bytes */128'}}));
+  assert.equal((await w.fetch(file,'cors',false,{Range:'bytes=128-134'})).status,status);
+  assert.equal(await w.cache.match(file),undefined);
+ }
+});
+
+test('an ordinary hull fetch trims optional art before keeping the complete response',async()=>{
+ const w=workerFixture(), file='./assets/models/ships/torsas.glb.gz', optional='./art/locations/optional-room.webp';
+ await w.cache.put(optional,new Response('optional'));
+ w.storage.estimate=async()=>({usage:95,quota:100});
+ w.online(true);w.respondWith(new Response('current release'));
+ assert.equal(await (await w.fetch(file,'cors')).text(),'current release');
+ assert.equal(await w.cache.match(optional),undefined);
+ assert.equal(await (await w.cache.match(file)).text(),'current release');
 });

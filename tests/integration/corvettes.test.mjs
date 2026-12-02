@@ -94,6 +94,7 @@ test('each released pod clears its collision surface and spills its commodity sh
         const pod=mounts.find(m=>m.node==='pod_0'),a=new THREE.Vector3(-20,0,-10),b=new THREE.Vector3(-3,0,-10);
         assert.notEqual(segmentShipColliderHit(a,b,ship.position,ship.rotation,ship.variant,2),undefined);
         hit(s,ship,pod);hit(s,ship,pod);s.corvetteSubsystemDestroyed(ship,pod.index);
+        assert.equal(s.sectionJobs.filter(job=>job.key===ship.collisionVariant+':2').length,1);
         assert.equal(segmentShipColliderHit(a,b,ship.position,ship.rotation,ship.collisionVariant,2),undefined);
         assert.deepEqual(s.pickups.map(p=>[p.commodity,p.amount]),arena?[]:[['ore',4],['machinery',2]]);
         assert.deepEqual(ship.cargo,arena?{ore:24,machinery:12}:{ore:20,machinery:10});
