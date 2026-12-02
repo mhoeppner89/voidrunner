@@ -40,6 +40,19 @@ for(const [name,engine,device] of profiles){
   await page.locator('[data-ui-command="close-ship"]').click();
   const switching=await page.evaluate(()=>{const r=__VOID_PRIVATEER__.getRuntime(),p=r.save.player,startHull=p.hull-=15;for(let i=0;i<7200&&p.hull<=startHull;i++){r.save.world.time+=1/60;r.updateMiningDrones(1/60);r.updatePdcDrones(1/60);}return{mode:p.outfitting.loadouts.wayfarer.droneBays[0].mode,repaired:p.hull>startHull,miners:Object.values(p.droneFleet.unitsById).filter(u=>u.type==='mining').length};});assert.equal(switching.mode,'repair');assert.ok(switching.repaired);assert.equal(switching.miners,1);
   await open();await page.locator('[data-ship-section="journal"]').click();await layout('journal');await page.screenshot({path:`${out}/${name}-journal.png`});
+  await page.evaluate(() => {
+    const r = __VOID_PRIVATEER__.getRuntime();
+    r.save.activeMissions = ['vesper', 'unknown-port'].map(destination => ({
+      id: 'to-' + destination, kind: 'delivery', commodity: 'food', quantity: 1, destination, reward: 100,
+    }));
+    r.ui.showShipMenu();
+  });
+  const courseKeys = page.locator('.ship-mission-card [data-mission-course]');
+  assert.equal(await courseKeys.count(), 1);
+  await courseKeys.click();
+  assert.ok(await page.locator('#ship-panel').isHidden());
+  assert.equal(await page.evaluate(() => __VOID_PRIVATEER__.getRuntime().save.player.navTargetId), 'vesper');
+  await page.evaluate(() => { __VOID_PRIVATEER__.getRuntime().save.activeMissions = []; });
   // Stress the same panel with the largest player drone carrier and two wingmen.
   await page.evaluate(async()=>{const r=__VOID_PRIVATEER__.getRuntime();r.recallAllDrones('test-berth-change');for(let i=0;i<7200&&!r.dronesSafelyStowed();i++){r.save.world.time+=1/60;r.updateMiningDrones(1/60);r.updatePdcDrones(1/60);}if(!r.dronesSafelyStowed())throw Error('Drone return did not finish before switching hulls');const {normalizeOutfitting}=await import('/src/game/outfitting.js'),{normalizeDroneFleet}=await import('/src/game/droneData.js');r.save.player.shipId='atlas';r.save.player.outfitting=normalizeOutfitting(r.save.player);r.save.player.droneFleet=normalizeDroneFleet(r.save.player.droneFleet,r.save.player.outfitting.loadouts,{activeShipId:'atlas'});r._statsDirty=true;r.ui.wingTacticsCrew=[{name:'Rin',index:0,order:'support'},{name:'Paul',index:1,order:'support'}];r.ui.shipMenuTab='flight';r.ui.showShipMenu();});
   await layout('Atlas flight');await page.screenshot({path:`${out}/${name}-atlas-flight.png`});await page.locator('[data-ship-section="equipment"]').click();if(await page.locator('[data-inventory-action="close-detail"]').isVisible())await page.locator('[data-inventory-action="close-detail"]').click();
@@ -54,8 +67,33 @@ for(const [name,engine,device] of profiles){
   await page.locator('.inventory-item:visible').filter({has:page.locator('[data-icon="repair-drone"]')}).click();
   await page.locator('[data-inventory-action="install"]:visible').click();assert.equal(await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().save.player.outfitting.loadouts.atlas.droneBays[0].mode),'repair');
   await page.screenshot({path:`${out}/${name}-docked-drones.png`});
-  await page.evaluate(async()=>{await __VOID_PRIVATEER__.startArenaRun(false);const r=__VOID_PRIVATEER__.getRuntime();r.audio.setVolumes(0,0);cancelAnimationFrame(r.frameId);r.arenaRunAction('hull','wayfarer');for(let i=0;i<2;i++){r.arenaRunAction('reward',r.save.arenaRun.offers.find(x=>x!=='repair')??r.save.arenaRun.offers[0]);r.arenaRunAction('accept');}r.ui.showShipMenu();await Promise.allSettled([...r.renderer.glbShipLoading.values(),...(r.renderer.stationModelLoads?.values()??[])]);});
-  await layout('Arena Run');await page.screenshot({path:`${out}/${name}-arena-run.png`});
+  await page.evaluate(async () => {
+    await __VOID_PRIVATEER__.startArenaRun(false);
+    const r = __VOID_PRIVATEER__.getRuntime();
+    cancelAnimationFrame(r.frameId);
+    r.audio.setVolumes(0, 0);
+    r.save.arenaRun.hullOffers = ['talon'];
+    r.arenaRunAction('hull', 'talon');
+    for (let i = 0; i < 2; i++) {
+      r.arenaRunAction('reward', r.save.arenaRun.offers.find(id => id !== 'repair') ?? r.save.arenaRun.offers[0]);
+      r.arenaRunAction('accept');
+    }
+    if (r.save.arenaRun.phase !== 'combat' || r.save.player.shipId !== 'talon' || r.save.player.dockedAt)
+      throw Error('Expected to be flying the bay-less Mercury in an Arena wave');
+  });
+  await open(); await layout('Arena Run');
+  assert.equal(await page.locator('[data-ship-section="drones"]').count(), 0);
+  await page.screenshot({path:`${out}/${name}-arena-run.png`});
+  await page.locator('[data-ui-command="close-ship"]').click();
+  await page.evaluate(async () => {
+    const {createDroneUnit} = await import('/src/game/droneData.js');
+    const fleet = __VOID_PRIVATEER__.getRuntime().save.player.droneFleet;
+    const id = `drone-unit-${fleet.nextUnitId++}`;
+    fleet.unitsById[id] = createDroneUnit(id, 'repair');
+    fleet.lockerIds.push(id);
+  });
+  await open(); await page.locator('[data-ship-section="drones"]').click();
+  assert.ok(await page.locator('.ship-menu-drones').isVisible());
   assert.deepEqual(errors,[]);report.push({name,flight,switching,atlasBays:4,arenaRun:true,dockedSwitch:true,errors});await writeFile(`${out}/report.json`,JSON.stringify(report,null,2));console.log(name,'own-monitor sections, layout, automatic PDC/repair switching, docked controls and Arena Run passed');
  }finally{await browser.close();}
 }

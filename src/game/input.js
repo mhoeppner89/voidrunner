@@ -541,7 +541,7 @@ export class InputManager {
                 + (this.consumeTouch('weapon-1') ? 1 : 0) + (this.consumeTouch('weapon-2') ? 2 : 0),
             weaponCycle: this.consumePressed('KeyX') || this.consumeTouch('weaponCycle') || Boolean(gamepad.weaponCycle),
             launcherCycle: this.consumePressed('KeyL') || this.consumeTouch('launcherCycle') || Boolean(gamepad.launcherCycle),
-            wingOrder: this.consumePressed('KeyY') || this.consumeTouch('wingOrder') || Boolean(gamepad.wingOrder),
+            wingOrder: this.consumePressed('KeyY', 'KeyZ') || this.consumeTouch('wingOrder') || Boolean(gamepad.wingOrder),
             missile: this.consumePressed('KeyM') || this.consumeTouch('missile') || Boolean(gamepad.missile),
             scan: this.consumeTouch('scan'),
             miningDrones: this.consumeTouch('miningDrones'),

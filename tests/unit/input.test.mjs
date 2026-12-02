@@ -200,7 +200,7 @@ test('keyboard axes, holds, edge actions, and browser-default prevention', () =>
     assert.equal(input.getActions().utility, false);
 
     const edges = [
-        ['KeyX', 'weaponCycle'], ['KeyL', 'launcherCycle'], ['KeyY', 'wingOrder'], ['KeyT', 'targetNext'], ['KeyH', 'targetNearestHostile'],
+        ['KeyX', 'weaponCycle'], ['KeyL', 'launcherCycle'], ['KeyY', 'wingOrder'], ['KeyZ', 'wingOrder'], ['KeyT', 'targetNext'], ['KeyH', 'targetNearestHostile'],
         ['KeyN', 'navNext'], ['KeyJ', 'autopilot'], ['KeyB', 'transponder'],
         ['KeyG', 'jettison'], ['Escape', 'pause'], ['KeyK', 'map'],
     ];
