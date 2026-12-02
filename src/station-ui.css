@@ -1904,6 +1904,7 @@
 }
 
 /* Installation and portable saves */
+#title-screen .update-strip strong { color: var(--sx-gold); }
 #game-shell :is([data-fullscreen-control], [data-fullscreen-auto], .install-strip, [data-ui-command="install-app"], [data-ui-command="load-career"])[hidden] { display: none; }
 .install-strip {
   display: flex; align-items: center; gap: 8px; margin-top: 16px; padding: 6px 8px;

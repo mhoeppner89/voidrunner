@@ -58,7 +58,7 @@ async function checkStripAndSheet(width, height, screenshot = true) {
     await page.evaluate(() => document.fonts.ready);
     assert.ok(await visible('install-help', title));
     await fit('.title-actions button, .install-strip button, .title-utilities button');
-    assert.equal(await page.locator('.install-strip').evaluate(e => {
+    assert.equal(await page.locator('.install-strip:not(.update-strip)').evaluate(e => {
         const a = e.getBoundingClientRect(), b = document.querySelector('.title-actions').getBoundingClientRect();
         return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
     }), false, 'Strip must have its own layout space');
@@ -172,6 +172,19 @@ try {
         await page.evaluate(() => localStorage.setItem('voidrunner-install-reminder', String(Date.now()-1)));
         await newTitle();
         assert.ok(await visible('install-help', title));
+        // A finished release install replaces the reminder with a restart key.
+        await page.evaluate(() => window.__VOID_PRIVATEER__.showUpdateReady());
+        assert.equal(await page.locator('.install-strip:not(.update-strip)').isVisible(), false, 'Update replaces the install reminder');
+        for (const [w,h] of [[568,320],[667,375]]) {
+            await page.setViewportSize({width:w,height:h});
+            await fit('.title-actions button, .update-strip button, .title-utilities button');
+            assert.equal(await page.locator('.update-strip').evaluate(e => {
+                const a = e.getBoundingClientRect(), b = document.querySelector('.title-actions').getBoundingClientRect();
+                return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+            }), false, 'Update strip must have its own layout space');
+        }
+        assert.ok(await page.locator('.update-strip [data-ui-command="reload-page"]').isVisible());
+        await page.screenshot({path:`${out}/update-667x375.png`, scale:'css'});
     }
     if (['android','native','standalone'].includes(profile)) {
         await installEvent();

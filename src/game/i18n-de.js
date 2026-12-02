@@ -26,6 +26,8 @@ import {EQUIPMENT_NAMING} from './equipmentNaming.js';
 // the English lines. Values are plain text — never HTML.
 export const DE_CATALOG = {
     'PLAY FULL SCREEN': 'IM VOLLBILD SPIELEN',
+    'UPDATE READY': 'UPDATE BEREIT',
+    'Restart to play the new version.': 'Starte neu, um die neue Version zu spielen.',
     'Add Voidrunner to your Home Screen': 'Füge Voidrunner zum Home-Bildschirm hinzu',
     'HOW': 'ANLEITUNG',
     'Install app': 'Installieren',

@@ -20,6 +20,15 @@ export function installStripMarkup() {
     </aside>`;
 }
 
+// Shown once a new release has finished installing. The running page keeps
+// its build until the player restarts; nothing reloads on its own.
+export function updateStripMarkup() {
+    return `<aside class="install-strip update-strip" hidden role="status">
+        <span><strong>${t('UPDATE READY')}</strong><span class="install-separator"> · </span>${t('Restart to play the new version.')}</span>
+        ${key('reload-page', 'RESTART', 'primary')}
+    </aside>`;
+}
+
 export const careerFileKeys = () => key('export-career', 'SAVE CAREER FILE') + key('load-career', 'LOAD CAREER FILE');
 
 export class FullscreenUI {
@@ -27,7 +36,8 @@ export class FullscreenUI {
         this.ui = ui;
         this.mode = displayMode();
         ui.root.classList.toggle('is-standalone', this.mode.standalone);
-        this.strip = ui.root.querySelector('.install-strip');
+        this.strip = ui.root.querySelector('.install-strip:not(.update-strip)');
+        this.updateStrip = ui.root.querySelector('.update-strip');
         this.dialog = ui.root.querySelector('#display-dialog');
         this.input = ui.root.querySelector('#career-file');
         this.input.addEventListener('change', () => void this.readFile());
@@ -61,9 +71,15 @@ export class FullscreenUI {
             control.hidden = !showManual;
         const auto = this.ui.root.querySelector('[data-fullscreen-auto]');
         if (auto) auto.hidden = !showManual || iosBrowser || !canElementFullscreen;
-        this.strip.hidden = native || standalone || (!iosBrowser && !this.prompt) || this.dismissedUntil > Date.now();
+        this.updateStrip.hidden = !this.updateWaiting;
+        this.strip.hidden = this.updateWaiting || native || standalone || (!iosBrowser && !this.prompt) || this.dismissedUntil > Date.now();
         for (const button of this.ui.root.querySelectorAll('[data-ui-command="install-app"]')) button.hidden = !this.prompt;
         this.ui.root.querySelector('.title-actions [data-ui-command="load-career"]').hidden = native || !standalone || this.ui.hasCareerSave;
+    }
+
+    updateReady() {
+        this.updateWaiting = true;
+        this.sync();
     }
 
     dismiss() {

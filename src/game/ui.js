@@ -27,7 +27,7 @@ import { equipmentUnlocked, getEffectiveShipStats, dockServiceQuote, repaintCost
 import { AMMO_CAPACITY, WEAPON_ORDER, WEAPONS, TRACKING_LASER, LAUNCHERS, weaponForOutfit, launcherForOutfit, weaponRange, weaponShotDamage, weaponIdForOutfit, launcherMagazineEntries, weaponOwned } from './weapons.js';
 import { TIER_LABELS, TEMPERAMENT_LABELS } from './pilots.js';
 import {equipmentIcon, commodityIcon} from './itemIcons.js';
-import {FullscreenUI, installStripMarkup, careerFileKeys} from './fullscreenUi.js';
+import {FullscreenUI, installStripMarkup, updateStripMarkup, careerFileKeys} from './fullscreenUi.js';
 import {uiIcon} from './uiIcons.js';
 import {magazineLabel,equipmentStatChanges} from './equipmentStatPresentation.js';
 import { shipTopDownProfile, shipProfilePath } from './shipTopDownProfile.js';
@@ -1523,6 +1523,7 @@ export class GameUI {
             </div>
 
             ${installStripMarkup()}
+            ${updateStripMarkup()}
           </div>
           <div class="copyright-note">${t('LOCAL AUTOSAVE · TOUCH / PAD / KEYBOARD')}</div>
         </section>

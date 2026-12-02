@@ -628,11 +628,16 @@ if ('serviceWorker' in navigator && !window.VoidrunnerNative && isProductionBuil
     // never by force-reloading the running page — that surprise reload was
     // dumping players straight back to the title screen mid-interaction.
     const registerWorker = () => { void navigator.serviceWorker.register('./sw.js').catch(() => undefined); };
+    // A worker replacing an earlier one means a new release finished
+    // installing. Offer a restart on the title instead of reloading.
+    if (navigator.serviceWorker.controller)
+        navigator.serviceWorker.addEventListener('controllerchange', () => ui.fullscreen?.updateReady(), {once:true});
     // Module evaluation can resume after the load event when booting a language pack.
     if (document.readyState === 'complete') registerWorker();
     else window.addEventListener('load', registerWorker, {once:true});
 }
 window.__VOID_PRIVATEER__ = {
+    showUpdateReady: () => ui.fullscreen?.updateReady(),
     ...(devPreviewParams.get('multiplayer-test') === '1' ? {
         stageMultiplayerDuel: () => multiplayer?.stageTestDuel() ?? false,
     } : {}),
