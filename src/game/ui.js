@@ -21,7 +21,7 @@ import {RUN_EQUIPMENT_RARITY,RUN_WAVES,HULL_STAGES,DECISION_STAGES,isPendingDeci
 import {MAX_RUN_WINGMEN} from './shipPool.js';
 import { COMMODITIES, CONCORD_CAPITAL_CLASSES, DOCK_LOCATION_IDS, EQUIPMENT, FACTION_NAMES, GUILD_NAMES, GUILD_RANK_NAMES, dockArtId, LOCATIONS, SHIPS, SYSTEM_MAP_EXTENT, commodityIds, displaySpeed, routeDistanceBetween, ROUTE_DISTANCE_SCALE } from './data.js';
 import { GALAXY_SECTORS, JUMP_ROUTES, SYSTEMS, planRoute, routeAvailable } from './galaxy.js';
-import { bestKnownTradeRoute, cargoCapacity, cargoMass, currentProfitableRoutes, denPrice, knownMarketQuotes, quoteCommodityTrade, SYNDICATE_DEN_FAVOR } from './economy.js';
+import { cargoCapacity, cargoMass, currentProfitableRoutes, denPrice, knownMarketQuotes, quoteCommodityTrade, SYNDICATE_DEN_FAVOR } from './economy.js';
 import { formatCredits, formatDuration, formatNumber } from './random.js';
 import { equipmentUnlocked, getEffectiveShipStats, dockServiceQuote, repaintCost } from './shipStats.js';
 import { AMMO_CAPACITY, WEAPON_ORDER, WEAPONS, TRACKING_LASER, LAUNCHERS, weaponForOutfit, launcherForOutfit, weaponRange, weaponShotDamage, weaponIdForOutfit, launcherMagazineEntries, weaponOwned } from './weapons.js';
@@ -107,11 +107,11 @@ const sortieImpactMarkup = (item, before = {}, after = {}) => {
     if (!item || item.category === 'gun' || item.category === 'launcher' || item.category === 'turret')
         return '';
     const value = (key, digits = 0) => {
-        const number = Number(after[key]);
+        const number = key === 'maxSpeed' ? displaySpeed(after[key]) : Number(after[key]);
         return Number.isFinite(number) ? number.toFixed(digits) : '—';
     };
     const previous = (key, digits = 0) => {
-        const number = Number(before[key]);
+        const number = key === 'maxSpeed' ? displaySpeed(before[key]) : Number(before[key]);
         return Number.isFinite(number) ? number.toFixed(digits) : '—';
     };
     const lines = {
@@ -1741,8 +1741,10 @@ export class GameUI {
             }
             else if (target.dataset.missionCourse) {
                 const destinationId = target.dataset.missionCourse;
-                if (this.actions?.setDestination?.(destinationId))
-                    this.showToast(t('Course set for {destination}.', { destination: LOCATIONS[destinationId]?.name ?? destinationId }), 'success', 2600);
+                if (Object.hasOwn(LOCATIONS, destinationId) && this.actions?.setDestination?.(destinationId)) {
+                    if (target.closest('#ship-panel')) this.actions.resumeFlight();
+                    this.showToast(t('Course set for {destination}.', { destination: LOCATIONS[destinationId].name }), 'success', 2600);
+                }
             }
             else if (target.dataset.dockTab) {
                 const tab = target.dataset.dockTab;
@@ -2129,7 +2131,7 @@ export class GameUI {
                 this.dismissStory();
                 break;
             case 'close-chat':
-                this.closeChatLog();
+                this.hideChatLog();
                 break;
             case 'exploration-journal':
                 this.actions?.explorationJournalAction?.(element.dataset.explorationAction);break;
@@ -3587,6 +3589,31 @@ export class GameUI {
             return t('No matching cargo in the hold.');
         return t('Trade unavailable.');
     }
+    renderMarketIntel(commodityId, price) {
+        const { world } = this.save;
+        const routes = knownMarketQuotes(world, commodityId, this.dockLocation).map(quote => {
+            const port = LOCATIONS[quote.locationId];
+            const plan = planRoute(this.dockLocation, port.id, { discoveredRouteIds: world.discoveredRouteIds });
+            const hops = plan.ok ? plan.hopCount : Infinity;
+            const distance = !plan.ok ? t('Route unknown') : hops ? this.jumpCountLabel(hops) : t('LOCAL');
+            return { ...quote, port, hops, distance, margin: quote.price - price };
+        });
+        routes.sort((a, b) => b.margin - a.margin || a.hops - b.hops || (b.seenAt ?? -Infinity) - (a.seenAt ?? -Infinity));
+        const best = routes.find(route => route.margin > 0 && Number.isFinite(route.hops));
+        const courseKey = route => `<button type="button" class="sx-btn sx-btn-secondary" data-mission-course="${escapeHtml(route.port.id)}" ${Number.isFinite(route.hops) ? '' : 'disabled'}>${t('SET COURSE')}</button>`;
+        const bestBanner = best ? `<div class="best-known-route"><span>${t('BEST KNOWN ROUTE')}</span>
+            <b><strong>${escapeHtml(best.port.name)}</strong> · ${best.distance} · +${formatCredits(best.margin)}/${t('UNIT')}</b>
+            <small>${t('Estimate from your last observed destination price.')}</small>${courseKey(best)}</div>` : '';
+        const rows = routes.slice(0, 4).map(route => {
+            const { port, margin } = route;
+            return `<li class="${margin > 0 ? 'profitable' : margin < 0 ? 'loss' : ''} ${route === best ? 'is-best' : ''}">
+              <span><b>${escapeHtml(port.name)}</b><small>${escapeHtml(SYSTEMS[port.systemId].name)} · ${route.distance}</small><small>${this.marketAge(route.seenAt)}</small></span>
+              <strong class="sx-price">${formatCredits(route.price)}</strong><em>${margin > 0 ? '+' : margin < 0 ? '−' : ''}${formatCredits(Math.abs(margin))}/${t('UNIT')}</em>
+              ${margin > 0 ? courseKey(route) : ''}</li>`;
+        }).join('');
+        return `<div class="route-intelligence"><span class="sx-label">${t('Market intel')}</span>${bestBanner}
+            <ol>${rows || `<li class="market-intel-empty">${t('Visit another port to record a comparison price.')}</li>`}</ol></div>`;
+    }
     renderCommodityExchange(den = false) {
         const market = this.save.world.market[this.dockLocation];
         const ids = commodityIds.filter((id) => den ? !COMMODITIES[id].legal : true);
@@ -3609,8 +3636,6 @@ export class GameUI {
         const band = this.marketPriceBand(price, commodity);
         const intel = this.marketIntelEntry(this.dockLocation, commodityId);
         const trend = this.marketTrend(price, intel);
-        const remoteQuotes = den ? [] : knownMarketQuotes(this.save.world, commodityId, this.dockLocation);
-        const bestRoute = den ? undefined : bestKnownTradeRoute(this.save.world, this.dockLocation, commodityId);
         const bandTag = (entry, value) => value < entry.basePrice * 0.9 ? `<em class="sx-tag is-down">▼ ${t('LOW')}</em>` : value > entry.basePrice * 1.15 ? `<em class="sx-tag is-up">▲ ${t('HIGH')}</em>` : '';
         // Cargo first, then the market's order: what you can sell sits on top.
         const catalogIds = [...ids].sort((a,b)=>Number((player.cargo[b]??0)>0)-Number((player.cargo[a]??0)>0));
@@ -3622,11 +3647,6 @@ export class GameUI {
               <span class="commodity-card-price sx-row-side"><b class="sx-price">${formatCredits(entryPrice)}</b>${den ? '' : bandTag(entry, entryPrice)}</span>
             </button>`;
         }).join('');
-        const quoteRows = remoteQuotes.length ? remoteQuotes.slice(0, 4).map((quote) => {
-            const margin = quote.price - price;
-            const best = bestRoute?.destinationId === quote.locationId && margin > 0;
-            return `<li class="${margin > 0 ? 'profitable' : margin < 0 ? 'loss' : ''} ${best ? 'is-best' : ''}"><span><b>${escapeHtml(LOCATIONS[quote.locationId]?.name ?? t('Unknown destination'))}</b><small>${this.marketAge(quote.seenAt)}</small></span><strong class="sx-price">${formatCredits(quote.price)}</strong><em>${margin > 0 ? '+' : margin < 0 ? '−' : ''}${formatCredits(Math.abs(margin))}/${t('UNIT')}</em></li>`;
-        }).join('') : `<li class="market-intel-empty">${t('Visit another port to record a comparison price.')}</li>`;
         const mass = cargoMass(player), capacity = cargoCapacity(player), adding = commodity.mass * quantity;
         const pct = (value) => Math.max(0, Math.min(100, value / Math.max(1, capacity) * 100)).toFixed(1);
         const sliderMax = Math.max(1, maxBuy.quantity, owned, quantity);
@@ -3651,7 +3671,7 @@ export class GameUI {
                 <div><dt>${t('DIRECTION')}</dt><dd class="price-${trend.className}">${trend.symbol} ${trend.label}</dd><small>${intel?.previousPrice ? t('SINCE LAST VISIT') : t('FIRST RECORDED QUOTE')}</small></div>
                 <div><dt>${t('YOUR HOLD')}</dt><dd>${owned} ${t('UNITS')}</dd><small>${(owned * commodity.mass).toFixed(1)} ${t('MASS')}</small></div>
               </dl>
-              ${den ? `<p class="den-footnote sx-hint is-warn">${uiIcon('info', 16)}<span>${t('Untraceable cargo. The den pays off-manifest and never writes the transaction to a licensed manifest.')}</span></p>` : `<div class="route-intelligence"><span class="sx-label">${t('Market intel')}</span>${bestRoute?.profitPerUnit > 0 ? `<div class="best-known-route"><span>${t('BEST KNOWN ROUTE')}</span><b>${escapeHtml(LOCATIONS[bestRoute.destinationId]?.name ?? bestRoute.destinationId)} · +${formatCredits(bestRoute.profitPerUnit)}/${t('UNIT')}</b><small>${t('Estimate from your last observed destination price.')}</small></div>` : ''}<ol>${quoteRows}</ol></div>`}
+              ${den ? `<p class="den-footnote sx-hint is-warn">${uiIcon('info', 16)}<span>${t('Untraceable cargo. The den pays off-manifest and never writes the transaction to a licensed manifest.')}</span></p>` : this.renderMarketIntel(commodityId, price)}
             </section>
             <section class="sx-panel trade-ticket ${commodity.legal ? '' : 'restricted'}">
               <header class="sx-panel-head"><h3>${t('Trade')}</h3></header>
@@ -4452,7 +4472,7 @@ export class GameUI {
             body=`<p>${escapeHtml(weaponDetails(item))}</p><p>${t('REPLACES')}: <b>${old?escapeHtml(equipmentName(old)):t('EMPTY')}</b></p>`;
             if(w){
                 body+=metric('RANGE (km)',before?Math.round(weaponRange(before)):undefined,Math.round(weaponRange(w)));
-                body+=metric('PROJECTILE SPEED (km/s)',before?(before.kind==='beam'?t('INSTANT'):before.speed):undefined,w.kind==='beam'?t('INSTANT'):w.speed);
+                body+=metric('PROJECTILE SPEED (km/s)',before?(before.kind==='beam'?t('INSTANT'):displaySpeed(before.speed)):undefined,w.kind==='beam'?t('INSTANT'):displaySpeed(w.speed));
                 body+=metric('DAMAGE PER ROUND',before?weaponShotDamage(before):undefined,weaponShotDamage(w));
                 if(selected.key==='guns'){
                     const demand=loadoutGroupDemand(draft,selected.mount.id);
@@ -6205,7 +6225,7 @@ export class GameUI {
         panel.classList.remove('is-hidden');
         this.updateOrientationNotice();
     }
-    closeChatLog() {
+    hideChatLog() {
         this.root.querySelector('#chat-panel')?.classList.add('is-hidden');
         this.updateOrientationNotice();
     }
@@ -6276,10 +6296,11 @@ export class GameUI {
             const selected = model.navTargetId === id || model.currentTargetId === id;
             const signal = signals.get(id);
             const label = signal?.name ?? mapLocationLabel(location);
+            const longWord = label.split(/\s+/).some(word => word.length >= 9);
             const objective = (model.tutorial?.active && model.tutorial.destinationId === id)
                 || (signal && this.save.activeMissions.some(m => m.kind === 'chart' && m.routeId === location.scanRouteId));
             const kind = this.save.player.discovered.includes(id) ? t(location.kind) : t('UNSURVEYED');
-            return `<button class="map-node kind-${location.kind} ${signal ? `passage-signal signal-${signal.state}` : ''} ${selected ? 'selected' : ''} ${objective ? 'mission-objective' : ''}" style="left:${point.left.toFixed(2)}%;top:${point.top.toFixed(2)}%" data-map-layout="spatial" data-map-target-kind="location" data-map-target-id="${id}" title="${escapeHtml(signal?.progress ? signal.progress + ' · ' + signal.detail : signal?.detail ?? label)}" aria-label="${escapeHtml(label)} · ${escapeHtml(kind)} · ${t('DANGER')}: ${t(location.security.label)}${objective ? ` · ${t('MISSION OBJECTIVE')}` : ''}"><i aria-hidden="true">${signal?.mark ?? ''}</i><b>${escapeHtml(label)}</b></button>`;
+            return `<button class="map-node kind-${location.kind} ${longWord ? 'long-label' : ''} ${signal ? `passage-signal signal-${signal.state}` : ''} ${selected ? 'selected' : ''} ${objective ? 'mission-objective' : ''}" style="left:${point.left.toFixed(2)}%;top:${point.top.toFixed(2)}%" data-map-layout="spatial" data-map-target-kind="location" data-map-target-id="${id}" title="${escapeHtml(signal?.progress ? signal.progress + ' · ' + signal.detail : signal?.detail ?? label)}" aria-label="${escapeHtml(label)} · ${escapeHtml(kind)} · ${t('DANGER')}: ${t(location.security.label)}${objective ? ` · ${t('MISSION OBJECTIVE')}` : ''}"><i aria-hidden="true">${signal?.mark ?? ''}</i><b>${escapeHtml(label)}</b></button>`;
         }).join('')}
               </div>
             </section>
@@ -6415,7 +6436,9 @@ export class GameUI {
         const missions = this.save.activeMissions;
         const missionRows = missions.length
             ? missions.map((mission) => {
-                const destinationId = mission.kind === 'chart' ? this.missionTargetId(mission) : mission.kind === 'bounty' ? mission.targetZone : mission.destination;
+                const returning = (mission.kind === 'mining' && (mission.mined ?? 0) >= mission.quantity)
+                    || (mission.kind === 'salvage' && (mission.salvaged ?? 0) >= mission.quantity);
+                const destinationId = returning ? mission.destination : this.missionTargetId(mission);
                 const destination = destinationId && Object.prototype.hasOwnProperty.call(LOCATIONS, destinationId) ? LOCATIONS[destinationId] : undefined;
                 const where = mission.kind === 'bounty'
                     ? (destination ? t('HUNT NEAR {name}', { name: destination.name.toUpperCase() }) : t('HUNT TARGET UNKNOWN'))
@@ -6436,7 +6459,8 @@ export class GameUI {
                 return `<article class="mission-card ${mission.kind} ship-mission-card">
                 <header><span>${this.missionBadge(mission)}</span><b>${formatCredits(mission.reward)}</b></header>
                 <h4>${escapeHtml(missionTitle(mission))}</h4>
-                <dl><div><dt>VECTOR</dt><dd>${escapeHtml(where)}</dd></div>${progress}<div><dt>DEADLINE</dt><dd>${this.deadlineLabel(mission)}</dd></div></dl>
+                <dl><div><dt>${t('VECTOR')}</dt><dd>${escapeHtml(where)}</dd></div>${progress}<div><dt>${t('DEADLINE')}</dt><dd>${this.deadlineLabel(mission)}</dd></div></dl>
+                ${destination ? `<button type="button" class="sx-btn sx-btn-secondary" data-mission-course="${escapeHtml(destinationId)}">${t('SET COURSE')}</button>` : ''}
               </article>`;
             }).join('')
             : `<p class="ship-menu-empty">${t('NONE')}</p>`;
@@ -6487,6 +6511,7 @@ export class GameUI {
             <div class="standoff-actions">${comply}<span>${escapeHtml(terms)}</span></div>
           </aside>`;
         })();
+        const droneCount = Object.keys(player.droneFleet?.unitsById ?? {}).length;
         const tabs=[['flight','Flight'],['weapons','Weapons'],...(!this.save.arena?[['equipment','Equipment & Cargo']]:[]),
             ...(this.save.arena&&(droneBayLayoutFor(player.shipId).length||droneCount)?[['drones','Drones']]:[]),...(!this.save.arena?[['journal','Journal']]:[])];
         const tab=tabs.some(([id])=>id===this.shipMenuTab)?this.shipMenuTab:'flight';
@@ -6602,6 +6627,17 @@ export class GameUI {
             return false;
         }
     }
+    keyboardReference() {
+        const bindings = [
+            ['W/S · ↑/↓', 'Pitch'], ['A/D · ←/→', 'Yaw'], ['Q/E', 'Roll'], ['R/F · =/− · Num +/−', 'Throttle'],
+            ['Shift', 'Boost / afterburner'], ['Space', 'Primary fire'], ['1–6', 'Select gun group'], ['X', 'Cycle fire group'],
+            ['L', 'Cycle launcher'], ['M', 'Missile / mining drones'], ['T / Tab', 'Cycle target'], ['H', 'Nearest hostile'],
+            ['V', 'Cycle capital subsystem'], ['Y / Z', 'Cycle wing order'], ['N', 'Cycle navigation destination'],
+            ['J', 'Hyperdrive'], ['K', 'Navigation map'], ['B', 'Toggle transponder'], ['G', 'Drop cargo'], ['Esc / P', 'Pause'],
+        ];
+        return `<dl class="flight-key-list">${bindings.map(([keys, action]) =>
+            `<div><dt>${t(keys)}</dt><dd>${t(action)}</dd></div>`).join('')}</dl>`;
+    }
     settingsSections(settings) {
         const selected=this.settingsTab??'flight';
         return `
@@ -6609,7 +6645,7 @@ export class GameUI {
         <div class="settings-pane" id="settings-flight-pane" data-settings-pane="flight" role="tabpanel" aria-labelledby="settings-flight-tab" ${selected==='flight'?'':'hidden'}><div class="pause-grid"><section><label><span>${t('Flight assist')}</span><input type="checkbox" data-setting="flightAssist" ${settings.flightAssist ? 'checked' : ''}></label><label><span>${t('Aim assistance')}</span><input type="checkbox" data-setting="aimAssist" ${settings.aimAssist ? 'checked' : ''}></label><label><span>${t('Easy mode · 50% damage taken')}</span><input type="checkbox" data-setting="easyMode" ${settings.easyMode ? 'checked' : ''}></label></section></div></div>
         <div class="settings-pane" id="settings-audio-pane" data-settings-pane="audio" role="tabpanel" aria-labelledby="settings-audio-tab" ${selected==='audio'?'':'hidden'}><div class="pause-grid"><section><label><span>${t('Music')}</span><input type="range" min="0" max="1" step="0.05" value="${settings.music}" data-setting="music"></label><label><span>${t('Effects')}</span><input type="range" min="0" max="1" step="0.05" value="${settings.effects}" data-setting="effects"></label></section></div></div>
         <div class="settings-pane" id="settings-display-pane" data-settings-pane="display" role="tabpanel" aria-labelledby="settings-display-tab" ${selected==='display'?'':'hidden'}><div class="pause-grid"><section><label><span>${t('Power use')}</span><select data-setting="powerMode"><option value="auto" ${!settings.powerMode || settings.powerMode === 'auto' ? 'selected' : ''}>${t('Automatic')}</option><option value="battery" ${settings.powerMode === 'battery' ? 'selected' : ''}>${t('Battery saving · 30 FPS')}</option><option value="performance" ${settings.powerMode === 'performance' ? 'selected' : ''}>${t('Smoother motion · 60 FPS')}</option></select></label><label><span>${t('Reduced damage effects')}</span><input type="checkbox" data-setting="reducedDamageEffects" ${settings.reducedDamageEffects ? 'checked' : ''}></label><label><span>${t('Fullscreen')}</span><button type="button" class="fullscreen-switch" data-ui-command="toggle-fullscreen" role="switch" aria-label="${t('Toggle fullscreen')}" aria-checked="false">⛶</button></label></section><section><label><span>${t('Language')}</span><select data-setting="language"><option value="de" ${settings.language !== 'en' ? 'selected' : ''}>Deutsch</option><option value="en" ${settings.language === 'en' ? 'selected' : ''}>English</option></select></label></section></div></div>
-        <div class="settings-pane" id="settings-controls-pane" data-settings-pane="controls" role="tabpanel" aria-labelledby="settings-controls-tab" ${selected==='controls'?'':'hidden'}><div class="pause-grid"><section><label><span>${t('Haptics')}</span><input type="checkbox" data-setting="vibration" ${settings.vibration ? 'checked' : ''}></label><label><span>${t('Touch scale')}</span><input type="range" min="0.8" max="1.3" step="0.05" value="${settings.touchScale}" data-setting="touchScale"></label><label><span>${t('Invert pitch')}</span><input type="checkbox" data-setting="tiltInvertPitch" ${settings.tiltInvertPitch ? 'checked' : ''}></label><label><span>${t('Invert yaw')}</span><input type="checkbox" data-setting="tiltInvertYaw" ${settings.tiltInvertYaw ? 'checked' : ''}></label><p class="settings-help">${t('Inversion applies to the joystick, keyboard and controller.')}</p></section><section class="controller-settings"><h3>${t('Controller')}</h3><p class="settings-help" data-controller-status aria-live="polite">${t('Connect a controller and press a button.')}</p><button type="button" data-ui-command="test-vibration">${t('Test vibration')}</button><p class="settings-help" data-vibration-status aria-live="polite"></p><label><span>${t('Stick deadzone')}</span><input type="range" min="0.05" max="0.35" step="0.01" value="${settings.controllerDeadzone ?? 0.13}" data-setting="controllerDeadzone"></label><label><span>${t('Stick sensitivity')}</span><input type="range" min="0.5" max="1.8" step="0.05" value="${settings.controllerSensitivity ?? 1}" data-setting="controllerSensitivity"></label><p class="settings-help">${t('Menus: left stick navigate · {confirm} confirm · {back} back · {next} next control · right stick scroll.',{confirm:this.controllerButtonLabel((settings.controllerBindings??defaultControllerBindings()).menus.confirm),back:this.controllerButtonLabel((settings.controllerBindings??defaultControllerBindings()).menus.back),next:this.controllerButtonLabel((settings.controllerBindings??defaultControllerBindings()).menus.nextControl)})}</p></section></div><details class="ui-details controller-binding-editor"><summary>${t('Button assignments')}</summary><div data-controller-bindings>${this.controllerBindingMarkup(settings)}</div></details><section class="controls-reference"><details class="ui-details"><summary>${t('KEYBOARD / CONTROLLER')}</summary><p>${t('W/S pitch · A/D yaw · Q/E roll · R/F throttle · Shift afterburn · Space fire · X fire group · L launcher · M missile / mining drones · T target · N nav · J hyperdrive · K map · B transponder')}</p><p>${t('Controller: left stick steer · right stick roll / throttle. See Button assignments for your current buttons.')}</p></details></section></div>
+        <div class="settings-pane" id="settings-controls-pane" data-settings-pane="controls" role="tabpanel" aria-labelledby="settings-controls-tab" ${selected==='controls'?'':'hidden'}><div class="pause-grid"><section><label><span>${t('Haptics')}</span><input type="checkbox" data-setting="vibration" ${settings.vibration ? 'checked' : ''}></label><label><span>${t('Touch scale')}</span><input type="range" min="0.8" max="1.3" step="0.05" value="${settings.touchScale}" data-setting="touchScale"></label><label><span>${t('Invert pitch')}</span><input type="checkbox" data-setting="tiltInvertPitch" ${settings.tiltInvertPitch ? 'checked' : ''}></label><label><span>${t('Invert yaw')}</span><input type="checkbox" data-setting="tiltInvertYaw" ${settings.tiltInvertYaw ? 'checked' : ''}></label><p class="settings-help">${t('Inversion applies to the joystick, keyboard and controller.')}</p></section><section class="controller-settings"><h3>${t('Controller')}</h3><p class="settings-help" data-controller-status aria-live="polite">${t('Connect a controller and press a button.')}</p><button type="button" data-ui-command="test-vibration">${t('Test vibration')}</button><p class="settings-help" data-vibration-status aria-live="polite"></p><label><span>${t('Stick deadzone')}</span><input type="range" min="0.05" max="0.35" step="0.01" value="${settings.controllerDeadzone ?? 0.13}" data-setting="controllerDeadzone"></label><label><span>${t('Stick sensitivity')}</span><input type="range" min="0.5" max="1.8" step="0.05" value="${settings.controllerSensitivity ?? 1}" data-setting="controllerSensitivity"></label><p class="settings-help">${t('Menus: left stick navigate · {confirm} confirm · {back} back · {next} next control · right stick scroll.',{confirm:this.controllerButtonLabel((settings.controllerBindings??defaultControllerBindings()).menus.confirm),back:this.controllerButtonLabel((settings.controllerBindings??defaultControllerBindings()).menus.back),next:this.controllerButtonLabel((settings.controllerBindings??defaultControllerBindings()).menus.nextControl)})}</p></section></div><details class="ui-details controller-binding-editor"><summary>${t('Button assignments')}</summary><div data-controller-bindings>${this.controllerBindingMarkup(settings)}</div></details><section class="controls-reference"><details class="ui-details"><summary>${t('KEYBOARD / CONTROLLER')}</summary>${this.keyboardReference()}<p>${t('Controller: left stick steer · right stick roll / throttle. See Button assignments for your current buttons.')}</p></details></section></div>
         </div>`;
     }
     showPause() {
@@ -6619,9 +6655,13 @@ export class GameUI {
         const settings = this.save.settings;
         panel.innerHTML = `
       <div class="modal-card pause-card">
-        <header><h2>${t('Paused')}</h2>${this.settingsTabs()}<details class="pause-menu-actions"><summary>${t('More')}</summary><div><button data-ui-command="map">${t('NAV MAP')}</button><button data-ui-command="save">${t('SAVE NOW')}</button><button data-ui-command="quit-title">${t('QUIT TO TITLE')}</button></div></details><button data-ui-command="resume-flight">${t('RESUME')}</button></header>
+        <header><h2>${t('Paused')}</h2>${this.settingsTabs()}<button type="button" class="sx-btn sx-btn-primary" data-ui-command="resume-flight">${t('RESUME')}</button></header>
         ${this.settingsSections(settings)}
-
+        <footer class="pause-actions">
+          <button type="button" class="sx-btn sx-btn-secondary" data-ui-command="map">${t('NAV MAP')}</button>
+          <button type="button" class="sx-btn sx-btn-secondary" data-ui-command="save">${t('SAVE NOW')}</button>
+          <button type="button" class="sx-btn sx-btn-ghost" data-ui-command="quit-title">${t('QUIT TO TITLE')}</button>
+        </footer>
       </div>`;
         this.hideShipMenu();
         panel.classList.remove('is-hidden');

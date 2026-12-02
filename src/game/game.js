@@ -604,7 +604,7 @@ for (const location of Object.values(LOCATIONS)) {
         collisionRadius:location.kind === 'planet' ? location.radius + 2 : location.radius * .72});
     flightBodies.set(location.systemId,bodies);
 }
-const AUTO_DOCK_SPEED = 16;
+const AUTO_DOCK_SPEED = 15;
 const STATION_LANDING_BEACON_RANGE = 400;
 const STATION_LANDING_CLEARANCE_RANGE = 200;
 const COMBAT_CALM_SECONDS = 40;
@@ -9049,8 +9049,9 @@ export class GameSession {
         ship.routineInspectionDone = true;
         ship.searchHold = true;
         const line = PATROL_INSPECTION_LINES.hail[Math.floor(ship.proxRng() * PATROL_INSPECTION_LINES.hail.length)];
-        this.sayPilotLine(ship, t(line, { name: ship.name, speed: PATROL_INSPECTION_SPEED }));
-        this.ui.pushSensor(t('PATROL HAIL · TRANSMIT ID · SLOW BELOW {speed}', { speed: PATROL_INSPECTION_SPEED }), 'warning', 5200);
+        const speed = displaySpeed(PATROL_INSPECTION_SPEED);
+        this.sayPilotLine(ship, t(line, { name: ship.name, speed }));
+        this.ui.pushSensor(t('PATROL HAIL · TRANSMIT ID · SLOW BELOW {speed}', { speed }), 'warning', 5200);
         this.audio.play('alert');
         return true;
     }
@@ -16761,7 +16762,7 @@ export class GameSession {
             dockPrompt = t('TRANSMIT ID TO DOCK');
         }
         else if (dockTargeted && LOCATIONS[dock].kind === 'planet' && speed > AUTO_DOCK_SPEED) {
-            dockPrompt = t('SLOW TO LAND');
+            dockPrompt = t('SLOW BELOW {speed}', { speed: displaySpeed(AUTO_DOCK_SPEED) });
         }
         else if (dockTargeted && LOCATIONS[dock].kind === 'station'
             && this.stationLandingClearanceId === dock
@@ -16772,7 +16773,7 @@ export class GameSession {
             && this.stationLandingClearanceId === dock
             && this.stationLandingClearanceGranted
             && speed > AUTO_DOCK_SPEED) {
-            dockPrompt = t('SLOW TO LAND');
+            dockPrompt = t('SLOW BELOW {speed}', { speed: displaySpeed(AUTO_DOCK_SPEED) });
         }
         let raceVector;
         if(this.save.player.raceReturn&&speed>5){

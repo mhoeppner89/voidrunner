@@ -160,8 +160,16 @@ for (const [profile, engine, device] of [['desktop', chromium, { viewport: { wid
         await focus('[data-ui-command="adventure-choice"]'); await tap(0);
         assert.match(await page.locator('#adventure-panel').textContent(), /Second dialogue page/);
         await tap(1); await page.locator('#adventure-panel').waitFor({state:'hidden'});
+        for (const key of ['Escape', 'p']) {
+            await page.locator('#comms-bar').click();
+            await page.locator('#chat-panel').waitFor({state:'visible'});
+            await page.keyboard.press(key);
+            await page.locator('#chat-panel').waitFor({state:'hidden'});
+            const time = await page.evaluate(() => __VOID_PRIVATEER__.getRuntime().save.world.time);
+            await page.waitForFunction(time => __VOID_PRIVATEER__.getRuntime().save.world.time > time, time);
+        }
         await tap(9);
-        await focus('.pause-menu-actions > summary'); await tap(0);
+        for (const command of ['map', 'save']) await focus(`#pause-panel [data-ui-command="${command}"]`);
         await focus('[data-ui-command="quit-title"]'); await tap(0);
         await page.locator('#title-screen').waitFor({state:'visible'});
         await focus('[data-ui-command="arena"]'); await tap(0);

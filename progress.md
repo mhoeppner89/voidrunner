@@ -2517,3 +2517,6 @@ Wardline's mine casing, contact horns, tether and pulsing lens now share one ind
 
 Ship visibility. Arena and career now hand retiring hulls to the renderer. Cloud and dust coverage, ship and drone model delivery, and cockpit-proximity changes use continuous transitions. Fixed-step targeting and sensor logic remain in the simulation.
 The visibility probe recorded 4,562 fixed-camera frames, including both transport jumps. Baseline had three uncovered hull changes. The implementation had zero. The fixed fleet benchmark waits for the pilot and all six visible hulls to finish deployment before timing. The measured scene drew 238–245 calls and about 115,000 triangles on both builds.
+
+Fixes and shortcuts (release stream A). Updated Arena drone tabs, comms dismissal, course selection, phone contract and trade layouts, pause actions, speed readouts and the bilingual controls reference. Review captures are under output/qol-a.
+Verification passed with 2,059 automated tests, 82 render tests, and 51 browser profile runs across 18 suites. All 50 system charts kept whole words in English and German at 568×320, 844×390 and 1440×900. The gallery in output/qol-a/index.html pairs the five screens on each device.

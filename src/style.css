@@ -9446,10 +9446,6 @@ dealer's tabs, or its two-column showroom) used to stretch the whole dock to
 #pause-panel .settings-pane select, #pause-panel .settings-pane button { min-height:44px; font:400 13px/1.2 var(--ui-font); }
 #pause-panel .settings-pane input[type="range"] { min-width:0; }
 #pause-panel .settings-pane[data-settings-pane="audio"] .pause-grid { grid-template-columns:minmax(0,500px); }
-.pause-menu-actions { position:relative; flex-shrink:0; font:500 13px/1.2 var(--ui-font); }
-.pause-menu-actions > summary { min-height:44px; padding:12px 4px; cursor:pointer; color:var(--void-muted); }
-.pause-menu-actions > div { display:flex; flex-direction:column; gap:4px; position:absolute; right:0; top:100%; width:190px; padding:8px; z-index:20; background:var(--console-recess); border:1px solid var(--console-edge); }
-.pause-menu-actions button { min-height:44px; font:500 13px/1.2 var(--ui-font); }
 @media(max-height:520px) and (orientation:landscape) {
  #pause-panel .pause-card > header { padding:4px 8px; min-height:52px; gap:6px; }
  #pause-panel .pause-card h2 { font-size:16px; }
@@ -9466,7 +9462,7 @@ dealer's tabs, or its two-column showroom) used to stretch the whole dock to
  #pause-panel .settings-pane .pause-grid { grid-template-columns:1fr; }
 }
 #map-panel .map-card > footer:empty { display:none; }
-#map-panel .sector-system-map .map-node b { font:600 12px/1.2 var(--ui-font); white-space:nowrap; overflow-wrap:normal; }
+#map-panel .sector-system-map .map-node b { font:600 12px/1.2 var(--ui-font); white-space:normal; overflow-wrap:normal; word-break:normal; }
 #map-panel .sector-system-map .map-node.kind-jump-point { width:100px; min-width:100px; }
 #map-panel .contact-row b { font-family:var(--ui-font); letter-spacing:0; }
 
@@ -9760,7 +9756,6 @@ dealer's tabs, or its two-column showroom) used to stretch the whole dock to
 /* Compact maps hide the tactical plot: use two rows, without its old reserved
    grid track. Let the chart and contact list share the actual available height. */
 #map-panel .sector-system-map .map-node { grid-template-columns:11px minmax(0,1fr); }
-#map-panel .sector-system-map .map-node b { white-space:normal; overflow-wrap:anywhere; }
 #map-panel .map-tutorial-instruction { padding:6px 12px; margin:0; flex:0 0 auto; }
 @media (pointer:coarse), (max-width:900px), (max-height:520px) {
  #map-panel .map-card { display:flex; flex-direction:column; width:100%; height:min(760px,calc(100dvh - 16px)); max-height:100%; min-height:0; overflow:hidden; }

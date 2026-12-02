@@ -738,6 +738,15 @@ test('ordinary arena flights suppress landing guidance, docking, and station art
  assert.equal(s.buildHudModel().dockPrompt,'LOCK HELIX · DOCK');
  s.updateAssetWarmup(true);
  assert.deepEqual(predicted,['helix'],'career flights still warm the intended station art');
+ s.getTargetRef=()=>undefined; // Docking prompts depend on the selected ID, even off-screen.
+ for (const id of ['helix', 'vesper']) {
+  s.dockCandidate=()=>id;s.save.player.currentTargetId=id;s.stationLandingClearanceId=id;s.stationLandingClearanceGranted=true;
+  s.save.player.velocity=[15.5,0,0];
+  assert.equal(s.buildHudModel().dockPrompt,'SLOW BELOW 30');
+  s.save.player.velocity=[15,0,0];
+  assert.equal(s.buildHudModel().dockPrompt,undefined);
+ }
+
 });
 
 test('arena wingmen never offer patrol greetings or career recognition, career patrols still do',()=>{
