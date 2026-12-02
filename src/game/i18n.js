@@ -24,7 +24,7 @@ import {UI_TERMS} from './interfaceTerms.js';
 
 export const SUPPORTED_LANGUAGES = ['de', 'en'];
 export const DEFAULT_LANGUAGE = 'de';
-const STORAGE_KEY = 'voidrunner-lang';
+import { LANGUAGE_KEY } from './storageKeys.js';
 
 let currentLanguage = DEFAULT_LANGUAGE;
 
@@ -36,7 +36,7 @@ const readStoredLanguage = () => {
     try {
         if (typeof localStorage === 'undefined')
             return undefined;
-        const stored = localStorage.getItem(STORAGE_KEY);
+        const stored = localStorage.getItem(LANGUAGE_KEY);
         return SUPPORTED_LANGUAGES.includes(stored) ? stored : undefined;
     }
     catch {
@@ -64,7 +64,7 @@ export const setLanguage = (language) => {
     currentLanguage = next;
     try {
         if (typeof localStorage !== 'undefined')
-            localStorage.setItem(STORAGE_KEY, next);
+            localStorage.setItem(LANGUAGE_KEY, next);
         if (typeof document !== 'undefined')
             document.documentElement.lang = next;
     }

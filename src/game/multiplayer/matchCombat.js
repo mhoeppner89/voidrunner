@@ -1,4 +1,4 @@
-import { Quaternion, Vector3 } from 'three';
+import { Quaternion, Vector3 } from '../../../vendor/three.module.min.js';
 import { spendEnergy } from '../combatResources.js';
 import { npcShotDirection, npcTriggerReady, recordNpcShot } from '../npcGunnery.js';
 import { seededRandom } from '../random.js';

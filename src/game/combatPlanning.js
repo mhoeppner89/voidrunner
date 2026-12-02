@@ -1,5 +1,5 @@
 import {sightBlocked} from './locations/thunderheadWeather.js';
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three.module.min.js';
 import {combatPatienceExpired,combatTargetEligible} from './combatTargeting.js';
 import {WEAPONS,weaponRange,weaponShotDamage} from './weapons.js';
 import {observeNpcTargetMotion} from './npcGunnery.js';

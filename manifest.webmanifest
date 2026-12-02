@@ -1,5 +1,5 @@
 {
-  "name": "Voidrunner — Frontier Adventure",
+  "name": "Voidrunner \u2014 Frontier Adventure",
   "short_name": "Voidrunner",
   "start_url": "./",
   "display": "fullscreen",
@@ -8,10 +8,22 @@
   "theme_color": "#0d3d86",
   "icons": [
     {
-      "src": "./favicon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "src": "./assets/icons/voidrunner-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icons/voidrunner-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icons/voidrunner-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

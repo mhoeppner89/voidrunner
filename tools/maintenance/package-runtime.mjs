@@ -52,6 +52,26 @@ async function verifyOfflineShell(output) {
     }
     await checkShell(join(output,'src/main.js'));
     await checkShell(join(output,'src/game/i18n-de.js'));
+
+    // Module workers have no import map. Verify the shipped graph after
+    // packing (its top-level awaits load archives relative to each module).
+    const checked = new Set();
+    async function checkWorker(file) {
+        if (checked.has(file)) return;
+        checked.add(file);
+        const source = await readFile(file, 'utf8');
+        for (const match of source.matchAll(/\bfrom\s*['"]([^'"]+)['"]|\bimport\s*\(\s*['"]([^'"]+)['"]|(?:^|[;\n])\s*import\s*['"]([^'"]+)['"]/g)) {
+            const specifier = match[1] ?? match[2] ?? match[3];
+            if (specifier.startsWith('node:')) continue; // packedColliders' Node-only file reader
+            if (!specifier.startsWith('.')) throw Error('Unresolved worker import '+specifier+' in '+file);
+            await checkWorker(resolve(dirname(file),specifier));
+        }
+        for (const match of source.matchAll(/new URL\(\s*['"]([^'"]+\.bin\.gz)['"]/g))
+            await access(resolve(dirname(file),match[1]));
+    }
+    const hostWorker = 'src/game/multiplayer/matchHostWorker.js';
+    if (!core.has(hostWorker)) throw Error('Host worker missing from offline shell');
+    await checkWorker(join(output,hostWorker));
 }
 
 async function packageRuntime(output) {

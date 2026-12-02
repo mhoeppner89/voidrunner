@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three.module.min.js';
 import {interceptTime} from './combatTactics.js';
 export const MISSILE_PADDING=.25;
 const q=new THREE.Quaternion(),identity=new THREE.Quaternion(),from=new THREE.Vector3(),to=new THREE.Vector3();

@@ -1,3 +1,4 @@
+import { FieldCollision, segmentSphereHit } from './fieldCollision.js';
 import { SIGNAL_RANGE, sitesBySystem, sitesByRoute, passageOpen, unresolvedSignal, signalDetails, signalScanDistance } from './passageDiscovery.js';
 import {finishStartupWork, runStartupWork} from './startupWork.js';
 import { normalizeControllerBindings } from './controllerBindings.js';
@@ -6,8 +7,8 @@ import { connectedGamepad } from './gamepad.js';
 import {ExplorationMethods} from './exploration.js';
 import {DistressMethods} from './distressEvents.js';
 import {DISTRESS_ANSWER_RANGE, distressLabel, distressSetup, distressText} from './distressData.js';
-import {getAsteroidTerrain, warmAsteroidTerrain} from './asteroidTerrain.js';
-import { shardbeltSolidDistance, SHARDBELT_LAYOUT_VERSION } from './asteroidFieldLayout.js';
+import {warmAsteroidTerrain} from './asteroidTerrain.js';
+import { SHARDBELT_LAYOUT_VERSION } from './asteroidFieldLayout.js';
 import {RACE_HULLS,raceHull,takeRaceHull,returnRaceHull,integrateRaceTurn,integrateRaceVelocity} from './raceHulls.js';
 import {createRaceContacts,raceBody,resolveRaceContacts} from './raceContact.js';
 import {planRaceTactics} from './raceTactics.js';
@@ -27,7 +28,7 @@ import {OrdnanceMarkers} from './ordnanceMarkers.js';
 import {capitalHull,capitalMountPosition,capitalReadout,restoreHeimdallLasers} from './capitalHulls.js';
 import {carrierFighterDestroyed,updateCarrierDeparture,updateCarrierRecovery,updateTrafficLaunches} from './arenaBattle.js';
 import {FlareSalvo,FLARE_LIFE,COUNTERMEASURE_COOLDOWN,updateCountermeasures} from './countermeasures.js';
-import {inGas, dustBlocks, radarLimit, advanceVeil, avoidVeilArc, holdVeilFire, veilGunFired, center as veilCenter, veilTraffic} from './locations/veil.js';
+import {inGas, radarLimit, advanceVeil, avoidVeilArc, holdVeilFire, veilGunFired, center as veilCenter, veilTraffic} from './locations/veil.js';
 import {stepWeather,stormHeading,batteryHeading,checkPreviousDeckTarget,hiddenByCloud,sensorFactor,playerSensorFactor,deckDensity,deckAmbush,radarOffline} from './locations/thunderheadWeather.js';
 import {advancePicketRotor,capitalRelation,fieldRackProgress,jammed,jammedRound,lockJammed,leavingScreen} from './picketField.js';
 import {TRAFFIC_HULLS,restorePicketMounts,restoreRookeryBays,FRIGATE_TRAFFIC,CORVETTE_TRAFFIC,patrolCapital,convoyVariant,raidCorvette,raidCarrier} from './corvetteMounts.js';
@@ -39,8 +40,6 @@ import {fittedPlayerBerths,fitSessionPlayerBerths} from './shipLanding.js';
 setPlayerBerthResolver(fitSessionPlayerBerths);
 import { stationApproach, reserveStationDock, stationTrafficBerthCount, stationVisualSurfaceRadius, stationSurfaceDistance } from './stationTraffic.js';
 import { capitalCollisionVariant, MARCH_HULL_EXTENTS, SHIP_COLLIDER_EXTENTS, SHIP_COLLIDERS, prepareFlightColliders, PLAYER_CONTACT_SCALE, segmentShipColliderHit, shipVsStation, shipVsSphere, shipVsObstacle, shipVsShip } from './shipCollision.js';
-import { addOrderedObstacle, removeObstacleFromCell, addObstacleToSegmentGrid, hullObstacleReach, indexObstacleCells, visitObstacleCells } from './obstacleQueries.js';
-import { segmentMeshHit } from './meshQueries.js';
 import {createMiningContacts,updateMiningContacts} from './miningSurface.js';
 import { DRONE_PORTS } from './droneFlight.js';
 import {updateNpcDrones,droneUnits,damageNpcDrone} from './npcDrones.js';
@@ -55,7 +54,7 @@ const LAUNCH_STATION_WAIT_MS = 3000;
 const FLAK_STILL=Object.freeze([0,0,0]);
 import {MISSILE_PADDING,cockpitLockState,updateMissileWarning,guideMissile,beginRackLock,rackLockProgress,torpedoMobilityFactor,wearFighterDrive,relativeIntercept,closestHullPoint} from './weaponFlight.js';
 import {crucibleSalvage} from './missionWorldData.js';
-import {CRUCIBLE,rockDistance} from './locations/crucibleLayout.js';
+import {CRUCIBLE} from './locations/crucibleLayout.js';
 import {mineState,tickMine,mineEscape,mineWarrantPosition} from './locations/crucibleFlight.js';
 import {fieldClearDistance,fieldCombatSteering} from './fieldCombatNav.js';
 import {DEFAULT_NPC_AIM_ERROR,npcTrackedVelocity,npcGunneryProfile,npcTriggerCone,npcTriggerReady,npcShotDirection,recordNpcShot,applyNpcTurnLead} from './npcGunnery.js';
@@ -81,8 +80,7 @@ import { AudioManager } from './audio.js';
 import { FrameBudget, flightFrameRate } from './frameBudget.js';
 import { COMMODITIES, CONCORD_CAPITAL_CLASSES, DEFAULT_NAV_LOCATION_BY_SYSTEM, DOCK_LOCATION_IDS, EQUIPMENT, GUILD_RANK_NAMES, LOCATIONS, MARKET_LOCATION_IDS, SHIPS, activityLocationIdsForSystem, displaySpeed, dockLocationIdsForSystem, hyperdriveArrivalRadius, locationInstanceRadius, locationCollisionRadius, navLocationIdsForSystem, sectorEncounterChance, spawnClearance } from './data.js';
 import { DRYDOCK, dockLight, dockSensorRange, closeInShadow, dockConceals, dockLockDistance, upperHuntPoint } from './locations/drydockLayout.js';
-import { createDockState, advanceDock, dockSalvage } from './locations/drydock.js';
-import { marchSiteObstacles } from './marchSiteFixtures.js';
+import { advanceDock, dockSalvage } from './locations/drydock.js';
 import { MARCH_HULLS } from './marchTrafficData.js';
 import { cancelScheduledSailing, checkpointSailingCargo, settleUnloadedMarchFreight, stageMarchTraffic, stagesMarchTraffic } from './marchTraffic.js';
 import { SYSTEMS, routeAvailable, getRoute, hasSystem, jumpPiracyRisk, planRoute } from './galaxy.js';
@@ -117,7 +115,7 @@ import { quoteDroneService, commitDroneService } from './droneService.js';
 import {PICKET_LOCKER,picketLocker} from './locations/minefieldSalvage.js';
 import {enterMinefield, tickMinefield, burstMine, mineAvoidance, minePressure, sightMine, mineShotReady, minefieldArrival, patrolSweep} from './locations/minefield.js';
 import {FIELD as WARDLINE_FIELD} from './locations/minefieldLayout.js';
-import { asteroidCollisionMesh, asteroidCollisionRadius, ASTEROID_COLLISION_FACTOR, generateAsteroidField, buildGraveyardPieces, generateRegionalAsteroidField, generateWreckNodes, graveyardCollisionMesh, graveyardZoneAt, graveyardZoneLabel, GRAVEYARD_GEOMETRY_PROFILES, GRAVEYARD_MODEL_COLLIDERS, GRAVEYARD_MODEL_COLLIDER_MAX_RADIUS, GRAVEYARD_MODEL_WRECKS, REGIONAL_ASTEROID_FIELD_IDS, wreckNodeCollisionMesh, wreckNodeCollisionRadius } from './worldData.js';
+import { asteroidCollisionMesh, asteroidCollisionRadius, generateAsteroidField, buildGraveyardPieces, generateRegionalAsteroidField, generateWreckNodes, graveyardZoneAt, graveyardZoneLabel, GRAVEYARD_MODEL_COLLIDER_MAX_RADIUS, GRAVEYARD_MODEL_WRECKS, REGIONAL_ASTEROID_FIELD_IDS, wreckNodeCollisionRadius } from './worldData.js';
 import { steerToward } from './npcNav.js';
 import { steerRacePilot } from './raceNavigation.js';
 import { PILOT_LINES, pilotMod, rollPilot, TIER_LABELS } from './pilots.js';
@@ -928,32 +926,6 @@ const quatTupleInto = (dst, value) => {
     dst[3] = value.w;
     return dst;
 };
-// Allocation-free segment/sphere intersection: scalar math only, no Vector3
-// temporaries, because this runs over hundreds of field obstacles per frame.
-const segmentSphereHit = (start, end, center, radius) => {
-    const dx = end.x - start.x;
-    const dy = end.y - start.y;
-    const dz = end.z - start.z;
-    const ox = start.x - center.x;
-    const oy = start.y - center.y;
-    const oz = start.z - center.z;
-    const a = dx * dx + dy * dy + dz * dz;
-    if (a < 1e-8)
-        return undefined;
-    const b = 2 * (ox * dx + oy * dy + oz * dz);
-    const c = ox * ox + oy * oy + oz * oz - radius * radius;
-    const discriminant = b * b - 4 * a * c;
-    if (discriminant < 0)
-        return undefined;
-    const root = Math.sqrt(discriminant);
-    const t1 = (-b - root) / (2 * a);
-    const t2 = (-b + root) / (2 * a);
-    if (t1 >= 0 && t1 <= 1)
-        return t1;
-    if (t2 >= 0 && t2 <= 1)
-        return t2;
-    return undefined;
-};
 // Fitted hull surfaces share the renderer's calibration. Capital components
 // retain their independently aimed mount envelopes.
 const shotHullRadii = Object.create(null);
@@ -982,158 +954,7 @@ const preciseShipHullHit = (start,end,ship,variant,padding) => {
     const mount=ship.capitalClass==='cruiser'?segmentCruiserMountHit(start,end,ship,padding):segmentCapitalMountHit(start,end,ship,padding);
     return mount===undefined?hull:hull===undefined?mount:Math.min(hull,mount);
 };
-// Allocation-free segment/OBB intersection for laser and hyperdrive line of
-// sight. Graveyard pieces are rotated boxes; a bounding sphere can miss a flat
-// face at its corners or make the beam pass through visible debris. The box
-// half-extents mirror the rendered piece exactly, so the padding is only a tiny
-// epsilon — enough to keep a muzzle resting on a face from self-hitting, not
-// an inflation that blocks shots in empty space next to the debris.
-const segmentBoxHit = (start, end, obstacle, padding = 0.05) => {
-    const box = obstacle.box;
-    const qx = box.qx;
-    const qy = box.qy;
-    const qz = box.qz;
-    const qw = box.qw;
-    const m00 = 1 - 2 * (qy * qy + qz * qz);
-    const m01 = 2 * (qx * qy - qz * qw);
-    const m02 = 2 * (qx * qz + qy * qw);
-    const m10 = 2 * (qx * qy + qz * qw);
-    const m11 = 1 - 2 * (qx * qx + qz * qz);
-    const m12 = 2 * (qy * qz - qx * qw);
-    const m20 = 2 * (qx * qz - qy * qw);
-    const m21 = 2 * (qy * qz + qx * qw);
-    const m22 = 1 - 2 * (qx * qx + qy * qy);
-    const startX = start.x - obstacle.x;
-    const startY = start.y - obstacle.y;
-    const startZ = start.z - obstacle.z;
-    const endX = end.x - obstacle.x;
-    const endY = end.y - obstacle.y;
-    const endZ = end.z - obstacle.z;
-    const sx = m00 * startX + m10 * startY + m20 * startZ;
-    const sy = m01 * startX + m11 * startY + m21 * startZ;
-    const sz = m02 * startX + m12 * startY + m22 * startZ;
-    const ex = m00 * endX + m10 * endY + m20 * endZ;
-    const ey = m01 * endX + m11 * endY + m21 * endZ;
-    const ez = m02 * endX + m12 * endY + m22 * endZ;
-    const dx = ex - sx;
-    const dy = ey - sy;
-    const dz = ez - sz;
-    const hx = box.hx + padding;
-    const hy = box.hy + padding;
-    const hz = box.hz + padding;
-    // A projectile that starts inside a piece is already past that blocker;
-    // ignore the exit face so a muzzle touching debris does not self-hit.
-    if (Math.abs(sx) <= hx && Math.abs(sy) <= hy && Math.abs(sz) <= hz)
-        return undefined;
-    let near = 0;
-    let far = 1;
-    if (Math.abs(dx) < 1e-8) {
-        if (sx < -hx || sx > hx)
-            return undefined;
-    }
-    else {
-        let t1 = (-hx - sx) / dx;
-        let t2 = (hx - sx) / dx;
-        if (t1 > t2) {
-            const swap = t1;
-            t1 = t2;
-            t2 = swap;
-        }
-        near = Math.max(near, t1);
-        far = Math.min(far, t2);
-        if (near > far)
-            return undefined;
-    }
-    if (Math.abs(dy) < 1e-8) {
-        if (sy < -hy || sy > hy)
-            return undefined;
-    }
-    else {
-        let t1 = (-hy - sy) / dy;
-        let t2 = (hy - sy) / dy;
-        if (t1 > t2) {
-            const swap = t1;
-            t1 = t2;
-            t2 = swap;
-        }
-        near = Math.max(near, t1);
-        far = Math.min(far, t2);
-        if (near > far)
-            return undefined;
-    }
-    if (Math.abs(dz) < 1e-8) {
-        if (sz < -hz || sz > hz)
-            return undefined;
-    }
-    else {
-        let t1 = (-hz - sz) / dz;
-        let t2 = (hz - sz) / dz;
-        if (t1 > t2) {
-            const swap = t1;
-            t1 = t2;
-            t2 = swap;
-        }
-        near = Math.max(near, t1);
-        far = Math.min(far, t2);
-        if (near > far)
-            return undefined;
-    }
-    return near >= 0 && near <= 1 ? near : undefined;
-};
-const segmentRadialBandAt = (s0, s1, d0, d1, t, innerSq, outerSq) => {
-    const first = s0 + d0 * t;
-    const second = s1 + d1 * t;
-    const radiusSq = first * first + second * second;
-    return radiusSq >= innerSq && radiusSq <= outerSq;
-};
-const segmentRadialBandRoot = (s0, s1, d0, d1, coefficientA, coefficientB, coefficientC, targetSq, t0, t1, innerSq, outerSq) => {
-    if (Math.abs(coefficientA) < 1e-10)
-        return undefined;
-    const discriminant = coefficientB * coefficientB - 4 * coefficientA * (coefficientC - targetSq);
-    if (discriminant < 0)
-        return undefined;
-    const root = Math.sqrt(discriminant);
-    const first = (-coefficientB - root) / (2 * coefficientA);
-    const second = (-coefficientB + root) / (2 * coefficientA);
-    if (first >= t0 && first <= t1 && segmentRadialBandAt(s0, s1, d0, d1, first, innerSq, outerSq))
-        return first;
-    if (second >= t0 && second <= t1 && segmentRadialBandAt(s0, s1, d0, d1, second, innerSq, outerSq))
-        return second;
-    return undefined;
-};
-const segmentEngineShellAt = (sx, sy, sz, dx, dy, dz, t, radiusCenter, radiusSlope, halfHeight, padding) => {
-    const y = sy + dy * t;
-    if (y < -halfHeight - padding || y > halfHeight + padding)
-        return false;
-    const surfaceY = clamp(y, -halfHeight, halfHeight);
-    const radius = radiusCenter + radiusSlope * surfaceY;
-    return Math.abs(Math.hypot(sx + dx * t, sz + dz * t) - radius) <= padding;
-};
-const segmentEngineShellRoot = (sx, sy, sz, dx, dy, dz, radiusCenter, radiusSlope, halfHeight, padding, offset, t0, t1) => {
-    const radiusAtStart = radiusCenter + radiusSlope * sy + offset;
-    const radiusDelta = radiusSlope * dy;
-    const coefficientA = dx * dx + dz * dz - radiusDelta * radiusDelta;
-    const coefficientB = 2 * (sx * dx + sz * dz - radiusAtStart * radiusDelta);
-    const coefficientC = sx * sx + sz * sz - radiusAtStart * radiusAtStart;
-    if (Math.abs(coefficientA) < 1e-10) {
-        if (Math.abs(coefficientB) < 1e-10)
-            return undefined;
-        const root = -coefficientC / coefficientB;
-        return root >= t0 && root <= t1 && segmentEngineShellAt(sx, sy, sz, dx, dy, dz, root, radiusCenter, radiusSlope, halfHeight, padding) ? root : undefined;
-    }
-    const discriminant = coefficientB * coefficientB - 4 * coefficientA * coefficientC;
-    if (discriminant < 0)
-        return undefined;
-    const root = Math.sqrt(discriminant);
-    const first = (-coefficientB - root) / (2 * coefficientA);
-    const second = (-coefficientB + root) / (2 * coefficientA);
-    if (first >= t0 && first <= t1 && segmentEngineShellAt(sx, sy, sz, dx, dy, dz, first, radiusCenter, radiusSlope, halfHeight, padding))
-        return first;
-    if (second >= t0 && second <= t1 && segmentEngineShellAt(sx, sy, sz, dx, dy, dz, second, radiusCenter, radiusSlope, halfHeight, padding))
-        return second;
-    return undefined;
-};
-export class GameSession {
+export class GameSession extends FieldCollision {
     ui;
     onQuit;
     save;
@@ -1421,6 +1242,7 @@ export class GameSession {
     // never set this, so their pirates always fight straight (see shipAI.js).
     emergentMugs = true;
     constructor(save, ui, onQuit, arena, tiltPermission, audioManager, staged = false) {
+        super();
         const work = this.buildSession(save, ui, onQuit, arena, tiltPermission, audioManager);
         if (staged) this.ready = runStartupWork(work);
         else finishStartupWork(work);
@@ -14001,151 +13823,6 @@ export class GameSession {
             stationCollider: this.renderer?.stationColliders?.get(dockLocation),
         };
     }
-    asteroidFieldObstacles(nodes = []) {
-        return nodes.map(node => this.asteroidFieldObstacle(node));
-    }
-    asteroidFieldObstacle(node) {
-        // The player's hard collision AND line of sight both test the
-        // rock's ACTUAL deformed-icosahedron mesh (obstacle.shape =
-        // 'asteroid', meshVerts/meshIndices from worldData) so a bump
-        // lands on the visible surface from any angle, dents included,
-        // and a beam is blocked only where rock is drawn. The box
-        // survives for spawn clearance, where a conservative corner
-        // reach is intentional.
-        // The bounding sphere remains the spatial-grid/avoidance radius.
-        const hx = node.radius * node.scale[0] * ASTEROID_COLLISION_FACTOR;
-        const hy = node.radius * node.scale[1] * ASTEROID_COLLISION_FACTOR;
-        const hz = node.radius * node.scale[2] * ASTEROID_COLLISION_FACTOR;
-        const collisionMesh = asteroidCollisionMesh(node);
-        const rotation = node.rotation ?? [0, 0, 0];
-        const q = (this.tmpFieldQuaternion ??= new THREE.Quaternion()).setFromEuler((this.tmpFieldEuler ??= new THREE.Euler()).set(rotation[0], rotation[1], rotation[2], 'XYZ'));
-        // Steering/avoidance treats the rock as a sphere of its widest
-        // axis (same reach as the old radius × max-scale), while LOS and
-        // the spatial grid use the full corner reach of the box so a
-        // rotated rock never lets a beam slip past a visible corner.
-        const widest = Math.max(hx, hy, hz);
-        const cornerReach = Math.hypot(hx, hy, hz);
-        return {
-            id: node.id,
-            x: node.position[0],
-            y: node.position[1],
-            z: node.position[2],
-            radius: widest,
-            losRadius: cornerReach,
-            collisionRadius: widest,
-            shape: 'asteroid',
-            meshVerts: collisionMesh.verts,
-            meshIndices: collisionMesh.indices,
-            minReach: collisionMesh.minReach,
-            maxReach: collisionMesh.maxReach,
-            box: { hx, hy, hz, qx: q.x, qy: q.y, qz: q.z, qw: q.w },
-        };
-    }
-    graveyardPieceObstacle(piece) {
-        const [hx, hy, hz] = piece.halfExtents;
-        const q = (this.tmpFieldQuaternion ??= new THREE.Quaternion()).setFromEuler((this.tmpFieldEuler ??= new THREE.Euler()).set(...piece.rotation, 'XYZ'));
-        const analyticalShape = piece.kind === 'ring' || piece.kind === 'engine' ? piece.kind : undefined;
-        const collisionMesh = graveyardCollisionMesh(piece);
-        const obstacle = {
-            id: piece.id,
-            x: piece.position[0],
-            y: piece.position[1],
-            z: piece.position[2],
-            radius: collisionMesh.radius,
-            maxReach: collisionMesh.radius,
-            losRadius: collisionMesh.radius,
-            collisionRadius: collisionMesh.radius,
-            shape: analyticalShape ?? 'debris-mesh',
-            scale: piece.scale,
-            box: { hx, hy, hz, qx: q.x, qy: q.y, qz: q.z, qw: q.w },
-        };
-        obstacle.meshVerts = collisionMesh.verts;
-        obstacle.meshIndices = collisionMesh.indices;
-        obstacle.minReach = collisionMesh.minReach;
-        return obstacle;
-    }
-    addSalvageObstacles(obstacles,instanceId){
-        for (const node of this.wreckNodes) {
-            if (node.combatLoot || (node.instanceId ?? 'mourning-line')!==instanceId)
-                continue;
-            const collisionMesh = wreckNodeCollisionMesh(node);
-            const q = (this.tmpFieldQuaternion ??= new THREE.Quaternion()).setFromEuler((this.tmpFieldEuler ??= new THREE.Euler()).set(...node.rotation, 'XYZ'));
-            const [hx, hy, hz] = collisionMesh.halfExtents;
-            obstacles.push({
-                id: node.id,
-                x: node.position[0],
-                y: node.position[1],
-                z: node.position[2],
-                radius: collisionMesh.radius,
-                losRadius: collisionMesh.radius,
-                collisionRadius: collisionMesh.radius,
-                maxReach: collisionMesh.radius,
-                shape: 'wreck-node-mesh',
-                meshVerts: collisionMesh.verts,
-                meshIndices: collisionMesh.indices,
-                minReach: collisionMesh.minReach,
-                box: { hx, hy, hz, qx: q.x, qy: q.y, qz: q.z, qw: q.w },
-            });
-        }
-    }
-    activeFieldObstacles(instanceId = this.activeInstanceId) {
-        const derelicts=instanceId===this.activeInstanceId&&this.coverSections?.length?[...this.coverSections]:[];
-        const systemId = this.save.player.systemId;
-        if (this.marchFixtureSystem !== systemId) {
-            this.marchFixtureSystem = systemId;
-            this.marchFixtureObstacles = marchSiteObstacles(systemId);
-        }
-        if (this.marchFixtureObstacles?.length) derelicts.push(...this.marchFixtureObstacles);
-        for(const entry of this.renderer?.derelictCollisionObstacles?.values()??[])if(entry.systemId===systemId)derelicts.push(...entry.obstacles);
-        if (instanceId === 'shardbelt') {
-            // Geometry is shared; query stamps belong to this session's grid.
-            this.asteroidTerrainObstacles ??= getAsteroidTerrain().obstacles.map(obstacle => ({ ...obstacle }));
-            return [...this.asteroidFieldObstacles(this.asteroids), ...this.asteroidTerrainObstacles,...derelicts];
-        }
-        if(instanceId===CRUCIBLE){
-            this.crucible ??= mineState(LOCATIONS[instanceId].position);
-            const obstacles=[...this.crucible.obstacles,...derelicts];
-            this.addSalvageObstacles(obstacles,instanceId);
-            return obstacles;
-        }
-        if (instanceId === DRYDOCK) {
-            this.drydock ??= createDockState(LOCATIONS[DRYDOCK].position);
-            return [...this.drydock.obstacles,...derelicts];
-        }
-        if(instanceId===WARDLINE_FIELD && this.minefield)return [...this.minefield.obstacles.filter(o=>!o.spent),...derelicts];
-        const regionalField = this.regionalFields?.get(instanceId) ?? this.regionalFields?.get(LOCATIONS[instanceId]?.anchorId);
-        if (regionalField)
-            return [...this.asteroidFieldObstacles(regionalField),...derelicts];
-        if (instanceId === 'mourning-line') {
-            const obstacles = this.graveyard.filter(piece => piece.collidable !== false)
-                .map(piece => this.graveyardPieceObstacle(piece));
-            for (const collider of GRAVEYARD_MODEL_COLLIDERS) {
-                const [hx, hy, hz] = collider.halfExtents;
-                const [qx, qy, qz, qw] = collider.quaternion;
-                obstacles.push({
-                    id: collider.id,
-                    modelWreckId: collider.modelWreckId,
-                    sectionName: collider.sectionName,
-                    x: collider.position[0],
-                    y: collider.position[1],
-                    z: collider.position[2],
-                    radius: collider.collisionRadius,
-                    losRadius: collider.collisionRadius,
-                    collisionRadius: collider.collisionRadius,
-                    maxReach: collider.collisionRadius,
-                    shape: 'wreck-mesh',
-                    meshVerts: collider.meshVerts,
-                    meshIndices: collider.meshIndices,
-                    minReach: collider.minReach,
-                    surfaceOnly: collider.surfaceOnly,
-                    box: { hx, hy, hz, qx, qy, qz, qw },
-                });
-            }
-            this.addSalvageObstacles(obstacles,instanceId);
-            return [...obstacles,...derelicts];
-        }
-        return derelicts;
-    }
     // The player's collision envelope follows the outfitted hull: the same
     // per-hull collisionRadius the NPCs use, so an Atlas bumps at its full
     // 2.9 reach while a Wayfarer slips through the same gaps at 1.3.
@@ -14173,55 +13850,6 @@ export class GameSession {
     playerSpawnClearance() {
         const hull = this.playerHullExtents();
         return SHIP_COLLIDERS[playerShipVariant(this.save.player.shipId)].radius*this.playerHullScale() + ENTRY_CLEARANCE;
-    }
-    entryPositionClear(position, obstacles, clearance = this.playerSpawnClearance(), includesTerrain = obstacles.at(-1)?.terrain) {
-        if(this.activeInstanceId===CRUCIBLE && this.crucible){
-            const o=this.crucible.origin;
-            if(rockDistance(position.x-o[0],position.y-o[1],position.z-o[2])<clearance+12)return false;
-        }
-        if (includesTerrain) {
-            const origin = LOCATIONS.shardbelt.position;
-            if (shardbeltSolidDistance(position.x-origin[0],position.y-origin[1],position.z-origin[2]) < clearance)
-                return false;
-        }
-        // Class fields initialize these in the real constructor, but headless
-        // harnesses build sessions via Object.create — keep the box path robust
-        // to whatever the caller left on the instance.
-        if (!(this.tmpEntryInverseQuaternion instanceof THREE.Quaternion))
-            this.tmpEntryInverseQuaternion = new THREE.Quaternion();
-        this.tmpEntryLocal ??= new THREE.Vector3();
-        const clearanceSq = clearance * clearance;
-        const padding = Math.abs(clearance) + 1e-6;
-        for (const obstacle of obstacles) {
-            if(obstacle.mineSurface && this.activeInstanceId===CRUCIBLE)continue;
-            const ox = position.x - obstacle.x;
-            const oy = position.y - obstacle.y;
-            const oz = position.z - obstacle.z;
-            if (obstacle.box) {
-                const box = obstacle.box;
-                // The sum bounds the projection of all three half-extents onto
-                // any world axis, even for a thin wreck rotated across the path.
-                const reach = box.hx + box.hy + box.hz + padding;
-                if (Math.abs(ox) > reach || Math.abs(oy) > reach || Math.abs(oz) > reach)
-                    continue;
-                this.tmpEntryInverseQuaternion.set(box.qx, box.qy, box.qz, box.qw).invert();
-                this.tmpEntryLocal.set(ox, oy, oz).applyQuaternion(this.tmpEntryInverseQuaternion);
-                const closestX = clamp(this.tmpEntryLocal.x, -box.hx, box.hx);
-                const closestY = clamp(this.tmpEntryLocal.y, -box.hy, box.hy);
-                const closestZ = clamp(this.tmpEntryLocal.z, -box.hz, box.hz);
-                const dx = this.tmpEntryLocal.x - closestX;
-                const dy = this.tmpEntryLocal.y - closestY;
-                const dz = this.tmpEntryLocal.z - closestZ;
-                if (dx * dx + dy * dy + dz * dz < clearanceSq)
-                    return false;
-            }
-            else {
-                const minimum = obstacle.collisionRadius + clearance;
-                if (ox * ox + oy * oy + oz * oz < minimum * minimum)
-                    return false;
-            }
-        }
-        return true;
     }
     pushEntryPosition(position, obstacle, preferredDirection) {
         if (!(this.tmpEntryQuaternion instanceof THREE.Quaternion))
@@ -14496,260 +14124,6 @@ export class GameSession {
         this.ensureObstacleGrid();
         return this.gridObstacleList;
     }
-    ensureObstacleGrid() {
-        const now = this.save.world.time;
-        const revision = this.renderer?.staticObstacleRevision ?? 0;
-        const sameField = this.obstacleGrid && this.obstacleGridInstance === this.activeInstanceId
-            && this.obstacleGridRevision === revision;
-        if (sameField && now - this.obstacleGridBuiltAt < 0.5) return;
-
-        const size = this.obstacleCellSize;
-        const systemId = this.save.player?.systemId;
-        // Only loose deposits and drifting debris move after generation. Explicit
-        // invalidation (including damaged salvage) still rebuilds every bucket.
-        const shardbelt = this.activeInstanceId === 'shardbelt';
-        const mourning = this.activeInstanceId === 'mourning-line';
-        const paleRings = this.activeInstanceId === 'pale-rings';
-        const drydock = this.activeInstanceId === DRYDOCK;
-        if (drydock) this.drydock ??= createDockState(LOCATIONS[DRYDOCK].position);
-        const nodes = this.activeInstanceId===CRUCIBLE ? (this.crucibleStaticNodes ??= []) : drydock ? this.drydock.obstacles : shardbelt ? this.asteroids : mourning ? this.graveyard : paleRings ? this.regionalFields?.get('pale-rings') : undefined;
-        const wreckNodes = mourning ? this.wreckNodes : undefined;
-        const drift = this.fieldGridDrift;
-        if (sameField && drift && drift.nodes === nodes && drift.count === nodes.length
-            && drift.wreckNodes === wreckNodes && drift.wreckCount === wreckNodes?.length
-            && drift.size === size && drift.systemId === systemId && Number.isFinite(this.obstacleGridBuiltAt)) {
-            this.refreshDriftingObstacles(drift, size);
-            this.obstacleGridBuiltAt = now;
-            return;
-        }
-        const grid = new Map();
-        const segmentGrid = new Map();
-        const segmentBounds = {grid:segmentGrid, minX:Infinity, maxX:-Infinity,
-            minY:Infinity, maxY:-Infinity, minZ:Infinity, maxZ:-Infinity};
-        this.obstacleSegmentBounds = segmentBounds;
-        this.largeSteeringObstacles = [];
-        const obstacles = this.activeFieldObstacles();
-        const canRefresh = nodes && this.activeFieldObstacles === GameSession.prototype.activeFieldObstacles;
-        this.fieldGridDrift = canRefresh ? {
-            nodes, count: nodes.length, wreckNodes, wreckCount: wreckNodes?.length, size, systemId,
-            makeObstacle: drydock ? node => node : shardbelt || paleRings ? this.asteroidFieldObstacle : this.graveyardPieceObstacle,
-            entries: [], maxReach: 0,
-        } : null;
-        // activeFieldObstacles emits the field's collidable pieces first,
-        // followed by fixed terrain, wreck sections and salvage contacts.
-        const sources = canRefresh && mourning ? nodes.filter(piece => piece.collidable !== false) : nodes;
-        for (let order = 0; order < obstacles.length; order++) {
-            const obstacle = obstacles[order];
-            if (canRefresh) {
-                obstacle._gridOrder = order;
-                // The collision mesh of a loose deposit can extend past its
-                // authored steering radius. Terrain and derelict radii already
-                // enclose their vertices. Keep an enclosing field-wide bound.
-                const reach = Math.max(obstacle.radius, obstacle.maxReach ?? obstacle.losRadius);
-                this.fieldGridDrift.maxReach = Math.max(this.fieldGridDrift.maxReach, reach);
-            }
-            // Keep the center-cell index for physical collision and steering
-            // queries. Their box padding already accounts for obstacle radius,
-            // and retaining this index keeps manual controls on the old exact
-            // candidate set.
-            const centerKey = this.cellKey(Math.floor(obstacle.x / size), Math.floor(obstacle.y / size), Math.floor(obstacle.z / size));
-            let centerBucket = grid.get(centerKey);
-            if (!centerBucket) {
-                centerBucket = [];
-                grid.set(centerKey, centerBucket);
-            }
-            centerBucket.push(obstacle);
-            // Index an obstacle in every cell its bounding sphere touches. The
-            // old query checked all 26 neighboring cells for every DDA step;
-            // that was cheap in open space but became a repeated Map lookup
-            // storm along weapon lines through the dense wreck field. Boxes use
-            // their full corner reach so rotated rocks never let a beam slip
-            // past a visible corner.
-            const movingNode = canRefresh && (obstacle.cover ? obstacle : sources[order]?.moving ? sources[order] : undefined);
-            // A centre-cell query can miss the plating of a large wreck
-            // even with the normal local steering padding.
-            const largeIndex = obstacle.radius > (shardbelt ? 240 : 180)
-                ? this.largeSteeringObstacles.push(obstacle) - 1 : -1;
-            const keys = movingNode ? [] : undefined;
-            if(!obstacle.cover)addObstacleToSegmentGrid(segmentGrid, obstacle, size, this.cellKey, keys, false, segmentBounds);
-            if (movingNode)
-                this.fieldGridDrift.entries.push({ node: movingNode, obstacle, centerKey, keys, largeIndex });
-        }
-        this.gridObstacleList = obstacles;
-        this.obstacleGrid = grid;
-        this.obstacleBoxIndex = indexObstacleCells(grid, size);
-        this.obstacleSegmentGrid = segmentGrid;
-        this.obstacleGridInstance = this.activeInstanceId;
-        this.obstacleGridRevision = revision;
-        this.obstacleGridBuiltAt = now;
-    }
-    refreshDriftingObstacles(drift, size) {
-        let centerCellsChanged = false;
-        for (const entry of drift.entries) {
-            const before = entry.obstacle;
-            const after = before.cover ? before : drift.makeObstacle.call(this, entry.node);
-            after._gridOrder = before._gridOrder;
-            this.gridObstacleList[after._gridOrder] = after;
-            // Keep previously returned snapshots valid for pilots that hold
-            // their local obstacle list until their next planning tick.
-            const key = this.cellKey(Math.floor(after.x / size), Math.floor(after.y / size), Math.floor(after.z / size));
-            if (key === entry.centerKey) {
-                const bucket = this.obstacleGrid.get(key);
-                bucket[bucket.indexOf(before)] = after;
-                if(after!==before && hullObstacleReach(after)>hullObstacleReach(before))centerCellsChanged=true;
-            } else {
-                removeObstacleFromCell(this.obstacleGrid, entry.centerKey, before);
-                addOrderedObstacle(this.obstacleGrid, key, after);
-                entry.centerKey = key;
-                centerCellsChanged = true;
-            }
-            for (const oldKey of entry.keys) removeObstacleFromCell(this.obstacleSegmentGrid, oldKey, before);
-            entry.keys.length = 0;
-            if(!after.cover)addObstacleToSegmentGrid(this.obstacleSegmentGrid, after, size, this.cellKey, entry.keys, true, this.obstacleSegmentBounds);
-            if (entry.largeIndex >= 0) this.largeSteeringObstacles[entry.largeIndex] = after;
-            entry.obstacle = after;
-        }
-        if (centerCellsChanged) this.obstacleBoxIndex = indexObstacleCells(this.obstacleGrid, size);
-    }
-    cellKey(cx, cy, cz) {
-        // Three 13-bit coordinates fit exactly in a Number (39 bits). The
-        // previous 12-bit stride aliased cells separated by 4096 in Y/Z.
-        // Keep a collision-free fallback for very long debug/observer routes.
-        if (cx < -4096 || cx >= 4096 || cy < -4096 || cy >= 4096 || cz < -4096 || cz >= 4096)
-            return `${cx},${cy},${cz}`;
-        return (cx + 4096) * 67108864 + (cy + 4096) * 8192 + (cz + 4096);
-    }
-    forEachHullObstacle(position, margin, hullReach, callback) {
-        const {x, y, z} = position;
-        // These grids hold immutable position snapshots until their next
-        // refresh. Drydock platforms move live between grid updates.
-        const id=this.activeInstanceId;
-        if ((id==='shardbelt'||id==='mourning-line'||id==='pale-rings') && this.forEachObstacleInBox === GameSession.prototype.forEachObstacleInBox) {
-            this.ensureObstacleGrid();
-            const drift = this.fieldGridDrift;
-            if (drift) {
-                const size = this.obstacleCellSize, reach = hullReach + 0.01;
-                visitObstacleCells(this.obstacleBoxIndex, Math.floor((x-margin)/size), Math.floor((y-margin)/size),
-                    Math.floor((z-margin)/size), Math.floor((x+margin)/size), Math.floor((y+margin)/size),
-                    Math.floor((z+margin)/size), ++this.obstacleQueryStamp, callback, undefined, position, reach);
-                return;
-            }
-        }
-        this.forEachObstacleInBox(x-margin,y-margin,z-margin,x+margin,y+margin,z+margin,callback);
-    }
-    forEachObstacleInBox(minX, minY, minZ, maxX, maxY, maxZ, callback) {
-        this.ensureObstacleGrid();
-        if (this.obstacleGrid.size === 0)
-            return;
-        const stamp = ++this.obstacleQueryStamp;
-        const size = this.obstacleCellSize;
-        const cx0 = Math.floor(minX / size);
-        const cy0 = Math.floor(minY / size);
-        const cz0 = Math.floor(minZ / size);
-        const cx1 = Math.floor(maxX / size);
-        const cy1 = Math.floor(maxY / size);
-        const cz1 = Math.floor(maxZ / size);
-        if (this.obstacleBoxIndex?.grid === this.obstacleGrid) {
-            visitObstacleCells(this.obstacleBoxIndex, cx0, cy0, cz0, cx1, cy1, cz1, stamp, callback);
-            return;
-        }
-        // Preserve direct-grid fixtures and callers that replace the map.
-        for (let cx = cx0; cx <= cx1; cx += 1) {
-            for (let cy = cy0; cy <= cy1; cy += 1) {
-                for (let cz = cz0; cz <= cz1; cz += 1) {
-                    const bucket = this.obstacleGrid.get(this.cellKey(cx, cy, cz));
-                    if (!bucket)
-                        continue;
-                    for (const obstacle of bucket) {
-                        if (obstacle._queryStamp === stamp)
-                            continue;
-                        obstacle._queryStamp = stamp;
-                        callback(obstacle);
-                    }
-                }
-            }
-        }
-    }
-    forEachObstacleAlongSegment(start, end, callback) {
-        // Walk the grid along the segment instead of iterating its whole bounding
-        // box. A hyperdrive vector can span a whole sector (~100k units), so the
-        // box version touches tens of millions of cells and freezes the frame;
-        // this DDA visits only the cells the ray actually crosses. Obstacles are
-        // pre-indexed into every cell their bounding sphere touches, so no
-        // neighboring-cell fan-out is needed here.
-        this.ensureObstacleGrid();
-        // At most ten moving surfaces. Test their live transforms even between grid refreshes.
-        if(this.coverSections&&!this.ignoreCover)for(const body of this.coverSections)if(callback(body)===true)return true;
-        if (this.obstacleSegmentGrid.size === 0)
-            return;
-        const stamp = ++this.obstacleQueryStamp;
-        const size = this.obstacleCellSize;
-        let cx = Math.floor(start.x / size);
-        let cy = Math.floor(start.y / size);
-        let cz = Math.floor(start.z / size);
-        const ex = Math.floor(end.x / size);
-        const ey = Math.floor(end.y / size);
-        const ez = Math.floor(end.z / size);
-        const dx = end.x - start.x;
-        const dy = end.y - start.y;
-        const dz = end.z - start.z;
-        // A trader's destination can be thousands of empty cells beyond the
-        // active field. Skip disjoint segments. For a departure, retain one
-        // whole cell past the outermost bucket to cover roundoff at ties.
-        let stop = 1;
-        const bounds = this.obstacleSegmentBounds;
-        if (bounds?.grid === this.obstacleSegmentGrid) {
-            if (Math.max(cx,ex) < bounds.minX - 1 || Math.min(cx,ex) > bounds.maxX + 1
-                || Math.max(cy,ey) < bounds.minY - 1 || Math.min(cy,ey) > bounds.maxY + 1
-                || Math.max(cz,ez) < bounds.minZ - 1 || Math.min(cz,ez) > bounds.maxZ + 1) return;
-            if (ex > bounds.maxX && dx > 0) stop = Math.min(stop, ((bounds.maxX + 2)*size - start.x)/dx);
-            if (ex < bounds.minX && dx < 0) stop = Math.min(stop, ((bounds.minX - 1)*size - start.x)/dx);
-            if (ey > bounds.maxY && dy > 0) stop = Math.min(stop, ((bounds.maxY + 2)*size - start.y)/dy);
-            if (ey < bounds.minY && dy < 0) stop = Math.min(stop, ((bounds.minY - 1)*size - start.y)/dy);
-            if (ez > bounds.maxZ && dz > 0) stop = Math.min(stop, ((bounds.maxZ + 2)*size - start.z)/dz);
-            if (ez < bounds.minZ && dz < 0) stop = Math.min(stop, ((bounds.minZ - 1)*size - start.z)/dz);
-        }
-        const stepX = dx >= 0 ? 1 : -1;
-        const stepY = dy >= 0 ? 1 : -1;
-        const stepZ = dz >= 0 ? 1 : -1;
-        const tDeltaX = dx !== 0 ? Math.abs(size / dx) : Infinity;
-        const tDeltaY = dy !== 0 ? Math.abs(size / dy) : Infinity;
-        const tDeltaZ = dz !== 0 ? Math.abs(size / dz) : Infinity;
-        let tMaxX = dx !== 0 ? ((stepX > 0 ? (cx + 1) * size : cx * size) - start.x) / dx : Infinity;
-        let tMaxY = dy !== 0 ? ((stepY > 0 ? (cy + 1) * size : cy * size) - start.y) / dy : Infinity;
-        let tMaxZ = dz !== 0 ? ((stepZ > 0 ? (cz + 1) * size : cz * size) - start.z) / dz : Infinity;
-        for (;;) {
-            const bucket = this.obstacleSegmentGrid.get(this.cellKey(cx, cy, cz));
-            if (bucket) {
-                for (const obstacle of bucket) {
-                    if (obstacle._queryStamp === stamp) continue;
-                    obstacle._queryStamp = stamp;
-                    if (callback(obstacle) === true) return true;
-                }
-            }
-            if (cx === ex && cy === ey && cz === ez) return;
-            // Never step an axis whose plane crossing lies beyond the ray's end
-            // (tMax > 1): a ray landing exactly on a grid corner ties all three
-            // tMax values at the endpoint, and stepping past it overshoots the
-            // target cell forever (the DDA then grinds to its guard and eats
-            // ~200k grid lookups per query — the player parked at the world
-            // origin hits this constantly). Ties step X first.
-            if (tMaxX <= tMaxY && tMaxX <= tMaxZ && tMaxX <= stop) {
-                cx += stepX;
-                tMaxX += tDeltaX;
-            }
-            else if (tMaxY <= tMaxZ && tMaxY <= stop) {
-                cy += stepY;
-                tMaxY += tDeltaY;
-            }
-            else if (tMaxZ <= stop) {
-                cz += stepZ;
-                tMaxZ += tDeltaZ;
-            }
-            else
-                break;
-        }
-    }
     getShipAvoidance(position, velocity, self) {
         // Predict where the two paths pass, then open that gap using normal
         // steering. No position correction or velocity kick before hull contact.
@@ -14898,221 +14272,6 @@ export class GameSession {
             }
         }
         return best;
-    }
-    setSegmentShapeEndpoints(start, end, obstacle) {
-        const box = obstacle.box;
-        const scaleX = Math.max(0.001, obstacle.scale[0]);
-        const scaleY = Math.max(0.001, obstacle.scale[1]);
-        const scaleZ = Math.max(0.001, obstacle.scale[2]);
-        const qx = box.qx;
-        const qy = box.qy;
-        const qz = box.qz;
-        const qw = box.qw;
-        const m00 = 1 - 2 * (qy * qy + qz * qz);
-        const m01 = 2 * (qx * qy - qz * qw);
-        const m02 = 2 * (qx * qz + qy * qw);
-        const m10 = 2 * (qx * qy + qz * qw);
-        const m11 = 1 - 2 * (qx * qx + qz * qz);
-        const m12 = 2 * (qy * qz - qx * qw);
-        const m20 = 2 * (qx * qz - qy * qw);
-        const m21 = 2 * (qy * qz + qx * qw);
-        const m22 = 1 - 2 * (qx * qx + qy * qy);
-        const startX = start.x - obstacle.x;
-        const startY = start.y - obstacle.y;
-        const startZ = start.z - obstacle.z;
-        const endX = end.x - obstacle.x;
-        const endY = end.y - obstacle.y;
-        const endZ = end.z - obstacle.z;
-        this.tmpF.set((m00 * startX + m10 * startY + m20 * startZ) / scaleX, (m01 * startX + m11 * startY + m21 * startZ) / scaleY, (m02 * startX + m12 * startY + m22 * startZ) / scaleZ);
-        this.tmpG.set((m00 * endX + m10 * endY + m20 * endZ) / scaleX, (m01 * endX + m11 * endY + m21 * endZ) / scaleY, (m02 * endX + m12 * endY + m22 * endZ) / scaleZ);
-    }
-    segmentRingHit(start, end, obstacle, padding = 1.5) {
-        this.setSegmentShapeEndpoints(start, end, obstacle);
-        const sx = this.tmpF.x;
-        const sy = this.tmpF.y;
-        const sz = this.tmpF.z;
-        const dx = this.tmpG.x - sx;
-        const dy = this.tmpG.y - sy;
-        const dz = this.tmpG.z - sz;
-        const scale = Math.min(obstacle.scale[0], obstacle.scale[1], obstacle.scale[2]);
-        const localPadding = padding / Math.max(0.001, scale);
-        let t0 = 0;
-        let t1 = 1;
-        const profile = GRAVEYARD_GEOMETRY_PROFILES.ring;
-        const axialLimit = profile.tubeRadius + localPadding;
-        if (Math.abs(dz) < 1e-10) {
-            if (sz < -axialLimit || sz > axialLimit)
-                return undefined;
-        }
-        else {
-            let near = (-axialLimit - sz) / dz;
-            let far = (axialLimit - sz) / dz;
-            if (near > far) {
-                const swap = near;
-                near = far;
-                far = swap;
-            }
-            t0 = Math.max(t0, near);
-            t1 = Math.min(t1, far);
-            if (t0 > t1)
-                return undefined;
-        }
-        const inner = Math.max(0, profile.majorRadius - profile.tubeRadius - localPadding);
-        const outer = profile.majorRadius + profile.tubeRadius + localPadding;
-        const innerSq = inner * inner;
-        const outerSq = outer * outer;
-        const atStart = segmentRadialBandAt(sx, sy, dx, dy, t0, innerSq, outerSq);
-        if (t0 <= 1e-6 && atStart)
-            return undefined;
-        if (atStart)
-            return t0;
-        if (segmentRadialBandAt(sx, sy, dx, dy, t1, innerSq, outerSq))
-            return t1;
-        const coefficientA = dx * dx + dy * dy;
-        const coefficientB = 2 * (sx * dx + sy * dy);
-        const coefficientC = sx * sx + sy * sy;
-        const innerHit = segmentRadialBandRoot(sx, sy, dx, dy, coefficientA, coefficientB, coefficientC, innerSq, t0, t1, innerSq, outerSq);
-        const outerHit = segmentRadialBandRoot(sx, sy, dx, dy, coefficientA, coefficientB, coefficientC, outerSq, t0, t1, innerSq, outerSq);
-        if (innerHit === undefined)
-            return outerHit;
-        if (outerHit === undefined)
-            return innerHit;
-        return Math.min(innerHit, outerHit);
-    }
-    segmentEngineHit(start, end, obstacle, padding = 1.5) {
-        this.setSegmentShapeEndpoints(start, end, obstacle);
-        const sx = this.tmpF.x;
-        const sy = this.tmpF.y;
-        const sz = this.tmpF.z;
-        const dx = this.tmpG.x - sx;
-        const dy = this.tmpG.y - sy;
-        const dz = this.tmpG.z - sz;
-        const scale = Math.min(obstacle.scale[0], obstacle.scale[1], obstacle.scale[2]);
-        const localPadding = padding / Math.max(0.001, scale);
-        const profile = GRAVEYARD_GEOMETRY_PROFILES.engine;
-        let t0 = 0;
-        let t1 = 1;
-        const yLimit = profile.halfHeight + localPadding;
-        if (Math.abs(dy) < 1e-10) {
-            if (sy < -yLimit || sy > yLimit)
-                return undefined;
-        }
-        else {
-            let near = (-yLimit - sy) / dy;
-            let far = (yLimit - sy) / dy;
-            if (near > far) {
-                const swap = near;
-                near = far;
-                far = swap;
-            }
-            t0 = Math.max(t0, near);
-            t1 = Math.min(t1, far);
-            if (t0 > t1)
-                return undefined;
-        }
-        const radiusCenter = (profile.radiusBottom + profile.radiusTop) * 0.5;
-        const radiusSlope = (profile.radiusTop - profile.radiusBottom) / (profile.halfHeight * 2);
-        const atStart = segmentEngineShellAt(sx, sy, sz, dx, dy, dz, t0, radiusCenter, radiusSlope, profile.halfHeight, localPadding);
-        if (t0 <= 1e-6 && atStart)
-            return undefined;
-        if (atStart)
-            return t0;
-        if (segmentEngineShellAt(sx, sy, sz, dx, dy, dz, t1, radiusCenter, radiusSlope, profile.halfHeight, localPadding))
-            return t1;
-        const innerHit = segmentEngineShellRoot(sx, sy, sz, dx, dy, dz, radiusCenter, radiusSlope, profile.halfHeight, localPadding, -localPadding, t0, t1);
-        const outerHit = segmentEngineShellRoot(sx, sy, sz, dx, dy, dz, radiusCenter, radiusSlope, profile.halfHeight, localPadding, localPadding, t0, t1);
-        if (innerHit === undefined)
-            return outerHit;
-        if (outerHit === undefined)
-            return innerHit;
-        return Math.min(innerHit, outerHit);
-    }
-    lineBlocked(start, end, ignoreId, solidsOnly=false) {
-        if(!solidsOnly && this.save?.player?.systemId==='sidereal' && dustBlocks(start,end))return true;
-        return this.firstObstacleHitInfo(start, end, ignoreId, true, false, true) !== undefined;
-    }
-    // The line-test entry point: returns the nearest obstacle hit's parameter
-    // t along the segment (or undefined). Callers that need to know WHAT was
-    // hit (projectile impact flavour) use firstObstacleHitInfo instead.
-    firstObstacleHit(start, end, ignoreId) {
-        return this.firstObstacleHitInfo(start, end, ignoreId)?.t;
-    }
-    firstObstacleHitInfo(start, end, ignoreId, anyHit = false, sweepCover = false, visibilityOnly = false) {
-        let best;
-        let bestObstacle;
-        const test = (obstacle) => {
-            // Boolean visibility queries stop at the first real surface hit.
-            // Projectile callers retain the nearest-hit path and obstacle ID.
-            if (anyHit && best !== undefined) return true;
-            if (obstacle.id === ignoreId)
-                return;
-            if (obstacle.shape === 'ring') {
-                const hit = obstacle.meshVerts ? segmentMeshHit(start, end, obstacle, anyHit) : this.segmentRingHit(start, end, obstacle);
-                if (hit !== undefined && (best === undefined || hit < best)) {
-                    best = hit;
-                    bestObstacle = obstacle;
-                    if (anyHit) return true;
-                }
-                return;
-            }
-            if (obstacle.shape === 'engine') {
-                const hit = obstacle.meshVerts ? segmentMeshHit(start, end, obstacle, anyHit) : this.segmentEngineHit(start, end, obstacle);
-                if (hit !== undefined && (best === undefined || hit < best)) {
-                    best = hit;
-                    bestObstacle = obstacle;
-                    if (anyHit) return true;
-                }
-                return;
-            }
-            // Asteroids block line of sight on their ACTUAL surface (the
-            // deformed-icosahedron collision mesh), never the enclosing box —
-            // the box's corners stuck out past the visible rock and ate shots
-            // in open space. Debris pieces keep the box, which mirrors their
-            // rendered shape exactly.
-            if (obstacle.meshVerts) {
-                // A drifting wreck section moved this step: sweep the segment in
-                // its frame, or a surface that closed on a slow torpedo is missed.
-                const from = sweepCover && obstacle.cover ? (this.coverSweepStart ??= new THREE.Vector3()).copy(start).sub(obstacle.prevPosition).add(obstacle.position) : start;
-                const hit = segmentMeshHit(from, end, obstacle, anyHit, undefined, visibilityOnly);
-                if (hit !== undefined && (best === undefined || hit < best)) {
-                    best = hit;
-                    bestObstacle = obstacle;
-                    if (anyHit) return true;
-                }
-                return;
-            }
-            if (obstacle.box) {
-                const from = sweepCover && obstacle.deltaZ ? (this.dockSweepStart ??= new THREE.Vector3()).copy(start) : start;
-                if (from !== start) from.z += obstacle.deltaZ;
-                const hit = segmentBoxHit(from, end, obstacle);
-                if (hit !== undefined && (best === undefined || hit < best)) {
-                    best = hit;
-                    bestObstacle = obstacle;
-                    if (anyHit) return true;
-                }
-                return;
-            }
-            const sx = start.x - obstacle.x;
-            const sy = start.y - obstacle.y;
-            const sz = start.z - obstacle.z;
-            const clearance = obstacle.losRadius + 1.5;
-            if (sx * sx + sy * sy + sz * sz < clearance * clearance)
-                return;
-            const hit = segmentSphereHit(start, end, obstacle, obstacle.losRadius);
-            if (hit !== undefined && (best === undefined || hit < best)) {
-                best = hit;
-                bestObstacle = obstacle;
-                if (anyHit) return true;
-            }
-        };
-        const dock = this.activeDockObstacle();
-        if (dock){
-            test(dock);
-            if(this.coverSections&&!this.ignoreCover)for(const body of this.coverSections)if(test(body)===true)break;
-        }else
-            this.forEachObstacleAlongSegment(start, end, test);
-        if (visibilityOnly) return best;
-        return best === undefined ? undefined : { t: best, obstacle: bestObstacle };
     }
     dockCandidate() {
         if (this.arena)
@@ -16222,7 +15381,7 @@ export class GameSession {
             this.save.settings[key] = Boolean(value);
             this.input.configureTilt({ [key]: this.save.settings[key] });
         }
-        else if (key === 'flightAssist' || key === 'aimAssist' || key === 'vibration' || key === 'reducedDamageEffects' || key === 'easyMode') {
+        else if (key === 'flightAssist' || key === 'aimAssist' || key === 'vibration' || key === 'reducedDamageEffects' || key === 'easyMode' || key === 'fullscreenOnStart') {
             this.save.settings[key] = Boolean(value);
             if (key === 'vibration') {
                 this.input.configureGamepad(this.save.settings);

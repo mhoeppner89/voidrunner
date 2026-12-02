@@ -1,3 +1,4 @@
+import { advanceAsteroids, advancePaleRocks, advanceDebris } from './fieldMotion.js';
 import {batchStaticShipPrimitives} from './shipGeometry.js';
 import {finishStartupWork, runStartupWork, yieldStartup} from './startupWork.js';
 import { CIVILIAN_FLIGHT_MODELS } from './civilianFlightModels.js';
@@ -6861,43 +6862,16 @@ export class SpaceRenderer {
         const shardbeltVisible = Boolean(this.instanceRoots.get('shardbelt')?.visible);
         if (shardbeltVisible) {
             this.driftingAsteroids ??= this.asteroids.filter(node => node.moving);
-            for (const node of this.driftingAsteroids) {
-                node.position[0] += node.velocity[0] * dt;
-                node.position[1] += node.velocity[1] * dt;
-                node.position[2] += node.velocity[2] * dt;
-                node.rotation[0] += node.rotationSpeed[0] * dt;
-                node.rotation[1] += node.rotationSpeed[1] * dt;
-                node.rotation[2] += node.rotationSpeed[2] * dt;
-                const center = LOCATIONS.shardbelt.position;
-                const dx = node.position[0] - center[0];
-                const dy = node.position[1] - center[1];
-                const dz = node.position[2] - center[2];
-                if (dx * dx + dy * dy + dz * dz > (LOCATIONS.shardbelt.radius + 55) ** 2) {
-                    node.position[0] = center[0] - dx * 0.82;
-                    node.position[1] = center[1] - dy * 0.82;
-                    node.position[2] = center[2] - dz * 0.82;
-                }
-            }
+            advanceAsteroids(this.driftingAsteroids, dt);
         }
         if(this.activeInstanceId==='pale-rings' && this.paleDrifters) {
-            for(const rock of this.paleDrifters.entries) {
-                rock.driftPhase+=dt*.004;
-                rock.position[2]=rock.driftOrigin+120*Math.sin(rock.driftPhase);
-                rock.rotation[1]+=rock.rotationSpeed[1]*dt;
-            }
+            advancePaleRocks(this.paleDrifters.entries, dt);
         }
         for(const mesh of this.raceBoostMeshes??[])if(mesh.visible){mesh.children[0].rotation.y+=dt;mesh.children[1].rotation.z-=dt*.6;}
         const mourningVisible = Boolean(this.instanceRoots.get('mourning-line')?.visible);
         if (mourningVisible) {
             this.driftingDebris ??= this.graveyard.filter(piece => piece.moving);
-            for (const piece of this.driftingDebris) {
-                piece.position[0] += piece.drift[0] * dt;
-                piece.position[1] += piece.drift[1] * dt;
-                piece.position[2] += piece.drift[2] * dt;
-                piece.rotation[0] += piece.spin[0] * dt;
-                piece.rotation[1] += piece.spin[1] * dt;
-                piece.rotation[2] += piece.spin[2] * dt;
-            }
+            advanceDebris(this.driftingDebris, dt);
         }
     }
     updateWorldVisuals() {

@@ -2,7 +2,7 @@
 // and any future code-split modules enter this cache when the app requests
 // them, instead of blocking the first service-worker install on every asset
 // in the game.
-const CACHE = 'voidrunner-v751-standings';
+const CACHE = 'voidrunner-v752-fullscreen';
 
 // Static title imports and the first room for an offline return. Flight code
 // and optional models enter the release cache when a session requests them.
@@ -11,9 +11,20 @@ const CORE_ASSETS = [
   './index.html',
   './favicon.svg',
   './manifest.webmanifest',
+  './assets/icons/apple-touch-icon.png',
+  './assets/icons/voidrunner-192.png',
+  './assets/icons/voidrunner-512.png',
+  './assets/icons/voidrunner-maskable-512.png',
+  './src/game/displayMode.js',
+  './src/game/fullscreenUi.js',
+  './src/game/careerFile.js',
+  './src/game/storageKeys.js',
+  './src/game/renderWork.js',
+  './src/game/multiplayer/nativeLink.js',
   './src/style.css',
   './src/station-ui.css',
   './src/main.js',
+  './src/game/multiplayer/matchHostWorker.js',
   './src/game/modelDelivery.js',
   './src/game/gamepad.js',
   './src/game/controllerBindings.js',

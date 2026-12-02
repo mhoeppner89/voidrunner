@@ -1,3 +1,5 @@
+import { CAREER_KEY, SETTINGS_KEY, TURRET_TEST_KEY, DRONE_TEST_KEY, landingPreviewKey, inventoryBackupKey, droneBackupKey } from './storageKeys.js';
+export { SETTINGS_KEY } from './storageKeys.js';
 import { defaultControllerBindings, normalizeControllerBindings } from './controllerBindings.js';
 import {normalizeExploration} from './explorationData.js';
 import {normalizeDistress} from './distressData.js';
@@ -26,13 +28,12 @@ const landingPreviewParam = typeof location !== 'undefined' ? new URLSearchParam
 export const LANDING_PREVIEW_ID = DOCK_LOCATION_IDS.includes(landingPreviewParam) && LOCATIONS[landingPreviewParam]?.kind === 'station'
     ? landingPreviewParam
     : undefined;
-export const SAVE_KEY = TURRET_TEST_MODE ? 'voidrunner-turret-test-v1'
-    : DRONE_TEST_MODE ? 'voidrunner-drone-test-v16'
-        : LANDING_PREVIEW_ID ? `voidrunner-landing-preview-v1-${LANDING_PREVIEW_ID}`
-            : 'void-privateer-save-v1';
-export const INVENTORY_MIGRATION_BACKUP_KEY=`${SAVE_KEY}-pre-inventory`;
-export const DRONE_MIGRATION_BACKUP_KEY = `${SAVE_KEY}-pre-drones`;
-export const SETTINGS_KEY = 'void-privateer-settings-v1';
+export const SAVE_KEY = TURRET_TEST_MODE ? TURRET_TEST_KEY
+    : DRONE_TEST_MODE ? DRONE_TEST_KEY
+        : LANDING_PREVIEW_ID ? landingPreviewKey(LANDING_PREVIEW_ID)
+            : CAREER_KEY;
+export const INVENTORY_MIGRATION_BACKUP_KEY = inventoryBackupKey(SAVE_KEY);
+export const DRONE_MIGRATION_BACKUP_KEY = droneBackupKey(SAVE_KEY);
 export const SAVE_VERSION = 22;
 export const STARTING_CREDITS = 3500;
 const LEGACY_LOCATION_POSITIONS = {
@@ -55,6 +56,7 @@ export const defaultSettings = () => ({
     // Low modes traded away too much resolution for inconsistent gains.
     quality: 'high',
     powerMode: 'auto',
+    fullscreenOnStart: Number(globalThis.navigator?.maxTouchPoints) > 0,
     touchScale: 1,
     controllerBindings: defaultControllerBindings(),
     controllerDeadzone: 0.13,
@@ -246,6 +248,7 @@ const normalizeSettings = (candidate) => {
         // baseline. Keeping the field preserves save compatibility.
         quality: 'high',
         powerMode: ['auto','battery','performance'].includes(source.powerMode) ? source.powerMode : 'auto',
+        fullscreenOnStart: boolean('fullscreenOnStart'),
         touchScale: numberInRange('touchScale', 0.8, 1.3),
         controllerBindings: normalizeControllerBindings(source.controllerBindings),
         controllerDeadzone: numberInRange('controllerDeadzone', 0.05, 0.35),

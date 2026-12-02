@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three.module.min.js';
 import { LOCATIONS } from './data.js';
 import { t } from './i18n.js';
 export const COMBAT_DRIVE_RECOVERY = 12;

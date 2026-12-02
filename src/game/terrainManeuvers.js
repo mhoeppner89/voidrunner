@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three.module.min.js';
 import {fieldClearDistance,fieldObstacleSupport} from './fieldCombatNav.js';
 import {combatTargetEligible} from './combatTargeting.js';
 import {SHIP_COLLIDERS,shipVsObstacle} from './shipCollision.js';

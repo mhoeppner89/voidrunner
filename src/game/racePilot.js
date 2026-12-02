@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three.module.min.js';
 import {raceHull,integrateRaceTurn,integrateRacePilotVelocity} from './raceHulls.js';
 import {createRaceDrive,raceDraft} from './raceDynamics.js';
 const v=new THREE.Vector3(),direction=new THREE.Vector3(),demand=new THREE.Vector3(),nose=new THREE.Vector3(),w=new THREE.Vector3(),q=new THREE.Quaternion(),desired=new THREE.Quaternion(),error=new THREE.Quaternion();

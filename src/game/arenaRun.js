@@ -11,8 +11,8 @@ import {proceduralCallsign,seededRandom} from './random.js';
 import {HULL_NPC_FITS} from './enemyLoadouts.js';
 import {ARENA_HULL_OFFER_COUNT,MAX_RUN_WINGMEN,PLAYER_FLYABLE_HULLS,WINGMAN_OFFER_COUNT,HULL_FACTIONS,isFlyableHull,hullTier,wingmanFitFor} from './shipPool.js';
 import {WING_ORDERS,WING_ORDER_LABEL,WING_ORDER_HINT,WING_ORDER_SHORT,WING_ORDER_GATE,normalizeWingOrder,nextWingOrder} from './wingOrders.js';
-export const ARENA_RUN_KEY='voidrunner-arena-run-v1';
-export const ARENA_RECORD_KEY='voidrunner-arena-record-v1';
+import { ARENA_RUN_KEY, ARENA_RECORD_KEY } from './storageKeys.js';
+export { ARENA_RUN_KEY, ARENA_RECORD_KEY } from './storageKeys.js';
 // Enemy entries are named opponents, not positional tuples: a hull id, the
 // faction that fields it, the NPC role it flies as, a pilot tier, and an optional
 // arrival group. Guns, turrets, launchers and equipment default to the hull's

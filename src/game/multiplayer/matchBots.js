@@ -1,5 +1,5 @@
 import {dockConceals} from '../locations/drydockLayout.js';
-import { Matrix4, Quaternion, Vector3 } from 'three';
+import { Matrix4, Quaternion, Vector3 } from '../../../vendor/three.module.min.js';
 import { aceManeuver, maneuverBank, maneuverHeading, maneuverSpeed } from '../aceManeuvers.js';
 import { selectCombatFocus } from '../combatAwareness.js';
 import { combatThrottle, combatTrackingRate, holdingFiringWindow, observeIncomingFire, updateCombatIntent } from '../combatPiloting.js';

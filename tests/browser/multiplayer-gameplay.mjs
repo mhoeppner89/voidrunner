@@ -147,21 +147,27 @@ try {
         const roomLink = host.locator('[data-match-copy="room"]');
         const original = await roomLink.inputValue();
         assert.match(original, /#room=[a-f0-9]{32}$/);
-        let expired = false;
-        const expireNextPoll = async route => {
-            if (!expired && route.request().postDataJSON()?.action === 'poll') {
-                expired = true;
-                return route.fulfill({status:410, json:{error:'This room has expired or closed.'}});
-            }
-            return route.continue();
-        };
-        await host.route('**/multiplayer', expireNextPoll);
+        // Close this fixture's room using the host's next authorized poll.
+        // WebKit can hide a controlled page's POSTs from Playwright routes.
+        await host.evaluate(() => {
+            const originalFetch = window.fetch;
+            window.fetch = async (url, init) => {
+                if (new URL(url, location.href).pathname === '/multiplayer' && init?.method === 'POST') {
+                    const body = JSON.parse(init.body);
+                    if (body.action === 'poll') {
+                        window.fetch = originalFetch;
+                        const closed = await originalFetch(url, {...init, body:JSON.stringify({...body, action:'close'})});
+                        window.expiredMatchRoom = closed.ok;
+                    }
+                }
+                return originalFetch(url, init);
+            };
+        });
         await host.waitForFunction(previous => {
             const value = document.querySelector('[data-match-copy="room"]')?.value;
             return Boolean(value && value !== previous);
         }, original, {timeout:15_000});
-        assert.ok(expired, 'The host replaced its room link after HTTP 410');
-        await host.unroute('**/multiplayer', expireNextPoll);
+        assert.ok(await host.evaluate(() => window.expiredMatchRoom), 'The host replaced its room link after HTTP 410');
         const url = await roomLink.inputValue();
         assert.match(url, /#room=[a-f0-9]{32}$/);
         await guest.goto(url);
@@ -228,8 +234,10 @@ try {
     await Promise.all([deploymentFx(host, 1), deploymentFx(guest, 1)]);
     assert.equal(await host.evaluate(() => __VOID_PRIVATEER__.getRuntime().save.player.outfitting.loadouts.wayfarer.guns[0]), 'pulse-cannon');
     assert.equal(await guest.evaluate(() => __VOID_PRIVATEER__.getRuntime().save.player.outfitting.loadouts.scrapper.utility[0]), 'capacitor-bank');
-    const pilotDistance = () => host.evaluate(() => {
-        const world = __VOID_PRIVATEER__.getRuntime().arena.multiplayer.controller.world;
+    const worker = host.workers().find(worker => worker.url().includes('matchHostWorker.js'));
+    assert.ok(worker, 'the host ran the module worker');
+    const pilotDistance = () => worker.evaluate(() => {
+        const {world} = matchAuthority;
         const [a, b] = world.actors();
         return Math.hypot(...a.position.map((value, index) => value - b.position[index]));
     });
@@ -250,17 +258,21 @@ try {
 
     // Wait for the stick release to reach the authority before resetting the
     // pose. A late steering packet would keep turning the staged shooter.
-    await host.waitForFunction(() => {
-        const rt = __VOID_PRIVATEER__.getRuntime();
-        const held = rt.arena.multiplayer.controller.world.inputs.get(rt.ships[0].id)?.held;
-        return held?.pitch === 0 && held.yaw === 0;
-    });
-    const separated = await host.evaluate(async () => {
+    const guestId = await guest.evaluate(() => __VOID_PRIVATEER__.getRuntime().arena.multiplayer.controller.localId);
+    await worker.evaluate(async id => {
+        const deadline = performance.now() + 15000;
+        while (true) {
+            const held = matchAuthority.world.inputs.get(id)?.held;
+            if (held?.pitch === 0 && held.yaw === 0) return;
+            if (performance.now() > deadline) throw Error('Timed out waiting for stick release');
+            await new Promise(resolve => setTimeout(resolve, 16));
+        }
+    }, guestId);
+    const separated = await worker.evaluate(async () => {
         const [{ Vector3, Quaternion }, { shipVsShip }] = await Promise.all([
-            import('three'), import('./src/game/shipCollision.js'),
+            import('../../../vendor/three.module.min.js'), import('../shipCollision.js'),
         ]);
-        const { controller } = __VOID_PRIVATEER__.getRuntime().arena.multiplayer;
-        const world = controller.world;
+        const {world} = matchAuthority;
         const [a, b] = world.actors();
         const { x, y, z } = world.center;
         a.position.splice(0, 3, x, y, z + 3);
@@ -280,7 +292,7 @@ try {
         for (let i = 0; i < 12; i++) world.step();
         if (!startedOverlapping || overlaps() || ![...a.position, ...b.position].every(Number.isFinite))
             throw Error('Overlapping multiplayer hulls did not separate with finite positions.');
-        controller.publishWorld(true);
+        matchAuthority.publishWorld(true);
         return { host: a.position.slice(), guest: b.position.slice() };
     });
     await guest.waitForFunction(expected => {

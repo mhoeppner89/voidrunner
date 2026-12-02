@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three.module.min.js';
 
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
 const PROFILES={
