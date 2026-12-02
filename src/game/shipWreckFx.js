@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {hashString,seededRandom} from './random.js';
 import {fractureGeometry} from './shipGeometry.js';
+import {yieldStartup} from './startupWork.js';
 import {blastHeft} from './explosionFx.js';
 // Hull diagonal (world units) up to which a break-up stays fighter-violent.
 const WRECK_FIGHTER_LENGTH=36;
@@ -93,23 +94,31 @@ export function* fractureLeaves(triangles,bounds,seed){
 }
 function collect(source){
     source.updateWorldMatrix(true,true);
-    const inverse=source.matrixWorld.clone().invert(),hull=source.userData.glb?source.children[0]:source,meshes=[],hardware=[],bounds=new THREE.Box3();
-    const detached=new Set();
+    const hull=source.userData.glb?source.children[0]:source;
+    return collectHull(hull,source.matrixWorld.clone().invert(),source.userData,fighterSurfaces.has(source.wreckModel));
+}
+function collectHull(hull,inverse,settings,local=false){
+    const meshes=[],hardware=[],bounds=new THREE.Box3();
+    const detached=new Set(),hullMatrices=local?new Map():null;
     hull.traverse(mesh=>{
+        // Flight position cancels analytically. Form a fighter's transform
+        // inside its hull so distant or rotated ships get the same cut bytes.
+        if(hullMatrices)hullMatrices.set(mesh,mesh===hull?mesh.matrix:
+            new THREE.Matrix4().multiplyMatrices(hullMatrices.get(mesh.parent),mesh.matrix));
         if(!isSolid(mesh))return;
         let component,attachment=false,rotating=false;
         for(let p=mesh;p;p=p.parent){
-            if(p===source.userData.rotor)rotating=true;
+            if(p===settings.rotor)rotating=true;
             const cargo=/^(?:pod_[0-5]|stack_[0-3]|rack_[0-5])$/.test(p.name);
-            if(cargo&&source.userData.fractureBounds){
+            if(cargo&&settings.fractureBounds){
                 component=p.name;
                 if(!p.visible)detached.add(component);
             }else if(!p.visible)return;
             if(p===hull)break;
             if(p.userData.yaw||p.userData.pitch||/(?:[_.](?:yaw|pitch)|armament)$/i.test(p.name)
-                ||!source.userData.fractureBounds&&(cargo||/^bay_(?:port|starboard)(?:_damaged)?$/.test(p.name)))attachment=true;
+                ||!settings.fractureBounds&&(cargo||/^bay_(?:port|starboard)(?:_damaged)?$/.test(p.name)))attachment=true;
         }
-        const matrix=new THREE.Matrix4().multiplyMatrices(inverse,mesh.matrixWorld);
+        const matrix=hullMatrices?.get(mesh)??new THREE.Matrix4().multiplyMatrices(inverse,mesh.matrixWorld);
         if(attachment){hardware.push({mesh,matrix});return;}
         const geometry=fractureGeometry(mesh);
         if(!geometry.boundingBox)geometry.computeBoundingBox();
@@ -124,7 +133,7 @@ function collect(source){
         slots[i]=mats.map((m,j)=>{if(!ids.has(m)){ids.set(m,materials.length);materials.push({mesh:i,slot:j});}return ids.get(m);});
         return `${mesh.geometry.id}:${matrix.elements.map(n=>Math.round(n*1e5)).join(',')}:${slots[i]}`;
     }).join(';');
-    return{meshes,hardware,bounds,materials,slots,signature,detached,fractureBounds:source.userData.fractureBounds,variant:source.userData.variant};
+    return{meshes,hardware,bounds,materials,slots,signature,detached,fractureBounds:settings.fractureBounds,variant:settings.variant};
 }
 // Index the authored primitive layout by its geometry, component and transform.
 // The live material partition is applied when reserving its draw objects.
@@ -151,7 +160,14 @@ export function wreckLayoutKey(data, rotorIndependent=false){
         hash=hashString(`${geometryHash(geometry)};${rotorIndependent&&rotating?'rotor':matrix.elements.map(quantize)};${component??''}|`,hash);
     return data.variant+(rotorIndependent?'-rotor-':'-')+hash.toString(36);
 }
-const newGeometry=fill=>{const geometry=new THREE.BufferGeometry();fill?.(geometry);return geometry;};
+function fillSurface(geometry,attributes) {
+    for(const [name,attribute] of Object.entries(attributes))geometry.setAttribute(name,attribute);
+    if(!attributes.normal)geometry.computeVertexNormals();
+    geometry.computeBoundingSphere();
+    geometry.userData.shared=true;
+    return geometry;
+}
+const newGeometry=attributes=>fillSurface(new THREE.BufferGeometry(),attributes);
 function* geometryFor(triangles,origin,planes=[],size=new THREE.Vector3(1,1,1),allocate=newGeometry){
     const length=Math.max(size.x,size.y,size.z),tearScale=Math.min(size.x,size.z)*.004;
     const count=triangles.length*3;
@@ -179,14 +195,10 @@ function* geometryFor(triangles,origin,planes=[],size=new THREE.Vector3(1,1,1),a
         }
         if((++processed&255)===0)yield;
     }
-    return allocate(g=>{
-    g.setAttribute('position',new THREE.BufferAttribute(positions,3));
-    g.setAttribute('normal',new THREE.BufferAttribute(normals,3));
-    g.setAttribute('uv',new THREE.BufferAttribute(uvs,2));
-    g.setAttribute('color',new THREE.BufferAttribute(colors,3));
-    g.setAttribute('wreckSourcePosition',new THREE.BufferAttribute(paintPositions,3));
-    g.setAttribute('wreckSourceNormal',new THREE.BufferAttribute(paintNormals,3));
-    g.computeBoundingSphere();g.userData.shared=true;
+    return allocate({
+        position:new THREE.BufferAttribute(positions,3),normal:new THREE.BufferAttribute(normals,3),
+        uv:new THREE.BufferAttribute(uvs,2),color:new THREE.BufferAttribute(colors,3),
+        wreckSourcePosition:new THREE.BufferAttribute(paintPositions,3),wreckSourceNormal:new THREE.BufferAttribute(paintNormals,3),
     });
 }
 // Extruded cut rims and transverse internal frames. Bars are clipped to the
@@ -218,10 +230,7 @@ function* structureFor(triangles,origin,size,allocate,headerOnly){
     }
     if(headerOnly)return positions.length>0;
     if(!positions.length)return null;
-    return allocate(geometry=>{
-        geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
-        geometry.computeVertexNormals();geometry.computeBoundingSphere();geometry.userData.shared=true;
-    });
+    return allocate({position:new THREE.Float32BufferAttribute(positions,3)});
 }
 function* compile(data,owned,allocate,headerOnly=false){
     const up=[0,1,0],white=[1,1,1],zero=[0,0];
@@ -274,14 +283,80 @@ function* compile(data,owned,allocate,headerOnly=false){
             for(const t of tris){if(!byMaterial.has(t.mat))byMaterial.set(t.mat,[]);byMaterial.get(t.mat).push(t);}
             for(const [slot,t]of byMaterial){
                 yield;const geometry=headerOnly?undefined:yield* geometryFor(t,origin,planes,size,allocate);
-                if(!headerOnly)owned.add(geometry);parts.push({slot,geometry,component});
+                if(!headerOnly)owned?.add(geometry);parts.push({slot,geometry,component});
             }
             yield;const structure=yield* structureFor(tris,origin,size,allocate,headerOnly);
-            if(structure){if(!headerOnly)owned.add(structure);parts.push({slot:-2,geometry:structure,component});}
+            if(structure){if(!headerOnly)owned?.add(structure);parts.push({slot:-2,geometry:structure,component});}
         }
         sections.push({key,origin,mass:Math.max(epsilon,mass),radius:box.getSize(new THREE.Vector3()).length()*.5,parts,...(headerOnly?{box}:{})});
     }
     return{sections,size,materials:data.materials};
+}
+// Paint can split or share materials on the same fighter. Clip once per GLB,
+// keeping the authored primitive slots until the dying ship supplies its paint.
+const fighterSurfaces=new WeakMap();
+export async function prepareFighterWreckSurfaces(model,variant,bounds,scale,stopped) {
+    if(!bounds||bounds.getSize(new THREE.Vector3()).length()*scale>WRECK_FIGHTER_LENGTH)return;
+    model.updateWorldMatrix(true,true);
+    const data=collectHull(model,new THREE.Matrix4(),{variant,fractureBounds:bounds});
+    if(!data.meshes.length||data.bounds.getSize(new THREE.Vector3()).length()*scale>WRECK_FIGHTER_LENGTH)return;
+    let primitive=0;
+    data.slots=data.slots.map(slots=>slots.map(()=>primitive++));
+    const key=wreckLayoutKey(data);
+    // Keep CPU attributes only. Geometry objects (and their random UUIDs)
+    // are still created in the original order when the wreck is instantiated.
+    const build=compile(data,null,attributes=>attributes);
+    try {
+        do {
+            if(stopped?.())return;
+            const until=performance.now()+4;
+            do {
+                const result=build.next();
+                if(result.done){
+                    fighterSurfaces.set(model,{key,sections:result.value.sections,size:result.value.size});
+                    return;
+                }
+            } while(performance.now()<until);
+            if(globalThis.scheduler?.yield)await globalThis.scheduler.yield();
+            else await yieldStartup();
+        } while(true);
+    } finally { build.return(); }
+}
+function joinSurfaces(chunks) {
+    if(chunks.length===1)return chunks[0];
+    const attributes={};
+    for(const [name,first] of Object.entries(chunks[0])){
+        const values=new Float32Array(chunks.reduce((n,chunk)=>n+chunk[name].array.length,0));
+        let offset=0;
+        for(const chunk of chunks){const a=chunk[name].array;values.set(a,offset);offset+=a.length;}
+        attributes[name]=new THREE.BufferAttribute(values,first.itemSize);
+    }
+    return attributes;
+}
+function* fighterTemplate(surfaces,data,owned,allocate) {
+    const slots=data.slots.flat(), sections=[];
+    for(const section of surfaces.sections){
+        const parts=[];
+        let component,groups=new Map();
+        for(const part of section.parts){
+            if(component!==part.component){component=part.component;groups=new Map();}
+            const slot=part.slot<0?part.slot:slots[part.slot];
+            if(!groups.has(slot)){
+                const chunks=[];
+                groups.set(slot,chunks);parts.push({slot,component,chunks});
+            }
+            groups.get(slot).push(part.geometry);
+        }
+        const draws=[];
+        for(const {slot,component,chunks} of parts){
+            yield;
+            const geometry=allocate(joinSurfaces(chunks));
+            owned.add(geometry);
+            draws.push({slot,component,geometry});
+        }
+        sections.push({...section,parts:draws});
+    }
+    return {sections,size:surfaces.size,materials:data.materials};
 }
 function interiorTexture(){
     const size=128,bytes=new Uint8Array(size*size*4);
@@ -341,93 +416,6 @@ function rotatingLayout(data, layouts) {
     });
 }
 
-// A small fighter starts separating after 160 ms. Give every section its
-// painted exterior while the sealed cuts, torn rims and interior frames fill.
-function* fighterExterior(data) {
-    const tree=fractureTree(data.fractureBounds??data.bounds,data.variant);
-    const bySection=new Map(),point=new THREE.Vector3();
-    for(const [sourceIndex,{mesh,matrix}] of data.meshes.entries()){
-        if(!mesh.layers.mask)continue;
-        yield;
-        const g=mesh.geometry,pos=g.attributes.position,n=pos.count;
-        const xyz=[],leaf=new Uint8Array(n),crossings=[];
-        const side=(i,plane)=>xyz[i*3]*plane.n.x+xyz[i*3+1]*plane.n.y+xyz[i*3+2]*plane.n.z-plane.d;
-        for(let i=0;i<n;i++){
-            if ((i & 511) === 0) yield;
-            point.fromBufferAttribute(pos,i).applyMatrix4(matrix);
-            xyz.push(point.x,point.y,point.z);
-            let node=tree,key=1;
-            while(node){const high=side(i,node.plane)>=0;node=high?node.hi:node.lo;key=key*2+Number(high);}
-            leaf[i]=key;
-        }
-        const ranges=g.groups.length?g.groups:[{start:0,count:g.index?.count??n,materialIndex:0}];
-        for(const range of ranges){
-            const pieces=new Map();
-            const surface=key=>{let out=pieces.get(key);if(!out){out=[];pieces.set(key,out);}return out;};
-            function clip(poly,node,key){
-                if(!node){
-                    const out=surface(key);
-                    for(let i=1;i+1<poly.length;i++)out.push(poly[0],poly[i],poly[i+1]);
-                    return;
-                }
-                const lo=[],hi=[];
-                for(let i=0;i<poly.length;i++){
-                    const a=poly[i],b=poly[(i+1)%poly.length],da=side(a,node.plane),db=side(b,node.plane);
-                    if(da<=0)lo.push(a);
-                    if(da>=0)hi.push(a);
-                    if(da*db<0){
-                        const t=da/(da-db),id=xyz.length/3;
-                        for(let c=0;c<3;c++)xyz.push(xyz[a*3+c]+(xyz[b*3+c]-xyz[a*3+c])*t);
-                        crossings.push([a,b,t]);lo.push(id);hi.push(id);
-                    }
-                }
-                if(lo.length>=3)clip(lo,node.lo,key*2);
-                if(hi.length>=3)clip(hi,node.hi,key*2+1);
-            }
-            for(let i=range.start;i<range.start+range.count;i+=3){
-                if ((i - range.start) % 768 === 0) yield;
-                const a=g.index?g.index.getX(i):i,b=g.index?g.index.getX(i+1):i+1,c=g.index?g.index.getX(i+2):i+2;
-                if(leaf[a]===leaf[b]&&leaf[a]===leaf[c])surface(leaf[a]).push(a,b,c);
-                else clip([a,b,c],tree,1);
-            }
-            // Attribute values on each new edge are the same linear
-            // interpolants the GPU used on the intact triangle.
-            const attributes={};
-            for(const [name,attr] of Object.entries(g.attributes)){
-                yield;
-                const dim=attr.itemSize,values=new Float32Array((n+crossings.length)*dim);
-                if(!attr.isInterleavedBufferAttribute&&attr.array instanceof Float32Array&&!attr.normalized)values.set(attr.array);
-                else for(let i=0;i<n;i++)for(let c=0;c<dim;c++)values[i*dim+c]=attr.getComponent(i,c);
-                for(let i=0;i<crossings.length;i++){
-                    const [a,b,t]=crossings[i];
-                    for(let c=0;c<dim;c++)values[(n+i)*dim+c]=values[a*dim+c]+(values[b*dim+c]-values[a*dim+c])*t;
-                }
-                attributes[name]={values,dim};
-            }
-            for(const [key,indices] of pieces){
-                yield;
-                const remap=new Map(),vertices=[];
-                for(let i=0;i<indices.length;i++){
-                    const id=indices[i];
-                    if(!remap.has(id)){remap.set(id,vertices.length);vertices.push(id);}
-                    indices[i]=remap.get(id);
-                }
-                const attrs={};
-                for(const [name,{values,dim}] of Object.entries(attributes)){
-                    const packed=new Float32Array(vertices.length*dim);
-                    for(let i=0;i<vertices.length;i++)for(let c=0;c<dim;c++)packed[i*dim+c]=values[vertices[i]*dim+c];
-                    attrs[name]=new THREE.BufferAttribute(packed,dim);
-                }
-                if(!attrs.color)attrs.color=new THREE.BufferAttribute(new Float32Array(vertices.length*3).fill(1),3);
-                attrs.wreckSourcePosition=attrs.position;attrs.wreckSourceNormal=attrs.normal;
-                const list=bySection.get(key)??[];bySection.set(key,list);
-                list.push({attrs,index:new THREE.BufferAttribute(vertices.length>=65536?new Uint32Array(indices):new Uint16Array(indices),1),matrix,sourceIndex,materialIndex:range.materialIndex});
-            }
-        }
-    }
-    return bySection;
-}
-
 // A placeholder owns its VAO and any temporary colours or section indices.
 // Intact source attributes remain owned by the GLB and can be used by other ships.
 function clearWreckPreview(geometry) {
@@ -440,7 +428,7 @@ function clearWreckPreview(geometry) {
     delete geometry.userData.collisionPreview;
     geometry.boundingBox=null;geometry.boundingSphere=null;geometry.setDrawRange(0,Infinity);
 }
-function prepareWreckPreviews(job, data, exterior) {
+function prepareWreckPreviews(job, data) {
     const sections=job.preview.sections.filter(section=>!section.ready);
     const views=new Map(sections.map(section=>[section.key,[]]));
     const point=new THREE.Vector3();
@@ -456,39 +444,25 @@ function prepareWreckPreviews(job, data, exterior) {
         }
         if(nearest)views.get(nearest.key)[slot]=view;
     }
-    if(exterior){
-        for(const section of sections)
-            for(const view of exterior.get(section.key)??[])place(view,[section]);
-    }else{
-        for(const [sourceIndex,{mesh,matrix}] of data.meshes.entries()){
-            if(!mesh.layers.mask)continue;
-            const source=mesh.geometry;
-            if(!source.boundingBox)source.computeBoundingBox();
-            source.boundingBox.getCenter(point).applyMatrix4(matrix);
-            place({sourceIndex,matrix,source},sections);
-        }
+    for(const [sourceIndex,{mesh,matrix}] of data.meshes.entries()){
+        if(!mesh.layers.mask)continue;
+        const source=mesh.geometry;
+        if(!source.boundingBox)source.computeBoundingBox();
+        source.boundingBox.getCenter(point).applyMatrix4(matrix);
+        place({sourceIndex,matrix,source},sections);
     }
     job.originals??=new Map();
     for(const section of sections){
         const list=views.get(section.key);
-        // Preserve the collision proxy when the authored hull has no
-        // painted surface in this physical section.
-        if(exterior&&!list.some(Boolean)){
-            views.set(section.key,job.views.get(section.key));
-            continue;
-        }
         for(const [i,{geometry:g}] of section.parts.entries()){
-            if(job.views?.get(section.key)?.[i] || g.userData.collisionPreview)clearWreckPreview(g);
             const view=list[i];
             if(!view)continue;
             if(!g.userData.awaitingFracture&&!job.originals.has(g))
                 job.originals.set(g,{attributes:g.attributes,index:g.index,sphere:g.boundingSphere});
-            if(view.source){
-                const source=view.source;g.attributes={...source.attributes};
-                if(!g.attributes.color)g.attributes.color=g.userData.previewColors=new THREE.BufferAttribute(new Float32Array(g.attributes.position.count*3).fill(1),3);
-                g.attributes.wreckSourcePosition=g.attributes.position;g.attributes.wreckSourceNormal=g.attributes.normal;
-                g.setIndex(source.index);g.groups=source.groups;g.userData.borrowedExterior=true;
-            }else{g.attributes=view.attrs;g.setIndex(view.index);}
+            const source=view.source;g.attributes={...source.attributes};
+            if(!g.attributes.color)g.attributes.color=g.userData.previewColors=new THREE.BufferAttribute(new Float32Array(g.attributes.position.count*3).fill(1),3);
+            g.attributes.wreckSourcePosition=g.attributes.position;g.attributes.wreckSourceNormal=g.attributes.normal;
+            g.setIndex(source.index);g.groups=source.groups;g.userData.borrowedExterior=true;
             g.boundingSphere=null;g.boundingBox=null;
             g.setDrawRange(view.source?.drawRange.start??0,view.source?.drawRange.count??Infinity);
         }
@@ -498,32 +472,25 @@ function prepareWreckPreviews(job, data, exterior) {
 
 export class ShipWreckFactory {
     cache=new Map();jobs=new Map();geometries=new Set();disposed=false;
-    job(data){
+    job(data,model){
         let job=this.jobs.get(data.signature);
         if(job)return job;
         job={data,geometries:[],next:0};
-        const allocate=fill=>{
+        const allocate=attributes=>{
             const index=job.next++;
             let geometry=job.geometries[index];
-            if(!geometry){geometry=newGeometry();job.geometries.push(geometry);}
-            if(geometry.userData.awaitingFracture)job.fills.set(geometry,fill);
-            else fill(geometry);
+            if(!geometry){geometry=new THREE.BufferGeometry();job.geometries.push(geometry);}
+            if(geometry.userData.awaitingFracture)job.fills.set(geometry,attributes);
+            else fillSurface(geometry,attributes);
             return geometry;
         };
-        job.iterator=compile(data,this.geometries,allocate);
+        const surfaces=fighterSurfaces.get(model);
+        job.fighter=Boolean(surfaces&&surfaces.key===wreckLayoutKey(data));
+        job.iterator=job.fighter?fighterTemplate(surfaces,data,this.geometries,allocate):compile(data,this.geometries,allocate);
         this.jobs.set(data.signature,job);
         return job;
     }
     step(key,job){
-        if(job.exteriorWork){
-            const work=job.exteriorWork.next();
-            if(work.done){
-                job.exteriorWork=undefined;
-                job.views=prepareWreckPreviews(job,job.data,work.value);
-                for(const update of job.refresh)update();
-            }
-            return false;
-        }
         const result=job.iterator.next();
         // A collision or painted preview owns its buffers until all draw
         // surfaces of this section are ready. Publish the whole section at
@@ -537,7 +504,7 @@ export class ShipWreckFactory {
                     if(!fill&&!original)continue;
                     clearWreckPreview(geometry);
                     delete geometry.userData.awaitingFracture;
-                    if(fill){fill(geometry);job.fills.delete(geometry);}
+                    if(fill){fillSurface(geometry,fill);job.fills.delete(geometry);}
                     else{
                         geometry.attributes=original.attributes;geometry.setIndex(original.index);
                         geometry.boundingSphere=original.sphere;job.originals.delete(geometry);
@@ -558,8 +525,13 @@ export class ShipWreckFactory {
         if(!data.meshes.length)return;
         let template=this.cache.get(data.signature);
         if(!template){
-            const job=this.job(data);
-            if(layouts){
+            const job=this.job(data,source.wreckModel);
+            // Raw models supplied by offline tools can bypass flight's model
+            // preparation. Even there a small fighter must show its true cuts
+            // on the first frame. Large hulls retain their sliced preparation.
+            const scale=source.getWorldScale(new THREE.Vector3());
+            const length=data.bounds.getSize(new THREE.Vector3()).length()*Math.max(scale.x,scale.y,scale.z,source.userData.baseScale??1);
+            if(layouts&&!job.fighter&&length>WRECK_FIGHTER_LENGTH){
                 if(!job.preview){
                     const generated=layouts[wreckLayoutKey(job.data)]??rotatingLayout(job.data,layouts);
                     const header=generated??liveWreckHeader(job.data);
@@ -583,7 +555,7 @@ export class ShipWreckFactory {
                             // synchronous kill, even halfway through an idle job.
                             let geometry=job.geometries[index++];
                             if(!geometry){
-                                geometry=newGeometry();geometry.userData.shared=true;
+                                geometry=new THREE.BufferGeometry();geometry.userData.shared=true;
                                 geometry.userData.awaitingFracture=true;
                                 geometry.setDrawRange(0,0);
                                 job.geometries.push(geometry);this.geometries.add(geometry);
@@ -607,7 +579,7 @@ export class ShipWreckFactory {
         if(this.disposed)return;
         const data=collect(source);
         if(!data.meshes.length||this.cache.has(data.signature))return;
-        this.job(data);
+        this.job(data,source.wreckModel);
         this.scheduleSlice();
     }
     scheduleSlice(){
@@ -645,13 +617,26 @@ export class ShipWreckFactory {
         // Borrow the live hull atlas; custom effect cleanup owns only these
         // material clones. Duplicating texture handles would upload the same
         // large atlas again for every wreck in a battle.
-        const damaged=original=>{if(materials.has(original))return materials.get(original);const m=original.clone();m.userData.shared=false;m.emissiveIntensity=0;m.roughness=Math.max(.82,m.roughness);m.side=THREE.DoubleSide;m.vertexColors=true;m.onBeforeCompile=shader=>{
-                original.onBeforeCompile.call(m,shader);
-                // Faction patterns are projected in the original mesh's frame.
-                // Moving/recentering fragments must not slide those patterns.
-                shader.vertexShader='attribute vec3 wreckSourcePosition;attribute vec3 wreckSourceNormal;\n'+shader.vertexShader.replace(/(vrPaintFrame|wfPaintFrame|ipFrame)\*vec4\(position,/g,'$1*vec4(wreckSourcePosition,').replace(/mat3\((vrPaintFrame|ipFrame)\)\*normal/g,'mat3($1)*wreckSourceNormal');
-            };m.customProgramCacheKey=()=>original.customProgramCacheKey.call(original)+':wreck-source-frame';
-            materials.set(original,m);return m;};
+        const damaged=original=>{
+            if(materials.has(original))return materials.get(original);
+            const m=original.clone();
+            m.userData.shared=false;
+            m.roughness=Math.max(.82,m.roughness);
+            m.side=THREE.DoubleSide;
+            m.vertexColors=true;
+            const paint=original.onBeforeCompile,paintKey=original.customProgramCacheKey();
+            m.onBeforeCompile=(shader,renderer)=>{
+                paint.call(m,shader,renderer);
+                // Project the original livery, including custom paint, in its
+                // authored frame. The section itself is free to move and spin.
+                shader.vertexShader='attribute vec3 wreckSourcePosition;attribute vec3 wreckSourceNormal;\n'+shader.vertexShader
+                    .replace(/(vrPaintFrame|wfPaintFrame|ipFrame|cpFrame)\*vec4\(position,/g,'$1*vec4(wreckSourcePosition,')
+                    .replace(/(mat3\((?:vrPaintFrame|ipFrame)\)|cpNormalFrame)\*normal/g,'$1*wreckSourceNormal');
+            };
+            m.customProgramCacheKey=()=>paintKey+':wreck-source-frame';
+            materials.set(original,m);
+            return m;
+        };
         this.texture??=interiorTexture();const interior=new THREE.MeshStandardMaterial({color:0xaaa69a,map:this.texture,roughness:.94,metalness:.58,emissive:0x8e3211,emissiveIntensity:.25,flatShading:true,side:THREE.DoubleSide});
         const structureMaterial=new THREE.MeshStandardMaterial({color:0x727d85,roughness:.76,metalness:.62,side:THREE.DoubleSide});
         const length=template.size.length(),worldLength=length*Math.max(root.scale.x,root.scale.y,root.scale.z),
@@ -677,10 +662,7 @@ export class ShipWreckFactory {
         }
         let pending=prepared.pending, reveal, stopPreview;
         if(pending){
-            if(!pending.views){
-                pending.views=prepareWreckPreviews(pending,data);
-                if(worldLength<=WRECK_FIGHTER_LENGTH)pending.exteriorWork=fighterExterior(data);
-            }
+            pending.views??=prepareWreckPreviews(pending,data);
             const waiting=new Map();
             for(const [i,section] of template.sections.entries()){
                 if(section.ready)continue;
@@ -690,25 +672,19 @@ export class ShipWreckFactory {
                 }));
                 waiting.set(section.key,{part:parts[i],records});
             }
-            const refresh=()=>{
-                for(const [key,{part,records}] of waiting){
-                    for(const {mesh,index,material} of records){
-                        const view=pending.views.get(key)?.[index];
-                        mesh.visible=Boolean(view)||Boolean(mesh.geometry.userData.collisionPreview);
-                        mesh.material=mesh.geometry.userData.collisionPreview?structureMaterial:material;mesh.matrixAutoUpdate=true;mesh.updateMatrix();
-                        if(!view)continue;
-                        // Retirement fades and disposes the ship's own paint.
-                        // A wreck already owns its damage materials and atlas references.
-                        const src=data.meshes[view.sourceIndex].mesh.material;
-                        mesh.material=Array.isArray(src)?(view.materialIndex===undefined?src.map(damaged):damaged(src[view.materialIndex])):damaged(src);
-                        mesh.matrixAutoUpdate=false;
-                        mesh.matrix.makeTranslation(-part.origin.x,-part.origin.y,-part.origin.z).multiply(view.matrix);
-                    }
+            for(const [key,{part,records}] of waiting){
+                for(const {mesh,index,material} of records){
+                    const view=pending.views.get(key)?.[index];
+                    mesh.visible=Boolean(view)||Boolean(mesh.geometry.userData.collisionPreview);
+                    mesh.material=mesh.geometry.userData.collisionPreview?structureMaterial:material;
+                    if(!view)continue;
+                    const src=data.meshes[view.sourceIndex].mesh.material;
+                    mesh.material=Array.isArray(src)?src.map(damaged):damaged(src);
+                    mesh.matrixAutoUpdate=false;
+                    mesh.matrix.makeTranslation(-part.origin.x,-part.origin.y,-part.origin.z).multiply(view.matrix);
                 }
-            };
-            refresh();
-            (pending.refresh??=new Set()).add(refresh);
-            stopPreview=()=>{pending.refresh.delete(refresh);pending.ready.delete(reveal);};
+            }
+            stopPreview=()=>pending.ready.delete(reveal);
             reveal=key=>{
                 for(const {mesh,material} of waiting.get(key)?.records??[]){
                     mesh.material=material;mesh.visible=true;mesh.matrixAutoUpdate=true;mesh.updateMatrix();
@@ -780,7 +756,7 @@ export class ShipWreckFactory {
     dispose(){
         if(this.disposed)return;this.disposed=true;if(this.task!==undefined)this.cancelSlice();
         for(const job of this.jobs.values()){
-            job.exteriorWork?.return();job.iterator.return();
+            job.iterator.return();
         }
         this.urgent?.clear();this.jobs.clear();
         for(const geometry of this.geometries){

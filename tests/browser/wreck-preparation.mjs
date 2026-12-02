@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {mkdir, writeFile} from 'node:fs/promises';
+import {mkdir, readFile, writeFile} from 'node:fs/promises';
 import {chromium, devices} from 'playwright';
 import {existsSync} from 'node:fs';
 
@@ -21,9 +21,20 @@ try {
     const cdp=await page.context().newCDPSession(page);
     await cdp.send('Emulation.setCPUThrottlingRate',{rate:Number(process.env.VR_CPU_RATE??1)});
     const results=[];
-    for(const variant of ['kestrel','concord-carrier']){
-        for(const mode of ['warm','cold','partial']){
-            const row=await page.evaluate(async({variant,mode})=>{
+    const cases=[
+        {variant:'kestrel',livery:'original'},
+        {variant:'legionary',livery:'alliance'},
+        {variant:'talon',livery:'independent-surveyor'},
+        {variant:'kestrel',livery:'independent-bands'},
+        {variant:'concord-carrier'},
+    ];
+    for(const {variant,livery} of cases){
+        const name=livery&&livery!=='original'?variant+'-'+livery:variant;
+        const modes=['warm','cold'];
+        if(name==='kestrel')modes.push('raw','after-race');
+        if(name==='kestrel'||name==='concord-carrier')modes.push('partial');
+        for(const mode of modes){
+            const row=await page.evaluate(async({variant,livery,mode})=>{
                 const T=await import('three');
                 const {SpaceRenderer,GLB_SHIP_CONFIG,npcShipScaleForVariant}=await import('/src/game/render.js');
                 const {buildGlbScene}=await import('/src/game/glbLoader.js');
@@ -42,10 +53,32 @@ try {
                 const r=Object.assign(Object.create(SpaceRenderer.prototype),{qualityMode:'high',scene,camera,
                     effects:[],shipMeshes:new Map(),radialTexture:()=>null,wreckLayouts,ensureGlbShipModel(){},
                     wreckFactory:{schedule(){}},createDronePorts:()=>new T.Group()});
-                const cfg=GLB_SHIP_CONFIG[variant],actor={id:'review-death',variant,role:'trader',faction:'concord',
+                const cfg=GLB_SHIP_CONFIG[variant],actor={id:'review-death',variant,livery,role:'trader',faction:'concord',
                     position:[0,0,0],rotation:[0,0,0,1],velocity:[0,0,0],capitalClass:variant==='concord-carrier'?'carrier':undefined};
-                const response=await fetch('/'+(cfg.path??'assets/models/ships/'+cfg.file));
-                const model=r.prepareGlbShip(await buildGlbScene(await response.arrayBuffer()),cfg,variant);
+                let model;
+                if(mode==='cold'||mode==='after-race'){
+                    // First death immediately after flight publishes the GLB. The
+                    // factory below has never seen this ship or its material partition.
+                    r.glbShipModels=new Map();r.glbShipLoading=new Map();
+                    r.prepareNewTrafficModel=async()=>{};
+                    if(mode==='after-race'){
+                        r.shipMeshes.set('racer',{userData:{variant},presentationActor:{race:{}}});
+                    }
+                    SpaceRenderer.prototype.ensureGlbShipModel.call(r,variant);
+                    model=await r.glbShipLoading.get(variant);
+                    if(mode==='after-race'){
+                        require(typeof model.prepareCombatWreck==='function','race-only load eagerly prepared a wreck');
+                        const voxel=new T.Group();
+                        r.swapShipMesh(actor,voxel,model,variant);
+                        const work=model.prepareCombatWreck();
+                        require(model.prepareCombatWreck()===work,'duplicate combat preparation');
+                        await work;
+                        require(!model.prepareCombatWreck,'fighter still waiting after preparation');
+                    }
+                }else{
+                    const response=await fetch('/'+(cfg.path??'assets/models/ships/'+cfg.file));
+                    model=r.prepareGlbShip(await buildGlbScene(await response.arrayBuffer()),cfg,variant);
+                }
                 const source=r.createGlbShipMesh(actor,model,cfg,variant);
                 const twin=mode==='partial'?r.createGlbShipMesh(actor,model,cfg,variant):undefined;
                 // Enlarge the single-hull Kestrel in the controlled regression
@@ -64,6 +97,7 @@ try {
                     root.traverse(m=>{for(const paint of [m.material].flat())if(paint)list.add(paint);});
                     return list;
                 };
+                if(livery)require(source.userData.livery===livery,'incorrect source livery');
                 const shipPaint=materials(source),retired=new Set();
                 for(const m of shipPaint)m.addEventListener('dispose',()=>retired.add(m));
                 const session={coverSections:[],save:{player:{position:[0,0,0]}}};
@@ -133,14 +167,13 @@ try {
                     second.dispose();
                 }
                 const imgs={},frames=[],times=[0,100,300,600];
-                let tick=0,detailMs=null,exteriorMs=null;
+                let tick=0,detailMs=factory.jobs.size?null:0,checkedPaints=0;
                 const clock=performance.now();
                 for(const ms of times){
                     if(mode==='cold'){
                         while(performance.now()-clock<ms){
                             await new Promise(requestAnimationFrame);
                             const job=factory.jobs.values().next().value;
-                            if(exteriorMs===null&&!job?.exteriorWork)exteriorMs=performance.now()-clock;
                             if(detailMs===null&&!job)detailMs=performance.now()-clock;
                         }
                     }
@@ -153,6 +186,24 @@ try {
                         require(list.length>0,'a collidable or cosmetic section was invisible at '+ms);
                         for(const m of list)for(const paint of [m.material].flat())
                             require(!shipPaint.has(paint)&&!retired.has(paint)&&paint.opacity>0,'wreck uses retired or invisible paint at '+ms);
+                    }
+                    if(ms===0&&livery&&mode!=='partial'){
+                        const keys=m=>Object.entries(gl.properties.get(m).uniforms??{}).filter(([k])=>/^(vr|ip|wf|cp)[A-Z]/.test(k));
+                        const paints=new Set(visible.flat().flatMap(mesh=>[mesh.material].flat()));
+                        for(const copy of paints){
+                            const key=copy.customProgramCacheKey(),suffix=':wreck-source-frame';
+                            if(!key.endsWith(suffix))continue;
+                            const uniforms=keys(copy);
+                            require([...shipPaint].some(src=>src.name===copy.name&&key===src.customProgramCacheKey()+suffix
+                                &&src.emissive.equals(copy.emissive)&&src.emissiveIntensity===copy.emissiveIntensity
+                                &&Object.keys(src).every(k=>!src[k]?.isTexture||src[k]===copy[k])
+                                &&keys(src).length===uniforms.length&&uniforms.every(([k,u])=>{
+                                    const v=gl.properties.get(src).uniforms?.[k]?.value;
+                                    return v===u.value||Boolean(v?.equals?.(u.value));
+                                })),'paint, atlas, emissive or projected uniform changed for '+copy.name);
+                            if(uniforms.length)checkedPaints++;
+                        }
+                        if(livery!=='original')require(checkedPaints>0,'missing projected paint uniforms');
                     }
                     if(ms>=300)require(retired.size>0,'source disposal did not execute');
                     if(mode==='partial')require(factory.jobs.size,'controlled job finished before inspection');
@@ -178,19 +229,21 @@ try {
                 gl.render(scene,camera);const final=gl.domElement.toDataURL();
                 for(const view of r.coverVisuals.values())view.dispose();
                 fx.dispose();factory.dispose();gl.dispose();gl.forceContextLoss();Math.random=originalRandom;
-                return {variant,mode,killMs,detailMs,exteriorMs,bodies:bodies.length,frames,protectedBuffers,sharedKillSections,imgs,final};
-            },{variant,mode});
-            const prefix=out+'/'+variant+'-'+mode;
+                return {variant,livery,mode,killMs,detailMs,checkedPaints,bodies:bodies.length,frames,protectedBuffers,sharedKillSections,imgs,final};
+            },{variant,livery,mode});
+            const prefix=out+'/'+name+'-'+mode;
             for(const [ms,png] of Object.entries(row.imgs))await writeFile(prefix+'-'+ms+'.png',Buffer.from(png.split(',')[1],'base64'));
             delete row.imgs;
             if(mode==='warm')await writeFile(prefix+'-prepared.png',Buffer.from(row.final.split(',')[1],'base64'));
-            if(mode==='cold'){
-                const {readFile}=await import('node:fs/promises');
-                assert.deepEqual(Buffer.from(row.final.split(',')[1],'base64'),await readFile(out+'/'+variant+'-warm-prepared.png'),variant+' fully prepared frame');
+            if(mode==='cold'||mode==='raw'||mode==='after-race'){
+                for(const ms of livery?[0,100,300,600]:[]){
+                    assert.ok((await readFile(prefix+'-'+ms+'.png')).equals(await readFile(out+'/'+name+'-warm-'+ms+'.png')),name+' cold vs warm at '+ms+' ms');
+                }
+                assert.ok(Buffer.from(row.final.split(',')[1],'base64').equals(await readFile(out+'/'+name+'-warm-prepared.png')),name+' fully prepared frame');
             }
             delete row.final;results.push(row);
             await writeFile(out+'/review.json',JSON.stringify(results,null,2));
-            console.log(variant,mode,Math.round(row.killMs)+' ms',row.bodies+' physical pieces',row.protectedBuffers+' partial buffer checks');
+            console.log(name,mode,Math.round(row.killMs)+' ms',row.bodies+' physical pieces',row.protectedBuffers+' partial buffer checks');
         }
     }
     assert.ok(results.some(row=>row.protectedBuffers>0),'covered a pending section between sub-part fills');

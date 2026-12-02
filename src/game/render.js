@@ -24,7 +24,7 @@ import {createCruiserTurret,createCruiserPdc,createCruiserEngineDamage,updateCru
 import { createShipExplosion, createHullDebris } from './explosionFx.js';
 import {derelictSurfaceObstacles,createDerelictVents,createDriveLeak} from './derelictFx.js';
 import {fractureBounds} from './wreckCover.js';
-import {ShipWreckFactory} from './shipWreckFx.js';
+import {ShipWreckFactory,prepareFighterWreckSurfaces} from './shipWreckFx.js';
 import { SHADER_WARMUP_TIMEOUT_MS, isAppleTouchDevice, skipHiddenWorldMatrices, markAttributeSpan, configureShaderDiagnostics, prepareSceneTextures, drawWarmupBuffers, finishSubmittedPrograms, compileScenePrograms, prepareLinkedPrograms, prepareRenderScene, freezeStaticTransforms, waitForRenderWork } from './renderWork.js';
 import { DRONE_PORTS } from './droneFlight.js';
 import {cockpitDamageStage} from './cockpitDamage.js';
@@ -3841,21 +3841,38 @@ export class SpaceRenderer {
                     this.disposeObject(model);
                     return null;
                 }
+                const wreckModels=[];
                 if(variant==='scrapper') {
                     this.glbShipPaintModels??=new Map();
                     for(const paint of ['concord','alliance','independents']) {
                         const alternate=await loadGlb(fleetPaintPath(variant,paint));
                         this.prepareGlbShip(alternate,config,variant);
+                        wreckModels.push(alternate);
                         this.glbShipPaintModels.set(`${variant}:${paint}`,alternate);
                     }
                 }
                 const ready = this.prepareGlbShip(model, config, variant);
                 // Keep the cheap, already prepared placeholder until the new
                 // hull's material variants are ready for its first visible draw.
-                const preparation = this.prepareNewTrafficModel(variant, ready);
+                const paintReady = Promise.resolve(this.prepareNewTrafficModel(variant, ready))
+                    .catch(error=>console.warn(`Traffic material preparation interrupted for ${variant}.`,error));
+                const scale=config.baseScale??1;
+                const bounds=fractureBounds(variant,npcShipScaleForVariant(variant)/scale);
+                const prepareCuts=()=>Promise.all([ready,...wreckModels].map(hull=>
+                    prepareFighterWreckSurfaces(hull,variant,bounds,scale,()=>this.disposed)));
+                const clients=[...(this.shipMeshes?.values()??[])].filter(mesh=>mesh.userData.variant===variant);
+                const raceOnly=clients.length>0&&clients.every(mesh=>mesh.presentationActor?.race);
+                if(raceOnly){
+                    // Timed racers never die. A later combat pilot shares this
+                    // download and starts the cut buffers on first demand.
+                    let pending;
+                    ready.prepareCombatWreck=()=>pending??=prepareCuts().catch(error=>
+                        console.warn(`Wreck preparation interrupted for ${variant}.`,error)
+                    ).finally(()=>{delete ready.prepareCombatWreck;});
+                }
+                const preparation=raceOnly?paintReady:Promise.all([paintReady,prepareCuts()]);
                 (this.pendingTrafficWarmups ??= new Set()).add(preparation);
                 try { await preparation; }
-                catch (error) { console.warn(`Traffic material preparation interrupted for ${variant}.`, error); }
                 finally { this.pendingTrafficWarmups.delete(preparation); }
                 if (this.disposed) { this.disposeObject(model); return null; }
                 this.glbShipModels.set(variant, ready);
@@ -3904,7 +3921,8 @@ export class SpaceRenderer {
         if (config.turretPaintVariant) this.ensureGlbShipModel(config.turretPaintVariant);
         const wrapper = new THREE.Group();
         const paint=resolveFleetPaint(variantOverride ?? shipVariantForEntity(entity),entity);
-        const group = (this.glbShipPaintModels?.get(`${variantOverride ?? shipVariantForEntity(entity)}:${paint.startsWith('independent-')?'independents':paint}`) ?? model).clone(true);
+        wrapper.wreckModel = this.glbShipPaintModels?.get(`${variantOverride ?? shipVariantForEntity(entity)}:${paint.startsWith('independent-')?'independents':paint}`) ?? model;
+        const group = wrapper.wreckModel.clone(true);
         wrapper.add(group);
         const variant = variantOverride ?? shipVariantForEntity(entity);
         const ports = this.createDronePorts(equipmentHullId(variant));
@@ -4021,6 +4039,7 @@ export class SpaceRenderer {
     }
     // Replace a voxel placeholder with the real hull once its GLB resolves.
     swapShipMesh(entity, voxelMesh, model, variant) {
+        if(!entity.race&&model.prepareCombatWreck){model.prepareCombatWreck();return;}
         const resolvedVariant = variant ?? shipVariantForEntity(entity);
         const glbMesh = this.createGlbShipMesh(entity, model, GLB_SHIP_CONFIG[resolvedVariant], resolvedVariant);
         glbMesh.position.copy(voxelMesh.position);
@@ -4156,7 +4175,7 @@ export class SpaceRenderer {
             }
             if (!mesh) {
                 const ready = this.glbShipModels.get(variant);
-                if (ready) {
+                if (ready && (entity.race || !ready.prepareCombatWreck)) {
                     mesh = this.createGlbShipMesh(entity, ready, GLB_SHIP_CONFIG[variant], variant);
                 }
                 else {
