@@ -48,7 +48,7 @@ const sites=await page.evaluate(async name=>{
 },process.env.WAVE??(pilot==='bomber'?'The line':undefined));
 const results=[];
 for(const [site,wave] of (process.env.SITES?sites.filter(([s])=>process.env.SITES.split(',').includes(s)):sites)){
- const result=await page.evaluate(async({wave,seconds,pilot,traceContacts})=>{
+ const result=await page.evaluate(async({wave,seconds,pilot,traceContacts,seed})=>{
   const r=__VOID_PRIVATEER__.getRuntime();cancelAnimationFrame(r.frameId);
   r.clearTransientSpace();r.ships=r.ships.filter(s=>s.arenaRunWingman);const run=r.save.arenaRun;run.wave=wave;run.phase='prepare';run.decisions[wave]=true;run.hullChosen=true;run.rewardChosen=true;run.wingmen=[];
   const bomber=pilot==='bomber';
@@ -161,6 +161,10 @@ for(const [site,wave] of (process.env.SITES?sites.filter(([s])=>process.env.SITE
    if(ship===frigate&&owner==='player'&&position&&weapon?.id==='torpedo')torpedoHits++;
    return damageShip.call(this,ship,amount,owner,position,weapon,...rest);
   };
+  // Real weather and flak use Math.random. Give their fixed steps a
+  // repeatable stream independent of the browser's startup and rendering.
+  const {seededRandom}=await import('/src/game/random.js');
+  const stepRandom=seededRandom(seed+wave*997), originalRandom=Math.random;
   for(let i=0;i<seconds*60;i++){
    step=i;
    const actions={};
@@ -182,7 +186,10 @@ for(const [site,wave] of (process.env.SITES?sites.filter(([s])=>process.env.SITE
     }
    }
    p.hull=stats.hull;p.shield=stats.shield;steps++;
-   const s0=performance.now();r.updateSimulation(1/60,actions);simMs+=performance.now()-s0;
+   Math.random=stepRandom;
+   try {
+    const s0=performance.now();r.updateSimulation(1/60,actions);simMs+=performance.now()-s0;
+   } finally { Math.random=originalRandom; }
    const alive=r.ships.filter(ship=>ship.arenaRunEnemy&&ship.hull>0);
    if(bomber){
     if(!frigate){frigate=alive.find(s=>s.capitalClass==='frigate');if(frigate)spawnTime=r.save.world.time;}
@@ -223,7 +230,7 @@ for(const [site,wave] of (process.env.SITES?sites.filter(([s])=>process.env.SITE
   const ships=[...per.values()].map(m=>{const min=m.steps/3600;return {range:m.range,mergesPerMin:m.merges/Math.max(min,1e-6),fromRange:m.entered==null||m.firstShot==null?null:Math.max(0,m.firstShot-m.entered),hull:m.hull,tier:m.tier,firstShot:m.firstShot==null?null:+m.firstShot.toFixed(1),spm:+(m.shots/Math.max(min,1e-6)).toFixed(1),lofr:+(m.lofr/Math.max(1,m.samples)).toFixed(2),stuck:+(m.stuck/Math.max(1,m.steps)).toFixed(2),limited:+(m.limited/Math.max(1,m.steps)).toFixed(2),search:+(m.search/Math.max(1,m.steps)).toFixed(2),bumps:+(m.bumps/Math.max(min,1e-6)).toFixed(1),meanDist:Math.round(m.dist/Math.max(1,m.samples))};});
   const boss=bomber?{frigateTTK,torpedoHits,remainingHull:frigate?.hull,torpedoesFired:6-p.missiles,escortSteps,progressSteps,lockedSteps}:undefined;
   return {ships,tactics,attempts,contacts,boss,fighterMinutes:enemySteps/3600,maxDry,hiddenSeconds,maxHidden:+maxHidden.toFixed(1),hitsPerMin:+(hits/(steps/3600)).toFixed(1),msPerStep:+(simMs/steps).toFixed(2)};
- },{wave,seconds:SECONDS,pilot,traceContacts:process.env.TRACE_CONTACTS==='1'});
+ },{wave,seconds:SECONDS,pilot,seed,traceContacts:process.env.TRACE_CONTACTS==='1'});
  const avg=k=>{const v=result.ships.map(s=>s[k]).filter(x=>x!=null);return v.length?+(v.reduce((x,y)=>x+y,0)/v.length).toFixed(2):null;};
  const summary={site,wave,boss:result.boss,tactics:result.tactics,fighterMinutes:result.fighterMinutes,maxDry:result.maxDry,hiddenSeconds:result.hiddenSeconds,mergesPerMin:avg('mergesPerMin'),fromRange:avg('fromRange'),firstShot:avg('firstShot'),spm:avg('spm'),hitsPerMin:result.hitsPerMin,lofr:avg('lofr'),stuck:avg('stuck'),limited:avg('limited'),search:avg('search'),bumps:avg('bumps'),meanDist:avg('meanDist'),neverFired:result.ships.filter(s=>s.firstShot==null).length,maxHidden:result.maxHidden,msPerStep:result.msPerStep};
  results.push({...summary,ships:result.ships,attempts:result.attempts,...(process.env.TRACE_CONTACTS==='1'?{contacts:result.contacts}:{})});console.log(JSON.stringify(summary));

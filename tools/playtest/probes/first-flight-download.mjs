@@ -56,14 +56,23 @@ const server = createServer(async (req,res) => {
             if (req.headers['if-none-match'] === file.headers.etag) {
                 res.writeHead(304,{etag:file.headers.etag});res.end();return;
             }
-            res.writeHead(200,file.headers);
+            let data=file.data, headers=file.headers, status=200;
+            const requested=/^bytes=(\d+)-(\d*)$/.exec(req.headers.range ?? '');
+            if (requested && !process.env.VR_NO_RANGES && pathname.endsWith('.glb.gz') &&
+                (!req.headers['if-range'] || req.headers['if-range']===file.headers.etag)) {
+                const start=Number(requested[1]), end=requested[2]?Math.min(+requested[2],data.length-1):data.length-1;
+                if (start>end) {res.writeHead(416);res.end();return;}
+                headers={...headers,'content-range':`bytes ${start}-${end}/${data.length}`,'content-length':end-start+1};
+                data=data.subarray(start,end+1);status=206;
+            }
+            res.writeHead(status,headers);
             const entry = {pathname,bytes:0};
             transfers.push(entry);
-            pending.push({res,data:file.data,entry});
+            pending.push({res,data,entry});
         },rate>=9?40:150);
     } catch { res.writeHead(404);res.end(); }
 });
-await new Promise(done=>server.listen(0,'127.0.0.1',done));
+await new Promise(done=>server.listen(Number(process.env.VR_HTTP_PORT ?? 0),'127.0.0.1',done));
 const chrome = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const browser = await chromium.launch({executablePath:existsSync(chrome)?chrome:undefined,
     args:['--mute-audio','--no-sandbox','--disable-gpu-sandbox','--use-angle='+(process.env.VR_ANGLE??'swiftshader')]});
@@ -110,6 +119,7 @@ try {
         const began=Date.now(),bytes=total,offset=transfers.length;
         await page.goto(url,{waitUntil:'domcontentloaded',timeout:180000});
         await page.waitForFunction(()=>window.__VOID_PRIVATEER__?.newGame);
+        const titleMs=Date.now()-began;
         let failures=0;
         const onConsole=message=>{if(message.text().startsWith('Session startup failed.')) failures++;};
         page.on('console',onConsole);
@@ -141,12 +151,15 @@ try {
         const requests=transfers.slice(offset).map(entry=>({...entry}));
         // A cold page can leave a large cache write running across navigation.
         // Separate that traffic from requests made by the returning page.
-        report[phase]={ms:elapsed,bytes:total-bytes,requestBytes:requests.reduce((sum,r)=>sum+r.bytes,0),
+        report[phase]={titleMs,ms:elapsed,bytes:total-bytes,requestBytes:requests.reduce((sum,r)=>sum+r.bytes,0),
             failures,...await memory()};
         console.log(phase,report[phase]);
         await writeFile(join(out,phase+'-requests.json'),JSON.stringify(requests,null,2));
         await writeFile(join(out,'report.json'),JSON.stringify(report,null,2));
-        if(phase==='cold')assert.ok(report.cold.bytes<=budget,'Cold first flight exceeds '+budget+' body bytes');
+        if (phase === 'cold') {
+            assert.ok(requests.some(entry => entry.pathname === '/sw.js'), 'Cold flight must include service worker installation');
+            assert.ok(report.cold.bytes <= budget, 'Cold first flight exceeds '+budget+' body bytes');
+        }
         if (process.env.FULL_REPORT && phase==='cold') {
             await page.waitForFunction(()=>navigator.serviceWorker.controller);
             await page.evaluate(async()=>{
@@ -169,5 +182,9 @@ try {
         await writeFile(join(out,'report.json'),JSON.stringify(report,null,2));
     }
 } finally {
-    clearInterval(interval);await browser.close();server.closeAllConnections();server.close();
+    clearInterval(interval);
+    // End throttled responses before asking Chrome to close its worker.
+    server.closeAllConnections();
+    server.close();
+    await browser.close();
 }

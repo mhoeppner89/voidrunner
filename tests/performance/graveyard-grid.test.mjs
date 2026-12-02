@@ -33,6 +33,12 @@ test('drifting graveyard pieces retain the same collision buckets as a full rebu
     s.ensureObstacleGrid();
     assert.deepEqual(buckets(s.obstacleGrid), updatedCenters);
     assert.deepEqual(buckets(s.obstacleSegmentGrid), updatedSegments);
+    // On the next refresh a drifting piece can move past every former cell.
+    s.graveyard[2].position[0] = 2200;
+    s.save.world.time += .5;
+    const contacts = [];
+    s.forEachObstacleAlongSegment({x:2200,y:0,z:-50}, {x:2200,y:0,z:50}, o => contacts.push(o.id));
+    assert.deepEqual(contacts, ['piece2']);
     node.salvageImpactLocal = [0,1,0];
     node.salvageDamaged = true;
     s.obstacleGridBuiltAt = -Infinity;

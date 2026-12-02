@@ -1,6 +1,7 @@
 // Fixed-step wreck bodies use the same flight-space cuts as the detailed hull.
 import * as T from 'three';
 import {SHIP_COLLIDERS} from './shipCollision.js';
+import {prepareSurfaceMeshIndex} from './surfaceMeshCandidates.js';
 import {fractureLeaves} from './shipWreckFx.js';
 import {seededRandom} from './random.js';
 import {hullVsAsteroid,hullVsBox,hullVsSphere} from './hullCollision.js';
@@ -20,31 +21,66 @@ export function fractureBounds(variant,scale){
     return new T.Box3(new T.Vector3(...p.min).multiplyScalar(scale),new T.Vector3(...p.max).multiplyScalar(scale));
 }
 
-export function sectionProfiles(variant,collisionVariant,scale){
-    const key=collisionVariant+':'+scale;
-    if(profiles.has(key))return profiles.get(key);
+function* buildSections(variant,collisionVariant,scale,key,warm=false){
     const hull=SHIP_COLLIDERS[collisionVariant],bounds=fractureBounds(variant,scale);
     const vertices=[],tris=[],v=hull.meshVerts,idx=hull.meshIndices;
     const n=[0,1,0],uv=[0,0],c=[1,1,1];
-    for(let i=0;i<v.length;i+=3)vertices.push({p:[v[i]*scale,v[i+1]*scale,v[i+2]*scale],n,uv,c});
-    for(let i=0;i<idx.length;i+=3)tris.push({v:[vertices[idx[i]],vertices[idx[i+1]],vertices[idx[i+2]]],mat:0});
-    const job=fractureLeaves(tris,bounds,variant);
-    let result;do{result=job.next();}while(!result.done);
-    const shapes=result.value.map(({tris,key})=>{
+    for(let i=0;i<v.length;i+=3){
+        vertices.push({p:[v[i]*scale,v[i+1]*scale,v[i+2]*scale],n,uv,c});
+        if(i%1536===1533)yield;
+    }
+    for(let i=0;i<idx.length;i+=3){
+        tris.push({v:[vertices[idx[i]],vertices[idx[i+1]],vertices[idx[i+2]]],mat:0});
+        if(i%1536===1533)yield;
+    }
+    const leaves=yield* fractureLeaves(tris,bounds,variant);
+    const shapes=[];
+    for(const {tris,key} of leaves){
         const box=new T.Box3(),unique=new Map(),coords=[],indices=[];
-        for(const face of tris)for(const vertex of face.v){
-            let i=unique.get(vertex.p);
-            if(i===undefined){i=coords.length/3;unique.set(vertex.p,i);coords.push(...vertex.p);box.expandByPoint(axis.fromArray(vertex.p));}
-            indices.push(i);
+        let faces=0;
+        for(const face of tris){
+            for(const vertex of face.v){
+                let i=unique.get(vertex.p);
+                if(i===undefined){i=coords.length/3;unique.set(vertex.p,i);coords.push(...vertex.p);box.expandByPoint(axis.fromArray(vertex.p));}
+                indices.push(i);
+            }
+            if(++faces%512===0)yield;
         }
         const origin=box.getCenter(new T.Vector3()),half=box.getSize(new T.Vector3()).multiplyScalar(.5);
         for(let i=0;i<coords.length;i+=3){coords[i]-=origin.x;coords[i+1]-=origin.y;coords[i+2]-=origin.z;}
-        return {key,origin,half:half.toArray(),radius:half.length(),volume:8*half.x*half.y*half.z,
-            meshVerts:new Float32Array(coords),meshIndices:new Uint32Array(indices)};
-    }).sort((a,b)=>b.volume-a.volume);
+        shapes.push({key,origin,half:half.toArray(),radius:half.length(),volume:8*half.x*half.y*half.z,
+            meshVerts:new Float32Array(coords),meshIndices:new Uint32Array(indices)});
+        yield;
+    }
+    shapes.sort((a,b)=>b.volume-a.volume);
+    if(warm)for(let i=0;i<Math.min(PER_SHIP,shapes.length)&&shapes[i].volume>=MIN_VOLUME;i++){
+        if(!(yield))break; // A synchronous death finishes only the shapes.
+        prepareSurfaceMeshIndex(shapes[i].meshVerts,shapes[i].meshIndices);
+    }
     if(profiles.size>=40)profiles.delete(profiles.keys().next().value);
     profiles.set(key,shapes);
     return shapes;
+}
+// A live capital usually has hundreds of steps before breakup. Advance one
+// batch per step. An early death can finish its own partially prepared shape.
+export function queueCapitalSections(session,ship,variant,scale){
+    const collision=ship.collisionVariant??variant,key=collision+':'+scale;
+    if(profiles.has(key)||!SHIP_COLLIDERS[collision])return;
+    const queue=session.sectionJobs??=[];
+    if(!queue.some(job=>job.key===key))queue.push({key,work:buildSections(variant,collision,scale,key,true)});
+}
+export function advanceCapitalSections(session){
+    const job=session.sectionJobs[0];
+    if(profiles.has(job.key)||job.work.next(true).done)session.sectionJobs.shift();
+}
+export function sectionProfiles(variant,collisionVariant,scale,queue){
+    const key=collisionVariant+':'+scale;
+    if(profiles.has(key))return profiles.get(key);
+    const i=queue?.findIndex(job=>job.key===key)??-1;
+    const work=i<0?buildSections(variant,collisionVariant,scale,key):queue.splice(i,1)[0].work;
+    let result;
+    do{result=work.next();}while(!result.done);
+    return result.value;
 }
 function syncBox(body){
     const q=body.rotation,b=body.box,p=body.position;
@@ -58,7 +94,7 @@ function retire(session,index){
 }
 export function spawnCover(session,ship,variant,scale){
     if(!SHIP_COLLIDERS[variant])return [];
-    const shapes=sectionProfiles(variant,ship.collisionVariant??variant,scale);
+    const shapes=sectionProfiles(variant,ship.collisionVariant??variant,scale,session.sectionJobs);
     const limit=PER_SHIP;
     const active=session.coverSections??=[],added=[];
     const player=new T.Vector3(...session.save.player.position),q=new T.Quaternion(...ship.rotation);

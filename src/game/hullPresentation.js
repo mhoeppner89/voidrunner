@@ -6,6 +6,16 @@ import {dustClearanceSquared} from './locations/veil.js';
 
 const paintDefaults = new WeakMap();
 
+// A wreck owns its material. Coverage on the living hull is transient.
+export function restoreAuthoredCoverage(copy, source) {
+    const defaults=paintDefaults.get(source);
+    if(defaults){
+        copy.opacity=defaults.opacity;
+        copy.alphaHash=defaults.hash;
+        copy.transparent=defaults.transparent;
+    }
+}
+
 export function approachCoverage(value, target, step) {
     return value < target ? Math.min(target, value + step) : Math.max(target, value - step);
 }
@@ -56,7 +66,7 @@ export function setCoverage(root, value) {
         for (const material of materials) {
             let entry = paintDefaults.get(material);
             if (!entry) {
-                entry = {material, opacity:material.opacity, hash:material.alphaHash,
+                entry = {material, opacity:material.opacity, hash:material.alphaHash, transparent:material.transparent,
                     output:material.uniforms?.uOutput?.value, intensity:material.uniforms?.uIntensity?.value};
                 paintDefaults.set(material,entry);
             }

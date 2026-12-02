@@ -5,6 +5,7 @@ import {iceBodyGeometry} from './paleIceGeometry.js';
 import {iceSurfaceTexture,iceSurfaceVertex,iceSurfaceFragment} from './paleIcePaint.js';
 import {paleRingMist} from './paleRingMist.js';
 import {seededRandom} from './random.js';
+import {markAttributeSpan} from './renderWork.js';
 
 // Optical-depth slices give translucent material an actual depth test against
 // hulls, weapons and Cantle on both flight depth paths. Their combined optical
@@ -98,7 +99,7 @@ export function createPaleRing(host, field, sunPosition, touchDevice) {
     const haze=new THREE.Mesh(geo,material);haze.renderOrder=-2;root.add(haze);
 
     // Recycle a tile in the orbital plane on the GPU. Fade out at the tile
-    // boundary before wrapping. Instance matrices never change after upload.
+    // boundary before wrapping. The CPU selects visible seeds in their original order.
     const wrap=`uniform vec3 eye; uniform float clock;
         vec2 tile(vec2 seed,float span){
             vec2 tangent=vec2(-eye.z,eye.x)/max(1.,length(eye.xz));
@@ -120,12 +121,16 @@ export function createPaleRing(host, field, sunPosition, touchDevice) {
                 gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
             }`,fragmentShader:iceSurfaceFragment});
     ice.map=uniforms.minerals.value;
-    const part=new THREE.Object3D();
+    const part=new THREE.Object3D(), sphere=new THREE.Sphere();
+    const hostCentre=new THREE.Vector3(...host.position);
     function debris(variant,detail,count,minimum,span,tileSpan){
         const geometry=iceBodyGeometry(variant,detail);
         geometry.setAttribute('tileSpan',new THREE.BufferAttribute(
             new Float32Array(geometry.attributes.position.count).fill(tileSpan),1));
         const mesh=new THREE.InstancedMesh(geometry,ice,count);
+        const radii=new Float32Array(count);
+        geometry.computeBoundingSphere();
+        const radius=geometry.boundingSphere.radius+geometry.boundingSphere.center.length();
         for(let i=0;i<count;i++){
             part.position.set(rng()*3600,(rng()-rng())*220,rng()*3600);
             const size=minimum+span*rng()**2;
@@ -135,8 +140,43 @@ export function createPaleRing(host, field, sunPosition, touchDevice) {
                 size*(shape===1?.26:.59+rng()*.48),size*(.78+rng()*.48));
             part.rotation.set(rng()*6,rng()*6,rng()*6);
             part.updateMatrix();mesh.setMatrixAt(i,part.matrix);
+            radii[i]=radius*Math.max(part.scale.x,part.scale.y,part.scale.z)+2;
         }
-        mesh.frustumCulled=false;root.add(mesh);return mesh;
+        const seeds=mesh.instanceMatrix.array.slice();
+        const slots=new Int32Array(count);
+        for(let i=0;i<count;i++)slots[i]=i;
+        mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        // Keep the shader's original coordinates and transforms. Submit the
+        // immutable seeds whose wrapped body can actually intersect the view.
+        function select(limit,frustum,eye,driftX,driftZ){
+            let used=0,firstChanged=count,lastChanged=0;
+            const half=tileSpan*.5, far=tileSpan*.49+2;
+            for(let i=0;i<limit;i++){
+                const m=i*16;
+                if(frustum){
+                    const dx=seeds[m+12]*(tileSpan/3600)+driftX-eye.x;
+                    const dz=seeds[m+14]*(tileSpan/3600)+driftZ-eye.z;
+                    const x=dx-tileSpan*Math.floor((dx+half)/tileSpan);
+                    const z=dz-tileSpan*Math.floor((dz+half)/tileSpan);
+                    const dy=seeds[m+13]-eye.y;
+                    // At the wrapping seam the shader has already shrunk every
+                    // triangle to a point. The margin covers GPU float rounding.
+                    if(x*x+dy*dy+z*z>far*far)continue;
+                    sphere.center.set(eye.x+x,seeds[m+13],eye.z+z).add(hostCentre);
+                    sphere.radius=radii[i];
+                    if(!frustum.intersectsSphere(sphere))continue;
+                }
+                if(slots[used]!==i){
+                    slots[used]=i;
+                    for(let k=0;k<16;k++)mesh.instanceMatrix.array[used*16+k]=seeds[m+k];
+                    firstChanged=Math.min(firstChanged,used);lastChanged=used+1;
+                }
+                used++;
+            }
+            mesh.count=used;
+            if(lastChanged>firstChanged)markAttributeSpan(mesh.instanceMatrix,firstChanged*16,lastChanged*16);
+        }
+        mesh.frustumCulled=false;root.add(mesh);return {mesh,select};
     }
     const chips=debris(2,0,touchDevice?255:1050,.24,2.4,1160);
     const chunks=debris(4,1,touchDevice?65:250,2.4,6.8,2680);
@@ -169,15 +209,19 @@ export function createPaleRing(host, field, sunPosition, touchDevice) {
                 gl_FragColor=vec4(.76,.89,1.,alpha*(1.-smoothstep(.12,.5,length(gl_PointCoord-.5))));}`}));
     frost.frustumCulled=false;root.add(frost);
     root.traverse(mesh=>{mesh.raycast=()=>{};});
-    const center=new THREE.Vector3(...host.position);
-    root.userData.update=(camera,time,quality,adaptiveScale)=>{
+
+    root.userData.update=(camera,time,quality,adaptiveScale,frustum)=>{
         const low=quality==='low', economical=touchDevice || quality==='auto' && adaptiveScale<.85;
-        const eye=uniforms.eye.value.copy(camera).sub(center), radius=Math.hypot(eye.x,eye.z);
+        const eye=uniforms.eye.value.copy(camera).sub(hostCentre), radius=Math.hypot(eye.x,eye.z);
         uniforms.clock.value=time;
-        chunks.visible=Math.abs(eye.y)<2010 && radius>inner-1800 && radius<outer+1800;
-        chips.visible=chunks.visible;
-        chips.count=touchDevice?(low?135:255):(low?260:economical?440:1050);
-        chunks.count=touchDevice?(low?35:65):(low?65:economical?110:250);
+        chunks.mesh.visible=Math.abs(eye.y)<2010 && radius>inner-1800 && radius<outer+1800;
+        chips.mesh.visible=chunks.mesh.visible;
+        if(chunks.mesh.visible){
+            const drift=(time%65536)*.9/Math.max(1,radius);
+            const dx=-eye.z*drift,dz=eye.x*drift;
+            chips.select(touchDevice?(low?135:255):(low?260:economical?440:1050),frustum,eye,dx,dz);
+            chunks.select(touchDevice?(low?35:65):(low?65:economical?110:250),frustum,eye,dx,dz);
+        }
         // Mist fills the nearby volume. The distant sheet reappears as soon
         // as a climb gives the pilot a view of its broad face.
         const altitude=THREE.MathUtils.smoothstep(Math.abs(eye.y),470,3400);
@@ -187,7 +231,7 @@ export function createPaleRing(host, field, sunPosition, touchDevice) {
         haze.visible=nearMix<.999 || Math.abs(eye.y)>45;
         mist.visible=nearMix>.001;
         mist.position.copy(eye);
-        fragments.visible=chunks.visible && eye.distanceToSquared(fragments.boundingSphere.center)<3600*3600;
+        fragments.visible=chunks.mesh.visible && eye.distanceToSquared(fragments.boundingSphere.center)<3600*3600;
         const layers=low?2:economical?3:5;
         // Inside the mist, the broad dust bands need only one distant
         // sample on economical settings. Separate their heights gradually

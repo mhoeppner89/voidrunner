@@ -104,6 +104,19 @@ test('paused and hidden flight does no continuous rendering, redraws once on res
     s.save.player.dockedAt='helix';const dockDraws=s.draws.length;
     s.updateFrame(60100);assert.equal(s.draws.length,dockDraws);
 });
+test('distant hull prefetch starts after two flight draws on launch and relaunch',()=>{
+    const s=frameSession(),allowed=[];
+    s.renderer.syncShips=(ships,alpha,time,dt,weather,prefetch)=>allowed.push(prefetch);
+    let now=0;
+    for(let launch=0;launch<2;launch++){
+        s.save.player.dockedAt=undefined;
+        for(let callback=0;callback<12;callback++)s.updateFrame(now+=1000/120);
+        assert.deepEqual(allowed.splice(0),[false,false,true]);
+        s.save.player.dockedAt='helix';
+        s.updateFrame(now+=50);
+        assert.deepEqual(allowed,[]);
+    }
+});
 test('flight preparation does not run combat or submit flight frames under the loading screen',()=>{
     const s=frameSession();s.flightPrepared=false;let handled=0;
     s.handleActions=()=>handled++;

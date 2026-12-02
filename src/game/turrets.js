@@ -106,7 +106,9 @@ export function updateAutomaticTurrets(session,actor,ownerId,dt,pilotControl) {
         const mount=layouts[index];
         const item=OUTFIT_ITEMS[items[index]];if(!item || actor.capitalMountHull?.[index]<=0)continue;
         const pdc=item.turretKind==='pdc';
-        const interceptWeapon=modifiedWeapon(PDC_TURRET,item),pdcWeapon=modifiedWeapon(frigate?FRIGATE_PDC_TURRET:PDC_TURRET,item),laser=modifiedWeapon(TRACKING_LASER,item);
+        const interceptWeapon=pdc?modifiedWeapon(PDC_TURRET,item):undefined;
+        const pdcWeapon=pdc&&frigate?modifiedWeapon(FRIGATE_PDC_TURRET,item):interceptWeapon;
+        const laser=pdc?undefined:modifiedWeapon(TRACKING_LASER,item);
         const state=actor.turretRuntime[index]??= {position:new THREE.Vector3(),normal:new THREE.Vector3(),direction:new THREE.Vector3(),goal:new THREE.Vector3(),scratch:new THREE.Vector3(),desired:new THREE.Vector3(),q:new THREE.Quaternion(),turn:new THREE.Quaternion(),inverse:new THREE.Quaternion(),local:new THREE.Vector3(),fireAt:0};
         if(state.itemId!==item.id){state.itemId=item.id;state.burstRemaining=0;state.interceptAt=0;}
         state.clearance=hullId==='concord-frigate'?FRIGATE_CLEARANCE[index]:(FLEET_TURRET_CLEARANCE[hullId]??TURRET_CLEARANCE[hullId])?.[index];

@@ -43,17 +43,21 @@ export function shipPaintFrames(model,hull) {
     for(const[n,m]of relative)frames.set(n,new THREE.Matrix4().multiplyMatrices(axes,norm).multiply(m));
     return frames;
 }
-const PATTERNS = {
-    concord: `float mainZone=max(outboard,engineZone); float accentZone=band(z,-0.25,0.026)*step(0.24,abs(x));
-        accentZone=max(accentZone,band(abs(x),0.19,0.017)*step(-0.42,z));`,
-    'alliance': `float mainZone=max(noseZone,outboard*step(z,0.35));
+const factionMask = `
+    float mainZone, accentZone;
+    if(vrPaintPattern == 1) {
+        mainZone=max(noseZone,outboard*step(z,0.35));
         mainZone=max(mainZone,engineZone*step(0.08,x));
-        float accentZone=band(z+abs(x)*0.46,0.27,0.038)*step(-0.15,z);
-        accentZone=max(accentZone,band(x,-0.25,0.045)*step(z,-0.25));`,
-    'pirates': `float mainZone=max(noseZone,engineZone);mainZone=max(mainZone,outboard*step(z,0.25));
+        accentZone=band(z+abs(x)*0.46,0.27,0.038)*step(-0.15,z);
+        accentZone=max(accentZone,band(x,-0.25,0.045)*step(z,-0.25));
+    } else if(vrPaintPattern == 2) {
+        mainZone=max(noseZone,engineZone);mainZone=max(mainZone,outboard*step(z,0.25));
         float slash=z+abs(x)*0.8;
-        float accentZone=max(band(slash,0.05,0.055),band(slash,-0.16,0.035))*step(0.15,abs(x));`,
-};
+        accentZone=max(band(slash,0.05,0.055),band(slash,-0.16,0.035))*step(0.15,abs(x));
+    } else {
+        mainZone=max(outboard,engineZone);accentZone=band(z,-0.25,0.026)*step(0.24,abs(x));
+        accentZone=max(accentZone,band(abs(x),0.19,0.017)*step(-0.42,z));
+    }`;
 export function paintShipMaterial(material, faction, frame=new THREE.Matrix4(), hull='wayfarer') {
     const hullId=hullName(hull);
     if(FLEET_PAINTS[hullId]?.native===faction)return false;
@@ -70,6 +74,8 @@ export function paintShipMaterial(material, faction, frame=new THREE.Matrix4(), 
     const layout=HULL_LAYOUTS[hullId]??HULL_LAYOUTS.wayfarer;
     material.userData.livery=faction;
     material.onBeforeCompile=shader=>{
+        shader.uniforms.vrPaintPattern={value:faction==='alliance'?1:faction==='pirates'?2:0};
+        shader.uniforms.vrFrigateDetail={value:detailedFrigateRed};
         shader.uniforms.vrPaintMain={value:new THREE.Color(scheme.main)};
         shader.uniforms.vrPaintAccent={value:new THREE.Color(scheme.accent)};
         shader.uniforms.vrPaintNeutral={value:new THREE.Color(scheme.neutral)};
@@ -77,7 +83,7 @@ export function paintShipMaterial(material, faction, frame=new THREE.Matrix4(), 
         shader.uniforms.vrPaintLayout={value:new THREE.Vector3(...layout)};
         shader.vertexShader='uniform mat4 vrPaintFrame; varying vec3 vrPaintPosition; varying vec3 vrPaintNormal;\n'+shader.vertexShader;
         shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvrPaintPosition=(vrPaintFrame*vec4(position,1.0)).xyz; vrPaintNormal=normalize(mat3(vrPaintFrame)*normal);');
-        shader.fragmentShader=`uniform vec3 vrPaintMain;
+        shader.fragmentShader=`uniform int vrPaintPattern;uniform bool vrFrigateDetail;uniform vec3 vrPaintMain;
             uniform vec3 vrPaintAccent;uniform vec3 vrPaintNeutral;uniform vec3 vrPaintLayout;
             varying vec3 vrPaintPosition;varying vec3 vrPaintNormal;
             float band(float value,float center,float width){float aa=max(fwidth(value),0.001);return 1.0-smoothstep(width-aa,width+aa,abs(value-center));}
@@ -90,7 +96,7 @@ export function paintShipMaterial(material, faction, frame=new THREE.Matrix4(), 
             float noseZone=smoothstep(vrPaintLayout.x-aa,vrPaintLayout.x+aa,z);
             float engineZone=1.0-smoothstep(vrPaintLayout.z-aa,vrPaintLayout.z+aa,z);
             float outboard=smoothstep(vrPaintLayout.y-aa,vrPaintLayout.y+aa,abs(x));
-            ${PATTERNS[faction==='neutral'?'concord':faction]}
+            ${factionMask}
             vec3 schemePaint=mix(vrPaintNeutral,vrPaintMain,mainZone);
             schemePaint=mix(schemePaint,vrPaintAccent,accentZone);
             // Leave dark machinery and grooves exposed. Compress broad old color values
@@ -99,14 +105,14 @@ export function paintShipMaterial(material, faction, frame=new THREE.Matrix4(), 
             float paintLo=min(originalPaint.r,min(originalPaint.g,originalPaint.b));
             float chroma=(paintHi-paintLo)/max(paintHi,0.001);
             float coating=max(smoothstep(0.004,0.055,paintLum),smoothstep(0.2,0.5,chroma)*smoothstep(0.0005,0.004,paintLum));
-            ${detailedFrigateRed?'float detail=clamp(0.58+(paintLum-0.5)*1.65,0.12,1.25);':'float detail=0.32+0.68*pow(clamp(paintLum*1.7,0.0,1.0),0.45);'}
+            float detail=vrFrigateDetail?clamp(0.58+(paintLum-0.5)*1.65,0.12,1.25):0.32+0.68*pow(clamp(paintLum*1.7,0.0,1.0),0.45);
             vec3 finish=schemePaint*detail;
             diffuseColor.rgb=mix(vec3(paintLum),finish,coating*0.97);
             float exhaustFace=(1.0-smoothstep(-0.7,-0.58,z))*smoothstep(0.55,0.8,-normalize(vrPaintNormal).z);
             diffuseColor.rgb=mix(diffuseColor.rgb,originalPaint,exhaustFace);
         `);
     };
-    material.customProgramCacheKey=()=>`voidrunner-layout-v2-${faction}${detailedFrigateRed?'-frigate-atlas-detail':''}`;
+    material.customProgramCacheKey=()=> 'voidrunner-faction-layout-v3';
     material.needsUpdate=true;
     return true;
 }

@@ -96,6 +96,16 @@ test('inside-envelope exclusion and nearest-hit/any-hit semantics remain separat
     const a = { x: 0, y: 0, z: 10 }, b = { x: 0, y: 0, z: -10 };
     assert.equal(segmentMeshHit(a, b, o), .25);
     assert.equal(segmentMeshHit(a, b, o, true), .75, 'boolean caller may stop on an earlier authored triangle');
+
+    // The packed spatial order starts with the more negative Z faces. Both
+    // queries still return their respective authored results after a rebuild.
+    o.shape = 'wreck-mesh'; o.surfaceOnly = true;
+    assert.equal(segmentMeshHit(a, b, o), .25);
+    assert.equal(segmentMeshHit(a, b, o, true), .75);
+    for (let i=2; i<o.meshVerts.length; i+=3) o.meshVerts[i] += 2.5;
+    invalidateMeshQueryCache(o.meshVerts);
+    assert.equal(segmentMeshHit(a, b, o), .125);
+    assert.equal(segmentMeshHit(a, b, o, true), .625);
 });
 
 function gridSession(obstacles) {
@@ -150,6 +160,20 @@ test('boolean LOS stops early; projectiles retain nearest obstacle and ignored I
     assert.equal(visits, 2);
 });
 
+test('long departures keep the outermost obstacle and skip cells beyond the field', () => {
+    const s = gridSession([{id:'edge', x:0, y:0, z:80, radius:20}]);
+    s.ensureObstacleGrid();
+    let cells = 0;
+    const key = s.cellKey;
+    s.cellKey = (x,y,z) => { cells++; return key(x,y,z); };
+    for (const sign of [-1,1]) {
+        const ids = [];
+        s.forEachObstacleAlongSegment({x:0,y:0,z:100}, {x:0,y:0,z:sign*100000}, o => ids.push(o.id));
+        assert.deepEqual(ids, ['edge']);
+    }
+    assert.ok(cells < 25, String(cells));
+});
+
 test('grid rebuild cadence and instance switches rebuild the sparse index together', () => {
     const nodes = [{ id: 'a', x: 0, y: 0, z: 0, radius: 1 }], s = gridSession(nodes);
     s.ensureObstacleGrid(); const old = s.obstacleBoxIndex;
@@ -176,4 +200,19 @@ test('radar traces terrain only when occlusion could change a contact', async ()
     assert.equal(rays, 1);
     assert.ok(contacts.some(contact => contact.type === 'neutral' && contact.selected));
     assert.deepEqual(session.ships.map(ship => ship.lastSeenAt), [undefined, 100, undefined]);
+});
+
+test('hull queries include large neighbours and follow the live hull after a contact', () => {
+    const near={id:'near',x:3,y:0,z:0,radius:2};
+    const unreachable={id:'far',x:5,y:8,z:8,radius:1};
+    const large={id:'large',x:41,y:0,z:0,radius:1,meshVerts:[],maxReach:38};
+    const next={id:'next',x:61,y:0,z:0,radius:1};
+    const grid=new Map([[0,[near,unreachable]],[4,[large]],[6,[next]]]);
+    const index=indexObstacleCells(grid,10),position={x:1,y:0,z:0},hits=[];
+    visitObstacleCells(index,-10,-10,-10,10,10,10,1,o=>{
+        hits.push(o.id);
+        if(o===near)position.x=3;
+        if(o===large)position.x=60;
+    },undefined,position,1);
+    assert.deepEqual(hits,['near','large','next']);
 });

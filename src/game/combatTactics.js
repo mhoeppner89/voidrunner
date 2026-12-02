@@ -353,7 +353,9 @@ export function planTerrainFlank(session, ship, plan, team, target, now) {
     // The bait must actually have contact. A stale lock behind rock does not count.
     if (!team.members.includes(ship) || !maintainsPressure(session, team.leader, ship.targetId, target)) return;
     const map = requestFieldRoadmap(session, ship.position);
-    if (!map?.ready) return;
+    // A checked direct flank can depart on its usual tick even when the
+    // time budget delayed the graph. A routed flank still needs the graph.
+    if (!map?.ready && map?.nominalBatchesLeft !== 0) return;
     pressureAxis.fromArray(team.leader.position).sub(target).normalize();
     const start = plan.position, range = Math.min(ship.fireRange, 500);
     if (start.distanceTo(target) > range * 1.5) return;
@@ -389,11 +391,18 @@ export function planApproachAmbush(session, ship, plan, target, now) {
         || now < (ship.ambushCheckAt ?? 0) || !ambusherAvailable(session, ship)) return;
     ship.ambushCheckAt = now + 1;
     approach.copy(target).addScaledVector(plan.targetVelocity, 3);
-    if (session.lineBlocked(target, approach)) return;
-    let cover = session.findCoverPoint(plan.position, target, true, approach);
+    // The chosen shadow must be within 2 s of cruise or one 60-unit
+    // departure, and also within gun range of the projected target. If
+    // those spheres are disjoint, no heading can pass the final range test.
+    const seek = ship.speed * 2;
+    const firingRange = Math.min(ship.fireRange, 400);
+    const approachDistance = plan.position.distanceTo(approach);
+    if (approachDistance > Math.max(60, seek) + firingRange + 1e-6
+        || session.lineBlocked(target, approach)) return;
+    let cover = session.findCoverPoint(plan.position, target, true, approach, seek);
     let peek = false;
     if (!cover || plan.position.distanceTo(cover) > ship.speed * 2) {
-        if (plan.travel.lengthSq() < 20 ** 2) return;
+        if (approachDistance > 60 + firingRange + 1e-6 || plan.travel.lengthSq() < 20 ** 2) return;
         let fastest = 3;
         cover = undefined;
         for (const direction of directions) {
@@ -411,7 +420,7 @@ export function planApproachAmbush(session, ship, plan, target, now) {
     }
     if (!cover || teammateCommitted(session, ship)) return;
     const futureRange = approach.distanceTo(cover);
-    if (futureRange > Math.min(ship.fireRange, 400) || futureRange + 20 > target.distanceTo(cover)) return;
+    if (futureRange > firingRange || futureRange + 20 > target.distanceTo(cover)) return;
     // A clear straight leg is insufficient if the pilot will slide past it.
     // The hull must actually reach shadow before the approaching mark does.
     forecastStart(ship,plan.position);

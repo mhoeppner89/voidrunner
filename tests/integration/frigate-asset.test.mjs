@@ -113,8 +113,10 @@ test('shipped frigate keeps its source frame, low-poly budget and normal-map tan
  assert.equal(paintShipMaterial(mesh.material,'concord',undefined,'concord-frigate'),false);
  const redMaterial=mesh.material.clone();
  assert.equal(paintShipMaterial(redMaterial,'pirates',undefined,'concord-frigate'),true,'explicit alternate paint still works');
- assert.match(redMaterial.customProgramCacheKey(),/frigate-atlas-detail/);
+ const other=mesh.material.clone();paintShipMaterial(other,'pirates',undefined,'lancer');
+ assert.equal(redMaterial.customProgramCacheKey(),other.customProgramCacheKey());
  const shader={uniforms:{},vertexShader:'#include <begin_vertex>',fragmentShader:'#include <map_fragment>'};redMaterial.onBeforeCompile(shader);
+ assert.equal(shader.uniforms.vrFrigateDetail.value,true);
  assert.match(shader.fragmentShader,/clamp\(0\.58\+\(paintLum-0\.5\)\*1\.65,0\.12,1\.25\)/,'Red Talons keep strong atlas luminance contrast for panel seams, scuffs and pale armor');
 });
 

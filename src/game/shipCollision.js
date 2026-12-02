@@ -1,15 +1,20 @@
-import {finishStartupWork,runStartupWork} from './startupWork.js';
+import {runStartupWork} from './startupWork.js';
 import {Triangle,Vector3} from 'three';
 export {MARCH_HULL_EXTENTS} from './marchHullExtents.js';
 import {CIVILIAN_COLLIDER_LOADERS} from './marchShipCollisionData.js';
 import {SHIP_COLLISION_DATA} from './shipCollisionData.js';
 import {segmentMeshHit,prepareMeshQueryIndex} from './meshQueries.js';
 import {prepareSurfaceMeshIndex} from './surfaceMeshCandidates.js';
-import {triangleBoxContact,boxBoxContact,boxBoxOverlap} from './collisionSat.js';
+import {triangleCellContact,boxBoxContact,boxBoxOverlap} from './collisionSat.js';
 import {graveyardCollisionMesh} from './worldData.js';
 // Small contact tolerance only. Weapon hulls are identical for player/NPC.
 export const PLAYER_CONTACT_SCALE=.96;
-function decode(text,Type){const raw=atob(text),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);return new Type(bytes.buffer);}
+function decode(value, Type) {
+    if (value instanceof Type) return value;
+    const raw = atob(value), bytes = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+    return new Type(bytes.buffer);
+}
 function boxTree(boxes){
     const nodes=[],order=Array.from({length:boxes.length/6},(_,i)=>i*6);
     function build(first,end){
@@ -28,16 +33,33 @@ function decodeProfile(data){
     const contactRadius=Math.hypot(Math.max(Math.abs(root.minX),Math.abs(root.maxX)),Math.max(Math.abs(root.minY),Math.abs(root.maxY)),Math.max(Math.abs(root.minZ),Math.abs(root.maxZ)));
     return {extent:data.extent,min:data.min,max:data.max,sha256:data.sha256,meshVerts,meshIndices,boxes,...tree,radius:Math.hypot(...data.extent),contactRadius};
 }
-function* buildShipColliders() {
-    const colliders = {};
-    for (const [id, data] of Object.entries(SHIP_COLLISION_DATA)) {
-        colliders[id] = decodeProfile(data);
-        yield;
-    }
-    return colliders;
+// Encounters can introduce a hull synchronously. Keep all combat records
+// available, but construct an index only for hulls that actually enter play.
+export const SHIP_COLLIDER_EXTENTS = {};
+export const SHIP_COLLIDERS = {};
+for (const [id, data] of Object.entries(SHIP_COLLISION_DATA)) {
+    SHIP_COLLIDER_EXTENTS[id] = data.extent;
+    Object.defineProperty(SHIP_COLLIDERS, id, {enumerable:true, configurable:true, get() {
+        const profile = decodeProfile(data);
+        if (id === 'picket') {
+            picketBody = collisionPart('picket', 'body');
+            picketMast = collisionPart('picket', 'emitter');
+            picketRotor = collisionPart('picket', 'emitter_rotor');
+        }
+        Object.defineProperty(SHIP_COLLIDERS, id, {value:profile});
+        return profile;
+    }});
 }
-export const SHIP_COLLIDERS = typeof window === 'undefined'
-    ? finishStartupWork(buildShipColliders()) : await runStartupWork(buildShipColliders());
+
+export function prepareFlightColliders(variants) {
+    function* prepare() {
+        for (const id of new Set(variants)) {
+            void SHIP_COLLIDERS[id];
+            yield;
+        }
+    }
+    return runStartupWork(prepare());
+}
 // A scheduled civilian loads only its own contact and weapon surfaces.
 const civilianLoads = new Map();
 export function loadCivilianCollider(id) {
@@ -65,8 +87,7 @@ function collisionPart(variant,name){
     if(!cargoParts.has(key))cargoParts.set(key,decodeProfile(SHIP_COLLISION_DATA[variant].parts[name]));
     return cargoParts.get(key);
 }
-const picketBody=collisionPart('picket','body'),picketMast=collisionPart('picket','emitter');
-const picketRotor=collisionPart('picket','emitter_rotor');
+let picketBody, picketMast, picketRotor;
 const picketRanges={};
 let firstVertex=0;
 for(const [name,end] of Object.entries(SHIP_COLLISION_DATA.picket.groupEnds)){
@@ -182,11 +203,12 @@ export function segmentShipContactHullHit(start,end,position,rotation,variant,sc
 
 const contactScratch={x:0,y:0,z:0,push:0},halfA=new Float64Array(3),halfB=new Float64Array(3),matrix=new Float64Array(9);
 const bounds=new Float64Array(6),triangle=new Float64Array(9);
-let currentProfile,currentScale,qx,qy,qz,qw,deepest,result,queryStats;
-function begin(position,q,variant,scale,out,stats){currentProfile=SHIP_COLLIDERS[variant]??SHIP_COLLIDERS.kestrel;currentScale=scale;qx=q.x;qy=q.y;qz=q.z;qw=q.w;deepest=0;result=out;queryStats=stats;}
-function record(){const push=contactScratch.push*currentScale+.015;if(push<=deepest)return;
-    rotate(contactScratch.x,contactScratch.y,contactScratch.z,qx,qy,qz,qw,rotated);
-    result.x=rotated.x;result.y=rotated.y;result.z=rotated.z;result.push=push;deepest=push;
+let currentProfile,result,queryStats;
+const pose={scale:1,x:0,y:0,z:0,w:1,depth:0};
+function begin(position,q,variant,scale,out,stats){currentProfile=SHIP_COLLIDERS[variant]??SHIP_COLLIDERS.kestrel;pose.scale=scale;pose.x=q.x;pose.y=q.y;pose.z=q.z;pose.w=q.w;pose.depth=0;result=out;queryStats=stats;}
+function record(){const push=contactScratch.push*pose.scale+.015;if(push<=pose.depth)return;
+    rotate(contactScratch.x,contactScratch.y,contactScratch.z,pose.x,pose.y,pose.z,pose.w,rotated);
+    result.x=rotated.x;result.y=rotated.y;result.z=rotated.z;result.push=push;pose.depth=push;
 }
 function visits(callback){const p=currentProfile,b=p.boxes;
     for(let at=0;at<p.nodes.length;){const n=p.nodes[at];if(queryStats)queryStats.boundsTests=(queryStats.boundsTests??0)+1;
@@ -197,14 +219,14 @@ function visits(callback){const p=currentProfile,b=p.boxes;
     }
 }
 function triangleContact(j){const b=currentProfile.boxes;
-    const cx=(b[j]+b[j+3])/2,cy=(b[j+1]+b[j+4])/2,cz=(b[j+2]+b[j+5])/2,hx=(b[j+3]-b[j])/2,hy=(b[j+4]-b[j+1])/2,hz=(b[j+5]-b[j+2])/2;
-    if(triangleBoxContact(triangle[0],triangle[1],triangle[2],triangle[3],triangle[4],triangle[5],triangle[6],triangle[7],triangle[8],cx,cy,cz,hx,hy,hz,contactScratch)){
+    if(triangleCellContact(triangle,b,j,contactScratch)){
         // An individual cell can cross a wall before the ship centre does.
         // Resolve toward the actor's side, not toward that penetrated cell's
         // side, which would pull the whole ship farther into a solid wall.
         let x=contactScratch.x,y=contactScratch.y,z=contactScratch.z;
         if(x*(triangle[0]+triangle[3]+triangle[6])+y*(triangle[1]+triangle[4]+triangle[7])+z*(triangle[2]+triangle[5]+triangle[8])>0){
             x=-x;y=-y;z=-z;contactScratch.x=x;contactScratch.y=y;contactScratch.z=z;
+            const cx=(b[j]+b[j+3])/2,cy=(b[j+1]+b[j+4])/2,cz=(b[j+2]+b[j+5])/2,hx=(b[j+3]-b[j])/2,hy=(b[j+4]-b[j+1])/2,hz=(b[j+5]-b[j+2])/2;
             const hi=Math.max(x*triangle[0]+y*triangle[1]+z*triangle[2],x*triangle[3]+y*triangle[4]+z*triangle[5],x*triangle[6]+y*triangle[7]+z*triangle[8]);
             contactScratch.push=Math.max(0,hi-(cx*x+cy*y+cz*z-hx*Math.abs(x)-hy*Math.abs(y)-hz*Math.abs(z)));
         }record();
@@ -218,40 +240,40 @@ export function shipVsStation(position,q,variant,scale,collider,out,stats){
     while(pending){const n=nodes[stack[--pending]],{min,max}=n;
         if(x+reach<min[0]||x-reach>max[0]||y+reach<min[1]||y-reach>max[1]||z+reach<min[2]||z-reach>max[2])continue;
         if(n.left>=0){stack[pending++]=n.left;stack[pending++]=n.right;continue;}
-        for(let i=n.first;i<n.last;i++){const t=order[i]*9;for(let k=0;k<9;k+=3){rotate(vertices[t+k]-x,vertices[t+k+1]-y,vertices[t+k+2]-z,-qx,-qy,-qz,qw,rotated);triangle[k]=rotated.x/scale;triangle[k+1]=rotated.y/scale;triangle[k+2]=rotated.z/scale;}queryTriangle();}
-    }return deepest>0;
+        for(let i=n.first;i<n.last;i++){const t=order[i]*9;for(let k=0;k<9;k+=3){rotate(vertices[t+k]-x,vertices[t+k+1]-y,vertices[t+k+2]-z,-pose.x,-pose.y,-pose.z,pose.w,rotated);triangle[k]=rotated.x/scale;triangle[k+1]=rotated.y/scale;triangle[k+2]=rotated.z/scale;}queryTriangle();}
+    }return pose.depth>0;
 }
-let sphereX,sphereY,sphereZ,sphereRadius;
-function sphereContact(j){const b=currentProfile.boxes,x=Math.max(b[j],Math.min(b[j+3],sphereX)),y=Math.max(b[j+1],Math.min(b[j+4],sphereY)),z=Math.max(b[j+2],Math.min(b[j+5],sphereZ));
-    const dx=x-sphereX,dy=y-sphereY,dz=z-sphereZ,d=Math.hypot(dx,dy,dz);if(d>=sphereRadius)return;
-    if(d>1e-12){contactScratch.x=dx/d;contactScratch.y=dy/d;contactScratch.z=dz/d;contactScratch.push=sphereRadius-d;}
-    else{let best=Infinity,axis=0,sign=1;for(let a=0;a<3;a++){const c=a===0?sphereX:a===1?sphereY:sphereZ,lo=c-b[j+a],hi=b[j+a+3]-c;if(lo<best){best=lo;axis=a;sign=1;}if(hi<best){best=hi;axis=a;sign=-1;}}
-        contactScratch.x=axis===0?sign:0;contactScratch.y=axis===1?sign:0;contactScratch.z=axis===2?sign:0;contactScratch.push=best+sphereRadius;
+const sphere={x:0,y:0,z:0,radius:0};
+function sphereContact(j){const b=currentProfile.boxes,x=Math.max(b[j],Math.min(b[j+3],sphere.x)),y=Math.max(b[j+1],Math.min(b[j+4],sphere.y)),z=Math.max(b[j+2],Math.min(b[j+5],sphere.z));
+    const dx=x-sphere.x,dy=y-sphere.y,dz=z-sphere.z,d=Math.hypot(dx,dy,dz);if(d>=sphere.radius)return;
+    if(d>1e-12){contactScratch.x=dx/d;contactScratch.y=dy/d;contactScratch.z=dz/d;contactScratch.push=sphere.radius-d;}
+    else{let best=Infinity,axis=0,sign=1;for(let a=0;a<3;a++){const c=a===0?sphere.x:a===1?sphere.y:sphere.z,lo=c-b[j+a],hi=b[j+a+3]-c;if(lo<best){best=lo;axis=a;sign=1;}if(hi<best){best=hi;axis=a;sign=-1;}}
+        contactScratch.x=axis===0?sign:0;contactScratch.y=axis===1?sign:0;contactScratch.z=axis===2?sign:0;contactScratch.push=best+sphere.radius;
     }record();
 }
 export function shipVsSphere(position,q,variant,scale,x,y,z,radius,out,stats){
-    begin(position,q,variant,scale,out,stats);rotate(x-position.x,y-position.y,z-position.z,-qx,-qy,-qz,qw,rotated);
-    sphereX=rotated.x/scale;sphereY=rotated.y/scale;sphereZ=rotated.z/scale;sphereRadius=radius/scale;
-    bounds[0]=sphereX-sphereRadius;bounds[1]=sphereY-sphereRadius;bounds[2]=sphereZ-sphereRadius;bounds[3]=sphereX+sphereRadius;bounds[4]=sphereY+sphereRadius;bounds[5]=sphereZ+sphereRadius;
-    visits(sphereContact);return deepest>0;
+    begin(position,q,variant,scale,out,stats);rotate(x-position.x,y-position.y,z-position.z,-pose.x,-pose.y,-pose.z,pose.w,rotated);
+    sphere.x=rotated.x/scale;sphere.y=rotated.y/scale;sphere.z=rotated.z/scale;sphere.radius=radius/scale;
+    bounds[0]=sphere.x-sphere.radius;bounds[1]=sphere.y-sphere.radius;bounds[2]=sphere.z-sphere.radius;bounds[3]=sphere.x+sphere.radius;bounds[4]=sphere.y+sphere.radius;bounds[5]=sphere.z+sphere.radius;
+    visits(sphereContact);return pose.depth>0;
 }
 function relativeMatrix(bq){
-    rotate(1,0,0,bq.x,bq.y,bq.z,bq.w,rotated);rotate(rotated.x,rotated.y,rotated.z,-qx,-qy,-qz,qw,rotated);matrix[0]=rotated.x;matrix[3]=rotated.y;matrix[6]=rotated.z;
-    rotate(0,1,0,bq.x,bq.y,bq.z,bq.w,rotated);rotate(rotated.x,rotated.y,rotated.z,-qx,-qy,-qz,qw,rotated);matrix[1]=rotated.x;matrix[4]=rotated.y;matrix[7]=rotated.z;
-    rotate(0,0,1,bq.x,bq.y,bq.z,bq.w,rotated);rotate(rotated.x,rotated.y,rotated.z,-qx,-qy,-qz,qw,rotated);matrix[2]=rotated.x;matrix[5]=rotated.y;matrix[8]=rotated.z;
+    rotate(1,0,0,bq.x,bq.y,bq.z,bq.w,rotated);rotate(rotated.x,rotated.y,rotated.z,-pose.x,-pose.y,-pose.z,pose.w,rotated);matrix[0]=rotated.x;matrix[3]=rotated.y;matrix[6]=rotated.z;
+    rotate(0,1,0,bq.x,bq.y,bq.z,bq.w,rotated);rotate(rotated.x,rotated.y,rotated.z,-pose.x,-pose.y,-pose.z,pose.w,rotated);matrix[1]=rotated.x;matrix[4]=rotated.y;matrix[7]=rotated.z;
+    rotate(0,0,1,bq.x,bq.y,bq.z,bq.w,rotated);rotate(rotated.x,rotated.y,rotated.z,-pose.x,-pose.y,-pose.z,pose.w,rotated);matrix[2]=rotated.x;matrix[5]=rotated.y;matrix[8]=rotated.z;
 }
-let boxX,boxY,boxZ;
+const boxCenter = {x:0, y:0, z:0};
 function boxContact(j){const b=currentProfile.boxes;halfA[0]=(b[j+3]-b[j])/2;halfA[1]=(b[j+4]-b[j+1])/2;halfA[2]=(b[j+5]-b[j+2])/2;
-    if(boxBoxContact(boxX-(b[j]+b[j+3])/2,boxY-(b[j+1]+b[j+4])/2,boxZ-(b[j+2]+b[j+5])/2,halfA,halfB,matrix,contactScratch))record();
+    if(boxBoxContact(boxCenter.x-(b[j]+b[j+3])/2,boxCenter.y-(b[j+1]+b[j+4])/2,boxCenter.z-(b[j+2]+b[j+5])/2,halfA,halfB,matrix,contactScratch))record();
 }
 function boxBounds(){const ex=Math.abs(matrix[0])*halfB[0]+Math.abs(matrix[1])*halfB[1]+Math.abs(matrix[2])*halfB[2],ey=Math.abs(matrix[3])*halfB[0]+Math.abs(matrix[4])*halfB[1]+Math.abs(matrix[5])*halfB[2],ez=Math.abs(matrix[6])*halfB[0]+Math.abs(matrix[7])*halfB[1]+Math.abs(matrix[8])*halfB[2];
-    bounds[0]=boxX-ex;bounds[1]=boxY-ey;bounds[2]=boxZ-ez;bounds[3]=boxX+ex;bounds[4]=boxY+ey;bounds[5]=boxZ+ez;
+    bounds[0]=boxCenter.x-ex;bounds[1]=boxCenter.y-ey;bounds[2]=boxCenter.z-ez;bounds[3]=boxCenter.x+ex;bounds[4]=boxCenter.y+ey;bounds[5]=boxCenter.z+ez;
 }
 const obstacleQuaternion={x:0,y:0,z:0,w:1};
 export function shipVsBox(position,q,variant,scale,obstacle,out,stats){
     begin(position,q,variant,scale,out,stats);const b=obstacle.box;obstacleQuaternion.x=b.qx;obstacleQuaternion.y=b.qy;obstacleQuaternion.z=b.qz;obstacleQuaternion.w=b.qw;relativeMatrix(obstacleQuaternion);
-    rotate(obstacle.x-position.x,obstacle.y-position.y,obstacle.z-position.z,-qx,-qy,-qz,qw,rotated);boxX=rotated.x/scale;boxY=rotated.y/scale;boxZ=rotated.z/scale;
-    halfB[0]=b.hx/scale;halfB[1]=b.hy/scale;halfB[2]=b.hz/scale;boxBounds();visits(boxContact);return deepest>0;
+    rotate(obstacle.x-position.x,obstacle.y-position.y,obstacle.z-position.z,-pose.x,-pose.y,-pose.z,pose.w,rotated);boxCenter.x=rotated.x/scale;boxCenter.y=rotated.y/scale;boxCenter.z=rotated.z/scale;
+    halfB[0]=b.hx/scale;halfB[1]=b.hy/scale;halfB[2]=b.hz/scale;boxBounds();visits(boxContact);return pose.depth>0;
 }
 export function shipVsMesh(position,q,variant,scale,obstacle,out,stats){
     const v=obstacle.meshVerts,indices=obstacle.meshIndices;if(!v||!indices)return false;
@@ -293,7 +315,7 @@ export function shipVsMesh(position,q,variant,scale,obstacle,out,stats){
     const ex=Math.abs(matrix[0])*hx+Math.abs(matrix[3])*hy+Math.abs(matrix[6])*hz+pad,ey=Math.abs(matrix[1])*hx+Math.abs(matrix[4])*hy+Math.abs(matrix[7])*hz+pad,ez=Math.abs(matrix[2])*hx+Math.abs(matrix[5])*hy+Math.abs(matrix[8])*hz+pad;
     const minX=cx-ex,minY=cy-ey,minZ=cz-ez,maxX=cx+ex,maxY=cy+ey,maxZ=cz+ez;
     const nodeMinX=Math.max(lx-reach,minX),nodeMinY=Math.max(ly-reach,minY),nodeMinZ=Math.max(lz-reach,minZ),nodeMaxX=Math.min(lx+reach,maxX),nodeMaxY=Math.min(ly+reach,maxY),nodeMaxZ=Math.min(lz+reach,maxZ);
-    rotate(obstacle.x-position.x,obstacle.y-position.y,obstacle.z-position.z,-qx,-qy,-qz,qw,rotated);
+    rotate(obstacle.x-position.x,obstacle.y-position.y,obstacle.z-position.z,-pose.x,-pose.y,-pose.z,pose.w,rotated);
     const ox=rotated.x,oy=rotated.y,oz=rotated.z;
     for(let at=0;at<tree.nodes.length;){const n=tree.nodes[at];if(stats)stats.meshBoundsTests=(stats.meshBoundsTests??0)+1;
         if(n.maxX<nodeMinX||n.minX>nodeMaxX||n.maxY<nodeMinY||n.minY>nodeMaxY||n.maxZ<nodeMinZ||n.minZ>nodeMaxZ){at=n.skip;continue;}at++;if(!n.leaf)continue;
@@ -308,7 +330,7 @@ export function shipVsMesh(position,q,variant,scale,obstacle,out,stats){
             for(let k=0;k<3;k++){const j=indices[t+k]*3,x=v[j],y=v[j+1],z=v[j+2];triangle[k*3]=(matrix[0]*x+matrix[1]*y+matrix[2]*z+ox)/scale;triangle[k*3+1]=(matrix[3]*x+matrix[4]*y+matrix[5]*z+oy)/scale;triangle[k*3+2]=(matrix[6]*x+matrix[7]*y+matrix[8]*z+oz)/scale;}queryTriangle();
         }
     }
-    return deepest>0||embeddedMeshContact(position,q,variant,scale,obstacle,out,stats);
+    return pose.depth>0||embeddedMeshContact(position,q,variant,scale,obstacle,out,stats);
 }
 function embeddedMeshContact(position,q,variant,scale,obstacle,out,stats){
     if(!obstacle.surfaceOnly&&obstacle.minReach>0){
@@ -332,30 +354,53 @@ export function shipVsObstacle(position,q,variant,scale,obstacle,out,stats){
 }
 const pairs=new Uint32Array(1024);
 export function shipVsShip(posA,qA,variantA,scaleA,posB,qB,variantB,scaleB,out,stats){
-    begin(posA,qA,variantA,scaleA,out,stats);const a=currentProfile,b=SHIP_COLLIDERS[variantB]??SHIP_COLLIDERS.kestrel,ratio=scaleB/scaleA;
-    relativeMatrix(qB);rotate(posB.x-posA.x,posB.y-posA.y,posB.z-posA.z,-qx,-qy,-qz,qw,rotated);const ox=rotated.x/scaleA,oy=rotated.y/scaleA,oz=rotated.z/scaleA;
+    const a=SHIP_COLLIDERS[variantA]??SHIP_COLLIDERS.kestrel,b=SHIP_COLLIDERS[variantB]??SHIP_COLLIDERS.kestrel;
+    const dx=posB.x-posA.x, dy=posB.y-posA.y, dz=posB.z-posA.z;
+    // contactRadius encloses the root box, including its off-centre corners.
+    const reach=a.contactRadius*scaleA + b.contactRadius*scaleB + 1e-5;
+    if (dx*dx + dy*dy + dz*dz > reach*reach) {
+        if (stats) stats.boundsTests=(stats.boundsTests??0)+1;
+        return false;
+    }
+    begin(posA,qA,variantA,scaleA,out,stats);
+    const ratio=scaleB/scaleA;
+    relativeMatrix(qB);rotate(dx,dy,dz,-pose.x,-pose.y,-pose.z,pose.w,rotated);const ox=rotated.x/scaleA,oy=rotated.y/scaleA,oz=rotated.z/scaleA;
     let pending=2;pairs[0]=0;pairs[1]=0;
     while(pending){const ib=pairs[--pending],ia=pairs[--pending],na=a.nodes[ia],nb=b.nodes[ib];
         const x=(nb.minX+nb.maxX)*ratio/2,y=(nb.minY+nb.maxY)*ratio/2,z=(nb.minZ+nb.maxZ)*ratio/2;
-        boxX=matrix[0]*x+matrix[1]*y+matrix[2]*z+ox;boxY=matrix[3]*x+matrix[4]*y+matrix[5]*z+oy;boxZ=matrix[6]*x+matrix[7]*y+matrix[8]*z+oz;
+        boxCenter.x=matrix[0]*x+matrix[1]*y+matrix[2]*z+ox;boxCenter.y=matrix[3]*x+matrix[4]*y+matrix[5]*z+oy;boxCenter.z=matrix[6]*x+matrix[7]*y+matrix[8]*z+oz;
         halfB[0]=(nb.maxX-nb.minX)*ratio/2;halfB[1]=(nb.maxY-nb.minY)*ratio/2;halfB[2]=(nb.maxZ-nb.minZ)*ratio/2;boxBounds();
         if(stats)stats.boundsTests=(stats.boundsTests??0)+1;
         if(na.maxX<bounds[0]||na.minX>bounds[3]||na.maxY<bounds[1]||na.minY>bounds[4]||na.maxZ<bounds[2]||na.minZ>bounds[5])continue;
         halfA[0]=(na.maxX-na.minX)*.5;halfA[1]=(na.maxY-na.minY)*.5;halfA[2]=(na.maxZ-na.minZ)*.5;
-        if(!boxBoxOverlap(boxX-(na.minX+na.maxX)*.5,boxY-(na.minY+na.maxY)*.5,boxZ-(na.minZ+na.maxZ)*.5,halfA,halfB,matrix))continue;
+        if(!boxBoxOverlap(boxCenter.x-(na.minX+na.maxX)*.5,boxCenter.y-(na.minY+na.maxY)*.5,boxCenter.z-(na.minZ+na.maxZ)*.5,halfA,halfB,matrix))continue;
         // Keep authored traversal order: the first solid cell supplies the
         // response normal. Prune empty regions without changing that contact.
         if(!na.leaf){pairs[pending++]=ia+1;pairs[pending++]=ib;pairs[pending++]=a.nodes[ia+1].skip;pairs[pending++]=ib;continue;}
-        if(!nb.leaf){pairs[pending++]=ia;pairs[pending++]=ib+1;pairs[pending++]=ia;pairs[pending++]=b.nodes[ib+1].skip;continue;}
+        if(!nb.leaf){
+            // A leaf groups several fitted solids. Its enclosing box can
+            // bridge an entire empty bay. Visit the other hull's children
+            // only if at least one of those solids can reach their parent.
+            let touches=false;
+            const cells=a.boxes, pad=1e-7*(1+Math.abs(boxCenter.x)+Math.abs(boxCenter.y)+Math.abs(boxCenter.z)+halfB[0]+halfB[1]+halfB[2]);
+            for(let i=na.first;i<na.end;i++){
+                const k=a.order[i];
+                if(cells[k+3]>=bounds[0]-pad && cells[k]<=bounds[3]+pad &&
+                   cells[k+4]>=bounds[1]-pad && cells[k+1]<=bounds[4]+pad &&
+                   cells[k+5]>=bounds[2]-pad && cells[k+2]<=bounds[5]+pad){touches=true;break;}
+            }
+            if(touches){pairs[pending++]=ia;pairs[pending++]=ib+1;pairs[pending++]=ia;pairs[pending++]=b.nodes[ib+1].skip;}
+            continue;
+        }
         for(let j=nb.first;j<nb.end;j++){const k=b.order[j],v=b.boxes,x=(v[k]+v[k+3])*ratio/2,y=(v[k+1]+v[k+4])*ratio/2,z=(v[k+2]+v[k+5])*ratio/2;
-            boxX=matrix[0]*x+matrix[1]*y+matrix[2]*z+ox;boxY=matrix[3]*x+matrix[4]*y+matrix[5]*z+oy;boxZ=matrix[6]*x+matrix[7]*y+matrix[8]*z+oz;
+            boxCenter.x=matrix[0]*x+matrix[1]*y+matrix[2]*z+ox;boxCenter.y=matrix[3]*x+matrix[4]*y+matrix[5]*z+oy;boxCenter.z=matrix[6]*x+matrix[7]*y+matrix[8]*z+oz;
             halfB[0]=(v[k+3]-v[k])*ratio/2;halfB[1]=(v[k+4]-v[k+1])*ratio/2;halfB[2]=(v[k+5]-v[k+2])*ratio/2;
             boxBounds();
             for(let i=na.first;i<na.end;i++){
                 const part=a.order[i],cells=a.boxes;
                 if(cells[part+3]<bounds[0]-1e-9||cells[part]>bounds[3]+1e-9||cells[part+4]<bounds[1]-1e-9||cells[part+1]>bounds[4]+1e-9||cells[part+5]<bounds[2]-1e-9||cells[part+2]>bounds[5]+1e-9)continue;
                 if(stats)stats.partTests=(stats.partTests??0)+1;boxContact(part);
-                if(deepest>0){
+                if(pose.depth>0){
                     // One real solid contact is sufficient to detect a pair.
                     // Deep spawn/ram overlaps need a whole-body exit, otherwise
                     // thousands of internal cell pairs add work but barely push.
@@ -372,5 +417,5 @@ export function shipVsShip(posA,qA,variantA,scaleA,posB,qB,variantB,scaleB,out,s
                 }
             }
         }
-    }return deepest>0;
+    }return pose.depth>0;
 }

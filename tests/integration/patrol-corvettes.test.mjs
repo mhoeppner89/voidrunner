@@ -182,7 +182,11 @@ test('fixed-step radar rotates both its display pose and its hittable metal, the
     const state=snapshot.world.frigateEncounter.members[0].state;
     assert.ok(!('rotorAngle' in state)&&!('rotorPhase' in state));
     const restored=session();restored.arena=undefined;restored.save=snapshot;
+    const prepared=[];
+    const prepare=restored.prepareCapitalSections;
+    restored.prepareCapitalSections=function(member){prepared.push(member.collisionVariant);prepare.call(this,member);};
     assert.ok(restoreFrigateEncounter(restored));restored.pickups=[];
+    assert.equal(prepared.at(-1),ship.collisionVariant);
     restored.snapshotInterpolationState(step);
     assert.equal(restored.ships[0].rotorAngle,live);
     assert.equal(picketDishTilt(ship),25*Math.PI/180);

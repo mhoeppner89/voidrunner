@@ -109,12 +109,12 @@ export async function loadGlb(url, imageBatch, options) {
         // Previously cached full models can still serve an offline visit.
         const arrayBuffer = options?.packed
             ? await fetchModelBytes(url + '.gz').catch(() => fetchModelBytes(url))
-            : await fetchModelBytes(url);
+            : await fetchModelBytes(url, options?.transferPriority);
         return await buildGlbScene(arrayBuffer, imageBatch, {...options, modelURL:url, reuseImages:true});
     } finally { activeLoads--; }
 }
 
-export async function buildGlbScene(arrayBuffer, imageBatch, { omitDetailMaps = false, reuseImages = false, modelURL } = {}) {
+export async function buildGlbScene(arrayBuffer, imageBatch, { omitDetailMaps = false, reuseImages = false, modelURL, renderer, exactPositions = false } = {}) {
     const { json, bin } = parseContainer(arrayBuffer);
     const views = (json.bufferViews ?? []).map(view => bin.subarray(view.byteOffset ?? 0, (view.byteOffset ?? 0) + view.byteLength));
     if (json.extensionsRequired?.includes('EXT_meshopt_compression')) {
@@ -125,7 +125,7 @@ export async function buildGlbScene(arrayBuffer, imageBatch, { omitDetailMaps = 
             if (!ext) continue;
             const bytes = new Uint8Array(view.byteLength);
             MeshoptDecoder.decodeGltfBuffer(bytes, ext.count, ext.byteStride,
-                bin.subarray(ext.byteOffset, ext.byteOffset + ext.byteLength), ext.mode);
+                bin.subarray(ext.byteOffset, ext.byteOffset + ext.byteLength), ext.mode, ext.filter);
             views[index] = bytes;
         }
     }
@@ -133,7 +133,7 @@ export async function buildGlbScene(arrayBuffer, imageBatch, { omitDetailMaps = 
     // Apple station materials discard normal and roughness/metalness maps.
     // A packed image can also supply ambient occlusion or colour, so resolve
     // retained slots to image indices before skipping any decoder work.
-    const imageIndex = (texture, index) => texture?.extensions?.EXT_texture_webp?.source ?? texture?.source ?? index;
+    const imageIndex = (texture, index) => texture?.extensions?.KHR_texture_basisu?.source ?? texture?.extensions?.EXT_texture_webp?.source ?? texture?.source ?? index;
     let requiredImages;
     if (omitDetailMaps) {
         requiredImages = new Set();
@@ -145,21 +145,31 @@ export async function buildGlbScene(arrayBuffer, imageBatch, { omitDetailMaps = 
         }
     }
     const sources = [];
-    for (const [index, image] of (json.images ?? []).entries()) {
-        if (requiredImages && !requiredImages.has(index)) continue;
-        const bytes = image.uri
-            ? new Uint8Array(await fetchModelBytes(new URL(image.uri, new URL(modelURL, document.baseURI))))
-            : views[image.bufferView];
-        sources[index] = await decodeImageSource(bytes, image.mimeType ?? 'image/png', imageBatch, reuseImages);
-    }
+    let ktx;
+    try {
+        for (const [index, image] of (json.images ?? []).entries()) {
+            if (requiredImages && !requiredImages.has(index)) continue;
+            const bytes = image.uri
+                ? new Uint8Array(await fetchModelBytes(new URL(image.uri, new URL(modelURL, document.baseURI))))
+                : views[image.bufferView];
+            if (image.mimeType === 'image/ktx2') {
+                if (!ktx) {
+                    const {KTX2Loader} = await import('../../vendor/three-ktx2/loaders/KTX2Loader.js');
+                    ktx = new KTX2Loader().setTranscoderPath(new URL('../../vendor/three-ktx2/libs/basis/',import.meta.url).href)
+                        .setWorkerLimit(1).detectSupport(renderer ?? {extensions:{has:()=>false}});
+                }
+                sources[index] = await new Promise((resolve,reject) => ktx.parse(bytes.slice().buffer,resolve,reject));
+            } else sources[index] = await decodeImageSource(bytes, image.mimeType ?? 'image/png', imageBatch, reuseImages);
+        }
+    } finally { ktx?.dispose(); }
     const wrapping = (value) => value === 33071 ? THREE.ClampToEdgeWrapping : value === 33648 ? THREE.MirroredRepeatWrapping : THREE.RepeatWrapping;
     const textureDefs = json.textures ?? sources.map((_, source) => ({ source }));
     const textures = textureDefs.map((definition, index) => {
         const source = sources[imageIndex(definition, index)];
         if (!source)
             return undefined;
-        const texture = new THREE.Texture();
-        texture.source = source;
+        const texture = source.isTexture ? source.clone() : new THREE.Texture();
+        if (!source.isTexture) texture.source = source;
         // Keep painted panel detail legible at grazing angles. Three.js clamps
         // this request to the device's supported anisotropy level.
         texture.anisotropy = 8;
@@ -255,7 +265,7 @@ export async function buildGlbScene(arrayBuffer, imageBatch, { omitDetailMaps = 
         return material;
     });
 
-    const buildGeometry = (primitive) => {
+    const buildGeometry = (primitive, decodeNode) => {
         const geometry = new THREE.BufferGeometry();
         const readAccessor = (index) => {
             const accessor = json.accessors[index];
@@ -286,12 +296,24 @@ export async function buildGlbScene(arrayBuffer, imageBatch, { omitDetailMaps = 
             }
             return out;
         };
-        const position = readAccessor(primitive.attributes.POSITION);
+        let position = readAccessor(primitive.attributes.POSITION);
+        if (decodeNode?.scale) {
+            const restored = new Float32Array(position.length);
+            const words = new Uint32Array(restored.buffer);
+            const index = json.accessors[primitive.attributes.POSITION].extras.voidPositionResiduals;
+            const source = views[index];
+            const corrections = exactPositions ? new DataView(source.buffer,source.byteOffset,source.byteLength) : undefined;
+            for (let i=0;i<position.length;i++) {
+                restored[i] = position[i]*decodeNode.scale[0] + decodeNode.translation[i%3];
+                if (corrections) words[i] ^= corrections.getUint32(i*4,true);
+            }
+            position = restored;
+        }
         geometry.setAttribute('position', new THREE.BufferAttribute(position, 3));
         if (primitive.attributes.NORMAL !== undefined)
-            geometry.setAttribute('normal', new THREE.BufferAttribute(readAccessor(primitive.attributes.NORMAL), 3));
+            geometry.setAttribute('normal', new THREE.BufferAttribute(readAccessor(primitive.attributes.NORMAL), 3, json.accessors[primitive.attributes.NORMAL].normalized ?? false));
         if (primitive.attributes.TANGENT !== undefined)
-            geometry.setAttribute('tangent', new THREE.BufferAttribute(readAccessor(primitive.attributes.TANGENT), 4));
+            geometry.setAttribute('tangent', new THREE.BufferAttribute(readAccessor(primitive.attributes.TANGENT), 4, json.accessors[primitive.attributes.TANGENT].normalized ?? false));
         if (primitive.attributes.TEXCOORD_0 !== undefined)
             geometry.setAttribute('uv', new THREE.BufferAttribute(readAccessor(primitive.attributes.TEXCOORD_0), 2));
         if (primitive.attributes.COLOR_0 !== undefined) {
@@ -323,19 +345,23 @@ export async function buildGlbScene(arrayBuffer, imageBatch, { omitDetailMaps = 
             if (node.scale)
                 object.scale.fromArray(node.scale);
         }
-        if (node.mesh !== undefined) {
-            for (const primitive of json.meshes[node.mesh].primitives) {
+        const addMesh = (id,decodeNode) => {
+            for (const primitive of json.meshes[id].primitives) {
                 const material = materials[primitive.material ?? 0];
                 if (primitive.attributes.COLOR_0 !== undefined) material.vertexColors = true;
-                const mesh = new THREE.Mesh(buildGeometry(primitive), material);
-                mesh.name = json.meshes[node.mesh].name ?? object.name;
+                const mesh = new THREE.Mesh(buildGeometry(primitive,decodeNode), material);
+                mesh.name = json.meshes[id].name ?? object.name;
                 mesh.castShadow = true;
                 object.add(mesh);
             }
-        }
+        };
+        if (node.mesh !== undefined) addMesh(node.mesh);
         parent.add(object);
-        for (const child of node.children ?? [])
-            buildNode(child, object);
+        for (const child of node.children ?? []) {
+            const part = json.nodes[child];
+            if (part.extras?.voidPackedPrimitive) addMesh(part.mesh,part);
+            else buildNode(child, object);
+        }
     };
     const scene = json.scenes?.[json.scene ?? 0] ?? json.scenes?.[0];
     for (const node of scene?.nodes ?? [0])

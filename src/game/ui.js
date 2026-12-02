@@ -1,6 +1,5 @@
 import { passageRumour, signalDetails, sitesByRoute } from './passageDiscovery.js';
-import {CAPITAL_MARKER_COUNT} from './capitalMarkerCount.js';
-import {ORDNANCE_MARKER_LIMIT} from './ordnanceMarkers.js';
+import {CAPITAL_MARKER_COUNT, ORDNANCE_MARKER_LIMIT} from './capitalMarkerCount.js';
 import {getCockpitDefinition} from './cockpitDefinitions.js';
 import { CONTROLLER_ACTIONS, CONTROLLER_BUTTON_LABELS, defaultControllerBindings, normalizeControllerBindings, rebindController, requiredMenuBinding } from './controllerBindings.js';
 import {UI_TERMS,socialVenueKey,missionBoardKey} from './interfaceTerms.js';
@@ -87,6 +86,14 @@ const escapeHtml = (value) => value.replace(/[&<>'"]/g, (char) => ({ '&': '&amp;
 const percent = (value, max) => (max <= 0 ? 0 : Math.max(0, Math.min(100, (value / max) * 100)));
 // Assigning the same textContent still replaces its text node. Reflected
 // attributes likewise notify the browser even when a monitor hasn't changed.
+const setHudBar = (element, value) => {
+    if (!element) return;
+    const percent = Math.max(0, Math.min(100, value));
+    if (element.hudBarPercent !== percent) {
+        element.style.width = `${percent}%`;
+        element.hudBarPercent = percent;
+    }
+};
 const setHudText = (element, value) => {
     if (element && element.textContent !== value) element.textContent = value;
 };
@@ -248,9 +255,9 @@ const DOCK_ART_BY_LOCATION = Object.freeze({
         bar: './art/locations/v6/mission-shepherd-hd-v1.png',
     }),
     'ash-register-vault': Object.freeze({
-        concourse: './art/locations/v7/concourse-ash-register-hd-clean-v2.png',
-        bar: './art/locations/v7/bar-ash-register-hd-clean-v2.png',
-        market: './art/locations/v7/market-ash-register-hd-clean-v2.png',
+        concourse: './art/locations/simplified/concourse-ash-register-hd-clean-v2.webp',
+        bar: './art/locations/simplified/bar-ash-register-hd-clean-v2.webp',
+        market: './art/locations/simplified/market-ash-register-hd-clean-v2.webp',
     }),
     haven: Object.freeze({
         concourse: './art/locations/simplified/acheron-haven-concourse.webp',
@@ -615,7 +622,7 @@ const radarWarpFraction = (fraction, combat, scan, scanDisplay = 0.7, combatDisp
     return scanDisplay + (fraction - scan) * ((1 - scanDisplay) / (1 - scan));
 };
 
-const GAME_VERSION = '0.8.2rc';
+const GAME_VERSION = '0.8.2rd';
 const shipRoleLabel = role => ({allrounder:'All-rounder',industrial:'Industrial freighter',interceptor:'Interceptor',fighter:'Fighter',bomber:'Bomber',transport:'Transport'}[role] ?? role);
 // Local art review flags. `dev-dock` opens any concourse directly and
 // `dev-ship` selects the initial hull, so visual checks do not require a
@@ -4765,11 +4772,7 @@ export class GameUI {
         this.setCockpitShip(model.shipId);
         this.updateSpacePickup();
         const setText = (selector, value) => setHudText(this.el(selector), value);
-        const setBar = (selector, value) => {
-            const element = this.el(selector);
-            if (element)
-                element.style.width = `${Math.max(0, Math.min(100, value))}%`;
-        };
+        const setBar = (selector, value) => setHudBar(this.el(selector), value);
         // A fixed label and footprint keep drive activity out of the canopy.
         const card = this.el('#hyperdrive-card');
         if (card) {
@@ -5292,15 +5295,12 @@ export class GameUI {
             if (element && element.textContent !== value)
                 element.textContent = value;
         };
-        const setBar = (selector, value) => {
-            const element = this.el(selector);
-            if (element)
-                element.style.width = `${Math.max(0, Math.min(100, value))}%`;
-        };
+        const setBar = (selector, value) => setHudBar(this.el(selector), value);
         const clearHull = () => {
             const canvas = this.targetHullCanvas;
             if (canvas && !this.targetOutlineBlank) {
                 canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+                this.hullOutlines?.delete(canvas);
                 this.targetOutlineBlank=true;
                 this.objectOutlineCanvas=undefined;
             }
@@ -5345,6 +5345,7 @@ export class GameUI {
         // their identical canvas at HUD frequency cannot add information.
         if (this.objectOutlineCanvas===canvas && this.objectOutlineKind===kind
             && this.objectOutlineAccent===accent && canvas.width===width && canvas.height===height)return;
+        this.hullOutlines?.delete(canvas);
         this.objectOutlineCanvas=canvas;this.objectOutlineKind=kind;this.objectOutlineAccent=accent;
         if (canvas.width !== width || canvas.height !== height) {
             canvas.width = width;
@@ -5477,13 +5478,12 @@ export class GameUI {
         const cssH = size.height || 110;
         const width = Math.max(1, Math.round(cssW * ratio));
         const height = Math.max(1, Math.round(cssH * ratio));
-        // The own-ship display has a fixed heading. Keep its bitmap until
-        // its contents or size change; target outlines still redraw normally.
-        const ownDrawKey = canvas === this.ownHullCanvas
-            ? [variant, heading, accent, hostile, missiles, missileCapacity, width, height, ratio].join('|')
-            : null;
-        if (ownDrawKey !== null && this.ownHullDrawCanvas === canvas
-            && this.ownHullDrawKey === ownDrawKey && canvas.width === width && canvas.height === height)
+        const outlines = this.hullOutlines ??= new WeakMap();
+        const previous = outlines.get(canvas);
+        if (previous && previous.variant === variant && previous.heading === heading
+            && previous.accent === accent && previous.hostile === hostile
+            && previous.missiles === missiles && previous.capacity === missileCapacity
+            && previous.ratio === ratio && canvas.width === width && canvas.height === height)
             return;
         const profile = shipTopDownProfile(variant ?? 'kestrel');
         if (canvas.width !== width || canvas.height !== height) {
@@ -5622,9 +5622,43 @@ export class GameUI {
                 drawMissile(left ? cx - sideOffset : cx + sideOffset, stackTop(count) + index * step + ms * 1.175, i < missiles);
             }
         }
-        if (ownDrawKey !== null) {
-            this.ownHullDrawKey = ownDrawKey;
-            this.ownHullDrawCanvas = canvas;
+        const key = previous ?? {};
+        key.variant = variant; key.heading = heading; key.accent = accent; key.hostile = hostile;
+        key.missiles = missiles; key.capacity = missileCapacity; key.ratio = ratio;
+        if (!previous) outlines.set(canvas, key);
+    }
+    drawRadarDial(ctx, radius, ratio, ringFractions, combat, paths) {
+        ctx.lineWidth = Math.max(1, ratio);
+        for (let index = 0; index < ringFractions.length; index += 1) {
+            if (ringFractions[index] >= .98) continue;
+            ctx.strokeStyle = index === 0 ? 'rgba(224, 186, 104, .3)' : 'rgba(115, 203, 185, .35)';
+            if (paths?.[index]) { ctx.stroke(paths[index]); continue; }
+            const ring = paths ? new Path2D() : ctx;
+            if (!paths) ctx.beginPath();
+            ring.arc(0, 0, radius * radarWarpFraction(ringFractions[index], combat, ringFractions[1]), 0, Math.PI * 2);
+            if (paths) { paths[index] = ring; ctx.stroke(ring); }
+            else ctx.stroke();
+        }
+        ctx.strokeStyle = 'rgba(115, 203, 185, .35)';
+        if (paths?.cross) ctx.stroke(paths.cross);
+        else {
+            const cross = paths ? new Path2D() : ctx;
+            if (!paths) ctx.beginPath();
+            cross.moveTo(-radius, 0); cross.lineTo(radius, 0);
+            cross.moveTo(0, -radius); cross.lineTo(0, radius);
+            if (paths) { paths.cross = cross; ctx.stroke(cross); }
+            else ctx.stroke();
+        }
+        ctx.fillStyle = '#e0ba68';
+        if (paths?.pilot) ctx.fill(paths.pilot);
+        else {
+            const pilot = paths ? new Path2D() : ctx;
+            if (!paths) ctx.beginPath();
+            pilot.moveTo(0, -7 * ratio);
+            pilot.lineTo(-5 * ratio, 5 * ratio); pilot.lineTo(5 * ratio, 5 * ratio);
+            pilot.closePath();
+            if (paths) { paths.pilot = pilot; ctx.fill(pilot); }
+            else ctx.fill();
         }
     }
     drawRadar(contacts, rings, searchRings = [], warpCombat = 0.2) {
@@ -5645,7 +5679,8 @@ export class GameUI {
         }
         const width = Math.max(1, Math.round((this.radarCssWidth || 150) * ratio));
         const height = Math.max(1, Math.round((this.radarCssHeight || 150) * ratio));
-        if (canvas.width !== width || canvas.height !== height) {
+        const resized = canvas.width !== width || canvas.height !== height;
+        if (resized) {
             canvas.width = width;
             canvas.height = height;
         }
@@ -5653,14 +5688,6 @@ export class GameUI {
         const cx = width / 2;
         const cy = height / 2;
         const radius = Math.min(width, height) * 0.44;
-        // Distance labels are sparse but important. Keep them at a true 10px
-        // CSS floor rather than the old 8px bitmap text, including on 1x
-        // landscape-phone captures; the bitmap backing store follows CSS pixels.
-        const radarTextFont = `${Math.max(10, Math.floor(10.5 * ratio))}px "Courier New", monospace`;
-        ctx.clearRect(0, 0, width, height);
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.lineWidth = Math.max(1, ratio);
         // Calibrated range rings as fractions of the outer ring (radarRange):
         // the mid ring marks scan range and the warm inner ring marks the
         // dark-detection line — the "invisible past here" threshold. The scan
@@ -5670,38 +5697,28 @@ export class GameUI {
         const scanFraction = ringFractions[1] ?? 0.5;
         const combat = Math.min(0.35, Math.max(0.05, warpCombat));
         const warp = (fraction) => radarWarpFraction(fraction, combat, scanFraction);
-        const warpPoint = (x, y) => {
+        const radialScale = (x, y) => {
             const r = Math.hypot(x, y);
-            if (r <= 0)
-                return [x, y];
-            const scale = warp(r) / r;
-            return [x * scale, y * scale];
+            return r > 0 ? warp(r) / r : 1;
         };
-        for (let index = 0; index < ringFractions.length; index += 1) {
-            // When the pilot broadcasts, the dark-visibility ring merges with
-            // the horizon (full signature) — skip it so only the scan ring and
-            // the outer ring (plus the cross-hair) remain.
-            if (ringFractions[index] >= 0.98)
-                continue;
-            ctx.strokeStyle = index === 0 ? 'rgba(224, 186, 104, .3)' : 'rgba(115, 203, 185, .35)';
-            ctx.beginPath();
-            ctx.arc(0, 0, radius * warp(ringFractions[index]), 0, Math.PI * 2);
-            ctx.stroke();
+        let dial = this.radarDial;
+        const changed = !dial || dial.width !== width || dial.height !== height || dial.ratio !== ratio
+            || dial.combat !== combat || dial.inner !== ringFractions[0] || dial.scan !== scanFraction
+            || dial.outer !== ringFractions[2];
+        if (changed) {
+            dial = this.radarDial = {width, height, ratio, combat,
+                inner: ringFractions[0], scan: scanFraction, outer: ringFractions[2],
+                paths: typeof Path2D === 'function' ? {} : undefined,
+                font: `${Math.max(10, Math.floor(10.5 * ratio))}px "Courier New", monospace`};
         }
-        ctx.strokeStyle = 'rgba(115, 203, 185, .35)';
-        ctx.beginPath();
-        ctx.moveTo(-radius, 0);
-        ctx.lineTo(radius, 0);
-        ctx.moveTo(0, -radius);
-        ctx.lineTo(0, radius);
-        ctx.stroke();
-        ctx.fillStyle = '#e0ba68';
-        ctx.beginPath();
-        ctx.moveTo(0, -7 * ratio);
-        ctx.lineTo(-5 * ratio, 5 * ratio);
-        ctx.lineTo(5 * ratio, 5 * ratio);
-        ctx.closePath();
-        ctx.fill();
+        const empty = !contacts.length && !searchRings.length;
+        if (empty && dial.empty && !resized) return;
+        dial.empty = empty;
+        const radarTextFont = dial.font;
+        ctx.clearRect(0, 0, width, height);
+        ctx.save();
+        ctx.translate(cx, cy);
+        this.drawRadarDial(ctx, radius, ratio, ringFractions, combat, dial.paths);
         const now = performance.now();
         // Active searches: a dashed ring at the last-known-position anchor,
         // scaled to the sweep radius — blue for a Concord patrol, red for a
@@ -5711,9 +5728,9 @@ export class GameUI {
         // they stay on top.
         const sweepPulse = 0.65 + 0.35 * Math.sin(now / 260);
         for (const ring of searchRings) {
-            const [wx, wy] = warpPoint(ring.x, ring.y);
-            const x = wx * radius;
-            const y = wy * radius;
+            const scale = radialScale(ring.x, ring.y);
+            const x = ring.x * scale * radius;
+            const y = ring.y * scale * radius;
             const r = Math.max(3 * ratio, warp(ring.fraction) * radius);
             const stroke = ring.color === 'red' ? 'rgba(255, 90, 67, 0.9)' : 'rgba(108, 200, 228, 0.9)';
             ctx.globalAlpha = sweepPulse;
@@ -5751,9 +5768,9 @@ export class GameUI {
             // Beyond-horizon gates clamp to the rim and carry their distance.
             const waypoint = contact.raceGate ?? contact.waypoint;
             if (waypoint) {
-                const [wx, wy] = warpPoint(contact.x, contact.y);
-                const x = wx * radius;
-                const y = wy * radius;
+                const scale = radialScale(contact.x, contact.y);
+                const x = contact.x * scale * radius;
+                const y = contact.y * scale * radius;
                 const state = waypoint.state;
                 const color = contact.type === 'objective' ? '#ffd24a' : contact.raceGathering ? '#5be4d0' : state === 'next' ? '#3dff6e' : state === 'upcoming' ? '#ffd24a' : state === 'shortcut' ? '#c894ff' : '#9fb0bd';
                 const gateSize = 4.2 * ratio;
@@ -5803,9 +5820,9 @@ export class GameUI {
                 ctx.globalAlpha = 1;
                 continue;
             }
-            const [wx, wy] = warpPoint(contact.x, contact.y);
-            const x = wx * radius;
-            const y = wy * radius;
+            const scale = radialScale(contact.x, contact.y);
+            const x = contact.x * scale * radius;
+            const y = contact.y * scale * radius;
             if(contact.type==='mine'||contact.type==='armed-mine'){
                 const armed=contact.type==='armed-mine',size=(armed?2.5:1.75)*ratio;
                 ctx.strokeStyle=armed?'#ff785f':'#bd6e62';
