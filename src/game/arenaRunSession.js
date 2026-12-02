@@ -116,7 +116,7 @@ export const ArenaRunMethods={
   }
   if(action==='wingman'){
    const wingman=hireRunWingman(this.save,value);
-   if(wingman){this.ui.runFitNotice='';this.ui.pushEvent(t('Veteran wingman hired: {ship} · {name}',{ship:t(SHIPS[wingman.hullId]?.name??wingman.hullId),name:wingman.name}),'success',6000);this.syncWingmanOrders();}
+   if(wingman){this.ui.runFitNotice='';this.ui.pushEvent(t('Veteran wingman hired: {ship} · {name}',{ship:t(SHIPS[wingman.hullId]?.name??wingman.hullId),name:wingman.name}),'success',6000, t('WINGMAN HIRED'));this.syncWingmanOrders();}
    else this.ui.runFitNotice=t((r.wingmen??[]).filter(entry=>entry.alive!==false).length>=MAX_RUN_WINGMEN?'Your wing is already at full strength.':'That pilot is no longer on the roster.');
   }
   if(action==='fit')this.ui.runFitNotice=fitRunItem(this.save,key,Number(index),value)?'':t('That fitting exceeds the limits or leaves no forward gun.');
@@ -143,7 +143,7 @@ export const ArenaRunMethods={
   writeArenaRun(this.save);this.placeDeploymentStart();this.ui.hideArena();this.ui.hidePause();this.ui.showHud();
   this.audio.freshFight?.();
   const site=arenaSite(wave.site);
-  this.ui.pushEvent(t('Wave {wave} of {total}',{wave:r.wave+1,total:RUN_WAVES.length})+' · '+t(wave.name)+' · '+t(site.name)+', '+t(site.place),'info',5000);
+  this.ui.pushEvent(t('Wave {wave} of {total}',{wave:r.wave+1,total:RUN_WAVES.length})+' · '+t(wave.name)+' · '+t(site.name)+', '+t(site.place),'info',5000, t('WAVE {wave}/{total}',{wave:r.wave+1,total:RUN_WAVES.length}));
   this.ui.showRunCountdown?.(3,t(wave.name),`${t(site.name)} · ${t(site.place)}`);
  },
  // A hired wingman is a full allied fighter: pool hull, role-fitting equipment
@@ -200,7 +200,7 @@ export const ArenaRunMethods={
    const ship=this.ships.find(entry=>entry.arenaRunWingmanId===wingman.id);
    if(ship&&ship.hull>0)continue;
    wingman.alive=false;
-   this.ui.pushEvent(t('Wingman lost: {ship} · {name}',{ship:t(SHIPS[wingman.hullId]?.name??wingman.hullId),name:wingman.name}),'danger',5200);
+   this.ui.pushEvent(t('Wingman lost: {ship} · {name}',{ship:t(SHIPS[wingman.hullId]?.name??wingman.hullId),name:wingman.name}),'danger',5200, t('WINGMAN LOST'));
   }
  },
  livingWingmanId(id){return Boolean(id)&&this.ships.some(ship=>ship.id===id&&ship.arenaRunWingman&&ship.hull>0&&!ship.poweredDown);},
@@ -214,7 +214,7 @@ export const ArenaRunMethods={
   ship.combatThreatId=undefined;ship.combatThreatUntil=0;ship.fieldTactic=undefined;
   ship.destination=[...ship.position];
   this.ui.showPilotLine?.(ship.name,t('Hull breach. I am out of this fight.'),'ally',8000);
-  this.ui.pushEvent(t('{name} is disabled for the rest of this level.',{name:ship.name}),'danger',6000);
+  this.ui.pushEvent(t('{name} is disabled for the rest of this level.',{name:ship.name}),'danger',6000, t('WINGMAN DISABLED'));
   return true;
  },
  // Called before the level is cleared away: the run record keeps each
@@ -336,7 +336,7 @@ export const ArenaRunMethods={
    // fight it had no business keeping.
    if(next!==current)for(const ship of this.ships)if(ship.arenaRunWingmanId===entry.id)ship.wingmanTargetId=undefined;
    entry.order=next;
-   this.ui.pushEvent(t('{name} to {order}',{name:entry.name,order:t(WING_ORDER_LABEL[next])}),'info',3200);
+   this.ui.pushEvent(t('{name} to {order}',{name:entry.name,order:t(WING_ORDER_LABEL[next])}),'info',3200, t('WING ORDER'));
   }
   this.syncWingmanOrders();
   writeArenaRun(this.save);return true;
@@ -401,7 +401,7 @@ export const ArenaRunMethods={
    delete ship.capitalHome;delete ship.task;ship.holdFire=false;ship.playerAwareness=1;
    ship.rotation=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,-1),origin.sub(point).normalize()).toArray();
    if(ship.hostile)selectArrival(this,ship);
-   if(variant==='concord-frigate')this.ui.pushEvent(t('Frigate entering. Lure it into the rocks, then torpedo its rear engines. Select systems on the target monitor.'),'warning',6000);
+   if(variant==='concord-frigate')this.ui.pushEvent(t('Frigate entering. Lure it into the rocks, then torpedo its rear engines. Select systems on the target monitor.'),'warning',6000, t('FRIGATE INBOUND'));
    return ship;
   }
   const ship=this.spawnShip(role,point.toArray(),undefined,undefined,{tier},{faction,hullId});
@@ -421,7 +421,7 @@ export const ArenaRunMethods={
   ship.rotation=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,-1),origin.clone().sub(point).normalize()).toArray();
   selectArrival(this,ship);
   const arrival=entry.label?t(entry.label):t('Opponent entering ahead.');
-  this.ui.pushEvent(ship.combatFit.missiles>0?`${arrival} ${t('Missile carrier: {count} missiles.',{count:ship.combatFit.missiles})}`:arrival,'warning',5000);return ship;
+  this.ui.pushEvent(ship.combatFit.missiles>0?`${arrival} ${t('Missile carrier: {count} missiles.',{count:ship.combatFit.missiles})}`:arrival,'warning',5000, t(ship.combatFit.missiles > 0 ? 'MISSILE CARRIER' : 'HOSTILE INBOUND'));return ship;
  },
  tickArenaRun(dt){
   const r=this.save.arenaRun;if(!r||r.phase!=='combat')return;

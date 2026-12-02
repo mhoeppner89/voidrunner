@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {GameUI} from '../../src/game/ui.js';
 
 test('notifications of every severity stay in the cockpit event stream',()=>{
- const ui=Object.assign(Object.create(GameUI.prototype),{recentEvents:[],sensorLog:[],save:{world:{time:10}}});
+ const ui=Object.assign(Object.create(GameUI.prototype),{recentEvents:[],save:{world:{time:10}}});
  // No DOM is supplied: notification delivery must never create a floating card.
  for(const tone of ['info','success','warning','danger']){
   ui.showToast(`message ${tone}`,tone,5000);
@@ -11,5 +11,8 @@ test('notifications of every severity stay in the cockpit event stream',()=>{
   assert.equal(ui.recentEvents.at(-1).tone,tone);
  }
  assert.equal(ui.recentEvents.length,4);
- ui.clearStatusMessages();assert.equal(ui.recentEvents.length,0);assert.equal(ui.sensorLog.length,0);
+ ui.pushSensor('Patrol requests identification.', 'warning', 5200, 'PATROL HAIL');
+ assert.equal(ui.currentEntry(ui.recentEvents).summary, 'PATROL HAIL');
+ assert.equal(ui.recentEvents.at(-1).message, 'Patrol requests identification.');
+ ui.clearStatusMessages();assert.equal(ui.recentEvents.length,0);
 });

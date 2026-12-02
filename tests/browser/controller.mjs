@@ -83,6 +83,11 @@ for (const [profile, engine, device] of [['desktop', chromium, { viewport: { wid
         await page.waitForFunction(() => __VOID_PRIVATEER__.getRuntime()?.flightPrepared && document.querySelector('#loading-screen').classList.contains('is-hidden'));
         await page.waitForTimeout(500);
         assert.equal(await page.evaluate(() => __VOID_PRIVATEER__.getRuntime().save.settings.controllerDeadzone), .14);
+        await focus('.dock-map-button'); await tap(0);
+        await page.locator('#map-panel:not(.is-hidden) .dock-map-contracts').waitFor();
+        await tap(1);
+        await page.locator('#map-panel').waitFor({state:'hidden'});
+        assert.ok(await page.locator('.dock-map-button').isVisible());
         await focus('[data-ui-command="launch"]'); await tap(0);
         await page.waitForFunction(() => !__VOID_PRIVATEER__.getRuntime().save.player.dockedAt);
         // Skip any real transit/landing shot with the controller alone.

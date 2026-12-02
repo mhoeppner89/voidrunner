@@ -47,7 +47,7 @@ function entry(session,index,rear) {
     const position=session.runEntryPosition(index%3);
     return position&&{position};
 }
-function logObjective(session,line,tone='info',summary=line) {
+function logObjective(session,line,tone='info',summary) {
     session.ui.pushEvent(line,tone,6000,summary);
     session.ui.logCommsLine?.(t('Range control'),line,'ally');
 }
@@ -67,7 +67,7 @@ function decide(session,battle,outcome,elapsed,wave) {
         line:outcome!=='success'?t('No equipment reward this level.')
             :session.ships.some(s=>s.arenaRunEnemy&&alive(s))?t('Remaining hostiles are breaking off.')
             :objective.kind==='defend'?t('The Njord is jumping out.'):'',tone:outcome==='success'?'success':'failed',ms:4000});
-    logObjective(session,t(outcome==='success'?'Objective complete.':'Objective failed. No equipment reward.'),outcome==='success'?'success':'warning',t(outcome==='success'?'Objective complete.':'Objective failed'));
+    logObjective(session,t(outcome==='success'?'Objective complete.':'Objective failed. No equipment reward.'),outcome==='success'?'success':'warning',t(outcome==='success'?'OBJECTIVE MET':'OBJECTIVE FAILED'));
     let count=0;
     for(const ship of session.ships)if(ship.arenaRunEnemy&&alive(ship)){
         ship.arenaRetreatAt=elapsed+Math.min(9.5,2+count++*.6);
@@ -638,7 +638,7 @@ function opening(session,wave,battle,elapsed) {
     battle.group=1;battle.lastArrival=elapsed;
     if(wave.objective){
         if(wave.objective.seconds&&battle.target)runTransport(session,battle.target,wave.objective.seconds);
-        logObjective(session,t(wave.hint),'info',t(wave.objective.label));
+        logObjective(session,t(wave.hint),'info',t(wave.objective.kind === 'defend' ? 'DEFEND NJORD' : wave.objective.kind === 'stop' ? 'STOP NJORD' : 'DESTROY TARGET'));
     }
     return true;
 }
@@ -685,7 +685,7 @@ export function tickBattle(session,wave,elapsed) {
             if(specs.some(s=>s.primary)){
                 battle.primaryAt=elapsed;
                 if(wave.objective?.seconds)runTransport(session,battle.target,wave.objective.seconds);
-                if(wave.objective)logObjective(session,t(wave.hint),'info',t(wave.objective.label));
+                if(wave.objective)logObjective(session,t(wave.hint),'info',t(wave.objective.kind === 'defend' ? 'DEFEND NJORD' : wave.objective.kind === 'stop' ? 'STOP NJORD' : 'DESTROY TARGET'));
             }
             battle.warning=null;session.ui.setRunInbound?.(null);
         }

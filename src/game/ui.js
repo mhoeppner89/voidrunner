@@ -19,7 +19,7 @@ import { CanvasSizeCache } from './canvasSizeCache.js';
 import {cockpitDamageMarkup,CANOPY_APERTURES} from './cockpitDamage.js';
 import {RUN_EQUIPMENT_RARITY,RUN_WAVES,HULL_STAGES,DECISION_STAGES,isPendingDecision,waveAct,readArenaRun,arenaRecord,runScore,runRewardPlan,runHullOffers,runWingmanOffers,WING_ORDERS,WING_ORDER_LABEL,WING_ORDER_HINT,WING_ORDER_SHORT,normalizeWingOrder,wingmanOrder} from './arenaRun.js';
 import {MAX_RUN_WINGMEN} from './shipPool.js';
-import { COMMODITIES, CONCORD_CAPITAL_CLASSES, DOCK_LOCATION_IDS, EQUIPMENT, FACTION_NAMES, GUILD_NAMES, GUILD_RANK_NAMES, dockArtId, LOCATIONS, SHIPS, SYSTEM_MAP_EXTENT, commodityIds, displaySpeed, routeDistanceBetween, ROUTE_DISTANCE_SCALE } from './data.js';
+import { COMMODITIES, CONCORD_CAPITAL_CLASSES, DOCK_LOCATION_IDS, EQUIPMENT, FACTION_NAMES, GUILD_NAMES, GUILD_RANK_NAMES, dockArtId, LOCATIONS, SHIPS, SYSTEM_MAP_EXTENT, commodityIds, displaySpeed, navLocationIdsForSystem, routeDistanceBetween, ROUTE_DISTANCE_SCALE } from './data.js';
 import { GALAXY_SECTORS, JUMP_ROUTES, SYSTEMS, planRoute, routeAvailable } from './galaxy.js';
 import { cargoCapacity, cargoMass, currentProfitableRoutes, denPrice, knownMarketQuotes, quoteCommodityTrade, SYNDICATE_DEN_FAVOR } from './economy.js';
 import { formatCredits, formatDuration, formatNumber } from './random.js';
@@ -38,7 +38,7 @@ import { HULL_TRADE_IN_RATE, quoteShipTrade } from './shipTrade.js';
 import { LOADOUT_KEYS, HARDPOINT_SPECS, OUTFIT_ITEMS, OUTFIT_ITEM_IDS, RESALE_RATE, itemAvailable, itemFitsMount, loadoutFor, quoteOutfitting } from './outfitting.js';
 import { playerStrengthValue } from './playerStrength.js';
 import { dangerLabel } from './careerDanger.js';
-import { contractRegionDanger, guildJoinCost, missionAvailableThroughGate, missionBriefing, missionTitle } from './missions.js';
+import { contractRegionDanger, guildJoinCost, missionAvailableThroughGate, missionBriefing, missionTargetId, missionTitle } from './missions.js';
 import { getTutorialQuest, tutorialCampaignSummary, tutorialCardContent, tutorialDialogue, tutorialPeople, tutorialConversation, tutorialContentUnlocked, tutorialTradePrice, tutorialLaunchBlock, TUTORIAL_MINING_CONTRACT_ID, TUTORIAL_MARA_CALL_MIN_COMBAT_VALUE } from './tutorialCampaign.js';
 import { canMineWithHull, DRONE_BAY_CAPACITY, DRONE_TYPES, droneBayLayoutFor } from './droneData.js';
 const WARM_IMAGE_TIMEOUT_MS = 5000;
@@ -551,6 +551,7 @@ const layoutSystemMapPoints = (locationIds, systemId) => {
     }
     return new Map(points.map(({ id, left, top }) => [id, { left, top }]));
 };
+const mapObjectiveCount = count => count === 1 ? t('1 objective') : t('{count} objectives', {count});
 const mapLocationLabel = (location) => location?.kind === 'jump-point' && location.destinationSystemId
     ? t('TO {system}', { system: SYSTEMS[location.destinationSystemId]?.shortName ?? location.shortName })
     : location?.shortName ?? '';
@@ -1084,12 +1085,7 @@ export class GameUI {
     elementCache = new Map();
     shipPreviews = [];
     shipPreviewGeneration = 0;
-    // Monitor surfaces replace the in-flight toast stack: recentEvents feeds
-    // the own-ship flight-recorder ticker + the ship-menu history, sensorLog
-    // feeds the radar's local-space line. Both ring-buffer so a busy fight
-    // never grows the DOM, and entries carry their own expiry for the ticker.
     recentEvents = [];
-    sensorLog = [];
     mapPointer;
     lastMapPointerSelection;
     mapView = 'sector';
@@ -1540,6 +1536,7 @@ export class GameUI {
         <section id="multiplayer-panel" class="multiplayer-panel is-hidden" role="dialog" aria-modal="true" aria-labelledby="multiplayer-heading"></section>
         <section id="story-panel" class="story-panel is-hidden" role="dialog" aria-modal="true" aria-labelledby="story-heading"></section>
         <section id="dock-screen" class="dock-screen is-hidden" aria-label="${t('Docked location')}"></section>
+        <div id="console-notice" role="status" aria-live="polite" aria-atomic="true" hidden><i aria-hidden="true"></i><span></span></div>
         <section id="map-panel" class="modal-panel is-hidden" aria-label="${t('Navigation map')}"></section>
         <section id="ship-panel" class="modal-panel is-hidden" aria-label="${t('Ship status')}"></section>
         <section id="pause-panel" class="modal-panel is-hidden" aria-label="${t('Pause and settings')}"></section>
@@ -1743,6 +1740,7 @@ export class GameUI {
                 const destinationId = target.dataset.missionCourse;
                 if (Object.hasOwn(LOCATIONS, destinationId) && this.actions?.setDestination?.(destinationId)) {
                     if (target.closest('#ship-panel')) this.actions.resumeFlight();
+                    if (target.closest('#map-panel')) this.hideMap();
                     this.showToast(t('Course set for {destination}.', { destination: LOCATIONS[destinationId].name }), 'success', 2600);
                 }
             }
@@ -2101,7 +2099,7 @@ export class GameUI {
                 this.actions?.resumeFlight();
                 break;
             case 'map':
-                this.actions?.openMap();
+                this.actions?.openMap(element.dataset.destination);
                 break;
             case 'close-map':
                 this.hideMap();
@@ -2114,6 +2112,13 @@ export class GameUI {
                 break;
             case 'syndicate-pay':
                 this.actions?.paySyndicateBerth?.();
+                break;
+            case 'recovery-services':
+            case 'dismiss-recovery':
+                this.recoveryReceipt = undefined;
+                this.deferTowSettlements = command === 'recovery-services';
+                if (command === 'recovery-services') this.switchToTerminal('services');
+                else this.renderDock();
                 break;
             case 'dismiss-mission-settlements':
                 this.actions?.acknowledgeMissionSettlements?.();
@@ -2369,7 +2374,9 @@ export class GameUI {
     showStartupError(visible) {
         this.root.querySelector('#title-startup-error')?.classList.toggle('is-hidden', !visible);
     }
-    showDock(save, locationId, {arrival=false}={}) {
+    showDock(save, locationId, {arrival=false, recovery}={}) {
+        this.recoveryReceipt = recovery;
+        this.deferTowSettlements = false;
         this.cancelVesperLaunchTransition();
         this.cancelPlanetTransit();
         this.concourseAtmosphereArrival=arrival&&['planet','station'].includes(LOCATIONS[locationId]?.kind);
@@ -2670,14 +2677,22 @@ export class GameUI {
           <div class="dock-cargo sx-chip" role="img" aria-label="${t('Cargo')} ${cargoMass(this.save.player).toFixed(1)} / ${cargoCapacity(this.save.player)}">${uiIcon('cargo', 18)}<span><small>${t('Cargo')}</small><b>${Number(cargoMass(this.save.player).toFixed(1))}/${formatNumber(cargoCapacity(this.save.player))}</b></span><i class="sx-meter"><i style="width:${Math.min(100, cargoMass(this.save.player) / Math.max(1, cargoCapacity(this.save.player)) * 100).toFixed(1)}%"></i></i></div>
           <div class="dock-wallet sx-chip">${uiIcon('credits', 18)}<span><span>${t('CREDIT')}</span><strong>${formatCredits(this.save.player.credits)}</strong></span></div>
           <button type="button" class="dock-launch-button sx-launch dock-pointer" data-ui-command="launch-dock" aria-label="${escapeHtml(t('Launch the docked {ship}', { ship: SHIPS[this.save.player.shipId]?.name ?? '' }))}">${uiIcon('flight', 18)}<span>${t('Launch')}</span></button>
+          <button class="dock-map-button sx-icon-button dock-pointer" data-ui-command="map" aria-label="${t('Navigation map')}" title="${t('Navigation map')} (K)">${uiIcon('map')}</button>
           <button class="dock-options-button sx-icon-button dock-pointer" data-ui-command="options" aria-label="${t('Options')}">${uiIcon('gear')}</button>
         </div>
       </header>
       ${notices ? `<div class="dock-notice-stack">${notices}</div>` : ''}
       <div class="dock-content">${terminal}</div>
       ${this.renderSyndicateCard()}
-      ${this.renderMissionSettlements()}
+      ${this.recoveryReceipt ? this.renderRecoveryReceipt() : this.renderMissionSettlements()}
     `;
+        // renderDock replaces the header and its siblings on every purchase.
+        // A notice raised by another screen (pause, map) must not resurface
+        // over the dock when its panel is replaced; a dock notice stays.
+        if (this.consoleNotice && !this.consoleNotice.isConnected) {
+            dock.append(this.consoleNotice);
+            if (this.consoleNotice.dataset.owner !== 'dock-screen') this.consoleNotice.hidden = true;
+        }
         this.syncPaintControls();
         if (this.dockTerminal === 'services') this.mountShipPreviews();
         if (this.dockTerminal === 'concourse') void this.mountConcourseShip();
@@ -2813,8 +2828,21 @@ export class GameUI {
         </div>
       </div>`;
     }
+    renderRecoveryReceipt() {
+        const {fee, cargoLost, missilesLost, hullPercent} = this.recoveryReceipt;
+        return `<div class="mission-settlement recovery-receipt" role="dialog" aria-modal="true" aria-label="${t('Emergency recovery')}">
+          <div class="mission-settlement-panel">
+            <header><div><h3>${t('Emergency recovery')}</h3><p>${t('Tow fee paid')}</p></div><strong>${formatCredits(fee)}</strong></header>
+            <dl class="recovery-totals">
+              <div><dt>${t('Cargo lost')}</dt><dd>${cargoLost.toLocaleString(getLanguage(), {maximumFractionDigits: 2})} t</dd></div>
+              <div><dt>${t('Missiles lost')}</dt><dd>${missilesLost}</dd></div>
+              <div><dt>${t('Hull')}</dt><dd>${hullPercent}%</dd></div>
+            </dl>
+            <div class="recovery-actions"><button class="sx-btn sx-btn-primary" data-ui-command="recovery-services">${uiIcon('repair')}${t('SERVICES')}</button><button class="sx-btn sx-btn-secondary" data-ui-command="dismiss-recovery">${t('ACKNOWLEDGE')}</button></div>
+          </div></div>`;
+    }
     renderMissionSettlements() {
-        if (this.save?.world?.syndicatePending)
+        if (this.save?.world?.syndicatePending || (this.deferTowSettlements && this.dockTerminal === 'services'))
             return '';
         const settlements = Array.isArray(this.save?.world?.missionSettlements)
             ? this.save.world.missionSettlements
@@ -3033,6 +3061,7 @@ export class GameUI {
     `;
     }
     switchToTerminal(tab, panel = 'people') {
+        if (tab !== 'services') this.deferTowSettlements = false;
         this.paintEditorOpen=false;this.paintDraft=undefined;
         this.dockTab = tab;
         this.dockTerminal = tab;
@@ -3739,15 +3768,7 @@ export class GameUI {
         return Number.isFinite(mission.deadline) ? formatDuration(mission.deadline - this.save.world.time) : t('NO DEADLINE');
     }
     missionTargetId(mission) {
-        if (mission.kind === 'chart')
-            return sitesByRoute.get(mission.routeId)?.find(site => !this.save.world.scannedNodes.includes(site.id))?.id ?? mission.destination;
-        if (mission.kind === 'mining' && mission.claimNodeId)
-            return 'shardbelt';
-        if (mission.kind === 'salvage')
-            return mission.targetZone ?? 'mourning-line';
-        if (mission.kind === 'bounty')
-            return mission.targetZone;
-        return mission.destination;
+        return missionTargetId(this.save, mission);
     }
     missionRequiredMass(mission) {
         if (!['delivery', 'transport', 'smuggle'].includes(mission.kind))
@@ -3911,6 +3932,7 @@ export class GameUI {
           ${!active&&mission.kind==='race'?`<div class="race-hull-options">${Object.values(RACE_HULLS).map(h=>`<button data-race-hull="${h.id}" aria-pressed="${(this.save.player.raceHullChoice??'talon')===h.id}">${h.name}<small>${h.style}</small></button>`).join('')}</div>`:''}${!active && eligibility.issues.length ? `<ul class="mission-blockers">${eligibility.issues.map((issue) => `<li class="sx-hint is-danger">${escapeHtml(issue)}</li>`).join('')}</ul>` : ''}
           </div><footer class="mission-dossier-actions ${discardable ? 'has-discard' : ''}">
             ${active ? `<button type="button" class="primary sx-btn sx-btn-primary" data-mission-course="${route.targetId}" ${route.targetId ? '' : 'disabled'}>${t('SET COURSE')}</button>` : `<button type="button" class="primary sx-btn sx-btn-primary" data-mission-id="${mission.id}" ${eligibility.ok && (tutorialContentUnlocked(this.save)||mission.id===TUTORIAL_MINING_CONTRACT_ID&&getTutorialQuest(this.save)?.flags.miningExplained) ? '' : 'disabled'}>${mission.locked ? t('COURSE LOCKED') : t('ACCEPT')}${mission.deposit > 0 && !mission.locked ? `<small>${t('BOND')} ${formatCredits(mission.deposit)}</small>` : ''}</button>`}
+            ${LOCATIONS[route.targetId] ? `<button type="button" class="sx-btn sx-btn-secondary" data-ui-command="map" data-destination="${route.targetId}">${t('SHOW ON MAP')}</button>` : ''}
             ${mission.id===TUTORIAL_MINING_CONTRACT_ID&&!getTutorialQuest(this.save)?.flags.miningExplained?`<small>${t('Talk to Rin first.')}</small>`:''}
             ${discardable ? `<button type="button" class="mission-discard-action sx-btn sx-btn-ghost" data-mission-discard="${mission.id}" aria-expanded="${confirmingDiscard}">${t('DISCARD CONTRACT')}</button>` : ''}
             ${!active && !tutorialContentUnlocked(this.save) && mission.id!==TUTORIAL_MINING_CONTRACT_ID?`<small>${t('Finish the family prologue to take on contracts and races.')}</small>`:''}
@@ -4802,9 +4824,7 @@ export class GameUI {
             setText('#hyperdrive-card b', model.raceControl ? t(model.raceControl) : model.multiplayer ? t('JUMP OFF') : 'HYPERDRIVE');
             setHudAttribute(card, 'aria-label', model.raceControl ? t(model.raceControl) : model.multiplayer ? t('Hyperdrive disabled') : t('Hyperdrive: engage jump to nav point'));
         }
-        // Monitor tickers: the own-ship flight recorder and the radar sensor
-        // log replace the in-flight toast stack. Each shows the newest entry
-        // whose display window is still open, colored by its tone.
+        // The own monitor shows the latest recorder entry or an active warning.
         const renderTicker = (selector, entry) => {
             const ticker = this.el(selector);
             if (!ticker)
@@ -4842,6 +4862,7 @@ export class GameUI {
         const ownStatus = model.ownMonitorStatus
             ? {
                 message: model.ownMonitorStatus,
+                summary: model.ownMonitorSummary,
                 tone: String(model.ownMonitorStatus).startsWith('+') ? 'success' : 'warning',
             }
             : this.currentEntry(this.recentEvents);
@@ -5946,24 +5967,24 @@ export class GameUI {
     }
     clearStatusMessages() {
         this.recentEvents=[];
-        this.sensorLog=[];
+        if (this.consoleNotice) this.consoleNotice.hidden = true;
     }
-    // Keep notifications on the cockpit's existing ticker and in its event log.
-    // The method name remains for callers that previously requested a toast.
-    showToast(message, tone = 'info', duration = 3400) {
-        this.pushEvent(message,tone,duration);
+    showToast(message, tone = 'info', duration = 3400, summary) {
+        this.pushEvent(message, tone, duration, summary);
     }
     // Own-ship flight recorder: combat/career events land on the own monitor's
     // ticker and persist in the ship menu's RECENT EVENTS (like the comms log).
-    pushEvent(message, tone = 'info', duration = 5600, summary = '') {
-        const now = this.save?.world.time ?? 0;
+    pushEvent(message, tone = 'info', duration = 5600, summary = '', {notice = true} = {}) {
+        const now = this.save?.world?.time ?? 0;
         // `until` rides the sim clock (the ship-menu history ordering); the
         // ticker window itself expires on the REAL clock — sim time stalls
         // (throttled tab, frame drops, menu pauses), and a world-time-only
         // expiry left the last line stuck on the monitor forever (user
         // report: the bounty message never disappeared).
         const previous = this.recentEvents.at(-1);
-        const expiresAt = performance.now() + duration;
+        const outsideFlight = notice && (this.titleVisible || this.save?.player?.dockedAt || (this.root && this.isModalOpen))
+            && this.showConsoleNotice(message, tone, duration);
+        const expiresAt = outsideFlight ? 0 : performance.now() + duration;
         if (previous?.message === message && previous.tone === tone && now - previous.at < 5) {
             previous.count = (previous.count ?? 1) + 1;
             previous.at = now;
@@ -5976,19 +5997,45 @@ export class GameUI {
         if (this.recentEvents.length > 24)
             this.recentEvents.shift();
     }
-    // Radar sensor log: local-space traffic/encounter chatter lives on the nav
-    // monitor's ticker rather than the toast stack.
-    pushSensor(message, tone = 'info', duration = 5600) {
-        const now = this.save?.world.time ?? 0;
-        this.sensorLog.push({ message, tone, at: now, until: now + duration / 1000, expiresAt: performance.now() + duration });
-        if (this.sensorLog.length > 12)
-            this.sensorLog.shift();
+    pushSensor(message, tone, duration, summary) {
+        this.pushEvent(message, tone, duration, summary);
+    }
+    showConsoleNotice(message, tone, duration) {
+        // Keep the lane in the screen that raised the notice. Hiding that
+        // screen also hides its notice, including on the first flight frame.
+        const panel = this.consoleNoticePanel();
+        if (!panel) return false;
+        const lane = this.consoleNotice ??= this.root.querySelector('#console-notice');
+        panel.append(lane);
+        lane.dataset.owner = panel.id;
+        const header = panel.querySelector('.modal-card > header, .ship-console-header, .dock-header, .title-utilities, header');
+        const bottom = header?.getBoundingClientRect().bottom ?? panel.getBoundingClientRect().top;
+        lane.style.top = `${Math.max(0, bottom - panel.getBoundingClientRect().top) + 3}px`;
+        lane.dataset.tone = tone;
+        lane.hidden = false;
+        lane.classList.remove('is-fading');
+        lane.querySelector('span').textContent = message;
+        clearTimeout(this.noticeTimer);
+        clearTimeout(this.noticeFadeTimer);
+        this.noticeTimer = setTimeout(() => {
+            lane.classList.add('is-fading');
+            this.noticeFadeTimer = setTimeout(() => { lane.hidden = true; }, 180);
+        }, duration);
+        return true;
+    }
+    consoleNoticePanel() {
+        if (!this.root) return;
+        for (const id of ['pause-panel','ship-panel','map-panel','chat-panel','adventure-panel','story-panel',
+            'new-career-panel','multiplayer-panel','arena-panel','dock-screen','title-screen']) {
+            const panel = this.el('#' + id);
+            if (panel && !panel.classList.contains('is-hidden')) return panel;
+        }
     }
     // The newest entry whose display window is still open; undefined when the
     // line has expired (the ticker then fades back to its idle state).
     currentEntry(log) {
         const nowReal = performance.now();
-        const nowSim = this.save?.world.time ?? 0;
+        const nowSim = this.save?.world?.time ?? 0;
         for (let index = log.length - 1; index >= 0; index -= 1) {
             const entry = log[index];
             // Prefer the real-clock window; fall back to the sim clock for
@@ -6247,14 +6294,32 @@ export class GameUI {
             section.hidden = section.dataset.mapViewPanel !== view;
         });
     }
-    showMap(model) {
+    mapContracts(missions) {
+        const rows = missions.map(mission => {
+            const route = this.missionRoute(mission);
+            // Two contracts can share a destination: the title tells them apart,
+            // the second line says where and how far (LOCAL like the board).
+            const where = route.hops ? `${route.targetName} · ${route.systemName ?? ''} · ${this.jumpCountLabel(route.hops)}` : `${route.targetName} · ${t('LOCAL')}`;
+            return `<article class="map-contract"><div><strong>${escapeHtml(missionTitle(mission))}</strong>
+              <small>${escapeHtml(where)}</small>
+              <small>${t('DEADLINE')} · ${this.deadlineLabel(mission)}</small></div>
+              <button class="sx-btn sx-btn-secondary" data-mission-course="${escapeHtml(route.targetId ?? '')}" ${LOCATIONS[route.targetId] ? '' : 'disabled'}>${t('SET COURSE')}</button></article>`;
+        });
+        return `<section class="map-section local-map-section dock-map-contracts">
+            <div class="map-section-heading"><span>${t('ACTIVE CONTRACTS')}</span><b>${rows.length}</b></div>
+            <div class="contact-list">${rows.join('') || `<p>${t('No active contracts.')}</p>`}</div></section>`;
+    }
+    showMap(model, destinationId) {
         if (!this.save)
             return;
         const panel = this.root.querySelector('#map-panel');
-        const system = SYSTEMS[model.systemId] ?? SYSTEMS['helios-verge'];
+        const focus = LOCATIONS[destinationId];
+        const system = SYSTEMS[focus?.systemId ?? model.systemId] ?? SYSTEMS['helios-verge'];
+        const here = system.id === model.systemId;
+        if (focus) this.mapView = 'sector';
         const chartedRoutes = JUMP_ROUTES.filter(route => routeAvailable(route, this.save.world.discoveredRouteIds));
         const chartedRouteIds = new Set(chartedRoutes.map(route => route.id));
-        const localIds = (model.navLocationIds ?? Object.keys(LOCATIONS).filter((id) => LOCATIONS[id].systemId === system.id))
+        const localIds = ((here ? model.navLocationIds : undefined) ?? navLocationIdsForSystem(system.id))
             .filter(id => !LOCATIONS[id].discoveryRouteId || chartedRouteIds.has(LOCATIONS[id].discoveryRouteId));
         const signals = new Map();
         for (const id of localIds) {
@@ -6267,12 +6332,39 @@ export class GameUI {
         const systems = model.systems ?? Object.values(SYSTEMS);
         const systemIds = new Set(systems.map(entry => entry.id));
         const routes = chartedRoutes.filter(route => systemIds.has(route.fromSystemId) && systemIds.has(route.toSystemId));
-        if (this.galaxyChart?.model.systemId !== system.id) this.galaxySectorId = system.sectorId;
-        this.galaxyChart = { model, systems, routes };
+        const locations = new Map(), objectiveSystems = new Map(), sectors = new Map();
+        const missions = [...this.save.activeMissions];
+        const race = model.raceContract;
+        if (race) missions.push(race);
+        const objectives = missions.map(mission => this.missionTargetId(mission));
+        if (model.tutorial?.active) objectives.push(model.tutorial.destinationId);
+        for (const id of objectives) {
+            const location = LOCATIONS[id];
+            if (!location) continue;
+            const sectorId = SYSTEMS[location.systemId].sectorId;
+            locations.set(id, (locations.get(id) ?? 0) + 1);
+            objectiveSystems.set(location.systemId, (objectiveSystems.get(location.systemId) ?? 0) + 1);
+            sectors.set(sectorId, (sectors.get(sectorId) ?? 0) + 1);
+        }
+        // A chart contract can be flown in either order. Keep its other
+        // local signals marked while counting the contract once per system.
+        for (const mission of missions) {
+            if (mission.kind !== 'chart') continue;
+            const target = this.missionTargetId(mission);
+            for (const site of sitesByRoute.get(mission.routeId) ?? []) {
+                if (site.id !== target && signals.has(site.id))
+                    locations.set(site.id, (locations.get(site.id) ?? 0) + 1);
+            }
+        }
+        const plan = model.plannedSystemId && planRoute({systemId:model.systemId}, {systemId:model.plannedSystemId},
+            {discoveredRouteIds:this.save.world.discoveredRouteIds});
+        if (focus || this.galaxyChart?.model.systemId !== model.systemId) this.galaxySectorId = system.sectorId;
+        this.galaxyChart = { model, systems, routes, objectiveSystems, routeIds: new Set(plan?.routeIds) };
+        const headingTarget = focus ?? LOCATIONS[model.navTargetId];
         panel.innerHTML = `
       <div class="modal-card map-card" data-active-view="${this.mapView}">
         <header>
-          <div class="map-title"><h2>${escapeHtml(system.name)} ${t('System')}</h2></div>
+          <div class="map-title"><h2>${escapeHtml(system.name)} ${t('System')}</h2>${plan?.ok ? `<small>${this.jumpCountLabel(plan.hopCount)}</small>` : ''}</div>
           <div class="map-header-controls">
             <div class="map-view-toggle" role="tablist" aria-label="${t('Switch navigation view')}">
               <button id="map-sector-tab" type="button" role="tab" data-map-view="sector" aria-controls="map-sector-view">${t('SECTOR')}</button>
@@ -6285,26 +6377,25 @@ export class GameUI {
           ${tutorialCampaignSummary(this.save)?.stepId==='plot-vesper'?`<p class="map-tutorial-instruction">${t('Select Vesper on the navigation map.')}</p>`:''}
           <div class="navigation-map-layout sector-map-layout">
             <section class="map-section system-map-section">
-              <div class="map-section-heading"><span>${t('SYSTEM POINTS')} <em class="system-star-key star-${escapeHtml(system.id)}"><i aria-hidden="true"></i>${t(stellarLabel(system))}</em></span><b>${escapeHtml(signals.get(model.navTargetId)?.name ?? mapLocationLabel(LOCATIONS[model.navTargetId]))} · ${t('DANGER')}: ${t(LOCATIONS[model.navTargetId]?.security.label ?? system.security.label)}</b></div>
+              <div class="map-section-heading"><span>${t('SYSTEM POINTS')} <em class="system-star-key star-${escapeHtml(system.id)}"><i aria-hidden="true"></i>${t(stellarLabel(system))}</em></span><b>${escapeHtml(signals.get(headingTarget.id)?.name ?? mapLocationLabel(headingTarget))} · ${t('DANGER')}: ${t(headingTarget?.security.label ?? system.security.label)}</b></div>
               <div class="system-map sector-system-map map-stage" aria-label="${escapeHtml(system.name)} ${t('Sector chart')}">
                 <div class="map-orbit orbit-a" aria-hidden="true"></div><div class="map-orbit orbit-b" aria-hidden="true"></div><div class="map-orbit orbit-c" aria-hidden="true"></div>
                 <div class="map-star star-${escapeHtml(system.id)}" aria-hidden="true"></div>
-                <div class="map-player-marker" style="left:${playerPoint.left.toFixed(2)}%;top:${playerPoint.top.toFixed(2)}%" aria-label="${t('Current position')}"><i></i><span>${t('YOU')}</span></div>
+                ${here ? `<div class="map-player-marker" style="left:${playerPoint.left.toFixed(2)}%;top:${playerPoint.top.toFixed(2)}%" aria-label="${t('Current position')}"><i></i><span>${t('YOU')}</span></div>` : ''}
                 ${localIds.map((id) => {
             const location = LOCATIONS[id];
             const point = localMapPoints.get(id) ?? systemMapPoint(location.position, id, system.id);
-            const selected = model.navTargetId === id || model.currentTargetId === id;
+            const selected = focus ? focus.id === id : model.navTargetId === id || model.currentTargetId === id;
             const signal = signals.get(id);
             const label = signal?.name ?? mapLocationLabel(location);
             const longWord = label.split(/\s+/).some(word => word.length >= 9);
-            const objective = (model.tutorial?.active && model.tutorial.destinationId === id)
-                || (signal && this.save.activeMissions.some(m => m.kind === 'chart' && m.routeId === location.scanRouteId));
+            const objective = locations.get(id);
             const kind = this.save.player.discovered.includes(id) ? t(location.kind) : t('UNSURVEYED');
-            return `<button class="map-node kind-${location.kind} ${longWord ? 'long-label' : ''} ${signal ? `passage-signal signal-${signal.state}` : ''} ${selected ? 'selected' : ''} ${objective ? 'mission-objective' : ''}" style="left:${point.left.toFixed(2)}%;top:${point.top.toFixed(2)}%" data-map-layout="spatial" data-map-target-kind="location" data-map-target-id="${id}" title="${escapeHtml(signal?.progress ? signal.progress + ' · ' + signal.detail : signal?.detail ?? label)}" aria-label="${escapeHtml(label)} · ${escapeHtml(kind)} · ${t('DANGER')}: ${t(location.security.label)}${objective ? ` · ${t('MISSION OBJECTIVE')}` : ''}"><i aria-hidden="true">${signal?.mark ?? ''}</i><b>${escapeHtml(label)}</b></button>`;
+            return `<button class="map-node kind-${location.kind} ${longWord ? 'long-label' : ''} ${signal ? `passage-signal signal-${signal.state}` : ''} ${selected ? 'selected' : ''} ${objective ? 'mission-objective' : ''}" style="left:${point.left.toFixed(2)}%;top:${point.top.toFixed(2)}%" data-map-layout="spatial" data-map-target-kind="location" data-map-target-id="${id}" title="${escapeHtml(signal?.progress ? signal.progress + ' · ' + signal.detail : signal?.detail ?? label)}" aria-label="${escapeHtml(label)} · ${escapeHtml(kind)} · ${t('DANGER')}: ${t(location.security.label)}${objective ? ` · ${mapObjectiveCount(objective)}` : ''}"><i aria-hidden="true">${signal?.mark ?? ''}</i><b>${escapeHtml(label)}</b></button>`;
         }).join('')}
               </div>
             </section>
-            <section class="map-section local-map-section">
+            ${this.save.player.dockedAt ? this.mapContracts(missions) : `<section class="map-section local-map-section">
               <div class="map-section-heading"><span>${t('LOCAL CONTACTS')}</span><b>${model.contacts.length + signals.size} ${t('TRACKED')}</b></div>
               <div class="tactical-map map-stage">
                 <div class="tactical-rings"></div><div class="tactical-player"></div>
@@ -6315,14 +6406,14 @@ export class GameUI {
                 ${Array.from(signals, ([id, signal]) => `<button class="contact-row passage-signal signal-${signal.state}" data-map-target-kind="location" data-map-target-id="${id}"><i aria-hidden="true">${signal.mark}</i><span><b>${escapeHtml(signal.name)}</b><small>${escapeHtml(signal.detail)}</small></span><em>${escapeHtml(signal.progress ?? '')}</em></button>`).join('')}
                 ${model.contacts.length ? model.contacts.map((contact) => `<button class="contact-row ${contactTone(contact)} ${contact.selected ? 'selected' : ''}" data-map-target-kind="${contact.kind}" data-map-target-id="${escapeHtml(contact.id)}"><i></i><span><b>${escapeHtml(contact.name)}</b><small>${escapeHtml(t(contact.subtitle))}</small></span><em>${formatNumber(contact.distance)} km</em></button>`).join('') : signals.size ? '' : `<div class="contact-empty"><b>${t('NO LOCAL CONTACTS')}</b><span>${t('Only contacts inside sensor range appear here.')}</span></div>`}
               </div>
-            </section>
+            </section>`}
           </div>
         </div>
         <div id="map-galaxy-view" class="map-view map-view-galaxy" role="tabpanel" aria-labelledby="map-galaxy-tab" data-map-view-panel="galaxy" hidden>
           <section class="map-section galaxy-map-section">
             <div class="map-section-heading"><span>${t('ROUTE NETWORK')} · ${t('DANGER')}</span><b>${t('{count} SYSTEMS · {jumps} JUMPS', { count: systems.length, jumps: routes.length })}</b></div>
             <div class="galaxy-sector-tabs" role="group" aria-label="${t('Galaxy sectors')}">
-              ${GALAXY_SECTORS.map(sector => `<button type="button" data-map-galaxy-sector="${sector.id}" aria-pressed="false">${t(sector.name)}</button>`).join('')}
+              ${GALAXY_SECTORS.map(sector => `<button type="button" data-map-galaxy-sector="${sector.id}" aria-pressed="false" ${sectors.has(sector.id) ? `class="has-objectives" aria-label="${t(sector.name)} · ${mapObjectiveCount(sectors.get(sector.id))}"` : ''}>${t(sector.name)}</button>`).join('')}
             </div>
             <nav class="regional-galaxy-map galaxy-map-stage expanded-network" aria-label="${t('Regional systems')}"></nav>
             <div class="galaxy-sector-gates" aria-label="${t('Sector crossings')}"></div>
@@ -6348,8 +6439,7 @@ export class GameUI {
         const sector = GALAXY_SECTORS.find(entry => entry.id === id);
         if (!chart || !sector) return;
         this.galaxySectorId = id;
-        const { model, systems, routes } = chart;
-        const objectiveId = model.tutorial?.active ? LOCATIONS[model.tutorial.destinationId]?.systemId : undefined;
+        const { model, systems, routes, objectiveSystems, routeIds } = chart;
         const local = systems.filter(entry => SYSTEMS[entry.id]?.sectorId === id);
         const points = layoutGalaxySector(local, matchMedia('(max-height: 520px)').matches);
         const panel = this.root.querySelector('#map-galaxy-view');
@@ -6362,22 +6452,22 @@ export class GameUI {
             <svg class="regional-route-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
               ${routes.map(route => {
                   const from = points.get(route.fromSystemId), to = points.get(route.toSystemId);
-                  return from && to ? `<line class="route-${tone(route)}" data-route-id="${route.id}" x1="${from.left}" y1="${from.top}" x2="${to.left}" y2="${to.top}"></line>` : '';
+                  return from && to ? `<line class="route-${tone(route)}${routeIds.has(route.id) ? ' plotted-route' : ''}" data-route-id="${route.id}" x1="${from.left}" y1="${from.top}" x2="${to.left}" y2="${to.top}"></line>` : '';
               }).join('')}
             </svg>
             ${local.map((entry, index) => {
                 const current = entry.id === model.systemId, planned = entry.id === model.plannedSystemId;
-                const objective = entry.id === objectiveId && !current;
+                const objective = objectiveSystems.get(entry.id);
                 const {left, top} = points.get(entry.id);
-                const state = objective ? t('MISSION OBJECTIVE') : current ? t('CURRENT') : planned ? t('ROUTE SET') : t('VISIBLE');
+                const state = current ? t('CURRENT') : planned ? t('ROUTE SET') : t('VISIBLE');
                 const danger = SYSTEMS[entry.id]?.security.label ?? 'LOW';
-                return `<button class="regional-system system-${entry.id} ${current ? 'current' : ''} ${planned ? 'planned' : ''} ${objective ? 'mission-objective' : ''}" style="--chart-x:${left}%;--chart-y:${top}%" data-system-order="${index + 1}" data-map-target-kind="system" data-map-target-id="${entry.id}" aria-label="${escapeHtml(entry.name)} · ${escapeHtml(state)} · ${t('DANGER')}: ${t(danger)}"><i aria-hidden="true"></i><b>${escapeHtml(entry.name)}</b></button>`;
+                return `<button class="regional-system system-${entry.id} ${current ? 'current' : ''} ${planned ? 'planned' : ''} ${objective ? 'mission-objective' : ''}" style="--chart-x:${left}%;--chart-y:${top}%" data-system-order="${index + 1}" data-map-target-kind="system" data-map-target-id="${entry.id}" aria-label="${escapeHtml(entry.name)} · ${escapeHtml(state)}${objective ? ` · ${mapObjectiveCount(objective)}` : ''} · ${t('DANGER')}: ${t(danger)}"><i aria-hidden="true"></i><b>${escapeHtml(entry.name)}</b></button>`;
             }).join('')}`;
         const crossings = panel.querySelector('.galaxy-sector-gates');
         crossings.innerHTML = routes.filter(route => points.has(route.fromSystemId) !== points.has(route.toSystemId)).map(route => {
             const [from, to] = points.has(route.fromSystemId) ? [route.fromSystemId, route.toSystemId] : [route.toSystemId, route.fromSystemId];
             const destination = SYSTEMS[to];
-            return `<button type="button" class="route-${tone(route)}" data-route-id="${route.id}" data-map-target-kind="system" data-map-target-id="${to}" aria-label="${escapeHtml(SYSTEMS[from].name)} → ${escapeHtml(destination.name)}"><small>${escapeHtml(SYSTEMS[from].name)}</small><b>→ ${escapeHtml(destination.name)}</b></button>`;
+            return `<button type="button" class="route-${tone(route)}${routeIds.has(route.id) ? ' plotted-route' : ''}" data-route-id="${route.id}" data-map-target-kind="system" data-map-target-id="${to}" aria-label="${escapeHtml(SYSTEMS[from].name)} → ${escapeHtml(destination.name)}"><small>${escapeHtml(SYSTEMS[from].name)}</small><b>→ ${escapeHtml(destination.name)}</b></button>`;
         }).join('');
         crossings.hidden = !crossings.firstElementChild;
     }
@@ -6436,9 +6526,7 @@ export class GameUI {
         const missions = this.save.activeMissions;
         const missionRows = missions.length
             ? missions.map((mission) => {
-                const returning = (mission.kind === 'mining' && (mission.mined ?? 0) >= mission.quantity)
-                    || (mission.kind === 'salvage' && (mission.salvaged ?? 0) >= mission.quantity);
-                const destinationId = returning ? mission.destination : this.missionTargetId(mission);
+                const destinationId = this.missionTargetId(mission);
                 const destination = destinationId && Object.prototype.hasOwnProperty.call(LOCATIONS, destinationId) ? LOCATIONS[destinationId] : undefined;
                 const where = mission.kind === 'bounty'
                     ? (destination ? t('HUNT NEAR {name}', { name: destination.name.toUpperCase() }) : t('HUNT TARGET UNKNOWN'))

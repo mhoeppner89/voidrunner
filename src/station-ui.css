@@ -1805,3 +1805,71 @@
   .match-settings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .match-table :is(th, td) { padding-inline: 4px; }
 }
+
+/* Navigation objectives share the node's existing icon slot. */
+/* Selection owns the node's gold border; an objective is a gold corner pip
+   plus its ringed icon, so the two never read alike. */
+#map-panel .mission-objective > i { outline: 2px solid var(--sx-gold); outline-offset: 2px; }
+#map-panel .map-node.mission-objective::before {
+  content: ""; position: absolute; top: -5px; right: -5px; width: 9px; height: 9px; z-index: 2;
+  background: var(--sx-gold); transform: rotate(45deg); box-shadow: 0 0 0 1px var(--sx-metal-deep); pointer-events: none;
+}
+#map-panel .regional-system.mission-objective { border-color: var(--sx-gold); }
+#map-panel .galaxy-sector-tabs .has-objectives::before {
+  content: ""; display: inline-block; vertical-align: middle; width: 6px; height: 6px;
+  margin-right: 4px; background: var(--sx-gold); border-radius: 50%; box-shadow: 0 0 0 1px var(--sx-metal-deep);
+}
+#map-panel .expanded-network .regional-route-lines line.plotted-route {
+  stroke: var(--sx-gold); stroke-width: 3px; stroke-dasharray: none;
+}
+#map-panel .galaxy-sector-gates .plotted-route { border-color: var(--sx-gold); }
+#map-panel .map-title small { font: 600 14px/1.1 var(--ui-text-font); color: var(--sx-gold); }
+#map-panel .dock-map-contracts { display: grid; grid-template-rows: auto minmax(0,1fr); grid-template-columns: minmax(0,1fr); }
+#map-panel .dock-map-contracts .contact-list { align-content: start; overflow-y: auto; }
+#map-panel .dock-map-contracts p { margin: 8px; color: var(--sx-text-2); }
+#map-panel .map-contract {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px;
+  border-bottom: 1px solid var(--sx-line); color: var(--sx-text);
+}
+#map-panel .map-contract > div { min-width: 0; display: grid; gap: 3px; overflow-wrap: anywhere; }
+#map-panel .map-contract small { color: var(--sx-text-2); }
+#map-panel .map-contract .sx-btn { flex: none; }
+#console-notice:not([hidden]) {
+  position: absolute; z-index: 100; display: flex; align-items: center; gap: 9px;
+  left: 50%; transform: translateX(-50%); width: max-content;
+  max-width: calc(100% - var(--safe-left) - var(--safe-right) - 24px);
+  padding: 4px 12px; pointer-events: none; color: var(--sx-text);
+  background: linear-gradient(var(--sx-metal-mid),var(--sx-metal-deep));
+  border: 2px solid; border-color: var(--sx-metal-hi) var(--sx-metal-deep) var(--sx-metal-deep) var(--sx-metal-edge);
+  box-shadow: 0 2px 6px #000; transition: opacity .18s;
+  font: 600 16px/1.2 var(--ui-text-font); text-transform: none; letter-spacing: normal;
+}
+#console-notice span { font-family: var(--ui-text-font); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#console-notice i { width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--sx-cyan); }
+#console-notice[data-tone="danger"] i { background: var(--sx-down); }
+#console-notice[data-tone="warning"] i { background: var(--sx-gold); }
+#console-notice[data-tone="success"] i { background: var(--sx-up); }
+#console-notice.is-fading { opacity: 0; }
+#dock-screen .recovery-totals { display: flex; gap: 8px; margin: 12px 0; }
+#dock-screen .recovery-totals > div { flex: 1; padding: 8px; background: var(--sx-sunk); border: 1px solid var(--sx-line); }
+#dock-screen .recovery-totals dt { color: var(--sx-text-2); }
+#dock-screen .recovery-totals dd { margin: 4px 0 0; font: 400 20px/1 var(--pixel-font); }
+#dock-screen .recovery-actions { display: flex; gap: 8px; }
+@media (max-height: 520px) and (orientation: landscape) {
+  #console-notice:not([hidden]) { padding-block: 3px; font-size: 14px; }
+  #map-panel .sector-system-map .map-node b { font: 600 12px/1.05 var(--ui-text-font); text-transform: none; }
+  #map-panel .map-contract { padding: 5px; gap: 4px; }
+  #map-panel .map-contract .sx-btn { min-height: 40px; padding-inline: 5px; font-size: 12px; }
+  #dock-screen .recovery-actions button { min-height: 44px; }
+}
+@media (max-width: 680px) and (max-height: 520px) and (orientation: landscape) {
+  #map-panel .map-card > header { flex-wrap: nowrap; }
+  #map-panel .map-header-controls { width: auto; }
+  #map-panel .map-view-toggle button { min-width: 0; }
+  #map-panel .sector-map-layout { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+  #map-panel .sector-system-map .map-node {
+    width: 22%; min-width: 0; max-width: 22%; padding: 2px 1px; column-gap: 1px;
+  }
+  #map-panel .sector-system-map .map-node.kind-jump-point { width: 24%; min-width: 0; max-width: 24%; }
+  #map-panel .sector-system-map .map-node > i { width: 8px; height: 8px; outline-offset: 1px; }
+}

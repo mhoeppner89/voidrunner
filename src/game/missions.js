@@ -173,6 +173,18 @@ const raceCourseForMission = (mission) => {
 // stable mission fields so changing language never leaves old German text on
 // an English board (or vice versa). Authored contracts may supply canonical
 // English keys directly; old saves still fall back to their stored strings.
+export function missionTargetId(save, mission) {
+    if (mission.kind === 'chart')
+        return sitesByRoute.get(mission.routeId)?.find(site => !save.world.scannedNodes.includes(site.id))?.id ?? mission.destination;
+    if (mission.kind === 'mining' && mission.claimNodeId && (mission.mined ?? 0) < mission.quantity)
+        return 'shardbelt';
+    if (mission.kind === 'salvage' && (mission.salvaged ?? 0) < mission.quantity)
+        return mission.targetZone ?? 'mourning-line';
+    if (mission.kind === 'bounty')
+        return mission.targetZone;
+    return mission.destination;
+}
+
 export const missionTitle = (mission) => {
     if (!mission)
         return '';

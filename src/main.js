@@ -159,8 +159,8 @@ const beginSession = (mode, arena, tutorial = true) => {
                     : loadGame();
         if (!save) {
             audioManager.dispose();
-            ui.showToast(t('No autosave was found.'), 'warning');
             ui.showTitle(false, titleSave());
+            ui.showToast(t('No autosave was found.'), 'warning');
             return Promise.resolve(undefined);
         }
         // Controls, display, and audio are player preferences rather than
@@ -309,7 +309,7 @@ const beginSession = (mode, arena, tutorial = true) => {
         if (mode === 'new' && tutorialCampaignSummary(save)?.active) ui.showStory();
         if(save.player.swarmRefund>0){
             const count=save.player.swarmRefund;
-            ui.pushEvent(t('Swarm racks re-rated: {count} canisters refunded, {credits} cr',{count,credits:count*240}),'success');
+            ui.pushEvent(t('Swarm racks re-rated: {count} canisters refunded, {credits} cr',{count,credits:count*240}),'success', undefined, t('RACK REFUND'));
             delete save.player.swarmRefund;
             if(save.arenaRun?.checkpoint)delete save.arenaRun.checkpoint.swarmRefund;
             if(arena?.run)writeArenaRun(save);else saveGame(save);
@@ -367,7 +367,7 @@ const enterFullscreen = async () => {
         await orientation.lock?.('landscape');
     }
     catch {
-        ui.showToast(t('Fullscreen or orientation lock was declined by the browser.'), 'info');
+        ui.showToast(t('Fullscreen or orientation lock was declined by the browser.'), 'info', undefined, t('DISPLAY DENIED'));
     }
 };
 const toggleFullscreen = async () => {
@@ -455,7 +455,7 @@ const actions = {
     },
     setNav: (locationId) => session?.setNav(locationId),
     setDestination: (locationId) => session?.setDestination(locationId),
-    openMap: () => !(session?.arena?.multiplayer && multiplayer?.flightMenu()) && session?.openMap(),
+    openMap: destinationId => !(session?.arena?.multiplayer && multiplayer?.flightMenu()) && session?.openMap(destinationId),
     openShipMenu: () => !(session?.arena?.multiplayer && multiplayer?.flightMenu()) && session?.openShipMenu(),
     weaponCycle: () => session?.arena?.multiplayer ? (session.arena.multiplayer.pendingActions.weaponCycle = true) : session?.cycleWeapon(),
     toggleTransponder: () => session?.toggleTransponder(),
@@ -866,7 +866,7 @@ if (TURRET_TEST_MODE) {
         player.throttle=0;
         const enemy=runtime.ships.find(ship=>ship.hostile);
         if(enemy)runtime.selectTarget('ship',enemy.id);
-        runtime.ui.showToast('TURRET TEST · Selected hostiles trigger supporting fire. Reload to restart.', 'info', 7000);
+        runtime.ui.showToast('TURRET TEST · Selected hostiles trigger supporting fire. Reload to restart.', 'info', 7000, t('TURRET TEST'));
         window.__TURRET_TEST_READY__=true;
     });
 }
@@ -887,7 +887,7 @@ else if (DRONE_TEST_MODE) {
         runtime.updateActiveInstance();
         node.scanned = true;
         runtime.selectTarget('asteroid', node.id);
-        runtime.ui.showToast(t('MINING TEST · Tap MINE or press M. Hyperdrive recalls your drones. Reload to reset.'), 'info', 7000);
+        runtime.ui.showToast(t('MINING TEST · Tap MINE or press M. Hyperdrive recalls your drones. Reload to reset.'), 'info', 7000, t('MINING TEST'));
         runtime.persistSave();
         window.__DRONE_TEST_READY__ = true;
     });
