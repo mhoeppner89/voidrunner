@@ -46,6 +46,7 @@ import {approachCoverage, cloudTransmission, setCoverage} from './hullPresentati
 import {createVeil} from './locations/veilScenery.js';
 import {createMinefieldArt} from './locations/minefieldArt.js';
 import {createThunderhead} from './locations/thunderheadScenery.js';
+import {VolumetricPass} from './volumetricPass.js';
 import {createPaleRing,paleBergMaterial} from './paleRingScenery.js';
 import { createRingVolume } from './ringVolume.js';
 import { createRingParticles } from './ringParticles.js';
@@ -98,6 +99,7 @@ const FIELD_CULL_RANGE_SQ = SHARDBELT_VISIBILITY_RANGE ** 2;
 export const WRECK_RENDER_DISTANCE = 40000;
 const WRECK_RENDER_DISTANCE_SQ = WRECK_RENDER_DISTANCE * WRECK_RENDER_DISTANCE;
 const MOURNING_ROOT_VISIBILITY_RANGE = WRECK_RENDER_DISTANCE + 6000;
+const wreckRevealClock = () => performance.now() / 1000;
 const MOURNING_ROOT_VISIBILITY_RANGE_SQ = MOURNING_ROOT_VISIBILITY_RANGE * MOURNING_ROOT_VISIBILITY_RANGE;
 const planetSurfaceCanvases=new Map(), preparedPlanetTextures=new Map();
 let preparingPlanetTextures;
@@ -505,6 +507,9 @@ export class SpaceRenderer {
         this.scene.add(this.skyRoot);
         this.scene.add(this.dynamicRoot);
         this.scene.add(this.locationRoot);
+        // Clouds and nebulae are marched between the opaque scene and effects.
+        this.volumetrics = new VolumetricPass(this.renderer, {scale: .5});
+        this.scene.add(this.volumetrics.sentinel);
         // Identity scene/container transforms otherwise force every static
         // station and wreck descendant to multiply matrices on every pass.
         this.scene.matrixAutoUpdate = false;
@@ -2970,7 +2975,9 @@ export class SpaceRenderer {
             this.pixelTextures.add(this.graveyardPlating);
             for (const config of GRAVEYARD_MODEL_WRECKS) {
                 const wreck = createCollisionWreck(config, center, GRAVEYARD_MODEL_COLLIDERS, this.graveyardPlating);
-                wreck.userData.revealAt=this.skyTime ?? 0;
+                // The first stand-in replaces nothing. It must already stand
+                // in the field when an Arena fly-in or a jump arrives there.
+                wreck.userData.revealAt=-Infinity;
                 root.add(freezeStaticTransforms(wreck));
                 this.graveyardModelMeshes.push(wreck);
             }
@@ -3048,14 +3055,18 @@ export class SpaceRenderer {
             root.add(wreck);
             clipWreckSections(wreck,this.camera);
             this.graveyardModelMeshes[index] = wreck;
-            wreck.userData.revealAt=this.skyTime ?? 0;
             if(root.visible && fallback.visible){
-                const start=fallback.userData.coverage ?? 1, duration=.65;
-                let age=0;
-                this.effects.push({object:fallback,life:duration,maxLife:duration,update:dt=>{
-                    age+=dt;setCoverage(fallback,start*Math.max(0,1-age/duration));
+                // Crossfade on the presentation clock. The world clock stops
+                // during an Arena countdown while the camera flies in.
+                const start=fallback.userData.coverage ?? 1, duration=.65, from=wreckRevealClock();
+                wreck.userData.revealAt=from;
+                this.effects.push({object:fallback,life:duration,maxLife:duration,update:()=>{
+                    setCoverage(fallback,start*Math.max(0,1-(wreckRevealClock()-from)/duration));
                 },dispose:()=>{fallback.removeFromParent();this.disposeObject(fallback);}});
-            } else {fallback.removeFromParent();this.disposeObject(fallback);}
+            } else {
+                wreck.userData.revealAt=-Infinity;
+                fallback.removeFromParent();this.disposeObject(fallback);
+            }
         }
         this.updateGraveyardModelVisibility();
     }
@@ -3133,7 +3144,7 @@ export class SpaceRenderer {
             const dz = wreck.position.z - cam.z;
             const distanceSq=dx*dx+dy*dy+dz*dz;
             const coverage=rootVisible ? (1-THREE.MathUtils.smoothstep(distanceSq,34000**2,WRECK_RENDER_DISTANCE_SQ))
-                * Math.min(1,((this.skyTime ?? 1)-(wreck.userData.revealAt ?? -1))/.65) : 0;
+                * Math.min(1,(wreckRevealClock()-(wreck.userData.revealAt ?? -Infinity))/.65) : 0;
             wreck.visible=coverage>0;
             if(wreck.visible)setCoverage(wreck,coverage);
         }
@@ -4277,12 +4288,12 @@ export class SpaceRenderer {
             if (weatherHere || data.cloudCoverage < 1) {
                 data.weatherSampleIn = (data.weatherSampleIn ?? 0) - dt;
                 if (data.weatherSampleIn <= 0 || data.weatherSite !== this.activeInstanceId || !weatherHere) {
-                    data.weatherTarget = weatherHere ? cloudTransmission(this,entity,mesh.position,weather) : 1;
+                    data.weatherTarget = weatherHere ? cloudTransmission(this,entity,mesh.position) : 1;
                     data.weatherSampleIn = .1;
                     data.weatherSite = this.activeInstanceId;
                 }
                 data.cloudCoverage = first ? data.weatherTarget :
-                    approachCoverage(data.cloudCoverage ?? 1,data.weatherTarget,dt / .7);
+                    approachCoverage(data.cloudCoverage ?? 1,data.weatherTarget,dt / .3);
             }
             if (data.jumpReveal) {
                 data.jumpReveal.object.position.copy(mesh.position);
@@ -4292,9 +4303,12 @@ export class SpaceRenderer {
                 mesh.translateZ(data.jumpReveal.offset);
                 if (data.jumpReveal.done) data.jumpReveal = undefined;
             }
-            const coverage = data.entryCoverage * (data.swapCoverage ?? 1) * (data.cloudCoverage ?? 1);
-            mesh.visible = coverage > 0;
-            setCoverage(mesh, coverage);
+            // The volume pass covers hulls in gas per pixel. The CPU estimate
+            // only fades what draws over the gas: jump streaks and plumes.
+            const hullCoverage = data.entryCoverage * (data.swapCoverage ?? 1);
+            const coverage = hullCoverage * (data.cloudCoverage ?? 1);
+            mesh.visible = hullCoverage > .01;
+            setCoverage(mesh, hullCoverage);
             if(data.capitalExhaust)updateCapitalEngineExhaust(data.capitalExhaust,entity,exhaustTime,coverage);
             const emissiveIntensity = entity.race ? 0.24 + damage * 0.12 : entity.hostile ? 0.18 + damage * 0.28 : damage * 0.12;
             const emissiveMaterials = mesh.userData.emissiveMaterials;
@@ -5870,6 +5884,7 @@ export class SpaceRenderer {
             visual.position.set(...sunPosition);
         this.updateCompanionStars();
         this.updateDistantLandmark();
+        this.updateSiderealNebula();
         for (const [id, mesh] of this.locationMeshes)
             mesh.visible = LOCATIONS[id]?.systemId === this.systemId;
         if (this.selectedLocationId && LOCATIONS[this.selectedLocationId]?.systemId !== this.systemId)
@@ -5928,6 +5943,43 @@ export class SpaceRenderer {
             group.position.fromArray(position);
             group.visible = true;
         }
+    }
+    // Sidereal lies on the edge of a great painted nebula. It hangs on the sky
+    // behind the Veil and moves with the stars: no ship can ever reach it. The
+    // Veil itself is local, ray-marched gas (locations/veilVolume.js).
+    updateSiderealNebula() {
+        const here = this.systemId === 'sidereal';
+        if (!here) { if (this.siderealNebula) this.siderealNebula.visible = false; return; }
+        if (!this.siderealNebula) {
+            const span = 2.5, rise = 1.25;
+            const geometry = new THREE.SphereGeometry(650000, 48, 24, Math.PI / 2 - span / 2, span, Math.PI / 2 - rise / 2, rise);
+            const texture = new THREE.TextureLoader().load(new URL('../../assets/textures/locations/veil-gas.webp', import.meta.url).href);
+            texture.colorSpace = THREE.SRGBColorSpace;
+            const material = new THREE.ShaderMaterial({
+                uniforms: {paint: {value: texture}},
+                transparent: true, depthWrite: false, fog: false, side: THREE.BackSide,
+                vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+                fragmentShader: `uniform sampler2D paint;varying vec2 vUv;
+                void main(){
+                    vec3 c=texture2D(paint,vec2(1.-vUv.x,vUv.y)).rgb;
+                    vec2 e=min(vUv,1.-vUv);
+                    float edge=smoothstep(0.,.24,e.x)*smoothstep(0.,.3,e.y);
+                    float light=dot(c,vec3(.3,.55,.15));
+                    gl_FragColor=vec4(c*.85,edge*smoothstep(.03,.32,light)*.72);
+                    #include <colorspace_fragment>
+                }`,
+            });
+            this.siderealNebula = new THREE.Mesh(geometry, material);
+            this.siderealNebula.name = 'Sidereal nebula';
+            this.siderealNebula.renderOrder = -19;
+            this.siderealNebula.frustumCulled = false;
+            this.siderealNebula.raycast = () => {};
+            const veil = new THREE.Vector3(...LOCATIONS['sidereal:the-veil'].position).sub(new THREE.Vector3(...sunPositionForSystem('sidereal')));
+            veil.y = 0; veil.normalize(); veil.y = .12; veil.normalize();
+            this.siderealNebula.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), veil);
+            this.skyRoot.add(this.siderealNebula);
+        }
+        this.siderealNebula.visible = true;
     }
     updateDistantLandmark() {
         const landmark = SYSTEMS[this.systemId]?.background?.[0];
@@ -7129,6 +7181,7 @@ export class SpaceRenderer {
     renderPixelScene(){
         this.ensurePixelPipeline();
         this.renderer.setRenderTarget(this.pixelSceneTarget);
+        this.volumetrics?.prepare(this.pixelSceneTarget);
         this.renderer.render(this.scene,this.camera);
         bindPixelResolve(this.pixelResolveMaterial,this.pixelSceneTarget.texture,this.pixelSceneTarget,this.camera,this.renderer.toneMappingExposure);
         this.renderer.setRenderTarget(null);this.renderer.render(this.pixelQuad,this.pixelCamera);
@@ -7822,6 +7875,8 @@ export class SpaceRenderer {
         if(this.veil?.parent.visible)this.veil.userData.update(cam,this.veilTime??0,this.scene.fog,SYSTEM_RENDER_STYLE.sidereal,this.veilSheets);
         if(this.minefieldArt)this.minefieldArt.clock.value=this.skyTime;
         if(this.systemId==='torchline')this.thunderhead?.updateView(cam);
+        this.volumetrics?.setProvider(this.systemId==='torchline'&&this.thunderhead?.volumeVisible?this.thunderhead.volume
+            :this.systemId==='sidereal'&&this.veil?.parent?.visible&&this.veil.visible?this.veil.userData.volume:null);
         for (const shell of this.atmosphereShells) {
             shell.material.uniforms.uCamDist.value = Math.hypot(cam.x - shell.center.x, cam.y - shell.center.y, cam.z - shell.center.z);
         }
@@ -7871,6 +7926,7 @@ export class SpaceRenderer {
             this.createBloomPipeline();
         // Pass 1: the full scene into a float buffer.
         this.renderer.setRenderTarget(this.bloomSceneTarget);
+        this.volumetrics?.prepare(this.bloomSceneTarget);
         this.renderer.render(this.scene, this.camera);
         let sceneTexture = this.bloomSceneTarget.texture;
         if (ringNearby) {

@@ -52,7 +52,7 @@ try{
  });
  for(const [level,name] of [[2,'inbound-group'],[8,'drover-intercept'],[13,'thor-torpedo-run'],[9,'caravan-convoy'],[10,'rookery-raid'],[14,'heimdall-charge'],[19,'tacita-screen'],[25,'final-second-group']].filter(([level])=>!process.env.LEVELS||process.env.LEVELS.split(',').includes(String(level)))){
   await page.evaluate(async level=>{
-   const {s,p,r,T,start,watch,draw}=arenaReview;await start(level);
+   const {s,p,r,T,start,watch,draw}=arenaReview;delete arenaReview.objectiveTicker;await start(level);
    const b=s.runBattle;
    const tick=dt=>{s.save.world.time+=dt;s.tickArenaRun(dt);};
    if(level===2){
@@ -63,6 +63,10 @@ try{
     for(let i=0;i<180&&!b.target;i++){for(const ship of s.ships)if(ship.arenaRunEnemy)ship.hull=0;tick(1);}
     const d=b.target;watch(d,[95,50,115]);s.updateSimulation(1/60,{});
     if(Math.hypot(...d.velocity)<1||!s.ui.commsLog.some(row=>row.line.includes('both engines')))throw Error('Missing moving intercept');
+    // The objective notice lives six real seconds; the review fast-forwards
+    // minutes of simulation and renders in software, so read the monitor on
+    // the first frame that shows the Njord.
+    arenaReview.objectiveTicker=document.querySelector('#screen-event-ticker').textContent;
    }
    if(level===13){
     const wing=s.ships.find(x=>x.arenaRunWingman),attacker=s.ships.find(x=>x.arenaObjectiveAttacker);
@@ -152,7 +156,7 @@ try{
   const state=await page.evaluate(()=>{
    const {s,r,torpedo,draw}=arenaReview;draw();
    return {wave:r.wave+1,group:s.runBattle.group,inbound:Boolean(document.querySelector('#run-inbound:not(.is-hidden)')),
-    ticker:document.querySelector('#screen-event-ticker').textContent,paint:s.ui.cockpitArtwork?.active&&s.ui.cockpitArtwork?.frame?.naturalWidth>0,
+    ticker:arenaReview.objectiveTicker??document.querySelector('#screen-event-ticker').textContent,paint:s.ui.cockpitArtwork?.active&&s.ui.cockpitArtwork?.frame?.naturalWidth>0,
     torpedo:r.wave===12?torpedo:undefined};
   });
   assert.ok(state.paint,JSON.stringify(state));if(level===2)assert.ok(state.inbound);

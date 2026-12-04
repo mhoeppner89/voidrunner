@@ -1,8 +1,6 @@
 // Render-only coverage. Opaque paint keeps writing depth while alpha hashing
 // opens the silhouette. Glazing and sprites keep their authored blend mode.
 import {MathUtils} from 'three';
-import {deckDensity} from './locations/thunderheadWeather.js';
-import {dustClearanceSquared} from './locations/veil.js';
 
 const paintDefaults = new WeakMap();
 
@@ -20,23 +18,30 @@ export function approachCoverage(value, target, step) {
     return value < target ? Math.min(target, value + step) : Math.max(target, value - step);
 }
 
-export function cloudTransmission(renderer, ship, position, weather) {
+// Visible fraction of a hull seen through local gas. Thunderhead and the
+// Veil integrate the same closed-form density their gas shaders draw, so a
+// hull fades exactly where the cloud in front of it thickens. Radar contact
+// is a separate rule (deckHidden, dust lanes): a pilot can glimpse a shape
+// that the sensors have already lost.
+export function cloudTransmission(renderer, ship, position) {
     const eye = renderer.camera.position;
-    if (renderer.activeInstanceId === 'thunderhead-deck') {
-        if (ship.deckHidden) return 0;
-        const density = Math.max(deckDensity(position, weather), deckDensity(eye, weather));
-        // Gun-range silhouettes are still discernible through close mist.
-        return 1 - MathUtils.smoothstep(density, 0, .7)
-            * (.72 + .28 * MathUtils.smoothstep(eye.distanceTo(position), 230, 330));
-    }
-    return renderer.systemId === 'sidereal' && renderer.veil?.visible
-        ? MathUtils.smoothstep(dustClearanceSquared(eye, position), 1, 1.38) : 1;
+    const gas = renderer.activeInstanceId === 'thunderhead-deck' ? renderer.thunderhead
+        : renderer.systemId === 'sidereal' && renderer.veil?.visible ? renderer.veil.userData : null;
+    if (!gas?.transmission) return 1;
+    const seen = gas.transmission(position, eye);
+    // Silhouettes at gun range stay readable through close mist.
+    const close = 1 - MathUtils.smoothstep(eye.distanceTo(position), 160, 320);
+    return Math.max(seen, .35 * close);
 }
 
-export function setCoverage(root, value) {
+// Soft coverage blends the whole hull over what lies behind it (gas). The
+// default hashes opaque paint, which keeps its depth for jump arrivals.
+export function setCoverage(root, value, soft = false) {
     const data = root.userData;
-    if (value === (data.coverage ?? 1)) return;
+    soft = soft && value < 1;
+    if (value === (data.coverage ?? 1) && soft === (data.softCoverage ?? false)) return;
     data.coverage = value;
+    data.softCoverage = soft;
     if (!root.fadeMaterials) {
         const materials = new Set(), owned = new Map();
         const privatePaint = material => {
@@ -76,7 +81,9 @@ export function setCoverage(root, value) {
     for (const entry of root.fadeMaterials) {
         const m = entry.material;
         m.opacity = entry.opacity * value;
-        const hash = entry.hash || (!m.transparent && value < 1);
+        const transparent = entry.transparent || soft;
+        const hash = entry.hash || (!entry.transparent && !soft && value < 1);
+        if (transparent !== m.transparent) { m.transparent = transparent; m.needsUpdate = true; }
         if (hash !== m.alphaHash) { m.alphaHash = hash; m.needsUpdate = true; }
         if (m.uniforms?.uOutput) m.uniforms.uOutput.value = entry.output * value;
         if (m.uniforms?.uIntensity) m.uniforms.uIntensity.value = entry.intensity * value;

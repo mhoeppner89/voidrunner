@@ -55,11 +55,8 @@ export async function makeCamera(session){
             scout.position[2]=center[2]+395;
         }
         if(!impact && key!=='charge')session.save.world.time=6+12*t;
-        // A camera cut can cross a lane in zero simulation time. Evaluate
-        // dust visibility from the new cockpit for this review frame.
+        // Ship coverage is computed from the camera each render frame.
         session.renderer.camera.position.copy(from);
-        const mesh=scout && session.renderer.shipMeshes.get(scout.id);
-        if(mesh)mesh.userData.veilCheckAt=0;
         p.velocity.fill(0);session.snapshotInterpolationState();session.syncRender(0,performance.now());
     };
 }

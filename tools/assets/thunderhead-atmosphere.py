@@ -1,4 +1,8 @@
-"""Bake the Thunderhead impostor atlas, rain shafts and tileable sea under grazing sunlight."""
+"""Bake the tileable Thunderhead sea under grazing sunlight.
+
+The clouds are ray-marched in the runtime (src/game/locations/thunderheadVolume.js).
+The former impostor stamps still draw from the shared generator first, so the
+sea keeps its shipped pattern when it is baked again."""
 from pathlib import Path
 import numpy as np
 from PIL import Image
@@ -93,7 +97,5 @@ def sea():
 
 
 if __name__=='__main__':
-    atlas=Image.new('RGBA',(768,768))
-    for k in range(4): atlas.paste(stamp(k),(k%2*384,k//2*384))
-    atlas.save(OUT/'thunderhead-atlas.webp',quality=94)
+    for k in range(4): stamp(k)
     sea()

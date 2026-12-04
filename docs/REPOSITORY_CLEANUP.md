@@ -42,6 +42,8 @@ Browser, fixed in 0.8.2ph: `controller.mjs` asserted the long-gone 0.8.2of title
 
 Browser: `tests/browser/story-menus.mjs` expects Mara's post-reactor line to mention an "Abbauauftrag"; since the first-combat dialogue revision (`abc1744`) the line reads "… ich habe einen Auftrag für uns." The test needs the current wording (found in 0.8.2pk; layout unaffected).
 
+Browser, fixed in 0.8.2ri: `tests/browser/arena-progression.mjs` failed intermittently at level 8 with an empty own-monitor ticker. The objective notice (STOP NJORD) lives six real seconds, while the review fast-forwards minutes of simulation and renders in software before reading it; slow runs read it after it expired. The test now reads the monitor on the first frame that shows the Njord.
+
 On the iPhone WebKit profile, `tests/browser/concourse-ships.mjs` reports `nacre/market moved away from an unobstructed approved anchor`. Both the round 1 snapshot and the round 2 build produced the same 8 px market-button Y coordinate for an authored 7.26 px anchor at a 294 px scene height. The desktop profile passed.
 
 ### Resolved: stale balance and mock expectations

@@ -63,13 +63,15 @@ export function createStormEffects(group,rng,cells){
             charge.scale.setScalar(.54+.58*power);charge.rotation.y=now*1.8;
             charge.visible=left<=2;
             u.set(bolt.position.x,bolt.position.y,bolt.position.z,stroke*4+.24*power);
-            const reach=1/(1+eye.distanceToSquared(bolt.position)/660**2);
+            // The bolt lights the gas around it. Only a strike close to the
+            // cockpit washes the canopy, and never to a white-out.
+            const reach=1/(1+eye.distanceToSquared(bolt.position)/260**2);
             warning=Math.max(warning,power*power*Math.max(0,1-eye.distanceTo(charge.position)/40));
             exposure=Math.max(exposure,stroke*reach*(age<.116?1:.40));
             if(firing)after=Math.max(after,Math.max(0,1-age/.64)**2*reach);
             if(u.w>peak){peak=u.w;lamp.position.copy(bolt.position);lamp.position.y+=19;}
         }
         lamp.intensity=peak*65000;
-        return Math.min(.95,exposure*1.3+.24*after+.12*warning);
+        return Math.min(.14,exposure*.4+.05*after+.04*warning);
     };
 }

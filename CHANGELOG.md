@@ -1,3 +1,10 @@
+## 0.8.2ri — Clouds you fly through
+
+- **Thunderhead is a storm at sunset.** The clouds are ray-marched volumes: a cloud sea below the flight band, towering cumulus and anvil-topped thunderheads on the horizon, all lit by a low sun with soft self-shadows, silver linings and shafts of light between the towers. They stay put when you steer and thin out as you fly in. Lightning lights the cloud around the strike instead of flashing the whole screen.
+- **Ships in cloud and gas.** A ship in or behind cloud fades by how much gas lies between you, instead of flickering or popping. It still drops off radar the same way.
+- **The Veil glows from within.** The clear eye lights the inner walls of the nebula teal. Deeper in, the light fades to rust and crimson. The two dust lanes are dark, billowing smoke with burning edges and cast long shadows outward through the gas. From the Arena start, the eye glows ahead through the murk. The charged curtains glow as soft auroras. Distant contacts still sink into the gas as they near the radar limit. The old painting hangs in Sidereal's sky as a backdrop you can never reach.
+- **The carrier is there on arrival.** The wreck in the Arena hangar is visible during the whole fly-in instead of appearing once you arrive. Graveyard wrecks that finish loading in view crossfade from their stand-in.
+
 ## 0.8.2rh — Full screen everywhere
 
 - **Full screen on iPhone.** iPhone Safari cannot hide its toolbar, so the title screen and the full-screen key now show how to add Voidrunner to the Home Screen, where it opens full screen. The game has proper Home Screen icons.
