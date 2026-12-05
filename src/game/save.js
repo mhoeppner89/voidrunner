@@ -981,6 +981,9 @@ export const loadGame = (onRetiredCareer) => {
         const parsed = JSON.parse(raw);
         if (Number(parsed.version ?? 1) <= 21) {
             if (parsed.settings) saveSettingsPreferences({...parsed.settings, ...loadSettingsPreferences()});
+            // The retired career cannot be played. Remove it so the notice and
+            // the new-career prompt appear once, not on every start.
+            window.localStorage.removeItem(SAVE_KEY);
             onRetiredCareer?.();
             return undefined;
         }

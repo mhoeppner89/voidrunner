@@ -2,6 +2,7 @@
 import {getCockpitDefinition,cockpitLayout,cockpitApertureClip} from './cockpitDefinitions.js';
 export {STARTER_COCKPIT,hasPaintedCockpit,paintedCockpitAssets} from './cockpitDefinitions.js';
 import {getLanguage, t} from './i18n.js';
+import {CockpitDamageView} from './cockpitDamageView.js';
 const HOLD_MS = 300;
 const LOCK_LABELS = {
     off: 'Missile lock warning clear', acquiring: 'Enemy acquiring missile lock',
@@ -28,6 +29,7 @@ export class PaintedCockpit {
         this.frame=new Image();this.frame.className='painted-cockpit-frame';this.frame.alt='';this.frame.draggable=false;this.frame.setAttribute('aria-hidden','true');
         this.forwardHull=new Image();this.forwardHull.className='painted-cockpit-forward-hull';this.forwardHull.alt='';this.forwardHull.draggable=false;this.forwardHull.setAttribute('aria-hidden','true');this.forwardHull.hidden=true;
         instruments.prepend(this.forwardHull,this.frame);
+        this.damage=new CockpitDamageView(instruments,this.frame,this.forwardHull);
         this.lamp = document.createElement('span');
         this.lamp.className = 'painted-lock dash-face';
         this.lamp.setAttribute('role', 'img');
@@ -156,6 +158,8 @@ export class PaintedCockpit {
             this.hullAlpha=hullAlpha;this.alpha=frameAlpha;
             if(hullAlpha){this.alpha=new Uint8Array(frameAlpha.length);for(let i=0;i<this.alpha.length;i++)this.alpha[i]=Math.max(frameAlpha[i],hullAlpha[i]);}
             this.handAlpha=handAlpha;this.baseAlpha=baseAlpha;this.dirty=true;
+            // Cracks stop at the frame and at any exterior armour layer.
+            this.damage.setAlpha(this.alpha);
         }).catch(error=>{if(generation!==this.assetGeneration)return;this.loadError=String(error);console.error('Cockpit artwork could not load',error);});
     }
     alphaResource(path,width,height){
@@ -186,6 +190,7 @@ export class PaintedCockpit {
         this.root.querySelector('.canopy-aperture')?.setAttribute('points','0,0 1000,0 1000,1000 0,1000');
         this.root.querySelector('.canopy-art-mask')?.setAttribute('href',shell??definition.shell);
         const stick=this.root.querySelector('[data-touch-stick]');this.oldOrigin=stick.dataset.origin;stick.dataset.origin='touch';
+        this.damage.activate(shipId,definition);
         this.frameIndex=-1;this.angle=NaN;this.pose.x=this.pose.y=0;this.invalidate();
     }
     deactivate(){
@@ -194,7 +199,7 @@ export class PaintedCockpit {
         const stick=this.root.querySelector('[data-touch-stick]');if(this.oldOrigin===undefined)delete stick.dataset.origin;else stick.dataset.origin=this.oldOrigin;
         for(const el of this.root.querySelectorAll('.touch-right,[data-touch-throttle]'))el.inert=false;
         for(const key of Object.keys(this.engaged))this.root.querySelector(key)?.classList.remove('is-engaged');this.engaged={};
-        this.forwardHull.hidden=true;this.damageHullMask.style.display='none';
+        this.forwardHull.hidden=true;this.damageHullMask.style.display='none';this.damage.deactivate();
         this.layout=undefined;this.dirty=true;
     }
     invalidate(){this.dirty=true;}
@@ -258,7 +263,12 @@ export class PaintedCockpit {
         const a=1-Math.exp(-16*clamp(dt||0,0,.1));this.pose.x+=((actions.yaw||0)-this.pose.x)*a;this.pose.y+=((actions.pitch||0)-this.pose.y)*a;
         this.showPose(this.pose.x,this.pose.y);
         this.setEngaged('#touch-fire',Boolean(actions.fire));this.setEngaged('.touch-boost-right',Boolean(actions.afterburner));
+        // The renderer publishes the hull stage on the shell; the damage view
+        // only draws when that stage, its cracks or the layout change.
+        this.damage.update(Number(this.root.dataset.damageStage)||0,this.root.dataset.reducedDamage==='true',this.layout.width,this.layout.height,performance.now());
     }
+    // A hull hit in ship-local axes: sparks on that side and its next crack.
+    damageHit(x,y,z,strength){if(this.active)this.damage.hit(x,y,z,strength);}
     setEngaged(selector,on){if(this.engaged[selector]===on)return;this.engaged[selector]=on;this.root.querySelector(selector)?.classList.toggle('is-engaged',on);}
     pointVisible(x,y){
         const L=this.layout;if(!L)return true;x-=L.left;y-=L.top;

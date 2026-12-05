@@ -7,14 +7,14 @@ import {chromium, webkit, devices} from 'playwright';
 import {createMultiplayerServer} from '../../tools/multiplayer/serve.mjs';
 
 const hostProfile = process.env.VR_HOST_PROFILE ?? 'desktop';
-const joinMethod = process.env.VR_JOIN_METHOD ?? 'room';
+const joinMethod = process.env.VR_JOIN_METHOD ?? 'digits';
 const mixedBots = process.env.VR_MIXED_BOTS === '1';
 assert.ok(['desktop', 'iphone'].includes(hostProfile), 'Choose desktop or iphone for VR_HOST_PROFILE.');
-assert.ok(['room', 'codes'].includes(joinMethod), 'Choose room or codes for VR_JOIN_METHOD.');
+assert.ok(['digits', 'room', 'codes'].includes(joinMethod), 'Choose digits, room or codes for VR_JOIN_METHOD.');
 const guestProfile = hostProfile === 'iphone' ? 'android' : 'iphone';
 const hostName = hostProfile === 'iphone' ? 'iPhone pilot' : 'Desktop pilot';
 const guestName = guestProfile === 'android' ? 'Android pilot' : 'Phone pilot';
-const variant = hostProfile === 'desktop' && joinMethod === 'room' ? '' : '/' + hostProfile + '-' + joinMethod;
+const variant = hostProfile === 'desktop' && joinMethod === 'digits' ? '' : '/' + hostProfile + '-' + joinMethod;
 const out = 'output/multiplayer/gameplay' + variant + (mixedBots ? '/mixed-bots' : '');
 await mkdir(out, {recursive:true});
 const browsers = [];
@@ -170,8 +170,17 @@ try {
         assert.ok(await host.evaluate(() => window.expiredMatchRoom), 'The host replaced its room link after HTTP 410');
         const url = await roomLink.inputValue();
         assert.match(url, /#room=[a-f0-9]{32}$/);
-        await guest.goto(url);
-        await screen(guest, 'join').waitFor();
+        const code = await host.locator('[data-match-room-code]').textContent();
+        assert.match(code, /^[0-9]{4}$/);
+        if (joinMethod === 'room') {
+            await guest.goto(url);
+            await screen(guest, 'join').waitFor();
+        } else {
+            await guest.goto(gameUrl);
+            await guest.locator('[data-ui-command="multiplayer"]').click();
+            await action(guest, 'show-join').click();
+            await field(guest, 'invite').fill(code.slice(0, 2) + ' ' + code.slice(2));
+        }
         await field(guest, 'name').fill(guestName);
         await action(guest, 'join-code').click();
     }

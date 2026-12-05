@@ -1741,6 +1741,11 @@
 .match-nearby-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
 .match-nearby-heading h3 { margin: 0; font-size: 1em; color: #aeefdf; }
 .match-invite .match-shop-row b { min-width: 0; overflow-wrap: anywhere; }
+.match-room-code { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; margin: 0 0 10px; }
+.match-room-code span { color: #aeefdf; font-weight: 700; }
+.match-room-code b { font-family: var(--flight-font, monospace); font-size: 2em; letter-spacing: .18em; color: #ffd585; line-height: 1; }
+.match-room-code p { margin: 0; flex: 1 1 16em; color: #abc2ce; }
+.match-code-input { font-size: 1.4em; letter-spacing: .14em; }
 .match-code-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 8px; margin: 5px 0 8px; }
 .match-card details { border: 1px solid #314e5d; padding: 7px 9px; margin-block: 6px; background: #0e1a27; }
 .match-card details summary { min-height: 32px; align-content: center; cursor: pointer; color: #aeefdf; font-weight: 700; }

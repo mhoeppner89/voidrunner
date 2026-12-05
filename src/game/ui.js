@@ -624,7 +624,7 @@ const radarWarpFraction = (fraction, combat, scan, scanDisplay = 0.7, combatDisp
     return scanDisplay + (fraction - scan) * ((1 - scanDisplay) / (1 - scan));
 };
 
-const GAME_VERSION = '0.8.2ri';
+const GAME_VERSION = '0.8.2rj';
 const shipRoleLabel = role => ({allrounder:'All-rounder',industrial:'Industrial freighter',interceptor:'Interceptor',fighter:'Fighter',bomber:'Bomber',transport:'Transport'}[role] ?? role);
 // Local art review flags. `dev-dock` opens any concourse directly and
 // `dev-ship` selects the initial hull, so visual checks do not require a
@@ -1211,6 +1211,10 @@ export class GameUI {
     // Per-frame approved cockpit animation (anchored hand and control feedback).
     updateCockpitKit(dt, actions) {
         this.cockpitArtwork?.update(dt, actions);
+    }
+    // A hull hit in ship-local axes sparks the painted frame on that side.
+    cockpitHullHit(x, y, z, strength) {
+        this.cockpitArtwork?.damageHit(x, y, z, strength);
     }
     updateShakenBracket(projection,edge,active) {
         const bracket=this.el('#target-bracket'),pointer=this.el('#target-edge-pointer');

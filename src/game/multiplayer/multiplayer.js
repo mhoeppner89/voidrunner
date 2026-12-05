@@ -4,7 +4,7 @@ import { HostLink } from './hostLink.js';
 import { matchFieldData } from './matchFieldData.js';
 import { starterMultiplayerFit } from './matchShop.js';
 import { createPilotFitting } from './pilotFitting.js';
-import { PeerLink, roomTokenFromUrl } from './peerLink.js';
+import { PeerLink, roomCodeFrom, roomTokenFromUrl } from './peerLink.js';
 import { NativeLink, nativeBridgeAvailable } from './nativeLink.js';
 import { MatchFlight } from './matchFlight.js';
 import { MultiplayerView, matchClock } from './multiplayerView.js';
@@ -226,6 +226,7 @@ export class Multiplayer {
                     }
                     if (this.host && error.status === 410) {
                         this.roomUrl = '';
+                        this.roomCode = '';
                         if (this.screen === 'lobby') void this.openRoomLink(link);
                         return;
                     }
@@ -257,6 +258,7 @@ export class Multiplayer {
         void link.openRoom().then(url => {
             if (this.link !== link) return;
             this.roomUrl = url;
+            this.roomCode = link.roomCode;
             if (this.screen === 'lobby') this.render();
         }).catch(() => {
             if (this.link !== link || this.screen !== 'lobby') return;
@@ -267,8 +269,8 @@ export class Multiplayer {
 
     async joinRoom() {
         const value = this.joinCode.trim();
-        const room = this.roomToken ?? roomTokenFromUrl(value);
-        if (!room && !value) throw new Error(t('Enter a room link or invite code.'));
+        const room = this.roomToken ?? roomCodeFrom(value) ?? roomTokenFromUrl(value);
+        if (!room && !value) throw new Error(t('Enter the room code, a room link or an invite code.'));
         const link = this.makeLink('guest');
         this.host = false;
         this.status = t('Connecting to the host…');
@@ -530,7 +532,7 @@ export class Multiplayer {
         Object.assign(this, {
             state: undefined, shop: undefined, host: false, localId: undefined,
             localOnly: false, launchAfterLoadout: false,
-            status: '', screen: '', invite: '', reply: '', roomUrl: '', roomToken: undefined, guestReply: '', busy: undefined,
+            status: '', screen: '', invite: '', reply: '', roomUrl: '', roomCode: '', roomToken: undefined, guestReply: '', busy: undefined,
             nativeRooms: [], nativeHosting: false, joiningNearby: undefined,
         });
         if (roomTokenFromUrl()) history.replaceState(null, '', location.pathname + location.search);

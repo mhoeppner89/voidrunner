@@ -72,6 +72,13 @@ function settings(model) {
 
 const output = (key, label, value) => `<label class="match-field">${literal(label)}<input data-match-copy="${key}" type="text" value="${html(value)}" readonly></label>${button('copy-' + key, t('Copy'))}`;
 
+// The code leads the lobby so a phone host sees it without scrolling.
+function roomCode(model) {
+    if (!model.host || model.native || model.localOnly || !model.roomCode || model.state.players.length >= 4) return '';
+    return `<div class="match-room-code"><span>${literal('Room code')}</span><b data-match-room-code>${html(model.roomCode)}</b>
+        <p>${literal('Pilots on this Wi-Fi open Multiplayer → Join and type this code.')}</p></div>`;
+}
+
 function invitation(model) {
     const hasSeat = model.state.players.length < 4;
     if (!model.host || !hasSeat || model.localOnly) return '';
@@ -123,7 +130,7 @@ function lobby(model) {
     const start = button('start', t('Start round'), { primary: ready, disabled: !ready || model.busy });
     return {
         title: t(model.localOnly ? 'Play vs bots' : 'Multiplayer lobby'),
-        body: `${settings(model)}${roster(model.state, model.localId)}
+        body: `${roomCode(model)}${settings(model)}${roster(model.state, model.localId)}
             <div class="match-settings match-fit">
                 ${teamMode ? `<label>${literal('Your team')}<select data-match-setting="team">
                     ${option('', t('Choose team'), model.pilot?.team ?? '')}${option('red', teamLabel('red'), model.pilot?.team)}${option('blue', teamLabel('blue'), model.pilot?.team)}
@@ -188,7 +195,8 @@ function joining(model) {
         title: t('Join multiplayer'),
         body: `<label class="match-field">${literal('Pilot name')}<input data-match-field="name" maxlength="24" autocomplete="nickname" value="${html(model.name)}"></label>
         ${model.roomToken ? `<p>${literal('Open this room while connected to the host’s Wi-Fi.')}</p>`
-        : `<label class="match-field">${literal('Paste the invite or room link.')}<textarea data-match-field="invite" rows="3" spellcheck="false">${html(model.joinCode)}</textarea></label>`}
+        : `<label class="match-field">${literal('Room code')}<input data-match-field="invite" class="match-code-input" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="0000" value="${html(model.joinCode)}"></label>
+        <p>${literal('Type the four digits on the host’s screen, or paste a room link or invite code.')}</p>`}
         ${model.guestReply ? `<div class="match-code-row">${output('reply', 'Reply code', model.guestReply)}</div><p>${literal('Send the reply code to the host to finish joining.')}</p>` : ''}`,
         footer: `${back(t('Back'))}${model.guestReply ? '' : button('join-code', t(model.roomToken ? 'Join room' : 'Connect'), { primary: true, disabled: model.busy })}`,
     };

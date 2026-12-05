@@ -12128,6 +12128,7 @@ export class GameSession extends FieldCollision {
             this.setOwnMonitorStatus(t('WEAPONS DISRUPTED'), 1000, t('GUNS DISRUPTED'));
         if (remaining > 0) {
             this.save.player.hull -= remaining;
+            this.cockpitHullHit(remaining, position, origin);
             // Fragile-cargo bonuses care about actual structural damage, not a
             // shield hit. Record the failure on the active contract itself so
             // an intermediate repair cannot erase what happened in transit.
@@ -12169,6 +12170,16 @@ export class GameSession extends FieldCollision {
             this.audio.play('explosion', 1.6);
             this.audio?.stinger?.('death');
         }
+    }
+    // The struck side of the canopy cracks and its frame sparks. The source
+    // (attacker or impact point) is turned into ship-local axes.
+    cockpitHullHit(amount, position, origin) {
+        const player = this.save.player, from = origin ?? position;
+        const local = this.tmpCockpitHit ??= new THREE.Vector3(), turn = this.tmpCockpitTurn ??= new THREE.Quaternion();
+        if (from) local.set((from.x ?? from[0]) - player.position[0], (from.y ?? from[1]) - player.position[1], (from.z ?? from[2]) - player.position[2])
+            .applyQuaternion(turn.fromArray(player.rotation).invert());
+        else local.set(0, 0, 0);
+        this.ui.cockpitHullHit?.(local.x, local.y, local.z, amount / Math.max(1, this.playerStats().hull));
     }
     updateRegeneration(dt) {
         const stats = this.playerStats();

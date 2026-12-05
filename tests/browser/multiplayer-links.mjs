@@ -60,8 +60,12 @@ try {
     console.log('Manual invitation and reply connected.');
 
     const room = await host.evaluate(() => link.openRoom());
+    const code = await host.evaluate(() => link.roomCode);
+    assert.match(code, /^[0-9]{4}$/);
     const guests = await Promise.all([pilot('guest', desktop), pilot('guest', desktop)]);
-    await Promise.all(guests.map(page => page.evaluate(url => link.joinRoom(url), room)));
+    const wrong = String((Number(code) + 1) % 10_000).padStart(4, '0');
+    await assert.rejects(guests[1].evaluate(value => link.joinRoom(value), wrong), /No open room has this code/);
+    await Promise.all([guests[0].evaluate(url => link.joinRoom(url), room), guests[1].evaluate(value => link.joinRoom(value), code)]);
     await host.waitForFunction(() => link.peerIds.length === 3);
     await assert.rejects(host.evaluate(() => link.createInvite()), /three guest seats/);
     const allGuests = [guestA, ...guests];
@@ -97,7 +101,7 @@ try {
     await host.waitForFunction(() => link.peerIds.length === 3);
     await host.evaluate(() => link.close());
     await Promise.all([...guests, denied].map(page => page.waitForFunction(() => !link.peerIds.length)));
-    console.log('Room link connected three guest seats. Ordered inputs, broadcast snapshot, full room, disconnect and seat reuse passed.');
+    console.log('Room link and four-digit room code connected three guest seats. A wrong code was refused. Ordered inputs, broadcast snapshot, full room, disconnect and seat reuse passed.');
 } finally {
     await Promise.all(browsers.map(browser => browser.close()));
     await new Promise(resolve => server.close(resolve));

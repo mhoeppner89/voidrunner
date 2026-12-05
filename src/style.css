@@ -9952,6 +9952,30 @@ dealer's tabs, or its two-column showroom) used to stretch the whole dock to
 #game-shell[data-cockpit-paint] :is(.painted-cockpit-frame,.painted-stick-mount){display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated}
 #game-shell[data-cockpit-paint] .painted-cockpit-forward-hull:not([hidden]){display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:fill;z-index:1;pointer-events:none;image-rendering:pixelated}
 #game-shell[data-cockpit-paint] .painted-cockpit-frame{z-index:3;transform:translateZ(0)}
+/* Painted hull damage (cockpitDamageView.js): cracks beneath the frame, scorch
+   and emergency light clipped to its metal, lamps, sparks and smoke above it. */
+#game-shell[data-cockpit-paint] .cockpit-damage{display:none}
+.cockpit-crack-layer,.cockpit-scorch-layer,.cockpit-alert-layer,.cockpit-damage-fx{display:none}
+#game-shell[data-cockpit-paint] :is(.cockpit-crack-layer,.cockpit-scorch-layer,.cockpit-alert-layer,.cockpit-damage-fx):not([hidden]){display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#game-shell[data-cockpit-paint] .cockpit-crack-layer{z-index:1}
+#game-shell[data-cockpit-paint] :is(.cockpit-scorch-layer,.cockpit-alert-layer,.cockpit-damage-fx){z-index:3}
+#game-shell[data-cockpit-paint] .cockpit-alert-layer{opacity:.14;animation:cockpit-alert 1.5s ease-in-out infinite}
+#game-shell[data-cockpit-paint] .cockpit-damage-fx{contain:strict}
+.cockpit-spark-burst{position:absolute;width:0;height:0}
+.cockpit-spark-burst b{position:absolute;left:0;top:0;width:38px;height:38px;border-radius:50%;opacity:0;transform:translate(-50%,-50%);background:radial-gradient(circle,#fffbe8 0 12%,#ffc56acc 30%,#ff7a1a55 52%,transparent 70%)}
+.cockpit-spark-burst i{position:absolute;left:0;top:-1px;width:24px;height:2.5px;border-radius:1px;opacity:0;transform-origin:0 50%;background:linear-gradient(90deg,#ff7a1a00,#ffb347 45%,#fff6d8);box-shadow:0 0 4px #ff9d2e}
+.cockpit-lamp-fault{position:absolute;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%)}
+.cockpit-lamp-fault:is([data-state=dead],[data-state=flicker]){background:radial-gradient(circle,#101215 0 42%,#16191dd9 58%,#16191d00 72%)}
+.cockpit-lamp-fault[data-state=flicker]{animation:cockpit-lamp-flicker 2.3s steps(1,end) var(--lamp-delay) infinite}
+.cockpit-lamp-fault[data-state=alarm]{background:radial-gradient(circle,#fff1ec 0 13%,#ff3b2e 30%,#ff2a1a70 52%,#ff2a1a00 72%);scale:1.7;animation:cockpit-lamp-alarm 1.5s ease-in-out infinite}
+.cockpit-smoke{position:absolute;width:18%;aspect-ratio:1;border-radius:50%;opacity:0;transform:translate(-50%,-50%) scale(.35);background:radial-gradient(circle,#77736ebf,#5a57538c 38%,#4a474300 70%);animation:cockpit-smoke 7.5s linear var(--smoke-delay) infinite}
+.cockpit-damage-fx[data-stage="4"] .cockpit-smoke{width:26%}
+@keyframes cockpit-alert{50%{opacity:.3}}
+@keyframes cockpit-lamp-flicker{0%,31%,47%,90%{opacity:1}22%,40%,62%{opacity:0}}
+@keyframes cockpit-lamp-alarm{50%{opacity:.35}}
+@keyframes cockpit-smoke{0%{opacity:0;transform:translate(-50%,-50%) scale(.35)}18%{opacity:.75}100%{opacity:0;transform:translate(calc(-50% + var(--smoke-drift)),-260%) scale(1.7)}}
+#game-shell[data-reduced-damage=true] :is(.cockpit-alert-layer,.cockpit-lamp-fault){animation:none}
+#game-shell[data-reduced-damage=true] .cockpit-smoke{display:none}
 #game-shell[data-cockpit-paint] .cockpit-vignette{transform:none}
 #game-shell[data-cockpit-paint] .painted-hand-layer{display:block;position:absolute;z-index:4;pointer-events:none;overflow:hidden;contain:strict;isolation:isolate;transform:translateZ(0)}
 #game-shell[data-cockpit-paint] .painted-stick-mount{z-index:0;overflow:visible}

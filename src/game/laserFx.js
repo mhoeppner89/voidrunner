@@ -17,6 +17,7 @@ import {createFlightEffectMaterial} from './flightDepth.js';
 import * as THREE from 'three';
 import { createOrdnanceModel } from './ordnanceModels.js';
 import { createStreakBurst, createShockRing, createArcBurst, coneDirections } from './impactFx.js';
+import { recordDamageSite } from './shipDamageFx.js';
 
 const cssHex = (value) => `#${value.toString(16).padStart(6, '0')}`;
 
@@ -538,6 +539,8 @@ export class LaserFx {
             if (kind === 'ion') this.add(createArcBurst({ position, radius: 3.2, branches: 5, life: .32, around: out, ...(tint ? { hex: tint } : {}) }));
             return;
         }
+        // The hull remembers where it was hit; damage smoke streams from there.
+        if (attach && !noScorch) recordDamageSite(attach, position, out);
         switch (kind) {
         case 'gauss':
             // A slug punches through: pinpoint flash, spall thrown out of the

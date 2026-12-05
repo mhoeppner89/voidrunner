@@ -1,3 +1,10 @@
+## 0.8.2rj — Battle damage and room codes
+
+- **Your cockpit takes the hits.** The canopy cracks on the side the shot came from, and every cockpit breaks along its own struts and panes: a quiet stress line first, then strikes with crushed cores and spider-web rings, while your sight line stays clear. The painted frame gets soot, torn paint and bullet holes, its own indicator lamps die, flicker and finally flash red, its seams spark on every hull hit, the console vents smoke and red emergency light washes the console when the hull is nearly gone. Repairs and a new ship restore the glass. Reduced damage effects keep the cracks and drop the flicker, smoke and pulsing.
+- **Damaged ships show it.** Fighters trail smoke from where they were hit: light smoke at first, then dark smoke with electrical crackle, then fire and black smoke near the end. A drive taking hits stutters, puffs smoke and spits sparks before it gives out with a blowout at the nozzle, so the drive failure no longer appears out of nowhere. Damaged capital engines and generators smoke too.
+- **Join with four digits.** On the LAN room server (`npm run host:multiplayer`), the host's lobby shows a large four-digit room code. Other pilots open **Multiplayer → Join** and type it; spaces are fine. The room link still works. Wrong codes are limited per device, so the codes cannot be guessed through.
+- **No tutorial prompt on every start.** A career from before the frontier change is now cleared once its notice has shown, so the "Play the tutorial?" question no longer opens each time the game starts.
+
 ## 0.8.2ri — Clouds you fly through
 
 - **Thunderhead is a storm at sunset.** The clouds are ray-marched volumes: a cloud sea below the flight band, towering cumulus and anvil-topped thunderheads on the horizon, all lit by a low sun with soft self-shadows, silver linings and shafts of light between the towers. They stay put when you steer and thin out as you fly in. Lightning lights the cloud around the strike instead of flashing the whole screen.

@@ -1,5 +1,5 @@
 // Run npm run build first. TLS_CERT and TLS_KEY enable HTTPS for LAN browsers.
-import {randomBytes} from 'node:crypto';
+import {randomBytes, randomInt} from 'node:crypto';
 import {createReadStream} from 'node:fs';
 import {readFile, realpath, stat} from 'node:fs/promises';
 import http from 'node:http';
@@ -7,13 +7,17 @@ import https from 'node:https';
 import {networkInterfaces} from 'node:os';
 import {extname, resolve, sep} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
-import {SIGNAL_PATTERN} from '../../src/game/multiplayer/peerSignal.js';
+import {ROOM_CODE_PATTERN, SIGNAL_PATTERN} from '../../src/game/multiplayer/peerSignal.js';
 
 const DIST = fileURLToPath(new URL('../../dist/', import.meta.url));
 const MAX_BODY = 26_000;
 const MAX_ROOMS = 128;
 const ROOM_TTL = 10 * 60_000;
 const JOIN_TTL = 60_000;
+// Four-digit room codes are typed by hand. Wrong guesses are limited per
+// address so the 10,000 codes cannot be swept on the local network.
+const CODE_MISSES = 20;
+const MISS_WINDOW = 60_000;
 const token = () => randomBytes(16).toString('hex');
 const fail = (status, message) => { throw Object.assign(Error(message), {status}); };
 const types = {
@@ -41,32 +45,56 @@ async function readJson(req) {
 }
 
 function signalService() {
-    const rooms = new Map();
+    const rooms = new Map(), codes = new Map(), misses = new Map();
+    const remove = id => {
+        codes.delete(rooms.get(id)?.code);
+        rooms.delete(id);
+    };
     const prune = () => {
         const now = Date.now();
         for (const [id, room] of rooms) {
-            if (room.expires <= now) rooms.delete(id);
+            if (room.expires <= now) remove(id);
             else for (const [id, guest] of room.guests) if (guest.expires <= now) room.guests.delete(id);
         }
+        for (const [address, miss] of misses) if (miss.reset <= now) misses.delete(address);
+    };
+    const newCode = () => {
+        for (;;) {
+            const code = String(randomInt(10_000)).padStart(4, '0');
+            if (!codes.has(code)) return code;
+        }
+    };
+    const roomForCode = (code, address = '') => {
+        if (typeof code !== 'string' || !ROOM_CODE_PATTERN.test(code)) fail(400, 'Enter the four-digit room code.');
+        const now = Date.now();
+        const miss = misses.get(address);
+        if (miss && miss.reset > now && miss.count >= CODE_MISSES) fail(429, 'Too many wrong room codes. Wait a minute and try again.');
+        const id = codes.get(code);
+        if (id) return id;
+        if (!miss || miss.reset <= now) misses.set(address, {count:1, reset:now + MISS_WINDOW});
+        else miss.count++;
+        fail(404, 'No open room has this code. Check the code on the host’s screen.');
     };
     const janitor = setInterval(prune, 15_000);
     janitor.unref();
-    function run(body) {
+    function run(body, address) {
         prune();
         if (body.action === 'create') {
             if (rooms.size >= MAX_ROOMS) fail(503, 'Room service is full.');
-            const id = token(), key = token();
-            rooms.set(id, {key, guests:new Map(), expires:Date.now() + ROOM_TTL});
-            return {room:id, key};
+            const id = token(), key = token(), code = newCode();
+            rooms.set(id, {key, code, guests:new Map(), expires:Date.now() + ROOM_TTL});
+            codes.set(code, id);
+            return {room:id, key, code};
         }
-        const room = rooms.get(body.room);
+        const roomId = body.action === 'join' && body.code !== undefined ? roomForCode(body.code, address) : body.room;
+        const room = rooms.get(roomId);
         if (!room) fail(410, 'This room has expired or closed.');
         if (body.action === 'join') {
             if (room.guests.size >= 3) fail(409, 'All three guest seats are reserved.');
             if (typeof body.offer !== 'string' || !SIGNAL_PATTERN.test(body.offer)) fail(400, 'Invalid invite.');
             const id = token(), key = token();
             room.guests.set(id, {key, offer:body.offer, result:null, expires:Date.now() + JOIN_TTL});
-            return {id, key};
+            return {id, key, room:roomId};
         }
         const guest = room.guests.get(body.id);
         if (body.action === 'read' || body.action === 'finish') {
@@ -86,7 +114,7 @@ function signalService() {
                 else fail(400, 'Invalid reply.');
                 return {};
             case 'close':
-                rooms.delete(body.room);
+                remove(body.room);
                 return {};
             default:
                 fail(400, 'Unknown room request.');
@@ -114,7 +142,7 @@ export async function createMultiplayerServer({tls} = {}) {
                 if (req.method !== 'POST') fail(405, 'Use POST.');
                 const origin = req.headers.origin;
                 if (origin && new URL(origin).host !== req.headers.host) fail(403, 'Use the game site for room requests.');
-                const result = rooms.run(await readJson(req));
+                const result = rooms.run(await readJson(req), req.socket.remoteAddress);
                 json(res, 200, result);
                 return;
             }

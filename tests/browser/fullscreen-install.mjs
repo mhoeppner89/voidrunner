@@ -198,10 +198,10 @@ try {
     }
     if (profile === 'standalone') {
         const token = 'a'.repeat(32);
-        for (const [value, expected] of [[base + '/#room=' + token, token], ['VR1.sample', 'VR1.sample']]) {
+        for (const [value, expected] of [[base + '/#room=' + token, token], ['48 21', '4821'], ['VR1.sample', 'VR1.sample']]) {
             await command('multiplayer', title).click();
             await page.locator('[data-match-action="show-join"]').click();
-            await page.getByLabel('Paste the invite or room link.').fill(value);
+            await page.getByLabel('Room code').fill(value);
             await page.evaluate(async () => {
                 const {PeerLink} = await import('./src/game/multiplayer/peerLink.js');
                 PeerLink.prototype.joinRoom = async room => { window.joined = room; };

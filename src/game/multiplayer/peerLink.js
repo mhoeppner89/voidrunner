@@ -1,6 +1,6 @@
-import {newToken, packSignal, unpackSignal, roomRequest, roomTokenFromUrl, TOKEN_PATTERN} from './peerSignal.js';
+import {newToken, packSignal, unpackSignal, roomRequest, roomCodeFrom, roomTokenFromUrl, TOKEN_PATTERN} from './peerSignal.js';
 import {sendPacket, receivePacket} from './peerPacket.js';
-export {roomTokenFromUrl} from './peerSignal.js';
+export {roomCodeFrom, roomTokenFromUrl} from './peerSignal.js';
 
 const MAX_GUESTS = 3;
 const SIGNAL_TTL = 300_000;
@@ -143,6 +143,9 @@ export class PeerLink {
 
     request(body) { return roomRequest(this.endpoint, body, this.life.signal); }
 
+    // The four-digit code guests type; empty until the room service answers.
+    get roomCode() { return this.room?.code ?? ''; }
+
     async openRoom() {
         this.requireRole('host');
         if (!this.room) {
@@ -196,15 +199,16 @@ export class PeerLink {
 
     async joinRoom(value) {
         this.requireRole('guest');
-        const room = TOKEN_PATTERN.test(value) ? value : roomTokenFromUrl(value);
-        if (!room) throw Error('This room link is incomplete.');
+        const code = roomCodeFrom(value);
+        const room = code ? null : TOKEN_PATTERN.test(value) ? value : roomTokenFromUrl(value);
+        if (!room && !code) throw Error('This room link is incomplete.');
         const signalId = newToken();
         const offer = await this.makeOffer('host', signalId);
         const peer = this.peers.get('host');
         let auth;
         try {
-            const joined = await this.request({action:'join', room, offer});
-            auth = {room, id:joined.id, key:joined.key};
+            const joined = await this.request(code ? {action:'join', code, offer} : {action:'join', room, offer});
+            auth = {room:joined.room ?? room, id:joined.id, key:joined.key};
             const deadline = Date.now() + 45_000;
             while (Date.now() < deadline && this.peers.get('host') === peer) {
                 const result = await this.request({...auth, action:'read'});

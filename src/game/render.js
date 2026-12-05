@@ -27,6 +27,7 @@ import {CRUISER_MOUNTS} from './cruiserModelData.js';
 import {createCruiserTurret,createCruiserPdc,createCruiserEngineDamage,updateCruiserEngineDamage} from './cruiserModels.js';
 import { createShipExplosion, hullDebrisMaterial,createHullDebris } from './explosionFx.js';
 import {derelictSurfaceObstacles,createDerelictVents,createDriveLeak} from './derelictFx.js';
+import {ShipDamageFx,driveStutter,driveBlowout,createShipDamageWarmup} from './shipDamageFx.js';
 import {fractureBounds} from './wreckCover.js';
 import {ShipWreckFactory,prepareFighterWreckSurfaces,wreckHullMaterial,wreckInteriorMaterial,wreckStructureMaterial} from './shipWreckFx.js';
 import { SHADER_WARMUP_TIMEOUT_MS, isAppleTouchDevice, skipHiddenWorldMatrices, markAttributeSpan, configureShaderDiagnostics, prepareSceneTextures, drawWarmupBuffers, finishSubmittedPrograms, compileScenePrograms, prepareLinkedPrograms, prepareRenderScene, freezeStaticTransforms, waitForRenderWork } from './renderWork.js';
@@ -4146,6 +4147,16 @@ export class SpaceRenderer {
         shell.position.fromArray(capitalHull({variant:'picket'}).mounts[0].localPosition);shell.name='ecm-field';shell.raycast=()=>{};
         return shell;
     }
+    // The moment a worn drive gives out: flash, sparks and chips out of the
+    // nozzle, then the persistent leak takes over.
+    driveBlowout(mesh, entity) {
+        const nozzle = this.shipDamageFx?.nozzle(mesh);
+        if (!nozzle) return;
+        this.laserFx ??= new LaserFx(this.scene, this.effects);
+        const position = this.shipDamageFx.toWorld(mesh, nozzle, new THREE.Vector3());
+        const back = new THREE.Vector3(0, 0, 1).applyQuaternion(mesh.quaternion);
+        driveBlowout(this.laserFx, position.toArray(), back.toArray(), entity.velocity ? [...entity.velocity] : undefined);
+    }
     syncCapitalParts(mesh,entity){
         if(mesh.userData.corvetteParts&&entity.capitalMountHull){
             const parts=mesh.userData.corvetteParts,mounts=capitalHull(entity).mounts;
@@ -4202,6 +4213,9 @@ export class SpaceRenderer {
     syncShips(entities, alpha = 0, arrivalTime, dt = 0, weather, allowDistantPrefetch = false) {
         const revision = ++this.shipSyncRevision,exhaustTime=performance.now()*.001;
         let liveCount = 0;
+        // Damage smoke advances only on presented frames, so a pause freezes it.
+        const damageFx = dt > 0 && this.scene ? (this.shipDamageFx ??= new ShipDamageFx(this.scene, {phone:this.touchDevice || this.isIOS})) : undefined;
+        damageFx?.begin(dt, this.camera, this.sunDirection);
         entities.forEach((entity) => {
             if (entity.hull <= 0 || entity.jumpPursuit) return;
             let mesh = this.shipMeshes.get(entity.id);
@@ -4310,6 +4324,7 @@ export class SpaceRenderer {
             mesh.visible = hullCoverage > .01;
             setCoverage(mesh, hullCoverage);
             if(data.capitalExhaust)updateCapitalEngineExhaust(data.capitalExhaust,entity,exhaustTime,coverage);
+            if(damageFx&&damageFx.syncShip(mesh,entity,coverage)&&mesh.visible)this.driveBlowout(mesh,entity);
             const emissiveIntensity = entity.race ? 0.24 + damage * 0.12 : entity.hostile ? 0.18 + damage * 0.28 : damage * 0.12;
             const emissiveMaterials = mesh.userData.emissiveMaterials;
             if (emissiveMaterials) {
@@ -4362,13 +4377,14 @@ export class SpaceRenderer {
                     const flare=flares[flareIndex];
                     const engine=entity.capitalClass==='cruiser'?capitalHull(entity).engines[flareIndex]:undefined;
                     const output=entity.capitalClass==='frigate'?frigateEngineFraction(entity,flareIndex):engine?(entity.capitalMountHull?.[engine.index]??engine.hull)/engine.hull:1;
-                    flare.material.opacity = entity.stationDock?.phase === "docked" ? 0 : baseOpacity * boost * output * (entity.crippled ? .24+.22*Math.sin(exhaustTime*31+flareIndex) : 1);
+                    flare.material.opacity = entity.stationDock?.phase === "docked" ? 0 : baseOpacity * boost * output * (entity.crippled ? .24+.22*Math.sin(exhaustTime*31+flareIndex) : data.driveWearLevel > 0 ? driveStutter(data.driveWearLevel, exhaustTime, flareIndex) : 1);
                     flare.material.opacity *= coverage;
                     flare.material.visible = flare.material.opacity !== 0;
                     flare.scale.setScalar(baseSize * (boost > 1 ? 1.08 : 1));
                 }
             }
         });
+        damageFx?.end();
         // Every current ID is in the map now. An equal-count replacement
         // leaves an extra old entry until this sweep removes it.
         if (this.shipMeshes.size > liveCount) {
@@ -6852,6 +6868,7 @@ export class SpaceRenderer {
     }
     clearEffects() {
         this.flareMesh?.removeFromParent();this.activeFlares=null;
+        this.shipDamageFx?.clear();
         if(this.flakBursts)for(const burst of this.flakBursts)burst.object.removeFromParent();
         if(this.coverVisuals){
             for(const view of this.coverVisuals.values()){view.mesh.removeFromParent();view.dispose();}
@@ -7215,6 +7232,7 @@ export class SpaceRenderer {
         // Retain the small representatives so their programs stay resident.
         root.position.set(1e9, 1e9, 1e9);
         createDriveLeak(root);
+        root.add(createShipDamageWarmup());
         // Same texture, side and blend state as both directions of NPC jump.
         const map = this.hyperdriveFlashMaterial?.map;
         const jumpPaint = {map, transparent:true, blending:THREE.AdditiveBlending, depthWrite:false, toneMapped:false};
@@ -8140,6 +8158,7 @@ export class SpaceRenderer {
     }
     disposeResources() {
         this.clearEffects();
+        this.shipDamageFx?.dispose();this.shipDamageFx=undefined;
         if(this.flareMesh){this.flareMesh.removeFromParent();this.disposeObject(this.flareMesh);}
         if(this.flakBursts)for(const burst of this.flakBursts)burst.dispose();
         if(this.broadsideModel)this.disposeObject(this.broadsideModel);

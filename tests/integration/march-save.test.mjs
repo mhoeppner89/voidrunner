@@ -52,7 +52,7 @@ test('March saves keep the charted passage and resume transit only for a valid r
 test('pre-frontier docked and airborne saves start over and preserve global records', t => {
     const store = new Map([['voidrunner-arena-record-v1','earned']]);
     const previous = globalThis.window;
-    globalThis.window = {localStorage:{getItem:key=>store.get(key)??null,setItem:(key,value)=>store.set(key,value)}};
+    globalThis.window = {localStorage:{getItem:key=>store.get(key)??null,setItem:(key,value)=>store.set(key,value),removeItem:key=>store.delete(key)}};
     try {
         for (const dockedAt of ['crosswind-exchange',undefined]) {
             const save = createNewSave(512);
@@ -62,6 +62,11 @@ test('pre-frontier docked and airborne saves start over and preserve global reco
             let retired=false;
             assert.equal(loadGame(()=>{retired=true;}),undefined);
             assert.equal(retired,true);
+            // The notice and new-career prompt show once, not on every start.
+            assert.equal(store.has(SAVE_KEY),false);
+            retired=false;
+            assert.equal(loadGame(()=>{retired=true;}),undefined);
+            assert.equal(retired,false);
             assert.equal(JSON.parse(store.get(SETTINGS_KEY)).music,save.settings.music);
             assert.equal(store.get('voidrunner-arena-record-v1'),'earned');
         }

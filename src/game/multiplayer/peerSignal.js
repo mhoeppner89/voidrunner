@@ -3,6 +3,13 @@
 const MAX_SDP = 16_384;
 export const SIGNAL_PATTERN = /^VR1\.[A-Za-z0-9_-]{1,24000}$/;
 export const TOKEN_PATTERN = /^[0-9a-f]{32}$/;
+export const ROOM_CODE_PATTERN = /^[0-9]{4}$/;
+
+// A typed room code may carry spaces; anything else is not a room code.
+export function roomCodeFrom(value) {
+    const digits = typeof value === 'string' ? value.replace(/\s+/g, '') : '';
+    return ROOM_CODE_PATTERN.test(digits) ? digits : null;
+}
 
 export function newToken() {
     const bytes = crypto.getRandomValues(new Uint8Array(16));
