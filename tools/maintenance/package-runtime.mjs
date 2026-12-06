@@ -2,7 +2,10 @@ import {execFileSync} from 'node:child_process';
 import {access, chmod, cp, mkdir, mkdtemp, readFile, readdir, rename, rm, writeFile} from 'node:fs/promises';
 import {basename, dirname, join, relative, resolve, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {gzipSync} from 'node:zlib';
+import {gunzipSync,gzipSync} from 'node:zlib';
+import {LOCATIONS} from '../../src/game/data.js';
+import {SYSTEMS} from '../../src/game/galaxy.js';
+import {unpackStationSystem} from '../../src/game/stationArchives.js';
 import {minifyRuntime} from './minify-runtime.mjs';
 import {COCKPITS, hasPaintedCockpit, paintedCockpitAssets} from '../../src/game/cockpitDefinitions.js';
 import {packWrecks, verifyWrecks} from '../assets/pack-graveyard-models.mjs';
@@ -21,6 +24,24 @@ function includeRuntimeAsset(path) {
     if (key.startsWith('assets/cockpits/')) return cockpitFiles.has(resolve(path));
     // packWrecks emits one verified gzip payload for each current field wreck.
     return !/^assets\/models\/wrecks\/[^/]+\.glb(?:\.gz)?$/.test(key);
+}
+
+async function verifyStationArchives(output) {
+    const directory=join(output,'assets/station-lod');
+    const systems=new Set(Object.keys(SYSTEMS));
+    const remaining=new Set(Object.values(LOCATIONS).filter(p=>p.kind==='station').map(p=>p.id));
+    for(const file of await readdir(directory)){
+        const bytes=gunzipSync(await readFile(join(directory,file)));
+        const data=unpackStationSystem(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength));
+        if(!systems.delete(data.system) || file!==data.system+'.bin.gz')throw Error('Station archive name mismatch: '+file);
+        for(const [id,port] of Object.entries(data.ports)){
+            if(!remaining.delete(id) || LOCATIONS[id].systemId!==data.system ||
+                !port.parts.some(i=>i!==null) || port.parts.some(i=>i!==null && !data.blocks[i]))
+                throw Error('Invalid station entry: '+id+' in '+file);
+        }
+    }
+    if(systems.size)throw Error('Missing station archives: '+[...systems].join(', '));
+    if(remaining.size)throw Error('Missing station meshes: '+[...remaining].join(', '));
 }
 
 async function verifyOfflineShell(output) {
@@ -127,6 +148,7 @@ async function packageRuntime(output) {
     }
     await minifyRuntime(output);
     await verifyOfflineShell(output);
+    await verifyStationArchives(output);
 }
 
 // Keep the last playable build available while preparing and checking assets.

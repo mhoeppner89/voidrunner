@@ -67,6 +67,10 @@ for(const [name,engine,device] of profiles){
    const warmed=await page.evaluate(async()=>{const ui=__VOID_PRIVATEER__.getRuntime().ui,urls=[...ui.warmImageSlots.get('flight-core')];await Promise.all(urls.map(url=>ui.warmImageRecords.get(url).promise));return urls.map(url=>{const r=ui.warmImageRecords.get(url);return{ready:r.ready,original:r.image.src===new URL(url,document.baseURI).href,src:r.image.src};});});
    assert.ok(warmed.every(image=>image.ready&&image.original),'Original flight sprites must decode before launch: '+JSON.stringify(warmed));
    assert.ok(cockpitAssets.every(path=>warmed.some(image=>new URL(image.src).pathname.endsWith('/'+path))),'Selected approved frame, hand and fixed base must be warmed online and offline');
+   await page.waitForFunction(()=>['helix','rook'].every(id=>{
+    const mesh=__VOID_PRIVATEER__.getRuntime().renderer.locationMeshes.get(id)?.stationLod?.far;
+    return mesh?.geometry.index?.count>0 && mesh.geometry.attributes.position.count>0;
+   }));
    assert.ok(await page.evaluate(()=>[...document.fonts].some(f=>f.family==='Void VGA Text'&&f.status==='loaded')),'Current bundled text font must load online and offline');
    return page.evaluate(()=>[...document.querySelectorAll('#dock-screen img')].filter(i=>i.getClientRects().length).map(i=>({src:i.dataset.retroSource??i.getAttribute('src'),width:i.naturalWidth,height:i.naturalHeight})));
   };
@@ -79,7 +83,7 @@ for(const [name,engine,device] of profiles){
   const recovered=await page.evaluate(async()=>{const start=performance.now(),response=await fetch('src/game/game.js');return{ok:response.ok,elapsed:performance.now()-start,module:/\bimport\s*[{*\w'"]/u.test(await response.text())};});
   origin.stallGameModule(false);assert.ok(recovered.ok&&recovered.elapsed<10000&&recovered.module,JSON.stringify(recovered));
   const chapterCount=await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().tutorialSummary().chapterCount);assert.equal(chapterCount,6);
-  await page.waitForFunction(async ({name,modelAssets,cockpitAssets})=>{if(!(await caches.keys()).includes(name))return false;const c=await caches.open(name);return(await Promise.all(['art/locations/simplified/helix-hd-v1.webp','art/portraits/simplified/rin-vek-hd-v1.webp',...modelAssets,'assets/fonts/void-vga-text.ttf',...cockpitAssets,'src/game/cockpitArtwork.js','src/game/cockpitDefinitions.js','src/game/retroDisplay.js','src/game/pixelResolve.js','src/game/illustratedLighting.js'].map(p=>c.match(new URL(p,document.baseURI))))).every(Boolean);},{name:currentCache,modelAssets,cockpitAssets});
+  await page.waitForFunction(async ({name,modelAssets,cockpitAssets})=>{if(!(await caches.keys()).includes(name))return false;const c=await caches.open(name);return(await Promise.all(['assets/station-lod/helios-verge.bin.gz','art/locations/simplified/helix-hd-v1.webp','art/portraits/simplified/rin-vek-hd-v1.webp',...modelAssets,'assets/fonts/void-vga-text.ttf',...cockpitAssets,'src/game/cockpitArtwork.js','src/game/cockpitDefinitions.js','src/game/retroDisplay.js','src/game/pixelResolve.js','src/game/illustratedLighting.js'].map(p=>c.match(new URL(p,document.baseURI))))).every(Boolean);},{name:currentCache,modelAssets,cockpitAssets});
   // Cache a real report, then prove an unvisited report is not the game.
   phase='report navigation';await page.goto(origin.url+reportPath);await page.locator('h1').filter({hasText:'Cached QA report'}).waitFor();
   await page.waitForFunction(async name=>Boolean(await(await caches.open(name)).match(location.href)),currentCache);

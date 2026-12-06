@@ -8,6 +8,7 @@ import {addStationOccupants} from './stationOccupants.js';
 import {paintStation, stationFinish, addStationDressing,stationFinishIndex} from './stationDressing.js';
 import {createTransferFixtures,batchTransferFixtures} from './marchScenery.js';
 import {stationModelId,stationModelPath} from './stationTemplates.js';
+import {loadStationSystem} from './stationArchives.js';
 import {installStationDrawRanges,prepareStationSides} from './stationLod.js';
 import {freezeStaticTransforms} from './renderWork.js';
 import {applySpaceLighting} from './spaceLighting.js';
@@ -65,10 +66,22 @@ export class StationTransit {
   const finish=location?.stationTemplate || location?.stationLayout ? stationFinishIndex(id,worldSeed) : 0;
   if(this.id===id&&this.finish===finish)return this.ready;
   this.id=id;this.finish=finish;const generation=this.generation=(this.generation??0)+1;
+  // The film can open independently of the flight renderer. Whichever asset
+  // arrives last installs the masks; an unavailable archive leaves the
+  // original GLB faces drawable, including on an offline first visit.
+  let archive,unmasked;
+  const applyMasks=()=>{
+   if(!unmasked || !archive || this.disposed || generation!==this.generation)return;
+   prepareStationSides(unmasked,stationModelId(location),archive);
+   unmasked=undefined;
+  };
+  void loadStationSystem(location.systemId).then(data=>{archive=data;applyMasks();})
+   .catch(error=>console.warn('Station film face masks unavailable for '+id,error));
   this.ready=this.loadModel(stationModelPath(location),true).then(async model=>{
    if(this.disposed||generation!==this.generation){disposeObject(model);return false;}
    try{
-    prepareStationSides(model,stationModelId(location));
+    unmasked=model;
+    applyMasks();
     if(location?.stationTemplate){
      addStationDressing(model,location.faction,finish,finish,location.stationTemplate,location.systemId);
      if(location.assemblyHull)await loadStationAssemblyShip(model,location,this.loadModel).catch(error=>console.warn(`Station ${id} assembly ship unavailable.`,error));

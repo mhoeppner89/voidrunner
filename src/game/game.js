@@ -7239,6 +7239,7 @@ export class GameSession extends FieldCollision {
         this.armedJumpPointSide = 0;
         this.renderer.setArmedJumpPoint?.();
         this.recallMiningDrones('system-jump');
+        this.renderer.prefetchStationSystem?.(jump.toSystemId);
         warmAsteroidTerrain(jump.toSystemId, LOCATIONS[jump.toLocationId]?.position);
         this.galaxyJump = jump;
         this.save.world.pendingJump = { ...jump };
@@ -7576,7 +7577,7 @@ export class GameSession extends FieldCollision {
         this.hyperdriveEntrySteering=Math.max(Math.abs(pitch),Math.abs(yaw),Math.abs(roll))>0.35?{pitch,yaw,roll}:undefined;
         this.hyperdriveWaypoint=nav.kind==='waypoint'?nav:undefined;
         warmAsteroidTerrain(this.save.player.systemId, this.save.player.position, nav.position);
-        this.renderer?.prepareDestination?.(nav.position);
+        this.renderer?.prepareDestination?.(nav.position, nav.destinationSystemId ? nav : undefined);
         this.recallMiningDrones('hyperdrive');
         this.autopilot = true;
         this.hyperdriveFx = 'spooling';

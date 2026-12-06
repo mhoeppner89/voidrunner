@@ -13,7 +13,9 @@ for(const [name,type,device] of [['desktop',chromium,{viewport:{width:1440,heigh
   const combat=await page.evaluate(async()=>{
    const r=__VOID_PRIVATEER__.getRuntime();r.audio.setVolumes(0,0);cancelAnimationFrame(r.frameId);
    const T=await import('/vendor/three.module.min.js'),{WEAPONS}=await import('/src/game/weapons.js');
-   const target=r.ships.find(s=>s.hostile);r.ships=r.ships.filter(s=>s===target||!s.hostile);target.poweredDown=true;
+   // Deployment writes the pilots' authored arrival positions until its final tick.
+   while(r.deploymentRemaining>0)r.updateSimulation(1/60,{});
+   const target=r.ships.find(s=>s.hostile);r.ships=r.ships.filter(s=>s===target||!s.hostile);target.poweredDown=true;target.velocity.fill(0);
    target.position.splice(0,3,r.save.player.position[0],r.save.player.position[1],r.save.player.position[2]-65);target.rotation=[0,0,0,1];r.save.player.rotation=[0,0,0,1];r.save.player.velocity.fill(0);r.save.player.throttle=0;r.save.player.currentTargetId=target.id;
    const health=target.shield+target.hull;let rounds=0;for(let i=0;i<180;i++){r.updateSimulation(1/60,{fire:true});rounds=Math.max(rounds,r.projectiles.length);}
    const loss=health-target.shield-target.hull;if(!(loss>0))throw Error('Player fire misses a directly aligned visible enemy');

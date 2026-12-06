@@ -24,10 +24,12 @@ for (const effect of requiredEffects)
 assert.doesNotThrow(() => audio.playAtDirection('explosion', 1, 650, -420));
 assert.doesNotThrow(() => audio.playAtDirection('impact', 1, 90, 80));
 
-const {createStationLod} = await import('./stationLod.js');
+const {loadStationSystem} = await import('./stationArchives.js');
+const {createStationLod,attachStationLod} = await import('./stationLod.js');
 const {LOCATIONS} = await import('./data.js');
 for(const port of Object.values(LOCATIONS).filter(l=>l.kind==='station')){
-    const lod=createStationLod(port,718);
+    const lod=createStationLod(port);
+    attachStationLod({far:lod,coverage:{value:0}},await loadStationSystem(port.systemId),port,718);
     assert.ok(lod.geometry.index.count>0);
     assert.ok(Number.isFinite(lod.geometry.boundingSphere.radius));
 }

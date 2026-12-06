@@ -1,3 +1,7 @@
+## 0.8.2rm — Smaller first flight download
+
+- Flight loads the current system’s station meshes on entry and prepares the next system on a jump. Visited systems keep their stations available offline.
+
 ## 0.8.2rl — Station approaches
 
 - Distant ports now show their own hulls, berths and moored ships. Surface detail fades in as you approach, including at Helix Freeport and Crosswind Exchange.

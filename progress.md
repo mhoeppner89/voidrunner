@@ -1,5 +1,8 @@
 Original prompt: Review and revise all equipment names for ambiguity and visible tiers.
 
+Follow-up: load station meshes by system (0.8.2rm).
+- Release measurements, frozen frames and offline checks are in `output/station-lod/lazy-data-report.md`.
+
 Follow-up: station silhouettes and flight rendering (0.8.2rl).
 - Rebuilt all distant ports from the flight assemblies. Crosswind and Helix measurements and all port comparison sheets live in `output/station-lod/`.
 

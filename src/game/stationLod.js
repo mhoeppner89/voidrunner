@@ -1,16 +1,7 @@
 import * as THREE from 'three';
-import {inflateSync} from '../../vendor/fflate-0.8.2/browser.js';
-import {stationFallbackData} from './stationFallbackData.js';
-import {stationModelId} from './stationTemplates.js';
 import {stationFinishIndex} from './stationDressing.js';
 import {stationVisualSurfaceRadius, stationModelOffsetZ} from './stationTraffic.js';
 import {stationRotatePoint, stationYaw} from './stationOrientation.js';
-
-function decodeBlock(encoded) {
-    const text=atob(encoded),compressed=new Uint8Array(text.length);
-    for(let i=0;i<text.length;i++)compressed[i]=text.charCodeAt(i);
-    return inflateSync(compressed);
-}
 
 function deltaReader(bytes,offset=0) {
     return function nextDelta(){
@@ -26,12 +17,11 @@ export function placeStation(model, id) {
     model.position.fromArray(stationRotatePoint(id,[0,0,stationModelOffsetZ(id)]));
 }
 
-export function createStationLod(location, seed) {
-    const {blocks,layouts,ports}=stationFallbackData;
-    const port=ports[location.id], palette=port.palettes[stationFinishIndex(location.id,seed)];
-    const parts=[...layouts[stationModelId(location)],...port.extra].map((id,i)=>{
-        if(id===null)return null;
-        const bytes=decodeBlock(blocks[id]), view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+function decodeStationGeometry(data, id, finish) {
+    const port=data.ports[id],palette=port.palettes[finish];
+    const parts=port.parts.map((block,i)=>{
+        if(block===null)return null;
+        const bytes=data.blocks[block],view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
         const count=view.getUint32(0,true);
         return {bytes,count,indices:view.getUint32(4,true),color:new THREE.Color(palette[i])};
     }).filter(Boolean);
@@ -53,16 +43,43 @@ export function createStationLod(location, seed) {
         for(let i=0;i<part.indices;i++){local+=delta();indices[index++]=vertex+local;}
         vertex+=count;
     }
+    return {position:new THREE.BufferAttribute(positions,3),color:new THREE.BufferAttribute(colors,3,true),
+        index:new THREE.BufferAttribute(indices,1)};
+}
+
+export function createStationLod(location) {
     const geometry=new THREE.BufferGeometry();
-    geometry.setAttribute('position',new THREE.BufferAttribute(positions,3));
-    geometry.setAttribute('color',new THREE.BufferAttribute(colors,3,true));
-    geometry.setIndex(new THREE.BufferAttribute(indices,1));geometry.computeBoundingSphere();
     const material=new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.65,metalness:.28,side:THREE.DoubleSide,fog:false,envMapIntensity:.3});
     const mesh=new THREE.Mesh(geometry,material);
     mesh.name='distant-'+location.id;
+    mesh.visible=false;
     mesh.raycast=function(ray,hits){if(this.visible)THREE.Mesh.prototype.raycast.call(this,ray,hits);};
     placeStation(mesh,location.id);mesh.updateMatrix();mesh.matrixAutoUpdate=false;
     return mesh;
+}
+
+export function prepareStationGeometry(data, id, seed) {
+    const finish=stationFinishIndex(id,seed),key=id+'/'+finish;
+    let attributes=data.geometry.get(key);
+    if(!attributes){
+        attributes=decodeStationGeometry(data,id,finish);
+        data.geometry.set(key,attributes);
+    }
+    return attributes;
+}
+
+// Keep the scene node, transform and draw order stable while the file travels.
+export function attachStationLod(state, data, location, seed) {
+    if(state.farReady)return;
+    const attributes=prepareStationGeometry(data,location.id,seed);
+    const geometry=state.far.geometry;
+    geometry.setAttribute('position',attributes.position);
+    geometry.setAttribute('color',attributes.color);
+    geometry.setIndex(attributes.index);
+    geometry.computeBoundingSphere();
+    state.archive=data;
+    state.farReady=true;
+    state.far.visible=!state.wasEmpty && state.coverage.value<1;
 }
 
 // Complementary screen pixels retain opaque depth and keep both hulls solid
@@ -88,15 +105,29 @@ export function stationCoverage(material, coverage, distant) {
 export function updateStationLod(state, depth, focalHeight, elapsed) {
     const previous=state.lastDraw;
     state.lastDraw=elapsed;
-    if(!state.full)return;
+    if(!state.full && !state.farReady){
+        state.wasEmpty=true;
+        return;
+    }
+    // When both reads are late, reveal the first mesh completely before
+    // handing any pixels to the second. Its arrival cannot fill a screenful
+    // of previously empty pixels in one frame.
+    if(state.wasEmpty){
+        state.revealing=state.farReady?'far':'full';
+        state.coverage.value=state.farReady?1:0;
+        state.wasEmpty=false;
+    }
+    if(!state.full && !state.revealing && state.coverage.value===0)return;
     const pixels=state.radius*focalHeight/Math.max(1,Math.abs(depth)-state.radius);
-    const desired=THREE.MathUtils.smoothstep(pixels,20,42);
-    // A close ship can already be in sight when a cold asset finishes linking.
+    let desired=THREE.MathUtils.smoothstep(pixels,20,42);
+    if(!state.full || state.revealing==='far')desired=0;
+    else if(!state.farReady || state.revealing==='full')desired=1;
     const step=previous===undefined?1:Math.min(.2,Math.max(0,elapsed-previous))/.65;
     const blend=THREE.MathUtils.clamp(desired,state.coverage.value-step,state.coverage.value+step);
     state.coverage.value=blend;
-    state.far.visible=blend<1;
-    state.full.visible=blend>0;
+    state.far.visible=Boolean(state.farReady) && state.revealing!=='full' && blend<1;
+    if(state.full)state.full.visible=state.revealing!=='far' && blend>0;
+    if(blend===desired)state.revealing=undefined;
 }
 
 // Production packing restores exact station positions and preserves index
@@ -113,8 +144,8 @@ export function stationGeometryKey(geometry){
 
 // Keep the original triangles at the front for collision, rays, shadow maps
 // and inspection cameras. The station colour draw alone addresses the suffix.
-export function prepareStationSides(model, layout) {
-    const masks=stationFallbackData.solids[layout];
+export function prepareStationSides(model, layout, data) {
+    const masks=data.solids[layout];
     let primitive=0;
     model.traverse(mesh=>{
         if(!mesh.isMesh)return;
@@ -122,10 +153,10 @@ export function prepareStationSides(model, layout) {
         if(!encoded)return;
         const g=mesh.geometry,source=g.index;
         if(!source || g.groups.length || stationGeometryKey(g)!==encoded[0])return;
-        const count=source.count,bytes=decodeBlock(encoded[1]);
+        const count=source.count,bytes=data.blocks[encoded[1]];
         const labels=new Uint16Array(bytes.buffer,bytes.byteOffset,bytes.byteLength/2);
-        if(labels.length!==count/3 || !encoded[2])return;
-        const nextNeighbor=deltaReader(decodeBlock(encoded[2]));
+        if(labels.length!==count/3)return;
+        const nextNeighbor=deltaReader(data.blocks[encoded[2]]);
         const neighbors=labels.length<=65536?new Uint16Array(count):new Uint32Array(count);
         for(let i=0;i<labels.length;i++){
             if(!labels[i])continue;

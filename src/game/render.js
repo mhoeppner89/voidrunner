@@ -60,7 +60,7 @@ import { DRYDOCK } from './locations/drydockLayout.js';
 import { createDockMesh } from './locations/drydock.js';
 import { siteFixtureMesh } from './marchSiteFixtures.js';
 import { createChartedBody,prepareChartedSurface,createRingPlane,createCometTail,createServiceBeacon,createSurfacePort,createTransferFixtures,batchTransferFixtures } from './marchScenery.js';
-import { LOCATIONS, SUN_POSITION, sunPositionForSystem } from './data.js';
+import { LOCATIONS, SUN_POSITION, hyperdriveArrivalRadius, sunPositionForSystem } from './data.js';
 import { createVoxelShipModel, paletteForFaction, shipVariantForRole } from './voxelModels.js';
 import { clamp, seededRandom } from './random.js';
 import { GRAVEYARD_MODEL_COLLIDERS, GRAVEYARD_MODEL_WRECKS, getAsteroidBaseMeshes, getGraveyardGeometry, getWreckNodeGeometry, getDamagedWreckNodeGeometry, salvageImpactFace, wreckNodeVisualScale } from './worldData.js';
@@ -70,7 +70,8 @@ import { paintShipMaterial, shipPaintFrames } from './shipLivery.js';
 import { addStationAssemblyShip, addStationOccupants, STATION_OCCUPANTS } from './stationOccupants.js';
 import { paintStation, stationFinish, addStationDressing, stationFinishIndex } from './stationDressing.js';
 import { stationModelId, stationModelPath } from './stationTemplates.js';
-import {createStationLod,placeStation,installStationDrawRanges,prepareStationSides,stationCoverage,updateStationLod} from './stationLod.js';
+import {loadStationSystem} from './stationArchives.js';
+import {createStationLod,attachStationLod,prepareStationGeometry,placeStation,installStationDrawRanges,prepareStationSides,stationCoverage,updateStationLod} from './stationLod.js';
 import { addStationActivity, updateStationActivity } from './stationActivity.js';
 import { playerBerth } from './playerDocking.js';
 import { buildStationColliderAsync } from './stationCollision.js';
@@ -307,6 +308,7 @@ const ENGINE_FLARE_HOSTILE_BOOST = 1.12;
 const ENGINE_FLARE_BURNING_BOOST = 1.45;
 // Distance from the camera at which an NPC's hull model starts downloading.
 const STATION_ASSET_IDS = Object.values(LOCATIONS).filter(location => location.kind === 'station').map(location => location.id);
+const STATION_SYSTEMS = new Set(STATION_ASSET_IDS.map(id => LOCATIONS[id].systemId));
 const GLB_FETCH_FIGHTER = 2500, GLB_FETCH_CAPITAL = 6000;
 const LARGE_HULL_PREFETCH_RANGE = 4000;
 export class SpaceRenderer {
@@ -471,6 +473,7 @@ export class SpaceRenderer {
     *buildScene(container, seed, asteroids, graveyard, wreckNodes, quality, systemId = 'helios-verge', regionalFields = new Map(), initialShipVariants = []) {
         this.container = container;
         this.worldSeed = seed;
+        this.prefetchStationSystem(systemId);
         this.asteroids = asteroids;
         this.regionalFields = regionalFields;
         this.qualityMode = quality;
@@ -1626,10 +1629,10 @@ export class SpaceRenderer {
             group.add(moon);
         }
         if (location.kind==='station') {
-            const far=createStationLod(location,this.worldSeed),coverage={value:0};
+            const far=createStationLod(location),coverage={value:0};
             stationCoverage(far.material,coverage,true);
             group.add(far);
-            group.stationLod={far,coverage,radius:stationVisualSurfaceRadius(id),center:group.position.clone().add(far.position)};
+            group.stationLod={far,farReady:false,coverage,radius:stationVisualSurfaceRadius(id),center:group.position.clone().add(far.position)};
         }
         if (location.kind==='planet' && location.berthClasses?.some(type => type!=='pad'))
             group.add(createTransferFixtures(location));
@@ -1637,7 +1640,49 @@ export class SpaceRenderer {
         this.locationRoot.add(group);
         this.locationMeshes.set(id, group);
     }
+    prefetchStationSystem(id, priority = 'auto') {
+        if (!STATION_SYSTEMS.has(id)) return;
+        this.stationPrefetchId = id;
+        return loadStationSystem(id, priority).then(data => {
+            if (this.disposed || this.stationPrefetchId !== id) return;
+            for (const port of Object.keys(data.ports)) prepareStationGeometry(data, port, this.worldSeed);
+            this.prefetchedStationArchive = data;
+        }).catch(() => {}); // Entry retries a failed speculative read.
+    }
+    attachStationSystem(data) {
+        for (const id of Object.keys(data.ports)) {
+            const state = this.locationMeshes.get(id)?.stationLod;
+            if (!state || state.farReady) continue;
+            attachStationLod(state, data, LOCATIONS[id], this.worldSeed);
+            if (state.full) prepareStationSides(state.full,stationModelId(LOCATIONS[id]),data);
+        }
+        this.renderRevision = (this.renderRevision ?? 0) + 1;
+    }
+    ensureStationLods(systemId) {
+        if (!STATION_SYSTEMS.has(systemId) || systemId !== this.systemId) return;
+        if (this.stationLodSystem === systemId &&
+            (this.stationLodLoad || performance.now() < this.stationLodRetryAt)) return this.stationLodLoad;
+        this.stationLodSystem = systemId;
+        this.stationLodRetryAt = 0;
+        // A prepared gate arrival can draw in this very frame. Waiting for
+        // another microtask here would briefly fade in a mesh already in RAM.
+        if (this.prefetchedStationArchive?.system === systemId) {
+            this.attachStationSystem(this.prefetchedStationArchive);
+            return this.stationLodLoad = Promise.resolve();
+        }
+        const request = loadStationSystem(systemId).then(data => {
+            if (!this.disposed && this.stationLodLoad === request) this.attachStationSystem(data);
+        }).catch(error => {
+            if (this.disposed || this.stationLodLoad !== request) return;
+            console.warn('Station silhouettes unavailable in ' + systemId, error);
+            this.stationLodLoad = undefined;
+            this.stationLodRetryAt = performance.now() + 15000;
+        });
+        this.stationLodLoad = request;
+        return request;
+    }
     ensureStationModels(systemId = this.systemId, stationId) {
+        this.ensureStationLods(systemId);
         this.stationModelLoads ??= new Map();
         this.stationColliders ??= new Map();
         this.stationDockObstacles ??= new Map();
@@ -1673,7 +1718,8 @@ export class SpaceRenderer {
                 }
                 const collider = await buildStationColliderAsync(model, LOCATIONS[id].position, {shouldCancel: stale});
                 if (!collider) { this.disposeObject(model); return; }
-                prepareStationSides(model,stationModelId(location));
+                const archive = root.stationLod?.archive;
+                if (archive) prepareStationSides(model,stationModelId(location),archive);
                 batchTransferFixtures(model);
                 try { if (!location.stationTemplate) await addStationOccupants(model, stationModelId(location), loadStationAsset, hull => stationOccupantScale(id,hull)); }
                 catch (error) { console.warn(`Station ${id} dock occupants unavailable.`, error); }
@@ -1730,6 +1776,8 @@ export class SpaceRenderer {
                 }
                 const lod=root.stationLod;
                 if(lod){
+                    if (!archive && lod.archive)
+                        prepareStationSides(model,stationModelId(location),lod.archive);
                     lod.full=model;
                     if(lod.lastDraw!==undefined)lod.lastDraw=performance.now()/1000;
                     model.raycast=()=>model.visible?undefined:false;
@@ -2505,7 +2553,8 @@ export class SpaceRenderer {
     }
     // The field streams on approach, or during preparation for a visible
     // field. Multiple casualties share each decoded source.
-    prepareDestination(position) {
+    prepareDestination(position, gate) {
+        this.queuedStationGate = gate;
         if(this.systemId!=='helios-verge'||!position)return;
         const center=LOCATIONS['mourning-line'].position;
         if (Math.hypot(...position.map((n,i) => n-center[i])) > MOURNING_ROOT_VISIBILITY_RANGE) return;
@@ -2652,7 +2701,9 @@ export class SpaceRenderer {
             Math.abs(view.y) <= halfHeight * margin + radius;
     }
     updateWreckCache(now, calm) {
-        if (this.wreckCacheDone && this.backgroundStationsReady === this.systemId) return;
+        if (this.stationLodRetryAt && now >= this.stationLodRetryAt && globalThis.navigator?.onLine)
+            this.ensureStationLods(this.systemId);
+        if (!this.queuedStationGate && this.wreckCacheDone && this.backgroundStationsReady === this.systemId) return;
         const connection = globalThis.navigator?.connection;
         const idle = calm && !this.disposed && !modelLoaderBusy() && !modelNetworkBusy() && !this.graveyardStreaming &&
             navigator.onLine && navigator.serviceWorker?.controller && !connection?.saveData &&
@@ -2668,6 +2719,17 @@ export class SpaceRenderer {
         this.wreckCacheAfter ??= now + 5000;
         if (now < this.wreckCacheAfter || this.wreckCachePort) return;
         if (this.backgroundStationLoad) return;
+        if (this.queuedStationGate) {
+            const gate = this.queuedStationGate;
+            this.queuedStationGate = undefined;
+            // A pilot can break off the approach before the link goes quiet.
+            const distance = this.camera.position.distanceTo(this.tmpPosition.fromArray(gate.position));
+            if (gate.id === this.armedJumpPointId || distance <= hyperdriveArrivalRadius(gate) + 1) {
+                this.prefetchStationSystem(gate.destinationSystemId, 'low');
+                this.wreckCacheAfter = now + 5000;
+                return;
+            }
+        }
         if (this.backgroundStationsReady !== this.systemId && this.stationColliders?.size) {
             let nearest, distance = Infinity, localReady = false;
             for (const id of STATION_ASSET_IDS) {
@@ -4998,6 +5060,7 @@ export class SpaceRenderer {
     }
     setArmedJumpPoint(id) {
         this.armedJumpPointId = id;
+        this.queuedStationGate = LOCATIONS[id];
     }
     createLandingGuide() {
         const geometry = new THREE.BufferGeometry();
@@ -5418,7 +5481,11 @@ export class SpaceRenderer {
         this.landingGuideRoot.visible = true;
     }
     setSystem(systemId) {
-        if(this.systemId && this.systemId!==systemId)this.clearEffects();
+        if(this.systemId && this.systemId!==systemId){
+            this.clearEffects();
+            this.stationLodLoad=undefined;
+            this.stationLodRetryAt=0;
+        }
         this.systemId = SYSTEM_RENDER_STYLE[systemId] ? systemId : 'helios-verge';
         const style = SYSTEM_RENDER_STYLE[this.systemId];
 
@@ -5474,6 +5541,8 @@ export class SpaceRenderer {
             mesh.visible=LOCATIONS[id]?.systemId===this.systemId;
             if(mesh.visible && mesh.stationLod)this.activeStationLods.push(mesh.stationLod);
         }
+        this.queuedStationGate = undefined;
+        this.ensureStationLods(this.systemId);
         if (this.selectedLocationId && LOCATIONS[this.selectedLocationId]?.systemId !== this.systemId)
             this.selectedLocationId = undefined;
         this.setActiveInstance(undefined);
@@ -7342,7 +7411,7 @@ export class SpaceRenderer {
             // Stations and parked hulls can finish loading after the primitive
             // scene. Include them before compiling, not on the first flyby.
             const encounterAssets = wait(Promise.race([
-                Promise.allSettled([layouts,nearby, ...(this.stationModelLoads?.values() ?? []), ...(this.glbShipLoading?.values() ?? [])]),
+                Promise.allSettled([layouts,nearby, this.stationLodLoad, ...(this.stationModelLoads?.values() ?? []), ...(this.glbShipLoading?.values() ?? [])]),
                 new Promise(resolve => { timeoutId = setTimeout(resolve, assetTimeoutMs); }),
             ]));
             // Build flight effects and request the drone models while nearby
