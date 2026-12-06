@@ -382,3 +382,31 @@ export function createTransferFixtures(location) {
     }
     return group;
 }
+
+// The flight collider has already consumed the authored boxes. Batch each
+// berth separately so a bay on the far side still gets its own frustum test.
+export function batchTransferFixtures(model) {
+    const fixtures=model.getObjectByName('Exterior transfer berths');
+    if(!fixtures)return;
+    for(const berth of fixtures.children){
+        const paints=new Map();
+        for(const mesh of berth.children){
+            if(mesh.geometry?.type!=='BoxGeometry')continue;
+            const parts=paints.get(mesh.material)??[];
+            parts.push(mesh);paints.set(mesh.material,parts);
+        }
+        for(const [paint,parts] of paints){
+            if(parts.length<2)continue;
+            const batch=new THREE.InstancedMesh(new THREE.BoxGeometry(),paint,parts.length);
+            batch.name=berth.name+' fittings';
+            const matrix=new THREE.Matrix4(),size=new THREE.Vector3();
+            for(let i=0;i<parts.length;i++){
+                const mesh=parts[i],box=mesh.geometry.parameters;
+                mesh.updateMatrix();
+                matrix.copy(mesh.matrix).scale(size.set(box.width,box.height,box.depth));
+                batch.setMatrixAt(i,matrix);berth.remove(mesh);mesh.geometry.dispose();
+            }
+            batch.computeBoundingSphere();berth.add(batch);
+        }
+    }
+}

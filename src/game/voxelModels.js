@@ -1,5 +1,4 @@
 import {createFlightEffectMaterial} from './flightDepth.js';
-import { stationFallbackData } from './stationFallbackData.js';
 import * as THREE from '../../vendor/three.module.min.js';
 import { SHIPS } from './data.js';
 export { shipTopDownProfile } from './shipTopDownProfile.js';
@@ -578,104 +577,12 @@ export const paletteForFaction = (faction, hostile) => {
             };
     }
 };
-const createStationPaintTexture = (palette, seed) => {
-    const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = 256;
-    const context = canvas.getContext('2d');
-    const base = new THREE.Color(palette.hull);
-    const dark = new THREE.Color(palette.dark);
-    const accent = new THREE.Color(palette.accent ?? palette.engine ?? 0xffffff);
-    const baseHex = `#${base.getHexString()}`;
-    const darkHex = `#${dark.getHexString()}`;
-    const accentRgb = `${Math.round(accent.r * 255)}, ${Math.round(accent.g * 255)}, ${Math.round(accent.b * 255)}`;
-    context.fillStyle = baseHex;
-    context.fillRect(0, 0, 256, 256);
-    // Pixelated noise so the painted hull reads as greebled sheet metal
-    // rather than a plastic monotone.
-    const rng = mulberry32(`${seed}:paint`);
-    for (let y = 0; y < 256; y += 4) {
-        for (let x = 0; x < 256; x += 4) {
-            const variance = (rng() - 0.5) * 0.22;
-            const row = base.clone().offsetHSL((rng() - 0.5) * 0.012, 0, variance);
-            context.fillStyle = `#${row.getHexString()}`;
-            context.fillRect(x, y, 4, 4);
-        }
-    }
-    // Panel grid: every 64u a darker seam, every 32u a rivet row.
-    context.strokeStyle = `rgba(${accentRgb}, 0.12)`;
-    context.lineWidth = 2;
-    for (let x = 0; x < 256; x += 64) {
-        context.beginPath(); context.moveTo(x + 0.5, 0); context.lineTo(x + 0.5, 256); context.stroke();
-    }
-    for (let y = 0; y < 256; y += 64) {
-        context.beginPath(); context.moveTo(0, y + 0.5); context.lineTo(256, y + 0.5); context.stroke();
-    }
-    context.strokeStyle = `rgba(0,0,0,0.6)`;
-    context.lineWidth = 1;
-    for (let x = 32; x < 256; x += 32) {
-        context.beginPath(); context.moveTo(x + 0.5, 0); context.lineTo(x + 0.5, 256); context.stroke();
-    }
-    for (let y = 32; y < 256; y += 32) {
-        context.beginPath(); context.moveTo(0, y + 0.5); context.lineTo(256, y + 0.5); context.stroke();
-    }
-    // Subtle rivets at panel intersections.
-    context.fillStyle = darkHex;
-    for (let y = 64; y < 256; y += 64) {
-        for (let x = 64; x < 256; x += 64) {
-            context.fillRect(x - 2, y - 2, 4, 4);
-        }
-    }
-    // A handful of dark "weathering" streaks so the paint isn't sterile.
-    context.fillStyle = `rgba(0,0,0,0.18)`;
-    for (let i = 0; i < 12; i += 1) {
-        const x = Math.floor(rng() * 240);
-        const y = Math.floor(rng() * 240);
-        context.fillRect(x, y, 6 + Math.floor(rng() * 14), 1);
-    }
-    // Bright accent chevrons at random — same accent color as the windows
-    // so the hulls feel like they belong to the same colour family.
-    context.fillStyle = `rgba(${accentRgb}, 0.9)`;
-    for (let i = 0; i < 4; i += 1) {
-        const x = Math.floor(rng() * 200);
-        const y = Math.floor(rng() * 220);
-        context.fillRect(x, y, 12, 2);
-    }
-    const texture = new THREE.CanvasTexture(canvas);
-    texture.colorSpace = THREE.SRGBColorSpace;
-    texture.magFilter = THREE.NearestFilter;
-    texture.minFilter = THREE.NearestMipmapNearestFilter;
-    texture.wrapS = THREE.RepeatWrapping;
-    texture.wrapT = THREE.RepeatWrapping;
-    texture.repeat.set(3.5, 3.5);
-    texture.generateMipmaps = true;
-    texture.needsUpdate = true;
-    return texture;
-};
-// Tiny mulberry32 keyed by string so the station paint variations stay
-// deterministic for a given seed.
-const mulberry32 = (seedString) => {
-    let h = 1779033703 ^ seedString.length;
-    for (let i = 0; i < seedString.length; i += 1) {
-        h = Math.imul(h ^ seedString.charCodeAt(i), 3432918353);
-        h = (h << 13) | (h >>> 19);
-    }
-    let a = h >>> 0;
-    return () => {
-        a = (a + 0x6d2b79f5) >>> 0;
-        let t = a;
-        t = Math.imul(t ^ (t >>> 15), t | 1);
-        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-};
-const createVoxelMeshes = (hullGeometry, glowGeometry, unit, palette, roughness, metalness, hullMap = null) => {
+const createVoxelMeshes = (hullGeometry, glowGeometry, unit, palette, roughness, metalness) => {
     const group = new THREE.Group();
     // Glossy painted metal: a clearcoat over a faceted hull so the low-poly ship
     // catches the environment map and reads like a Rebel Galaxy Outlaw hull rather
-    // than flat matte voxels. Stations may pass a hullMap so the paint panel
-    // texture gets multiplied with the per-vertex faction color.
+    // than flat matte voxels.
     const hullMaterial = new THREE.MeshPhysicalMaterial({
-        map: hullMap,
         vertexColors: true,
         roughness,
         metalness,
@@ -793,52 +700,3 @@ export const createVoxelShipModel = (variant, palette) => {
         rimMaterial,
     };
 };
-
-// The bake preserves each exposed voxel face and paint boundary, including the
-// rotating ring. Expand rectangles straight into uploadable typed arrays.
-function stationGeometry(encoded, unit, colors) {
-    const bytes = atob(encoded), quads = bytes.length / 6;
-    const positions = new Float32Array(quads * 12), normals = new Float32Array(quads * 12);
-    const paint = new Float32Array(quads * 12);
-    const IndexArray = quads * 4 <= 65536 ? Uint16Array : Uint32Array;
-    const indices = new IndexArray(quads * 6);
-    for (let quad = 0; quad < quads; quad++) {
-        const at = quad * 6, flag = bytes.charCodeAt(at), face = FACE_DEFS[flag >> 3];
-        const axis = Math.floor((flag >> 3) / 2), u = (axis + 1) % 3, v = (axis + 2) % 3;
-        const color = colors[flag & 7];
-        for (let j = 0; j < 4; j++) {
-            const offset = 12 * quad + 3 * j, corner = face.corners[j];
-            for (let k = 0; k < 3; k++) {
-                const span = k === u ? bytes.charCodeAt(at + 4) : k === v ? bytes.charCodeAt(at + 5) : 1;
-                positions[offset + k] = (bytes.charCodeAt(at + 1 + k) - 128 + (corner[k] > 0 ? span - 0.5 : -0.5)) * unit;
-                normals[offset + k] = face.normal[k];
-            }
-            color.toArray(paint, offset);
-        }
-        const vertex = quad * 4;
-        indices.set([vertex, vertex + 1, vertex + 2, vertex, vertex + 2, vertex + 3], quad * 6);
-    }
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    geometry.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
-    geometry.setAttribute('color', new THREE.BufferAttribute(paint, 3));
-    geometry.setIndex(new THREE.BufferAttribute(indices, 1));
-    geometry.computeBoundingSphere();
-    return geometry;
-}
-
-export function createVoxelStationModel(id) {
-    const {unit, palette, parts} = stationFallbackData[id];
-    const colors = Object.values(palette).map(value => new THREE.Color(value));
-    const texture = createStationPaintTexture(palette, id + '-station');
-    const root = new THREE.Group();
-    root.name = id + '-voxel-station';
-    for (let i = 0; i < parts.length; i++) {
-        const [hull, glow] = parts[i].map(encoded => stationGeometry(encoded, unit, colors));
-        const roughness = id === 'rook' ? 0.74 : i ? 0.68 : 0.62;
-        const part = createVoxelMeshes(hull, glow, unit, palette, roughness, id === 'helix' && i === 0 ? 0.55 : 0.5, texture).group;
-        if (i) { part.name = 'rotor'; part.userData.rotationAxis = 'x'; }
-        root.add(part);
-    }
-    return root;
-}

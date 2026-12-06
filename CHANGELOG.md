@@ -1,3 +1,8 @@
+## 0.8.2rl — Station approaches
+
+- Distant ports now show their own hulls, berths and moored ships. Surface detail fades in as you approach, including at Helix Freeport and Crosswind Exchange.
+- Station flybys and docking films spend less time drawing hidden surfaces. The close-up hulls and docking routes keep their authored detail.
+
 ## 0.8.2rk — Smoother career flight
 
 - The Shardbelt takes less time to draw, and pilots find routes through open space faster during fights.

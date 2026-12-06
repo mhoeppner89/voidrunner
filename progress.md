@@ -1,5 +1,9 @@
 Original prompt: Review and revise all equipment names for ambiguity and visible tiers.
 
+Follow-up: station silhouettes and flight rendering (0.8.2rl).
+- Rebuilt all distant ports from the flight assemblies. Crosswind and Helix measurements and all port comparison sheets live in `output/station-lod/`.
+
+
 Follow-up: restore the starting system (0.8.2qu).
 - Removed six prototype stations, their local scheduled traffic and the added transfer fixtures. The original Helios landmarks and gates use their authored positions.
 - The Keelward passage is charted at Mourning Line. Imported saves remap retired station references to the corresponding finished ports.

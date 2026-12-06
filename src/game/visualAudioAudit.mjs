@@ -1,23 +1,6 @@
 import assert from 'node:assert/strict';
 import { AudioManager } from './audio.js';
 
-// Station paint textures use canvas only in the browser; the structural audit
-// supplies a minimal stub so the voxel geometry can still be built in Node.
-globalThis.document = {
-    createElement: () => ({
-        width: 0,
-        height: 0,
-        getContext: () => new Proxy({}, {
-            get: (target, property) => {
-                if (property === 'canvas') return this;
-                if (property === 'createLinearGradient' || property === 'createRadialGradient')
-                    return () => ({ addColorStop() {} });
-                return typeof target[property] === 'function' ? target[property] : () => {};
-            },
-            set: () => true,
-        }),
-    }),
-};
 globalThis.window = {};
 
 const audio = new AudioManager();
@@ -41,21 +24,17 @@ for (const effect of requiredEffects)
 assert.doesNotThrow(() => audio.playAtDirection('explosion', 1, 650, -420));
 assert.doesNotThrow(() => audio.playAtDirection('impact', 1, 90, 80));
 
-const { createVoxelStationModel } = await import('./voxelModels.js');
-for (const id of ['helix', 'rook']) {
-    const station = createVoxelStationModel(id);
-    let voxels = 0;
-    station.traverse((child) => {
-        if (child.isMesh && child.geometry) voxels += child.geometry.getAttribute('position').count;
-    });
-    assert.ok(voxels > 5000, `${id} station should retain dense voxel detail (${voxels})`);
+const {createStationLod} = await import('./stationLod.js');
+const {LOCATIONS} = await import('./data.js');
+for(const port of Object.values(LOCATIONS).filter(l=>l.kind==='station')){
+    const lod=createStationLod(port,718);
+    assert.ok(lod.geometry.index.count>0);
+    assert.ok(Number.isFinite(lod.geometry.boundingSphere.radius));
 }
-
-const { LOCATIONS } = await import('./data.js');
 for (const [id, location] of Object.entries(LOCATIONS)) {
     if (!['vesper', 'azure'].includes(id))
         continue;
     assert.ok(location.radius > 500, `${id} should remain a large planetary landmark`);
 }
 
-console.log(`visual/audio audit passed: stations dense, audio graph safely inert without user gesture`);
+console.log(`visual/audio audit passed: station LODs valid, audio graph safely inert without user gesture`);

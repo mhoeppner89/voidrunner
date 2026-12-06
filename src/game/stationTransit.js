@@ -6,8 +6,9 @@ import {playerBerth} from './playerDocking.js';
 import {stationDockSpec,stationModelOffsetZ,stationVisualSurfaceRadius} from './stationTraffic.js';
 import {addStationOccupants} from './stationOccupants.js';
 import {paintStation, stationFinish, addStationDressing,stationFinishIndex} from './stationDressing.js';
-import {createTransferFixtures} from './marchScenery.js';
+import {createTransferFixtures,batchTransferFixtures} from './marchScenery.js';
 import {stationModelId,stationModelPath} from './stationTemplates.js';
+import {installStationDrawRanges,prepareStationSides} from './stationLod.js';
 import {freezeStaticTransforms} from './renderWork.js';
 import {applySpaceLighting} from './spaceLighting.js';
 import {stationYaw,stationRotatePoint} from './stationOrientation.js';
@@ -20,8 +21,9 @@ const ease=t=>t*t*(3-2*t),forward=new THREE.Vector3(0,0,-1);
 // flight. The film owns only one station at a time and reuses the dock renderer.
 export class StationTransit {
  constructor(patchMaterial,occupantScale,renderer){
-  this.loadModel=url=>loadGlb(url,undefined,{renderer});
+  this.loadModel=(url,exactPositions=false)=>loadGlb(url,undefined,{renderer,exactPositions});
   this.patchMaterial=patchMaterial;this.occupantScale=occupantScale;this.scene=new THREE.Scene();this.camera=new THREE.PerspectiveCamera(38,1,.04,350);
+  if(renderer?.renderBufferDirect)this.releaseStationRanges=installStationDrawRanges(renderer,this.camera);
   this.scene.matrixAutoUpdate=false;
   this.point=new THREE.Vector3();this.look=new THREE.Vector3();this.out=new THREE.Vector3();this.right=new THREE.Vector3();this.pad=new THREE.Vector3();this.gate=new THREE.Vector3();this.rotation=new THREE.Quaternion();this.euler=new THREE.Euler();
   this.hemi=new THREE.HemisphereLight(0x809cbd,0x182636,1.5);this.key=new THREE.DirectionalLight(0xffebcf,2.6);this.key.position.set(-18,30,24);this.rim=new THREE.DirectionalLight(0x79baf5,1.8);this.rim.position.set(20,6,-20);this.scene.add(this.hemi,this.key,this.rim);
@@ -63,9 +65,10 @@ export class StationTransit {
   const finish=location?.stationTemplate || location?.stationLayout ? stationFinishIndex(id,worldSeed) : 0;
   if(this.id===id&&this.finish===finish)return this.ready;
   this.id=id;this.finish=finish;const generation=this.generation=(this.generation??0)+1;
-  this.ready=this.loadModel(stationModelPath(location)).then(async model=>{
+  this.ready=this.loadModel(stationModelPath(location),true).then(async model=>{
    if(this.disposed||generation!==this.generation){disposeObject(model);return false;}
    try{
+    prepareStationSides(model,stationModelId(location));
     if(location?.stationTemplate){
      addStationDressing(model,location.faction,finish,finish,location.stationTemplate,location.systemId);
      if(location.assemblyHull)await loadStationAssemblyShip(model,location,this.loadModel).catch(error=>console.warn(`Station ${id} assembly ship unavailable.`,error));
@@ -80,6 +83,7 @@ export class StationTransit {
    if(location.berthClasses?.some(type=>type!=='pad')){
     const rigs=createTransferFixtures(location);rigs.scale.setScalar(100/stationVisualSurfaceRadius(id));rigs.rotation.y=-stationYaw(id);model.add(rigs);
    }
+   batchTransferFixtures(model);
    this.model=model;model.scale.setScalar(.18);model.name=`cinematic-station-${id}`;
    freezeStaticTransforms(model);
    model.traverse(o=>{if(!o.isMesh)return;for(const m of Array.isArray(o.material)?o.material:[o.material]){m.fog=false;m.envMapIntensity=.3;this.patchMaterial?.(m);for(const t of Object.values(m))if(t?.isTexture){t.anisotropy=2;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.NearestFilter;}}});
@@ -123,5 +127,5 @@ export class StationTransit {
   return {x:this.point.x,y:this.point.y,z:this.point.z,pitch:this.euler.x,yaw:this.euler.y,roll:this.euler.z,scale:this.shipScale,thrust:entry?.22+.25*(1-q):.5+q*.5,fade:Math.max(0,Math.min(1,t/.09,(1-t)/.12))};
  }
  release(){this.scene.environment=null;this.clearTraffic();}
- dispose(){if(this.disposed)return;this.disposed=true;this.generation=(this.generation??0)+1;this.release();if(this.model)disposeObject(this.model);this.geometry.dispose();this.background.dispose();this.moon.geometry.dispose();this.moon.material.dispose();}
+ dispose(){if(this.disposed)return;this.disposed=true;this.releaseStationRanges?.();this.generation=(this.generation??0)+1;this.release();if(this.model)disposeObject(this.model);this.geometry.dispose();this.background.dispose();this.moon.geometry.dispose();this.moon.material.dispose();}
 }

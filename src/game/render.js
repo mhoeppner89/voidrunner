@@ -59,9 +59,9 @@ import {createCrucible} from './locations/crucibleView.js';
 import { DRYDOCK } from './locations/drydockLayout.js';
 import { createDockMesh } from './locations/drydock.js';
 import { siteFixtureMesh } from './marchSiteFixtures.js';
-import { createChartedBody,prepareChartedSurface,createRingPlane,createCometTail,createServiceBeacon,createSurfacePort,createTransferFixtures } from './marchScenery.js';
+import { createChartedBody,prepareChartedSurface,createRingPlane,createCometTail,createServiceBeacon,createSurfacePort,createTransferFixtures,batchTransferFixtures } from './marchScenery.js';
 import { LOCATIONS, SUN_POSITION, sunPositionForSystem } from './data.js';
-import { createVoxelShipModel, createVoxelStationModel, paletteForFaction, shipVariantForRole } from './voxelModels.js';
+import { createVoxelShipModel, paletteForFaction, shipVariantForRole } from './voxelModels.js';
 import { clamp, seededRandom } from './random.js';
 import { GRAVEYARD_MODEL_COLLIDERS, GRAVEYARD_MODEL_WRECKS, getAsteroidBaseMeshes, getGraveyardGeometry, getWreckNodeGeometry, getDamagedWreckNodeGeometry, salvageImpactFace, wreckNodeVisualScale } from './worldData.js';
 import {fieldModelURL,fetchModelBytes,modelNetworkBusy} from './modelDelivery.js';
@@ -70,6 +70,7 @@ import { paintShipMaterial, shipPaintFrames } from './shipLivery.js';
 import { addStationAssemblyShip, addStationOccupants, STATION_OCCUPANTS } from './stationOccupants.js';
 import { paintStation, stationFinish, addStationDressing, stationFinishIndex } from './stationDressing.js';
 import { stationModelId, stationModelPath } from './stationTemplates.js';
+import {createStationLod,placeStation,installStationDrawRanges,prepareStationSides,stationCoverage,updateStationLod} from './stationLod.js';
 import { addStationActivity, updateStationActivity } from './stationActivity.js';
 import { playerBerth } from './playerDocking.js';
 import { buildStationColliderAsync } from './stationCollision.js';
@@ -493,6 +494,7 @@ export class SpaceRenderer {
         }
         configureShaderDiagnostics(this.renderer);
         installWreckDrawRanges(this.renderer, this.camera);
+        installStationDrawRanges(this.renderer,this.camera);
         this.renderer.outputColorSpace = THREE.SRGBColorSpace;
         this.renderer.toneMapping = THREE.NeutralToneMapping;
         this.renderer.toneMappingExposure = SPACE_EXPOSURE;
@@ -1518,9 +1520,9 @@ export class SpaceRenderer {
         yield;
         this.createPlanet('azure', 0x1e5d8f, 0x081e33, 0x79c8ea, true);
         yield;
-        this.createHelixStation();
+        this.createGenericLocation('helix');
         yield;
-        this.createRookStation();
+        this.createGenericLocation('rook');
         for (const id of Object.keys(LOCATIONS)) {
             if (this.locationMeshes.has(id) || id === 'shardbelt' || id === 'mourning-line' ||
                 (LOCATIONS[id].systemId !== 'helios-verge' && SYSTEMS[LOCATIONS[id].systemId]?.stellar))
@@ -1622,32 +1624,12 @@ export class SpaceRenderer {
             moon.name = 'blackglass-moon';
             this.applyWorldSurface(moon.material, 'blackglass');
             group.add(moon);
-            const dockRing = new THREE.Mesh(
-                new THREE.TorusGeometry(location.radius * 0.68, 90, 10, 64),
-                new THREE.MeshStandardMaterial({ color: accent, emissive: accent, emissiveIntensity: 0.28, roughness: 0.5, metalness: 0.55 }),
-            );
-            dockRing.rotation.x = Math.PI / 2.7;
-            group.add(dockRing);
         }
-        else {
-            const station = this.createDistinctStationModel(id, accent, secondary);
-            station.rotation.set((rng() - 0.5) * 0.18, rng() * Math.PI * 2, (rng() - 0.5) * 0.14);
-            // The normalized identity models are authored to fit the station's
-            // physical collision sphere. Per-silhouette factors keep the
-            // longest boom just inside that envelope while making approaches
-            // read as stations rather than fighter-sized props.
-            const stationScale = {
-                cairn: 0.66,
-                argent: 0.62,
-                'gatehouse-twelve': 0.62,
-                cinder: 0.58,
-                torchwell: 0.62,
-                nacre: 0.72,
-                shepherd: 0.7,
-            }[id] ?? 0.6;
-            station.scale.setScalar(location.radius * stationScale);
-            group.add(station);
-            this.makeFogExempt(station);
+        if (location.kind==='station') {
+            const far=createStationLod(location,this.worldSeed),coverage={value:0};
+            stationCoverage(far.material,coverage,true);
+            group.add(far);
+            group.stationLod={far,coverage,radius:stationVisualSurfaceRadius(id),center:group.position.clone().add(far.position)};
         }
         if (location.kind==='planet' && location.berthClasses?.some(type => type!=='pad'))
             group.add(createTransferFixtures(location));
@@ -1683,9 +1665,7 @@ export class SpaceRenderer {
                 }
                 // Use the exact rendered transform for physical surfaces.
                 // Include the fixed assembly ship and exclude traffic and lights.
-                model.scale.setScalar(LOCATIONS[id].radius * (id === 'blackglass' ? .2 : .95) / 100);
-                model.position.fromArray(stationRotatePoint(id,[0,0,stationModelOffsetZ(id)]));
-                model.rotation.y = stationYaw(id);
+                placeStation(model,id);
                 if (location.berthClasses?.some(type=>type!=='pad')) {
                     const rigs=createTransferFixtures(location);
                     rigs.scale.setScalar(1/model.scale.x);rigs.rotation.y=-stationYaw(id);
@@ -1693,6 +1673,8 @@ export class SpaceRenderer {
                 }
                 const collider = await buildStationColliderAsync(model, LOCATIONS[id].position, {shouldCancel: stale});
                 if (!collider) { this.disposeObject(model); return; }
+                prepareStationSides(model,stationModelId(location));
+                batchTransferFixtures(model);
                 try { if (!location.stationTemplate) await addStationOccupants(model, stationModelId(location), loadStationAsset, hull => stationOccupantScale(id,hull)); }
                 catch (error) { console.warn(`Station ${id} dock occupants unavailable.`, error); }
                 if (stale()) { this.disposeObject(model); return; }
@@ -1714,10 +1696,14 @@ export class SpaceRenderer {
                 freezeStaticTransforms(model,new Set(activity.lifts.map(entry=>entry.lift)));
                 model.name = `station-${id}`;
                 model.userData.stationAsset = id;
+                const stationMaterials=new Set();
                 model.traverse(node => {
-                    if (!node.isMesh) return;
+                    if (!node.material) return;
                     const materials = Array.isArray(node.material) ? node.material : [node.material];
                     for (const material of materials) {
+                        if (stationMaterials.has(material)) continue;
+                        stationMaterials.add(material);
+                        if(root.stationLod)stationCoverage(material,root.stationLod.coverage,false);
                         material.fog = false;
                         material.envMapIntensity = 0.3;
                         this.simplifyAppleMaterial(material);
@@ -1742,17 +1728,13 @@ export class SpaceRenderer {
                     (this.stationRetryAt??=new Map()).set(id,performance.now()+1000);
                     return;
                 }
-                for (const old of [...root.children]) {
-                    if (old.name === 'blackglass-moon') continue;
-                    root.remove(old); this.disposeObject(old);
+                const lod=root.stationLod;
+                if(lod){
+                    lod.full=model;
+                    if(lod.lastDraw!==undefined)lod.lastDraw=performance.now()/1000;
+                    model.raycast=()=>model.visible?undefined:false;
+                    skipHiddenWorldMatrices(model);
                 }
-                // Helix/Rook's primitive fallbacks use a tenfold root scale
-                // and visual-only rotation. The authored GLBs and dock specs
-                // share their own authored frame and explicit system-facing yaw.
-                root.scale.setScalar(1);
-                root.rotation.set(0, 0, 0);
-                root.updateMatrix();
-                if (id === 'helix') this.helixRotor = null;
                 root.add(model);
                 this.stationColliders.set(id, collider);
                 this.stationDockObstacles.set(id,dockObstacles);
@@ -1957,368 +1939,6 @@ export class SpaceRenderer {
         }));
         dust.name = `${id}-dust`;
         group.add(dust);
-    }
-    createDistinctStationModel(id, accent, secondary) {
-        const station = new THREE.Group();
-        station.name = `station-identity-${id}`;
-        station.userData.stationIdentity = id;
-
-        const panelMap = this.createPixelPanelTexture(
-            `station-${id}-panels`,
-            secondary.clone().lerp(new THREE.Color(0x667178), 0.28).getHex(),
-            accent.clone().lerp(new THREE.Color(0xd5d1bb), 0.38).getHex(),
-            'metal',
-            128,
-        );
-        panelMap.repeat.set(3, 3);
-        panelMap.magFilter = THREE.LinearFilter;
-        panelMap.minFilter = THREE.LinearMipmapLinearFilter;
-        panelMap.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
-        panelMap.needsUpdate = true;
-        const hull = new THREE.MeshStandardMaterial({
-            color: 0xd4d8d7,
-            map: panelMap,
-            bumpMap: panelMap,
-            bumpScale: 0.025,
-            roughness: 0.56,
-            metalness: 0.72,
-            fog: false,
-        });
-        this.simplifyAppleMaterial(hull);
-        const dark = new THREE.MeshStandardMaterial({
-            color: secondary.clone().multiplyScalar(0.42),
-            roughness: 0.68,
-            metalness: 0.72,
-            fog: false,
-        });
-        const pale = new THREE.MeshStandardMaterial({
-            color: secondary.clone().lerp(new THREE.Color(0xc9d1d0), 0.62),
-            roughness: 0.42,
-            metalness: 0.78,
-            fog: false,
-        });
-        const trim = new THREE.MeshStandardMaterial({
-            color: accent,
-            emissive: accent,
-            emissiveIntensity: 0.38,
-            roughness: 0.32,
-            metalness: 0.74,
-            fog: false,
-        });
-        const windowMaterial = new THREE.MeshStandardMaterial({
-            color: accent.clone().lerp(new THREE.Color(0xffffff), 0.48),
-            emissive: accent,
-            emissiveIntensity: 1.9,
-            roughness: 0.18,
-            metalness: 0.08,
-            fog: false,
-        });
-        const radiatorMaterial = new THREE.MeshStandardMaterial({
-            color: secondary.clone().lerp(new THREE.Color(0x101923), 0.48),
-            roughness: 0.76,
-            metalness: 0.42,
-            emissive: accent,
-            emissiveIntensity: 0.055,
-            fog: false,
-        });
-        const light = new THREE.MeshBasicMaterial({ color: accent.clone().lerp(new THREE.Color(0xffffff), 0.24), fog: false });
-        const unitBox = new THREE.BoxGeometry(1, 1, 1, 1, 1, 1);
-        const unitBeam = new THREE.CylinderGeometry(1, 1, 1, 10, 1, false);
-        const unitSphere = new THREE.SphereGeometry(1, 32, 20);
-        const geometryCache = new Map();
-        const cachedGeometry = (key, create) => {
-            if (!geometryCache.has(key))
-                geometryCache.set(key, create());
-            return geometryCache.get(key);
-        };
-        const add = (geometry, material, position = [0, 0, 0], rotation = [0, 0, 0], scale) => {
-            const mesh = new THREE.Mesh(geometry, material);
-            mesh.name = `${id}-detail-${station.children.length}`;
-            mesh.position.set(...position);
-            mesh.rotation.set(...rotation);
-            if (scale)
-                mesh.scale.set(...scale);
-            station.add(mesh);
-            return mesh;
-        };
-        const box = (size, position, material = hull, rotation = [0, 0, 0]) => add(unitBox, material, position, rotation, size);
-        const cylinder = (radiusTop, radiusBottom, height, position, material = hull, rotation = [0, 0, 0], segments = 24) => add(
-            cachedGeometry(`c:${radiusTop}:${radiusBottom}:${height}:${segments}`, () => new THREE.CylinderGeometry(radiusTop, radiusBottom, height, segments, 2, false)),
-            material,
-            position,
-            rotation,
-        );
-        const torus = (radius, tube, position, material = trim, rotation = [0, 0, 0]) => add(
-            cachedGeometry(`t:${radius}:${tube}`, () => new THREE.TorusGeometry(radius, tube, 12, 56)),
-            material,
-            position,
-            rotation,
-        );
-        const sphere = (radius, position, material = hull, scale = [1, 1, 1]) => add(unitSphere, material, position, [0, 0, 0], scale.map((axis) => axis * radius));
-        const beam = (from, to, radius = 0.025, material = dark) => {
-            const a = new THREE.Vector3(...from);
-            const b = new THREE.Vector3(...to);
-            const delta = b.clone().sub(a);
-            const length = delta.length();
-            const midpoint = a.add(b).multiplyScalar(0.5);
-            const mesh = add(unitBeam, material, [midpoint.x, midpoint.y, midpoint.z], [0, 0, 0], [radius, length, radius]);
-            mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), delta.normalize());
-            return mesh;
-        };
-        const beacon = (position, size = 0.038) => sphere(size, position, light);
-        const window = (size, position, rotation = [0, 0, 0]) => box(size, position, windowMaterial, rotation);
-        const dock = (position, radius = 0.16, rotation = [0, 0, 0]) => {
-            torus(radius, radius * 0.13, position, trim, rotation);
-            torus(radius * 0.73, radius * 0.035, [position[0], position[1], position[2] + 0.006], windowMaterial, rotation);
-        };
-        const radiator = (center, size = [0.72, 0.035, 0.34], rotation = [0, 0, 0]) => {
-            box(size, center, radiatorMaterial, rotation);
-            const horizontal = size[0] >= size[2];
-            for (const offset of [-0.36, -0.12, 0.12, 0.36]) {
-                const x = horizontal ? center[0] + offset * size[0] : center[0];
-                const z = horizontal ? center[2] : center[2] + offset * size[2];
-                box(horizontal ? [0.012, size[1] * 1.9, size[2] * 1.03] : [size[0] * 1.03, size[1] * 1.9, 0.012], [x, center[1], z], pale, rotation);
-            }
-        };
-        const trussBox = (center, half = [0.4, 0.28, 0.3], radius = 0.018, material = dark) => {
-            const [cx, cy, cz] = center;
-            const [hx, hy, hz] = half;
-            const corners = [
-                [cx - hx, cy - hy, cz - hz], [cx + hx, cy - hy, cz - hz],
-                [cx - hx, cy + hy, cz - hz], [cx + hx, cy + hy, cz - hz],
-                [cx - hx, cy - hy, cz + hz], [cx + hx, cy - hy, cz + hz],
-                [cx - hx, cy + hy, cz + hz], [cx + hx, cy + hy, cz + hz],
-            ];
-            [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7], [0, 3], [4, 7]].forEach(([a, b]) => beam(corners[a], corners[b], radius, material));
-        };
-
-        switch (id) {
-            case 'cairn': {
-                // Patchwork racing yard: a long service spine, three open start
-                // hoops, salvage pods and an intentionally uneven workshop side.
-                box([0.22, 0.2, 2.72], [0, 0, 0], dark);
-                box([0.34, 0.1, 2.48], [0, 0.12, 0], hull);
-                [-0.94, 0, 0.94].forEach((z, hoopIndex) => {
-                    torus(0.48, 0.052, [0, 0, z], hoopIndex === 1 ? trim : pale);
-                    torus(0.405, 0.012, [0, 0, z + 0.012], windowMaterial);
-                    for (let index = 0; index < 8; index += 1) {
-                        const angle = index / 8 * Math.PI * 2;
-                        const inner = [Math.cos(angle) * 0.49, Math.sin(angle) * 0.49, z];
-                        const outer = [Math.cos(angle) * 0.61, Math.sin(angle) * 0.61, z + (index % 2 ? 0.08 : -0.08)];
-                        beam(inner, outer, 0.017, index % 2 ? dark : hull);
-                        if (index % 2 === 0)
-                            beacon([Math.cos(angle) * 0.535, Math.sin(angle) * 0.535, z + 0.025], 0.026);
-                    }
-                });
-                box([1.18, 0.16, 0.44], [0, -0.25, -0.32], hull);
-                trussBox([0, -0.28, -0.32], [0.64, 0.16, 0.28], 0.018);
-                [[-0.58, 0.19, -0.52], [-0.49, 0.22, 0.24], [0.48, -0.04, 0.34], [0.57, 0.08, -0.2]].forEach((position, index) => {
-                    box(index % 2 ? [0.42, 0.27, 0.42] : [0.52, 0.31, 0.5], position, index === 2 ? dark : hull, [0.04 * index, 0.07 * (index - 1), index % 2 ? 0.08 : -0.05]);
-                    window([0.012, 0.055, 0.24], [position[0] + (position[0] < 0 ? -0.23 : 0.23), position[1] + 0.04, position[2]]);
-                });
-                [-0.72, 0.72].forEach((x, side) => {
-                    beam([x * 0.35, 0, 0.58], [x, 0.03, 0.74], 0.035, hull);
-                    cylinder(0.13, 0.13, 0.52, [x, 0.04, 0.75], pale, [0, 0, Math.PI / 2]);
-                    cylinder(0.155, 0.155, 0.04, [x + (side ? 0.27 : -0.27), 0.04, 0.75], trim, [0, 0, Math.PI / 2]);
-                });
-                radiator([-0.78, -0.12, -0.82], [0.46, 0.025, 0.3], [0.08, 0.12, -0.12]);
-                radiator([0.77, 0.19, 0.82], [0.48, 0.025, 0.28], [-0.06, -0.15, 0.08]);
-                dock([0, -0.05, -1.4], 0.15);
-                dock([0, 0.02, 1.4], 0.15);
-                for (let z = -1.18; z <= 1.18; z += 0.24)
-                    window([0.17, 0.025, 0.045], [0, 0.185, z]);
-                break;
-            }
-            case 'argent': {
-                // Monumental shipworks: three genuinely open drydocks hung from
-                // a dense cross-braced yard, with cranes and a habitation drum.
-                box([2.82, 0.14, 0.14], [0, 0, 0], dark);
-                box([2.5, 0.055, 0.26], [0, 0.18, 0], hull);
-                [-0.9, 0, 0.9].forEach((x, index) => {
-                    trussBox([x, 0, 0], [0.23, 0.56, 0.51], 0.026, index === 1 ? pale : hull);
-                    torus(0.43, 0.025, [x, 0, -0.52], trim, [0, Math.PI / 2, 0]);
-                    [-0.36, 0, 0.36].forEach((y) => {
-                        beam([x - 0.23, y, -0.51], [x + 0.23, -y, 0.51], 0.014, dark);
-                        window([0.09, 0.025, 0.04], [x, y + 0.08, -0.545]);
-                    });
-                    const craneX = x + (index === 1 ? 0.16 : -0.16);
-                    beam([craneX, 0.57, -0.5], [craneX, 0.83, 0.18], 0.024, trim);
-                    beam([craneX, 0.83, 0.18], [craneX, 0.2, 0.26], 0.012, pale);
-                    beacon([x, 0.64, index % 2 ? -0.52 : 0.52], 0.03);
-                });
-                cylinder(0.23, 0.23, 0.7, [0.08, -0.7, 0], hull, [0, 0, Math.PI / 2], 32);
-                torus(0.245, 0.025, [-0.27, -0.7, 0], trim, [0, Math.PI / 2, 0]);
-                torus(0.245, 0.025, [0.43, -0.7, 0], trim, [0, Math.PI / 2, 0]);
-                for (let index = 0; index < 10; index += 1) {
-                    const angle = index / 10 * Math.PI * 2;
-                    window([0.035, 0.06, 0.08], [0.08, -0.7 + Math.cos(angle) * 0.225, Math.sin(angle) * 0.225], [0, 0, angle]);
-                }
-                box([0.46, 0.3, 0.38], [-1.23, 0.24, 0.22], pale);
-                dock([-1.47, 0.24, 0.22], 0.14, [0, Math.PI / 2, 0]);
-                radiator([1.2, -0.44, 0.46], [0.5, 0.025, 0.36], [0.12, -0.18, 0]);
-                radiator([-1.15, -0.4, -0.45], [0.48, 0.025, 0.34], [-0.08, 0.14, 0]);
-                break;
-            }
-            case 'gatehouse-twelve': {
-                // Customs fortress: a clear scanner throat between armored
-                // bastions, inspection piers and layered sensor architecture.
-                torus(0.67, 0.075, [0, 0, 0], pale);
-                torus(0.555, 0.025, [0, 0, 0.035], trim);
-                torus(0.47, 0.012, [0, 0, 0.06], windowMaterial);
-                for (let index = 0; index < 12; index += 1) {
-                    const angle = index / 12 * Math.PI * 2;
-                    box([0.2, 0.11, 0.18], [Math.cos(angle) * 0.69, Math.sin(angle) * 0.69, 0], index % 3 ? hull : trim, [0, 0, angle]);
-                    beam([Math.cos(angle) * 0.47, Math.sin(angle) * 0.47, -0.05], [Math.cos(angle) * 0.63, Math.sin(angle) * 0.63, 0], 0.018, dark);
-                }
-                box([2.35, 0.16, 0.2], [0, 0, -0.06], dark);
-                [-0.94, 0.94].forEach((x, side) => {
-                    box([0.5, 0.58, 0.66], [x, 0, 0], hull);
-                    box([0.38, 0.7, 0.48], [x, 0, -0.08], dark);
-                    trussBox([x, 0, 0], [0.28, 0.42, 0.4], 0.018, pale);
-                    dock([x + (side ? 0.27 : -0.27), -0.18, 0.08], 0.13, [0, Math.PI / 2, 0]);
-                    for (let y = -0.22; y <= 0.28; y += 0.125)
-                        window([0.02, 0.055, 0.22], [x + (side ? 0.256 : -0.256), y, 0.08]);
-                    radiator([x, -0.54, -0.02], [0.42, 0.025, 0.4]);
-                    beacon([x, 0.47, 0.33], 0.045);
-                });
-                box([0.34, 0.28, 0.66], [0, 0.91, 0], pale);
-                cylinder(0.26, 0.07, 0.12, [0, 1.13, 0.05], trim, [Math.PI / 2, 0, 0], 32);
-                beam([0, 0.92, 0], [0, 1.38, 0], 0.025, dark);
-                beacon([0, 1.4, 0], 0.045);
-                break;
-            }
-            case 'cinder': {
-                // Vertical refinery: furnace stack, tank farm, pipe bridges,
-                // heat radiators and an unmistakable flare-tower crown.
-                cylinder(0.34, 0.42, 1.76, [0, 0, 0], hull, [0, 0, 0], 32);
-                [-0.62, -0.28, 0.12, 0.48].forEach((y, index) => torus(0.39 - index * 0.015, 0.035, [0, y, 0], index === 2 ? trim : dark, [Math.PI / 2, 0, 0]));
-                [[-0.6, -0.17, 0.12], [0.6, -0.1, -0.12], [-0.48, 0.35, -0.34], [0.47, 0.42, 0.34]].forEach((position, index) => {
-                    cylinder(0.19 + (index % 2) * 0.03, 0.22 + (index % 2) * 0.03, 0.95 - index * 0.08, position, index % 2 ? dark : pale, [0, 0, 0], 24);
-                    torus(0.215 + (index % 2) * 0.03, 0.018, [position[0], position[1] - 0.25, position[2]], trim, [Math.PI / 2, 0, 0]);
-                    torus(0.215 + (index % 2) * 0.03, 0.018, [position[0], position[1] + 0.25, position[2]], dark, [Math.PI / 2, 0, 0]);
-                    beam([position[0], position[1] + 0.35, position[2]], [0, position[1] + 0.35, 0], 0.026, trim);
-                });
-                [-1, 1].forEach((side) => {
-                    beam([side * 0.25, 0.28, 0], [side * 0.88, 0.36, 0], 0.042, hull);
-                    radiator([side * 0.91, 0.36, 0], [0.62, 0.03, 0.52], [0, 0, side * 0.15]);
-                    dock([side * 1.19, -0.04, 0], 0.14, [0, Math.PI / 2, 0]);
-                });
-                cylinder(0.095, 0.14, 0.84, [0.12, 1.22, 0], dark, [0, 0, 0], 20);
-                torus(0.145, 0.018, [0.12, 1.42, 0], trim, [Math.PI / 2, 0, 0]);
-                sphere(0.09, [0.12, 1.67, 0], windowMaterial, [0.8, 1.35, 0.8]);
-                for (let index = 0; index < 12; index += 1) {
-                    const angle = index / 12 * Math.PI * 2;
-                    window([0.055, 0.07, 0.018], [Math.cos(angle) * 0.345, 0.61, Math.sin(angle) * 0.345], [0, -angle, 0]);
-                }
-                break;
-            }
-            case 'torchwell': {
-                // Skeletal fuel platform: paired tank cages on a narrow boom,
-                // one service bay, radiators and a lonely long-range beacon.
-                box([0.14, 0.14, 2.74], [0, 0, 0], dark);
-                trussBox([0, 0, 0], [0.22, 0.22, 1.34], 0.016, pale);
-                const tanks = [[-0.5, 0.08, -0.72], [0.48, -0.08, -0.45], [-0.46, -0.02, 0.08], [0.5, 0.1, 0.35], [-0.42, 0.04, 0.78], [0.44, -0.06, 0.96]];
-                tanks.forEach((position, index) => {
-                    cylinder(0.18, 0.18, 0.54, position, index % 3 === 0 ? pale : hull, [0, 0, Math.PI / 2], 24);
-                    torus(0.185, 0.016, [position[0] - 0.2, position[1], position[2]], trim, [0, Math.PI / 2, 0]);
-                    torus(0.185, 0.016, [position[0] + 0.2, position[1], position[2]], dark, [0, Math.PI / 2, 0]);
-                    beam([position[0] * 0.35, 0, position[2]], position, 0.024, hull);
-                });
-                torus(0.43, 0.055, [0, 0, 1.23], pale);
-                torus(0.35, 0.014, [0, 0, 1.245], windowMaterial);
-                box([0.96, 0.09, 0.3], [0, -0.32, 0.72], hull);
-                trussBox([0, -0.32, 0.72], [0.5, 0.13, 0.19], 0.016);
-                radiator([-0.72, 0.34, -0.16], [0.72, 0.024, 0.3], [0.08, 0.04, 0.14]);
-                radiator([0.72, -0.34, -0.02], [0.72, 0.024, 0.3], [-0.08, -0.04, -0.14]);
-                dock([0, 0, -1.42], 0.14);
-                beam([0, 0.1, -1.16], [0, 0.72, -1.16], 0.024, dark);
-                beacon([0, 0.76, -1.16], 0.052);
-                break;
-            }
-            case 'nacre': {
-                // Precision research station: pearl core, nested articulated
-                // instrument rings, isolated labs and symmetric sensor petals.
-                sphere(0.43, [0, 0, 0], pale, [1, 0.86, 1]);
-                torus(0.78, 0.048, [0, 0, 0], trim, [0.58, 0.18, 0.22]);
-                torus(0.66, 0.026, [0, 0, 0], pale, [-0.44, 0.36, -0.18]);
-                torus(0.54, 0.014, [0, 0, 0], windowMaterial, [0.16, -0.52, 0.44]);
-                const labs = [[0.88, 0.12, 0], [-0.88, -0.12, 0], [0, 0.16, 0.88], [0, -0.16, -0.88], [0.62, -0.24, 0.58], [-0.62, 0.24, -0.58]];
-                labs.forEach((position, index) => {
-                    beam([position[0] * 0.42, position[1] * 0.42, position[2] * 0.42], [position[0] * 0.86, position[1] * 0.86, position[2] * 0.86], 0.022, pale);
-                    sphere(0.19, position, index % 2 ? hull : pale, [1.05, 0.68, 1.05]);
-                    torus(0.145, 0.012, position, trim, [Math.PI / 2, index * 0.4, 0]);
-                    beacon([position[0] * 1.11, position[1] + 0.13, position[2] * 1.11], 0.026);
-                });
-                [-1, 1].forEach((side) => {
-                    radiator([side * 1.04, 0, side * 0.16], [0.42, 0.02, 0.48], [0.14, side * 0.36, side * 0.22]);
-                    cylinder(0.25, 0.045, 0.1, [side * 0.58, 0.58, 0], trim, [0, 0, side * Math.PI / 2], 32);
-                });
-                for (let index = 0; index < 14; index += 1) {
-                    const angle = index / 14 * Math.PI * 2;
-                    window([0.025, 0.055, 0.07], [Math.cos(angle) * 0.39, Math.sin(angle) * 0.335, 0], [0, 0, angle]);
-                }
-                dock([0, 0, -1.14], 0.13);
-                break;
-            }
-            case 'shepherd': {
-                // Long-range navigation relay: segmented mast, deep dish,
-                // counterweights, sensor cages and redundant antenna arrays.
-                cylinder(0.1, 0.14, 2.2, [0, 0, 0], dark, [0, 0, 0], 20);
-                [-0.72, -0.24, 0.28, 0.72].forEach((y, index) => {
-                    torus(0.21 + (index % 2) * 0.06, 0.022, [0, y, 0], index === 2 ? trim : pale, [Math.PI / 2, 0, 0]);
-                    for (let spoke = 0; spoke < 4; spoke += 1) {
-                        const angle = spoke / 4 * Math.PI * 2;
-                        beam([0, y, 0], [Math.cos(angle) * 0.24, y, Math.sin(angle) * 0.24], 0.012, hull);
-                    }
-                });
-                sphere(0.25, [0, -0.22, 0], hull, [1, 0.72, 1]);
-                cylinder(0.5, 0.08, 0.17, [0, 0.77, 0.1], pale, [Math.PI / 2, 0, 0], 40);
-                torus(0.37, 0.022, [0, 0.77, 0.19], trim);
-                beam([0, 0.77, 0.14], [0, 0.77, 0.56], 0.018, trim);
-                beacon([0, 0.77, 0.58], 0.034);
-                [-1, 1].forEach((side) => {
-                    beam([0, -0.62, 0], [side * 0.72, -0.72, side * 0.08], 0.032, pale);
-                    cylinder(0.17, 0.17, 0.42, [side * 0.82, -0.74, side * 0.09], hull, [0, 0, Math.PI / 2], 24);
-                    radiator([side * 0.82, -0.33, -side * 0.28], [0.48, 0.02, 0.32], [0.16, side * 0.14, side * 0.2]);
-                    for (let tier = 0; tier < 3; tier += 1) {
-                        const y = 0.18 + tier * 0.21;
-                        beam([0, y, 0], [side * (0.35 + tier * 0.08), y + 0.04, 0], 0.013, dark);
-                        beacon([side * (0.35 + tier * 0.08), y + 0.04, 0], 0.022);
-                    }
-                });
-                dock([0, -1.13, 0], 0.12, [Math.PI / 2, 0, 0]);
-                beam([0, 0.98, 0], [0, 1.39, 0], 0.018, pale);
-                beacon([0, 1.42, 0], 0.048);
-                break;
-            }
-            default:
-                sphere(0.38, [0, 0, 0], hull);
-                torus(0.7, 0.06, [0, 0, 0]);
-                box([1.8, 0.16, 0.16], [0, 0, 0], dark);
-                break;
-        }
-        station.userData.detailMeshes = station.children.length;
-        // Beacons, beams and plating repeat the same local geometry. The
-        // fallback is rigid, so keep their finished transforms per instance.
-        const batches = new Map();
-        for (const mesh of station.children) {
-            const key = mesh.geometry.id + '/' + mesh.material.id;
-            if (!batches.has(key)) batches.set(key, []);
-            batches.get(key).push(mesh);
-        }
-        for (const meshes of batches.values()) {
-            if (meshes.length < 2) continue;
-            const first = meshes[0];
-            const instances = new THREE.InstancedMesh(first.geometry, first.material, meshes.length);
-            for (let i = 0; i < meshes.length; i++) {
-                meshes[i].updateMatrix();
-                instances.setMatrixAt(i, meshes[i].matrix);
-                station.remove(meshes[i]);
-            }
-            station.add(instances);
-        }
-        station.userData.highDetail = true;
-        return station;
     }
     // A BackSide atmosphere shell with a near-field dome fade. When the camera
     // is inside the shell, the shell surface right around it glows (the sky
@@ -2685,42 +2305,6 @@ export class SpaceRenderer {
         texture.generateMipmaps = true;
         return texture;
     }
-    createHelixStation() {
-        const location = LOCATIONS.helix;
-        const group = createVoxelStationModel('helix');
-        this.helixRotor = group.getObjectByName('rotor');
-        group.position.set(...location.position);
-        group.rotation.set(0.18, 0.45, -0.08);
-        group.scale.setScalar(10);
-        this.makeFogExempt(group);
-        this.toneStationGlow(group);
-        this.tagTargetable(group, 'location', 'helix');
-        this.locationRoot.add(group);
-        this.locationMeshes.set('helix', group);
-    }
-    createRookStation() {
-        const location = LOCATIONS.rook;
-        const group = createVoxelStationModel('rook');
-        group.position.set(...location.position);
-        group.rotation.set(-0.08, -0.36, 0.12);
-        group.scale.setScalar(10);
-        this.makeFogExempt(group);
-        this.toneStationGlow(group);
-        this.tagTargetable(group, 'location', 'rook');
-        this.locationRoot.add(group);
-        this.locationMeshes.set('rook', group);
-    }
-    makeFogExempt(root) {
-        root.traverse((child) => {
-            const material = child.material;
-            if (!material)
-                return;
-            const materials = Array.isArray(material) ? material : [material];
-            materials.forEach((entry) => {
-                entry.fog = false;
-            });
-        });
-    }
     simplifyAppleMaterial(material) {
         if (!this.isIOS || !material)
             return material;
@@ -2733,24 +2317,6 @@ export class SpaceRenderer {
         material.metalnessMap = null;
         material.needsUpdate = true;
         return material;
-    }
-    toneStationGlow(root) {
-        // Stations are ten times the size of a fighter, so the ship-grade fresnel
-        // rim and additive window glow read as an overexposed halo. Dim both so the
-        // station keeps its neon edges without drowning the bloom pass.
-        root.traverse((child) => {
-            if (child.name === 'voxel-glow') {
-                const material = child.material;
-                if (material) {
-                    material.transparent = true;
-                    material.opacity = 0.55;
-                }
-                return;
-            }
-            const material = child.material;
-            if (material && material.type === 'ShaderMaterial' && material.uniforms && material.uniforms.uIntensity)
-                material.uniforms.uIntensity.value = 0.42;
-        });
     }
     createAsteroids() {
         this.asteroidTerrain = createAsteroidTerrain(true);
@@ -5902,8 +5468,12 @@ export class SpaceRenderer {
         this.updateCompanionStars();
         this.updateDistantLandmark();
         this.updateSiderealNebula();
-        for (const [id, mesh] of this.locationMeshes)
-            mesh.visible = LOCATIONS[id]?.systemId === this.systemId;
+        this.activeStationLods??=[];
+        this.activeStationLods.length=0;
+        for (const [id, mesh] of this.locationMeshes){
+            mesh.visible=LOCATIONS[id]?.systemId===this.systemId;
+            if(mesh.visible && mesh.stationLod)this.activeStationLods.push(mesh.stationLod);
+        }
         if (this.selectedLocationId && LOCATIONS[this.selectedLocationId]?.systemId !== this.systemId)
             this.selectedLocationId = undefined;
         this.setActiveInstance(undefined);
@@ -7011,9 +6581,6 @@ export class SpaceRenderer {
             }
         }
         const mourningVisible = Boolean(this.instanceRoots.get('mourning-line')?.visible);
-        const helix = this.locationMeshes.get('helix');
-        if (helix?.visible && this.helixRotor)
-            this.helixRotor.rotation.x += dt * 0.16;
         // Race visuals are pooled. The active gate breathes, while a caller's
         // one-shot pulse is represented by a short scale/glow envelope stored
         // in userData (no effect object to clean up after a finish transition).
@@ -7903,6 +7470,12 @@ export class SpaceRenderer {
             shell.material.uniforms.uCamDist.value = Math.hypot(cam.x - shell.center.x, cam.y - shell.center.y, cam.z - shell.center.z);
         }
         this.camera.updateWorldMatrix(true, false);
+        const view=this.camera.matrixWorldInverse.elements,focalHeight=this.viewportHeight*this.camera.projectionMatrix.elements[5];
+        const elapsed=performance.now()/1000;
+        for(let i=0;i<(this.activeStationLods?.length??0);i++){
+            const lod=this.activeStationLods[i],c=lod.center;
+            updateStationLod(lod,c.x*view[2]+c.y*view[6]+c.z*view[10]+view[14],focalHeight,elapsed);
+        }
         this.viewProjection.multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse);
         this.viewFrustum.setFromProjectionMatrix(this.viewProjection,this.camera.coordinateSystem,this.camera.reversedDepth);
         if(this.paleRing?.parent.visible) {
