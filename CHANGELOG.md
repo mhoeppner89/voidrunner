@@ -1,3 +1,8 @@
+## 0.8.2rk — Smoother career flight
+
+- The Shardbelt takes less time to draw, and pilots find routes through open space faster during fights.
+- More ship preparation happens at the dock, reducing pauses after launch. Stations prepare their lighting before you enter the Shardbelt. Damaged ships also spend less time drawing smoke and sparks.
+
 ## 0.8.2rj — Battle damage and room codes
 
 - **Your cockpit takes the hits.** The canopy cracks on the side the shot came from, and every cockpit breaks along its own struts and panes: a quiet stress line first, then strikes with crushed cores and spider-web rings, while your sight line stays clear. The painted frame gets soot, torn paint and bullet holes, its own indicator lamps die, flicker and finally flash red, its seams spark on every hull hit, the console vents smoke and red emergency light washes the console when the hull is nearly gone. Repairs and a new ship restore the glass. Reduced damage effects keep the cracks and drop the flicker, smoke and pulsing.

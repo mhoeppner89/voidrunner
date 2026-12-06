@@ -1733,6 +1733,7 @@ export class SpaceRenderer {
                 this.stationWarmupTarget ??= new THREE.WebGLRenderTarget(1, 1, {type: THREE.HalfFloatType});
                 const linked=await prepareRenderScene(this.renderer, model, this.camera, this.stationWarmupTarget, {
                     lightingScene: this.scene, timeoutMs: SHADER_WARMUP_TIMEOUT_MS, shouldCancel: () => stale() || this.contextLost,
+                    fieldShadowLight: location.systemId === 'helios-verge' ? this.sunLight : undefined,
                 });
                 if (stale()) { this.disposeObject(model); return; }
                 if (!linked) {
@@ -7817,8 +7818,11 @@ export class SpaceRenderer {
             if (shouldCancel()) return false;
             if (!await wait(finishSubmittedPrograms(this.renderer, shouldCancel, timeoutMs))) return false;
             this.prepareSceneBuffers();
-            if (!await wait(waitForRenderWork(this.renderer,{timeoutMs,shouldCancel}))) return false;
+            // The fence is already in the driver queue. Start preparing the
+            // waiting hulls while it drains, within the same loading deadline.
+            const sceneBuffersReady = waitForRenderWork(this.renderer,{timeoutMs,shouldCancel});
             this.startTrafficLinks?.();
+            if (!await wait(sceneBuffersReady)) return false;
             // A hull may have started linking while the world was preparing.
             // Finish submitted GPU work behind the veil. Network-only loads
             // keep their normal streaming behaviour.

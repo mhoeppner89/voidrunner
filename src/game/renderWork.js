@@ -132,12 +132,25 @@ export function prepareSceneTextures(renderer, scene, shouldCancel = () => false
 // Prepare the exact render-target/lighting variant before its animation clock
 // starts. Restore the target before awaiting the driver, so cancellation or a
 // concurrently visible view cannot inherit a temporary framebuffer.
-export async function prepareRenderScene(renderer, scene, camera, target, {timeoutMs = 2500, shouldCancel = () => false, lightingScene = scene, appleDriver = isAppleTouchDevice()} = {}) {
+export async function prepareRenderScene(renderer, scene, camera, target, {timeoutMs = 2500, shouldCancel = () => false, lightingScene = scene, appleDriver = isAppleTouchDevice(), fieldShadowLight} = {}) {
     const interrupted=()=>shouldCancel()||Boolean(globalThis.document?.hidden);
     if (interrupted()) return false;
     const uploaded = prepareSceneTextures(renderer, scene, interrupted);
     if ((uploaded !== true && !await uploaded) || interrupted()) return false;
-    const programs = compileScenePrograms(renderer, scene, camera, target, lightingScene);
+    let programs = compileScenePrograms(renderer, scene, camera, target, lightingScene);
+    if (fieldShadowLight) {
+        // A station can still be in sight when the Shardbelt shadow map turns
+        // on or off. Link both variants before publishing the streamed model.
+        const enabled = renderer.shadowMap.enabled, cast = fieldShadowLight.castShadow;
+        try {
+            renderer.shadowMap.enabled = fieldShadowLight.castShadow = !enabled;
+            const alternate = compileScenePrograms(renderer, scene, camera, target, lightingScene);
+            programs = [...new Set([...programs, ...alternate])];
+        } finally {
+            renderer.shadowMap.enabled = enabled;
+            fieldShadowLight.castShadow = cast;
+        }
+    }
     return prepareLinkedPrograms(renderer, programs, {timeoutMs, shouldCancel, appleDriver});
 }
 

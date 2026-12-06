@@ -33,6 +33,15 @@ export function applyAsteroidLightResponse(shader){
         /directLight\.color \*= ([^;]*directionalShadowMap[^;]+);/,
         'float rockShadow=$1; rockSunVisibility=min(rockSunVisibility,rockShadow); directLight.color*=rockShadow;');
     shader.fragmentShader=shader.fragmentShader
+        // Both rock finishes have roughness 1. Three adds a nonnegative
+        // derivative term and clamps it back to 1. At that endpoint diffuse
+        // and specular environment light sample the same normal and mip.
+        .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.roughness = 1.0;')
+        .replace('#include <lights_fragment_maps>', `#if defined(USE_ENVMAP) && defined(ENVMAP_TYPE_CUBE_UV)
+vec3 rockEnvironment = textureCubeUV(envMap, envMapRotation * inverseTransformDirection(geometryNormal, viewMatrix), 1.0).rgb;
+iblIrradiance += PI * rockEnvironment * envMapIntensity;
+radiance += rockEnvironment * envMapIntensity;
+#endif`)
         // Cap only long-range haze: nearby walls and tunnels retain their fog.
         .replace('#include <fog_fragment>',THREE.ShaderChunk.fog_fragment.replace(/vFogDepth/g,'min(vFogDepth,6000.0)'))
         .replace('#include <lights_fragment_begin>','float rockSunVisibility=1.0;\n'+lighting)
@@ -71,7 +80,7 @@ export function createAsteroidFragmentMaterials(){
         const material=new THREE.MeshStandardMaterial({map,color:0xffffff,roughness:1,metalness:kind==='iron'?.035:.01,flatShading:true});
         material.name=`asteroid-fragment-${kind}`;
         material.onBeforeCompile=applyAsteroidLightResponse;
-        material.customProgramCacheKey=()=>'asteroid-fragment-light-v3-distant-haze';
+        material.customProgramCacheKey=()=>'asteroid-fragment-light-v4-rough-light';
         return [kind,material];
     }));
 }

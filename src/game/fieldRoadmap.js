@@ -259,6 +259,7 @@ const corridorScratch = {
     c: new THREE.Vector3(), d: new THREE.Vector3(), side: new THREE.Vector3(), up: new THREE.Vector3()
 };
 export function corridorClear(session, start, end, s = corridorScratch) {
+    if (session.emptyFlightCorridor?.(start, end, EDGE_HALF_WIDTH + 1e-5)) return true;
     if (session.lineBlocked(start, end, undefined, true)) return false;
     s.c.copy(end).sub(start).normalize();
     s.side.crossVectors(s.c, Math.abs(s.c.y) > .9 ? s.up.set(1,0,0) : s.up.set(0,1,0)).normalize();

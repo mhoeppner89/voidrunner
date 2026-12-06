@@ -34,6 +34,28 @@ test('preparing a streamed scene does not wait for unrelated shader programs',as
  scene.children[0].geometry.dispose();material.dispose();
 });
 
+test('a Helios station prepares both field lighting programs and restores the active light',async()=>{
+ const scene=new THREE.Scene(),sun=new THREE.DirectionalLight(),states=[],reads=[];
+ const programs=[false,true].map(shadow=>({getUniforms(){reads.push(shadow);}}));
+ const renderer={shadowMap:{enabled:false},getRenderTarget:()=>null,setRenderTarget(){},info:{programs:[]},
+  compile(){states.push([this.shadowMap.enabled,sun.castShadow]);this.info.programs=[programs[Number(sun.castShadow)]];}};
+ assert.ok(await prepareRenderScene(renderer,scene,{},null,{fieldShadowLight:sun}));
+ assert.deepEqual(states,[[false,false],[true,true]]);assert.deepEqual(reads,[false,true]);
+ assert.equal(renderer.shadowMap.enabled,false);assert.equal(sun.castShadow,false);
+});
+
+test('docked traffic can start after world buffers are submitted while their fence is pending',async()=>{
+ const r=Object.create(SpaceRenderer.prototype),events=[];
+ let signalled=false;
+ const gl={fenceSync(){events.push('fence');return {};},flush(){},deleteSync(){},
+  ALREADY_SIGNALED:1,CONDITION_SATISFIED:2,WAIT_FAILED:3,clientWaitSync(){return signalled?1:0;}};
+ Object.assign(r,{scene:new THREE.Scene(),camera:new THREE.PerspectiveCamera(),bloomSceneTarget:{},bloomEnabled:()=>true,
+  renderer:{info:{programs:[]},getContext:()=>gl},prepareCombatWarmup:()=>new THREE.Group(),compileFlightMaterials:async()=>true,
+  prepareSceneBuffers(){events.push('world');},startTrafficLinks(){events.push('traffic');signalled=true;this.startTrafficLinks=undefined;}});
+ assert.equal(await r.prepareActiveScene({docked:true,timeoutMs:1000}),true);
+ assert.deepEqual(events,['world','fence','traffic']);
+});
+
 test('parallel shader warmup polls KHR completion before inspecting uniforms',async()=>{
  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera();let ready=false,uniforms=0,flushes=0;
  const gl={flush(){flushes++;},fenceSync(){throw Error('GPU queue fence in the parallel compiler');}};

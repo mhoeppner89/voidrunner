@@ -59,11 +59,19 @@ export function driveStutter(wearLevel, time, index = 0) {
 }
 
 // Dirty instance ranges for a ring buffer written from `start` for `count`.
-export function ringRanges(start, count, capacity) {
-    if (count <= 0) return [];
-    if (count >= capacity) return [[0, capacity]];
-    const end = start + count;
-    return end <= capacity ? [[start, count]] : [[start, capacity - start], [0, end - capacity]];
+const uploadSpans = () => ({spans: [], first: [0,0], second: [0,0]});
+export function ringRanges(start, count, capacity, {spans, first, second} = uploadSpans()) {
+    spans.length = 0;
+    if (count <= 0) return spans;
+    if (count >= capacity) { start = 0; count = capacity; }
+    first[0] = start;
+    first[1] = Math.min(count, capacity - start);
+    spans.push(first);
+    if (count > first[1]) {
+        second[1] = count - first[1];
+        spans.push(second);
+    }
+    return spans;
 }
 
 const scratch = {q:new THREE.Quaternion(), v:new THREE.Vector3(), n:new THREE.Vector3()};
@@ -186,6 +194,12 @@ export class ShipDamageFx {
         this.birth = this.geometry.attributes.birth;
         this.motion = this.geometry.attributes.motion;
         this.kind = this.geometry.attributes.kindScale;
+        this.uploads = [this.birth, this.motion, this.kind].map(attribute => ({
+            attribute, ranges: [{start:0, count:0}, {start:0, count:0}],
+        }));
+        this.uploadSpans = uploadSpans();
+        this.geometry.instanceCount = 0;
+        this.previousLapUntil = 0;
         this.mesh = new THREE.Mesh(this.geometry, damageMaterial(this.time, this.lightDir));
         this.mesh.name = 'Ship damage smoke';
         this.mesh.frustumCulled = false;
@@ -212,11 +226,17 @@ export class ShipDamageFx {
         this.frameStart = this.head;
         this.written = 0;
         this.mesh.visible = this.live > this.time.value;
-        if (!camera) return;
-        camera.updateMatrixWorld();
+        this.sunDirection = sunDirection;
+        this.viewReady = false;
+        if (camera && this.mesh.visible) this.prepareView();
+    }
+    prepareView() {
+        const camera = this.camera;
+        camera.updateWorldMatrix(true, false);
         this.matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
         this.frustum.setFromProjectionMatrix(this.matrix);
-        if (sunDirection) this.lightDir.value.copy(sunDirection).transformDirection(camera.matrixWorldInverse);
+        if (this.sunDirection) this.lightDir.value.copy(this.sunDirection).transformDirection(camera.matrixWorldInverse);
+        this.viewReady = true;
     }
     emit(kind, position, velocity, birthOffset = 0, scale = 1) {
         const i = this.head, t = this.time.value - birthOffset;
@@ -228,15 +248,30 @@ export class ShipDamageFx {
         this.head = (i + 1) % this.capacity;
         this.written++;
         this.live = Math.max(this.live, t + 4.2);
+        if (this.head === 0) this.previousLapUntil = this.live;
         this.mesh.visible = true;
     }
     end() {
-        for (const attribute of [this.birth, this.motion, this.kind]) {
+        // Keep draw order across a wrap until all slots from that lap expire.
+        this.geometry.instanceCount = this.previousLapUntil > this.time.value ? this.capacity : this.head;
+        if (!this.written) return;
+        // Three consumes these ranges on upload. If a draw was skipped, the
+        // next submission must also carry the writes from that earlier frame.
+        if (!this.birth.updateRanges.length) {
+            this.pendingStart = this.frameStart;
+            this.pendingWrites = 0;
+        }
+        this.pendingWrites = Math.min(this.capacity, this.pendingWrites + this.written);
+        const spans = ringRanges(this.pendingStart, this.pendingWrites, this.capacity, this.uploadSpans);
+        for (const {attribute, ranges} of this.uploads) {
             const size = attribute.itemSize;
             attribute.clearUpdateRanges();
-            for (const [start, count] of ringRanges(this.frameStart, this.written, this.capacity))
-                attribute.addUpdateRange(start * size, count * size);
-            if (this.written) attribute.needsUpdate = true;
+            for (let i = 0; i < spans.length; i++) {
+                ranges[i].start = spans[i][0] * size;
+                ranges[i].count = spans[i][1] * size;
+                attribute.updateRanges.push(ranges[i]);
+            }
+            attribute.needsUpdate = true;
         }
     }
     clear() {
@@ -245,7 +280,7 @@ export class ShipDamageFx {
         this.birth.clearUpdateRanges();
         this.birth.needsUpdate = true;
         this.head = this.written = 0;
-        this.live = 0;
+        this.live = this.previousLapUntil = this.geometry.instanceCount = 0;
         this.mesh.visible = false;
     }
     dispose() {
@@ -332,6 +367,7 @@ export class ShipDamageFx {
         if (!stage && !wear && !entity.capitalClass && !blowout) return false;
         const distanceSq = mesh.position.distanceToSquared(this.camera.position);
         if (distanceSq > DAMAGE_EMIT_RANGE ** 2) return blowout;
+        if (!this.viewReady) this.prepareView();
         this.sphere.center.copy(mesh.position); this.sphere.radius = 90;
         if (!this.frustum.intersectsSphere(this.sphere)) return blowout;
         const velocity = entity.velocity ?? [0, 0, 0];

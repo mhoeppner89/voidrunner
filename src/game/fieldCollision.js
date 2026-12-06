@@ -769,6 +769,36 @@ export class FieldCollision {
             return innerHit;
         return Math.min(innerHit, outerHit);
     }
+    // The roadmap tests nine parallel rays per edge. An empty swept corridor
+    // clears all nine with one grid query. Near a possible hit the original
+    // individual rays still decide, including at the edge of a drifting rock.
+    emptyFlightCorridor(start, end, margin) {
+        if (this.lineBlocked !== FieldCollision.prototype.lineBlocked || this.activeDockObstacle() ||
+            (!this.ignoreCover && this.coverSections?.length)) return false;
+        this.ensureObstacleGrid();
+        const grid = this.obstacleSegmentGrid, size = this.obstacleCellSize;
+        const x0 = Math.floor((Math.min(start.x, end.x) - margin) / size), x1 = Math.floor((Math.max(start.x, end.x) + margin) / size);
+        const y0 = Math.floor((Math.min(start.y, end.y) - margin) / size), y1 = Math.floor((Math.max(start.y, end.y) + margin) / size);
+        const z0 = Math.floor((Math.min(start.z, end.z) - margin) / size), z1 = Math.floor((Math.max(start.z, end.z) + margin) / size);
+        if (!((x1-x0+1)*(y1-y0+1)*(z1-z0+1) <= 48)) return false;
+        const dx = end.x-start.x, dy = end.y-start.y, dz = end.z-start.z;
+        const lengthSq = dx*dx + dy*dy + dz*dz;
+        const stamp = ++this.obstacleQueryStamp;
+        for (let x=x0; x<=x1; x++) for (let y=y0; y<=y1; y++) for (let z=z0; z<=z1; z++) {
+            const bucket = grid.get(this.cellKey(x,y,z));
+            if (!bucket) continue;
+            for (const obstacle of bucket) {
+                if (obstacle._queryStamp === stamp) continue;
+                obstacle._queryStamp = stamp;
+                if (!obstacle.meshVerts) return false;
+                const ox = obstacle.x-start.x, oy = obstacle.y-start.y, oz = obstacle.z-start.z;
+                const t = lengthSq ? Math.max(0, Math.min(1, (ox*dx+oy*dy+oz*dz)/lengthSq)) : 0;
+                const reach = obstacle.losRadius + margin;
+                if (!((ox-t*dx)**2 + (oy-t*dy)**2 + (oz-t*dz)**2 > reach*reach)) return false;
+            }
+        }
+        return true;
+    }
     lineBlocked(start, end, ignoreId, solidsOnly=false) {
         if(!solidsOnly && this.save?.player?.systemId==='sidereal' && dustBlocks(start,end))return true;
         return this.firstObstacleHitInfo(start, end, ignoreId, true, false, true) !== undefined;
