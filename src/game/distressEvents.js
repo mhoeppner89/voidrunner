@@ -517,7 +517,7 @@ export const DistressMethods = {
             // derelict or a rock; reloads keep their saved positions.
             let point = snapshot?.position ?? offset(active.position, entry.offset, yaw);
             if (!snapshot && entry.role === 'pirate' && this.visibleSpawnPosition) point = this.visibleSpawnPosition(new THREE.Vector3(...point), {maxAngle: 30}).toArray();
-            const ship = this.spawnShip(entry.role, [...point], `distress-${active.id}`, snapshot?.name ?? entry.name, {tier: 'regular', temperament: 'steady'}, {hullId: entry.hullId, faction: entry.faction});
+            const ship = this.spawnShip(entry.role, [...point], `distress-${active.id}`, snapshot?.name ?? entry.name, {tier: 'regular', temperament: 'steady'}, {hullId: entry.hullId, faction: entry.faction, voiceGroup:active.variant==='trap'?'stock-false-distress':entry.role==='pirate'?undefined:active.variant==='convoy'?'stock-convoy':'stock-distress'});
             ship.distressActor = entry.key;
             ship.distressEventId = active.id;
             ship.distressVariant = active.variant;

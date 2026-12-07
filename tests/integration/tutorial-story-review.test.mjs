@@ -74,8 +74,8 @@ test('Rin’s combat lesson opens immediately beside the pirate and is remembere
  session.playTutorialBriefing('combat');session.playTutorialBriefing('combat');
  assert.equal(calls.length,1);assert.equal(calls[0][3],'tutorial-combat');assert.equal(session.storyLineUntil,Infinity);
  assert.equal(session.pendingStoryConversations,undefined,'the nearby pirate cannot delay his own combat lesson');
- assert.match(dialogueText(ADVENTURE_DIALOGUES.combat.nodes.weapons.text,'en'),/Space.*fire button.*energy/);
- for(const phrase of [/Y.*display/,/cover you and stay close/i])assert.match(dialogueText(ADVENTURE_DIALOGUES.combat.nodes.wing.text,'en'),phrase);
+ assert.match(dialogueText(ADVENTURE_DIALOGUES.combat.nodes.weapons.text,'en'),/crosses your sights.*energy/);
+ for(const phrase of [/new orders/i,/cover you and stay close/i])assert.match(dialogueText(ADVENTURE_DIALOGUES.combat.nodes.wing.text,'en'),phrase);
  session.finishTutorialBriefing('tutorial-combat',true);assert.equal(quest.flags['briefingRead-combat'],true);
  session.playTutorialBriefing('combat');assert.equal(calls.length,1);assert.equal(quest.stepId,'defeat-raider');
  const resumed=tutorialFixture('defeat-raider',hydrateSave(JSON.parse(JSON.stringify(save))));resumed.session.playTutorialBriefing=GameSession.prototype.playTutorialBriefing;resumed.session.ui.showStoryLine=()=>assert.fail('completed combat lesson repeated');resumed.session.playTutorialBriefing('combat');

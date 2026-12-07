@@ -33,7 +33,7 @@ for(const [name,type,device] of profiles){
   await page.waitForFunction(()=>window.__VOID_PRIVATEER__?.getRuntime()?.flightPrepared && document.querySelector('#loading-screen').classList.contains('is-hidden'));
   await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().launch());
   // Bank: every group requested in flight decodes without a failure.
-  const bank=await page.evaluate(async()=>{const a=__VOID_PRIVATEER__.getRuntime().audio;await a.samplesReady;await a.bank.load('music');await a.bank.load('dock');
+  const bank=await page.evaluate(async()=>{const a=__VOID_PRIVATEER__.getRuntime().audio;await a.samplesReady;await a.bank.load('music');await a.bank.load('dock');await a.bank.load('voice');
    const {SOUNDS}=await import('/src/game/soundBank.js');const missing=Object.keys(SOUNDS).filter(id=>(a.bank.buffers.get(id)?.filter(Boolean).length??0)!==SOUNDS[id].files.length);
    let seconds=0,bytes=0;for(const list of a.bank.buffers.values())for(const b of list){seconds+=b.duration;bytes+=b.length*b.numberOfChannels*4;}
    return {sounds:a.bank.buffers.size,missing,failed:[...a.bank.failed],seconds,megabytes:bytes/1048576,state:a.context.state,rate:a.context.sampleRate};});

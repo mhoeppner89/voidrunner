@@ -16,13 +16,13 @@ for(const [name,device]of [['desktop',{viewport:{width:1440,height:1000}}],['and
   await page.addInitScript(()=>localStorage.setItem('void-privateer-save-v1','{"musicReviewSentinel":true}'));
   await page.goto(`${base}/tools/playtest/sound-review/music.html`);await page.waitForFunction(()=>window.musicReview);
   assert.equal(await page.evaluate(()=>musicReview.audio.context),undefined,'no audio before a gesture');
-  const listed=await page.evaluate(async()=>{const {MUSIC_PIECES,APPROVED_PIECES}=await import('/src/game/musicScore.js');return {cards:document.querySelectorAll('[data-piece]').length,pieces:MUSIC_PIECES.length,pending:document.querySelectorAll('.chip.pending').length,approved:[...APPROVED_PIECES].sort()};});
+  const listed=await page.evaluate(async()=>{const {MUSIC_PIECES,APPROVED_PIECES}=await import('/src/game/musicScore.js');return {cards:new Set([...document.querySelectorAll('[data-piece]')].map(card=>card.dataset.piece)).size,pieces:MUSIC_PIECES.length,pending:new Set([...document.querySelectorAll('.chip.pending')].map(chip=>chip.closest('[data-piece]').dataset.piece)).size,approved:[...APPROVED_PIECES].sort()};});
   assert.equal(listed.cards,listed.pieces,'every piece has a card');assert.equal(listed.pending,listed.pieces-listed.approved.length);
   await page.locator('#enable').click();await page.waitForFunction(()=>musicReview.enabled);
   await page.evaluate(()=>{const a=musicReview.audio;window.tap=a.context.createAnalyser();tap.fftSize=2048;a.master.connect(tap);});
   const playing=id=>page.waitForFunction(id=>musicReview.audio.music.piece?.id===id,id);
   // An open-space piece, a docked theme and a 7/8 combat piece.
-  await page.locator('[data-piece="open-pale-rime"] .actions button',{hasText:'Play'}).click();await playing('open-pale-rime');
+  await page.locator('[data-piece="open-pale-rime"]').first().getByRole('button',{name:'Play',exact:true}).click();await playing('open-pale-rime');
   await page.locator('[data-piece="dock-blackglass"] .actions button',{hasText:'Play'}).click();await playing('dock-blackglass');
   assert.equal(await page.evaluate(()=>musicReview.audio.currentContext),'station');
   await page.waitForFunction(()=>musicReview.audio.music.bar>=2);
@@ -37,8 +37,8 @@ for(const [name,device]of [['desktop',{viewport:{width:1440,height:1000}}],['and
   await page.locator('#rot-system').selectOption('pale-ring');await page.locator('#rot-place').selectOption('dock:nacre');
   await page.locator('#rot-play').click();await playing('dock-nacre');
   // Verdicts are kept per piece and exported; the game's approval list is untouched.
-  await page.locator('[data-piece="open-pale-rime"] [data-verdict="approve"]').click();
-  await page.locator('[data-piece="open-pale-rime"] textarea').fill('Lovely and cold.');
+  await page.locator('[data-piece="open-pale-rime"]').first().locator('[data-verdict="approve"]').click();
+  await page.locator('[data-piece="open-pale-rime"]').first().locator('textarea').fill('Lovely and cold.');
   const download=page.waitForEvent('download');await page.locator('#export').click();assert.equal((await download).suggestedFilename(),'voidrunner-music-review.json');
   await page.locator('#stop').click();
   const after=await page.evaluate(async()=>{const {APPROVED_PIECES}=await import('/src/game/musicScore.js');return {approved:[...APPROVED_PIECES].sort(),saved:localStorage.getItem('void-privateer-save-v1'),scroll:document.documentElement.scrollWidth,width:innerWidth};});

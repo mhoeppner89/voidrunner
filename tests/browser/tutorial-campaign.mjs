@@ -12,7 +12,13 @@ for(const [name,engine,device,invitePaul] of profiles){
   await page.exposeFunction('pickEncounterRaider', encounter=>selectTutorialRaider(page,device,encounter));
   await page.addInitScript(()=>{localStorage.setItem('void-privateer-settings-v1',JSON.stringify({music:0,effects:0}));const A=window.AudioContext??window.webkitAudioContext;if(A)A.prototype.resume=async function(){await this.suspend();};});
   await page.goto(`${process.env.VR_BASE_URL??'http://127.0.0.1:4192'}/game.html?revision=0.8.2gc&startup-probe=1`);await page.waitForFunction(()=>window.__VOID_PRIVATEER__?.newGame);
-  await page.evaluate(()=>__VOID_PRIVATEER__.newGame());
+  // Use the same field on each profile. This probe parks beside the deposit
+  // during the return jump, and a random rock can occlude its raider.
+  await page.evaluate(async()=>{
+   const {createNewSave,saveGame}=await import('/src/game/save.js');
+   saveGame(createNewSave(4242,{tutorial:true}));
+   await __VOID_PRIVATEER__.resume();
+  });
   await page.evaluate(async()=>{
    const r=__VOID_PRIVATEER__.getRuntime();r.audio.setVolumes(0,0);cancelAnimationFrame(r.frameId);
    window.tutorialCheck={step(expected){const actual=r.tutorialSummary().stepId;if(actual!==expected)throw Error(`Expected ${expected}, got ${actual}`);},finish(){let n=0;while(r.ui.adventure&&n++<20){const node=r.ui.adventureNode();const choices=node.choices;const i=choices?Math.max(0,choices.findIndex(c=>c.complete)):0;r.ui.advanceAdventure(i);}r.refreshStoryLine();},talk(id){r.ui.talkToPerson(id);this.finish();},land(id){

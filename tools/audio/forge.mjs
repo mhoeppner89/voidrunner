@@ -42,7 +42,7 @@ for (const [id, recipe] of Object.entries(recipes)) {
         for (const channel of channels) for (const value of channel) if (!Number.isFinite(value)) throw new Error(`${id}-${variant}: non-finite sample`);
         const wav = join(wavDir, `${id}-${variant}.wav`), mp3 = join(outDir, `${id}-${variant}.mp3`);
         d.writeWav(wav, signal);
-        const encode = spawnSync('ffmpeg', ['-v', 'error', '-y', '-i', wav, '-codec:a', 'libmp3lame', '-q:a', channels.length > 1 ? '4' : '5', '-write_xing', '1', mp3]);
+        const encode = spawnSync('ffmpeg', ['-v', 'error', '-y', '-i', wav, '-codec:a', 'libmp3lame', ...(recipe.bitrate ? ['-ar', String(recipe.sampleRate), '-b:a', recipe.bitrate] : ['-q:a', channels.length > 1 ? '4' : '5']), '-write_xing', '1', mp3]);
         if (encode.status !== 0) throw new Error(`ffmpeg failed for ${id}-${variant}: ${encode.stderr}`);
         rendered += 1; seconds += channels[0].length / d.SR;
     }

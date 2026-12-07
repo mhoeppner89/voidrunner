@@ -2556,3 +2556,10 @@ LAN host simulation
 - The host runs its match in a dedicated module worker. The cockpit and network peers use the same world snapshots. Worker startup failure uses the same authority on the page.
 - In the packaged, GPU-backed Heart tunnel scene the host sustained 30.0 fps. The p95 host-input-to-draw time changed from 71.5 to 71.6 ms. Cold software rendering fell from 16.7 to 9.1 fps while the simulation improved from 43.1 to 60.3 ticks/s.
 - All 2,066 automated tests passed, including worker/fallback snapshot parity. Browser checks covered mixed WebKit/Chromium play and a fresh worker in an offline, previously flown packaged round. The [measurement report](docs/multiplayer-host-cost.md) includes the probe commands and physical iPhone test procedure.
+
+German voice acting · 0.8.2ro
+
+- German career flight ships 57 Rin, 11 Mara and 35 Paul cues. The voice review page includes 47 doubtful lines, five German references and 160 new auditions for 40 additional voices. Instructions for hardware remain in the silent objective hints.
+- The package contains 103 checked, normalized per-cue MP3s. The offline install remains at 166 entries and 2,297,194 bytes. The cold first flight transferred 11,420,271 bytes. The phase used 550 requests.
+- The listening page is at /tools/playtest/voice-review/index.html. Measurements, editorial changes and the recording inventory are in output/voice/report.md.
+- All 2,124 automated tests passed. The German audio graph and the prologue were checked on desktop Chrome, Android Chrome and iPhone WebKit.

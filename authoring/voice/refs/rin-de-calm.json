@@ -1,0 +1,30 @@
+{
+  "speaker": "rin",
+  "register": "calm",
+  "language": "de",
+  "text": "Hat auch so ausgesehen. Jetzt machen wir aus deiner Ladung den ersten Gewinn. Du kannst handeln, Erz abbauen oder Aufträge aus der Bar übernehmen. Viel Spaß! Der Reaktor läuft, gut gemacht. Komm zu mir in die Bar; ich habe einen Auftrag für uns.",
+  "inputHash": "2675b1cb1e60bc59217ee9b3880228cf1190a6f280cf9c1839fcae8098ae9fac",
+  "sha256": "7166427cf1c1c19548a3aee83a563c2fb1116ea95a70b484eae33a07e85e3f7b",
+  "duration": 14.733061,
+  "similarity": 0.91,
+  "parts": [
+    {
+      "cue": "rin.adventuredialogues.vesper-arrival.nodes.smooth.text",
+      "take": 1,
+      "similarity": 0.8704,
+      "transcript": "Hat auch so ausgesehen. Jetzt machen wir aus deiner Ladung den ersten Gewinn."
+    },
+    {
+      "cue": "rin.adventuredialogues.rin.nodes.trade.noprologue.text",
+      "take": 1,
+      "similarity": 0.8942,
+      "transcript": "Du kannst handeln, Erz abbauen oder Aufträge aus der Bar übernehmen. Viel Spaß!"
+    },
+    {
+      "cue": "rin.adventuredialogues.reactor-ready.nodes.bar.text",
+      "take": 1,
+      "similarity": 0.8614,
+      "transcript": "Der Reaktor läuft, gut gemacht. Komm zu mir in die Bar, ich habe einen Auftrag für uns."
+    }
+  ]
+}

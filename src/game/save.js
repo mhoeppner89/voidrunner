@@ -41,7 +41,9 @@ export function normalizeRival(raw) {
             driveWear:positive(a.driveWear),gunWear:positive(a.gunWear),crippled:a.crippled===true,gunsDamaged:a.gunsDamaged===true,
             gunTier:positive(a.gunTier) ? Math.min(3,Math.floor(a.gunTier)) : undefined,
             playerHullDamage:positive(a.playerHullDamage),wingAlive:a.wingAlive===true,missionId:typeof a.missionId==='string'?a.missionId:undefined} : null;
-    return {callsign:raw.callsign.slice(0,100),hull:raw.hull,livery:typeof raw.livery==='string'?raw.livery:'original',
+    return {voiceId:typeof raw.voiceId==='string' && /^[a-z0-9-]{1,80}$/.test(raw.voiceId)?raw.voiceId:null,
+        voiceSeed:typeof raw.voiceSeed==='string'?raw.voiceSeed.slice(0,200):undefined,
+        callsign:raw.callsign.slice(0,100),hull:raw.hull,livery:typeof raw.livery==='string'?raw.livery:'original',
         tier:raw.tier,temperament:raw.temperament,portraitIndex:Number.isInteger(raw.portraitIndex)?Math.max(0,Math.min(5,raw.portraitIndex)):undefined,
         lastKind:raw.lastKind,lastSystem:raw.lastSystem,zone:raw.zone,
         originalWarrant:typeof raw.originalWarrant==='string'?raw.originalWarrant:null,active,drive:raw.drive===true,guns:raw.guns===true,
@@ -80,6 +82,7 @@ const LEGACY_LOCATION_POSITIONS = {
 export const defaultSettings = () => ({
     music: 0.34,
     effects: 0.68,
+    voices: 1,
     flightAssist: true,
     aimAssist: true,
     // High fidelity is the single shipping presentation. The retired Auto and
@@ -273,6 +276,7 @@ const normalizeSettings = (candidate) => {
     return {
         music: numberInRange('music', 0, 1),
         effects: numberInRange('effects', 0, 1),
+        voices: numberInRange('voices', 0, 1),
         flightAssist: boolean('flightAssist'),
         aimAssist: boolean('aimAssist'),
         // Migrate every legacy Auto/Low preference to the high-fidelity

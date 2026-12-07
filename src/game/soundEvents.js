@@ -136,6 +136,8 @@ export const SOUND_EVENTS = {
     kill: { bus: 'ui', spacing: 0.3, priority: 2, layers: [['kill-confirm', 1]] },
     countdown: { bus: 'ui', spacing: 0.2, priority: 2, layers: [['countdown', 1]] },
     raceGo: { bus: 'ui', spacing: 0.5, priority: 2, layers: [['race-go', 1]] },
+    speechOpen: {bus:'voice', priority:2, layers:[['speech-open',1]]},
+    speechClose: {bus:'voice', priority:2, layers:[['speech-close',1]]},
     commsOpen: { bus: 'ui', spacing: 0.12, layers: [['comms-open', 1, { vary: 0.04 }]] },
     commsClose: { bus: 'ui', spacing: 0.12, layers: [['comms-close', 1]] },
 

@@ -10,6 +10,7 @@ import {PIECE_BY_ID} from '../../src/game/musicScore.js';
 import {LOCATIONS,hyperdriveArrivalRadius} from '../../src/game/data.js';
 import {generateGraveyardPieces} from '../../src/game/worldData.js';
 import {tutorialWreckPoint} from '../../src/game/tutorialRuntime.js';
+import {DE_CATALOG} from '../../src/game/i18n-de.js';
 import {ADVENTURE_DIALOGUES,dialogueText} from '../../src/game/adventureDialogues.js';
 const axes={pitch:0,yaw:0,roll:0,throttleDelta:0};
 function surveyFlight(range=3000){
@@ -111,8 +112,11 @@ test('stealth score yields to actual aggression and uses the audio context trans
 test('both languages explain genuine transponder controls and station access matches the lesson',()=>{
  for(const language of ['de','en']){
   const hide=Object.values(ADVENTURE_DIALOGUES['paul-hide'].nodes).map(n=>dialogueText(n.text,language)).join(' '),clear=Object.values(ADVENTURE_DIALOGUES['paul-clear'].nodes).map(n=>dialogueText(n.text,language)).join(' ');
-  for(const line of [hide,clear]){assert.match(line,/XPDR/);assert.match(line,/gedrückt|hold/i);assert.match(line,/\bB\b/);}
-  assert.match(hide,/TRANSPONDER (AN|ON)/);assert.match(hide,/\bB\b/);assert.match(clear,/TRANSPONDER (AUS|OFF)/);assert.match(clear,/Patrouillen|patrols/);assert.match(clear,/mit oder ohne|with or without/);
+  for(const line of [hide,clear]){assert.match(line,/XPDR/);assert.doesNotMatch(line,/\bB\b/);}
+  const controls=Object.entries(DE_CATALOG).filter(([en])=>en.includes('XPDR switch, or press B.'));
+  assert.equal(controls.length,2);
+  for(const [en,de] of controls){const line=language==='en'?en:de;assert.match(line,/gedrückt|hold/i);assert.match(line,/\bB\b/);}
+  assert.match(hide,/TRANSPONDER (AN|ON)/);assert.match(clear,/TRANSPONDER (AUS|OFF)/);assert.match(clear,/Patrouillen|patrols/);assert.match(clear,/mit oder ohne|with or without/);
  }
  const {session:s}=tutorialFixture();for(const location of Object.values(LOCATIONS).filter(l=>l.kind==='station'))assert.notEqual(s.darkDockPolicy(location.id),'deny',location.id);assert.equal(s.darkDockPolicy('helix'),'syndicate');
 });

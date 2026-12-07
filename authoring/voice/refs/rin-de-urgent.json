@@ -1,0 +1,30 @@
+{
+  "speaker": "rin",
+  "register": "urgent",
+  "language": "de",
+  "text": "Das war etwas extrem, findest du nicht? Er hatte aufgegeben! Achte auf deine Flugbahn. Ich bin direkt neben dir, schon vergessen? Zieh ihr Feuer auf dich. Ich greife von der Seite an.",
+  "inputHash": "db1cb21685b8b842f65e8d8af904edb57d3ad9d99847d7e99ab60f54e17d5914",
+  "sha256": "4b46bf825d3086c243fbf61fbce1bbd9f829e5ea1d5b74c3c552e95f84474018",
+  "duration": 11.258776,
+  "similarity": 0.8174,
+  "parts": [
+    {
+      "cue": "rin.adventuredialogues.loot-surrender-killed.nodes.reproach.text",
+      "take": 1,
+      "similarity": 0.7748,
+      "transcript": "Das war etwas extrem. Findest du nicht? Er hatte aufgegeben."
+    },
+    {
+      "cue": "rin.game.damageship.playstoryline.0",
+      "take": 2,
+      "similarity": 0.7601,
+      "transcript": "Achte auf deine Flugbahn! Ich bin direkt neben dir. Schon vergessen?"
+    },
+    {
+      "cue": "rin.game.tactical_lines.flank.1",
+      "take": 1,
+      "similarity": 0.8256,
+      "transcript": "Zieh ihr Feuer auf dich! Ich greife von der Seite an!"
+    }
+  ]
+}

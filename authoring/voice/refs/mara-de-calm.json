@@ -1,0 +1,30 @@
+{
+  "speaker": "mara",
+  "register": "calm",
+  "language": "de",
+  "text": "Ich melde mich, sobald Rin zurück ist. Pass auf dich auf. Der Rekorder ist hier sicher. Ich kümmere mich um die Entschlüsselung, aber das wird dauern. Schön, dass du da bist. Suchst du einen Drink, einen Hinweis oder einen ruhigen Liegeplatz?",
+  "inputHash": "4781f2e09f58cc33718e75c091625cf69ecf3987eb1d87e9f9740212725cb7d8",
+  "sha256": "9f687bc3d53076f8cd5f20555e53d14db41e15b996c6759d3d1fa9c30950e057",
+  "duration": 13.97551,
+  "similarity": 0.904,
+  "parts": [
+    {
+      "cue": "mara.adventuredialogues.debrief.nodes.call.text",
+      "take": 1,
+      "similarity": 0.8597,
+      "transcript": "Ich melde mich, sobald Rin zurück ist. Pass auf dich auf."
+    },
+    {
+      "cue": "mara.adventuredialogues.delivery.nodes.box.text",
+      "take": 1,
+      "similarity": 0.8446,
+      "transcript": "Der Rekorder ist hier sicher. Ich kümmere mich um die Entschlüsselung, aber das wird dauern."
+    },
+    {
+      "cue": "mara.data.mara-vek.lines.0",
+      "take": 1,
+      "similarity": 0.8709,
+      "transcript": "Schön, dass du da bist. Suchst du einen Drink, einen Hinweis oder einen ruhigen Liegeplatz?"
+    }
+  ]
+}

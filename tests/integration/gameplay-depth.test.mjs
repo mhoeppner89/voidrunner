@@ -57,10 +57,10 @@ test('rival birth and return gates survive save import and never reroll the pinn
     ship.playerHullDamage=ship.maxHull*.49;assert.equal(rememberPilot(s,ship,'fled'),false);
     ship.playerHullDamage=ship.maxHull*.5;s.activeRace={};assert.equal(rememberPilot(s,ship,'fled'),false);
     delete s.activeRace;ship.missionId='pinned-ace';s.save.activeMissions.push({id:'pinned-ace',kind:'bounty'});
-    ship.crippled=true;assert.ok(rememberPilot(s,ship,'fled'));ship.hull=-1;
+    ship.crippled=true;ship.voiceId='pirate-veteran-b';assert.ok(rememberPilot(s,ship,'fled'));ship.hull=-1;
     assert.equal(w.rival.originalWarrant,'pinned-ace');assert.equal(s.save.activeMissions[0].escapedVisit,true);
     s.save.activeMissions.length=0;
-    const loaded=hydrateSave(JSON.parse(JSON.stringify(s.save)));assert.equal(loaded.world.rival.callsign,'Ash Moth');
+    const loaded=hydrateSave(JSON.parse(JSON.stringify(s.save)));assert.equal(loaded.world.rival.callsign,'Ash Moth');assert.equal(loaded.world.rival.voiceId,'pirate-veteran-b');
     const old=JSON.parse(JSON.stringify(s.save));delete old.world.rival;assert.equal(hydrateSave(old).world.rival,null);
     old.world.rival={gun:{}};assert.equal(hydrateSave(old).world.rival,null);
     s.save.player.systemId='redwake';scheduleMemoryArrival(s,false,()=>0);assert.equal(w.memoryArrival,null);

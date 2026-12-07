@@ -457,6 +457,18 @@ export const FORGED_SOUNDS = {
   ],
   "group": "ui"
  },
+ "speech-open": {
+  "files": [
+   "fx/speech-open-0.mp3"
+  ],
+  "group": "voice"
+ },
+ "speech-close": {
+  "files": [
+   "fx/speech-close-0.mp3"
+  ],
+  "group": "voice"
+ },
  "comms-open": {
   "files": [
    "fx/comms-open-0.mp3",

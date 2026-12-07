@@ -1,0 +1,79 @@
+{
+  "mara.adventuredialogues.mara.nodes.rin.text": {
+    "language": "de",
+    "take": 2,
+    "takeHash": "d4c13a5e3eff1bfbece460abb6f97a190f11ce94de7e30d0b36ce10a6f468430",
+    "displayHash": "3fa8341e02b91b3cdad73efe73efbdf8482a53f8b0debbfba7de38f24c528cbd",
+    "approved": "2026-12-07"
+  },
+  "mara.ui.dialogueresponse.6": {
+    "language": "de",
+    "take": 2,
+    "takeHash": "4ca5dd0902a513458c5f18ddf7c48a2f50c14cd406aa13257510759b0769f00f",
+    "displayHash": "9d1818628c901692bcd20f1854967d8651ad4990b33d77ffa21fc369711d1cab",
+    "approved": "2026-12-07"
+  },
+  "paul.game.tactical_lines.cover.2": {
+    "language": "de",
+    "take": 2,
+    "takeHash": "5aa7d63ebe542692b2dbdde1d3e873474763479573279014168febe32fb6b325",
+    "displayHash": "32a7cd17d74d4f96803bbd2ada06756ad5da6fe70864e123873f8e9d867a8945",
+    "approved": "2026-12-07"
+  },
+  "paul.game.tactical_lines.kill.0": {
+    "language": "de",
+    "take": 1,
+    "takeHash": "1077f0af998f941e7ab95c17a3f4cbd50151557f545e3968546d868eae5eec8f",
+    "displayHash": "2332b7d594589b1ea5ae13c20c7bf7021d3f141caed9bf494e7214fbcda75eb6",
+    "approved": "2026-12-07"
+  },
+  "paul.game.tactical_lines.kill.2": {
+    "language": "de",
+    "take": 1,
+    "takeHash": "d8c52e4db9868bd32dd412c383ecf0263c2d4ef4acd9b669e24867e77cf3d11f",
+    "displayHash": "ea3881e6c1026c09dafd6e4121c4f8c0b1b8b917985d3187fbd41610000594cb",
+    "approved": "2026-12-07"
+  },
+  "paul.ui.dialogueresponse.6": {
+    "language": "de",
+    "take": 1,
+    "takeHash": "d2c3ad5e4ae8f3adf5420c621d8d9d6196490649647aa0973b7cf145041d55d4",
+    "displayHash": "9d1818628c901692bcd20f1854967d8651ad4990b33d77ffa21fc369711d1cab",
+    "approved": "2026-12-07"
+  },
+  "paul.wingorders.wing_replies.crew.aggressive.1": {
+    "language": "de",
+    "take": 1,
+    "takeHash": "91776c23d0abd7a4ac040c02fb7265f2f97362c722e88863912094b4aa3c1e5d",
+    "displayHash": "3edb5f75e5fdc5f9c191c352c75247e5446bf6f41d9f6a1aeb642af7ec361e8a",
+    "approved": "2026-12-07"
+  },
+  "rin.adventuredialogues.cairn.nodes.company.text": {
+    "language": "de",
+    "take": 2,
+    "takeHash": "941f5e70e525281e064099a0fbd99a810c0df038c9f187d0b2ec68d65015454e",
+    "displayHash": "43d41c8cdd3be97fca4d6e3e8967065df614a7b76f77c1e2595f8af38dce67a0",
+    "approved": "2026-12-07"
+  },
+  "rin.adventuredialogues.reactor-gift.nodes.gift.text": {
+    "language": "de",
+    "take": 2,
+    "takeHash": "8f8f45e3ccb6028bf3276f5617efc5da979db2d254e7c19a1542ae6871554bd2",
+    "displayHash": "e3f00108429025d176671da32bbf8108839c57ceaae21c83020e627b1ddd84f8",
+    "approved": "2026-12-07"
+  },
+  "rin.adventuredialogues.surrender.nodes.capture.text": {
+    "language": "de",
+    "take": 3,
+    "takeHash": "3daad91ce43f24ee5af8b3f99ce2a0b52c83ae96443a97d9b09797b09f6a5f64",
+    "displayHash": "3fa09a1fe4d59fa0358e7c440150918e24f07236805130beb0ff0a951b805b70",
+    "approved": "2026-12-07"
+  },
+  "rin.game.tactical_lines.spring.0": {
+    "language": "de",
+    "take": 2,
+    "takeHash": "eae3d6f677a2ac004251630a47f3db1acf0e8cac2205584533f84c686b8c3fc7",
+    "displayHash": "c63116ada7640cf6345159a9e547175d9403ff8225f40b371ead7facbba69c17",
+    "approved": "2026-12-07"
+  }
+}

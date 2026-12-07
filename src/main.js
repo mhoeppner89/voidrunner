@@ -145,7 +145,7 @@ const beginSession = (mode, arena, tutorial = true) => {
     // Resume audio inside the original tap/click task, then paint the loading
     // veil before generating a new career or its mission offers.
     const audioManager = new AudioManager();
-    audioManager.setVolumes(titleSettings.music, titleSettings.effects);
+    audioManager.setVolumes(titleSettings.music, titleSettings.effects, titleSettings.voices);
     ui.setLoading(true, t(mode === 'arena' ? 'PREPARING FLIGHT' : mode === 'observer' ? 'PREPARING OBSERVER' : 'LOADING CAREER'));
     const paint = nextPaint();
     void audioManager.enable(() => paint).catch(error => console.warn('Audio startup was interrupted.', error));
@@ -396,7 +396,7 @@ const toggleFullscreen = async () => {
     } else await enterFullscreen();
 };
 const assignSetting = (settings, key, value) => {
-    if (key === 'music' || key === 'effects' || key === 'touchScale' || key === 'tiltSensitivity' || key === 'controllerDeadzone' || key === 'controllerSensitivity') {
+    if (key === 'music' || key === 'effects' || key === 'voices' || key === 'touchScale' || key === 'tiltSensitivity' || key === 'controllerDeadzone' || key === 'controllerSensitivity') {
         settings[key] = Number(value);
     }
     else if (key === 'controllerBindings') {

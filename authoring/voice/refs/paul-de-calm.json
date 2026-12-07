@@ -1,0 +1,30 @@
+{
+  "speaker": "paul",
+  "register": "calm",
+  "language": "de",
+  "text": "Du kartierst das Feld? Dann fliegen wir die übrigen Punkte zusammen ab. Den Träger kenne ich noch aus besseren Zeiten. Ich schulde dir ohnehin einen Gefallen. Danke, dass du für mich umgedreht bist. Die meisten wären einfach weitergeflogen. Hier drin war früher sicher viel los.",
+  "inputHash": "c52ae808f2cdf22ad390b0bc86b45edb1f28658e7625d074e5f0f5567639437f",
+  "sha256": "9977e7ad9e659f1c937d4a2f8c7869a107a85967a8c3276f74f44d19a3d37f2e",
+  "duration": 15.856327,
+  "similarity": 0.8986,
+  "parts": [
+    {
+      "cue": "paul.adventuredialogues.paul-rescue.nodes.route.text",
+      "take": 2,
+      "similarity": 0.8899,
+      "transcript": "Du kartierst das Feld, dann fliegen wir die übrigen Punkte zusammen ab. Den Träger kenn ich noch aus besseren Zeiten. Ich schulde dir ohnehin einen Gefallen."
+    },
+    {
+      "cue": "paul.tutorialruntime.hidingconversation.hidedebt",
+      "take": 1,
+      "similarity": 0.8439,
+      "transcript": "Danke, dass du für mich umgedreht bist. Die meisten wären einfach weitergeflogen."
+    },
+    {
+      "cue": "paul.tutorialruntime.hidingconversation.hidememory",
+      "take": 2,
+      "similarity": 0.8111,
+      "transcript": "Hier drin war früher sicher viel los."
+    }
+  ]
+}

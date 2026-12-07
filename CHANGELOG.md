@@ -1,3 +1,8 @@
+## 0.8.2ro — Voices
+
+- Hear Mara, Rin and Paul in German. Visit the Helix bar to meet the family, then listen for your crew on the radio.
+- Adjust their volume in the audio settings. Music and engine noise soften while someone is speaking. Advance a conversation whenever you’re ready.
+
 ## 0.8.2rn — Pilots remember
 
 - Friendly patrols may greet you or jump in when a fight drags on. Fly into hostile Concord or Alliance space and a pair of hunters may come looking.

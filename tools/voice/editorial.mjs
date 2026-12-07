@@ -1,0 +1,76 @@
+import {UI_TERMS} from '../../src/game/interfaceTerms.js';
+import {DE_CATALOG} from '../../src/game/i18n-de.js';
+import {interfaceText} from '../../src/game/i18n.js';
+import {SHIPS,GUILD_RANK_NAMES} from '../../src/game/data.js';
+import {SYSTEMS} from '../../src/game/galaxy.js';
+import {digest} from './common.mjs';
+
+const german=['null','eins','zwei','drei','vier','fünf','sechs','sieben','acht','neun','zehn','elf','zwölf','dreizehn','vierzehn','fünfzehn','sechzehn','siebzehn','achtzehn','neunzehn'];
+const english=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+function number(n,de) {
+    if(n<20)return (de?german:english)[n];
+    const tens=(de?['zwanzig','dreißig','vierzig','fünfzig','sechzig','siebzig','achtzig','neunzig']:['twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety']);
+    if(n<100){const ten=tens[Math.floor(n/10)-2],one=n%10;
+        return !one?ten:de?(one===1?'ein':german[one])+'und'+ten:ten+'-'+english[one];}
+    if(n>=1000000)return String(n);
+    const unit=n>=1000?1000:100, whole=Math.floor(n/unit),rest=n%unit;
+    return (de&&whole===1?'ein':number(whole,de))+(de?(unit===1000?'tausend':'hundert'):(unit===1000?' thousand':' hundred'))+(rest?(de?'':' ')+number(rest,de):'');
+}
+export function spokenText(text,lang) {
+    if(!text)return text;
+    const de=lang==='de';
+    for (const raw of [...Object.values(UI_TERMS),'DOCK HALL','DOCKHALLE']) {
+        const label=de?(DE_CATALOG[raw]??raw):raw;
+        if(label.length>1&&label===label.toUpperCase()) text=text.replaceAll(label,label[0]+label.slice(1).toLowerCase());
+    }
+    return text.replace(/\bXPDR\b/g,'Transponder').replace(/\bPDC\b/g,'P-D-C').replace(/\bcr\b/gi,'Credits')
+        .replace(/\bkm\b/g,de?'Kilometer':'kilometres').replace(/\b(?:III|II|I)\b/g,(m,at,s)=>!de&&m==='I'&&!/(tier|and)\s+$/i.test(s.slice(0,at))?m:number(m.length,de))
+        .replace(de?/\b\d{1,3}(?:\.\d{3})+\b|\b\d+\b/g:/\b\d{1,3}(?:,\d{3})+\b|\b\d+\b/g,m=>number(Number(m.replace(/[.,]/g,'')),de))
+        .replace(/\((?:static|Rauschen)\)|^(?:Automated voice|Automatische Stimme):\s*/gi,'').trim();
+}
+const closed={rank:GUILD_RANK_NAMES.bounty,system:Object.values(SYSTEMS).map(s=>s.name),ship:Object.values(SHIPS).map(s=>s.name)};
+export function editorial(line) {
+    for(const lang of ['en','de'])line.text[lang]=interfaceText(line.text[lang],lang);
+    const key=line.source.key;
+    const tokens=[...new Set(Object.values(line.text).flatMap(text=>Array.from((text??'').matchAll(/\{([^}]+)\}/g),m=>m[1])))];
+    const unknown=tokens.find(token=>!Object.hasOwn(closed,token));
+    let reason;
+    if(line.speaker==='wanderer'||/^(oneTask\.|tutorialFlightGuidance\.|flightLesson\.|fit-pdc\.detail)/.test(key)||key.endsWith('.hint')||key.includes('.logObjective.'))reason='objective or step hint';
+    else if(/dialogueResponse\.[014]$/.test(key)||/MARKET_.*_LINES/.test(key)&&tokens.length)reason='live board or price readout';
+    else if(unknown)reason='runtime value: '+unknown;
+    else if(!line.text.de)reason='missing translation';
+    const hardware=/\b(on desktop|on (?:your|a) phone|tap or click|press [a-z]\b|am (?:Computer|Smartphone)|Leertaste|Feuertaste)\b/i;
+    if(!reason && Object.values(line.text).some(text=>hardware.test(text)))throw Error('Move the hardware instruction from '+line.id+' into its silent step hint.');
+    let variants=[{id:line.id,text:{...line.text}}];
+    if(!reason)for(const token of tokens)variants=variants.flatMap(({id,text})=>[...new Set(closed[token])].map(value=>({
+        id:id+'.'+token+'-'+digest(value).slice(0,12),
+        text:Object.fromEntries(Object.entries(text).map(([lang,t])=>[lang,t.replaceAll('{'+token+'}',lang==='de'&&token!=='system'?DE_CATALOG[value]??value:value)])),
+    })));
+    return variants.map(({id,text})=>{
+        return {...line,id,...(id!==line.id?{templateId:line.id}:{}),text,hash:Object.fromEntries(Object.entries(text).map(([k,v])=>[k,v?digest(v):null])),
+            flags:line.flags.filter(f=>f!=='placeholder'||Object.values(text).some(t=>t?.includes('{'))),
+            ...(reason?{silent:true,reason}:{spoken:{de:spokenText(text.de,'de'),en:spokenText(text.en,'en')}})};
+    });
+}
+
+// A repeated line belongs to the same voice even when two source pools use it.
+export function splitStock(lines,casting) {
+    for(const [group,rows] of Map.groupBy(lines.filter(l=>!l.silent&&l.speaker.startsWith('stock-')),l=>l.speaker)){
+        const voices=Object.keys(casting).filter(id=>casting[id].groups?.includes(group));
+        if(!voices.length)continue;
+        const assigned=new Map(),total=voices.map(()=>0),kinds=new Map(),recordings={en:new Map(),de:new Map()};
+        for(const row of rows){
+            const kind=row.source.key.replace(/\.\d+(?:\.new-\d+)?$/,'').split('.').at(-1);
+            if(!kinds.has(kind))kinds.set(kind,voices.map(()=>0));
+            const counts=kinds.get(kind),key=row.text.de;
+            let index=assigned.get(key);
+            if(index===undefined){index=voices.map((_,i)=>i).sort((a,b)=>counts[a]-counts[b]||total[a]-total[b]||a-b)[0];assigned.set(key,index);total[index]++;}
+            counts[index]++;row.voice=voices[index];
+            for(const lang of ['en','de']){
+                const key=row.voice+'\n'+row.spoken[lang],previous=recordings[lang].get(key);
+                if(previous){row.recordingId??={};row.recordingId[lang]=previous;}
+                else recordings[lang].set(key,row.id);
+            }
+        }
+    }
+}

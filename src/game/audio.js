@@ -90,6 +90,8 @@ class PinkNoise {
 // Seconds the combat score holds after the last hostile leaves range.
 const COMBAT_HOLD_SECONDS = 15;
 
+// Calibrated against the voiced dogfight and Helix scenes in audio:mix.
+const SPEECH_TRIM = .85;
 export class AudioManager {
     context;
     master;
@@ -103,6 +105,7 @@ export class AudioManager {
     stationMode = true;
     musicVolume = 0.34;
     effectsVolume = 0.68;
+    voiceVolume = 1;
     dangerLevel = 0;
     // Ambient music context: 'open' | 'planet' | 'field' | 'graveyard' |
     // 'stealth'. Combat and station override it (see update).
@@ -162,19 +165,23 @@ export class AudioManager {
         this.worldFilter.connect(this.pauseDip);
         this.worldBus = gain(0.8, this.worldFilter);
         this.cockpitBus = gain(0.8, this.worldFilter);
-        this.engineBus = gain(1, this.worldFilter);
-        this.ambienceBus = gain(1, this.worldFilter);
+        this.speechBedDuck = gain(1, this.worldFilter);
+        this.engineBus = gain(1, this.speechBedDuck);
+        this.ambienceBus = gain(1, this.speechBedDuck);
         this.uiBus = gain(1, this.effectsGain);
 
         // Music side. The director owns everything upstream of musicGain.
-        this.musicDuck = gain(1, this.mixBus);
+        this.speechMusicDuck = gain(1, this.mixBus);
+        this.musicDuck = gain(1, this.speechMusicDuck);
+        this.voiceBus = gain(SPEECH_TRIM * this.voiceVolume, this.mixBus);
         this.crossfadeGain = gain(1, this.musicDuck);
         this.musicGain = gain(this.musicVolume, this.crossfadeGain);
 
         // Long shared tail.
         this.reverbInput = gain(1);
         this.effectsReverbGain = gain(this.effectsVolume, this.reverbInput);
-        this.musicReverbGain = gain(this.musicVolume, this.reverbInput);
+        this.speechWetDuck = gain(1, this.reverbInput);
+        this.musicReverbGain = gain(this.musicVolume, this.speechWetDuck);
         const preDelay = context.createDelay(0.2);
         preDelay.delayTime.value = 0.03;
         const convolver = context.createConvolver();
@@ -252,7 +259,8 @@ export class AudioManager {
         }
     }
 
-    setVolumes(music, effects) {
+    setVolumes(music, effects, voices = this.voiceVolume) {
+        this.voiceVolume = clamp(voices, 0, 1);
         this.musicVolume = clamp(music, 0, 1);
         this.effectsVolume = clamp(effects, 0, 1);
         if (!this.context) return;
@@ -261,8 +269,42 @@ export class AudioManager {
         this.musicGain?.gain.setTargetAtTime(musicLevel, now, 0.04);
         this.musicReverbGain?.gain.setTargetAtTime(musicLevel, now, 0.04);
         this.effectsGain?.gain.setTargetAtTime(this.effectsVolume, now, 0.04);
+        this.voiceBus?.gain.setTargetAtTime(SPEECH_TRIM * this.voiceVolume, now, 0.02);
         this.effectsReverbGain?.gain.setTargetAtTime(this.effectsVolume, now, 0.04);
         this.loadAudibleBanks();
+    }
+
+    duckForSpeech(active) {
+        const now = this.context.currentTime;
+        for (const [node, db] of [[this.speechMusicDuck,-8],[this.speechWetDuck,-8],[this.speechBedDuck,-4]]) {
+            const param = node.gain;
+            if (param.cancelAndHoldAtTime) param.cancelAndHoldAtTime(now);
+            else { const value=param.value; param.cancelScheduledValues(now); param.setValueAtTime(value,now); }
+            param.linearRampToValueAtTime(active ? 10 ** (db/20) : 1, now + (active ? .15 : .4));
+        }
+    }
+
+    startSpeech(buffer, radio) {
+        const ctx=this.context, source=ctx.createBufferSource();
+        if (radio && !this.radioInput) {
+            const low=ctx.createBiquadFilter(), high=ctx.createBiquadFilter(), sat=ctx.createWaveShaper();
+            low.type='highpass'; low.frequency.value=300; low.Q.value=.7;
+            high.type='lowpass'; high.frequency.value=3400; high.Q.value=.7;
+            sat.curve=Float32Array.from({length:513},(_,i)=>Math.tanh(1.3*(i/256-1))/Math.tanh(1.3));
+            low.connect(high); high.connect(sat); sat.connect(this.voiceBus); this.radioInput=low;
+        }
+        source.buffer=buffer;
+        source.connect(radio ? this.radioInput : this.voiceBus);
+        this.duckForSpeech(true);
+        if (radio) this.trigger('speechOpen',.4,0,0,1,0,0,'speechOpen');
+        source.start(ctx.currentTime);
+        return source;
+    }
+
+    endSpeech(radio) {
+        if (!this.context) return;
+        this.duckForSpeech(false);
+        if (radio) this.trigger('speechClose',.4,0,0,1,0,0,'speechClose');
     }
 
     // An Arena wave is a new fight: it gets its own combat piece.
@@ -574,7 +616,7 @@ export class AudioManager {
             panner.pan.value = clamp(pan, -0.9, 0.9);
             tail.connect(panner); tail = panner; nodes.push(panner);
         }
-        tail.connect(spatial ? this.worldBus : event.bus === 'ui' ? this.uiBus : event.bus === 'world' ? this.worldBus : this.cockpitBus);
+        tail.connect(event.bus === 'voice' ? this.voiceBus : spatial ? this.worldBus : event.bus === 'ui' ? this.uiBus : event.bus === 'world' ? this.worldBus : this.cockpitBus);
         const send = (level, target) => {
             if (!(level > 0) || !target) return;
             const node = context.createGain();

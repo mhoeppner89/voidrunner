@@ -11,11 +11,11 @@ const source=name=>readFileSync(new URL(`../../src/game/${name}`,import.meta.url
 test('every sound event layer resolves to a bank entry with shipped files',()=>{
  assert.ok(SOUND_EVENTS[FALLBACK_EVENT]);
  for(const [id,event] of Object.entries(SOUND_EVENTS)){
-  assert.ok(event.layers.length>0,`${id} has no layers`);assert.ok(['cockpit','world','ui'].includes(event.bus),`${id} names a real bus`);
+  assert.ok(event.layers.length>0,`${id} has no layers`);assert.ok(['cockpit','world','ui','voice'].includes(event.bus),`${id} names a real bus`);
   for(const [layer,gain] of event.layers){assert.ok(SOUNDS[layer],`${id} uses unknown sound ${layer}`);assert.ok(gain>0&&gain<=1.2,`${id}/${layer} gain`);}
  }
  for(const [id,sound] of Object.entries(SOUNDS)){
-  assert.ok(['flight','ui','dock','music'].includes(sound.group),`${id} group`);
+  assert.ok(['flight','ui','dock','music','voice'].includes(sound.group),`${id} group`);
   for(const file of sound.files)assert.ok(existsSync(new URL(`../../assets/audio/${file}`,import.meta.url)),`missing assets/audio/${file}`);
  }
 });

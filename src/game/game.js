@@ -1,3 +1,5 @@
+import { VoiceChannel } from './voiceChannel.js';
+import { voiceFor } from './shipVoices.js';
 import { FieldCollision, segmentSphereHit } from './fieldCollision.js';
 import { SIGNAL_RANGE, sitesBySystem, sitesByRoute, passageOpen, unresolvedSignal, signalDetails, signalScanDistance } from './passageDiscovery.js';
 import {finishStartupWork, runStartupWork} from './startupWork.js';
@@ -1254,6 +1256,8 @@ export class GameSession extends FieldCollision {
         this.onQuit = onQuit;
         this.save = save;
         this.audio = audioManager ?? new AudioManager();
+        this.voice = this.ui.voice = new VoiceChannel(this.audio);
+        this.voice.shipSpeaker=id=>id && this.ships.find(ship=>ship.id===id)?.voiceId;
         if (!hasSystem(this.save.player.systemId))
             this.save.player.systemId = LOCATIONS[this.save.player.dockedAt]?.systemId ?? 'helios-verge';
         // GameSession is also constructed directly by lightweight probes and
@@ -1317,7 +1321,7 @@ export class GameSession extends FieldCollision {
         save.settings.steering = 'stick';
         this.input.disableTilt();
         this.ui.setTouchSteering('stick');
-        this.audio.setVolumes(save.settings.music, save.settings.effects);
+        this.audio.setVolumes(save.settings.music, save.settings.effects, save.settings.voices);
         this.audio.setStationMode(Boolean(save.player.dockedAt));
         this.ui.setTouchScale(save.settings.touchScale);
         this.nextEncounterAt = save.world.time + encounterDelay(this.careerRegionAt(), seededRandom(`${save.world.seed}:next-encounter:${Math.floor(save.world.time)}`));
@@ -2349,7 +2353,7 @@ export class GameSession extends FieldCollision {
                 const wingDir = new THREE.Vector3(0, 0.15, -1).normalize();
                 const wingmanPos = center.clone().addScaledVector(wingDir, -170);
                 const attackerPos = center.clone().addScaledVector(wingDir, 1100);
-                wingman = this.spawnShip('patrol', tuple(wingmanPos));
+                wingman = this.spawnShip('patrol', tuple(wingmanPos), undefined, undefined, undefined, {voiceGroup:'stock-wing'});
                 wingman.practiceWingman = true;
                 const wingAttacker = this.spawnShip('escort', tuple(attackerPos), undefined, undefined, hostilePilot,{faction:'pirates'});
                 wingAttacker.targetId = wingman.id;
@@ -2735,6 +2739,8 @@ export class GameSession extends FieldCollision {
         this.renderer?.canvas.removeEventListener('contextmenu', this.onObserverContextMenu);
         this.input.dispose();
         this.renderer?.dispose();
+        this.voice?.dispose();
+        if(this.ui.voice===this.voice)this.ui.voice=undefined;
         this.audio.dispose();
     }
     // The rAF entry point. A throw anywhere in the frame body must never kill
@@ -8214,7 +8220,7 @@ export class GameSession extends FieldCollision {
             this.tutorialMaraCallOffered = false;
             this.nextTutorialMaraCallAt = this.save.world.time + 12;
         }
-        if (this.ui.storyDismissed || (this.storyLineUntil !== undefined && this.save.world.time >= this.storyLineUntil)) {
+        if (this.ui.storyDismissed || (this.storyLineUntil !== undefined && this.save.world.time >= this.storyLineUntil && !(this.ui.commsMessage?.voice && this.voice?.current===this.ui.commsMessage.voice) && performance.now()>=(this.ui.commsMessage?.voiceHoldUntil??0))) {
             this.storyLineUntil = undefined;
             this.ui.dismissStory?.();
             this.ui.storyDismissed = false;
@@ -13086,7 +13092,8 @@ export class GameSession extends FieldCollision {
             return trader;
         }
         const index = ++this.entityCounter;
-        const rng = seededRandom(`${this.save.world.seed}:ship:${index}:${Math.floor(this.save.world.time)}`);
+        const spawnSeed = `${this.save.world.seed}:ship:${index}:${Math.floor(this.save.world.time)}`;
+        const rng = seededRandom(spawnSeed);
         const faction = canonicalFaction(fleetOptions.faction ?? (role==='pirate'||role==='escort'?'pirates':role==='patrol'?'concord':'independents'));
         const hostile = faction === 'pirates' || (faction === 'alliance' || role==='patrol' && faction==='concord') && (this.save.player.reputation[faction] ?? 0) <= HOSTILE_REPUTATION;
         // Every ship rolls a pilot at spawn (seeded, deterministic). The profile
@@ -13270,6 +13277,10 @@ export class GameSession extends FieldCollision {
         // shipAI.rollNpcCargo / economy.deliverCargo).
         if (role === 'trader' || role === 'miner')
             ship.cargo = rollNpcCargo(ship, this);
+        ship.voiceSeed=fleetOptions.voiceSeed ?? spawnSeed;
+        ship.voiceGroup=fleetOptions.voiceGroup;
+        ship.voiceId=fleetOptions.voiceId ?? voiceFor(ship);
+        if(ship.voiceId)this.voice?.pilot(ship.voiceId);
         this.ships.push(ship);
         return ship;
     }
@@ -15420,7 +15431,7 @@ export class GameSession extends FieldCollision {
         return true;
     }
     setSetting(key, value) {
-        if (key === 'music' || key === 'effects' || key === 'touchScale') {
+        if (key === 'music' || key === 'effects' || key === 'voices' || key === 'touchScale') {
             this.save.settings[key] = Number(value);
         }
         else if (key === 'controllerBindings') {
@@ -15469,7 +15480,7 @@ export class GameSession extends FieldCollision {
             this.save.settings.language = value;
             setLanguage(value);
         }
-        this.audio.setVolumes(this.save.settings.music, this.save.settings.effects);
+        this.audio.setVolumes(this.save.settings.music, this.save.settings.effects, this.save.settings.voices);
         this.ui.setTouchScale(this.save.settings.touchScale);
         this.persistSave();
         // A language change reloads the page so the static HUD/title shell is

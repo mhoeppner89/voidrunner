@@ -88,10 +88,11 @@
     "audio:forge": "node tools/audio/forge.mjs",
     "audio:mix": "node tools/audio/render-mix.mjs",
     "test:browser:weapon-sound-review": "node tests/browser/weapon-sound-review.mjs",
-    "test:browser:sound": "node tests/browser/sound-design.mjs && node tests/browser/transit-audio.mjs && node tests/browser/music-review.mjs"
+    "test:browser:sound": "node tests/browser/sound-design.mjs && node tests/browser/transit-audio.mjs && node tests/browser/music-review.mjs && node tests/browser/german-voices.mjs"
   },
   "version": "0.8.2-a",
   "devDependencies": {
+    "acorn": "8.15.0",
     "esbuild": "0.27.2",
     "fflate": "0.8.2",
     "meshoptimizer": "0.24.0",

@@ -1,0 +1,449 @@
+{
+  "rin": {
+    "name": "Rin Vek",
+    "description": "[woman around thirty, warm low alto, clear with a slight husk, steady and dry-humoured, a pilot who stays calm under fire]",
+    "audition": "The Wanderer is ready. Our mother took good care of her. You take her ship; I will fly the Valkyrie.",
+    "urgent": "Break left. He's on your tail.",
+    "pick": "take-2.mp3"
+  },
+  "mara": {
+    "name": "Mara Vek",
+    "description": "[woman in her late fifties, low warm voice with a slight grain, unhurried, practical, caring without sweetness]",
+    "audition": "There you are. Your mother flew the Wanderer, a Hestia. I kept the key for you.",
+    "pick": "take-1.mp3"
+  },
+  "paul": {
+    "name": "Paul",
+    "description": "[man in his fifties, medium-deep baritone, a little gravelly, friendly and slightly rambling, an old salvager]",
+    "audition": "Thank you! Without you, my Freya would be another wreck. I am Paul; nice to meet you.",
+    "urgent": "Damn! Five pirates; we do not stand a chance. Time to disappear.",
+    "pick": "take-2.mp3"
+  },
+  "ari-tovin": {
+    "name": "Ari Tovin",
+    "description": "[man in his sixties, soft and patient, slightly hoarse, a community elder]",
+    "language": "de",
+    "auditionCue": "ari-tovin.passagediscovery.rumourlines.ember-drift--hushstep.1",
+    "auditionRegister": "calm",
+    "audition": "Die Leute von Deadwater flogen ohne Licht heim. Ihre Markierung liegt da, wo Anchor den Schatten wirft.",
+    "pick": "take-2.mp3"
+  },
+  "ash-moth": {
+    "name": "Ash Moth",
+    "description": "[woman in her thirties, bright and mocking, quick, enjoys the threat]",
+    "language": "de",
+    "auditionCue": "ash-moth.tutorialruntime.applytutorialtransition.showpilotline.1",
+    "auditionRegister": "urgent",
+    "audition": "Nette Fracht, die nehm ich! Schalte den Antrieb aus und wirf das Erz ab, dann kannst du gehen.",
+    "pick": "urgent-take-4.mp3"
+  },
+  "corin-noll": {
+    "name": "Corin Noll",
+    "description": "[man in his forties, smooth and refined, precise diction, a little vain]",
+    "language": "de",
+    "auditionCue": "corin-noll.meridiancore.corin-noll.lines.0",
+    "auditionRegister": "calm",
+    "audition": "In Crownlight bekommen die Stücke ihren letzten Schliff. Die Besatzungen der Linienschiffe kaufen sie für Meridian Prime und Horizon Drift. Vor jeder Auktion zahle ich gut für frischen Proviant.",
+    "pick": "take-3.mp3"
+  },
+  "elias-neve": {
+    "name": "Elias Neve",
+    "description": "[man in his thirties, light warm tenor, hospitable, a storyteller]",
+    "language": "de",
+    "auditionCue": "elias-neve.passagediscovery.rumourlines.helios-verge--keelward.0",
+    "auditionRegister": "calm",
+    "audition": "Meine Schwester hat Schrott aus der Mourning Line geschleppt. Sie schwört, sie hätte einen Schlepper aus Keelward auf Kurzwelle gehört.",
+    "pick": "take-4.mp3"
+  },
+  "elin-rua": {
+    "name": "Elin Rua",
+    "description": "[woman in her thirties, brisk and clear, efficient, a little tired]",
+    "language": "de",
+    "auditionCue": "elin-rua.meridiancore.elin-rua.lines.0",
+    "auditionRegister": "calm",
+    "audition": "Die Kolonie stellt Medigel her. Wir brauchen sauberes Wasser. Die Klinik verschickt Kühlpaletten über Thalassa. In Bulwark kauft die Flotte sie auf.",
+    "pick": "take-3.mp3"
+  },
+  "ida-tell": {
+    "name": "Ida Tell",
+    "description": "[woman in her fifties, dry and matter-of-fact, slight rasp, a workshop voice]",
+    "language": "de",
+    "auditionCue": "ida-tell.meridiancore.ida-tell.lines.0",
+    "auditionRegister": "calm",
+    "audition": "Flieg auf der Schattenseite um Tenon herum. Im letzten Gestell der Reserve liegt noch das alte Zubringerschiff. Unter seinem Triebwerk sitzt der Flugschreiber. Daraus bekommst du den Sprungkurs nach Acheron.",
+    "pick": "take-1.mp3"
+  },
+  "jules-kell": {
+    "name": "Jules Kell",
+    "description": "[woman in her twenties, quiet and soft-spoken, a little dreamy, night shift]",
+    "language": "de",
+    "auditionCue": "jules-kell.passagediscovery.rumourlines.sidereal--longwatch.0",
+    "auditionRegister": "calm",
+    "audition": "Meine Uhr ging bei Vernier Range eine Minute nach. Die beiden Bojen liefen genau im Takt.",
+    "pick": "take-1.mp3"
+  },
+  "lale-fras": {
+    "name": "Lale Fras",
+    "description": "[woman in her forties, robust and cheerful, slightly loud, working tow pilot]",
+    "language": "de",
+    "auditionCue": "lale-fras.acheronreach.lale-fras.lines.0",
+    "auditionRegister": "calm",
+    "audition": "Wir kaufen Ersatzteile für Antriebe und verkaufen geborgenes Metall. Unity nimmt ganze Laderäume voll Stahl ab. Flieg Breaker’s Arc über die gebrochene Strebe an. So hat der Schleppzug beim Schwenken genug Platz.",
+    "pick": "take-2.mp3"
+  },
+  "lis-aru": {
+    "name": "Lis Aru",
+    "description": "[woman in her twenties, quick and upbeat, slightly cheeky]",
+    "language": "de",
+    "auditionCue": "lis-aru.redwakeexpanse.lis-aru.lines.0",
+    "auditionRegister": "calm",
+    "audition": "Ein freigegebenes Shuttle hat kurz hinter der neutralen Markierung eine Notrufkapsel zurückgelassen. Sein Pilot ist Hilfseinsätze nach Watchfire geflogen. Auf dem Ersatzrekorder ist der Kurs noch gespeichert.",
+    "pick": "take-3.mp3"
+  },
+  "mara-quill": {
+    "name": "Mara Quill",
+    "description": "[woman in her forties, fast and businesslike, sharp, higher voice, no-nonsense]",
+    "language": "de",
+    "auditionCue": "mara-quill.heliosmarch.mara-quill.lines.0",
+    "auditionRegister": "calm",
+    "audition": "Hier entladen die Großfrachter. Die Besatzungen vor Ort teilen die Ladung auf. Siltbanks Werkstätten verkaufen fertige Maschinenteile. In Dovetail werden sie gebraucht.",
+    "pick": "take-1.mp3"
+  },
+  "mei-val": {
+    "name": "Mei Val",
+    "description": "[woman in her thirties, precise and gentle, academic]",
+    "language": "de",
+    "auditionCue": "mei-val.palesurvey.mei-val.lines.0",
+    "auditionRegister": "calm",
+    "audition": "Ein Probensammler ist aus Petrels Eisfontäne herausgetrieben. Scanne seinen Flugschreiber am äußeren Rand der Fontäne. Er kam von Torchline auf einem Kurs, der in keiner Karte steht.",
+    "pick": "take-2.mp3"
+  },
+  "mira-bas": {
+    "name": "Mira Bas",
+    "description": "[woman in her fifties, crisp and clipped, ex-military]",
+    "language": "de",
+    "auditionCue": "mira-bas.passagediscovery.rumourlines.harrowbank--morrow.1",
+    "auditionRegister": "calm",
+    "audition": "Ich hatte Dienst am letzten Tor von Dead Straight. Das letzte Versuchsboot kam von Morrow zurück. Eine Kapsel fehlte.",
+    "pick": "take-3.mp3"
+  },
+  "nis-kern": {
+    "name": "Nis Kern",
+    "description": "[man in his forties, soft and earthy, calm and friendly]",
+    "language": "de",
+    "auditionCue": "nis-kern.acheronreach.nis-kern.lines.0",
+    "auditionRegister": "calm",
+    "audition": "Unser Wasser kommt aus Braidwater. Dafür liefern wir Protein. In Unmoored leben ganze Familien an Bord eines Trägers. Die kaufen uns alles ab, was in unseren Becken wächst.",
+    "pick": "take-2.mp3"
+  },
+  "orin-mae": {
+    "name": "Orin Mae",
+    "description": "[man in his thirties, easygoing and laid-back, a smile in the voice]",
+    "language": "de",
+    "auditionCue": "orin-mae.redwakeexpanse.orin-mae.lines.0",
+    "auditionRegister": "calm",
+    "audition": "Folge der Deadwater-Route auf der Rückseite von Anchor. Die alte passive Bake hat unseren Rückflug von Ember Drift aufgezeichnet. Lass den beleuchteten Anflug für den Schlepper frei.",
+    "pick": "take-2.mp3"
+  },
+  "oss-perrin": {
+    "name": "Oss Perrin",
+    "description": "[man in his fifties, big deep bass, loud, gruff but good-natured]",
+    "language": "de",
+    "auditionCue": "oss-perrin.palesurvey.oss-perrin.lines.0",
+    "auditionRegister": "calm",
+    "audition": "Von unseren oberen Anschlüssen gehen volle Tanks nach Handshake Pier. Wenn du einen Verladeplatz bekommst, kauf dein Wasser hier bei Whitewater. Auf dem Rückweg bringen die Tanker Ersatzteile für unsere Pumpen mit.",
+    "pick": "take-1.mp3"
+  },
+  "ottil-veen": {
+    "name": "Ottil Veen",
+    "description": "[man in his sixties, thin dry voice, meticulous and slow, an archivist]",
+    "language": "de",
+    "auditionCue": "ottil-veen.meridiancore.ottil-veen.lines.0",
+    "auditionRegister": "calm",
+    "audition": "Am Ash Index sind zwei Speichertrommeln erhalten. Die mit dem hellen Streifen enthält die Abschrift der Musterrolle. In der dunkelgrauen liegen die alten Bergungsverzeichnisse.",
+    "pick": "take-2.mp3"
+  },
+  "rae-gonto": {
+    "name": "Rae Gonto",
+    "description": "[man in his forties, precise and a bit fast, enthusiastic about clocks]",
+    "language": "de",
+    "auditionCue": "rae-gonto.palesurvey.rae-gonto.lines.0",
+    "auditionRegister": "calm",
+    "audition": "Eine Uhr hat sich auf der Messstrecke losgerissen. Ihr Protokoll und die beiden Zeitbojen ergeben noch immer dieselbe Peilung nach Longwatch. Alle drei findest du auf der weltraumzugewandten Seite von Vernier.",
+    "pick": "take-2.mp3"
+  },
+  "ren-cair": {
+    "name": "Ren Cair",
+    "description": "[man in his forties, steady and warm, calm authority]",
+    "language": "de",
+    "auditionCue": "ren-cair.heliosmarch.ren-cair.lines.0",
+    "auditionRegister": "calm",
+    "audition": "Unsere Rettungscrews haben zwei Notfunkrelais in Outer Fork markiert. Scanne beide aus der Nähe, um den alten Sprungkurs nach Siltbank zu ermitteln.",
+    "pick": "take-4.mp3"
+  },
+  "sana-veyr": {
+    "name": "Sana Veyr",
+    "description": "[woman in her forties, gracious and warm, a polished hostess]",
+    "language": "de",
+    "auditionCue": "sana-veyr.heliosmarch.sana-veyr.lines.0",
+    "auditionRegister": "calm",
+    "audition": "Auch wenn ein Passagierschiff verspätet ist, müssen Halcyons Küchen alle versorgen. Protein und Luxusgüter verkaufen sich hier schnell.",
+    "pick": "take-1.mp3"
+  },
+  "sela-orr": {
+    "name": "Sela Orr",
+    "description": "[woman in her thirties, airy and bright, friendly]",
+    "language": "de",
+    "auditionCue": "sela-orr.genericstationports.sela-orr.lines.0",
+    "auditionRegister": "calm",
+    "audition": "Die Glasgärten stehen Flugbesatzungen zwischen den Schichten offen. Der Markt zahlt gut für frische Vorräte.",
+    "pick": "take-4.mp3"
+  },
+  "sera": {
+    "name": "Sera",
+    "description": "[woman in her thirties, cool and confident, a measured negotiator]",
+    "language": "de",
+    "auditionCue": "sera.explorationdata.exploration-salvagers.offer",
+    "auditionRegister": "calm",
+    "audition": "Hier Sera, Driftglass. Wir haben schon mit der Bergung begonnen. Du suchst offenbar dieselbe Fracht. Mein Angebot: Du nimmst den Reaktor und zwei Barren Gold, wir den Rest. Oder willst du wirklich alles?",
+    "pick": "take-1.mp3"
+  },
+  "vitti-dall": {
+    "name": "Vitti Dall",
+    "description": "[man in his fifties, rough and smoky, sly, grumbling]",
+    "language": "de",
+    "auditionCue": "vitti-dall.redwakeexpanse.vitti-dall.lines.0",
+    "auditionRegister": "calm",
+    "audition": "Flieg in den tiefen Einschnitt, dann siehst du beide Waagen. Wir verkaufen das Erz direkt am oberen Deck. Die Schmelzöfen von Ember Quarry nehmen ganze Ladungen Roherz ab.",
+    "pick": "take-2.mp3"
+  },
+  "pirate-novice-a": {
+    "name": "Pirate Novice A",
+    "description": "[man in his early twenties, nasal and cocky, talks too fast]",
+    "language": "de",
+    "auditionCue": "stock-pirate-novice.game.mug_scare_lines.2",
+    "auditionRegister": "urgent",
+    "audition": "Die schießen zurück! Abbrechen, abbrechen!",
+    "groups": [
+      "stock-pirate-novice"
+    ],
+    "pick": "urgent-take-3.mp3"
+  },
+  "pirate-novice-b": {
+    "name": "Pirate Novice B",
+    "description": "[woman in her early twenties, sharp and reckless, laughs at danger]",
+    "language": "de",
+    "auditionCue": "stock-pirate-novice.game.mug_scare_lines.2",
+    "auditionRegister": "urgent",
+    "audition": "Die schießen zurück! Abbrechen, abbrechen!",
+    "groups": [
+      "stock-pirate-novice"
+    ],
+    "pick": "urgent-take-1.mp3"
+  },
+  "pirate-veteran-a": {
+    "name": "Pirate Veteran A",
+    "description": "[man in his forties, rough baritone, smoker's rasp, contemptuous]",
+    "language": "de",
+    "auditionCue": "stock-pirate-veteran.game.mug_scare_lines.1",
+    "auditionRegister": "urgent",
+    "audition": "Dafür riskiere ich keinen Hüllenschaden. Abdrehen!",
+    "groups": [
+      "stock-pirate-veteran",
+      "stock-false-distress"
+    ],
+    "pick": "urgent-take-1.mp3"
+  },
+  "pirate-veteran-b": {
+    "name": "Pirate Veteran B",
+    "description": "[woman in her forties, cold low voice, clipped, unimpressed]",
+    "language": "de",
+    "auditionCue": "stock-pirate-veteran.game.mug_scare_lines.1",
+    "auditionRegister": "urgent",
+    "audition": "Dafür riskiere ich keinen Hüllenschaden. Abdrehen!",
+    "groups": [
+      "stock-pirate-veteran",
+      "stock-false-distress"
+    ],
+    "pick": "urgent-take-4.mp3"
+  },
+  "pirate-ace-a": {
+    "name": "Pirate Ace A",
+    "description": "[man in his fifties, deep and slow, quiet menace]",
+    "language": "de",
+    "auditionCue": "stock-pirate-ace.pilots.pilot_lines.ace.taunt.2",
+    "auditionRegister": "urgent",
+    "audition": "Du hättest fliehen sollen, solange du konntest.",
+    "groups": [
+      "stock-pirate-ace"
+    ],
+    "pick": "urgent-take-4.mp3"
+  },
+  "pirate-ace-b": {
+    "name": "Pirate Ace B",
+    "description": "[woman in her thirties, smooth and amused, dangerous]",
+    "language": "de",
+    "auditionCue": "stock-pirate-ace.pilots.pilot_lines.ace.taunt.2",
+    "auditionRegister": "urgent",
+    "audition": "Du hättest fliehen sollen, solange du konntest.",
+    "groups": [
+      "stock-pirate-ace",
+      "stock-false-distress"
+    ],
+    "pick": "urgent-take-3.mp3"
+  },
+  "concord-a": {
+    "name": "Concord A",
+    "description": "[man in his thirties, crisp and formal, by the book]",
+    "language": "de",
+    "auditionCue": "stock-patrol-concord.game.tactical_lines.flank.1",
+    "auditionRegister": "urgent",
+    "audition": "Zieh ihr Feuer auf dich. Ich greife von der Seite an.",
+    "groups": [
+      "stock-patrol-concord"
+    ],
+    "pick": "urgent-take-4.mp3"
+  },
+  "concord-b": {
+    "name": "Concord B",
+    "description": "[woman in her forties, crisp and formal, composed authority]",
+    "language": "de",
+    "auditionCue": "stock-patrol-concord.game.tactical_lines.flank.1",
+    "auditionRegister": "urgent",
+    "audition": "Zieh ihr Feuer auf dich. Ich greife von der Seite an.",
+    "groups": [
+      "stock-patrol-concord"
+    ],
+    "pick": "urgent-take-4.mp3"
+  },
+  "alliance-a": {
+    "name": "Alliance A",
+    "description": "[woman in her thirties, brisk military voice, terse]",
+    "language": "de",
+    "auditionCue": "stock-patrol-alliance.careermemory.memory_lines.backup.1",
+    "auditionRegister": "urgent",
+    "audition": "Zwei Streifenschiffe auf deiner Sechs.",
+    "groups": [
+      "stock-patrol-alliance"
+    ],
+    "pick": "urgent-take-3.mp3"
+  },
+  "alliance-b": {
+    "name": "Alliance B",
+    "description": "[man in his forties, gruff military voice, terse]",
+    "language": "de",
+    "auditionCue": "stock-patrol-alliance.careermemory.memory_lines.backup.1",
+    "auditionRegister": "urgent",
+    "audition": "Zwei Streifenschiffe auf deiner Sechs.",
+    "groups": [
+      "stock-patrol-alliance"
+    ],
+    "pick": "urgent-take-3.mp3"
+  },
+  "civil-a": {
+    "name": "Civil A",
+    "description": "[man in his thirties, ordinary freighter crewman, earnest]",
+    "language": "de",
+    "auditionCue": "stock-distress.distressdata.disabled.1.endings.repaired.farewell",
+    "auditionRegister": "calm",
+    "audition": "Der Arm hält. Wenn du mal Fracht nach Rook brauchst, Calder fliegt.",
+    "groups": [
+      "stock-distress",
+      "stock-convoy",
+      "stock-claimant"
+    ],
+    "pick": "take-2.mp3"
+  },
+  "civil-b": {
+    "name": "Civil B",
+    "description": "[woman in her fifties, weary transport captain]",
+    "language": "de",
+    "auditionCue": "stock-distress.distressdata.disabled.1.endings.repaired.farewell",
+    "auditionRegister": "calm",
+    "audition": "Der Arm hält. Wenn du mal Fracht nach Rook brauchst, Calder fliegt.",
+    "groups": [
+      "stock-distress",
+      "stock-convoy"
+    ],
+    "pick": "take-3.mp3"
+  },
+  "civil-c": {
+    "name": "Civil C",
+    "description": "[man in his sixties, old prospector, cracked voice]",
+    "language": "de",
+    "auditionCue": "stock-distress.distressdata.disabled.1.endings.repaired.farewell",
+    "auditionRegister": "calm",
+    "audition": "Der Arm hält. Wenn du mal Fracht nach Rook brauchst, Calder fliegt.",
+    "groups": [
+      "stock-distress",
+      "stock-claimant"
+    ],
+    "pick": "take-4.mp3"
+  },
+  "civil-d": {
+    "name": "Civil D",
+    "description": "[woman in her twenties, young prospector, nervous]",
+    "language": "de",
+    "auditionCue": "stock-distress.distressdata.disabled.1.endings.repaired.farewell",
+    "auditionRegister": "calm",
+    "audition": "Der Arm hält. Wenn du mal Fracht nach Rook brauchst, Calder fliegt.",
+    "groups": [
+      "stock-distress",
+      "stock-kestrel"
+    ],
+    "pick": "take-3.mp3"
+  },
+  "announcer-a": {
+    "name": "Announcer A",
+    "description": "[man in his forties, calm neutral radio announcer]",
+    "language": "de",
+    "auditionCue": "stock-traffic-control.tutorialradio.travel_radio.meridian-customs",
+    "auditionRegister": "calm",
+    "audition": "Transponder an beim Anflug. Ohne Identität keine schnelle Kontrolle.",
+    "groups": [
+      "stock-traffic-control",
+      "stock-local-radio",
+      "stock-range"
+    ],
+    "pick": "take-4.mp3"
+  },
+  "announcer-b": {
+    "name": "Announcer B",
+    "description": "[woman in her thirties, calm neutral traffic controller]",
+    "language": "de",
+    "auditionCue": "stock-traffic-control.tutorialradio.travel_radio.meridian-customs",
+    "auditionRegister": "calm",
+    "audition": "Transponder an beim Anflug. Ohne Identität keine schnelle Kontrolle.",
+    "groups": [
+      "stock-traffic-control",
+      "stock-local-radio",
+      "stock-range",
+      "stock-traffic"
+    ],
+    "pick": "take-4.mp3"
+  },
+  "wing-a": {
+    "name": "Wing A",
+    "description": "[man in his twenties, eager hired pilot]",
+    "language": "de",
+    "auditionCue": "stock-wing.game.tactical_lines.cover.2",
+    "auditionRegister": "urgent",
+    "audition": "Gib mir Deckung. Die Schilde halten nicht.",
+    "groups": [
+      "stock-wing"
+    ],
+    "pick": "urgent-take-2.mp3"
+  },
+  "wing-b": {
+    "name": "Wing B",
+    "description": "[woman in her thirties, steady hired pilot]",
+    "language": "de",
+    "auditionCue": "stock-wing.game.tactical_lines.cover.2",
+    "auditionRegister": "urgent",
+    "audition": "Gib mir Deckung. Die Schilde halten nicht.",
+    "groups": [
+      "stock-wing"
+    ],
+    "pick": "urgent-take-2.mp3"
+  }
+}

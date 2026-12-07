@@ -80,11 +80,12 @@ export const TutorialRuntimeMethods={
             const goal=this.tutorialFormationGoal();if(person==='paul')goal.addScaledVector(this.tmpTutorialRight,-96);
             if(!ship){
                 const hull=person==='paul'?'torsas':'lancer';
-                ship=this.spawnShip('patrol',goal.toArray(),undefined,person==='paul'?'Paul · Memento':'Rin Vek · Valkyrie',{tier:'veteran',temperament:'steady'},{hullId:hull,faction:'independents'});
+                ship=this.spawnShip('patrol',goal.toArray(),undefined,person==='paul'?'Paul · Memento':'Rin Vek · Valkyrie',{tier:'veteran',temperament:'steady'},{hullId:hull,faction:'independents',voiceId:person});
                 Object.assign(ship,{tutorialCompanion:true,campaignCombat:true,storyPersonId:person,task:{kind:'tutorial-wing'},destination:[...ship.position],faction:'independents',hostile:false,authorizedTarget:false,dark:false,mugCapable:false,routineInspectionDue:false,noSurrender:true,identifiedByPlayer:true,playerIdentified:true,playerSensorAwareness:1,playerAwareness:1});
                 const state=q.flags['actor-'+person];if(state){ship.hull=Math.max(1,state[0]);ship.shield=Math.max(0,state[1]);if(state[2]){ship.poweredDown=true;ship.holdFire=true;ship.pursuitHoldFire=true;}}
                 this.renderer.ensureGlbShipModel?.(hull);
             }
+            if(ship.voiceId!==person){ship.voiceId=person;this.voice?.pilot(person);}
             if(person==='paul'&&ship.combatFit.droneTypes?.[0]!=='repair'){ship.combatFit.droneTypes=['repair','repair'];ship.combatFit.droneCount=2;}
             ship.repairDronesHeld=q.stepId==='hide-patrol'||person==='paul'&&q.stepId==='deliver-black-box'&&Boolean(q.flags['briefingRead-paul-farewell']);
             if(forcePosition&&!ship.poweredDown){ship.position.splice(0,3,...goal.toArray());ship.velocity.splice(0,3,...this.save.player.velocity);ship.rotation.splice(0,4,...this.save.player.rotation);}
@@ -167,7 +168,7 @@ export const TutorialRuntimeMethods={
                 const patrol=encounter==='patrol',range=patrol?this.playerStats().radarRange*.92:240+index*95;
                 const offset=(patrol?new THREE.Vector3(range+index*55,range*.45,index*70):new THREE.Vector3(Math.cos(index*1.4)*range,60+index*12,Math.sin(index*1.4)*range)).add(point(origin));
                 let position=offset.toArray();
-                ship=this.spawnShip('pirate',position,undefined,encounter==='mining'?'Ash Moth':`${patrol?'Redwake patrol':'Graveyard raider'} ${index+1}`,{tier:patrol?'veteran':'novice',temperament:'steady'},{hullId:hulls[index],faction:'pirates',tutorialEncounter:encounter});
+                ship=this.spawnShip('pirate',position,undefined,encounter==='mining'?'Ash Moth':`${patrol?'Redwake patrol':'Graveyard raider'} ${index+1}`,{tier:patrol?'veteran':'novice',temperament:'steady'},{hullId:hulls[index],faction:'pirates',tutorialEncounter:encounter,voiceId:encounter==='mining'?'ash-moth':undefined});
                 Object.assign(ship,{tutorialEnemy:true,campaignCombat:true,tutorialEncounter:encounter,tutorialIndex:index,noSurrender:true,dark:false,mugCapable:false,targetId:patrol?undefined:encounter==='rescue'?this.ships.find(s=>s.storyPersonId==='paul')?.id:'player',playerAwareness:1,playerSensorAwareness:1,playerIdentified:true,identifiedByPlayer:true});
                 if(encounter==='mining'&&q.flags.firstRaiderSurrendered){
                     ship.hull=ship.maxHull*.4;ship.shield=0;ship.surrendered=true;ship.hostile=false;ship.poweredDown=true;ship.fleeing=false;ship.targetId=undefined;
@@ -327,6 +328,7 @@ export const TutorialRuntimeMethods={
         const q=getTutorialQuest(this.save),s=result.stepId;
         this.lastTutorialHint=undefined;this.tutorialNudge=undefined;this.tutorialGuidanceAt=0;this.ui.setTutorialHint?.();
         if(result.skipped)return;
+        this.voice?.step(s);
         if(['fit-upgrade','fit-pdc'].includes(s))this.ensureTutorialEquipment();
         if(s==='mining-contract')this.ensureTutorialMiningContract();
         if(s==='earn-standing'){
@@ -364,6 +366,7 @@ export const TutorialRuntimeMethods={
         this.save.world.campaignUnlocked=tutorialContentUnlocked(this.save);
         if(isTutorialGuided(this.save)){this.hyperdriveEncounterAt=null;this.beamAmbushNextAt=0;}
         this.ensureTutorialEquipment();this.ensureTutorialDelivery();this.ensureTutorialMiningContract();
+        this.voice?.step(q.stepId);
         if(!this.save.player.dockedAt){if(!['earn-standing','raider-standoff','defeat-raider','hide-patrol','talk-paul','return-mining'].includes(q.stepId))this.setTutorialDestination(this.tutorialSummary().destinationId);this.ensureTutorialCompanion();this.ensureTutorialEnemy();if(q.stepId==='hide-patrol')this.ensureTutorialHidePosition();this.ensureTutorialFieldTarget();if(q.stepId==='talk-paul')this.playTutorialBriefing('paul-rescue');if(q.stepId==='defeat-raider')this.playTutorialBriefing(q.flags.firstRaiderSurrendered?'surrender':'combat');if(q.stepId==='land-mining'&&this.save.world.combatWrecks?.[q.flags.tutorialLootWreckId])this.playTutorialBriefing(q.flags.firstRaiderKilledAfterSurrender?'loot-surrender-killed':'loot');}
         if(!this.save.player.dockedAt&&['hide-patrol','return-helix'].includes(q.stepId))this.playTutorialBriefing(q.stepId==='hide-patrol'?'paul-hide':'paul-clear');
         if(!this.save.player.dockedAt&&q.stepId==='deliver-black-box'&&q.flags.paulInvited&&!q.flags.paulDeparted)this.playTutorialBriefing('paul-farewell');
@@ -400,7 +403,7 @@ export const TutorialRuntimeMethods={
             if(summary.lessonId==='ship-monitor')return say('ship-monitor','Tap the left monitor to open your ship status.');
             return say(summary.lessonId,summary.detail);
         }
-        if(s==='return-helix'&&p.transponder===false)return say('transponder','The patrol has passed. Switch your transponder ON in the left monitor.');
+        if(s==='return-helix'&&p.transponder===false)return say('transponder','The patrol has passed. Turn the transponder ON in the left monitor, hold and release the dark XPDR switch, or press B.');
         if(['fly-vesper','return-mining','land-mining','return-helix','meet-cairn','deliver-black-box'].includes(s)){
             const id=summary.destinationId,travel=transit(id);if(travel)return travel;
             const location=LOCATIONS[id],surface=distance(p.position,location.position)-location.radius;
@@ -440,7 +443,7 @@ export const TutorialRuntimeMethods={
             return say('salvage','Shoot the marked wreckage, then fly over the released flight recorder.');
         }
         if(s==='hide-patrol'){
-            if(p.transponder!==false)return say('dark','Switch your transponder OFF in the left monitor.');
+            if(p.transponder!==false)return say('dark','Turn the transponder OFF in the left monitor, hold and release the green XPDR switch, or press B.');
             const local=p.position.map((v,i)=>v-LOCATIONS['mourning-line'].position[i]);
             if(graveyardWreckInteriorAt(local,5)!=='concord-carrier-wreck')return say('cover','Fly into the marked carrier hangar. Its hull will block their sensors.');
             if(p.throttle>.01||Math.hypot(...p.velocity)>=12)return say('stop','Set thrust to zero inside the hangar.');

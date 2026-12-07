@@ -66,6 +66,10 @@ const SCENARIOS = {
     stationMusic: { seconds: 30, docked: true, musicOnly: true, state: `() => ({})`, actions: `[]` },
 };
 
+// Use shipped recordings on the real buses. Render the same time window
+// with VR_STEM=voice or VR_STEM=bed to measure dialogue against the background.
+SCENARIOS.voiceDogfight={...SCENARIOS.dogfight,seconds:22,voice:'rin/adventuredialogues.combat.nodes.weapons.text.mp3',radio:true};
+SCENARIOS.voiceDock={...SCENARIOS.dock,seconds:22,dockId:'helix',voice:'mara/adventuredialogues.mara.nodes.welcome.text.mp3'};
 // Score pieces: each rendered on its own through the review page's audition
 // hook, docked at its first location; combat climbs through all three tiers.
 if (pieceMode) {
@@ -89,6 +93,7 @@ try {
         if (only.length && !only.includes(name)) continue;
         if (process.env.VR_STEM === 'music') scenario.musicOnly = true;
         if (process.env.VR_STEM === 'effects') scenario.noMusic = true;
+        scenario.voiceStem=process.env.VR_STEM;
         const page = await browser.newPage();
         page.on('pageerror', (error) => console.error(name, 'page error:', error.message));
         page.on('console', (message) => { if (message.type() === 'error' || message.type() === 'warning') console.error(name, message.text()); });
@@ -114,9 +119,20 @@ try {
             if (scenario.seed && audio.music) audio.music.seed = Math.floor(Math.random() * 0x100000000) || 1;
             await audio.samplesReady;
             if (audio.bank) { await audio.bank.load('music'); await audio.bank.load('dock'); }
+            if (scenario.voiceStem==='voice') audio.setVolumes(0,0,1);
+            if (scenario.voiceStem==='bed') audio.setVolumes(.34,.68,0);
             if (scenario.musicOnly) audio.effectsVolume = 0;
             if (scenario.piece) audio.music.audition = { id: scenario.piece, bars: 1e6 };
             const state = eval(scenario.state), actions = eval(scenario.actions).sort((a, b) => a[0] - b[0]);
+            if (scenario.voice) {
+                if(scenario.radio)await audio.bank.load('flight');
+                const response=await fetch('/assets/audio/voice/de/'+scenario.voice);
+                if(!response.ok)throw Error('Missing mix reference '+scenario.voice);
+                const buf=await real.decodeAudioData(await response.arrayBuffer());
+                await audio.bank.load('voice');
+                actions.push([12,a=>a.startSpeech(buf,scenario.radio)], [12+buf.duration,a=>a.endSpeech(scenario.radio)]);
+                actions.sort((a,b)=>a[0]-b[0]);
+            }
             audio.setStationMode(Boolean(scenario.docked));
             if (scenario.effectsOnly) audio.engine?.silence();
             const flight = {}, baseline = created;
@@ -149,7 +165,7 @@ try {
         header.writeUInt16LE(4, 32); header.writeUInt16LE(16, 34); header.write('data', 36); header.writeUInt32LE(pcm.length, 40);
         const wav = `${out}/${name}.wav`;
         await writeFile(wav, Buffer.concat([header, pcm]));
-        const loudness = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', wav, '-af', 'ebur128=peak=true', '-f', 'null', '-'], { encoding: 'utf8' }).stderr;
+        const loudness = spawnSync('ffmpeg', ['-hide_banner', '-nostats', ...(scenario.voice?['-ss','12','-t','3']:[]), '-i', wav, '-af', 'ebur128=peak=true', '-f', 'null', '-'], { encoding: 'utf8' }).stderr;
         const pickLast = (pattern) => [...loudness.matchAll(pattern)].pop()?.[1] ?? '?';
         spawnSync('ffmpeg', ['-v', 'error', '-y', '-i', wav, '-lavfi', 'showspectrumpic=s=1200x360:legend=0:scale=log:fscale=log:drange=90', `${out}/${name}.png`]);
         const row = { name, lufs: pickLast(/I:\s+(-?[\d.]+) LUFS/g), range: pickLast(/LRA:\s+(-?[\d.]+) LU/g), truePeak: pickLast(/Peak:\s+(-?[\d.inf]+) dBFS/g), samplePeak: (20 * Math.log10(Math.max(1e-9, result.peak))).toFixed(1), nodesPerSecond: (result.nodes / scenario.seconds).toFixed(0), nonFinite: result.bad };

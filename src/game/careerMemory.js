@@ -73,7 +73,7 @@ export function rememberPilot(s,ship,kind) {
     if(!item)return false;
     const warrant=ship.missionId && s.save.activeMissions.find(m=>m.id===ship.missionId && m.kind==='bounty');
     const r=world.rival??={
-        callsign:ship.name,hull:ship.hullId,livery:ship.livery??resolveFleetPaint(ship.hullId,ship),
+        voiceId:ship.voiceId??null,voiceSeed:ship.voiceSeed,callsign:ship.name,hull:ship.hullId,livery:ship.livery??resolveFleetPaint(ship.hullId,ship),
         tier:ship.pilot.tier,temperament:ship.pilot.temperament,portraitIndex:ship.portraitIndex,
         gun:{baseId:item.baseId,tier:item.tier,rarity:item.rarity,affixes:[...item.affixes],rolls:[...(item.rolls??[])]},
         meetings:1,jumps:0,lastReturn:null,originalWarrant:warrant?.id??null,
@@ -157,7 +157,7 @@ export function spawnRival(s,position,mission,restoring=false) {
     const {world}=s.save,r=world.rival;
     if(!r)return;
     const snapshot=restoring && r.active;
-    const lead=s.spawnShip('bounty',position,mission?.id,r.callsign,{tier:r.tier,temperament:r.temperament},{faction:'pirates',hullId:r.hull,livery:r.livery});
+    const lead=s.spawnShip('bounty',position,mission?.id,r.callsign,{tier:r.tier,temperament:r.temperament},{faction:'pirates',hullId:r.hull,livery:r.livery,voiceSeed:r.voiceSeed,voiceId:r.voiceId});
     const fitted=primary(lead);
     if(Number.isInteger(r.portraitIndex))lead.portraitIndex=r.portraitIndex;
     if(!restoring){
@@ -179,6 +179,8 @@ export function spawnRival(s,position,mission,restoring=false) {
     r.gun.rarity=fitted.item.rarity;
     lead.combatFit.guns[fitted.index]=fitted.item.id;
     lead.combatFit.weaponDefinitions[lead.combatFit.gunIndices.indexOf(fitted.index)]=weaponForOutfit(fitted.item.id);
+    r.voiceSeed??=lead.voiceSeed;
+    r.voiceId??=lead.voiceId??null;
     Object.assign(lead,{rival:true,noSurrender:true,recognizesPlayer:false,hostile:true,authorizedTarget:true,dark:false,bountyValue:500*r.meetings});
     const wingmen=[];
     if(snapshot){

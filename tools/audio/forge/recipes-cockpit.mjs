@@ -141,6 +141,14 @@ export default {
             return sequence(0.3, [[note, 0, 1], [note, 0.155, 1]])[0];
         },
     },
+    'speech-open': {
+        variants:1, peak:-16, group:'voice', mono:true, sampleRate:16000, bitrate:'24k',
+        make:(_,rng)=>d.mul(d.bandpass(d.noise(.07,rng),1700,1.3),d.perc(.07,.003,.014)),
+    },
+    'speech-close': {
+        variants:1, peak:-17, group:'voice', mono:true, sampleRate:16000, bitrate:'24k',
+        make:(_,rng)=>d.mul(d.bandpass(d.noise(.095,rng),1180,1.5),d.perc(.095,.004,.023)),
+    },
     'comms-open': {
         variants: 2, peak: -12, group: 'flight',
         make: (v, R) => blend([d.mul(d.bandpass(d.noise(0.09, R), 1900 + v * 300, 2), d.curve(0.09, (t) => Math.min(1, t / 0.002) * (t < 0.07 ? 1 : 0.15))), 1], [d.mul(d.osc(0.035, d.line(0.035, [[0, 1200], [0.035, 1900]])), d.perc(0.035, 0.002, 0.02)), 0.6]),

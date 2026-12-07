@@ -624,7 +624,7 @@ const radarWarpFraction = (fraction, combat, scan, scanDisplay = 0.7, combatDisp
     return scanDisplay + (fraction - scan) * ((1 - scanDisplay) / (1 - scan));
 };
 
-const GAME_VERSION = '0.8.2rn';
+const GAME_VERSION = '0.8.2ro';
 const shipRoleLabel = role => ({allrounder:'All-rounder',industrial:'Industrial freighter',interceptor:'Interceptor',fighter:'Fighter',bomber:'Bomber',transport:'Transport'}[role] ?? role);
 // Local art review flags. `dev-dock` opens any concourse directly and
 // `dev-ship` selects the initial hull, so visual checks do not require a
@@ -2126,6 +2126,7 @@ export class GameUI {
                 this.hideMap();
                 break;
             case 'open-chat':
+                if(this.commsMessage?.voice)this.voice?.stop(this.commsMessage.voice);
                 this.openChatLog();
                 break;
             case 'patrol-reply':
@@ -2151,7 +2152,7 @@ export class GameUI {
                 this.closeAdventure();
                 break;
             case 'adventure-history':
-                if (this.adventure) { this.adventure.history = !this.adventure.history; this.renderAdventure(); }
+                if (this.adventure) { if(this.adventure.voice)this.voice?.stop(this.adventure.voice);this.adventure.history = !this.adventure.history; this.renderAdventure(); }
                 break;
             case 'dismiss-story':
                 this.dismissStory();
@@ -2409,6 +2410,9 @@ export class GameUI {
         this.concourseModelReady=new Promise(resolve=>{this.concourseModelResolved=resolve;});
         this.save = save;
         this.dockLocation = locationId;
+        if(this.voice?.available())this.voice.station(this.barPeople(locationId).map(p=>({
+            person:p.id,scene:tutorialConversation(save,p.id,locationId),
+        })));
         // Promote a decoded approach bundle before inserting the first dock
         // image. Direct/debug arrivals start the same warmup as a fallback.
         void this.activateLocationAssets(locationId, save?.player?.shipId);
@@ -3356,6 +3360,7 @@ export class GameUI {
         const choices = node.choices ?? [{label:this.adventureLabel('Weiter','Continue'),next:node.next ?? '@end'}];
         const choice = choices[index];
         if (!choice) return;
+        if(state.voice)this.voice?.stop(state.voice);
         if (node.choices) {
             state.transcript.push({speaker:this.adventureLabel('Du','You'),text:dialogueText(choice.label,getLanguage())});
             if (choice.next) state.asked.add(choice.next);
@@ -3411,6 +3416,7 @@ export class GameUI {
     closeAdventure(refresh = true, completed = false) {
         const state = this.adventure;
         if (!state) return;
+        if(state.voice)this.voice?.stop(state.voice);
         if (state.conversationId)
             this.actions?.finishTutorialBriefing?.(state.conversationId, completed);
         this.adventureHistory ??= [];
@@ -3440,6 +3446,12 @@ export class GameUI {
         const text = dialogueText(node.text,getLanguage());
         const identity = state.nodeId ?? node;
         if (state.lastRendered !== identity && !state.history) {
+            const scene=state.script && Object.keys(ADVENTURE_DIALOGUES).find(key=>ADVENTURE_DIALOGUES[key]===state.script);
+            const speaker=state.person.id==='exploration-signal' ? state.person.name : state.person.id || state.person.name;
+            const source=scene && state.script.nodes[state.nodeId];
+            const actor=({'rin-vek':'rin','mara-vek':'mara'})[speaker]??speaker;
+            const id=scene ? [actor,'adventuredialogues',scene,'nodes',state.nodeId,...(state.noPrologue&&source?.noPrologue?.text?['noprologue']:[]),'text'].join('.') : undefined;
+            state.voice=this.voice?.play(speaker,text,{id,radio:Boolean(state.space),story:true});
             state.transcript.push({speaker:state.person.name,text});
             state.lastRendered = identity;
         }
@@ -6128,6 +6140,7 @@ export class GameUI {
         return portraits[index];
     }
     renderCommsMessage(bar,callsign,line,story=false,faction,portraitIndex,portraitIdentity=callsign) {
+        if(this.commsMessage?.voice)this.voice?.stop(this.commsMessage.voice);
         this.commsMessage={callsign,line,story,pinned:false};
         delete bar.dataset.page;
         window.clearTimeout(this.commsPageTimer);
@@ -6139,6 +6152,25 @@ export class GameUI {
         if(source){const img=document.createElement('img');img.className='comms-portrait';img.draggable=false;img.src=source;img.alt=callsign;img.addEventListener('error',()=>{img.remove();bar.classList.remove('has-portrait');this.scheduleCommsFit();},{once:true});bar.append(img);}
         const text=document.createElement('span');text.className='talker-text';text.textContent=`${commsSenderLabel(callsign)}: ${line}`;bar.append(text);
         this.scheduleCommsFit();
+    }
+    speakTransmission(name,story,speaker) {
+        const message=this.commsMessage;
+        if(this.tutorialHint?.text===message.line)return;
+        const ticket=this.voice?.play(speaker??name,message.line,{radio:true,story});
+        if(!ticket)return;
+        message.voice=ticket;
+        message.ended=ticket.done.then(played=>{
+            if(played)message.voiceHoldUntil=performance.now()+400;
+        });
+    }
+    afterCommsVoice(message,action) {
+        const finish=()=>{
+            if(this.commsMessage!==message)return;
+            const ms=(message.voiceHoldUntil??0)-performance.now();
+            if(ms>0)window.setTimeout(()=>{if(this.commsMessage===message)action();},ms);
+            else action();
+        };
+        if(message.ended)void message.ended.then(finish);else finish();
     }
     scheduleCommsFit() {
         if (this.commsFitFrame) cancelAnimationFrame(this.commsFitFrame);
@@ -6179,14 +6211,21 @@ export class GameUI {
             }else{pages.push(prefix+words.slice(start,best).join(' '));start=best;}
         }
         if(!pages.length)pages.push(prefix);
+        const revision=message.layout=(message.layout??0)+1;
+        window.clearTimeout(this.commsBarTimer);
+        const started=performance.now();
         let index=0;
-        const show=()=>{if(this.commsMessage!==message||!bar.classList.contains('active'))return;
+        const show=()=>{if(this.commsMessage!==message||message.layout!==revision||!bar.classList.contains('active'))return;
             text.textContent=pages[index];bar.dataset.page=`${index+1}/${pages.length}`;
-            if(++index<pages.length)this.commsPageTimer=window.setTimeout(show,Math.max(4000,text.textContent.length*65));};
+            const dwell=Math.max(4000,text.textContent.length*65);
+            if(++index<pages.length)this.commsPageTimer=window.setTimeout(()=>this.afterCommsVoice(message,show),dwell);
+            else if(!message.pinned){
+                const remaining=(message.duration??6000)-(performance.now()-started);
+                this.commsBarTimer=window.setTimeout(()=>this.afterCommsVoice(message,()=>{
+                    if(message.layout===revision)this.clearPilotLine();
+                }),Math.max(dwell,remaining));
+            }};
         show();
-        if(!message.pinned){window.clearTimeout(this.commsBarTimer);
-            const duration=pages.reduce((ms,page)=>ms+Math.max(4000,page.length*65),0);
-            this.commsBarTimer=window.setTimeout(()=>this.clearPilotLine(),Math.max(message.duration??6000,duration));}
     }
     storyDismissed = false;
     // story marks story-mission transmissions on the log entries; rendering
@@ -6215,8 +6254,10 @@ export class GameUI {
         const bar = this.el('#comms-bar');
         if (!bar)
             return;
+        if(chatter&&(this.voice?.current?.story||this.adventure))return;
         const color = relationColor(relation);
         this.renderCommsMessage(bar,callsign,line,story,faction,portraitIndex,portraitIdentity);
+        this.speakTransmission(portraitIdentity,story||!chatter,this.voice?.shipSpeaker?.(speakerId));
         this.commsMessage.portraitIdentity=portraitIdentity;this.commsMessage.speakerId=speakerId;
         this.commsMessage.duration=duration;
         // Direct mission transmissions keep the channel through the last page.
@@ -6228,16 +6269,18 @@ export class GameUI {
         bar.setAttribute('data-ui-command', 'open-chat');
         bar.setAttribute('aria-label', t('Open comms log'));
         window.clearTimeout(this.commsBarTimer);
-        this.commsBarTimer = window.setTimeout(() => this.clearPilotLine(), duration);
+        const message=this.commsMessage;
+        this.commsBarTimer = window.setTimeout(() => this.afterCommsVoice(message,()=>this.clearPilotLine()), duration);
     }
     setTutorialHint(speaker,text,key) {
         if(!text){const hadHint=Boolean(this.tutorialHint);this.tutorialHint=undefined;if(hadHint)this.clearPilotLine();return;}
-        if(this.tutorialHint?.key===key)return;
+        if(this.tutorialHint?.key===key||this.voice?.current?.story&&this.commsMessage?.voice===this.voice.current)return;
         this.tutorialHint={speaker,text,key};
         this.showPilotLine(speaker,text,'ally',12000,true);
     }
     clearPilotLine() {
         this.updateSpeakerBracket();
+        if(this.commsMessage?.voice)this.voice?.stop(this.commsMessage.voice);
         this.commsMessage=undefined; window.clearTimeout(this.commsPageTimer);
         const bar = this.el('#comms-bar');
         if (bar) {
@@ -6284,12 +6327,14 @@ export class GameUI {
         bar.setAttribute('data-ui-command', 'dismiss-story');
         bar.setAttribute('aria-label', t('CONTINUE'));
         this.renderCommsMessage(bar,name,text,true,faction,portraitIndex,name);
+        this.speakTransmission(name,true);
         this.commsMessage.pinned=true;
         window.clearTimeout(this.commsBarTimer);
         this.storyDismissed = false;
     }
     dismissStory() {
         this.updateSpeakerBracket();
+        if(this.commsMessage?.voice)this.voice?.stop(this.commsMessage.voice);
         this.commsMessage=undefined; window.clearTimeout(this.commsPageTimer);
         const bar = this.el('#comms-bar');
         if (bar) {
@@ -6786,7 +6831,7 @@ export class GameUI {
         return `
         <div class="settings-content">
         <div class="settings-pane" id="settings-flight-pane" data-settings-pane="flight" role="tabpanel" aria-labelledby="settings-flight-tab" ${selected==='flight'?'':'hidden'}><div class="pause-grid"><section><label><span>${t('Flight assist')}</span><input type="checkbox" data-setting="flightAssist" ${settings.flightAssist ? 'checked' : ''}></label><label><span>${t('Aim assistance')}</span><input type="checkbox" data-setting="aimAssist" ${settings.aimAssist ? 'checked' : ''}></label><label><span>${t('Easy mode · 50% damage taken')}</span><input type="checkbox" data-setting="easyMode" ${settings.easyMode ? 'checked' : ''}></label></section></div></div>
-        <div class="settings-pane" id="settings-audio-pane" data-settings-pane="audio" role="tabpanel" aria-labelledby="settings-audio-tab" ${selected==='audio'?'':'hidden'}><div class="pause-grid"><section><label><span>${t('Music')}</span><input type="range" min="0" max="1" step="0.05" value="${settings.music}" data-setting="music"></label><label><span>${t('Effects')}</span><input type="range" min="0" max="1" step="0.05" value="${settings.effects}" data-setting="effects"></label></section></div></div>
+        <div class="settings-pane" id="settings-audio-pane" data-settings-pane="audio" role="tabpanel" aria-labelledby="settings-audio-tab" ${selected==='audio'?'':'hidden'}><div class="pause-grid"><section><label><span>${t('Music')}</span><input type="range" min="0" max="1" step="0.05" value="${settings.music}" data-setting="music"></label><label><span>${t('Effects')}</span><input type="range" min="0" max="1" step="0.05" value="${settings.effects}" data-setting="effects"></label><label><span>${t('Voices')}</span><input type="range" min="0" max="1" step="0.05" value="${settings.voices ?? 1}" data-setting="voices"></label></section></div></div>
         <div class="settings-pane" id="settings-display-pane" data-settings-pane="display" role="tabpanel" aria-labelledby="settings-display-tab" ${selected==='display'?'':'hidden'}><div class="pause-grid"><section><label><span>${t('Power use')}</span><select data-setting="powerMode"><option value="auto" ${!settings.powerMode || settings.powerMode === 'auto' ? 'selected' : ''}>${t('Automatic')}</option><option value="battery" ${settings.powerMode === 'battery' ? 'selected' : ''}>${t('Battery saving · 30 FPS')}</option><option value="performance" ${settings.powerMode === 'performance' ? 'selected' : ''}>${t('Smoother motion · 60 FPS')}</option></select></label><label><span>${t('Reduced damage effects')}</span><input type="checkbox" data-setting="reducedDamageEffects" ${settings.reducedDamageEffects ? 'checked' : ''}></label><label data-fullscreen-control><span>${t('Fullscreen')}</span><button type="button" class="fullscreen-switch" data-ui-command="toggle-fullscreen" role="switch" aria-label="${t('Toggle fullscreen')}" aria-checked="false">⛶</button></label><label data-fullscreen-auto><span>${t('Full screen on start')}</span><input type="checkbox" data-setting="fullscreenOnStart" ${settings.fullscreenOnStart ? 'checked' : ''}></label></section><section><label><span>${t('Language')}</span><select data-setting="language"><option value="de" ${settings.language !== 'en' ? 'selected' : ''}>Deutsch</option><option value="en" ${settings.language === 'en' ? 'selected' : ''}>English</option></select></label><div class="career-file-keys">${careerFileKeys()}</div></section></div></div>
         <div class="settings-pane" id="settings-controls-pane" data-settings-pane="controls" role="tabpanel" aria-labelledby="settings-controls-tab" ${selected==='controls'?'':'hidden'}><div class="pause-grid"><section><label><span>${t('Haptics')}</span><input type="checkbox" data-setting="vibration" ${settings.vibration ? 'checked' : ''}></label><label><span>${t('Touch scale')}</span><input type="range" min="0.8" max="1.3" step="0.05" value="${settings.touchScale}" data-setting="touchScale"></label><label><span>${t('Invert pitch')}</span><input type="checkbox" data-setting="tiltInvertPitch" ${settings.tiltInvertPitch ? 'checked' : ''}></label><label><span>${t('Invert yaw')}</span><input type="checkbox" data-setting="tiltInvertYaw" ${settings.tiltInvertYaw ? 'checked' : ''}></label><p class="settings-help">${t('Inversion applies to the joystick, keyboard and controller.')}</p></section><section class="controller-settings"><h3>${t('Controller')}</h3><p class="settings-help" data-controller-status aria-live="polite">${t('Connect a controller and press a button.')}</p><button type="button" data-ui-command="test-vibration">${t('Test vibration')}</button><p class="settings-help" data-vibration-status aria-live="polite"></p><label><span>${t('Stick deadzone')}</span><input type="range" min="0.05" max="0.35" step="0.01" value="${settings.controllerDeadzone ?? 0.13}" data-setting="controllerDeadzone"></label><label><span>${t('Stick sensitivity')}</span><input type="range" min="0.5" max="1.8" step="0.05" value="${settings.controllerSensitivity ?? 1}" data-setting="controllerSensitivity"></label><p class="settings-help">${t('Menus: left stick navigate · {confirm} confirm · {back} back · {next} next control · right stick scroll.',{confirm:this.controllerButtonLabel((settings.controllerBindings??defaultControllerBindings()).menus.confirm),back:this.controllerButtonLabel((settings.controllerBindings??defaultControllerBindings()).menus.back),next:this.controllerButtonLabel((settings.controllerBindings??defaultControllerBindings()).menus.nextControl)})}</p></section></div><details class="ui-details controller-binding-editor"><summary>${t('Button assignments')}</summary><div data-controller-bindings>${this.controllerBindingMarkup(settings)}</div></details><section class="controls-reference"><details class="ui-details"><summary>${t('KEYBOARD / CONTROLLER')}</summary>${this.keyboardReference()}<p>${t('Controller: left stick steer · right stick roll / throttle. See Button assignments for your current buttons.')}</p></details></section></div>
         </div>`;

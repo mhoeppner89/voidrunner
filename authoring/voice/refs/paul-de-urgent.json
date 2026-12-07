@@ -1,0 +1,30 @@
+{
+  "speaker": "paul",
+  "register": "urgent",
+  "language": "de",
+  "text": "Hüllenbruch. Ich bin ausgefallen. Ich starte wieder, wenn der Kampf vorbei ist. Zieh ihr Feuer auf dich. Ich greife von der Seite an. Mayday! Zwei Balor hinter mir beim Kreuzer. Ich könnte Hilfe gebrauchen!",
+  "inputHash": "c60098c209557df3c6977a720745ad6788dee6739d6f8e3ba19abbb8bb48ad88",
+  "sha256": "6b300a7fc0bd7f4e91e89ff6528e8018aee90365f2aa81e961731ba08a752f76",
+  "duration": 12.277551,
+  "similarity": 0.8481,
+  "parts": [
+    {
+      "cue": "paul.campaignwing.powerdownessentialcompanion.showpilotline.0",
+      "take": 2,
+      "similarity": 0.833,
+      "transcript": "Höhlenbruch. Ich bin ausgefallen. Ich starte wieder, wenn der Kampf vorbei ist."
+    },
+    {
+      "cue": "paul.game.tactical_lines.flank.1",
+      "take": 2,
+      "similarity": 0.7688,
+      "transcript": "Zieh ihr Feuer auf dich. Ich greife von der Seite an."
+    },
+    {
+      "cue": "paul.tutorialruntime.applytutorialtransition.showpilotline.2",
+      "take": 2,
+      "similarity": 0.7049,
+      "transcript": "Mayday! Zwei Baller hinter mir beim Kreuzer! Ich könnte Hilfe gebrauchen!"
+    }
+  ]
+}

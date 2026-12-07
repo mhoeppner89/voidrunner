@@ -1,0 +1,11 @@
+{
+  "speaker": "paul",
+  "register": "urgent",
+  "language": "en",
+  "take": "take-2.mp3",
+  "text": "Damn! Five pirates; we do not stand a chance. Time to disappear.",
+  "duration": 5.381188,
+  "sha256": "d3dc0850fb37ad1b8a8d87cb36143ff9e0b46780f7b6200fed05afa97dc72b08",
+  "chosenCandidate": "urgent-take-2.mp3",
+  "similarityToCalm": 0.7939
+}

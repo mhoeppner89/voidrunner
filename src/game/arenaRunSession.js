@@ -161,7 +161,7 @@ export const ArenaRunMethods={
  },
  spawnRunWingman(wingman,index){
   const point=this.wingmanPosition(index);
-  const ship=this.spawnShip('patrol',point.toArray(),undefined,wingman.name,{tier:'veteran',temperament:'steady'},{faction:wingFactionFor(this.save.arenaRun)});
+  const ship=this.spawnShip('patrol',point.toArray(),undefined,wingman.name,{tier:'veteran',temperament:'steady'},{faction:wingFactionFor(this.save.arenaRun),voiceGroup:'stock-wing'});
   // spawnShip keys the hull off the role; a hired veteran may fly any hull in
   // the pool, so patch the render variant (GLB/voxel key) and the fitting hull
   // id (hardpoint, turret-layout and mount-anchor key) before its real loadout
