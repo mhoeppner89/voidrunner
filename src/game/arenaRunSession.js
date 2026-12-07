@@ -5,7 +5,7 @@ import {RUN_WAVES,DECISION_WAVES,runEnemyFit,writeArenaRun,recordArenaRun,recove
 // One wing doctrine for the whole game: the range gates, the pilot's-mark
 // preference, self-defence and hysteresis all live in wingOrders.js, so the
 // arena wing and the campaign companion can differ only in how they fly.
-import {normalizeWingOrder,nextWingOrder,WING_ORDERS,WING_ORDER_LABEL,WING_ORDER_GATE,wingOrderTarget,nearestWingThreat,wingOrderPilotDistance} from './wingOrders.js';
+import {normalizeWingOrder,nextWingOrder,WING_ORDERS,acknowledgeWing,WING_ORDER_GATE,wingOrderTarget,nearestWingThreat,wingOrderPilotDistance} from './wingOrders.js';
 import {MAX_RUN_WINGMEN} from './shipPool.js';
 import {createEnemyLoadout} from './enemyLoadouts.js';
 import {getEffectiveShipStats} from './shipStats.js';
@@ -153,11 +153,11 @@ export const ArenaRunMethods={
   const r=this.save.arenaRun;if(!Array.isArray(r.wingmen))return;
   r.wingmen.filter(wingman=>wingman.alive!==false).forEach((wingman,index)=>this.spawnRunWingman(wingman,index));
  },
- wingmanPosition(index,out=new THREE.Vector3()){
+ wingmanPosition(index,out=new THREE.Vector3(),spacing=1){
   const offset=WINGMAN_OFFSETS[Math.min(index,WINGMAN_OFFSETS.length-1)];
   return out.set(offset[0]*WINGMAN_OFFSET_SCALE,offset[1]*WINGMAN_OFFSET_SCALE,offset[2]*WINGMAN_OFFSET_SCALE)
-   .applyQuaternion(new THREE.Quaternion().fromArray(this.save.player.rotation))
-   .add(new THREE.Vector3().fromArray(this.save.player.position));
+   .multiplyScalar(spacing).applyQuaternion((this.wingSlotRotation??=new THREE.Quaternion()).fromArray(this.save.player.rotation))
+   .add((this.wingSlotOrigin??=new THREE.Vector3()).fromArray(this.save.player.position));
  },
  spawnRunWingman(wingman,index){
   const point=this.wingmanPosition(index);
@@ -311,7 +311,7 @@ export const ArenaRunMethods={
   // Nothing legal to engage: hold station on the wing slot with every weapon
   // held. An empty lock is what keeps the AI on the travel leg instead of in a
   // fight it was told to stay out of.
-  if(!target)ship.destination=this.wingmanPosition(index,this.tmpWingSlot??=new THREE.Vector3()).toArray();
+  if(!target)ship.destination=this.wingmanPosition(index,this.tmpWingSlot??=new THREE.Vector3(),order==='defensive' ? .5 : 1).toArray(ship.destination);
  },
  // Cycle (no order) or set a named order, for one wingman (wing = its crew
  // index) or the whole wing (wing undefined). Each wingman keeps its own order
@@ -336,7 +336,7 @@ export const ArenaRunMethods={
    // fight it had no business keeping.
    if(next!==current)for(const ship of this.ships)if(ship.arenaRunWingmanId===entry.id)ship.wingmanTargetId=undefined;
    entry.order=next;
-   this.ui.pushEvent(t('{name} to {order}',{name:entry.name,order:t(WING_ORDER_LABEL[next])}),'info',3200, t('WING ORDER'));
+   if(next!==current && entry===targets[0])acknowledgeWing(this,this.ships.find(ship=>ship.arenaRunWingmanId===entry.id),next,entry.name);
   }
   this.syncWingmanOrders();
   writeArenaRun(this.save);return true;

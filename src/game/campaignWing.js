@@ -4,7 +4,7 @@
 // range gates and the target doctrine are shared (see wingOrders.js); this
 // module is only the story side of it: who is on the wing, how a story
 // companion flies an order, and where the order is remembered.
-import {normalizeWingOrder,nextWingOrder,WING_ORDERS,WING_ORDER_LABEL,WING_ORDER_GATE,wingOrderTarget,wingOrderPilotDistance,nearestWingThreat} from './wingOrders.js';
+import {normalizeWingOrder,nextWingOrder,WING_ORDERS,acknowledgeWing,WING_ORDER_GATE,wingOrderTarget,wingOrderPilotDistance,nearestWingThreat} from './wingOrders.js';
 import {getTutorialQuest,isTutorialActive} from './tutorialCampaign.js';
 import {setFlag} from './quests.js';
 import {t} from './i18n.js';
@@ -27,7 +27,7 @@ export const CAMPAIGN_BREAK_CLEARANCE=260;
 export const CAMPAIGN_FIGHT_CLEARANCE=WING_ORDER_GATE.aggressive.release;
 // The prologue's opponents: ordinary hostiles, plus the scripted raider, which
 // is spawned as story traffic rather than rolled from the faction tables.
-const campaignOpponent=entry=>entry.hostile===true||entry.tutorialEnemy===true;
+const campaignTargets={isOpponent:entry=>entry.hostile===true || entry.tutorialEnemy===true};
 
 // Learned once, and remembered for the rest of the career: a save that reached
 // the combat step, skipped the prologue, or finished it has the mechanic.
@@ -76,7 +76,7 @@ export const CampaignWingMethods={
         // aggressive order started.
         if(next!==current)for(const ship of this.ships??[])if(ship.tutorialCompanion){ship.wingTargetId=undefined;ship.wingOrder=undefined;}
         this.save.wingOrder=next;
-        this.ui.pushEvent(t('Rin Vek to {order}',{order:t(WING_ORDER_LABEL[next])}),'info',3200, t('WING ORDER'));
+        if(next!==current)acknowledgeWing(this,this.campaignWingCompanion(),next);
         this.publishCampaignWing();
         return true;
     },
@@ -87,7 +87,7 @@ export const CampaignWingMethods={
     // The companion's per-frame decision, consumed by updateTutorialCompanion.
     applyCampaignWingOrder(ship){
         const order=normalizeWingOrder(this.save.wingOrder);
-        const target=WING_ORDER_GATE[order]?wingOrderTarget(this,ship,order,ship.wingTargetId,{isOpponent:campaignOpponent}):undefined;
+        const target=WING_ORDER_GATE[order]?wingOrderTarget(this,ship,order,ship.wingTargetId,campaignTargets):undefined;
         ship.wingOrder=order;
         ship.wingTargetId=target?.id;
         ship.targetId=target?.id;
@@ -119,7 +119,7 @@ export const CampaignWingMethods={
     campaignOpponentsInFight(range=CAMPAIGN_FIGHT_CLEARANCE){
         const pilot=this.save?.player?.position;
         if(!pilot)return [];
-        return (this.ships??[]).filter(ship=>ship.hull>0&&campaignOpponent(ship)&&wingOrderPilotDistance(ship,pilot)<=range);
+        return (this.ships??[]).filter(ship=>ship.hull>0&&campaignTargets.isOpponent(ship)&&wingOrderPilotDistance(ship,pilot)<=range);
     },
     powerDownEssentialCompanion(ship){
         if(!ship||ship.poweredDown)return false;

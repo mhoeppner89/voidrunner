@@ -375,6 +375,7 @@ function deployFighter(session, battle, bay, spec) {
         fighter.shield=Math.min(fighter.maxShield,parked.shield);
         fighter.crippled=parked.crippled;
         fighter.driveWear=parked.driveWear;
+        fighter.gunWear=parked.gunWear;fighter.gunsDamaged=parked.gunsDamaged;
         bay.parked=undefined;
     }
     fighter.launchOwner=carrier.id;
@@ -411,7 +412,7 @@ function startFighterRail(carrier, bay, fighter, length, returning = false) {
 }
 function dockWingFighter(fighter,bay,now) {
     bay.parked={name:fighter.name,pilot:fighter.pilot,hull:fighter.hull,shield:fighter.shield,
-        driveWear:fighter.driveWear,crippled:fighter.crippled,combatFit:fighter.combatFit,
+        gunWear:fighter.gunWear,gunsDamaged:fighter.gunsDamaged,driveWear:fighter.driveWear,crippled:fighter.crippled,combatFit:fighter.combatFit,
         equipmentRecords:fighter.equipmentRecords,lootKey:fighter.lootKey};
     bay.fighter=bay.fighterId=undefined;
     bay.nextAt=now;

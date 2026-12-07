@@ -13,6 +13,7 @@ const seeds=(process.env.SEEDS??'175,718,941').split(',').map(Number);
 const levels=process.env.LEVELS?.split(',').map(Number)??Array.from({length:25},(_,i)=>i+1);
 const seconds=Number(process.env.SECONDS??360);
 // Match arena-combat's engage panel. LETHAL=1 also measures survival with ordinary damage.
+const wingOrder=process.env.WING_ORDER??'aggressive';
 const lethal=process.env.LETHAL==='1';
 const out=process.env.OUT??'output/arena-progression/new.json';
 await mkdir(dirname(out),{recursive:true});
@@ -63,7 +64,7 @@ try {
    initialTerrain??=terrain;
    if(terrain!==initialTerrain)throw Error('Moving field geometry carried over to level '+level);
 
-   const row=await sample.evaluate(async(s,{level,seed,seconds,lethal})=>{
+   const row=await sample.evaluate(async(s,{level,seed,seconds,lethal,wingOrder})=>{
     const {RUN_WAVES}=await import('/src/game/arenaRun.js');
     const {seededRandom}=await import('/src/game/random.js');
     const {createOutfittingState}=await import('/src/game/outfitting.js');
@@ -72,7 +73,7 @@ try {
     const p=s.save.player,run=s.save.arenaRun;
     const wave=level-1,tier=level<=4?1:level<=16?2:3;
     const wingHull=level<=12?'scrapper':level<=20?'talon':'blade';
-    const wingmen=Array.from({length:level<9?0:level===25?2:1},(_,i)=>({id:'wing-'+i,name:'Wing '+(i+1),hullId:wingHull,fit:wingmanFitFor(wingHull),order:'aggressive',alive:true}));
+    const wingmen=Array.from({length:level<9?0:level===25?2:1},(_,i)=>({id:'wing-'+i,name:'Wing '+(i+1),hullId:wingHull,fit:wingmanFitFor(wingHull),order:wingOrder,alive:true}));
     Object.assign(run,{wave,hullChosen:true,rewardChosen:true,openingPicks:2,decisions:{[wave]:true},wingmen});
     p.shipId=['wayfarer','talon','blade'][tier-1];p.ownedShips=[p.shipId];p.outfitting=createOutfittingState(p.ownedShips);
     const fit=p.outfitting.loadouts[p.shipId];fit.guns.fill(['pulse-cannon','pulse-cannon-t2','pulse-cannon-t3'][tier-1]);
@@ -121,11 +122,11 @@ try {
      const mine=s.crucible;
      const drills=RUN_WAVES[wave].site==='crucible' && mine?.stats
       ? {drills:{...mine.stats,events:[...mine.events]}} : {};
-     return {...drills,weather,level,seed,panel:lethal?'flight':'endurance',site:RUN_WAVES[wave].site,player:p.shipId,wingmen:wingmen.map(w=>w.hullId),seconds:+Math.max(0,ticks/60-3).toFixed(2),damage:+run.damage.toFixed(1),peak,
+     return {...drills,weather,wingOrder,level,seed,panel:lethal?'flight':'endurance',site:RUN_WAVES[wave].site,player:p.shipId,wingmen:wingmen.map(w=>w.hullId),seconds:+Math.max(0,ticks/60-3).toFixed(2),damage:+run.damage.toFixed(1),peak,
       ...(s.minefield?{mines:s.minefield.stats}:{}),
       outcome:p.hull<=0||run.phase==='lost'?'pilot lost':run.phase==='combat'?'timeout':objective??'clear',objective,cutoff:seconds};
     }finally{Math.random=originalRandom;}
-   },{level,seed,seconds,lethal});
+   },{level,seed,seconds,lethal,wingOrder});
    await sample.dispose();
    rows.push(row);await writeFile(out,JSON.stringify(rows,null,2)+'\n');console.log(JSON.stringify(row));
   }

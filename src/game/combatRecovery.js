@@ -11,6 +11,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // decision uses the visible hull and observed motion, not hidden upgrades.
 export function planShieldRecovery(session,ship,plan,target,now,distance){
  const r=plan.recovery??={active:false,readyAt:0,direction:new THREE.Vector3(),entry:new THREE.Vector3(),side:new THREE.Vector3(),up:new THREE.Vector3(),threat:new THREE.Vector3(),cover:new THREE.Vector3(),candidate:new THREE.Vector3(),end:new THREE.Vector3(),away:new THREE.Vector3(),tangent:new THREE.Vector3(),targetPosition:new THREE.Vector3(),targetVelocity:new THREE.Vector3()};
+ if(ship.wingOrder==='drawfire'){r.active=false;return r;}
  const stats=ship.combatFit.stats,novice=ship.pilot?.tier==='novice',ace=ship.pilot?.tier==='ace';
  const timid=ship.pilot?.temperament==='timid',aggressive=ship.pilot?.temperament==='aggressive';
  if(r.targetId!==ship.targetId){r.active=false;r.targetId=ship.targetId;r.attempts=0;}

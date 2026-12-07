@@ -21,7 +21,7 @@ export function createLootVisualResources(){
     const beam=beamGeometry();
     const qualities=new Map(QUALITIES.map((rarity,rank)=>[rarity,{
         frame:new THREE.LineBasicMaterial({color:EQUIPMENT_RARITIES[rarity].color,toneMapped:false}),
-        beam:rank>=BEAM_FROM?new THREE.MeshBasicMaterial({color:EQUIPMENT_RARITIES[rarity].color,vertexColors:true,transparent:true,opacity:rank>=QUALITIES.indexOf('epic')?.55:.38,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}):undefined,
+        beam:new THREE.MeshBasicMaterial({color:EQUIPMENT_RARITIES[rarity].color,vertexColors:true,transparent:true,opacity:rank>=QUALITIES.indexOf('epic')?.55:.38,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}),
     }]));
     const materials=[...qualities.values()].flatMap(q=>q.beam?[q.frame,q.beam]:[q.frame]);
     for(const resource of [box,edges,hull,beam,...materials])resource.userData.shared=true;
@@ -32,7 +32,7 @@ export function setLootVisualRarity(root,resources,rarity){
     root.userData.lootFrame.material=quality.frame;
     root.userData.lootRarity=resources.qualities.has(rarity)?rarity:'common';
     let beam=root.userData.lootBeam;
-    if(quality.beam&&resources.beam){
+    if(resources.beam && (root.userData.lootNode?.prize || QUALITIES.indexOf(rarity)>=BEAM_FROM)){
         if(!beam){beam=new THREE.Mesh(resources.beam,quality.beam);beam.raycast=()=>{};beam.renderOrder=2;root.add(beam);root.userData.lootBeam=beam;}
         beam.material=quality.beam;beam.visible=true;
     }else if(beam)beam.visible=false;

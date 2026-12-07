@@ -24,6 +24,9 @@ test('loot appearance uses the best remaining rarity and treats cargo/invalid ra
   const beam=['rare','epic','named'].includes(rarity);
   assert.equal(root.children.length,beam?2:1);assert.equal(root.children[0].children.length,1);
   if(beam){assert.equal(root.userData.lootBeam.material.color.getHexString(),EQUIPMENT_RARITIES[rarity].color.slice(1));assert.equal(root.userData.lootBeam.material.depthWrite,false);}
+  const prize=createLootVisual({radius:3,position:[0,0,0],lootRarity:rarity,prize:true},res);
+  assert.ok(prize.userData.lootBeam.visible);
+  assert.equal(prize.userData.lootBeam.material.color.getHexString(),EQUIPMENT_RARITIES[rarity].color.slice(1));
   setLootVisualRarity(root,res,'common');assert.equal(root.userData.lootBeam?.visible??false,false,'a downgraded crate drops its beam');
   assert.ok(root.userData.lootFrame.material.depthTest,'world occlusion stays enabled');
  }

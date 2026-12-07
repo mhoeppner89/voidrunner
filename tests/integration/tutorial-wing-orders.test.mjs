@@ -36,7 +36,7 @@ function fixture(step='defeat-raider'){
     session.ai=[];session.updateAttackAI=(ship,position,velocity)=>session.ai.push({ship,position:[position.x,position.y,position.z],velocity:[velocity.x,velocity.y,velocity.z]});
     const wing=session.ensureTutorialCompanion(true);
     const putEnemy=(distance,extra={})=>{
-        const enemy={id:'raider',name:'Ash Moth',hull:58,shield:0,hostile:true,velocity:[0,0,0],targetId:'player',spawnTime:save.world.time,
+        const enemy={id:'raider-'+session.ships.length,name:'Ash Moth',hull:58,shield:0,hostile:true,velocity:[0,0,0],targetId:'player',spawnTime:save.world.time,
             position:[save.player.position[0],save.player.position[1],save.player.position[2]-distance],...extra};
         session.ships.push(enemy);
         return enemy;
@@ -77,7 +77,7 @@ test('the prologue teaches wing orders at the fight, exactly once',()=>{
 });
 
 test('a companion flies the same range gates as an arena veteran',()=>{
-    const {save,session,wing,putEnemy}=fixture();
+    const {save,session,wing,putEnemy,lines}=fixture();
     assert.ok(wing?.tutorialCompanion,'the Second Light is on the wing');
     const pilot=save.player;
     const place=(enemy,distance)=>enemy.position=[pilot.position[0],pilot.position[1],pilot.position[2]-distance];
@@ -115,6 +115,11 @@ test('a companion flies the same range gates as an arena veteran',()=>{
     assert.equal(session.setCampaignWingOrder('defensive'),true);
     assert.equal(state().target,undefined,'defensive drops the 800 km mark it inherited');
     assert.equal(WING_ORDER_GATE.defensive.acquire,600);
+    session.wingOrderCommand();
+    assert.equal(save.wingOrder,'drawfire');
+    assert.equal(state().target,other,'Rin takes the closest pursuer');
+    assert.equal(lines.at(-1)[0],wing.name);
+    assert.match(lines.at(-1)[1],/pull them off you|chase me/);
 });
 
 test('break off stations the companion clear of the fight with weapons held',()=>{
@@ -210,12 +215,12 @@ test('the campaign order saves with the career and reads in German',()=>{
     // the language of the moment.
     ui.setWingTactics([{index:0,order:'defensive',name:'Rin Vek',hull:36,maxHull:36,shield:220,maxShield:220}],1);
     const germanCard=rail.children[0];
-    assert.equal(germanCard['aria-label'],'Flügelbefehl · DEFENSIV · Y drücken oder tippen');
+    assert.equal(germanCard['aria-label'],'Flügelbefehl · DECK MICH · Y drücken oder tippen');
     ui.setWingTactics([],0);
     setLanguage('en');
 });
 
-test('the paused ship menu repeats all three orders and their gate',()=>{
+test('the paused ship menu repeats all four orders and their gate',()=>{
     // The wing cards hang off the HUD rail: the shared command, empty until a
     // wing is published, clear of the status monitors.
     const markup=GameUI.prototype.shellMarkup();

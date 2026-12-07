@@ -79,6 +79,13 @@
 - NPC gunnery misses on purpose, and close (`npcGunnery.js`): each projectile burst is on target with `onTarget` (0.6, equal for every tier so skill only shows in precision/tracking) or lined up `NEAR_MISS_RING` (1.5–2.5) target radii off the hull, walking around it during the burst. The offset scales with target size and distance; beams keep their slip model. Measure with `tools/playtest/probes/npc-aim.mjs` (weaving pilot, `MOVE=still` parked): hit / near miss / wide per tier. The user wants frequent, visible near misses, not sharper NPC aim.
 - Drive damage uses the same wear rules in career and Arena. A crippled fighter retains 50% of top speed and loses boost. Use round percentages for drive penalties. Arena opponents keep fighting until destroyed. Surrender, fleeing after surrender and boarding belong to career flight.
 
+## Career patrols, named pirates and wing orders
+
+- Use fixed flight time for faction and pilot memory. A friendly jurisdiction sends two fighters after 20 seconds of fighting, once per fight and at least 300 seconds apart. They jump home after 15 quiet seconds. An engaged warrant blocks backup. Hostile jurisdictions roll 10–40% on arrival and dispatch two hunters after 30–60 seconds. Use the existing encounter and docking-approach gates.
+- One surviving veteran or ace pirate can recur. Save the pilot and fitted gun in `world.rival`. Checkpoint an active return without incrementing meetings on reload. Roll on eligible jumps from the second onward, with 600 seconds between returns. A sector warrant shares the same ship, name and gun. Pay the purse and secure that gun once through the career wreck path.
+- Keep the four wing order IDs `aggressive`, `defensive`, `drawfire` and `breakoff`. A gun shot can draw up to two hostiles within 800 units. Mission comms retain their channel. Head and tail wear share the .65 cone and .18 hull threshold. Persist both with fighter snapshots. A damaged forward gun takes twice as long between shots.
+- `tests/browser/gameplay-depth.mjs` checks the cockpit and radio. `WING_ORDER=drawfire` selects that order in the Arena progression probe. Use matching levels and seeds for comparisons.
+
 ## Equipment progression (equipmentCatalog.js)
 
 - Forward guns and missile launchers have separate, category-specific sockets. There are no mount sizes. Use the gun or launcher index for its muzzle anchor, fire group or magazine. Move incompatible legacy gear to storage with its ammunition.

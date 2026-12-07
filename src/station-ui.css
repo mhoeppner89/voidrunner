@@ -1484,6 +1484,7 @@
 #arena-panel .run-crew { display: grid; gap: 8px; }
 #arena-panel .run-crew summary { cursor: pointer; font: 700 12px/1 var(--ui-text-font); letter-spacing: 0.16em; text-transform: uppercase; color: var(--sx-gold); }
 #arena-panel .run-orders { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+#arena-panel .run-orders > small { flex: 1 0 100%; color: var(--sx-text-2); }
 #arena-panel .run-orders > b { flex: 1 0 100%; font: 600 13px/1.2 var(--ui-text-font); color: var(--sx-text-2); }
 #arena-panel .run-orders-wing > b { display: flex; justify-content: space-between; gap: 8px; }
 #arena-panel .run-crew-hull { font: 600 12px/1.2 var(--ui-text-font); letter-spacing: 0.04em; color: var(--sx-text-2); opacity: 0.8; }

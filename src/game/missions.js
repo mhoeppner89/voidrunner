@@ -278,7 +278,17 @@ function wreckNodeForSave(save, id) {
     return node && {...node, remaining:remainingWreckCargo(save.world,node)};
 }
 const withAuthoredLocalOffer = (offers, locationId, save) => {
-    const ordinaryOffers = offers.filter((offer) => !offer.authored);
+    const ordinaryOffers = offers.filter((offer) => !offer.authored && !offer.rival);
+    const rival=save.world.rival;
+    if(rival?.meetings>=2 && SYSTEMS[LOCATIONS[locationId].systemId].sectorId===SYSTEMS[rival.lastSystem]?.sectorId
+        && !save.activeMissions.some(m=>m.rival || m.id===rival.originalWarrant)){
+        const zone=rival.zone, targetName=rival.callsign;
+        ordinaryOffers.push({id:'rival-'+locationId+'-'+targetName,kind:'bounty',rival:true,status:'offered',origin:locationId,
+            title:t('Warrant: {name}',{name:targetName}),issuer:bountyIssuers[0],targetZone:zone,targetName,
+            hullId:rival.hull,pilot:{tier:rival.tier,temperament:rival.temperament},danger:SYSTEMS[rival.lastSystem].security.danger,
+            reward:1000+1000*rival.meetings,deposit:0,deadline:null,guild:'bounty',guildRep:8,faction:LOCATIONS[locationId].faction,
+            briefing:t('{name} was sighted near {station}.',{name:targetName,station:LOCATIONS[zone].name})});
+    }
     if (!tutorialContentUnlocked(save))
         return ordinaryOffers;
     const activeIds = new Set(save.activeMissions.map((mission) => mission.id));
@@ -646,6 +656,9 @@ export const acceptMission = (save, locationId, missionId) => {
         return { ok: false, message: t('Contract is no longer available.') };
     if (!missionAvailableThroughGate(save, offered, locationId))
         return { ok: false, message: t('JUMP GATE CLOSED · REPAIRS IN PROGRESS') };
+    if(offered.rival && (!save.world.rival || offered.targetName!==save.world.rival.callsign || offered.targetZone!==save.world.rival.zone
+        || save.activeMissions.some(m=>m.rival || m.id===save.world.rival.originalWarrant)))
+        return {ok:false,message:t('Contract is no longer available.')};
     if (save.activeMissions.length >= 6)
         return { ok: false, message: t('Mission computer has reached its active-contract limit.') };
     if (save.player.credits < offered.deposit)
@@ -692,6 +705,7 @@ export const acceptMission = (save, locationId, missionId) => {
     recordSortieMission(save, 'accepted', offered.kind);
     if (offered.complication?.kind === 'fragile')
         offered.complication = { ...offered.complication, intact: true };
+    if(offered.rival)save.world.localContractOffersDirty=true;
     offered.status = 'active';
     offered.acceptedAt = save.world.time;
     save.activeMissions.push({ ...offered });

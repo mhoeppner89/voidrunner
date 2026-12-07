@@ -4,6 +4,7 @@ import { STATION_DOCKS } from './stationDocks.js';
 import {stationYaw,stationRotatePoint} from './stationOrientation.js';
 import { STATION_TEMPLATES, stationModelId } from './stationTemplates.js';
 
+export const STATION_LANDING_CLEARANCE_RANGE = 200;
 export const stationDockSpec = id => STATION_DOCKS[stationModelId(LOCATIONS[id])];
 const templateFor = id => STATION_TEMPLATES[stationModelId(LOCATIONS[id])];
 export function stationTrafficBerthCount(id) {

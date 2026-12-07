@@ -16,12 +16,42 @@ import { normalizeRaceRecord } from './racing.js';
 import { clamp } from './random.js';
 import { getEffectiveShipStats } from './shipStats.js';
 import { AMMO_CAPACITY, LEGACY_GUN_AMMO, WEAPON_ORDER, WEAPONS, LAUNCHERS, launcherIdForOutfit, mountedLauncherEntries, normalizeLauncherMagazines } from './weapons.js';
-import { HULL_HARDPOINTS, legacySharedGunCount, usesSharedWeaponMounts, sharedWeaponEntries, outfitSlotValues, canonicalOutfitId,collapseOutfittingToSingleShip, createOutfittingState, normalizeOutfitting, projectLegacyEquipment, projectLegacyWeaponId } from './outfitting.js';
+import { BASE_OUTFIT_ITEMS, HULL_HARDPOINTS, legacySharedGunCount, usesSharedWeaponMounts, sharedWeaponEntries, outfitSlotValues, canonicalOutfitId,collapseOutfittingToSingleShip, createOutfittingState, normalizeOutfitting, projectLegacyEquipment, projectLegacyWeaponId } from './outfitting.js';
 import { combinedHullIntegrity, normalizeEnergy } from './combatResources.js';
 import { normalizeQuestStates } from './quests.js';
 import { startTutorialCampaign, migrateTutorialCampaign, tutorialGateOpen } from './tutorialCampaign.js';
 import { normalizeDroneFleet } from './droneData.js';
 import { normalizeActiveSortie, normalizeSortieHistory } from './careerMetrics.js';
+const positive=value=>Number.isFinite(value)?Math.max(0,value):0;
+function normalizeMemoryArrival(raw){
+    return raw && ['hunters','rival'].includes(raw.kind) && hasSystem(raw.system) && Number.isFinite(raw.at)
+        ? {kind:raw.kind,system:raw.system,at:positive(raw.at)} : null;
+}
+export function normalizeRival(raw) {
+    if(!raw || typeof raw.callsign!=='string' || !raw.callsign.trim() || !Object.hasOwn(SHIPS,raw.hull)
+        || !['ace','veteran'].includes(raw.tier) || !['steady','timid','flamboyant','aggressive'].includes(raw.temperament)
+        || !hasSystem(raw.lastSystem) || LOCATIONS[raw.zone]?.systemId!==raw.lastSystem
+        || !['killed-player','fled','player-ran'].includes(raw.lastKind)
+        || BASE_OUTFIT_ITEMS[raw.gun?.baseId]?.category!=='gun')return null;
+    const g=raw.gun,a=raw.active;
+    const vector=(v,n)=>Array.isArray(v) && v.length===n && v.every(Number.isFinite) ? [...v] : undefined;
+    const active=a && hasSystem(a.system) && Array.isArray(a.position) && a.position.length===3 && a.position.every(Number.isFinite)
+        && positive(a.hull)>0 ? {system:a.system,position:[...a.position],hull:a.hull,shield:positive(a.shield),
+            velocity:vector(a.velocity,3),rotation:vector(a.rotation,4),escapeAt:Number.isFinite(a.escapeAt)?positive(a.escapeAt):undefined,
+            driveWear:positive(a.driveWear),gunWear:positive(a.gunWear),crippled:a.crippled===true,gunsDamaged:a.gunsDamaged===true,
+            gunTier:positive(a.gunTier) ? Math.min(3,Math.floor(a.gunTier)) : undefined,
+            playerHullDamage:positive(a.playerHullDamage),wingAlive:a.wingAlive===true,missionId:typeof a.missionId==='string'?a.missionId:undefined} : null;
+    return {callsign:raw.callsign.slice(0,100),hull:raw.hull,livery:typeof raw.livery==='string'?raw.livery:'original',
+        tier:raw.tier,temperament:raw.temperament,portraitIndex:Number.isInteger(raw.portraitIndex)?Math.max(0,Math.min(5,raw.portraitIndex)):undefined,
+        lastKind:raw.lastKind,lastSystem:raw.lastSystem,zone:raw.zone,
+        originalWarrant:typeof raw.originalWarrant==='string'?raw.originalWarrant:null,active,drive:raw.drive===true,guns:raw.guns===true,
+        meetings:Math.max(1,Math.floor(positive(raw.meetings))),jumps:Math.floor(positive(raw.jumps)),
+        lastReturn:raw.lastReturn==null?null:positive(raw.lastReturn),
+        gun:{baseId:g.baseId,tier:Math.min(3,Math.max(1,Math.floor(positive(g.tier)))),
+            rarity:['common','uncommon','rare','epic','named'].includes(g.rarity)?g.rarity:'common',
+            affixes:Array.isArray(g.affixes)?g.affixes.filter(a=>typeof a==='string').slice(0,4):[],
+            rolls:Array.isArray(g.rolls)?g.rolls.map(n=>Math.min(1,positive(n))).slice(0,4):[]}};
+}
 export const DRONE_TEST_MODE = typeof location !== 'undefined' && new URLSearchParams(location.search).get('drone-test') === '1';
 export const TURRET_TEST_MODE = typeof location !== 'undefined' && new URLSearchParams(location.search).get('turret-test') === '1';
 const landingPreviewParam = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('dev-landing') : undefined;
@@ -190,6 +220,7 @@ export const createNewSave = (seed = (Date.now() ^ Math.floor(Math.random() * 0x
             // powered down in place) or 'fled' (they ran after surrendering): a
             // later spawn of the same name recognizes the player — captured
             // pilots defer, escaped ones come back wary (see spawnShip).
+            rival: null, memoryArrival: null, backupReadyAt: 0,
             surrenderedTo: {},
             scannedNodes: [],
             danger: 0.8,
@@ -752,6 +783,9 @@ export const hydrateSave = (candidate) => {
             // Legacy saves stored surrendered callsigns as a plain array (no
             // capture/fled distinction); default those to 'captured' so existing
             // recognition behavior is preserved.
+            rival: normalizeRival(candidate.world?.rival),
+            backupReadyAt: positive(candidate.world?.backupReadyAt),
+            memoryArrival: normalizeMemoryArrival(candidate.world?.memoryArrival),
             surrenderedTo: Array.isArray(candidate.world?.surrenderedTo) ? Object.fromEntries(candidate.world.surrenderedTo.map((name) => [name, 'captured'])) : candidate.world?.surrenderedTo ?? {},
             scannedNodes: candidate.world?.scannedNodes ?? [],
         },

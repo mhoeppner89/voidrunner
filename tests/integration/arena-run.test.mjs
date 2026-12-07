@@ -11,7 +11,7 @@ import {getEffectiveShipStats} from '../../src/game/shipStats.js';
 import {fillLauncherMagazines,launcherMagazineEntries,WEAPONS} from '../../src/game/weapons.js';
 import {GameUI} from '../../src/game/ui.js';
 import {equipmentBaseId} from '../../src/game/equipmentCatalog.js';
-import {setLanguage} from '../../src/game/i18n.js';
+import {setLanguage,t} from '../../src/game/i18n.js';
 import {DE_CATALOG} from '../../src/game/i18n-de.js';
 import {renderArenaRun,runShipTotals} from '../../src/game/arenaRunView.js';
 // A minimal root that behaves like the one ui.js sees: selectors resolve to
@@ -235,9 +235,13 @@ test('wing orders are range-gated against the pilot: aggressive, defensive, brea
  r.wave=8;r.decisions[8]=false;r.phase='prepare';r.hullChosen=false;r.rewardChosen=true;r.hullOffers=runHullOffers(s.save);r.wingmanOffers=runWingmanOffers(s.save);
  s.arenaRunAction('wingman',r.wingmanOffers[0].id);
  // The vocabulary, the gates, and the migration of orders saved before them.
- assert.deepEqual(WING_ORDERS,['aggressive','defensive','breakoff']);
- assert.deepEqual(WING_ORDER_GATE,{aggressive:{acquire:1000,release:1500},defensive:{acquire:600,release:1000}});
- for(const order of WING_ORDERS)assert.ok(WING_ORDER_HINT[order],order);
+ assert.deepEqual(WING_ORDERS,['aggressive','defensive','drawfire','breakoff']);
+ assert.deepEqual(WING_ORDER_GATE,{aggressive:{acquire:1000,release:1500},defensive:{acquire:600,release:1000},drawfire:{acquire:Infinity,release:Infinity}});
+ for(const order of WING_ORDERS){
+  r.wingmen[0].order=order;
+  assert.ok(renderArenaRun({},s.save).includes(t(WING_ORDER_HINT[order])),order);
+ }
+ r.wingmen[0].order=r.wingOrder;
  assert.equal(normalizeWingOrder(r.wingOrder),'aggressive','a fresh run is aggressive by default');
  assert.equal(normalizeWingOrder('engage'),'aggressive','an order saved before the gates becomes aggressive');
  assert.equal(normalizeWingOrder('formation'),'defensive','hold formation becomes defensive');
@@ -336,7 +340,7 @@ test('wing orders are range-gated against the pilot: aggressive, defensive, brea
  // Cycling walks the three orders and returns to aggressive.
  assert.equal(s.cycleWingOrder(),true,'break off cycles back to aggressive');
  assert.equal(r.wingOrder,'aggressive');assert.equal(wing.fleeing,false);assert.equal(wing.holdFire,false);assert.equal(wing.pursuitHoldFire,false);assert.equal(wing.task.kind,'hunt');
- assert.equal(s.cycleWingOrder(),true);assert.equal(r.wingOrder,'defensive');assert.equal(s.cycleWingOrder(),true);assert.equal(r.wingOrder,'breakoff');
+ assert.equal(s.cycleWingOrder(),true);assert.equal(r.wingOrder,'defensive');assert.equal(s.cycleWingOrder(),true);assert.equal(r.wingOrder,'drawfire');assert.equal(s.cycleWingOrder(),true);assert.equal(r.wingOrder,'breakoff');
  // A checkpoint written before the gates keeps a sensible standing order.
  r.wingOrder='engage';writeArenaRun(s.save);assert.equal(readArenaRun().arenaRun.wingOrder,'aggressive','a legacy engage order migrates on load');
  r.wingOrder='formation';writeArenaRun(s.save);assert.equal(readArenaRun().arenaRun.wingOrder,'defensive','a legacy formation order migrates on load');
@@ -411,7 +415,7 @@ test('preparation screens render in both languages and every wave briefing is tr
  assert.equal((stagePanel().innerHTML.match(/data-run-action="order"/g)??[]).length,WING_ORDERS.length);
  // An order saved as "formation" reads as the migrated defensive order in the
  // visible control; the translated range hint remains catalogued for guidance.
- assert.match(stagePanel().innerHTML,/DEFENSIV/);
+ assert.match(stagePanel().innerHTML,/DECK MICH/);
  // The own-ship plaque names the crew and the order, and hides with no wing
  // left. It lives in the monitor markup, so the stand-in root resolves it by
  // selector rather than receiving a freshly created node.
@@ -424,13 +428,13 @@ test('preparation screens render in both languages and every wave briefing is tr
   assert.equal(rail.children.length,1,'one card per wingman');
   const card=rail.children[0];
   assert.equal(card.dataset.wingOrder,'defensive','a legacy order is normalized for the card');
-  assert.match(card.innerHTML,/DEF/);
+  assert.match(card.innerHTML,/DECK/);
   assert.equal(card.dataset.wingIndex,'0');
-  assert.equal(card['aria-label'],'Flügelbefehl · DEFENSIV · Y drücken oder tippen');
+  assert.equal(card['aria-label'],'Flügelbefehl · DECK MICH · Y drücken oder tippen');
   assert.match(card.innerHTML,/width:50%/,'the shield fill reads half');
   assert.match(card.innerHTML,/width:100%/,'the hull fill reads full');
   railUi.setWingTactics([{index:0,order:'aggressive',name:'Vetra Skeld',hull:120,maxHull:120,shield:80,maxShield:80}],1);
-  assert.equal(card.dataset.wingOrder,'aggressive');assert.match(card.innerHTML,/AGG/);
+  assert.equal(card.dataset.wingOrder,'aggressive');assert.match(card.innerHTML,/ANG/);
   assert.equal(railUi.wingOrderCount,1,'the ship menu reads the live count');
   // Two cards when two wingmen fly; the rail empties with the crew.
   railUi.setWingTactics([{index:0,order:'aggressive',name:'Vetra Skeld',hull:120,maxHull:120,shield:80,maxShield:80},{index:1,order:'breakoff',name:'Dorn Halver',hull:60,maxHull:60,shield:10,maxShield:100}],2);

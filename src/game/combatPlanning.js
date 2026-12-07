@@ -207,6 +207,9 @@ export function planCombatFlight(session,ship,targetPosition,targetVelocity,lead
  if(ship.targetId==='player' && session.activeInstanceId)planApproachAmbush(session,ship,s,targetPosition,now);
  planCrossfire(session,ship,s,now,distance);
  const closePass=distance<s.clearance||closing>10&&distance<s.clearance+Math.min(65,closing*.65);
+ if(ship.wingOrder==='drawfire' && s.visible && distance<preferred && now>=(ship.drawJinkAt??0)){
+  ship.evasiveUntil=now+1;ship.drawJinkAt=now+4;
+ }
  const needsBreak=now<(ship.evasiveUntil??0)||s.overshoot||closePass;
  if(needsBreak&&now>=(s.escapePlannedUntil??0))chooseEscape(session,ship,s,now,novice);
  // Hold a world-space exit heading through the merge. Re-aiming this vector
@@ -233,6 +236,8 @@ export function planCombatFlight(session,ship,targetPosition,targetVelocity,lead
  }
  s.offset.set(0,0,0);s.teamRole='solo';
  const team=s.visible?attackTeam(session,ship,targetPosition,now):undefined;
+ if(team && (team.leader===ship || team.members.length===1) && ship.wingOrder==='aggressive' && session.save.player.currentTargetId===ship.targetId)
+  planTerrainFlank(session,ship,s,team,targetPosition,now);
  if(team?.leader&&team.members.length>1){
   s.teamRole=team.leader===ship?'pressure':'flank';s.teamLeaderId=team.leader.id;
   if(s.teamRole==='flank'){
@@ -252,6 +257,9 @@ export function combatPursuitDirection(ship,targetPosition,lead,distance,out) {
  if(!s)return out;
  // Pursuit geometry steers the approach, but it must not continuously point
  // forward guns outside their own firing window once the shot is available.
+ if(ship.gunsDamaged && !ship.crippled && ship.pilot?.temperament !== 'aggressive'
+    && s.targetNose.dot(s.direct) < -.65 && distance < preferred * 2)
+  return out.addScaledVector(s.right, .8).normalize();
  if(s.aimingRun&&!s.supportApproach)return out;
  if(s.pursuit!=='direct'){
   s.delta.copy(targetPosition).sub(s.position).addScaledVector(s.targetVelocity,s.pursuitTime).normalize();

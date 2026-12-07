@@ -12,7 +12,7 @@ const state=s=>s.save.world.exploration??normalizeExploration(s.save.world);
 const cargo=(id,commodity,quantity)=>({id:'exploration-cargo-'+id,kind:'cargo',commodity,quantity});
 const clearBattle=s=>!s.activeFrigateEncounterNearby?.()&&!s.ships.some(a=>a.hull>0&&a.hostile&&near(a.position,s.save.player.position,7000)&&!a.explorationActor);
 const eligible=s=>!s.arena&&!s.activeRace&&!s.save.player.raceReturn&&!isTutorialGuided(s.save);
-const serialise=ship=>({key:ship.explorationActor,hull:ship.hull,shield:ship.shield,driveWear:ship.driveWear,crippled:ship.crippled,position:[...ship.position],rotation:[...ship.rotation],velocity:[...ship.velocity],surrendered:Boolean(ship.surrendered)});
+const serialise=ship=>({key:ship.explorationActor,hull:ship.hull,shield:ship.shield,gunWear:ship.gunWear,gunsDamaged:ship.gunsDamaged,driveWear:ship.driveWear,crippled:ship.crippled,position:[...ship.position],rotation:[...ship.rotation],velocity:[...ship.velocity],surrendered:Boolean(ship.surrendered)});
 // The recurring Lantern convoy now lives in distressEvents.js. Only the
 // authored Kestrel Nine salvage claim remains an exploration discovery.
 const groups={

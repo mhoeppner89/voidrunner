@@ -1,5 +1,7 @@
 Original prompt: Review and revise all equipment names for ambiguity and visible tiers.
 
+Follow-up: career faction memory, recurring pirate opponents, four wing orders and fighter gun wear (0.8.2rn). The gameplay measurements and review captures are in `output/gameplay-depth/`.
+
 Follow-up: load station meshes by system (0.8.2rm).
 - Release measurements, frozen frames and offline checks are in `output/station-lod/lazy-data-report.md`.
 

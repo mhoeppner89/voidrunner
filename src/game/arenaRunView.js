@@ -4,7 +4,7 @@
 // data-ui-command / data-run-* attributes (kept stable for controller and tests).
 import {arenaSite} from './arenaSites.js';
 import {EQUIPMENT_RARITIES,equipmentName,modifiedWeapon,equipmentBaseId,equipmentRating,equipmentAffixLines,NAMED_EQUIPMENT} from './equipmentCatalog.js';
-import {RUN_EQUIPMENT_RARITY,RUN_WAVES,DECISION_STAGES,isPendingDecision,waveAct,runScore,runRewardPlan,runHullOffers,runWingmanOffers,WING_ORDERS,WING_ORDER_LABEL,wingmanOrder} from './arenaRun.js';
+import {RUN_EQUIPMENT_RARITY,RUN_WAVES,DECISION_STAGES,isPendingDecision,waveAct,runScore,runRewardPlan,runHullOffers,runWingmanOffers,WING_ORDERS,WING_ORDER_LABEL,WING_ORDER_HINT,wingmanOrder} from './arenaRun.js';
 import {SHIPS,displaySpeed} from './data.js';
 import {getEffectiveShipStats} from './shipStats.js';
 import {PDC_TURRET,TRACKING_LASER,weaponForOutfit,launcherForOutfit} from './weapons.js';
@@ -155,7 +155,13 @@ export function renderArenaRun(ui,save){
    const loadout=`<section class="run-loadout"><header class="run-section-head"><span>${esc(t('Loadout'))}</span></header>${groups.map(([label,list])=>`<div class="run-loadout-group"><small class="run-group-label">${label==='Guns'?uiIcon('equipment',12):label==='Missiles'?uiIcon('missile',12):''}${esc(t(label))} · ${list.length}</small>${list.map(row).join('')}</div>`).join('')}</section>`;
    const readout=`<dl class="run-readout">${[['SHIELD',num(stats.shield)],['HULL',`${num(Math.max(0,p.hull))}/${num(stats.hull)}`],['Energy capacity',num(stats.energyCapacity)],['Energy regeneration',`${num(stats.reactorOutput)}/s`,stats.overTierLoad>0],['Speed',num(displaySpeed(stats.maxSpeed))],stats.missileCapacity>0?['MISSILES',`${num(p.missiles??0)}/${num(stats.missileCapacity)}`]:['Turn accel.',`${num((stats.angularAcceleration??0)*180/Math.PI)}°/s²`]].map(([label,value,warn])=>`<div${warn?' class="is-warn"':''}><dt>${esc(t(label))}</dt><dd>${value}</dd></div>`).join('')}</dl>${stats.overTierLoad>0?`<p class="run-warning">${esc(t('Higher-tier load: up to −{amount}/s.',{amount:num(stats.overTierLoad)}))}</p>`:''}`;
    const wingCrew=(Array.isArray(r.wingmen)?r.wingmen:[]).filter(w=>w.alive!==false);
-   const crew=wingCrew.length?`<details class="run-crew" open><summary>${esc(t('WING'))} · ${wingCrew.length}</summary>${wingCrew.map((w,i)=>{const current=wingmanOrder(w,r);const hullPct=Math.round(100*Math.max(0,Math.min(1,w.hullFraction??1)));return `<div class="run-orders run-orders-wing"><b>${esc(w.name)}<span class="run-crew-hull${hullPct<50?' is-low':''}">${esc(t('HULL'))} ${hullPct}%</span></b>${WING_ORDERS.map(order=>command('order',order,esc(t(WING_ORDER_LABEL[order])),`data-run-index="${i}" class="${current===order?'is-selected':''}" aria-pressed="${current===order}"`)).join('')}</div>`;}).join('')}</details>`:'';
+   const crewRows=wingCrew.map((w,i)=>{
+    const current=wingmanOrder(w,r),hullPct=Math.round(100*Math.max(0,Math.min(1,w.hullFraction??1)));
+    const buttons=WING_ORDERS.map(order=>command('order',order,esc(t(WING_ORDER_LABEL[order])),
+     `data-run-index="${i}" class="${current===order?'is-selected':''}" aria-pressed="${current===order}"`)).join('');
+    return `<div class="run-orders run-orders-wing"><b>${esc(w.name)}<span class="run-crew-hull${hullPct<50?' is-low':''}">${esc(t('HULL'))} ${hullPct}%</span></b>${buttons}<small>${esc(t(WING_ORDER_HINT[current]))}</small></div>`;
+   }).join('');
+   const crew=wingCrew.length?`<details class="run-crew" open><summary>${esc(t('WING'))} · ${wingCrew.length}</summary>${crewRows}</details>`:'';
    const site=arenaSite(wave.site);
    const next=`<div class="run-next-wave" data-site="${esc(wave.site)}"><small>${esc(t('Next wave'))}</small><b>${esc(t(wave.name))}</b><span class="run-site"><i>${esc(t(site.name))}</i> · ${esc(t(site.place))}</span><span>${esc(t(waveAct(r.wave).name))} · ${esc(t(wave.hint))}</span><span class="run-site-tip">${esc(t(site.tip))}</span></div>`;
    body=`<div class="run-ready">${loadout}<section class="run-ship-panel"><header class="run-section-head"><span>${esc(SHIPS[p.shipId].name)}</span></header>${next}${readout}${crew}</section></div>`;

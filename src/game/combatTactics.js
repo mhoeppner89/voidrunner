@@ -335,6 +335,10 @@ function sidePosition(session, start, target, motion, bait, range) {
 }
 
 function maintainsPressure(session, bait, targetId, target) {
+    if(bait===session.save.player)return bait.hull>0 && bait.currentTargetId===targetId
+        && session.lastPlayerGunMark===targetId && session.save.world.time-session.lastPlayerGunAt<=2
+        && point.fromArray(bait.position).distanceToSquared(target)<=session.lastPlayerGunRange**2
+        && !sightBlocked(session,point,target);
     return eligible(bait) && bait.targetId === targetId && bait.combatPlan?.visible && !bait.search && !bait.patrolMemoryActive
         && !bait.fieldTactic?.kind && !bait.combatPlan.recovery?.active
         && (targetId !== 'player' || session.shipTracksPlayer(bait)) && bait.fireRange > 0
@@ -343,32 +347,35 @@ function maintainsPressure(session, bait, targetId, target) {
 }
 
 export function planTerrainFlank(session, ship, plan, team, target, now) {
-    if (!session.activeInstanceId || !eligible(ship) || ship.arenaRunWingman || ship.tutorialCompanion
+    const wing = ship.arenaRunWingman || ship.tutorialCompanion;
+    const playerPressure = wing && maintainsPressure(session,session.save.player,ship.targetId,target);
+    if ((!session.activeInstanceId && !wing) || !eligible(ship) || wing && (ship.wingOrder!=='aggressive' || session.save.player.currentTargetId!==ship.targetId)
         || ship.targetId === 'player' && !ship.hostile
-        || team?.leader === ship || !team?.leader || team.members.length < 2
+        || !team || !playerPressure && (team.leader === ship || !team.leader || team.members.length < 2)
         || !plan.visible || plan.recovery.active || ship.fieldTactic?.kind
         || now < (ship.nextFieldFlank ?? 0) || now < (team.flankUntil ?? 0)) return;
     ship.nextFieldFlank = now + 3;
-    if (now - (ship.lastCombatShotAt ?? -Infinity) < 2) return;
+    if (!wing && now - (ship.lastCombatShotAt ?? -Infinity) < 2) return;
     // The bait must actually have contact. A stale lock behind rock does not count.
-    if (!team.members.includes(ship) || !maintainsPressure(session, team.leader, ship.targetId, target)) return;
-    const map = requestFieldRoadmap(session, ship.position);
+    const bait=playerPressure ? session.save.player : team.leader;
+    if (!team.members.includes(ship) || !maintainsPressure(session,bait,ship.targetId,target))return;
+    const map = session.activeInstanceId && requestFieldRoadmap(session, ship.position);
     // A checked direct flank can depart on its usual tick even when the
     // time budget delayed the graph. A routed flank still needs the graph.
-    if (!map?.ready && map?.nominalBatchesLeft !== 0) return;
-    pressureAxis.fromArray(team.leader.position).sub(target).normalize();
+    if (!wing && !map?.ready && map?.nominalBatchesLeft !== 0) return;
+    pressureAxis.fromArray(bait.position).sub(target).normalize();
     const start = plan.position, range = Math.min(ship.fireRange, 500);
     if (start.distanceTo(target) > range * 1.5) return;
     if (start.distanceTo(target) <= range && radial.subVectors(start, target).dot(pressureAxis) <= 0) return;
     const motion = plan.targetVelocity;
     const moving = motion && motion.lengthSq() > 100;
-    const direct = moving && sidePosition(session, start, target, motion, team.leader, range);
+    const direct = (moving || wing) && sidePosition(session, start, target, motion, bait, range);
     const route = direct ? directRoute(ship, direct) : planCombatRoute(session, ship, start, target, range,
         'flank', pressureAxis, ship.speed * 8);
     if (!route || routeTime(ship, start, route) > APPROACH_LIMIT + 2) return;
     const tactic = startTactic(session, ship, 'flank', route, target, now);
     start.toArray(tactic.departure ??= [0,0,0]);
-    tactic.bait = team.leader;
+    tactic.bait = bait;
     tactic.range = range;
     tactic.until = now + Math.min(14, Math.ceil(routeTime(ship, start, route)) + 4);
     team.flankUntil = now + 15;
@@ -622,6 +629,7 @@ function routeEndReason(session, ship, tactic, now) {
 }
 
 function tacticEndReason(session, ship, tactic, now) {
+    if (ship.wingOrder==='drawfire' || tactic.kind==='flank' && (ship.tutorialCompanion || ship.arenaRunWingman) && ship.wingOrder!=='aggressive')return 'wingOrder';
     if (!eligible(ship)) return ship.hull <= 0 ? 'killed' : 'unavailable';
     if (now >= tactic.until) return tactic.firingUntil ? 'noShot' : 'expired';
     if (ship.targetId !== tactic.targetId) return 'targetChanged';

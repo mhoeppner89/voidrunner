@@ -15,6 +15,7 @@ export const DAMAGE_POOL = Object.freeze({desktop:1024, phone:384});
 export const DAMAGE_EMIT_RANGE = 1800;
 export const KIND = Object.freeze({light:0, dark:1, fire:2, spark:3, puff:4, arc:5});
 const SITES = 3;
+const gunNormal = new THREE.Vector3(0, .3, -1).normalize();
 
 // 0 intact, 1 light smoke, 2 dark smoke and sparks, 3 fire and black smoke.
 export function hullDamageStage(fraction) {
@@ -33,18 +34,17 @@ export function driveWearLevel(wear, crippled = false) {
 }
 
 // Particles per second for one ship. Phones emit half as many, larger.
-export function emissionRates(stage, wearLevel, {phone = false, crippled = false} = {}) {
+export function emissionRates(stage, wearLevel, {phone = false, crippled = false} = {}, out = {}) {
     const k = phone ? .5 : 1;
     const nozzle = crippled ? 0 : wearLevel;
-    return {
-        light: (stage === 1 ? 18 : 0) * k,
-        dark: (stage === 2 ? 14 : stage === 3 ? 12 : 0) * k,
-        fire: (stage === 3 ? 40 : 0) * k,
-        spark: (stage === 3 ? 5 : 0) * k,
-        arc: (stage === 2 ? 1.1 : 0),          // crackle bursts per second
-        puff: nozzle * 18 * k,
-        nozzleSpark: (nozzle > .43 ? (nozzle - .43) / .57 * 9 : 0) * k,
-    };
+    out.light=(stage===1 ? 18 : 0)*k;
+    out.dark=(stage===2 ? 14 : stage===3 ? 12 : 0)*k;
+    out.fire=(stage===3 ? 40 : 0)*k;
+    out.spark=(stage===3 ? 5 : 0)*k;
+    out.arc=stage===2 ? 1.1 : 0;
+    out.puff=nozzle*18*k;
+    out.nozzleSpark=(nozzle>.43 ? (nozzle-.43)/.57*9 : 0)*k;
+    return out;
 }
 
 // Smoke emission multiplier for a ship moving at `speed` units per second.
@@ -362,9 +362,9 @@ export class ShipDamageFx {
         if (!(dt > 0) || !this.camera || move.lengthSq() > 400 * 400) move.set(0, 0, 0);
         const fraction = entity.hull / Math.max(1, entity.maxHull);
         const stage = entity.capitalClass ? 0 : hullDamageStage(fraction);
-        const emitting = mesh.visible && coverage > .05 && entity.stationDock?.phase !== 'docked' && !entity.surrendered && !entity.dark;
+        const emitting = mesh.visible && coverage > .05 && entity.stationDock?.phase !== 'docked' && !entity.surrendered && (!entity.dark || entity.gunWear && !entity.poweredDown);
         if (!(dt > 0) || !emitting || !this.camera) return blowout;
-        if (!stage && !wear && !entity.capitalClass && !blowout) return false;
+        if (!stage && !wear && !entity.gunWear && !entity.gunsDamaged && !entity.capitalClass && !blowout) return false;
         const distanceSq = mesh.position.distanceToSquared(this.camera.position);
         if (distanceSq > DAMAGE_EMIT_RANGE ** 2) return blowout;
         if (!this.viewReady) this.prepareView();
@@ -375,7 +375,14 @@ export class ShipDamageFx {
         const far = Math.min(1, Math.sqrt(distanceSq) / DAMAGE_EMIT_RANGE);
         const thin = 1 - far * .55, grow = (1 + far * .8) * (this.phone ? 1.25 : 1);
         if (entity.capitalClass) { this.syncCapital(mesh, entity, data, velocity, thin, grow); return blowout; }
-        const rates = emissionRates(stage, wear, {phone:this.phone, crippled});
+        const guns = driveWearLevel(entity.gunWear, entity.gunsDamaged);
+        if (guns > 0) {
+            const nose = data.damageGun ??= new THREE.Vector3(0, .25, -Math.abs(this.nozzle(mesh)?.z ?? 4));
+            this.stream(mesh, data, 14, guns * (this.phone ? 5 : 10) * thin, KIND.spark, nose, gunNormal, velocity, 20, grow);
+        }
+        if(entity.dark)return blowout;
+        const options=this.rateOptions??={phone:this.phone};options.crippled=crippled;
+        const rates=emissionRates(stage,wear,options,this.rates??={});
         if (stage) {
             const sites = this.sites(mesh), active = Math.min(sites.length, stage);
             for (let s = 0; s < active; s++) {

@@ -17,7 +17,7 @@ import {SHIP_PAINT_MASKS} from './shipPaintMaskCatalog.js';
 import {GUILD_SHIP_PREFERENCES,HOSTILE_REPUTATION,ALLIED_REPUTATION,factionStanding} from './factions.js';
 import { CanvasSizeCache } from './canvasSizeCache.js';
 import {cockpitDamageMarkup,CANOPY_APERTURES} from './cockpitDamage.js';
-import {RUN_EQUIPMENT_RARITY,RUN_WAVES,HULL_STAGES,DECISION_STAGES,isPendingDecision,waveAct,readArenaRun,arenaRecord,runScore,runRewardPlan,runHullOffers,runWingmanOffers,WING_ORDERS,WING_ORDER_LABEL,WING_ORDER_HINT,WING_ORDER_SHORT,normalizeWingOrder,wingmanOrder} from './arenaRun.js';
+import {RUN_EQUIPMENT_RARITY,RUN_WAVES,HULL_STAGES,DECISION_STAGES,isPendingDecision,waveAct,readArenaRun,arenaRecord,runScore,runRewardPlan,runHullOffers,runWingmanOffers,WING_ORDERS,WING_ORDER_LABEL,WING_ORDER_SHORT,normalizeWingOrder,wingmanOrder} from './arenaRun.js';
 import {MAX_RUN_WINGMEN} from './shipPool.js';
 import { COMMODITIES, CONCORD_CAPITAL_CLASSES, DOCK_LOCATION_IDS, EQUIPMENT, FACTION_NAMES, GUILD_NAMES, GUILD_RANK_NAMES, guildStanding, dockArtId, LOCATIONS, SHIPS, SYSTEM_MAP_EXTENT, commodityIds, displaySpeed, navLocationIdsForSystem, routeDistanceBetween, ROUTE_DISTANCE_SCALE } from './data.js';
 import { GALAXY_SECTORS, JUMP_ROUTES, SYSTEMS, planRoute, routeAvailable } from './galaxy.js';
@@ -624,7 +624,7 @@ const radarWarpFraction = (fraction, combat, scan, scanDisplay = 0.7, combatDisp
     return scanDisplay + (fraction - scan) * ((1 - scanDisplay) / (1 - scan));
 };
 
-const GAME_VERSION = '0.8.2rm';
+const GAME_VERSION = '0.8.2rn';
 const shipRoleLabel = role => ({allrounder:'All-rounder',industrial:'Industrial freighter',interceptor:'Interceptor',fighter:'Fighter',bomber:'Bomber',transport:'Transport'}[role] ?? role);
 // Local art review flags. `dev-dock` opens any concourse directly and
 // `dev-ship` selects the initial hull, so visual checks do not require a
@@ -6897,7 +6897,7 @@ export class GameUI {
     // The wing cards hang off the top-right screen edge, one per wingman: the
     // stance word plus two slim fills for shield (top) and hull (bottom), so a
     // glance answers "who is hurt and what are they flying". Tapping a card — or
-    // pressing Y for the whole crew — cycles aggressive → defensive → break off
+    // pressing Y for the whole crew — cycles attack, cover me, draw fire and break off
     // through the shared wing-order command. The list is keyed by crew index:
     // a card is created once and then only repainted when its state changes, so
     // the per-frame publish does no DOM churn. The cards also carry the last
@@ -7071,7 +7071,7 @@ export class GameUI {
         if (time)
             time.textContent = observerTime(model.elapsed);
         if (status) {
-            status.textContent = model.result ? t(model.result) : editor ? t('PLACE UNITS') : (model.paused ? t('PAUSED') : t('LIVE'));
+            status.textContent = model.result ? (model.result==='DRAW' ? t('Draw').toUpperCase() : t(model.result)) : editor ? t('PLACE UNITS') : (model.paused ? t('PAUSED') : t('LIVE'));
             status.dataset.state = model.result ? 'complete' : editor ? 'editor' : model.paused ? 'paused' : 'live';
         }
         if (matchup)

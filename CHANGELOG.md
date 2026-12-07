@@ -1,3 +1,10 @@
+## 0.8.2rn — Pilots remember
+
+- Friendly patrols may greet you or jump in when a fight drags on. Fly into hostile Concord or Alliance space and a pair of hunters may come looking.
+- A pirate who survives your fight can find you again. Listen for their callsign on the radio and look for their warrant at ports in the same sector. Bring them down to claim their gun.
+- Tell your wing to attack, cover you, draw fire or break off. Listen for their reply and watch who turns to chase them.
+- Once a fighter’s shields fall, shots through its nose can damage its guns. Sparks mark the hit, and its guns fire half as often.
+
 ## 0.8.2rm — Smaller first flight download
 
 - Flight loads the current system’s station meshes on entry and prepares the next system on a jump. Visited systems keep their stations available offline.

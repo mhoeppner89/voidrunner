@@ -7,24 +7,51 @@
 // (1 unit = 1 km), and every gate is measured from the PILOT rather than from
 // the wingman: a chase is reined in by the pilot's own position, so a wing
 // cannot be dragged across the map by a running opponent.
+import {t} from './i18n.js';
 import {combatTargetEligible} from './combatTargeting.js';
 
-export const WING_ORDERS=['aggressive','defensive','breakoff'];
-export const WING_ORDER_LABEL={aggressive:'AGGRESSIVE',defensive:'DEFENSIVE',breakoff:'BREAK OFF'};
-// The same three orders in the width a cockpit monitor can spare. The cockpit
-// plaques (the own-ship screen and the floating chip) print these next to the
-// wing's size; the run screen and the event log keep the long names.
-export const WING_ORDER_SHORT={aggressive:'AGG',defensive:'DEF',breakoff:'OFF'};
+export const WING_ORDERS=['aggressive','defensive','drawfire','breakoff'];
+export const WING_ORDER_LABEL={aggressive:'ATTACK',defensive:'COVER ME',drawfire:'DRAW FIRE',breakoff:'BREAK OFF'};
+export const WING_ORDER_SHORT={aggressive:'ATK',defensive:'CVR',drawfire:'DRAW',breakoff:'OFF'};
 export const WING_ORDER_HINT={
-    aggressive:'Engages hostiles within 1000 km of you and returns to formation past 1500 km.',
-    defensive:'Engages your target within 600 km and returns to formation past 1000 km.',
-    breakoff:'Runs out of the fight and stays clear until you call it back.',
+    aggressive:'Attack my mark or the nearest hostile.',
+    defensive:'Stay close and clear my tail.',
+    drawfire:'Pull attackers off my ship.',
+    breakoff:'Leave the fight.',
 };
+
+export const WING_REPLIES = {
+    rin: {
+        aggressive:["On your mark.", "I have the shot."],
+        defensive:["Covering you.", "Right on your wing."],
+        drawfire:["I'll pull them off you.", "Let them chase me."],
+        breakoff:["Breaking away.", "I'm clear."],
+    },
+    crew: {
+        aggressive:["Engaging.", "Taking the shot."],
+        defensive:["Watching your six.", "Got your tail."],
+        drawfire:["Coming across their nose.", "I'll take the heat."],
+        breakoff:["Disengaging.", "Coming out."],
+    },
+};
+export function acknowledgeWing(session, ship, order, crewName) {
+    const pool = WING_REPLIES[ship?.storyPersonId === 'rin' ? 'rin' : 'crew'][order];
+    const speaker=ship?.name??crewName;
+    const voices=session.wingReplies??=new Map();
+    const counts=voices.get(speaker)??{};
+    const index=counts[order]??ship?.portraitIndex??0;
+    counts[order]=index+1;voices.set(speaker,counts);
+    if (ship) {
+        const line=pool[index % pool.length];
+        ship.pendingWingReply=session.sayPilotLine(ship,line) ? null : line;
+    }
+    else session.ui.showPilotLine?.(crewName, t(pool[index % pool.length]), 'ally', 6000);
+}
 // acquire: how close to the pilot a target must be to be taken on. release: how
 // far it may drift while the lock is held. That gap is the hysteresis which
 // stops a target hovering on the boundary from making the wing break and
 // re-commit every second.
-export const WING_ORDER_GATE={aggressive:{acquire:1000,release:1500},defensive:{acquire:600,release:1000}};
+export const WING_ORDER_GATE={aggressive:{acquire:1000,release:1500},defensive:{acquire:600,release:1000},drawfire:{acquire:Infinity,release:Infinity}};
 // Orders shipped before the range gates were named engage/formation.
 const LEGACY_WING_ORDER={engage:'aggressive',formation:'defensive'};
 export const normalizeWingOrder=value=>WING_ORDERS.includes(value)?value:LEGACY_WING_ORDER[value]??WING_ORDERS[0];
@@ -35,12 +62,6 @@ export const wingOrderGate=order=>WING_ORDER_GATE[normalizeWingOrder(order)];
 // spawns its opponents hostile, the prologue marks its raider — so it arrives
 // as a predicate. The shared part is that a candidate must be shootable at all.
 const defaultOpponent=entry=>entry.hostile===true;
-export const wingOrderCandidates=(session,ship,isOpponent=defaultOpponent)=>{
-    const out=[];
-    for(const entry of session.ships??[])
-        if(entry!==ship&&combatTargetEligible(entry)&&isOpponent(entry))out.push(entry);
-    return out;
-};
 export const wingOrderPilotDistance=(entry,pilotPosition)=>Math.hypot(
     entry.position[0]-pilotPosition[0],entry.position[1]-pilotPosition[1],entry.position[2]-pilotPosition[2]);
 // The closest live hostile to the wingman itself, used by every break-off leg.
@@ -58,38 +79,33 @@ export const nearestWingThreat=(session,ship)=>{
 // should re-form. A target the wing already holds (heldId) is kept out to the
 // release gate while a fresh one must be inside the acquire gate. break off has
 // no gate at all: it never engages.
-export const wingOrderTarget=(session,ship,order,heldId,{isOpponent=defaultOpponent}={})=>{
+export const wingOrderTarget=(session,ship,order,heldId,options)=>{
+    const isOpponent=options?.isOpponent??defaultOpponent;
     const gate=wingOrderGate(order);
     if(!gate)return undefined;
-    const player=session.save.player;
-    const fromPilot=entry=>wingOrderPilotDistance(entry,player.position);
-    const legal=entry=>fromPilot(entry)<=(entry.id===heldId?gate.release:gate.acquire);
-    const candidates=wingOrderCandidates(session,ship,isOpponent);
-    const nearestOf=predicate=>{
-        let best,nearest=Infinity;
-        for(const entry of candidates){
-            if(!predicate(entry))continue;
-            const distance=fromPilot(entry);
-            if(distance<nearest){nearest=distance;best=entry;}
+    const player=session.save.player, now=session.save.world.time;
+    let best, bestPriority=Infinity, bestDistance=Infinity;
+    for(const entry of session.ships) {
+        if(entry===ship || !combatTargetEligible(entry) || !isOpponent(entry))continue;
+        const distance=wingOrderPilotDistance(entry,player.position);
+        if(distance>gate.release)continue;
+        const inRange=distance<=(entry.id===heldId ? gate.release : gate.acquire);
+        let priority;
+        if(order==='drawfire'){
+            if(!inRange)continue;
+            if(entry.targetId==='player')priority=0;
+            else if(entry.targetId===ship.id)priority=1;
+            else continue;
+        }else if(order==='defensive' && entry.id===ship.coverTailId && entry.targetId==='player' && inRange)priority=0;
+        else if(inRange && entry.id===player.currentTargetId)priority=1;
+        else if(entry.targetId===ship.id || entry.id===ship.combatThreatId && now<ship.combatThreatUntil)priority=2;
+        else if(inRange && order==='aggressive')priority=3;
+        else continue;
+        if(priority<bestPriority || priority===bestPriority && distance<bestDistance){
+            best=entry;bestPriority=priority;bestDistance=distance;
         }
-        return best;
-    };
-    // The pilot's own mark outranks everything, so the wing piles onto whatever
-    // the player is already shooting instead of picking its own duel.
-    const mark=player.currentTargetId&&player.currentTargetId!=='player'
-        ?session.ships.find(entry=>entry.id===player.currentTargetId):undefined;
-    if(mark&&mark!==ship&&combatTargetEligible(mark)&&isOpponent(mark)&&legal(mark))return mark;
-    // Answering fire outranks hunting: anything shooting the wing inside the
-    // release band is legal for either gated order and is dropped the moment it
-    // leaves the band, so a gunner never gets a free pass but is never chased
-    // across the field either.
-    const attacker=nearestOf(entry=>(entry.targetId===ship.id
-        ||(entry.id===ship.combatThreatId&&session.save.world.time<(ship.combatThreatUntil??-Infinity)))
-        &&fromPilot(entry)<=gate.release);
-    if(attacker)return attacker;
-    // Defensive engages no target of its own: with no mark and no attacker it
-    // re-forms rather than choosing a fight.
-    return normalizeWingOrder(order)==='defensive'?undefined:nearestOf(legal);
+    }
+    return best;
 };
 
 // A tail warning needs a hostile with a firing track behind the pilot. The
@@ -110,4 +126,25 @@ export function wingTailThreat(session, wingman, wingPosition, playerPosition, n
         contact.fromArray(enemy.position);
         if (!session.lineBlocked(wingPosition, contact, wingman.id)) return enemy.id;
     }
+}
+
+// Reserve attention on a real shot. Only the two most recent live engagements
+// can hold a target against other incoming fire.
+export function drawingWing(session, enemy) {
+    const wing=enemy.drawnBy;
+    if(!wing || wing.drawFirst!==enemy && wing.drawSecond!==enemy || wing.wingOrder!=='drawfire' || !combatTargetEligible(wing)
+        || session.save.world.time >= enemy.drawnUntil || wingOrderPilotDistance(wing,enemy.position)>800)return;
+    return wing;
+}
+export function drawWingFire(session, wing, enemy) {
+    if(!enemy?.hostile || !combatTargetEligible(enemy) || wingOrderPilotDistance(wing,enemy.position)>800)return;
+    if(enemy.targetId!=='player' && enemy.targetId!==wing.id)return;
+    if(enemy.drawnBy!==wing && drawingWing(session,enemy))return;
+    if(enemy!==wing.drawFirst && enemy!==wing.drawSecond) {
+        if(!wing.drawFirst || drawingWing(session,wing.drawFirst)!==wing || wing.drawFirst.hull<=0)wing.drawFirst=enemy;
+        else if(!wing.drawSecond || drawingWing(session,wing.drawSecond)!==wing || wing.drawSecond.hull<=0)wing.drawSecond=enemy;
+        else return;
+    }
+    enemy.drawnBy=wing;
+    enemy.drawnUntil=session.save.world.time+5;
 }

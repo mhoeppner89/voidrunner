@@ -146,18 +146,26 @@ export function relativeIntercept(position,targetPosition,velocity,targetVelocit
 }
 // The incoming flight direction points with the fighter's nose on a tail hit.
 export function wearFighterDrive(ship,damage,position,origin) {
-    if (!ship.combatFit?.stats || ship.crippled || ship.capitalClass || ship.tutorialCompanion || ship.tutorialEnemy && !ship.campaignCombat ||
+    if (!ship.combatFit?.stats || ship.capitalClass || ship.tutorialCompanion || ship.tutorialEnemy && !ship.campaignCombat ||
         ship.race || ship.surrendered || ship.captured || ship.role==='trader' || ship.role==='miner' || !(damage>0) || !origin || !position) return;
     from.set(origin.x??origin[0],origin.y??origin[1],origin.z??origin[2]);
     const shot=to.fromArray(position).sub(from).normalize();
     from.set(0,0,-1).applyQuaternion(q.fromArray(ship.rotation));
-    if (shot.dot(from)<.65) return;
+    const alignment = shot.dot(from);
+    if (alignment <= -.65 && !ship.gunsDamaged) {
+        ship.gunWear = (ship.gunWear ?? 0) + damage / ship.maxHull;
+        if (ship.gunWear >= .18) { ship.gunsDamaged = true; return 'guns'; }
+    }
+    if (alignment < .65 || ship.crippled) return;
     ship.driveWear=(ship.driveWear??0)+damage/ship.maxHull;
     if(ship.driveWear<.18)return;
     crippleDrive(ship);
+    return 'drive';
 }
 export function restoreFighterDrive(ship,snapshot) {
     if(Number.isFinite(snapshot?.driveWear) && snapshot.driveWear>0)ship.driveWear=snapshot.driveWear;
+    if(Number.isFinite(snapshot?.gunWear) && snapshot.gunWear>0)ship.gunWear=snapshot.gunWear;
+    ship.gunsDamaged=snapshot?.gunsDamaged===true;
     if(snapshot?.crippled===true)crippleDrive(ship);
 }
 function crippleDrive(ship) {

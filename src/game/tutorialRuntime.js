@@ -150,7 +150,7 @@ export const TutorialRuntimeMethods={
         }
         else{
             ship.holdFire=true;ship.pursuitHoldFire=true;ship.targetId=undefined;
-            const goal=order.order==='breakoff'?this.campaignBreakGoal(ship,this.tmpTutorialGoal):this.tutorialFormationGoal();
+            const goal=order.order==='breakoff'?this.campaignBreakGoal(ship,this.tmpTutorialGoal):this.tutorialFormationGoal(this.tmpTutorialGoal,!peaceful && ship.storyPersonId==='rin' && order.order==='defensive' ? .5 : 1);
             if(ship.storyPersonId==='paul')goal.addScaledVector(this.tmpTutorialRight,-96);
             this.flyTutorialWingTo(ship,goal,dt);
         }

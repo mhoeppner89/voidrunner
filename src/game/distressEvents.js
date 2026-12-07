@@ -477,6 +477,7 @@ export const DistressMethods = {
     snapshotDistressActor(active, ship) {
         const snapshot = {
             key: ship.distressActor,
+            gunWear: ship.gunWear, gunsDamaged: ship.gunsDamaged,
             driveWear: ship.driveWear,
             crippled: ship.crippled,
             role: ship.distressRole ?? ship.role,
