@@ -1,3 +1,7 @@
+## 0.8.2rq — Recorded instruments
+
+- The score can play recorded acoustic guitar, steel guitar, banjo, fiddle, harmonica and upright bass. They download only while a piece uses them and are freed afterwards.
+
 ## 0.8.2rp — Radio voices
 
 - More of the radio speaks German: pirates, Concord and Alliance patrols, distress callers, traffic control and your wingmen. Some of them still speak only part of their lines; the rest follow in later updates.

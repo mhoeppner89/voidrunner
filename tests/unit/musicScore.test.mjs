@@ -62,6 +62,9 @@ test('every piece schedules valid audio for many bars at every combat tier, insi
     const play=director[name].bind(director);
     director[name]=(at,midi,level,options,group)=>{if(midi>84)high.push(`${name} ${midi}`);if(name==='bell'&&(options?.attack??0.04)<0.03)high.push('hard bell attack');assert.ok(level>0&&level<0.2,`${piece.id} ${name} level ${level}`);return play(at,midi,level,options,group);};
    }
+   // A recorded instrument plays only when its piece names it.
+   const sampled=new Set(),sample=director.sample.bind(director);
+   director.sample=(at,name,...rest)=>{sampled.add(name);return sample(at,name,...rest);};
    director.audition={id:piece.id,bars:48,rest:2};
    let bars=0,ended=0;const playBar=director.playBar.bind(director),finish=director.finish.bind(director);
    director.playBar=at=>{bars+=1;playBar(at);};director.finish=at=>{ended+=1;finish(at);};
@@ -73,6 +76,7 @@ test('every piece schedules valid audio for many bars at every combat tier, insi
    if(ROTATION[piece.context])assert.equal(ended,1,`${piece.id} closes once`);
    assert.deepEqual(high,[],`${piece.id} plays above the register cap or with a hard attack`);
    for(const id of manager.drumsUsed)assert.ok(drums.has(id),`${piece.id} uses unknown drum ${id}`);
+   for(const name of sampled)assert.ok(piece.instruments?.includes(name),`${piece.id} plays ${name} without naming it in instruments`);
    const perSecond=(ctx.created-before)/seconds;
    report.push([piece.id+(tier?`@${tier}`:''),perSecond]);
    assert.ok(perSecond<130,`${piece.id} creates ${perSecond.toFixed(0)} nodes/s`);

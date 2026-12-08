@@ -66,7 +66,16 @@ function card(piece){
  return el;
 }
 
-for(const [title,detail,pieces] of GROUPS){
+// Pieces awaiting review come first and alone; ?all lists the whole catalogue.
+const PENDING=MUSIC_PIECES.filter(piece=>!GAME_APPROVED.has(piece.id));
+const SHOW_ALL=new URLSearchParams(location.search).has('all')||!PENDING.length;
+const VIEW=SHOW_ALL?GROUPS:[['Awaiting review',`New pieces, not in the game yet. Context: ${[...new Set(PENDING.map(piece=>piece.context))].join(', ')}.`,PENDING]];
+{
+ const toggle=document.createElement('p');toggle.className='view-toggle';
+ toggle.innerHTML=SHOW_ALL?(PENDING.length?'<a href="?">Show only the pieces awaiting review</a>':''):'<a href="?all">Show the whole catalogue</a>';
+ $('catalog').append(toggle);
+}
+for(const [title,detail,pieces] of VIEW){
  if(!pieces.length)continue;
  const section=document.createElement('section'),heading=document.createElement('h2');
  heading.className='group-title';heading.innerHTML=`<b></b><span></span>`;heading.firstChild.textContent=title;heading.lastChild.textContent=`${pieces.length} pieces · ${detail}`;

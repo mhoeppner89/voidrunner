@@ -5,6 +5,7 @@
 // rendered by tools/audio/forge.mjs into assets/audio/fx. soundEvents.js
 // stacks both into finished events.
 import { FORGED_SOUNDS } from './soundBankManifest.js';
+import { INSTRUMENTS, INSTRUMENT_RATE } from './musicInstruments.js';
 
 const recorded = (group, files, loop) => ({ files, group, ...(loop ? { loop } : {}) });
 const RECORDED = {
@@ -35,7 +36,13 @@ const RECORDED = {
     'engine-thrust': recorded('flight', ['engine-thrust.mp3']),
     'engine-afterburner': recorded('flight', ['engine-afterburner.mp3']),
 };
-export const SOUNDS = { ...RECORDED, ...FORGED_SOUNDS };
+// The score's recorded instruments (tools/audio/instruments.mjs): one entry
+// per instrument, a file per sampled note, each instrument its own group so
+// only the instruments of the playing piece are decoded. They decode at
+// their own low rate to keep memory small.
+const SAMPLED = Object.fromEntries(Object.entries(INSTRUMENTS).map(([name, instrument]) =>
+    [`i-${name}`, { files: instrument.notes.map((note) => note.file), group: `inst-${name}`, rate: INSTRUMENT_RATE }]));
+export const SOUNDS = { ...RECORDED, ...FORGED_SOUNDS, ...SAMPLED };
 // Load order inside a group: what the first seconds of play need comes first.
 const PRIORITY = ['ui-click', 'engine-idle', 'engine-thrust', 'engine-afterburner', 'loop-engine-sub', 'lock-warble', 'laser', 'hit', 'shield', 'explosion'];
 const CONCURRENCY = 6;
@@ -47,6 +54,8 @@ export class SoundBank {
         this.last = new Map();
         this.groups = new Map();
         this.failed = new Set();
+        this.tokens = new Map();
+        this.decoders = {};
     }
     // Idempotent: a second call for the same group returns the first promise.
     load(group) {
@@ -54,13 +63,16 @@ export class SoundBank {
         const ids = Object.keys(SOUNDS).filter((id) => SOUNDS[id].group === group)
             .sort((a, b) => (PRIORITY.indexOf(a) + 1 || 99) - (PRIORITY.indexOf(b) + 1 || 99));
         const queue = ids.flatMap((id) => SOUNDS[id].files.map((file, index) => ({ id, file, index })));
+        const token = {};
+        this.tokens.set(group, token);
         const worker = async () => {
             for (let job = queue.shift(); job; job = queue.shift()) {
-                if (this.closed) return;
+                if (this.closed || this.tokens.get(group) !== token) return;
                 try {
                     const response = await fetch(new URL(`../../assets/audio/${job.file}`, import.meta.url));
                     if (!response.ok) throw new Error(`${response.status}`);
-                    const buffer = await this.context.decodeAudioData(await response.arrayBuffer());
+                    const buffer = await this.decode(await response.arrayBuffer(), SOUNDS[job.id].rate);
+                    if (this.tokens.get(group) !== token) return;
                     let slots = this.buffers.get(job.id);
                     if (!slots) this.buffers.set(job.id, slots = []);
                     slots[job.index] = buffer;
@@ -77,6 +89,28 @@ export class SoundBank {
     }
     has(id) {
         return this.buffers.has(id);
+    }
+    // Every slot of an entry in file order (a sampled instrument's notes);
+    // unloaded slots are empty.
+    slots(id) {
+        return this.buffers.get(id);
+    }
+    // Drops a group's buffers (an instrument no piece is playing); a later
+    // load fetches them again.
+    release(group) {
+        this.tokens.delete(group);
+        this.groups.delete(group);
+        for (const id of Object.keys(SOUNDS)) if (SOUNDS[id].group === group) this.buffers.delete(id);
+    }
+    // Decodes at `rate` when given: an AudioBuffer from an offline context
+    // plays in the live one, so a low-rate instrument stays small in memory.
+    // Browsers without a low-rate offline context decode at the live rate.
+    async decode(data, rate) {
+        if (rate && rate !== this.context.sampleRate && this.decoders[rate] !== false && typeof OfflineAudioContext === 'function') {
+            try { return await (this.decoders[rate] ??= new OfflineAudioContext(1, 1, rate)).decodeAudioData(data.slice(0)); }
+            catch { this.decoders[rate] = false; }
+        }
+        return this.context.decodeAudioData(data);
     }
     // A random variant that never repeats the previous pick, so rapid fire
     // cannot machine-gun one take.

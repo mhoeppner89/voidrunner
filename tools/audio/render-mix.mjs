@@ -119,6 +119,12 @@ try {
             if (scenario.seed && audio.music) audio.music.seed = Math.floor(Math.random() * 0x100000000) || 1;
             await audio.samplesReady;
             if (audio.bank) { await audio.bank.load('music'); await audio.bank.load('dock'); }
+            // The score's recorded instruments load with their piece in the
+            // game; here they must be ready before the clock starts.
+            if (audio.bank) {
+                const { SOUNDS } = await import(new URL('./soundBank.js', new URL(moduleUrl, location.href)).href);
+                for (const group of new Set(Object.values(SOUNDS).map((sound) => sound.group).filter((group) => group.startsWith('inst-')))) await audio.bank.load(group);
+            }
             if (scenario.voiceStem==='voice') audio.setVolumes(0,0,1);
             if (scenario.voiceStem==='bed') audio.setVolumes(.34,.68,0);
             if (scenario.musicOnly) audio.effectsVolume = 0;

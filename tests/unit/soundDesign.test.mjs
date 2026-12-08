@@ -15,7 +15,7 @@ test('every sound event layer resolves to a bank entry with shipped files',()=>{
   for(const [layer,gain] of event.layers){assert.ok(SOUNDS[layer],`${id} uses unknown sound ${layer}`);assert.ok(gain>0&&gain<=1.2,`${id}/${layer} gain`);}
  }
  for(const [id,sound] of Object.entries(SOUNDS)){
-  assert.ok(['flight','ui','dock','music','voice'].includes(sound.group),`${id} group`);
+  assert.ok(['flight','ui','dock','music','voice'].includes(sound.group)||/^inst-[a-z]+$/.test(sound.group),`${id} group`);
   for(const file of sound.files)assert.ok(existsSync(new URL(`../../assets/audio/${file}`,import.meta.url)),`missing assets/audio/${file}`);
  }
 });
@@ -61,4 +61,18 @@ test('the retired telephone-like lock tone cannot be loaded or reached by any ev
  assert.ok(!Object.values(SOUND_EVENTS).some(event=>event.layers.some(([id])=>id==='lock-warning')));
  assert.ok(SOUND_EVENTS.missileAlert,'the separate incoming-missile warning stays available');
  assert.ok(!source('game.js').includes("'lockWarning'"));
+});
+test('the recorded instruments match their files and load per instrument',async()=>{
+ const {INSTRUMENTS,INSTRUMENT_RATE}=await import('../../src/game/musicInstruments.js');
+ const directory=new URL('../../assets/audio/music/',import.meta.url),files=readdirSync(directory);
+ const listed=Object.values(INSTRUMENTS).flatMap(instrument=>instrument.notes.map(note=>note.file.replace('music/','')));
+ assert.deepEqual(files.filter(file=>!listed.includes(file)),[],'run tools/audio/instruments.mjs; orphaned files');
+ for(const [name,instrument] of Object.entries(INSTRUMENTS)){
+  assert.equal(SOUNDS[`i-${name}`].group,`inst-${name}`);assert.equal(SOUNDS[`i-${name}`].rate,INSTRUMENT_RATE);
+  const midi=instrument.notes.map(note=>note.midi);
+  assert.deepEqual(midi,[...midi].sort((a,b)=>a-b),`${name} notes ascend`);
+  for(let i=1;i<midi.length;i++)assert.ok(midi[i]-midi[i-1]<=5,`${name} leaves a gap above ${midi[i-1]}`);
+  for(const note of instrument.notes)assert.ok(Math.abs(note.tune)<=60,`${name} ${note.midi} tune`);
+ }
+ const bytes=files.reduce((total,file)=>total+statSync(new URL(file,directory)).size,0);assert.ok(bytes<1.0*1048576,`instruments are ${(bytes/1048576).toFixed(2)} MB`);
 });

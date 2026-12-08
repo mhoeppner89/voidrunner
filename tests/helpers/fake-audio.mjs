@@ -15,20 +15,38 @@ class FakeParam {
         finite(time, `${this.name}.${what} time`);
         if (time < 0) throw new RangeError(`${this.name}.${what} time is negative: ${time}`);
     }
-    setValueAtTime(value, time) { this.check(value, time, 'setValueAtTime'); this.value = value; return this; }
-    linearRampToValueAtTime(value, time) { this.check(value, time, 'linearRamp'); this.value = value; return this; }
+    setValueAtTime(value, time) { this.check(value, time, 'setValueAtTime'); this.note(time, 'setValueAtTime'); this.value = value; return this; }
+    linearRampToValueAtTime(value, time) { this.check(value, time, 'linearRamp'); this.note(time, 'linearRamp'); this.value = value; return this; }
     exponentialRampToValueAtTime(value, time) {
         this.check(value, time, 'exponentialRamp');
+        this.note(time, 'exponentialRamp');
         if (Math.abs(value) < 1.4013e-45) throw new RangeError(`${this.name}.exponentialRamp to zero`);
         this.value = value; return this;
     }
     setTargetAtTime(value, time, constant) {
         this.check(value, time, 'setTarget');
+        this.note(time, 'setTarget');
         finite(constant, `${this.name}.setTarget constant`);
         if (constant < 0) throw new RangeError(`${this.name}.setTarget constant is negative`);
         return this;
     }
-    cancelScheduledValues(time) { finite(time, `${this.name}.cancel time`); return this; }
+    cancelScheduledValues(time) { finite(time, `${this.name}.cancel time`); this.curves = []; this.times = []; return this; }
+    // Browsers refuse a curve that overlaps any other event on the param.
+    setValueCurveAtTime(values, time, duration) {
+        this.check(values[0], time, 'setValueCurve');
+        finite(duration, `${this.name}.setValueCurve duration`);
+        if (!(duration > 0) || values.length < 2) throw new RangeError(`${this.name}.setValueCurve needs a duration and two values`);
+        for (const value of values) finite(value, `${this.name}.setValueCurve value`);
+        if ((this.times ?? []).some((other) => other > time && other < time + duration) || this.inCurve(time) || this.inCurve(time + duration))
+            throw new Error(`${this.name}.setValueCurve overlaps another event`);
+        (this.curves ??= []).push([time, time + duration]);
+        return this;
+    }
+    inCurve(time) { return (this.curves ?? []).some(([from, to]) => time > from && time < to); }
+    note(time, what) {
+        if (this.inCurve(time)) throw new Error(`${this.name}.${what} inside a value curve`);
+        (this.times ??= []).push(time);
+    }
 }
 
 class FakeNode {
@@ -101,6 +119,13 @@ export function fakeMusicManager({ drums } = {}) {
         musicReverbGain: context.createGain(),
         pinkBuffer: { duration: 4 },
         drumsUsed: used,
-        bank: { buffer(id) { used.add(id); return drums && !drums.has(id) ? undefined : { duration: 1 }; } },
+        bank: {
+            buffer(id) { used.add(id); return drums && !drums.has(id) ? undefined : { duration: 1 }; },
+            // Recorded instruments: every note loaded once its group is asked for.
+            load(group) { this.loaded.add(group); return Promise.resolve(); },
+            release(group) { this.loaded.delete(group); },
+            slots(id) { return this.loaded.has(`inst-${id.slice(2)}`) ? Array.from({ length: 16 }, () => ({ duration: 2.4 })) : undefined; },
+            loaded: new Set(),
+        },
     };
 }

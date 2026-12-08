@@ -1,6 +1,7 @@
 import { clamp } from './random.js';
 import { hz, weightedIndex } from './musicKit.js';
 import { PIECE_BY_ID, PIECES_BY_CONTEXT, ROTATION, isApproved, dockThemeFor, pieceWeight } from './musicScore.js';
+import { INSTRUMENTS } from './musicInstruments.js';
 
 // Adaptive score director.
 //
@@ -24,8 +25,10 @@ import { PIECE_BY_ID, PIECES_BY_CONTEXT, ROTATION, isApproved, dockThemeFor, pie
 // Instruments: detuned wavetable pads through a stereo chorus, soft FM keys
 // and bells into a tempo-synced ping-pong delay, formant choir, bowed string
 // ensemble, mallets, monophonic synths (persistent oscillators, sequenced by
-// automation: no per-note nodes), and a forged percussion kit from the sound
-// bank (group 'music').
+// automation: no per-note nodes), a forged percussion kit from the sound
+// bank (group 'music') and recorded acoustic instruments (guitar, steel,
+// banjo, fiddle, harmonica, upright bass; tools/audio/instruments.mjs), each
+// loaded only while a piece that names it in `instruments` plays.
 const LOOKAHEAD = 0.22;
 // A calm place must hold this long before the score follows it, so skirting
 // a field edge or a planet's range does not swap pieces back and forth.
@@ -127,6 +130,28 @@ function renderString(context, midi, tone) {
     const fade = Math.floor(STRING_RATE * 0.02);
     for (let n = 0; n < fade; n += 1) out[length - 1 - n] *= n / fade;
     return buffer;
+}
+
+// Recorded instruments: a note at the attack level the samples are cut to
+// sounds about as loud as a synth voice at the same `level`.
+const SAMPLE_GAIN = 10;
+// guitar() tones that play recordings once loaded; the plucked-string
+// model stands in until then.
+const SAMPLED_TONES = { acoustic: 'round', banjo: 'banjo' };
+// A guitar() level on a recording matches the plucked-string model's body.
+const SAMPLED_GUITAR = 0.2;
+
+// A solo voice on a recorded instrument, with the MonoSynth note()
+// signature so the same melody helpers drive it. Each note is its own
+// buffer source; vibrato and slides are automation on that source.
+class SampledVoice {
+    constructor(director, group, name, options) {
+        this.director = director; this.group = group; this.name = name; this.options = options;
+    }
+    note(at, midi, seconds, level, cutoff, glide = 0, from = 0) {
+        this.director.sample(at, this.name, midi, level, { ...this.options, seconds, from, glide: from ? Math.max(glide, this.options.glide ?? 0.05) : 0 }, this.group);
+    }
+    stop() { /* notes end on their own */ }
 }
 
 // A persistent two-oscillator mono synth. Notes are automation events on its
@@ -396,6 +421,7 @@ export class MusicDirector {
         const echo = this.beat * (piece.echo ?? 0.75);
         this.echoLeft.delayTime.setTargetAtTime(echo, now, 0.05);
         this.echoRight.delayTime.setTargetAtTime(echo, now, 0.05);
+        this.loadInstruments(piece, group);
         piece.setup?.(this, group);
         if (combat) {
             // The fight opens with a hit, not a fade; a resumed fight gets a lighter one.
@@ -434,6 +460,75 @@ export class MusicDirector {
         return this.synth(group, input, options);
     }
 
+    // A solo voice on a recorded instrument. Options: pan, wet, echo, attack
+    // (a steel swell is slow), release, vibrato (cents) at `rate` after
+    // `delay`, offset (seconds into the recording, past a pick).
+    instrument(group, name, options = {}) {
+        return new SampledVoice(this, group, name, options);
+    }
+
+    // One recorded note: the nearest loaded sample, repitched. `seconds` > 0
+    // releases the note then (else it rings out); `from` starts it that many
+    // semitones away and glides home after `hold` (a slide or a bend).
+    // Returns false while the instrument is not loaded.
+    sample(at, name, midi, level, { seconds = 0, attack = 0.004, release = 0.08, from = 0, hold = 0, glide = 0.05, vibrato = 0, rate = 5, delay = 0.3, offset = 0, cutoff = 0, pan = 0, wet = 0.35, echo = 0 } = {}, group = this.group) {
+        const notes = INSTRUMENTS[name]?.notes, slots = this.manager.bank.slots?.(`i-${name}`);
+        if (!notes || !slots || !group) return false;
+        let pick = -1;
+        for (let index = 0; index < notes.length; index += 1)
+            if (slots[index] && (pick < 0 || Math.abs(notes[index].midi - midi) < Math.abs(notes[pick].midi - midi))) pick = index;
+        if (pick < 0) return false;
+        const context = this.context, buffer = slots[pick], note = notes[pick];
+        const source = context.createBufferSource(), gain = context.createGain();
+        const speed = Math.pow(2, (midi - note.midi) / 12);
+        const natural = Math.max(0.05, (buffer.duration - offset) / speed);
+        const sounding = seconds > 0 ? Math.min(seconds, natural) : natural;
+        const stopAt = at + Math.min(natural, sounding + release * 6) + 0.02;
+        source.buffer = buffer;
+        source.playbackRate.setValueAtTime(speed, at);
+        // Vibrato fades in after `delay`, as a player's would.
+        const span = stopAt - at - delay;
+        if (vibrato > 0 && span > 0.15) {
+            const points = Math.ceil(span * 40) + 2, curve = new Float32Array(points);
+            for (let index = 0; index < points; index += 1) {
+                const time = span * index / (points - 1);
+                curve[index] = speed * Math.pow(2, vibrato * Math.min(1, time / 0.4) * Math.sin(2 * Math.PI * rate * time) / 1200);
+            }
+            source.playbackRate.setValueCurveAtTime(curve, at + delay, span);
+        }
+        if (from) {
+            source.detune.setValueAtTime(note.tune + from * 100, at);
+            source.detune.setValueAtTime(note.tune + from * 100, at + hold);
+            source.detune.setTargetAtTime(note.tune, at + hold, glide);
+        }
+        else source.detune.value = note.tune;
+        const peak = level * SAMPLE_GAIN;
+        if (attack > 0.006) { gain.gain.setValueAtTime(0, at); gain.gain.linearRampToValueAtTime(peak, at + attack); }
+        else gain.gain.setValueAtTime(peak, at);
+        if (sounding < natural) gain.gain.setTargetAtTime(0, at + sounding, release);
+        let tail = source;
+        if (cutoff > 0) {
+            const filter = context.createBiquadFilter();
+            filter.type = 'lowpass'; filter.Q.value = 0.7; filter.frequency.value = cutoff;
+            source.connect(filter); tail = filter;
+        }
+        tail.connect(gain);
+        source.start(at, offset); source.stop(stopAt);
+        this.route(gain, pan, group.bus, wet, echo, group);
+        return true;
+    }
+
+    // A piece's recorded instruments load when it begins and are released
+    // once no playing or fading piece needs them.
+    loadInstruments(piece, group) {
+        group.instruments = piece.instruments ?? [];
+        for (const name of group.instruments) this.manager.bank.load?.(`inst-${name}`);
+    }
+    releaseInstruments(group) {
+        const live = new Set([...(this.group?.instruments ?? []), ...(this.retired ?? []).flatMap((other) => other.instruments ?? [])]);
+        for (const name of group.instruments ?? []) if (!live.has(name)) this.manager.bank.release?.(`inst-${name}`);
+    }
+
     // Fade a group out, then stop its synths and drop it from the graph.
     retire(group, seconds) {
         const now = this.context.currentTime;
@@ -451,6 +546,7 @@ export class MusicDirector {
         if (!this.retired?.length || now < this.retired[0].deadAt) return;
         const group = this.retired.shift();
         for (const node of group.nodes) node.disconnect();
+        this.releaseInstruments(group);
     }
 
     // Discrete combat escalation (0/1/2) with hysteresis, so a single
@@ -625,7 +721,12 @@ export class MusicDirector {
     // and a low cutoff). `from` starts the note that many semitones away and
     // glides home after `hold` seconds: a bend (from -2, hold .05) or a
     // slide (from -1, hold 0).
+    // Tones 'acoustic' and 'banjo' play the recorded instruments once loaded.
     guitar(at, midi, level, { tone = 'twang', ring = 0, cutoff = 0, from = 0, hold = 0.04, glide = 0.035, pan = 0, echo = 0.2, wet = 0.35 } = {}, group = this.group) {
+        if (tone in SAMPLED_TONES) {
+            if (this.sample(at, tone, midi, level * SAMPLED_GUITAR, { seconds: ring, release: 0.03, from, hold, glide, cutoff, pan, echo, wet }, group)) return;
+            tone = SAMPLED_TONES[tone];
+        }
         const base = midi - (((midi - STRING_LOW) % STRING_GRID) + STRING_GRID) % STRING_GRID, key = tone + base;
         let buffer = this.stringBuffers.get(key);
         if (!buffer) { buffer = renderString(this.context, base, tone); this.stringBuffers.set(key, buffer); }

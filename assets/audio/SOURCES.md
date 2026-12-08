@@ -25,6 +25,15 @@ Public HQ MP3 previews used, with excerpts, filtering, boundary fades and gain a
 ## ElevenLabs generated effects
 Shield hits and regular explosions: three variants each generated in the project owner's ElevenLabs account on 2026-09-22. Sunlance: supplied by the owner as a_spaceship_fires_a__#3-1790080855029.mp3. Generated with ElevenLabs (https://elevenlabs.io/); these are not CC0 recordings. Applicable ElevenLabs/account license governs these outputs. Designs retained with level adjustment and short boundary fades.
 
+## Score instruments — CC0 and unrestricted recordings
+`music/` holds single notes cut by `tools/audio/instruments.mjs` (onset trim, tuning measured and stored as a detune, attack levelling, fade, 24 kHz mono MP3 at 48 kbps). Played and repitched at run time by the score in `src/game/audioMusic.js`.
+- Acoustic guitar: Martin HD28, recorded by Jeff Learman for the Discord SFZ GM Bank. CC0. https://github.com/sfzinstruments/Discord-SFZ-GM-Bank
+- Steel (played as a lap steel with swells and slides): Gretsch Anniversary from "Black And Green Guitars", Karoryfer Lecolds. CC0. https://github.com/sfzinstruments/karoryfer.black-and-green-guitars
+- Banjo: SX six-string guitar banjo, "ganjo" by itsclipping. CC0. https://github.com/sfzinstruments/ganjo
+- Fiddle: violin, arco mf, University of Iowa Musical Instrument Samples (2012), Lawrence Fritts: "may be downloaded and used for any projects, without restrictions". https://theremin.music.uiowa.edu/MIS.html
+- Harmonica: Hohner Special 20 in C and F, Versilian Community Sample Library. CC0. https://github.com/sgossner/VCSL
+- Upright bass: 1958 Otto Rubner double bass, pizzicato, D. Smolken. CC0. https://github.com/sfzinstruments/dsmolken.double-bass
+
 ## Voidrunner sound forge — original synthesis
 Everything in `fx/` is rendered by `tools/audio/forge.mjs` from the recipes in `tools/audio/forge/`: additive, FM, modal and filtered-noise synthesis written for this project. No recordings, samples or third-party material are involved. The files are regenerated with `npm run audio:forge`; `src/game/soundBankManifest.js` is generated alongside them. These layers (recoil, transients, energy tails, debris, hull and shield bodies, fly-bys, engine and hyperdrive loops, interface and alert tones, ambience details and the score's percussion) are stacked with the recordings above at run time; see `src/game/soundEvents.js`. Mono or stereo MP3 at 44.1 kHz, LAME VBR. Loop files carry 0.12 s of their own material before and after the loop window so decoder delay cannot open a gap.
 

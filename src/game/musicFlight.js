@@ -749,13 +749,14 @@ const RIDE_HARP = [
     [[0, 76, 0.5], [0.5, 79, 0.5], [1, 76, 0.5], [1.5, 74, 0.5], [2, 71, 2]],
 ];
 const rideOut = {
-    id: 'combat-ride-out', context: 'combat', title: 'Ride Out', tempo: 156, echo: 0.25, trim: 1.35, resolve: [40, 47, 52, 56, 59],
-    note: 'Outlaw country chase in E: a palm-muted twang riff over a fast brushed train beat; the fiddle saws in at tier 1 with a full kit, steel and harmonica take the top at tier 2.',
+    id: 'combat-ride-out', context: 'combat', title: 'Ride Out', tempo: 156, echo: 0.25, trim: 1.12, resolve: [40, 47, 52, 56, 59],
+    note: 'Outlaw country chase in E: a palm-muted twang riff and slapped upright bass over a fast brushed train beat; the fiddle saws in at tier 1 with a full kit, steel and harmonica take the top at tier 2.',
+    instruments: ['fiddle', 'steel', 'harmonica', 'bass'],
     setup(m, g) {
-        g.bass = m.synth(g, g.bus, { wave: m.waves.bass, detune: 4, q: 1.2, attack: 0.004, release: 0.04 });
-        g.fiddle = m.solo(g, { type: 'sawtooth', detune: 7, q: 1.1, attack: 0.012, release: 0.05, vibrato: 10, rate: 6.2 }, { pan: 0.35, wet: 0.3 });
-        g.steel = m.solo(g, { wave: m.waves.steel, detune: 4, q: 0.8, attack: 0.03, release: 0.12, vibrato: 12, rate: 5.6 }, { pan: -0.2, wet: 0.45, echo: 0.15 });
-        g.harp = m.solo(g, { wave: m.waves.reed, detune: 6, q: 1.2, attack: 0.015, release: 0.06, vibrato: 20, rate: 6 }, { pan: 0.2, wet: 0.35 });
+        g.bass = m.instrument(g, 'bass', { release: 0.04, wet: 0.08 });
+        g.fiddle = m.instrument(g, 'fiddle', { attack: 0.012, release: 0.05, pan: 0.35, wet: 0.3 });
+        g.steel = m.instrument(g, 'steel', { attack: 0.05, release: 0.12, vibrato: 12, rate: 5.6, delay: 0.25, hold: 0.02, glide: 0.05, pan: -0.2, wet: 0.45, echo: 0.15 });
+        g.harp = m.instrument(g, 'harmonica', { attack: 0.015, release: 0.06, vibrato: 16, rate: 6, delay: 0.2, hold: 0.02, glide: 0.04, pan: 0.2, wet: 0.35 });
     },
     bar(m, at, g) {
         const beat = m.beat, tier = m.tier, level = 0.85 + 0.15 * m.intensity, index = m.bar % 8, [root, chord] = RIDE_FORM[index];
