@@ -29,6 +29,8 @@ Shield hits and regular explosions: three variants each generated in the project
 `music/` holds single notes cut by `tools/audio/instruments.mjs` (onset trim, tuning measured and stored as a detune, attack levelling, fade, 24 kHz mono MP3 at 48 kbps). Played and repitched at run time by the score in `src/game/audioMusic.js`.
 - Acoustic guitar: Martin HD28, recorded by Jeff Learman for the Discord SFZ GM Bank. CC0. https://github.com/sfzinstruments/Discord-SFZ-GM-Bank
 - Steel (played as a lap steel with swells and slides): Gretsch Anniversary from "Black And Green Guitars", Karoryfer Lecolds. CC0. https://github.com/sfzinstruments/karoryfer.black-and-green-guitars
+- Electric guitar (open twang and muted staccato notes): the "black" guitar from the same "Black And Green Guitars". CC0.
+- Drum kit (brush stirs, snare, kick, hi-hat, ride, crash, toms; velocity layers and two takes, `kit-*`): "Swirly Drums", Karoryfer Lecolds. CC0. https://github.com/sfzinstruments/karoryfer.swirly-drums
 - Banjo: SX six-string guitar banjo, "ganjo" by itsclipping. CC0. https://github.com/sfzinstruments/ganjo
 - Fiddle: violin, arco mf, University of Iowa Musical Instrument Samples (2012), Lawrence Fritts: "may be downloaded and used for any projects, without restrictions". https://theremin.music.uiowa.edu/MIS.html
 - Harmonica: Hohner Special 20 in C and F, Versilian Community Sample Library. CC0. https://github.com/sgossner/VCSL

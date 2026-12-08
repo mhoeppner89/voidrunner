@@ -65,6 +65,7 @@ test('every piece schedules valid audio for many bars at every combat tier, insi
    // A recorded instrument plays only when its piece names it.
    const sampled=new Set(),sample=director.sample.bind(director);
    director.sample=(at,name,...rest)=>{sampled.add(name);return sample(at,name,...rest);};
+   const hit=director.hit.bind(director);director.hit=(...args)=>{sampled.add('kit');return hit(...args);};
    director.audition={id:piece.id,bars:48,rest:2};
    let bars=0,ended=0;const playBar=director.playBar.bind(director),finish=director.finish.bind(director);
    director.playBar=at=>{bars+=1;playBar(at);};director.finish=at=>{ended+=1;finish(at);};

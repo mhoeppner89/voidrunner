@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// Recorded instruments for the score: acoustic guitar, steel, banjo,
-// fiddle, harmonica and upright bass, one note every few semitones.
+// Recorded instruments for the score: acoustic guitar, steel, electric
+// guitar (open and muted), banjo, fiddle, harmonica, upright bass and a
+// brush drum kit, one note every few semitones.
 //
 //   node tools/audio/instruments.mjs            download (cached), process, write
 //   node tools/audio/instruments.mjs --check    verify the manifest matches the files
@@ -50,6 +51,21 @@ const INSTRUMENTS = {
             midi, url: github('sfzinstruments/karoryfer.black-and-green-guitars', `Samples/green/ord/twang_${NAMES[midi % 12]}${Math.floor(midi / 12)}_mf_rr1.wav`),
         })),
     },
+    // The "black" electric from the same library: the twang lead, and its
+    // staccato (muted) notes for palm-muted riffs, two takes each so a
+    // repeated note never sounds the same twice.
+    tele: {
+        seconds: 2, attack: 0.3,
+        notes: [40, 43, 46, 49, 52, 55, 58, 61, 64, 67, 70, 73, 76, 79, 82].map((midi) => ({
+            midi, url: github('sfzinstruments/karoryfer.black-and-green-guitars', `Samples/black/ord/twang_${NAMES[midi % 12]}${Math.floor(midi / 12)}_f_rr1.wav`),
+        })),
+    },
+    mute: {
+        seconds: 0.6, attack: 0.15, measure: 0.04,
+        notes: [40, 43, 46, 49, 52, 55, 58, 61, 64, 67].flatMap((midi) => [1, 2].map((take) => ({
+            midi, take, url: github('sfzinstruments/karoryfer.black-and-green-guitars', `Samples/black/stac/staccato_${NAMES[midi % 12]}${Math.floor(midi / 12)}_rr${take}.wav`),
+        }))),
+    },
     // SX six-string guitar banjo, itsclipping "ganjo" (CC0).
     banjo: {
         seconds: 1.4, attack: 0.2,
@@ -82,6 +98,22 @@ const INSTRUMENTS = {
             midi: midiOf(name), url: github('sfzinstruments/dsmolken.double-bass', `pizz/pizz_${name}_ma.wav`),
         })),
     },
+};
+
+// Brush kit, Karoryfer "Swirly Drums" (CC0): each hit keeps a few velocity
+// layers (`layers`, the library's own numbers) and two takes of each. Mics
+// are summed with `mix` weights. A hit keeps its layers' natural levels.
+const swirly = (path) => github('sfzinstruments/karoryfer.swirly-drums', `Samples/${path}`);
+const KIT = {
+    kick: { seconds: 0.8, layers: [8, 14, 20], top: 22, path: (v, r) => [[`marching_kick/marching_kick_vl${v}_rr${r}_beater.wav`, 0.6], [`marching_kick/marching_kick_vl${v}_rr${r}_reso.wav`, 0.8]] },
+    snare: { seconds: 0.9, layers: [3, 6, 9, 12], top: 12, path: (v, r) => [[`snare_main/snare_hit_vl${v}_rr${r}_top.wav`, 0.8], [`snare_main/snare_hit_vl${v}_rr${r}_btm.wav`, 0.4]] },
+    stir: { seconds: 2.4, layers: [1, 2], top: 2, from: 0.5, path: (v, r) => [[`snare_stir/stir_dl${v}_rr${r}.wav`, 1]] },
+    hat: { seconds: 0.5, layers: [4, 8, 12], top: 12, path: (v, r) => [[`hat_closed/hh_closed_vl${v}_rr${r}.wav`, 1]] },
+    foot: { seconds: 0.4, layers: [6], top: 9, path: (v, r) => [[`hat_foot/hh_foot_vl${v}_rr${r}.wav`, 1]] },
+    ride: { seconds: 2.4, layers: [6, 12], top: 15, path: (v, r) => [[`ride/ride_vl${v}_rr${r}.wav`, 1]] },
+    crash: { seconds: 3, layers: [10], top: 12, takes: [1], path: (v, r) => [[`crash/crash_vl${v}_rr${r}.wav`, 1]] },
+    tom: { seconds: 1.2, layers: [9], top: 12, takes: [1], path: (v, r) => [[`tom_mhi/tom_mhi_vl${v}_rr${r}.wav`, 1]] },
+    'tom-low': { seconds: 1.4, layers: [9], top: 12, takes: [1], path: (v, r) => [[`tom_floor/tom_floor_vl${v}_rr${r}.wav`, 1]] },
 };
 
 function fetchCached(url) {
@@ -159,21 +191,50 @@ function shape(x, start, spec) {
     return out;
 }
 
+// Unpitched hits: summed mics, cut at the onset, one gain per hit so the
+// velocity layers keep their natural dynamics.
+function buildKit() {
+    const notes = [];
+    for (const [hit, spec] of Object.entries(KIT)) {
+        const cuts = [];
+        for (const layer of spec.layers) for (const rr of spec.takes ?? [1, 2]) {
+            const parts = spec.path(layer, rr).map(([path, weight]) => [decode(fetchCached(swirly(path))), weight]);
+            const length = Math.max(...parts.map(([x]) => x.length)), sum = new Float32Array(length);
+            for (const [x, weight] of parts) for (let i = 0; i < x.length; i += 1) sum[i] += x[i] * weight;
+            const begin = spec.from ? Math.round(RATE * spec.from) : onset(sum);
+            const size = Math.round(RATE * spec.seconds), out = new Float32Array(size);
+            out.set(sum.subarray(begin, Math.min(sum.length, begin + size)));
+            // A stir is cut from inside a long swirl: fade both ends.
+            const rise = spec.from ? Math.round(RATE * 0.08) : 0, fade = Math.round(RATE * Math.min(0.3, spec.seconds * 0.3));
+            for (let i = 0; i < size; i += 1) out[i] *= Math.min(1, rise ? i / rise : 1, i > size - fade ? ((size - i) / fade) ** 2 : 1);
+            cuts.push({ layer, rr, out });
+        }
+        const gain = 0.89 / Math.max(...cuts.map(({ out }) => peakOf(out)));
+        for (const { layer, rr, out } of cuts) {
+            for (let i = 0; i < out.length; i += 1) out[i] *= gain;
+            const file = `kit-${hit}-${layer}-${rr}.mp3`;
+            encode(out, join(OUT, file));
+            notes.push({ hit, vel: Math.round(layer / spec.top * 100) / 100, file: `music/${file}` });
+        }
+    }
+    return { seconds: Math.max(...Object.values(KIT).map((spec) => spec.seconds)), notes };
+}
+
 function build() {
     mkdirSync(OUT, { recursive: true });
     for (const file of readdirSync(OUT)) if (file.endsWith('.mp3')) rmSync(join(OUT, file));
     const manifest = {}, problems = [];
     for (const [name, spec] of Object.entries(INSTRUMENTS)) {
         const notes = [];
-        const take = (x, from, to, expected, source) => {
-            const start = onset(x, from, to), measured = pitch(x, start + Math.round(RATE * 0.12), expected);
+        const take = (x, from, to, expected, source, rr = 0) => {
+            const start = onset(x, from, to), measured = pitch(x, start + Math.round(RATE * (spec.measure ?? 0.12)), expected);
             const tune = Math.round((expected - measured.midi) * 100);
             if (Math.abs(tune) > 60 || measured.clarity < 0.6) problems.push(`${name} ${expected}: measured ${measured.midi.toFixed(2)} clarity ${measured.clarity.toFixed(2)} (${source})`);
-            const file = `${name}-${expected}.mp3`;
+            const file = `${name}-${expected}${rr ? `-${rr}` : ''}.mp3`;
             encode(shape(x, start, spec), join(OUT, file));
             notes.push({ midi: expected, file: `music/${file}`, tune: Math.abs(tune) <= 60 ? tune : 0 });
         };
-        if (spec.notes) for (const note of spec.notes) { const x = decode(fetchCached(note.url)); take(x, 0, x.length, note.midi, note.url); }
+        if (spec.notes) for (const note of spec.notes) { const x = decode(fetchCached(note.url)); take(x, 0, x.length, note.midi, note.url, note.take); }
         for (const run of spec.runs ?? []) {
             const x = decode(fetchCached(run.url)), parts = segments(x);
             // Pick each kept note by its measured pitch, not by position:
@@ -187,13 +248,15 @@ function build() {
                 take(x, scored[0].part[0], scored[0].part[1], midi, run.url);
             }
         }
-        notes.sort((a, b) => a.midi - b.midi);
+        notes.sort((a, b) => a.midi - b.midi || a.file.localeCompare(b.file));
         manifest[name] = { seconds: spec.seconds, notes };
         console.log(`${name}: ${notes.map((n) => `${n.midi}${n.tune ? (n.tune > 0 ? '+' : '') + n.tune : ''}`).join(' ')}`);
     }
+    manifest.kit = buildKit();
+    console.log(`kit: ${manifest.kit.notes.length} hits`);
     if (problems.length) { console.error(problems.join('\n')); process.exitCode = 1; }
     const bytes = readdirSync(OUT).reduce((sum, file) => sum + statSync(join(OUT, file)).size, 0);
-    writeFileSync(MANIFEST, `// Generated by tools/audio/instruments.mjs. Do not edit.\n// Recorded notes for the score's acoustic instruments: \`tune\` is the\n// detune in cents that brings each recording onto its MIDI note.\nexport const INSTRUMENT_RATE = ${OUT_RATE};\nexport const INSTRUMENTS = ${JSON.stringify(manifest, null, 1).replace(/\n\s*(?=[\]}]|"(?:file|tune)")/g, ' ').replace(/\{ "midi"/g, '{"midi"')};\n`);
+    writeFileSync(MANIFEST, `// Generated by tools/audio/instruments.mjs. Do not edit.\n// Recorded notes for the score's acoustic instruments: \`tune\` is the\n// detune in cents that brings each recording onto its MIDI note.\nexport const INSTRUMENT_RATE = ${OUT_RATE};\nexport const INSTRUMENTS = ${JSON.stringify(manifest, null, 1).replace(/\n\s*(?=[\]}]|"(?:file|tune|vel)")/g, ' ').replace(/\{ "(midi|hit)"/g, '{"$1"')};\n`);
     console.log(`${readdirSync(OUT).length} files, ${(bytes / 1024).toFixed(0)} KB`);
 }
 

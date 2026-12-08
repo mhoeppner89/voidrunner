@@ -1,5 +1,5 @@
 import { clamp } from './random.js';
-import { hits, phrase, section, trainBeat, soloLine, guitarLine, chordBelow } from './musicKit.js';
+import { hits, phrase, section, trainBeat, brushTrain, soloLine, guitarLine, chordBelow } from './musicKit.js';
 
 // Open-space score. One shared pool plays everywhere; every star system adds
 // two signature pieces that only play there and are favoured three to one.
@@ -479,9 +479,9 @@ const HAUL_LICKS = [
 ];
 const HAUL_SHIFT = { G: 0, C: 5, D: -5 };
 const longHaul = {
-    id: 'open-long-haul', title: 'Long Haul', tempo: 100, echo: 0.25, trim: 1.18, weight: 0.4,
-    note: 'Frontier song in G: upright bass boom-chick, acoustic chick and a brushed train beat; the four passes hand the tune from lap steel to Telecaster answers to harmonica over a banjo roll.',
-    instruments: ['acoustic', 'steel', 'harmonica', 'banjo', 'bass'],
+    id: 'open-long-haul', title: 'Long Haul', tempo: 100, echo: 0.25, trim: 1.15, weight: 0.4,
+    note: 'Frontier song in G, all recorded: upright bass boom-chick, acoustic chick and a brush-kit train beat; the four passes hand the tune from lap steel to electric twang answers to harmonica over a banjo roll.',
+    instruments: ['acoustic', 'steel', 'tele', 'harmonica', 'banjo', 'bass', 'kit'],
     setup(m, g) {
         g.bass = m.instrument(g, 'bass', { release: 0.06, wet: 0.12 });
         g.steel = m.instrument(g, 'steel', { attack: 0.12, release: 0.25, vibrato: 9, rate: 4.6, delay: 0.35, hold: 0.04, glide: 0.09, pan: 0.3, wet: 0.55, echo: 0.12 });
@@ -498,14 +498,14 @@ const longHaul = {
         // Chick: a short acoustic strum on 2 and 4, an upstroke ghost now and then.
         for (const b of [1, 3]) m.strum(at + b * beat, voicing, 0.045 * level, { tone: 'acoustic', ring: 0.17, cutoff: 3200, pan: -0.3, echo: 0, wet: 0.2 });
         if (m.chance(0.35)) m.strum(at + 3.5 * beat, voicing.slice(1), 0.022 * level, { tone: 'acoustic', ring: 0.1, cutoff: 2600, pan: -0.3, up: true, echo: 0, wet: 0.15 });
-        trainBeat(m, at, level, { eighths: pass === 0, kick: pass === 0 ? 0.16 : 0.24 });
+        brushTrain(m, at, 1.4 * level, { eighths: pass === 0, kick: pass === 0 ? 0.35 : 0.5 });
         if (pass === 0) {
             // Steel swells on the chord changes.
             if (index % 2 === 0) soloLine(m, at, g.steel, [[0, voicing[3] + (name === 'G' ? 4 : 0), 3.6, -2]], 0.026 * level, 2200);
         }
         else if (pass === 1) soloLine(m, at, g.steel, HAUL_TUNE[index], 0.032 * level, 2600);
         else if (pass === 2) {
-            if (index % 2 === 1) guitarLine(m, at, m.pick(HAUL_LICKS), 0.07 * level, { tone: 'twang', ring: 0.9, transpose: HAUL_SHIFT[name], pan: 0.35, echo: 0.3, wet: 0.3 });
+            if (index % 2 === 1) guitarLine(m, at, m.pick(HAUL_LICKS), 0.06 * level, { tone: 'tele', ring: 0.9, transpose: HAUL_SHIFT[name], pan: 0.35, echo: 0.3, wet: 0.3 });
             else soloLine(m, at, g.steel, [[0, voicing[3] + (name === 'G' ? 4 : 0), 1.8, -2]], 0.022 * level, 2000);
         }
         else {
@@ -517,12 +517,14 @@ const longHaul = {
             [1, 2, 3, 0, 1, 3, 0, 3].forEach((voice, step) => m.guitar(at + step * beat * 0.5, step % 2 && step > 4 ? 67 : voicing[voice] + (voice === 0 ? 12 : 0),
                 (step % 2 ? 0.022 : 0.03) * level, { tone: 'banjo', pan: 0.45, echo: 0, wet: 0.2 }));
         }
-        if (index === 15 && m.chance(0.6)) m.drum(at + beat * 3.5, 'm-brush', 0.12 * level, { wet: 0.3 });
+        // A snare pickup into the next sixteen bars.
+        if (index === 15 && m.chance(0.6)) [3, 3.25, 3.5, 3.75].forEach((b, i) => m.hit(at + b * beat, 'snare', (0.35 + i * 0.1) * level, { vel: 0.5 + i * 0.15, wet: 0.2 }));
     },
     end(m, at, sting) {
         m.strum(at, [43, 47, 50, 55, 59, 67], 0.06, { tone: 'acoustic', wet: 0.5, echo: 0 }, sting);
-        m.guitar(at + m.beat * 0.5, 74, 0.05, { tone: 'twang', from: -2, hold: 0.15, glide: 0.08, wet: 0.6, echo: 0.4 }, sting);
-        m.pad(at, 43, 3, 0.05, { cutoff: 300, attack: 0.05, release: 2.5, wave: 'bass', wet: 0.4 }, sting);
+        m.sample(at, 'bass', 31, 0.12, { wet: 0.2 }, sting);
+        m.hit(at, 'ride', 0.25, { vel: 0.4, pan: -0.3, wet: 0.4 }, sting);
+        m.guitar(at + m.beat * 0.5, 74, 0.05, { tone: 'tele', from: -2, hold: 0.15, glide: 0.08, wet: 0.6, echo: 0.4 }, sting);
     },
 };
 
@@ -552,9 +554,9 @@ const PORCH_TUNE = [
     [[1, 62, 1], [2, 64, 1]],
 ];
 const porchLight = {
-    id: 'open-porch-light', title: 'Porch Light', tempo: 88, beats: 3, echo: 0.5, trim: 1.5, weight: 0.4,
-    note: 'Country waltz in D: fingerpicked acoustic and upright bass over brushes; lap steel sings the tune, then a fiddle, and a borrowed G minor chord sighs in the second half.',
-    instruments: ['acoustic', 'steel', 'fiddle', 'bass'],
+    id: 'open-porch-light', title: 'Porch Light', tempo: 88, beats: 3, echo: 0.5, trim: 1.45, weight: 0.4,
+    note: 'Country waltz in D, all recorded: fingerpicked acoustic and upright bass over a brush kit; lap steel sings the tune, then a fiddle, and a borrowed G minor chord sighs in the second half.',
+    instruments: ['acoustic', 'steel', 'fiddle', 'bass', 'kit'],
     setup(m, g) {
         g.bass = m.instrument(g, 'bass', { release: 0.12, wet: 0.15 });
         g.steel = m.instrument(g, 'steel', { attack: 0.16, release: 0.35, vibrato: 9, rate: 4.4, delay: 0.4, hold: 0.05, glide: 0.1, pan: 0.25, wet: 0.6, echo: 0.1 });
@@ -568,10 +570,10 @@ const porchLight = {
         m.guitar(at, (index % 2 ? alternate : root) + 12, 0.06 * level, { tone: 'acoustic', pan: -0.2, echo: 0, wet: 0.3 });
         for (const b of [1, 2]) m.strum(at + b * beat, upper.slice(1), 0.04 * level, { tone: 'acoustic', spread: 0.006, pan: -0.15, echo: 0, wet: 0.3 });
         for (const [b, voice] of [[0.5, 0], [1.5, 2], [2.5, 1]]) if (m.chance(0.75)) m.guitar(at + b * beat, upper[voice], 0.03 * level, { tone: 'acoustic', pan: 0.1, echo: 0, wet: 0.3 });
-        // Waltz brushes: a sweep across the bar, taps on 2 and 3.
-        if (index % 2 === 0) m.drum(at, 'm-brush', 0.09 * level, { pan: 0.2, wet: 0.25 });
-        for (const b of [1, 2]) m.drum(at + b * beat, 'm-brush-tap', (b === 1 ? 0.1 : 0.075) * level, { pan: 0.2, rate: m.range(0.97, 1.04), wet: 0.15 });
-        if (pass >= 1) m.drum(at, 'm-kick', 0.12 * level, { rate: 1.1 });
+        // Waltz brushes: a stir across the bar, taps on 2 and 3, a soft kick on 1.
+        m.hit(at, 'stir', 0.5 * level, { vel: 0.5, seconds: m.barSeconds, pan: 0.2, wet: 0.25 });
+        for (const b of [1, 2]) m.hit(at + b * beat, 'snare', (b === 1 ? 0.45 : 0.34) * level, { vel: b === 1 ? 0.5 : 0.25, pan: 0.1, wet: 0.15 });
+        if (pass >= 1) m.hit(at, 'kick', 0.42 * level, { vel: 0.36, wet: 0 });
         const tune = PORCH_TUNE[index];
         if (pass === 0) { if (index % 4 === 0) soloLine(m, at, g.steel, [[0, upper[2] + 12, 2.8, -2]], 0.02 * level, 2000); }
         else if (pass === 1) soloLine(m, at, g.steel, tune, 0.03 * level, 2500);
@@ -583,7 +585,8 @@ const porchLight = {
     },
     end(m, at, sting) {
         m.strum(at, [38, 45, 50, 57, 62, 66], 0.06, { tone: 'acoustic', spread: 0.03, wet: 0.5, echo: 0 }, sting);
-        m.pad(at, 38, 3.5, 0.05, { cutoff: 280, attack: 0.1, release: 3, wave: 'bass', wet: 0.4 }, sting);
+        m.sample(at, 'bass', 26, 0.11, { wet: 0.25 }, sting);
+        m.hit(at, 'ride', 0.2, { vel: 0.4, pan: -0.3, wet: 0.45 }, sting);
     },
 };
 

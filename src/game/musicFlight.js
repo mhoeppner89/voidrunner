@@ -1,5 +1,5 @@
 import { clamp } from './random.js';
-import { hits, phrase, section, trainBeat, soloLine } from './musicKit.js';
+import { hits, phrase, section, trainBeat, brushTrain, soloLine } from './musicKit.js';
 
 // Flight scores outside open space: near planets, in the belts, in the
 // graveyard, running dark and in combat. `regions` weights a piece by the
@@ -749,9 +749,9 @@ const RIDE_HARP = [
     [[0, 76, 0.5], [0.5, 79, 0.5], [1, 76, 0.5], [1.5, 74, 0.5], [2, 71, 2]],
 ];
 const rideOut = {
-    id: 'combat-ride-out', context: 'combat', title: 'Ride Out', tempo: 156, echo: 0.25, trim: 1.12, resolve: [40, 47, 52, 56, 59],
-    note: 'Outlaw country chase in E: a palm-muted twang riff and slapped upright bass over a fast brushed train beat; the fiddle saws in at tier 1 with a full kit, steel and harmonica take the top at tier 2.',
-    instruments: ['fiddle', 'steel', 'harmonica', 'bass'],
+    id: 'combat-ride-out', context: 'combat', title: 'Ride Out', tempo: 156, echo: 0.25, trim: 1.08, resolve: [40, 47, 52, 56, 59],
+    note: 'Outlaw country chase in E, all recorded: a palm-muted electric riff and upright bass over a fast train beat; the fiddle saws in at tier 1 with the full kit, steel and harmonica take the top at tier 2.',
+    instruments: ['tele', 'mute', 'fiddle', 'steel', 'harmonica', 'bass', 'kit'],
     setup(m, g) {
         g.bass = m.instrument(g, 'bass', { release: 0.04, wet: 0.08 });
         g.fiddle = m.instrument(g, 'fiddle', { attack: 0.012, release: 0.05, pan: 0.35, wet: 0.3 });
@@ -764,23 +764,33 @@ const rideOut = {
         for (let step = 0; step < 8; step += 1)
             g.bass.note(at + step * beat * 0.5, root - 12 + (tier >= 1 && step % 2 ? 12 : 0) + (step === 6 && index % 2 ? 7 : 0), beat * 0.4, (step % 2 ? 0.08 : 0.11) * level, 380 + tier * 90);
         // The riff: palm-muted eighths, the downbeat let ring.
-        RIDE_RIFF[index % 2].forEach(([b, offset], step) => m.guitar(at + b * beat, root + offset, (step === 0 ? 0.09 : 0.07) * level,
-            step === 0 ? { tone: 'twang', ring: beat * 0.9, cutoff: 3400, pan: -0.3, echo: 0.15, wet: 0.2 } : { tone: 'twang', ring: beat * 0.2, cutoff: 1500, pan: -0.3, echo: 0, wet: 0 }));
-        if (index === 0 || index === 4) m.strum(at, [root, root + 7, root + 12, root + 16, root + 19], 0.05 * level, { tone: 'twang', cutoff: 3000, pan: 0.3, echo: 0.2, wet: 0.35 });
-        trainBeat(m, at, level, { eighths: tier === 0, kick: tier >= 1 ? 0.34 : 0.26, snare: tier >= 1 ? 0.14 : 0.08, accent: 0.17, ghost: tier >= 1 ? 0.05 : 0.04 });
-        if (tier >= 2) for (let step = 1; step < 8; step += 2) m.drum(at + step * beat * 0.5, 'm-hat', 0.045, { pan: 0.3, rate: m.range(0.97, 1.03) });
+        RIDE_RIFF[index % 2].forEach(([b, offset], step) => m.guitar(at + b * beat, root + offset, (step === 0 ? 0.08 : 0.07) * level,
+            step === 0 ? { tone: 'tele', ring: beat * 0.9, pan: -0.3, echo: 0.15, wet: 0.2 } : { tone: 'mute', ring: beat * 0.3, pan: -0.3, echo: 0, wet: 0 }));
+        if (index === 0 || index === 4) m.strum(at, [root, root + 7, root + 12, root + 16, root + 19], 0.045 * level, { tone: 'tele', pan: 0.3, echo: 0.2, wet: 0.35 });
+        brushTrain(m, at, 1.6 * level, { eighths: tier === 0, stir: tier === 0 ? 0.3 : 0, kick: tier >= 1 ? 0.7 : 0.5, snare: tier >= 1 ? 0.6 : 0, backbeat: 0.5, ghost: tier >= 1 ? 0.3 : 0.25, hat: tier >= 2 ? 0.3 : 0 });
         if (tier >= 1) {
             // Fiddle sawing chord tones in eighths, shuffle-bowed accents on the offbeats.
             const pattern = [0, 1, 2, 1, 0, 1, 2, 1];
             pattern.forEach((voice, step) => g.fiddle.note(at + step * beat * 0.5, chord[voice], beat * 0.42, (step % 2 ? 0.026 : 0.02) * level, 2600));
-            if (index % 4 === 3) for (let i = 0; i < 4; i += 1) m.drum(at + 3 * beat + i * beat * 0.25, 'm-tom', (0.22 + i * 0.03) * level, { rate: [1.2, 1.1, 1, 0.9][i], pan: [-0.5, -0.2, 0.2, 0.5][i], wet: 0.3 });
+            if (index % 4 === 3) for (let i = 0; i < 4; i += 1) m.hit(at + 3 * beat + i * beat * 0.25, i < 2 ? 'tom' : 'tom-low', (0.55 + i * 0.07) * level, { vel: 0.75, rate: [1.06, 0.97, 1.04, 0.95][i], pan: [-0.4, -0.2, 0.2, 0.4][i], wet: 0.25 });
         }
         if (tier >= 2) {
             if (index < 4) soloLine(m, at, g.steel, RIDE_STEEL[index], 0.032 * level, 3200, { glide: 0.03 });
             else soloLine(m, at, g.harp, RIDE_HARP[index - 4], 0.03 * level, 2600, { glide: 0.03 });
         }
-        if (index === 7) m.drum(at + m.barSeconds - 1.6, 'm-rev-cym', 0.22, { wet: 0.4 });
-        if (index === 0 && m.bar > 0 && tier >= 1) m.drum(at, 'm-anvil', 0.12 * level, { wet: 0.45 });
+        if (index === 0 && m.bar > 0 && tier >= 1) m.hit(at, 'crash', 0.45 * level, { vel: 1, pan: 0.35, wet: 0.3 });
+    },
+    // The fight over: the E chord rung out over a last bass note and ride.
+    resolution(m, at, sting) {
+        m.strum(at, [40, 47, 52, 56, 59, 64], 0.05, { tone: 'tele', spread: 0.03, pan: -0.2, echo: 0.3, wet: 0.6 }, sting);
+        m.sample(at, 'bass', 28, 0.11, { wet: 0.3 }, sting);
+        m.hit(at, 'ride', 0.25, { vel: 0.4, pan: 0.3, wet: 0.5 }, sting);
+    },
+    // The fight opens on the band: crash, kick and a rung E chord.
+    opening(m, at, g, weight) {
+        m.hit(at, 'crash', 0.45 * weight, { vel: 1, pan: 0.35, wet: 0.35 });
+        m.hit(at, 'kick', 0.8 * weight, { vel: 1, wet: 0 });
+        m.strum(at, [40, 47, 52, 56, 59, 64], 0.06 * weight, { tone: 'tele', spread: 0.008, pan: -0.2, echo: 0.2, wet: 0.4 });
     },
 };
 

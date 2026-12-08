@@ -55,6 +55,82 @@ export const INSTRUMENTS = {
     "midi": 79, "file": "music/steel-79.mp3", "tune": 8 },
    {
     "midi": 82, "file": "music/steel-82.mp3", "tune": 9 } ] },
+ "tele": {
+  "seconds": 2,
+  "notes": [
+   {
+    "midi": 40, "file": "music/tele-40.mp3", "tune": -14 },
+   {
+    "midi": 43, "file": "music/tele-43.mp3", "tune": -19 },
+   {
+    "midi": 46, "file": "music/tele-46.mp3", "tune": -19 },
+   {
+    "midi": 49, "file": "music/tele-49.mp3", "tune": -1 },
+   {
+    "midi": 52, "file": "music/tele-52.mp3", "tune": -19 },
+   {
+    "midi": 55, "file": "music/tele-55.mp3", "tune": -18 },
+   {
+    "midi": 58, "file": "music/tele-58.mp3", "tune": -18 },
+   {
+    "midi": 61, "file": "music/tele-61.mp3", "tune": -10 },
+   {
+    "midi": 64, "file": "music/tele-64.mp3", "tune": -5 },
+   {
+    "midi": 67, "file": "music/tele-67.mp3", "tune": -4 },
+   {
+    "midi": 70, "file": "music/tele-70.mp3", "tune": -3 },
+   {
+    "midi": 73, "file": "music/tele-73.mp3", "tune": -1 },
+   {
+    "midi": 76, "file": "music/tele-76.mp3", "tune": 1 },
+   {
+    "midi": 79, "file": "music/tele-79.mp3", "tune": 3 },
+   {
+    "midi": 82, "file": "music/tele-82.mp3", "tune": 6 } ] },
+ "mute": {
+  "seconds": 0.6,
+  "notes": [
+   {
+    "midi": 40, "file": "music/mute-40-1.mp3", "tune": -8 },
+   {
+    "midi": 40, "file": "music/mute-40-2.mp3", "tune": -29 },
+   {
+    "midi": 43, "file": "music/mute-43-1.mp3", "tune": -25 },
+   {
+    "midi": 43, "file": "music/mute-43-2.mp3", "tune": -25 },
+   {
+    "midi": 46, "file": "music/mute-46-1.mp3", "tune": -23 },
+   {
+    "midi": 46, "file": "music/mute-46-2.mp3", "tune": -20 },
+   {
+    "midi": 49, "file": "music/mute-49-1.mp3", "tune": -9 },
+   {
+    "midi": 49, "file": "music/mute-49-2.mp3", "tune": -10 },
+   {
+    "midi": 52, "file": "music/mute-52-1.mp3", "tune": -30 },
+   {
+    "midi": 52, "file": "music/mute-52-2.mp3", "tune": -29 },
+   {
+    "midi": 55, "file": "music/mute-55-1.mp3", "tune": -8 },
+   {
+    "midi": 55, "file": "music/mute-55-2.mp3", "tune": -1 },
+   {
+    "midi": 58, "file": "music/mute-58-1.mp3", "tune": -25 },
+   {
+    "midi": 58, "file": "music/mute-58-2.mp3", "tune": -30 },
+   {
+    "midi": 61, "file": "music/mute-61-1.mp3", "tune": -16 },
+   {
+    "midi": 61, "file": "music/mute-61-2.mp3", "tune": -13 },
+   {
+    "midi": 64, "file": "music/mute-64-1.mp3", "tune": -6 },
+   {
+    "midi": 64, "file": "music/mute-64-2.mp3", "tune": -7 },
+   {
+    "midi": 67, "file": "music/mute-67-1.mp3", "tune": -6 },
+   {
+    "midi": 67, "file": "music/mute-67-2.mp3", "tune": -5 } ] },
  "banjo": {
   "seconds": 1.4,
   "notes": [
@@ -154,4 +230,73 @@ export const INSTRUMENTS = {
    {
     "midi": 52, "file": "music/bass-52.mp3", "tune": 1 },
    {
-    "midi": 55, "file": "music/bass-55.mp3", "tune": -4 } ] } };
+    "midi": 55, "file": "music/bass-55.mp3", "tune": -4 } ] },
+ "kit": {
+  "seconds": 3,
+  "notes": [
+   {
+    "hit": "kick", "vel": 0.36, "file": "music/kit-kick-8-1.mp3" },
+   {
+    "hit": "kick", "vel": 0.36, "file": "music/kit-kick-8-2.mp3" },
+   {
+    "hit": "kick", "vel": 0.64, "file": "music/kit-kick-14-1.mp3" },
+   {
+    "hit": "kick", "vel": 0.64, "file": "music/kit-kick-14-2.mp3" },
+   {
+    "hit": "kick", "vel": 0.91, "file": "music/kit-kick-20-1.mp3" },
+   {
+    "hit": "kick", "vel": 0.91, "file": "music/kit-kick-20-2.mp3" },
+   {
+    "hit": "snare", "vel": 0.25, "file": "music/kit-snare-3-1.mp3" },
+   {
+    "hit": "snare", "vel": 0.25, "file": "music/kit-snare-3-2.mp3" },
+   {
+    "hit": "snare", "vel": 0.5, "file": "music/kit-snare-6-1.mp3" },
+   {
+    "hit": "snare", "vel": 0.5, "file": "music/kit-snare-6-2.mp3" },
+   {
+    "hit": "snare", "vel": 0.75, "file": "music/kit-snare-9-1.mp3" },
+   {
+    "hit": "snare", "vel": 0.75, "file": "music/kit-snare-9-2.mp3" },
+   {
+    "hit": "snare", "vel": 1, "file": "music/kit-snare-12-1.mp3" },
+   {
+    "hit": "snare", "vel": 1, "file": "music/kit-snare-12-2.mp3" },
+   {
+    "hit": "stir", "vel": 0.5, "file": "music/kit-stir-1-1.mp3" },
+   {
+    "hit": "stir", "vel": 0.5, "file": "music/kit-stir-1-2.mp3" },
+   {
+    "hit": "stir", "vel": 1, "file": "music/kit-stir-2-1.mp3" },
+   {
+    "hit": "stir", "vel": 1, "file": "music/kit-stir-2-2.mp3" },
+   {
+    "hit": "hat", "vel": 0.33, "file": "music/kit-hat-4-1.mp3" },
+   {
+    "hit": "hat", "vel": 0.33, "file": "music/kit-hat-4-2.mp3" },
+   {
+    "hit": "hat", "vel": 0.67, "file": "music/kit-hat-8-1.mp3" },
+   {
+    "hit": "hat", "vel": 0.67, "file": "music/kit-hat-8-2.mp3" },
+   {
+    "hit": "hat", "vel": 1, "file": "music/kit-hat-12-1.mp3" },
+   {
+    "hit": "hat", "vel": 1, "file": "music/kit-hat-12-2.mp3" },
+   {
+    "hit": "foot", "vel": 0.67, "file": "music/kit-foot-6-1.mp3" },
+   {
+    "hit": "foot", "vel": 0.67, "file": "music/kit-foot-6-2.mp3" },
+   {
+    "hit": "ride", "vel": 0.4, "file": "music/kit-ride-6-1.mp3" },
+   {
+    "hit": "ride", "vel": 0.4, "file": "music/kit-ride-6-2.mp3" },
+   {
+    "hit": "ride", "vel": 0.8, "file": "music/kit-ride-12-1.mp3" },
+   {
+    "hit": "ride", "vel": 0.8, "file": "music/kit-ride-12-2.mp3" },
+   {
+    "hit": "crash", "vel": 0.83, "file": "music/kit-crash-10-1.mp3" },
+   {
+    "hit": "tom", "vel": 0.75, "file": "music/kit-tom-9-1.mp3" },
+   {
+    "hit": "tom-low", "vel": 0.75, "file": "music/kit-tom-low-9-1.mp3" } ] } };

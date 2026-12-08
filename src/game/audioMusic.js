@@ -135,11 +135,19 @@ function renderString(context, midi, tone) {
 // Recorded instruments: a note at the attack level the samples are cut to
 // sounds about as loud as a synth voice at the same `level`.
 const SAMPLE_GAIN = 10;
+// The kit is cut with its loudest layer at full scale.
+const KIT_GAIN = 1;
 // guitar() tones that play recordings once loaded; the plucked-string
 // model stands in until then.
-const SAMPLED_TONES = { acoustic: 'round', banjo: 'banjo' };
+const SAMPLED_TONES = { acoustic: 'round', banjo: 'banjo', tele: 'twang', mute: 'twang' };
 // A guitar() level on a recording matches the plucked-string model's body.
 const SAMPLED_GUITAR = 0.2;
+// Players are never on the grid: recorded notes and hits land within a few
+// milliseconds of the beat and vary a little in level.
+const HUMAN_TIME = 0.007, HUMAN_LEVEL = 0.12;
+// A piece with recorded instruments holds its first bar until they are
+// decoded, for at most this long.
+const LOAD_WAIT = 2.5;
 
 // A solo voice on a recorded instrument, with the MonoSynth note()
 // signature so the same melody helpers drive it. Each note is its own
@@ -318,6 +326,8 @@ export class MusicDirector {
         if (this.current === 'combat') this.updateTier(danger, now);
         // After a stall (hidden tab, long frame) rejoin the clock instead of bursting.
         if (this.nextBar < now - 0.05) this.nextBar = now + 0.06;
+        // Recorded instruments still decoding: hold the first bar.
+        if (this.bar === 0 && now < (this.group?.loadUntil ?? 0)) { this.nextBar = Math.max(this.nextBar, now + 0.06); return; }
         while (this.piece && this.nextBar < now + LOOKAHEAD) {
             if (this.bar >= this.length) { this.finish(this.nextBar); break; }
             this.playBar(this.nextBar);
@@ -421,13 +431,17 @@ export class MusicDirector {
         const echo = this.beat * (piece.echo ?? 0.75);
         this.echoLeft.delayTime.setTargetAtTime(echo, now, 0.05);
         this.echoRight.delayTime.setTargetAtTime(echo, now, 0.05);
-        this.loadInstruments(piece, group);
+        this.loadInstruments(piece, group, now);
         piece.setup?.(this, group);
         if (combat) {
-            // The fight opens with a hit, not a fade; a resumed fight gets a lighter one.
+            // The fight opens with a hit, not a fade; a resumed fight gets a
+            // lighter one. A band piece opens on its own first bar instead.
             const resumed = this.lastCombat?.piece === piece;
-            this.drum(now + 0.02, 'm-impact', resumed ? 0.32 : 0.6, { wet: 0.6 }, this.sting);
-            if (!resumed) this.drum(now + 0.02, 'm-sub-drop', 0.35, {}, this.sting);
+            if (piece.opening) group.opening = resumed ? 0.5 : 1;
+            else {
+                this.drum(now + 0.02, 'm-impact', resumed ? 0.32 : 0.6, { wet: 0.6 }, this.sting);
+                if (!resumed) this.drum(now + 0.02, 'm-sub-drop', 0.35, {}, this.sting);
+            }
             this.nextBar = now + 0.06;
         }
         else {
@@ -471,13 +485,19 @@ export class MusicDirector {
     // releases the note then (else it rings out); `from` starts it that many
     // semitones away and glides home after `hold` (a slide or a bend).
     // Returns false while the instrument is not loaded.
-    sample(at, name, midi, level, { seconds = 0, attack = 0.004, release = 0.08, from = 0, hold = 0, glide = 0.05, vibrato = 0, rate = 5, delay = 0.3, offset = 0, cutoff = 0, pan = 0, wet = 0.35, echo = 0 } = {}, group = this.group) {
+    sample(at, name, midi, level, { seconds = 0, attack = 0.004, release = 0.08, from = 0, hold = 0, glide = 0.05, vibrato = 0, rate = 5, delay = 0.3, offset = 0, cutoff = 0, pan = 0, wet = 0.35, echo = 0, human = 1 } = {}, group = this.group) {
         const notes = INSTRUMENTS[name]?.notes, slots = this.manager.bank.slots?.(`i-${name}`);
         if (!notes || !slots || !group) return false;
-        let pick = -1;
-        for (let index = 0; index < notes.length; index += 1)
-            if (slots[index] && (pick < 0 || Math.abs(notes[index].midi - midi) < Math.abs(notes[pick].midi - midi))) pick = index;
+        // The nearest recorded note; between takes of it, a random one.
+        let pick = -1, ties = 0;
+        for (let index = 0; index < notes.length; index += 1) {
+            if (!slots[index]) continue;
+            const distance = Math.abs(notes[index].midi - midi), best = pick < 0 ? Infinity : Math.abs(notes[pick].midi - midi);
+            if (distance < best) { pick = index; ties = 1; }
+            else if (distance === best && notes[index].midi === notes[pick].midi && this.random() * (ties += 1) < 1) pick = index;
+        }
         if (pick < 0) return false;
+        if (human) [at, level] = this.humanize(at, level, human);
         const context = this.context, buffer = slots[pick], note = notes[pick];
         const source = context.createBufferSource(), gain = context.createGain();
         const speed = Math.pow(2, (midi - note.midi) / 12);
@@ -518,11 +538,49 @@ export class MusicDirector {
         return true;
     }
 
+    // A few milliseconds off the beat and a little louder or softer, as a
+    // player would be; never earlier than the audio clock allows.
+    humanize(at, level, amount = 1) {
+        const shifted = at + (this.random() - 0.5) * 2 * HUMAN_TIME * amount;
+        return [Math.max(this.context.currentTime, shifted), level * (1 + (this.random() - 0.5) * 2 * HUMAN_LEVEL * amount)];
+    }
+
+    // One hit on the recorded brush kit: `vel` (0–1) picks the velocity
+    // layer, so a soft tap also sounds soft; takes alternate at random.
+    // `seconds` cuts a long sound (a stir, a cymbal) short.
+    hit(at, name, level, { vel = 0.7, seconds = 0, rate = 1, pan = 0, wet = 0.2, echo = 0, human = 1 } = {}, group = this.group) {
+        const notes = INSTRUMENTS.kit?.notes, slots = this.manager.bank.slots?.('i-kit');
+        if (!notes || !slots || !group) return false;
+        let pick = -1, ties = 0;
+        for (let index = 0; index < notes.length; index += 1) {
+            if (!slots[index] || notes[index].hit !== name) continue;
+            const distance = Math.abs(notes[index].vel - vel), best = pick < 0 ? Infinity : Math.abs(notes[pick].vel - vel);
+            if (distance < best - 1e-6) { pick = index; ties = 1; }
+            else if (Math.abs(distance - best) <= 1e-6 && this.random() * (ties += 1) < 1) pick = index;
+        }
+        if (pick < 0) return false;
+        if (human) [at, level] = this.humanize(at, level, human);
+        const context = this.context, source = context.createBufferSource(), gain = context.createGain();
+        source.buffer = slots[pick];
+        source.playbackRate.value = rate * (human ? 1 + (this.random() - 0.5) * 0.02 : 1);
+        gain.gain.setValueAtTime(level * KIT_GAIN, at);
+        const natural = slots[pick].duration / source.playbackRate.value;
+        if (seconds > 0 && seconds < natural) gain.gain.setTargetAtTime(0, at + seconds, 0.08);
+        source.connect(gain);
+        source.start(at); source.stop(at + (seconds > 0 ? Math.min(natural, seconds + 0.5) : natural) + 0.02);
+        this.route(gain, pan, group.bus, wet, echo, group);
+        return true;
+    }
+
     // A piece's recorded instruments load when it begins and are released
-    // once no playing or fading piece needs them.
-    loadInstruments(piece, group) {
+    // once no playing or fading piece needs them. Until they are decoded
+    // (or LOAD_WAIT passes) the piece holds its first bar.
+    loadInstruments(piece, group, now) {
         group.instruments = piece.instruments ?? [];
-        for (const name of group.instruments) this.manager.bank.load?.(`inst-${name}`);
+        const loads = group.instruments.map((name) => this.manager.bank.load?.(`inst-${name}`));
+        if (!loads.some((load) => typeof load?.then === 'function')) return;
+        group.loadUntil = now + LOAD_WAIT;
+        Promise.all(loads).then(() => { group.loadUntil = 0; }, () => { group.loadUntil = 0; });
     }
     releaseInstruments(group) {
         const live = new Set([...(this.group?.instruments ?? []), ...(this.retired ?? []).flatMap((other) => other.instruments ?? [])]);
@@ -561,6 +619,7 @@ export class MusicDirector {
         const phrase = this.bar % 8;
         // Eight-bar breathing: four bars build, four relax.
         this.intensity = phrase < 4 ? 0.72 + phrase * 0.09 : 0.99 - (phrase - 3) * 0.075;
+        if (this.group.opening) { this.piece.opening(this, at, this.group, this.group.opening); this.group.opening = 0; }
         this.piece.bar(this, at, this.group);
     }
 
@@ -812,6 +871,7 @@ export class MusicDirector {
     // The fight is over: one last hit, then the chord finally resolves into
     // the outgoing combat piece's home key.
     resolveCombat(now, outgoing) {
+        if (outgoing?.resolution) { outgoing.resolution(this, now + 0.05, this.sting); return; }
         const chord = outgoing?.resolve ?? [40, 47, 52, 56, 59];
         this.drum(now + 0.05, 'm-taiko', 0.4, { rate: 0.85, wet: 0.8 }, this.sting);
         chord.forEach((midi, voice) => this.pad(now + 0.1 + voice * 0.05, midi, 2.2, 0.03, { cutoff: 1500, attack: 0.5, release: 2.4, pan: [-0.4, 0.4, -0.2, 0.2, 0][voice] ?? 0, wet: 0.8 }, this.sting));

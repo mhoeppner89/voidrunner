@@ -1,3 +1,8 @@
+## 0.8.2rr — Frontier songs
+
+- Four country and western songs join the score. Long Haul, Porch Light and Dry Gulch play in open space, and Ride Out drives the fights.
+- The band plays real recorded instruments: acoustic and electric guitar, steel, banjo, fiddle, harmonica, upright bass and a brush kit.
+
 ## 0.8.2rq — Recorded instruments
 
 - The score can play recorded acoustic guitar, steel guitar, banjo, fiddle, harmonica and upright bass. They download only while a piece uses them and are freed afterwards.

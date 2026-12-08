@@ -72,6 +72,23 @@ export function trainBeat(m, at, level, { eighths = false, kick = 0.3, snare = 0
     if (kick) for (let b = 0; b < (m.piece?.beats ?? 4); b += 2) m.drum(at + b * beat, 'm-kick', kick * level, { rate: 1.06 });
 }
 
+// The same train beat on the recorded brush kit (pieces naming 'kit'): a
+// brush stir across the bar, sixteenth taps on the soft layer with the
+// backbeat on 2 and 4, kick on 1 and 3. `snare` > 0 hits the backbeat
+// full; `hat` adds closed eighths. Ghost taps stay dry and centred.
+export function brushTrain(m, at, level, { eighths = false, kick = 0.5, stir = 0.4, backbeat = 0.45, ghost = 0.3, snare = 0, hat = 0 } = {}) {
+    const beat = m.beat, beats = m.piece?.beats ?? 4, steps = beats * 4;
+    if (stir) m.hit(at, 'stir', stir * level, { vel: eighths ? 0.5 : 1, seconds: m.barSeconds, pan: 0.15, wet: 0.2 });
+    for (let step = 0; step < steps; step += eighths ? 2 : 1) {
+        const time = at + step * beat * 0.25;
+        if (step % 8 === 4) m.hit(time, 'snare', (snare || backbeat) * level, { vel: snare ? 1 : 0.75, pan: 0.05, wet: 0.2 });
+        // Off-sixteenths sit a touch late, the way a brush drags.
+        else m.hit(time + (step % 2 ? beat * 0.02 : 0), 'snare', ghost * (step % 4 === 0 ? 1.2 : step % 2 ? 0.7 : 0.9) * level, { vel: step % 4 === 0 ? 0.5 : 0.25, wet: 0 });
+    }
+    if (kick) for (let b = 0; b < beats; b += 2) m.hit(at + b * beat, 'kick', kick * level, { vel: 0.64, wet: 0 });
+    if (hat) for (let step = 0; step < beats * 2; step += 1) m.hit(at + step * beat * 0.5, 'hat', hat * level * (step % 2 ? 0.7 : 1), { vel: step % 2 ? 0.33 : 0.67, pan: -0.3, wet: 0 });
+}
+
 // A written solo line on a mono synth: notes are [beat, midi, beats, from?].
 // Notes that follow on without a gap slide into each other like a steel
 // bar; `from` bends into the note.

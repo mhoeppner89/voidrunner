@@ -121,10 +121,11 @@ export function fakeMusicManager({ drums } = {}) {
         drumsUsed: used,
         bank: {
             buffer(id) { used.add(id); return drums && !drums.has(id) ? undefined : { duration: 1 }; },
-            // Recorded instruments: every note loaded once its group is asked for.
-            load(group) { this.loaded.add(group); return Promise.resolve(); },
+            // Recorded instruments: every note loaded at once when its group
+            // is asked for (no promise, so pieces never wait on the load).
+            load(group) { this.loaded.add(group); },
             release(group) { this.loaded.delete(group); },
-            slots(id) { return this.loaded.has(`inst-${id.slice(2)}`) ? Array.from({ length: 16 }, () => ({ duration: 2.4 })) : undefined; },
+            slots(id) { return this.loaded.has(`inst-${id.slice(2)}`) ? Array.from({ length: 64 }, () => ({ duration: 2.4 })) : undefined; },
             loaded: new Set(),
         },
     };

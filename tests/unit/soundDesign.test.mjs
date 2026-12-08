@@ -69,10 +69,11 @@ test('the recorded instruments match their files and load per instrument',async(
  assert.deepEqual(files.filter(file=>!listed.includes(file)),[],'run tools/audio/instruments.mjs; orphaned files');
  for(const [name,instrument] of Object.entries(INSTRUMENTS)){
   assert.equal(SOUNDS[`i-${name}`].group,`inst-${name}`);assert.equal(SOUNDS[`i-${name}`].rate,INSTRUMENT_RATE);
+  if(name==='kit'){for(const note of instrument.notes)assert.ok(note.hit&&note.vel>0&&note.vel<=1,`kit ${note.file}`);continue;}
   const midi=instrument.notes.map(note=>note.midi);
   assert.deepEqual(midi,[...midi].sort((a,b)=>a-b),`${name} notes ascend`);
   for(let i=1;i<midi.length;i++)assert.ok(midi[i]-midi[i-1]<=5,`${name} leaves a gap above ${midi[i-1]}`);
   for(const note of instrument.notes)assert.ok(Math.abs(note.tune)<=60,`${name} ${note.midi} tune`);
  }
- const bytes=files.reduce((total,file)=>total+statSync(new URL(file,directory)).size,0);assert.ok(bytes<1.0*1048576,`instruments are ${(bytes/1048576).toFixed(2)} MB`);
+ const bytes=files.reduce((total,file)=>total+statSync(new URL(file,directory)).size,0);assert.ok(bytes<1.5*1048576,`instruments are ${(bytes/1048576).toFixed(2)} MB`);
 });
