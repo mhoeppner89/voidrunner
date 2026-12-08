@@ -1,0 +1,12 @@
+{
+  "speaker": "pirate-veteran-b",
+  "register": "calm",
+  "language": "de",
+  "take": "urgent-take-4.mp3",
+  "inputHash": "0173654b30138767300282ed7c317f2d642bc2713674131f6c769945d6188e23",
+  "similarityToPick": 0.8993,
+  "chosenCandidate": "1-2.mp3",
+  "text": "Von Helios Verge habe ich es gerade noch heim geschafft.",
+  "sha256": "b70d9e0563eccc6437aa3d4bec7140d0ba4b9a72ab4da8ce856775c5750c00e6",
+  "duration": 3.108563
+}

@@ -1,0 +1,12 @@
+{
+  "speaker": "concord-b",
+  "register": "calm",
+  "language": "de",
+  "take": "urgent-take-4.mp3",
+  "inputHash": "30ab4f2658323cec4e1f37b79c2115d117d09db908803c8d1c9aeeaf888c87ee",
+  "similarityToPick": 0.8881,
+  "chosenCandidate": "1-2.mp3",
+  "text": "Anbekannter Kontakt, Kurs halten, Identitätssenden und auf Kontrolle vorbereiten.",
+  "sha256": "ce70b8e6368f6da7a1043b97546c74386f1e3aca047230e794dff55150fd47c1",
+  "duration": 4.96325
+}

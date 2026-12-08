@@ -1,0 +1,12 @@
+{
+  "speaker": "elin-rua",
+  "register": "calm",
+  "language": "de",
+  "take": "take-3.mp3",
+  "inputHash": "5784eb1191989b4355fd92be1f1ff3666a8d1f48bc6628eeb76bef80853e01bc",
+  "similarityToPick": 1,
+  "chosenCandidate": "take-3.mp3",
+  "text": "Die Kolonie stellt Medigale her. Wir brauchen sauberes Wasser. Die Klinik verschickt Kühlpaletten über Thalassa. In Bulwark kauft die Flotte sie auf.",
+  "sha256": "aa986a6b6f4820d1d9a71ea9df0ced0c40be293201b77b6a2d647f9b9a816fe9",
+  "duration": 8.724875
+}

@@ -1,0 +1,12 @@
+{
+  "speaker": "wing-a",
+  "register": "urgent",
+  "language": "de",
+  "take": "urgent-take-2.mp3",
+  "inputHash": "de791782fba18c407349c33b28e7716197a44710e549c5e9054d38c38cc5d2e0",
+  "similarityToPick": 1,
+  "chosenCandidate": "urgent-take-2.mp3",
+  "text": "Gib mir Deckung! Die Schilder halten nicht!",
+  "sha256": "68cb02e7b5e4a8d0f27a6c19cb877f895b8cf8ac66673be9adc361258f5dceca",
+  "duration": 2.690563
+}

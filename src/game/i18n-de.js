@@ -3757,6 +3757,7 @@ export const DE_CATALOG = {
     "Score": "Punkte",
     "Flight time": "Flugzeit",
     "Damage taken": "Erlittener Schaden",
+    "Damage dealt": "Verursachter Schaden",
     "Missiles used": "Verbrauchte Raketen",
     "Hard Run is now available in the simulator.": "Hard Run ist jetzt im Simulator verfügbar.",
     "Save and leave": "Speichern und verlassen",

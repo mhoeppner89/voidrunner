@@ -50,6 +50,7 @@ function entry(session,index,rear) {
 function logObjective(session,line,tone='info',summary) {
     session.ui.pushEvent(line,tone,6000,summary);
     session.ui.logCommsLine?.(t('Range control'),line,'ally');
+    session.voice?.play('stock-range',line,{radio:true,story:false});
 }
 function jump(session,ship) {
     const direction = new THREE.Vector3().fromArray(ship.velocity);
@@ -132,7 +133,7 @@ function objectiveTick(session,wave,battle,elapsed) {
 }
 function thank(session,ship) {
     const line=t('All clear! Thank you, pilot. Jumping out.');
-    session.ui.showPilotLine?.(ship.name,line,'ally',6000);
+    session.ui.showPilotLine?.(ship.name,line,'ally',6000,false,ship.faction,ship.portraitIndex,ship.name,ship.id);
     session.ui.logCommsLine?.(ship.name,line,'ally');
 }
 const clock=seconds=>{const s=Math.max(0,Math.ceil(seconds));return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;};

@@ -58,7 +58,7 @@ test('every piece schedules valid audio for many bars at every combat tier, insi
   for(const tier of piece.context==='combat'?[0,1,2]:[0]){
    const manager=fakeMusicManager({drums}),director=new MusicDirector(manager),ctx=manager.context;
    const high=[];
-   for(const name of ['bell','pluck','mallet']){
+   for(const name of ['bell','pluck','mallet','guitar']){
     const play=director[name].bind(director);
     director[name]=(at,midi,level,options,group)=>{if(midi>84)high.push(`${name} ${midi}`);if(name==='bell'&&(options?.attack??0.04)<0.03)high.push('hard bell attack');assert.ok(level>0&&level<0.2,`${piece.id} ${name} level ${level}`);return play(at,midi,level,options,group);};
    }

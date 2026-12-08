@@ -494,6 +494,17 @@ export default {
             return d.widen(d.mul(d.bandpass(d.noise(T, R, 'pink'), d.line(T, [[0, 2600], [T, 4200]]), 0.7), d.swell(T, T * 0.55, 1.5, 2)), R, 0.5);
         },
     },
+    // Brush tapped on the snare: a soft, short slap for the country train
+    // beat (accents use the tighter variant, ghosts the airy ones).
+    'm-brush-tap': {
+        variants: 2, peak: -10, group: 'music', mono: true, sampleRate: 24000, bitrate: '40k',
+        make: (v, R) => {
+            const T = 0.16, decay = [0.045, 0.065][v];
+            const shell = strike(R, 0.12, [{ f: 190 + v * 9, t60: 0.07 }, { f: 340 + v * 15, t60: 0.045, gain: 0.5 }], { hard: 2500, ms: 3, click: 0.15 });
+            const bristles = d.mul(d.bandpass(d.noise(T, R, 'pink'), 2900 + v * 300, 0.6), d.curve(T, (t) => t < 0.003 ? t / 0.003 : Math.exp(-(t - 0.003) / decay)));
+            return room(d.highpass(blend([shell, [0.55, 0.35][v]], [bristles, 1]), 180), 381 + v, 0.1, 0.3);
+        },
+    },
     // Low log drum / woodblock: dry and hollow, never bright.
     'm-wood': {
         variants: 2, peak: -8, group: 'music', mono: true,

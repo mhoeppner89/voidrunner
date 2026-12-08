@@ -1,0 +1,12 @@
+{
+  "speaker": "nis-kern",
+  "register": "calm",
+  "language": "de",
+  "take": "take-2.mp3",
+  "inputHash": "a1a3d14b5c7978694bceb04bb39d2a4d8bbd4a84171456baf16494cc8e927b85",
+  "similarityToPick": 1,
+  "chosenCandidate": "take-2.mp3",
+  "text": "Unser Wasser kommt aus Braidwater. Dafür liefern wir Protein. In Anmord leben ganze Familien an Bord eines Trägers. Die kaufen uns alles ab, was in unseren Becken wächst.",
+  "sha256": "92c402f794c748c0ede83c7d63e048e916bfd7a4dddcf0338b27ecc05f6af7dd",
+  "duration": 10.344438
+}

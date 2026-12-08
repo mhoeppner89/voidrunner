@@ -1,0 +1,12 @@
+{
+  "speaker": "pirate-novice-a",
+  "register": "urgent",
+  "language": "de",
+  "take": "urgent-take-3.mp3",
+  "inputHash": "76b7a64625d071e85d5fe3dca515908d9eb6fe8cfea5f81da1e5e889d0f2a9b4",
+  "similarityToPick": 1,
+  "chosenCandidate": "urgent-take-3.mp3",
+  "text": "Die schießen zurück! Abbrechen! Abbrechen!",
+  "sha256": "ef217a9c8c2d9534b855b2822dc9654d1b48ba83f29d956c850b0fc45f3b0f14",
+  "duration": 3.422
+}

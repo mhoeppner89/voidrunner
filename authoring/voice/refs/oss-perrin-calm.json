@@ -1,0 +1,12 @@
+{
+  "speaker": "oss-perrin",
+  "register": "calm",
+  "language": "de",
+  "take": "take-1.mp3",
+  "inputHash": "174151ee70ee94ac31566da136eda8c58d86e25f71b1590a98e2baa73d3d209e",
+  "similarityToPick": 1,
+  "chosenCandidate": "take-1.mp3",
+  "text": "Von unseren oberen Anschlüssen gehen volle Tanks nach Handshake Pier. Wenn du einen Verladeplatz bekommst, kauf dein Wasser hier bei Whitewater. Auf dem Rückweg bringen die Tanker Ersatzteile für unsere Pumpen mit.",
+  "sha256": "4dad677a269a8b10a102627c21565dad7d203869789ad1c9faeaf70c3be7d897",
+  "duration": 12.4865
+}

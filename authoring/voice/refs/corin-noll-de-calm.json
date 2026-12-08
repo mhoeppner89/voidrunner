@@ -1,0 +1,32 @@
+{
+  "speaker": "corin-noll",
+  "register": "calm",
+  "language": "de",
+  "inputHash": "f54c3cfe3638ac1c3e680f5c2345b174f85ede73ff8706b0ebd3db14e8dc2c1f",
+  "take": "take-3.mp3",
+  "similarity": 0.9946,
+  "similarityToPick": 0.9946,
+  "parts": [
+    {
+      "cue": "corin-noll.meridiancore.corin-noll.lines.0",
+      "take": 1,
+      "similarity": 1,
+      "transcript": "In Crownlight bekommen die Stücke ihren letzten Schliff. Die Besatzungen der Linienschiffe kaufen sie für Meridian Prime und Horizon Drift. Vor jeder Auktion zahle ich gut für frischen Proviant."
+    },
+    {
+      "cue": "corin-noll.ui.dialogueresponse.2",
+      "take": 2,
+      "similarity": 0.939,
+      "transcript": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
+    },
+    {
+      "cue": "corin-noll.ui.dialogueresponse.6",
+      "take": 2,
+      "similarity": 0.7185,
+      "transcript": "Was brauchst du?"
+    }
+  ],
+  "text": "In Crownlight bekommen die Stücke ihren letzten Schliff. Die Besatzungen der Linienschiffe kaufen sie für Meridian Prime und Horizon Drift. Vor jeder Auktion zahle ich gut für frischen Proviant. Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist. Was brauchst du?",
+  "sha256": "11ab727b9daec6fe8fa11715d0092f44623b20c0dc7ed93aca8716f0be89493a",
+  "duration": 18.703673
+}

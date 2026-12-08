@@ -1,0 +1,32 @@
+{
+  "speaker": "pirate-veteran-b",
+  "register": "calm",
+  "language": "de",
+  "inputHash": "1eeb1c49624e9682af8f3bf31fa36f42b4a573d628a8dd98e4074c6eab878787",
+  "take": "urgent-take-4.mp3",
+  "similarity": 0.9456,
+  "similarityToPick": 0.9014,
+  "parts": [
+    {
+      "cue": "stock-false-distress.distressdata.trap.1.endings.foughtoff.farewell",
+      "take": 1,
+      "similarity": 0.818,
+      "transcript": "Ein sauberer Scan. Beim nächsten Mal lade ich dich ein."
+    },
+    {
+      "cue": "stock-pirate-veteran.careermemory.memory_lines.fled.0.system-8b4cb1d7a90f",
+      "take": 1,
+      "similarity": 0.9043,
+      "transcript": "Von Helios Verge habe ich es gerade noch heim geschafft."
+    },
+    {
+      "cue": "stock-pirate-veteran.careermemory.memory_lines.fled.0.system-1fcd1d74f19c",
+      "take": 1,
+      "similarity": 0.8747,
+      "transcript": "Von Kestrel Gap habe ich es gerade noch heim geschafft."
+    }
+  ],
+  "text": "Ein sauberer Scan. Beim nächsten Mal lade ich dich ein. Von Helios Verge habe ich es gerade noch heim geschafft. Von Kestrel Gap habe ich es gerade noch heim geschafft.",
+  "sha256": "ce2bf516e3d9be7ad4b13c38b705a7691e9aa887aade451caf4242dc783c14ca",
+  "duration": 9.377959
+}

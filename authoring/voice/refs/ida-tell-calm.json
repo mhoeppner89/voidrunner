@@ -1,0 +1,12 @@
+{
+  "speaker": "ida-tell",
+  "register": "calm",
+  "language": "de",
+  "take": "take-1.mp3",
+  "inputHash": "a70e7d145afc47528102a6a00fe6d433a118586466afea9cd8809b4e4e2559f0",
+  "similarityToPick": 1,
+  "chosenCandidate": "take-1.mp3",
+  "text": "Flieg auf der Schattenseite um Thenon herum. Im letzten Gestell der Reserve liegt noch das alte Zubringerschiff. Unter seinem Triebwerk sitzt der Flugschreiber. Daraus bekommst du den Sprungkurs nach Acheron.",
+  "sha256": "cb99a3c3556fb6319ef001682dfb60d0cd300bd528e1f27096371b41ddcf7f3d",
+  "duration": 12.956688
+}

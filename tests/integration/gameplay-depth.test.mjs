@@ -68,13 +68,13 @@ test('rival birth and return gates survive save import and never reroll the pinn
     s.missionCommsActive=()=>true;tickMemory(s);assert.equal(w.rival.meetings,1);
     s.missionCommsActive=()=>false;scheduleMemoryArrival(s,false,()=>0);tickMemory(s);
     const lead=s.ships.at(-1);assert.ok(lead.rival && lead.noSurrender && !lead.rivalEscort);
-    assert.equal(lead.hullId,ship.hullId);assert.equal(lead.portraitIndex,ship.portraitIndex);assert.match(s.lines.at(-1)[1],/Meridian/);
+    assert.equal(lead.voiceId,ship.voiceId);assert.equal(lead.hullId,ship.hullId);assert.equal(lead.portraitIndex,ship.portraitIndex);assert.match(s.lines.at(-1)[1],/Meridian/);
     lead.velocity=[3,0,-12];lead.gunWear=.1;checkpointRival(s,lead);
     const again=hydrateSave(JSON.parse(JSON.stringify(s.save)));assert.equal(again.world.rival.active.hull,lead.hull);
     const resumed=flight();resumed.save=again;tickMemory(resumed);
     const restored=resumed.ships.find(pilot=>pilot.rival);
     assert.deepEqual(restored.velocity,lead.velocity);assert.deepEqual(restored.rotation,lead.rotation);
-    assert.equal(restored.gunWear,.1);assert.equal(again.world.rival.meetings,2);
+    assert.equal(restored.voiceId,ship.voiceId);assert.equal(restored.gunWear,.1);assert.equal(again.world.rival.meetings,2);
     lead.targetId=undefined;s.shipTracksPlayer=()=>false;beforeMemoryJump(s);lead.hull=-1;
     assert.equal(w.rival.lastKind,'player-ran');assert.equal(w.rival.lastSystem,'redwake');
     scheduleMemoryArrival(s,false,()=>0);assert.equal(w.memoryArrival,null);

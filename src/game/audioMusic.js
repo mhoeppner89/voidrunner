@@ -58,6 +58,77 @@ const VOWELS = {
 const CHOIR_GAIN = 3.8;
 const STRINGS_GAIN = 1.4;
 
+// Plucked strings (Karplus-Strong). Each tone is rendered once per pitch on
+// a three-semitone grid at 24 kHz and replayed with playbackRate, so a strum
+// costs a few buffer sources, never a running filter loop. Pitches between
+// grid points play up to two semitones fast, which the ear takes as the
+// same string. `loop` (0..0.5) is the damping filter's lean: small values
+// keep the highs ringing (a bridge-pickup twang), 0.5 is the classic dull
+// string. `pick` is the plucking point as a fraction of the string; `pickup`
+// adds an electric pickup's comb.
+const STRING_RATE = 24000;
+const STRING_TONES = {
+    twang: { loop: 0.2, pick: 0.13, pickup: 0.09, t60: 4.5, soften: 0.25 },
+    round: { loop: 0.42, pick: 0.24, pickup: 0, t60: 3.6, soften: 0.55 },
+    banjo: { loop: 0.16, pick: 0.09, pickup: 0, t60: 1, soften: 0.12 },
+};
+const STRING_GRID = 3, STRING_LOW = 28;
+function renderString(context, midi, tone) {
+    const { loop, pick, pickup, t60, soften } = STRING_TONES[tone];
+    const frequency = hz(midi), period = STRING_RATE / frequency;
+    // Higher strings die sooner, as on a real neck.
+    const ring = t60 * Math.min(1.3, Math.max(0.55, Math.pow(110 / frequency, 0.3)));
+    const length = Math.ceil(Math.min(2.8, Math.max(0.5, ring * 1.15)) * STRING_RATE);
+    const buffer = context.createBuffer(1, length, STRING_RATE), out = buffer.getChannelData(0);
+    // Loop delay = whole samples + damping filter delay + allpass fraction.
+    let whole = Math.floor(period - loop), fraction = period - loop - whole;
+    if (fraction < 0.1) { whole -= 1; fraction += 1; }
+    // The damping filter already loses some of the fundamental on every
+    // pass; compensate so the fundamental rings for exactly `ring` seconds.
+    const omega = 2 * Math.PI * frequency / STRING_RATE;
+    const filterGain = Math.sqrt((1 - loop) ** 2 + loop ** 2 + 2 * loop * (1 - loop) * Math.cos(omega));
+    const allpass = (1 - fraction) / (1 + fraction), rho = Math.min(0.9995, Math.pow(10, -3 / (ring * frequency)) / filterGain);
+    // Excitation: one period of seeded noise, combed at the plucking point
+    // and softened by a one-pole lowpass.
+    let seed = (midi * 2654435761 + tone.length * 40503) >>> 0 || 1;
+    const noise = new Float32Array(whole), notch = Math.max(1, Math.round(pick * whole));
+    for (let n = 0; n < whole; n += 1) { seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; seed >>>= 0; noise[n] = seed / 2147483648 - 1; }
+    let smooth = 0, peak = 1e-9;
+    for (let n = 0; n < whole; n += 1) {
+        const combed = noise[n] - (n >= notch ? noise[n - notch] : 0);
+        smooth += (combed - smooth) * (1 - soften);
+        out[n] = smooth; peak = Math.max(peak, Math.abs(smooth));
+    }
+    for (let n = 0; n < whole; n += 1) out[n] /= peak;
+    let input = 0, output = 0;
+    for (let n = whole; n < length; n += 1) {
+        const back = n - whole;
+        const filtered = rho * ((1 - loop) * out[back] + loop * (back > 0 ? out[back - 1] : 0));
+        output = allpass * filtered + input - allpass * output; input = filtered;
+        out[n] += output;
+    }
+    // Pickup comb and DC block.
+    const tap = pickup ? Math.max(1, Math.round(pickup * period)) : 0;
+    let previousIn = 0, previousOut = 0; peak = 1e-9;
+    for (let n = length - 1; n >= tap && tap; n -= 1) out[n] -= 0.7 * out[n - tap];
+    for (let n = 0; n < length; n += 1) {
+        const value = out[n] - previousIn + 0.995 * previousOut;
+        previousIn = out[n]; previousOut = value; out[n] = value;
+        peak = Math.max(peak, Math.abs(value));
+    }
+    // Level by the body of the note (30-80 ms in), not the pick transient,
+    // so high strings sound as loud as low ones; the attack may peak higher.
+    let energy = 0;
+    const from = Math.floor(STRING_RATE * 0.03), to = Math.min(length, Math.floor(STRING_RATE * 0.08));
+    for (let n = from; n < to; n += 1) energy += out[n] * out[n];
+    const scale = Math.min(0.25 / Math.max(1e-6, Math.sqrt(energy / Math.max(1, to - from))), 2.5 / peak);
+    for (let n = 0; n < length; n += 1) out[n] *= scale;
+    // Fade the last 20 ms so a long note never clicks off.
+    const fade = Math.floor(STRING_RATE * 0.02);
+    for (let n = 0; n < fade; n += 1) out[length - 1 - n] *= n / fade;
+    return buffer;
+}
+
 // A persistent two-oscillator mono synth. Notes are automation events on its
 // pitch, filter and level, so a 16th-note ostinato costs no node churn.
 class MonoSynth {
@@ -85,10 +156,16 @@ class MonoSynth {
         this.filter.connect(this.gain); this.gain.connect(target);
     }
     // `glide` > 0 slides into the pitch (portamento time constant, seconds).
-    note(at, midi, seconds, level, cutoff, glide = 0) {
+    // `from` (semitones) starts the note bent away and glides it home: a
+    // harmonica bend or a steel bar sliding in.
+    note(at, midi, seconds, level, cutoff, glide = 0, from = 0) {
         const frequency = hz(midi);
         for (const oscillator of this.oscillators) {
-            if (glide > 0) oscillator.frequency.setTargetAtTime(frequency, at, glide);
+            if (from) {
+                oscillator.frequency.setValueAtTime(hz(midi + from), at);
+                oscillator.frequency.setTargetAtTime(frequency, at + 0.012, glide > 0 ? glide : 0.05);
+            }
+            else if (glide > 0) oscillator.frequency.setTargetAtTime(frequency, at, glide);
             else oscillator.frequency.setValueAtTime(frequency, at);
         }
         this.filter.frequency.setValueAtTime(cutoff * 2.2, at);
@@ -166,7 +243,11 @@ export class MusicDirector {
             organ: table(16, (n) => ({ 1: 1, 2: 0.55, 3: 0.35, 4: 0.22, 6: 0.12, 8: 0.1 })[n] ?? 0),
             // Brassy: a saw with the top rolled off by the filter.
             brass: table(28, (n) => 1 / Math.pow(n, 1.05)),
+            // Pedal steel through a clean amp: strong second and third
+            // partials, a sweet, singing top.
+            steel: table(20, (n) => ({ 1: 1, 2: 0.72, 3: 0.48, 4: 0.3, 5: 0.2, 6: 0.12 })[n] ?? 0.35 / Math.pow(n, 1.3)),
         };
+        this.stringBuffers = new Map();
         // Session-seeded xorshift: varied between sessions, cheap, allocation free.
         this.seed = (Date.now() & 0x7fffffff) || 1;
         this.history = new Map();
@@ -345,6 +426,14 @@ export class MusicDirector {
         group.synths.push(synth);
         return synth;
     }
+    // A mono synth for a solo voice (steel, harmonica, fiddle, whistle): its
+    // own pan and reverb/echo sends, where plain synths play dry.
+    solo(group, options, { pan = 0, wet = 0.4, echo = 0 } = {}) {
+        const input = this.context.createGain();
+        this.route(input, pan, group.bus, wet, echo, group);
+        return this.synth(group, input, options);
+    }
+
     // Fade a group out, then stop its synths and drop it from the graph.
     retire(group, seconds) {
         const now = this.context.currentTime;
@@ -529,6 +618,45 @@ export class MusicDirector {
         oscillator.connect(filter); filter.connect(gain);
         oscillator.start(at); oscillator.stop(at + attack + decay + 0.05);
         this.route(gain, pan, group.bus, wet, echo, group);
+    }
+
+    // Plucked string: electric twang, a round acoustic or a banjo. `ring`
+    // damps the note after that many seconds (a palm mute is a short ring
+    // and a low cutoff). `from` starts the note that many semitones away and
+    // glides home after `hold` seconds: a bend (from -2, hold .05) or a
+    // slide (from -1, hold 0).
+    guitar(at, midi, level, { tone = 'twang', ring = 0, cutoff = 0, from = 0, hold = 0.04, glide = 0.035, pan = 0, echo = 0.2, wet = 0.35 } = {}, group = this.group) {
+        const base = midi - (((midi - STRING_LOW) % STRING_GRID) + STRING_GRID) % STRING_GRID, key = tone + base;
+        let buffer = this.stringBuffers.get(key);
+        if (!buffer) { buffer = renderString(this.context, base, tone); this.stringBuffers.set(key, buffer); }
+        const context = this.context, source = context.createBufferSource(), gain = context.createGain();
+        const rate = Math.pow(2, (midi - base) / 12);
+        source.buffer = buffer;
+        if (from) {
+            source.playbackRate.setValueAtTime(rate * Math.pow(2, from / 12), at);
+            source.playbackRate.setValueAtTime(rate * Math.pow(2, from / 12), at + hold);
+            source.playbackRate.setTargetAtTime(rate, at + hold, glide);
+        }
+        else source.playbackRate.value = rate;
+        const length = buffer.duration / rate, sounding = ring > 0 ? Math.min(ring, length) : length;
+        gain.gain.setValueAtTime(level, at);
+        if (ring > 0) gain.gain.setTargetAtTime(0.0001, at + sounding, 0.03);
+        let tail = source;
+        if (cutoff > 0) {
+            const filter = context.createBiquadFilter();
+            filter.type = 'lowpass'; filter.Q.value = 0.7; filter.frequency.value = cutoff;
+            source.connect(filter); tail = filter;
+        }
+        tail.connect(gain);
+        source.start(at); source.stop(at + Math.min(length, sounding + 0.2) + 0.02);
+        this.route(gain, pan, group.bus, wet, echo, group);
+    }
+
+    // A strummed chord: strings in order, a few milliseconds apart, the
+    // inner strings a little softer. `up` strums from the top string down.
+    strum(at, notes, level, { spread = 0.011, up = false, ...options } = {}, group = this.group) {
+        const order = up ? [...notes].reverse() : notes;
+        order.forEach((midi, index) => this.guitar(at + index * spread, midi, level * (index === 0 || index === order.length - 1 ? 1 : 0.8), options, group));
     }
 
     // One percussion hit from the forged kit. Silent until the kit has loaded.

@@ -755,6 +755,13 @@ export const FORGED_SOUNDS = {
   ],
   "group": "music"
  },
+ "m-brush-tap": {
+  "files": [
+   "fx/m-brush-tap-0.mp3",
+   "fx/m-brush-tap-1.mp3"
+  ],
+  "group": "music"
+ },
  "m-wood": {
   "files": [
    "fx/m-wood-0.mp3",

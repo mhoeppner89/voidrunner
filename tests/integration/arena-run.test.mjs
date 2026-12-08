@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {fixture} from '../helpers/session.mjs';
 import * as THREE from '../../vendor/three.module.min.js';
-import {newArenaRun,runRewardPlan,runEnemyFit,readArenaRun,writeArenaRun,arenaRecord,RUN_WAVES,HULL_STAGES,HULL_STAGE_WAVES,ARENA_RUN_KEY,runOffers,runHullOffers,runWingmanOffers,refreshRunWingmanOffers,hireRunWingman,normalizeWingOrder,WING_ORDERS,WING_ORDER_LABEL,WING_ORDER_HINT,WING_ORDER_GATE,chooseRunReward,fitRunItem,changeRunHull,recoverRun} from '../../src/game/arenaRun.js';
+import {runScore,SHIP_WORTH_POINTS,newArenaRun,runRewardPlan,runEnemyFit,readArenaRun,writeArenaRun,arenaRecord,RUN_WAVES,HULL_STAGES,HULL_STAGE_WAVES,ARENA_RUN_KEY,runOffers,runHullOffers,runWingmanOffers,refreshRunWingmanOffers,hireRunWingman,normalizeWingOrder,WING_ORDERS,WING_ORDER_LABEL,WING_ORDER_HINT,WING_ORDER_GATE,chooseRunReward,fitRunItem,changeRunHull,recoverRun} from '../../src/game/arenaRun.js';
 import {MAX_RUN_WINGMEN,ARENA_HULL_OFFER_COUNT,PLAYER_FLYABLE_HULLS,HULL_FACTIONS,WINGMAN_OFFER_COUNT} from '../../src/game/shipPool.js';
 import {LOCATIONS,SHIPS} from '../../src/game/data.js';
 import {loadoutFor,createOutfittingState,validateLoadout,HULL_HARDPOINTS,LOADOUT_KEYS,OUTFIT_ITEMS,itemFitsMount} from '../../src/game/outfitting.js';
@@ -804,4 +804,25 @@ test('changing from Thor to a smaller hull preserves each individual seeker maga
  assert.equal(p.launcherMagazines['legionary-launcher-0'].rounds,1);
  assert.deepEqual(r.storedRounds['seeker-launcher'],[3,2]);
  assert.equal(p.outfitting.locker['seeker-launcher'],2);
+});
+test('the score rewards damage dealt, weighed against the pilot\'s own ship strength',()=>{
+ storage();
+ const fight=shipId=>{
+  const s=runSession(1,x=>{x.save.player.shipId=shipId;x._statsDirty=true;});
+  const stats=s.playerStats(),strength=stats.shield+stats.hull,before=runScore(s.save.arenaRun);s.save.player.shield=stats.shield;s.save.player.hull=stats.hull;
+  const foe={id:'foe',hostile:true,arenaRunEnemy:true,shield:0,hull:strength*10,position:[0,0,500],velocity:[0,0,0],variant:'wayfarer'};
+  s.ships.push(foe);
+  s.damageShip(foe,strength,'player');
+  s.damagePlayer(strength/2,'test',false,WEAPONS.pulse);
+  return {run:s.save.arenaRun,strength,gain:runScore(s.save.arenaRun)-before};
+ };
+ const light=fight('wayfarer'),heavy=fight('vanguard');
+ assert.equal(light.run.dealt,light.strength);assert.equal(heavy.run.dealt,heavy.strength);
+ assert.ok(Math.abs(light.run.dealtWorth-1)<1e-9&&Math.abs(heavy.run.dealtWorth-1)<1e-9,'each dealt one own ship\'s worth');
+ assert.equal(light.gain,SHIP_WORTH_POINTS);assert.equal(heavy.gain,SHIP_WORTH_POINTS,'damage taken costs nothing');
+ assert.ok(light.run.damage>0&&heavy.run.damage>0);
+ // Overkill earns nothing.
+ const s=runSession(1),foe={id:'weak',hostile:true,arenaRunEnemy:true,shield:10,hull:20,position:[0,0,500],velocity:[0,0,0],variant:'wayfarer'};
+ Object.assign(s.renderer,{spawnExplosion(){},spawnImpact(){}});s.audio.playAtDirection=()=>{};s.audio.play=()=>{};s.hyperdriveInterceptIds=new Set();s.tmpAudioLocal=new THREE.Vector3();s.tmpAudioOrientation=new THREE.Quaternion();
+ s.ships.push(foe);s.damageShip(foe,500,'player',foe.position);assert.equal(s.save.arenaRun.dealt,30);
 });

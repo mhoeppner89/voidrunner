@@ -1,0 +1,32 @@
+{
+  "speaker": "vitti-dall",
+  "register": "calm",
+  "language": "de",
+  "inputHash": "ab5e20283b07f28513f11eb7af19199fb3eba73a9a02c9686f1da65cf73d535e",
+  "take": "take-2.mp3",
+  "similarity": 0.9888,
+  "similarityToPick": 0.9888,
+  "parts": [
+    {
+      "cue": "vitti-dall.redwakeexpanse.vitti-dall.lines.0",
+      "take": 1,
+      "similarity": 1,
+      "transcript": "Flieg in den tiefen Einschnitt, dann siehst du beide Wagen. Wir verkaufen das Erz direkt am oberen Deck. Die Schmelzöfen von Ember Quarry nehmen ganze Ladungen Roherts ab."
+    },
+    {
+      "cue": "vitti-dall.ui.dialogueresponse.2",
+      "take": 1,
+      "similarity": 0.9488,
+      "transcript": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
+    },
+    {
+      "cue": "vitti-dall.passagediscovery.rumourlines.ember-drift--hushstep.1",
+      "take": 1,
+      "similarity": 0.9397,
+      "transcript": "Die Leute von Deadwater flogen ohne Lichtheim. Ihre Markierung liegt da, wo Enker den Schatten wirft."
+    }
+  ],
+  "text": "Flieg in den tiefen Einschnitt, dann siehst du beide Wagen. Wir verkaufen das Erz direkt am oberen Deck. Die Schmelzöfen von Ember Quarry nehmen ganze Ladungen Roherts ab. Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist. Die Leute von Deadwater flogen ohne Lichtheim. Ihre Markierung liegt da, wo Enker den Schatten wirft.",
+  "sha256": "cfd66d9a875d9658df6249c5897bbbdcee8dd19bd535c0b0588144afc4f02e6f",
+  "duration": 23.405714
+}

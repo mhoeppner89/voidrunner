@@ -55,3 +55,48 @@ export function phrase(m, at, notes, play) {
 
 // Which section of a piece this bar is in: sections of `size` bars, cycling.
 export const section = (m, size = 8, count = 4) => Math.floor(m.bar / size) % count;
+
+// ------------------------------------------------------- country helpers
+
+// Train beat on brushes: sixteenths with the backbeat on 2 and 4 and the
+// rest ghosted (`eighths` thins it out). `kick` plays on 1 and 3, `snare`
+// doubles the backbeat. Ghost taps stay dry and centred to keep node churn low.
+export function trainBeat(m, at, level, { eighths = false, kick = 0.3, snare = 0, ghost = 0.045, accent = 0.15, pan = 0.25 } = {}) {
+    const beat = m.beat, steps = (m.piece?.beats ?? 4) * 4;
+    for (let step = 0; step < steps; step += eighths ? 2 : 1) {
+        const back = step % 8 === 4, onBeat = step % 4 === 0;
+        if (back) m.drum(at + step * beat * 0.25, 'm-brush-tap', accent * level, { rate: m.range(0.95, 0.99), pan: -pan * 0.4, wet: 0.2 });
+        else m.drum(at + step * beat * 0.25 + (step % 2 ? beat * 0.015 : 0), 'm-brush-tap', ghost * (onBeat ? 1.25 : step % 2 ? 0.8 : 1) * level, { rate: m.range(0.98, 1.07), pan: onBeat ? pan : 0 });
+        if (back && snare) m.drum(at + step * beat * 0.25, 'm-snare', snare * level, { rate: 1.05, wet: 0.2 });
+    }
+    if (kick) for (let b = 0; b < (m.piece?.beats ?? 4); b += 2) m.drum(at + b * beat, 'm-kick', kick * level, { rate: 1.06 });
+}
+
+// A written solo line on a mono synth: notes are [beat, midi, beats, from?].
+// Notes that follow on without a gap slide into each other like a steel
+// bar; `from` bends into the note.
+export function soloLine(m, at, synth, notes, level, cutoff, { glide = 0.05, transpose = 0, gap = 0.92 } = {}) {
+    for (let index = 0; index < notes.length; index += 1) {
+        const [beat, midi, beats, from = 0] = notes[index], next = notes[index + 1];
+        const joined = index > 0 && Math.abs(notes[index - 1][0] + notes[index - 1][2] - beat) < 0.01;
+        const tied = next && Math.abs(beat + beats - next[0]) < 0.01;
+        synth.note(at + beat * m.beat, midi + transpose, beats * m.beat * (tied ? 1 : gap), level, cutoff, joined ? glide : 0, from);
+    }
+}
+
+// A written guitar part: [beat, midi or [double stop], beats, from?].
+// `ring` (beats) damps every note after that long; 0 lets it ring out.
+export function guitarLine(m, at, notes, level, { ring = 0, transpose = 0, ...options } = {}) {
+    for (const [beat, pitch, beats, from = 0] of notes) {
+        const sounding = ring > 0 ? Math.min(ring, beats) * m.beat : 0;
+        for (const midi of Array.isArray(pitch) ? pitch : [pitch])
+            m.guitar(at + beat * m.beat, midi + transpose, level * (Array.isArray(pitch) ? 0.8 : 1), { ...options, ring: sounding, from });
+    }
+}
+
+// Harmony under a melody note: the nearest tone of the chord at least a
+// minor third below it, so a second voice never rubs against the harmony.
+export function chordBelow(midi, chord) {
+    for (let gap = 3; gap <= 9; gap += 1) if (chord.some((note) => ((note - midi + gap) % 12 + 12) % 12 === 0)) return midi - gap;
+    return midi - 5;
+}

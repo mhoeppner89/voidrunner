@@ -1,0 +1,12 @@
+{
+  "speaker": "pirate-ace-a",
+  "register": "urgent",
+  "language": "de",
+  "take": "urgent-take-4.mp3",
+  "inputHash": "2934d73a616ebf792b47197037d8079f2a0669094abb7a4af1b740d27cd6861a",
+  "similarityToPick": 1,
+  "chosenCandidate": "urgent-take-4.mp3",
+  "text": "Du hättest fliehen sollen, solange du konntest.",
+  "sha256": "929e5fa215aa767098f57a3c1a46ff33758c4f3699b3902dfc0a1ee3529cb820",
+  "duration": 3.84
+}

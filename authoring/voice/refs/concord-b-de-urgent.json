@@ -1,0 +1,32 @@
+{
+  "speaker": "concord-b",
+  "register": "urgent",
+  "language": "de",
+  "inputHash": "44978a6fcdef449f168a9daf3826edb6614b36338707e85f380d03f5ce0c5641",
+  "take": "urgent-take-4.mp3",
+  "similarity": 0.9573,
+  "similarityToPick": 0.9573,
+  "parts": [
+    {
+      "cue": "stock-patrol-concord.game.patrol_search_lines.firm.0",
+      "take": 1,
+      "similarity": 0.8477,
+      "transcript": "Kontakt wieder erfasst, wir bleiben dran."
+    },
+    {
+      "cue": "stock-patrol-concord.game.tactical_lines.flank.1",
+      "take": 1,
+      "similarity": 1,
+      "transcript": "Zieh ihr Feuer auf dich! Ich greife von der Seite an!"
+    },
+    {
+      "cue": "stock-patrol-concord.game.tactical_lines.cover.1",
+      "take": 1,
+      "similarity": 0.7707,
+      "transcript": "Zu heiß! Ich geh in Deckung!"
+    }
+  ],
+  "text": "Kontakt wieder erfasst, wir bleiben dran. Zieh ihr Feuer auf dich! Ich greife von der Seite an! Zu heiß! Ich geh in Deckung!",
+  "sha256": "713a1d457e184abebd4a3b5d6425dac5cadfdc0cfd9e747c1bb653763e1eda13",
+  "duration": 7.418776
+}

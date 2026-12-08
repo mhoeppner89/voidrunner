@@ -1,0 +1,12 @@
+{
+  "speaker": "pirate-veteran-a",
+  "register": "calm",
+  "language": "de",
+  "take": "urgent-take-1.mp3",
+  "inputHash": "26db8d461e93c19dc8de2c35ff89f1d70fdfa2bd65b1febd010c19b75e1820ea",
+  "similarityToPick": 0.8265,
+  "chosenCandidate": "1-2.mp3",
+  "text": "Von Horizon Drift habe ich es gerade noch heim geschafft.",
+  "sha256": "902bd4149676aa3a2d95c690b0063c75525ef5b770c32e6d46815742cd12fce5",
+  "duration": 3.056313
+}

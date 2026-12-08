@@ -29,7 +29,7 @@ test('the forged set stays within its download budget and has no orphaned files'
  const directory=new URL('../../assets/audio/fx/',import.meta.url),files=readdirSync(directory);
  const listed=new Set(Object.values(FORGED_SOUNDS).flatMap(sound=>sound.files.map(file=>file.replace('fx/',''))));
  assert.deepEqual(files.filter(file=>!listed.has(file)),[],'run tools/audio/forge.mjs after removing a recipe and delete its files');
- const bytes=files.reduce((total,file)=>total+statSync(new URL(file,directory)).size,0);assert.ok(bytes<2.6*1048576,`forged audio is ${(bytes/1048576).toFixed(2)} MB`);
+ const bytes=files.reduce((total,file)=>total+statSync(new URL(file,directory)).size,0);assert.ok(bytes<2.61*1048576,`forged audio is ${(bytes/1048576).toFixed(2)} MB`);
 });
 
 test('every effect the game triggers is a designed event, never the generic fallback',()=>{

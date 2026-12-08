@@ -106,7 +106,7 @@ export function renderArenaRun(ui,save){
 
  if(done){
   const won=r.phase==='won';
-  body=`<div class="run-result ${won?'is-won':'is-lost'}"><small>${esc(t(won?'Run complete':'Run ended'))}</small><b class="run-score">${num(runScore(r))}</b><span class="run-score-label">${esc(t('Score'))}</span><dl class="run-result-stats"><div><dt>${esc(t('Waves cleared'))}</dt><dd>${r.cleared}/${r.totalWaves??RUN_WAVES.length}</dd></div><div><dt>${esc(t('Damage taken'))}</dt><dd>${num(Math.round(r.damage))}</dd></div></dl></div>`;
+  body=`<div class="run-result ${won?'is-won':'is-lost'}"><small>${esc(t(won?'Run complete':'Run ended'))}</small><b class="run-score">${num(runScore(r))}</b><span class="run-score-label">${esc(t('Score'))}</span><dl class="run-result-stats"><div><dt>${esc(t('Waves cleared'))}</dt><dd>${r.cleared}/${r.totalWaves??RUN_WAVES.length}</dd></div><div><dt>${esc(t('Damage dealt'))}</dt><dd>${num(Math.round(r.dealt??0))}</dd></div></dl></div>`;
   footer=`${leave}<span class="run-spacer"></span>${key('sx-btn-primary',esc(t('New run')),'data-ui-command="new-arena-run"')}`;
  }else if(pending){
   const stage=DECISION_STAGES[r.wave],isHull=stage.type==='hull';

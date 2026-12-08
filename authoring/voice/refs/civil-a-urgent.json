@@ -1,0 +1,12 @@
+{
+  "speaker": "civil-a",
+  "register": "urgent",
+  "language": "de",
+  "take": "take-2.mp3",
+  "inputHash": "edd2d7331cd69c9709af2c6000feaf625b19a0dec741d843a3cd9c864d8f1c16",
+  "similarityToPick": 0.8453,
+  "chosenCandidate": "0-1.mp3",
+  "text": "Lass die Adder in Ruhe, dann bleibt es friedlich.",
+  "sha256": "6848f6849d3811b73912a17f0b48f597727b6e25e139b00a99148a89320007f3",
+  "duration": 2.742813
+}

@@ -1,0 +1,32 @@
+{
+  "speaker": "civil-d",
+  "register": "calm",
+  "language": "de",
+  "inputHash": "1e23471bf47e0fa48b99736f3cb1e06672a585d33da84acf1079856402eed165",
+  "take": "take-3.mp3",
+  "similarity": 0.8928,
+  "similarityToPick": 0.8928,
+  "parts": [
+    {
+      "cue": "stock-distress.distressdata.debris.1.endings.lost.farewell",
+      "take": 1,
+      "similarity": 0.8712,
+      "transcript": "Wir schaffen es nicht mehr raus. Grüß Rook von mir."
+    },
+    {
+      "cue": "stock-distress.distressdata.dialogue.jettison.full",
+      "take": 1,
+      "similarity": 0.8489,
+      "transcript": "Dein Laderaum ist voll. Schaff Platz und komm wieder."
+    },
+    {
+      "cue": "stock-distress.distressdata.disabled.0.endings.repaired.farewell",
+      "take": 2,
+      "similarity": 0.8712,
+      "transcript": "Die Pumpe hält. Die Rederei hört davon. Im Guten."
+    }
+  ],
+  "text": "Wir schaffen es nicht mehr raus. Grüß Rook von mir. Dein Laderaum ist voll. Schaff Platz und komm wieder. Die Pumpe hält. Die Rederei hört davon. Im Guten.",
+  "sha256": "bbf73949a94b84e406afdaa1050ec8450bbb44138a00337f406287b94e0f6ac9",
+  "duration": 9.952653
+}

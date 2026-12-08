@@ -1,0 +1,12 @@
+{
+  "speaker": "mei-val",
+  "register": "calm",
+  "language": "de",
+  "take": "take-2.mp3",
+  "inputHash": "3b3d6f7e5651e72b2b683709b4a527294446a38e39d1a8a9ffcd80cf5ddd463a",
+  "similarityToPick": 1,
+  "chosenCandidate": "take-2.mp3",
+  "text": "Ein Probensammler ist aus Petrells Eis-Fontäne herausgetrieben. Scanne seinen Flugschreiber am äußeren Rand der Fontäne. Er kam von Torchlein auf einem Kurs, der in keiner Karte steht.",
+  "sha256": "1f9a9032c22989c332b7022614f1fb0d7a768aef2fd2d805094023fba28a469e",
+  "duration": 12.068563
+}

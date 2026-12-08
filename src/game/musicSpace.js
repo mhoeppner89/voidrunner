@@ -1,5 +1,5 @@
 import { clamp } from './random.js';
-import { hits, phrase, section } from './musicKit.js';
+import { hits, phrase, section, trainBeat, soloLine, guitarLine, chordBelow } from './musicKit.js';
 
 // Open-space score. One shared pool plays everywhere; every star system adds
 // two signature pieces that only play there and are favoured three to one.
@@ -434,4 +434,222 @@ const vigil = {
     },
 };
 
-export default [drift, longWave, tidalLock, horizon, haulers, lattice, concourse, ember, smuggler, rime, survey, eventHorizon, vigil].map((piece) => ({ context: 'open', ...piece }));
+// ---------------------------------------------------------- frontier songs
+// Country and western for the long hauls: real plucked strings (twang
+// electric, round acoustic, banjo), pedal steel, harmonica and a brushed
+// train beat. Each song runs a sixteen-bar form four times with a new lead
+// on every pass, so it reads as a song with verses, not a loop.
+
+// G major trucker song: boom-chick bass, acoustic chick on 2 and 4, a
+// brushed train beat, then steel melody, Telecaster answers and harmonica.
+// Chords: [bass root, alternate bass, strum voicing]
+const HAUL_CHORDS = {
+    G: [43, 38, [55, 59, 62, 67]],
+    C: [48, 43, [52, 55, 60, 64]],
+    D: [38, 45, [54, 57, 62, 66]],
+};
+const HAUL_FORM = ['G', 'G', 'C', 'G', 'G', 'G', 'D', 'D', 'G', 'G', 'C', 'C', 'G', 'D', 'G', 'G'];
+// Bass walks into a new chord on beats 3 and 4.
+const HAUL_WALK = { GC: [45, 47], CG: [47, 45], GD: [42, 40], DG: [40, 42] };
+const HAUL_TUNE = [
+    [[0, 67, 2], [2, 71, 1], [3, 74, 1]],
+    [[0, 76, 3, -2], [3, 74, 1]],
+    [[0, 72, 2], [2, 76, 1], [3, 72, 1]],
+    [[0, 71, 3, -2], [3, 69, 1]],
+    [[0, 67, 1.5], [1.5, 69, 0.5], [2, 71, 2]],
+    [[0, 74, 2], [2, 71, 1], [3, 67, 1]],
+    [[0, 69, 3, -2], [3, 66, 1]],
+    [[0, 69, 2], [2, 72, 1], [3, 71, 1]],
+    [[0, 67, 2], [2, 71, 1], [3, 74, 1]],
+    [[0, 79, 2, -2], [2, 76, 1], [3, 74, 1]],
+    [[0, 76, 2], [2, 72, 2]],
+    [[0, 76, 1], [1, 74, 1], [2, 72, 1], [3, 71, 1]],
+    [[0, 71, 2], [2, 74, 2, -2]],
+    [[0, 72, 1.5], [1.5, 71, 0.5], [2, 69, 2]],
+    [[0, 67, 4]],
+    [[3, 62, 1]],
+];
+// Telecaster answers over G; moved up a fourth for C and a fifth for D.
+// Double stops slide in a semitone, single notes bend up a tone.
+const HAUL_LICKS = [
+    [[0.5, 74, 0.5], [1, 76, 0.5, -2], [1.5, 74, 0.5], [2, 71, 0.5], [2.5, 69, 0.5], [3, 67, 1]],
+    [[0, [71, 74], 0.5, -1], [0.5, [71, 74], 0.5], [1.5, [72, 76], 0.5, -1], [2, [71, 74], 1], [3, 67, 0.5], [3.5, 69, 0.5]],
+    [[0, 62, 0.25], [0.5, 64, 0.25], [0.75, 67, 0.5], [1.5, 69, 0.5, -2], [2, 67, 0.5], [2.5, 64, 0.5], [3, 62, 0.5], [3.5, 59, 0.5]],
+    [[0, 79, 0.5, -2], [0.5, 76, 0.5], [1, 74, 0.5], [1.5, 76, 0.5], [2, [71, 74], 2, -1]],
+];
+const HAUL_SHIFT = { G: 0, C: 5, D: -5 };
+const longHaul = {
+    id: 'open-long-haul', title: 'Long Haul', tempo: 100, echo: 0.25, trim: 0.97, weight: 0.4,
+    note: 'Frontier song in G: boom-chick bass, acoustic chick and a brushed train beat; the four passes hand the tune from pedal steel to Telecaster answers to harmonica.',
+    setup(m, g) {
+        g.bass = m.synth(g, g.bus, { wave: m.waves.bass, detune: 3, q: 0.8, attack: 0.006, release: 0.06 });
+        g.steel = m.solo(g, { wave: m.waves.steel, detune: 3, q: 0.7, attack: 0.09, release: 0.25, vibrato: 7, rate: 4.6 }, { pan: 0.3, wet: 0.55, echo: 0.12 });
+        g.harp = m.solo(g, { wave: m.waves.reed, detune: 5, q: 1.1, attack: 0.03, release: 0.08, vibrato: 16, rate: 5.6 }, { pan: -0.25, wet: 0.4 });
+    },
+    bar(m, at, g) {
+        const index = m.bar % 16, pass = Math.floor(m.bar / 16) % 4, level = m.intensity, beat = m.beat;
+        const name = HAUL_FORM[index], next = HAUL_FORM[(index + 1) % 16], [root, alternate, voicing] = HAUL_CHORDS[name];
+        // Boom: root on 1, alternate on 3, or a walk into the next chord.
+        g.bass.note(at, root, beat * 0.9, 0.12 * level, 520);
+        const walk = next !== name && HAUL_WALK[name + next];
+        if (walk) { g.bass.note(at + beat * 2, walk[0], beat * 0.85, 0.09 * level, 480); g.bass.note(at + beat * 3, walk[1], beat * 0.85, 0.09 * level, 480); }
+        else g.bass.note(at + beat * 2, alternate, beat * 0.9, 0.1 * level, 480);
+        // Chick: a short acoustic strum on 2 and 4, an upstroke ghost now and then.
+        for (const b of [1, 3]) m.strum(at + b * beat, voicing, 0.045 * level, { tone: 'round', ring: 0.17, cutoff: 3200, pan: -0.3, echo: 0, wet: 0.2 });
+        if (m.chance(0.35)) m.strum(at + 3.5 * beat, voicing.slice(1), 0.022 * level, { tone: 'round', ring: 0.1, cutoff: 2600, pan: -0.3, up: true, echo: 0, wet: 0.15 });
+        trainBeat(m, at, level, { eighths: pass === 0, kick: pass === 0 ? 0.16 : 0.24 });
+        if (pass === 0) {
+            // Steel swells on the chord changes.
+            if (index % 2 === 0) soloLine(m, at, g.steel, [[0, voicing[3] + (name === 'G' ? 4 : 0), 3.6, -2]], 0.026 * level, 2200);
+        }
+        else if (pass === 1) soloLine(m, at, g.steel, HAUL_TUNE[index], 0.032 * level, 2600);
+        else if (pass === 2) {
+            if (index % 2 === 1) guitarLine(m, at, m.pick(HAUL_LICKS), 0.07 * level, { tone: 'twang', ring: 0.9, transpose: HAUL_SHIFT[name], pan: 0.35, echo: 0.3, wet: 0.3 });
+            else soloLine(m, at, g.steel, [[0, voicing[3] + (name === 'G' ? 4 : 0), 1.8, -2]], 0.022 * level, 2000);
+        }
+        else {
+            soloLine(m, at, g.harp, HAUL_TUNE[index], 0.03 * level, 2200, { gap: 0.88 });
+            // The steel answers a third below on the long notes.
+            const long = HAUL_TUNE[index].filter(([, , beats]) => beats >= 2);
+            if (long.length) soloLine(m, at, g.steel, long.map(([b, midi, beats]) => [b, chordBelow(midi, voicing), beats]), 0.018 * level, 1900);
+            // A banjo forward roll underneath, high drone string on the off-beats.
+            [1, 2, 3, 0, 1, 3, 0, 3].forEach((voice, step) => m.guitar(at + step * beat * 0.5, step % 2 && step > 4 ? 67 : voicing[voice] + (voice === 0 ? 12 : 0),
+                (step % 2 ? 0.022 : 0.03) * level, { tone: 'banjo', pan: 0.45, echo: 0, wet: 0.2 }));
+        }
+        if (index === 15 && m.chance(0.6)) m.drum(at + beat * 3.5, 'm-brush', 0.12 * level, { wet: 0.3 });
+    },
+    end(m, at, sting) {
+        m.strum(at, [43, 47, 50, 55, 59, 67], 0.06, { tone: 'round', wet: 0.5, echo: 0 }, sting);
+        m.guitar(at + m.beat * 0.5, 74, 0.05, { tone: 'twang', from: -2, hold: 0.15, glide: 0.08, wet: 0.6, echo: 0.4 }, sting);
+        m.pad(at, 43, 3, 0.05, { cutoff: 300, attack: 0.05, release: 2.5, wave: 'bass', wet: 0.4 }, sting);
+    },
+};
+
+// D major country waltz: fingerpicked acoustic, brushes, a pedal steel
+// melody, then fiddle; a borrowed G minor chord for the sigh.
+const PORCH_CHORDS = {
+    D: [38, 45, [57, 62, 66]], G: [43, 38, [55, 59, 62]], Bm: [47, 42, [54, 59, 62]],
+    E: [40, 47, [56, 59, 64]], A: [45, 40, [57, 61, 64]], Gm: [43, 38, [55, 58, 62]],
+};
+const PORCH_FORM = ['D', 'D', 'G', 'D', 'Bm', 'Bm', 'E', 'A', 'D', 'D', 'G', 'Gm', 'D', 'A', 'D', 'D'];
+const PORCH_TUNE = [
+    [[0, 66, 2], [2, 69, 1]],
+    [[0, 74, 3, -2]],
+    [[0, 71, 1.5], [1.5, 69, 0.5], [2, 67, 1]],
+    [[0, 66, 3]],
+    [[0, 66, 1], [1, 69, 1], [2, 71, 1]],
+    [[0, 74, 2], [2, 73, 1]],
+    [[0, 71, 3, -2]],
+    [[0, 73, 2], [2, 69, 1]],
+    [[0, 66, 2], [2, 69, 1]],
+    [[0, 78, 2, -2], [2, 76, 1]],
+    [[0, 74, 1.5], [1.5, 71, 0.5], [2, 74, 1]],
+    [[0, 70, 3]],
+    [[0, 69, 2], [2, 66, 1]],
+    [[0, 64, 1], [1, 66, 1], [2, 67, 1]],
+    [[0, 62, 3, -2]],
+    [[1, 62, 1], [2, 64, 1]],
+];
+const porchLight = {
+    id: 'open-porch-light', title: 'Porch Light', tempo: 88, beats: 3, echo: 0.5, trim: 1.06, weight: 0.4,
+    note: 'Country waltz in D: fingerpicked acoustic over brushes; pedal steel sings the tune, then a fiddle, and a borrowed G minor chord sighs in the second half.',
+    setup(m, g) {
+        g.bass = m.synth(g, g.bus, { wave: m.waves.bass, detune: 3, q: 0.7, attack: 0.01, release: 0.12 });
+        g.steel = m.solo(g, { wave: m.waves.steel, detune: 3, q: 0.7, attack: 0.12, release: 0.35, vibrato: 8, rate: 4.4 }, { pan: 0.25, wet: 0.6, echo: 0.1 });
+        g.fiddle = m.solo(g, { type: 'sawtooth', detune: 6, q: 0.9, attack: 0.08, release: 0.2, vibrato: 14, rate: 5.4 }, { pan: -0.3, wet: 0.55 });
+    },
+    bar(m, at, g) {
+        const index = m.bar % 16, pass = Math.floor(m.bar / 16) % 4, level = m.intensity, beat = m.beat;
+        const name = PORCH_FORM[index], [root, alternate, upper] = PORCH_CHORDS[name];
+        g.bass.note(at, index % 2 ? alternate : root, beat * 1.6, 0.1 * level, 420);
+        // Fingerpicking: bass string on 1, pinches on 2 and 3, eighths between.
+        m.guitar(at, (index % 2 ? alternate : root) + 12, 0.06 * level, { tone: 'round', pan: -0.2, echo: 0, wet: 0.3 });
+        for (const b of [1, 2]) m.strum(at + b * beat, upper.slice(1), 0.04 * level, { tone: 'round', spread: 0.006, pan: -0.15, echo: 0, wet: 0.3 });
+        for (const [b, voice] of [[0.5, 0], [1.5, 2], [2.5, 1]]) if (m.chance(0.75)) m.guitar(at + b * beat, upper[voice], 0.03 * level, { tone: 'round', pan: 0.1, echo: 0, wet: 0.3 });
+        // Waltz brushes: a sweep across the bar, taps on 2 and 3.
+        if (index % 2 === 0) m.drum(at, 'm-brush', 0.09 * level, { pan: 0.2, wet: 0.25 });
+        for (const b of [1, 2]) m.drum(at + b * beat, 'm-brush-tap', (b === 1 ? 0.1 : 0.075) * level, { pan: 0.2, rate: m.range(0.97, 1.04), wet: 0.15 });
+        if (pass >= 1) m.drum(at, 'm-kick', 0.12 * level, { rate: 1.1 });
+        const tune = PORCH_TUNE[index];
+        if (pass === 0) { if (index % 4 === 0) soloLine(m, at, g.steel, [[0, upper[2] + 12, 2.8, -2]], 0.02 * level, 2000); }
+        else if (pass === 1) soloLine(m, at, g.steel, tune, 0.03 * level, 2500);
+        else if (pass === 2) soloLine(m, at, g.fiddle, tune, 0.026 * level, 2400, { glide: 0.07 });
+        else {
+            soloLine(m, at, g.steel, tune, 0.028 * level, 2500);
+            soloLine(m, at, g.fiddle, tune.map(([b, midi, beats]) => [b, chordBelow(midi, upper), beats]), 0.018 * level, 2000);
+        }
+    },
+    end(m, at, sting) {
+        m.strum(at, [38, 45, 50, 57, 62, 66], 0.06, { tone: 'round', spread: 0.03, wet: 0.5, echo: 0 }, sting);
+        m.pad(at, 38, 3.5, 0.05, { cutoff: 280, attack: 0.1, release: 3, wave: 'bass', wet: 0.4 }, sting);
+    },
+};
+
+// A minor horse opera: a galloping wood-and-bass ostinato, a low twang
+// guitar soaked in echo, a whistled theme, a wordless choir and anvil
+// strikes. Andalusian descent, then a D minor answer.
+const GULCH_CHORDS = {
+    Am: [45, [57, 60, 64]], G: [43, [55, 59, 62]], F: [41, [53, 57, 60]], E: [40, [52, 56, 59]], Dm: [38, [50, 53, 57]],
+};
+const GULCH_FORM = ['Am', 'Am', 'G', 'G', 'F', 'F', 'E', 'E', 'Dm', 'Dm', 'Am', 'Am', 'Dm', 'Dm', 'E', 'E'];
+const GULCH_THEME = [
+    [[0, 76, 3], [3, 72, 0.5], [3.5, 74, 0.5]],
+    [[0, 76, 1], [1, 81, 3, -2]],
+    [[0, 79, 2], [2, 74, 1], [3, 79, 1]],
+    [[0, 74, 4, -1]],
+    [[0, 77, 3], [3, 76, 0.5], [3.5, 74, 0.5]],
+    [[0, 72, 1], [1, 69, 3]],
+    [[0, 71, 2], [2, 68, 1], [3, 71, 1]],
+    [[0, 76, 4, -1]],
+];
+const GULCH_ANSWER = [
+    [[0, 50, 1], [1, 53, 1], [2, 57, 1.5], [3.5, 55, 0.5]],
+    [[0, 53, 3], [3, 50, 1]],
+    [[0, 57, 1], [1, 60, 1], [2, 64, 1.5], [3.5, 62, 0.5]],
+    [[0, 60, 3], [3, 57, 1]],
+    [[0, 62, 1], [1, 65, 1], [2, 69, 2]],
+    [[0, 67, 1], [1, 65, 1], [2, 64, 1], [3, 62, 1]],
+    [[0, 64, 2], [2, 56, 1], [3, 59, 1]],
+    [[0, 64, 4, -1]],
+];
+const GALLOP = [0, 0.5, 0.75];
+const dryGulch = {
+    id: 'open-dry-gulch', title: 'Dry Gulch', tempo: 92, echo: 0.75, trim: 0.98, weight: 0.4,
+    note: 'Horse opera in A minor: galloping woodblock and bass, a low echoing twang guitar, a whistled theme, wordless choir and anvil strikes over an Andalusian descent.',
+    setup(m, g) {
+        g.bass = m.synth(g, g.bus, { wave: m.waves.bass, detune: 4, q: 1, attack: 0.005, release: 0.05 });
+        g.whistle = m.solo(g, { type: 'sine', detune: 2, q: 0.5, attack: 0.04, release: 0.14, vibrato: 18, rate: 5.8 }, { pan: 0.15, wet: 0.7, echo: 0.3 });
+    },
+    bar(m, at, g) {
+        const index = m.bar % 16, pass = Math.floor(m.bar / 16) % 4, level = m.intensity, beat = m.beat, half = index >> 3, line = index % 8;
+        const name = GULCH_FORM[index], [root, chord] = GULCH_CHORDS[name];
+        // Gallop: an eighth and two sixteenths on every beat.
+        for (let b = 0; b < 4; b += 1) GALLOP.forEach((step, i) => {
+            m.drum(at + (b + step) * beat, 'm-wood', (i === 0 ? 0.1 : 0.065) * level, { rate: i === 0 ? 0.92 : 1.08, pan: i === 0 ? -0.25 : 0.25 });
+            g.bass.note(at + (b + step) * beat, root + (i === 0 && b % 2 ? 7 : 0), beat * (i === 0 ? 0.4 : 0.2), (i === 0 ? 0.11 : 0.075) * level, 440);
+        });
+        m.drum(at, 'm-tom', 0.14 * level, { rate: 0.85, wet: 0.35 });
+        if (line === 0) m.drum(at, 'm-anvil', 0.1 * level, { wet: 0.6, pan: 0.3 });
+        if (line === 7) m.drum(at + beat * 3.5, 'm-anvil', 0.07 * level, { wet: 0.6, pan: -0.3, rate: 1.06 });
+        // A slow strum carries the harmony.
+        if (index % 2 === 0) m.strum(at, [root + 12, ...chord], 0.04 * level, { tone: 'twang', spread: 0.04, cutoff: 2200, pan: -0.35, echo: 0.25, wet: 0.5 });
+        const twang = { tone: 'twang', cutoff: 2600, pan: -0.15, echo: 0.45, wet: 0.55 };
+        if (half === 0) {
+            if (pass === 1 || pass === 3) soloLine(m, at, g.whistle, GULCH_THEME[line], 0.032 * level, 3000, { glide: 0.06 });
+            if (pass !== 1) guitarLine(m, at, GULCH_THEME[line], (pass === 3 ? 0.05 : 0.075) * level, { ...twang, transpose: pass === 3 ? -24 : -12 });
+            if (pass === 2 && line % 2 === 0) chord.forEach((midi, voice) => m.choir(at, midi - (voice ? 0 : 12), m.barSeconds * 2, 0.02 * level, { vowel: 'ah', attack: 1.2, release: 2, pan: [-0.3, 0.3, 0][voice], wet: 0.7 }));
+        }
+        else {
+            guitarLine(m, at, GULCH_ANSWER[line], 0.075 * level, twang);
+            if (pass === 2) soloLine(m, at, g.whistle, GULCH_ANSWER[line], 0.026 * level, 2800, { transpose: 12, glide: 0.06 });
+            if (pass >= 1 && line % 2 === 0) chord.forEach((midi, voice) => m.choir(at, midi - (voice ? 0 : 12), m.barSeconds * 2, 0.018 * level, { vowel: pass === 3 ? 'ah' : 'oh', attack: 1.4, release: 2, pan: [-0.3, 0.3, 0][voice], wet: 0.7 }));
+        }
+    },
+    end(m, at, sting) {
+        m.drum(at, 'm-anvil', 0.12, { wet: 0.8 }, sting);
+        m.guitar(at, 45, 0.08, { tone: 'twang', cutoff: 2400, wet: 0.7, echo: 0.5 }, sting);
+        [45, 57, 60, 64].forEach((midi, voice) => m.choir(at, midi, 3, 0.02, { vowel: 'ah', attack: 0.8, release: 3, pan: lowPan[voice], wet: 0.8 }, sting));
+    },
+};
+
+export default [drift, longWave, tidalLock, horizon, haulers, lattice, concourse, ember, smuggler, rime, survey, eventHorizon, vigil, longHaul, porchLight, dryGulch].map((piece) => ({ context: 'open', ...piece }));

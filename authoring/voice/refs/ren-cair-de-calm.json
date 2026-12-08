@@ -1,0 +1,32 @@
+{
+  "speaker": "ren-cair",
+  "register": "calm",
+  "language": "de",
+  "inputHash": "dcb799d0a3493c98d79e7f4e1687800560d99ca9cfa201eed9568cd6c5cdc3be",
+  "take": "take-4.mp3",
+  "similarity": 0.9803,
+  "similarityToPick": 0.9803,
+  "parts": [
+    {
+      "cue": "ren-cair.heliosmarch.ren-cair.lines.0",
+      "take": 1,
+      "similarity": 1,
+      "transcript": "Unsere Rettungscrews haben zwei Notfunk-Relays in Outerfork markiert. Scanne beide aus der Nähe, um den alten Sprungkurs nach Siltbank zu ermitteln."
+    },
+    {
+      "cue": "ren-cair.ui.dialogueresponse.2",
+      "take": 2,
+      "similarity": 0.9395,
+      "transcript": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
+    },
+    {
+      "cue": "ren-cair.passagediscovery.rumourlines.siltbank--kestrel-gap.0",
+      "take": 1,
+      "similarity": 0.9386,
+      "transcript": "Beide Relais in der Kestrelspalte melden sich noch beim Appell. Meine Oma hat da früher Leute rausgeholt."
+    }
+  ],
+  "text": "Unsere Rettungscrews haben zwei Notfunk-Relays in Outerfork markiert. Scanne beide aus der Nähe, um den alten Sprungkurs nach Siltbank zu ermitteln. Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist. Beide Relais in der Kestrelspalte melden sich noch beim Appell. Meine Oma hat da früher Leute rausgeholt.",
+  "sha256": "40f968987bf3e6622272fdf0cf8a62898c264f50c5db166b61a809cc94ebacae",
+  "duration": 19.565714
+}

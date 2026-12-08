@@ -1,0 +1,32 @@
+{
+  "speaker": "civil-a",
+  "register": "urgent",
+  "language": "de",
+  "inputHash": "bdcca75ed6c8a3e82aa43b15b39d40c02af8aac730cc105415c0e470d8ad65ee",
+  "take": "take-2.mp3",
+  "similarity": 0.9291,
+  "similarityToPick": 0.8331,
+  "parts": [
+    {
+      "cue": "stock-claimant.game.claim_dispute_lines.2",
+      "take": 2,
+      "similarity": 0.8285,
+      "transcript": "Lass die Adder in Ruhe, dann bleibt es friedlich."
+    },
+    {
+      "cue": "stock-distress.distressevents.updatedistressescort.playdistressline.5",
+      "take": 2,
+      "similarity": 0.7069,
+      "transcript": "Du fliegst zu weit raus, wir sehen die Brocken zu spät."
+    },
+    {
+      "cue": "stock-claimant.game.claim_dispute_lines.4",
+      "take": 2,
+      "similarity": 0.8449,
+      "transcript": "Du hast genug von meinem Felsen abgebaut. Nimm deine Ausbeute und verschwinde."
+    }
+  ],
+  "text": "Lass die Adder in Ruhe, dann bleibt es friedlich. Du fliegst zu weit raus, wir sehen die Brocken zu spät. Du hast genug von meinem Felsen abgebaut. Nimm deine Ausbeute und verschwinde.",
+  "sha256": "3f19678929f8cee710dac189efd999ddfc361b40aee756d2978a57975f0bceee",
+  "duration": 10.34449
+}

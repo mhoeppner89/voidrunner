@@ -1,0 +1,12 @@
+{
+  "speaker": "mara-quill",
+  "register": "calm",
+  "language": "de",
+  "take": "take-1.mp3",
+  "inputHash": "9da4855b1e37823fe57f13b82e500e97cc6f82bedc9ca62fc7313abb93324d22",
+  "similarityToPick": 1,
+  "chosenCandidate": "take-1.mp3",
+  "text": "Hier entladen die Großfrachter. Die Besatzungen vor Ort teilen die Ladung auf. Siltbanks Werkstätten verkaufen fertige Maschinenteile. In Dovetail werden sie gebraucht.",
+  "sha256": "ffc182e5c6df0168e946c7ed66ed8e20fa2e9e6b824d49da29f59adeed65778f",
+  "duration": 9.9265
+}

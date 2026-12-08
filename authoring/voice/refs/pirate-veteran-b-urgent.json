@@ -1,0 +1,12 @@
+{
+  "speaker": "pirate-veteran-b",
+  "register": "urgent",
+  "language": "de",
+  "take": "urgent-take-4.mp3",
+  "inputHash": "e9d0d7ec98b3283c3bc2d6ff9ac7ffce6ab8f6895d9adae3c84b1a98e611045e",
+  "similarityToPick": 1,
+  "chosenCandidate": "urgent-take-4.mp3",
+  "text": "Dafür riskiere ich keinen Hüllenschaden. Abdrehen!",
+  "sha256": "75e77e05ac2a9be0399b72d840638f60da7cf70feafa22d60155b53132105317",
+  "duration": 3.186938
+}

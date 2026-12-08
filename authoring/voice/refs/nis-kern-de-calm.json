@@ -1,0 +1,32 @@
+{
+  "speaker": "nis-kern",
+  "register": "calm",
+  "language": "de",
+  "inputHash": "6043557d26d94fd71c260f3db2b46f22fe6b364ec0f168fce10790bf8637d235",
+  "take": "take-2.mp3",
+  "similarity": 0.9897,
+  "similarityToPick": 0.9897,
+  "parts": [
+    {
+      "cue": "nis-kern.acheronreach.nis-kern.lines.0",
+      "take": 1,
+      "similarity": 1,
+      "transcript": "Unser Wasser kommt aus Braidwater. Dafür liefern wir Protein. In Anmord leben ganze Familien an Bord eines Trägers. Die kaufen uns alles ab, was in unseren Becken wächst."
+    },
+    {
+      "cue": "nis-kern.ui.dialogueresponse.2",
+      "take": 2,
+      "similarity": 0.9231,
+      "transcript": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
+    },
+    {
+      "cue": "nis-kern.ui.dialogueresponse.6",
+      "take": 1,
+      "similarity": 0.6709,
+      "transcript": "Was brauchst du?"
+    }
+  ],
+  "text": "Unser Wasser kommt aus Braidwater. Dafür liefern wir Protein. In Anmord leben ganze Familien an Bord eines Trägers. Die kaufen uns alles ab, was in unseren Becken wächst. Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist. Was brauchst du?",
+  "sha256": "63996ef4eac102cc0d5cc3201b745adfedf808e0399ca5de376c3ea3e7d8e0a0",
+  "duration": 15.751837
+}

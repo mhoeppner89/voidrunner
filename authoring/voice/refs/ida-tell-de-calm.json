@@ -1,0 +1,32 @@
+{
+  "speaker": "ida-tell",
+  "register": "calm",
+  "language": "de",
+  "inputHash": "773c34f168bd1cc165e958e42e0d9f28a34c8f512b491d2c3b5404ef83668a8e",
+  "take": "take-1.mp3",
+  "similarity": 0.9887,
+  "similarityToPick": 0.9887,
+  "parts": [
+    {
+      "cue": "ida-tell.meridiancore.ida-tell.lines.0",
+      "take": 1,
+      "similarity": 1,
+      "transcript": "Flieg auf der Schattenseite um Thenon herum. Im letzten Gestell der Reserve liegt noch das alte Zubringerschiff. Unter seinem Triebwerk sitzt der Flugschreiber. Daraus bekommst du den Sprungkurs nach Acheron."
+    },
+    {
+      "cue": "ida-tell.passagediscovery.rumourlines.keelworks--acheron.1",
+      "take": 1,
+      "similarity": 0.9344,
+      "transcript": "Schau in Thenon unter die offene Triebwerkshaube. Der Fährpilot hat jede Überfahrt aufgezeichnet."
+    },
+    {
+      "cue": "ida-tell.passagediscovery.rumourlines.dovetail--argent.0",
+      "take": 1,
+      "similarity": 0.961,
+      "transcript": "Ein Schlepper hat im Demolition Pocket einen Gießereittänder umgedreht. Am Flugschreiber brannte noch Licht."
+    }
+  ],
+  "text": "Flieg auf der Schattenseite um Thenon herum. Im letzten Gestell der Reserve liegt noch das alte Zubringerschiff. Unter seinem Triebwerk sitzt der Flugschreiber. Daraus bekommst du den Sprungkurs nach Acheron. Schau in Thenon unter die offene Triebwerkshaube. Der Fährpilot hat jede Überfahrt aufgezeichnet. Ein Schlepper hat im Demolition Pocket einen Gießereittänder umgedreht. Am Flugschreiber brannte noch Licht.",
+  "sha256": "a9a6fbbcc638e160d592e0062ccfc184c6c53e19a972339fc5475f6a0b26c9f2",
+  "duration": 25.182041
+}

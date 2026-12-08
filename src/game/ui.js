@@ -624,7 +624,7 @@ const radarWarpFraction = (fraction, combat, scan, scanDisplay = 0.7, combatDisp
     return scanDisplay + (fraction - scan) * ((1 - scanDisplay) / (1 - scan));
 };
 
-const GAME_VERSION = '0.8.2ro';
+const GAME_VERSION = '0.8.2rp';
 const shipRoleLabel = role => ({allrounder:'All-rounder',industrial:'Industrial freighter',interceptor:'Interceptor',fighter:'Fighter',bomber:'Bomber',transport:'Transport'}[role] ?? role);
 // Local art review flags. `dev-dock` opens any concourse directly and
 // `dev-ship` selects the initial hull, so visual checks do not require a
@@ -3275,11 +3275,11 @@ export class GameUI {
         return !quest || quest.flags?.skipped === true;
     }
     adventureLabel(de, en) { return getLanguage() === 'de' ? de : en; }
-    startAdventure(person, script, space = false, message = '') {
+    startAdventure(person, script, space = false, message = '', voiceSpeaker) {
         if (this.adventure) return;
         if (space) this.storyDismissed = false;
         if (this.save) this.adventureHistory = this.save.world.dialogueHistory ?? [];
-        this.adventure = { person, script, space, nodeId: script?.start, asked: new Set(), transcript: [], history: false,
+        this.adventure = { person, script, space, voiceSpeaker, nodeId: script?.start, asked: new Set(), transcript: [], history: false,
             noPrologue: this.prologueUnplayed(), greetingPending: !space, pendingTopic: undefined, previousFocus: document.activeElement };
         if (!script) {
             this.dialogueTopic = 'greeting';
@@ -3304,10 +3304,10 @@ export class GameUI {
         this.root.querySelector('#game-shell')?.classList.add('adventure-open');
         this.renderAdventure();
     }
-    openStoryAdventure(name, text, relation, conversationId, faction, portraitIndex) {
+    openStoryAdventure(name, text, relation, conversationId, faction, portraitIndex, voiceSpeaker) {
         if (this.adventure) {
             this.adventureQueue ??= [];
-            this.adventureQueue.push({ name,text,relation,conversationId,faction,portraitIndex });
+            this.adventureQueue.push({ name,text,relation,conversationId,faction,portraitIndex,voiceSpeaker });
             return;
         }
         const knownPerson = Object.values(LOCATIONS).flatMap(location => location.people ?? []).find(person => person.name === name)
@@ -3318,7 +3318,7 @@ export class GameUI {
         const script = distressDialogue(conversationId,this.save) ?? explorationDialogue(conversationId,this.save) ?? (conversationId === 'rin-first-flight' ? ADVENTURE_DIALOGUES.flight
             : ADVENTURE_DIALOGUES[conversationId?.replace(/^tutorial-/, '')]);
         this.storyDismissed = false;
-        this.startAdventure(person,script,!this.dockLocation,text);
+        this.startAdventure(person,script,!this.dockLocation,text,voiceSpeaker);
         this.adventure.story = true;
         this.adventure.conversationId = conversationId;
         this.adventure.greetingPending = false;
@@ -3434,7 +3434,7 @@ export class GameUI {
         state.previousFocus?.isConnected && state.previousFocus.focus?.();
         if (refresh && this.adventureQueue?.length) {
             const next = this.adventureQueue.shift();
-            this.openStoryAdventure(next.name,next.text,next.relation,next.conversationId,next.faction,next.portraitIndex);
+            this.openStoryAdventure(next.name,next.text,next.relation,next.conversationId,next.faction,next.portraitIndex,next.voiceSpeaker);
         }
     }
     renderAdventure() {
@@ -3447,7 +3447,7 @@ export class GameUI {
         const identity = state.nodeId ?? node;
         if (state.lastRendered !== identity && !state.history) {
             const scene=state.script && Object.keys(ADVENTURE_DIALOGUES).find(key=>ADVENTURE_DIALOGUES[key]===state.script);
-            const speaker=state.person.id==='exploration-signal' ? state.person.name : state.person.id || state.person.name;
+            const speaker=state.voiceSpeaker ?? (state.person.id==='exploration-signal' ? state.person.name : state.person.id || state.person.name);
             const source=scene && state.script.nodes[state.nodeId];
             const actor=({'rin-vek':'rin','mara-vek':'mara'})[speaker]??speaker;
             const id=scene ? [actor,'adventuredialogues',scene,'nodes',state.nodeId,...(state.noPrologue&&source?.noPrologue?.text?['noprologue']:[]),'text'].join('.') : undefined;
@@ -6241,7 +6241,7 @@ export class GameUI {
         this.commsLog.push({callsign,line,relation,story});
         if(this.commsLog.length>40)this.commsLog.shift();
     }
-    showPilotLine(callsign, line, relation = 'neutral', duration = 6000, story = false, faction, portraitIndex, portraitIdentity = callsign, speakerId, chatter = false) {
+    showPilotLine(callsign, line, relation = 'neutral', duration = 6000, story = false, faction, portraitIndex, portraitIdentity = callsign, speakerId, chatter = false, voiceSpeaker) {
         relation=commsRelation(portraitIdentity,relation);
         // Append to the comms log (capped) so the chat panel can review the
         // whole conversation — nobody misses a line that faded off the bar.
@@ -6257,7 +6257,7 @@ export class GameUI {
         if(chatter&&(this.voice?.current?.story||this.adventure))return;
         const color = relationColor(relation);
         this.renderCommsMessage(bar,callsign,line,story,faction,portraitIndex,portraitIdentity);
-        this.speakTransmission(portraitIdentity,story||!chatter,this.voice?.shipSpeaker?.(speakerId));
+        this.speakTransmission(portraitIdentity,story||!chatter,this.voice?.shipSpeaker?.(speakerId) ?? voiceSpeaker ?? this.distressVoice(callsign));
         this.commsMessage.portraitIdentity=portraitIdentity;this.commsMessage.speakerId=speakerId;
         this.commsMessage.duration=duration;
         // Direct mission transmissions keep the channel through the last page.
@@ -6310,10 +6310,16 @@ export class GameUI {
     // Unlike normal chatter it doesn't fade — it stays until dismissed (tap
     // the CONTINUE bar, or the game times it out) — and it's flagged story in
     // the log. The game holds the chatter mute (storyLineUntil) while it's up.
-    showStoryLine(name, text, relation = 'neutral', conversationId, faction, portraitIndex) {
+    distressVoice(name,conversationId) {
+        const active=this.save?.world?.distress?.active;
+        if(active && (name===active.caller || conversationId===active.id))
+            return this.voice?.shipSpeaker?.(undefined,name,active.id) ?? (active.variant==='trap'?'stock-false-distress':'stock-distress');
+    }
+    showStoryLine(name, text, relation = 'neutral', conversationId, faction, portraitIndex, voiceSpeaker) {
+        voiceSpeaker??=this.distressVoice(name,conversationId);
         relation=commsRelation(name,relation);
         if (conversationId || this.adventure) {
-            this.openStoryAdventure(name,text,relation,conversationId,faction,portraitIndex);
+            this.openStoryAdventure(name,text,relation,conversationId,faction,portraitIndex,voiceSpeaker);
             return;
         }
         this.commsLog.push({ callsign: name, line: text, relation, story: true });
@@ -6327,7 +6333,7 @@ export class GameUI {
         bar.setAttribute('data-ui-command', 'dismiss-story');
         bar.setAttribute('aria-label', t('CONTINUE'));
         this.renderCommsMessage(bar,name,text,true,faction,portraitIndex,name);
-        this.speakTransmission(name,true);
+        this.speakTransmission(name,true,voiceSpeaker);
         this.commsMessage.pinned=true;
         window.clearTimeout(this.commsBarTimer);
         this.storyDismissed = false;

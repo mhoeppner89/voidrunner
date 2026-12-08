@@ -1,0 +1,32 @@
+{
+  "speaker": "jules-kell",
+  "register": "calm",
+  "language": "de",
+  "inputHash": "3cdb783806b7125230a7b59cc3d6b48c644ef54e4556227ea58275d3f8b2c12a",
+  "take": "take-1.mp3",
+  "similarity": 0.9626,
+  "similarityToPick": 0.9626,
+  "parts": [
+    {
+      "cue": "jules-kell.palesurvey.jules-kell.lines.0",
+      "take": 1,
+      "similarity": 0.9066,
+      "transcript": "Unsere Empfänger brauchen neue Elektronik. Bringen sie auf dem Flug bitte auch Proviant mit. Wenn ein Kurier anfliegt, halten wir am äußeren Ausleger Funkstille."
+    },
+    {
+      "cue": "jules-kell.passagediscovery.rumourlines.sidereal--longwatch.0",
+      "take": 1,
+      "similarity": 1,
+      "transcript": "Meine Uhr ging bei Vernier Range eine Minute nach. Die beiden Bojen liefen genau im Takt."
+    },
+    {
+      "cue": "jules-kell.ui.dialogueresponse.2",
+      "take": 1,
+      "similarity": 0.9044,
+      "transcript": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
+    }
+  ],
+  "text": "Unsere Empfänger brauchen neue Elektronik. Bringen sie auf dem Flug bitte auch Proviant mit. Wenn ein Kurier anfliegt, halten wir am äußeren Ausleger Funkstille. Meine Uhr ging bei Vernier Range eine Minute nach. Die beiden Bojen liefen genau im Takt. Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
+  "sha256": "557971f8c6ea99bbfc9d7951309158f2d9ea660e4e34b3d3b4ca1e347aca15df",
+  "duration": 20.323265
+}

@@ -1,0 +1,32 @@
+{
+  "speaker": "orin-mae",
+  "register": "calm",
+  "language": "de",
+  "inputHash": "90c800e3f31fb4d56ad6ce4a540d5a6ba0590d3fc3afcff90d71288099796493",
+  "take": "take-2.mp3",
+  "similarity": 0.9878,
+  "similarityToPick": 0.9878,
+  "parts": [
+    {
+      "cue": "orin-mae.redwakeexpanse.orin-mae.lines.0",
+      "take": 1,
+      "similarity": 1,
+      "transcript": "Folge der Deadwater-Route auf der Rückseite von Enker. Die alte passive Barke hat unseren Rückflug von Ember Drift aufgezeichnet. Lasst den beleuchteten Anflug für den Schlepper frei."
+    },
+    {
+      "cue": "orin-mae.ui.dialogueresponse.2",
+      "take": 1,
+      "similarity": 0.925,
+      "transcript": "Der Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
+    },
+    {
+      "cue": "orin-mae.passagediscovery.rumourlines.ironlock--watchfire.0",
+      "take": 1,
+      "similarity": 0.9511,
+      "transcript": "Das Hilfschuttel kam fast leer durch TrueScap. Seine Notkapsel treibt noch jenseits der neutralen Zone."
+    }
+  ],
+  "text": "Folge der Deadwater-Route auf der Rückseite von Enker. Die alte passive Barke hat unseren Rückflug von Ember Drift aufgezeichnet. Lasst den beleuchteten Anflug für den Schlepper frei. Der Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist. Das Hilfschuttel kam fast leer durch TrueScap. Seine Notkapsel treibt noch jenseits der neutralen Zone.",
+  "sha256": "4b09de4844b9dbf4a831786ca936b115673704320daa8b8432e8ae73045060e5",
+  "duration": 22.177959
+}

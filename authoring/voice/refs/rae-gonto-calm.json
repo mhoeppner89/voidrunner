@@ -1,0 +1,12 @@
+{
+  "speaker": "rae-gonto",
+  "register": "calm",
+  "language": "de",
+  "take": "take-2.mp3",
+  "inputHash": "eb6654aacc088ec93969774d4ececb2642c99fb65f116f99519e05090a56ccdd",
+  "similarityToPick": 1,
+  "chosenCandidate": "take-2.mp3",
+  "text": "Eine Uhr hat sich auf der Messstrecke losgerissen. Ihr Protokoll und die beiden Zeitbohjen ergeben noch immer dieselbe Peilung nach Longwatch. Alle drei findest du auf der Weltraum zugewandten Seite von Vernier.",
+  "sha256": "928a1e67ff8fb478925f060a939ab284a971b080f1ea42b80317406b8fb454aa",
+  "duration": 12.669375
+}

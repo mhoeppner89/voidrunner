@@ -1,0 +1,32 @@
+{
+  "speaker": "concord-a",
+  "register": "urgent",
+  "language": "de",
+  "inputHash": "7e1dad07a022312a4e4356b2053e87d7b0784e3b3d59c33c70c2f1a0e0fc9345",
+  "take": "urgent-take-4.mp3",
+  "similarity": 0.9267,
+  "similarityToPick": 0.9267,
+  "parts": [
+    {
+      "cue": "stock-patrol-concord.game.patrol_search_lines.firm.1",
+      "take": 1,
+      "similarity": 0.8996,
+      "transcript": "Kontakt wieder erfasst. Wir prüfen weiter."
+    },
+    {
+      "cue": "stock-patrol-concord.game.tactical_lines.cover.2",
+      "take": 1,
+      "similarity": 0.8527,
+      "transcript": "Gib mir Deckung! Die Schilder halten nicht!"
+    },
+    {
+      "cue": "stock-patrol-concord.game.tactical_lines.flank.0",
+      "take": 2,
+      "similarity": 0.8769,
+      "transcript": "Ich fliege außen rum. Lenk sie ab!"
+    }
+  ],
+  "text": "Kontakt wieder erfasst. Wir prüfen weiter. Gib mir Deckung! Die Schilder halten nicht! Ich fliege außen rum. Lenk sie ab!",
+  "sha256": "900b5871de699f14b9c06bdb7a5a01f5654b673e0e475102c0916d4e1293cee7",
+  "duration": 7.209796
+}

@@ -1,0 +1,12 @@
+{
+  "speaker": "announcer-a",
+  "register": "urgent",
+  "language": "de",
+  "take": "take-4.mp3",
+  "inputHash": "92c82f0a8c6dd46367217277f326a9e88ee49c9e4fbf024c6ef20a2018b463f0",
+  "similarityToPick": 0.8624,
+  "chosenCandidate": "0-1.mp3",
+  "text": "Trägerjäger im Anflug.",
+  "sha256": "fa10d23ac87b72b44a60510f79a4bf50f241b2df90a5b1a98797c536cd7f3bcd",
+  "duration": 1.515063
+}

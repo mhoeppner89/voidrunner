@@ -1,0 +1,12 @@
+{
+  "speaker": "civil-b",
+  "register": "urgent",
+  "language": "de",
+  "take": "take-3.mp3",
+  "inputHash": "2271cbbb3934f98b2631dd09d78ffd4a05f055150da1db4452e8c6b92f2a6935",
+  "similarityToPick": 0.9007,
+  "chosenCandidate": "0-1.mp3",
+  "text": "Kurs empfangen. Wir hängen an deiner Spur. Die Front läuft.",
+  "sha256": "9f849a43301afef1235e82ff09761537fff3a4a3da45e234c360535de454aaaa",
+  "duration": 3.78775
+}

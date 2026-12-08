@@ -1,0 +1,32 @@
+{
+  "speaker": "mara-quill",
+  "register": "calm",
+  "language": "de",
+  "inputHash": "6d23f948d758bc62eab9d781e8a2b2a0cdb8b0494c8f03816bdf0d5611f75ee7",
+  "take": "take-1.mp3",
+  "similarity": 0.9817,
+  "similarityToPick": 0.9817,
+  "parts": [
+    {
+      "cue": "mara-quill.heliosmarch.mara-quill.lines.0",
+      "take": 1,
+      "similarity": 1,
+      "transcript": "Hier entladen die Großfrachter. Die Besatzungen vor Ort teilen die Ladung auf. Siltbanks Werkstätten verkaufen fertige Maschinenteile. In Dovetail werden sie gebraucht."
+    },
+    {
+      "cue": "mara-quill.ui.dialogueresponse.2",
+      "take": 1,
+      "similarity": 0.9152,
+      "transcript": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
+    },
+    {
+      "cue": "mara-quill.passagediscovery.rumourlines.siltbank--kestrel-gap.0",
+      "take": 1,
+      "similarity": 0.9307,
+      "transcript": "Beide Relays in der Castrol-Spalte melden sich noch beim Appell. Meine Oma hat da früher Leute rausgeholt."
+    }
+  ],
+  "text": "Hier entladen die Großfrachter. Die Besatzungen vor Ort teilen die Ladung auf. Siltbanks Werkstätten verkaufen fertige Maschinenteile. In Dovetail werden sie gebraucht. Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist. Beide Relays in der Castrol-Spalte melden sich noch beim Appell. Meine Oma hat da früher Leute rausgeholt.",
+  "sha256": "a06a1f169296193c3a742e9f93f27c9ecf3f2b5e2fe392836cc4fe181b8a2d9c",
+  "duration": 20.035918
+}

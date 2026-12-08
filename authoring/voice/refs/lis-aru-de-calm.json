@@ -1,0 +1,32 @@
+{
+  "speaker": "lis-aru",
+  "register": "calm",
+  "language": "de",
+  "inputHash": "028a6f4b300908a221f2f676c4ffab8b0316ac7d4f75148d9ee75eb6ffe52545",
+  "take": "take-3.mp3",
+  "similarity": 0.992,
+  "similarityToPick": 0.992,
+  "parts": [
+    {
+      "cue": "lis-aru.redwakeexpanse.lis-aru.lines.0",
+      "take": 1,
+      "similarity": 1,
+      "transcript": "Ein freigegebenes Shuttle hat kurz hinter der neutralen Markierung eine Notrufkapsel zurückgelassen. Sein Pilot ist Hilfseinsätze nach Watchfire geflogen. Auf dem Ersatzrekorder ist der Kurs noch gespeichert."
+    },
+    {
+      "cue": "lis-aru.ui.dialogueresponse.2",
+      "take": 1,
+      "similarity": 0.9406,
+      "transcript": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
+    },
+    {
+      "cue": "lis-aru.passagediscovery.rumourlines.ironlock--watchfire.0",
+      "take": 1,
+      "similarity": 0.9626,
+      "transcript": "Das Hilfschuttel kam fast leer durch TrueScap. Seine Notkapsel treibt noch jenseits der neutralen Zone."
+    }
+  ],
+  "text": "Ein freigegebenes Shuttle hat kurz hinter der neutralen Markierung eine Notrufkapsel zurückgelassen. Sein Pilot ist Hilfseinsätze nach Watchfire geflogen. Auf dem Ersatzrekorder ist der Kurs noch gespeichert. Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist. Das Hilfschuttel kam fast leer durch TrueScap. Seine Notkapsel treibt noch jenseits der neutralen Zone.",
+  "sha256": "99435330d3aa0959f69748bcbdb1f319ad0a721dd795e79f999ac19af7f8333b",
+  "duration": 21.472653
+}

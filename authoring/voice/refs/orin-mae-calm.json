@@ -1,0 +1,12 @@
+{
+  "speaker": "orin-mae",
+  "register": "calm",
+  "language": "de",
+  "take": "take-2.mp3",
+  "inputHash": "9ce8177a72e68d3d4e6cff81eb6d909cf54add34d62d5b8b24d8ec0a247786fa",
+  "similarityToPick": 1,
+  "chosenCandidate": "take-2.mp3",
+  "text": "Folge der Deadwater-Route auf der Rückseite von Enker. Die alte passive Barke hat unseren Rückflug von Ember Drift aufgezeichnet. Lasst den beleuchteten Anflug für den Schlepper frei.",
+  "sha256": "8d510237fe315c92ea8b51cc4ccff2d8cba5a3fd4af27ba7466e05f1ebd9ae17",
+  "duration": 11.180375
+}

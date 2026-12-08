@@ -1,0 +1,32 @@
+{
+  "speaker": "oss-perrin",
+  "register": "calm",
+  "language": "de",
+  "inputHash": "4836541693a701d561d2129ee2bddc484761dda040231ab2650c38057c8ba512",
+  "take": "take-1.mp3",
+  "similarity": 0.993,
+  "similarityToPick": 0.993,
+  "parts": [
+    {
+      "cue": "oss-perrin.palesurvey.oss-perrin.lines.0",
+      "take": 1,
+      "similarity": 1,
+      "transcript": "Von unseren oberen Anschlüssen gehen volle Tanks nach Handshake Pier. Wenn du einen Verladeplatz bekommst, kauf dein Wasser hier bei Whitewater. Auf dem Rückweg bringen die Tanker Ersatzteile für unsere Pumpen mit."
+    },
+    {
+      "cue": "oss-perrin.ui.dialogueresponse.2",
+      "take": 1,
+      "similarity": 0.9334,
+      "transcript": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
+    },
+    {
+      "cue": "oss-perrin.ui.dialogueresponse.6",
+      "take": 2,
+      "similarity": 0.722,
+      "transcript": "Was brauchst du?"
+    }
+  ],
+  "text": "Von unseren oberen Anschlüssen gehen volle Tanks nach Handshake Pier. Wenn du einen Verladeplatz bekommst, kauf dein Wasser hier bei Whitewater. Auf dem Rückweg bringen die Tanker Ersatzteile für unsere Pumpen mit. Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist. Was brauchst du?",
+  "sha256": "70c6cdf90e7dd01166b08df7c55378bbc64410423e9e8dce426cc9965092a759",
+  "duration": 18.102857
+}

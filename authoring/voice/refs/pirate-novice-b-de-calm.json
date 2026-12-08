@@ -1,0 +1,32 @@
+{
+  "speaker": "pirate-novice-b",
+  "register": "calm",
+  "language": "de",
+  "inputHash": "09acc75cf87463c2a87ee0ac62f97af3e32f3c332ab86a536674dee573f6347a",
+  "take": "urgent-take-1.mp3",
+  "similarity": 0.9367,
+  "similarityToPick": 0.7883,
+  "parts": [
+    {
+      "cue": "stock-pirate-novice.pilots.pilot_lines.aggressive.wary.1",
+      "take": 2,
+      "similarity": 0.7061,
+      "transcript": "Du glaubst ich lasse dich noch mal so nah ran?"
+    },
+    {
+      "cue": "stock-pirate-novice.pilots.pilot_lines.timid.wary.2",
+      "take": 1,
+      "similarity": 0.724,
+      "transcript": "Bleib zurück! Ich weiß noch, was du getan hast!"
+    },
+    {
+      "cue": "stock-pirate-novice.game.updatedynamicencounters.saypilotline.0",
+      "take": 2,
+      "similarity": 0.7609,
+      "transcript": "Nichts, wofür sich das Warten lohnt. Flieg weiter, Raumfahrer!"
+    }
+  ],
+  "text": "Du glaubst ich lasse dich noch mal so nah ran? Bleib zurück! Ich weiß noch, was du getan hast! Nichts, wofür sich das Warten lohnt. Flieg weiter, Raumfahrer!",
+  "sha256": "40ba6215806e07c74c22a7880c094e9361aad162a49350d4a0d0ffed69a68b13",
+  "duration": 9.325714
+}

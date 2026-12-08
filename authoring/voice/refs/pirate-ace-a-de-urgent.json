@@ -1,0 +1,32 @@
+{
+  "speaker": "pirate-ace-a",
+  "register": "urgent",
+  "language": "de",
+  "inputHash": "3191d2c9b5dc3cbfbdeec772b09d2306890dbe2538524853647e33451b3cda03",
+  "take": "urgent-take-4.mp3",
+  "similarity": 0.8619,
+  "similarityToPick": 0.8619,
+  "parts": [
+    {
+      "cue": "stock-pirate-ace.game.tactical_lines.flank.1",
+      "take": 2,
+      "similarity": 0.7644,
+      "transcript": "Zieh ihr Feuer auf dich. Ich greife von der Seite an."
+    },
+    {
+      "cue": "stock-pirate-ace.game.tactical_lines.cover.1",
+      "take": 2,
+      "similarity": 0.7965,
+      "transcript": "Zu heiß. Ich gehe in Deckung."
+    },
+    {
+      "cue": "stock-pirate-ace.game.tactical_lines.guns.2",
+      "take": 1,
+      "similarity": 0.8286,
+      "transcript": "Jeder zweite Feuerstoß geht ins Leere."
+    }
+  ],
+  "text": "Zieh ihr Feuer auf dich. Ich greife von der Seite an. Zu heiß. Ich gehe in Deckung. Jeder zweite Feuerstoß geht ins Leere.",
+  "sha256": "606fe00cc3bdfe1977b88098baf5b1659cbc4f41c4124ddd119ec8df8531ab69",
+  "duration": 8.542041
+}

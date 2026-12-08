@@ -1,0 +1,12 @@
+{
+  "speaker": "ren-cair",
+  "register": "calm",
+  "language": "de",
+  "take": "take-4.mp3",
+  "inputHash": "bf8b490a3e2c46e8de548a44719ab9deff6c7cd040c10cf70df2865a21aa734a",
+  "similarityToPick": 1,
+  "chosenCandidate": "take-4.mp3",
+  "text": "Unsere Rettungscrews haben zwei Notfunk-Relays in Outerfork markiert. Scanne beide aus der Nähe, um den alten Sprungkurs nach Siltbank zu ermitteln.",
+  "sha256": "f6bd366f0e6b164ee0120ca1afc61fc1da40d47a5a2311af256dbf9802d9702d",
+  "duration": 9.012188
+}

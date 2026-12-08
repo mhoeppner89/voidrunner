@@ -1,24 +1,139 @@
 {
   "de": {
-    "Mourning Line": ["Morning Line", "Morningline"],
-    "Wracks": ["Wrax", "Wrachs"],
-    "Wrack": ["Wrak"],
-    "Concord": ["Concorde", "Konkord"],
-    "Rin": ["Rinn", "Innen"],
-    "Cairn Yard": ["Carnyard"],
-    "Balor": ["Barlor", "Barlohr"],
-    "Vesper": ["Vespa", "Wesper", "Wespa"],
-    "PDC": ["PDCDC"],
-    "Hangar": ["Hanger"],
-    "Drohnen": ["Dronen"],
-    "Backbord": ["Backboard"],
-    "Nachbrenner weg": ["Nach Brennaweck"],
-    "einbeamen": ["einbiemen", "einbiehmen"]
+    "Mourning Line": [
+      "Morning Line",
+      "Morningline"
+    ],
+    "Wracks": [
+      "Wrax",
+      "Wrachs"
+    ],
+    "Wrack": [
+      "Wrak"
+    ],
+    "Concord": [
+      "Concorde",
+      "Konkord"
+    ],
+    "Rin": [
+      "Rinn",
+      "Innen"
+    ],
+    "Cairn Yard": [
+      "Carnyard"
+    ],
+    "Balor": [
+      "Barlor",
+      "Barlohr"
+    ],
+    "Vesper": [
+      "Vespa",
+      "Wesper",
+      "Wespa"
+    ],
+    "PDC": [
+      "PDCDC"
+    ],
+    "Hangar": [
+      "Hanger"
+    ],
+    "Drohnen": [
+      "Dronen"
+    ],
+    "Backbord": [
+      "Backboard"
+    ],
+    "Nachbrenner weg": [
+      "Nach Brennaweck"
+    ],
+    "einbeamen": [
+      "einbiemen",
+      "einbiehmen"
+    ],
+    "Torchline": [
+      "Torchlein"
+    ],
+    "Spindle": [
+      "Spindel",
+      "Spindl"
+    ],
+    "Unmoored": [
+      "Anmord",
+      "Onmord"
+    ],
+    "Morrow": [
+      "Moro"
+    ],
+    "Latchkey": [
+      "Lechki",
+      "Latschki"
+    ],
+    "Garde": [
+      "Guard"
+    ],
+    "Verdant": [
+      "Wordent",
+      "Wördend"
+    ],
+    "Ember": [
+      "Amber"
+    ],
+    "Sidereal": [
+      "Insiderial",
+      "Cedereal",
+      "Ciderial"
+    ],
+    "Verge": [
+      "Ferge"
+    ],
+    "Sera": [
+      "Sarah"
+    ],
+    "Keelward": [
+      "Kilwood",
+      "Keyword",
+      "Killwatch"
+    ],
+    "Saltvault": [
+      "Saltwald",
+      "Saltwold"
+    ],
+    "Serein": [
+      "Rheen",
+      "Surrain",
+      "Serene",
+      "Surreyn"
+    ],
+    "Pardon": [
+      "Paddong",
+      "Padong"
+    ],
+    "Hushstep": [
+      "Haschstab"
+    ],
+    "zivile": [
+      "civile"
+    ],
+    "tot": [
+      "tod"
+    ],
+    "leerer": [
+      "lehrer"
+    ]
   },
   "en": {
-    "Mourning Line": ["Morning Line", "Morningline"],
-    "Cairn Yard": ["Carnyard"],
-    "Concord": ["Concorde"],
-    "Rin": ["Rinn"]
+    "Mourning Line": [
+      "Morning Line",
+      "Morningline"
+    ],
+    "Cairn Yard": [
+      "Carnyard"
+    ],
+    "Concord": [
+      "Concorde"
+    ],
+    "Rin": [
+      "Rinn"
+    ]
   }
 }

@@ -1,0 +1,12 @@
+{
+  "speaker": "alliance-b",
+  "register": "calm",
+  "language": "de",
+  "take": "urgent-take-3.mp3",
+  "inputHash": "2b8784ef24eccab9b644faac50984eea56db15008d32f1542f532f6708539247",
+  "similarityToPick": 0.9132,
+  "chosenCandidate": "0-2.mp3",
+  "text": "Die Flugkontrolle hat deinen Anflug erfasst. Halte den Anflugkorridor frei.",
+  "sha256": "260e7a172617d7176eb17be921619dcb4bf4892fa442616524b15568c6fc6704",
+  "duration": 4.728125
+}

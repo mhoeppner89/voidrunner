@@ -1,0 +1,32 @@
+{
+  "speaker": "civil-a",
+  "register": "calm",
+  "language": "de",
+  "inputHash": "cdc46b4759fbe201e3c96e52b62f537ef264177b4a2a73dc0e90aa44fd6fe234",
+  "take": "take-2.mp3",
+  "similarity": 0.9145,
+  "similarityToPick": 0.9145,
+  "parts": [
+    {
+      "cue": "stock-distress.distressdata.debris.0.endings.lost.farewell",
+      "take": 2,
+      "similarity": 0.8634,
+      "transcript": "Wir schaffen es nicht mehr raus. Pass auf dich auf!"
+    },
+    {
+      "cue": "stock-distress.distressdata.dialogue.dispute.scene-tail",
+      "take": 2,
+      "similarity": 0.926,
+      "transcript": "Sie sind bewaffnet. Ich auch. Geschossen hat noch keiner."
+    },
+    {
+      "cue": "stock-distress.distressdata.dispute.0.endings.settledsupport.farewell",
+      "take": 2,
+      "similarity": 0.8455,
+      "transcript": "Das war deutlich, die Spindel hat jetzt einen Besitzer."
+    }
+  ],
+  "text": "Wir schaffen es nicht mehr raus. Pass auf dich auf! Sie sind bewaffnet. Ich auch. Geschossen hat noch keiner. Das war deutlich, die Spindel hat jetzt einen Besitzer.",
+  "sha256": "25eb8b3d0f166c1bdf7dd2add6d32035830308764bd78cb7a4a4781cda15d7ad",
+  "duration": 10.109388
+}

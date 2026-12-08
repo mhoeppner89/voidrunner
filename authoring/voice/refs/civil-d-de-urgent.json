@@ -1,0 +1,32 @@
+{
+  "speaker": "civil-d",
+  "register": "urgent",
+  "language": "de",
+  "inputHash": "3b1ef2c96a3a07d3c7a7d35bce1e8a801f8463da34f4dfcbb04a9272a71d0be4",
+  "take": "take-3.mp3",
+  "similarity": 0.9675,
+  "similarityToPick": 0.8253,
+  "parts": [
+    {
+      "cue": "stock-distress.distressdata.convoy.1.arrival",
+      "take": 1,
+      "similarity": 0.7819,
+      "transcript": "Sie kommen zurück und ich bin allein hier draußen."
+    },
+    {
+      "cue": "stock-distress.distressevents.updatedistressescort.playdistressline.0",
+      "take": 1,
+      "similarity": 0.81,
+      "transcript": "Wir hängen an deiner Spur. Die Front läuft. Bring uns raus."
+    },
+    {
+      "cue": "stock-distress.distressevents.updatedistressescort.playdistressline.4",
+      "take": 1,
+      "similarity": 0.7604,
+      "transcript": "Vektor frei. Wir spulen hoch. 8 Sekunden."
+    }
+  ],
+  "text": "Sie kommen zurück und ich bin allein hier draußen. Wir hängen an deiner Spur. Die Front läuft. Bring uns raus. Vektor frei. Wir spulen hoch. 8 Sekunden.",
+  "sha256": "618c51e04736ab7d0514bf292e4f0b59a01f517da77a40d659da9300fc22b19e",
+  "duration": 9.508571
+}

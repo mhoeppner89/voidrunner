@@ -1,0 +1,32 @@
+{
+  "speaker": "pirate-novice-b",
+  "register": "urgent",
+  "language": "de",
+  "inputHash": "b6d5b5c6aa314013dce049572074a60da659d853ccf9f0e9166ba48bfc263d5c",
+  "take": "urgent-take-1.mp3",
+  "similarity": 0.8689,
+  "similarityToPick": 0.8689,
+  "parts": [
+    {
+      "cue": "stock-pirate-novice.game.tactical_lines.cover.2",
+      "take": 1,
+      "similarity": 0.846,
+      "transcript": "Gib mir Deckung! Die Schilder halten nicht!"
+    },
+    {
+      "cue": "stock-pirate-novice.game.tactical_lines.flank.0",
+      "take": 1,
+      "similarity": 0.8463,
+      "transcript": "Ich fliege außen rum. Lenk sie ab!"
+    },
+    {
+      "cue": "stock-pirate-novice.game.tactical_lines.flank.2",
+      "take": 1,
+      "similarity": 0.7899,
+      "transcript": "Bleib dran! Ich komm von der Seite!"
+    }
+  ],
+  "text": "Gib mir Deckung! Die Schilder halten nicht! Ich fliege außen rum. Lenk sie ab! Bleib dran! Ich komm von der Seite!",
+  "sha256": "f7888e013cbb3fd26b8074e6993ec67d05ed19bd7c33f905e86142f30aecec1b",
+  "duration": 7.209796
+}

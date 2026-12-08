@@ -1,0 +1,32 @@
+{
+  "speaker": "civil-c",
+  "register": "calm",
+  "language": "de",
+  "inputHash": "3fe32070893f094ff52ca0cecc0aea1aea67e2be90b13ba45366e39b0943324b",
+  "take": "take-4.mp3",
+  "similarity": 0.9602,
+  "similarityToPick": 0.9602,
+  "parts": [
+    {
+      "cue": "stock-distress.distressdata.disabled.1.endings.repaired.farewell",
+      "take": 1,
+      "similarity": 1,
+      "transcript": "Der Arm hält. Wenn du mal Fracht nach Rook brauchst, Calder fliegt."
+    },
+    {
+      "cue": "stock-distress.distressdata.dialogue.convoy.weak",
+      "take": 2,
+      "similarity": 0.8581,
+      "transcript": "Nur noch rauschen. Komm näher ran, dann können wir reden."
+    },
+    {
+      "cue": "stock-distress.distressdata.jettison.1.endings.returned.farewell",
+      "take": 2,
+      "similarity": 0.8492,
+      "transcript": "Die Kisten sind drin. Ohne die hätte ich umdrehen müssen."
+    }
+  ],
+  "text": "Der Arm hält. Wenn du mal Fracht nach Rook brauchst, Calder fliegt. Nur noch rauschen. Komm näher ran, dann können wir reden. Die Kisten sind drin. Ohne die hätte ich umdrehen müssen.",
+  "sha256": "61f20978ec4ad85e67b4dc0ab2c18ed11c1757b99b0daa5d0139eabd58828f34",
+  "duration": 11.493878
+}

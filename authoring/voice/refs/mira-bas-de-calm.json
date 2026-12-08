@@ -1,0 +1,32 @@
+{
+  "speaker": "mira-bas",
+  "register": "calm",
+  "language": "de",
+  "inputHash": "94501f41f3e82ab363e5b6731bce3e05124e4b5ca38754c4a645193fbf9ff0dd",
+  "take": "take-3.mp3",
+  "similarity": 0.9694,
+  "similarityToPick": 0.9694,
+  "parts": [
+    {
+      "cue": "mira-bas.acheronreach.mira-bas.lines.0",
+      "take": 2,
+      "similarity": 0.9312,
+      "transcript": "Am anderen Ende des Dead Straight ist eine Messkapsel verloren gegangen. Lesen Sie die beiden gespeicherten Peilungen aus. Dann können Sie den alten Kurs nach Morro fliegen."
+    },
+    {
+      "cue": "mira-bas.passagediscovery.rumourlines.harrowbank--morrow.1",
+      "take": 1,
+      "similarity": 1,
+      "transcript": "Ich hatte Dienst am letzten Tor von Dead Straight. Das letzte Versuchsboot kam von Morrow zurück. Eine Kapsel fehlte."
+    },
+    {
+      "cue": "mira-bas.passagediscovery.rumourlines.keelworks--acheron.1",
+      "take": 1,
+      "similarity": 0.915,
+      "transcript": "Schau in Thenun unter die offene Triebwerkshaube. Der Fährpilot hat jede Überfahrt aufgezeichnet."
+    }
+  ],
+  "text": "Am anderen Ende des Dead Straight ist eine Messkapsel verloren gegangen. Lesen Sie die beiden gespeicherten Peilungen aus. Dann können Sie den alten Kurs nach Morro fliegen. Ich hatte Dienst am letzten Tor von Dead Straight. Das letzte Versuchsboot kam von Morrow zurück. Eine Kapsel fehlte. Schau in Thenun unter die offene Triebwerkshaube. Der Fährpilot hat jede Überfahrt aufgezeichnet.",
+  "sha256": "5344ecdac1c18757a2d4f5bd384ebe75e65ab0cb59ead44fc9daec910628da0b",
+  "duration": 22.360816
+}

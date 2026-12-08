@@ -1,0 +1,32 @@
+{
+  "speaker": "alliance-a",
+  "register": "urgent",
+  "language": "de",
+  "inputHash": "78f66f4e646524032b75bf5265441ebedeb081075e6b591ace213b81fc040da9",
+  "take": "urgent-take-3.mp3",
+  "similarity": 0.876,
+  "similarityToPick": 0.876,
+  "parts": [
+    {
+      "cue": "stock-patrol-alliance.game.patrol_search_lines.firm.1",
+      "take": 1,
+      "similarity": 0.8801,
+      "transcript": "Kontakt wieder erfasst. Wir prüfen weiter."
+    },
+    {
+      "cue": "stock-patrol-alliance.game.tactical_lines.cover.2",
+      "take": 2,
+      "similarity": 0.7767,
+      "transcript": "Gib mir Deckung! Die Schilder halten nicht!"
+    },
+    {
+      "cue": "stock-patrol-alliance.game.tactical_lines.flank.0",
+      "take": 2,
+      "similarity": 0.7912,
+      "transcript": "Ich fliege außen rum. Lenk sie ab!"
+    }
+  ],
+  "text": "Kontakt wieder erfasst. Wir prüfen weiter. Gib mir Deckung! Die Schilder halten nicht! Ich fliege außen rum. Lenk sie ab!",
+  "sha256": "7e7eab9069d5f15a21e0fd9eef910b5a1f39a3d34f693718e4e19a93f4e4335c",
+  "duration": 7.418776
+}

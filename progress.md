@@ -2563,3 +2563,8 @@ German voice acting · 0.8.2ro
 - The package contains 103 checked, normalized per-cue MP3s. The offline install remains at 166 entries and 2,297,194 bytes. The cold first flight transferred 11,420,271 bytes. The phase used 550 requests.
 - The listening page is at /tools/playtest/voice-review/index.html. Measurements, editorial changes and the recording inventory are in output/voice/report.md.
 - All 2,124 automated tests passed. The German audio graph and the prologue were checked on desktop Chrome, Android Chrome and iPhone WebKit.
+
+German voice acting · Phase 3
+
+- The German production runner reads the casting picks, saves both registers and resumes against the shared UTC request ledger. Per-voice counts and reference scores are in output/voice/progress.json and output/voice/report.md.
+- Stock flight comms use the spawned pilot's voice. Each German bark pool prefers its packaged readings, including jurisdiction patrol hails. The German browser suite covers a station greeting, a pirate bark and a patrol inspection.

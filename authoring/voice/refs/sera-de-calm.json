@@ -1,0 +1,32 @@
+{
+  "speaker": "sera",
+  "register": "calm",
+  "language": "de",
+  "inputHash": "6f98ab73eaa5ccceb385c57829a9f9a6d68db05dc4cc2494f605b36f5d847cf2",
+  "take": "take-1.mp3",
+  "similarity": 0.993,
+  "similarityToPick": 0.993,
+  "parts": [
+    {
+      "cue": "sera.explorationdata.exploration-salvagers.offer",
+      "take": 1,
+      "similarity": 1,
+      "transcript": "Hier Sarah, Driftglass. Wir haben schon mit der Bergung begonnen. Du suchst offenbar dieselbe Fracht. Mein Angebot. Du nimmst den Reaktor und zwei barren Gold, wir den Rest. Oder willst du wirklich alles?"
+    },
+    {
+      "cue": "sera.exploration.unlockfinalloot.playstoryline.1",
+      "take": 1,
+      "similarity": 0.9195,
+      "transcript": "Abgemacht. Dein Anteil liegt am Wrack. Wir nehmen den Rest und verschwinden."
+    },
+    {
+      "cue": "sera.exploration.offer.showstoryline.0",
+      "take": 2,
+      "similarity": 0.8602,
+      "transcript": "Lass uns die Fracht teilen."
+    }
+  ],
+  "text": "Hier Sarah, Driftglass. Wir haben schon mit der Bergung begonnen. Du suchst offenbar dieselbe Fracht. Mein Angebot. Du nimmst den Reaktor und zwei barren Gold, wir den Rest. Oder willst du wirklich alles? Abgemacht. Dein Anteil liegt am Wrack. Wir nehmen den Rest und verschwinden. Lass uns die Fracht teilen.",
+  "sha256": "1fdcd80f0e305e5705380c4708867f22de55792732cecbeb2be7f141b5af97a7",
+  "duration": 19.252245
+}

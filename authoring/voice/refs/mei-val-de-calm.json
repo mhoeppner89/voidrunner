@@ -1,0 +1,32 @@
+{
+  "speaker": "mei-val",
+  "register": "calm",
+  "language": "de",
+  "inputHash": "58a5b8b415cbf5e41e4a999f5545becda89db13b64087a1728f4bfa198781436",
+  "take": "take-2.mp3",
+  "similarity": 0.9928,
+  "similarityToPick": 0.9928,
+  "parts": [
+    {
+      "cue": "mei-val.palesurvey.mei-val.lines.0",
+      "take": 1,
+      "similarity": 1,
+      "transcript": "Ein Probensammler ist aus Petrells Eis-Fontäne herausgetrieben. Scanne seinen Flugschreiber am äußeren Rand der Fontäne. Er kam von Torchlein auf einem Kurs, der in keiner Karte steht."
+    },
+    {
+      "cue": "mei-val.ui.dialogueresponse.2",
+      "take": 2,
+      "similarity": 0.9367,
+      "transcript": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
+    },
+    {
+      "cue": "mei-val.ui.dialogueresponse.6",
+      "take": 1,
+      "similarity": 0.7893,
+      "transcript": "Was brauchst du?"
+    }
+  ],
+  "text": "Ein Probensammler ist aus Petrells Eis-Fontäne herausgetrieben. Scanne seinen Flugschreiber am äußeren Rand der Fontäne. Er kam von Torchlein auf einem Kurs, der in keiner Karte steht. Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist. Was brauchst du?",
+  "sha256": "62b0b7908c2252f724a666c9109249f9f965f157eca8cd866374cafca73062c0",
+  "duration": 18.050612
+}

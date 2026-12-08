@@ -1,0 +1,30 @@
+{
+  "speaker": "announcer-a",
+  "register": "urgent",
+  "language": "de",
+  "inputHash": "0efd401f5fc4435849f1e492f5e6be22e5432d40b3c356e79ae828503d75a32f",
+  "take": "take-4.mp3",
+  "similarity": 0.8781,
+  "similarityToPick": 0.8731,
+  "parts": [
+    {
+      "cue": "stock-range.arenabattle.warning.fighter",
+      "take": 2,
+      "similarity": 0.8083,
+      "transcript": "Trägerjäger im Anflug."
+    },
+    {
+      "take": 1,
+      "similarity": 0.8614,
+      "transcript": "Die Klinik braucht Kühlcontainer. Medizinische Lieferungen nur mit intakten Transportplompten."
+    },
+    {
+      "take": 1,
+      "similarity": 0.8306,
+      "transcript": "Das Buch der Erinnerung bleibt offen. Eintragungen laufen über das Hafenbüro."
+    }
+  ],
+  "text": "Trägerjäger im Anflug. Die Klinik braucht Kühlcontainer. Medizinische Lieferungen nur mit intakten Transportplompten. Das Buch der Erinnerung bleibt offen. Eintragungen laufen über das Hafenbüro.",
+  "sha256": "6d60a8d09f37e28be85da4bf24055d8a8a835689de988b18bf507789a84e21d9",
+  "duration": 11.676735
+}

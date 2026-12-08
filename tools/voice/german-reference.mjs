@@ -14,6 +14,14 @@ const selections = {
     'paul-urgent':['campaignwing.powerdownessentialcompanion.showpilotline.0','game.tactical_lines.flank.1','tutorialruntime.applytutorialtransition.showpilotline.2'],
 };
 const lines = (await readJson(join(author,'script.json'))).lines;
+const cast=await readJson(join(author,'casting.json'));
+const requested=process.argv[2];
+if(requested&&!cast[requested])throw Error('Unknown casting entry '+requested);
+const {germanRegisters,actorOf,withVoiceServices}=await import('./cast-references.mjs');
+await withVoiceServices(async services=>{
+    for(const [speaker,actor] of Object.entries(cast))if(actor.language==='de'&&(!requested||requested===speaker))
+        await germanRegisters(speaker,actor,lines.filter(l=>actorOf(l)===speaker),services);
+});
 for (const [key,ids] of Object.entries(selections)) {
     const [speaker,register]=key.split('-');
     if (process.argv[2] && process.argv[2]!==speaker) continue;

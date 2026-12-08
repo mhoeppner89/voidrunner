@@ -1,0 +1,32 @@
+{
+  "speaker": "announcer-b",
+  "register": "calm",
+  "language": "de",
+  "inputHash": "a8c25039cd3445ac68d21789dd6e92dc398f5afc65d47ff40ae525ecbad12ddc",
+  "take": "take-4.mp3",
+  "similarity": 0.9465,
+  "similarityToPick": 0.9465,
+  "parts": [
+    {
+      "cue": "stock-traffic-control.tutorialradio.travel_radio.meridian-customs",
+      "take": 1,
+      "similarity": 1,
+      "transcript": "Transponder an beim Anflug. Ohne Identität, keine schnelle Kontrolle."
+    },
+    {
+      "cue": "stock-local-radio.tutorialradio.travel_radio.meridian-city",
+      "take": 2,
+      "similarity": 0.8875,
+      "transcript": "Die äußeren Ringe warten auf Fracht. Wasser- und Medikamentenlieferungen zuerst, bitte."
+    },
+    {
+      "cue": "stock-traffic.game.rescue_gratitude_lines.1",
+      "take": 1,
+      "similarity": 0.879,
+      "transcript": "Der Pirat war kurz davor, meinen Frachtraum auszunehmen. Danke, wirklich."
+    }
+  ],
+  "text": "Transponder an beim Anflug. Ohne Identität, keine schnelle Kontrolle. Die äußeren Ringe warten auf Fracht. Wasser- und Medikamentenlieferungen zuerst, bitte. Der Pirat war kurz davor, meinen Frachtraum auszunehmen. Danke, wirklich.",
+  "sha256": "2ced4f828de2f16536cdbad45601fb5981841eabb0b17cb8a174799b98aa4268",
+  "duration": 13.949388
+}

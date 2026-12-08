@@ -1,3 +1,8 @@
+## 0.8.2rp — Radio voices
+
+- More of the radio speaks German: pirates, Concord and Alliance patrols, distress callers, traffic control and your wingmen. Some of them still speak only part of their lines; the rest follow in later updates.
+- Arena Run scores the damage you deal instead of the damage you take. A lighter ship earns more for the same damage, so every hull can set a record.
+
 ## 0.8.2ro — Voices
 
 - Hear Mara, Rin and Paul in German. Visit the Helix bar to meet the family, then listen for your crew on the radio.

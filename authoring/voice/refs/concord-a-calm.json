@@ -1,0 +1,12 @@
+{
+  "speaker": "concord-a",
+  "register": "calm",
+  "language": "de",
+  "take": "urgent-take-4.mp3",
+  "inputHash": "7356a5fd798aff0e570bc6475d50679e56e34fc7b2399f70f44a797d2b95e219",
+  "similarityToPick": 0.8734,
+  "chosenCandidate": "0-1.mp3",
+  "text": "Kontrolle abgeschlossen. Deine Fracht ist in Ordnung. Du kannst weiterfliegen.",
+  "sha256": "35dcc4c3997a9cf06314c8e90dc74eda333d1bdcdb8627db33d4266949e8ae90",
+  "duration": 4.257938
+}

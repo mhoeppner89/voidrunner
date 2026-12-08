@@ -1,0 +1,12 @@
+{
+  "speaker": "pirate-ace-b",
+  "register": "calm",
+  "language": "de",
+  "take": "urgent-take-3.mp3",
+  "inputHash": "d6e5c837f2c34aa58aa63815d0a3f8e7e0c426e4df7c0fe4930511a249c7994a",
+  "similarityToPick": 0.827,
+  "chosenCandidate": "1-2.mp3",
+  "text": "Von Helios Verge habe ich es gerade noch heim geschafft.",
+  "sha256": "c038c67063a0673206eb40acea63db42af7da74efa8a84a0cba61f82530401a2",
+  "duration": 3.291375
+}

@@ -1,0 +1,32 @@
+{
+  "speaker": "concord-a",
+  "register": "calm",
+  "language": "de",
+  "inputHash": "2a178f87ef0e579a712f93391921be77ca80ab74caca44f7d76f0f89a10a3110",
+  "take": "urgent-take-4.mp3",
+  "similarity": 0.9375,
+  "similarityToPick": 0.8595,
+  "parts": [
+    {
+      "cue": "stock-patrol-concord.game.patrol_inspection_lines.clear.0",
+      "take": 1,
+      "similarity": 0.8294,
+      "transcript": "Kontrolle abgeschlossen. Deine Fracht ist in Ordnung. Du kannst weiterfliegen."
+    },
+    {
+      "cue": "stock-patrol-concord.game.patrol_reply_lines.2",
+      "take": 1,
+      "similarity": 0.8011,
+      "transcript": "Vermerkt. Halt dich an die Regeln, dann bleiben wir Freunde."
+    },
+    {
+      "cue": "stock-patrol-concord.game.patrol_inspection_lines.hail.1",
+      "take": 2,
+      "similarity": 0.8384,
+      "transcript": "Konkordpatrouille, Transponder einschalten und für den Frachtscan abbremsen."
+    }
+  ],
+  "text": "Kontrolle abgeschlossen. Deine Fracht ist in Ordnung. Du kannst weiterfliegen. Vermerkt. Halt dich an die Regeln, dann bleiben wir Freunde. Konkordpatrouille, Transponder einschalten und für den Frachtscan abbremsen.",
+  "sha256": "be298696d5a18ecb5f8c853d47841f82bc8b9d9ad433e8661e80534cc520c067",
+  "duration": 11.781224
+}

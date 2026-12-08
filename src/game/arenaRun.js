@@ -225,7 +225,7 @@ export function newArenaRun(hard=false,seed=Date.now()) {
  for(const key of LOADOUT_KEYS){save.player.outfitting.loadouts[save.player.shipId][key].fill(null);save.player.outfitting.factory[save.player.shipId][key].fill(false);}
  save.player.equipment=[];save.player.weaponId=null;save.player.launcherMagazines={};save.player.missiles=0;
  clearRunMiningDrones(save.player);
- save.arenaRun={openingPicks:0,version:3,totalWaves:RUN_WAVES.length,seed,hard,wave:0,phase:'prepare',rewardChosen:false,hullChosen:false,decisions:{},offers:[],hullOffers:[],wingmanOffers:[],wingmen:[],wingOrder:'aggressive',cleared:0,elapsed:0,damage:0,missiles:0};save.arenaRun.hullOffers=runHullOffers(save);return save;
+ save.arenaRun={openingPicks:0,version:3,totalWaves:RUN_WAVES.length,seed,hard,wave:0,phase:'prepare',rewardChosen:false,hullChosen:false,decisions:{},offers:[],hullOffers:[],wingmanOffers:[],wingmen:[],wingOrder:'aggressive',cleared:0,elapsed:0,damage:0,dealt:0,dealtWorth:0,missiles:0};save.arenaRun.hullOffers=runHullOffers(save);return save;
 }
 // Mining drones have no work in the Arena: their bays start empty so a combat
 // drone reward can fill them.
@@ -256,6 +256,8 @@ export function readArenaRun(){try{
  // Additive run fields arrive with older checkpoints: a hull stage opened
  // before the shared pool existed still needs its five fresh offers, and a
  // malformed wing list must never break the run.
+ if(!Number.isFinite(r.dealt))r.dealt=0;
+ if(!Number.isFinite(r.dealtWorth))r.dealtWorth=0;
  if(!Array.isArray(r.wingmen))r.wingmen=[];
  if(!Array.isArray(r.wingmanOffers))r.wingmanOffers=[];
  if(!r.decisions||typeof r.decisions!=='object')r.decisions={};
@@ -276,7 +278,12 @@ export function writeArenaRun(save){
 }
 export function arenaRecord(){try{return JSON.parse(window.localStorage.getItem(ARENA_RECORD_KEY))??{};}catch{return {};}}
 export function recordArenaRun(save){const r=save.arenaRun,old=arenaRecord();try{window.localStorage.setItem(ARENA_RECORD_KEY,JSON.stringify({unlockedHard:old.unlockedHard||r.phase==='won',best:Math.max(old.best??0,runScore(r)),last:{cleared:r.cleared,score:runScore(r)}}));}catch{}}
-export const runScore=r=>Math.max(0,Math.round(r.cleared*1000+(r.phase==='won'?2000:0)-r.elapsed*2-r.damage*2-r.missiles*20));
+// Damage dealt to opponents scores against the pilot's own ship strength
+// (shield + hull at the time of the hit; user: reward active play, and a
+// light hull earns more for the same damage). Dealing a whole ship's worth
+// earns SHIP_WORTH_POINTS. Damage taken plays no part in the score.
+export const SHIP_WORTH_POINTS=250;
+export const runScore=r=>Math.max(0,Math.round(r.cleared*1000+(r.phase==='won'?2000:0)-r.elapsed*2+(Number.isFinite(r.dealtWorth)?r.dealtWorth:0)*SHIP_WORTH_POINTS-r.missiles*20));
 // Arena Run draws from fixed pools. RUN_EQUIPMENT_RARITY is each pool item's
 // usual grade; coloured grades, hull-tier upgrades and skip bonuses become
 // deterministic eq-arena records with rolled affixes (and, at the top, a

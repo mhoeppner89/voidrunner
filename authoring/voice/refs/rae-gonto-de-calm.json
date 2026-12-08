@@ -1,0 +1,32 @@
+{
+  "speaker": "rae-gonto",
+  "register": "calm",
+  "language": "de",
+  "inputHash": "09d93d394664363a439d9ce26aaf014199a2203393d4984c1cf3d88193905975",
+  "take": "take-2.mp3",
+  "similarity": 0.9866,
+  "similarityToPick": 0.9866,
+  "parts": [
+    {
+      "cue": "rae-gonto.palesurvey.rae-gonto.lines.0",
+      "take": 1,
+      "similarity": 1,
+      "transcript": "Eine Uhr hat sich auf der Messstrecke losgerissen. Ihr Protokoll und die beiden Zeitbohjen ergeben noch immer dieselbe Peilung nach Longwatch. Alle drei findest du auf der Weltraum zugewandten Seite von Vernier."
+    },
+    {
+      "cue": "rae-gonto.ui.dialogueresponse.2",
+      "take": 1,
+      "similarity": 0.9382,
+      "transcript": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
+    },
+    {
+      "cue": "rae-gonto.passagediscovery.rumourlines.sidereal--longwatch.0",
+      "take": 2,
+      "similarity": 0.9103,
+      "transcript": "Meine Uhr ging bei Vernier Range eine Minute nach. Die beiden Bojen liefen genau im Takt."
+    }
+  ],
+  "text": "Eine Uhr hat sich auf der Messstrecke losgerissen. Ihr Protokoll und die beiden Zeitbohjen ergeben noch immer dieselbe Peilung nach Longwatch. Alle drei findest du auf der Weltraum zugewandten Seite von Vernier. Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist. Meine Uhr ging bei Vernier Range eine Minute nach. Die beiden Bojen liefen genau im Takt.",
+  "sha256": "8bb9dba9da7144f1b121e821b86c4733314d3273fc8a044ea4c59c0a4fb2104f",
+  "duration": 23.066122
+}

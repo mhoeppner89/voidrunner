@@ -11,7 +11,8 @@ export const endpoint = 'https://openrouter.ai/api/v1/audio/speech';
 const timeout = 120_000;
 export class Ledger {
     constructor(file = join(output, 'requests.sqlite'), options = {}) {
-        this.cap = integer(options.cap ?? process.env.VOICE_DAILY_CAP ?? 900, 'daily cap', 1, 1000);
+        this.cap = integer(options.cap ?? process.env.VOICE_DAILY_CAP ?? 900, 'daily cap', 1, 900);
+        this.runDay = options.runDay ?? process.env.VOICE_RUN_DAY;
         this.batch = options.batch ?? process.env.VOICE_BATCH ?? '';
         const batchCap = options.batchCap ?? process.env.VOICE_BATCH_CAP;
         this.batchCap = batchCap == null ? Infinity : integer(batchCap, 'batch cap', 1, 1000000);
@@ -19,8 +20,12 @@ export class Ledger {
         this.db = new DatabaseSync(file);
         this.db.exec('PRAGMA busy_timeout=10000; CREATE TABLE IF NOT EXISTS requests(id INTEGER PRIMARY KEY, day TEXT NOT NULL, batch TEXT NOT NULL, lease INTEGER NOT NULL);');
     }
+    used(day=new Date().toISOString().slice(0,10)) {
+        return this.db.prepare('SELECT count(*) AS n FROM requests WHERE day=?').get(day).n;
+    }
     reserve(now = Date.now()) {
         const day = new Date(now).toISOString().slice(0, 10);
+        if(this.runDay && day!==this.runDay)throw Error('UTC daily voice request cap reached: production day ended');
         this.db.exec('BEGIN IMMEDIATE');
         try {
             const count = (where, value) => this.db.prepare('SELECT count(*) AS n FROM requests WHERE ' + where).get(value).n;

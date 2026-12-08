@@ -1,0 +1,12 @@
+{
+  "speaker": "alliance-b",
+  "register": "urgent",
+  "language": "de",
+  "take": "urgent-take-3.mp3",
+  "inputHash": "39ac1a94c1ef07654d4107cc668e737c3cbb7c8cb82123824f29abf67ab32981",
+  "similarityToPick": 1,
+  "chosenCandidate": "urgent-take-3.mp3",
+  "text": "Zwei Streifenschiffe auf deiner Sechs.",
+  "sha256": "9e060eabbfc23eba9d1338a067297b2862d3678e876a830aea0fe82f809c3bea",
+  "duration": 2.533875
+}

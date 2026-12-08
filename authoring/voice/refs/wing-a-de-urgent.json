@@ -1,0 +1,32 @@
+{
+  "speaker": "wing-a",
+  "register": "urgent",
+  "language": "de",
+  "inputHash": "1f2fea4c5c8fc7b16dbef036a704f2bc3abebbcae17c9842ca7e1342561fb4af",
+  "take": "urgent-take-2.mp3",
+  "similarity": 0.8753,
+  "similarityToPick": 0.8753,
+  "parts": [
+    {
+      "cue": "stock-wing.game.tactical_lines.flank.1",
+      "take": 2,
+      "similarity": 0.8327,
+      "transcript": "Zieh ihr Feuer auf dich. Ich greife von der Seite an."
+    },
+    {
+      "cue": "stock-wing.game.tactical_lines.cover.1",
+      "take": 1,
+      "similarity": 0.8104,
+      "transcript": "Zu heiß! Ich geh in Deckung!"
+    },
+    {
+      "cue": "stock-wing.game.tactical_lines.guns.2",
+      "take": 1,
+      "similarity": 0.8478,
+      "transcript": "Jeder zweite Feuerstoß geht ins Leere."
+    }
+  ],
+  "text": "Zieh ihr Feuer auf dich. Ich greife von der Seite an. Zu heiß! Ich geh in Deckung! Jeder zweite Feuerstoß geht ins Leere.",
+  "sha256": "e7257001c22cb1df2281f83eaffdce5f0528d694e901151b09949f98e0d19eb3",
+  "duration": 8.045714
+}

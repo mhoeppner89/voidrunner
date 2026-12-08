@@ -1,0 +1,32 @@
+{
+  "speaker": "pirate-ace-b",
+  "register": "urgent",
+  "language": "de",
+  "inputHash": "c3c1670c8bc23534dd34420601f943a4dd4b88783511b8e05eeceb3ab554b112",
+  "take": "urgent-take-3.mp3",
+  "similarity": 0.9198,
+  "similarityToPick": 0.9198,
+  "parts": [
+    {
+      "cue": "stock-pirate-ace.pilots.pilot_lines.ace.taunt.2",
+      "take": 1,
+      "similarity": 1,
+      "transcript": "Du hättest fliehen sollen, so lange du konntest."
+    },
+    {
+      "cue": "stock-pirate-ace.game.tactical_lines.cover.2",
+      "take": 1,
+      "similarity": 0.7596,
+      "transcript": "Gib mir Deckung! Die Schilder halten nicht!"
+    },
+    {
+      "cue": "stock-pirate-ace.game.tactical_lines.flank.0",
+      "take": 2,
+      "similarity": 0.7166,
+      "transcript": "Ich fliege außen rum. Lenk sie ab!"
+    }
+  ],
+  "text": "Du hättest fliehen sollen, so lange du konntest. Gib mir Deckung! Die Schilder halten nicht! Ich fliege außen rum. Lenk sie ab!",
+  "sha256": "50533f970c0e8b21b161ba5599a41b1d111a16a23bac14b102b1825e481cbd0a",
+  "duration": 8.489796
+}

@@ -1,0 +1,32 @@
+{
+  "speaker": "pirate-veteran-a",
+  "register": "calm",
+  "language": "de",
+  "inputHash": "2b70e3f18551625ea992c60c629488b76bc962adee5580b931d591e288e1931b",
+  "take": "urgent-take-1.mp3",
+  "similarity": 0.9595,
+  "similarityToPick": 0.8248,
+  "parts": [
+    {
+      "cue": "stock-pirate-veteran.careermemory.memory_lines.fled.0.system-9c1180e3cc17",
+      "take": 1,
+      "similarity": 0.7886,
+      "transcript": "Von Pale Ring habe ich es gerade noch heimgeschafft."
+    },
+    {
+      "cue": "stock-pirate-veteran.careermemory.memory_lines.fled.0.system-c4d1315ef932",
+      "take": 2,
+      "similarity": 0.8131,
+      "transcript": "Von Horizon Drift habe ich es gerade noch heim geschafft."
+    },
+    {
+      "cue": "stock-pirate-veteran.careermemory.memory_lines.fled.0.system-050abeeaddb5",
+      "take": 2,
+      "similarity": 0.8014,
+      "transcript": "Von Ash Register habe ich es gerade noch heim geschafft."
+    }
+  ],
+  "text": "Von Pale Ring habe ich es gerade noch heimgeschafft. Von Horizon Drift habe ich es gerade noch heim geschafft. Von Ash Register habe ich es gerade noch heim geschafft.",
+  "sha256": "62f82c52424e23ac26601d36b08c471bd5c7e37833735d6804bf32dc15da7094",
+  "duration": 8.594286
+}

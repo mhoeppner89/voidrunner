@@ -1,0 +1,32 @@
+{
+  "speaker": "lale-fras",
+  "register": "calm",
+  "language": "de",
+  "inputHash": "03954216046d163ae5b453d7387e2bf5384e9084f27c54b9e2924eb805865a22",
+  "take": "take-2.mp3",
+  "similarity": 0.9925,
+  "similarityToPick": 0.9925,
+  "parts": [
+    {
+      "cue": "lale-fras.acheronreach.lale-fras.lines.0",
+      "take": 1,
+      "similarity": 1,
+      "transcript": "Wir kaufen Ersatzteile für Antriebe und verkaufen geborgenes Metall. Unity nimmt ganze Laderäume voll Stahl ab. Flieg Breakers Ark über die gebrochene Strebe an. So hat der Schleppzug beim Schwenken genug Platz."
+    },
+    {
+      "cue": "lale-fras.passagediscovery.rumourlines.keelworks--acheron.1",
+      "take": 2,
+      "similarity": 0.9611,
+      "transcript": "Schau in Thenon unter die offene Triebwerkshaube. Der Fährpilot hat jede Überfahrt aufgezeichnet."
+    },
+    {
+      "cue": "lale-fras.ui.dialogueresponse.2",
+      "take": 1,
+      "similarity": 0.9443,
+      "transcript": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
+    }
+  ],
+  "text": "Wir kaufen Ersatzteile für Antriebe und verkaufen geborgenes Metall. Unity nimmt ganze Laderäume voll Stahl ab. Flieg Breakers Ark über die gebrochene Strebe an. So hat der Schleppzug beim Schwenken genug Platz. Schau in Thenon unter die offene Triebwerkshaube. Der Fährpilot hat jede Überfahrt aufgezeichnet. Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
+  "sha256": "cd8993dc1c0c0b3baaff68d773c0d2453e220d56fe4e3b429be951b9ff4c4aeb",
+  "duration": 23.066122
+}

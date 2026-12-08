@@ -1,0 +1,12 @@
+{
+  "speaker": "concord-b",
+  "register": "urgent",
+  "language": "de",
+  "take": "urgent-take-4.mp3",
+  "inputHash": "d2e6fdb59586f902c5e1291443d4683fb57e12860d5b98e4c07fcf07ff065fa6",
+  "similarityToPick": 1,
+  "chosenCandidate": "urgent-take-4.mp3",
+  "text": "Zieh ihr Feuer auf dich! Ich greife von der Seite an!",
+  "sha256": "0b3516d0b1b58f76c6a1583fff24261f36de1a970a0d83d5068543f4853f1a2a",
+  "duration": 3.056313
+}

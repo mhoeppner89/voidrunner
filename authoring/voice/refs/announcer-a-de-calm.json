@@ -1,0 +1,32 @@
+{
+  "speaker": "announcer-a",
+  "register": "calm",
+  "language": "de",
+  "inputHash": "71c50b3d2ac62e5c32798d0d6e676429a260482112855d1cccc4aecfe1cab0e4",
+  "take": "take-4.mp3",
+  "similarity": 0.9522,
+  "similarityToPick": 0.9522,
+  "parts": [
+    {
+      "cue": "stock-local-radio.tutorialradio.travel_radio.pale-clinic",
+      "take": 2,
+      "similarity": 0.9325,
+      "transcript": "Die Klinik braucht Kühlcontäne, medizinische Lieferungen nur mit intakten Transportplomben."
+    },
+    {
+      "cue": "stock-local-radio.tutorialradio.travel_radio.helios-names",
+      "take": 2,
+      "similarity": 0.9224,
+      "transcript": "Das Buch der Erinnerung bleibt offen. Eintragungen laufen über das Hafenbüro."
+    },
+    {
+      "cue": "stock-traffic-control.tutorialradio.travel_radio.meridian-yard",
+      "take": 1,
+      "similarity": 0.9242,
+      "transcript": "Werftverkehr hat Vorrang im Testkorridor. Fregatten führen heute Bremsmanöver durch. Haltet Abstand."
+    }
+  ],
+  "text": "Die Klinik braucht Kühlcontäne, medizinische Lieferungen nur mit intakten Transportplomben. Das Buch der Erinnerung bleibt offen. Eintragungen laufen über das Hafenbüro. Werftverkehr hat Vorrang im Testkorridor. Fregatten führen heute Bremsmanöver durch. Haltet Abstand.",
+  "sha256": "d49ef5cc23ff0fdbbb970a97d37a245a10dbb7af3823d624a5ee103c82c9a16f",
+  "duration": 16.378776
+}

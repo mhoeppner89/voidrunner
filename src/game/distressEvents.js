@@ -155,7 +155,7 @@ function disposeEncounter(session, active, {outcome, reward = 0, message, farewe
         const portrait = session.encounterPortraitForSpeaker?.(active.caller, undefined, active);
         // A baited call ends on the same channel it started: the voice that
         // lured the pilot in does not get a friendly send-off.
-        session.playStoryLine(active.caller, distressText(farewell), active.variant === 'trap' ? 'hostile' : 'friendly', 6500, undefined, portrait);
+        session.playStoryLine(active.caller, distressText(farewell), active.variant === 'trap' ? 'hostile' : 'friendly', 6500, undefined, portrait,active.variant==='trap'?'stock-false-distress':'stock-distress');
     }
     session.persistSave?.();
 }
@@ -1551,7 +1551,7 @@ export const DistressMethods = {
 
     playDistressLine(active, line, speaker = active.caller) {
         const portrait = this.encounterPortraitForSpeaker?.(speaker, undefined, active);
-        this.playStoryLine?.(speaker, distressText(line), 'neutral', 6500, undefined, portrait);
+        this.playStoryLine?.(speaker, distressText(line), 'neutral', 6500, undefined, portrait,active.variant==='trap'?'stock-false-distress':'stock-distress');
     },
 
     unlockDistressWreck(active) {

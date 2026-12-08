@@ -131,7 +131,15 @@ test('editorial rules keep hardware in hints and resolve labels before hashing a
 });
 test('stock lines keep one performer per group and pilots keep a stable seeded voice',async()=>{
     const {voiceFor}=await import('../../src/game/shipVoices.js');
-    assert.equal(voiceFor({seed:4,faction:'pirates'}),null);
+    assert.match(voiceFor({seed:4,faction:'pirates'}),/^pirate-novice-[ab]$/);
+    const {stockVoicePools}=await import('../../src/game/shipVoices.js');
+    const cast=await readJson(join(author,'casting.json'));
+    for(const [group,voices] of Object.entries(stockVoicePools))
+        assert.deepEqual(voices,Object.keys(cast).filter(v=>cast[v].groups?.includes(group)));
+    for(const faction of ['alliance','concord'])
+        assert.ok(stockVoicePools['stock-patrol-'+faction].includes(voiceFor({faction,role:'patrol',seed:22})));
+    assert.equal(voiceFor({voiceGroup:'stock-kestrel',seed:4}),'civil-d');
+    assert.match(voiceFor({voiceGroup:'stock-false-distress',seed:5}),/^pirate-/);
     const group='stock-pirate-ace',pools={[group]:['a','b']},pilot={seed:44,voiceGroup:group};
     assert.equal(voiceFor(pilot,pools),voiceFor({...pilot},pools));
     assert.deepEqual(new Set(Array.from({length:20},(_,seed)=>voiceFor({...pilot,seed},pools))),new Set(['a','b']));
@@ -146,6 +154,10 @@ test('a voice requires the displayed wording and the selected speaker and cue',a
     assert.equal(findCue(manifest,'mara',await voiceHash('Hallo.'),'hello'),undefined);
     assert.equal(findCue(manifest,'rin',hash),undefined);
     assert.equal(findCue(manifest,'mara',hash,'elsewhere'),undefined);
+    const distress={'stock-false-distress.signal':{speaker:'pirate-veteran-b',text:'Sendet Hilfe!',hash:'other'}};
+    assert.equal(findCue(distress,'stock-false-distress',hash,undefined,'Echo: „Sendet Hilfe!“\n\nEin Kontakt blinkt.'),distress['stock-false-distress.signal']);
+    assert.equal(findCue(distress,'stock-distress',hash,undefined,'Echo: „Sendet Hilfe!“'),undefined);
+    assert.equal(findCue(distress,'pirate-veteran-a',hash,undefined,'Sendet Hilfe!'),undefined);
 });
 
 test('a late decode stays silent and a story line owns the voice channel',async()=>{

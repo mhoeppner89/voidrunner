@@ -77,6 +77,13 @@ export class FakeAudioContext {
         return node;
     }
     createBufferSource() { const node = new FakeSource(this, 'buffer', { playbackRate: 1, detune: 0 }); node.buffer = null; node.loop = false; return node; }
+    createBuffer(channels, length, rate) {
+        finite(length, 'buffer length'); finite(rate, 'buffer rate');
+        if (!(channels >= 1 && length >= 1 && rate >= 3000 && rate <= 768000)) throw new RangeError(`bad buffer ${channels}x${length}@${rate}`);
+        this.created += 1;
+        const data = Array.from({ length: channels }, () => new Float32Array(length));
+        return { numberOfChannels: channels, length, sampleRate: rate, duration: length / rate, getChannelData: (channel) => data[channel] };
+    }
     createPeriodicWave(real, imag) {
         for (const value of [...real, ...imag]) finite(value, 'periodic wave coefficient');
         return { periodic: true };

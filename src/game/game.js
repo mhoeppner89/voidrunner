@@ -1,5 +1,5 @@
 import { VoiceChannel } from './voiceChannel.js';
-import { voiceFor } from './shipVoices.js';
+import { voiceFor, voicedIndex } from './shipVoices.js';
 import { FieldCollision, segmentSphereHit } from './fieldCollision.js';
 import { SIGNAL_RANGE, sitesBySystem, sitesByRoute, passageOpen, unresolvedSignal, signalDetails, signalScanDistance } from './passageDiscovery.js';
 import {finishStartupWork, runStartupWork} from './startupWork.js';
@@ -1257,7 +1257,11 @@ export class GameSession extends FieldCollision {
         this.save = save;
         this.audio = audioManager ?? new AudioManager();
         this.voice = this.ui.voice = new VoiceChannel(this.audio);
-        this.voice.shipSpeaker=id=>id && this.ships.find(ship=>ship.id===id)?.voiceId;
+        this.voice.shipSpeaker=(id,name,encounter)=>{
+            if(id)return this.ships.find(ship=>ship.id===id)?.voiceId;
+            if(encounter)return this.ships.find(ship=>ship.distressEventId===encounter &&
+                (ship.name===name || ship.name.endsWith(' · '+name)))?.voiceId;
+        };
         if (!hasSystem(this.save.player.systemId))
             this.save.player.systemId = LOCATIONS[this.save.player.dockedAt]?.systemId ?? 'helios-verge';
         // GameSession is also constructed directly by lightweight probes and
@@ -6248,7 +6252,7 @@ export class GameSession extends FieldCollision {
             return;
         this.claimDisputesTriggered.add(nodeId);
         const spawnPosition = node ? this.claimDisputePosition(node, rng) : this.encounterPosition(rng, 150);
-        const rival = this.spawnShip('miner', spawnPosition);
+        const rival = this.spawnShip('miner', spawnPosition,undefined,undefined,undefined,{voiceGroup:'stock-claimant'});
         rival.hostile = true;
         rival.authorizedTarget = true;
         rival.bountyValue = 0;
@@ -8078,6 +8082,7 @@ export class GameSession extends FieldCollision {
         this.ui.showRangeCue?.(title,detail);
         this.ui.logCommsLine?.(t('Range control'),line,'ally');
         this.ui.pushEvent(line,'warning',5000, title);
+        this.voice?.play('stock-range',line,{radio:true,story:false});
         this.audio?.play?.('rangeTick');
     }
     tacticalBark(ship, event) {
@@ -8090,6 +8095,7 @@ export class GameSession extends FieldCollision {
         const sequence = this.tacticalLineSequence ?? 0;
         let index = ((ship.portraitIndex ?? 0) + sequence) % lines.length;
         if (lines[index] === this.lastTacticalLine) index = (index + 1) % lines.length;
+        index=voicedIndex(this.voice,ship,lines,index);
         this.lastTacticalLine = lines[index];
         this.tacticalLineSequence = sequence + 1;
         return this.sayPilotLine(ship, lines[index]);
@@ -8179,6 +8185,7 @@ export class GameSession extends FieldCollision {
         const said = new Set(last?.said ?? []);
         if (PILOT_ONESHOT_KEYS.has(key))
             said.add(key);
+        index=voicedIndex(this.voice,ship,lines,index,key==='rank'?{rank:t(this.rankTitle())}:undefined);
         this.pilotLineHistory.set(ship.id, { key, index, said });
         return lines[index];
     }
@@ -8189,7 +8196,7 @@ export class GameSession extends FieldCollision {
     // and mute all chatter until the player dismisses it (or the duration
     // elapses). The mock story content proves the seam end-to-end; real
     // story missions call this with their own lines.
-    playStoryLine(name, text, relation = 'neutral', duration = 12000, conversationId, portraitOverride) {
+    playStoryLine(name, text, relation = 'neutral', duration = 12000, conversationId, portraitOverride, voiceSpeaker) {
         const portrait = portraitOverride ?? this.encounterPortraitForSpeaker(name, conversationId);
         const speaker=this.commsSpeakerShip({callsign:name});
         if(speaker)relation=this.shipRelation(speaker);
@@ -8200,7 +8207,7 @@ export class GameSession extends FieldCollision {
             && (this.save.world.time < (this.flightDialogueAfter ?? 0)
                 || this.hostilesVisibleNear(vec(this.save.player.position), HYPERDRIVE_THREAT_RADIUS))) {
             this.pendingStoryConversations ??= [];
-            this.pendingStoryConversations.push({name,text,relation,duration,conversationId:conversationId ?? 'story',portrait,
+            this.pendingStoryConversations.push({name,text,relation,duration,conversationId:conversationId ?? 'story',portrait,voiceSpeaker,
                 tutorialStepId: conversationId?.startsWith('tutorial-') ? getTutorialQuest(this.save)?.stepId : undefined});
             return;
         }
@@ -8210,7 +8217,7 @@ export class GameSession extends FieldCollision {
             const quest=getTutorialQuest(this.save),key='briefingShown-'+conversationId.slice(9);
             if(quest&&!quest.flags[key]){quest.flags[key]=true;this.persistSave();}
         }
-        this.ui.showStoryLine?.(name,text,relation,urgent ? undefined : conversationId ?? 'story',portrait?.faction,portrait?.portraitIndex);
+        this.ui.showStoryLine?.(name,text,relation,urgent ? undefined : conversationId ?? 'story',portrait?.faction,portrait?.portraitIndex,speaker?.voiceId ?? voiceSpeaker);
     }
     // Called every frame: lift the story mute when the player dismissed the
     // bar or the duration elapsed, and unpin the bar.
@@ -8238,7 +8245,7 @@ export class GameSession extends FieldCollision {
             if (this.ui.isModalOpen || this.storyLineActive() || this.save.world.time < (this.flightDialogueAfter ?? 0)
                 || this.hostilesVisibleNear(vec(this.save.player.position), HYPERDRIVE_THREAT_RADIUS)) break;
             this.pendingStoryConversations.shift();
-            this.playStoryLine(next.name,next.text,next.relation,next.duration,next.conversationId,next.portrait);
+            this.playStoryLine(next.name,next.text,next.relation,next.duration,next.conversationId,next.portrait,next.voiceSpeaker);
             break;
         }
     }
@@ -8271,7 +8278,8 @@ export class GameSession extends FieldCollision {
         const text = t(line.text);
         const duration = Math.min(16000, Math.max(9000, text.length * 55));
         this.travelRadioUntil = now + duration / 1000;
-        this.ui.showPilotLine?.(t(line.speaker), text, 'neutral', duration, true);
+        this.ui.showPilotLine?.(t(line.speaker), text, 'neutral', duration, true, undefined,undefined,line.speaker,undefined,false,
+            line.speaker.includes('traffic control')?'stock-traffic-control':'stock-local-radio');
         this.audio?.playComms?.('steady');
         heard.push(line.id);
         this.nextChatterAt = now + duration / 1000 + 12;
@@ -8364,7 +8372,7 @@ export class GameSession extends FieldCollision {
                 ship.saidSurrenderPlead = true;
                 const pool = ship.pilot ? PILOT_LINES[ship.pilot.temperament]?.plead : undefined;
                 if (pool?.length) {
-                    const line = pool[Math.floor(ship.proxRng() * pool.length)];
+                    const line = pool[voicedIndex(this.voice,ship,pool,Math.floor(ship.proxRng()*pool.length))];
                     this.sayPilotLine(ship, line);
                 }
             }
@@ -8388,7 +8396,7 @@ export class GameSession extends FieldCollision {
         if (within && !ship.nearPlayer && !this.deferentialPilot(ship) && pool?.proximity?.length && this.shipRelation(ship) === 'hostile'
             && this.save.world.time >= (ship.nextProximityAt ?? 0)) {
             ship.nextProximityAt = this.save.world.time + 25 + ship.proxRng() * 20;
-            const line = pool.proximity[Math.floor(ship.proxRng() * pool.proximity.length)];
+            const line = pool.proximity[voicedIndex(this.voice,ship,pool.proximity,Math.floor(ship.proxRng()*pool.proximity.length))];
             this.sayPilotLine(ship, line);
         }
         ship.nearPlayer = within;
@@ -8420,7 +8428,7 @@ export class GameSession extends FieldCollision {
                 this.sayPilotLine(ship, banter);
             else if (ship.role === 'patrol') {
                 const pool = PATROL_GREET_LINES;
-                const line = pool[Math.floor(ship.proxRng() * pool.length)];
+                const line = pool[voicedIndex(this.voice,ship,pool,Math.floor(ship.proxRng()*pool.length))];
                 this.sayPilotLine(ship, line);
                 // The cordon pilot's greeting invites a courtesy reply while it
                 // is still fresh (see patrolReply / ui REPLY chip).
@@ -8429,7 +8437,7 @@ export class GameSession extends FieldCollision {
             else {
                 const pool = ship.pilot ? PILOT_LINES[ship.pilot.temperament]?.greet : undefined;
                 if (pool?.length)
-                    this.sayPilotLine(ship, pool[Math.floor(ship.proxRng() * pool.length)]);
+                    this.sayPilotLine(ship, pool[voicedIndex(this.voice,ship,pool,Math.floor(ship.proxRng()*pool.length))]);
             }
         }
         ship.nearNeutral = within;
@@ -8460,7 +8468,7 @@ export class GameSession extends FieldCollision {
         const pool = ratio >= MARKET_BANTER_GOOD_PRICE ? MARKET_BANTER_TIP_LINES
             : ratio <= MARKET_BANTER_BAD_PRICE ? MARKET_BANTER_GRUMBLE_LINES
             : MARKET_BANTER_FLAT_LINES;
-        return pool[Math.floor(ship.proxRng() * pool.length)]
+        return pool[voicedIndex(this.voice,ship,pool,Math.floor(ship.proxRng()*pool.length))]
             .replace(/\{commodity\}/g, COMMODITIES[commodityId].name)
             .replace(/\{price\}/g, String(price))
             .replace(/\{station\}/g, location.shortName ?? location.name);
@@ -8486,7 +8494,7 @@ export class GameSession extends FieldCollision {
         this.patrolReplyWindow = undefined;
         if (!patrol)
             return false;
-        const line = PATROL_REPLY_LINES[Math.floor(patrol.proxRng() * PATROL_REPLY_LINES.length)];
+        const line = PATROL_REPLY_LINES[voicedIndex(this.voice,patrol,PATROL_REPLY_LINES,Math.floor(patrol.proxRng()*PATROL_REPLY_LINES.length))];
         this.sayPilotLine(patrol, line);
         this.save.player.reputation.concord = clamp(this.save.player.reputation.concord + PATROL_REPLY_REP, -100, 100);
         this.ui.pushEvent(t('Acknowledged by {name}. Concord courtesy +{rep}.', { name: patrol.name, rep: PATROL_REPLY_REP }), 'success', 4200, t('CONCORD +{rep}', {rep:PATROL_REPLY_REP}));
@@ -8511,7 +8519,7 @@ export class GameSession extends FieldCollision {
         const pool = ship.pilot ? PILOT_LINES[ship.pilot.temperament]?.[this.deferentialPilot(ship) ? 'deference' : 'wary'] : undefined;
         if (!pool?.length)
             return;
-        const line = pool[Math.floor(ship.aiRng() * pool.length)];
+        const line = pool[voicedIndex(this.voice,ship,pool,Math.floor(ship.aiRng()*pool.length))];
         this.sayPilotLine(ship, line);
     }
     // A pilot the player spared occasionally pays the debt when scanned: a tip
@@ -8896,8 +8904,9 @@ export class GameSession extends FieldCollision {
         };
         ship.routineInspectionDone = true;
         ship.searchHold = true;
-        const line = PATROL_INSPECTION_LINES.hail[Math.floor(ship.proxRng() * PATROL_INSPECTION_LINES.hail.length)];
         const speed = displaySpeed(PATROL_INSPECTION_SPEED);
+        const pool=PATROL_INSPECTION_LINES.hail;
+        const line=pool[voicedIndex(this.voice,ship,pool,Math.floor(ship.proxRng()*pool.length),{name:ship.name,speed})];
         this.sayPilotLine(ship, t(line, { name: ship.name, speed }));
         this.ui.pushSensor(t('PATROL HAIL · TRANSMIT ID · SLOW BELOW {speed}', { speed }), 'warning', 5200, t('PATROL HAIL'));
         this.audio.play('alert');
@@ -9087,7 +9096,7 @@ export class GameSession extends FieldCollision {
         ship.searchCooldownUntil = this.save.world.time + SEARCH_COOLDOWN;
         if (kind === 'patrol') {
             if (outcome === 'found')
-                this.sayPilotLine(ship, PATROL_SEARCH_LINES.firm[Math.floor(ship.proxRng() * PATROL_SEARCH_LINES.firm.length)]);
+                this.sayPilotLine(ship, PATROL_SEARCH_LINES.firm[voicedIndex(this.voice,ship,PATROL_SEARCH_LINES.firm,Math.floor(ship.proxRng()*PATROL_SEARCH_LINES.firm.length))]);
             if (outcome === 'giveup' && ship.inspection)
                 this.clearPatrolInspection(ship);
         }
@@ -11298,6 +11307,13 @@ export class GameSession extends FieldCollision {
             }
         }
         ship.hull -= remaining;
+        // Run score: what the pilot's own guns took off an opponent, without
+        // overkill, measured against the pilot's own ship strength.
+        if(this.arena?.run && attackerId==='player' && ship.arenaRunEnemy && this.save.arenaRun){
+            const dealt=applied.shield+Math.min(remaining,Math.max(0,ship.hull+remaining)),stats=this.playerStats(),run=this.save.arenaRun;
+            run.dealt=(run.dealt??0)+dealt;
+            run.dealtWorth=(run.dealtWorth??0)+dealt/Math.max(1,stats.shield+stats.hull);
+        }
         if(!this.arena && attackerId==='player' && remaining>0 && ship.faction==='pirates')
             ship.playerHullDamage=(ship.playerHullDamage??0)+remaining;
         const tutorialQuest = ship.tutorialEncounter === 'mining' ? getTutorialQuest(this.save) : undefined;
@@ -11601,7 +11617,7 @@ export class GameSession extends FieldCollision {
         if(ship.fleeing && ship.playerHullDamage>=ship.maxHull*.5 && rememberPilot(this,ship,'fled'))return;
         const pool = PILOT_LINES[ship.pilot?.temperament]?.surrender?.[action];
         if (pool?.length && this.chatterOpen()) {
-            const line = pool[Math.floor(ship.aiRng() * pool.length)];
+            const line = pool[voicedIndex(this.voice,ship,pool,Math.floor(ship.aiRng()*pool.length))];
             this.sayPilotLine(ship, line);
         }
     }
@@ -13334,7 +13350,7 @@ export class GameSession extends FieldCollision {
             saved = undefined;
         }
         if (saved?.retired) return;
-        const ship=this.spawnShip(spec.role,origin,undefined,spec.name,pilotOverride,{faction:spec.faction});
+        const ship=this.spawnShip(spec.role,origin,undefined,spec.name,pilotOverride,{faction:spec.faction,voiceGroup:spec.role==='trader'?'stock-convoy':undefined});
         ship.variant=variant;ship.capitalClass=spec.capitalClass??'corvette';ship.cargoHolds=spec.cargoHolds;ship.velocity.fill(0);ship.dark=false;ship.smuggling=false;
         equipCorvette(ship);
         if(!this.restoringFrigateEncounter)equipCapitalLoot(this,ship);

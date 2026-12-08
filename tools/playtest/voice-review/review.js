@@ -25,9 +25,10 @@ function show(parent,id,a){
     el(section,'p',a.description.slice(1,-1),'direction');
     if(a.groups)el(section,'p',a.groups.map(g=>g==='stock-kestrel'?'Kestrel Nine':g.replace(/^stock-/,'').replaceAll('-',' ')).join(' · '));
     for(const ref of a.refs){
-        const d=fold(section,ref.language.toUpperCase()+' '+ref.register+' reference');el(d,'p',ref.text);
+        const d=fold(section,ref.language.toUpperCase()+' '+ref.register+(ref.role==='casting'?' casting reference':' production reference'));el(d,'p',ref.text);
         player(d,ref.file,id+' '+ref.register);
-        if(ref.similarity!=null)el(d,'p','English reference match '+ref.similarity.toFixed(3));
+        if(ref.similarityToPick!=null)el(d,'p','Casting pick match '+ref.similarityToPick.toFixed(3));
+        if(ref.similarity!=null)el(d,'p','Register reference match '+ref.similarity.toFixed(3));
     }
     for(const register of ['calm','urgent']){
         const takes=a.takes.filter(t=>t.register===register);if(!takes.length)continue;

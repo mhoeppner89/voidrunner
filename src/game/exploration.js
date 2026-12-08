@@ -57,7 +57,7 @@ function actors(s,group){
   if(old&&(old.hull<=0||old.surrendered))continue;
   if(s.ships.some(ship=>ship.explorationActor===key&&ship.hull>=0))continue;
   const hostile=q.finale==='fighting';
-  const ship=s.spawnShip(role,old?.position??offset(center,...delta),'exploration-'+group,name,{tier:'regular',temperament:'steady'},{hullId:hull,faction:hostile?'pirates':'independents'});
+  const ship=s.spawnShip(role,old?.position??offset(center,...delta),'exploration-'+group,name,{tier:'regular',temperament:'steady'},{hullId:hull,voiceId:key==='sera'?'sera':undefined,faction:hostile?'pirates':'independents'});
   ship.explorationActor=key;ship.explorationGroup=group;ship.dark=false;ship.mugCapable=false;ship.playerIdentified=true;ship.playerAwareness=1;ship.playerSensorAwareness=1;
   ship.authorizedTarget=hostile;ship.hostile=hostile;ship.cargo={};ship.nextLineAt=Infinity;
   if(old){restoreFighterDrive(ship,old);ship.hull=Math.min(ship.maxHull,old.hull);ship.shield=Math.min(ship.maxShield,old.shield??0);if(old.rotation?.length===4)ship.rotation=[...old.rotation];if(old.velocity?.length===3)ship.velocity=[...old.velocity];}
@@ -121,7 +121,7 @@ export const ExplorationMethods={
   const log=FREIGHTER_LOGS.find(p=>p.id===id);
   if(log){
    if(FREIGHTER_LOGS.every(p=>q.recovered.includes(p.id))){q.finale='available';supply(this);}
-   this.ui.showStoryLine?.(text(log.title),text(log.text),'neutral','exploration-log-'+id);
+   this.ui.showStoryLine?.(text(log.title),text(log.text),'neutral','exploration-log-'+id,undefined,undefined,'civil-d');
    this.storyLineUntil=Infinity;
    if(q.finale==='available')this.ui.pushEvent?.(text(['Kestrel Nine geortet · Koordinaten im Logbuch.','Kestrel Nine located · coordinates in the journal.']), 'info', undefined, t('KESTREL LOCATED'));
   }

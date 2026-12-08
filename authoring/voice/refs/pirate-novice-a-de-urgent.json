@@ -1,0 +1,32 @@
+{
+  "speaker": "pirate-novice-a",
+  "register": "urgent",
+  "language": "de",
+  "inputHash": "c9e61469a282ffc0c77a796f15cb2007acee5b4e111985bc1bb856bf76836f4f",
+  "take": "urgent-take-3.mp3",
+  "similarity": 0.9578,
+  "similarityToPick": 0.9578,
+  "parts": [
+    {
+      "cue": "stock-pirate-novice.game.mug_scare_lines.2",
+      "take": 1,
+      "similarity": 1,
+      "transcript": "Die schießen zurück! Abbrechen! Abbrechen!"
+    },
+    {
+      "cue": "stock-pirate-novice.game.tactical_lines.flank.1",
+      "take": 2,
+      "similarity": 0.8705,
+      "transcript": "Zieh ihr Feuer auf dich! Ich greife von der Seite an!"
+    },
+    {
+      "cue": "stock-pirate-novice.game.tactical_lines.cover.1",
+      "take": 1,
+      "similarity": 0.8169,
+      "transcript": "Zu heiß! Ich geh in Deckung!"
+    }
+  ],
+  "text": "Die schießen zurück! Abbrechen! Abbrechen! Zieh ihr Feuer auf dich! Ich greife von der Seite an! Zu heiß! Ich geh in Deckung!",
+  "sha256": "5bf988dd79cd94b0fcbf0ee8c2ce2bcd14a829b3bc45c94a2c2d6666e3719b73",
+  "duration": 8.933878
+}

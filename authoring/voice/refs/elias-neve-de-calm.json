@@ -1,0 +1,32 @@
+{
+  "speaker": "elias-neve",
+  "register": "calm",
+  "language": "de",
+  "inputHash": "a84b707f08243641bd56dccc70cec86bb58d57dc1d41a72c51c5addf923ed7f9",
+  "take": "take-4.mp3",
+  "similarity": 0.9765,
+  "similarityToPick": 0.9765,
+  "parts": [
+    {
+      "cue": "elias-neve.heliosmarch.elias-neve.lines.0",
+      "take": 1,
+      "similarity": 0.9483,
+      "transcript": "Hier gehen die Besatzungen der Passagierschiffe von Bord. Sie kaufen Vorräte und Luxusgüter, bevor die Shuttles nach Horizon Drift ablegen."
+    },
+    {
+      "cue": "elias-neve.passagediscovery.rumourlines.helios-verge--keelward.0",
+      "take": 1,
+      "similarity": 1,
+      "transcript": "Meine Schwester hat Schrott aus der Morning Line geschleppt. Sie schwört, sie hätte einen Schlepper aus Keyboard auf Kurzwelle gehört."
+    },
+    {
+      "cue": "elias-neve.ui.dialogueresponse.2",
+      "take": 2,
+      "similarity": 0.9062,
+      "transcript": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
+    }
+  ],
+  "text": "Hier gehen die Besatzungen der Passagierschiffe von Bord. Sie kaufen Vorräte und Luxusgüter, bevor die Shuttles nach Horizon Drift ablegen. Meine Schwester hat Schrott aus der Morning Line geschleppt. Sie schwört, sie hätte einen Schlepper aus Keyboard auf Kurzwelle gehört. Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
+  "sha256": "fc78cb948c95473e1af130674f74b84d197fe9d227348b4c777f8c29dff7d1ef",
+  "duration": 19.382857
+}

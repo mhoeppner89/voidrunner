@@ -13,6 +13,7 @@ import {failMission} from './missions.js';
 import {resolveFleetPaint} from './fleetPaintCatalog.js';
 import {restoreFighterDrive} from './weaponFlight.js';
 import {stationSurfaceDistance, STATION_LANDING_CLEARANCE_RANGE} from './stationTraffic.js';
+import {voicedIndex} from './shipVoices.js';
 import {t} from './i18n.js';
 
 export const MEMORY_LINES = {
@@ -34,9 +35,9 @@ const distanceSq = (a,b) => (a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2;
 const inRace = s => s.activeRace || s.save.player.raceReturn;
 const quietSpace = s => !s.arena && !inRace(s) && !s.save.player.dockedAt && tutorialGateOpen(s.save);
 const shipName = s => t(SHIPS[s.save.player.shipId]?.name ?? s.save.player.shipId);
-const pickLine = (ship, kind, params) => {
+const pickLine = (s,ship, kind, params) => {
     const pool=MEMORY_LINES[kind];
-    return t(pool[Math.floor(ship.proxRng()*pool.length)],params);
+    return t(pool[voicedIndex(s.voice,ship,pool,Math.floor(ship.proxRng()*pool.length),params)],params);
 };
 export const hunterChance = rep => rep <= HOSTILE_REPUTATION ? .1 + .3*Math.min(1,(-30-rep)/70) : 0;
 const primary = ship => ship.equipmentRecords?.find(entry=>entry.key==='guns');
@@ -58,7 +59,7 @@ export function patrolGreeting(s,ship) {
     if(rep<ALLIED_REPUTATION && rep>HOSTILE_REPUTATION)return;
     ship.saidStanding=true;
     if(ship.proxRng()>=.2 || rep<=HOSTILE_REPUTATION && ship.lastCombatShotAt!==undefined)return;
-    const spoken=s.sayPilotLine(ship,pickLine(ship,rep>=ALLIED_REPUTATION?'friendly':'cold',{ship:shipName(s)}));
+    const spoken=s.sayPilotLine(ship,pickLine(s,ship,rep>=ALLIED_REPUTATION?'friendly':'cold',{ship:shipName(s)}));
     if(spoken && rep>=ALLIED_REPUTATION)s.patrolReplyWindow={shipId:ship.id,until:s.save.world.time+12};
 }
 export function rememberPilot(s,ship,kind) {
@@ -82,7 +83,7 @@ export function rememberPilot(s,ship,kind) {
     r.lastSystem=s.save.player.systemId;r.zone=targetZone(s);r.lastKind=kind;
     r.drive=!!ship.crippled;r.guns=!!ship.gunsDamaged;r.active=null;
     if(kind==='fled' && warrant)warrant.escapedVisit=true;
-    if(kind==='fled')transmit(s,ship,pickLine(ship,'escape'));
+    if(kind==='fled')transmit(s,ship,pickLine(s,ship,'escape'));
     world.localContractOffersDirty=true;
     return true;
 }
@@ -142,7 +143,7 @@ function spawnPatrol(s,isBackup,attacker,rng) {
         ship.saidStanding=true;
     }
     if(!isBackup)s.stageHunterGroup(lead,[wing],{forceTrack:true});
-    transmit(s,lead,pickLine(lead,isBackup?'backup':'hunter',{ship:shipName(s)}));
+    transmit(s,lead,pickLine(s,lead,isBackup?'backup':'hunter',{ship:shipName(s)}));
     return lead;
 }
 export function growRivalGun(gun,region) {
@@ -195,9 +196,9 @@ export function spawnRival(s,position,mission,restoring=false) {
     }
     s.stageHunterGroup(lead,wingmen,{forceTrack:true});
     if(!restoring){
-        let line=pickLine(lead,r.lastKind,{system:SYSTEMS[r.lastSystem].name});
-        if(r.drive)line+=' '+pickLine(lead,'drive');
-        if(r.guns)line+=' '+pickLine(lead,'guns');
+        let line=pickLine(s,lead,r.lastKind,{system:SYSTEMS[r.lastSystem].name});
+        if(r.drive)line+=' '+pickLine(s,lead,'drive');
+        if(r.guns)line+=' '+pickLine(s,lead,'guns');
         s.sayPilotLine(lead,line);
         r.lastSystem=s.save.player.systemId;r.zone=targetZone(s);
     }
@@ -216,7 +217,7 @@ export function checkpointRival(s,lead) {
 export function endRival(s,ship,attackerId) {
     const r=s.save.world.rival;
     if(!ship.rival || !r)return;
-    transmit(s,ship,pickLine(ship,'death'));
+    transmit(s,ship,pickLine(s,ship,'death'));
     const warrant=s.save.activeMissions.find(m=>m.rival || m.id===r.originalWarrant);
     if(attackerId==='player'){
         if(warrant)ship.missionId=warrant.id;

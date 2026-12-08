@@ -1,0 +1,32 @@
+{
+  "speaker": "alliance-b",
+  "register": "calm",
+  "language": "de",
+  "inputHash": "cbbc9f0325c37b48dbd60ed26f6c78c0c5e39af91775d2cfff3a34d0aaaa2bbd",
+  "take": "urgent-take-3.mp3",
+  "similarity": 0.9507,
+  "similarityToPick": 0.8925,
+  "parts": [
+    {
+      "cue": "stock-patrol-alliance.game.patrol_greet_lines.1",
+      "take": 1,
+      "similarity": 0.9027,
+      "transcript": "Die Flugkontrolle hat deinen Anflug erfasst. Halte den Anflugkorridor frei."
+    },
+    {
+      "cue": "stock-patrol-alliance.game.patrol_inspection_lines.hail.2",
+      "take": 2,
+      "similarity": 0.8759,
+      "transcript": "Unbekannter Kontakt, Kurs halten, Identitätssenden und auf Kontrolle vorbereiten."
+    },
+    {
+      "cue": "stock-patrol-alliance.game.patrol_reply_lines.1",
+      "take": 1,
+      "similarity": 0.8233,
+      "transcript": "Saubergeflogenpilot, melde Ärger auf den Routen."
+    }
+  ],
+  "text": "Die Flugkontrolle hat deinen Anflug erfasst. Halte den Anflugkorridor frei. Unbekannter Kontakt, Kurs halten, Identitätssenden und auf Kontrolle vorbereiten. Saubergeflogenpilot, melde Ärger auf den Routen.",
+  "sha256": "4ebff132f304c3c6d752465428c4dae2041b3aac595b4d19db11d0566789668c",
+  "duration": 13.165714
+}

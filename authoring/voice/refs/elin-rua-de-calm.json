@@ -1,0 +1,32 @@
+{
+  "speaker": "elin-rua",
+  "register": "calm",
+  "language": "de",
+  "inputHash": "08c8caa335a5446f10da8fbe95c4b1c1ff1d9e4d70601999e8093ebd89bc303e",
+  "take": "take-3.mp3",
+  "similarity": 0.9924,
+  "similarityToPick": 0.9924,
+  "parts": [
+    {
+      "cue": "elin-rua.meridiancore.elin-rua.lines.0",
+      "take": 1,
+      "similarity": 1,
+      "transcript": "Die Kolonie stellt Medigale her. Wir brauchen sauberes Wasser. Die Klinik verschickt Kühlpaletten über Thalassa. In Bulwark kauft die Flotte sie auf."
+    },
+    {
+      "cue": "elin-rua.ui.dialogueresponse.2",
+      "take": 1,
+      "similarity": 0.9323,
+      "transcript": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
+    },
+    {
+      "cue": "elin-rua.ui.dialogueresponse.6",
+      "take": 1,
+      "similarity": 0.7691,
+      "transcript": "Was brauchst du?"
+    }
+  ],
+  "text": "Die Kolonie stellt Medigale her. Wir brauchen sauberes Wasser. Die Klinik verschickt Kühlpaletten über Thalassa. In Bulwark kauft die Flotte sie auf. Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist. Was brauchst du?",
+  "sha256": "238387b21888662f2c7964db2b8728edf6037021e287b8bcbd5222cd9b410394",
+  "duration": 14.236735
+}

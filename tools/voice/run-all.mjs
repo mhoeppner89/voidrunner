@@ -1,0 +1,64 @@
+// Run once per UTC day. Downloaded clips and every completed QA decision survive restarts.
+import {join} from 'node:path';
+import {spawn} from 'node:child_process';
+import {author,output,root,lockJob,readJson,optionalJson,writeJson} from './common.mjs';
+import {Ledger} from './client.mjs';
+import {actorOf,eligible,germanRegisters,lockGermanCast,productionOrder,withVoiceServices} from './cast-references.mjs';
+
+const cast=await readJson(join(author,'casting.json')), {lines}=await readJson(join(author,'script.json'));
+const voices=productionOrder(cast), groups=Map.groupBy(lines,l=>actorOf(l));
+const release=await lockJob('phase3-runner');
+process.env.VOICE_BATCH??='phase3';
+const day=new Date().toISOString().slice(0,10);
+process.env.VOICE_RUN_DAY=day;
+const ledger=new Ledger();
+const startUsed=ledger.used(day);
+const batchUsed=()=>ledger.db.prepare('SELECT count(*) AS n FROM requests WHERE batch=?').get(ledger.batch).n;
+const full=()=>new Date().toISOString().slice(0,10)!==day || ledger.used(day)>=ledger.cap ||
+    (Number.isFinite(ledger.batchCap) && batchUsed()>=ledger.batchCap);
+async function child(name,args=[]){
+    const p=spawn(process.execPath,[join(root,'tools/voice',name+'.mjs'),...args],{stdio:'inherit'});
+    await new Promise((ok,fail)=>{p.once('error',fail);p.once('exit',(code,signal)=>code===0?ok():fail(Error(name+' exited '+(signal??code))));});
+}
+async function progress(){
+    const delivery=await optionalJson(join(output,'delivery.json'))??{}, counts={};
+    for(const speaker of voices){
+        const references={},cues=groups.get(speaker).filter(eligible);
+        for(const register of new Set(cues.map(l=>l.register))){
+            const base=await optionalJson(join(author,'refs',speaker+'-'+register+'.json'));
+            const de=await optionalJson(join(author,'refs',speaker+'-de-'+register+'.json'));
+            references[register]={anchorToPick:base?.similarityToPick??null,germanToAnchor:de?.similarity??null,germanToPick:de?.similarityToPick??null};
+        }
+        let done=0,held=0,attempts=0;
+        for(const l of cues){
+            const state=await optionalJson(join(output,'lines',l.speaker,'de',l.id+'.json'));
+            if(delivery[l.id])done++;
+            else if(state?.attempts?.length===3)held++;
+            attempts+=state?.attempts?.length??0;
+        }
+        counts[speaker]={done,held,pending:cues.length-done-held,attempts,references};
+    }
+    await writeJson(join(output,'progress.json'),{day,dailyCap:ledger.cap,requestsUsedToday:ledger.used(day),
+        phaseRequests:batchUsed(),voices:counts});
+}
+try{
+    try{
+        await withVoiceServices(async services=>{
+            for(const step of [lockGermanCast,germanRegisters]){
+                for(const v of voices){if(full())return; await step(v,cast[v],groups.get(v),services);}
+            }
+        });
+    }catch(error){if(!/request cap reached/i.test(error.message))throw error;console.log(error.message);}
+    await child('generate',['--phase3','--cached-only','--language','de']);
+    for(const speaker of voices){
+        if(full())break;
+        await child('generate',['--speaker',speaker,'--language','de']);
+    }
+}finally{
+    try{
+        await child('recheck',['--held',...voices]);
+        await child('package',['--phase3']);
+        await progress();
+        console.log('UTC requests',ledger.used(day),'of',ledger.cap,'including',ledger.used(day)-startUsed,'this run');
+    }finally{ledger.close();release();}
+}

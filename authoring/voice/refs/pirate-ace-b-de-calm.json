@@ -1,0 +1,32 @@
+{
+  "speaker": "pirate-ace-b",
+  "register": "calm",
+  "language": "de",
+  "inputHash": "07675d66c645001608ace1d40aedfb2bd2a9d1fedad88e61e549e227537bcc90",
+  "take": "urgent-take-3.mp3",
+  "similarity": 0.932,
+  "similarityToPick": 0.804,
+  "parts": [
+    {
+      "cue": "stock-false-distress.distressdata.trap.1.arrival",
+      "take": 2,
+      "similarity": 0.7211,
+      "transcript": "Na endlich. Ich dachte schon, ich muss das allein hinbekommen."
+    },
+    {
+      "cue": "stock-pirate-ace.careermemory.memory_lines.fled.0.system-8b4cb1d7a90f",
+      "take": 2,
+      "similarity": 0.7938,
+      "transcript": "Von Helios Verge habe ich es gerade noch heim geschafft."
+    },
+    {
+      "cue": "stock-pirate-ace.careermemory.memory_lines.fled.0.system-1fcd1d74f19c",
+      "take": 1,
+      "similarity": 0.7933,
+      "transcript": "Von Castrol Gap habe ich es gerade noch heim geschafft."
+    }
+  ],
+  "text": "Na endlich. Ich dachte schon, ich muss das allein hinbekommen. Von Helios Verge habe ich es gerade noch heim geschafft. Von Castrol Gap habe ich es gerade noch heim geschafft.",
+  "sha256": "ec30c91d6795d43444a496e99d8042045cb38da9bae5c84170ad981ac19771e6",
+  "duration": 9.822041
+}

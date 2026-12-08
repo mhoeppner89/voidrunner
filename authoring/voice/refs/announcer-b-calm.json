@@ -1,0 +1,12 @@
+{
+  "speaker": "announcer-b",
+  "register": "calm",
+  "language": "de",
+  "take": "take-4.mp3",
+  "inputHash": "db41276e1759c21cc75718974dc8287e8ee23674138278ff01feddf50f858e44",
+  "similarityToPick": 1,
+  "chosenCandidate": "take-4.mp3",
+  "text": "Transponder an beim Anflug. Ohne Identität, keine schnelle Kontrolle.",
+  "sha256": "deba861fb6b55052a7c3b24000f35384f37cad963fb0de114da5cc1ca321edbd",
+  "duration": 4.362438
+}

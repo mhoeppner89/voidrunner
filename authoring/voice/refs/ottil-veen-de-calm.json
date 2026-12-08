@@ -1,0 +1,32 @@
+{
+  "speaker": "ottil-veen",
+  "register": "calm",
+  "language": "de",
+  "inputHash": "75b5cf40ca082282371fac861a256e1d61e41b328bb75dee6b098f053a7a0348",
+  "take": "take-2.mp3",
+  "similarity": 0.9923,
+  "similarityToPick": 0.9923,
+  "parts": [
+    {
+      "cue": "ottil-veen.meridiancore.ottil-veen.lines.0",
+      "take": 1,
+      "similarity": 1,
+      "transcript": "Am Esch-Index sind zwei Speichertrommeln erhalten. Die mit dem hellen Streifen enthält die Abschrift der Musterrolle. In der dunkelgrauen liegen die alten Bergungsverzeichnisse."
+    },
+    {
+      "cue": "ottil-veen.ui.dialogueresponse.2",
+      "take": 1,
+      "similarity": 0.9273,
+      "transcript": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
+    },
+    {
+      "cue": "ottil-veen.ui.dialogueresponse.6",
+      "take": 2,
+      "similarity": 0.6632,
+      "transcript": "Was brauchst du?"
+    }
+  ],
+  "text": "Am Esch-Index sind zwei Speichertrommeln erhalten. Die mit dem hellen Streifen enthält die Abschrift der Musterrolle. In der dunkelgrauen liegen die alten Bergungsverzeichnisse. Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist. Was brauchst du?",
+  "sha256": "c3a28810e920724b389864c9b4aaa72471bdd41f942d41e1e3aa4571a5138c04",
+  "duration": 15.777959
+}

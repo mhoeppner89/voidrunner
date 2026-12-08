@@ -1,0 +1,12 @@
+{
+  "speaker": "ash-moth",
+  "register": "urgent",
+  "language": "de",
+  "take": "urgent-take-4.mp3",
+  "inputHash": "140fbc3400811f555a100e14eed470c25cc3867ea79abaaf2977ad5138a1bfcc",
+  "similarityToPick": 1,
+  "chosenCandidate": "urgent-take-4.mp3",
+  "text": "Nette Fracht, die nehme ich. Schalte den Antrieb aus und wirf das Erz ab. Dann kannst du gehen.",
+  "sha256": "c897ae9bcbf2fa44d76e47613f0b0a373007b4cfd96f03b9f5c85f5d13cdcf09",
+  "duration": 5.616313
+}

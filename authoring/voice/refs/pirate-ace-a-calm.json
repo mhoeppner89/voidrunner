@@ -1,0 +1,12 @@
+{
+  "speaker": "pirate-ace-a",
+  "register": "calm",
+  "language": "de",
+  "take": "urgent-take-4.mp3",
+  "inputHash": "383ed38cf7f962a97d1e371245c0be386b289850f74ae19615a0d80f353a4386",
+  "similarityToPick": 0.8941,
+  "chosenCandidate": "1-2.mp3",
+  "text": "Von Horizon Drift habe ich es gerade noch heim geschafft.",
+  "sha256": "101dad1014f941bc81d637b18d6595d1b7c4c7d2919899a1a3e58408141a4601",
+  "duration": 3.343625
+}

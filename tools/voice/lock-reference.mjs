@@ -6,9 +6,16 @@ import {createClient} from './client.mjs';
 import {qaWorker} from './qa.mjs';
 
 const {values, positionals:[speaker, choice]} = parseArgs({allowPositionals:true, options:{transcript:{type:'string'}}});
-const take = 'take-' + integer(choice, 'chosen calm take', 1, 100) + '.mp3';
 const actor = (await readJson(join(author,'casting.json')))[slug(speaker)];
-const lines = (await readJson(join(author,'script.json'))).lines.filter(l => l.speaker === speaker);
+if(!actor)throw Error('Unknown speaker '+speaker);
+const take=choice===undefined?actor.pick:/^[0-9]+$/.test(choice)?'take-'+integer(choice,'take',1,100)+'.mp3':choice;
+if(!/^(urgent-)?take-[1-9]\d*\.mp3$/.test(take))throw Error('Invalid casting pick');
+const lines = (await readJson(join(author,'script.json'))).lines.filter(l => (l.voice??l.speaker) === speaker);
+if(actor.language==='de'){
+    const {lockGermanCast,withVoiceServices}=await import('./cast-references.mjs');
+    await withVoiceServices(services=>lockGermanCast(speaker,actor,lines,services,{take,transcript:values.transcript}));
+    process.exit(0);
+}
 const base = join(output, 'auditions', speaker, take);
 const meta = await readJson(base + '.json');
 if (meta.sha256 && meta.sha256 !== digest(await readFile(base))) throw Error('Damaged chosen take');

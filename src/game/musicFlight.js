@@ -1,5 +1,5 @@
 import { clamp } from './random.js';
-import { hits, phrase, section } from './musicKit.js';
+import { hits, phrase, section, trainBeat, soloLine } from './musicKit.js';
 
 // Flight scores outside open space: near planets, in the belts, in the
 // graveyard, running dark and in combat. `regions` weights a piece by the
@@ -726,10 +726,67 @@ const burnPattern = {
     },
 };
 
+// Outlaw country at a gallop in E: a palm-muted twang riff on the low
+// strings over a fast train beat. Tier 1 brings the fiddle sawing chord
+// tones and a full kit; tier 2 hands the top to a screaming steel and a
+// harmonica.
+// Each bar: [riff root, chord tones for the fiddle]
+const RIDE_FORM = [[40, [64, 68, 71]], [40, [64, 68, 71]], [45, [64, 69, 73]], [40, [64, 68, 71]], [47, [66, 71, 75]], [45, [64, 69, 73]], [40, [64, 68, 71]], [40, [64, 68, 71]]];
+const RIDE_RIFF = [
+    [[0, 0, 0.5], [0.5, 0, 0.5], [1, 3, 0.5], [1.5, 0, 0.5], [2, 5, 0.5], [2.5, 0, 0.5], [3, 6, 0.5], [3.5, 7, 0.5]],
+    [[0, 0, 0.5], [0.5, 0, 0.5], [1, 3, 0.5], [1.5, 5, 0.5], [2, 7, 0.5], [2.5, 10, 0.5], [3, 7, 0.5], [3.5, 5, 0.5]],
+];
+const RIDE_STEEL = [
+    [[0, 83, 1.5, -2], [1.5, 81, 0.5], [2, 79, 1], [3, 76, 1]],
+    [[0, 79, 0.5], [0.5, 76, 0.5], [1, 74, 1, -1], [2, 76, 2]],
+    [[0, 81, 1.5, -2], [1.5, 79, 0.5], [2, 76, 1], [3, 73, 1]],
+    [[0, 76, 3, -2], [3, 74, 1]],
+];
+const RIDE_HARP = [
+    [[0, 78, 1, -1], [1, 75, 0.5], [1.5, 78, 0.5], [2, 81, 2, -2]],
+    [[0, 79, 1], [1, 76, 1], [2, 73, 1, -1], [3, 76, 1]],
+    [[0, 71, 0.5], [0.5, 74, 0.5], [1, 76, 2, -2], [3, 74, 1]],
+    [[0, 76, 0.5], [0.5, 79, 0.5], [1, 76, 0.5], [1.5, 74, 0.5], [2, 71, 2]],
+];
+const rideOut = {
+    id: 'combat-ride-out', context: 'combat', title: 'Ride Out', tempo: 156, echo: 0.25, trim: 1.35, resolve: [40, 47, 52, 56, 59],
+    note: 'Outlaw country chase in E: a palm-muted twang riff over a fast brushed train beat; the fiddle saws in at tier 1 with a full kit, steel and harmonica take the top at tier 2.',
+    setup(m, g) {
+        g.bass = m.synth(g, g.bus, { wave: m.waves.bass, detune: 4, q: 1.2, attack: 0.004, release: 0.04 });
+        g.fiddle = m.solo(g, { type: 'sawtooth', detune: 7, q: 1.1, attack: 0.012, release: 0.05, vibrato: 10, rate: 6.2 }, { pan: 0.35, wet: 0.3 });
+        g.steel = m.solo(g, { wave: m.waves.steel, detune: 4, q: 0.8, attack: 0.03, release: 0.12, vibrato: 12, rate: 5.6 }, { pan: -0.2, wet: 0.45, echo: 0.15 });
+        g.harp = m.solo(g, { wave: m.waves.reed, detune: 6, q: 1.2, attack: 0.015, release: 0.06, vibrato: 20, rate: 6 }, { pan: 0.2, wet: 0.35 });
+    },
+    bar(m, at, g) {
+        const beat = m.beat, tier = m.tier, level = 0.85 + 0.15 * m.intensity, index = m.bar % 8, [root, chord] = RIDE_FORM[index];
+        // Pumping eighths on the bass, octave on the offbeat at tier 1.
+        for (let step = 0; step < 8; step += 1)
+            g.bass.note(at + step * beat * 0.5, root - 12 + (tier >= 1 && step % 2 ? 12 : 0) + (step === 6 && index % 2 ? 7 : 0), beat * 0.4, (step % 2 ? 0.08 : 0.11) * level, 380 + tier * 90);
+        // The riff: palm-muted eighths, the downbeat let ring.
+        RIDE_RIFF[index % 2].forEach(([b, offset], step) => m.guitar(at + b * beat, root + offset, (step === 0 ? 0.09 : 0.07) * level,
+            step === 0 ? { tone: 'twang', ring: beat * 0.9, cutoff: 3400, pan: -0.3, echo: 0.15, wet: 0.2 } : { tone: 'twang', ring: beat * 0.2, cutoff: 1500, pan: -0.3, echo: 0, wet: 0 }));
+        if (index === 0 || index === 4) m.strum(at, [root, root + 7, root + 12, root + 16, root + 19], 0.05 * level, { tone: 'twang', cutoff: 3000, pan: 0.3, echo: 0.2, wet: 0.35 });
+        trainBeat(m, at, level, { eighths: tier === 0, kick: tier >= 1 ? 0.34 : 0.26, snare: tier >= 1 ? 0.14 : 0.08, accent: 0.17, ghost: tier >= 1 ? 0.05 : 0.04 });
+        if (tier >= 2) for (let step = 1; step < 8; step += 2) m.drum(at + step * beat * 0.5, 'm-hat', 0.045, { pan: 0.3, rate: m.range(0.97, 1.03) });
+        if (tier >= 1) {
+            // Fiddle sawing chord tones in eighths, shuffle-bowed accents on the offbeats.
+            const pattern = [0, 1, 2, 1, 0, 1, 2, 1];
+            pattern.forEach((voice, step) => g.fiddle.note(at + step * beat * 0.5, chord[voice], beat * 0.42, (step % 2 ? 0.026 : 0.02) * level, 2600));
+            if (index % 4 === 3) for (let i = 0; i < 4; i += 1) m.drum(at + 3 * beat + i * beat * 0.25, 'm-tom', (0.22 + i * 0.03) * level, { rate: [1.2, 1.1, 1, 0.9][i], pan: [-0.5, -0.2, 0.2, 0.5][i], wet: 0.3 });
+        }
+        if (tier >= 2) {
+            if (index < 4) soloLine(m, at, g.steel, RIDE_STEEL[index], 0.032 * level, 3200, { glide: 0.03 });
+            else soloLine(m, at, g.harp, RIDE_HARP[index - 4], 0.03 * level, 2600, { glide: 0.03 });
+        }
+        if (index === 7) m.drum(at + m.barSeconds - 1.6, 'm-rev-cym', 0.22, { wet: 0.4 });
+        if (index === 0 && m.bar > 0 && tier >= 1) m.drum(at, 'm-anvil', 0.12 * level, { wet: 0.45 });
+    },
+};
+
 export default [
     planetWind, tradeWinds, highAltitude, frostline,
     fieldSteel, foundry, redShoals, icefall,
     lament, requiem, debrisHymn,
     stealthHeart, heldBreath, shadowLine,
-    combatDrums, breakneck, broadside, cutthroat, drumLine, lowOrbit, ironGamelan, burnPattern,
+    combatDrums, breakneck, broadside, cutthroat, drumLine, lowOrbit, ironGamelan, burnPattern, rideOut,
 ];

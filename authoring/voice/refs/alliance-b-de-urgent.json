@@ -1,0 +1,32 @@
+{
+  "speaker": "alliance-b",
+  "register": "urgent",
+  "language": "de",
+  "inputHash": "828737880d0fdc6dfeabc629d32b92a07abc72eccdee0437c9a09f6b661d313d",
+  "take": "urgent-take-3.mp3",
+  "similarity": 0.9706,
+  "similarityToPick": 0.9706,
+  "parts": [
+    {
+      "cue": "stock-patrol-alliance.game.patrol_search_lines.firm.0",
+      "take": 2,
+      "similarity": 0.9038,
+      "transcript": "Kontakt wieder erfasst. Wir bleiben dran."
+    },
+    {
+      "cue": "stock-patrol-alliance.careermemory.memory_lines.backup.1",
+      "take": 1,
+      "similarity": 1,
+      "transcript": "Zwei Streifenschiffe auf deiner Sechs."
+    },
+    {
+      "cue": "stock-patrol-alliance.game.tactical_lines.flank.1",
+      "take": 2,
+      "similarity": 0.9273,
+      "transcript": "Zieh ihr Feuer auf dich! Ich greife von der Seite an!"
+    }
+  ],
+  "text": "Kontakt wieder erfasst. Wir bleiben dran. Zwei Streifenschiffe auf deiner Sechs. Zieh ihr Feuer auf dich! Ich greife von der Seite an!",
+  "sha256": "c9b6230e5dfb766c785130a0d45e23a92cf3fdb017a3e46216ac30cfdd3149d3",
+  "duration": 8.333061
+}

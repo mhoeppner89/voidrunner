@@ -1,0 +1,32 @@
+{
+  "speaker": "civil-b",
+  "register": "urgent",
+  "language": "de",
+  "inputHash": "7d23033819c58c62546d54e3df0f9700ea0a8393499c7319ef3413b255906f96",
+  "take": "take-3.mp3",
+  "similarity": 0.9457,
+  "similarityToPick": 0.9085,
+  "parts": [
+    {
+      "cue": "stock-distress.distressevents.choosedistress.escape.showpilotline.0",
+      "take": 1,
+      "similarity": 0.8811,
+      "transcript": "Kurs empfangen. Wir hängen an deiner Spur. Die Front läuft."
+    },
+    {
+      "cue": "stock-convoy.game.updateship.saypilotline.0",
+      "take": 2,
+      "similarity": 0.8665,
+      "transcript": "Brigitte unter schweren Beschuss. Geleitschutz deckt unsere Wände!"
+    },
+    {
+      "cue": "stock-distress.distressevents.choosedistress.help.playdistressline.0",
+      "take": 2,
+      "similarity": 0.8288,
+      "transcript": "Wir haben dich! Halte sie von uns fern!"
+    }
+  ],
+  "text": "Kurs empfangen. Wir hängen an deiner Spur. Die Front läuft. Brigitte unter schweren Beschuss. Geleitschutz deckt unsere Wände! Wir haben dich! Halte sie von uns fern!",
+  "sha256": "6a10dc4d371ce88bddcecf149bcbb035f054c649c79b560331e8da0421e9f1a4",
+  "duration": 10.710204
+}

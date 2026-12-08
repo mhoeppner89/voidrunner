@@ -1,0 +1,32 @@
+{
+  "speaker": "pirate-veteran-b",
+  "register": "urgent",
+  "language": "de",
+  "inputHash": "81c9a709bbfc3d8e04480ef7ba93226b49c602cef82b92de9f972f3820a6a874",
+  "take": "urgent-take-4.mp3",
+  "similarity": 0.9509,
+  "similarityToPick": 0.9509,
+  "parts": [
+    {
+      "cue": "stock-pirate-veteran.game.mug_scare_lines.1",
+      "take": 1,
+      "similarity": 1,
+      "transcript": "Dafür riskiere ich keinen Hüllenschaden. Abdrehen!"
+    },
+    {
+      "cue": "stock-pirate-veteran.game.tactical_lines.cover.2",
+      "take": 1,
+      "similarity": 0.8628,
+      "transcript": "Gib mir Deckung! Die Schilder halten nicht!"
+    },
+    {
+      "cue": "stock-pirate-veteran.game.tactical_lines.flank.0",
+      "take": 2,
+      "similarity": 0.8452,
+      "transcript": "Ich fliege außen rum. Lenk sie ab!"
+    }
+  ],
+  "text": "Dafür riskiere ich keinen Hüllenschaden. Abdrehen! Gib mir Deckung! Die Schilder halten nicht! Ich fliege außen rum. Lenk sie ab!",
+  "sha256": "197f89d77a8fb1afc721e2cdcb8c8a960ca4e18a38382e05ee03bc4cf7ffbb5b",
+  "duration": 7.915102
+}

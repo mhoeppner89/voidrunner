@@ -1,0 +1,32 @@
+{
+  "speaker": "sela-orr",
+  "register": "calm",
+  "language": "de",
+  "inputHash": "969da4b5b20e9977ceb7a51de681580af3b312c8227d3278b336a0306a3e668f",
+  "take": "take-4.mp3",
+  "similarity": 0.982,
+  "similarityToPick": 0.982,
+  "parts": [
+    {
+      "cue": "sela-orr.genericstationports.sela-orr.lines.0",
+      "take": 1,
+      "similarity": 1,
+      "transcript": "Die Glasgärten stehen Flugbesatzungen zwischen den Schichten offen. Der Markt zahlt gut für frische Vorräte."
+    },
+    {
+      "cue": "sela-orr.ui.dialogueresponse.2",
+      "take": 1,
+      "similarity": 0.9094,
+      "transcript": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
+    },
+    {
+      "cue": "sela-orr.ui.dialogueresponse.6",
+      "take": 1,
+      "similarity": 0.757,
+      "transcript": "Was brauchst du?"
+    }
+  ],
+  "text": "Die Glasgärten stehen Flugbesatzungen zwischen den Schichten offen. Der Markt zahlt gut für frische Vorräte. Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist. Was brauchst du?",
+  "sha256": "dbf885494fd38119675e6cbbae71bbb83073c523bb516721249196a16eab4273",
+  "duration": 12.747755
+}

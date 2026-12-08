@@ -1,0 +1,12 @@
+{
+  "speaker": "lis-aru",
+  "register": "calm",
+  "language": "de",
+  "take": "take-3.mp3",
+  "inputHash": "5c922097fb4cf7e5bd209e48a38bf60a895e0f982d3bc3a5406cb25971574ba9",
+  "similarityToPick": 1,
+  "chosenCandidate": "take-3.mp3",
+  "text": "Ein freigegebenes Shuttle hat kurz hinter der neutralen Markierung eine Notrufkapsel zurückgelassen. Sein Pilot ist Hilfseinsätze nach Watchfire geflogen. Auf dem Ersatzrekorder ist der Kurs noch gespeichert.",
+  "sha256": "e7dd718c8046b1a9c5cba7aea816c2bf3475b268c9c86ca6d865800fb22015d4",
+  "duration": 11.102
+}

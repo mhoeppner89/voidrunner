@@ -1,0 +1,32 @@
+{
+  "speaker": "sana-veyr",
+  "register": "calm",
+  "language": "de",
+  "inputHash": "87d182505f14ac70c4b674ed0e2f6fa891b4e3b5c4c2c3cd610d14587f7f5e9d",
+  "take": "take-1.mp3",
+  "similarity": 0.9908,
+  "similarityToPick": 0.9908,
+  "parts": [
+    {
+      "cue": "sana-veyr.heliosmarch.sana-veyr.lines.0",
+      "take": 1,
+      "similarity": 1,
+      "transcript": "Auch wenn ein Passagierschiff verspätet ist, müssen Halcyons Küchen alle versorgen. Protein und Luxusgüter verkaufen sich hier schnell."
+    },
+    {
+      "cue": "sana-veyr.ui.dialogueresponse.2",
+      "take": 1,
+      "similarity": 0.9351,
+      "transcript": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
+    },
+    {
+      "cue": "sana-veyr.ui.dialogueresponse.6",
+      "take": 1,
+      "similarity": 0.8152,
+      "transcript": "Was brauchst du?"
+    }
+  ],
+  "text": "Auch wenn ein Passagierschiff verspätet ist, müssen Halcyons Küchen alle versorgen. Protein und Luxusgüter verkaufen sich hier schnell. Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist. Was brauchst du?",
+  "sha256": "484e0843c9fb2157d029865040c3fcc3d00462cbeb8b5f78325fc1097386636f",
+  "duration": 14.236735
+}

@@ -1,5 +1,5 @@
 import {getLanguage} from './i18n.js';
-const aliases={'rin vek':'rin','rin-vek':'rin','mara vek':'mara','mara-vek':'mara'};
+const aliases={'ash moth':'ash-moth','kestrel nine':'civil-d','rin vek':'rin','rin-vek':'rin','mara vek':'mara','mara-vek':'mara'};
 export function speakerId(name) {
     const key=String(name??'').split(' · ')[0].trim().toLowerCase();
     return aliases[key]??key;
@@ -12,9 +12,22 @@ export async function voiceHash(text) {
 export function findCue(manifest,speaker,hash,id,text) {
     // LAN HTTP may lack SubtleCrypto. The packaged text is the exact hash
     // input, so it can also be compared directly on those origins.
-    const match=c=>c?.speaker===speaker&&(hash ? c.hash===hash : typeof text==='string' && c.text===text);
-    if(id)return match(manifest[id])?manifest[id]:undefined;
-    return Object.values(manifest).find(match);
+    const match=(key,c)=>c && (speaker.startsWith('stock-')?key.startsWith(speaker+'.'):c.speaker===speaker)
+        && (hash ? c.hash===hash : typeof text==='string' && c.text===text);
+    if(id)return match(id,manifest[id])?manifest[id]:undefined;
+    const entries=Object.entries(manifest);
+    const exact=entries.find(([key,c])=>match(key,c))?.[1];
+    if(exact || !text || !/^(?:stock-(?:false-)?distress$|civil-|pirate-)/.test(speaker))return exact;
+    // The encounter card can put a caller's quoted speech beside silent
+    // narration. Compare complete displayed quotes or paragraphs verbatim.
+    for(const paragraph of text.split('\n\n')){
+        const quote=paragraph.match(/^[^„“]*„([^“]+)“$/u);
+        const wording=quote?.[1]??paragraph;
+        if(wording===text)continue;
+        const segment=entries.find(([key,c])=>/^stock-(?:false-)?distress\./.test(key) &&
+            (key.startsWith(speaker+'.') || c.speaker===speaker) && c.text===wording);
+        if(segment)return segment[1];
+    }
 }
 const stepCues={
     'return-mining':['applytutorialtransition.showpilotline.0'],
@@ -29,7 +42,14 @@ const stepCues={
 };
 export class VoiceChannel {
     constructor(audio){this.audio=audio;this.buffers=new Map();this.loading=new Map();this.queue=new Set();}
-    manifest(){return this.index??=import('./voiceManifest.js').then(m=>m.voiceManifest).catch(()=>{this.index=null;return {};});}
+    manifest(){return this.index??=import('./voiceManifest.js').then(({voiceManifest})=>{
+        this.barkTexts=new Map();
+        for(const [id,cue] of Object.entries(voiceManifest))if(id.startsWith('stock-')){
+            if(!this.barkTexts.has(cue.speaker))this.barkTexts.set(cue.speaker,new Set());
+            this.barkTexts.get(cue.speaker).add(cue.text);
+        }
+        return voiceManifest;
+    }).catch(()=>{this.index=null;return {};});}
     available(){return !this.closed&&getLanguage()==='de'&&this.audio.voiceVolume>0&&!!this.audio.context;}
     async buffer(cue) {
         const key=cue.file,cache=this.buffers;
@@ -69,7 +89,14 @@ export class VoiceChannel {
             (id.includes('.adventuredialogues.')?scene&&id.includes('.adventuredialogues.'+scene+'.'):!scene)));
     }
     step(step){const terms=stepCues[step];if(terms)void this.warm(id=>terms.some(t=>id.includes('.'+t)));}
-    pilot(speaker){if(speaker)void this.warm((id,c)=>c.speaker===speaker&&c.context==='radio'&&!id.includes('.adventuredialogues.')&&!id.includes('.tutorialruntime.'));}
+    pilot(speaker){
+        if(!speaker)return;
+        // A veteran has hundreds of ship- and system-name variants. Warm two
+        // ordinary barks at spawn and fetch specific variants when they occur.
+        let count=0;
+        void this.warm((id,c)=>c.speaker===speaker&&c.context==='radio'&&!id.includes('.adventuredialogues.')&&
+            !id.includes('.tutorialruntime.')&&!/\.(?:ship|system)-[a-f0-9]{12}/.test(id)&&count++<2);
+    }
     stop(ticket=this.current){
         if(!ticket||this.current!==ticket)return;
         this.current=null;

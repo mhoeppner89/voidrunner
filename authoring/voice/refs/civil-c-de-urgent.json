@@ -1,0 +1,32 @@
+{
+  "speaker": "civil-c",
+  "register": "urgent",
+  "language": "de",
+  "inputHash": "aa5d2a81595bf3ba90296a583be661751cd2e301a95e67308a47d38ac1b9ac0d",
+  "take": "take-4.mp3",
+  "similarity": 0.9682,
+  "similarityToPick": 0.8609,
+  "parts": [
+    {
+      "cue": "stock-claimant.game.claim_dispute_lines.1",
+      "take": 2,
+      "similarity": 0.8213,
+      "transcript": "Für diesen Asteroiden sind Abbaurechte eingetragen und die Papiere habe ich."
+    },
+    {
+      "cue": "stock-distress.distressevents.updatedistressescort.playdistressline.6",
+      "take": 1,
+      "similarity": 0.7911,
+      "transcript": "Wir sind an Metall geschrammt. Halt die Linie!"
+    },
+    {
+      "cue": "stock-claimant.game.claim_dispute_lines.3",
+      "take": 1,
+      "similarity": 0.8442,
+      "transcript": "Das ist mein Erz, dass du absaugst. Hau ab oder wir schießen dich ab!"
+    }
+  ],
+  "text": "Für diesen Asteroiden sind Abbaurechte eingetragen und die Papiere habe ich. Wir sind an Metall geschrammt. Halt die Linie! Das ist mein Erz, dass du absaugst. Hau ab oder wir schießen dich ab!",
+  "sha256": "ca9ec64b2b784cef8c7733c318a7b06fd03a6b93fa308bd6e1b98a61315d1c9a",
+  "duration": 12.355918
+}

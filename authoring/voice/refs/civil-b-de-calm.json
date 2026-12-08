@@ -1,0 +1,32 @@
+{
+  "speaker": "civil-b",
+  "register": "calm",
+  "language": "de",
+  "inputHash": "39c0c25bd96b2d899ae0dff67ef86db97346037042227d432dcfd4d63ad0f84c",
+  "take": "take-3.mp3",
+  "similarity": 0.9504,
+  "similarityToPick": 0.9504,
+  "parts": [
+    {
+      "cue": "stock-distress.distressdata.dialogue.jettison.scene-tail",
+      "take": 2,
+      "similarity": 0.8727,
+      "transcript": "Wir wissen, was da drin ist. Bring sie trotzdem zurück."
+    },
+    {
+      "cue": "stock-distress.distressdata.dispute.0.endings.settled.farewell",
+      "take": 2,
+      "similarity": 0.9133,
+      "transcript": "Ein fairer Schnitt. Gernet flucht noch, aber beide fliegen heim."
+    },
+    {
+      "cue": "stock-distress.distressdata.power.1.endings.supplied.farewell",
+      "take": 2,
+      "similarity": 0.9157,
+      "transcript": "900. Wie versprochen. Jetzt schaffe ich es zurück nach Rogue."
+    }
+  ],
+  "text": "Wir wissen, was da drin ist. Bring sie trotzdem zurück. Ein fairer Schnitt. Gernet flucht noch, aber beide fliegen heim. 900. Wie versprochen. Jetzt schaffe ich es zurück nach Rogue.",
+  "sha256": "e65aa035bba7034b4c626ec42f270532e05cb71c2db0e5ef00c5ca6bd00abceb",
+  "duration": 11.62449
+}

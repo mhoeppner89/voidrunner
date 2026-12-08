@@ -1,0 +1,12 @@
+{
+  "speaker": "wing-b",
+  "register": "urgent",
+  "language": "de",
+  "take": "urgent-take-2.mp3",
+  "inputHash": "6afce5d7c7f95e1ec8bbaff1fcf421635be699ed3845eff44eb41ffd95f2bf72",
+  "similarityToPick": 1,
+  "chosenCandidate": "urgent-take-2.mp3",
+  "text": "Gib mir Deckung! Die Schelde halten nicht!",
+  "sha256": "2567328a18a87c2fb243a891bd49065b13e666be217ba12811de7cbdef7641a1",
+  "duration": 2.690563
+}

@@ -1,0 +1,32 @@
+{
+  "speaker": "ari-tovin",
+  "register": "calm",
+  "language": "de",
+  "inputHash": "461a8e7fae8b07ddb258b11456d0237c913551800589fa45d612aa013d9a387b",
+  "take": "take-2.mp3",
+  "similarity": 0.9746,
+  "similarityToPick": 0.9746,
+  "parts": [
+    {
+      "cue": "ari-tovin.acheronreach.ari-tovin.lines.0",
+      "take": 2,
+      "similarity": 0.946,
+      "transcript": "Die Passagiere gehen auf dem alten Flugdeck von Bord. Ersatzteile und Proviant holen die Leute aus den Wohnmodulen an der Frachtschleuse ab. Würdend ist unser nächster Lebensmittellieferant."
+    },
+    {
+      "cue": "ari-tovin.passagediscovery.rumourlines.ember-drift--hushstep.1",
+      "take": 1,
+      "similarity": 1,
+      "transcript": "Die Leute von Deadwater flogen ohne Lichtheim. Ihre Markierung liegt da, wo Enker den Schatten wirft."
+    },
+    {
+      "cue": "ari-tovin.ui.dialogueresponse.2",
+      "take": 1,
+      "similarity": 0.917,
+      "transcript": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
+    }
+  ],
+  "text": "Die Passagiere gehen auf dem alten Flugdeck von Bord. Ersatzteile und Proviant holen die Leute aus den Wohnmodulen an der Frachtschleuse ab. Würdend ist unser nächster Lebensmittellieferant. Die Leute von Deadwater flogen ohne Lichtheim. Ihre Markierung liegt da, wo Enker den Schatten wirft. Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
+  "sha256": "7d286d1745b34505c8f988b9b831b7cbecb3af8227f6a2f5be0e9cd90190a6cb",
+  "duration": 23.379592
+}

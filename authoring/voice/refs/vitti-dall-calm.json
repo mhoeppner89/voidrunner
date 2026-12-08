@@ -1,0 +1,12 @@
+{
+  "speaker": "vitti-dall",
+  "register": "calm",
+  "language": "de",
+  "take": "take-2.mp3",
+  "inputHash": "eb7e7b382919e706e894a0d59bb8d01ad31e8c852f7edf685ae38f90b09fcf2e",
+  "similarityToPick": 1,
+  "chosenCandidate": "take-2.mp3",
+  "text": "Flieg in den tiefen Einschnitt, dann siehst du beide Wagen. Wir verkaufen das Erz direkt am oberen Deck. Die Schmelzöfen von Ember Quarry nehmen ganze Ladungen Roherts ab.",
+  "sha256": "0bf8c32b2e61b6f94c48c3e663a010af80bfff7ad255520ab9680ee97aec3cc4",
+  "duration": 11.52
+}

@@ -1,0 +1,32 @@
+{
+  "speaker": "wing-b",
+  "register": "urgent",
+  "language": "de",
+  "inputHash": "f7c443cfcab5bdedea112a0dc25ad966c1ab9b583fdc244adec9b1517526a054",
+  "take": "urgent-take-2.mp3",
+  "similarity": 0.9528,
+  "similarityToPick": 0.9528,
+  "parts": [
+    {
+      "cue": "stock-wing.game.tactical_lines.cover.2",
+      "take": 1,
+      "similarity": 1,
+      "transcript": "Gib mir Deckung! Die Schelde halten nicht!"
+    },
+    {
+      "cue": "stock-wing.game.tactical_lines.flank.0",
+      "take": 1,
+      "similarity": 0.8693,
+      "transcript": "Ich fliege außen rum. Lenk sie ab!"
+    },
+    {
+      "cue": "stock-wing.game.tactical_lines.flank.2",
+      "take": 1,
+      "similarity": 0.8455,
+      "transcript": "Bleib dran! Ich komme von der Seite!"
+    }
+  ],
+  "text": "Gib mir Deckung! Die Schelde halten nicht! Ich fliege außen rum. Lenk sie ab! Bleib dran! Ich komme von der Seite!",
+  "sha256": "b98165eae1ec34ca804b17f4ab73e4384119f5e0b9c8318f72be03d969d13f70",
+  "duration": 7.418776
+}
