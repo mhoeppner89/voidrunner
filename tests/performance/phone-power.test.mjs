@@ -75,6 +75,21 @@ test('iPhone and desktop-mode iPad use the bounded render profile without changi
     android.lastQualityScale = 1;
     assert.equal(android.bloomEnabled(), true, 'Android keeps the high-fidelity bloom path');
 });
+test('iPhone High builds the full flight sky and warp field on its bounded scene tier', () => {
+    const r = new SpaceRenderer(null, 41, [], [], [], 'high', 'helios-verge', new Map(), [], true);
+    r.qualityMode = 'high';
+    r.isIOS = true;
+    r.sceneQuality = sceneQualityForDevice({qualityMode: r.qualityMode, isIOS: r.isIOS});
+    for (const id of ['shardbelt', 'mourning-line']) r.instanceRoots.set(id, new THREE.Group());
+    r.nebulaTexture = r.createHyperdriveStreakTexture = r.createHyperdriveFlareTexture = () => new THREE.Texture();
+    r.createFlightSky(41);
+    r.createHyperdriveFx();
+    assert.equal(r.nebulaMaterials.length, 5);
+    assert.deepEqual(r.skyRoot.children.filter(o => o.isPoints).map(o => o.geometry.attributes.position.count), [1450, 70]);
+    for (const field of r.instanceRoots.values()) assert.equal(field.children[0].geometry.attributes.position.count, 920);
+    assert.equal(r.hyperdriveStreaks.count, 88);
+    assert.equal(r.hyperdriveRings.count, 7);
+});
 test('iOS uses the bounded pixel resolve without bloom when the ring volume is inactive',()=>{
     const r=Object.create(SpaceRenderer.prototype);
     r.contextLost=false;r.isIOS=true;r.qualityMode='high';r.scene=new THREE.Scene();

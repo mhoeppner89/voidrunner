@@ -8,6 +8,7 @@ import {createPixelResolveMaterial,bindPixelResolve} from './pixelResolve.js';
 import {FrameBudget} from './frameBudget.js';
 import {PlanetTransit} from './planetTransit.js';
 import {StationTransit} from './stationTransit.js';
+import {blurCanvas} from './canvasBlur.js';
 import {ConcourseReflection} from './concourseReflection.js';
 import {ConcourseDeck,concourseGroundFade} from './concourseDeck.js';
 import {CONCOURSE_LAYOUTS} from './concourseLayouts.js';
@@ -191,11 +192,13 @@ export class ConcourseShip {
   if(this.transit){this.pendingBackdrop=image;return;}
   const key=this.location+':'+(image.currentSrc||image.src);if(this.backdropKey===key)return;
   const c=document.createElement('canvas');c.width=128;c.height=64;const ctx=c.getContext('2d');
-  ctx.drawImage(this.environmentCanvas,0,0,128,64);ctx.globalAlpha=.78;ctx.filter='blur(2px)';
-  // Reflect the actual walls/sky above and the actual deck below. Mirror the
-  // rear hemisphere to avoid an artificial panorama seam on curved metal.
-  ctx.drawImage(image,0,0,image.naturalWidth,image.naturalHeight,0,0,64,64);
-  ctx.save();ctx.translate(128,0);ctx.scale(-1,1);ctx.drawImage(image,0,0,image.naturalWidth,image.naturalHeight,0,0,64,64);ctx.restore();
+  ctx.drawImage(this.environmentCanvas,0,0,128,64);ctx.globalAlpha=.78;
+  // Keep the blur's spill across the join when the rear hemisphere mirrors
+  // the front. Only the backdrop is softened over the port's lighting.
+  const half=document.createElement('canvas');half.width=70;half.height=64;
+  const walls=half.getContext('2d');walls.drawImage(image,0,0,64,64);blurCanvas(walls,2);
+  ctx.drawImage(half,0,0);
+  ctx.save();ctx.translate(128,0);ctx.scale(-1,1);ctx.drawImage(half,0,0);ctx.restore();
   this.backdropKey=key;this.replaceEnvironment(c);
   // The phone compositor already has the full painted plate at the correct
   // crop. Only the transparent hull and its deck lighting need WebGL pixels.

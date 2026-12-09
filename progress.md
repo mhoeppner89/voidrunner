@@ -2568,3 +2568,7 @@ German voice acting · Phase 3
 
 - The German production runner reads the casting picks, saves both registers and resumes against the shared UTC request ledger. Per-voice counts and reference scores are in output/voice/progress.json and output/voice/report.md.
 - Stock flight comms use the spawned pilot's voice. Each German bark pool prefers its packaged readings, including jurisdiction patrol hails. The German browser suite covers a station greeting, a pirate bark and a patrol inspection.
+
+Open-space sky parity
+- High uses the same five seeded nebulae, stars, field dust and warp effects on iPhone, Android and desktop. The 256² masks, Azure fallback height map and dock environment use a baked separable blur.
+- The Milky Way's latitude ends taper over 16 source pixels. The original WebP is in authoring/sky. Matched Chromium and WebKit renders, texture measurements and the contact sheet are in the main checkout's output/sky-parity/.

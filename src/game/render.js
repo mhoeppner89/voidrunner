@@ -7,6 +7,7 @@ import {systemStarProfile,companionSunPosition,SPACE_EXPOSURE,applySpaceLighting
 import {stabilizeMaterialNormals} from './materialNormals.js';
 import {createFlightRenderer, createFlightEffectMaterial} from './flightDepth.js';
 import {createPixelResolveMaterial,createPixelSceneTarget,pixelTargetSamples,bindPixelResolve,FINITE_COLOUR_GLSL} from './pixelResolve.js';
+import {blurCanvas} from './canvasBlur.js';
 import {pixelRenderSize} from './retroDisplay.js';
 import {createAsteroidTerrain, activateAsteroidTerrain, SHARDBELT_VISIBILITY_RANGE} from './asteroidTerrain.js';
 import {createAsteroidFragmentMaterials, ASTEROID_FINISH_PALETTES,configureAsteroidShadows} from './asteroidMaterials.js';
@@ -478,8 +479,6 @@ export class SpaceRenderer {
         this.regionalFields = regionalFields;
         this.qualityMode = quality;
         this.isIOS = isAppleTouchDevice();
-        // Keep the save setting at high for desktop and Android, but avoid
-        // constructing the densest sky/dust/warp variant on iPhone/iPad.
         this.sceneQuality = sceneQualityForDevice({ qualityMode: quality, isIOS: this.isIOS });
         if (this.isIOS)
             this.lastQualityScale = IOS_INITIAL_SCALE;
@@ -546,9 +545,7 @@ export class SpaceRenderer {
         this.createLighting();
         this.createEnvironmentMap();
         this.createGalacticBand();
-        this.createStarfield(seed, this.sceneQuality);
-        this.createNebulae(seed, this.sceneQuality);
-        this.createFieldDust(seed, this.sceneQuality);
+        this.createFlightSky(seed);
         yield;
         yield* this.createLocations();
         this.createLandingGuide();
@@ -561,7 +558,7 @@ export class SpaceRenderer {
         this.createGraveyard();
         this.createWreckNodes();
         yield;
-        this.createHyperdriveFx(this.sceneQuality);
+        this.createHyperdriveFx();
         yield;
         this.createCockpit();
         skipHiddenWorldMatrices(this.hyperdriveFxRoot);
@@ -772,7 +769,8 @@ export class SpaceRenderer {
         // The artwork carries real per-pixel alpha: its luminous clouds and
         // dust remain, while the former opaque black sky is absent. Normal
         // blending now moves directly from galaxy into the system clear color
-        // without a dark trough or an additive grey wash.
+        // without a dark trough or an additive grey wash. The outer 16 rows
+        // taper to zero with smoothstep; authoring/sky retains the original.
         const texture = new THREE.TextureLoader().load('./art/sky/milky-way-wide-alpha-v3.webp');
         texture.name = 'milky-way-wide-alpha-v3';
         texture.colorSpace = THREE.SRGBColorSpace;
@@ -819,6 +817,13 @@ export class SpaceRenderer {
         band.userData.backgroundDepthTest = true;
         band.frustumCulled = false;
         this.skyRoot.add(band);
+    }
+    createFlightSky(seed) {
+        // Sky density follows the pilot's setting on every device. Local
+        // geometry keeps its separate, device-specific detail budget.
+        this.createStarfield(seed, this.qualityMode);
+        this.createNebulae(seed, this.qualityMode);
+        this.createFieldDust(seed, this.qualityMode);
     }
     createStarfield(seed, quality) {
         const rng = seededRandom(`${seed}:stars`);
@@ -950,7 +955,7 @@ export class SpaceRenderer {
         // full-canvas, then a Gaussian-blurred polygon mask is applied as its alpha.
         // The mask's blur rounds the corners and fades every edge to transparency,
         // so the silhouette reads as a polygon — not an ellipse or a hard-edged sprite.
-        const SIZE = 512;
+        const SIZE = 256;
         const source = document.createElement('canvas');
         source.width = SIZE;
         source.height = SIZE;
@@ -970,7 +975,7 @@ export class SpaceRenderer {
         // 5–7 vertices with a wide radius spread: clearly an irregular polygon.
         const vertices = [];
         const pointCount = 5 + Math.floor(rng() * 2);
-        const baseRadius = 118 + rng() * 40;
+        const baseRadius = (118 + rng() * 40) * (SIZE / 512);
         for (let i = 0; i < pointCount; i += 1) {
             const angle = (i / pointCount) * Math.PI * 2 + (rng() - 0.5) * 0.35;
             const radius = baseRadius * (0.62 + rng() * 0.55);
@@ -1030,17 +1035,9 @@ export class SpaceRenderer {
         trace(mctx);
         mctx.fillStyle = '#fff';
         mctx.fill();
-        const blurredMask = document.createElement('canvas');
-        blurredMask.width = SIZE;
-        blurredMask.height = SIZE;
-        const bctx = blurredMask.getContext('2d');
-        bctx.imageSmoothingEnabled = true;
-        bctx.imageSmoothingQuality = 'high';
-        bctx.filter = 'blur(30px)';
-        bctx.drawImage(mask, 0, 0);
-        bctx.filter = 'none';
+        blurCanvas(mctx, 30 * (SIZE / 512), true);
         sctx.globalCompositeOperation = 'destination-in';
-        sctx.drawImage(blurredMask, 0, 0);
+        sctx.drawImage(mask, 0, 0);
         sctx.globalCompositeOperation = 'source-over';
         const texture = new THREE.CanvasTexture(source);
         texture.colorSpace = THREE.SRGBColorSpace;
@@ -2131,8 +2128,8 @@ export class SpaceRenderer {
             bumpCanvas.width = 128;
             bumpCanvas.height = 128;
             const bumpContext = bumpCanvas.getContext('2d');
-            bumpContext.filter = 'blur(4px)';
             bumpContext.drawImage(surfaceTexture.image, 0, 0, 128, 128);
+            blurCanvas(bumpContext, 4);
             bumpMap = new THREE.CanvasTexture(bumpCanvas);
             bumpMap.wrapS = THREE.RepeatWrapping;
             bumpMap.wrapT = THREE.RepeatWrapping;
@@ -3106,7 +3103,7 @@ export class SpaceRenderer {
         texture.generateMipmaps = false;
         return texture;
     }
-    createHyperdriveFx(quality = this.sceneQuality ?? this.qualityMode) {
+    createHyperdriveFx(quality = this.qualityMode) {
         const streakCount = quality === 'low' ? 44 : quality === 'high' ? 88 : 68;
         const ringCount = quality === 'low' ? 5 : 7;
         const rng = seededRandom('hyperdrive-world-fx');
