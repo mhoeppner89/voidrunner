@@ -285,8 +285,8 @@ test('auto promotes sustained headroom and falls back under load with a cooldown
     };
     run(14, 60, 13);
     assert.equal(budget.target('auto', true), 30, 'busy submitted frames prevent promotion');
-    run(14, 60, 5);
-    assert.equal(budget.target('auto', true), 60);
+    run(14, 60, 10.5);
+    assert.equal(budget.target('auto', true), 60, 'phone shadow refreshes with measured headroom can promote');
     assert.equal(budget.target('battery', true), 30);
     run(2, 35, 5);
     run(4, 60, 5);

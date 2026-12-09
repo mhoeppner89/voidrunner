@@ -52,7 +52,10 @@ export class FrameBudget {
         if (rendered) {
             this.draws++;
             const budgetMs = touch ? 1000 / 60 : 1000 / (this.fastRate || 120);
-            if (workMs > budgetMs * (this.fastRate ? 0.9 : 0.55)) this.expensive++;
+            // The phone's 30 fps draw includes two simulation ticks. Leave a
+            // quarter of a 60 Hz frame free before trying the faster cadence.
+            const workLimit = this.fastRate ? .9 : touch ? .75 : .55;
+            if (workMs > budgetMs * workLimit) this.expensive++;
         }
         const elapsed = now - this.sampleAt;
         if (elapsed < 2000) return;
