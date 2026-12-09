@@ -4,11 +4,17 @@ import * as THREE from 'three';
 // Keep concave hangar mouths and gaps; a station-wide box/sphere fills them in.
 function* stationColliderBuild(model, origin) {
     model.updateMatrixWorld(true);
-    const triangles = [];
+    let vertexCount = 0;
     const point = new THREE.Vector3();
     const instanceMatrix = new THREE.Matrix4();
     const meshes = [];
     model.traverse(mesh => { if (mesh.isMesh && mesh.visible) meshes.push(mesh); });
+    for (const mesh of meshes) {
+        const g = mesh.geometry;
+        if (g?.attributes.position) vertexCount += 9 * Math.floor((g.index?.count ?? g.attributes.position.count) / 3) * (mesh.isInstancedMesh ? mesh.count : 1);
+    }
+    const vertices = new Float64Array(vertexCount);
+    let next = 0;
     for (const mesh of meshes) {
         const positions = mesh.geometry?.attributes.position;
         if (!positions) continue;
@@ -23,15 +29,16 @@ function* stationColliderBuild(model, origin) {
             for (let i = 0; i + 2 < count; i += 3) {
                 for (let j = 0; j < 3; j++) {
                     point.fromBufferAttribute(positions, indices ? indices.getX(i + j) : i + j).applyMatrix4(transform);
-                    triangles.push(point.x, point.y, point.z);
+                    vertices[next++] = point.x; vertices[next++] = point.y; vertices[next++] = point.z;
                 }
                 if (i % 3072 === 3069) yield;
             }
             if (mesh.isInstancedMesh) yield;
         }
     }
-    const vertices = new Float64Array(triangles);
-    const order = Array.from({length:vertices.length / 9}, (_,i) => i);
+    const order = new Uint32Array(vertices.length / 9);
+    for (let i=0; i<order.length; i++) order[i]=i;
+    const scratch = new Uint32Array(order.length);
     const nodes = [];
     function* branch(first, last) {
         const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
@@ -48,16 +55,31 @@ function* stationColliderBuild(model, origin) {
             const span = max.map((v,i) => v - min[i]);
             const axis = span.indexOf(Math.max(...span));
             const centroid = i => vertices[i*9+axis] + vertices[i*9+3+axis] + vertices[i*9+6+axis];
-            const sorted = order.slice(first,last).sort((a,b) => centroid(a)-centroid(b));
-            yield;
-            for (let i=0;i<sorted.length;i++) order[first+i]=sorted[i];
+            // Native sort on a whole station can outlast the frame budget.
+            // Sort short runs, then stably merge them in the same centroid order.
+            const run = 256;
+            for (let i=first; i<last; i+=run) {
+                order.subarray(i,Math.min(last,i+run)).sort((a,b)=>centroid(a)-centroid(b));
+                if (last-first>run) yield;
+            }
+            for (let width=run; width<last-first; width*=2) {
+                for (let i=first; i<last; i+=width*2) {
+                    const mid=Math.min(i+width,last), end=Math.min(mid+width,last);
+                    let a=i, b=mid;
+                    for (let j=i; j<end; j++) {
+                        scratch[j] = a<mid && (b===end || centroid(order[a])<=centroid(order[b])) ? order[a++] : order[b++];
+                        if ((j-i)%1024===1023) yield;
+                    }
+                    order.set(scratch.subarray(i,end),i);
+                }
+            }
             const middle = (first + last) >> 1;
             node.left = yield* branch(first,middle); node.right = yield* branch(middle,last);
         }
         return index;
     }
     if (order.length) yield* branch(0,order.length);
-    return {origin:[...origin],vertices,order:new Uint32Array(order),nodes,stack:new Uint32Array(nodes.length)};
+    return {origin:[...origin],vertices,order,nodes,stack:new Uint32Array(nodes.length)};
 }
 
 // Tests/tools can build immediately. Flight streaming uses the identical

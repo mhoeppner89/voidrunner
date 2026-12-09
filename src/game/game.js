@@ -2,14 +2,15 @@ import { VoiceChannel } from './voiceChannel.js';
 import { voiceFor, voicedIndex } from './shipVoices.js';
 import { FieldCollision, segmentSphereHit } from './fieldCollision.js';
 import { SIGNAL_RANGE, sitesBySystem, sitesByRoute, passageOpen, unresolvedSignal, signalDetails, signalScanDistance } from './passageDiscovery.js';
-import {finishStartupWork, runStartupWork} from './startupWork.js';
+import {waitForRenderWork} from './renderWork.js';
+import {finishStartupWork, runStartupWork, yieldStartup} from './startupWork.js';
 import { normalizeControllerBindings } from './controllerBindings.js';
 import { Haptics } from './haptics.js';
 import { connectedGamepad } from './gamepad.js';
 import {ExplorationMethods} from './exploration.js';
 import {DistressMethods} from './distressEvents.js';
 import {DISTRESS_ANSWER_RANGE, distressLabel, distressSetup, distressText} from './distressData.js';
-import {warmAsteroidTerrain} from './asteroidTerrain.js';
+import {warmAsteroidTerrain, approachingAsteroidTerrain, SHARDBELT_COLLISION_WARMUP} from './asteroidTerrain.js';
 import { SHARDBELT_LAYOUT_VERSION } from './asteroidFieldLayout.js';
 import {RACE_HULLS,raceHull,takeRaceHull,returnRaceHull,integrateRaceTurn,integrateRaceVelocity} from './raceHulls.js';
 import {createRaceContacts,raceBody,resolveRaceContacts} from './raceContact.js';
@@ -1391,7 +1392,9 @@ export class GameSession extends FieldCollision {
         if (this.renderer)
             return this.renderer;
         const initialVariant = playerShipVariant(this.save.player.shipId);
-        const renderer = new SpaceRenderer(this.ui.viewport, this.save.world.seed, this.asteroids, this.graveyard, this.wreckNodes, this.save.settings.quality, this.save.player.systemId, this.regionalFields, [initialVariant], true);
+        const pirateVariant = shipVariantForRole('pirate');
+        const renderer = new SpaceRenderer(this.ui.viewport, this.save.world.seed, this.asteroids, this.graveyard, this.wreckNodes, this.save.settings.quality, this.save.player.systemId, this.regionalFields, [initialVariant, pirateVariant], true);
+        renderer.firstCombatVariant = pirateVariant;
         yield* renderer.scenePreparation;
         delete renderer.scenePreparation;
         this.renderer = renderer;
@@ -1424,7 +1427,17 @@ export class GameSession extends FieldCollision {
     async prepareFlightScene() {
         if (!this.renderer)
             return;
-        await prepareFlightColliders([playerShipVariant(this.save.player.shipId), ...this.ships.map(npcFlightVariant)]);
+        const departures=this.departureTrafficHulls?.(LOCATIONS[this.save.player.dockedAt])??[];
+        this.renderer.preloadGlbShips?.(departures.map(npcFlightVariant),{encounter:true});
+        await prepareFlightColliders([...departures.map(npcFlightVariant),playerShipVariant(this.save.player.shipId), preferredNpcHull('pirates','pirate'), ...this.ships.map(npcFlightVariant)]);
+        if (this.renderer.firstCombatVariant) {
+            const variant=this.renderer.firstCombatVariant, preparation={};
+            queueCapitalSections(preparation,{},variant,npcShipScaleForVariant(variant));
+            function* prepareBreakup(){
+                while(preparation.sectionJobs?.length){advanceCapitalSections(preparation);yield;}
+            }
+            await runStartupWork(prepareBreakup());
+        }
         // Populate the visible scene before compiling so the warm-up includes
         // the actual traffic variants and the current local environment.
         // Hull streaming measures distance from the camera, including before
@@ -1433,14 +1446,19 @@ export class GameSession extends FieldCollision {
         this.renderer.targetId = this.ships.find(ship => ship.id === this.save.player.currentTargetId)?.id;
         this.renderer.combatHullPriority = Boolean(this.arena || this.audio?.currentContext === 'combat');
         this.renderer.hullCameraSpeed = Math.hypot(...(this.save.player.velocity ?? []));
+        const dock=this.save.player.dockedAt;
+        if (dock && LOCATIONS[dock]?.kind==='station') this.renderer.ensureStationModels?.(this.save.player.systemId,dock);
+        this.renderer.departureHulls=departures;
         this.renderer.syncShips(this.ships);
         this.renderer.syncProjectiles(this.projectiles, this.projStore);
         this.renderer.syncPickups(this.pickups, this.pickupStore);
         // On a timeout or a backgrounded tab the first visible frame performs
         // the fallback. A forced draw here would block the same loading veil.
         if (!globalThis.document?.hidden) {
-            const ready = await this.renderer.prepareActiveScene?.({docked: Boolean(this.save.player.dockedAt)});
+            const ready = await this.renderer.prepareActiveScene?.({docked:Boolean(dock),departureStation:dock});
             if (ready !== false && !globalThis.document?.hidden) {
+                const stationCollider=this.renderer.stationColliders?.get(dock);
+                if(stationCollider) fittedPlayerBerths(dock,playerShipVariant(this.save.player.shipId),stationCollider);
                 this.renderer.markVisibleShipsPresented?.();
                 this.renderer.render();
             }
@@ -2732,6 +2750,7 @@ export class GameSession extends FieldCollision {
     dispose() {
         if (!this.active)
             return;
+        if(this.departureHandoff?.loading)this.ui.setLoading(false);
         this.active = false;
         this.clearCombatDebris();
         this.recallMiningDrones('teardown');
@@ -2830,6 +2849,7 @@ export class GameSession extends FieldCollision {
         const observerActive = Boolean(this.arena?.observer);
         const observerScale = observerActive ? (this.observerPaused ? 0 : this.observerSpeed) : 1;
         this.simAccumulator += dt * observerScale;
+        if (this.departureHandoff) this.simAccumulator = Math.min(this.simAccumulator,SIM_STEP);
         // Hard cap so a stall/tab-switch can't queue an unbounded catch-up burst.
         const maxCatchUp = observerActive ? MAX_SIM_STEPS * 6 : MAX_SIM_STEPS;
         if (this.simAccumulator > SIM_STEP * maxCatchUp)
@@ -3029,6 +3049,11 @@ export class GameSession extends FieldCollision {
             this.hitTickUntil=0;
             this.ui.updateSight?.(undefined,undefined);
         }
+        if (this.departureHandoff) {
+            if (!flying || this.ui.isModalOpen || this.save.world.time+1e-8 >= this.departureHandoff.until)
+                void this.finishDepartureHandoff(flying);
+            return;
+        }
         if (this.renderer && flying) {
             this.renderBudget ??= new FrameBudget();
             const revision = this.renderer.renderRevision ?? 0;
@@ -3050,6 +3075,38 @@ export class GameSession extends FieldCollision {
                 else if (observerIdle) this.renderBudget.suspendSampling();
             }
             this.lastRenderRevision = revision;
+        }
+    }
+    async finishDepartureHandoff(flying) {
+        const {loading}=this.departureHandoff;
+        this.flightPrepared=false;
+        try {
+            if (flying && this.ui.isModalOpen) {
+                // A paused departure already has its story or map over the cockpit.
+                // Draw that backdrop and release the film without advancing a tick.
+                this.syncRender(0,performance.now());
+            } else if (flying) {
+                // Initial radar layout and outline painting can each take a frame
+                // on a cold browser. Keep them out of the first scene submission.
+                await yieldStartup();
+                if(!this.active || globalThis.document?.hidden)return;
+                this.ui.updateHud(this.buildHudModel());
+                await yieldStartup();
+                if(!this.active || globalThis.document?.hidden)return;
+                this.lastHudUpdate=performance.now();
+                this.syncRender(0,this.lastHudUpdate,true);
+                await waitForRenderWork(this.renderer.renderer,{shouldCancel:()=>!this.active || globalThis.document?.hidden});
+            }
+        } catch(error) {
+            console.warn('Departure view preparation was interrupted.',error);
+        } finally {
+            this.departureHandoff=undefined;
+            this.departurePresented=true;
+            this.flightPrepared=true;
+            this.lastFrame=performance.now();
+            this.simAccumulator=0;
+            if (this.active && loading) this.ui.setLoading(false);
+            if (this.active && this.ui.planetTransitOverlay?.dataset.awaitingFlight==='true') this.ui.completeDepartureTransit();
         }
     }
     // Copy current entity transforms into prev* slots so the renderer can
@@ -4244,6 +4301,7 @@ export class GameSession extends FieldCollision {
             this.autopilot = false;
             this.hyperdriveEncounterAt = null;
             this.distressPickupAt = null;
+            this.approachGrid = undefined;
             this.hyperdriveFx = 'drop';
             this.hyperdriveFxUntil = this.save.world.time + HYPERDRIVE_FX_DURATION;
             // A manual break must shed the cruise vector as fast as every other
@@ -4391,6 +4449,7 @@ export class GameSession extends FieldCollision {
             }
             this.autopilot = false;
             this.hyperdriveEncounterAt = null;
+            this.approachGrid = undefined;
             this.hyperdriveFx = 'drop';
             this.hyperdriveFxUntil = this.save.world.time + HYPERDRIVE_FX_DURATION;
             this.playerDriveHeat = 430;
@@ -7547,6 +7606,7 @@ export class GameSession extends FieldCollision {
         }
         this.autopilot = false;
         this.hyperdriveEncounterAt = null;
+        this.approachGrid = undefined;
         this.hyperdriveFx = 'drop';
         this.hyperdriveFxUntil = this.save.world.time + HYPERDRIVE_FX_DURATION;
         this.snapToCombatSpeed();
@@ -7608,6 +7668,8 @@ export class GameSession extends FieldCollision {
         this.renderer?.prepareDestination?.(nav.position, nav.destinationSystemId ? nav : undefined);
         this.recallMiningDrones('hyperdrive');
         this.autopilot = true;
+        if (approachingAsteroidTerrain(this.save.player.systemId, this.save.player.position, nav.position, SHARDBELT_COLLISION_WARMUP))
+            void this.prepareShardbeltGrid();
         this.hyperdriveFx = 'spooling';
         this.hyperdriveSpoolStartedAt = this.save.world.time;
         if(nav.kind!=='waypoint'){
@@ -12866,6 +12928,34 @@ export class GameSession extends FieldCollision {
             }
         }
     }
+    portTrafficDraw(location,clearance,counter) {
+        const {id}=location;
+        const rng = seededRandom(`${this.save.world.seed}:station-traffic:${id}:${counter}`);
+        const role = location.guilds?.includes('bounty') && rng() < .25 ? 'bounty'
+            : rng() < .18 + portPoliceStrength(location) * .32 + (location.faction === 'pirates' ? .25 : 0) ? 'patrol'
+            : location.guilds?.includes('mining') && rng() < .5 ? 'miner' : 'trader';
+        const direction = new THREE.Vector3(rng() - 0.5, (rng() - 0.5) * 0.5, rng() - 0.5).normalize();
+        const position=tuple(vec(location.position).clone().addScaledVector(direction, clearance + randomBetween(rng, 60, 260)));
+        return {rng,role,position,options:this.leagueTrafficOptions(role,id,rng)};
+    }
+    departureTrafficHulls(location) {
+        if (!location || location.stationTemplate || this.activeRace || this.activeFrigateEncounterNearby() ||
+            (!isTutorialGuided(this.save) && stagesMarchTraffic(this.save.player.systemId))) return [];
+        const existing=this.ships.filter(s=>s.hull>0 && s.stationTraffic===location.id).length;
+        const arrivals=[];
+        for (let i=0; i<STATION_TRAFFIC_TARGET-existing; i++) {
+            // Each lane slot has an independent seed. Preview only the hull
+            // from that draw; counters, pilots and spawns stay on their fixed tick.
+            const {role,options}=this.portTrafficDraw(location,location.dockRadius??location.radius,(this.stationTrafficCounter??0)+i+1);
+            if (options.convoy || options.patrolCapital) break;
+            const faction=options.faction;
+            const hull=options.hullId??preferredNpcHull(faction,role,this.entityCounter+i,options.guild);
+            const hostile=faction==='pirates'||(faction==='alliance'||role==='patrol'&&faction==='concord')&&
+                (this.save.player.reputation[faction]??0)<=HOSTILE_REPUTATION;
+            arrivals.push({variant:SHIPS[hull]?.variant??hull,role,faction,hostile});
+        }
+        return arrivals;
+    }
     stageLocalPortTraffic(location, distance, clearance) {
         const {id} = location;
         if (location.stationTemplate) {
@@ -12875,12 +12965,8 @@ export class GameSession extends FieldCollision {
         const existing = this.ships.filter((ship) => ship.hull > 0 && ship.stationTraffic === id).length;
         if (existing >= STATION_TRAFFIC_TARGET)
             return;
-        const rng = seededRandom(`${this.save.world.seed}:station-traffic:${id}:${++this.stationTrafficCounter}`);
-        const role = location.guilds?.includes('bounty') && rng() < .25 ? 'bounty'
-            : rng() < .18 + portPoliceStrength(location) * .32 + (location.faction === 'pirates' ? .25 : 0) ? 'patrol'
-            : location.guilds?.includes('mining') && rng() < .5 ? 'miner' : 'trader';
-        const direction = new THREE.Vector3(rng() - 0.5, (rng() - 0.5) * 0.5, rng() - 0.5).normalize();
-        const ship = this.spawnShip(role, tuple(vec(location.position).clone().addScaledVector(direction, clearance + randomBetween(rng, 60, 260))), undefined, undefined, undefined, this.leagueTrafficOptions(role,id,rng));
+        const {rng,role,position,options}=this.portTrafficDraw(location,clearance,++this.stationTrafficCounter);
+        const ship=this.spawnShip(role,position,undefined,undefined,undefined,options);
         ship.stationTraffic = id;
         // A patrol posted here beats a lane around its own port, not Rook —
         // that is where the smugglers actually are (see updatePatrolArrest).
@@ -14587,6 +14673,13 @@ export class GameSession extends FieldCollision {
             this.resetPlayerInterpolation(true);
             this.renderer.setCockpitVisible(true);
             this.audio.setStationMode(false);
+            if (!this.departurePresented && this.renderer.renderer) {
+                // Three seeded lane slots can enter on the first three real simulation
+                // ticks. Keep the existing departure cover until their first draw.
+                const film=this.ui.planetTransitOverlay?.dataset.awaitingFlight==='true';
+                this.departureHandoff={until:this.save.world.time+STATION_TRAFFIC_TARGET*SIM_STEP, loading:!film};
+                if(!film)this.ui.setLoading(true,t('PREPARING FLIGHT'));
+            }
             this.ui.hideDock({awaitFlight:true});
             this.ui.showHud();
             this.ui.pushEvent(t('Cleared for departure from {name}.', { name: location.name }), 'success', 5600, t('LAUNCH CLEARED'));
@@ -14596,6 +14689,8 @@ export class GameSession extends FieldCollision {
             this.handleTutorialEvent('launched', { fromLocationId: locationId, foodCargo: this.save.player.cargo.food ?? 0 });
             this.restoreTutorialRuntime();
             this.persistSave();
+            this.lastFrame=performance.now();
+            this.simAccumulator=0;
             return true;
         } finally {
             this.launchPreparing = false;
@@ -15669,7 +15764,7 @@ export class GameSession extends FieldCollision {
         screen.behindFrame = !this.ui.cockpitPointVisible(screen.x, screen.y);
         return screen;
     }
-    syncRender(dt, now) {
+    syncRender(dt, now, retainDepartureFilm=false) {
         if(this.renderer.veil){this.renderer.veilTime=this.save.world.time;this.renderer.veilSheets=this.veilSheets;}
         if(this.renderer.coverVisuals?.size)this.renderer.syncCover(clamp(this.simAccumulator/SIM_STEP,0,1),dt);
         if (this.arena?.observer) {
@@ -15768,7 +15863,13 @@ export class GameSession extends FieldCollision {
             this.ui.updateShakenBracket?.(projection,projection && this.targetEdge(projection,true),shakeActive);
         }
         this.bracketWasShaking=shakeActive;
-        if(!this.save.player.dockedAt&&this.ui.planetTransitOverlay?.dataset.awaitingFlight==='true')this.ui.completeDepartureTransit();
+        if(!retainDepartureFilm && !this.save.player.dockedAt && this.ui.planetTransitOverlay?.dataset.awaitingFlight==='true'){
+            this.ui.completeDepartureTransit();
+            if(this.departureHandoff){
+                this.departureHandoff=undefined;
+                this.departurePresented=true;
+            }
+        }
         this.sampleFlightQuality(now);
     }
     // throughFrame: the locked target's bracket stays where the target is and

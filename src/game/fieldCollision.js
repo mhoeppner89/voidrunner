@@ -4,7 +4,8 @@ import { clamp } from './random.js';
 import { segmentMeshHit } from './meshQueries.js';
 import { addOrderedObstacle, removeObstacleFromCell, addObstacleToSegmentGrid, hullObstacleReach, indexObstacleCells, visitObstacleCells } from './obstacleQueries.js';
 import { asteroidCollisionMesh, ASTEROID_COLLISION_FACTOR, graveyardCollisionMesh, wreckNodeCollisionMesh, GRAVEYARD_GEOMETRY_PROFILES, GRAVEYARD_MODEL_COLLIDERS } from './worldData.js';
-import { getAsteroidTerrain } from './asteroidTerrain.js';
+import {finishStartupWork, yieldStartup} from './startupWork.js';
+import { getAsteroidTerrain, prepareAsteroidTerrain } from './asteroidTerrain.js';
 import { shardbeltSolidDistance } from './asteroidFieldLayout.js';
 import { CRUCIBLE, rockDistance } from './locations/crucibleLayout.js';
 import { mineState } from './locations/crucibleFlight.js';
@@ -280,7 +281,7 @@ export class FieldCollision {
             });
         }
     }
-    activeFieldObstacles(instanceId = this.activeInstanceId) {
+    activeFieldObstacles(instanceId = this.activeInstanceId, looseRocks) {
         const derelicts=instanceId===this.activeInstanceId&&this.coverSections?.length?[...this.coverSections]:[];
         const systemId = this.save.player.systemId;
         if (this.marchFixtureSystem !== systemId) {
@@ -292,7 +293,7 @@ export class FieldCollision {
         if (instanceId === 'shardbelt') {
             // Geometry is shared; query stamps belong to this session's grid.
             this.asteroidTerrainObstacles ??= getAsteroidTerrain().obstacles.map(obstacle => ({ ...obstacle }));
-            return [...this.asteroidFieldObstacles(this.asteroids), ...this.asteroidTerrainObstacles,...derelicts];
+            return [...(looseRocks??this.asteroidFieldObstacles(this.asteroids)), ...this.asteroidTerrainObstacles,...derelicts];
         }
         if(instanceId===CRUCIBLE){
             this.crucible ??= mineState(LOCATIONS[instanceId].position);
@@ -413,15 +414,60 @@ export class FieldCollision {
             this.obstacleGridBuiltAt = now;
             return;
         }
+        const warm = this.approachGrid;
+        if (shardbelt && warm) this.approachGrid = undefined;
+        if (!sameField && shardbelt && warm?.state && warm.nodes === nodes && warm.count === nodes.length &&
+            warm.size === size && warm.revision === revision && warm.systemId === systemId && !this.coverSections?.length) {
+            Object.assign(this,warm.state);
+            // Loose deposits keep moving during the spool. Use their entry pose
+            // and preserve the original order in every shared bucket.
+            this.refreshDriftingObstacles(this.fieldGridDrift,size);
+        } else {
+            Object.assign(this,finishStartupWork(this.buildObstacleGrid(this.activeInstanceId,nodes,wreckNodes,size,systemId)));
+        }
+        this.obstacleGridInstance = this.activeInstanceId;
+        this.obstacleGridRevision = revision;
+        this.obstacleGridBuiltAt = now;
+    }
+    async prepareShardbeltGrid() {
+        if (this.activeInstanceId === 'shardbelt' || !this.asteroids || this.approachGrid ||
+            this.activeFieldObstacles!==FieldCollision.prototype.activeFieldObstacles) return;
+        const nodes=this.asteroids, size=this.obstacleCellSize, systemId=this.save.player.systemId;
+        const warm=this.approachGrid={nodes,count:nodes.length,size,systemId,revision:this.renderer?.staticObstacleRevision??0};
+        try {
+            if (!this.asteroidTerrainObstacles) await prepareAsteroidTerrain(2,true);
+            const work=this.buildObstacleGrid('shardbelt',nodes,undefined,size,systemId);
+            while (this.approachGrid===warm && this.active && this.autopilot && this.activeInstanceId!=='shardbelt') {
+                const end=performance.now()+2;
+                do {
+                    const step=work.next();
+                    if (step.done) { warm.state=step.value; return; }
+                } while (performance.now()<end);
+                await yieldStartup();
+            }
+        } finally {
+            if (this.approachGrid===warm && !warm.state) this.approachGrid=undefined;
+        }
+    }
+    *buildObstacleGrid(instanceId,nodes,wreckNodes,size,systemId) {
+        const shardbelt=instanceId==='shardbelt', mourning=instanceId==='mourning-line';
+        const drydock=instanceId===DRYDOCK, paleRings=instanceId==='pale-rings';
         const grid = new Map();
         const segmentGrid = new Map();
         const segmentBounds = {grid:segmentGrid, minX:Infinity, maxX:-Infinity,
             minY:Infinity, maxY:-Infinity, minZ:Infinity, maxZ:-Infinity};
-        this.obstacleSegmentBounds = segmentBounds;
-        this.largeSteeringObstacles = [];
-        const obstacles = this.activeFieldObstacles();
+        const large = [];
+        let looseRocks;
+        if (shardbelt && this.activeFieldObstacles===FieldCollision.prototype.activeFieldObstacles) {
+            looseRocks=[];
+            for (const node of nodes??[]) {
+                looseRocks.push(this.asteroidFieldObstacle(node));
+                if (looseRocks.length%32===0) yield;
+            }
+        }
+        const obstacles = this.activeFieldObstacles(instanceId,looseRocks);
         const canRefresh = nodes && this.activeFieldObstacles === FieldCollision.prototype.activeFieldObstacles;
-        this.fieldGridDrift = canRefresh ? {
+        const drift = canRefresh ? {
             nodes, count: nodes.length, wreckNodes, wreckCount: wreckNodes?.length, size, systemId,
             makeObstacle: drydock ? node => node : shardbelt || paleRings ? this.asteroidFieldObstacle : this.graveyardPieceObstacle,
             entries: [], maxReach: 0,
@@ -430,6 +476,7 @@ export class FieldCollision {
         // followed by fixed terrain, wreck sections and salvage contacts.
         const sources = canRefresh && mourning ? nodes.filter(piece => piece.collidable !== false) : nodes;
         for (let order = 0; order < obstacles.length; order++) {
+            if (order && order % 32 === 0) yield;
             const obstacle = obstacles[order];
             if (canRefresh) {
                 obstacle._gridOrder = order;
@@ -437,7 +484,7 @@ export class FieldCollision {
                 // authored steering radius. Terrain and derelict radii already
                 // enclose their vertices. Keep an enclosing field-wide bound.
                 const reach = Math.max(obstacle.radius, obstacle.maxReach ?? obstacle.losRadius);
-                this.fieldGridDrift.maxReach = Math.max(this.fieldGridDrift.maxReach, reach);
+                drift.maxReach = Math.max(drift.maxReach, reach);
             }
             // Keep the center-cell index for physical collision and steering
             // queries. Their box padding already accounts for obstacle radius,
@@ -460,19 +507,15 @@ export class FieldCollision {
             // A centre-cell query can miss the plating of a large wreck
             // even with the normal local steering padding.
             const largeIndex = obstacle.radius > (shardbelt ? 240 : 180)
-                ? this.largeSteeringObstacles.push(obstacle) - 1 : -1;
+                ? large.push(obstacle) - 1 : -1;
             const keys = movingNode ? [] : undefined;
             if(!obstacle.cover)addObstacleToSegmentGrid(segmentGrid, obstacle, size, this.cellKey, keys, false, segmentBounds);
             if (movingNode)
-                this.fieldGridDrift.entries.push({ node: movingNode, obstacle, centerKey, keys, largeIndex });
+                drift.entries.push({ node: movingNode, obstacle, centerKey, keys, largeIndex });
         }
-        this.gridObstacleList = obstacles;
-        this.obstacleGrid = grid;
-        this.obstacleBoxIndex = indexObstacleCells(grid, size);
-        this.obstacleSegmentGrid = segmentGrid;
-        this.obstacleGridInstance = this.activeInstanceId;
-        this.obstacleGridRevision = revision;
-        this.obstacleGridBuiltAt = now;
+        return {gridObstacleList:obstacles, obstacleGrid:grid, fieldGridDrift:drift,
+            obstacleSegmentBounds:segmentBounds, largeSteeringObstacles:large,
+            obstacleBoxIndex:indexObstacleCells(grid,size), obstacleSegmentGrid:segmentGrid};
     }
     refreshDriftingObstacles(drift, size) {
         let centerCellsChanged = false;

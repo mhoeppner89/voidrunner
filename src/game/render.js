@@ -3870,7 +3870,12 @@ export class SpaceRenderer {
                     mesh = this.createGlbShipMesh(entity, ready, GLB_SHIP_CONFIG[variant], variant);
                 }
                 else {
-                    mesh = this.createShipMesh(entity); // voxel placeholder
+                    const index=this.departurePlaceholders?.findIndex(p=>!entity.race && p.entity.variant===variant &&
+                        p.entity.role===entity.role && p.entity.faction===entity.faction && p.entity.hostile===entity.hostile)??-1;
+                    if (index>=0) {
+                        mesh=this.departurePlaceholders.splice(index,1)[0].mesh;
+                        this.tagTargetable(mesh,'ship',entity.id);
+                    } else mesh=this.createShipMesh(entity);
                     const loading = this.glbShipLoading.get(variant);
                     if (loading) {
                         const voxelMesh = mesh;
@@ -6866,7 +6871,15 @@ export class SpaceRenderer {
         // Retain the small representatives so their programs stay resident.
         root.position.set(1e9, 1e9, 1e9);
         createDriveLeak(root);
-        root.add(createShipDamageWarmup());
+        root.add(createShipDamageWarmup(),createCapitalEngineExhaust('caravan'));
+        this.wreckBufferMesh=new THREE.Mesh(new THREE.BoxGeometry(),new THREE.MeshBasicMaterial({fog:false}));
+        root.add(this.wreckBufferMesh);
+        for (const entity of this.departureHulls??[]) {
+            const mesh=this.createShipMesh(entity);
+            (this.departurePlaceholders??=[]).push({entity,mesh});
+            root.add(mesh);
+        }
+        this.departureHulls=undefined;
         // Same texture, side and blend state as both directions of NPC jump.
         const map = this.hyperdriveFlashMaterial?.map;
         const jumpPaint = {map, transparent:true, blending:THREE.AdditiveBlending, depthWrite:false, toneMapped:false};
@@ -6881,7 +6894,12 @@ export class SpaceRenderer {
         for (const kind of ['laser', 'gauss', 'pdc', 'ripper', 'ion', 'mortar', 'missile']) {
             const launchers = kind === 'missile' ? ['seeker', 'swarm', 'torpedo','flak'] : [undefined];
             for (const launcherId of launchers) {
-                root.add(this.createProjectileMesh({kind, faction:'player', launcherId}, kind === 'pdc'));
+                const mesh=this.createProjectileMesh({kind, faction:'player', launcherId}, kind === 'pdc');
+                root.add(mesh);
+                if (kind==='missile') {
+                    mesh.userData.projectilePoolKey='missile|player|'+launcherId+'|';
+                    (this.warmMissiles??=[]).push(mesh);
+                }
             }
         }
         this.laserFx ??= new LaserFx(this.scene, this.effects);
@@ -6932,12 +6950,18 @@ export class SpaceRenderer {
             root.userData.voxelWarmup = true;
         }
         if(!root.userData.wreckWarmup){
-            // These three programs do not depend on the dead ship's livery.
-            const tex=new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1);
-            tex.colorSpace=THREE.SRGBColorSpace;tex.needsUpdate=true;
+            // These debris, cut-face and detached hardware programs are independent of livery.
+            const tex=(this.wreckFactory??=new ShipWreckFactory()).interiorMap();
             const shards=new THREE.InstancedMesh(new THREE.BoxGeometry(),hullDebrisMaterial(),1);
             shards.setColorAt(0,new THREE.Color());
-            root.add(shards,new THREE.Mesh(new THREE.BoxGeometry(),wreckInteriorMaterial(tex)),
+            const hardware=new THREE.MeshStandardMaterial();
+            const broken=new THREE.Mesh(new THREE.BoxGeometry(),wreckHullMaterial(hardware));
+            const position=broken.geometry.attributes.position;
+            broken.geometry.setAttribute('color',new THREE.BufferAttribute(new Float32Array(position.count*3).fill(1),3));
+            broken.geometry.setAttribute('wreckSourcePosition',position);
+            broken.geometry.setAttribute('wreckSourceNormal',broken.geometry.attributes.normal);
+            const interior=new THREE.Mesh(new THREE.BoxGeometry(),wreckInteriorMaterial(tex));
+            root.add(broken,new THREE.Mesh(new THREE.BoxGeometry(),hardware),shards,interior,
                 new THREE.Mesh(new THREE.BoxGeometry(),wreckStructureMaterial()));
             root.userData.wreckWarmup=true;
         }
@@ -7203,6 +7227,9 @@ export class SpaceRenderer {
         if (!this.renderer.render || this.disposed || this.contextLost) return;
         const hulls = [];
         stage.traverse(mesh => { if (mesh.userData.borrowedWarmupGeometry) hulls.push(mesh); });
+        await this.uploadPreparedMeshes(hulls,lighting,shouldCancel);
+    }
+    async uploadPreparedMeshes(hulls,lighting,shouldCancel) {
         // Only these geometries need an upload. Rendering the entire world here
         // can demand a still-linking program belonging to a different arrival.
         const lights = [];
@@ -7378,7 +7405,47 @@ export class SpaceRenderer {
         this.compileDepartureFreighterPaint(sceneTarget);
         return prepareLinkedPrograms(renderer, [...(renderer.info?.programs ?? [])], {shouldCancel});
     }
-    async prepareActiveScene({timeoutMs = SHADER_WARMUP_TIMEOUT_MS, assetTimeoutMs = 350, docked = false} = {}) {
+    async uploadIdleWreckBuffers(template) {
+        const factory=this.wreckFactory, mesh=this.wreckBufferMesh, original=mesh.geometry;
+        const stopped=()=>this.disposed||this.contextLost||globalThis.document?.hidden||factory.disposed;
+        // A completed layout can contain many large vertex buffers. Submit one
+        // per task and fence each upload so the driver queue cannot accumulate.
+        for (const section of template.sections) for (const {geometry} of section.parts) {
+            await yieldStartup();
+            if (stopped() || !factory.geometries.has(geometry)) return;
+            try {
+                mesh.geometry=geometry;
+                this.uploadTrafficBufferSlice([mesh],this.wreckBufferLights,this.wreckBufferLighting);
+            } finally { mesh.geometry=original; }
+            if (!await waitForRenderWork(this.renderer,{shouldCancel:stopped})) return;
+        }
+    }
+    async prepareFirstFighter(shouldCancel) {
+        const variant=this.firstCombatVariant, model=this.glbShipModels.get(variant);
+        if (!model || shouldCancel()) return;
+        const actor={id:'warm-fighter',role:'pirate',faction:'pirates',variant,position:[0,0,0],velocity:[0,0,0]};
+        const hull=this.createGlbShipMesh(actor,model,GLB_SHIP_CONFIG[variant],variant);
+        const stage=new THREE.Group();
+        let wreck;
+        try {
+            // Use the real livery partition and cut buffers. The factory keeps
+            // the completed template; the first kill borrows these GPU buffers.
+            wreck=this.wreckFactory.create(hull,actor,[],this.wreckLayouts??{});
+            stage.add(hull);
+            if (wreck) stage.add(wreck.object);
+            const linked=await prepareRenderScene(this.renderer,stage,this.camera,this.stationWarmupTarget,{
+                lightingScene:this.scene,timeoutMs:SHADER_WARMUP_TIMEOUT_MS,shouldCancel});
+            if (!linked || shouldCancel()) return;
+            const meshes=[];
+            stage.traverseVisible(mesh=>{if(mesh.material) meshes.push(mesh);});
+            await this.uploadPreparedMeshes(meshes,undefined,shouldCancel);
+            if (!shouldCancel()) await waitForRenderWork(this.renderer,{shouldCancel});
+        } finally {
+            wreck?.dispose();
+            this.disposeGlbShip(hull);
+        }
+    }
+    async prepareActiveScene({timeoutMs = SHADER_WARMUP_TIMEOUT_MS, assetTimeoutMs = 350, docked = false, departureStation} = {}) {
         if (this.disposed || this.contextLost || globalThis.document?.hidden) {
             this.startTrafficLinks?.();
             return false;
@@ -7456,11 +7523,35 @@ export class SpaceRenderer {
             const sceneBuffersReady = waitForRenderWork(this.renderer,{timeoutMs,shouldCancel});
             this.startTrafficLinks?.();
             if (!await wait(sceneBuffersReady)) return false;
+            if(this.wreckBufferMesh){
+                this.wreckBufferLighting={enabled:false,type:this.renderer.shadowMap.type,cast:false,
+                    fog:this.scene.fog,environment:this.scene.environment};
+                this.wreckBufferLights=[];
+                this.scene.traverseVisible(node=>{if(node.isLight)this.wreckBufferLights.push(node);});
+                this.wreckFactory.onIdleTemplate=template=>{
+                    this.wreckBufferUpload=(this.wreckBufferUpload??Promise.resolve())
+                        .then(()=>this.uploadIdleWreckBuffers(template))
+                        .catch(error=>console.warn('Wreck buffer upload interrupted.',error));
+                };
+            }
+            // Keep the first missile's uploaded geometry and material bindings
+            // in the same pool from which a real launch takes its visual.
+            for (const mesh of this.warmMissiles??[]) {
+                mesh.removeFromParent();
+                this.retireProjectileMesh(mesh);
+            }
+            this.warmMissiles=undefined;
+
             // A hull may have started linking while the world was preparing.
             // Finish submitted GPU work behind the veil. Network-only loads
             // keep their normal streaming behaviour.
             while (this.pendingTrafficWarmups?.size && !shouldCancel())
                 await wait(Promise.allSettled([...this.pendingTrafficWarmups]));
+            if (this.firstCombatVariant && !shouldCancel()) {
+                await wait(this.glbShipLoading.get(this.firstCombatVariant));
+                if (!shouldCancel()) await wait(this.prepareFirstFighter(shouldCancel));
+            }
+            if (departureStation && !shouldCancel()) await wait(this.stationModelLoads?.get(departureStation));
             return !shouldCancel();
         }
         catch (error) {

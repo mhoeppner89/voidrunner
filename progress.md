@@ -2572,3 +2572,50 @@ German voice acting · Phase 3
 Open-space sky parity
 - High uses the same five seeded nebulae, stars, field dust and warp effects on iPhone, Android and desktop. The 256² masks, Azure fallback height map and dock environment use a baked separable blur.
 - The Milky Way's latitude ends taper over 16 source pixels. The original WebP is in authoring/sky. Matched Chromium and WebKit renders, texture measurements and the contact sheet are in the main checkout's output/sky-parity/.
+
+## Cold combat and departure on desktop, 2026-12-09
+
+Each event used seed 718, a fresh browser document, a viewport of 896 × 364 pixels and the physical-device event script. The Chromium comparison used Metal and 4× CPU throttling on both revisions. Headless WebKit used the iPhone landscape profile at native desktop CPU speed. Each cell gives the longest interval between submitted flight frames in milliseconds, followed by the number over 50 ms.
+
+| Event | Chromium before | Chromium after | WebKit before | WebKit after |
+| --- | ---: | ---: | ---: | ---: |
+| First fighter and kill | 168.0 / 4 | 21.8 / 0 | 60 / 2 | 32 / 0 |
+| First seeker through impact | 161.0 / 4 | 18.5 / 0 | 57 / 2 | 19 / 0 |
+| Brigid kill | 33.0 / 0 | 33.4 / 0 | 39 / 0 | 37 / 0 |
+| Hyperdrive into Shardbelt | 44.0 / 0 | 26.8 / 0 | 35 / 0 | 32 / 0 |
+| Helix departure | 182.7 / 3 | 35.9 / 0 | 66 / 1 | 47 / 0 |
+
+- The first fighter and missile shared a hull shader and buffer-upload stall. Initial preparation now uses the real fighter, wreck, cut-face texture and missile buffers. The combat replay saw two unprepared programs in each baseline event and zero after the change.
+- Brigid varied between runs. An earlier baseline reached 120 ms. A separate diagnostic caught a 106 ms driver program query on the first wreck draw. Preparation now includes the capital exhaust and detached hardware materials, hashes geometry during loading and slices the cut geometry work. In the matched comparison the wreck constructor took 20.4 ms before and 11.0 ms after. The historical 201 ms iPhone callback still needs a device trace.
+- Shardbelt grid preparation runs in slices during approach. Entry checks the revision and refreshes the moving obstacles before publishing the ordered buckets. The largest grid stage fell from 17.6 to 3.6 ms in the matched run. An earlier unpatched arrival reached 99 ms between submissions.
+- Launch previously combined station preparation, three lane spawns, first-use AI, scene submission and HUD layout. The station collider now sorts in short runs. Preparation forecasts the lane hulls, and the first three fixed ticks and first cockpit draw run under the departure cover. The cover released 311 ms after the command in Chromium and 133 ms in WebKit. Chromium had two 83 ms animation-callback gaps during the covered launch work.
+
+In a separate WebKit program audit run alongside other tests, the missile scenario had 127 and 57 ms intervals before firing. Brigid had 70 and 63 ms intervals more than two seconds after breakup. Both scenes reused the prepared programs. Adjacent callbacks took 1–6 ms, so the page trace cannot identify the cause of these gaps.
+
+All 2,136 automated tests passed, along with the Chrome and WebKit shader audits and the desktop cinematic departure check. The regression runs with `VR_BASE_URL=http://127.0.0.1:4192 node tests/browser/combat-warmup.mjs` against a served checkout. Set `VR_EVENTS=fighter,missile,brigid,hyperdrive,launch` to include transitions. Raw matched captures in this worktree are under `output/stalls/matched-before`, `matched-after`, `before-webkit-profile` and `matched-webkit`.
+
+### Device rerun checklist
+
+Use the same iPhone 11 and Pixel 8a in landscape, with the existing LAN address, ADB and Safari device settings. Run once from the revision being measured.
+
+1. Capture the five cold events on both devices.
+
+   ```sh
+   DEVICES=pixel,iphone SEED=718 CAPACITY=1 EXTRA=cold EVENTS=fighter,missile,brigid,hyperdrive,launch RUN_ID=warmup-cold node tools/playtest/probes/device-scenes.mjs
+   ```
+
+2. Capture the settled fighter and missile controls, then the 15-second Brigid control.
+
+   ```sh
+   DEVICES=pixel,iphone SEED=718 CAPACITY=1 EXTRA=cold EVENTS=fighter,missile HULL_SETTLE_MS=3500 COLD_CONTROL=1 RUN_ID=warmup-cold node tools/playtest/probes/device-scenes.mjs
+   DEVICES=pixel,iphone SEED=718 CAPACITY=1 EXTRA=cold EVENTS=brigid BASELINE_BRIGID=1 COLD_CONTROL=1 RUN_ID=warmup-cold node tools/playtest/probes/device-scenes.mjs
+   ```
+
+3. Capture a separate Pixel native trace and merge it with the event timeline.
+
+   ```sh
+   DEVICES=pixel SEED=718 CAPACITY=1 EXTRA=cold EVENTS=fighter,missile,brigid,hyperdrive,launch TRACE_COLD=1 RUN_ID=warmup-trace node tools/playtest/probes/device-scenes.mjs
+   node tools/playtest/probes/device-event-trace.mjs warmup-trace warmup-cold
+   ```
+
+Compare consecutive flight submissions and all animation-callback gaps. For launch, also compare the time between the launch command and the `departure visible` mark. For any gap over 50 ms after release, check the adjacent frame stages and the native GL or GC events.

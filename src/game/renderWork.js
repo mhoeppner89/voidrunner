@@ -114,6 +114,10 @@ export function prepareSceneTextures(renderer, scene, shouldCancel = () => false
         for (const material of Array.isArray(object.material) ? object.material : [object.material]) {
             if (!material) continue;
             for (const value of Object.values(material)) if (value?.isTexture) textures.add(value);
+            for (const uniform of Object.values(material.uniforms ?? {})) {
+                const texture=uniform.value;
+                if (texture?.isTexture && !texture.isRenderTargetTexture && !texture.isDepthTexture) textures.add(texture);
+            }
         }
     });
     const pending = textures.values();
