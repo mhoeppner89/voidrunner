@@ -10,6 +10,9 @@
 // PRODUCTION_DEADLINE=1 keeps the original timer gate for comparison against the diagnostic clock.
 // WAIT_FOR_UNLOCK=1 waits for the owner. KEEP_PIXEL_AWAKE=1 leaves stay-awake on all power sources and a 30 min timeout.
 // CAPACITY_EXTRAS=cold,dock,thermal,lighting are run after the matrix. EXTRA runs only the named extras.
+// LAUNCH_WINDOW=1 EXTRA=cold EVENTS=launch measures ten visible seconds without WebDriver polling.
+// LAUNCH_IMAGE_FIXTURE=1 also compares linear and sRGB bitmap/HTML uploads after that window.
+// For release measurements run this script by absolute path with the build's dist/ as cwd.
 // Lighting uses output/playtest/devices/shardbelt-field-shadows.patch on a second origin (4199).
 // Rebuild the capacity report with node tools/playtest/probes/device-capacity-report.mjs <RUN_ID>.
 import { execFileSync, spawn } from 'node:child_process';
@@ -17,6 +20,7 @@ import { mkdir, readFile, writeFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { trackLaunchImages } from './device-launch.mjs';
 import { chromium } from 'playwright';
 import { summarizeFrames } from '../../../src/benchmark-metrics.js';
 
@@ -553,7 +557,8 @@ async function run(){
         entry=entry.replace('src="./src/main.js"','src="./src/main.js?device-capacity='+version+'"')
             .replace('"imports": {','"imports": { "./src/game/flightPerformancePin.js": "./src/game/flightPerformancePin.js?capture='+version+'",');
     }
-    const fixture=entry.replace('<head>','<head><base href="/"><script>('+bootstrap+')()</script>');
+    const imageProbe=env.LAUNCH_WINDOW==='1'?'('+trackLaunchImages+')();':'';
+    const fixture=entry.replace('<head>','<head><base href="/"><script>('+bootstrap+')();'+imageProbe+'</script>');
     await writeFile(join(runDir,'entry.html'),fixture);
     const path='/'+runDir+'/entry.html';
     const serverArgs=capacity?['-c',

@@ -108,7 +108,47 @@ export function configureShaderDiagnostics(renderer) {
     renderer.debug.checkShaderErrors = new URLSearchParams(globalThis.location?.search ?? '').has('debug-shaders');
 }
 
-export function prepareSceneTextures(renderer, scene, shouldCancel = () => false) {
+// A station and several arriving hulls may be preparing on the same GL
+// context. Give their decoded images a single upload slot per refresh.
+export class FrameTextureUploads {
+    jobs = [];
+    frame = null;
+    constructor(frame = callback => requestAnimationFrame(callback)) { this.requestFrame = frame; }
+    enqueue(upload, cancel, held) {
+        return new Promise((resolve,reject) => {
+            this.jobs.push({upload,cancel,held,resolve,reject});
+            this.schedule();
+        });
+    }
+    clear() {
+        for (const job of this.jobs) job.resolve(false);
+        this.jobs.length = 0;
+    }
+    schedule() {
+        if (this.frame !== null || !this.jobs.length) return;
+        this.frame = this.requestFrame(() => {
+            this.frame = null;
+            let submitted = false;
+            for (let i=0; i<this.jobs.length;) {
+                const job = this.jobs[i];
+                if (job.cancel()) {
+                    this.jobs.splice(i,1);
+                    job.resolve(false);
+                } else if (submitted || job.held?.()) {
+                    i++;
+                } else {
+                    this.jobs.splice(i,1);
+                    try { job.upload(); job.resolve(true); }
+                    catch (error) { job.reject(error); }
+                    submitted = true;
+                }
+            }
+            this.schedule();
+        });
+    }
+}
+
+export function prepareSceneTextures(renderer, scene, shouldCancel = () => false, uploads, held) {
     const textures = new Set();
     scene.traverse(object => {
         for (const material of Array.isArray(object.material) ? object.material : [object.material]) {
@@ -125,6 +165,13 @@ export function prepareSceneTextures(renderer, scene, shouldCancel = () => false
         const deadline = performance.now() + 3;
         for (const texture of pending) {
             if (shouldCancel()) return false;
+            const image = texture.image;
+            if (uploads && (image?.width ?? 0) * (image?.height ?? 0) >= 256 * 256 &&
+                (image?.close || image?.tagName === 'IMG') &&
+                renderer.properties?.get(texture).__version !== texture.version) {
+                return uploads.enqueue(() => renderer.initTexture(texture), shouldCancel, held)
+                    .then(ready => ready && upload());
+            }
             renderer.initTexture?.(texture);
             if (performance.now() >= deadline) return yieldRenderSetup().then(upload);
         }
@@ -136,10 +183,10 @@ export function prepareSceneTextures(renderer, scene, shouldCancel = () => false
 // Prepare the exact render-target/lighting variant before its animation clock
 // starts. Restore the target before awaiting the driver, so cancellation or a
 // concurrently visible view cannot inherit a temporary framebuffer.
-export async function prepareRenderScene(renderer, scene, camera, target, {timeoutMs = 2500, shouldCancel = () => false, lightingScene = scene, appleDriver = isAppleTouchDevice(), fieldShadowLight} = {}) {
+export async function prepareRenderScene(renderer, scene, camera, target, {timeoutMs = 2500, shouldCancel = () => false, lightingScene = scene, appleDriver = isAppleTouchDevice(), fieldShadowLight, uploads, holdUploads} = {}) {
     const interrupted=()=>shouldCancel()||Boolean(globalThis.document?.hidden);
     if (interrupted()) return false;
-    const uploaded = prepareSceneTextures(renderer, scene, interrupted);
+    const uploaded = prepareSceneTextures(renderer, scene, interrupted, uploads, holdUploads);
     if ((uploaded !== true && !await uploaded) || interrupted()) return false;
     let programs = compileScenePrograms(renderer, scene, camera, target, lightingScene);
     if (fieldShadowLight) {

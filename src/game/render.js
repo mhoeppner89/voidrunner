@@ -31,7 +31,7 @@ import {derelictSurfaceObstacles,createDerelictVents,createDriveLeak} from './de
 import {ShipDamageFx,driveStutter,driveBlowout,createShipDamageWarmup} from './shipDamageFx.js';
 import {fractureBounds} from './wreckCover.js';
 import {ShipWreckFactory,prepareFighterWreckSurfaces,wreckHullMaterial,wreckInteriorMaterial,wreckStructureMaterial} from './shipWreckFx.js';
-import { SHADER_WARMUP_TIMEOUT_MS, isAppleTouchDevice, skipHiddenWorldMatrices, markAttributeSpan, configureShaderDiagnostics, prepareSceneTextures, drawWarmupBuffers, finishSubmittedPrograms, compileScenePrograms, prepareLinkedPrograms, prepareRenderScene, freezeStaticTransforms, waitForRenderWork } from './renderWork.js';
+import { FrameTextureUploads, SHADER_WARMUP_TIMEOUT_MS, isAppleTouchDevice, skipHiddenWorldMatrices, markAttributeSpan, configureShaderDiagnostics, prepareSceneTextures, drawWarmupBuffers, finishSubmittedPrograms, compileScenePrograms, prepareLinkedPrograms, prepareRenderScene, freezeStaticTransforms, waitForRenderWork } from './renderWork.js';
 import { DRONE_PORTS } from './droneFlight.js';
 import {cockpitDamageStage} from './cockpitDamage.js';
 import {createGraveyardPlating,prepareGraveyardModel,arrangeGraveyardModel,batchGraveyardModelAsync,clipWreckSections,createCollisionWreck,installWreckDrawRanges} from './graveyardArt.js';
@@ -479,6 +479,7 @@ export class SpaceRenderer {
         this.isIOS = isAppleTouchDevice();
         this.sceneQuality = sceneQualityForDevice({ qualityMode: quality, isIOS: this.isIOS });
         this.touchDevice = typeof matchMedia === 'function' ? matchMedia('(pointer: coarse)').matches : 'ontouchstart' in window;
+        if (this.touchDevice) this.textureUploads = new FrameTextureUploads();
         this.shell = this.container.closest('#game-shell');
         this.graveyard = graveyard;
         this.wreckNodes = wreckNodes;
@@ -1759,6 +1760,9 @@ export class SpaceRenderer {
                 const linked=await prepareRenderScene(this.renderer, model, this.camera, this.stationWarmupTarget, {
                     lightingScene: this.scene, timeoutMs: SHADER_WARMUP_TIMEOUT_MS, shouldCancel: () => stale() || this.contextLost,
                     fieldShadowLight: location.systemId === 'helios-verge' ? this.sunLight : undefined,
+                    uploads: this.textureUploads,
+                    holdUploads: () => this.departurePort !== id && this.activeInstanceId !== id &&
+                        this.selectedLocationId !== id && performance.now() < this.departureQuietUntil,
                 });
                 if (stale()) { this.disposeObject(model); return; }
                 if (!linked) {
@@ -2693,12 +2697,16 @@ export class SpaceRenderer {
         return Math.abs(view.x) <= halfHeight * cam.aspect * margin + radius &&
             Math.abs(view.y) <= halfHeight * margin + radius;
     }
+    beginDeparture(port) {
+        this.departurePort = port;
+        this.departureQuietUntil = performance.now() + 10000;
+    }
     updateWreckCache(now, calm) {
         if (this.stationLodRetryAt && now >= this.stationLodRetryAt && globalThis.navigator?.onLine)
             this.ensureStationLods(this.systemId);
         if (!this.queuedStationGate && this.wreckCacheDone && this.backgroundStationsReady === this.systemId) return;
         const connection = globalThis.navigator?.connection;
-        const idle = calm && !this.disposed && !modelLoaderBusy() && !modelNetworkBusy() && !this.graveyardStreaming &&
+        const idle = calm && !(now < this.departureQuietUntil) && !this.disposed && !modelLoaderBusy() && !modelNetworkBusy() && !this.graveyardStreaming &&
             navigator.onLine && navigator.serviceWorker?.controller && !connection?.saveData &&
             !['slow-2g','2g'].includes(connection?.effectiveType);
         if (!idle) {
@@ -3411,8 +3419,13 @@ export class SpaceRenderer {
     // --- GLB hulls ----------------------------------------------------------
     // Start the per-variant fetches; ships spawn with the voxel placeholder
     // until a variant's model resolves (see swapShipMesh).
-    preloadGlbShips(variants = [], {encounter = false} = {}) {
-        for (const variant of new Set(variants)) {
+    preloadGlbShips(variants = [], {encounter = false, departure = false} = {}) {
+        const requested = new Set(variants);
+        if (departure) {
+            this.forecastVariants = requested;
+            this.departureQuietUntil = 0;
+        }
+        for (const variant of requested) {
             const config = GLB_SHIP_CONFIG[variant];
             if (config && (encounter || config.preload !== false))
                 this.ensureGlbShipModel(variant);
@@ -3814,7 +3827,14 @@ export class SpaceRenderer {
     }
     queueTrafficHull(entity, variant, allowDistantPrefetch) {
         const config = GLB_SHIP_CONFIG[variant];
-        if (!config || this.glbShipModels.has(variant) || this.glbShipLoading.has(variant)) return;
+        if (!config || this.glbShipModels.has(variant)) return;
+        if (this.glbShipLoading.has(variant)) {
+            // Promote the existing job as soon as a pilot selects or fights
+            // this hull. It keeps its original fetch and coverage transition.
+            if (this.forecastVariants?.has(variant) && this.priorityTrafficHull(entity))
+                this.forecastVariants.delete(variant);
+            return;
+        }
         if (!this.priorityTrafficHull(entity)) {
             const camera = this.camera?.position, p = entity.position;
             const distanceSq = camera && p ? (p[0]-camera.x)**2 + (p[1]-camera.y)**2 + (p[2]-camera.z)**2 : 0;
@@ -7145,7 +7165,9 @@ export class SpaceRenderer {
             this.prepareTrafficWarmup(stage,[[variant,model],...alternates.map(hull=>[variant,hull])]);
             if(!stage.children.length)return true;
             this.stationWarmupTarget??=new THREE.WebGLRenderTarget(1,1,{type:THREE.HalfFloatType});
-            if(!await prepareSceneTextures(this.renderer,stage,shouldCancel)||shouldCancel())return false;
+            const holdAtlas = () => this.forecastVariants?.has(variant) && !this.combatHullPriority &&
+                performance.now() < this.departureQuietUntil;
+            if(!await prepareSceneTextures(this.renderer,stage,shouldCancel,this.textureUploads,holdAtlas)||shouldCancel())return false;
             const shadow=this.renderer.shadowMap,lighting={enabled:shadow.enabled,type:shadow.type,
                 cast:this.sunLight?.castShadow,fog:this.scene.fog,environment:this.scene.environment};
             const programs=new Set(),drawables=[];
@@ -7439,9 +7461,9 @@ export class SpaceRenderer {
             this.startTrafficLinks?.();
             return false;
         }
-        // Without parallel compilation the initial traffic and the visible
-        // world share one driver queue. Submit the world's buffers first.
-        if (!docked || this.renderer.extensions?.has?.('KHR_parallel_shader_compile')) this.startTrafficLinks?.();
+        // On phones, atlas uploads compete with the world's first draw even
+        // with parallel shader links. Submit its buffers before the traffic.
+        if (!docked || (!this.touchDevice && this.renderer.extensions?.has?.('KHR_parallel_shader_compile'))) this.startTrafficLinks?.();
         // A title visit never needs the flight fracture headers. Start this
         // small request alongside the encounter assets behind the loading veil.
         this.prepareFreighterPaint = docked && !this.renderer.extensions?.has?.('KHR_parallel_shader_compile');
@@ -7859,6 +7881,7 @@ export class SpaceRenderer {
         this.wreckCachePort?.postMessage('cancel');
         if (this.disposed) return;
         this.disposed = true;
+        this.textureUploads?.clear();
         this.startTrafficLinks?.();
         // Hide and detach immediately, but do not invalidate materials that
         // compileAsync is still polling during a quick session replacement.

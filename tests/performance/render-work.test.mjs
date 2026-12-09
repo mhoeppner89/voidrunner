@@ -5,7 +5,7 @@ registerHooks({ resolve(specifier, context, next) {
     return next(specifier === 'three' ? new URL('../../vendor/three.module.min.js', import.meta.url).href : specifier, context);
 } });
 const THREE = await import('three');
-const { skipHiddenWorldMatrices, markAttributeSpan, prepareRenderScene, drawWarmupBuffers, finishSubmittedPrograms } = await import('../../src/game/renderWork.js');
+const { FrameTextureUploads, prepareSceneTextures, skipHiddenWorldMatrices, markAttributeSpan, prepareRenderScene, drawWarmupBuffers, finishSubmittedPrograms } = await import('../../src/game/renderWork.js');
 const { CanvasSizeCache } = await import('../../src/game/canvasSizeCache.js');
 const { SpaceRenderer } = await import('../../src/game/render.js');
 
@@ -436,4 +436,36 @@ test('an interrupted traffic stage releases its representatives and retries both
     assert.equal(await r.prepareNewTrafficModel('talon',{}),true);
     assert.equal(layouts.length,2,'only successfully linked layouts may be skipped');
     r.disposeCombatWarmup();r.stationWarmupTarget.dispose();assert.deepEqual(disposed,layouts);
+});
+
+test('concurrent phone hull and station batches share an upload slot and respect a launch hold',async()=>{
+    const frames=[],uploaded=[];
+    const queue=new FrameTextureUploads(callback=>frames.push(callback));
+    function batch(name,held,cancel){
+        const scene=new THREE.Scene();
+        const material=new THREE.MeshStandardMaterial();
+        for(const slot of ['map','normalMap']){
+            const texture=new THREE.Texture({width:512,height:512,close(){}});
+            texture.needsUpdate=true;
+            texture.name=name+' '+slot;
+            material[slot]=texture;
+        }
+        scene.add(new THREE.Mesh(new THREE.PlaneGeometry(),material));
+        return prepareSceneTextures({initTexture:t=>uploaded.push(t.name)},scene,cancel,queue,held);
+    }
+    const step=async()=>{assert.equal(frames.length,1);frames.shift()();await new Promise(resolve=>setImmediate(resolve));};
+    let launching=false,cancelled=false;
+    const hull=batch('hull',()=>launching,()=>cancelled);
+    const station=batch('local',()=>false,()=>false);
+    await step();
+    launching=true;
+    await step();await step();await step();
+    assert.deepEqual(uploaded,['hull map','local map','local normalMap']);
+    assert.ok(await station);
+    launching=false;await step();assert.ok(await hull);
+    assert.deepEqual(uploaded.at(-1),'hull normalMap');
+    const interrupted=batch('disposed',()=>true,()=>cancelled);
+    cancelled=true;await step();
+    assert.equal(await interrupted,false);
+    assert.equal(frames.length,0);
 });

@@ -319,6 +319,12 @@ test('quiet station streaming waits for first flight, honors data saving and loa
         assert.deepEqual(requests, []);
     }
     connection.effectiveType = '4g';
+    renderer.beginDeparture('helix');
+    const release=renderer.departureQuietUntil;
+    renderer.updateWreckCache(release-1,true);
+    assert.deepEqual(requests,[],'remote ports stay out of departure');
+    // Use a fresh time origin for the ordinary quiet-window checks below.
+    renderer.departureQuietUntil=undefined;
     renderer.updateWreckCache(17000, false);
     renderer.updateWreckCache(21999, true);
     assert.deepEqual(requests, []);
@@ -418,4 +424,19 @@ test('interrupted station and graveyard links keep the visible fallback and its 
  assert.ok(discarded.at(-1).getObjectByName(config.id),'the prepared detail was discarded');
  assert.deepEqual(field.children,[collision]);assert.deepEqual(r.graveyardModelMeshes,[collision]);
  r.graveyardPlating.dispose();r.stationWarmupTarget.dispose();
+});
+
+test('docking resumes forecast uploads and an urgent pilot promotes the pending hull without refetching',()=>{
+    const r=Object.create(SpaceRenderer.prototype),loads=[];
+    r.glbShipModels=new Map();r.glbShipLoading=new Map();
+    r.ensureGlbShipModel=id=>{loads.push(id);r.glbShipLoading.set(id,Promise.resolve());};
+    r.beginDeparture('helix');
+    r.preloadGlbShips(['torsas','torsas'],{departure:true,encounter:true});
+    assert.equal(r.departureQuietUntil,0);assert.deepEqual(loads,['torsas']);
+    r.beginDeparture('rook');
+    const trader={id:'lane-2',role:'trader'};
+    r.queueTrafficHull(trader,'torsas',true);
+    assert.ok(r.forecastVariants.has('torsas'));
+    r.targetId=trader.id;r.queueTrafficHull(trader,'torsas',true);
+    assert.equal(r.forecastVariants.has('torsas'),false);assert.deepEqual(loads,['torsas']);
 });
