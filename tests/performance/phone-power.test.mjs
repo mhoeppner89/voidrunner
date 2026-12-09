@@ -370,3 +370,18 @@ test('recorded WebKit callbacks keep every 30 fps draw two refreshes apart', () 
         assert.ok(Math.abs(intervals.reduce((a,b) => a+b, 0) / intervals.length - 1000/30) < 0.1);
     }
 });
+
+test('a delayed 30 fps frame does not trigger a catch-up draw on the very next refresh',()=>{
+    const budget = new FrameBudget();
+    const draws = [0,17,33,50,80,96,113,130,147,163,180].filter(time=>budget.take(time,30)!==null);
+    assert.deepEqual(draws,[0,33,80,113,147,180]);
+});
+
+test('a late launch callback runs only the fixed ticks remaining under the cover',()=>{
+    const s=frameSession();
+    s.departureHandoff={until:s.save.world.time+3/60};
+    let releases=0;
+    s.finishDepartureHandoff=()=>{releases++;};
+    s.updateFrame(100);
+    assert.equal(s.steps,3);assert.equal(releases,1);
+});

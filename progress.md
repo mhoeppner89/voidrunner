@@ -2626,3 +2626,22 @@ Phone flight rendering
 - Physical comparisons use seed 718. Captures and frame traces belong in the main checkout's output/phone-render/ directory.
 
 - Seed 718, full-width Performance, 15 s still and 15 s turning at up to 50°/s: Pixel 8a (869 px) 59.43 / 59.36 fps, p95 16.9 ms in both; iPhone 11 (896 px) 60.01 / 60.00 fps, p95 17 ms in both. Compared to the full half-resolution march at the same pose, centre-crop luminance high-pass RMS was 99.8% / 102.3% on Pixel and 99.6% / 103.0% on iPhone (still / turning). The motion-dependent history weight trades a little more grain in turns for faster response. Captures and the full branch verification are in the main checkout’s output/phone-final/.
+
+Cold Helix launches on Pixel 8a and iPhone 11, seed 718. The packaged baseline
+traces identified the quiet-flight request for Rook and its parked Lancer's
+4096² albedo and normal maps and 2048² material map. Phone model uploads now
+share one slot per refresh, with unfinished forecast atlases held during launch.
+The local berth can launch while its model finishes. Bitmap row order, straight
+alpha and sRGB/linear uploads are checked on both phones. For the ten-second
+capture, run device-scenes.mjs from the packaged dist directory with CAPACITY=1,
+EXTRA=cold, EVENTS=launch, LAUNCH_WINDOW=1 and LAUNCH_IMAGE_FIXTURE=1.
+
+A cold fallback also left the real view without resident programs. A docked
+warmup timeout or context restore now submits that view under the dock. The sky
+band uses the same worker decoder with its original vertical orientation. Large
+forecast transfers wait for a dock visit or the end of departure's quiet period,
+while a priority target can still request its hull immediately.
+A separate context-loss trial exposed first-use shader queries as a ship finished
+its arrival fade. Recovery now includes the retained opaque and fading hull
+materials. A Safari trace also showed a short 30 fps catch-up draw followed by a
+three-refresh gap. After a late 30 fps frame the deadline now follows that draw.

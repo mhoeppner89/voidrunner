@@ -52,8 +52,6 @@ import {planCombatFlight, combatPursuitDirection, friendlyFiringLaneBlocked} fro
 import { combatTargetEligible, tracksActivePlayer } from './combatTargeting.js';
 import {getPdcDefenseChannel} from './pdcFireControl.js';
 import {FLAK} from './bargeLaunchers.js';
-// Launch waits at most this long for the local station's collider.
-const LAUNCH_STATION_WAIT_MS = 3000;
 const FLAK_STILL=Object.freeze([0,0,0]);
 import {beforeMemoryJump, scheduleMemoryArrival, tickMemory, rememberPilot, endRival, spawnRival, memoryEncounterOpen, checkpointRival, patrolGreeting} from './careerMemory.js';
 import {MISSILE_PADDING,cockpitLockState,updateMissileWarning,guideMissile,beginRackLock,rackLockProgress,torpedoMobilityFactor,wearFighterDrive,relativeIntercept,closestHullPoint} from './weaponFlight.js';
@@ -1398,6 +1396,14 @@ export class GameSession extends FieldCollision {
         yield* renderer.scenePreparation;
         delete renderer.scenePreparation;
         this.renderer = renderer;
+        renderer.restoreDockView = () => {
+            const port=this.save.player.dockedAt;
+            if (this.flightPrepared && port && !this.launchPreparing)
+                requestAnimationFrame(() => {
+                    void renderer.prepareRestoredDockView(() => this.active && this.save.player.dockedAt === port && !this.launchPreparing)
+                        .catch(error => console.warn('Dock view recovery interrupted.', error));
+                });
+        };
         this.renderer.setSystem?.(this.save.player.systemId);
         if (this.qualityScale !== 1)
             this.renderer.setQualityScale(this.qualityScale);
@@ -1426,8 +1432,9 @@ export class GameSession extends FieldCollision {
         if (!this.renderer)
             return;
         const departures=this.departureTrafficHulls?.(LOCATIONS[this.save.player.dockedAt])??[];
-        this.renderer.preloadGlbShips?.(departures.map(npcFlightVariant),{encounter:true});
-        await prepareFlightColliders([...departures.map(npcFlightVariant),playerShipVariant(this.save.player.shipId), preferredNpcHull('pirates','pirate'), ...this.ships.map(npcFlightVariant)]);
+        const forecast = departures.map(npcFlightVariant);
+        this.renderer.preloadGlbShips?.(forecast,{encounter:true,departure:true});
+        await prepareFlightColliders([...forecast,playerShipVariant(this.save.player.shipId), preferredNpcHull('pirates','pirate'), ...this.ships.map(npcFlightVariant)]);
         if (this.renderer.firstCombatVariant) {
             const variant=this.renderer.firstCombatVariant, preparation={};
             queueCapitalSections(preparation,{},variant,npcShipScaleForVariant(variant));
@@ -1450,11 +1457,14 @@ export class GameSession extends FieldCollision {
         this.renderer.syncShips(this.ships);
         this.renderer.syncProjectiles(this.projectiles, this.projStore);
         this.renderer.syncPickups(this.pickups, this.pickupStore);
-        // On a timeout or a backgrounded tab the first visible frame performs
-        // the fallback. A forced draw here would block the same loading veil.
+        // A lost context or a timed-out warmup can leave no resident programs.
+        // Give the visible dock a chance to warm its real view after release.
+        let restoreDockView=false;
         if (!globalThis.document?.hidden) {
+            const generation=this.renderer.contextGeneration;
             const ready = await this.renderer.prepareActiveScene?.({docked:Boolean(dock),departureStation:dock});
-            if (ready !== false && !globalThis.document?.hidden) {
+            restoreDockView = Boolean(dock) && (ready === false || generation !== this.renderer.contextGeneration);
+            if (!restoreDockView && ready !== false && !globalThis.document?.hidden) {
                 const stationCollider=this.renderer.stationColliders?.get(dock);
                 if(stationCollider) fittedPlayerBerths(dock,playerShipVariant(this.save.player.shipId),stationCollider);
                 this.renderer.markVisibleShipsPresented?.();
@@ -1462,6 +1472,8 @@ export class GameSession extends FieldCollision {
             }
         }
         this.flightPrepared = true;
+        if (restoreDockView) this.renderer.restoreDockView?.();
+        if (dock) this.renderer.preloadDockedAtlases?.();
     }
     currentNavLocationIds() {
         const ids = navLocationIdsForSystem(this.save.player.systemId);
@@ -2848,7 +2860,10 @@ export class GameSession extends FieldCollision {
         const observerActive = Boolean(this.arena?.observer);
         const observerScale = observerActive ? (this.observerPaused ? 0 : this.observerSpeed) : 1;
         this.simAccumulator += dt * observerScale;
-        if (this.departureHandoff) this.simAccumulator = Math.min(this.simAccumulator,SIM_STEP);
+        if (this.departureHandoff) {
+            const remaining = this.departureHandoff.until - this.save.world.time;
+            this.simAccumulator = Math.min(this.simAccumulator,Math.max(0,remaining + 1e-8));
+        }
         // Hard cap so a stall/tab-switch can't queue an unbounded catch-up burst.
         const maxCatchUp = observerActive ? MAX_SIM_STEPS * 6 : MAX_SIM_STEPS;
         if (this.simAccumulator > SIM_STEP * maxCatchUp)
@@ -3077,7 +3092,7 @@ export class GameSession extends FieldCollision {
         }
     }
     async finishDepartureHandoff(flying) {
-        const {loading}=this.departureHandoff;
+        const {loading,port}=this.departureHandoff;
         this.flightPrepared=false;
         try {
             if (flying && this.ui.isModalOpen) {
@@ -3099,6 +3114,7 @@ export class GameSession extends FieldCollision {
         } catch(error) {
             console.warn('Departure view preparation was interrupted.',error);
         } finally {
+            if (flying) this.renderer.beginDeparture?.(port);
             this.departureHandoff=undefined;
             this.departurePresented=true;
             this.flightPrepared=true;
@@ -14536,6 +14552,11 @@ export class GameSession extends FieldCollision {
         this.ui.hideHud();
         recordMarketVisit(this.save.world, locationId);
         this.ui.showDock(this.save, locationId, {arrival:true});
+        if (this.renderer.preloadGlbShips) {
+            const arrivals = this.departureTrafficHulls(LOCATIONS[locationId]);
+            this.renderer.preloadGlbShips(arrivals.map(npcFlightVariant),{encounter:true,departure:true});
+            this.renderer.preloadDockedAtlases?.();
+        }
         if(this.ui.afterDockArrival)this.ui.afterDockArrival(()=>{if(this.save.player.dockedAt===locationId)this.showTutorialDockBriefing();});
         else this.showTutorialDockBriefing();
         this.persistSave();
@@ -14597,17 +14618,10 @@ export class GameSession extends FieldCollision {
                 return false;
             }
             const location = LOCATIONS[locationId];
-            // The launch berth needs only this station's collider. Start the
-            // system's other stations streaming, but never hold the launch on
-            // them (slow-4G baseline: waiting for every station and its parked
-            // hulls blew the startup timeout).
-            // Without a collider yet, the authored berth (fittedPlayerBerths' own
-            // fallback) launches the ship and the collider attaches when it lands.
-            if (stationApproach(locationId)) {
-                this.renderer.ensureStationModels(location.systemId, locationId);
-                const local = this.renderer.stationModelLoads?.get(locationId);
-                if (local) await Promise.race([local, new Promise(resolve => setTimeout(resolve, LAUNCH_STATION_WAIT_MS))]);
-            }
+            // The authored berth is available offline. A station that is
+            // still streaming can publish its fitted collider independently.
+            this.renderer.beginDeparture?.(locationId);
+            if (stationApproach(locationId)) void this.renderer.ensureStationModels(location.systemId, locationId);
             // The prior sortie remains open while the pilot reviews the debrief and
             // pays for service. Close it only after those dock-side transactions,
             // then start a fresh ledger for the departure now being prepared.
@@ -14676,7 +14690,7 @@ export class GameSession extends FieldCollision {
                 // Three seeded lane slots can enter on the first three real simulation
                 // ticks. Keep the existing departure cover until their first draw.
                 const film=this.ui.planetTransitOverlay?.dataset.awaitingFlight==='true';
-                this.departureHandoff={until:this.save.world.time+STATION_TRAFFIC_TARGET*SIM_STEP, loading:!film};
+                this.departureHandoff={port:locationId,until:this.save.world.time+STATION_TRAFFIC_TARGET*SIM_STEP, loading:!film};
                 if(!film)this.ui.setLoading(true,t('PREPARING FLIGHT'));
             }
             this.ui.hideDock({awaitFlight:true});

@@ -11,13 +11,48 @@ const COMPONENT_SIZE = { 5120: 1, 5121: 1, 5122: 2, 5123: 2, 5125: 4, 5126: 4 };
 const TYPE_COUNT = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
 const LITTLE_ENDIAN = new Uint8Array(new Uint32Array([1]).buffer)[0] === 1;
 
-const decodeImage = (bytes, mime) => {
-    const blob = new Blob([bytes], { type: mime });
+// A single worker owns bitmap decoding across station, concourse and hull
+// loads. Browsers without transferable ImageBitmaps use the same GL settings.
+let imageWorker, workerUnavailable = false, imageRequest = 0;
+const waitingImages = new Map();
+function workerBitmap(blob, flipY) {
+    if (workerUnavailable || typeof Worker === 'undefined') return;
+    if (!imageWorker) {
+        try {
+            imageWorker = new Worker(new URL('./modelImageWorker.js', import.meta.url));
+            imageWorker.onmessage = ({data:{id,image}}) => {
+                waitingImages.get(id)?.(image);
+                waitingImages.delete(id);
+            };
+            imageWorker.onerror = () => {
+                workerUnavailable = true;
+                imageWorker.terminate();
+                imageWorker = undefined;
+                for (const resolve of waitingImages.values()) resolve();
+                waitingImages.clear();
+            };
+        } catch { workerUnavailable = true; return; }
+    }
+    const id = ++imageRequest;
+    return new Promise(resolve => {
+        waitingImages.set(id,resolve);
+        try { imageWorker.postMessage({id,blob,flipY}); }
+        catch { waitingImages.delete(id); resolve(); }
+    });
+}
+
+export async function decodeModelImage(blob, flipY = false) {
     if (typeof createImageBitmap === 'function') {
-        return createImageBitmap(blob).catch(() => loadViaImage(blob));
+        const image = await workerBitmap(blob,flipY);
+        if (image) return image;
+        try {
+            return await createImageBitmap(blob,{
+                imageOrientation:flipY?'flipY':'none', premultiplyAlpha:'none', colorSpaceConversion:'none',
+            });
+        } catch { /* The HTML decoder can still support this image format. */ }
     }
     return loadViaImage(blob);
-};
+}
 const loadViaImage = (blob) => new Promise((resolve, reject) => {
     const url = URL.createObjectURL(blob);
     const image = new Image();
@@ -36,10 +71,14 @@ const loadViaImage = (blob) => new Promise((resolve, reject) => {
 // Only live pixels are shared. A digest avoids retaining the compressed GLB
 // or mistaking equally sized textures for one another.
 const liveImageSources = new Map();
-async function sharedImageSource(bytes, mime, decode) {
-    if (!globalThis.crypto?.subtle || typeof WeakRef !== 'function') return decode();
-    const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
-    const key = mime + ':' + Array.from(digest, n => n.toString(16).padStart(2,'0')).join('');
+async function sharedImageSource(bytes, mime, decode, digestKey) {
+    if (typeof WeakRef !== 'function') return decode();
+    if (!digestKey) {
+        if (!globalThis.crypto?.subtle) return decode();
+        const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+        digestKey = Array.from(digest, n => n.toString(16).padStart(2,'0')).join('');
+    }
+    const key = mime + ':' + digestKey;
     const entry = liveImageSources.get(key);
     const source = entry?.pending ?? entry?.ref?.deref();
     if (source) return source;
@@ -58,9 +97,9 @@ async function sharedImageSource(bytes, mime, decode) {
 // The wreck variants carry identical embedded maps. Share their immutable
 // pixels, while keeping each material's texture settings and disposal separate.
 // The cache belongs to one batch of models and is released when it finishes.
-function decodeImageSource(bytes, mime, batch, reuseImages) {
-    const read = () => decodeImage(bytes, mime).then(bitmap => new THREE.Source(bitmap));
-    const decode = () => reuseImages ? sharedImageSource(bytes,mime,read) : read();
+function decodeImageSource(bytes, mime, batch, reuseImages, digestKey) {
+    const read = () => decodeModelImage(new Blob([bytes], {type:mime})).then(bitmap => new THREE.Source(bitmap));
+    const decode = () => reuseImages ? sharedImageSource(bytes,mime,read,digestKey) : read();
     if (!batch) return decode();
     const key = `${mime}:${bytes.length}`;
     const bucket = batch.get(key) ?? [];
@@ -110,11 +149,12 @@ export async function loadGlb(url, imageBatch, options) {
         const arrayBuffer = options?.packed
             ? await fetchModelBytes(url + '.gz').catch(() => fetchModelBytes(url))
             : await fetchModelBytes(url, options?.transferPriority);
+        await options?.beforeBuild?.();
         return await buildGlbScene(arrayBuffer, imageBatch, {...options, modelURL:url, reuseImages:true});
     } finally { activeLoads--; }
 }
 
-export async function buildGlbScene(arrayBuffer, imageBatch, { omitDetailMaps = false, reuseImages = false, modelURL, renderer, exactPositions = false } = {}) {
+export async function buildGlbScene(arrayBuffer, imageBatch, { omitDetailMaps = false, reuseImages = false, modelURL, renderer, beforeBuild, exactPositions = false } = {}) {
     const { json, bin } = parseContainer(arrayBuffer);
     const views = (json.bufferViews ?? []).map(view => bin.subarray(view.byteOffset ?? 0, (view.byteOffset ?? 0) + view.byteLength));
     if (json.extensionsRequired?.includes('EXT_meshopt_compression')) {
@@ -159,9 +199,11 @@ export async function buildGlbScene(arrayBuffer, imageBatch, { omitDetailMaps = 
                         .setWorkerLimit(1).detectSupport(renderer ?? {extensions:{has:()=>false}});
                 }
                 sources[index] = await new Promise((resolve,reject) => ktx.parse(bytes.slice().buffer,resolve,reject));
-            } else sources[index] = await decodeImageSource(bytes, image.mimeType ?? 'image/png', imageBatch, reuseImages);
+            } else sources[index] = await decodeImageSource(bytes, image.mimeType ?? 'image/png', imageBatch, reuseImages,
+                image.uri?.match(/^\.\.\/shared\/([0-9a-f]{64})\.(?:png|webp|jpg)$/)?.[1]);
         }
     } finally { ktx?.dispose(); }
+    await beforeBuild?.();
     const wrapping = (value) => value === 33071 ? THREE.ClampToEdgeWrapping : value === 33648 ? THREE.MirroredRepeatWrapping : THREE.RepeatWrapping;
     const textureDefs = json.textures ?? sources.map((_, source) => ({ source }));
     const textures = textureDefs.map((definition, index) => {
@@ -173,6 +215,8 @@ export async function buildGlbScene(arrayBuffer, imageBatch, { omitDetailMaps = 
         // Keep painted panel detail legible at grazing angles. Three.js clamps
         // this request to the device's supported anisotropy level.
         texture.anisotropy = 8;
+        texture.flipY = false;
+        texture.name = json.images?.[imageIndex(definition, index)]?.name ?? '';
         const sampler = json.samplers?.[definition.sampler];
         // glTF defaults to REPEAT even when the sampler or its wrap fields
         // are omitted. Blender commonly omits these default-valued fields.

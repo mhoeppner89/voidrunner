@@ -5,7 +5,7 @@ registerHooks({ resolve(specifier, context, next) {
     return next(specifier === 'three' ? new URL('../../vendor/three.module.min.js', import.meta.url).href : specifier, context);
 } });
 const THREE = await import('three');
-const { skipHiddenWorldMatrices, markAttributeSpan, prepareRenderScene, drawWarmupBuffers, finishSubmittedPrograms } = await import('../../src/game/renderWork.js');
+const { FrameTextureUploads, prepareSceneTextures, skipHiddenWorldMatrices, markAttributeSpan, prepareRenderScene, drawWarmupBuffers, finishSubmittedPrograms } = await import('../../src/game/renderWork.js');
 const { CanvasSizeCache } = await import('../../src/game/canvasSizeCache.js');
 const { SpaceRenderer } = await import('../../src/game/render.js');
 
@@ -382,6 +382,35 @@ test('a session that times out releases flight before its next visible render',a
     await GameSession.prototype.prepareFlightScene.call(session);assert.equal(draws,1);
 });
 
+test('a docked warmup that misses its deadline schedules recovery after the dock opens',async()=>{
+    const {GameSession}=await import('../../src/game/game.js');
+    const events=[];
+    const session={save:{player:{dockedAt:'helix'}},ships:[],renderer:{updateCamera(){},syncShips(){},syncProjectiles(){},syncPickups(){},
+        async prepareActiveScene(){return false;},restoreDockView(){assert.ok(session.flightPrepared);events.push('recover');},
+        render(){events.push('draw');}}};
+    await GameSession.prototype.prepareFlightScene.call(session);
+    assert.deepEqual(events,['recover']);
+});
+
+test('dock recovery starts with the actual frame and compiles visible materials and the retained flight paint with the original lights',async()=>{
+    const r=Object.create(SpaceRenderer.prototype),scene=new THREE.Scene(),visible=new THREE.Mesh(),hidden=new THREE.Mesh(),sun=new THREE.DirectionalLight();
+    hidden.visible=false;scene.add(visible,hidden,sun);
+    const warm=new THREE.Group(),paint=new THREE.Mesh();warm.add(paint);
+    const calls=[];
+    Object.assign(r,{scene,combatWarmupRoot:warm,camera:new THREE.PerspectiveCamera(),render(){calls.push('draw');},renderer:{
+        getRenderTarget(){},setRenderTarget(){},info:{programs:[]},compile(objects,camera,lighting){
+            const meshes=[],lights=[];
+            objects.traverse(o=>{if(o.isMesh)meshes.push(o);});
+            for(const tree of [lighting,objects])tree.traverseVisible(o=>{if(o.isLight)lights.push(o);});
+            assert.deepEqual(meshes,[visible,paint]);assert.deepEqual(lights,[sun]);calls.push('compile');
+        }}});
+    await r.prepareRestoredDockView(()=>false);
+    assert.deepEqual(calls,[]);
+    await r.prepareRestoredDockView(()=>true);
+    assert.deepEqual(calls,['draw','compile']);
+    for(const mesh of [visible,hidden,paint]){mesh.geometry.dispose();mesh.material.dispose();}
+});
+
 test('parallel drivers can build flight effects while encounter assets load, and compile the final scene afterwards',async()=>{
     const r=Object.create(SpaceRenderer.prototype),calls=[],model=new THREE.Group(),root=new THREE.Group();
     let release;
@@ -436,4 +465,36 @@ test('an interrupted traffic stage releases its representatives and retries both
     assert.equal(await r.prepareNewTrafficModel('talon',{}),true);
     assert.equal(layouts.length,2,'only successfully linked layouts may be skipped');
     r.disposeCombatWarmup();r.stationWarmupTarget.dispose();assert.deepEqual(disposed,layouts);
+});
+
+test('concurrent phone hull and station batches share an upload slot and respect a launch hold',async()=>{
+    const frames=[],uploaded=[];
+    const queue=new FrameTextureUploads(callback=>frames.push(callback));
+    function batch(name,held,cancel){
+        const scene=new THREE.Scene();
+        const material=new THREE.MeshStandardMaterial();
+        for(const slot of ['map','normalMap']){
+            const texture=new THREE.Texture({width:512,height:512,close(){}});
+            texture.needsUpdate=true;
+            texture.name=name+' '+slot;
+            material[slot]=texture;
+        }
+        scene.add(new THREE.Mesh(new THREE.PlaneGeometry(),material));
+        return prepareSceneTextures({initTexture:t=>uploaded.push(t.name)},scene,cancel,queue,held);
+    }
+    const step=async()=>{assert.equal(frames.length,1);frames.shift()();await new Promise(resolve=>setImmediate(resolve));};
+    let launching=false,cancelled=false;
+    const hull=batch('hull',()=>launching,()=>cancelled);
+    const station=batch('local',()=>false,()=>false);
+    await step();
+    launching=true;
+    await step();await step();await step();
+    assert.deepEqual(uploaded,['hull map','local map','local normalMap']);
+    assert.ok(await station);
+    launching=false;await step();assert.ok(await hull);
+    assert.deepEqual(uploaded.at(-1),'hull normalMap');
+    const interrupted=batch('disposed',()=>true,()=>cancelled);
+    cancelled=true;await step();
+    assert.equal(await interrupted,false);
+    assert.equal(frames.length,0);
 });
