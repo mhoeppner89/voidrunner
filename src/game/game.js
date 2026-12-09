@@ -1396,8 +1396,6 @@ export class GameSession extends FieldCollision {
         delete renderer.scenePreparation;
         this.renderer = renderer;
         this.renderer.setSystem?.(this.save.player.systemId);
-        if (this.renderer.isIOS && this.save.settings.quality === 'high')
-            this.qualityScale = this.renderer.lastQualityScale;
         if (this.qualityScale !== 1)
             this.renderer.setQualityScale(this.qualityScale);
         this.renderer.canvas.addEventListener('pointerdown', this.onSpacePointerDown, { passive: true });
@@ -2778,6 +2776,7 @@ export class GameSession extends FieldCollision {
     };
     frameBody = (now) => this.updateFrame(now);
     resetQualitySample() {
+        this.slowQualityWindows = this.fastQualityWindows = 0;
         this.fpsSampleAt = undefined;
         this.fpsFrames = 0;
     }
@@ -15509,10 +15508,8 @@ export class GameSession extends FieldCollision {
         else if (key === 'quality' && (value === 'auto' || value === 'low' || value === 'high')) {
             this.save.settings.quality = value;
             this.resetQualitySample();
-            // Apply the tier (640/720/1280 base) as well as the scale; 'auto'
-            // restores the full resolution and lets the governor manage it.
             this.renderer?.setQualityMode(value);
-            this.qualityScale = value === 'low' ? 0.72 : 1;
+            this.qualityScale = value === 'low' && !(this.renderer?.touchDevice || this.renderer?.isIOS) ? 0.72 : 1;
             this.renderer?.setQualityScale(this.qualityScale);
         }
         else if (key === 'powerMode' && ['auto','battery','performance'].includes(value)) {
@@ -15534,11 +15531,18 @@ export class GameSession extends FieldCollision {
             location.reload();
     }
     sampleFlightQuality(now) {
-        if (!(this.save.settings.quality === 'auto' || this.renderer.isIOS) || this.save.player.dockedAt || this.ui.isModalOpen || this.ui.planetTransitOverlay?.dataset.awaitingFlight === 'true') {
+        const phone = this.renderer.touchDevice || this.renderer.isIOS;
+        if (!(this.save.settings.quality === 'auto' || phone) || this.save.player.dockedAt || this.ui.isModalOpen || this.ui.planetTransitOverlay?.dataset.awaitingFlight === 'true') {
             this.resetQualitySample();
             return;
         }
         if (!Number.isFinite(now)) return;
+        const targetFps = this.renderBudget?.target(this.save.settings.powerMode, this.renderer.touchDevice)
+            ?? flightFrameRate(this.save.settings.powerMode, this.renderer.touchDevice);
+        if (targetFps !== this.qualitySampleTarget) {
+            this.qualitySampleTarget = targetFps;
+            this.resetQualitySample();
+        }
         if (!Number.isFinite(this.fpsSampleAt) || now < this.fpsSampleAt) {
             this.fpsSampleAt = now;
             this.fpsFrames = 0;
@@ -15550,10 +15554,18 @@ export class GameSession extends FieldCollision {
         // Render animation dt is intentionally capped after a stall; using it
         // here hid the true frame rate and delayed recovery in dense scenes.
         const fps = this.fpsFrames / elapsed;
-        const targetFps = this.renderBudget?.target(this.save.settings.powerMode, this.renderer.touchDevice)
-            ?? flightFrameRate(this.save.settings.powerMode, this.renderer.touchDevice);
         const scale = this.qualityScale ?? this.renderer.lastQualityScale ?? 1;
-        if (fps < targetFps * 0.75)
+        if (phone) {
+            this.slowQualityWindows = fps < targetFps * .9 ? (this.slowQualityWindows ?? 0) + 1 : 0;
+            this.fastQualityWindows = fps > targetFps * .97 ? (this.fastQualityWindows ?? 0) + 1 : 0;
+            if (this.slowQualityWindows >= 2) {
+                this.qualityScale = Math.max(.7, scale - .1);
+                this.slowQualityWindows = 0;
+            } else if (this.fastQualityWindows >= 5) {
+                this.qualityScale = Math.min(1, Math.round((scale + .1) * 10) / 10);
+                this.fastQualityWindows = 0;
+            }
+        } else if (fps < targetFps * 0.75)
             this.qualityScale = Math.max(0.5, scale - 0.15);
         else if (fps > targetFps * 0.93)
             this.qualityScale = Math.min(1, scale + 0.04);

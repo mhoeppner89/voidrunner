@@ -178,10 +178,10 @@ test('flight warmup compiles world materials only for their linear scene target 
     await s.prepareActiveScene();
     assert.deepEqual(compiled,[hdr,hdr]);assert.equal(target,previous);assert.equal(initialized,1);
     assert.equal(warmup.parent,null);assert.equal(s.pendingShaderCompiles.size,0);
-    compiled.length=0;s.isIOS=true;
+    compiled.length=0;s.isIOS=true;s.bloomSceneTarget=undefined;s.bloomEnabled=()=>false;
     s.renderer.domElement={width:640,height:360};
     await s.prepareActiveScene();
-    assert.deepEqual(compiled,[s.pixelSceneTarget,s.pixelSceneTarget,null],'iOS prepares shadow/no-shadow HDR scenes and its bounded resolve');
+    assert.deepEqual(compiled,[s.pixelSceneTarget,s.pixelSceneTarget,null],'Low prepares both world variants and the pixel resolve');
     assert.equal(s.pixelQuad.material,s.pixelResolveMaterial);
     s.pixelSceneTarget.dispose();s.pixelResolveMaterial.dispose();s.pixelQuad.geometry.dispose();
 });
@@ -202,6 +202,12 @@ test('off-scene postprocess and planetary ring passes are prepared before flight
     assert.deepEqual(calls.slice(2,5).map(call=>call.material),[bright,blur,composite]);
     assert.equal(calls[5].object,volume);assert.equal(calls[6].object,particles);
     assert.equal(quad.material,material);assert.equal(target,null);
+    calls.length=0;s.isIOS=true;
+    await s.prepareActiveScene();
+    assert.deepEqual(calls.map(call=>call.target),[hdr,hdr,blurA,blurB,null]);
+    assert.deepEqual(calls.slice(2).map(call=>call.material),[bright,blur,composite]);
+    assert.equal(s.pixelSceneTarget,undefined,'Apple bloom uses the shared HDR scene');
+
 });
 
 test('a later Apple submission pushes the quiet period past the first deadline',async()=>{

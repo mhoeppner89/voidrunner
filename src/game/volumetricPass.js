@@ -215,7 +215,8 @@ export class VolumetricPass {
             this.depthCopy.depthTexture.minFilter = this.depthCopy.depthTexture.magFilter = THREE.NearestFilter;
             this.renderer.initRenderTarget(this.depthCopy);
         }
-        const w = Math.max(2, Math.round(width * this.scale)), h = Math.max(2, Math.round(height * this.scale));
+        const scale = this.provider?.marchScale ?? this.scale;
+        const w = Math.max(2, Math.round(width * scale)), h = Math.max(2, Math.round(height * scale));
         if (!this.gasTarget || this.gasTarget.width !== w || this.gasTarget.height !== h) {
             this.gasTarget?.dispose();
             for (const target of this.history) target.dispose();

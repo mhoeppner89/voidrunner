@@ -108,20 +108,18 @@ const MOURNING_ROOT_VISIBILITY_RANGE_SQ = MOURNING_ROOT_VISIBILITY_RANGE * MOURN
 const planetSurfaceCanvases=new Map(), preparedPlanetTextures=new Map();
 let preparingPlanetTextures;
 const planetTextureKey=(seed,base,accent,size,water)=>`${seed}:${base}:${accent}:${size}:${Boolean(water)}`;
-const IOS_RENDER_WIDTH = 640;
-export const IOS_INITIAL_SCALE = 0.82;
-
 export { isAppleTouchDevice };
-export const renderBaseWidth = ({ qualityMode, isIOS = false, touchDevice = false, viewportWidth = 0 }) =>
-    qualityMode === 'low'
-        ? 640
-        : isIOS
-            ? IOS_RENDER_WIDTH
-            : qualityMode === 'high'
-                ? 1280
-                : touchDevice || viewportWidth < 900
-                    ? 720
-                    : 960;
+export function renderBaseWidth({ qualityMode, isIOS = false, touchDevice = false, viewportWidth = 0 }) {
+    if (touchDevice || isIOS) return viewportWidth;
+    if (qualityMode === 'low') return 640;
+    if (qualityMode === 'high') return 1280;
+    return viewportWidth < 900 ? 720 : 960;
+}
+export function flightRenderSize(width, height, qualityMode, scale, phone) {
+    const baseWidth = renderBaseWidth({qualityMode, touchDevice:phone, viewportWidth:width});
+    const desiredWidth = Math.max(288, Math.min(width, baseWidth) * scale);
+    return pixelRenderSize(width, height, desiredWidth, phone, Infinity);
+}
 export const sceneQualityForDevice = ({ qualityMode, isIOS = false }) =>
     isIOS && qualityMode === 'high' ? 'low' : qualityMode;
 // Bloom is deliberately low-frequency. Keeping the main scene at the full
@@ -480,11 +478,6 @@ export class SpaceRenderer {
         this.qualityMode = quality;
         this.isIOS = isAppleTouchDevice();
         this.sceneQuality = sceneQualityForDevice({ qualityMode: quality, isIOS: this.isIOS });
-        if (this.isIOS)
-            this.lastQualityScale = IOS_INITIAL_SCALE;
-        // Touch-primary devices get the phone render tier regardless of CSS
-        // width — landscape phones are 900+ CSS px wide, and the old <900
-        // check silently gave them the desktop 960p tier.
         this.touchDevice = typeof matchMedia === 'function' ? matchMedia('(pointer: coarse)').matches : 'ontouchstart' in window;
         this.shell = this.container.closest('#game-shell');
         this.graveyard = graveyard;
@@ -588,9 +581,7 @@ export class SpaceRenderer {
         this.renderer.domElement.addEventListener('webglcontextlost', this.onContextLost);
         this.renderer.domElement.addEventListener('webglcontextrestored', this.onContextRestored);
         this.applyResize();
-        // iOS uses the bounded scene resolve. Desktop retains bloom; phones
-        // do not allocate its blur targets or run those extra passes.
-        if (!this.isIOS)
+        if (this.bloomEnabled() || (!this.isIOS && this.ringVolumeEnabled))
             this.createBloomPipeline();
         // Warm only the player's current hull. Traffic variants load when an
         // actual ship enters the scene, avoiding six multi-megabyte requests
@@ -721,6 +712,11 @@ export class SpaceRenderer {
             sprite.scale.setScalar(scale);
         });
         applySpaceLighting({hemi:this.hemisphereLight,fill:this.fillLight,key:this.sunLight,rim:this.rimLight},systemId);
+        if (systemId === 'helios-verge') {
+            // The profile supplies a direction. Keep the orthographic field shadow
+            // camera 6,500 units from its target, inside its 100–12,000 clip range.
+            this.sunLight.position.multiplyScalar(6500).add(this.sunLight.target.position);
+        }
     }
     createEnvironmentMap() {
         this.scene.environment = createSpaceEnvironment();
@@ -6837,14 +6833,7 @@ export class SpaceRenderer {
         bindPixelResolve(this.pixelResolveMaterial,this.pixelSceneTarget.texture,this.pixelSceneTarget,this.camera,this.renderer.toneMappingExposure);
         this.renderer.setRenderTarget(null);this.renderer.render(this.pixelQuad,this.pixelCamera);
     }
-    // Bloom costs three extra full-screen passes every frame, which is most of
-    // the GPU bill on a weak chip. iOS skips it as part of its fixed phone
-    // profile; the Low quality tier and the auto governor's low end also skip
-    // it. Desktop/Android auto can turn bloom back on once the device proves it
-    // can keep up.
     bloomEnabled() {
-        if (this.isIOS)
-            return false;
         if (this.qualityMode === 'high')
             return true;
         if (this.qualityMode === 'low')
@@ -7429,7 +7418,7 @@ export class SpaceRenderer {
             // The world always renders to a linear scene target. Only the final
             // fullscreen resolve needs a canvas (sRGB/tone-mapped) variant.
             let sceneTarget;
-            if (!this.isIOS && (this.bloomSceneTarget || this.bloomEnabled() || this.ringVolumeEnabled)) {
+            if (this.bloomSceneTarget || this.bloomEnabled() || (!this.isIOS && this.ringVolumeEnabled)) {
                 if (!this.bloomSceneTarget) this.createBloomPipeline();
                 sceneTarget = this.bloomSceneTarget;
             } else {
@@ -7573,9 +7562,6 @@ export class SpaceRenderer {
         if (this.ringVolumeEnabled && this.azureRingSurface)
             this.azureRingSurface.visible = this.isIOS ? Boolean(this.locationMeshes.get('azure')?.visible) : false;
         const bloomOn = this.bloomEnabled();
-        // Phones and low quality share the depth-aware pixel resolve, without
-        // allocating bloom blur buffers or running glow passes. Both paths
-        // render the world once at the bounded logical pixel resolution.
         // An existing bloom pipeline can resolve the same HDR scene with
         // strength zero. Keep using its colour and depth buffers on Low.
         if (!bloomOn && !ringNearby && !this.bloomSceneTarget) {
@@ -7695,7 +7681,7 @@ export class SpaceRenderer {
     }
     setQualityScale(scale) {
         const next = clamp(scale, 0.55, 1.35);
-        if (Math.abs(next - this.lastQualityScale) < 0.05)
+        if (next === this.lastQualityScale || (next !== 1 && Math.abs(next - this.lastQualityScale) < 0.05))
             return;
         this.lastQualityScale = next;
         this.resize();
@@ -7712,16 +7698,9 @@ export class SpaceRenderer {
         this.viewportWidth = Math.max(1, rect.width);
         this.viewportHeight = Math.max(1, rect.height);
         const aspect = this.viewportWidth / this.viewportHeight;
-        const baseWidth = renderBaseWidth({
-            qualityMode: this.qualityMode,
-            isIOS: this.isIOS,
-            touchDevice: this.touchDevice,
-            viewportWidth: this.viewportWidth,
-        });
-        const desiredWidth=Math.max(288,Math.min(this.viewportWidth,baseWidth)*this.lastQualityScale);
         const phone = this.touchDevice || this.isIOS;
-        const recoverDetail = phone && this.qualityMode !== 'low' && this.lastQualityScale >= 0.8;
-        const {width:renderWidth,height:renderHeight,scale:pixelScale}=pixelRenderSize(this.viewportWidth,this.viewportHeight,desiredWidth,recoverDetail);
+        const {width:renderWidth,height:renderHeight,scale:pixelScale}=flightRenderSize(
+            this.viewportWidth,this.viewportHeight,this.qualityMode,this.lastQualityScale,phone);
         const outputChanged=this.renderer.domElement.width!==renderWidth||this.renderer.domElement.height!==renderHeight;
         if(outputChanged)this.renderer.setSize(renderWidth,renderHeight,false);
         this.renderer.domElement.style.width = `${phone ? this.viewportWidth : renderWidth*pixelScale}px`;

@@ -92,13 +92,16 @@ export class FrameBudget {
             this.callbackAt = now;
             if (delta >= 4 && delta <= 21)
                 this.refreshMs = this.refreshMs === undefined ? delta : this.refreshMs + 0.12 * (delta - this.refreshMs);
-            // At 30 fps WebKit can timestamp the correct refresh several ms early.
-            // Keep a tighter gate at 60 fps to preserve fractional display cadences.
-            const tolerance = rate === 30 ? Math.min(6, (this.refreshMs ?? 1000 / 60) * 0.38) : 0.5;
-            const due = now + tolerance;
-            if (this.nextAt !== undefined && due < this.nextAt) return null;
-            this.nextAt = this.nextAt === undefined || Math.abs(now - this.nextAt) <= tolerance ? now + interval
-                : this.nextAt + Math.max(1, Math.floor((due - this.nextAt) / interval) + 1) * interval;
+            // WebKit can deliver a real refresh several ms either side of the
+            // nominal timestamp. Advance the scheduled deadline, and correct a
+            // small fraction of its phase error to follow fractional refresh.
+            const tolerance = Math.min(6, (this.refreshMs ?? 1000 / 60) * 0.38);
+            const error = now - (this.nextAt ?? now);
+            if (error < -tolerance) return null;
+            if (this.nextAt === undefined || error >= interval - tolerance)
+                this.nextAt = now + interval;
+            else
+                this.nextAt += interval + (Math.abs(error) <= tolerance ? error * .1 : 0);
         }
         const dt = this.lastAt === undefined ? 1 / rate : Math.min(0.1, Math.max(0, (now - this.lastAt) / 1000));
         this.lastAt = now;

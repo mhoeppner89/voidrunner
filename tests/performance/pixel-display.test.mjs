@@ -48,25 +48,34 @@ test('flight resizes the drawing buffer only while drawing its replacement frame
         },
     };
     view.renderPixelScene = () => operations.push('draw');
-    view.setQualityMode('high');
+    view.setQualityMode('low');
+    view.render();
+    assert.equal(canvas.width, 852);
+    operations.length = 0;
     view.setQualityScale(0.82);
     view.render();
     assert.deepEqual(operations, ['clear', 'draw']);
-    assert.equal(canvas.width, 512);
+    assert.equal(canvas.width, 688);
 
     operations.length = 0;
-    view.setQualityScale(0.67);
+    view.setQualityScale(0.7);
     view.resize();
     assert.deepEqual(operations, [], 'the last submitted frame survives until the next draw');
-    assert.equal(canvas.width, 512);
+    assert.equal(canvas.width, 688);
     view.render();
     assert.deepEqual(operations, ['clear', 'draw'], 'pending changes apply once before the new scene');
-    assert.equal(canvas.width, 426);
+    assert.equal(canvas.width, 592);
 
     operations.length = 0;
     view.resize();
     view.render();
     assert.deepEqual(operations, ['draw'], 'unchanged dimensions preserve the buffers');
+    viewport.width = 868.25; viewport.height = 327.25;
+    view.setQualityScale(.98);
+    view.render();
+    view.setQualityScale(1);
+    view.render();
+    assert.deepEqual([canvas.width,canvas.height],[869,328]);
 });
 test('scene edges use only supported, bounded multisampling',()=>{
  const renderer=counts=>({getContext:()=>({getInternalformatParameter:()=>counts})});

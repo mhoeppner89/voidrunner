@@ -4,7 +4,7 @@ import {test} from 'node:test';
 registerHooks({resolve(specifier,context,next){return next(specifier==='three'?new URL('../../vendor/three.module.min.js',import.meta.url).href:specifier,context);}});
 const THREE=await import('three');
 const {GameSession}=await import('../../src/game/game.js');
-const {SpaceRenderer,isAppleTouchDevice,renderBaseWidth,sceneQualityForDevice,IOS_INITIAL_SCALE}=await import('../../src/game/render.js');
+const {SpaceRenderer,isAppleTouchDevice,renderBaseWidth,sceneQualityForDevice}=await import('../../src/game/render.js');
 const {FrameBudget,flightFrameRate}=await import('../../src/game/frameBudget.js');
 const {createRingVolume}=await import('../../src/game/ringVolume.js');
 const {createPixelResolveMaterial}=await import('../../src/game/pixelResolve.js');
@@ -49,20 +49,22 @@ test('phone rendering is bounded at 30 fps on 60/90/120 Hz screens without slowi
     delete saved.settings.powerMode;
     assert.equal(hydrateSave(JSON.parse(JSON.stringify(saved))).settings.powerMode,'auto');
 });
-test('iPhone and desktop-mode iPad use the bounded render profile without changing Android',()=>{
+test('Apple and Android phones share flight sizing and bloom settings',()=>{
     assert.equal(isAppleTouchDevice({ platform: 'iPhone', userAgent: 'Mozilla/5.0' }), true);
     assert.equal(isAppleTouchDevice({ platform: 'MacIntel', userAgent: 'Macintosh', maxTouchPoints: 5 }), true);
     assert.equal(isAppleTouchDevice({ platform: 'Linux armv8l', userAgent: 'Android', maxTouchPoints: 5 }), false);
     assert.equal(isAppleTouchDevice({ platform: 'MacIntel', userAgent: 'Macintosh', maxTouchPoints: 0 }), false);
 
-    assert.equal(renderBaseWidth({ qualityMode: 'high', isIOS: true, touchDevice: true, viewportWidth: 1000 }), 640, 'iOS high mode is capped at the reduced phone render width');
+    for (const isIOS of [true,false]) for (const qualityMode of ['low','auto','high'])
+        assert.equal(renderBaseWidth({qualityMode,isIOS,touchDevice:true,viewportWidth:896}),896);
     assert.equal(sceneQualityForDevice({ qualityMode: 'high', isIOS: true }), 'low', 'iOS high mode uses the low-density environment profile');
     assert.equal(sceneQualityForDevice({ qualityMode: 'high', isIOS: false }), 'high', 'Android high mode keeps its dense environment profile');
-    assert.equal(IOS_INITIAL_SCALE, 0.82, 'iOS starts below full render scale so the governor can recover quickly');
-    assert.equal(renderBaseWidth({ qualityMode: 'high', isIOS: false, touchDevice: true, viewportWidth: 1000 }), 1280, 'Android high mode keeps its existing render tier');
     const ios = Object.create(SpaceRenderer.prototype);
     ios.isIOS = true;
-    assert.equal(ios.bloomEnabled(), false, 'iOS does not pay for HDR bloom');
+    for (const [quality,enabled] of [['low',false],['auto',true],['high',true]]) {
+        ios.qualityMode = quality;
+        assert.equal(ios.bloomEnabled(),enabled);
+    }
     const appleMaterial = { bumpMap: {}, normalMap: {}, roughnessMap: {}, metalnessMap: {}, needsUpdate: false };
     ios.simplifyAppleMaterial(appleMaterial);
     assert.equal(appleMaterial.bumpMap, null, 'iOS removes bump-map shader work');
@@ -90,9 +92,9 @@ test('iPhone High builds the full flight sky and warp field on its bounded scene
     assert.equal(r.hyperdriveStreaks.count, 88);
     assert.equal(r.hyperdriveRings.count, 7);
 });
-test('iOS uses the bounded pixel resolve without bloom when the ring volume is inactive',()=>{
+test('Low graphics uses the bounded pixel resolve when the ring volume is inactive',()=>{
     const r=Object.create(SpaceRenderer.prototype);
-    r.contextLost=false;r.isIOS=true;r.qualityMode='high';r.scene=new THREE.Scene();
+    r.contextLost=false;r.isIOS=true;r.qualityMode='low';r.scene=new THREE.Scene();
     r.camera=new THREE.PerspectiveCamera(60,2,0.1,1000);r.viewProjection=new THREE.Matrix4();r.viewFrustum=new THREE.Frustum();
     r.atmosphereShells=[];r.instanceRoots=new Map();r.locationMeshes=new Map();r.ringVolumeEnabled=false;
     r.updateWorldVisuals=()=>{};
@@ -144,24 +146,39 @@ test('flight preparation does not run combat or submit flight frames under the l
     assert.ok(s.steps<=2,'loading time must not cause a simulation catch-up');
     assert.equal(s.draws.length,1,'flight starts rendering on the first ready frame');
 });
-test('auto quality reacts to real elapsed time during severe stalls without treating a pause as slow flight',()=>{
-    const s=frameSession();s.save.settings.quality='auto';s.qualityScale=1;s.fpsFrames=0;s.fpsAccumulator=0;
+test('phone resolution requires sustained pressure and recovers after headroom returns',()=>{
+    const s=frameSession(true,'performance');
+    s.save.settings.quality='high';s.qualityScale=1;
     s.renderer.setQualityScale=value=>{s.renderer.lastQualityScale=value;};
-    for(const now of [1,501,1001,1501])s.updateFrame(now);
-    assert.ok(s.qualityScale<1,'a 2 fps flight must reduce render load within the first 1.5 s');
-    const beforePause=s.qualityScale;s.ui.isModalOpen=true;
-    for(let now=1601;now<=5001;now+=100)s.updateFrame(now);
-    s.ui.isModalOpen=false;
-    for(let now=5018;now<=6218;now+=17)s.updateFrame(now);
-    assert.ok(s.qualityScale>=beforePause,'time spent in a menu is not counted as slow flight');
+    let now=0;
+    const run=(frames,hz)=>{for(let i=0;i<frames;i++)s.sampleFlightQuality(now+=1000/hz);};
+    run(40,30);
+    assert.equal(s.qualityScale,1,'one slow window retains full width');
+    s.ui.isModalOpen=true;run(1,1);s.ui.isModalOpen=false;
+    run(40,30);
+    assert.equal(s.qualityScale,1,'a pause breaks consecutive slow windows');
+    run(400,30);
+    assert.equal(s.qualityScale,.7,'sustained pressure respects the phone floor');
+    run(1600,60);
+    assert.equal(s.qualityScale,1,'sustained headroom restores full width');
 });
 test('observer flight uses the same adaptive quality sampling',()=>{
     const s=frameSession();s.save.settings.quality='auto';s.qualityScale=1;s.fpsFrames=0;s.arena={observer:true};
     s.renderer.setQualityScale=value=>{s.renderer.lastQualityScale=value;};
     s.renderer.setCockpitVisible=()=>{};s.renderer.updateObserverCamera=()=>{};
     s.updateObserverFocus=()=>[0,0,0];s.observerViewModel=()=>({});s.ui.updateObserverView=()=>{};
-    for(const now of [1,501,1001,1501])GameSession.prototype.syncRender.call(s,.1,now);
+    for(const now of [1,501,1001,1501,2001,2501,3001])GameSession.prototype.syncRender.call(s,.1,now);
     assert.ok(s.qualityScale<1,'a slow observer view should use the existing auto quality governor');
+});
+test('quantized 60 Hz callbacks submit every refresh at 60 and every second refresh at 30',()=>{
+    for(const stamp of [
+        i=>Math.floor(i*16.5), // alternating 16/17 ms intervals
+        i=>Math.round(i*1000/60),
+        i=>Math.round(i*1000/60+2*Math.cos(i*.9)),
+    ])for(const fps of [30,60]){
+        const budget=new FrameBudget();
+        for(let i=0;i<1800;i++)assert.equal(budget.take(stamp(i),fps)!==null,i%(60/fps)===0);
+    }
 });
 test('render scheduling handles jitter and stalls without a burst of queued frames',()=>{
     const budget=new FrameBudget();let frames=0;

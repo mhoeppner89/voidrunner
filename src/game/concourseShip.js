@@ -2,7 +2,7 @@ import {stabilizeMaterialNormals as stabilizeConcourseNormals} from './materialN
 import {SPACE_EXPOSURE,createSpaceEnvironment} from './spaceLighting.js';
 import * as THREE from 'three';
 import {loadPreviewGlb,disposeObject} from './shipPreview.js';
-import {GLB_SHIP_CONFIG,stationOccupantScale,renderBaseWidth,isAppleTouchDevice} from './render.js';
+import {GLB_SHIP_CONFIG,stationOccupantScale,flightRenderSize,isAppleTouchDevice} from './render.js';
 import {createConcourseFinish} from './concourseFinish.js';
 import {createPixelResolveMaterial,bindPixelResolve} from './pixelResolve.js';
 import {FrameBudget} from './frameBudget.js';
@@ -225,13 +225,11 @@ export class ConcourseShip {
   if(!this.host?.isConnected||this.disposed||!this.host.clientWidth||!this.host.clientHeight||(this.transit&&window.innerHeight>window.innerWidth))return;
   const width=Math.max(1,this.host.clientWidth),height=Math.max(1,this.host.clientHeight),r=this.host.getBoundingClientRect(),parent=this.host.parentElement.getBoundingClientRect();
   const composite=!this.transit&&this.outputHost!==this.host,output=composite?this.outputHost.getBoundingClientRect():r;
-  const isIOS=isAppleTouchDevice(),qualityMode=this.flightPresentation?.qualityMode??'auto',qualityScale=this.flightPresentation?.qualityScale??1;
-  const maxWidth=this.transit?renderBaseWidth({qualityMode,isIOS,touchDevice:this.touchDevice,viewportWidth:output.width}):(this.touchDevice?768:960),maxHeight=this.touchDevice?432:600;
-  const desiredWidth=this.transit?Math.max(288,Math.min(output.width,maxWidth)*qualityScale):Math.min(maxWidth,output.width*maxHeight/output.height);
-  // The native phone backdrop leaves most of this canvas transparent. Spend a
-  // small amount of that saved work on sharper ship and shadow details.
-  const recover=this.transit?(this.touchDevice||isIOS)&&qualityMode!=='low'&&qualityScale>=.8:this.touchDevice&&composite;
-  const {width:w,height:h,scale}=pixelRenderSize(output.width,output.height,desiredWidth,recover,this.transit?1.4:1.2);
+  const qualityMode=this.flightPresentation?.qualityMode??'auto',qualityScale=this.flightPresentation?.qualityScale??1;
+  const dockWidth=Math.min(this.touchDevice?768:960,output.width*(this.touchDevice?432:600)/output.height);
+  const {width:w,height:h,scale}=this.transit
+   ?flightRenderSize(output.width,output.height,qualityMode,qualityScale,this.touchDevice||isAppleTouchDevice())
+   :pixelRenderSize(output.width,output.height,dockWidth,this.touchDevice&&composite,1.2);
   this.resizeOutput(w,h,scale);
   this.sceneViewport.set(0,0,w,h);this.deck.uniforms.uDeckResolution.value.set(w,h);
   const aspect=width/height;if(this.transit)this.transit.resize(aspect);else{this.camera.left=-4.5*aspect;this.camera.right=4.5*aspect;this.camera.zoom=this.placementZoom??1;this.camera.updateProjectionMatrix();}

@@ -2572,3 +2572,8 @@ German voice acting · Phase 3
 Open-space sky parity
 - High uses the same five seeded nebulae, stars, field dust and warp effects on iPhone, Android and desktop. The 256² masks, Azure fallback height map and dock environment use a baked separable blur.
 - The Milky Way's latitude ends taper over 16 source pixels. The original WebP is in authoring/sky. Matched Chromium and WebKit renders, texture measurements and the contact sheet are in the main checkout's output/sky-parity/.
+
+Phone flight rendering
+- Phone flight and docking transits start at CSS width. Two slow samples lower flight resolution, and five healthy samples recover one step. Apple High uses the quarter-resolution bloom pipeline. The phone Veil marches at one third of the world framebuffer dimensions.
+- The 30/60 presentation gate follows the display phase across rounded callbacks. Shardbelt uses the configured field shadow camera after the Helios lighting profile is applied.
+- Physical comparisons use seed 718. Captures and frame traces belong in the main checkout's output/phone-render/ directory.
