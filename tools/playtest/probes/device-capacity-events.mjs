@@ -157,7 +157,7 @@ export async function runExtras({device,name,url,prepare,stageAction,task,seed,r
         if(event==='launch'&&process.env.LAUNCH_CONTEXT_RESTORE==='1')await device.eval(restoreDockContext);
         if(trace)await device.trace();
         let data;
-        try{data=event==='launch'&&process.env.LAUNCH_WINDOW==='1' ? await device.eval(observeLaunch) : await task(device,observeEvent,event,event==='brigid'&&process.env.BASELINE_BRIGID==='1'?15000:['fighter','missile'].includes(event)?Number(process.env.HULL_SETTLE_MS??0):0);}
+        try{data=event==='launch'&&process.env.LAUNCH_WINDOW==='1' ? await device.eval(observeLaunch,process.env.LAUNCH_DETAIL==='1') : await task(device,observeEvent,event,event==='brigid'&&process.env.BASELINE_BRIGID==='1'?15000:['fighter','missile'].includes(event)?Number(process.env.HULL_SETTLE_MS??0):0);}
         finally{if(trace)await device.trace(join(runDir,'pixel-'+(event==='dock'?'concourse':event)+'-trace.json'));}
         if(event==='dock')await save('event-dock-without-polling',await device.eval(observeEvent,event));
         await save('event-'+event+(process.env.COLD_CONTROL==='1'&&event!=='launch'?'-settled':''),data);

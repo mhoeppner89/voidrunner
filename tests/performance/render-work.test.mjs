@@ -392,22 +392,23 @@ test('a docked warmup that misses its deadline schedules recovery after the dock
     assert.deepEqual(events,['recover']);
 });
 
-test('dock recovery starts with the actual frame and compiles only visible materials with the original lights',async()=>{
+test('dock recovery starts with the actual frame and compiles visible materials and the retained flight paint with the original lights',async()=>{
     const r=Object.create(SpaceRenderer.prototype),scene=new THREE.Scene(),visible=new THREE.Mesh(),hidden=new THREE.Mesh(),sun=new THREE.DirectionalLight();
     hidden.visible=false;scene.add(visible,hidden,sun);
+    const warm=new THREE.Group(),paint=new THREE.Mesh();warm.add(paint);
     const calls=[];
-    Object.assign(r,{scene,camera:new THREE.PerspectiveCamera(),render(){calls.push('draw');},renderer:{
+    Object.assign(r,{scene,combatWarmupRoot:warm,camera:new THREE.PerspectiveCamera(),render(){calls.push('draw');},renderer:{
         getRenderTarget(){},setRenderTarget(){},info:{programs:[]},compile(objects,camera,lighting){
             const meshes=[],lights=[];
             objects.traverse(o=>{if(o.isMesh)meshes.push(o);});
             for(const tree of [lighting,objects])tree.traverseVisible(o=>{if(o.isLight)lights.push(o);});
-            assert.deepEqual(meshes,[visible]);assert.deepEqual(lights,[sun]);calls.push('compile');
+            assert.deepEqual(meshes,[visible,paint]);assert.deepEqual(lights,[sun]);calls.push('compile');
         }}});
     await r.prepareRestoredDockView(()=>false);
     assert.deepEqual(calls,[]);
     await r.prepareRestoredDockView(()=>true);
     assert.deepEqual(calls,['draw','compile']);
-    for(const mesh of [visible,hidden]){mesh.geometry.dispose();mesh.material.dispose();}
+    for(const mesh of [visible,hidden,paint]){mesh.geometry.dispose();mesh.material.dispose();}
 });
 
 test('parallel drivers can build flight effects while encounter assets load, and compile the final scene afterwards',async()=>{

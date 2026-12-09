@@ -101,7 +101,9 @@ export class FrameBudget {
             const tolerance = Math.min(6, (this.refreshMs ?? 1000 / 60) * 0.38);
             const error = now - (this.nextAt ?? now);
             if (error < -tolerance) return null;
-            if (this.nextAt === undefined || error >= interval - tolerance)
+            // At 30 fps a late draw already occupies the next refresh. Chasing
+            // the old deadline can pair a 17 ms draw with a 50 ms gap.
+            if (this.nextAt === undefined || error >= interval - tolerance || (rate === 30 && error > tolerance))
                 this.nextAt = now + interval;
             else
                 this.nextAt += interval + (Math.abs(error) <= tolerance ? error * .1 : 0);

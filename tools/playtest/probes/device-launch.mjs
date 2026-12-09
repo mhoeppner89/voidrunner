@@ -50,7 +50,7 @@ export function trackLaunchImages() {
     };
 }
 
-export async function observeLaunch() {
+export async function observeLaunch(detailed = false) {
     const rt = __VOID_PRIVATEER__.getRuntime(), world = rt.renderer;
     const port = rt.save.player.dockedAt;
     if (port!=='helix') throw Error('Expected to start at Helix, got '+port);
@@ -64,12 +64,12 @@ export async function observeLaunch() {
         object[key] = wrapper(object[key]);
         restore.push(() => descriptor ? Object.defineProperty(object,key,descriptor) : delete object[key]);
     };
-    const time = (object, key, details) => observe(object, key, original => function(...args) {
+    const time = (object, key, details, label = key) => observe(object, key, original => function(...args) {
         const start = at();
         try { return original.apply(this,args); }
         finally {
             const end = at();
-            if (end-start >= 3) calls.push({key,start,end,detail:details?.(args)});
+            if (end-start >= 3) calls.push({key:label,start,end,detail:details?.(args)});
         }
     });
     observe(renderer,'initTexture',original => function(value) {
@@ -85,6 +85,18 @@ export async function observeLaunch() {
     });
     for (const key of ['compileShader','linkProgram','getProgramParameter','getUniformLocation','bufferData','clientWaitSync','checkFramebufferStatus'])
         time(gl,key,key==='bufferData' ? args=>args[1]?.byteLength : undefined);
+    if (detailed) {
+        for (const key of ['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced','bindFramebuffer','bufferSubData'])
+            time(gl,key);
+        time(renderer,'render',args => args[0]===world.scene ? 'world' : 'fullscreen', 'three.render');
+        for (const key of ['updateWorldVisuals','updateCombatLootNodes','updateMissionMarker','renderPixelScene'])
+            time(world,key);
+        for (const root of world.locationMeshes.values()) root.traverse(node => {
+            if(node.userData.stationDrawRange) time(node.userData,'stationDrawRange');
+        });
+        if(world.wreckFactory) time(world.wreckFactory,'step');
+        time(world,'uploadTrafficBufferSlice');
+    }
     for (const key of ['prepareSceneBuffers','prepareGlbShip','prepareCombatWarmup','syncShips','prepareTrafficWarmup','render'])
         time(world,key);
     for (const key of ['updateSimulation','syncRender','buildHudModel','launch']) time(rt,key);
@@ -110,7 +122,7 @@ export async function observeLaunch() {
         const snapshot=()=>({loaded:[...world.glbShipModels.keys()],pending:[...world.glbShipLoading.keys()].filter(k=>!world.glbShipModels.has(k)),
             localStation:world.stationColliders?.has('helix'),programs:renderer.info.programs.length,
             contextGeneration:world.contextGeneration??0,contextLost:world.contextLost,unlinked:[...(world.unlinkedShipModels?.keys()??[])],
-            forecast:[...(world.forecastVariants??[])]});
+            powerMode:rt.save.settings.powerMode, forecast:[...(world.forecastVariants??[])]});
         const before=snapshot(),command=at();
         performance.mark('voidrunner-launch-command');
         if (!await rt.launch()) throw Error('Helix launch refused');

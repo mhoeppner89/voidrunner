@@ -7881,7 +7881,13 @@ export class SpaceRenderer {
         this.render();
         const target = this.bloomSceneTarget ?? this.pixelSceneTarget;
         const visible = {
-            traverse: visit => this.scene.traverseVisible(visit),
+            traverse: visit => {
+                this.scene.traverseVisible(visit);
+                // The dock camera sees only one phase of a ship's arrival.
+                // Its retained representatives include hashed and opaque paint.
+                if (this.combatWarmupRoot && !this.combatWarmupRoot.parent)
+                    this.combatWarmupRoot.traverse(visit);
+            },
             traverseVisible() {}, // compile() gathers lights from this.scene
         };
         const programs = compileScenePrograms(this.renderer, visible, this.camera, target, this.scene);

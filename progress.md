@@ -2641,3 +2641,7 @@ warmup timeout or context restore now submits that view under the dock. The sky
 band uses the same worker decoder with its original vertical orientation. Large
 forecast transfers wait for a dock visit or the end of departure's quiet period,
 while a priority target can still request its hull immediately.
+A separate context-loss trial exposed first-use shader queries as a ship finished
+its arrival fade. Recovery now includes the retained opaque and fading hull
+materials. A Safari trace also showed a short 30 fps catch-up draw followed by a
+three-refresh gap. After a late 30 fps frame the deadline now follows that draw.
