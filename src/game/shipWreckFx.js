@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {hashString,seededRandom} from './random.js';
 import {fractureGeometry} from './shipGeometry.js';
 import {restoreAuthoredCoverage} from './hullPresentation.js';
-import {yieldStartup} from './startupWork.js';
+import {finishStartupWork,yieldStartup} from './startupWork.js';
 import {blastHeft} from './explosionFx.js';
 // Hull diagonal (world units) up to which a break-up stays fighter-violent.
 const WRECK_FIGHTER_LENGTH=36;
@@ -14,9 +14,10 @@ const isSolid = mesh => mesh.isMesh && mesh.geometry?.attributes.position &&
 const interpolate = (a,b,t) => ({p:a.p.map((x,i)=>x+(b.p[i]-x)*t),n:a.n.map((x,i)=>x+(b.n[i]-x)*t),uv:a.uv.map((x,i)=>x+(b.uv[i]-x)*t),c:a.c.map((x,i)=>x+(b.c[i]-x)*t),pp:(a.pp??a.p).map((x,i)=>x+((b.pp??b.p)[i]-x)*t),pn:(a.pn??a.n).map((x,i)=>x+((b.pn??b.n)[i]-x)*t)});
 const distance = (v,plane) => v.p[0]*plane.n.x+v.p[1]*plane.n.y+v.p[2]*plane.n.z-plane.d;
 const fan=(out,vertices,mat)=>{for(let i=1;i+1<vertices.length;i++)out.push({v:[vertices[0],vertices[i],vertices[i+1]],mat});};
-function closeCut(segments,plane,negative,positive,epsilon,tile) {
+function* closeCut(segments,plane,negative,positive,epsilon,tile) {
     const nodes=new Map(),key=p=>p.map(x=>Math.round(x/epsilon)).join(',');
-    for(const [a,b]of segments){const ka=key(a),kb=key(b);if(ka===kb)continue;
+    let processed=0;
+    for(const [a,b]of segments){if(++processed%128===0)yield;const ka=key(a),kb=key(b);if(ka===kb)continue;
         for(const [k,p,next]of [[ka,a,kb],[kb,b,ka]]){if(!nodes.has(k))nodes.set(k,{p,next:new Set()});nodes.get(k).next.add(next);}
     }
     const used=new Set(),edge=(a,b)=>a<b?`${a}|${b}`:`${b}|${a}`;
@@ -32,6 +33,7 @@ function closeCut(segments,plane,negative,positive,epsilon,tile) {
         if(!closed||loop.length<3)continue;
         const points=loop.map(project),faces=THREE.ShapeUtils.triangulateShape(points,[]);
         for(const face of faces){
+            if(++processed%128===0)yield;
             const vertices=face.map(i=>({p:loop[i],n:plane.n.toArray(),uv:[points[i].x/tile,points[i].y/tile],c:[1,1,1]}));
             // Correct outward winding on both sides; the original UVs/normals
             // on the exterior are left untouched.
@@ -69,7 +71,7 @@ function* split(triangles,plane,epsilon,tile){
         fan(positive,hi,t.mat);
         if(cut.length===2)segments.push(cut);
     }
-    closeCut(segments,plane,negative,positive,epsilon*4,tile);return[negative,positive];
+    yield* closeCut(segments,plane,negative,positive,epsilon*4,tile);return[negative,positive];
 }
 function fractureTree(bounds,seed){
     const size=bounds.getSize(new THREE.Vector3()),c=bounds.getCenter(new THREE.Vector3()),random=seededRandom(seed??size.toArray().map(n=>n.toFixed(3)).join(':'));
@@ -139,18 +141,25 @@ function collectHull(hull,inverse,settings,local=false){
 // Index the authored primitive layout by its geometry, component and transform.
 // The live material partition is applied when reserving its draw objects.
 const geometryHashes=new WeakMap();
-function geometryHash(geometry){
+function* hashGeometry(geometry){
     if(geometryHashes.has(geometry))return geometryHashes.get(geometry);
     let hash=2166136261;
     for(const attribute of [geometry.attributes.position,geometry.index]){
         if(!attribute)continue;
         const array=attribute.array??attribute.data.array;
         const bytes=new Uint8Array(array.buffer,array.byteOffset,array.byteLength);
-        for(let i=0;i<bytes.length;i++)hash=Math.imul(hash^bytes[i],16777619);
+        for(let start=0; start<bytes.length; start+=65536){
+            const end=Math.min(start+65536,bytes.length);
+            for(let i=start;i<end;i++)hash=Math.imul(hash^bytes[i],16777619);
+            yield;
+        }
     }
     hash=hashString(JSON.stringify(geometry.groups),hash);
     geometryHashes.set(geometry,hash);
     return hash;
+}
+function geometryHash(geometry){
+    return geometryHashes.get(geometry)??finishStartupWork(hashGeometry(geometry));
 }
 export function wreckLayoutKey(data, rotorIndependent=false){
     const bounds=data.fractureBounds;
@@ -194,7 +203,7 @@ function* geometryFor(triangles,origin,planes=[],size=new THREE.Vector3(1,1,1),a
             for(let c=0;c<3;c++)colors[offset+c]=v.c[c]*shade;
             index++;
         }
-        if((++processed&255)===0)yield;
+        if((++processed&127)===0)yield;
     }
     return allocate({
         position:new THREE.BufferAttribute(positions,3),normal:new THREE.BufferAttribute(normals,3),
@@ -206,7 +215,14 @@ function* geometryFor(triangles,origin,planes=[],size=new THREE.Vector3(1,1,1),a
 // actual cross-section, including separated engine nacelles and thin wings.
 function* structureFor(triangles,origin,size,allocate,headerOnly){
     const groups=new Map(),length=Math.max(size.x,size.y,size.z),width=length*.0022,depth=length*.012,positions=[];
-    for(const t of triangles)if(t.mat===-1){const key=t.v[0].n.map(x=>Math.round(x*1e5)).join(',');if(!groups.has(key))groups.set(key,[]);groups.get(key).push(t);}
+    let processed=0;
+    for(const t of triangles){
+        if(++processed%128===0)yield;
+        if(t.mat!==-1)continue;
+        const key=t.v[0].n.map(x=>Math.round(x*1e5)).join(',');
+        if(!groups.has(key))groups.set(key,[]);
+        groups.get(key).push(t);
+    }
     const add=(p)=>positions.push(p.x-origin.x,p.y-origin.y,p.z-origin.z);
     const quad=(a,b,c,d)=>{for(const p of [a,b,c,a,c,d])add(p);};
     const bar=(a,b,n)=>{const delta=b.clone().sub(a);if(delta.length()<width*4)return;const side=new THREE.Vector3().crossVectors(delta,n).normalize().multiplyScalar(width),thick=n.clone().multiplyScalar(width*1.6);
@@ -216,14 +232,29 @@ function* structureFor(triangles,origin,size,allocate,headerOnly){
     };
     for(const ts of groups.values()){
         yield;const n=new THREE.Vector3(...ts[0].v[0].n),u=new THREE.Vector3().crossVectors(Math.abs(n.y)<.9?axisY:new THREE.Vector3(1,0,0),n).normalize(),v=new THREE.Vector3().crossVectors(n,u),d=n.dot(new THREE.Vector3(...ts[0].v[0].p)),edges=new Map();
-        const points=ts.map(t=>t.v.map(p=>new THREE.Vector3(...p.p))),projected=points.map(t=>t.map(p=>[p.dot(u),p.dot(v)]));
+        const projected=[], lo=[Infinity,Infinity], hi=[-Infinity,-Infinity];
         const coord=(x,y)=>u.clone().multiplyScalar(x).addScaledVector(v,y).addScaledVector(n,d);
-        for(const t of points)for(let i=0;i<3;i++){const a=t[i],b=t[(i+1)%3],ka=a.toArray().map(x=>Math.round(x/(length*1e-6))).join(','),kb=b.toArray().map(x=>Math.round(x/(length*1e-6))).join(','),key=ka<kb?ka+'|'+kb:kb+'|'+ka;if(edges.has(key))edges.delete(key);else edges.set(key,[a,b]);}
+        const edgeKey=p=>p.toArray().map(x=>Math.round(x/(length*1e-6))).join(',');
+        for(const triangle of ts){
+            if(++processed%64===0)yield;
+            const points=triangle.v.map(p=>new THREE.Vector3(...p.p));
+            const uv=points.map(p=>[p.dot(u),p.dot(v)]);
+            projected.push(uv);
+            for(let i=0;i<3;i++){
+                for(let axis=0;axis<2;axis++){
+                    lo[axis]=Math.min(lo[axis],uv[i][axis]);
+                    hi[axis]=Math.max(hi[axis],uv[i][axis]);
+                }
+                const a=points[i],b=points[(i+1)%3],ka=edgeKey(a),kb=edgeKey(b);
+                const key=ka<kb?ka+'|'+kb:kb+'|'+ka;
+                if(edges.has(key))edges.delete(key);else edges.set(key,[a,b]);
+            }
+        }
         if(headerOnly&&edges.size)return true; // every exposed rim emits a quad
-        for(const [a,b]of edges.values()){quad(a,b,b.clone().addScaledVector(n,-depth),a.clone().addScaledVector(n,-depth));}
-        for(const axis of [0,1]){const values=projected.flat().map(p=>p[axis]),lo=Math.min(...values),hi=Math.max(...values);if(hi-lo<width*12)continue;
-            for(let i=1;i<=3;i++){const at=lo+(hi-lo)*i/4,intervals=[];
-                for(const t of projected){const cuts=[];for(let j=0;j<3;j++){const a=t[j],b=t[(j+1)%3];if((a[axis]<=at&&b[axis]>at)||(b[axis]<=at&&a[axis]>at))cuts.push(a[1-axis]+(b[1-axis]-a[1-axis])*(at-a[axis])/(b[axis]-a[axis]));}if(cuts.length===2)intervals.push(cuts.sort((a,b)=>a-b));}
+        for(const [a,b]of edges.values()){if(++processed%128===0)yield;quad(a,b,b.clone().addScaledVector(n,-depth),a.clone().addScaledVector(n,-depth));}
+        for(const axis of [0,1]){if(hi[axis]-lo[axis]<width*12)continue;
+            for(let i=1;i<=3;i++){const at=lo[axis]+(hi[axis]-lo[axis])*i/4,intervals=[];
+                for(const t of projected){if(++processed%128===0)yield;const cuts=[];for(let j=0;j<3;j++){const a=t[j],b=t[(j+1)%3];if((a[axis]<=at&&b[axis]>at)||(b[axis]<=at&&a[axis]>at))cuts.push(a[1-axis]+(b[1-axis]-a[1-axis])*(at-a[axis])/(b[axis]-a[axis]));}if(cuts.length===2)intervals.push(cuts.sort((a,b)=>a-b));}
                 intervals.sort((a,b)=>a[0]-b[0]);const merged=[];for(const pair of intervals){const last=merged.at(-1);if(last&&pair[0]<=last[1]+width*.1)last[1]=Math.max(last[1],pair[1]);else merged.push([...pair]);}
                 for(const [a,b]of merged)bar(axis===0?coord(at,a):coord(a,at),axis===0?coord(at,b):coord(b,at),n);
             }
@@ -274,7 +305,9 @@ function* compile(data,owned,allocate,headerOnly=false){
     for(const [key,leaves] of regions){
         yield;
         const box=new THREE.Box3();let mass=0;const a=new THREE.Vector3(),b=new THREE.Vector3();
+        let processed=0;
         for(const {tris} of leaves)for(const t of tris){
+            if(++processed%512===0)yield;
             for(const v of t.v)box.expandByPoint(p.fromArray(v.p));
             if(t.mat!==-1){a.fromArray(t.v[1].p).sub(p.fromArray(t.v[0].p));b.fromArray(t.v[2].p).sub(p);mass+=a.cross(b).length()*.5;}
         }
@@ -297,7 +330,17 @@ function* compile(data,owned,allocate,headerOnly=false){
 // keeping the authored primitive slots until the dying ship supplies its paint.
 const fighterSurfaces=new WeakMap();
 export async function prepareFighterWreckSurfaces(model,variant,bounds,scale,stopped) {
-    if(!bounds||bounds.getSize(new THREE.Vector3()).length()*scale>WRECK_FIGHTER_LENGTH)return;
+    if(!bounds)return;
+    // The first capital death can need its layout header while cuts are still
+    // pending. Hash the original (pre-batching) geometry during model loading.
+    const geometries=new Set();
+    model.traverse(mesh=>{if(isSolid(mesh))geometries.add(fractureGeometry(mesh));});
+    let deadline=performance.now()+3;
+    for(const geometry of geometries)for(const _ of hashGeometry(geometry)){
+        if(stopped?.())return;
+        if(performance.now()>=deadline){await yieldStartup();deadline=performance.now()+3;}
+    }
+    if(bounds.getSize(new THREE.Vector3()).length()*scale>WRECK_FIGHTER_LENGTH)return;
     model.updateWorldMatrix(true,true);
     const data=collectHull(model,new THREE.Matrix4(),{variant,fractureBounds:bounds});
     if(!data.meshes.length||data.bounds.getSize(new THREE.Vector3()).length()*scale>WRECK_FIGHTER_LENGTH)return;
@@ -509,6 +552,7 @@ const INACTIVE_WRECK_LIMIT=6;
 export class ShipWreckFactory {
     cache=new Map();jobs=new Map();geometries=new Set();disposed=false;
     users=new Map();
+    interiorMap(){ return this.texture??=interiorTexture(); }
     trimCache(){
         let inactive=0;
         for(const key of this.cache.keys())if(!this.users.has(key))inactive++;
@@ -645,7 +689,13 @@ export class ShipWreckFactory {
             const job=this.jobs.get(key);
             if(job){
                 const until=performance.now()+4;
-                do{if(this.step(key,job))break;}
+                do{
+                    if(this.step(key,job)){
+                        const completed=this.cache.get(key);
+                        if(completed && !this.users.has(key))this.onIdleTemplate?.(completed);
+                        break;
+                    }
+                }
                 while(performance.now()<until&&(!deadline||deadline.timeRemaining()>1));
             }
             if(!this.jobs.has(key))this.urgent?.delete(key);
@@ -671,8 +721,7 @@ export class ShipWreckFactory {
             if(!materials.has(original))materials.set(original,wreckHullMaterial(original));
             return materials.get(original);
         };
-        this.texture??=interiorTexture();
-        const interior=wreckInteriorMaterial(this.texture),structureMaterial=wreckStructureMaterial();
+        const interior=wreckInteriorMaterial(this.interiorMap()),structureMaterial=wreckStructureMaterial();
         const length=template.size.length(),worldLength=length*Math.max(root.scale.x,root.scale.y,root.scale.z),
             heft=blastHeft(worldLength,WRECK_FIGHTER_LENGTH,1.75),
             // Big hulls hold together a moment, then ease apart (user: capital

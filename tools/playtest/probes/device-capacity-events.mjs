@@ -3,7 +3,7 @@ import { readFile,writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { summarize, batchRenderCost } from './device-capacity.mjs';
 
-async function observeEvent(event,hullSettleMs=0) {
+export async function observeEvent(event,hullSettleMs=0) {
     const api=__VOID_PRIVATEER__, rt=api.getRuntime(), v=rt.renderer;
     const wait=ms=>new Promise(r=>setTimeout(r,ms));
     const dock=rt.ui.concourseShip;
@@ -12,7 +12,17 @@ async function observeEvent(event,hullSettleMs=0) {
     const start=performance.now(), now=()=>performance.now()-start;
     performance.mark('voidrunner-event-window-'+event);
     const mark=(label,at,ms=0,detail)=>marks.push({label,at,ms,detail});
-    const tick=t=>{browsers.push({t,at:now()});if(tracking)raf=requestAnimationFrame(tick);};
+    let departureVisible=false;
+    const tick=t=>{
+        browsers.push({t,at:now()});
+        if(event==='launch' && !departureVisible && !rt.save.player.dockedAt && rt.renderFrameCount &&
+            document.querySelector('#loading-screen')?.classList.contains('is-hidden') &&
+            rt.ui.planetTransitOverlay?.dataset.awaitingFlight!=='true'){
+            departureVisible=true;
+            mark('departure visible',now());
+        }
+        if(tracking)raf=requestAnimationFrame(tick);
+    };
     const watch=(object,key,label,threshold=3)=>{
         if(typeof object?.[key]!=='function')return;
         const orig=object[key],own=Object.getOwnPropertyDescriptor(object,key);

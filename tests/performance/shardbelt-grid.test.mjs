@@ -65,3 +65,21 @@ test('a pushed hull can reach subsequent cells in the same ordered collision pas
     }, undefined, position, 1);
     assert.ok(visited.includes('rock3'));
 });
+
+test('a prepared hyperdrive arrival publishes the same ordered grid at the latest drift pose', async()=>{
+    const warm=exampleField(), cold=exampleField();
+    warm.activeInstanceId=undefined;
+    warm.active=warm.autopilot=true;
+    await warm.prepareShardbeltGrid();
+    assert.ok(warm.approachGrid.state);
+    assert.equal(warm.obstacleGrid,undefined,'the current space is never partially replaced');
+    const prepared=warm.approachGrid.state.obstacleGrid;
+    for(const s of [warm,cold]){
+        s.activeInstanceId='shardbelt'; s.asteroids[1].position[0]=42;
+        s.asteroids[2].rotation[2]=.4; s.ensureObstacleGrid();
+    }
+    assert.equal(warm.obstacleGrid,prepared);
+    compareBuckets(warm.obstacleGrid,cold.obstacleGrid);
+    compareBuckets(warm.obstacleSegmentGrid,cold.obstacleSegmentGrid);
+    assert.equal(warm.approachGrid,undefined);
+});

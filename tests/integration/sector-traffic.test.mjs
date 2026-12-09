@@ -420,3 +420,28 @@ test('a failed local spawn rolls back and later traffic can use the same port', 
     assert.equal(game.ships.length,1);
     assert.equal(log.mock.calls.length,1);
 });
+
+test('preparing departure hulls preserves the next three seeded lane ships', () => {
+    const makeSession = () => {
+        const game = session();
+        game.arena = undefined;
+        game.save.world.seed = 718;
+        game.save.player.position = [...LOCATIONS.helix.position];
+        game.stationTrafficCounter = 0;
+        game.currentDockLocationIds = () => ['helix'];
+        return game;
+    };
+    const game = makeSession(), control = makeSession();
+    const predicted = game.departureTrafficHulls(LOCATIONS.helix);
+    assert.equal(predicted.length, 3);
+    assert.equal(game.entityCounter, 0);
+    assert.equal(game.stationTrafficCounter, 0);
+    assert.equal(game.ships.length, 0);
+    for (let i=0; i<3; i++) {
+        game.updateStationTraffic();
+        control.updateStationTraffic();
+    }
+    assert.deepEqual(game.ships.map(({variant,role,faction,hostile})=>({variant,role,faction,hostile})), predicted);
+    assert.deepEqual(JSON.parse(JSON.stringify(game.ships)), JSON.parse(JSON.stringify(control.ships)));
+    assert.deepEqual(game.ships.map(s=>s.aiRng()), control.ships.map(s=>s.aiRng()));
+});

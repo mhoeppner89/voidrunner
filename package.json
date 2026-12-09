@@ -52,7 +52,7 @@
     "test:browser:cinematic-handoffs": "node tests/browser/cinematic-handoff.mjs",
     "test:browser:navigation": "node tests/browser/mining-navigation.mjs",
     "test:browser:station-performance": "node tests/browser/station-performance.mjs",
-    "test:browser:performance-preparation": "node tests/browser/startup-work.mjs && node tests/browser/flight-preparation.mjs && node tests/browser/traffic-warmup.mjs",
+    "test:browser:performance-preparation": "node tests/browser/startup-work.mjs && node tests/browser/flight-preparation.mjs && node tests/browser/traffic-warmup.mjs && node tests/browser/combat-warmup.mjs",
     "review:stations": "node tools/playtest/station-review.mjs",
     "test:browser:station-models": "node tools/playtest/station-review.mjs && node tests/browser/station-models.mjs",
     "test:browser:comms": "node tools/playtest/race-session.mjs && node tests/browser/cockpit-comms.mjs",
