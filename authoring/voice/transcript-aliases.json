@@ -24,7 +24,10 @@
     ],
     "Balor": [
       "Barlor",
-      "Barlohr"
+      "Barlohr",
+      "Bella",
+      "Baloa",
+      "Bärloch"
     ],
     "Vesper": [
       "Vespa",
@@ -73,7 +76,10 @@
     ],
     "Verdant": [
       "Wordent",
-      "Wördend"
+      "Wördend",
+      "Worden",
+      "Wörden",
+      "Würden"
     ],
     "Ember": [
       "Amber"
@@ -84,7 +90,8 @@
       "Ciderial"
     ],
     "Verge": [
-      "Ferge"
+      "Ferge",
+      "Ferj"
     ],
     "Sera": [
       "Sarah"
@@ -119,6 +126,36 @@
     ],
     "leerer": [
       "lehrer"
+    ],
+    "Tyr": [
+      "Tier",
+      "Tür"
+    ],
+    "Freya": [
+      "Freier"
+    ],
+    "Thor": [
+      "Tor"
+    ],
+    "Argo": [
+      "Ago"
+    ],
+    "Artemis": [
+      "Atem es",
+      "Atem ist"
+    ],
+    "Vela": [
+      "Weller"
+    ],
+    "Argent": [
+      "Agen"
+    ],
+    "In Verdant": [
+      "Inverdent"
+    ],
+    "In Sidereal": [
+      "Insiderial",
+      "Inciderial"
     ]
   },
   "en": {

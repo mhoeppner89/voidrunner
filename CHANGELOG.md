@@ -1,3 +1,8 @@
+## 0.8.2rs — Patrol voices
+
+- More Concord patrols and veteran pirates speak German on the radio.
+- German pilots now pronounce the ship name Thor correctly. Lines that name it return once they are re-recorded.
+
 ## 0.8.2rr — Frontier songs
 
 - Four country and western songs join the score. Long Haul, Porch Light and Dry Gulch play in open space, and Ride Out drives the fights.

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Voidrunner · Pending voices</title>
+<style>
+:root {color-scheme:dark; --navy:#0b1424; --panel:#131f36; --line:#334664; --gold:#e8b84a; --text:#e2e8f4; --dim:#a7b5ca; --ok:#7fd08a; --no:#e57a6a}
+* {box-sizing:border-box}
+body {margin:0; background:var(--navy); color:var(--text); font:15px/1.5 system-ui,sans-serif}
+main {max-width:860px; margin:auto; padding:24px clamp(12px,4vw,32px) 60px}
+h1,h2,.mono {font-family:ui-monospace,Menlo,monospace}
+h1 {color:var(--gold); font-size:clamp(21px,4vw,27px); margin:0}
+h2 {font-size:16px; color:var(--gold); margin:28px 0 6px}
+p {margin:6px 0 10px}
+.dim {color:var(--dim); font-size:13px}
+section {border:1px solid var(--line); background:var(--panel); padding:14px clamp(12px,3vw,20px); margin-top:12px; border-radius:6px}
+section.done {border-color:#4b6a50}
+.line {font-size:18px; margin:2px 0 4px}
+.take {display:grid; grid-template-columns:auto 1fr; gap:4px 12px; align-items:center; border-top:1px solid var(--line); padding:8px 0}
+.take audio {width:100%; height:34px}
+.take .dim {grid-column:2}
+label {cursor:pointer; white-space:nowrap}
+input[type=radio] {accent-color:var(--gold)}
+.suggested {color:var(--gold); font-size:12px; margin-left:4px}
+.redo {border-top:1px solid var(--line); padding-top:8px}
+#out {position:sticky; bottom:0; margin-top:24px; background:#0f1a2e; border:1px solid var(--gold); border-radius:6px; padding:12px 14px}
+#out pre {white-space:pre-wrap; word-break:break-all; margin:6px 0; font-size:12.5px; color:var(--text)}
+button {font:inherit; background:var(--gold); color:#14100a; border:0; border-radius:4px; padding:6px 14px; cursor:pointer}
+button:focus-visible,input:focus-visible {outline:2px solid var(--gold); outline-offset:2px}
+.pair {display:grid; grid-template-columns:9em 1fr; gap:6px 12px; align-items:center; margin:6px 0}
+.pair audio {width:100%; height:34px}
+@media(max-width:540px){.pair{grid-template-columns:1fr}}
+</style>
+</head>
+<body><main>
+<h1>Voidrunner · Pending voices</h1>
+<p class="dim">Only what still waits for your ear. Pick the take that sounds right, or “Re-record” if none does. The box at the bottom collects your verdicts; copy it into the chat. Your choices stay in this browser.</p>
+<div id="list">Loading…</div>
+<div id="out" hidden><strong>Your verdicts</strong><pre id="summary"></pre><button id="copy" type="button">Copy</button> <span id="copied" class="dim"></span></div>
+</main>
+<script type="module">
+const root=new URL('../../../',import.meta.url),list=document.querySelector('#list'),store='vr-pending-voices';
+let picks={};try{picks=JSON.parse(localStorage.getItem(store))??{};}catch{}
+const save=()=>{try{localStorage.setItem(store,JSON.stringify(picks));}catch{}summarise();};
+const el=(parent,tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;parent.append(n);return n;};
+const audio=(parent,file)=>{const a=el(parent,'audio');a.controls=true;a.preload='none';a.src=new URL(file,root);
+    a.addEventListener('play',()=>{for(const o of document.querySelectorAll('audio'))if(o!==a)o.pause();});return a;};
+const cues=[],refs=[];
+function radio(parent,name,value,label,key,section){
+    const l=el(parent,'label');const r=el(l,'input');r.type='radio';r.name=name;r.value=value;r.checked=picks[key]===value;
+    l.append(' '+label);r.addEventListener('change',()=>{picks[key]=value;section.classList.add('done');save();});return l;
+}
+function summarise(){
+    const approve=[],redo=[],voice=[];
+    for(const c of cues){const v=picks[c.key];if(!v)continue;if(v==='redo')redo.push(`${c.id} (“${c.text}”)`);else approve.push(`${c.id}=${v}`);}
+    for(const r of refs){const v=picks[r.key];if(v)voice.push(`${r.name} ${r.register} reference: ${v==='same'?'same person, keep':'different person, re-cast'}`);}
+    const lines=[];
+    if(approve.length)lines.push('node tools/voice/approve.mjs '+approve.join(' '));
+    if(redo.length)lines.push('Re-record: '+redo.join('; '));
+    lines.push(...voice);
+    const open=cues.length+refs.length-Object.keys(picks).filter(k=>[...cues,...refs].some(x=>x.key===k)).length;
+    if(open)lines.push(`(${open} still open)`);
+    document.querySelector('#summary').textContent=lines.join('\n');
+    document.querySelector('#out').hidden=!(approve.length||redo.length||voice.length);
+}
+document.querySelector('#copy').addEventListener('click',async()=>{
+    try{await navigator.clipboard.writeText(document.querySelector('#summary').textContent);document.querySelector('#copied').textContent='Copied';}
+    catch{document.querySelector('#copied').textContent='Select the text and copy it';}
+});
+try{
+    const response=await fetch(new URL('output/voice/listening.json',root),{cache:'no-store'});
+    if(!response.ok)throw Error('No listening index. Run node tools/voice/review-index.mjs.');
+    const cast=await response.json();list.replaceChildren();
+    // References the listener already confirmed (casting.json referencesHeard, by file hash).
+    const casting=await fetch(new URL('authoring/voice/casting.json',root),{cache:'no-store'}).then(r=>r.ok?r.json():{}).catch(()=>({}));
+    const held=Object.entries(cast).flatMap(([speaker,a])=>(a.review??[]).map(c=>({...c,speaker,name:a.name})));
+    el(list,'h2',`Held German lines · ${held.length}`);
+    if(!held.length)el(list,'p','Nothing held. Every generated line passed or was approved.','dim');
+    for(const c of held){
+        const key=c.id+'#'+c.takes.map(t=>t.takeHash.slice(0,8)).join('');
+        cues.push({key,id:c.id,text:c.text});
+        const s=el(list,'section');if(picks[key])s.classList.add('done');
+        el(s,'div',c.name,'dim mono');el(s,'p',c.text,'line');
+        const suggested=Number(/Take (\d+)/.exec(c.reason??'')?.[1]);
+        if(c.reason)el(s,'p','Why it was held: '+c.reason.replace(/^Take \d+ — /,''),'dim');
+        for(const t of c.takes){
+            const row=el(s,'div',null,'take');
+            const l=radio(row,key,String(t.n),'Take '+t.n,key,s);
+            if(t.n===suggested)el(l,'span','suggested','suggested');
+            audio(row,t.file);
+            el(row,'div','Heard: '+t.transcript,'dim');
+        }
+        const redo=el(s,'div',null,'redo');radio(redo,key,'redo','Re-record: none of these is right',key,s);
+    }
+    // Locked references that sound least like the chosen casting voice.
+    const flagged=Object.entries(cast).flatMap(([speaker,a])=>(a.refs??[]).filter(r=>r.similarityToPick!=null&&r.similarityToPick<0.8&&!casting[speaker]?.referencesHeard?.[r.sha256])
+        .map(r=>({...r,speaker,name:a.name,pick:a.takes?.find(t=>t.file.endsWith('/'+r.take))?.file})));
+    el(list,'h2',`Voice consistency · ${flagged.length}`);
+    if(!flagged.length)el(list,'p','Every reference matches its casting voice.','dim');
+    for(const r of flagged){
+        const key='ref#'+r.speaker+'#'+r.register+'#'+(r.sha256??r.inputHash).slice(0,8);
+        refs.push({key,name:r.name,register:r.register});
+        const s=el(list,'section');if(picks[key])s.classList.add('done');
+        el(s,'div',r.name+' · '+r.register+(r.role==='casting'?' casting reference':' production reference'),'dim mono');
+        el(s,'p','Does this sound like the same person as the casting pick? Every '+r.register+' line of this voice is cloned from it.');
+        if(r.pick){const p=el(s,'div',null,'pair');el(p,'span','Casting pick','dim');audio(p,r.pick);}
+        const p=el(s,'div',null,'pair');el(p,'span',r.register+' reference','dim');audio(p,r.file);
+        el(s,'p','“'+r.text+'”','dim');
+        const choice=el(s,'div',null,'redo');
+        radio(choice,key,'same','Same person',key,s);choice.append('  ');radio(choice,key,'different','Different person',key,s);
+    }
+    summarise();
+}catch(error){list.textContent=error.message;}
+</script>
+</body></html>

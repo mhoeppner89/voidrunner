@@ -239,7 +239,11 @@
     "groups": [
       "stock-pirate-novice"
     ],
-    "pick": "urgent-take-1.mp3"
+    "pick": "urgent-take-1.mp3",
+    "referencesHeard": {
+      "03d5a0ec65ad9e8773b0c10916b37ebf33c768d3a38efd9892938c47169ba22f": "2026-12-09",
+      "40ba6215806e07c74c22a7880c094e9361aad162a49350d4a0d0ffed69a68b13": "2026-12-09"
+    }
   },
   "pirate-veteran-a": {
     "name": "Pirate Veteran A",

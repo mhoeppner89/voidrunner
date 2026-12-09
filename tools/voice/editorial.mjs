@@ -23,6 +23,8 @@ export function spokenText(text,lang) {
         const label=de?(DE_CATALOG[raw]??raw):raw;
         if(label.length>1&&label===label.toUpperCase()) text=text.replaceAll(label,label[0]+label.slice(1).toLowerCase());
     }
+    // German says the ship name Thor like the word "Tor" (user).
+    if(de)text=text.replace(/\bThor\b/g,'Tor');
     return text.replace(/\bXPDR\b/g,'Transponder').replace(/\bPDC\b/g,'P-D-C').replace(/\bcr\b/gi,'Credits')
         .replace(/\bkm\b/g,de?'Kilometer':'kilometres').replace(/\b(?:III|II|I)\b/g,(m,at,s)=>!de&&m==='I'&&!/(tier|and)\s+$/i.test(s.slice(0,at))?m:number(m.length,de))
         .replace(de?/\b\d{1,3}(?:\.\d{3})+\b|\b\d+\b/g:/\b\d{1,3}(?:,\d{3})+\b|\b\d+\b/g,m=>number(Number(m.replace(/[.,]/g,'')),de))

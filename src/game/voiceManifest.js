@@ -1736,12 +1736,28 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-false-distress.distressdata.intercepts.7": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/distressdata.intercepts.7.mp3",
+    "hash": "6bd8bef3eace0217a6b5eaaf3bf0fd0b3f2fe8b5656527747c05c2eb1492b413",
+    "text": "Hier die Restcrew. Antrieb tot, Lebenserhaltung auf Reserve. Bitte, irgendwer.",
+    "duration": 5.459583,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-false-distress.distressdata.intercepts.9": {
     "file": "assets/audio/voice/de/pirate-veteran-a/distressdata.intercepts.9.mp3",
     "hash": "67d1d80adb4bd885ffe6d6fcdbe9d9df37526ff15d7eb19a303aba1cab528419",
     "text": "Wir treiben seit Stunden hier draußen. Hat uns jemand auf dem Schirm?",
     "duration": 3.84,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-false-distress.distressdata.trap.0.arrival": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/distressdata.trap.0.arrival.mp3",
+    "hash": "909f023e2f049b021067814ba8d35ef975b6bdecfa0f849ed1413d7e5baf633d",
+    "text": "Oh. Du bist schneller hier, als ich dachte.",
+    "duration": 2.50775,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-false-distress.distressdata.trap.0.signal": {
@@ -1765,6 +1781,14 @@ export const voiceManifest = {
     "hash": "2c8722d2770510b2b2f240545349d400d1bafb19479fc3b4be44f1486ab9e2d9",
     "text": "Ein sauberer Scan. Beim nächsten Mal lade ich dich ein.",
     "duration": 3.422042,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-false-distress.distressdata.trap.1.signal": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/distressdata.trap.1.signal.mp3",
+    "hash": "328f385907bb5bb32dc16459d99098d9b6798fee09cd5f59aeb9fa2b11c6b5ce",
+    "text": "Prospektor Vela an alle in Reichweite. Mein Abbauantrieb ist hin. Zahle gut, wenn jemand einen Weg kennt.",
+    "duration": 6.2955,
     "speaker": "pirate-veteran-b",
     "context": "radio"
   },
@@ -1888,12 +1912,852 @@ export const voiceManifest = {
     "speaker": "alliance-b",
     "context": "radio"
   },
+  "stock-patrol-concord.careermemory.memory_lines.backup.0": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.backup.0.mp3",
+    "hash": "2b5541c0ae09c3d0a4408ee38d521f387e9fe61830d631768ab0f229e99e0b5e",
+    "text": "Wir sind auf deinem Flügel.",
+    "duration": 1.515125,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.backup.1": {
+    "file": "assets/audio/voice/de/concord-b/careermemory.memory_lines.backup.1.mp3",
+    "hash": "3b45a0385622629bbef1110cd5b517327df3375766be8f420df8dfbf8b2ccbe8",
+    "text": "Zwei Streifenschiffe auf deiner Sechs.",
+    "duration": 1.985333,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.backup.2": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.backup.2.mp3",
+    "hash": "6fe83d6e0f426a8078c33f8d42565a167af61cbde1c2a8d220e67f3cf669c0c2",
+    "text": "Bleib dran. Wir sind bei dir.",
+    "duration": 2.037542,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.0.ship-009dc5026600": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.cold.0.ship-009dc5026600.mp3",
+    "hash": "3aa023dc226f50fcbec3c1f3dc79996b65e2bd26a983b80e3ddf2b19daea29d2",
+    "text": "Letzte Warnung, Tyr.",
+    "duration": 1.515125,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.0.ship-0b625886f735": {
+    "file": "assets/audio/voice/de/concord-b/careermemory.memory_lines.cold.0.ship-0b625886f735.mp3",
+    "hash": "7d0fd1d33235faab616b0e72482ab91340ce68a2bd9b443ccb42313d5d7c3fab",
+    "text": "Letzte Warnung, Odin.",
+    "duration": 1.697958,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.0.ship-15fbfafeb67d": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.cold.0.ship-15fbfafeb67d.mp3",
+    "hash": "c169535cd58fbb2eff768bc5bb0859fdf1410adcdd37a95a9b1eafffe60c2fbf",
+    "text": "Letzte Warnung, Freya.",
+    "duration": 1.567375,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.0.ship-180bbcf5b7d5": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.cold.0.ship-180bbcf5b7d5.mp3",
+    "hash": "64935d8f8be561c9c0c869caad2798eab83e5ef30458c6a9cacf961f32782935",
+    "text": "Letzte Warnung, Bellona.",
+    "duration": 1.906958,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.0.ship-225b70d5bc93": {
+    "file": "assets/audio/voice/de/concord-b/careermemory.memory_lines.cold.0.ship-225b70d5bc93.mp3",
+    "hash": "46b53ea4817625e5c83a679b5537805aea712787cee31e1363299bc86ad70673",
+    "text": "Letzte Warnung, Atlas Hauler.",
+    "duration": 1.985333,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.0.ship-2c56d64d4f7e": {
+    "file": "assets/audio/voice/de/concord-b/careermemory.memory_lines.cold.0.ship-2c56d64d4f7e.mp3",
+    "hash": "3228606dab002f0d1d71cd4ac215a3fd0cd881ed7cac7b5abe704048051d67a2",
+    "text": "Letzte Warnung, Balor.",
+    "duration": 1.697958,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.0.ship-62ac23a8bf90": {
+    "file": "assets/audio/voice/de/concord-b/careermemory.memory_lines.cold.0.ship-62ac23a8bf90.mp3",
+    "hash": "112546b888a117acb016e88f603b9148225ddc5113461f26148b8f7564017527",
+    "text": "Letzte Warnung, Argo.",
+    "duration": 1.619583,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.0.ship-6a7367ef7970": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.cold.0.ship-6a7367ef7970.mp3",
+    "hash": "3f0f9b18a6e997eb7687389ce1d8450eacb321b64a8356a53320a82c65e53933",
+    "text": "Letzte Warnung, Mercury.",
+    "duration": 1.854708,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.0.ship-6cdfaf5f08c2": {
+    "file": "assets/audio/voice/de/concord-b/careermemory.memory_lines.cold.0.ship-6cdfaf5f08c2.mp3",
+    "hash": "26c63bea0a035556e247091b972184f10f42fa4a43349653cb62989ad8e6864c",
+    "text": "Letzte Warnung, Hestia.",
+    "duration": 1.671833,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.0.ship-8e80f9aef21f": {
+    "file": "assets/audio/voice/de/concord-b/careermemory.memory_lines.cold.0.ship-8e80f9aef21f.mp3",
+    "hash": "f975d8416575eff2954ca90231990cb954b07ff9616417a2f9ddeb64583c13dd",
+    "text": "Letzte Warnung, Loki.",
+    "duration": 1.750208,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.0.ship-ac033ceb2660": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.cold.0.ship-ac033ceb2660.mp3",
+    "hash": "e6d3f1bd58ce6e5c9e01ba0f480a229eb1aefe38c9eabd921dcb7f2d23f39cd2",
+    "text": "Letzte Warnung, Morrigan.",
+    "duration": 1.697958,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.0.ship-c7a11e9a55de": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.cold.0.ship-c7a11e9a55de.mp3",
+    "hash": "ea4d2149549f8e6bc81d835836283d6eeea2de35f08256a1e490e06b65ef47ed",
+    "text": "Letzte Warnung, Victoria.",
+    "duration": 1.802458,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.0.ship-e3025e43344b": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.cold.0.ship-e3025e43344b.mp3",
+    "hash": "785d31b608e84f91ef72193beeb310bbd5e77085c4d4b5afd93e2105c0064915",
+    "text": "Letzte Warnung, Artemis.",
+    "duration": 1.750208,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.0.ship-e62ace0bf458": {
+    "file": "assets/audio/voice/de/concord-b/careermemory.memory_lines.cold.0.ship-e62ace0bf458.mp3",
+    "hash": "0bae471c168d4d3fd238d52896b35c746fcdeb51b9a2583237188a21d604ddf0",
+    "text": "Letzte Warnung, Gaia.",
+    "duration": 1.567375,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.1.ship-009dc5026600": {
+    "file": "assets/audio/voice/de/concord-b/careermemory.memory_lines.cold.1.ship-009dc5026600.mp3",
+    "hash": "83577e654a74ed6dd1fabba7e29419300627d9d8dbba1fbcb35519dfd72999a8",
+    "text": "Tyr, Reaktor aus.",
+    "duration": 1.802458,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.1.ship-0b625886f735": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.cold.1.ship-0b625886f735.mp3",
+    "hash": "63871ce690d9d1ea0428e72da665bb40df46f7931b52524e7b891c12008f93a0",
+    "text": "Odin, Reaktor aus.",
+    "duration": 1.802458,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.1.ship-15fbfafeb67d": {
+    "file": "assets/audio/voice/de/concord-b/careermemory.memory_lines.cold.1.ship-15fbfafeb67d.mp3",
+    "hash": "58494660820e22a4db01ae403e832373a51bf959104d5c43544f7c10bd5bb7ff",
+    "text": "Freya, Reaktor aus.",
+    "duration": 1.802458,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.1.ship-180bbcf5b7d5": {
+    "file": "assets/audio/voice/de/concord-b/careermemory.memory_lines.cold.1.ship-180bbcf5b7d5.mp3",
+    "hash": "58c676ae7fc4341b22f069e4ab881b2df295a9a57e4ce8d79ad1e2bb18a80b48",
+    "text": "Bellona, Reaktor aus.",
+    "duration": 1.906958,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.1.ship-225b70d5bc93": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.cold.1.ship-225b70d5bc93.mp3",
+    "hash": "4601516a3eda102e353ad0886d679bdd7c2330d59991062c1c42ad37b751e402",
+    "text": "Atlas Hauler, Reaktor aus.",
+    "duration": 2.324917,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.1.ship-2c56d64d4f7e": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.cold.1.ship-2c56d64d4f7e.mp3",
+    "hash": "b459634fec875b63d30e80d09c51383d39e779a0a4bc81db9b6cf5a42c371dd1",
+    "text": "Balor, Reaktor aus.",
+    "duration": 1.906958,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.1.ship-62ac23a8bf90": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.cold.1.ship-62ac23a8bf90.mp3",
+    "hash": "9065cb954eac5ea93927a2bb126694b9232dbb5466e626c7b85b802c199df765",
+    "text": "Argo, Reaktor aus.",
+    "duration": 1.854708,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.1.ship-6a7367ef7970": {
+    "file": "assets/audio/voice/de/concord-b/careermemory.memory_lines.cold.1.ship-6a7367ef7970.mp3",
+    "hash": "0d0871bc7cd4e24cc44aad0790e985d0238458ff85231966b166da9929d7736c",
+    "text": "Mercury, Reaktor aus.",
+    "duration": 2.089958,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.1.ship-6cdfaf5f08c2": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.cold.1.ship-6cdfaf5f08c2.mp3",
+    "hash": "83abc03faf3eb8a9d7a363f7ec67e30f774b5ceb5fafde70c831ec33de95e4df",
+    "text": "Hestia, Reaktor aus.",
+    "duration": 1.906958,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.1.ship-8e80f9aef21f": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.cold.1.ship-8e80f9aef21f.mp3",
+    "hash": "1416e63294e81cdf3e63d42fd9a7c0e10aba628cbd6d220d945a1c41d9d64e02",
+    "text": "Loki, Reaktor aus.",
+    "duration": 1.750208,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.1.ship-ac033ceb2660": {
+    "file": "assets/audio/voice/de/concord-b/careermemory.memory_lines.cold.1.ship-ac033ceb2660.mp3",
+    "hash": "902d7410c56ed9430ab10aa13be30a2441a024d2fd9818853df3411dc0acc23c",
+    "text": "Morrigan, Reaktor aus.",
+    "duration": 1.906958,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.1.ship-c7a11e9a55de": {
+    "file": "assets/audio/voice/de/concord-b/careermemory.memory_lines.cold.1.ship-c7a11e9a55de.mp3",
+    "hash": "a26807e4a833dfde3aa3b463afe3e2a38850f29785bb79fb35ea4df3d0260588",
+    "text": "Victoria, Reaktor aus.",
+    "duration": 2.089958,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.1.ship-e3025e43344b": {
+    "file": "assets/audio/voice/de/concord-b/careermemory.memory_lines.cold.1.ship-e3025e43344b.mp3",
+    "hash": "79d50be70aad7f813f8535d144a3e0a498a7ce5b950f5f721e23308391891fa8",
+    "text": "Artemis, Reaktor aus.",
+    "duration": 1.854708,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.1.ship-e62ace0bf458": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.cold.1.ship-e62ace0bf458.mp3",
+    "hash": "15c06f029f74c582ef7d997372615ca8f0115f371b6c1615f0687fc7676210ba",
+    "text": "Gaia, Reaktor aus.",
+    "duration": 1.802458,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.2.ship-009dc5026600": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.cold.2.ship-009dc5026600.mp3",
+    "hash": "c6890adefe398a4ff9e677eada0998a857ee4ea4df807e49c258a739cb2b2da1",
+    "text": "Feuer frei auf Tyr.",
+    "duration": 1.671833,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.2.ship-0b625886f735": {
+    "file": "assets/audio/voice/de/concord-b/careermemory.memory_lines.cold.2.ship-0b625886f735.mp3",
+    "hash": "7fe475aebc94d202522286b02501b378a09ad09799c9c3f2d0f570a92b6b5711",
+    "text": "Feuer frei auf Odin.",
+    "duration": 1.671833,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.2.ship-15fbfafeb67d": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.cold.2.ship-15fbfafeb67d.mp3",
+    "hash": "2efae895cf34f514898359896254418a734d45d11a6e7afd8821f614d20ad6b6",
+    "text": "Feuer frei auf Freya.",
+    "duration": 1.697958,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.2.ship-180bbcf5b7d5": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.cold.2.ship-180bbcf5b7d5.mp3",
+    "hash": "1230e65e339c56c8e626deae4a637a9a71bc23bbc38992cd3b982c3fef158f29",
+    "text": "Feuer frei auf Bellona.",
+    "duration": 1.802458,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.2.ship-225b70d5bc93": {
+    "file": "assets/audio/voice/de/concord-b/careermemory.memory_lines.cold.2.ship-225b70d5bc93.mp3",
+    "hash": "12e81a5cd76c68954f6bc9be331fc6bcb07b248c837b624b4ee060a8a4e8f326",
+    "text": "Feuer frei auf Atlas Hauler.",
+    "duration": 2.220417,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.2.ship-2c56d64d4f7e": {
+    "file": "assets/audio/voice/de/concord-b/careermemory.memory_lines.cold.2.ship-2c56d64d4f7e.mp3",
+    "hash": "14b7f610f1e595af26c029ea69a267f07a5e251e837b90219f3a5fff5d0f9cdd",
+    "text": "Feuer frei auf Balor.",
+    "duration": 1.697958,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.2.ship-62ac23a8bf90": {
+    "file": "assets/audio/voice/de/concord-b/careermemory.memory_lines.cold.2.ship-62ac23a8bf90.mp3",
+    "hash": "a1341c310b237da0c8140a857de678321cb104ccbece570faa89f474913b6afa",
+    "text": "Feuer frei auf Argo.",
+    "duration": 1.697958,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.2.ship-6a7367ef7970": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.cold.2.ship-6a7367ef7970.mp3",
+    "hash": "bc4c7359836dadc75b26795ab005044424a4d6cdac0e4e4ae35901d323dc77ae",
+    "text": "Feuer frei auf Mercury.",
+    "duration": 1.854708,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.2.ship-6cdfaf5f08c2": {
+    "file": "assets/audio/voice/de/concord-b/careermemory.memory_lines.cold.2.ship-6cdfaf5f08c2.mp3",
+    "hash": "29c683063033f9030d9d886e319563165d493929a302c7f20d88a74e5add15fd",
+    "text": "Feuer frei auf Hestia.",
+    "duration": 1.802458,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.2.ship-8e80f9aef21f": {
+    "file": "assets/audio/voice/de/concord-b/careermemory.memory_lines.cold.2.ship-8e80f9aef21f.mp3",
+    "hash": "dabc85416b1339725a98d3ae13cd234a7d3f2c0757009505ec69cd380c86197d",
+    "text": "Feuer frei auf Loki.",
+    "duration": 1.697958,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.2.ship-ac033ceb2660": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.cold.2.ship-ac033ceb2660.mp3",
+    "hash": "212f2653cd90715c2be732e00e60a4930b66263a692471fd7a9a4c7139152130",
+    "text": "Feuer frei auf Morrigan.",
+    "duration": 1.906958,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.2.ship-c7a11e9a55de": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.cold.2.ship-c7a11e9a55de.mp3",
+    "hash": "cbf2d92a25dcca69f4568baddbffce1e2071d16858e5517f613949b53012d2de",
+    "text": "Feuer frei auf Victoria.",
+    "duration": 1.906958,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.2.ship-e3025e43344b": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.cold.2.ship-e3025e43344b.mp3",
+    "hash": "a146884986a5e7cb171133c2fc837ed7cc5529c4dd075cc6318ad639da516ae2",
+    "text": "Feuer frei auf Artemis.",
+    "duration": 1.906958,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.cold.2.ship-e62ace0bf458": {
+    "file": "assets/audio/voice/de/concord-b/careermemory.memory_lines.cold.2.ship-e62ace0bf458.mp3",
+    "hash": "43a017146db1938c2ecab90c3a12ded8f15061163c2028566eaf577ab1f013a5",
+    "text": "Feuer frei auf Gaia.",
+    "duration": 1.750208,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.0.ship-009dc5026600": {
+    "file": "assets/audio/voice/de/concord-b/careermemory.memory_lines.friendly.0.ship-009dc5026600.mp3",
+    "hash": "ad7c48211d07eecf6aa3b9ec506d2cf68e9102a7b2f77a6e8995a79351ad0b05",
+    "text": "Freien Flug, Tyr.",
+    "duration": 1.697958,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.0.ship-0b625886f735": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.friendly.0.ship-0b625886f735.mp3",
+    "hash": "84fd4b7d7905d43824484db4cdc0ecb84bbe90b45a90b4586ae3b6ca7c0eec09",
+    "text": "Freien Flug, Odin.",
+    "duration": 1.567375,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.0.ship-15fbfafeb67d": {
+    "file": "assets/audio/voice/de/concord-b/careermemory.memory_lines.friendly.0.ship-15fbfafeb67d.mp3",
+    "hash": "77aacc734b6eb8b5fe5681d8f20b7c0e33c595c8156b335ef76ed1e461ea0829",
+    "text": "Freien Flug, Freya.",
+    "duration": 1.567375,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.0.ship-180bbcf5b7d5": {
+    "file": "assets/audio/voice/de/concord-b/careermemory.memory_lines.friendly.0.ship-180bbcf5b7d5.mp3",
+    "hash": "118331d1ba5d48570f735817061adf07f40e28322680b33921883d209cf79056",
+    "text": "Freien Flug, Bellona.",
+    "duration": 1.697958,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.0.ship-225b70d5bc93": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.friendly.0.ship-225b70d5bc93.mp3",
+    "hash": "2b889465ebbaccbff05269bcee654657353389bff652920a814369c636a4f750",
+    "text": "Freien Flug, Atlas Hauler.",
+    "duration": 2.115917,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.0.ship-2c56d64d4f7e": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.friendly.0.ship-2c56d64d4f7e.mp3",
+    "hash": "34ce31e0e5886e4efff86efecbee74a2f73021b3eb367b9ad7a67c3146a6720e",
+    "text": "Freien Flug, Balor.",
+    "duration": 1.697958,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.0.ship-62ac23a8bf90": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.friendly.0.ship-62ac23a8bf90.mp3",
+    "hash": "fbcd296245a8e6718a654adc6d8b4174d4e10b3b757ea7e174bb9457dfb5951d",
+    "text": "Freien Flug, Argo.",
+    "duration": 1.671833,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.0.ship-6a7367ef7970": {
+    "file": "assets/audio/voice/de/concord-b/careermemory.memory_lines.friendly.0.ship-6a7367ef7970.mp3",
+    "hash": "cc9faa2050b715e05aeda463d3625eb697ca4c17e36c9e51bfc1dd64a7099417",
+    "text": "Freien Flug, Mercury.",
+    "duration": 1.854708,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.0.ship-6cdfaf5f08c2": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.friendly.0.ship-6cdfaf5f08c2.mp3",
+    "hash": "68081f65c15d6277f322a92d3cc4b21b6423fa7b407ae7b89cd8b054f443f1c0",
+    "text": "Freien Flug, Hestia.",
+    "duration": 1.697958,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.0.ship-8e80f9aef21f": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.friendly.0.ship-8e80f9aef21f.mp3",
+    "hash": "31a3238a0794104afcb5500c5c24c91c3257f8bd52d9c4b5f4c63c55619c6466",
+    "text": "Freien Flug, Loki.",
+    "duration": 1.515125,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.0.ship-ac033ceb2660": {
+    "file": "assets/audio/voice/de/concord-b/careermemory.memory_lines.friendly.0.ship-ac033ceb2660.mp3",
+    "hash": "8797067c3958ffeadde81ff07b7c0a7863b1b97adb256dec98b0aa2c1ae9947c",
+    "text": "Freien Flug, Morrigan.",
+    "duration": 1.671833,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.0.ship-c7a11e9a55de": {
+    "file": "assets/audio/voice/de/concord-b/careermemory.memory_lines.friendly.0.ship-c7a11e9a55de.mp3",
+    "hash": "55da0066835b55802ffa5d3f40b2865abad04bca43fd3c25e9a2be9b230304dc",
+    "text": "Freien Flug, Victoria.",
+    "duration": 1.697958,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.0.ship-e3025e43344b": {
+    "file": "assets/audio/voice/de/concord-b/careermemory.memory_lines.friendly.0.ship-e3025e43344b.mp3",
+    "hash": "cd71788a65fbfd2714448da839183a5ddfe2bb1cd3339dec11137fd86866c4fc",
+    "text": "Freien Flug, Artemis.",
+    "duration": 1.697958,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.0.ship-e62ace0bf458": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.friendly.0.ship-e62ace0bf458.mp3",
+    "hash": "be6cc537f33851a27f3c3724541c5bc16c8843f94985413a016784314d34ea9b",
+    "text": "Freien Flug, Gaia.",
+    "duration": 1.619583,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.1.ship-009dc5026600": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.friendly.1.ship-009dc5026600.mp3",
+    "hash": "92016fcaf4bd7fd14a068247a656b8e04073cdc856ad9fb43576cb7dc0df27a7",
+    "text": "Schön, dich zu sehen, Tyr.",
+    "duration": 1.43675,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.1.ship-15fbfafeb67d": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.friendly.1.ship-15fbfafeb67d.mp3",
+    "hash": "01bffbf3a54b4f3085096d579f799b56ece9d4a21a4ba0909be3184d009d3929",
+    "text": "Schön, dich zu sehen, Freya.",
+    "duration": 1.515125,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.1.ship-180bbcf5b7d5": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.friendly.1.ship-180bbcf5b7d5.mp3",
+    "hash": "f65c24eb5989754e3b95714ec1355a6c61d20fc64a230d30d9068e1d83344079",
+    "text": "Schön, dich zu sehen, Bellona.",
+    "duration": 1.697958,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.1.ship-225b70d5bc93": {
+    "file": "assets/audio/voice/de/concord-b/careermemory.memory_lines.friendly.1.ship-225b70d5bc93.mp3",
+    "hash": "dd4502f86eb47ab69ff6a89da5e27646dc861c8501200303e3d0df4ade0024a6",
+    "text": "Schön, dich zu sehen, Atlas Hauler.",
+    "duration": 1.933083,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.1.ship-2c56d64d4f7e": {
+    "file": "assets/audio/voice/de/concord-b/careermemory.memory_lines.friendly.1.ship-2c56d64d4f7e.mp3",
+    "hash": "d8335874f90e0cf49cb02ce1f55bfb6c5b017ca7171a1df605f0a458ff59eab9",
+    "text": "Schön, dich zu sehen, Balor.",
+    "duration": 1.619583,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.1.ship-62ac23a8bf90": {
+    "file": "assets/audio/voice/de/concord-b/careermemory.memory_lines.friendly.1.ship-62ac23a8bf90.mp3",
+    "hash": "441eaf00629e0ab08231e1d6bfb390907c49dc08418f14d52f2b3c575d3d26c1",
+    "text": "Schön, dich zu sehen, Argo.",
+    "duration": 1.515125,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.1.ship-6a7367ef7970": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.friendly.1.ship-6a7367ef7970.mp3",
+    "hash": "bf57a01f4007e298f0803eab79b0c547286b0cbf34d2a8f6f72dbf0490b714ed",
+    "text": "Schön, dich zu sehen, Mercury.",
+    "duration": 1.697958,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.1.ship-6cdfaf5f08c2": {
+    "file": "assets/audio/voice/de/concord-b/careermemory.memory_lines.friendly.1.ship-6cdfaf5f08c2.mp3",
+    "hash": "13116e69e5dbf0df44dbf9e41443a61163a6b1b8a542bc93dd86011f86ce2b05",
+    "text": "Schön, dich zu sehen, Hestia.",
+    "duration": 1.671833,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.1.ship-8e80f9aef21f": {
+    "file": "assets/audio/voice/de/concord-b/careermemory.memory_lines.friendly.1.ship-8e80f9aef21f.mp3",
+    "hash": "4bf7177f47908866f95baf571001f1da85402aff064e5bf240d97651346c267b",
+    "text": "Schön, dich zu sehen, Loki.",
+    "duration": 1.619583,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.1.ship-ac033ceb2660": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.friendly.1.ship-ac033ceb2660.mp3",
+    "hash": "0fd46a68cad639c51d167fc68265d4fc3c1d6cce95a60ee6ab9858eae99437c6",
+    "text": "Schön, dich zu sehen, Morrigan.",
+    "duration": 1.567375,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.1.ship-c7a11e9a55de": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.friendly.1.ship-c7a11e9a55de.mp3",
+    "hash": "9fd92da2ed63f42e6da5b2c02f05bc88295d64fe16cde6289797abe85a25de16",
+    "text": "Schön, dich zu sehen, Victoria.",
+    "duration": 1.697958,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.1.ship-e3025e43344b": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.friendly.1.ship-e3025e43344b.mp3",
+    "hash": "9658ecb2b05bc6425b5e6ab1190043e76eef114a1fabec0a29833329136fd672",
+    "text": "Schön, dich zu sehen, Artemis.",
+    "duration": 1.619583,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.1.ship-e62ace0bf458": {
+    "file": "assets/audio/voice/de/concord-b/careermemory.memory_lines.friendly.1.ship-e62ace0bf458.mp3",
+    "hash": "ad3c5bef85846b87d8e6bdbc4ed2181cb99a2c45223a1b70debea8f247968042",
+    "text": "Schön, dich zu sehen, Gaia.",
+    "duration": 1.567375,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.2.ship-0b625886f735": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.friendly.2.ship-0b625886f735.mp3",
+    "hash": "40a9e773186ada9ff7acf2527e7df07f2fc3b67bc0f2f09a821f2831f5110261",
+    "text": "Ruhige Schicht heute, Odin.",
+    "duration": 1.515125,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.2.ship-225b70d5bc93": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.friendly.2.ship-225b70d5bc93.mp3",
+    "hash": "f1d01184967dedfacea853ddae05c21870ec117e12f6ea7440365cf81e7a12a9",
+    "text": "Ruhige Schicht heute, Atlas Hauler.",
+    "duration": 2.168167,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.2.ship-2c56d64d4f7e": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.friendly.2.ship-2c56d64d4f7e.mp3",
+    "hash": "781460a7bba29206d26a51c74ce7f5553241447acb68df049221d6e8681d5431",
+    "text": "Ruhige Schicht heute, Balor.",
+    "duration": 1.567375,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.2.ship-62ac23a8bf90": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.friendly.2.ship-62ac23a8bf90.mp3",
+    "hash": "a74bd912a8761599732703ff53976f995c57ee79067c44e409297f9430fe4cda",
+    "text": "Ruhige Schicht heute, Argo.",
+    "duration": 1.619583,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.2.ship-6cdfaf5f08c2": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.friendly.2.ship-6cdfaf5f08c2.mp3",
+    "hash": "c980636ad0038f9e2836b62ad5157f5e1b90e22145ea52f5359db8e41d317fc1",
+    "text": "Ruhige Schicht heute, Hestia.",
+    "duration": 1.854708,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.2.ship-8e80f9aef21f": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.friendly.2.ship-8e80f9aef21f.mp3",
+    "hash": "f2a212bf8c9a5ab04f199e6b21ff83c81bdf6604ed49f8772f2259da579c0e6a",
+    "text": "Ruhige Schicht heute, Loki.",
+    "duration": 1.567375,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.friendly.2.ship-e62ace0bf458": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.friendly.2.ship-e62ace0bf458.mp3",
+    "hash": "79e79aea094e6c127442d46b4fb595227d25f5a63b4878602decf9ac6e05d99e",
+    "text": "Ruhige Schicht heute, Gaia.",
+    "duration": 1.567375,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.0.ship-009dc5026600": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.hunter.0.ship-009dc5026600.mp3",
+    "hash": "21784a1475386cbb1b7b4a41ea79370f78452a68251cbb5e677a5a14974eaacb",
+    "text": "Tyr, Antrieb aus. Du wirst hier gesucht.",
+    "duration": 2.82125,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.0.ship-15fbfafeb67d": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.hunter.0.ship-15fbfafeb67d.mp3",
+    "hash": "8b962b73ffd54ceb3972f944aafa0de04810109d8a274650983e8251403d9f4d",
+    "text": "Freya, Antrieb aus. Du wirst hier gesucht.",
+    "duration": 2.925708,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.0.ship-180bbcf5b7d5": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.hunter.0.ship-180bbcf5b7d5.mp3",
+    "hash": "9ff7d900a50537db2192bf552cd21577318040da876842009eb07fbef02fb2df",
+    "text": "Bellona, Antrieb aus. Du wirst hier gesucht.",
+    "duration": 3.108583,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.0.ship-6a7367ef7970": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.hunter.0.ship-6a7367ef7970.mp3",
+    "hash": "efb84f8e1d4d117db0d2551008121ba1dfdb8f9d4e7e6189cf9034360b0164b8",
+    "text": "Mercury, Antrieb aus. Du wirst hier gesucht.",
+    "duration": 3.160833,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.0.ship-ac033ceb2660": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.hunter.0.ship-ac033ceb2660.mp3",
+    "hash": "e6f78dd42ee9c943274013cb13e917d154647fb85a5b1752ac770fe58d0626d2",
+    "text": "Morrigan, Antrieb aus. Du wirst hier gesucht.",
+    "duration": 2.951833,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.0.ship-c7a11e9a55de": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.hunter.0.ship-c7a11e9a55de.mp3",
+    "hash": "33817c1a3dbb7b831475adee3b0b8c2cda7b71a6bb26381c45b2702f849a8979",
+    "text": "Victoria, Antrieb aus. Du wirst hier gesucht.",
+    "duration": 3.160833,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.0.ship-e3025e43344b": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.hunter.0.ship-e3025e43344b.mp3",
+    "hash": "b7e23c717e264cca6688b34530bd788ac9c306e74cf5aa506239d93d8e858c16",
+    "text": "Artemis, Antrieb aus. Du wirst hier gesucht.",
+    "duration": 3.108583,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.1.ship-0b625886f735": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.hunter.1.ship-0b625886f735.mp3",
+    "hash": "9c4f0e40269028f83dd3f62920c73f326e518ce8b9c51b1899340a7629cc2e48",
+    "text": "Odin, gegen dich liegt ein Haftbefehl vor.",
+    "duration": 2.769,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.1.ship-225b70d5bc93": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.hunter.1.ship-225b70d5bc93.mp3",
+    "hash": "c85f0160a73515f85017b881d7e78a23dc424f7946c842e21af7e85bcd535e7b",
+    "text": "Atlas Hauler, gegen dich liegt ein Haftbefehl vor.",
+    "duration": 3.160833,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.1.ship-2c56d64d4f7e": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.hunter.1.ship-2c56d64d4f7e.mp3",
+    "hash": "ef4269cafa44df9d5a5f2833e8a4bc40b1c45888ca2ad484bfadf86a949e3cd6",
+    "text": "Balor, gegen dich liegt ein Haftbefehl vor.",
+    "duration": 2.82125,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.1.ship-62ac23a8bf90": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.hunter.1.ship-62ac23a8bf90.mp3",
+    "hash": "d1496b4928768193634764b75e094783153d29004ef6994f0dbd1c106db6f487",
+    "text": "Argo, gegen dich liegt ein Haftbefehl vor.",
+    "duration": 2.769,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.1.ship-6cdfaf5f08c2": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.hunter.1.ship-6cdfaf5f08c2.mp3",
+    "hash": "98cef65c13b49bebaf15cf34738f5283580444ecf0648e55b6c1879b430e40de",
+    "text": "Hestia, gegen dich liegt ein Haftbefehl vor.",
+    "duration": 2.8735,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.1.ship-8e80f9aef21f": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.hunter.1.ship-8e80f9aef21f.mp3",
+    "hash": "f859acec2cd9284b67d08c9ec4d365c79f2d2a90ffaefba569e9ac3b0543b2ac",
+    "text": "Loki, gegen dich liegt ein Haftbefehl vor.",
+    "duration": 2.769,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.1.ship-e62ace0bf458": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.hunter.1.ship-e62ace0bf458.mp3",
+    "hash": "94844a951a6b4a4e1f9b0ec486b74659c4a6fcd7b341bd88ebbdf3693f5134c0",
+    "text": "Gaia, gegen dich liegt ein Haftbefehl vor.",
+    "duration": 2.690625,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.2.ship-009dc5026600": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.hunter.2.ship-009dc5026600.mp3",
+    "hash": "13b5ff0b6255af0335e250ede1917ad7ca67dfe2d328660413873f6c8a0e8075",
+    "text": "Tyr, wir haben Befehl, dich festzunehmen.",
+    "duration": 2.533875,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.2.ship-15fbfafeb67d": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.hunter.2.ship-15fbfafeb67d.mp3",
+    "hash": "5b22c4bf3688645ee85bf62e8fdcebaa4da5d1bf822fd425bb74c18515380343",
+    "text": "Freya, wir haben Befehl, dich festzunehmen.",
+    "duration": 2.690625,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.2.ship-180bbcf5b7d5": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.hunter.2.ship-180bbcf5b7d5.mp3",
+    "hash": "d02370b4ced418e130a9e914f4d503ebac5f938e71e0d96e64f5dfd49cfe7e22",
+    "text": "Bellona, wir haben Befehl, dich festzunehmen.",
+    "duration": 2.690625,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.2.ship-6a7367ef7970": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.hunter.2.ship-6a7367ef7970.mp3",
+    "hash": "a2d7c595480d6e51dbde2e3147a83e0716539509414467e2c07408c57a1aeec7",
+    "text": "Mercury, wir haben Befehl, dich festzunehmen.",
+    "duration": 2.769,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.2.ship-ac033ceb2660": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.hunter.2.ship-ac033ceb2660.mp3",
+    "hash": "03828c5873040d70be5470748f6ccb14953e762edb87932ce70efe9bb144b9aa",
+    "text": "Morrigan, wir haben Befehl, dich festzunehmen.",
+    "duration": 2.769,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.2.ship-c7a11e9a55de": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.hunter.2.ship-c7a11e9a55de.mp3",
+    "hash": "f19c024fdc70451d68f89018739569822a7ab8b9264c65bd4704f219e2e52f17",
+    "text": "Victoria, wir haben Befehl, dich festzunehmen.",
+    "duration": 2.8735,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.careermemory.memory_lines.hunter.2.ship-e3025e43344b": {
+    "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.hunter.2.ship-e3025e43344b.mp3",
+    "hash": "e4ca9771702c00c11f50b74c1b973faa283470fc5e41902c77cb9d56028321d2",
+    "text": "Artemis, wir haben Befehl, dich festzunehmen.",
+    "duration": 2.742875,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.game.patrol_arrest_lines.giveup.0": {
+    "file": "assets/audio/voice/de/concord-a/game.patrol_arrest_lines.giveup.0.mp3",
+    "hash": "63c9c45d0427a15d2a6b5005209469f09cf80572e8343e92bb5586708df81076",
+    "text": "Signal verloren. Zurück auf die Route.",
+    "duration": 2.220417,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.game.patrol_arrest_lines.giveup.2": {
+    "file": "assets/audio/voice/de/concord-a/game.patrol_arrest_lines.giveup.2.mp3",
+    "hash": "e3b6b689897c34d2871107661b69a64c00a9f8de56a1ad5e985926936983e70e",
+    "text": "Im Dunkeln entwischt. Patrouille läuft weiter.",
+    "duration": 2.925708,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.game.patrol_bust_lines.1": {
+    "file": "assets/audio/voice/de/concord-a/game.patrol_bust_lines.1.mp3",
+    "hash": "272018a14928093f4a26df6d2970049e102c2c61692cc2a5446a2b7f61e87e34",
+    "text": "Triebwerke aus. Die Syndikatsfracht wird beschlagnahmt, das Bußgeld geht auf dich.",
+    "duration": 4.963292,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.game.patrol_greet_lines.0": {
+    "file": "assets/audio/voice/de/concord-a/game.patrol_greet_lines.0.mp3",
+    "hash": "1e997fb270e2a8fb47678d0a7535c79d733624f743575f90078cc1982aac6e92",
+    "text": "Concord-Patrouille. Halte dich vom Sperrgebiet fern, Pilot.",
+    "duration": 3.343667,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
   "stock-patrol-concord.game.patrol_greet_lines.1": {
     "file": "assets/audio/voice/de/concord-b/game.patrol_greet_lines.1.mp3",
     "hash": "7127903da7eaa4fb03abf0fef259b8586fc006c7e9028325be92e760dbbc3319",
     "text": "Die Flugkontrolle hat deinen Anflug erfasst. Halte den Anflugkorridor frei.",
     "duration": 4.257958,
     "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.game.patrol_greet_lines.2": {
+    "file": "assets/audio/voice/de/concord-a/game.patrol_greet_lines.2.mp3",
+    "hash": "f2d39e0395f869bb0c16a3b31a73408cb6c652fe77a67ecfabb9bb95f6b85cac",
+    "text": "Ruhige Schicht. Lass es so, Pilot.",
+    "duration": 2.115917,
+    "speaker": "concord-a",
     "context": "radio"
   },
   "stock-patrol-concord.game.patrol_inspection_lines.clear.0": {
@@ -1918,6 +2782,22 @@ export const voiceManifest = {
     "text": "Unbekannter Kontakt, Kurs halten. Identität senden und auf Kontrolle vorbereiten.",
     "duration": 4.858792,
     "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.game.patrol_inspection_lines.refusal.0": {
+    "file": "assets/audio/voice/de/concord-a/game.patrol_inspection_lines.refusal.0.mp3",
+    "hash": "657af88e8940b73979e590a37797a7fdb771ffefd6f70e707ea8cbabd308f17e",
+    "text": "Kontrolle verweigert. Kontakt wird protokolliert und verfolgt.",
+    "duration": 3.99675,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.game.patrol_reply_lines.0": {
+    "file": "assets/audio/voice/de/concord-a/game.patrol_reply_lines.0.mp3",
+    "hash": "fe501e386e76133ff308d7f245a55586e497745aa86e40680bde51de40654a24",
+    "text": "Verstanden, Pilot. Concord weiß die Rücksicht zu schätzen.",
+    "duration": 3.186958,
+    "speaker": "concord-a",
     "context": "radio"
   },
   "stock-patrol-concord.game.patrol_reply_lines.1": {
@@ -1952,6 +2832,38 @@ export const voiceManifest = {
     "speaker": "concord-a",
     "context": "radio"
   },
+  "stock-patrol-concord.game.patrol_search_lines.lost.1": {
+    "file": "assets/audio/voice/de/concord-a/game.patrol_search_lines.lost.1.mp3",
+    "hash": "112cf36fd3e5fb222ae046d92c700e11931cdda58ed8a890886488031c636986",
+    "text": "Kontakt verloren. Fächert aus und sucht weiter.",
+    "duration": 3.108583,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.game.tactical_lines.cover.0": {
+    "file": "assets/audio/voice/de/concord-a/game.tactical_lines.cover.0.mp3",
+    "hash": "6c1136635fe165fa7c779c565be235f5de78e1bbcaf98c00b40999d894bc7cde",
+    "text": "Schilde brechen ein. Ich suche Deckung!",
+    "duration": 2.272667,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.game.tactical_lines.cover.2": {
+    "file": "assets/audio/voice/de/concord-a/game.tactical_lines.cover.2.mp3",
+    "hash": "32a7cd17d74d4f96803bbd2ada06756ad5da6fe70864e123873f8e9d867a8945",
+    "text": "Gib mir Deckung. Die Schilde halten nicht.",
+    "duration": 2.351042,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.game.tactical_lines.drive.1": {
+    "file": "assets/audio/voice/de/concord-a/game.tactical_lines.drive.1.mp3",
+    "hash": "e3890cafd5036fd34dd9082edcc44a19f29160ab0d5e96f14a3a880f0319fe67",
+    "text": "Nachbrenner weg!",
+    "duration": 1.201958,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
   "stock-patrol-concord.game.tactical_lines.flank.0": {
     "file": "assets/audio/voice/de/concord-a/game.tactical_lines.flank.0.mp3",
     "hash": "28051244cf217f1fc6887efaab8c88c6e0c979235dafd12b800cf4a2e8d414d4",
@@ -1966,6 +2878,46 @@ export const voiceManifest = {
     "text": "Zieh ihr Feuer auf dich. Ich greife von der Seite an.",
     "duration": 2.951833,
     "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.game.tactical_lines.flank.2": {
+    "file": "assets/audio/voice/de/concord-a/game.tactical_lines.flank.2.mp3",
+    "hash": "6bea3615b03b5fffeec86a2bc333071a6ddfbca9d5fa551342ac85684133e88d",
+    "text": "Bleib dran. Ich komme von der Seite.",
+    "duration": 2.089958,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.game.tactical_lines.guns.1": {
+    "file": "assets/audio/voice/de/concord-a/game.tactical_lines.guns.1.mp3",
+    "hash": "d7f70daeef33793230af5981249283964fd002b3c5933d87d5edce58321a1e12",
+    "text": "Die Kanonen haben Aussetzer.",
+    "duration": 1.802458,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.game.tactical_lines.kill.0": {
+    "file": "assets/audio/voice/de/concord-a/game.tactical_lines.kill.0.mp3",
+    "hash": "2332b7d594589b1ea5ae13c20c7bf7021d3f141caed9bf494e7214fbcda75eb6",
+    "text": "Einer weniger!",
+    "duration": 1.201958,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.game.tactical_lines.kill.2": {
+    "file": "assets/audio/voice/de/concord-a/game.tactical_lines.kill.2.mp3",
+    "hash": "ea3881e6c1026c09dafd6e4121c4f8c0b1b8b917985d3187fbd41610000594cb",
+    "text": "Hab einen. Weiter.",
+    "duration": 1.489958,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.game.tactical_lines.spring.1": {
+    "file": "assets/audio/voice/de/concord-a/game.tactical_lines.spring.1.mp3",
+    "hash": "4765ab080bcedc86a4f46f68a1bdd0149c7d9d68872eaf221c287a4a92f6dfe0",
+    "text": "Da ist unser Ziel. Drauf!",
+    "duration": 1.802458,
+    "speaker": "concord-a",
     "context": "radio"
   },
   "stock-pirate-ace.careermemory.memory_lines.fled.0.system-050abeeaddb5": {
@@ -3808,12 +4760,28 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.careermemory.memory_lines.death.1": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.death.1.mp3",
+    "hash": "87e41528bab94f70ad95257b1a40821a7ac23e3160b3bed2214bfa5be7d3db79",
+    "text": "Jetzt ist auch die letzte Lampe aus.",
+    "duration": 2.272667,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.careermemory.memory_lines.death.2": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.death.2.mp3",
     "hash": "cbf09b07f0ecafa8ad3dda4b849350b70be9a3e4a0466cb3afd87a3bc12e95d2",
     "text": "Der Schleudersitz hat keinen Strom.",
     "duration": 2.220417,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.drive.0": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.drive.0.mp3",
+    "hash": "aab126d4ee822d74933ffc2c10a1780526c17aea22ecf471bd8fa30b9504a040",
+    "text": "Hab mir einen neuen Antrieb gekauft.",
+    "duration": 2.037542,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.careermemory.memory_lines.drive.1": {
@@ -3824,12 +4792,28 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.careermemory.memory_lines.drive.2": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.drive.2.mp3",
+    "hash": "a5f72543a211064f35113890184d99b77a4e00d3126850c4ce9db5ba23fb2981",
+    "text": "Hörst du den neuen Brenner?",
+    "duration": 1.567375,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.careermemory.memory_lines.escape.0": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.escape.0.mp3",
     "hash": "9f0d9677e352a7a67ac6e267ed18e4eef16afced561c36368caeb3b10d748487",
     "text": "Mir reicht's.",
     "duration": 1.097167,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.escape.1": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.escape.1.mp3",
+    "hash": "119db710a8af1c52e79a260a15f26bfe83a82f7d89347bed7ba7f44207b097f0",
+    "text": "Behalt den Schrott.",
+    "duration": 1.28,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.careermemory.memory_lines.escape.2": {
@@ -3853,6 +4837,14 @@ export const voiceManifest = {
     "hash": "8dda4ff5fad995a415d85d311aa034ff2e57b49feb6bc9008b13caf40aea49d3",
     "text": "Von Kestrel Gap hab ich es gerade noch heim geschafft.",
     "duration": 3.004083,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.0.system-231e16361ddb": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.0.system-231e16361ddb.mp3",
+    "hash": "16bce382b6c977f3c50b5ec0f25887f5af6dfaad215377daaec19539c7776cae",
+    "text": "Von Watchfire hab ich es gerade noch heim geschafft.",
+    "duration": 2.82125,
     "speaker": "pirate-veteran-b",
     "context": "radio"
   },
@@ -3904,6 +4896,38 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.0.system-4126f2038bd3": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.0.system-4126f2038bd3.mp3",
+    "hash": "4db2353d779284d657e70b0b8acda77e65a68d971bd9c787e8fda0b725fab345",
+    "text": "Von Longwatch hab ich es gerade noch heim geschafft.",
+    "duration": 2.769,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.0.system-42626f0af57a": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.0.system-42626f0af57a.mp3",
+    "hash": "72a8bfd575ff3ffb57bc06efac0b26cbbfb8dbc8755877fce7c340a422760fc0",
+    "text": "Von Triskel hab ich es gerade noch heim geschafft.",
+    "duration": 2.742875,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.0.system-4391cb22afd3": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.0.system-4391cb22afd3.mp3",
+    "hash": "91a82cd80c2031d730495de28cc8c1aae4ea67862895906c6c6192df706647cc",
+    "text": "Von Wardstone hab ich es gerade noch heim geschafft.",
+    "duration": 2.951833,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.0.system-450155e55f90": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.0.system-450155e55f90.mp3",
+    "hash": "92f697cba3a80c677a2e90cc5bd38d9241a88ec3574a99d702cac5f1a63aea74",
+    "text": "Von Crownlight hab ich es gerade noch heim geschafft.",
+    "duration": 2.742875,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.careermemory.memory_lines.fled.0.system-4671cee279d8": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.fled.0.system-4671cee279d8.mp3",
     "hash": "75d153d2a4963a59f6606811c7abcccd81062b85a93e5557703f8de0910ec94d",
@@ -3918,6 +4942,46 @@ export const voiceManifest = {
     "text": "Von Keelward hab ich es gerade noch heim geschafft.",
     "duration": 2.690625,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.0.system-4ba0ca7bd8ad": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.0.system-4ba0ca7bd8ad.mp3",
+    "hash": "64bd05f7973a7566f1939035824b519315a793d1474ccf4687b1e54c6f0b3d31",
+    "text": "Von Bulwark hab ich es gerade noch heim geschafft.",
+    "duration": 2.82125,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.0.system-4fbdc62b041c": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.0.system-4fbdc62b041c.mp3",
+    "hash": "65e4c988895d513b18c71c1fb2ef197ca14a0e8a9e743b02118825822a1b3443",
+    "text": "Von Siltbank hab ich es gerade noch heim geschafft.",
+    "duration": 2.82125,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.0.system-4fe1a52ce7fa": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.0.system-4fe1a52ce7fa.mp3",
+    "hash": "82e74859cd32789832588e58d085cc65e59632cd4dfaa8b98fe67fa30149997d",
+    "text": "Von Serein hab ich es gerade noch heim geschafft.",
+    "duration": 2.690625,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.0.system-545d3d8573e4": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.0.system-545d3d8573e4.mp3",
+    "hash": "a0010434be5d95a985c7831863ec054de80de30a9af2211cab0925728325a866",
+    "text": "Von Crosswind hab ich es gerade noch heim geschafft.",
+    "duration": 2.769,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.0.system-551911648188": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.0.system-551911648188.mp3",
+    "hash": "ef8c8b93bcf1b20b8f820e01111acce658cf3e86b3565b77eb91262c486de57e",
+    "text": "Von Breakwater hab ich es gerade noch heim geschafft.",
+    "duration": 2.8735,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.careermemory.memory_lines.fled.0.system-5a6a759337a8": {
@@ -3936,12 +5000,28 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.0.system-5f36b5fa4d70": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.0.system-5f36b5fa4d70.mp3",
+    "hash": "24a9f6b81698c5bbd5028de27389708c9070c9608647dc813bd364d9c91b3236",
+    "text": "Von Morrow hab ich es gerade noch heim geschafft.",
+    "duration": 2.638375,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.careermemory.memory_lines.fled.0.system-6764c4097ca2": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.fled.0.system-6764c4097ca2.mp3",
     "hash": "da975e583f68129e7785637b9e48b66a7d3192cb754327641c79827d63498db4",
     "text": "Von Ironlock hab ich es gerade noch heim geschafft.",
     "duration": 2.690625,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.0.system-6cea608a5911": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.0.system-6cea608a5911.mp3",
+    "hash": "5aad059129c4ef20fac013a843c2dc6faab48d932720aae47ed914355cc44e40",
+    "text": "Von Boreal hab ich es gerade noch heim geschafft.",
+    "duration": 2.742875,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.careermemory.memory_lines.fled.0.system-6d25732a8c00": {
@@ -3960,12 +5040,28 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.0.system-814f8f5f8164": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.0.system-814f8f5f8164.mp3",
+    "hash": "3896d0c081ce2b9945a894cf572b6bade7c8a9ce962267fd00232158b294e4de",
+    "text": "Von Parallax hab ich es gerade noch heim geschafft.",
+    "duration": 2.769,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.careermemory.memory_lines.fled.0.system-84123ed06c23": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.fled.0.system-84123ed06c23.mp3",
     "hash": "8baaacf1058ef66b87f50f34592491a0a4f3eaca23a4e57d77b00eb13046ac1b",
     "text": "Von Ember Drift hab ich es gerade noch heim geschafft.",
     "duration": 2.769,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.0.system-841e7bce9a08": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.0.system-841e7bce9a08.mp3",
+    "hash": "9df04b12338da3c68e7b35209444a96dc46cafe9305f516db81da75d4eb5759d",
+    "text": "Von Harrowbank hab ich es gerade noch heim geschafft.",
+    "duration": 2.925708,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.careermemory.memory_lines.fled.0.system-8b4cb1d7a90f": {
@@ -3992,6 +5088,14 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.0.system-96ed5cbf02a4": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.0.system-96ed5cbf02a4.mp3",
+    "hash": "7a2dae294e0a095dff18b537520960af291bcf4b72562d307bc2bc2837ae7819",
+    "text": "Von Torchline hab ich es gerade noch heim geschafft.",
+    "duration": 2.925708,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.careermemory.memory_lines.fled.0.system-9c1180e3cc17": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.fled.0.system-9c1180e3cc17.mp3",
     "hash": "27547006263cff7fe59b3f20123db600bd44d725599a955adb121c800cdde768",
@@ -4000,12 +5104,52 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.0.system-adaf87ca1028": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.0.system-adaf87ca1028.mp3",
+    "hash": "297683c37df0390fcde0140726ec835a3cf4e56da8a426b4a4d43b0216b31bcb",
+    "text": "Von Acheron hab ich es gerade noch heim geschafft.",
+    "duration": 2.742875,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.0.system-b1a4d08216c5": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.0.system-b1a4d08216c5.mp3",
+    "hash": "4b0b2f988b9e7192d6a30f3a3185e74c791f8233f155bf43eef9640900949836",
+    "text": "Von Slatefall hab ich es gerade noch heim geschafft.",
+    "duration": 2.8735,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.0.system-b857f05ca2f9": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.0.system-b857f05ca2f9.mp3",
+    "hash": "27a0cb7cf65481ec3a6bcb410d00a2e01f8bf071d444df694106c45b51580203",
+    "text": "Von Sable Cut hab ich es gerade noch heim geschafft.",
+    "duration": 2.8735,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.careermemory.memory_lines.fled.0.system-c4d1315ef932": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.fled.0.system-c4d1315ef932.mp3",
     "hash": "ca25874856279e6d19daa2c54a0fa1ffe27e0bfb6b7b763c65610aac9b018035",
     "text": "Von Horizon Drift hab ich es gerade noch heim geschafft.",
     "duration": 2.769,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.0.system-d35ca763f1cf": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.0.system-d35ca763f1cf.mp3",
+    "hash": "d764463072575b1cadc9f00e3aed20ad29e68ade81dc6083b935a77ba31928ba",
+    "text": "Von Saltvault hab ich es gerade noch heim geschafft.",
+    "duration": 2.769,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.0.system-d58f29443238": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.0.system-d58f29443238.mp3",
+    "hash": "e474a5b18ab4edae0cbdf3a293b1b64c25b28ccd03fd15989578548289c81d85",
+    "text": "Von Spindle hab ich es gerade noch heim geschafft.",
+    "duration": 2.690625,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.careermemory.memory_lines.fled.0.system-e1150860a97a": {
@@ -4022,6 +5166,22 @@ export const voiceManifest = {
     "text": "Von Wardline hab ich es gerade noch heim geschafft.",
     "duration": 2.690625,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.0.system-e575f491c5f8": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.0.system-e575f491c5f8.mp3",
+    "hash": "131e675b8d302182cc3f9e149186697e8b9f31373ff6ea79c7f9d397eb8511e6",
+    "text": "Von Redwake hab ich es gerade noch heim geschafft.",
+    "duration": 2.742875,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.0.system-eb38f871c592": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.0.system-eb38f871c592.mp3",
+    "hash": "79458d3e9e9ed965315601ef298f7d0f49e1c60b90140489899fbbc0d6a380d5",
+    "text": "Von Argent hab ich es gerade noch heim geschafft.",
+    "duration": 2.690625,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.careermemory.memory_lines.fled.0.system-eebc8586996c": {
@@ -4056,12 +5216,36 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.0.system-faae7186de42": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.0.system-faae7186de42.mp3",
+    "hash": "a01aed470a07e935ae65259d871679a832d963f58d0d14ee60953cc10d8f834b",
+    "text": "Von Lumen hab ich es gerade noch heim geschafft.",
+    "duration": 2.533875,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.careermemory.memory_lines.fled.1.system-050abeeaddb5": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.fled.1.system-050abeeaddb5.mp3",
     "hash": "4ce0b4518b5778574a405553354a5c726e4555dda5a6ed5aa0918e165384f456",
     "text": "Für Ash Register schulde ich dir noch was.",
     "duration": 2.403292,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.1.system-1fcd1d74f19c": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.1.system-1fcd1d74f19c.mp3",
+    "hash": "0a1787576a67a748c16b82293282ea47dd5027607b3479414f37b03dced9d153",
+    "text": "Für Kestrel Gap schulde ich dir noch was.",
+    "duration": 2.351042,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.1.system-231e16361ddb": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.1.system-231e16361ddb.mp3",
+    "hash": "2020bec9a4ffc6549aa6cf88976f0ca2df2b4be606099f5d4f5cb77a9c8e0697",
+    "text": "Für Watchfire schulde ich dir noch was.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.careermemory.memory_lines.fled.1.system-297fa03ced0b": {
@@ -4112,6 +5296,38 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.1.system-4126f2038bd3": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.1.system-4126f2038bd3.mp3",
+    "hash": "5ce82007e2a1fd75a52dae5f693828d2e330884d744d45b407b682d2735106cf",
+    "text": "Für Longwatch schulde ich dir noch was.",
+    "duration": 2.220417,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.1.system-42626f0af57a": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.1.system-42626f0af57a.mp3",
+    "hash": "46b2df2bd99286241b0d6eaa0abe2ed41f64547559fb1d7ea1a083e0a9034374",
+    "text": "Für Triskel schulde ich dir noch was.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.1.system-4391cb22afd3": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.1.system-4391cb22afd3.mp3",
+    "hash": "6a36989b661f14e30eabfbe5bdfdcef27c75215710c414cb27926b01f33408b3",
+    "text": "Für Wardstone schulde ich dir noch was.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.1.system-450155e55f90": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.1.system-450155e55f90.mp3",
+    "hash": "749794e78cf5a4e1ad5f5cf1b09c08a47ac6ca175e808142de23357e1bb3d57c",
+    "text": "Für Crownlight schulde ich dir noch was.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.careermemory.memory_lines.fled.1.system-4671cee279d8": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.fled.1.system-4671cee279d8.mp3",
     "hash": "e3b3274441672598cedf95a9e7d5afb702e3dfcc4acec83ddaaf07d8866de27e",
@@ -4126,6 +5342,46 @@ export const voiceManifest = {
     "text": "Für Keelward schulde ich dir noch was.",
     "duration": 2.037542,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.1.system-4ba0ca7bd8ad": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.1.system-4ba0ca7bd8ad.mp3",
+    "hash": "0b50c2a870750f48218fadd813260a7f707c669ad4ef3cc06e2b29455afc89ce",
+    "text": "Für Bulwark schulde ich dir noch was.",
+    "duration": 2.037542,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.1.system-4fbdc62b041c": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.1.system-4fbdc62b041c.mp3",
+    "hash": "c48ce7b6c16cc74683c74df36dc9b3ba096fe193e4f0d5b3d1179bcd47dba6cd",
+    "text": "Für Siltbank schulde ich dir noch was.",
+    "duration": 2.220417,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.1.system-4fe1a52ce7fa": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.1.system-4fe1a52ce7fa.mp3",
+    "hash": "4cfe6cfdd443d2980993aa07048f4835ddf7f6328677af51d6871fbfe703f314",
+    "text": "Für Serein schulde ich dir noch was.",
+    "duration": 1.985333,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.1.system-545d3d8573e4": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.1.system-545d3d8573e4.mp3",
+    "hash": "4bde2317333945e37816e6566c8c7b5f93b51fe987b66ce8c3da0b222fbe45b7",
+    "text": "Für Crosswind schulde ich dir noch was.",
+    "duration": 2.037542,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.1.system-551911648188": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.1.system-551911648188.mp3",
+    "hash": "9ecd6095a2768ceccb87523fc7d1bf483b7f5174b832c7d637e69dbf13903177",
+    "text": "Für Breakwater schulde ich dir noch was.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.careermemory.memory_lines.fled.1.system-5a6a759337a8": {
@@ -4144,12 +5400,28 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.1.system-5f36b5fa4d70": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.1.system-5f36b5fa4d70.mp3",
+    "hash": "b23dac1f9b0e63eb6a06c0601c8bacc92c8ec7be7da77587f068801dc02a76cb",
+    "text": "Für Morrow schulde ich dir noch was.",
+    "duration": 1.933083,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.careermemory.memory_lines.fled.1.system-6764c4097ca2": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.fled.1.system-6764c4097ca2.mp3",
     "hash": "df941638a03b09218d661227ebb2a55ef49dd60972fd7a5056a6a122fbf6d57f",
     "text": "Für Ironlock schulde ich dir noch was.",
     "duration": 2.115917,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.1.system-6cea608a5911": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.1.system-6cea608a5911.mp3",
+    "hash": "b22269bd6bde3a8841a0259f3c8447486fa789219898ce8067bdb56d1512ffa0",
+    "text": "Für Boreal schulde ich dir noch was.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.careermemory.memory_lines.fled.1.system-6d25732a8c00": {
@@ -4168,12 +5440,36 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.1.system-814f8f5f8164": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.1.system-814f8f5f8164.mp3",
+    "hash": "169bf13c9e27775d075b46181cac4fb93d7cd7cec085c87560c647e25cc2a831",
+    "text": "Für Parallax schulde ich dir noch was.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.careermemory.memory_lines.fled.1.system-84123ed06c23": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.fled.1.system-84123ed06c23.mp3",
     "hash": "81e85ce8a8fb433e80e455c3e5b67f05794764438c371533580fc0e0d89c6b87",
     "text": "Für Ember Drift schulde ich dir noch was.",
     "duration": 2.272667,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.1.system-841e7bce9a08": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.1.system-841e7bce9a08.mp3",
+    "hash": "e51fe7a2e5d080dbae6f064783cd049ec0fe86f2f862cda6c6d4de072d6f103e",
+    "text": "Für Harrowbank schulde ich dir noch was.",
+    "duration": 2.220417,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.1.system-8b4cb1d7a90f": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.1.system-8b4cb1d7a90f.mp3",
+    "hash": "5abbffa56bbb2ad96c33e8cfce38a45fbcef0b930e9c2227c08d46440b933f35",
+    "text": "Für Helios Verge schulde ich dir noch was.",
+    "duration": 2.50775,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.careermemory.memory_lines.fled.1.system-8d35f8e03bca": {
@@ -4192,6 +5488,14 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.1.system-96ed5cbf02a4": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.1.system-96ed5cbf02a4.mp3",
+    "hash": "3d36cf53ea5daa23842859254e4f07922afe0b5f1b9e9f7fcdd490613aef489b",
+    "text": "Für Torchline schulde ich dir noch was.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.careermemory.memory_lines.fled.1.system-9c1180e3cc17": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.fled.1.system-9c1180e3cc17.mp3",
     "hash": "b9f8020a5e935fa06bd6cd4a416444b5d788168852b4d035f58ad9ac31b03afa",
@@ -4200,12 +5504,52 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.1.system-adaf87ca1028": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.1.system-adaf87ca1028.mp3",
+    "hash": "bc72d7313f927651119fec71317e63820eaae4ae13813ad5250eab46bc0be1b1",
+    "text": "Für Acheron schulde ich dir noch was.",
+    "duration": 2.089958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.1.system-b1a4d08216c5": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.1.system-b1a4d08216c5.mp3",
+    "hash": "0e2c882852e0a0abf6834ee4ea713d4753bfd9130ccde6bf9a35560c0059d75c",
+    "text": "Für Slatefall schulde ich dir noch was.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.1.system-b857f05ca2f9": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.1.system-b857f05ca2f9.mp3",
+    "hash": "3e06c43af8c4a3c00747514da2c71af9f482d9cb98da18c1af8b3e54d540ed1d",
+    "text": "Für Sable Cut schulde ich dir noch was.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.careermemory.memory_lines.fled.1.system-c4d1315ef932": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.fled.1.system-c4d1315ef932.mp3",
     "hash": "811c6f6a12e63b675fed2603960bb072231afc867aee4d5f4bead6e3d977be77",
     "text": "Für Horizon Drift schulde ich dir noch was.",
     "duration": 2.351042,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.1.system-d35ca763f1cf": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.1.system-d35ca763f1cf.mp3",
+    "hash": "adce9427c4c1115796911497091d233297ea64d37a74488528e47205c1f6062f",
+    "text": "Für Saltvault schulde ich dir noch was.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.1.system-d58f29443238": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.1.system-d58f29443238.mp3",
+    "hash": "f250ff677aeb189ee8c85a229615d1547e12ec0630f184e8ce3ad461a1c64747",
+    "text": "Für Spindle schulde ich dir noch was.",
+    "duration": 1.985333,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.careermemory.memory_lines.fled.1.system-e1150860a97a": {
@@ -4224,6 +5568,22 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.1.system-e575f491c5f8": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.1.system-e575f491c5f8.mp3",
+    "hash": "e1380e40deab147f310cce016db8878b1e4df5353f9f78a72b8414ba9887eaea",
+    "text": "Für Redwake schulde ich dir noch was.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.1.system-eb38f871c592": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.1.system-eb38f871c592.mp3",
+    "hash": "c0980fad9a2fb937d00c3d8c730ef08c97f52c69a4055005e36ba15166528d17",
+    "text": "Für Argent schulde ich dir noch was.",
+    "duration": 2.037542,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.careermemory.memory_lines.fled.1.system-eebc8586996c": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.fled.1.system-eebc8586996c.mp3",
     "hash": "51abb4db08a08c05c36f44fa61a0f0dd05dedf18a33fa4be3bd482984413cac4",
@@ -4240,6 +5600,14 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.1.system-ef4152b8ba34": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.fled.1.system-ef4152b8ba34.mp3",
+    "hash": "f235724f669b7036a4bb9440b4bd753e2e131d49b562f1b165f552c4e70af828",
+    "text": "Für Ringflame schulde ich dir noch was.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
   "stock-pirate-veteran.careermemory.memory_lines.fled.1.system-f04755b0cc52": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.fled.1.system-f04755b0cc52.mp3",
     "hash": "ac1a705676da7b83ced7256ca04a70593709e83779bea34c999d36890906086b",
@@ -4248,12 +5616,36 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.1.system-faae7186de42": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.1.system-faae7186de42.mp3",
+    "hash": "3526ebef147729db98b041eac8cb770cc73d0960ab4fac2797683d4fcbfceb0d",
+    "text": "Für Lumen schulde ich dir noch was.",
+    "duration": 1.906958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.careermemory.memory_lines.fled.2.system-050abeeaddb5": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.fled.2.system-050abeeaddb5.mp3",
     "hash": "cea4d3fc09da4e4a8f2db67c3233e0d04166065ed6d32675d32c91cf281ae60f",
     "text": "In Ash Register bin ich dir entwischt.",
     "duration": 2.220417,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.2.system-1fcd1d74f19c": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.2.system-1fcd1d74f19c.mp3",
+    "hash": "904d22e32d417655fb49863f5a4affd20f4767623a0a6b97ea483347180b8363",
+    "text": "In Kestrel Gap bin ich dir entwischt.",
+    "duration": 2.403292,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.2.system-231e16361ddb": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.2.system-231e16361ddb.mp3",
+    "hash": "c2561fbcad597f47c154a8e5322b958f6d726e47c529bee83534584149c86a5e",
+    "text": "In Watchfire bin ich dir entwischt.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.careermemory.memory_lines.fled.2.system-297fa03ced0b": {
@@ -4304,6 +5696,38 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.2.system-4126f2038bd3": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.2.system-4126f2038bd3.mp3",
+    "hash": "907d0c2a1a3739df78f4e557dfc08e1311a6391fab6a3adaefb974e2f8c2032f",
+    "text": "In Longwatch bin ich dir entwischt.",
+    "duration": 2.037542,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.2.system-42626f0af57a": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.2.system-42626f0af57a.mp3",
+    "hash": "230213313b2c6a1477e14d01a4e3ca045376ae28bb7968039c6820f3a7dc0639",
+    "text": "In Triskel bin ich dir entwischt.",
+    "duration": 1.933083,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.2.system-4391cb22afd3": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.2.system-4391cb22afd3.mp3",
+    "hash": "5ebee244d54184240782de31cfe5c12cb3c42fc28c8a3d1b434f07185f453f6c",
+    "text": "In Wardstone bin ich dir entwischt.",
+    "duration": 2.089958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.2.system-450155e55f90": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.2.system-450155e55f90.mp3",
+    "hash": "cc0befb66f6a24f774dc63d4c6d823bf7949ea8a2d5bc7cea6a91618902f97ec",
+    "text": "In Crownlight bin ich dir entwischt.",
+    "duration": 2.037542,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.careermemory.memory_lines.fled.2.system-4671cee279d8": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.fled.2.system-4671cee279d8.mp3",
     "hash": "cc7d990b44cf3e95f6395b7f43315efb34140d07efab1cfe247ad9c0a0b43bdc",
@@ -4318,6 +5742,46 @@ export const voiceManifest = {
     "text": "In Keelward bin ich dir entwischt.",
     "duration": 1.985333,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.2.system-4ba0ca7bd8ad": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.2.system-4ba0ca7bd8ad.mp3",
+    "hash": "d14efb2e041f52390fada2df39cb3670931796b47f44a8e51fb5c00bbbaeaf26",
+    "text": "In Bulwark bin ich dir entwischt.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.2.system-4fbdc62b041c": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.2.system-4fbdc62b041c.mp3",
+    "hash": "1062d767e1912e9eb8cabfc6bb2c8c99192557b58f0387491733e934fd3ef427",
+    "text": "In Siltbank bin ich dir entwischt.",
+    "duration": 2.089958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.2.system-4fe1a52ce7fa": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.2.system-4fe1a52ce7fa.mp3",
+    "hash": "fd4a62b2815f91fc8cd3c9e2608ef2648758fc94bb66744f7f6baafff8d5888e",
+    "text": "In Serein bin ich dir entwischt.",
+    "duration": 1.906958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.2.system-545d3d8573e4": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.2.system-545d3d8573e4.mp3",
+    "hash": "e8afec73db8a86c87dc3763616127d60459aafd6f0d746e1fa92239312a4a763",
+    "text": "In Crosswind bin ich dir entwischt.",
+    "duration": 2.037542,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.2.system-551911648188": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.2.system-551911648188.mp3",
+    "hash": "8dc28a8e8c0d345446a7b6d8100bc38ab43c5e4d0f46b92988d4957a3a42bcdc",
+    "text": "In Breakwater bin ich dir entwischt.",
+    "duration": 2.089958,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.careermemory.memory_lines.fled.2.system-5a6a759337a8": {
@@ -4336,12 +5800,28 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.2.system-5f36b5fa4d70": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.2.system-5f36b5fa4d70.mp3",
+    "hash": "c2e61b651dc69ed701d75341b3eb3e7b4aea9278aaf90d5626aa5bc8f491d0ea",
+    "text": "In Morrow bin ich dir entwischt.",
+    "duration": 1.750208,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.careermemory.memory_lines.fled.2.system-6764c4097ca2": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.fled.2.system-6764c4097ca2.mp3",
     "hash": "a7e0d6fab782772a55a68844b84cd9d2d94ecc79f7cae26ef23ead8e5a7fa312",
     "text": "In Ironlock bin ich dir entwischt.",
     "duration": 2.089958,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.2.system-6cea608a5911": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.2.system-6cea608a5911.mp3",
+    "hash": "bf2dc6f38e353b776287d55c2c2ba330b8a64fcd6378e38b293121248ddb254a",
+    "text": "In Boreal bin ich dir entwischt.",
+    "duration": 2.037542,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.careermemory.memory_lines.fled.2.system-6d25732a8c00": {
@@ -4360,12 +5840,36 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.2.system-814f8f5f8164": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.2.system-814f8f5f8164.mp3",
+    "hash": "657b5ef8ade3366129f77ac6f408d440d8745ac3be0aea96b66aeec94646378a",
+    "text": "In Parallax bin ich dir entwischt.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.careermemory.memory_lines.fled.2.system-84123ed06c23": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.fled.2.system-84123ed06c23.mp3",
     "hash": "653dd4cea14b7b22ec2f3dc24a03b3c1487cdffe7632f5285a75ca0543892817",
     "text": "In Ember Drift bin ich dir entwischt.",
     "duration": 2.168167,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.2.system-841e7bce9a08": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.2.system-841e7bce9a08.mp3",
+    "hash": "f109eef545b63c8aadc0a3ace089a01684f2e56b3b45bcc752bbd0b049baaed2",
+    "text": "In Harrowbank bin ich dir entwischt.",
+    "duration": 2.089958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.2.system-8b4cb1d7a90f": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.2.system-8b4cb1d7a90f.mp3",
+    "hash": "da8242d471086b2be421e79f9af7cfb6088f35503c2135d8c86276550e376fc4",
+    "text": "In Helios Verge bin ich dir entwischt.",
+    "duration": 2.351042,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.careermemory.memory_lines.fled.2.system-8d35f8e03bca": {
@@ -4384,6 +5888,14 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.2.system-96ed5cbf02a4": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.2.system-96ed5cbf02a4.mp3",
+    "hash": "03cfaa2113abc2b8939fd88bf6d7578e93b166a54c2ee19f9a62a7e5a16813e1",
+    "text": "In Torchline bin ich dir entwischt.",
+    "duration": 2.089958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.careermemory.memory_lines.fled.2.system-9c1180e3cc17": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.fled.2.system-9c1180e3cc17.mp3",
     "hash": "e1e815db5c34b30761bc97ad9620c70d0da4e6dc5caf746dcbc4cb2f82777b08",
@@ -4392,12 +5904,52 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.2.system-adaf87ca1028": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.2.system-adaf87ca1028.mp3",
+    "hash": "7d85735c7f49f132c999f2ecd4af67422daf5fb1a33be941b55be95e8552b6a2",
+    "text": "In Acheron bin ich dir entwischt.",
+    "duration": 1.985333,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.2.system-b1a4d08216c5": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.2.system-b1a4d08216c5.mp3",
+    "hash": "c2ae8aa631ff8fe23bb1d8cb928b361bfa02ce7882289b62e98a023d53477991",
+    "text": "In Slatefall bin ich dir entwischt.",
+    "duration": 2.037542,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.2.system-b857f05ca2f9": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.2.system-b857f05ca2f9.mp3",
+    "hash": "9fada3c3863be12b0c205666feaa6876d8c355b6098d3187073d1e3079e591b3",
+    "text": "In Sable Cut bin ich dir entwischt.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.careermemory.memory_lines.fled.2.system-c4d1315ef932": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.fled.2.system-c4d1315ef932.mp3",
     "hash": "2170f9443915bb180ba258d898c66b2b206e3f02a7c7659fcd0578d1ebed19d6",
     "text": "In Horizon Drift bin ich dir entwischt.",
     "duration": 2.351042,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.2.system-d35ca763f1cf": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.2.system-d35ca763f1cf.mp3",
+    "hash": "ab7c27e97d1ac2d6cd7167416a3d177ba6c82d2a0b6d4a5321c6cf98147a805f",
+    "text": "In Saltvault bin ich dir entwischt.",
+    "duration": 2.089958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.2.system-d58f29443238": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.2.system-d58f29443238.mp3",
+    "hash": "5f6a3cc108a3a20b6277b7655a214abbd073819cc09dd90ad2b56f878902ad10",
+    "text": "In Spindle bin ich dir entwischt.",
+    "duration": 1.933083,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.careermemory.memory_lines.fled.2.system-e1150860a97a": {
@@ -4414,6 +5966,22 @@ export const voiceManifest = {
     "text": "In Wardline bin ich dir entwischt.",
     "duration": 2.089958,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.2.system-e575f491c5f8": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.2.system-e575f491c5f8.mp3",
+    "hash": "1f2179e2df63b4c9efac39b7f06f38bb90f1efc939fba1888b8a44bd32182075",
+    "text": "In Redwake bin ich dir entwischt.",
+    "duration": 2.037542,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.2.system-eb38f871c592": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.2.system-eb38f871c592.mp3",
+    "hash": "6b272813eb7cf65c3145acfe4bbd81918f60661a493aa2f35c78f0b215b0e2d0",
+    "text": "In Argent bin ich dir entwischt.",
+    "duration": 1.933083,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.careermemory.memory_lines.fled.2.system-eebc8586996c": {
@@ -4448,12 +6016,44 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.careermemory.memory_lines.fled.2.system-faae7186de42": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.2.system-faae7186de42.mp3",
+    "hash": "a945a43db23ee32065c7eabe7d19f8c531a27610c1b8cc084f6cc359368242b9",
+    "text": "In Lumen bin ich dir entwischt.",
+    "duration": 1.906958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.guns.0": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.guns.0.mp3",
+    "hash": "64942e70d326e21397443fd2bdf091ae25302049363fdf06dbcd3dd85d40deef",
+    "text": "Die Kanonen gehen wieder.",
+    "duration": 1.567375,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.careermemory.memory_lines.guns.1": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.guns.1.mp3",
     "hash": "cd6c48c0623a81ec2d48e00167bf80861779333d014bb4d5dfc347eceb905320",
     "text": "Beide Zuführungen sind neu.",
     "duration": 1.906958,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.guns.2": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.guns.2.mp3",
+    "hash": "98cc41f267b929ab920fd49739ccb05947dae61f681885d5d9a8eba80c250f4c",
+    "text": "Diesmal mit neuen Läufen.",
+    "duration": 1.750208,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.0.system-050abeeaddb5": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.0.system-050abeeaddb5.mp3",
+    "hash": "69cd7191ad3abd4aafd6198a10656b483e0120a6c8d2f66f7589312ff3e54064",
+    "text": "In Ash Register hab ich dich treiben lassen.",
+    "duration": 2.533875,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.careermemory.memory_lines.killed-player.0.system-1fcd1d74f19c": {
@@ -4470,6 +6070,54 @@ export const voiceManifest = {
     "text": "In Watchfire hab ich dich treiben lassen.",
     "duration": 2.351042,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.0.system-297fa03ced0b": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.0.system-297fa03ced0b.mp3",
+    "hash": "190f2d704ba6ff5750d673357346f18829c3783a4e0fc023311531b4590afeae",
+    "text": "In Anvil hab ich dich treiben lassen.",
+    "duration": 2.220417,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.0.system-2da5e2bef107": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.0.system-2da5e2bef107.mp3",
+    "hash": "5acba589786ad861fc3150390c61c3f39de69ad4af37c389018cb572e35d3331",
+    "text": "In Thalassa hab ich dich treiben lassen.",
+    "duration": 2.220417,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.0.system-2f34f236c256": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.0.system-2f34f236c256.mp3",
+    "hash": "25d3cb9ee780cc038518e2f799b192894e540707500e6fa2255a4ad0e233c04f",
+    "text": "In Unmoored hab ich dich treiben lassen.",
+    "duration": 2.351042,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.0.system-33bc51e8e728": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.0.system-33bc51e8e728.mp3",
+    "hash": "f85eb948f913aed7a269376d788f53acc39109fd482efbb94f08d62cd47cbc09",
+    "text": "In Dovetail hab ich dich treiben lassen.",
+    "duration": 2.272667,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.0.system-3b1e5b533abb": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.0.system-3b1e5b533abb.mp3",
+    "hash": "585919f5da981a8627e785a590397986c2f5e5ecf4cd4f08096e865cc3b26aa2",
+    "text": "In Meridian hab ich dich treiben lassen.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.0.system-3c521bf4e6fe": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.0.system-3c521bf4e6fe.mp3",
+    "hash": "2e55dab3124b6a0f453ef114500b214bd3de33b9ce8ec3f3963cf4299974f15b",
+    "text": "In Sidereal hab ich dich treiben lassen.",
+    "duration": 2.4555,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.careermemory.memory_lines.killed-player.0.system-4126f2038bd3": {
@@ -4502,6 +6150,22 @@ export const voiceManifest = {
     "text": "In Crownlight hab ich dich treiben lassen.",
     "duration": 2.272667,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.0.system-4671cee279d8": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.0.system-4671cee279d8.mp3",
+    "hash": "0162daa9f3056d3309fb6038e5ebb8c99b811ba00af3b4d7f8c3822c172ae2a1",
+    "text": "In Verdant hab ich dich treiben lassen.",
+    "duration": 2.220417,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.0.system-4b1c1a87a549": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.0.system-4b1c1a87a549.mp3",
+    "hash": "9519e373fb35ad387429f2906256cfc399060f5f6c0364967a354ed0527b360e",
+    "text": "In Keelward hab ich dich treiben lassen.",
+    "duration": 2.324917,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.careermemory.memory_lines.killed-player.0.system-4ba0ca7bd8ad": {
@@ -4544,12 +6208,36 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.0.system-5a6a759337a8": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.0.system-5a6a759337a8.mp3",
+    "hash": "02695e4d16e492e48c041351b51a13accb9bc09271fa77f51f4455bb493dbae7",
+    "text": "In Tripoint hab ich dich treiben lassen.",
+    "duration": 2.220417,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.0.system-5b5328749be7": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.0.system-5b5328749be7.mp3",
+    "hash": "345e92172d912aca2383b175eded1293fa98df2398fd24c0f38c42de54778512",
+    "text": "In Needlepoint hab ich dich treiben lassen.",
+    "duration": 2.324917,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.careermemory.memory_lines.killed-player.0.system-5f36b5fa4d70": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.killed-player.0.system-5f36b5fa4d70.mp3",
     "hash": "f44f7a916dbbc42803cc15c14cb41edf8df02f9cc34f1a8665769813475357e0",
     "text": "In Morrow hab ich dich treiben lassen.",
     "duration": 2.089958,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.0.system-6764c4097ca2": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.0.system-6764c4097ca2.mp3",
+    "hash": "c93e0cb9073fa7d4a0b3d956cbc9b7e906e2cdf839e20d4b153b0e032f215aff",
+    "text": "In Ironlock hab ich dich treiben lassen.",
+    "duration": 2.272667,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.careermemory.memory_lines.killed-player.0.system-6cea608a5911": {
@@ -4560,12 +6248,36 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.0.system-6d25732a8c00": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.0.system-6d25732a8c00.mp3",
+    "hash": "e7bd308e2237b8b3b0263ff20a579aede0990fcbd9e62dc00275c80d7c5c82a3",
+    "text": "In Braidwater hab ich dich treiben lassen.",
+    "duration": 2.403292,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.0.system-7d2c14755389": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.0.system-7d2c14755389.mp3",
+    "hash": "e182d7b90099d3b599e12093f603c64055015ce76ddc824e248f394741286cbd",
+    "text": "In Hushstep hab ich dich treiben lassen.",
+    "duration": 2.351042,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.careermemory.memory_lines.killed-player.0.system-814f8f5f8164": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.killed-player.0.system-814f8f5f8164.mp3",
     "hash": "25b9565c61787a55a05f243e8d301ff5745ad1c1a4ba988a6ac1f4016096f9f0",
     "text": "In Parallax hab ich dich treiben lassen.",
     "duration": 2.324917,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.0.system-84123ed06c23": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.0.system-84123ed06c23.mp3",
+    "hash": "d323e486933e0af03ae61f52a2d2d056273409e6ec6be778daf9c183d5166e84",
+    "text": "In Ember Drift hab ich dich treiben lassen.",
+    "duration": 2.4555,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.careermemory.memory_lines.killed-player.0.system-841e7bce9a08": {
@@ -4584,12 +6296,36 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.0.system-8d35f8e03bca": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.0.system-8d35f8e03bca.mp3",
+    "hash": "0e472ec6cefc8ef8585a12a58610167067c8e50f5fbde403e8493bd1c14abd8b",
+    "text": "In Lazaret hab ich dich treiben lassen.",
+    "duration": 2.220417,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.0.system-8f518d3bedbf": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.0.system-8f518d3bedbf.mp3",
+    "hash": "7265487d0432ab42f8335438bd75a7235a72be98be6328f90efc69d824f08455",
+    "text": "In Coppercut hab ich dich treiben lassen.",
+    "duration": 2.272667,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.careermemory.memory_lines.killed-player.0.system-96ed5cbf02a4": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.killed-player.0.system-96ed5cbf02a4.mp3",
     "hash": "fce67b0445160759e360c045535595c1660c1fd51620f53c5f86103ec7684fce",
     "text": "In Torchline hab ich dich treiben lassen.",
     "duration": 2.324917,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.0.system-9c1180e3cc17": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.0.system-9c1180e3cc17.mp3",
+    "hash": "32cace2febbf98ca2b946a73cc7663cbadbf43ba9441b63943b617b08a1cb9c4",
+    "text": "In Pale Ring hab ich dich treiben lassen.",
+    "duration": 2.403292,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.careermemory.memory_lines.killed-player.0.system-adaf87ca1028": {
@@ -4616,6 +6352,14 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.0.system-c4d1315ef932": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.0.system-c4d1315ef932.mp3",
+    "hash": "499c14987a5cd5adfd100cedbff054b581af3a233598db8eaade0823bce6d018",
+    "text": "In Horizon Drift hab ich dich treiben lassen.",
+    "duration": 2.586125,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.careermemory.memory_lines.killed-player.0.system-d35ca763f1cf": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.killed-player.0.system-d35ca763f1cf.mp3",
     "hash": "df08d74f83cebd42352fdc2e821aac91333d9a2d3bc1bc55078d238156be3cd1",
@@ -4630,6 +6374,22 @@ export const voiceManifest = {
     "text": "In Spindle hab ich dich treiben lassen.",
     "duration": 2.115917,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.0.system-e1150860a97a": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.0.system-e1150860a97a.mp3",
+    "hash": "241e6caca2608280cf7f5b0fb5cfe4603837a9760077279ae41fd124624ab006",
+    "text": "In Vireo hab ich dich treiben lassen.",
+    "duration": 2.220417,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.0.system-e25d1e557114": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.0.system-e25d1e557114.mp3",
+    "hash": "d5f28ffac6d8d614c799446b5350546bf44e9d619085b3bf11b3037d5fa06923",
+    "text": "In Wardline hab ich dich treiben lassen.",
+    "duration": 2.220417,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.careermemory.memory_lines.killed-player.0.system-e575f491c5f8": {
@@ -4648,12 +6408,52 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.0.system-eebc8586996c": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.0.system-eebc8586996c.mp3",
+    "hash": "ad86cf00c8ac47dc27fcb09bb4c0dbee13e2c06eaa5f61da6ea4421d3c873849",
+    "text": "In Farwatch hab ich dich treiben lassen.",
+    "duration": 2.272667,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.0.system-ef1d1f0ced68": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.0.system-ef1d1f0ced68.mp3",
+    "hash": "a13bbcb34f36ffaeb5893a91e4029ba3c06d9deb93c3865a37848916a72b3948",
+    "text": "In Latchkey hab ich dich treiben lassen.",
+    "duration": 2.324917,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.0.system-ef4152b8ba34": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.0.system-ef4152b8ba34.mp3",
+    "hash": "962c44466cb56ec23d3ed2bacc561f4ca573c9c66e313843ae882a228c40e4ed",
+    "text": "In Ringflame hab ich dich treiben lassen.",
+    "duration": 2.324917,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.0.system-f04755b0cc52": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.0.system-f04755b0cc52.mp3",
+    "hash": "322644fbecee6b290b89e93307f35b92f30eaa6247a9765a8d3eaa2539ff3a4c",
+    "text": "In Keelworks hab ich dich treiben lassen.",
+    "duration": 2.403292,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.careermemory.memory_lines.killed-player.0.system-faae7186de42": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.killed-player.0.system-faae7186de42.mp3",
     "hash": "515771eaf9132f992546cb5a4cba250ade6adbdab7ea4d8bb0ba427d618ada12",
     "text": "In Lumen hab ich dich treiben lassen.",
     "duration": 2.115917,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.1.system-050abeeaddb5": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.1.system-050abeeaddb5.mp3",
+    "hash": "d41ff4af53033e5e151c3561233bb81727c357b14ecc99669c08974cc9631710",
+    "text": "Nach Ash Register schon wieder ein neues Schiff?",
+    "duration": 2.925708,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.careermemory.memory_lines.killed-player.1.system-1fcd1d74f19c": {
@@ -4670,6 +6470,54 @@ export const voiceManifest = {
     "text": "Nach Watchfire schon wieder ein neues Schiff?",
     "duration": 2.638375,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.1.system-297fa03ced0b": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.1.system-297fa03ced0b.mp3",
+    "hash": "7889750d64b89cd272b73f258201f324f7a9cfbda4431d5d5d6ec8f2d5abc739",
+    "text": "Nach Anvil schon wieder ein neues Schiff?",
+    "duration": 2.403292,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.1.system-2da5e2bef107": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.1.system-2da5e2bef107.mp3",
+    "hash": "982e098ff9b8a210d2ddc783fc3234ccfa848dd3bfa1ceea33ea14548204188d",
+    "text": "Nach Thalassa schon wieder ein neues Schiff?",
+    "duration": 2.50775,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.1.system-2f34f236c256": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.1.system-2f34f236c256.mp3",
+    "hash": "307726a25b66745062b8d2f84277f74a7bb7b757749cc817db6ae1a583dca96d",
+    "text": "Nach Unmoored schon wieder ein neues Schiff?",
+    "duration": 2.4555,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.1.system-33bc51e8e728": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.1.system-33bc51e8e728.mp3",
+    "hash": "83ad2e390a4fb2712c887deb87f419f47c7aafb07d7cc3ca4442d2879090eba4",
+    "text": "Nach Dovetail schon wieder ein neues Schiff?",
+    "duration": 2.4555,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.1.system-3b1e5b533abb": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.1.system-3b1e5b533abb.mp3",
+    "hash": "afec40204558722a4812af00cb0cefdb61255023b80795432dfe15762c738a91",
+    "text": "Nach Meridian schon wieder ein neues Schiff?",
+    "duration": 2.533875,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.1.system-3c521bf4e6fe": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.1.system-3c521bf4e6fe.mp3",
+    "hash": "a8eb4e8d1813109a83e898d7586277e4628ac48f5abba55ad5a136517063be4a",
+    "text": "Nach Sidereal schon wieder ein neues Schiff?",
+    "duration": 2.638375,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.careermemory.memory_lines.killed-player.1.system-4126f2038bd3": {
@@ -4702,6 +6550,22 @@ export const voiceManifest = {
     "text": "Nach Crownlight schon wieder ein neues Schiff?",
     "duration": 2.533875,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.1.system-4671cee279d8": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.1.system-4671cee279d8.mp3",
+    "hash": "1ff0a18e7e2f8e060de213c36c88b6571705ae96ba8e6e5c19b9512b2b9a23af",
+    "text": "Nach Verdant schon wieder ein neues Schiff?",
+    "duration": 2.50775,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.1.system-4b1c1a87a549": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.1.system-4b1c1a87a549.mp3",
+    "hash": "0a345a1322e75a1c03318625513a8231c5bd31dab396c9d974b76781170e1b98",
+    "text": "Nach Keelward schon wieder ein neues Schiff?",
+    "duration": 2.586125,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.careermemory.memory_lines.killed-player.1.system-4ba0ca7bd8ad": {
@@ -4744,12 +6608,36 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.1.system-5a6a759337a8": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.1.system-5a6a759337a8.mp3",
+    "hash": "58907a3fd62e254e00d6a0f147f45c9e1965ca1c89fb2257814e64b0460bcee0",
+    "text": "Nach Tripoint schon wieder ein neues Schiff?",
+    "duration": 2.586125,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.1.system-5b5328749be7": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.1.system-5b5328749be7.mp3",
+    "hash": "02265b458a4e21d8547958d875046bee92c6f109c02f6c84ebe9fa5f19133505",
+    "text": "Nach Needlepoint schon wieder ein neues Schiff?",
+    "duration": 2.638375,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.careermemory.memory_lines.killed-player.1.system-5f36b5fa4d70": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.killed-player.1.system-5f36b5fa4d70.mp3",
     "hash": "4cfacc2cffa6e2145a3e6ed8a10aa534601a5cca49aa5761910e07dd73b8111c",
     "text": "Nach Morrow schon wieder ein neues Schiff?",
     "duration": 2.351042,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.1.system-6764c4097ca2": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.1.system-6764c4097ca2.mp3",
+    "hash": "2cdb8dc0f3cec29aa47fcab5a5b35722d72156e73ff5b81fc4a72c2b8e552da4",
+    "text": "Nach Ironlock schon wieder ein neues Schiff?",
+    "duration": 2.533875,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.careermemory.memory_lines.killed-player.1.system-6cea608a5911": {
@@ -4760,12 +6648,36 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.1.system-6d25732a8c00": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.1.system-6d25732a8c00.mp3",
+    "hash": "646e81a1a4966ec6be64636601edb9633bf97bada51745dd241ccc105bfcef5d",
+    "text": "Nach Braidwater schon wieder ein neues Schiff?",
+    "duration": 2.638375,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.1.system-7d2c14755389": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.1.system-7d2c14755389.mp3",
+    "hash": "bbf52a1c45679c840c860289394fec75008b4aa8030ecfdd4bb895f644618d9b",
+    "text": "Nach Hushstep schon wieder ein neues Schiff?",
+    "duration": 2.586125,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.careermemory.memory_lines.killed-player.1.system-814f8f5f8164": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.killed-player.1.system-814f8f5f8164.mp3",
     "hash": "d2da369a477e4af67e887bb6fd2aca592297dab5b70099ac351def63242bf231",
     "text": "Nach Parallax schon wieder ein neues Schiff?",
     "duration": 2.586125,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.1.system-84123ed06c23": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.1.system-84123ed06c23.mp3",
+    "hash": "eb5a7fe2603c3b380305ac562a5fa46c732b5dc95bebf4fbffe9a83c560b824b",
+    "text": "Nach Ember Drift schon wieder ein neues Schiff?",
+    "duration": 2.769,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.careermemory.memory_lines.killed-player.1.system-841e7bce9a08": {
@@ -4784,12 +6696,36 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.1.system-8d35f8e03bca": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.1.system-8d35f8e03bca.mp3",
+    "hash": "3509c787f2d5e81a111a3fb6ca2e2eba2f8816b7dd0606dba386a398d0cf9524",
+    "text": "Nach Lazaret schon wieder ein neues Schiff?",
+    "duration": 2.4555,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.1.system-8f518d3bedbf": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.1.system-8f518d3bedbf.mp3",
+    "hash": "d045c2e0c6a4cae47b889f490268f8d0367195ff7f34b53647380df0926ce2a4",
+    "text": "Nach Coppercut schon wieder ein neues Schiff?",
+    "duration": 2.638375,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.careermemory.memory_lines.killed-player.1.system-96ed5cbf02a4": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.killed-player.1.system-96ed5cbf02a4.mp3",
     "hash": "ebf1699e85e8017ef32d5fc8e87d6713aca056e01558ac02e010b55dc03b5dc6",
     "text": "Nach Torchline schon wieder ein neues Schiff?",
     "duration": 2.50775,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.1.system-9c1180e3cc17": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.1.system-9c1180e3cc17.mp3",
+    "hash": "7d30895a573a8d6049131e3275ade60088d8a339c15d51c0ce389be40c7a139f",
+    "text": "Nach Pale Ring schon wieder ein neues Schiff?",
+    "duration": 2.638375,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.careermemory.memory_lines.killed-player.1.system-adaf87ca1028": {
@@ -4816,6 +6752,14 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.1.system-c4d1315ef932": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.1.system-c4d1315ef932.mp3",
+    "hash": "2be031e0f9a9814abc8535fbdd31097d9deb55e5ea380c112e9b370bf20e34cc",
+    "text": "Nach Horizon Drift schon wieder ein neues Schiff?",
+    "duration": 2.82125,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.careermemory.memory_lines.killed-player.1.system-d35ca763f1cf": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.killed-player.1.system-d35ca763f1cf.mp3",
     "hash": "fd0d67b89dd7b49846ee3e06ca981605023fb2f0fb155a42b42206b96654f094",
@@ -4830,6 +6774,22 @@ export const voiceManifest = {
     "text": "Nach Spindle schon wieder ein neues Schiff?",
     "duration": 2.403292,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.1.system-e1150860a97a": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.1.system-e1150860a97a.mp3",
+    "hash": "71f3f06a63ae3635a3a4f232bf53a983cd57196253e6aad848e2de48813c2568",
+    "text": "Nach Vireo schon wieder ein neues Schiff?",
+    "duration": 2.4555,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.1.system-e25d1e557114": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.1.system-e25d1e557114.mp3",
+    "hash": "2ad8c41feb2104c64a643dcc1b21dd38b5025c6afb2ba0933db6d62cab5547f3",
+    "text": "Nach Wardline schon wieder ein neues Schiff?",
+    "duration": 2.533875,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.careermemory.memory_lines.killed-player.1.system-e575f491c5f8": {
@@ -4848,12 +6808,52 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.1.system-eebc8586996c": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.1.system-eebc8586996c.mp3",
+    "hash": "d7a31fda754938c72b7e7b3a6e0094b55da65309c6cde874e96b4580f389b261",
+    "text": "Nach Farwatch schon wieder ein neues Schiff?",
+    "duration": 2.586125,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.1.system-ef1d1f0ced68": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.1.system-ef1d1f0ced68.mp3",
+    "hash": "38f0dbdb364f0cb47dac9a2ec0873eec1ed15726dc78f73e2cf62cfc2085ca95",
+    "text": "Nach Latchkey schon wieder ein neues Schiff?",
+    "duration": 2.50775,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.1.system-ef4152b8ba34": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.1.system-ef4152b8ba34.mp3",
+    "hash": "1545b05f9cf0ae8fcab8323a5efe9564ad22d361e4b19334a0645240db614993",
+    "text": "Nach Ringflame schon wieder ein neues Schiff?",
+    "duration": 2.638375,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.1.system-f04755b0cc52": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.1.system-f04755b0cc52.mp3",
+    "hash": "bbf04020f22247c22c9a79e8e83fbd37af7c6e0b0cbc345d838689fadfe772af",
+    "text": "Nach Keelworks schon wieder ein neues Schiff?",
+    "duration": 2.638375,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.careermemory.memory_lines.killed-player.1.system-faae7186de42": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.killed-player.1.system-faae7186de42.mp3",
     "hash": "ad3de5af8b9584d764af2ec11248bfa9220214e337ed3c3c51363fe4540e797a",
     "text": "Nach Lumen schon wieder ein neues Schiff?",
     "duration": 2.403292,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.2.system-050abeeaddb5": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.2.system-050abeeaddb5.mp3",
+    "hash": "0414832f838ac6bc7958243c00871421195e0445c02e793f34022ac33d9024c5",
+    "text": "Dein Notsender hat in Ash Register funktioniert.",
+    "duration": 2.8735,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.careermemory.memory_lines.killed-player.2.system-1fcd1d74f19c": {
@@ -4870,6 +6870,54 @@ export const voiceManifest = {
     "text": "Dein Notsender hat in Watchfire funktioniert.",
     "duration": 2.638375,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.2.system-297fa03ced0b": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.2.system-297fa03ced0b.mp3",
+    "hash": "91484fbc49d08ee47923b86d10991a75d6152ab9d2f709d56585ad06710adcbd",
+    "text": "Dein Notsender hat in Anvil funktioniert.",
+    "duration": 2.586125,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.2.system-2da5e2bef107": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.2.system-2da5e2bef107.mp3",
+    "hash": "5b4c9d184a6d2fcb8b4b5994cb56105528202616bb951abd9002fab6682f64a6",
+    "text": "Dein Notsender hat in Thalassa funktioniert.",
+    "duration": 2.638375,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.2.system-2f34f236c256": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.2.system-2f34f236c256.mp3",
+    "hash": "178f18c337dd1de6cb84aa266f4e7fc4f50d9772e9622262f4996850214e6ed8",
+    "text": "Dein Notsender hat in Unmoored funktioniert.",
+    "duration": 2.586125,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.2.system-33bc51e8e728": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.2.system-33bc51e8e728.mp3",
+    "hash": "5b76a5dd5d82b8aec2f9ca7ee73b5caefb32d7b2e66ebac2a0a7ca2ffde6d762",
+    "text": "Dein Notsender hat in Dovetail funktioniert.",
+    "duration": 2.586125,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.2.system-3b1e5b533abb": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.2.system-3b1e5b533abb.mp3",
+    "hash": "1fd3148e4f9343dbb106230d5980753971c775341b068a9016b9b7a7bb295a3b",
+    "text": "Dein Notsender hat in Meridian funktioniert.",
+    "duration": 2.586125,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.2.system-3c521bf4e6fe": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.2.system-3c521bf4e6fe.mp3",
+    "hash": "e858518b59bf9294d0d6a291ef7be33e27c29011235fec1529bf7925ef7add2d",
+    "text": "Dein Notsender hat in Sidereal funktioniert.",
+    "duration": 2.769,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.careermemory.memory_lines.killed-player.2.system-4126f2038bd3": {
@@ -4902,6 +6950,22 @@ export const voiceManifest = {
     "text": "Dein Notsender hat in Crownlight funktioniert.",
     "duration": 2.638375,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.2.system-4671cee279d8": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.2.system-4671cee279d8.mp3",
+    "hash": "828effddd62889c3e9a4d428e906e6ae81c2480b73545fe4bede33978e8cf421",
+    "text": "Dein Notsender hat in Verdant funktioniert.",
+    "duration": 2.533875,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.2.system-4b1c1a87a549": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.2.system-4b1c1a87a549.mp3",
+    "hash": "c7d4bee014ac6015759f04333fcf3f63fae802f60fa7c4ec121784f3c01e6be9",
+    "text": "Dein Notsender hat in Keelward funktioniert.",
+    "duration": 2.586125,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.careermemory.memory_lines.killed-player.2.system-4ba0ca7bd8ad": {
@@ -4944,12 +7008,36 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.2.system-5a6a759337a8": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.2.system-5a6a759337a8.mp3",
+    "hash": "9771c14ea8b7973e427b6f250aa131e53461b8203e3fd85ae2521169e34fed24",
+    "text": "Dein Notsender hat in Tripoint funktioniert.",
+    "duration": 2.742875,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.2.system-5b5328749be7": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.2.system-5b5328749be7.mp3",
+    "hash": "b56b063a583f57f1dc3cd7708c41de456bfe33d6d268c2ce1493a4383c4a5cc9",
+    "text": "Dein Notsender hat in Needlepoint funktioniert.",
+    "duration": 2.82125,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.careermemory.memory_lines.killed-player.2.system-5f36b5fa4d70": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.killed-player.2.system-5f36b5fa4d70.mp3",
     "hash": "2ce0feaf5744b7c0aafb871a6e3baad215e84e1e038d75815ab440ef673e801a",
     "text": "Dein Notsender hat in Morrow funktioniert.",
     "duration": 2.533875,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.2.system-6764c4097ca2": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.2.system-6764c4097ca2.mp3",
+    "hash": "8990452df72b076e0b252b3563199d11c0463274f4e61af26c27307f99e43a56",
+    "text": "Dein Notsender hat in Ironlock funktioniert.",
+    "duration": 2.742875,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.careermemory.memory_lines.killed-player.2.system-6cea608a5911": {
@@ -4960,12 +7048,36 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.2.system-6d25732a8c00": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.2.system-6d25732a8c00.mp3",
+    "hash": "26fbf9cf2af15a891fa1dd18050a164e6e2583080a4f1f33d6b794add450dcb4",
+    "text": "Dein Notsender hat in Braidwater funktioniert.",
+    "duration": 2.690625,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.2.system-7d2c14755389": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.2.system-7d2c14755389.mp3",
+    "hash": "89db302d0d9a68d912bd4967baa510a635761d93a4b706831149e3c152716bc6",
+    "text": "Dein Notsender hat in Hushstep funktioniert.",
+    "duration": 2.690625,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.careermemory.memory_lines.killed-player.2.system-814f8f5f8164": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.killed-player.2.system-814f8f5f8164.mp3",
     "hash": "afbb47a5ddda6e900a45f4e646db6d49c644bc052c78cb4faca81e431cadda08",
     "text": "Dein Notsender hat in Parallax funktioniert.",
     "duration": 2.742875,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.2.system-84123ed06c23": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.2.system-84123ed06c23.mp3",
+    "hash": "c7aaa696d127a32ad57ce6fbad962bd002869b99e137fe022a63dc2d1ca09d09",
+    "text": "Dein Notsender hat in Ember Drift funktioniert.",
+    "duration": 2.82125,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.careermemory.memory_lines.killed-player.2.system-841e7bce9a08": {
@@ -4984,12 +7096,36 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.2.system-8d35f8e03bca": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.2.system-8d35f8e03bca.mp3",
+    "hash": "73472a85463ec54e733d0c8013f47adf9cf1af0f99008d558cb55c049f16e158",
+    "text": "Dein Notsender hat in Lazaret funktioniert.",
+    "duration": 2.638375,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.2.system-8f518d3bedbf": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.2.system-8f518d3bedbf.mp3",
+    "hash": "4fd6dc1a8d20224cac1d4f6850e55cba4a3a3d83252b889bc9e84be9ec97c130",
+    "text": "Dein Notsender hat in Coppercut funktioniert.",
+    "duration": 2.690625,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.careermemory.memory_lines.killed-player.2.system-96ed5cbf02a4": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.killed-player.2.system-96ed5cbf02a4.mp3",
     "hash": "156c24314b12c6ae02289333d1bf7f5ab14506afaef14f5a662286e331f829f0",
     "text": "Dein Notsender hat in Torchline funktioniert.",
     "duration": 2.638375,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.2.system-9c1180e3cc17": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.2.system-9c1180e3cc17.mp3",
+    "hash": "d4ffbada8e2e4247ec32755014f5ca0d92b6e246184cf1168f4f37f66b76c353",
+    "text": "Dein Notsender hat in Pale Ring funktioniert.",
+    "duration": 2.638375,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.careermemory.memory_lines.killed-player.2.system-adaf87ca1028": {
@@ -5016,6 +7152,14 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.2.system-c4d1315ef932": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.2.system-c4d1315ef932.mp3",
+    "hash": "8f9361e042e9d53904effc55cd26556badc89648555af0930ffe69aff3494f5d",
+    "text": "Dein Notsender hat in Horizon Drift funktioniert.",
+    "duration": 2.951833,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.careermemory.memory_lines.killed-player.2.system-d35ca763f1cf": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.killed-player.2.system-d35ca763f1cf.mp3",
     "hash": "9f5fcb053dc215d27b1cec0f3e7c59a3d5caa4bfae5f7fb5a525e95efa3a1153",
@@ -5030,6 +7174,22 @@ export const voiceManifest = {
     "text": "Dein Notsender hat in Spindle funktioniert.",
     "duration": 2.50775,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.2.system-e1150860a97a": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.2.system-e1150860a97a.mp3",
+    "hash": "1ad8803287795b2731f7f5b5b2ce2cee7dcdac9cdd2d14888e172fe56ea86bf3",
+    "text": "Dein Notsender hat in Vireo funktioniert.",
+    "duration": 2.638375,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.2.system-e25d1e557114": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.2.system-e25d1e557114.mp3",
+    "hash": "5b5e1cfa7004e3885c69296ae765f3fad1495102313688fade86ca908ea8ca17",
+    "text": "Dein Notsender hat in Wardline funktioniert.",
+    "duration": 2.690625,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.careermemory.memory_lines.killed-player.2.system-e575f491c5f8": {
@@ -5048,12 +7208,52 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.2.system-eebc8586996c": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.2.system-eebc8586996c.mp3",
+    "hash": "5030f501d6eb4262d49f0ce99b22db2d32cf1308bc50c691e4c8a0665b3a677f",
+    "text": "Dein Notsender hat in Farwatch funktioniert.",
+    "duration": 2.638375,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.2.system-ef1d1f0ced68": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.2.system-ef1d1f0ced68.mp3",
+    "hash": "a30621760676178dcc9b966a1b765f4c820ca61278fe5777571f592baa575086",
+    "text": "Dein Notsender hat in Latchkey funktioniert.",
+    "duration": 2.586125,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.2.system-ef4152b8ba34": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.2.system-ef4152b8ba34.mp3",
+    "hash": "202d545c545a8d0775c6ab84867d1cfd35a8c2a5eb8124804d6825c4c76fd7cc",
+    "text": "Dein Notsender hat in Ringflame funktioniert.",
+    "duration": 2.690625,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.killed-player.2.system-f04755b0cc52": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.2.system-f04755b0cc52.mp3",
+    "hash": "87d26b405a8340deab3541cc4bcf0b14a99cab9d0030563c107091d2711c898b",
+    "text": "Dein Notsender hat in Keelworks funktioniert.",
+    "duration": 2.742875,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.careermemory.memory_lines.killed-player.2.system-faae7186de42": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.killed-player.2.system-faae7186de42.mp3",
     "hash": "98aea3f42595cfd6c98c81287ab1c509aa0465aa585f32f95a1f42cc47da7004",
     "text": "Dein Notsender hat in Lumen funktioniert.",
     "duration": 2.4555,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.0.system-050abeeaddb5": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.0.system-050abeeaddb5.mp3",
+    "hash": "07ead9050a4ee4a3c9e2143168e77a51d5f3ca61eb18113e0db15c4e5ac016c1",
+    "text": "In Ash Register bist du abgehauen.",
+    "duration": 2.324917,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.careermemory.memory_lines.player-ran.0.system-1fcd1d74f19c": {
@@ -5070,6 +7270,54 @@ export const voiceManifest = {
     "text": "In Watchfire bist du abgehauen.",
     "duration": 2.115917,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.0.system-297fa03ced0b": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.0.system-297fa03ced0b.mp3",
+    "hash": "43a3f4da6f7c6c1c633301aac60117bc1bbd98be5d87abc64458eaed5d09cff3",
+    "text": "In Anvil bist du abgehauen.",
+    "duration": 1.906958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.0.system-2da5e2bef107": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.0.system-2da5e2bef107.mp3",
+    "hash": "66569e7f9b6b0b800342a5ece653674ef83e0b507849a7acf5d9028fd4490d0b",
+    "text": "In Thalassa bist du abgehauen.",
+    "duration": 1.985333,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.0.system-2f34f236c256": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.0.system-2f34f236c256.mp3",
+    "hash": "0b94726792db55288a6ce020775f4403b0efb6c4955a5f175b47752dfdd993dd",
+    "text": "In Unmoored bist du abgehauen.",
+    "duration": 2.089958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.0.system-33bc51e8e728": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.0.system-33bc51e8e728.mp3",
+    "hash": "1f548045bb6a7ae587cd0f0d1f5bca578d5c9c2ef259fadc19e70cf6188978ab",
+    "text": "In Dovetail bist du abgehauen.",
+    "duration": 1.985333,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.0.system-3b1e5b533abb": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.0.system-3b1e5b533abb.mp3",
+    "hash": "dd1d1f7fe9f57dce9fca41987288016fe4747c3de42f3d7224a63256ec38851d",
+    "text": "In Meridian bist du abgehauen.",
+    "duration": 1.933083,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.0.system-3c521bf4e6fe": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.0.system-3c521bf4e6fe.mp3",
+    "hash": "6eaf2d5dadfe7c3c2b477240b6e723d44481c7300b0cd49a46d0b12b6aa92b49",
+    "text": "In Sidereal bist du abgehauen.",
+    "duration": 2.089958,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.careermemory.memory_lines.player-ran.0.system-4126f2038bd3": {
@@ -5102,6 +7350,22 @@ export const voiceManifest = {
     "text": "In Crownlight bist du abgehauen.",
     "duration": 2.089958,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.0.system-4671cee279d8": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.0.system-4671cee279d8.mp3",
+    "hash": "af9d8d7926c929ed054e82fbef757f41061ad8db043a91fe7e381ea3baac39c2",
+    "text": "In Verdant bist du abgehauen.",
+    "duration": 1.906958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.0.system-4b1c1a87a549": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.0.system-4b1c1a87a549.mp3",
+    "hash": "70d02c79583a348720366a2145885e04b4699285c8d971701d45a2d772401c81",
+    "text": "In Keelward bist du abgehauen.",
+    "duration": 1.985333,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.careermemory.memory_lines.player-ran.0.system-4ba0ca7bd8ad": {
@@ -5144,12 +7408,36 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.0.system-5a6a759337a8": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.0.system-5a6a759337a8.mp3",
+    "hash": "7fc8c0a6942b39eff22ba568463a1e4a2338fd24c3cf5f3304d929ef276275bf",
+    "text": "In Tripoint bist du abgehauen.",
+    "duration": 2.037542,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.0.system-5b5328749be7": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.0.system-5b5328749be7.mp3",
+    "hash": "50c67f952b9305680605b603ee6e3d57ad83cb19a0c44144085b56fbbc894cd7",
+    "text": "In Needlepoint bist du abgehauen.",
+    "duration": 2.089958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.careermemory.memory_lines.player-ran.0.system-5f36b5fa4d70": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.player-ran.0.system-5f36b5fa4d70.mp3",
     "hash": "94892992442ab165e3f204bef3d915453e6c670c6d1ff24e2e6d1cc87dd93132",
     "text": "In Morrow bist du abgehauen.",
     "duration": 1.854708,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.0.system-6764c4097ca2": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.0.system-6764c4097ca2.mp3",
+    "hash": "4a4e6a28ea62ed8dd6f5d4cb7c0b457017a7c2c9b8625bd43b04179ef2221464",
+    "text": "In Ironlock bist du abgehauen.",
+    "duration": 2.089958,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.careermemory.memory_lines.player-ran.0.system-6cea608a5911": {
@@ -5160,12 +7448,36 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.0.system-6d25732a8c00": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.0.system-6d25732a8c00.mp3",
+    "hash": "16f5e34aec91be1480020c9f0ddfc3a3fc54f9b4dd02094151d382be440307c9",
+    "text": "In Braidwater bist du abgehauen.",
+    "duration": 2.037542,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.0.system-7d2c14755389": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.0.system-7d2c14755389.mp3",
+    "hash": "706801e5efee5a00e68f30b8f474ec6f46020fe834c5e5ef63404d0db44e5816",
+    "text": "In Hushstep bist du abgehauen.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.careermemory.memory_lines.player-ran.0.system-814f8f5f8164": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.player-ran.0.system-814f8f5f8164.mp3",
     "hash": "4f54080b33ae537578647239dee4a433c38d203994c4d216e796d015b4789a23",
     "text": "In Parallax bist du abgehauen.",
     "duration": 2.115917,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.0.system-84123ed06c23": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.0.system-84123ed06c23.mp3",
+    "hash": "e72b78f7dedc6289ad904fa703a8f5c7e2cf237fb43fd44c293d919485242123",
+    "text": "In Ember Drift bist du abgehauen.",
+    "duration": 2.220417,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.careermemory.memory_lines.player-ran.0.system-841e7bce9a08": {
@@ -5184,12 +7496,36 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.0.system-8d35f8e03bca": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.0.system-8d35f8e03bca.mp3",
+    "hash": "5c67a8ddfdc611b9cbdf37fcef2188f4be899a9eefcb422e64b8062f0b7107c1",
+    "text": "In Lazaret bist du abgehauen.",
+    "duration": 1.985333,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.0.system-8f518d3bedbf": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.0.system-8f518d3bedbf.mp3",
+    "hash": "535de8d559045718de25cb0fa906a938508c1b0426d67301dbcd5c479a16a71f",
+    "text": "In Coppercut bist du abgehauen.",
+    "duration": 2.089958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.careermemory.memory_lines.player-ran.0.system-96ed5cbf02a4": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.player-ran.0.system-96ed5cbf02a4.mp3",
     "hash": "ee4baeb6d6974f127780b92f07822aa7616e9a259a70abdf76409fa6b8bf64f5",
     "text": "In Torchline bist du abgehauen.",
     "duration": 2.089958,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.0.system-9c1180e3cc17": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.0.system-9c1180e3cc17.mp3",
+    "hash": "4319a8734617e4a4d14f57a24e6f1cf960997160393c84f58093bbec17b4f945",
+    "text": "In Pale Ring bist du abgehauen.",
+    "duration": 1.985333,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.careermemory.memory_lines.player-ran.0.system-adaf87ca1028": {
@@ -5216,6 +7552,14 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.0.system-c4d1315ef932": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.0.system-c4d1315ef932.mp3",
+    "hash": "bf3f8aadc4d8b93c4966677b2af1c2729501eec684d837d2cf3cb4483907c456",
+    "text": "In Horizon Drift bist du abgehauen.",
+    "duration": 2.324917,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.careermemory.memory_lines.player-ran.0.system-d35ca763f1cf": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.player-ran.0.system-d35ca763f1cf.mp3",
     "hash": "d391ed5a3064ee8db91a5df47f0911baa03d5e1a1f2786a0b66759e4a4ff90e8",
@@ -5230,6 +7574,22 @@ export const voiceManifest = {
     "text": "In Spindle bist du abgehauen.",
     "duration": 1.906958,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.0.system-e1150860a97a": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.0.system-e1150860a97a.mp3",
+    "hash": "e5dd6341e65a3181373ba5285c8585da1e1513f224762f7859e6fbbf04aaed9f",
+    "text": "In Vireo bist du abgehauen.",
+    "duration": 1.933083,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.0.system-e25d1e557114": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.0.system-e25d1e557114.mp3",
+    "hash": "41c65ffcaf7de8d3ce8e700a6c5782819c0e9495939a7d5e85c487de4c8731af",
+    "text": "In Wardline bist du abgehauen.",
+    "duration": 1.985333,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.careermemory.memory_lines.player-ran.0.system-e575f491c5f8": {
@@ -5248,12 +7608,52 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.0.system-eebc8586996c": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.0.system-eebc8586996c.mp3",
+    "hash": "8b03155fa2583ae50a219197045ca5f754e4517d34bd31e11931e7b0ec02a9ec",
+    "text": "In Farwatch bist du abgehauen.",
+    "duration": 2.037542,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.0.system-ef1d1f0ced68": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.0.system-ef1d1f0ced68.mp3",
+    "hash": "c6686254e2b37497f37b0f82a39972f9171cf85fd9c9fd1a8c2160c5a2a0a581",
+    "text": "In Latchkey bist du abgehauen.",
+    "duration": 1.933083,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.0.system-ef4152b8ba34": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.0.system-ef4152b8ba34.mp3",
+    "hash": "f947ca6e5c5ad0ba2d741c081f7a0b09d98814fd7d3d5ed7e030528d9f66f332",
+    "text": "In Ringflame bist du abgehauen.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.0.system-f04755b0cc52": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.0.system-f04755b0cc52.mp3",
+    "hash": "83565244f5e45d9c964e749a93b9ea827481acad887964ed7b58193c791fecce",
+    "text": "In Keelworks bist du abgehauen.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.careermemory.memory_lines.player-ran.0.system-faae7186de42": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.player-ran.0.system-faae7186de42.mp3",
     "hash": "867dc606ef8bba1833abdeb9a9f9f124b7090991c3d55e206e9292967d0068b6",
     "text": "In Lumen bist du abgehauen.",
     "duration": 1.906958,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.1.system-050abeeaddb5": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.1.system-050abeeaddb5.mp3",
+    "hash": "021e8534371baef1721cfdb6cbe7dacadb49577f2e2ac06c0bd74cdbe0d1a3d2",
+    "text": "In Ash Register hab ich dich verloren.",
+    "duration": 2.324917,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.careermemory.memory_lines.player-ran.1.system-1fcd1d74f19c": {
@@ -5270,6 +7670,54 @@ export const voiceManifest = {
     "text": "In Watchfire hab ich dich verloren.",
     "duration": 2.168167,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.1.system-297fa03ced0b": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.1.system-297fa03ced0b.mp3",
+    "hash": "dd6236c35e227fe3653d0fe79b727b22779d9ab7466166101042b631c14f89a5",
+    "text": "In Anvil hab ich dich verloren.",
+    "duration": 2.037542,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.1.system-2da5e2bef107": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.1.system-2da5e2bef107.mp3",
+    "hash": "73eb01cb2eb00d397c538089fcadf1262c5480dea557b1ab8c18b1d73c2d8310",
+    "text": "In Thalassa hab ich dich verloren.",
+    "duration": 2.037542,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.1.system-2f34f236c256": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.1.system-2f34f236c256.mp3",
+    "hash": "1a39320a8f84c539349b37184d0448721746bffa682b1376fc17b1e63331de09",
+    "text": "In Unmoored hab ich dich verloren.",
+    "duration": 2.220417,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.1.system-33bc51e8e728": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.1.system-33bc51e8e728.mp3",
+    "hash": "7dd5765eee31f72384dd1dc9463e1dcbfcd8021435305d91092b75cb1757d85a",
+    "text": "In Dovetail hab ich dich verloren.",
+    "duration": 2.037542,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.1.system-3b1e5b533abb": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.1.system-3b1e5b533abb.mp3",
+    "hash": "b3fcb1690abbddc8aaa8d51140ce5e39fdc021066b2233e35d4167b4ddf04733",
+    "text": "In Meridian hab ich dich verloren.",
+    "duration": 2.037542,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.1.system-3c521bf4e6fe": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.1.system-3c521bf4e6fe.mp3",
+    "hash": "a514f47263f81b4926821ba236938ce0c96f6991db0c421717ae798974ab8363",
+    "text": "In Sidereal hab ich dich verloren.",
+    "duration": 2.220417,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.careermemory.memory_lines.player-ran.1.system-4126f2038bd3": {
@@ -5302,6 +7750,22 @@ export const voiceManifest = {
     "text": "In Crownlight hab ich dich verloren.",
     "duration": 2.115917,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.1.system-4671cee279d8": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.1.system-4671cee279d8.mp3",
+    "hash": "23151ce85a0df407bc2a7875582b6a1747f77fa6c63a18ccf8fcbc4cf84d9a3b",
+    "text": "In Verdant hab ich dich verloren.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.1.system-4b1c1a87a549": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.1.system-4b1c1a87a549.mp3",
+    "hash": "dcbe1e96f6bd7a1f8ea380b5f4bba901cbd384c95daf649c3c37d0c5c442842d",
+    "text": "In Keelward hab ich dich verloren.",
+    "duration": 2.089958,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.careermemory.memory_lines.player-ran.1.system-4ba0ca7bd8ad": {
@@ -5344,12 +7808,36 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.1.system-5a6a759337a8": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.1.system-5a6a759337a8.mp3",
+    "hash": "a03e39ad908f6075504ae965091035099d710355cefca54a61816ef721aaff25",
+    "text": "In Tripoint hab ich dich verloren.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.1.system-5b5328749be7": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.1.system-5b5328749be7.mp3",
+    "hash": "d7c2740beebdf7ccfeff2a7d55b97b7746de65ee604af7caf6cbabd8a2185cbd",
+    "text": "In Needlepoint hab ich dich verloren.",
+    "duration": 2.272667,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.careermemory.memory_lines.player-ran.1.system-5f36b5fa4d70": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.player-ran.1.system-5f36b5fa4d70.mp3",
     "hash": "8fba70dcb00eafdb85757fc8ec28b5acfd3dacf7754e3dc21625f570989aae68",
     "text": "In Morrow hab ich dich verloren.",
     "duration": 1.802458,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.1.system-6764c4097ca2": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.1.system-6764c4097ca2.mp3",
+    "hash": "d0512382cd6cb8bfca2cd71065c4ed629388d07767adfd7c1ed50a9ad855d729",
+    "text": "In Ironlock hab ich dich verloren.",
+    "duration": 2.089958,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.careermemory.memory_lines.player-ran.1.system-6cea608a5911": {
@@ -5360,12 +7848,36 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.1.system-6d25732a8c00": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.1.system-6d25732a8c00.mp3",
+    "hash": "7adf6b0e2187bda7e244708fc512e07d359dcda8e1d2403773a52bdfa7bb50c7",
+    "text": "In Braidwater hab ich dich verloren.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.1.system-7d2c14755389": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.1.system-7d2c14755389.mp3",
+    "hash": "fedc85e0c7c3579c1671246a936f2262f755aa44fa5ffb9f53c9dbc6da2c5d55",
+    "text": "In Hushstep hab ich dich verloren.",
+    "duration": 2.324917,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.careermemory.memory_lines.player-ran.1.system-814f8f5f8164": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.player-ran.1.system-814f8f5f8164.mp3",
     "hash": "ecd8ec997f480dbba6874f263858d08616bbba82920caccdcd3930357b127533",
     "text": "In Parallax hab ich dich verloren.",
     "duration": 2.037542,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.1.system-84123ed06c23": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.1.system-84123ed06c23.mp3",
+    "hash": "304dc4015bc7c6bb71f6c958fd2b75c1560a7f7c9e93825f0296e477f9487076",
+    "text": "In Ember Drift hab ich dich verloren.",
+    "duration": 2.220417,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.careermemory.memory_lines.player-ran.1.system-841e7bce9a08": {
@@ -5384,12 +7896,36 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.1.system-8d35f8e03bca": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.1.system-8d35f8e03bca.mp3",
+    "hash": "c60d21a7e38ea2c0ec1f420ee3e0cd957acc2a6c8aaa71500bbb0570066e6b91",
+    "text": "In Lazaret hab ich dich verloren.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.1.system-8f518d3bedbf": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.1.system-8f518d3bedbf.mp3",
+    "hash": "19193f25a23375067c5652a647b1a5fbb42b7ecf188933daf3db72c8f949c464",
+    "text": "In Coppercut hab ich dich verloren.",
+    "duration": 2.037542,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.careermemory.memory_lines.player-ran.1.system-96ed5cbf02a4": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.player-ran.1.system-96ed5cbf02a4.mp3",
     "hash": "69a639a6a822b0ea16565eef0a257ecab5af926af32cdb49a54c1a4aaaa76f1a",
     "text": "In Torchline hab ich dich verloren.",
     "duration": 2.037542,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.1.system-9c1180e3cc17": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.1.system-9c1180e3cc17.mp3",
+    "hash": "3db9dd06c8fd589ea5904ffbc6cb376dd381bef919fd04403d2178170b6888b9",
+    "text": "In Pale Ring hab ich dich verloren.",
+    "duration": 2.403292,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.careermemory.memory_lines.player-ran.1.system-adaf87ca1028": {
@@ -5416,6 +7952,14 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.1.system-c4d1315ef932": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.1.system-c4d1315ef932.mp3",
+    "hash": "31eaeeac0ea1d62d5830ba18a2f85a5c0982f5c03dc5ea2e8a56bbc6e73237b8",
+    "text": "In Horizon Drift hab ich dich verloren.",
+    "duration": 2.351042,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.careermemory.memory_lines.player-ran.1.system-d35ca763f1cf": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.player-ran.1.system-d35ca763f1cf.mp3",
     "hash": "bfb50549578492f49625289c916f244ea8eb3a07f2a87386923d490e4a75f1c3",
@@ -5430,6 +7974,22 @@ export const voiceManifest = {
     "text": "In Spindle hab ich dich verloren.",
     "duration": 1.933083,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.1.system-e1150860a97a": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.1.system-e1150860a97a.mp3",
+    "hash": "6ef60950dd80d17558b91c6db0d170345a7187adc4bf3d57148208eeeae3cf85",
+    "text": "In Vireo hab ich dich verloren.",
+    "duration": 1.906958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.1.system-e25d1e557114": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.1.system-e25d1e557114.mp3",
+    "hash": "cb76a99fc6fd79069543fc902182e20faa9c5543aa5f3c7f3d8df144dfa895f7",
+    "text": "In Wardline hab ich dich verloren.",
+    "duration": 2.220417,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.careermemory.memory_lines.player-ran.1.system-e575f491c5f8": {
@@ -5448,12 +8008,52 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.1.system-eebc8586996c": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.1.system-eebc8586996c.mp3",
+    "hash": "786fead8d8b27cd3f517e1fb880cebd833639f49d7ad4b7aa1cbcc465e5ae4e5",
+    "text": "In Farwatch hab ich dich verloren.",
+    "duration": 2.037542,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.1.system-ef1d1f0ced68": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.1.system-ef1d1f0ced68.mp3",
+    "hash": "3f7d1fbc69f3cfeeb2be5285e0f2cf64b6da55cd779f464b04571b5bba68f6d3",
+    "text": "In Latchkey hab ich dich verloren.",
+    "duration": 2.220417,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.1.system-ef4152b8ba34": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.1.system-ef4152b8ba34.mp3",
+    "hash": "0b0edc419ef5369f648436d0dcca23c336e12223f3ff044facb433cc9d318d1b",
+    "text": "In Ringflame hab ich dich verloren.",
+    "duration": 2.272667,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.1.system-f04755b0cc52": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.1.system-f04755b0cc52.mp3",
+    "hash": "337d58883d27ccfecbcdd545053de279ca59bb23c0540fc9b201f45ac5fd344c",
+    "text": "In Keelworks hab ich dich verloren.",
+    "duration": 2.220417,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.careermemory.memory_lines.player-ran.1.system-faae7186de42": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.player-ran.1.system-faae7186de42.mp3",
     "hash": "0a3d6f21d18ed15481158437d458cc6a4c314444ce9c14d16adbdd48703ab07a",
     "text": "In Lumen hab ich dich verloren.",
     "duration": 1.906958,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.2.system-050abeeaddb5": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.2.system-050abeeaddb5.mp3",
+    "hash": "fb81250d3d52fba3eca5493489e549d15c45e4c086ef13267ee32854ef704e2b",
+    "text": "In Ash Register hattest du es eilig.",
+    "duration": 2.586125,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.careermemory.memory_lines.player-ran.2.system-1fcd1d74f19c": {
@@ -5470,6 +8070,54 @@ export const voiceManifest = {
     "text": "In Watchfire hattest du es eilig.",
     "duration": 2.272667,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.2.system-297fa03ced0b": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.2.system-297fa03ced0b.mp3",
+    "hash": "c1ef1575d200971740886c4c979ae06f5d40e603878be19a1cc327ccdfeb4704",
+    "text": "In Anvil hattest du es eilig.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.2.system-2da5e2bef107": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.2.system-2da5e2bef107.mp3",
+    "hash": "800f4cea4217b343bd2b641087f147a755a80387a48a8a12733e098f3ae8178c",
+    "text": "In Thalassa hattest du es eilig.",
+    "duration": 2.089958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.2.system-2f34f236c256": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.2.system-2f34f236c256.mp3",
+    "hash": "deede65ab820ad20447dbf54e0cd146fa1c4cfb5223927f24e48d9e4575da16d",
+    "text": "In Unmoored hattest du es eilig.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.2.system-33bc51e8e728": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.2.system-33bc51e8e728.mp3",
+    "hash": "6b019026b42ac6f7c8eb8783f6047076d804540e6924620659ef5006f4393c1c",
+    "text": "In Dovetail hattest du es eilig.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.2.system-3b1e5b533abb": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.2.system-3b1e5b533abb.mp3",
+    "hash": "c89b33b4aef275cd88d943791b4eacef10ebcae1a15c525a541790fd1e1083eb",
+    "text": "In Meridian hattest du es eilig.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.2.system-3c521bf4e6fe": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.2.system-3c521bf4e6fe.mp3",
+    "hash": "178a2f0138d5dddc7edeb2f707c292bf6d8001cd531fd23b5645203532edb4ab",
+    "text": "In Sidereal hattest du es eilig.",
+    "duration": 2.220417,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.careermemory.memory_lines.player-ran.2.system-4126f2038bd3": {
@@ -5502,6 +8150,22 @@ export const voiceManifest = {
     "text": "In Crownlight hattest du es eilig.",
     "duration": 2.168167,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.2.system-4671cee279d8": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.2.system-4671cee279d8.mp3",
+    "hash": "42a5d15fe93159ea6e38adf12cce5e19e7f7e603878fac2aa9fa47937555e082",
+    "text": "In Verdant hattest du es eilig.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.2.system-4b1c1a87a549": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.2.system-4b1c1a87a549.mp3",
+    "hash": "709622b0df7408a5f0433f3afbb256f892f021dc6bf1815437c1ccb98c8ac08c",
+    "text": "In Keelward hattest du es eilig.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.careermemory.memory_lines.player-ran.2.system-4ba0ca7bd8ad": {
@@ -5544,12 +8208,36 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.2.system-5a6a759337a8": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.2.system-5a6a759337a8.mp3",
+    "hash": "215e15cdc8261aa9655dcb0b8b94a80ee451220414ad5b8b65a0a99ef6650ba6",
+    "text": "In Tripoint hattest du es eilig.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.2.system-5b5328749be7": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.2.system-5b5328749be7.mp3",
+    "hash": "0768e91ebc11efa182f40a812198be1b284a40e3f36939d50dd44acb5b6449c1",
+    "text": "In Needlepoint hattest du es eilig.",
+    "duration": 2.324917,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.careermemory.memory_lines.player-ran.2.system-5f36b5fa4d70": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.player-ran.2.system-5f36b5fa4d70.mp3",
     "hash": "46b8351adbe6db0b51a11df114ff8964222c6f339f7f0da38a4231edfade7dc0",
     "text": "In Morrow hattest du es eilig.",
     "duration": 1.906958,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.2.system-6764c4097ca2": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.2.system-6764c4097ca2.mp3",
+    "hash": "576ce10e41e23e75c3dc03913edc0446a8509f18d833511761ac0e7705a2a570",
+    "text": "In Ironlock hattest du es eilig.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.careermemory.memory_lines.player-ran.2.system-6cea608a5911": {
@@ -5560,12 +8248,36 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.2.system-6d25732a8c00": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.2.system-6d25732a8c00.mp3",
+    "hash": "2814989301849d503b1a46169a1749a6ebf40f83ba251cc0b29a3588a80de51e",
+    "text": "In Braidwater hattest du es eilig.",
+    "duration": 2.324917,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.2.system-7d2c14755389": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.2.system-7d2c14755389.mp3",
+    "hash": "6ec1fcf83df26dd383596da5f555190724a4ad7a255058a9e4a96fd182cf929c",
+    "text": "In Hushstep hattest du es eilig.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.careermemory.memory_lines.player-ran.2.system-814f8f5f8164": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.player-ran.2.system-814f8f5f8164.mp3",
     "hash": "7fa0d29c60c0b1ed8985e7fe51aca7f41b5a49c0353deb3e1ad2a002ea755bd3",
     "text": "In Parallax hattest du es eilig.",
     "duration": 2.168167,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.2.system-84123ed06c23": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.2.system-84123ed06c23.mp3",
+    "hash": "de3043067d2e0f74e30e3e6cf3ee35af1acc68462eb47b0b1afc28307f7053fc",
+    "text": "In Ember Drift hattest du es eilig.",
+    "duration": 2.403292,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.careermemory.memory_lines.player-ran.2.system-841e7bce9a08": {
@@ -5584,12 +8296,36 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.2.system-8d35f8e03bca": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.2.system-8d35f8e03bca.mp3",
+    "hash": "9ca75106f2e8e56ccf3d62632a6f75669092c7d1c083390ff4f4ab45e2c79c88",
+    "text": "In Lazaret hattest du es eilig.",
+    "duration": 2.089958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.2.system-8f518d3bedbf": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.2.system-8f518d3bedbf.mp3",
+    "hash": "ff7b8f7b091eef4b3a7a4796efac23ae8faed6fe7eb5f1d137f952d1d0aacd6a",
+    "text": "In Coppercut hattest du es eilig.",
+    "duration": 2.220417,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.careermemory.memory_lines.player-ran.2.system-96ed5cbf02a4": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.player-ran.2.system-96ed5cbf02a4.mp3",
     "hash": "1959e64dad18a8acf6d00eba54f91b9fac2bb2558cf895a070978274beb0a499",
     "text": "In Torchline hattest du es eilig.",
     "duration": 2.220417,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.2.system-9c1180e3cc17": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.2.system-9c1180e3cc17.mp3",
+    "hash": "837269fde1c37b2425b5fd48663a9cc10269640a3d69b1832d6351659c8276c2",
+    "text": "In Pale Ring hattest du es eilig.",
+    "duration": 2.220417,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.careermemory.memory_lines.player-ran.2.system-adaf87ca1028": {
@@ -5616,6 +8352,14 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.2.system-c4d1315ef932": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.2.system-c4d1315ef932.mp3",
+    "hash": "3238750600da4ce67c9cfbe7a555fc831e26a2f8f5670c4735bc1ae2ae1a8a8e",
+    "text": "In Horizon Drift hattest du es eilig.",
+    "duration": 2.351042,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.careermemory.memory_lines.player-ran.2.system-d35ca763f1cf": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.player-ran.2.system-d35ca763f1cf.mp3",
     "hash": "f4ca4f32f49f183f4707b38ac6aa24b8ba0fa5e0628605c30710672faac0c52a",
@@ -5630,6 +8374,22 @@ export const voiceManifest = {
     "text": "In Spindle hattest du es eilig.",
     "duration": 2.037542,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.2.system-e1150860a97a": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.2.system-e1150860a97a.mp3",
+    "hash": "5918ab7dde793ad58967da37c28588d44f1bdf7bb34db9ef2045dcdd1ee47407",
+    "text": "In Vireo hattest du es eilig.",
+    "duration": 2.037542,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.2.system-e25d1e557114": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.2.system-e25d1e557114.mp3",
+    "hash": "0f14d5a94b9fbeb11acc2f675e48ed6a5b94b83e79004a8c84abfebdb190f1ac",
+    "text": "In Wardline hattest du es eilig.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.careermemory.memory_lines.player-ran.2.system-e575f491c5f8": {
@@ -5648,6 +8408,38 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.2.system-eebc8586996c": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.2.system-eebc8586996c.mp3",
+    "hash": "b1333ece2cb6080b0110d66ea2b0c254425021b92135d1ec61a36466a7ac7f7b",
+    "text": "In Farwatch hattest du es eilig.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.2.system-ef1d1f0ced68": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.2.system-ef1d1f0ced68.mp3",
+    "hash": "4c8c911f4b0523e0727158b535897df88dc0bcd97411f3d8ab1da41a947d38d7",
+    "text": "In Latchkey hattest du es eilig.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.2.system-ef4152b8ba34": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.2.system-ef4152b8ba34.mp3",
+    "hash": "fdfb6a1480f2266810abf28fa5348bc89f43c7804d858d048ac0f2ea9efa612c",
+    "text": "In Ringflame hattest du es eilig.",
+    "duration": 2.272667,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.careermemory.memory_lines.player-ran.2.system-f04755b0cc52": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.2.system-f04755b0cc52.mp3",
+    "hash": "4e8f7a9f084add249249965b1c18b18ea6907466661cc513f548587d3d6d6856",
+    "text": "In Keelworks hattest du es eilig.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.careermemory.memory_lines.player-ran.2.system-faae7186de42": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.player-ran.2.system-faae7186de42.mp3",
     "hash": "d004837051239562f9c986f85d446fa3b75a046bfd3472276ba1bc4c800357a5",
@@ -5664,12 +8456,28 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.game.mug_empty_lines.0": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/game.mug_empty_lines.0.mp3",
+    "hash": "18b036cb3c54323b60a18477e71934ec4c8b2b141880d61a04851feb850b03e5",
+    "text": "Nichts, was den Treibstoff wert wäre. Mach dich vom Acker, Pilot.",
+    "duration": 3.84,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.game.mug_empty_lines.1": {
     "file": "assets/audio/voice/de/pirate-veteran-a/game.mug_empty_lines.1.mp3",
     "hash": "c601da5248a66dc271fd294009c93e7bc2577605583de486f6c3ad041cb1b4a5",
     "text": "Leerer Frachtraum. Dafür verschwenden wir keine Munition – flieg weiter.",
     "duration": 4.493083,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.game.mug_empty_lines.2": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/game.mug_empty_lines.2.mp3",
+    "hash": "0a23993c1916237e78fe4efe27e3e5da26ca6296652fbeaf648c10f9e538e50e",
+    "text": "Du bist unsere Zeit nicht wert. Verschwinde.",
+    "duration": 2.690625,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.game.mug_scare_lines.0": {
@@ -5696,12 +8504,28 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.game.opportunity_empty_lines.0": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/game.opportunity_empty_lines.0.mp3",
+    "hash": "7baf1ebbc44b526f71c915b65a18f0da59271f6b3289ae4f7b7d2e10c383ba6a",
+    "text": "So viel Arbeit für nichts? Dafür lohnt sich der Treibstoff nicht. Verschwinde.",
+    "duration": 4.858792,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.game.opportunity_empty_lines.1": {
     "file": "assets/audio/voice/de/pirate-veteran-a/game.opportunity_empty_lines.1.mp3",
     "hash": "2fc0e21c07bfc781f23a94a042ccd9378d877bbbc2192449bc2ad3bb96edd8c8",
     "text": "Nach all der Arbeit ein leerer Frachtraum. Mach dich vom Acker.",
     "duration": 4.257958,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.game.opportunity_empty_lines.2": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/game.opportunity_empty_lines.2.mp3",
+    "hash": "992d461c952e57842ab6f9b57d2c1a0bca6e4b00846d198dee0a91581ca1f7d7",
+    "text": "So viel Arbeit und nichts dabei. Flieg weiter.",
+    "duration": 3.186958,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.game.pirate_chase_lines.aggressive.0": {
@@ -5712,12 +8536,28 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.game.pirate_chase_lines.aggressive.1": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/game.pirate_chase_lines.aggressive.1.mp3",
+    "hash": "295ed756d143fe48e1d5a2ae1c791a49faab939c6d4eed969cfd480b9c25c47a",
+    "text": "Stopp, oder ich zerlege dich, Frachter.",
+    "duration": 2.638375,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.game.pirate_chase_lines.flamboyant.0": {
     "file": "assets/audio/voice/de/pirate-veteran-a/game.pirate_chase_lines.flamboyant.0.mp3",
     "hash": "9eca20757b91b9b64c7ae6e8997f2d5b6e4742b14a127630220807dca4be9c0f",
     "text": "Deine Fracht wäre auf meinem Schiff besser aufgehoben. Stillhalten.",
     "duration": 4.179583,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.game.pirate_chase_lines.flamboyant.1": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/game.pirate_chase_lines.flamboyant.1.mp3",
+    "hash": "fe8c28147daf082c89577e38e73461e79cdecd9c46ee4cc9c5af1552114d5dfc",
+    "text": "Mach es mir nicht unnötig schwer, Frachter.",
+    "duration": 2.351042,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.game.pirate_chase_lines.steady.0": {
@@ -5728,12 +8568,28 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.game.pirate_chase_lines.steady.1": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/game.pirate_chase_lines.steady.1.mp3",
+    "hash": "acfcb3ea6de05465779a468089cc13af2c88db4e140eb741ed3aa42b6809eebf",
+    "text": "Triebwerke aus. Ich sehe mir deine Fracht an.",
+    "duration": 2.769,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.game.pirate_chase_lines.timid.0": {
     "file": "assets/audio/voice/de/pirate-veteran-a/game.pirate_chase_lines.timid.0.mp3",
     "hash": "d9916da03beb9c757518ee47916cf17fd24cd62ff086f75d05e9f96a30931c0d",
     "text": "Halt Kurs, dann nehme ich nur die Fracht.",
     "duration": 2.4555,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.game.pirate_chase_lines.timid.1": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/game.pirate_chase_lines.timid.1.mp3",
+    "hash": "f38a4584f71fa921957d51773d03a4b57c276b075555ccefa86d9603ae2eb5fa",
+    "text": "Langsamer. Ich will deinen Frachtraum, keinen Kampf.",
+    "duration": 3.526542,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.game.search_lost_hostile_lines.0": {
@@ -5744,12 +8600,28 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.game.search_lost_hostile_lines.1": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/game.search_lost_hostile_lines.1.mp3",
+    "hash": "44c1c64ce50430d3ad6abed35f39237a6edadcd5e61ec7d0279cebaef4e87287",
+    "text": "Kurz aus den Augen verloren. Ich finde dich wieder.",
+    "duration": 3.004083,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.game.search_lost_hostile_lines.2": {
     "file": "assets/audio/voice/de/pirate-veteran-a/game.search_lost_hostile_lines.2.mp3",
     "hash": "eb6acd30621895d0b966d23355ada9810470f43980fd94a022edc1ec369600f5",
     "text": "Entwischt, was? Weit genug bist du noch nicht.",
     "duration": 3.056333,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.game.tactical_lines.cover.0": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/game.tactical_lines.cover.0.mp3",
+    "hash": "6c1136635fe165fa7c779c565be235f5de78e1bbcaf98c00b40999d894bc7cde",
+    "text": "Schilde brechen ein. Ich suche Deckung!",
+    "duration": 2.403292,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.game.tactical_lines.cover.1": {
@@ -5760,12 +8632,28 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.game.tactical_lines.cover.2": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/game.tactical_lines.cover.2.mp3",
+    "hash": "32a7cd17d74d4f96803bbd2ada06756ad5da6fe70864e123873f8e9d867a8945",
+    "text": "Gib mir Deckung. Die Schilde halten nicht.",
+    "duration": 2.533875,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.game.tactical_lines.drive.0": {
     "file": "assets/audio/voice/de/pirate-veteran-a/game.tactical_lines.drive.0.mp3",
     "hash": "9f12f33b5dce76897a8a0e427c977c3e32447b8c58d20df0b9ccb410d379e671",
     "text": "Antrieb getroffen. Nachbrenner aus!",
     "duration": 2.690625,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.game.tactical_lines.drive.1": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/game.tactical_lines.drive.1.mp3",
+    "hash": "e3890cafd5036fd34dd9082edcc44a19f29160ab0d5e96f14a3a880f0319fe67",
+    "text": "Nachbrenner weg!",
+    "duration": 1.201958,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.game.tactical_lines.drive.2": {
@@ -5792,12 +8680,28 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.game.tactical_lines.flank.2": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/game.tactical_lines.flank.2.mp3",
+    "hash": "6bea3615b03b5fffeec86a2bc333071a6ddfbca9d5fa551342ac85684133e88d",
+    "text": "Bleib dran. Ich komme von der Seite.",
+    "duration": 2.272667,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.game.tactical_lines.guns.0": {
     "file": "assets/audio/voice/de/pirate-veteran-a/game.tactical_lines.guns.0.mp3",
     "hash": "2439956b62284aa8653a9d7f5a80288b420b2d88bcedee9037a8d943aeff398b",
     "text": "Die Backbordkanone setzt aus.",
     "duration": 2.220417,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.game.tactical_lines.guns.1": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/game.tactical_lines.guns.1.mp3",
+    "hash": "d7f70daeef33793230af5981249283964fd002b3c5933d87d5edce58321a1e12",
+    "text": "Die Kanonen haben Aussetzer.",
+    "duration": 1.933083,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.game.tactical_lines.guns.2": {
@@ -5808,12 +8712,44 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.game.tactical_lines.kill.0": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/game.tactical_lines.kill.0.mp3",
+    "hash": "2332b7d594589b1ea5ae13c20c7bf7021d3f141caed9bf494e7214fbcda75eb6",
+    "text": "Einer weniger!",
+    "duration": 1.201958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.game.tactical_lines.kill.1": {
     "file": "assets/audio/voice/de/pirate-veteran-a/game.tactical_lines.kill.1.mp3",
     "hash": "5d979d325b7f372d87b195f74e60c11527235021102d1af2059aecaf80a07dee",
     "text": "Den könnt ihr streichen.",
     "duration": 1.43675,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.game.tactical_lines.kill.2": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/game.tactical_lines.kill.2.mp3",
+    "hash": "ea3881e6c1026c09dafd6e4121c4f8c0b1b8b917985d3187fbd41610000594cb",
+    "text": "Hab einen. Weiter.",
+    "duration": 1.567375,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.game.tactical_lines.spring.0": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/game.tactical_lines.spring.0.mp3",
+    "hash": "c63116ada7640cf6345159a9e547175d9403ff8225f40b371ead7facbba69c17",
+    "text": "Jetzt! Feuer!",
+    "duration": 1.619583,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.game.tactical_lines.spring.1": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/game.tactical_lines.spring.1.mp3",
+    "hash": "4765ab080bcedc86a4f46f68a1bdd0149c7d9d68872eaf221c287a4a92f6dfe0",
+    "text": "Da ist unser Ziel. Drauf!",
+    "duration": 1.906958,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.game.tactical_lines.spring.2": {
@@ -5824,12 +8760,36 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.game.updatedynamicencounters.saypilotline.0": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/game.updatedynamicencounters.saypilotline.0.mp3",
+    "hash": "c5d6c07aead2db1132f44df3bb6d7e41b98571faf28b900abfe33e85d13ae7dd",
+    "text": "Nichts, wofür sich das Warten lohnt. Flieg weiter, Raumfahrer.",
+    "duration": 3.657167,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.game.updatedynamicencounters.saypilotline.1": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/game.updatedynamicencounters.saypilotline.0.mp3",
+    "hash": "c5d6c07aead2db1132f44df3bb6d7e41b98571faf28b900abfe33e85d13ae7dd",
+    "text": "Nichts, wofür sich das Warten lohnt. Flieg weiter, Raumfahrer.",
+    "duration": 3.657167,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.pilots.pilot_lines.aggressive.cargo.0": {
     "file": "assets/audio/voice/de/pirate-veteran-a/pilots.pilot_lines.aggressive.cargo.0.mp3",
     "hash": "6517c27bc191efd9bb59e626ba66e06ab42410ee9a8a64c0e0282fc96cacb6d8",
     "text": "Wenn ich mit dir fertig bin, gehört mir die versiegelte Fracht.",
     "duration": 3.84,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.pilots.pilot_lines.aggressive.cargo.1": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.aggressive.cargo.1.mp3",
+    "hash": "d3ea6988dc4f41987e4cf922b763d706e4e358f757ed1621cf49ccfd9444c1ac",
+    "text": "Ich rieche den Profit in deinem Frachtraum bis hierher.",
+    "duration": 3.604917,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.pilots.pilot_lines.aggressive.cargo.2": {
@@ -5840,12 +8800,28 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.pilots.pilot_lines.aggressive.case.0": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.aggressive.case.0.mp3",
+    "hash": "1d2e721b2d18da75205486e894d9f397cb2dffd9e0200ce6eba014fa7e9e4b80",
+    "text": "Den Diplomatenkoffer nehme ich dir ab.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.pilots.pilot_lines.aggressive.case.1": {
     "file": "assets/audio/voice/de/pirate-veteran-a/pilots.pilot_lines.aggressive.case.1.mp3",
     "hash": "171613db763da7a47a3ec0ce43faabc2984b03acc718b7e98713ddb4382a20c9",
     "text": "Gib mir den Koffer, dann darfst du dein Schiff vielleicht behalten.",
     "duration": 3.369792,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.pilots.pilot_lines.aggressive.case.2": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.aggressive.case.2.mp3",
+    "hash": "2791328dc87ee5657f97fcb560111459d438ffa13b0dd75ed8c81ded0edf00bf",
+    "text": "Der halbe Sektor will diesen Koffer. Ich bin nur derjenige, der ihn holt.",
+    "duration": 4.205708,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.pilots.pilot_lines.aggressive.contact.0": {
@@ -5856,12 +8832,28 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.pilots.pilot_lines.aggressive.contact.1": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.aggressive.contact.1.mp3",
+    "hash": "f135c29ff9ec01b43a67909f938c1af51d2dc2b2bbc196d6627794835feeacf9",
+    "text": "Das ist mein Revier. Meine Regeln.",
+    "duration": 2.690625,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.pilots.pilot_lines.aggressive.contact.2": {
     "file": "assets/audio/voice/de/pirate-veteran-a/pilots.pilot_lines.aggressive.contact.2.mp3",
     "hash": "06530e9b611aa4da36cb9b0aaa4240b0017f1813e32fb97a07644111d73671fe",
     "text": "Spar dir die Flucht – dadurch macht es nur mehr Spaß.",
     "duration": 3.343667,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.pilots.pilot_lines.aggressive.contact.3": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.aggressive.contact.3.mp3",
+    "hash": "f0a76a6d36db3f427719ad70ddf3aea7443fb70ee747b8cc81e01f87f47f36dd",
+    "text": "Die Aufnahmen deines Flugrekorders werde ich mir in Ruhe ansehen.",
+    "duration": 3.604917,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.pilots.pilot_lines.aggressive.deference.0": {
@@ -5872,12 +8864,28 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.pilots.pilot_lines.aggressive.deference.1": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.aggressive.deference.1.mp3",
+    "hash": "22175d0131de269d3cb4378f4bdafbc32845e0cd65533695858baf109781dfba",
+    "text": "Wir wissen beide, wie das endet. Ich bin weg.",
+    "duration": 2.82125,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.pilots.pilot_lines.aggressive.deference.2": {
     "file": "assets/audio/voice/de/pirate-veteran-a/pilots.pilot_lines.aggressive.deference.2.mp3",
     "hash": "0fe54c9a58f670b837e8075ad37aec10f91d86b57d40bec5443e4311929b35eb",
     "text": "Ich erinnere mich an dich. Für uns beide ist es besser, wenn ich gehe.",
     "duration": 3.84,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.pilots.pilot_lines.aggressive.gloat.0": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.aggressive.gloat.0.mp3",
+    "hash": "dadbcc077a8bab6074d24f06e5bf0ba2eec681bcbf38809134f3b20b0959784f",
+    "text": "Ich rieche deine Panik bis hierher.",
+    "duration": 2.403292,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.pilots.pilot_lines.aggressive.gloat.1": {
@@ -5888,12 +8896,28 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.pilots.pilot_lines.aggressive.gloat.2": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.aggressive.gloat.2.mp3",
+    "hash": "59cfd802474cc4bf2c20acd1a72855581fa6562595bf6ecaa0cf106179956a3f",
+    "text": "Dein Schiff bezahlt mein nächstes Upgrade.",
+    "duration": 2.586125,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.pilots.pilot_lines.aggressive.plead.0": {
     "file": "assets/audio/voice/de/pirate-veteran-a/pilots.pilot_lines.aggressive.plead.0.mp3",
     "hash": "19694877a478381e2d4bd68d7804c04fd0ba3b848361887c9e77ae2b03932fce",
     "text": "Ich kämpfe nicht mehr – drück nicht ab.",
     "duration": 2.638375,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.pilots.pilot_lines.aggressive.plead.1": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.aggressive.plead.1.mp3",
+    "hash": "5c826bba11131ee7507b43a1964037e860362f4d1be5b57490a847e8f6ecfe9f",
+    "text": "Ich kämpfe nicht mehr. Ich bitte nur um Gnade.",
+    "duration": 3.291458,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.pilots.pilot_lines.aggressive.plead.2": {
@@ -5904,12 +8928,28 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.pilots.pilot_lines.aggressive.pressed.0": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.aggressive.pressed.0.mp3",
+    "hash": "c3ff1a7747987fe8af9baa543d6029ffd54ef531448df14047b38442cc858ccd",
+    "text": "Wenn du diesen Abschuss willst, musst du erst an mir vorbei.",
+    "duration": 3.578792,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.pilots.pilot_lines.aggressive.pressed.1": {
     "file": "assets/audio/voice/de/pirate-veteran-a/pilots.pilot_lines.aggressive.pressed.1.mp3",
     "hash": "e71bf8e7adf67cfcb7f52981618dd3dc4b405e0d2b89fc04363850283efb9c88",
     "text": "Ich habe bessere Schiffe in schlimmeren Kämpfen verloren.",
     "duration": 3.160833,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.pilots.pilot_lines.aggressive.pressed.2": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.aggressive.pressed.2.mp3",
+    "hash": "1b9af828acde5dc50afef12bde93e1aca5fcd93a713adedefe1de2777f63ef1f",
+    "text": "Dräng nur weiter. Dann siehst du, was passiert.",
+    "duration": 2.638375,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.pilots.pilot_lines.aggressive.pressed.3": {
@@ -5920,12 +8960,28 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.pilots.pilot_lines.aggressive.proximity.0": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.aggressive.proximity.0.mp3",
+    "hash": "8fa3b9c9bdd3978641f100a3f236f573eae7aed2910e0a675610af98583c74fe",
+    "text": "Du bist in meinem Revier.",
+    "duration": 1.697958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.pilots.pilot_lines.aggressive.proximity.1": {
     "file": "assets/audio/voice/de/pirate-veteran-a/pilots.pilot_lines.aggressive.proximity.1.mp3",
     "hash": "b841ee126d42e759ccde5310f8ddf811e8f16bcc5e21f199412aaad9ca5a0cb5",
     "text": "Nah genug. Ich hab meine Ziele gern in Reichweite.",
     "duration": 3.422042,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.pilots.pilot_lines.aggressive.proximity.2": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.aggressive.proximity.2.mp3",
+    "hash": "76141d9c8ccc9ccc37e58967f80dd486ab57d26e508644650b65efa86f31b9a7",
+    "text": "Das ist nah. Komm ruhig weiter.",
+    "duration": 2.220417,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.pilots.pilot_lines.aggressive.rank.0.rank-680ce38047bf": {
@@ -5944,6 +9000,22 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.pilots.pilot_lines.aggressive.rank.0.rank-8f40bcc4a549": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.aggressive.rank.0.rank-8f40bcc4a549.mp3",
+    "hash": "c9b28a010ba38a5a694e29e7b8669ed09c0de86cf3c4157e4a721331ebc1ee13",
+    "text": "Man nennt dich also Stellvertreter. Dann kommst du in meine Sammlung.",
+    "duration": 4.075125,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.pilots.pilot_lines.aggressive.rank.0.rank-eb5a254f8c26": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.aggressive.rank.0.rank-eb5a254f8c26.mp3",
+    "hash": "308b5c81c3b70e8ae031bb7b0bb88fdf4dc5d41007a14d5f276e473234aa5c61",
+    "text": "Man nennt dich also Kopfgeldmarschall. Dann kommst du in meine Sammlung.",
+    "duration": 4.179583,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.pilots.pilot_lines.aggressive.rank.1.rank-680ce38047bf": {
     "file": "assets/audio/voice/de/pirate-veteran-a/pilots.pilot_lines.aggressive.rank.1.rank-680ce38047bf.mp3",
     "hash": "2521834d62f9bace61ac878317374aec372b23c8898799fb40c0bde80de0ac2d",
@@ -5958,6 +9030,22 @@ export const voiceManifest = {
     "text": "Ein Ohne Lizenz – das Register zahlt für dich das Doppelte, tot oder lebendig.",
     "duration": 5.851458,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.pilots.pilot_lines.aggressive.rank.1.rank-8f40bcc4a549": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.aggressive.rank.1.rank-8f40bcc4a549.mp3",
+    "hash": "ab1dfd55fd3376f0744c898625549fc61da2d0ba6713fc0f30abd258e590c706",
+    "text": "Ein Stellvertreter – das Register zahlt für dich das Doppelte, tot oder lebendig.",
+    "duration": 5.617958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.pilots.pilot_lines.aggressive.rank.1.rank-eb5a254f8c26": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.aggressive.rank.1.rank-eb5a254f8c26.mp3",
+    "hash": "88bc1b7eddbd985624e10394fba1e1d2ae4660d945635bef474a1170ce42cb12",
+    "text": "Ein Kopfgeldmarschall – das Register zahlt für dich das Doppelte, tot oder lebendig.",
+    "duration": 5.668583,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.pilots.pilot_lines.aggressive.rank.2.rank-680ce38047bf": {
@@ -5976,12 +9064,36 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.pilots.pilot_lines.aggressive.rank.2.rank-8f40bcc4a549": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.aggressive.rank.2.rank-8f40bcc4a549.mp3",
+    "hash": "4dd31e4d928fe071095bee6fb44abaacb55cdddcd3944cd76c916c2ec23fcc9d",
+    "text": "Du glaubst, dein Stellvertreter-Titel macht mir Angst? Sieh zu.",
+    "duration": 3.89225,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.pilots.pilot_lines.aggressive.rank.2.rank-eb5a254f8c26": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.aggressive.rank.2.rank-eb5a254f8c26.mp3",
+    "hash": "a9679009fdbe71fcbd40b497bac3cdaa37cf2c3bdc936b6ad70eecd42e4bbfdc",
+    "text": "Du glaubst, dein Kopfgeldmarschall-Titel macht mir Angst? Sieh zu.",
+    "duration": 4.127375,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.pilots.pilot_lines.aggressive.surrender.down.0": {
     "file": "assets/audio/voice/de/pirate-veteran-a/pilots.pilot_lines.aggressive.surrender.down.0.mp3",
     "hash": "e6a1a89196ba8e32dd925f4343e6ee296f105f5be688966f71efd615d566b546",
     "text": "Gut, ich schalte die Systeme ab. Lass mich am Leben.",
     "duration": 3.474292,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.pilots.pilot_lines.aggressive.surrender.down.1": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.aggressive.surrender.down.1.mp3",
+    "hash": "28fc98172abd1856ad82f8f8b4153a67c358c1c52b4184efe8993ee397ee10a0",
+    "text": "Ich schalte alles ab – verschon mich einfach!",
+    "duration": 2.769,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.pilots.pilot_lines.aggressive.surrender.downeject.0": {
@@ -5992,12 +9104,28 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.pilots.pilot_lines.aggressive.surrender.downeject.1": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.aggressive.surrender.downeject.1.mp3",
+    "hash": "0262904b8c4eeae0db7f8b172d03115986cdcf3468d0e94ce60c4011612f37cf",
+    "text": "Nimm die Fracht – ich schalte alles ab, also lass mich in Ruhe!",
+    "duration": 3.84,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.pilots.pilot_lines.aggressive.surrender.downpay.0": {
     "file": "assets/audio/voice/de/pirate-veteran-a/pilots.pilot_lines.aggressive.surrender.downpay.0.mp3",
     "hash": "5b71e0f4669e938198a113ff6afde3b6d55e9b49030a510b750a474e1d4d1da5",
     "text": "Nimm meine Credits. Ich habe abgeschaltet – jetzt verschwinde.",
     "duration": 3.709417,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.pilots.pilot_lines.aggressive.surrender.downpay.1": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.aggressive.surrender.downpay.1.mp3",
+    "hash": "0032dc30b4926da7be4438176f40f355cc1a1e1188036110e48be55272fa9204",
+    "text": "Hier ist mein Tribut – ich fahre runter. Bring mich nicht um!",
+    "duration": 3.761625,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.pilots.pilot_lines.aggressive.surrender.eject.0": {
@@ -6008,12 +9136,28 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.pilots.pilot_lines.aggressive.surrender.eject.1": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.aggressive.surrender.eject.1.mp3",
+    "hash": "b19b9a21335727c1c027d333ff6dd384a2e0857d6ca357987bc756957ca15d89",
+    "text": "Die Fracht gehört dir, ich werfe sie ab – übertreib es nicht!",
+    "duration": 3.761625,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.pilots.pilot_lines.aggressive.surrender.flee.0": {
     "file": "assets/audio/voice/de/pirate-veteran-a/pilots.pilot_lines.aggressive.surrender.flee.0.mp3",
     "hash": "5611837287bc11452db898ec6691a1172ab82638a825d78d5f45f469addb1c44",
     "text": "Ich hau ab – verschwende keinen Treibstoff und verfolg mich nicht!",
     "duration": 3.9445,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.pilots.pilot_lines.aggressive.surrender.flee.1": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.aggressive.surrender.flee.1.mp3",
+    "hash": "86222896b25387bfd38450c1c1ef0d4d31b5e8e9186424ab2b8338102a1c222a",
+    "text": "Du gewinnst diese Runde. Ich bin weg!",
+    "duration": 2.272667,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.pilots.pilot_lines.aggressive.surrender.pay.0": {
@@ -6024,12 +9168,28 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.pilots.pilot_lines.aggressive.surrender.pay.1": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.aggressive.surrender.pay.1.mp3",
+    "hash": "7d32a0fefe307a83770f0540631d3de3215a6ae5a7100ad62bd655b185180683",
+    "text": "Hier ist meine Zahlung. Und jetzt bin ich weg!",
+    "duration": 2.769,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.pilots.pilot_lines.aggressive.threat.0": {
     "file": "assets/audio/voice/de/pirate-veteran-a/pilots.pilot_lines.aggressive.threat.0.mp3",
     "hash": "98767822ace9f198bc1f10a799179552bf56bd71fc909b10904dd04b99b594ba",
     "text": "Du gehörst mir – und alles, was dir gehört.",
     "duration": 3.422042,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.pilots.pilot_lines.aggressive.threat.1": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.aggressive.threat.1.mp3",
+    "hash": "cbbca592f1e807e5f3fb58c9be96ca5b592b64490af19888a3219eaaec9bd676",
+    "text": "Kein Pardon. Keine Gnade.",
+    "duration": 2.220417,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.pilots.pilot_lines.aggressive.threat.2": {
@@ -6040,12 +9200,28 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.pilots.pilot_lines.aggressive.threat.3": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.aggressive.threat.3.mp3",
+    "hash": "ffb8ea4f0ada2aaa07e2ce9dca25e55c7fb1c5e04840a6f137cda571f69e31bd",
+    "text": "Brenn für mich.",
+    "duration": 1.201958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.pilots.pilot_lines.aggressive.threat.4": {
     "file": "assets/audio/voice/de/pirate-veteran-a/pilots.pilot_lines.aggressive.threat.4.mp3",
     "hash": "17f34afe3730188af6454d9a3f562297f396e97b0957e612acfb727018411f69",
     "text": "Bessere Piloten hab ich schon von meiner Hülle gekratzt.",
     "duration": 2.925708,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.pilots.pilot_lines.aggressive.threat.5": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.aggressive.threat.5.mp3",
+    "hash": "0902958d9e4cc7a40c01effd9740eaff45103744247146eeaea77a374d64ccf2",
+    "text": "Genieß die Zeit, die dir noch bleibt.",
+    "duration": 2.037542,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.pilots.pilot_lines.aggressive.wary.0": {
@@ -6056,12 +9232,28 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.pilots.pilot_lines.aggressive.wary.1": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.aggressive.wary.1.mp3",
+    "hash": "83927d7dcf9b0b74e8f8599c3a5192f018aa1a7ff695337511c9d4f0b1baaa32",
+    "text": "Du glaubst, ich lasse dich noch mal so nah ran?",
+    "duration": 2.533875,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.pilots.pilot_lines.aggressive.wary.2": {
     "file": "assets/audio/voice/de/pirate-veteran-a/pilots.pilot_lines.aggressive.wary.2.mp3",
     "hash": "e0881e28dcf4cda2d6dbe89986fbc7f47d7db2301020abfb33cdfc5303db6e76",
     "text": "Ich hab von dir gelernt. Jetzt sieh zu, wie du klarkommst.",
     "duration": 3.343667,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.pilots.pilot_lines.flamboyant.cargo.0": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.flamboyant.cargo.0.mp3",
+    "hash": "cf15c3527243cdf131dbf75e4a50c3140d690d15a4c1948d6b2006634c55ebfc",
+    "text": "Ein Ziel mit vollem Frachtraum – entzückend.",
+    "duration": 3.343667,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.pilots.pilot_lines.flamboyant.cargo.1": {
@@ -6072,12 +9264,28 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.pilots.pilot_lines.flamboyant.cargo.2": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.flamboyant.cargo.2.mp3",
+    "hash": "385cc97a9bc0da88a273fdc8b40f755472756069dae541f0db24e0070f133269",
+    "text": "Du schleppst, ich nehme. So ist die natürliche Ordnung.",
+    "duration": 3.474292,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.pilots.pilot_lines.flamboyant.case.0": {
     "file": "assets/audio/voice/de/pirate-veteran-a/pilots.pilot_lines.flamboyant.case.0.mp3",
     "hash": "f20c2d40db8db6e7f3841467a297776365521783e6927f91cfea805efe6cd2aa",
     "text": "Der halbe Sektor jagt dieser Kiste hinterher. Herrlich.",
     "duration": 3.78775,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.pilots.pilot_lines.flamboyant.case.1": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.flamboyant.case.1.mp3",
+    "hash": "409b6b9478a80abf29c5f751095024f5b90362fff34a007c1c47fecdc7180f07",
+    "text": "Der Diplomatenkoffer – eine Trophäe, die die Mühe wert ist.",
+    "duration": 4.075125,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.pilots.pilot_lines.flamboyant.case.2": {
@@ -6088,12 +9296,28 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.pilots.pilot_lines.flamboyant.contact.0": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.flamboyant.contact.0.mp3",
+    "hash": "be6c4f9b223e2e6579abf6930b82616bf735c321832f1cc8fff33d2408a8321f",
+    "text": "Oh, ein neuer Spielgefährte. Wie schön.",
+    "duration": 2.925708,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.pilots.pilot_lines.flamboyant.contact.1": {
     "file": "assets/audio/voice/de/pirate-veteran-a/pilots.pilot_lines.flamboyant.contact.1.mp3",
     "hash": "442285e1e716c2163be22d1a71931c283e8aab8ff52ecc85669249594b3ab4a9",
     "text": "Weißt du überhaupt, wem du gegenüberstehst?",
     "duration": 2.50775,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.pilots.pilot_lines.flamboyant.contact.2": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.flamboyant.contact.2.mp3",
+    "hash": "6dc706d24ee03929322194eb50c811d6c610a9a97b558d27f487ac20e5b5e1e0",
+    "text": "En garde, Schätzchen.",
+    "duration": 1.567375,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.pilots.pilot_lines.flamboyant.contact.3": {
@@ -6104,12 +9328,28 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.pilots.pilot_lines.flamboyant.deference.0": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.flamboyant.deference.0.mp3",
+    "hash": "aaf433458093e30ebf5d3024358fe24435aa7b3e325ca8dfc3905efbabd644d8",
+    "text": "Liebling, ich schulde dir noch was. Am besten kassierst du es nicht ein.",
+    "duration": 3.89225,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.pilots.pilot_lines.flamboyant.deference.1": {
     "file": "assets/audio/voice/de/pirate-veteran-a/pilots.pilot_lines.flamboyant.deference.1.mp3",
     "hash": "8fc5654fee3989c2df6352900c29de5fc05efbb92161fa30507a6c4d606c9851",
     "text": "Du hast unseren letzten Tanz gewonnen. Diesmal setze ich aus.",
     "duration": 4.075125,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.pilots.pilot_lines.flamboyant.deference.2": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.flamboyant.deference.2.mp3",
+    "hash": "3ad3ccbde76bcdde7625748da3788d8c6b195b9846521e8f0812c326eab5f7dc",
+    "text": "Der berühmte Sieger kehrt zurück. Ich ziehe mich mit Anstand zurück.",
+    "duration": 4.310208,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.pilots.pilot_lines.flamboyant.gloat.0": {
@@ -6120,12 +9360,36 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.pilots.pilot_lines.flamboyant.gloat.1": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.flamboyant.gloat.1.mp3",
+    "hash": "1b110ac2dcaae701bbabcaaf4c25c1116ca11ac1c3e1cec0b7745a0e247706a9",
+    "text": "Ich könnte das den ganzen Tag machen. Du nicht.",
+    "duration": 3.291458,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.pilots.pilot_lines.flamboyant.gloat.2": {
     "file": "assets/audio/voice/de/pirate-veteran-a/pilots.pilot_lines.flamboyant.gloat.2.mp3",
     "hash": "c29f2b2a9b3d6f9318d9e1ac97b85bc32ef397f4bbb4e56741497bcc549a15e2",
     "text": "Das war dein Bestes? Wie niedlich.",
     "duration": 2.951833,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.pilots.pilot_lines.flamboyant.gloat.3": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.flamboyant.gloat.3.mp3",
+    "hash": "7a5b970395bc3435f1900132bd69f5b839c4e9dea3c008cdacc2f6fa327af6e0",
+    "text": "Gleich vorbei. Keine Sorge.",
+    "duration": 1.854708,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.pilots.pilot_lines.flamboyant.plead.0": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.flamboyant.plead.0.mp3",
+    "hash": "b3cce1bd74dd1b48ba9ad87bb43f9b5fcab2c209d225950d6df56ce06fe78660",
+    "text": "Du schießt doch nicht auf jemanden, der sich ergeben hat … oder?",
+    "duration": 3.474292,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.pilots.pilot_lines.flamboyant.plead.1": {
@@ -6136,12 +9400,28 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.pilots.pilot_lines.flamboyant.plead.2": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.flamboyant.plead.2.mp3",
+    "hash": "2744f71970fed54fcf0629615843f5db7c4ac1278068173eb96112ddfa0b902f",
+    "text": "Du wirst mir doch keine Zugabe verwehren, oder?",
+    "duration": 2.50775,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.pilots.pilot_lines.flamboyant.pressed.0": {
     "file": "assets/audio/voice/de/pirate-veteran-a/pilots.pilot_lines.flamboyant.pressed.0.mp3",
     "hash": "3315ee351162aca5707dd391016931501d19abf2c986ca044c910abfe6af01a7",
     "text": "Du hattest Glück. Sehr viel Glück.",
     "duration": 2.742875,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.pilots.pilot_lines.flamboyant.pressed.1": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.flamboyant.pressed.1.mp3",
+    "hash": "e0c7c02b5014fa70fd5f23a2cd16e73ea1ee6fcffa66dc39191ae6833152ee11",
+    "text": "Ich habe schon Schlimmeres überstanden als dich, Liebling.",
+    "duration": 3.004083,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.pilots.pilot_lines.flamboyant.pressed.2": {
@@ -6160,12 +9440,36 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.pilots.pilot_lines.flamboyant.proximity.1": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.flamboyant.proximity.1.mp3",
+    "hash": "f6c5fad72760de14ce1ffe64f76883efd1cdb42686c96943452342b188742921",
+    "text": "Komm näher – ich beiße nicht. Meistens.",
+    "duration": 3.004083,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.pilots.pilot_lines.flamboyant.proximity.2": {
     "file": "assets/audio/voice/de/pirate-veteran-a/pilots.pilot_lines.flamboyant.proximity.2.mp3",
     "hash": "f882ebb321f07b52b9ca3f4055c849bf2cf68dda523cd0e8918b8a8797bc4242",
     "text": "Das sollten wir öfter tun, du und ich.",
     "duration": 2.533875,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.pilots.pilot_lines.flamboyant.rank.0.rank-680ce38047bf": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.flamboyant.rank.0.rank-680ce38047bf.mp3",
+    "hash": "1a274b7fce7402a1c3b9d57eb2ffd6255a1627e03c8b822c5483c420c887b0a1",
+    "text": "Ein Jäger? Das wird eine wunderbare Ergänzung meiner Sammlung.",
+    "duration": 4.127375,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.pilots.pilot_lines.flamboyant.rank.0.rank-7a8a08d973f7": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.flamboyant.rank.0.rank-7a8a08d973f7.mp3",
+    "hash": "6bd29a8fbbbf55da7c140939426154d9ab02edd32080437ce934cd4dbef6cecd",
+    "text": "Ein Ohne Lizenz? Das wird eine wunderbare Ergänzung meiner Sammlung.",
+    "duration": 4.623667,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.pilots.pilot_lines.flamboyant.rank.0.rank-8f40bcc4a549": {
@@ -6184,6 +9488,22 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.pilots.pilot_lines.flamboyant.rank.1.rank-680ce38047bf": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.flamboyant.rank.1.rank-680ce38047bf.mp3",
+    "hash": "b09470e6a1a8200b9b2ac801544b6ebc2577cbfe18a66bb30469a0095e29438a",
+    "text": "Der berühmte Jäger. Dein Ruf eilt dir voraus. Gut, dass ich schon auf dich warte.",
+    "duration": 5.041958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.pilots.pilot_lines.flamboyant.rank.1.rank-7a8a08d973f7": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.flamboyant.rank.1.rank-7a8a08d973f7.mp3",
+    "hash": "09be581e291662f71e5911c07a56802182cd9416c7a2d7cc2e1632b238a63106",
+    "text": "Der berühmte Ohne Lizenz. Dein Ruf eilt dir voraus. Gut, dass ich schon auf dich warte.",
+    "duration": 5.694708,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.pilots.pilot_lines.flamboyant.rank.1.rank-8f40bcc4a549": {
     "file": "assets/audio/voice/de/pirate-veteran-a/pilots.pilot_lines.flamboyant.rank.1.rank-8f40bcc4a549.mp3",
     "hash": "04953649d7d36e130dd92df2edf931e983dd66156555065e7a94efad6958d45e",
@@ -6198,6 +9518,22 @@ export const voiceManifest = {
     "text": "Der berühmte Kopfgeldmarschall. Dein Ruf eilt dir voraus. Gut, dass ich schon auf dich warte.",
     "duration": 5.929958,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.pilots.pilot_lines.flamboyant.rank.2.rank-680ce38047bf": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.flamboyant.rank.2.rank-680ce38047bf.mp3",
+    "hash": "76fec4e49066a1b3f494687640c055a25e8ff4c12590cdafaabe9a913fecc91f",
+    "text": "Man sagt, ein Jäger fliegt elegant. Finden wir es heraus.",
+    "duration": 4.022875,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.pilots.pilot_lines.flamboyant.rank.2.rank-7a8a08d973f7": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.flamboyant.rank.2.rank-7a8a08d973f7.mp3",
+    "hash": "99406094e0235318a6a84ffc6245f4a847adfb0633700311efa122165f249da2",
+    "text": "Man sagt, ein Ohne Lizenz fliegt elegant. Finden wir es heraus.",
+    "duration": 4.623667,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.pilots.pilot_lines.flamboyant.rank.2.rank-8f40bcc4a549": {
@@ -6216,12 +9552,28 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.pilots.pilot_lines.flamboyant.surrender.down.0": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.flamboyant.surrender.down.0.mp3",
+    "hash": "e174927256083c30413de2837283af9ddb1d60d4861384a85997591a401c8414",
+    "text": "Ich fahre runter – lass mich noch einen Tag glänzen!",
+    "duration": 3.108583,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.pilots.pilot_lines.flamboyant.surrender.down.1": {
     "file": "assets/audio/voice/de/pirate-veteran-a/pilots.pilot_lines.flamboyant.surrender.down.1.mp3",
     "hash": "9874f5b9a4011e2e2b1e92a42cc815a56b213f4f2f5f33fe92d5d7911bef1d95",
     "text": "Dunkel und leise, Liebling – verschon den Lack und mich!",
     "duration": 3.578792,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.pilots.pilot_lines.flamboyant.surrender.downeject.0": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.flamboyant.surrender.downeject.0.mp3",
+    "hash": "1b0c77060419b50f6ab96008d528fa9b840f34f32c2a3ed60bebb83702dc3a9e",
+    "text": "Alles gehört dir – Fracht, Ruhm, mein Leben, wenn du so freundlich bist!",
+    "duration": 5.093875,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.pilots.pilot_lines.flamboyant.surrender.downeject.1": {
@@ -6232,12 +9584,28 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.pilots.pilot_lines.flamboyant.surrender.downpay.0": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.flamboyant.surrender.downpay.0.mp3",
+    "hash": "161a3775e66cee76176bbdb8e8e050e3f641e80428829111550fd6ef6e9b3adc",
+    "text": "Meine Credits gehören dir und ich habe abgeschaltet – das sollte doch reichen!",
+    "duration": 4.493083,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.pilots.pilot_lines.flamboyant.surrender.downpay.1": {
     "file": "assets/audio/voice/de/pirate-veteran-a/pilots.pilot_lines.flamboyant.surrender.downpay.1.mp3",
     "hash": "4bf9f9505a71207d50485378ad58fa113a67b2671e75ad97062c30d9b250f714",
     "text": "Hier ist mein Tribut – ich fahre runter. Verschon deinen ergebensten Bewunderer!",
     "duration": 5.511833,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.pilots.pilot_lines.flamboyant.surrender.eject.0": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.flamboyant.surrender.eject.0.mp3",
+    "hash": "2a5f759f93c33a12af9d5cb13636a1ff2e2e0d43bda4e9a9cd1b28e4e76db408",
+    "text": "Ich werfe dir die Fracht hin – ein Abschiedsgeschenk. Verschon mich doch!",
+    "duration": 4.493083,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.pilots.pilot_lines.flamboyant.surrender.eject.1": {
@@ -6248,12 +9616,28 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.pilots.pilot_lines.flamboyant.surrender.flee.0": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.flamboyant.surrender.flee.0.mp3",
+    "hash": "7dfc9c29b936e7d50e65d4e4364d0c244ce839cdd6239894e7ba12e56fd527dd",
+    "text": "Au revoir, Liebling – ich fliehe mit intakter Würde!",
+    "duration": 3.369792,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.pilots.pilot_lines.flamboyant.surrender.flee.1": {
     "file": "assets/audio/voice/de/pirate-veteran-a/pilots.pilot_lines.flamboyant.surrender.flee.1.mp3",
     "hash": "ce9e8487e9d0adf94ee3577b9092d9fa55bbf906b243433b24bd57b91a8eef74",
     "text": "Diese Runde gehört dir – ich verschwinde, folg mir nicht!",
     "duration": 3.422042,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.pilots.pilot_lines.flamboyant.surrender.pay.0": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.flamboyant.surrender.pay.0.mp3",
+    "hash": "a0201af60e777fb53f42fb86cb4094d2b0361e53b629185bba2d40d45a785c80",
+    "text": "Meine Credits gehören dir – ein kleines Lösegeld für meinen Charme!",
+    "duration": 4.362458,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.pilots.pilot_lines.flamboyant.surrender.pay.1": {
@@ -6264,12 +9648,28 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.pilots.pilot_lines.flamboyant.taunt.0": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.flamboyant.taunt.0.mp3",
+    "hash": "167227c056f6ddc98e2147afa18f72317719866ced1dbc8b57d687a5e766fdfc",
+    "text": "Stillhalten – ich möchte dich betrachten.",
+    "duration": 2.586125,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.pilots.pilot_lines.flamboyant.taunt.1": {
     "file": "assets/audio/voice/de/pirate-veteran-a/pilots.pilot_lines.flamboyant.taunt.1.mp3",
     "hash": "637880e636931abc827dd6afb96f9d83393640de9d5b86d92f4ae3b88ca903ed",
     "text": "Du fliegst fast so elegant, wie du stirbst.",
     "duration": 2.742875,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.pilots.pilot_lines.flamboyant.taunt.2": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.flamboyant.taunt.2.mp3",
+    "hash": "55cd51510b038aa34c6d2706b3c8b23979c1dabdbe25b24ea4f55d53a1ab8403",
+    "text": "Gesehen? Natürlich nicht.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.pilots.pilot_lines.flamboyant.taunt.3": {
@@ -6280,12 +9680,36 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.pilots.pilot_lines.flamboyant.taunt.4": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.flamboyant.taunt.4.mp3",
+    "hash": "47f3e0925670d77a78657fd11da39ba07d97cd16c960a9275b721773d304b366",
+    "text": "Versuch mitzuhalten, Liebling.",
+    "duration": 1.750208,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.pilots.pilot_lines.flamboyant.taunt.5": {
     "file": "assets/audio/voice/de/pirate-veteran-a/pilots.pilot_lines.flamboyant.taunt.5.mp3",
     "hash": "e6f33522b5c0a2a5f6cbf582320beb11f7743099ce7f7188e0b2afc3eeb42d3e",
     "text": "Ich liebe Ziele, die noch warm sind.",
     "duration": 2.50775,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.pilots.pilot_lines.flamboyant.taunt.6": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.flamboyant.taunt.6.mp3",
+    "hash": "35e70c0597d017b460b1177f5544ae8796897ebf6c58e21438738e25770cbc68",
+    "text": "Sieh genau hin – das gibt’s nur einmal.",
+    "duration": 2.742875,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.pilots.pilot_lines.flamboyant.wary.0": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.flamboyant.wary.0.mp3",
+    "hash": "e00783be0335732835d8c452d338af252ca5c7b5e3917cdf8d188c2ceaeed4ea",
+    "text": "Du glaubst, ich schenke dir noch eine zweite Chance? Wohl kaum.",
+    "duration": 3.657167,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.pilots.pilot_lines.flamboyant.wary.1": {
@@ -6304,12 +9728,28 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.pilots.pilot_lines.steady.deference.1": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.steady.deference.1.mp3",
+    "hash": "4358a5bebba13c8e205c1bcf95bba5b11d06cea665e8fa44c51cb869ed6210b6",
+    "text": "Ich weiß noch, was du getan hast. Ich werde nicht auf dich schießen.",
+    "duration": 3.526542,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.pilots.pilot_lines.steady.deference.2": {
     "file": "assets/audio/voice/de/pirate-veteran-a/pilots.pilot_lines.steady.deference.2.mp3",
     "hash": "4ccdda9ecc6925d449d853a72784d7f8a15b0632335339e2f29db1c8d1cd588a",
     "text": "Das hatten wir schon mal. Diesmal nehme ich den langen Weg.",
     "duration": 3.343667,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.pilots.pilot_lines.steady.wary.0": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.steady.wary.0.mp3",
+    "hash": "a8d1d6e6aed9b2682bd0341475aacbfe5ad841481138fe2fe0ab6637ebf4a51d",
+    "text": "Du hast mich einmal erwischt. Das passiert mir nicht noch mal.",
+    "duration": 3.343667,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.pilots.pilot_lines.steady.wary.1": {
@@ -6320,12 +9760,28 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.pilots.pilot_lines.timid.cargo.0": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.timid.cargo.0.mp3",
+    "hash": "0b678a7127c5a8470d765a3c3fc497f8095da7a4444a26c881ba3b453027a3c8",
+    "text": "Behalte deine Fracht – lass mich einfach gehen!",
+    "duration": 2.82125,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.pilots.pilot_lines.timid.cargo.1": {
     "file": "assets/audio/voice/de/pirate-veteran-a/pilots.pilot_lines.timid.cargo.1.mp3",
     "hash": "2553c21ff1c9b34ea1c396a6109afe6aa36127a92aa35bccfde2e2e67183142f",
     "text": "Deine Fracht ist sicher vor mir – ich schwöre es!",
     "duration": 3.239208,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.pilots.pilot_lines.timid.cargo.2": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.timid.cargo.2.mp3",
+    "hash": "92f007ca30cc604dd74d9875f3bd4760fd14ea1c9234a7f664ad58d9b2c589a6",
+    "text": "Ich rühre deine Fracht nicht an – nicht schießen!",
+    "duration": 2.82125,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.pilots.pilot_lines.timid.case.0": {
@@ -6336,12 +9792,28 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.pilots.pilot_lines.timid.case.1": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.timid.case.1.mp3",
+    "hash": "bb23ceac06402098e8480d39bc1d05f7125ba69b5318aae56284134fc6199b94",
+    "text": "Der Koffer ist mein Leben nicht wert!",
+    "duration": 2.324917,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.pilots.pilot_lines.timid.case.2": {
     "file": "assets/audio/voice/de/pirate-veteran-a/pilots.pilot_lines.timid.case.2.mp3",
     "hash": "479fd5cfc7a820037d1c7cf21025045fc14a64419eb528b43be91b768d98bc8d",
     "text": "Behalte deinen Koffer – lass mich einfach in Ruhe!",
     "duration": 3.004083,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.pilots.pilot_lines.timid.contact.0": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.timid.contact.0.mp3",
+    "hash": "534e55630954ab7c3223abd0fc8c0ac6d3df8cd45e1fdbf2dc621f261044e2b9",
+    "text": "Bitte – ich will keinen Ärger.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.pilots.pilot_lines.timid.contact.1": {
@@ -6352,12 +9824,28 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.pilots.pilot_lines.timid.contact.2": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.timid.contact.2.mp3",
+    "hash": "3b661b92f89b168cc2b2fa11b34f7b2639b1369e6d6f9c0f23a4165dd8df2314",
+    "text": "Ich bin nur auf der Durchreise – lass mich in Ruhe!",
+    "duration": 2.8735,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.pilots.pilot_lines.timid.contact.3": {
     "file": "assets/audio/voice/de/pirate-veteran-a/pilots.pilot_lines.timid.contact.3.mp3",
     "hash": "447b24308625f2e1788e3900c05f38385c4038cf250e6fa60f4369d688ccd1c7",
     "text": "Können wir nicht darüber reden?",
     "duration": 1.567375,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.pilots.pilot_lines.timid.deference.0": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.timid.deference.0.mp3",
+    "hash": "de250bcb5d337736505951bea5d198b28d71397d3b40fb36d1d57ed64ee82bbc",
+    "text": "Du hast mich einmal gehen lassen. Ich lege es nicht noch mal darauf an.",
+    "duration": 3.9445,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.pilots.pilot_lines.timid.deference.1": {
@@ -6368,12 +9856,28 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.pilots.pilot_lines.timid.deference.2": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.timid.deference.2.mp3",
+    "hash": "7f7a06a27bda56b7d77cfef8efe4d4988ae054f4e7c3c9b75168758d957e951b",
+    "text": "Du hast mich verschont. Ich verschwinde jetzt ganz leise.",
+    "duration": 3.89225,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.pilots.pilot_lines.timid.distress.0": {
     "file": "assets/audio/voice/de/pirate-veteran-a/pilots.pilot_lines.timid.distress.0.mp3",
     "hash": "c309799be8bfa00c5f75569926ec1f4c70e8e87273f2b09333a28d4fe8a68f94",
     "text": "Mayday – ich bin getroffen! Ich bin getroffen!",
     "duration": 3.474292,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.pilots.pilot_lines.timid.distress.1": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.timid.distress.1.mp3",
+    "hash": "53de2f4b190520edc8ca3ae8cf366deea63ae1d29bac9dcf7aa68def119a5c63",
+    "text": "Ich werde von allen Seiten beschossen! Kann mir jemand helfen?",
+    "duration": 3.604917,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.pilots.pilot_lines.timid.distress.2": {
@@ -6384,12 +9888,28 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.pilots.pilot_lines.timid.distress.3": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.timid.distress.3.mp3",
+    "hash": "0cfdb7c43427b93ad542e009a9aa2fb657dacd21bc906ae6321f36291de6ca2f",
+    "text": "Deckungsfeuer! Ich hau ab!",
+    "duration": 2.089958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.pilots.pilot_lines.timid.distress.4": {
     "file": "assets/audio/voice/de/pirate-veteran-a/pilots.pilot_lines.timid.distress.4.mp3",
     "hash": "fbed545c7486e89dfe086f97584f1c7b9f5db2b01bba78cd2bcb91795a884477",
     "text": "Dafür lohnt sich der Schrott nicht – ich breche ab!",
     "duration": 2.8735,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.pilots.pilot_lines.timid.distress.5": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.timid.distress.5.mp3",
+    "hash": "73c5b3dfae0ff13313f3ae5a09de7646ccc99db50e24c918f6f7a12775523b60",
+    "text": "Ich werde sie nicht los – bitte, irgendwer!",
+    "duration": 3.108583,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.pilots.pilot_lines.timid.plead.0": {
@@ -6400,12 +9920,28 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.pilots.pilot_lines.timid.plead.1": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.timid.plead.1.mp3",
+    "hash": "bdfb78f5063de17a275cfb774986d1b4abacb0eac8516d1a4cc4bc7738dc3b82",
+    "text": "Ich kämpfe nicht mehr, ich schwöre – lass mich gehen!",
+    "duration": 3.474292,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.pilots.pilot_lines.timid.plead.2": {
     "file": "assets/audio/voice/de/pirate-veteran-a/pilots.pilot_lines.timid.plead.2.mp3",
     "hash": "67bc40892d9478d7297ff586c469cf817cf0439bad39e93bb187337de1abf22d",
     "text": "Der Kampf ist vorbei – bitte lass mich leben!",
     "duration": 3.004083,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.pilots.pilot_lines.timid.pressed.0": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.timid.pressed.0.mp3",
+    "hash": "8f010cde5d892fd0ccbb2f86a5d31da11dec8ad56398997fb015148c9f81ca50",
+    "text": "Ich flehe dich an – brich ab!",
+    "duration": 2.403292,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.pilots.pilot_lines.timid.pressed.1": {
@@ -6416,6 +9952,14 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.pilots.pilot_lines.timid.pressed.2": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.timid.pressed.2.mp3",
+    "hash": "6b686de54310dc4ff9efa9c08f96239fee299c574d84c567b9972b4e3b6f9df4",
+    "text": "Bitte – ich will hier nur lebend raus!",
+    "duration": 2.638375,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.pilots.pilot_lines.timid.proximity.0": {
     "file": "assets/audio/voice/de/pirate-veteran-a/pilots.pilot_lines.timid.proximity.0.mp3",
     "hash": "1b9f76f64bf78285ecd5f1b9f4a4690134df2dea6785b96026da575268c2ba49",
@@ -6424,12 +9968,36 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.pilots.pilot_lines.timid.proximity.1": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.timid.proximity.1.mp3",
+    "hash": "daab0b3575a4fc665896965185c0724b1dd940e0c395657b5d4e96074a94da71",
+    "text": "Du kommst zu nah. Bitte halte Abstand.",
+    "duration": 2.638375,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.pilots.pilot_lines.timid.proximity.2": {
     "file": "assets/audio/voice/de/pirate-veteran-a/pilots.pilot_lines.timid.proximity.2.mp3",
     "hash": "591059af2e3cd7bba3ed66de8d159836cf768b83b4874ed5d6a3325407d201f5",
     "text": "Was willst du? Flieg einfach weiter, ja?",
     "duration": 2.638375,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.pilots.pilot_lines.timid.rank.0.rank-680ce38047bf": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.timid.rank.0.rank-680ce38047bf.mp3",
+    "hash": "e560e181c748363782f73ede3c0fa18d5aa21941ad2e6a4c06834fa7917d617f",
+    "text": "Ich hab gehört, du bist ein Jäger. Bitte – ich will keinen Ärger!",
+    "duration": 3.89225,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.pilots.pilot_lines.timid.rank.0.rank-7a8a08d973f7": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.timid.rank.0.rank-7a8a08d973f7.mp3",
+    "hash": "2229ad572eb268103cf29161360cf38d40a1700242f1e53a4f87fca52e7acfc3",
+    "text": "Ich hab gehört, du bist ein Ohne Lizenz. Bitte – ich will keinen Ärger!",
+    "duration": 4.362458,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.pilots.pilot_lines.timid.rank.0.rank-8f40bcc4a549": {
@@ -6448,6 +10016,22 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.pilots.pilot_lines.timid.rank.1.rank-680ce38047bf": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.timid.rank.1.rank-680ce38047bf.mp3",
+    "hash": "954bdf2d22ca1f73d5af16f53679a36ed2ef13231caec3b877c181e40a5a3fd4",
+    "text": "Ein Jäger macht Jagd auf mich? Ich bin es nicht wert!",
+    "duration": 3.84,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.pilots.pilot_lines.timid.rank.1.rank-7a8a08d973f7": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.timid.rank.1.rank-7a8a08d973f7.mp3",
+    "hash": "c649272d9daaae58bc862ebd74db4d364cab1f8f2d9014c17fd742684716d01b",
+    "text": "Ein Ohne Lizenz macht Jagd auf mich? Ich bin es nicht wert!",
+    "duration": 4.179583,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.pilots.pilot_lines.timid.rank.1.rank-8f40bcc4a549": {
     "file": "assets/audio/voice/de/pirate-veteran-a/pilots.pilot_lines.timid.rank.1.rank-8f40bcc4a549.mp3",
     "hash": "464895c1f715899df1cf4c5ad8c73a1a53b25ca174faffba2bc6065ed4402728",
@@ -6462,6 +10046,22 @@ export const voiceManifest = {
     "text": "Ein Kopfgeldmarschall macht Jagd auf mich? Ich bin es nicht wert!",
     "duration": 4.310208,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.pilots.pilot_lines.timid.rank.2.rank-680ce38047bf": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.timid.rank.2.rank-680ce38047bf.mp3",
+    "hash": "9a384cdddf1ebae703274b5c47ec0307cfc316be47ad860641b8798f2fe2335d",
+    "text": "Du bist ein Jäger? Ich zahle dir alles – verschwinde einfach!",
+    "duration": 4.127375,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.pilots.pilot_lines.timid.rank.2.rank-7a8a08d973f7": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.timid.rank.2.rank-7a8a08d973f7.mp3",
+    "hash": "84f2c4ff8f3ee74068a742e5ec5a4b4de232534f9c26585dc3fac2414a054053",
+    "text": "Du bist ein Ohne Lizenz? Ich zahle dir alles – verschwinde einfach!",
+    "duration": 4.623667,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.pilots.pilot_lines.timid.rank.2.rank-8f40bcc4a549": {
@@ -6480,12 +10080,28 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.pilots.pilot_lines.timid.surrender.down.0": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.timid.surrender.down.0.mp3",
+    "hash": "1139fc2094eef1b43d3024262a1fcb001ec728ef71aaefa2200d2ff88157528a",
+    "text": "Ich fahre die Systeme herunter – bitte nicht schießen!",
+    "duration": 2.925708,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.pilots.pilot_lines.timid.surrender.down.1": {
     "file": "assets/audio/voice/de/pirate-veteran-a/pilots.pilot_lines.timid.surrender.down.1.mp3",
     "hash": "4217581f159c8c4bf0763bd762150dd81cad3e868009ae56ce0d2a67c28824ae",
     "text": "Ich ergebe mich, ich schalte alles ab – lass mich leben!",
     "duration": 3.9445,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.pilots.pilot_lines.timid.surrender.downeject.0": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.timid.surrender.downeject.0.mp3",
+    "hash": "a9bcf1634d15191482267da6d24806baaf14957c59044ac57d0bf7d6fbdf61d6",
+    "text": "Ich werfe Fracht ab und fahre die Systeme herunter – bitte!",
+    "duration": 3.709417,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.pilots.pilot_lines.timid.surrender.downeject.1": {
@@ -6496,12 +10112,28 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.pilots.pilot_lines.timid.surrender.downpay.0": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.timid.surrender.downpay.0.mp3",
+    "hash": "74e2f47ebb951a17738f655e732a09ee016f3874b37d93680e10bd6b061856c4",
+    "text": "Nimm meine Credits. Ich habe abgeschaltet – lass mich leben!",
+    "duration": 3.84,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.pilots.pilot_lines.timid.surrender.downpay.1": {
     "file": "assets/audio/voice/de/pirate-veteran-a/pilots.pilot_lines.timid.surrender.downpay.1.mp3",
     "hash": "1f6594528e06f721b9fdecac7f3c4d0257623b8e51b35a5aad49d72f039d69d1",
     "text": "Hier sind meine Credits. Ich schalte ab – bitte!",
     "duration": 3.004083,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.pilots.pilot_lines.timid.surrender.eject.0": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.timid.surrender.eject.0.mp3",
+    "hash": "00e9671b0bbea4812f915cf8c455cb60140722b6a8b960450ba3aa1122066448",
+    "text": "Ich werfe die Fracht ab – nimm sie und lass mich gehen!",
+    "duration": 3.186958,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.pilots.pilot_lines.timid.surrender.eject.1": {
@@ -6512,12 +10144,28 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.pilots.pilot_lines.timid.surrender.flee.0": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.timid.surrender.flee.0.mp3",
+    "hash": "46171562d02517a36614938a52b805d94bfbccf35b4de7f5cfc588095852f1e6",
+    "text": "Bitte, ich hau ab – folg mir nicht!",
+    "duration": 2.690625,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.pilots.pilot_lines.timid.surrender.flee.1": {
     "file": "assets/audio/voice/de/pirate-veteran-a/pilots.pilot_lines.timid.surrender.flee.1.mp3",
     "hash": "a2f952931be06d76799c04c9e44be807eb21984eaa221285e859f56e27804d58",
     "text": "Lass mich gehen – ich fliehe, ich schwöre!",
     "duration": 3.004083,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.pilots.pilot_lines.timid.surrender.pay.0": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.timid.surrender.pay.0.mp3",
+    "hash": "f4fcc7cb197192ea5368393ee1975af228a934bd3359ca40eb6e51da25925174",
+    "text": "Nimm meine Credits – ich bezahle dich, verschon mich!",
+    "duration": 3.474292,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-pirate-veteran.pilots.pilot_lines.timid.surrender.pay.1": {
@@ -6528,12 +10176,28 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "stock-pirate-veteran.pilots.pilot_lines.timid.wary.0": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.timid.wary.0.mp3",
+    "hash": "8fec28576b8683e010af1553d263d1215a3f31f32d1dd5a86848390adee9d0e9",
+    "text": "Ich bin dir schon einmal entkommen. Deine Tricks kenne ich jetzt.",
+    "duration": 3.657167,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "stock-pirate-veteran.pilots.pilot_lines.timid.wary.1": {
     "file": "assets/audio/voice/de/pirate-veteran-a/pilots.pilot_lines.timid.wary.1.mp3",
     "hash": "8f8de237b96905e9bcd5b7363217a0edcc7bc5126cd5cd8acbe51bee8f2a4cf6",
     "text": "Du hast mich einmal überrascht. Kein zweites Mal.",
     "duration": 3.239208,
     "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "stock-pirate-veteran.pilots.pilot_lines.timid.wary.2": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilots.pilot_lines.timid.wary.2.mp3",
+    "hash": "25768897bfe861ba16646291289a3b796db2a843598a6076c5c84644adba6664",
+    "text": "Bleib zurück – ich weiß noch, was du getan hast!",
+    "duration": 2.82125,
+    "speaker": "pirate-veteran-b",
     "context": "radio"
   },
   "stock-range.arenabattle.warning.fighter": {

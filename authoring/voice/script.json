@@ -12788,7 +12788,7 @@
       "flags": [],
       "templateId": "stock-patrol-alliance.careermemory.memory_lines.cold.0",
       "spoken": {
-        "de": "Letzte Warnung, Thor.",
+        "de": "Letzte Warnung, Tor.",
         "en": "Last warning, Thor."
       },
       "voice": "alliance-b"
@@ -13163,7 +13163,7 @@
       "flags": [],
       "templateId": "stock-patrol-alliance.careermemory.memory_lines.cold.1",
       "spoken": {
-        "de": "Thor, Reaktor aus.",
+        "de": "Tor, Reaktor aus.",
         "en": "Thor, cut power."
       },
       "voice": "alliance-a"
@@ -13538,7 +13538,7 @@
       "flags": [],
       "templateId": "stock-patrol-alliance.careermemory.memory_lines.cold.2",
       "spoken": {
-        "de": "Feuer frei auf Thor.",
+        "de": "Feuer frei auf Tor.",
         "en": "Weapons free on Thor."
       },
       "voice": "alliance-b"
@@ -13913,7 +13913,7 @@
       "flags": [],
       "templateId": "stock-patrol-alliance.careermemory.memory_lines.friendly.0",
       "spoken": {
-        "de": "Freien Flug, Thor.",
+        "de": "Freien Flug, Tor.",
         "en": "Clear skies, Thor."
       },
       "voice": "alliance-a"
@@ -14288,7 +14288,7 @@
       "flags": [],
       "templateId": "stock-patrol-alliance.careermemory.memory_lines.friendly.1",
       "spoken": {
-        "de": "Schön, dich zu sehen, Thor.",
+        "de": "Schön, dich zu sehen, Tor.",
         "en": "Good to see you, Thor."
       },
       "voice": "alliance-b"
@@ -14663,7 +14663,7 @@
       "flags": [],
       "templateId": "stock-patrol-alliance.careermemory.memory_lines.friendly.2",
       "spoken": {
-        "de": "Ruhige Schicht heute, Thor.",
+        "de": "Ruhige Schicht heute, Tor.",
         "en": "Quiet watch today, Thor."
       },
       "voice": "alliance-a"
@@ -15038,7 +15038,7 @@
       "flags": [],
       "templateId": "stock-patrol-alliance.careermemory.memory_lines.hunter.0",
       "spoken": {
-        "de": "Thor, Antrieb aus. Du wirst hier gesucht.",
+        "de": "Tor, Antrieb aus. Du wirst hier gesucht.",
         "en": "Thor, cut your drive. You're wanted here."
       },
       "voice": "alliance-b"
@@ -15413,7 +15413,7 @@
       "flags": [],
       "templateId": "stock-patrol-alliance.careermemory.memory_lines.hunter.1",
       "spoken": {
-        "de": "Thor, gegen dich liegt ein Haftbefehl vor.",
+        "de": "Tor, gegen dich liegt ein Haftbefehl vor.",
         "en": "Thor, there's a warrant on your hull."
       },
       "voice": "alliance-a"
@@ -15788,7 +15788,7 @@
       "flags": [],
       "templateId": "stock-patrol-alliance.careermemory.memory_lines.hunter.2",
       "spoken": {
-        "de": "Thor, wir haben Befehl, dich festzunehmen.",
+        "de": "Tor, wir haben Befehl, dich festzunehmen.",
         "en": "Thor, we have orders to bring you in."
       },
       "voice": "alliance-b"
@@ -17358,7 +17358,7 @@
       "flags": [],
       "templateId": "stock-patrol-concord.careermemory.memory_lines.cold.0",
       "spoken": {
-        "de": "Letzte Warnung, Thor.",
+        "de": "Letzte Warnung, Tor.",
         "en": "Last warning, Thor."
       },
       "voice": "concord-b"
@@ -17733,7 +17733,7 @@
       "flags": [],
       "templateId": "stock-patrol-concord.careermemory.memory_lines.cold.1",
       "spoken": {
-        "de": "Thor, Reaktor aus.",
+        "de": "Tor, Reaktor aus.",
         "en": "Thor, cut power."
       },
       "voice": "concord-a"
@@ -18108,7 +18108,7 @@
       "flags": [],
       "templateId": "stock-patrol-concord.careermemory.memory_lines.cold.2",
       "spoken": {
-        "de": "Feuer frei auf Thor.",
+        "de": "Feuer frei auf Tor.",
         "en": "Weapons free on Thor."
       },
       "voice": "concord-b"
@@ -18483,7 +18483,7 @@
       "flags": [],
       "templateId": "stock-patrol-concord.careermemory.memory_lines.friendly.0",
       "spoken": {
-        "de": "Freien Flug, Thor.",
+        "de": "Freien Flug, Tor.",
         "en": "Clear skies, Thor."
       },
       "voice": "concord-a"
@@ -18858,7 +18858,7 @@
       "flags": [],
       "templateId": "stock-patrol-concord.careermemory.memory_lines.friendly.1",
       "spoken": {
-        "de": "Schön, dich zu sehen, Thor.",
+        "de": "Schön, dich zu sehen, Tor.",
         "en": "Good to see you, Thor."
       },
       "voice": "concord-b"
@@ -19233,7 +19233,7 @@
       "flags": [],
       "templateId": "stock-patrol-concord.careermemory.memory_lines.friendly.2",
       "spoken": {
-        "de": "Ruhige Schicht heute, Thor.",
+        "de": "Ruhige Schicht heute, Tor.",
         "en": "Quiet watch today, Thor."
       },
       "voice": "concord-a"
@@ -19608,7 +19608,7 @@
       "flags": [],
       "templateId": "stock-patrol-concord.careermemory.memory_lines.hunter.0",
       "spoken": {
-        "de": "Thor, Antrieb aus. Du wirst hier gesucht.",
+        "de": "Tor, Antrieb aus. Du wirst hier gesucht.",
         "en": "Thor, cut your drive. You're wanted here."
       },
       "voice": "concord-b"
@@ -19983,7 +19983,7 @@
       "flags": [],
       "templateId": "stock-patrol-concord.careermemory.memory_lines.hunter.1",
       "spoken": {
-        "de": "Thor, gegen dich liegt ein Haftbefehl vor.",
+        "de": "Tor, gegen dich liegt ein Haftbefehl vor.",
         "en": "Thor, there's a warrant on your hull."
       },
       "voice": "concord-a"
@@ -20358,7 +20358,7 @@
       "flags": [],
       "templateId": "stock-patrol-concord.careermemory.memory_lines.hunter.2",
       "spoken": {
-        "de": "Thor, wir haben Befehl, dich festzunehmen.",
+        "de": "Tor, wir haben Befehl, dich festzunehmen.",
         "en": "Thor, we have orders to bring you in."
       },
       "voice": "concord-b"

@@ -128,6 +128,8 @@ test('editorial rules keep hardware in hints and resolve labels before hashing a
     assert.ok(lines.some(l=>l.flags.includes('long-tutorial')&&!l.silent));
     const {spokenText}=await import('../../tools/voice/editorial.mjs');
     assert.equal(spokenText('400 km, 3.000 cr, XPDR, PDC, I, II, III, Mourning Line.','de'),'vierhundert Kilometer, dreitausend Credits, Transponder, P-D-C, eins, zwei, drei, Mourning Line.');
+    assert.equal(spokenText('Thor, gegen dich liegt ein Haftbefehl vor.','de'),'Tor, gegen dich liegt ein Haftbefehl vor.');
+    assert.equal(spokenText('Thor, weapons cold.','en'),'Thor, weapons cold.');
 });
 test('stock lines keep one performer per group and pilots keep a stable seeded voice',async()=>{
     const {voiceFor}=await import('../../src/game/shipVoices.js');
