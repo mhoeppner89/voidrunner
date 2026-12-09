@@ -220,9 +220,8 @@ export function createVeilVolume({phone}) {
     };
     const provider = {
         ready: false, uniforms,
-        // Keep the ray depth samples and temporal reconstruction. Only the
-        // diffuse gas image uses fewer pixels on phones.
-        marchScale: phone ? 1 / 3 : undefined,
+        // Refresh one of the four half-resolution rays in each tile per frame.
+        interleaved: phone,
         defines: {STEPS: phone ? 64 : 128},
         glsl: MARCH_GLSL,
         origin: new T.Vector3(),

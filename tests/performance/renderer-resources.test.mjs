@@ -8,6 +8,7 @@ registerHooks({ resolve(specifier, context, nextResolve) {
         : specifier, context);
 } });
 const THREE = await import('three');
+const { VolumetricPass } = await import('../../src/game/volumetricPass.js');
 const { SpaceRenderer } = await import('../../src/game/render.js');
 
 // Canvas drawing is irrelevant to ownership; keep actual Three textures,
@@ -415,4 +416,25 @@ test('capital charge resources retire with their ship and on effect reset',()=>{
         assert.equal(materialDisposals(),1);
         assert.equal(r.capitalCharges.size,0);
     }
+});
+
+test('interleaved gas keeps odd-sized history and switches back to the full Thunderhead march', () => {
+    const pass = new VolumetricPass({initRenderTarget() {}});
+    pass.provider = {interleaved: true};
+    pass.ensureTargets(869, 328, THREE.UnsignedIntType);
+    const packed = pass.gasTarget;
+    assert.deepEqual([packed.width, packed.height], [218, 82]);
+    assert.deepEqual(pass.history.map(t => [t.width, t.height]), [[435, 164], [435, 164]]);
+    pass.historyValid = true;
+    pass.ensureTargets(869, 328, THREE.UnsignedIntType);
+    assert.equal(pass.gasTarget, packed);
+    assert.ok(pass.historyValid);
+    // 436 resolved columns still need the same 218 packed columns.
+    pass.ensureTargets(872, 328, THREE.UnsignedIntType);
+    assert.equal(pass.history[0].width, 436);
+    assert.equal(pass.historyValid, false);
+    pass.provider = {};
+    pass.ensureTargets(872, 328, THREE.UnsignedIntType);
+    assert.deepEqual([pass.gasTarget.width, pass.gasTarget.height], [436, 164]);
+    pass.dispose();
 });

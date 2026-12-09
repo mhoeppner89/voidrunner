@@ -112,22 +112,33 @@ export class VolumetricPass {
             glslVersion: THREE.GLSL3,
             uniforms: {tCurrent: {value: null}, tDistance: {value: null}, tHistory: {value: null},
                 uReproject: {value: this.reproject}, uInvProjection: {value: this.invProjection},
-                uCameraWorld: {value: new THREE.Matrix4()}, uLow: {value: new THREE.Vector2(1, 1)}, uBlend: {value: 0}},
+                uCameraWorld: {value: new THREE.Matrix4()}, uPhase: {value: new THREE.Vector2()},
+                uBlend: {value: 0}},
             vertexShader: quadVertex,
             fragmentShader: `
             precision highp float;
             uniform sampler2D tCurrent,tDistance,tHistory;
             uniform mat4 uReproject,uInvProjection,uCameraWorld;
-            uniform vec2 uLow;
+            uniform vec2 uPhase;
             uniform float uBlend;
             in vec2 vUv;
             layout(location=0) out highp vec4 resolved;
             void main(){
-             vec4 current=texture(tCurrent,vUv);
+             vec2 sampleUv=vUv;
+             vec2 texel=1./vec2(textureSize(tCurrent,0));
+             bool fresh=true;
+             bool interleaved=uPhase.x>=0.;
+             if(interleaved){
+              // Packed texel i measured half-resolution pixel 2*i+phase.
+              vec2 pixel=floor(gl_FragCoord.xy);
+              sampleUv=((pixel-uPhase)*.5+.5)*texel;
+              fresh=all(equal(mod(pixel,2.),uPhase));
+             }
+             vec4 current=texture(tCurrent,sampleUv);
              vec4 lo=current,hi=current;
              for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){
               if(i==0&&j==0)continue;
-              vec4 s=texture(tCurrent,vUv+vec2(i,j)/uLow);
+              vec4 s=texture(tCurrent,sampleUv+vec2(i,j)*texel);
               lo=min(lo,s);hi=max(hi,s);
              }
              resolved=current;
@@ -135,11 +146,20 @@ export class VolumetricPass {
              // The gas point this texel shows, relative to the current eye.
              vec4 view=uInvProjection*vec4(vUv*2.-1.,1.,1.);
              vec3 rd=normalize(mat3(uCameraWorld)*normalize(view.xyz/view.w));
-             vec4 clip=uReproject*vec4(rd*texture(tDistance,vUv).r,1.);
+             vec4 clip=uReproject*vec4(rd*texture(tDistance,sampleUv).r,1.);
              if(clip.w<=0.)return;
              vec2 previous=clip.xy/clip.w*.5+.5;
              if(any(lessThan(previous,vec2(0.)))||any(greaterThan(previous,vec2(1.))))return;
-             resolved=mix(current,clamp(texture(tHistory,previous),lo,hi),uBlend);
+             vec4 history=texture(tHistory,previous);
+             if(interleaved){
+              // A skipped ray already has a measured value at its reprojected
+              // position. Only replace it when local radiance has changed.
+              vec4 margin=(hi-lo)*.5+vec4(.003);
+              history=clamp(history,lo-margin,hi+margin);
+              float motion=length((previous-vUv)*vec2(textureSize(tHistory,0)));
+              float weight=mix(.75,.35,smoothstep(.1,1.5,motion));
+              resolved=fresh?mix(current,history,weight):history;
+             }else resolved=mix(current,clamp(history,lo,hi),uBlend);
             }`,
             depthTest: false, depthWrite: false, toneMapped: false, blending: THREE.NoBlending,
         });
@@ -158,11 +178,11 @@ export class VolumetricPass {
     marchMaterial(provider) {
         const material = new THREE.ShaderMaterial({
             glslVersion: THREE.GLSL3,
-            defines: {...(provider.defines ?? {})},
+            defines: {...(provider.defines ?? {}), ...(provider.interleaved ? {INTERLEAVED: 1} : {})},
             uniforms: {
                 tDepth: {value: null}, uNearFar: {value: new THREE.Vector2()},
                 uInvProjection: {value: this.invProjection}, uCameraWorld: {value: new THREE.Matrix4()},
-                uEye: {value: new THREE.Vector3()}, uLow: {value: new THREE.Vector2(1, 1)}, uFrame: {value: 0},
+                uEye: {value: new THREE.Vector3()}, uLow: {value: new THREE.Vector2(1, 1)}, uFrame: {value: 0}, uPhase: {value: new THREE.Vector2()},
                 ...(provider.uniforms ?? {}),
             },
             vertexShader: quadVertex,
@@ -173,6 +193,7 @@ export class VolumetricPass {
             uniform vec3 uEye;
             uniform vec2 uLow;
             uniform float uFrame;
+            uniform vec2 uPhase;
             in vec2 vUv;
             layout(location=0) out highp vec4 gasLight;
             layout(location=1) out highp vec4 gasDistance;
@@ -180,14 +201,22 @@ export class VolumetricPass {
             ${SHARED}
             ${provider.glsl}
             void main(){
-             vec4 view=uInvProjection*vec4(vUv*2.-1.,1.,1.);
+             vec2 uv=vUv;
+             #ifdef INTERLEAVED
+              uv=(min(2.*floor(gl_FragCoord.xy)+uPhase,uLow-1.)+.5)/uLow;
+             #endif
+             vec4 view=uInvProjection*vec4(uv*2.-1.,1.,1.);
              vec3 dirView=normalize(view.xyz/view.w);
              vec3 rd=normalize(mat3(uCameraWorld)*dirView);
              // The depth buffer stores distance along the view axis.
-             float tMax=sceneDepth(vUv)/max(-dirView.z,1e-4);
+             float tMax=sceneDepth(uv)/max(-dirView.z,1e-4);
              // Interleaved gradient noise spreads the first sample; it moves
              // every frame so the temporal pass averages the strides.
-             vec2 px=floor(vUv*uLow)+5.588238*mod(uFrame,64.);
+             float sequence=uFrame;
+             #ifdef INTERLEAVED
+              sequence=floor(uFrame*.25);
+             #endif
+             vec2 px=floor(uv*uLow)+5.588238*mod(sequence,64.);
              float jitter=fract(52.9829189*fract(dot(px,vec2(.06711056,.00583715))));
              gasLight=marchVolume(uEye,rd,tMax,jitter);
              // One bad sample would otherwise spread through the history.
@@ -217,12 +246,15 @@ export class VolumetricPass {
         }
         const scale = this.provider?.marchScale ?? this.scale;
         const w = Math.max(2, Math.round(width * scale)), h = Math.max(2, Math.round(height * scale));
-        if (!this.gasTarget || this.gasTarget.width !== w || this.gasTarget.height !== h) {
+        const stride = this.provider?.interleaved ? 2 : 1;
+        const marchWidth = Math.ceil(w / stride), marchHeight = Math.ceil(h / stride);
+        if (!this.gasTarget || this.gasTarget.width !== marchWidth || this.gasTarget.height !== marchHeight
+            || this.history[0].width !== w || this.history[0].height !== h) {
             this.gasTarget?.dispose();
             for (const target of this.history) target.dispose();
             const options = {type: THREE.HalfFloatType, depthBuffer: false, stencilBuffer: false,
                 minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, colorSpace: THREE.LinearSRGBColorSpace};
-            this.gasTarget = new THREE.WebGLRenderTarget(w, h, {...options, count: 2});
+            this.gasTarget = new THREE.WebGLRenderTarget(marchWidth, marchHeight, {...options, count: 2});
             this.gasTarget.textures[1].minFilter = this.gasTarget.textures[1].magFilter = THREE.NearestFilter;
             this.history = [new THREE.WebGLRenderTarget(w, h, options), new THREE.WebGLRenderTarget(w, h, options)];
             this.historyValid = false;
@@ -253,8 +285,9 @@ export class VolumetricPass {
         this.invProjection.copy(camera.projectionMatrixInverse);
         u.uCameraWorld.value.copy(camera.matrixWorld);
         u.uEye.value.setFromMatrixPosition(camera.matrixWorld);
-        u.uLow.value.set(this.gasTarget.width, this.gasTarget.height);
+        u.uLow.value.set(this.history[0].width, this.history[0].height);
         u.uFrame.value = this.frame = (this.frame + 1) % 1024;
+        u.uPhase.value.set(provider.interleaved ? this.frame & 1 : -1, (this.frame >> 1) & 1);
         // Previous view-projection, re-centred on the current eye.
         const eye = u.uEye.value;
         this.reproject.makeTranslation(eye.x, eye.y, eye.z).premultiply(this.previousViewProjection);
@@ -264,7 +297,7 @@ export class VolumetricPass {
         r.tDistance.value = this.gasTarget.textures[1];
         r.tHistory.value = read.texture;
         r.uCameraWorld.value.copy(camera.matrixWorld);
-        r.uLow.value.set(this.gasTarget.width, this.gasTarget.height);
+        r.uPhase.value.copy(u.uPhase.value);
         r.uBlend.value = this.historyValid ? this.blend : 0;
         const autoClear = renderer.autoClear;
         renderer.autoClear = false;
@@ -285,7 +318,7 @@ export class VolumetricPass {
         c.tGas.value = write.texture;
         c.tDepth.value = this.depthCopy.depthTexture;
         c.uNearFar.value.set(camera.near, camera.far);
-        c.uLow.value.set(this.gasTarget.width, this.gasTarget.height);
+        c.uLow.value.copy(u.uLow.value);
         c.uEnabled.value = 1;
     }
     dispose() {

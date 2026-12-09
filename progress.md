@@ -2621,6 +2621,8 @@ Use the same iPhone 11 and Pixel 8a in landscape, with the existing LAN address,
 Compare consecutive flight submissions and all animation-callback gaps. For launch, also compare the time between the launch command and the `departure visible` mark. For any gap over 50 ms after release, check the adjacent frame stages and the native GL or GC events.
 
 Phone flight rendering
-- Phone flight and docking transits start at CSS width. Two slow samples lower flight resolution, and five healthy samples recover one step. Apple High uses the quarter-resolution bloom pipeline. The phone Veil marches at one third of the world framebuffer dimensions.
+- Phone flight and docking transits start at CSS width. Two slow samples lower flight resolution, and five healthy samples recover one step. Apple High uses the quarter-resolution bloom pipeline. The phone Veil resolves on the original half-resolution grid. Each frame marches one ray in each 2×2 block and reprojects the other rays at the gas distance.
 - The 30/60 presentation gate follows the display phase across rounded callbacks. Shardbelt uses the configured field shadow camera after the Helios lighting profile is applied.
 - Physical comparisons use seed 718. Captures and frame traces belong in the main checkout's output/phone-render/ directory.
+
+- Seed 718, full-width Performance, 15 s still and 15 s turning at up to 50°/s: Pixel 8a (869 px) 59.43 / 59.36 fps, p95 16.9 ms in both; iPhone 11 (896 px) 60.01 / 60.00 fps, p95 17 ms in both. Compared to the full half-resolution march at the same pose, centre-crop luminance high-pass RMS was 99.8% / 102.3% on Pixel and 99.6% / 103.0% on iPhone (still / turning). The motion-dependent history weight trades a little more grain in turns for faster response. Captures and the full branch verification are in the main checkout’s output/phone-final/.
