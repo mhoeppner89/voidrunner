@@ -15,7 +15,9 @@
 // flags and choices off quests through these helpers and never touch the
 // schema again. Quest *definitions* (steps, briefings, gating) come later on
 // top of this machine.
-export const getQuest = (save, id) => save.quests.find((quest) => quest.id === id);
+export const getQuest = (save, id) => {
+    for (const quest of save.quests) if (quest.id === id) return quest;
+};
 export const isQuestActive = (save, id) => {
     const quest = getQuest(save, id);
     return Boolean(quest && quest.completedAt === undefined);

@@ -64,7 +64,13 @@ export function concoursePose(phase,t,time=0,path){
   const exit=path?.exit??{x:-1.8,y:3,z:-15};
   return {x:exit.x*go,y:.14+1.2*lift+exit.y*go,z:exit.z*go,yaw:.55*lift,pitch:-.18*go,roll:-.12*Math.sin(t*Math.PI),scale:1,thrust:.4+lift*.9};
  }
- return {x:0,y:.14+Math.sin(time*1.1)*.025,z:0,yaw:0,pitch:Math.sin(time*.7)*.004,roll:Math.sin(time*.9)*.006,scale:1,thrust:.08};
+ return hoverPose(time,{x:0,y:0,z:0,yaw:0,pitch:0,roll:0,scale:1,thrust:.08});
+}
+function hoverPose(time,pose){
+ pose.y=.14+Math.sin(time*1.1)*.025;
+ pose.pitch=Math.sin(time*.7)*.004;
+ pose.roll=Math.sin(time*.9)*.006;
+ return pose;
 }
 // Preserve the virtual stage's framing while expanding the visible frustum to
 // the whole painted plate. Moving ships can then cross the actual screen edge.
@@ -103,6 +109,8 @@ export class ConcourseShip {
   this.transitFinish=createPixelResolveMaterial();
   this.finish.uniforms.tScene.value=this.target.texture;
   this.quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),this.finish);this.quadCamera=new THREE.Camera();
+  this.hover=concoursePose('idle',0);
+  this.quadCamera.matrixWorldAutoUpdate=false;
   this.sceneViewport=new THREE.Vector4();this.budget=new FrameBudget();this.bounds=new THREE.Box3();this.point=new THREE.Vector3();this.phase='idle';this.elapsed=0;this.glows=[];this.generation=0;this.paused=true;
   this.resizeObserver=new ResizeObserver(()=>this.resize());
   // Mobile WebKit can report the old fixed-position box during rotation's
@@ -123,6 +131,7 @@ export class ConcourseShip {
   this.outputHost=this.transit?host:host.closest('#dock-screen')?.querySelector('.dock-backdrop')??host;
   this.outputHost.classList.toggle('uses-native-backdrop',this.touchDevice&&this.outputHost!==host);
   this.outputHost.append(this.canvas);this.canvas.classList.toggle('is-concourse-composite',this.outputHost!==host);
+  if(this.button!==button)this.hitLeft=this.hitTop=this.hitWidth=this.hitHeight=undefined;
   this.button=button;host.classList.toggle('has-model',!!this.model);this.resize();
  }
  async configure(shipId,variant,options,location){
@@ -248,7 +257,13 @@ export class ConcourseShip {
    }
    this.camera.zoom=THREE.MathUtils.clamp(fit,.2,1);this.camera.updateProjectionMatrix();this.reflection.dirty=true;
   }
-  if(!this.transit){frameConcourseCamera(this.camera,width,height,r.left-output.left,r.top-output.top,output.width,output.height,this.renderCamera);this.reflection.dirty=true;this.refreshFlightPath();}
+  if(!this.transit){
+   this.camera.updateMatrixWorld();
+   frameConcourseCamera(this.camera,width,height,r.left-output.left,r.top-output.top,output.width,output.height,this.renderCamera);
+   this.renderCamera.matrixWorldAutoUpdate=false;
+   this.reflection.dirty=true;
+   this.refreshFlightPath();
+  }
   // Mounting the next dock starts paused: its old hull, lighting and backdrop
   // need not be redrawn before configure/prepareDockScene replaces them.
   if(this.model&&!this.paused)this.render();
@@ -325,11 +340,12 @@ export class ConcourseShip {
   if(this.transit){bindPixelResolve(this.transitFinish,this.target.texture,this.target,view.camera,SPACE_EXPOSURE);this.transitFinish.uniforms.uFade.value=this.finish.uniforms.uFade.value;}
   this.quad.material=this.transit?this.transitFinish:this.finish;
   this.renderer.setRenderTarget(null);this.renderer.setViewport(0,0,this.sceneViewport.z,this.sceneViewport.w);this.renderer.render(this.quad,this.quadCamera);
-  this.canvas.style.visibility='';
-  if(!this.transit&&this.outputHost!==this.host)this.outputHost.classList.toggle('has-concourse-composite',Boolean(this.backdropKey));
+  if(this.canvas.style.visibility)this.canvas.style.visibility='';
+  if(!this.transit&&this.outputHost!==this.host&&this.outputHost.classList.contains('has-concourse-composite')!==Boolean(this.backdropKey))
+   this.outputHost.classList.toggle('has-concourse-composite',Boolean(this.backdropKey));
   this.renderCount=(this.renderCount??0)+1;
   if(!this.transit&&this.button&&this.phase!=='takeoff'){
-   this.bounds.setFromObject(this.pivot);this.camera.updateMatrixWorld();let x0=1,y0=1,x1=-1,y1=-1;
+   this.bounds.setFromObject(this.pivot);let x0=1,y0=1,x1=-1,y1=-1;
    for(let i=0;i<8;i++){this.point.set(i&1?this.bounds.max.x:this.bounds.min.x,i&2?this.bounds.max.y:this.bounds.min.y,i&4?this.bounds.max.z:this.bounds.min.z).project(this.camera);x0=Math.min(x0,this.point.x);x1=Math.max(x1,this.point.x);y0=Math.min(y0,this.point.y);y1=Math.max(y1,this.point.y);}
    const rawLeft=this.originX+(x0*.5+.5)*this.cssWidth,rawTop=this.originY+(-y1*.5+.5)*this.cssHeight;
    // Authored placements can put empty corners of the projected 3D box beyond
@@ -338,7 +354,13 @@ export class ConcourseShip {
    const left=Math.max(0,Math.min(rawLeft,this.clipWidth-44)),top=Math.max(0,Math.min(rawTop,this.clipHeight-44));
    const width=Math.min(this.clipWidth-left,Math.max(44,this.originX+(x1*.5+.5)*this.cssWidth-left));
    const height=Math.min(this.clipHeight-top,Math.max(44,this.originY+(-y0*.5+.5)*this.cssHeight-top));
-   Object.assign(this.button.style,{left:`${left}px`,top:`${top}px`,width:`${width}px`,height:`${height}px`});
+   // The hit area follows the hover and landing to the nearest CSS pixel.
+   const x=Math.round(left),y=Math.round(top),w=Math.round(left+width)-x,h=Math.round(top+height)-y;
+   const style=this.button.style;
+   if(x!==this.hitLeft){this.hitLeft=x;style.left=x+'px';}
+   if(y!==this.hitTop){this.hitTop=y;style.top=y+'px';}
+   if(w!==this.hitWidth){this.hitWidth=w;style.width=w+'px';}
+   if(h!==this.hitHeight){this.hitHeight=h;style.height=h+'px';}
   }
  }
  prepareStation(location,worldSeed){this.stationView??=new StationTransit(stabilizeConcourseNormals,stationOccupantScale,this.renderer);return this.stationView.prepare(location,worldSeed);}
@@ -426,12 +448,16 @@ export class ConcourseShip {
  pause(){this.paused=true;this.transitGeneration=(this.transitGeneration??0)+1;this.stop();this.finishAnimation(false);this.endAtmosphere();}
  tick=now=>{
   this.raf=0;if(this.paused||this.disposed||!this.host?.isConnected||document.hidden||this.contextLost||!this.model||!this.host.classList.contains('has-model')||(this.transit&&window.innerHeight>window.innerWidth)){this.stopAnimationSound();return;}
+  if(this.phase==='idle'&&this.mapOpen)return;
   const fps=this.phase==='idle'?(this.touchDevice?20:24):30;
   const dt=this.budget.take(now,fps);if(dt!==null){
    if(this.phaseStart===undefined&&(!this.canStart||this.canStart()))this.phaseStart=now;
    if(this.phaseStart!==undefined)this.elapsed+=dt*1000;
    const duration=this.transit?.duration??(this.phase==='takeoff'?1650:2600),t=this.reducedMotion?1:Math.min(1,this.elapsed/duration);
-   const pose=this.transit?this.transit.update(t):concoursePose(this.phase,t,this.reducedMotion?0:now/1000,this.flightPath);this.applyPose(pose);this.finish.uniforms.uFade.value=pose.fade??1;
+   const pose=this.transit ? this.transit.update(t)
+    : this.phase==='idle' ? hoverPose(this.reducedMotion?0:now/1000,this.hover)
+    : concoursePose(this.phase,t,0,this.flightPath);
+   this.applyPose(pose);this.finish.uniforms.uFade.value=pose.fade??1;
    if(this.phase!=='idle'&&this.phaseStart!==undefined&&t<1){
     const kind=this.transit?(this.transit===this.stationView?'station':'planet'):(this.soundEnvironment==='planet'?'planet-pad':'station-pad');
     this.point.copy(this.pivot.position).project(this.transit?.camera??this.renderCamera);

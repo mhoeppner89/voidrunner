@@ -176,6 +176,7 @@ export class InputManager {
         this.resolveTiltSampleWaiters(true);
     };
     resolveTiltSampleWaiters(seen) {
+        if (!this.tiltSampleWaiters.size) return;
         for (const resolve of this.tiltSampleWaiters)
             resolve(seen);
         this.tiltSampleWaiters.clear();
@@ -513,7 +514,19 @@ export class InputManager {
             map: edge('map'),
         };
     }
-    getActions() {
+    getActions(docked = false) {
+        if (docked) {
+            // ControllerUI owns the pad at the station. Discard flight edges
+            // here so a key pressed at the dock cannot fire on departure.
+            const actions = this.dockActions ??= {map:false, pause:false};
+            actions.map = this.pressed.has('KeyK') || this.touchEdges.has('map');
+            actions.pause = this.pressed.has('Escape') || this.pressed.has('KeyP') || this.touchEdges.has('pause');
+            if (this.pressed.size) this.pressed.clear();
+            if (this.touchEdges.size) this.touchEdges.clear();
+            this.throttleSet = undefined;
+            this.gamepadActive = this.gamepadConnected = false;
+            return actions;
+        }
         const gamepad = this.readGamepad();
         const yawKeyboard = this.keyAxis(['KeyD', 'ArrowRight'], ['KeyA', 'ArrowLeft']);
         const pitchKeyboard = this.keyAxis(['KeyS', 'ArrowDown'], ['KeyW', 'ArrowUp']);

@@ -2840,8 +2840,8 @@ export class GameSession extends FieldCollision {
         this.refreshStoryLine();
         this.updateTutorialRadio();
         this.input.setGamepadBlocked(Boolean(this.save.player.dockedAt || this.arena?.observer || this.ui.isModalOpen || this.ui.controller?.blocksFlight));
-        const actions = this.input.getActions();
         const flying = !this.save.player.dockedAt;
+        const actions = this.input.getActions(!flying);
         if (flying && !this.ui.isModalOpen) this.ui.updateCockpitKit?.(dt, actions);
         if (flying) {
             if (this.ui.isModalOpen) {
@@ -2978,7 +2978,7 @@ export class GameSession extends FieldCollision {
                 }
             }
         }
-        musicContext=this.tutorialMusicContext()??musicContext;
+        if (flying) musicContext=this.tutorialMusicContext()??musicContext;
         // Flight state for the mixer (one reused object: speed, manoeuvre load,
         // shields, drive state, nearest inbound missile, what we are docked at).
         const flight = (this.audioFlight ??= { speed: 0, turn: 0, yaw: 0, shield: 1, hyper: false, missileThreat: 0, dockKind: undefined, dockId: undefined, systemId: undefined, regionId: undefined });
@@ -2993,7 +2993,7 @@ export class GameSession extends FieldCollision {
         flight.dockId = this.save.player.dockedAt || undefined;
         flight.systemId = this.save.player.systemId;
         flight.regionId = musicRegion;
-        updateMissileWarning(flight, flying ? this.projectiles : null, this.projStore, this.save.player, this.audio?.outputLatency?.() ?? 0);
+        updateMissileWarning(flight, flying ? this.projectiles : null, this.projStore, this.save.player, flying ? this.audio?.outputLatency?.() ?? 0 : 0);
         // A destroyed ship hears no warning: the explosion owns the moment.
         if (this.save.player.hull <= 0 || this.deathTimer > 0) { flight.missileThreat = 0; flight.missileBreak = false; }
         if (flight.missileBreak && !this.arena?.observer) this.ui.flashBreakCue?.();

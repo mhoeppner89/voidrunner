@@ -31,6 +31,10 @@ export class ControllerUI {
         window.addEventListener('keydown', this.onBindingKey, true);
         window.addEventListener('blur', this.onBlur);
         this.tick = this.tick.bind(this);
+        this.pollIdle = () => {
+            this.pollTimer = undefined;
+            this.tick(performance.now());
+        };
         this.onGamepadChange = () => this.requestPollFrame();
         this.onVisibility = () => {
             if (document.hidden) this.stopPolling();
@@ -200,10 +204,7 @@ export class ControllerUI {
             // Some embedded browsers expose a pad only after its first input.
             // Keep discovery as a timer so a touch-only device needs no frame
             // callbacks, including when the title or a pause menu is idle.
-            this.pollTimer = setTimeout(() => {
-                this.pollTimer = undefined;
-                this.tick(performance.now());
-            }, IDLE_PAD_CHECK_MS);
+            this.pollTimer = setTimeout(this.pollIdle, IDLE_PAD_CHECK_MS);
         }
         // The settings panel starts with the disconnected message. Revisit it
         // on disconnect or during assignment, without polling the DOM in flight.

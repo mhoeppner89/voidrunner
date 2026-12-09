@@ -2551,7 +2551,9 @@ export class GameUI {
         try {
             const {ConcourseShip}=await (this.concourseModulePromise??=import('./concourseShip.js'));
             if(generation!==this.concourseGeneration||!host.isConnected)return;
-            this.concourseShip??=new ConcourseShip();this.concourseShip.flightPresentation=this.actions?.flightPresentation?.();this.concourseShip.onAnimationSound=this.actions?.cinematicSound;this.concourseShip.soundEnvironment=LOCATIONS[this.dockLocation].kind;this.concourseShip.waitingArrival=Boolean(arrival);this.concourseShip.attach(host,button);
+            this.concourseShip??=new ConcourseShip();
+            this.concourseShip.mapOpen=this.dockMapOpen;
+            this.concourseShip.flightPresentation=this.actions?.flightPresentation?.();this.concourseShip.onAnimationSound=this.actions?.cinematicSound;this.concourseShip.soundEnvironment=LOCATIONS[this.dockLocation].kind;this.concourseShip.waitingArrival=Boolean(arrival);this.concourseShip.attach(host,button);
             const player=this.save.player,id=this.getVesperShipId();
             const options={paint:player.shipPaints?.[id]??'original',fit:player.outfitting?.loadouts?.[id],fleet:player.droneFleet,worldSeed:this.save.world.seed};
             const ready=await settleWarmupPromise(this.concourseShip.configure(id,SHIPS[id].variant,options,this.dockLocation),false,15000);
@@ -4705,7 +4707,12 @@ export class GameUI {
             const options=own?{paint:container.hasAttribute('data-repaint-preview')?this.paintDraft:container.dataset.paint??player.shipPaints?.[player.shipId]??'original',paintPreview:container.hasAttribute('data-paint')||container.hasAttribute('data-current-paint')||container.hasAttribute('data-repaint-preview'),fit:player.outfitting?.loadouts?.[player.shipId],fleet:player.droneFleet}:{};
             const retained=this.shipPreviews.find(p=>p.variant===variant&&p.paintPreview&&options.paintPreview);
             if(retained){retained.attach(container);void retained.setPaint(options.paint);}
-            else{const preview=new ShipPreview(container,variant,options);preview.outfittingKey=JSON.stringify([options.fit,options.fleet]);this.shipPreviews.push(preview);}
+            else{
+                const preview=new ShipPreview(container,variant,options);
+                preview.outfittingKey=JSON.stringify([options.fit,options.fleet]);
+                this.shipPreviews.push(preview);
+                if(this.dockMapOpen)preview.setMapOpen(true);
+            }
         });
         this.syncPaintControls();
     }
@@ -6536,6 +6543,7 @@ export class GameUI {
         this.hidePause();
         this.hideShipMenu();
         panel.classList.remove('is-hidden');
+        if(this.dockLocation)this.setDockMapOpen(true);
         this.setMapView(this.mapView);
         this.showGalaxySector(this.galaxySectorId ?? GALAXY_SECTORS[0].id);
         this.updateOrientationNotice();
@@ -6577,7 +6585,17 @@ export class GameUI {
         }).join('');
         crossings.hidden = !crossings.firstElementChild;
     }
+    setDockMapOpen(open) {
+        if(open===Boolean(this.dockMapOpen))return;
+        this.dockMapOpen=open;
+        for(const view of this.shipPreviews)view.setMapOpen(open);
+        if(this.concourseShip){
+            this.concourseShip.mapOpen=open;
+            if(!open&&!this.concourseShip.paused)this.concourseShip.resume();
+        }
+    }
     hideMap() {
+        this.setDockMapOpen(false);
         this.root.querySelector('#map-panel')?.classList.add('is-hidden');
         this.updateOrientationNotice();
     }

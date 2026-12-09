@@ -63,9 +63,8 @@ export class ShipPreview {
         this.pixelTarget=createPixelSceneTarget(1,1,touchDevice?0:pixelTargetSamples(this.renderer));
         this.pixelFinish=createPixelResolveMaterial({preserveAlpha:true});
         this.pixelQuad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),this.pixelFinish);
-        this.pixelQuad.frustumCulled=false;this.pixelCamera=new THREE.Camera();
+        this.pixelQuad.frustumCulled=false;this.pixelCamera=new THREE.Camera();this.pixelCamera.matrixWorldAutoUpdate=false;
         this.camera = new THREE.PerspectiveCamera(38, 1, 0.05, 1000);
-        this.scene.add(this.camera);
         this.createLighting();
         this.scene.environment = this.createEnvironment();
 
@@ -178,7 +177,11 @@ export class ShipPreview {
             distance * Math.sin(elevation),
             -distance * Math.cos(elevation) * Math.cos(azimuth),
         );
+        // The inspection camera changes only when framing the hull or resizing.
+        this.camera.matrixWorldAutoUpdate = true;
         this.camera.lookAt(0, 0, 0);
+        this.camera.updateMatrixWorld();
+        this.camera.matrixWorldAutoUpdate = false;
     }
     resize() {
         if (this.disposed)
@@ -217,6 +220,15 @@ export class ShipPreview {
             this.resizeObserver.observe(container);this.visibilityObserver?.observe(container);this.visible=true;
         }
         this.resize();
+    }
+    setMapOpen(open) {
+        if (open === Boolean(this.mapOpen)) return;
+        this.mapOpen = open;
+        if (open) cancelAnimationFrame(this.rafId);
+        else if (!this.disposed) {
+            this.frameBudget.reset();
+            this.rafId = requestAnimationFrame(this.tick);
+        }
     }
     tick = (now) => {
         if (this.disposed)
