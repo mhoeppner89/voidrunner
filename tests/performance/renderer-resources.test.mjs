@@ -156,7 +156,7 @@ test('cached shadow frames cull rocks but a shadow refresh includes off-camera c
     b.kind = 'iron'; b.entries = nodes.map((node, index) => ({ node: {...node, radius: 1}, index }));
     b.renderedEntries = []; b.mesh.userData.nodeIndices = [];
     Object.assign(r, { asteroidMeshes: [b], _asteroidPalettes: {iron: {base: 0xffffff}},
-        isIOS: true, atmosphereShells: [], viewProjection: new THREE.Matrix4(), viewFrustum: new THREE.Frustum(),
+        qualityMode: 'low', atmosphereShells: [], viewProjection: new THREE.Matrix4(), viewFrustum: new THREE.Frustum(),
         instanceRoots: new Map([['shardbelt', { visible: true }]]), sunLight: { shadow: {} },
         renderer: {shadowMap: {enabled: true, autoUpdate: false, needsUpdate: false}},
         renderPixelScene() {}, skyTime: 5, asteroidShadowRefreshAt: 5.25 });

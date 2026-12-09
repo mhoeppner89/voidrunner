@@ -10,6 +10,14 @@ export const ASTEROID_FINISH_PALETTES = Object.freeze({
 // One field-sized sunlight map. Cache it between updates: the major chunks
 // are static, while small drifting casters only need a low-frequency refresh.
 export function configureAsteroidShadows(renderer,sun,center,size=1024){
+    // Three r179 only checks the upper Z bound. With reversed depth, receivers
+    // beyond the light's far plane have negative Z and sample a false shadow.
+    // Fix the shared receiver chunk before compiling shadowed field materials.
+    const chunk = THREE.ShaderChunk.shadowmap_pars_fragment;
+    THREE.ShaderChunk.shadowmap_pars_fragment = chunk.replace(
+        'inFrustum && shadowCoord.z <= 1.0',
+        'inFrustum && shadowCoord.z >= 0.0 && shadowCoord.z <= 1.0',
+    );
     const direction=sun.position.clone().sub(sun.target.position).normalize();
     sun.target.position.fromArray(center);sun.target.updateMatrixWorld();
     sun.position.copy(sun.target.position).addScaledVector(direction,6500);

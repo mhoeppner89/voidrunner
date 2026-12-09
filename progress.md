@@ -2619,3 +2619,8 @@ Use the same iPhone 11 and Pixel 8a in landscape, with the existing LAN address,
    ```
 
 Compare consecutive flight submissions and all animation-callback gaps. For launch, also compare the time between the launch command and the `departure visible` mark. For any gap over 50 ms after release, check the adjacent frame stages and the native GL or GC events.
+
+Phone flight rendering
+- Phone flight and docking transits start at CSS width. Two slow samples lower flight resolution, and five healthy samples recover one step. Apple High uses the quarter-resolution bloom pipeline. The phone Veil marches at one third of the world framebuffer dimensions.
+- The 30/60 presentation gate follows the display phase across rounded callbacks. Shardbelt uses the configured field shadow camera after the Helios lighting profile is applied.
+- Physical comparisons use seed 718. Captures and frame traces belong in the main checkout's output/phone-render/ directory.
