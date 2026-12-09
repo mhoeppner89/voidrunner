@@ -2635,3 +2635,9 @@ The local berth can launch while its model finishes. Bitmap row order, straight
 alpha and sRGB/linear uploads are checked on both phones. For the ten-second
 capture, run device-scenes.mjs from the packaged dist directory with CAPACITY=1,
 EXTRA=cold, EVENTS=launch, LAUNCH_WINDOW=1 and LAUNCH_IMAGE_FIXTURE=1.
+
+A cold fallback also left the real view without resident programs. A docked
+warmup timeout or context restore now submits that view under the dock. The sky
+band uses the same worker decoder with its original vertical orientation. Large
+forecast transfers wait for a dock visit or the end of departure's quiet period,
+while a priority target can still request its hull immediately.

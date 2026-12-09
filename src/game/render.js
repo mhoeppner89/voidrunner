@@ -66,7 +66,7 @@ import { createVoxelShipModel, paletteForFaction, shipVariantForRole } from './v
 import { clamp, seededRandom } from './random.js';
 import { GRAVEYARD_MODEL_COLLIDERS, GRAVEYARD_MODEL_WRECKS, getAsteroidBaseMeshes, getGraveyardGeometry, getWreckNodeGeometry, getDamagedWreckNodeGeometry, salvageImpactFace, wreckNodeVisualScale } from './worldData.js';
 import {fieldModelURL,fetchModelBytes,modelNetworkBusy} from './modelDelivery.js';
-import { loadGlb,modelLoaderBusy } from './glbLoader.js';
+import { decodeModelImage,loadGlb,modelLoaderBusy } from './glbLoader.js';
 import { paintShipMaterial, shipPaintFrames } from './shipLivery.js';
 import { addStationAssemblyShip, addStationOccupants, STATION_OCCUPANTS } from './stationOccupants.js';
 import { paintStation, stationFinish, addStationDressing, stationFinishIndex } from './stationDressing.js';
@@ -768,7 +768,18 @@ export class SpaceRenderer {
         // blending now moves directly from galaxy into the system clear color
         // without a dark trough or an additive grey wash. The outer 16 rows
         // taper to zero with smoothstep; authoring/sky retains the original.
-        const texture = new THREE.TextureLoader().load('./art/sky/milky-way-wide-alpha-v3.webp');
+        const texture = new THREE.Texture();
+        this.galacticBandReady = fetch('./art/sky/milky-way-wide-alpha-v3.webp').then(response=>{
+            if (!response.ok) throw Error('Galactic band HTTP '+response.status);
+            return response.blob();
+        }).then(blob=>decodeModelImage(blob,true)).then(image=>{
+            if (this.disposed) { image.close?.(); return; }
+            texture.image=image;
+            texture.needsUpdate=true;
+            const cancel=()=>this.disposed || this.contextLost;
+            if (this.textureUploads && !cancel())
+                return this.textureUploads.enqueue(()=>this.renderer.initTexture(texture),cancel);
+        }).catch(error=>console.warn('Galactic band unavailable.',error));
         texture.name = 'milky-way-wide-alpha-v3';
         texture.colorSpace = THREE.SRGBColorSpace;
         // The full source width wraps once around the complete horizon. The
@@ -2699,7 +2710,9 @@ export class SpaceRenderer {
     }
     beginDeparture(port) {
         this.departurePort = port;
-        this.departureQuietUntil = performance.now() + 10000;
+        // Let the touch cadence governor sample its initial twelve seconds
+        // before optional transfers can occupy the driver queue.
+        this.departureQuietUntil = performance.now() + 12000;
     }
     updateWreckCache(now, calm) {
         if (this.stationLodRetryAt && now >= this.stationLodRetryAt && globalThis.navigator?.onLine)
@@ -3427,9 +3440,38 @@ export class SpaceRenderer {
         }
         for (const variant of requested) {
             const config = GLB_SHIP_CONFIG[variant];
+            // Large speculative transfers share bandwidth with the station,
+            // drones and cockpit until the dock has finished opening.
+            if (departure && config?.largeAtlas) continue;
             if (config && (encounter || config.preload !== false))
                 this.ensureGlbShipModel(variant);
         }
+    }
+    preloadDockedAtlases() {
+        clearTimeout(this.dockAtlasTimer);
+        const load = () => {
+            if (this.disposed) return;
+            const remaining = this.departureQuietUntil - performance.now();
+            if (remaining > 0) {
+                this.dockAtlasTimer = setTimeout(load, remaining);
+                return;
+            }
+            for (const variant of this.forecastVariants ?? []) {
+                if (GLB_SHIP_CONFIG[variant]?.largeAtlas) this.ensureGlbShipModel(variant, true);
+            }
+        };
+        // A brief dock visit should spend its bandwidth on the first flight.
+        // Keep the forecast for the next quiet interval if the pilot launches.
+        this.dockAtlasTimer = setTimeout(load, 4000);
+    }
+    forecastHeld(variant) {
+        return !this.disposed && !this.combatHullPriority && this.forecastVariants?.has(variant) &&
+            performance.now() < this.departureQuietUntil;
+    }
+    async waitForForecast(variant) {
+        // Promotion keeps the network request and wakes the same decoded
+        // model. Brief sleeps also let a new dock take over an older hold.
+        while (this.forecastHeld(variant)) await new Promise(resolve=>setTimeout(resolve,80));
     }
     ensureGlbShipModel(variant, background = false) {
         if (this.glbShipModels.has(variant) || this.glbShipLoading.has(variant)) return;
@@ -3513,6 +3555,7 @@ export class SpaceRenderer {
         const transferPriority = background ? 'low' : (config.largeAtlas ? 'high' : 'auto');
         const model = await loadGlb(config.path ?? 'assets/models/ships/' + config.file, undefined, {
             renderer: this.renderer, transferPriority,
+            beforeBuild:config.largeAtlas ? ()=>this.waitForForecast(variant) : undefined,
         });
         const asset={model,alternates:new Map()};
         let transferred=false;
@@ -3836,6 +3879,7 @@ export class SpaceRenderer {
             return;
         }
         if (!this.priorityTrafficHull(entity)) {
+            if (config.largeAtlas && this.forecastHeld(variant)) return;
             const camera = this.camera?.position, p = entity.position;
             const distanceSq = camera && p ? (p[0]-camera.x)**2 + (p[1]-camera.y)**2 + (p[2]-camera.z)**2 : 0;
             const reach = entity.capitalClass ? GLB_FETCH_CAPITAL : GLB_FETCH_FIGHTER;
@@ -7165,8 +7209,7 @@ export class SpaceRenderer {
             this.prepareTrafficWarmup(stage,[[variant,model],...alternates.map(hull=>[variant,hull])]);
             if(!stage.children.length)return true;
             this.stationWarmupTarget??=new THREE.WebGLRenderTarget(1,1,{type:THREE.HalfFloatType});
-            const holdAtlas = () => this.forecastVariants?.has(variant) && !this.combatHullPriority &&
-                performance.now() < this.departureQuietUntil;
+            const holdAtlas = () => this.forecastHeld(variant);
             if(!await prepareSceneTextures(this.renderer,stage,shouldCancel,this.textureUploads,holdAtlas)||shouldCancel())return false;
             const shadow=this.renderer.shadowMap,lighting={enabled:shadow.enabled,type:shadow.type,
                 cast:this.sunLight?.castShadow,fog:this.scene.fog,environment:this.scene.environment};
@@ -7486,7 +7529,7 @@ export class SpaceRenderer {
             // Stations and parked hulls can finish loading after the primitive
             // scene. Include them before compiling, not on the first flyby.
             const encounterAssets = wait(Promise.race([
-                Promise.allSettled([layouts,nearby, this.stationLodLoad, ...(this.stationModelLoads?.values() ?? []), ...(this.glbShipLoading?.values() ?? [])]),
+                Promise.allSettled([layouts,nearby,this.galacticBandReady, this.stationLodLoad, ...(this.stationModelLoads?.values() ?? []), ...(this.glbShipLoading?.values() ?? [])]),
                 new Promise(resolve => { timeoutId = setTimeout(resolve, assetTimeoutMs); }),
             ]));
             // Build flight effects and request the drone models while nearby
@@ -7827,6 +7870,24 @@ export class SpaceRenderer {
             this.resizeBloomTargets();
         if(outputChanged&&this.pixelSceneTarget)this.ensurePixelPipeline();
     }
+    async prepareRestoredDockView(stillDocked) {
+        const generation=this.contextGeneration;
+        const stop=()=>this.disposed || this.contextLost || this.contextGeneration!==generation ||
+            !stillDocked() || globalThis.document?.hidden;
+        if (stop()) return;
+        // A restored context has lost even the sky and fullscreen resolve.
+        // Submit the real dock camera first, before optional traffic uploads.
+        // Keep links for the other visible bearings in this same context.
+        this.render();
+        const target = this.bloomSceneTarget ?? this.pixelSceneTarget;
+        const visible = {
+            traverse: visit => this.scene.traverseVisible(visit),
+            traverseVisible() {}, // compile() gathers lights from this.scene
+        };
+        const programs = compileScenePrograms(this.renderer, visible, this.camera, target, this.scene);
+        if (await prepareLinkedPrograms(this.renderer, programs, {shouldCancel:stop}) && !stop())
+            await waitForRenderWork(this.renderer, {shouldCancel:stop});
+    }
     onContextLost = (event) => {
         event.preventDefault();
         this.contextLost = true;
@@ -7838,6 +7899,7 @@ export class SpaceRenderer {
         this.contextLost = false;
         if(this.blackHoleSky)this.blackHoleSky.version=undefined;
         this.resize();
+        this.restoreDockView?.();
     };
     // Model loading can replace provisional meshes during warmup as well as
     // during shutdown. Keep those materials valid for the readiness poll.
@@ -7906,6 +7968,7 @@ export class SpaceRenderer {
         window.removeEventListener('resize', this.resize);
         this.containerResizeObserver?.disconnect();
         this.renderer.domElement.removeEventListener('webglcontextlost', this.onContextLost);
+        clearTimeout(this.dockAtlasTimer);
         this.renderer.domElement.removeEventListener('webglcontextrestored', this.onContextRestored);
         // Separate GLB clones from their cached owners before disposing the
         // scene, so shared hull resources are released by the cache alone.

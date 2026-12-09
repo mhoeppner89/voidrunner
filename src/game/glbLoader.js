@@ -15,7 +15,7 @@ const LITTLE_ENDIAN = new Uint8Array(new Uint32Array([1]).buffer)[0] === 1;
 // loads. Browsers without transferable ImageBitmaps use the same GL settings.
 let imageWorker, workerUnavailable = false, imageRequest = 0;
 const waitingImages = new Map();
-function workerBitmap(blob) {
+function workerBitmap(blob, flipY) {
     if (workerUnavailable || typeof Worker === 'undefined') return;
     if (!imageWorker) {
         try {
@@ -36,18 +36,18 @@ function workerBitmap(blob) {
     const id = ++imageRequest;
     return new Promise(resolve => {
         waitingImages.set(id,resolve);
-        try { imageWorker.postMessage({id,blob}); }
+        try { imageWorker.postMessage({id,blob,flipY}); }
         catch { waitingImages.delete(id); resolve(); }
     });
 }
 
-export async function decodeModelImage(blob) {
+export async function decodeModelImage(blob, flipY = false) {
     if (typeof createImageBitmap === 'function') {
-        const image = await workerBitmap(blob);
+        const image = await workerBitmap(blob,flipY);
         if (image) return image;
         try {
             return await createImageBitmap(blob,{
-                imageOrientation:'none', premultiplyAlpha:'none', colorSpaceConversion:'none',
+                imageOrientation:flipY?'flipY':'none', premultiplyAlpha:'none', colorSpaceConversion:'none',
             });
         } catch { /* The HTML decoder can still support this image format. */ }
     }
@@ -149,11 +149,12 @@ export async function loadGlb(url, imageBatch, options) {
         const arrayBuffer = options?.packed
             ? await fetchModelBytes(url + '.gz').catch(() => fetchModelBytes(url))
             : await fetchModelBytes(url, options?.transferPriority);
+        await options?.beforeBuild?.();
         return await buildGlbScene(arrayBuffer, imageBatch, {...options, modelURL:url, reuseImages:true});
     } finally { activeLoads--; }
 }
 
-export async function buildGlbScene(arrayBuffer, imageBatch, { omitDetailMaps = false, reuseImages = false, modelURL, renderer, exactPositions = false } = {}) {
+export async function buildGlbScene(arrayBuffer, imageBatch, { omitDetailMaps = false, reuseImages = false, modelURL, renderer, beforeBuild, exactPositions = false } = {}) {
     const { json, bin } = parseContainer(arrayBuffer);
     const views = (json.bufferViews ?? []).map(view => bin.subarray(view.byteOffset ?? 0, (view.byteOffset ?? 0) + view.byteLength));
     if (json.extensionsRequired?.includes('EXT_meshopt_compression')) {
@@ -202,6 +203,7 @@ export async function buildGlbScene(arrayBuffer, imageBatch, { omitDetailMaps = 
                 image.uri?.match(/^\.\.\/shared\/([0-9a-f]{64})\.(?:png|webp|jpg)$/)?.[1]);
         }
     } finally { ktx?.dispose(); }
+    await beforeBuild?.();
     const wrapping = (value) => value === 33071 ? THREE.ClampToEdgeWrapping : value === 33648 ? THREE.MirroredRepeatWrapping : THREE.RepeatWrapping;
     const textureDefs = json.textures ?? sources.map((_, source) => ({ source }));
     const textures = textureDefs.map((definition, index) => {

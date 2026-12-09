@@ -2,6 +2,18 @@
 // compressed maps in the release manifest without hashing pixels on device.
 export function trackLaunchImages() {
     const meta = new WeakMap(), decodes = [];
+    const lifecycle = window.deviceProbe.launchLifecycle = [];
+    for (const kind of ['webglcontextlost','webglcontextrestored','visibilitychange']) {
+        document.addEventListener(kind,e=>lifecycle.push({kind,at:performance.now(),canvas:e.target.id,hidden:document.hidden}),true);
+    }
+    for (const level of ['warn','error']) {
+        const log=console[level];
+        console[level]=function(message,...args) {
+            if (/warm-up|context|hull|station|shader|preparation|timed out/i.test(String(message)))
+                lifecycle.push({kind:level,at:performance.now(),message:String(message),detail:String(args[0]??'')});
+            return log.call(this,message,...args);
+        };
+    }
     window.deviceProbe.launchImages = meta;
     window.deviceProbe.launchDecodes = decodes;
     // Transferred images bypass the window's createImageBitmap.
@@ -96,7 +108,9 @@ export async function observeLaunch() {
         raf=requestAnimationFrame(check);
         await pause(600);
         const snapshot=()=>({loaded:[...world.glbShipModels.keys()],pending:[...world.glbShipLoading.keys()].filter(k=>!world.glbShipModels.has(k)),
-            localStation:world.stationColliders?.has('helix'),programs:renderer.info.programs.length});
+            localStation:world.stationColliders?.has('helix'),programs:renderer.info.programs.length,
+            contextGeneration:world.contextGeneration??0,contextLost:world.contextLost,unlinked:[...(world.unlinkedShipModels?.keys()??[])],
+            forecast:[...(world.forecastVariants??[])]});
         const before=snapshot(),command=at();
         performance.mark('voidrunner-launch-command');
         if (!await rt.launch()) throw Error('Helix launch refused');
@@ -116,7 +130,7 @@ export async function observeLaunch() {
             previous=end;
         }
         return {command,visible,latency:visible-command,gaps,submits,callbacks,calls,stations,before,after:snapshot(),
-            decodes:deviceProbe.launchDecodes,viewport:[innerWidth,innerHeight],canvas:[gl.drawingBufferWidth,gl.drawingBufferHeight],
+            decodes:deviceProbe.launchDecodes,lifecycle:deviceProbe.launchLifecycle,viewport:[innerWidth,innerHeight],canvas:[gl.drawingBufferWidth,gl.drawingBufferHeight],
             dock:port,serviceWorker:!!navigator.serviceWorker?.controller};
     } finally { cancelAnimationFrame(raf); for(const reset of restore.reverse()) reset(); }
 }
@@ -135,11 +149,11 @@ export async function checkModelImage() {
         html.src=url; await html.decode();
         bitmap=await decodeModelImage(blob);
         const frame=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,frame);
-        const read=(image,format)=>{
+        const read=(image,format,flipY)=>{
             const texture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,texture);
             gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);
             gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
-            gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+            gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,flipY);
             gl.texImage2D(gl.TEXTURE_2D,0,format,gl.RGBA,gl.UNSIGNED_BYTE,image);
             gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,texture,0);
             if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('Incomplete image fixture');
@@ -147,11 +161,26 @@ export async function checkModelImage() {
             gl.deleteTexture(texture);return [...pixels];
         };
         const expected=[204,51,153,85,17,251,73,255,11,82,229,255,102,204,51,170];
-        const rows=[gl.RGBA8,gl.SRGB8_ALPHA8].map(format=>{
-            const reference=read(html,format),actual=read(bitmap,format);
-            const error=Math.max(...actual.map((n,i)=>Math.max(Math.abs(n-reference[i]),Math.abs(n-expected[i]))));
-            return {format,reference,actual,error};
-        });
+        const rows=[];
+        for (const flipY of [false,true]) {
+            if (flipY) { bitmap.close?.(); bitmap=await decodeModelImage(blob,true); }
+            const pixels=flipY?[...expected.slice(8),...expected.slice(0,8)]:expected;
+            for(const format of [gl.RGBA8,gl.SRGB8_ALPHA8]){
+                const reference=read(html,format,flipY),actual=read(bitmap,format,flipY);
+                const error=Math.max(...actual.map((n,i)=>Math.max(Math.abs(n-reference[i]),Math.abs(n-pixels[i]))));
+                rows.push({format,flipY,reference,actual,error});
+            }
+        }
         return {source:bitmap.constructor.name,rows,pass:rows.every(r=>r.error<=1)};
     } finally { URL.revokeObjectURL(url);bitmap?.close?.();gl?.getExtension('WEBGL_lose_context')?.loseContext(); }
+}
+
+export async function restoreDockContext() {
+    const world=__VOID_PRIVATEER__.getRuntime().renderer, canvas=world.renderer.domElement;
+    const extension=world.renderer.getContext().getExtension('WEBGL_lose_context');
+    if(!extension)throw Error('Context-loss fixture unavailable');
+    await new Promise(resolve=>{
+        canvas.addEventListener('webglcontextlost',()=>setTimeout(()=>extension.restoreContext(),50),{once:true});
+        canvas.addEventListener('webglcontextrestored',resolve,{once:true});extension.loseContext();
+    });
 }

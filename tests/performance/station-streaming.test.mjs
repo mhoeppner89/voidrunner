@@ -426,13 +426,16 @@ test('interrupted station and graveyard links keep the visible fallback and its 
  r.graveyardPlating.dispose();r.stationWarmupTarget.dispose();
 });
 
-test('docking resumes forecast uploads and an urgent pilot promotes the pending hull without refetching',()=>{
+test('docking resumes forecast uploads and an urgent pilot promotes the pending hull without refetching', t=>{
+    t.mock.timers.enable({apis:['setTimeout']});
     const r=Object.create(SpaceRenderer.prototype),loads=[];
     r.glbShipModels=new Map();r.glbShipLoading=new Map();
     r.ensureGlbShipModel=id=>{loads.push(id);r.glbShipLoading.set(id,Promise.resolve());};
     r.beginDeparture('helix');
     r.preloadGlbShips(['torsas','torsas'],{departure:true,encounter:true});
-    assert.equal(r.departureQuietUntil,0);assert.deepEqual(loads,['torsas']);
+    assert.equal(r.departureQuietUntil,0);assert.deepEqual(loads,[]);
+    r.preloadDockedAtlases();assert.deepEqual(loads,[]);
+    t.mock.timers.tick(4000);assert.deepEqual(loads,['torsas']);
     r.beginDeparture('rook');
     const trader={id:'lane-2',role:'trader'};
     r.queueTrafficHull(trader,'torsas',true);

@@ -1396,6 +1396,14 @@ export class GameSession extends FieldCollision {
         yield* renderer.scenePreparation;
         delete renderer.scenePreparation;
         this.renderer = renderer;
+        renderer.restoreDockView = () => {
+            const port=this.save.player.dockedAt;
+            if (this.flightPrepared && port && !this.launchPreparing)
+                requestAnimationFrame(() => {
+                    void renderer.prepareRestoredDockView(() => this.active && this.save.player.dockedAt === port && !this.launchPreparing)
+                        .catch(error => console.warn('Dock view recovery interrupted.', error));
+                });
+        };
         this.renderer.setSystem?.(this.save.player.systemId);
         if (this.qualityScale !== 1)
             this.renderer.setQualityScale(this.qualityScale);
@@ -1449,11 +1457,14 @@ export class GameSession extends FieldCollision {
         this.renderer.syncShips(this.ships);
         this.renderer.syncProjectiles(this.projectiles, this.projStore);
         this.renderer.syncPickups(this.pickups, this.pickupStore);
-        // On a timeout or a backgrounded tab the first visible frame performs
-        // the fallback. A forced draw here would block the same loading veil.
+        // A lost context or a timed-out warmup can leave no resident programs.
+        // Give the visible dock a chance to warm its real view after release.
+        let restoreDockView=false;
         if (!globalThis.document?.hidden) {
+            const generation=this.renderer.contextGeneration;
             const ready = await this.renderer.prepareActiveScene?.({docked:Boolean(dock),departureStation:dock});
-            if (ready !== false && !globalThis.document?.hidden) {
+            restoreDockView = Boolean(dock) && (ready === false || generation !== this.renderer.contextGeneration);
+            if (!restoreDockView && ready !== false && !globalThis.document?.hidden) {
                 const stationCollider=this.renderer.stationColliders?.get(dock);
                 if(stationCollider) fittedPlayerBerths(dock,playerShipVariant(this.save.player.shipId),stationCollider);
                 this.renderer.markVisibleShipsPresented?.();
@@ -1461,6 +1472,8 @@ export class GameSession extends FieldCollision {
             }
         }
         this.flightPrepared = true;
+        if (restoreDockView) this.renderer.restoreDockView?.();
+        if (dock) this.renderer.preloadDockedAtlases?.();
     }
     currentNavLocationIds() {
         const ids = navLocationIdsForSystem(this.save.player.systemId);
@@ -14542,6 +14555,7 @@ export class GameSession extends FieldCollision {
         if (this.renderer.preloadGlbShips) {
             const arrivals = this.departureTrafficHulls(LOCATIONS[locationId]);
             this.renderer.preloadGlbShips(arrivals.map(npcFlightVariant),{encounter:true,departure:true});
+            this.renderer.preloadDockedAtlases?.();
         }
         if(this.ui.afterDockArrival)this.ui.afterDockArrival(()=>{if(this.save.player.dockedAt===locationId)this.showTutorialDockBriefing();});
         else this.showTutorialDockBriefing();
