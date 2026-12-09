@@ -1,3 +1,7 @@
+## 0.8.2rt — Quieter radio
+
+- Pilots talk less in flight. Banter, greetings and taunts leave longer pauses and don't repeat a line for five minutes. Combat calls wait a little and don't repeat for two minutes. Mission lines and warnings still come through right away.
+
 ## 0.8.2rs — Patrol voices
 
 - More Concord patrols and veteran pirates speak German on the radio.

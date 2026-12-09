@@ -709,6 +709,14 @@ const NEUTRAL_CHAT_RANGE = 50;
 // hostiles can't drown the comms bar — each line is fully visible before the
 // next lands. Story lines bypass the gate (they mute everything else).
 const CHATTER_GAP = 9;
+// Not every line is worth the channel (user: too much chatter and repetition).
+// Essential lines (orders, inspections, surrender, convoys, mugs) only need
+// CHATTER_GAP. Tactical calls wait `gap` seconds after the previous line of any
+// kind, optional chatter (banter, taunts, greetings, cries) longer, and neither
+// repeats a line heard within `repeat` seconds. Tactical events also keep their
+// own TACTICAL_EVENT_GAP, so one fight does not call "cover" every pass.
+const CHATTER_TIERS = { essential: { gap: 0, repeat: 0 }, tactical: { gap: 15, repeat: 120 }, ambient: { gap: 30, repeat: 300 } };
+const TACTICAL_EVENT_GAP = 30;
 const TACTICAL_LINES = {
     cover: ["Shields failing. Taking cover!", "Too hot! Ducking behind cover.", "Cover me. Shields won't hold."],
     flank: ["Going around. Keep them busy!", "Draw their fire. I'll take the flank.", "Stay on them. Coming in wide."],
@@ -8074,6 +8082,21 @@ export class GameSession extends FieldCollision {
     chatterOpen() {
         return !this.missionCommsActive() && this.save.world.time >= (this.nextChatterAt ?? 0);
     }
+    // Whether a line of this tier may speak now: optional lines wait longer
+    // after the last line and never repeat a line heard recently.
+    chatterAllowed(text, tier = 'essential') {
+        const rule = CHATTER_TIERS[tier] ?? CHATTER_TIERS.essential, now = this.save.world.time;
+        if (rule.gap && now < (this.lastChatterAt ?? -Infinity) + rule.gap) return false;
+        return !rule.repeat || now >= (this.recentChatter?.get(text) ?? -Infinity) + rule.repeat;
+    }
+    noteChatter(text, now = this.save.world.time) {
+        this.nextChatterAt = now + CHATTER_GAP;
+        this.lastChatterAt = now;
+        const heard = this.recentChatter ??= new Map();
+        heard.delete(text); heard.set(text, now);
+        // Oldest first: drop what no tier remembers any more.
+        for (const [old, at] of heard) { if (now - at <= CHATTER_TIERS.ambient.repeat && heard.size <= 200) break; heard.delete(old); }
+    }
     missionCommsActive() {
         const message = this.ui?.commsMessage;
         return this.storyLineActive() || message?.reserved || message?.story || message?.pinned;
@@ -8092,19 +8115,23 @@ export class GameSession extends FieldCollision {
             || this.save.world.time < (this.tutorialRadioUntil ?? 0)
             || tupleDistanceSq(ship.position, player.position) > 1500 ** 2) return;
         const lines = TACTICAL_LINES[event];
+        if (this.save.world.time < (this.tacticalEventAt?.[event] ?? -Infinity) + TACTICAL_EVENT_GAP) return;
         const sequence = this.tacticalLineSequence ?? 0;
         let index = ((ship.portraitIndex ?? 0) + sequence) % lines.length;
         if (lines[index] === this.lastTacticalLine) index = (index + 1) % lines.length;
         index=voicedIndex(this.voice,ship,lines,index);
+        if (!this.sayPilotLine(ship, lines[index], { tier: 'tactical' })) return false;
         this.lastTacticalLine = lines[index];
         this.tacticalLineSequence = sequence + 1;
-        return this.sayPilotLine(ship, lines[index]);
+        (this.tacticalEventAt ??= {})[event] = this.save.world.time;
+        return true;
     }
     // The single path every pilot line lands through: stamps the global gap,
     // then shows the line with the speaker's relation color and chirp.
-    sayPilotLine(ship, line, relation = this.shipRelation(ship)) {
+    sayPilotLine(ship, line, { tier = 'essential' } = {}) {
         if (this.missionCommsActive()) return false;
-        this.nextChatterAt = this.save.world.time + CHATTER_GAP;
+        if (!this.chatterAllowed(t(line), tier)) return false;
+        this.noteChatter(t(line));
         // Localize here — the single path every spoken line lands through.
         // Lines already localized at their pool definition pass through
         // unchanged (the catalog key is English; a German string simply has
@@ -8117,7 +8144,7 @@ export class GameSession extends FieldCollision {
     // callsign at once so the player sees who folded.
     sayGroupLine(ships, line) {
         if (this.missionCommsActive()) return;
-        this.nextChatterAt = this.save.world.time + CHATTER_GAP;
+        this.noteChatter(t(line));
         this.ui.showGroupLine?.(ships.map((ship) => ship.name), t(line), this.shipRelation(ships[0]), 6000, ships[0]?.faction, ships[0]?.portraitIndex,ships[0]?.id);
         this.audio?.playComms?.(ships[0].pilot.temperament);
     }
@@ -8282,6 +8309,7 @@ export class GameSession extends FieldCollision {
             line.speaker.includes('traffic control')?'stock-traffic-control':'stock-local-radio');
         this.audio?.playComms?.('steady');
         heard.push(line.id);
+        this.noteChatter(text, now);
         this.nextChatterAt = now + duration / 1000 + 12;
         this.nextTravelRadioAt = now + duration / 1000 + 24;
         this.persistSave();
@@ -8349,7 +8377,7 @@ export class GameSession extends FieldCollision {
         const line = this.pickPilotLine(ship, key, lines);
         // Chatter goes to the top-center comms bar, not the toast stack —
         // several hostiles talking should never bury real alerts.
-        this.sayPilotLine(ship, key === 'rank' ? t(line).replace('{rank}', t(this.rankTitle())) : t(line));
+        this.sayPilotLine(ship, key === 'rank' ? t(line).replace('{rank}', t(this.rankTitle())) : t(line), { tier: 'ambient' });
     }
     // Proximity mutter: a pilot says one thing when the player closes inside
     // PROXIMITY_RANGE — a reaction to being noticed, on top of the timed
@@ -8397,7 +8425,7 @@ export class GameSession extends FieldCollision {
             && this.save.world.time >= (ship.nextProximityAt ?? 0)) {
             ship.nextProximityAt = this.save.world.time + 25 + ship.proxRng() * 20;
             const line = pool.proximity[voicedIndex(this.voice,ship,pool.proximity,Math.floor(ship.proxRng()*pool.proximity.length))];
-            this.sayPilotLine(ship, line);
+            this.sayPilotLine(ship, line, { tier: 'ambient' });
         }
         ship.nearPlayer = within;
     }
@@ -8425,19 +8453,19 @@ export class GameSession extends FieldCollision {
                 ? this.marketBanterLine(ship)
                 : undefined;
             if (banter)
-                this.sayPilotLine(ship, banter);
+                this.sayPilotLine(ship, banter, { tier: 'ambient' });
             else if (ship.role === 'patrol') {
                 const pool = PATROL_GREET_LINES;
                 const line = pool[voicedIndex(this.voice,ship,pool,Math.floor(ship.proxRng()*pool.length))];
-                this.sayPilotLine(ship, line);
                 // The cordon pilot's greeting invites a courtesy reply while it
                 // is still fresh (see patrolReply / ui REPLY chip).
-                this.patrolReplyWindow = { shipId: ship.id, until: this.save.world.time + PATROL_REPLY_SECONDS };
+                if (this.sayPilotLine(ship, line, { tier: 'ambient' }))
+                    this.patrolReplyWindow = { shipId: ship.id, until: this.save.world.time + PATROL_REPLY_SECONDS };
             }
             else {
                 const pool = ship.pilot ? PILOT_LINES[ship.pilot.temperament]?.greet : undefined;
                 if (pool?.length)
-                    this.sayPilotLine(ship, pool[voicedIndex(this.voice,ship,pool,Math.floor(ship.proxRng()*pool.length))]);
+                    this.sayPilotLine(ship, pool[voicedIndex(this.voice,ship,pool,Math.floor(ship.proxRng()*pool.length))], { tier: 'ambient' });
             }
         }
         ship.nearNeutral = within;
@@ -8520,7 +8548,7 @@ export class GameSession extends FieldCollision {
         if (!pool?.length)
             return;
         const line = pool[voicedIndex(this.voice,ship,pool,Math.floor(ship.aiRng()*pool.length))];
-        this.sayPilotLine(ship, line);
+        this.sayPilotLine(ship, line, { tier: 'tactical' });
     }
     // A pilot the player spared occasionally pays the debt when scanned: a tip
     // about a valuable wreck (flagged on the scanner, if any remain) or a
@@ -8616,7 +8644,7 @@ export class GameSession extends FieldCollision {
         const line = this.pickPilotLine(ship, 'hittaunt', lines);
         // Chatter goes to the comms bar like the timer lines — a landed shot is
         // just a sharper moment to speak up.
-        this.sayPilotLine(ship, line);
+        this.sayPilotLine(ship, line, { tier: 'ambient' });
     }
     npcSignatureRange(ship) {
         if (ship.arrivalSignatureUntil > this.save.world.time) return this.playerStats().radarRange;
@@ -9048,12 +9076,12 @@ export class GameSession extends FieldCollision {
         if (kind === 'patrol') {
             const pool = PATROL_SEARCH_LINES.lost;
             if (pool?.length && this.chatterOpen())
-                this.sayPilotLine(ship, pool[Math.floor(started * 7) % pool.length]);
+                this.sayPilotLine(ship, pool[Math.floor(started * 7) % pool.length], { tier: 'tactical' });
         }
         else {
             const pool = SEARCH_LOST_HOSTILE_LINES;
             if (pool?.length && this.chatterOpen())
-                this.sayPilotLine(ship, pool[Math.floor(started * 7) % pool.length]);
+                this.sayPilotLine(ship, pool[Math.floor(started * 7) % pool.length], { tier: 'tactical' });
         }
     }
     // Open a search at the last-known position. The anchor arrives as a tuple
@@ -9117,7 +9145,7 @@ export class GameSession extends FieldCollision {
             return;
         const lines = PIRATE_CHASE_LINES[ship.pilot?.temperament] ?? PIRATE_CHASE_LINES.steady;
         if (lines?.length)
-            this.sayPilotLine(ship, lines[Math.floor(ship.aiRng() * lines.length)]);
+            this.sayPilotLine(ship, lines[Math.floor(ship.aiRng() * lines.length)], { tier: 'tactical' });
     }
     // A readable label for a ship's current task, for the target monitor's
     // readout once the ship is scanned (see buildHudModel). Trade and smuggle
@@ -11449,7 +11477,7 @@ export class GameSession extends FieldCollision {
                     this.audio.play('alert');
                     const distressPool = PILOT_LINES.timid.distress;
                     if (distressPool?.length && this.chatterOpen())
-                        this.sayPilotLine(ship, distressPool[Math.floor(ship.aiRng() * distressPool.length)]);
+                        this.sayPilotLine(ship, distressPool[Math.floor(ship.aiRng() * distressPool.length)], { tier: 'ambient' });
                 }
             }
         }
@@ -11522,7 +11550,7 @@ export class GameSession extends FieldCollision {
                     if (distressPool?.length) {
                         ship.nextDistressAt = this.save.world.time + 6 + ship.aiRng() * 8;
                         const line = distressPool[Math.floor(ship.aiRng() * distressPool.length)];
-                        this.sayPilotLine(ship, line);
+                        this.sayPilotLine(ship, line, { tier: 'ambient' });
                     }
                 }
             }
@@ -12058,7 +12086,7 @@ export class GameSession extends FieldCollision {
         victim.attackerId = undefined;
         victim.lastAttackerHitAt = undefined;
         if (RESCUE_GRATITUDE_LINES.length && this.chatterOpen())
-            this.sayPilotLine(victim, RESCUE_GRATITUDE_LINES[Math.floor(victim.aiRng() * RESCUE_GRATITUDE_LINES.length)]);
+            this.sayPilotLine(victim, RESCUE_GRATITUDE_LINES[Math.floor(victim.aiRng() * RESCUE_GRATITUDE_LINES.length)], { tier: 'tactical' });
         const tip = Math.round(RESCUE_TIP_BASE + victim.aiRng() * RESCUE_TIP_RANGE);
         this.save.player.credits = (this.save.player.credits ?? 0) + tip;
         recordSortieCredit(this.save, tip, 'rescues');

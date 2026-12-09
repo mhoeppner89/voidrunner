@@ -235,23 +235,46 @@ test('tactical comms share one global gap, rotate lines across speakers and yiel
     s.save.world.time=8;
     s.tacticalBark(a,'flank');
     assert.equal(heard.length,1);
+    // The same call stays quiet for TACTICAL_EVENT_GAP, whoever makes it.
+    s.save.world.time=20;
+    s.tacticalBark(b,'flank');
+    assert.equal(heard.length,1);
     for (let i=1;i<=6;i++) {
-        s.save.world.time=i*9;
+        s.save.world.time=i*41;
         s.tacticalBark(i%2?a:b,'flank');
         assert.notEqual(heard.at(-1),heard.at(-2));
     }
+    assert.equal(heard.length,7);
     assert.equal(new Set(heard).size,3);
-    s.save.world.time=70;
-    s.storyLineUntil=80;
+    s.save.world.time=260;
+    s.storyLineUntil=270;
     s.tacticalBark(a,'cover');
     assert.equal(heard.length,7);
-    s.save.world.time=81;
+    s.save.world.time=271;
     s.ui.commsMessage={story:true,pinned:false};
     s.tacticalBark(a,'cover');
     assert.equal(heard.length,7);
     s.ui.commsMessage={pinned:true};
     s.tacticalBark(a,'cover');
     assert.equal(heard.length,7);
+});
+test('optional chatter waits longer than essential lines and never repeats a recent line', () => {
+    const s=session(), a=fighter(s,[0,0,100]);
+    const heard=[];
+    s.ui.showPilotLine=(name,line)=>heard.push(line);
+    assert.equal(s.sayPilotLine(a,'Order received.'),true);
+    s.save.world.time=10;
+    assert.equal(s.sayPilotLine(a,'Nice ship.',{tier:'ambient'}),false,'banter waits 30 s after any line');
+    assert.equal(s.sayPilotLine(a,'Breaking left.',{tier:'tactical'}),false,'tactical calls wait 15 s');
+    assert.equal(s.sayPilotLine(a,'Second order.'),true,'essential lines keep the 9 s gap only');
+    s.save.world.time=45;
+    assert.equal(s.sayPilotLine(a,'Nice ship.',{tier:'ambient'}),true);
+    s.save.world.time=100;
+    assert.equal(s.sayPilotLine(a,'Nice ship.',{tier:'ambient'}),false,'the same banter is not repeated within five minutes');
+    assert.equal(s.sayPilotLine(a,'Fine day.',{tier:'ambient'}),true);
+    s.save.world.time=350;
+    assert.equal(s.sayPilotLine(a,'Nice ship.',{tier:'ambient'}),true);
+    assert.deepEqual(heard,['Order received.','Second order.','Nice ship.','Fine day.','Nice ship.']);
 });
 test('a wingman only calls a tracking pursuer in the rear hemisphere', () => {
     const s=session(), ally=fighter(s,[0,50,0]), enemy=fighter(s,[0,0,150]);
@@ -478,7 +501,7 @@ test('an unpinned mission transmission owns the bar until its display timer fini
         const mission=ui.commsMessage;
         assert.equal(mission.callsign,name);
         assert.ok(!mission.story && !mission.pinned);
-        s.save.world.time+=10;
+        s.save.world.time+=40;
         s.tacticalBark(enemy,'cover');
         assert.equal(ui.commsMessage,mission);
         timer.fn();
