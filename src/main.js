@@ -669,6 +669,10 @@ window.__VOID_PRIVATEER__ = {
     spawnFrigate: variant => ['caravan','rookery','skidbladnir'].includes(variant) ? session?.spawnTrafficCapital(variant,undefined,true)?.id : undefined,
     spawnCorvette: variant => session?.spawnCorvette(variant)?.id,
     getRuntime: () => session,
+    pinFlightPerformance: async (settings) => {
+        const { pinFlightPerformance } = await import('./game/flightPerformancePin.js');
+        return pinFlightPerformance(session, settings);
+    },
     startPerformanceCapture: async (options = {}) => {
         const { startFlightCapture } = await import('./game/flightDiagnostics.js');
         return startFlightCapture(session, options);
