@@ -307,7 +307,11 @@ export class MusicDirector {
         this.sweep(now);
         if (now < (this.holdUntil ?? 0)) return;
         if (place) { this.systemId = place.systemId; this.regionId = place.regionId; this.dockId = place.dockId; }
-        const slot = context === 'station' ? `station:${this.dockId ?? ''}` : context;
+        if (context === 'station' && (this.stationSlot === undefined || this.slotDockId !== this.dockId)) {
+            this.slotDockId = this.dockId;
+            this.stationSlot = `station:${this.dockId ?? ''}`;
+        }
+        const slot = context === 'station' ? this.stationSlot : context;
         if (slot !== this.slot) {
             // Combat, docking and undocking change at once; calm places settle first.
             // An emptied slot is a forced restart (death, the review page).

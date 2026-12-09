@@ -326,6 +326,24 @@ test('inversion applies to keyboard and gamepad steering too', () => {
     input.dispose();gamepads=[];
 });
 
+test('docked input consumes menu keys once and discards flight edges before launch', () => {
+    const input = createInput(new FakeRoot());
+    input.setGamepadBlocked(true);
+    emitKey('KeyK');
+    emitKey('KeyT');
+    input.touchEdges.add('pause');
+    input.touchEdges.add('missile');
+    input.throttleSet = 0.9;
+    assert.deepEqual(input.getActions(true), {map:true, pause:true});
+    assert.deepEqual(input.getActions(true), {map:false, pause:false});
+    input.setGamepadBlocked(false);
+    const flight = input.getActions();
+    assert.equal(flight.targetNext, false);
+    assert.equal(flight.missile, false);
+    assert.equal(flight.throttleSet, undefined);
+    input.dispose();
+});
+
 test('blur clears held and pending input state', () => {
     const controls = makeTouchRoot();
     const input = createInput(controls.root);

@@ -24,7 +24,7 @@ export class AmbienceAudio {
     constructor(manager) {
         this.manager = manager;
         const context = manager.context;
-        this.timers = new Map();
+        this.detailTimes = [];
         this.sources = [];
         const noise = context.createBufferSource();
         noise.buffer = manager.pinkBuffer; noise.loop = true;
@@ -76,18 +76,28 @@ export class AmbienceAudio {
         manager.setEngineTarget(this.planet.gain, planetside ? 1 : 0, now, 0.5);
         manager.setEngineTarget(this.region.gain, docked ? 0 : REGION_PRESENCE[context] ?? 0, now, 1.2);
         const place = docked ? (room === 'bar' || room === 'market' ? room : planetside ? 'planetDock' : 'station') : context;
-        if (place !== this.place) { this.place = place; this.timers.clear(); }
         const details = DETAILS[place];
-        for (let index = 0; details && index < details.length; index += 1) {
-            const detail = details[index], event = detail[0], min = detail[1], max = detail[2];
-            let remaining = this.timers.get(event);
-            if (remaining === undefined) remaining = min * 0.4 + Math.random() * (max - min);
-            remaining -= dt;
-            if (remaining <= 0) {
-                manager.play(event, detail[3] * (0.7 + Math.random() * 0.5), Math.random() * 1.7 - 0.85);
-                remaining = min + Math.random() * (max - min);
+        if (place !== this.place) {
+            this.place = place;
+            this.detailTimes.length = 0;
+            this.nextDetail = Infinity;
+            for (let i = 0; details && i < details.length; i++) {
+                const [, min, max] = details[i];
+                const at = now + min * 0.4 + Math.random() * (max - min);
+                this.detailTimes[i] = at;
+                this.nextDetail = Math.min(this.nextDetail, at);
             }
-            this.timers.set(event, remaining);
+        }
+        if (now < this.nextDetail) return;
+        this.nextDetail = Infinity;
+        for (let i = 0; details && i < details.length; i++) {
+            let at = this.detailTimes[i];
+            if (at <= now) {
+                const [event, min, max, level] = details[i];
+                manager.play(event, level * (0.7 + Math.random() * 0.5), Math.random() * 1.7 - 0.85);
+                at = this.detailTimes[i] = now + min + Math.random() * (max - min);
+            }
+            this.nextDetail = Math.min(this.nextDetail, at);
         }
     }
 

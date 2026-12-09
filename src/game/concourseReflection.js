@@ -24,12 +24,19 @@ uniform sampler2D tReflection;uniform float uOpacity;uniform vec2 uOrigin;varyin
  }
  configure(opacity){this.opacity=opacity;this.setHeight(1);this.plane.visible=opacity>0;this.dirty=true;}
  setHeight(fade){this.material.uniforms.uOpacity.value=this.opacity*fade;}
+ // The pad camera moves only when framing the room. A new mirrored image
+ // still follows the moving hull every 200 ms.
+ frameCamera(camera){
+  this.camera.copy(camera,false);this.camera.matrixWorldAutoUpdate=true;
+  this.camera.position.y=-camera.position.y;this.camera.up.set(0,-1,0);this.camera.lookAt(0,0,0);this.camera.updateMatrixWorld();
+  this.camera.matrixWorldAutoUpdate=false;
+  this.matrix.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(this.camera.projectionMatrix).multiply(this.camera.matrixWorldInverse);
+ }
  update(view,now){
   if(!this.plane.visible||this.material.uniforms.uOpacity.value<=.001||(view.phase==='idle'&&!this.dirty&&now<this.nextAt))return;
+  if(this.dirty)this.frameCamera(view.renderCamera??view.camera);
   this.dirty=false;this.nextAt=now+200;
-  const {renderer,scene,ground,pivot}=view,camera=view.renderCamera??view.camera,previous=renderer.getRenderTarget(),visible=ground.visible;
-  this.camera.copy(camera);this.camera.position.y=-camera.position.y;this.camera.up.set(0,-1,0);this.camera.lookAt(0,0,0);this.camera.updateMatrixWorld();
-  this.matrix.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(this.camera.projectionMatrix).multiply(this.camera.matrixWorldInverse);
+  const {renderer,scene,ground,pivot}=view,previous=renderer.getRenderTarget(),visible=ground.visible;
   this.material.uniforms.uOrigin.value.set(pivot.position.x,pivot.position.z);
   this.plane.visible=false;ground.visible=false;
   try{renderer.setRenderTarget(this.target);renderer.render(scene,this.camera);}
