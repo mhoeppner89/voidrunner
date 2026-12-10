@@ -161,18 +161,26 @@ export function prepareSceneTextures(renderer, scene, shouldCancel = () => false
         }
     });
     const pending = textures.values();
+    function submit(texture, image) {
+        if (uploads && (image?.width ?? 0) * (image?.height ?? 0) >= 256 * 256 &&
+            (image?.close || image?.tagName === 'IMG') &&
+            renderer.properties?.get(texture).__version !== texture.version)
+            return uploads.enqueue(() => renderer.initTexture(texture), shouldCancel, held);
+        renderer.initTexture?.(texture);
+        return true;
+    }
     function upload() {
         const deadline = performance.now() + 3;
         for (const texture of pending) {
             if (shouldCancel()) return false;
             const image = texture.image;
-            if (uploads && (image?.width ?? 0) * (image?.height ?? 0) >= 256 * 256 &&
-                (image?.close || image?.tagName === 'IMG') &&
-                renderer.properties?.get(texture).__version !== texture.version) {
-                return uploads.enqueue(() => renderer.initTexture(texture), shouldCancel, held)
+            // Three skips incomplete images. A recovered map must reach the
+            // upload queue before the warmup can declare those buffers ready.
+            if (image?.complete === false && image.decode)
+                return image.decode().then(() => !shouldCancel() && submit(texture, image))
                     .then(ready => ready && upload());
-            }
-            renderer.initTexture?.(texture);
+            const ready = submit(texture, image);
+            if (ready !== true) return ready.then(done => done && upload());
             if (performance.now() >= deadline) return yieldRenderSetup().then(upload);
         }
         return !shouldCancel();

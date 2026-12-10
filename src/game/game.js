@@ -1462,9 +1462,16 @@ export class GameSession extends FieldCollision {
         let restoreDockView=false;
         if (!globalThis.document?.hidden) {
             const generation=this.renderer.contextGeneration;
-            const ready = await this.renderer.prepareActiveScene?.({docked:Boolean(dock),departureStation:dock});
-            restoreDockView = Boolean(dock) && (ready === false || generation !== this.renderer.contextGeneration);
-            if (!restoreDockView && ready !== false && !globalThis.document?.hidden) {
+            let ready = await this.renderer.prepareActiveScene?.({docked:Boolean(dock),departureStation:dock});
+            const interrupted = ready === false || generation !== this.renderer.contextGeneration;
+            const pendingHulls = dock && this.renderer.glbShipLoading && [...this.renderer.glbShipLoading.keys()]
+                .some(variant => !this.renderer.glbShipModels.has(variant));
+            if (dock && (interrupted || pendingHulls)) {
+                ready = this.renderer.finishDockStartup
+                    ? await this.renderer.finishDockStartup(dock, interrupted, () => this.save.player.dockedAt === dock) : false;
+                restoreDockView = !ready;
+            }
+            if (ready !== false && !restoreDockView && !globalThis.document?.hidden) {
                 const stationCollider=this.renderer.stationColliders?.get(dock);
                 if(stationCollider) fittedPlayerBerths(dock,playerShipVariant(this.save.player.shipId),stationCollider);
                 this.renderer.markVisibleShipsPresented?.();

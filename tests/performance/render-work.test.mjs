@@ -392,6 +392,39 @@ test('a docked warmup that misses its deadline schedules recovery after the dock
     assert.deepEqual(events,['recover']);
 });
 
+test('a reset during initial dock preparation finishes retained traffic before the dock opens',async()=>{
+    const {GameSession}=await import('../../src/game/game.js');
+    const events=[];
+    const r=Object.create(SpaceRenderer.prototype);
+    const session={save:{player:{dockedAt:'helix'}},ships:[],renderer:r};
+    Object.assign(r,{updateCamera(){},syncShips(){},syncProjectiles(){},syncPickups(){},ensureStationModels(){},preloadGlbShips(){},
+        preloadDockedAtlases(){},render(){events.push('draw');},markVisibleShipsPresented(){},
+        glbShipLoading:new Map(),glbShipModels:new Map(),unlinkedShipModels:new Map(),glbRetryAt:new Map(),
+        async prepareActiveScene(){
+            if(this.contextGeneration){assert.equal(session.flightPrepared,undefined);events.push('recover');return true;}
+            this.contextGeneration=1;this.unlinkedShipModels.set('drover',{});return false;
+        },
+        ensureGlbShipModel(id){this.unlinkedShipModels.delete(id);this.glbShipLoading.set(id,Promise.resolve().then(()=>events.push(id)));},
+        restoreDockView(){assert.fail('complete startup recovery should keep the dock ready');}});
+    await GameSession.prototype.prepareFlightScene.call(session);
+    assert.deepEqual(events,['drover','recover','draw']);
+    assert.ok(session.flightPrepared);
+});
+
+test('a dock with successful shader warmup finishes outstanding nearby hull uploads before release',async()=>{
+    const {GameSession}=await import('../../src/game/game.js');
+    const events=[];
+    const session={save:{player:{dockedAt:'helix'}},ships:[],renderer:{updateCamera(){},syncShips(){},syncProjectiles(){},syncPickups(){},
+        glbShipLoading:new Map([['drover',Promise.resolve()]]),glbShipModels:new Map(),async prepareActiveScene(){return true;},
+        async finishDockStartup(port,interrupted,active){
+            assert.equal(port,'helix');assert.equal(interrupted,false);assert.ok(active());
+            assert.equal(session.flightPrepared,undefined);events.push('hull');return true;
+        },render(){events.push('draw');}}};
+    await GameSession.prototype.prepareFlightScene.call(session);
+    assert.deepEqual(events,['hull','draw']);
+    assert.ok(session.flightPrepared);
+});
+
 test('dock recovery starts with the actual frame and compiles visible materials and the retained flight paint with the original lights',async()=>{
     const r=Object.create(SpaceRenderer.prototype),scene=new THREE.Scene(),visible=new THREE.Mesh(),hidden=new THREE.Mesh(),sun=new THREE.DirectionalLight();
     hidden.visible=false;scene.add(visible,hidden,sun);

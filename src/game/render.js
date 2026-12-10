@@ -7840,6 +7840,41 @@ export class SpaceRenderer {
             this.resizeBloomTargets();
         if(outputChanged&&this.pixelSceneTarget)this.ensurePixelPipeline();
     }
+    async finishDockStartup(port, interrupted, stillDocked) {
+        const deadline = performance.now() + 2 * SHADER_WARMUP_TIMEOUT_MS;
+        const active = () => !this.disposed && stillDocked() && !globalThis.document?.hidden && performance.now() < deadline;
+        // The GL flag changes before WebKit delivers the DOM loss event.
+        const lost = () => this.contextLost || this.renderer?.getContext?.().isContextLost();
+        while (lost() && active()) await new Promise(resolve => setTimeout(resolve, 50));
+        if (lost() || !active()) return false;
+        const generation = this.contextGeneration;
+        const valid = () => active() && !this.contextLost && this.contextGeneration === generation;
+        // Interrupted loads keep their decoded model. Finish those same jobs
+        // and warm their paint before the pilot can leave the initial dock.
+        this.startTrafficLinks?.();
+        let timer;
+        const timedOut = new Promise(resolve => { timer = setTimeout(resolve, Math.max(0,deadline-performance.now())); });
+        const settle = () => Promise.race([Promise.allSettled([...this.glbShipLoading.values(), this.stationModelLoads?.get(port)]), timedOut]);
+        try {
+            await settle();
+            if (!valid()) return false;
+            if (LOCATIONS[port]?.kind === 'station' && !this.stationColliders?.has(port)) {
+                this.stationRetryAt?.delete(port);
+                this.ensureStationModels(this.systemId, port);
+            }
+            for (const variant of this.unlinkedShipModels?.keys() ?? []) {
+                this.glbRetryAt?.delete(variant);
+                this.ensureGlbShipModel(variant);
+            }
+            await settle();
+            if (!valid()) return false;
+            if (!interrupted) return await waitForRenderWork(this.renderer, {shouldCancel:() => !valid()}) && valid();
+            // The first sortie also needs the hashed drone paint, field rock
+            // and fullscreen variants that a single dock camera cannot see.
+            return await this.prepareActiveScene({docked:true, departureStation:port,
+                timeoutMs:Math.max(1,deadline-performance.now())}) && valid();
+        } finally { clearTimeout(timer); }
+    }
     async prepareRestoredDockView(stillDocked) {
         const generation=this.contextGeneration;
         const stop=()=>this.disposed || this.contextLost || this.contextGeneration!==generation ||
