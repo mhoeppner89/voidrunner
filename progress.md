@@ -2645,3 +2645,7 @@ A separate context-loss trial exposed first-use shader queries as a ship finishe
 its arrival fade. Recovery now includes the retained opaque and fading hull
 materials. A Safari trace also showed a short 30 fps catch-up draw followed by a
 three-refresh gap. After a late 30 fps frame the deadline now follows that draw.
+
+Follow-up: restore iPhone close-surface materials after 0.8.2ru.
+- Matched desktop Chromium and iPhone-profile WebKit views, crops and per-scene GPU texture measurements are in `output/surface-parity/contact-sheet.html` in the main checkout.
+- The packaged flight smoke check verified Azure approach/departure and Unmoored carrier streaming at 667 px. Physical-device frame time and SE 2 process memory remain for the device session.

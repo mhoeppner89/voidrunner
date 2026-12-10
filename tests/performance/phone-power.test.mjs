@@ -65,12 +65,6 @@ test('Apple and Android phones share flight sizing and bloom settings',()=>{
         ios.qualityMode = quality;
         assert.equal(ios.bloomEnabled(),enabled);
     }
-    const appleMaterial = { bumpMap: {}, normalMap: {}, roughnessMap: {}, metalnessMap: {}, needsUpdate: false };
-    ios.simplifyAppleMaterial(appleMaterial);
-    assert.equal(appleMaterial.bumpMap, null, 'iOS removes bump-map shader work');
-    assert.equal(appleMaterial.roughnessMap, null, 'iOS removes scalar-map shader work');
-    assert.equal(appleMaterial.needsUpdate, true);
-
     const android = Object.create(SpaceRenderer.prototype);
     android.isIOS = false;
     android.qualityMode = 'high';

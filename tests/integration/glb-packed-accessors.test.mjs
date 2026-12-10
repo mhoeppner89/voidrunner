@@ -164,7 +164,7 @@ test('GLB contact shading decodes normalized byte colours without changing hull 
  mesh.geometry.dispose();mesh.material.dispose();
 });
 
-test('Apple station loader decodes colour and packed AO, skipping detail-only bitmaps', async t => {
+test('Apple station loader binds the resident ORM channels and skips detail-only bitmaps', async t => {
     const previous = globalThis.createImageBitmap;
     let decodes = 0;
     globalThis.createImageBitmap = async () => ({ width: 2, height: 2, id: ++decodes });
@@ -182,8 +182,8 @@ test('Apple station loader decodes colour and packed AO, skipping detail-only bi
         assert.equal([...materials].some(material => material.aoMap?.image), keepsAO);
         for (const material of materials) {
             assert.equal(material.normalMap, null);
-            assert.equal(material.roughnessMap, null);
-            assert.equal(material.metalnessMap, null);
+            assert.equal(material.roughnessMap, material.aoMap);
+            assert.equal(material.metalnessMap, material.aoMap);
         }
     }
 });
