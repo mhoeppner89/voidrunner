@@ -4,6 +4,7 @@
 // Ring poses: SCENES=azureabove,azureedge,azurecross,paleabove,paleedge,palecross
 // CAPACITY=1 CAPACITY_EXTRAS='' POWER_MODE=performance (or auto) times the shipping governor.
 // POWER_MODE=pinned freezes full width, 60 Hz and bloom for a release reference.
+// MODE_WARMUP_MS can include Auto’s 30 s cooldown and 12 s promotion window on a recheck.
 // ADB_SERIAL selects a Pixel. SEED=718. Each scene gets 15 s to settle, then 10 s of timing.
 // Uses ports 4198 (HTTP), 45222 (CDP), 45321 (WebDriver). Keep the iPhone in landscape.
 // Results checkpoint to output/playtest/devices. RUN_ID lets subset retries share the same report.

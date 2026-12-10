@@ -194,7 +194,8 @@ export async function runCapacity({device,name,scenes,url,prepare,stageAction,ta
                     rt.setSetting('powerMode',mode);
                     if(rt.ui.isModalOpen)document.querySelector('[data-ui-command="resume-flight"]')?.click();
                 },mode);
-                const warmupMs=mode==='auto'||scene==='dogfight'?18000:8000;
+                const warmupMs=Number(process.env.MODE_WARMUP_MS ?? (mode==='auto'||scene==='dogfight'?18000:8000));
+                if(!Number.isFinite(warmupMs)||warmupMs<0||warmupMs>90000)throw Error('Invalid MODE_WARMUP_MS');
                 await task(device,async ms=>{await new Promise(r=>setTimeout(r,ms));},warmupMs);
                 if(scene==='dogfight')await device.eval(stageAction,scene,seed,false);
                 const data=await task(device,windowSample,scene,8);
