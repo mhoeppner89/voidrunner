@@ -38,3 +38,21 @@ test('traffic submits the full Three program key for both coverages of each pain
     }
     assert.equal(actual.size,4);
 });
+
+test('a linked Arena batch lets incoming hulls submit before its first native draw',async()=>{
+    const r=Object.create(SpaceRenderer.prototype),mesh=new THREE.Mesh();
+    let compiled=0,drawn=0,release;
+    const canDraw=new Promise(resolve=>{release=resolve;});
+    r.scene=new THREE.Scene();
+    r.sunLight=new THREE.DirectionalLight();
+    r.renderer={shadowMap:{enabled:false},getRenderTarget(){},setRenderTarget(){},
+        compile(){compiled++;return new Set();}};
+    r.uploadTrafficBufferSlice=()=>{drawn++;};
+    const task=r.prepareArenaBatch([mesh],[],undefined,{},()=>false,canDraw);
+    await new Promise(resolve=>setImmediate(resolve));
+    assert.equal(compiled,1);
+    assert.equal(drawn,0);
+    release(true);
+    assert.equal(await task,true);
+    assert.equal(drawn,1);
+});
