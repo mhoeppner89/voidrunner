@@ -2649,3 +2649,8 @@ three-refresh gap. After a late 30 fps frame the deadline now follows that draw.
 Follow-up: restore iPhone close-surface materials after 0.8.2ru.
 - Matched desktop Chromium and iPhone-profile WebKit views, crops and per-scene GPU texture measurements are in `output/surface-parity/contact-sheet.html` in the main checkout.
 - The packaged flight smoke check verified Azure approach/departure and Unmoored carrier streaming at 667 px. Physical-device frame time and SE 2 process memory remain for the device session.
+
+Physical follow-up on Pixel 8a and iPhone 11
+- Tested the seven flight scenes, six ring views and six close views on both phones. Paired cockpit frames and 2× crops are in `output/playtest/devices/surface-ring-verify/contact-sheet.html` in the main checkout.
+- Fixed Pixel Auto promotion at the salvage and parked-ship close-ups. Both now hold 59.4 fps at 869 px. Forced a GPU reset on Safari and recovered the original Lancer paint. Finished interrupted traffic and shader preparation under the initial dock cover.
+- The warm iPhone’s full-width salvage cost is shared with the release build. Removing the background wreck hulls in a diagnostic reduced its approximately 18 ms draw to 3 ms. The report includes the shipping Auto measurements, native-width trials and Rook memory figures.

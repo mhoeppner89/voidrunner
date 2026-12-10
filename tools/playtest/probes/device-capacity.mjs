@@ -187,9 +187,13 @@ export async function runCapacity({device,name,scenes,url,prepare,stageAction,ta
     const mode=process.env.POWER_MODE;
     if(mode){
         if(!['auto','performance','pinned'].includes(mode))throw Error('Unknown POWER_MODE '+mode);
+        let completedScene=false;
         for(const scene of scenes.filter(s=>s!=='concourse')){
             const stem=join(runDir,name+'-'+scene+'-'+mode);
             if(await access(stem+'.json').then(()=>true,()=>false))continue;
+            // Safari can retain the previous document's flight resources on navigation.
+            // Close its tab before loading another seeded world for an independent sample.
+            if(name==='iphone' && completedScene)device=await reconnect();
             console.log(name,scene,mode,'staging');
             const capture=async()=>{
                 await prepare(device,name,scene,url);
@@ -207,19 +211,28 @@ export async function runCapacity({device,name,scenes,url,prepare,stageAction,ta
                 const data=await task(device,windowSample,scene,8);
                 const timing=summarize(data,60);
                 const ring=/^(azure|pale)/.test(scene);
-                const pose=ring?await device.eval(comparisonPose,scene):null;
-                if(ring)await writeFile(stem+'.png',await device.shot());
+                const surface=await device.eval(()=>deviceProbe.surface??null);
+                const pose=ring||surface?await device.eval(comparisonPose,scene):null;
+                if(ring||surface)await writeFile(stem+'.png',await device.shot());
+                if(scene==='foundry'){
+                    await device.eval(async()=>{
+                        const {lightRockForInspection}=await import('/tools/playtest/location-review/device-surfaces.js');
+                        lightRockForInspection(__VOID_PRIVATEER__.getRuntime().renderer,deviceProbe.surface.faceNormal);
+                    });
+                    await writeFile(stem+'-raking.png',await device.shot());
+                }
                 if(scene==='azureedge' && mode!=='pinned')data.hullOcclusion=await device.eval(ringOcclusion);
                 if(scene==='azurecross' && mode==='auto')data.crossingContinuity=await device.eval(ringCrossingContinuity);
-                await writeFile(stem+'.json',JSON.stringify({name,scene,mode,revision,seed,width,warmupMs,pose,timing,...data}));
+                await writeFile(stem+'.json',JSON.stringify({name,scene,mode,revision,seed,width,warmupMs,pose,surface,timing,...data}));
                 console.log(name,scene,mode,timing.averageFps,timing.p95Ms,timing.worstMs,data.states);
             };
             try { await capture(); } catch(error) {
-                if(!/Flight (startup failed|interrupted)|World seed mismatch|session.+(closed|terminated)|no such window|test page is hidden/i.test(error.message))throw error;
+                if(!/Timed out: stage|Flight (startup failed|interrupted)|World seed mismatch|session.+(closed|terminated)|no such window|test page is hidden/i.test(error.message))throw error;
                 console.error(name,scene,'retrying interrupted capture:',error.message);
                 device=await reconnect();
                 await capture();
             }
+            completedScene=true;
         }
         return;
     }

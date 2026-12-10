@@ -34,7 +34,8 @@ const labels = {open:'Open sky', shardbelt:'Shardbelt heart tunnel', dogfight:'T
     station:'Helix Station approach', thunderhead:'Thunderhead Deck canyon', veil:'Inside the Veil',
     azureabove:'Azure · above the plane', azureedge:'Azure · edge-on', azurecross:'Azure · crossing',
     paleabove:'Pale Rings · above the plane', paleedge:'Pale Rings · edge-on', palecross:'Pale Rings · crossing',
-    breakup:'Brigid frigate break-up', concourse:'Helix Station concourse'};
+    lowpass:'Azure low pass', rockface:'Shardbelt rock face', foundry:'Foundry slag', salvage:'Salvage close-up',
+    carrier:'Unmoored carrier', parked:'Rook berthed Lancer', breakup:'Brigid frigate break-up', concourse:'Helix Station concourse'};
 const deviceNames = {pixel:'Pixel 8a · Chrome', iphone:'iPhone 11 · Safari'};
 function selection(value, choices) {
     const list = value ? [...new Set(value.split(',').map(s => s.trim()))] : Object.keys(choices);
@@ -273,6 +274,10 @@ async function stage(scene,seed) {
     rt.setupArena(rt.arena,false);
     const face=(from,to)=>new T.Quaternion().setFromRotationMatrix(new T.Matrix4().lookAt(
         new T.Vector3(...from),new T.Vector3(...to),new T.Vector3(0,1,0))).toArray();
+    if(['lowpass','rockface','foundry','salvage','carrier','parked'].includes(scene)){
+        const {surfacePose}=await import('/tools/playtest/location-review/device-surfaces.js');
+        deviceProbe.surface=await surfacePose(rt,scene);
+    }
     if(scene==='open'){
         // Centre the first high-quality sky cloud even on builds that omit that layer.
         const phi=seededRandom(seed+':nebula')()*2*Math.PI;
@@ -330,15 +335,16 @@ async function stage(scene,seed) {
     p.throttle=0;p.velocity.fill(0);p.angularVelocity.fill(0);p.hull=1e7;
     rt.updateActiveInstance(true);rt.resetPlayerInterpolation(true);rt.snapshotInterpolationState();
     rt.syncRender(0,performance.now());deviceProbe.position=[...p.position];deviceProbe.rotation=[...p.rotation];
-    if(scene.endsWith('cross')){
-        // Fly back and forth through the plane. The screenshot restores the exact midpoint.
+    const track=deviceProbe.surface?.track??deviceProbe.crossNormal;
+    if(scene.endsWith('cross') || scene==='lowpass'){
+        // Move along the sampled path and restore its midpoint for paired screenshots.
         const update=rt.updateSimulation;
         let time=0;
         rt.updateSimulation=function(dt,...args){
             update.call(this,dt,...args);
             time+=dt;
-            const offset=100*Math.sin(time*.7);
-            for(let axis=0;axis<3;axis++)p.position[axis]=deviceProbe.position[axis]+offset*deviceProbe.crossNormal[axis];
+            const offset=scene==='lowpass'?350*Math.sin(time*.24):100*Math.sin(time*.7);
+            for(let axis=0;axis<3;axis++)p.position[axis]=deviceProbe.position[axis]+offset*track[axis];
         };
     }
     rt.lastFrame=performance.now();rt.frameId=requestAnimationFrame(rt.frame);
@@ -401,6 +407,13 @@ export function comparisonPose(scene) {
     }else{
         cancelAnimationFrame(rt.frameId);rt.frameId=0;
         p.position=[...deviceProbe.position];p.rotation=[...deviceProbe.rotation];p.velocity.fill(0);p.angularVelocity.fill(0);
+        if(scene==='salvage'){
+            const {subject,subjectRotation}=deviceProbe.surface;
+            const entry=rt.renderer.wreckRenderEntries.find(e=>e.node.id===subject);
+            entry.rotation.splice(0,3,...subjectRotation);
+            // A positive visual tick republishes the instanced matrix.
+            rt.renderer.updateWreckNodeInstances(Number.EPSILON);
+        }
         if(scene.startsWith('azure')||scene.startsWith('pale')){
             rt.renderer.skyTime=100;rt.save.world.time=100;
         }
@@ -544,7 +557,14 @@ async function runDevice(name,url){
     let release=[];
     const connect=async()=>{
         if(name==='pixel')return pixel(release,url);
-        if(env.WAIT_FOR_UNLOCK!=='1')return iphone(release);
+        if(env.WAIT_FOR_UNLOCK!=='1'){
+            try { return await iphone(release); }
+            catch(error) {
+                if(!/session not created.*(timed out while connecting|Remote Automation is turned off)/i.test(error.message))throw error;
+                await sleep(2000);
+                return iphone(release);
+            }
+        }
         let previousError;
         return waitFor(async()=>{
             try{const connected=await iphone(release);console.log('iPhone WebDriver connected');return connected;}
