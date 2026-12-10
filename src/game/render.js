@@ -70,6 +70,7 @@ import { decodeModelImage,loadGlb,modelLoaderBusy } from './glbLoader.js';
 import { paintShipMaterial, shipPaintFrames } from './shipLivery.js';
 import { addStationAssemblyShip, addStationOccupants, STATION_OCCUPANTS } from './stationOccupants.js';
 import { paintStation, stationFinish, addStationDressing, stationFinishIndex } from './stationDressing.js';
+import {WorldSurface, StationSurfaceDetail, resolvedRockBump} from './environmentDetail.js';
 import { stationModelId, stationModelPath } from './stationTemplates.js';
 import {loadStationSystem} from './stationArchives.js';
 import {createStationLod,attachStationLod,prepareStationGeometry,placeStation,installStationDrawRanges,prepareStationSides,stationCoverage,updateStationLod} from './stationLod.js';
@@ -479,7 +480,7 @@ export class SpaceRenderer {
         this.isIOS = isAppleTouchDevice();
         this.sceneQuality = sceneQualityForDevice({ qualityMode: quality, isIOS: this.isIOS });
         this.touchDevice = typeof matchMedia === 'function' ? matchMedia('(pointer: coarse)').matches : 'ontouchstart' in window;
-        if (this.touchDevice) this.textureUploads = new FrameTextureUploads();
+        if (this.touchDevice || this.isIOS) this.textureUploads = new FrameTextureUploads();
         this.shell = this.container.closest('#game-shell');
         this.graveyard = graveyard;
         this.wreckNodes = wreckNodes;
@@ -1757,13 +1758,17 @@ export class SpaceRenderer {
                         if(root.stationLod)stationCoverage(material,root.stationLod.coverage,false);
                         material.fog = false;
                         material.envMapIntensity = 0.3;
-                        this.simplifyAppleMaterial(material);
                         if (material.map) {
                             material.map.anisotropy = Math.min(4, this.renderer.capabilities.getMaxAnisotropy());
                             material.map.needsUpdate = true;
                         }
                     }
                 });
+                let detail;
+                if (this.isIOS) {
+                    const surfaces = new StationSurfaceDetail();
+                    if (surfaces.collect(model, root.position)) detail = surfaces;
+                }
                 // Stream decoded textures/programs before replacing the
                 // fallback. The pilot never pays their first-use cost in the
                 // frame that reveals the new station.
@@ -1775,8 +1780,9 @@ export class SpaceRenderer {
                     holdUploads: () => this.departurePort !== id && this.activeInstanceId !== id &&
                         this.selectedLocationId !== id && performance.now() < this.departureQuietUntil,
                 });
-                if (stale()) { this.disposeObject(model); return; }
+                if (stale()) { detail?.dispose(); this.disposeObject(model); return; }
                 if (!linked) {
+                    detail?.dispose();
                     this.disposeObject(model);
                     this.stationModelLoads.delete(id);
                     (this.stationRetryAt??=new Map()).set(id,performance.now()+1000);
@@ -1787,6 +1793,7 @@ export class SpaceRenderer {
                     if (!archive && lod.archive)
                         prepareStationSides(model,stationModelId(location),lod.archive);
                     lod.full=model;
+                    lod.surfaceDetail=detail;
                     if(lod.lastDraw!==undefined)lod.lastDraw=performance.now()/1000;
                     model.raycast=()=>model.visible?undefined:false;
                     skipHiddenWorldMatrices(model);
@@ -1927,7 +1934,7 @@ export class SpaceRenderer {
                 emissiveIntensity: style.emissive ? 0.22 : 0,
                 fog: false,
             });
-            this.simplifyAppleMaterial(material);
+            if (this.isIOS) resolvedRockBump(material);
         }
         const bases = id==='pale-rings' ? getPaleBergMeshes() : getAsteroidBaseMeshes();
         const geometries = bases.map(entry=>entry.geometry);
@@ -2061,45 +2068,19 @@ export class SpaceRenderer {
     applyWorldSurface(material, id) {
         this.worldSurfaceMaterials ??= new Map();
         this.worldSurfaceMaterials.set(id, material);
-        this.worldTexturesStarted ??= new Set();
-        if (LOCATIONS[id].systemId !== this.systemId || this.worldTexturesStarted.has(id)) return Promise.resolve();
-        this.worldTexturesStarted.add(id);
-        this.worldTextureLoads ??= [];
-        const loader = new THREE.TextureLoader();
-        const base = new URL('../../assets/textures/worlds/', import.meta.url);
-        const textureKinds = this.isIOS ? ['color'] : ['color', 'roughness', 'height'];
-        const pending = Promise.all(textureKinds.map(kind =>
-            loader.loadAsync(new URL(`${id}-${kind}.webp`, base).href)
-        )).then(([color, roughness, height]) => {
-            if (this.disposed) { [color, roughness, height].filter(Boolean).forEach(t => t.dispose()); return; }
-            for (const texture of [color, roughness, height].filter(Boolean)) {
-                texture.wrapS = THREE.RepeatWrapping;
-                texture.wrapT = THREE.ClampToEdgeWrapping;
-                texture.anisotropy = Math.min(4, this.renderer.capabilities.getMaxAnisotropy());
-            }
-            color.colorSpace = THREE.SRGBColorSpace;
-            material.fog = false;
-            material.map = color;
-            material.color.setHex(0xffffff);
-            if (this.isIOS) {
-                this.simplifyAppleMaterial(material);
-                material.roughness = 0.9;
-                material.metalness = 0.02;
-                material.bumpScale = 0;
-            }
-            else {
-                material.roughnessMap = roughness;
-                material.roughness = 1;
-                material.metalness = 0;
-                material.bumpMap = height;
-                material.bumpScale = id === 'blackglass' ? 2.5 : id === 'boreal' ? 2 : 1;
-            }
-            material.emissive.setHex(0x000000);
-            material.emissiveIntensity = 0;
-            material.needsUpdate = true;
-            this.renderRevision = (this.renderRevision ?? 0) + 1;
-        }).catch(error => console.warn(`World surface ${id} unavailable; retaining fallback.`, error));
-        this.worldTextureLoads.push(pending);
+        this.authoredSurfaces ??= new Map();
+        let surface = this.authoredSurfaces.get(id);
+        if (!surface) {
+            surface = new WorldSurface(material, id, this);
+            this.authoredSurfaces.set(id, surface);
+        }
+        if (LOCATIONS[id].systemId !== this.systemId || surface.pending) return surface.pending;
+        const pending = surface.activate();
+        (this.worldTextureLoads ??= []).push(pending);
+        pending.finally(() => {
+            const index = this.worldTextureLoads.indexOf(pending);
+            if (index >= 0) this.worldTextureLoads.splice(index, 1);
+        });
         return pending;
     }
     createPlanet(id, color, dark, atmosphere, ringed) {
@@ -2159,7 +2140,6 @@ export class SpaceRenderer {
             flatShading: false,
             fog: false,
         });
-        this.simplifyAppleMaterial(surfaceMaterial);
         const surface = sphereLod('surface', [
             [lodDistances[0], location.radius, 192, 128],
             [lodDistances[1], location.radius, 96, 64],
@@ -2355,19 +2335,6 @@ export class SpaceRenderer {
         texture.generateMipmaps = true;
         return texture;
     }
-    simplifyAppleMaterial(material) {
-        if (!this.isIOS || !material)
-            return material;
-        // Safari's WebGL path pays heavily for derivative-based material maps.
-        // Keep the color map, but remove repeated bump and scalar-map samples
-        // from environment materials on Apple touch devices.
-        material.bumpMap = null;
-        material.normalMap = null;
-        material.roughnessMap = null;
-        material.metalnessMap = null;
-        material.needsUpdate = true;
-        return material;
-    }
     createAsteroids() {
         this.asteroidTerrain = createAsteroidTerrain(true);
         this.instanceRoots.get('shardbelt')?.add(this.asteroidTerrain);
@@ -2380,7 +2347,6 @@ export class SpaceRenderer {
         const materialByKind = createAsteroidFragmentMaterials();
         for (const material of Object.values(materialByKind)) {
             this.pixelTextures.add(material.map);
-            this.simplifyAppleMaterial(material);
         }
         const kindPalettes = ASTEROID_FINISH_PALETTES;
         const kindFor = (id) => {
@@ -2870,8 +2836,6 @@ export class SpaceRenderer {
             emissiveIntensity: 0,
             side: THREE.DoubleSide,
         });
-        this.simplifyAppleMaterial(techMaterial);
-        this.simplifyAppleMaterial(bulkMaterial);
         const materialFor = (node) => (node.salvage === 'arms' || node.salvage === 'electronics' ? techMaterial : bulkMaterial);
         const groups = new Map();
         this.wreckNodes.forEach((node, nodeIndex) => {
@@ -2891,6 +2855,7 @@ export class SpaceRenderer {
         // Keeping them as one instanced batch per combination removes dozens of
         // draw calls without changing their shapes or scan targets.
         const damagedMaterials={tech:techMaterial.clone(),bulk:bulkMaterial.clone()};
+        if (this.isIOS) for (const material of [techMaterial, bulkMaterial, ...Object.values(damagedMaterials)]) resolvedRockBump(material);
         damagedMaterials.tech.vertexColors=true;damagedMaterials.bulk.vertexColors=true;
         const plateShape=new THREE.Shape();
         plateShape.moveTo(-.26,-.16);plateShape.lineTo(.08,-.24);plateShape.lineTo(.27,-.06);
@@ -5538,6 +5503,9 @@ export class SpaceRenderer {
     }
     setSystem(systemId) {
         if(this.systemId && this.systemId!==systemId){
+            for (const lod of this.activeStationLods ?? []) lod.surfaceDetail?.retire();
+            for (const [id, surface] of this.authoredSurfaces ?? [])
+                if (LOCATIONS[id].systemId === this.systemId) surface.release();
             this.clearEffects();
             this.stationLodLoad=undefined;
             this.stationLodRetryAt=0;
@@ -5615,6 +5583,8 @@ export class SpaceRenderer {
             retired.add(id);
             this.locationMeshes.delete(id);
             this.worldSurfaceMaterials?.delete(id);
+            this.authoredSurfaces?.delete(id);
+            root.stationLod?.surfaceDetail?.dispose();
             this.stationModelLoads?.delete(id);
             this.stationColliders?.delete(id);
             this.stationDockObstacles?.delete(id);
@@ -7677,6 +7647,16 @@ export class SpaceRenderer {
         this.camera.updateWorldMatrix(true, false);
         const view=this.camera.matrixWorldInverse.elements,focalHeight=this.viewportHeight*this.camera.projectionMatrix.elements[5];
         const elapsed=performance.now()/1000;
+        if (this.isIOS && elapsed >= (this.nextSurfaceCheck ?? 0)) {
+            this.nextSurfaceCheck = elapsed + .2;
+            for (const [id, surface] of this.authoredSurfaces ?? []) {
+                if (!surface.maps.has('orbit')) continue;
+                const location = LOCATIONS[id];
+                const distance = cam.distanceTo(this.tmpPosition.fromArray(location.position));
+                surface.approach(location.radius * focalHeight / Math.max(1, distance - location.radius));
+            }
+            for (const lod of this.activeStationLods ?? []) lod.surfaceDetail?.update(cam, focalHeight, this);
+        }
         for(let i=0;i<(this.activeStationLods?.length??0);i++){
             const lod=this.activeStationLods[i],c=lod.center;
             updateStationLod(lod,c.x*view[2]+c.y*view[6]+c.z*view[10]+view[14],focalHeight,elapsed);
@@ -7980,6 +7960,8 @@ export class SpaceRenderer {
         this.clearProjectilePools();
         for (const batch of this.laserFx?.roundBatches?.values() ?? []) batch.removeFromParent();
         this.disposeCombatWarmup();
+        for (const surface of this.authoredSurfaces?.values() ?? []) surface.release();
+        for (const root of this.locationMeshes?.values() ?? []) root.stationLod?.surfaceDetail?.dispose();
         this.disposeObject(this.scene);
         this.scene.environment?.dispose();
         this.sunLight?.shadow?.dispose();

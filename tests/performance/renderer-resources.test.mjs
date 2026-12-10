@@ -85,7 +85,7 @@ test('salvage batches draw and pick only the current hull and breach plate for e
         activeInstanceId: 'mourning-line', asteroidMeshes: [], shipMeshes: new Map(), locationMeshes: new Map(), pickupMeshes: new Map(),
         renderer: { domElement: { getBoundingClientRect: () => ({ left: 0, top: 0, width: 100, height: 100 }) } },
         pointer: new THREE.Vector2(), raycaster: new THREE.Raycaster(),
-        createPixelPanelTexture: () => new THREE.Texture(), simplifyAppleMaterial() {},
+        createPixelPanelTexture: () => new THREE.Texture(),
     });
     r.createWreckNodes();
     const intact = r.wreckBatches.find(batch => !batch.damaged);

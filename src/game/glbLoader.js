@@ -116,6 +116,21 @@ function decodeImageSource(bytes, mime, batch, reuseImages, digestKey) {
     return entry.source;
 }
 
+// Each caller owns its sampler and lifetime. Equal baked pixels share a Source.
+export async function loadStationDetailTexture({file, wrapS, wrapT}) {
+    const url = new URL('../../assets/textures/station-detail/' + file, import.meta.url);
+    const bytes = new Uint8Array(await fetchModelBytes(url, 'low'));
+    const texture = new THREE.Texture();
+    texture.source = await decodeImageSource(bytes, 'image/webp', undefined, true);
+    texture.name = file;
+    texture.wrapS = wrapS;
+    texture.wrapT = wrapT;
+    texture.flipY = false;
+    texture.anisotropy = 8;
+    texture.needsUpdate = true;
+    return texture;
+}
+
 const parseContainer = (arrayBuffer) => {
     const view = new DataView(arrayBuffer);
     if (view.getUint32(0, true) !== 0x46546c67)
@@ -170,8 +185,8 @@ export async function buildGlbScene(arrayBuffer, imageBatch, { omitDetailMaps = 
         }
     }
 
-    // Apple station materials discard normal and roughness/metalness maps.
-    // A packed image can also supply ambient occlusion or colour, so resolve
+    // Close station detail has its own bounded images. Keep full-size sources
+    // already needed for ambient occlusion or colour. Resolve
     // retained slots to image indices before skipping any decoder work.
     const imageIndex = (texture, index) => texture?.extensions?.KHR_texture_basisu?.source ?? texture?.extensions?.EXT_texture_webp?.source ?? texture?.source ?? index;
     let requiredImages;
@@ -253,7 +268,7 @@ export async function buildGlbScene(arrayBuffer, imageBatch, { omitDetailMaps = 
                 material.map = texture;
             }
         }
-        if (!omitDetailMaps && pbr.metallicRoughnessTexture !== undefined) {
+        if (pbr.metallicRoughnessTexture !== undefined) {
             const texture = textures[pbr.metallicRoughnessTexture.index];
             // GLTF packs R=occlusion, G=roughness, B=metalness; three.js reads
             // the same channels, and the texture is linear data, not sRGB.
@@ -291,11 +306,22 @@ export async function buildGlbScene(arrayBuffer, imageBatch, { omitDetailMaps = 
         // Conservatory glazing is one outward shell. Keep its depth test, but
         // let the opaque trees and paths behind it supply the depth buffer.
         if (definition.extras?.voidGlassCanopy) material.depthWrite = false;
-        if (!omitDetailMaps && definition.normalTexture) {
-            material.normalMap = textures[definition.normalTexture.index];
-            material.normalMap.colorSpace = THREE.NoColorSpace;
+        if (definition.normalTexture) {
+            material.normalMap = textures[definition.normalTexture.index] ?? null;
+            if (material.normalMap) material.normalMap.colorSpace = THREE.NoColorSpace;
             const scale = definition.normalTexture.scale ?? 1;
             material.normalScale.set(scale, scale);
+        }
+        if (omitDetailMaps && modelURL) {
+            const hull = new URL(modelURL, document.baseURI).pathname.split('/').pop().replace(/\.glb$/, '');
+            for (const [slot, ref] of [['normalMap', definition.normalTexture], ['roughnessMap', pbr.metallicRoughnessTexture]]) {
+                if (!ref || textures[ref.index]) continue;
+                const texture = textureDefs[ref.index], sampler = json.samplers?.[texture.sampler];
+                (material.userData.stationDetail ??= {})[slot] = {
+                    file: hull + '-' + imageIndex(texture, ref.index) + '.webp',
+                    wrapS: wrapping(sampler?.wrapS), wrapT: wrapping(sampler?.wrapT),
+                };
+            }
         }
         // Authored inset windows and lamps need a small depth bias when seen
         // through the flight camera's wide depth range. Opaque hull geometry
