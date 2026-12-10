@@ -16,6 +16,7 @@
 // LAUNCH_WINDOW=1 EXTRA=cold EVENTS=launch measures ten visible seconds without WebDriver polling.
 // LAUNCH_IMAGE_FIXTURE=1 also compares linear and sRGB bitmap/HTML uploads after that window.
 // For release measurements run this script by absolute path with the build's dist/ as cwd.
+// Serve tools/playtest/location-review/ at its original URL for Pale Rings, Veil and Thunderhead.
 // Lighting uses output/playtest/devices/shardbelt-field-shadows.patch on a second origin (4199).
 // Rebuild the capacity report with node tools/playtest/probes/device-capacity-report.mjs <RUN_ID>.
 import { execFileSync, spawn } from 'node:child_process';
@@ -291,14 +292,14 @@ async function stage(scene,seed) {
         const world=(x,y,z)=>new T.Vector3(x,y,z).multiplyScalar(radius).applyQuaternion(tilt).add(new T.Vector3(...position));
         const [eye,aim]={
             azureabove:[world(3.35,0,1.35),world(.68,0,0)],
-            azureedge:[world(2.78,0,.011),world(1.70,.035,-.003)],
+            azureedge:[world(3.3,0,.025),world(1.8,0,0)],
             azurecross:[world(1.732,0,0),world(1.725,.06,-.013)],
         }[scene];
         const up=new T.Vector3(0,0,1).applyQuaternion(tilt);
         p.position=eye.toArray();
         p.rotation=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().lookAt(eye,aim,up)).toArray();
         if(scene==='azureedge'){
-            // One hull is above the slab. The far hull lies below it, behind the bright outer bands.
+            // Keep two real hulls available for the frozen front/back depth check.
             const forward=aim.sub(eye).normalize(),right=new T.Vector3().crossVectors(forward,up).normalize();
             for(const [range,offset,height] of [[120,-35,0],[2200,380,-365]]){
                 const pos=eye.clone().addScaledVector(forward,range).addScaledVector(right,offset).addScaledVector(up,height);

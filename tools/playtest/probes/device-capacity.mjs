@@ -87,15 +87,33 @@ export function summarize(data, fps){
 }
 // Compare opaque hull pixels against identical frozen renders with and without
 // the volume. These readbacks happen after the timing window and screenshot.
-function ringOcclusion() {
+async function ringOcclusion() {
+    const T=await import('three');
     const rt=__VOID_PRIVATEER__.getRuntime(),v=rt.renderer,gl=v.renderer.getContext();
     const volume=v.ringVolume.mesh;
     const original=volume.onBeforeRender;
+    // Move the existing fighter and corvette close enough to cover multiple
+    // opaque pixels. Face down across a dense band with one hull on each side.
+    const surface=v.azureRingSurface,source=surface.material.uniforms;
+    const savedEye=v.camera.position.clone(),savedRotation=v.camera.quaternion.clone();
+    const normal=new T.Vector3(0,0,1).applyQuaternion(surface.quaternion);
+    const forward=new T.Vector3(0,1,-.5).applyQuaternion(surface.quaternion).normalize();
+    const right=new T.Vector3().crossVectors(forward,normal).normalize();
+    v.camera.position.set(1.732,0,.007).multiplyScalar(source.uPlanetRadius.value)
+        .applyQuaternion(surface.quaternion).add(source.uPlanetCenter.value);
+    v.camera.quaternion.setFromRotationMatrix(new T.Matrix4().lookAt(v.camera.position,
+        v.camera.position.clone().add(forward),normal));
+    v.camera.updateMatrixWorld(true);
     const patches=rt.ships.map(ship=>{
-        const mesh=v.shipMeshes.get(ship.id),ndc=mesh.position.clone().project(v.camera);
+        const mesh=v.shipMeshes.get(ship.id),range=ship.capitalClass?600:60;
+        const pos=mesh.position.clone(),rotation=mesh.quaternion.clone(),visible=mesh.visible;
+        mesh.position.copy(v.camera.position).addScaledVector(forward,range)
+            .addScaledVector(right,(ship.capitalClass ? .20 : -.20)*range);
+        mesh.quaternion.copy(v.camera.quaternion);mesh.rotateY(1.08);mesh.updateMatrixWorld(true);
+        const ndc=mesh.position.clone().project(v.camera);
         const size=48,x=Math.round((ndc.x+1)*v.canvas.width*.5)-size/2;
         const y=Math.round((ndc.y+1)*v.canvas.height*.5)-size/2;
-        return {mesh,size,x,y,range:mesh.position.distanceTo(v.camera.position)};
+        return {mesh,size,x,y,range,pos,rotation,visible};
     }).sort((a,b)=>a.range-b.range);
     function read(ring,ships) {
         volume.onBeforeRender=ring?original:()=>{volume.material.uniforms.weight.value=0;};
@@ -122,8 +140,11 @@ function ringOcclusion() {
         });
     } finally {
         volume.onBeforeRender=original;
-        for(const patch of patches)patch.mesh.visible=true;
-        v.render();
+        for(const {mesh,pos,rotation,visible} of patches){
+            mesh.position.copy(pos);mesh.quaternion.copy(rotation);mesh.visible=visible;
+            mesh.updateMatrixWorld(true);
+        }
+        v.camera.position.copy(savedEye);v.camera.quaternion.copy(savedRotation);v.render();
     }
 }
 
@@ -181,7 +202,7 @@ export async function runCapacity({device,name,scenes,url,prepare,stageAction,ta
                 const ring=/^(azure|pale)/.test(scene);
                 const pose=ring?await device.eval(comparisonPose,scene):null;
                 if(ring)await writeFile(stem+'.png',await device.shot());
-                if(scene==='azureedge' && mode==='auto')data.hullOcclusion=await device.eval(ringOcclusion);
+                if(scene==='azureedge' && mode!=='pinned')data.hullOcclusion=await device.eval(ringOcclusion);
                 if(scene==='azurecross' && mode==='auto')data.crossingContinuity=await device.eval(ringCrossingContinuity);
                 await writeFile(stem+'.json',JSON.stringify({name,scene,mode,revision,seed,width,warmupMs,pose,timing,...data}));
                 console.log(name,scene,mode,timing.averageFps,timing.p95Ms,timing.worstMs,data.states);

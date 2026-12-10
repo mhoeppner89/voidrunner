@@ -224,6 +224,8 @@ test('iPhone flight builds Azure’s volume and its full pool of grains and cano
 test('Apple fades the distant sheet into its depth-clipped volume and culls out-of-view passes',()=>{
     const surface=new THREE.Mesh();surface.material.uniforms={uRingMap:{value:null},uSunDirection:{value:new THREE.Vector3(1,1,0).normalize()},uTint:{value:new THREE.Color()},uPlanetCenter:{value:new THREE.Vector3()}};
     const volume=createRingVolume(surface,100);
+    assert.equal(volume.nearWeight(new THREE.Vector3(330,0,2.5)),1,'the exterior edge-on preview keeps the finite rim');
+    assert.equal(volume.nearWeight(new THREE.Vector3(800,0,0)),0,'a distant coplanar observer uses the sheet');
     const r=Object.create(SpaceRenderer.prototype);r.camera=new THREE.PerspectiveCamera(60,2.2,0.1,100000);
     r.camera.position.set(0,0,1000);r.viewProjection=new THREE.Matrix4();r.viewFrustum=new THREE.Frustum();
     r.instanceRoots=new Map();r.locationMeshes=new Map([['azure',{visible:true}]]);r.atmosphereShells=[];

@@ -126,13 +126,16 @@ export function createRingVolume(surface, radius) {
     mesh.raycast=()=>{};
     return {
         mesh, localCamera, bounds: new THREE.Sphere(center.clone(),radius*2.741),
-        // Distance to the finite annulus in planet radii. Keep the distant
-        // sheet until the camera is within 0.42 radii of the ring.
+        // Height controls the handoff above the bands. Looking along the
+        // plane, the 140-unit rim still spans several pixels from a radius
+        // away. Fade over a longer radial approach from either side.
         nearWeight(position) {
             localCamera.copy(position).sub(center).applyQuaternion(inverseRotation).divideScalar(radius);
             const radial=Math.hypot(localCamera.x,localCamera.y);
-            const distance=Math.hypot(Math.max(0,1.3-radial,radial-2.74),localCamera.z);
-            return 1-THREE.MathUtils.smoothstep(distance,.06,.42);
+            const gap=Math.max(0,1.3-radial,radial-2.74);
+            const heightFade=THREE.MathUtils.smoothstep(Math.abs(localCamera.z),.06,.42);
+            const radialFade=THREE.MathUtils.smoothstep(gap,.8,3.2);
+            return (1-heightFade)*(1-radialFade);
         },
         intersectsFrustum(frustum) {
             for(const plane of frustum.planes){
