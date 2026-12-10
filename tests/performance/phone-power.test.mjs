@@ -325,6 +325,18 @@ test('auto promotes sustained headroom and falls back under load with a cooldown
     assert.equal(budget.target('auto', false), 60);
 });
 
+test('Auto promotes a light average with occasional expensive phone draws', () => {
+    const budget = new FrameBudget();
+    let draws = 0;
+    for (let tick = 0; tick < 14 * 60; tick++) {
+        const now = tick * 1000 / 60;
+        const draw = budget.take(now, budget.target('auto', true)) !== null;
+        const cost = draw ? (++draws % 7 === 0 ? 14 : 9.5) : 1;
+        budget.observe(now, cost, draw, true);
+    }
+    assert.equal(budget.target('auto', true), 60);
+});
+
 test('auto cadence counts delivered frames, and menus cannot skip the cooldown', () => {
     const budget = new FrameBudget();
     let now = 0;

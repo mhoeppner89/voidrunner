@@ -45,12 +45,13 @@ export class FrameBudget {
     observe(now, workMs, rendered, touch) {
         if (this.sampleAt === undefined) {
             this.sampleAt = now;
-            this.callbacks = this.draws = this.expensive = 0;
+            this.callbacks = this.draws = this.expensive = this.drawWork = 0;
             return;
         }
         this.callbacks++;
         if (rendered) {
             this.draws++;
+            this.drawWork += workMs;
             const budgetMs = touch ? 1000 / 60 : 1000 / (this.fastRate || 120);
             // The phone's 30 fps draw includes two simulation ticks. Leave a
             // quarter of a 60 Hz frame free before trying the faster cadence.
@@ -74,13 +75,18 @@ export class FrameBudget {
                 this.retryAt = now + 30000;
             }
         } else {
+            // Close wreck and station views alternate cheap and heavier draws
+            // on Pixel. At 30 fps their measured mean is ~10 ms. Allow those
+            // peaks while retaining the quarter-frame margin on most draws.
+            const occasionalPeaks = touch && this.drawWork <= this.draws * 11 &&
+                this.expensive <= this.draws * .20;
             const headroom = now >= this.retryAt && hz >= (touch ? 57 : 80)
-                && this.draws > 0 && this.expensive <= this.draws * 0.05;
+                && this.draws > 0 && (this.expensive <= this.draws * 0.05 || occasionalPeaks);
             this.goodWindows = headroom ? this.goodWindows + 1 : 0;
             if (this.goodWindows >= 6) this.fastRate = touch ? 60 : Math.round(hz);
         }
         this.sampleAt = now;
-        this.callbacks = this.draws = this.expensive = 0;
+        this.callbacks = this.draws = this.expensive = this.drawWork = 0;
     }
     take(now, rate) {
         if (this.rate !== rate) {
