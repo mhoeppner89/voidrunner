@@ -149,3 +149,19 @@ test('a fighter buffer belongs to its geometry while the immutable model arrays 
     const values=attrs[1][single].array.slice();factories[0].dispose();
     assert.deepEqual(attrs[1][single].array,values);factories[1].dispose();
 });
+
+test('covered preparation waits for the final cut buffers of a large hull',async()=>{
+    const source=new T.Mesh(new T.BoxGeometry(40,40,40),new T.MeshStandardMaterial());
+    const factory=new ShipWreckFactory();
+    factory.scheduleSlice=()=>{};
+    const visual=factory.create(source,{id:'warm',position:[0,0,0]},[],{},{awaitGeometry:true});
+    try{
+        const [key,job]=factory.jobs.entries().next().value;
+        assert.ok(visual.geometryReady instanceof Promise);
+        while(!factory.step(key,job)){}
+        assert.equal(await visual.geometryReady,true);
+        visual.object.traverse(node=>{if(node.geometry)assert.ok(!node.geometry.userData.awaitingFracture);});
+    }finally{
+        visual.dispose();factory.dispose();source.geometry.dispose();source.material.dispose();
+    }
+});

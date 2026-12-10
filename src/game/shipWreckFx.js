@@ -609,6 +609,7 @@ export class ShipWreckFactory {
         }
         if(result.done){
             this.cache.set(key,result.value);this.jobs.delete(key);this.trimCache();
+            job.finish?.(true);
         }
         return result.done;
     }
@@ -710,7 +711,7 @@ export class ShipWreckFactory {
         if(this.useTimer)clearTimeout(this.task);else globalThis.cancelIdleCallback?.(this.task);
         this.task=undefined;
     }
-    create(source,ship,externalHardware=[],layouts){
+    create(source,ship,externalHardware=[],layouts,{awaitGeometry=false}={}){
         const prepared=this.prepare(source,layouts);if(!prepared)return null;
         const {template,data}=prepared,root=new THREE.Group();source.getWorldPosition(root.position);source.getWorldQuaternion(root.quaternion);source.getWorldScale(root.scale);
         const random=seededRandom(`${ship.id}:${ship.position.join(':')}:fracture`),materials=new Map(),ownedHardware=new Set();
@@ -839,12 +840,18 @@ export class ShipWreckFactory {
             for(const [m,color]of colors)m.color.copy(color).multiplyScalar(.64+cooling*.18);
         },dispose(){
             if(disposed)return;disposed=true;release();
-        }};effect.update(0);return effect;
+        }};
+        if(awaitGeometry && prepared.pending){
+            const job=prepared.pending;
+            effect.geometryReady=job.completion??=new Promise(resolve=>{job.finish=resolve;});
+        }
+        effect.update(0);return effect;
     }
     dispose(){
         if(this.disposed)return;this.disposed=true;if(this.task!==undefined)this.cancelSlice();
         for(const job of this.jobs.values()){
             job.iterator.return();
+            job.finish?.(false);
         }
         this.urgent?.clear();this.jobs.clear();
         for(const geometry of this.geometries){

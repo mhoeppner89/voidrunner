@@ -26,7 +26,7 @@ import {createBattleshipArmament} from './battleshipModels.js';
 import {bindCarrierArmament} from './carrierModels.js';
 import {CRUISER_MOUNTS} from './cruiserModelData.js';
 import {createCruiserTurret,createCruiserPdc,createCruiserEngineDamage,updateCruiserEngineDamage} from './cruiserModels.js';
-import { createShipExplosion, hullDebrisMaterial,createHullDebris } from './explosionFx.js';
+import { createShipExplosion,createHullDebris } from './explosionFx.js';
 import {derelictSurfaceObstacles,createDerelictVents,createDriveLeak} from './derelictFx.js';
 import {ShipDamageFx,driveStutter,driveBlowout,createShipDamageWarmup} from './shipDamageFx.js';
 import {fractureBounds} from './wreckCover.js';
@@ -7016,8 +7016,7 @@ export class SpaceRenderer {
         if(!root.userData.wreckWarmup){
             // These debris, cut-face and detached hardware programs are independent of livery.
             const tex=(this.wreckFactory??=new ShipWreckFactory()).interiorMap();
-            const shards=new THREE.InstancedMesh(new THREE.BoxGeometry(),hullDebrisMaterial(),1);
-            shards.setColorAt(0,new THREE.Color());
+            const shards=createHullDebris([0,0,0]).object;
             const hardware=new THREE.MeshStandardMaterial();
             const broken=new THREE.Mesh(new THREE.BoxGeometry(),wreckHullMaterial(hardware));
             const position=broken.geometry.attributes.position;
@@ -7705,13 +7704,27 @@ export class SpaceRenderer {
                 const moving=[hull,...hardware,...templateTurrets],meshes=[];
                 if(systems)moving.push(systems);
                 collect(moving,meshes);
+                let cutBuffers;
                 if(model){
-                    const wreck=this.wreckFactory.create(hull,actor,hardware,this.wreckLayouts??{});
-                    if(wreck){wrecks.push(wreck);collect([wreck.object],meshes);}
+                    const wreck=this.wreckFactory.create(hull,actor,hardware,this.wreckLayouts??{},{awaitGeometry:true});
+                    if(wreck){
+                        wrecks.push(wreck);
+                        if(wreck.geometryReady){
+                            // Larger hulls initially expose preview geometry.
+                            // The completed cuts have different vertex layouts
+                            // and select their painted materials on publication.
+                            cutBuffers=wait(wreck.geometryReady).then(ready=>{
+                                if(!ready||stopped())return false;
+                                const cuts=[];
+                                collect([wreck.object],cuts);
+                                return prepare(cuts);
+                            });
+                        }else collect([wreck.object],meshes);
+                    }
                 }
                 const prepared=prepare(meshes,moving);
                 if(--remaining===0)allowDraw();
-                return prepared;
+                return cutBuffers?Promise.all([prepared,cutBuffers]).then(done=>done.every(Boolean)):prepared;
             })());
             if(this.activeInstanceId==='mourning-line'){
                 // The old collision hull remains on screen while the streamed
