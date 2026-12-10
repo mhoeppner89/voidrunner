@@ -1481,6 +1481,12 @@ export class GameSession extends FieldCollision {
                 if(stationCollider) fittedPlayerBerths(dock,playerShipVariant(this.save.player.shipId),stationCollider);
                 this.renderer.markVisibleShipsPresented?.();
                 this.renderer.render();
+                if(dock && interrupted && !this.renderer.touchDevice && this.renderer.renderer?.extensions?.has?.('KHR_parallel_shader_compile')){
+                    // This is the first frame with the final station and all
+                    // presented traffic together. Drain it under the dock cover.
+                    await waitForRenderWork(this.renderer.renderer,{timeoutMs:1000,shouldCancel:()=>!this.active||
+                        this.renderer.contextLost||globalThis.document?.hidden||this.save.player.dockedAt!==dock});
+                }
             }
         }
         this.flightPrepared = true;

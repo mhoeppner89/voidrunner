@@ -425,6 +425,21 @@ test('a dock with successful shader warmup finishes outstanding nearby hull uplo
     assert.ok(session.flightPrepared);
 });
 
+test('a cold dock presents the streamed station while its remaining traffic is still preparing',async()=>{
+    const r=Object.create(SpaceRenderer.prototype),events=[];
+    let finishTraffic;
+    const traffic=new Promise(resolve=>{finishTraffic=resolve;});
+    const station=Promise.resolve().then(()=>{events.push('station');r.stationColliders.set('helix',{});});
+    Object.assign(r,{renderer:{extensions:{has:()=>true}},stationColliders:new Map(),
+        stationModelLoads:new Map([['helix',station]]),glbShipLoading:new Map([['mule',traffic]]),glbShipModels:new Map(),
+        async prepareRestoredDockView(valid){
+            assert.ok(valid());events.push('draw');r.glbShipModels.set('mule',{});finishTraffic();return true;
+        },
+        async prepareActiveScene(){assert.fail('the visible dock and incoming traffic have already finished');}});
+    assert.ok(await r.finishDockStartup('helix',true,()=>true));
+    assert.deepEqual(events,['station','draw']);
+});
+
 test('dock recovery starts with the actual frame and compiles visible materials and the retained flight paint with the original lights',async()=>{
     const r=Object.create(SpaceRenderer.prototype),scene=new THREE.Scene(),visible=new THREE.Mesh(),hidden=new THREE.Mesh(),sun=new THREE.DirectionalLight();
     hidden.visible=false;scene.add(visible,hidden,sun);

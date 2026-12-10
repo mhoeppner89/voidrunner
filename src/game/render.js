@@ -7260,7 +7260,8 @@ export class SpaceRenderer {
             for(const program of this.compileDepartureFreighterPaint(this.stationWarmupTarget,stage))programs.add(program);
             // Upload the atlases while the driver links. Neither queue reads
             // the other until the first hidden draw.
-            const linked=prepareLinkedPrograms(this.renderer,[...programs],{shouldCancel});
+            const timeoutMs=Math.max(SHADER_WARMUP_TIMEOUT_MS,(this.dockLinkDeadline??0)-performance.now());
+            const linked=prepareLinkedPrograms(this.renderer,[...programs],{shouldCancel,timeoutMs});
             const textures=prepareSceneTextures(this.renderer,stage,shouldCancel,this.textureUploads,holdAtlas);
             if(!(await Promise.all([linked,textures])).every(Boolean)||shouldCancel())return false;
             await this.prepareTrafficBuffers(stage,lighting,shouldCancel);
@@ -7762,7 +7763,13 @@ export class SpaceRenderer {
         }
         // On phones, atlas uploads compete with the world's first draw even
         // with parallel shader links. Submit its buffers before the traffic.
-        if (!docked || (!this.touchDevice && this.renderer.extensions?.has?.('KHR_parallel_shader_compile'))) this.startTrafficLinks?.();
+        if (!docked || (!this.touchDevice && this.renderer.extensions?.has?.('KHR_parallel_shader_compile'))) {
+            // These first links run alongside the entire world. Keep their GPU
+            // work through the existing dock recovery window instead of throwing
+            // away and resubmitting a decoded hull when the first pass expires.
+            if(docked && this.trafficLinkGate)this.dockLinkDeadline=performance.now()+timeoutMs+2*SHADER_WARMUP_TIMEOUT_MS;
+            this.startTrafficLinks?.();
+        }
         // A title visit never needs the flight fracture headers. Start this
         // small request alongside the encounter assets behind the loading veil.
         this.prepareFreighterPaint = docked && !this.renderer.extensions?.has?.('KHR_parallel_shader_compile');
@@ -8135,8 +8142,11 @@ export class SpaceRenderer {
         if(outputChanged&&this.pixelSceneTarget)this.ensurePixelPipeline();
     }
     async finishDockStartup(port, interrupted, stillDocked) {
-        const deadline = performance.now() + 2 * SHADER_WARMUP_TIMEOUT_MS;
-        const active = () => !this.disposed && stillDocked() && !globalThis.document?.hidden && performance.now() < deadline;
+        const warmStation=interrupted && !this.contextGeneration && LOCATIONS[port]?.kind==='station' &&
+            !this.touchDevice && this.renderer?.extensions?.has?.('KHR_parallel_shader_compile');
+        const deadline = performance.now() + (warmStation?3:2) * SHADER_WARMUP_TIMEOUT_MS;
+        const docked = () => !this.disposed && stillDocked() && !globalThis.document?.hidden;
+        const active = () => docked() && performance.now() < deadline;
         // The GL flag changes before WebKit delivers the DOM loss event.
         const lost = () => this.contextLost || this.renderer?.getContext?.().isContextLost();
         while (lost() && active()) await new Promise(resolve => setTimeout(resolve, 50));
@@ -8148,10 +8158,22 @@ export class SpaceRenderer {
         this.startTrafficLinks?.();
         let timer;
         const timedOut = new Promise(resolve => { timer = setTimeout(resolve, Math.max(0,deadline-performance.now())); });
-        const settle = () => Promise.race([Promise.allSettled([...this.glbShipLoading.values(), this.stationModelLoads?.get(port)]), timedOut]);
+        let dockView, dockViewReady=false;
+        if(warmStation && !generation){
+            // Present the actual station as soon as its model arrives. Otherwise
+            // its first GPU draw can get queued behind every traffic model and
+            // still be outstanding when the pilot presses Launch.
+            dockView=Promise.resolve(this.stationModelLoads?.get(port)).then(async()=>{
+                if(valid() && this.stationColliders?.has(port))
+                    dockViewReady=await this.prepareRestoredDockView(valid);
+            });
+        }
+        const departureReady=()=>dockViewReady && docked() && !lost() && this.contextGeneration===generation &&
+            !this.unlinkedShipModels?.size && [...this.glbShipLoading.keys()].every(id=>this.glbShipModels.has(id));
+        const settle = () => Promise.race([Promise.allSettled([...this.glbShipLoading.values(), this.stationModelLoads?.get(port),dockView]), timedOut]);
         try {
             await settle();
-            if (!valid()) return false;
+            if (!valid()) return departureReady();
             if (LOCATIONS[port]?.kind === 'station' && !this.stationColliders?.has(port)) {
                 this.stationRetryAt?.delete(port);
                 this.ensureStationModels(this.systemId, port);
@@ -8161,19 +8183,21 @@ export class SpaceRenderer {
                 this.ensureGlbShipModel(variant);
             }
             await settle();
-            if (!valid()) return false;
+            if (!valid()) return departureReady();
             if (!interrupted) return await waitForRenderWork(this.renderer, {shouldCancel:() => !valid()}) && valid();
+            if (departureReady()) return true;
             // The first sortie also needs the hashed drone paint, field rock
             // and fullscreen variants that a single dock camera cannot see.
-            return await this.prepareActiveScene({docked:true, departureStation:port,
-                timeoutMs:Math.max(1,deadline-performance.now())}) && valid();
+            const ready=await this.prepareActiveScene({docked:true, departureStation:port,
+                timeoutMs:Math.max(1,deadline-performance.now())});
+            return (ready && valid()) || departureReady();
         } finally { clearTimeout(timer); }
     }
     async prepareRestoredDockView(stillDocked) {
         const generation=this.contextGeneration;
         const stop=()=>this.disposed || this.contextLost || this.contextGeneration!==generation ||
             !stillDocked() || globalThis.document?.hidden;
-        if (stop()) return;
+        if (stop()) return false;
         // A restored context has lost even the sky and fullscreen resolve.
         // Submit the real dock camera first, before optional traffic uploads.
         // Keep links for the other visible bearings in this same context.
@@ -8190,8 +8214,8 @@ export class SpaceRenderer {
             traverseVisible() {}, // compile() gathers lights from this.scene
         };
         const programs = compileScenePrograms(this.renderer, visible, this.camera, target, this.scene);
-        if (await prepareLinkedPrograms(this.renderer, programs, {shouldCancel:stop}) && !stop())
-            await waitForRenderWork(this.renderer, {shouldCancel:stop});
+        return await prepareLinkedPrograms(this.renderer, programs, {shouldCancel:stop}) && !stop()
+            && await waitForRenderWork(this.renderer, {shouldCancel:stop}) && !stop();
     }
     onContextLost = (event) => {
         event.preventDefault();
