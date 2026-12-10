@@ -145,6 +145,32 @@ test('a wreck batch decodes identical images once and retains independent textur
     } finally { globalThis.createImageBitmap = previous; }
 });
 
+test('Apple restores shared model pixels from compressed bytes after a GPU reset', async t => {
+    class Bitmap {}
+    class RecoveryImage {}
+    const page = new EventTarget();
+    const globals = {document:page, navigator:{platform:'iPhone'}, ImageBitmap:Bitmap, Image:RecoveryImage,
+        createImageBitmap:async () => new Bitmap()};
+    for (const [key, value] of Object.entries(globals)) {
+        const previous = Object.getOwnPropertyDescriptor(globalThis, key);
+        Object.defineProperty(globalThis, key, {configurable:true, value});
+        t.after(() => previous ? Object.defineProperty(globalThis, key, previous) : delete globalThis[key]);
+    }
+    const root = await buildGlbScene(fixture({texture:{}, occlusion:{}}).buffer);
+    const {map, aoMap} = root.children[0].children[0].material;
+    assert.ok(map.image instanceof Bitmap);
+    for (let loss = 0; loss < 2; loss++) {
+        const previous = map.image;
+        page.dispatchEvent(new Event('webglcontextlost'));
+        assert.notEqual(map.image, previous);
+        assert.equal(aoMap.image, map.image);
+        assert.ok(map.image instanceof RecoveryImage);
+        const response = await fetch(map.image.src);
+        assert.ok((await response.arrayBuffer()).byteLength > 0);
+        map.image.onload();
+    }
+});
+
 test('a failed image decode can be retried in its original batch', async () => {
     const previous = globalThis.createImageBitmap;
     const buffer = fixture({texture: {}}).buffer, batch = new Map();

@@ -1,3 +1,4 @@
+import {isAppleTouchDevice} from './renderWork.js';
 import {fetchModelBytes} from './modelDelivery.js';
 import * as THREE from 'three';
 
@@ -53,19 +54,38 @@ export async function decodeModelImage(blob, flipY = false) {
     }
     return loadViaImage(blob);
 }
-const loadViaImage = (blob) => new Promise((resolve, reject) => {
+function imageFromBlob(blob, loaded, failed) {
     const url = URL.createObjectURL(blob);
     const image = new Image();
-    image.onload = () => {
-        URL.revokeObjectURL(url);
-        resolve(image);
-    };
-    image.onerror = () => {
-        URL.revokeObjectURL(url);
-        reject(new Error('texture decode failed'));
-    };
+    image.onload = () => { URL.revokeObjectURL(url); loaded?.(image); };
+    image.onerror = () => { URL.revokeObjectURL(url); failed?.(new Error('texture decode failed')); };
     image.src = url;
-});
+    return image;
+}
+const loadViaImage = blob => new Promise((resolve, reject) => imageFromBlob(blob, resolve, reject));
+
+let appleImageGeneration = 0;
+const observeAppleContextLoss = () => appleImageGeneration++;
+
+// A GPU process restart on iOS can leave a transferred bitmap with its
+// dimensions intact and black pixels. Keep the compressed image while its
+// Source is live. Only maps read again after a loss need another decode.
+class RecoverableModelSource extends THREE.Source {
+    constructor(bitmap, blob) {
+        super(bitmap);
+        this.blob = blob;
+        this.generation = appleImageGeneration;
+        document.addEventListener('webglcontextlost', observeAppleContextLoss, true);
+    }
+    set data(image) { this.pixels = image; }
+    get data() {
+        if (this.generation !== appleImageGeneration) {
+            this.generation = appleImageGeneration;
+            this.pixels = imageFromBlob(this.blob);
+        }
+        return this.pixels;
+    }
+}
 
 // Dock, flight and parked ships can carry identical PNGs in distinct GLBs.
 // Only live pixels are shared. A digest avoids retaining the compressed GLB
@@ -98,7 +118,12 @@ async function sharedImageSource(bytes, mime, decode, digestKey) {
 // pixels, while keeping each material's texture settings and disposal separate.
 // The cache belongs to one batch of models and is released when it finishes.
 function decodeImageSource(bytes, mime, batch, reuseImages, digestKey) {
-    const read = () => decodeModelImage(new Blob([bytes], {type:mime})).then(bitmap => new THREE.Source(bitmap));
+    const read = async () => {
+        const blob = new Blob([bytes], {type:mime});
+        const image = await decodeModelImage(blob);
+        return isAppleTouchDevice() && typeof ImageBitmap !== 'undefined' && image instanceof ImageBitmap
+            ? new RecoverableModelSource(image, blob) : new THREE.Source(image);
+    };
     const decode = () => reuseImages ? sharedImageSource(bytes,mime,read,digestKey) : read();
     if (!batch) return decode();
     const key = `${mime}:${bytes.length}`;
