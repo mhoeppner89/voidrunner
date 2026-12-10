@@ -1,3 +1,9 @@
+## 0.8.2rw — Smooth Arena starts
+
+- Arena levels prepare their site, ships, weapons, effects and wrecks behind the loading screen before the countdown, so fights no longer stall for seconds the first time something new appears after an update.
+- The first enemy contact, a breaking Torsas and combat beams no longer stutter.
+- Launching from the dock after an update is smoother on desktop; the dock takes a little longer to open the first time.
+
 ## 0.8.2rv — Phone surfaces
 
 - Phones run at 30 frames per second by default to save battery. For 60, set Power use to Automatic or Smoother motion in the options.
