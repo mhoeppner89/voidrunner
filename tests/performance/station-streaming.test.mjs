@@ -138,7 +138,7 @@ test('traffic warmup retains voxel fallbacks and one paint representative per ma
  assert.ok(paint.some(m=>m.material.customProgramCacheKey()===liveMesh.material.customProgramCacheKey()),'warmup includes the normal-stabilized shader used by a real painted hull');
  if(liveMesh.material!==material)liveMesh.material.dispose();
  const count=root.children.length;r.prepareTrafficWarmup(root);assert.equal(root.children.length,count,'repeat preparation is bounded');
- const hulls=owned.filter(m=>m.userData.borrowedWarmupGeometry);assert.equal(hulls.length,1);assert.equal(hulls[0].geometry,geometry,'the real hull uploads without duplicating its buffers');
+ const hulls=owned.filter(m=>m.userData.borrowedWarmupGeometry);assert.ok(hulls.length>1);assert.ok(hulls.every(mesh=>mesh.geometry===geometry),'paint variants draw with the original vertex layout');
  let released=0,mapReleased=0;geometry.addEventListener('dispose',()=>released++);map.addEventListener('dispose',()=>mapReleased++);
  for(const mesh of owned)assert.equal(mesh.material.map,map);
  r.combatWarmupRoot=root;r.disposeCombatWarmup();assert.equal(released,0,'warmup cannot dispose the actual hull');assert.equal(mapReleased,0);assert.equal(r.combatWarmupRoot,null);

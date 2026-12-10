@@ -34,7 +34,7 @@ try {
         Object.assign(s.save.arenaRun,{phase:'prepare',wave:7,rewardChosen:true,hullChosen:true,decisions:{7:true}});
         p.shipId='talon';p.ownedShips=['talon'];p.outfitting=createOutfittingState(p.ownedShips);
         p.outfitting.loadouts.talon.guns.fill('pulse-cannon');s._statsDirty=true;s.ui.setCockpitShip('talon');
-        s.startRunWave();
+        await s.startRunWave();
         if(s.arenaStage?.siteId!=='pale-rings')throw Error('Level eight did not stage at Pale Rings');
         s.tickArenaRun(3);s.ui.showRunCountdown(0,'','');
         await s.ui.cockpitArtwork?.ready;

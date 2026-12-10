@@ -60,7 +60,7 @@ for(const [site,wave] of (process.env.SITES?sites.filter(([s])=>process.env.SITE
    const fit=p.outfitting.loadouts[p.shipId];fit.launchers.fill('torpedo-launcher');fit.guns=['mortar',null];fit.fireGroups.activeGroup='ALL';
    fillLauncherMagazines(p);p.launcherFireMode='together';r._statsDirty=true;r.syncWeaponProjection();
   }
-  r.startRunWave();
+  await r.startRunWave();
   const p=r.save.player,stats=r.playerStats(),hold=[...p.position],per=new Map(),T=await import('/vendor/three.module.min.js'),a=new T.Vector3(),b=new T.Vector3();
   const tactics={cover:0,covered:0,flank:0,flankArrival:0,ambush:0,spring:0};
   const attempts=[],active=new Map();

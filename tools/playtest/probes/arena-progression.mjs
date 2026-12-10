@@ -81,7 +81,7 @@ try {
     const stats=s.playerStats();Object.assign(p,{hull:stats.hull,shield:stats.shield,energy:stats.energyCapacity});
     const originalRandom=Math.random;Math.random=seededRandom(seed+level*997);
     try{
-     s.startRunWave();
+     await s.startRunWave();
      if(run.phase!=='combat')throw Error('Sortie did not start');
      const a=new T.Vector3(),b=new T.Vector3(),nose=new T.Vector3(0,0,-1),att=new T.Quaternion(),desired=new T.Quaternion();
      const step=1/60;let peak=0,ticks=0,objective=null,mark;

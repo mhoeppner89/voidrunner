@@ -12,6 +12,7 @@ import {getEffectiveShipStats} from './shipStats.js';
 import {loadoutFor} from './outfitting.js';
 import {SHIPS} from './data.js';
 import {t} from './i18n.js';
+import {yieldStartup} from './startupWork.js';
 import {arenaSite} from './arenaSites.js';
 import {LAUNCHERS} from './weapons.js';
 import {battleState,isRunCapital,tickBattle} from './arenaBattle.js';
@@ -73,22 +74,22 @@ function selectArrival(session,ship){
 export const ArenaRunMethods={
  preloadRunWaveModels(){
   const r=this.save.arenaRun,wave=RUN_WAVES[r?.wave];if(!wave)return;
-  const variants=new Set();
-  for(const spec of [...wave.enemies,wave.launch?.fighter,wave.objective?.transport].filter(Boolean)){
+  const actors=new Map();
+  const add=spec=>{
+   if(!spec?.hullId)return;
    const variant=isRunCapital(spec)?spec.hullId:SHIPS[spec.hullId]?.variant??spec.hullId;
-   if(variant)variants.add(variant);
-  }
-  for(const wingman of (r.wingmen??[]).filter(entry=>entry.alive!==false)){
-   const variant=SHIPS[wingman.hullId]?.variant??wingman.hullId;
-   if(variant)variants.add(variant);
-  }
-  // Enemy hulls used to start loading only when their live wave spawn reached
-  // syncShips. Start those fetches during the preparation screen/countdown so
-  // the first appearance of a new model does not interrupt combat.
-  for(const variant of variants)this.renderer?.ensureGlbShipModel?.(variant);
+   const faction=spec.friendly?'independents':spec.faction??'pirates';
+   const key=variant+'|'+faction;
+   actors.set(key,{id:'warm-'+key,variant,hullId:spec.hullId,faction,role:spec.role??'pirate',
+    position:[0,0,0],rotation:[0,0,0,1],velocity:[0,0,0]});
+  };
+  for(const spec of [...wave.enemies,wave.launch?.fighter,wave.objective?.transport])add(spec);
+  for(const wing of r.wingmen??[])if(wing.alive!==false)add({...wing,faction:wingFactionFor(r),role:'patrol'});
+  for(const actor of actors.values())this.renderer?.ensureGlbShipModel?.(actor.variant);
   // The Mourning Line's wreck models load on first sight; fetch them while
   // the preparation screen is up so the hulls are there when the wave starts.
   if(arenaSite(wave.site).instanceId==='mourning-line')void this.renderer?.ensureGraveyardModels?.();
+  return [...actors.values()];
  },
  setupRun(){
   const r=this.save.arenaRun;
@@ -99,7 +100,22 @@ export const ArenaRunMethods={
   this.setupArena({run:true,preparing:true,site:RUN_WAVES[r.wave].site,environment:RUN_WAVES[r.wave].environment,scenario:'free-flight'},false);
   refreshRunHullOffers(this.save);refreshRunWingmanOffers(this.save);refreshRunRewardOffers(this.save);writeArenaRun(this.save);this.showRunPreparation();
  },
- showRunPreparation(){this.preloadRunWaveModels();this.ui.setWingTactics?.([],0);this.ui.showArenaRun(this.save);},
+ showRunPreparation(){
+  this.ui.setWingTactics?.([],0);this.ui.showArenaRun(this.save);
+  this.prepareRunRoom();
+ },
+ prepareRunRoom(){
+  const actors=this.preloadRunWaveModels();
+  const run=this.save.arenaRun,renderer=this.renderer;
+  if(run.phase!=='prepare'||!renderer?.prepareArenaWave||!this.flightPrepared)return;
+  // The ready room already covers the viewport. Start the incoming site's
+  // work while the pilot chooses equipment, including on a resumed run.
+  const site=RUN_WAVES[run.wave].site;
+  if(this.arenaStage?.siteId!==site)this.setupArena({run:true,preparing:true,site,scenario:'free-flight'},false);
+  const p=this.save.player;
+  renderer.updateCamera(p.position,p.prevPosition,p.rotation,p.prevRotation,p.angularVelocity,0,false,0,0);
+  void renderer.prepareArenaWave(actors,site);
+ },
  arenaRunAction(action,value,key,index){
   const r=this.save.arenaRun;if(!r)return;
   // The wing orders are the one run command that also works mid-wave: each
@@ -126,12 +142,13 @@ export const ArenaRunMethods={
   if(action==='accept'&&r.rewardChosen){this.ui.runFitOpen=false;this.startRunWave();}else this.showRunPreparation();
  },
  startRunWave(){
+  if(this.arenaWavePreparation)return this.arenaWavePreparation;
   const r=this.save.arenaRun; if(!r||r.phase!=='prepare'||!r.rewardChosen||!loadoutFor(this.save.player).guns.some(Boolean))return;
   const pendingDecision=DECISION_WAVES.includes(r.wave)&&!(r.decisions??{})[r.wave];
   if(pendingDecision)return;
   this.clearTransientSpace();this.autopilot=false;this.deathTimer=0;this.afterburning=false;this.playerShieldDelay=0;
   const wave=RUN_WAVES[r.wave];this.arena.environment=wave.environment;
-  this.preloadRunWaveModels();
+  const actors=this.preloadRunWaveModels();
   this.setupArena({run:true,site:wave.site,environment:wave.environment,scenario:'free-flight'},false);this.updateActiveInstance(true);
   this.spawnRunWingmen();
   this.gunCooldown=0;this.mountFireAt={};this.groupFireAt=undefined;this.groupFireHull=undefined;this.missileCooldown=0;this.ui.runFitNotice='';
@@ -141,10 +158,36 @@ export const ArenaRunMethods={
   r.checkpointWingmen=clone(r.wingmen??[]);
   this.ui.setObjectiveStrip?.(null);this.ui.hideObjectiveBanner?.();r.countdown=ARENA_COUNTDOWN_SECONDS;r.startedAt=this.save.world.time;this.runBattle=battleState(wave,r.wave,r.hard);r.waveMissiles=this.save.player.missiles??0;delete r.clearAt;
   writeArenaRun(this.save);this.placeDeploymentStart();this.ui.hideArena();this.ui.hidePause();this.ui.showHud();
-  this.audio.freshFight?.();
-  const site=arenaSite(wave.site);
-  this.ui.pushEvent(t('Wave {wave} of {total}',{wave:r.wave+1,total:RUN_WAVES.length})+' · '+t(wave.name)+' · '+t(site.name)+', '+t(site.place),'info',5000, t('WAVE {wave}/{total}',{wave:r.wave+1,total:RUN_WAVES.length}));
-  this.ui.showRunCountdown?.(3,t(wave.name),`${t(site.name)} · ${t(site.place)}`);
+  const showCountdown=()=>{
+   this.audio.freshFight?.();
+   const site=arenaSite(wave.site);
+   this.ui.pushEvent(t('Wave {wave} of {total}',{wave:r.wave+1,total:RUN_WAVES.length})+' · '+t(wave.name)+' · '+t(site.name)+', '+t(site.place),'info',5000, t('WAVE {wave}/{total}',{wave:r.wave+1,total:RUN_WAVES.length}));
+   this.ui.showRunCountdown?.(3,t(wave.name),`${t(site.name)} · ${t(site.place)}`);
+  };
+  if(!this.renderer?.prepareArenaWave){showCountdown();return;}
+  const renderer=this.renderer;
+  this.ui.setLoading(true,t('PREPARING FLIGHT'));
+  const ready=async()=>{
+   try{
+    await yieldStartup();
+    const p=this.save.player;
+    renderer.updateCamera(p.position,p.prevPosition,p.rotation,p.prevRotation,p.angularVelocity,0,false,0,0);
+    renderer.syncShips(this.ships);
+    await renderer.prepareArenaWave(actors,wave.site);
+    if(this.active&&!renderer.contextLost&&!globalThis.document?.hidden){
+     this.syncRender(0,performance.now());
+     await renderer.finishArenaFrame();
+    }
+   }catch(error){console.warn('Arena flight preparation interrupted.',error);}
+   finally{
+    if(this.active&&this.arenaWavePreparation===task){
+     this.arenaWavePreparation=undefined;this.lastFrame=performance.now();this.simAccumulator=0;
+     this.ui.setLoading(false);showCountdown();
+    }
+   }
+  };
+  const task=this.arenaWavePreparation=ready();
+  return task;
  },
  // A hired wingman is a full allied fighter: pool hull, role-fitting equipment
  // and a veteran pilot, flying its own standing order. It stays with the run

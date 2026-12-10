@@ -109,7 +109,7 @@ try {
             const {RUN_WAVES}=await import('/src/game/arenaRun.js'),{tickBattle}=await import('/src/game/arenaBattle.js');
             p.outfitting.loadouts[p.shipId].guns[0]='pulse-cannon';
             Object.assign(r,{phase:'prepare',wave:level-1,hullChosen:true,rewardChosen:true,decisions:{[level-1]:true},wingmen:[]});
-            s.startRunWave();s.tickArenaRun(3);
+            await s.startRunWave();s.tickArenaRun(3);
             const b=s.runBattle, wave=RUN_WAVES[level-1], rows=[];
             const pass=(label,ship,action)=>rows.push(samplePass(level+' '+label,ship.position,[0,20,155],action));
             const first=s.ships.find(a=>a.arenaRunEnemy);

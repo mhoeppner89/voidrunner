@@ -51,6 +51,7 @@ export async function checkArenaTransitions(page) {
         });
         await page.evaluate(async () => {
             const s = __VOID_PRIVATEER__.getRuntime();
+            await s.arenaWavePreparation;
             await s.ui.cockpitArtwork.ready;
             await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
         });

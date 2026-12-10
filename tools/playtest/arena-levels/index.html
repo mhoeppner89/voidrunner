@@ -85,7 +85,7 @@ async function start(wave) {
     s._statsDirty = true; s.syncWeaponProjection();
     s.setupRun();
     await new Promise(r => setTimeout(r, 1500));
-    s.startRunWave();
+    await s.startRunWave();
     if (r.phase !== 'combat') throw Error('the level did not start');
     invulnerable(win);
     say('Invulnerable · level ' + (wave + 1));

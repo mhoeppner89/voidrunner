@@ -100,3 +100,15 @@ test('salvage breakup uses temporary instanced solid fragments and shared resour
     let disposed=0;fragment.geometry.addEventListener('dispose',()=>disposed++);r.updateEffects(1.3);assert.equal(r.effects.length,0);assert.equal(fragment.parent,null);assert.equal(disposed,0,'shared mesh remains usable');
     fx.dispose();assert.equal(disposed,1);
 });
+test('retiring a hit hull can remove its scorch while other effects are expiring',()=>{
+    const r=renderer(),hull=new THREE.Group(),scorch=new THREE.Group();
+    hull.userData.scorches=true;hull.add(scorch);
+    const survivor={object:new THREE.Group(),life:1,maxLife:1,presented:true};
+    const mark={object:scorch,life:1,maxLife:1,presented:true,dispose:()=>scorch.removeFromParent()};
+    const retiring={object:hull,hullId:'hit',life:0,maxLife:1,presented:true,dispose:()=>r.disposeGlbShip(hull)};
+    Object.assign(r,{scene:new THREE.Scene(),effects:[survivor,mark,retiring]});
+    r.updateEffects(.1);
+    assert.deepEqual(r.effects,[survivor]);
+    assert.equal(survivor.life,.9);
+    assert.equal(scorch.parent,null);
+});

@@ -66,14 +66,22 @@ export async function waitForRenderWork(renderer,{timeoutMs=SHADER_WARMUP_TIMEOU
 // Submit each material and its real vertex/index buffers, including every
 // multi-material group. One primitive and one instance are sufficient to
 // create their GPU bindings during a hidden upload.
-export function drawWarmupBuffers(renderer, scene, camera) {
+export function drawWarmupBuffers(renderer, scene, camera, {shadows=false}={}) {
     const draw = renderer.renderBufferDirect;
     if (!draw) return renderer.render(scene, camera);
     const target = renderer.getRenderTarget?.(), slice = {start: 0, count: 0};
+    const depthStates=new Map();
     renderer.renderBufferDirect = function (view, passScene, geometry, material, object, group) {
+        const shadowPass=shadows && passScene===null && material.isMeshDepthMaterial;
+        // The shadow renderer reuses one depth material and swaps its maps and
+        // face selection between casters. Exercise each exact depth program.
+        if(shadowPass){
+            const state=[material.side,material.map?.channel,material.alphaMap?.channel,material.alphaTest].join('/');
+            if(depthStates.get(material)!==state){material.needsUpdate=true;depthStates.set(material,state);}
+        }
         // Three may render a different camera/target while constructing an
         // environment map. Preserve those persistent auxiliary surfaces.
-        if (view !== camera || passScene !== scene || renderer.getRenderTarget?.() !== target)
+        if (!shadowPass && (view !== camera || passScene !== scene || renderer.getRenderTarget?.() !== target))
             return draw.call(renderer, view, passScene, geometry, material, object, group);
         slice.start = Math.max(geometry.drawRange.start, group?.start ?? 0);
         slice.count = group ? Math.max(0, Math.min(3, group.start + group.count - slice.start)) : 3;

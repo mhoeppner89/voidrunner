@@ -89,7 +89,7 @@ try{
    const b=button.getBoundingClientRect();
    if(b.width<=0 || b.left<0 || b.right>innerWidth+1 || button.scrollWidth>button.clientWidth+1)throw Error('Order button clipped: '+button.textContent);
   }
-  r.startRunWave();if(r.save.arenaRun.phase!=='combat')throw Error('Review wave failed to start');
+  await r.startRunWave();if(r.save.arenaRun.phase!=='combat')throw Error('Review wave failed to start');
   while(r.save.arenaRun.countdown>0)r.updateSimulation(1/60,{});
   r.ui.clearPilotLine();r.syncRender(1/60,performance.now());return {labels,hint};
  });

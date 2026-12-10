@@ -1392,6 +1392,7 @@ export class GameSession extends FieldCollision {
         const initialVariant = playerShipVariant(this.save.player.shipId);
         const pirateVariant = shipVariantForRole('pirate');
         const renderer = new SpaceRenderer(this.ui.viewport, this.save.world.seed, this.asteroids, this.graveyard, this.wreckNodes, this.save.settings.quality, this.save.player.systemId, this.regionalFields, [initialVariant, pirateVariant], true);
+        renderer.preparingArenaRun = Boolean(this.arena?.run);
         renderer.firstCombatVariant = pirateVariant;
         yield* renderer.scenePreparation;
         delete renderer.scenePreparation;
@@ -1479,6 +1480,7 @@ export class GameSession extends FieldCollision {
             }
         }
         this.flightPrepared = true;
+        if(this.arena?.run && this.save.arenaRun?.phase==='prepare')this.prepareRunRoom();
         if (restoreDockView) this.renderer.restoreDockView?.();
         if (dock) this.renderer.preloadDockedAtlases?.();
     }
@@ -2767,7 +2769,7 @@ export class GameSession extends FieldCollision {
     dispose() {
         if (!this.active)
             return;
-        if(this.departureHandoff?.loading)this.ui.setLoading(false);
+        if(this.departureHandoff?.loading||this.arenaWavePreparation)this.ui.setLoading(false);
         this.active = false;
         this.clearCombatDebris();
         this.recallMiningDrones('teardown');
@@ -2839,7 +2841,7 @@ export class GameSession extends FieldCollision {
         // Session construction schedules the loop before the flight renderer
         // finishes warming up. Keep the world still and let that preparation
         // own the GPU until the loading screen can reveal a ready frame.
-        if (this.renderer && this.flightPrepared === false) {
+        if (this.renderer && (this.flightPrepared === false || this.arenaWavePreparation)) {
             this.lastFrame = now;
             this.simAccumulator = 0;
             this.renderBudget?.reset();

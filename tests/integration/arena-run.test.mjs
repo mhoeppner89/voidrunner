@@ -54,6 +54,32 @@ function runSession(wave=1,configure=()=>{}){const s=fixture();s.save=closeOpeni
  s.clearTransientSpace=()=>{for(const p of s.projectiles)s.projStore.free(p.slot);s.projectiles=[];s.ships=[];};
  s.selectTarget=(kind,id)=>s.save.player.currentTargetId=id;configure(s);s.setupRun();return s;
 }
+test('wave preparation freezes the clock and reveals the full countdown after the covered draw',async()=>{
+ storage();
+ const s=runSession(6),events=[];
+ let linked,started;
+ const linking=new Promise(resolve=>{linked=resolve;});
+ const submitted=new Promise(resolve=>{started=resolve;});
+ s.active=true;
+ s.renderer.updateCamera=()=>{};s.renderer.syncShips=()=>{};
+ s.renderer.prepareArenaWave=()=>{started();return linking;};
+ s.renderer.finishArenaFrame=async()=>events.push('fence');
+ s.syncRender=()=>events.push('draw');
+ s.ui.setLoading=visible=>events.push(visible?'cover':'uncover');
+ s.ui.showRunCountdown=n=>events.push(n);
+ const task=s.startRunWave();
+ assert.equal(s.startRunWave(),task);
+ await submitted;
+ const countdown=s.save.arenaRun.countdown,clock=s.save.world.time;
+ s.updateFrame(performance.now()+5000);
+ assert.equal(s.save.world.time,clock);
+ assert.equal(s.save.arenaRun.countdown,countdown);
+ assert.deepEqual(events,['cover']);
+ linked(true);await task;
+ assert.deepEqual(events,['cover','draw','fence','uncover',3]);
+ assert.equal(s.arenaWavePreparation,undefined);
+});
+
 test('every wave advances once, waits for reinforcements, and unlocks hard mode only on victory',()=>{
  const data=storage();data.set('void-privateer-save-v1','career sentinel');const s=runSession(0);
  for(let wave=0;wave<RUN_WAVES.length;wave++){
