@@ -85,7 +85,116 @@ export function summarize(data, fps){
     const missed=(target)=>data.draws.reduce((sum,d)=>sum+Math.max(0,Math.round(d[1]*target/1000)-1),0);
     return {...t,jsP95:work[Math.ceil(.95*work.length)-1],missedTargetSlots:missed(fps),missed60HzRefreshes:missed(60)};
 }
+// Compare opaque hull pixels against identical frozen renders with and without
+// the volume. These readbacks happen after the timing window and screenshot.
+function ringOcclusion() {
+    const rt=__VOID_PRIVATEER__.getRuntime(),v=rt.renderer,gl=v.renderer.getContext();
+    const volume=v.ringVolume.mesh;
+    const original=volume.onBeforeRender;
+    const patches=rt.ships.map(ship=>{
+        const mesh=v.shipMeshes.get(ship.id),ndc=mesh.position.clone().project(v.camera);
+        const size=48,x=Math.round((ndc.x+1)*v.canvas.width*.5)-size/2;
+        const y=Math.round((ndc.y+1)*v.canvas.height*.5)-size/2;
+        return {mesh,size,x,y,range:mesh.position.distanceTo(v.camera.position)};
+    }).sort((a,b)=>a.range-b.range);
+    function read(ring,ships) {
+        volume.onBeforeRender=ring?original:()=>{volume.material.uniforms.weight.value=0;};
+        for(const patch of patches)patch.mesh.visible=ships;
+        v.render();
+        return patches.map(({size,x,y})=>{
+            const bytes=new Uint8Array(size*size*4);
+            gl.readPixels(x,y,size,size,gl.RGBA,gl.UNSIGNED_BYTE,bytes);
+            return bytes;
+        });
+    }
+    try {
+        const clear=read(false,true),empty=read(false,false),normal=read(true,true),dust=read(true,false);
+        return patches.map(({range},n)=>{
+            const ringChange=[],contrast=[];
+            for(let i=0;i<clear[n].length;i+=4){
+                const delta=(a,b)=>Math.max(...[0,1,2].map(c=>Math.abs(a[n][i+c]-b[n][i+c])));
+                const bare=delta(clear,empty);
+                if(bare<24)continue;
+                ringChange.push(delta(clear,normal));contrast.push(delta(normal,dust)/bare);
+            }
+            const median=values=>values.length?values.sort((a,b)=>a-b)[Math.floor(values.length/2)]:null;
+            return {range,hullPixels:ringChange.length,medianRingChange:median(ringChange),retainedContrast:median(contrast)};
+        });
+    } finally {
+        volume.onBeforeRender=original;
+        for(const patch of patches)patch.mesh.visible=true;
+        v.render();
+    }
+}
+
+// A small physical move across each handoff should only change the ring
+// gradually. Sample the finished canvas while the camera and sky are frozen.
+function ringCrossingContinuity() {
+    const v=__VOID_PRIVATEER__.getRuntime().renderer,gl=v.renderer.getContext(),eye=v.camera.position;
+    const origin=eye.clone(),normal=eye.clone().fromArray(deviceProbe.crossNormal);
+    const radius=v.azureRingSurface.material.uniforms.uPlanetRadius.value;
+    const samples=[];
+    function read(height) {
+        eye.copy(origin).addScaledVector(normal,height);v.render();
+        const width=64,heightPx=32,bytes=new Uint8Array(width*heightPx*4);
+        gl.readPixels(Math.floor((v.canvas.width-width)/2),Math.floor((v.canvas.height-heightPx)/2),
+            width,heightPx,gl.RGBA,gl.UNSIGNED_BYTE,bytes);
+        return bytes;
+    }
+    try {
+        for(const z of [-.42,-.06,-.004,0,.004,.06,.42]){
+            const a=read(z*radius-.1),b=read(z*radius+.1);
+            let sum=0,max=0;
+            for(let i=0;i<a.length;i++)if(i%4!==3){
+                const delta=Math.abs(a[i]-b[i]);sum+=delta;max=Math.max(max,delta);
+            }
+            samples.push({heightRadii:z,meanRgbDelta:sum/(a.length*.75),maxRgbDelta:max});
+        }
+        return samples;
+    }finally{eye.copy(origin);v.render();}
+}
+
 export async function runCapacity({device,name,scenes,url,prepare,stageAction,task,seed,runDir,revision,reconnect,comparisonPose,pacingRecheck=false,candidateBloom=false}){
+    // POWER_MODE exercises the shipping governors. "pinned" is the matched
+    // 60 Hz/full-width baseline used when comparing two revisions visually.
+    const mode=process.env.POWER_MODE;
+    if(mode){
+        if(!['auto','performance','pinned'].includes(mode))throw Error('Unknown POWER_MODE '+mode);
+        for(const scene of scenes.filter(s=>s!=='concourse')){
+            const stem=join(runDir,name+'-'+scene+'-'+mode);
+            if(await access(stem+'.json').then(()=>true,()=>false))continue;
+            console.log(name,scene,mode,'staging');
+            const capture=async()=>{
+                await prepare(device,name,scene,url);
+                const width=await device.eval(()=>Math.ceil(__VOID_PRIVATEER__.getRuntime().renderer.container.getBoundingClientRect().width));
+                if(mode==='pinned')await device.eval(pin,{fps:60,width,bloom:true,stableDeadline:false});
+                else await device.eval(mode=>{
+                    const rt=__VOID_PRIVATEER__.getRuntime();
+                    rt.setSetting('powerMode',mode);
+                    if(rt.ui.isModalOpen)document.querySelector('[data-ui-command="resume-flight"]')?.click();
+                },mode);
+                const warmupMs=mode==='auto'||scene==='dogfight'?18000:8000;
+                await task(device,async ms=>{await new Promise(r=>setTimeout(r,ms));},warmupMs);
+                if(scene==='dogfight')await device.eval(stageAction,scene,seed,false);
+                const data=await task(device,windowSample,scene,8);
+                const timing=summarize(data,60);
+                const ring=/^(azure|pale)/.test(scene);
+                const pose=ring?await device.eval(comparisonPose,scene):null;
+                if(ring)await writeFile(stem+'.png',await device.shot());
+                if(scene==='azureedge' && mode==='auto')data.hullOcclusion=await device.eval(ringOcclusion);
+                if(scene==='azurecross' && mode==='auto')data.crossingContinuity=await device.eval(ringCrossingContinuity);
+                await writeFile(stem+'.json',JSON.stringify({name,scene,mode,revision,seed,width,warmupMs,pose,timing,...data}));
+                console.log(name,scene,mode,timing.averageFps,timing.p95Ms,timing.worstMs,data.states);
+            };
+            try { await capture(); } catch(error) {
+                if(!/Flight (startup failed|interrupted)|World seed mismatch|session.+(closed|terminated)|no such window|test page is hidden/i.test(error.message))throw error;
+                console.error(name,scene,'retrying interrupted capture:',error.message);
+                device=await reconnect();
+                await capture();
+            }
+        }
+        return;
+    }
     if(process.env.EXTRA&&!pacingRecheck&&!candidateBloom){
         const { runExtras }=await import('./device-capacity-events.mjs');
         for(const mode of process.env.EXTRA.split(',')){

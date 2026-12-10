@@ -203,9 +203,27 @@ test('moving collision geometry keeps its full simulation rate while cosmetic wo
     assert.equal(cosmetics,30);assert.ok(Math.abs(fxTime-1)<1e-9);
     r.updateWorldVisuals();assert.equal(cosmetics,30,'no simulation time means no cosmetic animation work');
 });
-test('ring bounds reject offscreen ray marching and keep overhead and inside-ring views',()=>{
+test('iPhone flight builds Azure’s volume and its full pool of grains and canopy contacts',t=>{
+    const canvas={width:1,height:1,getContext(){return {
+        canvas:this,drawImage(){},putImageData(){},
+        getImageData:(x,y,width,height)=>({width,height,data:new Uint8ClampedArray(width*height*4)}),
+    };}};
+    const previous=globalThis.document;
+    globalThis.document={createElement:()=>canvas};
+    t.after(()=>{if(previous)globalThis.document=previous;else delete globalThis.document;});
+    const r=Object.create(SpaceRenderer.prototype);
+    Object.assign(r,{isIOS:true,touchDevice:true,sunDirection:new THREE.Vector3(1,0,0),
+        renderer:{capabilities:{getMaxAnisotropy:()=>1}},locationMeshes:new Map(),locationRoot:new THREE.Group(),
+        createPixelPanelTexture:()=>new THREE.Texture(canvas),createRingTexture:()=>new THREE.Texture(canvas),
+        createAtmosphereMaterial:()=>new THREE.MeshBasicMaterial(),applyWorldSurface(){}});
+    r.createPlanet('azure',0,0,0,true);
+    assert.equal(r.ringVolumeEnabled,true);
+    assert.equal(r.ringParticles.mesh.geometry.attributes.position.count,256+8);
+    assert.ok(r.azureRingSurface.parent && r.ringVolume.mesh);
+});
+test('Apple fades the distant sheet into its depth-clipped volume and culls out-of-view passes',()=>{
     const surface=new THREE.Mesh();surface.material.uniforms={uRingMap:{value:null},uSunDirection:{value:new THREE.Vector3(1,1,0).normalize()},uTint:{value:new THREE.Color()},uPlanetCenter:{value:new THREE.Vector3()}};
-    const volume=createRingVolume(surface,100,true);
+    const volume=createRingVolume(surface,100);
     const r=Object.create(SpaceRenderer.prototype);r.camera=new THREE.PerspectiveCamera(60,2.2,0.1,100000);
     r.camera.position.set(0,0,1000);r.viewProjection=new THREE.Matrix4();r.viewFrustum=new THREE.Frustum();
     r.instanceRoots=new Map();r.locationMeshes=new Map([['azure',{visible:true}]]);r.atmosphereShells=[];
@@ -214,17 +232,25 @@ test('ring bounds reject offscreen ray marching and keep overhead and inside-rin
     const material=()=>({uniforms:{uResolution:{value:new THREE.Vector2()},uDirection:{value:new THREE.Vector2()},tDiffuse:{},uExposure:{},tScene:{},tDepth:{},uNearFar:{value:new THREE.Vector2()},tBloom:{},uStrength:{}}});
     r.bloomCompositeMaterial=createPixelResolveMaterial({shadowBloom:true});r.bloomBrightMaterial=material();r.bloomBlurMaterial=material();r.bloomQuad={};
     r.qualityMode='high';let calls=0;r.renderer={toneMappingExposure:1,setRenderTarget(){},render(){calls++;}};
-    r.ringParticles={update(){return false;}};
-    r.camera.lookAt(0,0,2000);r.render();assert.equal(calls,5,'scene, three bloom passes and composite only');
-    calls=0;r.camera.lookAt(0,0,0);r.render();assert.equal(calls,6,'visible ring adds its volume pass');
-    calls=0;r.camera.position.set(200,0,0);r.camera.lookAt(200,100,0);r.render();assert.equal(calls,6,'horizontal inside-ring view retains its volume');
+    r.ringParticles={update(){return false;}};r.isIOS=true;r.ringAttachment={target:{}};
+    let paleQuality;
+    r.paleRing={parent:{visible:true},userData:{update:(cam,time,quality)=>{paleQuality=quality;}}};
+    surface.material.uniforms.uPlaneWeight={value:1};r.azureRingSurface=surface;
+    r.camera.lookAt(0,0,2000);r.render();assert.equal(paleQuality,'high','Cantle receives the selected phone quality');assert.equal(calls,5,'scene, three bloom passes and composite only');
+    calls=0;r.camera.lookAt(0,0,0);r.render();assert.equal(calls,5,'distant ring uses only the sheet');assert.equal(surface.visible,true);
+    calls=0;r.camera.position.set(200,0,22);r.camera.lookAt(200,0,0);r.render();
+    assert.equal(calls,6,'Apple adds its volume during the approach');
+    assert.ok(surface.material.uniforms.uPlaneWeight.value>0 && surface.material.uniforms.uPlaneWeight.value<1);
+    calls=0;r.camera.position.set(200,0,0);r.camera.lookAt(200,100,0);r.render();assert.equal(calls,6,'horizontal inside-ring view retains its volume');assert.equal(surface.visible,false);
     calls=0;r.camera.position.set(0,0,150);r.camera.lookAt(0,0,300);r.render();
     assert.ok(r.viewFrustum.intersectsSphere(volume.bounds));
     assert.equal(calls,5,'looking away above the ring skips its full-screen pass');
-    r.ringParticles.update=()=>true;calls=0;r.render();
+    r.ringParticles.update=()=>true;r.camera.position.set(200,0,0);calls=0;r.render();
     assert.equal(calls,7,'a lingering cockpit particle still composites over the scene');
     r.ringParticles.update=()=>false;
     r.qualityMode='low';calls=0;r.render();
+    assert.equal(calls,3,'Apple keeps its volume with bloom off');
+    r.camera.position.set(0,0,150);calls=0;r.render();
     assert.equal(calls,2,'Low uses the scene and colour resolve only');
     assert.equal(r.pixelSceneTarget,undefined,'switching off bloom reuses the existing HDR colour and depth');
     assert.equal(r.bloomCompositeMaterial.uniforms.tScene.value,r.bloomSceneTarget.texture);
@@ -232,7 +258,7 @@ test('ring bounds reject offscreen ray marching and keep overhead and inside-rin
     assert.equal(r.bloomCompositeMaterial.uniforms.uStrength.value,0);
     r.qualityMode='high';calls=0;r.render();
     assert.equal(calls,5);assert.equal(r.bloomCompositeMaterial.uniforms.uStrength.value,.6);
-    r.ringVolumeTarget?.dispose();volume.mesh.geometry.dispose();volume.mesh.material.dispose();
+    volume.mesh.geometry.dispose();volume.mesh.material.dispose();
 });
 test('steady engine settings stop adding audio automation, changes still apply',()=>{
     let calls=0;const parameter=()=>({setTargetAtTime(){calls++;},cancelScheduledValues(){}});

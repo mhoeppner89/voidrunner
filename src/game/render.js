@@ -50,7 +50,7 @@ import {createMinefieldArt} from './locations/minefieldArt.js';
 import {createThunderhead} from './locations/thunderheadScenery.js';
 import {VolumetricPass} from './volumetricPass.js';
 import {createPaleRing,paleBergMaterial} from './paleRingScenery.js';
-import { createRingVolume } from './ringVolume.js';
+import { createRingVolume, ringColorAttachment } from './ringVolume.js';
 import { createRingParticles } from './ringParticles.js';
 import {createBlackHole,updateBlackHole,bindBlackHoleShadow,createLensLayer} from './blackHole.js';
 import {createJumpGateStructure} from './jumpGate.js';
@@ -582,7 +582,7 @@ export class SpaceRenderer {
         this.renderer.domElement.addEventListener('webglcontextlost', this.onContextLost);
         this.renderer.domElement.addEventListener('webglcontextrestored', this.onContextRestored);
         this.applyResize();
-        if (this.bloomEnabled() || (!this.isIOS && this.ringVolumeEnabled))
+        if (this.bloomEnabled() || this.ringVolumeEnabled)
             this.createBloomPipeline();
         // Warm only the player's current hull. Traffic variants load when an
         // actual ship enters the scene, avoiding six multi-megabyte requests
@@ -2214,17 +2214,9 @@ export class SpaceRenderer {
             ring.material = this.createRingMaterial(location, new THREE.Vector3(0, 0, 1).applyQuaternion(ring.quaternion));
             group.add(ring);
             this.azureRingSurface = ring;
-            if (this.isIOS) {
-                // The planar ring is cheap and still readable on a phone. The
-                // volumetric replacement ray-marches 16 samples per pixel and
-                // is disproportionately expensive in Safari's fragment path.
-                this.ringVolumeEnabled = false;
-            }
-            else {
-                this.ringVolume = createRingVolume(ring, location.radius, true);
-                this.ringVolumeEnabled = true;
-                this.ringParticles = createRingParticles(ring.material.uniforms.uRingMap.value);
-            }
+            this.ringVolume = createRingVolume(ring, location.radius);
+            this.ringVolumeEnabled = true;
+            this.ringParticles = createRingParticles(ring.material.uniforms.uRingMap.value);
             // Render-only: the ring must not swallow taps from behind the planet.
             ring.raycast = () => undefined;
         }
@@ -2257,6 +2249,7 @@ export class SpaceRenderer {
                 uInnerRadius: { value: location.radius * 1.3 },
                 uOuterRadius: { value: location.radius * 2.74 },
                 uRingNormal: { value: ringNormal },
+                uPlaneWeight: { value: 1 },
                 uTint: { value: new THREE.Color(0xcfe2ee) },
             },
             vertexShader: `
@@ -2272,6 +2265,7 @@ export class SpaceRenderer {
                 uniform vec3 uPlanetCenter;
                 uniform vec3 uRingNormal;
                 uniform float uPlanetRadius;
+                uniform float uPlaneWeight;
                 uniform float uInnerRadius;
                 uniform float uOuterRadius;
                 uniform vec3 uTint;
@@ -2335,7 +2329,7 @@ export class SpaceRenderer {
                     float face = abs(dot(uRingNormal, sunDir));
                     float bright = 0.62 + 0.38 * face;
                     vec3 color = uTint * (0.72 + 0.5 * band.r) * bright * shadow;
-                    gl_FragColor = vec4(color, alpha * 0.66);
+                    gl_FragColor = vec4(color, 1.0-pow(1.0-alpha*0.66,uPlaneWeight));
                 }`,
             transparent: true,
             side: THREE.DoubleSide,
@@ -6872,8 +6866,8 @@ export class SpaceRenderer {
         if (this.bloomSceneTarget)
             this.bloomSceneTarget.dispose();
         this.bloomSceneTarget = createPixelSceneTarget(sceneWidth,sceneHeight,pixelTargetSamples(this.renderer),this.renderer.capabilities?.reversedDepthBuffer);
-        this.ringVolumeTarget?.dispose();
-        this.ringVolumeTarget = null;
+        this.ringAttachment?.dispose();
+        this.ringAttachment = null;
         for (const target of this.bloomBlurTargets)
             target.dispose();
         this.bloomBlurTargets = [makeTarget(), makeTarget()];
@@ -7448,7 +7442,7 @@ export class SpaceRenderer {
                 finally { this.bloomQuad.material = material; }
             }
             if(this.pixelQuad)prepare(this.pixelQuad,this.pixelCamera,null);
-            if (!this.isIOS && this.ringVolumeEnabled) {
+            if (this.ringVolumeEnabled) {
                 if (this.ringVolume?.mesh) prepare(this.ringVolume.mesh, this.bloomCamera, this.bloomSceneTarget);
                 if (this.ringParticles?.mesh) prepare(this.ringParticles.mesh, this.camera, this.bloomSceneTarget);
             }
@@ -7550,7 +7544,7 @@ export class SpaceRenderer {
             // The world always renders to a linear scene target. Only the final
             // fullscreen resolve needs a canvas (sRGB/tone-mapped) variant.
             let sceneTarget;
-            if (this.bloomSceneTarget || this.bloomEnabled() || (!this.isIOS && this.ringVolumeEnabled)) {
+            if (this.bloomSceneTarget || this.bloomEnabled() || this.ringVolumeEnabled) {
                 if (!this.bloomSceneTarget) this.createBloomPipeline();
                 sceneTarget = this.bloomSceneTarget;
             } else {
@@ -7690,8 +7684,7 @@ export class SpaceRenderer {
         this.viewProjection.multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse);
         this.viewFrustum.setFromProjectionMatrix(this.viewProjection,this.camera.coordinateSystem,this.camera.reversedDepth);
         if(this.paleRing?.parent.visible) {
-            const quality=this.isIOS && this.qualityMode==='high' ? 'low' : this.qualityMode;
-            this.paleRing.userData.update(cam,this.skyTime,quality,this.lastQualityScale,this.viewFrustum);
+            this.paleRing.userData.update(cam,this.skyTime,this.qualityMode,this.lastQualityScale,this.viewFrustum);
         }
         if (this.instanceRoots.get('mourning-line')?.visible || this.instanceRoots.get('shardbelt')?.visible) {
             if (this.instanceRoots.get('mourning-line')?.visible)
@@ -7713,14 +7706,17 @@ export class SpaceRenderer {
             this.sunLight.position.copy(this.blackHole.position).sub(cam).normalize();
             lensVisible = updateBlackHole(this);
         }
-        const ringNearby = !this.isIOS && this.ringVolumeEnabled && this.locationMeshes.get('azure')?.visible
+        const ringInView = this.ringVolumeEnabled && this.locationMeshes.get('azure')?.visible
             && this.viewFrustum.intersectsSphere(this.ringVolume.bounds);
-        if (this.ringVolumeEnabled && this.azureRingSurface)
-            this.azureRingSurface.visible = this.isIOS ? Boolean(this.locationMeshes.get('azure')?.visible) : false;
+        const ringWeight = ringInView ? this.ringVolume.nearWeight(cam) : 0;
+        if (this.azureRingSurface) {
+            this.azureRingSurface.visible = ringWeight < 1;
+            this.azureRingSurface.material.uniforms.uPlaneWeight.value = 1 - ringWeight;
+        }
         const bloomOn = this.bloomEnabled();
         // An existing bloom pipeline can resolve the same HDR scene with
         // strength zero. Keep using its colour and depth buffers on Low.
-        if (!bloomOn && !ringNearby && !this.bloomSceneTarget) {
+        if (!bloomOn && !ringWeight && !this.bloomSceneTarget) {
             this.renderPixelScene();
             this.ringParticleDt = 0;
             return;
@@ -7731,30 +7727,24 @@ export class SpaceRenderer {
         this.renderer.setRenderTarget(this.bloomSceneTarget);
         this.volumetrics?.prepare(this.bloomSceneTarget);
         this.renderer.render(this.scene, this.camera);
-        let sceneTexture = this.bloomSceneTarget.texture;
-        if (ringNearby) {
-            this.ringVolume.update(cam, this.camera, this.bloomSceneTarget);
-            const particlesVisible = this.ringParticles.update(this.camera,
-                this.ringVolume.mesh.material.uniforms.localCamera.value,
+        const sceneTexture = this.bloomSceneTarget.texture;
+        if (ringWeight > 0) {
+            this.ringVolume.update(this.camera, this.bloomSceneTarget, ringWeight);
+            const particlesVisible = this.ringParticles.update(this.camera, this.ringVolume.localCamera,
                 this.ringParticleDt ?? 0, !this.hyperdriveFxRoot.visible, this.bloomSceneTarget);
-            if (particlesVisible || this.ringVolume.intersectsFrustum(this.viewFrustum)) {
-                this.ringVolumeTarget ??= new THREE.WebGLRenderTarget(this.bloomSceneTarget.width, this.bloomSceneTarget.height, {
-                    type: THREE.HalfFloatType, depthBuffer: false, stencilBuffer: false,
-                    minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter,
-                    colorSpace: THREE.LinearSRGBColorSpace,
-                });
-                this.renderer.setRenderTarget(this.ringVolumeTarget);
-                this.renderer.render(this.ringVolume.mesh, this.bloomCamera);
-                if (particlesVisible) {
-                    const autoClear = this.renderer.autoClear;
-                    this.renderer.autoClear = false;
-                    try { this.renderer.render(this.ringParticles.mesh, this.camera); }
-                    finally { this.renderer.autoClear = autoClear; }
-                }
-                sceneTexture = this.ringVolumeTarget.texture;
+            const volumeVisible = this.ringVolume.intersectsFrustum(this.viewFrustum);
+            if (volumeVisible || particlesVisible) {
+                this.ringAttachment ??= ringColorAttachment(this.renderer, this.bloomSceneTarget);
+                this.renderer.setRenderTarget(this.ringAttachment.target);
+                const autoClear = this.renderer.autoClear;
+                this.renderer.autoClear = false;
+                try {
+                    if (volumeVisible) this.renderer.render(this.ringVolume.mesh, this.bloomCamera);
+                    if (particlesVisible) this.renderer.render(this.ringParticles.mesh, this.camera);
+                } finally { this.renderer.autoClear = autoClear; }
             }
-        } else if (bloomOn && this.ringParticles) {
-            this.ringParticles.update(this.camera, this.camera.position, 0, false, this.bloomSceneTarget);
+        } else if (this.ringParticles) {
+            this.ringParticles.update(this.camera, cam, 0, false, this.bloomSceneTarget);
         }
         this.ringParticleDt = 0;
         if (bloomOn) {
@@ -7897,6 +7887,8 @@ export class SpaceRenderer {
     onContextLost = (event) => {
         event.preventDefault();
         this.contextLost = true;
+        this.ringAttachment?.dispose();
+        this.ringAttachment = null;
         this.contextGeneration=(this.contextGeneration??0)+1;
         const root=this.combatWarmupRoot??this.earlyTrafficRoot;
         if(root)delete root.linkedTraffic;
@@ -8014,7 +8006,7 @@ export class SpaceRenderer {
         this.blackHole?.material.uniforms.paint.value.dispose();
         this.pixelSceneTarget?.dispose();this.pixelResolveMaterial?.dispose();this.pixelQuad?.geometry.dispose();
         this.bloomSceneTarget?.dispose();
-        this.ringVolumeTarget?.dispose();
+        this.ringAttachment?.dispose();
         this.ringParticles?.dispose();
         this.ringVolume?.mesh.geometry.dispose();
         this.ringVolume?.mesh.material.dispose();

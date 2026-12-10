@@ -1,6 +1,9 @@
 // Physical-device baseline, from the repo root, with Node 24, adb and safaridriver.
 // LAN_IP=192.168.188.84 ADB=/path/to/adb IOS_UDID=<udid> node tools/playtest/probes/device-scenes.mjs
 // DEVICES=pixel,iphone  SCENES=open,shardbelt,dogfight,station,thunderhead,veil,breakup,concourse
+// Ring poses: SCENES=azureabove,azureedge,azurecross,paleabove,paleedge,palecross
+// CAPACITY=1 CAPACITY_EXTRAS='' POWER_MODE=performance (or auto) times the shipping governor.
+// POWER_MODE=pinned freezes full width, 60 Hz and bloom for a release reference.
 // ADB_SERIAL selects a Pixel. SEED=718. Each scene gets 15 s to settle, then 10 s of timing.
 // Uses ports 4198 (HTTP), 45222 (CDP), 45321 (WebDriver). Keep the iPhone in landscape.
 // Results checkpoint to output/playtest/devices. RUN_ID lets subset retries share the same report.
@@ -27,6 +30,8 @@ import { summarizeFrames } from '../../../src/benchmark-metrics.js';
 const env = process.env;
 const labels = {open:'Open sky', shardbelt:'Shardbelt heart tunnel', dogfight:'Three hostile fighters',
     station:'Helix Station approach', thunderhead:'Thunderhead Deck canyon', veil:'Inside the Veil',
+    azureabove:'Azure · above the plane', azureedge:'Azure · edge-on', azurecross:'Azure · crossing',
+    paleabove:'Pale Rings · above the plane', paleedge:'Pale Rings · edge-on', palecross:'Pale Rings · crossing',
     breakup:'Brigid frigate break-up', concourse:'Helix Station concourse'};
 const deviceNames = {pixel:'Pixel 8a · Chrome', iphone:'iPhone 11 · Safari'};
 function selection(value, choices) {
@@ -77,6 +82,7 @@ export function bootstrap() {
     const state=deviceProbe;
     const error=console.error;
     console.error=function(message,...args){
+        state.lastError=[message,...args].map(String).join(' ');
         if(typeof message==='string' && message.startsWith('Frame error'))state.frameError=String(args[0]);
         return error.call(console,message,...args);
     };
@@ -245,20 +251,22 @@ async function stage(scene,seed) {
         // startArena doesn't accept a world seed. Override only its default save-seed expression.
         const realNow=Date.now;
         Date.now=function(){
-            if(new Error().stack.includes('createNewSave')){
+            if(new Error().stack.includes('/game/save.js')){
                 Date.now=realNow;Math.random=()=>{Math.random=rng;return 0;};return seed;
             }return realNow();
         };
         try{await api.startArena('open','free-flight');}finally{Date.now=realNow;}
     }
-    const rt=api.getRuntime(), p=rt.save.player;
+    const rt=api.getRuntime();
+    if(!rt)throw Error('Flight startup failed: '+(deviceProbe.lastError??document.body.innerText.slice(-1200)));
+    const p=rt.save.player;
     if(rt.save.world.seed!==seed)throw Error('World seed mismatch: '+rt.save.world.seed);
     rt.audio.setVolumes(0,0,0);
     if(scene==='concourse'){await rt.ui.prepareDockView();return;}
     cancelAnimationFrame(rt.frameId);rt.frameId=0;
     rt.clearTransientSpace();rt.save.world.time=100;rt.entityCounter=0;rt.projectileCounter=0;
     Math.random=seededRandom(seed);
-    const site={shardbelt:'shardbelt-heart',thunderhead:'thunderhead-deck',veil:'the-veil'}[scene];
+    const site=scene.startsWith('pale')?'pale-rings':{shardbelt:'shardbelt-heart',thunderhead:'thunderhead-deck',veil:'the-veil'}[scene];
     Object.assign(rt.arena,{site,environment:'open',scenario:scene==='dogfight'?'1v3':'free-flight',testMode:'performance'});
     rt.setupArena(rt.arena,false);
     const face=(from,to)=>new T.Quaternion().setFromRotationMatrix(new T.Matrix4().lookAt(
@@ -277,6 +285,35 @@ async function stage(scene,seed) {
         const {makeCamera}=await import('/tools/playtest/location-review/'+(scene==='veil'?'veil':'thunderhead')+'.js');
         (await makeCamera(rt))(scene==='veil'?'murk':'canyon');
     }
+    if(scene.startsWith('azure')){
+        const {radius,position}=LOCATIONS.azure;
+        const tilt=rt.renderer.azureRingSurface.quaternion;
+        const world=(x,y,z)=>new T.Vector3(x,y,z).multiplyScalar(radius).applyQuaternion(tilt).add(new T.Vector3(...position));
+        const [eye,aim]={
+            azureabove:[world(3.35,0,1.35),world(.68,0,0)],
+            azureedge:[world(2.78,0,.011),world(1.70,.035,-.003)],
+            azurecross:[world(1.732,0,0),world(1.725,.06,-.013)],
+        }[scene];
+        const up=new T.Vector3(0,0,1).applyQuaternion(tilt);
+        p.position=eye.toArray();
+        p.rotation=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().lookAt(eye,aim,up)).toArray();
+        if(scene==='azureedge'){
+            // One hull is above the slab. The far hull lies below it, behind the bright outer bands.
+            const forward=aim.sub(eye).normalize(),right=new T.Vector3().crossVectors(forward,up).normalize();
+            for(const [range,offset,height] of [[120,-35,0],[2200,380,-365]]){
+                const pos=eye.clone().addScaledVector(forward,range).addScaledVector(right,offset).addScaledVector(up,height);
+                const ship=height===0?rt.spawnShip('trader',pos.toArray(),undefined,undefined,undefined,{hullId:'lancer'})
+                    :rt.spawnCapitalShip('drover',pos.toArray());
+                ship.poweredDown=true;ship.velocity.fill(0);ship.rotation=[...p.rotation];
+            }
+        }
+        deviceProbe.crossNormal=up.toArray();
+    }
+    if(scene.startsWith('pale')){
+        const {makeCamera}=await import('/tools/playtest/location-review/pale-rings.js');
+        (await makeCamera(rt))({paleabove:'surface-3km',paleedge:'inside-along',palecross:'fragment-crossing'}[scene]);
+        deviceProbe.crossNormal=[0,1,0];
+    }
     if(scene==='dogfight'){
         if(rt.ships.length!==3)throw Error('Expected three Arena opponents');
         rt.ships.forEach((s,i)=>{s.position=[(i-1)*65,(i-1)*9,-230-i*20];s.velocity.fill(0);s.rotation=face(s.position,p.position);});
@@ -291,6 +328,17 @@ async function stage(scene,seed) {
     p.throttle=0;p.velocity.fill(0);p.angularVelocity.fill(0);p.hull=1e7;
     rt.updateActiveInstance(true);rt.resetPlayerInterpolation(true);rt.snapshotInterpolationState();
     rt.syncRender(0,performance.now());deviceProbe.position=[...p.position];deviceProbe.rotation=[...p.rotation];
+    if(scene.endsWith('cross')){
+        // Fly back and forth through the plane. The screenshot restores the exact midpoint.
+        const update=rt.updateSimulation;
+        let time=0;
+        rt.updateSimulation=function(dt,...args){
+            update.call(this,dt,...args);
+            time+=dt;
+            const offset=100*Math.sin(time*.7);
+            for(let axis=0;axis<3;axis++)p.position[axis]=deviceProbe.position[axis]+offset*deviceProbe.crossNormal[axis];
+        };
+    }
     rt.lastFrame=performance.now();rt.frameId=requestAnimationFrame(rt.frame);
 }
 
@@ -351,6 +399,9 @@ export function comparisonPose(scene) {
     }else{
         cancelAnimationFrame(rt.frameId);rt.frameId=0;
         p.position=[...deviceProbe.position];p.rotation=[...deviceProbe.rotation];p.velocity.fill(0);p.angularVelocity.fill(0);
+        if(scene.startsWith('azure')||scene.startsWith('pale')){
+            rt.renderer.skyTime=100;rt.save.world.time=100;
+        }
         rt.shakeStrength=0;rt.resetPlayerInterpolation(true);rt.snapshotInterpolationState();rt.syncRender(0,performance.now());
     }
     const dock=rt.ui.concourseShip;

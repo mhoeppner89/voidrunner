@@ -204,8 +204,8 @@ test('off-scene postprocess and planetary ring passes are prepared before flight
     assert.equal(quad.material,material);assert.equal(target,null);
     calls.length=0;s.isIOS=true;
     await s.prepareActiveScene();
-    assert.deepEqual(calls.map(call=>call.target),[hdr,hdr,blurA,blurB,null]);
-    assert.deepEqual(calls.slice(2).map(call=>call.material),[bright,blur,composite]);
+    assert.deepEqual(calls.map(call=>call.target),[hdr,hdr,blurA,blurB,null,hdr,hdr]);
+    assert.deepEqual(calls.slice(5).map(call=>call.object),[volume,particles]);
     assert.equal(s.pixelSceneTarget,undefined,'Apple bloom uses the shared HDR scene');
 
 });
