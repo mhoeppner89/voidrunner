@@ -27,7 +27,8 @@
       "Barlohr",
       "Bella",
       "Baloa",
-      "Bärloch"
+      "Bärloch",
+      "Barloa"
     ],
     "Vesper": [
       "Vespa",
@@ -148,7 +149,8 @@
       "Weller"
     ],
     "Argent": [
-      "Agen"
+      "Agen",
+      "Argend"
     ],
     "In Verdant": [
       "Inverdent"
@@ -156,6 +158,59 @@
     "In Sidereal": [
       "Insiderial",
       "Inciderial"
+    ],
+    "Gaia": [
+      "Gaya",
+      "Geier"
+    ],
+    "Morrigan": [
+      "Morgen"
+    ],
+    "Bellona": [
+      "Bologna"
+    ],
+    "Rook": [
+      "Ruck",
+      "Ruk",
+      "Rogue",
+      "Rueck"
+    ],
+    "Tallow": [
+      "Tello"
+    ],
+    "Nettle": [
+      "Nettel"
+    ],
+    "Wren": [
+      "Ren"
+    ],
+    "Calder": [
+      "Kolder",
+      "Kalder"
+    ],
+    "Tide": [
+      "tight"
+    ],
+    "Needlepoint": [
+      "Niddle Point"
+    ],
+    "Anvil": [
+      "Enwil"
+    ],
+    "Kestrel": [
+      "Castrol",
+      "Castral"
+    ],
+    "Sable Cut": [
+      "Sabrecut"
+    ],
+    "Nav": [
+      "Naf",
+      "Naff",
+      "Neff"
+    ],
+    "Nav-Rechner": [
+      "Nafrechner"
     ]
   },
   "en": {

@@ -1,3 +1,11 @@
+## 0.8.2ru — Phone parity
+
+- iPhones now look like other phones: full resolution, glow around engines, guns and suns, and the same sky with soft nebulae, stars and dust.
+- Phones fly at 60 frames per second in every location, including the Veil, whose gas keeps its fine filaments.
+- Asteroid fields cast real shadows on every device.
+- The first enemy, the first missile, the first jump and launching from a dock no longer stutter, and docked screens pause less.
+- More German radio lines from patrols, wingmen and pirates.
+
 ## 0.8.2rt — Quieter radio
 
 - Pilots talk less in flight. Banter, greetings and taunts leave longer pauses and don't repeat a line for five minutes. Combat calls wait a little and don't repeat for two minutes. Mission lines and warnings still come through right away.
