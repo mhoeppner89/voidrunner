@@ -3093,6 +3093,9 @@ export class GameSession extends FieldCollision {
                 // Keep the already rendered flight view behind maps and story
                 // panels. Only a resize/context restore needs a fresh image.
                 this.renderBudget.reset();
+                // A new Arena site changes the revision while its programs are
+                // still linking. The ready room covers that first backdrop.
+                if(this.arena?.run && this.save.arenaRun?.phase==='prepare' && this.renderer.arenaWarmup?.pending)return;
                 if (this.lastRenderRevision !== revision) this.syncRender(0, now);
             } else {
                 const touch = this.renderer.touchDevice;

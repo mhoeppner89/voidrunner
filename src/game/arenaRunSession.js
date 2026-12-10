@@ -181,6 +181,7 @@ export const ArenaRunMethods={
   const ready=async()=>{
    try{
     await yieldStartup();
+    if(!this.active||renderer.contextLost||globalThis.document?.hidden)return;
     const p=this.save.player;
     renderer.updateCamera(p.position,p.prevPosition,p.rotation,p.prevRotation,p.angularVelocity,0,false,0,0);
     renderer.syncShips(this.ships);

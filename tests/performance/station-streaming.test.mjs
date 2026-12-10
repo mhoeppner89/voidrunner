@@ -198,12 +198,14 @@ test('later NPC models keep their placeholder until material preparation complet
  t.after(()=>names.forEach((n,i)=>previous[i]?Object.defineProperty(globalThis,n,previous[i]):delete globalThis[n]));
  globalThis.fetch=async()=>({ok:true,arrayBuffer:async()=>bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength)});
  globalThis.createImageBitmap=async()=>({width:1024,height:1024});
- const r=Object.create(SpaceRenderer.prototype);r.glbShipModels=new Map();r.glbShipLoading=new Map();let release,started;
- const preparing=new Promise(resolve=>started=resolve);
- r.prepareNewTrafficModel=async()=>{started();await new Promise(resolve=>release=resolve);return true;};
- r.ensureGlbShipModel('talon');await preparing;
- assert.equal(r.glbShipModels.has('talon'),false,'unprepared detail is never published to the next live frame');
- release();await r.glbShipLoading.get('talon');assert.ok(r.glbShipModels.get('talon'));r.disposeObject(r.glbShipModels.get('talon'));
+ for(const arena of [false,true]){
+  const r=Object.create(SpaceRenderer.prototype);r.preparingArenaRun=arena;r.arenaWarmup=arena?{interrupted:true}:undefined;r.glbShipModels=new Map();r.glbShipLoading=new Map();let release,started;
+  const preparing=new Promise(resolve=>started=resolve);
+  r.prepareNewTrafficModel=async()=>{started();await new Promise(resolve=>release=resolve);return true;};
+  r.ensureGlbShipModel('talon');await preparing;
+  assert.equal(r.glbShipModels.has('talon'),false,'unprepared detail is never published to the next live frame');
+  release();await r.glbShipLoading.get('talon');assert.ok(r.glbShipModels.get('talon'));r.disposeObject(r.glbShipModels.get('talon'));
+ }
 });
 
 test('Wayfarer traffic prepares its three existing authored independent finishes',()=>{

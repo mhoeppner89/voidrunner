@@ -3473,7 +3473,11 @@ export class SpaceRenderer {
                     asset.cutsReady??=prepareCuts();
                 }
                 const generation=this.contextGeneration;
-                const preparation=Promise.all([this.preparingArenaRun ? true : this.prepareNewTrafficModel(variant,model,[...alternates.values()]),asset.cutsReady]);
+                // The covered wave owns these uploads while it is preparing.
+                // A download that finishes after the cover (including a retry)
+                // takes the normal traffic path before replacing its stand-in.
+                const covered=this.preparingArenaRun && (!this.arenaWarmup || this.arenaWarmup.pending);
+                const preparation=Promise.all([covered ? true : this.prepareNewTrafficModel(variant,model,[...alternates.values()]),asset.cutsReady]);
                 (this.pendingTrafficWarmups??=new Set()).add(preparation);
                 let linked;
                 try{[linked]=await preparation;}
@@ -6303,20 +6307,14 @@ export class SpaceRenderer {
         mesh.userData.pitch.rotation.x=Math.atan2(local.y,Math.hypot(local.x,local.z));
         mesh.userData.expiresAt=(this.skyTime??0)+.25;mesh.visible=true;
     }
-    showCombatBeam(id,start,end,color,player,life=.09,width=1,lancePilot) {
-        this.combatBeams ??= new Map();
-        let beam=this.combatBeams.get(id);
-        if(!beam) {
-            if(this.combatBeams.size>=24) {
-                const expired=[...this.combatBeams].find(([,b])=>!b.visible);
-                if(!expired)return;
-                this.combatBeams.delete(expired[0]);beam=expired[1];
-            } else {
-                beam=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.08,1,4),new THREE.MeshBasicMaterial({color,transparent:true,opacity:0.9,depthWrite:false,blending:THREE.AdditiveBlending}));
-                this.scene.add(beam);
-            }
-            this.combatBeams.set(id,beam);
-        }
+    createCombatBeam() {
+        const beam=new THREE.Mesh(new THREE.CylinderGeometry(.035,.08,1,4),new THREE.MeshBasicMaterial({
+            transparent:true,opacity:.9,depthWrite:false,blending:THREE.AdditiveBlending,
+        }));
+        beam.name='combat-beam';
+        return beam;
+    }
+    setCombatBeamPilot(beam,lancePilot) {
         const data=beam.userData;
         // Only the lance crosses the cockpit at this width. Its cylinder spans
         // the full shot, so evaluate the fade at each fragment, not its endpoints.
@@ -6335,6 +6333,23 @@ export class SpaceRenderer {
             material.needsUpdate=true;
         }
         data.lancePilot=lancePilot;
+    }
+    showCombatBeam(id,start,end,color,player,life=.09,width=1,lancePilot) {
+        this.combatBeams ??= new Map();
+        let beam=this.combatBeams.get(id);
+        if(!beam) {
+            if(this.combatBeams.size>=24) {
+                const expired=[...this.combatBeams].find(([,b])=>!b.visible);
+                if(!expired)return;
+                this.combatBeams.delete(expired[0]);beam=expired[1];
+            } else {
+                beam=this.createCombatBeam();
+                this.scene.add(beam);
+            }
+            this.combatBeams.set(id,beam);
+        }
+        const data=beam.userData;
+        this.setCombatBeamPilot(beam,lancePilot);
         data.start ??= new THREE.Vector3();
         data.end ??= new THREE.Vector3();
         data.localStart ??= new THREE.Vector3();
@@ -7211,7 +7226,8 @@ export class SpaceRenderer {
             if(!stage.children.length)return true;
             this.flightWarmupTarget();
             const holdAtlas = () => this.forecastHeld(variant);
-            if(!await prepareSceneTextures(this.renderer,stage,shouldCancel,this.textureUploads,holdAtlas)||shouldCancel())return false;
+            if(holdAtlas())await this.waitForForecast(variant);
+            if(shouldCancel())return false;
             const shadow=this.renderer.shadowMap,lighting={enabled:shadow.enabled,type:shadow.type,
                 cast:this.sunLight?.castShadow,fog:this.scene.fog,environment:this.scene.environment};
             const programs=new Set(),drawables=[];
@@ -7243,7 +7259,11 @@ export class SpaceRenderer {
             }
             freighter=this.prepareFreighterPaint;
             for(const program of this.compileDepartureFreighterPaint(this.stationWarmupTarget,stage))programs.add(program);
-            if(!await prepareLinkedPrograms(this.renderer,[...programs],{shouldCancel})||shouldCancel())return false;
+            // Upload the atlases while the driver links. Neither queue reads
+            // the other until the first hidden draw.
+            const linked=prepareLinkedPrograms(this.renderer,[...programs],{shouldCancel});
+            const textures=prepareSceneTextures(this.renderer,stage,shouldCancel,this.textureUploads,holdAtlas);
+            if(!(await Promise.all([linked,textures])).every(Boolean)||shouldCancel())return false;
             await this.prepareTrafficBuffers(stage,lighting,shouldCancel);
             if(!await waitForRenderWork(this.renderer,{shouldCancel})||shouldCancel())return false;
             stage.trafficBuffersReady=true;
@@ -7283,7 +7303,10 @@ export class SpaceRenderer {
         if (!this.renderer.render || this.disposed || this.contextLost) return;
         const hulls=[],submitted=new Set();
         stage.traverse(mesh=>{
-            if(!mesh.userData.borrowedWarmupGeometry&&!mesh.userData.borrowedWarmupTextures)return;
+            // A streamed hull needs its real buffers in both paint states.
+            // Synthetic cut faces and turret layouts belong to the common
+            // scene and first-fighter passes, outside each ship's upload slot.
+            if(!mesh.userData.borrowedWarmupGeometry)return;
             const paint=mesh.material,programs=this.renderer.properties?.get(paint)?.programs;
             if(programs?.size){
                 // Several independent liveries differ only in uniform values.
@@ -7519,13 +7542,14 @@ export class SpaceRenderer {
         }
     }
     prepareArenaWave(actors,site,retry=false,initial=false) {
+        if(this.disposed||this.contextLost||globalThis.document?.hidden)return Promise.resolve(false);
         const key=[site,this.systemId,this.activeInstanceId,this.contextGeneration,...actors.map(a=>a.id+':'+a.turretKinds.join(','))].join('/');
         if(this.arenaWarmup?.key===key && !(retry&&this.arenaWarmup.interrupted))return this.arenaWarmup.ready;
-        const batch=this.arenaWarmup={key,initial};
+        const batch=this.arenaWarmup={key,initial,pending:true};
         batch.ready=this.drawArenaWave(actors,batch).catch(error=>{
             console.warn('Arena shader preparation interrupted.',error);
             return false;
-        }).then(ready=>{batch.interrupted=!ready;return ready;});
+        }).then(ready=>{batch.pending=false;batch.interrupted=!ready;return ready;});
         return batch.ready;
     }
     poolPreparedMissiles() {
@@ -7605,6 +7629,13 @@ export class SpaceRenderer {
             // pulse. Their materials are already attached to the local sky.
             const local=this.locationMeshes.get(this.activeInstanceId);
             if(local)collect([local],sceneMeshes);
+            const beam=this.createCombatBeam();
+            turrets.push(beam);effects.push(beam);
+            if(actors.some(actor=>actor.variant==='siege')){
+                const lance=this.createCombatBeam();
+                this.setCombatBeamPilot(lance,{position:[0,0,0]});
+                turrets.push(lance);effects.push(lance);
+            }
             if(this.hyperdriveFxRoot)effects.push(this.hyperdriveFxRoot);
             effects.push(this.railPlumes?.[0]??this.createRailPlume());
             for(const pool of this.projectilePools?.values()??[])if(pool.length)effects.push(pool[0]);
@@ -7821,11 +7852,15 @@ export class SpaceRenderer {
         const regions = [...(this.instanceRoots?.values() ?? [])].map(root => [root, root.visible]);
         const wrecks = (this.graveyardModelMeshes ?? []).map(root => [root, root.visible]);
         const culled = [];
-        const uploaded=(this.combatWarmupRoot?.children??[]).filter(stage=>stage.visible&&stage.trafficBuffersReady&&stage.trafficBufferShadows===false);
+        const uploaded=[];
+        for(const stage of this.combatWarmupRoot?.children??[]){
+            if(stage.trafficBuffersReady && stage.trafficBufferShadows===false)
+                stage.traverseVisible(mesh=>{if(mesh.userData.borrowedWarmupGeometry)uploaded.push(mesh);});
+        }
         const shadows = renderer.shadowMap.enabled, castShadow = this.sunLight?.castShadow;
         this.flightWarmupTarget();
         try {
-            for(const stage of uploaded)stage.visible=false;
+            for(const mesh of uploaded)mesh.visible=false;
             for (const [root] of regions) root.visible = true;
             for (const [root] of wrecks) root.visible = true;
             this.scene.traverse(object => {
@@ -7843,7 +7878,7 @@ export class SpaceRenderer {
             renderer.shadowMap.enabled = shadows;
             if (this.sunLight) this.sunLight.castShadow = castShadow;
             for (const [object, value] of culled) object.frustumCulled = value;
-            for(const stage of uploaded)stage.visible=true;
+            for(const mesh of uploaded)mesh.visible=true;
             for (const [root, value] of regions) root.visible = value;
             for (const [root, value] of wrecks) root.visible = value;
         }
