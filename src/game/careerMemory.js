@@ -24,10 +24,10 @@ export const MEMORY_LINES = {
     'killed-player': ["Left you drifting at {system}.", "Another hull after {system}?", "Your beacon worked at {system}."],
     fled: ["Had to limp home from {system}.", "I owe you for {system}.", "I got clear at {system}."],
     'player-ran': ["You ran at {system}.", "Lost you at {system}.", "Quick exit at {system}."],
-    drive: ["Bought a new drive.", "Engines are holding now.", "Hear the new burner?"],
-    guns: ["The guns work now.", "Replaced both gun feeds.", "New barrels this time."],
+    drive: ["Faster than last time.", "New engines. Try running now.", "Hear that? New burner."],
+    guns: ["Bigger guns this time.", "New guns. Just for you.", "Brought new barrels."],
     escape: ["I've had enough.", "Keep the wreckage.", "I'll find you again."],
-    death: ["Can't reach the release.", "That's the last light.", "No power to the seat."],
+    death: ["Not like this!", "No, no, no!", "Ah, hell."],
 };
 const political = faction => faction === 'concord' || faction === 'alliance';
 const atWar = ship => ship.hostile && ship.hull > 0 && !ship.surrendered && !ship.captured && !ship.holdFire;

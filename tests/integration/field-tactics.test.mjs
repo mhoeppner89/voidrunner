@@ -224,6 +224,19 @@ test('a concealed ambusher needs observed motion and a real track, and waits at 
     assert.equal(flyFieldTactic(s,second,1/60),false);
     assert.deepEqual(calls,[]);
 });
+test('a hostile pilot only makes wing calls while a wingmate can hear them', () => {
+    const s=session(), lone=fighter(s,[0,0,100]);
+    const heard=[];
+    s.ui.showPilotLine=(name,line)=>heard.push(line);
+    for (const event of ['cover','guns','drive','flank']) assert.equal(s.tacticalBark(lone,event),false);
+    assert.deepEqual(heard,[]);
+    const wingmate=fighter(s,[60,0,100]);
+    assert.equal(s.tacticalBark(lone,'drive'),true);
+    assert.equal(heard.length,1);
+    wingmate.hull=0;
+    s.save.world.time=100;
+    assert.equal(s.tacticalBark(lone,'guns'),false);
+});
 test('tactical comms share one global gap, rotate lines across speakers and yield to mission dialogue', () => {
     const s=session(), a=fighter(s,[0,0,100]), b=fighter(s,[50,0,100]);
     a.portraitIndex=b.portraitIndex=0;

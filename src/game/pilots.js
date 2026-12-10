@@ -156,8 +156,9 @@ export const pilotMod = (ship, base, stat) => base * (ship.pilot?.[stat] ?? 1);
 // first contact, the player falling apart (gloat), the pilot's own hull
 // (pressed), running (distress), the player's bounty rank when it's high
 // (rank), or valuable sealed cargo in the player's hold (case/cargo) — and
-// every pool carries several lines so the chatter rotates. Rank lines carry
-// a {rank} placeholder the picker fills with the player's actual guild title.
+// every pool carries several lines so the chatter rotates. Rank lines react
+// to the player's reputation without naming a guild title (user: chatter must
+// sound like real radio, not describe game state).
 // The proximity pools are separate: a one-off muttered reaction when the
 // player closes to short range, rolled on its own seeded stream. A
 // surrendered pilot skips the mutter and instead pleads once (plead pool)
@@ -175,22 +176,22 @@ export const PILOT_LINES = {
         ],
         proximity: [
             'Stay back — that\'s close enough!',
-            'You\'re getting too close. Please keep your distance.',
+            'Too close! Back off!',
             'What do you want? Just... keep flying, okay?',
         ],
         rank: [
-            'Heard you\'re a {rank}. Please — I don\'t want any trouble!',
-            'A {rank} hunting little old me? I\'m not worth it!',
-            'You\'re a {rank}? I\'ll pay you anything — just go!',
+            'Oh no. It\'s you.',
+            'I know that ship. Oh, hell.',
+            'Why does it have to be you?',
         ],
         case: [
-            'Your case is safe from me — please let me go!',
+            'I don\'t want your case! Let me go!',
             'That case isn\'t worth my life!',
-            'Keep your sealed case — just leave me alone!',
+            'Keep your case! Just leave me alone!',
         ],
         cargo: [
             'Keep your cargo — just let me go!',
-            'Your cargo is safe from me — I swear!',
+            'I don\'t want your cargo, I swear!',
             'I won\'t touch your cargo — don\'t shoot!',
         ],
         pressed: [
@@ -201,18 +202,18 @@ export const PILOT_LINES = {
         surrender: {
             // Every line pleads for life and names the action being taken, so
             // the comms bar tells the player exactly what the ship is doing.
-            flee: ['Please, I\'m running — don\'t follow me!', 'Let me go — I\'m fleeing right now, I swear!'],
-            eject: ['I\'m dumping the hold — take it, just let me go!', 'The cargo\'s yours, I\'m ejecting it — please don\'t shoot!'],
-            pay: ['Take my credits — I\'m paying you, just spare me!', 'Here, all my credits — please don\'t come after me!'],
-            down: ['I\'m powering down — please don\'t shoot!', 'I surrender, everything\'s going dark — let me live!'],
-            downEject: ["I'm dropping cargo and powering down — please!", 'The cargo\'s yours and I\'m going dark — spare me!'],
-            downPay: ["Take my credits. I'm powered down — just let me live!", "Here are my credits. I'm shutting down — please!"],
+            flee: ['I\'m out! I\'m out! Don\'t follow me!', 'Okay, you win! I\'m leaving!'],
+            eject: ['Cargo\'s out! Take it, take it!', 'Dumping everything! Don\'t shoot!'],
+            pay: ['Sending credits! Just stop!', 'Take the money! All of it!'],
+            down: ['Cutting power! I give up!', 'Okay! Okay! Powering down!'],
+            downEject: ["Cargo's out, power's off! Please!", 'Dumping the hold, shutting down!'],
+            downPay: ["Credits sent, power's off! Please!", "Here, money! I'm shutting down!"],
         },
         // One last plea when the player closes in on a surrendered ship (see
         // maybeProximityLine) — then the pilot falls silent.
         plead: [
             'Please — I\'m down, don\'t shoot!',
-            'I\'ve stopped fighting, I swear — just let me go!',
+            'I gave up, I swear! Let me go!',
             'The fight\'s over — please spare me!',
         ],
         // A pilot the player beat before recognizes them on a later encounter
@@ -248,61 +249,61 @@ export const PILOT_LINES = {
     },
     aggressive: {
         contact: [
-            'Fresh meat on my scanners.',
+            'Fresh meat.',
             'This is my space. My rules.',
             'Don\'t bother running — it just makes this fun.',
-            'Your flight recorder is going to make great viewing.',
+            'There you are.',
         ],
         proximity: [
             'You\'re in my space.',
-            'Close enough. I like my targets near.',
+            'Closer. Come on.',
             'That\'s close. Keep coming.',
         ],
         rank: [
-            'Heard they call you {rank}. I\'ll add you to my collection.',
-            'A {rank} — the registry pays double for you, alive or dead.',
-            'Think your {rank} title scares me? Watch.',
+            'So you\'re the famous one. Huh.',
+            'Big name. Small ship.',
+            'Heard about you. Not impressed.',
         ],
         case: [
-            'That diplomatic case is coming off your hull.',
+            'Whatever\'s in that case, it\'s mine.',
             'Hand over the case and I might let you keep the ship.',
-            'Everyone in the sector wants that case. I\'m just the one who\'ll take it.',
+            'Everyone wants that case. I\'m the one taking it.',
         ],
         cargo: [
-            'That sealed cargo is mine after I\'m done with you.',
-            'I can smell the profit in your hold from here.',
+            'That hold\'s coming with me.',
+            'Nice hold. Shame about the pilot.',
             'Your haul is my retirement fund.',
         ],
         threat: [
-            'You\'re mine. All of you.',
+            'You\'re mine.',
             'No quarter. No mercy.',
-            'You will not get away from me.',
+            'You\'re not getting away.',
             'Burn for me.',
             'I\'ve scraped better pilots off my hull.',
-            'Every breath you take is borrowed now.',
+            'Say your prayers.',
         ],
         gloat: [
-            'I can smell the panic from here.',
+            'Panicking yet?',
             'That\'s it. Keep flailing.',
-            'Your ship is a payment plan for my next upgrade.',
+            'Your ship\'s gonna sell nice.',
         ],
         surrender: {
             // Even the proud plead when the fight ends — grudgingly, and
             // naming the action so the player reads what's happening.
-            flee: ['I\'m running — don\'t waste the fuel chasing me!', 'You win this round. I\'m out!'],
-            eject: ['I\'m jettisoning the hold — take it and leave me be!', 'The cargo\'s yours, I\'m dumping it — don\'t push your luck!'],
-            pay: ['Take the credits — I\'m paying you off, fight\'s over!', 'Here\'s my payment. This is where I walk!'],
-            down: ['Fine — I\'m powering down. Don\'t make this a grave.', "I'm shutting everything down — just spare me!"],
-            downEject: ['Dumping the hold and powering down. Satisfied?', "Take the cargo — I'm going dark, leave me be!"],
-            downPay: ["Take my credits. I'm powered down — now walk away.", 'Here\'s my tribute — I\'m shutting down, don\'t finish me!'],
+            flee: ['Forget it! I\'m gone!', 'You win this one. I\'m out!'],
+            eject: ['Fine! Cargo\'s out. Take it!', 'Take the damn cargo! We\'re done!'],
+            pay: ['Fine! Credits sent. We\'re done!', 'Take the money and back off!'],
+            down: ['Fine! Power\'s off! Don\'t shoot!', "All right! I'm powering down!"],
+            downEject: ['Cargo\'s out, power\'s off. Happy?', "Take the cargo! I'm shutting down!"],
+            downPay: ["Credits sent, power's off. Now back off.", 'Take the money! Power\'s off!'],
         },
         plead: [
-            'I\'m done fighting — don\'t pull that trigger.',
-            "I'm not fighting. Mercy is all I'm asking.",
+            'Don\'t! I\'m done!',
+            "Hold fire! I gave up!",
             'You won. That\'s enough — let me live.',
         ],
         deference: [
-            'You beat me once. I\'m not giving you a second notch.',
+            'You again. Not today.',
             'We both know how this ends. I\'m leaving.',
             'I remember you. Best for both of us if I go.',
         ],
@@ -319,10 +320,10 @@ export const PILOT_LINES = {
             'You are in my lane, spacer. Move along.',
         ],
         pressed: [
-            'You\'ll have to kill me to take this kill.',
+            'Is that all you\'ve got?',
             'I\'ve lost better ships than yours in worse fights.',
             'Keep pushing. See what happens.',
-            'This is just the part where I get angry.',
+            'Now I\'m angry.',
         ],
     },
     flamboyant: {
@@ -330,7 +331,7 @@ export const PILOT_LINES = {
             'Oh, a new playmate. Wonderful.',
             'Do you have any idea who you\'re facing?',
             'En garde, sweetheart.',
-            'Let\'s make this one for the archives.',
+            'Let\'s make this pretty.',
         ],
         proximity: [
             'Oh, a visitor. How wonderful.',
@@ -338,13 +339,13 @@ export const PILOT_LINES = {
             'We should do this more often, you and I.',
         ],
         rank: [
-            'A {rank}? Oh, this is going to look wonderful on me.',
-            'The famous {rank}. Your reputation precedes you — sadly, so do I.',
-            'They said {rank}s fly pretty. Let\'s see.',
+            'Oh, the famous one! I\'m flattered.',
+            'You\'re smaller in person.',
+            'They say you fly pretty. Show me.',
         ],
         case: [
-            'That little case has half the sector chasing it. How delicious.',
-            'The diplomatic case — a trophy worth the trouble.',
+            'Ooh, a little case. For me?',
+            'Pretty case. I\'ll take it.',
             'I\'ll take the case and leave you a story to tell.',
         ],
         cargo: [
@@ -369,15 +370,15 @@ export const PILOT_LINES = {
         ],
         surrender: {
             // Dramatic, but still pleading — and always naming the action.
-            flee: ['Au revoir, darling — I\'m fleeing with my dignity intact!', 'You\'ve won this round — I\'m running, don\'t follow!'],
-            eject: ['I\'m tossing you the hold — a parting gift, do spare me!', 'The cargo\'s yours, I\'m dumping it — let me slip away, darling!'],
-            pay: ['My credits are yours — a little ransom for my charm!', 'Take my payment — and please remember my generosity!'],
-            down: ['I\'m powering down — do let me live to shine another day!', 'Dark and quiet, darling — spare the paint, and me!'],
-            downEject: ['Everything\'s yours — cargo, glory, my life, if you please!', 'I\'m shedding my hold and going dark — do be kind!'],
-            downPay: ["My credits are yours and I'm powered down — surely that's enough!", 'Here\'s my tribute — I\'m shutting down, spare your humble admirer!'],
+            flee: ['Au revoir, darling! I\'m off!', 'Your round, darling! I\'m leaving!'],
+            eject: ['Cargo\'s yours, darling! Catch!', 'Take the cargo! Let me go!'],
+            pay: ['Credits sent! Spend them well!', 'Take the money, darling! Please!'],
+            down: ['Power\'s off, darling! Mind the paint!', 'Powering down! Don\'t scratch me!'],
+            downEject: ['Cargo\'s out and I\'m going dark! Be kind!', 'Take it all! I\'m powering down!'],
+            downPay: ["Credits sent, power's off! Satisfied?", 'My money\'s yours! I\'m shutting down!'],
         },
         plead: [
-            'Oh, you wouldn\'t finish a surrendered ship... would you?',
+            'Oh, you wouldn\'t shoot me now... would you?',
             'I\'ve had my moment — do be a dear and let me live.',
             'You wouldn\'t deny me an encore, surely?',
         ],
@@ -426,16 +427,16 @@ export const PILOT_LINES = {
     // deserves a word).
     ace: {
         taunt: [
-            'I read your vector before you chose it.',
-            'Clean shot. You never even saw it.',
+            'Too slow.',
+            'Didn\'t see that one, did you?',
             'You should have run while you could.',
             'That was me holding back.',
             'Your hull just bought me a drink.',
         ],
         gloat: [
             'You were dead the moment you crossed me.',
-            'Your hull cannot take much more.',
-            'Every vector you fly is one I\'ve already flown.',
+            'You\'re coming apart.',
+            'I know every move you\'ve got.',
         ],
     },
 };

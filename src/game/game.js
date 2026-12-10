@@ -356,7 +356,7 @@ const MUG_DEMAND_LINES = [
     t('We are not asking twice. {demand}. {seconds} seconds.'),
 ];
 const MUG_EMPTY_LINES = [
-    t('Nothing worth the fuel. Clear off, spacer.'),
+    t('Nothing worth taking. Clear off, spacer.'),
     t('An empty hold. Not worth the ammo — fly on.'),
     t('You are not worth our time. Go.'),
 ];
@@ -416,7 +416,7 @@ const OPPORTUNITY_DEMAND_LINES = [
 // A follow-on ambush (the player was seen working within SEEN_WORKING_SECONDS)
 // that finds an empty hold breaks off with the "watched you work" voice too.
 const OPPORTUNITY_EMPTY_LINES = [
-    t('You worked all that for nothing? Not worth the fuel. Go.'),
+    t('All that work for nothing? Get lost.'),
     t('An empty hold after all that effort. Clear off.'),
     t('All that work and nothing to show. Fly on.'),
 ];
@@ -530,9 +530,9 @@ const SEARCH_LOST_HOSTILE_LINES = [
 // the mark bolts, the pirate closes, then the fight starts (see hailHuntChase).
 const PIRATE_CHASE_LINES = {
     timid: [t('Hold course and I will only take the cargo.'), t('Slow down. I want the hold, not the fight.')],
-    steady: [t('You are hauling something worth my fuel. Hold course.'), t('Cut your engines. I will inspect the cargo.')],
-    aggressive: [t('Run and I will burn your tail off. HOLD COURSE.'), t('Stop or I will shred you, freighter.')],
-    flamboyant: [t('A ship like mine deserves a better cargo than yours. Hold still.'), t('Do not make me work for it, freighter.')],
+    steady: [t('You\'re hauling something good. Hold course.'), t('Cut your engines. I will inspect the cargo.')],
+    aggressive: [t('Run and I\'ll burn your tail off. Hold course.'), t('Stop or I will shred you, freighter.')],
+    flamboyant: [t('Hold still, darling. This won\'t take long.'), t('Do not make me work for it, freighter.')],
 };
 // Rescue & distress. A civilian that takes a hit from a hostile NPC raises a
 // distress beacon (DISTRESS_WINDOW seconds) that surfaces its position on the
@@ -8213,6 +8213,12 @@ export class GameSession extends FieldCollision {
             || this.ui?.isModalOpen
             || this.save.world.time < (this.tutorialRadioUntil ?? 0)
             || tupleDistanceSq(ship.position, player.position) > 1500 ** 2) return;
+        // A hostile pilot's calls go to its own wing, never to the pilot it is
+        // fighting (user: nobody reports their ship status to the enemy). The
+        // pilot only overhears them while the speaker has a wingmate nearby.
+        if (ship.hostile && !this.ships.some(other => other !== ship && other.hostile && other.hull > 0
+            && !other.surrendered && other.faction === ship.faction
+            && tupleDistanceSq(other.position, ship.position) < 1500 ** 2)) return false;
         const lines = TACTICAL_LINES[event];
         if (this.save.world.time < (this.tacticalEventAt?.[event] ?? -Infinity) + TACTICAL_EVENT_GAP) return;
         const sequence = this.tacticalLineSequence ?? 0;
@@ -11588,7 +11594,7 @@ export class GameSession extends FieldCollision {
             ship.destination = undefined;
             ship.burning = false;
             this.audio?.play?.('ui', 0.6);
-            if (this.chatterOpen()) this.sayPilotLine(ship, t('All right, all right! Drive is cold, I am not running.'));
+            if (this.chatterOpen()) this.sayPilotLine(ship, t('Okay, okay! Engines are dead! I give up!'));
             const surrenderedTo = this.save.world.surrenderedTo ?? (this.save.world.surrenderedTo = {});
             surrenderedTo[ship.recognitionName ?? ship.name] = 'captured';
         }
