@@ -7544,8 +7544,12 @@ export class SpaceRenderer {
     prepareArenaWave(actors,site,retry=false,initial=false) {
         if(this.disposed||this.contextLost||globalThis.document?.hidden)return Promise.resolve(false);
         const key=[site,this.systemId,this.activeInstanceId,this.contextGeneration,...actors.map(a=>a.id+':'+a.turretKinds.join(','))].join('/');
-        if(this.arenaWarmup?.key===key && !(retry&&this.arenaWarmup.interrupted))return this.arenaWarmup.ready;
-        const batch=this.arenaWarmup={key,initial,pending:true};
+        const launchDeadline=retry?performance.now()+SHADER_WARMUP_TIMEOUT_MS:undefined;
+        if(this.arenaWarmup?.key===key && !(retry&&this.arenaWarmup.interrupted)){
+            if(retry)this.arenaWarmup.launchDeadline=launchDeadline;
+            return this.arenaWarmup.ready;
+        }
+        const batch=this.arenaWarmup={key,initial,pending:true,launchDeadline};
         batch.ready=this.drawArenaWave(actors,batch).catch(error=>{
             console.warn('Arena shader preparation interrupted.',error);
             return false;
@@ -7562,7 +7566,7 @@ export class SpaceRenderer {
     finishArenaFrame() {
         return waitForRenderWork(this.renderer,{timeoutMs:350,shouldCancel:()=>this.disposed||this.contextLost||globalThis.document?.hidden});
     }
-    async prepareArenaBatch(meshes,moving,lightState,target,stopped) {
+    async prepareArenaBatch(meshes,moving,lightState,target,stopped,canDraw) {
         if(stopped()||!meshes.length)return !stopped();
         const lighting=[];
         this.scene.traverseVisible(node=>{if(node.isLight)lighting.push(node);});
@@ -7589,15 +7593,16 @@ export class SpaceRenderer {
         }
         const linked=prepareLinkedPrograms(this.renderer,[...programs],{shouldCancel:stopped});
         const uploaded=prepareSceneTextures(this.renderer,batch,stopped);
-        if(!(await Promise.all([linked,uploaded])).every(Boolean)||stopped())return false;
+        if(!(await Promise.all([linked,uploaded,canDraw])).every(Boolean)||stopped())return false;
         for(const fraction of coverage)
             withCoverage(fraction,()=>this.uploadTrafficBufferSlice(meshes,lighting,lightState,true));
         return !stopped();
     }
     async drawArenaWave(actors,batchState) {
         const generation=this.contextGeneration, deadline=performance.now()+SHADER_WARMUP_TIMEOUT_MS;
-        const stopped=()=>this.arenaWarmup!==batchState||this.disposed||this.contextLost||this.contextGeneration!==generation||
-            globalThis.document?.hidden||performance.now()>=deadline;
+        let finished=false;
+        const stale=()=>finished||this.arenaWarmup!==batchState||this.disposed||this.contextLost||this.contextGeneration!==generation||globalThis.document?.hidden;
+        const stopped=()=>stale()||performance.now()>=deadline;
         const target=this.flightWarmupTarget(), fx=this.prepareCombatWarmup();
         let timer;
         const timeout=new Promise(resolve=>{timer=setTimeout(resolve,SHADER_WARMUP_TIMEOUT_MS);});
@@ -7615,7 +7620,15 @@ export class SpaceRenderer {
         };
         // Submit the world and effects immediately. A decoded hull can then
         // submit its own small batch while the other assets are still loading.
-        const prepare=(meshes,moving=[],lightState)=>this.prepareArenaBatch(meshes,moving,lightState,target,stopped);
+        // A first Metal draw can block JS even after its program has linked.
+        // Let decoded hulls submit their links before that draw monopolizes
+        // the thread. Slow network requests never hold the site past 500 ms.
+        let remaining=actors.length,allowDraw,drawTimer;
+        const canDraw=remaining?new Promise(resolve=>{
+            allowDraw=()=>resolve(true);
+            drawTimer=setTimeout(allowDraw,500);
+        }):true;
+        const prepare=(meshes,moving=[],lightState)=>this.prepareArenaBatch(meshes,moving,lightState,target,stopped,canDraw);
         try {
             const sceneMeshes=[],droneRoots=[],effects=[];
             this.scene.traverseVisible(node=>{if(node.material)sceneMeshes.push(node);});
@@ -7696,7 +7709,9 @@ export class SpaceRenderer {
                     const wreck=this.wreckFactory.create(hull,actor,hardware,this.wreckLayouts??{});
                     if(wreck){wrecks.push(wreck);collect([wreck.object],meshes);}
                 }
-                return prepare(meshes,moving);
+                const prepared=prepare(meshes,moving);
+                if(--remaining===0)allowDraw();
+                return prepared;
             })());
             if(this.activeInstanceId==='mourning-line'){
                 // The old collision hull remains on screen while the streamed
@@ -7714,10 +7729,18 @@ export class SpaceRenderer {
             }
             const results=await wait(Promise.all(work));
             if(!results?.every(Boolean)||stopped())return false;
-            const ready=await wait(waitForRenderWork(this.renderer,{shouldCancel:stopped}));
+            // The room may have spent most of its budget before the pilot
+            // clicked Launch. Let already-submitted draws finish under that
+            // cover, still bounded by the original launch-time limit.
+            const timeoutMs=Math.max(0,(batchState.launchDeadline??deadline)-performance.now());
+            const ready=await waitForRenderWork(this.renderer,{timeoutMs,shouldCancel:stale});
             if(ready)this.poolPreparedMissiles();
             return Boolean(ready);
-        }finally{clearTimeout(timer);}
+        }finally{
+            finished=true;
+            clearTimeout(timer);clearTimeout(drawTimer);
+            allowDraw?.();
+        }
     }
     async prepareActiveScene({timeoutMs = SHADER_WARMUP_TIMEOUT_MS, assetTimeoutMs = 350, docked = false, departureStation} = {}) {
         if (this.disposed || this.contextLost || globalThis.document?.hidden) {
