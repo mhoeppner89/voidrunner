@@ -115,8 +115,13 @@ async function ringOcclusion() {
         const y=Math.round((ndc.y+1)*v.canvas.height*.5)-size/2;
         return {mesh,size,x,y,range,pos,rotation,visible};
     }).sort((a,b)=>a.range-b.range);
-    function read(ring,ships) {
-        volume.onBeforeRender=ring?original:()=>{volume.material.uniforms.weight.value=0;};
+    const sky=new T.DataTexture(new Uint8Array(4).fill(v.renderer.capabilities.reversedDepthBuffer?0:255),1,1);
+    sky.needsUpdate=true;
+    function read(ring,ships,ignoreDepth=false) {
+        volume.onBeforeRender=()=>{
+            if(!ring)volume.material.uniforms.weight.value=0;
+            if(ignoreDepth)volume.material.uniforms.sceneDepth.value=sky;
+        };
         for(const patch of patches)patch.mesh.visible=ships;
         v.render();
         return patches.map(({size,x,y})=>{
@@ -126,20 +131,21 @@ async function ringOcclusion() {
         });
     }
     try {
-        const clear=read(false,true),empty=read(false,false),normal=read(true,true),dust=read(true,false);
+        const clear=read(false,true),empty=read(false,false),normal=read(true,true);
+        const unclipped=read(true,true,true);
         return patches.map(({range},n)=>{
-            const ringChange=[],contrast=[];
+            const ringChange=[],depthChange=[];
             for(let i=0;i<clear[n].length;i+=4){
                 const delta=(a,b)=>Math.max(...[0,1,2].map(c=>Math.abs(a[n][i+c]-b[n][i+c])));
                 const bare=delta(clear,empty);
                 if(bare<24)continue;
-                ringChange.push(delta(clear,normal));contrast.push(delta(normal,dust)/bare);
+                ringChange.push(delta(clear,normal));depthChange.push(delta(normal,unclipped));
             }
             const median=values=>values.length?values.sort((a,b)=>a-b)[Math.floor(values.length/2)]:null;
-            return {range,hullPixels:ringChange.length,medianRingChange:median(ringChange),retainedContrast:median(contrast)};
+            return {range,hullPixels:ringChange.length,medianRingChange:median(ringChange),medianChangeIgnoringShipDepth:median(depthChange)};
         });
     } finally {
-        volume.onBeforeRender=original;
+        volume.onBeforeRender=original;sky.dispose();
         for(const {mesh,pos,rotation,visible} of patches){
             mesh.position.copy(pos);mesh.quaternion.copy(rotation);mesh.visible=visible;
             mesh.updateMatrixWorld(true);
