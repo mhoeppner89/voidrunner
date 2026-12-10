@@ -6957,6 +6957,55 @@ export class GameUI {
         if(progress>=0)progressBar.firstElementChild.style.width=`${progress}%`;
         el.setAttribute('aria-label',[model.name,model.status,shield>=0?`${t('SHIELD')} ${shield}%`:'',hull>=0?`${t('HULL')} ${hull}%`:''].filter(Boolean).join(' · '));
     }
+    async prepareArenaHud(model, actor, name, site, active) {
+        const cover=this.el('#loading-screen'),hud=this.el('#hud');
+        if(!cover||!hud||document.hidden)return;
+        // The browser rasterizes the cockpit canvases and CSS filters on a
+        // separate GPU queue. A WebGL fence alone cannot prepare first lock.
+        cover.classList.add('preparing-cockpit');
+        hud.inert=true;
+        const radio=this.el('#comms-bar');
+        let portrait,label;
+        try{
+            this.showRunCountdown(3,name,site);
+            this.updateHud(model);
+            this.updateCockpitKit(1/60,{});
+            if(actor){
+                const variant=actor.variant;
+                const x=Math.round(innerWidth/2),y=Math.round(innerHeight*.4);
+                const target={kind:'ship',variant,name:t('UNRESOLVED CONTACT'),hostile:true,relation:'hostile',
+                    shield:1,maxShield:1,hull:1,maxHull:1,heading:.25,distance:700,onScreen:true,screenX:x,screenY:y};
+                this.updateTarget(target,model.mode,this.droneHud,model);
+                this.updateSpeakerBracket({x:x+48,y});
+                const source=ENCOUNTER_PORTRAITS_BY_FACTION[actor.faction]?.[0];
+                if(source&&radio&&!radio.classList.contains('active')){
+                    portrait=new Image();
+                    portrait.src=source;
+                    portrait.className='comms-portrait';
+                    label=document.createElement('span');
+                    label.className='talker-text';
+                    label.textContent=target.name;
+                    radio.append(portrait,label);
+                    radio.classList.add('active','has-portrait');
+                    await settleWarmupPromise(portrait.decode(),false,250);
+                }
+                this.updateSight({x:x+16,y,inRange:true,solution:true,relation:'hostile'});
+                this.drawRadar([...model.contacts,{x:.12,y:.15,type:'hostile',selected:true}],model.radarRings,model.searchRings,model.radarWarp);
+            }
+            await settleWarmupPromise(new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))),false,350);
+        }finally{
+            if(portrait && portrait.parentNode===radio){
+                portrait.remove();label.remove();
+                radio.classList.remove('active','has-portrait');
+            }
+            if(active()){
+                this.updateHud(model);
+                this.updateSight();
+            }
+            hud.inert=false;
+            cover.classList.remove('preparing-cockpit');
+        }
+    }
     showRunCountdown(seconds,name,site='') {
         let el=this.root.querySelector('#run-countdown');
         if(!el){el=document.createElement('div');el.id='run-countdown';el.setAttribute('aria-live','polite');(this.root.querySelector('#hud')??this.root).appendChild(el);}

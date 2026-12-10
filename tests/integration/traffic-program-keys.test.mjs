@@ -10,6 +10,7 @@ import {stabilizeMaterialNormals} from '../../src/game/materialNormals.js';
 test('traffic submits the full Three program key for both coverages of each painted UV layout',async()=>{
     const r=Object.create(SpaceRenderer.prototype),template=new THREE.Group(),stage=new THREE.Group();
     const geometry=new THREE.BoxGeometry();geometry.computeTangents();
+    geometry.setAttribute('uv1',geometry.attributes.uv.clone());
     for(const channel of [0,1]){
         const map=new THREE.Texture();map.channel=channel;
         const material=new THREE.MeshStandardMaterial({map,normalMap:map});

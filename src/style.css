@@ -1063,6 +1063,8 @@ button.compact {
 .title-card .title-startup-error { margin:8px 0; padding:8px; border:1px solid var(--void-gold); background:#071426; color:var(--void-cream); font:500 13px/1.3 var(--ui-font); }
 .title-card .title-startup-error button { min-height:38px; padding:4px 10px; margin-left:6px; }
 
+.loading-screen.preparing-cockpit { background-color:rgba(2,11,34,.996); }
+
 .loading-panel {
   display: grid;
   width: min(420px, 82vw);

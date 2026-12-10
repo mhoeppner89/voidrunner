@@ -80,8 +80,18 @@ export const ArenaRunMethods={
    const variant=isRunCapital(spec)?spec.hullId:SHIPS[spec.hullId]?.variant??spec.hullId;
    const faction=spec.friendly?'independents':spec.faction??'pirates';
    const key=variant+'|'+faction;
-   actors.set(key,{id:'warm-'+key,variant,hullId:spec.hullId,faction,role:spec.role??'pirate',
-    position:[0,0,0],rotation:[0,0,0,1],velocity:[0,0,0]});
+   let actor=actors.get(key);
+   if(!actor){
+    actor={id:'warm-'+key,variant,hullId:spec.hullId,faction,role:spec.role??'pirate',
+     position:[0,0,0],rotation:[0,0,0,1],velocity:[0,0,0],turretKinds:[]};
+    actors.set(key,actor);
+   }
+   const fit=spec.fit??runEnemyFit(spec);
+   for(const item of [fit.turret,...(fit.turrets??[])]){
+    if(!item)continue;
+    const kind=item==='pdc'?'pdc':'laser';
+    if(!actor.turretKinds.includes(kind))actor.turretKinds.push(kind);
+   }
   };
   for(const spec of [...wave.enemies,wave.launch?.fighter,wave.objective?.transport])add(spec);
   for(const wing of r.wingmen??[])if(wing.alive!==false)add({...wing,faction:wingFactionFor(r),role:'patrol'});
@@ -173,7 +183,12 @@ export const ArenaRunMethods={
     const p=this.save.player;
     renderer.updateCamera(p.position,p.prevPosition,p.rotation,p.prevRotation,p.angularVelocity,0,false,0,0);
     renderer.syncShips(this.ships);
-    await renderer.prepareArenaWave(actors,wave.site);
+    const site=arenaSite(wave.site);
+    await renderer.prepareArenaWave(actors,wave.site,true);
+    if(this.active&&!renderer.contextLost&&!globalThis.document?.hidden){
+     await this.ui.prepareArenaHud?.(this.buildHudModel(),actors[0],t(wave.name),
+      `${t(site.name)} · ${t(site.place)}`,()=>this.active&&this.arenaWavePreparation===task);
+    }
     if(this.active&&!renderer.contextLost&&!globalThis.document?.hidden){
      this.syncRender(0,performance.now());
      await renderer.finishArenaFrame();

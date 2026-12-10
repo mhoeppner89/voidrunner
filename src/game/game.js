@@ -1463,7 +1463,11 @@ export class GameSession extends FieldCollision {
         let restoreDockView=false;
         if (!globalThis.document?.hidden) {
             const generation=this.renderer.contextGeneration;
-            let ready = await this.renderer.prepareActiveScene?.({docked:Boolean(dock),departureStation:dock});
+            let ready;
+            if(this.arena?.run && this.arenaStage && this.renderer.prepareArenaWave){
+                this.renderer.startTrafficLinks?.();
+                ready=await this.renderer.prepareArenaWave(this.preloadRunWaveModels(),this.arenaStage.siteId,false,true);
+            }else ready=await this.renderer.prepareActiveScene?.({docked:Boolean(dock),departureStation:dock});
             const interrupted = ready === false || generation !== this.renderer.contextGeneration;
             const pendingHulls = dock && this.renderer.glbShipLoading && [...this.renderer.glbShipLoading.keys()]
                 .some(variant => !this.renderer.glbShipModels.has(variant));
