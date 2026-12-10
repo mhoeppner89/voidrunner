@@ -730,6 +730,10 @@ test('arena run clears landing systems and preloads the next wave hulls before c
  assert.equal(r.countdown,3,'hull loading starts before the combat countdown');
  assert.deepEqual([...new Set(preloaded)].sort(),['demon','ironjaw','scrapper','speedster']);
 
+ const escort=runSession(RUN_WAVES.findIndex(wave=>wave.objective?.transport));
+ const transport=escort.preloadRunWaveModels().find(actor=>actor.hullId==='drover');
+ assert.equal(transport.faction,'independents','the protected ship uses the same paint as its live convoy');
+
  const boss=runSession(RUN_WAVES.length-1),bossPreloads=[];boss.renderer.ensureGlbShipModel=variant=>bossPreloads.push(variant);
  boss.showRunPreparation();
  assert.deepEqual(bossPreloads,['concord-frigate','blade','warden','talon'],'the final-wave frigate and escorts start loading in preparation');

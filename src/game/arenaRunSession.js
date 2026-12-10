@@ -93,7 +93,8 @@ export const ArenaRunMethods={
     if(!actor.turretKinds.includes(kind))actor.turretKinds.push(kind);
    }
   };
-  for(const spec of [...wave.enemies,wave.launch?.fighter,wave.objective?.transport])add(spec);
+  for(const spec of [...wave.enemies,wave.launch?.fighter])add(spec);
+  if(wave.objective?.transport)add({...wave.objective.transport,friendly:true});
   for(const wing of r.wingmen??[])if(wing.alive!==false)add({...wing,faction:wingFactionFor(r),role:'patrol'});
   for(const actor of actors.values())this.renderer?.ensureGlbShipModel?.(actor.variant);
   // The Mourning Line's wreck models load on first sight; fetch them while
