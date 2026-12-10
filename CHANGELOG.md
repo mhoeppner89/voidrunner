@@ -1,3 +1,9 @@
+## 0.8.2rv — Phone surfaces
+
+- Phones run at 30 frames per second by default to save battery. For 60, set Power use to Automatic or Smoother motion in the options.
+- On iPhones, the rings of Azure and Cantle, planet surfaces, close rock and parked ships now show the same detail as on other phones.
+- Models keep their paint after the iPhone's graphics restart, and launching after an interrupted dock load no longer stutters.
+
 ## 0.8.2ru — Phone parity
 
 - iPhones now look like other phones: full resolution, glow around engines, guns and suns, and the same sky with soft nebulae, stars and dust.

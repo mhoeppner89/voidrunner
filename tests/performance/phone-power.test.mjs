@@ -49,6 +49,30 @@ test('phone rendering is bounded at 30 fps on 60/90/120 Hz screens without slowi
     delete saved.settings.powerMode;
     assert.equal(hydrateSave(JSON.parse(JSON.stringify(saved))).settings.powerMode,'auto');
 });
+test('phones default to the 30 fps battery cadence and migrate the old Automatic default once',()=>{
+    const original=Object.getOwnPropertyDescriptor(globalThis,'matchMedia');
+    const fresh=save=>hydrateSave(JSON.parse(JSON.stringify(save))).settings;
+    try{
+        globalThis.matchMedia=query=>({matches:query==='(pointer: coarse)'});
+        const phone=createNewSave(5);
+        assert.equal(phone.settings.powerMode,'battery');
+        assert.equal(flightFrameRate(phone.settings.powerMode,true),30);
+        // A pre-0.8.2rv save stored Automatic without a default version.
+        delete phone.settings.powerDefault;phone.settings.powerMode='auto';
+        const migrated=fresh(phone);
+        assert.equal(migrated.powerMode,'battery');
+        // Choosing Automatic or 60 fps afterwards survives reloads.
+        assert.equal(fresh({...phone,settings:{...migrated,powerMode:'auto'}}).powerMode,'auto');
+        assert.equal(fresh({...phone,settings:{...migrated,powerMode:'performance'}}).powerMode,'performance');
+        delete phone.settings.powerMode;phone.settings.powerMode='performance';
+        assert.equal(fresh(phone).powerMode,'performance');
+        globalThis.matchMedia=()=>({matches:false});
+        const desktop=createNewSave(6);delete desktop.settings.powerDefault;desktop.settings.powerMode='auto';
+        assert.equal(fresh(desktop).powerMode,'auto');
+    }finally{
+        if(original)Object.defineProperty(globalThis,'matchMedia',original);else delete globalThis.matchMedia;
+    }
+});
 test('Apple and Android phones share flight sizing and bloom settings',()=>{
     assert.equal(isAppleTouchDevice({ platform: 'iPhone', userAgent: 'Mozilla/5.0' }), true);
     assert.equal(isAppleTouchDevice({ platform: 'MacIntel', userAgent: 'Macintosh', maxTouchPoints: 5 }), true);

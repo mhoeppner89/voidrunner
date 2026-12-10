@@ -79,6 +79,22 @@ const LEGACY_LOCATION_POSITIONS = {
 // Sound starts ON at the designed listening levels: a fresh career hears the
 // game (music + effects) immediately, and the AUDIO sliders are the volume /
 // mute control — a lone 0 on either slider silences that bus.
+// Phones default to the 30 fps battery cadence (user: save battery); Automatic
+// and Smoother motion stay available for pilots who want 60. Desktops keep
+// Automatic, which follows the display refresh.
+const coarsePointer = () => {
+    try {
+        return typeof globalThis.matchMedia === 'function'
+            ? globalThis.matchMedia('(pointer: coarse)').matches
+            : Number(globalThis.navigator?.maxTouchPoints) > 0;
+    }
+    catch {
+        return false;
+    }
+};
+const defaultPowerMode = () => coarsePointer() ? 'battery' : 'auto';
+// Bump when the power default changes so stored defaults migrate once.
+const POWER_DEFAULT_VERSION = 2;
 export const defaultSettings = () => ({
     music: 0.34,
     effects: 0.68,
@@ -88,7 +104,8 @@ export const defaultSettings = () => ({
     // High fidelity is the single shipping presentation. The retired Auto and
     // Low modes traded away too much resolution for inconsistent gains.
     quality: 'high',
-    powerMode: 'auto',
+    powerMode: defaultPowerMode(),
+    powerDefault: POWER_DEFAULT_VERSION,
     fullscreenOnStart: Number(globalThis.navigator?.maxTouchPoints) > 0,
     touchScale: 1,
     controllerBindings: defaultControllerBindings(),
@@ -282,7 +299,12 @@ const normalizeSettings = (candidate) => {
         // Migrate every legacy Auto/Low preference to the high-fidelity
         // baseline. Keeping the field preserves save compatibility.
         quality: 'high',
-        powerMode: ['auto','battery','performance'].includes(source.powerMode) ? source.powerMode : 'auto',
+        // Settings written before 0.8.2rv stored Automatic as the phone
+        // default. Move those to the new default once; a later choice sticks.
+        powerMode: ['auto','battery','performance'].includes(source.powerMode)
+            && !(source.powerMode === 'auto' && source.powerDefault !== POWER_DEFAULT_VERSION)
+            ? source.powerMode : defaults.powerMode,
+        powerDefault: POWER_DEFAULT_VERSION,
         fullscreenOnStart: boolean('fullscreenOnStart'),
         touchScale: numberInRange('touchScale', 0.8, 1.3),
         controllerBindings: normalizeControllerBindings(source.controllerBindings),
@@ -703,7 +725,9 @@ export const hydrateSave = (candidate) => {
         ...fallback,
         ...candidate,
         settings: (() => {
-            const merged = normalizeSettings({ ...fallback.settings, ...(candidate.settings ?? {}) });
+            // The power-default version must come from the stored settings, or an
+            // old phone save would look already migrated.
+            const merged = normalizeSettings({ ...fallback.settings, powerDefault: undefined, ...(candidate.settings ?? {}) });
             // Sound-default-on migration: a save that still carries the legacy
             // silent defaults (0 / 0) opens at the designed listening levels, so
             // the change applies to old careers once. Current saves preserve a
