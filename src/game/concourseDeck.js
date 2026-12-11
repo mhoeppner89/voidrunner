@@ -3,6 +3,11 @@ import * as THREE from 'three';
 // Top faces of the painted landing pads, in original image UVs (top left).
 // These stay fixed to the artwork when a ship flies away or an editor moves it.
 export const CONCOURSE_PADS=Object.freeze({
+ 'aperture-exchange':[[.227,.666],[.774,.666],[.93,.883],[.072,.883]],
+ 'march-crosswind-exchange':[[.171,.742],[.827,.742],[.952,.925],[.043,.925]],
+ 'march-lantern-promenade':[[.229,.715],[.768,.715],[.933,.923],[.057,.923]],
+ 'turntable-mooring':[[.155,.666],[.815,.666],[.986,.895],[.013,.895]],
+ 'march-breakwater-bastion':[[.156,.714],[.84,.714],[.982,.917],[.01,.917]],
  helix:[[.67,.615],[1,.675],[1,.84],[.86,.925],[.54,.735],[.54,.695]],
  rook:[[.37,.685],[.68,.68],[.85,.77],[.73,.865],[.27,.865],[.2,.79]],
  vesper:[[.375,.57],[.64,.57],[.79,.645],[.79,.705],[.625,.75],[.37,.75],[.21,.69],[.22,.645]],

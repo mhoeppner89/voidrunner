@@ -144,6 +144,31 @@ const observerTime = (seconds) => {
 // silently falling back to an unrelated concourse image.
 
 const DOCK_ART_BY_LOCATION = Object.freeze({
+    'aperture-exchange': Object.freeze({
+        concourse: './art/locations/simplified/concourse-aperture-hd-clean-v2.webp',
+        bar: './art/locations/simplified/mission-aperture-hd-clean-v2.webp',
+        market: './art/locations/simplified/market-aperture-hd-clean-v2.webp',
+    }),
+    'march-crosswind-exchange': Object.freeze({
+        concourse: './art/locations/simplified/concourse-crosswind-hd-clean-v2.webp',
+        bar: './art/locations/simplified/bar-crosswind-hd-clean-v3.webp',
+        market: './art/locations/simplified/market-crosswind-hd-clean-v2.webp',
+    }),
+    'march-lantern-promenade': Object.freeze({
+        concourse: './art/locations/simplified/concourse-lantern-hd-clean-v2.webp',
+        bar: './art/locations/simplified/bar-lantern-hd-clean-v3.webp',
+        market: './art/locations/simplified/market-lantern-hd-clean-v2.webp',
+    }),
+    'turntable-mooring': Object.freeze({
+        concourse: './art/locations/simplified/concourse-turntable-hd-clean-v2.webp',
+        bar: './art/locations/simplified/mission-turntable-hd-clean-v2.webp',
+        market: './art/locations/simplified/market-turntable-hd-clean-v2.webp',
+    }),
+    'march-breakwater-bastion': Object.freeze({
+        concourse: './art/locations/simplified/concourse-breakwater-hd-clean-v2.webp',
+        bar: './art/locations/simplified/mission-breakwater-hd-clean-v2.webp',
+        market: './art/locations/simplified/market-breakwater-hd-clean-v2.webp',
+    }),
     helix: Object.freeze({
         concourse: './art/locations/v3/helix-hd-v1.png',
         bar: './art/locations/v3/bar-helix-hd-v1.png',
@@ -292,6 +317,26 @@ const ACTIVE_DOCK_ART_BY_LOCATION = Object.freeze(Object.fromEntries(
 ));
 // Centers of the painted service-room features, in uncropped image UVs.
 const DOCK_ROOM_HOTSPOTS = {
+    'aperture-exchange': {
+        bar: { missions: [.174, .362], guilds: [.826, .354] },
+        market: { commodities: [.13, .72], equipment: [.442, .605], shipyard: [.808, .693] },
+    },
+    'march-crosswind-exchange': {
+        bar: { missions: [.104, .137], guilds: [.907, .134], people: [[.18, .584], [.47, .617], [.75, .629]] },
+        market: { commodities: [.276, .581], equipment: [.51, .583], shipyard: [.814, .611] },
+    },
+    'march-lantern-promenade': {
+        bar: { missions: [.11, .133], guilds: [.908, .12], people: [[.18, .639], [.47, .634], [.75, .652]] },
+        market: { commodities: [.273, .529], equipment: [.448, .521], shipyard: [.755, .56] },
+    },
+    'turntable-mooring': {
+        bar: { missions: [.12, .32], guilds: [.886, .316] },
+        market: { commodities: [.139, .654], equipment: [.451, .621], shipyard: [.806, .672] },
+    },
+    'march-breakwater-bastion': {
+        bar: { missions: [.123, .25], guilds: [.89, .257] },
+        market: { commodities: [.119, .715], equipment: [.426, .668], shipyard: [.805, .699] },
+    },
     'glass-wash-clinic': {
         bar: { missions: [.14, .29], guilds: [.85, .29] },
         market: { commodities: [.17, .58], equipment: [.44, .54], shipyard: [.82, .58] },
@@ -624,7 +669,7 @@ const radarWarpFraction = (fraction, combat, scan, scanDisplay = 0.7, combatDisp
     return scanDisplay + (fraction - scan) * ((1 - scanDisplay) / (1 - scan));
 };
 
-const GAME_VERSION = '0.8.2rw';
+const GAME_VERSION = '0.8.2rx';
 const shipRoleLabel = role => ({allrounder:'All-rounder',industrial:'Industrial freighter',interceptor:'Interceptor',fighter:'Fighter',bomber:'Bomber',transport:'Transport'}[role] ?? role);
 // Local art review flags. `dev-dock` opens any concourse directly and
 // `dev-ship` selects the initial hull, so visual checks do not require a
@@ -653,6 +698,11 @@ const VESPER_POINTER_ANCHORS = Object.freeze({
 // deliberately background-space coordinates, so cover-cropping the same
 // 1672×941 plate at another viewport keeps the hull on its landing area.
 const CONCOURSE_PREVIEW_ANCHORS = Object.freeze({
+    'aperture-exchange': Object.freeze({ shadowX: 836, shadowY: 734, services: { x: 214, y: 535 }, bar: { x: 900, y: 452 }, market: { x: 1390, y: 545 } }),
+    'march-crosswind-exchange': Object.freeze({ shadowX: 836, shadowY: 780, services: { x: 295, y: 602 }, bar: { x: 819, y: 584 }, market: { x: 1348, y: 602 } }),
+    'march-lantern-promenade': Object.freeze({ shadowX: 836, shadowY: 771, services: { x: 201, y: 566 }, bar: { x: 856, y: 598 }, market: { x: 1413, y: 566 } }),
+    'turntable-mooring': Object.freeze({ shadowX: 819, shadowY: 733, services: { x: 176, y: 534 }, bar: { x: 820, y: 446 }, market: { x: 1341, y: 533 } }),
+    'march-breakwater-bastion': Object.freeze({ shadowX: 836, shadowY: 778, services: { x: 204, y: 572 }, bar: { x: 850, y: 581 }, market: { x: 1333, y: 559 } }),
     vesper: Object.freeze({ shipX: 848, shipY: 498, shadowX: 790, shadowY: 625, services: VESPER_POINTER_ANCHORS.services, market: VESPER_POINTER_ANCHORS.market, bar: VESPER_POINTER_ANCHORS.bar }),
     helix: Object.freeze({ shipX: 1280, shipY: 520, smallShipY: 560, shadowX: 1280, shadowY: 680, services: { x: 1010, y: 520 }, market: { x: 320, y: 500 }, bar: { x: 280, y: 320 } }),
     rook: Object.freeze({ shipX: 836, shipY: 560, smallShipY: 568, shadowX: 836, shadowY: 690, services: { x: 1240, y: 470 }, market: { x: 380, y: 470 }, bar: { x: 340, y: 280 } }),

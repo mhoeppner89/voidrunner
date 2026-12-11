@@ -8,6 +8,46 @@
     "paint": "original"
   },
   "locations": {
+    "aperture-exchange": {
+      "scale": 1.24,
+      "rotationDeg": {
+        "yaw": -8,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    "march-crosswind-exchange": {
+      "scale": 1.22,
+      "rotationDeg": {
+        "yaw": 11,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    "march-lantern-promenade": {
+      "scale": 1.21,
+      "rotationDeg": {
+        "yaw": -12,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    "turntable-mooring": {
+      "scale": 1.22,
+      "rotationDeg": {
+        "yaw": 9,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    "march-breakwater-bastion": {
+      "scale": 1.22,
+      "rotationDeg": {
+        "yaw": -9,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
     "glass-wash-clinic": {
       "scale": 1.24,
       "rotationDeg": {

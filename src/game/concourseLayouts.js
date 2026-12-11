@@ -2,6 +2,46 @@
 // Positions use the station scene below the header; rotations are XYZ degrees.
 const freeze=value=>{for(const child of Object.values(value))if(child&&typeof child==='object')freeze(child);return Object.freeze(value);};
 export const CONCOURSE_LAYOUTS=freeze({
+ "aperture-exchange": {
+  scale: 1.24,
+  rotationDeg: { yaw: -8, pitch: 0, roll: 0 },
+  placements: {
+   desktop: { ship: { x: .5, y: .78, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .5, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
+ "march-crosswind-exchange": {
+  scale: 1.22,
+  rotationDeg: { yaw: 11, pitch: 0, roll: 0 },
+  placements: {
+   desktop: { ship: { x: .5, y: .829, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .5, y: .83, zoom: 1 }, buttons: {} }
+  }
+ },
+ "march-lantern-promenade": {
+  scale: 1.21,
+  rotationDeg: { yaw: -12, pitch: 0, roll: 0 },
+  placements: {
+   desktop: { ship: { x: .5, y: .819, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .5, y: .82, zoom: 1 }, buttons: {} }
+  }
+ },
+ "turntable-mooring": {
+  scale: 1.22,
+  rotationDeg: { yaw: 9, pitch: 0, roll: 0 },
+  placements: {
+   desktop: { ship: { x: .49, y: .779, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .49, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
+ "march-breakwater-bastion": {
+  scale: 1.22,
+  rotationDeg: { yaw: -9, pitch: 0, roll: 0 },
+  placements: {
+   desktop: { ship: { x: .5, y: .827, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .5, y: .83, zoom: 1 }, buttons: {} }
+  }
+ },
  "helix": {
   "scale": 1.5444,
   "rotationDeg": {

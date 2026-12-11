@@ -9,6 +9,136 @@
     "paint": "original"
   },
   "locations": {
+    "aperture-exchange": {
+      "scale": 1.24,
+      "rotationDeg": {
+        "yaw": -8,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.78,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.79,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "march-crosswind-exchange": {
+      "scale": 1.22,
+      "rotationDeg": {
+        "yaw": 11,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.829,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.83,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "march-lantern-promenade": {
+      "scale": 1.21,
+      "rotationDeg": {
+        "yaw": -12,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.819,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.82,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "turntable-mooring": {
+      "scale": 1.22,
+      "rotationDeg": {
+        "yaw": 9,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.49,
+            "y": 0.779,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.49,
+            "y": 0.79,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "march-breakwater-bastion": {
+      "scale": 1.22,
+      "rotationDeg": {
+        "yaw": -9,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.827,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.83,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
     "glass-wash-clinic": {
       "scale": 1.24,
       "rotationDeg": {

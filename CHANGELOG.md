@@ -1,3 +1,8 @@
+## 0.8.2rx — Station rooms
+
+- Aperture Exchange, Crosswind Exchange, Lantern Promenade, Turntable Mooring and Breakwater Bastion have their own concourses, markets and bars or contract terminals.
+- Aperture Exchange now has a local contract terminal.
+
 ## 0.8.2rw — Smooth Arena starts
 
 - Arena levels prepare their site, ships, weapons, effects and wrecks behind the loading screen before the countdown, so fights no longer stall for seconds the first time something new appears after an update.

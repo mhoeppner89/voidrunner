@@ -22,6 +22,11 @@ export const CONCOURSE_HULL_SCALE={atlas:1.48,mule:1.3,torsas:1.28,andromeda:1.1
 const staging=(id,options)=>Object.freeze({key:0xcbdcef,sky:0x809bb8,ground:0x263448,rim:0x82b4df,keyIntensity:2.4,fill:.75,rimIntensity:.45,environment:.7,exposure:1,shadow:.34,reflection:.06,elevation:5,position:[-2,8,-5],rimPosition:[4,3,5],...options,...CONCOURSE_LAYOUTS[id]});
 // Match the light sources and floor finish painted into each individual plate.
 export const CONCOURSE_STAGING=Object.freeze({
+ 'aperture-exchange':staging('aperture-exchange',{key:0xd9ecfa,sky:0x527b9c,ground:0x364c59,rim:0x87b9a2,keyIntensity:2.4,fill:.78,reflection:.038,position:[-4,9,-5]}),
+ 'march-crosswind-exchange':staging('march-crosswind-exchange',{key:0xffd49e,sky:0x6a8299,ground:0x56493a,rim:0xd7ae76,keyIntensity:2.16,fill:.72,reflection:.031,position:[-5,8,-4]}),
+ 'march-lantern-promenade':staging('march-lantern-promenade',{key:0xffcb95,sky:0x7d8298,ground:0x59423d,rim:0xe8936c,keyIntensity:2.1,fill:.73,reflection:.036,position:[-4,8,-4]}),
+ 'turntable-mooring':staging('turntable-mooring',{key:0xffcb82,sky:0x536e91,ground:0x413b32,rim:0xa7b7cc,keyIntensity:2.06,fill:.65,reflection:.029,position:[-4,8,-5]}),
+ 'march-breakwater-bastion':staging('march-breakwater-bastion',{key:0xd6e5f5,sky:0x627b9a,ground:0x374458,rim:0xffc28a,keyIntensity:2.3,fill:.75,reflection:.026,position:[-5,9,-5]}),
  helix:staging('helix',{key:0xc9ddf5,sky:0x536f91,ground:0x1e3654,rim:0xffc079,keyIntensity:2.5,rimIntensity:.6,rimPosition:[5,3,-5],position:[-1,9,-5],reflection:.11}),
  rook:staging('rook',{key:0xd7e6f2,sky:0x6d88a7,ground:0x25354c,rim:0x6ca9ec,fill:.7,environment:.6,position:[2,9,-3],rimIntensity:.6}),
  vesper:staging('vesper',{key:0xffebc7,sky:0xa2c9e6,ground:0x94643e,rim:0xa5d4ed,keyIntensity:3.5,fill:1.1,rimIntensity:.25,exposure:1.04,environment:.8,reflection:0,position:[-3,10,-7],elevation:5.3}),
