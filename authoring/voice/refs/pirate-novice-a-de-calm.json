@@ -2,31 +2,31 @@
   "speaker": "pirate-novice-a",
   "register": "calm",
   "language": "de",
-  "inputHash": "140f48f6eebb2a31de6253d62b71d75ebafc13707cb0003aa3a0b70469dc09ed",
+  "inputHash": "010fabcc4fece2416ac767ca8e87734fad8e0d5edec6606720f7c5d9c2864ae4",
   "take": "urgent-take-3.mp3",
-  "similarity": 0.9298,
-  "similarityToPick": 0.8305,
+  "similarity": 0.9342,
+  "similarityToPick": 0.8385,
   "parts": [
     {
-      "cue": "stock-pirate-novice.pilots.pilot_lines.flamboyant.deference.1",
+      "cue": "stock-pirate-novice.pilots.pilot_lines.aggressive.wary.1",
       "take": 2,
-      "similarity": 0.8129,
+      "similarity": 0.8173,
+      "transcript": "Du glaubst, ich lasse dich noch mal so nah ran?"
+    },
+    {
+      "cue": "stock-pirate-novice.pilots.pilot_lines.flamboyant.deference.1",
+      "take": 1,
+      "similarity": 0.7937,
       "transcript": "Du hast unseren letzten Tanz gewonnen. Diesmal setze ich aus."
     },
     {
       "cue": "stock-pirate-novice.pilots.pilot_lines.steady.deference.0",
       "take": 1,
-      "similarity": 0.8167,
+      "similarity": 0.7911,
       "transcript": "Du hast mich verschont, dafür schulde ich dir freie Passage."
-    },
-    {
-      "cue": "stock-pirate-novice.pilots.pilot_lines.aggressive.wary.0",
-      "take": 1,
-      "similarity": 0.7728,
-      "transcript": "Letztes Mal war es Glück. Das hält nicht ewig."
     }
   ],
-  "text": "Du hast unseren letzten Tanz gewonnen. Diesmal setze ich aus. Du hast mich verschont, dafür schulde ich dir freie Passage. Letztes Mal war es Glück. Das hält nicht ewig.",
-  "sha256": "9a0e49461c529e7115f1701b56532dfb0d04aef0328d13614dc27175d418d30f",
-  "duration": 11.206531
+  "text": "Du glaubst, ich lasse dich noch mal so nah ran? Du hast unseren letzten Tanz gewonnen. Diesmal setze ich aus. Du hast mich verschont, dafür schulde ich dir freie Passage.",
+  "sha256": "6597e46c0f4ccee89870de624772d42dc2f48c8ea7036bc289de43612c0f395c",
+  "duration": 11.128163
 }

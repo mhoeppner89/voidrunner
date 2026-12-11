@@ -110,7 +110,9 @@
       "Rheen",
       "Surrain",
       "Serene",
-      "Surreyn"
+      "Surreyn",
+      "Surraine",
+      "Seren"
     ],
     "Pardon": [
       "Paddong",
@@ -195,7 +197,8 @@
       "Niddle Point"
     ],
     "Anvil": [
-      "Enwil"
+      "Enwil",
+      "Enville"
     ],
     "Kestrel": [
       "Castrol",
@@ -211,6 +214,13 @@
     ],
     "Nav-Rechner": [
       "Nafrechner"
+    ],
+    "Siltbank": [
+      "Zildbank"
+    ],
+    "Farwatch": [
+      "Forward",
+      "4WATCH"
     ]
   },
   "en": {

@@ -2,31 +2,31 @@
   "speaker": "pirate-novice-b",
   "register": "calm",
   "language": "de",
-  "inputHash": "09acc75cf87463c2a87ee0ac62f97af3e32f3c332ab86a536674dee573f6347a",
+  "inputHash": "c8a4fad10fb3a0d245a82f108cda5e98bc6eb967e377ec1169a1a105119c6a73",
   "take": "urgent-take-1.mp3",
-  "similarity": 0.9367,
-  "similarityToPick": 0.7883,
+  "similarity": 0.9547,
+  "similarityToPick": 0.7646,
   "parts": [
     {
-      "cue": "stock-pirate-novice.pilots.pilot_lines.aggressive.wary.1",
-      "take": 2,
-      "similarity": 0.7061,
-      "transcript": "Du glaubst ich lasse dich noch mal so nah ran?"
-    },
-    {
-      "cue": "stock-pirate-novice.pilots.pilot_lines.timid.wary.2",
-      "take": 1,
-      "similarity": 0.724,
-      "transcript": "Bleib zurück! Ich weiß noch, was du getan hast!"
-    },
-    {
       "cue": "stock-pirate-novice.game.updatedynamicencounters.saypilotline.0",
-      "take": 2,
-      "similarity": 0.7609,
+      "take": 1,
+      "similarity": 0.7518,
       "transcript": "Nichts, wofür sich das Warten lohnt. Flieg weiter, Raumfahrer!"
+    },
+    {
+      "cue": "stock-pirate-novice.pilots.pilot_lines.aggressive.deference.1",
+      "take": 1,
+      "similarity": 0.702,
+      "transcript": "Wir wissen beide, wie das endet. Ich bin weg."
+    },
+    {
+      "cue": "stock-pirate-novice.pilots.pilot_lines.aggressive.wary.0",
+      "take": 1,
+      "similarity": 0.707,
+      "transcript": "Letztes Mal war es Glück. Das hält nicht ewig."
     }
   ],
-  "text": "Du glaubst ich lasse dich noch mal so nah ran? Bleib zurück! Ich weiß noch, was du getan hast! Nichts, wofür sich das Warten lohnt. Flieg weiter, Raumfahrer!",
-  "sha256": "40ba6215806e07c74c22a7880c094e9361aad162a49350d4a0d0ffed69a68b13",
-  "duration": 9.325714
+  "text": "Nichts, wofür sich das Warten lohnt. Flieg weiter, Raumfahrer! Wir wissen beide, wie das endet. Ich bin weg. Letztes Mal war es Glück. Das hält nicht ewig.",
+  "sha256": "8ab318ed7264b38327b835151abb265e3253ca52b395bb2ab12980598466094c",
+  "duration": 9.404082
 }

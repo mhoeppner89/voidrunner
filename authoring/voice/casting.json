@@ -449,5 +449,71 @@
       "stock-wing"
     ],
     "pick": "urgent-take-2.mp3"
+  },
+  "pirate-timid-a": {
+    "name": "Pirate Timid A",
+    "description": "[man in his thirties, thin tenor, nervous, swallows words, voice cracks under stress]",
+    "language": "de",
+    "auditionCue": "stock-pirate-novice.pilots.pilot_lines.timid.contact.3",
+    "auditionRegister": "calm",
+    "audition": "Können wir nicht darüber reden?",
+    "urgentCue": "stock-pirate-novice.pilots.pilot_lines.timid.plead.1",
+    "urgent": "Ich hab aufgegeben, ich schwör's! Lass mich gehen!",
+    "groups": []
+  },
+  "pirate-timid-b": {
+    "name": "Pirate Timid B",
+    "description": "[woman in her fifties, worn and breathy, frightened, pleading]",
+    "language": "de",
+    "auditionCue": "stock-pirate-novice.pilots.pilot_lines.timid.contact.0",
+    "auditionRegister": "calm",
+    "audition": "Bitte – ich will keinen Ärger.",
+    "urgentCue": "stock-pirate-novice.pilots.pilot_lines.timid.pressed.2",
+    "urgent": "Bitte – ich will hier nur lebend raus!",
+    "groups": []
+  },
+  "pirate-timid-c": {
+    "name": "Pirate Timid C",
+    "description": "[woman in her twenties, high and shaky, breathless, panics easily]",
+    "language": "de",
+    "auditionCue": "stock-pirate-novice.pilots.pilot_lines.timid.contact.1",
+    "auditionRegister": "calm",
+    "audition": "Bleib weg. Ich warne dich.",
+    "urgentCue": "stock-pirate-novice.pilots.pilot_lines.timid.surrender.down.1",
+    "urgent": "Okay! Okay! Ich fahr runter!",
+    "groups": []
+  },
+  "pirate-aggressive-c": {
+    "name": "Pirate Aggressive C",
+    "description": "[woman in her thirties, hoarse shouter, hot-tempered, spits her words]",
+    "language": "de",
+    "auditionCue": "stock-pirate-novice.pilots.pilot_lines.aggressive.wary.2",
+    "auditionRegister": "calm",
+    "audition": "Ich hab von dir gelernt. Jetzt sieh zu, wie du klarkommst.",
+    "urgentCue": "stock-pirate-novice.pilots.pilot_lines.aggressive.threat.4",
+    "urgent": "Bessere Piloten hab ich schon von meiner Hülle gekratzt.",
+    "groups": []
+  },
+  "pirate-flamboyant-c": {
+    "name": "Pirate Flamboyant C",
+    "description": "[man in his sixties, theatrical, rolling velvety voice, savours every word]",
+    "language": "de",
+    "auditionCue": "stock-pirate-novice.pilots.pilot_lines.flamboyant.deference.1",
+    "auditionRegister": "calm",
+    "audition": "Du hast unseren letzten Tanz gewonnen. Diesmal setze ich aus.",
+    "urgentCue": "stock-pirate-novice.pilots.pilot_lines.flamboyant.taunt.3",
+    "urgent": "Das ist Kunst. Du bist nur die Leinwand.",
+    "groups": []
+  },
+  "pirate-steady-c": {
+    "name": "Pirate Steady C",
+    "description": "[man in his thirties, flat and calm, laconic professional, almost bored]",
+    "language": "de",
+    "auditionCue": "stock-pirate-novice.pilots.pilot_lines.steady.wary.0",
+    "auditionRegister": "calm",
+    "audition": "Du hast mich einmal erwischt. Das passiert mir nicht noch mal.",
+    "urgentCue": "stock-pirate-novice.pilots.pilot_lines.aggressive.pressed.2",
+    "urgent": "Dräng nur weiter. Dann siehst du, was passiert.",
+    "groups": []
   }
 }

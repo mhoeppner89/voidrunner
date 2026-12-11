@@ -230,12 +230,61 @@
     "displayHash": "c63116ada7640cf6345159a9e547175d9403ff8225f40b371ead7facbba69c17",
     "approved": "2026-12-10"
   },
+  "stock-pirate-ace.careermemory.memory_lines.fled.1.system-4fe1a52ce7fa": {
+    "language": "de",
+    "take": 2,
+    "takeHash": "7bead63c0dd6fa907a352f36bc62fe0274f8070d494f7381c7fde5954bdab651",
+    "displayHash": "4cfe6cfdd443d2980993aa07048f4835ddf7f6328677af51d6871fbfe703f314",
+    "approved": "2026-12-11"
+  },
+  "stock-pirate-ace.careermemory.memory_lines.fled.1.system-faae7186de42": {
+    "language": "de",
+    "take": 3,
+    "takeHash": "eadbdb917bc26cee8d0feb592bc937f385ecc8a275bd831f67ac275c3be4be66",
+    "displayHash": "3526ebef147729db98b041eac8cb770cc73d0960ab4fac2797683d4fcbfceb0d",
+    "approved": "2026-12-11"
+  },
   "stock-pirate-ace.careermemory.memory_lines.killed-player.0.system-5f36b5fa4d70": {
     "language": "de",
     "take": 3,
     "takeHash": "2458c6b28b9a17e9f2e71920c61c8dd12fc1077d84bd494b6f59247a5d867aaa",
     "displayHash": "f44f7a916dbbc42803cc15c14cb41edf8df02f9cc34f1a8665769813475357e0",
     "approved": "2026-12-10"
+  },
+  "stock-pirate-ace.careermemory.memory_lines.player-ran.1.system-faae7186de42": {
+    "language": "de",
+    "take": 2,
+    "takeHash": "9a33019d5bceaca838317d2061abc8ad056a55188609e4c5a4f5f7b334b495ca",
+    "displayHash": "0a3d6f21d18ed15481158437d458cc6a4c314444ce9c14d16adbdd48703ab07a",
+    "approved": "2026-12-11"
+  },
+  "stock-pirate-ace.pilots.pilot_lines.aggressive.threat.1": {
+    "language": "de",
+    "take": 2,
+    "takeHash": "970e383277fde8874ecb0b72a434225b4bd551019187baccf980d943b1b32b9e",
+    "displayHash": "cbbca592f1e807e5f3fb58c9be96ca5b592b64490af19888a3219eaaec9bd676",
+    "approved": "2026-12-11"
+  },
+  "stock-pirate-ace.pilots.pilot_lines.flamboyant.case.1": {
+    "language": "de",
+    "take": 2,
+    "takeHash": "fa0048a49f08ea5fe19ddf31af1e66aa23f18569bd7566f65a2b08a082a55f58",
+    "displayHash": "f84f5426d1e2781c3496da0d5e68b5e387fbd9816ad38353397429327191268b",
+    "approved": "2026-12-11"
+  },
+  "stock-pirate-ace.pilots.pilot_lines.flamboyant.contact.2": {
+    "language": "de",
+    "take": 1,
+    "takeHash": "fb4f4b08d5b6ff74f6dea8de1e3560a2f1126866bffb487b867161cba6d6d977",
+    "displayHash": "6dc706d24ee03929322194eb50c811d6c610a9a97b558d27f487ac20e5b5e1e0",
+    "approved": "2026-12-11"
+  },
+  "stock-pirate-ace.pilots.pilot_lines.timid.distress.2": {
+    "language": "de",
+    "take": 1,
+    "takeHash": "4b35909a24aa554ec4e93ad230dfbc6c77277bd85ca478f157e499612af8c77b",
+    "displayHash": "13ccf01c49b528cc8b33155400d7ab2fb7024c26fe60f43c8423f0d235bce81b",
+    "approved": "2026-12-11"
   },
   "stock-pirate-novice.game.pirate_chase_lines.aggressive.0": {
     "language": "de",
@@ -279,12 +328,54 @@
     "displayHash": "a9679009fdbe71fcbd40b497bac3cdaa37cf2c3bdc936b6ad70eecd42e4bbfdc",
     "approved": "2026-12-08"
   },
+  "stock-pirate-novice.pilots.pilot_lines.aggressive.surrender.eject.0": {
+    "language": "de",
+    "take": 3,
+    "takeHash": "c3014ab038d9d3e15758516a96615a208cd91191422aab8f6f4d875b57b48280",
+    "displayHash": "2ea308dc38505ca7a6f7f53ede66a31bce639b0abda121af2d38b66a2ab5e9c7",
+    "approved": "2026-12-11"
+  },
+  "stock-pirate-novice.pilots.pilot_lines.aggressive.threat.4": {
+    "language": "de",
+    "take": 3,
+    "takeHash": "e540cd297dd65624a1285fccec57a6f65e8b3ecc60112cfe48325408453cd292",
+    "displayHash": "17f34afe3730188af6454d9a3f562297f396e97b0957e612acfb727018411f69",
+    "approved": "2026-12-11"
+  },
+  "stock-pirate-novice.pilots.pilot_lines.flamboyant.case.1": {
+    "language": "de",
+    "take": 1,
+    "takeHash": "9e3a22a9317ec18af4b6dfac0dc3b278dfc4866052f07a59786f320285c84708",
+    "displayHash": "f84f5426d1e2781c3496da0d5e68b5e387fbd9816ad38353397429327191268b",
+    "approved": "2026-12-11"
+  },
   "stock-pirate-novice.pilots.pilot_lines.flamboyant.contact.2": {
     "language": "de",
     "take": 1,
     "takeHash": "d549f207abee07e9434ca2f6baa72709af31569c31a4e2dacd1e63625a4528ae",
     "displayHash": "6dc706d24ee03929322194eb50c811d6c610a9a97b558d27f487ac20e5b5e1e0",
     "approved": "2026-12-08"
+  },
+  "stock-pirate-novice.pilots.pilot_lines.flamboyant.contact.3": {
+    "language": "de",
+    "take": 1,
+    "takeHash": "33573e0f79cf61cb1f93f60dfa61de412e85c2ca7d4fbdd90032427aa77f8ade",
+    "displayHash": "652b001b48897868ead5f441487d1fd4fca787590fc428d3862df984ef5d230c",
+    "approved": "2026-12-11"
+  },
+  "stock-pirate-novice.pilots.pilot_lines.flamboyant.surrender.flee.0": {
+    "language": "de",
+    "take": 2,
+    "takeHash": "40f5b743860b276b67845b193729341c7ee83713140e874b6ab9514bab8b7993",
+    "displayHash": "22c221bcf5dff88111d74881d3cd10bbc1623ec0484cae981e7d844fab43aebf",
+    "approved": "2026-12-11"
+  },
+  "stock-pirate-novice.pilots.pilot_lines.flamboyant.surrender.pay.0": {
+    "language": "de",
+    "take": 2,
+    "takeHash": "d5c0039755cf99f85c7bb1d839e45cf3d5caea8bd77fe4adeb3a8c838fec3719",
+    "displayHash": "6c60e36d286b3c52f3f471e1a753e78fb8ed01667bcc58c8dcfa162d96481b14",
+    "approved": "2026-12-11"
   },
   "stock-pirate-novice.pilots.pilot_lines.flamboyant.taunt.6": {
     "language": "de",
@@ -397,6 +488,20 @@
     "takeHash": "db5e6b5b987abe292f21bc1615cb2357716001852cfa57b2010268c012f7785e",
     "displayHash": "a9679009fdbe71fcbd40b497bac3cdaa37cf2c3bdc936b6ad70eecd42e4bbfdc",
     "approved": "2026-12-09"
+  },
+  "stock-pirate-veteran.pilots.pilot_lines.flamboyant.case.1": {
+    "language": "de",
+    "take": 3,
+    "takeHash": "4aab5c4a1b233da1a8f7be6a46bc79e253f454de25dae652e3dae4bb315c0266",
+    "displayHash": "f84f5426d1e2781c3496da0d5e68b5e387fbd9816ad38353397429327191268b",
+    "approved": "2026-12-11"
+  },
+  "stock-pirate-veteran.pilots.pilot_lines.flamboyant.contact.3": {
+    "language": "de",
+    "take": 1,
+    "takeHash": "5d1c8efb3250ef0ff4c9076bb4da4def6a0c086c58e30f0db562a534d2a32c50",
+    "displayHash": "652b001b48897868ead5f441487d1fd4fca787590fc428d3862df984ef5d230c",
+    "approved": "2026-12-11"
   },
   "stock-pirate-veteran.pilots.pilot_lines.flamboyant.taunt.6": {
     "language": "de",

@@ -6,7 +6,9 @@ import {Ledger} from './client.mjs';
 import {actorOf,eligible,germanRegisters,lockGermanCast,productionOrder,withVoiceServices} from './cast-references.mjs';
 
 const cast=await readJson(join(author,'casting.json')), {lines}=await readJson(join(author,'script.json'));
-const voices=productionOrder(cast), groups=Map.groupBy(lines,l=>actorOf(l));
+const groups=Map.groupBy(lines,l=>actorOf(l));
+// A newly cast voice waits for its audition pick and its script lines.
+const voices=productionOrder(cast).filter(v=>groups.has(v)&&cast[v].pick);
 const release=await lockJob('phase3-runner');
 process.env.VOICE_BATCH??='phase3';
 const day=new Date().toISOString().slice(0,10);

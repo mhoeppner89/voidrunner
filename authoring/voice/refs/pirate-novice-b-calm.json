@@ -3,10 +3,10 @@
   "register": "calm",
   "language": "de",
   "take": "urgent-take-1.mp3",
-  "inputHash": "0e6c24a973044702632ec223d9c0cbaa72a4bdede64f978c833be6f67e44c27b",
-  "similarityToPick": 0.7557,
-  "chosenCandidate": "1-1.mp3",
-  "text": "Bleib zurück! Ich weiß noch, was du getan hast!",
-  "sha256": "03d5a0ec65ad9e8773b0c10916b37ebf33c768d3a38efd9892938c47169ba22f",
-  "duration": 2.951813
+  "inputHash": "99951b10a7878f24ba7ba50e9c5a52445745198933ee6a0dcd78770a26eddfd9",
+  "similarityToPick": 0.7727,
+  "chosenCandidate": "0-2.mp3",
+  "text": "Nichts, wofür sich das Warten lohnt. Flieg weiter Raumfahrer!",
+  "sha256": "89b71c6edf01d9eb9e969b54621534526de1dc4511979df69695963587838494",
+  "duration": 3.709375
 }
