@@ -2,15 +2,24 @@ import assert from 'node:assert/strict';
 import {mkdir, writeFile} from 'node:fs/promises';
 import {chromium, devices} from 'playwright';
 import {isolateBrowserProfiles} from '../helpers/browser-profiles.mjs';
+import {LOCATIONS} from '../../src/game/data.js';
 
 await isolateBrowserProfiles(import.meta.url, ['desktop', 'pixel7-landscape']);
 
 const ports = {
-    'aperture-exchange': ['aperture', 'mission'],
-    'march-crosswind-exchange': ['crosswind', 'bar'],
-    'march-lantern-promenade': ['lantern', 'bar'],
+    'aperture-exchange': ['aperture', 'mission', {concourse: 3, mission: 3, market: 3}],
+    'march-crosswind-exchange': ['crosswind', 'bar', {bar: 3}],
+    'march-lantern-promenade': ['lantern', 'bar', {bar: 4}],
     'turntable-mooring': ['turntable', 'mission'],
     'march-breakwater-bastion': ['breakwater', 'mission'],
+    'march-resolute-garrison': ['resolute', 'mission'],
+    'argent-argent': ['argent-shipworks', 'bar'],
+    'foundry-exchange': ['foundry', 'mission'],
+    'bulwark-bulwark-garrison': ['bulwark-garrison', 'mission'],
+    'bulwark-sentinel-anchorage': ['sentinel', 'mission'],
+    'drifthead-terminal': ['drifthead', 'mission'],
+    'highglass-gallery': ['highglass', 'bar'],
+    'march-horizon-terraces': ['horizon', 'bar'],
 };
 const selectedPorts = (process.env.VR_LOCATIONS ?? Object.keys(ports).join(',')).split(',');
 const base = process.env.VR_BASE_URL ?? 'http://127.0.0.1:4192';
@@ -21,7 +30,8 @@ const device = profile === 'desktop'
     ? {viewport: {width: 1440, height: 900}}
     : devices['Pixel 7 landscape'];
 const browser = await chromium.launch({
-    args: ['--no-sandbox', '--disable-gpu-sandbox', '--mute-audio', '--use-angle=swiftshader'],
+    args: ['--no-sandbox', '--disable-gpu-sandbox', '--mute-audio', '--use-gl=angle',
+        '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
 });
 try {
     await mkdir(out, {recursive: true});
@@ -31,7 +41,7 @@ try {
     page.on('pageerror', error => errors.push(error.message));
     page.on('requestfailed', request => failedRequests.push([request.url(), request.failure()?.errorText]));
     await page.addInitScript(() => {
-        localStorage.setItem('void-privateer-settings-v1', JSON.stringify({music: 0, effects: 0}));
+        localStorage.setItem('void-privateer-settings-v1', JSON.stringify({music: 0, effects: 0, fullscreenOnStart: false}));
         localStorage.setItem('voidrunner-lang', 'en');
     });
     try {
@@ -48,18 +58,20 @@ try {
     const report = [];
     for (const id of selectedPorts) {
         assert.ok(ports[id], id);
-        const [slug, socialRoom] = ports[id];
-        await page.evaluate(async id => {
-            const {LOCATIONS} = await import('/src/game/data.js');
+        const [slug, socialRoom, revisions = {}] = ports[id];
+        const {services, systemId} = LOCATIONS[id];
+        await page.evaluate(({id, systemId}) => {
             const session = window.__VOID_PRIVATEER__.getRuntime();
             session.save.player.dockedAt = id;
-            session.save.player.systemId = LOCATIONS[id].systemId;
+            session.save.player.systemId = systemId;
             session.ui.showDock(session.save, id);
-        }, id);
+        }, {id, systemId});
+        assert.equal(Boolean(services.bar), socialRoom === 'bar', id);
         for (const [terminal, room] of [['concourse', 'concourse'], ['bar', socialRoom], ['market', 'market']]) {
             if (terminal !== 'concourse')
                 await page.locator('.concourse-pointer-' + terminal).click();
-            const file = `${room}-${slug}-hd-clean-v${room === 'bar' ? 3 : 2}.webp`;
+            const revision = revisions[room] ?? 2;
+            const file = `${room}-${slug}-hd-clean-v${revision}.webp`;
             const image = page.locator(`#dock-screen .dock-backdrop img[src$="${file}"]`);
             const plate = await image.evaluate(async element => {
                 await element.decode();
@@ -79,8 +91,13 @@ try {
             }
             if (terminal === 'bar')
                 await page.locator('.bar-scene [data-bar-panel="missions"]').waitFor();
-            if (terminal === 'market')
+            if (terminal === 'market') {
                 await page.locator('.station-scene [data-market-point="commodities"]').waitFor();
+                for (const [service, point] of [['outfitting', 'equipment'], ['shipyard', 'shipyard']]) {
+                    const count = await page.locator(`.station-scene [data-market-point="${point}"]`).count();
+                    assert.equal(count, Number(Boolean(services[service])), `${id}/${point}`);
+                }
+            }
             const pointers = await page.locator('#dock-screen .station-scene .scene-pointers .scene-pointer').evaluateAll(elements =>
                 elements.map(element => {
                     const {x, y, width, height} = element.getBoundingClientRect();

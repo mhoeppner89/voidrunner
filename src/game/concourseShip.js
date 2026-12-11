@@ -22,7 +22,15 @@ export const CONCOURSE_HULL_SCALE={atlas:1.48,mule:1.3,torsas:1.28,andromeda:1.1
 const staging=(id,options)=>Object.freeze({key:0xcbdcef,sky:0x809bb8,ground:0x263448,rim:0x82b4df,keyIntensity:2.4,fill:.75,rimIntensity:.45,environment:.7,exposure:1,shadow:.34,reflection:.06,elevation:5,position:[-2,8,-5],rimPosition:[4,3,5],...options,...CONCOURSE_LAYOUTS[id]});
 // Match the light sources and floor finish painted into each individual plate.
 export const CONCOURSE_STAGING=Object.freeze({
- 'aperture-exchange':staging('aperture-exchange',{key:0xd9ecfa,sky:0x527b9c,ground:0x364c59,rim:0x87b9a2,keyIntensity:2.4,fill:.78,reflection:.038,position:[-4,9,-5]}),
+ 'march-resolute-garrison':staging('march-resolute-garrison',{key:0xffd9a8,sky:0x7690ae,ground:0x3e4a5a,rim:0xb0c3e1,keyIntensity:2.2,fill:.75,reflection:.024,position:[-4,9,-5]}),
+ 'argent-argent':staging('argent-argent',{key:0xe0e7f2,sky:0x7d8ca6,ground:0x5d5652,rim:0xf8bd8b,keyIntensity:2.28,fill:.77,reflection:.031,position:[-4,9,-5]}),
+ 'foundry-exchange':staging('foundry-exchange',{key:0xffce97,sky:0x687d96,ground:0x574b43,rim:0xfea961,keyIntensity:2.12,fill:.72,reflection:.021,position:[-4,8,-4]}),
+ 'bulwark-bulwark-garrison':staging('bulwark-bulwark-garrison',{key:0xffd0a6,sky:0x5c7696,ground:0x3e4655,rim:0xffa07f,keyIntensity:2.2,fill:.70,reflection:.028,position:[-2,9,-5]}),
+ 'bulwark-sentinel-anchorage':staging('bulwark-sentinel-anchorage',{key:0xffdab0,sky:0x5280a8,ground:0x41494b,rim:0x80c7c1,keyIntensity:2.17,fill:.76,reflection:.027,position:[-4,9,-4]}),
+ 'drifthead-terminal':staging('drifthead-terminal',{key:0xffd5a5,sky:0x6891b2,ground:0x3e4e63,rim:0xa7c6de,keyIntensity:2.25,fill:.74,reflection:.028,position:[-4,9,-5]}),
+ 'highglass-gallery':staging('highglass-gallery',{key:0xffce9b,sky:0x7183a6,ground:0x53463f,rim:0xe2a289,keyIntensity:2.16,fill:.74,reflection:.029,position:[-4,8,-4]}),
+ 'march-horizon-terraces':staging('march-horizon-terraces',{key:0xffd49b,sky:0x5c8799,ground:0x49453d,rim:0xa3cebe,keyIntensity:2.14,fill:.72,reflection:.03,position:[-4,8,-5]}),
+ 'aperture-exchange':staging('aperture-exchange',{key:0xffdab0,sky:0x557191,ground:0x354352,rim:0x78a994,keyIntensity:2.2,fill:.70,reflection:.028,position:[-4,9,-5]}),
  'march-crosswind-exchange':staging('march-crosswind-exchange',{key:0xffd49e,sky:0x6a8299,ground:0x56493a,rim:0xd7ae76,keyIntensity:2.16,fill:.72,reflection:.031,position:[-5,8,-4]}),
  'march-lantern-promenade':staging('march-lantern-promenade',{key:0xffcb95,sky:0x7d8298,ground:0x59423d,rim:0xe8936c,keyIntensity:2.1,fill:.73,reflection:.036,position:[-4,8,-4]}),
  'turntable-mooring':staging('turntable-mooring',{key:0xffcb82,sky:0x536e91,ground:0x413b32,rim:0xa7b7cc,keyIntensity:2.06,fill:.65,reflection:.029,position:[-4,8,-5]}),

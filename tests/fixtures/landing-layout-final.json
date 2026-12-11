@@ -263,6 +263,70 @@
         "pitch": 0,
         "roll": 0
       }
+    },
+    "march-resolute-garrison": {
+      "scale": 1.22,
+      "rotationDeg": {
+        "yaw": -8,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    "argent-argent": {
+      "scale": 1.22,
+      "rotationDeg": {
+        "yaw": 11,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    "foundry-exchange": {
+      "scale": 1.17,
+      "rotationDeg": {
+        "yaw": -10,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    "bulwark-bulwark-garrison": {
+      "scale": 1.22,
+      "rotationDeg": {
+        "yaw": -9,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    "bulwark-sentinel-anchorage": {
+      "scale": 1.22,
+      "rotationDeg": {
+        "yaw": 10,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    "drifthead-terminal": {
+      "scale": 1.21,
+      "rotationDeg": {
+        "yaw": -10,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    "highglass-gallery": {
+      "scale": 1.22,
+      "rotationDeg": {
+        "yaw": 10,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    "march-horizon-terraces": {
+      "scale": 1.22,
+      "rotationDeg": {
+        "yaw": -10,
+        "pitch": 0,
+        "roll": 0
+      }
     }
   }
 }

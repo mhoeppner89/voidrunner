@@ -3,7 +3,15 @@ import * as THREE from 'three';
 // Top faces of the painted landing pads, in original image UVs (top left).
 // These stay fixed to the artwork when a ship flies away or an editor moves it.
 export const CONCOURSE_PADS=Object.freeze({
- 'aperture-exchange':[[.227,.666],[.774,.666],[.93,.883],[.072,.883]],
+ 'march-resolute-garrison':[[.24,.708],[.756,.708],[.948,.931],[.044,.931]],
+ 'argent-argent':[[.198,.719],[.765,.719],[.958,.926],[.033,.926]],
+ 'foundry-exchange':[[.199,.696],[.791,.696],[.965,.901],[.019,.901]],
+ 'bulwark-bulwark-garrison':[[.21,.671],[.796,.671],[.976,.934],[.011,.934]],
+ 'bulwark-sentinel-anchorage':[[.195,.701],[.766,.701],[.963,.919],[.035,.919]],
+ 'drifthead-terminal':[[.212,.738],[.785,.738],[.961,.931],[.038,.931]],
+ 'highglass-gallery':[[.211,.701],[.774,.701],[.96,.925],[.031,.925]],
+ 'march-horizon-terraces':[[.177,.703],[.819,.703],[.971,.936],[.033,.936]],
+ 'aperture-exchange':[[.227,.666],[.77,.666],[.926,.879],[.067,.879]],
  'march-crosswind-exchange':[[.171,.742],[.827,.742],[.952,.925],[.043,.925]],
  'march-lantern-promenade':[[.229,.715],[.768,.715],[.933,.923],[.057,.923]],
  'turntable-mooring':[[.155,.666],[.815,.666],[.986,.895],[.013,.895]],

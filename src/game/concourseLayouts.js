@@ -2,6 +2,70 @@
 // Positions use the station scene below the header; rotations are XYZ degrees.
 const freeze=value=>{for(const child of Object.values(value))if(child&&typeof child==='object')freeze(child);return Object.freeze(value);};
 export const CONCOURSE_LAYOUTS=freeze({
+ "march-resolute-garrison": {
+  scale: 1.22,
+  rotationDeg: { yaw: -8, pitch: 0, roll: 0 },
+  placements: {
+   desktop: { ship: { x: .5, y: .822, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .5, y: .813, zoom: 1 }, buttons: {} }
+  }
+ },
+ "argent-argent": {
+  scale: 1.22,
+  rotationDeg: { yaw: 11, pitch: 0, roll: 0 },
+  placements: {
+   desktop: { ship: { x: .49, y: .82, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .49, y: .815, zoom: 1 }, buttons: {} }
+  }
+ },
+ "foundry-exchange": {
+  scale: 1.17,
+  rotationDeg: { yaw: -10, pitch: 0, roll: 0 },
+  placements: {
+   desktop: { ship: { x: .495, y: .803, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .495, y: .801, zoom: 1 }, buttons: {} }
+  }
+ },
+ "bulwark-bulwark-garrison": {
+  scale: 1.22,
+  rotationDeg: { yaw: -9, pitch: 0, roll: 0 },
+  placements: {
+   desktop: { ship: { x: .49, y: .81, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .49, y: .804, zoom: 1 }, buttons: {} }
+  }
+ },
+ "bulwark-sentinel-anchorage": {
+  scale: 1.22,
+  rotationDeg: { yaw: 10, pitch: 0, roll: 0 },
+  placements: {
+   desktop: { ship: { x: .497, y: .813, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .497, y: .81, zoom: 1 }, buttons: {} }
+  }
+ },
+ "drifthead-terminal": {
+  scale: 1.21,
+  rotationDeg: { yaw: -10, pitch: 0, roll: 0 },
+  placements: {
+   desktop: { ship: { x: .5, y: .833, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .5, y: .821, zoom: 1 }, buttons: {} }
+  }
+ },
+ "highglass-gallery": {
+  scale: 1.22,
+  rotationDeg: { yaw: 10, pitch: 0, roll: 0 },
+  placements: {
+   desktop: { ship: { x: .495, y: .814, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .495, y: .813, zoom: 1 }, buttons: {} }
+  }
+ },
+ "march-horizon-terraces": {
+  scale: 1.22,
+  rotationDeg: { yaw: -10, pitch: 0, roll: 0 },
+  placements: {
+   desktop: { ship: { x: .5, y: .824, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .5, y: .814, zoom: 1 }, buttons: {} }
+  }
+ },
  "aperture-exchange": {
   scale: 1.24,
   rotationDeg: { yaw: -8, pitch: 0, roll: 0 },

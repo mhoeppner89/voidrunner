@@ -1386,6 +1386,214 @@
           }
         }
       }
+    },
+    "march-resolute-garrison": {
+      "scale": 1.22,
+      "rotationDeg": {
+        "yaw": -8,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.822,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.813,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "argent-argent": {
+      "scale": 1.22,
+      "rotationDeg": {
+        "yaw": 11,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.49,
+            "y": 0.82,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.49,
+            "y": 0.815,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "foundry-exchange": {
+      "scale": 1.17,
+      "rotationDeg": {
+        "yaw": -10,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.495,
+            "y": 0.803,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.495,
+            "y": 0.801,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "bulwark-bulwark-garrison": {
+      "scale": 1.22,
+      "rotationDeg": {
+        "yaw": -9,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.49,
+            "y": 0.81,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.49,
+            "y": 0.804,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "bulwark-sentinel-anchorage": {
+      "scale": 1.22,
+      "rotationDeg": {
+        "yaw": 10,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.497,
+            "y": 0.813,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.497,
+            "y": 0.81,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "drifthead-terminal": {
+      "scale": 1.21,
+      "rotationDeg": {
+        "yaw": -10,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.833,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.821,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "highglass-gallery": {
+      "scale": 1.22,
+      "rotationDeg": {
+        "yaw": 10,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.495,
+            "y": 0.814,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.495,
+            "y": 0.813,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "march-horizon-terraces": {
+      "scale": 1.22,
+      "rotationDeg": {
+        "yaw": -10,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.824,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.814,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
     }
   }
 }

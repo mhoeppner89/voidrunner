@@ -1,3 +1,8 @@
+## 0.8.2ry — Early-career docks
+
+- Resolute Garrison, Argent Shipworks, Foundry Exchange, Bulwark Garrison, Sentinel Anchorage, Drifthead Terminal, Highglass Gallery and Horizon Terraces have their own dock rooms.
+- Aperture Exchange overlooks the night side of Meridian Prime, and Lantern Promenade's bar shifts to evening light.
+
 ## 0.8.2rx — Station rooms
 
 - Aperture Exchange, Crosswind Exchange, Lantern Promenade, Turntable Mooring and Breakwater Bastion have their own concourses, markets and bars or contract terminals.
