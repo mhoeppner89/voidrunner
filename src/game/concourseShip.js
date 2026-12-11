@@ -22,6 +22,21 @@ export const CONCOURSE_HULL_SCALE={atlas:1.48,mule:1.3,torsas:1.28,andromeda:1.1
 const staging=(id,options)=>Object.freeze({key:0xcbdcef,sky:0x809bb8,ground:0x263448,rim:0x82b4df,keyIntensity:2.4,fill:.75,rimIntensity:.45,environment:.7,exposure:1,shadow:.34,reflection:.06,elevation:5,position:[-2,8,-5],rimPosition:[4,3,5],...options,...CONCOURSE_LAYOUTS[id]});
 // Match the light sources and floor finish painted into each individual plate.
 export const CONCOURSE_STAGING=Object.freeze({
+ 'wardstone-wardstone-keep':staging('wardstone-wardstone-keep',{key:0xffcca2,sky:0x7794ad,ground:0x556376,rim:0x9aa8ab,reflection:0.022,keyIntensity:2.2,fill:0.73}),
+ 'whitewater-loadout':staging('whitewater-loadout',{key:0xffd5a0,sky:0x75aeb1,ground:0x49625e,rim:0x9dc4bd,reflection:0.022,keyIntensity:2.2,fill:0.73}),
+ 'lumen-lumen-promenade':staging('lumen-lumen-promenade',{key:0xffcd93,sky:0x866d92,ground:0x635067,rim:0xc48794,reflection:0.022,keyIntensity:2.2,fill:0.73}),
+ 'braidwater-locks':staging('braidwater-locks',{key:0xffd09c,sky:0x668aaa,ground:0x4c6077,rim:0x91abb9,reflection:0.022,keyIntensity:2.2,fill:0.73}),
+ 'common-tank-pier':staging('common-tank-pier',{key:0xffda92,sky:0x748370,ground:0x525a44,rim:0xa3a675,reflection:0.022,keyIntensity:2.2,fill:0.73}),
+ 'beacon-hold':staging('beacon-hold',{key:0xffbf89,sky:0x707e9a,ground:0x5c595a,rim:0xb68b68,reflection:0.022,keyIntensity:2.2,fill:0.73}),
+ 'clean-berth':staging('clean-berth',{key:0xffe0b0,sky:0x89b4ba,ground:0x576b74,rim:0x9ec5c0,reflection:0.022,keyIntensity:2.2,fill:0.73}),
+ 'harrow-range-office':staging('harrow-range-office',{key:0xffbc8b,sky:0x65819a,ground:0x56545a,rim:0xda8b63,reflection:0.022,keyIntensity:2.2,fill:0.73}),
+ 'injector-bank':staging('injector-bank',{key:0xffcb98,sky:0x717e9d,ground:0x57525f,rim:0xa17f96,reflection:0.022,keyIntensity:2.2,fill:0.73}),
+ 'lazaret-lazaret-annex':staging('lazaret-lazaret-annex',{key:0xffda9b,sky:0x7d9486,ground:0x5d664f,rim:0xa7a979,reflection:0.022,keyIntensity:2.2,fill:0.73}),
+ 'reserve-collar':staging('reserve-collar',{key:0xffc690,sky:0x818478,ground:0x665946,rim:0xa49a7d,reflection:0.022,keyIntensity:2.2,fill:0.73}),
+ 'triskel-triskel-annex':staging('triskel-triskel-annex',{key:0xffcb9a,sky:0x8376a0,ground:0x625169,rim:0xb48bae,reflection:0.022,keyIntensity:2.2,fill:0.73}),
+ 'ember-drift-ember-quarry':staging('ember-drift-ember-quarry',{key:0xffbb84,sky:0x7f7776,ground:0x5d5147,rim:0xa87a65,reflection:0.022,keyIntensity:2.2,fill:0.73}),
+ 'ringflame-coldtrap-gasworks':staging('ringflame-coldtrap-gasworks',{key:0xffca90,sky:0x7198b7,ground:0x51677b,rim:0x8cabc3,reflection:0.022,keyIntensity:2.2,fill:0.73}),
+ 'ringflame-ringflame-works':staging('ringflame-ringflame-works',{key:0xffb77e,sky:0x885d66,ground:0x6a483e,rim:0xcb8059,reflection:0.022,keyIntensity:2.2,fill:0.73}),
  'oath-quay':staging('oath-quay',{key:0xffd69f,sky:0x6a829b,ground:0x665238,rim:0xdfbd7d,reflection:0.022,keyIntensity:2.2,fill:0.73}),
  'stringer-freight-pier':staging('stringer-freight-pier',{key:0xffca93,sky:0x6e8399,ground:0x4c4949,rim:0xc8bba6,reflection:0.022,keyIntensity:2.2,fill:0.73}),
  'handshake-pier':staging('handshake-pier',{key:0xffd18e,sky:0x7d9e91,ground:0x5c5140,rim:0xcbb276,reflection:0.022,keyIntensity:2.2,fill:0.73}),
@@ -81,7 +96,6 @@ export const CONCOURSE_STAGING=Object.freeze({
  'torchline-torchline-gasworks':staging('torchline-torchline-gasworks',{key:0xffba82,sky:0x8f799c,ground:0x553829,rim:0xbda0af,keyIntensity:2.15,fill:.65,rimIntensity:.55,reflection:.035,position:[-5,7,-4]}),
  nacre:staging('nacre',{key:0xe2edf3,sky:0x9db6ce,ground:0x526276,rim:0xa4cbe2,keyIntensity:2.2,fill:1,rimIntensity:.25,environment:.8,reflection:.05}),
  'sidereal-sidereal-laboratory':staging('sidereal-sidereal-laboratory',{key:0xe3effb,sky:0x8a9bc7,ground:0x48566a,rim:0x9ebeed,keyIntensity:2.35,fill:1,rimIntensity:.4,environment:.8,reflection:.035,position:[-5,9,-4]}),
- boreal:staging('boreal',{key:0xa8c9ed,sky:0x426b9b,ground:0x213b62,rim:0x68acff,keyIntensity:2.4,fill:.7,rimIntensity:.7,environment:.85,reflection:.09,position:[-2,8,-5]}),
  shepherd:staging('shepherd',{key:0x9cbddd,sky:0x3d5479,ground:0x1b2b45,rim:0x6b91bf,keyIntensity:1.9,fill:.48,rimIntensity:.55,environment:.55,exposure:.98,reflection:.04}),
  'ash-register-vault':staging('ash-register-vault',{key:0xffdfb8,sky:0x526783,ground:0x333746,rim:0x9cb5d3,keyIntensity:2,fill:.67,rimIntensity:.58,reflection:.032,position:[-5,7,-4]}),
 });

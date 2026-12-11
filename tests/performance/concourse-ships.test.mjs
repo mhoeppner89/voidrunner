@@ -45,7 +45,7 @@ test('every landing plate has calibrated light, scale and a floor-appropriate re
  for(const id of DOCK_LOCATION_IDS){const l=concourseLighting(id);assert.ok(l.position[1]>0&&l.scale>0&&l.environment>0&&l.keyIntensity>0);assert.ok(l.reflection>=0&&l.reflection<.25);}
  assert.equal(concourseLighting('vesper').reflection,0,'dry concrete does not become a mirror');
  assert.ok(concourseLighting('cairn').reflection>concourseLighting('azure').reflection,'polished metal reflects more than a dry apron');
- assert.notEqual(concourseLighting('cairn').key,concourseLighting('boreal').key);
+ assert.notEqual(concourseLighting('cairn').key,concourseLighting('boreal-boreal').key);
 });
 test('all final port angles and scales exactly match the approved editor export',async()=>{
  const approved=JSON.parse(await readFile(new URL('../fixtures/landing-layout-final.json',import.meta.url),'utf8'));

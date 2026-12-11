@@ -1,3 +1,8 @@
+## 0.8.2sb — Frontier dock paintings
+
+- Fifteen ports from Wardstone Keep to Ringflame Works have dedicated concourses, bars or contract terminals, and markets.
+- The previous round's dock rooms have calmer surface shading. Sawline, Rivet and Keelworks show painted ships resting in their market berths.
+
 ## 0.8.2sa — Outer-port docks
 
 - Twelve ports from Oath Quay to Vireo Quarantine Annex have their own painted dock rooms.

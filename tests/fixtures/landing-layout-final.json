@@ -248,14 +248,6 @@
         "roll": 3
       }
     },
-    "boreal": {
-      "scale": 1.242,
-      "rotationDeg": {
-        "yaw": -149,
-        "pitch": 3,
-        "roll": -2
-      }
-    },
     "shepherd": {
       "scale": 1.1016,
       "rotationDeg": {
@@ -500,6 +492,126 @@
       "scale": 1.18,
       "rotationDeg": {
         "yaw": 10,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    "wardstone-wardstone-keep": {
+      "scale": 1.18,
+      "rotationDeg": {
+        "yaw": -9,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    "whitewater-loadout": {
+      "scale": 1.18,
+      "rotationDeg": {
+        "yaw": 10,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    "lumen-lumen-promenade": {
+      "scale": 1.18,
+      "rotationDeg": {
+        "yaw": 10,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    "braidwater-locks": {
+      "scale": 1.18,
+      "rotationDeg": {
+        "yaw": -9,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    "common-tank-pier": {
+      "scale": 1.18,
+      "rotationDeg": {
+        "yaw": 10,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    "beacon-hold": {
+      "scale": 1.18,
+      "rotationDeg": {
+        "yaw": -9,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    "clean-berth": {
+      "scale": 1.18,
+      "rotationDeg": {
+        "yaw": 10,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    "harrow-range-office": {
+      "scale": 1.18,
+      "rotationDeg": {
+        "yaw": -9,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    "injector-bank": {
+      "scale": 1.18,
+      "rotationDeg": {
+        "yaw": 10,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    "lazaret-lazaret-annex": {
+      "scale": 1.18,
+      "rotationDeg": {
+        "yaw": -9,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    "reserve-collar": {
+      "scale": 1.18,
+      "rotationDeg": {
+        "yaw": 10,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    "triskel-triskel-annex": {
+      "scale": 1.18,
+      "rotationDeg": {
+        "yaw": -9,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    "ember-drift-ember-quarry": {
+      "scale": 1.18,
+      "rotationDeg": {
+        "yaw": -9,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    "ringflame-coldtrap-gasworks": {
+      "scale": 1.18,
+      "rotationDeg": {
+        "yaw": 10,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    "ringflame-ringflame-works": {
+      "scale": 1.18,
+      "rotationDeg": {
+        "yaw": -9,
         "pitch": 0,
         "roll": 0
       }

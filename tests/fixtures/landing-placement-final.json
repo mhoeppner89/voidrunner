@@ -1275,66 +1275,6 @@
         }
       }
     },
-    "boreal": {
-      "scale": 1.242,
-      "rotationDeg": {
-        "yaw": -149,
-        "pitch": 3,
-        "roll": -2
-      },
-      "placements": {
-        "phone": {
-          "ship": {
-            "x": 0.74465,
-            "y": 0.8344,
-            "zoom": 1
-          },
-          "buttons": {
-            "services": {
-              "x": 0.43544,
-              "y": 0.7639
-            },
-            "market": {
-              "x": 0.08301,
-              "y": 0.77496
-            },
-            "bar": {
-              "x": 0.37879,
-              "y": 0.30146
-            },
-            "den": {
-              "x": 0.69828,
-              "y": 0.3868
-            }
-          }
-        },
-        "desktop": {
-          "ship": {
-            "x": 0.75859,
-            "y": 0.8219,
-            "zoom": 1
-          },
-          "buttons": {
-            "services": {
-              "x": 0.48294,
-              "y": 0.80633
-            },
-            "market": {
-              "x": 0.11362,
-              "y": 0.77316
-            },
-            "bar": {
-              "x": 0.3519,
-              "y": 0.46159
-            },
-            "den": {
-              "x": 0.72098,
-              "y": 0.4853
-            }
-          }
-        }
-      }
-    },
     "shepherd": {
       "scale": 1.1016,
       "rotationDeg": {
@@ -2161,6 +2101,396 @@
           "ship": {
             "x": 0.5,
             "y": 0.818,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "wardstone-wardstone-keep": {
+      "scale": 1.18,
+      "rotationDeg": {
+        "yaw": -9,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.785,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.785,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "whitewater-loadout": {
+      "scale": 1.18,
+      "rotationDeg": {
+        "yaw": 10,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.836,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.836,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "lumen-lumen-promenade": {
+      "scale": 1.18,
+      "rotationDeg": {
+        "yaw": 10,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.801,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.801,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "braidwater-locks": {
+      "scale": 1.18,
+      "rotationDeg": {
+        "yaw": -9,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.811,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.811,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "common-tank-pier": {
+      "scale": 1.18,
+      "rotationDeg": {
+        "yaw": 10,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.826,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.826,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "beacon-hold": {
+      "scale": 1.18,
+      "rotationDeg": {
+        "yaw": -9,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.806,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.806,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "clean-berth": {
+      "scale": 1.18,
+      "rotationDeg": {
+        "yaw": 10,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.793,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.793,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "harrow-range-office": {
+      "scale": 1.18,
+      "rotationDeg": {
+        "yaw": -9,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.804,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.804,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "injector-bank": {
+      "scale": 1.18,
+      "rotationDeg": {
+        "yaw": 10,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.83,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.83,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "lazaret-lazaret-annex": {
+      "scale": 1.18,
+      "rotationDeg": {
+        "yaw": -9,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.795,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.795,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "reserve-collar": {
+      "scale": 1.18,
+      "rotationDeg": {
+        "yaw": 10,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.805,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.805,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "triskel-triskel-annex": {
+      "scale": 1.18,
+      "rotationDeg": {
+        "yaw": -9,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.814,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.814,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "ember-drift-ember-quarry": {
+      "scale": 1.18,
+      "rotationDeg": {
+        "yaw": -9,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.799,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.799,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "ringflame-coldtrap-gasworks": {
+      "scale": 1.18,
+      "rotationDeg": {
+        "yaw": 10,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.806,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.806,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "ringflame-ringflame-works": {
+      "scale": 1.18,
+      "rotationDeg": {
+        "yaw": -9,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.788,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.788,
             "zoom": 1
           },
           "buttons": {}
