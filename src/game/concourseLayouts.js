@@ -1,525 +1,590 @@
-// Approved angles, scales and desktop/phone placements (2026-10-19).
+// Authored angles, scales and desktop/phone placements. Deck-aligned views fit the painted pad.
 // Positions use the station scene below the header; rotations are XYZ degrees.
 const freeze=value=>{for(const child of Object.values(value))if(child&&typeof child==='object')freeze(child);return Object.freeze(value);};
 export const CONCOURSE_LAYOUTS=freeze({
  "wardstone-wardstone-keep": {
-  scale: 1.05,
-  rotationDeg: { yaw: -11.0, pitch: 0, roll: 0 },
+  scale: 1.56,
+  rotationDeg: { yaw: 10.6, pitch: 5.9, roll: 5.5 },
+  deckAligned: true,
   placements: {
-   desktop: { ship: { x: .418, y: .78, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .42, y: .79, zoom: 1 }, buttons: {} }
+   desktop: { ship: { x: .4761, y: .8224, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .4785, y: .79, zoom: 1 }, buttons: {} }
   }
  },
  "whitewater-loadout": {
-  scale: 1.04,
-  rotationDeg: { yaw: 25.0, pitch: 0, roll: 0 },
+  scale: 1.412,
+  rotationDeg: { yaw: 36.1, pitch: 1.8, roll: 4.0 },
+  deckAligned: true,
   placements: {
-   desktop: { ship: { x: .387, y: .68, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .39, y: .78, zoom: 1 }, buttons: {} }
+   desktop: { ship: { x: .5029, y: .6899, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .5026, y: .7547, zoom: 1 }, buttons: {} }
   }
  },
  "lumen-lumen-promenade": {
-  scale: 1.21,
-  rotationDeg: { yaw: -3.0, pitch: 0, roll: 0 },
+  scale: 1.56,
+  rotationDeg: { yaw: 18.5, pitch: 4.8, roll: 5.2 },
+  deckAligned: true,
   placements: {
-   desktop: { ship: { x: .551, y: .71, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .55, y: .79, zoom: 1 }, buttons: {} }
+   desktop: { ship: { x: .5777, y: .7126, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .57, y: .7873, zoom: 1 }, buttons: {} }
   }
  },
  "braidwater-locks": {
-  scale: 1.04,
-  rotationDeg: { yaw: 1.0, pitch: 0, roll: 0 },
+  scale: .94,
+  rotationDeg: { yaw: 24.2, pitch: 9.5, roll: 12.1 },
+  deckAligned: true,
   placements: {
-   desktop: { ship: { x: .49, y: .83, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .49, y: .79, zoom: 1 }, buttons: {} }
+   desktop: { ship: { x: .5, y: .8347, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .5, y: .79, zoom: 1 }, buttons: {} }
   }
  },
  "common-tank-pier": {
-  scale: 1.09,
-  rotationDeg: { yaw: -29.0, pitch: 0, roll: 0 },
+  scale: 1.56,
+  rotationDeg: { yaw: 8.7, pitch: -6.5, roll: -5.7 },
+  deckAligned: true,
   placements: {
-   desktop: { ship: { x: .49, y: .68, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .49, y: .78, zoom: 1 }, buttons: {} }
+   desktop: { ship: { x: .5, y: .8164, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .5, y: .79, zoom: 1 }, buttons: {} }
   }
  },
  "beacon-hold": {
-  scale: 1.16,
-  rotationDeg: { yaw: -18.0, pitch: 0, roll: 0 },
+  scale: 1.258,
+  rotationDeg: { yaw: 5.1, pitch: 9.8, roll: -7.7 },
+  deckAligned: true,
   placements: {
-   desktop: { ship: { x: .51, y: .71, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .51, y: .79, zoom: 1 }, buttons: {} }
+   desktop: { ship: { x: .375, y: .6897, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .3874, y: .7543, zoom: 1 }, buttons: {} }
   }
  },
  "clean-berth": {
-  scale: 1.07,
-  rotationDeg: { yaw: 12.0, pitch: 0, roll: 0 },
+  scale: 1.3,
+  rotationDeg: { yaw: 34.2, pitch: 6.0, roll: 11.7 },
+  deckAligned: true,
   placements: {
-   desktop: { ship: { x: .346, y: .75, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .35, y: .79, zoom: 1 }, buttons: {} }
+   desktop: { ship: { x: .3556, y: .7436, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .37, y: .79, zoom: 1 }, buttons: {} }
   }
  },
  "harrow-range-office": {
-  scale: 1.08,
-  rotationDeg: { yaw: 26.0, pitch: 0, roll: 0 },
+  scale: 1.56,
+  rotationDeg: { yaw: 36.1, pitch: 1.6, roll: 3.5 },
+  deckAligned: true,
   placements: {
-   desktop: { ship: { x: .562, y: .7, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .56, y: .79, zoom: 1 }, buttons: {} }
+   desktop: { ship: { x: .4996, y: .7783, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .4996, y: .79, zoom: 1 }, buttons: {} }
   }
  },
  "injector-bank": {
-  scale: 1.16,
-  rotationDeg: { yaw: 20.0, pitch: 0, roll: 0 },
+  scale: 1.56,
+  rotationDeg: { yaw: 36.3, pitch: -2.9, roll: -6.5 },
+  deckAligned: true,
   placements: {
-   desktop: { ship: { x: .531, y: .73, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .53, y: .79, zoom: 1 }, buttons: {} }
+   desktop: { ship: { x: .5, y: .8052, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .5, y: .79, zoom: 1 }, buttons: {} }
   }
  },
  "lazaret-lazaret-annex": {
-  scale: 1.14,
-  rotationDeg: { yaw: -14.0, pitch: 0, roll: 0 },
+  scale: 1.56,
+  rotationDeg: { yaw: 8.1, pitch: -1.8, roll: -1.6 },
+  deckAligned: true,
   placements: {
-   desktop: { ship: { x: .551, y: .66, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .55, y: .749, zoom: 1 }, buttons: {} }
+   desktop: { ship: { x: .4972, y: .8226, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .4975, y: .79, zoom: 1 }, buttons: {} }
   }
  },
  "reserve-collar": {
-  scale: 1.08,
-  rotationDeg: { yaw: 3.0, pitch: 0, roll: 0 },
+  scale: 1.428,
+  rotationDeg: { yaw: 25.7, pitch: 8.2, roll: 11.1 },
+  deckAligned: true,
   placements: {
-   desktop: { ship: { x: .459, y: .8, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .46, y: .79, zoom: 1 }, buttons: {} }
-  }
- },
- "triskel-triskel-annex": {
-  scale: 1.18,
-  rotationDeg: { yaw: -5.0, pitch: 0, roll: 0 },
-  placements: {
-   desktop: { ship: { x: .521, y: .72, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .52, y: .79, zoom: 1 }, buttons: {} }
-  }
- },
- "ember-drift-ember-quarry": {
-  scale: 1.06,
-  rotationDeg: { yaw: -16.0, pitch: 0, roll: 0 },
-  placements: {
-   desktop: { ship: { x: .428, y: .67, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .43, y: .765, zoom: 1 }, buttons: {} }
-  }
- },
- "ringflame-coldtrap-gasworks": {
-  scale: 1.12,
-  rotationDeg: { yaw: 5.0, pitch: 0, roll: 0 },
-  placements: {
-   desktop: { ship: { x: .49, y: .77, zoom: 1 }, buttons: {} },
+   desktop: { ship: { x: .4889, y: .8008, zoom: 1 }, buttons: {} },
    phone: { ship: { x: .49, y: .79, zoom: 1 }, buttons: {} }
   }
  },
- "ringflame-ringflame-works": {
-  scale: 1.16,
-  rotationDeg: { yaw: 16.0, pitch: 0, roll: 0 },
+ "triskel-triskel-annex": {
+  scale: 1.56,
+  rotationDeg: { yaw: 16.0, pitch: -2.9, roll: -0.3 },
+  deckAligned: true,
   placements: {
-   desktop: { ship: { x: .51, y: .72, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .51, y: .79, zoom: 1 }, buttons: {} }
+   desktop: { ship: { x: .5494, y: .6808, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .5445, y: .7416, zoom: 1 }, buttons: {} }
+  }
+ },
+ "ember-drift-ember-quarry": {
+  scale: 1.56,
+  rotationDeg: { yaw: 8.1, pitch: -2.1, roll: -1.9 },
+  deckAligned: true,
+  placements: {
+   desktop: { ship: { x: .4946, y: .8077, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .4951, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
+ "ringflame-coldtrap-gasworks": {
+  scale: 1.56,
+  rotationDeg: { yaw: 24.3, pitch: 5.0, roll: -21.8 },
+  deckAligned: true,
+  placements: {
+   desktop: { ship: { x: .422, y: .7385, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .4298, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
+ "ringflame-ringflame-works": {
+  scale: 1.56,
+  rotationDeg: { yaw: 36.0, pitch: -0.0, roll: 0.3 },
+  deckAligned: true,
+  placements: {
+   desktop: { ship: { x: .5087, y: .7956, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .5078, y: .79, zoom: 1 }, buttons: {} }
   }
  },
  "sable-cut-sable-stockade": {
-  scale: 1.16,
-  rotationDeg: { yaw: 7.0, pitch: 0, roll: 0 },
+  scale: 1.053,
+  rotationDeg: { yaw: 23.7, pitch: 24.1, roll: -16.5 },
+  deckAligned: true,
   placements: {
-   desktop: { ship: { x: .469, y: .76, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .47, y: .79, zoom: 1 }, buttons: {} }
+   desktop: { ship: { x: .2404, y: .751, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .2662, y: .79, zoom: 1 }, buttons: {} }
   }
  },
  "farwatch-farwatch-observatory": {
-  scale: 1.08,
-  rotationDeg: { yaw: -14.0, pitch: 0, roll: 0 },
+  scale: 1.56,
+  rotationDeg: { yaw: 8.0, pitch: 1.7, roll: 1.5 },
+  deckAligned: true,
   placements: {
-   desktop: { ship: { x: .551, y: .67, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .55, y: .765, zoom: 1 }, buttons: {} }
+   desktop: { ship: { x: .5, y: .7877, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .5, y: .79, zoom: 1 }, buttons: {} }
   }
  },
  "hushstep-torchwell": {
-  scale: 1.15,
-  rotationDeg: { yaw: 11.0, pitch: 0, roll: 0 },
+  scale: 1.56,
+  rotationDeg: { yaw: 32.0, pitch: -0.3, roll: -0.9 },
+  deckAligned: true,
   placements: {
-   desktop: { ship: { x: .541, y: .73, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .54, y: .79, zoom: 1 }, buttons: {} }
+   desktop: { ship: { x: .4916, y: .7904, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .4924, y: .79, zoom: 1 }, buttons: {} }
   }
  },
  "morrow-morrow-gardens": {
-  scale: 1.08,
-  rotationDeg: { yaw: -21.0, pitch: 0, roll: 0 },
+  scale: 1.56,
+  rotationDeg: { yaw: 8.0, pitch: 1.5, roll: 1.2 },
+  deckAligned: true,
   placements: {
-   desktop: { ship: { x: .479, y: .66, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .48, y: .749, zoom: 1 }, buttons: {} }
+   desktop: { ship: { x: .4971, y: .7638, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .4974, y: .79, zoom: 1 }, buttons: {} }
   }
  },
  "morrow-saffron-orchard": {
-  scale: 1.15,
-  rotationDeg: { yaw: 21.0, pitch: 0, roll: 0 },
+  scale: 1.56,
+  rotationDeg: { yaw: 36.0, pitch: 0.9, roll: 1.9 },
+  deckAligned: true,
   placements: {
-   desktop: { ship: { x: .51, y: .64, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .51, y: .718, zoom: 1 }, buttons: {} }
+   desktop: { ship: { x: .5, y: .8093, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .5, y: .79, zoom: 1 }, buttons: {} }
   }
  },
  "parallax-parallax-observatory": {
-  scale: 1.15,
-  rotationDeg: { yaw: 0.0, pitch: 0, roll: 0 },
+  scale: .94,
+  rotationDeg: { yaw: 22.7, pitch: 8.6, roll: 10.5 },
+  deckAligned: true,
   placements: {
-   desktop: { ship: { x: .5, y: .78, zoom: 1 }, buttons: {} },
+   desktop: { ship: { x: .5, y: .8069, zoom: 1 }, buttons: {} },
    phone: { ship: { x: .5, y: .79, zoom: 1 }, buttons: {} }
   }
  },
  "unmoored-assembly": {
-  scale: 1.2,
-  rotationDeg: { yaw: -2.0, pitch: 0, roll: 0 },
+  scale: 1.56,
+  rotationDeg: { yaw: 19.3, pitch: -3.8, roll: -4.6 },
+  deckAligned: true,
   placements: {
-   desktop: { ship: { x: .459, y: .72, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .46, y: .79, zoom: 1 }, buttons: {} }
+   desktop: { ship: { x: .4944, y: .6486, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .495, y: .6952, zoom: 1 }, buttons: {} }
   }
  },
  "ironlock-ironlock-stockade": {
-  scale: 1.04,
-  rotationDeg: { yaw: 0.0, pitch: 0, roll: 0 },
+  scale: 1.56,
+  rotationDeg: { yaw: 21.1, pitch: -2.3, roll: -2.5 },
+  deckAligned: true,
   placements: {
-   desktop: { ship: { x: .5, y: .75, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .5, y: .79, zoom: 1 }, buttons: {} }
+   desktop: { ship: { x: .5056, y: .7195, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .505, y: .79, zoom: 1 }, buttons: {} }
   }
  },
  "saltvault-saltvault-stockade": {
-  scale: 1.14,
-  rotationDeg: { yaw: 16.0, pitch: 0, roll: 0 },
+  scale: 1.56,
+  rotationDeg: { yaw: 36.0, pitch: 0.9, roll: 1.6 },
+  deckAligned: true,
   placements: {
-   desktop: { ship: { x: .438, y: .73, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .44, y: .79, zoom: 1 }, buttons: {} }
-  }
- },
- "truce-mooring": {
-  scale: 1.16,
-  rotationDeg: { yaw: -18.0, pitch: 0, roll: 0 },
-  placements: {
-   desktop: { ship: { x: .582, y: .72, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .58, y: .79, zoom: 1 }, buttons: {} }
-  }
- },
- "last-light-observatory": {
-  scale: 1.02,
-  rotationDeg: { yaw: -8.0, pitch: 0, roll: 0 },
-  placements: {
-   desktop: { ship: { x: .479, y: .78, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .48, y: .79, zoom: 1 }, buttons: {} }
-  }
- },
- "millpond-storage": {
-  scale: 1.16,
-  rotationDeg: { yaw: 5.0, pitch: 0, roll: 0 },
-  placements: {
-   desktop: { ship: { x: .479, y: .76, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .48, y: .79, zoom: 1 }, buttons: {} }
-  }
- },
- "verdant-verdant-reserve": {
-  scale: 1.14,
-  rotationDeg: { yaw: -17.0, pitch: 0, roll: 0 },
-  placements: {
-   desktop: { ship: { x: .521, y: .72, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .52, y: .79, zoom: 1 }, buttons: {} }
-  }
- },
- "claim-step": {
-  scale: 1.01,
-  rotationDeg: { yaw: 18.0, pitch: 0, roll: 0 },
-  placements: {
-   desktop: { ship: { x: .449, y: .65, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .45, y: .734, zoom: 1 }, buttons: {} }
-  }
- },
- "slatefall-slatefall-quarry": {
-  scale: 1.01,
-  rotationDeg: { yaw: -25.0, pitch: 0, roll: 0 },
-  placements: {
-   desktop: { ship: { x: .428, y: .75, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .43, y: .79, zoom: 1 }, buttons: {} }
-  }
- },
- "oath-quay": {
-  scale: 1.18,
-  rotationDeg: { yaw: -9, pitch: 0, roll: 0 },
-  placements: {
-   desktop: { ship: { x: .5, y: .817, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .5, y: .817, zoom: 1 }, buttons: {} }
-  }
- },
- "stringer-freight-pier": {
-  scale: 1.18,
-  rotationDeg: { yaw: 9, pitch: 0, roll: 0 },
-  placements: {
-   desktop: { ship: { x: .5, y: .825, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .5, y: .825, zoom: 1 }, buttons: {} }
-  }
- },
- "handshake-pier": {
-  scale: 1.18,
-  rotationDeg: { yaw: 10, pitch: 0, roll: 0 },
-  placements: {
-   desktop: { ship: { x: .5, y: .813, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .5, y: .813, zoom: 1 }, buttons: {} }
-  }
- },
- "tripoint-tripoint-relay": {
-  scale: 1.18,
-  rotationDeg: { yaw: -9, pitch: 0, roll: 0 },
-  placements: {
-   desktop: { ship: { x: .5, y: .836, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .5, y: .836, zoom: 1 }, buttons: {} }
-  }
- },
- "baseline-depot": {
-  scale: 1.18,
-  rotationDeg: { yaw: 9, pitch: 0, roll: 0 },
-  placements: {
-   desktop: { ship: { x: .5, y: .817, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .5, y: .817, zoom: 1 }, buttons: {} }
-  }
- },
- "boreal-boreal": {
-  scale: 1.18,
-  rotationDeg: { yaw: 9, pitch: 0, roll: 0 },
-  placements: {
-   desktop: { ship: { x: .5, y: .817, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .5, y: .817, zoom: 1 }, buttons: {} }
-  }
- },
- "dovetail-cooperative-plant": {
-  scale: 1.18,
-  rotationDeg: { yaw: -9, pitch: 0, roll: 0 },
-  placements: {
-   desktop: { ship: { x: .5, y: .82, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .5, y: .82, zoom: 1 }, buttons: {} }
-  }
- },
- "rivet-yard": {
-  scale: 1.18,
-  rotationDeg: { yaw: 10, pitch: 0, roll: 0 },
-  placements: {
-   desktop: { ship: { x: .5, y: .813, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .5, y: .813, zoom: 1 }, buttons: {} }
-  }
- },
- "sawline-depot": {
-  scale: 1.18,
-  rotationDeg: { yaw: -9, pitch: 0, roll: 0 },
-  placements: {
-   desktop: { ship: { x: .5, y: .823, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .5, y: .823, zoom: 1 }, buttons: {} }
-  }
- },
- "shorecall-clinic": {
-  scale: 1.18,
-  rotationDeg: { yaw: 9, pitch: 0, roll: 0 },
-  placements: {
-   desktop: { ship: { x: .5, y: .8, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .5, y: .8, zoom: 1 }, buttons: {} }
-  }
- },
- "towline-exchange": {
-  scale: 1.18,
-  rotationDeg: { yaw: -9, pitch: 0, roll: 0 },
-  placements: {
-   desktop: { ship: { x: .5, y: .813, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .5, y: .813, zoom: 1 }, buttons: {} }
-  }
- },
- "vireo-vireo-quarantine-annex": {
-  scale: 1.18,
-  rotationDeg: { yaw: 10, pitch: 0, roll: 0 },
-  placements: {
-   desktop: { ship: { x: .5, y: .818, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .5, y: .818, zoom: 1 }, buttons: {} }
-  }
- },
- "netloft-workshop": {
-  scale: 1.2,
-  rotationDeg: { yaw: -9, pitch: 0, roll: 0 },
-  placements: {
-   desktop: { ship: { x: .5, y: .806, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .5, y: .805, zoom: 1 }, buttons: {} }
-  }
- },
- "siltbank-colony": {
-  scale: 1.2,
-  rotationDeg: { yaw: -9, pitch: 0, roll: 0 },
-  placements: {
-   desktop: { ship: { x: .5, y: .794, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .5, y: .805, zoom: 1 }, buttons: {} }
-  }
- },
- "tideglass-cooperative": {
-  scale: 1.2,
-  rotationDeg: { yaw: 9, pitch: 0, roll: 0 },
-  placements: {
-   desktop: { ship: { x: .495, y: .799, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .495, y: .805, zoom: 1 }, buttons: {} }
-  }
- },
- "weir-exchange": {
-  scale: 1.2,
-  rotationDeg: { yaw: 9, pitch: 0, roll: 0 },
-  placements: {
-   desktop: { ship: { x: .494, y: .807, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .494, y: .805, zoom: 1 }, buttons: {} }
-  }
- },
- "bonded-pier": {
-  scale: 1.2,
-  rotationDeg: { yaw: -9, pitch: 0, roll: 0 },
-  placements: {
-   desktop: { ship: { x: .494, y: .806, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .494, y: .805, zoom: 1 }, buttons: {} }
-  }
- },
- "kestrel-shelter": {
-  scale: 1.2,
-  rotationDeg: { yaw: 9, pitch: 0, roll: 0 },
-  placements: {
-   desktop: { ship: { x: .495, y: .823, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .495, y: .805, zoom: 1 }, buttons: {} }
-  }
- },
- "march-cipher-relay": {
-  scale: 1.2,
-  rotationDeg: { yaw: -9, pitch: 0, roll: 0 },
-  placements: {
-   desktop: { ship: { x: .49, y: .814, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .49, y: .805, zoom: 1 }, buttons: {} }
-  }
- },
- "spindle-spindle-exchange": {
-  scale: 1.2,
-  rotationDeg: { yaw: 10, pitch: 0, roll: 0 },
-  placements: {
-   desktop: { ship: { x: .499, y: .813, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .499, y: .805, zoom: 1 }, buttons: {} }
-  }
- },
- "march-needlepoint-relay": {
-  scale: 1.2,
-  rotationDeg: { yaw: -9, pitch: 0, roll: 0 },
-  placements: {
-   desktop: { ship: { x: .497, y: .816, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .497, y: .805, zoom: 1 }, buttons: {} }
-  }
- },
- "keelworks-keelworks-yard": {
-  scale: 1.2,
-  rotationDeg: { yaw: 10, pitch: 0, roll: 0 },
-  placements: {
-   desktop: { ship: { x: .502, y: .806, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .502, y: .805, zoom: 1 }, buttons: {} }
-  }
- },
- "march-resolute-garrison": {
-  scale: 1.22,
-  rotationDeg: { yaw: -8, pitch: 0, roll: 0 },
-  placements: {
-   desktop: { ship: { x: .5, y: .822, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .5, y: .813, zoom: 1 }, buttons: {} }
-  }
- },
- "argent-argent": {
-  scale: 1.22,
-  rotationDeg: { yaw: 11, pitch: 0, roll: 0 },
-  placements: {
-   desktop: { ship: { x: .49, y: .82, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .49, y: .815, zoom: 1 }, buttons: {} }
-  }
- },
- "foundry-exchange": {
-  scale: 1.17,
-  rotationDeg: { yaw: -10, pitch: 0, roll: 0 },
-  placements: {
-   desktop: { ship: { x: .495, y: .803, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .495, y: .801, zoom: 1 }, buttons: {} }
-  }
- },
- "bulwark-bulwark-garrison": {
-  scale: 1.22,
-  rotationDeg: { yaw: -9, pitch: 0, roll: 0 },
-  placements: {
-   desktop: { ship: { x: .49, y: .81, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .49, y: .804, zoom: 1 }, buttons: {} }
-  }
- },
- "bulwark-sentinel-anchorage": {
-  scale: 1.22,
-  rotationDeg: { yaw: 10, pitch: 0, roll: 0 },
-  placements: {
-   desktop: { ship: { x: .497, y: .813, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .497, y: .81, zoom: 1 }, buttons: {} }
-  }
- },
- "drifthead-terminal": {
-  scale: 1.21,
-  rotationDeg: { yaw: -10, pitch: 0, roll: 0 },
-  placements: {
-   desktop: { ship: { x: .5, y: .833, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .5, y: .821, zoom: 1 }, buttons: {} }
-  }
- },
- "highglass-gallery": {
-  scale: 1.22,
-  rotationDeg: { yaw: 10, pitch: 0, roll: 0 },
-  placements: {
-   desktop: { ship: { x: .495, y: .814, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .495, y: .813, zoom: 1 }, buttons: {} }
-  }
- },
- "march-horizon-terraces": {
-  scale: 1.22,
-  rotationDeg: { yaw: -10, pitch: 0, roll: 0 },
-  placements: {
-   desktop: { ship: { x: .5, y: .824, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .5, y: .814, zoom: 1 }, buttons: {} }
-  }
- },
- "aperture-exchange": {
-  scale: 1.24,
-  rotationDeg: { yaw: -8, pitch: 0, roll: 0 },
-  placements: {
-   desktop: { ship: { x: .5, y: .78, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .5, y: .79, zoom: 1 }, buttons: {} }
-  }
- },
- "march-crosswind-exchange": {
-  scale: 1.22,
-  rotationDeg: { yaw: 11, pitch: 0, roll: 0 },
-  placements: {
-   desktop: { ship: { x: .5, y: .829, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .5, y: .83, zoom: 1 }, buttons: {} }
-  }
- },
- "march-lantern-promenade": {
-  scale: 1.21,
-  rotationDeg: { yaw: -12, pitch: 0, roll: 0 },
-  placements: {
-   desktop: { ship: { x: .5, y: .819, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .5, y: .82, zoom: 1 }, buttons: {} }
-  }
- },
- "turntable-mooring": {
-  scale: 1.22,
-  rotationDeg: { yaw: 9, pitch: 0, roll: 0 },
-  placements: {
-   desktop: { ship: { x: .49, y: .779, zoom: 1 }, buttons: {} },
+   desktop: { ship: { x: .4889, y: .8109, zoom: 1 }, buttons: {} },
    phone: { ship: { x: .49, y: .79, zoom: 1 }, buttons: {} }
   }
  },
- "march-breakwater-bastion": {
-  scale: 1.22,
-  rotationDeg: { yaw: -9, pitch: 0, roll: 0 },
+ "truce-mooring": {
+  scale: 1.56,
+  rotationDeg: { yaw: 8.0, pitch: -0.0, roll: 0.0 },
+  deckAligned: true,
   placements: {
-   desktop: { ship: { x: .5, y: .827, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .5, y: .83, zoom: 1 }, buttons: {} }
+   desktop: { ship: { x: .503, y: .8068, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .5027, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
+ "last-light-observatory": {
+  scale: 1.556,
+  rotationDeg: { yaw: 15.2, pitch: 10.7, roll: 10.7 },
+  deckAligned: true,
+  placements: {
+   desktop: { ship: { x: .5056, y: .7667, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .505, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
+ "millpond-storage": {
+  scale: 1.56,
+  rotationDeg: { yaw: 26.2, pitch: 2.8, roll: 4.0 },
+  deckAligned: true,
+  placements: {
+   desktop: { ship: { x: .5029, y: .8161, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .5026, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
+ "verdant-verdant-reserve": {
+  scale: 1.56,
+  rotationDeg: { yaw: 8.2, pitch: 3.7, roll: 3.3 },
+  deckAligned: true,
+  placements: {
+   desktop: { ship: { x: .5059, y: .8208, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .5053, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
+ "claim-step": {
+  scale: 1.56,
+  rotationDeg: { yaw: 36.0, pitch: -0.9, roll: -1.9 },
+  deckAligned: true,
+  placements: {
+   desktop: { ship: { x: .5, y: .8095, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .5, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
+ "slatefall-slatefall-quarry": {
+  scale: 1.56,
+  rotationDeg: { yaw: 8.1, pitch: 1.8, roll: 1.6 },
+  deckAligned: true,
+  placements: {
+   desktop: { ship: { x: .5, y: .8093, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .5, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
+ "oath-quay": {
+  scale: 1.56,
+  rotationDeg: { yaw: 12.1, pitch: -2.1, roll: -1.9 },
+  deckAligned: true,
+  placements: {
+   desktop: { ship: { x: .503, y: .8037, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .5027, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
+ "stringer-freight-pier": {
+  scale: 1.22,
+  rotationDeg: { yaw: 30.3, pitch: 3.3, roll: 5.4 },
+  deckAligned: true,
+  placements: {
+   desktop: { ship: { x: .4989, y: .8131, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .499, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
+ "handshake-pier": {
+  scale: 1.56,
+  rotationDeg: { yaw: 31.0, pitch: -0.7, roll: -1.3 },
+  deckAligned: true,
+  placements: {
+   desktop: { ship: { x: .4967, y: .8087, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .497, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
+ "tripoint-tripoint-relay": {
+  scale: 1.56,
+  rotationDeg: { yaw: 12.0, pitch: 1.2, roll: 1.1 },
+  deckAligned: true,
+  placements: {
+   desktop: { ship: { x: .4994, y: .8347, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .4995, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
+ "baseline-depot": {
+  scale: 1.259,
+  rotationDeg: { yaw: 30.0, pitch: 0.7, roll: 1.1 },
+  deckAligned: true,
+  placements: {
+   desktop: { ship: { x: .4983, y: .7995, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .4985, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
+ "boreal-boreal": {
+  scale: 1.56,
+  rotationDeg: { yaw: 30.0, pitch: -1.0, roll: -1.6 },
+  deckAligned: true,
+  placements: {
+   desktop: { ship: { x: .5, y: .8038, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .5, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
+ "dovetail-cooperative-plant": {
+  scale: 1.56,
+  rotationDeg: { yaw: 12.0, pitch: -1.2, roll: -1.3 },
+  deckAligned: true,
+  placements: {
+   desktop: { ship: { x: .4934, y: .807, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .4941, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
+ "rivet-yard": {
+  scale: 1.56,
+  rotationDeg: { yaw: 31.0, pitch: -1.1, roll: -1.9 },
+  deckAligned: true,
+  placements: {
+   desktop: { ship: { x: .4978, y: .8008, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .498, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
+ "sawline-depot": {
+  scale: 1.56,
+  rotationDeg: { yaw: 12.2, pitch: 3.4, roll: 3.2 },
+  deckAligned: true,
+  placements: {
+   desktop: { ship: { x: .4924, y: .8018, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .4932, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
+ "shorecall-clinic": {
+  scale: 1.56,
+  rotationDeg: { yaw: 30.1, pitch: -1.8, roll: -2.8 },
+  deckAligned: true,
+  placements: {
+   desktop: { ship: { x: .5034, y: .7764, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .5031, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
+ "towline-exchange": {
+  scale: 1.56,
+  rotationDeg: { yaw: 12.1, pitch: -2.4, roll: -2.3 },
+  deckAligned: true,
+  placements: {
+   desktop: { ship: { x: .5002, y: .8004, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .5002, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
+ "vireo-vireo-quarantine-annex": {
+  scale: 1.56,
+  rotationDeg: { yaw: 31.0, pitch: 0.9, roll: 1.6 },
+  deckAligned: true,
+  placements: {
+   desktop: { ship: { x: .5024, y: .8026, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .5022, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
+ "netloft-workshop": {
+  scale: 1.56,
+  rotationDeg: { yaw: 12.0, pitch: 0.3, roll: 0.3 },
+  deckAligned: true,
+  placements: {
+   desktop: { ship: { x: .4998, y: .7646, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .4998, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
+ "siltbank-colony": {
+  scale: 1.56,
+  rotationDeg: { yaw: 12.2, pitch: 2.9, roll: 2.8 },
+  deckAligned: true,
+  placements: {
+   desktop: { ship: { x: .5006, y: .7521, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .5005, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
+ "tideglass-cooperative": {
+  scale: 1.56,
+  rotationDeg: { yaw: 30.1, pitch: -1.6, roll: -2.7 },
+  deckAligned: true,
+  placements: {
+   desktop: { ship: { x: .4988, y: .7657, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .4989, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
+ "weir-exchange": {
+  scale: 1.56,
+  rotationDeg: { yaw: 30.1, pitch: 2.1, roll: 3.2 },
+  deckAligned: true,
+  placements: {
+   desktop: { ship: { x: .4887, y: .7708, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .4898, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
+ "bonded-pier": {
+  scale: 1.56,
+  rotationDeg: { yaw: 12.0, pitch: 0.4, roll: 0.4 },
+  deckAligned: true,
+  placements: {
+   desktop: { ship: { x: .5022, y: .7623, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .502, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
+ "kestrel-shelter": {
+  scale: 1.56,
+  rotationDeg: { yaw: 30.1, pitch: 2.1, roll: 3.4 },
+  deckAligned: true,
+  placements: {
+   desktop: { ship: { x: .4967, y: .795, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .497, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
+ "march-cipher-relay": {
+  scale: 1.56,
+  rotationDeg: { yaw: 12.1, pitch: 2.2, roll: 2.0 },
+  deckAligned: true,
+  placements: {
+   desktop: { ship: { x: .4932, y: .7953, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .4939, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
+ "spindle-spindle-exchange": {
+  scale: 1.56,
+  rotationDeg: { yaw: 31.1, pitch: 2.1, roll: 3.5 },
+  deckAligned: true,
+  placements: {
+   desktop: { ship: { x: .4969, y: .7646, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .4972, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
+ "march-needlepoint-relay": {
+  scale: 1.56,
+  rotationDeg: { yaw: 12.1, pitch: 2.7, roll: 2.5 },
+  deckAligned: true,
+  placements: {
+   desktop: { ship: { x: .498, y: .7936, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .4982, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
+ "keelworks-keelworks-yard": {
+  scale: 1.56,
+  rotationDeg: { yaw: 31.2, pitch: 2.3, roll: 4.1 },
+  deckAligned: true,
+  placements: {
+   desktop: { ship: { x: .5037, y: .7708, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .5033, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
+ "march-resolute-garrison": {
+  scale: 1.56,
+  rotationDeg: { yaw: 13.2, pitch: 2.9, roll: 2.8 },
+  deckAligned: true,
+  placements: {
+   desktop: { ship: { x: .4968, y: .7957, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .4971, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
+ "argent-argent": {
+  scale: 1.56,
+  rotationDeg: { yaw: 32.1, pitch: 1.4, roll: 2.2 },
+  deckAligned: true,
+  placements: {
+   desktop: { ship: { x: .4869, y: .8036, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .4882, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
+ "foundry-exchange": {
+  scale: 1.56,
+  rotationDeg: { yaw: 11.0, pitch: 1.6, roll: 1.4 },
+  deckAligned: true,
+  placements: {
+   desktop: { ship: { x: .4928, y: .7788, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .4935, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
+ "bulwark-bulwark-garrison": {
+  scale: 1.56,
+  rotationDeg: { yaw: 12.0, pitch: -1.3, roll: -1.2 },
+  deckAligned: true,
+  placements: {
+   desktop: { ship: { x: .4983, y: .78, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .4985, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
+ "bulwark-sentinel-anchorage": {
+  scale: 1.56,
+  rotationDeg: { yaw: 31.0, pitch: 0.9, roll: 1.2 },
+  deckAligned: true,
+  placements: {
+   desktop: { ship: { x: .4882, y: .79, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .4894, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
+ "drifthead-terminal": {
+  scale: 1.56,
+  rotationDeg: { yaw: 11.1, pitch: 2.7, roll: 2.5 },
+  deckAligned: true,
+  placements: {
+   desktop: { ship: { x: .4989, y: .8175, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .499, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
+ "highglass-gallery": {
+  scale: 1.56,
+  rotationDeg: { yaw: 31.0, pitch: 0.9, roll: 1.3 },
+  deckAligned: true,
+  placements: {
+   desktop: { ship: { x: .4932, y: .7922, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .4939, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
+ "march-horizon-terraces": {
+  scale: 1.56,
+  rotationDeg: { yaw: 11.3, pitch: -4.1, roll: -3.9 },
+  deckAligned: true,
+  placements: {
+   desktop: { ship: { x: .5, y: .8066, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .5, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
+ "aperture-exchange": {
+  scale: 1.56,
+  rotationDeg: { yaw: 13.0, pitch: 0.7, roll: 0.6 },
+  deckAligned: true,
+  placements: {
+   desktop: { ship: { x: .4972, y: .7512, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .4975, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
+ "march-crosswind-exchange": {
+  scale: 1.56,
+  rotationDeg: { yaw: 32.1, pitch: -1.4, roll: -2.7 },
+  deckAligned: true,
+  placements: {
+   desktop: { ship: { x: .498, y: .824, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .4982, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
+ "march-lantern-promenade": {
+  scale: 1.56,
+  rotationDeg: { yaw: 9.1, pitch: 2.0, roll: 1.8 },
+  deckAligned: true,
+  placements: {
+   desktop: { ship: { x: .4964, y: .7999, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .4968, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
+ "turntable-mooring": {
+  scale: 1.56,
+  rotationDeg: { yaw: 30.1, pitch: -2.0, roll: -3.7 },
+  deckAligned: true,
+  placements: {
+   desktop: { ship: { x: .4914, y: .7639, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .4923, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
+ "march-breakwater-bastion": {
+  scale: 1.56,
+  rotationDeg: { yaw: 12.2, pitch: -2.9, roll: -2.9 },
+  deckAligned: true,
+  placements: {
+   desktop: { ship: { x: .4967, y: .8036, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .497, y: .79, zoom: 1 }, buttons: {} }
   }
  },
  "helix": {

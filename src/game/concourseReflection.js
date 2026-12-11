@@ -28,7 +28,7 @@ uniform sampler2D tReflection;uniform float uOpacity;uniform vec2 uOrigin;varyin
  // still follows the moving hull every 200 ms.
  frameCamera(camera){
   this.camera.copy(camera,false);this.camera.matrixWorldAutoUpdate=true;
-  this.camera.position.y=-camera.position.y;this.camera.up.set(0,-1,0);this.camera.lookAt(0,0,0);this.camera.updateMatrixWorld();
+  this.camera.position.y=-camera.position.y;this.camera.up.y=-camera.up.y;this.camera.lookAt(0,0,0);this.camera.updateMatrixWorld();
   this.camera.matrixWorldAutoUpdate=false;
   this.matrix.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(this.camera.projectionMatrix).multiply(this.camera.matrixWorldInverse);
  }

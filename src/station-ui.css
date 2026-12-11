@@ -828,6 +828,12 @@
 @media (max-height: 520px) and (orientation: landscape) and (max-width: 700px) {
   #dock-screen .mission-row .mission-risk { display: none; }
 }
+@media (max-height: 520px) and (orientation: landscape) and (min-width: 760px) {
+  /* Keep a view into the room between the two readable console panes. */
+  #dock-screen :is(.sx-trade, .sx-missions) { column-gap: clamp(44px, 12vw, 126px); }
+  #dock-screen:has(.sx-trade, .sx-missions) .dock-backdrop::after { opacity: .46; }
+  #dock-screen:has(.sx-trade, .sx-missions) .dock-backdrop > img { translate: var(--dock-panel-art-shift, 0%) 0; }
+}
 @media (max-width: 1280px) and (min-height: 521px) {
   #dock-screen .sx-missions { grid-template-columns: minmax(320px, 400px) minmax(0, 1fr); }
 }

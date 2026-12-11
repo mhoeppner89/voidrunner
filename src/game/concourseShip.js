@@ -248,7 +248,7 @@ export class ConcourseShip {
  setLocation(id){
   if(this.location===id)return;this.location=id;this.backdropKey=undefined;this.finish.uniforms.uHasBackdrop.value=0;this.outputHost?.classList.remove('has-concourse-composite');this.profile=concourseLighting(id);this.deck.setLocation(dockArtId(id));const l=this.profile;
   this.hemi.color.setHex(l.sky);this.hemi.groundColor.setHex(l.ground);this.hemi.intensity=l.fill*1.2;this.sun.color.setHex(l.key);this.sun.position.fromArray(l.position);this.sun.intensity=l.keyIntensity;this.rim.color.setHex(l.rim);this.rim.position.fromArray(l.rimPosition);this.rim.intensity=l.rimIntensity;this.ground.material.opacity=l.shadow;this.finish.uniforms.uExposure.value=l.exposure;
-  this.scene.environmentIntensity=l.environment*2.5;this.camera.position.set(7,l.elevation,-9);this.camera.lookAt(0,0,0);this.reflection.configure(l.reflection);this.setLayout(l);if(this.model&&!this.transit)this.resetPose();
+  this.scene.environmentIntensity=l.environment*2.5;this.reflection.configure(l.reflection);this.setLayout(l);if(this.model&&!this.transit)this.resetPose();
   // Small reflected sky/deck gradient gives metallic hulls their local colour.
   this.environmentCanvas??=document.createElement('canvas');const c=this.environmentCanvas;c.width=64;c.height=32;const ctx=c.getContext('2d'),g=ctx.createLinearGradient(0,0,0,32);
   g.addColorStop(0,new THREE.Color(l.sky).getStyle());g.addColorStop(.45,new THREE.Color(l.key).multiplyScalar(.65).getStyle());g.addColorStop(1,new THREE.Color(l.ground).getStyle());ctx.fillStyle=g;ctx.fillRect(0,0,64,32);
@@ -342,7 +342,8 @@ export class ConcourseShip {
    const dy=Math.max(.3,this.motionForward.dot(this.motionUp)*sign+.25);
    this.motionDirection.copy(this.motionRight).multiplyScalar(dx).addScaledVector(this.motionUp,dy).normalize();
    this.motionEuler.set(r.x+p.pitch,r.y+p.yaw,r.z+p.roll);this.motionQuaternion.setFromEuler(this.motionEuler);
-   this.motionMatrix.compose(this.motionOffset.set(0,.14+this.deckLift+(phase==='takeoff'?1.2:0),0),this.motionQuaternion,this.motionUnit);
+   const height=this.dockHeight(.14)+(phase==='takeoff'?1.2:0);
+   this.motionMatrix.compose(this.motionOffset.set(0,height+this.deckLift,0),this.motionQuaternion,this.motionUnit);
    this.motionBounds.copy(this.framingBounds).applyMatrix4(this.motionMatrix);
    let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
    for(let i=0;i<8;i++){const b=this.motionBounds;this.point.set(i&1?b.max.x:b.min.x,i&2?b.max.y:b.min.y,i&4?b.max.z:b.min.z).project(camera);x0=Math.min(x0,this.point.x);x1=Math.max(x1,this.point.x);y0=Math.min(y0,this.point.y);y1=Math.max(y1,this.point.y);}
@@ -358,6 +359,26 @@ export class ConcourseShip {
  setBackdropFraming(x,y,w,h){this.finish.uniforms.uBackdropUV.value.set(x,y,w,h);}
  setLayout(layout){
   const r=layout.rotationDeg;this.dockRotation??=new THREE.Euler();this.dockRotation.set(r.pitch*Math.PI/180,r.yaw*Math.PI/180,r.roll*Math.PI/180);
+  this.parkOnDeck=layout.deckAligned;
+  if(this.camera){
+   this.camera.position.set(7,layout.elevation??5,-9);this.camera.up.set(0,1,0);
+   if(layout.deckAligned){
+    // Apply the painted deck's tilt to the view. In scene coordinates the
+    // hull, shadow receiver and reflection still share a level floor.
+    this.deckView??=new THREE.Quaternion();
+    this.deckYaw??=new THREE.Quaternion();
+    this.deckHeading??=new THREE.Euler();
+    this.deckHeading.set(0,this.dockRotation.y,0);
+    this.deckView.setFromEuler(this.dockRotation).invert();
+    this.deckYaw.setFromEuler(this.deckHeading);
+    this.deckView.premultiply(this.deckYaw);
+    this.camera.position.applyQuaternion(this.deckView);
+    this.camera.up.applyQuaternion(this.deckView);
+    this.dockRotation.copy(this.deckHeading);
+   }
+   this.camera.lookAt(0,0,0);
+   this.camera.updateMatrixWorld();
+  }
   this.dockSin=Math.sin(this.dockRotation.y);this.dockCos=Math.cos(this.dockRotation.y);this.deckLift=0;
   if(this.modelBounds){
    this.layoutMatrix??=new THREE.Matrix4();this.layoutMatrix.makeRotationFromEuler(this.dockRotation);
@@ -367,10 +388,12 @@ export class ConcourseShip {
   }
  }
  resetPose(){this.applyPose(concoursePose('idle',0));}
+ dockHeight(height){return this.parkOnDeck?Math.max(.02,height-.12):height;}
  applyPose(p){
+  this.deckClearance=p.y;
   if(this.transit){this.pivot.position.set(p.x,p.y,p.z);this.pivot.rotation.set(p.pitch,p.yaw,p.roll);}
-  else{const r=this.dockRotation;this.pivot.position.set(p.x*this.dockCos+p.z*this.dockSin,p.y+this.deckLift*p.scale,p.z*this.dockCos-p.x*this.dockSin);this.pivot.rotation.set(p.pitch+r.x,p.yaw+r.y,p.roll+r.z);}
-  this.pivot.scale.setScalar(p.scale);this.deckClearance=p.y;
+  else{const r=this.dockRotation;this.deckClearance=this.dockHeight(p.y);this.pivot.position.set(p.x*this.dockCos+p.z*this.dockSin,this.deckClearance+this.deckLift*p.scale,p.z*this.dockCos-p.x*this.dockSin);this.pivot.rotation.set(p.pitch+r.x,p.yaw+r.y,p.roll+r.z);}
+  this.pivot.scale.setScalar(p.scale);
   for(const glow of this.glows){glow.material.opacity=p.thrust*.75;glow.scale.setScalar(.1+p.thrust*.18);}}
  render(){
   if(this.disposed||this.contextLost||!this.model||this.dockPreparing||this.transitPreparing)return;

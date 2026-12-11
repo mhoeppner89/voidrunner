@@ -9,43 +9,43 @@
   },
   "locations": {
     "aperture-exchange": {
-      "scale": 1.24,
+      "scale": 1.56,
       "rotationDeg": {
-        "yaw": -8,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 13.0,
+        "pitch": 0.7,
+        "roll": 0.6
       }
     },
     "march-crosswind-exchange": {
-      "scale": 1.22,
+      "scale": 1.56,
       "rotationDeg": {
-        "yaw": 11,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 32.1,
+        "pitch": -1.4,
+        "roll": -2.7
       }
     },
     "march-lantern-promenade": {
-      "scale": 1.21,
+      "scale": 1.56,
       "rotationDeg": {
-        "yaw": -12,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 9.1,
+        "pitch": 2.0,
+        "roll": 1.8
       }
     },
     "turntable-mooring": {
-      "scale": 1.22,
+      "scale": 1.56,
       "rotationDeg": {
-        "yaw": 9,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 30.1,
+        "pitch": -2.0,
+        "roll": -3.7
       }
     },
     "march-breakwater-bastion": {
-      "scale": 1.22,
+      "scale": 1.56,
       "rotationDeg": {
-        "yaw": -9,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 12.2,
+        "pitch": -2.9,
+        "roll": -2.9
       }
     },
     "glass-wash-clinic": {
@@ -241,483 +241,483 @@
       }
     },
     "march-resolute-garrison": {
-      "scale": 1.22,
+      "scale": 1.56,
       "rotationDeg": {
-        "yaw": -8,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 13.2,
+        "pitch": 2.9,
+        "roll": 2.8
       }
     },
     "argent-argent": {
-      "scale": 1.22,
+      "scale": 1.56,
       "rotationDeg": {
-        "yaw": 11,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 32.1,
+        "pitch": 1.4,
+        "roll": 2.2
       }
     },
     "foundry-exchange": {
-      "scale": 1.17,
+      "scale": 1.56,
       "rotationDeg": {
-        "yaw": -10,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 11.0,
+        "pitch": 1.6,
+        "roll": 1.4
       }
     },
     "bulwark-bulwark-garrison": {
-      "scale": 1.22,
+      "scale": 1.56,
       "rotationDeg": {
-        "yaw": -9,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 12.0,
+        "pitch": -1.3,
+        "roll": -1.2
       }
     },
     "bulwark-sentinel-anchorage": {
-      "scale": 1.22,
+      "scale": 1.56,
       "rotationDeg": {
-        "yaw": 10,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 31.0,
+        "pitch": 0.9,
+        "roll": 1.2
       }
     },
     "drifthead-terminal": {
-      "scale": 1.21,
+      "scale": 1.56,
       "rotationDeg": {
-        "yaw": -10,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 11.1,
+        "pitch": 2.7,
+        "roll": 2.5
       }
     },
     "highglass-gallery": {
-      "scale": 1.22,
+      "scale": 1.56,
       "rotationDeg": {
-        "yaw": 10,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 31.0,
+        "pitch": 0.9,
+        "roll": 1.3
       }
     },
     "march-horizon-terraces": {
-      "scale": 1.22,
+      "scale": 1.56,
       "rotationDeg": {
-        "yaw": -10,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 11.3,
+        "pitch": -4.1,
+        "roll": -3.9
       }
     },
     "netloft-workshop": {
-      "scale": 1.2,
+      "scale": 1.56,
       "rotationDeg": {
-        "yaw": -9,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 12.0,
+        "pitch": 0.3,
+        "roll": 0.3
       }
     },
     "siltbank-colony": {
-      "scale": 1.2,
+      "scale": 1.56,
       "rotationDeg": {
-        "yaw": -9,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 12.2,
+        "pitch": 2.9,
+        "roll": 2.8
       }
     },
     "tideglass-cooperative": {
-      "scale": 1.2,
+      "scale": 1.56,
       "rotationDeg": {
-        "yaw": 9,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 30.1,
+        "pitch": -1.6,
+        "roll": -2.7
       }
     },
     "weir-exchange": {
-      "scale": 1.2,
+      "scale": 1.56,
       "rotationDeg": {
-        "yaw": 9,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 30.1,
+        "pitch": 2.1,
+        "roll": 3.2
       }
     },
     "bonded-pier": {
-      "scale": 1.2,
+      "scale": 1.56,
       "rotationDeg": {
-        "yaw": -9,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 12.0,
+        "pitch": 0.4,
+        "roll": 0.4
       }
     },
     "kestrel-shelter": {
-      "scale": 1.2,
+      "scale": 1.56,
       "rotationDeg": {
-        "yaw": 9,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 30.1,
+        "pitch": 2.1,
+        "roll": 3.4
       }
     },
     "march-cipher-relay": {
-      "scale": 1.2,
+      "scale": 1.56,
       "rotationDeg": {
-        "yaw": -9,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 12.1,
+        "pitch": 2.2,
+        "roll": 2.0
       }
     },
     "spindle-spindle-exchange": {
-      "scale": 1.2,
+      "scale": 1.56,
       "rotationDeg": {
-        "yaw": 10,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 31.1,
+        "pitch": 2.1,
+        "roll": 3.5
       }
     },
     "march-needlepoint-relay": {
-      "scale": 1.2,
+      "scale": 1.56,
       "rotationDeg": {
-        "yaw": -9,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 12.1,
+        "pitch": 2.7,
+        "roll": 2.5
       }
     },
     "keelworks-keelworks-yard": {
-      "scale": 1.2,
+      "scale": 1.56,
       "rotationDeg": {
-        "yaw": 10,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 31.2,
+        "pitch": 2.3,
+        "roll": 4.1
       }
     },
     "oath-quay": {
-      "scale": 1.18,
+      "scale": 1.56,
       "rotationDeg": {
-        "yaw": -9,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 12.1,
+        "pitch": -2.1,
+        "roll": -1.9
       }
     },
     "stringer-freight-pier": {
-      "scale": 1.18,
+      "scale": 1.22,
       "rotationDeg": {
-        "yaw": 9,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 30.3,
+        "pitch": 3.3,
+        "roll": 5.4
       }
     },
     "handshake-pier": {
-      "scale": 1.18,
+      "scale": 1.56,
       "rotationDeg": {
-        "yaw": 10,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 31.0,
+        "pitch": -0.7,
+        "roll": -1.3
       }
     },
     "tripoint-tripoint-relay": {
-      "scale": 1.18,
+      "scale": 1.56,
       "rotationDeg": {
-        "yaw": -9,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 12.0,
+        "pitch": 1.2,
+        "roll": 1.1
       }
     },
     "baseline-depot": {
-      "scale": 1.18,
+      "scale": 1.259,
       "rotationDeg": {
-        "yaw": 9,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 30.0,
+        "pitch": 0.7,
+        "roll": 1.1
       }
     },
     "boreal-boreal": {
-      "scale": 1.18,
+      "scale": 1.56,
       "rotationDeg": {
-        "yaw": 9,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 30.0,
+        "pitch": -1.0,
+        "roll": -1.6
       }
     },
     "dovetail-cooperative-plant": {
-      "scale": 1.18,
+      "scale": 1.56,
       "rotationDeg": {
-        "yaw": -9,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 12.0,
+        "pitch": -1.2,
+        "roll": -1.3
       }
     },
     "rivet-yard": {
-      "scale": 1.18,
+      "scale": 1.56,
       "rotationDeg": {
-        "yaw": 10,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 31.0,
+        "pitch": -1.1,
+        "roll": -1.9
       }
     },
     "sawline-depot": {
-      "scale": 1.18,
+      "scale": 1.56,
       "rotationDeg": {
-        "yaw": -9,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 12.2,
+        "pitch": 3.4,
+        "roll": 3.2
       }
     },
     "shorecall-clinic": {
-      "scale": 1.18,
+      "scale": 1.56,
       "rotationDeg": {
-        "yaw": 9,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 30.1,
+        "pitch": -1.8,
+        "roll": -2.8
       }
     },
     "towline-exchange": {
-      "scale": 1.18,
+      "scale": 1.56,
       "rotationDeg": {
-        "yaw": -9,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 12.1,
+        "pitch": -2.4,
+        "roll": -2.3
       }
     },
     "vireo-vireo-quarantine-annex": {
-      "scale": 1.18,
+      "scale": 1.56,
       "rotationDeg": {
-        "yaw": 10,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 31.0,
+        "pitch": 0.9,
+        "roll": 1.6
       }
     },
     "wardstone-wardstone-keep": {
-      "scale": 1.05,
+      "scale": 1.56,
       "rotationDeg": {
-        "yaw": -11.0,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 10.6,
+        "pitch": 5.9,
+        "roll": 5.5
       }
     },
     "whitewater-loadout": {
-      "scale": 1.04,
+      "scale": 1.412,
       "rotationDeg": {
-        "yaw": 25.0,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 36.1,
+        "pitch": 1.8,
+        "roll": 4.0
       }
     },
     "lumen-lumen-promenade": {
-      "scale": 1.21,
+      "scale": 1.56,
       "rotationDeg": {
-        "yaw": -3.0,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 18.5,
+        "pitch": 4.8,
+        "roll": 5.2
       }
     },
     "braidwater-locks": {
-      "scale": 1.04,
+      "scale": 0.94,
       "rotationDeg": {
-        "yaw": 1.0,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 24.2,
+        "pitch": 9.5,
+        "roll": 12.1
       }
     },
     "common-tank-pier": {
-      "scale": 1.09,
+      "scale": 1.56,
       "rotationDeg": {
-        "yaw": -29.0,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 8.7,
+        "pitch": -6.5,
+        "roll": -5.7
       }
     },
     "beacon-hold": {
-      "scale": 1.16,
+      "scale": 1.258,
       "rotationDeg": {
-        "yaw": -18.0,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 5.1,
+        "pitch": 9.8,
+        "roll": -7.7
       }
     },
     "clean-berth": {
-      "scale": 1.07,
+      "scale": 1.3,
       "rotationDeg": {
-        "yaw": 12.0,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 34.2,
+        "pitch": 6.0,
+        "roll": 11.7
       }
     },
     "harrow-range-office": {
-      "scale": 1.08,
+      "scale": 1.56,
       "rotationDeg": {
-        "yaw": 26.0,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 36.1,
+        "pitch": 1.6,
+        "roll": 3.5
       }
     },
     "injector-bank": {
-      "scale": 1.16,
+      "scale": 1.56,
       "rotationDeg": {
-        "yaw": 20.0,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 36.3,
+        "pitch": -2.9,
+        "roll": -6.5
       }
     },
     "lazaret-lazaret-annex": {
-      "scale": 1.14,
+      "scale": 1.56,
       "rotationDeg": {
-        "yaw": -14.0,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 8.1,
+        "pitch": -1.8,
+        "roll": -1.6
       }
     },
     "reserve-collar": {
-      "scale": 1.08,
+      "scale": 1.428,
       "rotationDeg": {
-        "yaw": 3.0,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 25.7,
+        "pitch": 8.2,
+        "roll": 11.1
       }
     },
     "triskel-triskel-annex": {
-      "scale": 1.18,
+      "scale": 1.56,
       "rotationDeg": {
-        "yaw": -5.0,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 16.0,
+        "pitch": -2.9,
+        "roll": -0.3
       }
     },
     "ember-drift-ember-quarry": {
-      "scale": 1.06,
+      "scale": 1.56,
       "rotationDeg": {
-        "yaw": -16.0,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 8.1,
+        "pitch": -2.1,
+        "roll": -1.9
       }
     },
     "ringflame-coldtrap-gasworks": {
-      "scale": 1.12,
+      "scale": 1.56,
       "rotationDeg": {
-        "yaw": 5.0,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 24.3,
+        "pitch": 5.0,
+        "roll": -21.8
       }
     },
     "ringflame-ringflame-works": {
-      "scale": 1.16,
+      "scale": 1.56,
       "rotationDeg": {
-        "yaw": 16.0,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 36.0,
+        "pitch": -0.0,
+        "roll": 0.3
       }
     },
     "sable-cut-sable-stockade": {
-      "scale": 1.16,
+      "scale": 1.053,
       "rotationDeg": {
-        "yaw": 7.0,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 23.7,
+        "pitch": 24.1,
+        "roll": -16.5
       }
     },
     "farwatch-farwatch-observatory": {
-      "scale": 1.08,
+      "scale": 1.56,
       "rotationDeg": {
-        "yaw": -14.0,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 8.0,
+        "pitch": 1.7,
+        "roll": 1.5
       }
     },
     "hushstep-torchwell": {
-      "scale": 1.15,
+      "scale": 1.56,
       "rotationDeg": {
-        "yaw": 11.0,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 32.0,
+        "pitch": -0.3,
+        "roll": -0.9
       }
     },
     "morrow-morrow-gardens": {
-      "scale": 1.08,
+      "scale": 1.56,
       "rotationDeg": {
-        "yaw": -21.0,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 8.0,
+        "pitch": 1.5,
+        "roll": 1.2
       }
     },
     "morrow-saffron-orchard": {
-      "scale": 1.15,
+      "scale": 1.56,
       "rotationDeg": {
-        "yaw": 21.0,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 36.0,
+        "pitch": 0.9,
+        "roll": 1.9
       }
     },
     "parallax-parallax-observatory": {
-      "scale": 1.15,
+      "scale": 0.94,
       "rotationDeg": {
-        "yaw": 0.0,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 22.7,
+        "pitch": 8.6,
+        "roll": 10.5
       }
     },
     "unmoored-assembly": {
-      "scale": 1.2,
+      "scale": 1.56,
       "rotationDeg": {
-        "yaw": -2.0,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 19.3,
+        "pitch": -3.8,
+        "roll": -4.6
       }
     },
     "ironlock-ironlock-stockade": {
-      "scale": 1.04,
+      "scale": 1.56,
       "rotationDeg": {
-        "yaw": 0.0,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 21.1,
+        "pitch": -2.3,
+        "roll": -2.5
       }
     },
     "saltvault-saltvault-stockade": {
-      "scale": 1.14,
+      "scale": 1.56,
       "rotationDeg": {
-        "yaw": 16.0,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 36.0,
+        "pitch": 0.9,
+        "roll": 1.6
       }
     },
     "truce-mooring": {
-      "scale": 1.16,
+      "scale": 1.56,
       "rotationDeg": {
-        "yaw": -18.0,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 8.0,
+        "pitch": -0.0,
+        "roll": 0.0
       }
     },
     "last-light-observatory": {
-      "scale": 1.02,
+      "scale": 1.556,
       "rotationDeg": {
-        "yaw": -8.0,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 15.2,
+        "pitch": 10.7,
+        "roll": 10.7
       }
     },
     "millpond-storage": {
-      "scale": 1.16,
+      "scale": 1.56,
       "rotationDeg": {
-        "yaw": 5.0,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 26.2,
+        "pitch": 2.8,
+        "roll": 4.0
       }
     },
     "verdant-verdant-reserve": {
-      "scale": 1.14,
+      "scale": 1.56,
       "rotationDeg": {
-        "yaw": -17.0,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 8.2,
+        "pitch": 3.7,
+        "roll": 3.3
       }
     },
     "claim-step": {
-      "scale": 1.01,
+      "scale": 1.56,
       "rotationDeg": {
-        "yaw": 18.0,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 36.0,
+        "pitch": -0.9,
+        "roll": -1.9
       }
     },
     "slatefall-slatefall-quarry": {
-      "scale": 1.01,
+      "scale": 1.56,
       "rotationDeg": {
-        "yaw": -25.0,
-        "pitch": 0,
-        "roll": 0
+        "yaw": 8.1,
+        "pitch": 1.8,
+        "roll": 1.6
       }
     }
   }

@@ -1,3 +1,8 @@
+## 0.8.2sd — Dock presentation
+
+- Parked ships follow the painted landing deck at 65 ports.
+- Simplified crowded markets and contract terminals. The paintings show between the open panes on landscape phones.
+
 ## 0.8.2sc — Dock rooms at every port
 
 - Repainted the dock rooms at fifteen ports from Wardstone Keep to Ringflame Works.
