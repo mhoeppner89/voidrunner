@@ -1854,6 +1854,318 @@
           "buttons": {}
         }
       }
+    },
+    "oath-quay": {
+      "scale": 1.18,
+      "rotationDeg": {
+        "yaw": -9,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.817,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.817,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "stringer-freight-pier": {
+      "scale": 1.18,
+      "rotationDeg": {
+        "yaw": 9,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.825,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.825,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "handshake-pier": {
+      "scale": 1.18,
+      "rotationDeg": {
+        "yaw": 10,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.813,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.813,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "tripoint-tripoint-relay": {
+      "scale": 1.18,
+      "rotationDeg": {
+        "yaw": -9,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.836,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.836,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "baseline-depot": {
+      "scale": 1.18,
+      "rotationDeg": {
+        "yaw": 9,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.817,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.817,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "boreal-boreal": {
+      "scale": 1.18,
+      "rotationDeg": {
+        "yaw": 9,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.817,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.817,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "dovetail-cooperative-plant": {
+      "scale": 1.18,
+      "rotationDeg": {
+        "yaw": -9,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.82,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.82,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "rivet-yard": {
+      "scale": 1.18,
+      "rotationDeg": {
+        "yaw": 10,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.813,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.813,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "sawline-depot": {
+      "scale": 1.18,
+      "rotationDeg": {
+        "yaw": -9,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.823,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.823,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "shorecall-clinic": {
+      "scale": 1.18,
+      "rotationDeg": {
+        "yaw": 9,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.8,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.8,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "towline-exchange": {
+      "scale": 1.18,
+      "rotationDeg": {
+        "yaw": -9,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.813,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.813,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "vireo-vireo-quarantine-annex": {
+      "scale": 1.18,
+      "rotationDeg": {
+        "yaw": 10,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.818,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.818,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
     }
   }
 }

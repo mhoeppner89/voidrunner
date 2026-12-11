@@ -3,6 +3,18 @@ import * as THREE from 'three';
 // Top faces of the painted landing pads, in original image UVs (top left).
 // These stay fixed to the artwork when a ship flies away or an editor moves it.
 export const CONCOURSE_PADS=Object.freeze({
+ 'oath-quay':[[.19,.71],[.82,.71],[.966,.925],[.035,.925]],
+ 'stringer-freight-pier':[[.248,.739],[.755,.739],[.945,.931],[.047,.931]],
+ 'handshake-pier':[[.186,.721],[.81,.721],[.956,.923],[.036,.923]],
+ 'tripoint-tripoint-relay':[[.194,.758],[.82,.758],[.956,.935],[.028,.935]],
+ 'baseline-depot':[[.197,.715],[.798,.715],[.969,.918],[.03,.918]],
+ 'boreal-boreal':[[.192,.712],[.81,.712],[.959,.924],[.039,.924]],
+ 'dovetail-cooperative-plant':[[.173,.719],[.804,.719],[.964,.922],[.035,.922]],
+ 'rivet-yard':[[.203,.701],[.8,.701],[.953,.933],[.036,.933]],
+ 'sawline-depot':[[.235,.717],[.755,.717],[.947,.933],[.035,.933]],
+ 'shorecall-clinic':[[.21,.67],[.803,.67],[.959,.92],[.04,.92]],
+ 'towline-exchange':[[.193,.705],[.815,.705],[.956,.924],[.037,.924]],
+ 'vireo-vireo-quarantine-annex':[[.213,.716],[.8,.716],[.97,.926],[.025,.926]],
  'netloft-workshop':[[.226,.659],[.768,.659],[.975,.925],[.031,.925]],
  'siltbank-colony':[[.267,.659],[.734,.659],[.938,.91],[.063,.91]],
  'tideglass-cooperative':[[.192,.657],[.798,.657],[.982,.916],[.024,.916]],

@@ -2,6 +2,102 @@
 // Positions use the station scene below the header; rotations are XYZ degrees.
 const freeze=value=>{for(const child of Object.values(value))if(child&&typeof child==='object')freeze(child);return Object.freeze(value);};
 export const CONCOURSE_LAYOUTS=freeze({
+ "oath-quay": {
+  scale: 1.18,
+  rotationDeg: { yaw: -9, pitch: 0, roll: 0 },
+  placements: {
+   desktop: { ship: { x: .5, y: .817, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .5, y: .817, zoom: 1 }, buttons: {} }
+  }
+ },
+ "stringer-freight-pier": {
+  scale: 1.18,
+  rotationDeg: { yaw: 9, pitch: 0, roll: 0 },
+  placements: {
+   desktop: { ship: { x: .5, y: .825, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .5, y: .825, zoom: 1 }, buttons: {} }
+  }
+ },
+ "handshake-pier": {
+  scale: 1.18,
+  rotationDeg: { yaw: 10, pitch: 0, roll: 0 },
+  placements: {
+   desktop: { ship: { x: .5, y: .813, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .5, y: .813, zoom: 1 }, buttons: {} }
+  }
+ },
+ "tripoint-tripoint-relay": {
+  scale: 1.18,
+  rotationDeg: { yaw: -9, pitch: 0, roll: 0 },
+  placements: {
+   desktop: { ship: { x: .5, y: .836, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .5, y: .836, zoom: 1 }, buttons: {} }
+  }
+ },
+ "baseline-depot": {
+  scale: 1.18,
+  rotationDeg: { yaw: 9, pitch: 0, roll: 0 },
+  placements: {
+   desktop: { ship: { x: .5, y: .817, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .5, y: .817, zoom: 1 }, buttons: {} }
+  }
+ },
+ "boreal-boreal": {
+  scale: 1.18,
+  rotationDeg: { yaw: 9, pitch: 0, roll: 0 },
+  placements: {
+   desktop: { ship: { x: .5, y: .817, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .5, y: .817, zoom: 1 }, buttons: {} }
+  }
+ },
+ "dovetail-cooperative-plant": {
+  scale: 1.18,
+  rotationDeg: { yaw: -9, pitch: 0, roll: 0 },
+  placements: {
+   desktop: { ship: { x: .5, y: .82, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .5, y: .82, zoom: 1 }, buttons: {} }
+  }
+ },
+ "rivet-yard": {
+  scale: 1.18,
+  rotationDeg: { yaw: 10, pitch: 0, roll: 0 },
+  placements: {
+   desktop: { ship: { x: .5, y: .813, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .5, y: .813, zoom: 1 }, buttons: {} }
+  }
+ },
+ "sawline-depot": {
+  scale: 1.18,
+  rotationDeg: { yaw: -9, pitch: 0, roll: 0 },
+  placements: {
+   desktop: { ship: { x: .5, y: .823, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .5, y: .823, zoom: 1 }, buttons: {} }
+  }
+ },
+ "shorecall-clinic": {
+  scale: 1.18,
+  rotationDeg: { yaw: 9, pitch: 0, roll: 0 },
+  placements: {
+   desktop: { ship: { x: .5, y: .8, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .5, y: .8, zoom: 1 }, buttons: {} }
+  }
+ },
+ "towline-exchange": {
+  scale: 1.18,
+  rotationDeg: { yaw: -9, pitch: 0, roll: 0 },
+  placements: {
+   desktop: { ship: { x: .5, y: .813, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .5, y: .813, zoom: 1 }, buttons: {} }
+  }
+ },
+ "vireo-vireo-quarantine-annex": {
+  scale: 1.18,
+  rotationDeg: { yaw: 10, pitch: 0, roll: 0 },
+  placements: {
+   desktop: { ship: { x: .5, y: .818, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .5, y: .818, zoom: 1 }, buttons: {} }
+  }
+ },
  "netloft-workshop": {
   scale: 1.2,
   rotationDeg: { yaw: -9, pitch: 0, roll: 0 },

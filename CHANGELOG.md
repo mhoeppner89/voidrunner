@@ -1,3 +1,8 @@
+## 0.8.2sa — Outer-port docks
+
+- Twelve ports from Oath Quay to Vireo Quarantine Annex have their own painted dock rooms.
+- Keelworks Yard's bar has a plated floor and grounded booths. The Kestrel Shelter bar has a clear foreground.
+
 ## 0.8.2rz — Frontier dock rooms
 
 - Added dedicated concourses, bars or contract terminals, and markets at ten ports from Netloft Workshop to Keelworks Yard.

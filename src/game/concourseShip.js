@@ -22,6 +22,18 @@ export const CONCOURSE_HULL_SCALE={atlas:1.48,mule:1.3,torsas:1.28,andromeda:1.1
 const staging=(id,options)=>Object.freeze({key:0xcbdcef,sky:0x809bb8,ground:0x263448,rim:0x82b4df,keyIntensity:2.4,fill:.75,rimIntensity:.45,environment:.7,exposure:1,shadow:.34,reflection:.06,elevation:5,position:[-2,8,-5],rimPosition:[4,3,5],...options,...CONCOURSE_LAYOUTS[id]});
 // Match the light sources and floor finish painted into each individual plate.
 export const CONCOURSE_STAGING=Object.freeze({
+ 'oath-quay':staging('oath-quay',{key:0xffd69f,sky:0x6a829b,ground:0x665238,rim:0xdfbd7d,reflection:0.022,keyIntensity:2.2,fill:0.73}),
+ 'stringer-freight-pier':staging('stringer-freight-pier',{key:0xffca93,sky:0x6e8399,ground:0x4c4949,rim:0xc8bba6,reflection:0.022,keyIntensity:2.2,fill:0.73}),
+ 'handshake-pier':staging('handshake-pier',{key:0xffd18e,sky:0x7d9e91,ground:0x5c5140,rim:0xcbb276,reflection:0.022,keyIntensity:2.2,fill:0.73}),
+ 'tripoint-tripoint-relay':staging('tripoint-tripoint-relay',{key:0xffdfa8,sky:0x819891,ground:0x545851,rim:0xc3bb99,reflection:0.022,keyIntensity:2.2,fill:0.73}),
+ 'baseline-depot':staging('baseline-depot',{key:0xffcea0,sky:0x7d9bb8,ground:0x535961,rim:0xb0c3ce,reflection:0.022,keyIntensity:2.2,fill:0.73}),
+ 'boreal-boreal':staging('boreal-boreal',{key:0xffcd93,sky:0x628aab,ground:0x57524d,rim:0x91bdcb,reflection:0.022,keyIntensity:2.2,fill:0.73}),
+ 'dovetail-cooperative-plant':staging('dovetail-cooperative-plant',{key:0xffcb8b,sky:0x7c877b,ground:0x5e5840,rim:0xc2cb76,reflection:0.022,keyIntensity:2.2,fill:0.73}),
+ 'rivet-yard':staging('rivet-yard',{key:0xffb678,sky:0x6d8396,ground:0x5f4c48,rim:0xf39860,reflection:0.022,keyIntensity:2.2,fill:0.73}),
+ 'sawline-depot':staging('sawline-depot',{key:0xffbc8e,sky:0x837a94,ground:0x5c494c,rim:0xdd9080,reflection:0.022,keyIntensity:2.2,fill:0.73}),
+ 'shorecall-clinic':staging('shorecall-clinic',{key:0xffe1b4,sky:0x7d9cb7,ground:0x536477,rim:0xb7c9d2,reflection:0.022,keyIntensity:2.2,fill:0.73}),
+ 'towline-exchange':staging('towline-exchange',{key:0xffd49a,sky:0x778478,ground:0x535945,rim:0xc4b887,reflection:0.022,keyIntensity:2.2,fill:0.73}),
+ 'vireo-vireo-quarantine-annex':staging('vireo-vireo-quarantine-annex',{key:0xffdcad,sky:0x7c9ea4,ground:0x535c65,rim:0xa2cbc6,reflection:0.022,keyIntensity:2.2,fill:0.73}),
  'netloft-workshop':staging('netloft-workshop',{key:0xffd49f,sky:0x6c7d9d,ground:0x645347,rim:0xc0ad8e,reflection:0.022,keyIntensity:2.2,fill:0.73}),
  'siltbank-colony':staging('siltbank-colony',{key:0xffc391,sky:0x697285,ground:0x67423b,rim:0xec9e7b,reflection:0.022,keyIntensity:2.2,fill:0.73}),
  'tideglass-cooperative':staging('tideglass-cooperative',{key:0xe5edbf,sky:0x7d93ae,ground:0x4f6050,rim:0xadcbac,reflection:0.022,keyIntensity:2.2,fill:0.73}),

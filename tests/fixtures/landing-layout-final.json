@@ -407,6 +407,102 @@
         "pitch": 0,
         "roll": 0
       }
+    },
+    "oath-quay": {
+      "scale": 1.18,
+      "rotationDeg": {
+        "yaw": -9,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    "stringer-freight-pier": {
+      "scale": 1.18,
+      "rotationDeg": {
+        "yaw": 9,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    "handshake-pier": {
+      "scale": 1.18,
+      "rotationDeg": {
+        "yaw": 10,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    "tripoint-tripoint-relay": {
+      "scale": 1.18,
+      "rotationDeg": {
+        "yaw": -9,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    "baseline-depot": {
+      "scale": 1.18,
+      "rotationDeg": {
+        "yaw": 9,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    "boreal-boreal": {
+      "scale": 1.18,
+      "rotationDeg": {
+        "yaw": 9,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    "dovetail-cooperative-plant": {
+      "scale": 1.18,
+      "rotationDeg": {
+        "yaw": -9,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    "rivet-yard": {
+      "scale": 1.18,
+      "rotationDeg": {
+        "yaw": 10,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    "sawline-depot": {
+      "scale": 1.18,
+      "rotationDeg": {
+        "yaw": -9,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    "shorecall-clinic": {
+      "scale": 1.18,
+      "rotationDeg": {
+        "yaw": 9,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    "towline-exchange": {
+      "scale": 1.18,
+      "rotationDeg": {
+        "yaw": -9,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    "vireo-vireo-quarantine-annex": {
+      "scale": 1.18,
+      "rotationDeg": {
+        "yaw": 10,
+        "pitch": 0,
+        "roll": 0
+      }
     }
   }
 }
