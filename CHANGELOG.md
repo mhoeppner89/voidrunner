@@ -1,37 +1,10 @@
-## 0.8.2sd — Dock presentation
+## 0.8.2sd — Dock rooms at every port
 
-- Parked ships follow the painted landing deck at 65 ports.
-- Simplified crowded markets and contract terminals. The paintings show between the open panes on landscape phones.
-
-## 0.8.2sc — Dock rooms at every port
-
-- Repainted the dock rooms at fifteen ports from Wardstone Keep to Ringflame Works.
-- The final fifteen ports, including Sable Stockade, Farwatch Observatory and Torchwell, now have their own painted concourses, social rooms and markets.
-
-## 0.8.2sb — Frontier dock paintings
-
-- Fifteen ports from Wardstone Keep to Ringflame Works have dedicated concourses, bars or contract terminals, and markets.
-- The previous round's dock rooms have calmer surface shading. Sawline, Rivet and Keelworks show painted ships resting in their market berths.
-
-## 0.8.2sa — Outer-port docks
-
-- Twelve ports from Oath Quay to Vireo Quarantine Annex have their own painted dock rooms.
-- Keelworks Yard's bar has a plated floor and grounded booths. The Kestrel Shelter bar has a clear foreground.
-
-## 0.8.2rz — Frontier dock rooms
-
-- Added dedicated concourses, bars or contract terminals, and markets at ten ports from Netloft Workshop to Keelworks Yard.
-- Recast the Highglass Gallery bar and repainted the Resolute, Foundry and Sentinel terminals with distinct consoles and displays.
-
-## 0.8.2ry — Early-career docks
-
-- Resolute Garrison, Argent Shipworks, Foundry Exchange, Bulwark Garrison, Sentinel Anchorage, Drifthead Terminal, Highglass Gallery and Horizon Terraces have their own dock rooms.
-- Aperture Exchange overlooks the night side of Meridian Prime, and Lantern Promenade's bar shifts to evening light.
-
-## 0.8.2rx — Station rooms
-
-- Aperture Exchange, Crosswind Exchange, Lantern Promenade, Turntable Mooring and Breakwater Bastion have their own concourses, markets and bars or contract terminals.
-- Aperture Exchange now has a local contract terminal.
+- Every dockable port now has its own painted concourse, bar or contract terminal, and market. Sixty-five ports that used to borrow another station's rooms are recognisable at a glance, from Aperture Exchange on the night side of Meridian Prime to Sable Stockade, Farwatch Observatory and Torchwell.
+- Each bar seats its own patrons, each terminal has its own console, and shipyards show a ship they actually sell, resting in the market berth.
+- Your ship sits on each painted landing deck at the deck's own angle.
+- Aperture Exchange has a local contract terminal, and Lantern Promenade's bar is lit for the evening.
+- On landscape phones the room shows between the open market and contract panes.
 
 ## 0.8.2rw — Smooth Arena starts
 
