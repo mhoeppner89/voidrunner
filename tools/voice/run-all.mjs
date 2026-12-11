@@ -8,7 +8,14 @@ import {actorOf,eligible,germanRegisters,lockGermanCast,productionOrder,withVoic
 const cast=await readJson(join(author,'casting.json')), {lines}=await readJson(join(author,'script.json'));
 const groups=Map.groupBy(lines,l=>actorOf(l));
 // A newly cast voice waits for its audition pick and its script lines.
-const voices=productionOrder(cast).filter(v=>groups.has(v)&&cast[v].pick);
+const voices=productionOrder(cast).filter(v=>cast[v].pick && groups.get(v)?.some(eligible));
+if(!voices.length){
+    console.log('No voices with a selected audition and production lines.');
+    process.exit(0);
+}
+// An existing production checkout may first see the new script during the
+// scheduled run. Migrate its local takes before either generation or packaging.
+if(!await optionalJson(join(output,'pirate-migration.json')))await child('migrate-pirates',['--apply']);
 const release=await lockJob('phase3-runner');
 process.env.VOICE_BATCH??='phase3';
 const day=new Date().toISOString().slice(0,10);
@@ -25,7 +32,7 @@ async function child(name,args=[]){
 async function progress(){
     const delivery=await optionalJson(join(output,'delivery.json'))??{}, counts={};
     for(const speaker of voices){
-        const references={},cues=groups.get(speaker).filter(eligible);
+        const references={},cues=groups.get(speaker).filter(l=>eligible(l) || l.reuseOnly && delivery[l.id] && !l.recordingId?.de);
         for(const register of new Set(cues.map(l=>l.register))){
             const base=await optionalJson(join(author,'refs',speaker+'-'+register+'.json'));
             const de=await optionalJson(join(author,'refs',speaker+'-de-'+register+'.json'));
@@ -47,15 +54,12 @@ try{
     try{
         await withVoiceServices(async services=>{
             for(const step of [lockGermanCast,germanRegisters]){
-                for(const v of voices){if(full())return; await step(v,cast[v],groups.get(v),services);}
+                for(const v of voices){if(full())return; await step(v,cast[v],groups.get(v),services,{keepLocked:v.startsWith('pirate-')});}
             }
         });
     }catch(error){if(!/request cap reached/i.test(error.message))throw error;console.log(error.message);}
     await child('generate',['--phase3','--cached-only','--language','de']);
-    for(const speaker of voices){
-        if(full())break;
-        await child('generate',['--speaker',speaker,'--language','de']);
-    }
+    if(!full() && voices.length)await child('generate',['--phase3','--language','de']);
 }finally{
     try{
         await child('recheck',['--held',...voices]);

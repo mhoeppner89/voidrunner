@@ -29,6 +29,22 @@ export function findCue(manifest,speaker,hash,id,text) {
         if(segment)return segment[1];
     }
 }
+// The returning rival can append a drive and/or gun remark to its greeting.
+// Match the entire displayed transmission, including spaces, before playback.
+function rivalTransmission(manifest,speaker,text) {
+    if(!speaker.startsWith('pirate-'))return;
+    const pool=Object.entries(manifest).filter(([id,c])=>c.speaker===speaker && id.includes('.careermemory.memory_lines.'));
+    const opening=pool.find(([id,c])=>id.includes('.system-') && text.startsWith(c.text+' '));
+    if(!opening)return;
+    const cues=[opening[1]];
+    let rest=text.slice(opening[1].text.length);
+    for(const kind of ['drive','guns']){
+        const next=pool.find(([id,c])=>id.includes('.memory_lines.'+kind+'.') &&
+            (rest===' '+c.text || rest.startsWith(' '+c.text+' ')));
+        if(next){cues.push(next[1]);rest=rest.slice(1+next[1].text.length);}
+    }
+    if(!rest)return cues;
+}
 const stepCues={
     'return-mining':['applytutorialtransition.showpilotline.0'],
     'raider-standoff':['applytutorialtransition.showpilotline.1'],
@@ -44,7 +60,7 @@ export class VoiceChannel {
     constructor(audio){this.audio=audio;this.buffers=new Map();this.loading=new Map();this.queue=new Set();}
     manifest(){return this.index??=import('./voiceManifest.js').then(({voiceManifest})=>{
         this.barkTexts=new Map();
-        for(const [id,cue] of Object.entries(voiceManifest))if(id.startsWith('stock-')){
+        for(const [id,cue] of Object.entries(voiceManifest))if(id.startsWith('stock-') || cue.speaker.startsWith('pirate-')){
             if(!this.barkTexts.has(cue.speaker))this.barkTexts.set(cue.speaker,new Set());
             this.barkTexts.get(cue.speaker).add(cue.text);
         }
@@ -116,14 +132,23 @@ export class VoiceChannel {
         void (async()=>{
             const [manifest,hash]=await Promise.all([this.manifest(),voiceHash(text)]);
             const cue=findCue(manifest,speaker,hash,id,text);
-            if(!cue||this.current!==ticket)return this.stop(ticket);
-            radio=radio||cue.context==='radio';
+            const clips=cue?[cue]:!id && rivalTransmission(manifest,speaker,text);
+            if(!clips || this.current!==ticket)return this.stop(ticket);
+            radio=radio||clips[0].context==='radio';
             ticket.radio=radio;
-            const [buffer]=await Promise.all([this.buffer(cue),radio && this.audio.bank?.load('voice')]);
+            const [buffers]=await Promise.all([Promise.all(clips.map(c=>this.buffer(c))),radio && this.audio.bank?.load('voice')]);
             if(this.current!==ticket||performance.now()>=cutoff||!this.available()||this.audio.context.state!=='running')return this.stop(ticket);
+            let buffer=buffers[0];
+            if(buffers.length>1){
+                // Packaged voice clips are mono and decode at the context rate.
+                buffer=this.audio.context.createBuffer(1,buffers.reduce((sum,b)=>sum+b.length,0),buffer.sampleRate);
+                let offset=0;
+                for(const part of buffers){buffer.copyToChannel(part.getChannelData(0),0,offset);offset+=part.length;}
+            }
+            if(performance.now()>=cutoff)return this.stop(ticket);
             clearTimeout(ticket.deadline);
             ticket.source=this.audio.startSpeech(buffer,radio);
-            ticket.file=cue.file;
+            ticket.file=clips[0].file;
             ticket.source.onended=()=>this.stop(ticket);
         })().catch(()=>this.stop(ticket));
         return ticket;

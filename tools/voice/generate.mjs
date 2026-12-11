@@ -7,6 +7,7 @@ import {qaWorker} from './qa.mjs';
 import {scriptVocabulary} from './transcript.mjs';
 import {actorBaseline, addAnchor, bestTake, judgeTake, lockProduction, measurements, reviewReason, savedAnchors} from './production-qa.mjs';
 import {actorOf,productionOrder,selectedAudition} from './cast-references.mjs';
+import {piratePriority} from './production-order.mjs';
 import {reference} from './references.mjs';
 
 const {values} = parseArgs({options:{phase3:{type:'boolean'},'cached-only':{type:'boolean'},speaker:{type:'string'}, language:{type:'string'}, threshold:{type:'string', default:'0.80'}}});
@@ -19,9 +20,13 @@ const vocabulary = scriptVocabulary(script.lines);
 const cast=await readJson(join(author,'casting.json'));
 const phase3=new Set(productionOrder(cast)),cachedOnly=values['cached-only'];
 const approvals=await optionalJson(join(author,'approvals.json'))??{};
-const lines = script.lines.filter(l => (!values.phase3 || phase3.has(actorOf(l))) &&
+const lines = script.lines.filter(l => (!values.phase3 || phase3.has(actorOf(l)) && cast[actorOf(l)]?.pick) &&
     (!values.speaker || l.speaker === values.speaker || l.voice === values.speaker));
-lines.sort((a,b)=>Number(/nodes\.welcome|return-mining|applytutorialtransition.*0$/.test(b.id))-Number(/nodes\.welcome|return-mining|applytutorialtransition.*0$/.test(a.id)));
+const castOrder=new Map([...phase3].map((actor,index)=>[actor,index]));
+const openingCue=line=>Number(/nodes\.welcome|return-mining|applytutorialtransition.*0$/.test(line.id));
+lines.sort((a,b)=>piratePriority(a)-piratePriority(b)
+    || (castOrder.get(actorOf(a))??0)-(castOrder.get(actorOf(b))??0)
+    || openingCue(b)-openingCue(a));
 if (!lines.length) throw Error('No matching script entries');
 const refs = new Map(), review = [];
 // Recordings made while building German references can already cover complete
@@ -66,7 +71,7 @@ try {
     };
     const anchors=await savedAnchors(lines,languages,vocabulary,checkAudio);
     for (const line of lines) for (const language of languages) {
-        if(line.recordingId?.[language])continue;
+        if(line.reuseOnly || line.recordingId?.[language])continue;
         const folder = join(output, 'lines', slug(line.speaker), language);
         await mkdir(folder, {recursive:true});
         const stem = join(folder, slug(line.id)), statePath = stem + '.json';

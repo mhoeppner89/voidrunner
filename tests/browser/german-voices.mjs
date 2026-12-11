@@ -49,11 +49,12 @@ for(const [name,type,device] of [['desktop',chromium,{viewport:{width:1440,heigh
             const r=__VOID_PRIVATEER__.getRuntime(),u=r.ui;
             const finish=()=>{for(let i=0;u.adventure&&i<12;i++)u.advanceAdventure(Math.max(0,(u.adventureNode().choices?.length??1)-1));};
             finish();u.talkToPerson('rin-vek');finish();r.trade('buy','food',999);finish();await r.launch();
-            cancelAnimationFrame(r.frameId);
             r.voice.step('defeat-raider');
         });
+        await page.waitForFunction(()=>document.querySelector('#loading-screen').classList.contains('is-hidden') &&
+            __VOID_PRIVATEER__.getRuntime().flightPrepared && !__VOID_PRIVATEER__.getRuntime().departureHandoff);
         await page.evaluate(()=>{
-            const r=__VOID_PRIVATEER__.getRuntime();r.playTutorialBriefing('combat');
+            const r=__VOID_PRIVATEER__.getRuntime();cancelAnimationFrame(r.frameId);r.playTutorialBriefing('combat');
             r.ui.advanceAdventure(0);
         });
         await page.waitForFunction(()=>{const r=__VOID_PRIVATEER__.getRuntime();return r.voice.current?.file?.includes('combat.nodes.weapons')&&r.audio.speechMusicDuck.gain.value<.42;});
@@ -82,15 +83,17 @@ for(const [name,type,device] of [['desktop',chromium,{viewport:{width:1440,heigh
             r.ui.closeAdventure(false);r.ui.clearPilotLine();r.ui.dismissStory();
             r.storyLineUntil=0;r.nextChatterAt=0;r.tutorialRadioUntil=0;
             const rows=Object.entries(await r.voice.manifest());
-            const pirate=rows.find(([id,c])=>/^pirate-novice-[ab]$/.test(c.speaker)&&id.includes('.game.tactical_lines.'));
+            const pirate=rows.find(([id,c])=>c.speaker==='pirate-novice-a' && id.startsWith('pirate-novice-a.game.tactical_lines.'));
             const patrol=rows.find(([id,c])=>/^concord-[ab]$/.test(c.speaker)&&id.includes('.patrol_inspection_lines.hail.'));
             if(!pirate || !patrol)throw Error('Missing packaged pirate bark or Concord inspection hail');
             function spawn(row,role,faction){
+                const temperament=role==='pirate'?'aggressive':'steady';
                 let voiceSeed=0;
-                while(voiceSeed<100 && voiceFor({role,faction,tier:'novice',voiceSeed})!==row[1].speaker)voiceSeed++;
+                while(voiceSeed<100 && voiceFor({role,faction,tier:'novice',temperament,voiceSeed})!==row[1].speaker)voiceSeed++;
                 const position=[...r.save.player.position];position[2]-=150;
-                const ship=r.spawnShip(role,position,undefined,undefined,{tier:'novice',temperament:'steady'},{voiceSeed,faction});
+                const ship=r.spawnShip(role,position,undefined,undefined,{tier:'novice',temperament},{voiceSeed,faction});
                 if(ship.voiceId!==row[1].speaker)throw Error('Incorrect spawned voice for '+role);
+                if(role==='pirate')r.spawnShip('escort',position,undefined,undefined,undefined,{faction});
                 return {shipId:ship.id,speaker:ship.voiceId,kind:row[0].split('.').at(-2)};
             }
             return {pirate:spawn(pirate,'pirate','pirates'),patrol:spawn(patrol,'patrol','concord')};

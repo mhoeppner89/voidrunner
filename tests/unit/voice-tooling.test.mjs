@@ -131,23 +131,83 @@ test('editorial rules keep hardware in hints and resolve labels before hashing a
     assert.equal(spokenText('Thor, gegen dich liegt ein Haftbefehl vor.','de'),'Tor, gegen dich liegt ein Haftbefehl vor.');
     assert.equal(spokenText('Thor, weapons cold.','en'),'Thor, weapons cold.');
 });
-test('stock lines keep one performer per group and pilots keep a stable seeded voice',async()=>{
-    const {voiceFor}=await import('../../src/game/shipVoices.js');
-    assert.match(voiceFor({seed:4,faction:'pirates'}),/^pirate-novice-[ab]$/);
-    const {stockVoicePools}=await import('../../src/game/shipVoices.js');
+test('stock casting keeps the temperament draw stable across ranks and preserves the distress actors',async()=>{
+    const {voiceFor,pirateVoicePools,stockVoicePools}=await import('../../src/game/shipVoices.js');
     const cast=await readJson(join(author,'casting.json'));
     for(const [group,voices] of Object.entries(stockVoicePools))
         assert.deepEqual(voices,Object.keys(cast).filter(v=>cast[v].groups?.includes(group)));
+    for(const [temperament,voices] of Object.entries(pirateVoicePools)){
+        const heard=new Set();
+        for(let seed=0;seed<30;seed++){
+            const pilot={seed,faction:'pirates',pilot:{tier:'novice',temperament}};
+            const actor=voiceFor(pilot);
+            heard.add(actor);
+            for(const tier of ['veteran','ace'])assert.equal(voiceFor({...pilot,pilot:{tier,temperament}}),actor);
+        }
+        assert.deepEqual(heard,new Set(voices));
+    }
     for(const faction of ['alliance','concord'])
         assert.ok(stockVoicePools['stock-patrol-'+faction].includes(voiceFor({faction,role:'patrol',seed:22})));
     assert.equal(voiceFor({voiceGroup:'stock-kestrel',seed:4}),'civil-d');
-    assert.match(voiceFor({voiceGroup:'stock-false-distress',seed:5}),/^pirate-/);
-    const group='stock-pirate-ace',pools={[group]:['a','b']},pilot={seed:44,voiceGroup:group};
-    assert.equal(voiceFor(pilot,pools),voiceFor({...pilot},pools));
-    assert.deepEqual(new Set(Array.from({length:20},(_,seed)=>voiceFor({...pilot,seed},pools))),new Set(['a','b']));
-    const entries=(await readJson(join(author,'script.json'))).lines.filter(l=>l.speaker===group&&!l.silent);
-    for(const pool of Map.groupBy(entries,l=>l.text.de).values())assert.equal(new Set(pool.map(l=>l.voice)).size,1);
-    assert.equal(new Set(entries.filter(l=>l.source.key.includes('ace.taunt.')).map(l=>l.voice)).size,2);
+    const distress=Object.entries((await import('../../src/game/voiceManifest.js')).voiceManifest)
+        .filter(([id])=>id.startsWith('stock-false-distress.'));
+    assert.deepEqual(new Set(distress.map(([,c])=>c.speaker)),new Set(stockVoicePools['stock-false-distress']));
+});
+
+test('each actor owns every bark its temperament can say, including shared and ace lines',async()=>{
+    const {pirateVoicePools}=await import('../../src/game/shipVoices.js');
+    const {PILOT_LINES}=await import('../../src/game/pilots.js');
+    const {declaration,literal}=await import('../../tools/voice/source.mjs');
+    const {GUILD_RANK_NAMES}=await import('../../src/game/data.js');
+    const {lines}=await readJson(join(author,'script.json'));
+    const game=name=>literal(declaration('game',name));
+    const flatten=pool=>typeof pool==='string'?[pool]:Object.values(pool).flatMap(flatten);
+    const shared=['MUG_DEMAND_LINES','MUG_EMPTY_LINES','MUG_SCARE_LINES','OPPORTUNITY_DEMAND_LINES',
+        'OPPORTUNITY_EMPTY_LINES','SALVAGE_DEMAND_LINES','SEARCH_LOST_HOSTILE_LINES'].flatMap(game);
+    shared.push(...game('GOLD_DEMAND_LINES').map(t=>t.replace('{seconds}',game('MUG_STANDOFF_SECONDS'))));
+    const {tail,...combat}=game('TACTICAL_LINES'); // Tail warnings are a wing order.
+    shared.push(...flatten(combat),...flatten(PILOT_LINES.ace),
+        'Okay, okay! Engines are dead! I give up!', 'Nothing worth the wait. Fly on, spacer.');
+    for(const [type,actors] of Object.entries(pirateVoicePools)){
+        const own=[...shared,...game('PIRATE_CHASE_LINES')[type],...flatten(PILOT_LINES[type])];
+        const expected=new Set(own.flatMap(t=>t.includes('{rank}')?GUILD_RANK_NAMES.bounty.map(r=>t.replace('{rank}',r)):t));
+        for(const actor of actors){
+            const rows=lines.filter(l=>l.speaker===actor && !l.source.key.startsWith('MEMORY_LINES.'));
+            assert.deepEqual(new Set(rows.map(l=>l.text.en)),expected,actor);
+            for(const l of rows){
+                assert.equal(!!l.silent,l.text.en.includes('{demand}'),l.id);
+                if(l.recordingId?.de){
+                    const primary=lines.find(other=>other.id===l.recordingId.de);
+                    assert.ok(primary.speaker===actor && primary.spoken.de===l.spoken.de && !primary.reuseOnly,l.id);
+                }
+            }
+        }
+    }
+});
+
+test('each rival has one guaranteed reading for every outcome and system; existing alternatives cost no requests',async()=>{
+    const {rivalVoices,rivalReading,pirateVoicePools}=await import('../../src/game/shipVoices.js');
+    const {MEMORY_LINES}=await import('../../src/game/careerMemory.js');
+    const {SYSTEMS}=await import('../../src/game/galaxy.js');
+    const {piratePriority}=await import('../../tools/voice/production-order.mjs');
+    const {eligible}=await import('../../tools/voice/cast-references.mjs');
+    const {lines}=await readJson(join(author,'script.json'));
+    const common=lines.find(l=>l.source.key==='PILOT_LINES.aggressive.contact.0');
+    for(const [temperament,actor] of Object.entries(rivalVoices)){
+        assert.ok(pirateVoicePools[temperament].includes(actor));
+        for(const event of ['killed-player','fled','player-ran','drive','guns','escape','death']){
+            const templates=MEMORY_LINES[event];
+            const systems=templates[0].includes('{system}')?Object.values(SYSTEMS).map(s=>s.name):[undefined];
+            for(const system of systems){
+                const pool=lines.filter(l=>l.speaker===actor && l.source.key.startsWith('MEMORY_LINES.'+event+'.') && l.system===system);
+                assert.deepEqual(new Set(pool.map(l=>l.text.en)),new Set(templates.map(t=>t.replace('{system}',system))));
+                const required=pool.filter(eligible);
+                assert.equal(required.length,1);
+                assert.equal(required[0].text.en,templates[rivalReading(actor,event,system)].replace('{system}',system));
+                if(system)assert.ok(piratePriority(required[0])>piratePriority(common));
+            }
+        }
+    }
 });
 test('a voice requires the displayed wording and the selected speaker and cue',async()=>{
     const {findCue,voiceHash}=await import('../../src/game/voiceChannel.js');
@@ -160,6 +220,36 @@ test('a voice requires the displayed wording and the selected speaker and cue',a
     assert.equal(findCue(distress,'stock-false-distress',hash,undefined,'Echo: „Sendet Hilfe!“\n\nEin Kontakt blinkt.'),distress['stock-false-distress.signal']);
     assert.equal(findCue(distress,'stock-distress',hash,undefined,'Echo: „Sendet Hilfe!“'),undefined);
     assert.equal(findCue(distress,'pirate-veteran-a',hash,undefined,'Sendet Hilfe!'),undefined);
+});
+
+test('a rival plays its greeting and upgrades as one exact, same-actor transmission',async()=>{
+    const {VoiceChannel}=await import('../../src/game/voiceChannel.js');
+    const actor='pirate-veteran-b';
+    const clips=[['fled.0.system-test','Meridian!'],['drive.0','Neuer Antrieb.'],['guns.2','Bessere Waffen.']];
+    const manifest=Object.fromEntries(clips.map(([id,text],i)=>[
+        actor+'.careermemory.memory_lines.'+id,{speaker:actor,text,file:String(i),context:'radio'},
+    ]));
+    const rendered=[];
+    let started;
+    const playing=new Promise(resolve=>{started=resolve;});
+    const channel=new VoiceChannel({
+        context:{state:'running',createBuffer(channels,length){
+            const samples=new Float32Array(length);
+            return {samples,copyToChannel(part,channel,offset){samples.set(part,offset);}};
+        }},
+        startSpeech(buffer){rendered.push([...buffer.samples]);started(true);return {stop(){},disconnect(){}};},endSpeech(){},
+    });
+    channel.available=()=>true;
+    channel.manifest=async()=>manifest;
+    channel.buffer=async cue=>({length:1,sampleRate:24000,getChannelData:()=>Float32Array.of(Number(cue.file))});
+    const full=clips.map(([,text])=>text).join(' ');
+    const ticket=channel.play(actor,full,{story:false});
+    assert.ok(await Promise.race([playing,ticket.done]));
+    channel.stop(ticket);
+    assert.deepEqual(rendered,[[0,1,2]]);
+    for(const text of [full+'!',full.replace(' Neuer','  Neuer'),full.replace('Neuer Antrieb.','Unbekannt.')])
+        assert.equal(await channel.play(actor,text).done,false);
+    assert.equal(await channel.play('pirate-veteran-a',full).done,false);
 });
 
 test('a late decode stays silent and a story line owns the voice channel',async()=>{

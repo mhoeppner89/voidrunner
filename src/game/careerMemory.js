@@ -13,8 +13,8 @@ import {failMission} from './missions.js';
 import {resolveFleetPaint} from './fleetPaintCatalog.js';
 import {restoreFighterDrive} from './weaponFlight.js';
 import {stationSurfaceDistance, STATION_LANDING_CLEARANCE_RANGE} from './stationTraffic.js';
-import {voicedIndex} from './shipVoices.js';
-import {t} from './i18n.js';
+import {rivalReading, rivalVoices, voicedIndex} from './shipVoices.js';
+import {getLanguage,t} from './i18n.js';
 
 export const MEMORY_LINES = {
     backup: ["We've got your wing.", "Two patrol ships on your six.", "Stay on them. We're with you."],
@@ -37,7 +37,11 @@ const quietSpace = s => !s.arena && !inRace(s) && !s.save.player.dockedAt && tut
 const shipName = s => t(SHIPS[s.save.player.shipId]?.name ?? s.save.player.shipId);
 const pickLine = (s,ship, kind, params) => {
     const pool=MEMORY_LINES[kind];
-    return t(pool[voicedIndex(s.voice,ship,pool,Math.floor(ship.proxRng()*pool.length),params)],params);
+    const index=voicedIndex(s.voice,ship,pool,Math.floor(ship.proxRng()*pool.length),params);
+    const line=t(pool[index],params);
+    const guaranteed=rivalReading(ship.voiceId,kind,params?.system);
+    return getLanguage()!=='de' || guaranteed===undefined || s.voice?.barkTexts?.get(ship.voiceId)?.has(line)
+        ? line : t(pool[guaranteed],params);
 };
 export const hunterChance = rep => rep <= HOSTILE_REPUTATION ? .1 + .3*Math.min(1,(-30-rep)/70) : 0;
 const primary = ship => ship.equipmentRecords?.find(entry=>entry.key==='guns');
@@ -74,11 +78,13 @@ export function rememberPilot(s,ship,kind) {
     if(!item)return false;
     const warrant=ship.missionId && s.save.activeMissions.find(m=>m.id===ship.missionId && m.kind==='bounty');
     const r=world.rival??={
-        voiceId:ship.voiceId??null,voiceSeed:ship.voiceSeed,callsign:ship.name,hull:ship.hullId,livery:ship.livery??resolveFleetPaint(ship.hullId,ship),
+        voiceId:rivalVoices[ship.pilot.temperament],voiceSeed:ship.voiceSeed,callsign:ship.name,hull:ship.hullId,livery:ship.livery??resolveFleetPaint(ship.hullId,ship),
         tier:ship.pilot.tier,temperament:ship.pilot.temperament,portraitIndex:ship.portraitIndex,
         gun:{baseId:item.baseId,tier:item.tier,rarity:item.rarity,affixes:[...item.affixes],rolls:[...(item.rolls??[])]},
         meetings:1,jumps:0,lastReturn:null,originalWarrant:warrant?.id??null,
     };
+    r.voiceId??=rivalVoices[r.temperament];
+    ship.voiceId=r.voiceId;
     ship.rival=true;ship.rivalDeparted=true;
     r.lastSystem=s.save.player.systemId;r.zone=targetZone(s);r.lastKind=kind;
     r.drive=!!ship.crippled;r.guns=!!ship.gunsDamaged;r.active=null;
@@ -158,7 +164,7 @@ export function spawnRival(s,position,mission,restoring=false) {
     const {world}=s.save,r=world.rival;
     if(!r)return;
     const snapshot=restoring && r.active;
-    const lead=s.spawnShip('bounty',position,mission?.id,r.callsign,{tier:r.tier,temperament:r.temperament},{faction:'pirates',hullId:r.hull,livery:r.livery,voiceSeed:r.voiceSeed,voiceId:r.voiceId});
+    const lead=s.spawnShip('bounty',position,mission?.id,r.callsign,{tier:r.tier,temperament:r.temperament},{faction:'pirates',hullId:r.hull,livery:r.livery,voiceSeed:r.voiceSeed,voiceId:r.voiceId??rivalVoices[r.temperament]});
     const fitted=primary(lead);
     if(Number.isInteger(r.portraitIndex))lead.portraitIndex=r.portraitIndex;
     if(!restoring){

@@ -80,6 +80,19 @@ test('rival birth and return gates survive save import and never reroll the pinn
     scheduleMemoryArrival(s,false,()=>0);assert.equal(w.memoryArrival,null);
     w.time+=600;scheduleMemoryArrival(s,false,()=>0);assert.equal(w.memoryArrival.kind,'rival');
 });
+test('promotion casts a rival from its own temperament and preserves a legacy return voice',()=>{
+    for(const [temperament,actor] of Object.entries({aggressive:'pirate-veteran-a',steady:'pirate-veteran-b',
+        flamboyant:'pirate-ace-b',timid:'pirate-timid-a'})){
+        const s=flight(),ship=s.spawnShip('pirate',[0,0,-250],undefined,'Rival',{tier:'veteran',temperament},{hullId:'scrapper'});
+        assert.ok(rememberPilot(s,ship,'player-ran'));
+        assert.equal(ship.voiceId,actor);
+        assert.equal(spawnRival(s,[0,0,-250]).voiceId,actor);
+        const old=hydrateSave(JSON.parse(JSON.stringify(s.save)));
+        old.world.rival.voiceId='pirate-ace-a';
+        const resumed=flight();resumed.save=old;
+        assert.equal(spawnRival(resumed,[0,0,-250],undefined,true).voiceId,'pirate-ace-a');
+    }
+});
 test('a returning warrant has the same pilot and pays once with the actual fitted gun',()=>{
     const s=flight(),w=s.save.world,ship=pirate(s);
     ship.targetId='player';assert.ok(beforeMemoryJump(s));assert.equal(w.rival.lastKind,'player-ran');ship.hull=-1;

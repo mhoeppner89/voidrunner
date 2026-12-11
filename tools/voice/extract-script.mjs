@@ -6,17 +6,18 @@ import {LOCATIONS} from '../../src/game/data.js';
 import {DE_CATALOG} from '../../src/game/i18n-de.js';
 import {getLanguage,setLanguage} from '../../src/game/i18n.js';
 import {passages,passageRumour} from '../../src/game/passageDiscovery.js';
+import {pirateVoicePools,rivalVoices,rivalReading} from '../../src/game/shipVoices.js';
 import {PILOT_LINES} from '../../src/game/pilots.js';
 import {FREIGHTER_LOGS,explorationDialogue} from '../../src/game/explorationData.js';
 import {RUN_WAVES} from '../../src/game/arenaRun.js';
 import {author,digest,isMain,optionalJson,readJson,writeJson} from './common.mjs';
 import {walk,source,literal,declaration,callName,owner,prop,branches,keyName} from './source.mjs';
 import {distressScript} from './distress-script.mjs';
-import {editorial,splitStock} from './editorial.mjs';
+import {editorial,linkPirateRecordings,splitStock} from './editorial.mjs';
 import {writeInventory} from './inventory.mjs';
 
 const aliases = {'rin-vek':'rin','mara-vek':'mara','Rin Vek':'rin','Mara Vek':'mara',Paul:'paul','Ash Moth':'ash-moth','Kestrel Nine':'stock-kestrel',Sera:'sera'};
-const pirates = ['stock-pirate-novice','stock-pirate-veteran','stock-pirate-ace'];
+const pirates = Object.values(pirateVoicePools).flat();
 const patrols = ['stock-patrol-concord','stock-patrol-alliance'];
 const wing = ['stock-wing','rin','paul'];
 const tactical = [...wing,...pirates,...patrols];
@@ -101,19 +102,24 @@ function chatterScript(add) {
         leaves(literal(d.init),pool,(path,text)=>{
             let who=pirates,urgent=true;
             if (pool.startsWith('PATROL_')) {who=patrols;urgent=/firm|refusal|BUST|ARREST/.test(path);}
+            if (pool==='PIRATE_CHASE_LINES') who=pirateVoicePools[path.split('.')[1]];
             if (pool==='TACTICAL_LINES') who=path.includes('.tail.')?wing:tactical;
             if (pool.startsWith('MARKET_') || pool==='RESCUE_GRATITUDE_LINES') {who='stock-traffic';urgent=false;}
             if (pool==='CLAIM_DISPUTE_LINES') who='stock-claimant';
+            if (pool==='GOLD_DEMAND_LINES') {
+                const seconds=literal(declaration('game','MUG_STANDOFF_SECONDS'));
+                text={en:text.replace('{seconds}',seconds),de:DE_CATALOG[text].replace('{seconds}',seconds)};
+            }
             add('game',path,who,text,{urgent});
         });
     }
     for (const [temperament,events] of Object.entries(PILOT_LINES)) for (const [event,lines] of Object.entries(events)) {
-        const who=event==='greet'?'stock-traffic':temperament==='ace'?pirates.slice(-1):pirates;
+        const who=temperament==='ace'?pirates:[...pirateVoicePools[temperament],...(event==='greet'?['stock-traffic']:[])];
         leaves(lines,'PILOT_LINES.'+temperament+'.'+event,(path,text)=>add('pilots',path,who,text,{urgent:!['greet','deference','wary'].includes(event)}));
     }
     for (const [event,lines] of Object.entries(literal(declaration('careerMemory','MEMORY_LINES')))) {
         const patrol=['backup','hunter','friendly','cold'].includes(event);
-        leaves(lines,'MEMORY_LINES.'+event,(p,t)=>add('careerMemory',p,patrol?patrols:pirates.slice(1),t,{urgent:['backup','hunter','cold','escape','death'].includes(event)}));
+        leaves(lines,'MEMORY_LINES.'+event,(p,t)=>add('careerMemory',p,patrol?patrols:Object.values(rivalVoices),t,{urgent:['backup','hunter','cold','escape','death'].includes(event)}));
     }
     for (const [who,orders] of Object.entries(literal(declaration('wingOrders','WING_REPLIES'))))
         leaves(orders,'WING_REPLIES.'+who,(k,t)=>add('wingOrders',k,who==='rin'?'rin':['paul','stock-wing'],t,{urgent:true}));
@@ -244,7 +250,13 @@ export async function extract() {
     }
     lines.sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
     const edited=lines.flatMap(editorial);
-    splitStock(edited,await readJson(join(author,"casting.json")));
+    splitStock(edited,await readJson(join(author,'casting.json')));
+    for (const row of edited) {
+        if (!row.speaker.startsWith('pirate-') || !row.source.key.startsWith('MEMORY_LINES.')) continue;
+        const [,event,index]=row.source.key.split('.');
+        if (+index!==rivalReading(row.speaker,event,row.system)) row.reuseOnly=true;
+    }
+    linkPirateRecordings(edited);
     return {script:{version:2,lines:edited},cast};
 }
 if (isMain(import.meta.url)) {

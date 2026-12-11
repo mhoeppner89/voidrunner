@@ -1,11 +1,31 @@
 import {t} from './i18n.js';
 
 // Casting stays stable as new recordings are packaged on later production days.
+export const pirateVoicePools = {
+    aggressive: ['pirate-novice-a', 'pirate-veteran-a', 'pirate-aggressive-c'],
+    flamboyant: ['pirate-novice-b', 'pirate-ace-b', 'pirate-flamboyant-c'],
+    steady: ['pirate-veteran-b', 'pirate-ace-a', 'pirate-steady-c'],
+    timid: ['pirate-timid-a', 'pirate-timid-b', 'pirate-timid-c'],
+};
+export const rivalVoices = {
+    aggressive: 'pirate-veteran-a', flamboyant: 'pirate-ace-b',
+    steady: 'pirate-veteran-b', timid: 'pirate-timid-a',
+};
+// One guaranteed reading per situation. The other readings can be used as
+// soon as an existing take in this actor's voice is available.
+export function rivalReading(voice, event, system = '') {
+    if (voice === rivalVoices.aggressive) return ({death: 2, drive: 1, guns: 1})[event] ?? 0;
+    if (voice === rivalVoices.steady || voice === rivalVoices.flamboyant)
+        return event === 'death' || event === 'escape' ? 1 : 0;
+    if (voice === rivalVoices.timid) {
+        let n = 0;
+        for (const c of system) n += c.charCodeAt(0);
+        return n % 3;
+    }
+}
 export const stockVoicePools = {
-    'stock-pirate-novice':['pirate-novice-a','pirate-novice-b'],
-    'stock-pirate-veteran':['pirate-veteran-a','pirate-veteran-b'],
+    ...Object.fromEntries(Object.entries(pirateVoicePools).map(([type, voices])=>['stock-pirate-'+type, voices])),
     'stock-false-distress':['pirate-veteran-a','pirate-veteran-b','pirate-ace-b'],
-    'stock-pirate-ace':['pirate-ace-a','pirate-ace-b'],
     'stock-patrol-concord':['concord-a','concord-b'],
     'stock-patrol-alliance':['alliance-a','alliance-b'],
     'stock-distress':['civil-a','civil-b','civil-c','civil-d'],
@@ -24,7 +44,7 @@ export function voiceFor(pilot, pools=stockVoicePools) {
     if(pilot.voiceId==='sera' || pilot.voiceId==='ash-moth' || pilot.voiceId==='paul' || pilot.voiceId==='rin')return pilot.voiceId;
     const group=pilot.voiceGroup ?? pilot.group ?? (
         pilot.arenaRunWingmanId || pilot.wingman ? 'stock-wing' :
-        pilot.faction==='pirates' ? 'stock-pirate-'+(pilot.pilot?.tier??pilot.tier??'novice') :
+        pilot.faction==='pirates' ? 'stock-pirate-'+(pilot.pilot?.temperament??pilot.temperament??'steady') :
         pilot.role==='patrol' ? 'stock-patrol-'+pilot.faction : 'stock-traffic');
     const choices=pools[group];
     if(!choices?.length)return null;

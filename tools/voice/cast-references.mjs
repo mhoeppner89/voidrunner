@@ -5,7 +5,7 @@ import {atomic,author,digest,lockJob,optionalJson,output,pooled,readJson,run,wri
 import {reference} from './references.mjs';
 
 export const actorOf = line => line.voice ?? line.speaker;
-export const eligible = line => !line.silent && line.spoken?.de && !line.recordingId?.de;
+export const eligible = line => !line.reuseOnly && !line.silent && line.spoken?.de && !line.recordingId?.de;
 export function productionOrder(cast) {
     const first=['ash-moth','sera','pirate-novice-a','pirate-novice-b','pirate-veteran-a','pirate-veteran-b',
         'concord-a','concord-b','alliance-a','alliance-b','civil-a','civil-b','civil-c','civil-d',
@@ -23,6 +23,12 @@ async function current(stem,hash){
     if(prior?.inputHash!==hash)return false;
     const bytes=await readFile(stem+'.mp3').catch(e=>{if(e.code!=='ENOENT')throw e;});
     return bytes && digest(bytes)===prior.sha256;
+}
+// A script recast can rename every excerpt. Production must keep cloning from
+// the locked audition, or all accepted takes would acquire a new input hash.
+async function lockedPick(stem,pick) {
+    const meta=await optionalJson(stem+'.json');
+    return meta?.take===pick.take && meta.sha256===digest(await readFile(stem+'.mp3'));
 }
 export async function selectedAudition(speaker,actor,take=actor.pick,transcript){
     if(!/^(urgent-)?take-[1-9]\d*\.mp3$/.test(take))throw Error('Invalid casting pick for '+speaker);
@@ -52,13 +58,14 @@ async function clone(path,text,anchor,direction,services){
     if(!bytes){bytes=await services.speech(direction+text,anchor);await atomic(path,bytes);}
     return {path,text,sha256:digest(bytes)};
 }
-export async function lockGermanCast(speaker,actor,lines,services,{take,transcript}={}){
+export async function lockGermanCast(speaker,actor,lines,services,{take,transcript,keepLocked=false}={}){
     const release=await lockJob('reference-'+speaker);
     try{
         const pick=await selectedAudition(speaker,actor,take,transcript);
         const registers=new Set([pick.register,...lines.filter(eligible).map(l=>l.register)]);
         for(const register of registers){
             const stem=join(author,'refs',speaker+'-'+register);
+            if(keepLocked && await lockedPick(stem,pick))continue;
             const texts=(actor.referenceLines??excerpts(lines,register,actor).map(l=>l.text)).slice(0,2);
             const inputHash=digest(JSON.stringify([pick.sha256,pick.text,register,texts]));
             if(await current(stem,inputHash))continue;
@@ -80,11 +87,13 @@ export async function lockGermanCast(speaker,actor,lines,services,{take,transcri
         }
     }finally{release();}
 }
-export async function germanRegisters(speaker,actor,lines,services){
+export async function germanRegisters(speaker,actor,lines,services,{keepLocked=false}={}){
     const pick=await selectedAudition(speaker,actor);
     for(const register of new Set(lines.filter(eligible).map(l=>l.register))){
         const release=await lockJob('de-reference-'+speaker+'-'+register);
         try{
+            const stem=join(author,'refs',speaker+'-de-'+register);
+            if(keepLocked && await lockedPick(stem,pick))continue;
             const ref=await reference(speaker,register);
             const samples=excerpts(lines,register,actor);
             // A one-line role has only one independent excerpt. Where possible
@@ -100,7 +109,6 @@ export async function germanRegisters(speaker,actor,lines,services){
                 for(const excerpt of excerpts(lines,other,actor).slice(0,2))samples.push({text:excerpt.text,direction:'['+register+'] '});
             }
             const inputHash=digest(JSON.stringify([ref.sha256,ref.text,pick.sha256,samples]));
-            const stem=join(author,'refs',speaker+'-de-'+register);
             if(await current(stem,inputHash))continue;
             const folder=join(output,'reference-builds',speaker+'-de-'+register+'-'+inputHash.slice(0,12));
             const jobs=samples.flatMap(({text,cue,direction},i)=>[1,2].map(n=>({text,cue,direction,i,n,path:join(folder,i+'-'+n+'.mp3')})));

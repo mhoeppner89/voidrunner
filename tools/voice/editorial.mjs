@@ -46,10 +46,11 @@ export function editorial(line) {
     let variants=[{id:line.id,text:{...line.text}}];
     if(!reason)for(const token of tokens)variants=variants.flatMap(({id,text})=>[...new Set(closed[token])].map(value=>({
         id:id+'.'+token+'-'+digest(value).slice(0,12),
+        ...(token==='system' && line.speaker.startsWith('pirate-')?{system:value}:{}),
         text:Object.fromEntries(Object.entries(text).map(([lang,t])=>[lang,t.replaceAll('{'+token+'}',lang==='de'&&token!=='system'?DE_CATALOG[value]??value:value)])),
     })));
-    return variants.map(({id,text})=>{
-        return {...line,id,...(id!==line.id?{templateId:line.id}:{}),text,hash:Object.fromEntries(Object.entries(text).map(([k,v])=>[k,v?digest(v):null])),
+    return variants.map(({id,text,system})=>{
+        return {...line,id,...(system?{system}:{}),...(id!==line.id?{templateId:line.id}:{}),text,hash:Object.fromEntries(Object.entries(text).map(([k,v])=>[k,v?digest(v):null])),
             flags:line.flags.filter(f=>f!=='placeholder'||Object.values(text).some(t=>t?.includes('{'))),
             ...(reason?{silent:true,reason}:{spoken:{de:spokenText(text.de,'de'),en:spokenText(text.en,'en')}})};
     });
@@ -74,5 +75,18 @@ export function splitStock(lines,casting) {
                 else recordings[lang].set(key,row.id);
             }
         }
+    }
+}
+
+// The same performer may encounter a line in several contexts. Always let a
+// required reading own the recording before considering optional rival variants.
+export function linkPirateRecordings(lines) {
+    const banks={en:new Map(),de:new Map()};
+    const rows=lines.filter(l=>l.speaker.startsWith('pirate-')&&!l.silent);
+    rows.sort((a,b)=>Number(!!a.reuseOnly)-Number(!!b.reuseOnly));
+    for(const row of rows)for(const lang of ['en','de']){
+        const bank=banks[lang],key=row.speaker+'\n'+row.spoken[lang];
+        if(bank.has(key))(row.recordingId??={})[lang]=bank.get(key);
+        else bank.set(key,row.id);
     }
 }

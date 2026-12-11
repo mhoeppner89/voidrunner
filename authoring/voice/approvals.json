@@ -544,5 +544,117 @@
     "takeHash": "9bcec2d9783ab62175cc18b671c74aebc2c5f69b987bdbc21491c4868e1d4f4a",
     "displayHash": "3bfbb87c4f7d91b70c0eae3e5d4ce66db39bb97ce00e7689203bcfcaaeb3e3a6",
     "approved": "2026-12-10"
+  },
+  "pirate-ace-b.careermemory.memory_lines.fled.1.system-4fe1a52ce7fa": {
+    "language": "de",
+    "take": 2,
+    "takeHash": "7bead63c0dd6fa907a352f36bc62fe0274f8070d494f7381c7fde5954bdab651",
+    "displayHash": "4cfe6cfdd443d2980993aa07048f4835ddf7f6328677af51d6871fbfe703f314",
+    "approved": "2026-12-11"
+  },
+  "pirate-ace-b.careermemory.memory_lines.fled.1.system-faae7186de42": {
+    "language": "de",
+    "take": 3,
+    "takeHash": "eadbdb917bc26cee8d0feb592bc937f385ecc8a275bd831f67ac275c3be4be66",
+    "displayHash": "3526ebef147729db98b041eac8cb770cc73d0960ab4fac2797683d4fcbfceb0d",
+    "approved": "2026-12-11"
+  },
+  "pirate-novice-b.game.tactical_lines.kill.0": {
+    "language": "de",
+    "take": 1,
+    "takeHash": "14e0ccbd1c9cfe436c7de6409fe26de58c3bfd6aa8b70d796ffd5591c3f5d723",
+    "displayHash": "2332b7d594589b1ea5ae13c20c7bf7021d3f141caed9bf494e7214fbcda75eb6",
+    "approved": "2026-12-08"
+  },
+  "pirate-novice-b.pilots.pilot_lines.flamboyant.contact.3": {
+    "language": "de",
+    "take": 1,
+    "takeHash": "33573e0f79cf61cb1f93f60dfa61de412e85c2ca7d4fbdd90032427aa77f8ade",
+    "displayHash": "652b001b48897868ead5f441487d1fd4fca787590fc428d3862df984ef5d230c",
+    "approved": "2026-12-11"
+  },
+  "pirate-novice-b.pilots.pilot_lines.flamboyant.surrender.flee.0": {
+    "language": "de",
+    "take": 2,
+    "takeHash": "40f5b743860b276b67845b193729341c7ee83713140e874b6ab9514bab8b7993",
+    "displayHash": "22c221bcf5dff88111d74881d3cd10bbc1623ec0484cae981e7d844fab43aebf",
+    "approved": "2026-12-11"
+  },
+  "pirate-novice-b.pilots.pilot_lines.flamboyant.surrender.pay.0": {
+    "language": "de",
+    "take": 2,
+    "takeHash": "d5c0039755cf99f85c7bb1d839e45cf3d5caea8bd77fe4adeb3a8c838fec3719",
+    "displayHash": "6c60e36d286b3c52f3f471e1a753e78fb8ed01667bcc58c8dcfa162d96481b14",
+    "approved": "2026-12-11"
+  },
+  "pirate-novice-b.pilots.pilot_lines.flamboyant.taunt.6": {
+    "language": "de",
+    "take": 3,
+    "takeHash": "5ccd3c69077b36ac17e1ff3dc3dcdd49f5328fc3cdac5b147e4f54671d864b6d",
+    "displayHash": "35e70c0597d017b460b1177f5544ae8796897ebf6c58e21438738e25770cbc68",
+    "approved": "2026-12-08"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.1.system-8d35f8e03bca": {
+    "language": "de",
+    "take": 1,
+    "takeHash": "c10f88480990af9b7c6c582fa7b1e90ae2f7fc74e9f4102f9c36a4dc9ffd16ee",
+    "displayHash": "48cebbb33aec9e7e4531b6406b2941ccf57d8fed86c18930846ac33d1019e59b",
+    "approved": "2026-12-08"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.1.system-ef4152b8ba34": {
+    "language": "de",
+    "take": 3,
+    "takeHash": "ceac936680bf979d8324e4436b87d0fb39cc065c16a6736c41ec770aaa371049",
+    "displayHash": "f235724f669b7036a4bb9440b4bd753e2e131d49b562f1b165f552c4e70af828",
+    "approved": "2026-12-09"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.2.system-3c521bf4e6fe": {
+    "language": "de",
+    "take": 2,
+    "takeHash": "ca58567ad15fcd2f6df82766df57390d275c363484a88735fbf977c1d539bc7f",
+    "displayHash": "e38b461ae22884b61f1c7776c17305fa1b017a54c069edbd0d7923b559e55ac9",
+    "approved": "2026-12-08"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.2.system-4fe1a52ce7fa": {
+    "language": "de",
+    "take": 3,
+    "takeHash": "6cd436abd606a1c62cfdad7345b17ca54d928e1b56e7855b746cdcf1e08a0b46",
+    "displayHash": "a0b08eca658f50eb5109458b3bd0771f566b10c0a9a9c9aaa9bdf1be4673222f",
+    "approved": "2026-12-08"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.1.system-42626f0af57a": {
+    "language": "de",
+    "take": 3,
+    "takeHash": "3ce26b01b2c43bcf1feebc641679c3ca93438a3aabf49b1ea4ae37d82bd4d9ea",
+    "displayHash": "6baca1040acc70e98b2b451524cb5d2f59d02b4fd5a0164b916ece4d316665e0",
+    "approved": "2026-12-08"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.2.system-841e7bce9a08": {
+    "language": "de",
+    "take": 3,
+    "takeHash": "11edfe3c8e29633bf66537aab9cd1f5236a05624c76a6e537ad146ccea2b7738",
+    "displayHash": "64a42bd4972b8ec95dd153c36e1246adeb10f663f4add99db19b22bacd081aac",
+    "approved": "2026-12-08"
+  },
+  "pirate-veteran-a.game.tactical_lines.spring.0": {
+    "language": "de",
+    "take": 2,
+    "takeHash": "9af112363f767f7926813f017303396af48c3585be07b949a9c4e2e76f0728ea",
+    "displayHash": "c63116ada7640cf6345159a9e547175d9403ff8225f40b371ead7facbba69c17",
+    "approved": "2026-12-09"
+  },
+  "pirate-veteran-b.game.pirate_chase_lines.steady.1": {
+    "language": "de",
+    "take": 3,
+    "takeHash": "b3484aa608cd4956c0061e8555f4016c795004d67f8c28ab560aa0ed77f33308",
+    "displayHash": "acfcb3ea6de05465779a468089cc13af2c88db4e140eb741ed3aa42b6809eebf",
+    "approved": "2026-12-09"
+  },
+  "pirate-veteran-b.game.tactical_lines.cover.2": {
+    "language": "de",
+    "take": 2,
+    "takeHash": "ac7254dedd2d7b66c42a74cea058c55a39a221b39307f7701933e5b76321caf5",
+    "displayHash": "32a7cd17d74d4f96803bbd2ada06756ad5da6fe70864e123873f8e9d867a8945",
+    "approved": "2026-12-09"
   }
 }

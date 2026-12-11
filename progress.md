@@ -2654,3 +2654,9 @@ Physical follow-up on Pixel 8a and iPhone 11
 - Tested the seven flight scenes, six ring views and six close views on both phones. Paired cockpit frames and 2× crops are in `output/playtest/devices/surface-ring-verify/contact-sheet.html` in the main checkout.
 - Fixed Pixel Auto promotion at the salvage and parked-ship close-ups. Both now hold 59.4 fps at 869 px. Forced a GPU reset on Safari and recovered the original Lancer paint. Finished interrupted traffic and shader preparation under the initial dock cover.
 - The warm iPhone’s full-width salvage cost is shared with the release build. Removing the background wreck hulls in a diagnostic reduced its approximately 18 ms draw to 3 ms. The report includes the shipping Auto measurements, native-width trials and Rook memory figures.
+
+## German pirate casting by temperament
+
+Each temperament has three actors. Promotion pins a dedicated rival actor of the same temperament. Saved rivals retain their voice. The offline migration reused 782 accepted German recordings and 16 approvals in the worktree copy. Six actors await audition picks. The outstanding pirate queue has 1,274 lines, including 404 rival lines.
+
+All 2,165 automated tests passed with the eight local collision fixtures present. The desktop German voice check played the migrated pirate bark through the radio and reported no page errors.
