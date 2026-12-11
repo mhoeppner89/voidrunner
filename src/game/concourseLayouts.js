@@ -3,123 +3,243 @@
 const freeze=value=>{for(const child of Object.values(value))if(child&&typeof child==='object')freeze(child);return Object.freeze(value);};
 export const CONCOURSE_LAYOUTS=freeze({
  "wardstone-wardstone-keep": {
-  scale: 1.18,
-  rotationDeg: { yaw: -9, pitch: 0, roll: 0 },
+  scale: 1.05,
+  rotationDeg: { yaw: -11.0, pitch: 0, roll: 0 },
   placements: {
-   desktop: { ship: { x: .5, y: .785, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .5, y: .785, zoom: 1 }, buttons: {} }
+   desktop: { ship: { x: .418, y: .78, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .42, y: .79, zoom: 1 }, buttons: {} }
   }
  },
  "whitewater-loadout": {
-  scale: 1.18,
-  rotationDeg: { yaw: 10, pitch: 0, roll: 0 },
+  scale: 1.04,
+  rotationDeg: { yaw: 25.0, pitch: 0, roll: 0 },
   placements: {
-   desktop: { ship: { x: .5, y: .836, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .5, y: .836, zoom: 1 }, buttons: {} }
+   desktop: { ship: { x: .387, y: .68, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .39, y: .78, zoom: 1 }, buttons: {} }
   }
  },
  "lumen-lumen-promenade": {
-  scale: 1.18,
-  rotationDeg: { yaw: 10, pitch: 0, roll: 0 },
+  scale: 1.21,
+  rotationDeg: { yaw: -3.0, pitch: 0, roll: 0 },
   placements: {
-   desktop: { ship: { x: .5, y: .801, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .5, y: .801, zoom: 1 }, buttons: {} }
+   desktop: { ship: { x: .551, y: .71, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .55, y: .79, zoom: 1 }, buttons: {} }
   }
  },
  "braidwater-locks": {
-  scale: 1.18,
-  rotationDeg: { yaw: -9, pitch: 0, roll: 0 },
+  scale: 1.04,
+  rotationDeg: { yaw: 1.0, pitch: 0, roll: 0 },
   placements: {
-   desktop: { ship: { x: .5, y: .811, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .5, y: .811, zoom: 1 }, buttons: {} }
+   desktop: { ship: { x: .49, y: .83, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .49, y: .79, zoom: 1 }, buttons: {} }
   }
  },
  "common-tank-pier": {
-  scale: 1.18,
-  rotationDeg: { yaw: 10, pitch: 0, roll: 0 },
+  scale: 1.09,
+  rotationDeg: { yaw: -29.0, pitch: 0, roll: 0 },
   placements: {
-   desktop: { ship: { x: .5, y: .826, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .5, y: .826, zoom: 1 }, buttons: {} }
+   desktop: { ship: { x: .49, y: .68, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .49, y: .78, zoom: 1 }, buttons: {} }
   }
  },
  "beacon-hold": {
-  scale: 1.18,
-  rotationDeg: { yaw: -9, pitch: 0, roll: 0 },
+  scale: 1.16,
+  rotationDeg: { yaw: -18.0, pitch: 0, roll: 0 },
   placements: {
-   desktop: { ship: { x: .5, y: .806, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .5, y: .806, zoom: 1 }, buttons: {} }
+   desktop: { ship: { x: .51, y: .71, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .51, y: .79, zoom: 1 }, buttons: {} }
   }
  },
  "clean-berth": {
-  scale: 1.18,
-  rotationDeg: { yaw: 10, pitch: 0, roll: 0 },
+  scale: 1.07,
+  rotationDeg: { yaw: 12.0, pitch: 0, roll: 0 },
   placements: {
-   desktop: { ship: { x: .5, y: .793, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .5, y: .793, zoom: 1 }, buttons: {} }
+   desktop: { ship: { x: .346, y: .75, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .35, y: .79, zoom: 1 }, buttons: {} }
   }
  },
  "harrow-range-office": {
-  scale: 1.18,
-  rotationDeg: { yaw: -9, pitch: 0, roll: 0 },
+  scale: 1.08,
+  rotationDeg: { yaw: 26.0, pitch: 0, roll: 0 },
   placements: {
-   desktop: { ship: { x: .5, y: .804, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .5, y: .804, zoom: 1 }, buttons: {} }
+   desktop: { ship: { x: .562, y: .7, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .56, y: .79, zoom: 1 }, buttons: {} }
   }
  },
  "injector-bank": {
-  scale: 1.18,
-  rotationDeg: { yaw: 10, pitch: 0, roll: 0 },
+  scale: 1.16,
+  rotationDeg: { yaw: 20.0, pitch: 0, roll: 0 },
   placements: {
-   desktop: { ship: { x: .5, y: .83, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .5, y: .83, zoom: 1 }, buttons: {} }
+   desktop: { ship: { x: .531, y: .73, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .53, y: .79, zoom: 1 }, buttons: {} }
   }
  },
  "lazaret-lazaret-annex": {
-  scale: 1.18,
-  rotationDeg: { yaw: -9, pitch: 0, roll: 0 },
+  scale: 1.14,
+  rotationDeg: { yaw: -14.0, pitch: 0, roll: 0 },
   placements: {
-   desktop: { ship: { x: .5, y: .795, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .5, y: .795, zoom: 1 }, buttons: {} }
+   desktop: { ship: { x: .551, y: .66, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .55, y: .749, zoom: 1 }, buttons: {} }
   }
  },
  "reserve-collar": {
-  scale: 1.18,
-  rotationDeg: { yaw: 10, pitch: 0, roll: 0 },
+  scale: 1.08,
+  rotationDeg: { yaw: 3.0, pitch: 0, roll: 0 },
   placements: {
-   desktop: { ship: { x: .5, y: .805, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .5, y: .805, zoom: 1 }, buttons: {} }
+   desktop: { ship: { x: .459, y: .8, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .46, y: .79, zoom: 1 }, buttons: {} }
   }
  },
  "triskel-triskel-annex": {
   scale: 1.18,
-  rotationDeg: { yaw: -9, pitch: 0, roll: 0 },
+  rotationDeg: { yaw: -5.0, pitch: 0, roll: 0 },
   placements: {
-   desktop: { ship: { x: .5, y: .814, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .5, y: .814, zoom: 1 }, buttons: {} }
+   desktop: { ship: { x: .521, y: .72, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .52, y: .79, zoom: 1 }, buttons: {} }
   }
  },
  "ember-drift-ember-quarry": {
-  scale: 1.18,
-  rotationDeg: { yaw: -9, pitch: 0, roll: 0 },
+  scale: 1.06,
+  rotationDeg: { yaw: -16.0, pitch: 0, roll: 0 },
   placements: {
-   desktop: { ship: { x: .5, y: .799, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .5, y: .799, zoom: 1 }, buttons: {} }
+   desktop: { ship: { x: .428, y: .67, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .43, y: .765, zoom: 1 }, buttons: {} }
   }
  },
  "ringflame-coldtrap-gasworks": {
-  scale: 1.18,
-  rotationDeg: { yaw: 10, pitch: 0, roll: 0 },
+  scale: 1.12,
+  rotationDeg: { yaw: 5.0, pitch: 0, roll: 0 },
   placements: {
-   desktop: { ship: { x: .5, y: .806, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .5, y: .806, zoom: 1 }, buttons: {} }
+   desktop: { ship: { x: .49, y: .77, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .49, y: .79, zoom: 1 }, buttons: {} }
   }
  },
  "ringflame-ringflame-works": {
-  scale: 1.18,
-  rotationDeg: { yaw: -9, pitch: 0, roll: 0 },
+  scale: 1.16,
+  rotationDeg: { yaw: 16.0, pitch: 0, roll: 0 },
   placements: {
-   desktop: { ship: { x: .5, y: .788, zoom: 1 }, buttons: {} },
-   phone: { ship: { x: .5, y: .788, zoom: 1 }, buttons: {} }
+   desktop: { ship: { x: .51, y: .72, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .51, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
+ "sable-cut-sable-stockade": {
+  scale: 1.16,
+  rotationDeg: { yaw: 7.0, pitch: 0, roll: 0 },
+  placements: {
+   desktop: { ship: { x: .469, y: .76, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .47, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
+ "farwatch-farwatch-observatory": {
+  scale: 1.08,
+  rotationDeg: { yaw: -14.0, pitch: 0, roll: 0 },
+  placements: {
+   desktop: { ship: { x: .551, y: .67, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .55, y: .765, zoom: 1 }, buttons: {} }
+  }
+ },
+ "hushstep-torchwell": {
+  scale: 1.15,
+  rotationDeg: { yaw: 11.0, pitch: 0, roll: 0 },
+  placements: {
+   desktop: { ship: { x: .541, y: .73, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .54, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
+ "morrow-morrow-gardens": {
+  scale: 1.08,
+  rotationDeg: { yaw: -21.0, pitch: 0, roll: 0 },
+  placements: {
+   desktop: { ship: { x: .479, y: .66, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .48, y: .749, zoom: 1 }, buttons: {} }
+  }
+ },
+ "morrow-saffron-orchard": {
+  scale: 1.15,
+  rotationDeg: { yaw: 21.0, pitch: 0, roll: 0 },
+  placements: {
+   desktop: { ship: { x: .51, y: .64, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .51, y: .718, zoom: 1 }, buttons: {} }
+  }
+ },
+ "parallax-parallax-observatory": {
+  scale: 1.15,
+  rotationDeg: { yaw: 0.0, pitch: 0, roll: 0 },
+  placements: {
+   desktop: { ship: { x: .5, y: .78, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .5, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
+ "unmoored-assembly": {
+  scale: 1.2,
+  rotationDeg: { yaw: -2.0, pitch: 0, roll: 0 },
+  placements: {
+   desktop: { ship: { x: .459, y: .72, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .46, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
+ "ironlock-ironlock-stockade": {
+  scale: 1.04,
+  rotationDeg: { yaw: 0.0, pitch: 0, roll: 0 },
+  placements: {
+   desktop: { ship: { x: .5, y: .75, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .5, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
+ "saltvault-saltvault-stockade": {
+  scale: 1.14,
+  rotationDeg: { yaw: 16.0, pitch: 0, roll: 0 },
+  placements: {
+   desktop: { ship: { x: .438, y: .73, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .44, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
+ "truce-mooring": {
+  scale: 1.16,
+  rotationDeg: { yaw: -18.0, pitch: 0, roll: 0 },
+  placements: {
+   desktop: { ship: { x: .582, y: .72, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .58, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
+ "last-light-observatory": {
+  scale: 1.02,
+  rotationDeg: { yaw: -8.0, pitch: 0, roll: 0 },
+  placements: {
+   desktop: { ship: { x: .479, y: .78, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .48, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
+ "millpond-storage": {
+  scale: 1.16,
+  rotationDeg: { yaw: 5.0, pitch: 0, roll: 0 },
+  placements: {
+   desktop: { ship: { x: .479, y: .76, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .48, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
+ "verdant-verdant-reserve": {
+  scale: 1.14,
+  rotationDeg: { yaw: -17.0, pitch: 0, roll: 0 },
+  placements: {
+   desktop: { ship: { x: .521, y: .72, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .52, y: .79, zoom: 1 }, buttons: {} }
+  }
+ },
+ "claim-step": {
+  scale: 1.01,
+  rotationDeg: { yaw: 18.0, pitch: 0, roll: 0 },
+  placements: {
+   desktop: { ship: { x: .449, y: .65, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .45, y: .734, zoom: 1 }, buttons: {} }
+  }
+ },
+ "slatefall-slatefall-quarry": {
+  scale: 1.01,
+  rotationDeg: { yaw: -25.0, pitch: 0, roll: 0 },
+  placements: {
+   desktop: { ship: { x: .428, y: .75, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .43, y: .79, zoom: 1 }, buttons: {} }
   }
  },
  "oath-quay": {
@@ -934,66 +1054,6 @@ export const CONCOURSE_LAYOUTS=freeze({
    }
   }
  },
- "argent": {
-  "scale": 1.9458,
-  "rotationDeg": {
-   "yaw": 18,
-   "pitch": 0,
-   "roll": 3
-  },
-  "placements": {
-   "phone": {
-    "ship": {
-     "x": 0.52019,
-     "y": 0.82312,
-     "zoom": 1
-    },
-    "buttons": {
-     "services": {
-      "x": 0.13865,
-      "y": 0.73086
-     },
-     "market": {
-      "x": 0.78781,
-      "y": 0.72519
-     },
-     "bar": {
-      "x": 0.45254,
-      "y": 0.04663
-     },
-     "den": {
-      "x": 0.57184,
-      "y": 0.32142
-     }
-    }
-   },
-   "desktop": {
-    "ship": {
-     "x": 0.53269,
-     "y": 0.77083,
-     "zoom": 1
-    },
-    "buttons": {
-     "services": {
-      "x": 0.17072,
-      "y": 0.72157
-     },
-     "market": {
-      "x": 0.81733,
-      "y": 0.67321
-     },
-     "bar": {
-      "x": 0.40173,
-      "y": 0.1761
-     },
-     "den": {
-      "x": 0.61895,
-      "y": 0.39911
-     }
-    }
-   }
-  }
- },
  "gatehouse-twelve": {
   "scale": 2.288,
   "rotationDeg": {
@@ -1244,58 +1304,6 @@ export const CONCOURSE_LAYOUTS=freeze({
   placements: {
    desktop: { ship: { x: .5, y: .795, zoom: 1 }, buttons: {} },
    phone: { ship: { x: .5, y: .79, zoom: 1 }, buttons: {} }
-  }
- },
- "torchwell": {
-  "scale": 1.32,
-  "rotationDeg": {
-   "yaw": -98,
-   "pitch": 0,
-   "roll": 0
-  },
-  "placements": {
-   "phone": {
-    "ship": {
-     "x": 0.50451,
-     "y": 0.77546,
-     "zoom": 1
-    },
-    "buttons": {
-     "services": {
-      "x": 0.63066,
-      "y": 0.60601
-     },
-     "bar": {
-      "x": 0.5848,
-      "y": 0.23923
-     },
-     "den": {
-      "x": 0.07512,
-      "y": 0.65517
-     }
-    }
-   },
-   "desktop": {
-    "ship": {
-     "x": 0.49,
-     "y": 0.72966,
-     "zoom": 1
-    },
-    "buttons": {
-     "services": {
-      "x": 0.61731,
-      "y": 0.69832
-     },
-     "bar": {
-      "x": 0.55925,
-      "y": 0.31307
-     },
-     "den": {
-      "x": 0.14237,
-      "y": 0.63503
-     }
-    }
-   }
   }
  },
  "nacre": {

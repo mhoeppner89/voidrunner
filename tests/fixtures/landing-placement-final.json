@@ -931,66 +931,6 @@
         }
       }
     },
-    "argent": {
-      "scale": 1.9458,
-      "rotationDeg": {
-        "yaw": 18,
-        "pitch": 0,
-        "roll": 3
-      },
-      "placements": {
-        "phone": {
-          "ship": {
-            "x": 0.52019,
-            "y": 0.82312,
-            "zoom": 1
-          },
-          "buttons": {
-            "services": {
-              "x": 0.13865,
-              "y": 0.73086
-            },
-            "market": {
-              "x": 0.78781,
-              "y": 0.72519
-            },
-            "bar": {
-              "x": 0.45254,
-              "y": 0.04663
-            },
-            "den": {
-              "x": 0.57184,
-              "y": 0.32142
-            }
-          }
-        },
-        "desktop": {
-          "ship": {
-            "x": 0.53269,
-            "y": 0.77083,
-            "zoom": 1
-          },
-          "buttons": {
-            "services": {
-              "x": 0.17072,
-              "y": 0.72157
-            },
-            "market": {
-              "x": 0.81733,
-              "y": 0.67321
-            },
-            "bar": {
-              "x": 0.40173,
-              "y": 0.1761
-            },
-            "den": {
-              "x": 0.61895,
-              "y": 0.39911
-            }
-          }
-        }
-      }
-    },
     "gatehouse-twelve": {
       "scale": 2.288,
       "rotationDeg": {
@@ -1158,58 +1098,6 @@
             "den": {
               "x": 0.50154,
               "y": 0.41807
-            }
-          }
-        }
-      }
-    },
-    "torchwell": {
-      "scale": 1.32,
-      "rotationDeg": {
-        "yaw": -98,
-        "pitch": 0,
-        "roll": 0
-      },
-      "placements": {
-        "phone": {
-          "ship": {
-            "x": 0.50451,
-            "y": 0.77546,
-            "zoom": 1
-          },
-          "buttons": {
-            "services": {
-              "x": 0.63066,
-              "y": 0.60601
-            },
-            "bar": {
-              "x": 0.5848,
-              "y": 0.23923
-            },
-            "den": {
-              "x": 0.07512,
-              "y": 0.65517
-            }
-          }
-        },
-        "desktop": {
-          "ship": {
-            "x": 0.49,
-            "y": 0.72966,
-            "zoom": 1
-          },
-          "buttons": {
-            "services": {
-              "x": 0.61731,
-              "y": 0.69832
-            },
-            "bar": {
-              "x": 0.55925,
-              "y": 0.31307
-            },
-            "den": {
-              "x": 0.14237,
-              "y": 0.63503
             }
           }
         }
@@ -2108,25 +1996,25 @@
       }
     },
     "wardstone-wardstone-keep": {
-      "scale": 1.18,
+      "scale": 1.05,
       "rotationDeg": {
-        "yaw": -9,
+        "yaw": -11.0,
         "pitch": 0,
         "roll": 0
       },
       "placements": {
         "desktop": {
           "ship": {
-            "x": 0.5,
-            "y": 0.785,
+            "x": 0.418,
+            "y": 0.78,
             "zoom": 1
           },
           "buttons": {}
         },
         "phone": {
           "ship": {
-            "x": 0.5,
-            "y": 0.785,
+            "x": 0.42,
+            "y": 0.79,
             "zoom": 1
           },
           "buttons": {}
@@ -2134,25 +2022,25 @@
       }
     },
     "whitewater-loadout": {
-      "scale": 1.18,
+      "scale": 1.04,
       "rotationDeg": {
-        "yaw": 10,
+        "yaw": 25.0,
         "pitch": 0,
         "roll": 0
       },
       "placements": {
         "desktop": {
           "ship": {
-            "x": 0.5,
-            "y": 0.836,
+            "x": 0.387,
+            "y": 0.68,
             "zoom": 1
           },
           "buttons": {}
         },
         "phone": {
           "ship": {
-            "x": 0.5,
-            "y": 0.836,
+            "x": 0.39,
+            "y": 0.78,
             "zoom": 1
           },
           "buttons": {}
@@ -2160,25 +2048,25 @@
       }
     },
     "lumen-lumen-promenade": {
-      "scale": 1.18,
+      "scale": 1.21,
       "rotationDeg": {
-        "yaw": 10,
+        "yaw": -3.0,
         "pitch": 0,
         "roll": 0
       },
       "placements": {
         "desktop": {
           "ship": {
-            "x": 0.5,
-            "y": 0.801,
+            "x": 0.551,
+            "y": 0.71,
             "zoom": 1
           },
           "buttons": {}
         },
         "phone": {
           "ship": {
-            "x": 0.5,
-            "y": 0.801,
+            "x": 0.55,
+            "y": 0.79,
             "zoom": 1
           },
           "buttons": {}
@@ -2186,25 +2074,25 @@
       }
     },
     "braidwater-locks": {
-      "scale": 1.18,
+      "scale": 1.04,
       "rotationDeg": {
-        "yaw": -9,
+        "yaw": 1.0,
         "pitch": 0,
         "roll": 0
       },
       "placements": {
         "desktop": {
           "ship": {
-            "x": 0.5,
-            "y": 0.811,
+            "x": 0.49,
+            "y": 0.83,
             "zoom": 1
           },
           "buttons": {}
         },
         "phone": {
           "ship": {
-            "x": 0.5,
-            "y": 0.811,
+            "x": 0.49,
+            "y": 0.79,
             "zoom": 1
           },
           "buttons": {}
@@ -2212,25 +2100,25 @@
       }
     },
     "common-tank-pier": {
-      "scale": 1.18,
+      "scale": 1.09,
       "rotationDeg": {
-        "yaw": 10,
+        "yaw": -29.0,
         "pitch": 0,
         "roll": 0
       },
       "placements": {
         "desktop": {
           "ship": {
-            "x": 0.5,
-            "y": 0.826,
+            "x": 0.49,
+            "y": 0.68,
             "zoom": 1
           },
           "buttons": {}
         },
         "phone": {
           "ship": {
-            "x": 0.5,
-            "y": 0.826,
+            "x": 0.49,
+            "y": 0.78,
             "zoom": 1
           },
           "buttons": {}
@@ -2238,25 +2126,25 @@
       }
     },
     "beacon-hold": {
-      "scale": 1.18,
+      "scale": 1.16,
       "rotationDeg": {
-        "yaw": -9,
+        "yaw": -18.0,
         "pitch": 0,
         "roll": 0
       },
       "placements": {
         "desktop": {
           "ship": {
-            "x": 0.5,
-            "y": 0.806,
+            "x": 0.51,
+            "y": 0.71,
             "zoom": 1
           },
           "buttons": {}
         },
         "phone": {
           "ship": {
-            "x": 0.5,
-            "y": 0.806,
+            "x": 0.51,
+            "y": 0.79,
             "zoom": 1
           },
           "buttons": {}
@@ -2264,25 +2152,25 @@
       }
     },
     "clean-berth": {
-      "scale": 1.18,
+      "scale": 1.07,
       "rotationDeg": {
-        "yaw": 10,
+        "yaw": 12.0,
         "pitch": 0,
         "roll": 0
       },
       "placements": {
         "desktop": {
           "ship": {
-            "x": 0.5,
-            "y": 0.793,
+            "x": 0.346,
+            "y": 0.75,
             "zoom": 1
           },
           "buttons": {}
         },
         "phone": {
           "ship": {
-            "x": 0.5,
-            "y": 0.793,
+            "x": 0.35,
+            "y": 0.79,
             "zoom": 1
           },
           "buttons": {}
@@ -2290,25 +2178,25 @@
       }
     },
     "harrow-range-office": {
-      "scale": 1.18,
+      "scale": 1.08,
       "rotationDeg": {
-        "yaw": -9,
+        "yaw": 26.0,
         "pitch": 0,
         "roll": 0
       },
       "placements": {
         "desktop": {
           "ship": {
-            "x": 0.5,
-            "y": 0.804,
+            "x": 0.562,
+            "y": 0.7,
             "zoom": 1
           },
           "buttons": {}
         },
         "phone": {
           "ship": {
-            "x": 0.5,
-            "y": 0.804,
+            "x": 0.56,
+            "y": 0.79,
             "zoom": 1
           },
           "buttons": {}
@@ -2316,25 +2204,25 @@
       }
     },
     "injector-bank": {
-      "scale": 1.18,
+      "scale": 1.16,
       "rotationDeg": {
-        "yaw": 10,
+        "yaw": 20.0,
         "pitch": 0,
         "roll": 0
       },
       "placements": {
         "desktop": {
           "ship": {
-            "x": 0.5,
-            "y": 0.83,
+            "x": 0.531,
+            "y": 0.73,
             "zoom": 1
           },
           "buttons": {}
         },
         "phone": {
           "ship": {
-            "x": 0.5,
-            "y": 0.83,
+            "x": 0.53,
+            "y": 0.79,
             "zoom": 1
           },
           "buttons": {}
@@ -2342,25 +2230,25 @@
       }
     },
     "lazaret-lazaret-annex": {
-      "scale": 1.18,
+      "scale": 1.14,
       "rotationDeg": {
-        "yaw": -9,
+        "yaw": -14.0,
         "pitch": 0,
         "roll": 0
       },
       "placements": {
         "desktop": {
           "ship": {
-            "x": 0.5,
-            "y": 0.795,
+            "x": 0.551,
+            "y": 0.66,
             "zoom": 1
           },
           "buttons": {}
         },
         "phone": {
           "ship": {
-            "x": 0.5,
-            "y": 0.795,
+            "x": 0.55,
+            "y": 0.749,
             "zoom": 1
           },
           "buttons": {}
@@ -2368,25 +2256,25 @@
       }
     },
     "reserve-collar": {
-      "scale": 1.18,
+      "scale": 1.08,
       "rotationDeg": {
-        "yaw": 10,
+        "yaw": 3.0,
         "pitch": 0,
         "roll": 0
       },
       "placements": {
         "desktop": {
           "ship": {
-            "x": 0.5,
-            "y": 0.805,
+            "x": 0.459,
+            "y": 0.8,
             "zoom": 1
           },
           "buttons": {}
         },
         "phone": {
           "ship": {
-            "x": 0.5,
-            "y": 0.805,
+            "x": 0.46,
+            "y": 0.79,
             "zoom": 1
           },
           "buttons": {}
@@ -2396,23 +2284,23 @@
     "triskel-triskel-annex": {
       "scale": 1.18,
       "rotationDeg": {
-        "yaw": -9,
+        "yaw": -5.0,
         "pitch": 0,
         "roll": 0
       },
       "placements": {
         "desktop": {
           "ship": {
-            "x": 0.5,
-            "y": 0.814,
+            "x": 0.521,
+            "y": 0.72,
             "zoom": 1
           },
           "buttons": {}
         },
         "phone": {
           "ship": {
-            "x": 0.5,
-            "y": 0.814,
+            "x": 0.52,
+            "y": 0.79,
             "zoom": 1
           },
           "buttons": {}
@@ -2420,25 +2308,25 @@
       }
     },
     "ember-drift-ember-quarry": {
-      "scale": 1.18,
+      "scale": 1.06,
       "rotationDeg": {
-        "yaw": -9,
+        "yaw": -16.0,
         "pitch": 0,
         "roll": 0
       },
       "placements": {
         "desktop": {
           "ship": {
-            "x": 0.5,
-            "y": 0.799,
+            "x": 0.428,
+            "y": 0.67,
             "zoom": 1
           },
           "buttons": {}
         },
         "phone": {
           "ship": {
-            "x": 0.5,
-            "y": 0.799,
+            "x": 0.43,
+            "y": 0.765,
             "zoom": 1
           },
           "buttons": {}
@@ -2446,25 +2334,25 @@
       }
     },
     "ringflame-coldtrap-gasworks": {
-      "scale": 1.18,
+      "scale": 1.12,
       "rotationDeg": {
-        "yaw": 10,
+        "yaw": 5.0,
         "pitch": 0,
         "roll": 0
       },
       "placements": {
         "desktop": {
           "ship": {
-            "x": 0.5,
-            "y": 0.806,
+            "x": 0.49,
+            "y": 0.77,
             "zoom": 1
           },
           "buttons": {}
         },
         "phone": {
           "ship": {
-            "x": 0.5,
-            "y": 0.806,
+            "x": 0.49,
+            "y": 0.79,
             "zoom": 1
           },
           "buttons": {}
@@ -2472,9 +2360,165 @@
       }
     },
     "ringflame-ringflame-works": {
-      "scale": 1.18,
+      "scale": 1.16,
       "rotationDeg": {
-        "yaw": -9,
+        "yaw": 16.0,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.51,
+            "y": 0.72,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.51,
+            "y": 0.79,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "sable-cut-sable-stockade": {
+      "scale": 1.16,
+      "rotationDeg": {
+        "yaw": 7.0,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.469,
+            "y": 0.76,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.47,
+            "y": 0.79,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "farwatch-farwatch-observatory": {
+      "scale": 1.08,
+      "rotationDeg": {
+        "yaw": -14.0,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.551,
+            "y": 0.67,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.55,
+            "y": 0.765,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "hushstep-torchwell": {
+      "scale": 1.15,
+      "rotationDeg": {
+        "yaw": 11.0,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.541,
+            "y": 0.73,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.54,
+            "y": 0.79,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "morrow-morrow-gardens": {
+      "scale": 1.08,
+      "rotationDeg": {
+        "yaw": -21.0,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.479,
+            "y": 0.66,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.48,
+            "y": 0.749,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "morrow-saffron-orchard": {
+      "scale": 1.15,
+      "rotationDeg": {
+        "yaw": 21.0,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.51,
+            "y": 0.64,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.51,
+            "y": 0.718,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "parallax-parallax-observatory": {
+      "scale": 1.15,
+      "rotationDeg": {
+        "yaw": 0.0,
         "pitch": 0,
         "roll": 0
       },
@@ -2482,7 +2526,7 @@
         "desktop": {
           "ship": {
             "x": 0.5,
-            "y": 0.788,
+            "y": 0.78,
             "zoom": 1
           },
           "buttons": {}
@@ -2490,7 +2534,241 @@
         "phone": {
           "ship": {
             "x": 0.5,
-            "y": 0.788,
+            "y": 0.79,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "unmoored-assembly": {
+      "scale": 1.2,
+      "rotationDeg": {
+        "yaw": -2.0,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.459,
+            "y": 0.72,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.46,
+            "y": 0.79,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "ironlock-ironlock-stockade": {
+      "scale": 1.04,
+      "rotationDeg": {
+        "yaw": 0.0,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.75,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.79,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "saltvault-saltvault-stockade": {
+      "scale": 1.14,
+      "rotationDeg": {
+        "yaw": 16.0,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.438,
+            "y": 0.73,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.44,
+            "y": 0.79,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "truce-mooring": {
+      "scale": 1.16,
+      "rotationDeg": {
+        "yaw": -18.0,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.582,
+            "y": 0.72,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.58,
+            "y": 0.79,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "last-light-observatory": {
+      "scale": 1.02,
+      "rotationDeg": {
+        "yaw": -8.0,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.479,
+            "y": 0.78,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.48,
+            "y": 0.79,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "millpond-storage": {
+      "scale": 1.16,
+      "rotationDeg": {
+        "yaw": 5.0,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.479,
+            "y": 0.76,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.48,
+            "y": 0.79,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "verdant-verdant-reserve": {
+      "scale": 1.14,
+      "rotationDeg": {
+        "yaw": -17.0,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.521,
+            "y": 0.72,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.52,
+            "y": 0.79,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "claim-step": {
+      "scale": 1.01,
+      "rotationDeg": {
+        "yaw": 18.0,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.449,
+            "y": 0.65,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.45,
+            "y": 0.734,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "slatefall-slatefall-quarry": {
+      "scale": 1.01,
+      "rotationDeg": {
+        "yaw": -25.0,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.428,
+            "y": 0.75,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.43,
+            "y": 0.79,
             "zoom": 1
           },
           "buttons": {}

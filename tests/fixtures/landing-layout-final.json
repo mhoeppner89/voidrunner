@@ -200,14 +200,6 @@
         "roll": 5
       }
     },
-    "argent": {
-      "scale": 1.9458,
-      "rotationDeg": {
-        "yaw": 18,
-        "pitch": 0,
-        "roll": 3
-      }
-    },
     "gatehouse-twelve": {
       "scale": 2.288,
       "rotationDeg": {
@@ -230,14 +222,6 @@
         "yaw": 85,
         "pitch": 0,
         "roll": 3
-      }
-    },
-    "torchwell": {
-      "scale": 1.32,
-      "rotationDeg": {
-        "yaw": -98,
-        "pitch": 0,
-        "roll": 0
       }
     },
     "nacre": {
@@ -497,89 +481,89 @@
       }
     },
     "wardstone-wardstone-keep": {
-      "scale": 1.18,
+      "scale": 1.05,
       "rotationDeg": {
-        "yaw": -9,
+        "yaw": -11.0,
         "pitch": 0,
         "roll": 0
       }
     },
     "whitewater-loadout": {
-      "scale": 1.18,
+      "scale": 1.04,
       "rotationDeg": {
-        "yaw": 10,
+        "yaw": 25.0,
         "pitch": 0,
         "roll": 0
       }
     },
     "lumen-lumen-promenade": {
-      "scale": 1.18,
+      "scale": 1.21,
       "rotationDeg": {
-        "yaw": 10,
+        "yaw": -3.0,
         "pitch": 0,
         "roll": 0
       }
     },
     "braidwater-locks": {
-      "scale": 1.18,
+      "scale": 1.04,
       "rotationDeg": {
-        "yaw": -9,
+        "yaw": 1.0,
         "pitch": 0,
         "roll": 0
       }
     },
     "common-tank-pier": {
-      "scale": 1.18,
+      "scale": 1.09,
       "rotationDeg": {
-        "yaw": 10,
+        "yaw": -29.0,
         "pitch": 0,
         "roll": 0
       }
     },
     "beacon-hold": {
-      "scale": 1.18,
+      "scale": 1.16,
       "rotationDeg": {
-        "yaw": -9,
+        "yaw": -18.0,
         "pitch": 0,
         "roll": 0
       }
     },
     "clean-berth": {
-      "scale": 1.18,
+      "scale": 1.07,
       "rotationDeg": {
-        "yaw": 10,
+        "yaw": 12.0,
         "pitch": 0,
         "roll": 0
       }
     },
     "harrow-range-office": {
-      "scale": 1.18,
+      "scale": 1.08,
       "rotationDeg": {
-        "yaw": -9,
+        "yaw": 26.0,
         "pitch": 0,
         "roll": 0
       }
     },
     "injector-bank": {
-      "scale": 1.18,
+      "scale": 1.16,
       "rotationDeg": {
-        "yaw": 10,
+        "yaw": 20.0,
         "pitch": 0,
         "roll": 0
       }
     },
     "lazaret-lazaret-annex": {
-      "scale": 1.18,
+      "scale": 1.14,
       "rotationDeg": {
-        "yaw": -9,
+        "yaw": -14.0,
         "pitch": 0,
         "roll": 0
       }
     },
     "reserve-collar": {
-      "scale": 1.18,
+      "scale": 1.08,
       "rotationDeg": {
-        "yaw": 10,
+        "yaw": 3.0,
         "pitch": 0,
         "roll": 0
       }
@@ -587,31 +571,151 @@
     "triskel-triskel-annex": {
       "scale": 1.18,
       "rotationDeg": {
-        "yaw": -9,
+        "yaw": -5.0,
         "pitch": 0,
         "roll": 0
       }
     },
     "ember-drift-ember-quarry": {
-      "scale": 1.18,
+      "scale": 1.06,
       "rotationDeg": {
-        "yaw": -9,
+        "yaw": -16.0,
         "pitch": 0,
         "roll": 0
       }
     },
     "ringflame-coldtrap-gasworks": {
-      "scale": 1.18,
+      "scale": 1.12,
       "rotationDeg": {
-        "yaw": 10,
+        "yaw": 5.0,
         "pitch": 0,
         "roll": 0
       }
     },
     "ringflame-ringflame-works": {
-      "scale": 1.18,
+      "scale": 1.16,
       "rotationDeg": {
-        "yaw": -9,
+        "yaw": 16.0,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    "sable-cut-sable-stockade": {
+      "scale": 1.16,
+      "rotationDeg": {
+        "yaw": 7.0,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    "farwatch-farwatch-observatory": {
+      "scale": 1.08,
+      "rotationDeg": {
+        "yaw": -14.0,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    "hushstep-torchwell": {
+      "scale": 1.15,
+      "rotationDeg": {
+        "yaw": 11.0,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    "morrow-morrow-gardens": {
+      "scale": 1.08,
+      "rotationDeg": {
+        "yaw": -21.0,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    "morrow-saffron-orchard": {
+      "scale": 1.15,
+      "rotationDeg": {
+        "yaw": 21.0,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    "parallax-parallax-observatory": {
+      "scale": 1.15,
+      "rotationDeg": {
+        "yaw": 0.0,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    "unmoored-assembly": {
+      "scale": 1.2,
+      "rotationDeg": {
+        "yaw": -2.0,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    "ironlock-ironlock-stockade": {
+      "scale": 1.04,
+      "rotationDeg": {
+        "yaw": 0.0,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    "saltvault-saltvault-stockade": {
+      "scale": 1.14,
+      "rotationDeg": {
+        "yaw": 16.0,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    "truce-mooring": {
+      "scale": 1.16,
+      "rotationDeg": {
+        "yaw": -18.0,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    "last-light-observatory": {
+      "scale": 1.02,
+      "rotationDeg": {
+        "yaw": -8.0,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    "millpond-storage": {
+      "scale": 1.16,
+      "rotationDeg": {
+        "yaw": 5.0,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    "verdant-verdant-reserve": {
+      "scale": 1.14,
+      "rotationDeg": {
+        "yaw": -17.0,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    "claim-step": {
+      "scale": 1.01,
+      "rotationDeg": {
+        "yaw": 18.0,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    "slatefall-slatefall-quarry": {
+      "scale": 1.01,
+      "rotationDeg": {
+        "yaw": -25.0,
         "pitch": 0,
         "roll": 0
       }

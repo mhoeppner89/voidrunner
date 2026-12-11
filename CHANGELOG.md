@@ -1,3 +1,8 @@
+## 0.8.2sc — Dock rooms at every port
+
+- Repainted the dock rooms at fifteen ports from Wardstone Keep to Ringflame Works.
+- The final fifteen ports, including Sable Stockade, Farwatch Observatory and Torchwell, now have their own painted concourses, social rooms and markets.
+
 ## 0.8.2sb — Frontier dock paintings
 
 - Fifteen ports from Wardstone Keep to Ringflame Works have dedicated concourses, bars or contract terminals, and markets.
