@@ -1,3 +1,8 @@
+## 0.8.2rz — Frontier dock rooms
+
+- Added dedicated concourses, bars or contract terminals, and markets at ten ports from Netloft Workshop to Keelworks Yard.
+- Recast the Highglass Gallery bar and repainted the Resolute, Foundry and Sentinel terminals with distinct consoles and displays.
+
 ## 0.8.2ry — Early-career docks
 
 - Resolute Garrison, Argent Shipworks, Foundry Exchange, Bulwark Garrison, Sentinel Anchorage, Drifthead Terminal, Highglass Gallery and Horizon Terraces have their own dock rooms.

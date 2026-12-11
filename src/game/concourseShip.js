@@ -22,6 +22,16 @@ export const CONCOURSE_HULL_SCALE={atlas:1.48,mule:1.3,torsas:1.28,andromeda:1.1
 const staging=(id,options)=>Object.freeze({key:0xcbdcef,sky:0x809bb8,ground:0x263448,rim:0x82b4df,keyIntensity:2.4,fill:.75,rimIntensity:.45,environment:.7,exposure:1,shadow:.34,reflection:.06,elevation:5,position:[-2,8,-5],rimPosition:[4,3,5],...options,...CONCOURSE_LAYOUTS[id]});
 // Match the light sources and floor finish painted into each individual plate.
 export const CONCOURSE_STAGING=Object.freeze({
+ 'netloft-workshop':staging('netloft-workshop',{key:0xffd49f,sky:0x6c7d9d,ground:0x645347,rim:0xc0ad8e,reflection:0.022,keyIntensity:2.2,fill:0.73}),
+ 'siltbank-colony':staging('siltbank-colony',{key:0xffc391,sky:0x697285,ground:0x67423b,rim:0xec9e7b,reflection:0.022,keyIntensity:2.2,fill:0.73}),
+ 'tideglass-cooperative':staging('tideglass-cooperative',{key:0xe5edbf,sky:0x7d93ae,ground:0x4f6050,rim:0xadcbac,reflection:0.022,keyIntensity:2.2,fill:0.73}),
+ 'weir-exchange':staging('weir-exchange',{key:0xffd19b,sky:0x6786aa,ground:0x4e565d,rim:0x8dbbd7,reflection:0.022,keyIntensity:2.2,fill:0.73}),
+ 'bonded-pier':staging('bonded-pier',{key:0xe8e8d5,sky:0x7f91ad,ground:0x505054,rim:0xb6c8d1,reflection:0.022,keyIntensity:2.2,fill:0.73}),
+ 'kestrel-shelter':staging('kestrel-shelter',{key:0xffd7a4,sky:0x6e88a5,ground:0x524d49,rim:0xf7a167,reflection:0.022,keyIntensity:2.2,fill:0.73}),
+ 'march-cipher-relay':staging('march-cipher-relay',{key:0xf0dda8,sky:0x739ab7,ground:0x384551,rim:0xd3c880,reflection:0.022,keyIntensity:2.2,fill:0.73}),
+ 'spindle-spindle-exchange':staging('spindle-spindle-exchange',{key:0xffc990,sky:0x718493,ground:0x5c4c44,rim:0xf0a36d,reflection:0.022,keyIntensity:2.2,fill:0.73}),
+ 'march-needlepoint-relay':staging('march-needlepoint-relay',{key:0xf1c8a9,sky:0x737f9d,ground:0x544849,rim:0xd19a81,reflection:0.022,keyIntensity:2.2,fill:0.73}),
+ 'keelworks-keelworks-yard':staging('keelworks-keelworks-yard',{key:0xffd39b,sky:0x697d9f,ground:0x424e60,rim:0xd7b180,reflection:0.022,keyIntensity:2.2,fill:0.73}),
  'march-resolute-garrison':staging('march-resolute-garrison',{key:0xffd9a8,sky:0x7690ae,ground:0x3e4a5a,rim:0xb0c3e1,keyIntensity:2.2,fill:.75,reflection:.024,position:[-4,9,-5]}),
  'argent-argent':staging('argent-argent',{key:0xe0e7f2,sky:0x7d8ca6,ground:0x5d5652,rim:0xf8bd8b,keyIntensity:2.28,fill:.77,reflection:.031,position:[-4,9,-5]}),
  'foundry-exchange':staging('foundry-exchange',{key:0xffce97,sky:0x687d96,ground:0x574b43,rim:0xfea961,keyIntensity:2.12,fill:.72,reflection:.021,position:[-4,8,-4]}),

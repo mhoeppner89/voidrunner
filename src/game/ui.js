@@ -144,9 +144,59 @@ const observerTime = (seconds) => {
 // silently falling back to an unrelated concourse image.
 
 const DOCK_ART_BY_LOCATION = Object.freeze({
+    'netloft-workshop': Object.freeze({
+        concourse: './art/locations/simplified/concourse-netloft-hd-clean-v2.webp',
+        bar: './art/locations/simplified/mission-netloft-hd-clean-v2.webp',
+        market: './art/locations/simplified/market-netloft-hd-clean-v2.webp',
+    }),
+    'siltbank-colony': Object.freeze({
+        concourse: './art/locations/simplified/concourse-siltbank-hd-clean-v2.webp',
+        bar: './art/locations/simplified/mission-siltbank-hd-clean-v2.webp',
+        market: './art/locations/simplified/market-siltbank-hd-clean-v2.webp',
+    }),
+    'tideglass-cooperative': Object.freeze({
+        concourse: './art/locations/simplified/concourse-tideglass-hd-clean-v2.webp',
+        bar: './art/locations/simplified/mission-tideglass-hd-clean-v2.webp',
+        market: './art/locations/simplified/market-tideglass-hd-clean-v2.webp',
+    }),
+    'weir-exchange': Object.freeze({
+        concourse: './art/locations/simplified/concourse-weir-hd-clean-v2.webp',
+        bar: './art/locations/simplified/mission-weir-hd-clean-v2.webp',
+        market: './art/locations/simplified/market-weir-hd-clean-v2.webp',
+    }),
+    'bonded-pier': Object.freeze({
+        concourse: './art/locations/simplified/concourse-bonded-hd-clean-v2.webp',
+        bar: './art/locations/simplified/mission-bonded-hd-clean-v2.webp',
+        market: './art/locations/simplified/market-bonded-hd-clean-v2.webp',
+    }),
+    'kestrel-shelter': Object.freeze({
+        concourse: './art/locations/simplified/concourse-kestrel-hd-clean-v2.webp',
+        bar: './art/locations/simplified/bar-kestrel-hd-clean-v2.webp',
+        market: './art/locations/simplified/market-kestrel-hd-clean-v2.webp',
+    }),
+    'march-cipher-relay': Object.freeze({
+        concourse: './art/locations/simplified/concourse-cipher-hd-clean-v2.webp',
+        bar: './art/locations/simplified/mission-cipher-hd-clean-v2.webp',
+        market: './art/locations/simplified/market-cipher-hd-clean-v2.webp',
+    }),
+    'spindle-spindle-exchange': Object.freeze({
+        concourse: './art/locations/simplified/concourse-spindle-hd-clean-v2.webp',
+        bar: './art/locations/simplified/mission-spindle-hd-clean-v2.webp',
+        market: './art/locations/simplified/market-spindle-hd-clean-v2.webp',
+    }),
+    'march-needlepoint-relay': Object.freeze({
+        concourse: './art/locations/simplified/concourse-needlepoint-hd-clean-v2.webp',
+        bar: './art/locations/simplified/mission-needlepoint-hd-clean-v2.webp',
+        market: './art/locations/simplified/market-needlepoint-hd-clean-v2.webp',
+    }),
+    'keelworks-keelworks-yard': Object.freeze({
+        concourse: './art/locations/simplified/concourse-keelworks-hd-clean-v2.webp',
+        bar: './art/locations/simplified/bar-keelworks-hd-clean-v2.webp',
+        market: './art/locations/simplified/market-keelworks-hd-clean-v2.webp',
+    }),
     'march-resolute-garrison': Object.freeze({
         concourse: './art/locations/simplified/concourse-resolute-hd-clean-v2.webp',
-        bar: './art/locations/simplified/mission-resolute-hd-clean-v2.webp',
+        bar: './art/locations/simplified/mission-resolute-hd-clean-v3.webp',
         market: './art/locations/simplified/market-resolute-hd-clean-v2.webp',
     }),
     'argent-argent': Object.freeze({
@@ -156,7 +206,7 @@ const DOCK_ART_BY_LOCATION = Object.freeze({
     }),
     'foundry-exchange': Object.freeze({
         concourse: './art/locations/simplified/concourse-foundry-hd-clean-v2.webp',
-        bar: './art/locations/simplified/mission-foundry-hd-clean-v2.webp',
+        bar: './art/locations/simplified/mission-foundry-hd-clean-v3.webp',
         market: './art/locations/simplified/market-foundry-hd-clean-v2.webp',
     }),
     'bulwark-bulwark-garrison': Object.freeze({
@@ -166,7 +216,7 @@ const DOCK_ART_BY_LOCATION = Object.freeze({
     }),
     'bulwark-sentinel-anchorage': Object.freeze({
         concourse: './art/locations/simplified/concourse-sentinel-hd-clean-v2.webp',
-        bar: './art/locations/simplified/mission-sentinel-hd-clean-v2.webp',
+        bar: './art/locations/simplified/mission-sentinel-hd-clean-v3.webp',
         market: './art/locations/simplified/market-sentinel-hd-clean-v2.webp',
     }),
     'drifthead-terminal': Object.freeze({
@@ -176,7 +226,7 @@ const DOCK_ART_BY_LOCATION = Object.freeze({
     }),
     'highglass-gallery': Object.freeze({
         concourse: './art/locations/simplified/concourse-highglass-hd-clean-v2.webp',
-        bar: './art/locations/simplified/bar-highglass-hd-clean-v2.webp',
+        bar: './art/locations/simplified/bar-highglass-hd-clean-v3.webp',
         market: './art/locations/simplified/market-highglass-hd-clean-v2.webp',
     }),
     'march-horizon-terraces': Object.freeze({
@@ -357,6 +407,46 @@ const ACTIVE_DOCK_ART_BY_LOCATION = Object.freeze(Object.fromEntries(
 ));
 // Centers of the painted service-room features, in uncropped image UVs.
 const DOCK_ROOM_HOTSPOTS = {
+    'netloft-workshop': {
+        bar: { missions: [.14,.287], guilds: [.855,.296] },
+        market: { commodities: [.139,.656], equipment: [.456,.618], shipyard: [.792,.621] },
+    },
+    'siltbank-colony': {
+        bar: { missions: [.189,.278], guilds: [.816,.286] },
+        market: { commodities: [.122,.735], equipment: [.458,.667], shipyard: [.799,.684] },
+    },
+    'tideglass-cooperative': {
+        bar: { missions: [.196,.333], guilds: [.813,.315] },
+        market: { commodities: [.167,.694], equipment: [.436,.647], shipyard: [.8,.655] },
+    },
+    'weir-exchange': {
+        bar: { missions: [.17,.302], guilds: [.823,.305] },
+        market: { commodities: [.14,.692], equipment: [.463,.672], shipyard: [.835,.657] },
+    },
+    'bonded-pier': {
+        bar: { missions: [.196,.335], guilds: [.817,.335] },
+        market: { commodities: [.16,.728], equipment: [.45,.672], shipyard: [.79,.673] },
+    },
+    'kestrel-shelter': {
+        bar: { missions: [.152,.206], guilds: [.852,.245], people: [[.194,.609], [.469,.603], [.751,.607]] },
+        market: { commodities: [.151,.658], equipment: [.427,.592], shipyard: [.814,.601] },
+    },
+    'march-cipher-relay': {
+        bar: { missions: [.162,.327], guilds: [.845,.324] },
+        market: { commodities: [.124,.759], equipment: [.441,.67], shipyard: [.803,.665] },
+    },
+    'spindle-spindle-exchange': {
+        bar: { missions: [.176,.348], guilds: [.824,.351] },
+        market: { commodities: [.141,.665], equipment: [.467,.61], shipyard: [.826,.652] },
+    },
+    'march-needlepoint-relay': {
+        bar: { missions: [.166,.344], guilds: [.825,.34] },
+        market: { commodities: [.125,.693], equipment: [.425,.658], shipyard: [.786,.666] },
+    },
+    'keelworks-keelworks-yard': {
+        bar: { missions: [.169,.243], guilds: [.873,.23], people: [[.185,.599], [.47,.601], [.754,.6]] },
+        market: { commodities: [.159,.677], equipment: [.449,.618], shipyard: [.813,.64] },
+    },
     'march-resolute-garrison': {
         bar: { missions: [.203,.268], guilds: [.826,.263] },
         market: { commodities: [.175,.765], equipment: [.437,.757], shipyard: [.685,.767] },
@@ -382,7 +472,7 @@ const DOCK_ROOM_HOTSPOTS = {
         market: { commodities: [.13,.794], equipment: [.438,.702], shipyard: [.729,.635] },
     },
     'highglass-gallery': {
-        bar: { missions: [.089,.289], guilds: [.911,.29], people: [[.18,.603], [.47,.626], [.753,.619]] },
+        bar: { missions: [.089,.289], guilds: [.911,.29], people: [[.18,.591], [.47,.606], [.752,.609]] },
         market: { commodities: [.169,.687], equipment: [.448,.625], shipyard: [.766,.576] },
     },
     'march-horizon-terraces': {
@@ -741,7 +831,7 @@ const radarWarpFraction = (fraction, combat, scan, scanDisplay = 0.7, combatDisp
     return scanDisplay + (fraction - scan) * ((1 - scanDisplay) / (1 - scan));
 };
 
-const GAME_VERSION = '0.8.2ry';
+const GAME_VERSION = '0.8.2rz';
 const shipRoleLabel = role => ({allrounder:'All-rounder',industrial:'Industrial freighter',interceptor:'Interceptor',fighter:'Fighter',bomber:'Bomber',transport:'Transport'}[role] ?? role);
 // Local art review flags. `dev-dock` opens any concourse directly and
 // `dev-ship` selects the initial hull, so visual checks do not require a
@@ -770,6 +860,16 @@ const VESPER_POINTER_ANCHORS = Object.freeze({
 // deliberately background-space coordinates, so cover-cropping the same
 // 1672×941 plate at another viewport keeps the hull on its landing area.
 const CONCOURSE_PREVIEW_ANCHORS = Object.freeze({
+    'netloft-workshop': Object.freeze({ shadowX: 836, shadowY: 758, services: { x: 210, y: 548 }, bar: { x: 823, y: 512 }, market: { x: 1338, y: 548 } }),
+    'siltbank-colony': Object.freeze({ shadowX: 836, shadowY: 747, services: { x: 225, y: 543 }, bar: { x: 815, y: 508 }, market: { x: 1358, y: 534 } }),
+    'tideglass-cooperative': Object.freeze({ shadowX: 828, shadowY: 752, services: { x: 224, y: 529 }, bar: { x: 821, y: 514 }, market: { x: 1374, y: 543 } }),
+    'weir-exchange': Object.freeze({ shadowX: 826, shadowY: 759, services: { x: 214, y: 561 }, bar: { x: 813, y: 540 }, market: { x: 1348, y: 552 } }),
+    'bonded-pier': Object.freeze({ shadowX: 826, shadowY: 758, services: { x: 226, y: 554 }, bar: { x: 820, y: 539 }, market: { x: 1354, y: 544 } }),
+    'kestrel-shelter': Object.freeze({ shadowX: 828, shadowY: 774, services: { x: 208, y: 576 }, bar: { x: 820, y: 565 }, market: { x: 1340, y: 574 } }),
+    'march-cipher-relay': Object.freeze({ shadowX: 819, shadowY: 766, services: { x: 215, y: 551 }, bar: { x: 833, y: 534 }, market: { x: 1360, y: 549 } }),
+    'spindle-spindle-exchange': Object.freeze({ shadowX: 834, shadowY: 765, services: { x: 219, y: 554 }, bar: { x: 818, y: 541 }, market: { x: 1333, y: 550 } }),
+    'march-needlepoint-relay': Object.freeze({ shadowX: 831, shadowY: 768, services: { x: 208, y: 574 }, bar: { x: 821, y: 548 }, market: { x: 1352, y: 571 } }),
+    'keelworks-keelworks-yard': Object.freeze({ shadowX: 839, shadowY: 758, services: { x: 208, y: 541 }, bar: { x: 825, y: 528 }, market: { x: 1356, y: 537 } }),
     'march-resolute-garrison': Object.freeze({ shadowX: 836, shadowY: 774, services: { x: 214, y: 556 }, bar: { x: 826, y: 569 }, market: { x: 1331, y: 552 } }),
     'argent-argent': Object.freeze({ shadowX: 819, shadowY: 772, services: { x: 251, y: 598 }, bar: { x: 824, y: 595 }, market: { x: 1350, y: 592 } }),
     'foundry-exchange': Object.freeze({ shadowX: 828, shadowY: 756, services: { x: 251, y: 552 }, bar: { x: 827, y: 554 }, market: { x: 1343, y: 546 } }),

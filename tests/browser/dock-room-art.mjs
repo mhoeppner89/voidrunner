@@ -7,18 +7,28 @@ import {LOCATIONS} from '../../src/game/data.js';
 await isolateBrowserProfiles(import.meta.url, ['desktop', 'pixel7-landscape']);
 
 const ports = {
+    'netloft-workshop': ['netloft', 'mission'],
+    'siltbank-colony': ['siltbank', 'mission'],
+    'tideglass-cooperative': ['tideglass', 'mission'],
+    'weir-exchange': ['weir', 'mission'],
+    'bonded-pier': ['bonded', 'mission'],
+    'kestrel-shelter': ['kestrel', 'bar'],
+    'march-cipher-relay': ['cipher', 'mission'],
+    'spindle-spindle-exchange': ['spindle', 'mission'],
+    'march-needlepoint-relay': ['needlepoint', 'mission'],
+    'keelworks-keelworks-yard': ['keelworks', 'bar'],
     'aperture-exchange': ['aperture', 'mission', {concourse: 3, mission: 3, market: 3}],
     'march-crosswind-exchange': ['crosswind', 'bar', {bar: 3}],
     'march-lantern-promenade': ['lantern', 'bar', {bar: 4}],
     'turntable-mooring': ['turntable', 'mission'],
     'march-breakwater-bastion': ['breakwater', 'mission'],
-    'march-resolute-garrison': ['resolute', 'mission'],
+    'march-resolute-garrison': ['resolute', 'mission', {mission: 3}],
     'argent-argent': ['argent-shipworks', 'bar'],
-    'foundry-exchange': ['foundry', 'mission'],
+    'foundry-exchange': ['foundry', 'mission', {mission: 3}],
     'bulwark-bulwark-garrison': ['bulwark-garrison', 'mission'],
-    'bulwark-sentinel-anchorage': ['sentinel', 'mission'],
+    'bulwark-sentinel-anchorage': ['sentinel', 'mission', {mission: 3}],
     'drifthead-terminal': ['drifthead', 'mission'],
-    'highglass-gallery': ['highglass', 'bar'],
+    'highglass-gallery': ['highglass', 'bar', {bar: 3}],
     'march-horizon-terraces': ['horizon', 'bar'],
 };
 const selectedPorts = (process.env.VR_LOCATIONS ?? Object.keys(ports).join(',')).split(',');

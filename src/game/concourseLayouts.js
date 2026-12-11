@@ -2,6 +2,86 @@
 // Positions use the station scene below the header; rotations are XYZ degrees.
 const freeze=value=>{for(const child of Object.values(value))if(child&&typeof child==='object')freeze(child);return Object.freeze(value);};
 export const CONCOURSE_LAYOUTS=freeze({
+ "netloft-workshop": {
+  scale: 1.2,
+  rotationDeg: { yaw: -9, pitch: 0, roll: 0 },
+  placements: {
+   desktop: { ship: { x: .5, y: .806, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .5, y: .805, zoom: 1 }, buttons: {} }
+  }
+ },
+ "siltbank-colony": {
+  scale: 1.2,
+  rotationDeg: { yaw: -9, pitch: 0, roll: 0 },
+  placements: {
+   desktop: { ship: { x: .5, y: .794, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .5, y: .805, zoom: 1 }, buttons: {} }
+  }
+ },
+ "tideglass-cooperative": {
+  scale: 1.2,
+  rotationDeg: { yaw: 9, pitch: 0, roll: 0 },
+  placements: {
+   desktop: { ship: { x: .495, y: .799, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .495, y: .805, zoom: 1 }, buttons: {} }
+  }
+ },
+ "weir-exchange": {
+  scale: 1.2,
+  rotationDeg: { yaw: 9, pitch: 0, roll: 0 },
+  placements: {
+   desktop: { ship: { x: .494, y: .807, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .494, y: .805, zoom: 1 }, buttons: {} }
+  }
+ },
+ "bonded-pier": {
+  scale: 1.2,
+  rotationDeg: { yaw: -9, pitch: 0, roll: 0 },
+  placements: {
+   desktop: { ship: { x: .494, y: .806, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .494, y: .805, zoom: 1 }, buttons: {} }
+  }
+ },
+ "kestrel-shelter": {
+  scale: 1.2,
+  rotationDeg: { yaw: 9, pitch: 0, roll: 0 },
+  placements: {
+   desktop: { ship: { x: .495, y: .823, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .495, y: .805, zoom: 1 }, buttons: {} }
+  }
+ },
+ "march-cipher-relay": {
+  scale: 1.2,
+  rotationDeg: { yaw: -9, pitch: 0, roll: 0 },
+  placements: {
+   desktop: { ship: { x: .49, y: .814, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .49, y: .805, zoom: 1 }, buttons: {} }
+  }
+ },
+ "spindle-spindle-exchange": {
+  scale: 1.2,
+  rotationDeg: { yaw: 10, pitch: 0, roll: 0 },
+  placements: {
+   desktop: { ship: { x: .499, y: .813, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .499, y: .805, zoom: 1 }, buttons: {} }
+  }
+ },
+ "march-needlepoint-relay": {
+  scale: 1.2,
+  rotationDeg: { yaw: -9, pitch: 0, roll: 0 },
+  placements: {
+   desktop: { ship: { x: .497, y: .816, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .497, y: .805, zoom: 1 }, buttons: {} }
+  }
+ },
+ "keelworks-keelworks-yard": {
+  scale: 1.2,
+  rotationDeg: { yaw: 10, pitch: 0, roll: 0 },
+  placements: {
+   desktop: { ship: { x: .502, y: .806, zoom: 1 }, buttons: {} },
+   phone: { ship: { x: .502, y: .805, zoom: 1 }, buttons: {} }
+  }
+ },
  "march-resolute-garrison": {
   scale: 1.22,
   rotationDeg: { yaw: -8, pitch: 0, roll: 0 },

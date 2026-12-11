@@ -1594,6 +1594,266 @@
           "buttons": {}
         }
       }
+    },
+    "netloft-workshop": {
+      "scale": 1.2,
+      "rotationDeg": {
+        "yaw": -9,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.806,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.805,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "siltbank-colony": {
+      "scale": 1.2,
+      "rotationDeg": {
+        "yaw": -9,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.794,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.5,
+            "y": 0.805,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "tideglass-cooperative": {
+      "scale": 1.2,
+      "rotationDeg": {
+        "yaw": 9,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.495,
+            "y": 0.799,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.495,
+            "y": 0.805,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "weir-exchange": {
+      "scale": 1.2,
+      "rotationDeg": {
+        "yaw": 9,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.494,
+            "y": 0.807,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.494,
+            "y": 0.805,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "bonded-pier": {
+      "scale": 1.2,
+      "rotationDeg": {
+        "yaw": -9,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.494,
+            "y": 0.806,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.494,
+            "y": 0.805,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "kestrel-shelter": {
+      "scale": 1.2,
+      "rotationDeg": {
+        "yaw": 9,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.495,
+            "y": 0.823,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.495,
+            "y": 0.805,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "march-cipher-relay": {
+      "scale": 1.2,
+      "rotationDeg": {
+        "yaw": -9,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.49,
+            "y": 0.814,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.49,
+            "y": 0.805,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "spindle-spindle-exchange": {
+      "scale": 1.2,
+      "rotationDeg": {
+        "yaw": 10,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.499,
+            "y": 0.813,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.499,
+            "y": 0.805,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "march-needlepoint-relay": {
+      "scale": 1.2,
+      "rotationDeg": {
+        "yaw": -9,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.497,
+            "y": 0.816,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.497,
+            "y": 0.805,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
+    },
+    "keelworks-keelworks-yard": {
+      "scale": 1.2,
+      "rotationDeg": {
+        "yaw": 10,
+        "pitch": 0,
+        "roll": 0
+      },
+      "placements": {
+        "desktop": {
+          "ship": {
+            "x": 0.502,
+            "y": 0.806,
+            "zoom": 1
+          },
+          "buttons": {}
+        },
+        "phone": {
+          "ship": {
+            "x": 0.502,
+            "y": 0.805,
+            "zoom": 1
+          },
+          "buttons": {}
+        }
+      }
     }
   }
 }

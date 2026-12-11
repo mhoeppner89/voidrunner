@@ -3,6 +3,16 @@ import * as THREE from 'three';
 // Top faces of the painted landing pads, in original image UVs (top left).
 // These stay fixed to the artwork when a ship flies away or an editor moves it.
 export const CONCOURSE_PADS=Object.freeze({
+ 'netloft-workshop':[[.226,.659],[.768,.659],[.975,.925],[.031,.925]],
+ 'siltbank-colony':[[.267,.659],[.734,.659],[.938,.91],[.063,.91]],
+ 'tideglass-cooperative':[[.192,.657],[.798,.657],[.982,.916],[.024,.916]],
+ 'weir-exchange':[[.24,.686],[.736,.686],[.927,.907],[.057,.907]],
+ 'bonded-pier':[[.23,.657],[.773,.657],[.979,.924],[.026,.924]],
+ 'kestrel-shelter':[[.22,.714],[.775,.714],[.966,.919],[.027,.919]],
+ 'march-cipher-relay':[[.209,.713],[.772,.713],[.954,.916],[.041,.916]],
+ 'spindle-spindle-exchange':[[.241,.676],[.752,.676],[.967,.912],[.029,.912]],
+ 'march-needlepoint-relay':[[.211,.71],[.785,.71],[.981,.92],[.016,.92]],
+ 'keelworks-keelworks-yard':[[.259,.684],[.745,.684],[.958,.917],[.052,.917]],
  'march-resolute-garrison':[[.24,.708],[.756,.708],[.948,.931],[.044,.931]],
  'argent-argent':[[.198,.719],[.765,.719],[.958,.926],[.033,.926]],
  'foundry-exchange':[[.199,.696],[.791,.696],[.965,.901],[.019,.901]],
