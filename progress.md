@@ -2700,3 +2700,5 @@ Follow-up: hired career wingmen. Phase 1 adds a persistent hired escort, guarded
 Phase 2 adds independent ship slots, the local fit selector, direct purchases, mixed orders, training, rival memory and eight script cues. Duplicate ownership, import, quote and progression checks passed.
 
 Phase 3 shares the live mining controller across player and partner bays. Tests passed for the last unit of cargo, claim history, scanned ore, physical return and threat cancellation.
+
+Career wingmen verification. The Chrome probe covers recruitment, separate orders, two warrant fights, a paid demand, hyperdrive, a gate, reload, ejection, insurance, towing and a two-unit mining delivery. The first receipt names the pilot and defeated mark, with 4,890 cr in pay and 960 cr in service. The tier III mixed pair cost 20.42% of gross across 30 first departures. The dedicated high-risk trade route lost four escort hulls. The paired raid added 0.042 ms at p95 for two pilots. No phone was connected. The bilingual script contains eight new actor entries. Audio production is still pending.

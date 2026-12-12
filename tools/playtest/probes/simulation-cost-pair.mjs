@@ -16,7 +16,7 @@ for(let trial=1;trial<=repeat;trial++)for(const scene of scenes){
     const children=[];
     try{
         for(const build of trial%2?['base','next']:['next','base']){
-            const env={...process.env,ROOT:roots[build],SCENES:scene,PAIRED_STEPS:'1'};
+            const env={...process.env,ROOT:roots[build],HIRES:build==='base'?process.env.BASE_HIRES??'0':process.env.HIRES??'0',SCENES:scene,PAIRED_STEPS:'1'};
             if(env.ATTRIBUTION)env.ATTRIBUTION=resolve(env.ATTRIBUTION,String(trial),build);
             const proc=spawn(process.execPath,[...process.execArgv,script],{
                 env,
