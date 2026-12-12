@@ -1,3 +1,9 @@
+## 0.8.2sj — Word gets around
+
+- Something happens on the way more often: about every three to four minutes of flight a call comes in that you can answer or ignore. New ones join the distress calls: a Concord patrol fighting Red Talons that you can join on either side, a nervous smuggler with three sealed crates for a nearby den, a dark derelict whose recorder still holds a market price, and a tip about a wanted pirate nearby.
+- People remember what you did. Kill the pirate who kept hunting you, bring in a dangerous bounty, save a crew or help a patrol, and the bar, traffic control and even pirates talk about it, first in that system and later across the sector. Run from a patrol or get caught smuggling and they will stop you more often for a while; help one and they wave you through.
+- Dangerous space carries better hardware. Morrigan pirates far from home fly with tier II gear and drop it, while rare and legendary finds stay just as rare.
+
 ## 0.8.2si — Career that pays every way
 
 - Every career pays about the same now: trading, freight, bounty hunting, mining and salvage all earn roughly 7,000–7,800 credits a minute. Riskier work pays more: jobs in dangerous space earn 10, 30 or 60 % extra, and freight that crosses a gate pays 4,000 for the first gate and 3,000 for each further one.
