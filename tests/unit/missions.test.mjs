@@ -8,6 +8,7 @@ import {
     failExpiredMissions,
     generateMissionOffers,
     guildJoinCost,
+    hearBarMessage,
     joinGuild,
     refreshMissionOffers,
 } from '../../src/game/missions.js';
@@ -111,6 +112,8 @@ const projection = (offers) => offers.map((offer) => ({
     const freshBoard = fresh(130);
     const firstStages = LOCAL_CONTRACT_CHAIN_IDS.map((chainId) => LOCAL_CONTRACT_CATALOG
         .find((stage) => stage.chainId === chainId && stage.stageIndex === 1));
+    for (const stage of firstStages.filter(stage => stage.personal))
+        assert.ok(hearBarMessage(freshBoard, stage.origin, stage.id));
     const authored = authoredOffers(freshBoard);
     assert.equal(authored.length, LOCAL_CONTRACT_CHAIN_IDS.length);
     assert.deepEqual(authored.map((offer) => offer.id).sort(), firstStages.map((stage) => stage.id).sort());

@@ -1,4 +1,5 @@
 import {join} from 'node:path';
+import {BAR_MESSAGES} from '../../src/game/localContracts.js';
 import {ADVENTURE_DIALOGUES} from '../../src/game/adventureDialogues.js';
 import {TRAVEL_RADIO} from '../../src/game/tutorialRadio.js';
 import {TUTORIAL_FLIGHT_LESSONS, TUTORIAL_STEPS} from '../../src/game/tutorialCampaign.js';
@@ -238,6 +239,8 @@ export async function extract() {
         }
     }
     adventureScript(ADVENTURE_DIALOGUES,add);
+    for (const job of BAR_MESSAGES.values())
+        add('localContracts', job.id + '.briefing', aliases[job.personId] ?? job.personId, job.briefing, {context:'station'});
     stationScript(add,cast);chatterScript(add);flightGuidance(add);inlineScript(add);distressScript(add);
     const previous=await optionalJson(join(author,'script.json'));
     const lines=preservePoolIds([...ids.values()],previous?.lines && [...new Map(previous.lines.map(l=>[l.templateId??l.id,l.templateId?{...l,id:l.templateId}:l])).values()]);
