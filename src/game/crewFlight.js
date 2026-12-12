@@ -111,6 +111,7 @@ export function dockCrew(session,port) {
         const count=flight?.drawn?.length;
         if(!pilot.ship)wing.log.push(t('{name} ejected.',{name}));
         else if(count)wing.log.push(t(count===1?'{name} drew a pursuer off you.':'{name} drew {count} pursuers off you.',{name,count}));
+        else if(flight?.defeated)wing.log.push(t('{name} took down {target}.',{name,target:flight.defeated}));
         else if(flight?.fight && pilot.order==='defensive')wing.log.push(t('{name} flew cover.',{name}));
         delete pilot.flight;
         if(!pilot.ship)continue;

@@ -4691,6 +4691,7 @@ export const DE_CATALOG = {
     "{name} promoted to {rank}.": "{name} ist jetzt {rank}.",
     "{name} drew {count} pursuers off you.": "{name} hat dir {count} Verfolger abgenommen.",
     "{name} drew a pursuer off you.": "{name} hat dir einen Verfolger abgenommen.",
+    "{name} took down {target}.": "{name} hat {target} abgeschossen.",
     "{name} flew cover.": "{name} hat dir Deckung gegeben.",
     "{name} ejected.": "{name} ist ausgestiegen.",
     "{name} stood down.": "{name} bleibt am Boden.",

@@ -183,3 +183,64 @@ test('a mid-flight loss reopens as one unpaid claim and the ejected seat still e
     assert.ok(crewAction(save,'replace',pilot.id,'wayfarer'));
     assert.ok(!crewAction(save,'replace',pilot.id,'wayfarer'));
 });
+
+test('the receipt names a confirmed victory after a mid-flight checkpoint',async()=>{
+    const s=career(),pilot=hire(s.save);
+    await s.launch();
+    const wing=s.ships.find(a=>a.crewPilot);
+    const enemy=s.spawnShip('pirate',[...wing.position]);
+    s.wingOrderCommand('aggressive');
+    s.damageShip(enemy,1e6,wing.id);
+    checkpointCrew(s);
+    const save=hydrateSave(JSON.parse(JSON.stringify(s.save)));
+    const resumed=career(save);
+    resumed.dockAt('helix',true);
+    assert.ok(save.wing.log.some(line=>line.includes(pilot.name)&&line.includes(enemy.name)));
+    assert.equal(save.player.stats.kills,0);
+    assert.equal(save.wing.pilots[0].sorties,11);
+});
+
+test('the player alone captures a prize, sharing the 1.2x award exactly once',async()=>{
+    const s=career();hire(s.save);
+    await s.launch();
+    const wing=s.ships.find(a=>a.crewPilot);
+    const enemy=s.spawnShip('pirate',[...wing.position]);
+    Object.assign(enemy,{surrendered:true,poweredDown:true,bountyValue:1000});
+    const before=s.save.player.credits;
+    s.damageShip(enemy,1e6,wing.id);
+    assert.ok(s.claimSurrendered(enemy));
+    s.damageShip(enemy,1e6,wing.id);
+    assert.equal(s.claimSurrendered(enemy),false);
+    assert.equal(s.save.player.credits-before,1080);
+    assert.equal(s.save.wing.pay,120);
+    assert.ok(enemy.captured&&enemy.hull>0);
+});
+
+test('the pilot remembers a rival who downed them until the next successful radio call',async()=>{
+    const s=career(),pilot=hire(s.save);
+    await s.launch();
+    const wing=s.ships.find(a=>a.crewPilot);
+    const enemy=s.spawnShip('pirate',[...wing.position]);
+    enemy.rival=true;
+    s.save.world.rival={callsign:enemy.name,meetings:1};
+    s.damageShip(wing,1e6,enemy.id);
+    assert.deepEqual(pilot.grudge,{name:enemy.name,meeting:1});
+    s.save.world.rival=null;
+    s.dockAt('helix',true);
+    assert.ok(crewAction(s.save,'replace',pilot.id,'wayfarer'));
+    await s.launch();
+    const returning=s.spawnShip('pirate',[...s.save.player.position]);
+    returning.rival=true;
+    s.save.world.rival={callsign:enemy.name,meetings:2};
+    const hireling=s.ships.find(a=>a.crewPilot&&a.hull>0);
+    const {updateCrew}=await import('../../src/game/crewFlight.js');
+    s.updateAttackAI=()=>{};
+    s.sayPilotLine=()=>false;
+    updateCrew(s,hireling,1/60);
+    assert.ok(pilot.grudge);
+    let spoken;
+    s.sayPilotLine=(_,line)=>{spoken=line;return true;};
+    updateCrew(s,hireling,1/60);
+    assert.equal(spoken,"It's him again.");
+    assert.equal(pilot.grudge,undefined);
+});

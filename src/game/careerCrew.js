@@ -51,6 +51,7 @@ export function normalizeWing(save, raw) {
         if(!save.player.dockedAt && Array.isArray(raw.deployed) && raw.deployed.includes(p.id)) {
             const f=pilot.flight;
             p.flight={job:!!f?.job,fight:!!f?.fight,retreat:!!f?.retreat,
+                defeated:typeof f?.defeated==='string'?f.defeated:undefined,
                 drawn:Array.isArray(f?.drawn)?f.drawn.filter(id=>typeof id==='string'):[],
                 position:f?.position,velocity:f?.velocity,rotation:f?.rotation};
             wing.deployed.push(p.id);

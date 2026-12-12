@@ -12434,6 +12434,13 @@ export class GameSession extends FieldCollision {
             const pilot=this.ships.find(s=>s.id===ship.targetId && s.hull>0);
             if(pilot)this.sayPilotLine(pilot,CAREER_WING_LINES.thanks);
         }
+        if(ship.hostile && crewShot(attackerId)){
+            const pilot=this.save.wing.pilots.find(p=>'hire-'+p.id===attackerId);
+            if(pilot?.flight){
+                pilot.flight.fight=true;
+                pilot.flight.defeated=ship.name;
+            }
+        }
         if (ship.hostile && credited) {
             // Just fought off a threat: calm the lanes for a while.
             this.lastCombatAt = this.save.world.time;
