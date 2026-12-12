@@ -166,7 +166,7 @@ test('traffic waits for a quiet channel, and a visiting pilot reports across the
     try {
         setLanguage('en');
         assert.doesNotMatch(marketLine(event,'patron'), /Medigel|Rookhaven/);
-        assert.match(marketLine(event,'traffic'), /Medigel/);
+        assert.match(marketLine(event,'traffic'), /bring us medigel\?/);
         setLanguage('de');
         assert.match(marketLine(event,'patron'), /Konvoi/);
     } finally {setLanguage(lang);}

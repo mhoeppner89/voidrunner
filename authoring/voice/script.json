@@ -102968,16 +102968,16 @@
       },
       "text": {
         "de": "Wir haben den anfliegenden Konvoi verloren. Kann uns jemand Elektronik bringen?",
-        "en": "We lost the inbound convoy. Can anyone bring us Electronics?"
+        "en": "We lost the inbound convoy. Can anyone bring us electronics?"
       },
       "hash": {
         "de": "04b4c330f0b37ba0066ecc628e5b795d7592b79de6732f9e7e3727a8f6db98aa",
-        "en": "0d897e05063d1a8781cfa7b549a85d76cdf9c054567ae2469fb22f53e9d2d0a1"
+        "en": "dde7c9abc880c1bf5280b7d691f381ea3b129f128d631b9f2787cd97c959b998"
       },
       "flags": [],
       "spoken": {
         "de": "Wir haben den anfliegenden Konvoi verloren. Kann uns jemand Elektronik bringen?",
-        "en": "We lost the inbound convoy. Can anyone bring us Electronics?"
+        "en": "We lost the inbound convoy. Can anyone bring us electronics?"
       },
       "voice": "announcer-b"
     },
@@ -102992,16 +102992,16 @@
       },
       "text": {
         "de": "Wir haben den anfliegenden Konvoi verloren. Kann uns jemand Protein bringen?",
-        "en": "We lost the inbound convoy. Can anyone bring us Protein?"
+        "en": "We lost the inbound convoy. Can anyone bring us protein?"
       },
       "hash": {
         "de": "ea0a050772119050369d04b78eeb120f634ac0a614da88a2f2b75c70bdaeb6bc",
-        "en": "72410604f003f9ad113cb5226d65159f0b3aec6a822f79f13b6bd68819bb3c69"
+        "en": "47bca341575c82d0173d299567d9a018b3ab82dbd49ad5fe4e600f39e2dcbab7"
       },
       "flags": [],
       "spoken": {
         "de": "Wir haben den anfliegenden Konvoi verloren. Kann uns jemand Protein bringen?",
-        "en": "We lost the inbound convoy. Can anyone bring us Protein?"
+        "en": "We lost the inbound convoy. Can anyone bring us protein?"
       },
       "voice": "announcer-a"
     },
@@ -103016,16 +103016,16 @@
       },
       "text": {
         "de": "Wir haben den anfliegenden Konvoi verloren. Kann uns jemand Luxusgüter bringen?",
-        "en": "We lost the inbound convoy. Can anyone bring us Luxuries?"
+        "en": "We lost the inbound convoy. Can anyone bring us luxuries?"
       },
       "hash": {
         "de": "51933e7b33aa3be8d3d7471f1f64eeaef6ba3e1d6ecc89e367e50397ce1215e0",
-        "en": "a60bc322c8a08346e0cf6f205f174677090730a808a9ede8439ac1552dd361bc"
+        "en": "ba2d24b325d5ee919b4fa5174bf404768852b7f0166f9b7e334851c8c1641883"
       },
       "flags": [],
       "spoken": {
         "de": "Wir haben den anfliegenden Konvoi verloren. Kann uns jemand Luxusgüter bringen?",
-        "en": "We lost the inbound convoy. Can anyone bring us Luxuries?"
+        "en": "We lost the inbound convoy. Can anyone bring us luxuries?"
       },
       "voice": "announcer-b"
     },
@@ -103040,16 +103040,16 @@
       },
       "text": {
         "de": "Wir haben den anfliegenden Konvoi verloren. Kann uns jemand Maschinen bringen?",
-        "en": "We lost the inbound convoy. Can anyone bring us Machinery?"
+        "en": "We lost the inbound convoy. Can anyone bring us machinery?"
       },
       "hash": {
         "de": "beebb073a8eb8449b7bee20e6a6f73b794cf0c3c6ee7abfdf8f279e14dcf871b",
-        "en": "16e51f2642814236bd19cf2fdc02a7206a88946df153615cff9295054cc2f051"
+        "en": "6f1a10182c8e57c177f34d5efe3ca4b72800822289a86c48eef6f9f01e48f0bb"
       },
       "flags": [],
       "spoken": {
         "de": "Wir haben den anfliegenden Konvoi verloren. Kann uns jemand Maschinen bringen?",
-        "en": "We lost the inbound convoy. Can anyone bring us Machinery?"
+        "en": "We lost the inbound convoy. Can anyone bring us machinery?"
       },
       "voice": "announcer-a"
     },
@@ -103064,16 +103064,16 @@
       },
       "text": {
         "de": "Wir haben den anfliegenden Konvoi verloren. Kann uns jemand Medigel bringen?",
-        "en": "We lost the inbound convoy. Can anyone bring us Medigel?"
+        "en": "We lost the inbound convoy. Can anyone bring us medigel?"
       },
       "hash": {
         "de": "f37e97e87113ebb8a80245f2adf760888967e0c56a05e8715dd62b312941cba7",
-        "en": "e14b37aff4664fbffb4a6ead82389f6734d967bc1cde7f55e8f3d7686a63fe22"
+        "en": "f767cf71bda2b8ad7c4495a2d648175b3c1bc60e7e0896444d480a2b9f3bf490"
       },
       "flags": [],
       "spoken": {
         "de": "Wir haben den anfliegenden Konvoi verloren. Kann uns jemand Medigel bringen?",
-        "en": "We lost the inbound convoy. Can anyone bring us Medigel?"
+        "en": "We lost the inbound convoy. Can anyone bring us medigel?"
       },
       "voice": "announcer-b"
     },
@@ -103088,16 +103088,16 @@
       },
       "text": {
         "de": "Wir haben den anfliegenden Konvoi verloren. Kann uns jemand Erz bringen?",
-        "en": "We lost the inbound convoy. Can anyone bring us Ore?"
+        "en": "We lost the inbound convoy. Can anyone bring us ore?"
       },
       "hash": {
         "de": "b1c1b67455453de818227f3e115df7ec549253eb8e7c168be600a78c20f0afee",
-        "en": "1dcb9ed1e4de73bdc04e384499e0cc55667443afaf1fa9a0b10850e06cc8f8ff"
+        "en": "aab147824f224b3361247621fe078b9b56e36cc928125139b1120250b2ce1771"
       },
       "flags": [],
       "spoken": {
         "de": "Wir haben den anfliegenden Konvoi verloren. Kann uns jemand Erz bringen?",
-        "en": "We lost the inbound convoy. Can anyone bring us Ore?"
+        "en": "We lost the inbound convoy. Can anyone bring us ore?"
       },
       "voice": "announcer-a"
     },
@@ -103112,16 +103112,16 @@
       },
       "text": {
         "de": "Wir haben den anfliegenden Konvoi verloren. Kann uns jemand Schrott bringen?",
-        "en": "We lost the inbound convoy. Can anyone bring us Scrap?"
+        "en": "We lost the inbound convoy. Can anyone bring us scrap?"
       },
       "hash": {
         "de": "a12cbb16d6e2712840b6e474e316bd458defd798c0c14ed6109d42d0a490836e",
-        "en": "61e4df2f089492f944bdf791fb4de626d899ba7f0719daa4ca9f50d41c2f348b"
+        "en": "d65af8ca873e91c4031b4a2e8330a92446e80894a2deed31e6bc357f6ac6c410"
       },
       "flags": [],
       "spoken": {
         "de": "Wir haben den anfliegenden Konvoi verloren. Kann uns jemand Schrott bringen?",
-        "en": "We lost the inbound convoy. Can anyone bring us Scrap?"
+        "en": "We lost the inbound convoy. Can anyone bring us scrap?"
       },
       "voice": "announcer-b"
     },
@@ -103136,16 +103136,16 @@
       },
       "text": {
         "de": "Wir haben den anfliegenden Konvoi verloren. Kann uns jemand Wasser bringen?",
-        "en": "We lost the inbound convoy. Can anyone bring us Water?"
+        "en": "We lost the inbound convoy. Can anyone bring us water?"
       },
       "hash": {
         "de": "050b950ef74b0987e64fba82fb4a632c3ca68819d00c076330d2a8e3cb671572",
-        "en": "b19801e5a3daaeb0f39baa74727f4738f238f18afc84b9d62ccd905bcd7d0107"
+        "en": "e2b05cfd496c508efb550417bd066e7b6472b34539bae6caf7528abaa1e09263"
       },
       "flags": [],
       "spoken": {
         "de": "Wir haben den anfliegenden Konvoi verloren. Kann uns jemand Wasser bringen?",
-        "en": "We lost the inbound convoy. Can anyone bring us Water?"
+        "en": "We lost the inbound convoy. Can anyone bring us water?"
       },
       "voice": "announcer-a"
     },

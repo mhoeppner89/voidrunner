@@ -2,7 +2,7 @@ import {COMMODITIES, LOCATIONS, MARKET_LOCATION_IDS} from './data.js';
 import {SYSTEMS} from './galaxy.js';
 import {marketPrice} from './economy.js';
 import {clamp, pick, randomInt, seededRandom} from './random.js';
-import {t} from './i18n.js';
+import {getLanguage, t} from './i18n.js';
 
 const FADE = 300;
 const SECTOR_DELAY = 120;
@@ -157,5 +157,7 @@ export function marketReport(save, channel) {
 export function marketLine(event, channel) {
     if (channel === 'patron') return t(MARKET_RUMOURS[event.kind]);
     const good = Object.keys(event.goods)[0];
-    return t(MARKET_RADIO[event.kind], {good: t(COMMODITIES[good].name)});
+    // English speech names cargo in lower case; German nouns keep their capital.
+    const name = t(COMMODITIES[good].name);
+    return t(MARKET_RADIO[event.kind], {good: getLanguage() === 'de' ? name : name.toLowerCase()});
 }
