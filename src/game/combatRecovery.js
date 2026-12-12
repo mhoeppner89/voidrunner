@@ -1,3 +1,4 @@
+import {hasLargeWreckCover,npcPathBlocked} from './npcNav.js';
 import * as THREE from '../../vendor/three.module.min.js';
 import {veilCoverAvailable} from './locations/veil.js';
 import {sightBlocked} from './locations/thunderheadWeather.js';
@@ -29,7 +30,7 @@ export function planShieldRecovery(session,ship,plan,target,now,distance){
   }
  }
  const critical=ship.shield<ship.maxShield*(novice?.35:ace?.2:.25)*(timid?1.4:aggressive?.75:1);
- const hasCover=session.activeInstanceId || session.coverSections?.length || veilCoverAvailable(session,ship);
+ const hasCover=session.activeInstanceId || hasLargeWreckCover(session) || veilCoverAvailable(session,ship);
  const inField=hasCover && now>=(ship.nextCoverBreak??0);
  const underFire=inField && ship.shieldDelay>0 && ship.shield<ship.maxShield*.6;
  const finishable=target&&target.shield<1&&target.hull<=(target.maxHull??hull?.hull??0)*.4&&ship.hull>ship.maxHull*.4;
@@ -56,7 +57,7 @@ export function planShieldRecovery(session,ship,plan,target,now,distance){
    for(let i=0;i<4;i++){
     r.candidate.copy(plan.position).sub(r.threat).normalize().addScaledVector(i<2?r.side:r.up,i%2===0?.8:-.8).normalize();
     r.end.copy(plan.position).addScaledVector(r.candidate,Math.max(120,stats.maxSpeed*2));
-    const score=plan.nose.dot(r.candidate)-(session.lineBlocked(plan.position,r.end,ship.id)?4:0);
+    const score=plan.nose.dot(r.candidate)-(npcPathBlocked(session,plan.position,r.end,ship.id)?4:0);
     if(score>best){best=score;r.entry.copy(r.candidate);}
    }
    r.turnSign=r.entry.dot(r.side)<0?-1:1;

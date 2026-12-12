@@ -5,6 +5,9 @@ import {session} from '../helpers/session.mjs';
 import {SpaceRenderer,npcShipScaleForVariant} from '../../src/game/render.js';
 import {advanceCover,spawnCover} from '../../src/game/wreckCover.js';
 import {capitalCollisionVariant} from '../../src/game/shipCollision.js';
+import {fieldCombatSteering} from '../../src/game/fieldCombatNav.js';
+import {corridorClear} from '../../src/game/fieldRoadmap.js';
+import {steerToward} from '../../src/game/npcNav.js';
 import {saveGame} from '../../src/game/save.js';
 
 function world(){
@@ -163,4 +166,89 @@ test('the cached roadmap is built against the field alone, never temporary cover
     assert.equal(seen,0);s.ignoreCover=false;
     s.forEachObstacleAlongSegment(new T.Vector3(),new T.Vector3(0,0,-400),o=>{if(o.cover)seen++;});
     assert.ok(seen>0);
+});
+
+function pursuer(s){
+    s.tmpEuler=new T.Euler();
+    s.tmpCollide=new T.Vector3();
+    s.save.player.position=[0,0,-600];
+    const ship=s.spawnShip('pirate',[0,0,0],undefined,undefined,{tier:'veteran',temperament:'steady'},{hullId:'speedster'});
+    s.npcFlightStats(ship);
+    ship.targetId='player';
+    ship.rotation=[0,0,0,1];
+    ship.velocity=[0,0,-ship.speed];
+    return ship;
+}
+
+test('a fighter keeps cruise speed until contact, shoves fresh wreckage and takes the scrape',()=>{
+    const s=world();
+    s.save.world.seed=718;
+    const ship=pursuer(s), hull=ship.hull, target=new T.Vector3(...s.save.player.position), velocity=new T.Vector3();
+    const victim=s.spawnShip('patrol',[0,0,-45],undefined,undefined,undefined,{hullId:'scrapper'});
+    victim.id='victim-718';
+    victim.velocity=[6,0,0];
+    s.hyperdriveInterceptIds=new Set();
+    s.destroyShip(victim,'environment');
+    s.forecastNpcContact=()=>assert.fail('small debris started a hull forecast');
+    s.fireNpcGun=()=>{};
+    for(let i=1;i<=90;i++){
+        s.save.world.time=i/60;
+        advanceCover(s,1/60,400);
+        s.updateAttackAI(ship,target,velocity,1/60);
+        const nav=ship.fieldNav;
+        assert.equal(nav.obstacles.length,0);
+        assert.ok(!nav.active&&!nav.recovering&&!nav.brakingTurn&&!nav.noExit);
+        assert.ok(nav.speedLimit>=ship.speed);
+        if(ship.hull===hull)assert.ok(Math.hypot(...ship.velocity)>=ship.speed-.01);
+        s.resolveNpcCollisions(ship);
+    }
+    assert.ok(ship.position[2]<-70);
+    assert.ok(s.coverSections.some(body=>body.contacts.has(ship.id)));
+    assert.ok(ship.hull<hull&&ship.hull>=hull-5);
+    assert.equal(ship.combatBumpAt,undefined);
+});
+
+test('a fighter plate blocks sight and shots but leaves travel and the last-known approach open',()=>{
+    const s=world(),ship=pursuer(s),[body]=wreck(s,'talon',null,{position:[0,0,-45]});
+    const origin=new T.Vector3(),anchor=surface(body).multiplyScalar(2);
+    assert.ok(s.lineBlocked(origin,anchor));
+    assert.ok(s.firstObstacleHitInfo(origin,anchor).obstacle.cover);
+    assert.ok(corridorClear(s,origin,anchor));
+    const out=new T.Vector3();
+    assert.equal(steerToward(s,ship,anchor,{speed:ship.speed,route:true},out),0);
+    assert.ok(out.dot(anchor.clone().normalize())>.999);
+    ship.playerTrackOccluded=true;
+    s.beginSearch(ship,anchor,'hostile');
+    s.save.world.time+=4;
+    assert.ok(s.updateSearchAI(ship,1/60));
+    assert.equal(ship.search.phase,'approach');
+    s.updateTravelAI(ship,1/60);
+    assert.equal(ship.combatRoute.blocked,false);
+    assert.equal(ship.fieldNav.obstacles.length,0);
+    assert.ok(!ship.fieldNav.active&&ship.fieldNav.speedLimit>=ship.speed);
+});
+
+test('even a small corvette plate and an equally small static wreck still force a turn',()=>{
+    for(const kind of ['corvette','static','freighter']){
+        const s=world(),ship=pursuer(s);
+        const source=kind==='corvette'?'siege':kind==='static'?'talon':'atlas-freighter';
+        const pieces=wreck(s,source,kind==='corvette'?'corvette':null);
+        const body=pieces.sort((a,b)=>a.radius-b.radius)[0];
+        assert.equal(body.radius<11,kind!=='freighter');
+        // Put a real triangle across the centre ray. Use the same geometry
+        // without any breakup metadata for a small authored wreck.
+        const start=surface(body);
+        start.z+=40;
+        ship.position=start.toArray();
+        s.coverSections=kind==='static'?[]:[body];
+        if(kind==='static'){
+            const {x,y,z,box,meshVerts,meshIndices,radius,shape,surfaceOnly,losRadius,collisionRadius}=body;
+            const plate={id:'plate',x,y,z,box,meshVerts,meshIndices,radius,shape,surfaceOnly,losRadius,collisionRadius};
+            s.renderer.derelictCollisionObstacles=new Map([['site',{systemId:s.save.player.systemId,obstacles:[plate]}]]);
+        }
+        const heading=new T.Vector3(0,0,-1),goal=start.clone().addScaledVector(heading,300);
+        assert.equal(corridorClear(s,start,goal),false,kind);
+        const nav=fieldCombatSteering(s,ship,goal,heading,1/60,new T.Vector3());
+        assert.ok(nav.active&&nav.speedLimit<ship.speed,kind);
+    }
 });

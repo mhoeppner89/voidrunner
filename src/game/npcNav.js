@@ -23,6 +23,28 @@ import { GRAVEYARD_GEOMETRY_PROFILES } from './worldData.js';
 import { pilotMod } from './pilots.js';
 import { terrainFlightDistance } from './asteroidTerrain.js';
 
+// Only flight queries skip small breakup sections. Keep the shared collision
+// grid and ordinary sight, firing and projectile rays intact.
+export function npcPathBlocked(session, start, end, id, solidsOnly = false) {
+    return session.lineBlocked(start, end, id, solidsOnly, true);
+}
+
+export function npcFieldObstacles(session) {
+    return session.activeFieldObstacles(session.activeInstanceId, undefined, true);
+}
+
+const largeSection = body => !body.smallDebris;
+export function hasLargeWreckCover(session) {
+    return session.coverSections?.some(largeSection);
+}
+
+export function collectSteeringObstacles(session, state, x, y, z, margin) {
+    state.collectObstacle ??= obstacle => {
+        if (!obstacle.smallDebris) state.obstacles.push(obstacle);
+    };
+    session.forEachObstacleInBox(x-margin, y-margin, z-margin, x+margin, y+margin, z+margin, state.collectObstacle);
+}
+
 const FORWARD = new THREE.Vector3(0, 0, -1);
 const UP = new THREE.Vector3(0, 1, 0);
 // Candidate yaw offsets around the ship's up axis (radians).
@@ -387,6 +409,7 @@ const clearanceAtPoint = (px, py, pz, session, shipClearance, scratch) => {
     let best = Infinity;
     const margin = 200;
     session.forEachObstacleInBox(px - margin, py - margin, pz - margin, px + margin, py + margin, pz + margin, (obstacle) => {
+        if (obstacle.smallDebris) return;
         const clear = obstacleClearanceAt(px, py, pz, obstacle, shipClearance, scratch);
         if (clear < best)
             best = clear;
@@ -527,7 +550,7 @@ const ensureRouteGrid = (session) => {
     const cached = session.routeGrid;
     if (cached && cached.fingerprint === fingerprint && now - cached.builtAt < ROUTE_REBUILD_AFTER)
         return cached;
-    const obstacles = session.activeFieldObstacles();
+    const obstacles = npcFieldObstacles(session);
     let minX = Infinity;
     let minY = Infinity;
     let minZ = Infinity;
@@ -962,7 +985,7 @@ const goalLineBlocked = (session, px, py, pz, goalX, goalY, goalZ, shipClearance
             blocked = true;
             return true;
         }
-    });
+    }, true);
     return blocked;
 };
 // The route waypoint the ship should steer at this frame, or undefined (then
@@ -1170,7 +1193,7 @@ export function steerToward(session, ship, goalPos, options, out) {
     if (dock)
         obstacles.push(dock);
     else
-        session.forEachObstacleInBox(px - margin, py - margin, pz - margin, px + margin, py + margin, pz + margin, (obstacle) => obstacles.push(obstacle));
+        collectSteeringObstacles(session, scratch, px, py, pz, margin);
     // Waypoint synthesis: when the direct line to the goal is blocked by a
     // nearby obstacle (and the ship has room to commit), steer at a persisted
     // tangent waypoint instead of grinding the rock face.

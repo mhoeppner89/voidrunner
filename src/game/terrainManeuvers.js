@@ -1,4 +1,5 @@
 import * as THREE from '../../vendor/three.module.min.js';
+import {npcPathBlocked} from './npcNav.js';
 import {fieldClearDistance,fieldObstacleSupport} from './fieldCombatNav.js';
 import {combatTargetEligible} from './combatTargeting.js';
 import {SHIP_COLLIDERS,shipVsObstacle} from './shipCollision.js';
@@ -80,7 +81,7 @@ function coverGraze(session,ship,s,now,reach){
   }
   if(!hit||unsafe)continue;
   s.exit.copy(s.position).addScaledVector(s.travel,1.8);
-  if(!session.lineBlocked(s.threat,s.exit,ship.id))continue;
+  if(!npcPathBlocked(session,s.threat,s.exit,ship.id))continue;
   // Only the selected skin is relaxed. Every neighbouring object still gets
   // full conservative clearance, including the endpoint behind cover.
   s.grazeObstacle=o;s.grazeReach=0;
@@ -127,7 +128,7 @@ function shoulderWrap(session,ship,s,now,reach){
    s.candidate.copy(s.center).addScaledVector(s.side,width*sign).addScaledVector(s.axis,-depth*.45);
    s.exit.copy(s.center).addScaledVector(s.side,width*.20*sign).addScaledVector(s.axis,-depth);
    if(!reachable(s,ship,s.candidate,reach)||!clear(s,s.candidate,s.exit,reach))continue;
-   if(!session.lineBlocked(s.threat,s.exit,ship.id))continue;
+   if(!npcPathBlocked(session,s.threat,s.exit,ship.id))continue;
    if(s.position.distanceTo(s.candidate)+s.candidate.distanceTo(s.exit)>s.speed*3.2+60)continue;
    s.sideSign=sign;return begin(ship,s,'asteroid-wrap',now,true);
   }
@@ -233,7 +234,7 @@ export function terrainCombatManeuver(session,ship,targetPosition,lead,out){
   // Anticipate an observed crossing target disappearing behind a plate. Start
   // the outside turn while there is braking room, not after reaching the wall.
   s.prediction.copy(s.target).addScaledVector(s.motion.copy(s.targetVelocity).clampLength(0,150),1);
-  if(session.lineBlocked(s.position,s.prediction,ship.id))move=edgePopout(session,ship,s,now,reach,s.prediction);
+  if(npcPathBlocked(session,s.position,s.prediction,ship.id))move=edgePopout(session,ship,s,now,reach,s.prediction);
  }
  if(!move&&(underFire||plan.supportApproach)&&!s.targetHidden)move=gapDash(ship,s,now,reach,lead);
  if(move){s.direction.copy(s.waypoint).sub(s.position).normalize();out.copy(s.direction);return s;}

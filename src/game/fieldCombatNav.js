@@ -1,4 +1,4 @@
-import {steerToward} from './npcNav.js';
+import {collectSteeringObstacles,steerToward} from './npcNav.js';
 import * as THREE from '../../vendor/three.module.min.js';
 import {terrainFlightDistance} from './asteroidTerrain.js';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -205,12 +205,12 @@ export function fieldCombatSteering(session,ship,goal,desired,dt,out,combat=true
   const dock=session.activeDockObstacle();if(dock)s.obstacles.push(dock);
   session.addNearbyFlightBodies?.(p,look+reach,dock,s.obstacles);
   const radius=look+(session.activeInstanceId==='shardbelt'?240:180);
-  session.forEachObstacleInBox(p.x-radius,p.y-radius,p.z-radius,p.x+radius,p.y+radius,p.z+radius,o=>s.obstacles.push(o));
+  collectSteeringObstacles(session,s,p.x,p.y,p.z,radius);
   if(session.largeSteeringObstacles){
    for(const obstacle of session.largeSteeringObstacles){
     const range=obstacle.radius+look+speed+reach;
     if(obstacle._queryStamp!==session.obstacleQueryStamp &&
-       (p.x-obstacle.x)**2+(p.y-obstacle.y)**2+(p.z-obstacle.z)**2<=range*range)s.obstacles.push(obstacle);
+       (p.x-obstacle.x)**2+(p.y-obstacle.y)**2+(p.z-obstacle.z)**2<=range*range)s.collectObstacle(obstacle);
    }
   }
  }

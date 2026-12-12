@@ -1,15 +1,21 @@
-import {DRYDOCK,inCover} from './drydockLayout.js';
+import {DRYDOCK,dockConceals,inCover} from './drydockLayout.js';
 import {LOCATIONS} from '../data.js';
 import {DECK,clouds,cells,setCurtain,strikeRadius,lifts,densityAt,cloudHides} from './thunderheadLayout.js';
 
 const origin=LOCATIONS[DECK].position;
 export function deckDensity(p,w){return densityAt(origin,p,w?.banks);}
 export function hiddenByCloud(a,b,w){return cloudHides(origin,a,b,w?.banks);}
-export function sightBlocked(session,a,b,ignore){
-    return (session.activeInstanceId===DECK&&hiddenByCloud(a,b,session.deckWeather))||session.lineBlocked(a,b,ignore);
+export function sightBlocked(session,a,b,ignore,steering=false){
+    return (session.activeInstanceId===DECK&&hiddenByCloud(a,b,session.deckWeather))||session.lineBlocked(a,b,ignore,false,steering);
 }
 export function fieldCover(session, subject, eye, id) {
     return session.activeInstanceId === DRYDOCK ? inCover(session, subject, eye, id) : sightBlocked(session, subject, eye, id);
+}
+// Only choose a hiding place behind cover worth steering around. Actual
+// sightings still use fieldCover and sightBlocked, including every fragment.
+export function plannedCover(session, subject, eye, id) {
+    return (session.activeInstanceId === DRYDOCK && dockConceals(session,subject,eye))
+        || sightBlocked(session,subject,eye,id,true);
 }
 export function sensorFactor(a,b,w){return 1-.83*Math.max(deckDensity(a,w),deckDensity(b,w));}
 // Radar awareness and the HUD share a 10 Hz sample per contact. Acquisition

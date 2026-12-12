@@ -192,6 +192,16 @@ const segmentEngineShellRoot = (sx, sy, sz, dx, dy, dz, radiusCenter, radiusSlop
         return second;
     return undefined;
 };
+// These moving sections stay out of the segment grid. Filter them before
+// the ray walk so static terrain never pays for a debris test.
+function visitCover(session, callback, steering) {
+    if (!session.coverSections || session.ignoreCover) return;
+    for (const body of session.coverSections) {
+        if (steering && body.smallDebris) continue;
+        if (callback(body) === true) return true;
+    }
+}
+
 // The flight session and the headless LAN authority use identical field queries.
 export class FieldCollision {
     asteroidFieldObstacles(nodes = []) {
@@ -281,8 +291,11 @@ export class FieldCollision {
             });
         }
     }
-    activeFieldObstacles(instanceId = this.activeInstanceId, looseRocks) {
-        const derelicts=instanceId===this.activeInstanceId&&this.coverSections?.length?[...this.coverSections]:[];
+    activeFieldObstacles(instanceId = this.activeInstanceId, looseRocks, steering = false) {
+        const derelicts = [];
+        if (instanceId === this.activeInstanceId && this.coverSections) {
+            for (const body of this.coverSections) if (!steering || !body.smallDebris) derelicts.push(body);
+        }
         const systemId = this.save.player.systemId;
         if (this.marchFixtureSystem !== systemId) {
             this.marchFixtureSystem = systemId;
@@ -604,7 +617,7 @@ export class FieldCollision {
             }
         }
     }
-    forEachObstacleAlongSegment(start, end, callback) {
+    forEachObstacleAlongSegment(start, end, callback, steering = false) {
         // Walk the grid along the segment instead of iterating its whole bounding
         // box. A hyperdrive vector can span a whole sector (~100k units), so the
         // box version touches tens of millions of cells and freezes the frame;
@@ -612,8 +625,8 @@ export class FieldCollision {
         // pre-indexed into every cell their bounding sphere touches, so no
         // neighboring-cell fan-out is needed here.
         this.ensureObstacleGrid();
-        // At most ten moving surfaces. Test their live transforms even between grid refreshes.
-        if(this.coverSections&&!this.ignoreCover)for(const body of this.coverSections)if(callback(body)===true)return true;
+        // Test live wreck transforms even between grid refreshes.
+        if (visitCover(this, callback, steering)) return true;
         if (this.obstacleSegmentGrid.size === 0)
             return;
         const stamp = ++this.obstacleQueryStamp;
@@ -842,9 +855,9 @@ export class FieldCollision {
         }
         return true;
     }
-    lineBlocked(start, end, ignoreId, solidsOnly=false) {
+    lineBlocked(start, end, ignoreId, solidsOnly=false, steering=false) {
         if(!solidsOnly && this.save?.player?.systemId==='sidereal' && dustBlocks(start,end))return true;
-        return this.firstObstacleHitInfo(start, end, ignoreId, true, false, true) !== undefined;
+        return this.firstObstacleHitInfo(start, end, ignoreId, true, false, steering ? 'steering' : 'sight') !== undefined;
     }
     // The line-test entry point: returns the nearest obstacle hit's parameter
     // t along the segment (or undefined). Callers that need to know WHAT was
@@ -852,9 +865,11 @@ export class FieldCollision {
     firstObstacleHit(start, end, ignoreId) {
         return this.firstObstacleHitInfo(start, end, ignoreId)?.t;
     }
-    firstObstacleHitInfo(start, end, ignoreId, anyHit = false, sweepCover = false, visibilityOnly = false) {
+    firstObstacleHitInfo(start, end, ignoreId, anyHit = false, sweepCover = false, lineTest) {
         let best;
         let bestObstacle;
+        const visibilityOnly = Boolean(lineTest);
+        const steering = lineTest === 'steering';
         const test = (obstacle) => {
             // Boolean visibility queries stop at the first real surface hit.
             // Projectile callers retain the nearest-hit path and obstacle ID.
@@ -923,9 +938,9 @@ export class FieldCollision {
         const dock = this.activeDockObstacle();
         if (dock){
             test(dock);
-            if(this.coverSections&&!this.ignoreCover)for(const body of this.coverSections)if(test(body)===true)break;
+            visitCover(this, test, steering);
         }else
-            this.forEachObstacleAlongSegment(start, end, test);
+            this.forEachObstacleAlongSegment(start, end, test, steering);
         if (visibilityOnly) return best;
         return best === undefined ? undefined : { t: best, obstacle: bestObstacle };
     }

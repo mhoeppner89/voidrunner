@@ -1,5 +1,6 @@
 import {CRUCIBLE,main,west,east,galleryBypass} from './locations/crucibleLayout.js';
-import {fieldCover,sightBlocked} from './locations/thunderheadWeather.js';
+import {npcPathBlocked} from './npcNav.js';
+import {plannedCover,sightBlocked} from './locations/thunderheadWeather.js';
 import * as THREE from '../../vendor/three.module.min.js';
 import { LOCATIONS } from './data.js';
 import { SHARDBELT_PASSAGES } from './asteroidRoutes.js';
@@ -131,7 +132,7 @@ export function advanceFieldRoadmap(session, budgetMs = 4, maxBatches = Infinity
     if (map.instanceId !== session.activeInstanceId) { session.fieldRoadmap = undefined; return undefined; }
     if (Number.isFinite(maxBatches) && budgetMs > 0) map.nominalBatchesLeft = Math.max(0, map.nominalBatchesLeft - maxBatches);
     // The cached graph outlives drifting wreck cover: build it against the
-    // field alone. Live route checks (entry legs, string-pulling) still see cover.
+    // field alone. Live route checks (entry legs, string-pulling) still see large cover.
     session.ignoreCover = true;
     try { return buildFieldRoadmap(session, map, budgetMs, maxBatches); } finally { session.ignoreCover = false; }
 }
@@ -260,14 +261,14 @@ const corridorScratch = {
 };
 export function corridorClear(session, start, end, s = corridorScratch) {
     if (session.emptyFlightCorridor?.(start, end, EDGE_HALF_WIDTH + 1e-5)) return true;
-    if (session.lineBlocked(start, end, undefined, true)) return false;
+    if (npcPathBlocked(session, start, end, undefined, true)) return false;
     s.c.copy(end).sub(start).normalize();
     s.side.crossVectors(s.c, Math.abs(s.c.y) > .9 ? s.up.set(1,0,0) : s.up.set(0,1,0)).normalize();
     s.up.crossVectors(s.side, s.c).normalize();
     for (const [side, up] of WING_OFFSETS) {
         s.c.copy(start).addScaledVector(s.side, side).addScaledVector(s.up, up);
         s.d.copy(end).addScaledVector(s.side, side).addScaledVector(s.up, up);
-        if (session.lineBlocked(s.c, s.d, undefined, true)) return false;
+        if (npcPathBlocked(session, s.c, s.d, undefined, true)) return false;
     }
     return true;
 }
@@ -356,7 +357,7 @@ export function planCombatRoute(session, ship, start, target, engage, tactic, pr
         map.closed[i] = q; expansions += 1;
         node(i, s.a);
         if (tactic === 'cover') {
-            if (fieldCover(session,s.a,target,ship.id)) { goal = i; break; }
+            if (plannedCover(session,s.a,target,ship.id)) { goal = i; break; }
         } else if (s.a.distanceTo(target) <= engage && !sightBlocked(session,s.a, target, ship?.id)) {
             // The pressure axis points from the target to the bait. Require
             // at least a 90-degree split, reached by going around terrain.
@@ -405,7 +406,7 @@ export function combatRouteWaypoint(session, ship, position, target, engage, out
     const r = ship.combatRoute ??= { waypoints: null, index: 0, plannedAt: -Infinity, target: [0, 0, 0], blockedSince: undefined, checkAt: 0, blocked: false, failedUntil: 0, active: false, leg: 0, scratch: new THREE.Vector3() };
     if (now >= r.checkAt || now < r.checkAt - 1) {
         r.checkAt = now + 0.2;
-        r.blocked = session.lineBlocked(position, target, ship.id);
+        r.blocked = npcPathBlocked(session, position, target, ship.id);
         // Corner-cutting: the next waypoint is in sight, so this one is done.
         if (r.active && r.waypoints && r.index + 1 < r.waypoints.length && session.fieldRoadmap?.scratch && corridorClear(session,position,r.scratch.fromArray(r.waypoints[r.index + 1]),session.fieldRoadmap.scratch)) r.index += 1;
     }

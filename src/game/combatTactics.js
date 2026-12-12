@@ -1,4 +1,5 @@
-import {fieldCover,sightBlocked} from './locations/thunderheadWeather.js';
+import {hasLargeWreckCover} from './npcNav.js';
+import {fieldCover,plannedCover,sightBlocked} from './locations/thunderheadWeather.js';
 import * as THREE from '../../vendor/three.module.min.js';
 import {combatPatienceExpired,combatTargetEligible} from './combatTargeting.js';
 import {corridorClear, planCombatRoute, requestFieldRoadmap} from './fieldRoadmap.js';
@@ -216,10 +217,10 @@ function evaluateCoverHeading(session, ship, search) {
         rolloutDelta.subVectors(rolloutPosition,rolloutEye).normalize().multiplyScalar(targetSpeed);
         rolloutCourse.lerp(rolloutDelta,.5);
         rolloutEye.addScaledVector(rolloutCourse,.5);
-        if (!fieldCover(session,rolloutPosition,rolloutEye,ship.id)) continue;
+        if (!plannedCover(session,rolloutPosition,rolloutEye,ship.id)) continue;
         rolloutStop.copy(rolloutPosition).addScaledVector(rolloutVelocity,Math.max(.5,rolloutVelocity.length()/(2*stats.acceleration)));
         predicted.copy(attacker).addScaledVector(motion,Math.min(age,3));
-        if (!fieldCover(session,rolloutStop,rolloutEye) || !fieldCover(session,rolloutStop,predicted)
+        if (!plannedCover(session,rolloutStop,rolloutEye) || !plannedCover(session,rolloutStop,predicted)
             || !corridorClear(session,rolloutPosition,rolloutStop) || !corridorClear(session,start,rolloutStop)) continue;
         // The expensive wing rays are only needed on a path with a real
         // shadow at its end. A blocked earlier chord rules out this turn.
@@ -281,13 +282,13 @@ function coverRoute(session, ship, start, attacker, motion, budget, threatId, re
     // The pilot and attacker kept flying while the headings were evaluated.
     // Verify the entry and shadow from their latest observed positions.
     if (search.found && corridorClear(session,start,search.best)
-        && fieldCover(session,search.best,predicted.copy(attacker).addScaledVector(motion,Math.min(search.arrival,3)))) {
+        && plannedCover(session,search.best,predicted.copy(attacker).addScaledVector(motion,Math.min(search.arrival,3)))) {
         return directRoute(ship, search.best);
     }
     if (motion.lengthSq() > 25 || !requestFieldRoadmap(session,ship.position)?.ready) return;
     const route = planCombatRoute(session,ship,start,attacker,0,'cover',null,ship.speed*budget);
     if (route && routeTime(ship,start,route) <= budget
-        && fieldCover(session,leg,predicted.copy(attacker).addScaledVector(motion,budget))) return route;
+        && plannedCover(session,leg,predicted.copy(attacker).addScaledVector(motion,budget))) return route;
 }
 
 function activeFieldTactic(session, ship) {
@@ -305,7 +306,7 @@ function teammateCommitted(session, ship) {
 }
 
 export function planCoverBreak(session, ship, plan, now) {
-    if (!eligible(ship) || (!session.activeInstanceId && !session.coverSections?.length && !veilCoverAvailable(session,ship)) || ship.fieldTactic?.kind || teammateCommitted(session, ship)) return;
+    if (!eligible(ship) || (!session.activeInstanceId && !hasLargeWreckCover(session) && !veilCoverAvailable(session,ship)) || ship.fieldTactic?.kind || teammateCommitted(session, ship)) return;
     const attacker = actorById(session, plan.threatId ?? ship.targetId);
     const motion = approach.set(0,0,0);
     if (attacker?.velocity) motion.fromArray(attacker.velocity);
@@ -384,7 +385,7 @@ export function planTerrainFlank(session, ship, plan, team, target, now) {
 
 function ambusherAvailable(session, ship) {
     if (ship.ambushTried || ship.passPhase >= Math.PI * 2 * .4 || !ship.hostile || ship.targetId !== 'player'
-        || (!session.activeInstanceId && !session.coverSections?.length) || !eligible(ship) || ship.arenaRunWingman || ship.fieldTactic?.kind) return false;
+        || (!session.activeInstanceId && !hasLargeWreckCover(session)) || !eligible(ship) || ship.arenaRunWingman || ship.fieldTactic?.kind) return false;
     for (const other of session.ships) {
         if (other.fieldTactic?.kind === 'ambush' && activeFieldTactic(session, other)) return false;
     }
@@ -415,7 +416,7 @@ export function planApproachAmbush(session, ship, plan, target, now) {
         for (const direction of directions) {
             candidate.copy(plan.position).addScaledVector(direction, 60);
             const eta = departureTime(ship, plan.position, candidate);
-            if (eta >= fastest || !sightBlocked(session,target, candidate)
+            if (eta >= fastest || !sightBlocked(session,target, candidate,undefined,true)
                 || !corridorClear(session, plan.position, candidate)
                 || !corridorClear(session, previous.copy(plan.travel).multiplyScalar(.5).add(plan.position), candidate)) continue;
             const needsPeek = sightBlocked(session,approach, candidate);
@@ -435,7 +436,7 @@ export function planApproachAmbush(session, ship, plan, target, now) {
     for (let age=.5; age<=3; age+=.5) {
         if (!forecastLeg(session,ship,cover,.5)) return;
         predicted.copy(target).addScaledVector(plan.targetVelocity,age);
-        if (rolloutPosition.distanceToSquared(cover) < 60**2 && sightBlocked(session,rolloutPosition,predicted)) {
+        if (rolloutPosition.distanceToSquared(cover) < 60**2 && sightBlocked(session,rolloutPosition,predicted,undefined,true)) {
             entersShadow = true;
             break;
         }
@@ -464,7 +465,7 @@ export function tryFieldAmbush(session, ship, now) {
     const speed = Math.hypot(...ship.velocity);
     const brakingTime = speed / ship.combatFit.stats.acceleration;
     stoppingPoint.fromArray(ship.velocity).multiplyScalar(brakingTime * .5).add(position);
-    if (!corridorClear(session, position, stoppingPoint) || !sightBlocked(session,stoppingPoint, point, ship.id)
+    if (!corridorClear(session, position, stoppingPoint) || !sightBlocked(session,stoppingPoint, point, ship.id,true)
         || session.lineBlocked(point, approach) || stoppingPoint.distanceTo(approach) > range) return;
     let peek;
     if (sightBlocked(session,stoppingPoint, approach)) {
@@ -546,7 +547,7 @@ function canHoldCover(session, ship, tactic) {
     const brakingTime = stoppingPoint.length() / ship.combatFit.stats.acceleration;
     stoppingPoint.multiplyScalar(Math.max(.5, brakingTime * .5)).add(position);
     point.addScaledVector(approach.fromArray(tactic.motion), Math.min(1, session.save.world.time - (tactic.lastSeen ?? tactic.started)));
-    return corridorClear(session, position, stoppingPoint) && fieldCover(session,stoppingPoint,point,ship.id);
+    return corridorClear(session, position, stoppingPoint) && plannedCover(session,stoppingPoint,point,ship.id);
 }
 
 function rerouteToCover(session, ship, tactic) {
@@ -589,7 +590,7 @@ function routeEndReason(session, ship, tactic, now) {
             stoppingPoint.fromArray(route[last]);
             const remaining = Math.min(2, position.distanceTo(stoppingPoint) / ship.speed);
             predicted.copy(point).addScaledVector(approach.fromArray(tactic.motion), remaining);
-            if (!fieldCover(session,stoppingPoint,point,ship.id) && !fieldCover(session,stoppingPoint,predicted,ship.id))
+            if (!plannedCover(session,stoppingPoint,point,ship.id) && !plannedCover(session,stoppingPoint,predicted,ship.id))
                 return rerouteToCover(session, ship, tactic) ? undefined : 'exposed';
         }
     }
