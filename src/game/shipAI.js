@@ -465,7 +465,7 @@ const legTick = (ship, session, task, nextLeg) => {
         // Delivered the inbound hold: the stock lands on the exchange and
         // softens the port's price (see economy.deliverCargo).
         if (task.kind === 'trade' && ship.cargo && Object.keys(ship.cargo).some((id) => ship.cargo[id] > 0)) {
-            deliverCargo(session.save.world.market, task.port, ship.cargo, session.save.world.seed, session.save.world.economyClock);
+            deliverCargo(session.save.world.market, task.port, ship.cargo, session.save.world.seed, session.save.world.economyClock, session.save.world);
             ship.cargo = {};
             if (ship.capitalSpawnKey) session.checkpointCorvette(ship);
         }

@@ -35,6 +35,32 @@ const profile = danger => Object.freeze({
 export const SYSTEM_SECURITY = Object.freeze(Object.fromEntries(Object.entries(SYSTEM_DANGER).map(([id, danger]) => [id, profile(danger)])));
 export const LOCATION_SECURITY = Object.freeze(Object.fromEntries(Object.entries(LOCATION_DANGER).map(([id, danger]) => [id, profile(danger)])));
 export const careerRegion = (systemId, locationId) => LOCATION_SECURITY[locationId] ?? SYSTEM_SECURITY[systemId] ?? SYSTEM_SECURITY['helios-verge'];
+// All authored dangers and shifts are exact hundredths. Intern immutable
+// profiles by their resulting value, shared safely across regions and saves.
+const profiles = Array.from({length: 99}, (_, i) => profile(i / 100));
+const shiftedProfiles = new Map();
+export const careerLootTier = region => region.lootTier ?? careerEquipmentTier(region);
+export function dangerPoints(systemId, authored, shift) {
+    const cap = systemId === 'helios-verge' ? 30 : 98;
+    return Math.max(5, Math.min(cap, Math.round((authored.danger + shift) * 100)));
+}
+export function liveRegion(world, systemId, locationId) {
+    const authored = careerRegion(systemId, locationId);
+    if (!world?.frontier) return authored;
+    const shift = world.frontier.offsets[systemId] ?? 0;
+    const points = dangerPoints(systemId, authored, shift);
+    const tiers = world.frontier.loot?.[systemId];
+    const held = tiers?.[LOCATION_SECURITY[locationId] ? locationId : 'system'];
+    if (!held) return profiles[points];
+    const change = points - Math.round(authored.danger * 100);
+    const key = held * 10000 + (change + 20) * 100 + points;
+    let region = shiftedProfiles.get(key);
+    if (!region) {
+        region = Object.freeze({...profiles[points], lootTier:held, raidShift:change / 100});
+        shiftedProfiles.set(key, region);
+    }
+    return region;
+}
 export const encounterDelay = (region, rng) => region.encounterMin + rng() * (region.encounterMax - region.encounterMin);
 export const careerRaidTier = region => region.danger < .3 ? 1 : region.danger < .65 ? 2 : 3;
 export function careerGroupSize(region, rng) {
@@ -42,7 +68,10 @@ export function careerGroupSize(region, rng) {
     if (tier === 1) return 1;
     const roll = rng();
     if (tier === 2) return roll < region.danger * .65 ? 2 : 1;
-    return roll < .25 ? 1 : roll < .70 ? 2 : 3;
+    // In the upper band a ten-point drop moves ten percentage points
+    // from triples to pairs and another ten from pairs to solo ambushes.
+    const adjusted = roll + (region.raidShift ?? 0);
+    return adjusted < .25 ? 1 : adjusted < .70 ? 2 : 3;
 }
 export function careerPilotTier(region, rng) {
     const roll = rng(), danger = region.danger;
@@ -55,7 +84,7 @@ const ACE_INTERCEPTOR_SHARE = .4;
 export function careerCombatHull(faction, role, region, rng, pilotTier) {
     const roll = rng(), danger = region.danger;
     if (faction === 'pirates') {
-        const share = pilotTier === 'ace' && (role === 'pirate' || role === 'bounty') && careerEquipmentTier(region) === 3
+        const share = pilotTier === 'ace' && (role === 'pirate' || role === 'bounty') && careerLootTier(region) === 3
             ? ACE_INTERCEPTOR_SHARE : 0;
         if (roll < share) return 'lancer';
         return roll < share + (1 - share) * region.demonChance ? 'demon' : 'scrapper';
@@ -67,16 +96,16 @@ export function careerCombatHull(faction, role, region, rng, pilotTier) {
     if (faction === 'alliance') return roll < .7 - .6 * danger ? 'speedster' : roll < .9 - .25 * danger ? 'legionary' : roll < .99 - .2 * danger ? 'lancer' : 'andromeda';
     return undefined;
 }
-export function portPoliceStrength(location) {
+export function portPoliceStrength(location, world) {
     if (location.faction === 'pirates') return 0;
-    const region = careerRegion(location.systemId, location.id);
+    const region = liveRegion(world, location.systemId, location.id);
     return location.faction === 'concord' ? 1 : location.faction === 'alliance' ? .95 : .85 - .55 * region.danger;
 }
 // A route's most exposed system sets transit risk; arrival jurisdiction can
 // reduce it. Existing route multipliers still distinguish the Redwake corridor.
-export function routePiratePressure(route, arrivalSystemId) {
-    if (arrivalSystemId) return careerRegion(arrivalSystemId).piratePressure;
-    return Math.max(...route.systemIds.map(id => careerRegion(id).piratePressure));
+export function routePiratePressure(route, arrivalSystemId, world) {
+    if (arrivalSystemId) return liveRegion(world, arrivalSystemId).piratePressure;
+    return Math.max(...route.systemIds.map(id => liveRegion(world, id).piratePressure));
 }
 
 // Selling gold marks the player (see economy.js GOLD_HEAT_SECONDS). While the

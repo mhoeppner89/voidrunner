@@ -3,7 +3,7 @@ import {resolveEquipmentDefinition,migratePulseRecord,runtimeEquipmentId,registe
 import {getEffectiveShipStats} from './shipStats.js';
 import {normalizeLauncherMagazines,launcherMagazineEntries,mountedLauncherEntries,weaponForOutfit} from './weapons.js';
 import {DRONE_ITEM_IDS,DRONE_TYPES,createDroneUnit,droneInventoryId,droneUnitAccessible} from './droneData.js';
-import {LOCATIONS,COMMODITIES} from './data.js';
+import {dealerOpen,dealerPrice,LOCATIONS,COMMODITIES} from './data.js';
 import {cargoMass} from './economy.js';
 import {seededRandom} from './random.js';
 const clone=value=>JSON.parse(JSON.stringify(value));
@@ -131,7 +131,7 @@ export function shopEquipmentTiers(stationId){return ['rook','argent','league-ya
 // Small, rotating station stock. The generated offers depend only on the
 // saved world seed and time; a purchase ledger prevents duplicates after reload.
 export function specialEquipmentOffers(player, stationId, world = {}) {
- if(!LOCATIONS[stationId]?.services?.outfitting)return [];
+ if(!LOCATIONS[stationId]?.services?.outfitting||!dealerOpen(player,stationId))return [];
  const period=Math.floor(Math.max(0,Number(world.time)||0)/1800);
  const rng=seededRandom(`${world.seed??0}:special-equipment:${stationId}:${period}`);
  if(rng()>=.7)return [];
@@ -164,6 +164,7 @@ export function equipmentAction(player,action,{id,baseId,tier=1,mountId,stationI
  if(!['buy','install','remove','store','carry','sell'].includes(action))return {ok:false,code:'Invalid equipment action.'};
  const droneRefit=['install','remove'].includes(action)&&Boolean(player.inventory?.items?.[id]?.droneUnitId);
  if((!player.dockedAt&&!droneRefit)||stationId!==player.dockedAt)return {ok:false,code:'Dock at a station to change equipment.'};
+ if(stationId&&!dealerOpen(player))return {ok:false,code:'Equipment unavailable.'};
  normalizeEquipmentInventory(player);captureEquipmentAmmo(player);const draft=clone(player),inventory=draft.inventory;delete draft.prevPosition;delete draft.prevRotation;delete draft.turretRuntime;
  const accessible=item=>item&&(item.location.kind==='cargo'||item.location.kind==='station'&&item.location.stationId===stationId);
  let item=inventory.items[id],credit=0;
@@ -175,7 +176,7 @@ export function equipmentAction(player,action,{id,baseId,tier=1,mountId,stationI
   const type=BASE_OUTFIT_ITEMS[baseId].droneType,fleet=draft.droneFleet;
   if(type&&(Number(tier)!==1||!Number.isSafeInteger(fleet?.nextUnitId)||fleet.nextUnitId>=Number.MAX_SAFE_INTEGER))return {ok:false,code:'Equipment unavailable.'};
   const unitId=type?`drone-unit-${fleet.nextUnitId}`:undefined;
-  const record=createEquipmentRecord(baseId,{id:unitId?droneInventoryId(unitId):undefined,tier:Number(tier),rarity:offer?.rarity??'common',affixes:offer?.affixes??[],rolls:offer?.rolls,location:{kind:'station',stationId}}),price=OUTFIT_ITEMS[record.id].price;
+  const record=createEquipmentRecord(baseId,{id:unitId?droneInventoryId(unitId):undefined,tier:Number(tier),rarity:offer?.rarity??'common',affixes:offer?.affixes??[],rolls:offer?.rolls,location:{kind:'station',stationId}}),price=dealerPrice(player,OUTFIT_ITEMS[record.id].price);
   if(draft.credits<price){forgetEquipmentDefinition(record.id);return {ok:false,code:'Not enough credits.'};}
   record.purchasePrice=price;
   inventory.items[record.id]=record;draft.credits-=price;item=record;id=record.id;credit=-price;

@@ -2,7 +2,7 @@
 // and any future code-split modules enter this cache when the app requests
 // them, instead of blocking the first service-worker install on every asset
 // in the game.
-const CACHE = 'voidrunner-v781-frontier-yards';
+const CACHE = 'voidrunner-v782-living-frontier';
 
 // Static title imports and the first room for an offline return. Flight code
 // and optional models enter the release cache when a session requests them.
@@ -101,6 +101,7 @@ const CORE_ASSETS = [
   './src/game/data.js',
   './src/game/factions.js',
   './src/game/careerDanger.js',
+  './src/game/frontier.js',
   './src/game/combatFitScore.js',
   './src/game/combatFitFeatures.js',
   './src/game/combatFitCoefficients.js',
@@ -110,6 +111,7 @@ const CORE_ASSETS = [
   './src/game/droneMining.js',
   './src/game/droneService.js',
   './src/game/economy.js',
+  './src/game/marketEvents.js',
   './src/game/galaxy.js',
   './src/game/galaxyContent.js',
   './src/game/heliosMarch.js',

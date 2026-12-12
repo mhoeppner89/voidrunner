@@ -28,9 +28,10 @@ for(const [name,engine,device]of profiles){
   await page.goto(`${base}/game.html?startup-probe=1`);await page.waitForFunction(()=>window.__VOID_PRIVATEER__?.newGame);
   await page.evaluate(()=>__VOID_PRIVATEER__.newGame());
   await page.evaluate(async hull=>{const r=__VOID_PRIVATEER__.getRuntime();r.audio.setVolumes(0,0);r.skipTutorial();if(hull!=='wayfarer'){
-   r.save.player.credits=10000000;const {LOCATIONS}=await import('/src/game/data.js'),home=r.save.player.dockedAt;
+   r.save.player.credits=10000000;const {LOCATIONS,SHIPS}=await import('/src/game/data.js'),home=r.save.player.dockedAt;
    const yard=Object.values(LOCATIONS).find(l=>l.id===home&&l.shipsForSale?.includes(hull))??Object.values(LOCATIONS).find(l=>l.services?.shipyard&&l.shipsForSale?.includes(hull));
    if(!yard)throw Error(`No shipyard stocks ${hull}`);if(yard.id!==home)r.dockAt(yard.id,true);
+   const {requiredFaction,requiredReputation}=SHIPS[hull];if(requiredFaction)r.save.player.reputation[requiredFaction]=requiredReputation;
    const result=r.buyShip(hull);if(!result.ok)throw Error(JSON.stringify(result));if(yard.id!==home)r.dockAt(home,true);
   }await r.launch();},hull);
   await page.waitForFunction(()=>__VOID_PRIVATEER__.getRuntime()?.ui.cockpitArtwork?.layout);

@@ -11,7 +11,7 @@ import { createDefaultDroneBays, droneBayLayoutFor, normalizeDroneBays, validate
  * keeps that array as a compatibility projection, while `player.outfitting`
  * owns counted locker stock and a loadout for every owned hull.
  */
-import { LOCATIONS, SHIPS } from './data.js';
+import { dealerOpen, dealerPrice, LOCATIONS, SHIPS } from './data.js';
 
 export const OUTFIT_CATEGORIES = Object.freeze(['gun', 'launcher', 'turret', 'power', 'drive', 'defense', 'utility', 'drone']);
 // Generic item-id arrays only. The inventory adapter presents physical drone
@@ -1095,6 +1095,7 @@ const contextSnapshot = (player, shipId, options = {}, fallbackCargoMass) => ({
     ownedShips: clone(player?.ownedShips ?? null),
     guildRank: clone(player?.guildRank ?? null),
     guildRep: clone(player?.guildRep ?? null),
+    reputation: clone(player?.reputation ?? null),
     cargo: clone(player?.cargo ?? null),
     sealedCargo: clone(player?.sealedCargo ?? null),
     // Keep both the raw save value and the effective value used for cargo
@@ -1106,7 +1107,7 @@ const contextSnapshot = (player, shipId, options = {}, fallbackCargoMass) => ({
     outfitting: clone(player?.outfitting ?? null),
 });
 const fingerprint = (player, shipId, options = {}, fallbackCargoMass) => JSON.stringify(contextSnapshot(player, shipId, options, fallbackCargoMass));
-const priceTotal = (counts) => Object.entries(counts).reduce((sum, [id, count]) => sum + (OUTFIT_ITEMS[id]?.price ?? 0) * count, 0);
+const priceTotal = (player, counts) => Object.entries(counts).reduce((sum, [id, count]) => sum + dealerPrice(player, OUTFIT_ITEMS[id]?.price ?? 0) * count, 0);
 
 const normalizedRequest = (shipId, loadout, purchases = {}, sales = {}) => ({
     shipId,
@@ -1136,7 +1137,7 @@ export const quoteOutfitting = (player = {}, shipId = player.shipId, draft, opti
     const actualDock = player?.dockedAt ?? null;
     if (!actualDock)
         return { ok: false, code: 'not-docked', errors: [{ code: 'not-docked' }], shipId };
-    if (!LOCATIONS[actualDock]?.services?.outfitting)
+    if (!LOCATIONS[actualDock]?.services?.outfitting || !dealerOpen(player))
         return { ok: false, code: 'service-unavailable', errors: [{ code: 'service-unavailable', locationId: actualDock }], shipId };
     const locationId = contextLocation(player, safeOptions);
     if (locationId !== actualDock)
@@ -1167,7 +1168,7 @@ export const quoteOutfitting = (player = {}, shipId = player.shipId, draft, opti
     }
     const purchases = countsClone(requiredPurchases);
     countsAdd(purchases, explicitPurchases);
-    const spent = priceTotal(purchases);
+    const spent = priceTotal(player, purchases);
     const cargoMass = contextCargoMass(player, safeOptions);
     const validationOptions = { ...safeOptions, locationId, cargoMass };
     const validation = validateLoadout(workingPlayer, shipId, supplied, validationOptions);
@@ -1284,7 +1285,7 @@ export const commitOutfitting = (player, quote, currentOptions = {}) => {
     const currentLocation = contextLocation(player, safeOptions);
     if (!actualDock)
         return { ok: false, code: 'not-docked' };
-    if (!LOCATIONS[actualDock]?.services?.outfitting)
+    if (!LOCATIONS[actualDock]?.services?.outfitting || !dealerOpen(player))
         return { ok: false, code: 'service-unavailable' };
     if (!currentLocation || currentLocation !== actualDock || quotedLocation !== currentLocation)
         return { ok: false, code: 'stale-quote' };

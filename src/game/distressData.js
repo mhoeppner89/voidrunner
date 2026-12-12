@@ -9,7 +9,7 @@ import {cargoFree} from './economy.js';
 import {COMMODITIES, LOCATIONS} from './data.js';
 import {ROUTE_RADIO} from './routeRadio.js';
 import {rollPilot} from './pilots.js';
-import {careerCombatHull} from './careerDanger.js';
+import {careerCombatHull,liveRegion} from './careerDanger.js';
 import {smuggleOffer, warrantFormation, warrantReward} from './missions.js';
 import {getLanguage, t} from './i18n.js';
 import {proceduralCallsign, seededRandom} from './random.js';
@@ -1186,12 +1186,12 @@ export function routeTerms(active, save, {issue = false} = {}) {
         return smuggleOffer(save, {id: active.id, locationId: origin, destination: port,
             commodity: setup.commodity, quantity: 3, issuer: active.caller, rng, rank});
     if (active.variant === 'sighting') {
-        const region = LOCATIONS[origin].security;
+        const region = liveRegion(save.world, LOCATIONS[origin].systemId, origin);
         const pilot = rollPilot(rng, .35 + region.danger * .3, 'pirates');
         const rolled = careerCombatHull('pirates', 'bounty', region, rng, issue ? pilot.tier : undefined);
         const hullId = active.progress.hullId ?? rolled;
         return {id: active.id, targetName: proceduralCallsign(rng), pilot, hullId, escortCount: setup.escortCount,
-            reward: warrantReward(origin, origin, pilot.tier, hullId, setup.escortCount, rank)};
+            reward: warrantReward(origin, origin, pilot.tier, hullId, setup.escortCount, rank, save.world)};
     }
 }
 

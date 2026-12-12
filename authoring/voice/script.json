@@ -278,6 +278,52 @@
       }
     },
     {
+      "id": "ari-tovin.worlddeeds.deed_lines.patron.cleared.0",
+      "speaker": "ari-tovin",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.cleared.0"
+      },
+      "text": {
+        "en": "First time in weeks I’ve flown through here alone. I hear I owe you a drink.",
+        "de": "Zum ersten Mal seit Wochen bin ich hier allein durchgeflogen. Ich schulde dir wohl einen Drink."
+      },
+      "hash": {
+        "en": "1451279dc868ee6cb714a06069b6486ae346e95e2b8e98cb289e589225f00ecb",
+        "de": "995046fb3bceaa32dc02e3c6581b21de0d7daccbcd0dcdbce4a32f1e8527460e"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Zum ersten Mal seit Wochen bin ich hier allein durchgeflogen. Ich schulde dir wohl einen Drink.",
+        "en": "First time in weeks I’ve flown through here alone. I hear I owe you a drink."
+      }
+    },
+    {
+      "id": "ari-tovin.worlddeeds.deed_lines.patron.nest.0",
+      "speaker": "ari-tovin",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.nest.0"
+      },
+      "text": {
+        "en": "Two freighters hit in one night. The Talons have a nest by one of the gates.",
+        "de": "Zwei Frachter in einer Nacht überfallen. Die Talons haben ein Nest an einem der Tore."
+      },
+      "hash": {
+        "en": "cb10b352b1044a382ca91df280952b2ea64f42978fb8b1f90d62d5be93a3bc24",
+        "de": "a13c670cd3619284646522041d1a95466b27c7e6ad933b09a2a3bea1f56c91f4"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Zwei Frachter in einer Nacht überfallen. Die Talons haben ein Nest an einem der Tore.",
+        "en": "Two freighters hit in one night. The Talons have a nest by one of the gates."
+      }
+    },
+    {
       "id": "ari-tovin.worlddeeds.deed_lines.patron.refused.0",
       "speaker": "ari-tovin",
       "context": "station",
@@ -666,6 +712,52 @@
       "spoken": {
         "de": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt.",
         "en": "They caught you smuggling? I hope you got paid up front."
+      }
+    },
+    {
+      "id": "corin-noll.worlddeeds.deed_lines.patron.cleared.0",
+      "speaker": "corin-noll",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.cleared.0"
+      },
+      "text": {
+        "en": "First time in weeks I’ve flown through here alone. I hear I owe you a drink.",
+        "de": "Zum ersten Mal seit Wochen bin ich hier allein durchgeflogen. Ich schulde dir wohl einen Drink."
+      },
+      "hash": {
+        "en": "1451279dc868ee6cb714a06069b6486ae346e95e2b8e98cb289e589225f00ecb",
+        "de": "995046fb3bceaa32dc02e3c6581b21de0d7daccbcd0dcdbce4a32f1e8527460e"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Zum ersten Mal seit Wochen bin ich hier allein durchgeflogen. Ich schulde dir wohl einen Drink.",
+        "en": "First time in weeks I’ve flown through here alone. I hear I owe you a drink."
+      }
+    },
+    {
+      "id": "corin-noll.worlddeeds.deed_lines.patron.nest.0",
+      "speaker": "corin-noll",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.nest.0"
+      },
+      "text": {
+        "en": "Two freighters hit in one night. The Talons have a nest by one of the gates.",
+        "de": "Zwei Frachter in einer Nacht überfallen. Die Talons haben ein Nest an einem der Tore."
+      },
+      "hash": {
+        "en": "cb10b352b1044a382ca91df280952b2ea64f42978fb8b1f90d62d5be93a3bc24",
+        "de": "a13c670cd3619284646522041d1a95466b27c7e6ad933b09a2a3bea1f56c91f4"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Zwei Frachter in einer Nacht überfallen. Die Talons haben ein Nest an einem der Tore.",
+        "en": "Two freighters hit in one night. The Talons have a nest by one of the gates."
       }
     },
     {
@@ -1083,6 +1175,52 @@
       }
     },
     {
+      "id": "elias-neve.worlddeeds.deed_lines.patron.cleared.0",
+      "speaker": "elias-neve",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.cleared.0"
+      },
+      "text": {
+        "en": "First time in weeks I’ve flown through here alone. I hear I owe you a drink.",
+        "de": "Zum ersten Mal seit Wochen bin ich hier allein durchgeflogen. Ich schulde dir wohl einen Drink."
+      },
+      "hash": {
+        "en": "1451279dc868ee6cb714a06069b6486ae346e95e2b8e98cb289e589225f00ecb",
+        "de": "995046fb3bceaa32dc02e3c6581b21de0d7daccbcd0dcdbce4a32f1e8527460e"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Zum ersten Mal seit Wochen bin ich hier allein durchgeflogen. Ich schulde dir wohl einen Drink.",
+        "en": "First time in weeks I’ve flown through here alone. I hear I owe you a drink."
+      }
+    },
+    {
+      "id": "elias-neve.worlddeeds.deed_lines.patron.nest.0",
+      "speaker": "elias-neve",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.nest.0"
+      },
+      "text": {
+        "en": "Two freighters hit in one night. The Talons have a nest by one of the gates.",
+        "de": "Zwei Frachter in einer Nacht überfallen. Die Talons haben ein Nest an einem der Tore."
+      },
+      "hash": {
+        "en": "cb10b352b1044a382ca91df280952b2ea64f42978fb8b1f90d62d5be93a3bc24",
+        "de": "a13c670cd3619284646522041d1a95466b27c7e6ad933b09a2a3bea1f56c91f4"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Zwei Frachter in einer Nacht überfallen. Die Talons haben ein Nest an einem der Tore.",
+        "en": "Two freighters hit in one night. The Talons have a nest by one of the gates."
+      }
+    },
+    {
       "id": "elias-neve.worlddeeds.deed_lines.patron.refused.0",
       "speaker": "elias-neve",
       "context": "station",
@@ -1402,6 +1540,52 @@
       "spoken": {
         "de": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt.",
         "en": "They caught you smuggling? I hope you got paid up front."
+      }
+    },
+    {
+      "id": "elin-rua.worlddeeds.deed_lines.patron.cleared.0",
+      "speaker": "elin-rua",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.cleared.0"
+      },
+      "text": {
+        "en": "First time in weeks I’ve flown through here alone. I hear I owe you a drink.",
+        "de": "Zum ersten Mal seit Wochen bin ich hier allein durchgeflogen. Ich schulde dir wohl einen Drink."
+      },
+      "hash": {
+        "en": "1451279dc868ee6cb714a06069b6486ae346e95e2b8e98cb289e589225f00ecb",
+        "de": "995046fb3bceaa32dc02e3c6581b21de0d7daccbcd0dcdbce4a32f1e8527460e"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Zum ersten Mal seit Wochen bin ich hier allein durchgeflogen. Ich schulde dir wohl einen Drink.",
+        "en": "First time in weeks I’ve flown through here alone. I hear I owe you a drink."
+      }
+    },
+    {
+      "id": "elin-rua.worlddeeds.deed_lines.patron.nest.0",
+      "speaker": "elin-rua",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.nest.0"
+      },
+      "text": {
+        "en": "Two freighters hit in one night. The Talons have a nest by one of the gates.",
+        "de": "Zwei Frachter in einer Nacht überfallen. Die Talons haben ein Nest an einem der Tore."
+      },
+      "hash": {
+        "en": "cb10b352b1044a382ca91df280952b2ea64f42978fb8b1f90d62d5be93a3bc24",
+        "de": "a13c670cd3619284646522041d1a95466b27c7e6ad933b09a2a3bea1f56c91f4"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Zwei Frachter in einer Nacht überfallen. Die Talons haben ein Nest an einem der Tore.",
+        "en": "Two freighters hit in one night. The Talons have a nest by one of the gates."
       }
     },
     {
@@ -1770,6 +1954,52 @@
       "spoken": {
         "de": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt.",
         "en": "They caught you smuggling? I hope you got paid up front."
+      }
+    },
+    {
+      "id": "ida-tell.worlddeeds.deed_lines.patron.cleared.0",
+      "speaker": "ida-tell",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.cleared.0"
+      },
+      "text": {
+        "en": "First time in weeks I’ve flown through here alone. I hear I owe you a drink.",
+        "de": "Zum ersten Mal seit Wochen bin ich hier allein durchgeflogen. Ich schulde dir wohl einen Drink."
+      },
+      "hash": {
+        "en": "1451279dc868ee6cb714a06069b6486ae346e95e2b8e98cb289e589225f00ecb",
+        "de": "995046fb3bceaa32dc02e3c6581b21de0d7daccbcd0dcdbce4a32f1e8527460e"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Zum ersten Mal seit Wochen bin ich hier allein durchgeflogen. Ich schulde dir wohl einen Drink.",
+        "en": "First time in weeks I’ve flown through here alone. I hear I owe you a drink."
+      }
+    },
+    {
+      "id": "ida-tell.worlddeeds.deed_lines.patron.nest.0",
+      "speaker": "ida-tell",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.nest.0"
+      },
+      "text": {
+        "en": "Two freighters hit in one night. The Talons have a nest by one of the gates.",
+        "de": "Zwei Frachter in einer Nacht überfallen. Die Talons haben ein Nest an einem der Tore."
+      },
+      "hash": {
+        "en": "cb10b352b1044a382ca91df280952b2ea64f42978fb8b1f90d62d5be93a3bc24",
+        "de": "a13c670cd3619284646522041d1a95466b27c7e6ad933b09a2a3bea1f56c91f4"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Zwei Frachter in einer Nacht überfallen. Die Talons haben ein Nest an einem der Tore.",
+        "en": "Two freighters hit in one night. The Talons have a nest by one of the gates."
       }
     },
     {
@@ -2161,6 +2391,52 @@
       "spoken": {
         "de": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt.",
         "en": "They caught you smuggling? I hope you got paid up front."
+      }
+    },
+    {
+      "id": "jules-kell.worlddeeds.deed_lines.patron.cleared.0",
+      "speaker": "jules-kell",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.cleared.0"
+      },
+      "text": {
+        "en": "First time in weeks I’ve flown through here alone. I hear I owe you a drink.",
+        "de": "Zum ersten Mal seit Wochen bin ich hier allein durchgeflogen. Ich schulde dir wohl einen Drink."
+      },
+      "hash": {
+        "en": "1451279dc868ee6cb714a06069b6486ae346e95e2b8e98cb289e589225f00ecb",
+        "de": "995046fb3bceaa32dc02e3c6581b21de0d7daccbcd0dcdbce4a32f1e8527460e"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Zum ersten Mal seit Wochen bin ich hier allein durchgeflogen. Ich schulde dir wohl einen Drink.",
+        "en": "First time in weeks I’ve flown through here alone. I hear I owe you a drink."
+      }
+    },
+    {
+      "id": "jules-kell.worlddeeds.deed_lines.patron.nest.0",
+      "speaker": "jules-kell",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.nest.0"
+      },
+      "text": {
+        "en": "Two freighters hit in one night. The Talons have a nest by one of the gates.",
+        "de": "Zwei Frachter in einer Nacht überfallen. Die Talons haben ein Nest an einem der Tore."
+      },
+      "hash": {
+        "en": "cb10b352b1044a382ca91df280952b2ea64f42978fb8b1f90d62d5be93a3bc24",
+        "de": "a13c670cd3619284646522041d1a95466b27c7e6ad933b09a2a3bea1f56c91f4"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Zwei Frachter in einer Nacht überfallen. Die Talons haben ein Nest an einem der Tore.",
+        "en": "Two freighters hit in one night. The Talons have a nest by one of the gates."
       }
     },
     {
@@ -2647,6 +2923,52 @@
       }
     },
     {
+      "id": "lale-fras.worlddeeds.deed_lines.patron.cleared.0",
+      "speaker": "lale-fras",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.cleared.0"
+      },
+      "text": {
+        "en": "First time in weeks I’ve flown through here alone. I hear I owe you a drink.",
+        "de": "Zum ersten Mal seit Wochen bin ich hier allein durchgeflogen. Ich schulde dir wohl einen Drink."
+      },
+      "hash": {
+        "en": "1451279dc868ee6cb714a06069b6486ae346e95e2b8e98cb289e589225f00ecb",
+        "de": "995046fb3bceaa32dc02e3c6581b21de0d7daccbcd0dcdbce4a32f1e8527460e"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Zum ersten Mal seit Wochen bin ich hier allein durchgeflogen. Ich schulde dir wohl einen Drink.",
+        "en": "First time in weeks I’ve flown through here alone. I hear I owe you a drink."
+      }
+    },
+    {
+      "id": "lale-fras.worlddeeds.deed_lines.patron.nest.0",
+      "speaker": "lale-fras",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.nest.0"
+      },
+      "text": {
+        "en": "Two freighters hit in one night. The Talons have a nest by one of the gates.",
+        "de": "Zwei Frachter in einer Nacht überfallen. Die Talons haben ein Nest an einem der Tore."
+      },
+      "hash": {
+        "en": "cb10b352b1044a382ca91df280952b2ea64f42978fb8b1f90d62d5be93a3bc24",
+        "de": "a13c670cd3619284646522041d1a95466b27c7e6ad933b09a2a3bea1f56c91f4"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Zwei Frachter in einer Nacht überfallen. Die Talons haben ein Nest an einem der Tore.",
+        "en": "Two freighters hit in one night. The Talons have a nest by one of the gates."
+      }
+    },
+    {
       "id": "lale-fras.worlddeeds.deed_lines.patron.refused.0",
       "speaker": "lale-fras",
       "context": "station",
@@ -3012,6 +3334,52 @@
       "spoken": {
         "de": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt.",
         "en": "They caught you smuggling? I hope you got paid up front."
+      }
+    },
+    {
+      "id": "lis-aru.worlddeeds.deed_lines.patron.cleared.0",
+      "speaker": "lis-aru",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.cleared.0"
+      },
+      "text": {
+        "en": "First time in weeks I’ve flown through here alone. I hear I owe you a drink.",
+        "de": "Zum ersten Mal seit Wochen bin ich hier allein durchgeflogen. Ich schulde dir wohl einen Drink."
+      },
+      "hash": {
+        "en": "1451279dc868ee6cb714a06069b6486ae346e95e2b8e98cb289e589225f00ecb",
+        "de": "995046fb3bceaa32dc02e3c6581b21de0d7daccbcd0dcdbce4a32f1e8527460e"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Zum ersten Mal seit Wochen bin ich hier allein durchgeflogen. Ich schulde dir wohl einen Drink.",
+        "en": "First time in weeks I’ve flown through here alone. I hear I owe you a drink."
+      }
+    },
+    {
+      "id": "lis-aru.worlddeeds.deed_lines.patron.nest.0",
+      "speaker": "lis-aru",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.nest.0"
+      },
+      "text": {
+        "en": "Two freighters hit in one night. The Talons have a nest by one of the gates.",
+        "de": "Zwei Frachter in einer Nacht überfallen. Die Talons haben ein Nest an einem der Tore."
+      },
+      "hash": {
+        "en": "cb10b352b1044a382ca91df280952b2ea64f42978fb8b1f90d62d5be93a3bc24",
+        "de": "a13c670cd3619284646522041d1a95466b27c7e6ad933b09a2a3bea1f56c91f4"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Zwei Frachter in einer Nacht überfallen. Die Talons haben ein Nest an einem der Tore.",
+        "en": "Two freighters hit in one night. The Talons have a nest by one of the gates."
       }
     },
     {
@@ -3426,6 +3794,52 @@
       "spoken": {
         "de": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt.",
         "en": "They caught you smuggling? I hope you got paid up front."
+      }
+    },
+    {
+      "id": "mara-quill.worlddeeds.deed_lines.patron.cleared.0",
+      "speaker": "mara-quill",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.cleared.0"
+      },
+      "text": {
+        "en": "First time in weeks I’ve flown through here alone. I hear I owe you a drink.",
+        "de": "Zum ersten Mal seit Wochen bin ich hier allein durchgeflogen. Ich schulde dir wohl einen Drink."
+      },
+      "hash": {
+        "en": "1451279dc868ee6cb714a06069b6486ae346e95e2b8e98cb289e589225f00ecb",
+        "de": "995046fb3bceaa32dc02e3c6581b21de0d7daccbcd0dcdbce4a32f1e8527460e"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Zum ersten Mal seit Wochen bin ich hier allein durchgeflogen. Ich schulde dir wohl einen Drink.",
+        "en": "First time in weeks I’ve flown through here alone. I hear I owe you a drink."
+      }
+    },
+    {
+      "id": "mara-quill.worlddeeds.deed_lines.patron.nest.0",
+      "speaker": "mara-quill",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.nest.0"
+      },
+      "text": {
+        "en": "Two freighters hit in one night. The Talons have a nest by one of the gates.",
+        "de": "Zwei Frachter in einer Nacht überfallen. Die Talons haben ein Nest an einem der Tore."
+      },
+      "hash": {
+        "en": "cb10b352b1044a382ca91df280952b2ea64f42978fb8b1f90d62d5be93a3bc24",
+        "de": "a13c670cd3619284646522041d1a95466b27c7e6ad933b09a2a3bea1f56c91f4"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Zwei Frachter in einer Nacht überfallen. Die Talons haben ein Nest an einem der Tore.",
+        "en": "Two freighters hit in one night. The Talons have a nest by one of the gates."
       }
     },
     {
@@ -4098,6 +4512,29 @@
       }
     },
     {
+      "id": "mara.worlddeeds.deed_lines.family.cleared.0",
+      "speaker": "mara",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.family.cleared.0"
+      },
+      "text": {
+        "en": "You took on that whole gang? I’m glad you made it home.",
+        "de": "Du hast dich mit der ganzen Bande angelegt? Ich bin froh, dass du wieder da bist."
+      },
+      "hash": {
+        "en": "31ecd970c9b76c5112f9e3bb8b0d8cf172938fd5af59690d57f9b600a65b6cef",
+        "de": "87a0ac923519c075a13e4a9e6b14f3ef0ec98add4b9c08d5a99544ee250abb5a"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast dich mit der ganzen Bande angelegt? Ich bin froh, dass du wieder da bist.",
+        "en": "You took on that whole gang? I’m glad you made it home."
+      }
+    },
+    {
       "id": "mara.worlddeeds.deed_lines.family.refused.0",
       "speaker": "mara",
       "context": "station",
@@ -4463,6 +4900,52 @@
       "spoken": {
         "de": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt.",
         "en": "They caught you smuggling? I hope you got paid up front."
+      }
+    },
+    {
+      "id": "mei-val.worlddeeds.deed_lines.patron.cleared.0",
+      "speaker": "mei-val",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.cleared.0"
+      },
+      "text": {
+        "en": "First time in weeks I’ve flown through here alone. I hear I owe you a drink.",
+        "de": "Zum ersten Mal seit Wochen bin ich hier allein durchgeflogen. Ich schulde dir wohl einen Drink."
+      },
+      "hash": {
+        "en": "1451279dc868ee6cb714a06069b6486ae346e95e2b8e98cb289e589225f00ecb",
+        "de": "995046fb3bceaa32dc02e3c6581b21de0d7daccbcd0dcdbce4a32f1e8527460e"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Zum ersten Mal seit Wochen bin ich hier allein durchgeflogen. Ich schulde dir wohl einen Drink.",
+        "en": "First time in weeks I’ve flown through here alone. I hear I owe you a drink."
+      }
+    },
+    {
+      "id": "mei-val.worlddeeds.deed_lines.patron.nest.0",
+      "speaker": "mei-val",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.nest.0"
+      },
+      "text": {
+        "en": "Two freighters hit in one night. The Talons have a nest by one of the gates.",
+        "de": "Zwei Frachter in einer Nacht überfallen. Die Talons haben ein Nest an einem der Tore."
+      },
+      "hash": {
+        "en": "cb10b352b1044a382ca91df280952b2ea64f42978fb8b1f90d62d5be93a3bc24",
+        "de": "a13c670cd3619284646522041d1a95466b27c7e6ad933b09a2a3bea1f56c91f4"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Zwei Frachter in einer Nacht überfallen. Die Talons haben ein Nest an einem der Tore.",
+        "en": "Two freighters hit in one night. The Talons have a nest by one of the gates."
       }
     },
     {
@@ -4880,6 +5363,52 @@
       }
     },
     {
+      "id": "mira-bas.worlddeeds.deed_lines.patron.cleared.0",
+      "speaker": "mira-bas",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.cleared.0"
+      },
+      "text": {
+        "en": "First time in weeks I’ve flown through here alone. I hear I owe you a drink.",
+        "de": "Zum ersten Mal seit Wochen bin ich hier allein durchgeflogen. Ich schulde dir wohl einen Drink."
+      },
+      "hash": {
+        "en": "1451279dc868ee6cb714a06069b6486ae346e95e2b8e98cb289e589225f00ecb",
+        "de": "995046fb3bceaa32dc02e3c6581b21de0d7daccbcd0dcdbce4a32f1e8527460e"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Zum ersten Mal seit Wochen bin ich hier allein durchgeflogen. Ich schulde dir wohl einen Drink.",
+        "en": "First time in weeks I’ve flown through here alone. I hear I owe you a drink."
+      }
+    },
+    {
+      "id": "mira-bas.worlddeeds.deed_lines.patron.nest.0",
+      "speaker": "mira-bas",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.nest.0"
+      },
+      "text": {
+        "en": "Two freighters hit in one night. The Talons have a nest by one of the gates.",
+        "de": "Zwei Frachter in einer Nacht überfallen. Die Talons haben ein Nest an einem der Tore."
+      },
+      "hash": {
+        "en": "cb10b352b1044a382ca91df280952b2ea64f42978fb8b1f90d62d5be93a3bc24",
+        "de": "a13c670cd3619284646522041d1a95466b27c7e6ad933b09a2a3bea1f56c91f4"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Zwei Frachter in einer Nacht überfallen. Die Talons haben ein Nest an einem der Tore.",
+        "en": "Two freighters hit in one night. The Talons have a nest by one of the gates."
+      }
+    },
+    {
       "id": "mira-bas.worlddeeds.deed_lines.patron.refused.0",
       "speaker": "mira-bas",
       "context": "station",
@@ -5245,6 +5774,52 @@
       "spoken": {
         "de": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt.",
         "en": "They caught you smuggling? I hope you got paid up front."
+      }
+    },
+    {
+      "id": "nis-kern.worlddeeds.deed_lines.patron.cleared.0",
+      "speaker": "nis-kern",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.cleared.0"
+      },
+      "text": {
+        "en": "First time in weeks I’ve flown through here alone. I hear I owe you a drink.",
+        "de": "Zum ersten Mal seit Wochen bin ich hier allein durchgeflogen. Ich schulde dir wohl einen Drink."
+      },
+      "hash": {
+        "en": "1451279dc868ee6cb714a06069b6486ae346e95e2b8e98cb289e589225f00ecb",
+        "de": "995046fb3bceaa32dc02e3c6581b21de0d7daccbcd0dcdbce4a32f1e8527460e"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Zum ersten Mal seit Wochen bin ich hier allein durchgeflogen. Ich schulde dir wohl einen Drink.",
+        "en": "First time in weeks I’ve flown through here alone. I hear I owe you a drink."
+      }
+    },
+    {
+      "id": "nis-kern.worlddeeds.deed_lines.patron.nest.0",
+      "speaker": "nis-kern",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.nest.0"
+      },
+      "text": {
+        "en": "Two freighters hit in one night. The Talons have a nest by one of the gates.",
+        "de": "Zwei Frachter in einer Nacht überfallen. Die Talons haben ein Nest an einem der Tore."
+      },
+      "hash": {
+        "en": "cb10b352b1044a382ca91df280952b2ea64f42978fb8b1f90d62d5be93a3bc24",
+        "de": "a13c670cd3619284646522041d1a95466b27c7e6ad933b09a2a3bea1f56c91f4"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Zwei Frachter in einer Nacht überfallen. Die Talons haben ein Nest an einem der Tore.",
+        "en": "Two freighters hit in one night. The Talons have a nest by one of the gates."
       }
     },
     {
@@ -5616,6 +6191,52 @@
       }
     },
     {
+      "id": "orin-mae.worlddeeds.deed_lines.patron.cleared.0",
+      "speaker": "orin-mae",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.cleared.0"
+      },
+      "text": {
+        "en": "First time in weeks I’ve flown through here alone. I hear I owe you a drink.",
+        "de": "Zum ersten Mal seit Wochen bin ich hier allein durchgeflogen. Ich schulde dir wohl einen Drink."
+      },
+      "hash": {
+        "en": "1451279dc868ee6cb714a06069b6486ae346e95e2b8e98cb289e589225f00ecb",
+        "de": "995046fb3bceaa32dc02e3c6581b21de0d7daccbcd0dcdbce4a32f1e8527460e"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Zum ersten Mal seit Wochen bin ich hier allein durchgeflogen. Ich schulde dir wohl einen Drink.",
+        "en": "First time in weeks I’ve flown through here alone. I hear I owe you a drink."
+      }
+    },
+    {
+      "id": "orin-mae.worlddeeds.deed_lines.patron.nest.0",
+      "speaker": "orin-mae",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.nest.0"
+      },
+      "text": {
+        "en": "Two freighters hit in one night. The Talons have a nest by one of the gates.",
+        "de": "Zwei Frachter in einer Nacht überfallen. Die Talons haben ein Nest an einem der Tore."
+      },
+      "hash": {
+        "en": "cb10b352b1044a382ca91df280952b2ea64f42978fb8b1f90d62d5be93a3bc24",
+        "de": "a13c670cd3619284646522041d1a95466b27c7e6ad933b09a2a3bea1f56c91f4"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Zwei Frachter in einer Nacht überfallen. Die Talons haben ein Nest an einem der Tore.",
+        "en": "Two freighters hit in one night. The Talons have a nest by one of the gates."
+      }
+    },
+    {
       "id": "orin-mae.worlddeeds.deed_lines.patron.refused.0",
       "speaker": "orin-mae",
       "context": "station",
@@ -5984,6 +6605,52 @@
       }
     },
     {
+      "id": "oss-perrin.worlddeeds.deed_lines.patron.cleared.0",
+      "speaker": "oss-perrin",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.cleared.0"
+      },
+      "text": {
+        "en": "First time in weeks I’ve flown through here alone. I hear I owe you a drink.",
+        "de": "Zum ersten Mal seit Wochen bin ich hier allein durchgeflogen. Ich schulde dir wohl einen Drink."
+      },
+      "hash": {
+        "en": "1451279dc868ee6cb714a06069b6486ae346e95e2b8e98cb289e589225f00ecb",
+        "de": "995046fb3bceaa32dc02e3c6581b21de0d7daccbcd0dcdbce4a32f1e8527460e"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Zum ersten Mal seit Wochen bin ich hier allein durchgeflogen. Ich schulde dir wohl einen Drink.",
+        "en": "First time in weeks I’ve flown through here alone. I hear I owe you a drink."
+      }
+    },
+    {
+      "id": "oss-perrin.worlddeeds.deed_lines.patron.nest.0",
+      "speaker": "oss-perrin",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.nest.0"
+      },
+      "text": {
+        "en": "Two freighters hit in one night. The Talons have a nest by one of the gates.",
+        "de": "Zwei Frachter in einer Nacht überfallen. Die Talons haben ein Nest an einem der Tore."
+      },
+      "hash": {
+        "en": "cb10b352b1044a382ca91df280952b2ea64f42978fb8b1f90d62d5be93a3bc24",
+        "de": "a13c670cd3619284646522041d1a95466b27c7e6ad933b09a2a3bea1f56c91f4"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Zwei Frachter in einer Nacht überfallen. Die Talons haben ein Nest an einem der Tore.",
+        "en": "Two freighters hit in one night. The Talons have a nest by one of the gates."
+      }
+    },
+    {
       "id": "oss-perrin.worlddeeds.deed_lines.patron.refused.0",
       "speaker": "oss-perrin",
       "context": "station",
@@ -6257,6 +6924,52 @@
       "spoken": {
         "de": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt.",
         "en": "They caught you smuggling? I hope you got paid up front."
+      }
+    },
+    {
+      "id": "ottil-veen.worlddeeds.deed_lines.patron.cleared.0",
+      "speaker": "ottil-veen",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.cleared.0"
+      },
+      "text": {
+        "en": "First time in weeks I’ve flown through here alone. I hear I owe you a drink.",
+        "de": "Zum ersten Mal seit Wochen bin ich hier allein durchgeflogen. Ich schulde dir wohl einen Drink."
+      },
+      "hash": {
+        "en": "1451279dc868ee6cb714a06069b6486ae346e95e2b8e98cb289e589225f00ecb",
+        "de": "995046fb3bceaa32dc02e3c6581b21de0d7daccbcd0dcdbce4a32f1e8527460e"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Zum ersten Mal seit Wochen bin ich hier allein durchgeflogen. Ich schulde dir wohl einen Drink.",
+        "en": "First time in weeks I’ve flown through here alone. I hear I owe you a drink."
+      }
+    },
+    {
+      "id": "ottil-veen.worlddeeds.deed_lines.patron.nest.0",
+      "speaker": "ottil-veen",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.nest.0"
+      },
+      "text": {
+        "en": "Two freighters hit in one night. The Talons have a nest by one of the gates.",
+        "de": "Zwei Frachter in einer Nacht überfallen. Die Talons haben ein Nest an einem der Tore."
+      },
+      "hash": {
+        "en": "cb10b352b1044a382ca91df280952b2ea64f42978fb8b1f90d62d5be93a3bc24",
+        "de": "a13c670cd3619284646522041d1a95466b27c7e6ad933b09a2a3bea1f56c91f4"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Zwei Frachter in einer Nacht überfallen. Die Talons haben ein Nest an einem der Tore.",
+        "en": "Two freighters hit in one night. The Talons have a nest by one of the gates."
       }
     },
     {
@@ -84860,6 +85573,52 @@
       }
     },
     {
+      "id": "rae-gonto.worlddeeds.deed_lines.patron.cleared.0",
+      "speaker": "rae-gonto",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.cleared.0"
+      },
+      "text": {
+        "en": "First time in weeks I’ve flown through here alone. I hear I owe you a drink.",
+        "de": "Zum ersten Mal seit Wochen bin ich hier allein durchgeflogen. Ich schulde dir wohl einen Drink."
+      },
+      "hash": {
+        "en": "1451279dc868ee6cb714a06069b6486ae346e95e2b8e98cb289e589225f00ecb",
+        "de": "995046fb3bceaa32dc02e3c6581b21de0d7daccbcd0dcdbce4a32f1e8527460e"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Zum ersten Mal seit Wochen bin ich hier allein durchgeflogen. Ich schulde dir wohl einen Drink.",
+        "en": "First time in weeks I’ve flown through here alone. I hear I owe you a drink."
+      }
+    },
+    {
+      "id": "rae-gonto.worlddeeds.deed_lines.patron.nest.0",
+      "speaker": "rae-gonto",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.nest.0"
+      },
+      "text": {
+        "en": "Two freighters hit in one night. The Talons have a nest by one of the gates.",
+        "de": "Zwei Frachter in einer Nacht überfallen. Die Talons haben ein Nest an einem der Tore."
+      },
+      "hash": {
+        "en": "cb10b352b1044a382ca91df280952b2ea64f42978fb8b1f90d62d5be93a3bc24",
+        "de": "a13c670cd3619284646522041d1a95466b27c7e6ad933b09a2a3bea1f56c91f4"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Zwei Frachter in einer Nacht überfallen. Die Talons haben ein Nest an einem der Tore.",
+        "en": "Two freighters hit in one night. The Talons have a nest by one of the gates."
+      }
+    },
+    {
       "id": "rae-gonto.worlddeeds.deed_lines.patron.refused.0",
       "speaker": "rae-gonto",
       "context": "station",
@@ -85225,6 +85984,52 @@
       "spoken": {
         "de": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt.",
         "en": "They caught you smuggling? I hope you got paid up front."
+      }
+    },
+    {
+      "id": "ren-cair.worlddeeds.deed_lines.patron.cleared.0",
+      "speaker": "ren-cair",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.cleared.0"
+      },
+      "text": {
+        "en": "First time in weeks I’ve flown through here alone. I hear I owe you a drink.",
+        "de": "Zum ersten Mal seit Wochen bin ich hier allein durchgeflogen. Ich schulde dir wohl einen Drink."
+      },
+      "hash": {
+        "en": "1451279dc868ee6cb714a06069b6486ae346e95e2b8e98cb289e589225f00ecb",
+        "de": "995046fb3bceaa32dc02e3c6581b21de0d7daccbcd0dcdbce4a32f1e8527460e"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Zum ersten Mal seit Wochen bin ich hier allein durchgeflogen. Ich schulde dir wohl einen Drink.",
+        "en": "First time in weeks I’ve flown through here alone. I hear I owe you a drink."
+      }
+    },
+    {
+      "id": "ren-cair.worlddeeds.deed_lines.patron.nest.0",
+      "speaker": "ren-cair",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.nest.0"
+      },
+      "text": {
+        "en": "Two freighters hit in one night. The Talons have a nest by one of the gates.",
+        "de": "Zwei Frachter in einer Nacht überfallen. Die Talons haben ein Nest an einem der Tore."
+      },
+      "hash": {
+        "en": "cb10b352b1044a382ca91df280952b2ea64f42978fb8b1f90d62d5be93a3bc24",
+        "de": "a13c670cd3619284646522041d1a95466b27c7e6ad933b09a2a3bea1f56c91f4"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Zwei Frachter in einer Nacht überfallen. Die Talons haben ein Nest an einem der Tore.",
+        "en": "Two freighters hit in one night. The Talons have a nest by one of the gates."
       }
     },
     {
@@ -88031,6 +88836,29 @@
       }
     },
     {
+      "id": "rin.worlddeeds.deed_lines.family.cleared.0",
+      "speaker": "rin",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.family.cleared.0"
+      },
+      "text": {
+        "en": "You took on that whole gang? I’m glad you made it home.",
+        "de": "Du hast dich mit der ganzen Bande angelegt? Ich bin froh, dass du wieder da bist."
+      },
+      "hash": {
+        "en": "31ecd970c9b76c5112f9e3bb8b0d8cf172938fd5af59690d57f9b600a65b6cef",
+        "de": "87a0ac923519c075a13e4a9e6b14f3ef0ec98add4b9c08d5a99544ee250abb5a"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast dich mit der ganzen Bande angelegt? Ich bin froh, dass du wieder da bist.",
+        "en": "You took on that whole gang? I’m glad you made it home."
+      }
+    },
+    {
       "id": "rin.worlddeeds.deed_lines.family.refused.0",
       "speaker": "rin",
       "context": "station",
@@ -88396,6 +89224,52 @@
       "spoken": {
         "de": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt.",
         "en": "They caught you smuggling? I hope you got paid up front."
+      }
+    },
+    {
+      "id": "sana-veyr.worlddeeds.deed_lines.patron.cleared.0",
+      "speaker": "sana-veyr",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.cleared.0"
+      },
+      "text": {
+        "en": "First time in weeks I’ve flown through here alone. I hear I owe you a drink.",
+        "de": "Zum ersten Mal seit Wochen bin ich hier allein durchgeflogen. Ich schulde dir wohl einen Drink."
+      },
+      "hash": {
+        "en": "1451279dc868ee6cb714a06069b6486ae346e95e2b8e98cb289e589225f00ecb",
+        "de": "995046fb3bceaa32dc02e3c6581b21de0d7daccbcd0dcdbce4a32f1e8527460e"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Zum ersten Mal seit Wochen bin ich hier allein durchgeflogen. Ich schulde dir wohl einen Drink.",
+        "en": "First time in weeks I’ve flown through here alone. I hear I owe you a drink."
+      }
+    },
+    {
+      "id": "sana-veyr.worlddeeds.deed_lines.patron.nest.0",
+      "speaker": "sana-veyr",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.nest.0"
+      },
+      "text": {
+        "en": "Two freighters hit in one night. The Talons have a nest by one of the gates.",
+        "de": "Zwei Frachter in einer Nacht überfallen. Die Talons haben ein Nest an einem der Tore."
+      },
+      "hash": {
+        "en": "cb10b352b1044a382ca91df280952b2ea64f42978fb8b1f90d62d5be93a3bc24",
+        "de": "a13c670cd3619284646522041d1a95466b27c7e6ad933b09a2a3bea1f56c91f4"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Zwei Frachter in einer Nacht überfallen. Die Talons haben ein Nest an einem der Tore.",
+        "en": "Two freighters hit in one night. The Talons have a nest by one of the gates."
       }
     },
     {
@@ -102060,6 +102934,294 @@
       "reason": "runtime value: seconds"
     },
     {
+      "id": "stock-traffic-control.marketevents.market_radio.blockade",
+      "speaker": "stock-traffic-control",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/marketEvents.js",
+        "key": "MARKET_RADIO.blockade"
+      },
+      "text": {
+        "en": "Pirates are turning freighters back. We need supplies.",
+        "de": "Piraten zwingen die Frachter zur Umkehr. Wir brauchen Nachschub."
+      },
+      "hash": {
+        "en": "dda96850fc0f6edf40d54f97633aba2999cea843835fc032a029e2f6eb1dae04",
+        "de": "c84d574408a66526b175452bb88b1a0b229ae4c6757c595386d13077f2b252ca"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Piraten zwingen die Frachter zur Umkehr. Wir brauchen Nachschub.",
+        "en": "Pirates are turning freighters back. We need supplies."
+      },
+      "voice": "announcer-a"
+    },
+    {
+      "id": "stock-traffic-control.marketevents.market_radio.convoy.electronics",
+      "speaker": "stock-traffic-control",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/marketEvents.js",
+        "key": "MARKET_RADIO.convoy.electronics"
+      },
+      "text": {
+        "de": "Wir haben den anfliegenden Konvoi verloren. Kann uns jemand Elektronik bringen?",
+        "en": "We lost the inbound convoy. Can anyone bring us electronics?"
+      },
+      "hash": {
+        "de": "04b4c330f0b37ba0066ecc628e5b795d7592b79de6732f9e7e3727a8f6db98aa",
+        "en": "dde7c9abc880c1bf5280b7d691f381ea3b129f128d631b9f2787cd97c959b998"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Wir haben den anfliegenden Konvoi verloren. Kann uns jemand Elektronik bringen?",
+        "en": "We lost the inbound convoy. Can anyone bring us electronics?"
+      },
+      "voice": "announcer-b"
+    },
+    {
+      "id": "stock-traffic-control.marketevents.market_radio.convoy.food",
+      "speaker": "stock-traffic-control",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/marketEvents.js",
+        "key": "MARKET_RADIO.convoy.food"
+      },
+      "text": {
+        "de": "Wir haben den anfliegenden Konvoi verloren. Kann uns jemand Protein bringen?",
+        "en": "We lost the inbound convoy. Can anyone bring us protein?"
+      },
+      "hash": {
+        "de": "ea0a050772119050369d04b78eeb120f634ac0a614da88a2f2b75c70bdaeb6bc",
+        "en": "47bca341575c82d0173d299567d9a018b3ab82dbd49ad5fe4e600f39e2dcbab7"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Wir haben den anfliegenden Konvoi verloren. Kann uns jemand Protein bringen?",
+        "en": "We lost the inbound convoy. Can anyone bring us protein?"
+      },
+      "voice": "announcer-a"
+    },
+    {
+      "id": "stock-traffic-control.marketevents.market_radio.convoy.luxuries",
+      "speaker": "stock-traffic-control",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/marketEvents.js",
+        "key": "MARKET_RADIO.convoy.luxuries"
+      },
+      "text": {
+        "de": "Wir haben den anfliegenden Konvoi verloren. Kann uns jemand Luxusgüter bringen?",
+        "en": "We lost the inbound convoy. Can anyone bring us luxuries?"
+      },
+      "hash": {
+        "de": "51933e7b33aa3be8d3d7471f1f64eeaef6ba3e1d6ecc89e367e50397ce1215e0",
+        "en": "ba2d24b325d5ee919b4fa5174bf404768852b7f0166f9b7e334851c8c1641883"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Wir haben den anfliegenden Konvoi verloren. Kann uns jemand Luxusgüter bringen?",
+        "en": "We lost the inbound convoy. Can anyone bring us luxuries?"
+      },
+      "voice": "announcer-b"
+    },
+    {
+      "id": "stock-traffic-control.marketevents.market_radio.convoy.machinery",
+      "speaker": "stock-traffic-control",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/marketEvents.js",
+        "key": "MARKET_RADIO.convoy.machinery"
+      },
+      "text": {
+        "de": "Wir haben den anfliegenden Konvoi verloren. Kann uns jemand Maschinen bringen?",
+        "en": "We lost the inbound convoy. Can anyone bring us machinery?"
+      },
+      "hash": {
+        "de": "beebb073a8eb8449b7bee20e6a6f73b794cf0c3c6ee7abfdf8f279e14dcf871b",
+        "en": "6f1a10182c8e57c177f34d5efe3ca4b72800822289a86c48eef6f9f01e48f0bb"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Wir haben den anfliegenden Konvoi verloren. Kann uns jemand Maschinen bringen?",
+        "en": "We lost the inbound convoy. Can anyone bring us machinery?"
+      },
+      "voice": "announcer-a"
+    },
+    {
+      "id": "stock-traffic-control.marketevents.market_radio.convoy.medicine",
+      "speaker": "stock-traffic-control",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/marketEvents.js",
+        "key": "MARKET_RADIO.convoy.medicine"
+      },
+      "text": {
+        "de": "Wir haben den anfliegenden Konvoi verloren. Kann uns jemand Medigel bringen?",
+        "en": "We lost the inbound convoy. Can anyone bring us medigel?"
+      },
+      "hash": {
+        "de": "f37e97e87113ebb8a80245f2adf760888967e0c56a05e8715dd62b312941cba7",
+        "en": "f767cf71bda2b8ad7c4495a2d648175b3c1bc60e7e0896444d480a2b9f3bf490"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Wir haben den anfliegenden Konvoi verloren. Kann uns jemand Medigel bringen?",
+        "en": "We lost the inbound convoy. Can anyone bring us medigel?"
+      },
+      "voice": "announcer-b"
+    },
+    {
+      "id": "stock-traffic-control.marketevents.market_radio.convoy.ore",
+      "speaker": "stock-traffic-control",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/marketEvents.js",
+        "key": "MARKET_RADIO.convoy.ore"
+      },
+      "text": {
+        "de": "Wir haben den anfliegenden Konvoi verloren. Kann uns jemand Erz bringen?",
+        "en": "We lost the inbound convoy. Can anyone bring us ore?"
+      },
+      "hash": {
+        "de": "b1c1b67455453de818227f3e115df7ec549253eb8e7c168be600a78c20f0afee",
+        "en": "aab147824f224b3361247621fe078b9b56e36cc928125139b1120250b2ce1771"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Wir haben den anfliegenden Konvoi verloren. Kann uns jemand Erz bringen?",
+        "en": "We lost the inbound convoy. Can anyone bring us ore?"
+      },
+      "voice": "announcer-a"
+    },
+    {
+      "id": "stock-traffic-control.marketevents.market_radio.convoy.scrap",
+      "speaker": "stock-traffic-control",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/marketEvents.js",
+        "key": "MARKET_RADIO.convoy.scrap"
+      },
+      "text": {
+        "de": "Wir haben den anfliegenden Konvoi verloren. Kann uns jemand Schrott bringen?",
+        "en": "We lost the inbound convoy. Can anyone bring us scrap?"
+      },
+      "hash": {
+        "de": "a12cbb16d6e2712840b6e474e316bd458defd798c0c14ed6109d42d0a490836e",
+        "en": "d65af8ca873e91c4031b4a2e8330a92446e80894a2deed31e6bc357f6ac6c410"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Wir haben den anfliegenden Konvoi verloren. Kann uns jemand Schrott bringen?",
+        "en": "We lost the inbound convoy. Can anyone bring us scrap?"
+      },
+      "voice": "announcer-b"
+    },
+    {
+      "id": "stock-traffic-control.marketevents.market_radio.convoy.water",
+      "speaker": "stock-traffic-control",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/marketEvents.js",
+        "key": "MARKET_RADIO.convoy.water"
+      },
+      "text": {
+        "de": "Wir haben den anfliegenden Konvoi verloren. Kann uns jemand Wasser bringen?",
+        "en": "We lost the inbound convoy. Can anyone bring us water?"
+      },
+      "hash": {
+        "de": "050b950ef74b0987e64fba82fb4a632c3ca68819d00c076330d2a8e3cb671572",
+        "en": "e2b05cfd496c508efb550417bd066e7b6472b34539bae6caf7528abaa1e09263"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Wir haben den anfliegenden Konvoi verloren. Kann uns jemand Wasser bringen?",
+        "en": "We lost the inbound convoy. Can anyone bring us water?"
+      },
+      "voice": "announcer-a"
+    },
+    {
+      "id": "stock-traffic-control.marketevents.market_radio.festival",
+      "speaker": "stock-traffic-control",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/marketEvents.js",
+        "key": "MARKET_RADIO.festival"
+      },
+      "text": {
+        "en": "Festival crowds are already here. Who’s bringing the food?",
+        "de": "Die Festgäste sind schon da. Wer bringt das Essen?"
+      },
+      "hash": {
+        "en": "2a8db84119fb7f6016a457c3ac6c81089ffbf75b7c7e173805977e16ad700bb0",
+        "de": "8f5c23d616cf010e69ed1eadee1062e8db82a6542ee02ed8bb63f582c9133ed1"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Die Festgäste sind schon da. Wer bringt das Essen?",
+        "en": "Festival crowds are already here. Who’s bringing the food?"
+      },
+      "voice": "announcer-b"
+    },
+    {
+      "id": "stock-traffic-control.marketevents.market_radio.glut",
+      "speaker": "stock-traffic-control",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/marketEvents.js",
+        "key": "MARKET_RADIO.glut"
+      },
+      "text": {
+        "en": "Our warehouses are full. We’ll take any hauler with an empty hold.",
+        "de": "Unsere Lager sind voll. Wir nehmen jeden Frachter mit leerem Laderaum."
+      },
+      "hash": {
+        "en": "c754ca97d245101cf24c87bc58973bbaba307cc56fd630e84a4ccaa39a457a33",
+        "de": "321cba756608566076f9eaff1b84ce281de0bc59e047e9b690776244f6025743"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Unsere Lager sind voll. Wir nehmen jeden Frachter mit leerem Laderaum.",
+        "en": "Our warehouses are full. We’ll take any hauler with an empty hold."
+      },
+      "voice": "announcer-a"
+    },
+    {
+      "id": "stock-traffic-control.marketevents.market_radio.strike",
+      "speaker": "stock-traffic-control",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/marketEvents.js",
+        "key": "MARKET_RADIO.strike"
+      },
+      "text": {
+        "en": "Miners walked off shift. Don't count on ore from us.",
+        "de": "Die Bergleute streiken. Rechnet nicht mit Erz von uns."
+      },
+      "hash": {
+        "en": "fb369d894cf7b1ab4760a6107d72485cedef37f315a38b5281a35bb52302ce98",
+        "de": "f08c45d5f239e7bcaa4086f26e2d5c4fa2b495324c969db3c946646e5c9a3ea1"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Die Bergleute streiken. Rechnet nicht mit Erz von uns.",
+        "en": "Miners walked off shift. Don't count on ore from us."
+      },
+      "voice": "announcer-b"
+    },
+    {
       "id": "stock-traffic-control.tutorialradio.travel_radio.helios-harvest",
       "speaker": "stock-traffic-control",
       "context": "radio",
@@ -102179,6 +103341,54 @@
       "spoken": {
         "de": "Wir haben von der Beschlagnahme gehört. Hoffentlich hast du heute saubere Fracht an Bord.",
         "en": "We heard about the seizure, pilot. Hope you’re flying clean today."
+      },
+      "voice": "announcer-a"
+    },
+    {
+      "id": "stock-traffic-control.worlddeeds.deed_lines.traffic.cleared.0",
+      "speaker": "stock-traffic-control",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.traffic.cleared.0"
+      },
+      "text": {
+        "en": "Convoy’s through safely. Thanks for clearing the gate, pilot.",
+        "de": "Der Konvoi ist sicher durch. Danke, dass du das Tor freigekämpft hast."
+      },
+      "hash": {
+        "en": "f6dba6e94e6f87931a00738338d872582aba20417fed539a2d3c60546905c8a8",
+        "de": "cc54869ce42c117fe578928a458a171c61b9d1028017348d1cfb6380def791fe"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Der Konvoi ist sicher durch. Danke, dass du das Tor freigekämpft hast.",
+        "en": "Convoy’s through safely. Thanks for clearing the gate, pilot."
+      },
+      "voice": "announcer-b"
+    },
+    {
+      "id": "stock-traffic-control.worlddeeds.deed_lines.traffic.nest.0",
+      "speaker": "stock-traffic-control",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.traffic.nest.0"
+      },
+      "text": {
+        "en": "Watch the gates, pilot. We’ve lost two freighters to the Talons.",
+        "de": "Pass an den Toren auf. Wir haben zwei Frachter an die Talons verloren."
+      },
+      "hash": {
+        "en": "d1c61867f4eab7665103b46e9ab4acb542f8edcd1618350ef60211e26149f203",
+        "de": "98dfd099c925c14e7aef5907d532e42cede0ed43b9929b66208243769b31dbd3"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Pass an den Toren auf. Wir haben zwei Frachter an die Talons verloren.",
+        "en": "Watch the gates, pilot. We’ve lost two freighters to the Talons."
       },
       "voice": "announcer-a"
     },
@@ -102650,6 +103860,126 @@
       "spoken": {
         "de": "Dank dir ist meine Fracht sicher. Ich habe dir überwiesen, was ich entbehren konnte.",
         "en": "My cargo is safe because of you. Wired what I could spare."
+      },
+      "voice": "announcer-b"
+    },
+    {
+      "id": "stock-traffic.marketevents.market_rumours.blockade",
+      "speaker": "stock-traffic",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/marketEvents.js",
+        "key": "MARKET_RUMOURS.blockade"
+      },
+      "text": {
+        "en": "Pirates have a port bottled up out here. Anyone who gets through names their price.",
+        "de": "Piraten riegeln hier draußen einen Hafen ab. Wer durchkommt, bestimmt den Preis."
+      },
+      "hash": {
+        "en": "004a68401890240e5ba12ff28d5ea6aff063527440583c3dd43d177eb47b25eb",
+        "de": "b517ab457e7a04ef4b5891cb5e850a295719f597d7280bfa9c66301fa307957c"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Piraten riegeln hier draußen einen Hafen ab. Wer durchkommt, bestimmt den Preis.",
+        "en": "Pirates have a port bottled up out here. Anyone who gets through names their price."
+      },
+      "voice": "announcer-b"
+    },
+    {
+      "id": "stock-traffic.marketevents.market_rumours.convoy",
+      "speaker": "stock-traffic",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/marketEvents.js",
+        "key": "MARKET_RUMOURS.convoy"
+      },
+      "text": {
+        "en": "A convoy went missing out here. Whoever lost it is paying well now.",
+        "de": "Hier draußen ist ein Konvoi verschwunden. Wer ihn verloren hat, zahlt jetzt gut."
+      },
+      "hash": {
+        "en": "ea70f812ef3378b89c6c1eb295d83dca9eade86f65d2aa3fb609e9ed4f5091fc",
+        "de": "d364a74473ae8c56f45989a17b6252fc181d60411dd59bbca7f05ac556255fed"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Hier draußen ist ein Konvoi verschwunden. Wer ihn verloren hat, zahlt jetzt gut.",
+        "en": "A convoy went missing out here. Whoever lost it is paying well now."
+      },
+      "voice": "announcer-b"
+    },
+    {
+      "id": "stock-traffic.marketevents.market_rumours.festival",
+      "speaker": "stock-traffic",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/marketEvents.js",
+        "key": "MARKET_RUMOURS.festival"
+      },
+      "text": {
+        "en": "There's a festival on out here. They'll eat and drink anything you bring.",
+        "de": "Hier draußen wird gefeiert. Die nehmen dir alles ab, was man essen und trinken kann."
+      },
+      "hash": {
+        "en": "c5060a9279c89ceec3f5a331f23ba56c0438282315f4d9022c1376e9ecbf0be3",
+        "de": "d52ede97b01acce2635fcd7d32f07d4c76501b1f58f89304e64234fa82dce2b1"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Hier draußen wird gefeiert. Die nehmen dir alles ab, was man essen und trinken kann.",
+        "en": "There's a festival on out here. They'll eat and drink anything you bring."
+      },
+      "voice": "announcer-b"
+    },
+    {
+      "id": "stock-traffic.marketevents.market_rumours.glut",
+      "speaker": "stock-traffic",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/marketEvents.js",
+        "key": "MARKET_RUMOURS.glut"
+      },
+      "text": {
+        "en": "Somebody's warehouses are overflowing. Cheap cargo, if you find them first.",
+        "de": "Irgendwo laufen die Lager über. Billige Ladung, wenn du sie zuerst findest."
+      },
+      "hash": {
+        "en": "33dcdaaf636929a6ca5d7a7163cef35d6e43965b0fab86f67b60378f7266ef3d",
+        "de": "d91cd170e173668ab59694036ab761648ec9f98bf6ae7129e1381f956d10bef7"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Irgendwo laufen die Lager über. Billige Ladung, wenn du sie zuerst findest.",
+        "en": "Somebody's warehouses are overflowing. Cheap cargo, if you find them first."
+      },
+      "voice": "announcer-b"
+    },
+    {
+      "id": "stock-traffic.marketevents.market_rumours.strike",
+      "speaker": "stock-traffic",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/marketEvents.js",
+        "key": "MARKET_RUMOURS.strike"
+      },
+      "text": {
+        "en": "Miners out here walked off the job. Ore's going to cost you.",
+        "de": "Die Bergleute hier draußen streiken. Erz wird teuer."
+      },
+      "hash": {
+        "en": "e2bc14885f5f5bedc80bf8203e1383cb982b3447cec66f7191b39ff194231c61",
+        "de": "b874e9bcfc687eb309452897d9ab8728f88765f2bb3d10581ca158bbe6d3fcd7"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Die Bergleute hier draußen streiken. Erz wird teuer.",
+        "en": "Miners out here walked off the job. Ore's going to cost you."
       },
       "voice": "announcer-b"
     },
@@ -103935,6 +105265,52 @@
       "spoken": {
         "de": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt.",
         "en": "They caught you smuggling? I hope you got paid up front."
+      }
+    },
+    {
+      "id": "vitti-dall.worlddeeds.deed_lines.patron.cleared.0",
+      "speaker": "vitti-dall",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.cleared.0"
+      },
+      "text": {
+        "en": "First time in weeks I’ve flown through here alone. I hear I owe you a drink.",
+        "de": "Zum ersten Mal seit Wochen bin ich hier allein durchgeflogen. Ich schulde dir wohl einen Drink."
+      },
+      "hash": {
+        "en": "1451279dc868ee6cb714a06069b6486ae346e95e2b8e98cb289e589225f00ecb",
+        "de": "995046fb3bceaa32dc02e3c6581b21de0d7daccbcd0dcdbce4a32f1e8527460e"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Zum ersten Mal seit Wochen bin ich hier allein durchgeflogen. Ich schulde dir wohl einen Drink.",
+        "en": "First time in weeks I’ve flown through here alone. I hear I owe you a drink."
+      }
+    },
+    {
+      "id": "vitti-dall.worlddeeds.deed_lines.patron.nest.0",
+      "speaker": "vitti-dall",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.nest.0"
+      },
+      "text": {
+        "en": "Two freighters hit in one night. The Talons have a nest by one of the gates.",
+        "de": "Zwei Frachter in einer Nacht überfallen. Die Talons haben ein Nest an einem der Tore."
+      },
+      "hash": {
+        "en": "cb10b352b1044a382ca91df280952b2ea64f42978fb8b1f90d62d5be93a3bc24",
+        "de": "a13c670cd3619284646522041d1a95466b27c7e6ad933b09a2a3bea1f56c91f4"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Zwei Frachter in einer Nacht überfallen. Die Talons haben ein Nest an einem der Tore.",
+        "en": "Two freighters hit in one night. The Talons have a nest by one of the gates."
       }
     },
     {

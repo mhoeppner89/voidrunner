@@ -1,6 +1,6 @@
 import {normalizeEquipmentInventory,captureEquipmentAmmo} from './equipmentInventory.js';
 import {cargoMass as inventoryCargoMass} from './economy.js';
-import { COMMODITIES, LOCATIONS, SHIPS, commodityIds } from './data.js';
+import { dealerPrice, dealerOpen, COMMODITIES, LOCATIONS, SHIPS, commodityIds } from './data.js';
 import {
     commissionOutfittingForShip,
     createOutfittingState,
@@ -56,7 +56,7 @@ export const quoteShipTrade = (player = {}, targetShipId, options = {}) => {
         return { ok: false, code: 'unknown-ship' };
     if (!player.dockedAt)
         return { ok: false, code: 'not-docked' };
-    if (!LOCATIONS[player.dockedAt]?.services?.shipyard)
+    if (!LOCATIONS[player.dockedAt]?.services?.shipyard || !dealerOpen(player))
         return { ok: false, code: 'service-unavailable' };
     if (targetShipId === player.shipId)
         return { ok: false, code: 'already-owned' };
@@ -66,11 +66,11 @@ export const quoteShipTrade = (player = {}, targetShipId, options = {}) => {
     const keep = switching || options.keepCurrent === true;
     if (!switching && !(LOCATIONS[player.dockedAt]?.shipsForSale ?? []).includes(targetShipId))
         return { ok: false, code: 'not-for-sale' };
-    if (!switching && target.requiredReputation > (player.reputation?.[target.requiredFaction] ?? 0))
-        return {ok:false,code:'reputation-required',requiredReputation:target.requiredReputation};
+    if (!switching && target.requiredFaction && target.requiredReputation > (player.reputation?.[target.requiredFaction] ?? 0))
+        return {ok:false,code:'reputation-required',requiredFaction:target.requiredFaction,requiredReputation:target.requiredReputation};
     const cargoMass = resolvedCargoMass(player, options.cargoMass);
     const tradeIn = keep ? 0 : Math.round(current.price * HULL_TRADE_IN_RATE);
-    const amountDue = switching ? 0 : target.price - tradeIn;
+    const amountDue = switching ? 0 : dealerPrice(player, target.price) - tradeIn;
     const creditsBefore = Number(player.credits);
     if (!Number.isFinite(creditsBefore) || creditsBefore < 0)
         return { ok: false, code: 'invalid-credits' };

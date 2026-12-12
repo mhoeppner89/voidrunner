@@ -1,7 +1,8 @@
-import {careerEquipmentTier} from './careerDanger.js';
+import {careerLootTier,liveRegion} from './careerDanger.js';
 import {tutorialTradePrice} from './tutorialCampaign.js';
 import {equipmentRecord} from './equipmentCatalog.js';
-import { COMMODITIES, LOCATIONS, MARKET_LOCATION_IDS, commodityIds } from './data.js';
+import { earnStanding } from './factions.js';
+import { supplySponsor, COMMODITIES, LOCATIONS, MARKET_LOCATION_IDS, commodityIds } from './data.js';
 import { clamp, randomBetween, seededRandom } from './random.js';
 import { getEffectiveShipStats } from './shipStats.js';
 import { miningReservedMass } from './droneMining.js';
@@ -17,8 +18,8 @@ export const SYNDICATE_DEN_FAVOR = 600;
 // Restricted purchases include the same premium at either counter. Only
 // the den pays it back. Switching counters cannot turn a profit.
 const BLACK_MARKET_PREMIUM = 1.25;
-export const denPrice = (locationId, commodityId, item, seed, economyClock) =>
-    COMMODITIES[commodityId].legal ? undefined : marketPrice(locationId, commodityId, item, seed, economyClock);
+export const denPrice = (locationId, commodityId, item, seed, economyClock, world) =>
+    COMMODITIES[commodityId].legal ? undefined : marketPrice(locationId, commodityId, item, seed, economyClock, world);
 
 // Stock depth controls the price change per unit, independently of a port's
 // production bias. Refineries buy bullion at the full assay price. Only ore
@@ -60,16 +61,16 @@ export const createInitialMarket = (seed) => {
 };
 // The unit removed from stock S is the unit returned to stock S-1.
 // Compute the cycle once per order and round each crossing independently.
-function stockCurve(locationId, commodityId, item, seed, economyClock, licensedSale = false) {
+function stockCurve(locationId, commodityId, item, seed, economyClock, licensedSale = false, world) {
     const commodity = COMMODITIES[commodityId];
     const location = LOCATIONS[locationId];
     const bias = location.marketBias?.[commodityId] ?? 0;
     const normal = 48 + bias;
-    const importPremium = careerEquipmentTier(location.security) * clamp((-bias - IMPORT_THRESHOLD) / IMPORT_RAMP, 0, 1);
+    const importPremium = careerLootTier(liveRegion(world, location.systemId, locationId)) * clamp((-bias - IMPORT_THRESHOLD) / IMPORT_RAMP, 0, 1);
     const depth = MARKET_DEPTH[commodityId] ?? Infinity;
     const cycleRng = seededRandom(`${seed}:${locationId}:${commodityId}:${Math.floor(economyClock / 180)}`);
     const cycle = randomBetween(cycleRng, -0.08, 0.08);
-    const scale = commodity.basePrice * (location.economy?.[commodityId] ?? 1)
+    const scale = commodity.basePrice * (1 + (item.eventBias ?? 0)) * (location.economy?.[commodityId] ?? 1)
         * (!commodity.legal && locationId !== 'rook' ? 1.1 : 1);
     const premium = !commodity.legal && !licensedSale ? BLACK_MARKET_PREMIUM : 1;
     return stock => {
@@ -78,19 +79,19 @@ function stockCurve(locationId, commodityId, item, seed, economyClock, licensedS
         return Math.max(3, Math.round(scale * premium * (1 + pressure + demandPremium + cycle)));
     };
 }
-export const marketPrice = (locationId, commodityId, item, seed, economyClock) =>
-    stockCurve(locationId, commodityId, item, seed, economyClock)(item.supply);
+export const marketPrice = (locationId, commodityId, item, seed, economyClock, world) =>
+    stockCurve(locationId, commodityId, item, seed, economyClock, false, world)(item.supply);
 export function liveBid(world, locationId, commodityId) {
     const item = world.market[locationId]?.[commodityId];
     if (!item) return undefined;
-    return stockCurve(locationId, commodityId, item, world.seed, world.economyClock, true)(item.supply + 1);
+    return stockCurve(locationId, commodityId, item, world.seed, world.economyClock, true, world)(item.supply + 1);
 }
-export const refreshAllPrices = (market, seed, economyClock) => {
+export const refreshAllPrices = (market, seed, economyClock, world) => {
     for (const locationId of MARKET_LOCATION_IDS) {
         for (const commodityId of commodityIds) {
             const item = market[locationId][commodityId];
             item.supply = dealerStock(locationId, commodityId, item.supply);
-            item.lastPrice = marketPrice(locationId, commodityId, item, seed, economyClock);
+            item.lastPrice = marketPrice(locationId, commodityId, item, seed, economyClock, world);
         }
     }
 };
@@ -113,7 +114,7 @@ export const tickEconomy = (world, seconds) => {
             item.demand = clamp(Math.round(item.demand + (demandTarget - item.demand) * 0.08 + randomBetween(rng, -3, 3)), 2, 99);
         }
     }
-    refreshAllPrices(world.market, world.seed, world.economyClock);
+    refreshAllPrices(world.market, world.seed, world.economyClock, world);
     return true;
 };
 const safeCargoNumber = (value) => {
@@ -316,7 +317,7 @@ export const quoteCommodityTrade = (save, locationId, commodityId, kind, request
         return emptyTradeQuote(save, locationId, commodityId, kind, requestedQuantity, 0, TRADE_FAILURE_REASONS.INVALID_MARKET);
     const fixed = tutorialTradePrice(save, locationId, commodityId);
     const { seed, economyClock } = save.world;
-    const curve = stockCurve(locationId, commodityId, item, seed, economyClock, kind === 'sell');
+    const curve = stockCurve(locationId, commodityId, item, seed, economyClock, kind === 'sell', save.world);
     const unitAt = offset => fixed ?? curve(item.supply + (isBuy ? -offset : offset + 1));
     const price = unitAt(0);
     if (!finitePositive(price))
@@ -405,8 +406,19 @@ const executeTradeQuote = (save, quote) => {
         // every level, including overflow, even after a save and reload.
         item.supply = dealerStock(quote.locationId, quote.commodityId, item.supply + quote.quantity);
     }
-    item.lastPrice = marketPrice(quote.locationId, quote.commodityId, item, save.world.seed, save.world.economyClock);
+    item.lastPrice = marketPrice(quote.locationId, quote.commodityId, item, save.world.seed, save.world.economyClock, save.world);
     save.player.stats.trades += quote.quantity;
+    // Net licensed deliveries, once per trip. Splitting a sale, reloading or
+    // buying and selling at the same counter cannot earn extra standing.
+    const trip = save.world.sortie;
+    if (commodity.legal && trip?.dockedAt === quote.locationId && trip.originId !== quote.locationId && !trip.supplyCredited) {
+        trip.netImports = (trip.netImports ?? 0) + (isBuy ? -quote.quantity : quote.quantity);
+        const sponsor = supplySponsor(quote.locationId);
+        if (sponsor && trip.netImports >= 10) {
+            earnStanding(save.player, sponsor, 1);
+            trip.supplyCredited = true;
+        }
+    }
     if (!isBuy && quote.commodityId === 'gold') {
         // The exchange tips the syndicate: pirates converge on the Shardbelt to
         // hunt the lucky miner while the sale is still fresh.
@@ -427,7 +439,7 @@ export const buyCommodity = (save, locationId, commodityId, quantity) => tradeCo
 // lands on the exchange and also meets local demand. Deterministic — supply/
 // demand math, no rng. Traders call this when their trade task reaches a port
 // (see shipAI.legTick); smugglers deliberately bypass the licensed market.
-export const deliverCargo = (market, locationId, cargo, seed, economyClock) => {
+export const deliverCargo = (market, locationId, cargo, seed, economyClock, world) => {
     const prices = market?.[locationId];
     if (!prices)
         return;
@@ -439,7 +451,7 @@ export const deliverCargo = (market, locationId, cargo, seed, economyClock) => {
             continue;
         item.supply = dealerStock(locationId, commodityId, Math.min(Math.max(99, item.supply), item.supply + Math.ceil(qty * 0.8)));
         item.demand = clamp(item.demand - Math.ceil(qty * 0.3), 0, 99);
-        item.lastPrice = marketPrice(locationId, commodityId, item, seed, economyClock);
+        item.lastPrice = marketPrice(locationId, commodityId, item, seed, economyClock, world);
     }
 };
 export const sellCommodity = (save, locationId, commodityId, quantity) => tradeCommodity(save, locationId, commodityId, 'sell', quantity);

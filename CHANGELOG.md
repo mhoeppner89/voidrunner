@@ -1,3 +1,9 @@
+## 0.8.2sl — A living frontier
+
+- Space changes with what happens in it. Hunting pirates calms a system for a while, and where nobody fights back the raids get worse. Red Talon bands set up nests at gates outside the start system: traffic control and the bar warn you, a warrant goes up on the board, and a band left alone moves on to the next system. Clear the whole band and its leader and the system stays quiet for an hour.
+- Markets react to the news. A lost convoy, a miners' strike, a blockade, a festival or a glut moves a port's prices for half an hour or so. Traffic control and pilots in the bar tell you, and the bar's trade tip names the port. A trader convoy shot down on its way can leave its destination short.
+- Standing opens doors. Concord warships need Friendly Concord standing, the Odin needs Friendly Alliance standing, and working for one government cools the other. Friendly ports sell ships and equipment 5% cheaper (10% from 60 standing) and post patrol contracts. Hostile ports refuse to sell you ships or equipment, but still repair and rearm you. Deliveries to government ports and mining claims earn standing too.
+
 ## 0.8.2sk — Frontier yards
 
 - Later work pays more. In a tier II ship in dangerous space a career earns about twice what it did at home, and in a tier III ship in the most dangerous space about four times as much. Bounties grow with the danger of the region and the size of the mark's ship.
