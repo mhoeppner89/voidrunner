@@ -1,3 +1,4 @@
+import {barStory} from './worldDeeds.js';
 import { passageRumour, signalDetails, sitesByRoute } from './passageDiscovery.js';
 import {CAPITAL_MARKER_COUNT, ORDNANCE_MARKER_LIMIT} from './capitalMarkerCount.js';
 import {getCockpitDefinition} from './cockpitDefinitions.js';
@@ -3887,7 +3888,7 @@ export class GameUI {
             topics.push({ id: 'work', label: t('WORK') });
         if (person.marketTipster)
             topics.push({ id: 'market', label: t('TRADE TIP') });
-        if (passageRumour(this.save, this.dockLocation, person))
+        if (passageRumour(this.save, this.dockLocation, person) || barStory(this.save, person, 'rumour'))
             topics.push({id:'rumour', label:t('Heard anything out there?')});
         return topics.slice(0, 4);
     }
@@ -3916,6 +3917,8 @@ export class GameUI {
             seenAt: world.time, source: 'tip' };
     }
     dialogueResponse(person, topicId) {
+        const story = barStory(this.save, person, topicId);
+        if (story) return story;
         if (topicId === 'rumour') return {text:passageRumour(this.save, this.dockLocation, person)};
         const memory = this.save.world.npcMemory?.[person.id] ?? { topics: {}, talks: 0 };
         const count = Math.max(0, (memory.topics?.[topicId] ?? 0) - (this.adventure ? 0 : 1));
@@ -4018,9 +4021,9 @@ export class GameUI {
             noPrologue: this.prologueUnplayed(), greetingPending: !space, pendingTopic: undefined, previousFocus: document.activeElement };
         if (!script) {
             this.dialogueTopic = 'greeting';
-            const text = space || message ? message : this.dialogueResponse(person,'greeting').text;
+            const greeting = space || message ? {text:message} : this.dialogueResponse(person,'greeting');
             this.adventure.nodeId = '@greeting';
-            this.adventure.node = { text, next: space || message || !this.dialogueTopics(person).length ? '@end' : '@topics' };
+            this.adventure.node = { ...greeting, next: space || message || !this.dialogueTopics(person).length ? '@end' : '@topics' };
             const replay = !space && !message && this.dockLocation === 'helix' && (person.id === 'mara-vek' ? 'mara' : person.id === 'rin-vek' ? 'rin' : undefined);
             if (replay) {
                 // "Tell me again" only when the pilot actually heard it. An
@@ -4138,6 +4141,7 @@ export class GameUI {
             state.nodeId = '@reply-' + choice.topic;
             state.node = {text:response.text,next:'@topics'};
             this.adventureTopics(false);
+            if (response.deed) Object.assign(state.node, response);
             if (response.action) state.node.choices.unshift(
                 {label:response.actionLabel,action:response.action,destinationId:response.destinationId});
         } else if (choice.action) {
@@ -4196,6 +4200,7 @@ export class GameUI {
             const source=scene && state.script.nodes[state.nodeId];
             const actor=({'rin-vek':'rin','mara-vek':'mara'})[speaker]??speaker;
             const id=scene ? [actor,'adventuredialogues',scene,'nodes',state.nodeId,...(state.noPrologue&&source?.noPrologue?.text?['noprologue']:[]),'text'].join('.') : undefined;
+            if (node.deed) node.deed.heard[node.channel] = this.save.world.time;
             state.voice=this.voice?.play(speaker,text,{id,radio:Boolean(state.space),story:true});
             state.transcript.push({speaker:state.person.name,text});
             state.lastRendered = identity;

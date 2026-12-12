@@ -166,7 +166,8 @@ test('each actor owns every bark its temperament can say, including shared and a
         'OPPORTUNITY_EMPTY_LINES','SALVAGE_DEMAND_LINES','SEARCH_LOST_HOSTILE_LINES'].flatMap(game);
     shared.push(...game('GOLD_DEMAND_LINES').map(t=>t.replace('{seconds}',game('MUG_STANDOFF_SECONDS'))));
     const {tail,...combat}=game('TACTICAL_LINES'); // Tail warnings are a wing order.
-    shared.push(...flatten(combat),...flatten(PILOT_LINES.ace),
+    const {DEED_LINES}=await import('../../src/game/worldDeeds.js');
+    shared.push(...flatten(combat),...flatten(PILOT_LINES.ace),...flatten(DEED_LINES.pirate),
         'Okay, okay! Engines are dead! I give up!', 'Nothing worth the wait. Fly on, spacer.');
     for(const [type,actors] of Object.entries(pirateVoicePools)){
         const own=[...shared,...game('PIRATE_CHASE_LINES')[type],...flatten(PILOT_LINES[type])];

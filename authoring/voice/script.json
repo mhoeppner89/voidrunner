@@ -232,6 +232,144 @@
       }
     },
     {
+      "id": "ari-tovin.worlddeeds.deed_lines.patron.assist.0",
+      "speaker": "ari-tovin",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.assist.0"
+      },
+      "text": {
+        "en": "Heard you got a patrol out of a tight spot. Usually it’s the other way round.",
+        "de": "Du hast wohl eine Streife rausgehauen. Sonst läuft das ja umgekehrt."
+      },
+      "hash": {
+        "en": "58a90438a23f986c0e94fc2e264962d621c0c0a53a6ef7ed1bfb12cf05146ed9",
+        "de": "ee7702f956c305aad6f2786af66874e64f2bcd75e344c549818c0c26a20e28d1"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast wohl eine Streife rausgehauen. Sonst läuft das ja umgekehrt.",
+        "en": "Heard you got a patrol out of a tight spot. Usually it’s the other way round."
+      }
+    },
+    {
+      "id": "ari-tovin.worlddeeds.deed_lines.patron.busted.0",
+      "speaker": "ari-tovin",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.busted.0"
+      },
+      "text": {
+        "en": "They caught you smuggling? I hope you got paid up front.",
+        "de": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt."
+      },
+      "hash": {
+        "en": "29ea8b9531d5f2e57967e526cc85f020f4c26d219a10019a7b26ab557bf3af43",
+        "de": "f81ca19fa3fad904fe93b089fec611f8a710b37223180c7000e3b2a35369b5c2"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt.",
+        "en": "They caught you smuggling? I hope you got paid up front."
+      }
+    },
+    {
+      "id": "ari-tovin.worlddeeds.deed_lines.patron.refused.0",
+      "speaker": "ari-tovin",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.refused.0"
+      },
+      "text": {
+        "en": "Two patrol pilots were in here arguing over why you wouldn’t stop.",
+        "de": "Hier haben sich zwei von der Streife gestritten, warum du nicht angehalten hast."
+      },
+      "hash": {
+        "en": "9ef28b166347796fb6362a439edaee0e8ba513f67751779ebe01f23abae15d65",
+        "de": "1187c8a9f45dfa211aec7c8d0f1a0edb8358f175e460a46d68d63114fc1dbc3b"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Hier haben sich zwei von der Streife gestritten, warum du nicht angehalten hast.",
+        "en": "Two patrol pilots were in here arguing over why you wouldn’t stop."
+      }
+    },
+    {
+      "id": "ari-tovin.worlddeeds.deed_lines.patron.rescue.0",
+      "speaker": "ari-tovin",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.rescue.0"
+      },
+      "text": {
+        "en": "That crew you pulled out of trouble? They’re still arguing over who called for help.",
+        "de": "Die Leute, denen du aus der Klemme geholfen hast? Die streiten immer noch, wer um Hilfe gerufen hat."
+      },
+      "hash": {
+        "en": "a8f9680beb3440b6d32be8f6ab2bf26af959141160187c1356a746e39ffebcf8",
+        "de": "9bdd8dc90fb0984daa375a3cae32ee8e13b4ebcfc7a6ee5bfc72ef658e93715c"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Die Leute, denen du aus der Klemme geholfen hast? Die streiten immer noch, wer um Hilfe gerufen hat.",
+        "en": "That crew you pulled out of trouble? They’re still arguing over who called for help."
+      }
+    },
+    {
+      "id": "ari-tovin.worlddeeds.deed_lines.patron.rival.0",
+      "speaker": "ari-tovin",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.rival.0"
+      },
+      "text": {
+        "en": "I hear you killed the pirate who kept coming after you. Think the others will let it go?",
+        "de": "Du hast den Piraten erledigt, der immer wieder hinter dir her war. Meinst du, die anderen lassen es dabei bewenden?"
+      },
+      "hash": {
+        "en": "c2ab1bd8d2b491fcea6d675f5177ba001f787c5255a0502f254e829f99624928",
+        "de": "0dc01166e9db3bd2e36fe3e79010a8eadf3acc5916b128c86043486813425e49"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast den Piraten erledigt, der immer wieder hinter dir her war. Meinst du, die anderen lassen es dabei bewenden?",
+        "en": "I hear you killed the pirate who kept coming after you. Think the others will let it go?"
+      }
+    },
+    {
+      "id": "ari-tovin.worlddeeds.deed_lines.patron.warrant.0",
+      "speaker": "ari-tovin",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.warrant.0"
+      },
+      "text": {
+        "en": "Three hunters were after that bounty. You beat them all to it.",
+        "de": "Drei Jäger waren hinter dem Kopfgeld her. Du bist ihnen allen zuvorgekommen."
+      },
+      "hash": {
+        "en": "f50cc8d9db510221b6a8986e651e8ab91060a27b5a76fab09589133f06271c2e",
+        "de": "6812070d369368ad192f9d902f2bea01f5e6438408321565655beda75653165b"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Drei Jäger waren hinter dem Kopfgeld her. Du bist ihnen allen zuvorgekommen.",
+        "en": "Three hunters were after that bounty. You beat them all to it."
+      }
+    },
+    {
       "id": "ash-moth.tutorialruntime.applytutorialtransition.showpilotline.1",
       "speaker": "ash-moth",
       "context": "radio",
@@ -436,6 +574,144 @@
       "spoken": {
         "de": "Was brauchst du?",
         "en": "What do you need?"
+      }
+    },
+    {
+      "id": "corin-noll.worlddeeds.deed_lines.patron.assist.0",
+      "speaker": "corin-noll",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.assist.0"
+      },
+      "text": {
+        "en": "Heard you got a patrol out of a tight spot. Usually it’s the other way round.",
+        "de": "Du hast wohl eine Streife rausgehauen. Sonst läuft das ja umgekehrt."
+      },
+      "hash": {
+        "en": "58a90438a23f986c0e94fc2e264962d621c0c0a53a6ef7ed1bfb12cf05146ed9",
+        "de": "ee7702f956c305aad6f2786af66874e64f2bcd75e344c549818c0c26a20e28d1"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast wohl eine Streife rausgehauen. Sonst läuft das ja umgekehrt.",
+        "en": "Heard you got a patrol out of a tight spot. Usually it’s the other way round."
+      }
+    },
+    {
+      "id": "corin-noll.worlddeeds.deed_lines.patron.busted.0",
+      "speaker": "corin-noll",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.busted.0"
+      },
+      "text": {
+        "en": "They caught you smuggling? I hope you got paid up front.",
+        "de": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt."
+      },
+      "hash": {
+        "en": "29ea8b9531d5f2e57967e526cc85f020f4c26d219a10019a7b26ab557bf3af43",
+        "de": "f81ca19fa3fad904fe93b089fec611f8a710b37223180c7000e3b2a35369b5c2"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt.",
+        "en": "They caught you smuggling? I hope you got paid up front."
+      }
+    },
+    {
+      "id": "corin-noll.worlddeeds.deed_lines.patron.refused.0",
+      "speaker": "corin-noll",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.refused.0"
+      },
+      "text": {
+        "en": "Two patrol pilots were in here arguing over why you wouldn’t stop.",
+        "de": "Hier haben sich zwei von der Streife gestritten, warum du nicht angehalten hast."
+      },
+      "hash": {
+        "en": "9ef28b166347796fb6362a439edaee0e8ba513f67751779ebe01f23abae15d65",
+        "de": "1187c8a9f45dfa211aec7c8d0f1a0edb8358f175e460a46d68d63114fc1dbc3b"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Hier haben sich zwei von der Streife gestritten, warum du nicht angehalten hast.",
+        "en": "Two patrol pilots were in here arguing over why you wouldn’t stop."
+      }
+    },
+    {
+      "id": "corin-noll.worlddeeds.deed_lines.patron.rescue.0",
+      "speaker": "corin-noll",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.rescue.0"
+      },
+      "text": {
+        "en": "That crew you pulled out of trouble? They’re still arguing over who called for help.",
+        "de": "Die Leute, denen du aus der Klemme geholfen hast? Die streiten immer noch, wer um Hilfe gerufen hat."
+      },
+      "hash": {
+        "en": "a8f9680beb3440b6d32be8f6ab2bf26af959141160187c1356a746e39ffebcf8",
+        "de": "9bdd8dc90fb0984daa375a3cae32ee8e13b4ebcfc7a6ee5bfc72ef658e93715c"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Die Leute, denen du aus der Klemme geholfen hast? Die streiten immer noch, wer um Hilfe gerufen hat.",
+        "en": "That crew you pulled out of trouble? They’re still arguing over who called for help."
+      }
+    },
+    {
+      "id": "corin-noll.worlddeeds.deed_lines.patron.rival.0",
+      "speaker": "corin-noll",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.rival.0"
+      },
+      "text": {
+        "en": "I hear you killed the pirate who kept coming after you. Think the others will let it go?",
+        "de": "Du hast den Piraten erledigt, der immer wieder hinter dir her war. Meinst du, die anderen lassen es dabei bewenden?"
+      },
+      "hash": {
+        "en": "c2ab1bd8d2b491fcea6d675f5177ba001f787c5255a0502f254e829f99624928",
+        "de": "0dc01166e9db3bd2e36fe3e79010a8eadf3acc5916b128c86043486813425e49"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast den Piraten erledigt, der immer wieder hinter dir her war. Meinst du, die anderen lassen es dabei bewenden?",
+        "en": "I hear you killed the pirate who kept coming after you. Think the others will let it go?"
+      }
+    },
+    {
+      "id": "corin-noll.worlddeeds.deed_lines.patron.warrant.0",
+      "speaker": "corin-noll",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.warrant.0"
+      },
+      "text": {
+        "en": "Three hunters were after that bounty. You beat them all to it.",
+        "de": "Drei Jäger waren hinter dem Kopfgeld her. Du bist ihnen allen zuvorgekommen."
+      },
+      "hash": {
+        "en": "f50cc8d9db510221b6a8986e651e8ab91060a27b5a76fab09589133f06271c2e",
+        "de": "6812070d369368ad192f9d902f2bea01f5e6438408321565655beda75653165b"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Drei Jäger waren hinter dem Kopfgeld her. Du bist ihnen allen zuvorgekommen.",
+        "en": "Three hunters were after that bounty. You beat them all to it."
       }
     },
     {
@@ -715,6 +991,144 @@
       }
     },
     {
+      "id": "elias-neve.worlddeeds.deed_lines.patron.assist.0",
+      "speaker": "elias-neve",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.assist.0"
+      },
+      "text": {
+        "en": "Heard you got a patrol out of a tight spot. Usually it’s the other way round.",
+        "de": "Du hast wohl eine Streife rausgehauen. Sonst läuft das ja umgekehrt."
+      },
+      "hash": {
+        "en": "58a90438a23f986c0e94fc2e264962d621c0c0a53a6ef7ed1bfb12cf05146ed9",
+        "de": "ee7702f956c305aad6f2786af66874e64f2bcd75e344c549818c0c26a20e28d1"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast wohl eine Streife rausgehauen. Sonst läuft das ja umgekehrt.",
+        "en": "Heard you got a patrol out of a tight spot. Usually it’s the other way round."
+      }
+    },
+    {
+      "id": "elias-neve.worlddeeds.deed_lines.patron.busted.0",
+      "speaker": "elias-neve",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.busted.0"
+      },
+      "text": {
+        "en": "They caught you smuggling? I hope you got paid up front.",
+        "de": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt."
+      },
+      "hash": {
+        "en": "29ea8b9531d5f2e57967e526cc85f020f4c26d219a10019a7b26ab557bf3af43",
+        "de": "f81ca19fa3fad904fe93b089fec611f8a710b37223180c7000e3b2a35369b5c2"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt.",
+        "en": "They caught you smuggling? I hope you got paid up front."
+      }
+    },
+    {
+      "id": "elias-neve.worlddeeds.deed_lines.patron.refused.0",
+      "speaker": "elias-neve",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.refused.0"
+      },
+      "text": {
+        "en": "Two patrol pilots were in here arguing over why you wouldn’t stop.",
+        "de": "Hier haben sich zwei von der Streife gestritten, warum du nicht angehalten hast."
+      },
+      "hash": {
+        "en": "9ef28b166347796fb6362a439edaee0e8ba513f67751779ebe01f23abae15d65",
+        "de": "1187c8a9f45dfa211aec7c8d0f1a0edb8358f175e460a46d68d63114fc1dbc3b"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Hier haben sich zwei von der Streife gestritten, warum du nicht angehalten hast.",
+        "en": "Two patrol pilots were in here arguing over why you wouldn’t stop."
+      }
+    },
+    {
+      "id": "elias-neve.worlddeeds.deed_lines.patron.rescue.0",
+      "speaker": "elias-neve",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.rescue.0"
+      },
+      "text": {
+        "en": "That crew you pulled out of trouble? They’re still arguing over who called for help.",
+        "de": "Die Leute, denen du aus der Klemme geholfen hast? Die streiten immer noch, wer um Hilfe gerufen hat."
+      },
+      "hash": {
+        "en": "a8f9680beb3440b6d32be8f6ab2bf26af959141160187c1356a746e39ffebcf8",
+        "de": "9bdd8dc90fb0984daa375a3cae32ee8e13b4ebcfc7a6ee5bfc72ef658e93715c"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Die Leute, denen du aus der Klemme geholfen hast? Die streiten immer noch, wer um Hilfe gerufen hat.",
+        "en": "That crew you pulled out of trouble? They’re still arguing over who called for help."
+      }
+    },
+    {
+      "id": "elias-neve.worlddeeds.deed_lines.patron.rival.0",
+      "speaker": "elias-neve",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.rival.0"
+      },
+      "text": {
+        "en": "I hear you killed the pirate who kept coming after you. Think the others will let it go?",
+        "de": "Du hast den Piraten erledigt, der immer wieder hinter dir her war. Meinst du, die anderen lassen es dabei bewenden?"
+      },
+      "hash": {
+        "en": "c2ab1bd8d2b491fcea6d675f5177ba001f787c5255a0502f254e829f99624928",
+        "de": "0dc01166e9db3bd2e36fe3e79010a8eadf3acc5916b128c86043486813425e49"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast den Piraten erledigt, der immer wieder hinter dir her war. Meinst du, die anderen lassen es dabei bewenden?",
+        "en": "I hear you killed the pirate who kept coming after you. Think the others will let it go?"
+      }
+    },
+    {
+      "id": "elias-neve.worlddeeds.deed_lines.patron.warrant.0",
+      "speaker": "elias-neve",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.warrant.0"
+      },
+      "text": {
+        "en": "Three hunters were after that bounty. You beat them all to it.",
+        "de": "Drei Jäger waren hinter dem Kopfgeld her. Du bist ihnen allen zuvorgekommen."
+      },
+      "hash": {
+        "en": "f50cc8d9db510221b6a8986e651e8ab91060a27b5a76fab09589133f06271c2e",
+        "de": "6812070d369368ad192f9d902f2bea01f5e6438408321565655beda75653165b"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Drei Jäger waren hinter dem Kopfgeld her. Du bist ihnen allen zuvorgekommen.",
+        "en": "Three hunters were after that bounty. You beat them all to it."
+      }
+    },
+    {
       "id": "elin-rua.meridiancore.elin-rua.lines.0",
       "speaker": "elin-rua",
       "context": "station",
@@ -896,6 +1310,144 @@
       "spoken": {
         "de": "Was brauchst du?",
         "en": "What do you need?"
+      }
+    },
+    {
+      "id": "elin-rua.worlddeeds.deed_lines.patron.assist.0",
+      "speaker": "elin-rua",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.assist.0"
+      },
+      "text": {
+        "en": "Heard you got a patrol out of a tight spot. Usually it’s the other way round.",
+        "de": "Du hast wohl eine Streife rausgehauen. Sonst läuft das ja umgekehrt."
+      },
+      "hash": {
+        "en": "58a90438a23f986c0e94fc2e264962d621c0c0a53a6ef7ed1bfb12cf05146ed9",
+        "de": "ee7702f956c305aad6f2786af66874e64f2bcd75e344c549818c0c26a20e28d1"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast wohl eine Streife rausgehauen. Sonst läuft das ja umgekehrt.",
+        "en": "Heard you got a patrol out of a tight spot. Usually it’s the other way round."
+      }
+    },
+    {
+      "id": "elin-rua.worlddeeds.deed_lines.patron.busted.0",
+      "speaker": "elin-rua",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.busted.0"
+      },
+      "text": {
+        "en": "They caught you smuggling? I hope you got paid up front.",
+        "de": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt."
+      },
+      "hash": {
+        "en": "29ea8b9531d5f2e57967e526cc85f020f4c26d219a10019a7b26ab557bf3af43",
+        "de": "f81ca19fa3fad904fe93b089fec611f8a710b37223180c7000e3b2a35369b5c2"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt.",
+        "en": "They caught you smuggling? I hope you got paid up front."
+      }
+    },
+    {
+      "id": "elin-rua.worlddeeds.deed_lines.patron.refused.0",
+      "speaker": "elin-rua",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.refused.0"
+      },
+      "text": {
+        "en": "Two patrol pilots were in here arguing over why you wouldn’t stop.",
+        "de": "Hier haben sich zwei von der Streife gestritten, warum du nicht angehalten hast."
+      },
+      "hash": {
+        "en": "9ef28b166347796fb6362a439edaee0e8ba513f67751779ebe01f23abae15d65",
+        "de": "1187c8a9f45dfa211aec7c8d0f1a0edb8358f175e460a46d68d63114fc1dbc3b"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Hier haben sich zwei von der Streife gestritten, warum du nicht angehalten hast.",
+        "en": "Two patrol pilots were in here arguing over why you wouldn’t stop."
+      }
+    },
+    {
+      "id": "elin-rua.worlddeeds.deed_lines.patron.rescue.0",
+      "speaker": "elin-rua",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.rescue.0"
+      },
+      "text": {
+        "en": "That crew you pulled out of trouble? They’re still arguing over who called for help.",
+        "de": "Die Leute, denen du aus der Klemme geholfen hast? Die streiten immer noch, wer um Hilfe gerufen hat."
+      },
+      "hash": {
+        "en": "a8f9680beb3440b6d32be8f6ab2bf26af959141160187c1356a746e39ffebcf8",
+        "de": "9bdd8dc90fb0984daa375a3cae32ee8e13b4ebcfc7a6ee5bfc72ef658e93715c"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Die Leute, denen du aus der Klemme geholfen hast? Die streiten immer noch, wer um Hilfe gerufen hat.",
+        "en": "That crew you pulled out of trouble? They’re still arguing over who called for help."
+      }
+    },
+    {
+      "id": "elin-rua.worlddeeds.deed_lines.patron.rival.0",
+      "speaker": "elin-rua",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.rival.0"
+      },
+      "text": {
+        "en": "I hear you killed the pirate who kept coming after you. Think the others will let it go?",
+        "de": "Du hast den Piraten erledigt, der immer wieder hinter dir her war. Meinst du, die anderen lassen es dabei bewenden?"
+      },
+      "hash": {
+        "en": "c2ab1bd8d2b491fcea6d675f5177ba001f787c5255a0502f254e829f99624928",
+        "de": "0dc01166e9db3bd2e36fe3e79010a8eadf3acc5916b128c86043486813425e49"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast den Piraten erledigt, der immer wieder hinter dir her war. Meinst du, die anderen lassen es dabei bewenden?",
+        "en": "I hear you killed the pirate who kept coming after you. Think the others will let it go?"
+      }
+    },
+    {
+      "id": "elin-rua.worlddeeds.deed_lines.patron.warrant.0",
+      "speaker": "elin-rua",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.warrant.0"
+      },
+      "text": {
+        "en": "Three hunters were after that bounty. You beat them all to it.",
+        "de": "Drei Jäger waren hinter dem Kopfgeld her. Du bist ihnen allen zuvorgekommen."
+      },
+      "hash": {
+        "en": "f50cc8d9db510221b6a8986e651e8ab91060a27b5a76fab09589133f06271c2e",
+        "de": "6812070d369368ad192f9d902f2bea01f5e6438408321565655beda75653165b"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Drei Jäger waren hinter dem Kopfgeld her. Du bist ihnen allen zuvorgekommen.",
+        "en": "Three hunters were after that bounty. You beat them all to it."
       }
     },
     {
@@ -1126,6 +1678,144 @@
       "spoken": {
         "de": "Was brauchst du?",
         "en": "What do you need?"
+      }
+    },
+    {
+      "id": "ida-tell.worlddeeds.deed_lines.patron.assist.0",
+      "speaker": "ida-tell",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.assist.0"
+      },
+      "text": {
+        "en": "Heard you got a patrol out of a tight spot. Usually it’s the other way round.",
+        "de": "Du hast wohl eine Streife rausgehauen. Sonst läuft das ja umgekehrt."
+      },
+      "hash": {
+        "en": "58a90438a23f986c0e94fc2e264962d621c0c0a53a6ef7ed1bfb12cf05146ed9",
+        "de": "ee7702f956c305aad6f2786af66874e64f2bcd75e344c549818c0c26a20e28d1"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast wohl eine Streife rausgehauen. Sonst läuft das ja umgekehrt.",
+        "en": "Heard you got a patrol out of a tight spot. Usually it’s the other way round."
+      }
+    },
+    {
+      "id": "ida-tell.worlddeeds.deed_lines.patron.busted.0",
+      "speaker": "ida-tell",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.busted.0"
+      },
+      "text": {
+        "en": "They caught you smuggling? I hope you got paid up front.",
+        "de": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt."
+      },
+      "hash": {
+        "en": "29ea8b9531d5f2e57967e526cc85f020f4c26d219a10019a7b26ab557bf3af43",
+        "de": "f81ca19fa3fad904fe93b089fec611f8a710b37223180c7000e3b2a35369b5c2"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt.",
+        "en": "They caught you smuggling? I hope you got paid up front."
+      }
+    },
+    {
+      "id": "ida-tell.worlddeeds.deed_lines.patron.refused.0",
+      "speaker": "ida-tell",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.refused.0"
+      },
+      "text": {
+        "en": "Two patrol pilots were in here arguing over why you wouldn’t stop.",
+        "de": "Hier haben sich zwei von der Streife gestritten, warum du nicht angehalten hast."
+      },
+      "hash": {
+        "en": "9ef28b166347796fb6362a439edaee0e8ba513f67751779ebe01f23abae15d65",
+        "de": "1187c8a9f45dfa211aec7c8d0f1a0edb8358f175e460a46d68d63114fc1dbc3b"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Hier haben sich zwei von der Streife gestritten, warum du nicht angehalten hast.",
+        "en": "Two patrol pilots were in here arguing over why you wouldn’t stop."
+      }
+    },
+    {
+      "id": "ida-tell.worlddeeds.deed_lines.patron.rescue.0",
+      "speaker": "ida-tell",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.rescue.0"
+      },
+      "text": {
+        "en": "That crew you pulled out of trouble? They’re still arguing over who called for help.",
+        "de": "Die Leute, denen du aus der Klemme geholfen hast? Die streiten immer noch, wer um Hilfe gerufen hat."
+      },
+      "hash": {
+        "en": "a8f9680beb3440b6d32be8f6ab2bf26af959141160187c1356a746e39ffebcf8",
+        "de": "9bdd8dc90fb0984daa375a3cae32ee8e13b4ebcfc7a6ee5bfc72ef658e93715c"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Die Leute, denen du aus der Klemme geholfen hast? Die streiten immer noch, wer um Hilfe gerufen hat.",
+        "en": "That crew you pulled out of trouble? They’re still arguing over who called for help."
+      }
+    },
+    {
+      "id": "ida-tell.worlddeeds.deed_lines.patron.rival.0",
+      "speaker": "ida-tell",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.rival.0"
+      },
+      "text": {
+        "en": "I hear you killed the pirate who kept coming after you. Think the others will let it go?",
+        "de": "Du hast den Piraten erledigt, der immer wieder hinter dir her war. Meinst du, die anderen lassen es dabei bewenden?"
+      },
+      "hash": {
+        "en": "c2ab1bd8d2b491fcea6d675f5177ba001f787c5255a0502f254e829f99624928",
+        "de": "0dc01166e9db3bd2e36fe3e79010a8eadf3acc5916b128c86043486813425e49"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast den Piraten erledigt, der immer wieder hinter dir her war. Meinst du, die anderen lassen es dabei bewenden?",
+        "en": "I hear you killed the pirate who kept coming after you. Think the others will let it go?"
+      }
+    },
+    {
+      "id": "ida-tell.worlddeeds.deed_lines.patron.warrant.0",
+      "speaker": "ida-tell",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.warrant.0"
+      },
+      "text": {
+        "en": "Three hunters were after that bounty. You beat them all to it.",
+        "de": "Drei Jäger waren hinter dem Kopfgeld her. Du bist ihnen allen zuvorgekommen."
+      },
+      "hash": {
+        "en": "f50cc8d9db510221b6a8986e651e8ab91060a27b5a76fab09589133f06271c2e",
+        "de": "6812070d369368ad192f9d902f2bea01f5e6438408321565655beda75653165b"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Drei Jäger waren hinter dem Kopfgeld her. Du bist ihnen allen zuvorgekommen.",
+        "en": "Three hunters were after that bounty. You beat them all to it."
       }
     },
     {
@@ -1379,6 +2069,144 @@
       "spoken": {
         "de": "Was brauchst du?",
         "en": "What do you need?"
+      }
+    },
+    {
+      "id": "jules-kell.worlddeeds.deed_lines.patron.assist.0",
+      "speaker": "jules-kell",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.assist.0"
+      },
+      "text": {
+        "en": "Heard you got a patrol out of a tight spot. Usually it’s the other way round.",
+        "de": "Du hast wohl eine Streife rausgehauen. Sonst läuft das ja umgekehrt."
+      },
+      "hash": {
+        "en": "58a90438a23f986c0e94fc2e264962d621c0c0a53a6ef7ed1bfb12cf05146ed9",
+        "de": "ee7702f956c305aad6f2786af66874e64f2bcd75e344c549818c0c26a20e28d1"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast wohl eine Streife rausgehauen. Sonst läuft das ja umgekehrt.",
+        "en": "Heard you got a patrol out of a tight spot. Usually it’s the other way round."
+      }
+    },
+    {
+      "id": "jules-kell.worlddeeds.deed_lines.patron.busted.0",
+      "speaker": "jules-kell",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.busted.0"
+      },
+      "text": {
+        "en": "They caught you smuggling? I hope you got paid up front.",
+        "de": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt."
+      },
+      "hash": {
+        "en": "29ea8b9531d5f2e57967e526cc85f020f4c26d219a10019a7b26ab557bf3af43",
+        "de": "f81ca19fa3fad904fe93b089fec611f8a710b37223180c7000e3b2a35369b5c2"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt.",
+        "en": "They caught you smuggling? I hope you got paid up front."
+      }
+    },
+    {
+      "id": "jules-kell.worlddeeds.deed_lines.patron.refused.0",
+      "speaker": "jules-kell",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.refused.0"
+      },
+      "text": {
+        "en": "Two patrol pilots were in here arguing over why you wouldn’t stop.",
+        "de": "Hier haben sich zwei von der Streife gestritten, warum du nicht angehalten hast."
+      },
+      "hash": {
+        "en": "9ef28b166347796fb6362a439edaee0e8ba513f67751779ebe01f23abae15d65",
+        "de": "1187c8a9f45dfa211aec7c8d0f1a0edb8358f175e460a46d68d63114fc1dbc3b"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Hier haben sich zwei von der Streife gestritten, warum du nicht angehalten hast.",
+        "en": "Two patrol pilots were in here arguing over why you wouldn’t stop."
+      }
+    },
+    {
+      "id": "jules-kell.worlddeeds.deed_lines.patron.rescue.0",
+      "speaker": "jules-kell",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.rescue.0"
+      },
+      "text": {
+        "en": "That crew you pulled out of trouble? They’re still arguing over who called for help.",
+        "de": "Die Leute, denen du aus der Klemme geholfen hast? Die streiten immer noch, wer um Hilfe gerufen hat."
+      },
+      "hash": {
+        "en": "a8f9680beb3440b6d32be8f6ab2bf26af959141160187c1356a746e39ffebcf8",
+        "de": "9bdd8dc90fb0984daa375a3cae32ee8e13b4ebcfc7a6ee5bfc72ef658e93715c"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Die Leute, denen du aus der Klemme geholfen hast? Die streiten immer noch, wer um Hilfe gerufen hat.",
+        "en": "That crew you pulled out of trouble? They’re still arguing over who called for help."
+      }
+    },
+    {
+      "id": "jules-kell.worlddeeds.deed_lines.patron.rival.0",
+      "speaker": "jules-kell",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.rival.0"
+      },
+      "text": {
+        "en": "I hear you killed the pirate who kept coming after you. Think the others will let it go?",
+        "de": "Du hast den Piraten erledigt, der immer wieder hinter dir her war. Meinst du, die anderen lassen es dabei bewenden?"
+      },
+      "hash": {
+        "en": "c2ab1bd8d2b491fcea6d675f5177ba001f787c5255a0502f254e829f99624928",
+        "de": "0dc01166e9db3bd2e36fe3e79010a8eadf3acc5916b128c86043486813425e49"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast den Piraten erledigt, der immer wieder hinter dir her war. Meinst du, die anderen lassen es dabei bewenden?",
+        "en": "I hear you killed the pirate who kept coming after you. Think the others will let it go?"
+      }
+    },
+    {
+      "id": "jules-kell.worlddeeds.deed_lines.patron.warrant.0",
+      "speaker": "jules-kell",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.warrant.0"
+      },
+      "text": {
+        "en": "Three hunters were after that bounty. You beat them all to it.",
+        "de": "Drei Jäger waren hinter dem Kopfgeld her. Du bist ihnen allen zuvorgekommen."
+      },
+      "hash": {
+        "en": "f50cc8d9db510221b6a8986e651e8ab91060a27b5a76fab09589133f06271c2e",
+        "de": "6812070d369368ad192f9d902f2bea01f5e6438408321565655beda75653165b"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Drei Jäger waren hinter dem Kopfgeld her. Du bist ihnen allen zuvorgekommen.",
+        "en": "Three hunters were after that bounty. You beat them all to it."
       }
     },
     {
@@ -1727,6 +2555,144 @@
       }
     },
     {
+      "id": "lale-fras.worlddeeds.deed_lines.patron.assist.0",
+      "speaker": "lale-fras",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.assist.0"
+      },
+      "text": {
+        "en": "Heard you got a patrol out of a tight spot. Usually it’s the other way round.",
+        "de": "Du hast wohl eine Streife rausgehauen. Sonst läuft das ja umgekehrt."
+      },
+      "hash": {
+        "en": "58a90438a23f986c0e94fc2e264962d621c0c0a53a6ef7ed1bfb12cf05146ed9",
+        "de": "ee7702f956c305aad6f2786af66874e64f2bcd75e344c549818c0c26a20e28d1"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast wohl eine Streife rausgehauen. Sonst läuft das ja umgekehrt.",
+        "en": "Heard you got a patrol out of a tight spot. Usually it’s the other way round."
+      }
+    },
+    {
+      "id": "lale-fras.worlddeeds.deed_lines.patron.busted.0",
+      "speaker": "lale-fras",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.busted.0"
+      },
+      "text": {
+        "en": "They caught you smuggling? I hope you got paid up front.",
+        "de": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt."
+      },
+      "hash": {
+        "en": "29ea8b9531d5f2e57967e526cc85f020f4c26d219a10019a7b26ab557bf3af43",
+        "de": "f81ca19fa3fad904fe93b089fec611f8a710b37223180c7000e3b2a35369b5c2"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt.",
+        "en": "They caught you smuggling? I hope you got paid up front."
+      }
+    },
+    {
+      "id": "lale-fras.worlddeeds.deed_lines.patron.refused.0",
+      "speaker": "lale-fras",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.refused.0"
+      },
+      "text": {
+        "en": "Two patrol pilots were in here arguing over why you wouldn’t stop.",
+        "de": "Hier haben sich zwei von der Streife gestritten, warum du nicht angehalten hast."
+      },
+      "hash": {
+        "en": "9ef28b166347796fb6362a439edaee0e8ba513f67751779ebe01f23abae15d65",
+        "de": "1187c8a9f45dfa211aec7c8d0f1a0edb8358f175e460a46d68d63114fc1dbc3b"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Hier haben sich zwei von der Streife gestritten, warum du nicht angehalten hast.",
+        "en": "Two patrol pilots were in here arguing over why you wouldn’t stop."
+      }
+    },
+    {
+      "id": "lale-fras.worlddeeds.deed_lines.patron.rescue.0",
+      "speaker": "lale-fras",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.rescue.0"
+      },
+      "text": {
+        "en": "That crew you pulled out of trouble? They’re still arguing over who called for help.",
+        "de": "Die Leute, denen du aus der Klemme geholfen hast? Die streiten immer noch, wer um Hilfe gerufen hat."
+      },
+      "hash": {
+        "en": "a8f9680beb3440b6d32be8f6ab2bf26af959141160187c1356a746e39ffebcf8",
+        "de": "9bdd8dc90fb0984daa375a3cae32ee8e13b4ebcfc7a6ee5bfc72ef658e93715c"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Die Leute, denen du aus der Klemme geholfen hast? Die streiten immer noch, wer um Hilfe gerufen hat.",
+        "en": "That crew you pulled out of trouble? They’re still arguing over who called for help."
+      }
+    },
+    {
+      "id": "lale-fras.worlddeeds.deed_lines.patron.rival.0",
+      "speaker": "lale-fras",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.rival.0"
+      },
+      "text": {
+        "en": "I hear you killed the pirate who kept coming after you. Think the others will let it go?",
+        "de": "Du hast den Piraten erledigt, der immer wieder hinter dir her war. Meinst du, die anderen lassen es dabei bewenden?"
+      },
+      "hash": {
+        "en": "c2ab1bd8d2b491fcea6d675f5177ba001f787c5255a0502f254e829f99624928",
+        "de": "0dc01166e9db3bd2e36fe3e79010a8eadf3acc5916b128c86043486813425e49"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast den Piraten erledigt, der immer wieder hinter dir her war. Meinst du, die anderen lassen es dabei bewenden?",
+        "en": "I hear you killed the pirate who kept coming after you. Think the others will let it go?"
+      }
+    },
+    {
+      "id": "lale-fras.worlddeeds.deed_lines.patron.warrant.0",
+      "speaker": "lale-fras",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.warrant.0"
+      },
+      "text": {
+        "en": "Three hunters were after that bounty. You beat them all to it.",
+        "de": "Drei Jäger waren hinter dem Kopfgeld her. Du bist ihnen allen zuvorgekommen."
+      },
+      "hash": {
+        "en": "f50cc8d9db510221b6a8986e651e8ab91060a27b5a76fab09589133f06271c2e",
+        "de": "6812070d369368ad192f9d902f2bea01f5e6438408321565655beda75653165b"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Drei Jäger waren hinter dem Kopfgeld her. Du bist ihnen allen zuvorgekommen.",
+        "en": "Three hunters were after that bounty. You beat them all to it."
+      }
+    },
+    {
       "id": "lis-aru.passagediscovery.rumourlines.ember-drift--hushstep.0",
       "speaker": "lis-aru",
       "context": "station",
@@ -1954,6 +2920,144 @@
       "spoken": {
         "de": "Was brauchst du?",
         "en": "What do you need?"
+      }
+    },
+    {
+      "id": "lis-aru.worlddeeds.deed_lines.patron.assist.0",
+      "speaker": "lis-aru",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.assist.0"
+      },
+      "text": {
+        "en": "Heard you got a patrol out of a tight spot. Usually it’s the other way round.",
+        "de": "Du hast wohl eine Streife rausgehauen. Sonst läuft das ja umgekehrt."
+      },
+      "hash": {
+        "en": "58a90438a23f986c0e94fc2e264962d621c0c0a53a6ef7ed1bfb12cf05146ed9",
+        "de": "ee7702f956c305aad6f2786af66874e64f2bcd75e344c549818c0c26a20e28d1"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast wohl eine Streife rausgehauen. Sonst läuft das ja umgekehrt.",
+        "en": "Heard you got a patrol out of a tight spot. Usually it’s the other way round."
+      }
+    },
+    {
+      "id": "lis-aru.worlddeeds.deed_lines.patron.busted.0",
+      "speaker": "lis-aru",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.busted.0"
+      },
+      "text": {
+        "en": "They caught you smuggling? I hope you got paid up front.",
+        "de": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt."
+      },
+      "hash": {
+        "en": "29ea8b9531d5f2e57967e526cc85f020f4c26d219a10019a7b26ab557bf3af43",
+        "de": "f81ca19fa3fad904fe93b089fec611f8a710b37223180c7000e3b2a35369b5c2"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt.",
+        "en": "They caught you smuggling? I hope you got paid up front."
+      }
+    },
+    {
+      "id": "lis-aru.worlddeeds.deed_lines.patron.refused.0",
+      "speaker": "lis-aru",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.refused.0"
+      },
+      "text": {
+        "en": "Two patrol pilots were in here arguing over why you wouldn’t stop.",
+        "de": "Hier haben sich zwei von der Streife gestritten, warum du nicht angehalten hast."
+      },
+      "hash": {
+        "en": "9ef28b166347796fb6362a439edaee0e8ba513f67751779ebe01f23abae15d65",
+        "de": "1187c8a9f45dfa211aec7c8d0f1a0edb8358f175e460a46d68d63114fc1dbc3b"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Hier haben sich zwei von der Streife gestritten, warum du nicht angehalten hast.",
+        "en": "Two patrol pilots were in here arguing over why you wouldn’t stop."
+      }
+    },
+    {
+      "id": "lis-aru.worlddeeds.deed_lines.patron.rescue.0",
+      "speaker": "lis-aru",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.rescue.0"
+      },
+      "text": {
+        "en": "That crew you pulled out of trouble? They’re still arguing over who called for help.",
+        "de": "Die Leute, denen du aus der Klemme geholfen hast? Die streiten immer noch, wer um Hilfe gerufen hat."
+      },
+      "hash": {
+        "en": "a8f9680beb3440b6d32be8f6ab2bf26af959141160187c1356a746e39ffebcf8",
+        "de": "9bdd8dc90fb0984daa375a3cae32ee8e13b4ebcfc7a6ee5bfc72ef658e93715c"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Die Leute, denen du aus der Klemme geholfen hast? Die streiten immer noch, wer um Hilfe gerufen hat.",
+        "en": "That crew you pulled out of trouble? They’re still arguing over who called for help."
+      }
+    },
+    {
+      "id": "lis-aru.worlddeeds.deed_lines.patron.rival.0",
+      "speaker": "lis-aru",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.rival.0"
+      },
+      "text": {
+        "en": "I hear you killed the pirate who kept coming after you. Think the others will let it go?",
+        "de": "Du hast den Piraten erledigt, der immer wieder hinter dir her war. Meinst du, die anderen lassen es dabei bewenden?"
+      },
+      "hash": {
+        "en": "c2ab1bd8d2b491fcea6d675f5177ba001f787c5255a0502f254e829f99624928",
+        "de": "0dc01166e9db3bd2e36fe3e79010a8eadf3acc5916b128c86043486813425e49"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast den Piraten erledigt, der immer wieder hinter dir her war. Meinst du, die anderen lassen es dabei bewenden?",
+        "en": "I hear you killed the pirate who kept coming after you. Think the others will let it go?"
+      }
+    },
+    {
+      "id": "lis-aru.worlddeeds.deed_lines.patron.warrant.0",
+      "speaker": "lis-aru",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.warrant.0"
+      },
+      "text": {
+        "en": "Three hunters were after that bounty. You beat them all to it.",
+        "de": "Drei Jäger waren hinter dem Kopfgeld her. Du bist ihnen allen zuvorgekommen."
+      },
+      "hash": {
+        "en": "f50cc8d9db510221b6a8986e651e8ab91060a27b5a76fab09589133f06271c2e",
+        "de": "6812070d369368ad192f9d902f2bea01f5e6438408321565655beda75653165b"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Drei Jäger waren hinter dem Kopfgeld her. Du bist ihnen allen zuvorgekommen.",
+        "en": "Three hunters were after that bounty. You beat them all to it."
       }
     },
     {
@@ -2230,6 +3334,144 @@
       "spoken": {
         "de": "Was brauchst du?",
         "en": "What do you need?"
+      }
+    },
+    {
+      "id": "mara-quill.worlddeeds.deed_lines.patron.assist.0",
+      "speaker": "mara-quill",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.assist.0"
+      },
+      "text": {
+        "en": "Heard you got a patrol out of a tight spot. Usually it’s the other way round.",
+        "de": "Du hast wohl eine Streife rausgehauen. Sonst läuft das ja umgekehrt."
+      },
+      "hash": {
+        "en": "58a90438a23f986c0e94fc2e264962d621c0c0a53a6ef7ed1bfb12cf05146ed9",
+        "de": "ee7702f956c305aad6f2786af66874e64f2bcd75e344c549818c0c26a20e28d1"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast wohl eine Streife rausgehauen. Sonst läuft das ja umgekehrt.",
+        "en": "Heard you got a patrol out of a tight spot. Usually it’s the other way round."
+      }
+    },
+    {
+      "id": "mara-quill.worlddeeds.deed_lines.patron.busted.0",
+      "speaker": "mara-quill",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.busted.0"
+      },
+      "text": {
+        "en": "They caught you smuggling? I hope you got paid up front.",
+        "de": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt."
+      },
+      "hash": {
+        "en": "29ea8b9531d5f2e57967e526cc85f020f4c26d219a10019a7b26ab557bf3af43",
+        "de": "f81ca19fa3fad904fe93b089fec611f8a710b37223180c7000e3b2a35369b5c2"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt.",
+        "en": "They caught you smuggling? I hope you got paid up front."
+      }
+    },
+    {
+      "id": "mara-quill.worlddeeds.deed_lines.patron.refused.0",
+      "speaker": "mara-quill",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.refused.0"
+      },
+      "text": {
+        "en": "Two patrol pilots were in here arguing over why you wouldn’t stop.",
+        "de": "Hier haben sich zwei von der Streife gestritten, warum du nicht angehalten hast."
+      },
+      "hash": {
+        "en": "9ef28b166347796fb6362a439edaee0e8ba513f67751779ebe01f23abae15d65",
+        "de": "1187c8a9f45dfa211aec7c8d0f1a0edb8358f175e460a46d68d63114fc1dbc3b"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Hier haben sich zwei von der Streife gestritten, warum du nicht angehalten hast.",
+        "en": "Two patrol pilots were in here arguing over why you wouldn’t stop."
+      }
+    },
+    {
+      "id": "mara-quill.worlddeeds.deed_lines.patron.rescue.0",
+      "speaker": "mara-quill",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.rescue.0"
+      },
+      "text": {
+        "en": "That crew you pulled out of trouble? They’re still arguing over who called for help.",
+        "de": "Die Leute, denen du aus der Klemme geholfen hast? Die streiten immer noch, wer um Hilfe gerufen hat."
+      },
+      "hash": {
+        "en": "a8f9680beb3440b6d32be8f6ab2bf26af959141160187c1356a746e39ffebcf8",
+        "de": "9bdd8dc90fb0984daa375a3cae32ee8e13b4ebcfc7a6ee5bfc72ef658e93715c"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Die Leute, denen du aus der Klemme geholfen hast? Die streiten immer noch, wer um Hilfe gerufen hat.",
+        "en": "That crew you pulled out of trouble? They’re still arguing over who called for help."
+      }
+    },
+    {
+      "id": "mara-quill.worlddeeds.deed_lines.patron.rival.0",
+      "speaker": "mara-quill",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.rival.0"
+      },
+      "text": {
+        "en": "I hear you killed the pirate who kept coming after you. Think the others will let it go?",
+        "de": "Du hast den Piraten erledigt, der immer wieder hinter dir her war. Meinst du, die anderen lassen es dabei bewenden?"
+      },
+      "hash": {
+        "en": "c2ab1bd8d2b491fcea6d675f5177ba001f787c5255a0502f254e829f99624928",
+        "de": "0dc01166e9db3bd2e36fe3e79010a8eadf3acc5916b128c86043486813425e49"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast den Piraten erledigt, der immer wieder hinter dir her war. Meinst du, die anderen lassen es dabei bewenden?",
+        "en": "I hear you killed the pirate who kept coming after you. Think the others will let it go?"
+      }
+    },
+    {
+      "id": "mara-quill.worlddeeds.deed_lines.patron.warrant.0",
+      "speaker": "mara-quill",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.warrant.0"
+      },
+      "text": {
+        "en": "Three hunters were after that bounty. You beat them all to it.",
+        "de": "Drei Jäger waren hinter dem Kopfgeld her. Du bist ihnen allen zuvorgekommen."
+      },
+      "hash": {
+        "en": "f50cc8d9db510221b6a8986e651e8ab91060a27b5a76fab09589133f06271c2e",
+        "de": "6812070d369368ad192f9d902f2bea01f5e6438408321565655beda75653165b"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Drei Jäger waren hinter dem Kopfgeld her. Du bist ihnen allen zuvorgekommen.",
+        "en": "Three hunters were after that bounty. You beat them all to it."
       }
     },
     {
@@ -2764,6 +4006,190 @@
       }
     },
     {
+      "id": "mara.worlddeeds.deed_lines.family.assist.0",
+      "speaker": "mara",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.family.assist.0"
+      },
+      "text": {
+        "en": "A patrol pilot came by to thank you. You should’ve seen the state of that ship.",
+        "de": "Ein Streifenpilot wollte sich bei dir bedanken. Du hättest sein Schiff sehen sollen."
+      },
+      "hash": {
+        "en": "5a9f4415172db7e0b3495eb9bcce1bc024ceedfaf7aa43325fb0ead210807d20",
+        "de": "39708cf8997fdd2f4395457d4055a0b654def2065ee1ed4c5231a42e80d11173"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Ein Streifenpilot wollte sich bei dir bedanken. Du hättest sein Schiff sehen sollen.",
+        "en": "A patrol pilot came by to thank you. You should’ve seen the state of that ship."
+      }
+    },
+    {
+      "id": "mara.worlddeeds.deed_lines.family.busted.0",
+      "speaker": "mara",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.family.busted.0"
+      },
+      "text": {
+        "en": "I heard what they took out of your hold. How much did they fine you?",
+        "de": "Ich hab gehört, was sie aus deinem Frachtraum geholt haben. Wie hoch war die Strafe?"
+      },
+      "hash": {
+        "en": "9b4f551d79a7e51048e519548c483a259112c95f50a0f764c13d0e188d87b2aa",
+        "de": "10a01d108546ea830da6a11c19e0ac5e67a75e0e7a427c6a0c2b39afcf247e92"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Ich hab gehört, was sie aus deinem Frachtraum geholt haben. Wie hoch war die Strafe?",
+        "en": "I heard what they took out of your hold. How much did they fine you?"
+      }
+    },
+    {
+      "id": "mara.worlddeeds.deed_lines.family.refused.0",
+      "speaker": "mara",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.family.refused.0"
+      },
+      "text": {
+        "en": "You ran from a patrol? Tell me you had a good reason.",
+        "de": "Du bist einer Streife davongeflogen? Sag mir, dass du einen guten Grund hattest."
+      },
+      "hash": {
+        "en": "598a32006c57e81ac661e8c8d1d35cd62625b2daa49d320ad494d5fec530e0a7",
+        "de": "dfbc55c6930a35414e9f0e4ce09dc1ac308940a84c430abe6e7d967b51e8d884"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du bist einer Streife davongeflogen? Sag mir, dass du einen guten Grund hattest.",
+        "en": "You ran from a patrol? Tell me you had a good reason."
+      }
+    },
+    {
+      "id": "mara.worlddeeds.deed_lines.family.rescue.0",
+      "speaker": "mara",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.family.rescue.0"
+      },
+      "text": {
+        "en": "The crew you saved wanted me to buy you a drink. Sit down.",
+        "de": "Die Leute, die du gerettet hast, wollen dir einen ausgeben. Setz dich."
+      },
+      "hash": {
+        "en": "f85b5cabca2b4f7a584a7667b51f503e403ca383369ac03dcac296e19181cb8e",
+        "de": "a2af65bfcd1b87a6e644aa98d95e36cc70cc3ff4b9bacaf0aa4ed2b844b89daf"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Die Leute, die du gerettet hast, wollen dir einen ausgeben. Setz dich.",
+        "en": "The crew you saved wanted me to buy you a drink. Sit down."
+      }
+    },
+    {
+      "id": "mara.worlddeeds.deed_lines.family.rival.0",
+      "speaker": "mara",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.family.rival.0"
+      },
+      "text": {
+        "en": "So {name} is dead. I kept expecting you to come home on a tow.",
+        "de": "{name} ist also tot. Ich dachte schon, sie müssten dich nach Hause schleppen."
+      },
+      "hash": {
+        "en": "6550becceefdfd96604c753b3cc168b084505f77e07b40a90965bdbe1ffc939c",
+        "de": "be49ecff3d26d85aa3c9f93389a7b93f83167bea927f06a266796eee9b38b6c2"
+      },
+      "flags": [
+        "placeholder"
+      ],
+      "silent": true,
+      "reason": "runtime value: name"
+    },
+    {
+      "id": "mara.worlddeeds.deed_lines.family.warrant.0",
+      "speaker": "mara",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.family.warrant.0"
+      },
+      "text": {
+        "en": "You got {name}? I lost a bet on that one.",
+        "de": "Du hast {name} erwischt? Dann hab ich eine Wette verloren."
+      },
+      "hash": {
+        "en": "65d1dcb30998a07c7b73dddc933510dc8dfe0f38369ec59340e655a374b41e96",
+        "de": "33a70c04b34ed23b970fef3a2a2efbb6066282c7b758fb14d970e62e028b8388"
+      },
+      "flags": [
+        "placeholder"
+      ],
+      "silent": true,
+      "reason": "runtime value: name"
+    },
+    {
+      "id": "mara.worlddeeds.deed_lines.family.warrant.1",
+      "speaker": "mara",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.family.warrant.1"
+      },
+      "text": {
+        "en": "Half the bar was listening when you brought in that bounty.",
+        "de": "Als du das Kopfgeld kassiert hast, hat die halbe Bar mitgehört."
+      },
+      "hash": {
+        "en": "5ac7eabee9e90a103bea3c075f05e1751b000e499f5c5e4cdaf25649528399c0",
+        "de": "50e52ef8952778149d303339a3e6dda2d46386031904164a1e187a42e0260aca"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Als du das Kopfgeld kassiert hast, hat die halbe Bar mitgehört.",
+        "en": "Half the bar was listening when you brought in that bounty."
+      }
+    },
+    {
+      "id": "mara.worlddeeds.deed_lines.family.warrant.2",
+      "speaker": "mara",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.family.warrant.2"
+      },
+      "text": {
+        "en": "I heard about {name}. Next time, call me before you go after someone like that.",
+        "de": "Ich hab von {name} gehört. Ruf mich nächstes Mal an, bevor du dich mit so jemandem anlegst."
+      },
+      "hash": {
+        "en": "6aa1acdee473b62144cc4a1776f7510602882a52aa531e246bc9e461788219c9",
+        "de": "3a7f23d78ab82417afca7a21828d8f0b7116b496e861065aa573068d4f7290ab"
+      },
+      "flags": [
+        "placeholder"
+      ],
+      "silent": true,
+      "reason": "runtime value: name"
+    },
+    {
       "id": "mei-val.palesurvey.mei-val.lines.0",
       "speaker": "mei-val",
       "context": "station",
@@ -2945,6 +4371,144 @@
       "spoken": {
         "de": "Was brauchst du?",
         "en": "What do you need?"
+      }
+    },
+    {
+      "id": "mei-val.worlddeeds.deed_lines.patron.assist.0",
+      "speaker": "mei-val",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.assist.0"
+      },
+      "text": {
+        "en": "Heard you got a patrol out of a tight spot. Usually it’s the other way round.",
+        "de": "Du hast wohl eine Streife rausgehauen. Sonst läuft das ja umgekehrt."
+      },
+      "hash": {
+        "en": "58a90438a23f986c0e94fc2e264962d621c0c0a53a6ef7ed1bfb12cf05146ed9",
+        "de": "ee7702f956c305aad6f2786af66874e64f2bcd75e344c549818c0c26a20e28d1"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast wohl eine Streife rausgehauen. Sonst läuft das ja umgekehrt.",
+        "en": "Heard you got a patrol out of a tight spot. Usually it’s the other way round."
+      }
+    },
+    {
+      "id": "mei-val.worlddeeds.deed_lines.patron.busted.0",
+      "speaker": "mei-val",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.busted.0"
+      },
+      "text": {
+        "en": "They caught you smuggling? I hope you got paid up front.",
+        "de": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt."
+      },
+      "hash": {
+        "en": "29ea8b9531d5f2e57967e526cc85f020f4c26d219a10019a7b26ab557bf3af43",
+        "de": "f81ca19fa3fad904fe93b089fec611f8a710b37223180c7000e3b2a35369b5c2"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt.",
+        "en": "They caught you smuggling? I hope you got paid up front."
+      }
+    },
+    {
+      "id": "mei-val.worlddeeds.deed_lines.patron.refused.0",
+      "speaker": "mei-val",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.refused.0"
+      },
+      "text": {
+        "en": "Two patrol pilots were in here arguing over why you wouldn’t stop.",
+        "de": "Hier haben sich zwei von der Streife gestritten, warum du nicht angehalten hast."
+      },
+      "hash": {
+        "en": "9ef28b166347796fb6362a439edaee0e8ba513f67751779ebe01f23abae15d65",
+        "de": "1187c8a9f45dfa211aec7c8d0f1a0edb8358f175e460a46d68d63114fc1dbc3b"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Hier haben sich zwei von der Streife gestritten, warum du nicht angehalten hast.",
+        "en": "Two patrol pilots were in here arguing over why you wouldn’t stop."
+      }
+    },
+    {
+      "id": "mei-val.worlddeeds.deed_lines.patron.rescue.0",
+      "speaker": "mei-val",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.rescue.0"
+      },
+      "text": {
+        "en": "That crew you pulled out of trouble? They’re still arguing over who called for help.",
+        "de": "Die Leute, denen du aus der Klemme geholfen hast? Die streiten immer noch, wer um Hilfe gerufen hat."
+      },
+      "hash": {
+        "en": "a8f9680beb3440b6d32be8f6ab2bf26af959141160187c1356a746e39ffebcf8",
+        "de": "9bdd8dc90fb0984daa375a3cae32ee8e13b4ebcfc7a6ee5bfc72ef658e93715c"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Die Leute, denen du aus der Klemme geholfen hast? Die streiten immer noch, wer um Hilfe gerufen hat.",
+        "en": "That crew you pulled out of trouble? They’re still arguing over who called for help."
+      }
+    },
+    {
+      "id": "mei-val.worlddeeds.deed_lines.patron.rival.0",
+      "speaker": "mei-val",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.rival.0"
+      },
+      "text": {
+        "en": "I hear you killed the pirate who kept coming after you. Think the others will let it go?",
+        "de": "Du hast den Piraten erledigt, der immer wieder hinter dir her war. Meinst du, die anderen lassen es dabei bewenden?"
+      },
+      "hash": {
+        "en": "c2ab1bd8d2b491fcea6d675f5177ba001f787c5255a0502f254e829f99624928",
+        "de": "0dc01166e9db3bd2e36fe3e79010a8eadf3acc5916b128c86043486813425e49"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast den Piraten erledigt, der immer wieder hinter dir her war. Meinst du, die anderen lassen es dabei bewenden?",
+        "en": "I hear you killed the pirate who kept coming after you. Think the others will let it go?"
+      }
+    },
+    {
+      "id": "mei-val.worlddeeds.deed_lines.patron.warrant.0",
+      "speaker": "mei-val",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.warrant.0"
+      },
+      "text": {
+        "en": "Three hunters were after that bounty. You beat them all to it.",
+        "de": "Drei Jäger waren hinter dem Kopfgeld her. Du bist ihnen allen zuvorgekommen."
+      },
+      "hash": {
+        "en": "f50cc8d9db510221b6a8986e651e8ab91060a27b5a76fab09589133f06271c2e",
+        "de": "6812070d369368ad192f9d902f2bea01f5e6438408321565655beda75653165b"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Drei Jäger waren hinter dem Kopfgeld her. Du bist ihnen allen zuvorgekommen.",
+        "en": "Three hunters were after that bounty. You beat them all to it."
       }
     },
     {
@@ -3224,6 +4788,144 @@
       }
     },
     {
+      "id": "mira-bas.worlddeeds.deed_lines.patron.assist.0",
+      "speaker": "mira-bas",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.assist.0"
+      },
+      "text": {
+        "en": "Heard you got a patrol out of a tight spot. Usually it’s the other way round.",
+        "de": "Du hast wohl eine Streife rausgehauen. Sonst läuft das ja umgekehrt."
+      },
+      "hash": {
+        "en": "58a90438a23f986c0e94fc2e264962d621c0c0a53a6ef7ed1bfb12cf05146ed9",
+        "de": "ee7702f956c305aad6f2786af66874e64f2bcd75e344c549818c0c26a20e28d1"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast wohl eine Streife rausgehauen. Sonst läuft das ja umgekehrt.",
+        "en": "Heard you got a patrol out of a tight spot. Usually it’s the other way round."
+      }
+    },
+    {
+      "id": "mira-bas.worlddeeds.deed_lines.patron.busted.0",
+      "speaker": "mira-bas",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.busted.0"
+      },
+      "text": {
+        "en": "They caught you smuggling? I hope you got paid up front.",
+        "de": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt."
+      },
+      "hash": {
+        "en": "29ea8b9531d5f2e57967e526cc85f020f4c26d219a10019a7b26ab557bf3af43",
+        "de": "f81ca19fa3fad904fe93b089fec611f8a710b37223180c7000e3b2a35369b5c2"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt.",
+        "en": "They caught you smuggling? I hope you got paid up front."
+      }
+    },
+    {
+      "id": "mira-bas.worlddeeds.deed_lines.patron.refused.0",
+      "speaker": "mira-bas",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.refused.0"
+      },
+      "text": {
+        "en": "Two patrol pilots were in here arguing over why you wouldn’t stop.",
+        "de": "Hier haben sich zwei von der Streife gestritten, warum du nicht angehalten hast."
+      },
+      "hash": {
+        "en": "9ef28b166347796fb6362a439edaee0e8ba513f67751779ebe01f23abae15d65",
+        "de": "1187c8a9f45dfa211aec7c8d0f1a0edb8358f175e460a46d68d63114fc1dbc3b"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Hier haben sich zwei von der Streife gestritten, warum du nicht angehalten hast.",
+        "en": "Two patrol pilots were in here arguing over why you wouldn’t stop."
+      }
+    },
+    {
+      "id": "mira-bas.worlddeeds.deed_lines.patron.rescue.0",
+      "speaker": "mira-bas",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.rescue.0"
+      },
+      "text": {
+        "en": "That crew you pulled out of trouble? They’re still arguing over who called for help.",
+        "de": "Die Leute, denen du aus der Klemme geholfen hast? Die streiten immer noch, wer um Hilfe gerufen hat."
+      },
+      "hash": {
+        "en": "a8f9680beb3440b6d32be8f6ab2bf26af959141160187c1356a746e39ffebcf8",
+        "de": "9bdd8dc90fb0984daa375a3cae32ee8e13b4ebcfc7a6ee5bfc72ef658e93715c"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Die Leute, denen du aus der Klemme geholfen hast? Die streiten immer noch, wer um Hilfe gerufen hat.",
+        "en": "That crew you pulled out of trouble? They’re still arguing over who called for help."
+      }
+    },
+    {
+      "id": "mira-bas.worlddeeds.deed_lines.patron.rival.0",
+      "speaker": "mira-bas",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.rival.0"
+      },
+      "text": {
+        "en": "I hear you killed the pirate who kept coming after you. Think the others will let it go?",
+        "de": "Du hast den Piraten erledigt, der immer wieder hinter dir her war. Meinst du, die anderen lassen es dabei bewenden?"
+      },
+      "hash": {
+        "en": "c2ab1bd8d2b491fcea6d675f5177ba001f787c5255a0502f254e829f99624928",
+        "de": "0dc01166e9db3bd2e36fe3e79010a8eadf3acc5916b128c86043486813425e49"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast den Piraten erledigt, der immer wieder hinter dir her war. Meinst du, die anderen lassen es dabei bewenden?",
+        "en": "I hear you killed the pirate who kept coming after you. Think the others will let it go?"
+      }
+    },
+    {
+      "id": "mira-bas.worlddeeds.deed_lines.patron.warrant.0",
+      "speaker": "mira-bas",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.warrant.0"
+      },
+      "text": {
+        "en": "Three hunters were after that bounty. You beat them all to it.",
+        "de": "Drei Jäger waren hinter dem Kopfgeld her. Du bist ihnen allen zuvorgekommen."
+      },
+      "hash": {
+        "en": "f50cc8d9db510221b6a8986e651e8ab91060a27b5a76fab09589133f06271c2e",
+        "de": "6812070d369368ad192f9d902f2bea01f5e6438408321565655beda75653165b"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Drei Jäger waren hinter dem Kopfgeld her. Du bist ihnen allen zuvorgekommen.",
+        "en": "Three hunters were after that bounty. You beat them all to it."
+      }
+    },
+    {
       "id": "nis-kern.acheronreach.nis-kern.lines.0",
       "speaker": "nis-kern",
       "context": "station",
@@ -3451,6 +5153,144 @@
       "spoken": {
         "de": "Was brauchst du?",
         "en": "What do you need?"
+      }
+    },
+    {
+      "id": "nis-kern.worlddeeds.deed_lines.patron.assist.0",
+      "speaker": "nis-kern",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.assist.0"
+      },
+      "text": {
+        "en": "Heard you got a patrol out of a tight spot. Usually it’s the other way round.",
+        "de": "Du hast wohl eine Streife rausgehauen. Sonst läuft das ja umgekehrt."
+      },
+      "hash": {
+        "en": "58a90438a23f986c0e94fc2e264962d621c0c0a53a6ef7ed1bfb12cf05146ed9",
+        "de": "ee7702f956c305aad6f2786af66874e64f2bcd75e344c549818c0c26a20e28d1"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast wohl eine Streife rausgehauen. Sonst läuft das ja umgekehrt.",
+        "en": "Heard you got a patrol out of a tight spot. Usually it’s the other way round."
+      }
+    },
+    {
+      "id": "nis-kern.worlddeeds.deed_lines.patron.busted.0",
+      "speaker": "nis-kern",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.busted.0"
+      },
+      "text": {
+        "en": "They caught you smuggling? I hope you got paid up front.",
+        "de": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt."
+      },
+      "hash": {
+        "en": "29ea8b9531d5f2e57967e526cc85f020f4c26d219a10019a7b26ab557bf3af43",
+        "de": "f81ca19fa3fad904fe93b089fec611f8a710b37223180c7000e3b2a35369b5c2"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt.",
+        "en": "They caught you smuggling? I hope you got paid up front."
+      }
+    },
+    {
+      "id": "nis-kern.worlddeeds.deed_lines.patron.refused.0",
+      "speaker": "nis-kern",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.refused.0"
+      },
+      "text": {
+        "en": "Two patrol pilots were in here arguing over why you wouldn’t stop.",
+        "de": "Hier haben sich zwei von der Streife gestritten, warum du nicht angehalten hast."
+      },
+      "hash": {
+        "en": "9ef28b166347796fb6362a439edaee0e8ba513f67751779ebe01f23abae15d65",
+        "de": "1187c8a9f45dfa211aec7c8d0f1a0edb8358f175e460a46d68d63114fc1dbc3b"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Hier haben sich zwei von der Streife gestritten, warum du nicht angehalten hast.",
+        "en": "Two patrol pilots were in here arguing over why you wouldn’t stop."
+      }
+    },
+    {
+      "id": "nis-kern.worlddeeds.deed_lines.patron.rescue.0",
+      "speaker": "nis-kern",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.rescue.0"
+      },
+      "text": {
+        "en": "That crew you pulled out of trouble? They’re still arguing over who called for help.",
+        "de": "Die Leute, denen du aus der Klemme geholfen hast? Die streiten immer noch, wer um Hilfe gerufen hat."
+      },
+      "hash": {
+        "en": "a8f9680beb3440b6d32be8f6ab2bf26af959141160187c1356a746e39ffebcf8",
+        "de": "9bdd8dc90fb0984daa375a3cae32ee8e13b4ebcfc7a6ee5bfc72ef658e93715c"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Die Leute, denen du aus der Klemme geholfen hast? Die streiten immer noch, wer um Hilfe gerufen hat.",
+        "en": "That crew you pulled out of trouble? They’re still arguing over who called for help."
+      }
+    },
+    {
+      "id": "nis-kern.worlddeeds.deed_lines.patron.rival.0",
+      "speaker": "nis-kern",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.rival.0"
+      },
+      "text": {
+        "en": "I hear you killed the pirate who kept coming after you. Think the others will let it go?",
+        "de": "Du hast den Piraten erledigt, der immer wieder hinter dir her war. Meinst du, die anderen lassen es dabei bewenden?"
+      },
+      "hash": {
+        "en": "c2ab1bd8d2b491fcea6d675f5177ba001f787c5255a0502f254e829f99624928",
+        "de": "0dc01166e9db3bd2e36fe3e79010a8eadf3acc5916b128c86043486813425e49"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast den Piraten erledigt, der immer wieder hinter dir her war. Meinst du, die anderen lassen es dabei bewenden?",
+        "en": "I hear you killed the pirate who kept coming after you. Think the others will let it go?"
+      }
+    },
+    {
+      "id": "nis-kern.worlddeeds.deed_lines.patron.warrant.0",
+      "speaker": "nis-kern",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.warrant.0"
+      },
+      "text": {
+        "en": "Three hunters were after that bounty. You beat them all to it.",
+        "de": "Drei Jäger waren hinter dem Kopfgeld her. Du bist ihnen allen zuvorgekommen."
+      },
+      "hash": {
+        "en": "f50cc8d9db510221b6a8986e651e8ab91060a27b5a76fab09589133f06271c2e",
+        "de": "6812070d369368ad192f9d902f2bea01f5e6438408321565655beda75653165b"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Drei Jäger waren hinter dem Kopfgeld her. Du bist ihnen allen zuvorgekommen.",
+        "en": "Three hunters were after that bounty. You beat them all to it."
       }
     },
     {
@@ -3684,6 +5524,144 @@
       }
     },
     {
+      "id": "orin-mae.worlddeeds.deed_lines.patron.assist.0",
+      "speaker": "orin-mae",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.assist.0"
+      },
+      "text": {
+        "en": "Heard you got a patrol out of a tight spot. Usually it’s the other way round.",
+        "de": "Du hast wohl eine Streife rausgehauen. Sonst läuft das ja umgekehrt."
+      },
+      "hash": {
+        "en": "58a90438a23f986c0e94fc2e264962d621c0c0a53a6ef7ed1bfb12cf05146ed9",
+        "de": "ee7702f956c305aad6f2786af66874e64f2bcd75e344c549818c0c26a20e28d1"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast wohl eine Streife rausgehauen. Sonst läuft das ja umgekehrt.",
+        "en": "Heard you got a patrol out of a tight spot. Usually it’s the other way round."
+      }
+    },
+    {
+      "id": "orin-mae.worlddeeds.deed_lines.patron.busted.0",
+      "speaker": "orin-mae",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.busted.0"
+      },
+      "text": {
+        "en": "They caught you smuggling? I hope you got paid up front.",
+        "de": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt."
+      },
+      "hash": {
+        "en": "29ea8b9531d5f2e57967e526cc85f020f4c26d219a10019a7b26ab557bf3af43",
+        "de": "f81ca19fa3fad904fe93b089fec611f8a710b37223180c7000e3b2a35369b5c2"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt.",
+        "en": "They caught you smuggling? I hope you got paid up front."
+      }
+    },
+    {
+      "id": "orin-mae.worlddeeds.deed_lines.patron.refused.0",
+      "speaker": "orin-mae",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.refused.0"
+      },
+      "text": {
+        "en": "Two patrol pilots were in here arguing over why you wouldn’t stop.",
+        "de": "Hier haben sich zwei von der Streife gestritten, warum du nicht angehalten hast."
+      },
+      "hash": {
+        "en": "9ef28b166347796fb6362a439edaee0e8ba513f67751779ebe01f23abae15d65",
+        "de": "1187c8a9f45dfa211aec7c8d0f1a0edb8358f175e460a46d68d63114fc1dbc3b"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Hier haben sich zwei von der Streife gestritten, warum du nicht angehalten hast.",
+        "en": "Two patrol pilots were in here arguing over why you wouldn’t stop."
+      }
+    },
+    {
+      "id": "orin-mae.worlddeeds.deed_lines.patron.rescue.0",
+      "speaker": "orin-mae",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.rescue.0"
+      },
+      "text": {
+        "en": "That crew you pulled out of trouble? They’re still arguing over who called for help.",
+        "de": "Die Leute, denen du aus der Klemme geholfen hast? Die streiten immer noch, wer um Hilfe gerufen hat."
+      },
+      "hash": {
+        "en": "a8f9680beb3440b6d32be8f6ab2bf26af959141160187c1356a746e39ffebcf8",
+        "de": "9bdd8dc90fb0984daa375a3cae32ee8e13b4ebcfc7a6ee5bfc72ef658e93715c"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Die Leute, denen du aus der Klemme geholfen hast? Die streiten immer noch, wer um Hilfe gerufen hat.",
+        "en": "That crew you pulled out of trouble? They’re still arguing over who called for help."
+      }
+    },
+    {
+      "id": "orin-mae.worlddeeds.deed_lines.patron.rival.0",
+      "speaker": "orin-mae",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.rival.0"
+      },
+      "text": {
+        "en": "I hear you killed the pirate who kept coming after you. Think the others will let it go?",
+        "de": "Du hast den Piraten erledigt, der immer wieder hinter dir her war. Meinst du, die anderen lassen es dabei bewenden?"
+      },
+      "hash": {
+        "en": "c2ab1bd8d2b491fcea6d675f5177ba001f787c5255a0502f254e829f99624928",
+        "de": "0dc01166e9db3bd2e36fe3e79010a8eadf3acc5916b128c86043486813425e49"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast den Piraten erledigt, der immer wieder hinter dir her war. Meinst du, die anderen lassen es dabei bewenden?",
+        "en": "I hear you killed the pirate who kept coming after you. Think the others will let it go?"
+      }
+    },
+    {
+      "id": "orin-mae.worlddeeds.deed_lines.patron.warrant.0",
+      "speaker": "orin-mae",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.warrant.0"
+      },
+      "text": {
+        "en": "Three hunters were after that bounty. You beat them all to it.",
+        "de": "Drei Jäger waren hinter dem Kopfgeld her. Du bist ihnen allen zuvorgekommen."
+      },
+      "hash": {
+        "en": "f50cc8d9db510221b6a8986e651e8ab91060a27b5a76fab09589133f06271c2e",
+        "de": "6812070d369368ad192f9d902f2bea01f5e6438408321565655beda75653165b"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Drei Jäger waren hinter dem Kopfgeld her. Du bist ihnen allen zuvorgekommen.",
+        "en": "Three hunters were after that bounty. You beat them all to it."
+      }
+    },
+    {
       "id": "oss-perrin.palesurvey.oss-perrin.lines.0",
       "speaker": "oss-perrin",
       "context": "station",
@@ -3914,6 +5892,144 @@
       }
     },
     {
+      "id": "oss-perrin.worlddeeds.deed_lines.patron.assist.0",
+      "speaker": "oss-perrin",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.assist.0"
+      },
+      "text": {
+        "en": "Heard you got a patrol out of a tight spot. Usually it’s the other way round.",
+        "de": "Du hast wohl eine Streife rausgehauen. Sonst läuft das ja umgekehrt."
+      },
+      "hash": {
+        "en": "58a90438a23f986c0e94fc2e264962d621c0c0a53a6ef7ed1bfb12cf05146ed9",
+        "de": "ee7702f956c305aad6f2786af66874e64f2bcd75e344c549818c0c26a20e28d1"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast wohl eine Streife rausgehauen. Sonst läuft das ja umgekehrt.",
+        "en": "Heard you got a patrol out of a tight spot. Usually it’s the other way round."
+      }
+    },
+    {
+      "id": "oss-perrin.worlddeeds.deed_lines.patron.busted.0",
+      "speaker": "oss-perrin",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.busted.0"
+      },
+      "text": {
+        "en": "They caught you smuggling? I hope you got paid up front.",
+        "de": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt."
+      },
+      "hash": {
+        "en": "29ea8b9531d5f2e57967e526cc85f020f4c26d219a10019a7b26ab557bf3af43",
+        "de": "f81ca19fa3fad904fe93b089fec611f8a710b37223180c7000e3b2a35369b5c2"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt.",
+        "en": "They caught you smuggling? I hope you got paid up front."
+      }
+    },
+    {
+      "id": "oss-perrin.worlddeeds.deed_lines.patron.refused.0",
+      "speaker": "oss-perrin",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.refused.0"
+      },
+      "text": {
+        "en": "Two patrol pilots were in here arguing over why you wouldn’t stop.",
+        "de": "Hier haben sich zwei von der Streife gestritten, warum du nicht angehalten hast."
+      },
+      "hash": {
+        "en": "9ef28b166347796fb6362a439edaee0e8ba513f67751779ebe01f23abae15d65",
+        "de": "1187c8a9f45dfa211aec7c8d0f1a0edb8358f175e460a46d68d63114fc1dbc3b"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Hier haben sich zwei von der Streife gestritten, warum du nicht angehalten hast.",
+        "en": "Two patrol pilots were in here arguing over why you wouldn’t stop."
+      }
+    },
+    {
+      "id": "oss-perrin.worlddeeds.deed_lines.patron.rescue.0",
+      "speaker": "oss-perrin",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.rescue.0"
+      },
+      "text": {
+        "en": "That crew you pulled out of trouble? They’re still arguing over who called for help.",
+        "de": "Die Leute, denen du aus der Klemme geholfen hast? Die streiten immer noch, wer um Hilfe gerufen hat."
+      },
+      "hash": {
+        "en": "a8f9680beb3440b6d32be8f6ab2bf26af959141160187c1356a746e39ffebcf8",
+        "de": "9bdd8dc90fb0984daa375a3cae32ee8e13b4ebcfc7a6ee5bfc72ef658e93715c"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Die Leute, denen du aus der Klemme geholfen hast? Die streiten immer noch, wer um Hilfe gerufen hat.",
+        "en": "That crew you pulled out of trouble? They’re still arguing over who called for help."
+      }
+    },
+    {
+      "id": "oss-perrin.worlddeeds.deed_lines.patron.rival.0",
+      "speaker": "oss-perrin",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.rival.0"
+      },
+      "text": {
+        "en": "I hear you killed the pirate who kept coming after you. Think the others will let it go?",
+        "de": "Du hast den Piraten erledigt, der immer wieder hinter dir her war. Meinst du, die anderen lassen es dabei bewenden?"
+      },
+      "hash": {
+        "en": "c2ab1bd8d2b491fcea6d675f5177ba001f787c5255a0502f254e829f99624928",
+        "de": "0dc01166e9db3bd2e36fe3e79010a8eadf3acc5916b128c86043486813425e49"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast den Piraten erledigt, der immer wieder hinter dir her war. Meinst du, die anderen lassen es dabei bewenden?",
+        "en": "I hear you killed the pirate who kept coming after you. Think the others will let it go?"
+      }
+    },
+    {
+      "id": "oss-perrin.worlddeeds.deed_lines.patron.warrant.0",
+      "speaker": "oss-perrin",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.warrant.0"
+      },
+      "text": {
+        "en": "Three hunters were after that bounty. You beat them all to it.",
+        "de": "Drei Jäger waren hinter dem Kopfgeld her. Du bist ihnen allen zuvorgekommen."
+      },
+      "hash": {
+        "en": "f50cc8d9db510221b6a8986e651e8ab91060a27b5a76fab09589133f06271c2e",
+        "de": "6812070d369368ad192f9d902f2bea01f5e6438408321565655beda75653165b"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Drei Jäger waren hinter dem Kopfgeld her. Du bist ihnen allen zuvorgekommen.",
+        "en": "Three hunters were after that bounty. You beat them all to it."
+      }
+    },
+    {
       "id": "ottil-veen.meridiancore.ottil-veen.lines.0",
       "speaker": "ottil-veen",
       "context": "station",
@@ -4049,6 +6165,144 @@
       "spoken": {
         "de": "Was brauchst du?",
         "en": "What do you need?"
+      }
+    },
+    {
+      "id": "ottil-veen.worlddeeds.deed_lines.patron.assist.0",
+      "speaker": "ottil-veen",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.assist.0"
+      },
+      "text": {
+        "en": "Heard you got a patrol out of a tight spot. Usually it’s the other way round.",
+        "de": "Du hast wohl eine Streife rausgehauen. Sonst läuft das ja umgekehrt."
+      },
+      "hash": {
+        "en": "58a90438a23f986c0e94fc2e264962d621c0c0a53a6ef7ed1bfb12cf05146ed9",
+        "de": "ee7702f956c305aad6f2786af66874e64f2bcd75e344c549818c0c26a20e28d1"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast wohl eine Streife rausgehauen. Sonst läuft das ja umgekehrt.",
+        "en": "Heard you got a patrol out of a tight spot. Usually it’s the other way round."
+      }
+    },
+    {
+      "id": "ottil-veen.worlddeeds.deed_lines.patron.busted.0",
+      "speaker": "ottil-veen",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.busted.0"
+      },
+      "text": {
+        "en": "They caught you smuggling? I hope you got paid up front.",
+        "de": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt."
+      },
+      "hash": {
+        "en": "29ea8b9531d5f2e57967e526cc85f020f4c26d219a10019a7b26ab557bf3af43",
+        "de": "f81ca19fa3fad904fe93b089fec611f8a710b37223180c7000e3b2a35369b5c2"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt.",
+        "en": "They caught you smuggling? I hope you got paid up front."
+      }
+    },
+    {
+      "id": "ottil-veen.worlddeeds.deed_lines.patron.refused.0",
+      "speaker": "ottil-veen",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.refused.0"
+      },
+      "text": {
+        "en": "Two patrol pilots were in here arguing over why you wouldn’t stop.",
+        "de": "Hier haben sich zwei von der Streife gestritten, warum du nicht angehalten hast."
+      },
+      "hash": {
+        "en": "9ef28b166347796fb6362a439edaee0e8ba513f67751779ebe01f23abae15d65",
+        "de": "1187c8a9f45dfa211aec7c8d0f1a0edb8358f175e460a46d68d63114fc1dbc3b"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Hier haben sich zwei von der Streife gestritten, warum du nicht angehalten hast.",
+        "en": "Two patrol pilots were in here arguing over why you wouldn’t stop."
+      }
+    },
+    {
+      "id": "ottil-veen.worlddeeds.deed_lines.patron.rescue.0",
+      "speaker": "ottil-veen",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.rescue.0"
+      },
+      "text": {
+        "en": "That crew you pulled out of trouble? They’re still arguing over who called for help.",
+        "de": "Die Leute, denen du aus der Klemme geholfen hast? Die streiten immer noch, wer um Hilfe gerufen hat."
+      },
+      "hash": {
+        "en": "a8f9680beb3440b6d32be8f6ab2bf26af959141160187c1356a746e39ffebcf8",
+        "de": "9bdd8dc90fb0984daa375a3cae32ee8e13b4ebcfc7a6ee5bfc72ef658e93715c"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Die Leute, denen du aus der Klemme geholfen hast? Die streiten immer noch, wer um Hilfe gerufen hat.",
+        "en": "That crew you pulled out of trouble? They’re still arguing over who called for help."
+      }
+    },
+    {
+      "id": "ottil-veen.worlddeeds.deed_lines.patron.rival.0",
+      "speaker": "ottil-veen",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.rival.0"
+      },
+      "text": {
+        "en": "I hear you killed the pirate who kept coming after you. Think the others will let it go?",
+        "de": "Du hast den Piraten erledigt, der immer wieder hinter dir her war. Meinst du, die anderen lassen es dabei bewenden?"
+      },
+      "hash": {
+        "en": "c2ab1bd8d2b491fcea6d675f5177ba001f787c5255a0502f254e829f99624928",
+        "de": "0dc01166e9db3bd2e36fe3e79010a8eadf3acc5916b128c86043486813425e49"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast den Piraten erledigt, der immer wieder hinter dir her war. Meinst du, die anderen lassen es dabei bewenden?",
+        "en": "I hear you killed the pirate who kept coming after you. Think the others will let it go?"
+      }
+    },
+    {
+      "id": "ottil-veen.worlddeeds.deed_lines.patron.warrant.0",
+      "speaker": "ottil-veen",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.warrant.0"
+      },
+      "text": {
+        "en": "Three hunters were after that bounty. You beat them all to it.",
+        "de": "Drei Jäger waren hinter dem Kopfgeld her. Du bist ihnen allen zuvorgekommen."
+      },
+      "hash": {
+        "en": "f50cc8d9db510221b6a8986e651e8ab91060a27b5a76fab09589133f06271c2e",
+        "de": "6812070d369368ad192f9d902f2bea01f5e6438408321565655beda75653165b"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Drei Jäger waren hinter dem Kopfgeld her. Du bist ihnen allen zuvorgekommen.",
+        "en": "Three hunters were after that bounty. You beat them all to it."
       }
     },
     {
@@ -7232,6 +9486,144 @@
       "spoken": {
         "de": "Ich bin dir einmal entkommen. Ich schaffe es wieder.",
         "en": "I escaped you once. I'll do it again."
+      }
+    },
+    {
+      "id": "pirate-ace-a.worlddeeds.deed_lines.pirate.assist.0",
+      "speaker": "pirate-ace-a",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.assist.0"
+      },
+      "text": {
+        "en": "Where are your patrol friends now?",
+        "de": "Wo sind jetzt deine Freunde von der Streife?"
+      },
+      "hash": {
+        "en": "99a711405ccb79eebd70f79a4c837b090c40b31eebaa13b88dc5eaf997f47cdf",
+        "de": "fa8bd4b6612eb31ea0e9be2f56d7b106524a788919861aa3edf189d69fcefda9"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Wo sind jetzt deine Freunde von der Streife?",
+        "en": "Where are your patrol friends now?"
+      }
+    },
+    {
+      "id": "pirate-ace-a.worlddeeds.deed_lines.pirate.rescue.0",
+      "speaker": "pirate-ace-a",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.rescue.0"
+      },
+      "text": {
+        "en": "You spoiled our last catch!",
+        "de": "Du hast uns die letzte Beute vermasselt!"
+      },
+      "hash": {
+        "en": "3d91096ae169446d4379555a9c8a53e78555ab9b84504019ab0ab542a163735b",
+        "de": "b51f15d2829fb54d3fdd7401b8d303880dcde106d8a364d5ff867ab94cb9a5af"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast uns die letzte Beute vermasselt!",
+        "en": "You spoiled our last catch!"
+      }
+    },
+    {
+      "id": "pirate-ace-a.worlddeeds.deed_lines.pirate.rival.0",
+      "speaker": "pirate-ace-a",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.rival.0"
+      },
+      "text": {
+        "en": "You killed my wingmate. I owe you one.",
+        "de": "Du hast meinen Flügelmann umgebracht. Das zahl ich dir heim."
+      },
+      "hash": {
+        "en": "7a3adc5de22eadefdd1526c052cabf544e680a8b79d216f766cbee80d21a3bcc",
+        "de": "46371eebdff3e24d767af906cb4f1b472fe3f2f46ab64caa84c4ac7185424b7f"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast meinen Flügelmann umgebracht. Das zahl ich dir heim.",
+        "en": "You killed my wingmate. I owe you one."
+      }
+    },
+    {
+      "id": "pirate-ace-a.worlddeeds.deed_lines.pirate.rival.1",
+      "speaker": "pirate-ace-a",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.rival.1"
+      },
+      "text": {
+        "en": "Oh hell. You’re the one who killed my friend.",
+        "de": "Verdammt. Du hast meinen Freund umgebracht."
+      },
+      "hash": {
+        "en": "da6bfc4d5cda56aa27d6eb8f6c7f90440ee81ba31c46138eb3371d650c69e190",
+        "de": "07156ab3ef1f608cb17641944dcca85de97056fe90df0118a8e2b1e74022ed08"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Verdammt. Du hast meinen Freund umgebracht.",
+        "en": "Oh hell. You’re the one who killed my friend."
+      }
+    },
+    {
+      "id": "pirate-ace-a.worlddeeds.deed_lines.pirate.warrant.0",
+      "speaker": "pirate-ace-a",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.warrant.0"
+      },
+      "text": {
+        "en": "You got lucky on that last hunt.",
+        "de": "Bei der letzten Jagd hattest du Glück."
+      },
+      "hash": {
+        "en": "afa01eec9960e64c3a860fba6b6621fee78ed9ecee35d1d7773de0edf06b5c6b",
+        "de": "98830978a5d06b3e0e52d951cf18a6a637aeaab230505769a19275f1386379a6"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Bei der letzten Jagd hattest du Glück.",
+        "en": "You got lucky on that last hunt."
+      }
+    },
+    {
+      "id": "pirate-ace-a.worlddeeds.deed_lines.pirate.warrant.1",
+      "speaker": "pirate-ace-a",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.warrant.1"
+      },
+      "text": {
+        "en": "You took one of ours. Try me.",
+        "de": "Einen von uns hast du erwischt. Versuch’s bei mir."
+      },
+      "hash": {
+        "en": "113c3264f2b30a1e8b133755452126f3e71b86badd184fd4191b909cd0c37415",
+        "de": "d44dfd12c7cd16e53a7ccd9c045d552fd6913409728294580949e75eed1472bc"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Einen von uns hast du erwischt. Versuch’s bei mir.",
+        "en": "You took one of ours. Try me."
       }
     },
     {
@@ -21649,6 +24041,144 @@
       }
     },
     {
+      "id": "pirate-ace-b.worlddeeds.deed_lines.pirate.assist.0",
+      "speaker": "pirate-ace-b",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.assist.0"
+      },
+      "text": {
+        "en": "Where are your patrol friends now?",
+        "de": "Wo sind jetzt deine Freunde von der Streife?"
+      },
+      "hash": {
+        "en": "99a711405ccb79eebd70f79a4c837b090c40b31eebaa13b88dc5eaf997f47cdf",
+        "de": "fa8bd4b6612eb31ea0e9be2f56d7b106524a788919861aa3edf189d69fcefda9"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Wo sind jetzt deine Freunde von der Streife?",
+        "en": "Where are your patrol friends now?"
+      }
+    },
+    {
+      "id": "pirate-ace-b.worlddeeds.deed_lines.pirate.rescue.0",
+      "speaker": "pirate-ace-b",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.rescue.0"
+      },
+      "text": {
+        "en": "You spoiled our last catch!",
+        "de": "Du hast uns die letzte Beute vermasselt!"
+      },
+      "hash": {
+        "en": "3d91096ae169446d4379555a9c8a53e78555ab9b84504019ab0ab542a163735b",
+        "de": "b51f15d2829fb54d3fdd7401b8d303880dcde106d8a364d5ff867ab94cb9a5af"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast uns die letzte Beute vermasselt!",
+        "en": "You spoiled our last catch!"
+      }
+    },
+    {
+      "id": "pirate-ace-b.worlddeeds.deed_lines.pirate.rival.0",
+      "speaker": "pirate-ace-b",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.rival.0"
+      },
+      "text": {
+        "en": "You killed my wingmate. I owe you one.",
+        "de": "Du hast meinen Flügelmann umgebracht. Das zahl ich dir heim."
+      },
+      "hash": {
+        "en": "7a3adc5de22eadefdd1526c052cabf544e680a8b79d216f766cbee80d21a3bcc",
+        "de": "46371eebdff3e24d767af906cb4f1b472fe3f2f46ab64caa84c4ac7185424b7f"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast meinen Flügelmann umgebracht. Das zahl ich dir heim.",
+        "en": "You killed my wingmate. I owe you one."
+      }
+    },
+    {
+      "id": "pirate-ace-b.worlddeeds.deed_lines.pirate.rival.1",
+      "speaker": "pirate-ace-b",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.rival.1"
+      },
+      "text": {
+        "en": "Oh hell. You’re the one who killed my friend.",
+        "de": "Verdammt. Du hast meinen Freund umgebracht."
+      },
+      "hash": {
+        "en": "da6bfc4d5cda56aa27d6eb8f6c7f90440ee81ba31c46138eb3371d650c69e190",
+        "de": "07156ab3ef1f608cb17641944dcca85de97056fe90df0118a8e2b1e74022ed08"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Verdammt. Du hast meinen Freund umgebracht.",
+        "en": "Oh hell. You’re the one who killed my friend."
+      }
+    },
+    {
+      "id": "pirate-ace-b.worlddeeds.deed_lines.pirate.warrant.0",
+      "speaker": "pirate-ace-b",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.warrant.0"
+      },
+      "text": {
+        "en": "You got lucky on that last hunt.",
+        "de": "Bei der letzten Jagd hattest du Glück."
+      },
+      "hash": {
+        "en": "afa01eec9960e64c3a860fba6b6621fee78ed9ecee35d1d7773de0edf06b5c6b",
+        "de": "98830978a5d06b3e0e52d951cf18a6a637aeaab230505769a19275f1386379a6"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Bei der letzten Jagd hattest du Glück.",
+        "en": "You got lucky on that last hunt."
+      }
+    },
+    {
+      "id": "pirate-ace-b.worlddeeds.deed_lines.pirate.warrant.1",
+      "speaker": "pirate-ace-b",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.warrant.1"
+      },
+      "text": {
+        "en": "You took one of ours. Try me.",
+        "de": "Einen von uns hast du erwischt. Versuch’s bei mir."
+      },
+      "hash": {
+        "en": "113c3264f2b30a1e8b133755452126f3e71b86badd184fd4191b909cd0c37415",
+        "de": "d44dfd12c7cd16e53a7ccd9c045d552fd6913409728294580949e75eed1472bc"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Einen von uns hast du erwischt. Versuch’s bei mir.",
+        "en": "You took one of ours. Try me."
+      }
+    },
+    {
       "id": "pirate-aggressive-c.game.damageship.saypilotline.0",
       "speaker": "pirate-aggressive-c",
       "context": "radio",
@@ -24226,6 +26756,144 @@
       "spoken": {
         "de": "Ich hab von dir gelernt. Jetzt sieh zu, wie du klarkommst.",
         "en": "I learned from you. Now deal with it."
+      }
+    },
+    {
+      "id": "pirate-aggressive-c.worlddeeds.deed_lines.pirate.assist.0",
+      "speaker": "pirate-aggressive-c",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.assist.0"
+      },
+      "text": {
+        "en": "Where are your patrol friends now?",
+        "de": "Wo sind jetzt deine Freunde von der Streife?"
+      },
+      "hash": {
+        "en": "99a711405ccb79eebd70f79a4c837b090c40b31eebaa13b88dc5eaf997f47cdf",
+        "de": "fa8bd4b6612eb31ea0e9be2f56d7b106524a788919861aa3edf189d69fcefda9"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Wo sind jetzt deine Freunde von der Streife?",
+        "en": "Where are your patrol friends now?"
+      }
+    },
+    {
+      "id": "pirate-aggressive-c.worlddeeds.deed_lines.pirate.rescue.0",
+      "speaker": "pirate-aggressive-c",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.rescue.0"
+      },
+      "text": {
+        "en": "You spoiled our last catch!",
+        "de": "Du hast uns die letzte Beute vermasselt!"
+      },
+      "hash": {
+        "en": "3d91096ae169446d4379555a9c8a53e78555ab9b84504019ab0ab542a163735b",
+        "de": "b51f15d2829fb54d3fdd7401b8d303880dcde106d8a364d5ff867ab94cb9a5af"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast uns die letzte Beute vermasselt!",
+        "en": "You spoiled our last catch!"
+      }
+    },
+    {
+      "id": "pirate-aggressive-c.worlddeeds.deed_lines.pirate.rival.0",
+      "speaker": "pirate-aggressive-c",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.rival.0"
+      },
+      "text": {
+        "en": "You killed my wingmate. I owe you one.",
+        "de": "Du hast meinen Flügelmann umgebracht. Das zahl ich dir heim."
+      },
+      "hash": {
+        "en": "7a3adc5de22eadefdd1526c052cabf544e680a8b79d216f766cbee80d21a3bcc",
+        "de": "46371eebdff3e24d767af906cb4f1b472fe3f2f46ab64caa84c4ac7185424b7f"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast meinen Flügelmann umgebracht. Das zahl ich dir heim.",
+        "en": "You killed my wingmate. I owe you one."
+      }
+    },
+    {
+      "id": "pirate-aggressive-c.worlddeeds.deed_lines.pirate.rival.1",
+      "speaker": "pirate-aggressive-c",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.rival.1"
+      },
+      "text": {
+        "en": "Oh hell. You’re the one who killed my friend.",
+        "de": "Verdammt. Du hast meinen Freund umgebracht."
+      },
+      "hash": {
+        "en": "da6bfc4d5cda56aa27d6eb8f6c7f90440ee81ba31c46138eb3371d650c69e190",
+        "de": "07156ab3ef1f608cb17641944dcca85de97056fe90df0118a8e2b1e74022ed08"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Verdammt. Du hast meinen Freund umgebracht.",
+        "en": "Oh hell. You’re the one who killed my friend."
+      }
+    },
+    {
+      "id": "pirate-aggressive-c.worlddeeds.deed_lines.pirate.warrant.0",
+      "speaker": "pirate-aggressive-c",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.warrant.0"
+      },
+      "text": {
+        "en": "You got lucky on that last hunt.",
+        "de": "Bei der letzten Jagd hattest du Glück."
+      },
+      "hash": {
+        "en": "afa01eec9960e64c3a860fba6b6621fee78ed9ecee35d1d7773de0edf06b5c6b",
+        "de": "98830978a5d06b3e0e52d951cf18a6a637aeaab230505769a19275f1386379a6"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Bei der letzten Jagd hattest du Glück.",
+        "en": "You got lucky on that last hunt."
+      }
+    },
+    {
+      "id": "pirate-aggressive-c.worlddeeds.deed_lines.pirate.warrant.1",
+      "speaker": "pirate-aggressive-c",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.warrant.1"
+      },
+      "text": {
+        "en": "You took one of ours. Try me.",
+        "de": "Einen von uns hast du erwischt. Versuch’s bei mir."
+      },
+      "hash": {
+        "en": "113c3264f2b30a1e8b133755452126f3e71b86badd184fd4191b909cd0c37415",
+        "de": "d44dfd12c7cd16e53a7ccd9c045d552fd6913409728294580949e75eed1472bc"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Einen von uns hast du erwischt. Versuch’s bei mir.",
+        "en": "You took one of ours. Try me."
       }
     },
     {
@@ -26809,6 +29477,144 @@
       }
     },
     {
+      "id": "pirate-flamboyant-c.worlddeeds.deed_lines.pirate.assist.0",
+      "speaker": "pirate-flamboyant-c",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.assist.0"
+      },
+      "text": {
+        "en": "Where are your patrol friends now?",
+        "de": "Wo sind jetzt deine Freunde von der Streife?"
+      },
+      "hash": {
+        "en": "99a711405ccb79eebd70f79a4c837b090c40b31eebaa13b88dc5eaf997f47cdf",
+        "de": "fa8bd4b6612eb31ea0e9be2f56d7b106524a788919861aa3edf189d69fcefda9"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Wo sind jetzt deine Freunde von der Streife?",
+        "en": "Where are your patrol friends now?"
+      }
+    },
+    {
+      "id": "pirate-flamboyant-c.worlddeeds.deed_lines.pirate.rescue.0",
+      "speaker": "pirate-flamboyant-c",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.rescue.0"
+      },
+      "text": {
+        "en": "You spoiled our last catch!",
+        "de": "Du hast uns die letzte Beute vermasselt!"
+      },
+      "hash": {
+        "en": "3d91096ae169446d4379555a9c8a53e78555ab9b84504019ab0ab542a163735b",
+        "de": "b51f15d2829fb54d3fdd7401b8d303880dcde106d8a364d5ff867ab94cb9a5af"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast uns die letzte Beute vermasselt!",
+        "en": "You spoiled our last catch!"
+      }
+    },
+    {
+      "id": "pirate-flamboyant-c.worlddeeds.deed_lines.pirate.rival.0",
+      "speaker": "pirate-flamboyant-c",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.rival.0"
+      },
+      "text": {
+        "en": "You killed my wingmate. I owe you one.",
+        "de": "Du hast meinen Flügelmann umgebracht. Das zahl ich dir heim."
+      },
+      "hash": {
+        "en": "7a3adc5de22eadefdd1526c052cabf544e680a8b79d216f766cbee80d21a3bcc",
+        "de": "46371eebdff3e24d767af906cb4f1b472fe3f2f46ab64caa84c4ac7185424b7f"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast meinen Flügelmann umgebracht. Das zahl ich dir heim.",
+        "en": "You killed my wingmate. I owe you one."
+      }
+    },
+    {
+      "id": "pirate-flamboyant-c.worlddeeds.deed_lines.pirate.rival.1",
+      "speaker": "pirate-flamboyant-c",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.rival.1"
+      },
+      "text": {
+        "en": "Oh hell. You’re the one who killed my friend.",
+        "de": "Verdammt. Du hast meinen Freund umgebracht."
+      },
+      "hash": {
+        "en": "da6bfc4d5cda56aa27d6eb8f6c7f90440ee81ba31c46138eb3371d650c69e190",
+        "de": "07156ab3ef1f608cb17641944dcca85de97056fe90df0118a8e2b1e74022ed08"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Verdammt. Du hast meinen Freund umgebracht.",
+        "en": "Oh hell. You’re the one who killed my friend."
+      }
+    },
+    {
+      "id": "pirate-flamboyant-c.worlddeeds.deed_lines.pirate.warrant.0",
+      "speaker": "pirate-flamboyant-c",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.warrant.0"
+      },
+      "text": {
+        "en": "You got lucky on that last hunt.",
+        "de": "Bei der letzten Jagd hattest du Glück."
+      },
+      "hash": {
+        "en": "afa01eec9960e64c3a860fba6b6621fee78ed9ecee35d1d7773de0edf06b5c6b",
+        "de": "98830978a5d06b3e0e52d951cf18a6a637aeaab230505769a19275f1386379a6"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Bei der letzten Jagd hattest du Glück.",
+        "en": "You got lucky on that last hunt."
+      }
+    },
+    {
+      "id": "pirate-flamboyant-c.worlddeeds.deed_lines.pirate.warrant.1",
+      "speaker": "pirate-flamboyant-c",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.warrant.1"
+      },
+      "text": {
+        "en": "You took one of ours. Try me.",
+        "de": "Einen von uns hast du erwischt. Versuch’s bei mir."
+      },
+      "hash": {
+        "en": "113c3264f2b30a1e8b133755452126f3e71b86badd184fd4191b909cd0c37415",
+        "de": "d44dfd12c7cd16e53a7ccd9c045d552fd6913409728294580949e75eed1472bc"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Einen von uns hast du erwischt. Versuch’s bei mir.",
+        "en": "You took one of ours. Try me."
+      }
+    },
+    {
       "id": "pirate-novice-a.game.damageship.saypilotline.0",
       "speaker": "pirate-novice-a",
       "context": "radio",
@@ -29386,6 +32192,144 @@
       "spoken": {
         "de": "Ich hab von dir gelernt. Jetzt sieh zu, wie du klarkommst.",
         "en": "I learned from you. Now deal with it."
+      }
+    },
+    {
+      "id": "pirate-novice-a.worlddeeds.deed_lines.pirate.assist.0",
+      "speaker": "pirate-novice-a",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.assist.0"
+      },
+      "text": {
+        "en": "Where are your patrol friends now?",
+        "de": "Wo sind jetzt deine Freunde von der Streife?"
+      },
+      "hash": {
+        "en": "99a711405ccb79eebd70f79a4c837b090c40b31eebaa13b88dc5eaf997f47cdf",
+        "de": "fa8bd4b6612eb31ea0e9be2f56d7b106524a788919861aa3edf189d69fcefda9"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Wo sind jetzt deine Freunde von der Streife?",
+        "en": "Where are your patrol friends now?"
+      }
+    },
+    {
+      "id": "pirate-novice-a.worlddeeds.deed_lines.pirate.rescue.0",
+      "speaker": "pirate-novice-a",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.rescue.0"
+      },
+      "text": {
+        "en": "You spoiled our last catch!",
+        "de": "Du hast uns die letzte Beute vermasselt!"
+      },
+      "hash": {
+        "en": "3d91096ae169446d4379555a9c8a53e78555ab9b84504019ab0ab542a163735b",
+        "de": "b51f15d2829fb54d3fdd7401b8d303880dcde106d8a364d5ff867ab94cb9a5af"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast uns die letzte Beute vermasselt!",
+        "en": "You spoiled our last catch!"
+      }
+    },
+    {
+      "id": "pirate-novice-a.worlddeeds.deed_lines.pirate.rival.0",
+      "speaker": "pirate-novice-a",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.rival.0"
+      },
+      "text": {
+        "en": "You killed my wingmate. I owe you one.",
+        "de": "Du hast meinen Flügelmann umgebracht. Das zahl ich dir heim."
+      },
+      "hash": {
+        "en": "7a3adc5de22eadefdd1526c052cabf544e680a8b79d216f766cbee80d21a3bcc",
+        "de": "46371eebdff3e24d767af906cb4f1b472fe3f2f46ab64caa84c4ac7185424b7f"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast meinen Flügelmann umgebracht. Das zahl ich dir heim.",
+        "en": "You killed my wingmate. I owe you one."
+      }
+    },
+    {
+      "id": "pirate-novice-a.worlddeeds.deed_lines.pirate.rival.1",
+      "speaker": "pirate-novice-a",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.rival.1"
+      },
+      "text": {
+        "en": "Oh hell. You’re the one who killed my friend.",
+        "de": "Verdammt. Du hast meinen Freund umgebracht."
+      },
+      "hash": {
+        "en": "da6bfc4d5cda56aa27d6eb8f6c7f90440ee81ba31c46138eb3371d650c69e190",
+        "de": "07156ab3ef1f608cb17641944dcca85de97056fe90df0118a8e2b1e74022ed08"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Verdammt. Du hast meinen Freund umgebracht.",
+        "en": "Oh hell. You’re the one who killed my friend."
+      }
+    },
+    {
+      "id": "pirate-novice-a.worlddeeds.deed_lines.pirate.warrant.0",
+      "speaker": "pirate-novice-a",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.warrant.0"
+      },
+      "text": {
+        "en": "You got lucky on that last hunt.",
+        "de": "Bei der letzten Jagd hattest du Glück."
+      },
+      "hash": {
+        "en": "afa01eec9960e64c3a860fba6b6621fee78ed9ecee35d1d7773de0edf06b5c6b",
+        "de": "98830978a5d06b3e0e52d951cf18a6a637aeaab230505769a19275f1386379a6"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Bei der letzten Jagd hattest du Glück.",
+        "en": "You got lucky on that last hunt."
+      }
+    },
+    {
+      "id": "pirate-novice-a.worlddeeds.deed_lines.pirate.warrant.1",
+      "speaker": "pirate-novice-a",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.warrant.1"
+      },
+      "text": {
+        "en": "You took one of ours. Try me.",
+        "de": "Einen von uns hast du erwischt. Versuch’s bei mir."
+      },
+      "hash": {
+        "en": "113c3264f2b30a1e8b133755452126f3e71b86badd184fd4191b909cd0c37415",
+        "de": "d44dfd12c7cd16e53a7ccd9c045d552fd6913409728294580949e75eed1472bc"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Einen von uns hast du erwischt. Versuch’s bei mir.",
+        "en": "You took one of ours. Try me."
       }
     },
     {
@@ -31969,6 +34913,144 @@
       }
     },
     {
+      "id": "pirate-novice-b.worlddeeds.deed_lines.pirate.assist.0",
+      "speaker": "pirate-novice-b",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.assist.0"
+      },
+      "text": {
+        "en": "Where are your patrol friends now?",
+        "de": "Wo sind jetzt deine Freunde von der Streife?"
+      },
+      "hash": {
+        "en": "99a711405ccb79eebd70f79a4c837b090c40b31eebaa13b88dc5eaf997f47cdf",
+        "de": "fa8bd4b6612eb31ea0e9be2f56d7b106524a788919861aa3edf189d69fcefda9"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Wo sind jetzt deine Freunde von der Streife?",
+        "en": "Where are your patrol friends now?"
+      }
+    },
+    {
+      "id": "pirate-novice-b.worlddeeds.deed_lines.pirate.rescue.0",
+      "speaker": "pirate-novice-b",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.rescue.0"
+      },
+      "text": {
+        "en": "You spoiled our last catch!",
+        "de": "Du hast uns die letzte Beute vermasselt!"
+      },
+      "hash": {
+        "en": "3d91096ae169446d4379555a9c8a53e78555ab9b84504019ab0ab542a163735b",
+        "de": "b51f15d2829fb54d3fdd7401b8d303880dcde106d8a364d5ff867ab94cb9a5af"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast uns die letzte Beute vermasselt!",
+        "en": "You spoiled our last catch!"
+      }
+    },
+    {
+      "id": "pirate-novice-b.worlddeeds.deed_lines.pirate.rival.0",
+      "speaker": "pirate-novice-b",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.rival.0"
+      },
+      "text": {
+        "en": "You killed my wingmate. I owe you one.",
+        "de": "Du hast meinen Flügelmann umgebracht. Das zahl ich dir heim."
+      },
+      "hash": {
+        "en": "7a3adc5de22eadefdd1526c052cabf544e680a8b79d216f766cbee80d21a3bcc",
+        "de": "46371eebdff3e24d767af906cb4f1b472fe3f2f46ab64caa84c4ac7185424b7f"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast meinen Flügelmann umgebracht. Das zahl ich dir heim.",
+        "en": "You killed my wingmate. I owe you one."
+      }
+    },
+    {
+      "id": "pirate-novice-b.worlddeeds.deed_lines.pirate.rival.1",
+      "speaker": "pirate-novice-b",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.rival.1"
+      },
+      "text": {
+        "en": "Oh hell. You’re the one who killed my friend.",
+        "de": "Verdammt. Du hast meinen Freund umgebracht."
+      },
+      "hash": {
+        "en": "da6bfc4d5cda56aa27d6eb8f6c7f90440ee81ba31c46138eb3371d650c69e190",
+        "de": "07156ab3ef1f608cb17641944dcca85de97056fe90df0118a8e2b1e74022ed08"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Verdammt. Du hast meinen Freund umgebracht.",
+        "en": "Oh hell. You’re the one who killed my friend."
+      }
+    },
+    {
+      "id": "pirate-novice-b.worlddeeds.deed_lines.pirate.warrant.0",
+      "speaker": "pirate-novice-b",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.warrant.0"
+      },
+      "text": {
+        "en": "You got lucky on that last hunt.",
+        "de": "Bei der letzten Jagd hattest du Glück."
+      },
+      "hash": {
+        "en": "afa01eec9960e64c3a860fba6b6621fee78ed9ecee35d1d7773de0edf06b5c6b",
+        "de": "98830978a5d06b3e0e52d951cf18a6a637aeaab230505769a19275f1386379a6"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Bei der letzten Jagd hattest du Glück.",
+        "en": "You got lucky on that last hunt."
+      }
+    },
+    {
+      "id": "pirate-novice-b.worlddeeds.deed_lines.pirate.warrant.1",
+      "speaker": "pirate-novice-b",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.warrant.1"
+      },
+      "text": {
+        "en": "You took one of ours. Try me.",
+        "de": "Einen von uns hast du erwischt. Versuch’s bei mir."
+      },
+      "hash": {
+        "en": "113c3264f2b30a1e8b133755452126f3e71b86badd184fd4191b909cd0c37415",
+        "de": "d44dfd12c7cd16e53a7ccd9c045d552fd6913409728294580949e75eed1472bc"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Einen von uns hast du erwischt. Versuch’s bei mir.",
+        "en": "You took one of ours. Try me."
+      }
+    },
+    {
       "id": "pirate-steady-c.game.damageship.saypilotline.0",
       "speaker": "pirate-steady-c",
       "context": "radio",
@@ -33511,6 +36593,144 @@
       "spoken": {
         "de": "Ich bin dir einmal entkommen. Ich schaffe es wieder.",
         "en": "I escaped you once. I'll do it again."
+      }
+    },
+    {
+      "id": "pirate-steady-c.worlddeeds.deed_lines.pirate.assist.0",
+      "speaker": "pirate-steady-c",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.assist.0"
+      },
+      "text": {
+        "en": "Where are your patrol friends now?",
+        "de": "Wo sind jetzt deine Freunde von der Streife?"
+      },
+      "hash": {
+        "en": "99a711405ccb79eebd70f79a4c837b090c40b31eebaa13b88dc5eaf997f47cdf",
+        "de": "fa8bd4b6612eb31ea0e9be2f56d7b106524a788919861aa3edf189d69fcefda9"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Wo sind jetzt deine Freunde von der Streife?",
+        "en": "Where are your patrol friends now?"
+      }
+    },
+    {
+      "id": "pirate-steady-c.worlddeeds.deed_lines.pirate.rescue.0",
+      "speaker": "pirate-steady-c",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.rescue.0"
+      },
+      "text": {
+        "en": "You spoiled our last catch!",
+        "de": "Du hast uns die letzte Beute vermasselt!"
+      },
+      "hash": {
+        "en": "3d91096ae169446d4379555a9c8a53e78555ab9b84504019ab0ab542a163735b",
+        "de": "b51f15d2829fb54d3fdd7401b8d303880dcde106d8a364d5ff867ab94cb9a5af"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast uns die letzte Beute vermasselt!",
+        "en": "You spoiled our last catch!"
+      }
+    },
+    {
+      "id": "pirate-steady-c.worlddeeds.deed_lines.pirate.rival.0",
+      "speaker": "pirate-steady-c",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.rival.0"
+      },
+      "text": {
+        "en": "You killed my wingmate. I owe you one.",
+        "de": "Du hast meinen Flügelmann umgebracht. Das zahl ich dir heim."
+      },
+      "hash": {
+        "en": "7a3adc5de22eadefdd1526c052cabf544e680a8b79d216f766cbee80d21a3bcc",
+        "de": "46371eebdff3e24d767af906cb4f1b472fe3f2f46ab64caa84c4ac7185424b7f"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast meinen Flügelmann umgebracht. Das zahl ich dir heim.",
+        "en": "You killed my wingmate. I owe you one."
+      }
+    },
+    {
+      "id": "pirate-steady-c.worlddeeds.deed_lines.pirate.rival.1",
+      "speaker": "pirate-steady-c",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.rival.1"
+      },
+      "text": {
+        "en": "Oh hell. You’re the one who killed my friend.",
+        "de": "Verdammt. Du hast meinen Freund umgebracht."
+      },
+      "hash": {
+        "en": "da6bfc4d5cda56aa27d6eb8f6c7f90440ee81ba31c46138eb3371d650c69e190",
+        "de": "07156ab3ef1f608cb17641944dcca85de97056fe90df0118a8e2b1e74022ed08"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Verdammt. Du hast meinen Freund umgebracht.",
+        "en": "Oh hell. You’re the one who killed my friend."
+      }
+    },
+    {
+      "id": "pirate-steady-c.worlddeeds.deed_lines.pirate.warrant.0",
+      "speaker": "pirate-steady-c",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.warrant.0"
+      },
+      "text": {
+        "en": "You got lucky on that last hunt.",
+        "de": "Bei der letzten Jagd hattest du Glück."
+      },
+      "hash": {
+        "en": "afa01eec9960e64c3a860fba6b6621fee78ed9ecee35d1d7773de0edf06b5c6b",
+        "de": "98830978a5d06b3e0e52d951cf18a6a637aeaab230505769a19275f1386379a6"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Bei der letzten Jagd hattest du Glück.",
+        "en": "You got lucky on that last hunt."
+      }
+    },
+    {
+      "id": "pirate-steady-c.worlddeeds.deed_lines.pirate.warrant.1",
+      "speaker": "pirate-steady-c",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.warrant.1"
+      },
+      "text": {
+        "en": "You took one of ours. Try me.",
+        "de": "Einen von uns hast du erwischt. Versuch’s bei mir."
+      },
+      "hash": {
+        "en": "113c3264f2b30a1e8b133755452126f3e71b86badd184fd4191b909cd0c37415",
+        "de": "d44dfd12c7cd16e53a7ccd9c045d552fd6913409728294580949e75eed1472bc"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Einen von uns hast du erwischt. Versuch’s bei mir.",
+        "en": "You took one of ours. Try me."
       }
     },
     {
@@ -47836,6 +51056,144 @@
       }
     },
     {
+      "id": "pirate-timid-a.worlddeeds.deed_lines.pirate.assist.0",
+      "speaker": "pirate-timid-a",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.assist.0"
+      },
+      "text": {
+        "en": "Where are your patrol friends now?",
+        "de": "Wo sind jetzt deine Freunde von der Streife?"
+      },
+      "hash": {
+        "en": "99a711405ccb79eebd70f79a4c837b090c40b31eebaa13b88dc5eaf997f47cdf",
+        "de": "fa8bd4b6612eb31ea0e9be2f56d7b106524a788919861aa3edf189d69fcefda9"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Wo sind jetzt deine Freunde von der Streife?",
+        "en": "Where are your patrol friends now?"
+      }
+    },
+    {
+      "id": "pirate-timid-a.worlddeeds.deed_lines.pirate.rescue.0",
+      "speaker": "pirate-timid-a",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.rescue.0"
+      },
+      "text": {
+        "en": "You spoiled our last catch!",
+        "de": "Du hast uns die letzte Beute vermasselt!"
+      },
+      "hash": {
+        "en": "3d91096ae169446d4379555a9c8a53e78555ab9b84504019ab0ab542a163735b",
+        "de": "b51f15d2829fb54d3fdd7401b8d303880dcde106d8a364d5ff867ab94cb9a5af"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast uns die letzte Beute vermasselt!",
+        "en": "You spoiled our last catch!"
+      }
+    },
+    {
+      "id": "pirate-timid-a.worlddeeds.deed_lines.pirate.rival.0",
+      "speaker": "pirate-timid-a",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.rival.0"
+      },
+      "text": {
+        "en": "You killed my wingmate. I owe you one.",
+        "de": "Du hast meinen Flügelmann umgebracht. Das zahl ich dir heim."
+      },
+      "hash": {
+        "en": "7a3adc5de22eadefdd1526c052cabf544e680a8b79d216f766cbee80d21a3bcc",
+        "de": "46371eebdff3e24d767af906cb4f1b472fe3f2f46ab64caa84c4ac7185424b7f"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast meinen Flügelmann umgebracht. Das zahl ich dir heim.",
+        "en": "You killed my wingmate. I owe you one."
+      }
+    },
+    {
+      "id": "pirate-timid-a.worlddeeds.deed_lines.pirate.rival.1",
+      "speaker": "pirate-timid-a",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.rival.1"
+      },
+      "text": {
+        "en": "Oh hell. You’re the one who killed my friend.",
+        "de": "Verdammt. Du hast meinen Freund umgebracht."
+      },
+      "hash": {
+        "en": "da6bfc4d5cda56aa27d6eb8f6c7f90440ee81ba31c46138eb3371d650c69e190",
+        "de": "07156ab3ef1f608cb17641944dcca85de97056fe90df0118a8e2b1e74022ed08"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Verdammt. Du hast meinen Freund umgebracht.",
+        "en": "Oh hell. You’re the one who killed my friend."
+      }
+    },
+    {
+      "id": "pirate-timid-a.worlddeeds.deed_lines.pirate.warrant.0",
+      "speaker": "pirate-timid-a",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.warrant.0"
+      },
+      "text": {
+        "en": "You got lucky on that last hunt.",
+        "de": "Bei der letzten Jagd hattest du Glück."
+      },
+      "hash": {
+        "en": "afa01eec9960e64c3a860fba6b6621fee78ed9ecee35d1d7773de0edf06b5c6b",
+        "de": "98830978a5d06b3e0e52d951cf18a6a637aeaab230505769a19275f1386379a6"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Bei der letzten Jagd hattest du Glück.",
+        "en": "You got lucky on that last hunt."
+      }
+    },
+    {
+      "id": "pirate-timid-a.worlddeeds.deed_lines.pirate.warrant.1",
+      "speaker": "pirate-timid-a",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.warrant.1"
+      },
+      "text": {
+        "en": "You took one of ours. Try me.",
+        "de": "Einen von uns hast du erwischt. Versuch’s bei mir."
+      },
+      "hash": {
+        "en": "113c3264f2b30a1e8b133755452126f3e71b86badd184fd4191b909cd0c37415",
+        "de": "d44dfd12c7cd16e53a7ccd9c045d552fd6913409728294580949e75eed1472bc"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Einen von uns hast du erwischt. Versuch’s bei mir.",
+        "en": "You took one of ours. Try me."
+      }
+    },
+    {
       "id": "pirate-timid-b.game.damageship.saypilotline.0",
       "speaker": "pirate-timid-b",
       "context": "radio",
@@ -50324,6 +53682,144 @@
       }
     },
     {
+      "id": "pirate-timid-b.worlddeeds.deed_lines.pirate.assist.0",
+      "speaker": "pirate-timid-b",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.assist.0"
+      },
+      "text": {
+        "en": "Where are your patrol friends now?",
+        "de": "Wo sind jetzt deine Freunde von der Streife?"
+      },
+      "hash": {
+        "en": "99a711405ccb79eebd70f79a4c837b090c40b31eebaa13b88dc5eaf997f47cdf",
+        "de": "fa8bd4b6612eb31ea0e9be2f56d7b106524a788919861aa3edf189d69fcefda9"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Wo sind jetzt deine Freunde von der Streife?",
+        "en": "Where are your patrol friends now?"
+      }
+    },
+    {
+      "id": "pirate-timid-b.worlddeeds.deed_lines.pirate.rescue.0",
+      "speaker": "pirate-timid-b",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.rescue.0"
+      },
+      "text": {
+        "en": "You spoiled our last catch!",
+        "de": "Du hast uns die letzte Beute vermasselt!"
+      },
+      "hash": {
+        "en": "3d91096ae169446d4379555a9c8a53e78555ab9b84504019ab0ab542a163735b",
+        "de": "b51f15d2829fb54d3fdd7401b8d303880dcde106d8a364d5ff867ab94cb9a5af"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast uns die letzte Beute vermasselt!",
+        "en": "You spoiled our last catch!"
+      }
+    },
+    {
+      "id": "pirate-timid-b.worlddeeds.deed_lines.pirate.rival.0",
+      "speaker": "pirate-timid-b",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.rival.0"
+      },
+      "text": {
+        "en": "You killed my wingmate. I owe you one.",
+        "de": "Du hast meinen Flügelmann umgebracht. Das zahl ich dir heim."
+      },
+      "hash": {
+        "en": "7a3adc5de22eadefdd1526c052cabf544e680a8b79d216f766cbee80d21a3bcc",
+        "de": "46371eebdff3e24d767af906cb4f1b472fe3f2f46ab64caa84c4ac7185424b7f"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast meinen Flügelmann umgebracht. Das zahl ich dir heim.",
+        "en": "You killed my wingmate. I owe you one."
+      }
+    },
+    {
+      "id": "pirate-timid-b.worlddeeds.deed_lines.pirate.rival.1",
+      "speaker": "pirate-timid-b",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.rival.1"
+      },
+      "text": {
+        "en": "Oh hell. You’re the one who killed my friend.",
+        "de": "Verdammt. Du hast meinen Freund umgebracht."
+      },
+      "hash": {
+        "en": "da6bfc4d5cda56aa27d6eb8f6c7f90440ee81ba31c46138eb3371d650c69e190",
+        "de": "07156ab3ef1f608cb17641944dcca85de97056fe90df0118a8e2b1e74022ed08"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Verdammt. Du hast meinen Freund umgebracht.",
+        "en": "Oh hell. You’re the one who killed my friend."
+      }
+    },
+    {
+      "id": "pirate-timid-b.worlddeeds.deed_lines.pirate.warrant.0",
+      "speaker": "pirate-timid-b",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.warrant.0"
+      },
+      "text": {
+        "en": "You got lucky on that last hunt.",
+        "de": "Bei der letzten Jagd hattest du Glück."
+      },
+      "hash": {
+        "en": "afa01eec9960e64c3a860fba6b6621fee78ed9ecee35d1d7773de0edf06b5c6b",
+        "de": "98830978a5d06b3e0e52d951cf18a6a637aeaab230505769a19275f1386379a6"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Bei der letzten Jagd hattest du Glück.",
+        "en": "You got lucky on that last hunt."
+      }
+    },
+    {
+      "id": "pirate-timid-b.worlddeeds.deed_lines.pirate.warrant.1",
+      "speaker": "pirate-timid-b",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.warrant.1"
+      },
+      "text": {
+        "en": "You took one of ours. Try me.",
+        "de": "Einen von uns hast du erwischt. Versuch’s bei mir."
+      },
+      "hash": {
+        "en": "113c3264f2b30a1e8b133755452126f3e71b86badd184fd4191b909cd0c37415",
+        "de": "d44dfd12c7cd16e53a7ccd9c045d552fd6913409728294580949e75eed1472bc"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Einen von uns hast du erwischt. Versuch’s bei mir.",
+        "en": "You took one of ours. Try me."
+      }
+    },
+    {
       "id": "pirate-timid-c.game.damageship.saypilotline.0",
       "speaker": "pirate-timid-c",
       "context": "radio",
@@ -52809,6 +56305,144 @@
       "spoken": {
         "de": "Bleib zurück – ich weiß noch, was du getan hast!",
         "en": "Stay back — I remember what you did!"
+      }
+    },
+    {
+      "id": "pirate-timid-c.worlddeeds.deed_lines.pirate.assist.0",
+      "speaker": "pirate-timid-c",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.assist.0"
+      },
+      "text": {
+        "en": "Where are your patrol friends now?",
+        "de": "Wo sind jetzt deine Freunde von der Streife?"
+      },
+      "hash": {
+        "en": "99a711405ccb79eebd70f79a4c837b090c40b31eebaa13b88dc5eaf997f47cdf",
+        "de": "fa8bd4b6612eb31ea0e9be2f56d7b106524a788919861aa3edf189d69fcefda9"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Wo sind jetzt deine Freunde von der Streife?",
+        "en": "Where are your patrol friends now?"
+      }
+    },
+    {
+      "id": "pirate-timid-c.worlddeeds.deed_lines.pirate.rescue.0",
+      "speaker": "pirate-timid-c",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.rescue.0"
+      },
+      "text": {
+        "en": "You spoiled our last catch!",
+        "de": "Du hast uns die letzte Beute vermasselt!"
+      },
+      "hash": {
+        "en": "3d91096ae169446d4379555a9c8a53e78555ab9b84504019ab0ab542a163735b",
+        "de": "b51f15d2829fb54d3fdd7401b8d303880dcde106d8a364d5ff867ab94cb9a5af"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast uns die letzte Beute vermasselt!",
+        "en": "You spoiled our last catch!"
+      }
+    },
+    {
+      "id": "pirate-timid-c.worlddeeds.deed_lines.pirate.rival.0",
+      "speaker": "pirate-timid-c",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.rival.0"
+      },
+      "text": {
+        "en": "You killed my wingmate. I owe you one.",
+        "de": "Du hast meinen Flügelmann umgebracht. Das zahl ich dir heim."
+      },
+      "hash": {
+        "en": "7a3adc5de22eadefdd1526c052cabf544e680a8b79d216f766cbee80d21a3bcc",
+        "de": "46371eebdff3e24d767af906cb4f1b472fe3f2f46ab64caa84c4ac7185424b7f"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast meinen Flügelmann umgebracht. Das zahl ich dir heim.",
+        "en": "You killed my wingmate. I owe you one."
+      }
+    },
+    {
+      "id": "pirate-timid-c.worlddeeds.deed_lines.pirate.rival.1",
+      "speaker": "pirate-timid-c",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.rival.1"
+      },
+      "text": {
+        "en": "Oh hell. You’re the one who killed my friend.",
+        "de": "Verdammt. Du hast meinen Freund umgebracht."
+      },
+      "hash": {
+        "en": "da6bfc4d5cda56aa27d6eb8f6c7f90440ee81ba31c46138eb3371d650c69e190",
+        "de": "07156ab3ef1f608cb17641944dcca85de97056fe90df0118a8e2b1e74022ed08"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Verdammt. Du hast meinen Freund umgebracht.",
+        "en": "Oh hell. You’re the one who killed my friend."
+      }
+    },
+    {
+      "id": "pirate-timid-c.worlddeeds.deed_lines.pirate.warrant.0",
+      "speaker": "pirate-timid-c",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.warrant.0"
+      },
+      "text": {
+        "en": "You got lucky on that last hunt.",
+        "de": "Bei der letzten Jagd hattest du Glück."
+      },
+      "hash": {
+        "en": "afa01eec9960e64c3a860fba6b6621fee78ed9ecee35d1d7773de0edf06b5c6b",
+        "de": "98830978a5d06b3e0e52d951cf18a6a637aeaab230505769a19275f1386379a6"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Bei der letzten Jagd hattest du Glück.",
+        "en": "You got lucky on that last hunt."
+      }
+    },
+    {
+      "id": "pirate-timid-c.worlddeeds.deed_lines.pirate.warrant.1",
+      "speaker": "pirate-timid-c",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.warrant.1"
+      },
+      "text": {
+        "en": "You took one of ours. Try me.",
+        "de": "Einen von uns hast du erwischt. Versuch’s bei mir."
+      },
+      "hash": {
+        "en": "113c3264f2b30a1e8b133755452126f3e71b86badd184fd4191b909cd0c37415",
+        "de": "d44dfd12c7cd16e53a7ccd9c045d552fd6913409728294580949e75eed1472bc"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Einen von uns hast du erwischt. Versuch’s bei mir.",
+        "en": "You took one of ours. Try me."
       }
     },
     {
@@ -67226,6 +70860,144 @@
       }
     },
     {
+      "id": "pirate-veteran-a.worlddeeds.deed_lines.pirate.assist.0",
+      "speaker": "pirate-veteran-a",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.assist.0"
+      },
+      "text": {
+        "en": "Where are your patrol friends now?",
+        "de": "Wo sind jetzt deine Freunde von der Streife?"
+      },
+      "hash": {
+        "en": "99a711405ccb79eebd70f79a4c837b090c40b31eebaa13b88dc5eaf997f47cdf",
+        "de": "fa8bd4b6612eb31ea0e9be2f56d7b106524a788919861aa3edf189d69fcefda9"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Wo sind jetzt deine Freunde von der Streife?",
+        "en": "Where are your patrol friends now?"
+      }
+    },
+    {
+      "id": "pirate-veteran-a.worlddeeds.deed_lines.pirate.rescue.0",
+      "speaker": "pirate-veteran-a",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.rescue.0"
+      },
+      "text": {
+        "en": "You spoiled our last catch!",
+        "de": "Du hast uns die letzte Beute vermasselt!"
+      },
+      "hash": {
+        "en": "3d91096ae169446d4379555a9c8a53e78555ab9b84504019ab0ab542a163735b",
+        "de": "b51f15d2829fb54d3fdd7401b8d303880dcde106d8a364d5ff867ab94cb9a5af"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast uns die letzte Beute vermasselt!",
+        "en": "You spoiled our last catch!"
+      }
+    },
+    {
+      "id": "pirate-veteran-a.worlddeeds.deed_lines.pirate.rival.0",
+      "speaker": "pirate-veteran-a",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.rival.0"
+      },
+      "text": {
+        "en": "You killed my wingmate. I owe you one.",
+        "de": "Du hast meinen Flügelmann umgebracht. Das zahl ich dir heim."
+      },
+      "hash": {
+        "en": "7a3adc5de22eadefdd1526c052cabf544e680a8b79d216f766cbee80d21a3bcc",
+        "de": "46371eebdff3e24d767af906cb4f1b472fe3f2f46ab64caa84c4ac7185424b7f"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast meinen Flügelmann umgebracht. Das zahl ich dir heim.",
+        "en": "You killed my wingmate. I owe you one."
+      }
+    },
+    {
+      "id": "pirate-veteran-a.worlddeeds.deed_lines.pirate.rival.1",
+      "speaker": "pirate-veteran-a",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.rival.1"
+      },
+      "text": {
+        "en": "Oh hell. You’re the one who killed my friend.",
+        "de": "Verdammt. Du hast meinen Freund umgebracht."
+      },
+      "hash": {
+        "en": "da6bfc4d5cda56aa27d6eb8f6c7f90440ee81ba31c46138eb3371d650c69e190",
+        "de": "07156ab3ef1f608cb17641944dcca85de97056fe90df0118a8e2b1e74022ed08"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Verdammt. Du hast meinen Freund umgebracht.",
+        "en": "Oh hell. You’re the one who killed my friend."
+      }
+    },
+    {
+      "id": "pirate-veteran-a.worlddeeds.deed_lines.pirate.warrant.0",
+      "speaker": "pirate-veteran-a",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.warrant.0"
+      },
+      "text": {
+        "en": "You got lucky on that last hunt.",
+        "de": "Bei der letzten Jagd hattest du Glück."
+      },
+      "hash": {
+        "en": "afa01eec9960e64c3a860fba6b6621fee78ed9ecee35d1d7773de0edf06b5c6b",
+        "de": "98830978a5d06b3e0e52d951cf18a6a637aeaab230505769a19275f1386379a6"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Bei der letzten Jagd hattest du Glück.",
+        "en": "You got lucky on that last hunt."
+      }
+    },
+    {
+      "id": "pirate-veteran-a.worlddeeds.deed_lines.pirate.warrant.1",
+      "speaker": "pirate-veteran-a",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.warrant.1"
+      },
+      "text": {
+        "en": "You took one of ours. Try me.",
+        "de": "Einen von uns hast du erwischt. Versuch’s bei mir."
+      },
+      "hash": {
+        "en": "113c3264f2b30a1e8b133755452126f3e71b86badd184fd4191b909cd0c37415",
+        "de": "d44dfd12c7cd16e53a7ccd9c045d552fd6913409728294580949e75eed1472bc"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Einen von uns hast du erwischt. Versuch’s bei mir.",
+        "en": "You took one of ours. Try me."
+      }
+    },
+    {
       "id": "pirate-veteran-b.careermemory.memory_lines.death.0",
       "speaker": "pirate-veteran-b",
       "context": "radio",
@@ -80605,6 +84377,144 @@
       }
     },
     {
+      "id": "pirate-veteran-b.worlddeeds.deed_lines.pirate.assist.0",
+      "speaker": "pirate-veteran-b",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.assist.0"
+      },
+      "text": {
+        "en": "Where are your patrol friends now?",
+        "de": "Wo sind jetzt deine Freunde von der Streife?"
+      },
+      "hash": {
+        "en": "99a711405ccb79eebd70f79a4c837b090c40b31eebaa13b88dc5eaf997f47cdf",
+        "de": "fa8bd4b6612eb31ea0e9be2f56d7b106524a788919861aa3edf189d69fcefda9"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Wo sind jetzt deine Freunde von der Streife?",
+        "en": "Where are your patrol friends now?"
+      }
+    },
+    {
+      "id": "pirate-veteran-b.worlddeeds.deed_lines.pirate.rescue.0",
+      "speaker": "pirate-veteran-b",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.rescue.0"
+      },
+      "text": {
+        "en": "You spoiled our last catch!",
+        "de": "Du hast uns die letzte Beute vermasselt!"
+      },
+      "hash": {
+        "en": "3d91096ae169446d4379555a9c8a53e78555ab9b84504019ab0ab542a163735b",
+        "de": "b51f15d2829fb54d3fdd7401b8d303880dcde106d8a364d5ff867ab94cb9a5af"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast uns die letzte Beute vermasselt!",
+        "en": "You spoiled our last catch!"
+      }
+    },
+    {
+      "id": "pirate-veteran-b.worlddeeds.deed_lines.pirate.rival.0",
+      "speaker": "pirate-veteran-b",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.rival.0"
+      },
+      "text": {
+        "en": "You killed my wingmate. I owe you one.",
+        "de": "Du hast meinen Flügelmann umgebracht. Das zahl ich dir heim."
+      },
+      "hash": {
+        "en": "7a3adc5de22eadefdd1526c052cabf544e680a8b79d216f766cbee80d21a3bcc",
+        "de": "46371eebdff3e24d767af906cb4f1b472fe3f2f46ab64caa84c4ac7185424b7f"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast meinen Flügelmann umgebracht. Das zahl ich dir heim.",
+        "en": "You killed my wingmate. I owe you one."
+      }
+    },
+    {
+      "id": "pirate-veteran-b.worlddeeds.deed_lines.pirate.rival.1",
+      "speaker": "pirate-veteran-b",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.rival.1"
+      },
+      "text": {
+        "en": "Oh hell. You’re the one who killed my friend.",
+        "de": "Verdammt. Du hast meinen Freund umgebracht."
+      },
+      "hash": {
+        "en": "da6bfc4d5cda56aa27d6eb8f6c7f90440ee81ba31c46138eb3371d650c69e190",
+        "de": "07156ab3ef1f608cb17641944dcca85de97056fe90df0118a8e2b1e74022ed08"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Verdammt. Du hast meinen Freund umgebracht.",
+        "en": "Oh hell. You’re the one who killed my friend."
+      }
+    },
+    {
+      "id": "pirate-veteran-b.worlddeeds.deed_lines.pirate.warrant.0",
+      "speaker": "pirate-veteran-b",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.warrant.0"
+      },
+      "text": {
+        "en": "You got lucky on that last hunt.",
+        "de": "Bei der letzten Jagd hattest du Glück."
+      },
+      "hash": {
+        "en": "afa01eec9960e64c3a860fba6b6621fee78ed9ecee35d1d7773de0edf06b5c6b",
+        "de": "98830978a5d06b3e0e52d951cf18a6a637aeaab230505769a19275f1386379a6"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Bei der letzten Jagd hattest du Glück.",
+        "en": "You got lucky on that last hunt."
+      }
+    },
+    {
+      "id": "pirate-veteran-b.worlddeeds.deed_lines.pirate.warrant.1",
+      "speaker": "pirate-veteran-b",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.pirate.warrant.1"
+      },
+      "text": {
+        "en": "You took one of ours. Try me.",
+        "de": "Einen von uns hast du erwischt. Versuch’s bei mir."
+      },
+      "hash": {
+        "en": "113c3264f2b30a1e8b133755452126f3e71b86badd184fd4191b909cd0c37415",
+        "de": "d44dfd12c7cd16e53a7ccd9c045d552fd6913409728294580949e75eed1472bc"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Einen von uns hast du erwischt. Versuch’s bei mir.",
+        "en": "You took one of ours. Try me."
+      }
+    },
+    {
       "id": "rae-gonto.palesurvey.rae-gonto.lines.0",
       "speaker": "rae-gonto",
       "context": "station",
@@ -80786,6 +84696,144 @@
       "spoken": {
         "de": "Was brauchst du?",
         "en": "What do you need?"
+      }
+    },
+    {
+      "id": "rae-gonto.worlddeeds.deed_lines.patron.assist.0",
+      "speaker": "rae-gonto",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.assist.0"
+      },
+      "text": {
+        "en": "Heard you got a patrol out of a tight spot. Usually it’s the other way round.",
+        "de": "Du hast wohl eine Streife rausgehauen. Sonst läuft das ja umgekehrt."
+      },
+      "hash": {
+        "en": "58a90438a23f986c0e94fc2e264962d621c0c0a53a6ef7ed1bfb12cf05146ed9",
+        "de": "ee7702f956c305aad6f2786af66874e64f2bcd75e344c549818c0c26a20e28d1"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast wohl eine Streife rausgehauen. Sonst läuft das ja umgekehrt.",
+        "en": "Heard you got a patrol out of a tight spot. Usually it’s the other way round."
+      }
+    },
+    {
+      "id": "rae-gonto.worlddeeds.deed_lines.patron.busted.0",
+      "speaker": "rae-gonto",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.busted.0"
+      },
+      "text": {
+        "en": "They caught you smuggling? I hope you got paid up front.",
+        "de": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt."
+      },
+      "hash": {
+        "en": "29ea8b9531d5f2e57967e526cc85f020f4c26d219a10019a7b26ab557bf3af43",
+        "de": "f81ca19fa3fad904fe93b089fec611f8a710b37223180c7000e3b2a35369b5c2"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt.",
+        "en": "They caught you smuggling? I hope you got paid up front."
+      }
+    },
+    {
+      "id": "rae-gonto.worlddeeds.deed_lines.patron.refused.0",
+      "speaker": "rae-gonto",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.refused.0"
+      },
+      "text": {
+        "en": "Two patrol pilots were in here arguing over why you wouldn’t stop.",
+        "de": "Hier haben sich zwei von der Streife gestritten, warum du nicht angehalten hast."
+      },
+      "hash": {
+        "en": "9ef28b166347796fb6362a439edaee0e8ba513f67751779ebe01f23abae15d65",
+        "de": "1187c8a9f45dfa211aec7c8d0f1a0edb8358f175e460a46d68d63114fc1dbc3b"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Hier haben sich zwei von der Streife gestritten, warum du nicht angehalten hast.",
+        "en": "Two patrol pilots were in here arguing over why you wouldn’t stop."
+      }
+    },
+    {
+      "id": "rae-gonto.worlddeeds.deed_lines.patron.rescue.0",
+      "speaker": "rae-gonto",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.rescue.0"
+      },
+      "text": {
+        "en": "That crew you pulled out of trouble? They’re still arguing over who called for help.",
+        "de": "Die Leute, denen du aus der Klemme geholfen hast? Die streiten immer noch, wer um Hilfe gerufen hat."
+      },
+      "hash": {
+        "en": "a8f9680beb3440b6d32be8f6ab2bf26af959141160187c1356a746e39ffebcf8",
+        "de": "9bdd8dc90fb0984daa375a3cae32ee8e13b4ebcfc7a6ee5bfc72ef658e93715c"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Die Leute, denen du aus der Klemme geholfen hast? Die streiten immer noch, wer um Hilfe gerufen hat.",
+        "en": "That crew you pulled out of trouble? They’re still arguing over who called for help."
+      }
+    },
+    {
+      "id": "rae-gonto.worlddeeds.deed_lines.patron.rival.0",
+      "speaker": "rae-gonto",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.rival.0"
+      },
+      "text": {
+        "en": "I hear you killed the pirate who kept coming after you. Think the others will let it go?",
+        "de": "Du hast den Piraten erledigt, der immer wieder hinter dir her war. Meinst du, die anderen lassen es dabei bewenden?"
+      },
+      "hash": {
+        "en": "c2ab1bd8d2b491fcea6d675f5177ba001f787c5255a0502f254e829f99624928",
+        "de": "0dc01166e9db3bd2e36fe3e79010a8eadf3acc5916b128c86043486813425e49"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast den Piraten erledigt, der immer wieder hinter dir her war. Meinst du, die anderen lassen es dabei bewenden?",
+        "en": "I hear you killed the pirate who kept coming after you. Think the others will let it go?"
+      }
+    },
+    {
+      "id": "rae-gonto.worlddeeds.deed_lines.patron.warrant.0",
+      "speaker": "rae-gonto",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.warrant.0"
+      },
+      "text": {
+        "en": "Three hunters were after that bounty. You beat them all to it.",
+        "de": "Drei Jäger waren hinter dem Kopfgeld her. Du bist ihnen allen zuvorgekommen."
+      },
+      "hash": {
+        "en": "f50cc8d9db510221b6a8986e651e8ab91060a27b5a76fab09589133f06271c2e",
+        "de": "6812070d369368ad192f9d902f2bea01f5e6438408321565655beda75653165b"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Drei Jäger waren hinter dem Kopfgeld her. Du bist ihnen allen zuvorgekommen.",
+        "en": "Three hunters were after that bounty. You beat them all to it."
       }
     },
     {
@@ -81016,6 +85064,144 @@
       "spoken": {
         "de": "Was brauchst du?",
         "en": "What do you need?"
+      }
+    },
+    {
+      "id": "ren-cair.worlddeeds.deed_lines.patron.assist.0",
+      "speaker": "ren-cair",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.assist.0"
+      },
+      "text": {
+        "en": "Heard you got a patrol out of a tight spot. Usually it’s the other way round.",
+        "de": "Du hast wohl eine Streife rausgehauen. Sonst läuft das ja umgekehrt."
+      },
+      "hash": {
+        "en": "58a90438a23f986c0e94fc2e264962d621c0c0a53a6ef7ed1bfb12cf05146ed9",
+        "de": "ee7702f956c305aad6f2786af66874e64f2bcd75e344c549818c0c26a20e28d1"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast wohl eine Streife rausgehauen. Sonst läuft das ja umgekehrt.",
+        "en": "Heard you got a patrol out of a tight spot. Usually it’s the other way round."
+      }
+    },
+    {
+      "id": "ren-cair.worlddeeds.deed_lines.patron.busted.0",
+      "speaker": "ren-cair",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.busted.0"
+      },
+      "text": {
+        "en": "They caught you smuggling? I hope you got paid up front.",
+        "de": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt."
+      },
+      "hash": {
+        "en": "29ea8b9531d5f2e57967e526cc85f020f4c26d219a10019a7b26ab557bf3af43",
+        "de": "f81ca19fa3fad904fe93b089fec611f8a710b37223180c7000e3b2a35369b5c2"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt.",
+        "en": "They caught you smuggling? I hope you got paid up front."
+      }
+    },
+    {
+      "id": "ren-cair.worlddeeds.deed_lines.patron.refused.0",
+      "speaker": "ren-cair",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.refused.0"
+      },
+      "text": {
+        "en": "Two patrol pilots were in here arguing over why you wouldn’t stop.",
+        "de": "Hier haben sich zwei von der Streife gestritten, warum du nicht angehalten hast."
+      },
+      "hash": {
+        "en": "9ef28b166347796fb6362a439edaee0e8ba513f67751779ebe01f23abae15d65",
+        "de": "1187c8a9f45dfa211aec7c8d0f1a0edb8358f175e460a46d68d63114fc1dbc3b"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Hier haben sich zwei von der Streife gestritten, warum du nicht angehalten hast.",
+        "en": "Two patrol pilots were in here arguing over why you wouldn’t stop."
+      }
+    },
+    {
+      "id": "ren-cair.worlddeeds.deed_lines.patron.rescue.0",
+      "speaker": "ren-cair",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.rescue.0"
+      },
+      "text": {
+        "en": "That crew you pulled out of trouble? They’re still arguing over who called for help.",
+        "de": "Die Leute, denen du aus der Klemme geholfen hast? Die streiten immer noch, wer um Hilfe gerufen hat."
+      },
+      "hash": {
+        "en": "a8f9680beb3440b6d32be8f6ab2bf26af959141160187c1356a746e39ffebcf8",
+        "de": "9bdd8dc90fb0984daa375a3cae32ee8e13b4ebcfc7a6ee5bfc72ef658e93715c"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Die Leute, denen du aus der Klemme geholfen hast? Die streiten immer noch, wer um Hilfe gerufen hat.",
+        "en": "That crew you pulled out of trouble? They’re still arguing over who called for help."
+      }
+    },
+    {
+      "id": "ren-cair.worlddeeds.deed_lines.patron.rival.0",
+      "speaker": "ren-cair",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.rival.0"
+      },
+      "text": {
+        "en": "I hear you killed the pirate who kept coming after you. Think the others will let it go?",
+        "de": "Du hast den Piraten erledigt, der immer wieder hinter dir her war. Meinst du, die anderen lassen es dabei bewenden?"
+      },
+      "hash": {
+        "en": "c2ab1bd8d2b491fcea6d675f5177ba001f787c5255a0502f254e829f99624928",
+        "de": "0dc01166e9db3bd2e36fe3e79010a8eadf3acc5916b128c86043486813425e49"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast den Piraten erledigt, der immer wieder hinter dir her war. Meinst du, die anderen lassen es dabei bewenden?",
+        "en": "I hear you killed the pirate who kept coming after you. Think the others will let it go?"
+      }
+    },
+    {
+      "id": "ren-cair.worlddeeds.deed_lines.patron.warrant.0",
+      "speaker": "ren-cair",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.warrant.0"
+      },
+      "text": {
+        "en": "Three hunters were after that bounty. You beat them all to it.",
+        "de": "Drei Jäger waren hinter dem Kopfgeld her. Du bist ihnen allen zuvorgekommen."
+      },
+      "hash": {
+        "en": "f50cc8d9db510221b6a8986e651e8ab91060a27b5a76fab09589133f06271c2e",
+        "de": "6812070d369368ad192f9d902f2bea01f5e6438408321565655beda75653165b"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Drei Jäger waren hinter dem Kopfgeld her. Du bist ihnen allen zuvorgekommen.",
+        "en": "Three hunters were after that bounty. You beat them all to it."
       }
     },
     {
@@ -83684,6 +87870,190 @@
       }
     },
     {
+      "id": "rin.worlddeeds.deed_lines.family.assist.0",
+      "speaker": "rin",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.family.assist.0"
+      },
+      "text": {
+        "en": "A patrol pilot came by to thank you. You should’ve seen the state of that ship.",
+        "de": "Ein Streifenpilot wollte sich bei dir bedanken. Du hättest sein Schiff sehen sollen."
+      },
+      "hash": {
+        "en": "5a9f4415172db7e0b3495eb9bcce1bc024ceedfaf7aa43325fb0ead210807d20",
+        "de": "39708cf8997fdd2f4395457d4055a0b654def2065ee1ed4c5231a42e80d11173"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Ein Streifenpilot wollte sich bei dir bedanken. Du hättest sein Schiff sehen sollen.",
+        "en": "A patrol pilot came by to thank you. You should’ve seen the state of that ship."
+      }
+    },
+    {
+      "id": "rin.worlddeeds.deed_lines.family.busted.0",
+      "speaker": "rin",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.family.busted.0"
+      },
+      "text": {
+        "en": "I heard what they took out of your hold. How much did they fine you?",
+        "de": "Ich hab gehört, was sie aus deinem Frachtraum geholt haben. Wie hoch war die Strafe?"
+      },
+      "hash": {
+        "en": "9b4f551d79a7e51048e519548c483a259112c95f50a0f764c13d0e188d87b2aa",
+        "de": "10a01d108546ea830da6a11c19e0ac5e67a75e0e7a427c6a0c2b39afcf247e92"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Ich hab gehört, was sie aus deinem Frachtraum geholt haben. Wie hoch war die Strafe?",
+        "en": "I heard what they took out of your hold. How much did they fine you?"
+      }
+    },
+    {
+      "id": "rin.worlddeeds.deed_lines.family.refused.0",
+      "speaker": "rin",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.family.refused.0"
+      },
+      "text": {
+        "en": "You ran from a patrol? Tell me you had a good reason.",
+        "de": "Du bist einer Streife davongeflogen? Sag mir, dass du einen guten Grund hattest."
+      },
+      "hash": {
+        "en": "598a32006c57e81ac661e8c8d1d35cd62625b2daa49d320ad494d5fec530e0a7",
+        "de": "dfbc55c6930a35414e9f0e4ce09dc1ac308940a84c430abe6e7d967b51e8d884"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du bist einer Streife davongeflogen? Sag mir, dass du einen guten Grund hattest.",
+        "en": "You ran from a patrol? Tell me you had a good reason."
+      }
+    },
+    {
+      "id": "rin.worlddeeds.deed_lines.family.rescue.0",
+      "speaker": "rin",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.family.rescue.0"
+      },
+      "text": {
+        "en": "The crew you saved wanted me to buy you a drink. Sit down.",
+        "de": "Die Leute, die du gerettet hast, wollen dir einen ausgeben. Setz dich."
+      },
+      "hash": {
+        "en": "f85b5cabca2b4f7a584a7667b51f503e403ca383369ac03dcac296e19181cb8e",
+        "de": "a2af65bfcd1b87a6e644aa98d95e36cc70cc3ff4b9bacaf0aa4ed2b844b89daf"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Die Leute, die du gerettet hast, wollen dir einen ausgeben. Setz dich.",
+        "en": "The crew you saved wanted me to buy you a drink. Sit down."
+      }
+    },
+    {
+      "id": "rin.worlddeeds.deed_lines.family.rival.0",
+      "speaker": "rin",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.family.rival.0"
+      },
+      "text": {
+        "en": "So {name} is dead. I kept expecting you to come home on a tow.",
+        "de": "{name} ist also tot. Ich dachte schon, sie müssten dich nach Hause schleppen."
+      },
+      "hash": {
+        "en": "6550becceefdfd96604c753b3cc168b084505f77e07b40a90965bdbe1ffc939c",
+        "de": "be49ecff3d26d85aa3c9f93389a7b93f83167bea927f06a266796eee9b38b6c2"
+      },
+      "flags": [
+        "placeholder"
+      ],
+      "silent": true,
+      "reason": "runtime value: name"
+    },
+    {
+      "id": "rin.worlddeeds.deed_lines.family.warrant.0",
+      "speaker": "rin",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.family.warrant.0"
+      },
+      "text": {
+        "en": "You got {name}? I lost a bet on that one.",
+        "de": "Du hast {name} erwischt? Dann hab ich eine Wette verloren."
+      },
+      "hash": {
+        "en": "65d1dcb30998a07c7b73dddc933510dc8dfe0f38369ec59340e655a374b41e96",
+        "de": "33a70c04b34ed23b970fef3a2a2efbb6066282c7b758fb14d970e62e028b8388"
+      },
+      "flags": [
+        "placeholder"
+      ],
+      "silent": true,
+      "reason": "runtime value: name"
+    },
+    {
+      "id": "rin.worlddeeds.deed_lines.family.warrant.1",
+      "speaker": "rin",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.family.warrant.1"
+      },
+      "text": {
+        "en": "Half the bar was listening when you brought in that bounty.",
+        "de": "Als du das Kopfgeld kassiert hast, hat die halbe Bar mitgehört."
+      },
+      "hash": {
+        "en": "5ac7eabee9e90a103bea3c075f05e1751b000e499f5c5e4cdaf25649528399c0",
+        "de": "50e52ef8952778149d303339a3e6dda2d46386031904164a1e187a42e0260aca"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Als du das Kopfgeld kassiert hast, hat die halbe Bar mitgehört.",
+        "en": "Half the bar was listening when you brought in that bounty."
+      }
+    },
+    {
+      "id": "rin.worlddeeds.deed_lines.family.warrant.2",
+      "speaker": "rin",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.family.warrant.2"
+      },
+      "text": {
+        "en": "I heard about {name}. Next time, call me before you go after someone like that.",
+        "de": "Ich hab von {name} gehört. Ruf mich nächstes Mal an, bevor du dich mit so jemandem anlegst."
+      },
+      "hash": {
+        "en": "6aa1acdee473b62144cc4a1776f7510602882a52aa531e246bc9e461788219c9",
+        "de": "3a7f23d78ab82417afca7a21828d8f0b7116b496e861065aa573068d4f7290ab"
+      },
+      "flags": [
+        "placeholder"
+      ],
+      "silent": true,
+      "reason": "runtime value: name"
+    },
+    {
       "id": "sana-veyr.heliosmarch.sana-veyr.lines.0",
       "speaker": "sana-veyr",
       "context": "station",
@@ -83865,6 +88235,144 @@
       "spoken": {
         "de": "Was brauchst du?",
         "en": "What do you need?"
+      }
+    },
+    {
+      "id": "sana-veyr.worlddeeds.deed_lines.patron.assist.0",
+      "speaker": "sana-veyr",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.assist.0"
+      },
+      "text": {
+        "en": "Heard you got a patrol out of a tight spot. Usually it’s the other way round.",
+        "de": "Du hast wohl eine Streife rausgehauen. Sonst läuft das ja umgekehrt."
+      },
+      "hash": {
+        "en": "58a90438a23f986c0e94fc2e264962d621c0c0a53a6ef7ed1bfb12cf05146ed9",
+        "de": "ee7702f956c305aad6f2786af66874e64f2bcd75e344c549818c0c26a20e28d1"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast wohl eine Streife rausgehauen. Sonst läuft das ja umgekehrt.",
+        "en": "Heard you got a patrol out of a tight spot. Usually it’s the other way round."
+      }
+    },
+    {
+      "id": "sana-veyr.worlddeeds.deed_lines.patron.busted.0",
+      "speaker": "sana-veyr",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.busted.0"
+      },
+      "text": {
+        "en": "They caught you smuggling? I hope you got paid up front.",
+        "de": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt."
+      },
+      "hash": {
+        "en": "29ea8b9531d5f2e57967e526cc85f020f4c26d219a10019a7b26ab557bf3af43",
+        "de": "f81ca19fa3fad904fe93b089fec611f8a710b37223180c7000e3b2a35369b5c2"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt.",
+        "en": "They caught you smuggling? I hope you got paid up front."
+      }
+    },
+    {
+      "id": "sana-veyr.worlddeeds.deed_lines.patron.refused.0",
+      "speaker": "sana-veyr",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.refused.0"
+      },
+      "text": {
+        "en": "Two patrol pilots were in here arguing over why you wouldn’t stop.",
+        "de": "Hier haben sich zwei von der Streife gestritten, warum du nicht angehalten hast."
+      },
+      "hash": {
+        "en": "9ef28b166347796fb6362a439edaee0e8ba513f67751779ebe01f23abae15d65",
+        "de": "1187c8a9f45dfa211aec7c8d0f1a0edb8358f175e460a46d68d63114fc1dbc3b"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Hier haben sich zwei von der Streife gestritten, warum du nicht angehalten hast.",
+        "en": "Two patrol pilots were in here arguing over why you wouldn’t stop."
+      }
+    },
+    {
+      "id": "sana-veyr.worlddeeds.deed_lines.patron.rescue.0",
+      "speaker": "sana-veyr",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.rescue.0"
+      },
+      "text": {
+        "en": "That crew you pulled out of trouble? They’re still arguing over who called for help.",
+        "de": "Die Leute, denen du aus der Klemme geholfen hast? Die streiten immer noch, wer um Hilfe gerufen hat."
+      },
+      "hash": {
+        "en": "a8f9680beb3440b6d32be8f6ab2bf26af959141160187c1356a746e39ffebcf8",
+        "de": "9bdd8dc90fb0984daa375a3cae32ee8e13b4ebcfc7a6ee5bfc72ef658e93715c"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Die Leute, denen du aus der Klemme geholfen hast? Die streiten immer noch, wer um Hilfe gerufen hat.",
+        "en": "That crew you pulled out of trouble? They’re still arguing over who called for help."
+      }
+    },
+    {
+      "id": "sana-veyr.worlddeeds.deed_lines.patron.rival.0",
+      "speaker": "sana-veyr",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.rival.0"
+      },
+      "text": {
+        "en": "I hear you killed the pirate who kept coming after you. Think the others will let it go?",
+        "de": "Du hast den Piraten erledigt, der immer wieder hinter dir her war. Meinst du, die anderen lassen es dabei bewenden?"
+      },
+      "hash": {
+        "en": "c2ab1bd8d2b491fcea6d675f5177ba001f787c5255a0502f254e829f99624928",
+        "de": "0dc01166e9db3bd2e36fe3e79010a8eadf3acc5916b128c86043486813425e49"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast den Piraten erledigt, der immer wieder hinter dir her war. Meinst du, die anderen lassen es dabei bewenden?",
+        "en": "I hear you killed the pirate who kept coming after you. Think the others will let it go?"
+      }
+    },
+    {
+      "id": "sana-veyr.worlddeeds.deed_lines.patron.warrant.0",
+      "speaker": "sana-veyr",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.warrant.0"
+      },
+      "text": {
+        "en": "Three hunters were after that bounty. You beat them all to it.",
+        "de": "Drei Jäger waren hinter dem Kopfgeld her. Du bist ihnen allen zuvorgekommen."
+      },
+      "hash": {
+        "en": "f50cc8d9db510221b6a8986e651e8ab91060a27b5a76fab09589133f06271c2e",
+        "de": "6812070d369368ad192f9d902f2bea01f5e6438408321565655beda75653165b"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Drei Jäger waren hinter dem Kopfgeld her. Du bist ihnen allen zuvorgekommen.",
+        "en": "Three hunters were after that bounty. You beat them all to it."
       }
     },
     {
@@ -96590,6 +101098,150 @@
       "voice": "concord-b"
     },
     {
+      "id": "stock-patrol-concord.worlddeeds.deed_lines.patrol.assist.0",
+      "speaker": "stock-patrol-concord",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patrol.assist.0"
+      },
+      "text": {
+        "en": "You saved one of ours. Go on through.",
+        "de": "Du hast einen von uns gerettet. Flieg durch."
+      },
+      "hash": {
+        "en": "b91e9daf2a3557d080d61b8217d7cd05efdf7344f04a581580ebb2daad4cccf7",
+        "de": "f73759397e39614f5595617da322ae79faca3de3e02d6c45f906cdd7287f4181"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast einen von uns gerettet. Flieg durch.",
+        "en": "You saved one of ours. Go on through."
+      },
+      "voice": "concord-a"
+    },
+    {
+      "id": "stock-patrol-concord.worlddeeds.deed_lines.patrol.assist.1",
+      "speaker": "stock-patrol-concord",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patrol.assist.1"
+      },
+      "text": {
+        "en": "Thanks for covering our patrol. You’re clear.",
+        "de": "Danke für die Rückendeckung. Freier Durchflug."
+      },
+      "hash": {
+        "en": "3ef9374881060e4d827563f3a7bf8e6772a515ffd45240406c10c9eccc604f6e",
+        "de": "6e7aef5323ea329ede881f94926ad59bfbc37bb11d4885e38a66abb0fe0bbe2a"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Danke für die Rückendeckung. Freier Durchflug.",
+        "en": "Thanks for covering our patrol. You’re clear."
+      },
+      "voice": "concord-b"
+    },
+    {
+      "id": "stock-patrol-concord.worlddeeds.deed_lines.patrol.busted.0",
+      "speaker": "stock-patrol-concord",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patrol.busted.0"
+      },
+      "text": {
+        "en": "Caught smuggling once already, eh? Slow down for inspection.",
+        "de": "Schon mal beim Schmuggel erwischt worden, was? Tempo runter zur Kontrolle."
+      },
+      "hash": {
+        "en": "8debd284cc208f8682fa9b8b1c42b51e4a66b1969f3ca587a32513cfe319d2c4",
+        "de": "f39e6dcb6dae38cb786b349580c2b393f4043de2bac4f2bad34620193042a43f"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Schon mal beim Schmuggel erwischt worden, was? Tempo runter zur Kontrolle.",
+        "en": "Caught smuggling once already, eh? Slow down for inspection."
+      },
+      "voice": "concord-a"
+    },
+    {
+      "id": "stock-patrol-concord.worlddeeds.deed_lines.patrol.busted.1",
+      "speaker": "stock-patrol-concord",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patrol.busted.1"
+      },
+      "text": {
+        "en": "Let’s see what you’re hauling this time. Slow down for inspection.",
+        "de": "Mal sehen, was du diesmal geladen hast. Tempo runter zur Kontrolle."
+      },
+      "hash": {
+        "en": "6548d722a3e1f00139dcfaa590bd90d0726cad88011fed5dae1a075f0275fa93",
+        "de": "380984cdf2c972d4413502934686957b2add045ba64265747ce26d33562253e0"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Mal sehen, was du diesmal geladen hast. Tempo runter zur Kontrolle.",
+        "en": "Let’s see what you’re hauling this time. Slow down for inspection."
+      },
+      "voice": "concord-b"
+    },
+    {
+      "id": "stock-patrol-concord.worlddeeds.deed_lines.patrol.refused.0",
+      "speaker": "stock-patrol-concord",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patrol.refused.0"
+      },
+      "text": {
+        "en": "No running this time. Slow down for inspection.",
+        "de": "Diesmal bleibst du hier. Tempo runter zur Kontrolle."
+      },
+      "hash": {
+        "en": "86a72378ad3c850af9a294a951d5127b72c0dc33e6515d34f3d3e72b0ca89535",
+        "de": "1ab984fd8af3775b78e441fe8ddbc4a42e55ffbce28482ebe5c1c51666b76843"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Diesmal bleibst du hier. Tempo runter zur Kontrolle.",
+        "en": "No running this time. Slow down for inspection."
+      },
+      "voice": "concord-a"
+    },
+    {
+      "id": "stock-patrol-concord.worlddeeds.deed_lines.patrol.refused.1",
+      "speaker": "stock-patrol-concord",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patrol.refused.1"
+      },
+      "text": {
+        "en": "You ran last time. Slow down and hold for inspection.",
+        "de": "Letztes Mal bist du abgehauen. Abbremsen und zur Kontrolle anhalten."
+      },
+      "hash": {
+        "en": "7266d40c4aab20bc7a5b7e12ba29d824438e4180c29e491745b1ed86e5139a69",
+        "de": "8c816d2de5033862267ae863ecf7e5870136a800f726d135bad595970ab0276f"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Letztes Mal bist du abgehauen. Abbremsen und zur Kontrolle anhalten.",
+        "en": "You ran last time. Slow down and hold for inspection."
+      },
+      "voice": "concord-b"
+    },
+    {
       "id": "stock-range.arenabattle.decide.logobjective.0",
       "speaker": "stock-range",
       "context": "radio",
@@ -96964,6 +101616,198 @@
       "spoken": {
         "de": "Werftverkehr hat Vorrang im Testkorridor. Fregatten führen heute Bremsmanöver durch — haltet Abstand.",
         "en": "Yard traffic has priority in the test corridor. Frigates are braking today — give them room."
+      },
+      "voice": "announcer-a"
+    },
+    {
+      "id": "stock-traffic-control.worlddeeds.deed_lines.traffic.assist.0",
+      "speaker": "stock-traffic-control",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.traffic.assist.0"
+      },
+      "text": {
+        "en": "Good to hear you, pilot. Patrol says you saved their skins.",
+        "de": "Schön, dich zu hören. Die Streife sagt, du hast ihnen die Haut gerettet."
+      },
+      "hash": {
+        "en": "7756bda5b1524073a544dbb86745234bab3a3d644237e5d1d5dd36fa99777288",
+        "de": "e417597f75aa9d565fec0a02c8c7a1f0af8f8c0f1c791827e8ec4063ad0fe2f5"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Schön, dich zu hören. Die Streife sagt, du hast ihnen die Haut gerettet.",
+        "en": "Good to hear you, pilot. Patrol says you saved their skins."
+      },
+      "voice": "announcer-b"
+    },
+    {
+      "id": "stock-traffic-control.worlddeeds.deed_lines.traffic.busted.0",
+      "speaker": "stock-traffic-control",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.traffic.busted.0"
+      },
+      "text": {
+        "en": "We heard about the seizure, pilot. Hope you’re flying clean today.",
+        "de": "Wir haben von der Beschlagnahme gehört. Hoffentlich hast du heute saubere Fracht an Bord."
+      },
+      "hash": {
+        "en": "52f0323f4030d9fef41b83374f17937f99026b451f652d5fbe579091f1184524",
+        "de": "4f95431edb0f34610dcc8a5434aa92321ab0e8f184cceb87cdf908bc5820f9c2"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Wir haben von der Beschlagnahme gehört. Hoffentlich hast du heute saubere Fracht an Bord.",
+        "en": "We heard about the seizure, pilot. Hope you’re flying clean today."
+      },
+      "voice": "announcer-a"
+    },
+    {
+      "id": "stock-traffic-control.worlddeeds.deed_lines.traffic.refused.0",
+      "speaker": "stock-traffic-control",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.traffic.refused.0"
+      },
+      "text": {
+        "en": "Welcome back. If patrol calls again, answer this time.",
+        "de": "Willkommen zurück. Wenn die Streife wieder ruft, antworte diesmal."
+      },
+      "hash": {
+        "en": "ffe3be4eec54d71cc47755af11451f9f6acd8ce06050cf0f5f0ee089c104241b",
+        "de": "436e5d70fecbf7aa7e78bdf436ceb44856901df23f915262cf3547288c1135e6"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Willkommen zurück. Wenn die Streife wieder ruft, antworte diesmal.",
+        "en": "Welcome back. If patrol calls again, answer this time."
+      },
+      "voice": "announcer-b"
+    },
+    {
+      "id": "stock-traffic-control.worlddeeds.deed_lines.traffic.rescue.0",
+      "speaker": "stock-traffic-control",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.traffic.rescue.0"
+      },
+      "text": {
+        "en": "Welcome back. We heard that mayday too. Glad you were there.",
+        "de": "Willkommen zurück. Wir haben den Notruf auch gehört. Gut, dass du da warst."
+      },
+      "hash": {
+        "en": "4b462d4cd6c16a378e22163fabcbfc6af8376eefc570ffeebabd99b87936eeee",
+        "de": "2f4eb2753142a582fc0bfab78ac5bb2efacddbfc8c632c13be6e7c9172261dc2"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Willkommen zurück. Wir haben den Notruf auch gehört. Gut, dass du da warst.",
+        "en": "Welcome back. We heard that mayday too. Glad you were there."
+      },
+      "voice": "announcer-a"
+    },
+    {
+      "id": "stock-traffic-control.worlddeeds.deed_lines.traffic.rival.0",
+      "speaker": "stock-traffic-control",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.traffic.rival.0"
+      },
+      "text": {
+        "en": "Welcome back. Heard you finally shook that pirate for good.",
+        "de": "Willkommen zurück. Du bist den Piraten wohl endgültig los."
+      },
+      "hash": {
+        "en": "5cf46a65913844f2653785f69446adb66849a3a286494b9bf2b50dbb2027c5fe",
+        "de": "208b3d4df9ee152175f9a2510f5273b84fe453af529aaca8538cea9564e0c254"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Willkommen zurück. Du bist den Piraten wohl endgültig los.",
+        "en": "Welcome back. Heard you finally shook that pirate for good."
+      },
+      "voice": "announcer-b"
+    },
+    {
+      "id": "stock-traffic-control.worlddeeds.deed_lines.traffic.warrant.0",
+      "speaker": "stock-traffic-control",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.traffic.warrant.0"
+      },
+      "text": {
+        "en": "Good hunting, pilot. Heard you collected quite a bounty.",
+        "de": "Gute Jagd, Pilot. Das war wohl ein ordentliches Kopfgeld."
+      },
+      "hash": {
+        "en": "ef5743b78a273bb95fd930f7d0660243a36c3e691565034ca6eb7848c2a68913",
+        "de": "c6be419891b9cf3ba4e650d687d9ab98b75b7cf7d8d796d514a58dc59c504add"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Gute Jagd, Pilot. Das war wohl ein ordentliches Kopfgeld.",
+        "en": "Good hunting, pilot. Heard you collected quite a bounty."
+      },
+      "voice": "announcer-a"
+    },
+    {
+      "id": "stock-traffic-control.worlddeeds.deed_lines.traffic.warrant.1",
+      "speaker": "stock-traffic-control",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.traffic.warrant.1"
+      },
+      "text": {
+        "en": "Welcome back, hunter. The freighter crews send their thanks.",
+        "de": "Willkommen zurück. Die Frachterbesatzungen lassen dir danken."
+      },
+      "hash": {
+        "en": "ed57f4fcb61e4abb671056f1fb1c831ac6ddf6e0428729af84634e05888d754a",
+        "de": "aaa546720d3e5c1d9bee446513e6801cb4d1a62ab1ecb379b1e326f6c07ee19a"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Willkommen zurück. Die Frachterbesatzungen lassen dir danken.",
+        "en": "Welcome back, hunter. The freighter crews send their thanks."
+      },
+      "voice": "announcer-b"
+    },
+    {
+      "id": "stock-traffic-control.worlddeeds.deed_lines.traffic.warrant.2",
+      "speaker": "stock-traffic-control",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.traffic.warrant.2"
+      },
+      "text": {
+        "en": "You beat our patrol to that bounty. Nice flying.",
+        "de": "Beim Kopfgeld bist du unserer Streife zuvorgekommen. Gut geflogen."
+      },
+      "hash": {
+        "en": "5532238dd21c033296c452489ff38580d66d47b182eafa0bea6660d2df27a7bb",
+        "de": "9c4f16e75007bc295c7a6f89ddf0744d14969a13aa3e828e7336cdcd0be24a13"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Beim Kopfgeld bist du unserer Streife zuvorgekommen. Gut geflogen.",
+        "en": "You beat our patrol to that bounty. Nice flying."
       },
       "voice": "announcer-a"
     },
@@ -98530,6 +103374,144 @@
       "spoken": {
         "de": "Was brauchst du?",
         "en": "What do you need?"
+      }
+    },
+    {
+      "id": "vitti-dall.worlddeeds.deed_lines.patron.assist.0",
+      "speaker": "vitti-dall",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.assist.0"
+      },
+      "text": {
+        "en": "Heard you got a patrol out of a tight spot. Usually it’s the other way round.",
+        "de": "Du hast wohl eine Streife rausgehauen. Sonst läuft das ja umgekehrt."
+      },
+      "hash": {
+        "en": "58a90438a23f986c0e94fc2e264962d621c0c0a53a6ef7ed1bfb12cf05146ed9",
+        "de": "ee7702f956c305aad6f2786af66874e64f2bcd75e344c549818c0c26a20e28d1"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast wohl eine Streife rausgehauen. Sonst läuft das ja umgekehrt.",
+        "en": "Heard you got a patrol out of a tight spot. Usually it’s the other way round."
+      }
+    },
+    {
+      "id": "vitti-dall.worlddeeds.deed_lines.patron.busted.0",
+      "speaker": "vitti-dall",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.busted.0"
+      },
+      "text": {
+        "en": "They caught you smuggling? I hope you got paid up front.",
+        "de": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt."
+      },
+      "hash": {
+        "en": "29ea8b9531d5f2e57967e526cc85f020f4c26d219a10019a7b26ab557bf3af43",
+        "de": "f81ca19fa3fad904fe93b089fec611f8a710b37223180c7000e3b2a35369b5c2"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt.",
+        "en": "They caught you smuggling? I hope you got paid up front."
+      }
+    },
+    {
+      "id": "vitti-dall.worlddeeds.deed_lines.patron.refused.0",
+      "speaker": "vitti-dall",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.refused.0"
+      },
+      "text": {
+        "en": "Two patrol pilots were in here arguing over why you wouldn’t stop.",
+        "de": "Hier haben sich zwei von der Streife gestritten, warum du nicht angehalten hast."
+      },
+      "hash": {
+        "en": "9ef28b166347796fb6362a439edaee0e8ba513f67751779ebe01f23abae15d65",
+        "de": "1187c8a9f45dfa211aec7c8d0f1a0edb8358f175e460a46d68d63114fc1dbc3b"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Hier haben sich zwei von der Streife gestritten, warum du nicht angehalten hast.",
+        "en": "Two patrol pilots were in here arguing over why you wouldn’t stop."
+      }
+    },
+    {
+      "id": "vitti-dall.worlddeeds.deed_lines.patron.rescue.0",
+      "speaker": "vitti-dall",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.rescue.0"
+      },
+      "text": {
+        "en": "That crew you pulled out of trouble? They’re still arguing over who called for help.",
+        "de": "Die Leute, denen du aus der Klemme geholfen hast? Die streiten immer noch, wer um Hilfe gerufen hat."
+      },
+      "hash": {
+        "en": "a8f9680beb3440b6d32be8f6ab2bf26af959141160187c1356a746e39ffebcf8",
+        "de": "9bdd8dc90fb0984daa375a3cae32ee8e13b4ebcfc7a6ee5bfc72ef658e93715c"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Die Leute, denen du aus der Klemme geholfen hast? Die streiten immer noch, wer um Hilfe gerufen hat.",
+        "en": "That crew you pulled out of trouble? They’re still arguing over who called for help."
+      }
+    },
+    {
+      "id": "vitti-dall.worlddeeds.deed_lines.patron.rival.0",
+      "speaker": "vitti-dall",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.rival.0"
+      },
+      "text": {
+        "en": "I hear you killed the pirate who kept coming after you. Think the others will let it go?",
+        "de": "Du hast den Piraten erledigt, der immer wieder hinter dir her war. Meinst du, die anderen lassen es dabei bewenden?"
+      },
+      "hash": {
+        "en": "c2ab1bd8d2b491fcea6d675f5177ba001f787c5255a0502f254e829f99624928",
+        "de": "0dc01166e9db3bd2e36fe3e79010a8eadf3acc5916b128c86043486813425e49"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast den Piraten erledigt, der immer wieder hinter dir her war. Meinst du, die anderen lassen es dabei bewenden?",
+        "en": "I hear you killed the pirate who kept coming after you. Think the others will let it go?"
+      }
+    },
+    {
+      "id": "vitti-dall.worlddeeds.deed_lines.patron.warrant.0",
+      "speaker": "vitti-dall",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/worldDeeds.js",
+        "key": "DEED_LINES.patron.warrant.0"
+      },
+      "text": {
+        "en": "Three hunters were after that bounty. You beat them all to it.",
+        "de": "Drei Jäger waren hinter dem Kopfgeld her. Du bist ihnen allen zuvorgekommen."
+      },
+      "hash": {
+        "en": "f50cc8d9db510221b6a8986e651e8ab91060a27b5a76fab09589133f06271c2e",
+        "de": "6812070d369368ad192f9d902f2bea01f5e6438408321565655beda75653165b"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Drei Jäger waren hinter dem Kopfgeld her. Du bist ihnen allen zuvorgekommen.",
+        "en": "Three hunters were after that bounty. You beat them all to it."
       }
     },
     {
