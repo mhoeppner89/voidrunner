@@ -3,18 +3,18 @@ import { SHIPS } from '../../src/game/data.js';
 import { createOutfittingState } from '../../src/game/outfitting.js';
 import { HULL_TRADE_IN_RATE, commitShipTrade, quoteShipTrade } from '../../src/game/shipTrade.js';
 
-const makePlayer = (shipId = 'wayfarer') => ({
+const makePlayer = (shipId = 'wayfarer', dockedAt = 'helix') => ({
     shipId,
     ownedShips: [shipId],
     credits: SHIPS.atlas.price,
-    dockedAt: 'helix',
+    dockedAt,
     cargo: {},
     sealedCargo: [],
     equipment: [],
     outfitting: createOutfittingState([shipId]),
 });
 
-const buyer = makePlayer('vanguard');
+const buyer = makePlayer('vanguard', 'rivet-yard');
 buyer.outfitting.locker.pdc = 1;
 buyer.outfitting.loadouts.vanguard.guns[0] = 'ripper';
 buyer.outfitting.factory.vanguard.guns[0] = false;
@@ -39,7 +39,7 @@ assert.equal(downgradeQuote.ok, true);
 assert.ok(downgradeQuote.amountDue < 0, 'cheaper hull produces a yard credit');
 assert.equal(downgradeQuote.creditsAfter, downgrade.credits - downgradeQuote.amountDue);
 
-const poor = makePlayer('wayfarer');
+const poor = makePlayer('wayfarer', 'rivet-yard');
 poor.credits = 1;
 assert.equal(quoteShipTrade(poor, 'atlas', { cargoMass: 0 }).code, 'insufficient-credits');
 assert.deepEqual(poor.ownedShips, ['wayfarer'], 'failed quote is pure');
@@ -75,13 +75,13 @@ assert.equal(commitShipTrade(stale, staleQuote, { cargoMass: 0 }).code, 'stale-q
 const unavailable = makePlayer('wayfarer');
 assert.equal(quoteShipTrade(unavailable, 'vanguard').code, 'not-for-sale', 'direct calls obey local shipyard stock');
 
-const mutableTarget = makePlayer('wayfarer');
+const mutableTarget = makePlayer('wayfarer', 'rivet-yard');
 const mutableTargetQuote = quoteShipTrade(mutableTarget, 'atlas');
 mutableTargetQuote.targetShipId = 'talon';
 assert.equal(commitShipTrade(mutableTarget, mutableTargetQuote).code, 'stale-quote', 'changing the quoted target hull invalidates the quote');
 assert.equal(mutableTarget.shipId, 'wayfarer');
 
-const staleLoadoutPlayer = makePlayer('wayfarer');
+const staleLoadoutPlayer = makePlayer('wayfarer', 'rivet-yard');
 staleLoadoutPlayer.outfitting = createOutfittingState(['wayfarer', 'talon']);
 staleLoadoutPlayer.outfitting.loadouts.talon.guns[0] = 'ripper';
 staleLoadoutPlayer.outfitting.factory.talon.guns[0] = false;

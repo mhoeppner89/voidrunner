@@ -81,12 +81,12 @@ test('launcher ammunition follows its item through refits and save reloads',()=>
 test('trade-in preserves paid instances and retained ship switches preserve the same fit',async()=>{
  const {quoteShipTrade,commitShipTrade}=await import('../../src/game/shipTrade.js');
  const s=make(),p=s.player;
- p.credits=SHIPS.talon.price+SHIPS.atlas.price+BASE_OUTFIT_ITEMS['gauss-cannon'].price;
+ p.credits=SHIPS.talon.price+SHIPS.mule.price+BASE_OUTFIT_ITEMS['gauss-cannon'].price;
  const b=equipmentAction(p,'buy',{baseId:'gauss-cannon'});assert.ok(equipmentAction(p,'install',{id:b.id,mountId:'wayfarer-gun-0'}).ok);
  const factory=Object.values(p.inventory.items).filter(i=>i.factory&&i.location.kind==='installed').map(i=>i.id);
  const q=quoteShipTrade(p,'talon');assert.ok(q.ok,q.code);assert.ok(commitShipTrade(p,q).ok);
  assert.equal(p.inventory.items[b.id].location.stationId,'helix');for(const id of factory)assert.equal(p.inventory.items[id],undefined);
- const before=ids(p);const kept=quoteShipTrade(p,'atlas',{keepCurrent:true});assert.ok(commitShipTrade(p,kept).ok);const ownIds=ids(p);
+ const before=ids(p);const kept=quoteShipTrade(p,'mule',{keepCurrent:true});assert.ok(commitShipTrade(p,kept).ok);const ownIds=ids(p);
  assert.ok(commitShipTrade(p,quoteShipTrade(p,'talon')).ok);assert.deepEqual(ids(p),ownIds);assert.ok(before.every(id=>ownIds.includes(id)));
 });
 test('save boundary rejects invalid and duplicated loot without rerolling intact gear',()=>{

@@ -26,10 +26,10 @@ test('keep, reload and switch preserve hull, ammunition and equipment without fr
  save=hydrateSave(JSON.parse(JSON.stringify(save)));assert.equal(save.player.credits,credits);assert.ok(save.player.storedShips.talon);
 });
 test('switching is local, cargo-safe, and stale quotes do not mutate resources',()=>{
- const p=career().player;p.credits=SHIPS.atlas.price;assert.ok(commitShipTrade(p,quoteShipTrade(p,'atlas',{keepCurrent:true})).ok);p.dockedAt='rook';assert.equal(quoteShipTrade(p,'wayfarer').code,'stored-elsewhere');p.dockedAt='helix';p.cargo={ore:40};assert.equal(quoteShipTrade(p,'wayfarer').code,'cargo-over-capacity');p.cargo={};const q=quoteShipTrade(p,'wayfarer');p.hull--;assert.equal(commitShipTrade(p,q).code,'stale-quote');assert.equal(p.shipId,'atlas');
+ const p=career().player;p.credits=SHIPS.mule.price;assert.ok(commitShipTrade(p,quoteShipTrade(p,'mule',{keepCurrent:true})).ok);p.dockedAt='rook';assert.equal(quoteShipTrade(p,'wayfarer').code,'stored-elsewhere');p.dockedAt='helix';p.cargo={ore:40};assert.equal(quoteShipTrade(p,'wayfarer').code,'cargo-over-capacity');p.cargo={};const q=quoteShipTrade(p,'wayfarer');p.hull--;assert.equal(commitShipTrade(p,q).code,'stale-quote');assert.equal(p.shipId,'mule');
 });
 test('trading active hull leaves another stored hull and its equipment intact',()=>{
- const p=career().player;p.credits=SHIPS.atlas.price+SHIPS.talon.price/2;assert.ok(commitShipTrade(p,quoteShipTrade(p,'talon',{keepCurrent:true})).ok);const saved=structuredClone(p.outfitting.loadouts.wayfarer);assert.ok(commitShipTrade(p,quoteShipTrade(p,'atlas')).ok);assert.deepEqual(p.ownedShips,['wayfarer','atlas']);assert.deepEqual(p.outfitting.loadouts.wayfarer,saved);assert.ok(p.storedShips.wayfarer);assert.equal(p.outfitting.loadouts.talon,undefined);
+ const p=career().player;p.credits=SHIPS.mule.price+SHIPS.talon.price/2;assert.ok(commitShipTrade(p,quoteShipTrade(p,'talon',{keepCurrent:true})).ok);const saved=structuredClone(p.outfitting.loadouts.wayfarer);assert.ok(commitShipTrade(p,quoteShipTrade(p,'mule')).ok);assert.deepEqual(p.ownedShips,['wayfarer','mule']);assert.deepEqual(p.outfitting.loadouts.wayfarer,saved);assert.ok(p.storedShips.wayfarer);assert.equal(p.outfitting.loadouts.talon,undefined);
 });
 
 test('buying Balor warms its flight model before an offline career resume',()=>{

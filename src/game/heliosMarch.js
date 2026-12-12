@@ -189,7 +189,7 @@ for (const port of MARCH_PORTS) {
         accent, secondary, description:port.placement.description, economy,
         marketBias:Object.fromEntries(Object.entries(economy).map(([commodity, multiplier]) => [commodity,Math.round((1 - multiplier) * 70)])),
         services:{repair:true, ordnance:true, market:true, missions:true, outfitting:yard || garrison, shipyard:yard, bar:!!contact},
-        shipsForSale:yard ? ['prospector','mule','atlas'] : [], people:contact ? [{...contact, dockRegular:true}] : [],
+        shipsForSale:yard ? ['prospector','mule'] : [], people:contact ? [{...contact, dockRegular:true}] : [],
         ...(surface ? {surfaceHostId:host.id, dockArt:port.visual.sourceLocationId}
             : {stationTemplate:family, stationLayout:variant, dockArt:dockInteriors[family]}),
     };
