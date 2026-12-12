@@ -849,9 +849,9 @@ const FIELD_ENTRY_MARGIN = 250;
 // then resolves the final position into an approach-facing, collision-safe
 // capital-wreck pocket; see GameSession.setFieldEntryPosition.
 const FIELD_ARRIVAL_MARGIN = -60;
-// A system jump is a close-range interaction with the physical gate. Local
-// hyperdrive can carry the player to this boundary, but the actual inter-system
-// jump will not arm until the ship is within one kilometre of the centre.
+// A system jump is a close-range interaction with the physical gate. The gate
+// arms within 1,000 units. The drive lines up a shorter final run without
+// crossing the aperture. Ungated passages keep their original approach.
 export const JUMP_POINT_ACTIVATION_RADIUS = 1000;
 export const hyperdriveArrivalRadius = (location) => {
     if(location.kind==='waypoint')return 500;
@@ -859,15 +859,14 @@ export const hyperdriveArrivalRadius = (location) => {
     if (location.kind === 'field' || location.kind === 'graveyard' || location.kind === 'rings')
         return location.radius + FIELD_ARRIVAL_MARGIN;
     if (location.kind === 'jump-point')
-        return JUMP_POINT_ACTIVATION_RADIUS;
+        return location.discoveryRouteId ? JUMP_POINT_ACTIVATION_RADIUS : 500;
     // Station arrivals should begin outside the landing beacon ring. That
     // leaves a visible, flyable approach after the local hyperdrive drops out.
     if (location.kind === 'station') return Math.max(location.radius * 1.05, location.radius + 450);
-    // Planets are huge now: exit hyperdrive well clear of the surface so the
-    // approach reads as a long glide in (and the low-res surface texture stays
-    // out of close-up range). 7km above the surface.
+    // Measure the final glide from landing clearance, which varies by planet.
+    // Uninhabited planets have no landing zone.
     if (location.kind === 'planet')
-        return location.radius + 7000;
+        return location.dockRadius ? location.dockRadius + 900 : location.radius + 7000;
     return location.radius + 2000;
 };
 export const spawnClearance = (location) => {

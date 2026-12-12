@@ -1,0 +1,202 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { Vector3, Quaternion } from 'three';
+import { GameSession } from '../../src/game/game.js';
+import { GameUI } from '../../src/game/ui.js';
+import { LOCATIONS, hyperdriveArrivalRadius } from '../../src/game/data.js';
+import { createNewSave } from '../../src/game/save.js';
+import { knownMarketQuotes, quoteCommodityTrade } from '../../src/game/economy.js';
+import { getTutorialQuest } from '../../src/game/tutorialCampaign.js';
+import { setLanguage } from '../../src/game/i18n.js';
+
+// Exercise launch and the real flight loop without graphics, audio or storage.
+const noop = () => {};
+globalThis.window = { addEventListener: noop, removeEventListener: noop };
+globalThis.requestAnimationFrame = noop;
+const stub = values => new Proxy(values, { get: (obj, key) => key in obj ? obj[key] : noop });
+function docked(tutorial = false) {
+    const save = createNewSave(1, { tutorial });
+    const ui = stub({ adventure: null, isTitleVisible: false, isModalOpen: false, commsMessage: null,
+        root: { querySelectorAll: () => [], querySelector: noop }, planetTransitOverlay: null });
+    const session = new GameSession(save, ui, noop, null, undefined, stub({ outputLatency: () => 0 }));
+    session.renderer = stub({ renderer: null, preloadGlbShips: null, derelictCollisionObstacles: new Map(),
+        stationColliders: new Map(), stationModels: new Map() });
+    session.flightPrepared = true;
+    session.persistSave = session.updateAssetWarmup = noop;
+    session.combatEncounterScale = () => 0;
+    return session;
+}
+function offer(id, destination, reward, quantity = 3) {
+    return { id, origin: 'helix', kind: 'delivery', commodity: 'food', quantity, destination,
+        reward, deposit: 100, status: 'offered', deadline: 500, guildRep: 1 };
+}
+function take(s, destination) {
+    const job = offer('run-' + destination, destination, 500);
+    s.save.world.offers.helix.push(job);
+    assert.ok(s.acceptMission(job.id).ok);
+}
+
+test('launch locks a delivery once, and a cleared lock still prevents landing', async () => {
+    const s = docked(), p = s.save.player;
+    take(s, 'rook');
+    s.setMissionNavigation({ kind: 'bounty', targetZone: 'vesper' });
+    await s.launch();
+    assert.equal(p.navTargetId, 'rook');
+    assert.equal(p.currentTargetId, 'rook');
+    s.clearTarget();
+    p.position = [...LOCATIONS.rook.position];
+    p.velocity.fill(0);
+    s.dockCandidate = () => 'rook';
+    s.stationLandingClearanceId = 'rook';
+    s.stationLandingClearanceGranted = true;
+    s.autoDockCheck();
+    assert.equal(p.dockedAt, undefined);
+    assert.equal(p.currentTargetId, undefined);
+});
+
+test('manual course before or after accepting freight takes precedence, a default vector stays unlocked', async () => {
+    for (const order of ['before', 'after', 'none']) {
+        const s = docked(), p = s.save.player;
+        if (order === 'before') s.selectTarget('location', 'azure', 'map');
+        if (order !== 'none') take(s, 'rook');
+        if (order === 'after') s.setDestination('azure');
+        await s.launch();
+        assert.ok(LOCATIONS[p.navTargetId]);
+        assert.equal(p.currentTargetId, order === 'none' ? undefined : 'azure');
+        if (order !== 'none') assert.equal(p.navTargetId, 'azure');
+    }
+});
+
+test('a remote course follows the next gate until the final port is locked', async () => {
+    const s = docked(), p = s.save.player;
+    const id = 'dovetail-cooperative-plant';
+    take(s, id);
+    await s.launch();
+    for (let hop = 0; hop < 3; hop++) {
+        const gate = LOCATIONS[p.navTargetId];
+        assert.equal(gate.kind, 'jump-point');
+        assert.equal(p.currentTargetId, gate.id);
+        assert.equal(s.save.world.plannedDestinationId, id);
+        assert.ok(s.finishGalaxyJump({
+            routeId: gate.routeId, fromSystemId: p.systemId, toSystemId: gate.destinationSystemId,
+            fromLocationId: gate.id, toLocationId: gate.destinationLocationId,
+        }, false, false, false));
+    }
+    assert.equal(p.navTargetId, id);
+    assert.equal(p.currentTargetId, id);
+    assert.equal(s.save.world.plannedDestinationId, null);
+});
+
+test('guided launch leaves Rin in charge of the lesson, not a freight offer or a hostile', async () => {
+    const s = docked(true), p = s.save.player;
+    getTutorialQuest(s.save).stepId = 'launch-helix';
+    p.cargo.food = 16;
+    s.save.activeMissions.push({ ...offer('ignored', 'rook', 500), status: 'active' });
+    assert.ok(await s.launch());
+    assert.equal(getTutorialQuest(s.save).stepId, 'plot-vesper');
+    assert.equal(p.navTargetId, 'vesper');
+    assert.equal(p.currentTargetId, 'vesper');
+});
+
+const step = 1 / 60;
+function flyToDrop(s) {
+    const p = s.save.player, target = LOCATIONS[p.navTargetId];
+    const direction = new Vector3(...target.position).sub(new Vector3(...p.position)).normalize();
+    new Quaternion().setFromUnitVectors(new Vector3(0, 0, -1), direction).toArray(p.rotation);
+    s.toggleHyperdrive();
+    assert.ok(s.autopilot, s.hyperdriveStatus);
+    for (let i = 0; i < 1800 && s.autopilot; i++) s.updateSimulation(step, {});
+    assert.equal(s.autopilot, false);
+    return target;
+}
+function approach(s, target, waiting) {
+    const p = s.save.player, center = new Vector3(...target.position), pos = new Vector3();
+    let ticks = 0;
+    while (waiting() && ticks < 1800) {
+        const gap = pos.fromArray(p.position).distanceTo(center) - (target.dockRadius ?? 0);
+        const brake = gap < 115;
+        s.updateSimulation(step, { throttleSet: brake ? .2 : 1, afterburner: !brake && Math.hypot(...p.velocity) > 44 });
+        ticks++;
+    }
+    return ticks * step;
+}
+
+test('a loaded Hestia must fly through the armed gate before the destination locks', async () => {
+    const s = docked(), p = s.save.player;
+    take(s, 'march-breakwater-bastion');
+    await s.launch();
+    assert.equal(p.navTargetId, p.currentTargetId);
+    const start = new Vector3(...p.position);
+    const gate = flyToDrop(s);
+    assert.equal(gate.kind, 'jump-point');
+    const center = new Vector3(...gate.position);
+    const entry = new Vector3(...p.position).sub(center);
+    assert.ok(entry.dot(start.sub(center)) > 0, 'drop on the incoming face of the gate');
+    assert.ok(Math.abs(entry.length() - 500) < 0.01);
+    assert.equal(s.armedJumpPointId, gate.id);
+    assert.ok(!s.galaxyJump);
+    const atRange = d => new Vector3(...gate.position).addScaledVector(new Vector3(...gate.position).normalize(), d);
+    assert.equal(s.readyJumpPoint(atRange(999))?.id, gate.id);
+    assert.equal(s.readyJumpPoint(atRange(1002)), undefined);
+    const seconds = approach(s, gate, () => !s.galaxyJump);
+    assert.ok(seconds > 7 && seconds < 10, seconds);
+    for (let i = 0; i < 60 && s.galaxyJump; i++) s.updateSimulation(step, {});
+    assert.equal(p.navTargetId, 'march-breakwater-bastion');
+    assert.equal(p.currentTargetId, p.navTargetId);
+});
+
+for (const id of ['vesper', 'azure']) test(id + ' has a roughly 15 second glide including braking', async () => {
+    const s = docked(), p = s.save.player;
+    s.setDestination(id);
+    await s.launch();
+    const planet = flyToDrop(s);
+    assert.equal(planet.id, id);
+    assert.ok(hyperdriveArrivalRadius(planet) > planet.dockRadius);
+    const seconds = approach(s, planet, () => !p.dockedAt);
+    assert.equal(p.dockedAt, id);
+    assert.ok(seconds > 14 && seconds < 17, seconds);
+});
+
+function board(save) {
+    setLanguage('en');
+    return Object.assign(Object.create(GameUI.prototype), { save, dockLocation: 'helix', missionBoardTab: 'available' });
+}
+test('available jobs put affordable local runs together and retain taken rows without changing the saved board', () => {
+    const s = docked(), ui = board(s.save);
+    const race = s.save.world.offers.helix.find(m => m.kind === 'race');
+    const jobs = s.save.world.offers.helix = [race, offer('heavy', 'azure', 12000, 31),
+        offer('remote', 'march-breakwater-bastion', 9000), offer('small', 'rook', 400),
+        offer('other', 'vesper', 500), offer('best', 'rook', 600)];
+    const original = jobs.map(m => m.id);
+    const html = ui.renderMissions();
+    assert.deepEqual([...html.matchAll(/data-mission-select="([^"]+)"/g)].map(m => m[1]),
+        ['best', 'small', 'other', 'remote', 'heavy', race.id]);
+    assert.deepEqual(jobs.map(m => m.id), original);
+    assert.match(html, /2 jobs/);
+    assert.match(html, /3 \/ 30 free/);
+    assert.ok(s.acceptMission('best').ok);
+    const updated = ui.renderMissions();
+    assert.match(updated, /TAKEN/);
+    assert.match(updated, /3 \/ 27 free/);
+    assert.doesNotMatch(updated, /data-mission-id="best"/);
+    assert.equal(ui.missionBoardCounts().offers.length, 5);
+    assert.equal(ui.missionBoardCounts().active.length, 1);
+});
+
+test('the first trade tip fits the starter and stays local, and a closed gate excludes all remote tips', () => {
+    const save = createNewSave(1, { tutorial: true }), ui = board(save);
+    const quest = getTutorialQuest(save);
+    quest.stepId = 'earn-standing';
+    for (const open of [false, true]) {
+        quest.flags.gateOpen = open;
+        const routes = ui.barTradeRoutes(), first = routes[0];
+        assert.equal(LOCATIONS[first.destinationId].systemId, save.player.systemId);
+        assert.ok(first.profitPerUnit > 0);
+        assert.ok(quoteCommodityTrade(save, 'helix', first.commodityId, 'buy', 1).ok);
+        if (!open) assert.ok(routes.every(r => LOCATIONS[r.destinationId].systemId === save.player.systemId));
+        ui.rememberTradeTip(first);
+        const quote = knownMarketQuotes(save, first.commodityId, 'helix').find(q => q.locationId === first.destinationId);
+        assert.equal(quote.price, first.sellPrice);
+        assert.equal(quote.seenAt, save.world.time);
+    }
+});

@@ -731,6 +731,11 @@
 #dock-screen .dock-content:has(> .mission-terminal), #dock-screen .dock-content:has(> .guild-board) { padding: 0; overflow: hidden; }
 #dock-screen .sx-missions { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(380px, 460px) minmax(0, 1fr); gap: var(--sx-gap); padding: var(--sx-gap) max(var(--sx-pad), var(--safe-right)) var(--sx-pad) max(var(--sx-pad), var(--safe-left)); }
 #dock-screen .mission-board-tabs { flex: 1; }
+#dock-screen .mission-run { min-height: 0; padding: 7px 10px; gap: 6px; flex-wrap: wrap; justify-content: space-between; background: var(--sx-sunk); font: 600 13px/1.15 var(--ui-text-font); color: var(--sx-text-2); }
+#dock-screen .mission-run b { color: var(--sx-cyan); }
+#dock-screen .mission-row.is-taken .mission-row-value small { color: var(--sx-up); font-weight: 700; }
+#dock-screen .mission-row-value .mission-hold { color: var(--sx-text); }
+#dock-screen .mission-row-value .mission-hold.is-short { color: var(--sx-down); }
 #dock-screen .mission-row { min-height: 74px; align-items: center; }
 #dock-screen .mission-row .sx-row-icon svg { width: 26px; height: 26px; }
 #dock-screen .mission-row .sx-row-main > b { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.2; }

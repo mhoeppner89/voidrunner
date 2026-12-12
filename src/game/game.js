@@ -80,7 +80,7 @@ import { combatProfile, interceptTime, tacticLegSpeed, advanceCoverSearches, rel
 import * as THREE from 'three';
 import { AudioManager } from './audio.js';
 import { FrameBudget, flightFrameRate } from './frameBudget.js';
-import { COMMODITIES, CONCORD_CAPITAL_CLASSES, DEFAULT_NAV_LOCATION_BY_SYSTEM, DOCK_LOCATION_IDS, EQUIPMENT, GUILD_RANK_NAMES, LOCATIONS, MARKET_LOCATION_IDS, SHIPS, activityLocationIdsForSystem, displaySpeed, dockLocationIdsForSystem, hyperdriveArrivalRadius, locationInstanceRadius, locationCollisionRadius, navLocationIdsForSystem, sectorEncounterChance, spawnClearance } from './data.js';
+import { COMMODITIES, CONCORD_CAPITAL_CLASSES, DEFAULT_NAV_LOCATION_BY_SYSTEM, DOCK_LOCATION_IDS, EQUIPMENT, GUILD_RANK_NAMES, JUMP_POINT_ACTIVATION_RADIUS, LOCATIONS, MARKET_LOCATION_IDS, SHIPS, activityLocationIdsForSystem, displaySpeed, dockLocationIdsForSystem, hyperdriveArrivalRadius, locationInstanceRadius, locationCollisionRadius, navLocationIdsForSystem, sectorEncounterChance, spawnClearance } from './data.js';
 import { DRYDOCK, dockLight, dockSensorRange, closeInShadow, dockConceals, dockLockDistance, upperHuntPoint } from './locations/drydockLayout.js';
 import { advanceDock, dockSalvage } from './locations/drydock.js';
 import { MARCH_HULLS } from './marchTrafficData.js';
@@ -605,6 +605,7 @@ for (const location of Object.values(LOCATIONS)) {
     flightBodies.set(location.systemId,bodies);
 }
 const AUTO_DOCK_SPEED = 15;
+const isFreight = mission => ['delivery', 'transport', 'smuggle'].includes(mission.kind);
 const STATION_LANDING_BEACON_RANGE = 400;
 const COMBAT_CALM_SECONDS = 40;
 const HYPERDRIVE_ALIGNMENT = 0.88;
@@ -4429,12 +4430,18 @@ export class GameSession extends FieldCollision {
             const arrivalRadius = hyperdriveArrivalRadius(nav);
             const navPos = this.tmpD.set(nav.position[0], nav.position[1], nav.position[2]);
             const approach = position.distanceTo(navPos);
-            if (approach - arrivalRadius <= velocity.length() * dt) {
+            // Include the arrival tolerance below for gates too. Otherwise a
+            // last step within ten units skips the aperture alignment.
+            if (approach - arrivalRadius <= velocity.length() * dt + (nav.kind === 'jump-point' ? 10 : 0)) {
                 const outward = nav.kind === 'jump-point'
                     ? this.tmpE.copy(navPos).normalize()
                     : this.tmpE.copy(position).sub(navPos).normalize();
                 if (outward.lengthSq() < 0.0001)
                     outward.set(0, 0, 1);
+                // Both faces of a gate are open. Stay on the incoming side
+                // instead of snapping through the ring and turning around.
+                if (nav.kind === 'jump-point' && !nav.discoveryRouteId && this.tmpF.copy(position).sub(navPos).dot(outward) < 0)
+                    outward.negate();
                 if (nav.kind === 'field' || nav.kind === 'graveyard' || nav.kind === 'rings')
                     this.setFieldEntryPosition(position, nav.id, outward);
                 else {
@@ -4508,7 +4515,7 @@ export class GameSession extends FieldCollision {
                 // A manual pilot can enter and cross the aperture in one fixed
                 // step, so preserve the side from the start of the step. A
                 // local-hyperdrive arrival is different: it must stop at the
-                // 1 km approach point and never count as a gate crossing.
+                // approach point and never count as a gate crossing.
                 const previous = this.save.player.prevPosition;
                 if (armedThisStep && previous && !hyperdriveArrived) {
                     const normal = this.jumpPointNormal(jumpPoint);
@@ -6984,7 +6991,7 @@ export class GameSession extends FieldCollision {
             remoteDestinationId: destination.id,
         };
     }
-    plotSystemRoute(systemId, destinationId = null) {
+    plotSystemRoute(systemId, destinationId = null, { deferLock = false } = {}) {
         if (!hasSystem(systemId))
             return false;
         const plan = planRoute({systemId:this.save.player.systemId}, destinationId ?? {systemId}, {discoveredRouteIds:this.save.world.discoveredRouteIds});
@@ -7010,7 +7017,8 @@ export class GameSession extends FieldCollision {
         // setNav sees the local jump point. Re-run after the route is fully
         // formed so the final dock, not the gate, is decoded during travel.
         this.updateAssetWarmup(true);
-        this.applyTarget({ kind: 'location', id: jumpPoint.id, position: jumpPoint.position, name: jumpPoint.name });
+        if (!deferLock)
+            this.applyTarget({ kind: 'location', id: jumpPoint.id, position: jumpPoint.position, name: jumpPoint.name });
         this.ui.pushSensor(t('Route plotted: {system} · {hops} jump(s) · no travel cost.', {
             system: SYSTEMS[systemId].name,
             hops: plan.hopCount,
@@ -7296,7 +7304,7 @@ export class GameSession extends FieldCollision {
             const dy = py - jumpPoint.position[1];
             const dz = pz - jumpPoint.position[2];
             const distanceSq = dx * dx + dy * dy + dz * dz;
-            const activationRadius = hyperdriveArrivalRadius(jumpPoint) + 0.5;
+            const activationRadius = JUMP_POINT_ACTIVATION_RADIUS + 0.5;
             if (distanceSq <= activationRadius * activationRadius && distanceSq < nearestDistanceSq) {
                 nearest = jumpPoint;
                 nearestDistanceSq = distanceSq;
@@ -7388,7 +7396,7 @@ export class GameSession extends FieldCollision {
         const relative = this.tmpGateRelative.copy(position).sub(vec(jumpPoint.position));
         const axial = relative.dot(normal);
         const distanceSq = relative.lengthSq();
-        const activationRadius = hyperdriveArrivalRadius(jumpPoint);
+        const activationRadius = JUMP_POINT_ACTIVATION_RADIUS;
         if (distanceSq > (activationRadius + 220) * (activationRadius + 220)) {
             this.disarmGalaxyJump('GATE DISARMED · RETURN WITHIN 1 KM');
             return false;
@@ -7754,7 +7762,7 @@ export class GameSession extends FieldCollision {
         if (recovery>0) return {message:t('DRIVE RECOVERY · {seconds}s',{seconds:Math.ceil(recovery)}),kind:'info'};
         const arrivalRadius = hyperdriveArrivalRadius(nav);
         if (nav.kind==='waypoint'&&player.distanceTo(vec(nav.position))<=SURVEY_JUMP_MIN_DISTANCE)return {message:t(nav.distress?'Close the last stretch on normal engines.':'Approach the wreck on normal engines.'),kind:'info'};
-        if (nav.kind === 'jump-point' && player.distanceTo(vec(nav.position)) <= arrivalRadius + 0.5)
+        if (nav.kind === 'jump-point' && player.distanceTo(vec(nav.position)) <= JUMP_POINT_ACTIVATION_RADIUS + 0.5)
             return null;
         if (player.distanceTo(vec(nav.position)) < arrivalRadius + 12)
             return { message: t('Already inside the selected nav drop zone.'), kind: 'info' };
@@ -14715,10 +14723,25 @@ export class GameSession extends FieldCollision {
             // target monitor doesn't offer to hyperdrive back to the station you're
             // already standing next to. If the nav point was that location, reset it to
             // the default vector instead of keeping a dead "already inside drop zone".
-            if (this.save.player.currentTargetId === locationId)
+            const { player, world, activeMissions } = this.save;
+            if (player.currentTargetId === locationId)
                 this.clearTarget();
-            if (this.save.player.navTargetId === locationId)
-                this.save.player.navTargetId = DEFAULT_NAV_LOCATION_BY_SYSTEM[this.save.player.systemId] ?? this.currentNavLocationIds()[0];
+            const defaultNav = DEFAULT_NAV_LOCATION_BY_SYSTEM[player.systemId] ?? this.currentNavLocationIds()[0] ?? 'shardbelt';
+            if (player.navTargetId === locationId)
+                player.navTargetId = defaultNav;
+            // Accepting freight sets NAV while docked. Lock only once, leaving a
+            // pilot's selection (or a later in-flight unlock) alone. After a
+            // delivery, continue with the next load if no other course was set.
+            if (!player.currentTargetId && !isTutorialGuided(this.save) && !player.raceReturn) {
+                if (world.plannedSystemId && LOCATIONS[player.navTargetId]?.kind === 'jump-point') {
+                    // Selecting the gate as a new destination would erase the rest of the route.
+                    this.applyTarget({ kind: 'location', id: player.navTargetId });
+                } else {
+                    const loads = activeMissions.filter(m => isFreight(m) && m.destination !== locationId && LOCATIONS[m.destination]);
+                    const delivery = loads.find(m => m.destination === player.navTargetId) ?? loads[0];
+                    if (delivery) this.selectTarget('location', delivery.destination, 'automatic');
+                }
+            }
             this.resetPlayerInterpolation(true);
             this.renderer.setCockpitVisible(true);
             this.audio.setStationMode(false);
@@ -14754,6 +14777,8 @@ export class GameSession extends FieldCollision {
             this.save.world.plannedDestinationId = null;
         }
         this.changeNavTarget(locationId);
+        if (this.save.player.dockedAt && !options.deferLock && !options.preservePlan)
+            this.applyTarget({ kind: 'location', id: locationId });
         this.updateAssetWarmup(true);
         this.ui.pushSensor(t('NAV set: {name}.', { name: signalDetails(this.save, LOCATIONS[locationId])?.name ?? LOCATIONS[locationId].name }), 'info', undefined, t('NAV SET'));
         this.audio.play('uiTab');
@@ -14891,15 +14916,20 @@ export class GameSession extends FieldCollision {
         return result;
     }
     setMissionNavigation(mission) {
-        return mission && this.setDestination(missionTargetId(this.save, mission));
+        const { player } = this.save;
+        if (!mission || (player.currentTargetId && player.currentTargetId !== player.dockedAt)) return false;
+        // A second posting may add work along the way. Only an explicit
+        // course change or another load should redirect the delivery.
+        if (!isFreight(mission) && this.save.activeMissions.some(isFreight)) return false;
+        return this.setDestination(missionTargetId(this.save, mission), { deferLock: true });
     }
-    setDestination(targetId) {
+    setDestination(targetId, options) {
         const target = LOCATIONS[targetId];
         if (!target)
             return false;
         if (target.systemId === this.save.player.systemId)
-            return this.setNav(targetId);
-        return this.plotSystemRoute(target.systemId, targetId);
+            return this.setNav(targetId, options);
+        return this.plotSystemRoute(target.systemId, targetId, options);
     }
     chooseRaceHull(id){
         if(!RACE_HULLS[id]||this.save.player.raceReturn)return false;
