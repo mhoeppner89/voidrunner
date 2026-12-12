@@ -1,3 +1,9 @@
+## 0.8.2se — Radio talk
+
+- Opponents sound like real pilots: short taunts, fear and surrender, never reports on their own ship. Status and tactical calls are wing talk and only come from a pilot with a living wingmate nearby.
+- Pirates share German voices by temperament, so one encounter rarely sounds like the last.
+- More German lines are voiced, including station greetings, rumours, traffic and rescue thanks.
+
 ## 0.8.2sd — Dock rooms at every port
 
 - Every dockable port now has its own painted concourse, bar or contract terminal, and market. Sixty-five ports that used to borrow another station's rooms are recognisable at a glance, from Aperture Exchange on the night side of Meridian Prime to Sable Stockade, Farwatch Observatory and Torchwell.
