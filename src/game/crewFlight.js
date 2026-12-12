@@ -1,10 +1,12 @@
+import {shipModel} from './shipInstances.js';
 import {crewAvailable, crewHull, serviceCrew} from './careerCrew.js';
 import {loadoutFor} from './outfitting.js';
 import {launcherMagazineEntries, syncLauncherMissileTotal} from './weapons.js';
 import {captureEquipmentAmmo} from './equipmentInventory.js';
 import {getEffectiveShipStats} from './shipStats.js';
 import {combatTargetEligible} from './combatTargeting.js';
-import {acknowledgeWing,nextWingOrder,WING_ORDERS,wingOrderTarget,wingOrderPilotDistance} from './wingOrders.js';
+import {TIER_LABELS} from './pilots.js';
+import {CAREER_WING_LINES,acknowledgeWing,nextWingOrder,WING_ORDERS,wingOrderTarget,wingOrderPilotDistance} from './wingOrders.js';
 import {t} from './i18n.js';
 
 // Stable shooter IDs survive an ejection until the last projectile expires.
@@ -40,7 +42,7 @@ export function spawnCrew(session,arrival=false) {
         if(!pilot?.ship || session.ships.some(s=>s.crewPilot===pilot))continue;
         const hull=crewHull(player,pilot.ship),fit=loadoutFor(hull),stats=getEffectiveShipStats(hull);
         const ship=session.spawnShip('escort',player.position,undefined,pilot.name,pilot,
-            {faction:'independents',hullId:hull.shipId,fit,crew:true,voiceGroup:'stock-wing',voiceId:pilot.voiceId});
+            {faction:'independents',hullId:shipModel(hull.shipId),fit,crew:true,voiceGroup:'stock-wing',voiceId:pilot.voiceId});
         const flight=pilot.flight??={},berth=player.storedShips[pilot.ship];
         Object.assign(ship,{id:'hire-'+id,crewPilot:pilot,crewSlot:index,portraitIndex:pilot.portraitIndex,
             noSurrender:true,hostile:false,authorizedTarget:false,identifiedByPlayer:true,playerSensorAwareness:1,
@@ -87,20 +89,47 @@ export function dockCrew(session,port) {
     checkpointCrew(session);
     for(const pilot of wing.pilots) {
         if(!wing.deployed.includes(pilot.id))continue;
+        const {flight,name}=pilot;
+        if(flight?.job || flight?.fight){
+            pilot.sorties=(pilot.sorties??0)+1;
+            const tier=pilot.sorties>=30?'ace':pilot.sorties>=10?'veteran':'novice';
+            if(tier!==pilot.tier){
+                pilot.tier=tier;
+                wing.log.push(t('{name} promoted to {rank}.',{name,rank:t(TIER_LABELS[tier])}));
+            }
+        }
+        const count=flight?.drawn?.length;
+        if(!pilot.ship)wing.log.push(t('{name} ejected.',{name}));
+        else if(count)wing.log.push(t(count===1?'{name} drew a pursuer off you.':'{name} drew {count} pursuers off you.',{name,count}));
+        else if(flight?.fight && pilot.order==='defensive')wing.log.push(t('{name} flew cover.',{name}));
         delete pilot.flight;
         if(!pilot.ship)continue;
         save.player.storedShips[pilot.ship].locationId=port;
         if(!save.world.syndicatePending)serviceCrew(save,pilot.ship);
         else save.player.storedShips[pilot.ship].reason='Service pending';
+        if(save.player.storedShips[pilot.ship].reason)wing.log.push(t('{name} stood down.',{name}));
     }
     wing.deployed=[];
     session.ships=session.ships.filter(s=>!s.crewPilot);
     session.ui.setWingTactics?.([],0);
 }
-export function ejectCrew(session,s) {
+export function withdrawCrew(session,s) {
+    if(s.crewPilot.flight.retreat)return;
+    s.crewPilot.flight.retreat=true;
+    s.targetId=s.wingmanTargetId=undefined;
+    s.turretsHeld=s.pursuitHoldFire=true;
+    s.wingOrder='breakoff';
+    session.sayPilotLine(s,CAREER_WING_LINES.retreat);
+    publishCrew(session);
+}
+export function ejectCrew(session,s,killer) {
     const pilot=s.crewPilot;
     if(!pilot.ship)return;
     const berth=session.save.player.storedShips[pilot.ship];
+    const rival=session.save.world.rival;
+    if(rival && session.ships.some(actor=>actor.rival && actor.id===killer))
+        pilot.grudge={name:rival.callsign,meeting:rival.meetings};
+    session.sayPilotLine(s,CAREER_WING_LINES.eject);
     berth.lost=pilot.id;
     delete berth.wingId;
     delete pilot.ship;
@@ -117,13 +146,17 @@ export function readyEscorts(session,lead) {
 export function updateCrew(session,s,dt) {
     const p=session.save.player,pilot=s.crewPilot;
     s.dark=p.transponder===false;
-    if(s.hull<=s.maxHull*.25)pilot.flight.retreat=true;
+    if(s.hull<=s.maxHull*.25)withdrawCrew(session,s);
+    const rival=session.save.world.rival;
+    if(pilot.grudge && pilot.grudge.name===rival?.callsign && rival.meetings>pilot.grudge.meeting
+        && session.ships.some(actor=>actor.rival && actor.hull>0) && session.sayPilotLine(s,CAREER_WING_LINES.rival))delete pilot.grudge;
     const order=s.wingOrder=pilot.flight.retreat?'breakoff':pilot.order;
     const warp=session.hyperdriveFx==='active';
     const target=warp || session.ships.some(negotiating) ? undefined : wingOrderTarget(session,s,order,s.targetId,legal);
     s.targetId=s.wingmanTargetId=target?.id;
     s.turretsHeld=s.pursuitHoldFire=!target;
     if(target) {
+        if(target.targetId===s.id || target.targetId==='player' && wingOrderPilotDistance(target,p.position)<600)pilot.flight.fight=true;
         session.updateAttackAI(s,session.tmpTutorialGoal.fromArray(target.position),session.tmpTutorialForward.fromArray(target.velocity),dt);
     } else {
         s.combatFit.lock=0;s.combatFit.lockTarget=undefined;

@@ -68,8 +68,8 @@ import {ArenaStagingMethods} from './arenaStaging.js';
 import {advanceFieldRoadmap,combatRouteWaypoint,corridorClear} from './fieldRoadmap.js';
 import {updateArenaSweep} from './arenaSweep.js';
 import {arenaSite} from './arenaSites.js';
-import {checkpointCrew,spawnCrew,updateCrew,ejectCrew,readyEscorts,dockCrew,crewShot} from './crewFlight.js';
-import {shareAward,startCrewSortie,crewAction,serviceCrew} from './careerCrew.js';
+import {checkpointCrew,spawnCrew,updateCrew,ejectCrew,withdrawCrew,readyEscorts,dockCrew,crewShot} from './crewFlight.js';
+import {shareAward,startCrewSortie,crewAction,serviceCrew,refitStored} from './careerCrew.js';
 import {CampaignWingMethods, campaignWingUnlocked} from './campaignWing.js';
 import {writeArenaRun} from './arenaRun.js';
 import { updateAutomaticTurrets } from './turrets.js';
@@ -80,7 +80,7 @@ import { pilotJudgment, judgmentSpeed } from './pilotJudgment.js';
 import { integrateFlightTurn, integrateFlightVelocity, steerFlightTurn, registerHitReaction } from './flightDynamics.js';
 import { createEnemyLoadout, PIRATE_ACE_FIT } from './enemyLoadouts.js';
 import { weaponDamage, disruptWeapons, disruptionFactor } from './weaponDamage.js';
-import {drawWingFire,drawingWing,wingTailThreat,WING_ORDER_GATE} from './wingOrders.js';
+import {CAREER_WING_LINES,drawWingFire,drawingWing,wingTailThreat,WING_ORDER_GATE} from './wingOrders.js';
 import { combatProfile, interceptTime, tacticLegSpeed, advanceCoverSearches, releaseUnavailablePilot, flyFieldTactic, ambushShot } from './combatTactics.js';
 import * as THREE from 'three';
 import { AudioManager } from './audio.js';
@@ -1297,7 +1297,7 @@ export class GameSession extends FieldCollision {
         normalizeLauncherMagazines(this.save.player, { legacyMissiles: this.save.player.missiles });
         this.save.player.equipment = projectLegacyEquipment(this.save.player, this.save.player.outfitting);
         this.save.player.droneFleet = normalizeDroneFleet(this.save.player.droneFleet,
-            this.save.player.outfitting.loadouts, { grantInitial: !arena?.multiplayer, activeShipId: this.save.player.shipId });
+            this.save.player.outfitting.loadouts, { grantInitial: !arena?.multiplayer, activeShipId: this.save.player.shipId, storedShips:this.save.player.storedShips });
         this.initializeMiningDrones();
         this.initializePdcDrones();
         this.recallPdcDrones('session-restored');
@@ -11051,7 +11051,10 @@ export class GameSession extends FieldCollision {
             if(weapon.kind!=='beam')dir.multiplyScalar(distance).add(vec(ship.position)).sub(start).normalize();
             fit.fireAt[index]=this.save.world.time+weapon.cooldown*disruption*(ship.gunsDamaged ? 2 : 1);
             if(ship.gunsDamaged)this.playWorldSound('deck-crackle',.25,start.x,start.y,start.z);
-            if(ship.crewPilot && weapon.ammoId)ship.ammo[weapon.ammoId]--;
+            if(ship.crewPilot){
+                ship.crewPilot.flight.fight=true;
+                if(weapon.ammoId)ship.ammo[weapon.ammoId]--;
+            }
             if(ship.wingOrder==='drawfire')drawWingFire(this,ship,target);
             recordNpcShot(ship,this.save.world.time);
             if(opportunity?.target?.shape==='mine')this.minefield.stats.deliberateShots++;
@@ -11623,7 +11626,7 @@ export class GameSession extends FieldCollision {
         if(amount>0&&weapon.range)ship.observedWeaponRange=Math.max(ship.observedWeaponRange??0,weapon.range);
         if(ship.crewPilot){
             if(ship.hull<=0)this.destroyShip(ship,attackerId,position);
-            else if(ship.hull<=ship.maxHull*.25)ship.crewPilot.flight.retreat=true;
+            else if(ship.hull<=ship.maxHull*.25)withdrawCrew(this,ship);
             return;
         }
         // Rin is a story companion, not a disposable traffic roll. Damage is
@@ -12365,8 +12368,12 @@ export class GameSession extends FieldCollision {
         this.audio.playAtDirection(ship.capitalClass ? 'capitalExplosion' : 'explosion', 1.1, blastDistance, blastDirection.x, blastDirection.z);
         if(ship.crewPilot) {
             if(this.save.player.currentTargetId===ship.id)this.clearTarget();
-            ejectCrew(this,ship);
+            ejectCrew(this,ship,attackerId);
             return;
+        }
+        if(ship.hostile && attackerId==='player' && crewShot(ship.targetId)){
+            const pilot=this.ships.find(s=>s.id===ship.targetId && s.hull>0);
+            if(pilot)this.sayPilotLine(pilot,CAREER_WING_LINES.thanks);
         }
         if (ship.hostile && credited) {
             // Just fought off a threat: calm the lanes for a while.
@@ -15529,6 +15536,11 @@ export class GameSession extends FieldCollision {
     }
     inventoryCommand(action,args={}) {
         if(this.arena)return {ok:false,code:'Career inventory only.'};
+        if(args.fitShip && args.fitShip!==this.save.player.shipId && ['install','remove'].includes(action)){
+            const result=refitStored(this.save.player,action,args);
+            if(result.ok){this._statsDirty=true;this.persistSave();}
+            return result;
+        }
         if(['install','remove'].includes(action)&&this.save.player.inventory?.items?.[args.id]?.droneUnitId){
             const player=this.save.player,record=player.inventory.items[args.id],unit=player.droneFleet?.unitsById[record.droneUnitId];
             const slot=inventoryMounts(player.shipId).find(s=>s.key==='droneBays'&&s.mount.id===(args.mountId??record.location?.mountId));
@@ -15616,7 +15628,7 @@ export class GameSession extends FieldCollision {
             return { ...result, quote };
         }
         this.save.player.droneFleet = normalizeDroneFleet(this.save.player.droneFleet,
-            this.save.player.outfitting.loadouts, { activeShipId: this.save.player.shipId });
+            this.save.player.outfitting.loadouts, { activeShipId: this.save.player.shipId, storedShips:this.save.player.storedShips });
         if(!this.arena)normalizeEquipmentInventory(this.save.player);
         this._statsDirty = true;
         // Matching racks keep their magazine. A newly fitted ordnance type is
@@ -15724,8 +15736,11 @@ export class GameSession extends FieldCollision {
         this.recallPdcDrones('ship-changed');
         this.renderer?.clearDrones?.();
         this.save.player.droneFleet = normalizeDroneFleet(this.save.player.droneFleet,
-            this.save.player.outfitting.loadouts, { activeShipId: this.save.player.shipId });
+            this.save.player.outfitting.loadouts, { activeShipId: this.save.player.shipId, storedShips:this.save.player.storedShips });
         this._statsDirty = true;
+        shipId=this.save.player.shipId;
+        for(const pilot of this.save.wing?.pilots??[])if(pilot.ship)
+            pilot.ship=Object.keys(this.save.player.storedShips).find(id=>this.save.player.storedShips[id].wingId===pilot.id);
         this.ui.setCockpitShip(shipId);
         // The next session preloads the active hull, including baked liveries.
         // Start those same dependencies now so a bought ship can resume offline.

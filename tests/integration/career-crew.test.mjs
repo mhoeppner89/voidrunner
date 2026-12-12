@@ -96,3 +96,22 @@ test('a later kill still belongs to the ejected pilot, never the personal tally'
     assert.equal(s.save.player.stats.kills,0);
     assert.equal(s.save.player.credits,850000+enemy.bountyValue-Math.floor(enemy.bountyValue/10));
 });
+test('two pilots keep independent orders and qualify once per sortie',async()=>{
+    const {rig}=await import('../helpers/crew.mjs');
+    const {createNewSave}=await import('../../src/game/save.js');
+    const s=career(rig(createNewSave(122,{tutorial:false}),'lancer',['wayfarer','talon']));
+    const a=hire(s.save,'wayfarer',0),b=hire(s.save,'talon',1);
+    a.sorties=9;b.sorties=29;
+    await s.launch();
+    s.wingOrderCommand('aggressive',1);
+    assert.deepEqual([a.order,b.order],['defensive','aggressive']);
+    s.wingOrderCommand();
+    assert.deepEqual([a.order,b.order],['drawfire','drawfire']);
+    shareAward(s.save,100,{kind:'delivery'});shareAward(s.save,80,{kind:'delivery'});
+    s.dockAt('helix',true);
+    assert.deepEqual([a.tier,b.tier],['veteran','ace']);
+    assert.deepEqual([a.sorties,b.sorties],[10,30]);
+    assert.equal(s.save.wing.pay,36);
+    await s.launch();s.dockAt('helix',true);
+    assert.deepEqual([a.sorties,b.sorties],[10,30]);
+});

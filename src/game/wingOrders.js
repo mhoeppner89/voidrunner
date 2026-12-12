@@ -146,6 +146,17 @@ export function drawWingFire(session, wing, enemy) {
         else if(!wing.drawSecond || drawingWing(session,wing.drawSecond)!==wing || wing.drawSecond.hull<=0)wing.drawSecond=enemy;
         else return;
     }
+    if(wing.crewPilot && enemy.targetId==='player'){
+        const drawn=wing.crewPilot.flight.drawn??=[];
+        if(!drawn.includes(enemy.id))drawn.push(enemy.id);
+    }
     enemy.drawnBy=wing;
     enemy.drawnUntil=session.save.world.time+5;
 }
+
+export const CAREER_WING_LINES = {
+    retreat: "I'm hit. Pulling out.",
+    eject: "I'm out!",
+    thanks: "I owe you one.",
+    rival: "It's him again.",
+};

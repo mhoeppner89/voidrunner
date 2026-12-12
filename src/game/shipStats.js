@@ -1,3 +1,4 @@
+import {shipModel} from './shipInstances.js';
 import {equipmentBaseId} from './equipmentCatalog.js';
 import { PLAYER_RADAR_RANGE } from './combatTravel.js';
 import { EQUIPMENT, SHIPS } from './data.js';
@@ -16,13 +17,13 @@ export function higherTierLoadFraction(itemTier,hullTier){
     return .125*gap*(gap+1);
 }
 export const getEffectiveShipStats = (player) => {
-    const base = SHIPS[player.shipId];
+    const base = SHIPS[shipModel(player.shipId)];
     if (!base)
         return { ...(SHIPS.wayfarer ?? {}), missileCapacity: 0 };
     // A hydrated career always has an outfitting state. The fallback to the
     // legacy flat list is intentionally kept for imported saves and focused
     // unit probes that construct a minimal player object by hand.
-    const hasOutfitting = Boolean(player?.outfitting?.loadouts?.[player.shipId] && HULL_HARDPOINTS[player.shipId]);
+    const hasOutfitting = Boolean(player?.outfitting?.loadouts?.[player.shipId] && HULL_HARDPOINTS[shipModel(player.shipId)]);
     const installed = hasOutfitting ? installedItemIds(player, player.shipId) : (player?.equipment ?? []);
     const count = (id) => installed.reduce((total, installedId) => total + (equipmentBaseId(installedId) === id ? 1 : 0), 0);
     const has = (id) => count(id) > 0;
@@ -158,4 +159,4 @@ export const dockServiceQuote = (player, kind) => {
     const ok = !drones || drones.ok;
     return { ok, shipCost, drones, total: ok ? shipCost + (drones?.total ?? 0) : Infinity };
 };
-export const repaintCost = player => Math.max(250, Math.round((SHIPS[player.shipId]?.price ?? 0) * .01 / 50) * 50);
+export const repaintCost = player => Math.max(250, Math.round((SHIPS[shipModel(player.shipId)]?.price ?? 0) * .01 / 50) * 50);

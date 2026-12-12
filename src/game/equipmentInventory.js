@@ -1,3 +1,4 @@
+import {shipModel} from './shipInstances.js';
 import {resaleValue,BASE_OUTFIT_ITEMS,OUTFIT_ITEMS,HULL_HARDPOINTS,LOADOUT_KEYS,normalizeOutfitting,normalizeLoadout,projectLegacyEquipment,projectLegacyWeaponId,itemFitsMount,itemAvailable} from './outfitting.js';
 import {resolveEquipmentDefinition,migratePulseRecord,runtimeEquipmentId,registerEquipmentDefinition,equipmentBaseId,forgetEquipmentDefinition,EQUIPMENT_RARITIES,EQUIPMENT_AFFIXES,NAMED_EQUIPMENT,RARITY_ORDER} from './equipmentCatalog.js';
 import {getEffectiveShipStats} from './shipStats.js';
@@ -64,7 +65,7 @@ export function refreshInventoryProjection(player){
  const installed=new Set();
  for(const [shipId,fit] of Object.entries(player.outfitting?.loadouts??{}))for(const key of LOADOUT_KEYS)for(const [index,id] of (fit[key]??[]).entries())if(id){
   const item=inventory.items[id];if(!item)continue;
-  item.location={kind:'installed',shipId,mountId:HULL_HARDPOINTS[shipId]?.[key]?.[index]?.id};installed.add(id);
+  item.location={kind:'installed',shipId,mountId:HULL_HARDPOINTS[shipModel(shipId)]?.[key]?.[index]?.id};installed.add(id);
  }
  for(const item of Object.values(inventory.items))if(!item.droneUnitId&&item.location?.kind==='installed'&&!installed.has(item.id))item.location=player.dockedAt?{kind:'station',stationId:player.dockedAt}:{kind:'cargo'};
  const locker={},factoryLocker={};let cargo=0;
@@ -103,7 +104,7 @@ export function normalizeEquipmentInventory(player,{disabled=false}={}){
   const base=equipmentBaseId(raw);if(!BASE_OUTFIT_ITEMS[base])return null;
   const item=createEquipmentRecord(raw,{location,factory});player.inventory.items[item.id]=item;seen.add(item.id);return item.id;
  };
- for(const [shipId,fit] of Object.entries(state.loadouts))for(const key of LOADOUT_KEYS)for(let i=0;i<fit[key].length;i++)if(fit[key][i])fit[key][i]=retain(fit[key][i],{kind:'installed',shipId,mountId:HULL_HARDPOINTS[shipId][key][i].id},state.factory?.[shipId]?.[key]?.[i]===true);
+ for(const [shipId,fit] of Object.entries(state.loadouts))for(const key of LOADOUT_KEYS)for(let i=0;i<fit[key].length;i++)if(fit[key][i])fit[key][i]=retain(fit[key][i],{kind:'installed',shipId,mountId:HULL_HARDPOINTS[shipModel(shipId)][key][i].id},state.factory?.[shipId]?.[key]?.[i]===true);
  for(const [raw,count] of Object.entries(state.locker)){
   const item=player.inventory.items[raw], location=item?.location;
   const stationId=player.storedShips?.[location?.shipId]?.locationId??player.dockedAt??player.lastDockedAt??'helix';
@@ -118,7 +119,7 @@ export function normalizeEquipmentInventory(player,{disabled=false}={}){
  refreshInventoryProjection(player);
 }
 export const inventoryMounts=shipId=>{
- const spec=HULL_HARDPOINTS[shipId];if(!spec)return [];
+ const spec=HULL_HARDPOINTS[shipModel(shipId)];if(!spec)return [];
  return [...['guns','launchers','turrets','utility'].flatMap(key=>spec[key].map((mount,index)=>({mount,index,key}))),...spec.droneBays.map((bay,index)=>({mount:{id:`${shipId}-${bay.bayId}`,category:'drone',bayId:bay.bayId},index,key:'droneBays'}))];
 };
 export const mountItemId=(fit,mount)=>!mount?undefined:mount.key==='droneBays'?(fit.droneBays[mount.index]?.unitIds[0]?droneInventoryId(fit.droneBays[mount.index].unitIds[0]):undefined):fit[mount.key]?.[mount.index];
@@ -160,7 +161,7 @@ export function equipmentSaleEligibility(player,item){
  return {ok:true};
 }
 export const equipmentSaleValue=(player,item)=>Math.floor(resaleValue(item.id,item)*(item.droneUnitId?Math.max(0,player.droneFleet?.unitsById[item.droneUnitId]?.hull??0)/DRONE_TYPES[OUTFIT_ITEMS[item.id].droneType].maxHull:1));
-export function equipmentAction(player,action,{id,baseId,tier=1,mountId,stationId=player.dockedAt,offerId,world}={}){
+export function equipmentAction(player,action,{id,baseId,tier=1,mountId,stationId=player.dockedAt,offerId,world,holdShip}={}){
  if(!['buy','install','remove','store','carry','sell'].includes(action))return {ok:false,code:'Invalid equipment action.'};
  const droneRefit=['install','remove'].includes(action)&&Boolean(player.inventory?.items?.[id]?.droneUnitId);
  if((!player.dockedAt&&!droneRefit)||stationId!==player.dockedAt)return {ok:false,code:'Dock at a station to change equipment.'};
@@ -221,7 +222,7 @@ export function equipmentAction(player,action,{id,baseId,tier=1,mountId,stationI
   if(drone){delete draft.droneFleet.unitsById[drone.id];draft.droneFleet.lockerIds=draft.droneFleet.lockerIds.filter(value=>value!==drone.id);}
  }
  refreshInventoryProjection(draft);
- if(['carry','install','remove'].includes(action)&&cargoMass(draft)>getEffectiveShipStats(draft).cargo+1e-6)return {ok:false,code:'Cargo hold is full.'};
+ if(['carry','install','remove'].includes(action)&&cargoMass(draft)>getEffectiveShipStats(holdShip?{...draft,shipId:holdShip}:draft).cargo+1e-6)return {ok:false,code:'Cargo hold is full.'};
  const magazines={};for(const entry of mountedLauncherEntries(draft)){const item=inventory.items[entry.itemId];magazines[entry.mount.id]={launcherId:entry.launcherId,rounds:item?.rounds??0};}draft.launcherMagazines=magazines;
  normalizeLauncherMagazines(draft);const prevPosition=player.prevPosition,prevRotation=player.prevRotation;Object.assign(player,draft);if(prevPosition)player.prevPosition=prevPosition;if(prevRotation)player.prevRotation=prevRotation;
  if(action==='sell')forgetEquipmentDefinition(id);

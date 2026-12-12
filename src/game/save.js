@@ -1,3 +1,4 @@
+import {shipModel} from './shipInstances.js';
 import {normalizeWing, emptyWing} from './careerCrew.js';
 import {restoreFrontier} from './frontier.js';
 import { CAREER_KEY, SETTINGS_KEY, TURRET_TEST_KEY, DRONE_TEST_KEY, landingPreviewKey, inventoryBackupKey, droneBackupKey } from './storageKeys.js';
@@ -160,6 +161,7 @@ export const createNewSave = (seed = (Date.now() ^ Math.floor(Math.random() * 0x
             shipId: 'wayfarer',
             ownedShips: ['wayfarer'],
             retainedFleetVersion: 1,
+            fleetSchema: 2,
             storedShips: {},
             cargo: {},
             sealedCargo: [],
@@ -482,7 +484,7 @@ const LEGACY_DURABILITY = Object.freeze({
 });
 const validFleetIds = (player = {}) => {
     const listed = Array.isArray(player.ownedShips) ? player.ownedShips : [];
-    return [...new Set([player.shipId, ...listed].filter((id) => SHIPS[id]))];
+    return [...new Set([player.shipId, ...listed].filter((id) => Object.hasOwn(SHIPS,shipModel(id))))];
 };
 const safeCargoNumber = (value) => {
     const parsed = Number(value);
@@ -933,6 +935,7 @@ export const hydrateSave = (candidate) => {
     const hadCanonicalOutfitting = Boolean(candidate.player?.outfitting);
     save.player.shipId = activeShipId;
     save.player.retainedFleetVersion = 1;
+    save.player.fleetSchema=2;
     save.player.ownedShips = retainsFleet ? legacyFleet : [activeShipId];
     save.player.storedShips = {};
     if (retainsFleet) {
@@ -957,7 +960,7 @@ export const hydrateSave = (candidate) => {
     // Existing empty fleets represent losses, and schema-15 saves with missing
     // data do not receive another grant. Other career/world fields are intact.
     save.player.droneFleet = normalizeDroneFleet(candidate.player?.droneFleet,
-        save.player.outfitting.loadouts, { grantInitial: sourceVersion < 15, activeShipId: save.player.shipId });
+        save.player.outfitting.loadouts, { grantInitial: sourceVersion < 15, activeShipId: save.player.shipId, storedShips:save.player.storedShips });
     if (hadCanonicalOutfitting) {
         save.player.equipment = projectLegacyEquipment(save.player, save.player.outfitting);
         save.player.weaponId = projectLegacyWeaponId(save.player, save.player.shipId, save.player.outfitting.loadouts?.[save.player.shipId]?.fireGroups?.activeGroup);

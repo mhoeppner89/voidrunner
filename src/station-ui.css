@@ -1991,3 +1991,6 @@
 .crew-card p { color:var(--void-gold); }
 .crew-actions { grid-column:1/-1; display:flex; flex-wrap:wrap; gap:6px; }
 .crew-actions .sx-btn { flex:1 1 auto; }
+#dock-screen .inventory-ship:has(.crew-fit) { display:block; padding:4px; }
+#dock-screen .inventory-ship:has(.crew-fit) .sx-label { display:none; }
+#dock-screen .crew-fit { width:100%; min-width:0; font:600 15px var(--ui-text-font); text-overflow:ellipsis; }

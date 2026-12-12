@@ -105559,6 +105559,190 @@
       "flags": [],
       "silent": true,
       "reason": "objective or step hint"
+    },
+    {
+      "id": "wing-a.wingorders.career_wing_lines.eject",
+      "speaker": "wing-a",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/wingOrders.js",
+        "key": "CAREER_WING_LINES.eject"
+      },
+      "text": {
+        "en": "I'm out!",
+        "de": "Ich steig aus!"
+      },
+      "hash": {
+        "en": "3d19a62226e5b59d5d7e87d3322977aa74f57e13d87126ff6c8fb1eae79e7b81",
+        "de": "04870448febcde279cc6d91b346a48397a245b39f3f21cd6cd49d163df07c69c"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Ich steig aus!",
+        "en": "I'm out!"
+      }
+    },
+    {
+      "id": "wing-a.wingorders.career_wing_lines.retreat",
+      "speaker": "wing-a",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/wingOrders.js",
+        "key": "CAREER_WING_LINES.retreat"
+      },
+      "text": {
+        "en": "I'm hit. Pulling out.",
+        "de": "Treffer! Ich zieh mich zurück."
+      },
+      "hash": {
+        "en": "784fa72dfe7d107afa201dfd76c01ef69849d658d28894d44b88ce90880df7ae",
+        "de": "a80c9b9355b8b52df6262464f2196eafbf7cf5b7871186101f98d1f2109b74b4"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Treffer! Ich zieh mich zurück.",
+        "en": "I'm hit. Pulling out."
+      }
+    },
+    {
+      "id": "wing-a.wingorders.career_wing_lines.rival",
+      "speaker": "wing-a",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/wingOrders.js",
+        "key": "CAREER_WING_LINES.rival"
+      },
+      "text": {
+        "en": "It's him again.",
+        "de": "Der schon wieder."
+      },
+      "hash": {
+        "en": "02d7fa349af7597f1673dc3e657dbc1b0484d4f4916948548fd1318a9d665797",
+        "de": "3e1ca9fe02b943f429c3ce7c83292a6be3166d43982cfdcdd58b2f0ba74b9caa"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Der schon wieder.",
+        "en": "It's him again."
+      }
+    },
+    {
+      "id": "wing-a.wingorders.career_wing_lines.thanks",
+      "speaker": "wing-a",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/wingOrders.js",
+        "key": "CAREER_WING_LINES.thanks"
+      },
+      "text": {
+        "en": "I owe you one.",
+        "de": "Ich schulde dir was."
+      },
+      "hash": {
+        "en": "cf8430be3a8c713752e3de725a1a82b272f93342e6b8493474454392ab0a661b",
+        "de": "b40d1d8324bfd632d1c719a8b71366c77274c59d4fe778d1f677aa6655b73995"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Ich schulde dir was.",
+        "en": "I owe you one."
+      }
+    },
+    {
+      "id": "wing-b.wingorders.career_wing_lines.eject",
+      "speaker": "wing-b",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/wingOrders.js",
+        "key": "CAREER_WING_LINES.eject"
+      },
+      "text": {
+        "en": "I'm out!",
+        "de": "Ich steig aus!"
+      },
+      "hash": {
+        "en": "3d19a62226e5b59d5d7e87d3322977aa74f57e13d87126ff6c8fb1eae79e7b81",
+        "de": "04870448febcde279cc6d91b346a48397a245b39f3f21cd6cd49d163df07c69c"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Ich steig aus!",
+        "en": "I'm out!"
+      }
+    },
+    {
+      "id": "wing-b.wingorders.career_wing_lines.retreat",
+      "speaker": "wing-b",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/wingOrders.js",
+        "key": "CAREER_WING_LINES.retreat"
+      },
+      "text": {
+        "en": "I'm hit. Pulling out.",
+        "de": "Treffer! Ich zieh mich zurück."
+      },
+      "hash": {
+        "en": "784fa72dfe7d107afa201dfd76c01ef69849d658d28894d44b88ce90880df7ae",
+        "de": "a80c9b9355b8b52df6262464f2196eafbf7cf5b7871186101f98d1f2109b74b4"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Treffer! Ich zieh mich zurück.",
+        "en": "I'm hit. Pulling out."
+      }
+    },
+    {
+      "id": "wing-b.wingorders.career_wing_lines.rival",
+      "speaker": "wing-b",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/wingOrders.js",
+        "key": "CAREER_WING_LINES.rival"
+      },
+      "text": {
+        "en": "It's him again.",
+        "de": "Der schon wieder."
+      },
+      "hash": {
+        "en": "02d7fa349af7597f1673dc3e657dbc1b0484d4f4916948548fd1318a9d665797",
+        "de": "3e1ca9fe02b943f429c3ce7c83292a6be3166d43982cfdcdd58b2f0ba74b9caa"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Der schon wieder.",
+        "en": "It's him again."
+      }
+    },
+    {
+      "id": "wing-b.wingorders.career_wing_lines.thanks",
+      "speaker": "wing-b",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/wingOrders.js",
+        "key": "CAREER_WING_LINES.thanks"
+      },
+      "text": {
+        "en": "I owe you one.",
+        "de": "Ich schulde dir was."
+      },
+      "hash": {
+        "en": "cf8430be3a8c713752e3de725a1a82b272f93342e6b8493474454392ab0a661b",
+        "de": "b40d1d8324bfd632d1c719a8b71366c77274c59d4fe778d1f677aa6655b73995"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Ich schulde dir was.",
+        "en": "I owe you one."
+      }
     }
   ]
 }

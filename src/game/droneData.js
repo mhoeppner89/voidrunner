@@ -1,3 +1,4 @@
+import {shipModel} from './shipInstances.js';
 // Canonical save/fitting data only. No renderer, world generator or timers.
 const freeze = Object.freeze;
 const emptyBays = freeze([]);
@@ -10,8 +11,8 @@ export const DRONE_BAY_LAYOUTS = freeze({
     wayfarer: bays(1), prospector: bays(3), torsas:bays(2), astra:bays(2),
     talon: emptyBays, vanguard: emptyBays, lancer: emptyBays, atlas: bays(4), blade: emptyBays,
 });
-export const droneBayLayoutFor = (shipId) => Object.hasOwn(DRONE_BAY_LAYOUTS, shipId)
-    ? DRONE_BAY_LAYOUTS[shipId] : emptyBays;
+export const droneBayLayoutFor = (shipId) => Object.hasOwn(DRONE_BAY_LAYOUTS, shipModel(shipId))
+    ? DRONE_BAY_LAYOUTS[shipModel(shipId)] : emptyBays;
 export const DRONE_BAY_CAPACITY = freeze({ mining: 1, pdc: 1, repair: 1 });
 export const DRONE_ITEM_IDS=freeze({mining:'mining-drone',pdc:'pdc-drone',repair:'repair-drone'});
 export const droneInventoryId=id=>`eq-${id}`;
@@ -39,7 +40,7 @@ export const DRONE_RULES = freeze({ operatingRange: 100, recallSeconds: 15,
 const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 const unitId = (value) => typeof value === 'string' && value.length > 0 ? value : null;
 const copy = (value) => JSON.parse(JSON.stringify(value));
-export const canMineWithHull = id => ['wayfarer','prospector','torsas','astra','atlas'].includes(id);
+export const canMineWithHull = id => ['wayfarer','prospector','torsas','astra','atlas'].includes(shipModel(id));
 const validMode = (mode) => Object.hasOwn(DRONE_TYPES, mode);
 
 // Empty positions stay empty: configuration normalization never creates stock.
@@ -111,7 +112,7 @@ const counter = (value) => Number.isSafeInteger(value) && value > 0 ? value : 1;
  * grantInitial is for new careers / legacy hydration ONLY, never fitting or
  * trading. Even an empty existing fleet is authoritative (loss is permanent).
  * Runtime records are copied intact; loading does not advance work or heal. */
-export const normalizeDroneFleet = (candidate, loadouts = {}, { grantInitial = false, activeShipId } = {}) => {
+export const normalizeDroneFleet = (candidate, loadouts = {}, { grantInitial = false, activeShipId, storedShips } = {}) => {
     const source = isRecord(candidate) ? candidate : null;
     const shouldGrant = candidate == null && grantInitial;
     const fleet = source ? { ...createDroneFleet(), ...copy(source) } : createDroneFleet();
@@ -146,13 +147,13 @@ export const normalizeDroneFleet = (candidate, loadouts = {}, { grantInitial = f
         loadout.droneBays = normalizeDroneBays(shipId, loadout.droneBays);
         for (const bay of loadout.droneBays) {
             // Drones travel as cargo; an inactive hull cannot hide owned stock.
-            if (activeShipId && shipId !== activeShipId) { bay.unitIds.fill(null); delete bay.pendingMode; continue; }
-            if (shouldGrant) {
+            if (activeShipId && shipId !== activeShipId && !storedShips?.[shipId]?.fittedDrones) { bay.unitIds.fill(null); delete bay.pendingMode; continue; }
+            if (shouldGrant && (!activeShipId || activeShipId===shipId)) {
                 bay.mode = canMineWithHull(shipId) ? 'mining' : 'pdc';
                 bay.unitIds = Array(DRONE_BAY_CAPACITY[bay.mode]).fill(null);
             }
             bay.unitIds = bay.unitIds.map((id) => {
-                if (shouldGrant) {
+                if (shouldGrant && (!activeShipId || activeShipId===shipId)) {
                     id = `drone-unit-${fleet.nextUnitId++}`;
                     fleet.unitsById[id] = createDroneUnit(id, bay.mode);
                 }

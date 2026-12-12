@@ -1,3 +1,4 @@
+import {shipModel,shipNumber} from './shipInstances.js';
 import {marketReport, marketLine} from './marketEvents.js';
 import {barStory} from './worldDeeds.js';
 import { passageRumour, signalDetails, sitesByRoute } from './passageDiscovery.js';
@@ -27,7 +28,7 @@ import { cargoCapacity, cargoFree, cargoMass, currentProfitableRoutes, denPrice,
 import { formatCredits, formatDuration, formatNumber } from './random.js';
 import { equipmentUnlocked, getEffectiveShipStats, dockServiceQuote, repaintCost } from './shipStats.js';
 import { AMMO_CAPACITY, WEAPON_ORDER, WEAPONS, TRACKING_LASER, LAUNCHERS, weaponForOutfit, launcherForOutfit, weaponRange, weaponShotDamage, weaponIdForOutfit, launcherMagazineEntries, weaponOwned } from './weapons.js';
-import {crewAvailable, crewOffers, wingSeats, eligibleHulls, deductible} from './careerCrew.js';
+import {crewAvailable, crewOffers, wingSeats, eligibleHulls, deductible, wingPurchase} from './careerCrew.js';
 import { TIER_LABELS, TEMPERAMENT_LABELS } from './pilots.js';
 import {equipmentIcon, commodityIcon} from './itemIcons.js';
 import {FullscreenUI, installStripMarkup, updateStripMarkup, careerFileKeys} from './fullscreenUi.js';
@@ -3886,13 +3887,13 @@ export class GameUI {
                 actions.push(button('bench',pilot.ship,t('Stand down')));
                 if(berth.reason && berth.locationId===player.dockedAt)actions.push(button('service',pilot.ship,t('Service')));
             } else for(const id of hulls)actions.push(button(hired?'assign':'hire',id,
-                t(hired?'Assign {ship}':'Hire with {ship}',{ship:SHIPS[id].name}),!hired && (wing.pilots.length>=seats || pilot.fee>player.credits)));
+                t(hired?'Assign {ship}':'Hire with {ship}',{ship:SHIPS[shipModel(id)].name+shipNumber(id)}),!hired && (wing.pilots.length>=seats || pilot.fee>player.credits)));
             if(hired)for(const [id,b] of Object.entries(player.storedShips))if(b.lost===pilot.id)
-                actions.push(button('replace',id,t('Replace {ship} · {cost}',{ship:SHIPS[id].name,cost:formatCredits(deductible(id))}),player.credits<deductible(id)));
-            const status=berth?SHIPS[pilot.ship].name+' · '+(i>=seats?t('No seat'):berth.locationId!==player.dockedAt?LOCATIONS[berth.locationId].shortName:t(berth.reason??'Ready')):t('Waiting');
+                actions.push(button('replace',id,t('Replace {ship} · {cost}',{ship:SHIPS[shipModel(id)].name+shipNumber(id),cost:formatCredits(deductible(id))}),player.credits<deductible(id)));
+            const status=berth?SHIPS[shipModel(pilot.ship)].name+shipNumber(pilot.ship)+' · '+(i>=seats?t('No seat'):berth.locationId!==player.dockedAt?LOCATIONS[berth.locationId].shortName:t(berth.reason??'Ready')):t('Waiting');
             return `<article class="sx-panel crew-card">${this.portraitImage(pilot.id,pilot.name,'independents',pilot.portraitIndex)}
                 <div><h3>${escapeHtml(pilot.name)}</h3><span>${t(pilot.tier==='novice'?'Rookie':TIER_LABELS[pilot.tier])} · ${t(TEMPERAMENT_LABELS[pilot.temperament])}</span>
-                <p>${hired?escapeHtml(status):formatCredits(pilot.fee)}</p></div><div class="crew-actions">${actions.join('')}</div></article>`;
+                <p>${hired?escapeHtml(status):formatCredits(pilot.fee)}</p>${hired?`<small>${t('Sorties')} · ${pilot.sorties}</small>`:''}</div><div class="crew-actions">${actions.join('')}</div></article>`;
         };
         const offers=crewOffers(this.save).filter(p=>!wing.pilots.some(h=>p.id===h.id));
         return `<section class="crew-desk"><div class="sx-panel sx-panel-head"><h2>${t('WING')} · ${wing.pilots.filter(p=>p.ship).length}/${seats}</h2>
@@ -5512,7 +5513,7 @@ export class GameUI {
         return `<svg class="ship-outline ${className}" viewBox="${profile.minX - 1} ${profile.minZ - 1} ${profile.maxX - profile.minX + 2} ${profile.maxZ - profile.minZ + 2}" aria-hidden="true" focusable="false"><path d="${shipProfilePath(profile)}" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width=".5" stroke-linejoin="round"/><path d="${shipProfilePath(profile, true)}" fill="none" stroke="currentColor" stroke-width=".32" opacity=".65" stroke-linejoin="round"/></svg>`;
     }
     renderShipyard() {
-        const stockIds = [...new Set([...(LOCATIONS[this.dockLocation].shipsForSale ?? []), ...Object.keys(this.save.player.storedShips ?? {})])].sort((a,b)=>(SHIPS[a].tier-SHIPS[b].tier)||SHIPS[a].price-SHIPS[b].price);
+        const stockIds = [...new Set([...(LOCATIONS[this.dockLocation].shipsForSale ?? []), ...Object.keys(this.save.player.storedShips ?? {})])].sort((a,b)=>(SHIPS[shipModel(a)].tier-SHIPS[shipModel(b)].tier)||SHIPS[shipModel(a)].price-SHIPS[shipModel(b)].price);
         if (!stockIds.length)
             return `<div class="shipyard-grid"><p class="market-empty sx-hint">${t('No hulls for sale at this port.')}</p></div>`;
         const selectedId = stockIds.includes(this.shipDetailId) ? this.shipDetailId : stockIds[0];
@@ -5526,24 +5527,24 @@ export class GameUI {
         </div>`;
     }
     renderShipSelector(saleId, selectedId) {
-        const ship = SHIPS[saleId];
+        const ship = SHIPS[shipModel(saleId)];
         const active = this.save.player.shipId === saleId;
         const selected = selectedId === saleId;
         return `<button type="button" class="ship-stock-option sx-row ${selected ? 'is-selected' : ''} ${active ? 'is-current' : ''}" data-ship-detail="${saleId}" aria-pressed="${selected}">
           <span class="ship-stock-art sx-row-icon">${this.shipSilhouette(ship.variant)}</span>
-          <span class="sx-row-main"><b>${escapeHtml(ship.name)}</b><small>T${ship.tier} · ${escapeHtml(t(shipRoleLabel(ship.role)))}</small></span>
+          <span class="sx-row-main"><b>${escapeHtml(ship.name+shipNumber(saleId))}</b><small>T${ship.tier} · ${escapeHtml(t(shipRoleLabel(ship.role)))}</small></span>
           <span class="sx-row-side"><strong class="sx-price ${active ? 'is-current' : ''}">${active ? t('CURRENT SHIP') : this.save.player.storedShips?.[saleId] ? t('STORED') : formatCredits(dealerPrice(this.save.player, ship.price))}</strong></span>
         </button>`;
     }
     renderShipCard(saleId) {
-        const ship = SHIPS[saleId];
+        const ship = SHIPS[shipModel(saleId)];
         const current = SHIPS[this.save.player.shipId] ?? SHIPS.wayfarer;
         const active = this.save.player.shipId === saleId;
         const tradeIn = Math.round(current.price * HULL_TRADE_IN_RATE);
         const stored = this.save.player.storedShips?.[saleId];
         const amountDue = stored ? 0 : dealerPrice(this.save.player, ship.price) - tradeIn;
         const keepQuote = quoteShipTrade(this.save.player, saleId, {keepCurrent:true,cargoMass:cargoMass(this.save.player)});
-        const hardpoints = HARDPOINT_SPECS[saleId] ?? { guns: [], launchers: [], utility: [] };
+        const hardpoints = HARDPOINT_SPECS[shipModel(saleId)] ?? { guns: [], launchers: [], utility: [] };
         const carriedMass = cargoMass(this.save.player);
         const quote = active ? { ok: false, code: 'already-owned' } : quoteShipTrade(this.save.player, saleId, { cargoMass: carriedMass });
         const capacity = quote.cargoCapacity ?? ship.cargo;
@@ -5562,7 +5563,8 @@ export class GameUI {
             ['AFTERBURNER', displaySpeed(ship.afterburnSpeed), displaySpeed(ship.afterburnSpeed) - displaySpeed(current.afterburnSpeed), 0, best((entry) => displaySpeed(entry.afterburnSpeed))],
         ];
         const specLabel=label=>t({'CRUISE SPEED':'Speed','ACCELERATION':'Accel.','TURN RATE':'Turning','SHIELD':'Shield','HULL INTEGRITY':'Hull','CARGO':'Cargo'}[label]??label);
-        const fittings = fittingBudget(saleId);
+        const fittings = fittingBudget(shipModel(saleId));
+        const wingQuote=wingPurchase(this.save,saleId);
         const missingCredits = Math.max(0, amountDue - Number(this.save.player.credits ?? 0));
         const excessCargo = Math.max(0, carriedMass - capacity);
         const blockedMessage = quote.code === 'stored-elsewhere' ? t('Stored at {place}', { place: LOCATIONS[stored.locationId]?.name ?? t('Unknown destination') }) : quote.code === 'reputation-required' ? t('{faction} standing {value} required', { faction: t(FACTION_NAMES[quote.requiredFaction]), value: quote.requiredReputation }) : quote.code === 'insufficient-credits'
@@ -5589,6 +5591,7 @@ export class GameUI {
               <div class="ship-spec-grid ship-spec-more">${stats.slice(6).map(spec).join('')}</div>
               <p class="ship-description sx-copy">${escapeHtml(t(ship.description))}</p>
               ${ship.price ? `<p class="ship-career-note">${t('Allow {low}–{high} for fittings.', { low: formatCredits(dealerPrice(this.save.player, fittings.low)), high: formatCredits(dealerPrice(this.save.player, fittings.high)) })}</p>` : ''}
+              ${wingQuote?`<button class="sx-btn sx-btn-secondary" data-ui-command="crew" data-action="buy" data-pilot="${wingQuote.cost}" data-ship="${saleId}" ${wingQuote.cost>this.save.player.credits?'disabled':''}>${t('Buy for wing')} · ${formatCredits(wingQuote.cost)}</button>`:''}
               <p class="ship-handling-note">${t('Handling falls up to 24% as the cargo hold fills.')}</p>
             </div>
             ${active ? '' : `<div class="ship-trade-panel">

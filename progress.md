@@ -2696,3 +2696,5 @@ Follow-up: living frontier on 0.8.2sk.
 - The full run passed 2,231 of 2,239 tests before supplying the ignored collision files. All 56 hull tests then passed. Targeted career, pricing, board and frontier checks passed after tuning.
 
 Follow-up: hired career wingmen. Phase 1 adds a persistent hired escort, guarded combat, travel, servicing, insurance and settlement. Focused flight and tutorial tests passed (15).
+
+Phase 2 adds independent ship slots, the local fit selector, direct purchases, mixed orders, training, rival memory and eight script cues. Duplicate ownership, import, quote and progression checks passed.
