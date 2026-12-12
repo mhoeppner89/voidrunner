@@ -1,3 +1,10 @@
+## 0.8.2sk — Frontier yards
+
+- Later work pays more. In a tier II ship in dangerous space a career earns about twice what it did at home, and in a tier III ship in the most dangerous space about four times as much. Bounties grow with the danger of the region and the size of the mark's ship.
+- Equipment costs much more: about twice as much at tier I, three times at tier II and twelve times at tier III. The first reactor upgrade still costs 6,000. Tier III ships cost about a million credits.
+- The best ships are sold where they are needed. Home and Meridian Core yards sell tier I and II hulls. The Artemis, Victoria and Bellona are sold at Nacre in Pale Ring, the Odin at Alliance yards, and the Atlas Hauler at Rivet Yard and Cinder. Alliance hulls are sold only in Acheron.
+- Some Red Talon aces in the most dangerous space fly an Artemis in Red Talon paint, with an ion blaster and seeker missiles, and their warrants pay for the bigger ship.
+
 ## 0.8.2sj — Word gets around
 
 - Something happens on the way more often: about every three to four minutes of flight a call comes in that you can answer or ignore. New ones join the distress calls: a Concord patrol fighting Red Talons that you can join on either side, a nervous smuggler with three sealed crates for a nearby den, a dark derelict whose recorder still holds a market price, and a tip about a wanted pirate nearby.
