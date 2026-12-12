@@ -507,6 +507,7 @@ const actions = {
     chooseRaceHull:id=>session?.chooseRaceHull(id),
     sellAllCargo: (den) => session?.sellAllCargo(den),
     acceptMission: (missionId) => session?.acceptMission(missionId),
+    switchMiningOrder: (missionId) => session?.switchMiningOrder(missionId),
     discardMission: (missionId) => session?.discardMission(missionId),
     chooseExploration: choice=>session?.chooseExploration(choice),
     explorationJournalAction: action=>session?.explorationJournalAction(action),

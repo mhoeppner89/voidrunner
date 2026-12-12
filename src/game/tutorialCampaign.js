@@ -175,7 +175,14 @@ export const tutorialDialogue=(save,personId)=>{
     if(personId==='paul'&&q.flags.paulInvited&&['rin-cairn','launch-black-box'].includes(q.stepId))return 'I will meet you outside. My repair drones are ready.';
 };
 
-export const tutorialTradePrice=(save,locationId,commodityId)=>{const q=getTutorialQuest(save);if(commodityId!=='food'||!isTutorialActive(save)||q.flags.campaignVersion!==2)return;return locationId==='helix'&&['meet-family','buy-supplies','launch-helix'].includes(q.stepId)?80:locationId==='vesper'&&q.stepId==='sell-supplies'?175:undefined;};
+export const tutorialTradePrice = (save, locationId, commodityId) => {
+    const q = getTutorialQuest(save);
+    if (commodityId !== 'food' || !isTutorialActive(save) || q.flags.campaignVersion !== 2) return;
+    if (locationId === 'helix' && ['meet-family','buy-supplies','launch-helix'].includes(q.stepId)) return 80;
+    // Keep the same counter price through the rest of the delivery stop.
+    // Finishing Rin's order must not open a cheaper immediate buyback.
+    if (locationId === 'vesper' && ['sell-supplies','fit-upgrade','mining-contract','mine-shardbelt'].includes(q.stepId)) return 175;
+};
 
 // On-demand cards contain only the present task and an actionable hint.
 const CARD_COPY = Object.freeze({

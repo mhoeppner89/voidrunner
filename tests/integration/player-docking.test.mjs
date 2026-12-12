@@ -79,11 +79,11 @@ for (const id of Object.keys(STATION_DOCKS)) {
     });
 }
 
-test('planet arrivals retain existing behavior', () => {
+test('planet arrivals leave a glide to the landing boundary', () => {
     const session = fixture('vesper');
     assert.equal(beginPlayerDocking(session, 'vesper'), false);
     assert.equal(preparePlayerLaunch(session, 'vesper'), null);
-    assert.equal(hyperdriveArrivalRadius(LOCATIONS.vesper), LOCATIONS.vesper.radius + 7000);
+    assert.equal(hyperdriveArrivalRadius(LOCATIONS.vesper), LOCATIONS.vesper.dockRadius + 900);
 });
 
 test('station hyperdrive arrivals leave room for the full landing beacon approach', () => {

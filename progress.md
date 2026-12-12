@@ -2681,3 +2681,8 @@ All 2,165 automated tests passed with the eight local collision fixtures present
 Follow-up: keep fighters moving around fresh capital wreckage. The 36-pass baseline and the Blade / Red Njord trace are under `output/debris/`. At seed 718 the pilot changed sides during the first turn and the hull forecast cut thrust on 75 of 118 ticks below 30% cruise.
 - Wreck bends now allow for turn response and compare clearance around the spinning sections. The straight momentum sweep, nose ray and rotating hull forecast remain active. All 36 capital passes cleared with no hard brakes or contacts, and all 12 fighter passes were unchanged.
 - All 90 route duels and three cliff tiers matched the base apart from CPU time. All 2,175 tests passed. The extra moving Brigid case at seed 6 cleared after a wide emergency turn in Chrome. See `output/debris/report.md` for the measurements.
+
+Follow-up: career flow on 0.8.2sh.
+- Measured the same five deliveries and five home approaches on the base and branch. The planetary glide now takes 15.03 seconds and the physical gate approach 8.10. Station geometry and the landing films stay unchanged.
+- Launch carries freight and explicit courses. The board keeps taken rows, groups destinations and shows free hold mass. The first trade tip favours a local purchase.
+- See output/career-flow/report.md for the profile checks, timing method and screenshots.

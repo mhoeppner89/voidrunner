@@ -196,7 +196,7 @@ export function spawnRival(s,position,mission,restoring=false) {
         if(snapshot.rotation){lead.rotation=[...snapshot.rotation];lead.prevRotation?.set(lead.rotation);}
         restoreFighterDrive(lead,snapshot);
     }
-    if(r.meetings>=3 && (!snapshot || snapshot.wingAlive)){
+    if(snapshot ? snapshot.wingAlive : (mission?.escortCount ?? (r.meetings >= 3))){
         const escort=s.spawnShip('escort',escortPoint(s,lead));
         lead.rivalEscort=escort;wingmen.push(escort);
     }

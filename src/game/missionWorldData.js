@@ -337,8 +337,8 @@ export const generateWreckNodes = (seed, depleted, scanned = []) => {
 
 // A mining claim needs a specific, still-rich rock: contracts stake one of
 // the monoliths, with static bodies as a deterministic fallback.
-export const miningClaimCandidates = (seed, depleted, scanned = []) => {
-    const field = generateShardbeltDeposits(seed, depleted, scanned);
+export const miningClaimCandidates = (seed, depleted, scanned = [], settled = []) => {
+    const field = generateShardbeltDeposits(seed, depleted, scanned).filter(node => !settled.includes(node.id));
     const monoliths = field.filter((node) => node.id.startsWith('asteroid-monolith-') && node.remaining >= 4);
     if (monoliths.length)
         return monoliths;

@@ -134,8 +134,15 @@ try {
     assert.equal(await planned(),'dovetail-cooperative-plant');
     await page.evaluate(async()=> {
         const r=__VOID_PRIVATEER__.getRuntime();await r.launch();
-        r.ui.hideStory(false);cancelAnimationFrame(r.frameId);
+        r.ui.hideStory(false);
         r.openMap();
+    });
+    // The departure frame draws the cockpit behind the map and releases the cover.
+    await page.waitForFunction(() => !__VOID_PRIVATEER__.getRuntime().departureHandoff);
+    await page.evaluate(() => {
+        const r = __VOID_PRIVATEER__.getRuntime();
+        cancelAnimationFrame(r.frameId);
+        if (r.save.player.currentTargetId !== r.save.player.navTargetId) throw Error('Route lost its gate lock');
     });
     assert.equal(await planned(),'dovetail-cooperative-plant');
     assert.equal(await map.locator('.dock-map-contracts').count(),0);

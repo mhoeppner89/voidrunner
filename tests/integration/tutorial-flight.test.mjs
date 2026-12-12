@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {tutorialFixture} from '../helpers/tutorial.mjs';
 import {tutorialWreckPoint} from '../../src/game/tutorialRuntime.js';
-import {LOCATIONS} from '../../src/game/data.js';
+import {LOCATIONS,hyperdriveArrivalRadius} from '../../src/game/data.js';
 import {graveyardWreckInteriorAt} from '../../src/game/worldData.js';
 
 test('flight inputs and both cockpit monitor actions complete the flight lesson',()=>{
@@ -11,7 +11,7 @@ test('flight inputs and both cockpit monitor actions complete the flight lesson'
 });
 test('afterburner learning starts only during the Vesper approach, and does not block landing',()=>{
  const {save,quest,session}=tutorialFixture('fly-vesper'),p=save.player,v=LOCATIONS.vesper;p.dockedAt=undefined;p.navTargetId=p.currentTargetId='vesper';p.position=[v.position[0],v.position[1],v.position[2]+v.radius+70000];p.velocity=[0,0,-session.playerStats().maxSpeed];session.afterburning=true;
- session.updateTutorialFlightChecks(3,{});assert.ok(!quest.flags['learned-boost']);p.position[2]=v.position[2]+v.radius+7000;session.autopilot=true;session.updateTutorialFlightChecks(3,{});assert.ok(!quest.flags['learned-boost']);session.autopilot=false;
+ session.updateTutorialFlightChecks(3,{});assert.ok(!quest.flags['learned-boost']);p.position[2]=v.position[2]+hyperdriveArrivalRadius(v);session.autopilot=true;session.updateTutorialFlightChecks(3,{});assert.ok(!quest.flags['learned-boost']);session.autopilot=false;
  session.updateTutorialFlightChecks(1,{});session.afterburning=false;session.updateTutorialFlightChecks(1,{});assert.ok(!quest.flags['learned-boost'],'two seconds must be continuous');session.afterburning=true;session.updateTutorialFlightChecks(2,{});assert.ok(quest.flags['learned-boost']);assert.equal(quest.stepId,'fly-vesper');
  session.handleTutorialEvent('docked',{locationId:'vesper'});assert.equal(quest.stepId,'sell-supplies');
 });

@@ -61,7 +61,7 @@ import { DRYDOCK } from './locations/drydockLayout.js';
 import { createDockMesh } from './locations/drydock.js';
 import { siteFixtureMesh } from './marchSiteFixtures.js';
 import { createChartedBody,prepareChartedSurface,createRingPlane,createCometTail,createServiceBeacon,createSurfacePort,createTransferFixtures,batchTransferFixtures } from './marchScenery.js';
-import { LOCATIONS, SUN_POSITION, hyperdriveArrivalRadius, sunPositionForSystem } from './data.js';
+import { LOCATIONS, SUN_POSITION, JUMP_POINT_ACTIVATION_RADIUS, sunPositionForSystem } from './data.js';
 import { createVoxelShipModel, paletteForFaction, shipVariantForRole } from './voxelModels.js';
 import { clamp, seededRandom } from './random.js';
 import { GRAVEYARD_MODEL_COLLIDERS, GRAVEYARD_MODEL_WRECKS, getAsteroidBaseMeshes, getGraveyardGeometry, getWreckNodeGeometry, getDamagedWreckNodeGeometry, salvageImpactFace, wreckNodeVisualScale } from './worldData.js';
@@ -2698,7 +2698,7 @@ export class SpaceRenderer {
             this.queuedStationGate = undefined;
             // A pilot can break off the approach before the link goes quiet.
             const distance = this.camera.position.distanceTo(this.tmpPosition.fromArray(gate.position));
-            if (gate.id === this.armedJumpPointId || distance <= hyperdriveArrivalRadius(gate) + 1) {
+            if (gate.id === this.armedJumpPointId || distance <= JUMP_POINT_ACTIVATION_RADIUS + 1) {
                 this.prefetchStationSystem(gate.destinationSystemId, 'low');
                 this.wreckCacheAfter = now + 5000;
                 return;

@@ -1,3 +1,14 @@
+## 0.8.2si — Career that pays every way
+
+- Every career pays about the same now: trading, freight, bounty hunting, mining and salvage all earn roughly 7,000–7,800 credits a minute. Riskier work pays more: jobs in dangerous space earn 10, 30 or 60 % extra, and freight that crosses a gate pays 4,000 for the first gate and 3,000 for each further one.
+- Buying and selling straight back at the same counter no longer makes money. Prices move with stock the same way in both directions, and dealers stock only a few gold ingots, at mining ports.
+- Ships from the Loki up cost twice as much, so the next hull is a real goal.
+- Warrants say whether the mark flies with a wingman and pay extra for it. Catching the mark before it docks pays an intercept bonus, unless you fly out with cargo aboard.
+- Guild members get their own postings that pay 25 % more: priority freight, registry warrants, guild claims, salvage rights and syndicate runs.
+- Planet approaches take about 15 seconds instead of 30, and the drive drops you closer to a gate. Launching with a delivery locks its destination for you.
+- The contract board groups jobs by destination with their combined bond, marks taken work and keeps the list open after you accept. The bar tips a local trade first.
+- Mara, Rin and Paul each have a two-part job. Paul can send you to Cairn, where the Mourning Ledger waits. Some warrants place the mark at a field entrance, and mining desks offer short six-unit orders.
+
 ## 0.8.2sh — Flying through wreckage
 
 - Fighters no longer brake for debris from a fighter that just exploded. They fly through it at speed and knock the pieces aside.

@@ -2511,6 +2511,52 @@
       }
     },
     {
+      "id": "mara.localcontracts.mara-bell-1.briefing",
+      "speaker": "mara",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/localContracts.js",
+        "key": "mara-bell-1.briefing"
+      },
+      "text": {
+        "en": "The old shift bell cracked. Take it down to Vesper. The foundry owes me a favor.",
+        "de": "Die alte Schichtglocke hat einen Sprung. Bring sie nach Vesper runter. Die Gießerei schuldet mir noch was."
+      },
+      "hash": {
+        "en": "dfca3d1bde025a54627d8ec1fa57dcc8b11ef28e1ebc30c33479d8f8914e23d1",
+        "de": "3eb9ad50e4e20ad09b32da1d949d7e91f1c7f285d328ffc833b3d32250b2ad72"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Die alte Schichtglocke hat einen Sprung. Bring sie nach Vesper runter. Die Gießerei schuldet mir noch was.",
+        "en": "The old shift bell cracked. Take it down to Vesper. The foundry owes me a favor."
+      }
+    },
+    {
+      "id": "mara.localcontracts.mara-bell-2.briefing",
+      "speaker": "mara",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/localContracts.js",
+        "key": "mara-bell-2.briefing"
+      },
+      "text": {
+        "en": "They melted it down! Twelve little bells, one for each of the old crew. Get them to Helix before the last shift clocks out.",
+        "de": "Sie haben sie eingeschmolzen! Zwölf kleine Glocken, für jeden aus der alten Mannschaft eine. Bring sie nach Helix, bevor die letzte Schicht Feierabend hat."
+      },
+      "hash": {
+        "en": "9390910e3cb321981dd678f4ce2fac6cdd852c94fab664bb78e1bbb0a3d3fe1f",
+        "de": "37406f5625f80ec3c459fc21f6ed0f45a06fc1c94630edd70cb6005c7d3b102b"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Sie haben sie eingeschmolzen! Zwölf kleine Glocken, für jeden aus der alten Mannschaft eine. Bring sie nach Helix, bevor die letzte Schicht Feierabend hat.",
+        "en": "They melted it down! Twelve little bells, one for each of the old crew. Get them to Helix before the last shift clocks out."
+      }
+    },
+    {
       "id": "mara.tutorialcampaign.tutorialdialogue.mara-vek",
       "speaker": "mara",
       "context": "station",
@@ -4812,6 +4858,52 @@
       "spoken": {
         "de": "Einer hinter dir! Dreh ab!",
         "en": "Tail! Get off that line!"
+      }
+    },
+    {
+      "id": "paul.localcontracts.paul-tag-1.briefing",
+      "speaker": "paul",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/localContracts.js",
+        "key": "paul-tag-1.briefing"
+      },
+      "text": {
+        "en": "I pulled a bag of name tags out of a wreck. Take them to Merrit Voss at Cairn Yard. They’re for the recovery ledger.",
+        "de": "Ich hab einen Beutel mit Namensmarken aus einem Wrack geholt. Bring sie zu Merrit Voss auf Cairn Yard. Die sind fürs Bergungsregister."
+      },
+      "hash": {
+        "en": "223d9245f3c6fc5ccb2d623cc6695fa0e0bb8be71989359d75479df2480af2fb",
+        "de": "6fa79daaee7a27c3ebedf42d770a8593794e56394ae132fc98c6e671b156a1cf"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Ich hab einen Beutel mit Namensmarken aus einem Wrack geholt. Bring sie zu Merrit Voss auf Cairn Yard. Die sind fürs Bergungsregister.",
+        "en": "I pulled a bag of name tags out of a wreck. Take them to Merrit Voss at Cairn Yard. They’re for the recovery ledger."
+      }
+    },
+    {
+      "id": "paul.localcontracts.paul-tag-2.briefing",
+      "speaker": "paul",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/localContracts.js",
+        "key": "paul-tag-2.briefing"
+      },
+      "text": {
+        "en": "One of those tags is mine. They’re about to pay out on me! Get it back to Rookhaven before my sister gets the letter.",
+        "de": "Eine der Marken gehört mir. Die wollen schon meine Versicherung auszahlen! Bring sie zurück nach Rookhaven, bevor meine Schwester den Brief kriegt."
+      },
+      "hash": {
+        "en": "798bb8c840dd0f8bd23c983e5e5adc1a390ec3a9b9f3022938b2cb950bee8284",
+        "de": "a5797789dff6d3ee4019edd4193338a8b7fab791ba2c24fae510c81e53654025"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Eine der Marken gehört mir. Die wollen schon meine Versicherung auszahlen! Bring sie zurück nach Rookhaven, bevor meine Schwester den Brief kriegt.",
+        "en": "One of those tags is mine. They’re about to pay out on me! Get it back to Rookhaven before my sister gets the letter."
       }
     },
     {
@@ -82439,6 +82531,52 @@
       "spoken": {
         "de": "Einer hinter dir! Dreh ab!",
         "en": "Tail! Get off that line!"
+      }
+    },
+    {
+      "id": "rin.localcontracts.rin-film-1.briefing",
+      "speaker": "rin",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/localContracts.js",
+        "key": "rin-film-1.briefing"
+      },
+      "text": {
+        "en": "I left a reel on Azure. Take it to the race desk at Cairn. I want a print of my first win.",
+        "de": "Auf Azure liegt noch ein Film von mir. Bring ihn ins Rennbüro auf Cairn. Ich will einen Abzug von meinem ersten Sieg."
+      },
+      "hash": {
+        "en": "22f8b5e267cac36f71bbc3e59c0f212f862ca954310316d4a600c07b307a643f",
+        "de": "8b0f4df31a73766d617c46c91b21c3562b37014166f18c54b5c098b349ebd6fa"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Auf Azure liegt noch ein Film von mir. Bring ihn ins Rennbüro auf Cairn. Ich will einen Abzug von meinem ersten Sieg.",
+        "en": "I left a reel on Azure. Take it to the race desk at Cairn. I want a print of my first win."
+      }
+    },
+    {
+      "id": "rin.localcontracts.rin-film-2.briefing",
+      "speaker": "rin",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/localContracts.js",
+        "key": "rin-film-2.briefing"
+      },
+      "text": {
+        "en": "Dead heat. Two noses on the line. Take both prints to the bar on Azure. I'll tell them about the tie myself.",
+        "de": "Totes Rennen. Beide gleichzeitig im Ziel. Bring beide Abzüge in die Bar auf Azure. Vom Gleichstand erzähl ich ihnen lieber selbst."
+      },
+      "hash": {
+        "en": "60eef8d52befc6d6be071f19f2fa4ae57511294b6ce72fce91e254d7ddee4d0e",
+        "de": "d87d14ec05b00874e9d2612fa3cb9822311eeff533fbbb4072b89cabeef6d1ee"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Totes Rennen. Beide gleichzeitig im Ziel. Bring beide Abzüge in die Bar auf Azure. Vom Gleichstand erzähl ich ihnen lieber selbst.",
+        "en": "Dead heat. Two noses on the line. Take both prints to the bar on Azure. I'll tell them about the tie myself."
       }
     },
     {

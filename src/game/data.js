@@ -204,7 +204,7 @@ const HELIOS_LOCATIONS = {
         radius: 880,
         dockRadius: 1420,
         faction: 'independents',
-        guilds: ['merchant'],
+        guilds: ['merchant', 'salvage'],
         accent: '#d89a43',
         secondary: '#623b24',
         description: 'A rotating freeport built around a refinery spindle. Busy, loud, and commercially neutral.',
@@ -666,7 +666,7 @@ export const SHIPS = {
         className: 'VX-22 Frontier Heavy',
         variant: 'warden',
         personality: "Armored heavy bomber",
-        price: 210000,
+        price: 420000,
         description: "Three heavy launcher racks and defensive turrets support sustained attack runs. Strong armor, slow pursuit and a large turning circle.",
         maxSpeed: 60,
         afterburnSpeed: 95,
@@ -693,7 +693,7 @@ export const SHIPS = {
     },
     demon: {
         id:'demon', name:'Morrigan', className:'Twin-hull Interceptor', variant:'demon',
-        role:'interceptor', tier:2, price:100000, progressesTo:['lancer'],
+        role:'interceptor', tier:2, price:200000, progressesTo:['lancer'],
         personality:'Fast close-range interceptor',
         description:'A compact twin-hull interceptor with four forward guns, seeker missiles and powerful paired engines.',
         maxSpeed:75, afterburnSpeed:125, acceleration:45, angularAcceleration:4.2, angularDamping:3.1, lateralMultiplier:1.2,
@@ -702,7 +702,7 @@ export const SHIPS = {
     },
     mule: {
         id:'mule', name:'Argo', className:'Armored Medium Freighter', variant:'mule',
-        role:'transport', tier:2, price:110000, progressesTo:['atlas'],
+        role:'transport', tier:2, price:220000, progressesTo:['atlas'],
         personality:'Protected convoy freighter',
         description:'An armored transport with a substantial hold, three drives and two defensive PDC positions. Less cargo and industry capacity than Atlas.',
         maxSpeed:40, afterburnSpeed:60, acceleration:15, angularAcceleration:1.1, angularDamping:2.6,
@@ -718,7 +718,7 @@ export const SHIPS = {
         className: 'TX-4 Courier Interceptor',
         variant: 'talon',
         personality: 'Fast, fragile striker',
-        price: 110000,
+        price: 220000,
         description: 'A light, twitchy interceptor built to outrun and out-turn anything it cannot outgun.',
         maxSpeed: 80,
         afterburnSpeed: 130,
@@ -743,7 +743,7 @@ export const SHIPS = {
         className: 'BP-2 Rock Hauler',
         variant: 'prospector',
         personality: 'Slow, cavernous miner',
-        price: 90000,
+        price: 180000,
         description: 'A reinforced ore barge with a deep hold and the patience to sit on a deposit until it is dry.',
         maxSpeed: 40,
         afterburnSpeed: 60,
@@ -766,7 +766,7 @@ export const SHIPS = {
         className: 'LN-9 Pursuit Hunter',
         variant: 'lancer',
         personality: "Elite pursuit interceptor",
-        price: 225000,
+        price: 450000,
         description: 'A warrant runner armed and shielded for long chases that end in a shooting match.',
         maxSpeed: 85,
         afterburnSpeed: 140,
@@ -790,7 +790,7 @@ export const SHIPS = {
         className: 'AT-5 Bulk Freighter',
         variant: 'atlas-freighter',
         personality: "Heavy industrial freighter",
-        price: 230000,
+        price: 460000,
         description: "Four drone bays, four defensive turrets and a vast hold support mining and bulk freight. Slow acceleration makes route planning and escorts valuable.",
         maxSpeed: 35,
         afterburnSpeed: 55,
@@ -814,7 +814,7 @@ export const SHIPS = {
         "description": "Heavy forward guns and three defensive turret positions. Strong sustained pressure, limited cargo and less agility than an interceptor.",
         "tier": 3,
         "role": "fighter",
-        "price": 230000,
+        "price": 460000,
         "maxSpeed": 60,
         "afterburnSpeed": 95,
         "acceleration": 30,
@@ -839,6 +839,8 @@ export const LOCATION_ORDER = Object.freeze([
     ...Object.keys(GENERIC_STATION_PORTS), ...Object.keys(MARCH_LOCATIONS), ...Object.keys(SECTOR_LOCATIONS),
 ].filter(id => Object.hasOwn(LOCATIONS, id)));
 export const SYSTEM_MAP_EXTENT = 256000;
+export const HYPERDRIVE_CRUISE_SPEED = 50000;
+export const HYPERDRIVE_SPOOL_SECONDS = 2;
 export const ROUTE_DISTANCE_SCALE = 480;
 export const displaySpeed = (unitsPerSecond) => unitsPerSecond * 2;
 // NPC spawns stay well outside the cloud (their ships drift while the player
@@ -849,9 +851,9 @@ const FIELD_ENTRY_MARGIN = 250;
 // then resolves the final position into an approach-facing, collision-safe
 // capital-wreck pocket; see GameSession.setFieldEntryPosition.
 const FIELD_ARRIVAL_MARGIN = -60;
-// A system jump is a close-range interaction with the physical gate. Local
-// hyperdrive can carry the player to this boundary, but the actual inter-system
-// jump will not arm until the ship is within one kilometre of the centre.
+// A system jump is a close-range interaction with the physical gate. The gate
+// arms within 1,000 units. The drive lines up a shorter final run without
+// crossing the aperture. Ungated passages keep their original approach.
 export const JUMP_POINT_ACTIVATION_RADIUS = 1000;
 export const hyperdriveArrivalRadius = (location) => {
     if(location.kind==='waypoint')return 500;
@@ -859,15 +861,14 @@ export const hyperdriveArrivalRadius = (location) => {
     if (location.kind === 'field' || location.kind === 'graveyard' || location.kind === 'rings')
         return location.radius + FIELD_ARRIVAL_MARGIN;
     if (location.kind === 'jump-point')
-        return JUMP_POINT_ACTIVATION_RADIUS;
+        return location.discoveryRouteId ? JUMP_POINT_ACTIVATION_RADIUS : 500;
     // Station arrivals should begin outside the landing beacon ring. That
     // leaves a visible, flyable approach after the local hyperdrive drops out.
     if (location.kind === 'station') return Math.max(location.radius * 1.05, location.radius + 450);
-    // Planets are huge now: exit hyperdrive well clear of the surface so the
-    // approach reads as a long glide in (and the low-res surface texture stays
-    // out of close-up range). 7km above the surface.
+    // Measure the final glide from landing clearance, which varies by planet.
+    // Uninhabited planets have no landing zone.
     if (location.kind === 'planet')
-        return location.radius + 7000;
+        return location.dockRadius ? location.dockRadius + 900 : location.radius + 7000;
     return location.radius + 2000;
 };
 export const spawnClearance = (location) => {
