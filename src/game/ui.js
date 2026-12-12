@@ -40,7 +40,7 @@ import { ADVENTURE_DIALOGUES, dialogueText } from './adventureDialogues.js';
 import { HULL_TRADE_IN_RATE, quoteShipTrade } from './shipTrade.js';
 import { LOADOUT_KEYS, HARDPOINT_SPECS, OUTFIT_ITEMS, OUTFIT_ITEM_IDS, fittingBudget, resaleValue, itemAvailable, itemFitsMount, loadoutFor, quoteOutfitting } from './outfitting.js';
 import { playerStrengthValue, storyReadiness } from './playerStrength.js';
-import { dangerLabel } from './careerDanger.js';
+import { dangerLabel, liveRegion } from './careerDanger.js';
 import { barMessagesAt, hearBarMessage, contractRegionDanger, guildJoinCost, guildWork, warrantFormation, missionAvailableThroughGate, missionBriefing, missionTargetId, missionTitle } from './missions.js';
 import { getTutorialQuest, tutorialCampaignSummary, tutorialCardContent, tutorialDialogue, tutorialPeople, tutorialConversation, tutorialContentUnlocked, tutorialGateOpen, tutorialTradePrice, tutorialLaunchBlock, TUTORIAL_MINING_CONTRACT_ID, TUTORIAL_MARA_CALL_MIN_COMBAT_VALUE } from './tutorialCampaign.js';
 import { canMineWithHull, DRONE_BAY_CAPACITY, DRONE_TYPES, droneBayLayoutFor } from './droneData.js';
@@ -4437,7 +4437,7 @@ export class GameUI {
         const item = market[commodityId];
         const player = this.save.player;
         const owned = player.cargo[commodityId] ?? 0;
-        const marketPriceFor = (id) => den ? denPrice(this.dockLocation, id, market[id], this.save.world.seed, this.save.world.economyClock) ?? 0 : tutorialTradePrice(this.save,this.dockLocation,id) ?? market[id].lastPrice;
+        const marketPriceFor = (id) => den ? denPrice(this.dockLocation, id, market[id], this.save.world.seed, this.save.world.economyClock, this.save.world) ?? 0 : tutorialTradePrice(this.save,this.dockLocation,id) ?? market[id].lastPrice;
         const price = marketPriceFor(commodityId);
         const quantity = Math.max(1, Math.min(999, Math.floor(this.marketQuantity || 1)));
         const buyKind = den ? 'den-buy' : 'buy', sellKind = den ? 'den-sell' : 'sell';
@@ -4568,7 +4568,17 @@ export class GameUI {
     missionRisk(mission) {
         if (mission.kind === 'smuggle')
             return { label: t('ILLEGAL'), tone: 'illegal' };
-        const danger = Number(mission.danger) || 0;
+        // Keep the issuer's assessment of the job itself, updating only
+        // the route or target area's contribution since posting.
+        let danger = Number(mission.danger) || 0;
+        if (mission.nest || mission.rival || mission.postedDanger != null) {
+            const zone = LOCATIONS[mission.targetZone];
+            const current = zone ? liveRegion(this.save.world, zone.systemId, zone.id).danger
+                : contractRegionDanger(mission.origin, mission.destination, this.save.world);
+            if (mission.nest) danger = 2 + current;
+            else if (mission.rival) danger = current;
+            else danger += (current - mission.postedDanger) * 1.6;
+        }
         if (danger >= 2.5)
             return { label: t('EXTREME'), tone: 'extreme' };
         if (danger >= 1.65)
@@ -4604,6 +4614,7 @@ export class GameUI {
         return t(uppercase ? '{count} JUMPS' : '{count} jumps', { count });
     }
     missionProgress(mission) {
+        if (mission.nest) return missionTitle(mission);
         if (mission.kind === 'chart') {
             const sites = sitesByRoute.get(mission.routeId);
             return t('Fix {done}/{total}', {done:sites.filter(site => this.save.world.scannedNodes.includes(site.id)).length, total:sites.length});
@@ -4720,8 +4731,8 @@ export class GameUI {
             : '—';
         const look = this.missionLook(mission);
         const hops = Math.max(0, route.hops);
-        const zoneDanger = mission.kind === 'bounty' ? LOCATIONS[mission.targetZone]?.security.danger
-            : ['delivery', 'transport', 'smuggle'].includes(mission.kind) ? contractRegionDanger(mission.origin, mission.destination) : undefined;
+        const zoneDanger = mission.kind === 'bounty' ? liveRegion(this.save.world, LOCATIONS[mission.targetZone]?.systemId, mission.targetZone).danger
+            : ['delivery', 'transport', 'smuggle'].includes(mission.kind) ? contractRegionDanger(mission.origin, mission.destination, this.save.world) : undefined;
         return `<article class="mission-dossier sx-panel ${mission.kind} risk-${risk.tone}" style="--accent:${look.color}">
           <header class="mission-dossier-header"><div class="mission-dossier-title"><span class="mission-kind">${this.missionBadge(mission)} · ${risk.label}</span>${look.pips}<h3>${escapeHtml(missionTitle(mission))}</h3><p>${escapeHtml(t(mission.issuer ?? ''))}</p></div><div class="mission-reward"><span class="sx-label">${t('Reward')}</span><strong>${formatCredits(mission.reward)}</strong>${complication && !complicationLost ? `<small>+${formatCredits(complication.bonus)} ${t('bonus')}</small>` : ''}</div></header><div class="mission-dossier-scroll">
           ${mission.authored?`<p class="mission-briefing">${escapeHtml(missionBriefing(mission))}</p>`: ''}
@@ -7307,7 +7318,7 @@ export class GameUI {
           ${tutorialCampaignSummary(this.save)?.stepId==='plot-vesper'?`<p class="map-tutorial-instruction">${t('Select Vesper on the navigation map.')}</p>`:''}
           <div class="navigation-map-layout sector-map-layout">
             <section class="map-section system-map-section">
-              <div class="map-section-heading"><span>${t('SYSTEM POINTS')} <em class="system-star-key star-${escapeHtml(system.id)}"><i aria-hidden="true"></i>${t(stellarLabel(system))}</em></span><b>${escapeHtml(signals.get(headingTarget.id)?.name ?? mapLocationLabel(headingTarget))} · ${t('DANGER')}: ${t(headingTarget?.security.label ?? system.security.label)}</b></div>
+              <div class="map-section-heading"><span>${t('SYSTEM POINTS')} <em class="system-star-key star-${escapeHtml(system.id)}"><i aria-hidden="true"></i>${t(stellarLabel(system))}</em></span><b>${escapeHtml(signals.get(headingTarget.id)?.name ?? mapLocationLabel(headingTarget))} · ${t('DANGER')}: ${t(liveRegion(this.save.world, system.id, headingTarget?.id).label)}</b></div>
               <div class="system-map sector-system-map map-stage" aria-label="${escapeHtml(system.name)} ${t('Sector chart')}">
                 <div class="map-orbit orbit-a" aria-hidden="true"></div><div class="map-orbit orbit-b" aria-hidden="true"></div><div class="map-orbit orbit-c" aria-hidden="true"></div>
                 <div class="map-star star-${escapeHtml(system.id)}" aria-hidden="true"></div>
@@ -7321,7 +7332,7 @@ export class GameUI {
             const longWord = label.split(/\s+/).some(word => word.length >= 9);
             const objective = locations.get(id);
             const kind = this.save.player.discovered.includes(id) ? t(location.kind) : t('UNSURVEYED');
-            return `<button class="map-node kind-${location.kind} ${longWord ? 'long-label' : ''} ${signal ? `passage-signal signal-${signal.state}` : ''} ${selected ? 'selected' : ''} ${objective ? 'mission-objective' : ''}" style="left:${point.left.toFixed(2)}%;top:${point.top.toFixed(2)}%" data-map-layout="spatial" data-map-target-kind="location" data-map-target-id="${id}" title="${escapeHtml(signal?.progress ? signal.progress + ' · ' + signal.detail : signal?.detail ?? label)}" aria-label="${escapeHtml(label)} · ${escapeHtml(kind)} · ${t('DANGER')}: ${t(location.security.label)}${objective ? ` · ${mapObjectiveCount(objective)}` : ''}"><i aria-hidden="true">${signal?.mark ?? ''}</i><b>${escapeHtml(label)}</b></button>`;
+            return `<button class="map-node kind-${location.kind} ${longWord ? 'long-label' : ''} ${signal ? `passage-signal signal-${signal.state}` : ''} ${selected ? 'selected' : ''} ${objective ? 'mission-objective' : ''}" style="left:${point.left.toFixed(2)}%;top:${point.top.toFixed(2)}%" data-map-layout="spatial" data-map-target-kind="location" data-map-target-id="${id}" title="${escapeHtml(signal?.progress ? signal.progress + ' · ' + signal.detail : signal?.detail ?? label)}" aria-label="${escapeHtml(label)} · ${escapeHtml(kind)} · ${t('DANGER')}: ${t(liveRegion(this.save.world, system.id, id).label)}${objective ? ` · ${mapObjectiveCount(objective)}` : ''}"><i aria-hidden="true">${signal?.mark ?? ''}</i><b>${escapeHtml(label)}</b></button>`;
         }).join('')}
               </div>
             </section>
@@ -7391,7 +7402,7 @@ export class GameUI {
                 const objective = objectiveSystems.get(entry.id);
                 const {left, top} = points.get(entry.id);
                 const state = current ? t('CURRENT') : planned ? t('ROUTE SET') : t('VISIBLE');
-                const danger = SYSTEMS[entry.id]?.security.label ?? 'LOW';
+                const danger = liveRegion(this.save.world, entry.id).label;
                 return `<button class="regional-system system-${entry.id} ${current ? 'current' : ''} ${planned ? 'planned' : ''} ${objective ? 'mission-objective' : ''}" style="--chart-x:${left}%;--chart-y:${top}%" data-system-order="${index + 1}" data-map-target-kind="system" data-map-target-id="${entry.id}" aria-label="${escapeHtml(entry.name)} · ${escapeHtml(state)}${objective ? ` · ${mapObjectiveCount(objective)}` : ''} · ${t('DANGER')}: ${t(danger)}"><i aria-hidden="true"></i><b>${escapeHtml(entry.name)}</b></button>`;
             }).join('')}`;
         const crossings = panel.querySelector('.galaxy-sector-gates');

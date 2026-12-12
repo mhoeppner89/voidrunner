@@ -1,3 +1,4 @@
+import {localNest} from './frontier.js';
 import {SYSTEMS} from './galaxy.js';
 import {isTutorialActive} from './tutorialCampaign.js';
 import {t} from './i18n.js';
@@ -10,6 +11,7 @@ const REPEAT_GAP = 300;
 
 export const DEED_LINES = {
     family: {
+        cleared: ["You took on that whole gang? I’m glad you made it home."],
         rival: ["So that pirate is finally dead. I kept expecting you to come home on a tow."],
         warrant: [
             "You actually got that one? I lost a bet on it.",
@@ -22,6 +24,8 @@ export const DEED_LINES = {
         busted: ["I heard what they took out of your hold. How much did they fine you?"],
     },
     patron: {
+        nest: ["Two freighters hit in one night. The Talons have a nest by one of the gates."],
+        cleared: ["First time in weeks I’ve flown through here alone. I hear I owe you a drink."],
         rival: ["I hear you killed the pirate who kept coming after you. Think the others will let it go?"],
         warrant: ["Three hunters were after that bounty. You beat them all to it."],
         rescue: ["That crew you pulled out of trouble? They’re still arguing over who called for help."],
@@ -30,6 +34,8 @@ export const DEED_LINES = {
         busted: ["They caught you smuggling? I hope you got paid up front."],
     },
     traffic: {
+        nest: ["Watch the gates, pilot. We’ve lost two freighters to the Talons."],
+        cleared: ["Convoy’s through safely. Thanks for clearing the gate, pilot."],
         rival: ["Welcome back. Heard you finally shook that pirate for good."],
         warrant: [
             "Good hunting, pilot. Heard you collected quite a bounty.",
@@ -106,10 +112,16 @@ export function routineInspectionChance(report) {
 // cannot make the same speaker tell a story twice. Looking is side-effect free.
 export function recentDeed(save, channel, report) {
     const deeds = save.world.deeds;
-    if (!deeds?.length) return;
     const now = save.world.time;
     const radio = channel === 'traffic' || channel === 'pirate';
-    if (radio && deeds.some(d => now - Math.max(d.heard.traffic ?? -Infinity, d.heard.pirate ?? -Infinity) < 90)) return;
+    if (radio && deeds?.some(d => now - Math.max(d.heard.traffic ?? -Infinity, d.heard.pirate ?? -Infinity) < 90)) return;
+    // A warning stays local and leaves with the band. Unlike a completed
+    // deed, it remains relevant even after half an hour.
+    if (!report && DEED_LINES[channel].nest) {
+        const nest = localNest(save.world, save.player.systemId);
+        if (nest && nest.heard[channel] === undefined) return nest;
+    }
+    if (!deeds?.length) return;
     for (let i = deeds.length - 1; i >= 0; i--) {
         const d = deeds[i];
         if (report && report !== d || !DEED_LINES[channel][d.kind] || !known(save, d)

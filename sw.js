@@ -101,6 +101,7 @@ const CORE_ASSETS = [
   './src/game/data.js',
   './src/game/factions.js',
   './src/game/careerDanger.js',
+  './src/game/frontier.js',
   './src/game/combatFitScore.js',
   './src/game/combatFitFeatures.js',
   './src/game/combatFitCoefficients.js',

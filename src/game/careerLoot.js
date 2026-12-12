@@ -7,7 +7,7 @@ import {OUTFIT_ITEMS,BASE_OUTFIT_ITEMS,LOADOUT_KEYS} from './outfitting.js';
 import {createEquipmentRecord,rollEquipmentRecord,receiveEquipment,itemSurvivalChance,ownedLegendaries,CARGO_SURVIVAL_CHANCE} from './equipmentInventory.js';
 import {equipmentBaseId,equipmentName,migratePulseRecord,forgetEquipmentDefinition,rarityRank,EQUIPMENT_RARITIES} from './equipmentCatalog.js';
 import {seededRandom} from './random.js';
-import {careerEquipmentTier} from './careerDanger.js';
+import {careerLootTier} from './careerDanger.js';
 import {getEffectiveShipStats} from './shipStats.js';
 import {cargoFree} from './economy.js';
 import {hasSystem} from './galaxy.js';
@@ -25,7 +25,7 @@ export function equipCareerItems(session,ship,{tutorialMiningPirate=false}={}){
  const fit=ship.combatFit;if(!fit)return;
  const serial=++session.save.world.lootShipCounter|| (session.save.world.lootShipCounter=1);
  ship.lootKey=`loot-${session.save.world.seed}-${serial}`;
- const rng=seededRandom(ship.lootKey),regionTier=careerEquipmentTier(session.careerRegionAt(ship.position));
+ const rng=seededRandom(ship.lootKey),regionTier=careerLootTier(session.careerRegionAt(ship.position));
  // Even one oversized item costs a quarter of the hull's reactor output.
  const hullTier=SHIPS[fit.hullId].tier;
  const luck={veteran:.15,ace:.35}[ship.pilot?.tier]??0,owned=ownedLegendaries(session.save.player);

@@ -670,7 +670,7 @@ const pressureDetails = (routeReference, cargoInput, options = {}) => {
     if (proximity === undefined)
         proximity = args.options.atJumpPoint === false ? 0.55 : 1;
     proximity = clamp01(proximity);
-    const regionalPressure = routePiratePressure(route, args.options.arrivalSystemId);
+    const regionalPressure = routePiratePressure(route, args.options.arrivalSystemId, args.options.world);
     const pressure = clamp01(basePressure * routeMultiplier * proximity * regionalPressure);
     return {
         routeId: route.id,

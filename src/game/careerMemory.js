@@ -1,7 +1,7 @@
 // Named pilots share the normal traffic, combat, warrant and salvage paths.
 import {LOCATIONS, SHIPS} from './data.js';
 import {SYSTEMS} from './galaxy.js';
-import {careerRaidTier} from './careerDanger.js';
+import {careerRaidTier,liveRegion} from './careerDanger.js';
 import {isTutorialActive, tutorialGateOpen} from './tutorialCampaign.js';
 import {HOSTILE_REPUTATION, ALLIED_REPUTATION} from './factions.js';
 import {seededRandom} from './random.js';
@@ -84,7 +84,7 @@ export function patrolGreeting(s,ship) {
 }
 export function rememberPilot(s,ship,kind) {
     if(!ship || !quietSpace(s) || isTutorialActive(s.save) || ship.hull<=0 || ship.captured
-        || ship.capitalClass || ship.tutorialEnemy || ship.faction!=='pirates'
+        || ship.nestId || ship.capitalClass || ship.tutorialEnemy || ship.faction!=='pirates'
         || !['ace','veteran'].includes(ship.pilot?.tier))return false;
     const world=s.save.world;
     if(world.rival && !ship.rival || ship.rivalDeparted)return false;
@@ -138,7 +138,7 @@ export function scheduleMemoryArrival(s, birthJump=false, rng=seededRandom(s.sav
     if(political(faction) && rng()<hunterChance(player.reputation[faction])) {
         world.memoryArrival={kind:'hunters',system:system.id,at:world.time+30+rng()*30};
     }else if(r && r.jumps>=2 && (r.lastReturn===null || world.time-r.lastReturn>=600)
-        && system.security.piratePressure>=.3 && !isTutorialActive(s.save) && rng()<.15) {
+        && liveRegion(world,system.id).piratePressure>=.3 && !isTutorialActive(s.save) && rng()<.15) {
         world.memoryArrival={kind:'rival',system:system.id,at:world.time};
     }
 }

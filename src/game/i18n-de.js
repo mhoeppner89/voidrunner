@@ -26,6 +26,14 @@ import {EQUIPMENT_NAMING} from './equipmentNaming.js';
 // the English lines. Values are plain text — never HTML.
 export const DE_CATALOG = {
     // Career stories heard in port and over the radio.
+    "You took on that whole gang? I’m glad you made it home.": "Du hast dich mit der ganzen Bande angelegt? Ich bin froh, dass du wieder da bist.",
+    "Two freighters hit in one night. The Talons have a nest by one of the gates.": "Zwei Frachter in einer Nacht überfallen. Die Talons haben ein Nest an einem der Tore.",
+    "First time in weeks I’ve flown through here alone. I hear I owe you a drink.": "Zum ersten Mal seit Wochen bin ich hier allein durchgeflogen. Ich schulde dir wohl einen Drink.",
+    "Watch the gates, pilot. We’ve lost two freighters to the Talons.": "Pass an den Toren auf. Wir haben zwei Frachter an die Talons verloren.",
+    "Convoy’s through safely. Thanks for clearing the gate, pilot.": "Der Konvoi ist sicher durch. Danke, dass du das Tor freigekämpft hast.",
+    "{count} raiders and a leader.": "{count} Piraten und ihr Anführer.",
+    "Clear the pirate nest at {gate}": "Piratennest ausheben · {gate}",
+    "The Red Talons are staging raids near {gate}. Drive off the whole band, including their leader, {name}.": "Die Red Talons starten ihre Überfälle in der Nähe von {gate}. Vertreibe die ganze Bande samt ihrem Anführer {name}.",
     "Traffic control": "Flugkontrolle",
     "So that pirate is finally dead. I kept expecting you to come home on a tow.": "Der Pirat ist also endlich tot. Ich dachte schon, sie müssten dich nach Hause schleppen.",
     "You actually got that one? I lost a bet on it.": "Den hast du wirklich erwischt? Dann hab ich eine Wette verloren.",

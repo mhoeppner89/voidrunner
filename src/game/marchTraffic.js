@@ -375,7 +375,7 @@ function alreadyCompleted(session, token) {
 function finishCall(session, token, targetId, cargo) {
     if (alreadyCompleted(session,token)) return;
     const world = session.save.world;
-    if (targetId) deliverCargo(world.market,targetId,cargo,world.seed,world.economyClock);
+    if (targetId) deliverCargo(world.market,targetId,cargo,world.seed,world.economyClock, world);
     const key = token.slice(0,token.lastIndexOf('/'));
     const index = session.completedSailings.get(key) ?? world.marchTrafficCalls.length;
     world.marchTrafficCalls[index] = token;

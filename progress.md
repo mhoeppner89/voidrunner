@@ -2686,3 +2686,11 @@ Follow-up: career flow on 0.8.2sh.
 - Measured the same five deliveries and five home approaches on the base and branch. The planetary glide now takes 15.03 seconds and the physical gate approach 8.10. Station geometry and the landing films stay unchanged.
 - Launch carries freight and explicit courses. The board keeps taken rows, groups destinations and shows free hold mass. The first trade tip favours a local purchase.
 - See output/career-flow/report.md for the profile checks, timing method and screenshots.
+
+Follow-up: living frontier on 0.8.2sk.
+- Baseline career runs use an isolated copy of the release sources under output/. Keep accepted payouts pinned and move a neglected nest along one sector link.
+- A three-hour run with 44 kills showed a Tripoint reversal within 120 s. Added a two-point buffer for equipment drops and persisted the previous tier. Replaying the route yielded zero quick loot reversals.
+- The board, map, encounters and radio share the same world state. The voice extractor added the bilingual nest warnings and reactions.
+- The release and final seven-career means were 7,332 → 7,377, 15,568 → 15,567 and 28,848 → 27,974 cr/min. Each standard career stayed within 10%. Six-seed Stage III mixed play rose 12% with two tows versus nine. Keep this panel for review.
+- A Keelward hunter cleared the gate after one tow and earned 931,773 cr/hour including ordinary jobs. Mara replay and the price table matched the release. Chrome accepted the warrant and marked the gate on the map.
+- The full run passed 2,231 of 2,239 tests before supplying the ignored collision files. All 56 hull tests then passed. Targeted career, pricing, board and frontier checks passed after tuning.
