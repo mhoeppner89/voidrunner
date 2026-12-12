@@ -5881,6 +5881,49 @@ export class GameSession extends FieldCollision {
     }
     // Refresh the tiny dedicated bay list directly. Generic utility sockets
     // never authorize mining, and PDC mode is reserved for its own controller.
+    // Crew bays share the pilot's reservation ledger, controller and claim
+    // events. Only the launch and return poses belong to another hull.
+    appendCrewMiners(context,count,dt) {
+        const player=this.save.player, fleet=player.droneFleet;
+        const node=fleet.controller.phase==='idle'
+            ? this.asteroids?.find(n=>n.id===player.currentTargetId)
+            : context.node;
+        const limit=node ? asteroidCollisionRadius(node)+DRONE_RULES.operatingRange : 0;
+        const unsafe=this.ships.some(s=>s.hull>0 && s.hostile && tupleDistanceSq(s.position,player.position)<1200**2);
+        for(const ship of this.ships){
+            if(!ship.crewPilot?.ship || ship.hull<=0 || !canMineWithHull(ship.hullId))continue;
+            const bays=player.outfitting.loadouts[ship.crewPilot.ship].droneBays;
+            const ready=!unsafe && !ship.crewPilot.flight.retreat && ship.wingOrder!=='breakoff' && !ship.targetId
+                && (!node || tupleDistanceSq(node.position,ship.position)<=limit*limit);
+            const q=this.miningDroneRotation.fromArray(ship.rotation);
+            for(let i=0;i<bays.length;i++){
+                const bay=bays[i], id=bay.unitIds[0], unit=fleet.unitsById[id];
+                if(bay.mode!=='mining'||!unit||unit.type!=='mining'||unit.hull<=0||unit.state==='destroyed')continue;
+                const dock=droneDock(ship.hullId,'mining',i),mount=dock?.position??DRONE_PORTS[ship.hullId]?.[i];
+                if(!mount)continue;
+                const portId=4+4*ship.crewSlot+i;
+                let station=this.miningDroneSlots[portId];
+                if(!station){
+                    const point=()=>({position:[0,0,0],velocity:[0,0,0]});
+                    station=this.miningDroneSlots[portId]={portId,launch:point(),dock:point(),work:point()};
+                }
+                for(let j=0;j<2;j++){
+                    const anchor=j?station.dock:station.launch,offset=this.miningDroneVector.fromArray(mount);
+                    if(!j)offset.addScaledVector((this.miningDroneNormal??=new THREE.Vector3()).fromArray(dock?.normal??[0,-1,0]),3.5);
+                    offset.applyQuaternion(q);
+                    for(let k=0;k<3;k++){
+                        anchor.velocity[k]=ship.velocity[k];
+                        anchor.position[k]=ship.position[k]+offset.getComponent(k)-ship.velocity[k]*dt;
+                    }
+                    if(dock)(this.droneDockQuaternion??=new THREE.Quaternion()).fromArray(dock.rotation).premultiply(q).toArray(anchor.rotation??=[]);
+                }
+                context.bayAnchors[id]=station;context.workPoints[id]=station.work;
+                if(!ready)continue;
+                context.unitIds[count++]=id;context.miningBays++;
+            }
+        }
+        return count;
+    }
     prepareMiningDroneContext(dt = 0) {
         this.initializeMiningDrones();
         const context = this.miningDroneContext;
@@ -5959,6 +6002,11 @@ export class GameSession extends FieldCollision {
                 context.workPoints[id] = station.work;
             }
         }
+        context.crewMiners=0;
+        if(this.save.wing?.deployed.length && !this.arena && !this.activeRace) {
+            const total=this.appendCrewMiners(context,count,dt);
+            context.crewMiners=total-count;count=total;
+        }
         if (context.unitIds.length !== count) fitChanged = true;
         context.unitIds.length = count;
         // An older save may have a second airborne miner in the same bay.
@@ -6033,7 +6081,7 @@ export class GameSession extends FieldCollision {
         let result;
         if (phase === 'recalling') result = { ok: false, code: 'recalling' };
         else if (phase === 'running') result = { ok: true, code: 'can-recall' };
-        else if (!canMineWithHull(player?.shipId)) result = { ok: false, code: 'no-bay' };
+        else if (!canMineWithHull(player?.shipId) && !this.save.wing?.deployed.length) result = { ok: false, code: 'no-bay' };
         else if (!fleet?.controller || !fleet.unitsById || !this.miningDroneSystem) result = { ok: false, code: 'no-stock' };
         else {
             const context = this.prepareMiningDroneContext();
@@ -6055,7 +6103,9 @@ export class GameSession extends FieldCollision {
                 if (bay.mode !== 'mining' || bay.pendingMode) continue;
                 for (const id of bay.unitIds) if (player.droneFleet.unitsById[id]) player.droneFleet.unitsById[id].recallRequested = false;
             }
-            result = startMining(player.droneFleet, this.prepareMiningDroneContext());
+            const context=this.prepareMiningDroneContext();
+            for(const id of context.unitIds)player.droneFleet.unitsById[id].recallRequested=false;
+            result = startMining(player.droneFleet, context);
         }
         const label = result.code === 'started' ? t('MINING DRONES DEPLOYING')
             : result.code === 'recalling' ? t('DRONES RECALLING · WAIT FOR RETURN') : action.label;
@@ -6180,7 +6230,7 @@ export class GameSession extends FieldCollision {
     miningDroneHud() {
         const action = this.miningDroneActionState();
         const drones = this.droneFleetSummary();
-        return { ...drones, pdc: this.pdcDroneHud(drones.bays), action, readout: this.utilityReadout || action.label,
+        return { ...drones, crewMiners:this.miningDroneContext?.crewMiners??0, pdc: this.pdcDroneHud(drones.bays), action, readout: this.utilityReadout || action.label,
             remaining: this.miningDroneContext?.node?.remaining ?? null,
             distance: Number.isFinite(this.miningDroneContext?.distance) ? this.miningDroneContext.distance : null,
             workPoint: this.miningDroneContext?.node ? this.miningDroneContext.workPoint?.position?.slice() ?? null : null };

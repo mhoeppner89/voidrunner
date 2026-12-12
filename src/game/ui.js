@@ -4960,6 +4960,7 @@ export class GameUI {
             pdcPolicy: live?.pdcPolicy ?? fleet?.pdcPolicy ?? 'defend' };
     }
     hasMiningDroneBay(drones, requireStock = false) {
+        if(drones?.crewMiners>0)return true;
         const bays = Array.isArray(drones?.bays) ? drones.bays : [];
         return droneBayLayoutFor(this.save?.player?.shipId ?? this.lastHud?.shipId).some(({ bayId }, index) => {
             const bay = bays[index];

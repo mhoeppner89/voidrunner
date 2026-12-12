@@ -2698,3 +2698,5 @@ Follow-up: living frontier on 0.8.2sk.
 Follow-up: hired career wingmen. Phase 1 adds a persistent hired escort, guarded combat, travel, servicing, insurance and settlement. Focused flight and tutorial tests passed (15).
 
 Phase 2 adds independent ship slots, the local fit selector, direct purchases, mixed orders, training, rival memory and eight script cues. Duplicate ownership, import, quote and progression checks passed.
+
+Phase 3 shares the live mining controller across player and partner bays. Tests passed for the last unit of cargo, claim history, scanned ore, physical return and threat cancellation.
