@@ -25,6 +25,28 @@ import {EQUIPMENT_NAMING} from './equipmentNaming.js';
 // Player address is informal "du" throughout, matching the frontier voice of
 // the English lines. Values are plain text — never HTML.
 export const DE_CATALOG = {
+    // Optional flight calls
+    "Concord and the Talons are at it again. I nearly flew right between them.": "Concord und die Talons sind wieder aneinandergeraten. Ich wär fast dazwischengeflogen.",
+    "The patrol’s on my left. The Talons are coming round the other way.": "Die Patrouille ist links von mir. Die Talons kommen von der anderen Seite.",
+    "Watch out! A Talon just opened up on a patrol.": "Pass auf! Ein Talon hat gerade auf eine Patrouille geschossen.",
+    "That’s them, dead ahead. I’m getting out of here.": "Da sind sie, direkt voraus. Ich hau hier ab.",
+    "You got him off my tail. I owe you one.": "Du hast ihn mir vom Hals geschafft. Ich schulde dir was.",
+    "Ha! You fly with us any time.": "Ha! Mit uns kannst du jederzeit fliegen.",
+    "Can you take three crates off me? I think they followed me.": "Kannst du mir drei Kisten abnehmen? Ich glaub, die sind mir gefolgt.",
+    "Leave the seals on. The den pays well if you get past the patrol.": "Lass die Siegel dran. Wenn du an der Patrouille vorbeikommst, zahlt die Hehlerbude gut.",
+    "Please, I need a different ship for this run. I’ll split the money.": "Bitte, ich brauch ein anderes Schiff für die Tour. Wir teilen uns das Geld.",
+    "Three crates, still sealed. If they stop you, you never saw me.": "Drei Kisten, noch versiegelt. Wenn sie dich anhalten, hast du mich nie gesehen.",
+    "There’s a freighter drifting out here. Nobody’s answering.": "Hier treibt ein Frachter. Keiner antwortet.",
+    "See that light blinking? Maybe we can hear what happened.": "Siehst du das Licht blinken? Vielleicht hören wir, was passiert ist.",
+    "I passed a ship with the lights out. Didn’t see any pods.": "Ich bin an einem dunklen Schiff vorbeigeflogen. Keine Kapseln zu sehen.",
+    "She’s still sending something. Can you pick it up from there?": "Sie sendet noch was. Kriegst du das von da aus rein?",
+    "I just saw that pirate they’re paying for. He’s alone.": "Ich hab den Piraten gesehen, auf den das Kopfgeld ausgesetzt ist. Er ist allein.",
+    "He went that way. You can still catch him.": "Da lang ist er geflogen. Du kannst ihn noch einholen.",
+    "That wanted pilot just passed me. She’s got a wingman.": "Die gesuchte Pilotin ist gerade an mir vorbei. Sie hat einen Flügelmann dabei.",
+    "There they go. Mind the one hanging back.": "Da fliegen sie. Pass auf den auf, der zurückbleibt.",
+    "{port} · {units} t · {pay} cr · bond {bond} cr": "{port} · {units} t · {pay} cr · Kaution {bond} cr",
+    "{port} · {goods} · {price} cr · {age} s ago": "{port} · {goods} · {price} cr · vor {age} s",
+
     'Voices': 'Stimmen',
     "We've got your wing.": "Wir sind auf deinem Flügel.",
     "Two patrol ships on your six.": "Zwei Streifenschiffe auf deiner Sechs.",

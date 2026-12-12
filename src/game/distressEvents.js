@@ -1,4 +1,5 @@
 import {t} from './i18n.js';
+import {SKIRMISH_THANKS} from './routeRadio.js';
 import {restoreFighterDrive} from './weaponFlight.js';
 // Recurring distress encounters: scheduling, actors, assistance and the
 // exactly-once settlement of each event.
@@ -8,18 +9,21 @@ import {restoreFighterDrive} from './weaponFlight.js';
 // and all checks run at 2 Hz. One unresolved encounter exists at a time.
 import * as THREE from '../../vendor/three.module.min.js';
 import {combatWreckNode} from './careerLoot.js';
-import {LOCATIONS} from './data.js';
-import {cargoFree} from './economy.js';
+import {LOCATIONS, marketLocationIdsForSystem} from './data.js';
+import {activateMission, dangerPay} from './missions.js';
+import {recordSortieCredit} from './careerMetrics.js';
+import {cargoFree, liveBid} from './economy.js';
 import {isTutorialGuided} from './tutorialCampaign.js';
 import {shipVsObstacle} from './shipCollision.js';
-import {formatCredits, seededRandom} from './random.js';
+import {clamp, formatCredits, seededRandom} from './random.js';
 import {
+    recorderLeadText, routeTerms,
     DISTRESS_ANSWER_RANGE, DISTRESS_BEACON_FAIL_RANGE, DISTRESS_BEACON_RANGE, DISTRESS_DISCOVER_RANGE,
     DISTRESS_ESCORT_BURST, DISTRESS_ESCORT_CLEAN_BONUS, DISTRESS_ESCORT_HALF_WIDTH, DISTRESS_ESCORT_LAG,
     DISTRESS_ESCORT_RANGE, DISTRESS_ESCORT_SPINUP, DISTRESS_FIRST_MAX, DISTRESS_FIRST_MIN,
     DISTRESS_GAP_MAX, DISTRESS_GAP_MIN, DISTRESS_REPAIR_RANGE, DISTRESS_RETALIATION_TIME,
     DISTRESS_REWARD_PER_SURVIVOR, DISTRESS_SIGNAL_MAX_DISTANCE, DISTRESS_SIGNAL_MIN_DISTANCE,
-    DISTRESS_SIGNAL_TIMEOUT,
+    DISTRESS_SIGNAL_TIMEOUT, DISTRESS_TYPE_COOLDOWN,
     DISTRESS_INTERCEPT_COUNT, DISTRESS_TRANSFER_RANGE, DISTRESS_TRANSFER_SPEED, DISTRESS_VARIANTS, createDistressRecord,
     distressEnding, distressIntercept, distressLabel, distressObjective, distressOpenLine, distressPickupLine, distressRoster,
     distressSetup, distressText, distressVariant, normalizeDistress,
@@ -72,7 +76,11 @@ const eventRaiders = (session, active) => session.ships.filter(ship => ship.dist
 
 function archive(session, active, outcome, reward) {
     const data = session.save.world.distress;
-    data.history.unshift({id: active.id, variant: active.variant, setup: active.setup, outcome, at: nowOf(session), reward: Math.max(0, Math.round(reward))});
+    const lead = active.variant === 'recorder' && active.progress.recovered ? {
+        port: active.progress.port, goods: distressSetup(active.variant, active.setup).commodity,
+        price: active.progress.price, seenAt: active.createdAt,
+    } : undefined;
+    data.history.unshift({...(lead ? {lead} : {}), id: active.id, variant: active.variant, setup: active.setup, outcome, at: nowOf(session), reward: Math.max(0, Math.round(reward))});
     data.history = data.history.slice(0, 8);
 }
 
@@ -82,6 +90,7 @@ function pay(session, active, reward) {
     const amount = Math.max(0, Math.round(Number(reward) || 0));
     if (amount > 0) {
         session.save.player.credits = Math.max(0, Number(session.save.player.credits) || 0) + amount;
+        recordSortieCredit(session.save, amount, 'rescues');
         session.setOwnMonitorStatus?.(`+${formatCredits(amount)}`, 3400);
         session.audio?.play?.('purchase');
     }
@@ -95,6 +104,7 @@ function leaveActors(session, active) {
     const now = nowOf(session);
     for (const ship of session.ships) {
         if (ship.distressEventId !== active.id) continue;
+        if (ship.distressVariant === 'sighting') ship.bountyValue = 0;
         ship.distressLeaving = true;
         ship.distressLeaveAt = now + 30;
         ship.distressUntil = 0;
@@ -121,7 +131,7 @@ function leaveActors(session, active) {
 function clearDistressProps(session, active) {
     for (const [id, wreck] of Object.entries(session.save.world.combatWrecks ?? {})) {
         if (wreck.distressEventId !== active.id) continue;
-        if (active.variant === 'wreck' && wreck.derelict) continue;
+        if ((active.variant === 'wreck' || active.variant === 'recorder' && active.progress.recovered) && wreck.derelict) continue;
         // A transport lost to the solar front stays as a salvage scene: the
         // failure has to leave something in the world, not just a log line.
         if (wreck.distressPersistent) continue;
@@ -175,6 +185,7 @@ export const DistressMethods = {
         }
         this.distressTickAt = 0;
         this.distressPickupAt = null;
+        this.restoreDistressPickup = data.active?.progress.pickup ? data.active.id : undefined;
     },
 
     distressEligible() {
@@ -190,17 +201,114 @@ export const DistressMethods = {
     distressSectorBusy() {
         if (!this.distressEligible() || this.activeFrigateEncounterNearby?.()) return true;
         if (this.ui?.adventure || this.ui?.isModalOpen) return true;
-        if (this.activeMug?.()) return true;
-        if (this.save.world.exploration?.finale === 'fighting' && this.ships.some(ship => ship.explorationGroup === 'salvagers' && ship.hull > 0)) return true;
-        if (this.ships.filter(ship => ship.hull > 0).length > 16) return true;
+        if (this.save.world.time < this.lastCombatAt + 9 || this.save.world.time < this.combatDriveReadyAt) return true;
+        if (this.projectiles?.some(shot => shot.life > 0 && shot.targetId === 'player')) return true;
+        if (this.activeMug?.() || this.hyperdriveEncounterAt != null || this.missionCommsActive?.()) return true;
+        if (['available', 'fighting'].includes(this.save.world.exploration?.finale)
+            && this.ships.some(ship => ship.explorationGroup === 'salvagers' && ship.hull > 0)) return true;
         const player = this.save.player.position;
-        if (this.ships.some(ship => ship.hull > 0 && ship.hostile && !ship.distressActor && near(ship.position, player, 2400))) return true;
+        if (this.ships.some(ship => ship.hull > 0 && !ship.captured && !ship.surrendered &&
+            (ship.jumpPursuit || ship.inspection || ship.pendingMug || ship.search ||
+                (ship.hostile || ship.missionId && !ship.distressLeaving) && near(ship.position, player, 8000)))) return true;
         return false;
+    },
+
+    prepareRouteCall(active) {
+        const setup = distressSetup(active.variant, active.setup);
+        if (!setup.radio) return true;
+        const {player, world} = this.save;
+        const p = active.progress;
+        const ports = marketLocationIdsForSystem(active.systemId)
+            .sort((a,b) => distance(active.position, LOCATIONS[a].position) - distance(active.position, LOCATIONS[b].position));
+        p.origin = ports[0];
+        if (active.variant === 'handoff') {
+            p.port = ports.find(id => this.denUnlockedAt(id));
+            if (!p.port) return false;
+            p.origin = ports.find(id => id !== p.port) ?? p.port;
+            p.rank = player.guildRank.syndicate ?? 0;
+        } else if (active.variant === 'sighting') {
+            p.rank = player.guildRank.bounty;
+            if (!p.origin) return false;
+        } else if (active.variant === 'recorder') {
+            const rng = seededRandom(active.seed + ':recorder');
+            p.ambush = rng() < .2;
+            // Keep the actual bid from the day the distress signal was heard.
+            // A later market tick cannot rewrite a recording.
+            p.port = ports.filter(id => world.market[id]?.[setup.commodity])
+                .sort((a,b) => liveBid(world,b,setup.commodity) - liveBid(world,a,setup.commodity))[0];
+            if (!p.port) return false;
+            p.price = liveBid(world, p.port, setup.commodity);
+        }
+        return true;
+    },
+
+    readDistressRecorder(active) {
+        const p = active.progress;
+        if (p.recovered || activeState(this) !== active) return;
+        p.recovered = true;
+        const goods = distressSetup(active.variant, active.setup).commodity;
+        const lead = {port: p.port, goods, price: p.price, seenAt: active.createdAt};
+        const intel = this.save.world.marketIntel[lead.port] ??= {};
+        const previous = intel[goods];
+        if (!(previous?.seenAt > lead.seenAt))
+            intel[goods] = {price: lead.price, previousPrice: previous?.price ?? null, seenAt: lead.seenAt, source: 'recorder'};
+        this.ui?.logCommsLine?.(active.caller, recorderLeadText(lead, nowOf(this)), 'neutral');
+        if (p.ambush) this.exposeDistressTrap(active, nowOf(this));
+        else this.finishDistress(active, 'recorded');
+    },
+
+    joinSkirmish(active, side) {
+        if (active.phase !== 'discovered' || !['concord', 'pirates'].includes(side)) return false;
+        const ships = liveEventShips(this, active, ship => !outOfFight(ship));
+        if (ships.length !== 2) return false;
+        active.phase = 'involved';
+        active.involvedAt = nowOf(this);
+        active.progress.side = side;
+        const rep = this.save.player.reputation;
+        for (const ship of ships) {
+            const ally = ship.faction === side;
+            rep[ship.faction] = clamp(rep[ship.faction] + (ally ? 2 : -4), -100, 100);
+        }
+        this.retargetDistress(active);
+        this.snapshotDistressActors(active);
+        this.persistSave?.();
+        return true;
+    },
+
+    updateRouteCall(active, now) {
+        const p = active.progress;
+        if (active.variant === 'recorder') {
+            const wreck = this.save.world.combatWrecks?.['wreck-distress-' + active.id];
+            if (wreck?.scanned && !p.recovered) return this.readDistressRecorder(active);
+            if (p.exposed) return this.resolveDistressTrap(active, now);
+        } else if (active.variant === 'skirmish') {
+            const fighters = liveEventShips(this, active, ship => !outOfFight(ship));
+            if (fighters.length < 2) {
+                const winner = fighters[0];
+                if (!winner || winner.faction !== p.side) return this.finishDistress(active, p.side ? 'failed' : 'declined');
+                this.sayPilotLine(winner, SKIRMISH_THANKS[p.side], {tier: 'tactical'});
+                const reward = Math.round(1500 * dangerPay(this.careerRegionAt(active.position).danger));
+                return this.finishDistress(active, 'won', {reward});
+            }
+        } else if (active.variant === 'sighting' && active.phase === 'involved') {
+            const mark = eventShip(this, active, 'mark');
+            if (p.defeated) return this.finishDistress(active, p.claimed ? 'claimed' : 'failed');
+            if (mark && distance(mark.position, this.save.player.position) > 4000)
+                return this.finishDistress(active, 'withdrawn');
+        } else if (active.variant === 'handoff' && !liveEventShips(this, active).length) {
+            return this.finishDistress(active, 'failed');
+        }
+        if (now - (active.involvedAt || active.discoveredAt) >= 180 || distance(active.position, this.save.player.position) > 8000)
+            this.finishDistress(active, 'withdrawn');
     },
 
     distressPreloadHulls(active) {
         const hulls = new Set(distressRoster(active.variant, active.setup).map(entry => entry.hullId).filter(Boolean));
         const setup = distressSetup(active.variant, active.setup);
+        if (active.variant === 'sighting') {
+            hulls.add(routeTerms(active, this.save).hullId);
+            if (setup.escortCount) hulls.add('scrapper');
+        }
         if (setup?.wreck?.derelict) hulls.add(setup.wreck.derelict);
         this.renderer?.preloadGlbShips?.([...hulls], {encounter:true});
     },
@@ -259,11 +367,7 @@ export const DistressMethods = {
             ];
             if (this.distressPointClear(point)) return point;
         }
-        return [
-            player[0] + direction[0] * distance,
-            player[1] + direction[1] * distance,
-            player[2] + direction[2] * distance,
-        ];
+        return undefined;
     },
 
     distressPointClear(point) {
@@ -286,8 +390,13 @@ export const DistressMethods = {
         // lastVariants is newest-first; avoid the last two calls, not the
         // oldest entries still retained in the three-slot ring.
         const avoid = new Set((data.lastVariants ?? []).slice(0, 2));
-        let pool = DISTRESS_VARIANTS.filter(entry => !avoid.has(entry.id));
-        if (!pool.length) pool = [...DISTRESS_VARIANTS];
+        const now = nowOf(this);
+        const ports = marketLocationIdsForSystem(this.save.player.systemId);
+        const pool = DISTRESS_VARIANTS.filter(({id}) => !avoid.has(id)
+            && (id !== 'handoff' || ports.some(port => this.denUnlockedAt(port)))
+            && (ports.length || !['sighting', 'recorder'].includes(id))
+            && now - (data.offeredAt?.[id] ?? -Infinity) >= DISTRESS_TYPE_COOLDOWN);
+        if (!pool.length) return undefined;
         const total = pool.reduce((sum, entry) => sum + entry.weight, 0);
         let roll = rng() * total;
         for (const entry of pool) {
@@ -319,15 +428,16 @@ export const DistressMethods = {
         const now = nowOf(this);
         const rng = seededRandom(`${this.save.world.seed}:distress:${data.counter + 1}:${Math.floor(now)}`);
         const variant = this.pickDistressVariant(rng);
+        if (!variant) return false;
         // Alternate the callers of a category: the same setup twice in a row
         // reads as one repeated script rather than two different ships.
         const setups = distressVariant(variant).setups.length;
         let setupIndex = Math.floor(rng() * setups);
         if (setups > 1 && setupIndex === data.lastSetups?.[variant])
             setupIndex = (setupIndex + 1) % setups;
-        data.lastSetups = {...(data.lastSetups ?? {}), [variant]: setupIndex};
         const seed = Math.floor(rng() * 0x7fffffff) || 1;
         const position = this.distressSignalPosition(rng);
+        if (!position) return false;
         // The trap's bait is drawn here. A genuine call ignores it and speaks
         // its own lines, which is why a real crew always names its trouble.
         const intercept = Math.floor(rng() * DISTRESS_INTERCEPT_COUNT);
@@ -336,6 +446,9 @@ export const DistressMethods = {
             systemId: this.save.player.systemId, instanceId: this.activeInstanceId,
             now, caller: undefined, vessel: undefined,
         });
+        if (!this.prepareRouteCall(active)) return false;
+        data.lastSetups[variant] = setupIndex;
+        data.offeredAt[variant] = now;
         active.progress.pickup = true;
         active.progress.pickupAt = now;
         data.counter += 1;
@@ -375,6 +488,10 @@ export const DistressMethods = {
         this.save.player.currentTargetId = active.id;
         this.updateAssetWarmup?.(true);
         this.setDistressMonitor(active);
+        if (distressSetup(active.variant, active.setup).radio) {
+            this.persistSave?.();
+            return true;
+        }
         this.setHyperdriveStatus?.(distressText(['PEILUNG ÜBERNOMMEN · LOG SIEHT DEN KURS', 'BEARING TAKEN · JOURNAL HAS THE COURSE']), 4200, t('BEARING TAKEN'));
         this.ui?.pushSensor?.(distressText(['Peilung übernommen. Koordinaten im Logbuch, Sprung mit J.', 'Bearing taken. Coordinates are in the journal, jump with J.']), 'info', 5600, t('BEARING TAKEN'));
         this.ui?.pushEvent?.(distressText([`Notruf aufgenommen · ${active.caller}`, `Distress call logged · ${active.caller}`]), 'warning', 5200, t('DISTRESS CALL'));
@@ -410,11 +527,21 @@ export const DistressMethods = {
         const data = this.save.world.distress ?? normalizeDistress(this.save.world);
         this.sweepDistressLeavers(now);
         const active = data.active;
-        // Calls are never spawned into the sector any more: they are picked up
-        // on a hyperdrive leg (beginDistressPickup). A pilot who stays put is
-        // left alone.
-        if (!active) return;
+        // A call can fall due mid-leg. Retry on the first quiet stretch.
+        if (!active) {
+            if (this.autopilot && !this.distressEscapeLeg && this.distressPickupAt == null
+                && now >= data.nextAt && this.hyperdriveFx === 'active') this.beginDistressPickup();
+            return;
+        }
         if (active.progress?.pickup) {
+            // A saved panel has no DOM after reload. Offer the same choice
+            // once on a clear channel before treating dismissal as a pass.
+            if (this.restoreDistressPickup === active.id) {
+                if (this.distressSectorBusy()) return;
+                this.restoreDistressPickup = undefined;
+                this.ui?.showStoryLine?.(active.caller, distressPickupLine(active), 'neutral', active.id);
+                return;
+            }
             // The sim is frozen while the card is open, so reaching this line
             // means the panel was closed: the call was passed.
             if (!this.distressPickupOpen()) this.passDistressPickup(active);
@@ -439,7 +566,7 @@ export const DistressMethods = {
         }
         this.snapshotDistressActors(active);
         this.updateDistressActors(active, now);
-        this.maybeBriefDistress(active, now);
+        if (data.active?.id === active.id) this.maybeBriefDistress(active, now);
         if (data.active?.id === active.id) this.updateDistressObjective(active, now);
         if (data.active?.id === active.id) this.updateDistressReminder(active, now);
         // Objectives live on the cockpit monitor for ten minutes at a time;
@@ -490,7 +617,7 @@ export const DistressMethods = {
             position: [...ship.position],
             rotation: [...ship.rotation],
             velocity: [...ship.velocity],
-            destroyed: ship.hull <= 0,
+            destroyed: ship.hull <= 0 || ship.captured === true,
             surrendered: Boolean(ship.surrendered),
         };
         const index = active.actors.findIndex(actor => actor.key === snapshot.key);
@@ -503,6 +630,29 @@ export const DistressMethods = {
         const roster = distressRoster(active.variant, active.setup);
         const setup = distressSetup(active.variant, active.setup);
         const spawned = [];
+        if (active.variant === 'recorder' && !active.progress.exposed) return spawned;
+        let warrant;
+        if (active.variant === 'sighting') {
+            if (active.phase !== 'involved' || active.progress.defeated) return spawned;
+            warrant = routeTerms(active, this.save);
+            roster.push({key: 'mark', role: 'bounty', name: warrant.targetName, hullId: warrant.hullId,
+                faction: 'pirates', offset: [650, 90, 0]});
+            if (warrant.escortCount) roster.push({key: 'wing', role: 'escort', hullId: 'scrapper',
+                faction: 'pirates', offset: [730, 110, 60]});
+        }
+        // Check the whole formation before adding a single hull. Never replace
+        // a saved pose, reduce a disclosed escort count or spawn inside cover.
+        if (setup.radio) {
+            for (const entry of roster) {
+                if (eventShip(this, active, entry.key) || active.actors.some(actor => actor.key === entry.key)) continue;
+                const point = offset(warrant ? this.save.player.position : active.position, entry.offset, yaw);
+                const clear = this.visibleSpawnPosition(new THREE.Vector3(...point), {required: true, clearance: 35, maxAngle: 30});
+                if (!clear) return null;
+                const position = clear.toArray();
+                if (roster.some(other => other.point && near(other.point, position, 45))) return null;
+                entry.point = position;
+            }
+        }
         for (const entry of roster) {
             if (raidersOnly && entry.role !== 'pirate') continue;
             if (!raidersOnly && active.variant === 'wreck' && entry.role === 'pirate') continue;
@@ -515,13 +665,18 @@ export const DistressMethods = {
             if (snapshot?.destroyed) continue;
             // Fresh raiders start in the pilot's sight, not behind the
             // derelict or a rock; reloads keep their saved positions.
-            let point = snapshot?.position ?? offset(active.position, entry.offset, yaw);
-            if (!snapshot && entry.role === 'pirate' && this.visibleSpawnPosition) point = this.visibleSpawnPosition(new THREE.Vector3(...point), {maxAngle: 30}).toArray();
-            const ship = this.spawnShip(entry.role, [...point], `distress-${active.id}`, snapshot?.name ?? entry.name, {tier: 'regular', temperament: 'steady'}, {hullId: entry.hullId, faction: entry.faction, voiceGroup:active.variant==='trap'?'stock-false-distress':entry.role==='pirate'?undefined:active.variant==='convoy'?'stock-convoy':'stock-distress'});
+            let point = snapshot?.position ?? entry.point ?? offset(active.position, entry.offset, yaw);
+            if (!snapshot && !entry.point && entry.role === 'pirate' && this.visibleSpawnPosition) point = this.visibleSpawnPosition(new THREE.Vector3(...point), {maxAngle: 30}).toArray();
+            const voiceGroup = active.variant === 'trap' ? 'stock-false-distress'
+                : entry.faction === 'pirates' || entry.role === 'patrol' ? undefined
+                    : active.variant === 'convoy' ? 'stock-convoy' : 'stock-distress';
+            const ship = entry.key === 'mark' ? this.spawnWarrantTarget(warrant, new THREE.Vector3(...point))
+                : this.spawnShip(entry.role, [...point], `distress-${active.id}`, snapshot?.name ?? entry.name,
+                    {tier: 'veteran', temperament: 'steady'}, {hullId: entry.hullId, faction: entry.faction, voiceGroup});
             ship.distressActor = entry.key;
             ship.distressEventId = active.id;
             ship.distressVariant = active.variant;
-            ship.distressRole = entry.role;
+            ship.distressRole = warrant ? 'pirate' : entry.role;
             ship.distressNeutral = entry.neutral === true;
             ship.distressRepairEligible = entry.neutral === true;
             ship.distressTargetId = undefined;
@@ -535,7 +690,7 @@ export const DistressMethods = {
             // Only the crew in trouble carries a distress beacon; raiders do
             // not masquerade as another call once the fight is running.
             ship.distressUntil = entry.neutral ? now + 900 : 0;
-            ship.bountyValue = 0;
+            ship.bountyValue = entry.key === 'mark' ? warrant.reward : 0;
             // These crews are already in trouble when the call goes out. A
             // damaged starting hull is what makes parts, a repair drone or a
             // slow crew repair meaningful, instead of a full-health ship that
@@ -564,7 +719,7 @@ export const DistressMethods = {
             // A prisoner stays a prisoner across a reload: re-arming the hull
             // here would undo the boarding the pilot already paid for.
             const prisoner = snapshot?.surrendered === true;
-            const hostile = !prisoner && entry.role === 'pirate' && (active.variant !== 'trap' || active.progress?.exposed === true);
+            const hostile = !prisoner && ship.distressRole === 'pirate' && (active.variant !== 'trap' || active.progress?.exposed === true);
             ship.hostile = hostile;
             ship.authorizedTarget = hostile;
             if (prisoner) {
@@ -641,6 +796,11 @@ export const DistressMethods = {
             }
             spawned.push(ship);
         }
+        if (warrant && spawned.length) {
+            const mark = eventShip(this, active, 'mark');
+            if (mark && !outOfFight(mark))
+                this.stageHunterGroup(mark, spawned.filter(ship => ship !== mark && !outOfFight(ship)), {forceTrack: true});
+        }
         return spawned;
     },
 
@@ -672,6 +832,18 @@ export const DistressMethods = {
     retargetDistress(active) {
         const live = liveEventShips(this, active);
         const now = nowOf(this);
+        if (active.variant === 'sighting') return;
+        if (active.variant === 'skirmish') {
+            for (const ship of live) {
+                if (outOfFight(ship)) continue;
+                const foe = live.find(other => other.faction !== ship.faction && !outOfFight(other));
+                ship.hostile = Boolean(active.progress.side && active.progress.side !== ship.faction);
+                ship.authorizedTarget = ship.hostile;
+                ship.distressTargetId = ship.hostile ? 'player' : foe?.id;
+                ship.targetId = ship.distressTargetId;
+            }
+            return;
+        }
         const victims = live.filter(ship => ship.distressRole !== 'pirate');
         const raiders = live.filter(ship => ship.distressRole === 'pirate');
         const raiderCount = raiders.length;
@@ -735,7 +907,10 @@ export const DistressMethods = {
         if (!ship.distressActor) return undefined;
         const active = activeState(this);
         if (!active || active.id !== ship.distressEventId) return null;
-        if (ship.distressRole !== 'pirate') {
+        if (outOfFight(ship)) return null;
+        // A sighting uses the same visibility, search and pursuit as board warrants.
+        if (active.variant === 'sighting') return undefined;
+        if (ship.distressRole !== 'pirate' && active.variant !== 'skirmish') {
             // A claimant that was attacked after the pilot took a side is a
             // normal hostile and uses the shared target acquisition.
             return ship.hostile && ship.distressTargetId === 'player' ? undefined : null;
@@ -762,6 +937,13 @@ export const DistressMethods = {
         if (!active || active.id !== ship.distressEventId) return;
         const now = nowOf(this);
         active.progress.lastProgressAt = now;
+        if (active.variant === 'skirmish') {
+            if (attackerId === 'player') {
+                if (!active.progress.side) this.joinSkirmish(active, ship.faction === 'pirates' ? 'concord' : 'pirates');
+                else if (active.progress.side === ship.faction) this.finishDistress(active, 'betrayed');
+            }
+            return;
+        }
         // Raiders answer fire. Any attacker outside the encounter (the player,
         // a patrol, a hired wingman) pulls the hit raider off its convoy victim
         // for a while; other raiders keep pressing the transports. A disguising
@@ -818,10 +1000,14 @@ export const DistressMethods = {
         }
     },
 
-    onDistressActorDefeated(ship) {
+    onDistressActorDefeated(ship, attackerId) {
         if (!ship.distressActor) return;
         const active = activeState(this);
         if (!active || active.id !== ship.distressEventId) return;
+        if (active.variant === 'sighting' && ship.distressActor === 'mark') {
+            active.progress.defeated = true;
+            active.progress.claimed = ship.captured || attackerId === 'player';
+        }
         this.snapshotDistressActor(active, ship);
         this.setDistressMonitor(active);
         this.persistSave?.();
@@ -833,12 +1019,14 @@ export const DistressMethods = {
     onDistressLoot(wreck) {
         const active = activeState(this);
         if (!active || !wreck || wreck.distressEventId !== active.id) return;
+        if (active.variant === 'recorder') return this.readDistressRecorder(active);
         active.progress.lastProgressAt = nowOf(this);
         this.setDistressMonitor(active);
         this.persistSave?.();
     },
 
     setDistressMonitor(active) {
+        if (active && distressSetup(active.variant, active.setup)?.radio) return;
         if (!active) {
             this.setMonitorStatus?.('', 0);
             return;
@@ -847,6 +1035,7 @@ export const DistressMethods = {
     },
 
     updateDistressReminder(active, now) {
+        if (distressSetup(active.variant, active.setup).radio) return;
         if (!active.nextReminderAt) {
             active.nextReminderAt = now + 90;
             return;
@@ -868,7 +1057,16 @@ export const DistressMethods = {
         // projected route, so the corridor always leaves through open space.
         if (active.variant === 'debris' && !active.progress.exitYaw)
             active.progress.exitYaw = seededRandom(`${active.seed}:debris-exit:${active.id}`)() * Math.PI * 2;
-        if (active.variant === 'wreck') {
+        if (active.variant === 'recorder') {
+            const point = this.visibleSpawnPosition(new THREE.Vector3(...active.position), {required: true, clearance: 50, maxAngle: 30});
+            if (!point) {
+                active.phase = 'signal';
+                return;
+            }
+            active.position = point.toArray();
+            this.addDistressWreck(active, setup);
+        }
+        else if (active.variant === 'wreck') {
             this.addDistressWreck(active, setup);
             this.addDistressSurvivorPods(active, now);
             if (setup.wreck?.attackers) active.progress.ambushAt = now + 14;
@@ -878,12 +1076,20 @@ export const DistressMethods = {
             this.addDistressWreck(active, {...setup, wreck: {name: setup.wreckName, derelict: 'atlas-freighter', cargo: [{commodity: 'electronics', quantity: 1}], locked: true}});
             this.spawnDistressActors(active, now);
         }
-        else this.spawnDistressActors(active, now);
+        else if (!this.spawnDistressActors(active, now)) {
+            active.phase = 'signal';
+            return;
+        }
         if (active.variant === 'convoy') this.distressPrefight(active);
         this.retargetDistress(active);
         if (active.variant === 'wreck' && setup.recorder) {
             const portrait = this.encounterPortraitForSpeaker?.(active.caller, undefined, active);
             this.ui?.showStoryLine?.(active.caller, distressText(setup.recorder), 'neutral', undefined, portrait?.faction, portrait?.portraitIndex);
+        }
+        if (setup.radio) {
+            this.snapshotDistressActors(active);
+            this.persistSave?.();
+            return;
         }
         this.ui?.pushEvent?.(distressText([`Funkkontakt · ${active.caller}`, `Comms contact · ${active.caller}`]), 'info', 5200, t('COMMS CONTACT'));
         this.setDistressMonitor(active);
@@ -978,7 +1184,14 @@ export const DistressMethods = {
         // A reload restores every survivor and raider that was still alive.
         // Destroyed snapshots are skipped, so no enemy comes back and no
         // survivor is duplicated.
-        this.spawnDistressActors(active, now);
+        if (!this.spawnDistressActors(active, now)) {
+            if (now - active.discoveredAt > 180) this.finishDistress(active, 'withdrawn');
+            return;
+        }
+        if (distressSetup(active.variant, active.setup).radio) {
+            this.retargetDistress(active);
+            return this.updateRouteCall(active, now);
+        }
         // A migrated Lantern rescue (or a save made between contact and the
         // first combat tick) still opens with ships already trading fire.
         if (active.variant === 'convoy' && !active.progress?.prefight) this.distressPrefight(active);
@@ -1072,19 +1285,7 @@ export const DistressMethods = {
             if (now - active.createdAt > 1200) this.abandonDistress(active, 'withdrawn');
             return;
         }
-        if (active.variant === 'trap') {
-            if (!active.progress.exposed) {
-                if (now - active.createdAt > 900) this.abandonDistress(active, 'withdrawn');
-                return;
-            }
-            const raiders = eventRaiders(this, active);
-            if (raiders.length === 0) {
-                this.finishDistress(active, 'fought-off', {reward: 0, ...distressEnding(active, 'foughtOff')});
-                return;
-            }
-            if (now - active.createdAt > 600) this.abandonDistress(active, 'withdrawn');
-            return;
-        }
+        if (active.variant === 'trap') return this.resolveDistressTrap(active, now);
         if (active.variant === 'power') {
             if (now - active.createdAt > 900) this.abandonDistress(active, 'declined');
             return;
@@ -1155,13 +1356,24 @@ export const DistressMethods = {
         disposeEncounter(this, active, {
             outcome,
             reward: 0,
-            message: message ?? (outcome === 'declined'
+            message: distressSetup(active.variant, active.setup).radio ? undefined : message ?? (outcome === 'declined'
                 ? ['Der Notruf bleibt unbeantwortet.', 'The distress call goes unanswered.']
                 : ['Der Kontakt ist abgebrochen.', 'The contact has gone quiet.']),
             farewell: undefined,
             tone: 'info',
         });
         this.distressTickAt = 0;
+    },
+
+    resolveDistressTrap(active, now) {
+        if (!active.progress.exposed) {
+            if (now - active.createdAt > 900) this.abandonDistress(active, 'withdrawn');
+            return;
+        }
+        if (!eventRaiders(this, active).length) {
+            const ending = active.variant === 'trap' ? distressEnding(active, 'foughtOff') : {};
+            this.finishDistress(active, 'fought-off', ending);
+        } else if (now - active.createdAt > 600) this.abandonDistress(active, 'withdrawn');
     },
 
     exposeDistressTrap(active, now) {
@@ -1184,6 +1396,11 @@ export const DistressMethods = {
             }
         }
         const portrait = this.encounterPortraitForSpeaker?.(active.caller, undefined, active);
+        if (active.variant === 'recorder') {
+            this.snapshotDistressActors(active);
+            this.persistSave?.();
+            return;
+        }
         this.ui?.showStoryLine?.(active.caller, distressText(['Kluger Pilot. Zu klug.', 'Clever pilot. Too clever.']), 'hostile', undefined, portrait?.faction, portrait?.portraitIndex);
         this.ui?.pushSensor?.(distressText(setup.clue), 'danger', 6200, t('DISTRESS CLUE'));
         this.setDistressMonitor(active);
@@ -1227,7 +1444,8 @@ export const DistressMethods = {
     hailDistress(active) {
         active.nextReminderAt = nowOf(this) + 90;
         const portrait = this.encounterPortraitForSpeaker?.(active.caller, active.id, active);
-        this.ui?.showStoryLine?.(active.caller, distressOpenLine(active), 'neutral', active.id, portrait?.faction, portrait?.portraitIndex);
+        const speaker = distressSetup(active.variant, active.setup).radio ? 'stock-distress' : undefined;
+        this.ui?.showStoryLine?.(active.caller, distressOpenLine(active), 'neutral', active.id, portrait?.faction, portrait?.portraitIndex, speaker);
         this.persistSave?.();
     },
 
@@ -1241,7 +1459,7 @@ export const DistressMethods = {
     maybeBriefDistress(active, now) {
         if (active.phase !== 'discovered' || active.progress?.method) return;
         if (active.progress?.briefedAt) return;
-        if (this.ui?.adventure) return;
+        if (this.ui?.adventure || this.missionCommsActive?.()) return;
         if (this.save.player.dockedAt || this.playerDocking || this.galaxyJump || this.autopilot) return;
         // Power and repair handovers only work inside their own envelope, so the
         // card waits until the pilot is close enough to act on it. This is the
@@ -1287,6 +1505,38 @@ export const DistressMethods = {
                 if (!active.progress?.pickup) return {ok: false};
                 this.passDistressPickup(active);
                 return {ok: true};
+            }
+            case 'concord':
+            case 'pirates':
+            case 'take-cargo':
+            case 'inspect':
+            case 'chase': {
+                if (active.phase !== 'discovered' || gap > DISTRESS_ANSWER_RANGE) return {ok: false};
+                if (active.variant === 'skirmish' && ['concord', 'pirates'].includes(choice))
+                    return {ok: this.joinSkirmish(active, choice)};
+                if (choice === 'take-cargo' && active.variant === 'handoff') {
+                    const offer = routeTerms(active, this.save);
+                    if (!offer || !this.denUnlockedAt(offer.destination) || !liveEventShips(this, active).length) return {ok: false};
+                    const result = activateMission(this.save, offer);
+                    if (result.ok) this.finishDistress(active, 'accepted');
+                    return result;
+                }
+                if (choice === 'inspect' && active.variant === 'recorder') {
+                    this.save.player.currentTargetId = 'wreck-distress-' + active.id;
+                } else if (choice === 'chase' && active.variant === 'sighting') {
+                    active.phase = 'involved';
+                    if (!this.spawnDistressActors(active, now)) {
+                        active.phase = 'discovered';
+                        return {ok: false};
+                    }
+                    this.retargetDistress(active);
+                    this.save.player.currentTargetId = eventShip(this, active, 'mark').id;
+                    this.snapshotDistressActors(active);
+                } else return {ok: false};
+                active.phase = 'involved';
+                active.involvedAt = now;
+                this.persistSave?.();
+                return keepOpen();
             }
             case 'help': {
                 if (active.variant !== 'convoy' || active.progress.betrayed) return {ok: false};
@@ -1939,6 +2189,7 @@ export const DistressMethods = {
             position, systemId: this.save.player.systemId, instanceId: this.activeInstanceId, now,
             intercept: options.intercept,
         });
+        this.prepareRouteCall(active);
         data.counter = (data.counter ?? 0) + 1;
         const setupData = distressSetup(variant, setup);
         const targetPhase = options.phase === 'signal' ? 'signal' : options.phase === 'involved' ? 'involved' : 'discovered';

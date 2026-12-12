@@ -255,6 +255,52 @@
       }
     },
     {
+      "id": "concord-a.routeradio.skirmish.thanks.concord",
+      "speaker": "concord-a",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/routeRadio.js",
+        "key": "skirmish.thanks.concord"
+      },
+      "text": {
+        "en": "You got him off my tail. I owe you one.",
+        "de": "Du hast ihn mir vom Hals geschafft. Ich schulde dir was."
+      },
+      "hash": {
+        "en": "c9bd4bdf8d7dc736e4e0fabbfa183470ecfadcbe195d39ef10e147b1c61914aa",
+        "de": "4aa433e385fc7391d62ebbe35d4cb4598788c686db7dfe9c8693c891b01768a3"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast ihn mir vom Hals geschafft. Ich schulde dir was.",
+        "en": "You got him off my tail. I owe you one."
+      }
+    },
+    {
+      "id": "concord-b.routeradio.skirmish.thanks.concord",
+      "speaker": "concord-b",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/routeRadio.js",
+        "key": "skirmish.thanks.concord"
+      },
+      "text": {
+        "en": "You got him off my tail. I owe you one.",
+        "de": "Du hast ihn mir vom Hals geschafft. Ich schulde dir was."
+      },
+      "hash": {
+        "en": "c9bd4bdf8d7dc736e4e0fabbfa183470ecfadcbe195d39ef10e147b1c61914aa",
+        "de": "4aa433e385fc7391d62ebbe35d4cb4598788c686db7dfe9c8693c891b01768a3"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du hast ihn mir vom Hals geschafft. Ich schulde dir was.",
+        "en": "You got him off my tail. I owe you one."
+      }
+    },
+    {
       "id": "corin-noll.meridiancore.corin-noll.lines.0",
       "speaker": "corin-noll",
       "context": "station",
@@ -7232,6 +7278,29 @@
       "spoken": {
         "de": "Ich bin dir einmal entkommen. Ich schaffe es wieder.",
         "en": "I escaped you once. I'll do it again."
+      }
+    },
+    {
+      "id": "pirate-ace-a.routeradio.skirmish.thanks.pirates",
+      "speaker": "pirate-ace-a",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/routeRadio.js",
+        "key": "skirmish.thanks.pirates"
+      },
+      "text": {
+        "en": "Ha! You fly with us any time.",
+        "de": "Ha! Mit uns kannst du jederzeit fliegen."
+      },
+      "hash": {
+        "en": "1d814e719ec84b6e260a850b063e1ff215892d5dd5bcd2f60fa5b50b0eae1f3b",
+        "de": "fecb2ab758fcf91d796d2ec5f22450a2de4a02c3951c9faab0ab0abe8476b55d"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Ha! Mit uns kannst du jederzeit fliegen.",
+        "en": "Ha! You fly with us any time."
       }
     },
     {
@@ -33511,6 +33580,29 @@
       "spoken": {
         "de": "Ich bin dir einmal entkommen. Ich schaffe es wieder.",
         "en": "I escaped you once. I'll do it again."
+      }
+    },
+    {
+      "id": "pirate-steady-c.routeradio.skirmish.thanks.pirates",
+      "speaker": "pirate-steady-c",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/routeRadio.js",
+        "key": "skirmish.thanks.pirates"
+      },
+      "text": {
+        "en": "Ha! You fly with us any time.",
+        "de": "Ha! Mit uns kannst du jederzeit fliegen."
+      },
+      "hash": {
+        "en": "1d814e719ec84b6e260a850b063e1ff215892d5dd5bcd2f60fa5b50b0eae1f3b",
+        "de": "fecb2ab758fcf91d796d2ec5f22450a2de4a02c3951c9faab0ab0abe8476b55d"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Ha! Mit uns kannst du jederzeit fliegen.",
+        "en": "Ha! You fly with us any time."
       }
     },
     {
@@ -80605,6 +80697,29 @@
       }
     },
     {
+      "id": "pirate-veteran-b.routeradio.skirmish.thanks.pirates",
+      "speaker": "pirate-veteran-b",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/routeRadio.js",
+        "key": "skirmish.thanks.pirates"
+      },
+      "text": {
+        "en": "Ha! You fly with us any time.",
+        "de": "Ha! Mit uns kannst du jederzeit fliegen."
+      },
+      "hash": {
+        "en": "1d814e719ec84b6e260a850b063e1ff215892d5dd5bcd2f60fa5b50b0eae1f3b",
+        "de": "fecb2ab758fcf91d796d2ec5f22450a2de4a02c3951c9faab0ab0abe8476b55d"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Ha! Mit uns kannst du jederzeit fliegen.",
+        "en": "Ha! You fly with us any time."
+      }
+    },
+    {
       "id": "rae-gonto.palesurvey.rae-gonto.lines.0",
       "speaker": "rae-gonto",
       "context": "station",
@@ -86566,6 +86681,406 @@
       "spoken": {
         "de": "Wir sind an Metall geschrammt. Halt die Linie!",
         "en": "We clipped metal. Hold the line!"
+      },
+      "voice": "civil-c"
+    },
+    {
+      "id": "stock-distress.routeradio.handoff.0.arrival",
+      "speaker": "stock-distress",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/routeRadio.js",
+        "key": "handoff.0.arrival"
+      },
+      "text": {
+        "en": "Leave the seals on. The den pays well if you get past the patrol.",
+        "de": "Lass die Siegel dran. Wenn du an der Patrouille vorbeikommst, zahlt die Hehlerbude gut."
+      },
+      "hash": {
+        "en": "5f85dc48982a406a4b625748e9cb02340cccb7a1ceecd38d1c6d283342751493",
+        "de": "3d7481f6a165b6b2a5945d1fdc6c785fdd39039d6b4b42295edeab8bd3af91b0"
+      },
+      "flags": [],
+      "display": "Grey Petrel",
+      "spoken": {
+        "de": "Lass die Siegel dran. Wenn du an der Patrouille vorbeikommst, zahlt die Hehlerbude gut.",
+        "en": "Leave the seals on. The den pays well if you get past the patrol."
+      },
+      "voice": "civil-d"
+    },
+    {
+      "id": "stock-distress.routeradio.handoff.0.signal",
+      "speaker": "stock-distress",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/routeRadio.js",
+        "key": "handoff.0.signal"
+      },
+      "text": {
+        "en": "Can you take three crates off me? I think they followed me.",
+        "de": "Kannst du mir drei Kisten abnehmen? Ich glaub, die sind mir gefolgt."
+      },
+      "hash": {
+        "en": "f17d27b0ef7178e574bab7024794c3c1f0784b13cbf1a70b05862fe7b0b665b5",
+        "de": "851800f30b5f62a193e5be9bfbad322757ba128ecd7eb9dcd5fb0be22c547210"
+      },
+      "flags": [],
+      "display": "Grey Petrel",
+      "spoken": {
+        "de": "Kannst du mir drei Kisten abnehmen? Ich glaub, die sind mir gefolgt.",
+        "en": "Can you take three crates off me? I think they followed me."
+      },
+      "voice": "civil-d"
+    },
+    {
+      "id": "stock-distress.routeradio.handoff.1.arrival",
+      "speaker": "stock-distress",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/routeRadio.js",
+        "key": "handoff.1.arrival"
+      },
+      "text": {
+        "en": "Three crates, still sealed. If they stop you, you never saw me.",
+        "de": "Drei Kisten, noch versiegelt. Wenn sie dich anhalten, hast du mich nie gesehen."
+      },
+      "hash": {
+        "en": "9fda4c9416a6703dda4459468e1e986ec46438670d5b9a2526851ff429404001",
+        "de": "88f615890202dcb5c13e11c49030c1ebf2c4fff8f7b88e201a08f1045e23b07b"
+      },
+      "flags": [],
+      "display": "Little Luck",
+      "spoken": {
+        "de": "Drei Kisten, noch versiegelt. Wenn sie dich anhalten, hast du mich nie gesehen.",
+        "en": "Three crates, still sealed. If they stop you, you never saw me."
+      },
+      "voice": "civil-a"
+    },
+    {
+      "id": "stock-distress.routeradio.handoff.1.signal",
+      "speaker": "stock-distress",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/routeRadio.js",
+        "key": "handoff.1.signal"
+      },
+      "text": {
+        "en": "Please, I need a different ship for this run. I’ll split the money.",
+        "de": "Bitte, ich brauch ein anderes Schiff für die Tour. Wir teilen uns das Geld."
+      },
+      "hash": {
+        "en": "f16a482efea489ef334419a80bf8b46ab9567484b72479379e47fa68578d4f9c",
+        "de": "da0c850f456a3504d6621cd2440b23f763549e623b3fb4379e078a1cae7123a1"
+      },
+      "flags": [],
+      "display": "Little Luck",
+      "spoken": {
+        "de": "Bitte, ich brauch ein anderes Schiff für die Tour. Wir teilen uns das Geld.",
+        "en": "Please, I need a different ship for this run. I’ll split the money."
+      },
+      "voice": "civil-a"
+    },
+    {
+      "id": "stock-distress.routeradio.recorder.0.arrival",
+      "speaker": "stock-distress",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/routeRadio.js",
+        "key": "recorder.0.arrival"
+      },
+      "text": {
+        "en": "See that light blinking? Maybe we can hear what happened.",
+        "de": "Siehst du das Licht blinken? Vielleicht hören wir, was passiert ist."
+      },
+      "hash": {
+        "en": "2dc715f892e334aa492f8fe2ff2f087c5e637a71619e21eb1abd2a79f764d909",
+        "de": "a83d170453a3714ce84bef60275a3163c6d4b9c0e884dae18b037db30307de02"
+      },
+      "flags": [],
+      "display": "Oriole",
+      "spoken": {
+        "de": "Siehst du das Licht blinken? Vielleicht hören wir, was passiert ist.",
+        "en": "See that light blinking? Maybe we can hear what happened."
+      },
+      "voice": "civil-b"
+    },
+    {
+      "id": "stock-distress.routeradio.recorder.0.signal",
+      "speaker": "stock-distress",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/routeRadio.js",
+        "key": "recorder.0.signal"
+      },
+      "text": {
+        "en": "There’s a freighter drifting out here. Nobody’s answering.",
+        "de": "Hier treibt ein Frachter. Keiner antwortet."
+      },
+      "hash": {
+        "en": "fefed8b959604eaf17aed094c68c3349cb183d9763e4e5a67017d465ede6e0ab",
+        "de": "5787deb802404fcc395fc8fdf777b118e61be910d1df8a55694530cc312a0b54"
+      },
+      "flags": [],
+      "display": "Oriole",
+      "spoken": {
+        "de": "Hier treibt ein Frachter. Keiner antwortet.",
+        "en": "There’s a freighter drifting out here. Nobody’s answering."
+      },
+      "voice": "civil-b"
+    },
+    {
+      "id": "stock-distress.routeradio.recorder.1.arrival",
+      "speaker": "stock-distress",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/routeRadio.js",
+        "key": "recorder.1.arrival"
+      },
+      "text": {
+        "en": "She’s still sending something. Can you pick it up from there?",
+        "de": "Sie sendet noch was. Kriegst du das von da aus rein?"
+      },
+      "hash": {
+        "en": "ad215e8769c9b1023915ef60375371f43f2ac9712f40b29cae2df99e3a0f1095",
+        "de": "3c1653c85bb78bedc5b8462c3cd7a99ed588a817512fedbed7c29cb6dae773a6"
+      },
+      "flags": [],
+      "display": "Last Ferry",
+      "spoken": {
+        "de": "Sie sendet noch was. Kriegst du das von da aus rein?",
+        "en": "She’s still sending something. Can you pick it up from there?"
+      },
+      "voice": "civil-c"
+    },
+    {
+      "id": "stock-distress.routeradio.recorder.1.signal",
+      "speaker": "stock-distress",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/routeRadio.js",
+        "key": "recorder.1.signal"
+      },
+      "text": {
+        "en": "I passed a ship with the lights out. Didn’t see any pods.",
+        "de": "Ich bin an einem dunklen Schiff vorbeigeflogen. Keine Kapseln zu sehen."
+      },
+      "hash": {
+        "en": "4a03fccf73487436922102b089a1e5ccf590779541690af2c86d98c59574dd88",
+        "de": "3ce68f568fff881ef067d48caca0dc6931169a1ee2fea9de6be0a6e1179dbb1e"
+      },
+      "flags": [],
+      "display": "Last Ferry",
+      "spoken": {
+        "de": "Ich bin an einem dunklen Schiff vorbeigeflogen. Keine Kapseln zu sehen.",
+        "en": "I passed a ship with the lights out. Didn’t see any pods."
+      },
+      "voice": "civil-c"
+    },
+    {
+      "id": "stock-distress.routeradio.sighting.0.arrival",
+      "speaker": "stock-distress",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/routeRadio.js",
+        "key": "sighting.0.arrival"
+      },
+      "text": {
+        "en": "He went that way. You can still catch him.",
+        "de": "Da lang ist er geflogen. Du kannst ihn noch einholen."
+      },
+      "hash": {
+        "en": "6c29e94b3e6e0e413089fb6de00735d80c163b617db89a48076a1c88ea100a8a",
+        "de": "d30e87d9a9e899a27f6e8f09cd1e02b43b48f27298e1de3c760950fbbb70c804"
+      },
+      "flags": [],
+      "display": "Copper Rose",
+      "spoken": {
+        "de": "Da lang ist er geflogen. Du kannst ihn noch einholen.",
+        "en": "He went that way. You can still catch him."
+      },
+      "voice": "civil-d"
+    },
+    {
+      "id": "stock-distress.routeradio.sighting.0.signal",
+      "speaker": "stock-distress",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/routeRadio.js",
+        "key": "sighting.0.signal"
+      },
+      "text": {
+        "en": "I just saw that pirate they’re paying for. He’s alone.",
+        "de": "Ich hab den Piraten gesehen, auf den das Kopfgeld ausgesetzt ist. Er ist allein."
+      },
+      "hash": {
+        "en": "4f21821fdc651be07e0eb8b8ef5c3d347a3bc41555028762a2cfe488b66688f9",
+        "de": "ba1ff4c2f4959a7bcdd0ff3680bff71eab8a00bc1fbba0aefcf6ddf9cde88f04"
+      },
+      "flags": [],
+      "display": "Copper Rose",
+      "spoken": {
+        "de": "Ich hab den Piraten gesehen, auf den das Kopfgeld ausgesetzt ist. Er ist allein.",
+        "en": "I just saw that pirate they’re paying for. He’s alone."
+      },
+      "voice": "civil-d"
+    },
+    {
+      "id": "stock-distress.routeradio.sighting.1.arrival",
+      "speaker": "stock-distress",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/routeRadio.js",
+        "key": "sighting.1.arrival"
+      },
+      "text": {
+        "en": "There they go. Mind the one hanging back.",
+        "de": "Da fliegen sie. Pass auf den auf, der zurückbleibt."
+      },
+      "hash": {
+        "en": "b872951df30811a686f9fbccb1b8afd2bd513e37850cf2f88057a705b19a3f56",
+        "de": "fa3df813ae2866ef50bbf0d37fcdccb83e324bace00709837b7b8d114c544532"
+      },
+      "flags": [],
+      "display": "Green River",
+      "spoken": {
+        "de": "Da fliegen sie. Pass auf den auf, der zurückbleibt.",
+        "en": "There they go. Mind the one hanging back."
+      },
+      "voice": "civil-a"
+    },
+    {
+      "id": "stock-distress.routeradio.sighting.1.signal",
+      "speaker": "stock-distress",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/routeRadio.js",
+        "key": "sighting.1.signal"
+      },
+      "text": {
+        "en": "That wanted pilot just passed me. She’s got a wingman.",
+        "de": "Die gesuchte Pilotin ist gerade an mir vorbei. Sie hat einen Flügelmann dabei."
+      },
+      "hash": {
+        "en": "e64f2649a471618afdfb72f519516406455f6914b456993568e3c145ab08fcc8",
+        "de": "4585c9e73d0eab3d491d1f5456bf4190da8dd8ddda48a6b6181bbde42f235d51"
+      },
+      "flags": [],
+      "display": "Green River",
+      "spoken": {
+        "de": "Die gesuchte Pilotin ist gerade an mir vorbei. Sie hat einen Flügelmann dabei.",
+        "en": "That wanted pilot just passed me. She’s got a wingman."
+      },
+      "voice": "civil-a"
+    },
+    {
+      "id": "stock-distress.routeradio.skirmish.0.arrival",
+      "speaker": "stock-distress",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/routeRadio.js",
+        "key": "skirmish.0.arrival"
+      },
+      "text": {
+        "en": "The patrol’s on my left. The Talons are coming round the other way.",
+        "de": "Die Patrouille ist links von mir. Die Talons kommen von der anderen Seite."
+      },
+      "hash": {
+        "en": "28a2f30eec4001463be7f7912b36e6064ecc334e37d3c3fcfd3f0b69dc80c02b",
+        "de": "c43440efb1336acb9509f1e2d99d4e152e32eb4ceb625e7e9cbce1bb87fa97a3"
+      },
+      "flags": [],
+      "display": "Wayward",
+      "spoken": {
+        "de": "Die Patrouille ist links von mir. Die Talons kommen von der anderen Seite.",
+        "en": "The patrol’s on my left. The Talons are coming round the other way."
+      },
+      "voice": "civil-b"
+    },
+    {
+      "id": "stock-distress.routeradio.skirmish.0.signal",
+      "speaker": "stock-distress",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/routeRadio.js",
+        "key": "skirmish.0.signal"
+      },
+      "text": {
+        "en": "Concord and the Talons are at it again. I nearly flew right between them.",
+        "de": "Concord und die Talons sind wieder aneinandergeraten. Ich wär fast dazwischengeflogen."
+      },
+      "hash": {
+        "en": "60d9c2fb00fcaf7451e1952b4220dcca7329875edaeb7d57b6ed11637abf3fdf",
+        "de": "9e5681b78779937d9b329a42ce1d5f1c55d1ce9e822d0831574ccfd7eda07a3f"
+      },
+      "flags": [],
+      "display": "Wayward",
+      "spoken": {
+        "de": "Concord und die Talons sind wieder aneinandergeraten. Ich wär fast dazwischengeflogen.",
+        "en": "Concord and the Talons are at it again. I nearly flew right between them."
+      },
+      "voice": "civil-b"
+    },
+    {
+      "id": "stock-distress.routeradio.skirmish.1.arrival",
+      "speaker": "stock-distress",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/routeRadio.js",
+        "key": "skirmish.1.arrival"
+      },
+      "text": {
+        "en": "That’s them, dead ahead. I’m getting out of here.",
+        "de": "Da sind sie, direkt voraus. Ich hau hier ab."
+      },
+      "hash": {
+        "en": "055665b3944ea11ea1062c72bef65aaced47136460e633cdb40b04edffb5a0d6",
+        "de": "f32d86673940025dc3c7ebbc41baf1399acdda7600fc4827429b950dce090560"
+      },
+      "flags": [],
+      "display": "Swift Tern",
+      "spoken": {
+        "de": "Da sind sie, direkt voraus. Ich hau hier ab.",
+        "en": "That’s them, dead ahead. I’m getting out of here."
+      },
+      "voice": "civil-c"
+    },
+    {
+      "id": "stock-distress.routeradio.skirmish.1.signal",
+      "speaker": "stock-distress",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/routeRadio.js",
+        "key": "skirmish.1.signal"
+      },
+      "text": {
+        "en": "Watch out! A Talon just opened up on a patrol.",
+        "de": "Pass auf! Ein Talon hat gerade auf eine Patrouille geschossen."
+      },
+      "hash": {
+        "en": "581f45230537984d3acedc0564e001d999c0328a3953db9e8d1692c01f886da8",
+        "de": "bd0935a9823f9bed102ac7d43ecc9a1df4b9e6466c676438e8c11068a82bce93"
+      },
+      "flags": [],
+      "display": "Swift Tern",
+      "spoken": {
+        "de": "Pass auf! Ein Talon hat gerade auf eine Patrouille geschossen.",
+        "en": "Watch out! A Talon just opened up on a patrol."
       },
       "voice": "civil-c"
     },

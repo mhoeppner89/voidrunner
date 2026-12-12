@@ -100,15 +100,15 @@ test('an old tow save clears a stranded call without erasing later calls',()=>{
  const later=s.save.world.distress.active;s.save.player.dockedAt='helix';s.initializeDistress();assert.equal(s.save.world.distress.active.id,later.id);
 });
 
-test('eight authored variants, two setups each, and an 85/15 genuine/trap split', () => {
-    assert.equal(DISTRESS_VARIANTS.length, 8);
-    assert.deepEqual([...DISTRESS_VARIANT_IDS], ['convoy', 'wreck', 'trap', 'power', 'disabled', 'debris', 'jettison', 'dispute']);
+test('twelve authored variants with two distinct callers each', () => {
+    assert.equal(DISTRESS_VARIANTS.length, 12);
+    assert.deepEqual([...DISTRESS_VARIANT_IDS], ['convoy', 'wreck', 'trap', 'power', 'disabled', 'debris', 'jettison', 'dispute', 'skirmish', 'handoff', 'recorder', 'sighting']);
     for (const variant of DISTRESS_VARIANTS) {
         assert.equal(variant.setups.length, 2, variant.id);
         assert.equal(new Set(variant.setups.map(setup => setup.caller)).size, 2, variant.id);
     }
     const total = DISTRESS_VARIANTS.reduce((sum, variant) => sum + variant.weight, 0);
-    assert.equal(total, 100);
+    assert.equal(total, 148);
     assert.equal(DISTRESS_VARIANTS.find(variant => variant.id === 'trap').weight, 15);
 });
 
@@ -131,6 +131,7 @@ test('calls are owed only after the first window, avoid the last two variants an
     assert.equal(s.distressPickupDue(), false, 'a live call blocks the next one');
     assert.equal(s.beginDistressPickup(), false, 'an unresolved event must not be replaced');
     data().lastVariants = ['trap', 'wreck', 'power'];
+    data().offeredAt = {};
     let sawOlder = false;
     for (let i = 0; i < 200; i++) {
         const picked = s.pickDistressVariant(() => i / 200);
@@ -1386,7 +1387,7 @@ const VOICE_ENDING_KEYS = {
 };
 
 test('every caller owns a full set of labels and closing lines', () => {
-    for (const variant of DISTRESS_VARIANTS) {
+    for (const variant of DISTRESS_VARIANTS.filter(v => !v.setups[0].radio)) {
         assert.equal(variant.setups.length, 2, `${variant.id} carries two callers`);
         variant.setups.forEach((setup, index) => {
             for (const key of VOICE_LABEL_KEYS[variant.id])
@@ -1401,7 +1402,7 @@ test('every caller owns a full set of labels and closing lines', () => {
 
 test('two callers of one category never share a label, a payout line or a farewell', () => {
     const values = {energy: 40, parts: 2, payment: '1.200', reward: '4.000 cr', hull: 88};
-    for (const variant of DISTRESS_VARIANTS) {
+    for (const variant of DISTRESS_VARIANTS.filter(v => !v.setups[0].radio)) {
         const seen = new Map();
         variant.setups.forEach((setup, index) => {
             const active = {variant: variant.id, setup: index, caller: setup.caller};

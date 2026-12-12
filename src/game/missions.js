@@ -184,6 +184,29 @@ const contractReward = (from, to, quantity, rank) => {
     const approach = LOCATIONS[to].kind === 'planet' ? 1500 : 0;
     return (4500 + approach + quantity * 150 + rank * 500 + gatePay(routeHops(from, to))) * dangerPay(contractRegionDanger(from, to));
 };
+export function smuggleOffer(save, {id, locationId, destination, commodity, quantity, rng, issuer, rank = save.player.guildRank.syndicate ?? 0}) {
+    const distance = routeDistanceBetween(locationId, destination);
+    const reward = Math.round(contractReward(locationId, destination, quantity, rank) * 1.3);
+    return {
+        id,
+        kind: 'smuggle',
+        title: t('Dark run: {quantity} {commodity}', { quantity, commodity: t(COMMODITIES[commodity].name) }),
+        issuer: issuer ?? pick(rng, syndicateIssuers),
+        origin: locationId,
+        destination,
+        commodity,
+        quantity,
+        reward,
+        deposit: Math.round(reward * 0.06),
+        deadline: save.world.time + randomInt(rng, 240, 460) + jumpAllowance(locationId, destination),
+        status: 'offered',
+        guild: 'syndicate',
+        guildRep: 8 + Math.floor(distance / 160) + Math.floor(quantity / 2),
+        faction: 'pirates',
+        briefing: t('{quantity} units of {commodity} that the manifest cannot show. Collect the sealed crate, run dark, and deliver to {station}. A patrol that resolves you seizes the crate and fines you — stay off the cordon.', { quantity, commodity: t(COMMODITIES[commodity].name), station: LOCATIONS[destination].name }),
+    };
+}
+
 export function warrantReward(from, zone, tier, hull, escorts, rank) {
     const skill = tier === 'ace' ? 4000 : tier === 'veteran' ? 2000 : 0;
     const combat = 2500 + skill + (hull === 'demon' ? 3500 : 0) + escorts * 4500 + rank * 500;
@@ -608,29 +631,9 @@ export const generateMissionOffers = (locationId, save, count = 7, cycle = Math.
         if (guild === 'syndicate' || (!guild && denOpen && (index === 2 || index === 4))) {
             const commodity = pick(rng, SMUGGLE_COMMODITIES);
             const destination = destinationFor('smuggle');
-            const distance = routeDistanceBetween(locationId, destination);
             const quantity = randomInt(rng, 3, 8);
-            const rank = save.player.guildRank.syndicate ?? 0;
-            const danger = dangerBase + contractRegionDanger(locationId,destination) * 1.6 + randomBetween(rng, 0.3, 1.1);
-            const reward = Math.round(contractReward(locationId, destination, quantity, rank) * 1.3);
-            post({
-                id,
-                kind: 'smuggle',
-                title: t('Dark run: {quantity} {commodity}', { quantity, commodity: t(COMMODITIES[commodity].name) }),
-                issuer: pick(rng, syndicateIssuers),
-                origin: locationId,
-                destination,
-                commodity,
-                quantity,
-                reward,
-                deposit: Math.round(reward * 0.06),
-                deadline: save.world.time + randomInt(rng, 240, 460) + jumpAllowance(locationId, destination),
-                status: 'offered',
-                guild: 'syndicate',
-                guildRep: 8 + Math.floor(distance / 160) + Math.floor(quantity / 2),
-                faction: 'pirates',
-                briefing: t('{quantity} units of {commodity} that the manifest cannot show. Collect the sealed crate, run dark, and deliver to {station}. A patrol that resolves you seizes the crate and fines you — stay off the cordon.', { quantity, commodity: t(COMMODITIES[commodity].name), station: LOCATIONS[destination].name }),
-            });
+            rng(); // Preserve the old difficulty draw and the rest of the board.
+            post(smuggleOffer(save, {id, locationId, destination, commodity, quantity, rng}));
             continue;
         }
         if (guild === 'mining' || (!guild && system.id === 'helios-verge' && (LOCATIONS[locationId].economy?.ore ?? 1) > 1 && index < 2)) {
@@ -797,6 +800,12 @@ export const refreshMissionOffers = createMissionOfferRefresher({
 });
 export const acceptMission = (save, locationId, missionId) => {
     const offered = save.world.offers[locationId]?.find((mission) => mission.id === missionId);
+    return activateMission(save, offered, locationId);
+};
+
+// Flight handoffs use the board's capacity, bond and sealed-cargo transaction.
+// Only a posting originating on a board needs to be removed from one.
+export function activateMission(save, offered, locationId = offered?.origin) {
     if (!offered || offered.status !== 'offered' || (offered.kind === 'chart' && !missionAvailableThroughGate(save, offered, locationId)))
         return { ok: false, message: t('Contract is no longer available.') };
     if (offered.membersOnly && !save.player.guildMembers[offered.guild])
@@ -871,7 +880,7 @@ export const acceptMission = (save, locationId, missionId) => {
             if (board.some(m => m.claimNodeId === offered.claimNodeId))
                 save.world.offers[port] = board.filter(m => m.claimNodeId !== offered.claimNodeId);
         }
-    } else save.world.offers[locationId] = save.world.offers[locationId].filter(m => m.id !== offered.id);
+    } else if (save.world.offers[locationId]) save.world.offers[locationId] = save.world.offers[locationId].filter(m => m.id !== offered.id);
     return { ok: true, message: t('Accepted: {title}', { title: missionTitle(offered) }), mission: offered };
 };
 const consumeProcurementCargo = (player, commodity, quantity) => {

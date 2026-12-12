@@ -147,6 +147,7 @@ const CORE_ASSETS = [
   './src/game/careerLoot.js',
   './src/game/explorationData.js',
   './src/game/distressData.js',
+  './src/game/routeRadio.js',
   './src/game/lootVisuals.js',
   './src/game/pilots.js',
   './src/game/quests.js',
