@@ -68,6 +68,7 @@ test('rival birth and return gates survive save import and never reroll the pinn
     s.missionCommsActive=()=>true;tickMemory(s);assert.equal(w.rival.meetings,1);
     s.missionCommsActive=()=>false;scheduleMemoryArrival(s,false,()=>0);tickMemory(s);
     const lead=s.ships.at(-1);assert.ok(lead.rival && lead.noSurrender && !lead.rivalEscort);
+    assert.deepEqual(lead.equipmentRecords.filter(e=>e.item.tier>1).map(e=>e.index),[0],'the prize gun uses the only above-tier slot');
     assert.equal(lead.voiceId,ship.voiceId);assert.equal(lead.hullId,ship.hullId);assert.equal(lead.portraitIndex,ship.portraitIndex);assert.match(s.lines.at(-1)[1],/Meridian/);
     lead.velocity=[3,0,-12];lead.gunWear=.1;checkpointRival(s,lead);
     const again=hydrateSave(JSON.parse(JSON.stringify(s.save)));assert.equal(again.world.rival.active.hull,lead.hull);

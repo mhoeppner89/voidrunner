@@ -11,8 +11,7 @@ const clone=value=>JSON.parse(JSON.stringify(value));
 // legendary parts always survive (EQUIPMENT_RARITIES[rarity].survival).
 export const ITEM_SURVIVAL_CHANCE=EQUIPMENT_RARITIES.common.survival;
 export const itemSurvivalChance=rarity=>(EQUIPMENT_RARITIES[rarity]??EQUIPMENT_RARITIES.common).survival;
-// Ordinary drop weights. Luck (deeper space, better pilots) multiplies each
-// grade by (1+luck)^rank, so dangerous fights pay out visibly better parts.
+// Ordinary drop weights. Pilot luck multiplies each grade by (1+luck)^rank.
 // Scarce on purpose: dealers are the dependable source of hardware, drops are
 // the exciting one. Roughly 88% common, 9% uncommon, 2.2% rare, 0.45% epic and
 // 0.15% legendary before luck.

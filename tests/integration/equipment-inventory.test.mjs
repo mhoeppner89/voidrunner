@@ -48,6 +48,18 @@ test('station storage is local, cargo is mass-limited, sales are atomic and bund
 });
 function session(seed=714){const save=createNewSave(seed,{tutorial:false});save.player.dockedAt=undefined;save.player.position=[20,0,0];return {save,ships:[],ui:{queueSpacePickup(){}},activeInstanceId:'shardbelt',npcHullExtents:()=>[4,3,12],careerRegionAt:()=>({danger:.6}),playerStats:()=>getEffectiveShipStats(save.player),wreckNodes:[]};}
 function ship(s){const a={id:'ship-1',name:'Test NPC',role:'pirate',hullId:'talon',pilot:{tier:'veteran'},position:[20,0,0],velocity:[0,0,0],cargo:{ore:12,food:3}};a.combatFit=createEnemyLoadout(a,1);equipCareerItems(s,a);return a;}
+test('regional promotion falls back to an occupied mount and respects an authored above-tier gun',()=>{
+ const s=session();
+ for(const guns of [[],['pulse-cannon-t2','pulse-cannon']]){
+  const npc={hullId:'scrapper',position:[20,0,0]};
+  npc.combatFit=createEnemyLoadout(npc,1,{guns,launchers:['seeker-launcher']});
+  equipCareerItems(s,npc);
+  const promoted=npc.equipmentRecords.filter(({item})=>item.tier>1);
+  assert.equal(promoted.length,1);
+  assert.equal(promoted[0].key,guns.length?'guns':'launchers');
+  assert.equal(promoted[0].index,0);
+ }
+});
 test('career destruction rolls actual cargo/equipment once and keeps the result through reload',()=>{
  const s=session(),a=ship(s),w=makeCareerWreck(s,a);assert.ok(w);assert.equal(makeCareerWreck(s,a),null);for(const e of w.contents)if(e.item)assert.ok(a.equipmentRecords.some(r=>r.item.id===e.item.id));
  assert.ok(w.contents.filter(e=>e.kind==='cargo').every(e=>e.quantity<=a.cargo[e.commodity]));const snapshot=JSON.stringify(w);const restored=hydrateSave(JSON.parse(JSON.stringify(s.save)));assert.equal(JSON.stringify(restored.world.combatWrecks[w.id]),snapshot);
