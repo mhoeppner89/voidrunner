@@ -80,16 +80,16 @@ import { combatProfile, interceptTime, tacticLegSpeed, advanceCoverSearches, rel
 import * as THREE from 'three';
 import { AudioManager } from './audio.js';
 import { FrameBudget, flightFrameRate } from './frameBudget.js';
-import { COMMODITIES, CONCORD_CAPITAL_CLASSES, DEFAULT_NAV_LOCATION_BY_SYSTEM, DOCK_LOCATION_IDS, EQUIPMENT, GUILD_RANK_NAMES, LOCATIONS, MARKET_LOCATION_IDS, SHIPS, activityLocationIdsForSystem, displaySpeed, dockLocationIdsForSystem, hyperdriveArrivalRadius, locationInstanceRadius, locationCollisionRadius, navLocationIdsForSystem, sectorEncounterChance, spawnClearance } from './data.js';
+import { COMMODITIES, CONCORD_CAPITAL_CLASSES, DEFAULT_NAV_LOCATION_BY_SYSTEM, DOCK_LOCATION_IDS, EQUIPMENT, GUILD_RANK_NAMES, HYPERDRIVE_CRUISE_SPEED, HYPERDRIVE_SPOOL_SECONDS, LOCATIONS, MARKET_LOCATION_IDS, SHIPS, activityLocationIdsForSystem, displaySpeed, dockLocationIdsForSystem, hyperdriveArrivalRadius, locationInstanceRadius, locationCollisionRadius, navLocationIdsForSystem, sectorEncounterChance, spawnClearance } from './data.js';
 import { DRYDOCK, dockLight, dockSensorRange, closeInShadow, dockConceals, dockLockDistance, upperHuntPoint } from './locations/drydockLayout.js';
 import { advanceDock, dockSalvage } from './locations/drydock.js';
 import { MARCH_HULLS } from './marchTrafficData.js';
 import { cancelScheduledSailing, checkpointSailingCargo, settleUnloadedMarchFreight, stageMarchTraffic, stagesMarchTraffic } from './marchTraffic.js';
 import { SYSTEMS, routeAvailable, getRoute, hasSystem, jumpPiracyRisk, planRoute } from './galaxy.js';
 import {STATION_TRAFFIC_RANGE,STATION_TRAFFIC_TARGET,POLICE_RADIUS,encounterDistances,raidSpawnDistance,traderRaidChance,ambientEncounterCutoffs,DARK_ENCOUNTER_MULT,careerRegion,encounterDelay,careerGroupSize,careerPilotTier,careerCombatHull,portPoliceStrength} from './careerDanger.js';
-import { buyCommodity, cargoCapacity, cargoFree, cargoMass, denPrice, recordMarketVisit, refreshAllPrices, sellCommodity, SYNDICATE_DEN_FAVOR, tickEconomy } from './economy.js';
+import { tradeCommodity, cargoCapacity, cargoFree, cargoMass, recordMarketVisit, refreshAllPrices, SYNDICATE_DEN_FAVOR, tickEconomy } from './economy.js';
 import { InputManager } from './input.js';
-import { acceptMission, awardCareerProgress, completeBountyMission, completeChartContracts, completeSiteWork, completeMissionsAtDock, discardMission as discardActiveMission, failExpiredMissions, failMission, joinGuild, missionTargetId, missionTitle, refreshMissionOffers, VALUABLE_CARGO_LABELS, } from './missions.js';
+import { acceptMission, checkWarrantCargo, awardCareerProgress, completeBountyMission, completeChartContracts, completeSiteWork, completeMissionsAtDock, discardMission as discardActiveMission, failExpiredMissions, failMission, joinGuild, missionTargetId, missionTitle, refreshMissionOffers, VALUABLE_CARGO_LABELS, } from './missions.js';
 import { RACE_QUEST_ID, createRaceRacers, crossedRaceGate, generateRaceCourse, normalizeRaceRecord, raceCourseUnlocked, racePayout, raceRankLabel, raceRacerTarget, recordRaceResult, stageRaceRacers, updateRaceRacer, advanceRaceRacerGates } from './racing.js';
 import { hashString, hashUnsignedDecimal, mulberrySample, clamp, damp, formatCredits, formatNumber, pick, proceduralCallsign, proceduralVesselName, randomBetween, randomInt, seededRandom } from './random.js';
 import { EntityStore } from './entityStore.js';
@@ -272,10 +272,8 @@ const ENTRY_SEARCH_DIRECTIONS = [
     [0, -1, -1],
 ];
 const HYPERDRIVE_THREAT_RADIUS = 360;
-const HYPERDRIVE_CRUISE_SPEED = 50000;
 const DOCK_ASSET_PRELOAD_RADIUS = 80000;
 const HYPERDRIVE_DISPLAY_SPEED = 1000;
-const HYPERDRIVE_SPOOL_SECONDS = 2;
 const HYPERDRIVE_FX_DURATION = 0.9;
 const HYPERDRIVE_INTERRUPT_DURATION = 1.1;
 const GATE_TRANSITION_SECONDS = 0.52;
@@ -12543,7 +12541,7 @@ export class GameSession extends FieldCollision {
             const target = this.spawnShip('bounty', tuple(spawnPosition), mission.id, mission.targetName, pinnedPilot,{faction:'pirates',hullId:mission.hullId ?? careerCombatHull('pirates','bounty',zone.security,seededRandom(`${mission.targetName ?? mission.id}:hull`))});
             recordSortieEncounter(this.save, 'mission', `bounty:${mission.id}`);
             const escorts = [];
-            if (this.save.player.guildRank.bounty >= 1 || mission.reward > 6500) {
+            if (mission.escortCount) {
                 const escort = this.spawnShip('escort', tuple(vec(target.position).add(new THREE.Vector3(12, 7, -14))));
                 escorts.push(escort);
             }
@@ -14663,6 +14661,7 @@ export class GameSession extends FieldCollision {
             // then start a fresh ledger for the departure now being prepared.
             finishSortie(this.save, locationId, 'launch');
             beginSortie(this.save, locationId);
+            checkWarrantCargo(this.save);
             const launchBerth = preparePlayerLaunch(this, locationId);
             if (launchBerth) {
                 launchBerth.id = locationId;
@@ -14780,23 +14779,14 @@ export class GameSession extends FieldCollision {
             return { ok: false, message };
         }
         const den = kind === 'den-buy' || kind === 'den-sell';
-        let price;
-        if (den) {
-            // The den only moves restricted goods: legal cargo gets a refusal
-            // instead of a price. Its quote rides the station's live market
-            // price (denPrice applies the untraceable premium on top).
-            price = denPrice(dock, commodityId, this.save.world.market[dock][commodityId], this.save.world.seed, this.save.world.economyClock);
-            if (price === undefined) {
-                this.ui.showToast(t('The den does not trade legal goods.'), 'warning');
-                this.audio.play('deny', 0.8);
-                return;
-            }
+        if (den && COMMODITIES[commodityId]?.legal) {
+            this.ui.showToast(t('The den does not trade legal goods.'), 'warning');
+            this.audio.play('deny', 0.8);
+            return;
         }
-        const result = kind === 'buy' || kind === 'den-buy'
-            ? buyCommodity(this.save, dock, commodityId, quantity, price)
-            : sellCommodity(this.save, dock, commodityId, quantity, price);
+        const result = tradeCommodity(this.save, dock, commodityId, kind, quantity);
         if (result.ok) {
-            recordMarketVisit(this.save.world, dock);
+            recordMarketVisit(this.save, dock);
             this.handleTutorialEvent('traded', {
                 locationId: dock,
                 kind: result.kind,

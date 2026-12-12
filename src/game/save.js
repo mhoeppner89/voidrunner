@@ -11,7 +11,7 @@ import {migrateFactionReputation,migrateFactionTags} from './factions.js';
 import { createInitialMarket, normalizeMarketIntel, refreshAllPrices } from './economy.js';
 import { DEFAULT_NAV_LOCATION_BY_SYSTEM, DOCK_LOCATION_IDS, LOCATIONS, MISSION_LOCATION_IDS, SHIPS, commodityIds, navLocationIdsForSystem } from './data.js';
 import { SYSTEM_IDS, getRoute, hasSystem, routeAvailable } from './galaxy.js';
-import { refreshMissionOffers } from './missions.js';
+import { addMemberOffers, pinWarrant, refreshMissionOffers } from './missions.js';
 import { normalizeRaceRecord } from './racing.js';
 import { clamp } from './random.js';
 import { getEffectiveShipStats } from './shipStats.js';
@@ -169,6 +169,7 @@ export const createNewSave = (seed = (Date.now() ^ Math.floor(Math.random() * 0x
             lastDockedAt: 'helix',
             stationPadIndex: 0,
             reputation: {concord:12,alliance:0,independents:4,pirates:-12},
+            guildMembers: {},
             guildRep: {
                 merchant: 0,
                 bounty: 0,
@@ -747,6 +748,7 @@ export const hydrateSave = (candidate) => {
                 : 0,
             cargo: normalizeCargo(candidate.player?.cargo),
             reputation: migrateFactionReputation(candidate.player?.reputation,fallback.player.reputation),
+            guildMembers: { ...candidate.player?.guildMembers },
             guildRep: { ...fallback.player.guildRep, ...(candidate.player?.guildRep ?? {}) },
             guildRank: { ...fallback.player.guildRank, ...(candidate.player?.guildRank ?? {}) },
             stats: { ...fallback.player.stats, ...(candidate.player?.stats ?? {}) },
@@ -1010,6 +1012,16 @@ export const hydrateSave = (candidate) => {
         if (ammoId)
             save.player.ammo[ammoId] = clamp(save.player.ammo[ammoId] ?? 0, 0, AMMO_CAPACITY[ammoId]);
     }
+    // Before membership had its own flag, every positive standing was
+    // displayed as membership. Preserve that entitlement on the first load.
+    const legacyGuilds = !candidate.player?.guildMembers;
+    if (legacyGuilds) {
+        for (const [guild, rep] of Object.entries(save.player.guildRep))
+            if (rep > 0) save.player.guildMembers[guild] = true;
+    }
+    for (const mission of save.activeMissions) pinWarrant(mission, save.player);
+    for (const board of Object.values(save.world.offers))
+        if (Array.isArray(board)) for (const offer of board) pinWarrant(offer, save.player);
     // Re-derive market prices from the current base prices on load, so a
     // balance pass (e.g. ore/salvage revaluation) lands immediately instead of
     // waiting for the next 45s economy tick.
@@ -1021,6 +1033,7 @@ export const hydrateSave = (candidate) => {
     migrateTutorialCampaign(save);
     save.world.localContractOffersDirty = true;
     refreshMissionOffers(save);
+    if (legacyGuilds && Object.keys(save.player.guildMembers).length) addMemberOffers(save);
     if ((candidate.version ?? 0) < 13) {
         let refund = 0;
         for (const [id, [cap, cost]] of Object.entries(LEGACY_GUN_AMMO)) {

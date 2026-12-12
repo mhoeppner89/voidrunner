@@ -14,6 +14,7 @@ test('the opening max purchase tracks the complete load and sells it profitably 
  const quote=quoteCommodityTrade(save,'helix','food','buy',999);assert.ok(quote.quantity>=16);const count=quote.quantity;
  const bought=session.trade('buy','food',999);assert.equal(bought.quantity,count);assert.equal(bought.total,count*80);assert.equal(quest.stepId,'launch-helix');assert.equal(quest.flags.deliveryRequired,count);
  quest.stepId='sell-supplies';p.dockedAt='vesper';const sale=session.trade('sell','food',999);assert.equal(sale.quantity,count);assert.equal(sale.total,count*175);assert.equal(p.credits-before,count*95);assert.equal(quest.stepId,'fit-upgrade');
+ assert.equal(quoteCommodityTrade(save,'vesper','food','buy',count).total,sale.total);
 });
 test('the reactor gift fits through the real equipment transaction, free and exactly once',()=>{
  const {save,quest,session}=tutorialFixture('fit-upgrade');save.player.dockedAt='vesper';session.syncWeaponProjection=()=>{};

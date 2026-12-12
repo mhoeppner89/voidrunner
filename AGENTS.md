@@ -88,6 +88,12 @@
 - Keep the four wing order IDs `aggressive`, `defensive`, `drawfire` and `breakoff`. A gun shot can draw up to two hostiles within 800 units. Mission comms retain their channel. Head and tail wear share the .65 cone and .18 hull threshold. Persist both with fighter snapshots. A damaged forward gun takes twice as long between shots.
 - `tests/browser/gameplay-depth.mjs` checks the cockpit and radio. `WING_ORDER=drawfire` selects that order in the Arena progression probe. Use matching levels and seeds for comparisons.
 
+## Career exchange and contracts
+
+- Price every unit through `quoteCommodityTrade`. Removing stock S and restoring it from S−1 cross the same rounded price. Keep overflow above 99, leave demand to deliveries and the economy clock, and quote destination bids. Only mining desks exporting ore stock gold (three at most). Keep Rin’s order at 80/175.
+- Keep the 60/30/10 board roll. Pay 4,000 for the first gate, 3,000 thereafter and +10/30/60% for moderate/high/extreme regions. Express timing uses the charted legs and starts on acceptance. Pin the pilot, hull and `escortCount` on each warrant. A departure carrying trade goods or sealed freight loses only the optional 8,000 intercept bonus.
+- Standing and paid `guildMembers` flags are separate. Only legacy saves infer membership from positive reputation. Private work adds a posting at 25% higher base pay without replacing public offers. Helix registers salvagers. Field claims must use distinct live deposits.
+
 ## Equipment progression (equipmentCatalog.js)
 
 - Forward guns and missile launchers have separate, category-specific sockets. There are no mount sizes. Use the gun or launcher index for its muzzle anchor, fire group or magazine. Move incompatible legacy gear to storage with its ammunition.

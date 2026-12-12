@@ -204,7 +204,7 @@ const HELIOS_LOCATIONS = {
         radius: 880,
         dockRadius: 1420,
         faction: 'independents',
-        guilds: ['merchant'],
+        guilds: ['merchant', 'salvage'],
         accent: '#d89a43',
         secondary: '#623b24',
         description: 'A rotating freeport built around a refinery spindle. Busy, loud, and commercially neutral.',
@@ -839,6 +839,8 @@ export const LOCATION_ORDER = Object.freeze([
     ...Object.keys(GENERIC_STATION_PORTS), ...Object.keys(MARCH_LOCATIONS), ...Object.keys(SECTOR_LOCATIONS),
 ].filter(id => Object.hasOwn(LOCATIONS, id)));
 export const SYSTEM_MAP_EXTENT = 256000;
+export const HYPERDRIVE_CRUISE_SPEED = 50000;
+export const HYPERDRIVE_SPOOL_SECONDS = 2;
 export const ROUTE_DISTANCE_SCALE = 480;
 export const displaySpeed = (unitsPerSecond) => unitsPerSecond * 2;
 // NPC spawns stay well outside the cloud (their ships drift while the player
