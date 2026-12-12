@@ -42,9 +42,15 @@ python3 native/android/build.py
 
 The build audits the signed APK’s `assets/game/` directory before publishing the APK.
 
+## Browser guests
+
+The Mac, iPhone and Android apps share the host lobby. **Invite browser player** uses WebRTC when the app’s web view supports it. **Find rooms** uses native discovery and sockets. Both share the four seats, including bots. The host needs one invite and reply per browser guest. See the [steps for joining from GitHub Pages](../README.md#lan-multiplayer).
+
+On December 12, 2026, the packaged 0.8.2sf runtime in the Mac WebKit test app hosted a Chrome guest running 0.8.2se from GitHub Pages on the same Mac. Both pilots entered flight. The host received the guest’s steering input, the ship turned on the guest’s screen and the guest disconnected when the host left. This check used the public page without a separate room service. Testing browser guests on separate physical devices is still pending.
+
 ## Nearby room browser check
 
-After `npm run build`, run `node tests/browser/native-multiplayer-lobby.mjs`. It opens the packaged title screen with a simulated native bridge, joins a room through the UI, checks the host’s lobby assignment, then checks that a full room withdraws and returns when a seat reopens.
+After `npm run build`, run `node tests/browser/native-multiplayer-lobby.mjs`. It opens the packaged title screen with a simulated native bridge, connects app guests and a real browser data channel through the UI, and checks that a full room withdraws and returns when a seat reopens.
 
 After packaging the Mac app, `bash native/apple/build-mac.sh --bots` checks the private launch in native WebKit. It confirms that Start is available with a bot, opens the loadout, and verifies flight and an advancing match timer.
 

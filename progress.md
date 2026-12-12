@@ -2660,3 +2660,11 @@ Physical follow-up on Pixel 8a and iPhone 11
 Each temperament has three actors. Promotion pins a dedicated rival actor of the same temperament. Saved rivals retain their voice. The offline migration reused 782 accepted German recordings and 16 approvals in the worktree copy. Six actors await audition picks. The outstanding pirate queue has 1,274 lines, including 404 rival lines.
 
 All 2,165 automated tests passed with the eight local collision fixtures present. The desktop German voice check played the migrated pirate bark through the radio and reported no page errors.
+
+## Browser guests in app-hosted rooms
+
+- GitHub Pages already accepts the VR1 invite and reply format. Installed hosts only offered Nearby rooms. Use the existing WebRTC data channel alongside the app’s LAN sockets and keep one match with four seats. The browser guest should still work with the previous site build, without a room service.
+- Added the app host’s browser invite controls and WebRTC guest routing. The same snapshot goes to nearby and browser pilots. Full rooms withdraw and reopen through the existing native bridge. The packaged mixed lobby test and 13 focused tests passed. The Mac app’s 4,335 embedded files match the build.
+- Verified 0.8.2sf in the Mac WebKit test app with the released 0.8.2se GitHub Pages game in Chrome on the same Mac. Both entered flight, exchanged snapshots and input, and disconnected on host exit. The site made no room requests. Screenshots are in `output/multiplayer/app-host/`.
+- Android packaging looked for an identifier that the production minifier renames. It now reads the source version and checks the packed value. The signed APK passed its signature check and bundled file audit.
+- Unused invites now clear after five minutes or when the last seat fills. The browser test advanced the clock, created a new invite and joined with a fresh reply. The Chromium and WebKit match passed through scoring and rematch. With the final Mac build, steering on the public page reached the host and the browser displayed the resulting turn. Both local app bundles passed the file audit. The remaining device check is a browser guest on a separate phone over Wi-Fi.

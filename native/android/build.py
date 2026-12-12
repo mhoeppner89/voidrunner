@@ -32,8 +32,12 @@ def build():
         raise SystemExit("Set JAVA_HOME to a JDK 21 or later.")
     if not (RUNTIME / "src/game/multiplayer/nativeLink.js").is_file():
         raise SystemExit("Run npm run build to prepare dist/ with native multiplayer support.")
-    version = re.search(r"""const GAME_VERSION = ['"]([^'"]+)['"]""",
-                        (RUNTIME / "src/game/ui.js").read_text())[1]
+    # The release minifier renames GAME_VERSION. Read the source constant and
+    # check that the APK will actually contain that release.
+    ui = Path("src/game/ui.js")
+    version = re.search(r"""const GAME_VERSION = ['"]([^'"]+)['"]""", (ROOT / ui).read_text())[1]
+    if not re.search(rf"""['"]{re.escape(version)}['"]""", (RUNTIME / ui).read_text()):
+        raise SystemExit("Run npm run build to update dist/ to " + version + ".")
     out_apk = OUT / "Voidrunner-debug.apk"
     OUT.mkdir(parents=True, exist_ok=True)
     signing = ROOT / ".workbench/native/android"

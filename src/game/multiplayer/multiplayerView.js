@@ -82,17 +82,25 @@ function roomCode(model) {
 function invitation(model) {
     const hasSeat = model.state.players.length < 4;
     if (!model.host || !hasSeat || model.localOnly) return '';
-    if (model.native) return `<p class="match-invite">${literal(model.nativeHosting
-        ? 'Pilots on this Wi-Fi can see your room in Nearby rooms.'
-        : 'Opening this room on the local network…')}</p>`;
+    const codes = model.invite ? `<div class="match-code-row">${output('invite', 'Invite code', model.invite)}</div>
+        <label class="match-field">${literal('Reply code')}<textarea data-match-field="reply" rows="2" autocapitalize="off" autocorrect="off" spellcheck="false">${html(model.reply)}</textarea></label>
+        <div class="match-actions">${button('accept-reply', t('Connect pilot'), { primary: true, disabled: model.busy })}${button('cancel-invite', t('Cancel invite'), { disabled: model.busy })}</div>`
+        : button('make-invite', t(model.native ? 'Invite browser player' : 'Create invite code'), { disabled: model.busy });
+    if (model.native) {
+        const nearby = literal(model.nativeHosting
+            ? 'Pilots with the app can join through Find rooms on this Wi-Fi.'
+            : 'Opening this room on the local network…');
+        if (typeof RTCPeerConnection !== 'function') return `<p>${nearby}</p>`;
+        return `<section class="match-browser-invite">
+            ${model.invite ? `<p>${literal('Send this code to one pilot. They paste it under Multiplayer → Join on the website. Paste their reply below.')}</p>`
+                : `<span>${nearby}</span>`}${codes}
+        </section>`;
+    }
     return `<section class="match-invite">
         ${model.roomUrl ? `<div class="match-code-row">${output('room', 'Room link', model.roomUrl)}</div>` : ''}
         <details data-match-details="manual"${model.invite ? ' open' : ''}><summary>${literal('Invite with codes')}</summary>
         <p>${literal('Send the invite code to one pilot. Paste the reply they send back.')}</p>
-        ${model.invite ? `<div class="match-code-row">${output('invite', 'Invite code', model.invite)}</div>
-        <label class="match-field">${literal('Reply code')}<textarea data-match-field="reply" rows="2" spellcheck="false">${html(model.reply)}</textarea></label>
-        <div class="match-actions">${button('accept-reply', t('Connect pilot'), { primary: true, disabled: model.busy })}${button('cancel-invite', t('Cancel invite'), { disabled: model.busy })}</div>`
-        : button('make-invite', t('Create invite code'), { disabled: model.busy })}
+        ${codes}
         </details>
     </section>`;
 }
@@ -130,12 +138,12 @@ function lobby(model) {
     const start = button('start', t('Start round'), { primary: ready, disabled: !ready || model.busy });
     return {
         title: t(model.localOnly ? 'Play vs bots' : 'Multiplayer lobby'),
-        body: `${roomCode(model)}${settings(model)}${roster(model.state, model.localId)}
+        body: `${model.native ? invitation(model) : roomCode(model)}${settings(model)}${roster(model.state, model.localId)}
             <div class="match-settings match-fit">
                 ${teamMode ? `<label>${literal('Your team')}<select data-match-setting="team">
                     ${option('', t('Choose team'), model.pilot?.team ?? '')}${option('red', teamLabel('red'), model.pilot?.team)}${option('blue', teamLabel('blue'), model.pilot?.team)}
                 </select></label>` : ''}
-            </div>${botControls(model, teamMode)}${invitation(model)}`,
+            </div>${botControls(model, teamMode)}${model.native ? '' : invitation(model)}`,
         footer: `${back(t('Leave room'))}${loadout}${model.host ? start : ''}`,
         hint: ready ? '' : model.state.hasEnoughPilots
             ? t(model.pilot.starterReady ? 'Waiting for every pilot to confirm their loadout.' : 'Choose and confirm your loadout to get ready.')
@@ -191,14 +199,19 @@ function startingLoadout(model) {
 }
 
 function joining(model) {
+    if (model.guestReply) return {
+        title: t('Join multiplayer'),
+        body: `<p>${literal('Send the reply code to the host to finish joining.')}</p>
+            <div class="match-code-row">${output('reply', 'Reply code', model.guestReply)}</div>`,
+        footer: back(t('Back')),
+    };
     return {
         title: t('Join multiplayer'),
         body: `<label class="match-field">${literal('Pilot name')}<input data-match-field="name" maxlength="24" autocomplete="nickname" value="${html(model.name)}"></label>
         ${model.roomToken ? `<p>${literal('Open this room while connected to the host’s Wi-Fi.')}</p>`
-        : `<label class="match-field">${literal('Room code')}<input data-match-field="invite" class="match-code-input" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="0000" value="${html(model.joinCode)}"></label>
-        <p>${literal('Type the four digits on the host’s screen, or paste a room link or invite code.')}</p>`}
-        ${model.guestReply ? `<div class="match-code-row">${output('reply', 'Reply code', model.guestReply)}</div><p>${literal('Send the reply code to the host to finish joining.')}</p>` : ''}`,
-        footer: `${back(t('Back'))}${model.guestReply ? '' : button('join-code', t(model.roomToken ? 'Join room' : 'Connect'), { primary: true, disabled: model.busy })}`,
+        : `<label class="match-field">${literal('Room code or invite code')}<input data-match-field="invite" class="match-code-input" inputmode="numeric" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="0000 / VR1.…" value="${html(model.joinCode)}"></label>
+        <p>${literal('Paste the invite code from the host’s app or browser. You can also use a room link or four-digit code.')}</p>`}`,
+        footer: `${back(t('Back'))}${button('join-code', t(model.roomToken ? 'Join room' : 'Connect'), { primary: true, disabled: model.busy })}`,
     };
 }
 

@@ -1,3 +1,8 @@
+## 0.8.2sf — Browser guests in app rooms
+
+- App hosts can invite players on GitHub Pages over the same Wi-Fi. Choose **Invite browser player**, send the code and paste the guest’s reply. App players can still use **Find rooms** in the same match.
+- The browser shows the reply code on its own so it is easier to copy on a phone.
+
 ## 0.8.2se — Radio talk
 
 - Opponents sound like real pilots: short taunts, fear and surrender, never reports on their own ship. Status and tactical calls are wing talk and only come from a pilot with a living wingmate nearby.

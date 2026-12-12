@@ -1745,6 +1745,9 @@
 .match-bank { align-items: baseline; margin-bottom: 12px; }
 .match-bank b, .match-result { color: #ffd585; }
 .match-invite { margin-top: 12px; }
+.match-browser-invite { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; color: #abc2ce; }
+.match-browser-invite > span { flex: 1 1 16em; }
+.match-browser-invite > :is(p, .match-field, .match-code-row, .match-actions) { flex: 1 1 100%; margin: 0; }
 .match-nearby-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
 .match-nearby-heading h3 { margin: 0; font-size: 1em; color: #aeefdf; }
 .match-invite .match-shop-row b { min-width: 0; overflow-wrap: anywhere; }

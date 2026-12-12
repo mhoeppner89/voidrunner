@@ -95,8 +95,12 @@ export class PeerLink {
 
     async makeOffer(id, signalId) {
         const peer = this.addPeer(id, signalId);
-        try { return await packSignal(signalId, await collectIce(peer.pc, 'offer')); }
-        catch (error) { this.disconnect(id, error.message); throw error; }
+        try {
+            const code = await packSignal(signalId, await collectIce(peer.pc, 'offer'));
+            if (this.peers.get(id) !== peer) throw Error('Connection cancelled.');
+            if (this.role === 'host') peer.invite = code;
+            return code;
+        } catch (error) { this.disconnect(id, error.message); throw error; }
     }
 
     async makeAnswer(id, offer) {
@@ -112,6 +116,7 @@ export class PeerLink {
         if (!peer || peer.signalId !== answer.id || peer.pc.signalingState !== 'have-local-offer')
             throw Error('This reply belongs to another invite or has already been used.');
         await peer.pc.setRemoteDescription(answer.description);
+        peer.invite = undefined;
         if (!peer.open) {
             clearTimeout(peer.deadline);
             peer.deadline = setTimeout(() => this.disconnect(id, 'The direct connection timed out. Check the Wi-Fi network.'), 30_000);
@@ -245,8 +250,7 @@ export class PeerLink {
         }
     }
 
-    broadcast(message, options) {
-        let text;
+    broadcast(message, options, text) {
         const encode = () => text ??= JSON.stringify(message);
         for (const [id, peer] of this.peers) if (peer.open) this.send(id, message, options, encode);
     }
@@ -261,7 +265,7 @@ export class PeerLink {
         peer.pc.oniceconnectionstatechange = null;
         peer.channel.close();
         peer.pc.close();
-        this.onClose(id, reason);
+        this.onClose(id, reason, peer.invite);
     }
 
     close() {
