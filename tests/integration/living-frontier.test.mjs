@@ -226,3 +226,16 @@ test('hydration discards invalid frontier state and any pressure before the prol
     late.world.frontier = {offsets:{slatefall:9}};
     assert.equal(reload(late).world.frontier, undefined);
 });
+
+test('pirate bands never stage in the start system', () => {
+    const {save} = flight();
+    const seen = new Set();
+    for (let hour = 0; hour < 48; hour++) {
+        advance(save, 1800);
+        const nest = save.world.frontier.sectors['helios-march'].nest;
+        if (nest) seen.add(nest.system);
+        assert.notEqual(nest?.system, 'helios-verge');
+        assert.ok((liveRegion(save.world, 'helios-verge').danger) <= .30);
+    }
+    assert.ok(seen.size > 1, 'the Helios March band still moves between systems');
+});

@@ -73,7 +73,9 @@ function placeNest(save, sector, slot) {
     const {world} = save, {nest, due} = slot;
     const rng = seededRandom(world.seed + ':raiders:' + sector + ':' + due);
     const candidates = nest ? links[nest.system].map(r => r.toSystemId) : sectors[sector];
-    const available = candidates.filter(id => !(world.frontier.calm[id] > due));
+    // The start system stays a safe harbour for Hestia pilots: bands raid
+    // its neighbours but never stage there.
+    const available = candidates.filter(id => id !== 'helios-verge' && !(world.frontier.calm[id] > due));
     if (!available.length) {
         slot.due += DRIFT;
         return;
