@@ -24,6 +24,7 @@ test('new careers have two ordinary lasers, one miner and an empty launcher seat
 });
 test('ordinary lasers sell only while another installed ammo-free weapon remains',()=>{
  const p=createNewSave(919).player,lasers=p.outfitting.loadouts.wayfarer.guns.filter(Boolean);
+ p.credits=20000; // One seeker rack and one pulse laser.
  assert.ok(equipmentAction(p,'remove',{id:lasers[0]}).ok);assert.ok(equipmentAction(p,'sell',{id:lasers[0]}).ok);
  assert.ok(equipmentAction(p,'remove',{id:lasers[1]}).ok);
  const b=equipmentAction(p,'buy',{baseId:'torpedo-launcher',stationId:'helix'});assert.equal(b.ok,false,'restricted shop stock still applies');

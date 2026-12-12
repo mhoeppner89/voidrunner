@@ -1,4 +1,4 @@
-import {BASE_OUTFIT_ITEMS,OUTFIT_ITEMS,HULL_HARDPOINTS,LOADOUT_KEYS,normalizeOutfitting,normalizeLoadout,projectLegacyEquipment,projectLegacyWeaponId,itemFitsMount,itemAvailable} from './outfitting.js';
+import {resaleValue,BASE_OUTFIT_ITEMS,OUTFIT_ITEMS,HULL_HARDPOINTS,LOADOUT_KEYS,normalizeOutfitting,normalizeLoadout,projectLegacyEquipment,projectLegacyWeaponId,itemFitsMount,itemAvailable} from './outfitting.js';
 import {resolveEquipmentDefinition,migratePulseRecord,runtimeEquipmentId,registerEquipmentDefinition,equipmentBaseId,forgetEquipmentDefinition,EQUIPMENT_RARITIES,EQUIPMENT_AFFIXES,NAMED_EQUIPMENT,RARITY_ORDER} from './equipmentCatalog.js';
 import {getEffectiveShipStats} from './shipStats.js';
 import {normalizeLauncherMagazines,launcherMagazineEntries,mountedLauncherEntries,weaponForOutfit} from './weapons.js';
@@ -159,7 +159,7 @@ export function equipmentSaleEligibility(player,item){
  }
  return {ok:true};
 }
-export const equipmentSaleValue=(player,item)=>Math.floor((OUTFIT_ITEMS[item.id]?.price??0)*.7*(item.droneUnitId?Math.max(0,player.droneFleet?.unitsById[item.droneUnitId]?.hull??0)/DRONE_TYPES[OUTFIT_ITEMS[item.id].droneType].maxHull:1));
+export const equipmentSaleValue=(player,item)=>Math.floor(resaleValue(item.id,item)*(item.droneUnitId?Math.max(0,player.droneFleet?.unitsById[item.droneUnitId]?.hull??0)/DRONE_TYPES[OUTFIT_ITEMS[item.id].droneType].maxHull:1));
 export function equipmentAction(player,action,{id,baseId,tier=1,mountId,stationId=player.dockedAt,offerId,world}={}){
  if(!['buy','install','remove','store','carry','sell'].includes(action))return {ok:false,code:'Invalid equipment action.'};
  const droneRefit=['install','remove'].includes(action)&&Boolean(player.inventory?.items?.[id]?.droneUnitId);

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {SHIPS, LOCATIONS} from '../../src/game/data.js';
-import {BASE_OUTFIT_ITEMS, HULL_HARDPOINTS} from '../../src/game/outfitting.js';
+import {BASE_OUTFIT_ITEMS, HULL_HARDPOINTS, fittingBudget} from '../../src/game/outfitting.js';
 import {resolveEquipmentDefinition, NAMED_EQUIPMENT, TIER_CURVE, EQUIPMENT_RARITIES, equipmentRating} from '../../src/game/equipmentCatalog.js';
 import {createEquipmentRecord, equipmentAction, specialEquipmentOffers, rollEquipmentRecord} from '../../src/game/equipmentInventory.js';
 import {createEnemyLoadout} from '../../src/game/enemyLoadouts.js';
@@ -197,4 +197,16 @@ test('launcher affixes resolve on the rack and legacy Efficient retains its roll
  const rack=launcherForOutfit(record.id),base=LAUNCHERS.seeker;
  assert.ok(rack.lockTime<base.lockTime&&rack.seekerCone>base.seekerCone&&rack.homingTurn>base.homingTurn);
  assert.equal(rack.energyCost,base.energyCost);
+});
+
+test('common dealer fits follow the hull ladder and the ship card covers the fitted cost',()=>{
+ assert.equal(BASE_OUTFIT_ITEMS['sustained-reactor'].price,6000);
+ for(const [id,cost] of [['wayfarer',74000],['talon',204000],['lancer',490000]]){
+  const {tier}=SHIPS[id],spec=HULL_HARDPOINTS[id];
+  const parts=[...spec.guns.map(()=>'pulse-cannon'),...spec.launchers.map(()=>'swarm-launcher'),
+   ...spec.turrets.map(()=>'tracking-turret'),...['sustained-reactor','shield-mk2','capacitor-bank'].slice(0,spec.utility.length)];
+  assert.equal(parts.reduce((sum,key)=>sum+def(BASE_OUTFIT_ITEMS[key],tier).price,0),cost);
+  const {low,high}=fittingBudget(id);
+  assert.ok(low<=cost&&high>=cost);
+ }
 });

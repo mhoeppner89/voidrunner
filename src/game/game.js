@@ -87,7 +87,7 @@ import { advanceDock, dockSalvage } from './locations/drydock.js';
 import { MARCH_HULLS } from './marchTrafficData.js';
 import { cancelScheduledSailing, checkpointSailingCargo, settleUnloadedMarchFreight, stageMarchTraffic, stagesMarchTraffic } from './marchTraffic.js';
 import { SYSTEMS, routeAvailable, getRoute, hasSystem, jumpPiracyRisk, planRoute } from './galaxy.js';
-import {STATION_TRAFFIC_RANGE,STATION_TRAFFIC_TARGET,POLICE_RADIUS,encounterDistances,raidSpawnDistance,traderRaidChance,ambientEncounterCutoffs,DARK_ENCOUNTER_MULT,careerRegion,encounterDelay,careerGroupSize,careerPilotTier,careerCombatHull,portPoliceStrength} from './careerDanger.js';
+import {careerEquipmentTier,STATION_TRAFFIC_RANGE,STATION_TRAFFIC_TARGET,POLICE_RADIUS,encounterDistances,raidSpawnDistance,traderRaidChance,ambientEncounterCutoffs,DARK_ENCOUNTER_MULT,careerRegion,encounterDelay,careerGroupSize,careerPilotTier,careerCombatHull,portPoliceStrength} from './careerDanger.js';
 import { tradeCommodity, cargoCapacity, cargoFree, cargoMass, recordMarketVisit, refreshAllPrices, SYNDICATE_DEN_FAVOR, tickEconomy } from './economy.js';
 import { InputManager } from './input.js';
 import { acceptMission, changeClaimTerms, checkWarrantCargo, awardCareerProgress, completeBountyMission, completeChartContracts, completeSiteWork, completeMissionsAtDock, discardMission as discardActiveMission, failExpiredMissions, failMission, joinGuild, missionTargetId, missionTitle, refreshMissionOffers, VALUABLE_CARGO_LABELS, } from './missions.js';
@@ -105,7 +105,7 @@ import { TRAVEL_RADIO } from './tutorialRadio.js';
 import { playerStrengthValue } from './playerStrength.js';
 import { getEffectiveShipStats, dockServiceQuote, repaintCost } from './shipStats.js';
 import { WEAPON_DAMAGE_SCALE, weaponAssistCone, weaponRange, weaponShotDamage, ammoCapacity, AMMO_CAPACITY, clearLauncherMagazines, fillLauncherMagazines, launcherMagazineEntries, normalizeLauncherMagazines, syncLauncherMissileTotal, WEAPON_ORDER, WEAPONS, LAUNCHERS, weaponForSlot, weaponForOutfit, launcherForOutfit, weaponIdForOutfit, weaponOwned } from './weapons.js';
-import { HULL_HARDPOINTS, OUTFIT_ITEMS, OUTFIT_ITEM_IDS, canonicalOutfitId, collapseOutfittingToSingleShip, commitOutfitting, itemFitsMount, loadoutFor, normalizeOutfitting, outfitItem, projectLegacyEquipment, quoteOutfitting, outfittingUsage } from './outfitting.js';
+import { LOADOUT_KEYS, HULL_HARDPOINTS, OUTFIT_ITEMS, OUTFIT_ITEM_IDS, canonicalOutfitId, collapseOutfittingToSingleShip, commitOutfitting, itemFitsMount, loadoutFor, normalizeOutfitting, outfitItem, projectLegacyEquipment, quoteOutfitting, outfittingUsage } from './outfitting.js';
 import { combinedHullIntegrity, normalizeEnergy, SHIELD_ENERGY_PER_POINT, passiveShieldRechargeRate, regenerateCombatResources, registerCombatShieldHit, combatShieldRechargeScale, spendEnergy } from './combatResources.js';
 import { commitShipTrade, quoteShipTrade } from './shipTrade.js';
 import { TURRET_LAYOUTS } from './turretLayouts.js';
@@ -6389,9 +6389,10 @@ export class GameSession extends FieldCollision {
         if (!candidates.length || !drop || this.arena)
             return;
         const equipmentId = pick(rng, candidates);
-        const item=rollEquipmentRecord(equipmentId,rng,1);
+        const tier=careerEquipmentTier(this.careerRegionAt(node.position));
+        const item=rollEquipmentRecord(equipmentId,rng,OUTFIT_ITEMS[equipmentId].droneType?1:tier);
         if(!item)return;
-        drop.contents.push({id:item.id,kind:'equipment',item:{...item,location:{kind:'wreck'}}});
+        drop.contents.push({id:item.id,kind:'equipment',item:{...item,recovered:true,location:{kind:'wreck'}}});
         const live=this.wreckNodes.find(entry=>entry.id===drop.id);
         if(live){live.remaining+=1;live.lootRarity=highestLootRarity(drop.contents);}
     }
@@ -11928,13 +11929,13 @@ export class GameSession extends FieldCollision {
         let value = ship?.price ?? 0;
         const loadout = this.save.player.outfitting?.loadouts?.[this.save.player.shipId];
         if (loadout) {
-            for (const key of ['guns', 'launchers', 'drive', 'defense', 'utility'])
+            for (const key of LOADOUT_KEYS)
                 for (const id of loadout[key] ?? [])
                     value += OUTFIT_ITEMS[canonicalOutfitId(id)]?.price ?? 0;
         }
         else {
             for (const id of (this.save.player.equipment ?? []))
-                value += EQUIPMENT[id]?.price ?? 0;
+                value += (OUTFIT_ITEMS[canonicalOutfitId(id)] ?? EQUIPMENT[id])?.price ?? 0;
         }
         return value;
     }
@@ -13504,6 +13505,11 @@ export class GameSession extends FieldCollision {
             routineInspectionDue: false,
             routineInspectionDone: false,
         };
+        // Keep the original bounty roll and the Arena roster deterministic.
+        if (!this.arena && ship.bountyValue > 0) {
+            const skill = pilot.tier === 'ace' ? 1000 : pilot.tier === 'veteran' ? 500 : 0;
+            ship.bountyValue += (careerEquipmentTier(region) - 1) * (500 * (SHIPS[hullId]?.tier ?? 1) + skill);
+        }
         const parked = fleetOptions.parkedFighter;
         ship.combatFit = parked?.combatFit ?? createEnemyLoadout(ship, index);
         // Live hulls and controlled duels use the same durability. Tutorials

@@ -363,7 +363,10 @@ assert.equal(mismatchedEndpoint.world.pendingJump, null, 'route id cannot carry 
 storage.clear();
 const roundTrip = createNewSave(125);
 const {equipmentAction}=await import('../../src/game/equipmentInventory.js');
+roundTrip.player.credits = 8000;
 const launcher=equipmentAction(roundTrip.player,'buy',{baseId:'seeker-launcher'});
+assert.ok(launcher.ok);
+assert.equal(roundTrip.player.credits, 0);
 assert.ok(equipmentAction(roundTrip.player,'install',{id:launcher.id,mountId:'wayfarer-launcher-0'}).ok);
 roundTrip.player.dockedAt = undefined;
 roundTrip.player.position = [1234, -56, 7890];

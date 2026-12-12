@@ -1,4 +1,4 @@
-import {equipmentRecord, equipmentBaseId,registerEquipmentDefinition,resolveEquipmentDefinition} from './equipmentCatalog.js';
+import {TIER_CURVE,equipmentRecord, equipmentBaseId,registerEquipmentDefinition,resolveEquipmentDefinition} from './equipmentCatalog.js';
 import { TURRET_LAYOUTS } from './turretLayouts.js';
 import { createDefaultDroneBays, droneBayLayoutFor, normalizeDroneBays, validateDroneBays, DRONE_TYPES } from './droneData.js';
 /*
@@ -18,6 +18,12 @@ export const OUTFIT_CATEGORIES = Object.freeze(['gun', 'launcher', 'turret', 'po
 // units as equipment; keep their canonical fleet records out of these ledgers.
 export const LOADOUT_KEYS = Object.freeze(['guns', 'launchers', 'turrets', 'power', 'drive', 'defense', 'utility']);
 export const RESALE_RATE = 0.7;
+// Wreck hardware has no dealer warranty. Its salvage bid is distinct from
+// the trade-in price of a part the pilot bought. Older drops retain loot IDs.
+export function resaleValue(id, record) {
+    const rate = record?.recovered || (id.startsWith('loot-') && !Object.hasOwn(BASE_OUTFIT_ITEMS, id)) ? .1 : RESALE_RATE;
+    return Math.floor((OUTFIT_ITEMS[id]?.price ?? 0) * rate);
+}
 export const OUTFITTING_SCHEMA = 6;
 
 const freeze = (value) => Object.freeze(value);
@@ -50,63 +56,63 @@ const itemRecords = [
         description:type==='mining'?'Extracts up to two units per trip.':type==='repair'?'Repairs your ship or friendlies within 200 km.':'Intercepts incoming missiles and defends your ship.',
         effects:{},availability:[],
     })),
-    { id:'tracking-turret', name:"Laser Turret", category:'turret', price:4200,
+    { id:'tracking-turret', name:"Laser Turret", category:'turret', price:10000,
       description:'Instant supporting fire at your selected hostile within 300 km. Reserves energy for forward guns; the hull limits its firing arc.', stat:'300 km · 6.4 damage · 3 energy · 0.7 s interval',
       turretKind:'laser',effects:{turretKind:'laser'},availability:['helix','rook','vesper'],art:'./art/outfitting/pulse-cannon.webp' },
-    { id:'capacitor-bank', name:"Energy Storage", category:'power', price:4500,
+    { id:'capacitor-bank', name:"Energy Storage", category:'power', price:8000,
       description:'Stores more energy for longer firing bursts.',stat:'+50% capacity',
       effects:{capacityMultiplier:1.5},availability:['helix','rook','vesper'],art:'./art/outfitting/engine-mk2.webp' },
     { id:'sustained-reactor', name:"Reactor Upgrade", category:'power', price:6000,
       description:'Supports sustained fire without sacrificing the normal capacitor reserve.',stat:'+30% regeneration · standard capacity',
       effects:{capacityMultiplier:1,outputMultiplier:1.3},availability:['helix','rook','vesper'],art:'./art/outfitting/engine-mk2.webp' },
-    { id:'recovery-shield', name:"Shield Generator", category:'defense', price:6500,
+    { id:'recovery-shield', name:"Shield Generator", category:'defense', price:12000,
       description:'Recovers shields quickly after breaking contact.',stat:'+40% regeneration',
       effects:{rechargeMultiplier:1.4},availability:['helix','rook','vesper'],art:'./art/outfitting/shield-mk2.webp' },
     {
         id: 'beam-emitter', name: "Beam Laser Cannon", category: 'gun',
-        price: 2400, energyCost: 3.5, weaponId: 'beam',
+        price: 8000, energyCost: 3.5, weaponId: 'beam',
         description: "Instant beam pulses make aiming easy. Moderate damage and efficient sustained fire; 350 km range.", stat: '350 km · 10.4 damage · 3.5 energy · 0.4 s interval',
         effects: {weaponId: 'beam'}, availability: ['helix', 'rook', 'vesper'],
         art: './art/outfitting/ion-blaster.webp',
     },
     {
         id: 'pulse-cannon', name: "Pulse Laser", category: 'gun',
-        price: 1200, energyCost: 3.2, weaponId: 'pulse', factoryFit: true,
+        price: 12000, energyCost: 3.2, weaponId: 'pulse', factoryFit: true,
         description: "Normal-speed fire. Shares its lead with pulse, ion and scatterguns. 450 km range.", stat: '450 km · 12 damage · 3.2 energy',
         effects: { weaponId: 'pulse', damageMultiplier: 1 }, availability: ['helix', 'rook', 'vesper', 'azure'],
         art: './art/outfitting/pulse-cannon.webp',
     },
     {
         id: 'gauss-cannon', name: "Gauss Cannon", category: 'gun',
-        price: 6500, mass:6, energyCost: 14, weaponId: 'gauss', factoryFit: true,
+        price: 15000, mass:6, energyCost: 14, weaponId: 'gauss', factoryFit: true,
         description: "Very fast precision shots bypass 15% of shields. Slow firing; 600 km range.", stat: '600 km · 44.8 damage · 15% shield bypass',
         effects: { weaponId: 'gauss', damage: 44.8 }, availability: ['helix', 'rook'],
         art: './art/outfitting/gauss-cannon.webp',
     },
     {
         id: 'pdc', name: "Point-Defence Turret", category: 'turret',
-        price: 3600, energyCost: 4, turretKind: 'pdc',
+        price: 8000, energyCost: 4, turretKind: 'pdc',
         description: "Missiles first; shared 2.5 s interception recovery with escort drones. Ten-round bursts at selected hostiles; 15% shield damage. 300 km range against ships and missiles.", stat: '300 km · 1.76 damage · 10-round bursts · 15% shield damage',
         effects: { turretKind: 'pdc' }, availability: ['helix', 'rook', 'vesper'],
         legacyEquipmentId: 'pdc-cluster', art: './art/outfitting/pdc.webp',
     },
     {
         id: 'ripper', name: "Scatter Cannon", category: 'gun',
-        price: 4000, mass:4, energyCost: 9, weaponId: 'ripper',
+        price: 12000, mass:4, energyCost: 9, weaponId: 'ripper',
         description: "Normal-speed pellet spread deals extra hull damage. Shares the standard lead; 350 km range.", stat: '350 km · 7 pellets · 9 energy',
         effects: { weaponId: 'ripper', pellets: 7, effectiveRange: 350 }, availability: ['helix', 'rook'],
         legacyEquipmentId: 'ripper-scattergun', art: './art/outfitting/ripper.webp',
     },
     {
         id: 'ion-blaster', name: "Ion Cannon", category: 'gun',
-        price: 6500, mass:5, energyCost: 9, weaponId: 'ion',
+        price: 15000, mass:5, energyCost: 9, weaponId: 'ion',
         description: "Normal-speed shots strip shields and briefly halve exposed weapon fire rate and double energy per shot. Shares the standard lead; 400 km range.", stat: '400 km · ×12 vs shields · 9 energy',
         effects: { weaponId: 'ion', shieldDamageMultiplier: 12, jamSeconds: 1 }, availability: ['rook', 'vesper'],
         legacyEquipmentId: 'ion-lance', art: './art/outfitting/ion-blaster.webp',
     },
     {
         id: 'mortar', name: "Sunlance Plasma Cannon", category: 'gun',
-        price: 10000, mass:8, energyCost: 18, weaponId: 'mortar',
+        price: 20000, mass:8, energyCost: 18, weaponId: 'mortar',
         description: "Slow plasma rewards accurate direct hits with high damage and energy efficiency. Small blast; 500 km range.", stat: '500 km · 80 direct damage · 18 energy',
         effects: { weaponId: 'mortar', splashRadius: 18 }, availability: ['rook'],
         legacyEquipmentId: 'sunlance-mortar', art: './art/outfitting/mortar.webp',
@@ -115,90 +121,90 @@ const itemRecords = [
         id: 'seeker-launcher', name: "Seeking Missiles", category: 'launcher',
         // Factory fit: every hull can launch the existing missile stock on a
         // new career without buying a launcher first.
-        price: 1800, weaponId: 'seeker', factoryFit: true,
+        price: 8000, weaponId: 'seeker', factoryFit: true,
         description: 'Guided anti-hull seekers deal double damage to exposed hull. One powerful warhead is vulnerable to point defense.', stat: '4 seekers · 120 hull / 60 shield · 800 km lock',
         effects: { weaponId: 'seeker', tracking: 'high', ammoId: 'missiles' }, availability: ['helix', 'rook', 'vesper', 'azure'],
         art: './art/outfitting/seeker-launcher.webp',
     },
     {
         id: 'swarm-launcher', name: "Swarm Rockets", category: 'launcher',
-        price: 4000, weaponId: 'swarm',
+        price: 12000, weaponId: 'swarm',
         description: 'Four fast anti-hull micro-warheads overwhelm point defense. Best fired at close range.', stat: '4 canisters · 4 × 30 hull / 15 shield · 440 km/s',
         effects: { weaponId: 'swarm', volley: 4, tracking: 'medium', ammoId: 'missiles' }, availability: ['rook', 'azure'],
         art: './art/outfitting/swarm-launcher.webp',
     },
     {
         id: 'shield-seeker-launcher', name: "Anti-Shield Seeking Missiles", category: 'launcher',
-        price: 3200, weaponId: 'shield-seeker',
+        price: 10000, weaponId: 'shield-seeker',
         description: 'Guided ion warheads deal double shield damage. Swap to anti-hull seekers after shields collapse.', stat: '4 missiles · 120 shield / 60 hull · 800 km lock',
         effects: { weaponId: 'shield-seeker', shieldDamageMultiplier: 2, ammoId: 'missiles' }, availability: ['helix', 'rook', 'vesper', 'azure'],
         art: './art/outfitting/seeker-launcher.webp',
     },
     {
         id: 'shield-swarm-launcher', name: "Anti-Shield Swarm Rockets", category: 'launcher',
-        price: 4500, weaponId: 'shield-swarm',
+        price: 14000, weaponId: 'shield-swarm',
         description: 'Four fast ion micro-warheads overwhelm point defense and strip shields. Best fired at close range.', stat: '4 canisters · 4 × 30 shield / 15 hull · 440 km/s',
         effects: { weaponId: 'shield-swarm', shieldDamageMultiplier: 2, volley: 4, ammoId: 'missiles' }, availability: ['rook', 'azure'],
         art: './art/outfitting/swarm-launcher.webp',
     },
     {
         id: 'torpedo-launcher', name: "Torpedo Launcher", category: 'launcher',
-        price: 9800, weaponId: 'torpedo',
+        price: 20000, weaponId: 'torpedo',
         description: 'Pierces corvette and capital-ship shields. Locks only onto slow, steady targets such as transports, corvettes and capital ships.', stat: '2 torpedoes · 360 damage each · 600 km lock · 180 km/s',
         effects: { weaponId: 'torpedo', tracking: 'low', splashRadius: 20, ammoId: 'missiles' }, availability: ['rook'],
         art: './art/outfitting/torpedo-launcher.webp',
     },
     {
         id: 'engine-mk2', name: "Speed Booster", category: 'drive',
-        price: 8400,
+        price: 15000,
         description: 'Higher speed and acceleration for long passes.', stat: '+20% speed · +10% acceleration',
         effects: { speedMultiplier: 1.2, accelerationMultiplier: 1.1 }, availability: ['helix', 'vesper', 'azure'],
         art: './art/outfitting/engine-mk2.webp',
     },
     {
         id: 'thrusters-mk2', name: "Turning Thrusters", category: 'drive',
-        price: 7200,
+        price: 12000,
         description: 'Stronger turning and drift correction.', stat: '+35% turning · +25% drift correction',
         effects: { turnMultiplier: 1.35, lateralMultiplier:1.25 }, availability: ['rook', 'vesper'],
         art: './art/outfitting/thrusters-mk2.webp',
     },
     {
         id: 'shield-mk2', name: "Shield Capacity Booster", category: 'defense',
-        price: 8000,
+        price: 14000,
         description: 'Absorbs more damage and recharges at the standard rate.', stat: '+60 shield capacity · standard regeneration',
         effects: { shieldCapacity: 60 }, availability: ['helix', 'rook'],
         art: './art/outfitting/shield-mk2.webp',
     },
     {
         id: 'armor-mk2', name: "Hull Reinforcement", category: 'defense',
-        price: 6500,
+        price: 12000,
         description: 'Segmented plates reinforce the pressure hull.', stat: '+60 hull integrity',
         effects: { hullCapacity: 60 }, availability: ['rook', 'vesper'],
         art: './art/outfitting/armor-mk2.webp',
     },
     {
         id: 'radar-mk2', name: "Radar & Scanner", category: 'utility',
-        price: 5400,
+        price: 10000,
         description: 'A longer baseline sensor array that finds contacts and survey signatures before they find you.', stat: '+50% radar · +50% scan range',
         effects: { radarMultiplier: 1.5, scanMultiplier: 1.5 }, availability: ['helix', 'azure'],
         art: './art/outfitting/radar-mk2.webp',
     },
     {
         id: 'cargo-pods', name: "Cargo Expansion", category: 'utility',
-        price: 4800,
+        price: 5000,
         description: 'Armored external pods that add room for a profitable haul without changing the ship’s core hold.', stat: '+20 cargo mass',
         effects: { cargoCapacity: 20 }, availability: ['helix', 'azure'],
         requiredGuild: 'merchant', requiredRank: 1, art: './art/outfitting/cargo-pods.webp',
     },
     {
         id: 'fire-control', name: 'Fire Control', category: 'utility',
-        price: 5600, mass: 2,
+        price: 10000, mass: 2,
         description: 'Steers gunfire toward the lead diamond, even with aim assistance off. Only the strongest fitted unit counts.',
         stat: '+45% aim cone · stronger convergence', effects: { assistMultiplier: 1.45 },
         availability: ['helix','rook','vesper'], art: './art/outfitting/radar-mk2.webp',
     },
     {
-        id: 'countermeasures', name: 'Countermeasures', category: 'utility', price: 6000, mass: 2,
+        id: 'countermeasures', name: 'Countermeasures', category: 'utility', price: 10000, mass: 2,
         description: 'Automatically deploys flares when a guided missile closes within 800 km. Each incoming missile within 1,200 km can be diverted. Recharges in 30 seconds.',
         stat: '70 / 80 / 90% decoy chance', effects: { decoyChance: 70 },
         affixPool: ['light','warded','reinforced','overclocked'],
@@ -207,14 +213,14 @@ const itemRecords = [
     },
     {
         id: 'loot-collector', name: 'Tractor Beam', category: 'utility',
-        price: 4000, mass: 2,
+        price: 8000, mass: 2,
         description: 'Automatically beams loose cargo and dropped equipment into the hold. Clear line of sight and cargo space required. The strongest fitted collector determines range.',
         stat: '150 / 200 / 250 km collection range', effects: { lootRange: 150 }, availability: ['helix', 'vesper', 'rook'],
         art: './art/outfitting/salvage-mk2.webp',
     },
     {
         id: 'salvage-mk2', name: "Salvage Targeting", category: 'utility',
-        price: 8100,
+        price: 15000,
         description: 'Optimizes weapon impact on wreckage and extends recovery range for disabled drones.', stat: '+70% salvage impact · 170 km drone recovery range',
         effects: { salvageRate: 1.7, salvageRange: 170 }, availability: ['rook'],
         requiredGuild: 'salvage', requiredRank: 1, art: './art/outfitting/salvage-mk2.webp',
@@ -274,6 +280,17 @@ export const HULL_HARDPOINTS = freeze({
     astra: makeMounts('astra', 3, 2, 5),
     atlas: makeMounts('atlas', 2, 2, 6),
 });
+// Two common, fully populated fits. Drones are serviced separately.
+export function fittingBudget(shipId) {
+    const {gun, launcher, turret, utility} = HULL_HARDPOINTS[shipId].slotCounts;
+    const price = id => BASE_OUTFIT_ITEMS[id].price * TIER_CURVE.price[SHIPS[shipId].tier - 1];
+    const budget = (guns, racks, turrets, systems) => gun * price(guns) + launcher * price(racks)
+        + turret * price(turrets) + utility * price(systems);
+    return {
+        low: budget('beam-emitter', 'seeker-launcher', 'pdc', 'capacitor-bank'),
+        high: budget('gauss-cannon', 'swarm-launcher', 'tracking-turret', 'shield-mk2'),
+    };
+}
 // Schema 4 used gun sockets first, then launcher sockets in one shared array.
 export const legacySharedGunCount = shipId => ({scrapper:4, demon:4, talon:3, prospector:1, atlas:1}[shipId] ?? 2);
 export const usesSharedWeaponMounts = (schema, fit) =>
@@ -1201,7 +1218,7 @@ export const quoteOutfitting = (player = {}, shipId = player.shipId, draft, opti
             return { ok: false, code: 'not-enough-stock-to-sell', errors: [{ code: 'not-enough-stock-to-sell', itemId: id, count, available: lockerAvailableForSale[id] ?? 0 }], shipId, spent };
     }
     countsAdd(lockerAfterFit, sales, -1);
-    const resale = Math.round(priceTotal(sales) * RESALE_RATE);
+    const resale = Object.entries(sales).reduce((sum, [id, count]) => sum + count * resaleValue(id, player.inventory?.items[id]), 0);
     const netCost = spent - resale;
     const creditsBefore = Number(player.credits);
     if (!Number.isFinite(creditsBefore) || creditsBefore < 0)

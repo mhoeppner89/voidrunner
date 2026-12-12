@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {session} from '../helpers/session.mjs';
+import {createOutfittingState} from '../../src/game/outfitting.js';
 import {createNewSave, hydrateSave} from '../../src/game/save.js';
 import {LOCATIONS} from '../../src/game/data.js';
 import {setLanguage} from '../../src/game/i18n.js';
@@ -104,4 +105,53 @@ test('public standing, paid access, legacy membership and private postings are i
         assert.ok(acceptMission(member,port,offer.id).ok);
         assert.ok(hydrateSave(member).player.guildMembers[guild]);
     }
+});
+
+test('the route sets sealed freight rates and only an empty departure earns the regional intercept fee', () => {
+    const save = createNewSave(4242);
+    save.player.shipId = 'lancer';
+    save.player.outfitting = createOutfittingState(['lancer']);
+    for (const [from, to, extra, rate, risk, bonus] of [
+        ['helix', 'rook', 0, 150, 1, 8000],
+        ['rivet-yard', 'towline-exchange', 1, 1500, 1.3, 30000],
+        ['slatefall-slatefall-quarry', 'claim-step', 3, 1800, 1.6, 60000],
+    ]) {
+        const board = Array.from({length: 10}, (_, i) => generateMissionOffers(from, save, 7, i)).flat();
+        const jobs = board.filter(m => m.destination === to && ['delivery', 'transport'].includes(m.kind));
+        assert.ok(jobs.some(m => m.kind === 'delivery') && jobs.some(m => m.kind === 'transport'));
+        for (const job of jobs) {
+            const express = job.kind === 'transport';
+            const lot = job.quantity - extra;
+            assert.ok(lot >= (express ? 2 : 3) && lot <= (express ? 5 : 6));
+            assert.equal(job.reward, Math.round((4500 + rate * job.quantity) * risk * (express ? 1.15 : 1)));
+        }
+        const mark = board.find(m => m.kind === 'bounty' && m.targetZone === to);
+        assert.equal(mark.complication.bonus, bonus);
+        save.activeMissions = [mark];
+        save.player.cargo = {ore: 1};
+        checkWarrantCargo(save);
+        assert.equal(mark.complication.intact, false);
+        save.activeMissions = [];
+    }
+    assert.equal(warrantReward('helix', 'rook', 'ace', 'demon', 1, 1), 15000);
+    assert.equal(warrantReward('rivet-yard', 'towline-exchange', 'ace', 'demon', 1, 1), 24375);
+    assert.equal(warrantReward('slatefall-slatefall-quarry', 'claim-step', 'ace', 'lancer', 1, 1), 44400);
+});
+
+test('a lone local destination cannot turn every Hestia posting into a tier III bulk lot', () => {
+    const save = createNewSave(4242), port = 'slatefall-slatefall-quarry';
+    const local = () => Array.from({length: 50}, (_, i) => generateMissionOffers(port, save, 7, i))
+        .flat().filter(m => m.destination === 'claim-step' && ['delivery','transport'].includes(m.kind));
+    const small = local();
+    const bulk = small.filter(m => m.quantity >= 5);
+    assert.ok(bulk.length > 0 && bulk.length < small.length * .2);
+    for (const m of small.filter(m => m.quantity < 5))
+        assert.equal(m.reward, Math.round((4500 + 150 * m.quantity) * 1.6 * (m.kind === 'transport' ? 1.15 : 1)));
+    save.player.shipId = 'lancer';
+    save.player.outfitting = createOutfittingState(['lancer']);
+    const large = local();
+    assert.ok(large.every(m => m.quantity >= 5));
+    assert.deepEqual(large.map(m => m.id), small.map(m => m.id));
+    const prices = new Map(large.map(m => [m.id, m.reward]));
+    for (const m of bulk) assert.equal(m.reward, prices.get(m.id));
 });

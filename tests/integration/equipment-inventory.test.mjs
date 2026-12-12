@@ -191,3 +191,22 @@ test('resuming an interrupted Arena wave migrates the restored checkpoint loadou
  const session={save,setupArena(){},showRunPreparation(){}};ArenaRunMethods.setupRun.call(session);
  assert.equal(save.player.outfitting.loadouts.wayfarer.guns[0],'pulse-cannon-t2');assert.equal(save.player.outfitting.locker['pulse-cannon-t2'],1);assert.equal(save.arenaRun.phase,'prepare');
 });
+
+test('dealer trade-ins and recovered parts keep distinct bids through storage and reload',()=>{
+ const s=session(),a=ship(s),w=makeCareerWreck(s,a,{intact:true});
+ s.wreckNodes.push(combatWreckNode(w));
+ const drop=w.contents.find(e=>e.kind==='equipment');
+ assert.ok(recoverWreckEntry(s,w.id,drop.id).ok);
+ s.save.player.dockedAt='helix';
+ assert.ok(equipmentAction(s.save.player,'store',{id:drop.id}).ok);
+ const p=hydrateSave(structuredClone(s.save)).player;
+ const cash=p.credits,retail=OUTFIT_ITEMS[drop.id].price;
+ assert.ok(equipmentAction(p,'sell',{id:drop.id}).ok);
+ assert.equal(p.credits-cash,Math.floor(retail*.1));
+ p.credits=100000;
+ const buy=equipmentAction(p,'buy',{baseId:'pulse-cannon',tier:2});
+ assert.ok(buy.ok);
+ assert.equal(p.credits,64000);
+ assert.ok(equipmentAction(p,'sell',{id:buy.id}).ok);
+ assert.equal(p.credits,89200);
+});

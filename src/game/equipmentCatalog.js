@@ -17,7 +17,7 @@ export const equipmentBaseId = id => resolved.get(id)?.baseId ?? id;
 //    Legendary ("named" in saves) items carry a unique trait that changes how
 //    the hardware behaves.
 // Indices are tiers above the item's own minimum tier.
-export const TIER_CURVE = Object.freeze({damage: [1, 1.3, 1.65], energy: [1, 1.12, 1.25], effect: [1, 1.4, 1.8], price: [1, 1.6, 2.4]});
+export const TIER_CURVE = Object.freeze({damage: [1, 1.3, 1.65], energy: [1, 1.12, 1.25], effect: [1, 1.4, 1.8], price: [1, 3, 5]});
 export const RARITY_ORDER = Object.freeze(['common', 'uncommon', 'rare', 'epic', 'named']);
 // gain: primary multiplier; value: price multiplier; floor: lowest affix roll quality; survival: chance
 // the part survives its ship's destruction (better hardware is sturdier).

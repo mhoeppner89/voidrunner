@@ -1,3 +1,4 @@
+import {careerEquipmentTier} from './careerDanger.js';
 import {tutorialTradePrice} from './tutorialCampaign.js';
 import {equipmentRecord} from './equipmentCatalog.js';
 import { COMMODITIES, LOCATIONS, MARKET_LOCATION_IDS, commodityIds } from './data.js';
@@ -25,7 +26,7 @@ export const denPrice = (locationId, commodityId, item, seed, economyClock) =>
 const MARKET_DEPTH = { water: 300, food: 300, ore: 300, scrap: 300, machinery: 300,
     medicine: 200, electronics: 200, luxuries: 150, arms: 100 };
 // Major importers pay extra while their shelves are thin. The premium
-// rises from zero at a 20-unit shortfall to one local base price at 30.
+// rises from zero at a 20-unit shortfall to one local base price per regional tier at 30.
 // Each unit over normal stock retires an equal share of that premium.
 const IMPORT_THRESHOLD = 20;
 const IMPORT_RAMP = 10;
@@ -58,7 +59,7 @@ function stockCurve(locationId, commodityId, item, seed, economyClock, licensedS
     const location = LOCATIONS[locationId];
     const bias = location.marketBias?.[commodityId] ?? 0;
     const normal = 48 + bias;
-    const importPremium = clamp((-bias - IMPORT_THRESHOLD) / IMPORT_RAMP, 0, 1);
+    const importPremium = careerEquipmentTier(location.security) * clamp((-bias - IMPORT_THRESHOLD) / IMPORT_RAMP, 0, 1);
     const depth = MARKET_DEPTH[commodityId] ?? Infinity;
     const cycleRng = seededRandom(`${seed}:${locationId}:${commodityId}:${Math.floor(economyClock / 180)}`);
     const cycle = randomBetween(cycleRng, -0.08, 0.08);

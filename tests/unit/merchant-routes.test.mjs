@@ -68,3 +68,19 @@ test('bulk import premiums fade with deliveries and reverse exactly across split
     }
     assert.ok(prices[0] - prices[1] > 1.5 * COMMODITIES[good].basePrice);
 });
+
+test('a tier III ore importer pays the scarcity premium on both sides of the counter', () => {
+    const save = createNewSave(42), port = 'ember-drift-ember-quarry';
+    const item = save.world.market[port].ore;
+    const normal = 48 + LOCATIONS[port].marketBias.ore;
+    const base = COMMODITIES.ore.basePrice * (LOCATIONS[port].economy.ore ?? 1);
+    item.supply = normal;
+    item.demand = normal;
+    save.player.credits = 100000;
+    save.player.cargo = {ore: 30};
+    const sale = sellCommodity(save, port, 'ore', 30);
+    assert.ok(sale.total > 30 * base * 3.5);
+    assert.equal(buyCommodity(save, port, 'ore', 30).total, sale.total);
+    assert.equal(save.player.credits, 100000);
+    assert.equal(item.supply, normal);
+});

@@ -119,7 +119,7 @@ test('a returning warrant has the same pilot and pays once with the actual fitte
     assert.equal(s.save.activeMissions.length,0);
     assert.equal(third.missionId,warrants[0].id);assert.equal(third.prizeGunId,fitted.id);
     const wreck=Object.values(w.combatWrecks).find(box=>box.prize);assert.ok(wreck);
-    assert.deepEqual(wreck.contents.find(e=>e.id===fitted.id).item,{...fitted,factory:false,location:{kind:'wreck'}});
+    assert.deepEqual(wreck.contents.find(e=>e.id===fitted.id).item,{...fitted,recovered:true,factory:false,location:{kind:'wreck'}});
     assert.equal(makeCareerWreck(s,third),null);
 });
 test('shielded nose hits leave guns intact and damage doubles the next actual mount interval',()=>{
