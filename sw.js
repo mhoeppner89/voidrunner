@@ -94,6 +94,7 @@ const CORE_ASSETS = [
   './src/game/audio.js',
   './src/game/arenaRun.js',
   './src/game/wingOrders.js',
+  './src/game/shipVoices.js',
   './src/game/shipPool.js',
   './src/game/turretLayouts.js',
   './src/game/pdcFireControl.js',

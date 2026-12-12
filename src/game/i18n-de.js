@@ -4695,4 +4695,5 @@ export const DE_CATALOG = {
     "{name} ejected.": "{name} ist ausgestiegen.",
     "{name} stood down.": "{name} bleibt am Boden.",
     "Sorties": "Einsätze",
+    "PILOT SAFE": "PILOT SICHER",
 };

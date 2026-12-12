@@ -12,6 +12,7 @@ const maximum=(session,actor)=>actor===session.save.player?session.playerStats()
 function available(session,actor){return actor&&actor.hull>0&&(!actor.poweredDown||actor.distressRepairEligible===true)&&!actor.captured&&!actor.claimed&&!actor.surrendered&&!actor.race&&actor.position&&(actor!==session.save.player||!actor.dockedAt&&!session.arena?.observer);}
 function friendly(session,owner,target){
  const p=session.save.player;if(owner===target)return true;
+ if(owner.crewPilot)return target===p||Boolean(target.crewPilot);
  if(owner.variant==='caravan'){
   const id=target===p?'player':target.id,now=session.save.world.time;
   for(const member of session.ships){

@@ -39,13 +39,22 @@ export function normalizeWing(save, raw) {
         if(!pilot || typeof pilot.id!=='string' || !/^[\w-]+$/.test(pilot.id) || typeof pilot.name!=='string'
             || wing.pilots.some(p=>p.id===pilot.id) || !grades.includes(pilot.tier) || !styles.includes(pilot.temperament)) continue;
         const p=structuredClone(pilot);
+        p.sorties=Number.isSafeInteger(p.sorties)&&p.sorties>=0?p.sorties:({novice:0,veteran:10,ace:30})[p.tier];
+        p.portraitIndex=Number.isInteger(p.portraitIndex)&&p.portraitIndex>=0&&p.portraitIndex<6?p.portraitIndex:0;
+        delete p.flight;
         if(!WING_ORDERS.includes(p.order)) p.order='defensive';
         if(!['wing-a','wing-b'].includes(p.voiceId)) p.voiceId='wing-a';
         const berth=Object.hasOwn(stored,p.ship)?stored[p.ship]:null;
         if(!berth || berth.wingId || berth.lost) delete p.ship;
         else berth.wingId=p.id;
         wing.pilots.push(p);
-        if(!save.player.dockedAt && Array.isArray(raw.deployed) && raw.deployed.includes(p.id)) wing.deployed.push(p.id);
+        if(!save.player.dockedAt && Array.isArray(raw.deployed) && raw.deployed.includes(p.id)) {
+            const f=pilot.flight;
+            p.flight={job:!!f?.job,fight:!!f?.fight,retreat:!!f?.retreat,
+                drawn:Array.isArray(f?.drawn)?f.drawn.filter(id=>typeof id==='string'):[],
+                position:f?.position,velocity:f?.velocity,rotation:f?.rotation};
+            wing.deployed.push(p.id);
+        }
     }
     for(const key of ['pay','service']) if(Number.isSafeInteger(raw[key]) && raw[key]>0) wing[key]=raw[key];
     wing.log=Array.isArray(raw.log)?raw.log.filter(x=>typeof x==='string').slice(0,6):[];

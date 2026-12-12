@@ -1,3 +1,4 @@
+import {restoreFighterDrive} from './weaponFlight.js';
 import {shipModel} from './shipInstances.js';
 import {crewAvailable, crewHull, serviceCrew} from './careerCrew.js';
 import {loadoutFor} from './outfitting.js';
@@ -49,16 +50,25 @@ export function spawnCrew(session,arrival=false) {
             dark:player.transponder===false,wingOrder:pilot.order,task:{kind:'wing'},ammo:hull.ammo,
             maxHull:stats.hull,maxShield:stats.shield,hull:hull.hull??stats.hull,shield:hull.shield??stats.shield,
             energy:hull.energy??stats.energyCapacity,speed:stats.maxSpeed,afterburnSpeed:stats.afterburnSpeed,
-            ...berth.wear});
+            shieldDelay:berth.wear?.shieldDelay??0});
         const combat=ship.combatFit;
         combat.stats=stats;combat.resources={...stats};
-        combat.droneTypes=[];
+        restoreFighterDrive(ship,berth.wear);
+        // The NPC controller owns flight poses. Only installed, surviving
+        // units supply those poses and their damage follows the owned unit.
+        combat.crewBays=[];
+        for(const [index,bay] of (fit.droneBays??[]).entries()){
+            const unit=player.droneFleet.unitsById[bay.unitIds[0]];
+            if(bay.mode!=='mining' && unit?.type===bay.mode && unit.hull>0)
+                combat.crewBays.push({index,unit});
+        }
+        combat.droneTypes=combat.crewBays.map(b=>b.unit.type);
         combat.missiles=0;
         for(const entry of launcherMagazineEntries(hull)){
             const rack=combat.racks?.find(r=>r.index===entry.index);
             if(rack){rack.missiles=entry.rounds;combat.missiles+=entry.rounds;}
         }
-        if(!arrival && vector(flight.position) && vector(flight.velocity) && flight.rotation?.length===4 && flight.rotation.every(Number.isFinite)){
+        if(!arrival && vector(flight.position) && vector(flight.velocity) && Array.isArray(flight.rotation) && flight.rotation.length===4 && flight.rotation.every(Number.isFinite)){
             ship.position=[...flight.position];ship.velocity=[...flight.velocity];ship.rotation=[...flight.rotation];
             ship.jumpArrivalAt=undefined;
         } else place(session,ship);
@@ -107,7 +117,8 @@ export function dockCrew(session,port) {
         save.player.storedShips[pilot.ship].locationId=port;
         if(!save.world.syndicatePending)serviceCrew(save,pilot.ship);
         else save.player.storedShips[pilot.ship].reason='Service pending';
-        if(save.player.storedShips[pilot.ship].reason)wing.log.push(t('{name} stood down.',{name}));
+        const reason=save.player.storedShips[pilot.ship].reason;
+        if(reason)wing.log.push(t('{name} stood down.',{name})+' '+t(reason));
     }
     wing.deployed=[];
     session.ships=session.ships.filter(s=>!s.crewPilot);
@@ -133,7 +144,7 @@ export function ejectCrew(session,s,killer) {
     berth.lost=pilot.id;
     delete berth.wingId;
     delete pilot.ship;
-    session.ui.pushEvent(t('{name} ejected. Pilot recovered.',{name:pilot.name}),'warning');
+    session.ui.pushEvent(t('{name} ejected. Pilot recovered.',{name:pilot.name}),'warning',5000,t('PILOT SAFE'));
     publishCrew(session);
     session.persistSave();
 }

@@ -25,7 +25,7 @@ test('sortie survives a checkpoint, one share and real service',async()=>{
     for(let i=0;i<60;i++)s.updateSimulation(1/60,{});
     assert.ok(ship.hull>0);
     ship.hull-=12;
-    ship.gunWear=.1;
+    ship.gunWear=.1;ship.crippled=true;
     shareAward(save,123);
     checkpointCrew(s);
     const copy=hydrateSave(JSON.parse(JSON.stringify(save)));
@@ -35,6 +35,7 @@ test('sortie survives a checkpoint, one share and real service',async()=>{
     assert.equal(live[0].crewPilot.id,pilot.id);
     assert.equal(live[0].hull,ship.hull);
     assert.equal(live[0].gunWear,.1);
+    assert.equal(live[0].combatFit.stats.maxSpeed,ship.combatFit.stats.maxSpeed/2);
     resumed.dockAt('helix',true);
     assert.equal(copy.wing.pay,12);
     assert.equal(copy.wing.service,168);
@@ -68,11 +69,9 @@ test('Attack respects negotiations, delayed hits, dark running and a forced retr
         step();
         assert.equal(wing.targetId,undefined,key);
         assert.equal(wing.turretsHeld,true);
-        if(key!=='pendingMug'){
-            const shield=enemy.shield;
-            s.damageShip(enemy,1,wing.id);
-            assert.equal(enemy.shield,shield);
-        }
+        const shield=enemy.shield;
+        s.damageShip(enemy,1,wing.id);
+        assert.equal(enemy.shield,shield);
         enemy[key]=undefined;
     }
     step();assert.equal(wing.targetId,enemy.id);
@@ -93,6 +92,7 @@ test('a later kill still belongs to the ejected pilot, never the personal tally'
     s.damageShip(wing,1e6,enemy.id);
     s.ships=[enemy];
     s.damageShip(enemy,1e6,wing.id);
+    s.destroyShip(enemy,wing.id);
     assert.equal(s.save.player.stats.kills,0);
     assert.equal(s.save.player.credits,850000+enemy.bountyValue-Math.floor(enemy.bountyValue/10));
 });
@@ -114,4 +114,72 @@ test('two pilots keep independent orders and qualify once per sortie',async()=>{
     assert.equal(s.save.wing.pay,36);
     await s.launch();s.dockAt('helix',true);
     assert.deepEqual([a.sorties,b.sorties],[10,30]);
+});
+test('a fitted support drone keeps its own damage and cannot duplicate after reload',async()=>{
+    const {createDroneUnit}=await import('../../src/game/droneData.js');
+    const {normalizeEquipmentInventory}=await import('../../src/game/equipmentInventory.js');
+    const {damageNpcDrone,updateNpcDrones}=await import('../../src/game/npcDrones.js');
+    const s=career(),p=s.save.player,id='drone-unit-40';
+    p.droneFleet.unitsById[id]=createDroneUnit(id,'pdc');
+    p.droneFleet.lockerIds.push(id);
+    normalizeEquipmentInventory(p);
+    hire(s.save);
+    const result=s.inventoryCommand('install',{fitShip:'wayfarer',id:'eq-'+id,mountId:'wayfarer-drone-1'});
+    assert.ok(result.ok,result.code);
+    await s.launch();
+    updateNpcDrones(s,1/60);
+    const wing=s.ships.find(a=>a.crewPilot);
+    assert.deepEqual(wing.combatFit.droneTypes,['pdc']);
+    const [unit]=Object.values(wing.droneFleet.unitsById);
+    damageNpcDrone(s,unit,7);
+    checkpointCrew(s);
+    const copy=hydrateSave(JSON.parse(JSON.stringify(s.save)));
+    assert.equal(copy.player.droneFleet.unitsById[id].hull,33);
+    const resumed=career(copy);
+    updateNpcDrones(resumed,1/60);
+    const other=resumed.ships.find(a=>a.crewPilot);
+    assert.equal(Object.values(other.droneFleet.unitsById)[0].hull,33);
+    assert.ok(!copy.player.droneFleet.lockerIds.includes(id));
+});
+test('a short wallet benches the damaged hull, allows solo flight and charges exactly once after service',async()=>{
+    const s=career(),p=s.save.player,pilot=hire(s.save);
+    await s.launch();
+    const wing=s.ships.find(a=>a.crewPilot);
+    wing.hull-=20;
+    p.credits=1;
+    s.dockAt('helix',true);
+    const berth=p.storedShips.wayfarer;
+    assert.equal(berth.reason,'Insufficient credits');
+    assert.equal(berth.resources.hull,wing.maxHull-20);
+    assert.equal(p.credits,1);
+    await s.launch();
+    assert.ok(!s.ships.some(a=>a.crewPilot));
+    s.dockAt('helix',true);
+    p.credits=1000;
+    assert.ok(crewAction(s.save,'service',pilot.id));
+    assert.equal(p.credits,720);
+    assert.equal(berth.reason,undefined);
+    assert.equal(berth.resources.hull,wing.maxHull);
+    const {GameUI}=await import('../../src/game/ui.js');
+    const receipt=()=>GameUI.prototype.crewReceipt.call({save:s.save});
+    assert.ok(receipt().includes('280'));
+    assert.equal(receipt(),receipt());
+    assert.equal(p.credits,720);
+});
+
+test('a mid-flight loss reopens as one unpaid claim and the ejected seat still earns its share',async()=>{
+    const s=career(),pilot=hire(s.save);
+    await s.launch();
+    s.damageShip(s.ships.find(a=>a.crewPilot),1e6,'environment');
+    const save=hydrateSave(JSON.parse(JSON.stringify(s.save)));
+    const resumed=career(save);
+    assert.ok(!resumed.ships.some(a=>a.crewPilot));
+    assert.equal(save.player.storedShips.wayfarer.lost,pilot.id);
+    shareAward(save,105);
+    assert.equal(save.wing.pay,10);
+    resumed.dockAt('helix',true);
+    assert.equal(save.player.credits,849990);
+    assert.equal(save.wing.pilots[0].ship,undefined);
+    assert.ok(crewAction(save,'replace',pilot.id,'wayfarer'));
+    assert.ok(!crewAction(save,'replace',pilot.id,'wayfarer'));
 });

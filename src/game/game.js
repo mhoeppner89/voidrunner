@@ -68,6 +68,7 @@ import {ArenaStagingMethods} from './arenaStaging.js';
 import {advanceFieldRoadmap,combatRouteWaypoint,corridorClear} from './fieldRoadmap.js';
 import {updateArenaSweep} from './arenaSweep.js';
 import {arenaSite} from './arenaSites.js';
+import {shipModel} from './shipInstances.js';
 import {checkpointCrew,spawnCrew,updateCrew,ejectCrew,withdrawCrew,readyEscorts,dockCrew,crewShot} from './crewFlight.js';
 import {shareAward,startCrewSortie,crewAction,serviceCrew,refitStored} from './careerCrew.js';
 import {CampaignWingMethods, campaignWingUnlocked} from './campaignWing.js';
@@ -1442,6 +1443,9 @@ export class GameSession extends FieldCollision {
             return;
         const departures=this.departureTrafficHulls?.(LOCATIONS[this.save.player.dockedAt])??[];
         const forecast = departures.map(npcFlightVariant);
+        if(!this.arena)for(const pilot of this.save.wing?.pilots??[]){
+            if(pilot.ship)forecast.push(playerShipVariant(shipModel(pilot.ship)));
+        }
         this.renderer.preloadGlbShips?.(forecast,{encounter:true,departure:true});
         await prepareFlightColliders([...forecast,playerShipVariant(this.save.player.shipId), preferredNpcHull('pirates','pirate'), ...this.ships.map(npcFlightVariant)]);
         if (this.renderer.firstCombatVariant) {
@@ -11554,7 +11558,8 @@ export class GameSession extends FieldCollision {
     }
     damageShip(ship, amount, attackerId, position, weapon = {}, origin, combatWeapon = false) {
         const hired=crewShot(attackerId), credited=hired || attackerId==='player';
-        if(hired && (ship.surrendered || ship.captured || ship.standingDown || ship.mug || ship.inspection || ship.claimed))return;
+        if(ship.careerSettled)return;
+        if(hired && (!combatTargetEligible(ship) || ship.mug || ship.inspection || ship.claimed))return;
         if (ship.tutorialSurrenderProtectedUntil > this.save.world.time) return;
         this.onExplorationActorHit(ship,credited?'player':attackerId,amount);
         this.onDistressActorHit(ship,credited?'player':attackerId,amount);
@@ -12376,6 +12381,10 @@ export class GameSession extends FieldCollision {
     // to hand `undefined` to spawnPickup's vec() — a TypeError inside the frame
     // guard that silently ate the combat drop and aborted the sim step.
     destroyShip(ship, attackerId, position = ship.position) {
+        if(!this.arena && this.save.wing?.deployed.length){
+            if(ship.careerSettled)return;
+            ship.careerSettled=true;
+        }
         if (ship.tutorialEncounter === 'mining' && ship.surrendered && !ship.captured && attackerId === 'player') {
             const quest=getTutorialQuest(this.save);
             if (quest && ['raider-standoff','defeat-raider'].includes(quest.stepId)) quest.flags.firstRaiderKilledAfterSurrender=true;
@@ -12444,7 +12453,7 @@ export class GameSession extends FieldCollision {
                 if(payment>0)this.setMonitorStatus(t('KILL · {credits}',{credits:formatCredits(payment)}),2200,'reward');
                 this.save.player.credits += payment;
                 recordSortieCredit(this.save, payment, 'bounties');
-            shareAward(this.save,payment);
+                shareAward(this.save,payment);
                 if (ship.distressVariant !== 'skirmish')
                     this.save.player.reputation.concord = clamp(this.save.player.reputation.concord + 1, -100, 100);
                 if (payment > 0)
@@ -14919,7 +14928,7 @@ export class GameSession extends FieldCollision {
             // then start a fresh ledger for the departure now being prepared.
             finishSortie(this.save, locationId, 'launch');
             beginSortie(this.save, locationId);
-            startCrewSortie(this.save,locationId);
+            if(!this.activeRace)startCrewSortie(this.save,locationId);
             checkWarrantCargo(this.save);
             const launchBerth = preparePlayerLaunch(this, locationId);
             if (launchBerth) {
@@ -15841,6 +15850,11 @@ export class GameSession extends FieldCollision {
     }
     manageCrew(action,id,ship) {
         if(this.arena || !crewAction(this.save,action,id,ship))return false;
+        if(['hire','assign','replace'].includes(action)){
+            const variant=playerShipVariant(shipModel(ship));
+            this.renderer?.preloadGlbShips?.([variant],{encounter:true,departure:true});
+            void prepareFlightColliders([variant]);
+        }
         this.persistSave();
         this.ui.refreshDock(this.save);
         return true;
