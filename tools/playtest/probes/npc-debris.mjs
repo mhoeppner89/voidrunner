@@ -11,7 +11,7 @@ const {Vector3, Euler} = await import(`${root}/vendor/three.module.min.js`);
 const output = process.env.OUT ?? 'output/npc-debris/passes.json';
 const dt = 1/60;
 
-function pass(seed, hullId, wreck) {
+function pass(seed, hullId, wreck, capital = false) {
     const s = session();
     // Use the live obstacle grid and collision meshes in an otherwise empty lane.
     delete s.activeFieldObstacles;
@@ -34,10 +34,9 @@ function pass(seed, hullId, wreck) {
     ship.combatFit.turrets = [];
     ship.combatFit.missiles = 0;
     for (const rack of ship.combatFit.racks ?? []) rack.missiles = 0;
-    const capital = wreck === 'ironjaw';
     const distance = capital ? 150 : 45;
     const at = [0,0,-distance];
-    const victim = capital ? s.spawnCorvette(wreck,at) : s.spawnShip('patrol',at,undefined,undefined,undefined,{hullId:wreck});
+    const victim = capital ? s.spawnTrafficCapital(wreck,at) : s.spawnShip('patrol',at,undefined,undefined,undefined,{hullId:wreck});
     // Breakup motion is seeded by ship ID. Keep the seeded spawn attitude.
     victim.id = 'victim-' + seed;
     victim.velocity = [capital ? 0 : 6,0,0];
@@ -75,7 +74,11 @@ for (const hull of ['speedster','blade']) {
         for (const seed of [175,718,941]) passes.push(pass(seed,hull,wreck));
     }
 }
-passes.push(pass(718,'blade','ironjaw'));
+for (const hull of ['speedster','blade','andromeda']) {
+    for (const wreck of ['ironjaw','drover','barge','caravan']) {
+        for (const seed of [175,718,941]) passes.push(pass(seed,hull,wreck,true));
+    }
+}
 console.table(passes);
 await mkdir(dirname(output),{recursive:true});
 await writeFile(output,JSON.stringify(passes,null,2)+'\n');

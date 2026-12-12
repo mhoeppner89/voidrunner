@@ -168,11 +168,11 @@ test('the cached roadmap is built against the field alone, never temporary cover
     assert.ok(seen>0);
 });
 
-function pursuer(s){
+function pursuer(s,hullId='speedster'){
     s.tmpEuler=new T.Euler();
     s.tmpCollide=new T.Vector3();
     s.save.player.position=[0,0,-600];
-    const ship=s.spawnShip('pirate',[0,0,0],undefined,undefined,{tier:'veteran',temperament:'steady'},{hullId:'speedster'});
+    const ship=s.spawnShip('pirate',[0,0,0],undefined,undefined,{tier:'veteran',temperament:'steady'},{hullId});
     s.npcFlightStats(ship);
     ship.targetId='player';
     ship.rotation=[0,0,0,1];
@@ -206,6 +206,36 @@ test('a fighter keeps cruise speed until contact, shoves fresh wreckage and take
     assert.ok(s.coverSections.some(body=>body.contacts.has(ship.id)));
     assert.ok(ship.hull<hull&&ship.hull>=hull-5);
     assert.equal(ship.combatBumpAt,undefined);
+});
+
+test('a Blade bends around fresh capital sections at combat speed without touching them',()=>{
+    for(const variant of ['ironjaw','caravan']){
+        const s=world();
+        s.save.world.seed=718;
+        s.hyperdriveInterceptIds=new Set();
+        s.fireNpcGun=()=>{};
+        const ship=pursuer(s,'blade'),target=new T.Vector3(...s.save.player.position),velocity=new T.Vector3();
+        ship.combatFit.turrets=[];
+        ship.combatFit.missiles=0;
+        for(const rack of ship.combatFit.racks??[])rack.missiles=0;
+        const victim=s.spawnTrafficCapital(variant,[0,0,-150]);
+        victim.id='victim-718';
+        s.destroyShip(victim,'environment');
+        const sections=s.coverSections, positions=sections.map(b=>b.position.clone());
+        assert.ok(sections.length>0);
+        let bent=false;
+        for(let i=1;i<=360;i++){
+            s.save.world.time=i/60;
+            advanceCover(s,1/60,400);
+            s.updateAttackAI(ship,target,velocity,1/60);
+            bent ||= ship.fieldNav.active&&ship.fieldNav.bendAt!=null;
+            sections.forEach((b,j)=>positions[j].copy(b.position));
+            s.resolveNpcCollisions(ship);
+            assert.ok(sections.every((b,j)=>b.position.equals(positions[j])),variant+' contact at tick '+i);
+            assert.ok(Math.hypot(...ship.velocity)>.75*ship.speed,variant+' slowed at tick '+i);
+        }
+        assert.ok(bent&&ship.position[2]<-150,variant+' did not pass the wreck');
+    }
 });
 
 test('a fighter plate blocks sight and shots but leaves travel and the last-known approach open',()=>{

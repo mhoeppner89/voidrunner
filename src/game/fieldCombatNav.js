@@ -7,7 +7,7 @@ const BEND_SLOPES=[.25,.6,1.4,3];
 const LOCAL_TURNS=[[-.5,0],[.5,0],[-1.4,0],[1.4,0],[0,.5],[0,-.5],[0,1.4],[0,-1.4]];
 // Cheap swept-hull queries against world-sized obstacle bounds. Debris box
 // extents already include model scale; applying scale again closes real gaps.
-function rayDistance(o,p,d,reach,limit,s){
+function rayDistance(o,p,d,reach,limit,s,wreckTurn=false){
  if(o===s.grazeObstacle)reach=Math.min(reach,s.grazeReach);
  if(o.terrain)return terrainFlightDistance(o,p,d,reach,limit,s,s.safetyProbe?s.forwardReach:0);
  s.local.set(p.x-o.x,p.y-o.y,p.z-o.z);s.ray.copy(d);
@@ -22,7 +22,10 @@ function rayDistance(o,p,d,reach,limit,s){
   }
   // A wreck section's box encloses its open hangars and torn midsections.
   // Once the ray reaches the box, the hull mesh is the real surface.
-  if(o.shape==='wreck-mesh'&&o.meshVerts)return terrainFlightDistance(o,p,d,reach,limit,s,s.safetyProbe?s.forwardReach:0);
+  if(o.shape==='wreck-mesh'&&o.meshVerts){
+   const nose=s.safetyProbe&&!(wreckTurn&&o.cover)?s.forwardReach:0;
+   return terrainFlightDistance(o,p,d,reach,limit,s,nose);
+  }
   if(inside){
    let face=Infinity,axis=0;for(let i=0;i<3;i++){const gap=(i===0?b.hx:i===1?b.hy:b.hz)+reach-Math.abs(s.local.getComponent(i));if(gap<face){face=gap;axis=i;}}
    if(escaping||s.local.getComponent(axis)*s.ray.getComponent(axis)>0)return limit;
@@ -51,7 +54,7 @@ function cacheObstacleDistances(s,position){
  s.nearest=nearest;
  s.useObstacleDistances=true;
 }
-function clearDistance(s,p,d,reach,limit){
+function clearDistance(s,p,d,reach,limit,wreckTurn=false){
  let best=limit,tested=0;
  const distances=s.useObstacleDistances?s.obstacleDistances:undefined,origin=s.position;
  // Allow for a hull-expanded box corner, nose clearance and a ray starting
@@ -62,7 +65,7 @@ function clearDistance(s,p,d,reach,limit){
  for(let i=0;i<s.obstacles.length;i++){
   if(distances&&distances[i]>best+allowance)continue;
   tested++;
-  best=rayDistance(s.obstacles[i],p,d,reach,best,s);
+  best=rayDistance(s.obstacles[i],p,d,reach,best,s,wreckTurn);
   if(best===0)break;
  }
  s.rayTests+=tested;
@@ -73,6 +76,19 @@ function support(o,dir,s){
  const b=o.box;s.q.set(b.qx,b.qy,b.qz,b.qw).invert();s.local.copy(dir).applyQuaternion(s.q);
  return Math.abs(s.local.x)*b.hx+Math.abs(s.local.y)*b.hy+Math.abs(s.local.z)*b.hz;
 }
+// A spinning plate can cross the gap between wing rays. Prefer a turn
+// with room for its whole bounding sphere to pass the hull.
+function wreckClearance(s,p,d,span){
+ let gap=Infinity;
+ for(let i=0;i<s.obstacles.length;i++){
+  const o=s.obstacles[i];
+  if(!o.cover)continue;
+  const delta=s.local.set(o.x-p.x,o.y-p.y,o.z-p.z);
+  const along=clamp(delta.dot(d),0,span);
+  gap=Math.min(gap,delta.addScaledVector(d,-along).length()-o.radius);
+ }
+ return gap;
+}
 // Foresight: where does this hull actually go if it steers toward `heading`
 // now? The nose turns at the hull's assisted rate, sideways slip decays like
 // the flight assist and forward speed holds. Pilots used to notice a wall
@@ -81,17 +97,22 @@ function support(o,dir,s){
 // that ends on rock early and prefer exits the hull can reach at speed. Four
 // chords keep the cost to four swept queries; past the horizon the corridor
 // continues straight along the heading. Returns the clear arc length.
-function predictedClearance(s,p,v,nose,heading,speed,motion,reach,limit){
+function predictedClearance(s,p,v,nose,heading,speed,motion,reach,limit,checkCover=false){
  // The whole turn stays inside a sphere of radius equal to its arc length.
  if(s.nearest>limit+Math.sqrt(3)*reach+(s.safetyProbe?s.forwardReach:0)+.01)return limit;
  const pos=s.pathPos.copy(p),vel=s.pathVel.copy(v).multiplyScalar(speed),n=s.pathNose.copy(nose);
- const chord=motion.horizon/4,sub=chord/3,damping=Math.exp(-motion.slip*sub);let travelled=0;
+ const chord=motion.horizon/4,sub=chord/3,damping=Math.exp(-motion.slip*sub);
+ // A new turn builds angular speed before the nose catches up. Approximate
+ // the assisted controller's rate response when comparing wreck clearances.
+ const response=checkCover?1-Math.exp(-3*sub):0;
+ let travelled=0,rate=checkCover?0:motion.rate;
  for(let i=0;i<4;i++){
   s.pathStart.copy(pos);
   for(let k=0;k<3;k++){
    const dot=clamp(n.dot(heading),-1,1),angle=Math.acos(dot);
    if(angle>1e-4){
-    const step=Math.min(angle,motion.rate*sub),sin=Math.sin(angle);
+    if(checkCover)rate+=(Math.min(angle,motion.rate)-rate)*response;
+    const step=Math.min(angle,rate*sub),sin=Math.sin(angle);
     // Rotate toward the heading in their common plane; an exact reversal
     // picks the hull's current slip side.
     if(sin<1e-3)n.addScaledVector(vel,.01).normalize();
@@ -108,8 +129,10 @@ function predictedClearance(s,p,v,nose,heading,speed,motion,reach,limit){
   s.pathDir.multiplyScalar(1/length);
   const span=Math.min(length,limit-travelled),clear=clearDistance(s,s.pathStart,s.pathDir,reach,span);
   if(clear<span)return travelled+clear;
+  if(checkCover)s.wreckGap=Math.min(s.wreckGap,wreckClearance(s,s.pathStart,s.pathDir,span));
   travelled+=span;if(travelled>=limit)return limit;
  }
+ if(checkCover)s.wreckGap=Math.min(s.wreckGap,wreckClearance(s,pos,heading,limit-travelled));
  return travelled+clearDistance(s,pos,heading,reach,limit-travelled);
 }
 // During a crawling departure the nose and the residual drift can point in
@@ -147,20 +170,29 @@ function flyPastSurface(s,p,v,speed,motion,reach,look) {
  }
  side.normalize();
  const up=s.turnUp.crossVectors(axis,side).normalize();
+ // Leave the usual shallow-first search alone unless moving cover is
+ // close to the pursuit line or the current momentum corridor.
+ const wreck=wreckClearance(s,p,v,look)<2*reach||wreckClearance(s,p,s.goal,look)<2*reach;
  let best=-Infinity;
  for(const slope of BEND_SLOPES){
   for(let i=0;i<4;i++){
    const shoulder=i<2?side:up, sign=i%2===0?1:-1;
    const heading=s.delta.copy(axis).addScaledVector(shoulder,sign*slope).normalize();
    const progress=heading.dot(s.goal);
-   if(progress<=best)continue;
+   if(progress+(wreck?2:0)<=best)continue;
    if(clearDistance(s,p,heading,reach,look)<look)continue;
-   if(predictedClearance(s,p,v,s.nose,heading,speed,motion,reach,look)<look)continue;
-   best=progress;s.best.copy(p).addScaledVector(heading,look);
+   if(wreck)s.wreckGap=2*reach;
+   if(predictedClearance(s,p,v,s.nose,heading,speed,motion,reach,look,wreck)<look)continue;
+   // One extra hull margin for drift is worth the full range of heading
+   // scores. Beyond that, favour progress toward the target again.
+   const score=progress+(wreck?2*(s.wreckGap/reach-1):0);
+   if(score<=best)continue;
+   best=score;s.best.copy(p).addScaledVector(heading,look);
   }
-  if(best>-Infinity)return true;
+  if(!wreck&&best>-Infinity)break;
  }
- return false;
+ if(best>-Infinity)s.wreckBend=wreck;
+ return best>-Infinity;
 }
 // Seconds and rates of one hull's turn, from the same constants the flight
 // integrators use (steerFlightTurn / integrateFlightVelocity).
@@ -371,7 +403,11 @@ export function fieldCombatSteering(session,ship,goal,desired,dt,out,combat=true
   const clear=speed>8?predictedClearance(s,p,v,s.nose,out,speed,motion,reach,look):clearDistance(s,p,v,reach,look);
   s.pathClear=clear>=look?Infinity:clear;
  }
- const travelClear=clearDistance(s,p,v,reach,look);
+ // On a clear wreck bend the nose is already turning away from momentum.
+ // Keep the straight sweep, but reserve nose length on the nose ray and
+ // check the rotating hull below instead of braking away lateral thrust.
+ const wreckTurn=s.active&&s.bendAt!=null&&s.wreckBend&&s.pathClear===Infinity;
+ const travelClear=clearDistance(s,p,v,reach,look,wreckTurn);
  const noseClear=clearDistance(s,p,s.nose,reach,Math.min(look,Math.max(35,speed*.5)));
  s.safetyProbe=false;
  // When circling a slow contact, braking along the nose cannot arrest
@@ -388,7 +424,7 @@ export function fieldCombatSteering(session,ship,goal,desired,dt,out,combat=true
   &&(s.nose.dot(v)<.25 || speed<stats.maxSpeed*.15 && s.nose.dot(out)>.85)
   &&departureClear(session,ship,s,p,v,speed,stats.acceleration);
  s.speedLimit=escapeThrust?Math.max(Math.min(safeSpeed,noseLimit),stats.maxSpeed*.55):Math.min(safeSpeed,noseLimit);s.canBoost=travelClear>=Math.min(look,stats.maxSpeed*2)&&noseClear>=Math.min(look,Math.max(35,speed*.5));
- s.brakingTurn=combat&&!s.grazeObstacle&&s.speedLimit<stats.maxSpeed;
+ s.brakingTurn=combat&&!s.grazeObstacle&&(s.speedLimit<stats.maxSpeed||wreckTurn);
  // A bend was checked at the current speed. Hold cruise until the
  // velocity is inside its exit corridor before allowing an approach burn.
  if(s.active&&s.bendAt!=null&&v.dot(out)<.9)s.canBoost=false;
