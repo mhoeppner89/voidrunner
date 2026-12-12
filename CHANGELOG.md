@@ -1,3 +1,11 @@
+## 0.8.2sd — Dock rooms at every port
+
+- Every dockable port now has its own painted concourse, bar or contract terminal, and market. Sixty-five ports that used to borrow another station's rooms are recognisable at a glance, from Aperture Exchange on the night side of Meridian Prime to Sable Stockade, Farwatch Observatory and Torchwell.
+- Each bar seats its own patrons, each terminal has its own console, and shipyards show a ship they actually sell, resting in the market berth.
+- Your ship sits on each painted landing deck at the deck's own angle.
+- Aperture Exchange has a local contract terminal, and Lantern Promenade's bar is lit for the evening.
+- On landscape phones the room shows between the open market and contract panes.
+
 ## 0.8.2rw — Smooth Arena starts
 
 - Arena levels prepare their site, ships, weapons, effects and wrecks behind the loading screen before the countdown, so fights no longer stall for seconds the first time something new appears after an update.

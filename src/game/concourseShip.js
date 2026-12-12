@@ -22,6 +22,71 @@ export const CONCOURSE_HULL_SCALE={atlas:1.48,mule:1.3,torsas:1.28,andromeda:1.1
 const staging=(id,options)=>Object.freeze({key:0xcbdcef,sky:0x809bb8,ground:0x263448,rim:0x82b4df,keyIntensity:2.4,fill:.75,rimIntensity:.45,environment:.7,exposure:1,shadow:.34,reflection:.06,elevation:5,position:[-2,8,-5],rimPosition:[4,3,5],...options,...CONCOURSE_LAYOUTS[id]});
 // Match the light sources and floor finish painted into each individual plate.
 export const CONCOURSE_STAGING=Object.freeze({
+ 'wardstone-wardstone-keep':staging('wardstone-wardstone-keep',{key:0xffc48a,sky:0x778295,ground:0x444546,rim:0x8e9ba8,reflection:0.018,keyIntensity:2.2,fill:0.73,position:[-4,8,-5]}),
+ 'whitewater-loadout':staging('whitewater-loadout',{key:0xffd097,sky:0x5b829e,ground:0x555961,rim:0x99aabd,reflection:0.018,keyIntensity:2.2,fill:0.73,position:[-4,8,-5]}),
+ 'lumen-lumen-promenade':staging('lumen-lumen-promenade',{key:0xffc890,sky:0x706584,ground:0x584b4d,rim:0xc69b86,reflection:0.018,keyIntensity:2.2,fill:0.73,position:[-4,8,-5]}),
+ 'braidwater-locks':staging('braidwater-locks',{key:0xffc380,sky:0x657b91,ground:0x454b5c,rim:0x9da5ad,reflection:0.018,keyIntensity:2.2,fill:0.73,position:[0,8,-5]}),
+ 'common-tank-pier':staging('common-tank-pier',{key:0xffd093,sky:0x607c87,ground:0x4e5353,rim:0x9f9e85,reflection:0.018,keyIntensity:2.2,fill:0.73,position:[-4,8,-5]}),
+ 'beacon-hold':staging('beacon-hold',{key:0xffc787,sky:0x7b8498,ground:0x5a5352,rim:0xa28971,reflection:0.018,keyIntensity:2.2,fill:0.73,position:[-4,8,-5]}),
+ 'clean-berth':staging('clean-berth',{key:0xffe0b0,sky:0x729a97,ground:0x434e55,rim:0xb7acc0,reflection:0.018,keyIntensity:2.2,fill:0.73,position:[4,8,-5]}),
+ 'harrow-range-office':staging('harrow-range-office',{key:0xffc380,sky:0x5f7690,ground:0x5e5251,rim:0xb5a3a2,reflection:0.018,keyIntensity:2.2,fill:0.73,position:[-4,8,-5]}),
+ 'injector-bank':staging('injector-bank',{key:0xffc08d,sky:0x757d91,ground:0x524850,rim:0x9193a0,reflection:0.018,keyIntensity:2.2,fill:0.73,position:[0,8,-5]}),
+ 'lazaret-lazaret-annex':staging('lazaret-lazaret-annex',{key:0xffce96,sky:0x737c85,ground:0x585454,rim:0xb4a597,reflection:0.018,keyIntensity:2.2,fill:0.73,position:[4,8,-5]}),
+ 'reserve-collar':staging('reserve-collar',{key:0xffd193,sky:0x747a89,ground:0x4c4346,rim:0xa49384,reflection:0.018,keyIntensity:2.2,fill:0.73,position:[0,8,-5]}),
+ 'triskel-triskel-annex':staging('triskel-triskel-annex',{key:0xffd4a8,sky:0x7e6a90,ground:0x4e455d,rim:0xa99cbd,reflection:0.018,keyIntensity:2.2,fill:0.73,position:[4,8,-5]}),
+ 'ember-drift-ember-quarry':staging('ember-drift-ember-quarry',{key:0xffbb80,sky:0x626d84,ground:0x514849,rim:0xb39985,reflection:0.018,keyIntensity:2.2,fill:0.73,position:[-4,8,-5]}),
+ 'ringflame-coldtrap-gasworks':staging('ringflame-coldtrap-gasworks',{key:0xffcca3,sky:0x657890,ground:0x454b5e,rim:0x8ca1b8,reflection:0.018,keyIntensity:2.2,fill:0.73,position:[-4,8,-5]}),
+ 'ringflame-ringflame-works':staging('ringflame-ringflame-works',{key:0xffca90,sky:0x78636f,ground:0x574647,rim:0xc2856f,reflection:0.018,keyIntensity:2.2,fill:0.73,position:[-4,8,-5]}),
+ 'sable-cut-sable-stockade':staging('sable-cut-sable-stockade',{key:0xffc58c,sky:0x66798d,ground:0x4d4750,rim:0x9e8d92,reflection:0.018,keyIntensity:2.2,fill:0.73,position:[-4,8,-5]}),
+ 'farwatch-farwatch-observatory':staging('farwatch-farwatch-observatory',{key:0xbad8ff,sky:0x6279a4,ground:0x404c64,rim:0x96aec9,reflection:0.018,keyIntensity:2.2,fill:0.73,position:[4,8,-5]}),
+ 'hushstep-torchwell':staging('hushstep-torchwell',{key:0xffc48a,sky:0x5f758f,ground:0x4d4946,rim:0xa6a18e,reflection:0.018,keyIntensity:2.2,fill:0.73,position:[-4,8,-5]}),
+ 'morrow-morrow-gardens':staging('morrow-morrow-gardens',{key:0xffcb92,sky:0x586b78,ground:0x555750,rim:0x9f957c,reflection:0.018,keyIntensity:2.2,fill:0.73,position:[-4,8,-5]}),
+ 'morrow-saffron-orchard':staging('morrow-saffron-orchard',{key:0xffd094,sky:0x6b6890,ground:0x59535e,rim:0xb4a085,reflection:0.018,keyIntensity:2.2,fill:0.73,position:[4,8,-5]}),
+ 'parallax-parallax-observatory':staging('parallax-parallax-observatory',{key:0xffd099,sky:0x818692,ground:0x585457,rim:0xb4a199,reflection:0.018,keyIntensity:2.2,fill:0.73,position:[-4,8,-5]}),
+ 'unmoored-assembly':staging('unmoored-assembly',{key:0xffc686,sky:0x6d7f91,ground:0x565258,rim:0xa6917e,reflection:0.018,keyIntensity:2.2,fill:0.73,position:[-4,8,-5]}),
+ 'ironlock-ironlock-stockade':staging('ironlock-ironlock-stockade',{key:0xffd0a2,sky:0x777b86,ground:0x484750,rim:0xaa9692,reflection:0.018,keyIntensity:2.2,fill:0.73,position:[-4,8,-5]}),
+ 'saltvault-saltvault-stockade':staging('saltvault-saltvault-stockade',{key:0xffd4a0,sky:0x687688,ground:0x5a5352,rim:0xa89b91,reflection:0.018,keyIntensity:2.2,fill:0.73,position:[-4,8,-5]}),
+ 'truce-mooring':staging('truce-mooring',{key:0xffd7a6,sky:0x697f94,ground:0x555555,rim:0xb79f88,reflection:0.018,keyIntensity:2.2,fill:0.73,position:[4,8,-5]}),
+ 'last-light-observatory':staging('last-light-observatory',{key:0xcdb0ec,sky:0x655783,ground:0x4d4159,rim:0x9f7bb1,reflection:0.018,keyIntensity:2.2,fill:0.73,position:[4,8,-5]}),
+ 'millpond-storage':staging('millpond-storage',{key:0xffd4a2,sky:0x6c807d,ground:0x48514e,rim:0x97ad9b,reflection:0.018,keyIntensity:2.2,fill:0.73,position:[-4,8,-5]}),
+ 'verdant-verdant-reserve':staging('verdant-verdant-reserve',{key:0xffcd97,sky:0x6c8594,ground:0x505c64,rim:0x98afbb,reflection:0.018,keyIntensity:2.2,fill:0.73,position:[-4,8,-5]}),
+ 'claim-step':staging('claim-step',{key:0xffd09c,sky:0x618590,ground:0x4c5358,rim:0x9fa7a3,reflection:0.018,keyIntensity:2.2,fill:0.73,position:[-4,8,-5]}),
+ 'slatefall-slatefall-quarry':staging('slatefall-slatefall-quarry',{key:0xffc98a,sky:0x67758b,ground:0x545050,rim:0x9d9baa,reflection:0.018,keyIntensity:2.2,fill:0.73,position:[4,8,-5]}),
+ 'oath-quay':staging('oath-quay',{key:0xffd69f,sky:0x6a829b,ground:0x665238,rim:0xdfbd7d,reflection:0.022,keyIntensity:2.2,fill:0.73}),
+ 'stringer-freight-pier':staging('stringer-freight-pier',{key:0xffca93,sky:0x6e8399,ground:0x4c4949,rim:0xc8bba6,reflection:0.022,keyIntensity:2.2,fill:0.73}),
+ 'handshake-pier':staging('handshake-pier',{key:0xffd18e,sky:0x7d9e91,ground:0x5c5140,rim:0xcbb276,reflection:0.022,keyIntensity:2.2,fill:0.73}),
+ 'tripoint-tripoint-relay':staging('tripoint-tripoint-relay',{key:0xffdfa8,sky:0x819891,ground:0x545851,rim:0xc3bb99,reflection:0.022,keyIntensity:2.2,fill:0.73}),
+ 'baseline-depot':staging('baseline-depot',{key:0xffcea0,sky:0x7d9bb8,ground:0x535961,rim:0xb0c3ce,reflection:0.022,keyIntensity:2.2,fill:0.73}),
+ 'boreal-boreal':staging('boreal-boreal',{key:0xffcd93,sky:0x628aab,ground:0x57524d,rim:0x91bdcb,reflection:0.022,keyIntensity:2.2,fill:0.73}),
+ 'dovetail-cooperative-plant':staging('dovetail-cooperative-plant',{key:0xffcb8b,sky:0x7c877b,ground:0x5e5840,rim:0xc2cb76,reflection:0.022,keyIntensity:2.2,fill:0.73}),
+ 'rivet-yard':staging('rivet-yard',{key:0xffb678,sky:0x6d8396,ground:0x5f4c48,rim:0xf39860,reflection:0.022,keyIntensity:2.2,fill:0.73}),
+ 'sawline-depot':staging('sawline-depot',{key:0xffbc8e,sky:0x837a94,ground:0x5c494c,rim:0xdd9080,reflection:0.022,keyIntensity:2.2,fill:0.73}),
+ 'shorecall-clinic':staging('shorecall-clinic',{key:0xffe1b4,sky:0x7d9cb7,ground:0x536477,rim:0xb7c9d2,reflection:0.022,keyIntensity:2.2,fill:0.73}),
+ 'towline-exchange':staging('towline-exchange',{key:0xffd49a,sky:0x778478,ground:0x535945,rim:0xc4b887,reflection:0.022,keyIntensity:2.2,fill:0.73}),
+ 'vireo-vireo-quarantine-annex':staging('vireo-vireo-quarantine-annex',{key:0xffdcad,sky:0x7c9ea4,ground:0x535c65,rim:0xa2cbc6,reflection:0.022,keyIntensity:2.2,fill:0.73}),
+ 'netloft-workshop':staging('netloft-workshop',{key:0xffd49f,sky:0x6c7d9d,ground:0x645347,rim:0xc0ad8e,reflection:0.022,keyIntensity:2.2,fill:0.73}),
+ 'siltbank-colony':staging('siltbank-colony',{key:0xffc391,sky:0x697285,ground:0x67423b,rim:0xec9e7b,reflection:0.022,keyIntensity:2.2,fill:0.73}),
+ 'tideglass-cooperative':staging('tideglass-cooperative',{key:0xe5edbf,sky:0x7d93ae,ground:0x4f6050,rim:0xadcbac,reflection:0.022,keyIntensity:2.2,fill:0.73}),
+ 'weir-exchange':staging('weir-exchange',{key:0xffd19b,sky:0x6786aa,ground:0x4e565d,rim:0x8dbbd7,reflection:0.022,keyIntensity:2.2,fill:0.73}),
+ 'bonded-pier':staging('bonded-pier',{key:0xe8e8d5,sky:0x7f91ad,ground:0x505054,rim:0xb6c8d1,reflection:0.022,keyIntensity:2.2,fill:0.73}),
+ 'kestrel-shelter':staging('kestrel-shelter',{key:0xffd7a4,sky:0x6e88a5,ground:0x524d49,rim:0xf7a167,reflection:0.022,keyIntensity:2.2,fill:0.73}),
+ 'march-cipher-relay':staging('march-cipher-relay',{key:0xf0dda8,sky:0x739ab7,ground:0x384551,rim:0xd3c880,reflection:0.022,keyIntensity:2.2,fill:0.73}),
+ 'spindle-spindle-exchange':staging('spindle-spindle-exchange',{key:0xffc990,sky:0x718493,ground:0x5c4c44,rim:0xf0a36d,reflection:0.022,keyIntensity:2.2,fill:0.73}),
+ 'march-needlepoint-relay':staging('march-needlepoint-relay',{key:0xf1c8a9,sky:0x737f9d,ground:0x544849,rim:0xd19a81,reflection:0.022,keyIntensity:2.2,fill:0.73}),
+ 'keelworks-keelworks-yard':staging('keelworks-keelworks-yard',{key:0xffd39b,sky:0x697d9f,ground:0x424e60,rim:0xd7b180,reflection:0.022,keyIntensity:2.2,fill:0.73}),
+ 'march-resolute-garrison':staging('march-resolute-garrison',{key:0xffd9a8,sky:0x7690ae,ground:0x3e4a5a,rim:0xb0c3e1,keyIntensity:2.2,fill:.75,reflection:.024,position:[-4,9,-5]}),
+ 'argent-argent':staging('argent-argent',{key:0xe0e7f2,sky:0x7d8ca6,ground:0x5d5652,rim:0xf8bd8b,keyIntensity:2.28,fill:.77,reflection:.031,position:[-4,9,-5]}),
+ 'foundry-exchange':staging('foundry-exchange',{key:0xffce97,sky:0x687d96,ground:0x574b43,rim:0xfea961,keyIntensity:2.12,fill:.72,reflection:.021,position:[-4,8,-4]}),
+ 'bulwark-bulwark-garrison':staging('bulwark-bulwark-garrison',{key:0xffd0a6,sky:0x5c7696,ground:0x3e4655,rim:0xffa07f,keyIntensity:2.2,fill:.70,reflection:.028,position:[-2,9,-5]}),
+ 'bulwark-sentinel-anchorage':staging('bulwark-sentinel-anchorage',{key:0xffdab0,sky:0x5280a8,ground:0x41494b,rim:0x80c7c1,keyIntensity:2.17,fill:.76,reflection:.027,position:[-4,9,-4]}),
+ 'drifthead-terminal':staging('drifthead-terminal',{key:0xffd5a5,sky:0x6891b2,ground:0x3e4e63,rim:0xa7c6de,keyIntensity:2.25,fill:.74,reflection:.028,position:[-4,9,-5]}),
+ 'highglass-gallery':staging('highglass-gallery',{key:0xffce9b,sky:0x7183a6,ground:0x53463f,rim:0xe2a289,keyIntensity:2.16,fill:.74,reflection:.029,position:[-4,8,-4]}),
+ 'march-horizon-terraces':staging('march-horizon-terraces',{key:0xffd49b,sky:0x5c8799,ground:0x49453d,rim:0xa3cebe,keyIntensity:2.14,fill:.72,reflection:.03,position:[-4,8,-5]}),
+ 'aperture-exchange':staging('aperture-exchange',{key:0xffdab0,sky:0x557191,ground:0x354352,rim:0x78a994,keyIntensity:2.2,fill:.70,reflection:.028,position:[-4,9,-5]}),
+ 'march-crosswind-exchange':staging('march-crosswind-exchange',{key:0xffd49e,sky:0x6a8299,ground:0x56493a,rim:0xd7ae76,keyIntensity:2.16,fill:.72,reflection:.031,position:[-5,8,-4]}),
+ 'march-lantern-promenade':staging('march-lantern-promenade',{key:0xffcb95,sky:0x7d8298,ground:0x59423d,rim:0xe8936c,keyIntensity:2.1,fill:.73,reflection:.036,position:[-4,8,-4]}),
+ 'turntable-mooring':staging('turntable-mooring',{key:0xffcb82,sky:0x536e91,ground:0x413b32,rim:0xa7b7cc,keyIntensity:2.06,fill:.65,reflection:.029,position:[-4,8,-5]}),
+ 'march-breakwater-bastion':staging('march-breakwater-bastion',{key:0xd6e5f5,sky:0x627b9a,ground:0x374458,rim:0xffc28a,keyIntensity:2.3,fill:.75,reflection:.026,position:[-5,9,-5]}),
  helix:staging('helix',{key:0xc9ddf5,sky:0x536f91,ground:0x1e3654,rim:0xffc079,keyIntensity:2.5,rimIntensity:.6,rimPosition:[5,3,-5],position:[-1,9,-5],reflection:.11}),
  rook:staging('rook',{key:0xd7e6f2,sky:0x6d88a7,ground:0x25354c,rim:0x6ca9ec,fill:.7,environment:.6,position:[2,9,-3],rimIntensity:.6}),
  vesper:staging('vesper',{key:0xffebc7,sky:0xa2c9e6,ground:0x94643e,rim:0xa5d4ed,keyIntensity:3.5,fill:1.1,rimIntensity:.25,exposure:1.04,environment:.8,reflection:0,position:[-3,10,-7],elevation:5.3}),
@@ -34,7 +99,6 @@ export const CONCOURSE_STAGING=Object.freeze({
  'crownlight-city':staging('crownlight-city',{key:0xcfdbef,sky:0x5c769a,ground:0x293949,rim:0xffbf79,keyIntensity:1.95,fill:.75,rimIntensity:.48,reflection:.03,position:[-4,9,-5]}),
  'serein-colony':staging('serein-colony',{key:0xd9d9f0,sky:0x667ca4,ground:0x585160,rim:0xffb77d,keyIntensity:1.95,fill:.77,rimIntensity:.55,reflection:.028,position:[-5,8,-5]}),
  'glass-wash-clinic':staging('glass-wash-clinic',{key:0xe9f2ee,sky:0x6688a0,ground:0x384849,rim:0xa7d7c5,keyIntensity:2.28,fill:.76,rimIntensity:.52,reflection:.034,position:[-5,8,-5]}),
- argent:staging('argent',{key:0xe4e7e9,sky:0x8daac1,ground:0x414b59,rim:0xffca83,keyIntensity:2.3,fill:.8,rimIntensity:.35,reflection:.08}),
  'anvil-anvil-assembly-yard':staging('anvil-anvil-assembly-yard',{key:0xe3e9f2,sky:0x6d87a8,ground:0x343e4c,rim:0xffbd80,keyIntensity:2.22,fill:.72,rimIntensity:.54,reflection:.034,position:[-4,9,-5]}),
  'gatehouse-twelve':staging('gatehouse-twelve',{key:0xbfd7eb,sky:0x6989aa,ground:0x29374a,rim:0x68acdf,fill:.7,rimIntensity:.55,reflection:.07,position:[-3,7,-5]}),
  'wardline-wardline-garrison':staging('wardline-wardline-garrison',{key:0xd9e7f2,sky:0x678098,ground:0x273c4d,rim:0x8edea3,keyIntensity:2.35,fill:.72,rimIntensity:.42,reflection:.035,position:[-3,8,-5]}),
@@ -42,11 +106,9 @@ export const CONCOURSE_STAGING=Object.freeze({
  cinder:staging('cinder',{key:0xffcf92,sky:0x6b88a4,ground:0x5c4935,rim:0x82b2d8,keyIntensity:2.35,fill:.6,reflection:.12,position:[-1,8,-5]}),
  'coppercut-coppercut-quarry':staging('coppercut-coppercut-quarry',{key:0xffbb79,sky:0x637b98,ground:0x523c2b,rim:0x7d9bb1,keyIntensity:2.15,fill:.62,reflection:.045,position:[-4,7,-4]}),
  'keelworks-twinlift-drydock':staging('keelworks-twinlift-drydock',{key:0xffca93,sky:0x7087a0,ground:0x2d3747,rim:0xffb779,keyIntensity:2,fill:.65,rimIntensity:.67,reflection:.025,position:[-5,6,-3]}),
- torchwell:staging('torchwell',{key:0xffd29b,sky:0x8b8078,ground:0x443029,rim:0xbf9274,keyIntensity:2.1,fill:.55,rimIntensity:.25,environment:.55,reflection:.035,position:[-2,7,-5]}),
  'torchline-torchline-gasworks':staging('torchline-torchline-gasworks',{key:0xffba82,sky:0x8f799c,ground:0x553829,rim:0xbda0af,keyIntensity:2.15,fill:.65,rimIntensity:.55,reflection:.035,position:[-5,7,-4]}),
  nacre:staging('nacre',{key:0xe2edf3,sky:0x9db6ce,ground:0x526276,rim:0xa4cbe2,keyIntensity:2.2,fill:1,rimIntensity:.25,environment:.8,reflection:.05}),
  'sidereal-sidereal-laboratory':staging('sidereal-sidereal-laboratory',{key:0xe3effb,sky:0x8a9bc7,ground:0x48566a,rim:0x9ebeed,keyIntensity:2.35,fill:1,rimIntensity:.4,environment:.8,reflection:.035,position:[-5,9,-4]}),
- boreal:staging('boreal',{key:0xa8c9ed,sky:0x426b9b,ground:0x213b62,rim:0x68acff,keyIntensity:2.4,fill:.7,rimIntensity:.7,environment:.85,reflection:.09,position:[-2,8,-5]}),
  shepherd:staging('shepherd',{key:0x9cbddd,sky:0x3d5479,ground:0x1b2b45,rim:0x6b91bf,keyIntensity:1.9,fill:.48,rimIntensity:.55,environment:.55,exposure:.98,reflection:.04}),
  'ash-register-vault':staging('ash-register-vault',{key:0xffdfb8,sky:0x526783,ground:0x333746,rim:0x9cb5d3,keyIntensity:2,fill:.67,rimIntensity:.58,reflection:.032,position:[-5,7,-4]}),
 });
@@ -186,7 +248,7 @@ export class ConcourseShip {
  setLocation(id){
   if(this.location===id)return;this.location=id;this.backdropKey=undefined;this.finish.uniforms.uHasBackdrop.value=0;this.outputHost?.classList.remove('has-concourse-composite');this.profile=concourseLighting(id);this.deck.setLocation(dockArtId(id));const l=this.profile;
   this.hemi.color.setHex(l.sky);this.hemi.groundColor.setHex(l.ground);this.hemi.intensity=l.fill*1.2;this.sun.color.setHex(l.key);this.sun.position.fromArray(l.position);this.sun.intensity=l.keyIntensity;this.rim.color.setHex(l.rim);this.rim.position.fromArray(l.rimPosition);this.rim.intensity=l.rimIntensity;this.ground.material.opacity=l.shadow;this.finish.uniforms.uExposure.value=l.exposure;
-  this.scene.environmentIntensity=l.environment*2.5;this.camera.position.set(7,l.elevation,-9);this.camera.lookAt(0,0,0);this.reflection.configure(l.reflection);this.setLayout(l);if(this.model&&!this.transit)this.resetPose();
+  this.scene.environmentIntensity=l.environment*2.5;this.reflection.configure(l.reflection);this.setLayout(l);if(this.model&&!this.transit)this.resetPose();
   // Small reflected sky/deck gradient gives metallic hulls their local colour.
   this.environmentCanvas??=document.createElement('canvas');const c=this.environmentCanvas;c.width=64;c.height=32;const ctx=c.getContext('2d'),g=ctx.createLinearGradient(0,0,0,32);
   g.addColorStop(0,new THREE.Color(l.sky).getStyle());g.addColorStop(.45,new THREE.Color(l.key).multiplyScalar(.65).getStyle());g.addColorStop(1,new THREE.Color(l.ground).getStyle());ctx.fillStyle=g;ctx.fillRect(0,0,64,32);
@@ -280,7 +342,8 @@ export class ConcourseShip {
    const dy=Math.max(.3,this.motionForward.dot(this.motionUp)*sign+.25);
    this.motionDirection.copy(this.motionRight).multiplyScalar(dx).addScaledVector(this.motionUp,dy).normalize();
    this.motionEuler.set(r.x+p.pitch,r.y+p.yaw,r.z+p.roll);this.motionQuaternion.setFromEuler(this.motionEuler);
-   this.motionMatrix.compose(this.motionOffset.set(0,.14+this.deckLift+(phase==='takeoff'?1.2:0),0),this.motionQuaternion,this.motionUnit);
+   const height=this.dockHeight(.14)+(phase==='takeoff'?1.2:0);
+   this.motionMatrix.compose(this.motionOffset.set(0,height+this.deckLift,0),this.motionQuaternion,this.motionUnit);
    this.motionBounds.copy(this.framingBounds).applyMatrix4(this.motionMatrix);
    let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
    for(let i=0;i<8;i++){const b=this.motionBounds;this.point.set(i&1?b.max.x:b.min.x,i&2?b.max.y:b.min.y,i&4?b.max.z:b.min.z).project(camera);x0=Math.min(x0,this.point.x);x1=Math.max(x1,this.point.x);y0=Math.min(y0,this.point.y);y1=Math.max(y1,this.point.y);}
@@ -296,6 +359,26 @@ export class ConcourseShip {
  setBackdropFraming(x,y,w,h){this.finish.uniforms.uBackdropUV.value.set(x,y,w,h);}
  setLayout(layout){
   const r=layout.rotationDeg;this.dockRotation??=new THREE.Euler();this.dockRotation.set(r.pitch*Math.PI/180,r.yaw*Math.PI/180,r.roll*Math.PI/180);
+  this.parkOnDeck=layout.deckAligned;
+  if(this.camera){
+   this.camera.position.set(7,layout.elevation??5,-9);this.camera.up.set(0,1,0);
+   if(layout.deckAligned){
+    // Apply the painted deck's tilt to the view. In scene coordinates the
+    // hull, shadow receiver and reflection still share a level floor.
+    this.deckView??=new THREE.Quaternion();
+    this.deckYaw??=new THREE.Quaternion();
+    this.deckHeading??=new THREE.Euler();
+    this.deckHeading.set(0,this.dockRotation.y,0);
+    this.deckView.setFromEuler(this.dockRotation).invert();
+    this.deckYaw.setFromEuler(this.deckHeading);
+    this.deckView.premultiply(this.deckYaw);
+    this.camera.position.applyQuaternion(this.deckView);
+    this.camera.up.applyQuaternion(this.deckView);
+    this.dockRotation.copy(this.deckHeading);
+   }
+   this.camera.lookAt(0,0,0);
+   this.camera.updateMatrixWorld();
+  }
   this.dockSin=Math.sin(this.dockRotation.y);this.dockCos=Math.cos(this.dockRotation.y);this.deckLift=0;
   if(this.modelBounds){
    this.layoutMatrix??=new THREE.Matrix4();this.layoutMatrix.makeRotationFromEuler(this.dockRotation);
@@ -305,10 +388,12 @@ export class ConcourseShip {
   }
  }
  resetPose(){this.applyPose(concoursePose('idle',0));}
+ dockHeight(height){return this.parkOnDeck?Math.max(.02,height-.12):height;}
  applyPose(p){
+  this.deckClearance=p.y;
   if(this.transit){this.pivot.position.set(p.x,p.y,p.z);this.pivot.rotation.set(p.pitch,p.yaw,p.roll);}
-  else{const r=this.dockRotation;this.pivot.position.set(p.x*this.dockCos+p.z*this.dockSin,p.y+this.deckLift*p.scale,p.z*this.dockCos-p.x*this.dockSin);this.pivot.rotation.set(p.pitch+r.x,p.yaw+r.y,p.roll+r.z);}
-  this.pivot.scale.setScalar(p.scale);this.deckClearance=p.y;
+  else{const r=this.dockRotation;this.deckClearance=this.dockHeight(p.y);this.pivot.position.set(p.x*this.dockCos+p.z*this.dockSin,this.deckClearance+this.deckLift*p.scale,p.z*this.dockCos-p.x*this.dockSin);this.pivot.rotation.set(p.pitch+r.x,p.yaw+r.y,p.roll+r.z);}
+  this.pivot.scale.setScalar(p.scale);
   for(const glow of this.glows){glow.material.opacity=p.thrust*.75;glow.scale.setScalar(.1+p.thrust*.18);}}
  render(){
   if(this.disposed||this.contextLost||!this.model||this.dockPreparing||this.transitPreparing)return;

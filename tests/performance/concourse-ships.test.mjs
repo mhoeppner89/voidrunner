@@ -45,7 +45,7 @@ test('every landing plate has calibrated light, scale and a floor-appropriate re
  for(const id of DOCK_LOCATION_IDS){const l=concourseLighting(id);assert.ok(l.position[1]>0&&l.scale>0&&l.environment>0&&l.keyIntensity>0);assert.ok(l.reflection>=0&&l.reflection<.25);}
  assert.equal(concourseLighting('vesper').reflection,0,'dry concrete does not become a mirror');
  assert.ok(concourseLighting('cairn').reflection>concourseLighting('azure').reflection,'polished metal reflects more than a dry apron');
- assert.notEqual(concourseLighting('cairn').key,concourseLighting('boreal').key);
+ assert.notEqual(concourseLighting('cairn').key,concourseLighting('boreal-boreal').key);
 });
 test('all final port angles and scales exactly match the approved editor export',async()=>{
  const approved=JSON.parse(await readFile(new URL('../fixtures/landing-layout-final.json',import.meta.url),'utf8'));
@@ -83,11 +83,31 @@ test('tilted dock hulls clear the deck, animate from their approved heading and 
  for(const id of DOCK_LOCATION_IDS)for(const dimensions of [[1,1.5,4],[3,2,6],[5,1,3]]){
   view.modelBounds=new THREE.Box3(new THREE.Vector3(-dimensions[0]/2,0,-dimensions[2]/2),new THREE.Vector3(dimensions[0]/2,dimensions[1],dimensions[2]/2));
   view.setLayout(concourseLighting(id));view.resetPose();view.pivot.updateMatrixWorld(true);
-  const resting=view.modelBounds.clone().applyMatrix4(view.pivot.matrixWorld);assert.ok(resting.min.y>=.139999,`${id} clears the deck`);
+  const resting=view.modelBounds.clone().applyMatrix4(view.pivot.matrixWorld);
+  const expectedClearance=concourseLighting(id).deckAligned?.02:.14;
+  assert.ok(Math.abs(resting.min.y-expectedClearance)<1e-6,`${id} clears the deck`);
   const start=view.pivot.matrix.clone();view.applyPose(concoursePose('landing',1));view.pivot.updateMatrix();assert.ok(view.pivot.matrix.elements.every((n,i)=>Math.abs(n-start.elements[i])<1e-12),'landing settles into the approved pose');
   view.applyPose(concoursePose('takeoff',1));assert.ok(-view.pivot.position.x*view.dockSin-view.pivot.position.z*view.dockCos>12,'departure follows the hull heading');
   view.transit={};const shot={x:2,y:3,z:4,pitch:.1,yaw:.2,roll:.3,scale:.9,thrust:.2};view.applyPose(shot);assert.deepEqual(view.pivot.position.toArray(),[2,3,4]);assert.deepEqual(view.pivot.rotation.toArray().slice(0,3),[.1,.2,.3]);view.transit=undefined;
  }
+});
+test('painted deck pose rotates the viewing frame so hull and shadow share one plane',()=>{
+ const nominal=new THREE.OrthographicCamera();
+ nominal.position.set(7,5,-9);nominal.lookAt(0,0,0);nominal.updateMatrixWorld();
+ const aligned=new THREE.OrthographicCamera();
+ const r={pitch:8,yaw:25,roll:-13};
+ const view=Object.assign(Object.create(ConcourseShip.prototype),{camera:aligned});
+ view.setLayout({rotationDeg:r,deckAligned:true});
+ const authored=new THREE.Euler(...[r.pitch,r.yaw,r.roll].map(THREE.MathUtils.degToRad));
+ const point=new THREE.Vector3(1,.25,-2);
+ const reference=point.clone().applyEuler(authored).project(nominal);
+ const fitted=point.clone().applyEuler(view.dockRotation).project(aligned);
+ assert.ok(reference.distanceTo(fitted)<1e-10);
+ assert.equal(view.dockRotation.x,0);
+ assert.equal(view.dockRotation.z,0);
+ view.setLayout({rotationDeg:r});
+ assert.ok(aligned.position.equals(nominal.position));
+ assert.deepEqual(aligned.up.toArray(),[0,1,0]);
 });
 test('floor reflections reuse a bounded target, refresh sparsely and restore renderer state',()=>{
  const reflection=new ConcourseReflection();reflection.configure(.1);
