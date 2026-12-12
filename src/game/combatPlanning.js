@@ -1,4 +1,5 @@
 import {sightBlocked} from './locations/thunderheadWeather.js';
+import {npcPathBlocked} from './npcNav.js';
 import * as THREE from '../../vendor/three.module.min.js';
 import {combatPatienceExpired,combatTargetEligible} from './combatTargeting.js';
 import {WEAPONS,weaponRange,weaponShotDamage} from './weapons.js';
@@ -100,11 +101,11 @@ function chooseEscape(session,ship,s,now,novice) {
   const turnTime=Math.max(Math.sqrt(2*angle/stats.angularAcceleration),angle/(stats.angularAcceleration/stats.angularDamping));
   s.delta.copy(s.candidate).multiplyScalar(speed).sub(s.travel).clampLength(0,stats.acceleration*horizon);
   s.end.copy(s.position).addScaledVector(s.travel,horizon).addScaledVector(s.delta,.5*horizon*clamp(horizon/Math.max(.2,turnTime),0,1));
-  const blocked=session.lineBlocked(s.position,s.end,ship.id);
+  const blocked=npcPathBlocked(session,s.position,s.end,ship.id);
   // Also check the exit corridor after the turn; immediate drift can still be safe.
   s.delta.copy(s.end).addScaledVector(s.candidate,speed*.8);
-  const exitBlocked=session.lineBlocked(s.end,s.delta,ship.id);
-  const screened=seekCover&&!blocked&&!exitBlocked&&session.lineBlocked(s.threatPosition,s.delta,ship.id);
+  const exitBlocked=npcPathBlocked(session,s.end,s.delta,ship.id);
+  const screened=seekCover&&!blocked&&!exitBlocked&&npcPathBlocked(session,s.threatPosition,s.delta,ship.id);
   s.delta.copy(s.end).sub(s.threatPosition).normalize();
   const offNose=1-s.threatNose.dot(s.delta);
   const score=offNose*4+(1-Math.abs(s.candidate.dot(s.direct)))*.25-turnTime*.08-(blocked?8:0)-(exitBlocked?4:0)+(i>=2?style.vertical:0)+(screened?1:0);

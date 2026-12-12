@@ -1,3 +1,4 @@
+import {npcPathBlocked} from './npcNav.js';
 import * as THREE from '../../vendor/three.module.min.js';
 import {interceptTime} from './combatTactics.js';
 import {npcForwardCone,npcGunneryProfile} from './npcGunnery.js';
@@ -143,7 +144,7 @@ export function planCrossfire(session,ship,plan,now,distance){
   }
   s.direction.copy(plan.relative).addScaledVector(s.approachEdge,700).normalize();
   s.end.copy(plan.position).addScaledVector(s.direction,Math.max(150,ship.speed*2));
-  s.active=!session.lineBlocked(plan.position,s.end,ship.id);s.mode='flank';
+  s.active=!npcPathBlocked(session,plan.position,s.end,ship.id);s.mode='flank';
  }
  return s;
 }

@@ -17,7 +17,7 @@ function createRaceNavigation(session,ship){
 }
 
 function checkRaceObstacle(state,obstacle){
-    if(!state.clear)return;
+    if(!state.clear||obstacle.smallDebris)return;
     const {position,travel,length,steps}=state,radius=obstacle.radius+state.reach;
     const along=(obstacle.x-position.x)*travel.x+(obstacle.y-position.y)*travel.y+(obstacle.z-position.z)*travel.z;
     // Preserve the original <=6 m sample lattice while skipping samples that

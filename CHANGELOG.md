@@ -1,3 +1,8 @@
+## 0.8.2sh — Flying through wreckage
+
+- Fighters no longer brake for debris from a fighter that just exploded. They fly through it at speed and knock the pieces aside.
+- Fighters swing around drifting pieces of a destroyed corvette or frigate instead of stopping in front of them.
+
 ## 0.8.2sg — Fighter turns around debris
 
 - Veterans and aces under fire can slip behind a wreck or rock to break the attacker's line of sight. Watch for them to come around the other side.

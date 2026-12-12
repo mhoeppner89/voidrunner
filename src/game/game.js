@@ -118,7 +118,7 @@ import {PICKET_LOCKER,picketLocker} from './locations/minefieldSalvage.js';
 import {enterMinefield, tickMinefield, burstMine, mineAvoidance, minePressure, sightMine, mineShotReady, minefieldArrival, patrolSweep} from './locations/minefield.js';
 import {FIELD as WARDLINE_FIELD} from './locations/minefieldLayout.js';
 import { asteroidCollisionMesh, asteroidCollisionRadius, generateAsteroidField, buildGraveyardPieces, generateRegionalAsteroidField, generateWreckNodes, graveyardZoneAt, graveyardZoneLabel, GRAVEYARD_MODEL_COLLIDER_MAX_RADIUS, GRAVEYARD_MODEL_WRECKS, REGIONAL_ASTEROID_FIELD_IDS, wreckNodeCollisionRadius } from './worldData.js';
-import { steerToward } from './npcNav.js';
+import { npcFieldObstacles, npcPathBlocked, steerToward } from './npcNav.js';
 import { steerRacePilot } from './raceNavigation.js';
 import { PILOT_LINES, pilotMod, rollPilot, TIER_LABELS } from './pilots.js';
 import { setLanguage, t } from './i18n.js';
@@ -8956,7 +8956,7 @@ export class GameSession extends FieldCollision {
             // gate catches a rock sitting near the anchor that the approach
             // orbits instead of closing (the orbit shrinks too slowly to read
             // as a stall, so the 20 s deadline would otherwise burn).
-            const blockedNear = this.save.world.time - search.startedAt >= 3 && this.lineBlocked(position, anchor)
+            const blockedNear = this.save.world.time - search.startedAt >= 3 && npcPathBlocked(this, position, anchor)
                 && (stalled || position.distanceTo(anchor) < 120);
             if (position.distanceTo(anchor) < 26 || this.save.world.time >= (search.approachDeadline ?? Infinity) || blockedNear) {
                 search.phase = 'sweep';
@@ -8976,7 +8976,7 @@ export class GameSession extends FieldCollision {
                 // aims a fast hull at a point inside a rock is a suicide run,
                 // and not dying outranks the fan-out. Re-roll against the
                 // seeded stream, so probes stay exact.
-                const obstacles = this.activeFieldObstacles();
+                const obstacles = npcFieldObstacles(this);
                 const shipRadius = npcCollisionRadius(ship);
                 let fan = undefined;
                 if (upperHuntPoint(this,ship,position,anchor,this.tmpP2)
@@ -10168,7 +10168,7 @@ export class GameSession extends FieldCollision {
             const ahead=(this.tmpAceAhead ??= new THREE.Vector3()).copy(position).addScaledVector(velocity,Math.max(1.8,currentSpeed/flightStats.acceleration+1.6));
             if(this.save.world.time >= (ship.aceClearanceAt ?? 0)) {
                 ship.aceClearanceAt=this.save.world.time+0.2;
-                ship.acePathClear=!this.lineBlocked(position,ahead,ship.id);
+                ship.acePathClear=!npcPathBlocked(this,position,ahead,ship.id);
             }
             const safe=navBrake<0.15 && !shipAvoidance && ship.acePathClear && (!fieldNav || fieldNav.safeForManeuver);
             const maneuverRange=tactics?.range ?? ship.fireRange ?? ATTACK_FIRE_RANGE;
@@ -10181,7 +10181,7 @@ export class GameSession extends FieldCollision {
                 if(this.save.world.time >= (ship.aceManeuverClearanceAt ?? 0)) {
                     ship.aceManeuverClearanceAt=this.save.world.time+.2;
                     ahead.copy(position).addScaledVector(candidate,Math.max(100,currentSpeed*1.25));
-                    ship.aceManeuverPathClear=!this.lineBlocked(position,ahead,ship.id);
+                    ship.aceManeuverPathClear=!npcPathBlocked(this,position,ahead,ship.id);
                 }
                 if(ship.aceManeuverPathClear){desired.copy(candidate);spiraling=false;}
                 else {aceManeuver(ship,this.save.world.time,distance,0,0,maneuverRange,false);aceMove=undefined;}
@@ -10786,7 +10786,7 @@ export class GameSession extends FieldCollision {
         // Search a fan of nearby points for the first pocket clear of field
         // obstacles, so a badly damaged ship can limp out of the clutter before
         // committing to its next route. Deterministic per ship/lifetime window.
-        const obstacles = this.activeFieldObstacles();
+        const obstacles = npcFieldObstacles(this);
         const origin = vec(ship.position, this.tmpP2);
         const shipRadius = npcCollisionRadius(ship);
         const clearance = shipRadius + 24;
@@ -14442,7 +14442,7 @@ export class GameSession extends FieldCollision {
         if(bestUrgency>0)return this.tmpShipAvoid;
         if(this.save.player.systemId==='sidereal')return avoidVeilArc(this,self,position,velocity,this.tmpShipAvoid);
     }
-    getAvoidanceVector(position, desired, range, speed = 0) {
+    getAvoidanceVector(position, desired, range, speed = 0, npc = false) {
         let ax = 0;
         let ay = 0;
         let az = 0;
@@ -14455,6 +14455,7 @@ export class GameSession extends FieldCollision {
         // Fast ships look further ahead so they have room to turn before a rock.
         const lookahead = speed * 1.05;
         const accumulate = (obstacle) => {
+            if (npc && obstacle.smallDebris) return;
             const ox = px - obstacle.x;
             const oy = py - obstacle.y;
             const oz = pz - obstacle.z;
@@ -14499,7 +14500,7 @@ export class GameSession extends FieldCollision {
         return this.tmpAvoidance.set(ax, ay, az);
     }
     findCoverPoint(position, threatPosition, requireCorridor = false, approach, maxDistance = Infinity) {
-        const obstacles = this.activeFieldObstacles();
+        const obstacles = npcFieldObstacles(this);
         let bestDistance = COVER_SEEK_RANGE;
         let best;
         const candidate = this.coverCandidate ??= new THREE.Vector3();
@@ -14518,7 +14519,7 @@ export class GameSession extends FieldCollision {
             for (const offset of (requireCorridor ? COVER_SHOULDERS : COVER_CENTER)) {
                 candidate.set(obstacle.x, obstacle.y, obstacle.z).addScaledVector(away, depth).addScaledVector(side, offset * radius);
                 const distance = position.distanceTo(candidate);
-                if (distance > maxDistance || distance >= bestDistance || !this.lineBlocked(threatPosition, candidate)
+                if (distance > maxDistance || distance >= bestDistance || !npcPathBlocked(this, threatPosition, candidate)
                     || requireCorridor && !corridorClear(this, position, candidate)
                     || approach && this.lineBlocked(candidate, approach)) continue;
                 best = (this.coverResult ??= new THREE.Vector3()).copy(candidate);

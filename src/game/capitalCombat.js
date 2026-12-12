@@ -1,3 +1,4 @@
+import {npcPathBlocked} from './npcNav.js';
 import {holdVeilFire} from './locations/veil.js';
 import {TRAFFIC_HULLS} from './corvetteMounts.js';
 import {segmentShipColliderHit,surfaceGroupAt} from './shipCollision.js';
@@ -376,10 +377,10 @@ export function updatePatrolCapitalAttack(session,ship,targetPosition,targetVelo
  if(ship.capitalRelocateUntil>session.save.world.time){
     n.desired.set(1,0,0).applyQuaternion(n.q).multiplyScalar(ship.speed);
  }
- const blocked=session.lineBlocked(n.position,targetPosition,ship.id);
+ const blocked=npcPathBlocked(session,n.position,targetPosition,ship.id);
  if(blocked)n.desired.addScaledVector(n.right.set(1,0,0).applyQuaternion(n.q),ship.speed);
  n.other.copy(n.desired).normalize();
- const avoid=session.getAvoidanceVector?.(n.position,n.other,150,ship.speed);
+ const avoid=session.getAvoidanceVector?.(n.position,n.other,150,ship.speed,true);
  if(avoid)n.desired.addScaledVector(avoid,ship.speed*3);
  const traffic=session.getShipAvoidance?.(n.position,n.velocity.fromArray(ship.velocity),ship);
  if(traffic)n.desired.addScaledVector(traffic,ship.speed);
@@ -444,14 +445,14 @@ export function updateCapitalBroadsideAttack(session,ship,targetPosition,targetV
  // firing band (a barge relocates at full speed after each salvo).
  if(traffic?.standoffCruise)n.desired.addScaledVector(n.heading,ship.speed*(session.save.world.time<(ship.capitalRelocateUntil??0)?1:traffic.standoffCruise));
  // Keep a dead band for range control without strafing to hold a firing lane.
- const blocked=session.lineBlocked(n.position,targetPosition,ship.id);
+ const blocked=npcPathBlocked(session,n.position,targetPosition,ship.id);
  if(blocked)n.desired.addScaledVector(n.heading,ship.speed*.8);
  n.desired.clampLength(0,ship.speed);
  if(session.getAvoidanceVector){
   n.other.copy(n.desired);if(n.other.lengthSq()<.001)n.other.copy(n.heading);else n.other.normalize();
   // Clear the long hull plus the distance its bow needs to turn one radian.
   const range=traffic?.preferredRange?(n.terrainRange??=Math.max(...session.npcHullExtents(ship))+traffic.speed/traffic.turn):FRIGATE_EXTENTS[2]+20;
-  const avoid=session.getAvoidanceVector(n.position,n.other,range,ship.speed);
+  const avoid=session.getAvoidanceVector(n.position,n.other,range,ship.speed,true);
   if(avoid.lengthSq()>.001)n.desired.addScaledVector(avoid,ship.speed*(traffic?.preferredRange?3:1)).clampLength(0,ship.speed);
  }
 

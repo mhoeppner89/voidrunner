@@ -13,6 +13,9 @@ let terrainScratch=new Float32Array(0);
 // User bug (0.8.2qc): fighter debris was cosmetic because only box volume
 // 1,000+ sections were solid. Every visible chunk (>= MIN_VOLUME) is solid now.
 const SPIN=Math.PI/30, DRIFT=4, LIMIT=24, BUMP_SPEED=150, MIN_VOLUME=50, PER_SHIP=7;
+// The largest fighter section (Balor) has a 10.90 half-diagonal.
+// Some corvette plates are smaller, so retain every capital-class piece.
+const SMALL_DEBRIS_RADIUS=11;
 export const WRECK_IMPACT=Object.freeze({shieldBypass:1});
 
 export function fractureBounds(variant,scale){
@@ -112,6 +115,7 @@ export function spawnCover(session,ship,variant,scale){
         const blast=shape.origin.clone().normalize().applyQuaternion(q).multiplyScalar(length*(.5+.4*random())*heft*(1-.4*settle));
         const spin=new T.Vector3(random()-.5,random()-.5,random()-.5).normalize().multiplyScalar((.5+random())*heft);
         const body={...shape,id:'wreck-cover-'+ship.id+'-'+shape.key,cover:true,shape:'wreck-mesh',surfaceOnly:true,
+            smallDebris:!ship.capitalClass && shape.radius<SMALL_DEBRIS_RADIUS,
             position,prevPosition:position.clone(),rotation,prevRotation:rotation.clone(),velocity:new T.Vector3(...ship.velocity),
             angularVelocity:new T.Vector3(),blast,spin,hold:.16+.5*settle,ramp:1.4*settle,age:0,
             radius:shape.radius,losRadius:shape.radius,collisionRadius:shape.radius,maxReach:shape.radius,
