@@ -164,7 +164,7 @@ export function spawnRival(s,position,mission,restoring=false) {
     const {world}=s.save,r=world.rival;
     if(!r)return;
     const snapshot=restoring && r.active;
-    const lead=s.spawnShip('bounty',position,mission?.id,r.callsign,{tier:r.tier,temperament:r.temperament},{faction:'pirates',rival:true,hullId:r.hull,livery:r.livery,voiceSeed:r.voiceSeed,voiceId:r.voiceId??rivalVoices[r.temperament]});
+    const lead=s.spawnShip('bounty',position,mission?.id,r.callsign,{tier:r.tier,temperament:r.temperament},{faction:'pirates',hullId:r.hull,livery:r.livery,voiceSeed:r.voiceSeed,voiceId:r.voiceId??rivalVoices[r.temperament]});
     const fitted=primary(lead);
     if(Number.isInteger(r.portraitIndex))lead.portraitIndex=r.portraitIndex;
     if(!restoring){
@@ -181,8 +181,10 @@ export function spawnRival(s,position,mission,restoring=false) {
         r.meetings++;r.lastReturn=world.time;
     }
     const rarity=r.gun.rarity==='named' && ownedLegendaries(s.save.player).has(r.gun.baseId)?'epic':r.gun.rarity;
+    // Keep saved progression intact when the hull limits the fitted prize.
     const localTier=snapshot?.gunTier ?? Math.min(r.gun.tier,careerRaidTier(s.careerRegionAt(position))+1);
-    fitted.item=createEquipmentRecord(r.gun.baseId,{...r.gun,id:fitted.item.id,rarity,tier:localTier});
+    const tier=Math.min(localTier,SHIPS[lead.hullId].tier);
+    fitted.item=createEquipmentRecord(r.gun.baseId,{...r.gun,id:fitted.item.id,rarity,tier});
     r.gun.rarity=fitted.item.rarity;
     lead.combatFit.guns[fitted.index]=fitted.item.id;
     lead.combatFit.weaponDefinitions[lead.combatFit.gunIndices.indexOf(fitted.index)]=weaponForOutfit(fitted.item.id);

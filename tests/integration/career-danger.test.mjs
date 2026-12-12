@@ -116,36 +116,28 @@ test('career equipment uses the ship’s spawn region even when the pilot is els
         }
     }
 });
-test('a higher region promotes just one seeded gun and leaves at least three quarters of reactor output',()=>{
+test('dangerous regions fill every standard career fit up to the hull tier without reactor overload',()=>{
     const s=career('redwake');
-    for (const hullId of ['scrapper','demon']) {
-        const hull=SHIPS[hullId],slots=new Set();
-        for (let i=0;i<16;i++) {
-            const ship=s.spawnShip('pirate',s.save.player.position,undefined,undefined,{tier:'veteran'},{hullId});
-            const raised=ship.equipmentRecords.filter(e=>e.item.tier>hull.tier);
-            assert.equal(raised.length,1);
-            assert.equal(raised[0].key,'guns');
-            assert.equal(raised[0].item.tier,hull.tier+1);
-            slots.add(raised[0].index);
-            assert.ok(ship.combatFit.stats.reactorOutput>=hull.reactorOutput*.75);
-        }
-        assert.ok(slots.size>1);
+    for (const [hullId,hull] of Object.entries(SHIPS)) {
+        const ship=s.spawnShip('pirate',s.save.player.position,undefined,undefined,{tier:'veteran'},{hullId});
+        assert.ok(ship.equipmentRecords.length,hullId);
+        for (const {item} of ship.equipmentRecords) assert.equal(item.tier,hull.tier,hullId);
+        assert.equal(ship.combatFit.stats.overTierLoad,0,hullId);
     }
 });
-test('region and promotion slot leave pilot rarity, affixes and rolls unchanged',()=>{
-    const s=career('pale-ring');
+test('region changes item tiers without changing pilot rarity, affixes or rolls',()=>{
     for (const tier of ['novice','veteran','ace']) {
         const sample=id=>{
-            s.save.world.lootShipCounter=0;
+            const s=career('pale-ring');
             return Array.from({length:12},()=>{
-                const ship=s.spawnShip('pirate',LOCATIONS[id].position,undefined,undefined,{tier},{hullId:'scrapper'});
+                const ship=s.spawnShip('pirate',LOCATIONS[id].position,undefined,undefined,{tier},{hullId:'demon'});
                 return ship.equipmentRecords.map(({item})=>item);
             });
         };
         const grades=sample=>sample.map(items=>items.map(({rarity,affixes,rolls})=>({rarity,affixes,rolls})));
         const home=sample('nacre'),middle=sample('shepherd'),deep=sample('pale-rings');
         assert.deepEqual(grades(middle),grades(home));
-        assert.deepEqual(deep,middle,'the same Balor gets the same tier II gun even in tier III space');
+        assert.deepEqual(deep,middle,'the same Morrigan keeps its tier II fit in tier III space');
     }
 });
 test('lawful independent and military ports protect approaches; pirate ports do not count as police',()=>{

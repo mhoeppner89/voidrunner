@@ -6,7 +6,7 @@ import {weaponForOutfit} from './weapons.js';
 import {OUTFIT_ITEMS,BASE_OUTFIT_ITEMS,LOADOUT_KEYS} from './outfitting.js';
 import {createEquipmentRecord,rollEquipmentRecord,receiveEquipment,itemSurvivalChance,ownedLegendaries,CARGO_SURVIVAL_CHANCE} from './equipmentInventory.js';
 import {equipmentBaseId,equipmentName,migratePulseRecord,forgetEquipmentDefinition,rarityRank,EQUIPMENT_RARITIES} from './equipmentCatalog.js';
-import {pick,seededRandom} from './random.js';
+import {seededRandom} from './random.js';
 import {careerEquipmentTier} from './careerDanger.js';
 import {getEffectiveShipStats} from './shipStats.js';
 import {cargoFree} from './economy.js';
@@ -20,42 +20,28 @@ const DRONE_SURVIVAL_CHANCE=.18;
 // (scripted handovers, tests) keeps everything.
 export const CAPTURE_SURVIVAL_MULTIPLIER=1.2;
 
-// A single item one tier above the hull costs 25% of base reactor output.
-// Keep the choice off the rarity stream so travelling never rerolls affixes.
-function promotedSlot(fit,hullTier,lootKey,rival){
- // A returning rival replaces the first gun with its saved prize after fitting.
- if(rival)return {key:'guns',index:fit.gunIndices[0]};
- const guns=[],other=[];
- for(const key of LOADOUT_KEYS)for(const [index,id] of (fit[key]??[]).entries()){
-  if(!id)continue;
-  if(OUTFIT_ITEMS[id]?.tier>hullTier)return; // An authored part already uses the allowance.
-  (key==='guns'?guns:other).push({key,index});
- }
- return pick(seededRandom(lootKey+':promotion'),guns.length?guns:other);
-}
-
-export function equipCareerItems(session,ship,{tutorialMiningPirate=false,rival=false}={}){
+export function equipCareerItems(session,ship,{tutorialMiningPirate=false}={}){
  if(session.arena||ship.capitalClass||ship.equipmentRecords)return;
  const fit=ship.combatFit;if(!fit)return;
  const serial=++session.save.world.lootShipCounter|| (session.save.world.lootShipCounter=1);
  ship.lootKey=`loot-${session.save.world.seed}-${serial}`;
  const rng=seededRandom(ship.lootKey),regionTier=careerEquipmentTier(session.careerRegionAt(ship.position));
- const hullTier=SHIPS[fit.hullId].tier,fitTier=Math.min(regionTier,hullTier);
- const promoted=regionTier>hullTier?promotedSlot(fit,hullTier,ship.lootKey,rival):undefined;
+ // Even one oversized item costs a quarter of the hull's reactor output.
+ const hullTier=SHIPS[fit.hullId].tier;
  const luck={veteran:.15,ace:.35}[ship.pilot?.tier]??0,owned=ownedLegendaries(session.save.player);
  ship.equipmentRecords=[];
  for(const key of LOADOUT_KEYS)for(let i=0;i<(fit[key]?.length??0);i++)if(fit[key][i]){
   const baseId=equipmentBaseId(fit[key][i]),id=`${ship.lootKey}-${key}-${i}`;
-  const tier=promoted?.key===key&&promoted.index===i?hullTier+1:fitTier;
+  const tier=Math.min(hullTier,Math.max(regionTier,OUTFIT_ITEMS[fit[key][i]]?.tier??1));
   // The first pirate carries the exact green tier I weapon that introduces loot.
   const guaranteed=tutorialMiningPirate&&key==='launchers'&&!ship.guaranteedLootId;
-  const item=guaranteed?createEquipmentRecord(baseId,{id,tier:1,rarity:'uncommon',affixes:['quickLock']}):rollEquipmentRecord(baseId,rng,Math.max(tier,OUTFIT_ITEMS[fit[key][i]]?.tier??1),id,{luck,owned});if(!item)continue;
+  const item=guaranteed?createEquipmentRecord(baseId,{id,tier:1,rarity:'uncommon',affixes:['quickLock']}):rollEquipmentRecord(baseId,rng,tier,id,{luck,owned});if(!item)continue;
   if(guaranteed)ship.guaranteedLootId=item.id;
   fit[key][i]=item.id;ship.equipmentRecords.push({item,key,index:i});
  }
  // A trader may carry an unfitted dispenser as freight. Salvage rolls normally.
  if(ship.role==='trader' && rng()<.05){
-  const item=rollEquipmentRecord('countermeasures',rng,regionTier,ship.lootKey+'-freight',{luck,owned});
+  const item=rollEquipmentRecord('countermeasures',rng,Math.min(regionTier,hullTier),ship.lootKey+'-freight',{luck,owned});
   ship.equipmentRecords.push({item,key:'freight',index:0});
  }
  fit.weaponDefinitions=fit.gunIndices.map(i=>weaponForOutfit(fit.guns[i]));

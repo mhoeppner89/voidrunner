@@ -13461,7 +13461,7 @@ export class GameSession extends FieldCollision {
             ship.equipmentRecords=parked.equipmentRecords;
             ship.lootKey=parked.lootKey;
             for(const {item} of ship.equipmentRecords??[])registerInventoryDefinitions({items:{[item.id]:item}});
-        } else if(!this.restoringFrigateEncounter)equipCareerItems(this,ship,{tutorialMiningPirate:fleetOptions.tutorialEncounter==='mining',rival:fleetOptions.rival});
+        } else if(!this.restoringFrigateEncounter)equipCareerItems(this,ship,{tutorialMiningPirate:fleetOptions.tutorialEncounter==='mining'});
         ship.maxShield=ship.shield=ship.combatFit.stats.shield;
         ship.maxHull=ship.hull=ship.combatFit.stats.hull;
         ship.combatFit.resources.shield=ship.maxShield;
