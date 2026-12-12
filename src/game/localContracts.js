@@ -12,10 +12,73 @@
 
 const stage = (entry) => Object.freeze({ ...entry });
 
-// The four chains follow the current line galaxy: Helios Verge -> Meridian ->
-// Pale Ring -> Redwake.  Cross-system stages use existing route endpoints and
-// every location below is already present in data.js/galaxy.js.
+// A personal recording opens a private job at the local desk. Paul also
+// posts the Cairn handoff publicly. Final notes are read on the receipt.
+const barJob = entry => stage({
+    kind: 'transport', faction: 'independents', quantity: 1, deposit: 150,
+    deadlineSeconds: 480, guildRep: entry.stageIndex === 1 ? 6 : 12, danger: 1,
+    ...entry,
+});
+
+export const CAIRN_LEAD = "Merrit Voss has a sealed ledger waiting at the {ui.raceDesk} in Cairn Yard.";
+
+const BAR_JOBS = [
+    barJob({
+        id: 'mara-bell-1', personal: true, chainId: 'mara-bell', stageIndex: 1,
+        chainLabel: "The Last Shift", stageLabel: "1 · Outbound",
+        issuer: 'Mara Vek', personId: 'mara-vek', guild: 'merchant',
+        origin: 'helix', destination: 'vesper', reward: 3200,
+        title: "Send the shift bell to Vesper", cargo: "brass shift bell",
+        briefing: "The old shift bell cracked. Take it down to Vesper. The foundry owes me a favour.",
+    }),
+    barJob({
+        id: 'mara-bell-2', chainId: 'mara-bell', stageIndex: 2,
+        chainLabel: "The Last Shift", stageLabel: "2 · Return",
+        issuer: 'Mara Vek', personId: 'mara-vek', guild: 'merchant',
+        origin: 'vesper', destination: 'helix', quantity: 12, reward: 9500,
+        title: "Bring the bells home", cargo: "twelve handbells",
+        briefing: "They melted it down! Twelve little bells, one for each of the old crew. Get them to Helix before the last shift clocks out.",
+        receipt: "All twelve rang at once. I could hear them through the deck plates.",
+    }),
+    barJob({
+        id: 'rin-film-1', personal: true, chainId: 'rin-film', stageIndex: 1,
+        chainLabel: "Photo Finish", stageLabel: "1 · Outbound",
+        issuer: 'Rin Vek', personId: 'rin-vek', guild: 'merchant',
+        origin: 'azure', destination: 'cairn', reward: 3200,
+        title: "Take the race film to Cairn", cargo: "cockpit film",
+        briefing: "I left a reel on Azure. Take it to the race desk at Cairn. I want a print of my first win.",
+    }),
+    barJob({
+        id: 'rin-film-2', chainId: 'rin-film', stageIndex: 2,
+        chainLabel: "Photo Finish", stageLabel: "2 · Return",
+        issuer: 'Rin Vek', personId: 'rin-vek', guild: 'merchant',
+        origin: 'cairn', destination: 'azure', quantity: 2, reward: 9500,
+        title: "Deliver the finish photo", cargo: "two framed prints",
+        briefing: "Two noses on the line. I had a feeling. Take both prints to the bar on Azure. Let me tell them about the tie.",
+        receipt: "Two identical times. Someone has hung the photos so Rin is half a nose ahead.",
+    }),
+    barJob({
+        id: 'paul-tag-1', chainId: 'paul-tag', stageIndex: 1,
+        chainLabel: "The Wrong Name", stageLabel: "1 · Outbound",
+        issuer: 'Paul', personId: 'paul', guild: 'salvage',
+        origin: 'rook', destination: 'cairn', reward: 3200,
+        title: "Carry the tags to Cairn", cargo: "salvage tags",
+        briefing: "I pulled a bag of name tags out of a wreck. Take them to Merrit Voss at Cairn Yard. They’re for the recovery ledger.",
+    }),
+    barJob({
+        id: 'paul-tag-2', chainId: 'paul-tag', stageIndex: 2,
+        chainLabel: "The Wrong Name", stageLabel: "2 · Return",
+        issuer: 'Paul', personId: 'paul', guild: 'salvage',
+        origin: 'cairn', destination: 'rook', reward: 9500,
+        title: "Bring back Paul’s tag", cargo: "Paul’s name tag",
+        briefing: "One of those tags is mine. They’re about to pay out on me! Get it back to Rookhaven before my sister gets the letter.",
+        receipt: "My sister picked up on the first ring. Then she made me call Mum.",
+    }),
+];
+export const BAR_MESSAGES = new Map(BAR_JOBS.map(job => [job.id, job]));
+
 export const LOCAL_CONTRACT_CATALOG = Object.freeze([
+    ...BAR_JOBS,
     // Helios Verge — the Salvage Union's Mourning Line claim ledger.
     stage({
         id: 'mourning-ledger-1',
@@ -283,7 +346,7 @@ export const LOCAL_CONTRACT_CATALOG = Object.freeze([
         guildRep: 16,
         danger: 2.1,
     }),
-].map((entry) => stage(entry)));
+]);
 
 const stagesByChain = Object.freeze(LOCAL_CONTRACT_CATALOG.reduce((map, entry) => {
     const chain = map[entry.chainId] ?? [];

@@ -828,6 +828,8 @@
   #dock-screen .mission-dossier-actions { padding: 6px 10px 8px; gap: 6px; }
   #dock-screen .mission-dossier-actions > .sx-btn-primary { min-width: 0; flex: 1; }
   #dock-screen .mission-dossier-actions > small { display: none; }
+  #dock-screen .mission-dossier-actions.has-discard > .sx-btn { flex: 1 1 0; min-width: 0; padding-inline: 3px; white-space: normal; }
+  #dock-screen .scene-pointer[data-ui-command="bar-message"] > small { display: block; font-size: 12px; color: var(--sx-up); }
   #dock-screen .mission-dossier-empty b { font-size: 16px; }
 }
 @media (max-height: 520px) and (orientation: landscape) and (max-width: 700px) {
@@ -1179,6 +1181,7 @@
   :is(#map-panel, #pause-panel) .modal-card { border-width: 3px; }
 #dock-screen :is(.syndicate-card-actions, .mission-settlement-panel) button:first-of-type:not(:disabled) { color: var(--sx-gold-ink); background: linear-gradient(180deg, #ffe39a, var(--sx-gold) 45%, var(--sx-gold-2)); border: 0; box-shadow: 0 0 22px rgba(255, 190, 70, 0.3); }
 #dock-screen .mission-settlement-panel article { background: rgba(255, 255, 255, 0.03); border: 1px solid var(--sx-line); border-left: 3px solid var(--sx-up); border-radius: 0; }
+#dock-screen .mission-settlement-panel .contract-note { grid-column: 1 / -1; margin: 0; color: var(--sx-gold); font: 500 14px/1.35 var(--ui-text-font); }
 #dock-screen .mission-settlement-panel article.is-failed { border-left-color: var(--sx-down); }
 
 /* ============================================ ship sheet · map · options */
@@ -1226,6 +1229,10 @@
 #ship-panel .ship-gun-row b, #ship-panel .weapon-row span { font: 600 15px/1.2 var(--ui-text-font); color: var(--sx-text); }
 #ship-panel .ship-gun-number { font: 400 16px/1 var(--pixel-font); color: var(--sx-gold); }
 #ship-panel .mission-card { background: rgba(255, 255, 255, 0.03); border: 1px solid var(--sx-line); border-left: 3px solid var(--sx-cyan); border-radius: 0; }
+#ship-panel .mission-card header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+#ship-panel .ship-mission-card.mining dl { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-bottom: 10px; }
+#ship-panel .ship-mission-card.mining dd { margin: 0; }
+#ship-panel .ship-mission-card.mining > button { display: inline-flex; margin: 0 6px 6px 0; }
 #ship-panel .mission-card header b { font: 400 16px/1 var(--pixel-font); color: var(--sx-gold); }
 #ship-panel .standoff-ultimatum { border-radius: 0; border-left: 3px solid var(--sx-down); }
 

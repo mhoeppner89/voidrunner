@@ -89,7 +89,7 @@ import { SYSTEMS, routeAvailable, getRoute, hasSystem, jumpPiracyRisk, planRoute
 import {STATION_TRAFFIC_RANGE,STATION_TRAFFIC_TARGET,POLICE_RADIUS,encounterDistances,raidSpawnDistance,traderRaidChance,ambientEncounterCutoffs,DARK_ENCOUNTER_MULT,careerRegion,encounterDelay,careerGroupSize,careerPilotTier,careerCombatHull,portPoliceStrength} from './careerDanger.js';
 import { tradeCommodity, cargoCapacity, cargoFree, cargoMass, recordMarketVisit, refreshAllPrices, SYNDICATE_DEN_FAVOR, tickEconomy } from './economy.js';
 import { InputManager } from './input.js';
-import { acceptMission, checkWarrantCargo, awardCareerProgress, completeBountyMission, completeChartContracts, completeSiteWork, completeMissionsAtDock, discardMission as discardActiveMission, failExpiredMissions, failMission, joinGuild, missionTargetId, missionTitle, refreshMissionOffers, VALUABLE_CARGO_LABELS, } from './missions.js';
+import { acceptMission, changeClaimTerms, checkWarrantCargo, awardCareerProgress, completeBountyMission, completeChartContracts, completeSiteWork, completeMissionsAtDock, discardMission as discardActiveMission, failExpiredMissions, failMission, joinGuild, missionTargetId, missionTitle, refreshMissionOffers, VALUABLE_CARGO_LABELS, } from './missions.js';
 import { RACE_QUEST_ID, createRaceRacers, crossedRaceGate, generateRaceCourse, normalizeRaceRecord, raceCourseUnlocked, racePayout, raceRankLabel, raceRacerTarget, recordRaceResult, stageRaceRacers, updateRaceRacer, advanceRaceRacerGates } from './racing.js';
 import { hashString, hashUnsignedDecimal, mulberrySample, clamp, damp, formatCredits, formatNumber, pick, proceduralCallsign, proceduralVesselName, randomBetween, randomInt, seededRandom } from './random.js';
 import { EntityStore } from './entityStore.js';
@@ -6316,12 +6316,12 @@ export class GameSession extends FieldCollision {
             if (mission.kind !== 'mining' || mission.claimNodeId !== nodeId)
                 continue;
             const before = mission.mined ?? 0;
-            mission.mined = Math.min(mission.quantity, before + amount);
+            mission.mined = Math.min(Math.max(mission.quantity, mission.alternative?.quantity ?? 0), before + amount);
             if (before < mission.quantity && mission.mined >= mission.quantity)
                 fulfilled = mission;
         }
         if (fulfilled)
-            this.ui.pushEvent(t('Claim met: {claim} is dry. Return the ore to {station}.', { claim: fulfilled.claimName ?? fulfilled.claimNodeId, station: LOCATIONS[fulfilled.destination].name }), 'success', 6200, t('CLAIM COMPLETE'));
+            this.ui.pushEvent(t(fulfilled.sample ? 'Assay lot cut. Return the ore to {station}.' : 'Claim met: {claim} is dry. Return the ore to {station}.', { claim: fulfilled.claimName ?? fulfilled.claimNodeId, station: LOCATIONS[fulfilled.destination].name }), 'success', 6200, t('CLAIM COMPLETE'));
         if (this.activeMiningClaim(nodeId))
             this.triggerClaimDispute(nodeId);
     }
@@ -12523,7 +12523,21 @@ export class GameSession extends FieldCollision {
             }
             if(this.ships.some(s=>s.memoryHunter && s.hull>0 || s.rival && s.hostile && s.hull>0))continue;
             let spawnPosition;
-            if(zone.id===CRUCIBLE){
+            if (mission.fieldEntrance) {
+                if (this.activeInstanceId !== zone.id || this.activeRace || this.activeMug?.()
+                    || this.save.world.distress?.active || this.autopilot || this.save.world.time < (this.fieldWarrantRetry ?? 0)
+                    || this.ships.some(s => s.hostile && s.hull > 0 && !s.surrendered && !s.captured
+                        && tupleDistanceSq(s.position, this.save.player.position) < ENCOUNTER_LOCK_RADIUS ** 2)) continue;
+                // Aim into the field from the actual arrival bearing. Do not
+                // push a checked spawn back out to the body's clearance shell.
+                const inward = vec(zone.position).sub(player);
+                if (inward.lengthSq() < 1) inward.set(0, 0, -1);
+                spawnPosition = this.visibleSpawnPosition(inward.setLength(800).add(player), {required: true, clearance: 45});
+                if (!spawnPosition) {
+                    this.fieldWarrantRetry = this.save.world.time + .5;
+                    continue;
+                }
+            } else if(zone.id===CRUCIBLE){
                 if(this.activeInstanceId!==CRUCIBLE || this.crucible.nextWarrantCheck>this.save.world.time)continue;
                 spawnPosition=mineWarrantPosition(this,player,this.tmpMineWarrant ??= new THREE.Vector3());
                 if(!spawnPosition){
@@ -14891,6 +14905,14 @@ export class GameSession extends FieldCollision {
         this.persistSave();
         return result;
     }
+    switchMiningOrder(missionId) {
+        const claim = this.save.activeMissions.find(m => m.id === missionId);
+        if (!changeClaimTerms(claim)) return false;
+        const port = this.save.player.dockedAt;
+        if (port) completeMissionsAtDock(this.save, port, missionId);
+        this.persistSave();
+        return true;
+    }
     discardMission(missionId) {
         if(missionId===TUTORIAL_MINING_CONTRACT_ID && isTutorialGuided(this.save)){const message=t('Finish this training contract with Rin first.');this.ui.showToast(message,'info');return {ok:false,message};}
         if (!this.save.player.dockedAt) {
@@ -16103,7 +16125,7 @@ export class GameSession extends FieldCollision {
                 const claim = this.activeMiningClaim(node.id);
                 const scanStatus = node.scanned
                     ? claim
-                        ? t('CLAIM · {current}/{total} MINED', { current: claim.mined ?? 0, total: claim.quantity })
+                        ? t('CLAIM · {current}/{total} MINED', { current: Math.min(claim.mined ?? 0, claim.quantity), total: claim.quantity })
                         : t('ORE · {amount} LEFT', { amount: Math.ceil(node.remaining) })
                     : distance > stats.scanRange
                         ? t('OUT OF RANGE · {current}/{max} km', { current: Math.round(distance), max: stats.scanRange })
@@ -16512,7 +16534,7 @@ export class GameSession extends FieldCollision {
             if (!position)
                 continue;
             const liveScanned = this.activeInstanceId === 'shardbelt' ? Boolean(this.asteroids.find((node) => node.id === mission.claimNodeId)?.scanned) : false;
-            const contact = buildContact('asteroid', mission.claimNodeId, `Claim: ${mission.claimName ?? mission.claimNodeId}`, `MINING CLAIM · ${mission.mined ?? 0}/${mission.quantity} MINED`, position, MAP_CLAIM_CONTACT_RANGE, false, liveScanned, true);
+            const contact = buildContact('asteroid', mission.claimNodeId, `Claim: ${mission.claimName ?? mission.claimNodeId}`, `MINING CLAIM · ${Math.min(mission.mined ?? 0, mission.quantity)}/${mission.quantity} MINED`, position, MAP_CLAIM_CONTACT_RANGE, false, liveScanned, true);
             if (contact) {
                 contact.claim = true;
                 contacts.push(contact);
