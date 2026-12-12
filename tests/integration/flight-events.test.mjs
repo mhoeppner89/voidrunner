@@ -227,6 +227,35 @@ test('scan and salvage recover the original bid and date, with a seeded ambush o
     }
 });
 
+test('a Redwake sighting pins the ace interceptor before pursuit and preserves legacy marks', () => {
+    let s = flight();
+    s.save.player.systemId = 'redwake';
+    s.save.player.position = [-30000,200,-30000];
+    s.debugStartDistress('sighting',1,{seed:3});
+    const event = s.save.world.distress.active;
+    const terms = routeTerms(event,s.save);
+    assert.equal(terms.hullId,'lancer');
+    assert.equal(terms.pilot.tier,'ace');
+    const legacy = structuredClone(event);
+    delete legacy.progress.hullId;
+    const old = routeTerms(legacy,s.save);
+    assert.equal(old.hullId,'demon');
+    assert.equal(old.targetName,terms.targetName);
+    assert.ok(old.reward<terms.reward);
+    s.save.player.guildRank.bounty = 3;
+    s = reload(s);
+    assert.deepEqual(routeTerms(s.save.world.distress.active,s.save),terms);
+    assert.ok(s.chooseDistress('chase').ok);
+    s = reload(s);
+    const mark = s.ships.find(ship=>ship.distressActor==='mark');
+    assert.deepEqual(mark.pilot,terms.pilot);
+    assert.equal(mark.name,terms.targetName);
+    assert.equal(mark.bountyValue,terms.reward);
+    assert.equal(mark.hullId,terms.hullId);
+    assert.equal(mark.combatFit.fitId,'lancer-pirate');
+    assert.equal(s.ships.filter(ship=>ship.hullId==='lancer').length,1);
+});
+
 test('a sighting pins the pilot, reward and advertised wing through reload, kill and capture', () => {
     for (const setup of [0,1]) {
         let s = flight();

@@ -102,7 +102,7 @@ export function makeCareerWreck(session,ship,{captured=false,intact=false}={}){
   if(tutorialOnly&&item.id!==ship.guaranteedLootId){forgetEquipmentDefinition(item.id);continue;}
   if(['turrets','capital'].includes(key)&&ship.capitalMountHull?.[index]<=0){forgetEquipmentDefinition(item.id);continue;}
   const rack=ship.combatFit?.racks?.find(r=>r.itemId===item.id);if(rack)item.rounds=rack.missiles;
-  if(item.id===ship.prizeGunId || survives(itemSurvivalChance(item.rarity))||item.id===ship.guaranteedLootId)contents.push({id:item.id,kind:'equipment',item:{...item,factory:false,location:{kind:'wreck'}}});
+  if(item.id===ship.prizeGunId || survives(itemSurvivalChance(item.rarity))||item.id===ship.guaranteedLootId)contents.push({id:item.id,kind:'equipment',item:{...item,recovered:true,factory:false,location:{kind:'wreck'}}});
   else forgetEquipmentDefinition(item.id);
  }
  for(const [commodity,raw] of Object.entries(tutorialOnly?{}:ship.cargo??{})){

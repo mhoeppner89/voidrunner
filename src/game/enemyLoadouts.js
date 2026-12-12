@@ -21,6 +21,10 @@ export const HULL_NPC_FITS = Object.freeze({
  vanguard:{guns:['pulse-cannon-t2','mortar','pulse-cannon-t2'],launchers:['torpedo-launcher','torpedo-launcher','swarm-launcher'],turret:'pdc',defense:'shield-mk2'},
  blade:{guns:['pulse-cannon-t2','pulse-cannon-t2','gauss-cannon','gauss-cannon'],launcher:'seeker-launcher',turret:'pdc',power:'sustained-reactor'},
 });
+// A career ace can win a pursuit with just the close-range gun and one rack.
+// Keep the full Artemis fit for regular fleets, authored ships and Arena.
+export const PIRATE_ACE_FIT = Object.freeze({fitId:'lancer-pirate', guns:['ion-blaster'], launchers:['seeker-launcher']});
+
 // Observer presets are deliberately expressed as real outfitting item ids.
 // createEnemyLoadout checks each choice against the hull's current physical
 // mounts. Weapon size is unrestricted; demanding fits share the same energy
@@ -86,7 +90,7 @@ export function createEnemyLoadout(ship, index, arenaFit) {
         racks.push({index,launcher:id,itemId,missiles});
         remaining-=missiles;
     }
-    return {hullId,guns,weapons,gunIndices,weaponDefinitions:gunIndices.map(i=>weaponForOutfit(guns[i])),turrets,launchers,power:equipmentLoadout.power,drive:equipmentLoadout.drive,defense:equipmentLoadout.defense,utility:equipmentLoadout.utility,fitId:explicit ? 'scenario' : OBSERVER_FITS[arenaFit]?arenaFit:`${hullId}-standard`,profile,stats,attackOrder:[...weapons.keys()].filter(i=>weapons[i]).reverse(),resources:{...stats,shield:stats.shield},fireAt:weapons.map(()=>0),
+    return {hullId,guns,weapons,gunIndices,weaponDefinitions:gunIndices.map(i=>weaponForOutfit(guns[i])),turrets,launchers,power:equipmentLoadout.power,drive:equipmentLoadout.drive,defense:equipmentLoadout.defense,utility:equipmentLoadout.utility,fitId:explicit ? arenaFit.fitId ?? 'scenario' : OBSERVER_FITS[arenaFit]?arenaFit:`${hullId}-standard`,profile,stats,attackOrder:[...weapons.keys()].filter(i=>weapons[i]).reverse(),resources:{...stats,shield:stats.shield},fireAt:weapons.map(()=>0),
         launcher,
         racks:racks.length?racks:undefined,
         missiles:racks.reduce((sum,rack)=>sum+rack.missiles,0),

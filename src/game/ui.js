@@ -38,8 +38,8 @@ import { PaintedCockpit, hasPaintedCockpit, paintedCockpitAssets } from './cockp
 import { BAR_MESSAGES, CAIRN_LEAD } from './localContracts.js';
 import { ADVENTURE_DIALOGUES, dialogueText } from './adventureDialogues.js';
 import { HULL_TRADE_IN_RATE, quoteShipTrade } from './shipTrade.js';
-import { LOADOUT_KEYS, HARDPOINT_SPECS, OUTFIT_ITEMS, OUTFIT_ITEM_IDS, RESALE_RATE, itemAvailable, itemFitsMount, loadoutFor, quoteOutfitting } from './outfitting.js';
-import { playerStrengthValue } from './playerStrength.js';
+import { LOADOUT_KEYS, HARDPOINT_SPECS, OUTFIT_ITEMS, OUTFIT_ITEM_IDS, fittingBudget, resaleValue, itemAvailable, itemFitsMount, loadoutFor, quoteOutfitting } from './outfitting.js';
+import { playerStrengthValue, storyReadiness } from './playerStrength.js';
 import { dangerLabel } from './careerDanger.js';
 import { barMessagesAt, hearBarMessage, contractRegionDanger, guildJoinCost, guildWork, warrantFormation, missionAvailableThroughGate, missionBriefing, missionTargetId, missionTitle } from './missions.js';
 import { getTutorialQuest, tutorialCampaignSummary, tutorialCardContent, tutorialDialogue, tutorialPeople, tutorialConversation, tutorialContentUnlocked, tutorialGateOpen, tutorialTradePrice, tutorialLaunchBlock, TUTORIAL_MINING_CONTRACT_ID, TUTORIAL_MARA_CALL_MIN_COMBAT_VALUE } from './tutorialCampaign.js';
@@ -1232,7 +1232,7 @@ const radarWarpFraction = (fraction, combat, scan, scanDisplay = 0.7, combatDisp
     return scanDisplay + (fraction - scan) * ((1 - scanDisplay) / (1 - scan));
 };
 
-const GAME_VERSION = '0.8.2sj';
+const GAME_VERSION = '0.8.2sk';
 const shipRoleLabel = role => ({allrounder:'All-rounder',industrial:'Industrial freighter',interceptor:'Interceptor',fighter:'Fighter',bomber:'Bomber',transport:'Transport'}[role] ?? role);
 // Local art review flags. `dev-dock` opens any concourse directly and
 // `dev-ship` selects the initial hull, so visual checks do not require a
@@ -3456,9 +3456,9 @@ export class GameUI {
         const liveHint = !this.save.player.dockedAt && this.tutorialHint?.key?.startsWith(card.stepId + ':') && this.tutorialHint.text;
         const objective = liveHint || t(card.objective);
         const instruction = liveHint ? '' : t(card.instruction);
-        const investment = card.stepId === 'earn-standing' ? playerStrengthValue(this.save.player) : undefined;
+        const investment = card.stepId === 'earn-standing' ? storyReadiness(this.save.player) : undefined;
         const goal = TUTORIAL_MARA_CALL_MIN_COMBAT_VALUE;
-        const investmentProgress = investment === undefined ? '' : `<p class="story-investment-progress">${t('Ship readiness: {current} / {goal} ({percent}%).', {current:formatCredits(investment),goal:formatCredits(goal),percent:Math.min(100,Math.floor(investment/goal*100))})}</p><p>${t('Ship and owned equipment count at full value, cash at half value. Cargo does not count.')}</p><p>${t('{remaining} remaining until Mara calls.', {remaining:formatCredits(Math.max(0,goal-investment))})}</p>`;
+        const investmentProgress = investment === undefined ? '' : `<p class="story-investment-progress">${t('Ship readiness: {current} / {goal} ({percent}%).', {current:formatCredits(investment),goal:formatCredits(goal),percent:Math.min(100,Math.floor(investment/goal*100))})}</p><p>${t('Mara rates your ship and equipment for readiness. Half your cash also counts. Cargo does not count.')}</p><p>${t('{remaining} remaining until Mara calls.', {remaining:formatCredits(Math.max(0,goal-investment))})}</p>`;
         return `<aside class="tutorial-dock-notice" aria-label="${t('Family prologue objective')}">
           ${this.portraitImage('rin-vek', 'Rin Vek')}
           <div class="tutorial-notice-copy">
@@ -5377,7 +5377,7 @@ export class GameUI {
             body=Object.entries(stored).filter(([id,n])=>n>0 && OUTFIT_ITEMS[id]).map(([id,n])=>`<button class="fit-slot" data-outfit-item="${id}"><b>${escapeHtml(equipmentName(OUTFIT_ITEMS[id]))} ×${n}</b><small>${t('SELECT')}</small></button>`).join('') || `<p>${t('Your locker is empty.')}</p>`;
             const item=OUTFIT_ITEMS[this.outfittingItemId];
             action=`<button data-outfit-view="guns">${t('BACK')}</button>`;
-            if(item && stored[item.id]>0)action+=`<button data-outfit-action="sell">${t('SELL ONE')} · ${escapeHtml(equipmentName(item))} · +${formatCredits(Math.round(item.price*RESALE_RATE))}</button>`;
+            if(item && stored[item.id]>0)action+=`<button data-outfit-action="sell">${t('SELL ONE')} · ${escapeHtml(equipmentName(item))} · +${formatCredits(resaleValue(item.id, this.save.player.inventory?.items[item.id]))}</button>`;
         }
         const notice=this.outfittingNotice;
         // The fitting screen trades the dock header for working height, so it
@@ -5453,6 +5453,7 @@ export class GameUI {
             ['AFTERBURNER', displaySpeed(ship.afterburnSpeed), displaySpeed(ship.afterburnSpeed) - displaySpeed(current.afterburnSpeed), 0, best((entry) => displaySpeed(entry.afterburnSpeed))],
         ];
         const specLabel=label=>t({'CRUISE SPEED':'Speed','ACCELERATION':'Accel.','TURN RATE':'Turning','SHIELD':'Shield','HULL INTEGRITY':'Hull','CARGO':'Cargo'}[label]??label);
+        const fittings = fittingBudget(saleId);
         const missingCredits = Math.max(0, amountDue - Number(this.save.player.credits ?? 0));
         const excessCargo = Math.max(0, carriedMass - capacity);
         const blockedMessage = quote.code === 'stored-elsewhere' ? t('Stored at {place}', { place: LOCATIONS[stored.locationId]?.name ?? t('Unknown destination') }) : quote.code === 'reputation-required' ? t('Alliance standing {value} required', { value: quote.requiredReputation }) : quote.code === 'insufficient-credits'
@@ -5478,7 +5479,7 @@ export class GameUI {
               <div class="ship-hardpoints" aria-label="${t('INSTALLED EQUIPMENT')}">${mounts.map(([label, short, icon, n]) => `<div title="${t(label)}" aria-label="${t(label)}">${uiIcon(icon, 18)}<span>${t(short)}</span><b>${n}</b></div>`).join('')}</div>
               <div class="ship-spec-grid ship-spec-more">${stats.slice(6).map(spec).join('')}</div>
               <p class="ship-description sx-copy">${escapeHtml(t(ship.description))}</p>
-              ${ship.price ? `<p class="ship-career-note">${t('Allow {low}–{high} for fittings.', { low: formatCredits(Math.round(ship.price*.2)), high: formatCredits(Math.round(ship.price*.35)) })}</p>` : ''}
+              ${ship.price ? `<p class="ship-career-note">${t('Allow {low}–{high} for fittings.', { low: formatCredits(fittings.low), high: formatCredits(fittings.high) })}</p>` : ''}
               <p class="ship-handling-note">${t('Handling falls up to 24% as the cargo hold fills.')}</p>
             </div>
             ${active ? '' : `<div class="ship-trade-panel">

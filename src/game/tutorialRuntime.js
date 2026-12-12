@@ -9,7 +9,7 @@ import {equipmentBaseId} from './equipmentCatalog.js';
 import {createDroneUnit,DRONE_BAY_CAPACITY} from './droneData.js';
 import {refreshMissionOffers} from './missions.js';
 import {cargoFree} from './economy.js';
-import {playerStrengthValue} from './playerStrength.js';
+import {storyReadiness} from './playerStrength.js';
 import {t} from './i18n.js';
 const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
 const point=a=>new THREE.Vector3().fromArray(a);
@@ -376,7 +376,7 @@ export const TutorialRuntimeMethods={
         // Do not value a borrowed racing hull or interrupt a live race briefing.
         if(this.activeRace)return;
         const q=getTutorialQuest(this.save);if(!q||q.stepId!=='earn-standing'||!isTutorialActive(this.save)||this.deathTimer>0||this.save.player.hull<=0||this.galaxyJump||this.ui.isModalOpen||this.save.world.missionSettlements?.length||this.storyLineActive()||this.campaignOpponentsInFight().length)return;
-        if(playerStrengthValue(this.save.player)>=TUTORIAL_MARA_CALL_MIN_COMBAT_VALUE)this.handleTutorialEvent('mara-call');
+        if(storyReadiness(this.save.player)>=TUTORIAL_MARA_CALL_MIN_COMBAT_VALUE)this.handleTutorialEvent('mara-call');
     },
     tutorialVesperApproach(){
         const p=this.save.player,location=LOCATIONS.vesper;

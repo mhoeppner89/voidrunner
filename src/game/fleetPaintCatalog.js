@@ -4,6 +4,9 @@ export const fleetHullId = id => ({kestrel:'wayfarer',warden:'vanguard','atlas-f
 export function resolveFleetPaint(hull, entity={}) {
  const entry=FLEET_PAINTS[fleetHullId(hull)];if(!entry)return 'original';
  if(normalizePaintDesign(entity.livery,hull))return 'custom';
+ // Captured Artemis interceptors use the Red Talon shader without adding
+ // the livery to the civilian paint menu or the regular faction fleets.
+ if(hull==='lancer'&&entity.faction==='pirates'&&entity.livery==='pirates')return 'pirates';
  if(entry.paints.length===1)return 'original';
  if(entity.livery && entry.paints.some(p=>p.id===entity.livery))return entity.livery;
  if(entity.faction==='independents') {

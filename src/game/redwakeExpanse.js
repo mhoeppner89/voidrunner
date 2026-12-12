@@ -38,8 +38,8 @@ const markets = {
     'ringflame-works':{machinery:1.29, electronics:1.24, food:1.12},
     'coldtrap-gasworks':{machinery:1.25, electronics:1.16, water:.85},
     'saltvault-stockade':{machinery:1.37, electronics:1.24, food:1.18, scrap:.89},
-    'ironlock-stockade':{water:1.35, food:1.36, medicine:1.41},
-    'truce-mooring':{water:1.29, food:1.27, medicine:1.29},
+    'ironlock-stockade':{water:1.35, food:1.36, medicine:1.40, electronics:.80},
+    'truce-mooring':{water:1, food:1, medicine:.80, electronics:1.35},
     'sable-stockade':{arms:1.44, machinery:1.26, food:1.24},
     torchwell:{machinery:1.43, electronics:1.27, food:1.23, scrap:.80},
 };

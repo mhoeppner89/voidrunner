@@ -7,7 +7,8 @@ import {SYSTEMS,getRoute,jumpPiracyRisk} from '../../src/game/galaxy.js';
 import {careerRegion,careerEquipmentTier,careerGroupSize,careerCombatHull,careerPilotTier,portPoliceStrength} from '../../src/game/careerDanger.js';
 import {contractRegionDanger,generateMissionOffers} from '../../src/game/missions.js';
 import {seededRandom} from '../../src/game/random.js';
-import {createNewSave} from '../../src/game/save.js';
+import {createNewSave,hydrateSave} from '../../src/game/save.js';
+import {makeCareerWreck} from '../../src/game/careerLoot.js';
 import {isTutorialActive} from '../../src/game/tutorialCampaign.js';
 import {updateShipAI} from '../../src/game/shipAI.js';
 
@@ -71,7 +72,9 @@ function sample(systemId,{locationId,dark=false,calm=false,beam=false,mission=fa
         counts.novices+=pirates.filter(ship=>ship.pilot.tier==='novice').length;
         // The original fighter group rolls independently of the optional attached corvette.
         counts.maxGroup=Math.max(counts.maxGroup,pirates.filter(s=>!s.capitalClass).length);counts.seconds+=s.nextEncounterAt-s.save.world.time;
-        for(const ship of s.ships)assert.equal(ship.combatFit.fitId,`${ship.hullId}-standard`);
+        const elite = pirates.filter(ship=>ship.hullId==='lancer');
+        assert.ok(elite.length<=1);
+        for(const ship of s.ships)assert.equal(ship.combatFit.fitId,elite.includes(ship)?'lancer-pirate':`${ship.hullId}-standard`);
     }
     counts.threatsPerHour=counts.hostileWindows/counts.seconds*3600;
     return counts;
@@ -167,6 +170,30 @@ test('seeded regional rolls change hulls, group sizes and pilot skill while keep
     const raider=s.spawnCareerRaider('pirate',[-30000,0,-30000],careerRegion('redwake'),()=>.1);
     assert.equal(raider.hullId,'demon');assert.equal(raider.pilot.tier,'novice');assert.equal(raider.combatFit.fitId,'demon-standard');
 });
+test('only tier III ace leaders and marks roll an Artemis, using the existing hull draw',()=>{
+    for (const danger of [.699, .70]) for (const tier of ['novice','veteran','ace']) {
+        for (const role of ['pirate','bounty','escort','patrol']) {
+            const rng=seededRandom(4242), region={...careerRegion('redwake'),danger};
+            let elite=0;
+            for(let i=0;i<1000;i++) elite+=Number(careerCombatHull('pirates',role,region,rng,tier)==='lancer');
+            if(danger===.70 && tier==='ace' && ['pirate','bounty'].includes(role)) assert.ok(elite>350 && elite<450);
+            else assert.equal(elite,0);
+        }
+    }
+    const s=career('redwake'), rng=seededRandom(2), region=careerRegion('redwake');
+    const [lead,wing,ace]=['pirate','escort','escort'].map(role=>s.spawnCareerRaider(role,s.save.player.position,region,rng));
+    assert.deepEqual([lead,wing,ace].map(ship=>[ship.pilot.tier,ship.hullId]),
+        [['ace','lancer'],['veteran','demon'],['ace','scrapper']]);
+    assert.ok(lead.hostile && lead.bountyValue>wing.bountyValue);
+    assert.deepEqual(lead.equipmentRecords.map(({item})=>[item.baseId,item.tier]),[['ion-blaster',3],['seeker-launcher',3]]);
+    assert.equal(lead.combatFit.stats.overTierLoad,0);
+    const wreck=makeCareerWreck(s,lead,{intact:true});
+    const restored=hydrateSave(JSON.parse(JSON.stringify(s.save))).world.combatWrecks[wreck.id];
+    assert.deepEqual(restored.contents.map(e=>e.item.tier),[3,3]);
+    const authored=s.spawnShip('pirate',lead.position,undefined,'Authored',{tier:'ace'},{faction:'pirates',hullId:'lancer'});
+    assert.equal(authored.combatFit.fitId,'lancer-standard');
+});
+
 test('every regional fleet hull resolves to its real render variant, including Vanguard, Wayfarer and Atlas',()=>{
     const s=career('redwake');
     for(const id of Object.keys(SHIPS)) {

@@ -1,3 +1,4 @@
+import {careerEquipmentTier} from './careerDanger.js';
 import {tutorialTradePrice} from './tutorialCampaign.js';
 import {equipmentRecord} from './equipmentCatalog.js';
 import { COMMODITIES, LOCATIONS, MARKET_LOCATION_IDS, commodityIds } from './data.js';
@@ -25,11 +26,17 @@ export const denPrice = (locationId, commodityId, item, seed, economyClock) =>
 const MARKET_DEPTH = { water: 300, food: 300, ore: 300, scrap: 300, machinery: 300,
     medicine: 200, electronics: 200, luxuries: 150, arms: 100 };
 // Major importers pay extra while their shelves are thin. The premium
-// rises from zero at a 20-unit shortfall to one local base price at 30.
+// rises from zero at a 20-unit shortfall to one local base price per regional tier at 30.
 // Each unit over normal stock retires an equal share of that premium.
 const IMPORT_THRESHOLD = 20;
 const IMPORT_RAMP = 10;
 const IMPORT_DEPTH = 200;
+// A local distribution desk replenishes the goods its partner consumes.
+// Both counters move toward normal stock on the same economy tick.
+const reliefGoods = {
+    triskel: ['medicine', 'machinery'],
+    ironlock: ['water', 'food', 'medicine', 'electronics'],
+};
 const goldLimit = id => LOCATIONS[id].guilds?.includes('mining') && LOCATIONS[id].economy?.ore < 1 ? 3 : 0;
 const dealerStock = (id, good, supply) => good === 'gold' ? Math.min(goldLimit(id), supply) : supply;
 export const createInitialMarket = (seed) => {
@@ -58,7 +65,7 @@ function stockCurve(locationId, commodityId, item, seed, economyClock, licensedS
     const location = LOCATIONS[locationId];
     const bias = location.marketBias?.[commodityId] ?? 0;
     const normal = 48 + bias;
-    const importPremium = clamp((-bias - IMPORT_THRESHOLD) / IMPORT_RAMP, 0, 1);
+    const importPremium = careerEquipmentTier(location.security) * clamp((-bias - IMPORT_THRESHOLD) / IMPORT_RAMP, 0, 1);
     const depth = MARKET_DEPTH[commodityId] ?? Infinity;
     const cycleRng = seededRandom(`${seed}:${locationId}:${commodityId}:${Math.floor(economyClock / 180)}`);
     const cycle = randomBetween(cycleRng, -0.08, 0.08);
@@ -100,8 +107,9 @@ export const tickEconomy = (world, seconds) => {
             const bias = LOCATIONS[locationId].marketBias?.[commodityId] ?? 0;
             const supplyTarget = clamp(48 + bias, 10, 90);
             const demandTarget = clamp(48 - bias * 0.45, 10, 90);
+            const turnover = reliefGoods[LOCATIONS[locationId].systemId]?.includes(commodityId) ? .7 : .08;
             item.supply = commodityId === 'gold' ? Math.min(goldLimit(locationId), item.supply + 1)
-                : clamp(Math.round(item.supply + (supplyTarget - item.supply) * 0.08 + randomBetween(rng, -3, 3)), 2, Math.max(99, item.supply));
+                : clamp(Math.round(item.supply + (supplyTarget - item.supply) * turnover + randomBetween(rng, -3, 3)), 2, Math.max(99, item.supply));
             item.demand = clamp(Math.round(item.demand + (demandTarget - item.demand) * 0.08 + randomBetween(rng, -3, 3)), 2, 99);
         }
     }

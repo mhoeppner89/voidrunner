@@ -23,7 +23,7 @@ test('Acheron has valid dock services and a reachable two-way route',()=>{
  assert.ok(itemAvailable({},'torpedo-launcher','league-yard'));
 });
 test('tier-two hulls are purchasable without military standing',()=>{
- const s=fixture(),p=s.save.player;p.dockedAt='league-yard';p.credits=500000;p.cargo={};p.cargoMass=0;p.sealedCargo=[];
+ const s=fixture(),p=s.save.player;p.dockedAt='league-yard';p.credits=SHIPS.astra.price;p.cargo={};p.cargoMass=0;p.sealedCargo=[];
  assert.ok(quoteShipTrade(p,'legionary').ok);assert.ok(quoteShipTrade(p,'astra').ok);
  p.reputation['alliance']=20;assert.ok(quoteShipTrade(p,'andromeda').ok);
 });

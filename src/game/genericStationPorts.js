@@ -45,7 +45,7 @@ const originalPorts = [
         description: 'Concord crews assemble and refit Janus frigates within the yard’s open gantries. The civilian decks sell and service smaller hulls.',
         economy: { machinery: 1.13, electronics: 1.10, ore: 1.05 },
         services: { shipyard: true, outfitting: true },
-        shipsForSale: ['talon', 'blade', 'lancer', 'mule'],
+        shipsForSale: ['talon', 'mule'],
         trafficHulls: ['talon', 'mule', 'atlas'],
         assemblyHull: 'concord-frigate',
     },

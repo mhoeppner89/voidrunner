@@ -68,3 +68,42 @@ test('bulk import premiums fade with deliveries and reverse exactly across split
     }
     assert.ok(prices[0] - prices[1] > 1.5 * COMMODITIES[good].basePrice);
 });
+
+test('a tier III ore importer pays the scarcity premium on both sides of the counter', () => {
+    const save = createNewSave(42), port = 'ember-drift-ember-quarry';
+    const item = save.world.market[port].ore;
+    const normal = 48 + LOCATIONS[port].marketBias.ore;
+    const base = COMMODITIES.ore.basePrice * (LOCATIONS[port].economy.ore ?? 1);
+    item.supply = normal;
+    item.demand = normal;
+    save.player.credits = 100000;
+    save.player.cargo = {ore: 30};
+    const sale = sellCommodity(save, port, 'ore', 30);
+    assert.ok(sale.total > 30 * base * 3.5);
+    assert.equal(buyCommodity(save, port, 'ore', 30).total, sale.total);
+    assert.equal(save.player.credits, 100000);
+    assert.equal(item.supply, normal);
+});
+
+test('frontier supply desks refill on economy ticks and do not pay for instant returns', () => {
+    for (const [source, buyer, good] of [
+        ['clean-berth','triskel-triskel-annex','medicine'],
+        ['triskel-triskel-annex','clean-berth','machinery'],
+        ['truce-mooring','ironlock-ironlock-stockade','medicine'],
+        ['ironlock-ironlock-stockade','truce-mooring','electronics'],
+    ]) {
+        const save = createNewSave(4242), {world, player} = save;
+        player.credits = 100000;
+        const buy = buyCommodity(save, source, good, 30);
+        assert.equal(buy.quantity, 30);
+        assert.equal(sellCommodity(save, source, good, 30).total, buy.total);
+        buyCommodity(save, source, good, 30);
+        assert.ok(sellCommodity(save, buyer, good, 30).total > buy.total);
+        const stock = id => world.market[id][good].supply;
+        const before = [stock(source), stock(buyer)];
+        tickEconomy(world, 44);
+        assert.deepEqual([stock(source), stock(buyer)], before);
+        tickEconomy(world, 1);
+        assert.ok(stock(source) > before[0] && stock(buyer) < before[1]);
+    }
+});

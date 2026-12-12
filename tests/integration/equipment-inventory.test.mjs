@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {SHIPS} from '../../src/game/data.js';
 import {createNewSave,hydrateSave} from '../../src/game/save.js';
 import {BASE_OUTFIT_ITEMS,OUTFIT_ITEMS,HULL_HARDPOINTS,LOADOUT_KEYS,normalizeOutfitting} from '../../src/game/outfitting.js';
 import {normalizeEquipmentInventory,equipmentAction,createEquipmentRecord,receiveEquipment,refreshInventoryProjection} from '../../src/game/equipmentInventory.js';
@@ -79,11 +80,13 @@ test('launcher ammunition follows its item through refits and save reloads',()=>
 });
 test('trade-in preserves paid instances and retained ship switches preserve the same fit',async()=>{
  const {quoteShipTrade,commitShipTrade}=await import('../../src/game/shipTrade.js');
- const s=make(),p=s.player,b=equipmentAction(p,'buy',{baseId:'gauss-cannon'});assert.ok(equipmentAction(p,'install',{id:b.id,mountId:'wayfarer-gun-0'}).ok);
+ const s=make(),p=s.player;
+ p.credits=SHIPS.talon.price+SHIPS.mule.price+BASE_OUTFIT_ITEMS['gauss-cannon'].price;
+ const b=equipmentAction(p,'buy',{baseId:'gauss-cannon'});assert.ok(equipmentAction(p,'install',{id:b.id,mountId:'wayfarer-gun-0'}).ok);
  const factory=Object.values(p.inventory.items).filter(i=>i.factory&&i.location.kind==='installed').map(i=>i.id);
  const q=quoteShipTrade(p,'talon');assert.ok(q.ok,q.code);assert.ok(commitShipTrade(p,q).ok);
  assert.equal(p.inventory.items[b.id].location.stationId,'helix');for(const id of factory)assert.equal(p.inventory.items[id],undefined);
- const before=ids(p);const kept=quoteShipTrade(p,'atlas',{keepCurrent:true});assert.ok(commitShipTrade(p,kept).ok);const ownIds=ids(p);
+ const before=ids(p);const kept=quoteShipTrade(p,'mule',{keepCurrent:true});assert.ok(commitShipTrade(p,kept).ok);const ownIds=ids(p);
  assert.ok(commitShipTrade(p,quoteShipTrade(p,'talon')).ok);assert.deepEqual(ids(p),ownIds);assert.ok(before.every(id=>ownIds.includes(id)));
 });
 test('save boundary rejects invalid and duplicated loot without rerolling intact gear',()=>{
@@ -190,4 +193,23 @@ test('resuming an interrupted Arena wave migrates the restored checkpoint loadou
  Object.assign(save.arenaRun,{phase:'combat',checkpoint,checkpointStats:{elapsed:4}});
  const session={save,setupArena(){},showRunPreparation(){}};ArenaRunMethods.setupRun.call(session);
  assert.equal(save.player.outfitting.loadouts.wayfarer.guns[0],'pulse-cannon-t2');assert.equal(save.player.outfitting.locker['pulse-cannon-t2'],1);assert.equal(save.arenaRun.phase,'prepare');
+});
+
+test('dealer trade-ins and recovered parts keep distinct bids through storage and reload',()=>{
+ const s=session(),a=ship(s),w=makeCareerWreck(s,a,{intact:true});
+ s.wreckNodes.push(combatWreckNode(w));
+ const drop=w.contents.find(e=>e.kind==='equipment');
+ assert.ok(recoverWreckEntry(s,w.id,drop.id).ok);
+ s.save.player.dockedAt='helix';
+ assert.ok(equipmentAction(s.save.player,'store',{id:drop.id}).ok);
+ const p=hydrateSave(structuredClone(s.save)).player;
+ const cash=p.credits,retail=OUTFIT_ITEMS[drop.id].price;
+ assert.ok(equipmentAction(p,'sell',{id:drop.id}).ok);
+ assert.equal(p.credits-cash,Math.floor(retail*.1));
+ p.credits=100000;
+ const buy=equipmentAction(p,'buy',{baseId:'pulse-cannon',tier:2});
+ assert.ok(buy.ok);
+ assert.equal(p.credits,64000);
+ assert.ok(equipmentAction(p,'sell',{id:buy.id}).ok);
+ assert.equal(p.credits,89200);
 });

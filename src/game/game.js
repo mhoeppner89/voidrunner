@@ -74,7 +74,7 @@ import { aceManeuver, maneuverHeading, maneuverSpeed, maneuverBank } from './ace
 import { terrainCombatManeuver } from './terrainManeuvers.js';
 import { pilotJudgment, judgmentSpeed } from './pilotJudgment.js';
 import { integrateFlightTurn, integrateFlightVelocity, steerFlightTurn, registerHitReaction } from './flightDynamics.js';
-import { createEnemyLoadout } from './enemyLoadouts.js';
+import { createEnemyLoadout, PIRATE_ACE_FIT } from './enemyLoadouts.js';
 import { weaponDamage, disruptWeapons, disruptionFactor } from './weaponDamage.js';
 import {drawWingFire,drawingWing,wingTailThreat,WING_ORDER_GATE} from './wingOrders.js';
 import { combatProfile, interceptTime, tacticLegSpeed, advanceCoverSearches, releaseUnavailablePilot, flyFieldTactic, ambushShot } from './combatTactics.js';
@@ -87,7 +87,7 @@ import { advanceDock, dockSalvage } from './locations/drydock.js';
 import { MARCH_HULLS } from './marchTrafficData.js';
 import { cancelScheduledSailing, checkpointSailingCargo, settleUnloadedMarchFreight, stageMarchTraffic, stagesMarchTraffic } from './marchTraffic.js';
 import { SYSTEMS, routeAvailable, getRoute, hasSystem, jumpPiracyRisk, planRoute } from './galaxy.js';
-import {STATION_TRAFFIC_RANGE,STATION_TRAFFIC_TARGET,POLICE_RADIUS,encounterDistances,raidSpawnDistance,traderRaidChance,ambientEncounterCutoffs,DARK_ENCOUNTER_MULT,careerRegion,encounterDelay,careerGroupSize,careerPilotTier,careerCombatHull,portPoliceStrength} from './careerDanger.js';
+import {careerEquipmentTier,STATION_TRAFFIC_RANGE,STATION_TRAFFIC_TARGET,POLICE_RADIUS,encounterDistances,raidSpawnDistance,traderRaidChance,ambientEncounterCutoffs,DARK_ENCOUNTER_MULT,careerRegion,encounterDelay,careerGroupSize,careerPilotTier,careerCombatHull,portPoliceStrength} from './careerDanger.js';
 import { tradeCommodity, cargoCapacity, cargoFree, cargoMass, recordMarketVisit, refreshAllPrices, SYNDICATE_DEN_FAVOR, tickEconomy } from './economy.js';
 import { InputManager } from './input.js';
 import { acceptMission, changeClaimTerms, checkWarrantCargo, awardCareerProgress, completeBountyMission, completeChartContracts, completeSiteWork, completeMissionsAtDock, discardMission as discardActiveMission, failExpiredMissions, failMission, joinGuild, missionTargetId, missionTitle, refreshMissionOffers, VALUABLE_CARGO_LABELS, } from './missions.js';
@@ -105,7 +105,7 @@ import { TRAVEL_RADIO } from './tutorialRadio.js';
 import { playerStrengthValue } from './playerStrength.js';
 import { getEffectiveShipStats, dockServiceQuote, repaintCost } from './shipStats.js';
 import { WEAPON_DAMAGE_SCALE, weaponAssistCone, weaponRange, weaponShotDamage, ammoCapacity, AMMO_CAPACITY, clearLauncherMagazines, fillLauncherMagazines, launcherMagazineEntries, normalizeLauncherMagazines, syncLauncherMissileTotal, WEAPON_ORDER, WEAPONS, LAUNCHERS, weaponForSlot, weaponForOutfit, launcherForOutfit, weaponIdForOutfit, weaponOwned } from './weapons.js';
-import { HULL_HARDPOINTS, OUTFIT_ITEMS, OUTFIT_ITEM_IDS, canonicalOutfitId, collapseOutfittingToSingleShip, commitOutfitting, itemFitsMount, loadoutFor, normalizeOutfitting, outfitItem, projectLegacyEquipment, quoteOutfitting, outfittingUsage } from './outfitting.js';
+import { LOADOUT_KEYS, HULL_HARDPOINTS, OUTFIT_ITEMS, OUTFIT_ITEM_IDS, canonicalOutfitId, collapseOutfittingToSingleShip, commitOutfitting, itemFitsMount, loadoutFor, normalizeOutfitting, outfitItem, projectLegacyEquipment, quoteOutfitting, outfittingUsage } from './outfitting.js';
 import { combinedHullIntegrity, normalizeEnergy, SHIELD_ENERGY_PER_POINT, passiveShieldRechargeRate, regenerateCombatResources, registerCombatShieldHit, combatShieldRechargeScale, spendEnergy } from './combatResources.js';
 import { commitShipTrade, quoteShipTrade } from './shipTrade.js';
 import { TURRET_LAYOUTS } from './turretLayouts.js';
@@ -131,6 +131,9 @@ import { SENSOR_CLOSE_VISUAL_RANGE, SENSOR_CONTACT_THRESHOLD, SENSOR_HORIZON, SE
 // Location kinds that carry their own music when you fly near them.
 const MUSIC_REGION_CONTEXT = Object.freeze({ planet: 'planet', field: 'field', rings: 'field', graveyard: 'graveyard' });
 const DEFAULT_GUN_ANCHOR = [0, -.6, -2.8];
+const pirateFleetOptions = hullId => hullId === 'lancer'
+    ? {faction: 'pirates', hullId, livery: 'pirates', fit: PIRATE_ACE_FIT}
+    : {faction: 'pirates', hullId};
 // These temporaries belong to the short terrain forecast. They must never alias
 // the live ship or a steering vector which the integrator still needs.
 const surfaceTangent = new THREE.Vector3();
@@ -6389,9 +6392,10 @@ export class GameSession extends FieldCollision {
         if (!candidates.length || !drop || this.arena)
             return;
         const equipmentId = pick(rng, candidates);
-        const item=rollEquipmentRecord(equipmentId,rng,1);
+        const tier=careerEquipmentTier(this.careerRegionAt(node.position));
+        const item=rollEquipmentRecord(equipmentId,rng,OUTFIT_ITEMS[equipmentId].droneType?1:tier);
         if(!item)return;
-        drop.contents.push({id:item.id,kind:'equipment',item:{...item,location:{kind:'wreck'}}});
+        drop.contents.push({id:item.id,kind:'equipment',item:{...item,recovered:true,location:{kind:'wreck'}}});
         const live=this.wreckNodes.find(entry=>entry.id===drop.id);
         if(live){live.remaining+=1;live.lootRarity=highestLootRarity(drop.contents);}
     }
@@ -11928,13 +11932,13 @@ export class GameSession extends FieldCollision {
         let value = ship?.price ?? 0;
         const loadout = this.save.player.outfitting?.loadouts?.[this.save.player.shipId];
         if (loadout) {
-            for (const key of ['guns', 'launchers', 'drive', 'defense', 'utility'])
+            for (const key of LOADOUT_KEYS)
                 for (const id of loadout[key] ?? [])
                     value += OUTFIT_ITEMS[canonicalOutfitId(id)]?.price ?? 0;
         }
         else {
             for (const id of (this.save.player.equipment ?? []))
-                value += EQUIPMENT[id]?.price ?? 0;
+                value += (OUTFIT_ITEMS[canonicalOutfitId(id)] ?? EQUIPMENT[id])?.price ?? 0;
         }
         return value;
     }
@@ -12552,7 +12556,9 @@ export class GameSession extends FieldCollision {
         // Legacy saves without a pinned profile fall back to a name-seeded
         // roll so the callsign is still stable.
         const pinnedPilot = mission.pilot ?? (mission.targetName ? rollPilot(seededRandom(`${mission.targetName}:pilot`), this.spawnThreat(spawnPosition, mission.id), 'pirates') : undefined);
-        return this.spawnShip('bounty', tuple(spawnPosition), mission.id, mission.targetName, pinnedPilot,{faction:'pirates',hullId:mission.hullId ?? careerCombatHull('pirates','bounty',zone.security,seededRandom(`${mission.targetName ?? mission.id}:hull`))});
+        const hullId = mission.hullId ?? careerCombatHull('pirates','bounty',zone.security,seededRandom(`${mission.targetName ?? mission.id}:hull`));
+        return this.spawnShip('bounty', tuple(spawnPosition), mission.id, mission.targetName, pinnedPilot,
+            mission.authored ? {faction: 'pirates', hullId} : pirateFleetOptions(hullId));
     }
     updateBountySpawns() {
         if (isTutorialGuided(this.save) || this.save.world.distress?.active || this.activeFrigateEncounterNearby()) return;
@@ -12584,6 +12590,11 @@ export class GameSession extends FieldCollision {
                 continue;
             }
             if(this.ships.some(s=>s.memoryHunter && s.hull>0 || s.rival && s.hostile && s.hull>0))continue;
+            // Two warrants can point at the same port. Wait for the first
+            // interceptor to clear instead of changing the second contract.
+            if (!mission.authored && mission.hullId === 'lancer' && this.ships.some(ship =>
+                ship.faction === 'pirates' && ship.hullId === 'lancer' && ship.hostile && ship.hull > 0
+                && tupleDistanceSq(ship.position,this.save.player.position) < ENCOUNTER_LOCK_RADIUS ** 2)) continue;
             let spawnPosition;
             if (mission.fieldEntrance) {
                 if (this.activeInstanceId !== zone.id || this.activeRace || this.activeMug?.()
@@ -13294,8 +13305,9 @@ export class GameSession extends FieldCollision {
             const carrier=point&&this.spawnTrafficCapital('rookery',point.toArray(),true,{tier:careerPilotTier(region,rng)});
             if(carrier)return carrier;
         }
-        return this.spawnShip(role, position, undefined, undefined, {tier:careerPilotTier(region,rng)},
-            {faction:'pirates',hullId:careerCombatHull('pirates',role,region,rng)});
+        const tier = careerPilotTier(region,rng);
+        const hullId = careerCombatHull('pirates',role,region,rng,tier);
+        return this.spawnShip(role, position, undefined, undefined, {tier}, pirateFleetOptions(hullId));
     }
     spawnThreat(position, missionId) {
         if (missionId) {
@@ -13504,8 +13516,14 @@ export class GameSession extends FieldCollision {
             routineInspectionDue: false,
             routineInspectionDone: false,
         };
+        // Keep the original bounty roll and the Arena roster deterministic.
+        if (!this.arena && ship.bountyValue > 0) {
+            const skill = pilot.tier === 'ace' ? 1000 : pilot.tier === 'veteran' ? 500 : 0;
+            ship.bountyValue += (careerEquipmentTier(region) - 1) * (500 * (SHIPS[hullId]?.tier ?? 1) + skill);
+        }
         const parked = fleetOptions.parkedFighter;
-        ship.combatFit = parked?.combatFit ?? createEnemyLoadout(ship, index);
+        ship.combatFit = parked?.combatFit ?? createEnemyLoadout(ship, index, fleetOptions.fit);
+        if (fleetOptions.bountyValue != null) ship.bountyValue = fleetOptions.bountyValue;
         // Live hulls and controlled duels use the same durability. Tutorials
         // and capital spawners explicitly replace these values afterwards.
         if (parked?.combatFit) {

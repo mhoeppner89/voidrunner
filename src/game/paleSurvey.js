@@ -31,7 +31,7 @@ const markets = {
     'sidereal-laboratory':{electronics:1.32, machinery:1.17, food:1.11},
     'last-light-observatory':{electronics:1.42, food:1.38, water:1.22, machinery:1.23},
     'tripoint-relay':{electronics:1.39, food:1.15, machinery:1.16}, 'handshake-pier':{water:1.23, electronics:1.29, machinery:.89},
-    'triskel-annex':{medicine:1.36, machinery:1.29, electronics:1.18}, 'clean-berth':{medicine:1.29, machinery:1.35, water:1.18},
+    'triskel-annex':{medicine:1.38, machinery:.80, electronics:1.18}, 'clean-berth':{medicine:.80, machinery:1.40, water:1.18},
     'lazaret-annex':{scrap:.74, machinery:1.28, medicine:1.26, water:1.19},
     'wardstone-keep':{food:1.34, machinery:1.27, electronics:1.19}, 'baseline-depot':{machinery:1.31, food:1.28, water:1.25},
 };

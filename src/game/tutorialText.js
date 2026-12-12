@@ -9,7 +9,7 @@ export const TUTORIAL_TRANSLATIONS = {
     'Fly within 400 km of the pirate and hold there for two seconds to board.': 'Flieg auf 400 km an den Piraten heran und halte dich zwei Sekunden dort, um ihn zu entern.',
     "Talk to Rin at the {ui.raceDesk} on Cairn Yard.": "Sprich mit Rin im {ui.raceDesk} auf Cairn Yard.",
     "Ship readiness: {current} / {goal} ({percent}%).": "Schiffsvorbereitung: {current} / {goal} ({percent} %).",
-    "Ship and owned equipment count at full value, cash at half value. Cargo does not count.": "Schiff und vorhandene Ausrüstung zählen zum vollen Wert, Bargeld zur Hälfte. Fracht zählt nicht mit.",
+    "Mara rates your ship and equipment for readiness. Half your cash also counts. Cargo does not count.": "Mara bewertet Schiff und Ausrüstung, Bargeld zur Hälfte. Fracht zählt nicht.",
     "{remaining} remaining until Mara calls.": "Noch {remaining}, bis Mara sich meldet.",
     "Wreck survey": "Wracks kartieren",
     "Meet Mara and Rin in the Helix bar.": "Triff Mara und Rin in der Helix-Bar.",

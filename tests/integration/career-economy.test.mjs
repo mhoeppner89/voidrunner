@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {session} from '../helpers/session.mjs';
+import {createOutfittingState} from '../../src/game/outfitting.js';
 import {createNewSave, hydrateSave} from '../../src/game/save.js';
 import {LOCATIONS} from '../../src/game/data.js';
 import {setLanguage} from '../../src/game/i18n.js';
 import {acceptMission, awardCareerProgress, checkWarrantCargo, completeBountyMission, completeMissionsAtDock,
-    generateMissionOffers, joinGuild, journeySeconds, missionBriefing, warrantReward} from '../../src/game/missions.js';
+    generateMissionOffers, joinGuild, journeySeconds, missionBriefing, missionTargetId, warrantReward} from '../../src/game/missions.js';
 
 test('advertised wings survive promotion, reload and spawning', () => {
     setLanguage('en');
@@ -39,6 +40,42 @@ test('advertised wings survive promotion, reload and spawning', () => {
         delete active.escortCount;
         assert.equal(hydrateSave(s.save).activeMissions[0].escortCount, 1);
     }
+});
+
+test('a tier III warrant keeps its pilot, hull and premium after promotion and reload', () => {
+    const s = session(), save = s.save;
+    s.arena = null;
+    save.player.systemId = 'redwake';
+    const offer = generateMissionOffers('blackglass',save,7,4).find(m=>m.hullId==='lancer' && m.targetZone==='cinder');
+    assert.equal(offer.pilot.tier, 'ace');
+    assert.ok(offer.reward + (offer.complication?.bonus ?? 0) >= warrantReward('blackglass','cinder','ace','lancer',offer.escortCount,0));
+    assert.ok(offer.reward + (offer.complication?.bonus ?? 0) > warrantReward('blackglass','cinder','ace','demon',offer.escortCount,0));
+    save.world.offers.blackglass = [offer];
+    assert.ok(acceptMission(save,'blackglass',offer.id).ok);
+    awardCareerProgress(save,'bounty',150,'concord');
+    s.save = hydrateSave(JSON.parse(JSON.stringify(save)));
+    assert.equal(s.save.player.guildRank.bounty,3);
+    const active = s.save.activeMissions[0];
+    assert.equal(active.reward,offer.reward);
+    assert.equal(active.hullId,offer.hullId);
+    s.save.player.position = [...LOCATIONS.cinder.position];
+    s.visibleSpawnPosition = position => position;
+    s.clearSpawnPosition = s.threatAcquireTarget = s.stageHunterGroup = () => {};
+    const second = {...active, id:'other-warrant', targetName:'Second mark'};
+    s.save.activeMissions.push(second);
+    s.updateBountySpawns();
+    const [mark] = s.ships;
+    assert.equal(s.ships.length,1+offer.escortCount);
+    assert.deepEqual(mark.pilot,offer.pilot);
+    assert.equal(mark.name,offer.targetName);
+    assert.equal(mark.hullId,offer.hullId);
+    assert.equal(mark.combatFit.fitId,'lancer-pirate');
+    mark.hull = 0;
+    s.save.activeMissions.shift();
+    s.updateBountySpawns();
+    const next = s.ships.find(ship=>ship.missionId===second.id);
+    assert.equal(next.name,second.targetName);
+    assert.equal(next.hullId,second.hullId);
 });
 
 test('the first gate, a tougher mark and its wingman earn separate premiums', () => {
@@ -103,5 +140,92 @@ test('public standing, paid access, legacy membership and private postings are i
         assert.ok(!acceptMission(outsider,port,offer.id).ok);
         assert.ok(acceptMission(member,port,offer.id).ok);
         assert.ok(hydrateSave(member).player.guildMembers[guild]);
+    }
+});
+
+test('the route sets sealed freight rates and only an empty departure earns the regional intercept fee', () => {
+    const save = createNewSave(4242);
+    save.player.shipId = 'lancer';
+    save.player.outfitting = createOutfittingState(['lancer']);
+    for (const [from, to, extra, rate, risk, bonus] of [
+        ['helix', 'rook', 0, 150, 1, 8000],
+        ['rivet-yard', 'towline-exchange', 1, 1500, 1.3, 30000],
+        ['slatefall-slatefall-quarry', 'claim-step', 3, 1800, 1.6, 60000],
+    ]) {
+        const board = Array.from({length: 10}, (_, i) => generateMissionOffers(from, save, 7, i)).flat();
+        const jobs = board.filter(m => m.destination === to && ['delivery', 'transport'].includes(m.kind));
+        assert.ok(jobs.some(m => m.kind === 'delivery') && jobs.some(m => m.kind === 'transport'));
+        for (const job of jobs) {
+            const express = job.kind === 'transport';
+            const lot = job.quantity - extra;
+            assert.ok(lot >= (express ? 2 : 3) && lot <= (express ? 5 : 6));
+            assert.equal(job.reward, Math.round((4500 + rate * job.quantity) * risk * (express ? 1.15 : 1)));
+        }
+        const mark = board.find(m => m.kind === 'bounty' && m.targetZone === to);
+        const purse = warrantReward(from, to, mark.pilot.tier, mark.hullId, mark.escortCount, 0);
+        const dedicated = extra ? Math.round(purse * .6) : 0;
+        assert.equal(mark.reward, purse - dedicated);
+        assert.equal(mark.complication.bonus, bonus + dedicated);
+        assert.equal(mark.deposit, Math.round(mark.reward * .05));
+        save.activeMissions = [mark];
+        save.player.cargo = {ore: 1};
+        checkWarrantCargo(save);
+        assert.equal(mark.complication.intact, false);
+        save.activeMissions = [];
+    }
+    assert.equal(warrantReward('helix', 'rook', 'ace', 'demon', 1, 1), 15000);
+    assert.equal(warrantReward('rivet-yard', 'towline-exchange', 'ace', 'demon', 1, 1), 24375);
+    assert.equal(warrantReward('slatefall-slatefall-quarry', 'claim-step', 'ace', 'lancer', 1, 1), 44400);
+});
+
+test('a lone local destination cannot turn every Hestia posting into a tier III bulk lot', () => {
+    const save = createNewSave(4242), port = 'slatefall-slatefall-quarry';
+    const local = () => Array.from({length: 50}, (_, i) => generateMissionOffers(port, save, 7, i))
+        .flat().filter(m => m.destination === 'claim-step' && ['delivery','transport'].includes(m.kind));
+    const small = local();
+    const bulk = small.filter(m => m.quantity >= 5);
+    assert.ok(bulk.length > 0 && bulk.length < small.length * .2);
+    for (const m of small.filter(m => m.quantity < 5))
+        assert.equal(m.reward, Math.round((4500 + 150 * m.quantity) * 1.6 * (m.kind === 'transport' ? 1.15 : 1)));
+    save.player.shipId = 'lancer';
+    save.player.outfitting = createOutfittingState(['lancer']);
+    const large = local();
+    assert.ok(large.every(m => m.quantity >= 5));
+    assert.deepEqual(large.map(m => m.id), small.map(m => m.id));
+    const prices = new Map(large.map(m => [m.id, m.reward]));
+    for (const m of bulk) assert.equal(m.reward, prices.get(m.id));
+});
+
+test('regional desks charter one industrial ship for one real field deposit and the return voyage', () => {
+    for (const [port, shipId, tier, gates, risk] of [
+        ['boreal-boreal', 'prospector', 2, 10000, 1.3],
+        ['ember-drift-ember-quarry', 'atlas', 3, 13000, 1.6],
+    ]) {
+        const save = createNewSave(4242);
+        assert.ok(!generateMissionOffers(port, save).some(m => m.fieldCharter));
+        Object.assign(save.player, {shipId, ownedShips: [shipId], outfitting: createOutfittingState([shipId]),
+            credits: 100000, dockedAt: port, systemId: LOCATIONS[port].systemId});
+        const board = save.world.offers[port] = generateMissionOffers(port, save);
+        const [mine, salvage] = board.filter(m => m.fieldCharter);
+        assert.equal(mine.kind, 'mining');
+        assert.equal(salvage.kind, 'salvage');
+        assert.equal(mine.reward, Math.round((gates + tier * (10000 + mine.quantity * 550 + gates)) * risk));
+        assert.equal(salvage.reward, Math.round((gates + tier * (18500 + salvage.quantity * 1000 + gates)) * risk));
+        assert.equal(missionTargetId(save, mine), 'shardbelt');
+        assert.equal(missionTargetId(save, salvage), 'mourning-line');
+        assert.equal(mine.alternative, undefined);
+        assert.ok(acceptMission(save, port, mine.id).ok);
+        assert.equal(acceptMission(save, port, salvage.id).ok, false);
+        const restored = hydrateSave(JSON.parse(JSON.stringify(save)));
+        const active = restored.activeMissions[0];
+        assert.equal(active.fieldCharter, true);
+        restored.player.cargo.ore = active.quantity;
+        assert.equal(completeMissionsAtDock(restored, port).length, 0);
+        active.mined = active.quantity;
+        assert.equal(missionTargetId(restored, active), port);
+        assert.equal(completeMissionsAtDock(restored, 'helix').length, 0);
+        assert.equal(completeMissionsAtDock(restored, port).length, 1);
+        assert.equal(restored.player.credits, 100000 + mine.reward);
+        assert.equal(completeMissionsAtDock(restored, port).length, 0);
     }
 });

@@ -9,7 +9,33 @@ import {
 export const MULTIPLAYER_DEATH_CREDITS = 1000;
 const HULL_BASE_PRICES = [0, 900, 2000, 4000];
 const HULL_TIER_REFERENCE_SCORES = [0, 1250, 1800, 2250];
-const EQUIPMENT_PRICE_DIVISOR = 8;
+// Match credits and kill rewards have their own scale. These are the
+// existing rounded match prices, independent of the career dealer.
+const MATCH_PRICES = {
+    'tracking-turret': [500, 800, 1300],
+    'capacitor-bank': [600, 900, 1400],
+    'sustained-reactor': [800, 1200, 1800],
+    'recovery-shield': [800, 1300, 2000],
+    'beam-emitter': [300, 500, 700],
+    'pulse-cannon': [200, 200, 400],
+    'gauss-cannon': [800, 1300, 2000],
+    'pdc': [500, 700, 1100],
+    'ripper': [500, 800, 1200],
+    'ion-blaster': [800, 1300, 2000],
+    'mortar': [1300, 2000, 3000],
+    'seeker-launcher': [200, 400, 500],
+    'swarm-launcher': [500, 800, 1200],
+    'shield-seeker-launcher': [400, 600, 1000],
+    'shield-swarm-launcher': [600, 900, 1400],
+    'torpedo-launcher': [1200, 2000, 2900],
+    'engine-mk2': [1100, 1700, 2500],
+    'thrusters-mk2': [900, 1400, 2200],
+    'shield-mk2': [1000, 1600, 2400],
+    'armor-mk2': [800, 1300, 2000],
+    'radar-mk2': [700, 1100, 1600],
+    'fire-control': [700, 1100, 1700],
+    'countermeasures': [800, 1200, 1800],
+};
 const STARTER_COMBAT_SCORE = 1200;
 const KILL_POINTS_SCALE = 2500;
 
@@ -28,7 +54,7 @@ for (const base of Object.values(BASE_OUTFIT_ITEMS)) {
         if (tier > 1) registerEquipmentDefinition(id, Object.freeze(item));
         const offer = Object.freeze({
             id, baseId: base.id, name: base.name, tier, category: base.category,
-            price: Math.max(100, Math.round(item.price / EQUIPMENT_PRICE_DIVISOR / 100) * 100),
+            price: MATCH_PRICES[base.id][tier - 1],
         });
         shopItems.set(id, offer);
         itemsByTier[tier].push(offer);
