@@ -132,7 +132,7 @@ import { SENSOR_CLOSE_VISUAL_RANGE, SENSOR_CONTACT_THRESHOLD, SENSOR_HORIZON, SE
 const MUSIC_REGION_CONTEXT = Object.freeze({ planet: 'planet', field: 'field', rings: 'field', graveyard: 'graveyard' });
 const DEFAULT_GUN_ANCHOR = [0, -.6, -2.8];
 const pirateFleetOptions = hullId => hullId === 'lancer'
-    ? {faction: 'pirates', hullId, livery: 'pirates', fit: PIRATE_ACE_FIT, bountyValue: 900}
+    ? {faction: 'pirates', hullId, livery: 'pirates', fit: PIRATE_ACE_FIT}
     : {faction: 'pirates', hullId};
 // These temporaries belong to the short terrain forecast. They must never alias
 // the live ship or a steering vector which the integrator still needs.

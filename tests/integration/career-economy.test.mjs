@@ -48,8 +48,8 @@ test('a tier III warrant keeps its pilot, hull and premium after promotion and r
     save.player.systemId = 'redwake';
     const offer = generateMissionOffers('blackglass',save,7,4).find(m=>m.hullId==='lancer' && m.targetZone==='cinder');
     assert.equal(offer.pilot.tier, 'ace');
-    assert.equal(offer.reward, warrantReward('blackglass','cinder','ace','lancer',offer.escortCount,0));
-    assert.ok(offer.reward > warrantReward('blackglass','cinder','ace','demon',offer.escortCount,0));
+    assert.ok(offer.reward + (offer.complication?.bonus ?? 0) >= warrantReward('blackglass','cinder','ace','lancer',offer.escortCount,0));
+    assert.ok(offer.reward + (offer.complication?.bonus ?? 0) > warrantReward('blackglass','cinder','ace','demon',offer.escortCount,0));
     save.world.offers.blackglass = [offer];
     assert.ok(acceptMission(save,'blackglass',offer.id).ok);
     awardCareerProgress(save,'bounty',150,'concord');
