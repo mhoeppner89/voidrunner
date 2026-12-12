@@ -87,6 +87,10 @@ function chooseEscape(session,ship,s,now,novice) {
  const style=STYLES[ship.pilot?.temperament]??STYLES.steady;
  // Evaluate finite acceleration and turn time, not an instantaneous sideways jump.
  const horizon=novice?.7:ship.pilot?.tier==='ace'?1.3:1;
+ // Under fire, a trained pilot can use a passing plate to cut the
+ // attacker's sightline. Compare only the exits already being considered.
+ const seekCover=!novice&&s.visible&&ship.fieldNav?.obstacles?.length
+  &&now<ship.evasiveUntil&&now<ship.combatThreatUntil&&ship.combatThreatId===s.threatId;
  let best=-Infinity;
  for(let i=0;i<(novice?2:4);i++){
   s.candidate.copy(i<2?s.right:s.up).multiplyScalar(i%2===0?1:-1).addScaledVector(s.direct,-style.away);
@@ -100,10 +104,11 @@ function chooseEscape(session,ship,s,now,novice) {
   // Also check the exit corridor after the turn; immediate drift can still be safe.
   s.delta.copy(s.end).addScaledVector(s.candidate,speed*.8);
   const exitBlocked=session.lineBlocked(s.end,s.delta,ship.id);
+  const screened=seekCover&&!blocked&&!exitBlocked&&session.lineBlocked(s.threatPosition,s.delta,ship.id);
   s.delta.copy(s.end).sub(s.threatPosition).normalize();
   const offNose=1-s.threatNose.dot(s.delta);
-  const score=offNose*4+(1-Math.abs(s.candidate.dot(s.direct)))*.25-turnTime*.08-(blocked?8:0)-(exitBlocked?4:0)+(i>=2?style.vertical:0);
-  if(score>best){best=score;s.escape.copy(s.candidate);s.escapeChoice=i;}
+  const score=offNose*4+(1-Math.abs(s.candidate.dot(s.direct)))*.25-turnTime*.08-(blocked?8:0)-(exitBlocked?4:0)+(i>=2?style.vertical:0)+(screened?1:0);
+  if(score>best){best=score;s.escape.copy(s.candidate);s.escapeChoice=i;s.screenedEscape=Boolean(screened);}
  }
  s.escapePlannedUntil=now+(novice?1.1:.8);
 }
@@ -111,7 +116,7 @@ function chooseEscape(session,ship,s,now,novice) {
 export function planCombatFlight(session,ship,targetPosition,targetVelocity,lead,distance,closing) {
  const now=session.save.world.time,s=ship.combatPlan??=state();
  const targetChanged=s.targetId!==ship.targetId;
- if(targetChanged){s.targetId=ship.targetId;s.next=0;s.lastProgress=now;s.bestFacing=-1;s.bestRangeError=Infinity;s.reapproachUntil=0;s.passUntil=0;ship.repositionUntil=0;ship.fireCommitUntil=0;}
+ if(targetChanged){s.targetId=ship.targetId;s.next=0;s.lastProgress=now;s.bestFacing=-1;s.bestRangeError=Infinity;s.reapproachUntil=0;s.passUntil=0;s.escapePlannedUntil=0;ship.repositionUntil=0;ship.fireCommitUntil=0;}
  if(targetChanged||s.engagementStartedAt===undefined||now-s.engagementUpdatedAt>ENGAGEMENT_GAP)s.engagementStartedAt=now;
  s.engagementUpdatedAt=now;
  const impatient=combatPatienceExpired(ship,now);
@@ -198,7 +203,9 @@ export function planCombatFlight(session,ship,targetPosition,targetVelocity,lead
  const threat=threatId==='player'?session.save.player:session.ships.find(x=>x.id===threatId);
  if(threat?.position&&!ship.patrolMemoryActive&&(threatId!=='player'||ship.targetId==='player'||session.shipTracksPlayer(ship))){
   s.delta.fromArray(threat.position);
-  if(!sightBlocked(session,s.position,s.delta,ship.id)){
+  // The target often is the attacker. Reuse this plan's sight test only
+  // for the exact point the pilot just observed.
+  if((s.visible&&threat===target&&s.delta.equals(targetPosition))||!sightBlocked(session,s.position,s.delta,ship.id)){
    s.threatId=threatId;s.threatPosition.copy(s.delta);if(threat.rotation)s.threatNose.copy(FORWARD).applyQuaternion(s.q.fromArray(threat.rotation));
   }
  }

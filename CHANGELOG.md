@@ -1,3 +1,9 @@
+## 0.8.2sg — Fighter turns around debris
+
+- Veterans and aces under fire can slip behind a wreck or rock to break the attacker's line of sight. Watch for them to come around the other side.
+- Fighters check whether a wing or tail will clip a surface while braking. They also start turning earlier when a detour leads toward a second obstacle.
+- Pilots keep accelerating after a reversal until they have enough speed to coast through a firing pass.
+
 ## 0.8.2sf — Browser guests in app rooms
 
 - App hosts can invite players on GitHub Pages over the same Wi-Fi. Choose **Invite browser player**, send the code and paste the guest’s reply. App players can still use **Find rooms** in the same match.

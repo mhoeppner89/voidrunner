@@ -30,6 +30,34 @@ test('career and Arena use identical combat/search flight through occlusion and 
  assert.deepEqual(arena,career);assert.ok(arena.search>0);assert.ok(arena.combat>100);
  assert.ok(arena.position.every(Number.isFinite));
 });
+test('under fire, trained pilots break behind a plate and reacquire on the far side',()=>{
+ for(const tier of ['veteran','ace'])for(const sign of [-1,1]){
+  const s=session(),target=new THREE.Vector3(),pos=new THREE.Vector3();
+  s.tmpEuler=new THREE.Euler();s.tmpCollide=new THREE.Vector3();
+  s.fireNpcGun=()=>{};s.announceSearchStart=()=>{};s.playerExposureRange=()=>2000;
+  s.save.player.rotation=[0,1,0,0];
+  const ship=s.spawnShip('pirate',[0,0,320],undefined,undefined,{tier,temperament:'steady'},{hullId:'talon'});
+  Object.assign(ship,{targetId:'player',hostile:true,noSurrender:true,playerAwareness:1,resolvedPlayerLast:true,
+   lastResolvedPlayer:[0,0,0],rotation:[0,0,0,1],velocity:[0,0,-52],combatIntent:'hunt',
+   evasiveUntil:2,combatThreatUntil:2,combatThreatId:'player',fireCommitReadyAt:10});
+  ship.combatFit.turrets=[];ship.combatFit.missiles=0;
+  for(const rack of ship.combatFit.racks)rack.missiles=0;
+  s.obstacles=[{id:'plate',shape:'debris-mesh',x:sign*33,y:0,z:116,radius:55,collisionRadius:55,
+   box:{hx:15,hy:50,hz:5,qx:0,qy:0,qz:0,qw:1}}];
+  s.npcFlightStats(ship);
+  fieldCombatSteering(s,ship,target,new THREE.Vector3(0,0,-1),1/60,pos);
+  let hidden=0,searched=false;
+  for(let i=0;i<240;i++){
+   s.save.world.time=i/60;updateShipAI(s,ship,1/60);s.resolveNpcCollisions(ship);
+   if(i===0)assert.ok(ship.combatPlan.escape.x*sign>.5,'turn toward the protected side');
+   if(s.lineBlocked(target,pos.fromArray(ship.position)))hidden++;
+   searched ||= Boolean(ship.search);
+  }
+  assert.ok(hidden>=30&&searched,'the plate breaks tracking for at least half a second');
+  assert.equal(ship.combatBumpAt,undefined);
+  assert.ok(!ship.search&&s.shipTracksPlayer(ship),'normal sensors recover the target');
+ }
+});
 test('occlusion never overwrites the last seen point with hidden player motion in either mode',()=>{
  for(const arena of [false,true]){
   const s=session();s.arena=arena?{run:true}:null;s.playerExposureRange=()=>2000;
