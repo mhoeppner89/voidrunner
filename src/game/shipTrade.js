@@ -61,6 +61,7 @@ export const quoteShipTrade = (player = {}, targetShipId, options = {}) => {
     if (targetShipId === player.shipId)
         return { ok: false, code: 'already-owned' };
     const stored = player.storedShips?.[targetShipId];
+    if(stored?.wingId || stored?.lost) return {ok:false,code:'ship-reserved'};
     const switching = Boolean(stored && player.ownedShips?.includes(targetShipId));
     if (switching && stored.locationId !== player.dockedAt) return {ok:false,code:'stored-elsewhere'};
     const keep = switching || options.keepCurrent === true;

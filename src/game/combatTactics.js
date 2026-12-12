@@ -348,7 +348,7 @@ function maintainsPressure(session, bait, targetId, target) {
 }
 
 export function planTerrainFlank(session, ship, plan, team, target, now) {
-    const wing = ship.arenaRunWingman || ship.tutorialCompanion;
+    const wing = ship.arenaRunWingman || ship.crewPilot || ship.tutorialCompanion;
     const playerPressure = wing && maintainsPressure(session,session.save.player,ship.targetId,target);
     if ((!session.activeInstanceId && !wing) || !eligible(ship) || wing && (ship.wingOrder!=='aggressive' || session.save.player.currentTargetId!==ship.targetId)
         || ship.targetId === 'player' && !ship.hostile
@@ -385,7 +385,7 @@ export function planTerrainFlank(session, ship, plan, team, target, now) {
 
 function ambusherAvailable(session, ship) {
     if (ship.ambushTried || ship.passPhase >= Math.PI * 2 * .4 || !ship.hostile || ship.targetId !== 'player'
-        || (!session.activeInstanceId && !hasLargeWreckCover(session)) || !eligible(ship) || ship.arenaRunWingman || ship.fieldTactic?.kind) return false;
+        || (!session.activeInstanceId && !hasLargeWreckCover(session)) || !eligible(ship) || ship.arenaRunWingman || ship.crewPilot || ship.fieldTactic?.kind) return false;
     for (const other of session.ships) {
         if (other.fieldTactic?.kind === 'ambush' && activeFieldTactic(session, other)) return false;
     }
@@ -635,7 +635,7 @@ function tacticEndReason(session, ship, tactic, now) {
     if (now >= tactic.until) return tactic.firingUntil ? 'noShot' : 'expired';
     if (ship.targetId !== tactic.targetId) return 'targetChanged';
     if (tactic.kind === 'cover' && combatPatienceExpired(ship,now)) return 'impatient';
-    if (ship.arenaRunWingman && (!wingOrderGate(ship.wingOrder) || ship.wingmanTargetId !== tactic.targetId)) return 'wingOrder';
+    if ((ship.arenaRunWingman || ship.crewPilot) && (!wingOrderGate(ship.wingOrder) || ship.wingmanTargetId !== tactic.targetId)) return 'wingOrder';
     const target = actorById(session, tactic.targetId);
     if (!target || target.hull <= 0) return 'targetLost';
     position.fromArray(ship.position);

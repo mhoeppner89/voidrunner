@@ -158,6 +158,7 @@ const CORE_ASSETS = [
   './src/game/save.js',
   './src/game/worldDeeds.js',
   './src/game/careerMetrics.js',
+  './src/game/careerCrew.js',
   './src/game/playerStrength.js',
   './src/game/shipProfiles.js',
   './src/game/hullTables.js',

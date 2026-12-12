@@ -1,3 +1,4 @@
+import {normalizeWing, emptyWing} from './careerCrew.js';
 import {restoreFrontier} from './frontier.js';
 import { CAREER_KEY, SETTINGS_KEY, TURRET_TEST_KEY, DRONE_TEST_KEY, landingPreviewKey, inventoryBackupKey, droneBackupKey } from './storageKeys.js';
 export { SETTINGS_KEY } from './storageKeys.js';
@@ -256,6 +257,7 @@ export const createNewSave = (seed = (Date.now() ^ Math.floor(Math.random() * 0x
         // companion, see campaignWing.js). The Arena Run keeps its own order
         // inside its own save, so a gauntlet never rewrites a career's
         // discipline, and hydrateSave default-fills this for older saves.
+        wing: emptyWing(),
         wingOrder: 'aggressive',
         // Reserved quest-state records (see quests.js): the main story arc's
         // flags and choices live here, plain JSON, versioned with the save.
@@ -1027,6 +1029,7 @@ export const hydrateSave = (candidate) => {
         for (const [guild, rep] of Object.entries(save.player.guildRep))
             if (rep > 0) save.player.guildMembers[guild] = true;
     }
+    save.wing=normalizeWing(save,candidate.wing);
     for (const mission of save.activeMissions) pinWarrant(mission, save.player);
     for (const board of Object.values(save.world.offers))
         if (Array.isArray(board)) for (const offer of board) pinWarrant(offer, save.player);

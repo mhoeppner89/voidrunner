@@ -1,3 +1,4 @@
+import {shareAward} from './careerCrew.js';
 import { passages, passageOpen, sitesByRoute } from './passageDiscovery.js';
 import {planRoute,systemHops,SYSTEMS} from './galaxy.js';
 import { droneBayLayoutFor } from './droneData.js';
@@ -1123,6 +1124,7 @@ const awardMission = (save, mission) => {
     }
     save.player.credits += total;
     recordSortieCredit(save, total, 'missions');
+    shareAward(save,mission.reward+bonus,mission);
     recordSortieMission(save, 'completed', mission.kind);
     save.player.guildRep[mission.guild] = (save.player.guildRep[mission.guild] ?? 0) + mission.guildRep;
     earnStanding(save.player, mission.faction, factionDelta);

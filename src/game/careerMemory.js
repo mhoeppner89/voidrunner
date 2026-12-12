@@ -270,7 +270,7 @@ export function tickMemory(s) {
         if(!atWar(ship) || distanceSq(ship.position,player.position)>2000**2)continue;
         if(ship.targetId && ship.missionId && s.save.activeMissions.some(m=>m.id===ship.missionId && m.kind==='bounty'))warrant=true;
         const fightingBackup=ship.backupEngaged && s.backupSent && s.ships.some(ally=>ally.backup && ally.hull>0 && ship.targetId===ally.id);
-        if(ship.targetId==='player' && s.shipTracksPlayer(ship) || fightingBackup){
+        if(ship.targetId==='player' && s.shipTracksPlayer(ship) || fightingBackup || ship.targetId?.startsWith('hire-') && s.ships.some(ally=>ally.id===ship.targetId && ally.hull>0)){
             attacker=ship;
             if(backup || s.backupSent)ship.backupEngaged=true;
         }

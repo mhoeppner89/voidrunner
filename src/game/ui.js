@@ -27,6 +27,7 @@ import { cargoCapacity, cargoFree, cargoMass, currentProfitableRoutes, denPrice,
 import { formatCredits, formatDuration, formatNumber } from './random.js';
 import { equipmentUnlocked, getEffectiveShipStats, dockServiceQuote, repaintCost } from './shipStats.js';
 import { AMMO_CAPACITY, WEAPON_ORDER, WEAPONS, TRACKING_LASER, LAUNCHERS, weaponForOutfit, launcherForOutfit, weaponRange, weaponShotDamage, weaponIdForOutfit, launcherMagazineEntries, weaponOwned } from './weapons.js';
+import {crewAvailable, crewOffers, wingSeats, eligibleHulls, deductible} from './careerCrew.js';
 import { TIER_LABELS, TEMPERAMENT_LABELS } from './pilots.js';
 import {equipmentIcon, commodityIcon} from './itemIcons.js';
 import {FullscreenUI, installStripMarkup, updateStripMarkup, careerFileKeys} from './fullscreenUi.js';
@@ -2810,6 +2811,9 @@ export class GameUI {
                 if (command === 'recovery-services') this.switchToTerminal('services');
                 else this.renderDock();
                 break;
+            case 'crew':
+                this.actions?.manageCrew(element.dataset.action,element.dataset.pilot,element.dataset.ship);
+                break;
             case 'bar-message':
                 this.openBarMessage(element.dataset.job);
                 break;
@@ -3358,7 +3362,7 @@ export class GameUI {
                 ? 'market'
                 : 'concourse';
         const terminal = this.dockTerminal ? this.renderDockTab(this.dockTerminal) : '';
-        const notices = this.renderDockNotice();
+        const notices = this.renderDockNotice() + (this.dockTerminal==='concourse'?this.crewReceipt():'');
         const story = tutorialCampaignSummary(this.save);
         // One bar names the place and the screen. The old three tiers (station
         // header, terminal tab row, in-panel title) said the same thing twice
@@ -3826,6 +3830,8 @@ export class GameUI {
     }
     barPeople(locationId = this.dockLocation) {
         const people=[...(LOCATIONS[locationId]?.people ?? []),...tutorialPeople(this.save,locationId)];
+        if(locationId===this.save.player.dockedAt && crewAvailable(this.save) && this.save.wing)
+            people.push({id:'crew',name:t('Flight broker'),role:'HIRE PILOTS',portraitFaction:'independents',portraitIndex:3});
         const report = locationId === this.save.player.dockedAt && this.barMarketEvent();
         if (report) people.push({id:'stock-traffic', name:t('Freighter pilot'), role:'TRADE TIP',
             portraitFaction:'independents', portraitIndex:0, report});
@@ -3846,6 +3852,7 @@ export class GameUI {
         const messages = barMessagesAt(this.save, this.dockLocation);
         const missionDesk = hasAnyLocationService(this.dockLocation, ['missions', 'race']);
         const guildDesk = this.localGuildIds().length > 0;
+        if(this.barPanel==='crew')return this.renderCrew();
         if (this.barPanel === 'missions')
             return this.renderMissions();
         if (this.barPanel === 'guilds')
@@ -3865,7 +3872,37 @@ export class GameUI {
       </div>
     `;
     }
+    crewReceipt(){
+        const wing=this.save.wing;
+        if(!wing || !(wing.pay || wing.service || wing.log?.length))return '';
+        return `<div class="dock-notice"><b>${t('Wing pay {pay} · Service {service}',{pay:formatCredits(wing.pay),service:formatCredits(wing.service)})}</b><span>${escapeHtml(wing.log?.join(' · ')??'')}</span></div>`;
+    }
+    renderCrew(){
+        const {player,wing}=this.save,seats=wingSeats(this.save),hulls=eligibleHulls(player);
+        const card=(pilot,i,hired)=>{
+            const button=(action,ship,label,disabled=false)=>`<button class="sx-btn sx-btn-secondary" data-ui-command="crew" data-action="${action}" data-pilot="${pilot.id}" data-ship="${ship}" ${disabled?'disabled':''}>${escapeHtml(label)}</button>`;
+            const berth=player.storedShips[pilot.ship],actions=[];
+            if(berth) {
+                actions.push(button('bench',pilot.ship,t('Stand down')));
+                if(berth.reason && berth.locationId===player.dockedAt)actions.push(button('service',pilot.ship,t('Service')));
+            } else for(const id of hulls)actions.push(button(hired?'assign':'hire',id,
+                t(hired?'Assign {ship}':'Hire with {ship}',{ship:SHIPS[id].name}),!hired && (wing.pilots.length>=seats || pilot.fee>player.credits)));
+            if(hired)for(const [id,b] of Object.entries(player.storedShips))if(b.lost===pilot.id)
+                actions.push(button('replace',id,t('Replace {ship} · {cost}',{ship:SHIPS[id].name,cost:formatCredits(deductible(id))}),player.credits<deductible(id)));
+            const status=berth?SHIPS[pilot.ship].name+' · '+(i>=seats?t('No seat'):berth.locationId!==player.dockedAt?LOCATIONS[berth.locationId].shortName:t(berth.reason??'Ready')):t('Waiting');
+            return `<article class="sx-panel crew-card">${this.portraitImage(pilot.id,pilot.name,'independents',pilot.portraitIndex)}
+                <div><h3>${escapeHtml(pilot.name)}</h3><span>${t(pilot.tier==='novice'?'Rookie':TIER_LABELS[pilot.tier])} · ${t(TEMPERAMENT_LABELS[pilot.temperament])}</span>
+                <p>${hired?escapeHtml(status):formatCredits(pilot.fee)}</p></div><div class="crew-actions">${actions.join('')}</div></article>`;
+        };
+        const offers=crewOffers(this.save).filter(p=>!wing.pilots.some(h=>p.id===h.id));
+        return `<section class="crew-desk"><div class="sx-panel sx-panel-head"><h2>${t('WING')} · ${wing.pilots.filter(p=>p.ship).length}/${seats}</h2>
+            <span>${t('10% each on jobs and bounties')}</span>
+            <span>${!seats?t('Tier II ship required'):!hulls.length?t('No spare ship here'):''}</span></div>
+            <div class="crew-grid">${wing.pilots.map((p,i)=>card(p,i,true)).join('')}</div>
+            ${wing.pilots.length<seats || !seats?`<h3>${t('HIRE PILOTS')}</h3><div class="crew-grid">${offers.map((p,i)=>card(p,i,false)).join('')}</div>`:''}</section>`;
+    }
     talkToPerson(personId) {
+        if(personId==='crew' && crewAvailable(this.save)){this.barPanel='crew';this.renderDock();return;}
         const person = this.barPeople().find((entry) => entry.id === personId);
         if (!person) return;
         this.barPanel = 'people';
@@ -7924,7 +7961,7 @@ export class GameUI {
             const index=String(entry.index),order=normalizeWingOrder(entry.order);
             const hullFill=Math.max(0,Math.min(1,(entry.maxHull>0?entry.hull/entry.maxHull:0))*100);
             const shieldFill=Math.max(0,Math.min(1,(entry.maxShield>0?entry.shield/entry.maxShield:0))*100);
-            const state=`${order}|${Math.round(hullFill)}|${Math.round(shieldFill)}|${entry.poweredDown?1:0}`;
+            const state=`${order}|${!!entry.retreat}|${Math.round(hullFill)}|${Math.round(shieldFill)}|${entry.poweredDown?1:0}`;
             let card;
             for(const existing of rail.children)if(existing.dataset?.wingIndex===index){card=existing;break;}
             if(!card){
@@ -7941,7 +7978,8 @@ export class GameUI {
             if(card.dataset.wingState!==state){
                 card.dataset.wingState=state;
                 card.dataset.wingOrder=order;
-                card.innerHTML=`<i class="hud-wing-shield" aria-hidden="true"><b style="width:${shieldFill}%"></b></i><i class="hud-wing-hull" aria-hidden="true"><b style="width:${hullFill}%"></b></i><b>${t(WING_ORDER_SHORT[order])}</b>`;
+                card.innerHTML=`<i class="hud-wing-shield" aria-hidden="true"><b style="width:${shieldFill}%"></b></i><i class="hud-wing-hull" aria-hidden="true"><b style="width:${hullFill}%"></b></i><b>${entry.retreat?t('DMG'):t(WING_ORDER_SHORT[order])}</b>`;
+                card.title=entry.retreat?t('Hull damaged · Withdrawing'):entry.name??'';
                 card.setAttribute('aria-label',`${t('Wing order')} · ${t(WING_ORDER_LABEL[order])} · ${t('Press Y or tap')}`);
             }
             card.classList.toggle('is-powered-down',Boolean(entry.poweredDown));

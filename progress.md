@@ -2694,3 +2694,5 @@ Follow-up: living frontier on 0.8.2sk.
 - The release and final seven-career means were 7,332 → 7,377, 15,568 → 15,567 and 28,848 → 27,974 cr/min. Each standard career stayed within 10%. Six-seed Stage III mixed play rose 12% with two tows versus nine. Keep this panel for review.
 - A Keelward hunter cleared the gate after one tow and earned 931,773 cr/hour including ordinary jobs. Mara replay and the price table matched the release. Chrome accepted the warrant and marked the gate on the map.
 - The full run passed 2,231 of 2,239 tests before supplying the ignored collision files. All 56 hull tests then passed. Targeted career, pricing, board and frontier checks passed after tuning.
+
+Follow-up: hired career wingmen. Phase 1 adds a persistent hired escort, guarded combat, travel, servicing, insurance and settlement. Focused flight and tutorial tests passed (15).

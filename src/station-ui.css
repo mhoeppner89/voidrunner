@@ -1981,3 +1981,13 @@
   .install-directions, .install-career { padding: 12px; }
   .title-card:has(.title-actions [data-ui-command="load-career"]:not([hidden])) .title-actions { gap: 3px; }
 }
+
+.crew-desk { height:100%; overflow:auto; padding:clamp(8px,2vw,28px); color:var(--sx-text); }
+.crew-desk > h3 { margin:1em 0 .4em; color:var(--void-gold); }
+.crew-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(30%,230px),1fr)); gap:10px; margin-top:10px; }
+.crew-card { display:grid; grid-template-columns:auto 1fr; align-content:start; align-items:center; gap:10px; padding:clamp(8px,1vw,18px); }
+.crew-card .avatar,.crew-card img { width:clamp(40px,6vw,84px); height:auto; aspect-ratio:1; object-fit:cover; }
+.crew-card h3,.crew-card p { margin:0; }
+.crew-card p { color:var(--void-gold); }
+.crew-actions { grid-column:1/-1; display:flex; flex-wrap:wrap; gap:6px; }
+.crew-actions .sx-btn { flex:1 1 auto; }

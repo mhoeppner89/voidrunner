@@ -4,6 +4,7 @@
 // range gates and the target doctrine are shared (see wingOrders.js); this
 // module is only the story side of it: who is on the wing, how a story
 // companion flies an order, and where the order is remembered.
+import {orderCrew} from './crewFlight.js';
 import {normalizeWingOrder,nextWingOrder,WING_ORDERS,acknowledgeWing,WING_ORDER_GATE,wingOrderTarget,wingOrderPilotDistance,nearestWingThreat} from './wingOrders.js';
 import {getTutorialQuest,isTutorialActive} from './tutorialCampaign.js';
 import {setFlag} from './quests.js';
@@ -83,7 +84,11 @@ export const CampaignWingMethods={
     cycleCampaignWingOrder(){return this.setCampaignWingOrder(undefined);},
     // One control for both scenes: Y, the stick click and the cockpit chip all
     // land here and route to whichever wing is flying.
-    wingOrderCommand(order,wing){return this.arena?.run?this.setWingOrder(order,wing):this.setCampaignWingOrder(order);},
+    wingOrderCommand(order,wing){
+        if(this.arena?.run)return this.setWingOrder(order,wing);
+        if(!this.arena && this.save.wing?.deployed.length)return orderCrew(this,order,wing);
+        return this.setCampaignWingOrder(order);
+    },
     // The companion's per-frame decision, consumed by updateTutorialCompanion.
     applyCampaignWingOrder(ship){
         const order=normalizeWingOrder(this.save.wingOrder);
