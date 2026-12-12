@@ -8,7 +8,7 @@ import {getEffectiveShipStats} from '../../src/game/shipStats.js';
 import {cargoMass} from '../../src/game/economy.js';
 import {createEnemyLoadout} from '../../src/game/enemyLoadouts.js';
 import {equipCareerItems,makeCareerWreck,combatWreckNode,recoverWreckEntry,CAPTURE_SURVIVAL_MULTIPLIER} from '../../src/game/careerLoot.js';
-const make=()=>{const save=createNewSave(714,{tutorial:false});save.player.credits=500000;return save;};
+const make=()=>{const save=createNewSave(714,{tutorial:false});save.player.credits=1000000;return save;};
 const ids=p=>Object.keys(p.inventory.items).sort();
 test('all hulls expose four physical mount types without size restrictions',()=>{
  for(const spec of Object.values(HULL_HARDPOINTS)){
