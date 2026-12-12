@@ -533,6 +533,7 @@ test('convoy contact already fights, pays per surviving ship and never pays twic
     tick(s);
     assert.equal(s.save.player.credits - before, 4000);
     assert.deepEqual(s.save.world.deeds.map(d => d.kind), ['rescue']);
+    assert.deepEqual(s.save.world.marketEvents.protectedSectors, ['helios-march']);
 });
 
 test('a convoy raider taken prisoner clears the fight and still pays', () => {

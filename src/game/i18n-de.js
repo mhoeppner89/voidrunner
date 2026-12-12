@@ -27,6 +27,17 @@ import {EQUIPMENT_NAMING} from './equipmentNaming.js';
 export const DE_CATALOG = {
     // Career stories heard in port and over the radio.
     "Traffic control": "Flugkontrolle",
+    "Freighter pilot": "Frachterpilotin",
+    "We lost the inbound convoy. Can anyone bring us {good}?": "Wir haben den anfliegenden Konvoi verloren. Kann uns jemand {good} bringen?",
+    "Miners walked off shift. Call ahead before you come for ore.": "Die Bergleute streiken. Meldet euch vorher, wenn ihr Erz abholen wollt.",
+    "Pirates are turning freighters back. We need supplies.": "Piraten zwingen die Frachter zur Umkehr. Wir brauchen Nachschub.",
+    "Festival crowds are already here. Who’s bringing the food?": "Die Festgäste sind schon da. Wer bringt das Essen?",
+    "Our warehouses are full. We’ll take any hauler with an empty hold.": "Unsere Lager sind voll. Wir nehmen jeden Frachter mit leerem Laderaum.",
+    "The convoy never made it to {port}. They’ll pay well for {good}.": "Der Konvoi ist nie in {port} angekommen. Für {good} zahlen sie dort gut.",
+    "The miners at {port} walked out. Good luck finding cheap ore there.": "In {port} streiken die Bergleute. Versuch da mal, günstig an Erz zu kommen.",
+    "Pirates have {port} bottled up. Take in {good} and bring back {export}.": "Piraten riegeln {port} ab. Bring {good} hin und nimm {export} mit zurück.",
+    "They’re celebrating at {port}. Take them protein and luxuries.": "In {port} wird gefeiert. Bring ihnen Protein und Luxusgüter.",
+    "They’ve run out of room at {port}. You can get {good} there for a song.": "In {port} ist kein Platz mehr im Lager. Da bekommst du {good} für einen Appel und ein Ei.",
     "So that pirate is finally dead. I kept expecting you to come home on a tow.": "Der Pirat ist also endlich tot. Ich dachte schon, sie müssten dich nach Hause schleppen.",
     "You actually got that one? I lost a bet on it.": "Den hast du wirklich erwischt? Dann hab ich eine Wette verloren.",
     "Half the bar was listening when you brought in that bounty.": "Als du das Kopfgeld kassiert hast, hat die halbe Bar mitgehört.",

@@ -69,7 +69,7 @@ function stockCurve(locationId, commodityId, item, seed, economyClock, licensedS
     const depth = MARKET_DEPTH[commodityId] ?? Infinity;
     const cycleRng = seededRandom(`${seed}:${locationId}:${commodityId}:${Math.floor(economyClock / 180)}`);
     const cycle = randomBetween(cycleRng, -0.08, 0.08);
-    const scale = commodity.basePrice * (location.economy?.[commodityId] ?? 1)
+    const scale = commodity.basePrice * (1 + (item.eventBias ?? 0)) * (location.economy?.[commodityId] ?? 1)
         * (!commodity.legal && locationId !== 'rook' ? 1.1 : 1);
     const premium = !commodity.legal && !licensedSale ? BLACK_MARKET_PREMIUM : 1;
     return stock => {

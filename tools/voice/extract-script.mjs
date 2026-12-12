@@ -3,7 +3,8 @@ import {BAR_MESSAGES} from '../../src/game/localContracts.js';
 import {ADVENTURE_DIALOGUES} from '../../src/game/adventureDialogues.js';
 import {TRAVEL_RADIO} from '../../src/game/tutorialRadio.js';
 import {TUTORIAL_FLIGHT_LESSONS, TUTORIAL_STEPS} from '../../src/game/tutorialCampaign.js';
-import {LOCATIONS} from '../../src/game/data.js';
+import {LOCATIONS, MARKET_LOCATION_IDS} from '../../src/game/data.js';
+import {goodsAt, marketLine, MARKET_RADIO} from '../../src/game/marketEvents.js';
 import {DE_CATALOG} from '../../src/game/i18n-de.js';
 import {getLanguage,setLanguage} from '../../src/game/i18n.js';
 import {passages,passageRumour} from '../../src/game/passageDiscovery.js';
@@ -127,6 +128,24 @@ function chatterScript(add) {
         leaves(orders,'WING_REPLIES.'+who,(k,t)=>add('wingOrders',k,who==='rin'?'rin':['paul','stock-wing'],t,{urgent:true}));
     for (const item of TRAVEL_RADIO) add('tutorialRadio','TRAVEL_RADIO.'+item.id,
         item.speaker.includes('traffic control')?'stock-traffic-control':'stock-local-radio',item.text,{display:item.speaker});
+}
+function marketScript(add) {
+    const lang = getLanguage();
+    try {
+        for (const kind of Object.keys(MARKET_RADIO)) {
+            for (const port of MARKET_LOCATION_IDS) {
+                const goods = goodsAt(port, kind);
+                if (!goods) continue;
+                const read = channel => ['de', 'en'].map(language => {
+                    setLanguage(language);
+                    return marketLine({kind, port, goods}, channel);
+                });
+                const key = kind === 'convoy' ? kind + '.' + Object.keys(goods)[0] : kind;
+                add('marketEvents', 'MARKET_RADIO.' + key, 'stock-traffic-control', read('traffic'));
+                add('marketEvents', 'MARKET_RUMOURS.' + kind + '.' + port, 'stock-traffic', read('patron'), {context:'station'});
+            }
+        }
+    } finally {setLanguage(lang);}
 }
 function deedScript(add) {
     const regulars = Object.values(LOCATIONS).flatMap(loc => loc.people ?? [])
@@ -253,7 +272,7 @@ export async function extract() {
     adventureScript(ADVENTURE_DIALOGUES,add);
     for (const job of BAR_MESSAGES.values())
         add('localContracts', job.id + '.briefing', aliases[job.personId] ?? job.personId, job.briefing, {context:'station'});
-    stationScript(add,cast);chatterScript(add);flightGuidance(add);inlineScript(add);distressScript(add);deedScript(add);
+    stationScript(add,cast);chatterScript(add);flightGuidance(add);inlineScript(add);distressScript(add);deedScript(add);marketScript(add);
     const previous=await optionalJson(join(author,'script.json'));
     const lines=preservePoolIds([...ids.values()],previous?.lines && [...new Map(previous.lines.map(l=>[l.templateId??l.id,l.templateId?{...l,id:l.templateId}:l])).values()]);
     const byId=new Map(lines.map(line=>[line.id,line]));

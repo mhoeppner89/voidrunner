@@ -1,3 +1,4 @@
+import {marketReport, marketLine} from './marketEvents.js';
 import {barStory} from './worldDeeds.js';
 import { passageRumour, signalDetails, sitesByRoute } from './passageDiscovery.js';
 import {CAPITAL_MARKER_COUNT, ORDNANCE_MARKER_LIMIT} from './capitalMarkerCount.js';
@@ -22,7 +23,7 @@ import {RUN_EQUIPMENT_RARITY,RUN_WAVES,HULL_STAGES,DECISION_STAGES,isPendingDeci
 import {MAX_RUN_WINGMEN} from './shipPool.js';
 import { COMMODITIES, CONCORD_CAPITAL_CLASSES, DOCK_LOCATION_IDS, EQUIPMENT, FACTION_NAMES, GUILD_NAMES, GUILD_RANK_NAMES, guildStanding, dockArtId, LOCATIONS, SHIPS, SYSTEM_MAP_EXTENT, commodityIds, displaySpeed, navLocationIdsForSystem, routeDistanceBetween, ROUTE_DISTANCE_SCALE } from './data.js';
 import { GALAXY_SECTORS, JUMP_ROUTES, SYSTEMS, planRoute, routeAvailable } from './galaxy.js';
-import { cargoCapacity, cargoFree, cargoMass, currentProfitableRoutes, denPrice, knownMarketQuotes, quoteCommodityTrade, SYNDICATE_DEN_FAVOR } from './economy.js';
+import { cargoCapacity, cargoFree, cargoMass, currentProfitableRoutes, denPrice, knownMarketQuotes, liveBid, quoteCommodityTrade, SYNDICATE_DEN_FAVOR } from './economy.js';
 import { formatCredits, formatDuration, formatNumber } from './random.js';
 import { equipmentUnlocked, getEffectiveShipStats, dockServiceQuote, repaintCost } from './shipStats.js';
 import { AMMO_CAPACITY, WEAPON_ORDER, WEAPONS, TRACKING_LASER, LAUNCHERS, weaponForOutfit, launcherForOutfit, weaponRange, weaponShotDamage, weaponIdForOutfit, launcherMagazineEntries, weaponOwned } from './weapons.js';
@@ -3825,6 +3826,9 @@ export class GameUI {
     }
     barPeople(locationId = this.dockLocation) {
         const people=[...(LOCATIONS[locationId]?.people ?? []),...tutorialPeople(this.save,locationId)];
+        const report = locationId === this.save.player.dockedAt && marketReport(this.save, 'patron');
+        if (report) people.push({id:'stock-traffic', name:t('Freighter pilot'), role:'TRADE TIP',
+            portraitFaction:'independents', portraitIndex:0, report});
         return people.filter((person,index)=>people.findIndex(p=>p.id===person.id)===index&&this.contactInPort(person,locationId));
     }
     openBarMessage(id) {
@@ -3867,6 +3871,19 @@ export class GameUI {
         this.barPersonId = undefined;
         this.dialogueTopic = 'greeting';
         this.renderDock();
+        if (person.report) {
+            const story = {text:marketLine(person.report, 'patron'), deed:person.report, channel:'patron', next:'@end'};
+            const destinationId = person.report.port;
+            if (destinationId !== this.dockLocation) {
+                for (const commodityId of Object.keys(person.report.goods)) {
+                    const sellPrice = liveBid(this.save.world, destinationId, commodityId);
+                    this.rememberTradeTip({destinationId, commodityId, sellPrice});
+                }
+            }
+            this.startAdventure(person, {start:'news', nodes:{news:story}});
+            this.adventure.greetingPending = false;
+            return;
+        }
         const firstMeeting = !(this.save.world.npcMemory?.[person.id]?.topics?.greeting > 0);
         const conversation=tutorialConversation(this.save,person.id,this.dockLocation);
         const authored=ADVENTURE_DIALOGUES[conversation];
