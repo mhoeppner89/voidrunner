@@ -65,7 +65,8 @@ export function splitStock(lines,casting) {
         for(const row of rows){
             const kind=row.source.key.replace(/\.\d+(?:\.new-\d+)?$/,'').split('.').at(-1);
             if(!kinds.has(kind))kinds.set(kind,voices.map(()=>0));
-            const counts=kinds.get(kind),key=row.text.de;
+            // The same witness calls twice, once on the route and again on arrival.
+            const counts=kinds.get(kind),key=row.source.file==='src/game/routeRadio.js' ? row.display : row.text.de;
             let index=assigned.get(key);
             if(index===undefined){index=voices.map((_,i)=>i).sort((a,b)=>counts[a]-counts[b]||total[a]-total[b]||a-b)[0];assigned.set(key,index);total[index]++;}
             counts[index]++;row.voice=voices[index];

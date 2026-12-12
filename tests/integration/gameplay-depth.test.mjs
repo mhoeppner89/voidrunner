@@ -68,6 +68,8 @@ test('rival birth and return gates survive save import and never reroll the pinn
     s.missionCommsActive=()=>true;tickMemory(s);assert.equal(w.rival.meetings,1);
     s.missionCommsActive=()=>false;scheduleMemoryArrival(s,false,()=>0);tickMemory(s);
     const lead=s.ships.at(-1);assert.ok(lead.rival && lead.noSurrender && !lead.rivalEscort);
+    assert.equal(w.rival.gun.tier,2,'the saved prize still progresses');
+    assert.ok(lead.equipmentRecords.every(e=>e.item.tier===1),'the fitted prize respects the Balor hull cap');
     assert.equal(lead.voiceId,ship.voiceId);assert.equal(lead.hullId,ship.hullId);assert.equal(lead.portraitIndex,ship.portraitIndex);assert.match(s.lines.at(-1)[1],/Meridian/);
     lead.velocity=[3,0,-12];lead.gunWear=.1;checkpointRival(s,lead);
     const again=hydrateSave(JSON.parse(JSON.stringify(s.save)));assert.equal(again.world.rival.active.hull,lead.hull);
@@ -112,6 +114,7 @@ test('a returning warrant has the same pilot and pays once with the actual fitte
     const balance=s.save.player.credits;
     s.destroyShip(third,'player');
     assert.equal(w.rival,null);assert.equal(third.bountyValue,1500);
+    assert.deepEqual(w.deeds.map(d => [d.kind,d.name]), [['rival',third.name]]);
     assert.equal(s.save.player.credits-balance,warrants[0].reward+1500);
     assert.equal(s.save.activeMissions.length,0);
     assert.equal(third.missionId,warrants[0].id);assert.equal(third.prizeGunId,fitted.id);

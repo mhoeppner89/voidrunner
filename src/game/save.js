@@ -3,6 +3,7 @@ export { SETTINGS_KEY } from './storageKeys.js';
 import { defaultControllerBindings, normalizeControllerBindings } from './controllerBindings.js';
 import {normalizeExploration} from './explorationData.js';
 import {normalizeDistress} from './distressData.js';
+import {normalizeDeeds} from './worldDeeds.js';
 import {normalizeCareerLoot} from './careerLoot.js';
 import {normalizePaintDesign} from './paintDesign.js';
 import {FLEET_PAINTS} from './fleetPaintCatalog.js';
@@ -242,7 +243,7 @@ export const createNewSave = (seed = (Date.now() ^ Math.floor(Math.random() * 0x
             // powered down in place) or 'fled' (they ran after surrendering): a
             // later spawn of the same name recognizes the player — captured
             // pilots defer, escaped ones come back wary (see spawnShip).
-            rival: null, memoryArrival: null, backupReadyAt: 0,
+            deeds: [], rival: null, memoryArrival: null, backupReadyAt: 0,
             surrenderedTo: {},
             scannedNodes: [],
             danger: 0.8,
@@ -816,6 +817,7 @@ export const hydrateSave = (candidate) => {
             // Legacy saves stored surrendered callsigns as a plain array (no
             // capture/fled distinction); default those to 'captured' so existing
             // recognition behavior is preserved.
+            deeds: normalizeDeeds(candidate.world?.deeds, positive(candidate.world?.time)),
             rival: normalizeRival(candidate.world?.rival),
             backupReadyAt: positive(candidate.world?.backupReadyAt),
             memoryArrival: normalizeMemoryArrival(candidate.world?.memoryArrival),

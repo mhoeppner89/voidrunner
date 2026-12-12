@@ -73,7 +73,7 @@ function stockCurve(locationId, commodityId, item, seed, economyClock, licensedS
 }
 export const marketPrice = (locationId, commodityId, item, seed, economyClock) =>
     stockCurve(locationId, commodityId, item, seed, economyClock)(item.supply);
-function liveBid(world, locationId, commodityId) {
+export function liveBid(world, locationId, commodityId) {
     const item = world.market[locationId]?.[commodityId];
     if (!item) return undefined;
     return stockCurve(locationId, commodityId, item, world.seed, world.economyClock, true)(item.supply + 1);

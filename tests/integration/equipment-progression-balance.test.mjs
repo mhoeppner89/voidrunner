@@ -117,15 +117,15 @@ test('oversized power modules also pay the load, while returning to matching gea
  assert.equal(fits[0].overTierLoad,0);assert.ok(fits[0].reactorOutput>fits[1].reactorOutput&&fits[1].reactorOutput>fits[2].reactorOutput);
  const returned=balanceFit('wayfarer',[],[records[0].id]).stats;assert.deepEqual(returned,fits[0]);
 });
-test('ordinary rolls are mostly plain, and luck from danger and pilot rank shifts them toward better grades',()=>{
+test('ordinary rolls are mostly plain, and luck shifts them toward better grades',()=>{
  const roll=luck=>{const counts={common:0,uncommon:0,rare:0,epic:0,named:0};let x=123456;
   const rng=()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};
   for(let i=0;i<10000;i++){const r=rollEquipmentRecord('beam-emitter',rng,1,`eq-roll-${i}`,{luck});counts[r.rarity]++;}return counts;};
- const base=roll(0),deep=roll(.85);
+ const base=roll(0),luckyRolls=roll(.85);
  // Drops stay scarce: dealers are the dependable source, colour is an event.
  assert.ok(base.common>8600&&base.common<9000,JSON.stringify(base));assert.ok(base.uncommon>780&&base.uncommon<1060,JSON.stringify(base));
  assert.ok(base.rare>160&&base.rare<290,JSON.stringify(base));assert.ok(base.epic>20&&base.epic<80,JSON.stringify(base));assert.ok(base.named<35,JSON.stringify(base));
- assert.ok(deep.common<base.common*.9&&deep.epic>base.epic*3&&deep.named>base.named*4,JSON.stringify(deep));
+ assert.ok(luckyRolls.common<base.common*.9&&luckyRolls.epic>base.epic*3&&luckyRolls.named>base.named*4,JSON.stringify(luckyRolls));
  // Hardware without a legendary design rolls epic instead.
  let y=7;const rng=()=>{y=(Math.imul(y,1664525)+1013904223)>>>0;return y/4294967296;};
  for(let i=0;i<4000;i++)assert.notEqual(rollEquipmentRecord('radar-mk2',rng,1,`eq-radar-${i}`,{luck:2}).rarity,'named');

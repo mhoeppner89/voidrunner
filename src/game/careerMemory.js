@@ -14,6 +14,7 @@ import {resolveFleetPaint} from './fleetPaintCatalog.js';
 import {restoreFighterDrive} from './weaponFlight.js';
 import {stationSurfaceDistance, STATION_LANDING_CLEARANCE_RANGE} from './stationTraffic.js';
 import {rivalReading, rivalVoices, voicedIndex} from './shipVoices.js';
+import {DEED_LINES, deedLineIndex, recentDeed, recordDeed} from './worldDeeds.js';
 import {getLanguage,t} from './i18n.js';
 
 export const MEMORY_LINES = {
@@ -57,6 +58,21 @@ function depart(s,ship) {
     s.renderer.spawnHyperdriveStreak?.(ship.position,ship.velocity,undefined,ship.id);
     ship.hull=-1;
 }
+// Replace an existing optional line only after its normal seeded draw.
+// The patrol's order to stop remains essential, including the instruction.
+export function sayDeed(s, ship, channel, {report, replaces} = {}) {
+    if (!quietSpace(s) || channel !== 'traffic' && !ship.playerIdentified) return false;
+    const deed = recentDeed(s.save, channel, report);
+    if (!deed) return false;
+    const pool = DEED_LINES[channel][deed.kind];
+    const start = ship.pilot.temperament === 'timid' ? pool.length - 1 : deedLineIndex(s.save, deed, pool);
+    const line = pool[voicedIndex(s.voice, ship, pool, start)];
+    const order = channel === 'patrol' && deed.kind !== 'assist';
+    if (!s.sayPilotLine(ship, line, {tier: order ? 'essential' : 'ambient', replaces})) return false;
+    deed.heard[channel] = s.save.world.time;
+    return true;
+}
+
 export function patrolGreeting(s,ship) {
     if(ship.saidStanding || !political(ship.faction) || ship.role!=='patrol' || !quietSpace(s))return;
     const rep=s.save.player.reputation[ship.faction];
@@ -181,8 +197,10 @@ export function spawnRival(s,position,mission,restoring=false) {
         r.meetings++;r.lastReturn=world.time;
     }
     const rarity=r.gun.rarity==='named' && ownedLegendaries(s.save.player).has(r.gun.baseId)?'epic':r.gun.rarity;
+    // Keep saved progression intact when the hull limits the fitted prize.
     const localTier=snapshot?.gunTier ?? Math.min(r.gun.tier,careerRaidTier(s.careerRegionAt(position))+1);
-    fitted.item=createEquipmentRecord(r.gun.baseId,{...r.gun,id:fitted.item.id,rarity,tier:localTier});
+    const tier=Math.min(localTier,SHIPS[lead.hullId].tier);
+    fitted.item=createEquipmentRecord(r.gun.baseId,{...r.gun,id:fitted.item.id,rarity,tier});
     r.gun.rarity=fitted.item.rarity;
     lead.combatFit.guns[fitted.index]=fitted.item.id;
     lead.combatFit.weaponDefinitions[lead.combatFit.gunIndices.indexOf(fitted.index)]=weaponForOutfit(fitted.item.id);
@@ -226,6 +244,7 @@ export function endRival(s,ship,attackerId) {
     transmit(s,ship,pickLine(s,ship,'death'));
     const warrant=s.save.activeMissions.find(m=>m.rival || m.id===r.originalWarrant);
     if(attackerId==='player'){
+        recordDeed(s, 'rival', r.callsign);
         if(warrant)ship.missionId=warrant.id;
         ship.bountyValue=500*r.meetings;
         ship.prizeGunId=primary(ship)?.item.id;
@@ -268,7 +287,7 @@ export function tickMemory(s) {
         s.backupClearAt=undefined;s.fightSince??=now;
         if(s.backupSent)attacker.backupEngaged=true;
         if(backup)for(const ally of s.ships)if(ally.backup && ally.hull>0)ally.backupTarget=attacker;
-        if(!s.backupSent && !warrant && !isTutorialActive(s.save) && political(faction)
+        if(!s.backupSent && !warrant && !world.distress?.active && !isTutorialActive(s.save) && political(faction)
             && player.reputation[faction]>=ALLIED_REPUTATION && now-s.fightSince>=20
             && now >= (world.backupReadyAt??0) && !s.missionCommsActive()){
             spawnPatrol(s,true,attacker,attacker.proxRng);

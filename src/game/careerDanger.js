@@ -1,4 +1,8 @@
-// Career geography controls frequency and fleet strength, never a hull's equipment.
+// The stock Hestia and Mercury contract ceilings also start the next equipment tier.
+export const TIER_II_DANGER = .45;
+export const TIER_III_DANGER = .70;
+export const careerEquipmentTier = region => region.danger >= TIER_III_DANGER ? 3 : region.danger >= TIER_II_DANGER ? 2 : 1;
+
 const SYSTEM_DANGER = Object.freeze({
     'helios-verge': .18, thalassa: .22, crosswind: .18, needlepoint: .43, breakwater: .12,
     dovetail: .34, siltbank: .28, 'horizon-drift': .21, 'kestrel-gap': .56, latchkey: .30,

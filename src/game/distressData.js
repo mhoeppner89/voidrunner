@@ -6,17 +6,23 @@
 // hydrator can import this module without pulling in the flight runtime.
 import {CONVOY_POSITION} from './explorationData.js';
 import {cargoFree} from './economy.js';
-import {getLanguage} from './i18n.js';
-import {seededRandom} from './random.js';
+import {COMMODITIES, LOCATIONS} from './data.js';
+import {ROUTE_RADIO} from './routeRadio.js';
+import {rollPilot} from './pilots.js';
+import {careerCombatHull} from './careerDanger.js';
+import {smuggleOffer, warrantFormation, warrantReward} from './missions.js';
+import {getLanguage, t} from './i18n.js';
+import {proceduralCallsign, seededRandom} from './random.js';
 
 export const distressText = text => Array.isArray(text) ? text[getLanguage() === 'de' ? 0 : 1] : text;
 
 export const DISTRESS_PHASES = Object.freeze(['signal', 'discovered', 'involved', 'resolved', 'abandoned']);
 export const DISTRESS_ACTIVE_PHASES = Object.freeze(['signal', 'discovered', 'involved']);
-export const DISTRESS_FIRST_MIN = 240;
-export const DISTRESS_FIRST_MAX = 420;
-export const DISTRESS_GAP_MIN = 360;
-export const DISTRESS_GAP_MAX = 600;
+export const DISTRESS_FIRST_MIN = 120;
+export const DISTRESS_FIRST_MAX = 240;
+export const DISTRESS_GAP_MIN = 150;
+export const DISTRESS_GAP_MAX = 210;
+export const DISTRESS_TYPE_COOLDOWN = 900;
 export const DISTRESS_SIGNAL_TIMEOUT = 600;
 // What a baited call carries. A genuine crew names its own trouble, so only the
 // trap needs borrowed words: it picks one of these maydays and never says what
@@ -87,6 +93,20 @@ const p = (key, name, hullId, offset) => ({key, name, hullId, role: 'pirate', of
 
 // Each variant carries two authored setups. A setup varies the caller, hulls,
 // names, circumstances and the resource the crew actually needs.
+// Radio keys stay in English until playback so the catalogue and script
+// extractor share one translation even if the pilot changes language.
+function routeCall(caller, radio, context, details) {
+    return {caller, vessel: caller, context, radio, get signal() { return t(radio.signal); }, ...details};
+}
+const duel = (patrol, pirate, hullId) => [
+    {key: 'patrol', name: patrol, hullId, role: 'patrol', faction: 'concord', offset: [-210, 30, 0]},
+    p('talon', pirate, 'scrapper', [210, -30, 0]),
+];
+const derelict = (name, commodity) => ({
+    commodity, wreck: {name, derelict: 'atlas-freighter', cargo: [{commodity: 'scrap', quantity: 1}]},
+    actors: [p('lurker', 'Latch', 'scrapper', [620, 90, -440])],
+});
+
 const VARIANTS = [
     {
         id: 'convoy',
@@ -532,6 +552,58 @@ const VARIANTS = [
             },
         ],
     },
+    {
+        id: 'skirmish', title: ['Gefecht', 'Skirmish'], weight: 12,
+        setups: [
+            routeCall('Wayward',
+                ROUTE_RADIO.skirmish[0],
+                ['Concord gegen Red Talons', 'Concord against Red Talons'], {
+                    actors: duel('Kite', 'Red Knave', 'talon'),
+                }),
+            routeCall('Swift Tern',
+                ROUTE_RADIO.skirmish[1],
+                ['Red Talons gegen Concord', 'Red Talons against Concord'], {
+                    actors: duel('Finch', 'Razor', 'blade'),
+                }),
+        ],
+    },
+    {
+        id: 'handoff', title: ['Schmuggelfracht', 'Smuggler handoff'], weight: 12,
+        setups: [
+            routeCall('Grey Petrel',
+                ROUTE_RADIO.handoff[0],
+                ['Versiegelte Elektronik', 'Sealed electronics'], {
+                    commodity: 'electronics', actors: [v('courier', 'Grey Petrel', 'mule', 'trader', [0, 0, 0])],
+                }),
+            routeCall('Little Luck',
+                ROUTE_RADIO.handoff[1],
+                ['Versiegelte Medikamente', 'Sealed medicine'], {
+                    commodity: 'medicine', actors: [v('courier', 'Little Luck', 'mule', 'trader', [0, 0, 0])],
+                }),
+        ],
+    },
+    {
+        id: 'recorder', title: ['Bordaufzeichnung', 'Derelict recorder'], weight: 12,
+        setups: [
+            routeCall('Oriole',
+                ROUTE_RADIO.recorder[0],
+                ['Verlassener Frachter North Star', 'Abandoned freighter North Star'], derelict('North Star', 'medicine')),
+            routeCall('Last Ferry',
+                ROUTE_RADIO.recorder[1],
+                ['Treibendes Wrack Calico', 'Drifting wreck Calico'], derelict('Calico', 'electronics')),
+        ],
+    },
+    {
+        id: 'sighting', title: ['Gesuchter Pilot', 'Bounty sighting'], weight: 12,
+        setups: [
+            routeCall('Copper Rose',
+                ROUTE_RADIO.sighting[0],
+                ['Einzelner Pirat', 'Lone pirate'], {escortCount: 0}),
+            routeCall('Green River',
+                ROUTE_RADIO.sighting[1],
+                ['Piratenduo', 'Pirate pair'], {escortCount: 1}),
+        ],
+    },
 ];
 
 export const DISTRESS_VARIANTS = Object.freeze(VARIANTS);
@@ -634,7 +706,7 @@ export function normalizeDistressActors(candidate) {
             gunsDamaged: raw.gunsDamaged === true,
             driveWear: Math.max(0, finite(raw.driveWear, 0)),
             crippled: raw.crippled === true,
-            destroyed: raw.destroyed === true,
+            destroyed: raw.destroyed === true || raw.captured === true,
             surrendered: raw.surrendered === true,
         });
     }
@@ -732,6 +804,8 @@ function normalizeHistory(candidate) {
             id: shortString(raw.id, 40) || `distress-archive-${out.length}`,
             variant: raw.variant,
             setup: clamp(Number(raw.setup) | 0, 0, 1),
+            ...(LOCATIONS[raw.lead?.port] && COMMODITIES[raw.lead.goods] && Number.isFinite(raw.lead.price) &&
+                Number.isFinite(raw.lead.seenAt) ? {lead: raw.lead} : {}),
             outcome: shortString(raw.outcome, 32) || 'archived',
             at: Math.max(0, finite(raw.at, 0)),
             reward: Math.max(0, Math.min(20000, finite(raw.reward, 0))),
@@ -796,9 +870,10 @@ export function normalizeDistress(world) {
     raw.active = renamed(raw.active);
     if (Array.isArray(raw.history)) raw.history = raw.history.map(renamed);
     if (Array.isArray(raw.lastVariants)) raw.lastVariants = raw.lastVariants.map(v => v === 'fuel' ? 'power' : v);
+    const resultHistory = normalizeHistory(raw.history);
     const result = {
         active: normalizeActive(raw.active),
-        history: normalizeHistory(raw.history),
+        history: resultHistory,
         nextAt: Math.max(0, finite(raw.nextAt, 0)),
         counter: Math.max(0, Math.min(9999, Number(raw.counter) | 0)),
         lastVariants: Array.isArray(raw.lastVariants)
@@ -807,6 +882,12 @@ export function normalizeDistress(world) {
         // Which setup of a variant ran last, so the second caller of the same
         // category is not followed by the first one again.
         lastSetups: normalizeLastSetups(raw.lastSetups),
+        // Passes do not appear in the journal. Keep their timestamps separately.
+        offeredAt: Object.fromEntries(DISTRESS_VARIANT_IDS.flatMap(id => {
+            const at = raw.offeredAt?.[id] ?? (raw.active?.variant === id ? raw.active.createdAt
+                : resultHistory.find(entry => entry.variant === id && entry.outcome !== 'survivors-delivered')?.at);
+            return Number.isFinite(at) ? [[id, at]] : [];
+        })),
         migrated: raw.migrated === true,
     };
     if (!result.migrated) {
@@ -891,6 +972,7 @@ export function distressObjective(active, save) {
     // variant here would announce a trap from the cockpit glass.
     if (!distressRevealed(active)) return ['Notruf · Peilung folgen', 'Distress call · follow the bearing'];
     const data = distressSetup(active.variant, active.setup);
+    if (data.radio) return data.context;
     const alive = (active.actors ?? []).filter(actor => !actor.destroyed && actor.hull > 0);
     switch (active.variant) {
         case 'convoy': {
@@ -970,6 +1052,7 @@ export function distressObjective(active, save) {
 
 export function distressOpenLine(active) {
     const data = distressSetup(active.variant, active.setup);
+    if (data.radio) return t(active.progress?.pickupFollowed ? data.radio.arrival : data.radio.signal);
     return distressText(active.progress?.pickupFollowed ? arrivalLine(active) : data.signal);
 }
 
@@ -1070,10 +1153,15 @@ export function distressOutcomeText(entry) {
     const title = distressVariant(entry.variant)?.title ?? ['Notruf', 'Distress call'];
     const outcome = entry.outcome;
     const reward = entry.reward > 0 ? ` · ${entry.reward.toLocaleString(getLanguage() === 'de' ? 'de-DE' : 'en-US')} cr` : '';
+    if (outcome === 'won') return [`${distressText(title)} · gewonnen${reward}`, `${distressText(title)} · won${reward}`];
+    if (outcome === 'accepted') return ['Schmuggelfracht übernommen', 'Smuggled cargo aboard'];
+    if (outcome === 'claimed') return ['Kopfgeld kassiert', 'Bounty collected'];
+    if (outcome === 'recorded') return ['Bordaufzeichnung geborgen', 'Recorder recovered'];
     if (outcome === 'rescued') return [`${distressText(title)} · gerettet${reward}`, `${distressText(title)} · rescued${reward}`];
     if (outcome === 'salvaged') return [`${distressText(title)} · Wrack geborgen${reward}`, `${distressText(title)} · wreck recovered${reward}`];
     if (outcome === 'repaired') return [`${distressText(title)} · repariert${reward}`, `${distressText(title)} · repaired${reward}`];
     if (outcome === 'escaped') return [`${distressText(title)} · freier Kurs${reward}`, `${distressText(title)} · clear vector${reward}`];
+    if (outcome === 'lost' && entry.variant !== 'debris') return ['Schiff verloren', 'Ship lost'];
     if (outcome === 'lost') return [`${distressText(title)} · im Sturm verloren`, `${distressText(title)} · lost in the storm`];
     if (outcome === 'supplied') return [`${distressText(title)} · versorgt${reward}`, `${distressText(title)} · supplied${reward}`];
     if (outcome === 'returned') return [`${distressText(title)} · Fracht zurückgegeben${reward}`, `${distressText(title)} · cargo returned${reward}`];
@@ -1085,6 +1173,32 @@ export function distressOutcomeText(entry) {
     if (outcome === 'failed') return [`${distressText(title)} · gescheitert`, `${distressText(title)} · failed`];
     if (outcome === 'withdrawn') return [`${distressText(title)} · abgebrochen`, `${distressText(title)} · withdrawn`];
     return [`${distressText(title)} · unbeantwortet`, `${distressText(title)} · unanswered`];
+}
+
+// The source port and rank are fixed at pickup. Rebuild the offer from
+// those scalars and the event seed, including after a checkpoint reload.
+export function routeTerms(active, save) {
+    const {origin, port, rank} = active.progress;
+    if (!LOCATIONS[origin]) return;
+    const setup = distressSetup(active.variant, active.setup);
+    const rng = seededRandom(active.seed + ':terms');
+    if (active.variant === 'handoff' && LOCATIONS[port])
+        return smuggleOffer(save, {id: active.id, locationId: origin, destination: port,
+            commodity: setup.commodity, quantity: 3, issuer: active.caller, rng, rank});
+    if (active.variant === 'sighting') {
+        const region = LOCATIONS[origin].security;
+        const pilot = rollPilot(rng, .35 + region.danger * .3, 'pirates');
+        const hullId = careerCombatHull('pirates', 'bounty', region, rng);
+        return {id: active.id, targetName: proceduralCallsign(rng), pilot, hullId, escortCount: setup.escortCount,
+            reward: warrantReward(origin, origin, pilot.tier, hullId, setup.escortCount, rank)};
+    }
+}
+
+export function recorderLeadText(lead, now) {
+    return t('{port} · {goods} · {price} cr · {age} s ago', {
+        port: LOCATIONS[lead.port].name, goods: t(COMMODITIES[lead.goods].name),
+        price: lead.price, age: Math.max(0, Math.round(now - lead.seenAt)),
+    });
 }
 
 export function distressJournal(save) {
@@ -1106,7 +1220,7 @@ export function distressJournal(save) {
         });
     }
     for (const entry of (data.history ?? []).slice(0, 3))
-        rows.push({title: distressText(distressVariant(entry.variant)?.title ?? ['Notruf', 'Distress call']), text: distressText(distressOutcomeText(entry)), actions: []});
+        rows.push({title: distressText(distressVariant(entry.variant)?.title ?? ['Notruf', 'Distress call']), text: entry.lead ? recorderLeadText(entry.lead, save.world.time) : distressText(distressOutcomeText(entry)), actions: []});
     return rows;
 }
 
@@ -1186,6 +1300,35 @@ export function distressDialogue(conversationId, save) {
     }
 
     switch (active.variant) {
+        case 'skirmish':
+        case 'handoff':
+        case 'recorder':
+        case 'sighting': {
+            node.text = scene;
+            const leave = choice(['Ich halte mich raus.', 'I’ll stay out of it.'], 'decline');
+            if (active.phase === 'involved') {
+                node.choices = [choice(['Ich bleibe dran.', 'I’m on it.'], 'close'), choice(['Ich drehe ab.', 'I’m breaking off.'], 'withdraw')];
+            } else if (active.variant === 'skirmish') {
+                node.choices = [choice(['Concord helfen.', 'Back Concord.'], 'concord'),
+                    choice(['Den Talons helfen.', 'Back the Talons.'], 'pirates'), leave];
+            } else if (active.variant === 'handoff') {
+                const offer = routeTerms(active, save);
+                const terms = offer && LOCATIONS[offer.destination];
+                const ready = terms && cargoFree(player) >= offer.quantity && player.credits >= offer.deposit && save.activeMissions.length < 6;
+                if (terms) node.text += '\n\n' + t('{port} · {units} t · {pay} cr · bond {bond} cr', {
+                    port: terms.name, units: offer.quantity, pay: offer.reward, bond: offer.deposit,
+                });
+                node.choices = [ready ? choice(['Ich übernehme die Kisten.', 'I’ll take the crates.'], 'take-cargo')
+                    : choice(['Später noch mal.', 'Check back later.'], 'close'), leave];
+            } else if (active.variant === 'recorder') {
+                node.choices = [choice(['Ich untersuche das Wrack.', 'I’ll check the wreck.'], 'inspect'), leave];
+            } else {
+                const warrant = routeTerms(active, save);
+                if (warrant) node.text += '\n\n' + warrant.targetName + ' · ' + warrantFormation(warrant) + ' · ' + warrant.reward + ' cr';
+                node.choices = [choice(['Ich nehme die Verfolgung auf.', 'I’ll give chase.'], 'chase'), leave];
+            }
+            break;
+        }
         case 'convoy': {
             if (active.phase === 'involved') {
                 const total = data.victims ?? 0;

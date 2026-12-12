@@ -8,6 +8,7 @@ import {DE_CATALOG} from '../../src/game/i18n-de.js';
 import {getLanguage,setLanguage} from '../../src/game/i18n.js';
 import {passages,passageRumour} from '../../src/game/passageDiscovery.js';
 import {pirateVoicePools,rivalVoices,rivalReading} from '../../src/game/shipVoices.js';
+import {DEED_LINES} from '../../src/game/worldDeeds.js';
 import {PILOT_LINES} from '../../src/game/pilots.js';
 import {FREIGHTER_LOGS,explorationDialogue} from '../../src/game/explorationData.js';
 import {RUN_WAVES} from '../../src/game/arenaRun.js';
@@ -127,6 +128,17 @@ function chatterScript(add) {
     for (const item of TRAVEL_RADIO) add('tutorialRadio','TRAVEL_RADIO.'+item.id,
         item.speaker.includes('traffic control')?'stock-traffic-control':'stock-local-radio',item.text,{display:item.speaker});
 }
+function deedScript(add) {
+    const regulars = Object.values(LOCATIONS).flatMap(loc => loc.people ?? [])
+        .filter(p => p.dockRegular && !p.story).map(p => aliases[p.id] ?? p.id);
+    const speakers = {family:['mara','rin'], patron:regulars, traffic:'stock-traffic-control',
+        pirate:pirates, patrol:'stock-patrol-concord'};
+    for (const [channel, pool] of Object.entries(DEED_LINES)) {
+        const station = channel === 'family' || channel === 'patron';
+        leaves(pool, 'DEED_LINES.' + channel, (key, text) =>
+            add('worldDeeds', key, speakers[channel], text, {context:station ? 'station' : 'radio', urgent:channel === 'pirate'}));
+    }
+}
 function flightGuidance(add) {
     const all=['rin','paul','wanderer'];
     const shared=new Set(['route','drive','cruise','align']);
@@ -241,7 +253,7 @@ export async function extract() {
     adventureScript(ADVENTURE_DIALOGUES,add);
     for (const job of BAR_MESSAGES.values())
         add('localContracts', job.id + '.briefing', aliases[job.personId] ?? job.personId, job.briefing, {context:'station'});
-    stationScript(add,cast);chatterScript(add);flightGuidance(add);inlineScript(add);distressScript(add);
+    stationScript(add,cast);chatterScript(add);flightGuidance(add);inlineScript(add);distressScript(add);deedScript(add);
     const previous=await optionalJson(join(author,'script.json'));
     const lines=preservePoolIds([...ids.values()],previous?.lines && [...new Map(previous.lines.map(l=>[l.templateId??l.id,l.templateId?{...l,id:l.templateId}:l])).values()]);
     const byId=new Map(lines.map(line=>[line.id,line]));

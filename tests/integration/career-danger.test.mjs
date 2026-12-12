@@ -4,7 +4,7 @@ import {fixture} from '../helpers/session.mjs';
 import * as THREE from '../../vendor/three.module.min.js';
 import {LOCATIONS,SHIPS,sectorEncounterChance} from '../../src/game/data.js';
 import {SYSTEMS,getRoute,jumpPiracyRisk} from '../../src/game/galaxy.js';
-import {careerRegion,careerGroupSize,careerCombatHull,careerPilotTier,portPoliceStrength} from '../../src/game/careerDanger.js';
+import {careerRegion,careerEquipmentTier,careerGroupSize,careerCombatHull,careerPilotTier,portPoliceStrength} from '../../src/game/careerDanger.js';
 import {contractRegionDanger,generateMissionOffers} from '../../src/game/missions.js';
 import {seededRandom} from '../../src/game/random.js';
 import {createNewSave} from '../../src/game/save.js';
@@ -96,6 +96,49 @@ test('actual position controls geography and pilots; selecting a distant dangero
     assert.equal(s.careerRegionAt().danger,.42);assert.equal(s.getWorldZone(),'graveyard');
     assert.equal(s.spawnThreat(s.save.player.position),.42);
     s.save.player.position=[-30000,200,-30000];assert.equal(s.careerLocationAt(),undefined);assert.equal(s.careerRegionAt().danger,.18);
+});
+test('career equipment steps up at the stock fit ceilings and stays tier I throughout Helios Verge',()=>{
+    for (const [danger,tier] of [[.449,1],[.45,2],[.699,2],[.70,3]])
+        assert.equal(careerEquipmentTier({danger}),tier);
+    const home=career();
+    assert.equal(careerEquipmentTier(home.careerRegionAt()),1);
+    for (const id of SYSTEMS['helios-verge'].locationIds)
+        assert.equal(careerEquipmentTier(home.careerRegionAt(LOCATIONS[id].position)),1,id);
+});
+test('career equipment uses the ship’s spawn region even when the pilot is elsewhere',()=>{
+    const s=career('pale-ring','nacre');
+    for (const [id,tier] of [['nacre',1],['shepherd',2],['pale-rings',3]]) {
+        const ship=s.spawnShip('pirate',[...LOCATIONS[id].position],undefined,undefined,{tier:'novice'},{hullId:'astra'});
+        assert.ok(ship.equipmentRecords.length);
+        for (const {item,key,index} of ship.equipmentRecords) {
+            assert.equal(item.tier,tier,id);
+            assert.equal(ship.combatFit[key][index],item.id);
+        }
+    }
+});
+test('dangerous regions fill every standard career fit up to the hull tier without reactor overload',()=>{
+    const s=career('redwake');
+    for (const [hullId,hull] of Object.entries(SHIPS)) {
+        const ship=s.spawnShip('pirate',s.save.player.position,undefined,undefined,{tier:'veteran'},{hullId});
+        assert.ok(ship.equipmentRecords.length,hullId);
+        for (const {item} of ship.equipmentRecords) assert.equal(item.tier,hull.tier,hullId);
+        assert.equal(ship.combatFit.stats.overTierLoad,0,hullId);
+    }
+});
+test('region changes item tiers without changing pilot rarity, affixes or rolls',()=>{
+    for (const tier of ['novice','veteran','ace']) {
+        const sample=id=>{
+            const s=career('pale-ring');
+            return Array.from({length:12},()=>{
+                const ship=s.spawnShip('pirate',LOCATIONS[id].position,undefined,undefined,{tier},{hullId:'demon'});
+                return ship.equipmentRecords.map(({item})=>item);
+            });
+        };
+        const grades=sample=>sample.map(items=>items.map(({rarity,affixes,rolls})=>({rarity,affixes,rolls})));
+        const home=sample('nacre'),middle=sample('shepherd'),deep=sample('pale-rings');
+        assert.deepEqual(grades(middle),grades(home));
+        assert.deepEqual(deep,middle,'the same Morrigan keeps its tier II fit in tier III space');
+    }
 });
 test('lawful independent and military ports protect approaches; pirate ports do not count as police',()=>{
     for(const id of ['helix','rook','haven','blackglass','cinder']) {

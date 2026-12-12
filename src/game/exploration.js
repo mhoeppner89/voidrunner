@@ -164,7 +164,7 @@ export const ExplorationMethods={
    if(near(p.position,FREIGHTER_POSITION,7000)){actors(this,'salvagers');if((q.actors.salvagers?.length??0)===2&&q.actors.salvagers.every(a=>a.hull<=0||a.surrendered))unlockFinalLoot(this,true);}
    if(near(p.position,FREIGHTER_POSITION,7000))this.nextEncounterAt=Math.max(this.nextEncounterAt??0,now+20);
    else this.ships=this.ships.filter(a=>a.explorationGroup!=='salvagers');
-  }else if(q.finale==='available'&&near(p.position,FREIGHTER_POSITION,1100)&&clearBattle(this)){
+  }else if(q.finale==='available'&&!this.save.world.distress?.active&&near(p.position,FREIGHTER_POSITION,1100)&&clearBattle(this)){
    actors(this,'salvagers');
    if(this.ships.some(a=>a.explorationGroup==='salvagers'&&(a.hostile||a.playerDamageTaken>0))){startSalvageFight(this);this.persistSave();}
    else if(near(p.position,FREIGHTER_POSITION,450)&&now>=(this.explorationOfferAt??0)&&offer(this))this.explorationOfferAt=now+60;
