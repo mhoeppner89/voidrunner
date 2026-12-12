@@ -156,6 +156,7 @@ test('stock casting keeps the temperament draw stable across ranks and preserves
 
 test('each actor owns every bark its temperament can say, including shared and ace lines',async()=>{
     const {pirateVoicePools}=await import('../../src/game/shipVoices.js');
+    const {SKIRMISH_THANKS}=await import('../../src/game/routeRadio.js');
     const {PILOT_LINES}=await import('../../src/game/pilots.js');
     const {declaration,literal}=await import('../../tools/voice/source.mjs');
     const {GUILD_RANK_NAMES}=await import('../../src/game/data.js');
@@ -171,6 +172,7 @@ test('each actor owns every bark its temperament can say, including shared and a
         'Okay, okay! Engines are dead! I give up!', 'Nothing worth the wait. Fly on, spacer.');
     for(const [type,actors] of Object.entries(pirateVoicePools)){
         const own=[...shared,...game('PIRATE_CHASE_LINES')[type],...flatten(PILOT_LINES[type])];
+        if(type==='steady')own.push(SKIRMISH_THANKS.pirates);
         const expected=new Set(own.flatMap(t=>t.includes('{rank}')?GUILD_RANK_NAMES.bounty.map(r=>t.replace('{rank}',r)):t));
         for(const actor of actors){
             const rows=lines.filter(l=>l.speaker===actor && !l.source.key.startsWith('MEMORY_LINES.'));

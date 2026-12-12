@@ -1,3 +1,5 @@
+import {SKIRMISH_THANKS} from '../../src/game/routeRadio.js';
+import {stockVoicePools} from '../../src/game/shipVoices.js';
 import {DISTRESS_VARIANTS, DISTRESS_INTERCEPTS, distressDialogue} from '../../src/game/distressData.js';
 import {getLanguage, setLanguage} from '../../src/game/i18n.js';
 import {createNewSave} from '../../src/game/save.js';
@@ -15,6 +17,10 @@ export function distressScript(add) {
     for (const variant of DISTRESS_VARIANTS) {
         variant.setups.forEach((setup,index) => {
             const id = variant.id + '.' + index;
+            if (setup.radio) {
+                for (const [cue, line] of Object.entries(setup.radio)) add('routeRadio', id+'.'+cue, crew, line, {display:setup.caller});
+                return;
+            }
             const speaker = variant.id==='trap' ? pirate : crew;
             row(id+'.signal', setup.signal, /^(convoy|wreck|debris)$/.test(variant.id), speaker, setup.caller);
             if (setup.recorder) row(id+'.recorder', setup.recorder, true, crew, setup.caller);
@@ -22,6 +28,10 @@ export function distressScript(add) {
             for (const [k,v] of Object.entries(setup.endings)) if (v.farewell) row(id+'.endings.'+k+'.farewell',v.farewell,false,speaker,setup.caller);
         });
     }
+
+    // A surviving pilot speaks in the actual ship's voice.
+    for (const [side, group] of [['concord','stock-patrol-concord'], ['pirates','stock-pirate-steady']])
+        add('routeRadio', 'skirmish.thanks.'+side, stockVoicePools[group], SKIRMISH_THANKS[side]);
 
     // Exercise both halves of conditional speech. Sentinel values in the
     // simulated save are restored to placeholders before entering the script.

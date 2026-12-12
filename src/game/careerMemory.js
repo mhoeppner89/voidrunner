@@ -287,7 +287,7 @@ export function tickMemory(s) {
         s.backupClearAt=undefined;s.fightSince??=now;
         if(s.backupSent)attacker.backupEngaged=true;
         if(backup)for(const ally of s.ships)if(ally.backup && ally.hull>0)ally.backupTarget=attacker;
-        if(!s.backupSent && !warrant && !isTutorialActive(s.save) && political(faction)
+        if(!s.backupSent && !warrant && !world.distress?.active && !isTutorialActive(s.save) && political(faction)
             && player.reputation[faction]>=ALLIED_REPUTATION && now-s.fightSince>=20
             && now >= (world.backupReadyAt??0) && !s.missionCommsActive()){
             spawnPatrol(s,true,attacker,attacker.proxRng);
