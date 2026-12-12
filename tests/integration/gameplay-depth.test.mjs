@@ -114,6 +114,7 @@ test('a returning warrant has the same pilot and pays once with the actual fitte
     const balance=s.save.player.credits;
     s.destroyShip(third,'player');
     assert.equal(w.rival,null);assert.equal(third.bountyValue,1500);
+    assert.deepEqual(w.deeds.map(d => [d.kind,d.name]), [['rival',third.name]]);
     assert.equal(s.save.player.credits-balance,warrants[0].reward+1500);
     assert.equal(s.save.activeMissions.length,0);
     assert.equal(third.missionId,warrants[0].id);assert.equal(third.prizeGunId,fitted.id);

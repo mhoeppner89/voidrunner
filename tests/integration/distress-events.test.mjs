@@ -531,6 +531,7 @@ test('convoy contact already fights, pays per surviving ship and never pays twic
     assert.equal(s.monitor, '', 'the finished objective no longer covers the monitor');
     tick(s);
     assert.equal(s.save.player.credits - before, 4000);
+    assert.deepEqual(s.save.world.deeds.map(d => d.kind), ['rescue']);
 });
 
 test('a convoy raider taken prisoner clears the fight and still pays', () => {

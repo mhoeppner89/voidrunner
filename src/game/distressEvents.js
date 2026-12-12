@@ -1,4 +1,5 @@
 import {t} from './i18n.js';
+import {recordDeed} from './worldDeeds.js';
 import {restoreFighterDrive} from './weaponFlight.js';
 // Recurring distress encounters: scheduling, actors, assistance and the
 // exactly-once settlement of each event.
@@ -142,6 +143,7 @@ function disposeEncounter(session, active, {outcome, reward = 0, message, farewe
     // A dispute pays its support fee when the side is chosen. Finish later
     // with reward 0 must still archive what the player actually received.
     const paid = Math.max(amount, active.settlement.state === 'paid' ? Number(active.settlement.reward) || 0 : 0);
+    if (outcome === 'rescued' && active.variant === 'convoy') recordDeed(session, 'rescue');
     archive(session, active, outcome, paid);
     // The objective monitor was showing this encounter; clear it rather than
     // leaving a finished rescue on the cockpit glass.
