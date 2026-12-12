@@ -27,10 +27,10 @@ import {EQUIPMENT_NAMING} from './equipmentNaming.js';
 export const DE_CATALOG = {
     // Career stories heard in port and over the radio.
     "Traffic control": "Flugkontrolle",
-    "So {name} is dead. I kept expecting you to come home on a tow.": "{name} ist also tot. Ich dachte schon, sie müssten dich nach Hause schleppen.",
-    "You got {name}? I lost a bet on that one.": "Du hast {name} erwischt? Dann hab ich eine Wette verloren.",
+    "So that pirate is finally dead. I kept expecting you to come home on a tow.": "Der Pirat ist also endlich tot. Ich dachte schon, sie müssten dich nach Hause schleppen.",
+    "You actually got that one? I lost a bet on it.": "Den hast du wirklich erwischt? Dann hab ich eine Wette verloren.",
     "Half the bar was listening when you brought in that bounty.": "Als du das Kopfgeld kassiert hast, hat die halbe Bar mitgehört.",
-    "I heard about {name}. Next time, call me before you go after someone like that.": "Ich hab von {name} gehört. Ruf mich nächstes Mal an, bevor du dich mit so jemandem anlegst.",
+    "I heard who you went after. Next time, call me before you take on someone like that.": "Ich hab gehört, hinter wem du her warst. Ruf mich nächstes Mal an, bevor du dich mit so jemandem anlegst.",
     "The crew you saved wanted me to buy you a drink. Sit down.": "Die Leute, die du gerettet hast, wollen dir einen ausgeben. Setz dich.",
     "A patrol pilot came by to thank you. You should’ve seen the state of that ship.": "Ein Streifenpilot wollte sich bei dir bedanken. Du hättest sein Schiff sehen sollen.",
     "You ran from a patrol? Tell me you had a good reason.": "Du bist einer Streife davongeflogen? Sag mir, dass du einen guten Grund hattest.",

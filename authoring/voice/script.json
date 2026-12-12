@@ -4107,18 +4107,18 @@
         "key": "DEED_LINES.family.rival.0"
       },
       "text": {
-        "en": "So {name} is dead. I kept expecting you to come home on a tow.",
-        "de": "{name} ist also tot. Ich dachte schon, sie müssten dich nach Hause schleppen."
+        "en": "So that pirate is finally dead. I kept expecting you to come home on a tow.",
+        "de": "Der Pirat ist also endlich tot. Ich dachte schon, sie müssten dich nach Hause schleppen."
       },
       "hash": {
-        "en": "6550becceefdfd96604c753b3cc168b084505f77e07b40a90965bdbe1ffc939c",
-        "de": "be49ecff3d26d85aa3c9f93389a7b93f83167bea927f06a266796eee9b38b6c2"
+        "en": "6f7272194f219870391cfcb2aa24eb25c0acec42c36a5e8b4fb8041f544d3754",
+        "de": "f1a20483e455417ef33cb677a1ee1192b37c475fad2d80e53ce2bf5f68204ecd"
       },
-      "flags": [
-        "placeholder"
-      ],
-      "silent": true,
-      "reason": "runtime value: name"
+      "flags": [],
+      "spoken": {
+        "de": "Der Pirat ist also endlich tot. Ich dachte schon, sie müssten dich nach Hause schleppen.",
+        "en": "So that pirate is finally dead. I kept expecting you to come home on a tow."
+      }
     },
     {
       "id": "mara.worlddeeds.deed_lines.family.warrant.0",
@@ -4130,18 +4130,18 @@
         "key": "DEED_LINES.family.warrant.0"
       },
       "text": {
-        "en": "You got {name}? I lost a bet on that one.",
-        "de": "Du hast {name} erwischt? Dann hab ich eine Wette verloren."
+        "en": "You actually got that one? I lost a bet on it.",
+        "de": "Den hast du wirklich erwischt? Dann hab ich eine Wette verloren."
       },
       "hash": {
-        "en": "65d1dcb30998a07c7b73dddc933510dc8dfe0f38369ec59340e655a374b41e96",
-        "de": "33a70c04b34ed23b970fef3a2a2efbb6066282c7b758fb14d970e62e028b8388"
+        "en": "81431992e7cda4be55917c8b39377262fe5b10a7f4749f1abf6ef30d0ee45c0a",
+        "de": "fb320f635a0d45ba0c8649e50706c8c40186239dbaae2ebe493043b9189048de"
       },
-      "flags": [
-        "placeholder"
-      ],
-      "silent": true,
-      "reason": "runtime value: name"
+      "flags": [],
+      "spoken": {
+        "de": "Den hast du wirklich erwischt? Dann hab ich eine Wette verloren.",
+        "en": "You actually got that one? I lost a bet on it."
+      }
     },
     {
       "id": "mara.worlddeeds.deed_lines.family.warrant.1",
@@ -4176,18 +4176,18 @@
         "key": "DEED_LINES.family.warrant.2"
       },
       "text": {
-        "en": "I heard about {name}. Next time, call me before you go after someone like that.",
-        "de": "Ich hab von {name} gehört. Ruf mich nächstes Mal an, bevor du dich mit so jemandem anlegst."
+        "en": "I heard who you went after. Next time, call me before you take on someone like that.",
+        "de": "Ich hab gehört, hinter wem du her warst. Ruf mich nächstes Mal an, bevor du dich mit so jemandem anlegst."
       },
       "hash": {
-        "en": "6aa1acdee473b62144cc4a1776f7510602882a52aa531e246bc9e461788219c9",
-        "de": "3a7f23d78ab82417afca7a21828d8f0b7116b496e861065aa573068d4f7290ab"
+        "en": "7cb33f744ac490bd31ea776337e1043ddede293af070f5fec5f77ba289733829",
+        "de": "190e837b272b00b5d4d9c1ac67eafddea7a35d8272fb39818f496571a4cebb4e"
       },
-      "flags": [
-        "placeholder"
-      ],
-      "silent": true,
-      "reason": "runtime value: name"
+      "flags": [],
+      "spoken": {
+        "de": "Ich hab gehört, hinter wem du her warst. Ruf mich nächstes Mal an, bevor du dich mit so jemandem anlegst.",
+        "en": "I heard who you went after. Next time, call me before you take on someone like that."
+      }
     },
     {
       "id": "mei-val.palesurvey.mei-val.lines.0",
@@ -87971,18 +87971,18 @@
         "key": "DEED_LINES.family.rival.0"
       },
       "text": {
-        "en": "So {name} is dead. I kept expecting you to come home on a tow.",
-        "de": "{name} ist also tot. Ich dachte schon, sie müssten dich nach Hause schleppen."
+        "en": "So that pirate is finally dead. I kept expecting you to come home on a tow.",
+        "de": "Der Pirat ist also endlich tot. Ich dachte schon, sie müssten dich nach Hause schleppen."
       },
       "hash": {
-        "en": "6550becceefdfd96604c753b3cc168b084505f77e07b40a90965bdbe1ffc939c",
-        "de": "be49ecff3d26d85aa3c9f93389a7b93f83167bea927f06a266796eee9b38b6c2"
+        "en": "6f7272194f219870391cfcb2aa24eb25c0acec42c36a5e8b4fb8041f544d3754",
+        "de": "f1a20483e455417ef33cb677a1ee1192b37c475fad2d80e53ce2bf5f68204ecd"
       },
-      "flags": [
-        "placeholder"
-      ],
-      "silent": true,
-      "reason": "runtime value: name"
+      "flags": [],
+      "spoken": {
+        "de": "Der Pirat ist also endlich tot. Ich dachte schon, sie müssten dich nach Hause schleppen.",
+        "en": "So that pirate is finally dead. I kept expecting you to come home on a tow."
+      }
     },
     {
       "id": "rin.worlddeeds.deed_lines.family.warrant.0",
@@ -87994,18 +87994,18 @@
         "key": "DEED_LINES.family.warrant.0"
       },
       "text": {
-        "en": "You got {name}? I lost a bet on that one.",
-        "de": "Du hast {name} erwischt? Dann hab ich eine Wette verloren."
+        "en": "You actually got that one? I lost a bet on it.",
+        "de": "Den hast du wirklich erwischt? Dann hab ich eine Wette verloren."
       },
       "hash": {
-        "en": "65d1dcb30998a07c7b73dddc933510dc8dfe0f38369ec59340e655a374b41e96",
-        "de": "33a70c04b34ed23b970fef3a2a2efbb6066282c7b758fb14d970e62e028b8388"
+        "en": "81431992e7cda4be55917c8b39377262fe5b10a7f4749f1abf6ef30d0ee45c0a",
+        "de": "fb320f635a0d45ba0c8649e50706c8c40186239dbaae2ebe493043b9189048de"
       },
-      "flags": [
-        "placeholder"
-      ],
-      "silent": true,
-      "reason": "runtime value: name"
+      "flags": [],
+      "spoken": {
+        "de": "Den hast du wirklich erwischt? Dann hab ich eine Wette verloren.",
+        "en": "You actually got that one? I lost a bet on it."
+      }
     },
     {
       "id": "rin.worlddeeds.deed_lines.family.warrant.1",
@@ -88040,18 +88040,18 @@
         "key": "DEED_LINES.family.warrant.2"
       },
       "text": {
-        "en": "I heard about {name}. Next time, call me before you go after someone like that.",
-        "de": "Ich hab von {name} gehört. Ruf mich nächstes Mal an, bevor du dich mit so jemandem anlegst."
+        "en": "I heard who you went after. Next time, call me before you take on someone like that.",
+        "de": "Ich hab gehört, hinter wem du her warst. Ruf mich nächstes Mal an, bevor du dich mit so jemandem anlegst."
       },
       "hash": {
-        "en": "6aa1acdee473b62144cc4a1776f7510602882a52aa531e246bc9e461788219c9",
-        "de": "3a7f23d78ab82417afca7a21828d8f0b7116b496e861065aa573068d4f7290ab"
+        "en": "7cb33f744ac490bd31ea776337e1043ddede293af070f5fec5f77ba289733829",
+        "de": "190e837b272b00b5d4d9c1ac67eafddea7a35d8272fb39818f496571a4cebb4e"
       },
-      "flags": [
-        "placeholder"
-      ],
-      "silent": true,
-      "reason": "runtime value: name"
+      "flags": [],
+      "spoken": {
+        "de": "Ich hab gehört, hinter wem du her warst. Ruf mich nächstes Mal an, bevor du dich mit so jemandem anlegst.",
+        "en": "I heard who you went after. Next time, call me before you take on someone like that."
+      }
     },
     {
       "id": "sana-veyr.heliosmarch.sana-veyr.lines.0",

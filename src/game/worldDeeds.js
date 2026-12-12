@@ -10,11 +10,11 @@ const REPEAT_GAP = 300;
 
 export const DEED_LINES = {
     family: {
-        rival: ["So {name} is dead. I kept expecting you to come home on a tow."],
+        rival: ["So that pirate is finally dead. I kept expecting you to come home on a tow."],
         warrant: [
-            "You got {name}? I lost a bet on that one.",
+            "You actually got that one? I lost a bet on it.",
             "Half the bar was listening when you brought in that bounty.",
-            "I heard about {name}. Next time, call me before you go after someone like that.",
+            "I heard who you went after. Next time, call me before you take on someone like that.",
         ],
         rescue: ["The crew you saved wanted me to buy you a drink. Sit down."],
         assist: ["A patrol pilot came by to thank you. You should’ve seen the state of that ship."],
