@@ -1,9 +1,16 @@
 // Political allegiance is separate from guild membership and local influence.
 export const FACTION_NAMES = Object.freeze({concord:'Concord',alliance:'Alliance',independents:'Independents',pirates:'Pirates'});
 export const FACTION_IDS = Object.freeze(Object.keys(FACTION_NAMES));
-// Relations change at the inclusive limits. Alliance hulls also require a
-// nonnegative standing at the shipyard.
+// Relations change at the inclusive limits.
 export const HOSTILE_REPUTATION=-30, ALLIED_REPUTATION=30;
+// Working for one government costs goodwill with its rival. Civilian work
+// alone cannot make the other government hostile or close its civilian yards.
+export function earnStanding(player, faction, amount) {
+ const rep = player.reputation;
+ rep[faction] = Math.min(100, (rep[faction] ?? 0) + amount);
+ const rival = faction === 'concord' ? 'alliance' : faction === 'alliance' ? 'concord' : undefined;
+ if (rival && rep[rival] > 0) rep[rival] = Math.max(0, rep[rival] - amount);
+}
 export function factionStanding(value,minimum){
  if(value<=HOSTILE_REPUTATION)return 'Hostile';
  if(value>=ALLIED_REPUTATION)return 'Friendly';

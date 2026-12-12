@@ -1,4 +1,5 @@
 import { HARDPOINT_SPECS, BASE_OUTFIT_ITEMS, OUTFIT_ITEMS, itemAvailable, itemFitsMount, installedItemIds } from './outfitting.js';
+import {dealerOpen, dealerPrice} from './data.js';
 import {equipmentBaseId} from './equipmentCatalog.js';
 
 // Career pacing is measured in real game-time seconds. The ledger is deliberately
@@ -57,10 +58,10 @@ export const nextMeaningfulUpgrade = (save, locationId = save?.player?.dockedAt 
             const rank = finite(player.guildRank?.[item.requiredGuild] ?? player.guildRep?.[item.requiredGuild]);
             const requiredRank = finite(item.requiredRank);
             const locked = Boolean(item.requiredGuild && rank < requiredRank);
-            const available = !locked && itemAvailable(player, item, locationId);
+            const available = !locked && dealerOpen(player, locationId) && itemAvailable(player, item, locationId);
             const ownedId = ownedByBase.get(item.id);
             const owned = Boolean(ownedId);
-            const price = whole(OUTFIT_ITEMS[ownedId]?.price ?? item.price);
+            const price = whole(OUTFIT_ITEMS[ownedId]?.price ?? dealerPrice(player, item.price, locationId));
             return {
                 id: ownedId ?? item.id,
                 name: item.name,
@@ -162,6 +163,8 @@ export const normalizeActiveSortie = (candidate) => {
         startSnapshot: candidate.startSnapshot && typeof candidate.startSnapshot === 'object'
             ? statSnapshot(candidate.startSnapshot)
             : { credits: summary.startCredits, guildRep: emptyMap(GUILDS), reputation: emptyMap(FACTIONS), contracts: 0, kills: 0, mined: 0, salvaged: 0, trades: 0 },
+        netImports: finite(candidate.netImports),
+        supplyCredited: candidate.supplyCredited === true,
         dockedAt: typeof candidate.dockedAt === 'string' ? candidate.dockedAt : null,
     };
 };

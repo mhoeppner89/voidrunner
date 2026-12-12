@@ -20,7 +20,7 @@ import { CanvasSizeCache } from './canvasSizeCache.js';
 import {cockpitDamageMarkup,CANOPY_APERTURES} from './cockpitDamage.js';
 import {RUN_EQUIPMENT_RARITY,RUN_WAVES,HULL_STAGES,DECISION_STAGES,isPendingDecision,waveAct,readArenaRun,arenaRecord,runScore,runRewardPlan,runHullOffers,runWingmanOffers,WING_ORDERS,WING_ORDER_LABEL,WING_ORDER_SHORT,normalizeWingOrder,wingmanOrder} from './arenaRun.js';
 import {MAX_RUN_WINGMEN} from './shipPool.js';
-import { COMMODITIES, CONCORD_CAPITAL_CLASSES, DOCK_LOCATION_IDS, EQUIPMENT, FACTION_NAMES, GUILD_NAMES, GUILD_RANK_NAMES, guildStanding, dockArtId, LOCATIONS, SHIPS, SYSTEM_MAP_EXTENT, commodityIds, displaySpeed, navLocationIdsForSystem, routeDistanceBetween, ROUTE_DISTANCE_SCALE } from './data.js';
+import { dealerOpen, dealerPrice, COMMODITIES, CONCORD_CAPITAL_CLASSES, DOCK_LOCATION_IDS, EQUIPMENT, FACTION_NAMES, GUILD_NAMES, GUILD_RANK_NAMES, guildStanding, dockArtId, LOCATIONS, SHIPS, SYSTEM_MAP_EXTENT, commodityIds, displaySpeed, navLocationIdsForSystem, routeDistanceBetween, ROUTE_DISTANCE_SCALE } from './data.js';
 import { GALAXY_SECTORS, JUMP_ROUTES, SYSTEMS, planRoute, routeAvailable } from './galaxy.js';
 import { cargoCapacity, cargoFree, cargoMass, currentProfitableRoutes, denPrice, knownMarketQuotes, quoteCommodityTrade, SYNDICATE_DEN_FAVOR } from './economy.js';
 import { formatCredits, formatDuration, formatNumber } from './random.js';
@@ -3291,8 +3291,8 @@ export class GameUI {
             || (hasLocationService(loc, 'ordnance') && dockServiceQuote(player, 'refill').total > 0);
         const tabs = [
             hasLocationService(loc, 'market') ? tab('market:commodities', market === 'commodities', UI_TERMS.trade, 'trade') : '',
-            hasLocationService(loc, 'outfitting') ? tab('market:equipment', market === 'equipment', UI_TERMS.equipment, 'equipment') : '',
-            hasLocationService(loc, 'shipyard') ? tab('market:shipyard', market === 'shipyard', UI_TERMS.shipyard, 'shipyard') : '',
+            dealerOpen(this.save.player, loc) && hasLocationService(loc, 'outfitting') ? tab('market:equipment', market === 'equipment', UI_TERMS.equipment, 'equipment') : '',
+            dealerOpen(this.save.player, loc) && hasLocationService(loc, 'shipyard') ? tab('market:shipyard', market === 'shipyard', UI_TERMS.shipyard, 'shipyard') : '',
             this.denUnlockedAt(loc) ? tab('market:den', market === 'den', "SMUGGLER'S DEN", 'den') : '',
             hasAnyLocationService(loc, ['repair', 'ordnance']) ? tab('services', this.dockTerminal === 'services', 'SERVICES', 'repair', needsService ? '!' : undefined) : '',
             hasLocationService(loc, 'bar') ? tab('bar:people', bar === 'people', socialVenueKey(venue), 'bar') : '',
@@ -4269,8 +4269,8 @@ export class GameUI {
     }
     renderMarket() {
         const commodityMarket = hasLocationService(this.dockLocation, 'market');
-        const outfitting = hasLocationService(this.dockLocation, 'outfitting');
-        const shipyard = hasLocationService(this.dockLocation, 'shipyard');
+        const outfitting = dealerOpen(this.save.player, this.dockLocation) && hasLocationService(this.dockLocation, 'outfitting');
+        const shipyard = dealerOpen(this.save.player, this.dockLocation) && hasLocationService(this.dockLocation, 'shipyard');
         if (!this.marketPoint) {
             return `
         <div class="market-scene station-scene" aria-label="${t('Market points of interest')}">
@@ -4291,8 +4291,8 @@ export class GameUI {
     }
     openMarketPoint(point) {
         const allowed = point === 'commodities' ? hasLocationService(this.dockLocation, 'market')
-            : point === 'equipment' ? hasLocationService(this.dockLocation, 'outfitting')
-                : point === 'shipyard' ? hasLocationService(this.dockLocation, 'shipyard')
+            : point === 'equipment' ? dealerOpen(this.save.player, this.dockLocation) && hasLocationService(this.dockLocation, 'outfitting')
+                : point === 'shipyard' ? dealerOpen(this.save.player, this.dockLocation) && hasLocationService(this.dockLocation, 'shipyard')
                     : point === 'den' ? this.denUnlockedAt(this.dockLocation)
                         : false;
         if (!allowed)
@@ -4547,6 +4547,7 @@ export class GameUI {
         if (mission.membersOnly) return guildWork(mission.guild).toUpperCase();
         if (mission.sample) return t('Assay order').toUpperCase();
         if (mission.alternative) return t('Full seam').toUpperCase();
+        if (mission.factionPatrol) return t('PATROL');
         if (BAR_MESSAGES.has(mission.id)) return mission.issuer;
         return mission.authored ? t('STORY CONTRACT') : mission.kind === 'mining' ? t('Mining').toUpperCase() : mission.kind === 'bounty' ? t('WARRANT') : mission.kind === 'transport' ? t('EXPRESS') : mission.kind === 'smuggle' ? t('DARK RUN') : t(mission.kind.toUpperCase());
     }
@@ -4933,7 +4934,7 @@ export class GameUI {
         return `<details><summary>${t('DRONE CARGO')}</summary><p>${t('Each drone uses 1 cargo space. Switching roles returns deployed drones and loads the selected type from cargo automatically.')}</p>${['mining','pdc','repair'].map(type=>{const definition=DRONE_TYPES[type];
             const count = (fleet?.lockerIds ?? []).filter(id=>fleet.unitsById[id]?.type===type).length;
             if(!shop&&!count)return '';
-            return `<div class="drone-bay-row"><b>${t(type.toUpperCase())} · ${count} ${t('spare')}</b>${shop ? `<div class="drone-policy"><button data-ui-command="drone-stock-buy" data-drone-type="${type}">${t('BUY')} · ${formatCredits(definition.replacementPrice)}</button><button data-ui-command="drone-stock-sell" data-drone-type="${type}" ${count?'':'disabled'}>${t('SELL SPARE')} · ${t('up to')} ${formatCredits(Math.floor(definition.replacementPrice*.5))}</button></div>`:''}</div>`;
+            return `<div class="drone-bay-row"><b>${t(type.toUpperCase())} · ${count} ${t('spare')}</b>${shop ? `<div class="drone-policy"><button data-ui-command="drone-stock-buy" data-drone-type="${type}">${t('BUY')} · ${formatCredits(dealerPrice(this.save.player, definition.replacementPrice))}</button><button data-ui-command="drone-stock-sell" data-drone-type="${type}" ${count?'':'disabled'}>${t('SELL SPARE')} · ${t('up to')} ${formatCredits(Math.floor(definition.replacementPrice*.5))}</button></div>`:''}</div>`;
         }).join('')}</details>`;
     }
     renderDroneShipStatus() {
@@ -4944,7 +4945,7 @@ export class GameUI {
     }
     renderDroneBayConfiguration() {
         const drones = this.droneHudSnapshot();
-        return `<section class="drone-service-card"><h3>${t('DRONE BAYS')}</h3>${this.renderDroneBayRows(drones)}${this.renderDroneStock(hasLocationService(this.dockLocation,'outfitting'))}</section>`;
+        return `<section class="drone-service-card"><h3>${t('DRONE BAYS')}</h3>${this.renderDroneBayRows(drones)}${this.renderDroneStock(dealerOpen(this.save.player) && hasLocationService(this.dockLocation,'outfitting'))}</section>`;
     }
     renderServices() {
         if(this.paintEditorOpen&&this.paintDraftHull===this.save.player.shipId)return this.renderPaintWorkshop();
@@ -5290,7 +5291,7 @@ export class GameUI {
         const locker = Number(this.save.player.outfitting?.locker?.[item.id] ?? 0);
         const installed = this.outfittingInstalledCount(loadout, item.id);
         const available = itemAvailable(this.save.player, item, this.dockLocation);
-        const ownership = locker > 0 ? t('LOCKER ×{count}', { count: locker }) : installed > 0 ? t('INSTALLED') : formatCredits(item.price);
+        const ownership = locker > 0 ? t('LOCKER ×{count}', { count: locker }) : installed > 0 ? t('INSTALLED') : formatCredits(dealerPrice(this.save.player, item.price));
         return `<button type="button" class="dealer-item-tile ${selected ? 'is-selected' : ''} ${available || locker || installed ? '' : 'is-locked'}" data-outfit-item="${item.id}" aria-pressed="${selected}">
           <figure class="outfit-item-art-wrap">${equipmentIcon(item,"outfit-item-art")}</figure>
           <span><b>${escapeHtml(equipmentName(item))}</b><small>${escapeHtml(ownership)}</small></span>
@@ -5327,7 +5328,7 @@ export class GameUI {
             heading=labelFor(selected);
             const candidates=OUTFIT_ITEM_IDS.map(id=>OUTFIT_ITEMS[id]).filter(item=>itemFitsMount(item,selected.mount) && (stored[item.id]>0 || itemAvailable(player,item,this.dockLocation)))
                 .sort((a,b)=>(stored[b.id]>0)-(stored[a.id]>0) || a.price-b.price);
-            body=candidates.map(item=>`<button type="button" class="fit-slot" data-outfit-item="${item.id}"><b>${escapeHtml(equipmentName(item))}</b><small>${escapeHtml(weaponDetails(item))}</small><strong>${stored[item.id]>0?t('OWNED'):formatCredits(item.price)}</strong></button>`).join('') || `<p>${t('No compatible equipment is available here.')}</p>`;
+            body=candidates.map(item=>`<button type="button" class="fit-slot" data-outfit-item="${item.id}"><b>${escapeHtml(equipmentName(item))}</b><small>${escapeHtml(weaponDetails(item))}</small><strong>${stored[item.id]>0?t('OWNED'):formatCredits(dealerPrice(this.save.player, item.price))}</strong></button>`).join('') || `<p>${t('No compatible equipment is available here.')}</p>`;
             const fitted=OUTFIT_ITEMS[loadout[selected.key]?.[selected.index]];
             if(fitted)body+=`<details><summary>${t('CURRENTLY FITTED')}: ${escapeHtml(t(fitted.name))}</summary><button data-outfit-action="remove">${t('REMOVE')} · ${t('TO LOCKER')}</button>${selected.key==='guns'?`<p>${t('FIRE GROUP')} ${loadout.fireGroups?.assignments?.[selected.mount.id] ?? 'A'}</p><button data-outfit-group="A">${t('GROUP')} A</button><button data-outfit-group="B">${t('GROUP')} B</button>`:''}</details>`;
             action=back('overview');
@@ -5423,7 +5424,7 @@ export class GameUI {
         return `<button type="button" class="ship-stock-option sx-row ${selected ? 'is-selected' : ''} ${active ? 'is-current' : ''}" data-ship-detail="${saleId}" aria-pressed="${selected}">
           <span class="ship-stock-art sx-row-icon">${this.shipSilhouette(ship.variant)}</span>
           <span class="sx-row-main"><b>${escapeHtml(ship.name)}</b><small>T${ship.tier} · ${escapeHtml(t(shipRoleLabel(ship.role)))}</small></span>
-          <span class="sx-row-side"><strong class="sx-price ${active ? 'is-current' : ''}">${active ? t('CURRENT SHIP') : this.save.player.storedShips?.[saleId] ? t('STORED') : formatCredits(ship.price)}</strong></span>
+          <span class="sx-row-side"><strong class="sx-price ${active ? 'is-current' : ''}">${active ? t('CURRENT SHIP') : this.save.player.storedShips?.[saleId] ? t('STORED') : formatCredits(dealerPrice(this.save.player, ship.price))}</strong></span>
         </button>`;
     }
     renderShipCard(saleId) {
@@ -5432,7 +5433,7 @@ export class GameUI {
         const active = this.save.player.shipId === saleId;
         const tradeIn = Math.round(current.price * HULL_TRADE_IN_RATE);
         const stored = this.save.player.storedShips?.[saleId];
-        const amountDue = stored ? 0 : ship.price - tradeIn;
+        const amountDue = stored ? 0 : dealerPrice(this.save.player, ship.price) - tradeIn;
         const keepQuote = quoteShipTrade(this.save.player, saleId, {keepCurrent:true,cargoMass:cargoMass(this.save.player)});
         const hardpoints = HARDPOINT_SPECS[saleId] ?? { guns: [], launchers: [], utility: [] };
         const carriedMass = cargoMass(this.save.player);
@@ -5456,7 +5457,7 @@ export class GameUI {
         const fittings = fittingBudget(saleId);
         const missingCredits = Math.max(0, amountDue - Number(this.save.player.credits ?? 0));
         const excessCargo = Math.max(0, carriedMass - capacity);
-        const blockedMessage = quote.code === 'stored-elsewhere' ? t('Stored at {place}', { place: LOCATIONS[stored.locationId]?.name ?? t('Unknown destination') }) : quote.code === 'reputation-required' ? t('Alliance standing {value} required', { value: quote.requiredReputation }) : quote.code === 'insufficient-credits'
+        const blockedMessage = quote.code === 'stored-elsewhere' ? t('Stored at {place}', { place: LOCATIONS[stored.locationId]?.name ?? t('Unknown destination') }) : quote.code === 'reputation-required' ? t('{faction} standing {value} required', { faction: t(FACTION_NAMES[quote.requiredFaction]), value: quote.requiredReputation }) : quote.code === 'insufficient-credits'
             ? t('{credits} MORE NEEDED', { credits: formatCredits(missingCredits) })
             : quote.code === 'cargo-over-capacity'
                 ? t('UNLOAD {mass} CARGO MASS', { mass: formatNumber(excessCargo) })
@@ -5479,14 +5480,14 @@ export class GameUI {
               <div class="ship-hardpoints" aria-label="${t('INSTALLED EQUIPMENT')}">${mounts.map(([label, short, icon, n]) => `<div title="${t(label)}" aria-label="${t(label)}">${uiIcon(icon, 18)}<span>${t(short)}</span><b>${n}</b></div>`).join('')}</div>
               <div class="ship-spec-grid ship-spec-more">${stats.slice(6).map(spec).join('')}</div>
               <p class="ship-description sx-copy">${escapeHtml(t(ship.description))}</p>
-              ${ship.price ? `<p class="ship-career-note">${t('Allow {low}–{high} for fittings.', { low: formatCredits(fittings.low), high: formatCredits(fittings.high) })}</p>` : ''}
+              ${ship.price ? `<p class="ship-career-note">${t('Allow {low}–{high} for fittings.', { low: formatCredits(dealerPrice(this.save.player, fittings.low)), high: formatCredits(dealerPrice(this.save.player, fittings.high)) })}</p>` : ''}
               <p class="ship-handling-note">${t('Handling falls up to 24% as the cargo hold fills.')}</p>
             </div>
             ${active ? '' : `<div class="ship-trade-panel">
               ${stored || !tradeIn ? '' : `<div class="ship-trade-numbers"><span><small>${t('TRADE-IN · {name}', { name: current.name })}</small><b>${tradeIn > 0 ? '−' : ''}${formatCredits(tradeIn)}</b></span></div>`}
               ${stored ? `<small class="ship-trade-stored">${escapeHtml(LOCATIONS[stored.locationId]?.name ?? t('Unknown destination'))}</small>` : ''}
               <button type="button" class="primary ship-trade-button sx-btn sx-btn-primary" data-ship-id="${saleId}" ${quote.ok ? '' : 'disabled'}><span>${stored ? t('SWITCH') : t('Exchange')} · ${stored ? escapeHtml(ship.name) : formatCredits(Math.abs(amountDue))}${!stored && amountDue < 0 ? ' +' : ''}</span>${blockedMessage ? `<small>${escapeHtml(blockedMessage)}</small>` : ''}</button>
-              ${stored ? '' : `<button type="button" class="ship-trade-button sx-btn sx-btn-secondary" data-ship-id="${saleId}" data-keep-ship="true" ${keepQuote.ok ? '' : 'disabled'}><span>${t('Buy')} · ${formatCredits(ship.price)}</span><small>${t('Keep')} ${escapeHtml(current.name)}</small></button>`}
+              ${stored ? '' : `<button type="button" class="ship-trade-button sx-btn sx-btn-secondary" data-ship-id="${saleId}" data-keep-ship="true" ${keepQuote.ok ? '' : 'disabled'}><span>${t('Buy')} · ${formatCredits(dealerPrice(this.save.player, ship.price))}</span><small>${t('Keep')} ${escapeHtml(current.name)}</small></button>`}
             </div>`}
           </section>
         </article>`;
@@ -5547,7 +5548,7 @@ export class GameUI {
         const signed = value => value > 0 ? '+' + value : String(value).replace('-', '−');
         const factions = Object.entries(FACTION_NAMES).map(([id, name]) => {
             const value = player.reputation?.[id] ?? 0;
-            const gates = [...new Set(Object.values(SHIPS).filter(ship => ship.requiredFaction === id).map(ship => ship.requiredReputation))];
+            const gates = [...new Set(Object.values(SHIPS).filter(ship => ship.requiredFaction === id).map(ship => ship.requiredReputation))].sort((a,b) => a-b);
             const band = factionStanding(value, gates[0]);
             // Signed standing grows out of the centre (0): a hostile value reads
             // as a red bar to the left, never as a short positive fill. Ticks

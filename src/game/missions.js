@@ -6,7 +6,8 @@ import { defaultLoadoutFor, loadoutFor } from './outfitting.js';
 import {careerCombatHull, careerEquipmentTier, TIER_II_DANGER, TIER_III_DANGER} from './careerDanger.js';
 import {PICKET_LOCKER,picketLocker,picketClaim} from './locations/minefieldSalvage.js';
 import { createMissionOfferRefresher } from './missionOfferRefresh.js';
-import { COMMODITIES, DOCK_LOCATION_IDS, GUILD_NAMES, GUILD_RANK_NAMES, GUILD_RANK_THRESHOLDS, HYPERDRIVE_CRUISE_SPEED, HYPERDRIVE_SPOOL_SECONDS, LOCATIONS, SHIPS, MISSION_LOCATION_IDS, commodityIds, routeDistanceBetween } from './data.js';
+import { ALLIED_REPUTATION, earnStanding, FACTION_NAMES } from './factions.js';
+import { supplySponsor, COMMODITIES, DOCK_LOCATION_IDS, GUILD_NAMES, GUILD_RANK_NAMES, GUILD_RANK_THRESHOLDS, HYPERDRIVE_CRUISE_SPEED, HYPERDRIVE_SPOOL_SECONDS, LOCATIONS, SHIPS, MISSION_LOCATION_IDS, commodityIds, routeDistanceBetween } from './data.js';
 import { crucibleSalvage, generateWreckNodes, miningClaimCandidates, miningClaimName } from './missionWorldData.js';
 import { cargoFree, SYNDICATE_DEN_FAVOR } from './economy.js';
 import { clamp, formatNumber, pick, proceduralCallsign, randomBetween, randomInt, seededRandom } from './random.js';
@@ -138,6 +139,7 @@ function fieldCharterAvailable(save, port) {
 // Check every location required by an offer, including bounty and race targets.
 // Existing posted offers stay intact so they reappear when the gate opens.
 export const missionAvailableThroughGate = (save, mission, locationId = mission?.origin) => {
+    if (mission?.factionPatrol && mission.status === 'offered' && !patrolAvailable(save, mission.origin)) return false;
     if (mission?.fieldCharter && mission.status === 'offered' && !fieldCharterAvailable(save, mission.origin)) return false;
     if (mission?.kind === 'chart' && (!passageOpen(save, mission.routeId)
         || save.world.discoveredRouteIds?.includes(mission.routeId)
@@ -437,8 +439,66 @@ export function hearBarMessage(save, port, id) {
     return job;
 }
 
-const withAuthoredLocalOffer = (offers, locationId, save) => {
-    const ordinaryOffers = offers.filter((offer) => !offer.authored && !offer.rival);
+function finishWarrant(posted) {
+    const {origin: locationId, targetZone} = posted;
+    // Frontier registries reserve 60% of the combat fee for a dedicated
+    // flight. Keep gate expenses guaranteed and the full purse intact.
+    if (careerEquipmentTier(LOCATIONS[targetZone].security) > 1) {
+        const travel = gatePay(routeHops(locationId, targetZone)) * dangerPay(contractRegionDanger(locationId, targetZone));
+        const reservedFee = Math.round((posted.reward - travel * (posted.membersOnly ? 1.25 : 1)) * .6);
+        posted.reward -= reservedFee;
+        posted.complication.bonus += reservedFee;
+        posted.deposit = Math.round(posted.reward * .05);
+    }
+    posted.briefing = missionBriefing(posted);
+}
+
+function patrolAvailable(save, port) {
+    const {faction, services} = LOCATIONS[port];
+    return services?.missions && (faction === 'concord' || faction === 'alliance')
+        && save.player.reputation?.[faction] >= ALLIED_REPUTATION && tutorialContentUnlocked(save);
+}
+
+// A patrol is a local warrant with a single raider. Keep its stream and
+// slot separate so crossing Friendly never rerolls the public board.
+function syncPatrol(offers, port, save, cycle) {
+    if (!patrolAvailable(save, port)) return;
+    const id = `${port}-${cycle}-patrol`;
+    if (offers.some(m => m.id === id) || save.activeMissions.some(m => m.id === id)
+        || save.world.completedMissionIds.includes(id) || save.world.failedMissionIds.includes(id)) return;
+    const {systemId, faction} = LOCATIONS[port];
+    const sites = SYSTEMS[systemId].locationIds;
+    const ports = sites.filter(site => site !== port && DOCK_LOCATION_IDS.includes(site));
+    const lanes = ports.length ? ports : sites.filter(site => LOCATIONS[site]?.kind === 'waypoint');
+    if (!lanes.length) return;
+    const rng = seededRandom(`${save.world.seed}:${id}`);
+    const targetZone = pick(rng, lanes), {security, name} = LOCATIONS[targetZone];
+    const rank = save.player.guildRank.bounty;
+    const danger = clamp(save.world.danger, .2, 3.5) * .35 + security.danger * 1.6 + randomBetween(rng, .35, 1.4) + rank * .25;
+    const targetName = proceduralCallsign(rng);
+    const pilot = rollPilot(rng, clamp(.35 + danger * .3, .2, 1), 'pirates');
+    const hullId = careerCombatHull('pirates', 'bounty', security, rng, pilot.tier);
+    const reward = warrantReward(port, targetZone, pilot.tier, hullId, 0, rank);
+    const patrol = {
+        id, kind: 'bounty', factionPatrol: true, status: 'offered', origin: port, faction, issuer: FACTION_NAMES[faction],
+        targetZone, targetName, danger, pilot, hullId, escortCount: 0,
+        titleKey: 'Patrol {site}', titleParams: {site: name},
+        briefingKey: 'Patrol the lane to {site}. Stop {name} from raiding the freighters.',
+        briefingParams: {site: name, name: targetName},
+        reward, deposit: Math.round(reward * .05), deadline: save.world.time + randomInt(rng, 300, 620),
+        guild: 'bounty', guildRep: 12,
+        complication: {kind: 'intercept', bonus: regionalTerms(security).intercept, intact: true},
+    };
+    patrol.title = missionTitle(patrol);
+    finishWarrant(patrol);
+    offers.push(patrol);
+}
+
+const boardCycle = (save, port) => Math.floor(save.world.time / 150 + MISSION_LOCATION_IDS.indexOf(port) / MISSION_LOCATION_IDS.length);
+const withAuthoredLocalOffer = (offers, locationId, save, cycle = boardCycle(save, locationId), count = 7) => {
+    const ordinaryOffers = offers.filter((offer) => !offer.authored && !offer.rival
+        && (!offer.factionPatrol || (patrolAvailable(save, locationId) && offer.id === `${locationId}-${cycle}-patrol`)));
+    if (count > 0) syncPatrol(ordinaryOffers, locationId, save, cycle);
     const rival=save.world.rival;
     if(rival?.meetings>=2 && SYSTEMS[LOCATIONS[locationId].systemId].sectorId===SYSTEMS[rival.lastSystem]?.sectorId
         && !save.activeMissions.some(m=>m.rival || m.id===rival.originalWarrant)){
@@ -472,7 +532,7 @@ function memberContract(offer) {
         reward: Math.round(offer.reward * 1.25), deposit: Math.round(offer.deposit * 1.25) };
 }
 
-export const generateMissionOffers = (locationId, save, count = 7, cycle = Math.floor(save.world.time / 150 + MISSION_LOCATION_IDS.indexOf(locationId) / MISSION_LOCATION_IDS.length)) => {
+export const generateMissionOffers = (locationId, save, count = 7, cycle = boardCycle(save, locationId)) => {
     const publicRng = seededRandom(`${save.world.seed}:missions:${cycle}:${locationId}`);
     const offers = [];
     // Races are repeatable events: the board always posts all three fixed
@@ -542,7 +602,7 @@ export const generateMissionOffers = (locationId, save, count = 7, cycle = Math.
         });
     }
     if (!LOCATIONS[locationId].services?.missions)
-        return withAuthoredLocalOffer(offers, locationId, save);
+        return withAuthoredLocalOffer(offers, locationId, save, cycle, count);
     const dangerBase = clamp(save.world.danger, 0.2, 3.5) * .35;
     const claimedNodeIds = new Set(save.activeMissions.map(m => m.claimNodeId).filter(Boolean));
     const postedSalvageNodeIds = new Set();
@@ -654,16 +714,7 @@ export const generateMissionOffers = (locationId, save, count = 7, cycle = Math.
             };
             post(warrant);
             const posted = offers.at(-1);
-            // Frontier registries reserve 60% of the combat fee for a dedicated
-            // flight. Keep gate expenses guaranteed and the full purse intact.
-            if (careerEquipmentTier(LOCATIONS[targetZone].security) > 1) {
-                const travel = gatePay(routeHops(locationId, targetZone)) * dangerPay(contractRegionDanger(locationId, targetZone));
-                const reservedFee = Math.round((posted.reward - travel * (guild ? 1.25 : 1)) * .6);
-                posted.reward -= reservedFee;
-                posted.complication.bonus += reservedFee;
-                posted.deposit = Math.round(posted.reward * .05);
-            }
-            posted.briefing = missionBriefing(posted);
+            finishWarrant(posted);
             continue;
         }
         if (!guild && singlePort && localSites.length && (index === 0 || index === 1)) {
@@ -858,9 +909,9 @@ export const generateMissionOffers = (locationId, save, count = 7, cycle = Math.
             offers.push(slot ? memberContract(recovery) : recovery);
         }
     }
-    return withAuthoredLocalOffer(offers, locationId, save);
+    return withAuthoredLocalOffer(offers, locationId, save, cycle, count);
 };
-export const refreshMissionOffers = createMissionOfferRefresher({
+const refreshBoards = createMissionOfferRefresher({
     locationIds: MISSION_LOCATION_IDS,
     generateOffers: (id, save, cycle) => generateMissionOffers(id, save, 7, cycle),
     syncAuthored: withAuthoredLocalOffer,
@@ -869,6 +920,17 @@ export const refreshMissionOffers = createMissionOfferRefresher({
         ...existing.filter(offer => offer.kind !== 'race'),
     ],
 });
+// Reconcile only the extra postings when standing changes mid-cycle.
+const patrolAccess = new WeakMap();
+export function refreshMissionOffers(save, force = false) {
+    const {concord, alliance} = save.player.reputation ?? {};
+    const access = Number(concord >= ALLIED_REPUTATION) + 2 * Number(alliance >= ALLIED_REPUTATION);
+    if (patrolAccess.get(save.world) !== access) {
+        save.world.localContractOffersDirty = true;
+        patrolAccess.set(save.world, access);
+    }
+    refreshBoards(save, force);
+}
 export const acceptMission = (save, locationId, missionId) => {
     const offered = save.world.offers[locationId]?.find((mission) => mission.id === missionId);
     return activateMission(save, offered, locationId);
@@ -877,7 +939,7 @@ export const acceptMission = (save, locationId, missionId) => {
 // Flight handoffs use the board's capacity, bond and sealed-cargo transaction.
 // Only a posting originating on a board needs to be removed from one.
 export function activateMission(save, offered, locationId = offered?.origin) {
-    if (!offered || offered.status !== 'offered' || (offered.kind === 'chart' && !missionAvailableThroughGate(save, offered, locationId)))
+    if (!offered || offered.status !== 'offered' || ((offered.kind === 'chart' || offered.factionPatrol) && !missionAvailableThroughGate(save, offered, locationId)))
         return { ok: false, message: t('Contract is no longer available.') };
     if (offered.membersOnly && !save.player.guildMembers[offered.guild])
         return { ok: false, message: t('This contract is reserved for guild members.') };
@@ -1015,7 +1077,11 @@ const awardMission = (save, mission) => {
     recordSortieCredit(save, total, 'missions');
     recordSortieMission(save, 'completed', mission.kind);
     save.player.guildRep[mission.guild] = (save.player.guildRep[mission.guild] ?? 0) + mission.guildRep;
-    save.player.reputation[mission.faction] = clamp(save.player.reputation[mission.faction] + factionDelta, -100, 100);
+    earnStanding(save.player, mission.faction, factionDelta);
+    if (!mission.tutorial && mission.faction === 'independents' && (mission.kind === 'mining' || mission.kind === 'salvage')) {
+        const sponsor = supplySponsor(mission.destination);
+        if (sponsor) earnStanding(save.player, sponsor, mission.sample ? 1 : 2);
+    }
     save.player.stats.contracts += 1;
     save.world.completedMissionIds.push(mission.id);
     save.activeMissions = save.activeMissions.filter((entry) => entry.id !== mission.id);

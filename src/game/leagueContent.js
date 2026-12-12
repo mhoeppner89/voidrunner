@@ -1,3 +1,4 @@
+import {ALLIED_REPUTATION} from './factions.js';
 // Shared career and NPC hull definitions.
 export const LEAGUE_HULLS = {
   "speedster": {
@@ -133,7 +134,7 @@ export const LEAGUE_HULLS = {
     "cargo": 90,
     "gunDamage": 12,
     "requiredFaction": "alliance",
-    "requiredReputation": 0,
+    "requiredReputation": ALLIED_REPUTATION,
     "tier": 3,
     "role": "allrounder"
   }
