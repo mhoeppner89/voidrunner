@@ -91,7 +91,7 @@
 
 ## Career exchange and contracts
 
-- Price every unit through `quoteCommodityTrade`. Removing stock S and restoring it from S−1 cross the same rounded price. Keep overflow above 99, leave demand to deliveries and the economy clock, and quote destination bids. Only mining desks exporting ore stock gold (three at most). Keep Rin’s order at 80/175.
+- Price every unit through `quoteCommodityTrade`. Removing stock S and restoring it from S−1 cross the same rounded price. Keep overflow above 99, leave demand to deliveries and the economy clock, and quote destination bids. Major importers pay up to one extra local base price as market bias falls from −20 to −30. The premium fades over 200 units above normal stock on both sides of the counter. Only mining desks exporting ore stock gold (three at most). Keep Rin’s order at 80/175.
 - Keep the 60/30/10 board roll. Pay 4,000 for the first gate, 3,000 thereafter and +10/30/60% for moderate/high/extreme regions. Express timing uses the charted legs and starts on acceptance. Pin the pilot, hull and `escortCount` on each warrant. A departure carrying trade goods or sealed freight loses only the optional 8,000 intercept bonus.
 - Standing and paid `guildMembers` flags are separate. Only legacy saves infer membership from positive reputation. Private work adds a posting at 25% higher base pay without replacing public offers. Helix registers salvagers. Field claims must use distinct live deposits.
 

@@ -24,6 +24,12 @@ export const denPrice = (locationId, commodityId, item, seed, economyClock) =>
 // exporters with a mining desk put a small lot back on the counter.
 const MARKET_DEPTH = { water: 300, food: 300, ore: 300, scrap: 300, machinery: 300,
     medicine: 200, electronics: 200, luxuries: 150, arms: 100 };
+// Major importers pay extra while their shelves are thin. The premium
+// rises from zero at a 20-unit shortfall to one local base price at 30.
+// Each unit over normal stock retires an equal share of that premium.
+const IMPORT_THRESHOLD = 20;
+const IMPORT_RAMP = 10;
+const IMPORT_DEPTH = 200;
 const goldLimit = id => LOCATIONS[id].guilds?.includes('mining') && LOCATIONS[id].economy?.ore < 1 ? 3 : 0;
 const dealerStock = (id, good, supply) => good === 'gold' ? Math.min(goldLimit(id), supply) : supply;
 export const createInitialMarket = (seed) => {
@@ -50,7 +56,9 @@ export const createInitialMarket = (seed) => {
 function stockCurve(locationId, commodityId, item, seed, economyClock, licensedSale = false) {
     const commodity = COMMODITIES[commodityId];
     const location = LOCATIONS[locationId];
-    const normal = 48 + (location.marketBias?.[commodityId] ?? 0);
+    const bias = location.marketBias?.[commodityId] ?? 0;
+    const normal = 48 + bias;
+    const importPremium = clamp((-bias - IMPORT_THRESHOLD) / IMPORT_RAMP, 0, 1);
     const depth = MARKET_DEPTH[commodityId] ?? Infinity;
     const cycleRng = seededRandom(`${seed}:${locationId}:${commodityId}:${Math.floor(economyClock / 180)}`);
     const cycle = randomBetween(cycleRng, -0.08, 0.08);
@@ -59,7 +67,8 @@ function stockCurve(locationId, commodityId, item, seed, economyClock, licensedS
     const premium = !commodity.legal && !licensedSale ? BLACK_MARKET_PREMIUM : 1;
     return stock => {
         const pressure = clamp((item.demand - normal) / 85 + (normal - stock) / depth, -0.45, 0.8);
-        return Math.max(3, Math.round(scale * premium * (1 + pressure + cycle)));
+        const demandPremium = importPremium * clamp(1 + (normal - stock) / IMPORT_DEPTH, 0, 1);
+        return Math.max(3, Math.round(scale * premium * (1 + pressure + demandPremium + cycle)));
     };
 }
 export const marketPrice = (locationId, commodityId, item, seed, economyClock) =>
