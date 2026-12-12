@@ -49,9 +49,17 @@ export function careerPilotTier(region, rng) {
     const novice = .86 - .76 * danger, ace = .01 + .34 * danger ** 2;
     return roll < novice ? 'novice' : roll < 1 - ace ? 'veteran' : 'ace';
 }
-export function careerCombatHull(faction, role, region, rng) {
+// Only the leader or a posted mark can upgrade. Use one hull draw so the
+// rest of the formation, callsign and next board posting keep their seeds.
+const ACE_INTERCEPTOR_SHARE = .4;
+export function careerCombatHull(faction, role, region, rng, pilotTier) {
     const roll = rng(), danger = region.danger;
-    if (faction === 'pirates') return roll < region.demonChance ? 'demon' : 'scrapper';
+    if (faction === 'pirates') {
+        const share = pilotTier === 'ace' && (role === 'pirate' || role === 'bounty') && careerEquipmentTier(region) === 3
+            ? ACE_INTERCEPTOR_SHARE : 0;
+        if (roll < share) return 'lancer';
+        return roll < share + (1 - share) * region.demonChance ? 'demon' : 'scrapper';
+    }
     if (role === 'bounty' || faction === 'independents' && role === 'patrol')
         return roll < .65 - .4 * danger ? 'demon' : roll < .9 - .25 * danger ? 'legionary' : 'lancer';
     if (role !== 'patrol') return undefined;

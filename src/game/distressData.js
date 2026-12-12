@@ -1175,9 +1175,9 @@ export function distressOutcomeText(entry) {
     return [`${distressText(title)} · unbeantwortet`, `${distressText(title)} · unanswered`];
 }
 
-// The source port and rank are fixed at pickup. Rebuild the offer from
-// those scalars and the event seed, including after a checkpoint reload.
-export function routeTerms(active, save) {
+// Pin the hull at pickup. Older sightings use their original two-hull draw.
+// Always consume the hull roll before the callsign, even after reloading.
+export function routeTerms(active, save, {issue = false} = {}) {
     const {origin, port, rank} = active.progress;
     if (!LOCATIONS[origin]) return;
     const setup = distressSetup(active.variant, active.setup);
@@ -1188,7 +1188,8 @@ export function routeTerms(active, save) {
     if (active.variant === 'sighting') {
         const region = LOCATIONS[origin].security;
         const pilot = rollPilot(rng, .35 + region.danger * .3, 'pirates');
-        const hullId = careerCombatHull('pirates', 'bounty', region, rng);
+        const rolled = careerCombatHull('pirates', 'bounty', region, rng, issue ? pilot.tier : undefined);
+        const hullId = active.progress.hullId ?? rolled;
         return {id: active.id, targetName: proceduralCallsign(rng), pilot, hullId, escortCount: setup.escortCount,
             reward: warrantReward(origin, origin, pilot.tier, hullId, setup.escortCount, rank)};
     }

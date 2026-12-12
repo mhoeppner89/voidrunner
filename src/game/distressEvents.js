@@ -231,6 +231,7 @@ export const DistressMethods = {
         } else if (active.variant === 'sighting') {
             p.rank = player.guildRank.bounty;
             if (!p.origin) return false;
+            p.hullId = routeTerms(active, this.save, {issue: true}).hullId;
         } else if (active.variant === 'recorder') {
             const rng = seededRandom(active.seed + ':recorder');
             p.ambush = rng() < .2;

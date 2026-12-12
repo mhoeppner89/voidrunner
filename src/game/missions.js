@@ -626,7 +626,7 @@ export const generateMissionOffers = (locationId, save, count = 7, cycle = Math.
                 : undefined;
             const pilot = rollPilot(rng, clamp(0.35 + (danger + rankEdge) * 0.3, 0.2, 1), 'pirates', pinnedTier ? { tier: pinnedTier } : undefined);
             const issuer = pick(rng, bountyIssuers);
-            const hullId = careerCombatHull('pirates','bounty',LOCATIONS[targetZone].security,rng);
+            const hullId = careerCombatHull('pirates','bounty',LOCATIONS[targetZone].security,rng,pilot.tier);
             const escortRoll = seededRandom(id + ':escorts')();
             const escortCount = Number(guild === 'bounty' || (rank > 0 && escortRoll < .5));
             const reward = warrantReward(locationId, targetZone, pilot.tier, hullId, escortCount, rank);
