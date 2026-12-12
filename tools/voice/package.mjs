@@ -42,18 +42,21 @@ try {
         if(!existing || digest(existing)!==info.sha256){
             const tmp=join(temp,line.id+'.mp3');
             const input=await meter(src+'.mp3');
-            let gain=-18-input.lufs, ceiling=-2.2, level;
+            let gain=-18-input.lufs, ceiling=-2.2, level, audio, best=null;
             for(let pass=0;pass<6;pass++){
                 // Limit oversampled peaks before encoding, then meter the actual decoded MP3.
                 const filter='aresample=96000,volume='+gain+'dB,alimiter=limit='+10**(ceiling/20)+':attack=5:release=50:level=0:latency=1,aresample=24000';
                 await run('ffmpeg',['-y','-v','error','-i',src+'.mp3','-af',filter,'-ac','1','-ar','24000','-map_metadata','-1','-codec:a','libmp3lame','-b:a','48k',tmp]);
                 level=await meter(tmp);
+                // Gated loudness of a clip under two seconds can jump with small gain steps,
+                // so keep the closest valid pass instead of whichever pass came last.
+                if(level.peak<=-1.5&&(!best||Math.abs(level.lufs+18)<Math.abs(best.level.lufs+18)))best={level,audio:await readFile(tmp)};
                 if(Math.abs(level.lufs+18)<=.25&&level.peak<=-1.5)break;
                 gain+=-18-level.lufs;
                 if(level.peak>-1.5)ceiling-=level.peak+1.8;
             }
+            if(best){level=best.level;audio=best.audio;await atomic(tmp,audio);}
             if(!(level.peak<=-1.5&&Math.abs(level.lufs+18)<=.4))throw Error('Invalid MP3 level: '+line.id+' '+JSON.stringify(level));
-            const audio=await readFile(tmp);
             const duration=Number((await run('ffprobe',['-v','error','-show_entries','format=duration','-of','csv=p=0',tmp])).stdout);
             info={file,master:2,input:state.audioHash,sha256:digest(audio),duration,...level};
             await atomic(path,audio);
