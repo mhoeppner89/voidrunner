@@ -1617,7 +1617,7 @@ export const DE_CATALOG = {
     'BOND': 'KAUTION',
     'TAKEN': 'ANGENOMMEN',
     '{count} jobs': '{count} Aufträge',
-    '{mass} / {free} free': '{mass} / {free} frei',
+    'Needs {mass} · {free} free': 'Braucht {mass} · {free} frei',
     'GUILD REP': 'GILDENANSEHEN',
     'ACCEPT CONTRACT': 'AUFTRAG ANNEHMEN',
     'No fresh contracts. Launch, trade, or return after the board cycles.': "Zurzeit gibt es keine neuen Aufträge. Schau nach deinem nächsten Flug wieder vorbei.",

@@ -173,11 +173,11 @@ test('available jobs put affordable local runs together and retain taken rows wi
         ['best', 'small', 'other', 'remote', 'heavy', race.id]);
     assert.deepEqual(jobs.map(m => m.id), original);
     assert.match(html, /2 jobs/);
-    assert.match(html, /3 \/ 30 free/);
+    assert.match(html, /Needs 3 · 30 free/);
     assert.ok(s.acceptMission('best').ok);
     const updated = ui.renderMissions();
     assert.match(updated, /TAKEN/);
-    assert.match(updated, /3 \/ 27 free/);
+    assert.match(updated, /Needs 3 · 27 free/);
     assert.doesNotMatch(updated, /data-mission-id="best"/);
     assert.equal(ui.missionBoardCounts().offers.length, 5);
     assert.equal(ui.missionBoardCounts().active.length, 1);

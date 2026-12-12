@@ -4626,7 +4626,7 @@ export class GameUI {
         const active = this.missionBoardTab === 'active' || mission.active;
         const mass = this.missionRequiredMass(mission);
         const free = !active && mass ? cargoFree(this.save.player) : 0;
-        const hold = !active && mass ? t('{mass} / {free} free', { mass, free: +free.toFixed(1) }) : '';
+        const hold = !active && mass ? t('Needs {mass} · {free} free', { mass, free: +free.toFixed(1) }) : '';
         const taken = mission.active && this.missionBoardTab !== 'active';
         return `<button type="button" class="mission-row sx-row ${taken ? 'is-taken' : ''} ${mission.kind} risk-${look.risk.tone} ${mission.authored ? 'is-authored' : ''} ${selected ? 'is-selected' : ''} ${mission.locked ? 'is-locked' : ''}" data-mission-select="${mission.id}" aria-pressed="${selected}" style="--accent:${look.color}">
           <span class="sx-row-icon" aria-hidden="true">${uiIcon(look.icon, 26)}</span>
