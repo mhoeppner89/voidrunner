@@ -86894,18 +86894,18 @@
         "key": "sighting.0.arrival"
       },
       "text": {
-        "en": "He went that way. You can still catch him.",
-        "de": "Da lang ist er geflogen. Du kannst ihn noch einholen."
+        "en": "Went that way. You can still catch up.",
+        "de": "Da lang. Du kannst noch aufholen."
       },
       "hash": {
-        "en": "6c29e94b3e6e0e413089fb6de00735d80c163b617db89a48076a1c88ea100a8a",
-        "de": "d30e87d9a9e899a27f6e8f09cd1e02b43b48f27298e1de3c760950fbbb70c804"
+        "en": "717defbbadfb22f1f3a35c9554402a1cd8e62c28c339698a0fe3afc53e773fdf",
+        "de": "c80a1181d38afe54fca56a4eec817ce9e4fae09e6d5fd93f506310287d3703d4"
       },
       "flags": [],
       "display": "Copper Rose",
       "spoken": {
-        "de": "Da lang ist er geflogen. Du kannst ihn noch einholen.",
-        "en": "He went that way. You can still catch him."
+        "de": "Da lang. Du kannst noch aufholen.",
+        "en": "Went that way. You can still catch up."
       },
       "voice": "civil-d"
     },
@@ -86919,18 +86919,18 @@
         "key": "sighting.0.signal"
       },
       "text": {
-        "en": "I just saw that pirate they’re paying for. He’s alone.",
-        "de": "Ich hab den Piraten gesehen, auf den das Kopfgeld ausgesetzt ist. Er ist allein."
+        "en": "I just saw that pirate they’re paying for. Flying alone.",
+        "de": "Ich hab den Piraten gesehen, auf den das Kopfgeld ausgesetzt ist. Fliegt allein."
       },
       "hash": {
-        "en": "4f21821fdc651be07e0eb8b8ef5c3d347a3bc41555028762a2cfe488b66688f9",
-        "de": "ba1ff4c2f4959a7bcdd0ff3680bff71eab8a00bc1fbba0aefcf6ddf9cde88f04"
+        "en": "8f88ecffc867e3e77d8204276546190e9e1838090d2f1e97ff8deb08a7ae0a04",
+        "de": "ff8785f95afc2fe0324812f5aca145d39df3a15d82429e81d094a6e07cca21e8"
       },
       "flags": [],
       "display": "Copper Rose",
       "spoken": {
-        "de": "Ich hab den Piraten gesehen, auf den das Kopfgeld ausgesetzt ist. Er ist allein.",
-        "en": "I just saw that pirate they’re paying for. He’s alone."
+        "de": "Ich hab den Piraten gesehen, auf den das Kopfgeld ausgesetzt ist. Fliegt allein.",
+        "en": "I just saw that pirate they’re paying for. Flying alone."
       },
       "voice": "civil-d"
     },
@@ -86969,18 +86969,18 @@
         "key": "sighting.1.signal"
       },
       "text": {
-        "en": "That wanted pilot just passed me. She’s got a wingman.",
-        "de": "Die gesuchte Pilotin ist gerade an mir vorbei. Sie hat einen Flügelmann dabei."
+        "en": "That wanted pilot just passed me. With a wingman.",
+        "de": "Der Gesuchte ist gerade an mir vorbei. Mit Flügelmann."
       },
       "hash": {
-        "en": "e64f2649a471618afdfb72f519516406455f6914b456993568e3c145ab08fcc8",
-        "de": "4585c9e73d0eab3d491d1f5456bf4190da8dd8ddda48a6b6181bbde42f235d51"
+        "en": "df02c72e6c1e6b0d6c1c7a32f006151104ed1849761b05c4db3f25de69c78d71",
+        "de": "26c90e577aa38d9342ec5b0cfb88efa6eef96527993f50f3cfd0cb1b1ce7b579"
       },
       "flags": [],
       "display": "Green River",
       "spoken": {
-        "de": "Die gesuchte Pilotin ist gerade an mir vorbei. Sie hat einen Flügelmann dabei.",
-        "en": "That wanted pilot just passed me. She’s got a wingman."
+        "de": "Der Gesuchte ist gerade an mir vorbei. Mit Flügelmann.",
+        "en": "That wanted pilot just passed me. With a wingman."
       },
       "voice": "civil-a"
     },
