@@ -2,7 +2,7 @@
 // and any future code-split modules enter this cache when the app requests
 // them, instead of blocking the first service-worker install on every asset
 // in the game.
-const CACHE = 'voidrunner-v775-radio-voices';
+const CACHE = 'voidrunner-v777-fighter-turns';
 
 // Static title imports and the first room for an offline return. Flight code
 // and optional models enter the release cache when a session requests them.

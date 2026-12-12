@@ -73,6 +73,22 @@ test('trained pilots choose the open vertical escape when both sides and the low
  const p=plan(s,ship);assert.equal(p.escapeChoice,2);assert.ok(p.escape.y>.7);
  const direction=p.escape.toArray();s.save.world.time=.3;plan(s,ship);assert.deepEqual(p.escape.toArray(),direction,'commit instead of changing direction on every plan');
 });
+test('only an observed threat prompts a cover check, and a blocked exit cannot win it',()=>{
+ for(const condition of ['recent','expired','hidden','blocked','novice']){
+  const {s,ship}=setup(condition==='novice'?'novice':'veteran',[0,0,320]);
+  ship.evasiveUntil=2;ship.combatThreatId='player';ship.combatThreatUntil=condition==='expired'?0:2;
+  ship.fieldNav={obstacles:[{}]};
+  let probes=0;
+  s.lineBlocked=(from,to)=>{
+   if(from.z===0){probes++;return to.x<0;}
+   return condition==='hidden'&&to.z===0||condition==='blocked'&&to.x<0;
+  };
+  const p=plan(s,ship);
+  assert.equal(p.screenedEscape,condition==='recent',condition);
+  assert.ok(probes<=4);
+  if(['expired','hidden','novice'].includes(condition))assert.equal(probes,0,condition);
+ }
+});
 test('trained pilots briefly finish an affordable shot, but heavy fire and novice reflexes still cause a break',()=>{
  for(const tier of ['novice','veteran','ace']){
   const {s,ship}=setup(tier,[0,0,235]);ship.velocity=[0,0,0];plan(s,ship);
@@ -90,6 +106,18 @@ test('drifts end after recovering a useful firing attitude, and unsafe paths can
  ship.aceMove={kind:'boost-reversal',started:0,until:3.4};ship.combatPlan={overshoot:true};
  assert.equal(aceManeuver(ship,1.2,150,1,.5,235,true,false,1,.7)?.kind,'boost-reversal');
  assert.equal(aceManeuver(ship,1.3,150,1,.5,235,false,false,1,.7),undefined);
+});
+test('a firing window keeps a crossing pass but allows thrust out of a reversal',()=>{
+ for(const speed of [2,48]){
+  const {s,ship}=setup('ace');
+  ship.velocity=[speed,0,0];ship.combatFit.turrets=[];ship.aceMoveReadyAt=10;
+  plan(s,ship);ship.fireCommitUntil=1;
+  assert.ok(holdingFiringWindow(ship,0));
+  s.fireNpcGun=()=>{};
+  s.updateAttackAI(ship,origin,origin,1/60);
+  if(speed===2)assert.ok(ship.velocity[2]<-.1,'accelerate while tracking the target');
+  else assert.deepEqual(ship.velocity,[speed,0,0],'keep the clear crossing velocity');
+ }
 });
 test('unproductive circling gets a bounded new approach; firing, cover and target changes reset that decision',()=>{
  for(const mode of ['stalled','firing','cover','navigation']){

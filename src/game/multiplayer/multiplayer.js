@@ -173,17 +173,14 @@ export class Multiplayer {
             if (action === 'join-code') await this.joinRoom();
             if (action === 'make-invite' && this.link) {
                 const invite = await this.link.createInvite();
-                if (this.busy === task) this.invite = invite;
+                if (this.busy !== task) return;
+                if (this.state.phase === 'lobby' && this.state.players.length < 4) this.invite = invite;
+                else await this.link.cancelInvite(invite);
             }
-            if (action === 'accept-reply' && this.link) {
-                await this.link.acceptReply(this.reply.trim());
-                this.invite = '';
-                this.reply = '';
-            }
-            if (action === 'cancel-invite' && this.link) {
-                await this.link.cancelInvite(this.invite);
-                this.invite = '';
-                this.reply = '';
+            if ((action === 'accept-reply' || action === 'cancel-invite') && this.link) {
+                if (action === 'accept-reply') await this.link.acceptReply(this.reply.trim());
+                else await this.link.cancelInvite(this.invite);
+                if (this.busy === task) this.invite = this.reply = '';
             }
         } catch (error) {
             if (this.busy === task) this.status = error.message;
@@ -201,7 +198,7 @@ export class Multiplayer {
             role,
             onOpen: id => { if (this.link === link) this.connected(id); },
             onMessage: (id, message) => { if (this.link === link) this.receive(id, message); },
-            onClose: (id, reason) => { if (this.link === link) this.disconnected(id, reason); },
+            onClose: (id, reason, invite) => { if (this.link === link) this.disconnected(id, reason, invite); },
             onRooms: rooms => {
                 if (this.link !== link || this.screen !== 'welcome') return;
                 this.nativeRooms = rooms;
@@ -277,7 +274,12 @@ export class Multiplayer {
         this.render();
         try {
             if (room) await link.joinRoom(room);
-            else this.guestReply = await link.acceptInvite(value);
+            else {
+                const reply = await link.acceptInvite(value);
+                if (this.link !== link) return;
+                this.guestReply = reply;
+                this.status = '';
+            }
         } catch (error) {
             if (this.link === link) {
                 this.link = undefined;
@@ -370,9 +372,14 @@ export class Multiplayer {
         }
         if (type === 'state') {
             const {state, shops} = message;
+            const accepting = state.phase === 'lobby' && state.players.length < 4;
+            if (!accepting && this.invite) {
+                void this.link?.cancelInvite(this.invite);
+                this.invite = this.reply = '';
+            }
             if (this.native && this.link) {
                 if (!this.state) this.link.host(state.players[0].name);
-                this.link.setVisibility(state.phase === 'lobby' && state.players.length < 4);
+                this.link.setVisibility(accepting);
             }
             const openingLobby = !this.state && state.phase === 'lobby';
             this.applyState(state, shops[HOST]);
@@ -495,8 +502,10 @@ export class Multiplayer {
         else this.send(HOST, { type: 'input', round: this.state.round, input }, !reliable);
     }
 
-    disconnected(id, reason) {
+    disconnected(id, reason, invite) {
         if (this.host) {
+            // Only a pending offer can expire. A departing pilot must not clear a newer invite.
+            if (invite && this.invite === invite) this.invite = this.reply = '';
             this.authority?.send({type:'disconnect', id});
             if (!this.state?.players.some(pilot => pilot.id === id) && this.screen === 'lobby' && reason !== 'Invite cancelled.') {
                 this.status = reason;

@@ -1,5 +1,5 @@
-// Uses the packaged game UI with a simulated native bridge. Device discovery
-// and socket interoperability are covered by the physical test in NATIVE_APPS.md.
+// Simulate the app bridge, then connect a real WebRTC guest with no room service.
+// Device discovery and sockets are covered by the physical test in NATIVE_APPS.md.
 import assert from 'node:assert/strict';
 import {existsSync} from 'node:fs';
 import {mkdir} from 'node:fs/promises';
@@ -15,17 +15,18 @@ const errors = [];
 let server;
 let browser;
 
-async function addPilot(name, settings) {
-    const page = await browser.newPage(settings);
+async function addPilot(name, settings, native = true) {
+    const page = await browser.newPage({...settings, serviceWorkers: 'block'});
     page.setDefaultTimeout(20_000);
     page.on('pageerror', error => errors.push(`${name}: ${error.message}`));
     await page.route('**/multiplayer', route => {
         browserFallbackRequests.push(route.request().url());
         return route.abort();
     });
-    await page.addInitScript(() => {
+    await page.addInitScript(native => {
         localStorage.setItem('voidrunner-lang', 'en');
         localStorage.setItem('void-privateer-settings-v1', JSON.stringify({language: 'en', music: 0, effects: 0, vibration: false}));
+        if (!native) return;
         window.bridgeCommands = [];
         window.VoidrunnerNative = {
             postMessage(raw) {
@@ -34,7 +35,7 @@ async function addPilot(name, settings) {
                 window.bridgeCommands.push(command);
             },
         };
-    });
+    }, native);
     return page;
 }
 
@@ -71,6 +72,7 @@ try {
     browser = await chromium.launch({executablePath: existsSync(chrome) ? chrome : undefined,
         args: ['--no-sandbox', '--disable-gpu-sandbox', '--mute-audio']});
     const host = await addPilot('host', {viewport: {width: 1100, height: 640}});
+    await host.clock.install();
     const guest = await addPilot('guest', devices['Pixel 7 landscape']);
     const hostBrowse = await openMultiplayer(host, url, 'Kepler');
     await action(host, 'host').click();
@@ -129,9 +131,51 @@ try {
     await emit(host, hostSession, 'close', {peerId: 'pilot-c', reason: 'Left the room.'});
     await command(host, 'visibility', {session: hostSession, visible: true});
     await lobby(host).getByText('Tallis', {exact: true}).waitFor({state: 'hidden'});
+
+    const web = await addPilot('browser', devices['Pixel 7 landscape'], false);
+    await web.goto(url);
+    await web.locator('[data-ui-command="multiplayer"]').click();
+    await action(web, 'show-join').click();
+    await web.locator('[data-match-field="name"]').fill('Orion');
+    await host.screenshot({path: `${output}/browser-invite.png`});
+    const invite = host.locator('[data-match-copy="invite"]');
+    await action(host, 'make-invite').click();
+    await invite.waitFor();
+    await host.clock.fastForward('05:01');
+    await action(host, 'make-invite').waitFor();
+    assert.equal(await invite.count(), 0, 'An expired code must not remain available to copy');
+    await action(host, 'make-invite').click();
+    const cancelled = await invite.inputValue();
+    await action(host, 'cancel-invite').click();
+    await action(host, 'make-invite').click();
+    const code = await invite.inputValue();
+    assert.match(code, /^VR1\./);
+    assert.notEqual(code, cancelled);
+    await web.locator('[data-match-field="invite"]').fill(code);
+    await action(web, 'join-code').click();
+    const reply = await web.locator('[data-match-copy="reply"]').inputValue();
+    assert.match(reply, /^VR1\./);
+    await web.screenshot({path: `${output}/browser-reply.png`});
+    await host.locator('[data-match-field="reply"]').fill(reply);
+    await action(host, 'accept-reply').click();
+    await lobby(web).getByRole('cell', {name: 'Orion You'}).waitFor();
+    await lobby(host).getByText('Orion', {exact: true}).waitFor();
+    assert.equal(await lobby(web).locator('tbody tr').count(), 4);
+    assert.equal(await action(host, 'make-invite').count(), 0);
+    await host.waitForFunction(() => window.bridgeCommands.filter(c => c.type === 'visibility' && !c.visible).length === 2);
+    await action(web, 'open-loadout').click();
+    await action(web, 'loadout-equipment').click();
+    await action(web, 'confirm-loadout').click();
+    await lobby(host).locator('tr').filter({hasText: 'Orion'}).getByText('Ready', {exact: true}).waitFor();
+    assert.ok(await host.evaluate(() => window.bridgeCommands.some(c =>
+        c.peerId === 'pilot-a' && c.packet?.state?.players.some(p => p.name === 'Orion' && p.starterReady))));
+    await lobby(web).locator('[data-ui-command="multiplayer-back"]').click();
+    await lobby(host).getByText('Orion', {exact: true}).waitFor({state: 'hidden'});
+    await host.waitForFunction(() => window.bridgeCommands.filter(c => c.type === 'visibility' && c.visible).length === 2);
+    await action(host, 'make-invite').waitFor();
     assert.deepEqual(browserFallbackRequests, []);
     assert.deepEqual(errors, []);
-    console.log('Native bridge UI passed: room discovery, guest assignment, four-pilot withdrawal and seat reopening.');
+    console.log('App and browser guests shared a four-pilot lobby. Discovery, invites, loadouts and seat reopening passed.');
 } finally {
     await browser?.close();
     if (server) await new Promise(resolve => server.close(resolve));

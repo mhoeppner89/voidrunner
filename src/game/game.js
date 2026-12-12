@@ -9694,8 +9694,8 @@ export class GameSession extends FieldCollision {
     npcSurfaceEscape(ship, nav, position, velocity, orientation, desired, speed, assisted, burning, stats) {
         const now = this.save.world.time;
         if (now < nav.escapeUntil) return nav.escapeBearing;
-        // Searchers can turn along a hidden face. A fighter hit during a
-        // recovery turn can also carry sideways momentum through its brake.
+        // Check a braking detour before the first impact. A hit can also
+        // carry a recovering hull sideways even after the brake releases.
         if (!nav.active || now < nav.nextHullCheck || !nav.obstacles.length) return;
         nav.nextHullCheck = now + .2;
         if (ship.search) {
@@ -9705,7 +9705,7 @@ export class GameSession extends FieldCollision {
             const radius = SHIP_COLLIDERS[variant].contactRadius * npcShipScaleForVariant(variant);
             const tipSpeedSquared = ship.flightAngularVelocity.lengthSq() * radius * radius;
             if (!nav.recovering && velocity.lengthSq() > tipSpeedSquared) return;
-        } else if (!(nav.recovering && ship.shieldDelay > 0)) return;
+        } else if (!nav.brakingTurn && !(nav.recovering && ship.shieldDelay > 0)) return;
         if (!this.forecastNpcContact(ship, nav, position, velocity, orientation, desired, speed, assisted, burning, stats)) return;
         const {x, y, z} = nav.departureContact;
         const bearing = nav.escapeBearing.set(x, y, z);
@@ -10080,7 +10080,8 @@ export class GameSession extends FieldCollision {
             desired.normalize();
         }
         const offensiveHeading=!ship.fleeing&&!ship.covering&&!ship.combatPlan?.recovery?.active;
-        const defensiveShot=offensiveHeading&&flightStats&&ship.pilot?.tier==='ace'&&ship.combatPlan?.aimingRun&&distance>80&&ship.combatIntent==='evade';
+        const defensiveShot=offensiveHeading&&flightStats&&ship.pilot?.tier==='ace'&&ship.combatPlan?.aimingRun&&distance>80&&ship.combatIntent==='evade'
+            && !(ship.combatPlan.screenedEscape && this.save.world.time < ship.combatPlan.escapePlannedUntil);
         if(defensiveShot||offensiveHeading&&ship.combatPlan?.finishing){desired.copy(lead);jink*=.06;spiraling=false;}
         if(committedShot&&ship.combatIntent==='hunt'&&!ship.combatPlan?.crossfire?.active)desired.copy(lead);
         if(!ship.combatPlan?.crossfire?.active)desired.addScaledVector(lateral, jink);
@@ -10309,7 +10310,13 @@ export class GameSession extends FieldCollision {
                 && ship.combatIntent==='hunt' && ship.combatPlan.aimingRun && !ship.combatPlan.overshoot
                 && forward.dot(lead)>.85 && ship.combatPlan.targetVelocity.lengthSq()<ship.speed*ship.speed*.09
                 && distance>ship.combatPlan.clearance+currentSpeed*.6 && Math.abs(velocity.dot(direct))<currentSpeed*.8;
-            const drifting=trackingPass||coastShot||!missileBreak&&!judgment&&!terrainMove&&(committedShot&&ship.combatPlan?.aimingRun&&!ship.combatPlan.overshoot&&distance>ship.combatPlan.preferredRange*.55&&Math.abs(velocity.dot(direct))<currentSpeed*.85&&fieldNav.safeForManeuver&&!shipAvoidance||aceMove?.kind==='drift-pass'||aceMove?.kind==='boost-reversal'&&moveAge>=.65&&moveAge<2.4);
+            // A reversal passes through zero speed. Coasting there pins
+            // the fighter in place for the rest of the firing window.
+            const crossingShot=committedShot&&currentSpeed>ship.speed*.35&&ship.combatPlan.aimingRun
+                && !ship.combatPlan.overshoot && distance>ship.combatPlan.preferredRange*.55
+                && Math.abs(velocity.dot(direct))<currentSpeed*.85 && fieldNav.safeForManeuver && !shipAvoidance;
+            const drifting=trackingPass||coastShot||!missileBreak&&!judgment&&!terrainMove&&(
+                crossingShot||aceMove?.kind==='drift-pass'||aceMove?.kind==='boost-reversal'&&moveAge>=.65&&moveAge<2.4);
             const poweredDrift=!coastShot&&!missileBreak&&!judgment&&!terrainMove&&offensiveHeading&&ship.pilot?.tier==='ace'&&ship.combatPlan?.crossfire?.outnumbered&&distance<600&&distance>60&&!ship.combatPlan?.finishing&&currentSpeed>ship.speed*.5&&fieldNav.safeForManeuver&&!shipAvoidance;
             this.onNpcThrottle?.(ship,gunSpeed,beforeTerrain,firingPass,drifting||poweredDrift,routed,aceMove,judgment,terrainMove);
             if (mineMove) this.integrateNpcFlight(ship,position,velocity,orientation,this.tmpQ2,Math.min(fieldNav.speedLimit,ship.mineHold?8:ship.speed*.85),false,true,dt);

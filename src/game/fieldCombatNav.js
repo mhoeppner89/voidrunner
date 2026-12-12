@@ -38,14 +38,17 @@ function rayDistance(o,p,d,reach,limit,s){
 // on the distance to each surface once per update, after debris has moved.
 function cacheObstacleDistances(s,position){
  const distances=s.obstacleDistances??=[];
+ let nearest=Infinity;
  for(let i=0;i<s.obstacles.length;i++){
   const obstacle=s.obstacles[i],box=obstacle.box;
   const radius=obstacle.radius??obstacle.collisionRadius;
-  // The sum of the half extents encloses the box at any rotation.
-  const bound=box&&!obstacle.terrain?Math.max(radius??0,box.hx+box.hy+box.hz):radius;
+  // The half-diagonal encloses the box at any rotation.
+  const bound=box&&!obstacle.terrain?Math.max(radius??0,Math.sqrt(box.hx*box.hx+box.hy*box.hy+box.hz*box.hz)):radius;
   const dx=position.x-obstacle.x,dy=position.y-obstacle.y,dz=position.z-obstacle.z;
   distances[i]=Math.sqrt(dx*dx+dy*dy+dz*dz)-bound;
+  nearest=Math.min(nearest,distances[i]);
  }
+ s.nearest=nearest;
  s.useObstacleDistances=true;
 }
 function clearDistance(s,p,d,reach,limit){
@@ -55,6 +58,7 @@ function clearDistance(s,p,d,reach,limit){
  // away from the hull on a predicted turn. Surviving geometry is tested exactly.
  const allowance=distances?Math.sqrt(3)*reach+(s.safetyProbe?s.forwardReach:0)+.001+
   (p===origin?0:Math.abs(p.x-origin.x)+Math.abs(p.y-origin.y)+Math.abs(p.z-origin.z)):0;
+ if(distances&&s.nearest>limit+allowance)return limit;
  for(let i=0;i<s.obstacles.length;i++){
   if(distances&&distances[i]>best+allowance)continue;
   tested++;
@@ -78,8 +82,10 @@ function support(o,dir,s){
 // chords keep the cost to four swept queries; past the horizon the corridor
 // continues straight along the heading. Returns the clear arc length.
 function predictedClearance(s,p,v,nose,heading,speed,motion,reach,limit){
+ // The whole turn stays inside a sphere of radius equal to its arc length.
+ if(s.nearest>limit+Math.sqrt(3)*reach+(s.safetyProbe?s.forwardReach:0)+.01)return limit;
  const pos=s.pathPos.copy(p),vel=s.pathVel.copy(v).multiplyScalar(speed),n=s.pathNose.copy(nose);
- const chord=motion.horizon/4,sub=chord/3;let travelled=0;
+ const chord=motion.horizon/4,sub=chord/3,damping=Math.exp(-motion.slip*sub);let travelled=0;
  for(let i=0;i<4;i++){
   s.pathStart.copy(pos);
   for(let k=0;k<3;k++){
@@ -92,7 +98,7 @@ function predictedClearance(s,p,v,nose,heading,speed,motion,reach,limit){
     else n.multiplyScalar(Math.sin(angle-step)/sin).addScaledVector(heading,Math.sin(step)/sin).normalize();
    }
    const forwardSpeed=vel.dot(n);
-   s.pathSide.copy(vel).addScaledVector(n,-forwardSpeed).multiplyScalar(Math.exp(-motion.slip*sub));
+   s.pathSide.copy(vel).addScaledVector(n,-forwardSpeed).multiplyScalar(damping);
    vel.copy(n).multiplyScalar(forwardSpeed+clamp(speed-forwardSpeed,-motion.brake*sub,motion.thrust*sub)).add(s.pathSide);
    pos.addScaledVector(vel,sub);
   }
@@ -222,7 +228,12 @@ export function fieldCombatSteering(session,ship,goal,desired,dt,out,combat=true
   // instantaneous speed predicts before the next shoulder is reachable.
   const planLook=combat&&!graze?.active?Math.min(520,look+Math.min(speed,stats.maxSpeed)*.65):look;
   const goalClear=clearDistance(s,p,s.goal,reach,planLook);
-  let stuck=(s.obstacles.length>0 && (s.lowTime>.75||s.blockedTime>.6))||(Boolean(ship.search)&&s.blockedTime>.4);
+  // The nose can already face the last sighting while momentum still
+  // carries the ship into rock. Start the existing escape turn during
+  // heavy braking on a direct approach. Leave checked route legs alone.
+  const sliding=!combat&&ship.search?.phase==='approach'&&!ship.combatRoute?.active
+   &&s.speedLimit<stats.maxSpeed*.5&&speed>Math.max(8,s.speedLimit)&&s.nose.dot(v)<.9;
+  let stuck=sliding||(s.obstacles.length>0 && (s.lowTime>.75||s.blockedTime>.6))||(Boolean(ship.search)&&s.blockedTime>.4);
   if(s.bendAt!=null && s.until>now && now-s.bendAt>.4 && goalClear>=planLook
      &&predictedClearance(s,p,v,s.nose,s.goal,speed,motion,reach*1.5,planLook)>=planLook){
    s.until=0;
@@ -242,8 +253,10 @@ export function fieldCombatSteering(session,ship,goal,desired,dt,out,combat=true
   // tile or several overlapping obstacles need a locally flyable line.
   const clutter=s.obstacles.length>1||s.obstacles[0]?.terrain||s.obstacles[0]?.shape==='wreck-mesh';
   const sampledLineBlocked=!s.roundField || s.pathClear<look*.65 && s.speedLimit<stats.maxSpeed;
+  // An exit can lead straight into a second wall. Reconsider the bearing
+  // while this hull still has time to turn away at its current speed.
   const bend=combat&&sampledLineBlocked&&clutter&&!graze?.active&&!stuck&&speed>stats.maxSpeed*.35
-   &&(committed?s.pathClear<look*.65:goalClear<planLook*.85||s.pathClear<look*.65)
+   &&(committed?s.pathClear<motion.reaction+reach:goalClear<planLook*.85||s.pathClear<look*.65)
    &&flyPastSurface(s,p,v,speed,motion,reach*1.5,planLook);
   // A committed exit that still runs into the surface cannot be held
   // until the fighter reaches it. Start turning into open space while
@@ -375,6 +388,7 @@ export function fieldCombatSteering(session,ship,goal,desired,dt,out,combat=true
   &&(s.nose.dot(v)<.25 || speed<stats.maxSpeed*.15 && s.nose.dot(out)>.85)
   &&departureClear(session,ship,s,p,v,speed,stats.acceleration);
  s.speedLimit=escapeThrust?Math.max(Math.min(safeSpeed,noseLimit),stats.maxSpeed*.55):Math.min(safeSpeed,noseLimit);s.canBoost=travelClear>=Math.min(look,stats.maxSpeed*2)&&noseClear>=Math.min(look,Math.max(35,speed*.5));
+ s.brakingTurn=combat&&!s.grazeObstacle&&s.speedLimit<stats.maxSpeed;
  // A bend was checked at the current speed. Hold cruise until the
  // velocity is inside its exit corridor before allowing an approach burn.
  if(s.active&&s.bendAt!=null&&v.dot(out)<.9)s.canBoost=false;

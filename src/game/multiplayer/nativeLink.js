@@ -1,7 +1,8 @@
 // Installed apps supply the socket and Bonjour bridge before the game starts.
-// Match messages are the same objects used by the browser transport.
+// A host can also invite browsers directly, without running a room service.
 const MAX_MESSAGE = 256 * 1024;
 const MAX_ROOMS = 64;
+const MAX_GUESTS = 3;
 
 export function nativeBridgeAvailable(target = globalThis.window) {
     return typeof target?.VoidrunnerNative?.postMessage === 'function';
@@ -19,7 +20,32 @@ export class NativeLink {
     }
 
     get peerIds() {
-        return [...this.peers];
+        return this.web ? [...this.peers, ...this.web.peerIds] : [...this.peers];
+    }
+
+    async createInvite() {
+        // displayMode imports this module on the title screen, before multiplayer loads.
+        const { PeerLink } = await import('./peerLink.js');
+        if (this.closed || this.role !== 'host' || !this.visible) throw Error('This lobby has closed.');
+        this.web ??= new PeerLink({
+            role: 'host',
+            onOpen: id => {
+                // A nearby pilot or bot may have taken the last seat during the exchange.
+                if (!this.visible || this.peerIds.length > MAX_GUESTS) this.web.disconnect(id);
+                else this.onOpen?.(id);
+            },
+            onMessage: this.onMessage,
+            onClose: this.onClose,
+        });
+        return this.web.createInvite();
+    }
+
+    acceptReply(code) {
+        return this.web.acceptReply(code);
+    }
+
+    cancelInvite(code) {
+        return this.web.cancelInvite(code);
     }
 
     post(type, args = {}) {
@@ -56,7 +82,7 @@ export class NativeLink {
     }
 
     send(peerId, message, options) {
-        if (!this.peers.has(peerId)) return false;
+        if (!this.peers.has(peerId)) return this.web?.send(peerId, message, options) ?? false;
         return this.sendPayload(peerId, JSON.stringify(message), options);
     }
 
@@ -69,19 +95,22 @@ export class NativeLink {
     }
 
     broadcast(message, options) {
-        if (!this.peers.size) return;
-        const payload = JSON.stringify(message);
+        // Reuse the same encoded snapshot across Wi-Fi sockets and data channels.
+        const payload = this.peers.size ? JSON.stringify(message) : undefined;
         for (const id of this.peers) this.sendPayload(id, payload, options);
+        this.web?.broadcast(message, options, payload);
     }
 
     disconnect(peerId) {
         if (this.peers.has(peerId)) this.post('disconnect', { peerId });
+        else this.web?.disconnect(peerId);
     }
 
     close() {
         this.post('close');
         this.closed = true;
         this.peers.clear();
+        this.web?.close();
         if (this.target.__voidrunnerNativeReceive === this.receiver)
             delete this.target.__voidrunnerNativeReceive;
     }
@@ -107,7 +136,7 @@ export class NativeLink {
         } else if (typeof peerId === 'string' && peerId.length > 0 && peerId.length <= 64) {
             if (type === 'open') {
                 if (this.peers.has(peerId)) return;
-                if (this.role === 'guest' ? peerId !== 'host' : peerId === 'host' || this.peers.size >= 3) {
+                if (this.role === 'guest' ? peerId !== 'host' : peerId === 'host' || this.visible === false || this.peerIds.length >= MAX_GUESTS) {
                     this.post('disconnect', { peerId });
                     return;
                 }

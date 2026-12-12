@@ -278,6 +278,27 @@ test('escape thrust stays on as slow velocity rolls toward a clear exit',()=>{
  assert.equal(nav.speedLimit,0,'an obstructed sweep vetoes that thrust');
 });
 
+test('a braking fighter clears a plate with its wing before taking any damage',()=>{
+ const s=session(),target=v([0,0,-240]),still=new THREE.Vector3();
+ target.toArray(s.save.player.position);s.save.player.rotation=[0,1,0,0];
+ s.tmpEuler=new THREE.Euler();s.tmpCollide=new THREE.Vector3();s.fireNpcGun=()=>{};
+ s.obstacles=[{id:'plate',shape:'debris-mesh',x:24,y:0,z:0,radius:55,collisionRadius:55,
+  box:{hx:15,hy:50,hz:5,qx:0,qy:0,qz:0,qw:1}}];
+ const ship=s.spawnShip('pirate',[0,0,50],undefined,undefined,{tier:'veteran',temperament:'steady'},{hullId:'talon'});
+ ship.rotation=[0,0,0,1];ship.velocity=[0,0,-75];ship.targetId='player';ship.hostile=true;
+ ship.combatFit.turrets=[];ship.combatFit.missiles=0;
+ for(const rack of ship.combatFit.racks)rack.missiles=0;
+ let avoided=false;
+ for(let i=0;i<180;i++){
+  s.save.world.time=i/60;
+  s.updateAttackAI(ship,target,still,1/60);s.resolveNpcCollisions(ship);
+  avoided ||= ship.fieldNav.escapeUntil>s.save.world.time;
+ }
+ assert.ok(avoided,'the forecast detects the wing crossing the plate');
+ assert.equal(ship.combatBumpAt,undefined);
+ assert.ok(ship.position[2]<-50&&Math.hypot(...ship.velocity)>ship.speed*.6,'continue past the plate at speed');
+});
+
 // Seed 942. The searching Prospector's centre was already moving off this
 // chimney face when its tail rotated back into it on four successive contacts.
 test('a searching Prospector clears the chimney face as its tail swings around',()=>{
