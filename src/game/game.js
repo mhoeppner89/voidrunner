@@ -54,6 +54,7 @@ import {getPdcDefenseChannel} from './pdcFireControl.js';
 import {FLAK} from './bargeLaunchers.js';
 const FLAK_STILL=Object.freeze([0,0,0]);
 import {advanceFrontier, defeatGuard, localNest, pirateKilled} from './frontier.js';
+import {convoyLost, marketReport, marketLine, tickMarketEvents} from './marketEvents.js';
 import {recordDeed, patrolReport, routineInspectionChance} from './worldDeeds.js';
 import {sayDeed, beforeMemoryJump, scheduleMemoryArrival, tickMemory, rememberPilot, endRival, spawnRival, memoryEncounterOpen, checkpointRival, patrolGreeting} from './careerMemory.js';
 import {MISSILE_PADDING,cockpitLockState,updateMissileWarning,guideMissile,beginRackLock,rackLockProgress,torpedoMobilityFactor,wearFighterDrive,relativeIntercept,closestHullPoint} from './weaponFlight.js';
@@ -3261,6 +3262,7 @@ export class GameSession extends FieldCollision {
         if(this.activeInstanceId===CRUCIBLE)tickMine(this,dt,npcFlightVariant,npcShipScaleForVariant);
         if (this.activeInstanceId === DRYDOCK && this.drydock) advanceDock(this,dt);
         advanceCover(this,dt,MAX_FIELD_OBSTACLE_RADIUS);
+        const priorSecond = Math.floor(this.save.world.time);
         this.save.world.time += dt;
         if (!this.arena && !this.save.player.raceReturn) {
             const frontier = this.save.world.frontier;
@@ -3278,6 +3280,7 @@ export class GameSession extends FieldCollision {
         this.updateHyperdriveDroneRecovery(dt);
         if (tickEconomy(this.save.world, dt) && !this.arena && !isTutorialGuided(this.save))
             settleUnloadedMarchFreight(this);
+        if (!this.arena && Math.floor(this.save.world.time) !== priorSecond) tickMarketEvents(this.save);
         refreshMissionOffers(this.save);
         this.gunCooldown -= dt;
         this.playerShieldDelay -= dt;
@@ -8435,10 +8438,21 @@ export class GameSession extends FieldCollision {
         }
         if (this.arena || !this.chatterOpen() || this.utilityActive
             || now < (this.tutorialAmbientAfter ?? 0) || now < (this.nextTravelRadioAt ?? 0)) return;
+        if (this.hostilesVisibleNear(vec(player.position), HYPERDRIVE_THREAT_RADIUS)) return;
+        const report = marketReport(this.save, 'traffic');
+        if (report && !this.activeRace && !player.raceReturn) {
+            const control = {name: LOCATIONS[report.port].shortName + ' · ' + t('Traffic control'),
+                pilot: {temperament: 'steady'}, voiceGroup: 'stock-traffic-control'};
+            if (this.sayPilotLine(control, marketLine(report, 'traffic'), {tier: 'ambient'})) {
+                report.heard.traffic = now;
+                this.nextTravelRadioAt = now + 30;
+                this.persistSave();
+                return;
+            }
+        }
         const destination = LOCATIONS[player.navTargetId];
         if (!destination || (!this.autopilot && (Math.hypot(...player.velocity) < 8
             || Math.hypot(...player.position.map((v,i) => v - destination.position[i])) < hyperdriveArrivalRadius(destination) + 80))) return;
-        if (this.hostilesVisibleNear(vec(player.position), HYPERDRIVE_THREAT_RADIUS)) return;
         const heard = this.save.world.travelRadioHeard ??= [];
         const line = TRAVEL_RADIO.find(entry => entry.system === player.systemId && !heard.includes(entry.id));
         if (!line) {
@@ -12293,6 +12307,7 @@ export class GameSession extends FieldCollision {
             if (quest && ['raider-standoff','defeat-raider'].includes(quest.stepId)) quest.flags.firstRaiderKilledAfterSurrender=true;
         }
         this.cancelPendingMug(ship);
+        convoyLost(this, ship);
         cancelScheduledSailing(this,ship);
         ship.hull = 0;
         if(!this.arena && ship.rival)endRival(this,ship,attackerId);

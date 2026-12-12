@@ -1,3 +1,4 @@
+import {marketReport, marketLine} from './marketEvents.js';
 import {barStory} from './worldDeeds.js';
 import { passageRumour, signalDetails, sitesByRoute } from './passageDiscovery.js';
 import {CAPITAL_MARKER_COUNT, ORDNANCE_MARKER_LIMIT} from './capitalMarkerCount.js';
@@ -22,7 +23,7 @@ import {RUN_EQUIPMENT_RARITY,RUN_WAVES,HULL_STAGES,DECISION_STAGES,isPendingDeci
 import {MAX_RUN_WINGMEN} from './shipPool.js';
 import { COMMODITIES, CONCORD_CAPITAL_CLASSES, DOCK_LOCATION_IDS, EQUIPMENT, FACTION_NAMES, GUILD_NAMES, GUILD_RANK_NAMES, guildStanding, dockArtId, LOCATIONS, SHIPS, SYSTEM_MAP_EXTENT, commodityIds, displaySpeed, navLocationIdsForSystem, routeDistanceBetween, ROUTE_DISTANCE_SCALE } from './data.js';
 import { GALAXY_SECTORS, JUMP_ROUTES, SYSTEMS, planRoute, routeAvailable } from './galaxy.js';
-import { cargoCapacity, cargoFree, cargoMass, currentProfitableRoutes, denPrice, knownMarketQuotes, quoteCommodityTrade, SYNDICATE_DEN_FAVOR } from './economy.js';
+import { cargoCapacity, cargoFree, cargoMass, currentProfitableRoutes, denPrice, knownMarketQuotes, liveBid, quoteCommodityTrade, SYNDICATE_DEN_FAVOR } from './economy.js';
 import { formatCredits, formatDuration, formatNumber } from './random.js';
 import { equipmentUnlocked, getEffectiveShipStats, dockServiceQuote, repaintCost } from './shipStats.js';
 import { AMMO_CAPACITY, WEAPON_ORDER, WEAPONS, TRACKING_LASER, LAUNCHERS, weaponForOutfit, launcherForOutfit, weaponRange, weaponShotDamage, weaponIdForOutfit, launcherMagazineEntries, weaponOwned } from './weapons.js';
@@ -3825,6 +3826,9 @@ export class GameUI {
     }
     barPeople(locationId = this.dockLocation) {
         const people=[...(LOCATIONS[locationId]?.people ?? []),...tutorialPeople(this.save,locationId)];
+        const report = locationId === this.save.player.dockedAt && this.barMarketEvent();
+        if (report) people.push({id:'stock-traffic', name:t('Freighter pilot'), role:'TRADE TIP',
+            portraitFaction:'independents', portraitIndex:0, report});
         return people.filter((person,index)=>people.findIndex(p=>p.id===person.id)===index&&this.contactInPort(person,locationId));
     }
     openBarMessage(id) {
@@ -3838,6 +3842,7 @@ export class GameUI {
     }
     renderBar() {
         const people = this.barPeople();
+        const known = person => person.report ? person.report.heard.patron !== undefined : this.save.world.npcMemory?.[person.id]?.met;
         const messages = barMessagesAt(this.save, this.dockLocation);
         const missionDesk = hasAnyLocationService(this.dockLocation, ['missions', 'race']);
         const guildDesk = this.localGuildIds().length > 0;
@@ -3854,7 +3859,7 @@ export class GameUI {
           ${guildDesk ? `<div class="scene-pointer bar-pointer-guilds" data-bar-panel="guilds" role="button" tabindex="0" aria-label="${t('Open guilds')}"><i>◇</i><b>${t('LOCAL GUILDS')}</b><small>${t('{count} represented here', { count: this.localGuildIds().length })}</small></div>` : ''}
           ${messages.map((job, i) => `<div class="scene-pointer bar-person-pointer is-new" style="--person-column:${(people.length + i) % 3}" data-ui-command="bar-message" data-job="${job.id}" role="button" tabindex="0"><b>▶ ${escapeHtml(t(job.chainLabel))}</b><small>${escapeHtml(t('Recorded message from {name}', {name:job.issuer}))}</small></div>`).join('')}
           ${people.map((person, index) => `
-            <div class="scene-pointer bar-person-pointer ${(this.save.world.npcMemory?.[person.id]?.met) ? 'is-known' : 'is-new'}" style="--person-column:${index%3};--person-row:${Math.floor(index/3)}" data-person-id="${person.id}" role="button" tabindex="0" aria-label="${t('Talk to {name}', { name: person.name })}"><i>●</i><b>${escapeHtml(person.name)}</b><small>${escapeHtml(t(person.role))}</small>${this.save.world.npcMemory?.[person.id]?.met ? '' : `<em>${t('NEW CONTACT')}</em>`}</div>
+            <div class="scene-pointer bar-person-pointer ${known(person) ? 'is-known' : 'is-new'}" style="--person-column:${index%3};--person-row:${Math.floor(index/3)}" data-person-id="${person.id}" role="button" tabindex="0" aria-label="${t('Talk to {name}', { name: person.name })}"><i>●</i><b>${escapeHtml(person.name)}</b><small>${escapeHtml(t(person.role))}</small>${known(person) ? '' : `<em>${t('NEW CONTACT')}</em>`}</div>
           `).join('')}
         </div>
       </div>
@@ -3867,6 +3872,21 @@ export class GameUI {
         this.barPersonId = undefined;
         this.dialogueTopic = 'greeting';
         this.renderDock();
+        if (person.report) {
+            const news = {text:marketLine(person.report, 'patron'), deed:person.report, channel:'patron',
+                choices:[{label:t('TRADE TIP'), next:'tip'}]};
+            const response = this.dialogueResponse(person, 'market');
+            const choices = [{label:t('Close'), complete:true}];
+            if (response.action) choices.unshift({label:response.actionLabel, action:response.action, destinationId:response.destinationId});
+            const tip = {text:response.text, silent:true, choices};
+            this.rememberMarketTip(response);
+            // Most bars have no permanent tipster. Keep the quote available
+            // until the event ends without repeating the pilot's line.
+            const start = person.report.heard.patron === undefined ? 'news' : 'tip';
+            this.startAdventure(person, {start, nodes:{news, tip}});
+            this.adventure.greetingPending = false;
+            return;
+        }
         const firstMeeting = !(this.save.world.npcMemory?.[person.id]?.topics?.greeting > 0);
         const conversation=tutorialConversation(this.save,person.id,this.dockLocation);
         const authored=ADVENTURE_DIALOGUES[conversation];
@@ -3895,17 +3915,44 @@ export class GameUI {
     dialogueMission(person) {
         return this.save.activeMissions.find((mission) => mission.origin === this.dockLocation || mission.destination === this.dockLocation);
     }
-    barTradeRoutes() {
+    barMarketEvent() {
+        const event = marketReport(this.save, 'tip');
+        if (!event) return;
+        if (!tutorialGateOpen(this.save) && LOCATIONS[event.port].systemId !== this.save.player.systemId) return;
+        if (planRoute(this.dockLocation, event.port, {discoveredRouteIds:this.save.world.discoveredRouteIds}).ok) return event;
+    }
+    barTradeRoutes(event = this.barMarketEvent()) {
         const { player } = this.save;
         const local = route => LOCATIONS[route.destinationId].systemId === player.systemId;
         const open = tutorialGateOpen(this.save);
         const routes = currentProfitableRoutes(this.save, this.dockLocation, Number.MAX_SAFE_INTEGER)
             .filter(route => open || local(route));
-        // Reserve the first tip for a local load the pilot can actually buy.
-        // Leave the other two in the broker's profit-per-mass order.
-        const nearby = routes.find(route => local(route)
-            && quoteCommodityTrade(this.save, this.dockLocation, route.commodityId, 'buy', 1).ok);
-        return nearby ? [nearby, ...routes.filter(route => route !== nearby).slice(0, 2)] : routes.slice(0, 3);
+        const canBuy = route => quoteCommodityTrade(this.save, this.dockLocation, route.commodityId, 'buy', 1).ok;
+        const nearby = routes.find(route => local(route) && canBuy(route));
+        const affected = event && routes.find(route => route.destinationId === event.port
+            && event.goods[route.commodityId] > 0 && canBuy(route));
+        // A known shortage takes priority. Keep the starter's local option too.
+        return [...new Set([affected, nearby, ...routes.slice(0, 3)].filter(Boolean))].slice(0, 3);
+    }
+    rememberMarketTip(response) {
+        const event = response.marketEvent;
+        if (!event) return this.rememberTradeTip(response.route);
+        if (event.port === this.dockLocation) return;
+        for (const commodityId of Object.keys(event.goods)) {
+            const sellPrice = tutorialTradePrice(this.save,event.port,commodityId) ?? liveBid(this.save.world,event.port,commodityId);
+            this.rememberTradeTip({destinationId:event.port, commodityId, sellPrice});
+        }
+    }
+    marketTipPrices(event, except) {
+        const quotes = [];
+        for (const [id, bias] of Object.entries(event.goods)) {
+            if (id === except) continue;
+            const item = this.save.world.market[event.port][id];
+            const price = bias > 0 ? formatCredits(tutorialTradePrice(this.save,event.port,id) ?? liveBid(this.save.world,event.port,id))
+                : item.supply > 0 ? formatCredits(item.lastPrice) : t('NOT STOCKED');
+            quotes.push([t(bias > 0 ? 'SELL' : 'BUY'), t(COMMODITIES[id].name), price].join(' '));
+        }
+        return quotes.length ? [LOCATIONS[event.port].name, ...quotes].join(' · ') : '';
     }
     rememberTradeTip(route) {
         if (!route) return;
@@ -3942,8 +3989,18 @@ export class GameUI {
             };
         }
         if (topicId === 'market') {
-            const routes = this.barTradeRoutes();
-            const route = routes.length ? routes[count % routes.length] : undefined;
+            const event = this.barMarketEvent();
+            const routes = this.barTradeRoutes(event);
+            const route = event ? routes[0] : routes[count % routes.length];
+            // A glut is a pickup, and a shortage need not yield a profit from
+            // this dock. Give the actual port quotes without inventing a margin.
+            if (event && (route?.destinationId !== event.port || !(event.goods[route.commodityId] > 0)
+                || !quoteCommodityTrade(this.save, this.dockLocation, route.commodityId, 'buy', 1).ok)) {
+                const tip = {text:this.marketTipPrices(event), marketEvent:event};
+                if (event.port !== this.dockLocation)
+                    Object.assign(tip, {action:'route', actionLabel:t('SET DESTINATION'), destinationId:event.port});
+                return tip;
+            }
             if (!route)
                 return { text: t('No clean margin stands out on the prices we know. Visit another port and bring back a fresh quote.') };
             return {
@@ -3953,7 +4010,8 @@ export class GameUI {
                     destination: LOCATIONS[route.destinationId].name,
                     sellPrice: formatCredits(route.sellPrice),
                     profit: formatCredits(route.profitPerUnit),
-                }),
+                }) + (event && Object.keys(event.goods).length > 1 ? ' ' + this.marketTipPrices(event, route.commodityId) : ''),
+                marketEvent:event,
                 action: 'route',
                 route,
                 actionLabel: t('SET DESTINATION'),
@@ -3978,9 +4036,10 @@ export class GameUI {
         if (!person || !this.dialogueTopics(person).some((topic) => topic.id === topicId))
             return;
         if (topicId === 'market') {
-            const routes = this.barTradeRoutes();
+            const marketEvent = this.barMarketEvent();
+            const routes = this.barTradeRoutes(marketEvent);
             const count = this.save.world.npcMemory?.[person.id]?.topics?.market ?? 0;
-            this.rememberTradeTip(routes[count % routes.length]);
+            this.rememberMarketTip({marketEvent, route:routes[count % routes.length]});
         }
         this.actions?.talkToNpc?.(person.id, topicId);
         this.dialogueTopic = topicId;
@@ -4135,13 +4194,14 @@ export class GameUI {
         } else if (choice.topic) {
             this.recordAdventureTopic();
             const response = this.dialogueResponse(state.person,choice.topic);
-            if (response.route) this.rememberTradeTip(response.route);
+            if (choice.topic === 'market') this.rememberMarketTip(response);
             state.pendingTopic = choice.topic;
             state.asked.add(choice.topic);
             state.nodeId = '@reply-' + choice.topic;
             state.node = {text:response.text,next:'@topics'};
             this.adventureTopics(false);
             if (response.deed) Object.assign(state.node, response);
+            if (response.marketEvent) state.node.silent = true;
             if (response.action) state.node.choices.unshift(
                 {label:response.actionLabel,action:response.action,destinationId:response.destinationId});
         } else if (choice.action) {
@@ -4201,7 +4261,7 @@ export class GameUI {
             const actor=({'rin-vek':'rin','mara-vek':'mara'})[speaker]??speaker;
             const id=scene ? [actor,'adventuredialogues',scene,'nodes',state.nodeId,...(state.noPrologue&&source?.noPrologue?.text?['noprologue']:[]),'text'].join('.') : undefined;
             if (node.deed) node.deed.heard[node.channel] = this.save.world.time;
-            state.voice=this.voice?.play(speaker,text,{id,radio:Boolean(state.space),story:true});
+            state.voice=node.silent ? undefined : this.voice?.play(speaker,text,{id,radio:Boolean(state.space),story:true});
             state.transcript.push({speaker:state.person.name,text});
             state.lastRendered = identity;
         }

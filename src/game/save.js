@@ -4,6 +4,7 @@ export { SETTINGS_KEY } from './storageKeys.js';
 import { defaultControllerBindings, normalizeControllerBindings } from './controllerBindings.js';
 import {normalizeExploration} from './explorationData.js';
 import {normalizeDistress} from './distressData.js';
+import {createMarketEvents, restoreMarketEvents} from './marketEvents.js';
 import {normalizeDeeds} from './worldDeeds.js';
 import {normalizeCareerLoot} from './careerLoot.js';
 import {normalizePaintDesign} from './paintDesign.js';
@@ -202,6 +203,7 @@ export const createNewSave = (seed = (Date.now() ^ Math.floor(Math.random() * 0x
             encounterClock: 0,
             goldHeatUntil: 0,
             market: createInitialMarket(seed),
+            marketEvents: createMarketEvents(seed),
             // Sparse learned-price ledger. Ports are added by recordMarketVisit
             // only when the player has actually visited them.
             marketIntel: {},
@@ -1033,6 +1035,7 @@ export const hydrateSave = (candidate) => {
     // Re-derive market prices from the current base prices on load, so a
     // balance pass (e.g. ore/salvage revaluation) lands immediately instead of
     // waiting for the next 45s economy tick.
+    restoreMarketEvents(save.world, candidate.world?.marketEvents);
     refreshAllPrices(save.world.market, save.world.seed, save.world.economyClock, save.world);
     // Authored local contracts were added after procedural boards already
     // existed in many careers. Reconcile their single story slot on every

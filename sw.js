@@ -111,6 +111,7 @@ const CORE_ASSETS = [
   './src/game/droneMining.js',
   './src/game/droneService.js',
   './src/game/economy.js',
+  './src/game/marketEvents.js',
   './src/game/galaxy.js',
   './src/game/galaxyContent.js',
   './src/game/heliosMarch.js',

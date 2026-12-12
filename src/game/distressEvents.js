@@ -1,4 +1,5 @@
 import {t} from './i18n.js';
+import {protectConvoy} from './marketEvents.js';
 import {recordDeed} from './worldDeeds.js';
 import {SKIRMISH_THANKS} from './routeRadio.js';
 import {restoreFighterDrive} from './weaponFlight.js';
@@ -153,7 +154,10 @@ function disposeEncounter(session, active, {outcome, reward = 0, message, farewe
     // A dispute pays its support fee when the side is chosen. Finish later
     // with reward 0 must still archive what the player actually received.
     const paid = Math.max(amount, active.settlement.state === 'paid' ? Number(active.settlement.reward) || 0 : 0);
-    if (outcome === 'rescued' && active.variant === 'convoy') recordDeed(session, 'rescue');
+    if (outcome === 'rescued' && active.variant === 'convoy') {
+        recordDeed(session, 'rescue');
+        protectConvoy(session.save);
+    }
     archive(session, active, outcome, paid);
     // The objective monitor was showing this encounter; clear it rather than
     // leaving a finished rescue on the cockpit glass.

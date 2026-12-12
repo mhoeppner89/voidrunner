@@ -102934,6 +102934,294 @@
       "reason": "runtime value: seconds"
     },
     {
+      "id": "stock-traffic-control.marketevents.market_radio.blockade",
+      "speaker": "stock-traffic-control",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/marketEvents.js",
+        "key": "MARKET_RADIO.blockade"
+      },
+      "text": {
+        "en": "Pirates are turning freighters back. We need supplies.",
+        "de": "Piraten zwingen die Frachter zur Umkehr. Wir brauchen Nachschub."
+      },
+      "hash": {
+        "en": "dda96850fc0f6edf40d54f97633aba2999cea843835fc032a029e2f6eb1dae04",
+        "de": "c84d574408a66526b175452bb88b1a0b229ae4c6757c595386d13077f2b252ca"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Piraten zwingen die Frachter zur Umkehr. Wir brauchen Nachschub.",
+        "en": "Pirates are turning freighters back. We need supplies."
+      },
+      "voice": "announcer-a"
+    },
+    {
+      "id": "stock-traffic-control.marketevents.market_radio.convoy.electronics",
+      "speaker": "stock-traffic-control",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/marketEvents.js",
+        "key": "MARKET_RADIO.convoy.electronics"
+      },
+      "text": {
+        "de": "Wir haben den anfliegenden Konvoi verloren. Kann uns jemand Elektronik bringen?",
+        "en": "We lost the inbound convoy. Can anyone bring us Electronics?"
+      },
+      "hash": {
+        "de": "04b4c330f0b37ba0066ecc628e5b795d7592b79de6732f9e7e3727a8f6db98aa",
+        "en": "0d897e05063d1a8781cfa7b549a85d76cdf9c054567ae2469fb22f53e9d2d0a1"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Wir haben den anfliegenden Konvoi verloren. Kann uns jemand Elektronik bringen?",
+        "en": "We lost the inbound convoy. Can anyone bring us Electronics?"
+      },
+      "voice": "announcer-b"
+    },
+    {
+      "id": "stock-traffic-control.marketevents.market_radio.convoy.food",
+      "speaker": "stock-traffic-control",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/marketEvents.js",
+        "key": "MARKET_RADIO.convoy.food"
+      },
+      "text": {
+        "de": "Wir haben den anfliegenden Konvoi verloren. Kann uns jemand Protein bringen?",
+        "en": "We lost the inbound convoy. Can anyone bring us Protein?"
+      },
+      "hash": {
+        "de": "ea0a050772119050369d04b78eeb120f634ac0a614da88a2f2b75c70bdaeb6bc",
+        "en": "72410604f003f9ad113cb5226d65159f0b3aec6a822f79f13b6bd68819bb3c69"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Wir haben den anfliegenden Konvoi verloren. Kann uns jemand Protein bringen?",
+        "en": "We lost the inbound convoy. Can anyone bring us Protein?"
+      },
+      "voice": "announcer-a"
+    },
+    {
+      "id": "stock-traffic-control.marketevents.market_radio.convoy.luxuries",
+      "speaker": "stock-traffic-control",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/marketEvents.js",
+        "key": "MARKET_RADIO.convoy.luxuries"
+      },
+      "text": {
+        "de": "Wir haben den anfliegenden Konvoi verloren. Kann uns jemand Luxusgüter bringen?",
+        "en": "We lost the inbound convoy. Can anyone bring us Luxuries?"
+      },
+      "hash": {
+        "de": "51933e7b33aa3be8d3d7471f1f64eeaef6ba3e1d6ecc89e367e50397ce1215e0",
+        "en": "a60bc322c8a08346e0cf6f205f174677090730a808a9ede8439ac1552dd361bc"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Wir haben den anfliegenden Konvoi verloren. Kann uns jemand Luxusgüter bringen?",
+        "en": "We lost the inbound convoy. Can anyone bring us Luxuries?"
+      },
+      "voice": "announcer-b"
+    },
+    {
+      "id": "stock-traffic-control.marketevents.market_radio.convoy.machinery",
+      "speaker": "stock-traffic-control",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/marketEvents.js",
+        "key": "MARKET_RADIO.convoy.machinery"
+      },
+      "text": {
+        "de": "Wir haben den anfliegenden Konvoi verloren. Kann uns jemand Maschinen bringen?",
+        "en": "We lost the inbound convoy. Can anyone bring us Machinery?"
+      },
+      "hash": {
+        "de": "beebb073a8eb8449b7bee20e6a6f73b794cf0c3c6ee7abfdf8f279e14dcf871b",
+        "en": "16e51f2642814236bd19cf2fdc02a7206a88946df153615cff9295054cc2f051"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Wir haben den anfliegenden Konvoi verloren. Kann uns jemand Maschinen bringen?",
+        "en": "We lost the inbound convoy. Can anyone bring us Machinery?"
+      },
+      "voice": "announcer-a"
+    },
+    {
+      "id": "stock-traffic-control.marketevents.market_radio.convoy.medicine",
+      "speaker": "stock-traffic-control",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/marketEvents.js",
+        "key": "MARKET_RADIO.convoy.medicine"
+      },
+      "text": {
+        "de": "Wir haben den anfliegenden Konvoi verloren. Kann uns jemand Medigel bringen?",
+        "en": "We lost the inbound convoy. Can anyone bring us Medigel?"
+      },
+      "hash": {
+        "de": "f37e97e87113ebb8a80245f2adf760888967e0c56a05e8715dd62b312941cba7",
+        "en": "e14b37aff4664fbffb4a6ead82389f6734d967bc1cde7f55e8f3d7686a63fe22"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Wir haben den anfliegenden Konvoi verloren. Kann uns jemand Medigel bringen?",
+        "en": "We lost the inbound convoy. Can anyone bring us Medigel?"
+      },
+      "voice": "announcer-b"
+    },
+    {
+      "id": "stock-traffic-control.marketevents.market_radio.convoy.ore",
+      "speaker": "stock-traffic-control",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/marketEvents.js",
+        "key": "MARKET_RADIO.convoy.ore"
+      },
+      "text": {
+        "de": "Wir haben den anfliegenden Konvoi verloren. Kann uns jemand Erz bringen?",
+        "en": "We lost the inbound convoy. Can anyone bring us Ore?"
+      },
+      "hash": {
+        "de": "b1c1b67455453de818227f3e115df7ec549253eb8e7c168be600a78c20f0afee",
+        "en": "1dcb9ed1e4de73bdc04e384499e0cc55667443afaf1fa9a0b10850e06cc8f8ff"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Wir haben den anfliegenden Konvoi verloren. Kann uns jemand Erz bringen?",
+        "en": "We lost the inbound convoy. Can anyone bring us Ore?"
+      },
+      "voice": "announcer-a"
+    },
+    {
+      "id": "stock-traffic-control.marketevents.market_radio.convoy.scrap",
+      "speaker": "stock-traffic-control",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/marketEvents.js",
+        "key": "MARKET_RADIO.convoy.scrap"
+      },
+      "text": {
+        "de": "Wir haben den anfliegenden Konvoi verloren. Kann uns jemand Schrott bringen?",
+        "en": "We lost the inbound convoy. Can anyone bring us Scrap?"
+      },
+      "hash": {
+        "de": "a12cbb16d6e2712840b6e474e316bd458defd798c0c14ed6109d42d0a490836e",
+        "en": "61e4df2f089492f944bdf791fb4de626d899ba7f0719daa4ca9f50d41c2f348b"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Wir haben den anfliegenden Konvoi verloren. Kann uns jemand Schrott bringen?",
+        "en": "We lost the inbound convoy. Can anyone bring us Scrap?"
+      },
+      "voice": "announcer-b"
+    },
+    {
+      "id": "stock-traffic-control.marketevents.market_radio.convoy.water",
+      "speaker": "stock-traffic-control",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/marketEvents.js",
+        "key": "MARKET_RADIO.convoy.water"
+      },
+      "text": {
+        "de": "Wir haben den anfliegenden Konvoi verloren. Kann uns jemand Wasser bringen?",
+        "en": "We lost the inbound convoy. Can anyone bring us Water?"
+      },
+      "hash": {
+        "de": "050b950ef74b0987e64fba82fb4a632c3ca68819d00c076330d2a8e3cb671572",
+        "en": "b19801e5a3daaeb0f39baa74727f4738f238f18afc84b9d62ccd905bcd7d0107"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Wir haben den anfliegenden Konvoi verloren. Kann uns jemand Wasser bringen?",
+        "en": "We lost the inbound convoy. Can anyone bring us Water?"
+      },
+      "voice": "announcer-a"
+    },
+    {
+      "id": "stock-traffic-control.marketevents.market_radio.festival",
+      "speaker": "stock-traffic-control",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/marketEvents.js",
+        "key": "MARKET_RADIO.festival"
+      },
+      "text": {
+        "en": "Festival crowds are already here. Who’s bringing the food?",
+        "de": "Die Festgäste sind schon da. Wer bringt das Essen?"
+      },
+      "hash": {
+        "en": "2a8db84119fb7f6016a457c3ac6c81089ffbf75b7c7e173805977e16ad700bb0",
+        "de": "8f5c23d616cf010e69ed1eadee1062e8db82a6542ee02ed8bb63f582c9133ed1"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Die Festgäste sind schon da. Wer bringt das Essen?",
+        "en": "Festival crowds are already here. Who’s bringing the food?"
+      },
+      "voice": "announcer-b"
+    },
+    {
+      "id": "stock-traffic-control.marketevents.market_radio.glut",
+      "speaker": "stock-traffic-control",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/marketEvents.js",
+        "key": "MARKET_RADIO.glut"
+      },
+      "text": {
+        "en": "Our warehouses are full. We’ll take any hauler with an empty hold.",
+        "de": "Unsere Lager sind voll. Wir nehmen jeden Frachter mit leerem Laderaum."
+      },
+      "hash": {
+        "en": "c754ca97d245101cf24c87bc58973bbaba307cc56fd630e84a4ccaa39a457a33",
+        "de": "321cba756608566076f9eaff1b84ce281de0bc59e047e9b690776244f6025743"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Unsere Lager sind voll. Wir nehmen jeden Frachter mit leerem Laderaum.",
+        "en": "Our warehouses are full. We’ll take any hauler with an empty hold."
+      },
+      "voice": "announcer-a"
+    },
+    {
+      "id": "stock-traffic-control.marketevents.market_radio.strike",
+      "speaker": "stock-traffic-control",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/marketEvents.js",
+        "key": "MARKET_RADIO.strike"
+      },
+      "text": {
+        "en": "Miners walked off shift. Don't count on ore from us.",
+        "de": "Die Bergleute streiken. Rechnet nicht mit Erz von uns."
+      },
+      "hash": {
+        "en": "fb369d894cf7b1ab4760a6107d72485cedef37f315a38b5281a35bb52302ce98",
+        "de": "f08c45d5f239e7bcaa4086f26e2d5c4fa2b495324c969db3c946646e5c9a3ea1"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Die Bergleute streiken. Rechnet nicht mit Erz von uns.",
+        "en": "Miners walked off shift. Don't count on ore from us."
+      },
+      "voice": "announcer-b"
+    },
+    {
       "id": "stock-traffic-control.tutorialradio.travel_radio.helios-harvest",
       "speaker": "stock-traffic-control",
       "context": "radio",
@@ -103572,6 +103860,126 @@
       "spoken": {
         "de": "Dank dir ist meine Fracht sicher. Ich habe dir überwiesen, was ich entbehren konnte.",
         "en": "My cargo is safe because of you. Wired what I could spare."
+      },
+      "voice": "announcer-b"
+    },
+    {
+      "id": "stock-traffic.marketevents.market_rumours.blockade",
+      "speaker": "stock-traffic",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/marketEvents.js",
+        "key": "MARKET_RUMOURS.blockade"
+      },
+      "text": {
+        "en": "Pirates have a port bottled up out here. Anyone who gets through names their price.",
+        "de": "Piraten riegeln hier draußen einen Hafen ab. Wer durchkommt, bestimmt den Preis."
+      },
+      "hash": {
+        "en": "004a68401890240e5ba12ff28d5ea6aff063527440583c3dd43d177eb47b25eb",
+        "de": "b517ab457e7a04ef4b5891cb5e850a295719f597d7280bfa9c66301fa307957c"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Piraten riegeln hier draußen einen Hafen ab. Wer durchkommt, bestimmt den Preis.",
+        "en": "Pirates have a port bottled up out here. Anyone who gets through names their price."
+      },
+      "voice": "announcer-b"
+    },
+    {
+      "id": "stock-traffic.marketevents.market_rumours.convoy",
+      "speaker": "stock-traffic",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/marketEvents.js",
+        "key": "MARKET_RUMOURS.convoy"
+      },
+      "text": {
+        "en": "A convoy went missing out here. Whoever lost it is paying well now.",
+        "de": "Hier draußen ist ein Konvoi verschwunden. Wer ihn verloren hat, zahlt jetzt gut."
+      },
+      "hash": {
+        "en": "ea70f812ef3378b89c6c1eb295d83dca9eade86f65d2aa3fb609e9ed4f5091fc",
+        "de": "d364a74473ae8c56f45989a17b6252fc181d60411dd59bbca7f05ac556255fed"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Hier draußen ist ein Konvoi verschwunden. Wer ihn verloren hat, zahlt jetzt gut.",
+        "en": "A convoy went missing out here. Whoever lost it is paying well now."
+      },
+      "voice": "announcer-b"
+    },
+    {
+      "id": "stock-traffic.marketevents.market_rumours.festival",
+      "speaker": "stock-traffic",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/marketEvents.js",
+        "key": "MARKET_RUMOURS.festival"
+      },
+      "text": {
+        "en": "There's a festival on out here. They'll eat and drink anything you bring.",
+        "de": "Hier draußen wird gefeiert. Die nehmen dir alles ab, was man essen und trinken kann."
+      },
+      "hash": {
+        "en": "c5060a9279c89ceec3f5a331f23ba56c0438282315f4d9022c1376e9ecbf0be3",
+        "de": "d52ede97b01acce2635fcd7d32f07d4c76501b1f58f89304e64234fa82dce2b1"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Hier draußen wird gefeiert. Die nehmen dir alles ab, was man essen und trinken kann.",
+        "en": "There's a festival on out here. They'll eat and drink anything you bring."
+      },
+      "voice": "announcer-b"
+    },
+    {
+      "id": "stock-traffic.marketevents.market_rumours.glut",
+      "speaker": "stock-traffic",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/marketEvents.js",
+        "key": "MARKET_RUMOURS.glut"
+      },
+      "text": {
+        "en": "Somebody's warehouses are overflowing. Cheap cargo, if you find them first.",
+        "de": "Irgendwo laufen die Lager über. Billige Ladung, wenn du sie zuerst findest."
+      },
+      "hash": {
+        "en": "33dcdaaf636929a6ca5d7a7163cef35d6e43965b0fab86f67b60378f7266ef3d",
+        "de": "d91cd170e173668ab59694036ab761648ec9f98bf6ae7129e1381f956d10bef7"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Irgendwo laufen die Lager über. Billige Ladung, wenn du sie zuerst findest.",
+        "en": "Somebody's warehouses are overflowing. Cheap cargo, if you find them first."
+      },
+      "voice": "announcer-b"
+    },
+    {
+      "id": "stock-traffic.marketevents.market_rumours.strike",
+      "speaker": "stock-traffic",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/marketEvents.js",
+        "key": "MARKET_RUMOURS.strike"
+      },
+      "text": {
+        "en": "Miners out here walked off the job. Ore's going to cost you.",
+        "de": "Die Bergleute hier draußen streiken. Erz wird teuer."
+      },
+      "hash": {
+        "en": "e2bc14885f5f5bedc80bf8203e1383cb982b3447cec66f7191b39ff194231c61",
+        "de": "b874e9bcfc687eb309452897d9ab8728f88765f2bb3d10581ca158bbe6d3fcd7"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Die Bergleute hier draußen streiken. Erz wird teuer.",
+        "en": "Miners out here walked off the job. Ore's going to cost you."
       },
       "voice": "announcer-b"
     },
