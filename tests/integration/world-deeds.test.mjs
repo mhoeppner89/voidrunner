@@ -167,7 +167,7 @@ test('only delivered lines count, with three distinct tellers at most and no mis
     const person = LOCATIONS.helix.people[0];
     const ui = Object.assign(Object.create(GameUI.prototype), {save:s.save, dockLocation:'helix'});
     const response = ui.dialogueResponse(person, 'greeting');
-    assert.match(response.text, /Old Smoke/);
+    assert.equal(response.text, t('So that pirate is finally dead. I kept expecting you to come home on a tow.'));
     assert.equal(deed.heard.family, undefined);
     const panel = {style:{},classList:{remove(){}},setAttribute(){},querySelector(){}};
     ui.root = {querySelector:() => panel};
