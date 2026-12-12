@@ -4,7 +4,7 @@ import {OUTFIT_ITEMS,BASE_OUTFIT_ITEMS,itemAvailable} from './outfitting.js';
 import {inventoryMounts,mountItemId,normalizeEquipmentInventory,shopEquipmentTiers,specialEquipmentOffers,equipmentFitsMount,equipmentInstallMount,equipmentSaleEligibility,equipmentSaleValue} from './equipmentInventory.js';
 import {getEffectiveShipStats,higherTierLoadFraction} from './shipStats.js';
 import {cargoMass} from './economy.js';
-import {COMMODITIES,LOCATIONS,SHIPS} from './data.js';
+import {dealerOpen,dealerPrice,COMMODITIES,LOCATIONS,SHIPS} from './data.js';
 import {t} from './i18n.js';
 import {DRONE_TYPES} from './droneData.js';
 import {equipmentIcon,commodityIcon} from './itemIcons.js';
@@ -37,6 +37,7 @@ function compareItems(a,b,sort){
 
 export function renderEquipmentInventory(ui,{embedded=false}={}){
  const player=ui.save.player;
+ if(player.dockedAt&&!dealerOpen(player))return '<p class="sx-hint">'+t('Equipment unavailable.')+'</p>';
  normalizeEquipmentInventory(player);
  const fit=player.outfitting.loadouts[player.shipId],stats=getEffectiveShipStats(player),mounts=inventoryMounts(player.shipId);
  let selectedMount=mounts.find(m=>m.mount.id===ui.inventoryMountId);const docked=Boolean(player.dockedAt);
@@ -73,7 +74,7 @@ export function renderEquipmentInventory(ui,{embedded=false}={}){
  // Upgrade arrows compare against the weakest fitted copy of the same hardware.
  const fittedRating={};for(const key of ['guns','launchers','turrets','utility'])for(const id of fit[key]??[]){const d=id&&OUTFIT_ITEMS[id];if(d&&d.category!=='drone'){const base=d.baseId??d.id,value=equipmentRating(d);fittedRating[base]=Math.min(fittedRating[base]??Infinity,value);}}
  const ratingMark=(r,d)=>{if(!d||d.category==='drone')return '';const value=equipmentRating(d),fitted=fittedRating[d.baseId??d.id],up=r.location?.kind!=='installed'&&fitted!=null&&value>fitted;return `<i class="inventory-rating ${up?'is-up':''}" title="${html(t('Rating')+(up?' · '+t('Upgrade'):''))}">${up?'▲':''}${value}</i>`;};
- const card=r=>{const d=OUTFIT_ITEMS[r.id],rare=EQUIPMENT_RARITIES[quality(d)];return `<button type="button" class="inventory-item ${r.id===selectedId?'selected':''}" ${rarityStyle(d)} aria-label="${html(itemName(d)+', '+t(rare.name))}" aria-selected="${r.id===selectedId}" draggable="${!r.shop}" data-inventory-id="${html(r.id)}"><span class="inventory-item-art">${equipmentIcon(d)}<i class="inventory-tier">${ROMAN[d.tier??1]??d.tier}</i>${ratingMark(r,d)}</span><span class="inventory-item-copy"><b>${html(itemLabel(d))}${ratingMark(r,d)}</b><small>${html(t(CATEGORY_LABEL[d.category]??'System'))} · ${number(d.mass)} ${t('MASS')}</small></span><span class="inventory-item-foot"><small${view==='remote'?'':' class="sx-price"'}>${view==='remote'?html(LOCATIONS[r.location.stationId]?.shortName??r.location.stationId):(r.shop||ui.inventorySort==='price')?number(d.price)+' CR':number(d.mass)+' '+t('MASS')}</small>${fitTag(d)}</span><i class="rarity-mark" aria-hidden="true">◆</i></button>`;};
+ const card=r=>{const d=OUTFIT_ITEMS[r.id],rare=EQUIPMENT_RARITIES[quality(d)];return `<button type="button" class="inventory-item ${r.id===selectedId?'selected':''}" ${rarityStyle(d)} aria-label="${html(itemName(d)+', '+t(rare.name))}" aria-selected="${r.id===selectedId}" draggable="${!r.shop}" data-inventory-id="${html(r.id)}"><span class="inventory-item-art">${equipmentIcon(d)}<i class="inventory-tier">${ROMAN[d.tier??1]??d.tier}</i>${ratingMark(r,d)}</span><span class="inventory-item-copy"><b>${html(itemLabel(d))}${ratingMark(r,d)}</b><small>${html(t(CATEGORY_LABEL[d.category]??'System'))} · ${number(d.mass)} ${t('MASS')}</small></span><span class="inventory-item-foot"><small${view==='remote'?'':' class="sx-price"'}>${view==='remote'?html(LOCATIONS[r.location.stationId]?.shortName??r.location.stationId):(r.shop||ui.inventorySort==='price')?number(r.shop?dealerPrice(player,d.price):d.price)+' CR':number(d.mass)+' '+t('MASS')}</small>${fitTag(d)}</span><i class="rarity-mark" aria-hidden="true">◆</i></button>`;};
  const cargoSummary=view==='cargo'?Object.entries(player.cargo??{}).filter(([id,n])=>COMMODITIES[id]&&n>0).map(([id,n])=>`<div class="inventory-commodity ${COMMODITIES[id].legal?'':'is-illegal'}">${commodityIcon(id)}<b>${number(n)}× ${html(t(COMMODITIES[id].name))}</b><small>${number(n*COMMODITIES[id].mass)} ${t('MASS')}</small>${docked||n<1?'':`<label class="inventory-jettison-quantity">${t('QUANTITY')} <input type="number" inputmode="numeric" min="1" max="${Math.min(100000,Math.floor(n))}" step="1" value="1" data-jettison-quantity aria-label="${html(t('QUANTITY')+' · '+t(COMMODITIES[id].name))}"></label>${button('jettison-cargo','JETTISON',`data-jettison-commodity="${html(id)}"`)}`}</div>`).join('')+(player.sealedCargo??[]).map(c=>`<div class="inventory-commodity"><b>${html(c.label)} · ${number(c.units)}</b><small>${t('MISSION CARGO')}</small></div>`).join(''):'';
  let demand=0,salvo=0;
  for(const id of [...fit.guns,...fit.launchers,...fit.turrets].filter(Boolean)){const w=flight(OUTFIT_ITEMS[id]);if(w){const interval=w.burstSize?((w.shotInterval??w.cooldown)*w.burstSize+(w.burstPause??0))/w.burstSize:w.cooldown;if(interval>0)demand+=(w.energyCost??0)/interval;salvo+=w.energyCost??0;}}
@@ -119,9 +120,9 @@ export function renderEquipmentInventory(ui,{embedded=false}={}){
   if(record.loot)actions=`<p class="inventory-hint">${t('Fly over dropped loot to collect it.')}</p>`;
   else if(record.shop){
    // Buy & install in one key when a mount can take it (the chosen mount, else a free one).
-   const offer=`data-base-id="${html(record.baseId)}" data-tier="${record.tier}" ${record.offerId?`data-offer-id="${html(record.offerId)}"`: ''}`,poor=player.credits<item.price;
-   if(buyMount){const occupied=OUTFIT_ITEMS[mountItemId(fit,buyMount)];actions=button('buy-install',`${t(occupied?'Buy & replace':'Buy & install')} · ${mountLabel(buyMount)} · ${number(item.price)} CR`,`${offer} data-mount-id="${html(buyMount.mount.id)}"`,poor,'sx-btn sx-btn-primary inventory-buy-install')+button('buy',`${t('Buy only')} · ${number(item.price)} CR`,offer,poor,'sx-btn sx-btn-ghost');if(occupied)actions+=`<p class="inventory-hint sx-hint is-warn">${t('Replaces {item}. The old item stays in station storage.',{item:itemLabel(occupied)})}</p>`;}
-   else actions=button('buy',`${t('BUY')} · ${number(item.price)} CR`,offer,poor,'sx-btn sx-btn-primary');
+   const offer=`data-base-id="${html(record.baseId)}" data-tier="${record.tier}" ${record.offerId?`data-offer-id="${html(record.offerId)}"`: ''}`,price=dealerPrice(player,item.price),poor=player.credits<price;
+   if(buyMount){const occupied=OUTFIT_ITEMS[mountItemId(fit,buyMount)];actions=button('buy-install',`${t(occupied?'Buy & replace':'Buy & install')} · ${mountLabel(buyMount)} · ${number(price)} CR`,`${offer} data-mount-id="${html(buyMount.mount.id)}"`,poor,'sx-btn sx-btn-primary inventory-buy-install')+button('buy',`${t('Buy only')} · ${number(price)} CR`,offer,poor,'sx-btn sx-btn-ghost');if(occupied)actions+=`<p class="inventory-hint sx-hint is-warn">${t('Replaces {item}. The old item stays in station storage.',{item:itemLabel(occupied)})}</p>`;}
+   else actions=button('buy',`${t('BUY')} · ${number(price)} CR`,offer,poor,'sx-btn sx-btn-primary');
   }
   else if(docked||item.category==='drone'){
    const pendingDrone=item.category==='drone'&&selectedMount&&fit.droneBays[selectedMount.index]?.pendingInventoryDrone;

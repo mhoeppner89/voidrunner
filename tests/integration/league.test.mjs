@@ -24,7 +24,7 @@ test('Acheron has valid dock services and a reachable two-way route',()=>{
 });
 test('tier-two hulls are purchasable without military standing',()=>{
  const s=fixture(),p=s.save.player;p.dockedAt='league-yard';p.credits=SHIPS.astra.price;p.cargo={};p.cargoMass=0;p.sealedCargo=[];
- assert.ok(quoteShipTrade(p,'legionary').ok);assert.ok(quoteShipTrade(p,'astra').ok);
+ assert.ok(quoteShipTrade(p,'legionary').ok);assert.equal(quoteShipTrade(p,'astra').code,'reputation-required');
  p.reputation['alliance']=20;assert.ok(quoteShipTrade(p,'andromeda').ok);
 });
 test('Alliance opposes Concord and pirates, remains neutral to civilian factions and player',()=>{

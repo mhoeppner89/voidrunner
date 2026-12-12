@@ -1,7 +1,8 @@
 import {careerLootTier,liveRegion} from './careerDanger.js';
 import {tutorialTradePrice} from './tutorialCampaign.js';
 import {equipmentRecord} from './equipmentCatalog.js';
-import { COMMODITIES, LOCATIONS, MARKET_LOCATION_IDS, commodityIds } from './data.js';
+import { earnStanding } from './factions.js';
+import { supplySponsor, COMMODITIES, LOCATIONS, MARKET_LOCATION_IDS, commodityIds } from './data.js';
 import { clamp, randomBetween, seededRandom } from './random.js';
 import { getEffectiveShipStats } from './shipStats.js';
 import { miningReservedMass } from './droneMining.js';
@@ -407,6 +408,17 @@ const executeTradeQuote = (save, quote) => {
     }
     item.lastPrice = marketPrice(quote.locationId, quote.commodityId, item, save.world.seed, save.world.economyClock, save.world);
     save.player.stats.trades += quote.quantity;
+    // Net licensed deliveries, once per trip. Splitting a sale, reloading or
+    // buying and selling at the same counter cannot earn extra standing.
+    const trip = save.world.sortie;
+    if (commodity.legal && trip?.dockedAt === quote.locationId && trip.originId !== quote.locationId && !trip.supplyCredited) {
+        trip.netImports = (trip.netImports ?? 0) + (isBuy ? -quote.quantity : quote.quantity);
+        const sponsor = supplySponsor(quote.locationId);
+        if (sponsor && trip.netImports >= 10) {
+            earnStanding(save.player, sponsor, 1);
+            trip.supplyCredited = true;
+        }
+    }
     if (!isBuy && quote.commodityId === 'gold') {
         // The exchange tips the syndicate: pirates converge on the Shardbelt to
         // hunt the lucky miner while the sale is still fresh.

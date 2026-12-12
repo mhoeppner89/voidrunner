@@ -83,7 +83,7 @@ import { combatProfile, interceptTime, tacticLegSpeed, advanceCoverSearches, rel
 import * as THREE from 'three';
 import { AudioManager } from './audio.js';
 import { FrameBudget, flightFrameRate } from './frameBudget.js';
-import { COMMODITIES, CONCORD_CAPITAL_CLASSES, DEFAULT_NAV_LOCATION_BY_SYSTEM, DOCK_LOCATION_IDS, EQUIPMENT, GUILD_RANK_NAMES, HYPERDRIVE_CRUISE_SPEED, HYPERDRIVE_SPOOL_SECONDS, JUMP_POINT_ACTIVATION_RADIUS, LOCATIONS, MARKET_LOCATION_IDS, SHIPS, activityLocationIdsForSystem, displaySpeed, dockLocationIdsForSystem, hyperdriveArrivalRadius, locationInstanceRadius, locationCollisionRadius, navLocationIdsForSystem, spawnClearance } from './data.js';
+import { dealerOpen, dealerPrice, COMMODITIES, CONCORD_CAPITAL_CLASSES, DEFAULT_NAV_LOCATION_BY_SYSTEM, DOCK_LOCATION_IDS, EQUIPMENT, GUILD_RANK_NAMES, HYPERDRIVE_CRUISE_SPEED, HYPERDRIVE_SPOOL_SECONDS, JUMP_POINT_ACTIVATION_RADIUS, LOCATIONS, MARKET_LOCATION_IDS, SHIPS, activityLocationIdsForSystem, displaySpeed, dockLocationIdsForSystem, hyperdriveArrivalRadius, locationInstanceRadius, locationCollisionRadius, navLocationIdsForSystem, spawnClearance } from './data.js';
 import { DRYDOCK, dockLight, dockSensorRange, closeInShadow, dockConceals, dockLockDistance, upperHuntPoint } from './locations/drydockLayout.js';
 import { advanceDock, dockSalvage } from './locations/drydock.js';
 import { MARCH_HULLS } from './marchTrafficData.js';
@@ -1515,6 +1515,7 @@ export class GameSession extends FieldCollision {
     }
     dockHasService(service) {
         const dock = this.save.player.dockedAt;
+        if ((service === 'outfitting' || service === 'shipyard') && !dealerOpen(this.save.player)) return false;
         return Boolean(dock && LOCATIONS[dock]?.services?.[service]);
     }
     initializeCommissionedShipState(stats) {
@@ -14972,6 +14973,7 @@ export class GameSession extends FieldCollision {
         }
         const result = tradeCommodity(this.save, dock, commodityId, kind, quantity);
         if (result.ok) {
+            if (this.save.world.sortie?.supplyCredited) refreshMissionOffers(this.save);
             recordMarketVisit(this.save, dock);
             this.handleTutorialEvent('traded', {
                 locationId: dock,
@@ -15471,12 +15473,13 @@ export class GameSession extends FieldCollision {
             delete fleet.unitsById[id];
         } else {
             if (cargoFree(player) < 1) return {ok:false,code:'cargo-full'};
-            if (player.credits < definition.replacementPrice) return {ok:false,code:'insufficient-credits'};
+            const price = dealerPrice(player, definition.replacementPrice);
+            if (player.credits < price) return {ok:false,code:'insufficient-credits'};
             if (!Number.isSafeInteger(validation.nextUnitId) || validation.nextUnitId >= Number.MAX_SAFE_INTEGER) return {ok:false,code:'unit-id-exhausted'};
             const id = `drone-unit-${validation.nextUnitId}`;
             fleet.nextUnitId = validation.nextUnitId+1;
             fleet.unitsById[id] = createDroneUnit(id,type); fleet.lockerIds.push(id);
-            credit = -definition.replacementPrice;
+            credit = -price;
         }
         player.credits += credit;
         recordSortieCredit(this.save,credit,'drones');
@@ -15670,7 +15673,7 @@ export class GameSession extends FieldCollision {
         const carriedMass = cargoMass(this.save.player);
         const quote = quoteShipTrade(this.save.player, shipId, { cargoMass: carriedMass, keepCurrent });
         if (!quote.ok) {
-            const message = quote.code === 'reputation-required' ? `Alliance standing ${quote.requiredReputation} required.` : quote.code === 'insufficient-credits'
+            const message = quote.code === 'reputation-required' ? t('{faction} standing {value} required', { faction: t(FACTION_NAMES[quote.requiredFaction]), value: quote.requiredReputation }) : quote.code === 'insufficient-credits'
                 ? t('Insufficient credits after trade-in.')
                 : quote.code === 'cargo-over-capacity'
                     ? t('Current cargo exceeds the new hull capacity.')

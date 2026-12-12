@@ -45,9 +45,10 @@ for(const [name,engine,device] of profiles){
   await page.waitForFunction(()=>__VOID_PRIVATEER__.getRuntime()?.flightPrepared&&document.querySelector('#loading-screen')?.classList.contains('is-hidden'),null,{timeout:120000});
   await page.waitForFunction(()=>window.__VOID_PRIVATEER__?.getRuntime()?.save.player.dockedAt==='helix');
   if(hull!=='wayfarer')await page.evaluate(async hull=>{
-   const r=__VOID_PRIVATEER__.getRuntime();r.save.player.credits=10000000;const {LOCATIONS}=await import('/src/game/data.js'),home=r.save.player.dockedAt;
+   const r=__VOID_PRIVATEER__.getRuntime();r.save.player.credits=10000000;const {LOCATIONS,SHIPS}=await import('/src/game/data.js'),home=r.save.player.dockedAt;
    const yard=Object.values(LOCATIONS).find(l=>l.id===home&&l.shipsForSale?.includes(hull))??Object.values(LOCATIONS).find(l=>l.services?.shipyard&&l.shipsForSale?.includes(hull));
    if(!yard)throw Error(`No shipyard stocks ${hull}`);if(yard.id!==home)r.dockAt(yard.id,true);
+   const {requiredFaction,requiredReputation}=SHIPS[hull];if(requiredFaction)r.save.player.reputation[requiredFaction]=requiredReputation;
    const result=r.buyShip(hull);if(!result.ok)throw Error(JSON.stringify(result));if(yard.id!==home)r.dockAt(home,true);
   },hull);
   const imagesReady=async()=>{

@@ -1,3 +1,4 @@
+import {ALLIED_REPUTATION, HOSTILE_REPUTATION} from './factions.js';
 export {GUILD_FACTIONS} from './factions.js';
 import {LEAGUE_HULLS} from './leagueContent.js';
 import { GALAXY_LOCATIONS } from './galaxyContent.js';
@@ -493,6 +494,19 @@ export const DEFAULT_DOCK_LOCATION_BY_SYSTEM = Object.freeze({
     redwake: 'cinder',
     'pale-ring': 'nacre',
 });
+// A dealer answers to the port, even when it sells another faction's hull.
+const portStanding = (player, port) => player.reputation?.[LOCATIONS[port]?.faction] ?? 0;
+export const dealerOpen = (player, port = player.dockedAt) => portStanding(player, port) > HOSTILE_REPUTATION;
+export function dealerPrice(player, listPrice, port = player.dockedAt) {
+    const standing = portStanding(player, port);
+    return Math.round(listPrice * (standing >= 60 ? 90 : standing >= ALLIED_REPUTATION ? 95 : 100) / 100);
+}
+// Concord registers civilian supply runs throughout the Helios March.
+export function supplySponsor(port) {
+    const site = LOCATIONS[port];
+    if (site?.faction === 'concord' || site?.faction === 'alliance') return site.faction;
+    if (site?.faction === 'independents' && SYSTEMS[site.systemId]?.sectorId === 'helios-march') return 'concord';
+}
 export const dockArtId = id => LOCATIONS[id]?.dockArt ?? id;
 
 export const DOCK_LOCATION_IDS = Object.freeze(Object.keys(LOCATIONS).filter((id) =>
@@ -659,6 +673,7 @@ export const SHIPS = {
         shieldRegen: 5,
     },
     vanguard: {
+        requiredFaction: 'concord', requiredReputation: ALLIED_REPUTATION,
         id: 'vanguard',
         role: "bomber",
         tier: 3,
@@ -701,6 +716,7 @@ export const SHIPS = {
         shieldRegen: 6,
     },
     mule: {
+        requiredFaction: 'concord', requiredReputation: 0,
         id:'mule', name:'Argo', className:'Armored Medium Freighter', variant:'mule',
         role:'transport', tier:2, price:220000, progressesTo:['atlas'],
         personality:'Protected convoy freighter',
@@ -710,6 +726,7 @@ export const SHIPS = {
         shieldRegen: 6,
     },
     talon: {
+        requiredFaction: 'concord', requiredReputation: 0,
         id: 'talon',
         progressesTo: ["lancer"],
         role: "interceptor",
@@ -759,6 +776,7 @@ export const SHIPS = {
         shieldRegen: 5,
     },
     lancer: {
+        requiredFaction: 'concord', requiredReputation: ALLIED_REPUTATION,
         id: 'lancer',
         role: "interceptor",
         tier: 3,
@@ -806,6 +824,7 @@ export const SHIPS = {
         shieldRegen: 7,
     },
     blade: {
+        requiredFaction: 'concord', requiredReputation: ALLIED_REPUTATION,
         "id": "blade",
         "name": "Victoria",
         "className": "BL-3 Heavy Fighter",
