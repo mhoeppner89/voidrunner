@@ -7,6 +7,7 @@ import {OUTFIT_ITEMS,BASE_OUTFIT_ITEMS,LOADOUT_KEYS} from './outfitting.js';
 import {createEquipmentRecord,rollEquipmentRecord,receiveEquipment,itemSurvivalChance,ownedLegendaries,CARGO_SURVIVAL_CHANCE} from './equipmentInventory.js';
 import {equipmentBaseId,equipmentName,migratePulseRecord,forgetEquipmentDefinition,rarityRank,EQUIPMENT_RARITIES} from './equipmentCatalog.js';
 import {seededRandom} from './random.js';
+import {careerEquipmentTier} from './careerDanger.js';
 import {getEffectiveShipStats} from './shipStats.js';
 import {cargoFree} from './economy.js';
 import {hasSystem} from './galaxy.js';
@@ -23,7 +24,7 @@ export function equipCareerItems(session,ship,{tutorialMiningPirate=false}={}){
  const fit=ship.combatFit;if(!fit)return;
  const serial=++session.save.world.lootShipCounter|| (session.save.world.lootShipCounter=1);
  ship.lootKey=`loot-${session.save.world.seed}-${serial}`;
- const rng=seededRandom(ship.lootKey),region=session.careerRegionAt(ship.position),tier=region.danger>=2.1?3:region.danger>=1.15?2:1;
+ const rng=seededRandom(ship.lootKey),tier=careerEquipmentTier(session.careerRegionAt(ship.position));
  // Deeper space and better pilots carry better hardware (and drop it).
  const luck=(tier-1)*.25+({veteran:.15,ace:.35}[ship.pilot?.tier]??0),owned=ownedLegendaries(session.save.player);
  ship.equipmentRecords=[];

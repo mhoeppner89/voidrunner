@@ -46,7 +46,7 @@ test('station storage is local, cargo is mass-limited, sales are atomic and bund
  const credit=p.credits;assert.ok(equipmentAction(p,'sell',{id:b.id}).ok);assert.ok(p.credits>credit);assert.equal(equipmentAction(p,'sell',{id:b.id}).ok,false);
  p.cargo.ore=1000;const next=equipmentAction(p,'buy',{baseId:'pulse-cannon'});assert.ok(next.ok,'station purchases do not need cargo space');const wallet=p.credits;assert.equal(equipmentAction(p,'carry',{id:next.id}).ok,false);assert.equal(p.credits,wallet);assert.equal(p.inventory.items[next.id].location.kind,'station');
 });
-function session(seed=714){const save=createNewSave(seed,{tutorial:false});save.player.dockedAt=undefined;save.player.position=[20,0,0];return {save,ships:[],ui:{queueSpacePickup(){}},activeInstanceId:'shardbelt',npcHullExtents:()=>[4,3,12],careerRegionAt:()=>({danger:1.4}),playerStats:()=>getEffectiveShipStats(save.player),wreckNodes:[]};}
+function session(seed=714){const save=createNewSave(seed,{tutorial:false});save.player.dockedAt=undefined;save.player.position=[20,0,0];return {save,ships:[],ui:{queueSpacePickup(){}},activeInstanceId:'shardbelt',npcHullExtents:()=>[4,3,12],careerRegionAt:()=>({danger:.6}),playerStats:()=>getEffectiveShipStats(save.player),wreckNodes:[]};}
 function ship(s){const a={id:'ship-1',name:'Test NPC',role:'pirate',hullId:'talon',pilot:{tier:'veteran'},position:[20,0,0],velocity:[0,0,0],cargo:{ore:12,food:3}};a.combatFit=createEnemyLoadout(a,1);equipCareerItems(s,a);return a;}
 test('career destruction rolls actual cargo/equipment once and keeps the result through reload',()=>{
  const s=session(),a=ship(s),w=makeCareerWreck(s,a);assert.ok(w);assert.equal(makeCareerWreck(s,a),null);for(const e of w.contents)if(e.item)assert.ok(a.equipmentRecords.some(r=>r.item.id===e.item.id));
@@ -150,7 +150,7 @@ test('pulse tiers replace reinforced variants with shared player and NPC firepow
  }}finally{setLanguage(previous);}
  const ship={hullId:'lancer',position:[0,0,0],pilot:{tier:'veteran'}};ship.combatFit=createEnemyLoadout(ship,0);
  assert.equal(ship.combatFit.guns[0],'pulse-cannon-t2');assert.equal(ship.combatFit.weapons[0],'pulse');assert(Math.abs(ship.combatFit.weaponDefinitions[0].damageFlat-12*TIER_CURVE.damage[1])<1e-8);
- const session={save:make(),arena:false,careerRegionAt:()=>({danger:.5})};equipCareerItems(session,ship);
+ const session={save:make(),arena:false,careerRegionAt:()=>({danger:.42})};equipCareerItems(session,ship);
  const pulse=ship.equipmentRecords.find(({item})=>item.baseId==='pulse-cannon').item;assert.equal(pulse.tier,2,'low-danger career does not discard the NPC weapon tier');
 });
 

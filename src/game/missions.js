@@ -2,7 +2,7 @@ import { passages, passageOpen, sitesByRoute } from './passageDiscovery.js';
 import {planRoute,systemHops,SYSTEMS} from './galaxy.js';
 import { combatFitScore } from './combatFitScore.js';
 import { defaultLoadoutFor, loadoutFor } from './outfitting.js';
-import {careerCombatHull} from './careerDanger.js';
+import {careerCombatHull, TIER_II_DANGER, TIER_III_DANGER} from './careerDanger.js';
 import {PICKET_LOCKER,picketLocker,picketClaim} from './locations/minefieldSalvage.js';
 import { createMissionOfferRefresher } from './missionOfferRefresh.js';
 import { COMMODITIES, DOCK_LOCATION_IDS, GUILD_NAMES, GUILD_RANK_NAMES, GUILD_RANK_THRESHOLDS, HYPERDRIVE_CRUISE_SPEED, HYPERDRIVE_SPOOL_SECONDS, LOCATIONS, MISSION_LOCATION_IDS, commodityIds, routeDistanceBetween } from './data.js';
@@ -36,7 +36,7 @@ export function contractRegionDanger(originId, destinationId) {
 
 const WARRANT_FIELDS = new Set(['shardbelt', 'mourning-line', 'foundry-lanes', 'redwake-belt', 'acheron-belt']);
 const CONTRACT_REACH = {system: .6, sector: .3, galaxy: .1};
-const DANGER_ANCHORS = [['wayfarer', .45], ['talon', .7], ['lancer', 1]].map(([id, ceiling]) => {
+const DANGER_ANCHORS = [['wayfarer', TIER_II_DANGER], ['talon', TIER_III_DANGER], ['lancer', 1]].map(([id, ceiling]) => {
     const fit = defaultLoadoutFor(id);
     if (id === 'wayfarer') fit.launchers.fill(null); // Career starter earns its first launcher.
     return { score: combatFitScore(id, fit, null, true), ceiling };

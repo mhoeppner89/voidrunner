@@ -4,7 +4,7 @@ import {fixture} from '../helpers/session.mjs';
 import * as THREE from '../../vendor/three.module.min.js';
 import {LOCATIONS,SHIPS,sectorEncounterChance} from '../../src/game/data.js';
 import {SYSTEMS,getRoute,jumpPiracyRisk} from '../../src/game/galaxy.js';
-import {careerRegion,careerGroupSize,careerCombatHull,careerPilotTier,portPoliceStrength} from '../../src/game/careerDanger.js';
+import {careerRegion,careerEquipmentTier,careerGroupSize,careerCombatHull,careerPilotTier,portPoliceStrength} from '../../src/game/careerDanger.js';
 import {contractRegionDanger,generateMissionOffers} from '../../src/game/missions.js';
 import {seededRandom} from '../../src/game/random.js';
 import {createNewSave} from '../../src/game/save.js';
@@ -96,6 +96,25 @@ test('actual position controls geography and pilots; selecting a distant dangero
     assert.equal(s.careerRegionAt().danger,.42);assert.equal(s.getWorldZone(),'graveyard');
     assert.equal(s.spawnThreat(s.save.player.position),.42);
     s.save.player.position=[-30000,200,-30000];assert.equal(s.careerLocationAt(),undefined);assert.equal(s.careerRegionAt().danger,.18);
+});
+test('career equipment steps up at the stock fit ceilings and stays tier I throughout Helios Verge',()=>{
+    for (const [danger,tier] of [[.449,1],[.45,2],[.699,2],[.70,3]])
+        assert.equal(careerEquipmentTier({danger}),tier);
+    const home=career();
+    assert.equal(careerEquipmentTier(home.careerRegionAt()),1);
+    for (const id of SYSTEMS['helios-verge'].locationIds)
+        assert.equal(careerEquipmentTier(home.careerRegionAt(LOCATIONS[id].position)),1,id);
+});
+test('career equipment uses the ship’s spawn region even when the pilot is elsewhere',()=>{
+    const s=career('pale-ring','nacre');
+    for (const [id,tier] of [['nacre',1],['shepherd',2],['pale-rings',3]]) {
+        const ship=s.spawnShip('pirate',[...LOCATIONS[id].position],undefined,undefined,{tier:'novice'},{hullId:'scrapper'});
+        assert.ok(ship.equipmentRecords.length);
+        for (const {item,key,index} of ship.equipmentRecords) {
+            assert.equal(item.tier,tier,id);
+            assert.equal(ship.combatFit[key][index],item.id);
+        }
+    }
 });
 test('lawful independent and military ports protect approaches; pirate ports do not count as police',()=>{
     for(const id of ['helix','rook','haven','blackglass','cinder']) {
