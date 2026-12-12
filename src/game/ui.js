@@ -39,7 +39,7 @@ import { BAR_MESSAGES, CAIRN_LEAD } from './localContracts.js';
 import { ADVENTURE_DIALOGUES, dialogueText } from './adventureDialogues.js';
 import { HULL_TRADE_IN_RATE, quoteShipTrade } from './shipTrade.js';
 import { LOADOUT_KEYS, HARDPOINT_SPECS, OUTFIT_ITEMS, OUTFIT_ITEM_IDS, fittingBudget, resaleValue, itemAvailable, itemFitsMount, loadoutFor, quoteOutfitting } from './outfitting.js';
-import { playerStrengthValue } from './playerStrength.js';
+import { playerStrengthValue, storyReadiness } from './playerStrength.js';
 import { dangerLabel } from './careerDanger.js';
 import { barMessagesAt, hearBarMessage, contractRegionDanger, guildJoinCost, guildWork, warrantFormation, missionAvailableThroughGate, missionBriefing, missionTargetId, missionTitle } from './missions.js';
 import { getTutorialQuest, tutorialCampaignSummary, tutorialCardContent, tutorialDialogue, tutorialPeople, tutorialConversation, tutorialContentUnlocked, tutorialGateOpen, tutorialTradePrice, tutorialLaunchBlock, TUTORIAL_MINING_CONTRACT_ID, TUTORIAL_MARA_CALL_MIN_COMBAT_VALUE } from './tutorialCampaign.js';
@@ -3456,9 +3456,9 @@ export class GameUI {
         const liveHint = !this.save.player.dockedAt && this.tutorialHint?.key?.startsWith(card.stepId + ':') && this.tutorialHint.text;
         const objective = liveHint || t(card.objective);
         const instruction = liveHint ? '' : t(card.instruction);
-        const investment = card.stepId === 'earn-standing' ? playerStrengthValue(this.save.player) : undefined;
+        const investment = card.stepId === 'earn-standing' ? storyReadiness(this.save.player) : undefined;
         const goal = TUTORIAL_MARA_CALL_MIN_COMBAT_VALUE;
-        const investmentProgress = investment === undefined ? '' : `<p class="story-investment-progress">${t('Ship readiness: {current} / {goal} ({percent}%).', {current:formatCredits(investment),goal:formatCredits(goal),percent:Math.min(100,Math.floor(investment/goal*100))})}</p><p>${t('Ship and owned equipment count at full value, cash at half value. Cargo does not count.')}</p><p>${t('{remaining} remaining until Mara calls.', {remaining:formatCredits(Math.max(0,goal-investment))})}</p>`;
+        const investmentProgress = investment === undefined ? '' : `<p class="story-investment-progress">${t('Ship readiness: {current} / {goal} ({percent}%).', {current:formatCredits(investment),goal:formatCredits(goal),percent:Math.min(100,Math.floor(investment/goal*100))})}</p><p>${t('Mara rates your ship and equipment for readiness. Half your cash also counts. Cargo does not count.')}</p><p>${t('{remaining} remaining until Mara calls.', {remaining:formatCredits(Math.max(0,goal-investment))})}</p>`;
         return `<aside class="tutorial-dock-notice" aria-label="${t('Family prologue objective')}">
           ${this.portraitImage('rin-vek', 'Rin Vek')}
           <div class="tutorial-notice-copy">

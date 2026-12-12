@@ -31,6 +31,12 @@ const MARKET_DEPTH = { water: 300, food: 300, ore: 300, scrap: 300, machinery: 3
 const IMPORT_THRESHOLD = 20;
 const IMPORT_RAMP = 10;
 const IMPORT_DEPTH = 200;
+// A local distribution desk replenishes the goods its partner consumes.
+// Both counters move toward normal stock on the same economy tick.
+const reliefGoods = {
+    triskel: ['medicine', 'machinery'],
+    ironlock: ['water', 'food', 'medicine', 'electronics'],
+};
 const goldLimit = id => LOCATIONS[id].guilds?.includes('mining') && LOCATIONS[id].economy?.ore < 1 ? 3 : 0;
 const dealerStock = (id, good, supply) => good === 'gold' ? Math.min(goldLimit(id), supply) : supply;
 export const createInitialMarket = (seed) => {
@@ -101,8 +107,9 @@ export const tickEconomy = (world, seconds) => {
             const bias = LOCATIONS[locationId].marketBias?.[commodityId] ?? 0;
             const supplyTarget = clamp(48 + bias, 10, 90);
             const demandTarget = clamp(48 - bias * 0.45, 10, 90);
+            const turnover = reliefGoods[LOCATIONS[locationId].systemId]?.includes(commodityId) ? .7 : .08;
             item.supply = commodityId === 'gold' ? Math.min(goldLimit(locationId), item.supply + 1)
-                : clamp(Math.round(item.supply + (supplyTarget - item.supply) * 0.08 + randomBetween(rng, -3, 3)), 2, Math.max(99, item.supply));
+                : clamp(Math.round(item.supply + (supplyTarget - item.supply) * turnover + randomBetween(rng, -3, 3)), 2, Math.max(99, item.supply));
             item.demand = clamp(Math.round(item.demand + (demandTarget - item.demand) * 0.08 + randomBetween(rng, -3, 3)), 2, 99);
         }
     }

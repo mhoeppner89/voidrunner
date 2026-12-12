@@ -6,7 +6,7 @@ import {createNewSave, hydrateSave} from '../../src/game/save.js';
 import {LOCATIONS} from '../../src/game/data.js';
 import {setLanguage} from '../../src/game/i18n.js';
 import {acceptMission, awardCareerProgress, checkWarrantCargo, completeBountyMission, completeMissionsAtDock,
-    generateMissionOffers, joinGuild, journeySeconds, missionBriefing, warrantReward} from '../../src/game/missions.js';
+    generateMissionOffers, joinGuild, journeySeconds, missionBriefing, missionTargetId, warrantReward} from '../../src/game/missions.js';
 
 test('advertised wings survive promotion, reload and spawning', () => {
     setLanguage('en');
@@ -126,7 +126,11 @@ test('the route sets sealed freight rates and only an empty departure earns the 
             assert.equal(job.reward, Math.round((4500 + rate * job.quantity) * risk * (express ? 1.15 : 1)));
         }
         const mark = board.find(m => m.kind === 'bounty' && m.targetZone === to);
-        assert.equal(mark.complication.bonus, bonus);
+        const purse = warrantReward(from, to, mark.pilot.tier, mark.hullId, mark.escortCount, 0);
+        const dedicated = extra ? Math.round(purse * .6) : 0;
+        assert.equal(mark.reward, purse - dedicated);
+        assert.equal(mark.complication.bonus, bonus + dedicated);
+        assert.equal(mark.deposit, Math.round(mark.reward * .05));
         save.activeMissions = [mark];
         save.player.cargo = {ore: 1};
         checkWarrantCargo(save);
@@ -154,4 +158,38 @@ test('a lone local destination cannot turn every Hestia posting into a tier III 
     assert.deepEqual(large.map(m => m.id), small.map(m => m.id));
     const prices = new Map(large.map(m => [m.id, m.reward]));
     for (const m of bulk) assert.equal(m.reward, prices.get(m.id));
+});
+
+test('regional desks charter one industrial ship for one real field deposit and the return voyage', () => {
+    for (const [port, shipId, tier, gates, risk] of [
+        ['boreal-boreal', 'prospector', 2, 10000, 1.3],
+        ['ember-drift-ember-quarry', 'atlas', 3, 13000, 1.6],
+    ]) {
+        const save = createNewSave(4242);
+        assert.ok(!generateMissionOffers(port, save).some(m => m.fieldCharter));
+        Object.assign(save.player, {shipId, ownedShips: [shipId], outfitting: createOutfittingState([shipId]),
+            credits: 100000, dockedAt: port, systemId: LOCATIONS[port].systemId});
+        const board = save.world.offers[port] = generateMissionOffers(port, save);
+        const [mine, salvage] = board.filter(m => m.fieldCharter);
+        assert.equal(mine.kind, 'mining');
+        assert.equal(salvage.kind, 'salvage');
+        assert.equal(mine.reward, Math.round((gates + tier * (10000 + mine.quantity * 550 + gates)) * risk));
+        assert.equal(salvage.reward, Math.round((gates + tier * (18500 + salvage.quantity * 1000 + gates)) * risk));
+        assert.equal(missionTargetId(save, mine), 'shardbelt');
+        assert.equal(missionTargetId(save, salvage), 'mourning-line');
+        assert.equal(mine.alternative, undefined);
+        assert.ok(acceptMission(save, port, mine.id).ok);
+        assert.equal(acceptMission(save, port, salvage.id).ok, false);
+        const restored = hydrateSave(JSON.parse(JSON.stringify(save)));
+        const active = restored.activeMissions[0];
+        assert.equal(active.fieldCharter, true);
+        restored.player.cargo.ore = active.quantity;
+        assert.equal(completeMissionsAtDock(restored, port).length, 0);
+        active.mined = active.quantity;
+        assert.equal(missionTargetId(restored, active), port);
+        assert.equal(completeMissionsAtDock(restored, 'helix').length, 0);
+        assert.equal(completeMissionsAtDock(restored, port).length, 1);
+        assert.equal(restored.player.credits, 100000 + mine.reward);
+        assert.equal(completeMissionsAtDock(restored, port).length, 0);
+    }
 });

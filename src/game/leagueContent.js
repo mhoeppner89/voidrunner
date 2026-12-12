@@ -119,7 +119,7 @@ export const LEAGUE_HULLS = {
     "className": "Expedition Cutter",
     "personality": "Long-range armed explorer",
     "description": "An elite expedition cutter with two drone bays, mining capability and three forward guns. Faster and more versatile than a freighter, with less industrial capacity.",
-    "price": 430000,
+    "price": 1000000,
     "maxSpeed": 60,
     "afterburnSpeed": 95,
     "acceleration": 30,

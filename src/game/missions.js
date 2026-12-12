@@ -1,5 +1,6 @@
 import { passages, passageOpen, sitesByRoute } from './passageDiscovery.js';
 import {planRoute,systemHops,SYSTEMS} from './galaxy.js';
+import { droneBayLayoutFor } from './droneData.js';
 import { combatFitScore } from './combatFitScore.js';
 import { defaultLoadoutFor, loadoutFor } from './outfitting.js';
 import {careerCombatHull, careerEquipmentTier, TIER_II_DANGER, TIER_III_DANGER} from './careerDanger.js';
@@ -122,9 +123,22 @@ function boardDestinationPicker(locationId, save, localSites, rng, ceiling) {
         throw new Error('No reachable mission destination from ' + locationId);
     };
 }
+// A regional mining desk charters the ship for one round trip. Mining
+// and recovery share this slot so they cannot both collect the travel fee.
+function fieldCharterDesk(save, port) {
+    const {security, guilds} = LOCATIONS[port] ?? {};
+    if (!guilds?.includes('mining')) return false;
+    const tier = careerEquipmentTier(security);
+    return tier > 1 && tutorialGateOpen(save)
+        && droneBayLayoutFor(save.player.shipId).length >= 2 && SHIPS[save.player.shipId]?.tier >= tier;
+}
+function fieldCharterAvailable(save, port) {
+    return fieldCharterDesk(save, port) && !save.activeMissions.some(m => m.fieldCharter);
+}
 // Check every location required by an offer, including bounty and race targets.
 // Existing posted offers stay intact so they reappear when the gate opens.
 export const missionAvailableThroughGate = (save, mission, locationId = mission?.origin) => {
+    if (mission?.fieldCharter && mission.status === 'offered' && !fieldCharterAvailable(save, mission.origin)) return false;
     if (mission?.kind === 'chart' && (!passageOpen(save, mission.routeId)
         || save.world.discoveredRouteIds?.includes(mission.routeId)
         || save.activeMissions.some(other => other.kind === 'chart' && other.routeId === mission.routeId))) return false;
@@ -237,6 +251,14 @@ export function warrantReward(from, zone, tier, hull, escorts, rank) {
 }
 const salvageReward = (quantity, zone, rank) => Math.round((18500 + quantity * 1000 + rank * 500)
     * careerEquipmentTier(LOCATIONS[zone].security) * dangerPay(LOCATIONS[zone].security.danger));
+function fieldCharterReward(port, field, localReward) {
+    const tier = careerEquipmentTier(LOCATIONS[port].security);
+    // The empty outbound trip earns ordinary gate fees. The regional
+    // buyer pays its own rate for the field work and the loaded return.
+    const gates = gatePay(routeHops(port, field));
+    const fieldFee = localReward / dangerPay(LOCATIONS[field].security.danger);
+    return Math.round((gates + (fieldFee + gates) * tier) * dangerPay(contractRegionDanger(port, field)));
+}
 const optionalComplication = (missionId, kind, reward, from, to) => {
     const roll = seededRandom(`${missionId}:complication`)();
     if (kind === 'delivery' && roll < 0.34) {
@@ -554,11 +576,12 @@ export const generateMissionOffers = (locationId, save, count = 7, cycle = Math.
     const denOpen = (save.world.underworld?.[locationId] ?? 0) >= SYNDICATE_DEN_FAVOR;
     const desks = LOCATIONS[locationId].guilds ?? [];
     const members = save.player.guildMembers ?? {};
+    const charter = count > 0 && fieldCharterDesk(save, locationId);
     const extra = [];
     if (count > 0) {
         if (members.merchant && desks.includes('merchant')) extra.push('merchant');
         if (members.bounty && desks.includes('bounty')) extra.push('bounty');
-        if (members.mining && system.id === 'helios-verge') extra.push('mining');
+        if (charter || (members.mining && system.id === 'helios-verge')) extra.push('mining');
         if (members.syndicate && (denOpen || desks.includes('syndicate'))) extra.push('syndicate');
     }
     // Keep a port warrant for pilots who want a straightforward intercept.
@@ -629,8 +652,18 @@ export const generateMissionOffers = (locationId, save, count = 7, cycle = Math.
                 guildRep: 7 + Math.floor(danger * 3),
                 faction: locationId === 'rook' ? 'concord' : LOCATIONS[locationId].faction,
             };
-            warrant.briefing = missionBriefing(warrant);
             post(warrant);
+            const posted = offers.at(-1);
+            // Frontier registries reserve 60% of the combat fee for a dedicated
+            // flight. Keep gate expenses guaranteed and the full purse intact.
+            if (careerEquipmentTier(LOCATIONS[targetZone].security) > 1) {
+                const travel = gatePay(routeHops(locationId, targetZone)) * dangerPay(contractRegionDanger(locationId, targetZone));
+                const reservedFee = Math.round((posted.reward - travel * (guild ? 1.25 : 1)) * .6);
+                posted.reward -= reservedFee;
+                posted.complication.bonus += reservedFee;
+                posted.deposit = Math.round(posted.reward * .05);
+            }
+            posted.briefing = missionBriefing(posted);
             continue;
         }
         if (!guild && singlePort && localSites.length && (index === 0 || index === 1)) {
@@ -694,6 +727,13 @@ export const generateMissionOffers = (locationId, save, count = 7, cycle = Math.
                     faction: 'independents',
                     briefing: t('{station} holds the papers on the {claim} in the Shattered Crown. Cut the whole seam — {quantity} units — and deliver it back. No deadline: the claim is yours until it runs dry. Bought ore won\'t clear the manifest.', { station: LOCATIONS[locationId].name, claim: t(claimName), quantity }),
                 };
+                if (charter) {
+                    full.fieldCharter = true;
+                    full.targetZone = 'shardbelt';
+                    full.reward = fieldCharterReward(locationId, 'shardbelt', full.reward);
+                    offers.push(full);
+                    continue;
+                }
                 post(full);
                 if (quantity > SAMPLE_UNITS && !Object.hasOwn(save.world.depletedAsteroids, claim.id)) {
                     const posted = offers.at(-1);
@@ -773,8 +813,9 @@ export const generateMissionOffers = (locationId, save, count = 7, cycle = Math.
     // deposit, not an abstract cargo request: only drops released and picked up
     // under that claim count, so purchased cargo cannot fulfill it.
     const salvageZone = system.id==='coppercut' ? 'coppercut:crucible' : 'mourning-line';
+    const remoteRecovery = charter && system.id !== 'coppercut';
     const recoverySlots = members.salvage && system.id === 'helios-verge' ? 2 : 1;
-    for (let slot = 0; count > 0 && system.id === LOCATIONS[salvageZone].systemId && slot < recoverySlots; slot++) {
+    for (let slot = 0; count > 0 && (remoteRecovery || system.id === LOCATIONS[salvageZone].systemId) && slot < recoverySlots; slot++) {
         const rng = publicRng;
         const candidates = boardWrecks(save.world)
             .filter(node=>(node.instanceId ?? 'mourning-line')===salvageZone)
@@ -785,7 +826,8 @@ export const generateMissionOffers = (locationId, save, count = 7, cycle = Math.
             const rank = save.player.guildRank.salvage ?? 0;
             const danger = dangerBase + LOCATIONS[salvageZone].security.danger * 1.6 + randomBetween(rng, 0.2, 0.9);
             const quantity = randomInt(rng, 1, Math.min(salvageUnitsRemaining(remainingWreckCargo(save.world,target)), 2 + rank));
-            const reward = salvageReward(quantity, salvageZone, rank);
+            const localReward = salvageReward(quantity, salvageZone, rank);
+            const reward = remoteRecovery ? fieldCharterReward(locationId, salvageZone, localReward) : localReward;
             const recovery = {
                 id: `${locationId}-${cycle}-salvage-${Math.floor(rng() * 99999)}`,
                 kind: 'salvage',
@@ -804,7 +846,9 @@ export const generateMissionOffers = (locationId, save, count = 7, cycle = Math.
                 reward,
                 deposit: Math.round(reward * 0.07),
                 danger,
-                deadline: save.world.time + randomInt(rng, 360, 700),
+                ...(remoteRecovery ? {fieldCharter: true} : {}),
+                deadline: save.world.time + randomInt(rng, 360, 700)
+                    + (remoteRecovery ? 2 * jumpAllowance(locationId, salvageZone) : 0),
                 status: 'offered',
                 guild: 'salvage',
                 guildRep: 7 + Math.floor(quantity / 2) + rank,
@@ -837,6 +881,8 @@ export function activateMission(save, offered, locationId = offered?.origin) {
         return { ok: false, message: t('Contract is no longer available.') };
     if (offered.membersOnly && !save.player.guildMembers[offered.guild])
         return { ok: false, message: t('This contract is reserved for guild members.') };
+    if (offered.fieldCharter && !fieldCharterAvailable(save, offered.origin))
+        return {ok: false, message: t('Contract is no longer available.')};
     if (!missionAvailableThroughGate(save, offered, locationId))
         return { ok: false, message: t('JUMP GATE CLOSED · REPAIRS IN PROGRESS') };
     if(offered.rival && (!save.world.rival || offered.targetName!==save.world.rival.callsign || offered.targetZone!==save.world.rival.zone

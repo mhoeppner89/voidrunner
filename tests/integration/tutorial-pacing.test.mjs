@@ -2,16 +2,16 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {tutorialFixture} from '../helpers/tutorial.mjs';
 import {isTutorialGuided,tutorialContentUnlocked,tutorialGateOpen,TUTORIAL_STEPS} from '../../src/game/tutorialCampaign.js';
-import {playerStrengthValue} from '../../src/game/playerStrength.js';
+import {storyReadiness, playerStrengthValue} from '../../src/game/playerStrength.js';
 import {LOCATIONS} from '../../src/game/data.js';
 
 test('guided stages suppress ambient combat, while the earning interval restores normal career encounters',()=>{
  for(const step of Object.keys(TUTORIAL_STEPS).filter(s=>s!=='earn-standing'&&s!=='complete')){const {save,session}=tutorialFixture(step);assert.equal(isTutorialGuided(save),true);assert.equal(session.combatEncounterScale(),0);assert.equal(session.spawnHyperdriveIntercept(),false);}
  const {save,quest,session}=tutorialFixture('earn-standing');quest.flags.openWorld=true;session.combatCalmFactor=()=>1;assert.equal(tutorialContentUnlocked(save),true);assert.equal(session.combatEncounterScale(),1);assert.equal(tutorialGateOpen(save),false);
 });
-test('Mara’s call uses the existing equipment/full-ship/half-cash metric and waits for quiet flight',()=>{
- const {save,quest,session}=tutorialFixture('earn-standing');const calls=[];session.playTutorialBriefing=id=>calls.push(id);quest.flags.openWorld=true;assert.ok(playerStrengthValue(save.player)<50000);session.queueTutorialMaraCall();assert.equal(quest.stepId,'earn-standing');
- save.player.credits=100000;assert.ok(playerStrengthValue(save.player)>=50000);session.ui.isModalOpen=true;session.queueTutorialMaraCall();assert.equal(quest.stepId,'earn-standing');session.ui.isModalOpen=false;
+test('Mara’s call uses prologue readiness and waits for quiet flight',()=>{
+ const {save,quest,session}=tutorialFixture('earn-standing');const calls=[];session.playTutorialBriefing=id=>calls.push(id);quest.flags.openWorld=true;assert.ok(storyReadiness(save.player)<50000);session.queueTutorialMaraCall();assert.equal(quest.stepId,'earn-standing');
+ save.player.credits=100000;assert.ok(storyReadiness(save.player)>=50000);session.ui.isModalOpen=true;session.queueTutorialMaraCall();assert.equal(quest.stepId,'earn-standing');session.ui.isModalOpen=false;
  session.activeRace={state:'running'};session.queueTutorialMaraCall();assert.equal(quest.stepId,'earn-standing','story waits until the borrowed race hull is returned');session.activeRace=null;
  session.ships=[{hostile:true,hull:100,position:[...save.player.position]}];session.queueTutorialMaraCall();assert.equal(quest.stepId,'earn-standing');session.ships=[];session.queueTutorialMaraCall();assert.equal(quest.stepId,'meet-cairn');assert.deepEqual(calls,['mara-cairn']);session.queueTutorialMaraCall();assert.equal(calls.length,1);
 });
@@ -52,4 +52,25 @@ test('while the gate is closed every starting-system board posts only local work
  }
  quest.flags.gateOpen=true;refreshMissionOffers(save,true);
  assert.ok(boards.some(id=>save.world.offers[id].some(o=>[o.destination,o.targetZone].some(l=>l&&LOCATIONS[l].systemId!==home))),'an open gate brings outbound work back');
+});
+
+test('repricing starter lasers and paid upgrades leaves Mara’s threshold at the same earnings',()=>{
+ const {save,quest,session}=tutorialFixture('earn-standing');
+ quest.flags.openWorld=true;
+ const p=save.player;
+ p.credits=80000;
+ assert.ok(playerStrengthValue(p)>50000);
+ assert.equal(storyReadiness(p),45050);
+ session.queueTutorialMaraCall();
+ assert.equal(quest.stepId,'earn-standing');
+ const purchase=session.inventoryCommand('buy',{baseId:'shield-mk2',tier:1,mountId:'wayfarer-utility-0'});
+ assert.ok(purchase.ok);
+ assert.equal(p.credits,66000);
+ assert.equal(storyReadiness(p),49050,'the old 8000 upgrade added 4000 after spending cash');
+ p.credits+=1898;
+ session.queueTutorialMaraCall();
+ assert.equal(quest.stepId,'earn-standing');
+ p.credits+=2;
+ session.queueTutorialMaraCall();
+ assert.equal(quest.stepId,'meet-cairn');
 });

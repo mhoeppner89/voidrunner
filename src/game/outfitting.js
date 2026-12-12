@@ -17,12 +17,14 @@ export const OUTFIT_CATEGORIES = Object.freeze(['gun', 'launcher', 'turret', 'po
 // Generic item-id arrays only. The inventory adapter presents physical drone
 // units as equipment; keep their canonical fleet records out of these ledgers.
 export const LOADOUT_KEYS = Object.freeze(['guns', 'launchers', 'turrets', 'power', 'drive', 'defense', 'utility']);
-export const RESALE_RATE = 0.7;
+const RESALE_PERCENT = 70;
+export const RESALE_RATE = RESALE_PERCENT / 100;
 // Wreck hardware has no dealer warranty. Its salvage bid is distinct from
 // the trade-in price of a part the pilot bought. Older drops retain loot IDs.
 export function resaleValue(id, record) {
-    const rate = record?.recovered || (id.startsWith('loot-') && !Object.hasOwn(BASE_OUTFIT_ITEMS, id)) ? .1 : RESALE_RATE;
-    return Math.floor((OUTFIT_ITEMS[id]?.price ?? 0) * rate);
+    const percent = record?.recovered || (id.startsWith('loot-') && !Object.hasOwn(BASE_OUTFIT_ITEMS, id)) ? 10 : RESALE_PERCENT;
+    // Multiply by the integer percentage first so 70% of 42,000 is exactly 29,400.
+    return Math.floor((OUTFIT_ITEMS[id]?.price ?? 0) * percent / 100);
 }
 export const OUTFITTING_SCHEMA = 6;
 

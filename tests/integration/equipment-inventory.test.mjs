@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {SHIPS} from '../../src/game/data.js';
 import {createNewSave,hydrateSave} from '../../src/game/save.js';
 import {BASE_OUTFIT_ITEMS,OUTFIT_ITEMS,HULL_HARDPOINTS,LOADOUT_KEYS,normalizeOutfitting} from '../../src/game/outfitting.js';
 import {normalizeEquipmentInventory,equipmentAction,createEquipmentRecord,receiveEquipment,refreshInventoryProjection} from '../../src/game/equipmentInventory.js';
@@ -79,7 +80,9 @@ test('launcher ammunition follows its item through refits and save reloads',()=>
 });
 test('trade-in preserves paid instances and retained ship switches preserve the same fit',async()=>{
  const {quoteShipTrade,commitShipTrade}=await import('../../src/game/shipTrade.js');
- const s=make(),p=s.player,b=equipmentAction(p,'buy',{baseId:'gauss-cannon'});assert.ok(equipmentAction(p,'install',{id:b.id,mountId:'wayfarer-gun-0'}).ok);
+ const s=make(),p=s.player;
+ p.credits=SHIPS.talon.price+SHIPS.atlas.price+BASE_OUTFIT_ITEMS['gauss-cannon'].price;
+ const b=equipmentAction(p,'buy',{baseId:'gauss-cannon'});assert.ok(equipmentAction(p,'install',{id:b.id,mountId:'wayfarer-gun-0'}).ok);
  const factory=Object.values(p.inventory.items).filter(i=>i.factory&&i.location.kind==='installed').map(i=>i.id);
  const q=quoteShipTrade(p,'talon');assert.ok(q.ok,q.code);assert.ok(commitShipTrade(p,q).ok);
  assert.equal(p.inventory.items[b.id].location.stationId,'helix');for(const id of factory)assert.equal(p.inventory.items[id],undefined);

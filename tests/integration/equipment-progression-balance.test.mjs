@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {SHIPS, LOCATIONS} from '../../src/game/data.js';
 import {BASE_OUTFIT_ITEMS, HULL_HARDPOINTS, fittingBudget} from '../../src/game/outfitting.js';
 import {resolveEquipmentDefinition, NAMED_EQUIPMENT, TIER_CURVE, EQUIPMENT_RARITIES, equipmentRating} from '../../src/game/equipmentCatalog.js';
-import {createEquipmentRecord, equipmentAction, specialEquipmentOffers, rollEquipmentRecord} from '../../src/game/equipmentInventory.js';
+import {createEquipmentRecord, equipmentAction, equipmentSaleValue, specialEquipmentOffers, rollEquipmentRecord} from '../../src/game/equipmentInventory.js';
 import {createEnemyLoadout} from '../../src/game/enemyLoadouts.js';
 import {getEffectiveShipStats} from '../../src/game/shipStats.js';
 import {createNewSave, hydrateSave} from '../../src/game/save.js';
@@ -13,6 +13,8 @@ import {weaponForOutfit} from '../../src/game/weapons.js';
 const def=(base,tier,rarity='common',affixes=[])=>resolveEquipmentDefinition(base,{id:'probe',baseId:base.id,tier,rarity,affixes});
 test('shipyard prices reflect the combat ladder and the value of specialist hulls',()=>{
  assert.equal(SHIPS.wayfarer.price,0);
+ assert.deepEqual(['vanguard','astra','lancer','blade','atlas'].map(id=>SHIPS[id].price),
+  [950000,1000000,1050000,1100000,1100000]);
  assert.ok(SHIPS.speedster.price>SHIPS.scrapper.price);
  assert.ok(SHIPS.legionary.price>SHIPS.talon.price);
  assert.ok(SHIPS.talon.price>SHIPS.demon.price);
@@ -201,7 +203,7 @@ test('launcher affixes resolve on the rack and legacy Efficient retains its roll
 
 test('common dealer fits follow the hull ladder and the ship card covers the fitted cost',()=>{
  assert.equal(BASE_OUTFIT_ITEMS['sustained-reactor'].price,6000);
- for(const [id,cost] of [['wayfarer',74000],['talon',204000],['lancer',490000]]){
+ for(const [id,cost] of [['wayfarer',74000],['talon',204000],['lancer',1176000]]){
   const {tier}=SHIPS[id],spec=HULL_HARDPOINTS[id];
   const parts=[...spec.guns.map(()=>'pulse-cannon'),...spec.launchers.map(()=>'swarm-launcher'),
    ...spec.turrets.map(()=>'tracking-turret'),...['sustained-reactor','shield-mk2','capacitor-bank'].slice(0,spec.utility.length)];
@@ -209,4 +211,12 @@ test('common dealer fits follow the hull ladder and the ship card covers the fit
   const {low,high}=fittingBudget(id);
   assert.ok(low<=cost&&high>=cost);
  }
+});
+
+test('the fitted Mercury returns 70 percent of dealer gear and only 10 percent of recovered gear',()=>{
+ const parts=['pulse-cannon','pulse-cannon','pulse-cannon','swarm-launcher','sustained-reactor','shield-mk2']
+  .map(id=>createEquipmentRecord(id,{tier:2}));
+ const resale=recovered=>parts.reduce((sum,item)=>sum+equipmentSaleValue({}, {...item,recovered}),0);
+ assert.equal(resale(false),142800);
+ assert.equal(resale(true),20400);
 });

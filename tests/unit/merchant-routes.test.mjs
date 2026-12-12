@@ -84,3 +84,26 @@ test('a tier III ore importer pays the scarcity premium on both sides of the cou
     assert.equal(save.player.credits, 100000);
     assert.equal(item.supply, normal);
 });
+
+test('frontier supply desks refill on economy ticks and do not pay for instant returns', () => {
+    for (const [source, buyer, good] of [
+        ['clean-berth','triskel-triskel-annex','medicine'],
+        ['triskel-triskel-annex','clean-berth','machinery'],
+        ['truce-mooring','ironlock-ironlock-stockade','medicine'],
+        ['ironlock-ironlock-stockade','truce-mooring','electronics'],
+    ]) {
+        const save = createNewSave(4242), {world, player} = save;
+        player.credits = 100000;
+        const buy = buyCommodity(save, source, good, 30);
+        assert.equal(buy.quantity, 30);
+        assert.equal(sellCommodity(save, source, good, 30).total, buy.total);
+        buyCommodity(save, source, good, 30);
+        assert.ok(sellCommodity(save, buyer, good, 30).total > buy.total);
+        const stock = id => world.market[id][good].supply;
+        const before = [stock(source), stock(buyer)];
+        tickEconomy(world, 44);
+        assert.deepEqual([stock(source), stock(buyer)], before);
+        tickEconomy(world, 1);
+        assert.ok(stock(source) > before[0] && stock(buyer) < before[1]);
+    }
+});

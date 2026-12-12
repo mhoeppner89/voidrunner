@@ -1,4 +1,5 @@
 import { SHIPS } from './data.js';
+import { EQUIPMENT_RARITIES } from './equipmentCatalog.js';
 import { LOADOUT_KEYS, OUTFIT_ITEMS, normalizeOutfitting } from './outfitting.js';
 import {DRONE_TYPES,droneInventoryId} from './droneData.js';
 
@@ -17,7 +18,25 @@ const positiveNumber = (value) => {
     return Number.isFinite(number) ? Math.max(0, number) : 0;
 };
 
-const equipmentValue = (ids) => ids.reduce((total, id) => total + positiveNumber(OUTFIT_ITEMS[id]?.price), 0);
+// Mara judges hardware on the original prologue scale. Free fittings and
+// salvage contribute only their reference value. On paid upgrades, offset
+// the extra cash spent at the same half weight used for the pilot's wallet.
+const READINESS_BASE = {
+    'tracking-turret': 4200, 'capacitor-bank': 4500, 'sustained-reactor': 6000, 'recovery-shield': 6500,
+    'beam-emitter': 2400, 'pulse-cannon': 1200, 'gauss-cannon': 6500, pdc: 3600, ripper: 4000,
+    'ion-blaster': 6500, mortar: 10000, 'seeker-launcher': 1800, 'swarm-launcher': 4000,
+    'shield-seeker-launcher': 3200, 'shield-swarm-launcher': 4500, 'torpedo-launcher': 9800,
+    'engine-mk2': 8400, 'thrusters-mk2': 7200, 'shield-mk2': 8000, 'armor-mk2': 6500,
+    'radar-mk2': 5400, 'cargo-pods': 4800, 'fire-control': 5600, countermeasures: 6000,
+    'loot-collector': 4000, 'salvage-mk2': 8100,
+};
+function readinessPrice(item, record) {
+    const base = READINESS_BASE[item.baseId ?? item.id];
+    if (!base) return item.price;
+    const value = Math.round(base * [1, 1.6, 2.4][(item.tier ?? 1) - 1]
+        * EQUIPMENT_RARITIES[item.rarity ?? 'common'].value);
+    return value + Math.max(0, positiveNumber(record?.purchasePrice) - value) * PLAYER_STRENGTH_WEIGHTS.cash;
+}
 
 const normalizedPlayerOutfitting = (player = {}) => normalizeOutfitting({
     ...player,
@@ -34,7 +53,11 @@ const normalizedPlayerOutfitting = (player = {}) => normalizeOutfitting({
  * The active hull is valued at its listed price, all owned equipment is valued
  * at full listed price, cash at half value, and cargo is intentionally ignored.
  */
-export const playerStrengthBreakdown = (player = {}) => {
+export const playerStrengthBreakdown = (player = {}, price = item => item.price) => {
+    const equipmentValue = ids => ids.reduce((total, id) => {
+        const item = OUTFIT_ITEMS[id];
+        return total + (item ? positiveNumber(price(item, player.inventory?.items?.[id])) : 0);
+    }, 0);
     const shipId = SHIPS[player?.shipId] ? player.shipId : 'wayfarer';
     const shipValue = positiveNumber(SHIPS[shipId]?.price);
     const state = normalizedPlayerOutfitting(player);
@@ -80,3 +103,4 @@ export const playerStrengthBreakdown = (player = {}) => {
 };
 
 export const playerStrengthValue = (player = {}) => playerStrengthBreakdown(player).total;
+export const storyReadiness = player => playerStrengthBreakdown(player, readinessPrice).total;
