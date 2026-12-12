@@ -2,13 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {session} from '../helpers/session.mjs';
 import {createNewSave, hydrateSave} from '../../src/game/save.js';
-import {LOCATIONS, MARKET_LOCATION_IDS} from '../../src/game/data.js';
+import {COMMODITIES, LOCATIONS, MARKET_LOCATION_IDS} from '../../src/game/data.js';
 import {SYSTEMS} from '../../src/game/galaxy.js';
 import {buyCommodity, sellCommodity, quoteCommodityTrade, liveBid, tickEconomy, deliverCargo} from '../../src/game/economy.js';
 import {convoyLost, createMarketEvents, marketReport, marketLine, MARKET_RADIO, protectConvoy,
     startMarketEvent, tickMarketEvents} from '../../src/game/marketEvents.js';
 import {GameUI} from '../../src/game/ui.js';
-import {getLanguage, setLanguage} from '../../src/game/i18n.js';
+import {getTutorialQuest} from '../../src/game/tutorialCampaign.js';
+import {getLanguage, setLanguage, t} from '../../src/game/i18n.js';
 
 const fresh = () => createNewSave(4242, {tutorial:false});
 const sector = port => SYSTEMS[LOCATIONS[port].systemId].sectorId;
@@ -155,14 +156,73 @@ test('traffic waits for a quiet channel, and a visiting pilot reports across the
     ui.talkToPerson('stock-traffic');
     const node = ui.adventure.script.nodes.news;
     assert.equal(node.deed, event);
+    const tip = ui.adventure.script.nodes[node.choices[0].next];
+    assert.equal(tip.silent, true);
+    assert.ok(tip.text.includes(LOCATIONS.rook.name));
+    assert.ok(tip.text.includes(t(COMMODITIES.medicine.name)));
+    assert.equal(tip.choices[0].destinationId, 'rook');
     assert.equal(save.world.marketIntel.rook.medicine.price, liveBid(save.world,'rook','medicine'));
     const lang = getLanguage();
     try {
         setLanguage('en');
-        assert.match(marketLine(event,'patron'), /Medigel/);
+        assert.doesNotMatch(marketLine(event,'patron'), /Medigel|Rookhaven/);
+        assert.match(marketLine(event,'traffic'), /Medigel/);
         setLanguage('de');
         assert.match(marketLine(event,'patron'), /Konvoi/);
     } finally {setLanguage(lang);}
     node.deed.heard[node.channel] = save.world.time;
     assert.equal(marketReport(hydrateSave(save), 'patron'), undefined);
+    assert.equal(ui.dialogueResponse({id:'mara-quill'}, 'market').destinationId, 'rook');
+    ui.adventure = undefined;
+    ui.talkToPerson('stock-traffic');
+    assert.equal(ui.adventure.script.start, 'tip', 'a repeat visit skips the spoken rumour');
+});
+
+test('trade tips give the affected port, both goods and a course, even for pickups and repeat visits', () => {
+    const person = {id:'mara-vek'};
+    for (const [kind, port] of [['glut','azure'], ['strike','vesper'], ['festival','march-lantern-promenade'],
+        ['blockade','kestrel-shelter'], ['convoy','march-needlepoint-relay']]) {
+        const save = fresh();
+        const event = startMarketEvent(save.world, kind, port);
+        save.world.time = 120;
+        save.world.npcMemory[person.id] = {topics:{market:5}};
+        const ui = Object.assign(Object.create(GameUI.prototype), {save, dockLocation:'helix'});
+        const response = ui.dialogueResponse(person, 'market');
+        assert.equal(response.destinationId, port);
+        assert.ok(response.text.includes(LOCATIONS[port].name));
+        ui.rememberMarketTip(response);
+        for (const [id, bias] of Object.entries(event.goods)) {
+            assert.ok(response.text.includes(t(COMMODITIES[id].name)));
+            assert.equal(save.world.marketIntel[port][id].price, liveBid(save.world, port, id));
+            if (bias < 0) assert.ok(response.text.includes(t('BUY')));
+        }
+        if (kind === 'convoy') {
+            assert.equal(response.route.commodityId, 'electronics');
+            assert.equal(response.route.sellPrice, liveBid(save.world, port, 'electronics'));
+            assert.equal(ui.barTradeRoutes()[0].destinationId, port);
+        }
+        if (kind === 'glut') assert.equal(response.route, undefined);
+        save.world.time = event.until + 300;
+        tickMarketEvents(save);
+        assert.notEqual(ui.barMarketEvent(), event);
+    }
+});
+
+test('the bar waits for the sector delay and an open route before it names a remote market', () => {
+    const save = createNewSave(4242, {tutorial:true});
+    const quest = getTutorialQuest(save);
+    quest.stepId = 'earn-standing';
+    const ui = Object.assign(Object.create(GameUI.prototype), {save, dockLocation:'helix'});
+    const event = startMarketEvent(save.world, 'convoy', 'march-needlepoint-relay');
+    save.world.time = 119;
+    quest.flags.gateOpen = true;
+    assert.equal(ui.barMarketEvent(), undefined);
+    save.world.time++;
+    quest.flags.gateOpen = false;
+    assert.equal(ui.barMarketEvent(), undefined);
+    assert.equal(ui.barPeople().some(p => p.report), false);
+    assert.ok(ui.barTradeRoutes().every(r => LOCATIONS[r.destinationId].systemId === save.player.systemId));
+    quest.flags.gateOpen = true;
+    assert.equal(ui.barMarketEvent(), event);
+    assert.equal(ui.barPeople().find(p => p.report).report, event);
 });

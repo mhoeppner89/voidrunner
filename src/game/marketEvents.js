@@ -134,28 +134,28 @@ export function protectConvoy(save) {
 
 export const MARKET_RADIO = {
     convoy: 'We lost the inbound convoy. Can anyone bring us {good}?',
-    strike: 'Miners walked off shift. Call ahead before you come for ore.',
+    strike: "Miners walked off shift. Don't count on ore from us.",
     blockade: 'Pirates are turning freighters back. We need supplies.',
     festival: 'Festival crowds are already here. Who’s bringing the food?',
     glut: 'Our warehouses are full. We’ll take any hauler with an empty hold.',
 };
 export const MARKET_RUMOURS = {
-    convoy: 'The convoy never made it to {port}. They’ll pay well for {good}.',
-    strike: 'The miners at {port} walked out. Good luck finding cheap ore there.',
-    blockade: 'Pirates have {port} bottled up. Take in {good} and bring back {export}.',
-    festival: 'They’re celebrating at {port}. Take them protein and luxuries.',
-    glut: 'They’ve run out of room at {port}. You can get {good} there for a song.',
+    convoy: "A convoy went missing out here. Whoever lost it is paying well now.",
+    strike: "Miners out here walked off the job. Ore's going to cost you.",
+    blockade: "Pirates have a port bottled up out here. Anyone who gets through names their price.",
+    festival: "There's a festival on out here. They'll eat and drink anything you bring.",
+    glut: "Somebody's warehouses are overflowing. Cheap cargo, if you find them first.",
 };
 
 export function marketReport(save, channel) {
     const system = save.player.systemId;
-    return save.world.marketEvents?.active.find(event => event.heard[channel] === undefined
-        && (LOCATIONS[event.port].systemId === system || channel === 'patron'
+    return save.world.marketEvents?.active.find(event => (channel === 'tip' || event.heard[channel] === undefined)
+        && (LOCATIONS[event.port].systemId === system || channel !== 'traffic'
             && sector(event.port) === SYSTEMS[system]?.sectorId && save.world.time - event.at >= SECTOR_DELAY));
 }
 
 export function marketLine(event, channel) {
-    const [good, outgoing] = Object.keys(event.goods);
-    return t((channel === 'traffic' ? MARKET_RADIO : MARKET_RUMOURS)[event.kind], {port: LOCATIONS[event.port].name,
-        good: t(COMMODITIES[good].name), export: outgoing && t(COMMODITIES[outgoing].name)});
+    if (channel === 'patron') return t(MARKET_RUMOURS[event.kind]);
+    const good = Object.keys(event.goods)[0];
+    return t(MARKET_RADIO[event.kind], {good: t(COMMODITIES[good].name)});
 }

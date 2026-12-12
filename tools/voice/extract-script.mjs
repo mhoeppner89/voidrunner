@@ -4,7 +4,7 @@ import {ADVENTURE_DIALOGUES} from '../../src/game/adventureDialogues.js';
 import {TRAVEL_RADIO} from '../../src/game/tutorialRadio.js';
 import {TUTORIAL_FLIGHT_LESSONS, TUTORIAL_STEPS} from '../../src/game/tutorialCampaign.js';
 import {LOCATIONS, MARKET_LOCATION_IDS} from '../../src/game/data.js';
-import {goodsAt, marketLine, MARKET_RADIO} from '../../src/game/marketEvents.js';
+import {goodsAt, marketLine, MARKET_RADIO, MARKET_RUMOURS} from '../../src/game/marketEvents.js';
 import {DE_CATALOG} from '../../src/game/i18n-de.js';
 import {getLanguage,setLanguage} from '../../src/game/i18n.js';
 import {passages,passageRumour} from '../../src/game/passageDiscovery.js';
@@ -130,20 +130,21 @@ function chatterScript(add) {
         item.speaker.includes('traffic control')?'stock-traffic-control':'stock-local-radio',item.text,{display:item.speaker});
 }
 function marketScript(add) {
+    for (const [kind, line] of Object.entries(MARKET_RUMOURS))
+        add('marketEvents', 'MARKET_RUMOURS.' + kind, 'stock-traffic', line, {context:'station'});
+    for (const [kind, line] of Object.entries(MARKET_RADIO))
+        if (kind !== 'convoy') add('marketEvents', 'MARKET_RADIO.' + kind, 'stock-traffic-control', line);
+    // Only the convoy request names a commodity. Record each import once.
     const lang = getLanguage();
     try {
-        for (const kind of Object.keys(MARKET_RADIO)) {
-            for (const port of MARKET_LOCATION_IDS) {
-                const goods = goodsAt(port, kind);
-                if (!goods) continue;
-                const read = channel => ['de', 'en'].map(language => {
-                    setLanguage(language);
-                    return marketLine({kind, port, goods}, channel);
-                });
-                const key = kind === 'convoy' ? kind + '.' + Object.keys(goods)[0] : kind;
-                add('marketEvents', 'MARKET_RADIO.' + key, 'stock-traffic-control', read('traffic'));
-                add('marketEvents', 'MARKET_RUMOURS.' + kind + '.' + port, 'stock-traffic', read('patron'), {context:'station'});
-            }
+        for (const port of MARKET_LOCATION_IDS) {
+            const goods = goodsAt(port, 'convoy');
+            if (!goods) continue;
+            const text = ['de', 'en'].map(language => {
+                setLanguage(language);
+                return marketLine({kind:'convoy', goods}, 'traffic');
+            });
+            add('marketEvents', 'MARKET_RADIO.convoy.' + Object.keys(goods)[0], 'stock-traffic-control', text);
         }
     } finally {setLanguage(lang);}
 }
