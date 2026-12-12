@@ -2520,17 +2520,17 @@
         "key": "mara-bell-1.briefing"
       },
       "text": {
-        "en": "The old shift bell cracked. Take it down to Vesper. The foundry owes me a favour.",
+        "en": "The old shift bell cracked. Take it down to Vesper. The foundry owes me a favor.",
         "de": "Die alte Schichtglocke hat einen Sprung. Bring sie nach Vesper runter. Die Gießerei schuldet mir noch was."
       },
       "hash": {
-        "en": "bb242b1b4d2c2528e38166b4a50eda58df30f78a315d1fdafc29bc1062d57551",
+        "en": "dfca3d1bde025a54627d8ec1fa57dcc8b11ef28e1ebc30c33479d8f8914e23d1",
         "de": "3eb9ad50e4e20ad09b32da1d949d7e91f1c7f285d328ffc833b3d32250b2ad72"
       },
       "flags": [],
       "spoken": {
         "de": "Die alte Schichtglocke hat einen Sprung. Bring sie nach Vesper runter. Die Gießerei schuldet mir noch was.",
-        "en": "The old shift bell cracked. Take it down to Vesper. The foundry owes me a favour."
+        "en": "The old shift bell cracked. Take it down to Vesper. The foundry owes me a favor."
       }
     },
     {
@@ -82566,17 +82566,17 @@
         "key": "rin-film-2.briefing"
       },
       "text": {
-        "en": "Two noses on the line. I had a feeling. Take both prints to the bar on Azure. Let me tell them about the tie.",
-        "de": "Beide gleichzeitig im Ziel. Ich hab’s geahnt. Bring beide Abzüge in die Bar auf Azure. Vom Gleichstand erzähl ich ihnen lieber selbst."
+        "en": "Dead heat. Two noses on the line. Take both prints to the bar on Azure. I'll tell them about the tie myself.",
+        "de": "Totes Rennen. Beide gleichzeitig im Ziel. Bring beide Abzüge in die Bar auf Azure. Vom Gleichstand erzähl ich ihnen lieber selbst."
       },
       "hash": {
-        "en": "ba4b51bad9903ae22b309dc1f58f3b2fb890b6a6890ae0fd2f6de61226587faa",
-        "de": "105df20e18d792630ddbf1c924672bd73412d65d5ffe02eecd7549da99bc73e1"
+        "en": "60eef8d52befc6d6be071f19f2fa4ae57511294b6ce72fce91e254d7ddee4d0e",
+        "de": "d87d14ec05b00874e9d2612fa3cb9822311eeff533fbbb4072b89cabeef6d1ee"
       },
       "flags": [],
       "spoken": {
-        "de": "Beide gleichzeitig im Ziel. Ich hab’s geahnt. Bring beide Abzüge in die Bar auf Azure. Vom Gleichstand erzähl ich ihnen lieber selbst.",
-        "en": "Two noses on the line. I had a feeling. Take both prints to the bar on Azure. Let me tell them about the tie."
+        "de": "Totes Rennen. Beide gleichzeitig im Ziel. Bring beide Abzüge in die Bar auf Azure. Vom Gleichstand erzähl ich ihnen lieber selbst.",
+        "en": "Dead heat. Two noses on the line. Take both prints to the bar on Azure. I'll tell them about the tie myself."
       }
     },
     {

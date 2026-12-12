@@ -29,7 +29,7 @@ const BAR_JOBS = [
         issuer: 'Mara Vek', personId: 'mara-vek', guild: 'merchant',
         origin: 'helix', destination: 'vesper', reward: 3200,
         title: "Send the shift bell to Vesper", cargo: "brass shift bell",
-        briefing: "The old shift bell cracked. Take it down to Vesper. The foundry owes me a favour.",
+        briefing: "The old shift bell cracked. Take it down to Vesper. The foundry owes me a favor.",
     }),
     barJob({
         id: 'mara-bell-2', chainId: 'mara-bell', stageIndex: 2,
@@ -54,7 +54,7 @@ const BAR_JOBS = [
         issuer: 'Rin Vek', personId: 'rin-vek', guild: 'merchant',
         origin: 'cairn', destination: 'azure', quantity: 2, reward: 9500,
         title: "Deliver the finish photo", cargo: "two framed prints",
-        briefing: "Two noses on the line. I had a feeling. Take both prints to the bar on Azure. Let me tell them about the tie.",
+        briefing: "Dead heat. Two noses on the line. Take both prints to the bar on Azure. I'll tell them about the tie myself.",
         receipt: "Two identical times. Someone has hung the photos so Rin is half a nose ahead.",
     }),
     barJob({
