@@ -1,9 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
 import {gzipSync} from 'node:zlib';
 import * as THREE from 'three';
 import {LOCATIONS} from '../../src/game/data.js';
-import {SpaceRenderer} from '../../src/game/render.js';
+import {SpaceRenderer, GLB_SHIP_CONFIG} from '../../src/game/render.js';
+import {buildGlbScene} from '../../src/game/glbLoader.js';
+import {session} from '../helpers/session.mjs';
+import {careerRegion} from '../../src/game/careerDanger.js';
+import {seededRandom} from '../../src/game/random.js';
 import {createAsteroidTerrain, approachingAsteroidTerrain, SHARDBELT_VISIBILITY_RANGE} from '../../src/game/asteroidTerrain.js';
 import {readGzipResponse} from '../../src/game/modelDelivery.js';
 import {COLLISION_MAGIC} from '../../src/game/packedColliders.js';
@@ -66,6 +71,45 @@ test('first-frame camera, closing speed and combat decide large hull transfer an
     r.combatHullPriority = true;
     r.queueTrafficHull(ship,'lancer');
     assert.deepEqual(loads,['lancer']);
+});
+
+test('a hostile Artemis requests its atlas immediately and fades into pirate paint in view', async () => {
+    const s = session();
+    s.arena = null;
+    s.save.player.systemId = 'redwake';
+    const ship = s.spawnCareerRaider('pirate',[0,0,-800],careerRegion('redwake'),seededRandom(2));
+    const loads = [], variant = ship.variant, config = GLB_SHIP_CONFIG[variant];
+    const r = Object.assign(Object.create(SpaceRenderer.prototype), {
+        scene:new THREE.Scene(), dynamicRoot:new THREE.Group(), effects:[], shipMeshes:new Map(),
+        glbShipModels:new Map(), glbShipLoading:new Map(), forecastVariants:new Set(['lancer']),
+        departureQuietUntil:Infinity, hullWithinView:()=>true, radialTexture:()=>new THREE.Texture(),
+        ensureGlbShipModel:(id, background=false)=>loads.push([id,background]), wreckFactory:{schedule(){}},
+    });
+    r.queueTrafficHull(ship,variant);
+    assert.deepEqual(loads,[['lancer',false]]);
+    r.glbShipLoading.set(variant,Promise.resolve());
+    r.queueTrafficHull(ship,variant);
+    assert.equal(r.forecastHeld(variant),false);
+    assert.equal(loads.length,1);
+    const bytes = await readFile('assets/models/ships/'+config.file);
+    const previous = globalThis.createImageBitmap;
+    globalThis.createImageBitmap = async()=>({width:1,height:1});
+    try {
+        const model = await buildGlbScene(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength));
+        const voxel = new THREE.Group();
+        voxel.position.fromArray(ship.position);
+        voxel.userData.presented = true;
+        r.swapShipMesh(ship,voxel,r.prepareGlbShip(model,config,variant),variant);
+        const mesh = r.shipMeshes.get(ship.id);
+        assert.equal(mesh.userData.swapCoverage,0);
+        assert.ok(mesh.userData.emissiveMaterials.some(m=>m.map && m.userData.livery==='pirates'));
+        assert.equal(r.effects[0].object,voxel);
+        r.effects[0].update(.2);
+        assert.equal(voxel.userData.coverage,.5);
+    } finally {
+        if (previous) globalThis.createImageBitmap = previous;
+        else delete globalThis.createImageBitmap;
+    }
 });
 
 test('settled flight prefetches local distant traffic and urgent ships can start sooner', () => {

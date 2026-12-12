@@ -209,7 +209,8 @@ export function smuggleOffer(save, {id, locationId, destination, commodity, quan
 
 export function warrantReward(from, zone, tier, hull, escorts, rank) {
     const skill = tier === 'ace' ? 4000 : tier === 'veteran' ? 2000 : 0;
-    const combat = 2500 + skill + (hull === 'demon' ? 3500 : 0) + escorts * 4500 + rank * 500;
+    const hullPay = hull === 'lancer' ? 7000 : hull === 'demon' ? 3500 : 0;
+    const combat = 2500 + skill + hullPay + escorts * 4500 + rank * 500;
     return Math.round((combat + gatePay(routeHops(from, zone))) * dangerPay(contractRegionDanger(from, zone)));
 }
 const salvageReward = (quantity, zone, rank) => Math.round((18500 + quantity * 1000 + rank * 500) * dangerPay(LOCATIONS[zone].security.danger));
@@ -578,7 +579,7 @@ export const generateMissionOffers = (locationId, save, count = 7, cycle = Math.
                 : undefined;
             const pilot = rollPilot(rng, clamp(0.35 + (danger + rankEdge) * 0.3, 0.2, 1), 'pirates', pinnedTier ? { tier: pinnedTier } : undefined);
             const issuer = pick(rng, bountyIssuers);
-            const hullId = careerCombatHull('pirates','bounty',LOCATIONS[targetZone].security,rng);
+            const hullId = careerCombatHull('pirates','bounty',LOCATIONS[targetZone].security,rng,pilot.tier);
             const escortRoll = seededRandom(id + ':escorts')();
             const escortCount = Number(guild === 'bounty' || (rank > 0 && escortRoll < .5));
             const reward = warrantReward(locationId, targetZone, pilot.tier, hullId, escortCount, rank);

@@ -41,6 +41,42 @@ test('advertised wings survive promotion, reload and spawning', () => {
     }
 });
 
+test('a tier III warrant keeps its pilot, hull and premium after promotion and reload', () => {
+    const s = session(), save = s.save;
+    s.arena = null;
+    save.player.systemId = 'redwake';
+    const offer = generateMissionOffers('blackglass',save,7,4).find(m=>m.hullId==='lancer' && m.targetZone==='cinder');
+    assert.equal(offer.pilot.tier, 'ace');
+    assert.equal(offer.reward, warrantReward('blackglass','cinder','ace','lancer',offer.escortCount,0));
+    assert.ok(offer.reward > warrantReward('blackglass','cinder','ace','demon',offer.escortCount,0));
+    save.world.offers.blackglass = [offer];
+    assert.ok(acceptMission(save,'blackglass',offer.id).ok);
+    awardCareerProgress(save,'bounty',150,'concord');
+    s.save = hydrateSave(JSON.parse(JSON.stringify(save)));
+    assert.equal(s.save.player.guildRank.bounty,3);
+    const active = s.save.activeMissions[0];
+    assert.equal(active.reward,offer.reward);
+    assert.equal(active.hullId,offer.hullId);
+    s.save.player.position = [...LOCATIONS.cinder.position];
+    s.visibleSpawnPosition = position => position;
+    s.clearSpawnPosition = s.threatAcquireTarget = s.stageHunterGroup = () => {};
+    const second = {...active, id:'other-warrant', targetName:'Second mark'};
+    s.save.activeMissions.push(second);
+    s.updateBountySpawns();
+    const [mark] = s.ships;
+    assert.equal(s.ships.length,1+offer.escortCount);
+    assert.deepEqual(mark.pilot,offer.pilot);
+    assert.equal(mark.name,offer.targetName);
+    assert.equal(mark.hullId,offer.hullId);
+    assert.equal(mark.combatFit.fitId,'lancer-pirate');
+    mark.hull = 0;
+    s.save.activeMissions.shift();
+    s.updateBountySpawns();
+    const next = s.ships.find(ship=>ship.missionId===second.id);
+    assert.equal(next.name,second.targetName);
+    assert.equal(next.hullId,second.hullId);
+});
+
 test('the first gate, a tougher mark and its wingman earn separate premiums', () => {
     const pay = (zone, tier = 'veteran', hull = 'scrapper', escorts = 0) =>
         warrantReward('helix', zone, tier, hull, escorts, 1);
