@@ -319,7 +319,7 @@ export function tickMemory(s) {
     }
     const due=world.memoryArrival;
     if(!due || due.system!==player.systemId || now<due.at)return;
-    if (s.waveOwner) return;
+    if (s.waveOwner || s.warrantVisit?.()) return;
     world.memoryArrival=null;
     if(!memoryEncounterOpen(s))return;
     const rng=seededRandom(world.seed+':arrival:'+due.at);

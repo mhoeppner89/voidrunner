@@ -54,6 +54,59 @@ test('procedural boards post hideouts or public lanes, including both kinds of p
         assert.ok(sites.has(id),id);
 });
 
+test('a Helios hideout keeps the original Rook posting, including its pilot draw and purse', () => {
+    const save = createNewSave(4242,{tutorial:false});
+    // The same Helix registry slot in the port-only board at ranks 0 and 2.
+    for (const [rank, grade, escorts, reward] of [[0,'novice',0,2500],[2,'ace',1,12000]]) {
+        save.player.guildRank.bounty = rank;
+        const mark = generateMissionOffers('helix',save,7,1).find(m => m.id === 'helix-1-5-58033');
+        assert.equal(mark.warrantDestination,'rook');
+        assert.equal(mark.targetZone,'mourning-line');
+        assert.equal(mark.postedDanger,.05);
+        assert.equal(mark.pilot.tier,grade);
+        assert.equal(mark.hullId,'scrapper');
+        assert.equal(mark.escortCount,escorts);
+        assert.equal(mark.reward,reward);
+        assert.equal(mark.deposit,reward * .05);
+        assert.equal(mark.complication.bonus,8000);
+    }
+});
+
+test('the approach stays clear while a warrant waits for terrain and during its fight', () => {
+    const s = career(), {world, player} = s.save;
+    const job = offers(s.save,'helix',m => m.targetZone === 'mourning-line' && m.plan);
+    s.save.activeMissions = [job];
+    visit(s,job.targetZone,8);
+    const danger = s.careerRegionAt().danger;
+    assert.ok(danger > job.postedDanger);
+    s.activeInstanceId = undefined;
+    s.updateBountySpawns();
+    assert.ok(!s.waveOwner);
+    for (const waiting of [true,false]) {
+        if (!waiting) {
+            s.updateActiveInstance(true);
+            s.updateBountySpawns();
+            assert.equal(s.waveOwner,job);
+        }
+        const counter = s.encounterCounter;
+        s.nextEncounterAt = 0;
+        s.updateDynamicEncounters();
+        assert.equal(s.encounterCounter,counter);
+        assert.ok(s.nextEncounterAt > world.time);
+        assert.equal(s.careerFrigateEncounterOpen(),false);
+        assert.equal(s.spawnHyperdriveIntercept(),false);
+        assert.equal(s.distressSectorBusy(),true);
+        const lead = {pilot:{},position:player.position};
+        s.openMug(lead,[]);
+        assert.ok(!lead.mug);
+        assert.ok(s.ships.every(h=>!h.hostile || h.encounterId === job.id));
+    }
+    assert.equal(s.careerRegionAt().danger,danger);
+    const mark = s.ships.find(h=>h.missionId===job.id);
+    s.destroyShip(mark,'player');
+    assert.ok(!s.warrantVisit());
+});
+
 test('a charted lane drops the drive halfway, with the scouts first and the mark last', () => {
     const s = career(), p = s.save.player;
     const m = offers(s.save,'rivet-yard',m => m.laneFrom === 'rivet-yard' && m.plan?.groups.length === 2);

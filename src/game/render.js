@@ -3406,6 +3406,45 @@ export class SpaceRenderer {
                 this.ensureGlbShipModel(variant);
         }
     }
+    async prepareWarrantModels(variants, graveyard) {
+        if (this.disposed || this.contextLost || globalThis.document?.hidden) return;
+        // A booked combat hull takes priority over a speculative atlas.
+        for (const variant of variants) this.forecastVariants?.delete(variant);
+        this.preloadGlbShips(variants,{encounter:true});
+        const work = Array.from(variants, async variant => {
+            // Publication waits for both coverage programs, buffers and cuts.
+            // A model first seen as a racer still needs its combat surfaces.
+            const model = this.glbShipModels.get(variant) ?? await this.glbShipLoading.get(variant);
+            await model?.prepareCombatWreck?.();
+        });
+        if (graveyard) {
+            const generation = this.contextGeneration;
+            if (!this.warrantGraveyard || this.warrantGraveyard.generation !== generation || !this.graveyardModelLoading) {
+                const batch = this.warrantGraveyard = {generation};
+                batch.ready = this.prepareWarrantGraveyard(generation).then(ready => {
+                    if (!ready && this.warrantGraveyard === batch) this.warrantGraveyard = undefined;
+                }, error => {
+                    if (this.warrantGraveyard === batch) this.warrantGraveyard = undefined;
+                    throw error;
+                });
+            }
+            work.push(this.warrantGraveyard.ready);
+        }
+        await Promise.all(work);
+    }
+    async prepareWarrantGraveyard(generation) {
+        const stopped = () => this.disposed || this.contextLost || this.contextGeneration !== generation || globalThis.document?.hidden;
+        // Streaming into a visible field causes a second set of links as
+        // wrecks fade in. Finish the real batches before the pilot gets there.
+        await this.ensureGraveyardModels(LOCATIONS['mourning-line'].position);
+        if (stopped()) return;
+        const meshes = [];
+        this.instanceRoots.get('mourning-line').traverse(node => { if (node.material) meshes.push(node); });
+        const lighting = {enabled:false,cast:false,type:this.renderer.shadowMap.type,
+            fog:this.scene.fog,environment:this.scene.environment};
+        return await this.prepareArenaBatch(meshes,this.graveyardModelMeshes,lighting,this.flightWarmupTarget(),stopped,true)
+            && waitForRenderWork(this.renderer,{shouldCancel:stopped});
+    }
     preloadDockedAtlases() {
         clearTimeout(this.dockAtlasTimer);
         const load = () => {

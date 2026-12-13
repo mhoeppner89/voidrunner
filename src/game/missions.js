@@ -48,6 +48,10 @@ function contractRegion(from, to, world) {
     return region;
 }
 
+// The five original field boards can add a separate warrant. Expanding
+// the list of hiding places must not add another slot to every board.
+const WARRANT_FIELDS = new Set(['shardbelt', 'mourning-line', 'foundry-lanes', 'redwake-belt', 'acheron-belt']);
+
 // Only charted cover. Ordinary work, survey and traffic markers are not hideouts.
 const HIDEOUT_MARKERS = new Set([
     'needlepoint:blind-vault', 'siltbank:black-mare', 'dovetail:demolition-pocket',
@@ -93,7 +97,7 @@ function combatSite(origin, port, roll, index) {
     const system = SYSTEMS[LOCATIONS[port].systemId], sites = systemHideouts(system);
     // Systems without cover always supply lanes, bringing the board-wide
     // hideout share down from the eligible-system roll.
-    if (sites.length && roll < .85) {
+    if (sites.length && roll < .95) {
         const targetZone = sites[Math.floor(index*sites.length)];
         return {targetZone, hideout:true, fieldEntrance:LOCATIONS[targetZone].kind !== 'waypoint'};
     }
@@ -173,37 +177,31 @@ function boardDestinationPicker(locationId, save, localSites, rng, ceiling) {
         const tier = target === system ? 'system' : target.sectorId === system.sectorId ? 'sector' : 'galaxy';
         pools[tier].push(id);
     }
-    function choose(ids, kind, site) {
+    function choose(ids, kind) {
         let total = 0;
-        if (site) {
-            const options = ids.map(site);
-            const covered = options.filter(option => option.hideout);
-            ids = covered.length ? covered : options;
-        }
         const ends = ids.map(id => {
-            const zone = LOCATIONS[site ? id.targetZone : id];
+            const zone = LOCATIONS[id];
             const jumps = contractRoute(system.id, zone.systemId).jumps;
-            const danger = kind === 'bounty' ? regionAt(save.world, zone.id).danger : contractRegionDanger(locationId, id, save.world);
+            const danger = kind === 'bounty' ? regionAt(save.world, id).danger : contractRegionDanger(locationId, id, save.world);
             total += (danger > ceiling ? ABOVE_CEILING_WEIGHT : 1) / Math.max(1, jumps * jumps);
             return total;
         });
         const draw = rng() * total;
         return ids[ends.findIndex(end => draw < end)];
     }
-    return (kind, reserved, site) => {
+    return (kind, reserved) => {
         if (pools.sector.length === 0 && pools.galaxy.length === 0)
-            return choose(pools.system.filter(id => kind !== 'smuggle' || id !== 'rook'), kind, site);
+            return choose(pools.system.filter(id => kind !== 'smuggle' || id !== 'rook'), kind);
         const roll = reserved ? 0 : rng() * (CONTRACT_REACH.system + CONTRACT_REACH.sector + CONTRACT_REACH.galaxy);
         const reach = reserved ?? (roll < CONTRACT_REACH.system ? 'system'
             : roll < CONTRACT_REACH.system + CONTRACT_REACH.sector ? 'sector' : 'galaxy');
-        if (site && !pools.system.length && reach === 'system') return site(locationId);
-        if (reserved === 'system' && !pools.system.length && localSites.length)
-            return choose(localSites, kind);
+        if (reserved === 'system' && !pools.system.length)
+            return localSites.length ? choose(localSites, kind) : locationId;
         const tiers = reach === 'system' ? ['system', 'sector', 'galaxy']
             : reach === 'sector' ? ['sector', 'galaxy'] : ['galaxy'];
         for (const tier of tiers) {
             const ids = kind === 'smuggle' ? pools[tier].filter(id => id !== 'rook') : pools[tier];
-            if (ids.length) return choose(ids, kind, site);
+            if (ids.length) return choose(ids, kind);
         }
         throw new Error('No reachable mission destination from ' + locationId);
     };
@@ -571,8 +569,8 @@ export function hearBarMessage(save, port, id) {
 }
 
 function finishWarrant(posted, save) {
-    const {origin: locationId, targetZone} = posted;
-    const region = regionAt(save.world, targetZone);
+    const {origin: locationId, warrantDestination} = posted;
+    const region = regionAt(save.world, warrantDestination);
     // Frontier registries reserve 60% of the combat fee for a dedicated
     // flight. Smaller raids leave fewer flight bounties, so on the hardest
     // routes more of the fee moves to dedicated hunters and the intercept
@@ -580,7 +578,7 @@ function finishWarrant(posted, save) {
     const tier = careerLootTier(region);
     if (tier > 1) {
         const relief = tier === 3 ? Math.max(0, -2 * (region.raidShift ?? 0)) : 0;
-        const travel = gatePay(routeHops(locationId, targetZone)) * routePay(locationId, targetZone, save.world);
+        const travel = gatePay(routeHops(locationId, warrantDestination)) * routePay(locationId, warrantDestination, save.world);
         const reservedFee = Math.round((posted.reward - travel * (posted.membersOnly ? 1.25 : 1)) * (.6 + relief));
         posted.complication.bonus += Math.round(posted.complication.bonus * relief);
         posted.reward -= reservedFee;
@@ -608,19 +606,25 @@ function syncPatrol(offers, port, save, cycle) {
     const id = `${port}-${cycle}-patrol`;
     if (offers.some(m => m.id === id) || save.activeMissions.some(m => m.id === id)
         || save.world.completedMissionIds.includes(id) || save.world.failedMissionIds.includes(id)) return;
-    const {faction} = LOCATIONS[port];
+    const {systemId, faction} = LOCATIONS[port];
+    const sites = SYSTEMS[systemId].locationIds;
+    const ports = sites.filter(site => site !== port && DOCK_LOCATION_IDS.includes(site));
+    const lanes = ports.length ? ports : sites.filter(site => LOCATIONS[site].kind === 'waypoint');
     const rng = seededRandom(`${save.world.seed}:${id}`);
-    const site = combatSite(port,port,tutorialGateOpen(save) ? rng() : 0,rng());
-    const {targetZone} = site, {name} = LOCATIONS[targetZone], security = regionAt(save.world, targetZone);
+    const warrantDestination = lanes.length ? pick(rng,lanes) : port;
+    const security = regionAt(save.world, warrantDestination);
+    const siteRng = seededRandom(id + ':site');
+    const site = combatSite(port, warrantDestination, tutorialGateOpen(save) ? siteRng() : 0, siteRng());
+    const {name} = LOCATIONS[site.targetZone];
     const rank = save.player.guildRank.bounty;
     const danger = clamp(save.world.danger, .2, 3.5) * .35 + security.danger * 1.6 + randomBetween(rng, .35, 1.4) + rank * .25;
     const targetName = proceduralCallsign(rng);
     const pilot = rollPilot(rng, clamp(.35 + danger * .3, .2, 1), 'pirates');
     const hullId = careerCombatHull('pirates', 'bounty', security, rng, pilot.tier);
-    const reward = warrantReward(port, targetZone, pilot.tier, hullId, 0, rank, save.world);
+    const reward = warrantReward(port, warrantDestination, pilot.tier, hullId, 0, rank, save.world);
     const patrol = {
         id, kind: 'bounty', factionPatrol: true, status: 'offered', origin: port, faction, issuer: FACTION_NAMES[faction],
-        ...site, targetName, danger, postedDanger:security.danger, pilot, hullId, escortCount: 0,
+        ...site, warrantDestination, targetName, danger, postedDanger:security.danger, pilot, hullId, escortCount: 0,
         titleKey: 'Patrol {site}', titleParams: {site: name},
         briefingKey: 'Patrol the lane to {site}. Stop {name} from raiding the freighters.',
         briefingParams: {site: name, name: targetName},
@@ -801,27 +805,34 @@ export const generateMissionOffers = (locationId, save, count = 7, cycle = board
     }
     // Keep the extra registry slot on its independent stream.
     const fieldRng = seededRandom(`${save.world.seed}:field:${cycle}:${locationId}`);
-    const extraWarrant = count > 0 && !isTutorialActive(save) && fieldRng() < .25;
+    let fieldPort, field;
+    if (count > 0 && !isTutorialActive(save) && fieldRng() < .25) {
+        fieldPort = boardDestinationPicker(locationId, save, localSites, fieldRng, ceiling)('bounty');
+        const sites = SYSTEMS[LOCATIONS[fieldPort].systemId].locationIds.filter(id => WARRANT_FIELDS.has(id));
+        if (sites.length) field = pick(fieldRng, sites);
+    }
     // A private posting gets its own random stream. Joining cannot reroll
     // public work, the other desks or a claim that is already aboard.
-    for (let index = extraWarrant ? -1 : 0; index < count + extra.length; index += 1) {
+    for (let index = field ? -1 : 0; index < count + extra.length; index += 1) {
         const guild = index < count ? undefined : extra[index - count];
         const fieldSlot = index === -1;
         const rng = fieldSlot ? fieldRng : guild ? seededRandom(`${save.world.seed}:guild:${cycle}:${locationId}:${guild}`) : publicRng;
-        const destinationFor = guild || fieldSlot ? boardDestinationPicker(locationId, save, localSites, rng, ceiling) : publicDestination;
+        const destinationFor = guild ? boardDestinationPicker(locationId, save, localSites, rng, ceiling) : publicDestination;
         const isBounty = fieldSlot || (guild ? guild === 'bounty' : index >= Math.ceil(count * 0.62));
         const id = `${locationId}-${cycle}-${fieldSlot ? 'field' : guild ?? index}-${Math.floor(rng() * 99999)}`;
         const post = offer => offers.push(guild ? memberContract(offer) : offer);
         if (isBounty) {
             const rank = save.player.guildRank.bounty;
             const reserved = index === count - 2 ? 'system' : index === count - 1 ? 'sector' : undefined;
+            // Keep the original board draw for the contract. Only the rendezvous
+            // uses the independent site stream, after the destination is known.
+            const warrantDestination = fieldSlot ? fieldPort : reserved === 'system' && system.id === 'keelworks' && rng() < .5
+                ? BERTH : destinationFor('bounty', reserved);
             const siteRng = seededRandom(id + ':site');
-            const roll = tutorialGateOpen(save) ? siteRng() : 0, choice = siteRng();
-            const siteFor = port => combatSite(locationId,port,roll,choice);
-            const site = reserved === 'system' && system.id === 'keelworks' && rng() < .5
-                ? {targetZone:BERTH} : destinationFor('bounty', reserved, siteFor);
-            const {targetZone} = site;
-            const region = regionAt(save.world, targetZone);
+            const site = fieldSlot ? {targetZone:field, hideout:true, fieldEntrance:true}
+                : warrantDestination === BERTH ? {targetZone:BERTH}
+                : combatSite(locationId, warrantDestination, tutorialGateOpen(save) ? siteRng() : 0, siteRng());
+            const region = regionAt(save.world, warrantDestination);
             const postedDanger = region.danger;
             const danger = dangerBase + postedDanger * 1.6 + randomBetween(rng, 0.35, 1.4) + rank * 0.25;
             const targetName = proceduralCallsign(rng);
@@ -844,7 +855,7 @@ export const generateMissionOffers = (locationId, save, count = 7, cycle = board
             const hullId = careerCombatHull('pirates','bounty',region,rng,pilot.tier);
             const escortRoll = seededRandom(id + ':escorts')();
             const escortCount = Number(guild === 'bounty' || (rank > 0 && escortRoll < .5));
-            const reward = warrantReward(locationId, targetZone, pilot.tier, hullId, escortCount, rank, save.world);
+            const reward = warrantReward(locationId, warrantDestination, pilot.tier, hullId, escortCount, rank, save.world);
             const deposit = Math.round(reward * 0.05);
             const warrant = {
                 id,
@@ -853,6 +864,7 @@ export const generateMissionOffers = (locationId, save, count = 7, cycle = board
                 issuer,
                 origin: locationId,
                 ...site,
+                warrantDestination,
                 targetName,
                 reward,
                 deposit,
@@ -860,7 +872,7 @@ export const generateMissionOffers = (locationId, save, count = 7, cycle = board
                 pilot,
                 hullId, escortCount,
                 complication: { kind: 'intercept', bonus: regionalTerms(region).intercept, intact: true },
-                deadline: save.world.time + randomInt(rng, 300, 620) + jumpAllowance(locationId, targetZone),
+                deadline: save.world.time + randomInt(rng, 300, 620) + jumpAllowance(locationId, warrantDestination),
                 status: 'offered',
                 guild: 'bounty',
                 guildRep: 7 + Math.floor(danger * 3),

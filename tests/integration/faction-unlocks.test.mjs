@@ -164,8 +164,8 @@ test('Friendly adds one local patrol without changing public work and closes sta
         assert.equal(LOCATIONS[job.targetZone].systemId, LOCATIONS[port].systemId);
         assert.notEqual(job.targetZone, port);
         assert.equal(job.faction, faction);
-        assert.equal(job.reward + job.complication.bonus, warrantReward(port, job.targetZone, job.pilot.tier, job.hullId, 0, 0)
-            + job.plan.premium + (LOCATIONS[job.targetZone].security.danger >= .7 ? 60000 : LOCATIONS[job.targetZone].security.danger >= .45 ? 30000 : 8000));
+        assert.equal(job.reward + job.complication.bonus, warrantReward(port, job.warrantDestination, job.pilot.tier, job.hullId, 0, 0)
+            + job.plan.premium + (LOCATIONS[job.warrantDestination].security.danger >= .7 ? 60000 : LOCATIONS[job.warrantDestination].security.danger >= .45 ? 30000 : 8000));
         assert.deepEqual(save.world.offers[port].filter(m => !m.factionPatrol), before);
         save.player.reputation[faction] = 29;
         assert.equal(acceptMission(save, port, job.id).ok, false);

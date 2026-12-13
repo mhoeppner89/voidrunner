@@ -140,9 +140,9 @@ The board shows who flies ahead of the mark. On a staged tier III ace warrant, a
 
 Most marks hide in asteroid fields, rings, wrecks or other cover. For a lane warrant, fly between the two places in the briefing under hyperdrive. The drive cuts out near the raiders. Patrols sweep the same sites. Story missions, returning rivals and warrants you already accepted keep their original destinations.
 
-An active fight delays the first group. Tier I wingmen draw from the local mix of pirate pilots and hulls when the warrant is posted. Accepted jobs keep their pilots, ships and pay across reloads.
+The board sets the mark, escort, risk and pay from the original destination before picking a meeting place in that system. A dangerous hideout in Helios Verge still pays local rates. An active fight delays the first group. New ambushes and shakedowns wait while you approach the hideout or fight the warrant group. Accepted jobs keep their pilots, ships and pay across reloads.
 
-Each extra arrival adds 30 seconds to a timed warrant. For local tier II and III jobs the regional purse covers the whole group. On intersystem jobs, each added scout and each extra arrival earns 1,000 cr in tier I, 1,500 cr in tier II or 2,500 cr in tier III. Local tier I work keeps the same 1,000 cr rate. The posted wingman is part of the base fee. Gate guards count only toward extra arrivals.
+Each extra arrival adds 30 seconds to a timed warrant. Each added scout and each extra arrival increases guaranteed pay by 1,000 cr in tier I, 1,500 cr in tier II or 2,500 cr in tier III. The posted wingman is part of the base fee. Gate guards count only toward extra arrivals.
 
 Occasionally raiders attack a port outside Helios Verge. Two local fighters defend it. Help clear both groups for 5,000 cr and two points of standing, or dock and leave the defense to them.
 

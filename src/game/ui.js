@@ -4671,7 +4671,8 @@ export class GameUI {
         // Keep the issuer's assessment of the job itself, updating only
         // the route or target area's contribution since posting.
         let danger = Number(mission.danger) || 0;
-        if (mission.nest || mission.rival || mission.postedDanger != null) {
+        if (mission.plan) danger = [0, 1, 1.65, 2.5][warrantRisk(mission)];
+        else if (!mission.warrantDestination && (mission.nest || mission.rival || mission.postedDanger != null)) {
             const zone = LOCATIONS[mission.targetZone];
             const current = zone ? liveRegion(this.save.world, zone.systemId, zone.id).danger
                 : contractRegionDanger(mission.origin, mission.destination, this.save.world);
@@ -4679,7 +4680,6 @@ export class GameUI {
             else if (mission.rival) danger = current;
             else danger += (current - mission.postedDanger) * 1.6;
         }
-        if (mission.plan) danger = [0, 1, 1.65, 2.5][warrantRisk(mission)];
         if (danger >= 2.5)
             return { label: t('EXTREME'), tone: 'extreme' };
         if (danger >= 1.65)
@@ -4837,7 +4837,8 @@ export class GameUI {
             : '—';
         const look = this.missionLook(mission);
         const hops = Math.max(0, route.hops);
-        const zoneDanger = mission.kind === 'bounty' ? liveRegion(this.save.world, LOCATIONS[mission.targetZone]?.systemId, mission.targetZone).danger
+        const zoneDanger = mission.warrantDestination ? mission.postedDanger
+            : mission.kind === 'bounty' ? liveRegion(this.save.world, LOCATIONS[mission.targetZone]?.systemId, mission.targetZone).danger
             : ['delivery', 'transport', 'smuggle'].includes(mission.kind) ? contractRegionDanger(mission.origin, mission.destination, this.save.world) : undefined;
         return `<article class="mission-dossier sx-panel ${mission.kind} risk-${risk.tone}" style="--accent:${look.color}">
           <header class="mission-dossier-header"><div class="mission-dossier-title"><span class="mission-kind">${this.missionBadge(mission)} · ${risk.label}</span>${look.pips}<h3>${escapeHtml(missionTitle(mission))}</h3><p>${escapeHtml(t(mission.issuer ?? ''))}</p></div><div class="mission-reward"><span class="sx-label">${t('Reward')}</span><strong>${formatCredits(mission.reward)}</strong>${complication && !complicationLost ? `<small>+${formatCredits(complication.bonus)} ${t('bonus')}</small>` : ''}</div></header><div class="mission-dossier-scroll">

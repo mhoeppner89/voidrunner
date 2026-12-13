@@ -227,7 +227,7 @@ test('a quieter route lowers its premium while warrants still cover the retained
     assert.equal(ui.missionRisk(offer).tone, 'high');
     refreshMissionOffers(save, true);
     const mark = save.world.offers['claim-step'].find(m => m.kind === 'bounty' && LOCATIONS[m.targetZone].systemId === 'slatefall' && !m.nest);
-    const fee = warrantReward(mark.origin, mark.targetZone, mark.pilot.tier, mark.hullId, mark.escortCount, 0, save.world);
+    const fee = warrantReward(mark.origin, mark.warrantDestination, mark.pilot.tier, mark.hullId, mark.escortCount, 0, save.world);
     assert.equal(mark.reward, Math.round(.2 * fee) + mark.plan.premium);
     assert.equal(mark.reward + mark.complication.bonus, fee + 72000 + mark.plan.premium);
 });

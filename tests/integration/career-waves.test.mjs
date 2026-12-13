@@ -43,7 +43,7 @@ test('tier I and novice marks stay immediate, legacy jobs retain their terms', (
     assert.ok(marks.length > 10);
     for (const m of marks) {
         assert.equal(m.plan.groups.length, 1);
-        assert.equal(m.reward, warrantReward(m.origin,m.targetZone,m.pilot.tier,m.hullId,m.escortCount,2,save.world));
+        assert.equal(m.reward, warrantReward(m.origin,m.warrantDestination,m.pilot.tier,m.hullId,m.escortCount,2,save.world));
     }
     assert.equal(warrantPlan({...job, pilot:{tier:'novice'}}, 1, 3).groups.length, 1);
     const legacy = {...marks[0], status:'active'};
@@ -54,19 +54,23 @@ test('tier I and novice marks stay immediate, legacy jobs retain their terms', (
     assert.equal(restored.reward, legacy.reward);
 });
 
-test('local hideouts and lanes keep the regional purse, older jobs and long trips retain wave pay', () => {
+test('local hideouts and lanes pay the full premium and older offers retain their terms', () => {
     const local = {...job,kind:'bounty',origin:'claim-step',targetZone:'slatefall:slategate',hideout:true};
     const plan = warrantPlan(local,175,3);
-    assert.equal(plan.premium,0);
+    assert.equal(plan.premium,10000);
     assert.equal(plan.extension,60);
     assert.equal(warrantPlan({...local,origin:'helix'},175,3).premium,10000);
     const lane = {...job,kind:'bounty',origin:'towline-exchange',laneFrom:'towline-exchange',
         targetZone:'keelward--acheron-point'};
-    assert.equal(warrantPlan(lane,175,2).premium,0);
+    assert.equal(warrantPlan(lane,175,2).premium,4500);
     assert.equal(warrantPlan({...lane,origin:'helix'},175,2).premium,4500);
     const saved = {...local,plan:{...plan,version:2,premium:10000}};
     assert.ok(restoreWarrant(saved,175,0));
     assert.equal(saved.plan.premium,10000);
+    const previous = {...local,plan:{...plan,version:3,premium:0},reward:18240};
+    assert.ok(restoreWarrant(previous,175,0));
+    assert.equal(previous.plan.premium,0);
+    assert.equal(previous.reward,18240);
     assert.ok(restoreWarrant({...local,plan},175,0));
 });
 
@@ -108,6 +112,21 @@ function fight(tier = 2, patrol = true, grade = 'veteran', beforeArrival) {
     return s;
 }
 function step(s,time) { s.save.world.time += time; s.updateBountySpawns(); }
+test('a warrant scout answers fire without pursuing passing traffic away from its site', () => {
+    const s = fight();
+    const scout = s.ships.find(ship => ship.encounterId === s.waveOwner.id);
+    const trader = s.spawnShip('trader',[...scout.position]);
+    scout.targetId = trader.id;
+    s.resolveShipTarget(scout);
+    assert.equal(scout.targetId,'player');
+    trader.targetId = scout.id;
+    s.resolveShipTarget(scout);
+    assert.equal(scout.targetId,trader.id);
+    trader.position[0] += 5000;
+    s.resolveShipTarget(scout);
+    assert.equal(scout.targetId,'player');
+});
+
 test('a parked convoy leaves a clear warrant approach while a live attack blocks it', () => {
     for (const convoy of ['drover','caravan']) {
         const s = fight(1,false,'ace',s => {

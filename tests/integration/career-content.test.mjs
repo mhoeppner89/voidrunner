@@ -84,7 +84,7 @@ test('each bar recording leads to a persistent two-leg job, with retry and a sin
     }
 });
 
-test('field warrants keep the site premium, and wait for a visible entrance', () => {
+test('field warrants keep the destination terms and wait for a visible entrance', () => {
     for (const [origin, zone] of [['rook','shardbelt'], ['helix','mourning-line'], ['meridian-prime','foundry-lanes']]) {
         const s = session(), site = LOCATIONS[zone];
         s.arena = undefined;
@@ -95,7 +95,7 @@ test('field warrants keep the site premium, and wait for a visible entrance', ()
             mark = board.find(m => m.fieldEntrance && m.targetZone === zone);
         }
         assert.ok(mark, zone);
-        assert.equal(mark.reward, warrantReward(origin, zone, mark.pilot.tier, mark.hullId, mark.escortCount, 0));
+        assert.equal(mark.reward, warrantReward(origin, mark.warrantDestination, mark.pilot.tier, mark.hullId, mark.escortCount, 0));
         s.save.world.offers[origin] = [mark];
         assert.ok(acceptMission(s.save, origin, mark.id).ok);
         const eye = new Vector3(...site.position);
