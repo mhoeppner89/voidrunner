@@ -54,6 +54,22 @@ test('tier I and novice marks stay immediate, legacy jobs retain their terms', (
     assert.equal(restored.reward, legacy.reward);
 });
 
+test('local hideouts and lanes keep the regional purse, older jobs and long trips retain wave pay', () => {
+    const local = {...job,kind:'bounty',origin:'claim-step',targetZone:'slatefall:slategate',hideout:true};
+    const plan = warrantPlan(local,175,3);
+    assert.equal(plan.premium,0);
+    assert.equal(plan.extension,60);
+    assert.equal(warrantPlan({...local,origin:'helix'},175,3).premium,10000);
+    const lane = {...job,kind:'bounty',origin:'towline-exchange',laneFrom:'towline-exchange',
+        targetZone:'keelward--acheron-point'};
+    assert.equal(warrantPlan(lane,175,2).premium,0);
+    assert.equal(warrantPlan({...lane,origin:'helix'},175,2).premium,4500);
+    const saved = {...local,plan:{...plan,version:2,premium:10000}};
+    assert.ok(restoreWarrant(saved,175,0));
+    assert.equal(saved.plan.premium,10000);
+    assert.ok(restoreWarrant({...local,plan},175,0));
+});
+
 test('a saved version 1 ace keeps its original five ships and premium', () => {
     const saved = {...job,kind:'bounty',plan:{version:1,tier:3,groups:[[1,2],[3],[0,4]],
         slots:[

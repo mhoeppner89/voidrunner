@@ -138,17 +138,13 @@ The thirteen original ports received exterior refits. Their architecture reflect
 
 The board shows who flies ahead of the mark. On a staged tier III ace warrant, a novice arrives first, then a veteran. The mark arrives last with any posted wingman. Patrol aces arrive alone after the two scouts. A five-second warning points to each incoming group. Stop the mark to finish a bounty, or stop every raider to finish a patrol. Scouts carry no recoverable equipment.
 
-At a port, a passing convoy leaves the warrant open. An active fight delays the first group. Tier I wingmen draw from the local mix of pirate pilots and hulls when the warrant is posted. Accepted jobs keep their original pilots, ships and pay across reloads.
+Most marks hide in asteroid fields, rings, wrecks or other cover. For a lane warrant, fly between the two places in the briefing under hyperdrive. The drive cuts out near the raiders. Patrols sweep the same sites. Story missions, returning rivals and warrants you already accepted keep their original destinations.
 
-Each added scout and each extra arrival increases guaranteed pay by 1,000 cr in tier I, 1,500 cr in tier II or 2,500 cr in tier III. Each extra arrival also adds 30 seconds to a timed warrant. The posted wingman is already part of the base fee. Gate guards count only toward extra arrivals.
+An active fight delays the first group. Tier I wingmen draw from the local mix of pirate pilots and hulls when the warrant is posted. Accepted jobs keep their pilots, ships and pay across reloads.
 
-| Example | Added scouts | Extra arrivals | Premium | Guaranteed pay before → after |
-| --- | ---: | ---: | ---: | ---: |
-| Tier II veteran patrol | 2 | 1 | 4,500 cr | 43,813 → 48,313 cr |
-| Tier III ace bounty | 2 | 2 | 10,000 cr | 18,240 → 28,240 cr |
-| Tier III gate band with four guards | 0 | 2 | 5,000 cr | 78,000 → 83,000 cr |
+Each extra arrival adds 30 seconds to a timed warrant. For local tier II and III jobs the regional purse covers the whole group. On intersystem jobs, each added scout and each extra arrival earns 1,000 cr in tier I, 1,500 cr in tier II or 2,500 cr in tier III. Local tier I work keeps the same 1,000 cr rate. The posted wingman is part of the base fee. Gate guards count only toward extra arrivals.
 
-With the optional intercept bonus intact, the ace example pays 115,600 cr in total, up from 105,600 cr.
+Occasionally raiders attack a port outside Helios Verge. Two local fighters defend it. Help clear both groups for 5,000 cr and two points of standing, or dock and leave the defense to them.
 
 ## Run locally
 

@@ -1,5 +1,6 @@
 // Slot zero is always the posted pilot. Other slots are numbered in arrival
 // order so gate bands share the frontier's existing defeat mask.
+import {LOCATIONS} from './data.js';
 import {seededRandom} from './random.js';
 import {rollPilot, TEMPERAMENTS} from './pilots.js';
 import {careerCombatHull, careerPilotTier, postedRegion} from './careerDanger.js';
@@ -16,7 +17,7 @@ const bounty = [
 ];
 
 export function warrantPlan(job, seed, tier) {
-    return buildPlan(job, seed, tier, 2);
+    return buildPlan(job, seed, tier, 3);
 }
 
 // Keep old accepted jobs and partially flown groups on their posted terms.
@@ -64,7 +65,11 @@ function buildPlan(job, seed, tier, version) {
     }
     const extra = groups.length - 1;
     const rates = version === 1 ? [0,1000,2500,5000] : [0,1000,1500,2500];
-    const premium = rates[tier] * (extra + slots.filter(slot => slot.scout).length);
+    // Local hunters can take more jobs per circuit now. Keep the extra
+    // fee on intersystem trips, gate bands and previously posted terms.
+    const local = version >= 3 && tier > 1 && !nest && (job.hideout || job.laneFrom)
+        && LOCATIONS[job.origin]?.systemId === LOCATIONS[job.targetZone]?.systemId;
+    const premium = local ? 0 : rates[tier] * (extra + slots.filter(slot => slot.scout).length);
     return Object.freeze({version, tier, slots:Object.freeze(slots), groups:Object.freeze(groups.map(Object.freeze)),
         companions:slots.length - 1, premium, extension:nest ? 0 : 30 * extra});
 }
@@ -95,12 +100,12 @@ function validSurvivor(ship, slot) {
 export function restoreWarrant(job, seed, now) {
     if (!job.plan) return !job.battle;
     const {tier, version} = job.plan;
-    if (![1,2].includes(version) || ![1,2,3].includes(tier) || typeof job.id !== 'string'
+    if (![1,2,3].includes(version) || ![1,2,3].includes(tier) || typeof job.id !== 'string'
         || !['bounty','nest'].includes(job.kind) || !Object.hasOwn(TEMPERAMENTS, job.pilot?.temperament)
         || !['scrapper','demon','lancer'].includes(job.hullId)
         || !['novice','veteran','ace'].includes(job.pilot?.tier)
         || !Number.isInteger(job.escortCount) || job.escortCount < 0 || job.escortCount > (job.nest || job.kind === 'nest' ? 5 : 1)) return false;
-    if (version === 2 && tier === 1 && job.escortCount && !job.nest && job.kind !== 'nest'
+    if (version >= 2 && tier === 1 && job.escortCount && !job.nest && job.kind !== 'nest'
         && (!Number.isFinite(job.postedDanger) || !postedRegion(job.postedDanger))) return false;
     const plan = buildPlan(job, seed, tier, version);
     if (JSON.stringify(plan.groups) !== JSON.stringify(job.plan.groups) ||
