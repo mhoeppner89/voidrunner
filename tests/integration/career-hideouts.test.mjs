@@ -233,3 +233,16 @@ test('the Breakers Arc drop clears Rivet Yard, and Slatefall lanes avoid Gable',
     p.rotation=new Quaternion().setFromUnitVectors(new Vector3(0,0,-1),direction).toArray();
     assert.equal(s.hyperdriveBlockReason(),null);
 });
+
+test('a return from open space recovers a missed port approach at cruise speed', () => {
+    const s=career(), p=s.save.player;
+    visit(s,'rivet-yard',26000);
+    p.navTargetId='rivet-yard';
+    p.rotation=new Quaternion().setFromAxisAngle(new Vector3(0,1,0),Math.PI/2).toArray();
+    s.autopilot=true;
+    s.hyperdriveFx='active';
+    for (let i=0;i<120 && s.autopilot;i++) s.updateSimulation(1/60,{});
+    assert.ok(!s.autopilot);
+    assert.ok(new Vector3(...p.position).distanceTo(new Vector3(...LOCATIONS['rivet-yard'].position))
+        < hyperdriveArrivalRadius(LOCATIONS['rivet-yard'])+20);
+});

@@ -4604,7 +4604,11 @@ export class GameSession extends FieldCollision {
         right.normalize();
         const up = this.tmpF.crossVectors(right, desired).normalize();
         this.tmpQ2.setFromRotationMatrix(this.tmpM4.makeBasis(right, up, this.tmpG.copy(desired).negate()));
-        if(nav.kind==='waypoint'&&this.hyperdriveFx==='active')orientation.copy(this.tmpQ2);
+        // At cruise speed a widening miss can turn into an endless orbit.
+        // Reacquire the approach line before it leaves the forward cone.
+        if (this.hyperdriveFx === 'active' && (nav.kind === 'waypoint'
+            || this.tmpH.copy(FORWARD).applyQuaternion(orientation).dot(desired) < .98))
+            orientation.copy(this.tmpQ2);
         else orientation.slerp(this.tmpQ2, 1 - Math.exp(-1.15 * dt));
         angularVelocity.multiplyScalar(Math.exp(-4.8 * dt));
     }
