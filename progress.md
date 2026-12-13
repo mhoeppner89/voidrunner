@@ -2735,3 +2735,26 @@ The matched panel and frame data are in the ignored output/waves-results.md. All
 Tier II and III multi-group medians were 19.4 and 22.9 seconds. Solo tier III ace tows were 22 of 364. Hunter income was 41.3% and 42.9% above baseline in II and III. New local tier II and III jobs now pay no additional wave premium. Existing jobs, travel terms and gate bands keep their rates. Subtracting the measured premiums still projects 31.9% and 30.8% excess income at fixed outcomes. The full balance panel was not repeated. A separate post-adjustment Nacre–Shepherd run had 22 ring jobs, 21.1 seconds median combat and two tows.
 
 Final npm test passed 2,310 of 2,310. Voice extraction retained 4,347 bilingual speaker lines.
+
+## 2026-12-13 — Matched hideout and port warrants
+
+A procedural warrant takes its pilot, hull, escort roll, risk and financial terms from the destination chosen by the board. A separate draw moves the meeting into cover or onto a lane. The original five fields still govern the extra board slot. Across 8,760 ordinary warrants and faction patrols, the pilot, hull, escort count, danger and pre-premium terms matched 5dd4d1de. The new census found 5,959 hideouts and 3,053 lanes. The approach reserves the encounter even while waiting for terrain. A scout can answer a nearby attack without chasing a trader out of the battle.
+
+Both builds used the first local procedural warrant or faction patrol, flew to its site and returned to the departure port. The 138 matched careers ran sequentially, with seeds 4242–4261 for solo hunters and 4242–4244 for each hired configuration. The full tables and phone traces are under ignored output/, with the report in output/waves-results.md. All 1,250 tuned warrant legs stayed below a minute of waiting. The longest wait was 22.2 s. The eight legs without a sighting ended in a tow.
+
+| Tier | Hires | Net cr/min, baseline → tuned | Change | Net cr/paid, baseline → tuned | Paid warrants |
+| --- | --- | --- | --- | --- | --- |
+| I | 0 | 6,347 → 7,112 | +12.1% | 16,050 → 15,724 | 363 → 412 |
+| II | 0 | 16,499 → 17,990 | +9.0% | 49,905 → 52,396 | 301 → 312 |
+| II | 1 | 14,983 → 15,634 | +4.3% | 44,476 → 46,375 | 46 → 46 |
+| III | 0 | 36,054 → 42,174 | +17.0% | 101,681 → 105,875 | 323 → 364 |
+| III | 1 | 34,471 → 41,564 | +20.6% | 98,355 → 101,203 | 48 → 56 |
+| III | 2 | 32,799 → 36,230 | +10.5% | 87,749 → 91,330 | 51 → 54 |
+
+With the full approved premiums, tier II and III solo income was 13.6% and 24.0% above baseline. New local tier II and III hideout and lane jobs now guarantee 500 cr per scout and per extra arrival. Other rates and accepted contracts keep their terms. The 40 affected solo careers were flown again. Tier III remains above the 10% target. Its 760 cr/min in guaranteed additions accounts for only part of the 6,120 cr/min difference. The pilot completed 41 more warrants. No underlying fee, intercept bonus or loot rate was cut.
+
+Tier I tows on accepted legs rose from 13/382 to 26/418, up 2.82 percentage points. For legs with a sighting the increase was 1.98 points. Escorted ace Morrigans accounted for 5/22 and 7/20 respectively. All-leg tier I tows fell from 49/527 to 26/698, including 36 baseline repositioning losses on seed 4246. Solo tier III ace tows fell from 15/281 to 10/314.
+
+The Mourning Line comparison used the same entry with and without two arriving pilots. Cold SwiftShader runs stalled for over a second even in the empty field. The pilots' hulls were already resident. WebGL linked programs for streaming wrecks. Preparing the booked hulls, cuts and scenery ahead of entry removed all observed post-entry links. Warm worst frames without and with the group were 1,817 / 1,817 ms on the emulated Pixel and 717 / 333 ms on the emulated iPhone. The remaining Pixel first draw is still slow. Physical handset performance remains unverified.
+
+Final npm test passed all 2,314 tests with no skips.
