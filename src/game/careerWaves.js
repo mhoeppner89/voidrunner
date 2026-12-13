@@ -279,7 +279,7 @@ export function tickBattle(s) {
         if (ship.encounterId === job.id) {
             count++;
             if (ship.targetId === 'player' && distanceSq(ship.position,player.position) < 2000**2) pursuer = true;
-        } else if (ship.hostile && distanceSq(ship.position,player.position) < 8000**2) foreign = true;
+        } else if (s.blocksWarrant(ship)) foreign = true;
     }
     if (!pursuer && distanceSq(player.position,b.origin) > 3000**2) {
         b.outsideAt ??= now;

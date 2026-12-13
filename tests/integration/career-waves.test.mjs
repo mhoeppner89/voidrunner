@@ -1,11 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {warrantPlan, warrantRisk} from '../../src/game/warrantPlan.js';
-import {generateMissionOffers, warrantReward} from '../../src/game/missions.js';
+import {restoreWarrant, warrantPlan, warrantRisk} from '../../src/game/warrantPlan.js';
+import {generateMissionOffers, missionBriefing, warrantReward} from '../../src/game/missions.js';
 import {createNewSave, hydrateSave} from '../../src/game/save.js';
 
 import {session} from '../helpers/session.mjs';
-import {LOCATIONS} from '../../src/game/data.js';
+import {LOCATIONS, spawnClearance} from '../../src/game/data.js';
+import {careerPilotTier, careerCombatHull, careerRegion} from '../../src/game/careerDanger.js';
+import {getLanguage, setLanguage} from '../../src/game/i18n.js';
+import {pirateKilled} from '../../src/game/frontier.js';
+import {seededRandom} from '../../src/game/random.js';
+import {rollPilot} from '../../src/game/pilots.js';
 import {checkpointBattle, suspendBattle} from '../../src/game/careerWaves.js';
 
 
@@ -13,16 +18,20 @@ const job = {id:'test', pilot:{tier:'ace', temperament:'steady'}, hullId:'lancer
 test('extra pilots and arrivals increase guaranteed pay once and extend only timed jobs', () => {
     const patrol = warrantPlan({...job, pilot:{tier:'veteran'}, escortCount:0, factionPatrol:true}, 1, 2);
     assert.deepEqual(patrol.groups, [[1,2],[0]]);
-    assert.equal(43813 + patrol.premium, 51313);
+    assert.equal(43813 + patrol.premium, 48313);
     assert.equal(patrol.extension, 30);
     const plan = warrantPlan(job, 1, 3);
-    assert.deepEqual(plan.groups, [[1,2],[3],[0,4]]);
+    assert.deepEqual(plan.groups, [[1],[2],[0,3]]);
+    assert.deepEqual(plan.slots.map(slot => slot.grade), ['ace','novice','veteran','veteran']);
+    const acePatrol = warrantPlan({...job, escortCount:0, factionPatrol:true}, 1, 3);
+    assert.deepEqual(acePatrol.groups, [[1],[2],[0]]);
+    assert.equal(acePatrol.premium, 10000);
     assert.equal(warrantRisk({...job, plan}), 3);
     assert.equal(plan.extension, 60);
-    assert.equal(18240 + plan.premium, 43240);
-    assert.equal(105600 + plan.premium, 130600);
+    assert.equal(18240 + plan.premium, 28240);
+    assert.equal(105600 + plan.premium, 115600);
     const nest = warrantPlan({...job, nest:true, escortCount:4}, 1, 3);
-    assert.equal(78000 + nest.premium, 88000);
+    assert.equal(78000 + nest.premium, 83000);
     assert.equal(nest.extension, 0);
 });
 
@@ -45,6 +54,20 @@ test('tier I and novice marks stay immediate, legacy jobs retain their terms', (
     assert.equal(restored.reward, legacy.reward);
 });
 
+test('a saved version 1 ace keeps its original five ships and premium', () => {
+    const saved = {...job,kind:'bounty',plan:{version:1,tier:3,groups:[[1,2],[3],[0,4]],
+        slots:[
+            ['lancer','ace','steady',false], ['scrapper','novice','aggressive',true],
+            ['scrapper','veteran','flamboyant',true], ['demon','veteran','timid',true],
+            ['scrapper','veteran','flamboyant',false],
+        ].map(([hullId,grade,temperament,scout],i) =>
+            ({hullId,grade,temperament,fitSeed:'175:formation:test:'+i,scout}))}};
+    assert.ok(restoreWarrant(saved,175,0));
+    assert.equal(saved.plan.version,1);
+    assert.equal(saved.plan.premium,25000);
+    assert.deepEqual(saved.plan.groups,[[1,2],[3],[0,4]]);
+});
+
 function flight(save) {
     const s = session();
     s.arena = null;
@@ -55,19 +78,67 @@ function flight(save) {
     if (save) s.save = hydrateSave(JSON.parse(JSON.stringify(save)));
     return s;
 }
-function fight(tier = 2, patrol = true, grade = 'veteran') {
+function fight(tier = 2, patrol = true, grade = 'veteran', beforeArrival) {
     const s = flight();
     const m = {...job,kind:'bounty',status:'active',factionPatrol:patrol,escortCount:patrol ? 0 : 1,
         pilot:{tier:grade,temperament:'steady'}, hullId:'scrapper',guild:'bounty',guildRep:12,faction:'concord',
-        origin:'helix',targetZone:'rook',targetName:'Red One',deadline:500,deposit:0,reward:15000};
+        origin:'helix',targetZone:'rook',postedDanger:.05,targetName:'Red One',deadline:500,deposit:0,reward:15000};
     m.plan = warrantPlan(m,s.save.world.seed,tier);
     s.save.activeMissions.push(m);
     s.save.player.position = [...LOCATIONS.rook.position];
     s.save.player.position[2] += LOCATIONS.rook.dockRadius + 150;
+    beforeArrival?.(s);
     s.updateBountySpawns();
     return s;
 }
 function step(s,time) { s.save.world.time += time; s.updateBountySpawns(); }
+test('a parked convoy leaves a clear warrant approach while a live attack blocks it', () => {
+    for (const convoy of ['drover','caravan']) {
+        const s = fight(1,false,'ace',s => {
+            const [x,y,z] = s.save.player.position;
+            s.spawnShip('trader',[x+843,y,z],undefined,undefined,undefined,{convoy});
+            s.spawnShip('pirate',[x+700,y,z]);
+        });
+        assert.ok(!s.waveOwner);
+        assert.equal(s.careerFrigateEncounterOpen(),false);
+        const pirate = s.ships.at(-1);
+        pirate.position[0] += 3000;
+        pirate.targetId = 'player';
+        pirate.playerAwareness = 1;
+        step(s,1);
+        assert.ok(!s.waveOwner);
+        pirate.targetId = undefined;
+        for (let i=0; i<20 && !s.waveOwner; i++) step(s,.5);
+        assert.equal(s.waveOwner?.battle.index,1);
+        const group = s.ships.filter(h => h.encounterId === job.id);
+        assert.equal(group.length,2);
+        for (const ship of group) {
+            const radius = Math.hypot(...ship.position.map((v,i) => v-LOCATIONS.rook.position[i]));
+            assert.ok(radius >= spawnClearance(LOCATIONS.rook));
+        }
+    }
+});
+
+test('tier I escorts roll the posted regional pilot and hull once, independent of later danger', () => {
+    const region = careerRegion('helios-verge','vesper');
+    const seen = new Set();
+    for (let seed=0; seed<200; seed++) {
+        const escort = warrantPlan({...job,postedDanger:region.danger},seed,1).slots[1];
+        const rng = seededRandom(escort.fitSeed + ':pilot');
+        const pilot = rollPilot(rng,0,'pirates',{tier:careerPilotTier(region,rng)});
+        assert.equal(escort.grade,pilot.tier);
+        assert.equal(escort.temperament,pilot.temperament);
+        assert.equal(escort.hullId,careerCombatHull('pirates','escort',region,rng));
+        seen.add(escort.grade);
+        seen.add(escort.hullId);
+    }
+    assert.deepEqual(seen,new Set(['novice','veteran','ace','scrapper','demon']));
+    const s = fight(1,false);
+    pirateKilled(s.save,'ace');
+    const r = flight(s.save);
+    assert.deepEqual(r.save.activeMissions[0].plan,s.waveOwner.plan);
+});
+
 test('a patrol holds for ten seconds with a survivor, then gives five seconds of warning and needs every ship', () => {
     const s = fight();
     assert.equal(s.ships.length,2);
@@ -144,13 +215,20 @@ test('withdrawal freezes the surviving roster and reissues the full warning on r
 
 test('the mark arrives last, the three-fighter cap wins over the timer, and a late crew shot ends the job', () => {
     const s = fight(3,false,'ace');
+    const lang = getLanguage();
+    try {
+        setLanguage('en');
+        assert.match(missionBriefing(s.waveOwner),/A second scout follows/);
+        setLanguage('de');
+        assert.match(missionBriefing(s.waveOwner),/Ein zweiter Späher folgt/);
+    } finally { setLanguage(lang); }
+    assert.equal(s.ships.length,1);
+    step(s,10); step(s,5);
+    assert.equal(s.ships.length,2);
     assert.ok(s.ships.every(h => h.scout && !h.missionId));
-    step(s,30); step(s,5);
-    assert.equal(s.ships.length,3);
     step(s,40);
     assert.ok(!s.waveOwner.battle.warning);
     s.destroyShip(s.ships[0],'player');
-    s.destroyShip(s.ships[1],'player');
     assert.equal(Object.keys(s.save.world.combatWrecks ?? {}).length,0);
     step(s,0); step(s,5);
     const mark = s.ships.find(h => h.missionId);

@@ -2,28 +2,43 @@
 // order so gate bands share the frontier's existing defeat mask.
 import {seededRandom} from './random.js';
 import {rollPilot, TEMPERAMENTS} from './pilots.js';
+import {careerCombatHull, careerPilotTier, postedRegion} from './careerDanger.js';
 
 const patrol = [
     {novice: [], veteran: ['N'], ace: ['V']},
     {novice: ['N'], veteran: ['NN'], ace: ['NV']},
-    {novice: ['V'], veteran: ['NV'], ace: ['NV','R']},
+    {novice: ['V'], veteran: ['NV'], ace: ['N','V']},
 ];
 const bounty = [
     {novice: [], veteran: [], ace: []},
     {novice: [], veteran: ['N'], ace: ['NN']},
-    {novice: [], veteran: ['NV'], ace: ['NV','R']},
+    {novice: [], veteran: ['NV'], ace: ['N','V']},
 ];
 
 export function warrantPlan(job, seed, tier) {
+    return buildPlan(job, seed, tier, 2);
+}
+
+// Keep old accepted jobs and partially flown groups on their posted terms.
+function buildPlan(job, seed, tier, version) {
     const key = seed + ':formation:' + job.id;
     const nest = job.nest || job.kind === 'nest';
     const slots = [], groups = [];
     function add(code, scout = false) {
         const index = slots.length, fitSeed = key + ':' + index;
-        const hullId = index ? code === 'R' ? 'demon' : 'scrapper' : job.hullId;
-        const {tier: grade, temperament} = index
-            ? rollPilot(seededRandom(fitSeed + ':pilot'), 0, 'pirates', {tier:code === 'N' ? 'novice' : 'veteran'})
-            : job.pilot;
+        let hullId = job.hullId, pilot = job.pilot;
+        if (code === 'E') {
+            // Use the ordinary escort distribution at posting, independent of
+            // later frontier shifts, arrival time and other traffic spawns.
+            const region = postedRegion(job.postedDanger);
+            const rng = seededRandom(fitSeed + ':pilot');
+            pilot = rollPilot(rng, 0, 'pirates', {tier:careerPilotTier(region,rng)});
+            hullId = careerCombatHull('pirates','escort',region,rng);
+        } else if (index) {
+            hullId = code === 'R' ? 'demon' : 'scrapper';
+            pilot = rollPilot(seededRandom(fitSeed + ':pilot'), 0, 'pirates', {tier:code === 'N' ? 'novice' : 'veteran'});
+        }
+        const {tier: grade, temperament} = pilot;
         slots.push(Object.freeze({hullId, grade, temperament, fitSeed, scout}));
         return index;
     }
@@ -41,12 +56,16 @@ export function warrantPlan(job, seed, tier) {
     } else {
         const quick = !job.membersOnly && !job.fieldEntrance && seededRandom(key + ':quick')() < .25;
         const scouts = job.factionPatrol ? patrol[tier-1] : quick ? bounty[0] : bounty[tier-1];
-        for (const ranks of scouts[job.pilot.tier]) groups.push(Array.from(ranks, rank => add(rank, true)));
-        groups.push(job.escortCount ? [0, add(tier === 1 ? 'N' : 'V')] : [0]);
+        const arrivals = version === 1 && tier === 3 && job.pilot.tier === 'ace' && scouts !== bounty[0]
+            ? ['NV','R'] : scouts[job.pilot.tier];
+        for (const ranks of arrivals) groups.push(Array.from(ranks, rank => add(rank, true)));
+        const escort = tier > 1 ? 'V' : version === 1 ? 'N' : 'E';
+        groups.push(job.escortCount ? [0, add(escort)] : [0]);
     }
     const extra = groups.length - 1;
-    const premium = [0,1000,2500,5000][tier] * (extra + slots.filter(slot => slot.scout).length);
-    return Object.freeze({version:1, tier, slots:Object.freeze(slots), groups:Object.freeze(groups.map(Object.freeze)),
+    const rates = version === 1 ? [0,1000,2500,5000] : [0,1000,1500,2500];
+    const premium = rates[tier] * (extra + slots.filter(slot => slot.scout).length);
+    return Object.freeze({version, tier, slots:Object.freeze(slots), groups:Object.freeze(groups.map(Object.freeze)),
         companions:slots.length - 1, premium, extension:nest ? 0 : 30 * extra});
 }
 
@@ -76,12 +95,14 @@ function validSurvivor(ship, slot) {
 export function restoreWarrant(job, seed, now) {
     if (!job.plan) return !job.battle;
     const {tier, version} = job.plan;
-    if (version !== 1 || ![1,2,3].includes(tier) || typeof job.id !== 'string'
+    if (![1,2].includes(version) || ![1,2,3].includes(tier) || typeof job.id !== 'string'
         || !['bounty','nest'].includes(job.kind) || !Object.hasOwn(TEMPERAMENTS, job.pilot?.temperament)
         || !['scrapper','demon','lancer'].includes(job.hullId)
         || !['novice','veteran','ace'].includes(job.pilot?.tier)
         || !Number.isInteger(job.escortCount) || job.escortCount < 0 || job.escortCount > (job.nest || job.kind === 'nest' ? 5 : 1)) return false;
-    const plan = warrantPlan(job, seed, tier);
+    if (version === 2 && tier === 1 && job.escortCount && !job.nest && job.kind !== 'nest'
+        && (!Number.isFinite(job.postedDanger) || !postedRegion(job.postedDanger))) return false;
+    const plan = buildPlan(job, seed, tier, version);
     if (JSON.stringify(plan.groups) !== JSON.stringify(job.plan.groups) ||
         JSON.stringify(plan.slots) !== JSON.stringify(job.plan.slots)) return false;
     job.plan = plan;

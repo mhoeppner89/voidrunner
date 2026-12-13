@@ -12781,6 +12781,15 @@ export class GameSession extends FieldCollision {
         this.threatAcquireTarget();
         this.audio.play('threat');
     }
+    // A quiet convoy can share a port approach. Reserve the encounter for
+    // nearby threats and for enemies already engaged outside radar range.
+    blocksWarrant(ship) {
+        if (!ship.hostile || ship.hull <= 0 || ship.captured || ship.surrendered || ship.poweredDown || ship.breakOffAt) return false;
+        const rangeSq = tupleDistanceSq(ship.position,this.save.player.position);
+        if (rangeSq >= ENCOUNTER_LOCK_RADIUS ** 2) return false;
+        return rangeSq < PLAYER_RADAR_RANGE ** 2 || Boolean(ship.capitalClass || ship.frigateEncounterId
+            || ship.missionId || ship.targetId?.startsWith('hire-') || ship.targetId === 'player' && this.shipTracksPlayer(ship));
+    }
     updateBountySpawns() {
         if (this.waveOwner) return tickBattle(this);
         if (this.save.player.dockedAt || this.playerDocking || this.activeRace || this.galaxyJump) return;
@@ -12790,7 +12799,7 @@ export class GameSession extends FieldCollision {
             startBattle(this,saved);
             return;
         }
-        if (isTutorialGuided(this.save) || this.save.world.distress?.active || this.activeFrigateEncounterNearby()) return;
+        if (isTutorialGuided(this.save) || this.save.world.distress?.active) return;
         const player = vec(this.save.player.position);
         // Returning pilots have first claim at a shared site. The active list
         // is already in acceptance order. Avoid sorting it on each flight tick.
@@ -12808,6 +12817,7 @@ export class GameSession extends FieldCollision {
             const zone = LOCATIONS[mission.targetZone];
             if (!zone || zone.systemId !== this.save.player.systemId)
                 continue;
+            if (!mission.plan && this.activeFrigateEncounterNearby()) continue;
             // Trigger on the dock approach, not the body radius: for planets the
             // radius ring sits INSIDE the auto-dock zone, so a pilot flying in to
             // dock never crossed it and the warrant target never spawned.
@@ -12836,7 +12846,11 @@ export class GameSession extends FieldCollision {
             if (!mission.authored && mission.hullId === 'lancer' && this.ships.some(ship =>
                 ship.faction === 'pirates' && ship.hullId === 'lancer' && ship.hostile && ship.hull > 0
                 && tupleDistanceSq(ship.position,this.save.player.position) < ENCOUNTER_LOCK_RADIUS ** 2)) continue;
-            if (mission.plan && !this.arena && !this.careerFrigateEncounterOpen()) return;
+            if (mission.plan && !this.arena) {
+                if (zone.dockRadius) {
+                    if (this.activeMug() || this.ships.some(ship => this.blocksWarrant(ship))) return;
+                } else if (!this.careerFrigateEncounterOpen()) return;
+            }
             let spawnPosition;
             if (mission.fieldEntrance) {
                 if (this.activeInstanceId !== zone.id || this.activeRace || this.activeMug?.()

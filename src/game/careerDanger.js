@@ -38,6 +38,7 @@ export const careerRegion = (systemId, locationId) => LOCATION_SECURITY[location
 // All authored dangers and shifts are exact hundredths. Intern immutable
 // profiles by their resulting value, shared safely across regions and saves.
 const profiles = Array.from({length: 99}, (_, i) => profile(i / 100));
+export const postedRegion = danger => profiles[Math.round(danger * 100)];
 const shiftedProfiles = new Map();
 export const careerLootTier = region => region.lootTier ?? careerEquipmentTier(region);
 export function dangerPoints(systemId, authored, shift) {

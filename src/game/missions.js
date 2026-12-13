@@ -341,7 +341,8 @@ function formationBrief(job) {
     if (groups.length === 1) lines.push(job.escortCount ? t('Flies with one wingman.') : t('Flies solo.'));
     else {
         lines.push(groups[0].length === 1 ? t('One scout flies ahead.') : t('Two scouts fly ahead.'));
-        if (groups.length === 3) lines.push(groups[1].length === 1 ? t('A third ship follows them.') : t('A second pair follows them.'));
+        if (groups.length === 3) lines.push(groups[0].length === 1 ? t('A second scout follows.')
+            : groups[1].length === 1 ? t('A third ship follows them.') : t('A second pair follows them.'));
         lines.push(job.escortCount ? t('{name} follows with a wingman.', params) : t('{name} brings up the rear.', params));
     }
     return lines.join(' ');

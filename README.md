@@ -134,6 +134,22 @@ Each of the twelve generic station types appears at three Career ports with dist
 
 The thirteen original ports received exterior refits. Their architecture reflects how each station operates, from the enclosed city decks on Helix to the cliffside settlement at Blackglass and the open service yards at Argent and Unity Shipworks.
 
+## Career warrants
+
+The board shows who flies ahead of the mark. On a staged tier III ace warrant, a novice arrives first, then a veteran. The mark arrives last with any posted wingman. Patrol aces arrive alone after the two scouts. A five-second warning points to each incoming group. Stop the mark to finish a bounty, or stop every raider to finish a patrol. Scouts carry no recoverable equipment.
+
+At a port, a passing convoy leaves the warrant open. An active fight delays the first group. Tier I wingmen draw from the local mix of pirate pilots and hulls when the warrant is posted. Accepted jobs keep their original pilots, ships and pay across reloads.
+
+Each added scout and each extra arrival increases guaranteed pay by 1,000 cr in tier I, 1,500 cr in tier II or 2,500 cr in tier III. Each extra arrival also adds 30 seconds to a timed warrant. The posted wingman is already part of the base fee. Gate guards count only toward extra arrivals.
+
+| Example | Added scouts | Extra arrivals | Premium | Guaranteed pay before → after |
+| --- | ---: | ---: | ---: | ---: |
+| Tier II veteran patrol | 2 | 1 | 4,500 cr | 43,813 → 48,313 cr |
+| Tier III ace bounty | 2 | 2 | 10,000 cr | 18,240 → 28,240 cr |
+| Tier III gate band with four guards | 0 | 2 | 5,000 cr | 78,000 → 83,000 cr |
+
+With the optional intercept bonus intact, the ace example pays 115,600 cr in total, up from 105,600 cr.
+
 ## Run locally
 
 Use Node.js 22.15 or newer and Python 3. Serve the project from its root:

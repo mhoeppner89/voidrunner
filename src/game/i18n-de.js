@@ -1730,6 +1730,7 @@ export const DE_CATALOG = {
     '{name} was last seen near {site}.': '{name} wurde zuletzt bei {site} gesehen.',
     'One scout flies ahead.': 'Ein Späher fliegt voraus.',
     'Two scouts fly ahead.': 'Zwei Späher fliegen voraus.',
+    'A second scout follows.': 'Ein zweiter Späher folgt.',
     'A third ship follows them.': 'Ein drittes Schiff folgt ihnen.',
     'A second pair follows them.': 'Zwei weitere Schiffe folgen ihnen.',
     '{name} follows with a wingman.': '{name} folgt mit einem Flügelmann.',
