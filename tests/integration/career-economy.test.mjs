@@ -164,7 +164,7 @@ test('the route sets sealed freight rates and only an empty departure earns the 
         const mark = board.find(m => m.kind === 'bounty' && m.targetZone === to);
         const purse = warrantReward(from, to, mark.pilot.tier, mark.hullId, mark.escortCount, 0);
         const dedicated = extra ? Math.round(purse * .6) : 0;
-        assert.equal(mark.reward, purse - dedicated);
+        assert.equal(mark.reward, purse - dedicated + (mark.plan?.premium ?? 0));
         assert.equal(mark.complication.bonus, bonus + dedicated);
         assert.equal(mark.deposit, Math.round(mark.reward * .05));
         save.activeMissions = [mark];

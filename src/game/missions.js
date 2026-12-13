@@ -1,3 +1,4 @@
+import {warrantPlan} from './warrantPlan.js';
 import {shareAward} from './careerCrew.js';
 import { passages, passageOpen, sitesByRoute } from './passageDiscovery.js';
 import {planRoute,systemHops,SYSTEMS} from './galaxy.js';
@@ -321,8 +322,30 @@ export function missionTargetId(save, mission) {
     return mission.destination;
 }
 
-export const warrantFormation = mission => mission.nest ? t('{count} raiders and a leader.', {count: mission.escortCount})
+export function warrantFormation(mission) {
+    if (mission.plan) {
+        const count = mission.plan.companions;
+        const wing = !count ? t('Solo') : count === 1 ? t('One escort') : t('{count} escorts', {count});
+        return [t(TIER_LABELS[mission.pilot.tier]), SHIPS[mission.hullId].name, wing].join(' · ');
+    }
+    return mission.nest ? t('{count} raiders and a leader.', {count: mission.escortCount})
     : mission.escortCount ? t('Flies with one wingman.') : t('Flies solo.');
+}
+
+function formationBrief(job) {
+    const {groups, slots} = job.plan;
+    const params = {name:job.targetName, site:LOCATIONS[job.targetZone].name, count:slots.length};
+    const lines = [job.nest ? t('Drive off all {count} raiders at {site}, including their leader, {name}.', params)
+        : job.factionPatrol ? t('Patrol the lane to {site}. Stop {name} and any other raiders.', params)
+        : t('Destroy or capture {name} near {site}.', params)];
+    if (groups.length === 1) lines.push(job.escortCount ? t('Flies with one wingman.') : t('Flies solo.'));
+    else {
+        lines.push(groups[0].length === 1 ? t('One scout flies ahead.') : t('Two scouts fly ahead.'));
+        if (groups.length === 3) lines.push(groups[1].length === 1 ? t('A third ship follows them.') : t('A second pair follows them.'));
+        lines.push(job.escortCount ? t('{name} follows with a wingman.', params) : t('{name} brings up the rear.', params));
+    }
+    return lines.join(' ');
+}
 
 export function guildWork(guild) {
     switch (guild) {
@@ -372,6 +395,7 @@ export const missionTitle = (mission) => {
 export const missionBriefing = (mission) => {
     if (!mission)
         return '';
+    if (mission.plan) return formationBrief(mission);
     if (mission.nest) return t('The Red Talons are staging raids near {gate}. Drive off the whole band, including their leader, {name}.',
         {gate: LOCATIONS[mission.targetZone].name, name: mission.targetName});
     if (mission.briefingKey)
@@ -479,8 +503,13 @@ function finishWarrant(posted, save) {
         posted.complication.bonus += Math.round(posted.complication.bonus * relief);
         posted.reward -= reservedFee;
         posted.complication.bonus += reservedFee;
-        posted.deposit = Math.round(posted.reward * .05);
     }
+    if (tutorialGateOpen(save)) {
+        posted.plan = warrantPlan(posted, save.world.seed, tier);
+        posted.reward += posted.plan.premium;
+        posted.deadline += posted.plan.extension;
+    }
+    posted.deposit = Math.round(posted.reward * .05);
     posted.briefing = missionBriefing(posted);
 }
 
@@ -490,7 +519,7 @@ function patrolAvailable(save, port) {
         && save.player.reputation?.[faction] >= ALLIED_REPUTATION && tutorialContentUnlocked(save);
 }
 
-// A patrol is a local warrant with a single raider. Keep its stream and
+// A faction patrol is a local combat warrant. Keep its stream and
 // slot separate so crossing Friendly never rerolls the public board.
 function syncPatrol(offers, port, save, cycle) {
     if (!patrolAvailable(save, port)) return;

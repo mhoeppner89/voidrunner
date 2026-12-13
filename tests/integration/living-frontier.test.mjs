@@ -212,8 +212,8 @@ test('a quieter route lowers its premium while warrants still cover the retained
     refreshMissionOffers(save, true);
     const mark = save.world.offers['claim-step'].find(m => m.kind === 'bounty' && m.targetZone === 'slatefall-slatefall-quarry');
     const fee = warrantReward(mark.origin, mark.targetZone, mark.pilot.tier, mark.hullId, mark.escortCount, 0, save.world);
-    assert.equal(mark.reward, Math.round(.2 * fee));
-    assert.equal(mark.reward + mark.complication.bonus, fee + 72000);
+    assert.equal(mark.reward, Math.round(.2 * fee) + mark.plan.premium);
+    assert.equal(mark.reward + mark.complication.bonus, fee + 72000 + mark.plan.premium);
 });
 
 test('hydration discards invalid frontier state and any pressure before the prologue gate opens', () => {

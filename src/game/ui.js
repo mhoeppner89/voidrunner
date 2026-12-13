@@ -1,3 +1,4 @@
+import {warrantRisk} from './warrantPlan.js';
 import {shipModel,shipNumber} from './shipInstances.js';
 import {marketReport, marketLine} from './marketEvents.js';
 import {barStory} from './worldDeeds.js';
@@ -4678,6 +4679,7 @@ export class GameUI {
             else if (mission.rival) danger = current;
             else danger += (current - mission.postedDanger) * 1.6;
         }
+        if (mission.plan) danger = [0, 1, 1.65, 2.5][warrantRisk(mission)];
         if (danger >= 2.5)
             return { label: t('EXTREME'), tone: 'extreme' };
         if (danger >= 1.65)
@@ -4713,6 +4715,10 @@ export class GameUI {
         return t(uppercase ? '{count} JUMPS' : '{count} jumps', { count });
     }
     missionProgress(mission) {
+        if (mission.plan) {
+            if (mission.factionPatrol || mission.nest) return t('Drive off all raiders at {site}.', {site:LOCATIONS[mission.targetZone].name});
+            return t('Destroy or capture {name} near {site}.', {name:mission.targetName, site:LOCATIONS[mission.targetZone].name});
+        }
         if (mission.nest) return missionTitle(mission);
         if (mission.kind === 'chart') {
             const sites = sitesByRoute.get(mission.routeId);
