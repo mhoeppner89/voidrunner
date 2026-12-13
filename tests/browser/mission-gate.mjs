@@ -39,7 +39,8 @@ for(const [name,device] of [['desktop',{viewport:{width:1440,height:900}}],['and
    const {LOCATIONS}=await import('/src/game/data.js');
    const {t}=await import('/src/game/i18n.js');
    const ui=__VOID_PRIVATEER__.getRuntime().ui;
-   const target=ui.missionBoardSource('available').find(m=>m.id===ui.missionSelectedId).targetZone;
+   const job=ui.missionBoardSource('available').find(m=>m.id===ui.missionSelectedId);
+   const target=job.warrantDestination??job.targetZone;
    return [t('TARGET AREA RISK'),t(LOCATIONS[target].security.label)];
   });
   const term=page.locator('.mission-terms dt').filter({hasText:targetRisk[0]});

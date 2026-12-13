@@ -20,12 +20,15 @@ const DRONE_SURVIVAL_CHANCE=.18;
 // (scripted handovers, tests) keeps everything.
 export const CAPTURE_SURVIVAL_MULTIPLIER=1.2;
 
-export function equipCareerItems(session,ship,{tutorialMiningPirate=false}={}){
+export function equipCareerItems(session,ship,{tutorialMiningPirate=false,fitSeed,postedTier,snapshot}={}){
  if(session.arena||ship.capitalClass||ship.equipmentRecords)return;
  const fit=ship.combatFit;if(!fit)return;
- const serial=++session.save.world.lootShipCounter|| (session.save.world.lootShipCounter=1);
- ship.lootKey=`loot-${session.save.world.seed}-${serial}`;
- const rng=seededRandom(ship.lootKey),regionTier=careerLootTier(session.careerRegionAt(ship.position));
+ if(fitSeed)ship.lootKey='loot-'+fitSeed;
+ else {
+  const serial=++session.save.world.lootShipCounter|| (session.save.world.lootShipCounter=1);
+  ship.lootKey=`loot-${session.save.world.seed}-${serial}`;
+ }
+ const rng=seededRandom(ship.lootKey),regionTier=postedTier ?? careerLootTier(session.careerRegionAt(ship.position));
  // Even one oversized item costs a quarter of the hull's reactor output.
  const hullTier=SHIPS[fit.hullId].tier;
  const luck={veteran:.15,ace:.35}[ship.pilot?.tier]??0,owned=ownedLegendaries(session.save.player);
@@ -35,7 +38,8 @@ export function equipCareerItems(session,ship,{tutorialMiningPirate=false}={}){
   const tier=Math.min(hullTier,Math.max(regionTier,OUTFIT_ITEMS[fit[key][i]]?.tier??1));
   // The first pirate carries the exact green tier I weapon that introduces loot.
   const guaranteed=tutorialMiningPirate&&key==='launchers'&&!ship.guaranteedLootId;
-  const item=guaranteed?createEquipmentRecord(baseId,{id,tier:1,rarity:'uncommon',affixes:['quickLock']}):rollEquipmentRecord(baseId,rng,tier,id,{luck,owned});if(!item)continue;
+  const saved=snapshot?.items.find(entry=>entry.key===key && entry.index===i)?.item;
+  const item=saved ? createEquipmentRecord(baseId,{...saved,id}) : guaranteed?createEquipmentRecord(baseId,{id,tier:1,rarity:'uncommon',affixes:['quickLock']}):rollEquipmentRecord(baseId,rng,tier,id,{luck,owned});if(!item)continue;
   if(guaranteed)ship.guaranteedLootId=item.id;
   fit[key][i]=item.id;ship.equipmentRecords.push({item,key,index:i});
  }
@@ -92,6 +96,10 @@ export function orphanNpcDrone(session,ship,unit){
 export function makeCareerWreck(session,ship,{captured=false,intact=false}={}){
  if(session.arena||ship.lootResolved)return null;
  ship.lootResolved=true;
+ if(ship.scout){
+  for(const {item} of ship.equipmentRecords??[])forgetEquipmentDefinition(item.id);
+  return null;
+ }
  session.save.world.combatWrecks??={};
  if(!ship.lootKey){const serial=(session.save.world.lootShipCounter??0)+1;session.save.world.lootShipCounter=serial;ship.lootKey=`loot-${session.save.world.seed}-${serial}`;}
  const rng=seededRandom(`${ship.lootKey}:survival`),contents=[];

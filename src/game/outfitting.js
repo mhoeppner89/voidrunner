@@ -1,3 +1,4 @@
+import {shipModel} from './shipInstances.js';
 import {TIER_CURVE,equipmentRecord, equipmentBaseId,registerEquipmentDefinition,resolveEquipmentDefinition} from './equipmentCatalog.js';
 import { TURRET_LAYOUTS } from './turretLayouts.js';
 import { createDefaultDroneBays, droneBayLayoutFor, normalizeDroneBays, validateDroneBays, DRONE_TYPES } from './droneData.js';
@@ -362,7 +363,7 @@ export const itemFitsMount = (itemOrId, mountOrCategory) => {
     return mountValue.category==='utility' ? ['power','drive','defense','utility'].includes(item.category) : item.category===mountValue.category;
 };
 
-const specFor = (shipId) => HULL_HARDPOINTS[shipId];
+const specFor = (shipId) => HULL_HARDPOINTS[shipModel(shipId)];
 const emptyFactoryFlags = (shipId) => {
     const spec = specFor(shipId);
     if (!spec)
@@ -495,6 +496,7 @@ export const normalizeLoadout = (shipId, source = {}) => {
 };
 
 const standardFit = (shipId, loadout) => {
+    shipId=shipModel(shipId);
     const spec = specFor(shipId);
     if (!spec)
         return loadout;
@@ -529,7 +531,7 @@ const normalizeLocker = (locker, factoryOnly = false) => {
 
 const ownedShipIds = (player) => {
     const listed = Array.isArray(player?.ownedShips) ? player.ownedShips : [];
-    const result = [...new Set([...listed, player?.shipId].filter((id) => SHIPS[id] && HULL_HARDPOINTS[id]))];
+    const result = [...new Set([...listed, player?.shipId].filter((id) => SHIPS[shipModel(id)] && specFor(id)))];
     return result.length ? result : ['wayfarer'];
 };
 
@@ -555,7 +557,7 @@ const projectionIds = (state) => {
 
 /** Create canonical state for a new career or a list of owned hulls. */
 export const createOutfittingState = (ownedShips = ['wayfarer']) => {
-    const ids = [...new Set((Array.isArray(ownedShips) ? ownedShips : ['wayfarer']).filter((id) => SHIPS[id] && HULL_HARDPOINTS[id]))];
+    const ids = [...new Set((Array.isArray(ownedShips) ? ownedShips : ['wayfarer']).filter((id) => SHIPS[shipModel(id)] && specFor(id)))];
     if (!ids.length)
         ids.push('wayfarer');
     const loadouts = {};
@@ -963,7 +965,7 @@ export const outfittingUsage = (player, shipId = player?.shipId, draft) => {
     return {
         energyPerVolley,
         cargoBonus,
-        cargoCapacity: (SHIPS[shipId]?.cargo ?? 0) + cargoBonus,
+        cargoCapacity: (SHIPS[shipModel(shipId)]?.cargo ?? 0) + cargoBonus,
         loadout,
     };
 };
@@ -1133,6 +1135,8 @@ const requestFromQuote = (quote) => {
  * stage extra locker copies; `options.sales`/`sell` sells locker copies at 70%.
  */
 export const quoteOutfitting = (player = {}, shipId = player.shipId, draft, options = {}) => {
+    if(player.storedShips?.[shipId]?.lost || player.storedShips?.[shipId]?.wingId)
+        return {ok:false,code:'ship-reserved',errors:[{code:'ship-reserved'}],shipId};
     const safeOptions = isRecord(options) ? options : {};
     const actualDock = player?.dockedAt ?? null;
     if (!actualDock)

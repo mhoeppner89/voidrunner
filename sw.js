@@ -2,7 +2,7 @@
 // and any future code-split modules enter this cache when the app requests
 // them, instead of blocking the first service-worker install on every asset
 // in the game.
-const CACHE = 'voidrunner-v782-living-frontier';
+const CACHE = 'voidrunner-v783-wings-and-hideouts';
 
 // Static title imports and the first room for an offline return. Flight code
 // and optional models enter the release cache when a session requests them.
@@ -94,6 +94,7 @@ const CORE_ASSETS = [
   './src/game/audio.js',
   './src/game/arenaRun.js',
   './src/game/wingOrders.js',
+  './src/game/shipVoices.js',
   './src/game/shipPool.js',
   './src/game/turretLayouts.js',
   './src/game/pdcFireControl.js',
@@ -133,6 +134,7 @@ const CORE_ASSETS = [
   './src/game/asteroidRoutes.js',
   './src/game/combatTargeting.js',
   './src/game/missions.js',
+  './src/game/warrantPlan.js',
   './src/game/passageDiscovery.js',
   './src/game/missionOfferRefresh.js',
   './src/game/outfitting.js',
@@ -158,6 +160,8 @@ const CORE_ASSETS = [
   './src/game/save.js',
   './src/game/worldDeeds.js',
   './src/game/careerMetrics.js',
+  './src/game/careerCrew.js',
+  './src/game/shipInstances.js',
   './src/game/playerStrength.js',
   './src/game/shipProfiles.js',
   './src/game/hullTables.js',

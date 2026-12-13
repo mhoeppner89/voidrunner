@@ -84,7 +84,7 @@ export function patrolGreeting(s,ship) {
 }
 export function rememberPilot(s,ship,kind) {
     if(!ship || !quietSpace(s) || isTutorialActive(s.save) || ship.hull<=0 || ship.captured
-        || ship.nestId || ship.capitalClass || ship.tutorialEnemy || ship.faction!=='pirates'
+        || ship.encounterId && (!ship.warrantMark || kind !== 'fled') || ship.nestId || ship.capitalClass || ship.tutorialEnemy || ship.faction!=='pirates'
         || !['ace','veteran'].includes(ship.pilot?.tier))return false;
     const world=s.save.world;
     if(world.rival && !ship.rival || ship.rivalDeparted)return false;
@@ -153,8 +153,8 @@ export function memoryEncounterOpen(s) {
     return true;
 }
 const escortPoint=(s,lead)=>s.visibleSpawnPosition(s.tmpD.fromArray(lead.position).add(s.tmpE.set(70,20,45))).toArray();
-function spawnPatrol(s,isBackup,attacker,rng) {
-    const faction=SYSTEMS[s.save.player.systemId].faction, options={faction};
+export function spawnPatrol(s,isBackup,attacker,rng,faction=SYSTEMS[s.save.player.systemId].faction) {
+    const options={faction};
     const lead=s.spawnShip('patrol',s.encounterPosition(rng,400),undefined,undefined,undefined,options);
     const wing=s.spawnShip('patrol',escortPoint(s,lead),undefined,undefined,undefined,options);
     for(const ship of [lead,wing]){
@@ -259,6 +259,12 @@ export function tickMemory(s) {
         const next=s.pendingMemoryRadio.shift();s.sayPilotLine(next.ship,next.line);
     }
     if(!quietSpace(s)){s.fightSince=undefined;return;}
+    // Keep both responders on the raiders through the gap between groups.
+    if (s.waveOwner?.kind === 'raid') {
+        const enemy = s.ships.find(ship => ship.encounterId === s.waveOwner.id && atWar(ship));
+        for (const ship of s.ships) if (ship.backup) ship.backupTarget = enemy;
+        return;
+    }
     const r=world.rival, faction=SYSTEMS[player.systemId]?.faction;
     let attacker,backup,warrant,live;
     if(!world.memoryArrival && !r && !s.backupSent && !s.fightSince
@@ -270,7 +276,7 @@ export function tickMemory(s) {
         if(!atWar(ship) || distanceSq(ship.position,player.position)>2000**2)continue;
         if(ship.targetId && ship.missionId && s.save.activeMissions.some(m=>m.id===ship.missionId && m.kind==='bounty'))warrant=true;
         const fightingBackup=ship.backupEngaged && s.backupSent && s.ships.some(ally=>ally.backup && ally.hull>0 && ship.targetId===ally.id);
-        if(ship.targetId==='player' && s.shipTracksPlayer(ship) || fightingBackup){
+        if(ship.targetId==='player' && s.shipTracksPlayer(ship) || fightingBackup || ship.targetId?.startsWith('hire-') && s.ships.some(ally=>ally.id===ship.targetId && ally.hull>0)){
             attacker=ship;
             if(backup || s.backupSent)ship.backupEngaged=true;
         }
@@ -283,8 +289,15 @@ export function tickMemory(s) {
         live.escapeAt??=now+5;
         if(now>=live.escapeAt){rememberPilot(s,live,'fled');depart(s,live);return;}
     }
+    if (s.waveOwner && s.save.activeMissions.some(m => m.id === s.waveOwner.id)) {
+        warrant = true;
+        s.fightSince = undefined;
+    }
+    const wildBand = s.waveOwner?.kind === 'nest' && !warrant;
     if(attacker){
-        s.backupClearAt=undefined;s.fightSince??=now;
+        if (wildBand && s.bandQuietAt != null && s.fightSince != null) s.fightSince += now - s.bandQuietAt;
+        s.bandQuietAt = undefined;
+        s.backupClearAt=undefined;if (!warrant) s.fightSince??=now;
         if(s.backupSent)attacker.backupEngaged=true;
         if(backup)for(const ally of s.ships)if(ally.backup && ally.hull>0)ally.backupTarget=attacker;
         if(!s.backupSent && !warrant && !world.distress?.active && !isTutorialActive(s.save) && political(faction)
@@ -294,17 +307,19 @@ export function tickMemory(s) {
             attacker.backupEngaged=true;s.backupSent=true;world.backupReadyAt=now+300;
         }
     }else{
-        s.fightSince=undefined;
+        if (wildBand) s.bandQuietAt ??= now;
+        else s.fightSince = s.bandQuietAt = undefined;
         if(backup){
             if(!s.backupClearAt){
                 for(const ally of s.ships)if(ally.backup)ally.backupTarget=null;
                 s.backupClearAt=now+15;
             }
             if(now>=s.backupClearAt)for(const ship of s.ships)if(ship.backup && ship.hull>0)depart(s,ship);
-        }else s.backupSent=false;
+        }else if (!wildBand) s.backupSent=false;
     }
     const due=world.memoryArrival;
     if(!due || due.system!==player.systemId || now<due.at)return;
+    if (s.waveOwner || s.warrantVisit?.()) return;
     world.memoryArrival=null;
     if(!memoryEncounterOpen(s))return;
     const rng=seededRandom(world.seed+':arrival:'+due.at);

@@ -23,6 +23,10 @@ export function droneUnits(session){
 export function damageNpcDrone(session,unit,amount){
  if(unit.hull<=0||!Number.isFinite(amount)||amount<=0)return;
  unit.hull=Math.max(0,unit.hull-amount);
+ if(unit.ownedUnit){
+  unit.ownedUnit.hull=unit.hull;
+  if(!unit.hull)unit.ownedUnit.state='destroyed';
+ }
  if(unit.orphaned&&session.save.world.orphanDrones?.[unit.id]){session.save.world.orphanDrones[unit.id].hull=unit.hull;if(!unit.hull)delete session.save.world.orphanDrones[unit.id];}
  if(!unit.hull){const ship=session.ships.find(s=>s.id===unit.ownerId);if(ship?.droneFleet){destroyPdcDrone(ship.droneFleet,unit.id,'damage');if(ship.variant==='caravan')ship.lostDroneBays=(ship.lostDroneBays??0)|(1<<unit.repairBayIndex);}}
 }
@@ -33,6 +37,8 @@ function initialize(session,ship){
  const state=ship.npcDrones={controller:createPdcDroneController(),repair:createRepairDroneState(),context,events:[],threatPool:[],opponentPool:[],live:new Map(),q:new THREE.Quaternion(),inverse:new THREE.Quaternion(),p:new THREE.Vector3(),v:new THREE.Vector3(),end:new THREE.Vector3(),local:new THREE.Vector3(),ray:new THREE.Vector3(),omega:new THREE.Vector3(),spin:new THREE.Vector3()};
  for(let i=0;i<count;i++){
   const id=`${ship.lootKey??ship.id}-drone-${i}`,unit=createDroneUnit(id,canonicalDroneType(configuredTypes?.[i]??'pdc'));unit.ownerId=ship.id;unit.repairBayIndex=i;
+  const bay=ship.combatFit.crewBays?.[i];
+  if(bay){unit.ownedUnit=bay.unit;unit.hull=bay.unit.hull;unit.repairBayIndex=bay.index;}
   unit.targetable=ship.variant==='caravan'&&unit.type==='repair';
   if(ship.lostDroneBays&(1<<i)){unit.hull=0;unit.state='destroyed';}
   fleet.unitsById[id]=unit;(session.npcDroneUnits??=Object.create(null))[id]=unit;context.unitIds.push(id);
@@ -106,7 +112,7 @@ export function updateNpcDrones(session,dt){
    if(unit.rotation){unit.prevRotation??=[...unit.rotation];for(let k=0;k<4;k++)unit.prevRotation[k]=unit.rotation[k];}
    for(const kind of anchorKinds){
     const anchor=kind==='escort'?c.escortAnchors[id]:c.bayAnchors[id][kind];s.v.set(0,0,0);
-    const port=droneDock(ship.combatFit.hullId,unit.type,i)?.position??DRONE_PORTS[ship.combatFit.hullId]?.[i];
+    const port=droneDock(ship.combatFit.hullId,unit.type,unit.repairBayIndex)?.position??DRONE_PORTS[ship.combatFit.hullId]?.[unit.repairBayIndex];
     if(ship.combatFit.dronePort)s.p.fromArray(ship.combatFit.dronePort);
     else if(port)s.p.fromArray(port).multiplyScalar(ext[2]/(FLEET_EQUIPMENT[ship.combatFit.hullId]?.extents[2]??6.7));
     else s.p.set(0,-ext[1],0);

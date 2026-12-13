@@ -1,7 +1,8 @@
+import {warrantPlan,restoreWarrant} from './warrantPlan.js';
 // Fixed flight seconds. A sector owns either one mobile band or a date for
 // the next one. Independent seeds leave the board and encounter streams alone.
 import {SYSTEMS, SYSTEM_IDS, directlyConnectedRoutes} from './galaxy.js';
-import {liveRegion, careerCombatHull, careerRegion, careerEquipmentTier, dangerPoints,
+import {liveRegion, careerLootTier, careerCombatHull, careerRegion, careerEquipmentTier, dangerPoints,
     LOCATION_SECURITY, TIER_II_DANGER, TIER_III_DANGER} from './careerDanger.js';
 import {rollPilot} from './pilots.js';
 import {seededRandom, pick, proceduralCallsign} from './random.js';
@@ -94,7 +95,14 @@ function placeNest(save, sector, slot) {
             hullId: careerCombatHull('pirates', 'bounty', region, rng, pilot.tier),
             escortCount: 3 + Math.floor(rng() * 3), defeated: 0,
         });
+        slot.nest.plan = warrantPlan(slot.nest,world.seed,careerLootTier(region));
     } else {
+        const battle = slot.nest.battle;
+        if (battle) {
+            battle.site = zone;
+            delete battle.lastClear;
+            delete battle.warning;
+        }
         const warrant = save.activeMissions.find(m => m.id === nest.id);
         if (warrant) warrant.targetZone = zone;
     }
@@ -114,7 +122,13 @@ export function advanceFrontier(save) {
         if (!reduction.points) delete frontier.reductions[system];
     }
     for (const [sector, slot] of Object.entries(frontier.sectors))
-        while (slot.due <= world.time) placeNest(save, sector, slot);
+        while (slot.due <= world.time) {
+            if (slot.nest?.battle && slot.nest.battle.suspendedAt == null) {
+                slot.due = world.time + 60;
+                break;
+            }
+            placeNest(save, sector, slot);
+        }
     for (const [system, until] of Object.entries(frontier.calm))
         if (until <= world.time) delete frontier.calm[system];
     refresh(frontier);
@@ -171,6 +185,7 @@ export function restoreFrontier(save, raw) {
             || ![3,4,5].includes(nest.escortCount) || !['ace','veteran'].includes(nest.pilot?.tier)
             || !['scrapper','demon','lancer'].includes(nest.hullId) || typeof nest.id !== 'string'
             || typeof nest.targetName !== 'string' || !Number.isFinite(nest.at))) continue;
+        if (nest && (!restoreWarrant(nest,world.seed,world.time) || nest.battle && nest.defeated !== nest.battle.resolved)) continue;
         frontier.sectors[sector] = {due: slot.due};
         if (nest) frontier.sectors[sector].nest = {...nest, sector, kind: 'nest', heard: {...nest.heard},
             defeated: nest.defeated & ((2 << nest.escortCount) - 1)};

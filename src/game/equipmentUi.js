@@ -1,3 +1,5 @@
+import {crewHull} from './careerCrew.js';
+import {shipModel,shipNumber,localFits} from './shipInstances.js';
 import {PDC_TURRET,TRACKING_LASER,weaponForOutfit,launcherForOutfit} from './weapons.js';
 import {modifiedWeapon,equipmentName,EQUIPMENT_RARITIES,resolveEquipmentDefinition,registerEquipmentDefinition,equipmentRating,equipmentAffixLines} from './equipmentCatalog.js';
 import {OUTFIT_ITEMS,BASE_OUTFIT_ITEMS,itemAvailable} from './outfitting.js';
@@ -36,7 +38,10 @@ function compareItems(a,b,sort){
 }
 
 export function renderEquipmentInventory(ui,{embedded=false}={}){
- const player=ui.save.player;
+ const owner=ui.save.player;
+ const choices=owner.dockedAt?localFits(owner):[owner.shipId];
+ if(!choices.includes(ui.fitShip))ui.fitShip=owner.shipId;
+ const player=ui.fitShip===owner.shipId?owner:crewHull(owner,ui.fitShip);
  if(player.dockedAt&&!dealerOpen(player))return '<p class="sx-hint">'+t('Equipment unavailable.')+'</p>';
  normalizeEquipmentInventory(player);
  const fit=player.outfitting.loadouts[player.shipId],stats=getEffectiveShipStats(player),mounts=inventoryMounts(player.shipId);
@@ -114,8 +119,8 @@ export function renderEquipmentInventory(ui,{embedded=false}={}){
   if(item.category!=='drone')values=stat('Rating',old&&old.category!=='drone'?equipmentRating(old):undefined,equipmentRating(item),0)+values;
   const affixLines=equipmentAffixLines(item);
   const modifiers=affixLines.length||item.trait?`<section class="inventory-affixes"><span class="sx-label">${t('Modifiers')}</span><ul>${affixLines.map(a=>`<li data-affix="${html(a.id)}"><b>${html(a.name)}</b><span>${html(a.text)}</span><i class="inventory-roll" aria-hidden="true" style="--q:${Math.round(a.quality*100)}%"></i></li>`).join('')}</ul>${item.trait?`<p class="inventory-trait"><b>★ ${html(t('Legendary trait'))}</b><span>${html(t(item.trait))}</span></p>`:''}</section>`:'';
-  const tierLoad=higherTierLoadFraction(item.tier,SHIPS[player.shipId]?.tier);
-  if(tierLoad)values+=`<p class="inventory-hint">${html(t('Higher-tier load: up to −{amount}/s.',{amount:number((SHIPS[player.shipId]?.reactorOutput??0)*tierLoad)}))}</p>`;
+  const tierLoad=higherTierLoadFraction(item.tier,SHIPS[shipModel(player.shipId)]?.tier);
+  if(tierLoad)values+=`<p class="inventory-hint">${html(t('Higher-tier load: up to −{amount}/s.',{amount:number((SHIPS[shipModel(player.shipId)]?.reactorOutput??0)*tierLoad)}))}</p>`;
   let actions='';
   if(record.loot)actions=`<p class="inventory-hint">${t('Fly over dropped loot to collect it.')}</p>`;
   else if(record.shop){
@@ -153,10 +158,11 @@ export function renderEquipmentInventory(ui,{embedded=false}={}){
  const hideMounts=view==='loot';
  const mountButton=s=>{const id=mountItemId(fit,s),d=OUTFIT_ITEMS[id];return `<button type="button" class="inventory-mount ${d?'':'is-empty'} ${s.mount.id===ui.inventoryMountId?'selected':''}" ${rarityStyle(d)} data-inventory-mount="${html(s.mount.id)}" aria-pressed="${s.mount.id===ui.inventoryMountId}" title="${html(mountLabel(s)+' · '+(d?itemLabel(d):t('EMPTY')))}"><span class="inventory-mount-art">${d?equipmentIcon(d):uiIcon('plus',18)}</span><span class="inventory-mount-copy"><small>${html(mountLabel(s))}</small><b>${html(d?itemLabel(d):t('EMPTY'))}</b></span>${d?`<i class="inventory-tier">${ROMAN[d.tier??1]??d.tier}</i>`:''}</button>`;};
  const mountGroups=[['guns','Guns'],['launchers','Missiles'],['turrets','Turrets'],['utility','Systems'],['droneBays','Drones']].map(([key,label])=>[label,mounts.filter(s=>s.key===key)]).filter(([,list])=>list.length).map(([label,list])=>`<div class="inventory-mount-group"><span class="sx-label">${label==='Guns'?uiIcon('equipment',14):label==='Missiles'?uiIcon('missile',14):''}${t(label)} · ${list.length}</span>${list.map(mountButton).join('')}</div>`).join('');
- const ship=SHIPS[player.shipId];
+ const ship=SHIPS[shipModel(player.shipId)];
+ const selector=choices.length<2?'':`<select class="sx-btn crew-fit" aria-label="${t('Ship to fit')}" data-fit-ship>${choices.map(id=>`<option value="${id}" ${id===ui.fitShip?'selected':''}>${html(SHIPS[shipModel(id)].name+shipNumber(id))}${id===owner.shipId?' · '+t('CURRENT SHIP'):''}</option>`).join('')}</select>`;
  const sortMenu=hideMounts?'':`<details class="inventory-sort"><summary aria-label="${html(t('Sort inventory')+': '+t(SORT_LABELS[ui.inventorySort]??'Name'))}"><span>${t(SORT_LABELS[ui.inventorySort]??'Name')}</span><i aria-hidden="true">▾</i></summary><div class="inventory-sort-menu" role="group" aria-label="${html(t('Sort inventory'))}">${Object.entries(SORT_LABELS).map(([value,label])=>button('sort',label,`data-sort="${value}" aria-pressed="${(ui.inventorySort??'name')===value}"`)).join('')}</div></details>`;
  const chips=view==='loot'?'':`<div class="inventory-filters sx-chips">${hideMounts||view==='remote'||!selectedMount?'':button('clear-mount','All items',`aria-label="${t('All items')}"`,false,'sx-filter inventory-clear-mount')}${presentGroups.length>1?[['all','All'],...presentGroups].map(([g,label])=>button('category',label,`data-category="${g}" aria-pressed="${category===g}"`,false,'sx-filter')).join(''):''}</div>`;
- return `<section data-inventory-view="${view}" data-inventory-context="${docked?'station':'flight'}" class="equipment-inventory ${hideMounts?'inventory-focused':''} ${item?'has-detail':''} ${embedded?'is-embedded':''}">${docked||embedded?'':`<header><button type="button" data-ui-command="close-ship" aria-label="${t('BACK')}">◀</button><h2>${t('EQUIPMENT & CARGO')}</h2><b>${number(player.credits)} CR</b></header>`}${ui.inventoryNotice?`<p class="inventory-notice sx-hint is-danger" role="status">${html(t(ui.inventoryNotice))}</p>`:''}<div class="inventory-layout">${hideMounts?'':`<section class="inventory-loadout sx-panel" aria-label="${t('INSTALLED EQUIPMENT')}"><header class="inventory-ship"><span class="sx-label">${html(t(ship?.role??''))}${ship?.tier?` · T${ship.tier}`:''}</span><h3>${html(ship?.name??'')}</h3></header><div class="inventory-mounts">${mountGroups}</div></section>`}<section class="inventory-stock sx-panel ${item?'has-detail':''}">${cargoUsage}<nav class="inventory-tabs"><select class="inventory-tab-select" data-inventory-tab aria-label="${t('Inventory section')}">${tabs.map(v=>`<option value="${v}" ${view===v?'selected':''}>${t(tabLabels[v])}</option>`).join('')}</select><div class="inventory-tab-buttons sx-seg">${tabs.map(v=>button('tab',tabLabels[v],`data-tab="${v}" aria-pressed="${view===v}"`)).join('')}</div>${sortMenu}</nav>${chips}<div class="inventory-stock-body sx-scroll">${list}</div></section>${panel||(!hideMounts?`<aside class="inventory-comparison inventory-empty inventory-overview sx-panel"><div class="inventory-detail-scroll"><p class="inventory-empty-hint sx-hint">${uiIcon('info',16)}<span>${t('Select an item to compare it with your equipment.')}</span></p><section class="inventory-context">${budgetMarkup}</section></div></aside>`:'')}</div></section>`;
+ return `<section data-inventory-view="${view}" data-inventory-context="${docked?'station':'flight'}" class="equipment-inventory ${hideMounts?'inventory-focused':''} ${item?'has-detail':''} ${embedded?'is-embedded':''}">${docked||embedded?'':`<header><button type="button" data-ui-command="close-ship" aria-label="${t('BACK')}">◀</button><h2>${t('EQUIPMENT & CARGO')}</h2><b>${number(player.credits)} CR</b></header>`}${ui.inventoryNotice?`<p class="inventory-notice sx-hint is-danger" role="status">${html(t(ui.inventoryNotice))}</p>`:''}<div class="inventory-layout">${hideMounts?'':`<section class="inventory-loadout sx-panel" aria-label="${t('INSTALLED EQUIPMENT')}"><header class="inventory-ship"><span class="sx-label">${html(t(ship?.role??''))}${ship?.tier?` · T${ship.tier}`:''}</span><h3>${selector||html(ship?.name??'')}</h3></header><div class="inventory-mounts">${mountGroups}</div></section>`}<section class="inventory-stock sx-panel ${item?'has-detail':''}">${cargoUsage}<nav class="inventory-tabs"><select class="inventory-tab-select" data-inventory-tab aria-label="${t('Inventory section')}">${tabs.map(v=>`<option value="${v}" ${view===v?'selected':''}>${t(tabLabels[v])}</option>`).join('')}</select><div class="inventory-tab-buttons sx-seg">${tabs.map(v=>button('tab',tabLabels[v],`data-tab="${v}" aria-pressed="${view===v}"`)).join('')}</div>${sortMenu}</nav>${chips}<div class="inventory-stock-body sx-scroll">${list}</div></section>${panel||(!hideMounts?`<aside class="inventory-comparison inventory-empty inventory-overview sx-panel"><div class="inventory-detail-scroll"><p class="inventory-empty-hint sx-hint">${uiIcon('info',16)}<span>${t('Select an item to compare it with your equipment.')}</span></p><section class="inventory-context">${budgetMarkup}</section></div></aside>`:'')}</div></section>`;
 }
 
 export function bindEquipmentInventory(ui){
@@ -174,7 +180,7 @@ export function bindEquipmentInventory(ui){
   for(const menu of ui.root.querySelectorAll('.inventory-sort[open]'))if(!menu.contains(event.target))menu.open=false;
   const b=event.target.closest('[data-inventory-id],[data-inventory-mount],[data-inventory-action]');if(!b)return;
   if(b.dataset.inventoryId){ui.inventoryItemId=b.dataset.inventoryId;ui.inventoryFitExplicit=false;redraw();return;}
-  if(b.dataset.inventoryMount){ui.inventoryMountId=b.dataset.inventoryMount;const slot=inventoryMounts(ui.save.player.shipId).find(s=>s.mount.id===ui.inventoryMountId);ui.inventoryItemId=mountItemId(ui.save.player.outfitting.loadouts[ui.save.player.shipId],slot);if(!ui.inventoryItemId)ui.inventoryTab=ui.save.player.dockedAt?'shop':'cargo';redraw();return;}
+  if(b.dataset.inventoryMount){ui.inventoryMountId=b.dataset.inventoryMount;const slot=inventoryMounts(ui.fitShip).find(s=>s.mount.id===ui.inventoryMountId);ui.inventoryItemId=mountItemId(ui.save.player.outfitting.loadouts[ui.fitShip],slot);if(!ui.inventoryItemId)ui.inventoryTab=ui.save.player.dockedAt?'shop':'cargo';redraw();return;}
   const action=b.dataset.inventoryAction;
   if(action==='fit-mount'){ui.inventoryMountId=b.dataset.mountId;ui.inventoryFitExplicit=true;redraw();return;}
   if(action==='open'){ui.inventoryView=true;ui.showShipMenu();return;}
@@ -185,7 +191,7 @@ export function bindEquipmentInventory(ui){
   if(action==='clear-mount'){ui.inventoryMountId=undefined;ui.inventoryItemId=undefined;redraw();return;}
   if(action==='buy-install'){
    const bought=ui.actions.inventoryCommand('buy',{baseId:b.dataset.baseId,tier:b.dataset.tier,offerId:b.dataset.offerId});
-   const result=bought?.ok&&bought.id?ui.actions.inventoryCommand('install',{id:bought.id,mountId:b.dataset.mountId}):bought;
+   const result=bought?.ok&&bought.id?ui.actions.inventoryCommand('install',{fitShip:ui.fitShip,id:bought.id,mountId:b.dataset.mountId}):bought;
    ui.inventoryNotice=result?.ok?undefined:result?.code==='cargo-full'?'Cargo hold is full.':result?.code;
    if(bought?.ok&&bought.id){ui.inventoryItemId=bought.id;ui.inventoryFitExplicit=false;}
    redraw();return;
@@ -195,7 +201,7 @@ export function bindEquipmentInventory(ui){
    if(!input||!input.reportValidity())return;
    ui.actions.jettison(b.dataset.jettisonCommodity,input.valueAsNumber);redraw();return;
   }
-  const result=ui.actions.inventoryCommand(action,{id:b.dataset.itemId,baseId:b.dataset.baseId,tier:b.dataset.tier,offerId:b.dataset.offerId,mountId:b.dataset.mountId,wreckId:b.dataset.wreckId,group:b.dataset.group});
+  const result=ui.actions.inventoryCommand(action,{fitShip:ui.fitShip,id:b.dataset.itemId,baseId:b.dataset.baseId,tier:b.dataset.tier,offerId:b.dataset.offerId,mountId:b.dataset.mountId,wreckId:b.dataset.wreckId,group:b.dataset.group});
   // Success is already visible in the updated cards. Keep only failures as text.
   ui.inventoryNotice=result?.ok?undefined:result?.code==='cargo-full'?'Cargo hold is full.':result?.code;
   if(result?.ok&&result.id)ui.inventoryItemId=result.id;
@@ -203,9 +209,11 @@ export function bindEquipmentInventory(ui){
   if(result?.ok&&['recover','recover-drone','sell','jettison'].includes(action))ui.inventoryItemId=undefined;
   redraw();
  });
- ui.root.addEventListener('change',e=>{if(e.target.matches('[data-inventory-tab]')){ui.inventoryTab=e.target.value;ui.inventoryItemId=undefined;ui.inventoryNotice=undefined;redraw();}});
+ ui.root.addEventListener('change',e=>{if(e.target.matches('[data-fit-ship]')){
+   ui.fitShip=e.target.value;ui.inventoryItemId=ui.inventoryMountId=ui.inventoryNotice=undefined;redraw();return;
+  }if(e.target.matches('[data-inventory-tab]')){ui.inventoryTab=e.target.value;ui.inventoryItemId=undefined;ui.inventoryNotice=undefined;redraw();}});
  ui.root.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const menu=e.target.closest('.inventory-sort[open]');if(menu){e.preventDefault();e.stopPropagation();menu.open=false;menu.querySelector('summary')?.focus();}},true);
  ui.root.addEventListener('dragstart',e=>{const b=e.target.closest('[data-inventory-id]');if(b)e.dataTransfer.setData('text/plain',b.dataset.inventoryId);});
  ui.root.addEventListener('dragover',e=>{if(e.target.closest('[data-inventory-mount]'))e.preventDefault();});
- ui.root.addEventListener('drop',e=>{const b=e.target.closest('[data-inventory-mount]');if(!b)return;e.preventDefault();const result=ui.actions.inventoryCommand('install',{id:e.dataTransfer.getData('text/plain'),mountId:b.dataset.inventoryMount});ui.inventoryNotice=result.ok?undefined:result.code;redraw();});
+ ui.root.addEventListener('drop',e=>{const b=e.target.closest('[data-inventory-mount]');if(!b)return;e.preventDefault();const result=ui.actions.inventoryCommand('install',{fitShip:ui.fitShip,id:e.dataTransfer.getData('text/plain'),mountId:b.dataset.inventoryMount});ui.inventoryNotice=result.ok?undefined:result.code;redraw();});
 }

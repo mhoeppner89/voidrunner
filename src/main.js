@@ -516,6 +516,7 @@ const actions = {
     chooseTutorial: (choiceId) => session?.chooseTutorial(choiceId),
     finishTutorialBriefing: (id, completed) => session?.finishTutorialBriefing(id, completed),
     talkToNpc: (personId, topicId) => session?.talkToNpc(personId, topicId),
+    manageCrew: (...args) => session?.manageCrew(...args),
     acknowledgeMissionSettlements: () => session?.acknowledgeMissionSettlements(),
     repair: () => session?.repair(),
     refill: () => session?.refill(),

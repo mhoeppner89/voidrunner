@@ -546,3 +546,38 @@ test('concurrent phone hull and station batches share an upload slot and respect
     assert.equal(await interrupted,false);
     assert.equal(frames.length,0);
 });
+
+test('a docked warrant prepares every group and waits for deferred racer cuts before launch', async () => {
+    const {GameSession} = await import('../../src/game/game.js');
+    const renderer = Object.create(SpaceRenderer.prototype);
+    const requested = [];
+    let release, cuts = 0, sites = 0;
+    const pending = new Promise(resolve => { release = resolve; });
+    Object.assign(renderer, {
+        renderer:{}, contextGeneration:1, glbShipModels:new Map(), glbShipLoading:new Map(),
+        forecastVariants:new Set(['lancer','mule']),
+        ensureGlbShipModel(id) {
+            requested.push(id);
+            this.glbShipLoading.set(id,Promise.resolve(id === 'lancer' ? {
+                prepareCombatWreck() { cuts++; return pending; }
+            } : {}));
+        },
+        prepareWarrantGraveyard() {
+            sites++;
+            return this.graveyardModelLoading = Promise.resolve();
+        },
+    });
+    const plan = {groups:[[1],[2],[0]],slots:[{hullId:'lancer'},{hullId:'scrapper'},{hullId:'scrapper'}]};
+    const session = {renderer,save:{activeMissions:[{targetZone:'mourning-line',plan}]}};
+    let ready = false;
+    const work = GameSession.prototype.prepareWarrantFlight.call(session).then(() => { ready = true; });
+    await Promise.resolve();
+    assert.deepEqual(requested,['lancer','scrapper']);
+    assert.deepEqual([...renderer.forecastVariants],['mule']);
+    assert.equal(sites,1);
+    assert.equal(cuts,1);
+    assert.equal(ready,false);
+    release();
+    await work;
+    assert.ok(ready);
+});

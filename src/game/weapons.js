@@ -1,3 +1,4 @@
+import {shipModel} from './shipInstances.js';
 import {PDC_RECOVERY_SECONDS} from './pdcFireControl.js';
 import {modifiedWeapon,equipmentBaseId} from './equipmentCatalog.js';
 // Weapon registry — the shared source of truth for player and NPC weapons.
@@ -241,7 +242,7 @@ export const weaponOwned = (player, weaponId) => {
 /** Iterate fitted gun slots without cloning a loadout in the flight loop. */
 export const mountedGunEntries = (player, shipId = player?.shipId) => {
     const loadout = directLoadout(player, shipId);
-    const spec = HULL_HARDPOINTS[shipId];
+    const spec = HULL_HARDPOINTS[shipModel(shipId)];
     if (!loadout || !spec)
         return [];
     const result = [];
@@ -257,7 +258,7 @@ export const mountedGunEntries = (player, shipId = player?.shipId) => {
 /** Iterate fitted launcher slots. Used for capacity, refill and firing. */
 export const mountedLauncherEntries = (player, shipId = player?.shipId) => {
     const loadout = directLoadout(player, shipId);
-    const spec = HULL_HARDPOINTS[shipId];
+    const spec = HULL_HARDPOINTS[shipModel(shipId)];
     if (!loadout || !spec)
         return [];
     const result = [];

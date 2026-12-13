@@ -15,7 +15,7 @@ function fixture(script,space=false) {
     ui.startAdventure({id:'mara-vek',name:'Mara Vek'},script,space);
     return {ui,calls};
 }
-test('bars retain only the story cast and quest-driven visits',async()=>{
+test('bars keep the story cast and add the hiring contact at the current port after the prologue',async()=>{
     const {LOCATIONS}=await import('../../src/game/data.js');
     const {createNewSave}=await import('../../src/game/save.js');
     const {getTutorialQuest}=await import('../../src/game/tutorialCampaign.js');
@@ -29,7 +29,7 @@ test('bars retain only the story cast and quest-driven visits',async()=>{
     q.stepId='mining-contract';assert.deepEqual(ui.barPeople('vesper').map(p=>p.id),['rin-vek']);
     q.stepId='rin-cairn';assert.deepEqual(ui.barPeople('cairn').map(p=>p.id),['rin-vek','paul']);
     q.stepId='complete';q.completedAt=10;assert.deepEqual(ui.barPeople('vesper'),[]);assert.deepEqual(ui.barPeople('cairn'),[]);
-    assert.deepEqual(ui.barPeople('helix').map(p=>p.id),['mara-vek']);
+    assert.deepEqual(ui.barPeople('helix').map(p=>p.id),['mara-vek','crew']);
 });
 test('remaining contacts do not offer arbitrary news or advice topics',async()=>{
     const {LOCATIONS}=await import('../../src/game/data.js');

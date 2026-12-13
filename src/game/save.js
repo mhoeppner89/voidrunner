@@ -1,3 +1,6 @@
+import {restoreWarrant} from './warrantPlan.js';
+import {shipModel} from './shipInstances.js';
+import {normalizeWing, emptyWing} from './careerCrew.js';
 import {restoreFrontier} from './frontier.js';
 import { CAREER_KEY, SETTINGS_KEY, TURRET_TEST_KEY, DRONE_TEST_KEY, landingPreviewKey, inventoryBackupKey, droneBackupKey } from './storageKeys.js';
 export { SETTINGS_KEY } from './storageKeys.js';
@@ -159,6 +162,7 @@ export const createNewSave = (seed = (Date.now() ^ Math.floor(Math.random() * 0x
             shipId: 'wayfarer',
             ownedShips: ['wayfarer'],
             retainedFleetVersion: 1,
+            fleetSchema: 2,
             storedShips: {},
             cargo: {},
             sealedCargo: [],
@@ -256,6 +260,7 @@ export const createNewSave = (seed = (Date.now() ^ Math.floor(Math.random() * 0x
         // companion, see campaignWing.js). The Arena Run keeps its own order
         // inside its own save, so a gauntlet never rewrites a career's
         // discipline, and hydrateSave default-fills this for older saves.
+        wing: emptyWing(),
         wingOrder: 'aggressive',
         // Reserved quest-state records (see quests.js): the main story arc's
         // flags and choices live here, plain JSON, versioned with the save.
@@ -480,7 +485,7 @@ const LEGACY_DURABILITY = Object.freeze({
 });
 const validFleetIds = (player = {}) => {
     const listed = Array.isArray(player.ownedShips) ? player.ownedShips : [];
-    return [...new Set([player.shipId, ...listed].filter((id) => SHIPS[id]))];
+    return [...new Set([player.shipId, ...listed].filter((id) => Object.hasOwn(SHIPS,shipModel(id))))];
 };
 const safeCargoNumber = (value) => {
     const parsed = Number(value);
@@ -931,6 +936,7 @@ export const hydrateSave = (candidate) => {
     const hadCanonicalOutfitting = Boolean(candidate.player?.outfitting);
     save.player.shipId = activeShipId;
     save.player.retainedFleetVersion = 1;
+    save.player.fleetSchema=2;
     save.player.ownedShips = retainsFleet ? legacyFleet : [activeShipId];
     save.player.storedShips = {};
     if (retainsFleet) {
@@ -955,7 +961,7 @@ export const hydrateSave = (candidate) => {
     // Existing empty fleets represent losses, and schema-15 saves with missing
     // data do not receive another grant. Other career/world fields are intact.
     save.player.droneFleet = normalizeDroneFleet(candidate.player?.droneFleet,
-        save.player.outfitting.loadouts, { grantInitial: sourceVersion < 15, activeShipId: save.player.shipId });
+        save.player.outfitting.loadouts, { grantInitial: sourceVersion < 15, activeShipId: save.player.shipId, storedShips:save.player.storedShips });
     if (hadCanonicalOutfitting) {
         save.player.equipment = projectLegacyEquipment(save.player, save.player.outfitting);
         save.player.weaponId = projectLegacyWeaponId(save.player, save.player.shipId, save.player.outfitting.loadouts?.[save.player.shipId]?.fireGroups?.activeGroup);
@@ -1027,9 +1033,26 @@ export const hydrateSave = (candidate) => {
         for (const [guild, rep] of Object.entries(save.player.guildRep))
             if (rep > 0) save.player.guildMembers[guild] = true;
     }
-    for (const mission of save.activeMissions) pinWarrant(mission, save.player);
-    for (const board of Object.values(save.world.offers))
-        if (Array.isArray(board)) for (const offer of board) pinWarrant(offer, save.player);
+    const raids = candidate.world?.portRaids;
+    if (Number.isFinite(raids?.due) && raids.due >= 0) {
+        const last = {};
+        for (const id of DOCK_LOCATION_IDS)
+            if (Number.isFinite(raids.last?.[id]) && raids.last[id] <= save.world.time) last[id] = raids.last[id];
+        save.world.portRaids = {due:raids.due,last};
+    } else delete save.world.portRaids;
+    save.wing=normalizeWing(save,candidate.wing);
+    const restoreJob = mission => {
+        if (!mission) return false;
+        pinWarrant(mission, save.player);
+        if (mission.plan && !LOCATIONS[mission.targetZone]) return false;
+        if (mission.laneFrom && (!LOCATIONS[mission.laneFrom]?.dockRadius
+            || LOCATIONS[mission.laneFrom].systemId !== LOCATIONS[mission.targetZone ?? mission.destination]?.systemId)) return false;
+        return restoreWarrant(mission,save.world.seed,save.world.time);
+    };
+    save.activeMissions = save.activeMissions.filter(restoreJob);
+    for (const [id,board] of Object.entries(save.world.offers))
+        if (Array.isArray(board)) save.world.offers[id] = board.filter(m => restoreJob(m) && !(m.kind === 'bounty'
+            && !m.authored && !m.rival && LOCATIONS[m.targetZone]?.dockRadius));
     migrateTutorialCampaign(save);
     restoreFrontier(save, candidate.world?.frontier);
     // Re-derive market prices from the current base prices on load, so a

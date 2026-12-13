@@ -8,6 +8,7 @@
 // the wingman: a chase is reined in by the pilot's own position, so a wing
 // cannot be dragged across the map by a running opponent.
 import {t} from './i18n.js';
+import {voicedIndex} from './shipVoices.js';
 import {combatTargetEligible} from './combatTargeting.js';
 
 export const WING_ORDERS=['aggressive','defensive','drawfire','breakoff'];
@@ -42,7 +43,7 @@ export function acknowledgeWing(session, ship, order, crewName) {
     const index=counts[order]??ship?.portraitIndex??0;
     counts[order]=index+1;voices.set(speaker,counts);
     if (ship) {
-        const line=pool[index % pool.length];
+        const line=pool[ship.crewPilot?voicedIndex(session.voice,ship,pool,index%pool.length):index%pool.length];
         ship.pendingWingReply=session.sayPilotLine(ship,line) ? null : line;
     }
     else session.ui.showPilotLine?.(crewName, t(pool[index % pool.length]), 'ally', 6000);
@@ -145,6 +146,17 @@ export function drawWingFire(session, wing, enemy) {
         else if(!wing.drawSecond || drawingWing(session,wing.drawSecond)!==wing || wing.drawSecond.hull<=0)wing.drawSecond=enemy;
         else return;
     }
+    if(wing.crewPilot && enemy.targetId==='player'){
+        const drawn=wing.crewPilot.flight.drawn??=[];
+        if(!drawn.includes(enemy.id))drawn.push(enemy.id);
+    }
     enemy.drawnBy=wing;
     enemy.drawnUntil=session.save.world.time+5;
 }
+
+export const CAREER_WING_LINES = {
+    retreat: "I'm hit. Pulling out.",
+    eject: "I'm out!",
+    thanks: "I owe you one.",
+    rival: "That pirate again.",
+};

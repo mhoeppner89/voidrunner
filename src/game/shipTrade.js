@@ -1,3 +1,4 @@
+import {shipModel} from './shipInstances.js';
 import {normalizeEquipmentInventory,captureEquipmentAmmo} from './equipmentInventory.js';
 import {cargoMass as inventoryCargoMass} from './economy.js';
 import { dealerPrice, dealerOpen, COMMODITIES, LOCATIONS, SHIPS, commodityIds } from './data.js';
@@ -49,7 +50,7 @@ const fingerprint = (player, cargoMass, targetShipId, keepCurrent) => JSON.strin
  * pilot the difference after accepting the old hull at half base value. */
 export const quoteShipTrade = (player = {}, targetShipId, options = {}) => {
     const current = SHIPS[player.shipId];
-    const target = SHIPS[targetShipId];
+    const target = SHIPS[shipModel(targetShipId)];
     if (!current)
         return { ok: false, code: 'unknown-current-ship' };
     if (!target)
@@ -61,9 +62,11 @@ export const quoteShipTrade = (player = {}, targetShipId, options = {}) => {
     if (targetShipId === player.shipId)
         return { ok: false, code: 'already-owned' };
     const stored = player.storedShips?.[targetShipId];
+    if(stored?.wingId || stored?.lost) return {ok:false,code:'ship-reserved'};
     const switching = Boolean(stored && player.ownedShips?.includes(targetShipId));
     if (switching && stored.locationId !== player.dockedAt) return {ok:false,code:'stored-elsewhere'};
     const keep = switching || options.keepCurrent === true;
+    if (!switching && shipModel(targetShipId)!==targetShipId)return {ok:false,code:'unknown-ship'};
     if (!switching && !(LOCATIONS[player.dockedAt]?.shipsForSale ?? []).includes(targetShipId))
         return { ok: false, code: 'not-for-sale' };
     if (!switching && target.requiredFaction && target.requiredReputation > (player.reputation?.[target.requiredFaction] ?? 0))
@@ -136,9 +139,24 @@ export const commitShipTrade = (player, quote, options = {}) => {
     if (fresh.keepCurrent) player.storedShips[player.shipId] = {locationId:player.dockedAt,resources:shipResources(player)};
     else delete player.storedShips[player.shipId];
     delete player.storedShips[fresh.targetShipId];
+    // Map the selected instance into the active model slot. Move any
+    // displaced instance (including its reservation) into the vacated slot.
+    const model=shipModel(fresh.targetShipId);
+    if(model!==fresh.targetShipId){
+        const id=fresh.targetShipId;
+        const displaced=player.storedShips[model];
+        if(displaced)player.storedShips[id]=displaced;
+        delete player.storedShips[model];
+        for(const table of [fresh.outfitting.loadouts,fresh.outfitting.factory]){
+            const other=table[model];
+            table[model]=table[id];
+            if(displaced)table[id]=other;else delete table[id];
+        }
+        if(!displaced)fresh.ownedShips=fresh.ownedShips.map(key=>key===id?model:key);
+    }
     player.retainedFleetVersion = 1;
     player.credits = fresh.creditsAfter;
-    player.shipId = fresh.targetShipId;
+    player.shipId = model;
     player.ownedShips = fresh.ownedShips;
     player.outfitting = clone(fresh.outfitting);
     player.equipment = [...fresh.equipment];

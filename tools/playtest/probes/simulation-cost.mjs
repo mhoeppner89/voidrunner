@@ -51,6 +51,14 @@ async function measure(scene) {
         save.arenaRun.hullChosen = save.arenaRun.rewardChosen = true;
         save.arenaRun.decisions[14] = true;
     } else {
+        if(process.env.WING_PANEL){
+            const {rig}=await import(root+'/tests/helpers/crew.mjs');
+            const {addCrew}=await import(root+'/tools/playtest/probes/crew-fixture.mjs');
+            const {startCrewSortie}=await import(root+'/src/game/careerCrew.js');
+            rig(save,'atlas',[]);
+            addCrew(save,Number(process.env.HIRES));
+            startCrewSortie(save,save.player.dockedAt);
+        }
         save.player.dockedAt = undefined;
         save.player.position = [...LOCATIONS['mourning-line'].position];
         save.player.position[2] += 350;
@@ -154,7 +162,7 @@ async function measure(scene) {
     for (const row of events) {row.wallMs=durations[row.step];row.threadMs=threadTimes?.[row.step];}
     const wall = durations.subarray(0,count).sort(), thread = threadTimes?.subarray(0,count).sort();
     const percentile = (a,q) => a?.[Math.min(count-1,Math.floor(count*q))];
-    console.log(JSON.stringify({scene, seed, steps:count, peakShips, events, attribution, shots:session.projectileCounter, trace:hash.digest('hex'),
+    console.log(JSON.stringify({scene, seed, hires:Number(process.env.HIRES??0), steps:count, peakShips, events, attribution, shots:session.projectileCounter, trace:hash.digest('hex'),
         p50:percentile(wall,.5), p95:percentile(wall,.95), p99:percentile(wall,.99), max:wall[count-1], mean:wall.reduce((a,b)=>a+b)/count,
         threadP50:percentile(thread,.5), threadP95:percentile(thread,.95), threadP99:percentile(thread,.99), threadMax:thread?.[count-1],
         cpuMsPerStep:(cpu.user + cpu.system) / (1000*count),

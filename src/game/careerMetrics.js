@@ -135,7 +135,7 @@ export const normalizeSortieSummary = (candidate) => {
         totalCosts: Math.max(0, finite(candidate.totalCosts)),
         netPerMinute: finite(candidate.netPerMinute),
         earnings: normalizeMap(candidate.earnings, ['missions', 'trades', 'bounties', 'rescues', 'pickups', 'races', 'other']),
-        costs: normalizeMap(candidate.costs, ['bonds', 'repair', 'refill', 'drones', 'outfitting', 'ship', 'fees', 'losses', 'other']),
+        costs: normalizeMap(candidate.costs, ['bonds', 'repair', 'refill', 'drones', 'outfitting', 'ship', 'fees', 'losses', 'crewPay', 'crewHire', 'crewService', 'crewHull', 'other']),
         guildRepDelta: normalizeDeltaMap(candidate.guildRepDelta, GUILDS),
         reputationDelta: normalizeDeltaMap(candidate.reputationDelta, FACTIONS),
         missionsAccepted: whole(candidate.missionsAccepted),
@@ -186,7 +186,7 @@ export const createSortieLedger = (save, originId) => {
         endCredits: Math.max(0, finite(player.credits)),
         creditDelta: 0,
         earnings: emptyMap(['missions', 'trades', 'bounties', 'rescues', 'pickups', 'races', 'other']),
-        costs: emptyMap(['bonds', 'repair', 'refill', 'drones', 'outfitting', 'ship', 'fees', 'losses', 'other']),
+        costs: emptyMap(['bonds', 'repair', 'refill', 'drones', 'outfitting', 'ship', 'fees', 'losses', 'crewPay', 'crewHire', 'crewService', 'crewHull', 'other']),
         guildRepDelta: emptyMap(GUILDS),
         reputationDelta: emptyMap(FACTIONS),
         missionsAccepted: 0,
@@ -281,7 +281,7 @@ export const sortieSummary = (save, ledger = active(save)) => {
     const reputationDelta = Object.fromEntries(FACTIONS.map((id) => [id, current.reputation[id] - finite(snapshot.reputation?.[id])]));
     const nextUpgrade = nextMeaningfulUpgrade(save, ledger.dockedAt ?? player.dockedAt ?? player.lastDockedAt);
     const earnings = normalizeMap(ledger.earnings, ['missions', 'trades', 'bounties', 'rescues', 'pickups', 'races', 'other']);
-    const costs = normalizeMap(ledger.costs, ['bonds', 'repair', 'refill', 'drones', 'outfitting', 'ship', 'fees', 'losses', 'other']);
+    const costs = normalizeMap(ledger.costs, ['bonds', 'repair', 'refill', 'drones', 'outfitting', 'ship', 'fees', 'losses', 'crewPay', 'crewHire', 'crewService', 'crewHull', 'other']);
     const totalEarnings = Object.values(earnings).reduce((sum, value) => sum + value, 0);
     const totalCosts = Object.values(costs).reduce((sum, value) => sum + value, 0);
     return normalizeSortieSummary({

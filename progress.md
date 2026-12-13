@@ -2694,3 +2694,67 @@ Follow-up: living frontier on 0.8.2sk.
 - The release and final seven-career means were 7,332 → 7,377, 15,568 → 15,567 and 28,848 → 27,974 cr/min. Each standard career stayed within 10%. Six-seed Stage III mixed play rose 12% with two tows versus nine. Keep this panel for review.
 - A Keelward hunter cleared the gate after one tow and earned 931,773 cr/hour including ordinary jobs. Mara replay and the price table matched the release. Chrome accepted the warrant and marked the gate on the map.
 - The full run passed 2,231 of 2,239 tests before supplying the ignored collision files. All 56 hull tests then passed. Targeted career, pricing, board and frontier checks passed after tuning.
+
+Follow-up: hired career wingmen. Phase 1 adds a persistent hired escort, guarded combat, travel, servicing, insurance and settlement. Focused flight and tutorial tests passed (15).
+
+Phase 2 adds independent ship slots, the local fit selector, direct purchases, mixed orders, training, rival memory and eight script cues. Duplicate ownership, import, quote and progression checks passed.
+
+Phase 3 shares the live mining controller across player and partner bays. Tests passed for the last unit of cargo, claim history, scanned ore, physical return and threat cancellation.
+
+Career wingmen verification. The Chrome probe covers recruitment, separate orders, two warrant fights, a paid demand, hyperdrive, a gate, reload, ejection, insurance, towing and a two-unit mining delivery. The first receipt names the pilot and defeated mark, with 4,890 cr in pay and 960 cr in service. The tier III mixed pair cost 20.42% of gross across 30 first departures. The dedicated high-risk trade route lost four escort hulls. The paired raid added 0.042 ms at p95 for two pilots. No phone was connected. The bilingual script contains eight new actor entries. Audio production is still pending.
+
+Career waves follow-up. The approved design keeps short intercepts and prices added scouts and arrivals on the posted target tier. The paired harness and ledgers live under ignored output/career-review.
+
+Patrol slice. One session owns the group timer and inbound marker. The fixed-step fixtures cover timed arrivals, final surrender, lost scouts, magazine state, a partial warning and a withdrawn visit.
+
+Bounty and wing slice. A crew shot can finish a warrant after ejection. A surrendered mark remains boardable. The escort breaks off and jumps five seconds after the mark is secured. Extra scouts leave no trade cargo or equipment.
+
+Gate bands now use the frontier mask for every arrival and keep their pilots across moves. The frontier tests exercise contracted and wild bands, old simultaneous formations and a relocation while withdrawn.
+
+Career waves verification against the hired-wing base 5dd4d1de. All 2,297 tests passed with the local collision fixtures. At a landscape phone width, Chrome showed the English and German dossiers and resumed a five-second warning with 3.5 seconds left after a real reload. There were no new voice lines.
+
+The hunter panel used 45-minute careers. Solo runs used seeds 4242–4261 and hired runs used 4242–4244. Combat counts time spent engaging on a leg that accepted a warrant. Income uses the change in cash across all legs, including repositioning, losses, shares and service.
+
+| Tier | Hires | Median combat in seconds | Net cr/min |
+| --- | --- | --- | --- |
+| I | 0 | 23.8 → 16.7 | 6,299 → 5,377 |
+| II | 0 | 14.5 → 20.2 | 15,993 → 20,006 |
+| II | 1 | 14.2 → 17.9 | 13,007 → 16,853 |
+| III | 0 | 14.4 → 26.5 | 35,053 → 41,517 |
+| III | 1 | 13.5 → 28.9 | 35,656 → 47,113 |
+| III | 2 | 15.4 → 28.8 | 29,519 → 44,958 |
+
+Balance remains open. The approved guaranteed additions and intercept rates are unchanged. Solo II two-group jobs took 21.8 seconds and III three-group jobs took 32.5 seconds. III paid warrants rose from 307 to 367 and tows across all legs rose from 14 to 60. Removing estimated premiums from the ledger alone leaves about 18,200 and 34,500 cr/min in II and III. Freight controls matched exactly. The three Redwake gate runs peaked at two active enemies each, with two clears and one tow. See output/waves-results.md for the full local measurements. The physical phone soak, forced loss panel and recovered equipment counts remain unverified.
+
+## 2026-12-13 — Career hideouts, lane warrants and port defense
+
+Procedural boards now send hunters and patrols into cover or onto a charted hyperdrive lane. The all-board census found 7,012 hideouts and 2,902 lanes in 9,914 offers. Returning pilots can still fly old port warrants. Field approaches now account for overlapping instances. A missed return approach reacquires the port instead of circling it. A rare port defense outside Helios Verge brings in two security fighters and pays 5,000 cr and two standing for helping. Docking passes for free. No new voice lines.
+
+The matched panel and frame data are in the ignored output/waves-results.md. All 378 careers and six gate trials ran sequentially. Flight fixtures used the original 5dd4d1de and dc9f35f7 with 20 seeds per solo circuit and three per hired configuration. Eight pilot runs were replaced after route corrections. Of 2,397 accepted jobs, 49 missed the mark, including 47 tows. Five holds exceeded 60 seconds. Tier I solo hunter tows rose from 10 to 95 across all legs. The longest eligible career had only 1,630 flight seconds, so the raid clock was verified in integration tests. Software-rendered Pixel 7 and iPhone landscape checks showed frame stalls over a second at Mourning Line. No physical phones were connected.
+
+Tier II and III multi-group medians were 19.4 and 22.9 seconds. Solo tier III ace tows were 22 of 364. Hunter income was 41.3% and 42.9% above baseline in II and III. New local tier II and III jobs now pay no additional wave premium. Existing jobs, travel terms and gate bands keep their rates. Subtracting the measured premiums still projects 31.9% and 30.8% excess income at fixed outcomes. The full balance panel was not repeated. A separate post-adjustment Nacre–Shepherd run had 22 ring jobs, 21.1 seconds median combat and two tows.
+
+Final npm test passed 2,310 of 2,310. Voice extraction retained 4,347 bilingual speaker lines.
+
+## 2026-12-13 — Matched hideout and port warrants
+
+A procedural warrant takes its pilot, hull, escort roll, risk and financial terms from the destination chosen by the board. A separate draw moves the meeting into cover or onto a lane. The original five fields still govern the extra board slot. Across 8,760 ordinary warrants and faction patrols, the pilot, hull, escort count, danger and pre-premium terms matched 5dd4d1de. The new census found 5,959 hideouts and 3,053 lanes. The approach reserves the encounter even while waiting for terrain. A scout can answer a nearby attack without chasing a trader out of the battle.
+
+Both builds used the first local procedural warrant or faction patrol, flew to its site and returned to the departure port. The 138 matched careers ran sequentially, with seeds 4242–4261 for solo hunters and 4242–4244 for each hired configuration. The full tables and phone traces are under ignored output/, with the report in output/waves-results.md. All 1,250 tuned warrant legs stayed below a minute of waiting. The longest wait was 22.2 s. The eight legs without a sighting ended in a tow.
+
+| Tier | Hires | Net cr/min, baseline → tuned | Change | Net cr/paid, baseline → tuned | Paid warrants |
+| --- | --- | --- | --- | --- | --- |
+| I | 0 | 6,347 → 7,112 | +12.1% | 16,050 → 15,724 | 363 → 412 |
+| II | 0 | 16,499 → 17,990 | +9.0% | 49,905 → 52,396 | 301 → 312 |
+| II | 1 | 14,983 → 15,634 | +4.3% | 44,476 → 46,375 | 46 → 46 |
+| III | 0 | 36,054 → 42,174 | +17.0% | 101,681 → 105,875 | 323 → 364 |
+| III | 1 | 34,471 → 41,564 | +20.6% | 98,355 → 101,203 | 48 → 56 |
+| III | 2 | 32,799 → 36,230 | +10.5% | 87,749 → 91,330 | 51 → 54 |
+
+With the full approved premiums, tier II and III solo income was 13.6% and 24.0% above baseline. New local tier II and III hideout and lane jobs now guarantee 500 cr per scout and per extra arrival. Other rates and accepted contracts keep their terms. The 40 affected solo careers were flown again. Tier III remains above the 10% target. Its 760 cr/min in guaranteed additions accounts for only part of the 6,120 cr/min difference. The pilot completed 41 more warrants. No underlying fee, intercept bonus or loot rate was cut.
+
+Tier I tows on accepted legs rose from 13/382 to 26/418, up 2.82 percentage points. For legs with a sighting the increase was 1.98 points. Escorted ace Morrigans accounted for 5/22 and 7/20 respectively. All-leg tier I tows fell from 49/527 to 26/698, including 36 baseline repositioning losses on seed 4246. Solo tier III ace tows fell from 15/281 to 10/314.
+
+The Mourning Line comparison used the same entry with and without two arriving pilots. Cold SwiftShader runs stalled for over a second even in the empty field. The pilots' hulls were already resident. WebGL linked programs for streaming wrecks. Preparing the booked hulls, cuts and scenery ahead of entry removed all observed post-entry links. Warm worst frames without and with the group were 1,817 / 1,817 ms on the emulated Pixel and 717 / 333 ms on the emulated iPhone. The remaining Pixel first draw is still slow. Physical handset performance remains unverified.
+
+Final npm test passed all 2,314 tests with no skips.

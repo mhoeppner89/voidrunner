@@ -124,6 +124,8 @@ function chatterScript(add) {
         const patrol=['backup','hunter','friendly','cold'].includes(event);
         leaves(lines,'MEMORY_LINES.'+event,(p,t)=>add('careerMemory',p,patrol?patrols:Object.values(rivalVoices),t,{urgent:['backup','hunter','cold','escape','death'].includes(event)}));
     }
+    for(const [key,text] of Object.entries(literal(declaration('wingOrders','CAREER_WING_LINES'))))
+        add('wingOrders','CAREER_WING_LINES.'+key,['wing-a','wing-b'],text,{urgent:true});
     for (const [who,orders] of Object.entries(literal(declaration('wingOrders','WING_REPLIES'))))
         leaves(orders,'WING_REPLIES.'+who,(k,t)=>add('wingOrders',k,who==='rin'?'rin':['paul','stock-wing'],t,{urgent:true}));
     for (const item of TRAVEL_RADIO) add('tutorialRadio','TRAVEL_RADIO.'+item.id,

@@ -231,6 +231,9 @@ test('a hostile pilot only makes wing calls while a wingmate can hear them', () 
     for (const event of ['cover','guns','drive','flank']) assert.equal(s.tacticalBark(lone,event),false);
     assert.deepEqual(heard,[]);
     const wingmate=fighter(s,[60,0,100]);
+    wingmate.poweredDown=true;
+    assert.equal(s.tacticalBark(lone,'drive'),false);
+    wingmate.poweredDown=false;
     assert.equal(s.tacticalBark(lone,'drive'),true);
     assert.equal(heard.length,1);
     wingmate.hull=0;
@@ -493,6 +496,7 @@ test('a wingman retries a suppressed tail warning and speaks once during the pur
 
 test('an unpinned mission transmission owns the bar until its display timer finishes', t => {
     const s=session(), enemy=fighter(s,[0,0,100]), companion=fighter(s,[0,20,0]);
+    fighter(s,[60,0,100]); // The disabled companion cannot receive the enemy's wing calls.
     companion.storyPersonId='rin';
     const bar={classList:{add(){},remove(){}},style:{},setAttribute(){}};
     const ui=Object.assign(Object.create(GameUI.prototype),{
