@@ -2725,3 +2725,13 @@ The hunter panel used 45-minute careers. Solo runs used seeds 4242–4261 and hi
 | III | 2 | 15.4 → 28.8 | 29,519 → 44,958 |
 
 Balance remains open. The approved guaranteed additions and intercept rates are unchanged. Solo II two-group jobs took 21.8 seconds and III three-group jobs took 32.5 seconds. III paid warrants rose from 307 to 367 and tows across all legs rose from 14 to 60. Removing estimated premiums from the ledger alone leaves about 18,200 and 34,500 cr/min in II and III. Freight controls matched exactly. The three Redwake gate runs peaked at two active enemies each, with two clears and one tow. See output/waves-results.md for the full local measurements. The physical phone soak, forced loss panel and recovered equipment counts remain unverified.
+
+## 2026-12-13 — Career hideouts, lane warrants and port defense
+
+Procedural boards now send hunters and patrols into cover or onto a charted hyperdrive lane. The all-board census found 7,012 hideouts and 2,902 lanes in 9,914 offers. Returning pilots can still fly old port warrants. Field approaches now account for overlapping instances. A missed return approach reacquires the port instead of circling it. A rare port defense outside Helios Verge brings in two security fighters and pays 5,000 cr and two standing for helping. Docking passes for free. No new voice lines.
+
+The matched panel and frame data are in the ignored output/waves-results.md. All 378 careers and six gate trials ran sequentially. Flight fixtures used the original 5dd4d1de and dc9f35f7 with 20 seeds per solo circuit and three per hired configuration. Eight pilot runs were replaced after route corrections. Of 2,397 accepted jobs, 49 missed the mark, including 47 tows. Five holds exceeded 60 seconds. Tier I solo hunter tows rose from 10 to 95 across all legs. The longest eligible career had only 1,630 flight seconds, so the raid clock was verified in integration tests. Software-rendered Pixel 7 and iPhone landscape checks showed frame stalls over a second at Mourning Line. No physical phones were connected.
+
+Tier II and III multi-group medians were 19.4 and 22.9 seconds. Solo tier III ace tows were 22 of 364. Hunter income was 41.3% and 42.9% above baseline in II and III. New local tier II and III jobs now pay no additional wave premium. Existing jobs, travel terms and gate bands keep their rates. Subtracting the measured premiums still projects 31.9% and 30.8% excess income at fixed outcomes. The full balance panel was not repeated. A separate post-adjustment Nacre–Shepherd run had 22 ring jobs, 21.1 seconds median combat and two tows.
+
+Final npm test passed 2,310 of 2,310. Voice extraction retained 4,347 bilingual speaker lines.
