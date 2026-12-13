@@ -567,6 +567,10 @@ const withAuthoredLocalOffer = (offers, locationId, save, cycle = boardCycle(sav
             faction:port.faction === 'pirates' ? 'concord' : port.faction,
             danger:2 + regionAt(save.world, zone).danger, deadline:null, deposit:0,
             reward:warrantReward(locationId, zone, pilot.tier, hullId, escortCount, save.player.guildRank.bounty, save.world)};
+        if (nest.plan) {
+            warrant.plan = nest.plan;
+            warrant.reward += nest.plan.premium;
+        }
         warrant.title = missionTitle(warrant);
         warrant.briefing = missionBriefing(warrant);
         ordinaryOffers.push(warrant);

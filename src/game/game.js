@@ -3280,7 +3280,7 @@ export class GameSession extends FieldCollision {
             if (frontier && frontier.nextAt <= this.save.world.time) {
                 const slot = frontier.sectors[SYSTEMS[this.save.player.systemId].sectorId];
                 // An engaged band cannot relocate halfway through a fight.
-                if (slot.nest && slot.due <= this.save.world.time && this.ships.some(ship =>
+                if (slot.nest && !slot.nest.plan && slot.due <= this.save.world.time && this.ships.some(ship =>
                     ship.nestId === slot.nest.id && ship.hostile && ship.hull > 0)) slot.due += 60;
             }
             advanceFrontier(this.save);
@@ -11900,7 +11900,7 @@ export class GameSession extends FieldCollision {
         if (this.lostTargetId === ship.id) this.lostTargetId = undefined;
         cancelScheduledSailing(this,ship);
         ship.surrendered = true;
-        if (ship.nestId) this.resolveNestGuard(ship);
+        if (ship.nestId && !ship.encounterId) this.resolveNestGuard(ship);
         ship.hostile = false;
         ship.fleeing = false;
         ship.targetId = undefined;
@@ -12512,7 +12512,7 @@ export class GameSession extends FieldCollision {
         if (!this.arena && !this.activeRace && !this.save.player.raceReturn && !ship.captured && ship.faction === 'pirates') {
             if (credited || this.ships.some(s => s.id === attackerId && s.role === 'patrol' && s.faction !== 'pirates'))
                 pirateKilled(this.save, ship.pilot?.tier);
-            if (ship.nestId && !ship.surrendered) this.resolveNestGuard(ship);
+            if (ship.nestId && !ship.encounterId && !ship.surrendered) this.resolveNestGuard(ship);
         }
         this.handleTutorialEvent('ship-defeated', {
             shipId: ship.id,
@@ -12737,6 +12737,11 @@ export class GameSession extends FieldCollision {
         this.nestCheckAt = this.save.world.time + .5;
         if (!memoryEncounterOpen(this) || this.ships.some(ship => ship.nestId === nest.id
             && ship.hull > 0 && !ship.surrendered && !ship.captured)) return;
+        if (nest.plan) {
+            const point = new THREE.Vector3(...gate.position);
+            point.y += 700;
+            return startBattle(this,nest,point);
+        }
         // A fixed formation above the gate, clear of the aperture. Surviving
         // slots return to that same staging point after departure or reload.
         const group = [], region = liveRegion(this.save.world, nest.system, nest.zone);
@@ -12767,16 +12772,24 @@ export class GameSession extends FieldCollision {
     updateBountySpawns() {
         if (this.waveOwner) return tickBattle(this);
         if (this.save.player.dockedAt || this.playerDocking || this.activeRace || this.galaxyJump) return;
-        const saved = this.save.activeMissions.find(m => m.battle && m.battle.suspendedAt == null);
+        const nest = localNest(this.save.world, this.save.player.systemId);
+        const saved = nest?.battle && nest.battle.suspendedAt == null ? nest
+            : this.save.activeMissions.find(m => m.battle && m.battle.suspendedAt == null);
         if (saved) {
             startBattle(this,saved);
             return;
         }
         if (isTutorialGuided(this.save) || this.save.world.distress?.active || this.activeFrigateEncounterNearby()) return;
-        const nest = localNest(this.save.world, this.save.player.systemId);
-        if (nest && !this.arena) this.updateNest(nest);
         const player = vec(this.save.player.position);
-        for (const mission of this.save.activeMissions) {
+        // Returning pilots have first claim at a shared site. The active list
+        // is already in acceptance order. Avoid sorting it on each flight tick.
+        const missions = this.save.activeMissions;
+        const returning = missions.find(m => m.battle && !m.escapedVisit
+            && LOCATIONS[m.targetZone]?.systemId === this.save.player.systemId
+            && tupleDistanceSq(this.save.player.position,LOCATIONS[m.targetZone].position)
+                <= ((LOCATIONS[m.targetZone].dockRadius ?? LOCATIONS[m.targetZone].radius)+190)**2);
+        if (!returning && nest && !this.arena && this.updateNest(nest)) return;
+        for (const mission of returning ? [returning] : missions) {
             if (mission.nest || mission.kind !== 'bounty' || !mission.targetZone || !mission.targetName)
                 continue;
             if (this.ships.some((entry) => entry.missionId === mission.id && entry.hull > 0))
@@ -12803,7 +12816,7 @@ export class GameSession extends FieldCollision {
                     || mission.escapedVisit || this.missionCommsActive() || !memoryEncounterOpen(this))continue;
                 spawnRival(this,this.encounterPosition(seededRandom(mission.id+':'+rival.meetings),1200),mission);
                 recordSortieEncounter(this.save,'mission',mission.id);
-                continue;
+                return;
             }
             if(this.ships.some(s=>s.memoryHunter && s.hull>0 || s.rival && s.hostile && s.hull>0))continue;
             // Two warrants can point at the same port. Wait for the first
@@ -12861,6 +12874,7 @@ export class GameSession extends FieldCollision {
             this.threatAcquireTarget();
             this.ui.pushEvent(t('Warrant target detected: {name}', { name: mission.targetName }), 'danger', 5600, t('Target detected'));
             this.audio.play('threat');
+            return;
         }
     }
     missionEncounterPressure() {

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {session} from '../helpers/session.mjs';
 import {GameUI} from '../../src/game/ui.js';
 import {createNewSave, hydrateSave} from '../../src/game/save.js';
+import {suspendBattle} from '../../src/game/careerWaves.js';
 import {advanceFrontier, pirateKilled, localNest} from '../../src/game/frontier.js';
 import {careerRegion, liveRegion, careerLootTier, careerGroupSize} from '../../src/game/careerDanger.js';
 import {SYSTEMS, directlyConnectedSystems, jumpPiracyRisk} from '../../src/game/galaxy.js';
@@ -84,7 +85,7 @@ function visitNest(s) {
     const port = MISSION_LOCATION_IDS.find(id => LOCATIONS[id].systemId === nest.system && LOCATIONS[id].services.missions);
     refreshMissionOffers(save, true);
     const offer = world.offers[port].find(m => m.nest);
-    assert.equal(offer.reward, warrantReward(port, nest.zone, nest.pilot.tier, nest.hullId, nest.escortCount, 0, world));
+    assert.equal(offer.reward, warrantReward(port, nest.zone, nest.pilot.tier, nest.hullId, nest.escortCount, 0, world) + nest.plan.premium);
     assert.ok(acceptMission(save, port, nest.id).ok);
     player.position = [...LOCATIONS[nest.zone].position];
     player.position[2] += 500;
@@ -123,22 +124,29 @@ test('one staging site per sector, same-sector pressure and movement, live local
 test('a nest pays once after all defenders are gone, persists losses, and keeps its system quiet for an hour', () => {
     const s = flight(), nest = visitNest(s);
     s.updateBountySpawns();
-    assert.equal(s.ships.length, nest.escortCount + 1);
-    assert.ok(s.ships.every(ship => ship.hostile && ship.nestId === nest.id));
-    const leader = s.ships[0];
-    assert.equal(leader.name, nest.targetName);
-    s.destroyShip(leader, 'player');
+    assert.equal(s.ships.length, 2);
+    assert.ok(s.ships.every(ship => ship.hostile && ship.nestId === nest.id && ship.nestIndex > 0));
+    s.destroyShip(s.ships[0], 'player');
     assert.equal(s.save.activeMissions.length, 1);
     const resumed = flight();
     resumed.save = reload(s.save);
     resumed.updateBountySpawns();
-    assert.equal(resumed.ships.length, nest.escortCount);
-    assert.ok(resumed.ships.every(ship => ship.nestIndex > 0));
+    assert.deepEqual(resumed.ships.map(h=>h.nestIndex),[2]);
     const {save} = resumed, {world} = save;
     const reward = save.activeMissions[0].reward;
-    for (const ship of resumed.ships.slice(1)) resumed.destroyShip(ship, 'player');
+    while (!resumed.ships.some(h=>h.nestIndex===0)) {
+        for (const h of resumed.ships) if (h.hull>0) resumed.destroyShip(h,'player');
+        resumed.updateBountySpawns();
+        assert.ok(resumed.waveOwner.battle.warning);
+        advance(save,5);
+        resumed.updateBountySpawns();
+    }
+    const leader = resumed.ships.find(h=>h.nestIndex===0);
+    assert.equal(leader.name,nest.targetName);
+    resumed.destroyShip(leader,'player');
+    assert.equal(save.activeMissions.length,1);
     const before = save.player.credits;
-    resumed.surrenderShip(resumed.ships[0], {action:'down'});
+    resumed.surrenderShip(resumed.ships.find(h=>h.hull>0), {action:'down'});
     assert.equal(save.player.credits - before, reward);
     assert.equal(save.activeMissions.length, 0);
     assert.equal(world.bountyKills.filter(name => name === nest.targetName).length, 1);
@@ -184,9 +192,17 @@ test('a pirate port offers the Concord contract, but the band is present without
     save.player.position = [...LOCATIONS[nest.zone].position];
     save.player.position[2] += 500;
     s.updateBountySpawns();
-    assert.equal(s.ships.length, nest.escortCount + 1);
+    assert.equal(s.ships.length, 2);
     assert.ok(s.ships.every(ship => ship.hostile && ship.nestId === nest.id && !ship.missionId));
-    for (const ship of s.ships) s.destroyShip(ship, 'player');
+    for (let i=0; i<nest.plan.groups.length; i++) {
+        for (const ship of s.ships) if (ship.hull>0) s.destroyShip(ship,'player');
+        if (s.waveOwner) {
+            s.updateBountySpawns();
+            advance(save,5);
+            s.updateBountySpawns();
+        }
+    }
+    assert.equal(s.ships.length,nest.escortCount+1);
     assert.equal(save.world.bountyKills.length, 0);
     assert.equal(save.world.frontier.offsets.slatefall, -.1);
     refreshMissionOffers(save);
@@ -238,4 +254,47 @@ test('pirate bands never stage in the start system', () => {
         assert.ok((liveRegion(save.world, 'helios-verge').danger) <= .30);
     }
     assert.ok(seen.size > 1, 'the Helios March band still moves between systems');
+});
+
+test('a warning holds the gate, then a withdrawn band moves with its original pilots and losses', () => {
+    const s = flight(), nest = visitNest(s);
+    s.updateBountySpawns();
+    s.destroyShip(s.ships[0],'player');
+    const survivor = s.ships[1];
+    const hull = survivor.hull -= 12;
+    advance(s.save,10);
+    s.updateBountySpawns();
+    assert.ok(nest.battle.warning);
+    const sector = s.save.world.frontier.sectors[nest.sector];
+    advance(s.save,sector.due-s.save.world.time);
+    assert.equal(sector.nest,nest);
+    suspendBattle(s);
+    advance(s.save,61);
+    const moved = sector.nest;
+    assert.notEqual(moved.zone,nest.zone);
+    assert.equal(moved.battle.warning,undefined);
+    assert.equal(moved.defeated,2);
+    assert.equal(s.save.activeMissions[0].targetZone,moved.zone);
+    const r = flight();
+    r.save = reload(s.save);
+    r.save.player.systemId = moved.system;
+    r.save.player.position = [...LOCATIONS[moved.zone].position];
+    r.save.player.position[2] += 500;
+    r.updateBountySpawns();
+    assert.deepEqual(r.ships.map(h=>h.nestIndex),[2]);
+    assert.equal(r.ships[0].hull,hull);
+    assert.equal(r.ships[0].id,survivor.id);
+    assert.ok(Math.hypot(...r.ships[0].position.map((x,i)=>x-r.save.player.position[i])) < 1200);
+});
+
+test('legacy gate bands keep their mask and simultaneous formation', () => {
+    const s = flight(), nest = visitNest(s);
+    delete nest.plan;
+    delete s.save.activeMissions[0].plan;
+    nest.defeated = 2;
+    s.save = reload(s.save);
+    s.updateBountySpawns();
+    assert.equal(s.ships.length,nest.escortCount);
+    assert.ok(s.ships.every(h=>h.nestIndex!==1));
+    assert.ok(!s.waveOwner);
 });

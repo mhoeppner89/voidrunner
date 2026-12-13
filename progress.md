@@ -2708,3 +2708,5 @@ Career waves follow-up. The approved design keeps short intercepts and prices ad
 Patrol slice. One session owns the group timer and inbound marker. The fixed-step fixtures cover timed arrivals, final surrender, lost scouts, magazine state, a partial warning and a withdrawn visit.
 
 Bounty and wing slice. A crew shot can finish a warrant after ejection. A surrendered mark remains boardable. The escort breaks off and jumps five seconds after the mark is secured. Extra scouts leave no trade cargo or equipment.
+
+Gate bands now use the frontier mask for every arrival and keep their pilots across moves. The frontier tests exercise contracted and wild bands, old simultaneous formations and a relocation while withdrawn.

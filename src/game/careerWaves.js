@@ -156,6 +156,11 @@ function stage(s,job,slots,positions,restoring = false) {
         Object.assign(ship,{encounterId:job.id, encounterSlot:i, scout:spec.scout,
             warrantMark:i === 0 && !job.factionPatrol && job.kind !== 'nest',
             id:'contract-'+job.id+'-'+i, playerIdentified:true, mugCapable:false, dark:false, cargo:{}});
+        if (job.kind === 'nest') {
+            ship.nestId = job.id;
+            ship.nestIndex = i;
+            ship.missionId = undefined;
+        }
         if (state) restoreShip(ship,state);
         if (fighting(ship)) group.push(ship);
         if (!restoring || b.suspendedAt != null)
@@ -221,7 +226,7 @@ export function startBattle(s,job,preferred) {
 
 export function tickBattle(s) {
     const job = s.waveOwner, b = job.battle, {world,player} = s.save, now = world.time;
-    if (!s.save.activeMissions.includes(job)) { release(s,job); return; }
+    if (job.kind !== 'nest' && !s.save.activeMissions.includes(job)) { release(s,job); return; }
     if (player.dockedAt || s.galaxyJump || s.hyperdriveFx === 'active' || s.activeRace
         || LOCATIONS[b.site].systemId !== player.systemId || job.fieldEntrance && s.activeInstanceId !== b.site)
         return suspendBattle(s);
@@ -270,6 +275,11 @@ export function resolveBattleSlot(s,ship,credited,surrender = false) {
     if (b.resolved & bit) return;
     b.resolved |= bit;
     if (credited) b.participated = true;
+    if (job.kind === 'nest') {
+        s.resolveNestGuard(ship);
+        if (job.defeated === (1 << job.plan.slots.length)-1) release(s,job);
+        return;
+    }
     if (!job.factionPatrol) {
         if (!ship.warrantMark) return;
         // A won interception ends here, even if a close escort is untouched.
