@@ -1,0 +1,149 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {Vector3, Quaternion} from 'three';
+import {career} from '../helpers/crew.mjs';
+import {createNewSave, hydrateSave} from '../../src/game/save.js';
+import {LOCATIONS, MISSION_LOCATION_IDS, hyperdriveArrivalRadius} from '../../src/game/data.js';
+import {completeSiteWork, fliesLane, generateMissionOffers, missionBriefing, missionTargetId} from '../../src/game/missions.js';
+import {getLanguage, setLanguage} from '../../src/game/i18n.js';
+
+function offers(save, port, test) {
+    for (let i=0; i<100; i++) {
+        const job = generateMissionOffers(port,save,7,i).find(test);
+        if (job) return {...job,status:'active'};
+    }
+    assert.fail(port);
+}
+function visit(s,id,offset=0) {
+    const site = LOCATIONS[id], p = s.save.player;
+    p.systemId = site.systemId;
+    p.position = [...site.position];
+    p.position[2] += hyperdriveArrivalRadius(site) + offset;
+    p.dockedAt = undefined;
+    s.updateActiveInstance(true);
+}
+
+test('procedural boards post hideouts or public lanes, including both kinds of patrol', () => {
+    const save = createNewSave(4242,{tutorial:false});
+    Object.assign(save.player.reputation,{concord:40,alliance:40});
+    let total=0, lanes=0, patrols=0, sweeps=0;
+    const sites = new Set();
+    for (const port of MISSION_LOCATION_IDS) for (let i=0;i<20;i++) {
+        for (const job of generateMissionOffers(port,save,7,i)) {
+            if (job.authored || job.rival || job.nest || !['patrol','bounty'].includes(job.kind)) continue;
+            const site = LOCATIONS[job.targetZone ?? job.destination];
+            assert.ok(!site.dockRadius && !site.discoveryRouteId,site.id);
+            if (job.factionPatrol) patrols++;
+            if (job.kind === 'patrol') sweeps++;
+            else if (!job.factionPatrol) { total++; if (job.laneFrom) lanes++; }
+            if (job.laneFrom) {
+                assert.equal(LOCATIONS[job.laneFrom].systemId,site.systemId);
+                assert.equal(site.kind,'jump-point');
+            } else {
+                assert.ok(['field','rings','graveyard','waypoint'].includes(site.kind));
+                assert.doesNotMatch(site.id,/inspection|transfer|relay|recorder/);
+                sites.add(site.id);
+            }
+        }
+    }
+    assert.ok(patrols && sweeps);
+    assert.ok(lanes/total > .25 && lanes/total < .35);
+    for (const id of ['shardbelt','mourning-line','pale-rings','thunderhead-deck','sidereal:the-veil',
+        'needlepoint:blind-vault','siltbank:black-mare','dovetail:demolition-pocket','keelward:breaker-ribs','anvil:hammer-scar'])
+        assert.ok(sites.has(id),id);
+});
+
+test('a charted lane drops the drive halfway, with the scouts first and the mark last', () => {
+    const s = career(), p = s.save.player;
+    const m = offers(s.save,'rivet-yard',m => m.laneFrom === 'rivet-yard' && m.plan?.groups.length === 2);
+    s.save.activeMissions = [m];
+    const lang = getLanguage();
+    try {
+        for (const code of ['en','de']) {
+            setLanguage(code);
+            const brief = missionBriefing(m);
+            for (const text of [m.targetName,LOCATIONS[m.laneFrom].name,LOCATIONS[m.targetZone].name])
+                assert.ok(brief.includes(text),brief);
+        }
+    } finally { setLanguage(lang); }
+    visit(s,m.laneFrom);
+    const start = new Vector3(...p.position), end = new Vector3(...LOCATIONS[m.targetZone].position);
+    p.navTargetId = missionTargetId(s.save,m);
+    assert.equal(p.navTargetId,m.targetZone);
+    const reverse = {...p, position:end.toArray()};
+    assert.ok(fliesLane(reverse,m,m.laneFrom));
+    assert.ok(!fliesLane(reverse,m,m.targetZone));
+    p.rotation = new Quaternion().setFromUnitVectors(new Vector3(0,0,-1),end.clone().sub(start).normalize()).toArray();
+    s.updateBountySpawns();
+    assert.equal(s.waveOwner,undefined);
+    s.toggleHyperdrive();
+    assert.equal(s.hyperdriveFx,'spooling');
+    for (let i=0;i<800 && s.autopilot;i++) s.updateSimulation(1/60,{});
+    assert.equal(s.hyperdriveFx,'interrupt');
+    assert.ok(Math.abs(start.distanceTo(new Vector3(...p.position))/start.distanceTo(end)-.5)<.05);
+    assert.equal(s.waveOwner?.id,m.id);
+    const scouts=s.ships.filter(h => h.encounterId === m.id);
+    assert.equal(scouts.length,m.plan.groups[0].length);
+    for (const ship of scouts) {
+        assert.ok(ship.scout && s.hyperdriveInterceptIds.has(ship.id));
+        s.destroyShip(ship,'player');
+    }
+    s.updateBountySpawns();
+    s.save.world.time += 5;
+    s.updateBountySpawns();
+    const mark = s.ships.find(h => h.missionId === m.id);
+    assert.ok(mark && s.hyperdriveInterceptIds.has(mark.id));
+    s.destroyShip(mark,'player');
+    assert.equal(s.hyperdriveInterceptIds.size,0);
+    assert.equal(s.save.activeMissions.length,0);
+});
+
+test('a ring requires its live instance, while an anchored hideout triggers at waypoint drop distance', () => {
+    for (const [port,id] of [['nacre','pale-rings'],['march-needlepoint-relay','needlepoint:blind-vault']]) {
+        const s=career();
+        const job=offers(s.save,port,m => m.targetZone===id);
+        s.save.activeMissions=[job];
+        visit(s,id,8);
+        if (job.fieldEntrance) {
+            s.activeInstanceId=undefined;
+            s.updateBountySpawns();
+            assert.ok(!s.waveOwner);
+            s.updateActiveInstance(true);
+        }
+        s.updateBountySpawns();
+        assert.equal(s.waveOwner?.id,job.id);
+    }
+});
+
+test('legacy accepted port warrants still fly, stale port postings retire', () => {
+    const s=career();
+    const job=offers(s.save,'helix',m => m.hideout && m.plan?.tier===1);
+    delete job.hideout;
+    delete job.fieldEntrance;
+    job.targetZone='rook';
+    s.save.activeMissions=[job];
+    s.save.world.offers.helix=[{...job,status:'offered',id:'helix-0-legacy'}];
+    s.save=hydrateSave(JSON.parse(JSON.stringify(s.save)));
+    assert.ok(!s.save.world.offers.helix.some(m => m.id==='helix-0-legacy'));
+    visit(s,'rook');
+    s.save.player.position[2]=LOCATIONS.rook.position[2]+LOCATIONS.rook.dockRadius+150;
+    s.updateBountySpawns();
+    assert.ok(s.ships.some(h=>h.missionId===job.id));
+});
+
+test('a survey patrol on a lane reports at the midpoint without an ambush or an endpoint shortcut', () => {
+    const s=career(), p=s.save.player;
+    const job=offers(s.save,'march-needlepoint-relay',m=>m.kind==='patrol' && m.laneFrom);
+    s.save.activeMissions=[job];
+    visit(s,job.destination);
+    assert.deepEqual(completeSiteWork(s.save,'patrol'),[]);
+    visit(s,job.laneFrom);
+    p.navTargetId=job.destination;
+    const heading=new Vector3(...LOCATIONS[job.destination].position).sub(new Vector3(...p.position)).normalize();
+    p.rotation=new Quaternion().setFromUnitVectors(new Vector3(0,0,-1),heading).toArray();
+    s.toggleHyperdrive();
+    for(let i=0;i<800 && s.save.activeMissions.length;i++) s.updateSimulation(1/60,{});
+    assert.equal(s.save.activeMissions.length,0);
+    assert.equal(s.hyperdriveFx,'active');
+    assert.ok(!s.waveOwner);
+});

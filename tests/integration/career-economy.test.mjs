@@ -16,7 +16,7 @@ test('advertised wings survive promotion, reload and spawning', () => {
         let offer;
         for (let cycle = 0; cycle < 30 && !offer; cycle++)
             offer = generateMissionOffers('helix', save, 7, cycle).find(m => m.kind === 'bounty'
-                && m.escortCount === count && LOCATIONS[m.targetZone].systemId === save.player.systemId);
+                && m.hideout && m.escortCount === count && LOCATIONS[m.targetZone].systemId === save.player.systemId);
         assert.ok(offer);
         const wording = count ? 'Flies with one wingman.' : 'Flies solo.';
         assert.ok(offer.briefing.includes(wording));
@@ -28,6 +28,7 @@ test('advertised wings survive promotion, reload and spawning', () => {
         assert.equal(s.save.player.guildRank.bounty, 3);
         assert.ok(missionBriefing(active).includes(wording));
         assert.equal(active.reward, offer.reward);
+        s.activeInstanceId = active.targetZone;
         s.save.player.position = [...LOCATIONS[active.targetZone].position];
         s.activeFrigateEncounterNearby = () => false;
         s.visibleSpawnPosition = position => position;
@@ -47,10 +48,11 @@ test('a tier III warrant keeps its pilot, hull and premium after promotion and r
     const s = session(), save = s.save;
     s.arena = null;
     save.player.systemId = 'redwake';
-    const offer = generateMissionOffers('blackglass',save,7,4).find(m=>m.hullId==='lancer' && m.targetZone==='cinder');
+    const offer = Array.from({length:30},(_,i)=>generateMissionOffers('blackglass',save,7,i)).flat()
+        .find(m=>m.hullId==='lancer' && m.targetZone==='redwake-belt');
     assert.equal(offer.pilot.tier, 'ace');
-    assert.ok(offer.reward + (offer.complication?.bonus ?? 0) >= warrantReward('blackglass','cinder','ace','lancer',offer.escortCount,0));
-    assert.ok(offer.reward + (offer.complication?.bonus ?? 0) > warrantReward('blackglass','cinder','ace','demon',offer.escortCount,0));
+    assert.ok(offer.reward + (offer.complication?.bonus ?? 0) >= warrantReward('blackglass',offer.targetZone,'ace','lancer',offer.escortCount,0));
+    assert.ok(offer.reward + (offer.complication?.bonus ?? 0) > warrantReward('blackglass',offer.targetZone,'ace','demon',offer.escortCount,0));
     save.world.offers.blackglass = [offer];
     assert.ok(acceptMission(save,'blackglass',offer.id).ok);
     awardCareerProgress(save,'bounty',150,'concord');
@@ -59,8 +61,9 @@ test('a tier III warrant keeps its pilot, hull and premium after promotion and r
     const active = s.save.activeMissions[0];
     assert.equal(active.reward,offer.reward);
     assert.equal(active.hullId,offer.hullId);
-    s.save.player.position = [...LOCATIONS.cinder.position];
-    s.save.player.position[2] += LOCATIONS.cinder.dockRadius + 150;
+    s.activeInstanceId = active.targetZone;
+    s.save.player.position = [...LOCATIONS[active.targetZone].position];
+    s.save.player.position[2] += LOCATIONS[active.targetZone].radius - 60;
     s.hyperdriveInterceptIds = new Set();
     s.wreckNodes = [];
     s.ui.pushSensor = s.ui.showPilotLine = () => {};
@@ -174,8 +177,8 @@ test('the route sets sealed freight rates and only an empty departure earns the 
             assert.ok(lot >= (express ? 2 : 3) && lot <= (express ? 5 : 6));
             assert.equal(job.reward, Math.round((4500 + rate * job.quantity) * risk * (express ? 1.15 : 1)));
         }
-        const mark = board.find(m => m.kind === 'bounty' && m.targetZone === to);
-        const purse = warrantReward(from, to, mark.pilot.tier, mark.hullId, mark.escortCount, 0);
+        const mark = board.find(m => m.kind === 'bounty' && m.hideout && LOCATIONS[m.targetZone].systemId === LOCATIONS[from].systemId);
+        const purse = warrantReward(from, mark.targetZone, mark.pilot.tier, mark.hullId, mark.escortCount, 0);
         const dedicated = extra ? Math.round(purse * .6) : 0;
         assert.equal(mark.reward, purse - dedicated + (mark.plan?.premium ?? 0));
         assert.equal(mark.complication.bonus, bonus + dedicated);

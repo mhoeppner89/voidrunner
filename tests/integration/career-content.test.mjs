@@ -27,7 +27,7 @@ test('Paul leads free pilots to the ledger once, never during the family search'
             refreshMissionOffers(save, true);
             assert.deepEqual(barMessagesAt(save, 'rook'), []);
             assert.ok(!posted(save, 'rook', 'paul-tag-1'));
-            assert.ok(!save.world.offers.rook.some(m => m.fieldEntrance));
+            assert.ok(!save.world.offers.rook.some(m => m.id.includes('-field-')));
         }
         if (skip) skipTutorialCampaign(save);
         else { quest.stepId = 'complete'; quest.completedAt = 123; }
@@ -84,7 +84,7 @@ test('each bar recording leads to a persistent two-leg job, with retry and a sin
     }
 });
 
-test('field warrants keep a port choice and the site premium, and wait for a visible entrance', () => {
+test('field warrants keep the site premium, and wait for a visible entrance', () => {
     for (const [origin, zone] of [['rook','shardbelt'], ['helix','mourning-line'], ['meridian-prime','foundry-lanes']]) {
         const s = session(), site = LOCATIONS[zone];
         s.arena = undefined;
@@ -93,8 +93,6 @@ test('field warrants keep a port choice and the site premium, and wait for a vis
         for (let cycle = 0; cycle < 100 && !mark; cycle++) {
             const board = generateMissionOffers(origin, s.save, 7, cycle);
             mark = board.find(m => m.fieldEntrance && m.targetZone === zone);
-            if (mark) assert.ok(board.some(m => m.kind === 'bounty' && LOCATIONS[m.targetZone].dockRadius
-                && LOCATIONS[m.targetZone].systemId === site.systemId));
         }
         assert.ok(mark, zone);
         assert.equal(mark.reward, warrantReward(origin, zone, mark.pilot.tier, mark.hullId, mark.escortCount, 0));

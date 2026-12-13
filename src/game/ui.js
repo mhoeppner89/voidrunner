@@ -4716,6 +4716,7 @@ export class GameUI {
     }
     missionProgress(mission) {
         if (mission.plan) {
+            if (mission.factionPatrol && mission.laneFrom) return t('Drive off all raiders.');
             if (mission.factionPatrol || mission.nest) return t('Drive off all raiders at {site}.', {site:LOCATIONS[mission.targetZone].name});
             return t('Destroy or capture {name}.', {name:mission.targetName});
         }

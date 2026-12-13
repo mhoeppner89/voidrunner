@@ -1038,11 +1038,14 @@ export const hydrateSave = (candidate) => {
         if (!mission) return false;
         pinWarrant(mission, save.player);
         if (mission.plan && !LOCATIONS[mission.targetZone]) return false;
+        if (mission.laneFrom && (!LOCATIONS[mission.laneFrom]?.dockRadius
+            || LOCATIONS[mission.laneFrom].systemId !== LOCATIONS[mission.targetZone ?? mission.destination]?.systemId)) return false;
         return restoreWarrant(mission,save.world.seed,save.world.time);
     };
     save.activeMissions = save.activeMissions.filter(restoreJob);
     for (const [id,board] of Object.entries(save.world.offers))
-        if (Array.isArray(board)) save.world.offers[id] = board.filter(restoreJob);
+        if (Array.isArray(board)) save.world.offers[id] = board.filter(m => restoreJob(m) && !(m.kind === 'bounty'
+            && !m.authored && !m.rival && LOCATIONS[m.targetZone]?.dockRadius));
     migrateTutorialCampaign(save);
     restoreFrontier(save, candidate.world?.frontier);
     // Re-derive market prices from the current base prices on load, so a

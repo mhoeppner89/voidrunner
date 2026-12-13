@@ -51,6 +51,8 @@ function removeWarning(s,b) {
 }
 function release(s, job) {
     removeWarning(s,job.battle);
+    if (job.laneFrom) for (const ship of s.ships)
+        if (ship.encounterId === job.id) s.resolveHyperdriveIntercept(ship);
     s.waveOwner = s.waveRestore = s.waveRetry = s.waveBlocked = undefined;
     s.waveSearch = 0;
     s.fightSince = s.bandQuietAt = undefined;
@@ -184,7 +186,10 @@ function stage(s,job,slots,positions,restoring = false) {
             ship.missionId = undefined;
         }
         if (state) restoreShip(ship,state);
-        if (fighting(ship)) group.push(ship);
+        if (fighting(ship)) {
+            group.push(ship);
+            if (job.laneFrom) s.hyperdriveInterceptIds.add(ship.id);
+        }
         if (!restoring || b.suspendedAt != null)
             s.renderer.spawnHyperdriveStreak?.(ship.position,ship.velocity,undefined,ship.id);
     }
@@ -352,6 +357,7 @@ export function leaveBattle(s,ship) {
         delete job.battle;
         job.escortCount = 0;
         delete job.plan;
+        delete job.laneFrom;
     } else {
         const mark = b.survivors[0];
         mark.fleeing = mark.surrendered = false;

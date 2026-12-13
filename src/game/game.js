@@ -96,7 +96,7 @@ import { SYSTEMS, routeAvailable, getRoute, hasSystem, jumpPiracyRisk, planRoute
 import {careerLootTier,STATION_TRAFFIC_RANGE,STATION_TRAFFIC_TARGET,POLICE_RADIUS,encounterDistances,raidSpawnDistance,traderRaidChance,ambientEncounterCutoffs,DARK_ENCOUNTER_MULT,liveRegion,careerRegion,encounterDelay,careerGroupSize,careerPilotTier,careerCombatHull,portPoliceStrength} from './careerDanger.js';
 import { tradeCommodity, cargoCapacity, cargoFree, cargoMass, recordMarketVisit, refreshAllPrices, SYNDICATE_DEN_FAVOR, tickEconomy } from './economy.js';
 import { InputManager } from './input.js';
-import { acceptMission, changeClaimTerms, checkWarrantCargo, awardCareerProgress, completeBountyMission, completeChartContracts, completeSiteWork, completeMissionsAtDock, discardMission as discardActiveMission, failExpiredMissions, failMission, joinGuild, missionTargetId, missionTitle, refreshMissionOffers, VALUABLE_CARGO_LABELS, } from './missions.js';
+import { fliesLane, acceptMission, changeClaimTerms, checkWarrantCargo, awardCareerProgress, completeBountyMission, completeChartContracts, completeSiteWork, completeMissionsAtDock, discardMission as discardActiveMission, failExpiredMissions, failMission, joinGuild, missionTargetId, missionTitle, refreshMissionOffers, VALUABLE_CARGO_LABELS, } from './missions.js';
 import { RACE_QUEST_ID, createRaceRacers, crossedRaceGate, generateRaceCourse, normalizeRaceRecord, raceCourseUnlocked, racePayout, raceRankLabel, raceRacerTarget, recordRaceResult, stageRaceRacers, updateRaceRacer, advanceRaceRacerGates } from './racing.js';
 import { hashString, hashUnsignedDecimal, mulberrySample, clamp, damp, formatCredits, formatNumber, pick, proceduralCallsign, proceduralVesselName, randomBetween, randomInt, seededRandom } from './random.js';
 import { EntityStore } from './entityStore.js';
@@ -4406,11 +4406,23 @@ export class GameSession extends FieldCollision {
         if(this.save.player.raceReturn){this.save.player.throttle=actions.afterburner&&!actions.fire&&this.save.world.time>=(this.save.player.raceContactUntil??0)?1:0;this.afterburning=this.save.player.throttle>0;if(raceDrive){raceDrive.stabilizerTime=Math.max(0,raceDrive.stabilizerTime-dt);raceDrive.burning=this.afterburning;}}
         else if(raceDrive)this.afterburning=stepRaceDrive(raceDrive,this.afterburning&&this.save.world.time>=(this.save.player.raceContactUntil??0),dt,draftStrength);
         if (this.autopilot) {
+            if (this.hyperdriveEncounterAt !== null && this.save.world.time >= this.hyperdriveEncounterAt && this.laneJob) {
+                const job = this.laneJob;
+                this.laneJob = undefined;
+                if (!this.save.activeMissions.includes(job) || this.waveOwner || this.activeRace || this.save.world.distress?.active
+                    || job.deadline != null && job.deadline < this.save.world.time) this.hyperdriveEncounterAt = null;
+                else if (job.kind === 'patrol') {
+                    job.swept = true;
+                    this.hyperdriveEncounterAt = null;
+                } else this.laneDrop = job;
+            }
             if (this.hyperdriveEncounterAt !== null && this.save.world.time >= this.hyperdriveEncounterAt) {
                 this.hyperdriveEncounterAt = null;
                 // The ambush ends the leg: a call that was still due is gone.
                 this.distressPickupAt = null;
-                this.spawnHyperdriveIntercept();
+                // Stage the group after committing the player's scratch
+                // vectors and updating the local collision instance.
+                if (!this.laneDrop) this.spawnHyperdriveIntercept();
                 this.autopilot=false;this.hyperdriveFx='interrupt';
                 this.hyperdriveFxUntil=this.save.world.time+HYPERDRIVE_INTERRUPT_DURATION;
                 this.snapToCombatSpeed();velocity.copy(vec(this.save.player.velocity));
@@ -6973,8 +6985,8 @@ export class GameSession extends FieldCollision {
                 // Before the warrant ship is spawned, the goal is the POI to
                 // fly to — so target cycling still points you somewhere.
                 else if (mission.targetZone && Object.prototype.hasOwnProperty.call(LOCATIONS, mission.targetZone)) {
-                    const location = LOCATIONS[mission.targetZone];
-                    goals.push({ kind: 'location', id: mission.targetZone, position: location.position, name: location.name });
+                    const location = LOCATIONS[missionTargetId(this.save, mission)];
+                    goals.push({ kind: 'location', id: location.id, position: location.position, name: location.name });
                 }
             }
             else if (mission.kind === 'mining') {
@@ -7549,6 +7561,7 @@ export class GameSession extends FieldCollision {
         else this.renderer?.clearEffects?.();
     }
     clearTransientSpace() {
+        this.laneJob = this.laneDrop = undefined;
         suspendBattle(this);
         this.veilSheets=undefined;this.veilSampleAt=0;
         this.clearCombatDebris();
@@ -7806,6 +7819,7 @@ export class GameSession extends FieldCollision {
         warmAsteroidTerrain(this.save.player.systemId, this.save.player.position, nav.position);
         this.renderer?.prepareDestination?.(nav.position, nav.destinationSystemId ? nav : undefined);
         this.recallMiningDrones('hyperdrive');
+        this.laneJob = this.laneDrop = undefined;
         this.autopilot = true;
         if (approachingAsteroidTerrain(this.save.player.systemId, this.save.player.position, nav.position, SHARDBELT_COLLISION_WARMUP))
             void this.prepareShardbeltGrid();
@@ -7833,7 +7847,16 @@ export class GameSession extends FieldCollision {
             ? jumpPiracyRisk(nav.routeId, this.holdWorth(), { atJumpPoint: false, world:this.save.world, arrivalSystemId:this.save.player.systemId }) * broadcastMultiplier * this.combatEncounterScale()
             : 0;
         const encounterRisk = 1 - (1 - clamp(sectorRisk, 0, 1)) * (1 - clamp(cargoRisk, 0, 1));
-        if (!isTutorialGuided(this.save) && !this.save.world.distress?.active && !hostileInSector && this.hyperdriveCooldownRemaining() <= 0 && rng() < encounterRisk) {
+        // A posted intercept owns this leg. Schedule it from the end of
+        // spool-up so even a short run breaks in open space.
+        const open = !isTutorialGuided(this.save) && !this.save.world.distress?.active && !this.waveOwner && !this.activeRace && !this.arena;
+        this.laneJob = open && this.save.activeMissions.find(m => fliesLane(this.save.player,m,nav.id)
+            && (m.deadline == null || m.deadline > this.save.world.time)
+            && (m.kind === 'patrol' || m.plan));
+        if (this.laneJob) {
+            this.hyperdriveEncounterAt = this.hyperdriveSpoolStartedAt + HYPERDRIVE_SPOOL_SECONDS
+                + player.distanceTo(vec(nav.position)) / (2 * HYPERDRIVE_CRUISE_SPEED);
+        } else if (open && !hostileInSector && this.hyperdriveCooldownRemaining() <= 0 && rng() < encounterRisk) {
             const travelSeconds = HYPERDRIVE_SPOOL_SECONDS + player.distanceTo(vec(nav.position)) / HYPERDRIVE_CRUISE_SPEED;
             this.hyperdriveEncounterRegionId = nav.id;
             this.hyperdriveEncounterAt = this.save.world.time + travelSeconds * randomBetween(rng, 0.4, 0.75);
@@ -12794,6 +12817,20 @@ export class GameSession extends FieldCollision {
         if (this.waveOwner) return tickBattle(this);
         if (this.save.player.dockedAt || this.playerDocking || this.activeRace || this.galaxyJump) return;
         const nest = localNest(this.save.world, this.save.player.systemId);
+        const lane = this.laneDrop;
+        if (lane) {
+            if (!this.save.activeMissions.includes(lane) || this.autopilot || this.arena
+                || LOCATIONS[lane.targetZone].systemId !== this.save.player.systemId) this.laneDrop = undefined;
+            else {
+                if (!this.save.world.distress?.active && !this.activeMug() && !this.ships.some(ship => this.blocksWarrant(ship))
+                    && startBattle(this,lane)) {
+                    this.laneDrop = undefined;
+                    this.threatAcquireTarget();
+                    this.audio.play('threat');
+                }
+                return;
+            }
+        }
         const saved = !this.arena && interruptedBattle(this.save);
         if (saved) {
             startBattle(this,saved);
@@ -12804,13 +12841,13 @@ export class GameSession extends FieldCollision {
         // Returning pilots have first claim at a shared site. The active list
         // is already in acceptance order. Avoid sorting it on each flight tick.
         const missions = this.save.activeMissions;
-        const returning = missions.find(m => m.battle && !m.escapedVisit
+        const returning = missions.find(m => m.battle && !m.laneFrom && !m.escapedVisit
             && LOCATIONS[m.targetZone]?.systemId === this.save.player.systemId
             && tupleDistanceSq(this.save.player.position,LOCATIONS[m.targetZone].position)
                 <= ((LOCATIONS[m.targetZone].dockRadius ?? LOCATIONS[m.targetZone].radius)+190)**2);
         if (!returning && nest && !this.arena && this.updateNest(nest)) return;
         for (const mission of returning ? [returning] : missions) {
-            if (mission.nest || mission.kind !== 'bounty' || !mission.targetZone || !mission.targetName)
+            if (mission.nest || mission.laneFrom || mission.kind !== 'bounty' || !mission.targetZone || !mission.targetName)
                 continue;
             if (this.ships.some((entry) => entry.missionId === mission.id && entry.hull > 0))
                 continue;
@@ -12821,7 +12858,8 @@ export class GameSession extends FieldCollision {
             // Trigger on the dock approach, not the body radius: for planets the
             // radius ring sits INSIDE the auto-dock zone, so a pilot flying in to
             // dock never crossed it and the warrant target never spawned.
-            const approachRadius = zone.dockRadius ?? zone.radius;
+            const approachRadius = mission.hideout && zone.kind === 'waypoint' ? hyperdriveArrivalRadius(zone)
+                : zone.dockRadius ?? zone.radius;
             const rival=this.save.world.rival;
             const namedWarrant=mission.rival || rival?.originalWarrant===mission.id;
             const outsideZone=namedWarrant && zone.kind==='station'
@@ -12847,16 +12885,16 @@ export class GameSession extends FieldCollision {
                 ship.faction === 'pirates' && ship.hullId === 'lancer' && ship.hostile && ship.hull > 0
                 && tupleDistanceSq(ship.position,this.save.player.position) < ENCOUNTER_LOCK_RADIUS ** 2)) continue;
             if (mission.plan && !this.arena) {
-                if (zone.dockRadius) {
+                if (zone.dockRadius || mission.hideout) {
                     if (this.activeMug() || this.ships.some(ship => this.blocksWarrant(ship))) return;
                 } else if (!this.careerFrigateEncounterOpen()) return;
             }
             let spawnPosition;
-            if (mission.fieldEntrance) {
-                if (this.activeInstanceId !== zone.id || this.activeRace || this.activeMug?.()
+            if (mission.fieldEntrance && this.activeInstanceId !== zone.id) continue;
+            if ((mission.fieldEntrance || mission.hideout) && zone.id !== CRUCIBLE) {
+                if (this.activeRace || this.activeMug?.()
                     || this.save.world.distress?.active || this.autopilot || this.save.world.time < (this.fieldWarrantRetry ?? 0)
-                    || this.ships.some(s => s.hostile && s.hull > 0 && !s.surrendered && !s.captured
-                        && tupleDistanceSq(s.position, this.save.player.position) < ENCOUNTER_LOCK_RADIUS ** 2)) continue;
+                    || this.ships.some(s => this.blocksWarrant(s))) continue;
                 // Aim into the field from the actual arrival bearing. Do not
                 // push a checked spawn back out to the body's clearance shell.
                 const inward = vec(zone.position).sub(player);
