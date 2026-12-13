@@ -3896,9 +3896,9 @@ export class GameUI {
                 <p>${hired?escapeHtml(status):formatCredits(pilot.fee)}</p>${hired?`<small>${t('Sorties')} · ${pilot.sorties}</small>`:''}</div><div class="crew-actions">${actions.join('')}</div></article>`;
         };
         const offers=crewOffers(this.save).filter(p=>!wing.pilots.some(h=>p.id===h.id));
-        return `<section class="crew-desk"><div class="sx-panel sx-panel-head"><h2>${t('YOUR WING')} · ${wing.pilots.filter(p=>p.ship).length}/${seats}</h2>
-            <span>${t('10% each on jobs and bounties')}</span>
-            <span>${!seats?t('Tier II ship required'):!hulls.length?t('No spare ship here'):''}</span></div>
+        const note=!seats?t('Tier II ship required'):!hulls.length?t('No spare ship here'):'';
+        return `<section class="crew-desk"><div class="sx-panel crew-head"><div class="sx-panel-head"><h3>${t('YOUR WING')} · ${wing.pilots.filter(p=>p.ship).length}/${seats}</h3>
+            <span class="crew-terms">${t('10% each on jobs and bounties')}</span><span class="sx-spacer"></span>${note?`<span class="crew-note">${note}</span>`:''}</div></div>
             <div class="crew-grid">${wing.pilots.map((p,i)=>card(p,i,true)).join('')}</div>
             ${wing.pilots.length<seats || !seats?`<h3>${t('HIRE PILOTS')}</h3><div class="crew-grid">${offers.map((p,i)=>card(p,i,false)).join('')}</div>`:''}</section>`;
     }
