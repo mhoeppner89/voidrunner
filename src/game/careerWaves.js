@@ -4,6 +4,7 @@ import {Vector3, Quaternion} from 'three';
 import {LOCATIONS, spawnClearance} from './data.js';
 import {recordSortieEncounter} from './careerMetrics.js';
 import {restoreFighterDrive} from './weaponFlight.js';
+import {rememberPilot} from './careerMemory.js';
 import {failMission} from './missions.js';
 
 const WARNING = 5, RETRY = .5, MAX_ACTIVE = 3;
@@ -153,6 +154,7 @@ function stage(s,job,slots,positions,restoring = false) {
             : s.spawnShip('escort',positions[j],undefined,undefined,{tier:spec.grade,temperament:spec.temperament},
                 {...options,faction:'pirates',hullId:spec.hullId});
         Object.assign(ship,{encounterId:job.id, encounterSlot:i, scout:spec.scout,
+            warrantMark:i === 0 && !job.factionPatrol && job.kind !== 'nest',
             id:'contract-'+job.id+'-'+i, playerIdentified:true, mugCapable:false, dark:false, cargo:{}});
         if (state) restoreShip(ship,state);
         if (fighting(ship)) group.push(ship);
@@ -264,11 +266,45 @@ export function resolveBattleSlot(s,ship,credited,surrender = false) {
         b.loot |= bit;
         if (credited) b.paid |= bit;
     } else b.survivors[i] = snapshot(ship);
+    if (ship.warrantMark && surrender) return;
     if (b.resolved & bit) return;
     b.resolved |= bit;
     if (credited) b.participated = true;
-    if (b.resolved !== (1 << job.plan.slots.length)-1) return;
+    if (!job.factionPatrol) {
+        if (!ship.warrantMark) return;
+        // A won interception ends here, even if a close escort is untouched.
+        for (const other of s.ships) if (other.encounterId === job.id && other !== ship && fighting(other)) {
+            other.fleeing = other.holdFire = true;
+            other.targetId = undefined;
+            other.breakOffAt = s.save.world.time + 5;
+        }
+        b.participated = credited;
+    } else if (b.resolved !== (1 << job.plan.slots.length)-1) return;
     release(s,job);
     if (b.participated) s.settleWarrant({missionId:job.id,pilot:job.pilot,name:job.targetName});
     else failMission(s.save,job);
+}
+
+// A running mark is still stoppable. Only its actual departure hands the
+// pilot and original gun to the rival system. Never promote a reserve slot.
+export function leaveBattle(s,ship) {
+    const job = s.waveOwner;
+    if (!job || job.id !== ship.encounterId) return;
+    const b = job.battle;
+    if (!ship.warrantMark) {
+        b.survivors[ship.encounterSlot] = null;
+        return;
+    }
+    const rival = rememberPilot(s,ship,'fled');
+    suspendBattle(s);
+    if (rival) {
+        delete job.battle;
+        job.escortCount = 0;
+        delete job.plan;
+    } else {
+        const mark = b.survivors[0];
+        mark.fleeing = mark.surrendered = false;
+        mark.lifetime = 0;
+        job.escapedVisit = true;
+    }
 }

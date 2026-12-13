@@ -84,7 +84,7 @@ export function patrolGreeting(s,ship) {
 }
 export function rememberPilot(s,ship,kind) {
     if(!ship || !quietSpace(s) || isTutorialActive(s.save) || ship.hull<=0 || ship.captured
-        || ship.encounterId || ship.nestId || ship.capitalClass || ship.tutorialEnemy || ship.faction!=='pirates'
+        || ship.encounterId && (!ship.warrantMark || kind !== 'fled') || ship.nestId || ship.capitalClass || ship.tutorialEnemy || ship.faction!=='pirates'
         || !['ace','veteran'].includes(ship.pilot?.tier))return false;
     const world=s.save.world;
     if(world.rival && !ship.rival || ship.rivalDeparted)return false;

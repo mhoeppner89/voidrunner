@@ -37,6 +37,7 @@ test('advertised wings survive promotion, reload and spawning', () => {
         s.stageHunterGroup = (target, escorts) => { wing = escorts.length; };
         s.updateBountySpawns();
         assert.equal(wing, count);
+        delete active.plan; // Legacy warrants predate both fields.
         delete active.escortCount;
         assert.equal(hydrateSave(s.save).activeMissions[0].escortCount, 1);
     }
@@ -59,21 +60,33 @@ test('a tier III warrant keeps its pilot, hull and premium after promotion and r
     assert.equal(active.reward,offer.reward);
     assert.equal(active.hullId,offer.hullId);
     s.save.player.position = [...LOCATIONS.cinder.position];
+    s.save.player.position[2] += LOCATIONS.cinder.dockRadius + 150;
+    s.hyperdriveInterceptIds = new Set();
+    s.wreckNodes = [];
+    s.ui.pushSensor = s.ui.showPilotLine = () => {};
     s.visibleSpawnPosition = position => position;
     s.clearSpawnPosition = s.threatAcquireTarget = s.stageHunterGroup = () => {};
     const second = {...active, id:'other-warrant', targetName:'Second mark'};
     s.save.activeMissions.push(second);
     s.updateBountySpawns();
-    const [mark] = s.ships;
-    assert.equal(s.ships.length,1+offer.escortCount);
+    function reachMark(mission) {
+        for (let i=1; i<mission.plan.groups.length; i++) {
+            for (const ship of s.ships) if (ship.hull>0) s.destroyShip(ship,'player');
+            s.updateBountySpawns();
+            s.save.world.time += 5;
+            s.updateBountySpawns();
+        }
+        return s.ships.find(h=>h.missionId===mission.id);
+    }
+    const mark = reachMark(active);
+    assert.equal(s.ships.filter(h => h.hull>0).length,1+offer.escortCount);
     assert.deepEqual(mark.pilot,offer.pilot);
     assert.equal(mark.name,offer.targetName);
     assert.equal(mark.hullId,offer.hullId);
     assert.equal(mark.combatFit.fitId,'lancer-pirate');
-    mark.hull = 0;
-    s.save.activeMissions.shift();
+    s.destroyShip(mark,'player');
     s.updateBountySpawns();
-    const next = s.ships.find(ship=>ship.missionId===second.id);
+    const next = reachMark(second);
     assert.equal(next.name,second.targetName);
     assert.equal(next.hullId,second.hullId);
 });

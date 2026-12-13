@@ -1,4 +1,4 @@
-import {checkpointBattle, resolveBattleSlot, startBattle, suspendBattle, tickBattle} from './careerWaves.js';
+import {checkpointBattle, leaveBattle, resolveBattleSlot, startBattle, suspendBattle, tickBattle} from './careerWaves.js';
 import { VoiceChannel } from './voiceChannel.js';
 import { voiceFor, voicedIndex } from './shipVoices.js';
 import { FieldCollision, segmentSphereHit } from './fieldCollision.js';
@@ -8065,6 +8065,11 @@ export class GameSession extends FieldCollision {
             releaseUnavailablePilot(this, ship);
         if (ship.hull <= 0 || ship.jumpPursuit)
             return;
+        if (ship.breakOffAt && this.save.world.time >= ship.breakOffAt) {
+            this.renderer.spawnHyperdriveStreak?.(ship.position,ship.velocity,undefined,ship.id);
+            ship.hull = -1;
+            return;
+        }
         // Race pilots are kinematic props of an active race: updateRaceRacer
         // drives them gate-to-gate, so the AI/collision/chatter stack must
         // not touch them (a trade AI would fly them off to a port mid-race).
@@ -8222,7 +8227,8 @@ export class GameSession extends FieldCollision {
             // another port — mark the departure with a warp streak instead of
             // a silent cull (renderer.spawnHyperdriveStreak).
             const hopping = ship.task?.kind === 'trade' || ship.task?.kind === 'smuggle' || ship.task?.kind === 'flee';
-            if (!ship.rivalDeparted && (ship.rival || ship.playerHullDamage>=ship.maxHull*.5))rememberPilot(this,ship,'fled');
+            if (ship.encounterId) leaveBattle(this,ship);
+            else if (!ship.rivalDeparted && (ship.rival || ship.playerHullDamage>=ship.maxHull*.5))rememberPilot(this,ship,'fled');
             if (hopping || ship.rival) {
                 const palette = paletteForFaction(ship.faction, ship.hostile);
                 this.renderer.spawnHyperdriveStreak?.(ship.position, ship.velocity, palette.engine, ship.id);
@@ -11928,7 +11934,7 @@ export class GameSession extends FieldCollision {
         const surrenderedTo = this.save.world.surrenderedTo ?? (this.save.world.surrenderedTo = {});
         surrenderedTo[ship.recognitionName ?? ship.name] = action.startsWith('down') ? 'captured' : 'fled';
         if (ship.encounterId) resolveBattleSlot(this,ship,options.credited ?? true,true);
-        if(ship.fleeing && ship.playerHullDamage>=ship.maxHull*.5 && rememberPilot(this,ship,'fled'))return;
+        if(!ship.encounterId && ship.fleeing && ship.playerHullDamage>=ship.maxHull*.5 && rememberPilot(this,ship,'fled'))return;
         const pool = PILOT_LINES[ship.pilot?.temperament]?.surrender?.[action];
         if (pool?.length && this.chatterOpen()) {
             const line = pool[voicedIndex(this.voice,ship,pool,Math.floor(ship.aiRng()*pool.length))];
@@ -11940,7 +11946,8 @@ export class GameSession extends FieldCollision {
     // it was actually carrying; the role pool remains the fallback for ships
     // without one, so the loot always reads like the ship's work.
     ejectCargo(ship) {
-        if(this.arena||ship.captured)return;
+        if(this.arena || ship.captured || ship.scout || ship.cargoEjected)return;
+        if (ship.encounterId) ship.cargoEjected = true;
         const rng = seededRandom(`${this.save.world.seed}:surrender-eject:${ship.id}`);
         const cargo = ship.cargo;
         if (cargo && Object.keys(cargo).some((id) => cargo[id] > 0)) {
@@ -11963,6 +11970,8 @@ export class GameSession extends FieldCollision {
     }
     // Hand over the wallet: a credit pickup worth a slice of the bounty value.
     transferCredits(ship) {
+        if (ship.walletPaid) return;
+        if (ship.encounterId) ship.walletPaid = true;
         const amount = ship.bountyValue > 0 ? Math.round(ship.bountyValue * 0.6) : 60;
         this.spawnPickup('credits', ship.position, 'combat', amount);
     }
@@ -12784,8 +12793,11 @@ export class GameSession extends FieldCollision {
             const outsideZone=namedWarrant && zone.kind==='station'
                 ? stationSurfaceDistance(zone.id,player)>STATION_LANDING_BEACON_RANGE
                 : player.distanceTo(vec(zone.position))>approachRadius+190;
-            if (outsideZone)
+            if (outsideZone) {
+                if (mission.plan && !namedWarrant) delete mission.escapedVisit;
                 continue;
+            }
+            if (mission.plan && (mission.escapedVisit || this.autopilot || this.save.world.time < (this.waveRetry ?? 0))) continue;
             if(namedWarrant){
                 if(!rival || rival.active || this.ships.some(s=>s.rival && s.hull>0)
                     || mission.escapedVisit || this.missionCommsActive() || !memoryEncounterOpen(this))continue;
@@ -12831,7 +12843,7 @@ export class GameSession extends FieldCollision {
                     spawnPosition.copy(this.visibleSpawnPosition(shoulder));
                 }else this.clearSpawnPosition(spawnPosition, zone);
             }
-            if (mission.plan && mission.factionPatrol) {
+            if (mission.plan && !this.arena) {
                 if (!this.autopilot && this.careerFrigateEncounterOpen()) startBattle(this,mission,spawnPosition);
                 return;
             }
@@ -14866,6 +14878,7 @@ export class GameSession extends FieldCollision {
         this.save.player.systemId = LOCATIONS[locationId].systemId;
         this.clearCombatDebris();
         suspendBattle(this);
+        for (const m of this.save.activeMissions) if (m.plan) delete m.escapedVisit;
         this.save.player.dockedAt = locationId;
         this.lostTargetId = undefined;
         this.save.player.lastDockedAt = locationId;

@@ -92,6 +92,10 @@ export function orphanNpcDrone(session,ship,unit){
 export function makeCareerWreck(session,ship,{captured=false,intact=false}={}){
  if(session.arena||ship.lootResolved)return null;
  ship.lootResolved=true;
+ if(ship.scout){
+  for(const {item} of ship.equipmentRecords??[])forgetEquipmentDefinition(item.id);
+  return null;
+ }
  session.save.world.combatWrecks??={};
  if(!ship.lootKey){const serial=(session.save.world.lootShipCounter??0)+1;session.save.world.lootShipCounter=serial;ship.lootKey=`loot-${session.save.world.seed}-${serial}`;}
  const rng=seededRandom(`${ship.lootKey}:survival`),contents=[];

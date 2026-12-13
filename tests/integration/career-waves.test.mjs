@@ -140,3 +140,53 @@ test('withdrawal freezes the surviving roster and reissues the full warning on r
     step(r,1);
     assert.equal(r.ships.length,2);
 });
+
+test('the mark arrives last, the three-fighter cap wins over the timer, and a late crew shot ends the job', () => {
+    const s = fight(3,false,'ace');
+    assert.ok(s.ships.every(h => h.scout && !h.missionId));
+    step(s,30); step(s,5);
+    assert.equal(s.ships.length,3);
+    step(s,40);
+    assert.ok(!s.waveOwner.battle.warning);
+    s.destroyShip(s.ships[0],'player');
+    s.destroyShip(s.ships[1],'player');
+    assert.equal(Object.keys(s.save.world.combatWrecks ?? {}).length,0);
+    step(s,0); step(s,5);
+    const mark = s.ships.find(h => h.missionId);
+    assert.equal(mark.name,jobName(s));
+    assert.equal(s.ships.filter(h => h.hull > 0).length,3);
+    const cash = s.save.player.credits;
+    s.destroyShip(mark,'hire-ejected');
+    assert.equal(s.save.player.credits-cash,15000+mark.bountyValue);
+    assert.equal(s.save.activeMissions.length,0);
+    step(s,5);
+    for (const h of s.ships.filter(h => h.hull>0)) s.updateShip(h,1/60);
+    assert.ok(s.ships.every(h => h.hull<=0));
+});
+function jobName(s) { return s.save.activeMissions[0].targetName; }
+
+test('a surrender alone leaves the mark claimable across reload and never repeats a payment', () => {
+    const s = fight(1,false);
+    s.surrenderShip(s.ships[0],{action:'down'});
+    s.ships[0].boardingProgress = .5;
+    s.persistSave();
+    const r = flight(s.save);
+    step(r,0);
+    const mark = r.ships[0];
+    assert.equal(mark.boardingProgress,.5);
+    assert.ok(r.claimSurrendered(mark));
+    const cash = r.save.player.credits;
+    assert.equal(r.save.activeMissions.length,0);
+    r.destroyShip(mark,'player');
+    assert.equal(r.save.player.credits,cash);
+});
+test('a third-party kill fails a bounty and added scouts cannot jettison or yield salvage', () => {
+    const s = fight(2,false);
+    s.surrenderShip(s.ships[0],{action:'downEject'});
+    assert.ok(s.claimSurrendered(s.ships[0]));
+    assert.equal(Object.keys(s.save.world.combatWrecks ?? {}).length,0);
+    step(s,0);step(s,5);
+    s.destroyShip(s.ships[1],'environment');
+    assert.ok(s.save.world.failedMissionIds.includes(job.id));
+    assert.equal(s.save.world.bountyKills.length,0);
+});

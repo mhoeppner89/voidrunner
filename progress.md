@@ -2706,3 +2706,5 @@ Career wingmen verification. The Chrome probe covers recruitment, separate order
 Career waves follow-up. The approved design keeps short intercepts and prices added scouts and arrivals on the posted target tier. The paired harness and ledgers live under ignored output/career-review.
 
 Patrol slice. One session owns the group timer and inbound marker. The fixed-step fixtures cover timed arrivals, final surrender, lost scouts, magazine state, a partial warning and a withdrawn visit.
+
+Bounty and wing slice. A crew shot can finish a warrant after ejection. A surrendered mark remains boardable. The escort breaks off and jumps five seconds after the mark is secured. Extra scouts leave no trade cargo or equipment.
