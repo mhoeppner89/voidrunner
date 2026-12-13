@@ -63,24 +63,29 @@ function systemHideouts(system) {
     return hideouts.get(system.id);
 }
 
-// A port is only a departure point. Use a public gate with open space
-// halfway there, preferring a clear route around intervening planets.
+// The port is only an endpoint. Some systems have just one gate and a
+// planet across its approach, so also consider runs to uninhabited planets.
 function outboundLanes(port) {
     if (lanes.has(port)) return lanes.get(port);
     const start = LOCATIONS[port], ids = SYSTEMS[start.systemId].locationIds;
     const gates = ids.filter(id => LOCATIONS[id].kind === 'jump-point' && !LOCATIONS[id].discoveryRouteId);
-    const clear = gates.filter(id => {
+    function clear(id) {
         const d = LOCATIONS[id].position.map((x,i) => x-start.position[i]);
         const lengthSq = d[0]**2+d[1]**2+d[2]**2;
-        return lengthSq > 20000**2 && ids.every(other => {
+        return lengthSq > 50000**2 && ids.every(other => {
             const body = LOCATIONS[other];
-            if (other === port || body.kind !== 'planet') return true;
+            if (other === port || other === id || body.kind !== 'planet') return true;
             const v = body.position.map((x,i) => x-start.position[i]);
             const u = clamp((v[0]*d[0]+v[1]*d[1]+v[2]*d[2])/lengthSq,0,1);
-            return Math.hypot(v[0]-u*d[0],v[1]-u*d[1],v[2]-u*d[2]) > body.radius+500;
+            // A surface launch first clears its own atmosphere.
+            if (u === 0 && other === start.surfaceHostId) return true;
+            return Math.hypot(v[0]-u*d[0],v[1]-u*d[1],v[2]-u*d[2]) > body.radius+2000;
         });
-    });
-    lanes.set(port,clear.length ? clear : gates);
+    }
+    const ends = gates.filter(clear);
+    if (!ends.length) for (const id of ids)
+        if (LOCATIONS[id].kind === 'planet' && !LOCATIONS[id].dockRadius && clear(id)) ends.push(id);
+    lanes.set(port,ends.length ? ends : gates);
     return lanes.get(port);
 }
 

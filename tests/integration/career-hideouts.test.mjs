@@ -39,7 +39,7 @@ test('procedural boards post hideouts or public lanes, including both kinds of p
             else if (!job.factionPatrol) { total++; if (job.laneFrom) lanes++; }
             if (job.laneFrom) {
                 assert.equal(LOCATIONS[job.laneFrom].systemId,site.systemId);
-                assert.equal(site.kind,'jump-point');
+                assert.ok(['jump-point','planet'].includes(site.kind));
             } else {
                 assert.ok(['field','rings','graveyard','waypoint'].includes(site.kind));
                 assert.doesNotMatch(site.id,/inspection|transfer|relay|recorder/);
@@ -211,4 +211,25 @@ test('a survey patrol on a lane reports at the midpoint without an ambush or an 
     assert.equal(s.save.activeMissions.length,0);
     assert.equal(s.hyperdriveFx,'active');
     assert.ok(!s.waveOwner);
+});
+
+test('the Breakers Arc drop clears Rivet Yard, and Slatefall lanes avoid Gable', () => {
+    const s=career(), p=s.save.player;
+    const id='keelward:breakers-arc', site=LOCATIONS[id];
+    s.save.activeMissions=[offers(s.save,'rivet-yard',m=>m.targetZone===id)];
+    visit(s,'rivet-yard');
+    const drop=new Vector3(), bearing=new Vector3(...LOCATIONS['rivet-yard'].position).sub(new Vector3(...site.position));
+    s.setFieldEntryPosition(drop,id,bearing);
+    p.position=drop.toArray();
+    s.updateActiveInstance(true);
+    assert.equal(s.activeInstanceId,id);
+    assert.ok(s.entryPositionClear(drop,s.activeFieldObstacles()));
+    s.updateBountySpawns();
+    assert.equal(s.waveOwner?.id,s.save.activeMissions[0].id);
+    visit(s,'claim-step');
+    const lane=offers(s.save,'claim-step',m=>m.laneFrom==='claim-step');
+    p.navTargetId=lane.targetZone;
+    const direction=new Vector3(...LOCATIONS[lane.targetZone].position).sub(new Vector3(...p.position)).normalize();
+    p.rotation=new Quaternion().setFromUnitVectors(new Vector3(0,0,-1),direction).toArray();
+    assert.equal(s.hyperdriveBlockReason(),null);
 });

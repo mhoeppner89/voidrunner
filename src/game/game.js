@@ -2670,8 +2670,7 @@ export class GameSession extends FieldCollision {
         this.selectTarget(target.kind, target.id, 'visual');
         if(Number.isInteger(target.mount)&&capitalHull(this.ships.find(s=>s.id===target.id)??{})?.mounts[target.mount]?.targetable)this.capitalSubtarget={id:target.id,index:target.mount};
     }
-    updateActiveInstance(force = false) {
-        const player = this.save.player.position;
+    nearestInstance(player) {
         let next;
         let nearestDistance = Number.POSITIVE_INFINITY;
         for (const id of this.currentNavLocationIds()) {
@@ -2682,6 +2681,10 @@ export class GameSession extends FieldCollision {
                 nearestDistance = distance;
             }
         }
+        return next;
+    }
+    updateActiveInstance(force = false) {
+        const next = this.nearestInstance(this.save.player.position);
         if (!force && next === this.activeInstanceId)
             return;
         if(!this.arena&&next!==this.activeInstanceId)this.clearCombatDebris(true);
@@ -14590,6 +14593,21 @@ export class GameSession extends FieldCollision {
         // Keep the exact oriented-box/sphere check as the final authority in
         // case a field generator ever produces geometry outside its bounds.
         this.ensurePlayerEntryClearance(position, instanceId, direction);
+        // Rivet Yard and several regional fields overlap at the usual
+        // arrival shell. Find a clear drop inside the contracted instance
+        // before switching collision grids. Leave ordinary arrivals alone.
+        if (!this.arena && this.save.activeMissions.some(m => m.hideout && m.targetZone === instanceId)) {
+            const point = position.toArray();
+            if (entryRadius > location.radius + 190 || this.nearestInstance(point) !== instanceId) {
+                for (let radius = hyperdriveArrivalRadius(location); radius > 0; radius -= 100) {
+                    const candidate = this.tmpEntryCandidate.fromArray(location.position).addScaledVector(direction,radius);
+                    if (this.nearestInstance(candidate.toArray(point)) !== instanceId
+                        || !this.entryPositionClear(candidate,obstacles,clearance)) continue;
+                    position.copy(candidate);
+                    break;
+                }
+            }
+        }
         return true;
     }
     setMourningEntryPosition(position, preferredDirection = FORWARD) {
