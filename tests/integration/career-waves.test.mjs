@@ -54,7 +54,7 @@ test('tier I and novice marks stay immediate, legacy jobs retain their terms', (
     assert.equal(restored.reward, legacy.reward);
 });
 
-test('local hideouts and lanes guarantee a premium and older offers retain their terms', () => {
+test('local hideouts and lanes pay the flat local fee for each added scout and arrival', () => {
     const local = {...job,kind:'bounty',origin:'claim-step',targetZone:'slatefall:slategate',hideout:true};
     const plan = warrantPlan(local,175,3);
     assert.equal(plan.premium,2000);
@@ -64,32 +64,9 @@ test('local hideouts and lanes guarantee a premium and older offers retain their
         targetZone:'keelward--acheron-point'};
     assert.equal(warrantPlan(lane,175,2).premium,1500);
     assert.equal(warrantPlan({...lane,origin:'helix'},175,2).premium,4500);
-    const saved = {...local,plan:{...plan,version:2,premium:10000}};
-    assert.ok(restoreWarrant(saved,175,0));
-    assert.equal(saved.plan.premium,10000);
-    const previous = {...local,plan:{...plan,version:3,premium:0},reward:18240};
-    assert.ok(restoreWarrant(previous,175,0));
-    assert.equal(previous.plan.premium,0);
-    assert.equal(previous.reward,18240);
-    const full = {...local,plan:{...plan,version:4,premium:10000},reward:28240};
-    assert.ok(restoreWarrant(full,175,0));
-    assert.equal(full.plan.premium,10000);
-    assert.equal(full.reward,28240);
+    assert.equal(warrantPlan({...job,kind:'bounty',origin:'helix',targetZone:'shardbelt',hideout:true,
+        pilot:{tier:'veteran',temperament:'steady'},factionPatrol:true,escortCount:0},175,1).premium,1000);
     assert.ok(restoreWarrant({...local,plan},175,0));
-});
-
-test('a saved version 1 ace keeps its original five ships and premium', () => {
-    const saved = {...job,kind:'bounty',plan:{version:1,tier:3,groups:[[1,2],[3],[0,4]],
-        slots:[
-            ['lancer','ace','steady',false], ['scrapper','novice','aggressive',true],
-            ['scrapper','veteran','flamboyant',true], ['demon','veteran','timid',true],
-            ['scrapper','veteran','flamboyant',false],
-        ].map(([hullId,grade,temperament,scout],i) =>
-            ({hullId,grade,temperament,fitSeed:'175:formation:test:'+i,scout}))}};
-    assert.ok(restoreWarrant(saved,175,0));
-    assert.equal(saved.plan.version,1);
-    assert.equal(saved.plan.premium,25000);
-    assert.deepEqual(saved.plan.groups,[[1,2],[3],[0,4]]);
 });
 
 function flight(save) {

@@ -17,11 +17,6 @@ const bounty = [
 ];
 
 export function warrantPlan(job, seed, tier) {
-    return buildPlan(job, seed, tier, 5);
-}
-
-// Keep old accepted jobs and partially flown groups on their posted terms.
-function buildPlan(job, seed, tier, version) {
     const key = seed + ':formation:' + job.id;
     const nest = job.nest || job.kind === 'nest';
     const slots = [], groups = [];
@@ -57,21 +52,18 @@ function buildPlan(job, seed, tier, version) {
     } else {
         const quick = !job.membersOnly && !job.fieldEntrance && seededRandom(key + ':quick')() < .25;
         const scouts = job.factionPatrol ? patrol[tier-1] : quick ? bounty[0] : bounty[tier-1];
-        const arrivals = version === 1 && tier === 3 && job.pilot.tier === 'ace' && scouts !== bounty[0]
-            ? ['NV','R'] : scouts[job.pilot.tier];
-        for (const ranks of arrivals) groups.push(Array.from(ranks, rank => add(rank, true)));
-        const escort = tier > 1 ? 'V' : version === 1 ? 'N' : 'E';
-        groups.push(job.escortCount ? [0, add(escort)] : [0]);
+        for (const ranks of scouts[job.pilot.tier]) groups.push(Array.from(ranks, rank => add(rank, true)));
+        groups.push(job.escortCount ? [0, add(tier > 1 ? 'V' : 'E')] : [0]);
     }
     const extra = groups.length - 1;
-    const rates = version === 1 ? [0,1000,2500,5000] : [0,1000,1500,2500];
-    // More local warrants fit into a career. Keep a guaranteed fee for
-    // every additional scout and arrival, and preserve earlier offers.
-    const local = tier > 1 && !nest && (job.hideout || job.laneFrom)
+    // Every added scout and arrival pays a guaranteed fee. Local hideouts and
+    // lanes are short trips, so more of them fit into a career and they pay
+    // the flat local fee (matched hunter careers, 0.8.2sm).
+    const local = !nest && (job.hideout || job.laneFrom)
         && LOCATIONS[job.origin]?.systemId === LOCATIONS[job.targetZone]?.systemId;
-    const rate = local && version === 3 ? 0 : local && version === 5 ? 500 : rates[tier];
+    const rate = local ? 500 : [0,1000,1500,2500][tier];
     const premium = rate * (extra + slots.filter(slot => slot.scout).length);
-    return Object.freeze({version, tier, slots:Object.freeze(slots), groups:Object.freeze(groups.map(Object.freeze)),
+    return Object.freeze({version:1, tier, slots:Object.freeze(slots), groups:Object.freeze(groups.map(Object.freeze)),
         companions:slots.length - 1, premium, extension:nest ? 0 : 30 * extra});
 }
 
@@ -101,14 +93,14 @@ function validSurvivor(ship, slot) {
 export function restoreWarrant(job, seed, now) {
     if (!job.plan) return !job.battle;
     const {tier, version} = job.plan;
-    if (![1,2,3,4,5].includes(version) || ![1,2,3].includes(tier) || typeof job.id !== 'string'
+    if (version !== 1 || ![1,2,3].includes(tier) || typeof job.id !== 'string'
         || !['bounty','nest'].includes(job.kind) || !Object.hasOwn(TEMPERAMENTS, job.pilot?.temperament)
         || !['scrapper','demon','lancer'].includes(job.hullId)
         || !['novice','veteran','ace'].includes(job.pilot?.tier)
         || !Number.isInteger(job.escortCount) || job.escortCount < 0 || job.escortCount > (job.nest || job.kind === 'nest' ? 5 : 1)) return false;
-    if (version >= 2 && tier === 1 && job.escortCount && !job.nest && job.kind !== 'nest'
+    if (tier === 1 && job.escortCount && !job.nest && job.kind !== 'nest'
         && (!Number.isFinite(job.postedDanger) || !postedRegion(job.postedDanger))) return false;
-    const plan = buildPlan(job, seed, tier, version);
+    const plan = warrantPlan(job, seed, tier);
     if (JSON.stringify(plan.groups) !== JSON.stringify(job.plan.groups) ||
         JSON.stringify(plan.slots) !== JSON.stringify(job.plan.slots)) return false;
     job.plan = plan;

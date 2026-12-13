@@ -142,7 +142,7 @@ Most marks hide in asteroid fields, rings, wrecks or other cover. For a lane war
 
 The board sets the mark, escort, risk and pay from the original destination before picking a meeting place in that system. A dangerous hideout in Helios Verge still pays local rates. An active fight delays the first group. New ambushes and shakedowns wait while you approach the hideout or fight the warrant group. Accepted jobs keep their pilots, ships and pay across reloads.
 
-Each extra arrival adds 30 seconds to a timed warrant. Each added scout and each extra arrival increases guaranteed pay. Tier I pays 1,000 cr apiece. Local hideout and lane jobs in tiers II and III pay 500 cr apiece. Intersystem rates are 1,500 cr in tier II and 2,500 cr in tier III. The posted wingman is part of the base fee. Gate guards count only toward extra arrivals.
+Each extra arrival adds 30 seconds to a timed warrant. Each added scout and each extra arrival increases guaranteed pay. Hideout and lane jobs in the posting system pay 500 cr apiece. Jobs in another system pay 1,000 / 1,500 / 2,500 cr apiece in tiers I / II / III. The posted wingman is part of the base fee. Gate guards count only toward extra arrivals.
 
 Occasionally raiders attack a port outside Helios Verge. Two local fighters defend it. Help clear both groups for 5,000 cr and two points of standing, or dock and leave the defense to them.
 
