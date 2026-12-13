@@ -229,7 +229,9 @@ test('a quieter route lowers its premium while warrants still cover the retained
     const mark = save.world.offers['claim-step'].find(m => m.kind === 'bounty' && LOCATIONS[m.targetZone].systemId === 'slatefall' && !m.nest);
     const fee = warrantReward(mark.origin, mark.warrantDestination, mark.pilot.tier, mark.hullId, mark.escortCount, 0, save.world);
     assert.equal(mark.reward, Math.round(.2 * fee) + mark.plan.premium);
-    assert.equal(mark.reward + mark.complication.bonus, fee + 72000 + mark.plan.premium);
+    // 10,025 km to the hideout. Apply the 20% relief to its quoted bonus.
+    assert.equal(mark.targetZone, 'slatefall:slatefall-group');
+    assert.equal(mark.reward + mark.complication.bonus, fee + Math.round(55062 * 1.2) + mark.plan.premium);
 });
 
 test('hydration discards invalid frontier state and any pressure before the prologue gate opens', () => {
