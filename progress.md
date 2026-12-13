@@ -2710,3 +2710,18 @@ Patrol slice. One session owns the group timer and inbound marker. The fixed-ste
 Bounty and wing slice. A crew shot can finish a warrant after ejection. A surrendered mark remains boardable. The escort breaks off and jumps five seconds after the mark is secured. Extra scouts leave no trade cargo or equipment.
 
 Gate bands now use the frontier mask for every arrival and keep their pilots across moves. The frontier tests exercise contracted and wild bands, old simultaneous formations and a relocation while withdrawn.
+
+Career waves verification against the hired-wing base 5dd4d1de. All 2,297 tests passed with the local collision fixtures. At a landscape phone width, Chrome showed the English and German dossiers and resumed a five-second warning with 3.5 seconds left after a real reload. There were no new voice lines.
+
+The hunter panel used 45-minute careers. Solo runs used seeds 4242–4261 and hired runs used 4242–4244. Combat counts time spent engaging on a leg that accepted a warrant. Income uses the change in cash across all legs, including repositioning, losses, shares and service.
+
+| Tier | Hires | Median combat in seconds | Net cr/min |
+| --- | --- | --- | --- |
+| I | 0 | 23.8 → 16.7 | 6,299 → 5,377 |
+| II | 0 | 14.5 → 20.2 | 15,993 → 20,006 |
+| II | 1 | 14.2 → 17.9 | 13,007 → 16,853 |
+| III | 0 | 14.4 → 26.5 | 35,053 → 41,517 |
+| III | 1 | 13.5 → 28.9 | 35,656 → 47,113 |
+| III | 2 | 15.4 → 28.8 | 29,519 → 44,958 |
+
+Balance remains open. The approved guaranteed additions and intercept rates are unchanged. Solo II two-group jobs took 21.8 seconds and III three-group jobs took 32.5 seconds. III paid warrants rose from 307 to 367 and tows across all legs rose from 14 to 60. Removing estimated premiums from the ledger alone leaves about 18,200 and 34,500 cr/min in II and III. Freight controls matched exactly. The three Redwake gate runs peaked at two active enemies each, with two clears and one tow. See output/waves-results.md for the full local measurements. The physical phone soak, forced loss panel and recovered equipment counts remain unverified.
