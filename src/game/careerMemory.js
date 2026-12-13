@@ -287,7 +287,10 @@ export function tickMemory(s) {
         warrant = true;
         s.fightSince = undefined;
     }
+    const wildBand = s.waveOwner?.kind === 'nest' && !warrant;
     if(attacker){
+        if (wildBand && s.bandQuietAt != null && s.fightSince != null) s.fightSince += now - s.bandQuietAt;
+        s.bandQuietAt = undefined;
         s.backupClearAt=undefined;if (!warrant) s.fightSince??=now;
         if(s.backupSent)attacker.backupEngaged=true;
         if(backup)for(const ally of s.ships)if(ally.backup && ally.hull>0)ally.backupTarget=attacker;
@@ -298,14 +301,15 @@ export function tickMemory(s) {
             attacker.backupEngaged=true;s.backupSent=true;world.backupReadyAt=now+300;
         }
     }else{
-        s.fightSince=undefined;
+        if (wildBand) s.bandQuietAt ??= now;
+        else s.fightSince = s.bandQuietAt = undefined;
         if(backup){
             if(!s.backupClearAt){
                 for(const ally of s.ships)if(ally.backup)ally.backupTarget=null;
                 s.backupClearAt=now+15;
             }
             if(now>=s.backupClearAt)for(const ship of s.ships)if(ship.backup && ship.hull>0)depart(s,ship);
-        }else s.backupSent=false;
+        }else if (!wildBand) s.backupSent=false;
     }
     const due=world.memoryArrival;
     if(!due || due.system!==player.systemId || now<due.at)return;

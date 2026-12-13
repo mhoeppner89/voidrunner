@@ -5,12 +5,23 @@ import {LOCATIONS, spawnClearance} from './data.js';
 import {recordSortieEncounter} from './careerMetrics.js';
 import {restoreFighterDrive} from './weaponFlight.js';
 import {rememberPilot} from './careerMemory.js';
+import {localNest} from './frontier.js';
 import {failMission} from './missions.js';
+import {t} from './i18n.js';
 
 const WARNING = 5, RETRY = .5, MAX_ACTIVE = 3;
 const distanceSq = (a,b) => (a[0]-b[0])**2 + (a[1]-b[1])**2 + (a[2]-b[2])**2;
 const fighting = ship => ship.hull > 0 && !ship.surrendered && !ship.captured && !ship.poweredDown;
 const siteOf = job => job.zone ?? job.targetZone;
+
+// Restore an interrupted flight before admitting traffic. A suspended visit
+// still has to meet the ordinary approach and encounter gates.
+export function interruptedBattle(save) {
+    const nest = localNest(save.world,save.player.systemId);
+    if (nest?.battle && nest.battle.suspendedAt == null) return nest;
+    for (const m of save.activeMissions)
+        if (m.battle && m.battle.suspendedAt == null) return m;
+}
 const scalarFields = ['hull','shield','energy','driveWear','gunWear','shieldDelay','fireCooldown','missileCooldown',
     'boardingProgress','playerHullDamage','bountyValue','lifetime','gunBurstPauseUntil'];
 const flags = ['surrendered','fleeing','poweredDown','gunsDamaged','crippled','walletPaid','cargoEjected'];
@@ -41,7 +52,8 @@ function removeWarning(s,b) {
 function release(s, job) {
     removeWarning(s,job.battle);
     s.waveOwner = s.waveRestore = s.waveRetry = s.waveBlocked = undefined;
-    s.fightSince = undefined;
+    s.waveSearch = 0;
+    s.fightSince = s.bandQuietAt = undefined;
 }
 export function suspendBattle(s) {
     const job = s.waveOwner;
@@ -67,10 +79,12 @@ function showBearing(s,w) {
     s.ui.setRunInbound?.(marker);
 }
 
-function clear(s, point, eye, positions, restoring = false) {
+function clear(s, point, eye, positions, restoring = false, job = s.waveOwner) {
     const distance = point.distanceToSquared(eye);
     if (!(distance >= (restoring ? 20 : 500)**2)) return false;
     const xyz = point.toArray();
+    const gate = job?.kind === 'nest' ? LOCATIONS[job.zone] : null;
+    if (gate && !restoring && distanceSq(xyz,gate.position) < (gate.radius+45)**2) return false;
     for (const id of s.currentDockLocationIds()) {
         const port = LOCATIONS[id];
         if (distanceSq(xyz,port.position) < (restoring ? port.radius + 10 : spawnClearance(port))**2) return false;
@@ -87,7 +101,7 @@ function clear(s, point, eye, positions, restoring = false) {
 
 // Atomic placement. Try the reserved positions first, then small parallel
 // translations. A failed reservation never moves a pilot to an unseen bearing.
-function formation(s, count, preferred, warning) {
+function formation(s, count, preferred, warning, job = s.waveOwner) {
     const eye = new Vector3(...s.save.player.position);
     const end = performance.now() + 1;
     const yaw = new Quaternion().fromArray(s.save.player.rotation);
@@ -95,7 +109,10 @@ function formation(s, count, preferred, warning) {
     const now = s.save.world.time;
     const wide = now - (s.waveBlocked ?? now) >= 10;
     const attempts = warning ? 13 : wide ? 24 : 8;
-    for (let i=0; i<attempts; i++) {
+    const cursor = warning ? 0 : s.waveSearch ?? 0;
+    for (let attempt=0; attempt<attempts; attempt++) {
+        const i = (cursor+attempt) % attempts;
+        if (!warning) s.waveSearch = (i+1) % attempts;
         const points = [];
         let center, shift;
         if (warning) {
@@ -109,6 +126,8 @@ function formation(s, count, preferred, warning) {
                 center = new Vector3(Math.sin(angle), wide ? (i%3-1)*.7 : .15, -Math.cos(angle))
                     .setLength(800).applyQuaternion(yaw).add(eye);
             }
+            // Every candidate gets its own bearing. Never silently slide
+            // the reservation through a wall or inward past minimum range.
             if (!s.visibleSpawnPosition(center,{required:true,clearance:45,maxAngle:0})) {
                 if (performance.now() >= end) break;
                 continue;
@@ -117,10 +136,13 @@ function formation(s, count, preferred, warning) {
         for (let j=0; j<count; j++) {
             const point = warning ? new Vector3(...warning.points[j]).add(shift)
                 : center.clone().addScaledVector(axis, (j-(count-1)/2)*60);
-            if (!clear(s,point,eye,points)) break;
+            if (!clear(s,point,eye,points,false,job)) break;
             points.push(point.toArray());
         }
-        if (points.length === count) return {points,point:warning?.point ?? center.toArray()};
+        if (points.length === count) {
+            s.waveSearch = 0;
+            return {points,point:warning?.point ?? center.toArray()};
+        }
         if (performance.now() >= end) break;
     }
     s.waveBlocked ??= now;
@@ -170,15 +192,15 @@ function stage(s,job,slots,positions,restoring = false) {
     if (!restoring) {
         b.index++;
         b.arrivedAt = s.save.world.time;
-        b.lastClear = positions[0];
+        b.lastClear = [...positions[0]];
     }
     const next = job.plan.groups[b.index];
     if (next) s.renderer.preloadGlbShips?.(next.map(i => job.plan.slots[i].hullId),{encounter:true});
     s.waveBlocked = s.waveRetry = undefined;
-    checkpointBattle(s);
+    if (s.waveOwner && !restoring) checkpointBattle(s);
 }
 
-function resume(s,job) {
+function resume(s,job,preferred) {
     const b = job.battle, pending = s.waveRestore;
     const eye = new Vector3(...s.save.player.position);
     const slots = pending.slice(0,2);
@@ -189,7 +211,7 @@ function resume(s,job) {
             if (!clear(s,new Vector3(...p),eye,points,true)) break;
             points.push(p);
         }
-        if (points.length !== slots.length) points = formation(s,slots.length)?.points;
+        if (points.length !== slots.length) points = formation(s,slots.length,preferred,null,job)?.points;
         if (!points) return false;
         stage(s,job,slots,points,true);
         pending.splice(0,slots.length);
@@ -201,7 +223,13 @@ function resume(s,job) {
             b.origin = [...s.save.player.position];
             delete b.suspendedAt;
         }
-        if (b.warning && !formation(s,b.warning.points.length,null,b.warning)) removeWarning(s,b);
+        if (b.warning) {
+            const checked = formation(s,b.warning.points.length,null,b.warning,job);
+            if (checked) {
+                b.warning.points = checked.points;
+                showBearing(s,b.warning);
+            } else removeWarning(s,b);
+        }
     }
     return true;
 }
@@ -210,9 +238,12 @@ export function startBattle(s,job,preferred) {
     if (s.waveOwner || s.save.world.time < (s.waveRetry ?? 0)) return false;
     if (job.battle) {
         s.waveRestore = job.battle.survivors.flatMap((ship,i) => ship ? [i] : []);
-        if (!resume(s,job)) return false;
+        if (!resume(s,job,preferred)) {
+            s.waveRestore = undefined;
+            return false;
+        }
     } else {
-        const slots = job.plan.groups[0], entry = formation(s,slots.length,preferred);
+        const slots = job.plan.groups[0], entry = formation(s,slots.length,preferred,null,job);
         if (!entry) return false;
         job.battle = {id:job.id,site:siteOf(job),origin:[...s.save.player.position],index:0,arrivedAt:0,
             resolved:0,paid:0,loot:0,participated:false,survivors:job.plan.slots.map(() => null)};
@@ -226,10 +257,20 @@ export function startBattle(s,job,preferred) {
 
 export function tickBattle(s) {
     const job = s.waveOwner, b = job.battle, {world,player} = s.save, now = world.time;
-    if (job.kind !== 'nest' && !s.save.activeMissions.includes(job)) { release(s,job); return; }
+    if (job.kind !== 'nest' && !s.save.activeMissions.includes(job)) {
+        release(s,job);
+        return;
+    }
     if (player.dockedAt || s.galaxyJump || s.hyperdriveFx === 'active' || s.activeRace
-        || LOCATIONS[b.site].systemId !== player.systemId || job.fieldEntrance && s.activeInstanceId !== b.site)
+        || LOCATIONS[b.site].systemId !== player.systemId
+        || (job.fieldEntrance || ['field','rings','graveyard'].includes(LOCATIONS[b.site].kind)) && s.activeInstanceId !== b.site)
         return suspendBattle(s);
+    if (job.deadline != null && now > job.deadline) {
+        const message = failMission(s.save,job);
+        if (message) s.ui.pushEvent(message,'danger',4800,t('CONTRACT EXPIRED'));
+        release(s,job);
+        return;
+    }
     if (now < (s.waveRetry ?? 0)) return;
     if (s.waveRestore) { resume(s,job); return; }
     let count = 0, pursuer = false, foreign = false;
@@ -291,7 +332,7 @@ export function resolveBattleSlot(s,ship,credited,surrender = false) {
         b.participated = credited;
     } else if (b.resolved !== (1 << job.plan.slots.length)-1) return;
     release(s,job);
-    if (b.participated) s.settleWarrant({missionId:job.id,pilot:job.pilot,name:job.targetName});
+    if (b.participated && (job.deadline == null || s.save.world.time <= job.deadline)) s.settleWarrant({missionId:job.id,pilot:job.pilot,name:job.targetName});
     else failMission(s.save,job);
 }
 

@@ -185,7 +185,7 @@ export function restoreFrontier(save, raw) {
             || ![3,4,5].includes(nest.escortCount) || !['ace','veteran'].includes(nest.pilot?.tier)
             || !['scrapper','demon','lancer'].includes(nest.hullId) || typeof nest.id !== 'string'
             || typeof nest.targetName !== 'string' || !Number.isFinite(nest.at))) continue;
-        if (nest && (!restoreWarrant(nest,world.seed) || nest.battle && nest.defeated !== nest.battle.resolved)) continue;
+        if (nest && (!restoreWarrant(nest,world.seed,world.time) || nest.battle && nest.defeated !== nest.battle.resolved)) continue;
         frontier.sectors[sector] = {due: slot.due};
         if (nest) frontier.sectors[sector].nest = {...nest, sector, kind: 'nest', heard: {...nest.heard},
             defeated: nest.defeated & ((2 << nest.escortCount) - 1)};

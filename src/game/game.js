@@ -1,4 +1,4 @@
-import {checkpointBattle, leaveBattle, resolveBattleSlot, startBattle, suspendBattle, tickBattle} from './careerWaves.js';
+import {checkpointBattle, interruptedBattle, leaveBattle, resolveBattleSlot, startBattle, suspendBattle, tickBattle} from './careerWaves.js';
 import { VoiceChannel } from './voiceChannel.js';
 import { voiceFor, voicedIndex } from './shipVoices.js';
 import { FieldCollision, segmentSphereHit } from './fieldCollision.js';
@@ -1366,7 +1366,7 @@ export class GameSession extends FieldCollision {
             else
                 this.setupArena(arena);
         }
-        else if (needsFlightRuntime)
+        else if (needsFlightRuntime && !interruptedBattle(save))
             this.ensureInitialTraffic();
         if (this.renderer)
             this.updateActiveInstance(true);
@@ -1383,7 +1383,14 @@ export class GameSession extends FieldCollision {
         }
         if (!arena)
             this.restoreTutorialRuntime();
-        if(!this.arena)spawnCrew(this);
+        if(!this.arena) {
+            spawnCrew(this);
+            const interrupted = !save.player.dockedAt && interruptedBattle(save);
+            if (interrupted) {
+                startBattle(this,interrupted);
+                this.ensureInitialTraffic();
+            }
+        }
         this.restoreViewState();
         if (this.renderer && !arena)
             this.ensureActiveRaceRestored();
@@ -1444,6 +1451,11 @@ export class GameSession extends FieldCollision {
             return;
         const departures=this.departureTrafficHulls?.(LOCATIONS[this.save.player.dockedAt])??[];
         const forecast = departures.map(npcFlightVariant);
+        if (!this.arena) for (const m of this.save.activeMissions ?? []) {
+            if (!m.plan || LOCATIONS[m.targetZone]?.systemId !== this.save.player.systemId) continue;
+            const group = m.plan.groups[m.battle?.index ?? 0];
+            if (group) for (const i of group) forecast.push(m.plan.slots[i].hullId);
+        }
         if(!this.arena)for(const pilot of this.save.wing?.pilots??[]){
             if(pilot.ship)forecast.push(playerShipVariant(shipModel(pilot.ship)));
         }
@@ -8319,7 +8331,7 @@ export class GameSession extends FieldCollision {
         // fighting (user: nobody reports their ship status to the enemy). The
         // pilot only overhears them while the speaker has a wingmate nearby.
         if (ship.hostile && !this.ships.some(other => other !== ship && other.hostile && other.hull > 0
-            && !other.surrendered && other.faction === ship.faction
+            && !other.surrendered && !other.captured && !other.poweredDown && !other.holdFire && other.faction === ship.faction
             && tupleDistanceSq(other.position, ship.position) < 1500 ** 2)) return false;
         const lines = TACTICAL_LINES[event];
         if (this.save.world.time < (this.tacticalEventAt?.[event] ?? -Infinity) + TACTICAL_EVENT_GAP) return;
@@ -12773,8 +12785,7 @@ export class GameSession extends FieldCollision {
         if (this.waveOwner) return tickBattle(this);
         if (this.save.player.dockedAt || this.playerDocking || this.activeRace || this.galaxyJump) return;
         const nest = localNest(this.save.world, this.save.player.systemId);
-        const saved = nest?.battle && nest.battle.suspendedAt == null ? nest
-            : this.save.activeMissions.find(m => m.battle && m.battle.suspendedAt == null);
+        const saved = !this.arena && interruptedBattle(this.save);
         if (saved) {
             startBattle(this,saved);
             return;
@@ -12810,7 +12821,8 @@ export class GameSession extends FieldCollision {
                 if (mission.plan && !namedWarrant) delete mission.escapedVisit;
                 continue;
             }
-            if (mission.plan && (mission.escapedVisit || this.autopilot || this.save.world.time < (this.waveRetry ?? 0))) continue;
+            if (mission.plan && (mission.escapedVisit || this.autopilot || this.save.world.time < (this.waveRetry ?? 0)
+                || mission.deadline != null && this.save.world.time > mission.deadline)) continue;
             if(namedWarrant){
                 if(!rival || rival.active || this.ships.some(s=>s.rival && s.hull>0)
                     || mission.escapedVisit || this.missionCommsActive() || !memoryEncounterOpen(this))continue;
@@ -12824,6 +12836,7 @@ export class GameSession extends FieldCollision {
             if (!mission.authored && mission.hullId === 'lancer' && this.ships.some(ship =>
                 ship.faction === 'pirates' && ship.hullId === 'lancer' && ship.hostile && ship.hull > 0
                 && tupleDistanceSq(ship.position,this.save.player.position) < ENCOUNTER_LOCK_RADIUS ** 2)) continue;
+            if (mission.plan && !this.arena && !this.careerFrigateEncounterOpen()) return;
             let spawnPosition;
             if (mission.fieldEntrance) {
                 if (this.activeInstanceId !== zone.id || this.activeRace || this.activeMug?.()
@@ -12857,7 +12870,7 @@ export class GameSession extends FieldCollision {
                 }else this.clearSpawnPosition(spawnPosition, zone);
             }
             if (mission.plan && !this.arena) {
-                if (!this.autopilot && this.careerFrigateEncounterOpen()) startBattle(this,mission,spawnPosition);
+                startBattle(this,mission,spawnPosition);
                 return;
             }
             const target = this.spawnWarrantTarget(mission, spawnPosition, zone);
@@ -13227,7 +13240,7 @@ export class GameSession extends FieldCollision {
     // The homeworld cordon fields the battleship, carrier, and an escort. The
     // cruiser guards Gatehouse Twelve while frigates also patrol Rookhaven.
     updateCapitalTraffic(force = false) {
-        if (this.arena || (!force && this.save.world.time < this.nextCapitalTrafficCheckAt) || this.activeFrigateEncounterNearby())
+        if (this.arena || this.waveOwner || (!force && this.save.world.time < this.nextCapitalTrafficCheckAt) || this.activeFrigateEncounterNearby())
             return;
         this.nextCapitalTrafficCheckAt = this.save.world.time + CAPITAL_TRAFFIC_CHECK_SECONDS;
         const player = vec(this.save.player.position);
@@ -13427,6 +13440,7 @@ export class GameSession extends FieldCollision {
         const eye = new THREE.Vector3().fromArray(this.save.player.position);
         const visible = (point) => this.entryPositionClear(point, obstacles, clearance) && !this.lineBlocked(eye, point);
         if (visible(position)) return position;
+        if (maxAngle === 0) return required ? undefined : position;
         const offset = position.clone().sub(eye), distance = offset.length();
         if (!(distance > 1)) return required ? undefined : position;
         const direction = offset.divideScalar(distance), side = new THREE.Vector3().crossVectors(direction, UP);

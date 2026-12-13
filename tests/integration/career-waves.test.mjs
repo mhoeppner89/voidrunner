@@ -4,6 +4,11 @@ import {warrantPlan, warrantRisk} from '../../src/game/warrantPlan.js';
 import {generateMissionOffers, warrantReward} from '../../src/game/missions.js';
 import {createNewSave, hydrateSave} from '../../src/game/save.js';
 
+import {session} from '../helpers/session.mjs';
+import {LOCATIONS} from '../../src/game/data.js';
+import {checkpointBattle, suspendBattle} from '../../src/game/careerWaves.js';
+
+
 const job = {id:'test', pilot:{tier:'ace', temperament:'steady'}, hullId:'lancer', escortCount:1, membersOnly:true};
 test('extra pilots and arrivals increase guaranteed pay once and extend only timed jobs', () => {
     const patrol = warrantPlan({...job, pilot:{tier:'veteran'}, escortCount:0, factionPatrol:true}, 1, 2);
@@ -39,10 +44,6 @@ test('tier I and novice marks stay immediate, legacy jobs retain their terms', (
     assert.equal(restored.plan, undefined);
     assert.equal(restored.reward, legacy.reward);
 });
-
-import {session} from '../helpers/session.mjs';
-import {LOCATIONS} from '../../src/game/data.js';
-import {checkpointBattle, suspendBattle} from '../../src/game/careerWaves.js';
 
 function flight(save) {
     const s = session();
@@ -153,7 +154,7 @@ test('the mark arrives last, the three-fighter cap wins over the timer, and a la
     assert.equal(Object.keys(s.save.world.combatWrecks ?? {}).length,0);
     step(s,0); step(s,5);
     const mark = s.ships.find(h => h.missionId);
-    assert.equal(mark.name,jobName(s));
+    assert.equal(mark.name,s.save.activeMissions[0].targetName);
     assert.equal(s.ships.filter(h => h.hull > 0).length,3);
     const cash = s.save.player.credits;
     s.destroyShip(mark,'hire-ejected');
@@ -163,7 +164,6 @@ test('the mark arrives last, the three-fighter cap wins over the timer, and a la
     for (const h of s.ships.filter(h => h.hull>0)) s.updateShip(h,1/60);
     assert.ok(s.ships.every(h => h.hull<=0));
 });
-function jobName(s) { return s.save.activeMissions[0].targetName; }
 
 test('a surrender alone leaves the mark claimable across reload and never repeats a payment', () => {
     const s = fight(1,false);
@@ -189,4 +189,76 @@ test('a third-party kill fails a bounty and added scouts cannot jettison or yiel
     s.destroyShip(s.ships[1],'environment');
     assert.ok(s.save.world.failedMissionIds.includes(job.id));
     assert.equal(s.save.world.bountyKills.length,0);
+});
+
+test('a blocked reservation retries with a full warning and cannot be taken by another job', () => {
+    const s = fight(2,false);
+    const owner = s.waveOwner;
+    s.save.activeMissions.push({...owner,id:'second',battle:undefined});
+    s.destroyShip(s.ships[0],'player');
+    step(s,0);
+    const b = owner.battle;
+    assert.ok(b.warning);
+    assert.equal(s.careerFrigateEncounterOpen(),false);
+    const visible = s.lineBlocked;
+    s.lineBlocked = () => true;
+    step(s,5);
+    assert.equal(b.warning,undefined);
+    assert.equal(b.index,1);
+    step(s,11);
+    assert.equal(s.waveOwner,owner);
+    s.lineBlocked = visible;
+    step(s,.5);
+    assert.equal(b.warning.at,s.save.world.time+5);
+    step(s,5);
+    assert.equal(b.index,2);
+    assert.ok(s.ships.every(ship=>ship.encounterId===owner.id));
+});
+
+test('hydration rejects corrupt masks, coordinates and timers instead of reissuing a paid ship', () => {
+    const s = fight(2,false);
+    s.destroyShip(s.ships[0],'player');
+    step(s,0);
+    for (const corrupt of [
+        b => b.paid=63, b => b.index=42, b => b.warning.at=1e9,
+        b => b.warning.point[0]=null, b => b.site='missing', b => b.resolved=0,
+    ]) {
+        const save = structuredClone(s.save);
+        corrupt(save.activeMissions[0].battle);
+        const r = flight(save);
+        assert.equal(r.save.activeMissions.length,0);
+        assert.equal(r.save.player.credits,s.save.player.credits);
+    }
+});
+
+test('a timed-out warrant cannot launch its reserve or pay on a late claim', () => {
+    const s = fight(2,false);
+    s.destroyShip(s.ships[0],'player');
+    step(s,0);
+    s.waveOwner.deadline = 4;
+    step(s,5);
+    assert.ok(!s.waveOwner);
+    assert.equal(s.ships.length,1);
+    assert.ok(s.save.world.failedMissionIds.includes(job.id));
+});
+
+test('a combat patrol cleared entirely by third parties fails without a fee', () => {
+    const s = fight();
+    const before = s.save.player.credits;
+    for (const ship of s.ships) s.destroyShip(ship,'environment');
+    step(s,0); step(s,5);
+    s.destroyShip(s.ships.at(-1),'environment');
+    assert.equal(s.save.player.credits,before);
+    assert.ok(s.save.world.failedMissionIds.includes(job.id));
+});
+
+test('three grades of gate guards keep their slots and only the leader can be an ace', () => {
+    for (const tier of [1,2,3]) for (const count of [3,4,5]) {
+        const plan = warrantPlan({...job,kind:'nest',escortCount:count},43,tier);
+        assert.equal(plan.groups.flat().length,count+1);
+        assert.deepEqual(plan.groups.at(-1),[count,0]);
+        assert.equal(plan.slots.filter(s=>s.grade==='ace').length,1);
+        assert.equal(plan.slots.filter(s=>s.scout).length,0);
+        assert.equal(Math.max(...plan.groups.map(g=>g.length)),2);
+    }
 });

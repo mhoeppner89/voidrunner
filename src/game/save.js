@@ -1034,12 +1034,15 @@ export const hydrateSave = (candidate) => {
             if (rep > 0) save.player.guildMembers[guild] = true;
     }
     save.wing=normalizeWing(save,candidate.wing);
-    for (const mission of save.activeMissions) pinWarrant(mission, save.player);
-    for (const board of Object.values(save.world.offers))
-        if (Array.isArray(board)) for (const offer of board) pinWarrant(offer, save.player);
-    save.activeMissions = save.activeMissions.filter(m => restoreWarrant(m,save.world.seed));
+    const restoreJob = mission => {
+        if (!mission) return false;
+        pinWarrant(mission, save.player);
+        if (mission.plan && !LOCATIONS[mission.targetZone]) return false;
+        return restoreWarrant(mission,save.world.seed,save.world.time);
+    };
+    save.activeMissions = save.activeMissions.filter(restoreJob);
     for (const [id,board] of Object.entries(save.world.offers))
-        if (Array.isArray(board)) save.world.offers[id] = board.filter(m => restoreWarrant(m,save.world.seed));
+        if (Array.isArray(board)) save.world.offers[id] = board.filter(restoreJob);
     migrateTutorialCampaign(save);
     restoreFrontier(save, candidate.world?.frontier);
     // Re-derive market prices from the current base prices on load, so a

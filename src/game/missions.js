@@ -337,7 +337,7 @@ function formationBrief(job) {
     const params = {name:job.targetName, site:LOCATIONS[job.targetZone].name, count:slots.length};
     const lines = [job.nest ? t('Drive off all {count} raiders at {site}, including their leader, {name}.', params)
         : job.factionPatrol ? t('Patrol the lane to {site}. Stop {name} and any other raiders.', params)
-        : t('Destroy or capture {name} near {site}.', params)];
+        : t('{name} was last seen near {site}.', params)];
     if (groups.length === 1) lines.push(job.escortCount ? t('Flies with one wingman.') : t('Flies solo.'));
     else {
         lines.push(groups[0].length === 1 ? t('One scout flies ahead.') : t('Two scouts fly ahead.'));

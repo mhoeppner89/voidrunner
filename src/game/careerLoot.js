@@ -23,7 +23,11 @@ export const CAPTURE_SURVIVAL_MULTIPLIER=1.2;
 export function equipCareerItems(session,ship,{tutorialMiningPirate=false,fitSeed,postedTier,snapshot}={}){
  if(session.arena||ship.capitalClass||ship.equipmentRecords)return;
  const fit=ship.combatFit;if(!fit)return;
- ship.lootKey=fitSeed ? 'loot-'+fitSeed : `loot-${session.save.world.seed}-${++session.save.world.lootShipCounter|| (session.save.world.lootShipCounter=1)}`;
+ if(fitSeed)ship.lootKey='loot-'+fitSeed;
+ else {
+  const serial=++session.save.world.lootShipCounter|| (session.save.world.lootShipCounter=1);
+  ship.lootKey=`loot-${session.save.world.seed}-${serial}`;
+ }
  const rng=seededRandom(ship.lootKey),regionTier=postedTier ?? careerLootTier(session.careerRegionAt(ship.position));
  // Even one oversized item costs a quarter of the hull's reactor output.
  const hullTier=SHIPS[fit.hullId].tier;

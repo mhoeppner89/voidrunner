@@ -1,7 +1,7 @@
 // Slot zero is always the posted pilot. Other slots are numbered in arrival
 // order so gate bands share the frontier's existing defeat mask.
 import {seededRandom} from './random.js';
-import {rollPilot} from './pilots.js';
+import {rollPilot, TEMPERAMENTS} from './pilots.js';
 
 const patrol = [
     {novice: [], veteran: ['N'], ace: ['V']},
@@ -58,22 +58,26 @@ export function warrantRisk({plan, hullId, pilot}) {
 
 const vector = (a, size = 3) => Array.isArray(a) && a.length === size && a.every(Number.isFinite);
 const timer = n => Number.isFinite(n) && n >= 0;
-function validSurvivor(ship) {
+function validSurvivor(ship, slot) {
     return vector(ship.position) && vector(ship.velocity) && vector(ship.rotation, 4)
+        && ship.lootKey === 'loot-' + slot.fitSeed && timer(ship.bountyValue)
+        && (!ship.surrendered || ship.fleeing === true || ship.poweredDown === true)
         && timer(ship.hull) && ship.hull > 0 && timer(ship.energy) && timer(ship.shield)
         && Array.isArray(ship.rounds) && ship.rounds.length <= 4 && ship.rounds.every(timer)
         && Array.isArray(ship.fireAt) && ship.fireAt.length <= 8 && ship.fireAt.every(timer)
-        && Array.isArray(ship.items) && ship.items.length <= 20 && ship.items.every(entry =>
-            entry?.item && typeof entry.item.baseId === 'string' && Array.isArray(entry.item.affixes)
-            && entry.item.affixes.length <= 8 && (!entry.item.rolls || entry.item.rolls.every?.(Number.isFinite)));
+        && Array.isArray(ship.items) && ship.items.length > 0 && ship.items.length <= 20 && ship.items.every(entry =>
+            entry?.item && entry.item.id === ship.lootKey+'-'+entry.key+'-'+entry.index
+            && typeof entry.item.baseId === 'string' && Array.isArray(entry.item.affixes)
+            && entry.item.affixes.length <= 8 && (!entry.item.rolls || Array.isArray(entry.item.rolls) && entry.item.rolls.every(Number.isFinite)));
 }
 
 // Old offers have no versioned plan. Never manufacture a fresh roster for a
 // damaged checkpoint. Invalid jobs are removed without awarding a completion.
-export function restoreWarrant(job, seed) {
+export function restoreWarrant(job, seed, now) {
     if (!job.plan) return !job.battle;
     const {tier, version} = job.plan;
     if (version !== 1 || ![1,2,3].includes(tier) || typeof job.id !== 'string'
+        || !['bounty','nest'].includes(job.kind) || !Object.hasOwn(TEMPERAMENTS, job.pilot?.temperament)
         || !['scrapper','demon','lancer'].includes(job.hullId)
         || !['novice','veteran','ace'].includes(job.pilot?.tier)
         || !Number.isInteger(job.escortCount) || job.escortCount < 0 || job.escortCount > (job.nest || job.kind === 'nest' ? 5 : 1)) return false;
@@ -82,22 +86,29 @@ export function restoreWarrant(job, seed) {
         JSON.stringify(plan.slots) !== JSON.stringify(job.plan.slots)) return false;
     job.plan = plan;
     const b = job.battle;
-    if (!b) return true;
-    if (b.id !== job.id || b.site !== (job.zone ?? job.targetZone) || !vector(b.origin)
+    if (!b) return job.kind !== 'nest' || job.defeated === 0;
+    if (job.nest || b.id !== job.id || b.site !== (job.zone ?? job.targetZone) || !vector(b.origin)
         || !Number.isInteger(b.index) || b.index < 1 || b.index > plan.groups.length
-        || !timer(b.arrivedAt) || b.suspendedAt != null && !timer(b.suspendedAt)
+        || b.lastClear && !vector(b.lastClear) || typeof b.participated !== 'boolean'
+        || !timer(b.arrivedAt) || b.arrivedAt > now
+        || b.suspendedAt != null && (!timer(b.suspendedAt) || b.suspendedAt > now)
         || b.outsideAt != null && !timer(b.outsideAt) || !Array.isArray(b.survivors)
         || b.survivors.length !== plan.slots.length) return false;
     const arrived = plan.groups.slice(0,b.index).flat().reduce((mask,i) => mask | 1 << i, 0);
     if (![b.resolved,b.paid,b.loot].every(mask => Number.isInteger(mask) && (mask & arrived) === mask)
         || (b.paid & ~b.resolved) || (b.loot & ~b.resolved)) return false;
+    if (b.resolved === (1 << plan.slots.length)-1 || b.survivors.filter(ship => ship && !ship.surrendered).length > 3) return false;
     for (const [i, ship] of b.survivors.entries()) {
         const bit = 1 << i;
-        if (ship ? !(arrived & bit) || (b.loot & bit) || !validSurvivor(ship)
-            || Boolean(b.resolved & bit) && !ship.surrendered
-            : arrived & bit && !(b.resolved & bit)) return false;
+        if (!ship) {
+            if ((arrived & bit) && !(b.resolved & bit)) return false;
+            continue;
+        }
+        if (!(arrived & bit) || (b.loot & bit) || !validSurvivor(ship,plan.slots[i])) return false;
+        const finalSurrender = i !== 0 || job.factionPatrol || job.kind === 'nest';
+        if (Boolean(b.resolved & bit) !== Boolean(finalSurrender && ship.surrendered)) return false;
     }
     const w = b.warning;
-    return !w || b.index < plan.groups.length && timer(w.at) && vector(w.point)
+    return !w || b.index < plan.groups.length && timer(w.at) && w.at <= now+5.001 && vector(w.point)
         && Array.isArray(w.points) && w.points.length === plan.groups[b.index].length && w.points.every(p => vector(p));
 }
