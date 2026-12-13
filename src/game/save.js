@@ -1033,6 +1033,13 @@ export const hydrateSave = (candidate) => {
         for (const [guild, rep] of Object.entries(save.player.guildRep))
             if (rep > 0) save.player.guildMembers[guild] = true;
     }
+    const raids = candidate.world?.portRaids;
+    if (Number.isFinite(raids?.due) && raids.due >= 0) {
+        const last = {};
+        for (const id of DOCK_LOCATION_IDS)
+            if (Number.isFinite(raids.last?.[id]) && raids.last[id] <= save.world.time) last[id] = raids.last[id];
+        save.world.portRaids = {due:raids.due,last};
+    } else delete save.world.portRaids;
     save.wing=normalizeWing(save,candidate.wing);
     const restoreJob = mission => {
         if (!mission) return false;

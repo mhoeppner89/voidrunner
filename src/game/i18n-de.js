@@ -1725,6 +1725,8 @@ export const DE_CATALOG = {
     'One escort': 'Eine Eskorte',
     '{count} escorts': '{count} Begleitschiffe',
     'Drive off all {count} raiders at {site}, including their leader, {name}.': 'Vertreibe alle {count} Piraten bei {site}, auch ihren Anführer {name}.',
+    'PORT DEFENDED': 'HAFEN VERTEIDIGT',
+    '{port} paid you {credits} for helping drive off the raiders.': '{port} hat dir {credits} für die Abwehr der Piraten gezahlt.',
     'Drive off all raiders.': 'Vertreibe alle Piraten.',
     'Sweep {site}. Stop {name} and any other raiders.': 'Durchsuche das Gebiet bei {site}. Halte {name} und alle weiteren Piraten auf.',
     'Fly from {from} towards {to} under hyperdrive. Report halfway there.': 'Flieg mit dem Hyperdrive von {from} Richtung {to}. Melde dich auf halber Strecke.',

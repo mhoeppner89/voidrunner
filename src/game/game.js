@@ -1,4 +1,4 @@
-import {checkpointBattle, interruptedBattle, leaveBattle, resolveBattleSlot, startBattle, suspendBattle, tickBattle} from './careerWaves.js';
+import {checkPortRaid, checkpointBattle, interruptedBattle, leaveBattle, resolveBattleSlot, startBattle, suspendBattle, tickBattle} from './careerWaves.js';
 import { VoiceChannel } from './voiceChannel.js';
 import { voiceFor, voicedIndex } from './shipVoices.js';
 import { FieldCollision, segmentSphereHit } from './fieldCollision.js';
@@ -3377,6 +3377,10 @@ export class GameSession extends FieldCollision {
         this.updateAssetWarmup();
         if(this.activeInstanceId===WARDLINE_FIELD)tickMinefield(this);
         this.updateBountySpawns();
+        if (!this.arena && this.save.world.time >= (this.raidCheckAt ?? 0)) {
+            this.raidCheckAt = this.save.world.time + 1;
+            checkPortRaid(this);
+        }
         if(!this.arena && this.save.world.time >= (this.memoryCheckAt??0))tickMemory(this);
         if (this.save.activeMissions.some(m => m.kind === 'patrol')) {
             for (const message of completeSiteWork(this.save,'patrol')) this.ui.showToast(message,'success', undefined, t('PATROL COMPLETE'));

@@ -5,6 +5,7 @@ import {career} from '../helpers/crew.mjs';
 import {createNewSave, hydrateSave} from '../../src/game/save.js';
 import {LOCATIONS, MISSION_LOCATION_IDS, hyperdriveArrivalRadius} from '../../src/game/data.js';
 import {completeSiteWork, fliesLane, generateMissionOffers, missionBriefing, missionTargetId} from '../../src/game/missions.js';
+import {checkPortRaid} from '../../src/game/careerWaves.js';
 import {getLanguage, setLanguage} from '../../src/game/i18n.js';
 
 function offers(save, port, test) {
@@ -129,6 +130,70 @@ test('legacy accepted port warrants still fly, stale port postings retire', () =
     s.save.player.position[2]=LOCATIONS.rook.position[2]+LOCATIONS.rook.dockRadius+150;
     s.updateBountySpawns();
     assert.ok(s.ships.some(h=>h.missionId===job.id));
+});
+
+test('raids wait for clear space away from Helios and the tutorial, then docking passes for free', () => {
+    const s=career(), {world,player}=s.save;
+    visit(s,'rook');
+    checkPortRaid(s);
+    assert.ok(world.portRaids.due>=1800 && world.portRaids.due<=2700);
+    world.time=world.portRaids.due;
+    checkPortRaid(s);
+    assert.ok(!s.waveOwner);
+    const guided=career(createNewSave(212,{tutorial:true}));
+    visit(guided,'rivet-yard');
+    guided.save.world.portRaids={due:0,last:{}};
+    checkPortRaid(guided);
+    assert.ok(!guided.waveOwner);
+    visit(s,'rivet-yard');
+    world.distress.active={};
+    checkPortRaid(s);
+    assert.ok(!s.waveOwner);
+    world.distress.active=null;
+    const other=s.spawnShip('pirate',[...player.position]);
+    checkPortRaid(s);
+    assert.ok(!s.waveOwner);
+    other.hull=0;
+    checkPortRaid(s);
+    const raid=s.waveOwner;
+    assert.equal(raid?.kind,'raid');
+    assert.equal(raid.plan.groups.length,2);
+    assert.equal(s.ships.filter(h=>h.backup && h.backupTarget?.encounterId===raid.id).length,2);
+    assert.ok(world.portRaids.due-world.time>=1800 && world.portRaids.due-world.time<=2700);
+    const cash=player.credits, standing={...player.reputation};
+    world.portRaids.due=0;
+    checkPortRaid(s);
+    assert.equal(s.waveOwner,raid);
+    s.dockAt('rivet-yard');
+    assert.ok(!s.waveOwner);
+    assert.ok(!s.ships.some(h=>h.encounterId===raid.id && h.hull>0));
+    assert.deepEqual(player.reputation,standing);
+    assert.equal(player.credits,cash);
+    const resumed=career(hydrateSave(JSON.parse(JSON.stringify(s.save))));
+    visit(resumed,'rivet-yard');
+    resumed.save.world.time+=1799;
+    checkPortRaid(resumed);
+    assert.ok(!resumed.waveOwner);
+});
+
+test('helping local security clear both groups earns one authority payment and standing', () => {
+    const s=career(), {world,player}=s.save;
+    visit(s,'rivet-yard');
+    world.portRaids={due:0,last:{}};
+    checkPortRaid(s);
+    const job=s.waveOwner, faction=LOCATIONS[job.targetZone].faction;
+    const security=s.ships.find(h=>h.backup);
+    for (const h of s.ships) if (h.encounterId===job.id) s.destroyShip(h,'player');
+    s.updateBountySpawns();
+    world.time+=5;
+    s.updateBountySpawns();
+    const leader=s.ships.find(h=>h.encounterId===job.id && h.hull>0);
+    const cash=player.credits, rep=player.reputation[faction];
+    s.destroyShip(leader,security.id);
+    s.destroyShip(leader,security.id);
+    assert.ok(!s.waveOwner);
+    assert.equal(player.credits,cash+5000);
+    assert.equal(player.reputation[faction],rep+2);
 });
 
 test('a survey patrol on a lane reports at the midpoint without an ambush or an endpoint shortcut', () => {

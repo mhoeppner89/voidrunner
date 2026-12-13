@@ -153,8 +153,8 @@ export function memoryEncounterOpen(s) {
     return true;
 }
 const escortPoint=(s,lead)=>s.visibleSpawnPosition(s.tmpD.fromArray(lead.position).add(s.tmpE.set(70,20,45))).toArray();
-function spawnPatrol(s,isBackup,attacker,rng) {
-    const faction=SYSTEMS[s.save.player.systemId].faction, options={faction};
+export function spawnPatrol(s,isBackup,attacker,rng,faction=SYSTEMS[s.save.player.systemId].faction) {
+    const options={faction};
     const lead=s.spawnShip('patrol',s.encounterPosition(rng,400),undefined,undefined,undefined,options);
     const wing=s.spawnShip('patrol',escortPoint(s,lead),undefined,undefined,undefined,options);
     for(const ship of [lead,wing]){
@@ -259,6 +259,12 @@ export function tickMemory(s) {
         const next=s.pendingMemoryRadio.shift();s.sayPilotLine(next.ship,next.line);
     }
     if(!quietSpace(s)){s.fightSince=undefined;return;}
+    // Keep both responders on the raiders through the gap between groups.
+    if (s.waveOwner?.kind === 'raid') {
+        const enemy = s.ships.find(ship => ship.encounterId === s.waveOwner.id && atWar(ship));
+        for (const ship of s.ships) if (ship.backup) ship.backupTarget = enemy;
+        return;
+    }
     const r=world.rival, faction=SYSTEMS[player.systemId]?.faction;
     let attacker,backup,warrant,live;
     if(!world.memoryArrival && !r && !s.backupSent && !s.fightSince

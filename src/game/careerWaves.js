@@ -2,17 +2,69 @@
 // the contract. Renderer scratch, pending searches and live ships stay local.
 import {Vector3, Quaternion} from 'three';
 import {LOCATIONS, spawnClearance} from './data.js';
-import {recordSortieEncounter} from './careerMetrics.js';
+import {recordSortieCredit, recordSortieEncounter} from './careerMetrics.js';
 import {restoreFighterDrive} from './weaponFlight.js';
-import {rememberPilot} from './careerMemory.js';
+import {rememberPilot, spawnPatrol} from './careerMemory.js';
 import {localNest} from './frontier.js';
 import {failMission} from './missions.js';
 import {t} from './i18n.js';
+import {warrantPlan} from './warrantPlan.js';
+import {careerLootTier, liveRegion} from './careerDanger.js';
+import {earnStanding} from './factions.js';
+import {shareAward} from './careerCrew.js';
+import {formatCredits, seededRandom} from './random.js';
+import {isTutorialGuided} from './tutorialCampaign.js';
 
 const WARNING = 5, RETRY = .5, MAX_ACTIVE = 3;
 const distanceSq = (a,b) => (a[0]-b[0])**2 + (a[1]-b[1])**2 + (a[2]-b[2])**2;
 const fighting = ship => ship.hull > 0 && !ship.surrendered && !ship.captured && !ship.poweredDown;
 const siteOf = job => job.zone ?? job.targetZone;
+
+const RAID_COOLDOWN = 1800, RAID_JITTER = 900, RAID_REWARD = 5000;
+function raidDue(world) {
+    return world.time + RAID_COOLDOWN + seededRandom(world.seed + ':port-raid:' + world.time)()*RAID_JITTER;
+}
+
+// Only the clock survives a departure. Passing a raid never creates a
+// contract, reserves a board slot or leaves a battle waiting on the next visit.
+export function checkPortRaid(s) {
+    const {world,player} = s.save;
+    if (s.arena || player.raceReturn || isTutorialGuided(s.save) || player.dockedAt) return;
+    const clock = world.portRaids ??= {due:raidDue(world), last:{}};
+    if (world.time < clock.due || player.systemId === 'helios-verge' || s.waveOwner || s.laneDrop
+        || s.autopilot || s.galaxyJump || s.playerDocking || s.activeRace || s.backupSent
+        || s.missionCommsActive() || !s.careerFrigateEncounterOpen()) return;
+    for (const id of s.currentDockLocationIds()) {
+        const port = LOCATIONS[id];
+        if (world.time - clock.last[id] < RAID_COOLDOWN
+            || distanceSq(player.position,port.position) > (port.dockRadius+1500)**2) continue;
+        const region = liveRegion(world,player.systemId,id);
+        if (region.danger < .30) continue;
+        const raid = {id:'raid-'+id+'-'+Math.floor(world.time), kind:'raid', targetZone:id,
+            factionPatrol:true, hullId:'demon', pilot:{tier:'veteran',temperament:'aggressive'}};
+        raid.plan = warrantPlan(raid,world.seed,careerLootTier(region));
+        if (!startBattle(s,raid)) return;
+        clock.last[id] = world.time;
+        clock.due = raidDue(world);
+        const attacker = s.ships.find(ship => ship.encounterId === raid.id);
+        spawnPatrol(s,true,attacker,seededRandom(raid.id),port.faction);
+        s.backupSent = true;
+        s.backupClearAt = undefined;
+        s.audio.play('threat');
+        return;
+    }
+}
+
+function finishRaid(s,job) {
+    if (!job.battle.participated) return;
+    const port = LOCATIONS[job.targetZone];
+    s.save.player.credits += RAID_REWARD;
+    earnStanding(s.save.player,port.faction,2);
+    recordSortieCredit(s.save,RAID_REWARD,'bounties');
+    shareAward(s.save,RAID_REWARD);
+    s.ui.pushEvent(t('{port} paid you {credits} for helping drive off the raiders.',
+        {port:port.name,credits:formatCredits(RAID_REWARD)}),'success',5000,t('PORT DEFENDED'));
+}
 
 // Restore an interrupted flight before admitting traffic. A suspended visit
 // still has to meet the ordinary approach and encounter gates.
@@ -173,9 +225,9 @@ function stage(s,job,slots,positions,restoring = false) {
     for (const [j,i] of slots.entries()) {
         const spec = job.plan.slots[i], state = restoring ? b.survivors[i] : undefined;
         const options = {fitSeed:spec.fitSeed, postedTier:job.plan.tier, snapshot:state};
-        const ship = i === 0
+        const ship = i === 0 && job.kind !== 'raid'
             ? s.spawnWarrantTarget(job, new Vector3(...positions[j]), LOCATIONS[siteOf(job)], options)
-            : s.spawnShip('escort',positions[j],undefined,undefined,{tier:spec.grade,temperament:spec.temperament},
+            : s.spawnShip(i === 0 ? 'pirate' : 'escort',positions[j],undefined,undefined,{tier:spec.grade,temperament:spec.temperament},
                 {...options,faction:'pirates',hullId:spec.hullId});
         Object.assign(ship,{encounterId:job.id, encounterSlot:i, scout:spec.scout,
             warrantMark:i === 0 && !job.factionPatrol && job.kind !== 'nest',
@@ -253,7 +305,7 @@ export function startBattle(s,job,preferred) {
         job.battle = {id:job.id,site:siteOf(job),origin:[...s.save.player.position],index:0,arrivedAt:0,
             resolved:0,paid:0,loot:0,participated:false,survivors:job.plan.slots.map(() => null)};
         stage(s,job,slots,entry.points);
-        recordSortieEncounter(s.save,'mission',job.id);
+        recordSortieEncounter(s.save,job.kind === 'raid' ? 'raid' : 'mission',job.id);
     }
     s.waveOwner = job;
     checkpointBattle(s);
@@ -262,7 +314,7 @@ export function startBattle(s,job,preferred) {
 
 export function tickBattle(s) {
     const job = s.waveOwner, b = job.battle, {world,player} = s.save, now = world.time;
-    if (job.kind !== 'nest' && !s.save.activeMissions.includes(job)) {
+    if (job.kind !== 'nest' && job.kind !== 'raid' && !s.save.activeMissions.includes(job)) {
         release(s,job);
         return;
     }
@@ -337,6 +389,7 @@ export function resolveBattleSlot(s,ship,credited,surrender = false) {
         b.participated = credited;
     } else if (b.resolved !== (1 << job.plan.slots.length)-1) return;
     release(s,job);
+    if (job.kind === 'raid') return finishRaid(s,job);
     if (b.participated && (job.deadline == null || s.save.world.time <= job.deadline)) s.settleWarrant({missionId:job.id,pilot:job.pilot,name:job.targetName});
     else failMission(s.save,job);
 }
@@ -347,6 +400,7 @@ export function leaveBattle(s,ship) {
     const job = s.waveOwner;
     if (!job || job.id !== ship.encounterId) return;
     const b = job.battle;
+    if (job.kind === 'raid') return resolveBattleSlot(s,ship,false);
     if (!ship.warrantMark) {
         b.survivors[ship.encounterSlot] = null;
         return;
