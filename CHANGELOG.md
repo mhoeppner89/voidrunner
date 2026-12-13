@@ -1,3 +1,11 @@
+## 0.8.2sm — Wingmen and hideouts
+
+- Hire wingmen. After the prologue the bar sometimes has pilots looking for work. A pilot flies a spare ship you own, with its own fit, and takes 10% of what you earn on jobs and bounties together. Tier II ships take one wingman, tier III ships two. They follow your wing orders, fight, mine beside you and jump with you. Pilots always eject safely, and a lost ship is replaced at a dock for a quarter of its price.
+- Pirates no longer wait at ports. Most marks hide in asteroid fields, rings, wrecks and other cover; others are caught on a hyperdrive lane named in the briefing, where the drive cuts out near them. Patrol contracts sweep the same places.
+- Harder bounties and patrols come in waves. Scouts arrive first and the mark last, with a short warning on the incoming group. Kill or capture the mark and its escorts break off. Each extra group pays a guaranteed fee. Leave and come back later, and the pirates you already beat stay beaten. Starter bounties stay a single quick fight.
+- Pirate bands guarding a gate arrive a few at a time instead of all at once.
+- Now and then raiders attack a port outside Helios Verge. Help its two defenders drive off both groups for a reward and standing, or dock and leave it to them.
+
 ## 0.8.2sl — A living frontier
 
 - Space changes with what happens in it. Hunting pirates calms a system for a while, and where nobody fights back the raids get worse. Red Talon bands set up nests at gates outside the start system: traffic control and the bar warn you, a warrant goes up on the board, and a band left alone moves on to the next system. Clear the whole band and its leader and the system stays quiet for an hour.
