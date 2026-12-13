@@ -163,7 +163,17 @@ export function updateCrew(session,s,dt) {
     if(pilot.grudge && pilot.grudge.name===rival?.callsign && rival.meetings>pilot.grudge.meeting
         && session.ships.some(actor=>actor.rival && actor.hull>0) && session.sayPilotLine(s,CAREER_WING_LINES.rival))delete pilot.grudge;
     const order=s.wingOrder=pilot.flight.retreat?'breakoff':pilot.order;
-    const warp=session.hyperdriveFx==='active';
+    // Arrival ends the autopilot a frame before the effect state clears.
+    const warp=session.hyperdriveFx==='active' && session.autopilot;
+    // Leaving hyperdrive, including an interdiction, the wing drops beside
+    // the lead and sheds the cruise velocity it was carried along with.
+    if(s.inWarp && !warp){
+        s.inWarp=false;
+        place(session,s);
+    } else if(!warp){
+        const top=(s.afterburnSpeed??s.speed)*1.5,speed=Math.hypot(...s.velocity);
+        if(speed>top)for(let i=0;i<3;i++)s.velocity[i]*=top/speed;
+    }
     const target=warp || session.ships.some(negotiating) ? undefined : wingOrderTarget(session,s,order,s.targetId,legal);
     s.targetId=s.wingmanTargetId=target?.id;
     s.turretsHeld=s.pursuitHoldFire=!target;
@@ -175,7 +185,9 @@ export function updateCrew(session,s,dt) {
         const goal=order==='breakoff' && !warp && session.ships.some(other=>other.hostile&&combatTargetEligible(other))
             ?session.campaignBreakGoal(s,session.tmpTutorialGoal):formation(session,s.crewSlot);
         const distance=goal.distanceToSquared(session.tmpTutorialForward.fromArray(s.position));
-        if(warp || (distance>800**2 && !session.hostilesNear(session.tmpTutorialForward,1200) && !session.hostilesNear(session.tmpTutorialUp.fromArray(p.position),1200))){
+        // Past 3 km the wing is out of the fight it would leave, so a hostile that
+        // followed it cannot strand it there.
+        if(warp || distance>800**2 && (distance>3000**2 || !session.hostilesNear(session.tmpTutorialForward,1200) && !session.hostilesNear(session.tmpTutorialUp.fromArray(p.position),1200))){
             if(!s.inWarp)session.renderer.spawnHyperdriveStreak?.(s.position,s.velocity,undefined,s.id);
             place(session,s);
             s.inWarp=warp;

@@ -241,6 +241,52 @@ test('the pilot remembers a rival who downed them until the next successful radi
     let spoken;
     s.sayPilotLine=(_,line)=>{spoken=line;return true;};
     updateCrew(s,hireling,1/60);
-    assert.equal(spoken,"It's him again.");
+    assert.equal(spoken,"That pirate again.");
     assert.equal(pilot.grudge,undefined);
+});
+
+test('an interdicted wing drops beside the lead instead of coasting on at cruise speed',async()=>{
+    const s=career(),{save}=s;
+    hire(save);
+    await s.launch();
+    const ship=s.ships.find(a=>a.crewPilot);
+    // The interdictor waits at the drop point, which blocks the ordinary catch-up jump.
+    const pirate=s.spawnShip('pirate',[...save.player.position]);
+    pirate.position[2]+=600;
+    s.ships=[ship,pirate];
+    s.updateAttackAI=()=>{};s.resolveNpcCollisions=()=>{};
+    // Mid-cruise: the wing is carried along far ahead at hyperdrive speed.
+    ship.inWarp=true;
+    ship.position[0]+=40000;
+    ship.velocity.splice(0,3,47000,0,0);
+    s.hyperdriveFx='drop';
+    s.updateShip(ship,1/60,s.tmpShipPlayer.fromArray(save.player.position));
+    const gap=Math.hypot(...ship.position.map((v,i)=>v-save.player.position[i]));
+    assert.ok(gap<400,`wing ${gap.toFixed(0)} units from the lead`);
+    assert.ok(Math.hypot(...ship.velocity)<=(ship.afterburnSpeed??ship.speed)*1.5+1);
+    assert.equal(ship.inWarp,false);
+});
+
+test('a wingman keeps pace with a cruising lead without jumping back to its slot',async()=>{
+    const s=career(),{save}=s,p=save.player;
+    hire(save);
+    await s.launch();
+    const ship=s.ships.find(a=>a.crewPilot);
+    s.ships=[ship];
+    s.resolveNpcCollisions=()=>{};
+    // Lead cruises along its nose at 45, a little under the Hestia's top speed of 50.
+    const [x,y,z,w]=p.rotation,nose=[-2*(x*z+w*y),-2*(y*z-w*x),2*(x*x+y*y)-1];
+    p.velocity=nose.map(v=>v*45);
+    // The wing starts 400 behind, as after breaking off a fight.
+    for(let k=0;k<3;k++){ship.position[k]=p.position[k]-nose[k]*400;ship.velocity[k]=0;}
+    let jump=0,gap=0;
+    for(let i=0;i<60*30;i++){
+        for(let k=0;k<3;k++)p.position[k]+=p.velocity[k]/60;
+        const before=[...ship.position];
+        s.updateShip(ship,1/60,s.tmpShipPlayer.fromArray(p.position));
+        jump=Math.max(jump,Math.hypot(...ship.position.map((v,k)=>v-before[k])));
+        gap=Math.hypot(...ship.position.map((v,k)=>v-p.position[k]));
+    }
+    assert.ok(jump<20,`wing jumped ${jump.toFixed(0)} units in one step`);
+    assert.ok(gap<300,`wing ${gap.toFixed(0)} units behind`);
 });

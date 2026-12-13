@@ -158,5 +158,5 @@ export const CAREER_WING_LINES = {
     retreat: "I'm hit. Pulling out.",
     eject: "I'm out!",
     thanks: "I owe you one.",
-    rival: "It's him again.",
+    rival: "That pirate again.",
 };

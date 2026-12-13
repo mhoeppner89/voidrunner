@@ -10643,6 +10643,13 @@ export class GameSession extends FieldCollision {
         // hull at full throttle, so a running dark pilot bleeds the contact.
         if (ship.search?.phase === 'approach' && !ship.hostile)
             travelSpeed = ship.speed * PATROL_SEARCH_SPEED_MUL;
+        // A hired wingman returns to its slot at the lead's pace, closing the
+        // gap instead of falling behind at commuting speed.
+        const wingGap = ship.crewPilot && !waypoint ? position.distanceTo(destination) : 0;
+        if (ship.crewPilot && !waypoint) {
+            const v = this.save.player.velocity;
+            travelSpeed = Math.min(ship.speed, Math.hypot(v[0], v[1], v[2]) + wingGap * .5);
+        }
         travelSpeed *= 1 - brake;
         // A search seeded by fresh intel (Arena range control, a teammate's
         // callout: arenaSweep.js) burns long, clear, nose-on legs while the
@@ -10650,14 +10657,17 @@ export class GameSession extends FieldCollision {
         const urgentBurn = Boolean(!waypoint && flightStats && ship.search?.urgent && ship.search.phase === 'approach' && !brake
             && position.distanceTo(destination) > 650 && forward.dot(goalDirection) > .8
             && fieldNav.canBoost && (ship.energy ?? 0) > flightStats.energyCapacity * BURN_RESERVE);
-        if (urgentBurn) travelSpeed = ship.afterburnSpeed;
+        // A wingman far off its slot burns to rejoin, keeping the same reserve.
+        const wingBurn = Boolean(wingGap > 300 && flightStats && !brake && forward.dot(goalDirection) > .8
+            && fieldNav.canBoost && (ship.energy ?? 0) > flightStats.energyCapacity * BURN_RESERVE);
+        if (urgentBurn || wingBurn) travelSpeed = ship.afterburnSpeed;
         if (escaping) travelSpeed=ship.speed;
         else if (waypoint) travelSpeed = tacticLegSpeed(tacticSpeed, forward.dot(goalDirection),
             flightStats.acceleration, position.distanceTo(destination));
         if (flightStats) {
             const waitingForDrill=this.activeInstanceId===CRUCIBLE && ship.mineHold;
             const requested=waitingForDrill?Math.min(travelSpeed,8):travelSpeed;
-            this.integrateNpcFlight(ship,position,velocity,orientation,this.tmpQ2,Math.min(requested,fieldNav.speedLimit),urgentBurn && !waitingForDrill,true,dt);
+            this.integrateNpcFlight(ship,position,velocity,orientation,this.tmpQ2,Math.min(requested,fieldNav.speedLimit),(urgentBurn || wingBurn) && !waitingForDrill,true,dt);
         }
         else {
             velocity.lerp(forward.multiplyScalar(travelSpeed), 1 - Math.exp(-0.55 * dt));
