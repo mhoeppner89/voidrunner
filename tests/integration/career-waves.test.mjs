@@ -39,3 +39,104 @@ test('tier I and novice marks stay immediate, legacy jobs retain their terms', (
     assert.equal(restored.plan, undefined);
     assert.equal(restored.reward, legacy.reward);
 });
+
+import {session} from '../helpers/session.mjs';
+import {LOCATIONS} from '../../src/game/data.js';
+import {checkpointBattle, suspendBattle} from '../../src/game/careerWaves.js';
+
+function flight(save) {
+    const s = session();
+    s.arena = null;
+    s.hyperdriveInterceptIds = new Set();
+    s.wreckNodes = [];
+    s.threatAcquireTarget = s.ui.pushSensor = s.ui.showPilotLine = () => {};
+    s.persistSave = () => checkpointBattle(s);
+    if (save) s.save = hydrateSave(JSON.parse(JSON.stringify(save)));
+    return s;
+}
+function fight(tier = 2, patrol = true, grade = 'veteran') {
+    const s = flight();
+    const m = {...job,kind:'bounty',status:'active',factionPatrol:patrol,escortCount:patrol ? 0 : 1,
+        pilot:{tier:grade,temperament:'steady'}, hullId:'scrapper',guild:'bounty',guildRep:12,faction:'concord',
+        origin:'helix',targetZone:'rook',targetName:'Red One',deadline:500,deposit:0,reward:15000};
+    m.plan = warrantPlan(m,s.save.world.seed,tier);
+    s.save.activeMissions.push(m);
+    s.save.player.position = [...LOCATIONS.rook.position];
+    s.save.player.position[2] += LOCATIONS.rook.dockRadius + 150;
+    s.updateBountySpawns();
+    return s;
+}
+function step(s,time) { s.save.world.time += time; s.updateBountySpawns(); }
+test('a patrol holds for ten seconds with a survivor, then gives five seconds of warning and needs every ship', () => {
+    const s = fight();
+    assert.equal(s.ships.length,2);
+    const [first,second] = s.ships;
+    s.destroyShip(first,'player');
+    step(s,9);
+    assert.ok(!s.waveOwner.battle.warning);
+    step(s,1);
+    assert.ok(s.waveOwner.battle.warning);
+    step(s,4.9);
+    assert.equal(s.ships.length,2);
+    step(s,.1);
+    const leader = s.ships[2];
+    assert.equal(leader.encounterSlot,0);
+    s.destroyShip(leader,'player');
+    assert.equal(s.save.activeMissions.length,1);
+    const before = s.save.player.credits;
+    s.surrenderShip(second,{action:'down'});
+    assert.equal(s.save.player.credits-before,15000);
+    assert.equal(s.save.activeMissions.length,0);
+    assert.equal(s.save.world.bountyKills.length,1);
+});
+test('a patrol can add a third fighter after thirty seconds, never a fourth', () => {
+    const s = fight();
+    step(s,29);
+    assert.ok(!s.waveOwner.battle.warning);
+    step(s,1);
+    step(s,5);
+    assert.equal(s.ships.length,3);
+});
+test('reload keeps warning time, damaged ships, weapons, spent rounds and defeated slots', () => {
+    const s = fight();
+    s.destroyShip(s.ships[0],'player');
+    const wing = s.ships[1];
+    wing.hull -= 8;
+    wing.combatFit.racks[0].missiles = 0;
+    step(s,11);
+    step(s,3);
+    s.persistSave();
+    const r = flight(s.save);
+    step(r,0);
+    assert.equal(r.ships.length,1);
+    assert.equal(r.ships[0].id,wing.id);
+    assert.equal(r.ships[0].hull,wing.hull);
+    assert.deepEqual(r.ships[0].equipmentRecords,wing.equipmentRecords);
+    assert.equal(r.ships[0].combatFit.missiles,0);
+    step(r,2);
+    assert.equal(r.ships.length,2);
+    for (const ship of r.ships) r.destroyShip(ship,'player');
+    const after = flight(r.save);
+    step(after,50);
+    assert.equal(after.save.player.credits,r.save.player.credits);
+    assert.equal(after.ships.length,0);
+    assert.equal(after.save.world.bountyKills.length,1);
+});
+test('withdrawal freezes the surviving roster and reissues the full warning on return', () => {
+    const s = fight();
+    s.destroyShip(s.ships[0],'player');
+    step(s,10);
+    step(s,4);
+    const deadline = s.waveOwner.deadline;
+    suspendBattle(s);
+    assert.ok(!s.waveOwner);
+    const r = flight(s.save);
+    step(r,40);
+    assert.equal(r.waveOwner.deadline,deadline);
+    assert.equal(r.ships.length,1);
+    step(r,0);
+    step(r,4);
+    assert.equal(r.ships.length,1);
+    step(r,1);
+    assert.equal(r.ships.length,2);
+});

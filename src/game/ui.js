@@ -7860,7 +7860,7 @@ export class GameUI {
         marker.classList.toggle('is-edge',Boolean(point.edge));
         marker.style.transform=`translate(${x}px,${y}px)`;
         marker.style.setProperty('--inbound-angle',`${angle}deg`);
-        marker.lastElementChild.textContent=String(point.seconds);
+        marker.lastElementChild.textContent=point.seconds == null ? '' : String(point.seconds);
     }
     // Objective announcement: a centred title card that names the job when it
     // starts and its outcome when it is decided. It fades on its own.

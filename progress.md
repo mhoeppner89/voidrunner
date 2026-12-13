@@ -2704,3 +2704,5 @@ Phase 3 shares the live mining controller across player and partner bays. Tests 
 Career wingmen verification. The Chrome probe covers recruitment, separate orders, two warrant fights, a paid demand, hyperdrive, a gate, reload, ejection, insurance, towing and a two-unit mining delivery. The first receipt names the pilot and defeated mark, with 4,890 cr in pay and 960 cr in service. The tier III mixed pair cost 20.42% of gross across 30 first departures. The dedicated high-risk trade route lost four escort hulls. The paired raid added 0.042 ms at p95 for two pilots. No phone was connected. The bilingual script contains eight new actor entries. Audio production is still pending.
 
 Career waves follow-up. The approved design keeps short intercepts and prices added scouts and arrivals on the posted target tier. The paired harness and ledgers live under ignored output/career-review.
+
+Patrol slice. One session owns the group timer and inbound marker. The fixed-step fixtures cover timed arrivals, final surrender, lost scouts, magazine state, a partial warning and a withdrawn visit.

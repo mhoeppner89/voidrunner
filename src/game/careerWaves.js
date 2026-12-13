@@ -1,0 +1,274 @@
+// Fixed-flight-time career encounters. Only plain checkpoint data lives on
+// the contract. Renderer scratch, pending searches and live ships stay local.
+import {Vector3, Quaternion} from 'three';
+import {LOCATIONS, spawnClearance} from './data.js';
+import {recordSortieEncounter} from './careerMetrics.js';
+import {restoreFighterDrive} from './weaponFlight.js';
+import {failMission} from './missions.js';
+
+const WARNING = 5, RETRY = .5, MAX_ACTIVE = 3;
+const distanceSq = (a,b) => (a[0]-b[0])**2 + (a[1]-b[1])**2 + (a[2]-b[2])**2;
+const fighting = ship => ship.hull > 0 && !ship.surrendered && !ship.captured && !ship.poweredDown;
+const siteOf = job => job.zone ?? job.targetZone;
+const scalarFields = ['hull','shield','energy','driveWear','gunWear','shieldDelay','fireCooldown','missileCooldown',
+    'boardingProgress','playerHullDamage','bountyValue','lifetime','gunBurstPauseUntil'];
+const flags = ['surrendered','fleeing','poweredDown','gunsDamaged','crippled','walletPaid','cargoEjected'];
+
+function snapshot(ship) {
+    const fit = ship.combatFit;
+    const state = {position:[...ship.position], rotation:[...ship.rotation], velocity:[...ship.velocity],
+        items:ship.equipmentRecords ?? [], lootKey:ship.lootKey,
+        rounds:fit.racks?.map(r => r.missiles) ?? [], fireAt:[...fit.fireAt]};
+    for (const key of scalarFields) if (Number.isFinite(ship[key])) state[key] = ship[key];
+    for (const key of flags) if (ship[key]) state[key] = true;
+    return state;
+}
+export function checkpointBattle(s) {
+    const job = s.waveOwner;
+    if (!job) return;
+    const b = job.battle;
+    for (const ship of s.ships) {
+        if (ship.encounterId !== job.id || ship.hull <= 0 || ship.captured) continue;
+        b.survivors[ship.encounterSlot] = snapshot(ship);
+    }
+}
+
+function removeWarning(s,b) {
+    if (b.warning) s.ui.setRunInbound?.(null);
+    delete b.warning;
+}
+function release(s, job) {
+    removeWarning(s,job.battle);
+    s.waveOwner = s.waveRestore = s.waveRetry = s.waveBlocked = undefined;
+    s.fightSince = undefined;
+}
+export function suspendBattle(s) {
+    const job = s.waveOwner;
+    if (!job) return;
+    checkpointBattle(s);
+    const b = job.battle;
+    b.suspendedAt = s.save.world.time;
+    delete b.outsideAt;
+    for (const ship of s.ships) if (ship.encounterId === job.id && ship.hull > 0 && !ship.captured) {
+        if (s.save.player.currentTargetId === ship.id) s.save.player.currentTargetId = undefined;
+        ship.hull = -1;
+    }
+    release(s,job);
+}
+
+function showBearing(s,w) {
+    if (!s.renderer.camera?.isCamera) return;
+    const projection = s.renderer.projectToScreen(w.point, s.waveProjection ??= {});
+    const marker = s.waveMarker ??= {};
+    marker.edge = Boolean(s.targetEdge(projection,false,marker));
+    if (!marker.edge) { marker.x = projection.x; marker.y = projection.y; }
+    marker.angle = marker.angleDeg;
+    s.ui.setRunInbound?.(marker);
+}
+
+function clear(s, point, eye, positions, restoring = false) {
+    const distance = point.distanceToSquared(eye);
+    if (!(distance >= (restoring ? 20 : 500)**2)) return false;
+    const xyz = point.toArray();
+    for (const id of s.currentDockLocationIds()) {
+        const port = LOCATIONS[id];
+        if (distanceSq(xyz,port.position) < (restoring ? port.radius + 10 : spawnClearance(port))**2) return false;
+    }
+    for (const ship of s.ships) {
+        if (ship.hull <= 0) continue;
+        const clearance = ship.capitalClass ? Math.hypot(...s.npcHullExtents(ship)) + 45 : restoring ? 20 : 45;
+        if (distanceSq(ship.position,xyz) < clearance**2) return false;
+    }
+    if (positions.some(p => distanceSq(p,xyz) < (restoring ? 20 : 55)**2)) return false;
+    return s.entryPositionClear(point,s.activeFieldObstacles() ?? [],restoring ? 10 : 45)
+        && (restoring || !s.lineBlocked(eye,point));
+}
+
+// Atomic placement. Try the reserved positions first, then small parallel
+// translations. A failed reservation never moves a pilot to an unseen bearing.
+function formation(s, count, preferred, warning) {
+    const eye = new Vector3(...s.save.player.position);
+    const end = performance.now() + 1;
+    const yaw = new Quaternion().fromArray(s.save.player.rotation);
+    const axis = new Vector3(1,0,0).applyQuaternion(yaw);
+    const now = s.save.world.time;
+    const wide = now - (s.waveBlocked ?? now) >= 10;
+    const attempts = warning ? 13 : wide ? 24 : 8;
+    for (let i=0; i<attempts; i++) {
+        const points = [];
+        let center, shift;
+        if (warning) {
+            shift = new Vector3();
+            if (i) shift.setComponent((i-1)%3, (i%2 ? 1 : -1) * (i<=6 ? 50 : 100));
+        } else {
+            if (!i && preferred) center = preferred.clone();
+            else if (wide && i === 1 && s.waveOwner?.battle.lastClear) center = new Vector3(...s.waveOwner.battle.lastClear);
+            else {
+                const angle = (i%2 ? -1 : 1) * (Math.PI/3 + Math.floor(i/2)*Math.PI/8);
+                center = new Vector3(Math.sin(angle), wide ? (i%3-1)*.7 : .15, -Math.cos(angle))
+                    .setLength(800).applyQuaternion(yaw).add(eye);
+            }
+            if (!s.visibleSpawnPosition(center,{required:true,clearance:45,maxAngle:0})) {
+                if (performance.now() >= end) break;
+                continue;
+            }
+        }
+        for (let j=0; j<count; j++) {
+            const point = warning ? new Vector3(...warning.points[j]).add(shift)
+                : center.clone().addScaledVector(axis, (j-(count-1)/2)*60);
+            if (!clear(s,point,eye,points)) break;
+            points.push(point.toArray());
+        }
+        if (points.length === count) return {points,point:warning?.point ?? center.toArray()};
+        if (performance.now() >= end) break;
+    }
+    s.waveBlocked ??= now;
+    s.waveRetry = now + RETRY;
+}
+
+function restoreShip(ship,state) {
+    for (const key of scalarFields) if (Number.isFinite(state[key])) ship[key] = state[key];
+    for (const key of flags) if (key !== 'crippled') ship[key] = state[key] === true;
+    ship.rotation = [...state.rotation];
+    ship.velocity = [...state.velocity];
+    const fit = ship.combatFit;
+    fit.resources.shield = ship.shield;
+    fit.fireAt = [...state.fireAt];
+    fit.missiles = 0;
+    for (const [i,rack] of (fit.racks ?? []).entries()) {
+        rack.missiles = Math.min(rack.missiles,state.rounds[i] ?? 0);
+        fit.missiles += rack.missiles;
+    }
+    restoreFighterDrive(ship,state);
+    if (ship.surrendered) { ship.hostile = false; ship.targetId = undefined; }
+}
+
+function stage(s,job,slots,positions,restoring = false) {
+    const group = [], b = job.battle;
+    for (const [j,i] of slots.entries()) {
+        const spec = job.plan.slots[i], state = restoring ? b.survivors[i] : undefined;
+        const options = {fitSeed:spec.fitSeed, postedTier:job.plan.tier, snapshot:state};
+        const ship = i === 0
+            ? s.spawnWarrantTarget(job, new Vector3(...positions[j]), LOCATIONS[siteOf(job)], options)
+            : s.spawnShip('escort',positions[j],undefined,undefined,{tier:spec.grade,temperament:spec.temperament},
+                {...options,faction:'pirates',hullId:spec.hullId});
+        Object.assign(ship,{encounterId:job.id, encounterSlot:i, scout:spec.scout,
+            id:'contract-'+job.id+'-'+i, playerIdentified:true, mugCapable:false, dark:false, cargo:{}});
+        if (state) restoreShip(ship,state);
+        if (fighting(ship)) group.push(ship);
+        if (!restoring || b.suspendedAt != null)
+            s.renderer.spawnHyperdriveStreak?.(ship.position,ship.velocity,undefined,ship.id);
+    }
+    if (group.length) s.stageHunterGroup(group[0],group.slice(1),{forceTrack:true});
+    if (!restoring) {
+        b.index++;
+        b.arrivedAt = s.save.world.time;
+        b.lastClear = positions[0];
+    }
+    const next = job.plan.groups[b.index];
+    if (next) s.renderer.preloadGlbShips?.(next.map(i => job.plan.slots[i].hullId),{encounter:true});
+    s.waveBlocked = s.waveRetry = undefined;
+    checkpointBattle(s);
+}
+
+function resume(s,job) {
+    const b = job.battle, pending = s.waveRestore;
+    const eye = new Vector3(...s.save.player.position);
+    const slots = pending.slice(0,2);
+    if (slots.length) {
+        let points = [];
+        if (b.suspendedAt == null) for (const i of slots) {
+            const p = b.survivors[i].position;
+            if (!clear(s,new Vector3(...p),eye,points,true)) break;
+            points.push(p);
+        }
+        if (points.length !== slots.length) points = formation(s,slots.length)?.points;
+        if (!points) return false;
+        stage(s,job,slots,points,true);
+        pending.splice(0,slots.length);
+    }
+    if (!pending.length) {
+        s.waveRestore = undefined;
+        if (b.suspendedAt != null) {
+            b.arrivedAt += s.save.world.time - b.suspendedAt;
+            b.origin = [...s.save.player.position];
+            delete b.suspendedAt;
+        }
+        if (b.warning && !formation(s,b.warning.points.length,null,b.warning)) removeWarning(s,b);
+    }
+    return true;
+}
+
+export function startBattle(s,job,preferred) {
+    if (s.waveOwner || s.save.world.time < (s.waveRetry ?? 0)) return false;
+    if (job.battle) {
+        s.waveRestore = job.battle.survivors.flatMap((ship,i) => ship ? [i] : []);
+        if (!resume(s,job)) return false;
+    } else {
+        const slots = job.plan.groups[0], entry = formation(s,slots.length,preferred);
+        if (!entry) return false;
+        job.battle = {id:job.id,site:siteOf(job),origin:[...s.save.player.position],index:0,arrivedAt:0,
+            resolved:0,paid:0,loot:0,participated:false,survivors:job.plan.slots.map(() => null)};
+        stage(s,job,slots,entry.points);
+        recordSortieEncounter(s.save,'mission',job.id);
+    }
+    s.waveOwner = job;
+    checkpointBattle(s);
+    return true;
+}
+
+export function tickBattle(s) {
+    const job = s.waveOwner, b = job.battle, {world,player} = s.save, now = world.time;
+    if (!s.save.activeMissions.includes(job)) { release(s,job); return; }
+    if (player.dockedAt || s.galaxyJump || s.hyperdriveFx === 'active' || s.activeRace
+        || LOCATIONS[b.site].systemId !== player.systemId || job.fieldEntrance && s.activeInstanceId !== b.site)
+        return suspendBattle(s);
+    if (now < (s.waveRetry ?? 0)) return;
+    if (s.waveRestore) { resume(s,job); return; }
+    let count = 0, pursuer = false, foreign = false;
+    for (const ship of s.ships) {
+        if (!fighting(ship)) continue;
+        if (ship.encounterId === job.id) {
+            count++;
+            if (ship.targetId === 'player' && distanceSq(ship.position,player.position) < 2000**2) pursuer = true;
+        } else if (ship.hostile && distanceSq(ship.position,player.position) < 8000**2) foreign = true;
+    }
+    if (!pursuer && distanceSq(player.position,b.origin) > 3000**2) {
+        b.outsideAt ??= now;
+        if (now - b.outsideAt >= 10) return suspendBattle(s);
+    } else delete b.outsideAt;
+    const slots = job.plan.groups[b.index];
+    if (!slots) return;
+    if (foreign || count + slots.length > MAX_ACTIVE || s.playerDocking || s.autopilot) return removeWarning(s,b);
+    if (b.warning) {
+        if (now + 1e-6 < b.warning.at) return showBearing(s,b.warning);
+        const entry = formation(s,slots.length,null,b.warning);
+        removeWarning(s,b);
+        if (entry) stage(s,job,slots,entry.points);
+        return;
+    }
+    if (count && now - b.arrivedAt + 1e-6 < (count === 1 ? 10 : 30)) return;
+    const entry = formation(s,slots.length);
+    if (!entry) return;
+    b.warning = {...entry,at:now+WARNING};
+    s.audio.play('signal-ping',.35);
+    showBearing(s,b.warning);
+}
+
+export function resolveBattleSlot(s,ship,credited,surrender = false) {
+    const job = s.waveOwner;
+    if (!job || job.id !== ship.encounterId) return;
+    const b = job.battle, i = ship.encounterSlot, bit = 1 << i;
+    if (!surrender) {
+        b.survivors[i] = null;
+        b.loot |= bit;
+        if (credited) b.paid |= bit;
+    } else b.survivors[i] = snapshot(ship);
+    if (b.resolved & bit) return;
+    b.resolved |= bit;
+    if (credited) b.participated = true;
+    if (b.resolved !== (1 << job.plan.slots.length)-1) return;
+    release(s,job);
+    if (b.participated) s.settleWarrant({missionId:job.id,pilot:job.pilot,name:job.targetName});
+    else failMission(s.save,job);
+}

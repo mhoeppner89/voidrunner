@@ -1,3 +1,4 @@
+import {restoreWarrant} from './warrantPlan.js';
 import {shipModel} from './shipInstances.js';
 import {normalizeWing, emptyWing} from './careerCrew.js';
 import {restoreFrontier} from './frontier.js';
@@ -1036,6 +1037,9 @@ export const hydrateSave = (candidate) => {
     for (const mission of save.activeMissions) pinWarrant(mission, save.player);
     for (const board of Object.values(save.world.offers))
         if (Array.isArray(board)) for (const offer of board) pinWarrant(offer, save.player);
+    save.activeMissions = save.activeMissions.filter(m => restoreWarrant(m,save.world.seed));
+    for (const [id,board] of Object.entries(save.world.offers))
+        if (Array.isArray(board)) save.world.offers[id] = board.filter(m => restoreWarrant(m,save.world.seed));
     migrateTutorialCampaign(save);
     restoreFrontier(save, candidate.world?.frontier);
     // Re-derive market prices from the current base prices on load, so a

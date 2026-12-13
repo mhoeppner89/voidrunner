@@ -84,7 +84,7 @@ export function patrolGreeting(s,ship) {
 }
 export function rememberPilot(s,ship,kind) {
     if(!ship || !quietSpace(s) || isTutorialActive(s.save) || ship.hull<=0 || ship.captured
-        || ship.nestId || ship.capitalClass || ship.tutorialEnemy || ship.faction!=='pirates'
+        || ship.encounterId || ship.nestId || ship.capitalClass || ship.tutorialEnemy || ship.faction!=='pirates'
         || !['ace','veteran'].includes(ship.pilot?.tier))return false;
     const world=s.save.world;
     if(world.rival && !ship.rival || ship.rivalDeparted)return false;
@@ -283,8 +283,12 @@ export function tickMemory(s) {
         live.escapeAt??=now+5;
         if(now>=live.escapeAt){rememberPilot(s,live,'fled');depart(s,live);return;}
     }
+    if (s.waveOwner && s.save.activeMissions.some(m => m.id === s.waveOwner.id)) {
+        warrant = true;
+        s.fightSince = undefined;
+    }
     if(attacker){
-        s.backupClearAt=undefined;s.fightSince??=now;
+        s.backupClearAt=undefined;if (!warrant) s.fightSince??=now;
         if(s.backupSent)attacker.backupEngaged=true;
         if(backup)for(const ally of s.ships)if(ally.backup && ally.hull>0)ally.backupTarget=attacker;
         if(!s.backupSent && !warrant && !world.distress?.active && !isTutorialActive(s.save) && political(faction)
@@ -305,6 +309,7 @@ export function tickMemory(s) {
     }
     const due=world.memoryArrival;
     if(!due || due.system!==player.systemId || now<due.at)return;
+    if (s.waveOwner) return;
     world.memoryArrival=null;
     if(!memoryEncounterOpen(s))return;
     const rng=seededRandom(world.seed+':arrival:'+due.at);

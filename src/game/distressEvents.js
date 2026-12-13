@@ -205,7 +205,7 @@ export const DistressMethods = {
     // Is there room for a new call right now? Autopilot is deliberately absent:
     // calls are picked up mid-hyperdrive, so the drive must not disqualify them.
     distressSectorBusy() {
-        if (!this.distressEligible() || this.activeFrigateEncounterNearby?.()) return true;
+        if (this.waveOwner || !this.distressEligible() || this.activeFrigateEncounterNearby?.()) return true;
         if (this.ui?.adventure || this.ui?.isModalOpen) return true;
         if (this.save.world.time < this.lastCombatAt + 9 || this.save.world.time < this.combatDriveReadyAt) return true;
         if (this.projectiles?.some(shot => shot.life > 0 && shot.targetId === 'player')) return true;
