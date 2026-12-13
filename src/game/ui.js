@@ -4717,7 +4717,7 @@ export class GameUI {
     missionProgress(mission) {
         if (mission.plan) {
             if (mission.factionPatrol || mission.nest) return t('Drive off all raiders at {site}.', {site:LOCATIONS[mission.targetZone].name});
-            return t('Destroy or capture {name} near {site}.', {name:mission.targetName, site:LOCATIONS[mission.targetZone].name});
+            return t('Destroy or capture {name}.', {name:mission.targetName});
         }
         if (mission.nest) return missionTitle(mission);
         if (mission.kind === 'chart') {
@@ -4800,7 +4800,7 @@ export class GameUI {
         const taken = mission.active && this.missionBoardTab !== 'active';
         return `<button type="button" class="mission-row sx-row ${taken ? 'is-taken' : ''} ${mission.kind} risk-${look.risk.tone} ${mission.authored ? 'is-authored' : ''} ${selected ? 'is-selected' : ''} ${mission.locked ? 'is-locked' : ''}" data-mission-select="${mission.id}" aria-pressed="${selected}" style="--accent:${look.color}">
           <span class="sx-row-icon" aria-hidden="true">${uiIcon(look.icon, 26)}</span>
-          <span class="mission-row-copy sx-row-main"><small class="mission-kind">${this.missionBadge(mission)} · ${look.risk.label}</small><b>${escapeHtml(missionTitle(mission))}</b><em>${mission.kind === 'bounty' && mission.escortCount != null ? warrantFormation(mission) + ' ' : ''}${escapeHtml(route.targetName)} · ${route.hops ? this.jumpCountLabel(route.hops) : t('LOCAL')}</em></span>
+          <span class="mission-row-copy sx-row-main"><small class="mission-kind">${this.missionBadge(mission)} · ${look.risk.label}</small><b>${escapeHtml(missionTitle(mission))}</b><em>${mission.kind === 'bounty' && mission.escortCount != null ? warrantFormation(mission) + (mission.plan ? ' · ' : ' ') : ''}${escapeHtml(route.targetName)} · ${route.hops ? this.jumpCountLabel(route.hops) : t('LOCAL')}</em></span>
           <span class="mission-row-value sx-row-side"><strong class="sx-price">${formatCredits(mission.reward + (mission.complication?.intact === false ? 0 : mission.complication?.bonus ?? 0))}</strong><small>${taken ? t('TAKEN') : active ? this.missionProgress(mission) : this.deadlineLabel(mission)}</small>${hold ? `<small class="mission-hold ${mass > free + .001 ? 'is-short' : ''}">${hold}</small>` : look.pips}</span>
         </button>`;
     }
@@ -4849,7 +4849,7 @@ export class GameUI {
             ${mission.deposit>0?`<div><dt>${t('BOND')}</dt><dd>${formatCredits(mission.deposit)}</dd></div>`:''}
             ${eligibility.requiredMass>0?`<div><dt>${t('CARGO')}</dt><dd>${eligibility.requiredMass.toFixed(1)} ${t('MASS')}</dd></div>`:''}
             ${mission.guildRep>0?`<div><dt>${t('GUILD REP')}</dt><dd>+${mission.guildRep}</dd></div>`:''}
-            ${mission.kind === 'bounty' && mission.escortCount != null ? `<div><dt>${t('ESCORT')}</dt><dd>${warrantFormation(mission)}</dd></div>` : ''}
+            ${mission.kind === 'bounty' && mission.escortCount != null ? `<div${mission.plan ? ' class="warrant-formation"' : ''}><dt>${t('ESCORT')}</dt><dd>${warrantFormation(mission)}</dd></div>` : ''}
             ${mission.kind === 'race' ? `<div><dt>${t('TIER')}</dt><dd>${mission.tier ?? 1}</dd></div><div><dt>${t('PERSONAL BEST')}</dt><dd>${raceBest}</dd></div>` : ''}
           </dl>
           ${complication ? `<section class="mission-complication ${complicationLost ? 'is-lost' : ''}"><span>${intercept ? t('INTERCEPT BONUS') : complication.kind === 'fragile' ? t('FRAGILE LOAD') : t('EARLY DELIVERY BONUS')}</span><b>${complicationLost ? t('BONUS LOST') : `+${formatCredits(complication.bonus)}`}</b><p>${intercept ? t('Launch without trade goods or sealed cargo until the mark is down.') : complication.kind === 'fragile' ? t('Keep structural damage at zero after acceptance.') : t('Deliver within {time} to earn the bonus.', { time: complicationTime })}</p></section>` : ''}
