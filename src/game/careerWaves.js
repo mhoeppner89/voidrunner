@@ -2,6 +2,7 @@
 // the contract. Renderer scratch, pending searches and live ships stay local.
 import {Vector3, Quaternion} from 'three';
 import {LOCATIONS, spawnClearance} from './data.js';
+import {CRUCIBLE, main, east, west} from './locations/crucibleLayout.js';
 import {recordSortieCredit, recordSortieEncounter} from './careerMetrics.js';
 import {restoreFighterDrive} from './weaponFlight.js';
 import {rememberPilot, spawnPatrol} from './careerMemory.js';
@@ -16,6 +17,7 @@ import {formatCredits, seededRandom} from './random.js';
 import {isTutorialGuided} from './tutorialCampaign.js';
 
 const WARNING = 5, RETRY = .5, MAX_ACTIVE = 3;
+const minePassages = [...main, ...east, ...west];
 const distanceSq = (a,b) => (a[0]-b[0])**2 + (a[1]-b[1])**2 + (a[2]-b[2])**2;
 const fighting = ship => ship.hull > 0 && !ship.surrendered && !ship.captured && !ship.poweredDown;
 const siteOf = job => job.zone ?? job.targetZone;
@@ -133,7 +135,7 @@ function showBearing(s,w) {
     s.ui.setRunInbound?.(marker);
 }
 
-function clear(s, point, eye, positions, restoring = false, job = s.waveOwner) {
+function clear(s, point, eye, positions, job, {restoring = false, covered = false}) {
     const distance = point.distanceToSquared(eye);
     if (!(distance >= (restoring ? 20 : 500)**2)) return false;
     const xyz = point.toArray();
@@ -150,7 +152,7 @@ function clear(s, point, eye, positions, restoring = false, job = s.waveOwner) {
     }
     if (positions.some(p => distanceSq(p,xyz) < (restoring ? 20 : 55)**2)) return false;
     return s.entryPositionClear(point,s.activeFieldObstacles() ?? [],restoring ? 10 : 45)
-        && (restoring || !s.lineBlocked(eye,point));
+        && (restoring || covered || !s.lineBlocked(eye,point));
 }
 
 // Atomic placement. Try the reserved positions first, then small parallel
@@ -161,43 +163,55 @@ function formation(s, count, preferred, warning, job = s.waveOwner) {
     const yaw = new Quaternion().fromArray(s.save.player.rotation);
     const axis = new Vector3(1,0,0).applyQuaternion(yaw);
     const now = s.save.world.time;
-    const wide = now - (s.waveBlocked ?? now) >= 10;
-    const attempts = warning ? 13 : wide ? 24 : 8;
+    const blocked = now - (s.waveBlocked ?? now);
+    const wide = blocked >= 10;
+    // Only reinforcements get a warning. Alternate radii so even a one-point
+    // search budget reaches the outer ring on the next retry.
+    const expand = wide && !warning && job === s.waveOwner && !s.waveRestore;
+    const covered = warning ? warning.covered === true : expand && blocked >= 20;
+    const checks = {covered};
+    // Radial samples can land outside the mine while the pilot is deep
+    // inside it. Try the shaft and galleries before the surrounding space.
+    const passages = expand && s.activeInstanceId === CRUCIBLE ? minePassages.length : 0;
+    const attempts = warning ? 13 : expand ? passages + 48 : wide ? 24 : 8;
     const cursor = warning ? 0 : s.waveSearch ?? 0;
     for (let attempt=0; attempt<attempts; attempt++) {
-        const i = (cursor+attempt) % attempts;
-        if (!warning) s.waveSearch = (i+1) % attempts;
+        if (attempt && performance.now() >= end) break;
+        const sample = (cursor+attempt) % attempts;
+        if (!warning) s.waveSearch = (sample+1) % attempts;
+        const radial = sample - passages;
+        const outer = expand && radial % 2 === 1;
+        const i = expand ? Math.floor(radial/2) : sample;
         const points = [];
         let center, shift;
         if (warning) {
             shift = new Vector3();
             if (i) shift.setComponent((i-1)%3, (i%2 ? 1 : -1) * (i<=6 ? 50 : 100));
         } else {
-            if (!i && preferred) center = preferred.clone();
-            else if (wide && i === 1 && s.waveOwner?.battle.lastClear) center = new Vector3(...s.waveOwner.battle.lastClear);
+            if (sample < passages) {
+                const [x,y,z] = LOCATIONS[CRUCIBLE].position, [dx,dy,dz] = minePassages[sample];
+                center = new Vector3(x+dx,y+dy,z+dz);
+                if (center.distanceToSquared(eye) > 1200**2) continue;
+            } else if (!i && preferred) center = preferred.clone();
+            else if (wide && !outer && i === 1 && s.waveOwner?.battle.lastClear) center = new Vector3(...s.waveOwner.battle.lastClear);
             else {
                 const angle = (i%2 ? -1 : 1) * (Math.PI/3 + Math.floor(i/2)*Math.PI/8);
                 center = new Vector3(Math.sin(angle), wide ? (i%3-1)*.7 : .15, -Math.cos(angle))
-                    .setLength(800).applyQuaternion(yaw).add(eye);
+                    .setLength(outer ? 1200 : 800).applyQuaternion(yaw).add(eye);
             }
-            // Every candidate gets its own bearing. Never silently slide
-            // the reservation through a wall or inward past minimum range.
-            if (!s.visibleSpawnPosition(center,{required:true,clearance:45,maxAngle:0})) {
-                if (performance.now() >= end) break;
-                continue;
-            }
+            // Behind cover, keep every physical check on each slot below.
+            if (!covered && !s.visibleSpawnPosition(center,{required:true,clearance:45,maxAngle:0})) continue;
         }
         for (let j=0; j<count; j++) {
             const point = warning ? new Vector3(...warning.points[j]).add(shift)
                 : center.clone().addScaledVector(axis, (j-(count-1)/2)*60);
-            if (!clear(s,point,eye,points,false,job)) break;
+            if (!clear(s,point,eye,points,job,checks)) break;
             points.push(point.toArray());
         }
         if (points.length === count) {
             s.waveSearch = 0;
-            return {points,point:warning?.point ?? center.toArray()};
+            return {points,point:warning?.point ?? center.toArray(),covered};
         }
-        if (performance.now() >= end) break;
     }
     s.waveBlocked ??= now;
     s.waveRetry = now + RETRY;
@@ -265,7 +279,7 @@ function resume(s,job,preferred) {
         let points = [];
         if (b.suspendedAt == null) for (const i of slots) {
             const p = b.survivors[i].position;
-            if (!clear(s,new Vector3(...p),eye,points,true)) break;
+            if (!clear(s,new Vector3(...p),eye,points,job,{restoring:true})) break;
             points.push(p);
         }
         if (points.length !== slots.length) points = formation(s,slots.length,preferred,null,job)?.points;

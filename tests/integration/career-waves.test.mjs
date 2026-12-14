@@ -12,6 +12,8 @@ import {pirateKilled} from '../../src/game/frontier.js';
 import {seededRandom} from '../../src/game/random.js';
 import {rollPilot} from '../../src/game/pilots.js';
 import {checkpointBattle, suspendBattle} from '../../src/game/careerWaves.js';
+import {CRUCIBLE} from '../../src/game/locations/crucibleLayout.js';
+import {mineState} from '../../src/game/locations/crucibleFlight.js';
 
 
 const job = {id:'test', pilot:{tier:'ace', temperament:'steady'}, hullId:'lancer', escortCount:1, membersOnly:true};
@@ -309,13 +311,105 @@ test('a blocked reservation retries with a full warning and cannot be taken by a
     assert.ok(s.ships.every(ship=>ship.encounterId===owner.id));
 });
 
+test('a blocked wave tries a visible outer ring even with one candidate per retry', t => {
+    const s = fight(2,false), b = s.waveOwner.battle;
+    s.destroyShip(s.ships[0],'player');
+    const eye = s.save.player.position;
+    const range = p => Math.hypot(p.x-eye[0],p.y-eye[1],p.z-eye[2]);
+    s.currentDockLocationIds = () => [];
+    s.visibleSpawnPosition = p => range(p) > 1100 ? p : undefined;
+    let clock = 0;
+    t.mock.method(performance,'now',() => clock += 2);
+    step(s,0);
+    step(s,9.5);
+    assert.ok(!b.warning);
+    step(s,.5);
+    if (!b.warning) step(s,.5);
+    assert.ok(b.warning && !b.warning.covered);
+    assert.equal(Math.round(Math.hypot(...b.warning.point.map((v,i) => v-eye[i]))),1200);
+    step(s,5);
+    assert.equal(b.index,2);
+});
+
+test('a pilot holding in the Crucible east gallery sees the next group inside the mine', () => {
+    const s = fight(), b = s.waveOwner.battle;
+    for (const ship of s.ships) s.destroyShip(ship,'player');
+    s.waveOwner.targetZone = b.site = s.activeInstanceId = CRUCIBLE;
+    const {position,systemId} = LOCATIONS[CRUCIBLE];
+    s.save.player.systemId = systemId;
+    s.obstacles = mineState(position).obstacles;
+    const local = (x,y,z) => [position[0]+x,position[1]+y,position[2]+z];
+    // Seed 4252. The previous arrival is visible but only 370 units away.
+    b.lastClear = local(465,55,-455);
+    b.origin = s.save.player.position = local(335,48,-801);
+    s.save.player.rotation = [.36142,-.85156,0,.37976];
+    step(s,0);
+    assert.ok(!b.warning);
+    for (let i=0;i<40 && !b.warning;i++) step(s,.5);
+    assert.ok(b.warning && !b.warning.covered);
+    assert.deepEqual(b.warning.point,local(475,60,-315));
+    step(s,5);
+    assert.equal(b.index,2);
+});
+
+test('a pilot holding behind cover still gets a full warning and both arrivals', () => {
+    const s = fight(2,false), b = s.waveOwner.battle;
+    s.destroyShip(s.ships[0],'player');
+    s.currentDockLocationIds = () => [];
+    s.visibleSpawnPosition = () => undefined;
+    s.lineBlocked = () => true;
+    const eye = [...s.save.player.position];
+    step(s,0);
+    for (let i=0;i<39;i++) step(s,.5);
+    assert.ok(!b.warning);
+    step(s,.5);
+    assert.equal(b.warning.covered,true);
+    assert.equal(b.warning.at,s.save.world.time+5);
+    assert.equal(b.warning.points.length,2);
+    const reserved = b.warning.points;
+    for (const point of reserved) assert.ok(Math.hypot(...point.map((v,i) => v-eye[i])) >= 500);
+    step(s,4.9);
+    assert.equal(b.index,1);
+    step(s,.1);
+    assert.equal(b.index,2);
+    assert.deepEqual(s.ships.filter(h => h.hull > 0).map(h => h.position),reserved);
+    assert.deepEqual(s.save.player.position,eye);
+});
+
+test('a covered reservation survives reload but cannot place a partial group in terrain', () => {
+    const s = fight(2,false);
+    s.destroyShip(s.ships[0],'player');
+    s.lineBlocked = () => true;
+    step(s,0);
+    step(s,20);
+    assert.ok(s.waveOwner.battle.warning.covered);
+    s.persistSave();
+    const r = flight(s.save);
+    r.lineBlocked = () => true;
+    step(r,0);
+    const b = r.waveOwner.battle;
+    assert.ok(b.warning.covered);
+    let checks = 0;
+    r.entryPositionClear = () => ++checks % 2 === 1;
+    step(r,5);
+    assert.equal(b.warning,undefined);
+    assert.equal(b.index,1);
+    assert.equal(r.ships.length,0);
+    r.entryPositionClear = () => true;
+    r.lineBlocked = () => false;
+    step(r,.5);
+    assert.equal(b.warning.at,r.save.world.time+5);
+    step(r,5);
+    assert.equal(r.ships.length,2);
+});
+
 test('hydration rejects corrupt masks, coordinates and timers instead of reissuing a paid ship', () => {
     const s = fight(2,false);
     s.destroyShip(s.ships[0],'player');
     step(s,0);
     for (const corrupt of [
         b => b.paid=63, b => b.index=42, b => b.warning.at=1e9,
-        b => b.warning.point[0]=null, b => b.site='missing', b => b.resolved=0,
+        b => b.warning.point[0]=null, b => b.warning.covered=1, b => b.site='missing', b => b.resolved=0,
     ]) {
         const save = structuredClone(s.save);
         corrupt(save.activeMissions[0].battle);

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {session} from '../helpers/session.mjs';
+import {warrantPlan} from '../../src/game/warrantPlan.js';
 import {createOutfittingState} from '../../src/game/outfitting.js';
 import {createNewSave, hydrateSave} from '../../src/game/save.js';
 import {LOCATIONS} from '../../src/game/data.js';
@@ -42,6 +43,67 @@ test('advertised wings survive promotion, reload and spawning', () => {
         delete active.escortCount;
         assert.equal(hydrateSave(s.save).activeMissions[0].escortCount, 1);
     }
+});
+
+test('a tier I Morrigan ace posts solo and keeps the disclosed roster after reload', () => {
+    const save = createNewSave(4242, {tutorial:false});
+    save.player.guildRank.bounty = 2;
+    const mark = generateMissionOffers('helix',save,7,10).find(m => m.id === 'helix-10-5-64482');
+    assert.equal(mark.pilot.tier, 'ace');
+    assert.equal(mark.hullId, 'demon');
+    assert.equal(mark.plan.tier, 1);
+    assert.equal(mark.escortCount, 0);
+    assert.deepEqual(mark.plan.groups, [[0]]);
+    assert.match(mark.briefing, /Flies solo\./);
+    assert.equal(mark.reward, warrantReward('helix',mark.warrantDestination,'ace','demon',0,2,save.world));
+    save.world.offers.helix = [mark];
+    assert.ok(acceptMission(save,'helix',mark.id).ok);
+    assert.equal(hydrateSave(structuredClone(save)).activeMissions[0].escortCount, 0);
+
+    // Reconstruct the same slot as it appeared on an older board.
+    const active = save.activeMissions[0];
+    active.escortCount = 1;
+    active.plan = warrantPlan(active,save.world.seed,1);
+    active.reward = 17050;
+    const old = hydrateSave(save).activeMissions[0];
+    assert.deepEqual(old.plan.groups, [[0,1]]);
+    assert.match(missionBriefing(old), /Flies with one wingman\./);
+    assert.equal(old.reward, 17050);
+});
+
+test('the board fixes the short hideout bonus through a refit, reload and settlement', () => {
+    const port = 'slatefall-slatefall-quarry';
+    for (const legacy of [false,true]) {
+        const save = createNewSave(4242, {tutorial:false});
+        const mark = generateMissionOffers(port,save,7,0).find(m => m.targetZone === 'slatefall:slategate');
+        // 4,576 km, plus the reserved 60% of a 24,000 cr combat fee.
+        assert.equal(mark.complication.bonus, 41440 + 14400);
+        if (legacy) mark.complication.bonus = 60000 + 14400;
+        const quoted = mark.complication.bonus, before = save.player.credits;
+        save.world.offers[port] = [mark];
+        assert.ok(acceptMission(save,port,mark.id).ok);
+        save.player.shipId = 'lancer';
+        save.player.outfitting = createOutfittingState(['lancer']);
+        const restored = hydrateSave(structuredClone(save));
+        assert.equal(restored.activeMissions[0].complication.bonus, quoted);
+        assert.ok(completeBountyMission(restored,mark.id).ok);
+        assert.equal(restored.player.credits, before + mark.reward + quoted);
+    }
+});
+
+test('a long local lane and a remote hideout keep the full regional intercept bonus', () => {
+    const save = createNewSave(4242, {tutorial:false});
+    const origin = 'claim-step';
+    save.player.shipId = 'lancer';
+    save.player.outfitting = createOutfittingState(['lancer']);
+    const board = generateMissionOffers(origin,save,7,1);
+    const lane = board.find(m => m.laneFrom === origin);
+    const remote = board.find(m => m.targetZone === 'coppercut:talus');
+    for (const mark of [lane,remote]) {
+        const fee = warrantReward(origin,mark.warrantDestination,mark.pilot.tier,mark.hullId,mark.escortCount,0,save.world);
+        assert.equal(mark.reward + mark.complication.bonus, fee + mark.plan.premium + 60000);
+    }
+    assert.equal(remote.reward - remote.plan.premium, 16000);
 });
 
 test('a tier III warrant keeps its pilot, hull and premium after promotion and reload', () => {
@@ -165,8 +227,8 @@ test('the route sets sealed freight rates and only an empty departure earns the 
     save.player.outfitting = createOutfittingState(['lancer']);
     for (const [from, to, extra, rate, risk, bonus] of [
         ['helix', 'rook', 0, 150, 1, 8000],
-        ['rivet-yard', 'towline-exchange', 1, 1500, 1.3, 30000],
-        ['slatefall-slatefall-quarry', 'claim-step', 3, 1800, 1.6, 60000],
+        ['rivet-yard', 'towline-exchange', 1, 1500, 1.3, 20336],
+        ['slatefall-slatefall-quarry', 'claim-step', 3, 1800, 1.6, 41440],
     ]) {
         const board = Array.from({length: 10}, (_, i) => generateMissionOffers(from, save, 7, i)).flat();
         const jobs = board.filter(m => m.destination === to && ['delivery', 'transport'].includes(m.kind));

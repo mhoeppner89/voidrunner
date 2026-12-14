@@ -129,5 +129,6 @@ export function restoreWarrant(job, seed, now) {
     }
     const w = b.warning;
     return !w || b.index < plan.groups.length && timer(w.at) && w.at <= now+5.001 && vector(w.point)
+        && (w.covered === undefined || typeof w.covered === 'boolean')
         && Array.isArray(w.points) && w.points.length === plan.groups[b.index].length && w.points.every(p => vector(p));
 }

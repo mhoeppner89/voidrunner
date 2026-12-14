@@ -10,7 +10,7 @@ import {liveRegion, careerCombatHull, careerLootTier, TIER_II_DANGER, TIER_III_D
 import {PICKET_LOCKER,picketLocker,picketClaim} from './locations/minefieldSalvage.js';
 import { createMissionOfferRefresher } from './missionOfferRefresh.js';
 import { ALLIED_REPUTATION, earnStanding, FACTION_NAMES } from './factions.js';
-import { supplySponsor, COMMODITIES, DOCK_LOCATION_IDS, GUILD_NAMES, GUILD_RANK_NAMES, GUILD_RANK_THRESHOLDS, HYPERDRIVE_CRUISE_SPEED, HYPERDRIVE_SPOOL_SECONDS, LOCATIONS, SHIPS, MISSION_LOCATION_IDS, commodityIds, routeDistanceBetween } from './data.js';
+import { supplySponsor, COMMODITIES, DOCK_LOCATION_IDS, GUILD_NAMES, GUILD_RANK_NAMES, GUILD_RANK_THRESHOLDS, HYPERDRIVE_CRUISE_SPEED, HYPERDRIVE_SPOOL_SECONDS, ROUTE_DISTANCE_SCALE, LOCATIONS, SHIPS, MISSION_LOCATION_IDS, commodityIds, routeDistanceBetween } from './data.js';
 import { crucibleSalvage, generateWreckNodes, miningClaimCandidates, miningClaimName } from './missionWorldData.js';
 import { cargoFree, SYNDICATE_DEN_FAVOR } from './economy.js';
 import { clamp, formatNumber, pick, proceduralCallsign, randomBetween, randomInt, seededRandom } from './random.js';
@@ -568,9 +568,20 @@ export function hearBarMessage(save, port, id) {
     return job;
 }
 
+// Quote the charted outbound trip once. Local lanes break at their midpoint.
+// Remote jobs still pay the full regional bonus in addition to the gate fee.
+const FULL_INTERCEPT_KM = 12000;
+function interceptBonus({origin, targetZone, laneFrom, hideout}, region) {
+    const {intercept} = regionalTerms(region);
+    if ((!hideout && !laneFrom) || LOCATIONS[origin].systemId !== LOCATIONS[targetZone].systemId) return intercept;
+    const distance = routeDistanceBetween(origin, targetZone) * ROUTE_DISTANCE_SCALE * (laneFrom ? .5 : 1);
+    return Math.round(intercept * (.5 + .5 * Math.min(1, distance / FULL_INTERCEPT_KM)));
+}
+
 function finishWarrant(posted, save) {
     const {origin: locationId, warrantDestination} = posted;
     const region = regionAt(save.world, warrantDestination);
+    posted.complication = {kind: 'intercept', bonus: interceptBonus(posted, region), intact: true};
     // Frontier registries reserve 60% of the combat fee for a dedicated
     // flight. Smaller raids leave fewer flight bounties, so on the hardest
     // routes more of the fee moves to dedicated hunters and the intercept
@@ -630,7 +641,6 @@ function syncPatrol(offers, port, save, cycle) {
         briefingParams: {site: name, name: targetName},
         reward, deposit: Math.round(reward * .05), deadline: save.world.time + randomInt(rng, 300, 620),
         guild: 'bounty', guildRep: 12,
-        complication: {kind: 'intercept', bonus: regionalTerms(security).intercept, intact: true},
     };
     patrol.title = missionTitle(patrol);
     finishWarrant(patrol, save);
@@ -854,7 +864,8 @@ export const generateMissionOffers = (locationId, save, count = 7, cycle = board
             const issuer = pick(rng, bountyIssuers);
             const hullId = careerCombatHull('pirates','bounty',region,rng,pilot.tier);
             const escortRoll = seededRandom(id + ':escorts')();
-            const escortCount = Number(guild === 'bounty' || (rank > 0 && escortRoll < .5));
+            const soloAce = pilot.tier === 'ace' && hullId === 'demon' && careerLootTier(region) === 1;
+            const escortCount = Number(!soloAce && (guild === 'bounty' || (rank > 0 && escortRoll < .5)));
             const reward = warrantReward(locationId, warrantDestination, pilot.tier, hullId, escortCount, rank, save.world);
             const deposit = Math.round(reward * 0.05);
             const warrant = {
@@ -871,7 +882,6 @@ export const generateMissionOffers = (locationId, save, count = 7, cycle = board
                 danger, postedDanger,
                 pilot,
                 hullId, escortCount,
-                complication: { kind: 'intercept', bonus: regionalTerms(region).intercept, intact: true },
                 deadline: save.world.time + randomInt(rng, 300, 620) + jumpAllowance(locationId, warrantDestination),
                 status: 'offered',
                 guild: 'bounty',

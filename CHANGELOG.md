@@ -1,3 +1,9 @@
+## 0.8.2sn — Fair hideout pay
+
+- Nearby hideouts and lanes pay a smaller intercept bonus. The board quotes it by distance: half the regional bonus close to port, rising to the full bonus 12,000 km out. Jobs in another system still pay the full bonus. Bounty hunting now earns about what it did before hideouts.
+- Starter ace Morrigans fly alone, so tier I bounties tow far fewer pilots.
+- A reinforcement group no longer stalls when you wait behind cover, for example deep inside the Crucible. After 20 seconds it arrives out of sight, still with its warning.
+
 ## 0.8.2sm — Wingmen and hideouts
 
 - Hire wingmen. After the prologue the bar sometimes has pilots looking for work. A pilot flies a spare ship you own, with its own fit, and takes 10% of what you earn on jobs and bounties together. Tier II ships take one wingman, tier III ships two. They follow your wing orders, fight, mine beside you and jump with you. Pilots always eject safely, and a lost ship is replaced at a dock for a quarter of its price.
