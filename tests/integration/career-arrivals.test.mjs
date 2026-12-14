@@ -149,6 +149,24 @@ test('raid and warrant warnings keep their five seconds and recheck range after 
     }
 });
 
+test('a drive shakedown holds its reserves through the demand and cancels them on payment', () => {
+    const s = flight();
+    s.openMug = () => {};
+    s.sayPilotLine = () => {};
+    s.spawnHyperdriveIntercept();
+    const [lead, ...escorts] = s.raidReserve.group;
+    assert.equal(escorts.length, 1);
+    s.beginMug(lead, escorts, {kind:'credits',amount:100}, {seconds:60});
+    s.save.world.time += 31;
+    tickRaidReserve(s);
+    assert.ok(!s.raidReserve.warning);
+    s.standDownMug(lead);
+    tickRaidReserve(s);
+    assert.ok(!s.raidReserve);
+    assert.equal(s.hyperdriveInterceptIds.size, 0);
+    assert.ok(s.ships.every(ship=>ship.standingDown && !ship.hostile));
+});
+
 test('civilian, friendly and Arena fits retain their shields and position', () => {
     const s=flight(), point=s.save.player.position.map(v=>v+100);
     for (const role of ['trader','miner','patrol','pirate']) {

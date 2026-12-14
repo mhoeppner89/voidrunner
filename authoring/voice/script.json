@@ -90467,18 +90467,18 @@
         "key": "convoy.0.signal"
       },
       "text": {
-        "de": "Mayday, hier ist der Konvoi Lantern. Zwei Piraten hängen an uns und schneiden uns den Rückweg ab. Wir sind zwei unbewaffnete Frachter. Die Kompanie zahlt euch fünfzehnhundert für jedes Schiff, das hier rauskommt.",
-        "en": "Mayday, this is the Lantern convoy. Two raiders are on us and cutting off our way out. We are two unarmed freighters. The company pays fifteen hundred for every ship you get out of here."
+        "de": "Mayday, hier ist der Konvoi Lantern. Piraten hängen an uns und schneiden uns den Rückweg ab. Wir sind zwei unbewaffnete Frachter. Die Kompanie zahlt euch fünfzehnhundert für jedes Schiff, das hier rauskommt.",
+        "en": "Mayday, this is the Lantern convoy. Raiders are on us and cutting off our way out. We are two unarmed freighters. The company pays fifteen hundred for every ship you get out of here."
       },
       "hash": {
-        "de": "d80010f8bc2760238ea498df90e09f20f312663b099d5478bd19e2aa61874371",
-        "en": "5a606e38fb75cb4c39e71cfb357492c944e2b558a97f1061f5aaa606d6ec5f5b"
+        "de": "178116c354ae51a4c928f3a6e3364f60e7bf629bfc02ae3381cadcfeb4f931d1",
+        "en": "2bbd6a05390c4743a114566e274c35ce6e41542f8c8b419d8ab69e16ee9f53a9"
       },
       "flags": [],
       "display": "Lantern",
       "spoken": {
-        "de": "Mayday, hier ist der Konvoi Lantern. Zwei Piraten hängen an uns und schneiden uns den Rückweg ab. Wir sind zwei unbewaffnete Frachter. Die Kompanie zahlt euch fünfzehnhundert für jedes Schiff, das hier rauskommt.",
-        "en": "Mayday, this is the Lantern convoy. Two raiders are on us and cutting off our way out. We are two unarmed freighters. The company pays fifteen hundred for every ship you get out of here."
+        "de": "Mayday, hier ist der Konvoi Lantern. Piraten hängen an uns und schneiden uns den Rückweg ab. Wir sind zwei unbewaffnete Frachter. Die Kompanie zahlt euch fünfzehnhundert für jedes Schiff, das hier rauskommt.",
+        "en": "Mayday, this is the Lantern convoy. Raiders are on us and cutting off our way out. We are two unarmed freighters. The company pays fifteen hundred for every ship you get out of here."
       },
       "voice": "civil-c"
     },
@@ -92197,20 +92197,20 @@
         "key": "wreck.1.endings.salvaged.farewell"
       },
       "text": {
-        "de": "Automatik: Frachtraum leer. Zwei Signaturen verschwunden.",
-        "en": "Automated voice: hold empty. Two signatures gone."
+        "de": "Automatik: Frachtraum leer. Keine fremden Signaturen mehr.",
+        "en": "Automated voice: hold empty. No other contacts."
       },
       "hash": {
-        "de": "ba2a182af27e6071af144852014659d72353801abb4ea07b9397b94dcf271c61",
-        "en": "4ef3b8d1d0c6a404c67efa99145e7a175fa271f993cf3a720230deb09362bbc6"
+        "de": "fc7f6ce3ca8c0a65921f5557b362a0aa1aa99e8278355c5d3b42e51ae998f20b",
+        "en": "3e38e904143919cf5da09250532578aa862277fbb10e563018b15db96e0fa0e1"
       },
       "flags": [
         "stage-direction"
       ],
       "display": "MV Pale Ledger",
       "spoken": {
-        "de": "Automatik: Frachtraum leer. Zwei Signaturen verschwunden.",
-        "en": "hold empty. Two signatures gone."
+        "de": "Automatik: Frachtraum leer. Keine fremden Signaturen mehr.",
+        "en": "hold empty. No other contacts."
       },
       "voice": "civil-a"
     },
@@ -92907,18 +92907,18 @@
         "key": "sighting.0.signal"
       },
       "text": {
-        "en": "I just saw that pirate they’re paying for. Flying alone.",
-        "de": "Ich hab den Piraten gesehen, auf den das Kopfgeld ausgesetzt ist. Fliegt allein."
+        "en": "I just saw that pirate they’re paying for.",
+        "de": "Ich hab den Piraten gesehen, auf den das Kopfgeld ausgesetzt ist."
       },
       "hash": {
-        "en": "8f88ecffc867e3e77d8204276546190e9e1838090d2f1e97ff8deb08a7ae0a04",
-        "de": "ff8785f95afc2fe0324812f5aca145d39df3a15d82429e81d094a6e07cca21e8"
+        "en": "c825adc688e3c77966d7b8c52ea5e6dfdfca4b29b2a31347f2c2eacaee91f424",
+        "de": "53e42e6b9fe0fe778b296bc9494d0ec649db375be3e827396fb9149b2d229bdc"
       },
       "flags": [],
       "display": "Copper Rose",
       "spoken": {
-        "de": "Ich hab den Piraten gesehen, auf den das Kopfgeld ausgesetzt ist. Fliegt allein.",
-        "en": "I just saw that pirate they’re paying for. Flying alone."
+        "de": "Ich hab den Piraten gesehen, auf den das Kopfgeld ausgesetzt ist.",
+        "en": "I just saw that pirate they’re paying for."
       },
       "voice": "civil-d"
     },
@@ -92957,18 +92957,18 @@
         "key": "sighting.1.signal"
       },
       "text": {
-        "en": "That wanted pilot just passed me. With a wingman.",
-        "de": "Der Gesuchte ist gerade an mir vorbei. Mit Flügelmann."
+        "en": "That wanted pilot just passed me.",
+        "de": "Der Gesuchte ist gerade an mir vorbei."
       },
       "hash": {
-        "en": "df02c72e6c1e6b0d6c1c7a32f006151104ed1849761b05c4db3f25de69c78d71",
-        "de": "26c90e577aa38d9342ec5b0cfb88efa6eef96527993f50f3cfd0cb1b1ce7b579"
+        "en": "c22fd7ce39dc28b22b9aa7c840918cc7f6b7d23e73c2f15c38710389bdcd7ec5",
+        "de": "d536c1d31a0b311c8abf48321b6cfd7d397d75872a2306b9888b547848740de3"
       },
       "flags": [],
       "display": "Green River",
       "spoken": {
-        "de": "Der Gesuchte ist gerade an mir vorbei. Mit Flügelmann.",
-        "en": "That wanted pilot just passed me. With a wingman."
+        "de": "Der Gesuchte ist gerade an mir vorbei.",
+        "en": "That wanted pilot just passed me."
       },
       "voice": "civil-a"
     },

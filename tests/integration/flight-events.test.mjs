@@ -26,6 +26,14 @@ function tick(s) {
     s.updateDistress();
 }
 
+function advanceGroups(s, side='pirates') {
+    for (let i=0;i<5 && s.save.world.distress.active;i++) {
+        for(const h of s.ships) if (h.faction===side && h.role!=='bounty') h.surrendered=true;
+        s.save.world.time+=5;
+        tick(s);
+    }
+}
+
 function reload(s) {
     s.persistSave();
     const next = flight();
@@ -135,7 +143,7 @@ test('both skirmish sides fight, remember the choice and pay once at the regiona
         for (const ship of s.ships) {
             assert.equal(ship.hostile, false);
             assert.ok(s.resolveShipTarget(ship));
-            assert.equal(ship.targetId, s.ships.find(other=>other!==ship).id);
+            assert.equal(ship.targetId, s.ships.find(other=>other.faction!==ship.faction).id);
         }
         const {credits, reputation} = structuredClone(s.save.player);
         assert.ok(s.chooseDistress(side).ok);
@@ -151,6 +159,8 @@ test('both skirmish sides fight, remember the choice and pay once at the regiona
         s.careerRegionAt = () => ({danger:.8});
         enemy.surrendered = true;
         tick(s);
+        assert.equal(s.save.player.credits,credits);
+        advanceGroups(s,enemy.faction);
         assert.equal(s.save.player.credits, credits + 1200);
         assert.equal(reload(s).save.player.credits, credits + 1200);
     }
@@ -159,6 +169,7 @@ test('both skirmish sides fight, remember the choice and pay once at the regiona
     const before = structuredClone(s.save.player.reputation);
     s.ships[0].hull = 0;
     tick(s);
+    advanceGroups(s);
     assert.deepEqual(s.save.player.reputation, before);
     assert.equal(s.save.world.distress.history[0].reward, 0);
 });
@@ -176,6 +187,8 @@ test('a handoff posts a real bond, survives reload and can be delivered or seize
     delete s.save.player.cargo.ore;
     assert.equal(s.chooseDistress('take-cargo').ok, true);
     assert.equal(s.chooseDistress('take-cargo').ok, false);
+    assert.equal(s.save.player.credits,credits);
+    for(let i=0;i<24;i++)tick(s);
     s = reload(s);
     assert.equal(s.save.player.credits, credits - terms.deposit);
     assert.equal(s.save.activeMissions[0].kind, 'smuggle');
@@ -213,9 +226,8 @@ test('scan and salvage recover the original bid and date, with a seeded ambush o
             assert.ok(recoverWreckEntry(s,wreck.id,wreck.contents[0].id).ok);
             assert.ok(s.ships[0].hostile);
             s = reload(s);
-            assert.equal(s.ships.length, 1);
-            s.ships[0].surrendered = true;
-            tick(s);
+            assert.equal(s.ships.length, 2);
+            advanceGroups(s);
             assert.equal(s.save.world.distress.history[0].outcome, 'fought-off');
         }
         s = reload(s);
@@ -247,6 +259,7 @@ test('a Redwake sighting pins the ace interceptor before pursuit and preserves l
     assert.deepEqual(routeTerms(s.save.world.distress.active,s.save),terms);
     assert.ok(s.chooseDistress('chase').ok);
     s = reload(s);
+    advanceGroups(s);
     const mark = s.ships.find(ship=>ship.distressActor==='mark');
     assert.deepEqual(mark.pilot,terms.pilot);
     assert.equal(mark.name,terms.targetName);
@@ -256,7 +269,7 @@ test('a Redwake sighting pins the ace interceptor before pursuit and preserves l
     assert.equal(s.ships.filter(ship=>ship.hullId==='lancer').length,1);
 });
 
-test('a sighting pins the pilot, reward and advertised wing through reload, kill and capture', () => {
+test('a sighting pins the pilot, reward and undisclosed wing through reload, kill and capture', () => {
     for (const setup of [0,1]) {
         let s = flight();
         s.debugStartDistress('sighting', setup, {seed:73});
@@ -265,11 +278,13 @@ test('a sighting pins the pilot, reward and advertised wing through reload, kill
         assert.ok(distressDialogue(event.id, s.save).nodes.main.text.includes(warrantFormation(warrant)));
         assert.equal(s.ships.length, 0);
         assert.ok(s.chooseDistress('chase').ok);
-        s.ships[0].hull = 59;
+        assert.ok(!s.ships.some(h=>h.role==='bounty'));
+        advanceGroups(s);
+        s.ships.find(h=>h.role==='bounty').hull = 59;
         s.save.player.guildRank.bounty = 3;
         s = reload(s);
         const mark = s.ships.find(ship=>ship.role==='bounty');
-        assert.equal(s.ships.length, 1+setup);
+        assert.equal(s.ships.length, 4);
         assert.equal(mark.hull, 59);
         assert.equal(mark.hullId, warrant.hullId);
         assert.equal(mark.name, warrant.targetName);
@@ -292,5 +307,88 @@ test('a sighting pins the pilot, reward and advertised wing through reload, kill
         assert.equal(s.save.world.distress.history[0].outcome, 'claimed');
         assert.equal(s.ships.length, 0);
         assert.equal(s.save.player.credits, paid);
+    }
+});
+
+test('route ambushes jump together by tier and return to normal sensors after the first track', () => {
+    for (const tier of [1,2,3]) {
+        const s=flight();
+        s.careerRegionAt=()=>({danger:[0,.2,.55,.8][tier]});
+        s.debugStartDistress('trap',0);
+        s.chooseDistress('fight');
+        const live=()=>s.ships.filter(h=>h.hostile&&!h.surrendered);
+        const sizes=[null,[2,2],[3,3],[3,3,3]][tier];
+        for (const [i,size] of sizes.entries()) {
+            if (i) {
+                tick(s);
+                s.save.world.time+=4.2;
+                tick(s);
+                assert.equal(live().length,1);
+                tick(s);
+            }
+            const group=live().slice(-size);
+            assert.equal(live().length,size+Number(i>0));
+            assert.equal(new Set(group.map(h=>h.jumpArrivalAt)).size,1);
+            for (const h of group) {
+                const d=Math.hypot(...h.position.map((v,k)=>v-s.save.player.position[k]));
+                assert.ok(d>=1500&&d<=2000);
+                assert.ok(h.careerJump);
+                assert.equal(h.targetId,'player');
+                assert.deepEqual(h.lastResolvedPlayer,s.save.player.position);
+                assert.equal(h.search,undefined);
+            }
+            for (const h of live().slice(0,-1)) h.surrendered=true;
+        }
+        live()[0].surrendered=true;
+        tick(s);
+        assert.equal(s.save.world.distress.history[0].outcome,'fought-off');
+    }
+});
+
+test('both skirmish rosters survive reloads and standing changes just once', () => {
+    for(const tier of [1,2,3]){
+        let s=flight();
+        s.careerRegionAt=()=>({danger:[0,.2,.55,.8][tier]});
+        s.debugStartDistress('skirmish',0);
+        assert.ok(s.chooseDistress('concord').ok);
+        const total=[0,4,6,9][tier], standing=s.save.player.reputation.concord;
+        for(let i=0;i<3;i++){
+            const active=s.save.world.distress.active;
+            if(active.force.pirates===(tier===3?3:2) && active.force.concord===active.force.pirates)break;
+            for (const h of s.ships) h.surrendered=true;
+            tick(s);
+            s.save.world.time+=5;
+            tick(s);
+            tick(s);
+            s=reload(s);
+        }
+        const actors=s.save.world.distress.active.actors;
+        assert.equal(actors.filter(a=>a.faction==='pirates').length,total);
+        assert.equal(actors.filter(a=>a.faction==='concord').length,total-1);
+        assert.equal(s.save.player.reputation.concord,standing);
+        assert.equal(new Set(actors.map(a=>a.key)).size,2*total-1);
+    }
+});
+
+test('interrupted work keeps the payment and remaining groups pending across a reload', () => {
+    for (const [variant,action] of [['power','transfer'],['disabled','parts'],['disabled','drone'],['disabled','crew']]) {
+        let s=flight();
+        s.debugStartDistress(variant,0,{seed:18,energy:100,parts:2});
+        const credits=s.save.player.credits;
+        assert.ok(s.chooseDistress(action).ok);
+        assert.equal(s.chooseDistress(action).ok,false);
+        const caller=s.ships[0];
+        if(action==='drone'||action==='crew') caller.hull=caller.maxHull;
+        tick(s);
+        assert.equal(s.save.player.credits,credits);
+        s.save.world.time+=4;
+        tick(s);
+        assert.equal(s.ships.filter(h=>h.hostile).length,2);
+        s=reload(s);
+        assert.equal(s.ships.filter(h=>h.hostile).length,2);
+        advanceGroups(s);
+        for(let i=0;i<25;i++)tick(s);
+        assert.equal(s.save.player.credits,credits+(variant==='power'?800:1200));
+        assert.equal(s.save.world.distress.active,null);
     }
 });

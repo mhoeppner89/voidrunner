@@ -1,0 +1,90 @@
+// Route encounters keep their own settlement, civilians and saved actors.
+// Only the two faction cursors advance. Each prefix reconstructs the same
+// actor keys on reload, including the pilots already defeated or boarded.
+import {Vector3} from '../../vendor/three.module.min.js';
+import {formation, reserveEntry} from './careerWaves.js';
+import {groupCount, groupSize} from './warrantPlan.js';
+
+const fighting = h => h.hull > 0 && !h.surrendered && !h.captured && !h.poweredDown;
+
+export function forcePending(active, faction='pirates') {
+    const f = active.force;
+    return !!f && f.start != null && f[faction] < groupCount(f.tier);
+}
+
+export function clearDistressInbound(s) {
+    if (!s.distressInbound) return;
+    s.ui.setRunInbound?.(null);
+    s.distressInbound = s.waveRetry = s.waveBlocked = undefined;
+    s.waveSearch = 0;
+}
+
+function flight(active, faction, wave, templates, warrant) {
+    const patrol = faction === 'concord', tier = active.force.tier;
+    const size = groupSize(tier), last = wave === groupCount(tier)-1;
+    const count = size - Number(patrol && !wave);
+    return Array.from({length:count}, (_,i) => {
+        if (warrant && last && !i) return {key:'mark',name:warrant.targetName,
+            role:'bounty',hullId:warrant.hullId,faction};
+        const slot = wave*size+i;
+        const grade = tier === 1 || (!last && i < (wave ? 1 : 2)) ? 'novice' : 'veteran';
+        const template = templates[slot];
+        if (template) return {...template,grade};
+        return {key:faction+'-'+slot,role:patrol?'patrol':'pirate',faction,grade,
+            hullId:patrol ? templates[0].hullId : tier === 3 && i === 1 ? 'demon' : 'scrapper'};
+    });
+}
+
+function pointsFor(s, active, faction, count, now, reserved) {
+    const f = active.force;
+    if (now < f.start || now < (s.waveRetry ?? 0)) return;
+    const inbound = s.distressInbound ??= {};
+    const reserve = inbound[faction] ??= {};
+    if (!f[faction]) {
+        // Keep the first approach near the call. A patrol crosses from
+        // the opposite bearing so the two sides don't spawn on top of one another.
+        const eye = new Vector3(...s.save.player.position);
+        const dir = new Vector3(...active.position).sub(eye);
+        if (!dir.lengthSq()) dir.set(0,0,-1);
+        const preferred = eye.addScaledVector(dir.normalize(), faction === 'pirates' ? 1700 : -1700);
+        const entry = formation(s,count,preferred,undefined,undefined,reserved);
+        if (entry) s.waveBlocked = s.waveRetry = undefined;
+        return entry?.points;
+    }
+    // During hydration the ships have yet to be recreated from their
+    // snapshots. Do not treat an empty scene as a defeated flight.
+    if (active.actors.some(a=>a.faction === faction && !a.destroyed && !a.surrendered
+        && !s.ships.some(h=>h.distressEventId===active.id && h.distressActor===a.key))) return;
+    const live = s.ships.filter(h => h.distressEventId === active.id && fighting(h)
+        && (h.faction === faction || active.variant === 'dispute' && h.hostile)).length;
+    if (live + count > 4 || live > 1 && now - f[faction+'At'] < 30) return;
+    return reserveEntry(s,reserve,count);
+}
+
+export function routeRoster(s, active, roster, now, warrant) {
+    const f = active.force, skirmish = active.variant === 'skirmish';
+    const result = roster.filter(h => h.role !== 'pirate' && !skirmish);
+    if (f.start == null) return result;
+    for (const faction of skirmish ? ['pirates','concord'] : ['pirates']) {
+        const templates = roster.filter(h => h.faction === faction);
+        for (let wave=0; wave<f[faction]; wave++)
+            result.push(...flight(active,faction,wave,templates,warrant));
+        if (!forcePending(active,faction)) continue;
+        // Let the other side occupy its positions before rechecking this
+        // reserve. Both warnings may have pointed to the same clear lane.
+        if (f[faction] && result.some(e=>e.jump)) continue;
+        const group = flight(active,faction,f[faction],templates,warrant);
+        const points = pointsFor(s,active,faction,group.length,now,result.filter(h=>h.jump).map(h=>h.point));
+        if (!points) {
+            // If either opening bearing is blocked, retry both together.
+            if (!f[faction] && (skirmish || active.variant === 'sighting' || active.variant === 'convoy')) return null;
+            continue;
+        }
+        group.forEach((entry,i) => result.push({...entry,point:points[i],jump:true}));
+    }
+    for (const faction of new Set(result.filter(h=>h.jump).map(h=>h.faction))) {
+        f[faction]++;
+        f[faction+'At']=now;
+    }
+    return result;
+}

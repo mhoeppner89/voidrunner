@@ -4,6 +4,7 @@
 // The active record lives in `save.world.distress.active` (one at a time).
 // Everything here is data + pure helpers: no GameSession methods, so the save
 // hydrator can import this module without pulling in the flight runtime.
+import {groupCount, postedEscorts} from './warrantPlan.js';
 import {CONVOY_POSITION} from './explorationData.js';
 import {cargoFree} from './economy.js';
 import {COMMODITIES, LOCATIONS} from './data.js';
@@ -70,6 +71,7 @@ export const DISTRESS_SIGNAL_MIN_DISTANCE = 3000;
 export const DISTRESS_SIGNAL_MAX_DISTANCE = 10000;
 export const DISTRESS_TRANSFER_RANGE = 650;
 export const DISTRESS_TRANSFER_SPEED = 45;
+export const DISTRESS_WORK_SECONDS = 12;
 export const DISTRESS_REPAIR_RANGE = 900;
 // A raider that takes fire breaks off its assigned convoy victim for this
 // long. Further hits refresh the window; after it expires the raider resumes
@@ -117,8 +119,8 @@ const VARIANTS = [
         setups: [
             {
                 caller: 'Lantern', vessel: ['Prospektorenkonvoi Lantern', 'Lantern prospecting convoy'],
-                signal: ['Mayday, hier ist der Konvoi Lantern. Zwei Piraten hängen an uns und schneiden uns den Rückweg ab. Wir sind zwei unbewaffnete Frachter. Die Kompanie zahlt euch fünfzehnhundert für jedes Schiff, das hier rauskommt.',
-                    'Mayday, this is the Lantern convoy. Two raiders are on us and cutting off our way out. We are two unarmed freighters. The company pays fifteen hundred for every ship you get out of here.'],
+                signal: ['Mayday, hier ist der Konvoi Lantern. Piraten hängen an uns und schneiden uns den Rückweg ab. Wir sind zwei unbewaffnete Frachter. Die Kompanie zahlt euch fünfzehnhundert für jedes Schiff, das hier rauskommt.',
+                    'Mayday, this is the Lantern convoy. Raiders are on us and cutting off our way out. We are two unarmed freighters. The company pays fifteen hundred for every ship you get out of here.'],
                 context: ['Zwei Prospektoren werden bereits beschossen.', 'Two prospectors are already under fire.'],
                 actors: [
                     v('lantern-1', 'Hearthward', 'mule', 'miner', [-230, 40, 0]),
@@ -128,7 +130,7 @@ const VARIANTS = [
                 ],
                 victims: 2, raiders: 2, reward: 1500,
                 labels: {
-                    help: ['Ich nehme die beiden Raider auf mich.', 'I will take both raiders on.'],
+                    help: ['Ich nehme die Raider auf mich.', 'I will take the raiders on.'],
                     decline: ['Haltet selbst durch.', 'Hold out on your own.'],
                 },
                 endings: {
@@ -202,12 +204,12 @@ const VARIANTS = [
                     'Pale Ledger, final recording. We wiped the transponder so they would not follow our signal home. The rest of the crew is in the pod. If those ships come back, they are not here to help.'],
                 labels: {
                     accept: ['Ich sehe nach, wer da zurückkommt.', 'I will see who is coming back.'],
-                    decline: ['Zwei Raider, ein Wrack — nein.', 'Two raiders, one wreck — no.'],
+                    decline: ['Ich lege mich nicht mit ihnen an.', 'I’m staying out of this.'],
                 },
                 endings: {
                     salvaged: {
-                        message: ['Pale Ledger geräumt · beide Raider aus dem Feld', 'Pale Ledger stripped · both raiders out of the field'],
-                        farewell: ['Automatik: Frachtraum leer. Zwei Signaturen verschwunden.', 'Automated voice: hold empty. Two signatures gone.'],
+                        message: ['Pale Ledger geräumt · Raider vertrieben', 'Pale Ledger stripped · raiders driven off'],
+                        farewell: ['Automatik: Frachtraum leer. Keine fremden Signaturen mehr.', 'Automated voice: hold empty. No other contacts.'],
                     },
                 },
             },
@@ -598,10 +600,10 @@ const VARIANTS = [
         setups: [
             routeCall('Copper Rose',
                 ROUTE_RADIO.sighting[0],
-                ['Einzelner Pirat', 'Lone pirate'], {escortCount: 0}),
+                ['Gesuchter Pirat', 'Wanted pirate'], {escortCount: 0}),
             routeCall('Green River',
                 ROUTE_RADIO.sighting[1],
-                ['Piratenduo', 'Pirate pair'], {escortCount: 1}),
+                ['Piratensichtung', 'Pirate sighting'], {escortCount: 1}),
         ],
     },
 ];
@@ -681,7 +683,7 @@ const shortString = (value, max = 80) => typeof value === 'string' ? value.slice
 export function normalizeDistressActors(candidate) {
     if (!Array.isArray(candidate)) return [];
     const seen = new Set(), out = [];
-    for (const raw of candidate.slice(0, 8)) {
+    for (const raw of candidate.slice(0, 17)) {
         if (!raw || typeof raw !== 'object' || Array.isArray(raw)) continue;
         const key = typeof raw.key === 'string' && /^[a-z0-9-]{1,24}$/.test(raw.key) ? raw.key : undefined;
         if (!key || seen.has(key)) continue;
@@ -742,6 +744,16 @@ function normalizeActive(raw) {
         involvedAt: finite(raw.involvedAt, 0),
         deadline: Math.max(0, finite(raw.deadline, 0)),
         actors: normalizeDistressActors(raw.actors),
+        // Old calls keep their authored formation. The largest new fight
+        // has nine Talons and eight Concord fighters.
+        force: [1,2,3].includes(raw.force?.tier) ? {
+            tier:raw.force.tier,
+            pirates:clamp(raw.force.pirates|0,0,groupCount(raw.force.tier)),
+            concord:clamp(raw.force.concord|0,0,groupCount(raw.force.tier)),
+            piratesAt:finite(raw.force.piratesAt,now),concordAt:finite(raw.force.concordAt,now),
+            start:raw.force.start == null ? undefined : finite(raw.force.start,now),
+            work:clamp(finite(raw.force.work,0),0,DISTRESS_WORK_SECONDS),
+        } : undefined,
         objectives: record(raw.objectives),
         progress: {
             ...record(raw.progress),
@@ -972,6 +984,11 @@ export function distressObjective(active, save) {
     // variant here would announce a trap from the cockpit glass.
     if (!distressRevealed(active)) return ['Notruf · Peilung folgen', 'Distress call · follow the bearing'];
     const data = distressSetup(active.variant, active.setup);
+    if (active.force && active.phase === 'involved' && (active.variant === 'handoff' || active.variant === 'power' || active.progress.method === 'parts')) {
+        const label = active.variant === 'handoff' ? ['Frachtübernahme','Cargo transfer']
+            : active.variant === 'power' ? ['Starthilfe','Reactor restart'] : ['Reparatur','Repairs'];
+        return label.map(text => text+' · '+Math.floor((active.force.work ?? 0)/DISTRESS_WORK_SECONDS*100)+'% · ≤'+DISTRESS_TRANSFER_RANGE+' km · ≤'+DISTRESS_TRANSFER_SPEED+' km/s');
+    }
     if (data.radio) return data.context;
     const alive = (active.actors ?? []).filter(actor => !actor.destroyed && actor.hull > 0);
     switch (active.variant) {
@@ -1031,6 +1048,8 @@ export function distressObjective(active, save) {
             if (remaining === 0) {
                 if (active.progress?.keep === true) return ['Fracht behalten · zurück zum Dock', 'Keep the cargo · return to dock'];
                 const holds = (data.containers ?? []).every(entry => (save?.player?.cargo?.[entry.commodity] ?? 0) >= entry.quantity);
+                if (holds && active.force && !active.progress.returnClear) return ['Fracht an Bord · Überfall', 'Cargo aboard · under attack'];
+                if (holds && active.force) return [`Frachtübergabe · ≤${DISTRESS_TRANSFER_RANGE} km`, `Cargo return · ≤${DISTRESS_TRANSFER_RANGE} km`];
                 if (holds) return ['Fracht zurückgeben · Notruf beantworten', 'Return the cargo · answer the call'];
             }
             return [`Container bergen · ${Math.max(0, remaining)}/${total} übrig`, `Recover containers · ${Math.max(0, remaining)}/${total} left`];
@@ -1190,8 +1209,9 @@ export function routeTerms(active, save, {issue = false} = {}) {
         const pilot = rollPilot(rng, .35 + region.danger * .3, 'pirates');
         const rolled = careerCombatHull('pirates', 'bounty', region, rng, issue ? pilot.tier : undefined);
         const hullId = active.progress.hullId ?? rolled;
-        return {id: active.id, targetName: proceduralCallsign(rng), pilot, hullId, escortCount: setup.escortCount,
-            reward: warrantReward(origin, origin, pilot.tier, hullId, setup.escortCount, rank, save.world)};
+        const escortCount = active.force ? postedEscorts(active.force.tier) : setup.escortCount;
+        return {id: active.id, targetName: proceduralCallsign(rng), pilot, hullId, escortCount,
+            reward: warrantReward(origin, origin, pilot.tier, hullId, escortCount, rank, save.world)};
     }
 }
 
@@ -1390,6 +1410,11 @@ export function distressDialogue(conversationId, save) {
             break;
         }
         case 'power': {
+            if (active.phase === 'involved' && active.force) {
+                node.text = opener;
+                node.choices = [choice(['Ich bleibe hier.', 'I’ll stay close.'], 'close'), choice(['Ich muss los.', 'I have to go.'], 'withdraw')];
+                break;
+            }
             const enough = charge >= data.energy;
             const tokens = {energy: data.energy, payment: data.payment.toLocaleString(getLanguage() === 'de' ? 'de-DE' : 'en-US')};
             node.text = enough
@@ -1480,7 +1505,7 @@ export function distressDialogue(conversationId, save) {
                 node.text = [`${call(active)}: „${remaining > 0 ? 'Die Container treiben noch da draußen.' : holds ? 'Du hast alles beisammen. Bringst du es zurück?' : 'Da fehlt noch ein Teil. Wir warten.'}“`,
                     `${call(active)}: “${remaining > 0 ? 'The containers are still out there.' : holds ? 'You have all of it. Are you bringing it back?' : 'Some of it is still missing. We are waiting.'}”`];
                 node.choices = [
-                    ...(holds ? [choice([`Fracht zurückgeben · ${data.returnPayment.toLocaleString(getLanguage() === 'de' ? 'de-DE' : 'en-US')} cr.`, `Hand over cargo · ${data.returnPayment.toLocaleString(getLanguage() === 'de' ? 'de-DE' : 'en-US')} cr.`], 'handover')] : []),
+                    ...(holds && (!active.force || active.progress.returnClear) ? [choice([`Fracht zurückgeben · ${data.returnPayment.toLocaleString(getLanguage() === 'de' ? 'de-DE' : 'en-US')} cr.`, `Hand over cargo · ${data.returnPayment.toLocaleString(getLanguage() === 'de' ? 'de-DE' : 'en-US')} cr.`], 'handover')] : []),
                     ...(remaining === 0 ? [choice(distressChoiceLabel(active, 'keep', ['Behalten.','Keep it.']), 'keep')] : []),
                     choice(['Später.','Later.'], 'close'),
                     choice(['Ich fliege weiter.','I am moving on.'], 'withdraw'),

@@ -37,7 +37,7 @@ function make() {
     s.pickups = [];
     s.spawnShip = (role, position, missionId, name, pilot, options) => {
         const ship = {
-            id: `actor-${s.ships.length}`, role, name, hullId: options?.hullId,
+            id: `actor-${s.ships.length}`, role, name:name ?? 'Pilot '+s.ships.length, hullId: options?.hullId,
             position: [...position], velocity: [0, 0, 0], rotation: [0, 0, 0, 1],
             hull: 240, maxHull: 240, shield: 40, maxShield: 40,
             faction: options?.faction ?? 'independents', hostile: false,
@@ -69,6 +69,20 @@ test('encounter ships receive a stable faction portrait index',()=>{
         assert.ok(Number.isInteger(ship.portraitIndex)&&ship.portraitIndex>=0&&ship.portraitIndex<6);
     assert.equal(repeated.portraitIndex,first.portraitIndex);
 });
+
+function work(s) {
+    for(let i=0;i<24;i++){s.save.world.time+=.5;tick(s);}
+}
+
+function repel(s) {
+    const event = s.save.world.distress.active;
+    for(let i=0;i<8 && s.save.world.distress.active;i++){
+        for(const h of s.ships) if(h.distressRole==='pirate') h.surrendered=true;
+        s.save.world.time+=5.1;
+        tick(s);
+    }
+    assert.equal(event.force.pirates,2);
+}
 
 function atEvent(s) {
     const active = s.save.world.distress.active;
@@ -526,6 +540,8 @@ test('convoy contact already fights, pays per surviving ship and never pays twic
     assert.equal(s.save.world.distress.active, active);
     pirates[1].hull = 0;
     tick(s);
+    assert.equal(s.save.player.credits,before);
+    repel(s);
     assert.equal(s.save.world.distress.active, null);
     assert.equal(s.save.player.credits - before, 3000, 'two surviving prospectors');
     assert.equal(s.save.world.distress.history[0].outcome, 'rescued');
@@ -552,6 +568,7 @@ test('a convoy raider taken prisoner clears the fight and still pays', () => {
     prisoner.hostile = false;
     prisoner.authorizedTarget = false;
     tick(s);
+    repel(s);
     assert.equal(s.save.world.distress.active, null, 'the boarding ends the engagement');
     assert.equal(s.save.player.credits - before, 3000, 'a prisoner is as good as a kill');
     assert.equal(s.save.world.distress.history[0].outcome, 'rescued');
@@ -586,6 +603,7 @@ test('a swallowed trap clears with prisoners too', () => {
         raider.hostile = false;
     }
     tick(s);
+    repel(s);
     assert.equal(s.save.world.distress.active, null, 'prisoners end the trap encounter');
     assert.equal(s.save.world.distress.history[0].outcome, 'fought-off');
 });
@@ -608,11 +626,10 @@ test('raiders break off their convoy victim to answer fire from the player or an
     s.save.world.time += 1;
     tick(s);
     assert.equal(raider.distressTargetId, 'player');
-    assert.ok(victims.some(victim => victim.id === other.distressTargetId), 'the other raider keeps pressing the convoy');
+    assert.equal(other.distressTargetId,'player','the flight turns on the pilot who intervened');
     const target = s.distressCombatTarget(raider);
-    assert.ok(target);
+    assert.equal(target,undefined,'ordinary sensors own the track after arrival');
     assert.equal(raider.targetId, 'player');
-    assert.deepEqual(target.position.toArray(), s.save.player.position);
 
     // A third-party ship is a valid attacker too, not just the player.
     const patrol = s.spawnShip('patrol', [100, 0, 100]);
@@ -627,7 +644,7 @@ test('raiders break off their convoy victim to answer fire from the player or an
     // The response is a break-off, not a permanent rewrite of the encounter.
     s.save.world.time += DISTRESS_RETALIATION_TIME + 1;
     tick(s);
-    assert.ok(victims.some(victim => victim.id === raider.distressTargetId), 'the raider resumes the convoy target after the window');
+    assert.equal(raider.distressTargetId,'player');
     assert.equal(raider.distressAggroTargetId, undefined);
 });
 
@@ -658,6 +675,9 @@ test('power transfers deduct the stated charge once and a low capacitor is expla
     const before = s.save.player.credits;
     assert.deepEqual(s.chooseDistress('transfer'), {ok: true});
     assert.equal(s.save.player.energy, 20);
+    assert.equal(s.chooseDistress('transfer').ok,false);
+    assert.equal(s.save.player.credits,before);
+    work(s);
     assert.equal(s.save.player.credits - before, 800);
     assert.equal(s.save.world.distress.active, null);
     assert.equal(s.save.world.distress.history[0].outcome, 'supplied');
@@ -692,6 +712,8 @@ test('parts repairs consume normal cargo; a drone repair resolves when the hull 
     const before = s.save.player.credits;
     assert.deepEqual(s.chooseDistress('parts'), {ok: true});
     assert.equal(s.save.player.cargo.machinery ?? 0, 0);
+    assert.equal(s.save.player.credits,before);
+    work(s);
     assert.equal(s.save.player.credits - before, 1200);
     assert.equal(s.save.world.distress.history[0].outcome, 'repaired');
 
@@ -783,6 +805,8 @@ test('jettisoned containers are persistent wrecks; handing them over consumes th
     s.chooseDistress('recover');
     s.save.player.cargo.electronics = 3;
     const before = s.save.player.credits;
+    assert.equal(s.chooseDistress('handover').ok,false);
+    repel(s);
     assert.deepEqual(s.chooseDistress('handover'), {ok: true});
     assert.equal(s.save.player.cargo.electronics, undefined);
     assert.equal(s.save.player.credits - before, 1100);
@@ -815,16 +839,17 @@ test('disputed salvage can be negotiated or backed without turning both claimant
     atEvent(side);
     const baseline = side.save.player.credits;
     assert.deepEqual(side.chooseDistress('side-a'), {ok: true});
-    assert.equal(side.save.player.credits - baseline, 1100);
+    assert.equal(side.save.player.credits,baseline);
     const rival = side.ships.find(ship => ship.distressActor === 'gannet');
     assert.equal(rival.hostile, true);
     assert.ok(side.ships.find(ship => ship.distressActor === 'marrow').hostile === false);
     side.onDistressActorHit(rival, 'player', 5);
     assert.ok(side.save.world.distress.active, 'attacking the opposing claimant is part of the deal');
     assert.equal(side.save.world.distress.active.progress.betrayed, false);
-    assert.equal(side.save.player.credits - baseline, 1100, 'the advance is not clawed back');
+    assert.equal(side.save.player.credits,baseline,'support pays on victory');
     rival.hull = 0;
     tick(side);
+    repel(side);
     assert.equal(side.save.world.distress.active, null);
     assert.equal(side.save.player.credits - baseline, 1100, 'the side payment is not repeated');
     assert.equal(side.save.world.distress.history[0].reward, 1100, 'the journal records the advance actually paid');
@@ -850,6 +875,7 @@ test('disputed salvage can be negotiated or backed without turning both claimant
     assert.equal(enemySide.hostile, true);
     enemySide.hull = 0;
     tick(sideB);
+    repel(sideB);
     assert.equal(sideB.save.world.distress.active, null);
     assert.equal(sideB.save.world.distress.history[0].outcome, 'settled');
 
@@ -1111,6 +1137,10 @@ test('a transport at the jump point spins up and pays the rescue', () => {
     const credits = s.save.player.credits;
     ship.position = [...active.progress.route.at(-1)];
     active.progress.burstAt = s.save.world.time + 60;
+    s.updateDistressEscort(1 / 60);
+    assert.equal(active.progress.jumpAt,0,'the crew cannot leave during the attack');
+    s.save.player.position=[...ship.position];
+    repel(s);
     s.updateDistressEscort(1 / 60);
     assert.ok(active.progress.jumpAt > 0, 'spin-up started');
     for (let step = 0; step < 540; step++) {
@@ -1432,6 +1462,7 @@ test('the ending fills in the payout it actually paid', () => {
     s.playStoryLine = (speaker, text) => closed.push({speaker, text});
     s.debugStartDistress('power', 1, {phase: 'discovered', energy: 60});
     s.chooseDistress('transfer');
+    work(s);
     const text = closed.map(entry => entry.message ?? entry.text).join('\n');
     // Nettle called, so Nettle closes the call — not Tallow, the other dead
     // reactor of the same category.
@@ -1448,6 +1479,7 @@ test('a baited call does not get a friendly send-off', () => {
     const active = atEvent(s);
     for (const ship of s.ships) if (ship.distressEventId === active.id) ship.hull = 0;
     tick(s);
+    repel(s);
     assert.equal(s.save.world.distress.active, null, 'the trap closed');
     assert.equal(tones.at(-1), 'hostile');
 });

@@ -24,9 +24,9 @@ export const ROUTE_RADIO = {
             arrival: 'She’s still sending something. Can you pick it up from there?'},
     ],
     sighting: [
-        {signal: 'I just saw that pirate they’re paying for. Flying alone.',
+        {signal: 'I just saw that pirate they’re paying for.',
             arrival: 'Went that way. You can still catch up.'},
-        {signal: 'That wanted pilot just passed me. With a wingman.',
+        {signal: 'That wanted pilot just passed me.',
             arrival: 'There they go. Mind the one hanging back.'},
     ],
 };

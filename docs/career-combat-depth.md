@@ -8,19 +8,19 @@ Ordinary raids use the same group sizes by raid band. Salvage claims keep their 
 
 ### Matched solo hunter runs
 
-Arrows compare `7b7eca12` with the whole-group changes. Each cell gives the earlier result followed by the new result.
+Arrows compare `7b7eca12` with the final combat and route changes. Each cell gives the earlier result followed by the new result.
 
 | Tier | Paid on booked leg / booked | Seconds | Ships | Hull damage | Shield damage | Tows / departures | Operating cr/min |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| I | 15/15 → 7/12 | 45.5 → 61.6 | 2.3 → 4.0 | 4.9 → 100.1 | 166.6 → 268.8 | 0/29 → 5/32 | 6,505 → 1,995 |
-| II | 13/13 → 11/13 | 51.2 → 39.6 | 5.5 → 6.0 | 10.7 → 23.3 | 262.1 → 327.6 | 0/32 → 6/33 | 9,110 → 4,582 |
-| III | 16/16 → 7/15 | 61.5 → 55.0 | 7.2 → 9.0 | 14.7 → 48.5 | 426.0 → 472.5 | 0/24 → 15/31 | 28,125 → 3,368 |
+| I | 15/15 → 8/14 | 45.5 → 61.1 | 2.3 → 4.0 | 4.9 → 95.2 | 166.6 → 267.3 | 0/29 → 7/31 | 6,505 → 2,071 |
+| II | 13/13 → 11/14 | 51.2 → 37.4 | 5.5 → 6.0 | 10.7 → 19.4 | 262.1 → 322.0 | 0/32 → 4/35 | 9,110 → 6,004 |
+| III | 16/16 → 10/16 | 61.5 → 54.4 | 7.2 → 9.0 | 14.7 → 65.0 | 426.0 → 513.9 | 0/24 → 8/33 | 28,125 → 9,966 |
 
 The solo hunter took the first eligible local warrant. It started with a Hestia at Helix and bought utility upgrades as funds allowed. Higher tiers started with a fitted Mercury at Rivet Yard and a fitted Artemis at Slatefall. The script prioritizes the mark, tracks a simple lead at up to 1.2 radians per second and fires guns within 450 units for up to 65 of every 90 ticks. It boards surrendered ships, uses no missiles and has no evasive routine. Its aim is precise. There is no selectable human skill level.
 
 The archived career harness ran sequentially at 60 Hz with seeds 4242–4244, 15 minutes per seed and tier plus the last leg. Fight means cover booked jobs paid on that leg, from first arrival to closure. Ships count distinct roster slots. Damage sums decreases each step, including damage later repaired or recharged. Tows and income cover every departure, including repositioning, losses and later payments on resumed jobs. Operating income includes service costs, menus and films and adds back one-time equipment purchases. No leg timed out.
 
-This pilot lost frequently, especially in tier III. Its shorter successful fights in tiers II and III exclude failed attempts. The small sample and the cost of tows make these rates sensitive to the pilot’s tactics. The roughly 25% cut applies to individual fees. The larger rosters also change contract totals and flight bounties.
+This pilot lost frequently, especially in tier III. Fight lengths exclude failed attempts, so shorter wins can coincide with more losses. The small sample and the cost of tows make these rates sensitive to the pilot’s tactics. The roughly 25% cut applies to individual fees. The larger rosters also change contract totals and flight bounties.
 
 ### Prologue
 
@@ -54,6 +54,31 @@ Credits before existing multipliers. Freight, mining, salvage, survey and chart 
 | Lantern per survivor / Ash Gambit | 2,000 / 1,300 | 1,500 / 1,000 |
 | Taking a side / skirmish | 1,500 / 1,000 | 1,100 / 750 |
 
+### Hyperdrive encounters
+
+The old calls used individual authored rosters or no attackers. The new route fights and direct drive ambushes use 4 / 6 / 9 fighters. Concord fields 3 / 5 / 8 against the Red Talons. Backing a disputed claim also leaves the rival claimant in the fight. Paying off a shakedown cancels the reserves. The recorder keeps its 20% ambush chance. Power and repair calls have a one-in-three chance of interruption four seconds into the job. The debris escort and cargo return now wait for the fight to end. Power, parts and smuggler transfers take 12 seconds alongside, pausing under attack. Peaceful payouts are unchanged.
+
+Each entry shows **seconds and cumulative hull/shield damage** from contact to resolution, original → revised. Unmarked runs succeeded. A loss means the pilot was destroyed. A storm means the transport missed its 210-second deadline. A friendly hit ended the job unpaid. The original tier I convoy failed.
+
+| Event | Tier I | Tier II | Tier III |
+| --- | --- | --- | --- |
+| Convoy | 63.4s 0/12 failed → 53.4s 200/277.7 loss | 29.4s 0/0 → 41.9s 0/393.6 | 29.4s 0/0 → 52s 315/545.9 loss |
+| Wreck with raiders | 10.3s 0/0 → 69.1s 200/231.2 loss | 7.2s 0/0 → 60.9s 0/340.8 | 6.7s 0/0 → 65.4s 177/576.9 |
+| False mayday | 55.9s 148.8/262.8 → 57.2s 200/252.5 loss | 23.3s 0/231.6 → 50.4s 0/388.8 | 19.1s 0/290.4 → 50.3s 315/544.3 loss |
+| Reactor | 0s 0/0 → 69.6s 200/307.9 loss | 0s 0/0 → 57.8s 200/405.5 loss | 0s 0/0 → 99.9s 220.5/609.4 |
+| Crew repair | 56.4s 0/0 → 69.6s 200/307.9 loss | 56.4s 0/0 → 57.8s 200/405.5 loss | 56.4s 0/0 → 126.9s 220.5/609.4 |
+| Debris escort | 122s 0/52.1 → 210s 62/344 storm | 119.5s 0/312.1 → 190.3s 0/706.1 | 119.4s 0/342.1 → 210s 0/573.8 storm |
+| Cargo return | 23s 0/0 → 6.2s 0/3.5 friendly hit | 16s 0/0 → 71s 67.7/391 | 14.5s 0/0 → 57s 315/573.9 loss |
+| Back claimant A | 12s 0/0 friendly hit → 63.3s 200/285.5 loss | 3.1s 0/0 → 3.6s 0/0 friendly hit | 3.1s 0/0 friendly hit → 3.6s 0/0 friendly hit |
+| Back Concord | 26.4s 0/0 → 50.4s 0/144 | 11.9s 0/0 → 44.4s 0/244.8 | 11.9s 0/0 → 58.9s 203/573.1 |
+| Smuggler handoff | 0s 0/0 → 11.9s 0/0 | 0s 0/0 → 11.9s 0/0 | 0s 0/0 → 11.9s 0/0 |
+| Recorder ambush | 21.2s 0/72 → 111.9s 180/393.6 | 11.9s 0/84 → 41.9s 0/352.8 | 11.4s 0/0 → 68.4s 280.4/639.4 |
+| Bounty sighting | 22.7s 4/200 → 94.5s 200/332.6 loss | 14s 0/144 → 31.9s 0/340.8 | 11.9s 0/0 → 50s 315/547.2 loss |
+| Drive ambush | 37.9s 0/180 → 68.3s 200/305.6 loss | 56.8s 0/402 → 39.7s 0/304.8 | 34.9s 0/330.6 → 30.1s 315/490.7 loss |
+
+These are single matched headless runs per cell at 60 Hz with the same solo pilot, stock Hestia and fitted Mercury and Artemis. World seed 4242 and call seed 18 select both the recorder ambush and interrupted work. With seed 17, uninterrupted power and crew work took 11.9 and 56.4 seconds in every tier with zero damage. The first work tick can fall inside the first half-second. The original code was loaded from `7b7eca12`.
+
+Calls began 120 units away. The pilot took the first setup except for the returning raiders at the wreck and the escorted sighting. It took cargo for an unlocked den, recovered wreck contents on approach and held position to fire during the debris run. The clock excludes approach and dialogue. The handoff ends when the delivery contract starts. The drive ambush skips the demand to time combat. These runs show the cost of standing and fighting, including early losses and accidental hits on civilians. They do not estimate win rates.
 
 ---
 

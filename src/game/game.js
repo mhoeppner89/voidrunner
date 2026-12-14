@@ -1,7 +1,7 @@
 import {StoryRuntimeMethods,behindGate} from './storyRuntime.js';
 import {COPY,SCRIP,storyCargo,HOME,RELAY,READ_SECONDS} from './storyCampaign.js';
 import {groupSize, groupCount} from './warrantPlan.js';
-import {tickRaidReserve, cancelReserve, checkPortRaid, checkpointBattle, interruptedBattle, leaveBattle, resolveBattleSlot, startBattle, suspendBattle, tickBattle} from './careerWaves.js';
+import {formation, tickRaidReserve, cancelReserve, checkPortRaid, checkpointBattle, interruptedBattle, leaveBattle, resolveBattleSlot, startBattle, suspendBattle, tickBattle} from './careerWaves.js';
 import { VoiceChannel } from './voiceChannel.js';
 import { voiceFor, voicedIndex } from './shipVoices.js';
 import { FieldCollision, segmentSphereHit } from './fieldCollision.js';
@@ -8055,26 +8055,19 @@ export class GameSession extends FieldCollision {
     }
     spawnHyperdriveIntercept() {
         if (isTutorialGuided(this.save)) { this.hyperdriveEncounterAt = null; return false; }
-        const player = vec(this.save.player.position);
         if (this.arena || this.activeRace || !this.careerFrigateEncounterOpen() || this.hyperdriveCooldownRemaining() > 0) return false;
         const rng = seededRandom(`${this.save.world.seed}:intercept:${++this.interceptCounter}`);
         const region = liveRegion(this.save.world, this.save.player.systemId, this.hyperdriveEncounterRegionId);
-        const count = groupSize(careerRaidTier(region));
-        const escorts = [];
-        let lead;
-        for (let index = 0; index < count && lead?.variant !== 'rookery'; index += 1) {
-            // The drive signature exposes the group while it closes.
-            const spawnRange = PIRATE_ARRIVAL_MIN + index * 120 + rng() * 180;
-            const offset = new THREE.Vector3(rng() - 0.5, (rng() - 0.5) * 0.5, rng() - 0.5).normalize().multiplyScalar(spawnRange);
-            const pirate = this.spawnCareerRaider(index === 0 ? 'pirate' : 'escort', tuple(player.clone().add(offset)), region, rng, true);
+        const tier = careerLootTier(region);
+        const entry = formation(this,groupSize(tier));
+        if (!entry) return false;
+        this.waveBlocked = this.waveRetry = undefined;
+        const [lead,...escorts] = entry.points.map((point,i) => {
+            const pirate = this.spawnCareerRaider(i ? 'escort' : 'pirate',point,region,rng);
             this.hyperdriveInterceptIds.add(pirate.id);
-            if (index === 0)
-                lead = pirate;
-            else
-                escorts.push(pirate);
-        }
-        const gunboat=this.stageRaid(lead,escorts,region,rng);
-        if(gunboat)this.hyperdriveInterceptIds.add(gunboat.id);
+            return pirate;
+        });
+        this.stageRaid(lead,escorts,region,rng,false,tier);
         this.stageHunterGroup(lead, escorts);
         // A jump ambush opens with the same standoff as ambient pirate traffic:
         // the crew wants cargo (or a hull-and-outfit toll), not necessarily a
@@ -12127,9 +12120,8 @@ export class GameSession extends FieldCollision {
             return undefined;
         return { kind: 'cargo', commodity: node.salvage, quantity: Math.max(1, Math.ceil(held * share)) };
     }
-    stageRaid(lead,escorts,region,rng,allowCorvette=true){
+    stageRaid(lead,escorts,region,rng,allowCorvette=true,tier=careerRaidTier(region)){
         if(!lead||lead.variant==='rookery'||this.arena)return;
-        const tier = careerRaidTier(region);
         const {player,world} = this.save;
         const reserveRng = seededRandom(world.seed+':raid-reserve:'+lead.id+':'+world.time);
         this.raidReserve = {group:[lead,...escorts],at:world.time,region,rng:reserveRng,

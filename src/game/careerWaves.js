@@ -144,7 +144,7 @@ function showBearing(s,w) {
     s.ui.setRunInbound?.(marker);
 }
 
-function clear(s, point, eye, positions, job, {restoring = false, covered = false}) {
+function clear(s, point, eye, positions, job, {restoring = false, covered = false, reserved}) {
     const distance = point.distanceToSquared(eye);
     if (!(distance >= (restoring ? 20 : PIRATE_ARRIVAL_MIN)**2) || !restoring && distance > PLAYER_RADAR_RANGE**2) return false;
     const xyz = point.toArray();
@@ -159,6 +159,7 @@ function clear(s, point, eye, positions, job, {restoring = false, covered = fals
         const clearance = ship.capitalClass ? Math.hypot(...s.npcHullExtents(ship)) + 45 : restoring ? 20 : 45;
         if (distanceSq(ship.position,xyz) < clearance**2) return false;
     }
+    if (reserved?.some(p => distanceSq(p,xyz) < 55**2)) return false;
     if (positions.some(p => distanceSq(p,xyz) < (restoring ? 20 : 55)**2)) return false;
     return s.entryPositionClear(point,s.activeFieldObstacles() ?? [],restoring ? 10 : 45)
         && (restoring || covered || !s.lineBlocked(eye,point));
@@ -166,7 +167,7 @@ function clear(s, point, eye, positions, job, {restoring = false, covered = fals
 
 // Atomic placement. Try the reserved positions first, then small parallel
 // translations. A failed reservation never moves a pilot to an unseen bearing.
-export function formation(s, count, preferred, warning, job = s.waveOwner) {
+export function formation(s, count, preferred, warning, job = s.waveOwner, reserved) {
     const eye = new Vector3(...s.save.player.position);
     const end = performance.now() + 1;
     const yaw = new Quaternion().fromArray(s.save.player.rotation);
@@ -178,7 +179,7 @@ export function formation(s, count, preferred, warning, job = s.waveOwner) {
     // search budget reaches the outer ring on the next retry.
     const expand = wide && !warning;
     const covered = warning ? warning.covered === true : expand && blocked >= 20;
-    const checks = {covered};
+    const checks = {covered,reserved};
     // Radial samples can land outside the mine while the pilot is deep
     // inside it. Try the shaft and galleries before the surrounding space.
     const passages = expand && s.activeInstanceId === CRUCIBLE ? minePassages.length : 0;
