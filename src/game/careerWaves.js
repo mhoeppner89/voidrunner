@@ -86,7 +86,7 @@ const flags = ['surrendered','fleeing','poweredDown','gunsDamaged','crippled','w
 
 export function snapshot(ship) {
     const fit = ship.combatFit;
-    const state = {position:[...ship.position], rotation:[...ship.rotation], velocity:[...ship.velocity],
+    const state = {position:[...ship.position], rotation:[...ship.rotation], velocity:[...ship.velocity], attackRole:ship.attackRole,
         items:ship.equipmentRecords ?? [], lootKey:ship.lootKey,
         rounds:fit.racks?.map(r => r.missiles) ?? [], fireAt:[...fit.fireAt]};
     for (const key of scalarFields) if (Number.isFinite(ship[key])) state[key] = ship[key];
@@ -183,8 +183,8 @@ export function formation(s, count, preferred, warning, job = s.waveOwner, reser
     const checks = {covered,reserved};
     // Radial samples can land outside the mine while the pilot is deep
     // inside it. Try the shaft and galleries before the surrounding space.
-    const passages = expand && s.activeInstanceId === CRUCIBLE ? minePassages.length : 0;
-    const attempts = warning ? 13 : expand ? passages + 48 : wide ? 24 : 8;
+    const passages = !warning && s.activeInstanceId === CRUCIBLE ? minePassages.length : 0;
+    const attempts = warning ? 13 : passages + (expand ? 48 : wide ? 24 : 8);
     const cursor = warning ? 0 : s.waveSearch ?? 0;
     for (let attempt=0; attempt<attempts; attempt++) {
         if (attempt && performance.now() >= end) break;
@@ -192,7 +192,7 @@ export function formation(s, count, preferred, warning, job = s.waveOwner, reser
         if (!warning) s.waveSearch = (sample+1) % attempts;
         const radial = sample - passages;
         const outer = expand && radial % 2 === 1;
-        const i = expand ? Math.floor(radial/2) : sample;
+        const i = expand ? Math.floor(radial/2) : radial;
         const points = [];
         let center, shift;
         if (warning) {
@@ -202,13 +202,15 @@ export function formation(s, count, preferred, warning, job = s.waveOwner, reser
             if (sample < passages) {
                 const [x,y,z] = LOCATIONS[CRUCIBLE].position, [dx,dy,dz] = minePassages[sample];
                 center = new Vector3(x+dx,y+dy,z+dz);
-                if (center.distanceToSquared(eye) > PLAYER_RADAR_RANGE**2) continue;
+                // At the mouth, keep the line along the shaft even when the
+                // warning landmark itself lies inside the jump exclusion.
+                if (center.distanceToSquared(eye) < 1) continue;
             } else if (!i && preferred) center = preferred.clone();
             else if (wide && !outer && i === 1 && s.waveOwner?.battle.lastClear) center = new Vector3(...s.waveOwner.battle.lastClear);
             else {
                 const angle = (i%2 ? -1 : 1) * (i < 2 ? Math.PI/12 : Math.PI/3 + Math.floor(i/2)*Math.PI/8);
                 center = new Vector3(Math.sin(angle), wide ? (i%3-1)*.7 : .15, -Math.cos(angle))
-                    .setLength(outer ? 1900 : HOSTILE_ENTRY).applyQuaternion(yaw).add(eye);
+                    .setLength(outer ? 1900 : 1580).applyQuaternion(yaw).add(eye);
             }
             const range = center.distanceToSquared(eye);
             if (range < PIRATE_ARRIVAL_MIN**2 || range > PLAYER_RADAR_RANGE**2)
@@ -229,7 +231,8 @@ export function formation(s, count, preferred, warning, job = s.waveOwner, reser
         }
         if (points.length === count) {
             s.waveSearch = 0;
-            return {points,point:warning?.point ?? center.toArray(),covered};
+            const mouth = !warning && sample === 0 && passages && new Vector3(...LOCATIONS[CRUCIBLE].position).add(new Vector3(...main[0]));
+            return {points,point:warning?.point ?? (mouth || center).toArray(),covered};
         }
     }
     s.waveBlocked ??= now;
@@ -238,6 +241,18 @@ export function formation(s, count, preferred, warning, job = s.waveOwner, reser
 
 // Scripted flights and raiders use the warrant warning and atomic entry
 // without creating a payable contract or making the fighters into marks.
+// Start the grace clock when only one fighter remains, not at group entry.
+// A final surrender releases the warning immediately. Store it on the flight
+// so a paused or checkpointed job doesn't spend wall time on the countdown.
+export function reserveReady(flight, live, now) {
+    if (live !== 1) {
+        delete flight.soloSince;
+        return live === 0;
+    }
+    flight.soloSince ??= now;
+    return now - flight.soloSince >= 15 - 1e-6;
+}
+
 export function reserveEntry(s, flight, count) {
     const now = s.save.world.time;
     if (now < (s.waveRetry ?? 0)) return;
@@ -274,19 +289,25 @@ export function tickRaidReserve(s) {
         || distanceSq(player.position,raid.origin) > 3000**2
         || raid.group.some(h => h.standingDown && !h.surrendered)) return cancelReserve(s);
     if (raid.group.some(h => fighting(h) && (h.mug || h.pendingMugLeaderId || h.holdFire))) return;
+    const capital = raid.capital;
+    if (capital && fighting(capital) && !capital.openedFire && !capital.capitalRelocateUntil && capital.engineThrust !== 0) return;
     const count = raid.group.filter(fighting).length;
-    if (count + raid.count > MAX_ACTIVE || count > 1 && world.time < raid.at + 30) return;
+    if (!reserveReady(raid,count,world.time) || count + raid.count > MAX_ACTIVE) return;
+    if (raid.work && !raid.contested) return cancelReserve(s);
     const points = reserveEntry(s,raid,raid.count);
     if (!points) return;
-    const group = points.map(p => s.spawnCareerRaider('escort',p,raid.region,raid.rng));
+    const group = points.map((p,i) => s.spawnCareerRaider('escort',p,raid.region,raid.rng,false,undefined,
+        {tier:raid.tier,final:raid.remaining===1,index:i,capitalSupport:!!capital}));
     if (raid.intercept) for (const h of group) s.hyperdriveInterceptIds.add(h.id);
     s.stageHunterGroup(group[0],group.slice(1));
     if (--raid.remaining === 0) return cancelReserve(s);
     raid.group = [...raid.group.filter(fighting), ...group];
+    delete raid.soloSince;
     raid.at = world.time;
 }
 
 export function restoreShip(ship,state) {
+    if (state.attackRole==='flank' || state.attackRole==='pressure') ship.attackRole=state.attackRole;
     for (const key of scalarFields) if (Number.isFinite(state[key])) ship[key] = state[key];
     for (const key of flags) if (key !== 'crippled') ship[key] = state[key] === true;
     ship.rotation = [...state.rotation];
@@ -337,10 +358,12 @@ function stage(s,job,slots,positions,restoring = false) {
     if (group.length) s.stageHunterGroup(group[0],group.slice(1),{restoring:restoring && b.suspendedAt == null});
     if(job.kind==='story' && slots.includes(0) && group.length)s.storyStandoff(group,restoring);
     if (!restoring) {
+        delete b.soloSince;
         b.index++;
         b.arrivedAt = s.save.world.time;
         b.lastClear = [...positions[0]];
         if(job.kind==='story' && slots.includes(2))s.joinStoryWing();
+        if(job.kind==='story' && b.index===3)s.warnStoryWing?.();
     }
     const next = job.plan.groups[b.index];
     if (next) s.renderer.preloadGlbShips?.(next.map(i => job.plan.slots[i].hullId),{encounter:true});
@@ -440,6 +463,7 @@ export function tickBattle(s) {
     const slots = job.plan.groups[b.index];
     if (!slots) return;
     if (job.kind==='story' && b.index===1 && count>0)return;
+    if ((job.plan.version >= 3 || job.kind==='story') && !reserveReady(b,count,now)) return;
     if (job.kind==='story' && b.index===2 && !s.save.story.ch1.enginesOut && !s.save.story.ch1.paulDead)return;
     if (foreign || count + slots.length > MAX_ACTIVE || s.playerDocking || s.autopilot) return removeWarning(s,b);
     if (b.warning) {
@@ -449,7 +473,7 @@ export function tickBattle(s) {
         if (entry) stage(s,job,slots,entry.points);
         return;
     }
-    // Preserve the ten-second single-survivor delay on older jobs and story encounters.
+    // Versions one and two retain the old clock on previously accepted jobs.
     if (count > 1 && now - b.arrivedAt + 1e-6 < 30
         || count === 1 && job.plan.version < 3 && now - b.arrivedAt + 1e-6 < 10) return;
     const entry = formation(s,slots.length);

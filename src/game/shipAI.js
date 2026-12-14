@@ -609,6 +609,16 @@ const huntTick = (ship, session, task) => {
 // the player), always outward — the despawn bubble culls the ship as the
 // pilot's hyperdrive hop to another port.
 const fleeTick = (ship, session, task, activeThreat) => {
+    if(ship.warrantMark && ship.fleeing && (session.activeInstanceId==='keelworks:battleship-berth'||session.activeInstanceId==='wardline-minefield')){
+        const origin=LOCATIONS[session.activeInstanceId].position;
+        const dock=session.activeInstanceId==='keelworks:battleship-berth';
+        const destination=task.destination??=[0,0,0];
+        destination[0]=origin[0]+(dock?223:0);
+        destination[1]=origin[1]+(dock?25:0);
+        destination[2]=origin[2]+(dock?750:790);
+        ship.destination=destination;
+        return;
+    }
     const hunter = ship.arrestedBy ? session.ships.find((entry) => entry.id === ship.arrestedBy && entry.hull > 0) : undefined;
     const threat = activeThreat || hunter || (!task.civilian && nearestThreat(session, ship));
     const awayFrom = threat ? threat.position : task.civilian ? task.awayFrom : session.save.player.position;

@@ -81,7 +81,7 @@ function repel(s) {
         s.save.world.time+=5.1;
         tick(s);
     }
-    assert.equal(event.force.pirates,2);
+    assert.equal(event.force.pirates,event.variant==='debris'&&event.force.tier===1?1:2);
 }
 
 function atEvent(s) {
@@ -488,6 +488,24 @@ test('disabled ships arrive damaged, so crew help is a real timed repair', () =>
     assert.ok(s.save.world.distress.active);
 });
 
+test('a bump during a power transfer or repair is not a betrayal, a weapon hit is',()=>{
+    for(const variant of ['power','disabled']){
+        const s=make();
+        s.debugStartDistress(variant,0,{phase:'discovered',energy:60,parts:2});
+        atEvent(s);
+        const caller=s.ships[0];
+        assert.ok(s.chooseDistress(variant==='power'?'transfer':'parts').ok);
+        const before=caller.hull+caller.shield;
+        s.damageShip(caller,1,'player',caller.position);
+        assert.ok(caller.hull+caller.shield<before);
+        assert.ok(!caller.playerDamageTaken && !caller.hostile);
+        assert.ok(s.save.world.distress.active);
+        s.damageShip(caller,1,'player',caller.position,{},undefined,true);
+        assert.equal(s.save.world.distress.active,null);
+        assert.equal(s.save.world.distress.history[0].outcome,'betrayed');
+    }
+});
+
 test('damaged distress ships hold station instead of circling', () => {
     const s = make();
     s.debugStartDistress('disabled', 0, {phase: 'discovered'});
@@ -602,8 +620,8 @@ test('a swallowed trap clears with prisoners too', () => {
         raider.poweredDown = true;
         raider.hostile = false;
     }
+    assert.equal(raiders.length,2);
     tick(s);
-    repel(s);
     assert.equal(s.save.world.distress.active, null, 'prisoners end the trap encounter');
     assert.equal(s.save.world.distress.history[0].outcome, 'fought-off');
 });
@@ -844,6 +862,10 @@ test('disputed salvage can be negotiated or backed without turning both claimant
     assert.equal(rival.hostile, true);
     assert.ok(side.ships.find(ship => ship.distressActor === 'marrow').hostile === false);
     side.onDistressActorHit(rival, 'player', 5);
+    rival.hostile=false;rival.surrendered=true;
+    side.onDistressActorHit(rival,'player',5);
+    assert.ok(side.save.world.distress.active,'an impact after the opponent yields does not switch sides');
+    rival.hostile=true;rival.surrendered=false;
     assert.ok(side.save.world.distress.active, 'attacking the opposing claimant is part of the deal');
     assert.equal(side.save.world.distress.active.progress.betrayed, false);
     assert.equal(side.save.player.credits,baseline,'support pays on victory');
@@ -1479,7 +1501,6 @@ test('a baited call does not get a friendly send-off', () => {
     const active = atEvent(s);
     for (const ship of s.ships) if (ship.distressEventId === active.id) ship.hull = 0;
     tick(s);
-    repel(s);
     assert.equal(s.save.world.distress.active, null, 'the trap closed');
     assert.equal(tones.at(-1), 'hostile');
 });

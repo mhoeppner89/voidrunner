@@ -821,6 +821,7 @@ export const DistressMethods = {
                     }
                 }
             }
+            if (entry.flank) ship.attackRole='flank';
             if (snapshot) ship.jumpArrivalAt = undefined;
             if (entry.jump) {
                 ship.careerJump = true;
@@ -874,7 +875,10 @@ export const DistressMethods = {
                 ship.hostile = Boolean(active.progress.side && active.progress.side !== ship.faction);
                 if (ship.hostile) strengthenHostileFighter(ship);
                 ship.authorizedTarget = ship.hostile;
-                ship.distressTargetId = ship.hostile ? 'player' : foe?.id;
+                // One wingman crosses the pilot's view to pressure a visible
+                // ally. The lead still takes the player on directly.
+                const cross=ship.hostile && ship.attackRole==='flank' && foe && this.canTargetShip(foe);
+                ship.distressTargetId = ship.hostile && !cross ? 'player' : foe?.id;
                 ship.targetId = ship.distressTargetId;
             }
             return;
@@ -1005,7 +1009,8 @@ export const DistressMethods = {
         if (attackerId !== 'player') return;
         // The claimant the pilot did not back is a legitimate target after a
         // side was taken; hitting the supported crew still breaks the deal.
-        const sidedEnemy = active.variant === 'dispute' && active.progress?.sided === true && ship.hostile;
+        const sidedEnemy = active.variant === 'dispute' && active.progress?.sided === true &&
+            (active.progress.side==='side-a') === (ship.distressActor===distressSetup(active.variant,active.setup).rival);
         if (ship.distressRole !== 'pirate' && !sidedEnemy) {
             if (active.variant === 'trap' && ship.distressActor === distressSetup(active.variant, active.setup).actors.find(entry => entry.disguise)?.key) {
                 this.exposeDistressTrap(active, now);
@@ -1107,7 +1112,7 @@ export const DistressMethods = {
             this.addDistressWreck(active, setup);
             this.addDistressSurvivorPods(active, now);
             if (setup.wreck?.attackers) {
-                active.progress.ambushAt = now + 14;
+                active.progress.ambushAt = now + 6;
                 if (active.force) active.force.start = active.progress.ambushAt;
             }
         }

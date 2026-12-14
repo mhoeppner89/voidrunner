@@ -43,7 +43,11 @@ function playerAttackGroup(session, now) {
 
 export function npcPlayerAttackWindow(session,ship,targetId=ship.targetId) {
  if(targetId!=='player'||session.arena?.observer||ship.capitalClass||ship.tutorialEnemy||ship.tutorialCompanion)return true;
- const now=session.save.world.time,g=playerAttackGroup(session,now);
+ const now=session.save.world.time;
+ // A supporting fighter that has missed a pass must not lose the next
+ // settled opportunity to a fixed support phase. Keep the muzzle/LOS gates.
+ if(!session.arena && ship.attackRole && now-(ship.lastCombatShotAt??ship.spawnTime)>=4)return true;
+ const g=playerAttackGroup(session,now);
  const rank=g.members.indexOf(ship);
  if(g.members.length<=g.allies||rank<0||g.lead===ship){ship.supportAlignedAt=undefined;return true;}
  // Supporting pilots take short firing passes between their approaches.

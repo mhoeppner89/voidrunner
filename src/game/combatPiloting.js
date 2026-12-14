@@ -79,6 +79,8 @@ export function updateCombatIntent(ship,now,distance,closing) {
 }
 
 export function holdingFiringWindow(ship,now) {
+ if(ship.combatPlan?.returnPass && now>=(ship.missileBreakUntil??0) && !ship.combatPlan.recovery?.active
+    && now-(ship.lastCombatShotAt??ship.spawnTime)>3.5)return true;
  const pressure=(ship.combatPressure??0)*Math.exp(-Math.max(0,now-(ship.combatPressureAt??now))/1.5);
  const prior=(ship.fireCommitPressure??0)*Math.exp(-Math.max(0,now-(ship.fireCommitStarted??now))/1.5);
  return ship.pilot?.tier!=='novice'&&now<(ship.fireCommitUntil??0)&&pressure-prior<(ship.fireCommitDamageLimit??0)&&ship.energy>3;

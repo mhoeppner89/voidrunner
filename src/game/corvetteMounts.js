@@ -1,4 +1,4 @@
-import {careerRaidTier} from './careerDanger.js';
+import {trafficTier} from './careerDanger.js';
 import {SKIDBLADNIR_LAUNCH_SOCKETS,SKIDBLADNIR_MOUNTS} from './skidbladnirMounts.js';
 
 // Socket positions are in the validated, full-size flight frame (+X starboard, -Z bow).
@@ -45,11 +45,11 @@ function drive(name,position,radius){
 }
 export function patrolCorvette(faction,region,rng){
     const variant=faction==='alliance'?'siege':faction==='concord'?'picket':undefined;
-    return variant&&careerRaidTier(region)>=2&&rng()<.10?variant:undefined;
+    return variant&&trafficTier(region)>=2&&rng()<.10?variant:undefined;
 }
 export function patrolCapital(faction,region,rng){
     if(faction!=='alliance')return patrolCorvette(faction,region,rng);
-    const tier=careerRaidTier(region);
+    const tier=trafficTier(region);
     if(tier<2)return;
     const roll=rng();
     if(roll<.10)return 'siege';
@@ -130,15 +130,15 @@ export const TRAFFIC_HULLS={...CORVETTES,
 };
 export const CORVETTE_TRAFFIC={convoyChance:.15,raidChance:.15,minRaidTier:2,bargeShare:1/3};
 export const FRIGATE_TRAFFIC={convoyChance:.05,minConvoyTier:2,towChance:.25,raidChance:.05,minRaidTier:3};
-export function raidCarrier(_systemId,region,rng){return (region.piratePressure??1)>0&&careerRaidTier(region)>=FRIGATE_TRAFFIC.minRaidTier&&rng()<FRIGATE_TRAFFIC.raidChance;}
+export function raidCarrier(_systemId,region,rng){return (region.piratePressure??1)>0&&trafficTier(region)>=FRIGATE_TRAFFIC.minRaidTier&&rng()<FRIGATE_TRAFFIC.raidChance;}
 export function convoyVariant(owner,region,rng,allowFrigate=true){
     if(owner!=='independents')return false;
     const roll=rng();
     if(roll<CORVETTE_TRAFFIC.convoyChance)return 'drover';
-    return allowFrigate&&careerRaidTier(region)>=FRIGATE_TRAFFIC.minConvoyTier&&roll<CORVETTE_TRAFFIC.convoyChance+FRIGATE_TRAFFIC.convoyChance?'caravan':false;
+    return allowFrigate&&trafficTier(region)>=FRIGATE_TRAFFIC.minConvoyTier&&roll<CORVETTE_TRAFFIC.convoyChance+FRIGATE_TRAFFIC.convoyChance?'caravan':false;
 }
 export function convoyTraffic(owner,rng){return owner==='independents'&&rng()<CORVETTE_TRAFFIC.convoyChance;}
-export function raidCorvette(region,rng){return (region.piratePressure??1)>0&&careerRaidTier(region)>=CORVETTE_TRAFFIC.minRaidTier&&rng()<CORVETTE_TRAFFIC.raidChance;}
+export function raidCorvette(region,rng){return (region.piratePressure??1)>0&&trafficTier(region)>=CORVETTE_TRAFFIC.minRaidTier&&rng()<CORVETTE_TRAFFIC.raidChance;}
 
 // The original Tacita carried a centre engine and one ventral PDC. Carry its
 // damage to the surviving systems and both replacement defence mounts.

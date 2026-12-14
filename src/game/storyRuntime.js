@@ -173,8 +173,14 @@ function tickAmbush(s,c,dt){
         s.disableStoryWing();
     if(!c.enginesOut)return;
     c.cover=Math.min(COVER,(c.cover??0)+dt);
-    if(c.cover>=COVER-1e-6 && c.clearedRaid)return s.finishAmbush();
-    strip(s,ship,c.cover>=COVER-1e-6?t('Drive off the unmarked ships.'):t('Cover Paul · {seconds} s',{seconds:Math.ceil(COVER-c.cover)}),c.cover/COVER,'friendly');
+    if(c.clearedRaid){
+        const nearby=s.ships.some(h=>h.hostile && h.hull>0 && !h.surrendered && !h.captured && !h.poweredDown && !h.breakOffAt
+            && a.fromArray(h.position).distanceToSquared(b.fromArray(ship.position))<=2000**2);
+        c.clearSeconds=nearby?0:(c.clearSeconds??0)+dt;
+        if(c.clearSeconds>=5-1e-6)return s.finishAmbush();
+    }
+    if(c.clearedRaid)strip(s,ship,t('Cover Paul · {seconds} s',{seconds:Math.ceil(5-c.clearSeconds)}),c.clearSeconds/5,'friendly');
+    else strip(s,ship,c.cover>=COVER-1e-6?t('Drive off the unmarked ships.'):t('Cover Paul · {seconds} s',{seconds:Math.ceil(COVER-c.cover)}),c.cover/COVER,'friendly');
 }
 
 const interceptor={guns:['beam-emitter','beam-emitter','beam-emitter','beam-emitter'],power:'sustained-reactor',launcher:'seeker-launcher'};
@@ -256,7 +262,7 @@ function beginScene(s,c){
             Object.assign(h,{id:courier?'last-call-courier':'last-call-heimdall',storyRole:courier?'courier':'heimdall',hostile:true,authorizedTarget:true,
                 careerJump:true,identifiedByPlayer:true,faction:'pirates',unmarked:true,cargo:{}});
             const bearing=a.fromArray(s.save.player.position).sub(b.fromArray(h.position)).normalize();
-            if(courier)bearing.applyAxisAngle(new Vector3(0,1,0),2.1);
+            if(courier)bearing.applyAxisAngle(new Vector3(0,1,0),2.12);
             new Quaternion().setFromUnitVectors(nose,bearing).toArray(h.rotation);
             if(courier){
                 h.name=h.recognitionName=t('Unmarked courier');
@@ -270,8 +276,12 @@ function beginScene(s,c){
     }
     for(const i of [0,1]){
         const fighter=storyFighter(s,'guard-'+i,points[flagship?i*2:i+3],flagship?'demon':'scrapper',
-            'veteran',t('Unmarked escort')+' '+(i+1));
-        if(!flagship)fighter.faction='alliance';
+            flagship||i===0?'veteran':'novice',t('Unmarked escort')+' '+(i+1));
+        if(!flagship){
+            fighter.faction='alliance';
+            fighter.formationSlot=i?1:-1;
+            fighter.screenUntil=s.save.world.time+5;
+        }
         group.push(fighter);
     }
     group.push(...sentries);
@@ -474,6 +484,12 @@ export const StoryRuntimeMethods={
         paul(this,entry.points[0],c.paul);
         this.persistSave();
     },
+    warnStoryWing(){
+        if(this.storyPaul?.hull>0)transmit(this,'pursuit','Paul','story-friend',this.storyPaul);
+    },
+    warnCapitalApproach(ship){
+        transmit(this,'guard',ship.name,'hostile',ship);
+    },
     disableStoryWing(){
         const ship=this.storyPaul,c=this.save.story.ch1;
         if(!ship || c.enginesOut || c.paulDead)return;
@@ -515,7 +531,7 @@ export const StoryRuntimeMethods={
         delete c.raid;
         delete c.demandUntil;
         c.clearedRaid=true;
-        if(c.paulDead || c.cover>=COVER-1e-6)this.finishAmbush();
+        if(c.paulDead)this.finishAmbush();
         else this.persistSave();
     },
     finishAmbush(){

@@ -40,7 +40,9 @@ function warrantFlight(type, withWing = false) {
         s.updatePdcDrones(step);
     }
     assert.equal(drone.state, 'escorting');
-    save.world.time += 30;
+    s.destroyShip(s.ships.find(h=>h.encounterId===job.id),'player');
+    tickBattle(s);
+    save.world.time += 15;
     tickBattle(s);
     assert.ok(job.battle.warning);
     if (withWing) s.ships.find(h => h.crewPilot).velocity[0] = 50;
@@ -65,7 +67,7 @@ test('a repair drone docks during death drift and a tow suspends the incoming wa
     assert.equal(s.waveOwner, undefined);
     assert.equal(job.battle.warning, undefined);
     assert.ok(job.battle.suspendedAt);
-    assert.equal(job.battle.survivors.filter(Boolean).length, 2);
+    assert.equal(job.battle.survivors.filter(Boolean).length, 1);
     assert.ok(s.save.activeMissions.includes(job));
 });
 

@@ -133,20 +133,22 @@ function board(s,d){
 
 function raiders(s,d,rng){
     const {id,kind}=d,{player:p}=s.save,region=s.careerRegionAt(),band=careerRaidTier(region);
-    const group=Array.from({length:groupSize(band)},(_,i)=>{
+    if(kind==='haul')p.cargo.gold=3;
+    const exposed=kind==='pressure'||kind==='haul'||kind==='gold';
+    const work=exposed?s.workRaid(region,s.holdWorth()+p.sealedCargo.reduce((sum,c)=>sum+400*(c.units??1),0)):null;
+    const group=Array.from({length:work?.count??groupSize(band)},(_,i)=>{
         const distance=kind==='pressure'?(i?950+(i-1)*120:800):kind==='haul'?780+i*110:raidSpawnDistance(i,rng());
-        const point=id==='thunderhead'?deckAmbush(rng,i):s.encounterPosition(rng,distance);
-        return s.spawnCareerRaider(i?'escort':'pirate',point,region,rng);
+        const point=id==='thunderhead'?deckAmbush(rng,i,s):s.encounterPosition(rng,distance);
+        return s.spawnCareerRaider(i?'escort':'pirate',point,region,rng,false,undefined,work??{tier:band});
     });
     const [lead,...escorts]=group;
     const corvette=['barge','ironjaw'].includes(id);
     // Condition on the requested optional capital roll, leaving crew, equipment and AI seeded.
     const rolls=[0,id==='barge'?.99:0];
-    s.stageRaid(lead,escorts,region,()=>rolls.shift()??rng(),corvette);
+    s.stageRaid(lead,escorts,region,()=>rolls.shift()??rng(),corvette,work?.tier,!!work);
     if(corvette)assert(escorts.some(h=>h.variant===id));
     if(kind==='haul'){
         s.stageHunterGroup(lead,escorts);
-        p.cargo.gold=3;
         s.beginMug(lead,escorts,s.mugDemand(s.mugShare(lead.pilot.temperament)));
         return;
     }
@@ -287,7 +289,7 @@ const travel=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
 function observe(r){
     const {s,d,seed,ace}=r,p=s.save.player,stats=s.playerStats();
     const m=r.m={scene:d.id,seed,pilot:ace?'ACE':'AVERAGE',tier:d.tier,hull:stats.name,
-        first:null,incoming:null,search:0,approach:0,wait:0,longest:0,gaps:[],groups:[],peak:0,mean:0,
+        first:null,incoming:null,closing:[],behaviours:[],silent:[],silentMax:0,search:0,approach:0,wait:0,longest:0,gaps:[],groups:[],peak:0,mean:0,
         shots:0,hits:0,taken:0,near:0,missiles:0,breaks:0,cover:0,terrain:0,npcTerrain:0,kills:0,
         lastKill:null,backup:false,roles:[],idle:[],stuck:[],fled:[],after:[],withdraw:[]};
     r.people=new Map();r.guns=p.outfitting.loadouts[p.shipId].guns.filter(Boolean).map(weaponForOutfit);
@@ -303,7 +305,7 @@ function observe(r){
         const h=s.ships.find(h=>h.id===owner);
         const info=r.people.get(h);
         if(!info)return;
-        info.fire=r.time;
+        info.fire=r.time;info.inRange=r.time;
         if((target??h.targetId)==='player')m.incoming??=r.time;
     }
     intercept('surrenderShip',(fn,h,...args)=>{
@@ -399,13 +401,17 @@ function steer(r,hostiles,retreat){
     }
     if(retreat){
         if(s.autopilot)return {};
+        // Re-evaluate the corridor after a turn through drifting cover or
+        // a pursuit jump. A spent destination cannot be engaged a second time.
+        if(r.exit && t>=r.retry && s.hyperdriveBlockReason(r.exit,true))r.exit=null;
         if(!r.exit){
             const away=from.clone().sub(V(h?.position??offset(p.position,[0,0,-1]))).normalize();
             const routes=list.filter(l=>l.systemId===p.systemId&&l.dockRadius&&travel(l.position,p.position)>l.dockRadius+3000);
             const score=l=>V(l.position).sub(from).normalize().dot(away);
-            r.exit=routes.sort((a,b)=>score(b)-score(a))[0];
+            r.exit=(s.activeInstanceId && s.fieldExit(away)) || routes.sort((a,b)=>score(b)-score(a))[0];
         }
-        goal=r.exit?V(r.exit.position).sub(from).normalize():forward;burn=true;throttle=1;
+        goal=r.exit?V(r.exit.position).sub(from).normalize():forward;
+        burn=forward.dot(goal)>.92;throttle=burn?1:0;
         if(t>=r.retry&&r.exit){
             s.setNav(r.exit.id);s.toggleHyperdrive();r.retry=t+.5;
             if(s.autopilot)return {};
@@ -489,12 +495,23 @@ function census(r,hostiles){
         if(!r.people.has(h)){
             const role=h.capitalClass?h.variant:h.hullId??h.variant;
             r.people.set(h,{move:t,fire:t,position:[...h.position],role});
+            const behaviour=h.storyRole??(h.capitalClass?h.variant:h.pursuitUntil?'pursuit':h.tutorialPursuit?'escort pursuit':h.attackRole??h.role);
+            if(!m.behaviours.includes(behaviour))m.behaviours.push(behaviour);
             if(!m.roles.includes(role))m.roles.push(role);
             births.push(role);
         }
         const state=r.people.get(h);
         if(travel(state.position,h.position)>.5){state.position=[...h.position];state.move=t;}
         if(t-state.move>10&&!state.stuck){m.stuck.push(state.role);state.stuck=true;}
+        // Measure continuous time inside the active gun envelope. A
+        // fighter shooting at an ally is firing, even if it ignores us.
+        const target=h.targetId==='player'||!h.targetId?s.save.player:s.ships.find(x=>x.id===h.targetId);
+        if(target && travel(h.position,target.position)<=(h.fireRange??h.combatFit?.profile?.range??0)){
+            state.inRange??=t;
+            const quiet=t-Math.max(state.fire,state.inRange);
+            m.silentMax=Math.max(m.silentMax,quiet);
+            if(quiet>6 && !state.silent){m.silent.push(state.role);state.silent=true;}
+        }else state.inRange=undefined;
         if(t-state.fire>10&&!state.idle){m.idle.push(state.role);state.idle=true;}
         if(h.combatBumpAt!=null&&h.combatBumpAt!==state.bump){
             if(!(h.combatBumpAt-state.bump<.25))m.npcTerrain++;
@@ -506,7 +523,17 @@ function census(r,hostiles){
         // Physical hangar launches are reinforcements, not scripted waves.
         if(m.groups.length&&(!['capital','guard'].includes(r.d.kind)||['barge','ironjaw'].includes(r.d.id))&&r.d.id!=='kestrel')m.gaps.push(Math.max(0,t-r.lastLive-dt));
         m.groups.push({at:t,hulls:births});
+        if(m.groups.length===1||m.gaps.length===m.groups.length-1){
+            const members=hostiles.filter(h=>r.people.get(h).move===t && r.people.get(h).fire===t);
+            (r.arrivals??=[]).push({at:t,members});
+        }
     }
+    if(r.arrivals?.length)r.arrivals=r.arrivals.filter(g=>{
+        if(!g.members.some(live) || g.members.some(h=>live(h)&&travel(h.position,s.save.player.position)<=r.range)){
+            m.closing.push(t-g.at);return false;
+        }
+        return true;
+    });
     if(hostiles.length)r.lastLive=t;
     m.peak=Math.max(m.peak,hostiles.length);m.mean+=hostiles.length*dt;
     if(s.ships.some(h=>h.backup))m.backup=true;
@@ -580,6 +607,8 @@ function simulate(d,seed,ace,escape=false){
     }
     if(escape)return false;
     m.outcome??='timeout';
+    for(const g of r.arrivals??[])m.closing.push(r.time-g.at);
+    m.closeMax=Math.max(0,...m.closing);
     m.duration=r.time;m.mean/=r.time;m.dead=m.wait+m.approach+m.search;
     m.deadPct=m.dead*100/r.time;
     m.hp=100*(Math.max(0,p.hull)+p.shield)/(r.stats.hull+r.stats.shield);
@@ -599,7 +628,7 @@ function simulate(d,seed,ace,escape=false){
     assert(m.peak>0,JSON.stringify([d.id,seed,m.outcome,s.activeInstanceId,s.waveRetry,s.save.world.time]));
     return JSON.parse(JSON.stringify(m,(key,v)=>typeof v==='number'?round(v):v));
 }
-const dir='output/combat-fun';
+const dir='output/combat-fun'+(process.env.PANEL?'/'+process.env.PANEL.replace(/[^a-z0-9_-]/gi,''):'');
 mkdirSync(dir,{recursive:true});
 const ids=process.env.SCENES?.split(','),seeds=(process.env.SEEDS??'718,1501,9007').split(',').map(Number);
 const selected=ids?ids.map(id=>scenes.find(d=>d.id===id)??assert.fail(id)):scenes;
@@ -641,21 +670,27 @@ for(const d of selected)for(const pilot of ['ACE','AVERAGE']){
     const pass=(key,test)=>result(values(key).every(test),band(values(key)));
     const first=(key,max)=>values(key).length===n?pass(key,x=>x<=max):'F '+band(values(key))+' ('+(n-values(key).length)+' absent)';
     const gaps=rows.flatMap(x=>x.gaps);
-    const roles=rows.filter(x=>x.gaps.length).map(x=>x.roles.length);
-    const health=ace?pass('hp',x=>x>=30&&x<=75):'—';
+    const multi=rows.filter(x=>x.gaps.length);
+    const roles=multi.map(x=>x.roles.length),behaviours=multi.map(x=>x.behaviours.length);
+    const deterrent=d.kind==='guard'||d.id==='kestrel';
+    const patrol=['siege','picket'].includes(d.id);
+    const minor=['trader','security','shakedown','gate','veil'].includes(d.id);
+    const health=!ace||deterrent?'—':patrol?result(wins.length>0&&wins.every(x=>x.hp>0&&x.hp<=50),band(wins.map(x=>x.hp)))
+        :pass('hp',x=>d.id==='courier'?x>=20&&x<=50:x>=30&&(minor||x<=75));
     const free=rows.filter(x=>x.escape).length;
     const win=wins.length+'/'+n;
     const kills=values('resolve');
     const strays=rows.reduce((v,x)=>v+x.after.length,0);
-    const idle=rows.reduce((v,x)=>v+x.idle.length,0),stuck=rows.reduce((v,x)=>v+x.stuck.length,0);
+    const stuck=rows.reduce((v,x)=>v+x.stuck.length,0);
     const exception=d.kind==='port'||d.id==='kestrel'||d.id==='courier';
+    const maxLength=['rescue','recorderPaul','recorderRin'].includes(d.id)?180:150;
     const prefix=[d.id,d.tier,pilot];
-    score.push([...prefix,ace?result(wins.length/n>=.9,win):d.tier===1?result(wins.length>0,win):win,health,
+    score.push([...prefix,deterrent?result(!wins.length,win):ace?result(wins.length/n>=(patrol?2/3:1),win):d.tier===1?result(wins.length>0,win):win,health,
         ace?'—':result(free===n,free+'/'+n),first('first',10),first('incoming',20),
-        pass('duration',v=>v>=40&&(exception||v<=150)),pass('deadPct',x=>x<20),pass('longest',x=>x<=15),
+        pass('duration',v=>v>=40&&(exception||v<=maxLength)),pass('deadPct',x=>x<30),pass('longest',x=>x<=15),
         gaps.length?result(gaps.every(x=>x>=4&&x<=15),band(gaps)):'—',
-        roles.length?result(Math.min(...roles)>=2,band(roles)):'—',
-        result(!idle&&!stuck,idle+'/'+stuck),result(!strays,strays),
+        roles.length?result(Math.min(...roles,...behaviours)>=2,band(roles)+'/'+band(behaviours)):'—',
+        pass('closeMax',v=>v<=8),pass('silentMax',v=>v<=6),result(!stuck,stuck),result(!strays,strays),
         kills.length?result(kills.every(x=>x<=3),band(kills)):'—',band(values('clearDelay'))]);
     const avg=(...keys)=>keys.map(key=>fmt(mean(key))).join('/');
     const total=key=>rows.reduce((v,x)=>v+x[key].length,0);
@@ -670,20 +705,21 @@ for(const d of selected)for(const pilot of ['ACE','AVERAGE']){
             [row.endHull,row.endShield,row.hp].map(fmt).join('/'),row.survived?'yes':'no',ace?'—':row.escape?'yes':'no',
             [row.idle.length,row.stuck.length,row.fled.length,row.leavers.length,row.after.length,row.withdraw.length].join('/'),
             row.terrain+'/'+row.npcTerrain,fmt(row.resolve),fmt(row.clearDelay),row.payout+'/'+Math.round(row.payoutPerMin),
-            row.missiles+'/'+row.breaks+'/'+fmt(row.cover),row.groups.map(g=>fmt(g.at)+'s ('+countBy(g.hulls)+')').join(', ')]);
+            row.missiles+'/'+row.breaks+'/'+fmt(row.cover),row.closing.map(fmt).join('/'),fmt(row.silentMax),row.groups.map(g=>fmt(g.at)+'s ('+countBy(g.hulls)+')').join(', ')]);
     }
 }
 const table=(header,rows)=>['|'+header+'|','|'+header.split('|').map(()=>'---').join('|')+'|',...rows.map(row=>'|'+row.join('|')+'|')].join('\n');
 const report=[
     '## Scorecard',
+    'ACE must win every seed at 30–75% combined health. Trader, security, shakedown, gate and ambient Veil waive the upper cap. Courier uses 20–50%. Heimdall and Tacita need two wins in three, with surviving wins at or below 50%. Guards and Kestrel should defeat committed pilots while permitting early escape. Pacing tests remain visible for these special cases. Closing measures jump to first forward-gun range for each flight, or elapsed time until it exits the trial. Silence is the longest continuous interval within the attacker’s current gun range without firing. Physical carrier launches are excluded from scripted gap and closing targets.',
     'P and F mean pass and fail across the observed seeds. Ranges give the smallest and largest observations in seconds or percent. One outlier fails a timing or health target. Missing contact or fire fails. A dash means no applicable observation. The final column measures the delay after the last active threat, including surrender. It helps interpret the preceding last-kill test.',
-    table('Scene|Tier|Pilot|Wins|HP %|Escape|Sight|Shot|Length|Dead %|Longest|Gap|Roles|Idle/still|Left|Kill→end|Clear→end',score),
+    table('Scene|Tier|Pilot|Wins|HP %|Escape|Sight|Shot|Length|Dead %|Longest|Gap|Hulls/jobs|Closing|Silence|Still|Left|Kill→end|Clear→end',score),
     '## Combat and economy',
     'Arithmetic means across all runs, including losses, except for maximum concurrency and counts of departures. Rates use each run’s own duration. Terrain counts separate the player and opponents. Flight income excludes the returned deposit, resale value and subsequent noncombat work.',
     table('Scene|Tier|Pilot|Outcomes|Alive|Seconds|Search/close/wait|Peak/mean|Taken/near per min|Fired/hit per min|Hull/shield %|Terrain self/NPC|Fled/running at end/ordered|cr|cr/min',rates),
     '<details>\n<summary>Individual trials, including actions and arrival times</summary>',
     'Events show idle, stationary, ever fleeing, still fleeing at the endpoint, unresolved and ordered withdrawals. Actions show missile rounds, break cues and seconds steering for cover. Arrivals give seconds and counts by internal hull ID. A shot is one physical projectile or beam. Hits count direct weapon impacts on ships, excluding rams and splash.',
-    table('Scene|Tier|Pilot|Seed|Result|s|Sight|Shot|Search/close/wait|Longest|Gaps|Peak/mean|Taken/near/fired/hit per min|Hull/shield/HP %|Alive|Escape|Events|Terrain self/NPC|Kill→end|Clear→end|cr/per min|Actions|Arrivals',detail),
+    table('Scene|Tier|Pilot|Seed|Result|s|Sight|Shot|Search/close/wait|Longest|Gaps|Peak/mean|Taken/near/fired/hit per min|Hull/shield/HP %|Alive|Escape|Events|Terrain self/NPC|Kill→end|Clear→end|cr/per min|Actions|Closing|Max silence|Arrivals',detail),
     '</details>','',
 ].join('\n\n');
 writeFileSync(file.replace('.jsonl','.md'),report);

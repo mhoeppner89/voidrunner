@@ -223,7 +223,7 @@ test('a quieter route lowers its premium while warrants still cover the retained
     assert.equal(region.danger, .68);
     assert.equal(careerLootTier(region), 3);
     assert.equal(reward(), 11204);
-    assert.equal(careerGroupSize(region, () => .75), 3);
+    assert.equal(careerGroupSize(region, () => .75), 2, 'raid sizes follow .70 even while the loot buffer retains III');
     assert.equal(ui.missionRisk(offer).tone, 'high');
     refreshMissionOffers(save, true);
     const mark = save.world.offers['claim-step'].find(m => m.kind === 'bounty' && LOCATIONS[m.targetZone].systemId === 'slatefall' && !m.nest);
@@ -265,7 +265,8 @@ test('a warning holds the gate, then a withdrawn band moves with its original pi
     const survivor = s.ships[1];
     if (s.ships[2]) s.destroyShip(s.ships[2],'player');
     const hull = survivor.hull -= 12;
-    advance(s.save,10);
+    s.updateBountySpawns();
+    advance(s.save,15);
     s.updateBountySpawns();
     assert.ok(nest.battle.warning);
     const sector = s.save.world.frontier.sectors[nest.sector];

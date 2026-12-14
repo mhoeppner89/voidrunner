@@ -126,7 +126,7 @@ test('a black-box wreck and a new route preserve a hostile selected by the pilot
  assert.equal(save.player.currentTargetId,drop.id);
 });
 
-test('Paul rescue and the full recorder wing call three complete flights with one survivor',()=>{
+test('Paul rescue and the full recorder wing call three complete flights with a grace period and no split groups',()=>{
  for(const [step,encounter,size] of [['rescue-paul','rescue',3],['black-box-fight','black-box',4]]){
   const {session:s,save,quest}=tutorialFixture(step);
   save.player.dockedAt=undefined;
@@ -147,8 +147,18 @@ test('Paul rescue and the full recorder wing call three complete flights with on
    s.ensureTutorialEnemy();
    save.world.time+=5;
    s.ensureTutorialEnemy();
-   assert.equal(live().length,size+1);
-   assert.equal(new Set(live().slice(1).map(h=>h.jumpArrivalAt)).size,1);
+   assert.equal(live().length,1);
+   save.world.time+=10;
+   s.ensureTutorialEnemy();
+   if(size===4){
+    assert.equal(live().length,1);
+    defeat(live()[0]);s.ensureTutorialEnemy();
+   }
+   save.world.time+=5;
+   s.ensureTutorialEnemy();
+   assert.equal(live().length,size+(size===3?1:0));
+   assert.equal(new Set(live().slice(-size).map(h=>h.jumpArrivalAt)).size,1);
+   assert.equal(live().slice(-size).filter(h=>h.hullId==='demon').length,wave===2?1:0);
   }
   const resumed=tutorialFixture(step,hydrateSave(JSON.parse(JSON.stringify(save))));
   resumed.session.ensureTutorialEnemy();

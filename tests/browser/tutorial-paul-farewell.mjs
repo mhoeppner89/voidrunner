@@ -19,7 +19,7 @@ for(const [name,device]of [['desktop',{viewport:{width:1440,height:900}}],['andr
    for(let wave=1;wave<3;wave++){
     r.ensureTutorialEnemy();r.save.world.time+=5;r.ensureTutorialEnemy();
     const reserve=r.ships.filter(s=>s.tutorialEncounter==='black-box'&&s.hull>0);
-    if(reserve.length!==4||reserve.filter(s=>s.hullId==='demon').length!==1)throw Error('Missing black-box reinforcements');
+    if(reserve.length!==4||reserve.filter(s=>s.hullId==='demon').length!==(wave===1?0:1))throw Error('Missing black-box reinforcements');
     for(const wing of reserve)r.damageShip(wing,100000,'player',wing.position);
    }
    r.flightDialogueAfter=r.save.world.time+4;r.updateTutorialCampaignRuntime();r.selectTarget('ship',paul.id);r.syncRender(0,performance.now());r.renderer.render();

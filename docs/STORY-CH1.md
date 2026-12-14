@@ -80,7 +80,7 @@ The pilot returns through the gate to the Mourning Line in Helios Verge. Two unm
 
 Objective line: *Get clear of the wreck.*
 
-Three ships already hold station in sight of the arriving pilot. A Red Njord and a Red Njord Barrage cover opposite sides of the approach. Between them, a Red Brigid launches Balors from four damageable bays. A lost fighter takes 30 seconds to replace. Kestrel and two escorts jump in on the pilot. The pilot takes fire from several directions immediately. Against a pilot who holds course, the first Barrage salvo should arrive within 20 seconds, with the usual warning and BREAK cue.
+Three ships already hold station in sight of the arriving pilot. A Red Njord and a Red Njord Barrage cover opposite sides of the approach. Between them, a Red Brigid launches Balors from four damageable bays. The first launch follows the recognition call. A lost fighter takes 30 seconds to replace. Kestrel and two escorts jump in on the pilot. The pilot takes fire from several directions immediately. Against a pilot who holds course, the first Barrage salvo should arrive within 20 seconds, with the usual warning and BREAK cue.
 
 > **Kestrel:** "Ada Vek's kid. Thought so."
 
@@ -112,7 +112,7 @@ During the second group, the raiders turn on Paul and shoot out his engines (scr
 
 > **Paul:** "Engines are gone. I'm making for the wrecks. Don't let them finish me."
 
-The third group goes for Paul. The pilot covers him until he reaches the wrecks (about 90 seconds) and the group is gone. **If Paul's ship is destroyed, Paul dies** and stays dead for the rest of the arc (owner decision). His later appearances are removed or replaced, and the debrief changes.
+When the third group goes for Paul he calls “They're on me!” The pilot covers him on the way to the wrecks. Once the raiders are beaten, Paul gets away after five continuous seconds without a hostile within 2,000 units. The flight clock and quiet interval survive a reload. **If Paul's ship is destroyed, Paul dies** and stays dead for the rest of the arc (owner decision). His later appearances are removed or replaced, and the debrief changes.
 
 A disabled raider can be boarded as usual. Its hold carries a few **Haven scrip** chits.
 
@@ -129,7 +129,7 @@ Objective line: *Find the unregistered transponder in Helios Verge.*
 
 ### 8. The courier (Helios Verge, boss fight 2)
 
-At the meeting point an unmarked courier waits, guarded by an unmarked **Heimdall** siege corvette and fighters. The Heimdall charges its bow lance at the pilot (its existing charge, BREAK cue and lance rules). Knocking out its capacitor stops the lance. Once the pilot attacks, the courier spools its jump (a visible clock). The pilot must stop the courier by taking out its engines before the jump.
+At the meeting point an unmarked courier waits, guarded by an unmarked **Heimdall** siege corvette and fighters. The Heimdall charges its bow lance at the pilot (its existing charge, BREAK cue and lance rules). Knocking out its capacitor stops the lance. Once the pilot attacks, the courier spools its jump (a visible clock). The escorts screen the courier for the first five seconds. Its initial heading exposes both engines on the approach. The pilot must stop the courier by taking out its engines before the jump.
 
 The fight is winnable. When the courier's engines fail, its crew scuttles it before anyone can board. In the debris the pilot recovers an **encrypted transponder key**. Nothing on it can be read yet. (It belongs to the Ellida; chapter 3 decodes it.) If the courier jumps, the key is lost and the pilot only gets a scan of its outbound vector. Either way the chapter continues.
 

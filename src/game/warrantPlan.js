@@ -22,7 +22,7 @@ export const groupSize = tier => tier === 1 ? 2 : 3;
 export const groupCount = tier => tier === 3 ? 3 : 2;
 export const postedEscorts = (tier, nest = false) => groupSize(tier) * (nest ? groupCount(tier) : 1) - 1;
 
-export function warrantPlan(job, seed, tier, version = 3) {
+export function warrantPlan(job, seed, tier, version = 3, originalV3 = false) {
     const key = seed + ':formation:' + job.id;
     const nest = job.nest || job.kind === 'nest';
     const slots = [], groups = [];
@@ -37,15 +37,18 @@ export function warrantPlan(job, seed, tier, version = 3) {
             pilot = rollPilot(rng, 0, 'pirates', {tier:careerPilotTier(region,rng)});
             hullId = careerCombatHull('pirates','escort',region,rng);
         } else if (index) {
-            hullId = code === 'R' ? 'demon' : 'scrapper';
-            pilot = rollPilot(seededRandom(fitSeed + ':pilot'), 0, 'pirates', {tier:code === 'N' ? 'novice' : 'veteran'});
+            hullId = code === 'R' || code === 'M1' ? 'demon' : 'scrapper';
+            pilot = rollPilot(seededRandom(fitSeed + ':pilot'), 0, 'pirates', {tier:code === 'N' || code === 'M1' ? 'novice' : code === 'A' ? 'ace' : 'veteran'});
         }
+        if (version === 3 && !originalV3 && index) pilot.temperament = index % groupSize(tier) === 1 ? 'aggressive' : 'steady';
         const {tier: grade, temperament} = pilot;
         slots.push(Object.freeze({hullId, grade, temperament, fitSeed, scout}));
         return index;
     }
     add('M');
-    if (version === 3) {
+    if (version === 3 && originalV3) {
+        // Recreate pre-tuning posts exactly. Damaged slots must keep their
+        // original hull, temperament, equipment seed and defeat mask.
         const size = groupSize(tier);
         const guard = () => add(tier === 1 ? 'N' : tier === 2 ? (slots.length % 2 ? 'N' : 'V')
             : (slots.length % 2 ? 'V' : 'R'));
@@ -54,6 +57,20 @@ export function warrantPlan(job, seed, tier, version = 3) {
             groups.push(nest ? Array.from({length:size}, guard) : Array.from(ranks, rank => add(rank, true)));
         }
         groups.push([0, ...Array.from({length:size-1}, () => nest ? guard() : add(tier === 1 ? 'E' : 'V'))]);
+    } else if (version === 3) {
+        // Pin the mark exactly as posted. Its wing supplies the other hull.
+        // Scouts retain their fee and loot flags regardless of flight grade.
+        const patrol = nest || job.factionPatrol;
+        const port = job.kind === 'raid';
+        for (let wave = 0; wave < groupCount(tier) - 1; wave++) {
+            const ranks = tier === 1 ? (port ? 'VV' : patrol ? 'VN' : 'NN')
+                : wave ? 'VAV' : tier === 3 ? 'NVV' : 'NNV';
+            groups.push(Array.from(ranks, rank => add(rank, !nest)));
+        }
+        const heavy = job.hullId === 'scrapper';
+        const ranks = tier === 1 ? [heavy ? 'M1' : port ? 'A' : 'V']
+            : [heavy ? 'R' : 'V', 'A'];
+        groups.push([0, ...ranks.map(rank => add(rank))]);
     } else if (nest) {
         const ranks = ['N','V','R'];
         for (let i = 1; i <= job.escortCount; i++) {
@@ -129,9 +146,11 @@ export function restoreWarrant(job, seed, now) {
         || !Number.isInteger(job.escortCount) || job.escortCount < 0 || (version === 3 ? job.escortCount !== postedEscorts(tier, nest) : job.escortCount > (nest ? 5 : 1))) return false;
     if (tier === 1 && job.escortCount && !job.nest && job.kind !== 'nest'
         && (!Number.isFinite(job.postedDanger) || !postedRegion(job.postedDanger))) return false;
-    const plan = warrantPlan(job, seed, tier, version);
-    if (JSON.stringify(plan.groups) !== JSON.stringify(job.plan.groups) ||
-        JSON.stringify(plan.slots) !== JSON.stringify(job.plan.slots)) return false;
+    let plan = warrantPlan(job, seed, tier, version);
+    if (JSON.stringify(plan.groups) !== JSON.stringify(job.plan.groups)) return false;
+    const posted = JSON.stringify(job.plan.slots);
+    if (version === 3 && JSON.stringify(plan.slots) !== posted) plan = warrantPlan(job, seed, tier, version, true);
+    if (JSON.stringify(plan.slots) !== posted) return false;
     job.plan = plan;
     return validBattle(job,now);
 }
@@ -145,6 +164,7 @@ export function validBattle(job,now) {
         || b.lastClear && !vector(b.lastClear) || typeof b.participated !== 'boolean'
         || !timer(b.arrivedAt) || b.arrivedAt > now
         || b.suspendedAt != null && (!timer(b.suspendedAt) || b.suspendedAt > now)
+        || b.soloSince != null && (!timer(b.soloSince) || b.soloSince > now)
         || b.outsideAt != null && !timer(b.outsideAt) || !Array.isArray(b.survivors)
         || b.survivors.length !== plan.slots.length) return false;
     const arrived = plan.groups.slice(0,b.index).flat().reduce((mask,i) => mask | 1 << i, 0);

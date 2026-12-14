@@ -1543,6 +1543,7 @@ export const DE_CATALOG = {
     'Hyperdrive unavailable while an enemy is close.': "Hyperdrive nicht verfügbar, solange ein Feind in der Nähe ist.",
     'Already inside the selected nav drop zone.': "Du bist bereits am gewählten Navigationsziel.",
     'Ship not aligned with jump target.': 'Schiff nicht auf Sprungziel ausgerichtet.',
+    'Clear exit toward {name}.': "Freier Kurs Richtung {name}.",
     'Hyperdrive path obstructed.': "Ein Hindernis blockiert den Hyperdrive-Kurs.",
     'Hyperdrive path obstructed by {name}.': "{name} blockiert den Hyperdrive-Kurs.",
     '{mode} systems selected.': '{mode}-Systeme aktiviert.',

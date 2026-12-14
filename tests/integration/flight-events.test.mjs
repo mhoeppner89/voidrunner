@@ -17,6 +17,7 @@ function flight() {
     s.renderer.setTarget = () => {};
     s.ui.logCommsLine = () => {};
     s.lineBlocked = () => false;
+    s.canTargetShip = () => true;
     s.initializeDistress();
     return s;
 }
@@ -154,6 +155,10 @@ test('both skirmish sides fight, remember the choice and pay once at the regiona
         const enemy = s.ships.find(ship=>ship.hostile);
         assert.notEqual(enemy.faction, side);
         assert.equal(enemy.distressTargetId, 'player');
+        if(side==='concord'){
+            const wing=s.ships.find(h=>h.hostile && h.attackRole==='flank');
+            assert.ok(s.ships.some(h=>h.faction===side && h.id===wing?.distressTargetId));
+        }
         assert.equal(s.save.player.reputation[side], reputation[side]+2);
         assert.equal(s.save.player.reputation[enemy.faction], reputation[enemy.faction]-4);
         s.careerRegionAt = () => ({danger:.8});
@@ -310,36 +315,26 @@ test('a sighting pins the pilot, reward and undisclosed wing through reload, kil
     }
 });
 
-test('route ambushes jump together by tier and return to normal sensors after the first track', () => {
+test('a trap sends just the decoy and a crossing wingman at every tier', () => {
     for (const tier of [1,2,3]) {
         const s=flight();
         s.careerRegionAt=()=>({danger:[0,.2,.55,.8][tier]});
         s.debugStartDistress('trap',0);
         s.chooseDistress('fight');
         const live=()=>s.ships.filter(h=>h.hostile&&!h.surrendered);
-        const sizes=[null,[2,2],[3,3],[3,3,3]][tier];
-        for (const [i,size] of sizes.entries()) {
-            if (i) {
-                tick(s);
-                s.save.world.time+=4.2;
-                tick(s);
-                assert.equal(live().length,1);
-                tick(s);
-            }
-            const group=live().slice(-size);
-            assert.equal(live().length,size+Number(i>0));
-            assert.equal(new Set(group.map(h=>h.jumpArrivalAt)).size,1);
-            for (const h of group) {
-                const d=Math.hypot(...h.position.map((v,k)=>v-s.save.player.position[k]));
-                assert.ok(d>=1500&&d<=2000);
-                assert.ok(h.careerJump);
-                assert.equal(h.targetId,'player');
-                assert.deepEqual(h.lastResolvedPlayer,s.save.player.position);
-                assert.equal(h.search,undefined);
-            }
-            for (const h of live().slice(0,-1)) h.surrendered=true;
+        const group=live();
+        assert.equal(group.length,2);
+        assert.equal(group.filter(h=>h.attackRole==='flank').length,1);
+        assert.equal(new Set(group.map(h=>h.jumpArrivalAt)).size,1);
+        for (const h of group) {
+            const d=Math.hypot(...h.position.map((v,k)=>v-s.save.player.position[k]));
+            assert.ok(d>=1500&&d<=2000);
+            assert.ok(h.careerJump);
+            assert.equal(h.targetId,'player');
+            assert.deepEqual(h.lastResolvedPlayer,s.save.player.position);
+            assert.equal(h.search,undefined);
+            h.surrendered=true;
         }
-        live()[0].surrendered=true;
         tick(s);
         assert.equal(s.save.world.distress.history[0].outcome,'fought-off');
     }

@@ -79,7 +79,9 @@ export function updateLocalPursuit(session) {
         if(ship.task?.kind==='hunt')ship.task.anchor=target;
         ship.attackPhase='approach';ship.targetId='player';ship.playerAwareness=1;
         ship.arrivalSignatureUntil=time+12;ship.pursuitLeaseUntil=time+45;
-        new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,-1),new THREE.Vector3(...target).sub(new THREE.Vector3(...ship.position)).normalize()).toArray(ship.rotation);
+        const heading=new THREE.Vector3(...target).sub(arrival).addScaledVector(new THREE.Vector3(...session.save.player.velocity),2).normalize();
+        new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,-1),heading).toArray(ship.rotation);
+        heading.multiplyScalar(ship.afterburnSpeed??ship.speed??0).toArray(ship.velocity);
         if(ship.prevRotation)for(let i=0;i<4;i++)ship.prevRotation[i]=ship.rotation[i];
         ship.jumpArrivalAt=time;
         delete ship.jumpPursuit;

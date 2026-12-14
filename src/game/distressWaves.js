@@ -2,14 +2,14 @@
 // Only the two faction cursors advance. Each prefix reconstructs the same
 // actor keys on reload, including the pilots already defeated or boarded.
 import {Vector3} from '../../vendor/three.module.min.js';
-import {formation, reserveEntry} from './careerWaves.js';
+import {formation, reserveEntry, reserveReady} from './careerWaves.js';
 import {groupCount, groupSize} from './warrantPlan.js';
 
 const fighting = h => h.hull > 0 && !h.surrendered && !h.captured && !h.poweredDown;
 
 export function forcePending(active, faction='pirates') {
     const f = active.force;
-    return !!f && f.start != null && f[faction] < groupCount(f.tier);
+    return !!f && f.start != null && f[faction] < flightCount(active);
 }
 
 export function clearDistressInbound(s) {
@@ -19,19 +19,25 @@ export function clearDistressInbound(s) {
     s.waveSearch = 0;
 }
 
+function flightCount(active) {
+    return active.variant==='trap' || active.variant==='debris' && active.force.tier===1 ? 1 : groupCount(active.force.tier);
+}
+
 function flight(active, faction, wave, templates, warrant) {
     const patrol = faction === 'concord', tier = active.force.tier;
     const size = groupSize(tier), last = wave === groupCount(tier)-1;
-    const count = size - Number(patrol && !wave);
+    const count = active.variant==='trap'?2:size - Number(patrol && !wave);
     return Array.from({length:count}, (_,i) => {
         if (warrant && last && !i) return {key:'mark',name:warrant.targetName,
             role:'bounty',hullId:warrant.hullId,faction};
         const slot = wave*size+i;
         const grade = tier === 1 || (!last && i < (wave ? 1 : 2)) ? 'novice' : 'veteran';
         const template = templates[slot];
-        if (template) return {...template,grade};
-        return {key:faction+'-'+slot,role:patrol?'patrol':'pirate',faction,grade,
-            hullId:patrol ? templates[0].hullId : tier === 3 && i === 1 ? 'demon' : 'scrapper'};
+        const flank=i>0 && i===count-1;
+        const entry=template??{key:faction+'-'+slot,role:patrol?'patrol':'pirate',faction};
+        const heavy=last && flank && (!warrant || warrant.hullId==='scrapper');
+        const hullId=patrol ? (flank && last?(templates[0].hullId==='talon'?'blade':'talon'):entry.hullId??templates[0].hullId) : heavy?'demon':'scrapper';
+        return {...entry,grade,hullId,flank};
     });
 }
 
@@ -46,7 +52,18 @@ function pointsFor(s, active, faction, count, now, reserved) {
         const eye = new Vector3(...s.save.player.position);
         const dir = new Vector3(...active.position).sub(eye);
         if (!dir.lengthSq()) dir.set(0,0,-1);
-        const preferred = eye.addScaledVector(dir.normalize(), faction === 'pirates' ? 1700 : -1700);
+        dir.normalize();
+        // Keep the entry off the centreline through the disabled caller.
+        if(['power','disabled','jettison'].includes(active.variant)){
+            const side=new Vector3(-dir.z,0,dir.x);
+            if(!side.lengthSq())side.set(1,0,0);
+            dir.addScaledVector(side.normalize(),.46).normalize();
+        }
+        if(active.variant==='debris'){
+            const yaw=active.progress.exitYaw??0;
+            dir.set(-Math.cos(yaw),0,-Math.sin(yaw));
+        }
+        const preferred = eye.addScaledVector(dir, faction === 'pirates' ? 1580 : -1580);
         const entry = formation(s,count,preferred,undefined,undefined,reserved);
         if (entry) s.waveBlocked = s.waveRetry = undefined;
         return entry?.points;
@@ -57,7 +74,7 @@ function pointsFor(s, active, faction, count, now, reserved) {
         && !s.ships.some(h=>h.distressEventId===active.id && h.distressActor===a.key))) return;
     const live = s.ships.filter(h => h.distressEventId === active.id && fighting(h)
         && (h.faction === faction || active.variant === 'dispute' && h.hostile)).length;
-    if (live + count > 4 || live > 1 && now - f[faction+'At'] < 30) return;
+    if (!reserveReady(reserve,live,now) || live + count > 4) return;
     return reserveEntry(s,reserve,count);
 }
 
@@ -83,6 +100,7 @@ export function routeRoster(s, active, roster, now, warrant) {
         group.forEach((entry,i) => result.push({...entry,point:points[i],jump:true}));
     }
     for (const faction of new Set(result.filter(h=>h.jump).map(h=>h.faction))) {
+        if (s.distressInbound?.[faction]) delete s.distressInbound[faction].soloSince;
         f[faction]++;
         f[faction+'At']=now;
     }

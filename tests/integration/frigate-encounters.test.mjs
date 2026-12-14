@@ -229,7 +229,7 @@ test('continuous rail obstruction backs off each bay for two simulated seconds',
     assert.equal(checks,2*perRetry);
     c.carrierBattle.lanes.forEach((bay,index)=>assert.equal(bay.pose,poses[index]));
 });
-test('a League patrol keeps two escorts, then launches the other four in sequence for combat',()=>{
+test('a League patrol adds one pair for combat and keeps at most four aloft',()=>{
     assert.equal(patrolCapital('alliance',{danger:.99},()=>.12),'skidbladnir');
     assert.notEqual(patrolCapital('alliance',{danger:.48},()=>.12),'skidbladnir');
     const s=session();s.save.player.systemId='acheron';
@@ -255,7 +255,9 @@ test('a League patrol keeps two escorts, then launches the other four in sequenc
     pirate.position[2]=1200;
     for(let i=0;i<60*12;i++)step();
     const wing=launched(s,carrier);
-    assert.equal(wing.length,6);
+    assert.equal(wing.length,4);
+    for(let i=0;i<60*20;i++)step();
+    assert.equal(launched(s,carrier).length,4);
     assert.ok(wing.every(f=>f.hullId==='speedster'&&f.faction==='alliance'&&f.convoyLeader===carrier&&!f.hostile));
     for(const f of wing){
         const socket=SKIDBLADNIR_LAUNCH.sockets[f.launchBay.replace('bay_','launch_')];

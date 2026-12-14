@@ -4,7 +4,7 @@ import {fixture} from '../helpers/session.mjs';
 import * as THREE from '../../vendor/three.module.min.js';
 import {LOCATIONS,SHIPS,sectorEncounterChance} from '../../src/game/data.js';
 import {SYSTEMS,getRoute,jumpPiracyRisk} from '../../src/game/galaxy.js';
-import {careerRegion,careerEquipmentTier,careerGroupSize,careerCombatHull,careerPilotTier,portPoliceStrength} from '../../src/game/careerDanger.js';
+import {careerRegion,careerRaidTier,careerEquipmentTier,careerGroupSize,careerCombatHull,careerPilotTier,portPoliceStrength} from '../../src/game/careerDanger.js';
 import {contractRegionDanger,generateMissionOffers} from '../../src/game/missions.js';
 import {seededRandom} from '../../src/game/random.js';
 import {createNewSave,hydrateSave} from '../../src/game/save.js';
@@ -64,7 +64,13 @@ function sample(systemId,{locationId,dark=false,calm=false,beam=false,mission=fa
         s.save.world.time=10000+i*200;s.ships=[];s.raidReserve=undefined;s.nextEncounterAt=0;
         if(calm)s.lastCombatAt=s.save.world.time;
         if(gold)s.save.world.goldHeatUntil=s.save.world.time+100;
+        let working=false;
+        const workRaid=s.workRaid;
+        s.workRaid=(...args)=>{working=true;return workRaid.call(s,...args);};
         s.updateDynamicEncounters();
+        s.workRaid=workRaid;
+        // An unsuccessful pressure roll can fall through to ordinary traffic.
+        if((beam||mission) && !working){counts.seconds+=s.nextEncounterAt-s.save.world.time;continue;}
         const pirates=s.ships.filter(ship=>ship.faction==='pirates');
         counts.hostileWindows+=Number(pirates.length>0);counts.pirates+=pirates.length;
         counts.demons+=pirates.filter(ship=>ship.hullId==='demon').length;
@@ -216,10 +222,18 @@ test('dark flight, combat recovery and gold heat still change encounter pressure
     const normal=sample('helios-verge',{locationId:'shardbelt'}),gold=sample('helios-verge',{locationId:'shardbelt',gold:true});
     assert.ok(gold.hostileWindows>normal.hostileWindows);
 });
-test('mission and extraction ambush branches also follow regional danger',()=>{
+test('raid sizes follow equipment boundaries and exposed work respects the active hull',()=>{
+    assert.deepEqual([.29,.3,.44,.45,.65,.69,.70].map(danger=>careerRaidTier({danger})),[1,1,1,2,2,2,3]);
+    const s=career('redwake'),region=careerRegion('redwake');
+    for(const [hull,expected] of [['wayfarer',[1,1,1]],['talon',[1,2,2]],['lancer',[1,2,3]]]){
+        s.save.player.shipId=hull;
+        assert.deepEqual([100,400,2400].map(value=>s.workRaid(region,value).tier),expected);
+    }
+});
+test('mission and extraction pressure varies by danger while the starter sees at most two',()=>{
     for(const options of [{mission:true},{beam:true}]) {
         const safe=sample('helios-verge',{...options,locationId:'shardbelt'}),unsafe=sample('redwake',{...options,locationId:'redwake-belt'});
-        assert.ok(unsafe.threatsPerHour>safe.threatsPerHour*2);assert.equal(safe.maxGroup,3);assert.equal(unsafe.maxGroup,3);
+        assert.ok(unsafe.threatsPerHour>safe.threatsPerHour*2);assert.ok(safe.maxGroup>0 && safe.maxGroup<=2);assert.ok(unsafe.maxGroup>0 && unsafe.maxGroup<=2);
     }
 });
 test('wreck ambushes follow regional danger and cannot stack; mining disputes cannot add to a fight',()=>{
@@ -234,7 +248,7 @@ test('wreck ambushes follow regional danger and cannot stack; mining disputes ca
         }
         counts.push({encounters,max});
     }
-    assert.ok(counts[1].encounters>counts[0].encounters*3);assert.equal(counts[0].max,2);assert.equal(counts[1].max,3);
+    assert.ok(counts[1].encounters>counts[0].encounters*3);assert.equal(counts[0].max,2);assert.equal(counts[1].max,2);
 });
 test('encounters cannot stack during fights, races or the tutorial; arena hardware and overrides remain authoritative',()=>{
     for(const mode of ['fight','race','tutorial','arena']) {

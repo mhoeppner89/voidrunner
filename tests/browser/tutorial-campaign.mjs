@@ -100,7 +100,7 @@ for(const [name,engine,device,invitePaul] of profiles){
    for(let wave=1;wave<(invite?3:2);wave++){
     r.ensureTutorialEnemy();r.save.world.time+=5;r.ensureTutorialEnemy();
     const reserve=r.ships.filter(s=>s.tutorialEncounter==='black-box'&&s.hull>0);
-    if(reserve.length!==(invite?4:2)||reserve.filter(s=>s.hullId==='demon').length!==1)throw Error('Missing black-box reinforcements');
+    if(reserve.length!==(invite?4:2)||reserve.filter(s=>s.hullId==='demon').length!==(invite && wave===1?0:1))throw Error('Missing black-box reinforcements');
     for(const wing of reserve)r.damageShip(wing,100000,'player',wing.position);
    }
    r.updateTutorialCampaignRuntime();c.step('deliver-black-box');c.land('helix');c.talk('mara-vek');c.step('complete');if(r.save.player.sealedCargo.some(c=>c.missionId==='tutorial-black-box'))throw Error('Recorder not handed in');return {completed:true,paulPresent,gateOpen:q.flags.gateOpen,blackBoxDelivered:q.flags.blackBoxDelivered};

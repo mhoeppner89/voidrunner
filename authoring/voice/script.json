@@ -8403,6 +8403,29 @@
       }
     },
     {
+      "id": "paul.storycampaign.pursuit",
+      "speaker": "paul",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/storyCampaign.js",
+        "key": "pursuit"
+      },
+      "text": {
+        "de": "Die sind hinter mir her!",
+        "en": "They're on me!"
+      },
+      "hash": {
+        "de": "3af6ececca6ec88f28f9002fb0296f7bef0774f2138a212f28539de13c8dc605",
+        "en": "5d90da2a0a5942431390ceb2812147cdbfba4e3474f215d7f09e55015a838b0a"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Die sind hinter mir her!",
+        "en": "They're on me!"
+      }
+    },
+    {
       "id": "paul.tutorialcampaign.tutorialdialogue.paul.rin-cairn.launch-black-box",
       "speaker": "paul",
       "context": "station",
@@ -103294,6 +103317,30 @@
         "en": "Right on cue. Guns hot!"
       },
       "voice": "concord-b"
+    },
+    {
+      "id": "stock-patrol-concord.storycampaign.guard",
+      "speaker": "stock-patrol-concord",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/storyCampaign.js",
+        "key": "guard"
+      },
+      "text": {
+        "de": "Dreh um. Letzte Warnung.",
+        "en": "Turn back. Last warning."
+      },
+      "hash": {
+        "de": "0113dd7fad4ea1f885f558aee31906e5ba920559eb0d59499923477d74545352",
+        "en": "e735efda5884b12685f91feb58dd2c6370bec517c7783292b2d1a228b9f4973f"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Dreh um. Letzte Warnung.",
+        "en": "Turn back. Last warning."
+      },
+      "voice": "concord-a"
     },
     {
       "id": "stock-patrol-concord.worlddeeds.deed_lines.patrol.assist.0",

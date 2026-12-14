@@ -1,5 +1,6 @@
+import {wingOrderGate} from './wingOrders.js';
 import {paulAvailable} from './storyCampaign.js';
-import {formation, reserveEntry} from './careerWaves.js';
+import {formation, reserveEntry, reserveReady} from './careerWaves.js';
 import {HOSTILE_ENTRY, hostileEntry} from './combatTravel.js';
 import {shipVsObstacle,PLAYER_CONTACT_SCALE} from './shipCollision.js';
 import {playerShipVariant} from './voxelModels.js';
@@ -16,13 +17,13 @@ import {storyReadiness} from './playerStrength.js';
 import {t} from './i18n.js';
 const flights = {
     mining:['scrapper','scrapper'],
-    rescue:Array(9).fill('scrapper'),
+    rescue:[...Array(8).fill('scrapper'),'demon'],
     'black-box':['scrapper','scrapper','scrapper','demon','scrapper'],
-    patrol:['scrapper','scrapper','demon','demon','demon','scrapper'],
+    patrol:['scrapper','scrapper','scrapper','demon','scrapper','scrapper'],
 };
 // Without Paul's invitation the recorder encounter keeps Rin's original escort flight.
 const fullWing = ['scrapper','scrapper','scrapper','scrapper',
-    'demon','scrapper','scrapper','scrapper','demon','scrapper','scrapper','scrapper'];
+    'scrapper','scrapper','scrapper','scrapper','demon','scrapper','scrapper','scrapper'];
 const roster = (q, encounter) => encounter === 'black-box' && q.flags.paulInvited ? fullWing : flights[encounter];
 const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
 const point=a=>new THREE.Vector3().fromArray(a);
@@ -83,7 +84,7 @@ export const TutorialRuntimeMethods={
     },
     spawnCampaignCompanion(person,position,options){
         const hull=person==='paul'?'torsas':'lancer';
-        const ship=this.spawnShip('patrol',position,undefined,person==='paul'?'Paul · Memento':'Rin Vek · Valkyrie',{tier:'veteran',temperament:'steady'},{hullId:hull,faction:'independents',voiceId:person,...options});
+        const ship=this.spawnShip('patrol',position,undefined,person==='paul'?'Paul · Memento':'Rin Vek · Valkyrie',{tier:person==='paul'?'ace':'veteran',temperament:'steady'},{hullId:hull,faction:'independents',voiceId:person,...options});
         Object.assign(ship,{tutorialCompanion:true,campaignCombat:true,storyPersonId:person,task:{kind:'tutorial-wing'},destination:[...ship.position],faction:'independents',hostile:false,authorizedTarget:false,dark:false,mugCapable:false,routineInspectionDue:false,noSurrender:true,identifiedByPlayer:true,playerIdentified:true,playerSensorAwareness:1,playerAwareness:1});
         this.renderer.ensureGlbShipModel?.(hull);
         return ship;
@@ -146,8 +147,31 @@ export const TutorialRuntimeMethods={
             }
             this.publishCampaignWing();return;
         }
-        const peaceful=['raider-standoff','talk-paul','carrier-wait'].includes(q?.stepId)||(q?.stepId==='hide-patrol'&&!this.ships.some(s=>s.tutorialPatrol&&s.hull>0&&s.targetId==='player'&&!s.holdFire));
-        const order=peaceful?{order:'defensive',target:undefined}:this.applyCampaignWingOrder(ship);
+        const peaceful=['raider-standoff','talk-paul','carrier-wait'].includes(q?.stepId)||(q?.stepId==='hide-patrol'&&!this.ships.some(s=>s.tutorialPatrol&&s.hull>0&&s.tutorialDetectedUntil>this.save.world.time&&!s.holdFire));
+        const pursuit=q?.stepId==='defeat-raider' && this.ships.some(h=>h.tutorialEnemy && h.hull>0 && h.pursuitUntil>this.save.world.time);
+        const order=peaceful||pursuit?{order:'defensive',target:undefined}:this.applyCampaignWingOrder(ship);
+        if(pursuit){ship.targetId=undefined;ship.holdFire=ship.pursuitHoldFire=true;}
+        if((order.order==='defensive'||order.order==='aggressive') && (q?.stepId==='rescue-paul'||q?.stepId==='black-box-fight'||q?.stepId==='hide-patrol' && !peaceful)){
+            // Finish a vulnerable attacker on a clear pass. Otherwise stay
+            // with the defensive target, or meet our assigned pursuer.
+            const gate=wingOrderGate(order.order);
+            let enemy=order.target,best=Infinity;
+            for(const h of this.ships){
+                if(!h.tutorialEnemy || h.hull<=0 || h.surrendered || !this.canTargetShip(h))continue;
+                if(distance(this.save.player.position,h.position)>gate.acquire)continue;
+                const range=distance(ship.position,h.position);
+                if(range<1100 && (h.hull<h.maxHull || h.shield<h.maxShield*.35)){
+                    const score=h.hull+h.shield+range*.035;
+                    if(score<best && !this.lineBlocked(this.tmpTutorialGoal.fromArray(ship.position),this.tmpTutorialForward.fromArray(h.position),ship.id)){
+                        best=score;enemy=h;
+                    }
+                }else if(!enemy && (h.tutorialPursuit===ship.id || h.targetId==='player'))enemy=h;
+            }
+            if(enemy){
+                order.target=enemy;ship.wingTargetId=ship.targetId=enemy.id;
+                ship.holdFire=ship.pursuitHoldFire=false;
+            }
+        }
         const teaching=ship.storyPersonId==='rin'&&q?.stepId==='defeat-raider';
         if(!teaching&&ship.tutorialCoverShotAt!==undefined){
             if(ship.gunBurstPauseUntil===ship.tutorialCoverShotAt)ship.gunBurstPauseUntil=0;
@@ -193,10 +217,13 @@ export const TutorialRuntimeMethods={
                 const key = 'reinforced-'+encounter+(index > size ? '-'+index : '');
                 points = undefined;
                 if (index && !q.flags[key]) {
-                    // A survivor can overlap the next flight. Keep Ash Moth's boarding lesson clear.
-                    if (encounter === 'mining' ? actors.length || q.stepId === 'raider-standoff' : actors.length > 1) break;
-                    points = reserveEntry(this,q.flags['reserve-'+encounter] ??= {},Math.min(size,hulls.length-index));
+                    const reserve=q.flags['reserve-'+encounter] ??= {};
+                    const count=Math.min(size,hulls.length-index);
+                    if (encounter === 'mining' ? actors.length || q.stepId === 'raider-standoff'
+                        : !reserveReady(reserve,actors.length,this.save.world.time) || actors.length+count>4) break;
+                    points = reserveEntry(this,reserve,count);
                     if (!points) break;
+                    delete reserve.soloSince;
                     q.flags[key] = true;
                 } else if (!index && encounter !== 'patrol' && !q.flags['entered-'+encounter]) {
                     if (this.save.world.time < (this.waveRetry ?? 0)) break;
@@ -213,9 +240,19 @@ export const TutorialRuntimeMethods={
                 const offset=patrol ? new THREE.Vector3(1,.45,index*.1) : new THREE.Vector3(Math.cos(index*1.4),.2,Math.sin(index*1.4));
                 const aim=offset.setLength(HOSTILE_ENTRY).add(point(origin));
                 const position=points?.[index%size] ?? hostileEntry(this,aim.toArray()).toArray();
-                ship=this.spawnShip('pirate',position,undefined,ash?'Ash Moth':`${patrol?'Redwake patrol':'Graveyard raider'} ${index+1}`,{tier:patrol?'veteran':'novice',temperament:'steady'},{hullId:hulls[index],faction:'pirates',placed:true,tutorialEncounter:ash?'mining':undefined,voiceId:ash?'ash-moth':undefined});
+                const latePass=(encounter==='rescue'||hulls===fullWing) && index===hulls.length-2;
+                const tier=latePass || (patrol && index%size===0) ? 'veteran' : 'novice';
+                const temperament=latePass || index%size===1 ? 'aggressive' : 'steady';
+                ship=this.spawnShip('pirate',position,undefined,ash?'Ash Moth':`${patrol?'Redwake patrol':'Graveyard raider'} ${index+1}`,{tier,temperament},{hullId:hulls[index],faction:'pirates',placed:true,tutorialEncounter:ash?'mining':undefined,voiceId:ash?'ash-moth':undefined});
                 Object.assign(ship,{tutorialEnemy:true,campaignCombat:true,tutorialEncounter:encounter,tutorialIndex:index,noSurrender:true,dark:false,mugCapable:false,targetId:undefined,playerAwareness:1,playerSensorAwareness:1,playerIdentified:true,identifiedByPlayer:true});
                 if(!patrol)this.stageHunterGroup(ship);
+                if(index%size===1)ship.attackRole='flank';
+                if(encounter==='mining' && index===1)ship.pursuitUntil=this.save.world.time+13;
+                if(encounter==='rescue'||encounter==='black-box'){
+                    const partners=this.ships.filter(h=>h.tutorialCompanion && !h.poweredDown && h.hull>0);
+                    const partner=partners[index%size];
+                    if(partner)ship.tutorialPursuit=partner.id;
+                }
                 if(ash&&q.flags.firstRaiderSurrendered){
                     ship.hull=ship.maxHull*.4;ship.shield=0;ship.surrendered=true;ship.hostile=false;ship.poweredDown=true;ship.fleeing=false;ship.targetId=undefined;
                     if(Array.isArray(q.flags.firstRaiderSurrenderPosition))ship.position.splice(0,3,...q.flags.firstRaiderSurrenderPosition);
@@ -240,8 +277,18 @@ export const TutorialRuntimeMethods={
         if(ship.tutorialPatrolPassed){ship.targetId=undefined;ship.holdFire=true;ship.pursuitHoldFire=true;this.updateTravelAI(ship,dt);return;}
         const p=this.save.player,from=this.tmpTutorialForward.fromArray(ship.position),to=this.tmpTutorialGoal.fromArray(p.position);
         const sees=distance(ship.position,p.position)<Math.max(130,this.playerExposureRange())&&!this.lineBlocked(from,to,ship.id);
-        if(sees||ship.combatThreatUntil>this.save.world.time){ship.targetId='player';ship.holdFire=false;ship.pursuitHoldFire=false;ship.tutorialDetectedUntil=this.save.world.time+5;}
-        if(ship.tutorialDetectedUntil>this.save.world.time){this.updateAttackAI(ship,to,this.tmpTutorialRight.fromArray(p.velocity),dt);return;}
+        if(sees||ship.combatThreatUntil>this.save.world.time){ship.targetId='player';ship.holdFire=false;ship.pursuitHoldFire=false;ship.tutorialDetectedUntil=this.save.world.time+10;}
+        if(ship.tutorialDetectedUntil>this.save.world.time){
+            const paul=ship.tutorialIndex%3===2 && this.ships.find(h=>h.storyPersonId==='paul' && h.hull>0 && !h.poweredDown);
+            if(paul && !this.lineBlocked(from,this.tmpTutorialRight.fromArray(paul.position),ship.id)){
+                ship.targetId=paul.id;
+                this.updateAttackAI(ship,to.fromArray(paul.position),this.tmpTutorialRight.fromArray(paul.velocity),dt);
+            }else{
+                ship.targetId='player';
+                this.updateAttackAI(ship,to,this.tmpTutorialRight.fromArray(p.velocity),dt);
+            }
+            return;
+        }
         ship.targetId=undefined;ship.holdFire=true;ship.pursuitHoldFire=true;this.updateTravelAI(ship,dt);
     },
     ensureTutorialDelivery(){

@@ -1,7 +1,7 @@
 // Named pilots share the normal traffic, combat, warrant and salvage paths.
 import {LOCATIONS, SHIPS} from './data.js';
 import {SYSTEMS} from './galaxy.js';
-import {careerRaidTier,liveRegion} from './careerDanger.js';
+import {trafficTier,liveRegion} from './careerDanger.js';
 import {isTutorialActive, tutorialGateOpen} from './tutorialCampaign.js';
 import {HOSTILE_REPUTATION, ALLIED_REPUTATION} from './factions.js';
 import {seededRandom} from './random.js';
@@ -169,7 +169,7 @@ export function spawnPatrol(s,isBackup,attacker,rng,faction=SYSTEMS[s.save.playe
     return lead;
 }
 export function growRivalGun(gun,region) {
-    const ceiling=careerRaidTier(region)+1;
+    const ceiling=trafficTier(region)+1;
     if(gun.tier<Math.min(3,ceiling))gun.tier++;
     else {
         const rank=RARITY_ORDER.indexOf(gun.rarity);
@@ -198,7 +198,7 @@ export function spawnRival(s,position,mission,restoring=false) {
     }
     const rarity=r.gun.rarity==='named' && ownedLegendaries(s.save.player).has(r.gun.baseId)?'epic':r.gun.rarity;
     // Keep saved progression intact when the hull limits the fitted prize.
-    const localTier=snapshot?.gunTier ?? Math.min(r.gun.tier,careerRaidTier(s.careerRegionAt(position))+1);
+    const localTier=snapshot?.gunTier ?? Math.min(r.gun.tier,trafficTier(s.careerRegionAt(position))+1);
     const tier=Math.min(localTier,SHIPS[lead.hullId].tier);
     fitted.item=createEquipmentRecord(r.gun.baseId,{...r.gun,id:fitted.item.id,rarity,tier});
     r.gun.rarity=fitted.item.rarity;

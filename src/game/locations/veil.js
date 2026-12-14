@@ -184,7 +184,11 @@ export function veilTraffic(session,rng) {
     const pirate=rng()<.5;
     const ship=session.spawnShip(pirate?'pirate':'trader',pos,undefined,undefined,undefined,{convoy:false,arrival:pirate});
     ship.dark=true;
-    if(pirate)session.stageHunterGroup(ship);
+    if(pirate){
+        const partner=session.spawnShip('escort',[pos[0]+100,pos[1]+35,pos[2]],undefined,undefined,undefined,{arrival:true,hullId:'scrapper'});
+        partner.dark=true;
+        session.stageHunterGroup(ship,[partner]);
+    }
     else {ship.smuggling=true;if(ship.task?.kind==='trade')ship.task.kind='smuggle';}
     return true;
 }

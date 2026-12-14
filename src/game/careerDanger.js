@@ -63,7 +63,10 @@ export function liveRegion(world, systemId, locationId) {
     return region;
 }
 export const encounterDelay = (region, rng) => region.encounterMin + rng() * (region.encounterMax - region.encounterMin);
-export const careerRaidTier = region => region.danger < .3 ? 1 : region.danger < .65 ? 2 : 3;
+// Only flight counts follow equipment boundaries. Traffic, rival gear and
+// carrier pilots keep their independent regional rolls.
+export const careerRaidTier = careerEquipmentTier;
+export const trafficTier = region => region.danger < .3 ? 1 : region.danger < .65 ? 2 : 3;
 // Preserve shield damage when a neutral fighter joins a fight. A restored
 // pilot starts from the same fitted capacity before its saved charge is read.
 export function strengthenHostileFighter(ship) {

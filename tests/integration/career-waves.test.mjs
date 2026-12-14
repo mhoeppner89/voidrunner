@@ -6,11 +6,9 @@ import {createNewSave, hydrateSave} from '../../src/game/save.js';
 
 import {session} from '../helpers/session.mjs';
 import {LOCATIONS, spawnClearance} from '../../src/game/data.js';
-import {careerPilotTier, careerCombatHull, careerRegion} from '../../src/game/careerDanger.js';
+import {careerRegion} from '../../src/game/careerDanger.js';
 import {getLanguage, setLanguage} from '../../src/game/i18n.js';
 import {pirateKilled} from '../../src/game/frontier.js';
-import {seededRandom} from '../../src/game/random.js';
-import {rollPilot} from '../../src/game/pilots.js';
 import {checkpointBattle, suspendBattle} from '../../src/game/careerWaves.js';
 import {CRUCIBLE} from '../../src/game/locations/crucibleLayout.js';
 import {mineState} from '../../src/game/locations/crucibleFlight.js';
@@ -33,6 +31,18 @@ test('new rosters send whole groups by tier and keep the mark last for every gra
     const nest = warrantPlan({...job,nest:true,escortCount:8},1,3);
     assert.equal(nest.extension,0);
     assert.equal(nest.premium,2200);
+});
+
+test('pre-tuning version 3 plans restore the original seeded slots and reject tampering', () => {
+    const m={...job,kind:'bounty',postedDanger:.2,hullId:'scrapper',factionPatrol:true};
+    const original=warrantPlan(m,42,1,3,true);
+    m.plan=structuredClone(original);
+    assert.notDeepEqual(original.slots,warrantPlan(m,42,1).slots);
+    assert.equal(restoreWarrant(m,42,10),true);
+    assert.deepEqual(m.plan,original);
+    m.plan=structuredClone(original);
+    m.plan.slots[1].fitSeed='wrong';
+    assert.equal(restoreWarrant(m,42,10),false);
 });
 
 test('tier I and novice marks get scouts and legacy jobs retain their terms', () => {
@@ -106,8 +116,17 @@ test('version two restores its exact scouts, fees and remaining roster', () => {
 test('tier III stages whole groups with one survivor and reloads all four active slots', () => {
     const s = fight(3,false,'ace',undefined,3);
     assert.equal(s.ships.length,3);
+    assert.deepEqual(s.ships.map(h=>h.attackRole),['pressure','flank','pressure']);
+    for(const h of s.ships){
+        const away=h.position.map((v,i)=>v-s.save.player.position[i]);
+        assert.ok(away.reduce((dot,v,i)=>dot+v*h.velocity[i],0)<0);
+        assert.ok(Math.hypot(...h.velocity)>=h.speed);
+    }
     for (const h of s.ships.slice(0,2)) s.destroyShip(h,'player');
     step(s,0);
+    step(s,14.9);
+    assert.ok(!s.waveOwner.battle.warning);
+    step(s,.1);
     assert.equal(s.waveOwner.battle.warning.at,s.save.world.time+5);
     step(s,5);
     assert.equal(s.ships.filter(h=>h.hull>0).length,4);
@@ -116,11 +135,13 @@ test('tier III stages whole groups with one survivor and reloads all four active
     step(r,0);
     step(r,0); // Restore at most three slots per dispatch.
     assert.equal(r.ships.length,4);
+    assert.equal(r.ships.filter(h=>h.attackRole==='flank').length,1);
     assert.equal(r.waveOwner.escortCount,2);
     step(r,30);
     assert.ok(!r.waveOwner.battle.warning);
     for (const h of r.ships.slice(0,3)) r.destroyShip(h,'player');
     step(r,0);
+    step(r,15);
     step(r,5);
     assert.deepEqual(r.ships.slice(-3).map(h=>h.encounterSlot),[0,7,8]);
     assert.equal(r.ships.filter(h=>h.hull>0).length,4);
@@ -168,20 +189,13 @@ test('a parked convoy leaves a clear warrant approach while a live attack blocks
     }
 });
 
-test('tier I escorts roll the posted regional pilot and hull once, independent of later danger', () => {
-    const region = careerRegion('helios-verge','vesper');
-    const seen = new Set();
-    for (let seed=0; seed<200; seed++) {
-        const escort = warrantPlan({...job,postedDanger:region.danger},seed,1).slots.at(-1);
-        const rng = seededRandom(escort.fitSeed + ':pilot');
-        const pilot = rollPilot(rng,0,'pirates',{tier:careerPilotTier(region,rng)});
-        assert.equal(escort.grade,pilot.tier);
-        assert.equal(escort.temperament,pilot.temperament);
-        assert.equal(escort.hullId,careerCombatHull('pirates','escort',region,rng));
-        seen.add(escort.grade);
-        seen.add(escort.hullId);
+test('tier I plans pin one Morrigan in the final group regardless of later danger', () => {
+    for(const hullId of ['demon','scrapper'])for(const nest of [false,true]){
+        const plan=warrantPlan({...job,hullId,nest,postedDanger:.2},1,1);
+        assert.deepEqual(plan.groups[0].map(i=>plan.slots[i].hullId),['scrapper','scrapper']);
+        assert.deepEqual(plan.groups[1].map(i=>plan.slots[i].hullId).sort(),['demon','scrapper']);
+        assert.equal(plan.slots[0].hullId,hullId);
     }
-    assert.deepEqual(seen,new Set(['novice','veteran','ace','scrapper','demon']));
     const s = fight(1,false);
     pirateKilled(s.save,'ace');
     const r = flight(s.save);

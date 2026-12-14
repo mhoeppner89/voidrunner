@@ -20,7 +20,7 @@ const fields = [
     'convoyFormed','convoyDistress','scanned','dark','surrendered','poweredDown','standingDown','fleeing','claimed','driveWear','crippled','gunWear','gunsDamaged',
     'playerDamageTaken','identifiedByPlayer','playerIdentified','playerAwareness','playerSensorAwareness',
     'fireCooldown','missileCooldown','spawnTime','lifetime','attackPhase','stationDock','stationTraffic','stationDockCompleted','mugCapable','pendingMug','pendingMugLeaderId',
-    'storyRole','unmarked','authorizedTarget','bountyValue','voiceId','noSurrender','arrivalSignatureUntil','capitalRelocateUntil','demandUntil','holdFire','jumpPursuit','squadId','combatTeamId',
+    'attackRole','screenUntil','screenPoint','escortCallAt','reliefAt','reliefTarget','openedFire','storyRole','unmarked','authorizedTarget','bountyValue','voiceId','noSurrender','arrivalSignatureUntil','capitalRelocateUntil','demandUntil','holdFire','jumpPursuit','squadId','combatTeamId',
 ];
 export function checkpointShip(ship) {
     const state={};
@@ -34,7 +34,7 @@ export function checkpointShip(ship) {
     return {state,leader:ship.convoyLeader?.id,
         lanes:ship.carrierBattle?.lanes?.map(({subsystem,fighterId,nextAt,retryAt,replacement,controlLost,parked})=>
             ({subsystem,fighterId,nextAt,retryAt,replacement,controlLost,parked})),
-        nextLaunchAt:ship.carrierBattle?.nextLaunchAt,combatUntil:ship.carrierBattle?.combatUntil,
+        pairOpen:ship.carrierBattle?.pairOpen,nextLaunchAt:ship.carrierBattle?.nextLaunchAt,combatUntil:ship.carrierBattle?.combatUntil,
         drones:ship.droneFleet&&Object.values(ship.droneFleet.unitsById).map(({prevPosition,prevRotation,...unit})=>unit)};
 }
 export function checkpointFrigateEncounter(session) {
@@ -84,7 +84,7 @@ export function restoreEncounterMembers(session,members) {
     const ships=new Map();
     session.restoringFrigateEncounter=true;
     try {
-        for(const {state,lanes,drones,nextLaunchAt,combatUntil} of members){
+        for(const {state,lanes,drones,pairOpen,nextLaunchAt,combatUntil} of members){
             const ship=TRAFFIC_HULLS[state.variant]
                 ?session.spawnTrafficCapital(state.variant,state.position,false,state.pilot)
                 :session.spawnShip(state.role,state.position,undefined,state.name,state.pilot,{hullId:state.hullId,faction:state.faction,guild:state.guild});
@@ -114,7 +114,7 @@ export function restoreEncounterMembers(session,members) {
             }
             if(ship.capitalClass)applyCapitalSubsystemEffects(ship);
             if(lanes&&TRAFFIC_HULLS[ship.variant]?.launch){
-                const battle=ship.carrierBattle={target:ship,trafficCarrier:ship,nextLaunchAt,combatUntil};
+                const battle=ship.carrierBattle={target:ship,trafficCarrier:ship,pairOpen,nextLaunchAt,combatUntil};
                 const now=session.save.world.time;
                 for(const bay of carrierSlots(battle,TRAFFIC_HULLS[ship.variant].launch,now)){
                     const record=lanes.find(lane=>currentRookeryBay(lane.subsystem)===bay.subsystem);

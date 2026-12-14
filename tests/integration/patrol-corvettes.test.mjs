@@ -234,17 +234,24 @@ test('tier two patrol rolls, two escorts, subsystem checkpoint and Arena lineups
             assert.equal(n,count);
         }
         const game=session();game.arena=undefined;
+        game.save.player.reputation[faction]=-60;
         const ship=game.spawnShip('patrol',[0,0,600],undefined,undefined,undefined,{patrolCapital:id});
-        assert.equal(game.ships.filter(s=>s.convoyLeader===ship).length,2);
+        const escorts=game.ships.filter(s=>s.convoyLeader===ship);
+        assert.equal(escorts.length,2);
+        assert.deepEqual(escorts.map(h=>h.pilot.tier),['veteran','ace']);
+        assert.deepEqual(escorts.map(h=>h.screenUntil),[undefined,game.save.world.time+10]);
         assert.equal(game.careerFrigateEncounterOpen(),false);
         ship.capitalMountHull[0]=0;game.corvetteSubsystemDestroyed(ship,0);
         checkpointFrigateEncounter(game);const saved=structuredClone(game.save);
         const resumed=session();resumed.arena=undefined;resumed.save=saved;assert.ok(restoreFrigateEncounter(resumed));
         const restored=resumed.ships.find(s=>s.variant===id);assert.equal(restored.capitalMountHull[0],0);
         assert.equal(resumed.ships.filter(s=>s.convoyLeader===restored).length,2);
+        assert.equal(resumed.ships.find(h=>h.screenUntil)?.screenUntil,game.save.world.time+10);
         if(id==='picket'){
-            const escort=resumed.ships.find(s=>s.convoyLeader);escort.position=[400,0,600];
-            assert.ok(leavingScreen(escort,[700,0,600]));assert.ok(!leavingScreen(escort,[200,0,600]));
+            const escort=resumed.ships.find(s=>s.convoyLeader);
+            const [x,y,z]=restored.position;
+            escort.position=[x+400,y,z];
+            assert.ok(leavingScreen(escort,[x+700,y,z]));assert.ok(!leavingScreen(escort,[x+200,y,z]));
         }
         assert.ok(RUN_WAVES[level-1].groups.some(g=>g.enemies.some(e=>e.capital&&e.hullId===id)));
     }

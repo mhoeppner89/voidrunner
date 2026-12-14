@@ -98,6 +98,7 @@ function fireNext(session,ship,s,victim){
         salvo.interceptTime??=time;
         // Remaining time at which BREAK sounds: just after the mid-course re-lead.
         salvo.cueAt??=time*(1-FLAK.correctAt)-.2;
+        ship.openedFire=true;
         session.projectiles.push({id:`p-${++session.projectileCounter}`,kind:'missile',launcherId:'flak',ownerId:ship.id,slot,
             salvo:salvo.id,flakVolley:salvo,life,damage:FLAK.damage,hitWeapon:FLAK,faction:ship.faction,targetId:ship.targetId,
             arenaSide:ship.arenaRunEnemy,threatensPilot:ship.hostile||ship.targetId==='player',flightTime:life,fuseJitter,correctAt:time*FLAK.correctAt,wobblePhase:angle,

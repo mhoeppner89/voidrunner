@@ -362,6 +362,7 @@ export function updateCorvetteWeapons(session,ship,dt,targetPosition,targetVeloc
   if(!aim||now<gun.fireAt||gun.direction.dot(s.direction)<.998||ship.energy<weapon.energyCost || holdVeilFire(session,ship,weapon.kind))continue;
   s.lead.copy(s.position).addScaledVector(s.local.set(0,1,0).applyQuaternion(s.q),1.3).addScaledVector(gun.direction,6);
   session.spawnGunProjectile(ship.id,weapon,s.lead,gun.direction,ship.velocity,ship.targetId,gun.key);
+  ship.openedFire=true;
   session.renderer.spawnMuzzleFlash?.(s.lead.x,s.lead.y,s.lead.z,0xffb366);
   ship.energy-=weapon.energyCost;gun.fireAt=now+weapon.cooldown;
  }

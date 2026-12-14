@@ -1,7 +1,7 @@
 // Transient sortie state. Only the checkpoint at level start goes into the save.
 import * as THREE from 'three';
 import {capitalHull,capitalMountPosition} from './capitalHulls.js';
-import {careerRaidTier} from './careerDanger.js';
+import {trafficTier} from './careerDanger.js';
 import {arenaSite} from './arenaSites.js';
 import {SHIP_COLLIDERS,shipVsSphere} from './shipCollision.js';
 import {npcShipScaleForVariant} from './render.js';
@@ -366,7 +366,7 @@ function deployFighter(session, battle, bay, spec) {
     const parked = bay.parked;
     let fighter;
     if (traffic) {
-        const tier=carrier.observerTeam?carrier.pilot.tier:REGION_TIERS[careerRaidTier(session.careerRegionAt(carrier.position))-1];
+        const tier=carrier.observerTeam?carrier.pilot.tier:REGION_TIERS[trafficTier(session.careerRegionAt(carrier.position))-1];
         fighter=session.spawnShip('escort',plan.position,undefined,parked?.name,parked?.pilot??{tier},
             {faction:carrier.faction,hullId:spec.hullId,physical:true,parkedFighter:parked});
     } else fighter=session.spawnRunShip(spec,battle.serial++,plan);
@@ -574,7 +574,9 @@ function updateCarrierWing(session,battle,config,spec) {
         if(battle.trafficCarrier&&!engaged&&approachingCombat(session,fighter))engaged=true;
     }
     if(engaged)battle.combatUntil=now+RECOVERY_QUIET_SECONDS;
-    const limit=!battle.trafficCarrier||battle.combatUntil>now?lanes.length:PATROL_ESCORTS;
+    const pairs=!session.arena && battle.trafficCarrier && carrier.variant==='skidbladnir';
+    const limit=!battle.trafficCarrier||battle.combatUntil>now?(pairs?Math.min(4,lanes.length):lanes.length):PATROL_ESCORTS;
+    if(carrier.storyRole==='blockade' && (session.save.story.ch1.scene?.elapsed??0)<8)return lanes;
     let escorts=0;
     for(const bay of lanes){
         if(bay.fighterId&&!alive(bay.fighter))loseFighter(bay,now);
@@ -602,6 +604,10 @@ function updateCarrierWing(session,battle,config,spec) {
         else {
             aloft++;
             battle.nextLaunchAt=now+Math.max(LAUNCH_STAGGER_SECONDS,(bay.fighter.carrierLaunch?.duration??0)+RAIL_CLEAR_SECONDS);
+            if(pairs){
+                battle.pairOpen=!battle.pairOpen;
+                if(!battle.pairOpen)battle.nextLaunchAt=Math.max(battle.nextLaunchAt,now+20);
+            }
         }
     }
     return lanes;

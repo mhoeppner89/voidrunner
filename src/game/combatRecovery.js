@@ -22,6 +22,9 @@ export function planShieldRecovery(session,ship,plan,target,now,distance){
  r.speedAdvantage=!ship.crippled&&stats.maxSpeed>targetCruise+5&&((ship.energy??0)>stats.energyCapacity*.2?stats.afterburnSpeed>targetBurn+8:stats.maxSpeed>observed+8);
  if(r.active){
   const age=now-r.started;
+  // The range recovery used to spend 10–14 s flying away even under
+  // pursuit. Bank back before the next pass. Real terrain cover keeps its route.
+  if(!session.arena && ship.attackRole && r.mode==='range')r.until=Math.min(r.until,r.started+3.5);
   const recovered=age>4.5&&ship.shield>=r.shieldGoal&&ship.shieldDelay<=0;
   const stalled=r.mode==='range'&&age>7&&distance<r.startRange+50&&ship.shieldDelay>0;
   if(ship.fleeing||ship.holdFire||recovered||now>=r.until||stalled||plan.impatient){
@@ -34,6 +37,7 @@ export function planShieldRecovery(session,ship,plan,target,now,distance){
  const inField=hasCover && now>=(ship.nextCoverBreak??0);
  const underFire=inField && ship.shieldDelay>0 && ship.shield<ship.maxShield*.6;
  const finishable=target&&target.shield<1&&target.hull<=(target.maxHull??hull?.hull??0)*.4&&ship.hull>ship.maxHull*.4;
+ if(ship.tutorialEnemy && ship.campaignCombat)return r;
  if(!r.active&&!plan.impatient&&now>=r.readyAt&&r.attempts<(ace?2:1)&&plan.visible&&target&&!target.combatPlan?.recovery?.active&&!finishable&&!ship.fleeing&&!ship.holdFire&&(critical||underFire)){
   let routed;
   if(inField && now >= (ship.coverCheckAt ?? 0)){

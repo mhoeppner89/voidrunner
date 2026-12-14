@@ -240,17 +240,18 @@ for(const evade of [false,true])test('seed 4242 · skipped tutorial · '+(evade?
     }
     for(const h of s.ships.filter(h=>h.encounterSlot>=4))s.destroyShip(h,'player');
     if(!evade){
-        tick(s,300);
+        tick(s,120);
         s=reload(s,6);
         const start=s.storyPaul.position.slice();
         assert.ok(s.save.story.ch1.clearedRaid && s.storyPaul);
-        tick(s,1200);
+        tick(s,120);
         assert.notDeepEqual(s.storyPaul.position,start);
-        assert.ok(s.save.story.ch1.cover<40);
-        tick(s,4200);
+        assert.equal(s.save.story.ch1.step,6);
+        tick(s,60);
+        assert.equal(s.save.story.ch1.step,7);
     }
     assert.ok(s.save.player.credits>credits);
-    for(const key of ['demand','help','engines'])assert.equal(s.lines.filter(l=>l===STORY_LINES[key].text.en).length,1,key);
+    for(const key of ['demand','help','engines','pursuit'])assert.equal(s.lines.filter(l=>l===STORY_LINES[key].text.en).length,1,key);
     s=reload(s,7);
     assert.equal(s.save.story.ch1.foundScrip,!evade);
     assert.equal(s.save.story.ch1.copySurrendered,evade);
@@ -348,10 +349,13 @@ test('the blockade stays on station, resumes a warning and a physical launch, an
     }
     s.damagePlayer=()=>{};
     tick(s,364);
-    const first=s.storyGroup.find(h=>h.launchOwner);
-    assert.ok(first?.carrierLaunch);
+    assert.ok(!s.storyGroup.some(h=>h.launchOwner));
     const launcher=s.storyGroup.find(h=>h.variant==='barge');
     assert.equal(launcher.bargeLaunch.phase,'warning');
+    tick(s,120);
+    assert.ok(s.lines.includes(STORY_LINES.recognize.text.en));
+    const first=s.storyGroup.find(h=>h.launchOwner);
+    assert.ok(first?.carrierLaunch);
     s=reload(s,5);
     const carrier=s.storyGroup.find(h=>h.variant==='rookery');
     assert.equal(carrier.carrierBattle.lanes[0].fighter.id,first.id);

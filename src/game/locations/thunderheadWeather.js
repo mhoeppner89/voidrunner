@@ -30,7 +30,18 @@ export function playerSensorFactor(s,ship){
     return ship.deckSensorFactor;
 }
 export function radarOffline(s,actor){return (s.deckWeather?.blackouts.get(actor)??0)>s.save.world.time;}
-export function deckAmbush(rng,index){
+export function deckAmbush(rng,index,session){
+    if(session){
+        const p=session.save.player.position;
+        // Approach above or below the bank on the pilot's side. All slots
+        // are checked in live weather before the usual hostile entry check.
+        const side=index%2?1:-1;
+        for(const y of [.5,.8,1.3,-.6,-1.3])for(const x of [side*.25,-side*.45,side]){
+            const length=(1510+index*85)/Math.hypot(x,y,1);
+            const point=[p[0]+x*length,p[1]+y*length,p[2]-length];
+            if(!hiddenByCloud(p,point,session.deckWeather))return point;
+        }
+    }
     const c=clouds[index%clouds.length], side=Math.sign(c[0]);
     return [origin[0]+c[0]-side*c[3]*.63,origin[1]+c[1]+rng()*65,origin[2]+c[2]];
 }

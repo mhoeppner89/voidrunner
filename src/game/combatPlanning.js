@@ -46,7 +46,7 @@ function attackTeam(session,ship,target,now) {
    team.members.push(other);
    const [qx,qy,qz,qw]=other.rotation;
    const facing=(-2*(qx*qz+qw*qy)*x-2*(qy*qz-qw*qx)*y-(1-2*(qx*qx+qy*qy))*z)/Math.max(1,distance);
-   const score=distance/Math.max(20,other.speed)+(1-facing)*2+(other.combatIntent==='evade'?5:0)+(other.hull<other.maxHull*.4?5:0);
+   const score=(other.attackRole==='flank'?5:0)+distance/Math.max(20,other.speed)+(1-facing)*2+(other.combatIntent==='evade'?5:0)+(other.hull<other.maxHull*.4?5:0);
    if(score<bestScore){best=other;bestScore=score;}
   }
   if(now>=team.leaderUntil||!team.members.includes(team.leader)||team.leader?.combatIntent==='evade'){
@@ -184,6 +184,13 @@ export function planCombatFlight(session,ship,targetPosition,targetVelocity,lead
  const weapon=ship.combatFit.weaponDefinitions?.[ship.combatWeaponIndex]??WEAPONS[ship.combatFit.weapons?.[ship.combatWeaponIndex]];
  const trackingWeapon=weapon??mainWeapon;
  s.aimingRun=s.visible&&trackingWeapon&&distance<weaponRange(trackingWeapon)&&facing>.35;
+ // Under sustained grazing fire a pilot can otherwise start a second
+ // defensive break before turning far enough to take even one shot.
+ // Finish the return turn, but yield to terrain, missiles and close passes.
+ s.returnPass=!session.arena && !!ship.attackRole && s.visible && trackingWeapon
+  && distance<weaponRange(trackingWeapon) && distance>s.clearance+Math.max(0,closing)*.8
+  && now-(ship.lastCombatShotAt??ship.spawnTime)>3.5 && now>=(ship.missileBreakUntil??0)
+  && !ship.fleeing && !ship.holdFire && !ship.pursuitHoldFire && !ship.fieldTactic?.kind;
  const effectiveReserve=ship.shield+ship.hull*.4;
  ship.fireCommitDamageLimit=Math.max(5,effectiveReserve*(ace?.3:.22)*style.risk*(impatient?1.5:1));
  let salvo=0;for(const id of ship.combatFit.weapons)salvo+=weaponShotDamage(WEAPONS[id]);
@@ -228,6 +235,7 @@ export function planCombatFlight(session,ship,targetPosition,targetVelocity,lead
   const momentum=s.travel.lengthSq()>.5?s.passDirection.copy(s.travel).normalize():s.passDirection.copy(s.nose);
   momentum.multiplyScalar(.65).addScaledVector(s.escape,.35).addScaledVector(s.direct,-.18).normalize();
   s.passUntil=now+clamp(s.clearance/Math.max(30,ship.speed)+.65,1.3,2.3);
+  if(!session.arena && ship.attackRole)s.passUntil=Math.min(s.passUntil,now+1.4);
   ship.repositionUntil=Math.max(ship.repositionUntil??0,s.passUntil);
  }
 
@@ -269,6 +277,10 @@ export function combatPursuitDirection(ship,targetPosition,lead,distance,out) {
     && s.targetNose.dot(s.direct) < -.65 && distance < preferred * 2)
   return out.addScaledVector(s.right, .8).normalize();
  if(s.aimingRun&&!s.supportApproach)return out;
+ if(ship.attackRole==='flank'&&distance>preferred*1.6&&s.teamRole!=='pressure'){
+  // Cross off the leader's nose, then roll onto the same lead solution.
+  return out.addScaledVector(s.right,Math.min(.24,(distance/preferred-1.6)*.18)).normalize();
+ }
  if(s.pursuit!=='direct'){
   s.delta.copy(targetPosition).sub(s.position).addScaledVector(s.targetVelocity,s.pursuitTime).normalize();
   // Close guns still need a useful forward bearing. Coasting maneuvers use
