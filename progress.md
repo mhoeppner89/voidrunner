@@ -2758,3 +2758,11 @@ Tier I tows on accepted legs rose from 13/382 to 26/418, up 2.82 percentage poin
 The Mourning Line comparison used the same entry with and without two arriving pilots. Cold SwiftShader runs stalled for over a second even in the empty field. The pilots' hulls were already resident. WebGL linked programs for streaming wrecks. Preparing the booked hulls, cuts and scenery ahead of entry removed all observed post-entry links. Warm worst frames without and with the group were 1,817 / 1,817 ms on the emulated Pixel and 717 / 333 ms on the emulated iPhone. The remaining Pixel first draw is still slow. Physical handset performance remains unverified.
 
 Final npm test passed all 2,314 tests with no skips.
+
+## The Last Call
+
+Implemented the family and Gatehouse conversations, fixed-flight-time triggers, inspection, gate ambush, Paul, persistent evidence and closing broadcast on story/chapter-1. The seed 4242 headless scenarios use normal saves between steps. Initial flight testing exposed a formation snap on Paul's arrival. His story wing now closes under thrust. The bilingual script has 32 new cues. No audio production was run.
+
+Both 4242 routes passed through the final broadcast, with reloads at each step, during the relay read and inspection, during the demand and between waves. Explicit refusal and recovering scrip from a destroyed carrier also passed. Muted headless Chrome checked the recording, both silent choices on screen, Tamsin's relay office and the copy handover in the ship menu.
+
+All 2,332 tests passed with no skips. The isolated collider rerun passed all 56 tests. Both runs removed their temporary support links. The runtime build passed. Cold first flight transferred 13,142,970 bytes against the 18,000,000-byte budget with zero failed requests.
