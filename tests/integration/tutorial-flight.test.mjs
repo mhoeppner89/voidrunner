@@ -24,12 +24,12 @@ test('survey coordinates reach the cruiser rescue, and no generic wreck visit co
  assert.equal(quest.stepId,'rescue-paul');assert.equal(session.ships.filter(s=>s.tutorialEncounter==='rescue').length,2);assert.ok(session.ships.some(s=>s.storyPersonId==='paul'&&s.hullId==='torsas'));assert.ok(!session.ships.some(s=>s.storyPersonId==='rin'));
 });
 test('hiding requires the real carrier interior, transponder off, low speed and blocked sight lines',()=>{
- const {save,quest,session}=tutorialFixture('hide-patrol');save.player.dockedAt=undefined;quest.flags.encounterStartedAt=0;session.ensureTutorialEnemy();assert.equal(session.ships.filter(s=>s.tutorialPatrol).length,5);
+ const {save,quest,session}=tutorialFixture('hide-patrol');save.player.dockedAt=undefined;quest.flags.encounterStartedAt=0;session.ensureTutorialEnemy();assert.equal(session.ships.filter(s=>s.tutorialPatrol).length,3);
  const inside=tutorialWreckPoint('concord-carrier-wreck',true);assert.equal(graveyardWreckInteriorAt(inside.map((v,i)=>v-LOCATIONS['mourning-line'].position[i]),5),'concord-carrier-wreck');save.player.position=inside;save.world.time=1;
  session.updateTutorialCampaignRuntime();assert.equal(quest.flags.hiddenSince,undefined,'transponder alone matters');save.player.transponder=false;session.updateTutorialCampaignRuntime();assert.equal(quest.flags.hiddenSince,undefined,'open sight line still reveals the ship');
  session.lineBlocked=()=>true;session.updateTutorialCampaignRuntime();assert.equal(quest.flags.hiddenSince,1);save.world.time=15;session.updateTutorialCampaignRuntime();assert.equal(quest.stepId,'hide-patrol');save.world.time=22;session.updateTutorialCampaignRuntime();assert.equal(quest.stepId,'return-helix');
 });
-test('defeating the five-ship patrol is a valid alternative to hiding',()=>{const {save,quest,session}=tutorialFixture('hide-patrol');save.player.dockedAt=undefined;for(let i=0;i<5;i++)quest.flags[`defeated-patrol-${i}`]=true;session.updateTutorialCampaignRuntime();assert.equal(quest.stepId,'return-helix');});
+test('defeating the six-ship patrol is a valid alternative to hiding',()=>{const {save,quest,session}=tutorialFixture('hide-patrol');save.player.dockedAt=undefined;for(let i=0;i<6;i++)quest.flags[`defeated-patrol-${i}`]=true;session.updateTutorialCampaignRuntime();assert.equal(quest.stepId,'return-helix');});
 
 test('carrier hiding uses actual narrow collision surfaces and actual occlusion across different debris seeds',async()=>{
  const {GameSession}=await import('../../src/game/game.js'),{generateGraveyardPieces,generateWreckNodes}=await import('../../src/game/worldData.js'),T=await import('../../vendor/three.module.min.js');

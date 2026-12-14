@@ -16,7 +16,7 @@ const bounty = [
     {novice: [], veteran: ['NV'], ace: ['N','V']},
 ];
 
-export function warrantPlan(job, seed, tier) {
+export function warrantPlan(job, seed, tier, version = 2) {
     const key = seed + ':formation:' + job.id;
     const nest = job.nest || job.kind === 'nest';
     const slots = [], groups = [];
@@ -52,7 +52,15 @@ export function warrantPlan(job, seed, tier) {
     } else {
         const quick = !job.membersOnly && !job.fieldEntrance && seededRandom(key + ':quick')() < .25;
         const scouts = job.factionPatrol ? patrol[tier-1] : quick ? bounty[0] : bounty[tier-1];
-        for (const ranks of scouts[job.pilot.tier]) groups.push(Array.from(ranks, rank => add(rank, true)));
+        // Version one must replay its exact slot seeds and masks on load.
+        if (version === 2) {
+            const opening = tier === 1 ? 'N' : tier === 3 && !scouts[job.pilot.tier].length ? 'NNV' : 'NN';
+            groups.push(Array.from(opening, rank => add(rank, true)));
+        }
+        for (const ranks of scouts[job.pilot.tier]) {
+            const flight = version === 1 ? ranks : ranks + 'N';
+            groups.push(Array.from(flight, rank => add(rank, true)));
+        }
         groups.push(job.escortCount ? [0, add(tier > 1 ? 'V' : 'E')] : [0]);
     }
     const extra = groups.length - 1;
@@ -61,9 +69,10 @@ export function warrantPlan(job, seed, tier) {
     // the flat local fee (matched hunter careers, 0.8.2sm).
     const local = !nest && (job.hideout || job.laneFrom)
         && LOCATIONS[job.origin]?.systemId === LOCATIONS[job.targetZone]?.systemId;
-    const rate = local ? 500 : [0,1000,1500,2500][tier];
+    const rate = version === 1 ? (local ? 500 : [0,1000,1500,2500][tier])
+        : local ? 300 : [0,700,1000,1500][tier];
     const premium = rate * (extra + slots.filter(slot => slot.scout).length);
-    return Object.freeze({version:1, tier, slots:Object.freeze(slots), groups:Object.freeze(groups.map(Object.freeze)),
+    return Object.freeze({version, tier, slots:Object.freeze(slots), groups:Object.freeze(groups.map(Object.freeze)),
         companions:slots.length - 1, premium, extension:nest ? 0 : 30 * extra});
 }
 
@@ -93,14 +102,14 @@ function validSurvivor(ship, slot) {
 export function restoreWarrant(job, seed, now) {
     if (!job.plan) return !job.battle;
     const {tier, version} = job.plan;
-    if (version !== 1 || ![1,2,3].includes(tier) || typeof job.id !== 'string'
+    if (![1,2].includes(version) || ![1,2,3].includes(tier) || typeof job.id !== 'string'
         || !['bounty','nest'].includes(job.kind) || !Object.hasOwn(TEMPERAMENTS, job.pilot?.temperament)
         || !['scrapper','demon','lancer'].includes(job.hullId)
         || !['novice','veteran','ace'].includes(job.pilot?.tier)
         || !Number.isInteger(job.escortCount) || job.escortCount < 0 || job.escortCount > (job.nest || job.kind === 'nest' ? 5 : 1)) return false;
     if (tier === 1 && job.escortCount && !job.nest && job.kind !== 'nest'
         && (!Number.isFinite(job.postedDanger) || !postedRegion(job.postedDanger))) return false;
-    const plan = warrantPlan(job, seed, tier);
+    const plan = warrantPlan(job, seed, tier, version);
     if (JSON.stringify(plan.groups) !== JSON.stringify(job.plan.groups) ||
         JSON.stringify(plan.slots) !== JSON.stringify(job.plan.slots)) return false;
     job.plan = plan;
@@ -116,7 +125,7 @@ export function restoreWarrant(job, seed, now) {
     const arrived = plan.groups.slice(0,b.index).flat().reduce((mask,i) => mask | 1 << i, 0);
     if (![b.resolved,b.paid,b.loot].every(mask => Number.isInteger(mask) && (mask & arrived) === mask)
         || (b.paid & ~b.resolved) || (b.loot & ~b.resolved)) return false;
-    if (b.resolved === (1 << plan.slots.length)-1 || b.survivors.filter(ship => ship && !ship.surrendered).length > 3) return false;
+    if (b.resolved === (1 << plan.slots.length)-1 || b.survivors.filter(ship => ship && !ship.surrendered).length > (version === 1 ? 3 : 4)) return false;
     for (const [i, ship] of b.survivors.entries()) {
         const bit = 1 << i;
         if (!ship) {

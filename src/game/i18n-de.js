@@ -1736,6 +1736,7 @@ export const DE_CATALOG = {
     'Destroy or capture {name}.': 'Zerstöre oder kapere das Schiff von {name}.',
     '{name} was last seen near {site}.': '{name} wurde zuletzt bei {site} gesehen.',
     'One scout flies ahead.': 'Ein Späher fliegt voraus.',
+    'Scouts in groups of {groups}.': 'Späher in Gruppen von {groups}.',
     'Two scouts fly ahead.': 'Zwei Späher fliegen voraus.',
     'A second scout follows.': 'Ein zweiter Späher folgt.',
     'A third ship follows them.': 'Ein drittes Schiff folgt ihnen.',

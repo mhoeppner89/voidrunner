@@ -90,7 +90,10 @@ for(const [name,engine,device]of [['desktop',chromium,{viewport:{width:1280,heig
   await page.evaluate(()=>{
    const r=__VOID_PRIVATEER__.getRuntime(),enemy=r.ships.find(s=>s.tutorialEncounter==='mining'&&s.surrendered);
    r.save.world.time+=2;r.damageShip(enemy,100000,'player',enemy.position);
-   if(r.tutorialSummary().stepId!=='land-mining')throw Error('First combat did not complete');
+   r.ensureTutorialEnemy();r.save.world.time+=5;r.ensureTutorialEnemy();
+   const reserve=r.ships.filter(s=>s.tutorialEncounter==='mining'&&s.tutorialIndex>=1&&s.hull>0);
+   if(reserve.length!==1)throw Error('Missing mining reinforcements');
+   for(const wing of reserve)r.damageShip(wing,100000,'player',wing.position);if(r.tutorialSummary().stepId!=='land-mining')throw Error('First combat did not complete');
   });
   const loot=await page.evaluate(()=>{
    const r=__VOID_PRIVATEER__.getRuntime(),q=r.save.quests.find(q=>q.id==='the-spare-key'),w=r.save.world.combatWrecks[q.flags.tutorialLootWreckId];

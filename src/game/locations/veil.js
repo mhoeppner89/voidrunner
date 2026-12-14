@@ -182,7 +182,7 @@ export function veilTraffic(session,rng) {
     const pos=[center[0]+lane.x,center[1]+lane.y,center[2]+lane.z];
     if(Math.hypot(pos[0]-session.save.player.position[0],pos[1]-session.save.player.position[1],pos[2]-session.save.player.position[2])<180)return false;
     const pirate=rng()<.5;
-    const ship=session.spawnShip(pirate?'pirate':'trader',pos,undefined,undefined,undefined,{convoy:false});
+    const ship=session.spawnShip(pirate?'pirate':'trader',pos,undefined,undefined,undefined,{convoy:false,arrival:pirate});
     ship.dark=true;
     if(pirate)session.beginSearch(ship,center,'hostile');
     else {ship.smuggling=true;if(ship.task?.kind==='trade')ship.task.kind='smuggle';}

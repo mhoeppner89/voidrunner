@@ -29,7 +29,7 @@ test('closed tutorial gate hides outbound offers without removing them or active
  const offers=save.world.offers.helix;
  const local={id:'legacy-local',kind:'bounty',origin:'helix',targetZone:'vesper',status:'offered',deposit:0};
  const outbound={id:'legacy-outbound',kind:'bounty',origin:'helix',targetZone:'argent',status:'offered',deposit:0};
- const active={...outbound,id:'already-active',status:'active'};
+ const active={...outbound,id:'already-active',targetZone:'haven',status:'active'};
  offers.push(local,outbound);save.activeMissions.push(active);
  const before=ui.missionBoardSource('available');assert.ok(before.includes(local));assert.ok(!before.includes(outbound));
  assert.ok(ui.missionBoardSource('active').includes(active));assert.ok(offers.includes(outbound));

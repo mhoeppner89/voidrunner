@@ -1,3 +1,4 @@
+import {strengthenHostileFighter} from './careerDanger.js';
 import {t} from './i18n.js';
 import {restoreFighterDrive} from './weaponFlight.js';
 import * as THREE from '../../vendor/three.module.min.js';
@@ -57,7 +58,7 @@ function actors(s,group){
   if(old&&(old.hull<=0||old.surrendered))continue;
   if(s.ships.some(ship=>ship.explorationActor===key&&ship.hull>=0))continue;
   const hostile=q.finale==='fighting';
-  const ship=s.spawnShip(role,old?.position??offset(center,...delta),'exploration-'+group,name,{tier:'regular',temperament:'steady'},{hullId:hull,voiceId:key==='sera'?'sera':undefined,faction:hostile?'pirates':'independents'});
+  const ship=s.spawnShip(role,old?.position??offset(center,...delta),'exploration-'+group,name,{tier:'regular',temperament:'steady'},{hullId:hull,placed:!!old,arrival:hostile,voiceId:key==='sera'?'sera':undefined,faction:hostile?'pirates':'independents'});
   ship.explorationActor=key;ship.explorationGroup=group;ship.dark=false;ship.mugCapable=false;ship.playerIdentified=true;ship.playerAwareness=1;ship.playerSensorAwareness=1;
   ship.authorizedTarget=hostile;ship.hostile=hostile;ship.cargo={};ship.nextLineAt=Infinity;
   if(old){restoreFighterDrive(ship,old);ship.hull=Math.min(ship.maxHull,old.hull);ship.shield=Math.min(ship.maxShield,old.shield??0);if(old.rotation?.length===4)ship.rotation=[...old.rotation];if(old.velocity?.length===3)ship.velocity=[...old.velocity];}
@@ -92,7 +93,7 @@ function unlockFinalLoot(s,full){
 }
 function startSalvageFight(s){
  const q=state(s);q.finale='fighting';
- for(const ship of s.ships)if(ship.explorationGroup==='salvagers'&&ship.hull>0){ship.poweredDown=false;ship.standingDown=false;ship.hostile=true;ship.authorizedTarget=true;ship.faction='pirates';ship.explorationTargetId='player';}
+ for(const ship of s.ships)if(ship.explorationGroup==='salvagers'&&ship.hull>0){ship.poweredDown=false;ship.standingDown=false;ship.hostile=true;strengthenHostileFighter(ship);ship.authorizedTarget=true;ship.faction='pirates';ship.explorationTargetId='player';}
 }
 export const ExplorationMethods={
  onExplorationActorHit(ship,attackerId,amount){

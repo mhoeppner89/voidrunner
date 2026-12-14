@@ -19,7 +19,7 @@ function flight(){
     s.renderer.spawnHyperdriveStreak=(p,v,color,id)=>(s.departures??=[]).push(id);
     return s;
 }
-const pirate=s=>s.spawnShip('pirate',[0,0,-250],undefined,'Ash Moth',{tier:'ace',temperament:'steady'},{hullId:'scrapper'});
+const pirate=s=>s.spawnShip('pirate',[0,0,-250],undefined,'Ash Moth',{tier:'ace',temperament:'steady'},{hullId:'scrapper',placed:true});
 test('backup waits for real fighting, excludes a warrant, jumps out 15 seconds later, and has a five minute cooldown',()=>{
     const s=flight(),p=s.save.player,w=s.save.world;
     p.reputation.concord=45;const enemy=pirate(s);enemy.targetId='player';enemy.missionId='case';

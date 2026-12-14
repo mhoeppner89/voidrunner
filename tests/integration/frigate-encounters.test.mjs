@@ -30,6 +30,7 @@ function reload(s){
 }
 function carrier(s){
     const c=s.spawnTrafficCapital('rookery',[0,90000,0],true);
+    c.position.splice(0,3,0,90000,0); // Start the rail test after the approach.
     Object.assign(c,{rotation:[0,0,0,1],targetId:'player',hostile:true,playerAwareness:1});
     return c;
 }
@@ -208,7 +209,7 @@ test('a rock across the port rail holds that berth while the other three bays la
 test('a fighter occupying a rail endpoint holds that bay until the exit is clear',()=>{
     const first=session(),model=carrier(first);launchStep(first,model,6);
     const [pilot]=launched(first,model);updateCarrierDeparture(first,pilot,pilot.carrierLaunch.duration);
-    const s=session(),c=carrier(s),guard=s.spawnShip('escort',pilot.position,undefined,undefined,undefined,{hullId:'scrapper'});
+    const s=session(),c=carrier(s),guard=s.spawnShip('escort',pilot.position,undefined,undefined,undefined,{hullId:'scrapper',placed:true});
     launchWing(s,c,16);assert.equal(launched(s,c).length,3);guard.position[1]+=500;
     const bay=c.carrierBattle.lanes.find(slot=>slot.subsystem==='bay_port_1');
     const nextAt=Math.max(bay.retryAt,c.carrierBattle.nextLaunchAt);

@@ -39,7 +39,7 @@ test('career pirates have only Scrapper and Demon; independent hunters never acq
  s.ships=[];const hunters=[];for(let i=0;i<3;i++)hunters.push(s.spawnShip('bounty',[0,0,50+i*20]));assert.deepEqual(new Set(hunters.map(s=>s.hullId)),new Set(['demon','lancer','legionary']));for(const h of hunters){assert.equal(h.faction,'independents');assert.equal(h.guild,'bounty');assert.equal(h.hostile,false);assert.equal(h.dark,false);s.resolveShipTarget(h);assert.notEqual(h.targetId,'player');assert.equal(h.mugCapable,false);}
  const warrant=s.spawnShip('bounty',[0,0,240],'warrant',undefined,undefined,{faction:'pirates'});assert.equal(warrant.dark,false);assert.equal(warrant.guild,undefined);assert.ok(['scrapper','demon'].includes(warrant.hullId));
  const traffic=s.leagueTrafficOptions('bounty','rook',()=>.99);assert.equal(traffic.faction,'independents');assert.equal(traffic.guild,'bounty');assert.ok(['demon','lancer','legionary'].includes(traffic.hullId));
- const pirate=s.spawnShip('pirate',[0,0,180]);s.resolveShipTarget(hunters[0]);assert.equal(hunters[0].targetId,pirate.id);assert.ok(s.projectileCanHitShip({ownerId:hunters[0].id,faction:'independents'},pirate));
+ const pirate=s.spawnShip('pirate',[0,0,180]);pirate.position[2]=180;s.resolveShipTarget(hunters[0]);assert.equal(hunters[0].targetId,pirate.id);assert.ok(s.projectileCanHitShip({ownerId:hunters[0].id,faction:'independents'},pirate));
  for(const [faction,allowed]of[['concord',['talon','blade','vanguard']],['alliance',['legionary','speedster','andromeda','lancer']]])for(let i=0;i<20;i++)assert.ok(allowed.includes(preferredNpcHull(faction,'patrol',i)));
 });
 test('independent affiliation stays unpainted while political liveries and opponents remain distinct',()=>{

@@ -121,10 +121,9 @@ function conflicts(job, other) {
 function distinctBoard(offers, save) {
     // Preserve authored and persistent marks. Never change an existing quote.
     const taken = [...save.activeMissions];
-    const priority = job => job.authored || job.nest || job.rival;
+    const priority = job => job.authored || job.nest || job.rival ? 0 : job.kind === 'bounty' ? 1 : 2;
     const keep = new Set();
-    for (const job of [...offers.filter(priority), ...offers.filter(m => !priority(m))]) {
-        if (!combatSiteKey(job)) continue;
+    for (const job of offers.filter(combatSiteKey).sort((a,b) => priority(a)-priority(b))) {
         if (taken.some(other => conflicts(job, other))) continue;
         taken.push(job);
         keep.add(job);
@@ -264,6 +263,7 @@ function fieldCharterAvailable(save, port) {
 // Check every location required by an offer, including bounty and race targets.
 // Existing posted offers stay intact so they reappear when the gate opens.
 export const missionAvailableThroughGate = (save, mission, locationId = mission?.origin) => {
+    if (mission?.status === 'offered' && combatSiteKey(mission) && save.activeMissions.some(m => conflicts(mission,m))) return false;
     if (mission?.factionPatrol && mission.status === 'offered' && !patrolAvailable(save, mission.origin)) return false;
     if (mission?.fieldCharter && mission.status === 'offered' && !fieldCharterAvailable(save, mission.origin)) return false;
     if (mission?.kind === 'chart' && (!passageOpen(save, mission.routeId)
@@ -461,9 +461,13 @@ function formationBrief(job) {
         : t('{name} was last seen near {site}.', params)];
     if (groups.length === 1) lines.push(job.escortCount ? t('Flies with one wingman.') : t('Flies solo.'));
     else {
-        lines.push(groups[0].length === 1 ? t('One scout flies ahead.') : t('Two scouts fly ahead.'));
-        if (groups.length === 3) lines.push(groups[0].length === 1 ? t('A second scout follows.')
-            : groups[1].length === 1 ? t('A third ship follows them.') : t('A second pair follows them.'));
+        if (groups.length > 3 || groups.length === 3 && groups[0].length === 1 && groups[1].length > 1 || groups.some(g => g.length > 2)) {
+            lines.push(t('Scouts in groups of {groups}.', {groups:groups.slice(0,-1).map(g => g.length).join(', ')}));
+        } else {
+            lines.push(groups[0].length === 1 ? t('One scout flies ahead.') : t('Two scouts fly ahead.'));
+            if (groups.length === 3) lines.push(groups[0].length === 1 ? t('A second scout follows.')
+                : groups[1].length === 1 ? t('A third ship follows them.') : t('A second pair follows them.'));
+        }
         lines.push(job.escortCount ? t('{name} follows with a wingman.', params) : t('{name} brings up the rear.', params));
     }
     return lines.join(' ');
@@ -638,11 +642,9 @@ function finishWarrant(posted, save) {
         posted.reward -= reservedFee;
         posted.complication.bonus += reservedFee;
     }
-    if (tutorialGateOpen(save) || posted.laneFrom) {
-        posted.plan = warrantPlan(posted, save.world.seed, tier);
-        posted.reward += posted.plan.premium;
-        posted.deadline += posted.plan.extension;
-    }
+    posted.plan = warrantPlan(posted, save.world.seed, tier);
+    posted.reward += posted.plan.premium;
+    posted.deadline += posted.plan.extension;
     posted.deposit = Math.round(posted.reward * .05);
     posted.briefing = missionBriefing(posted);
 }
@@ -890,7 +892,12 @@ export const generateMissionOffers = (locationId, save, count = 7, cycle = board
             const region = regionAt(save.world, warrantDestination);
             const postedDanger = region.danger;
             const danger = dangerBase + postedDanger * 1.6 + randomBetween(rng, 0.35, 1.4) + rank * 0.25;
-            const targetName = proceduralCallsign(rng);
+            let targetName = proceduralCallsign(rng);
+            const names = seededRandom(id + ':alternate');
+            for (let attempt=0;attempt<20;attempt++) {
+                if (!offers.some(m => m.targetName === targetName) && !save.activeMissions.some(m => m.targetName === targetName)) break;
+                targetName = proceduralCallsign(names);
+            }
             // Warrants pin a pilot profile at offer time: high-reward targets are
             // named aces, and the profile travels with the mission so the same
             // callsign flies the same way on every encounter (and after reloads).
@@ -909,8 +916,8 @@ export const generateMissionOffers = (locationId, save, count = 7, cycle = board
             const issuer = pick(rng, bountyIssuers);
             const hullId = careerCombatHull('pirates','bounty',region,rng,pilot.tier);
             const escortRoll = seededRandom(id + ':escorts')();
-            const soloAce = pilot.tier === 'ace' && hullId === 'demon' && careerLootTier(region) === 1;
-            const escortCount = Number(!soloAce && (guild === 'bounty' || (rank > 0 && escortRoll < .5)));
+            const aceEscort = pilot.tier === 'ace' && hullId === 'demon' && careerLootTier(region) === 1;
+            const escortCount = Number(aceEscort || guild === 'bounty' || (rank > 0 && escortRoll < .5));
             const reward = warrantReward(locationId, warrantDestination, pilot.tier, hullId, escortCount, rank, save.world);
             const deposit = Math.round(reward * 0.05);
             const warrant = {
@@ -938,7 +945,11 @@ export const generateMissionOffers = (locationId, save, count = 7, cycle = board
             finishWarrant(posted, save);
             continue;
         }
-        if (!guild && singlePort && localSites.length && (index === 0 || index === 1)) {
+        // Keep room for the public warrant and a possible faction patrol.
+        // With too few approaches the sweep slot falls through to freight.
+        const reserve = ['concord','alliance'].includes(LOCATIONS[locationId].faction) ? 2 : 1;
+        const sweep = index === 0 && singlePort && systemHideouts(system).length + outboundLanes(locationId).length > reserve;
+        if (!guild && singlePort && localSites.length && (sweep || index === 1)) {
             const kind = index === 0 ? 'patrol' : 'survey';
             const selection = rng();
             const patrol = kind === 'patrol' ? combatSite(locationId,locationId,seededRandom(id + ':site')(),selection) : null;

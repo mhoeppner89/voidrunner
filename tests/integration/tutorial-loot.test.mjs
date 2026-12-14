@@ -6,6 +6,18 @@ import {OUTFIT_ITEMS} from '../../src/game/outfitting.js';
 import {hydrateSave} from '../../src/game/save.js';
 import {GameSession} from '../../src/game/game.js';
 
+function finishReserve(s){
+ const q=s.save.quests.find(q=>q.stepId==='defeat-raider');
+ assert.ok(q);
+ s.ensureTutorialEnemy();
+ assert.equal(q.flags['reserve-mining'].warning.at,s.save.world.time+5);
+ s.save.world.time+=5;
+ const wing=s.ensureTutorialEnemy();
+ assert.equal(wing.tutorialIndex,1);
+ assert.equal(wing.guaranteedLootId,undefined);
+ wing.hull=0;
+ s.handleTutorialEvent('ship-defeated',{tutorialEncounter:'mining',tutorialIndex:1});
+}
 const pirate=seed=>{const f=tutorialFixture('defeat-raider');f.save.world.seed=seed;f.save.player.dockedAt=undefined;f.enemy=f.session.ensureTutorialEnemy();return f;};
 test('the first pirate carries a real green tier I missile launcher that always survives, independent of kill credit',()=>{
  for(let seed=1;seed<=12;seed++){
@@ -17,7 +29,7 @@ test('the first pirate carries a real green tier I missile launcher that always 
   assert.equal(makeCareerWreck(session,enemy),null,'destruction resolves only once');enemy.hull=0;
   const briefings=[];session.playTutorialBriefing=id=>briefings.push(id);
   session.handleTutorialEvent('ship-defeated',{tutorialEncounter:'mining',tutorialIndex:0,attackerId:seed%2?'player':'rin',wreckId:wreck.id});
-  assert.equal(quest.stepId,'land-mining');assert.equal(quest.flags.tutorialLootWreckId,wreck.id);assert.deepEqual(briefings,['loot']);
+  finishReserve(session);assert.equal(quest.stepId,'land-mining');assert.equal(quest.flags.tutorialLootWreckId,wreck.id);assert.deepEqual(briefings,['loot']);
   const restored=hydrateSave(JSON.parse(JSON.stringify(save))),saved=restored.world.combatWrecks[wreck.id].contents.find(e=>e.id===entry.id);
   assert.deepEqual(saved.item,entry.item);assert.equal(restored.quests.find(q=>q.id===quest.id).flags['defeated-mining-0'],true);
  }
@@ -41,6 +53,7 @@ test('non-career modes cannot receive the tutorial guarantee',()=>{
 test('Rin’s loot lesson restores while its wreck exists and does not repeat once read',()=>{
  const {session,enemy,save,quest}=pirate(31),wreck=makeCareerWreck(session,enemy),calls=[];enemy.hull=0;
  session.handleTutorialEvent('ship-defeated',{tutorialEncounter:'mining',tutorialIndex:0,wreckId:wreck.id});
+ finishReserve(session);
  session.playTutorialBriefing=GameSession.prototype.playTutorialBriefing;session.ui.showStoryLine=(...a)=>calls.push(a);
  session.restoreTutorialRuntime();session.restoreTutorialRuntime();assert.equal(calls.length,1);assert.equal(calls[0][3],'tutorial-loot');
  session.finishTutorialBriefing('tutorial-loot',true);session.restoreTutorialRuntime();assert.equal(calls.length,1);assert.equal(quest.flags['briefingRead-loot'],true);
@@ -63,14 +76,14 @@ test('first pirate surrenders at 40%, survives a lethal volley and is boarded by
  save.player.position.splice(0,3,enemy.position[0]+2000,enemy.position[1],enemy.position[2]);step(2);assert.ok(Math.abs(enemy.boardingProgress-.5)<.02,'flying off pauses boarding');
  save.player.position.splice(0,3,enemy.position[0]+399,enemy.position[1],enemy.position[2]);
  const credits=save.player.credits,bounty=enemy.bountyValue;
- step(1.05);assert.equal(enemy.captured,true);assert.equal(quest.stepId,'land-mining');
+ step(1.05);assert.equal(enemy.captured,true);finishReserve(s);assert.equal(quest.stepId,'land-mining');
  assert.equal(save.player.credits-credits,Math.round(bounty*1.2),'a live capture pays 120% of the bounty');
  const wreck=save.world.combatWrecks[quest.flags.tutorialLootWreckId];assert.ok(wreck);assert.equal(wreck.contents.length,1);assert.equal(wreck.contents[0].item.id,enemy.guaranteedLootId);assert.deepEqual(briefings,['surrender','loot']);
 });
 test('executing the surrendered first pirate triggers Rin’s reproach before the loot lesson',()=>{
  const {session:s,enemy,save,quest}=pirate(43),briefings=[];s.playTutorialBriefing=id=>briefings.push(id);enemy.shield=0;
  s.damageShip(enemy,10000,'player',enemy.position);save.world.time+=2;s.damageShip(enemy,10000,'player',enemy.position);
- assert.equal(enemy.hull,0);assert.equal(quest.flags.firstRaiderKilledAfterSurrender,true);assert.equal(quest.stepId,'land-mining');
+ assert.equal(enemy.hull,0);assert.equal(quest.flags.firstRaiderKilledAfterSurrender,true);finishReserve(s);assert.equal(quest.stepId,'land-mining');
  assert.ok(save.world.combatWrecks[quest.flags.tutorialLootWreckId]);assert.deepEqual(briefings,['surrender','loot-surrender-killed']);
 });
 test('surrendered tutorial pirate remains surrendered and captureable after save reload',()=>{
@@ -84,5 +97,5 @@ test('Rin’s surrender lesson and reproach open immediately even near other hos
  s.hostilesVisibleNear=()=>true;s.flightDialogueAfter=999;s.ui.showStoryLine=(...args)=>shown.push(args);
  enemy.shield=0;s.damageShip(enemy,10000,'player',enemy.position);assert.equal(shown.at(-1)[3],'tutorial-surrender');
  s.finishTutorialBriefing('tutorial-surrender',true);save.world.time+=2;s.damageShip(enemy,10000,'player',enemy.position);
- assert.equal(shown.at(-1)[3],'tutorial-loot-surrender-killed');
+ finishReserve(s);assert.equal(shown.at(-1)[3],'tutorial-loot-surrender-killed');
 });

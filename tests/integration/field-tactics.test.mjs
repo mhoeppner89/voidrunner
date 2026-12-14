@@ -24,7 +24,7 @@ function field(x, z, radius) {
     return s;
 }
 function fighter(s, at) {
-    const ship = s.spawnShip('pirate', at, undefined, undefined, {tier:'veteran',temperament:'steady'}, {hullId:'talon'});
+    const ship = s.spawnShip('pirate', at, undefined, undefined, {tier:'veteran',temperament:'steady'}, {hullId:'talon',placed:true});
     Object.assign(ship, {targetId:'player', hostile:true, playerAwareness:1, velocity:[0,0,0]});
     ship.combatFit.turrets = [];
     ship.combatFit.missiles = 0;

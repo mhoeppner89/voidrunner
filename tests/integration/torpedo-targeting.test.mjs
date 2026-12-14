@@ -118,7 +118,7 @@ function cockpitFight(){
  p.position=[0,0,0];p.velocity=[0,0,0];p.rotation=[0,0,0,1];
  p.outfitting.loadouts[p.shipId].launchers=['seeker-launcher','torpedo-launcher',null];
  const [seeker,tube]=fillLauncherMagazines(p);
- const enemy=s.spawnShip('pirate',[0,0,-300]);enemy.velocity=[0,0,70];p.currentTargetId=enemy.id;
+ const enemy=s.spawnShip('pirate',[0,0,-300]);enemy.position[2]=-300;enemy.velocity=[0,0,70];p.currentTargetId=enemy.id;
  s.renderer.projectTargetToScreen=()=>({visible:false,x:0,y:0});s.targetEdge=()=>undefined;
  s.getTargetRef=()=>({kind:'ship',id:enemy.id,position:enemy.position});
  return {s,p,seeker,tube,enemy,read:()=>s.buildHudModel().monitorStatus};
