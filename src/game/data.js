@@ -453,6 +453,12 @@ const expansionConcourse = {
 
 export const LOCATIONS = Object.freeze(Object.fromEntries(Object.entries({
     ...HELIOS_WITH_SYSTEM, ...GALAXY_LOCATIONS, ...GENERIC_STATION_PORTS, ...MARCH_LOCATIONS, ...jumpPointLocations, ...SECTOR_LOCATIONS,
+    'meridian:old-relay': {
+        id:'meridian:old-relay',systemId:'meridian',kind:'waypoint',faction:'concord',
+        anchorId:'meridian-verge-point',name:'Old relay buoy',shortName:'OLD RELAY',radius:8,
+        position:JUMP_POINT_POSITIONS['meridian-verge-point'].map((v,i)=>v+[80,770,-130][i]),
+        accent:'#ae8963',secondary:'#364453',description:'Restricted gate approach. Maintenance traffic only.',
+    },
 }).filter(([id]) => !RETIRED_HELIOS_PORTS.has(id) && !relocatedPortIds.has(id)).map(([id,location])=>[id,{...location,...SECTOR_LEGACY_METADATA[id],
     ...(expansionConcourse[id] ? {
         dockArt: expansionConcourse[id],

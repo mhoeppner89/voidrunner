@@ -76,6 +76,13 @@ export const TutorialRuntimeMethods={
         if(!isTutorialActive(this.save)||getTutorialQuest(this.save).stepId!=='hide-patrol'||this.save.player.dockedAt)return;
         return this.ships.some(s=>s.tutorialPatrol&&s.hull>0&&!s.holdFire&&(s.targetId==='player'||this.ships.some(ally=>ally.tutorialCompanion&&ally.id===s.targetId)))?'combat':'stealth';
     },
+    spawnCampaignCompanion(person,position,options){
+        const hull=person==='paul'?'torsas':'lancer';
+        const ship=this.spawnShip('patrol',position,undefined,person==='paul'?'Paul · Memento':'Rin Vek · Valkyrie',{tier:'veteran',temperament:'steady'},{hullId:hull,faction:'independents',voiceId:person,...options});
+        Object.assign(ship,{tutorialCompanion:true,campaignCombat:true,storyPersonId:person,task:{kind:'tutorial-wing'},destination:[...ship.position],faction:'independents',hostile:false,authorizedTarget:false,dark:false,mugCapable:false,routineInspectionDue:false,noSurrender:true,identifiedByPlayer:true,playerIdentified:true,playerSensorAwareness:1,playerAwareness:1});
+        this.renderer.ensureGlbShipModel?.(hull);
+        return ship;
+    },
     ensureTutorialCompanion(forcePosition=false){
         const q=getTutorialQuest(this.save);if(!this.renderer||this.save.player.dockedAt||!isTutorialActive(this.save))return;
         const people=[];
@@ -87,11 +94,9 @@ export const TutorialRuntimeMethods={
             let ship=this.ships.find(s=>s.tutorialCompanion&&s.storyPersonId===person&&s.hull>0);
             const goal=this.tutorialFormationGoal();if(person==='paul')goal.addScaledVector(this.tmpTutorialRight,-96);
             if(!ship){
-                const hull=person==='paul'?'torsas':'lancer';
-                ship=this.spawnShip('patrol',goal.toArray(),undefined,person==='paul'?'Paul · Memento':'Rin Vek · Valkyrie',{tier:'veteran',temperament:'steady'},{hullId:hull,faction:'independents',voiceId:person});
-                Object.assign(ship,{tutorialCompanion:true,campaignCombat:true,storyPersonId:person,task:{kind:'tutorial-wing'},destination:[...ship.position],faction:'independents',hostile:false,authorizedTarget:false,dark:false,mugCapable:false,routineInspectionDue:false,noSurrender:true,identifiedByPlayer:true,playerIdentified:true,playerSensorAwareness:1,playerAwareness:1});
+                ship=this.spawnCampaignCompanion(person,goal.toArray());
                 const state=q.flags['actor-'+person];if(state){ship.hull=Math.max(1,state[0]);ship.shield=Math.max(0,state[1]);if(state[2]){ship.poweredDown=true;ship.holdFire=true;ship.pursuitHoldFire=true;}}
-                this.renderer.ensureGlbShipModel?.(hull);
+
             }
             if(ship.voiceId!==person){ship.voiceId=person;this.voice?.pilot(person);}
             if(person==='paul'&&ship.combatFit.droneTypes?.[0]!=='repair'){ship.combatFit.droneTypes=['repair','repair'];ship.combatFit.droneCount=2;}
@@ -102,15 +107,16 @@ export const TutorialRuntimeMethods={
         return first;
     },
     updateTutorialCompanion(ship,dt){
-        const q=getTutorialQuest(this.save);if(!isTutorialActive(this.save)){ship.hull=-1;return;}
+        const q=ship.storyWing?undefined:getTutorialQuest(this.save);
+        if(!ship.storyWing&&!isTutorialActive(this.save)){ship.hull=-1;return;}
         ship.hostile=false;ship.identifiedByPlayer=true;ship.playerSensorAwareness=1;
         if(ship.poweredDown){
             // Wait for a quiet interval; lock changes and momentary occlusion do not end a fight.
             if(this.campaignOpponentsInFight().length){ship.quietSince=undefined;}else ship.quietSince??=this.save.world.time;
-            if(ship.quietSince!==undefined&&this.save.world.time-ship.quietSince>=8){this.powerUpEssentialCompanion(ship);actorState(q,ship);}
+            if(ship.quietSince!==undefined&&this.save.world.time-ship.quietSince>=8){this.powerUpEssentialCompanion(ship);if(q)actorState(q,ship);}
             else{ship.holdFire=true;ship.pursuitHoldFire=true;ship.targetId=undefined;for(let a=0;a<3;a++){ship.velocity[a]*=Math.max(0,1-dt*.6);ship.position[a]+=ship.velocity[a]*dt;}this.publishCampaignWing();return;}
         }
-        if(ship.storyPersonId==='paul'&&q.stepId==='deliver-black-box'&&q.flags['briefingRead-paul-farewell']){
+        if(ship.storyPersonId==='paul'&&q?.stepId==='deliver-black-box'&&q.flags['briefingRead-paul-farewell']){
             // The closing conversation finishes before Paul breaks formation.
             // Reuse travel avoidance, then show an ordinary NPC jump departure.
             ship.holdFire=true;ship.pursuitHoldFire=true;ship.targetId=undefined;ship.repairDronesHeld=true;
@@ -129,9 +135,9 @@ export const TutorialRuntimeMethods={
             }
             this.publishCampaignWing();return;
         }
-        const peaceful=['raider-standoff','talk-paul','carrier-wait'].includes(q.stepId)||(q.stepId==='hide-patrol'&&!this.ships.some(s=>s.tutorialPatrol&&s.hull>0&&s.targetId==='player'&&!s.holdFire));
+        const peaceful=['raider-standoff','talk-paul','carrier-wait'].includes(q?.stepId)||(q?.stepId==='hide-patrol'&&!this.ships.some(s=>s.tutorialPatrol&&s.hull>0&&s.targetId==='player'&&!s.holdFire));
         const order=peaceful?{order:'defensive',target:undefined}:this.applyCampaignWingOrder(ship);
-        const teaching=ship.storyPersonId==='rin'&&q.stepId==='defeat-raider';
+        const teaching=ship.storyPersonId==='rin'&&q?.stepId==='defeat-raider';
         if(!teaching&&ship.tutorialCoverShotAt!==undefined){
             if(ship.gunBurstPauseUntil===ship.tutorialCoverShotAt)ship.gunBurstPauseUntil=0;
             delete ship.tutorialCoverShotAt;

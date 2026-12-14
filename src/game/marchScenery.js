@@ -340,7 +340,17 @@ export function createSurfacePort(location, host) {
     return group;
 }
 
-export function createServiceBeacon() {
+export function createServiceBeacon(relay=false) {
+    if(relay){
+        const body=new THREE.Group(),shell=paintedMetal(0x303943),rim=paintedMetal(0x997957);
+        block(body,shell,[5,8,5],[0,0,0]);
+        for(const y of [-3,3])block(body,rim,[5.4,.4,5.4],[0,y,0]);
+        const dish=new THREE.Mesh(new THREE.CylinderGeometry(4,1,1.8,12),shell);
+        dish.position.y=5;body.add(dish);
+        block(body,rim,[.28,3,.28],[0,6,0]);
+        block(body,new THREE.MeshBasicMaterial({color:0xb15b28}),[.8,.7,.8],[0,7.5,0]);
+        return body;
+    }
     const beacon=new THREE.Group(), metal=paintedMetal(0xa28c6b);
     block(beacon,metal,[6,14,6],[0,0,0]);
     const lamp=new THREE.Mesh(new THREE.OctahedronGeometry(4),new THREE.MeshBasicMaterial({color:0xffcd72,fog:false}));

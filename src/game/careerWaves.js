@@ -1,5 +1,6 @@
 // Fixed-flight-time career encounters. Only plain checkpoint data lives on
 // the contract. Renderer scratch, pending searches and live ships stay local.
+import {SCRIP,HOME} from './storyCampaign.js';
 import {HOSTILE_ENTRY, PIRATE_ARRIVAL_MIN, PLAYER_RADAR_RANGE} from './combatTravel.js';
 import {Vector3, Quaternion} from 'three';
 import {LOCATIONS, spawnClearance} from './data.js';
@@ -72,6 +73,8 @@ function finishRaid(s,job) {
 // Restore an interrupted flight before admitting traffic. A suspended visit
 // still has to meet the ordinary approach and encounter gates.
 export function interruptedBattle(save) {
+    const raid=save.story?.ch1.raid;
+    if(raid?.battle && raid.battle.suspendedAt==null && save.player.systemId===HOME)return raid;
     const nest = localNest(save.world,save.player.systemId);
     if (nest?.battle && nest.battle.suspendedAt == null) return nest;
     for (const m of save.activeMissions)
@@ -81,7 +84,7 @@ const scalarFields = ['hull','shield','energy','driveWear','gunWear','shieldDela
     'boardingProgress','playerHullDamage','bountyValue','lifetime','gunBurstPauseUntil'];
 const flags = ['surrendered','fleeing','poweredDown','gunsDamaged','crippled','walletPaid','cargoEjected'];
 
-function snapshot(ship) {
+export function snapshot(ship) {
     const fit = ship.combatFit;
     const state = {position:[...ship.position], rotation:[...ship.rotation], velocity:[...ship.velocity],
         items:ship.equipmentRecords ?? [], lootKey:ship.lootKey,
@@ -104,7 +107,7 @@ function removeWarning(s,b) {
     if (b.warning) s.ui.setRunInbound?.(null);
     delete b.warning;
 }
-function release(s, job) {
+export function release(s, job) {
     removeWarning(s,job.battle);
     if (job.laneFrom) for (const ship of s.ships)
         if (ship.encounterId === job.id) s.resolveHyperdriveIntercept(ship);
@@ -115,6 +118,11 @@ function release(s, job) {
 export function suspendBattle(s) {
     const job = s.waveOwner;
     if (!job) return;
+    if(job.kind==='story'){
+        s.checkpointStory();
+        if(s.storyPaul)s.storyPaul.hull=-1;
+        s.storyPaul=undefined;
+    }
     checkpointBattle(s);
     const b = job.battle;
     b.suspendedAt = s.save.world.time;
@@ -158,7 +166,7 @@ function clear(s, point, eye, positions, job, {restoring = false, covered = fals
 
 // Atomic placement. Try the reserved positions first, then small parallel
 // translations. A failed reservation never moves a pilot to an unseen bearing.
-function formation(s, count, preferred, warning, job = s.waveOwner) {
+export function formation(s, count, preferred, warning, job = s.waveOwner) {
     const eye = new Vector3(...s.save.player.position);
     const end = performance.now() + 1;
     const yaw = new Quaternion().fromArray(s.save.player.rotation);
@@ -274,7 +282,7 @@ export function tickRaidReserve(s) {
     cancelReserve(s);
 }
 
-function restoreShip(ship,state) {
+export function restoreShip(ship,state) {
     for (const key of scalarFields) if (Number.isFinite(state[key])) ship[key] = state[key];
     for (const key of flags) if (key !== 'crippled') ship[key] = state[key] === true;
     ship.rotation = [...state.rotation];
@@ -296,13 +304,21 @@ function stage(s,job,slots,positions,restoring = false) {
     for (const [j,i] of slots.entries()) {
         const spec = job.plan.slots[i], state = restoring ? b.survivors[i] : undefined;
         const options = {placed:true,fitSeed:spec.fitSeed, postedTier:job.plan.tier, snapshot:state};
-        const ship = i === 0 && job.kind !== 'raid'
+        const story=job.kind==='story';
+        if(story)Object.assign(options,{livery:'original',voiceId:i===0?'pirate-veteran-b':undefined});
+        const ship = i === 0 && job.kind !== 'raid' && !story
             ? s.spawnWarrantTarget(job, new Vector3(...positions[j]), LOCATIONS[siteOf(job)], options)
             : s.spawnShip(i === 0 ? 'pirate' : 'escort',positions[j],undefined,undefined,{tier:spec.grade,temperament:spec.temperament},
                 {...options,faction:'pirates',hullId:spec.hullId});
         Object.assign(ship,{encounterId:job.id, encounterSlot:i, scout:spec.scout,
             warrantMark:i === 0 && !job.factionPatrol && job.kind !== 'nest',
             id:'contract-'+job.id+'-'+i, playerIdentified:true, mugCapable:false, dark:false, cargo:{}});
+        if(story){
+            ship.unmarked=ship.dark=true;
+            ship.name=ship.recognitionName=t('Unmarked raider')+' '+(i+1);
+            if(i===2)ship.cargo[SCRIP]=3;
+            if(restoring && b.suspendedAt==null)ship.jumpArrivalAt=undefined;
+        }
         if (job.kind === 'nest') {
             ship.nestId = job.id;
             ship.nestIndex = i;
@@ -317,6 +333,7 @@ function stage(s,job,slots,positions,restoring = false) {
             s.renderer.spawnHyperdriveStreak?.(ship.position,ship.velocity,undefined,ship.id);
     }
     if (group.length) s.stageHunterGroup(group[0],group.slice(1),{forceTrack:true});
+    if(job.kind==='story' && slots.includes(0) && group.length)s.storyStandoff(group,restoring);
     if (!restoring) {
         b.index++;
         b.arrivedAt = s.save.world.time;
@@ -385,7 +402,7 @@ export function startBattle(s,job,preferred) {
 
 export function tickBattle(s) {
     const job = s.waveOwner, b = job.battle, {world,player} = s.save, now = world.time;
-    if (job.kind !== 'nest' && job.kind !== 'raid' && !s.save.activeMissions.includes(job)) {
+    if (job.kind !== 'nest' && job.kind !== 'raid' && job.kind !== 'story' && !s.save.activeMissions.includes(job)) {
         release(s,job);
         return;
     }
@@ -401,6 +418,10 @@ export function tickBattle(s) {
     }
     if (now < (s.waveRetry ?? 0)) return;
     if (s.waveRestore) { resume(s,job); return; }
+    if(job.kind==='story' && s.save.story.ch1.demandUntil!=null){
+        if(now<s.save.story.ch1.demandUntil && s.activeMug())return;
+        delete s.save.story.ch1.demandUntil;
+    }
     let count = 0, pursuer = false, foreign = false;
     for (const ship of s.ships) {
         if (!fighting(ship)) continue;
@@ -460,6 +481,7 @@ export function resolveBattleSlot(s,ship,credited,surrender = false) {
         b.participated = credited;
     } else if (b.resolved !== (1 << job.plan.slots.length)-1) return;
     release(s,job);
+    if (job.kind === 'story') return s.finishAmbush();
     if (job.kind === 'raid') return finishRaid(s,job);
     if (b.participated && (job.deadline == null || s.save.world.time <= job.deadline)) s.settleWarrant({missionId:job.id,pilot:job.pilot,name:job.targetName});
     else failMission(s.save,job);
@@ -471,7 +493,7 @@ export function leaveBattle(s,ship) {
     const job = s.waveOwner;
     if (!job || job.id !== ship.encounterId) return;
     const b = job.battle;
-    if (job.kind === 'raid') return resolveBattleSlot(s,ship,false);
+    if (job.kind === 'raid' || job.kind==='story') return resolveBattleSlot(s,ship,false);
     if (!ship.warrantMark) {
         b.survivors[ship.encounterSlot] = null;
         return;

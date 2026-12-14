@@ -84,7 +84,7 @@ export function warrantRisk({plan, hullId, pilot}) {
 
 const vector = (a, size = 3) => Array.isArray(a) && a.length === size && a.every(Number.isFinite);
 const timer = n => Number.isFinite(n) && n >= 0;
-function validSurvivor(ship, slot) {
+export function validSurvivor(ship, slot) {
     return vector(ship.position) && vector(ship.velocity) && vector(ship.rotation, 4)
         && ship.lootKey === 'loot-' + slot.fitSeed && timer(ship.bountyValue)
         && (!ship.surrendered || ship.fleeing === true || ship.poweredDown === true)
@@ -113,6 +113,11 @@ export function restoreWarrant(job, seed, now) {
     if (JSON.stringify(plan.groups) !== JSON.stringify(job.plan.groups) ||
         JSON.stringify(plan.slots) !== JSON.stringify(job.plan.slots)) return false;
     job.plan = plan;
+    return validBattle(job,now);
+}
+
+export function validBattle(job,now) {
+    const {plan}=job, {version}=plan;
     const b = job.battle;
     if (!b) return job.kind !== 'nest' || job.defeated === 0;
     if (job.nest || b.id !== job.id || b.site !== (job.zone ?? job.targetZone) || !vector(b.origin)

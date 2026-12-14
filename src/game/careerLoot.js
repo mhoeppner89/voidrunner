@@ -1,4 +1,5 @@
 import {t} from './i18n.js';
+import {SCRIP} from './storyCampaign.js';
 import {highestLootRarity} from './lootVisuals.js';
 import {capitalHull} from './capitalHulls.js';
 import {registerInventoryDefinitions,refreshInventoryProjection} from './equipmentInventory.js';
@@ -114,6 +115,10 @@ export function makeCareerWreck(session,ship,{captured=false,intact=false}={}){
   else forgetEquipmentDefinition(item.id);
  }
  for(const [commodity,raw] of Object.entries(tutorialOnly?{}:ship.cargo??{})){
+  if(commodity===SCRIP){
+   contents.push({id:ship.lootKey+'-scrip',kind:'cargo',commodity,quantity:raw});
+   continue;
+  }
   if(!COMMODITIES[commodity])continue;let quantity=0;
   for(let i=0;i<Math.min(100000,Math.max(0,Math.floor(raw)));i++)if(captured||intact||rng()<CARGO_SURVIVAL_CHANCE)quantity++;
   if(quantity)contents.push({id:`${ship.lootKey}-cargo-${commodity}`,kind:'cargo',commodity,quantity});
@@ -227,6 +232,13 @@ function transferWreckEntry(session,wreck,entryId,bulk){
   if(cargoFree(session.save.player)+.0001<(OUTFIT_ITEMS[entry.item.id]?.mass??Infinity))return {ok:false,code:'Cargo hold is full.'};
   result=receiveEquipment(session.save.player,entry.item);
  }
+ else if(entry.kind==='cargo' && entry.commodity===SCRIP){
+  const c=session.save.story.ch1;
+  c.foundScrip=true;
+  c.cargo[SCRIP]=entry.quantity;
+  result={ok:true,amount:entry.quantity};
+  entry.quantity=0;
+ }
  else if(entry.kind==='cargo'){
   if(cargoFree(session.save.player)<COMMODITIES[entry.commodity].mass)return {ok:false,code:'Cargo hold is full.'};
   const amount=bulk?Math.min(entry.quantity,Math.floor((cargoFree(session.save.player)+.0001)/COMMODITIES[entry.commodity].mass)):1;
@@ -268,7 +280,7 @@ export function normalizeCareerLoot(world, player) {
     if(!item||item.id!==entry.id||!Object.hasOwn(BASE_OUTFIT_ITEMS,item.baseId)||!item.id.startsWith('eq-')&&!item.id.startsWith('loot-'))continue;
     registerInventoryDefinitions({items:{[item.id]:item}});
    } else if(entry.kind==='cargo') {
-    if(!Object.hasOwn(COMMODITIES,entry.commodity)||!Number.isFinite(entry.quantity)||entry.quantity<1)continue;
+    if(!(entry.commodity===SCRIP && entry.quantity===3 || Object.hasOwn(COMMODITIES,entry.commodity))||!Number.isFinite(entry.quantity)||entry.quantity<1)continue;
     entry.quantity=Math.min(100000,Math.floor(entry.quantity));
    } else if(entry.kind==='drone') {
     entry.type=canonicalDroneType(entry.type);

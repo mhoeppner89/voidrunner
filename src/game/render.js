@@ -1566,7 +1566,7 @@ export class SpaceRenderer {
             if(id==='sidereal:the-veil'){
                 this.veil=createVeil(this.touchDevice);
                 group.add(this.veil.userData.beacon,this.veil);
-            }else group.add(createServiceBeacon());
+            }else group.add(createServiceBeacon(id==='meridian:old-relay'));
             const fixtures=siteFixtureMesh(id);
             if (fixtures) group.add(fixtures);
         }

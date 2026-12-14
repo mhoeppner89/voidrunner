@@ -24,6 +24,7 @@ import { getEffectiveShipStats } from './shipStats.js';
 import { AMMO_CAPACITY, LEGACY_GUN_AMMO, WEAPON_ORDER, WEAPONS, LAUNCHERS, launcherIdForOutfit, mountedLauncherEntries, normalizeLauncherMagazines } from './weapons.js';
 import { BASE_OUTFIT_ITEMS, HULL_HARDPOINTS, legacySharedGunCount, usesSharedWeaponMounts, sharedWeaponEntries, outfitSlotValues, canonicalOutfitId,collapseOutfittingToSingleShip, createOutfittingState, normalizeOutfitting, projectLegacyEquipment, projectLegacyWeaponId } from './outfitting.js';
 import { combinedHullIntegrity, normalizeEnergy } from './combatResources.js';
+import {normalizeStory} from './storyCampaign.js';
 import { normalizeQuestStates } from './quests.js';
 import { startTutorialCampaign, migrateTutorialCampaign, tutorialGateOpen } from './tutorialCampaign.js';
 import { normalizeDroneFleet } from './droneData.js';
@@ -265,6 +266,7 @@ export const createNewSave = (seed = (Date.now() ^ Math.floor(Math.random() * 0x
         // Reserved quest-state records (see quests.js): the main story arc's
         // flags and choices live here, plain JSON, versioned with the save.
         quests: [],
+        story: normalizeStory(),
         settings: defaultSettings(),
     };
     // The first career launcher comes from the tutorial pirate's salvage.
@@ -834,6 +836,7 @@ export const hydrateSave = (candidate) => {
         },
         activeMissions: candidate.activeMissions ?? [],
         quests: normalizeQuestStates(candidate.quests),
+        story: normalizeStory(candidate.story,candidate.world),
     };
     // Optional fields are omitted by JSON.stringify. Preserve an undocked flight
     // state instead of inheriting the fallback save's starting dock.

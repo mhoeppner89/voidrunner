@@ -168,6 +168,7 @@ const CORE_ASSETS = [
   './src/game/shipTopDownProfile.js',
   './src/game/shipStats.js',
   './src/game/shipTrade.js',
+  './src/game/storyCampaign.js',
   './src/game/tutorialCampaign.js',
   './src/game/tutorialText.js',
   './src/game/ui.js',

@@ -1,3 +1,5 @@
+import {StoryRuntimeMethods,behindGate} from './storyRuntime.js';
+import {COPY,SCRIP,storyCargo,HOME,RELAY,READ_SECONDS} from './storyCampaign.js';
 import {tickRaidReserve, cancelReserve, checkPortRaid, checkpointBattle, interruptedBattle, leaveBattle, resolveBattleSlot, startBattle, suspendBattle, tickBattle} from './careerWaves.js';
 import { VoiceChannel } from './voiceChannel.js';
 import { voiceFor, voicedIndex } from './shipVoices.js';
@@ -1373,6 +1375,7 @@ export class GameSession extends FieldCollision {
                 startBattle(this,interrupted);
                 this.ensureInitialTraffic();
             }
+            this.restoreStory();
         }
         this.restoreViewState();
         if (this.renderer && !arena)
@@ -1610,6 +1613,7 @@ export class GameSession extends FieldCollision {
             for (const ship of this.ships ?? []) this.checkpointCorvette(ship);
             checkpointCrew(this);
             checkpointBattle(this);
+            this.checkpointStory();
             checkpointFrigateEncounter(this);
             this.snapshotDistressActors(this.save.world.distress?.active);
             if(this.save.world.rival)for(const ship of this.ships??[])if(ship.rival)checkpointRival(this,ship);
@@ -1671,7 +1675,7 @@ export class GameSession extends FieldCollision {
         const dy = goal.y - ship.position[1];
         const dz = goal.z - ship.position[2];
         const distanceSq = dx * dx + dy * dy + dz * dz;
-        if (!ship.crewPilot && (this.autopilot || distanceSq > 450 * 450)) {
+        if (!ship.crewPilot && !ship.storyWing && (this.autopilot || distanceSq > 450 * 450)) {
             tupleInto(ship.position, goal);
             ship.velocity[0] = this.save.player.velocity[0];
             ship.velocity[1] = this.save.player.velocity[1];
@@ -3382,6 +3386,7 @@ export class GameSession extends FieldCollision {
         this.updateTutorialFlightChecks(dt, actions);
         this.updatePlayerSignature(dt);
         this.autoScanTarget();
+        if(!this.arena)this.updateStory(dt);
         this.maintainTargetLock();
         this.autoDockCheck();
         this.updateActiveInstance();
@@ -7584,6 +7589,7 @@ export class GameSession extends FieldCollision {
         cancelReserve(this);
         this.laneJob = this.laneDrop = undefined;
         suspendBattle(this);
+        this.leaveStorySite();
         this.veilSheets=undefined;this.veilSampleAt=0;
         this.clearCombatDebris();
         if (this.pendingFlakBursts) this.pendingFlakBursts.length = 0;
@@ -7732,7 +7738,9 @@ export class GameSession extends FieldCollision {
         if (spawnTraffic)
             this.spawnInitialTraffic();
         spawnCrew(this,true);
-        const intercepted = rollPiracy && !tutorialArrival ? this.spawnJumpPointPirates(route) : false;
+        const storyExit=!this.arena && this.save.story?.ch1.step===5 && player.systemId===HOME;
+        if(storyExit)this.save.story.ch1.exited=true;
+        const intercepted = rollPiracy && !tutorialArrival && !storyExit ? this.spawnJumpPointPirates(route) : false;
         if(!this.arena)scheduleMemoryArrival(this,birthJump);
         if (announce) {
             this.setHyperdriveStatus(t('JUMP COMPLETE · {system}', { system: SYSTEMS[player.systemId].name }), 4400, t('JUMP COMPLETE'));
@@ -8274,7 +8282,7 @@ export class GameSession extends FieldCollision {
             this.maybeNeutralChatter(ship, position, playerPosition);
         }
         if (!this.arena && (!ship.encounterId || ship.fleeing) && position.distanceTo(playerPosition) > this.playerStats().radarRange * 1.3 && ship.lifetime > 40 && !(ship.pursuitLeaseUntil > this.save.world.time) && !ship.stationDock
-            && !ship.captured && !(ship.launchOwner&&ship.convoyLeader?.hull>0) && (!ship.capitalClass||TRAFFIC_HULLS[ship.variant]) && !ship.tutorialCompanion && !ship.tutorialEnemy && !ship.arenaRunEnemy && !ship.arenaRunWingman
+            && !ship.relayPatrol && !ship.captured && !(ship.launchOwner&&ship.convoyLeader?.hull>0) && (!ship.capitalClass||TRAFFIC_HULLS[ship.variant]) && !ship.tutorialCompanion && !ship.tutorialEnemy && !ship.arenaRunEnemy && !ship.arenaRunWingman
             && (!ship.missionId || ship.nestId || ship.fleeing || ship.rival || ship.playerHullDamage>=ship.maxHull*.5 && rememberPilot(this,ship,'fled'))) {
             // An NPC hyperdrive hop: trade, smuggle, and flee pilots jump to
             // another port — mark the departure with a warp streak instead of
@@ -8946,7 +8954,8 @@ export class GameSession extends FieldCollision {
         // not cast a potentially long obstacle ray that cannot change either
         // result; dense fields may carry many ambient ships.
         const sensorRelevant = distance <= Math.max(playerExposureRange, playerSensorRange, SENSOR_CLOSE_VISUAL_RANGE);
-        const occluded = hidden || sensorRelevant && this.lineBlocked(position, player);
+        const occluded = hidden || sensorRelevant && (this.lineBlocked(position, player)
+            || ship.relayPatrol && !this.playerIdentityBroadcasting() && behindGate(ship.position,this.save.player.position));
         if(storm && this.deckWeather && ship.hostile){
             if((hidden || distance>playerExposureRange && distance<=clearExposureRange) && ship.deckTracksPilot)this.deckWeather.npcConcealments++;
             ship.deckTracksPilot=!occluded && !radarOffline(this,ship) && distance<=playerExposureRange
@@ -9261,10 +9270,15 @@ export class GameSession extends FieldCollision {
         ship.destination = hold;
         ship.searchHold = true;
 
+        // A gate patrol hails on jump-in, well before it can read a manifest.
+        // A stopped, broadcasting pilot cannot refuse while it is still closing.
+        if(ship.relayPatrol && distance>PATROL_INSPECTION_RANGE && this.playerIdentityBroadcasting()
+            && speed<=PATROL_INSPECTION_SPEED && this.save.player.throttle<=.25)inspection.replyUntil+=dt;
         if (compliant) {
             inspection.phase = 'scan';
             inspection.scanProgress = Math.min(PATROL_INSPECTION_SCAN_SECONDS, inspection.scanProgress + dt);
             if (inspection.scanProgress >= PATROL_INSPECTION_SCAN_SECONDS) {
+                if(ship.relayPatrol)this.save.story.ch1.loggedByConcord=true;
                 if (this.holdingSmuggleCargo()) {
                     this.clearPatrolInspection(ship, 45);
                     this.bustSmuggler(ship);
@@ -9426,6 +9440,7 @@ export class GameSession extends FieldCollision {
     // readout once the ship is scanned (see buildHudModel). Trade and smuggle
     // legs name the ports so the hierarchy reads in-game.
     shipRoleLabel(ship) {
+        if(ship.unmarked)return t('RAIDER');
         if (ship.schedule?.hullId) return MARCH_HULLS[ship.schedule.hullId].name;
         return t(ship.guild==='bounty'&&ship.faction==='independents'?'BOUNTY HUNTER':ship.capitalClass ? ship.capitalClass.toUpperCase() : ship.role.toUpperCase());
     }
@@ -11825,7 +11840,7 @@ export class GameSession extends FieldCollision {
             }
             // Firing on a demanding pirate ends the standoff one way or
             // another: a scared group breaks off, the rest commit to the fight.
-            const brokeOff = ship.mug ? this.tryScareOffMug(ship) : false;
+            const brokeOff = ship.mug && !ship.unmarked ? this.tryScareOffMug(ship) : false;
             if (!brokeOff) {
                 this.endMugStandoff(ship);
                 // Hull damage opens the surrender gate: instead of just running,
@@ -11972,6 +11987,7 @@ export class GameSession extends FieldCollision {
         if (ship.encounterId) ship.cargoEjected = true;
         const rng = seededRandom(`${this.save.world.seed}:surrender-eject:${ship.id}`);
         const cargo = ship.cargo;
+        if (cargo?.[SCRIP])return;
         if (cargo && Object.keys(cargo).some((id) => cargo[id] > 0)) {
             const entries = Object.entries(cargo).filter(([, qty]) => qty > 0);
             const drops = Math.min(entries.length, 1 + Math.floor(rng() * Math.min(2, entries.length)));
@@ -12020,6 +12036,7 @@ export class GameSession extends FieldCollision {
     mugDemandLabel(demand) {
         if (!demand)
             return '';
+        if(demand.commodity===COPY)return t(storyCargo[COPY]).toUpperCase();
         return demand.kind === 'cargo'
             ? `${demand.quantity} × ${t(SCAN_COMMODITY_LABELS[demand.commodity] ?? COMMODITIES[demand.commodity].name.toUpperCase())}`
             : formatCredits(demand.amount);
@@ -12291,6 +12308,7 @@ export class GameSession extends FieldCollision {
     // The window closed (or the pilot shot first): the whole group commits.
     endMugStandoff(ship) {
         const mug = ship.mug;
+        if(mug?.demand.commodity===COPY)delete this.save.story.ch1.demandUntil;
         if (!mug) {
             ship.holdFire = false;
             return;
@@ -12328,6 +12346,7 @@ export class GameSession extends FieldCollision {
         return crate;
     }
     jettisonCargo(commodityId = 'gold', quantity) {
+        if(commodityId===COPY)return this.surrenderCopy();
         if (this.arena || this.save.player.dockedAt || !Object.hasOwn(COMMODITIES,commodityId)) return false;
         const tutorial = this.tutorialSummary();
         if (commodityId === 'food' && tutorial?.active && ['meet-family','buy-supplies','launch-helix','plot-vesper','flight-checks','fly-vesper','sell-supplies'].includes(tutorial.stepId)) {
@@ -12399,6 +12418,7 @@ export class GameSession extends FieldCollision {
         }
         if (ship.encounterId) resolveBattleSlot(this,ship,true);
         else if (ship.missionId && !ship.nestId) this.settleWarrant(ship);
+        if(ship.unmarked)this.persistSave();
         if (ship.distressVariant === 'sighting') this.onDistressActorDefeated(ship, 'player');
         const surrenderedTo = this.save.world.surrenderedTo ?? (this.save.world.surrenderedTo = {});
         surrenderedTo[ship.recognitionName ?? ship.name] = 'captured';
@@ -12543,6 +12563,7 @@ export class GameSession extends FieldCollision {
         // scrap, not a second windfall, so no drop rolls fire for it.
         const lootWreck=!ship.captured?this.addCareerWreck(ship):undefined;
         if (ship.encounterId && !ship.captured) resolveBattleSlot(this,ship,credited);
+        if(ship.unmarked)this.persistSave();
         if (!this.arena && !this.activeRace && !this.save.player.raceReturn && !ship.captured && ship.faction === 'pirates') {
             if (credited || this.ships.some(s => s.id === attackerId && s.role === 'patrol' && s.faction !== 'pirates'))
                 pirateKilled(this.save, ship.pilot?.tier);
@@ -12699,6 +12720,7 @@ export class GameSession extends FieldCollision {
             return;
         }
         suspendBattle(this);
+        this.leaveStorySite();
         cancelReserve(this);
         const cargoBeforeTow = cargoMass(this.save.player);
         const missilesLost = launcherMagazineEntries(this.save.player).reduce((sum, rack) => sum + rack.rounds, 0);
@@ -12807,7 +12829,7 @@ export class GameSession extends FieldCollision {
     // A warrant owns its approach even while terrain loads or the formation
     // is waiting for a clear entry. Other flights keep the local danger.
     warrantVisit(destination) {
-        if (this.waveOwner || this.laneDrop) return this.waveOwner ?? this.laneDrop;
+        if (this.waveOwner || this.laneDrop || this.relayPatrol) return this.waveOwner ?? this.laneDrop ?? this.relayPatrol;
         const {player,world,activeMissions} = this.save;
         for (const job of activeMissions) {
             if (!job.plan || !job.hideout || job.escapedVisit || world.rival?.originalWarrant === job.id
@@ -12832,6 +12854,7 @@ export class GameSession extends FieldCollision {
             || ship.missionId || ship.targetId?.startsWith('hire-') || ship.targetId === 'player' && this.shipTracksPlayer(ship));
     }
     updateBountySpawns() {
+        if (this.relayPatrol)return;
         if (this.waveOwner) return tickBattle(this);
         if (this.save.player.dockedAt || this.playerDocking || this.activeRace || this.galaxyJump) return;
         const nest = localNest(this.save.world, this.save.player.systemId);
@@ -15016,6 +15039,7 @@ export class GameSession extends FieldCollision {
         this.save.player.systemId = LOCATIONS[locationId].systemId;
         this.clearCombatDebris();
         suspendBattle(this);
+        this.leaveStorySite();
         for (const m of this.save.activeMissions) if (m.plan) delete m.escapedVisit;
         this.save.player.dockedAt = locationId;
         this.lostTargetId = undefined;
@@ -15214,6 +15238,7 @@ export class GameSession extends FieldCollision {
             this.updateActiveInstance(true);
             this.updateAssetWarmup(true);
             this.ensureInitialTraffic();
+            if(locationId==='helix' && this.save.story?.ch1.step===7)this.save.story.ch1.departed=true;
             this.handleTutorialEvent('launched', { fromLocationId: locationId, foodCargo: this.save.player.cargo.food ?? 0 });
             this.restoreTutorialRuntime();
             spawnCrew(this);
@@ -15783,7 +15808,8 @@ export class GameSession extends FieldCollision {
         const node=combatWreckNode(wreck);this.wreckNodes.push(node);
         if(!captured)announceWreckDrop(this,wreck,node);
         this.renderer.addCombatLootNode?.(node);this.obstacleGridBuiltAt=-Infinity;
-        this.persistSave();return wreck;
+        if(!ship.unmarked)this.persistSave();
+        return wreck;
     }
     inventoryCommand(action,args={}) {
         if(this.arena)return {ok:false,code:'Career inventory only.'};
@@ -16542,7 +16568,7 @@ export class GameSession extends FieldCollision {
                     variant: ship.variant ?? shipVariantForRole(ship.role),
                     heading,
                     subtitle: identified
-                        ? `${this.shipRoleLabel(ship)} · ${ship.surrendered ? t('SURRENDERED') : ship.hostile ? t('HOSTILE') : t(FACTION_LABEL(ship.faction))}${this.save.world.time < (ship.distressUntil ?? 0) ? ` · ${t('DISTRESS')}` : ''}`
+                        ? `${this.shipRoleLabel(ship)} · ${ship.surrendered ? t('SURRENDERED') : ship.hostile ? t('HOSTILE') : ship.unmarked ? t('NO ID') : t(FACTION_LABEL(ship.faction))}${this.save.world.time < (ship.distressUntil ?? 0) ? ` · ${t('DISTRESS')}` : ''}`
                         : `${t('UNKNOWN VESSEL')} · ${t('NO ID')}`,
                     // The monitor's readout line carries the pilot profile so a
                     // locked target's habits are visible at a glance — job and
@@ -16672,14 +16698,16 @@ export class GameSession extends FieldCollision {
                 const range = signal ? signalScanDistance(location, this.save.player.position) : distance;
                 hudTarget = {
                     kind: 'location',
-                    name: signal?.name ?? location.name,
-                    readout: signal?.state === 'unknown'
+                    name: target.id===RELAY?t(location.name):signal?.name ?? location.name,
+                    readout: target.id===RELAY && this.save.story?.ch1.step===3
+                        ? t('RELAY LOG · {percent}%',{percent:Math.floor(100*this.save.story.ch1.read/READ_SECONDS)})
+                        : signal?.state === 'unknown'
                         ? (range <= stats.scanRange ? t('SCANNING…') : t('SCAN WITHIN {scanRange} km', {scanRange:formatNumber(stats.scanRange)}))
                         : signal?.progress?.toUpperCase(),
                     signalMark: signal?.mark,
                     description: signal?.detail,
                     contents: signal?.progress ? {material:'', detail:signal.detail} : undefined,
-                    subtitle: location.discoveryRouteId && this.readyJumpPoint()?.id === location.id
+                    subtitle: target.id===RELAY ? t('RESTRICTED APPROACH') : location.discoveryRouteId && this.readyJumpPoint()?.id === location.id
                         ? t('ACTIVATE HYPERDRIVE') : `${t(location.kind.toUpperCase())} · ${t('NAV POINT')}`,
                     objectKind: location.kind,
                     distance: range,
@@ -16922,7 +16950,7 @@ export class GameSession extends FieldCollision {
             const name = identified ? ship.name : t('UNRESOLVED CONTACT');
             const subtitle = faint
                 ? t('FAINT SENSOR RETURN')
-                : `${identified ? this.shipRoleLabel(ship) : t('UNKNOWN VESSEL')} · ${identified ? (ship.hostile ? t('HOSTILE') : t(FACTION_LABEL(ship.faction))) : t('NO ID')}${ghost ? ` · ${t('CONTACT LOST')}` : ''}${distressActive ? ` · ${t('DISTRESS CALL')}` : ''}`;
+                : `${identified ? this.shipRoleLabel(ship) : t('UNKNOWN VESSEL')} · ${identified ? (ship.hostile ? t('HOSTILE') : ship.unmarked ? t('NO ID') : t(FACTION_LABEL(ship.faction))) : t('NO ID')}${ghost ? ` · ${t('CONTACT LOST')}` : ''}${distressActive ? ` · ${t('DISTRESS CALL')}` : ''}`;
             const contact = buildContact('ship', ship.id, name, subtitle, ghost ? (ship.lastSeenPosition ?? ship.position) : ship.position, dockSensorRange(dockLight(this,ship.position),shipRange), ship.hostile, false, ghost);
             if (contact) {
                 contact.ghost = ghost;
@@ -17344,7 +17372,7 @@ export class GameSession extends FieldCollision {
 const FACTION_LABEL = faction => FACTION_NAMES[faction] ?? faction;
 
 Object.assign(GameSession.prototype,ArenaRunMethods,ArenaStagingMethods);
-Object.assign(GameSession.prototype,CampaignWingMethods);
+Object.assign(GameSession.prototype,CampaignWingMethods,StoryRuntimeMethods);
 Object.assign(GameSession.prototype,TutorialRuntimeMethods);
 
 Object.assign(GameSession.prototype,ExplorationMethods,DistressMethods);

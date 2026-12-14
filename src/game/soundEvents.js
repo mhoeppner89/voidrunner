@@ -35,6 +35,7 @@ export const SOUND_EVENTS = {
     'lance-fire': {bus:'world',range:2000,layers:[['lance-shot',.95]]},
     'ecm-hum': {bus:'world',range:650,layers:[['ecm-loop',.42]]},
     'ecm-collapse': {bus:'world',range:1000,layers:[['ecm-die',.8]]},
+    'lane-handshake': {bus:'cockpit',layers:[0,1.8,3.6,5.4].map(delay=>['signal-ping',.22,{delay,rate:.82}])},
     'radar-jam': {bus:'cockpit',spacing:2,layers:[['jam-static',.55]]},
     // Barrage flak: a ragged rocket per rack, a staccato HE crack per burst
     // (no sub boom, so a salvo stays readable), shrapnel on our own hull.

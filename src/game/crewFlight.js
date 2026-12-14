@@ -203,6 +203,9 @@ export function publishCrew(session) {
     for(const s of session.ships) if(live(s))cards.push({index:s.crewSlot,name:s.name,hullId:s.hullId,
         order:s.crewPilot.flight.retreat?'breakoff':s.crewPilot.order,hull:s.hull,maxHull:s.maxHull,shield:s.shield,
         maxShield:s.maxShield,retreat:s.crewPilot.flight.retreat});
+    const paul=session.storyPaul;
+    if(paul?.hull>0)cards.push({index:2,name:paul.name,hullId:paul.hullId,order:session.save.wingOrder,hull:paul.hull,
+        maxHull:paul.maxHull,shield:paul.shield,maxShield:paul.maxShield,poweredDown:!!paul.poweredDown});
     session.ui.setWingTactics?.(cards,cards.length);
 }
 export function orderCrew(session,order,index) {

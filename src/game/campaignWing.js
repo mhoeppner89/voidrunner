@@ -4,7 +4,7 @@
 // range gates and the target doctrine are shared (see wingOrders.js); this
 // module is only the story side of it: who is on the wing, how a story
 // companion flies an order, and where the order is remembered.
-import {orderCrew} from './crewFlight.js';
+import {orderCrew,publishCrew} from './crewFlight.js';
 import {normalizeWingOrder,nextWingOrder,WING_ORDERS,acknowledgeWing,WING_ORDER_GATE,wingOrderTarget,wingOrderPilotDistance,nearestWingThreat} from './wingOrders.js';
 import {getTutorialQuest,isTutorialActive} from './tutorialCampaign.js';
 import {setFlag} from './quests.js';
@@ -86,7 +86,12 @@ export const CampaignWingMethods={
     // land here and route to whichever wing is flying.
     wingOrderCommand(order,wing){
         if(this.arena?.run)return this.setWingOrder(order,wing);
-        if(!this.arena && this.save.wing?.deployed.length)return orderCrew(this,order,wing);
+        if(!this.arena && this.save.wing?.deployed.length){
+            if(this.storyPaul && wing===2)return this.setCampaignWingOrder(order);
+            const changed=orderCrew(this,order,wing);
+            if(this.storyPaul && wing==null)this.setCampaignWingOrder(order);
+            return changed;
+        }
         return this.setCampaignWingOrder(order);
     },
     // The companion's per-frame decision, consumed by updateTutorialCompanion.
@@ -154,6 +159,7 @@ export const CampaignWingMethods={
     // drains rather than disappearing with her). No companion — before the
     // lesson or after the story — means no card at all.
     publishCampaignWing(){
+        if(this.save.wing?.deployed.length && !this.arena)return publishCrew(this);
         const companions=(this.ships??[]).filter(s=>s.tutorialCompanion&&s.hull>0);
         if(!campaignWingUnlocked(this.save)||this.arena?.run)return this.ui.setWingTactics?.([],0);
         this.ui.setWingTactics?.(companions.map((s,index)=>({index,order:normalizeWingOrder(this.save.wingOrder),name:s.name,hullId:s.hullId,hull:Math.max(0,s.hull),maxHull:s.maxHull??1,shield:Math.max(0,s.poweredDown?0:s.shield),maxShield:s.maxShield??1,poweredDown:Boolean(s.poweredDown)})),companions.length);

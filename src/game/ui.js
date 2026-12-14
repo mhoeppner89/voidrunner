@@ -39,6 +39,7 @@ import { shipTopDownProfile, shipProfilePath } from './shipTopDownProfile.js';
 import { defaultSettings, saveGame } from './save.js';
 import { getLanguage, t } from './i18n.js';
 import { PaintedCockpit, hasPaintedCockpit, paintedCockpitAssets } from './cockpitArtwork.js';
+import {storyPeople,storyConversation,storyObjective,finishStoryScene,COPY,SCRIP,storyCargo} from './storyCampaign.js';
 import { BAR_MESSAGES, CAIRN_LEAD } from './localContracts.js';
 import { ADVENTURE_DIALOGUES, dialogueText } from './adventureDialogues.js';
 import { HULL_TRADE_IN_RATE, quoteShipTrade } from './shipTrade.js';
@@ -2828,6 +2829,8 @@ export class GameUI {
             case 'dismiss-mission-settlements':
                 this.actions?.acknowledgeMissionSettlements?.();
                 break;
+            case 'refuse-copy':
+                this.actions?.refuseCopy?.();this.showShipMenu();break;
             case 'adventure-choice':
                 this.advanceAdventure(Number(element.dataset.choiceId));
                 break;
@@ -3302,7 +3305,8 @@ export class GameUI {
             dealerOpen(this.save.player, loc) && hasLocationService(loc, 'shipyard') ? tab('market:shipyard', market === 'shipyard', UI_TERMS.shipyard, 'shipyard') : '',
             this.denUnlockedAt(loc) ? tab('market:den', market === 'den', "SMUGGLER'S DEN", 'den') : '',
             hasAnyLocationService(loc, ['repair', 'ordnance']) ? tab('services', this.dockTerminal === 'services', 'SERVICES', 'repair', needsService ? '!' : undefined) : '',
-            hasLocationService(loc, 'bar') ? tab('bar:people', bar === 'people', socialVenueKey(venue), 'bar') : '',
+            hasLocationService(loc, 'bar') ? tab('bar:people', bar === 'people', socialVenueKey(venue), 'bar') :
+                storyPeople(this.save,loc).some(p=>p.id==='tamsin-orl') ? tab('bar:people',bar==='people','Relay office','bar') : '',
             hasAnyLocationService(loc, ['missions', 'race']) ? tab('bar:missions', bar === 'missions', missionBoardKey(venue), 'contracts', offers.length || undefined) : '',
             this.localGuildIds().length ? tab('bar:guilds', bar === 'guilds', 'GUILDS', 'guilds') : '',
         ].filter(Boolean);
@@ -3365,7 +3369,7 @@ export class GameUI {
                 : 'concourse';
         const terminal = this.dockTerminal ? this.renderDockTab(this.dockTerminal) : '';
         const notices = this.renderDockNotice() + (this.dockTerminal==='concourse'?this.crewReceipt():'');
-        const story = tutorialCampaignSummary(this.save);
+        const story = this.save.story?.ch1.step ? this.save.story.ch1 : tutorialCampaignSummary(this.save);
         // One bar names the place and the screen. The old three tiers (station
         // header, terminal tab row, in-panel title) said the same thing twice
         // and spent a phone's entire first screen before any content showed.
@@ -3452,6 +3456,10 @@ export class GameUI {
       </div>`;
     }
     renderTutorialNotice() {
+        if(this.save?.story?.ch1.step){
+            const objective=storyObjective(this.save);
+            return objective ? `<section class="ship-menu-missions"><h3>${t('The Last Call')}</h3><p class="story-current-objective">${escapeHtml(t(objective))}</p></section>` : '';
+        }
         const card = tutorialCardContent(this.save);
         if (!card) return '';
         const fitting = card.stepId === 'fit-upgrade';
@@ -3818,6 +3826,8 @@ export class GameUI {
     contactInPort(person, locationId = this.dockLocation) {
         if (locationId !== 'helix' || person.id !== 'rin-vek')
             return true;
+        const step=this.save.story?.ch1.step;
+        if(step)return step===1 || step>=6;
         const quest = getTutorialQuest(this.save);
         if (!quest || quest.flags?.skipped === true)
             return true;
@@ -3826,7 +3836,7 @@ export class GameUI {
         return !['galaxy-map', 'cross-meridian-gate'].includes(quest.stepId);
     }
     barPeople(locationId = this.dockLocation) {
-        const people=[...(LOCATIONS[locationId]?.people ?? []),...tutorialPeople(this.save,locationId)];
+        const people=[...(LOCATIONS[locationId]?.people ?? []),...tutorialPeople(this.save,locationId),...storyPeople(this.save,locationId)];
         if(locationId===this.save.player.dockedAt && crewAvailable(this.save) && this.save.wing)
             people.push({id:'crew',name:t('Flight broker'),role:'HIRE PILOTS',portraitFaction:'independents',portraitIndex:3});
         const report = locationId === this.save.player.dockedAt && this.barMarketEvent();
@@ -3906,6 +3916,12 @@ export class GameUI {
         this.barPersonId = undefined;
         this.dialogueTopic = 'greeting';
         this.renderDock();
+        const chapter=storyConversation(this.save,person.id,this.dockLocation);
+        if(chapter){
+            this.startAdventure(person,chapter);
+            this.adventure.greetingPending=false;
+            return;
+        }
         if (person.report) {
             const news = {text:marketLine(person.report, 'patron'), deed:person.report, channel:'patron',
                 choices:[{label:t('TRADE TIP'), next:'tip'}]};
@@ -4260,6 +4276,7 @@ export class GameUI {
         const state = this.adventure;
         if (!state) return;
         if(state.voice)this.voice?.stop(state.voice);
+        if(completed && state.script?.chapterStep)finishStoryScene(this.save,state.script.chapterStep);
         if (state.conversationId)
             this.actions?.finishTutorialBriefing?.(state.conversationId, completed);
         this.adventureHistory ??= [];
@@ -4284,33 +4301,37 @@ export class GameUI {
         const state = this.adventure, panel = this.root.querySelector('#adventure-panel');
         if (!state || !panel) return;
         const node = this.adventureNode();
-        const signalOnly=state.person.id==='exploration-signal'&&!state.person.portraitFaction;
+        const family=node.speaker==='mara'||node.speaker==='rin';
+        const person=family ? LOCATIONS.helix.people.find(p=>p.id===node.speaker+'-vek') : state.person;
+        const label=node.radio ? node.speaker==='concord-flagship'?t('Flagship'):'Wanderer' : person.name;
+        const signalOnly=node.radio || state.person.id==='exploration-signal'&&!state.person.portraitFaction;
         if (panel.dataset) panel.dataset.signalOnly=String(signalOnly);
         const text = dialogueText(node.text,getLanguage());
         const identity = state.nodeId ?? node;
         if (state.lastRendered !== identity && !state.history) {
             const scene=state.script && Object.keys(ADVENTURE_DIALOGUES).find(key=>ADVENTURE_DIALOGUES[key]===state.script);
-            const speaker=state.voiceSpeaker ?? (state.person.id==='exploration-signal' ? state.person.name : state.person.id || state.person.name);
+            const speaker=node.speaker ?? state.voiceSpeaker ?? (state.person.id==='exploration-signal' ? state.person.name : state.person.id || state.person.name);
             const source=scene && state.script.nodes[state.nodeId];
             const actor=({'rin-vek':'rin','mara-vek':'mara'})[speaker]??speaker;
             const id=scene ? [actor,'adventuredialogues',scene,'nodes',state.nodeId,...(state.noPrologue&&source?.noPrologue?.text?['noprologue']:[]),'text'].join('.') : undefined;
             if (node.deed) node.deed.heard[node.channel] = this.save.world.time;
-            state.voice=node.silent ? undefined : this.voice?.play(speaker,text,{id,radio:Boolean(state.space),story:true});
-            state.transcript.push({speaker:state.person.name,text});
+            if(state.lastRendered==='hold' && state.script?.chapterStep===1)this.actions?.recordingEnd?.();
+            state.voice=node.silent ? undefined : this.voice?.play(speaker,text,{id,radio:Boolean(state.space||node.radio),story:true});
+            state.transcript.push({speaker:label,text});
             state.lastRendered = identity;
         }
         const choices = node.choices ?? [{label:this.adventureLabel('Weiter','Continue'),next:node.next ?? '@end'}];
         const art = !state.space ? ACTIVE_DOCK_ART_BY_LOCATION[LOCATIONS[this.dockLocation]?.serviceArt ?? dockArtId(this.dockLocation)]?.bar : undefined;
         panel.style.backgroundImage = art ? `linear-gradient(90deg,rgba(2,8,16,.35),rgba(2,8,16,.90)),url("${art}")` : '';
         panel.classList.remove('is-hidden');
-        panel.setAttribute('aria-label',state.person.name);
+        panel.setAttribute('aria-label',label);
         panel.innerHTML = `
           <header class="adventure-heading"><span>${state.space ? this.adventureLabel('FUNKVERBINDUNG · FLUG PAUSIERT','COMMS LINK · FLIGHT PAUSED') : escapeHtml(LOCATIONS[this.dockLocation]?.name ?? '')}</span>
             <button data-ui-command="adventure-exit">${this.adventureLabel('Gespräch verlassen','Leave conversation')}</button></header>
           <div class="adventure-stage">
-            ${signalOnly?'':`<figure class="adventure-portrait">${this.portraitImage(state.person.id,state.person.name,state.person.portraitFaction,state.person.portraitIndex)}<figcaption>${escapeHtml(state.person.name)}${state.person.relationship ? `<small>${escapeHtml(t(state.person.relationship))}</small>` : ''}</figcaption></figure>`}
+            ${signalOnly?'':`<figure class="adventure-portrait">${this.portraitImage(person.id,person.name,person.portraitFaction,person.portraitIndex)}<figcaption>${escapeHtml(label)}${person.relationship ? `<small>${escapeHtml(t(person.relationship))}</small>` : ''}</figcaption></figure>`}
             <section class="adventure-dialogue">
-              <h2>${escapeHtml(state.person.name)}</h2>
+              <h2>${escapeHtml(label)}</h2>
               ${state.history ? `<div class="adventure-transcript" tabindex="0">${[...(this.adventureHistory ?? []),...state.transcript].map(entry=>`<p><b>${escapeHtml(entry.speaker)}</b><br>${escapeHtml(entry.text)}</p>`).join('')}</div>` : `
                 ${node.mission ? `<section class="adventure-mission" aria-label="${this.adventureLabel('Auftrag','Mission')}">
                   <p class="adventure-mission-kicker">${escapeHtml(node.mission.kicker)}</p>
@@ -5771,9 +5792,9 @@ export class GameUI {
         // Resolve the same catalogue definition used by the inventory first.
         const definition=entry.kind==='equipment'?(OUTFIT_ITEMS[entry.item?.id]??OUTFIT_ITEMS[entry.item?.baseId]):entry.kind==='drone'?OUTFIT_ITEMS[entry.type+'-drone']:undefined;
         const item=definition?{...definition,...(entry.kind==='equipment'?entry.item:{}),baseName:definition.baseName??definition.name}:undefined;
-        const commodity=entry.kind==='cargo'?COMMODITIES[entry.tutorialRecorder?'electronics':entry.commodity]:undefined;
+        const commodity=entry.kind==='cargo'?COMMODITIES[entry.tutorialRecorder||entry.commodity===SCRIP?'electronics':entry.commodity]:undefined;
         if(!item&&!commodity)return;
-        const key=entry.tutorialRecorder?'mission:flight-recorder':commodity?'cargo:'+commodity.id:entry.kind+':'+(entry.item?.id??entry.type);
+        const key=entry.commodity===SCRIP?SCRIP:entry.tutorialRecorder?'mission:flight-recorder':commodity?'cargo:'+commodity.id:entry.kind+':'+(entry.item?.id??entry.type);
         const queue=this.spacePickupQueue??=[];
         const current=this.spacePickupReceipt;
         const existing=current?.key===key&&current.until>(this.save?.world.time??0)?current:queue.find(p=>p.key===key);
@@ -5782,7 +5803,7 @@ export class GameUI {
         if(queue.length>=32)queue.shift();
         // Rare and better finds jump the queue and stay up longer.
         const rank=item&&entry.kind==='equipment'?rarityRank(item.rarity):0;
-        const receipt={key,quantity,item,rank,commodity:commodity?.id,name:entry.tutorialRecorder?t('Recorder'):commodity?t(commodity.name):equipmentName(item)};
+        const receipt={key,quantity,item,rank,commodity:commodity?.id,name:entry.commodity===SCRIP?t(storyCargo[SCRIP]):entry.tutorialRecorder?t('Recorder'):commodity?t(commodity.name):equipmentName(item)};
         if(rank>=2)queue.unshift(receipt);else queue.push(receipt);
     }
     updateSpacePickup() {
@@ -7544,7 +7565,7 @@ export class GameUI {
         const crew = this.wingTacticsCrew ?? [];
         if (!crew.length)
             return '';
-        const groups = crew.slice(0, 2).map((entry) => {
+        const groups = crew.slice(0, 3).map((entry) => {
             const current = normalizeWingOrder(entry.order);
             const label = entry.name ? `${t('WING')} ${Number(entry.index) + 1} · ${entry.name}` : `${t('WING')} ${Number(entry.index) + 1}`;
             const buttons = WING_ORDERS.map((order) => `<button type="button" data-ui-command="wing-order" data-wing-value="${order}" data-wing-index="${entry.index}" aria-pressed="${current === order}" class="${current === order ? 'is-selected' : ''}">${t(WING_ORDER_LABEL[order])}</button>`).join('');
@@ -7650,7 +7671,7 @@ export class GameUI {
             <header><span>${t('PIRATE ULTIMATUM')}</span><em>${t('{seconds}s', { seconds: standoff.secondsLeft })}</em></header>
             <b class="standoff-demand">${escapeHtml(standoff.label)}</b>
             <small>${escapeHtml(who)}</small>
-            <div class="standoff-actions">${comply}${shortfall ? `<span>${escapeHtml(shortfall)}</span>` : ''}</div>
+            <div class="standoff-actions">${comply}${demand.commodity===COPY?`<button data-ui-command="refuse-copy">${t('Refuse')}</button>`:''}${shortfall ? `<span>${escapeHtml(shortfall)}</span>` : ''}</div>
           </aside>`;
         })();
         const droneCount = Object.keys(player.droneFleet?.unitsById ?? {}).length;
@@ -7955,7 +7976,7 @@ export class GameUI {
         const rail=this.root.querySelector('#hud-wing-tactics');
         if(!rail)return;
         const previousCount=rail.children.length;
-        const list=this.wingTacticsCrew.slice(0,2);
+        const list=this.wingTacticsCrew.slice(0,3);
         // Retire cards for wingmen that are gone (dead, or no wing at all).
         for(const card of [...rail.children])
             if(!list.some(entry=>String(entry.index)===card.dataset.wingIndex))card.remove?.();
