@@ -81,9 +81,9 @@ Objective line: *Get clear of the wreck.*
 
 Three ships already hold station in sight of the arriving pilot. A Red Njord and a Red Njord Barrage cover opposite sides of the approach. Between them, a Red Brigid launches Balors from four damageable bays. A lost fighter takes 30 seconds to replace. Kestrel and two escorts jump in on the pilot. The pilot takes fire from several directions immediately. Against a pilot who holds course, the first Barrage salvo should arrive within 20 seconds, with the usual warning and BREAK cue.
 
-> **Kestrel:** "I know that transponder. Wanderer."
+> **Kestrel:** "Ada Vek's kid. Thought so."
 
-Kestrel recognises the family ship's transponder. The pilot now knows the other side knows the Wanderer.
+Kestrel knows whose child the pilot is. The other side knows the family, and the player knows it.
 
 The fleet stays with the extraction for 90 seconds. Kestrel is an ace and the Artemis holds at 35% hull even under sustained fire. Damaging Kestrel cannot end the operation early. The escorts and cutters can be destroyed. If both cutters are lost, Kestrel uses the Artemis grapple to take the core.
 

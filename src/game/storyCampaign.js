@@ -155,7 +155,7 @@ export const STORY_LINES={
     envelope:line('tamsin-orl',"The relay only kept the envelope. The words are on your recorder, or in the flagship's comms core. Nobody ever pulled that. It's still out in the Mourning Line.",
         'Das Relais hat nur die Verbindungsdaten gespeichert. Das Gespräch selbst ist auf deinem Rekorder oder im Funkspeicher des Flaggschiffs. Den hat nie jemand geborgen. Er liegt noch draußen in der Mourning Line.'),
     warning:line('vey-kestrel',"Wrong wreck, pilot. Turn around.",'Falsches Wrack. Dreh um.',true),
-    recognize:line('vey-kestrel',"I know that transponder. Wanderer.",'Die Kennung kenne ich. Wanderer.',true),
+    recognize:line('vey-kestrel',"Ada Vek's kid. Thought so.",'Ada Veks Kind. Dachte ich mir.',true),
     leave:line('vey-kestrel',"You were never here. Keep it that way.",'Du warst nie hier. Dabei bleibt’s.',true),
     cleanup:line('pirate-veteran-b',"Got it. Now clean up.",'Hab sie. Jetzt räumt auf.',true),
     engines:line('paul',"Engines are gone. I'm making for the wrecks. Don't let them finish me.",
