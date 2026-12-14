@@ -12,34 +12,34 @@ export const tutorialMiningQuantity = save => save?.activeMissions?.find(m=>m.id
 // Story progress is separate from the restrictions used during guided lessons.
 const definitions = [
     ['meet-family',1,'The Family Ship','Meet Mara and Rin in the Helix bar.','Talk to both of them before buying your first cargo.','helix'],
-    ['buy-supplies',1,'The Family Ship','Buy the maximum Protein at Helix.','Buy Protein at the Helix market.','helix'],
+    ['buy-supplies',1,'The Family Ship','Buy the maximum Protein at Helix.','Select Protein in {ui.trade}, then choose {ui.buyMax}.','helix'],
     ['launch-helix',1,'The Family Ship','Launch from Helix.','The cargo is aboard. Rin will meet you outside.','vesper'],
     ['plot-vesper',2,'First Flight','Select Vesper on the navigation map.','Open the centre radar, select VESPER and close the map.','vesper'],
     ['flight-checks',2,'First Flight','Try the flight controls with Rin.','Follow Rin’s instructions on the comms display.','vesper'],
     ['fly-vesper',2,'First Flight','Fly to Vesper and land.','Follow Rin’s approach instructions after hyperdrive ends at Vesper.','vesper'],
-    ['sell-supplies',2,'First Flight','Sell all Protein at Vesper.','Sell the Protein at the Vesper market.','vesper'],
-    ['fit-upgrade',2,'First Flight','Install the gifted reactor.','Fit the reactor in Equipment.','vesper'],
-    ['mining-contract',3,'Blood in the Belt','Talk to Rin, then accept the mining contract.',"Take the foundry's mining contract from the bar board.",'vesper'],
+    ['sell-supplies',2,'First Flight','Sell all Protein at Vesper.','Open {ui.trade}, select the Protein from Helix and tap {ui.sellAll}.','vesper'],
+    ['fit-upgrade',2,'First Flight','Install the gifted reactor.','Open {ui.equipment}, select the Reactor Upgrade and tap {ui.install} to fit it in a free utility mount.','vesper'],
+    ['mining-contract',3,'Blood in the Belt','Talk to Rin, then accept the mining contract.','Talk to Rin, then accept the marked mining contract on the bar’s mission board.','vesper'],
     ['mine-shardbelt',3,'Blood in the Belt','Mine 6 units of ore from the marked deposit.','Fly to the Shattered Crown. Select the marked deposit, wait for its scan, then deploy your miners.','shardbelt'],
     ['return-mining',3,'Blood in the Belt','Return to Vesper with the ore.','Select Vesper and engage HYPERDRIVE. Your drones return automatically.','vesper'],
     ['raider-standoff',3,'Blood in the Belt','Face the pirate intercept.','Keep moving. Rin is checking the pirate’s ship.','vesper'],
     ['defeat-raider',3,'Blood in the Belt','Defeat Ash Moth.','Tap or click a ship to target it, or cycle with the right monitor. Hold Space or the right FIRE button to shoot. Press Y or tap Rin’s upper-right display to change her orders.','vesper'],
     ['land-mining',3,'Blood in the Belt','Land at Vesper and collect your contract payment.','Select Vesper and approach slowly. Your mining contract settles on landing.','vesper'],
     ['salvage-briefing',4,'The Wrecks Remember','Talk to Rin in Vesper’s bar.','Rin has a survey job for you before she leaves to gather information.','vesper'],
-    ['fit-pdc',4,'The Wrecks Remember','Switch your drone bay to PDC drones.','Fit the point-defence drone in Equipment.','vesper'],
+    ['fit-pdc',4,'The Wrecks Remember','Switch your drone bay to PDC drones.','Open {ui.equipment}, select the PDC drone in cargo and install it in {ui.droneBay} 1.','vesper'],
     ['survey-graveyard',4,'The Wrecks Remember','Chart the major wrecks in Mourning Line.','Fly alone to Mourning Line. Fly within 100 km of each survey star to chart it.','mourning-line'],
     ['rescue-paul',4,'The Wrecks Remember','Help Paul defeat the three Balors.','Paul’s Freya is under attack beside the cruiser. Destroy the pirate ships.','mourning-line'],
     ['talk-paul',4,'The Wrecks Remember','Answer Paul’s transmission.','Paul wants to thank you. Open his comms message.','mourning-line'],
     ['survey-carrier',4,'The Wrecks Remember','Chart the remaining wrecks with Paul.','Follow the survey markers to the carrier. Paul is on your wing.','mourning-line'],
     ['carrier-wait',4,'The Wrecks Remember','Stay near the carrier with Paul.','Keep close to the carrier while Paul checks the old flight deck.','mourning-line'],
-    ['hide-patrol',4,'The Wrecks Remember','Switch off your transponder and hide inside the carrier.','Switch off the transponder (XPDR) and hide in the carrier hangar.','mourning-line'],
+    ['hide-patrol',4,'The Wrecks Remember','Switch off your transponder and hide inside the carrier.','Open the left ship monitor, choose Flight and switch the transponder OFF. Enter the marked carrier hangar, lower thrust and do not fire. Five pirates are passing through.','mourning-line'],
     ['return-helix',4,'The Wrecks Remember','Return to Helix and dock.','Switch your transponder ON, select Helix and slow down near the station.','helix'],
     ['mara-debrief',4,'The Wrecks Remember','Talk to Mara at Helix.','Mara is waiting in the bar.','helix'],
     ['earn-standing',5,'Your Own Course','Earn and equip your ship.','Trade, mine and take contracts in the starting system. Mara will call when your ship and equipment are ready. The jump gate is closed for repairs.','helix'],
     ['meet-cairn',5,'Your Own Course','Meet Rin at Cairn Yard.','Mara has news from Rin. Fly to Cairn and land.','cairn'],
     ['rin-cairn',5,'Your Own Course','Talk to Rin at the {ui.raceDesk} on Cairn Yard.','Rin has a lead on your parents. She is waiting at the {ui.raceDesk}.','cairn'],
     ['launch-black-box',6,'The Black Box','Launch from Cairn.','Rin will join you. Prepare your ship before launching.','mourning-line'],
-    ['salvage-black-box',6,'The Black Box','Salvage the black box beside the frigate wreck.','Shoot the frigate wreckage loose and collect the recorder.','mourning-line'],
+    ['salvage-black-box',6,'The Black Box','Salvage the black box beside the frigate wreck.','Fly to Mourning Line, scan and shoot the marked wreckage, then collect the recorder.','mourning-line'],
     ['black-box-fight',6,'The Black Box','Defeat the five pirate ships.','Four Balors and a Morrigan are closing in. Protect the black box and stay with your wing.','mourning-line'],
     ['deliver-black-box',6,'The Black Box','Bring the black box to Mara at Helix.','Fly to Helix, dock and take the black box to the bar.','helix'],
     ['decode-black-box',6,'The Black Box','Give Mara the black box.','Talk to Mara in the Helix bar. She will decode the recorder.','helix'],
@@ -48,8 +48,8 @@ const definitions = [
 export const TUTORIAL_STEPS = Object.freeze(Object.fromEntries(definitions.map(([id,chapter,chapterTitle,objective,detail,destinationId])=>[id,Object.freeze({id,chapter,chapterTitle,objective,detail,destinationId})])));
 export const TUTORIAL_FLIGHT_LESSONS = [
     {id:'thrust',objective:'Raise thrust and get moving.',detail:'Drag the thrust slider on the left upward.'},
-    {id:'steering',objective:'Turn the ship.',detail:'Steer with WASD or arrow keys on desktop, or the joystick on phone.'},
-    {id:'target-monitor',objective:'Try the target monitor.',detail:'Tap the right monitor to cycle contacts.'},
+    {id:'steering',objective:'Turn the ship.',detail:'Desktop: WASD or arrow keys. Phone: use the joystick. The edge marker points to your selected target.'},
+    {id:'target-monitor',objective:'Try the target monitor.',detail:'Tap the right monitor to cycle contacts. It shows your target and its distance.'},
     {id:'ship-monitor',objective:'Open your ship monitor.',detail:'Tap the left monitor to see your equipment, cargo and mission. Close it to return to flight.'},
 ];
 const integer=value=>Math.max(0,Math.floor(Number(value)||0));
@@ -176,7 +176,7 @@ export const tutorialDialogue=(save,personId)=>{
     const q=getTutorialQuest(save);if(!q||q.flags?.skipped)return;
     if(personId==='mara-vek'&&q.flags.blackBoxDelivered)return 'The black box is safe. Decoding it takes time. I will call when I have something you can use.';
     if(personId==='mara-vek'&&q.stepId==='earn-standing')return 'Rin is following a lead. Take contracts and invest in your ship. I will call when she is back.';
-    if(personId==='rin-vek'&&q.stepId==='mining-contract')return 'The foundry job is on the board. Take it and we go.';
+    if(personId==='rin-vek'&&q.stepId==='mining-contract')return 'Open the mission board and accept the marked mining contract.';
     if(personId==='rin-vek'&&q.stepId==='fit-pdc')return TUTORIAL_STEPS['fit-pdc'].detail;
     if(personId==='rin-vek'&&q.stepId==='launch-black-box')return 'I am ready. Launch when you have prepared your ship.';
     if(personId==='paul'&&q.flags.paulInvited&&['rin-cairn','launch-black-box'].includes(q.stepId))return 'I will meet you outside. My repair drones are ready.';
@@ -214,7 +214,7 @@ const CARD_COPY = Object.freeze({
     "talk-paul": ["Open Paul’s comms message.", ""],
     "survey-carrier": ["Chart the remaining wrecks with Paul.", "Fly within 100 km of each survey star."],
     "carrier-wait": ["Stay with Paul near the carrier.", ""],
-    "hide-patrol": ["Switch your transponder OFF.", "Use the XPDR switch on the dash."],
+    "hide-patrol": ["Switch your transponder OFF.", "Open the left ship monitor."],
     "return-helix": ["Return to Helix.", ""],
     "mara-debrief": ["Talk to Mara in the bar.", ""],
     "earn-standing": ["Earn money and upgrade your ship.", ""],

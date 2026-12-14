@@ -261,8 +261,8 @@ export function preservePoolIds(lines, previous=[]) {
     }
     return lines;
 }
-export function collectVoiceSources() {
-    const cast={}, ids=new Map();
+export async function extract() {
+    const cast={}, ids=new Map(), overrides=await readJson(join(author,'overrides.json'));
     function add(file,key,who,value,opts={}) {
         for (const speaker of [].concat(who)) {
             const line=makeLine(file,key,speaker,value,opts);
@@ -276,13 +276,8 @@ export function collectVoiceSources() {
     for (const job of BAR_MESSAGES.values())
         add('localContracts', job.id + '.briefing', aliases[job.personId] ?? job.personId, job.briefing, {context:'station'});
     stationScript(add,cast);chatterScript(add);flightGuidance(add);inlineScript(add);distressScript(add);deedScript(add);marketScript(add);
-    return {cast,lines:[...ids.values()]};
-}
-export async function extract() {
-    const {cast,lines:sources}=collectVoiceSources();
-    const overrides=await readJson(join(author,'overrides.json'));
     const previous=await optionalJson(join(author,'script.json'));
-    const lines=preservePoolIds(sources,previous?.lines && [...new Map(previous.lines.map(l=>[l.templateId??l.id,l.templateId?{...l,id:l.templateId}:l])).values()]);
+    const lines=preservePoolIds([...ids.values()],previous?.lines && [...new Map(previous.lines.map(l=>[l.templateId??l.id,l.templateId?{...l,id:l.templateId}:l])).values()]);
     const byId=new Map(lines.map(line=>[line.id,line]));
     if (byId.size!==lines.length) throw Error('Duplicate voice IDs');
     for (const [id,{register}] of Object.entries(overrides)) {

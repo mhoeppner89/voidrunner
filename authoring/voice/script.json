@@ -126,17 +126,17 @@
         "key": "dialogueResponse.2"
       },
       "text": {
-        "en": "Nothing new on the board. Come back later.",
-        "de": "Nichts Neues am Brett. Komm später wieder."
+        "en": "Nothing fresh is posted right now. Check back after the board turns over.",
+        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
       },
       "hash": {
-        "en": "83efc5c3f44a86d2a0a0dff1cf08c09b98cc5195e907f36b1c13f86c9e37a785",
-        "de": "4ccc91238d0410169a08b91d384a88560e241cdf32c5f4347cb950be341e7ed7"
+        "en": "af004e2282aff1281f1a52e12bcf826e8aeb51413567082f9aa7227bbe30f349",
+        "de": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc"
       },
       "flags": [],
       "spoken": {
-        "de": "Nichts Neues am Brett. Komm später wieder.",
-        "en": "Nothing new on the board. Come back later."
+        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
+        "en": "Nothing fresh is posted right now. Check back after the board turns over."
       }
     },
     {
@@ -195,17 +195,17 @@
         "key": "dialogueResponse.5"
       },
       "text": {
-        "en": "Back already? Your job's still open.",
-        "de": "Schon zurück? Dein Auftrag läuft noch."
+        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details.",
+        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel."
       },
       "hash": {
-        "en": "00e23ebd59e342676020669aba21f5acc3f980fb233d828e71e50e69ad43fc1f",
-        "de": "26b7237e2961b564878068212053570714254e4652dc3b790f1834cb2f040c06"
+        "en": "4d8971971634d272ef06d7d4fa5ab305af3649f26a9ac239a8e621e0cdf1fdbf",
+        "de": "773947bea7c1b9dbf0909f3eebf0768f2460e05a445b48fe6297f1beef241465"
       },
       "flags": [],
       "spoken": {
-        "de": "Schon zurück? Dein Auftrag läuft noch.",
-        "en": "Back already? Your job's still open."
+        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel.",
+        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details."
       }
     },
     {
@@ -563,17 +563,17 @@
         "key": "dialogueResponse.2"
       },
       "text": {
-        "en": "Nothing new on the board. Come back later.",
-        "de": "Nichts Neues am Brett. Komm später wieder."
+        "en": "Nothing fresh is posted right now. Check back after the board turns over.",
+        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
       },
       "hash": {
-        "en": "83efc5c3f44a86d2a0a0dff1cf08c09b98cc5195e907f36b1c13f86c9e37a785",
-        "de": "4ccc91238d0410169a08b91d384a88560e241cdf32c5f4347cb950be341e7ed7"
+        "en": "af004e2282aff1281f1a52e12bcf826e8aeb51413567082f9aa7227bbe30f349",
+        "de": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc"
       },
       "flags": [],
       "spoken": {
-        "de": "Nichts Neues am Brett. Komm später wieder.",
-        "en": "Nothing new on the board. Come back later."
+        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
+        "en": "Nothing fresh is posted right now. Check back after the board turns over."
       }
     },
     {
@@ -632,17 +632,17 @@
         "key": "dialogueResponse.5"
       },
       "text": {
-        "en": "Back already? Your job's still open.",
-        "de": "Schon zurück? Dein Auftrag läuft noch."
+        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details.",
+        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel."
       },
       "hash": {
-        "en": "00e23ebd59e342676020669aba21f5acc3f980fb233d828e71e50e69ad43fc1f",
-        "de": "26b7237e2961b564878068212053570714254e4652dc3b790f1834cb2f040c06"
+        "en": "4d8971971634d272ef06d7d4fa5ab305af3649f26a9ac239a8e621e0cdf1fdbf",
+        "de": "773947bea7c1b9dbf0909f3eebf0768f2460e05a445b48fe6297f1beef241465"
       },
       "flags": [],
       "spoken": {
-        "de": "Schon zurück? Dein Auftrag läuft noch.",
-        "en": "Back already? Your job's still open."
+        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel.",
+        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details."
       }
     },
     {
@@ -1023,17 +1023,17 @@
         "key": "dialogueResponse.2"
       },
       "text": {
-        "en": "Nothing new on the board. Come back later.",
-        "de": "Nichts Neues am Brett. Komm später wieder."
+        "en": "Nothing fresh is posted right now. Check back after the board turns over.",
+        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
       },
       "hash": {
-        "en": "83efc5c3f44a86d2a0a0dff1cf08c09b98cc5195e907f36b1c13f86c9e37a785",
-        "de": "4ccc91238d0410169a08b91d384a88560e241cdf32c5f4347cb950be341e7ed7"
+        "en": "af004e2282aff1281f1a52e12bcf826e8aeb51413567082f9aa7227bbe30f349",
+        "de": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc"
       },
       "flags": [],
       "spoken": {
-        "de": "Nichts Neues am Brett. Komm später wieder.",
-        "en": "Nothing new on the board. Come back later."
+        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
+        "en": "Nothing fresh is posted right now. Check back after the board turns over."
       }
     },
     {
@@ -1092,17 +1092,17 @@
         "key": "dialogueResponse.5"
       },
       "text": {
-        "en": "Back already? Your job's still open.",
-        "de": "Schon zurück? Dein Auftrag läuft noch."
+        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details.",
+        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel."
       },
       "hash": {
-        "en": "00e23ebd59e342676020669aba21f5acc3f980fb233d828e71e50e69ad43fc1f",
-        "de": "26b7237e2961b564878068212053570714254e4652dc3b790f1834cb2f040c06"
+        "en": "4d8971971634d272ef06d7d4fa5ab305af3649f26a9ac239a8e621e0cdf1fdbf",
+        "de": "773947bea7c1b9dbf0909f3eebf0768f2460e05a445b48fe6297f1beef241465"
       },
       "flags": [],
       "spoken": {
-        "de": "Schon zurück? Dein Auftrag läuft noch.",
-        "en": "Back already? Your job's still open."
+        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel.",
+        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details."
       }
     },
     {
@@ -1391,17 +1391,17 @@
         "key": "dialogueResponse.2"
       },
       "text": {
-        "en": "Nothing new on the board. Come back later.",
-        "de": "Nichts Neues am Brett. Komm später wieder."
+        "en": "Nothing fresh is posted right now. Check back after the board turns over.",
+        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
       },
       "hash": {
-        "en": "83efc5c3f44a86d2a0a0dff1cf08c09b98cc5195e907f36b1c13f86c9e37a785",
-        "de": "4ccc91238d0410169a08b91d384a88560e241cdf32c5f4347cb950be341e7ed7"
+        "en": "af004e2282aff1281f1a52e12bcf826e8aeb51413567082f9aa7227bbe30f349",
+        "de": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc"
       },
       "flags": [],
       "spoken": {
-        "de": "Nichts Neues am Brett. Komm später wieder.",
-        "en": "Nothing new on the board. Come back later."
+        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
+        "en": "Nothing fresh is posted right now. Check back after the board turns over."
       }
     },
     {
@@ -1460,17 +1460,17 @@
         "key": "dialogueResponse.5"
       },
       "text": {
-        "en": "Back already? Your job's still open.",
-        "de": "Schon zurück? Dein Auftrag läuft noch."
+        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details.",
+        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel."
       },
       "hash": {
-        "en": "00e23ebd59e342676020669aba21f5acc3f980fb233d828e71e50e69ad43fc1f",
-        "de": "26b7237e2961b564878068212053570714254e4652dc3b790f1834cb2f040c06"
+        "en": "4d8971971634d272ef06d7d4fa5ab305af3649f26a9ac239a8e621e0cdf1fdbf",
+        "de": "773947bea7c1b9dbf0909f3eebf0768f2460e05a445b48fe6297f1beef241465"
       },
       "flags": [],
       "spoken": {
-        "de": "Schon zurück? Dein Auftrag läuft noch.",
-        "en": "Back already? Your job's still open."
+        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel.",
+        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details."
       }
     },
     {
@@ -1851,17 +1851,17 @@
         "key": "dialogueResponse.2"
       },
       "text": {
-        "en": "Nothing new on the board. Come back later.",
-        "de": "Nichts Neues am Brett. Komm später wieder."
+        "en": "Nothing fresh is posted right now. Check back after the board turns over.",
+        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
       },
       "hash": {
-        "en": "83efc5c3f44a86d2a0a0dff1cf08c09b98cc5195e907f36b1c13f86c9e37a785",
-        "de": "4ccc91238d0410169a08b91d384a88560e241cdf32c5f4347cb950be341e7ed7"
+        "en": "af004e2282aff1281f1a52e12bcf826e8aeb51413567082f9aa7227bbe30f349",
+        "de": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc"
       },
       "flags": [],
       "spoken": {
-        "de": "Nichts Neues am Brett. Komm später wieder.",
-        "en": "Nothing new on the board. Come back later."
+        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
+        "en": "Nothing fresh is posted right now. Check back after the board turns over."
       }
     },
     {
@@ -1874,17 +1874,17 @@
         "key": "dialogueResponse.5"
       },
       "text": {
-        "en": "Back already? Your job's still open.",
-        "de": "Schon zurück? Dein Auftrag läuft noch."
+        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details.",
+        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel."
       },
       "hash": {
-        "en": "00e23ebd59e342676020669aba21f5acc3f980fb233d828e71e50e69ad43fc1f",
-        "de": "26b7237e2961b564878068212053570714254e4652dc3b790f1834cb2f040c06"
+        "en": "4d8971971634d272ef06d7d4fa5ab305af3649f26a9ac239a8e621e0cdf1fdbf",
+        "de": "773947bea7c1b9dbf0909f3eebf0768f2460e05a445b48fe6297f1beef241465"
       },
       "flags": [],
       "spoken": {
-        "de": "Schon zurück? Dein Auftrag läuft noch.",
-        "en": "Back already? Your job's still open."
+        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel.",
+        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details."
       }
     },
     {
@@ -2242,17 +2242,17 @@
         "key": "dialogueResponse.2"
       },
       "text": {
-        "en": "Nothing new on the board. Come back later.",
-        "de": "Nichts Neues am Brett. Komm später wieder."
+        "en": "Nothing fresh is posted right now. Check back after the board turns over.",
+        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
       },
       "hash": {
-        "en": "83efc5c3f44a86d2a0a0dff1cf08c09b98cc5195e907f36b1c13f86c9e37a785",
-        "de": "4ccc91238d0410169a08b91d384a88560e241cdf32c5f4347cb950be341e7ed7"
+        "en": "af004e2282aff1281f1a52e12bcf826e8aeb51413567082f9aa7227bbe30f349",
+        "de": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc"
       },
       "flags": [],
       "spoken": {
-        "de": "Nichts Neues am Brett. Komm später wieder.",
-        "en": "Nothing new on the board. Come back later."
+        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
+        "en": "Nothing fresh is posted right now. Check back after the board turns over."
       }
     },
     {
@@ -2311,17 +2311,17 @@
         "key": "dialogueResponse.5"
       },
       "text": {
-        "en": "Back already? Your job's still open.",
-        "de": "Schon zurück? Dein Auftrag läuft noch."
+        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details.",
+        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel."
       },
       "hash": {
-        "en": "00e23ebd59e342676020669aba21f5acc3f980fb233d828e71e50e69ad43fc1f",
-        "de": "26b7237e2961b564878068212053570714254e4652dc3b790f1834cb2f040c06"
+        "en": "4d8971971634d272ef06d7d4fa5ab305af3649f26a9ac239a8e621e0cdf1fdbf",
+        "de": "773947bea7c1b9dbf0909f3eebf0768f2460e05a445b48fe6297f1beef241465"
       },
       "flags": [],
       "spoken": {
-        "de": "Schon zurück? Dein Auftrag läuft noch.",
-        "en": "Back already? Your job's still open."
+        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel.",
+        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details."
       }
     },
     {
@@ -2771,17 +2771,17 @@
         "key": "dialogueResponse.2"
       },
       "text": {
-        "en": "Nothing new on the board. Come back later.",
-        "de": "Nichts Neues am Brett. Komm später wieder."
+        "en": "Nothing fresh is posted right now. Check back after the board turns over.",
+        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
       },
       "hash": {
-        "en": "83efc5c3f44a86d2a0a0dff1cf08c09b98cc5195e907f36b1c13f86c9e37a785",
-        "de": "4ccc91238d0410169a08b91d384a88560e241cdf32c5f4347cb950be341e7ed7"
+        "en": "af004e2282aff1281f1a52e12bcf826e8aeb51413567082f9aa7227bbe30f349",
+        "de": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc"
       },
       "flags": [],
       "spoken": {
-        "de": "Nichts Neues am Brett. Komm später wieder.",
-        "en": "Nothing new on the board. Come back later."
+        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
+        "en": "Nothing fresh is posted right now. Check back after the board turns over."
       }
     },
     {
@@ -2840,17 +2840,17 @@
         "key": "dialogueResponse.5"
       },
       "text": {
-        "en": "Back already? Your job's still open.",
-        "de": "Schon zurück? Dein Auftrag läuft noch."
+        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details.",
+        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel."
       },
       "hash": {
-        "en": "00e23ebd59e342676020669aba21f5acc3f980fb233d828e71e50e69ad43fc1f",
-        "de": "26b7237e2961b564878068212053570714254e4652dc3b790f1834cb2f040c06"
+        "en": "4d8971971634d272ef06d7d4fa5ab305af3649f26a9ac239a8e621e0cdf1fdbf",
+        "de": "773947bea7c1b9dbf0909f3eebf0768f2460e05a445b48fe6297f1beef241465"
       },
       "flags": [],
       "spoken": {
-        "de": "Schon zurück? Dein Auftrag läuft noch.",
-        "en": "Back already? Your job's still open."
+        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel.",
+        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details."
       }
     },
     {
@@ -3231,17 +3231,17 @@
         "key": "dialogueResponse.2"
       },
       "text": {
-        "en": "Nothing new on the board. Come back later.",
-        "de": "Nichts Neues am Brett. Komm später wieder."
+        "en": "Nothing fresh is posted right now. Check back after the board turns over.",
+        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
       },
       "hash": {
-        "en": "83efc5c3f44a86d2a0a0dff1cf08c09b98cc5195e907f36b1c13f86c9e37a785",
-        "de": "4ccc91238d0410169a08b91d384a88560e241cdf32c5f4347cb950be341e7ed7"
+        "en": "af004e2282aff1281f1a52e12bcf826e8aeb51413567082f9aa7227bbe30f349",
+        "de": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc"
       },
       "flags": [],
       "spoken": {
-        "de": "Nichts Neues am Brett. Komm später wieder.",
-        "en": "Nothing new on the board. Come back later."
+        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
+        "en": "Nothing fresh is posted right now. Check back after the board turns over."
       }
     },
     {
@@ -3254,17 +3254,17 @@
         "key": "dialogueResponse.5"
       },
       "text": {
-        "en": "Back already? Your job's still open.",
-        "de": "Schon zurück? Dein Auftrag läuft noch."
+        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details.",
+        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel."
       },
       "hash": {
-        "en": "00e23ebd59e342676020669aba21f5acc3f980fb233d828e71e50e69ad43fc1f",
-        "de": "26b7237e2961b564878068212053570714254e4652dc3b790f1834cb2f040c06"
+        "en": "4d8971971634d272ef06d7d4fa5ab305af3649f26a9ac239a8e621e0cdf1fdbf",
+        "de": "773947bea7c1b9dbf0909f3eebf0768f2460e05a445b48fe6297f1beef241465"
       },
       "flags": [],
       "spoken": {
-        "de": "Schon zurück? Dein Auftrag läuft noch.",
-        "en": "Back already? Your job's still open."
+        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel.",
+        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details."
       }
     },
     {
@@ -3645,17 +3645,17 @@
         "key": "dialogueResponse.2"
       },
       "text": {
-        "en": "Nothing new on the board. Come back later.",
-        "de": "Nichts Neues am Brett. Komm später wieder."
+        "en": "Nothing fresh is posted right now. Check back after the board turns over.",
+        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
       },
       "hash": {
-        "en": "83efc5c3f44a86d2a0a0dff1cf08c09b98cc5195e907f36b1c13f86c9e37a785",
-        "de": "4ccc91238d0410169a08b91d384a88560e241cdf32c5f4347cb950be341e7ed7"
+        "en": "af004e2282aff1281f1a52e12bcf826e8aeb51413567082f9aa7227bbe30f349",
+        "de": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc"
       },
       "flags": [],
       "spoken": {
-        "de": "Nichts Neues am Brett. Komm später wieder.",
-        "en": "Nothing new on the board. Come back later."
+        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
+        "en": "Nothing fresh is posted right now. Check back after the board turns over."
       }
     },
     {
@@ -3714,17 +3714,17 @@
         "key": "dialogueResponse.5"
       },
       "text": {
-        "en": "Back already? Your job's still open.",
-        "de": "Schon zurück? Dein Auftrag läuft noch."
+        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details.",
+        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel."
       },
       "hash": {
-        "en": "00e23ebd59e342676020669aba21f5acc3f980fb233d828e71e50e69ad43fc1f",
-        "de": "26b7237e2961b564878068212053570714254e4652dc3b790f1834cb2f040c06"
+        "en": "4d8971971634d272ef06d7d4fa5ab305af3649f26a9ac239a8e621e0cdf1fdbf",
+        "de": "773947bea7c1b9dbf0909f3eebf0768f2460e05a445b48fe6297f1beef241465"
       },
       "flags": [],
       "spoken": {
-        "de": "Schon zurück? Dein Auftrag läuft noch.",
-        "en": "Back already? Your job's still open."
+        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel.",
+        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details."
       }
     },
     {
@@ -4059,17 +4059,17 @@
         "key": "mara-cairn.nodes.call.text"
       },
       "text": {
-        "de": "Rin ist zurück und hat eine Spur zu euren Eltern. Sie wartet am RENNBÜRO auf Cairn Yard.",
-        "en": "Rin is back with a lead on your parents. She's waiting at the RACE DESK on Cairn Yard."
+        "de": "Rin ist zurück und hat eine Spur zu euren Eltern. Sie wartet im RENNBÜRO auf Cairn Yard. Flieg hin und sprich mit ihr.",
+        "en": "Rin is back with a lead on your parents. She is waiting at the RACE DESK on Cairn Yard. Fly there and speak with her."
       },
       "hash": {
-        "de": "4c00bb8987f71630de4a0bf6f4c4b3774f91e75a190714ce5ce8f9a7a0023514",
-        "en": "45c56dbe2c9e0467d96cc523c42df389e1b1333c5b541f5de292be01f2b4344d"
+        "de": "7f778479db23480ce5ee9a066db8d9be4d45410c4eb7ac34ea2d3e64d1b91832",
+        "en": "a7366f5f6c1aa5f95555371bd3bbb81612c092a9888eb57ecdacc2a8ce37a242"
       },
       "flags": [],
       "spoken": {
-        "de": "Rin ist zurück und hat eine Spur zu euren Eltern. Sie wartet am Rennbüro auf Cairn Yard.",
-        "en": "Rin is back with a lead on your parents. She's waiting at the Race desk on Cairn Yard."
+        "de": "Rin ist zurück und hat eine Spur zu euren Eltern. Sie wartet im Rennbüro auf Cairn Yard. Flieg hin und sprich mit ihr.",
+        "en": "Rin is back with a lead on your parents. She is waiting at the Race desk on Cairn Yard. Fly there and speak with her."
       }
     },
     {
@@ -4151,17 +4151,17 @@
         "key": "mara.nodes.work.noPrologue.text"
       },
       "text": {
-        "de": "Das Schiff gehört dir. Helix hat Fracht, die Bar hat Arbeit. Der Rest liegt bei dir.",
-        "en": "The ship is yours. Helix has cargo and the bar has work. The rest is up to you."
+        "de": "Das Schiff gehört dir. Unter Handel kannst du günstig einkaufen und dort verkaufen, wo die Ware gebraucht wird. In der Bar kannst du Aufträge annehmen, um Geld zu verdienen.",
+        "en": "The ship is yours. Under Trade, you can buy goods cheaply and sell them where they are needed. You can take contracts in the bar to earn money."
       },
       "hash": {
-        "de": "be8a50bda88089b484ff1bf03ff02c1939e5ac02a33bb0bc2b6641aaac19814a",
-        "en": "5167ea7ab10a063d789fd08fce2361c376e3b4072e624036780b0853ac6740a6"
+        "de": "ecf35cf1b69ae13aa07afea7529b75de03a880627259f4deeff0768fb4b27f56",
+        "en": "9fbd73e89c053dde45cecb1778a8ef855221a2ce2e916daca3a8a73ccd0c01d6"
       },
       "flags": [],
       "spoken": {
-        "de": "Das Schiff gehört dir. Helix hat Fracht, die Bar hat Arbeit. Der Rest liegt bei dir.",
-        "en": "The ship is yours. Helix has cargo and the bar has work. The rest is up to you."
+        "de": "Das Schiff gehört dir. Unter Handel kannst du günstig einkaufen und dort verkaufen, wo die Ware gebraucht wird. In der Bar kannst du Aufträge annehmen, um Geld zu verdienen.",
+        "en": "The ship is yours. Under Trade, you can buy goods cheaply and sell them where they are needed. You can take contracts in the bar to earn money."
       }
     },
     {
@@ -4174,17 +4174,19 @@
         "key": "mara.nodes.work.text"
       },
       "text": {
-        "de": "Das Schiff gehört dir. Protein ist hier auf Helix billig, und auf Vesper fehlt es. Mit vollem Laderaum ist sie träge, aber es lohnt sich.",
-        "en": "The ship is yours. Protein's cheap here on Helix, and Vesper is short of it. A full hold makes her sluggish, but it pays."
+        "de": "Das Schiff gehört dir. Für deinen ersten Flug hätte ich eine Idee, um etwas Geld zu verdienen: Protein ist hier auf Helix günstig und wird auf Vesper gebraucht. Die Ladung macht dein Schiff etwas träger als sonst, aber der Gewinn ist es definitiv wert.",
+        "en": "The ship is yours. I have an idea for earning some money on your first flight: Protein is cheap here on Helix, and Vesper needs it. The cargo will make your ship a little more sluggish than usual, but the profit is definitely worth it."
       },
       "hash": {
-        "de": "d0d6a9f8c3d5bac290305b7229718cd84f832e4bc6ed2f20f82afa85583ad030",
-        "en": "8989a83ad1b546c1342cdb4d5e3b1c8ce7bed4fc8d8878f2695b962e08617fe0"
+        "de": "1d539a458dc91027a7f2dd34454003c4a93271c3496b90fa4fda109aa6312f08",
+        "en": "25533feced1b4e3af62182e4fae1f60151179ef93de5f083ae8df9fc9db7df48"
       },
-      "flags": [],
+      "flags": [
+        "long-tutorial"
+      ],
       "spoken": {
-        "de": "Das Schiff gehört dir. Protein ist hier auf Helix billig, und auf Vesper fehlt es. Mit vollem Laderaum ist sie träge, aber es lohnt sich.",
-        "en": "The ship is yours. Protein's cheap here on Helix, and Vesper is short of it. A full hold makes her sluggish, but it pays."
+        "de": "Das Schiff gehört dir. Für deinen ersten Flug hätte ich eine Idee, um etwas Geld zu verdienen: Protein ist hier auf Helix günstig und wird auf Vesper gebraucht. Die Ladung macht dein Schiff etwas träger als sonst, aber der Gewinn ist es definitiv wert.",
+        "en": "The ship is yours. I have an idea for earning some money on your first flight: Protein is cheap here on Helix, and Vesper needs it. The cargo will make your ship a little more sluggish than usual, but the profit is definitely worth it."
       }
     },
     {
@@ -4358,17 +4360,17 @@
         "key": "dialogueResponse.2"
       },
       "text": {
-        "en": "Nothing new on the board. Come back later.",
-        "de": "Nichts Neues am Brett. Komm später wieder."
+        "en": "Nothing fresh is posted right now. Check back after the board turns over.",
+        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
       },
       "hash": {
-        "en": "83efc5c3f44a86d2a0a0dff1cf08c09b98cc5195e907f36b1c13f86c9e37a785",
-        "de": "4ccc91238d0410169a08b91d384a88560e241cdf32c5f4347cb950be341e7ed7"
+        "en": "af004e2282aff1281f1a52e12bcf826e8aeb51413567082f9aa7227bbe30f349",
+        "de": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc"
       },
       "flags": [],
       "spoken": {
-        "de": "Nichts Neues am Brett. Komm später wieder.",
-        "en": "Nothing new on the board. Come back later."
+        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
+        "en": "Nothing fresh is posted right now. Check back after the board turns over."
       }
     },
     {
@@ -4427,17 +4429,17 @@
         "key": "dialogueResponse.5"
       },
       "text": {
-        "en": "Back already? Your job's still open.",
-        "de": "Schon zurück? Dein Auftrag läuft noch."
+        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details.",
+        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel."
       },
       "hash": {
-        "en": "00e23ebd59e342676020669aba21f5acc3f980fb233d828e71e50e69ad43fc1f",
-        "de": "26b7237e2961b564878068212053570714254e4652dc3b790f1834cb2f040c06"
+        "en": "4d8971971634d272ef06d7d4fa5ab305af3649f26a9ac239a8e621e0cdf1fdbf",
+        "de": "773947bea7c1b9dbf0909f3eebf0768f2460e05a445b48fe6297f1beef241465"
       },
       "flags": [],
       "spoken": {
-        "de": "Schon zurück? Dein Auftrag läuft noch.",
-        "en": "Back already? Your job's still open."
+        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel.",
+        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details."
       }
     },
     {
@@ -4795,17 +4797,17 @@
         "key": "dialogueResponse.2"
       },
       "text": {
-        "en": "Nothing new on the board. Come back later.",
-        "de": "Nichts Neues am Brett. Komm später wieder."
+        "en": "Nothing fresh is posted right now. Check back after the board turns over.",
+        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
       },
       "hash": {
-        "en": "83efc5c3f44a86d2a0a0dff1cf08c09b98cc5195e907f36b1c13f86c9e37a785",
-        "de": "4ccc91238d0410169a08b91d384a88560e241cdf32c5f4347cb950be341e7ed7"
+        "en": "af004e2282aff1281f1a52e12bcf826e8aeb51413567082f9aa7227bbe30f349",
+        "de": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc"
       },
       "flags": [],
       "spoken": {
-        "de": "Nichts Neues am Brett. Komm später wieder.",
-        "en": "Nothing new on the board. Come back later."
+        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
+        "en": "Nothing fresh is posted right now. Check back after the board turns over."
       }
     },
     {
@@ -4818,17 +4820,17 @@
         "key": "dialogueResponse.5"
       },
       "text": {
-        "en": "Back already? Your job's still open.",
-        "de": "Schon zurück? Dein Auftrag läuft noch."
+        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details.",
+        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel."
       },
       "hash": {
-        "en": "00e23ebd59e342676020669aba21f5acc3f980fb233d828e71e50e69ad43fc1f",
-        "de": "26b7237e2961b564878068212053570714254e4652dc3b790f1834cb2f040c06"
+        "en": "4d8971971634d272ef06d7d4fa5ab305af3649f26a9ac239a8e621e0cdf1fdbf",
+        "de": "773947bea7c1b9dbf0909f3eebf0768f2460e05a445b48fe6297f1beef241465"
       },
       "flags": [],
       "spoken": {
-        "de": "Schon zurück? Dein Auftrag läuft noch.",
-        "en": "Back already? Your job's still open."
+        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel.",
+        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details."
       }
     },
     {
@@ -5255,17 +5257,17 @@
         "key": "dialogueResponse.2"
       },
       "text": {
-        "en": "Nothing new on the board. Come back later.",
-        "de": "Nichts Neues am Brett. Komm später wieder."
+        "en": "Nothing fresh is posted right now. Check back after the board turns over.",
+        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
       },
       "hash": {
-        "en": "83efc5c3f44a86d2a0a0dff1cf08c09b98cc5195e907f36b1c13f86c9e37a785",
-        "de": "4ccc91238d0410169a08b91d384a88560e241cdf32c5f4347cb950be341e7ed7"
+        "en": "af004e2282aff1281f1a52e12bcf826e8aeb51413567082f9aa7227bbe30f349",
+        "de": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc"
       },
       "flags": [],
       "spoken": {
-        "de": "Nichts Neues am Brett. Komm später wieder.",
-        "en": "Nothing new on the board. Come back later."
+        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
+        "en": "Nothing fresh is posted right now. Check back after the board turns over."
       }
     },
     {
@@ -5278,17 +5280,17 @@
         "key": "dialogueResponse.5"
       },
       "text": {
-        "en": "Back already? Your job's still open.",
-        "de": "Schon zurück? Dein Auftrag läuft noch."
+        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details.",
+        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel."
       },
       "hash": {
-        "en": "00e23ebd59e342676020669aba21f5acc3f980fb233d828e71e50e69ad43fc1f",
-        "de": "26b7237e2961b564878068212053570714254e4652dc3b790f1834cb2f040c06"
+        "en": "4d8971971634d272ef06d7d4fa5ab305af3649f26a9ac239a8e621e0cdf1fdbf",
+        "de": "773947bea7c1b9dbf0909f3eebf0768f2460e05a445b48fe6297f1beef241465"
       },
       "flags": [],
       "spoken": {
-        "de": "Schon zurück? Dein Auftrag läuft noch.",
-        "en": "Back already? Your job's still open."
+        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel.",
+        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details."
       }
     },
     {
@@ -5623,17 +5625,17 @@
         "key": "dialogueResponse.2"
       },
       "text": {
-        "en": "Nothing new on the board. Come back later.",
-        "de": "Nichts Neues am Brett. Komm später wieder."
+        "en": "Nothing fresh is posted right now. Check back after the board turns over.",
+        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
       },
       "hash": {
-        "en": "83efc5c3f44a86d2a0a0dff1cf08c09b98cc5195e907f36b1c13f86c9e37a785",
-        "de": "4ccc91238d0410169a08b91d384a88560e241cdf32c5f4347cb950be341e7ed7"
+        "en": "af004e2282aff1281f1a52e12bcf826e8aeb51413567082f9aa7227bbe30f349",
+        "de": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc"
       },
       "flags": [],
       "spoken": {
-        "de": "Nichts Neues am Brett. Komm später wieder.",
-        "en": "Nothing new on the board. Come back later."
+        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
+        "en": "Nothing fresh is posted right now. Check back after the board turns over."
       }
     },
     {
@@ -5692,17 +5694,17 @@
         "key": "dialogueResponse.5"
       },
       "text": {
-        "en": "Back already? Your job's still open.",
-        "de": "Schon zurück? Dein Auftrag läuft noch."
+        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details.",
+        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel."
       },
       "hash": {
-        "en": "00e23ebd59e342676020669aba21f5acc3f980fb233d828e71e50e69ad43fc1f",
-        "de": "26b7237e2961b564878068212053570714254e4652dc3b790f1834cb2f040c06"
+        "en": "4d8971971634d272ef06d7d4fa5ab305af3649f26a9ac239a8e621e0cdf1fdbf",
+        "de": "773947bea7c1b9dbf0909f3eebf0768f2460e05a445b48fe6297f1beef241465"
       },
       "flags": [],
       "spoken": {
-        "de": "Schon zurück? Dein Auftrag läuft noch.",
-        "en": "Back already? Your job's still open."
+        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel.",
+        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details."
       }
     },
     {
@@ -6083,17 +6085,17 @@
         "key": "dialogueResponse.2"
       },
       "text": {
-        "en": "Nothing new on the board. Come back later.",
-        "de": "Nichts Neues am Brett. Komm später wieder."
+        "en": "Nothing fresh is posted right now. Check back after the board turns over.",
+        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
       },
       "hash": {
-        "en": "83efc5c3f44a86d2a0a0dff1cf08c09b98cc5195e907f36b1c13f86c9e37a785",
-        "de": "4ccc91238d0410169a08b91d384a88560e241cdf32c5f4347cb950be341e7ed7"
+        "en": "af004e2282aff1281f1a52e12bcf826e8aeb51413567082f9aa7227bbe30f349",
+        "de": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc"
       },
       "flags": [],
       "spoken": {
-        "de": "Nichts Neues am Brett. Komm später wieder.",
-        "en": "Nothing new on the board. Come back later."
+        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
+        "en": "Nothing fresh is posted right now. Check back after the board turns over."
       }
     },
     {
@@ -6106,17 +6108,17 @@
         "key": "dialogueResponse.5"
       },
       "text": {
-        "en": "Back already? Your job's still open.",
-        "de": "Schon zurück? Dein Auftrag läuft noch."
+        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details.",
+        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel."
       },
       "hash": {
-        "en": "00e23ebd59e342676020669aba21f5acc3f980fb233d828e71e50e69ad43fc1f",
-        "de": "26b7237e2961b564878068212053570714254e4652dc3b790f1834cb2f040c06"
+        "en": "4d8971971634d272ef06d7d4fa5ab305af3649f26a9ac239a8e621e0cdf1fdbf",
+        "de": "773947bea7c1b9dbf0909f3eebf0768f2460e05a445b48fe6297f1beef241465"
       },
       "flags": [],
       "spoken": {
-        "de": "Schon zurück? Dein Auftrag läuft noch.",
-        "en": "Back already? Your job's still open."
+        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel.",
+        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details."
       }
     },
     {
@@ -6451,17 +6453,17 @@
         "key": "dialogueResponse.2"
       },
       "text": {
-        "en": "Nothing new on the board. Come back later.",
-        "de": "Nichts Neues am Brett. Komm später wieder."
+        "en": "Nothing fresh is posted right now. Check back after the board turns over.",
+        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
       },
       "hash": {
-        "en": "83efc5c3f44a86d2a0a0dff1cf08c09b98cc5195e907f36b1c13f86c9e37a785",
-        "de": "4ccc91238d0410169a08b91d384a88560e241cdf32c5f4347cb950be341e7ed7"
+        "en": "af004e2282aff1281f1a52e12bcf826e8aeb51413567082f9aa7227bbe30f349",
+        "de": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc"
       },
       "flags": [],
       "spoken": {
-        "de": "Nichts Neues am Brett. Komm später wieder.",
-        "en": "Nothing new on the board. Come back later."
+        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
+        "en": "Nothing fresh is posted right now. Check back after the board turns over."
       }
     },
     {
@@ -6520,17 +6522,17 @@
         "key": "dialogueResponse.5"
       },
       "text": {
-        "en": "Back already? Your job's still open.",
-        "de": "Schon zurück? Dein Auftrag läuft noch."
+        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details.",
+        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel."
       },
       "hash": {
-        "en": "00e23ebd59e342676020669aba21f5acc3f980fb233d828e71e50e69ad43fc1f",
-        "de": "26b7237e2961b564878068212053570714254e4652dc3b790f1834cb2f040c06"
+        "en": "4d8971971634d272ef06d7d4fa5ab305af3649f26a9ac239a8e621e0cdf1fdbf",
+        "de": "773947bea7c1b9dbf0909f3eebf0768f2460e05a445b48fe6297f1beef241465"
       },
       "flags": [],
       "spoken": {
-        "de": "Schon zurück? Dein Auftrag läuft noch.",
-        "en": "Back already? Your job's still open."
+        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel.",
+        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details."
       }
     },
     {
@@ -6819,17 +6821,17 @@
         "key": "dialogueResponse.2"
       },
       "text": {
-        "en": "Nothing new on the board. Come back later.",
-        "de": "Nichts Neues am Brett. Komm später wieder."
+        "en": "Nothing fresh is posted right now. Check back after the board turns over.",
+        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
       },
       "hash": {
-        "en": "83efc5c3f44a86d2a0a0dff1cf08c09b98cc5195e907f36b1c13f86c9e37a785",
-        "de": "4ccc91238d0410169a08b91d384a88560e241cdf32c5f4347cb950be341e7ed7"
+        "en": "af004e2282aff1281f1a52e12bcf826e8aeb51413567082f9aa7227bbe30f349",
+        "de": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc"
       },
       "flags": [],
       "spoken": {
-        "de": "Nichts Neues am Brett. Komm später wieder.",
-        "en": "Nothing new on the board. Come back later."
+        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
+        "en": "Nothing fresh is posted right now. Check back after the board turns over."
       }
     },
     {
@@ -6842,17 +6844,17 @@
         "key": "dialogueResponse.5"
       },
       "text": {
-        "en": "Back already? Your job's still open.",
-        "de": "Schon zurück? Dein Auftrag läuft noch."
+        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details.",
+        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel."
       },
       "hash": {
-        "en": "00e23ebd59e342676020669aba21f5acc3f980fb233d828e71e50e69ad43fc1f",
-        "de": "26b7237e2961b564878068212053570714254e4652dc3b790f1834cb2f040c06"
+        "en": "4d8971971634d272ef06d7d4fa5ab305af3649f26a9ac239a8e621e0cdf1fdbf",
+        "de": "773947bea7c1b9dbf0909f3eebf0768f2460e05a445b48fe6297f1beef241465"
       },
       "flags": [],
       "spoken": {
-        "de": "Schon zurück? Dein Auftrag läuft noch.",
-        "en": "Back already? Your job's still open."
+        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel.",
+        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details."
       }
     },
     {
@@ -7072,17 +7074,19 @@
         "key": "paul-clear.nodes.identity.text"
       },
       "text": {
-        "de": "Weg sind sie. Transponder wieder an. Patrouillen werden nervös bei Schiffen, die nicht sagen, wer sie sind.",
-        "en": "Gone. Transponder back on. Patrols get nervous about ships that won't say who they are."
+        "de": "Puh, sie sind weg. Steht im Schiffsmonitor noch TRANSPONDER AUS? Schalte den XPDR wieder ein. Wenn er grün leuchtet, sendest du wieder. Ohne Kennung halten Patrouillen dich eher an und scannen deine Fracht. Natürlich sehen sie dich auch erst später, solltest du mal etwas zu verbergen haben…",
+        "en": "Phew, they are gone. Does the ship monitor still read TRANSPONDER OFF? Switch the XPDR back on. When it lights up green, you’re broadcasting again. Without an identity signal, patrols are more likely to stop you and scan your cargo. Of course, it also takes them longer to spot you if you ever have something to hide..."
       },
       "hash": {
-        "de": "dc8abd01f3e17f5fd479202a1993a1d478cc27935dff5951d58e765c9ec618a5",
-        "en": "24ac67622667b94c62d5895513e906c2cca6f92a35c5bbe16f462f3cb4455423"
+        "de": "566573c14d354efb6267e963980917334e93dd9484c12bf717cef5e97c92e7a7",
+        "en": "e89d54e13cb4937b1a43d5b5dc965020bc443cca6f9ab3af80bce5cef171de77"
       },
-      "flags": [],
+      "flags": [
+        "long-tutorial"
+      ],
       "spoken": {
-        "de": "Weg sind sie. Transponder wieder an. Patrouillen werden nervös bei Schiffen, die nicht sagen, wer sie sind.",
-        "en": "Gone. Transponder back on. Patrols get nervous about ships that won't say who they are."
+        "de": "Puh, sie sind weg. Steht im Schiffsmonitor noch Transponder aus? Schalte den Transponder wieder ein. Wenn er grün leuchtet, sendest du wieder. Ohne Kennung halten Patrouillen dich eher an und scannen deine Fracht. Natürlich sehen sie dich auch erst später, solltest du mal etwas zu verbergen haben…",
+        "en": "Phew, they are gone. Does the ship monitor still read Transponder off? Switch the Transponder back on. When it lights up green, you’re broadcasting again. Without an identity signal, patrols are more likely to stop you and scan your cargo. Of course, it also takes them longer to spot you if you ever have something to hide..."
       }
     },
     {
@@ -7141,17 +7145,17 @@
         "key": "paul-hide.nodes.cover.text"
       },
       "text": {
-        "de": "Rein in den Hangar des Trägers. Triebwerke aus, Waffen kalt. Der Rumpf versteckt uns.",
-        "en": "Into the carrier hangar. Engines off, guns cold. The hull hides us."
+        "de": "Flieg dann in den markierten Trägerhangar. Nimm den Schub ganz zurück und feuere nicht. Die Wrackhülle blockiert ihre Sensoren. Ohne Antrieb und Waffen bleiben wir unauffällig.",
+        "en": "Then fly into the marked carrier hangar. Set thrust to zero and do not fire. The wreck blocks their sensors; without engines or weapons, we stay inconspicuous."
       },
       "hash": {
-        "de": "175f5194afcb6b122cc631e1be1ea94632f9869165c7ca93cb32dabd0f4ea4b4",
-        "en": "5fca5dee27d8556ad184f4ffcbfe9ba69065e0e0e16c7b651bccd65e601ceb55"
+        "de": "c4632ca99c96ed3e907e9bbae60548b78093de23bbddc3bdf3d8ea2c6b64db7d",
+        "en": "b0a9bea73db54e31c2f437f4fa57c5c1a8dbf53de5e003b13020a9b858c4f024"
       },
       "flags": [],
       "spoken": {
-        "de": "Rein in den Hangar des Trägers. Triebwerke aus, Waffen kalt. Der Rumpf versteckt uns.",
-        "en": "Into the carrier hangar. Engines off, guns cold. The hull hides us."
+        "de": "Flieg dann in den markierten Trägerhangar. Nimm den Schub ganz zurück und feuere nicht. Die Wrackhülle blockiert ihre Sensoren. Ohne Antrieb und Waffen bleiben wir unauffällig.",
+        "en": "Then fly into the marked carrier hangar. Set thrust to zero and do not fire. The wreck blocks their sensors; without engines or weapons, we stay inconspicuous."
       }
     },
     {
@@ -7164,17 +7168,19 @@
         "key": "paul-hide.nodes.transponder.text"
       },
       "text": {
-        "de": "Fünf. Keine Chance. Transponder aus, wir tauchen ab.",
-        "en": "Five of them. We don't stand a chance. Kill your transponder; we go dark."
+        "de": "Mist! Fünf Piraten, da haben wir keine Chance. Zeit abzutauchen. Leuchtet XPDR am Armaturenbrett grün? Dann sendest du noch. Schalte ihn aus, damit er erlischt. Im Schiffsmonitor steht vor dem Umschalten TRANSPONDER AN. Ohne Transponder senden wir keine Identität und tauchen aus weiter Entfernung nicht auf ihrem Radar auf.",
+        "en": "Damn! Five pirates; we do not stand a chance. Time to disappear. See that green XPDR switch on the dash? If it’s lit, you’re still broadcasting. Switch it off to go dark. The ship monitor reads TRANSPONDER ON while you’re broadcasting. Without a transponder we send no identity signal and will not show up on their radar from far away."
       },
       "hash": {
-        "de": "d65551c8e727ec3a6482257a6a9a29f9f30aa36b3e146052517e84ad11ceff4c",
-        "en": "4206afe115710b8bd37a69b5ed21e28ee9669d262a438397fcbbba174899c7bc"
+        "de": "2e45355bfd57e32135ef2775f21a607ec26024b1cd0733e48b5dab018a089c33",
+        "en": "f6909dc75bdabdbb829621d907cf8c58aaa5a708680157427f5ba35f0ff325e5"
       },
-      "flags": [],
+      "flags": [
+        "long-tutorial"
+      ],
       "spoken": {
-        "de": "Fünf. Keine Chance. Transponder aus, wir tauchen ab.",
-        "en": "Five of them. We don't stand a chance. Kill your transponder; we go dark."
+        "de": "Mist! Fünf Piraten, da haben wir keine Chance. Zeit abzutauchen. Leuchtet Transponder am Armaturenbrett grün? Dann sendest du noch. Schalte ihn aus, damit er erlischt. Im Schiffsmonitor steht vor dem Umschalten Transponder an. Ohne Transponder senden wir keine Identität und tauchen aus weiter Entfernung nicht auf ihrem Radar auf.",
+        "en": "Damn! Five pirates; we do not stand a chance. Time to disappear. See that green Transponder switch on the dash? If it’s lit, you’re still broadcasting. Switch it off to go dark. The ship monitor reads Transponder on while you’re broadcasting. Without a transponder we send no identity signal and will not show up on their radar from far away."
       }
     },
     {
@@ -7256,17 +7262,17 @@
         "key": "paul-rescue.nodes.support.text"
       },
       "text": {
-        "de": "Reparaturdrohnen. Die flicken erst mich, dann alle in der Nähe.",
-        "en": "Repair drones. They patch me first, then whoever's close."
+        "de": "Das sind Reparaturdrohnen. Sie nutzen die Energie meiner Freya und flicken zuerst meine Hülle, dann die von Verbündeten. Bleib dafür höchstens 200 km von mir entfernt.",
+        "en": "Those are repair drones. They use my Freya’s energy to patch my hull first, then nearby allies. Stay within 200 km of me for repairs."
       },
       "hash": {
-        "de": "377fc283a599440902d97657daf9844d6f4d541c950016378908ea393e46d1b6",
-        "en": "c8f64e9d396c73b9d4c6b3fd944eaae352224582a9de7d32d8aabe85d7a82f24"
+        "de": "54fd27a9855efd26ad19dd7e238964f8ef9ab61adba6f1ae1849f93b05c83d3c",
+        "en": "157c8c994ac6270c984db192cfffdb3582bc2501a567c7ab823eeffd7505f6f1"
       },
       "flags": [],
       "spoken": {
-        "de": "Reparaturdrohnen. Die flicken erst mich, dann alle in der Nähe.",
-        "en": "Repair drones. They patch me first, then whoever's close."
+        "de": "Das sind Reparaturdrohnen. Sie nutzen die Energie meiner Freya und flicken zuerst meine Hülle, dann die von Verbündeten. Bleib dafür höchstens zweihundert Kilometer von mir entfernt.",
+        "en": "Those are repair drones. They use my Freya’s energy to patch my hull first, then nearby allies. Stay within two hundred kilometres of me for repairs."
       }
     },
     {
@@ -8059,12 +8065,12 @@
         "key": "tutorialFlightGuidance.align"
       },
       "text": {
-        "en": "Follow the edge marker towards {destination}.",
-        "de": "Folge dem Randmarker in Richtung {destination}."
+        "en": "Turn towards {destination}. Follow its edge marker.",
+        "de": "Richte das Schiff auf {destination} aus. Der Randmarker zeigt die Richtung."
       },
       "hash": {
-        "en": "86498485884191ce6738d0ec1d6b9216583f1c1b4b72e84814c6077ef3cabac2",
-        "de": "2e51dd5719d5aed8089b8d8fa8bf65eab637682015c1797f480f5a120fbd21b8"
+        "en": "64fc155207fe5cb290e966c24c440cd9a5ccf18f614461326ce3696cab03158b",
+        "de": "7703c8f0f840e5c8f7b71f9fbacf0ba66dfee2a7ea9c3f44d8e907801de2eb39"
       },
       "flags": [
         "placeholder"
@@ -8082,12 +8088,12 @@
         "key": "tutorialFlightGuidance.cover"
       },
       "text": {
-        "en": "Fly into the marked carrier hangar.",
-        "de": "Fliege in den markierten Trägerhangar."
+        "en": "Fly into the marked carrier hangar. Its hull will block their sensors.",
+        "de": "Fliege in den markierten Trägerhangar. Seine Hülle schirmt dich vor ihren Sensoren ab."
       },
       "hash": {
-        "en": "77bccc450a8510069ca2f5fbed22f34be82d7dd374d6e97e85cbe6bca13e2018",
-        "de": "ab0aff25807f7a9f881fa5e2d65c4c3c1d932ecee83cc21a6d3c8e87074b44ce"
+        "en": "594bb20834167c2c521c13caec5d51529e7bb465f5dbf16c4a13e374cf5b01d8",
+        "de": "49485394b83af02c2ad52d901b044036be6a8352a3cf5b563ec5b0dfef33d6b0"
       },
       "flags": [],
       "silent": true,
@@ -8126,12 +8132,12 @@
         "key": "tutorialFlightGuidance.dark"
       },
       "text": {
-        "en": "To turn the transponder OFF, hold and release the green XPDR switch on the dash or press B.",
-        "de": "Zum Ausschalten des Transponders halte den grünen XPDR-Schalter am Armaturenbrett kurz gedrückt und lass los oder drücke B."
+        "en": "Turn the transponder OFF in the left monitor, hold and release the green XPDR switch, or press B.",
+        "de": "Schalte den Transponder im linken Monitor AUS, halte den grünen XPDR-Schalter kurz gedrückt und lass los oder drücke B."
       },
       "hash": {
-        "en": "040994d7dc3800a344e387390b2b586c7b363102fd2fd29cdd5026b54bb21e7a",
-        "de": "66083c917f12e8f5c2d9746d6e721f977025ba7779c7b334b7ddff955bb56f81"
+        "en": "85941e3527ef84ac7ee36af7f4ee02279629445c2fb2da5c02246d8e705e58cc",
+        "de": "36d5ad92681494f5f56bf5ba1bfd558a22e6511ba9a3bf7f0a75c0b5e10e37bd"
       },
       "flags": [],
       "silent": true,
@@ -8300,12 +8306,12 @@
         "key": "tutorialFlightGuidance.station-dock"
       },
       "text": {
-        "en": "Set thrust to zero for automatic docking.",
-        "de": "Setze den Schub zum automatischen Andocken auf null."
+        "en": "Set thrust to zero. Docking control will take you in.",
+        "de": "Setze den Schub auf null. Die Dockkontrolle übernimmt den Anflug."
       },
       "hash": {
-        "en": "402b59497136a8fe1f7c20c83d509d448350bc0991a0951927d658cd285eac6e",
-        "de": "45838988a8f4cc8c5df1b7dd6bb374ea792eb756df2a7eea80f88b98106106f5"
+        "en": "2cd6924966a71c9a60735e3574d6e355eefc15957b58d8c0c48b252d5f93ae62",
+        "de": "06cb2dcdd2f633186c0f602b7c9e872d1358b1dc1447b3d44ac9d8c97ca89b69"
       },
       "flags": [],
       "silent": true,
@@ -8342,12 +8348,12 @@
         "key": "tutorialFlightGuidance.transponder"
       },
       "text": {
-        "en": "To turn the transponder ON, hold and release the dark XPDR switch on the dash or press B.",
-        "de": "Zum Einschalten des Transponders halte den dunklen XPDR-Schalter am Armaturenbrett kurz gedrückt und lass los oder drücke B."
+        "en": "The patrol has passed. Turn the transponder ON in the left monitor, hold and release the dark XPDR switch, or press B.",
+        "de": "Die Patrouille ist vorbei. Schalte im linken Monitor den Transponder EIN, halte den dunklen XPDR-Schalter kurz gedrückt und lass los oder drücke B."
       },
       "hash": {
-        "en": "3d59b40619f4ea4ac48bc52a388d0cb0c571d197308f07c120e38c028e5b6fc5",
-        "de": "29399b3ca47602cba77ffe15d2413a29fcdb180b605a90fd4509ff835d83c56a"
+        "en": "2fcfdf4d9cb3f65768de1bf82e54ba6c16668532b68306942a78be80f2795bc7",
+        "de": "9118d2e7bffce1af2823411476c280c076ea864e1a28715cbf5b381ebb1e3533"
       },
       "flags": [],
       "silent": true,
@@ -8453,17 +8459,17 @@
         "key": "dialogueResponse.2"
       },
       "text": {
-        "en": "Nothing new on the board. Come back later.",
-        "de": "Nichts Neues am Brett. Komm später wieder."
+        "en": "Nothing fresh is posted right now. Check back after the board turns over.",
+        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
       },
       "hash": {
-        "en": "83efc5c3f44a86d2a0a0dff1cf08c09b98cc5195e907f36b1c13f86c9e37a785",
-        "de": "4ccc91238d0410169a08b91d384a88560e241cdf32c5f4347cb950be341e7ed7"
+        "en": "af004e2282aff1281f1a52e12bcf826e8aeb51413567082f9aa7227bbe30f349",
+        "de": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc"
       },
       "flags": [],
       "spoken": {
-        "de": "Nichts Neues am Brett. Komm später wieder.",
-        "en": "Nothing new on the board. Come back later."
+        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
+        "en": "Nothing fresh is posted right now. Check back after the board turns over."
       }
     },
     {
@@ -8476,17 +8482,17 @@
         "key": "dialogueResponse.5"
       },
       "text": {
-        "en": "Back already? Your job's still open.",
-        "de": "Schon zurück? Dein Auftrag läuft noch."
+        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details.",
+        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel."
       },
       "hash": {
-        "en": "00e23ebd59e342676020669aba21f5acc3f980fb233d828e71e50e69ad43fc1f",
-        "de": "26b7237e2961b564878068212053570714254e4652dc3b790f1834cb2f040c06"
+        "en": "4d8971971634d272ef06d7d4fa5ab305af3649f26a9ac239a8e621e0cdf1fdbf",
+        "de": "773947bea7c1b9dbf0909f3eebf0768f2460e05a445b48fe6297f1beef241465"
       },
       "flags": [],
       "spoken": {
-        "de": "Schon zurück? Dein Auftrag läuft noch.",
-        "en": "Back already? Your job's still open."
+        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel.",
+        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details."
       }
     },
     {
@@ -85461,17 +85467,17 @@
         "key": "dialogueResponse.2"
       },
       "text": {
-        "en": "Nothing new on the board. Come back later.",
-        "de": "Nichts Neues am Brett. Komm später wieder."
+        "en": "Nothing fresh is posted right now. Check back after the board turns over.",
+        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
       },
       "hash": {
-        "en": "83efc5c3f44a86d2a0a0dff1cf08c09b98cc5195e907f36b1c13f86c9e37a785",
-        "de": "4ccc91238d0410169a08b91d384a88560e241cdf32c5f4347cb950be341e7ed7"
+        "en": "af004e2282aff1281f1a52e12bcf826e8aeb51413567082f9aa7227bbe30f349",
+        "de": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc"
       },
       "flags": [],
       "spoken": {
-        "de": "Nichts Neues am Brett. Komm später wieder.",
-        "en": "Nothing new on the board. Come back later."
+        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
+        "en": "Nothing fresh is posted right now. Check back after the board turns over."
       }
     },
     {
@@ -85484,17 +85490,17 @@
         "key": "dialogueResponse.5"
       },
       "text": {
-        "en": "Back already? Your job's still open.",
-        "de": "Schon zurück? Dein Auftrag läuft noch."
+        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details.",
+        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel."
       },
       "hash": {
-        "en": "00e23ebd59e342676020669aba21f5acc3f980fb233d828e71e50e69ad43fc1f",
-        "de": "26b7237e2961b564878068212053570714254e4652dc3b790f1834cb2f040c06"
+        "en": "4d8971971634d272ef06d7d4fa5ab305af3649f26a9ac239a8e621e0cdf1fdbf",
+        "de": "773947bea7c1b9dbf0909f3eebf0768f2460e05a445b48fe6297f1beef241465"
       },
       "flags": [],
       "spoken": {
-        "de": "Schon zurück? Dein Auftrag läuft noch.",
-        "en": "Back already? Your job's still open."
+        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel.",
+        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details."
       }
     },
     {
@@ -85875,17 +85881,17 @@
         "key": "dialogueResponse.2"
       },
       "text": {
-        "en": "Nothing new on the board. Come back later.",
-        "de": "Nichts Neues am Brett. Komm später wieder."
+        "en": "Nothing fresh is posted right now. Check back after the board turns over.",
+        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
       },
       "hash": {
-        "en": "83efc5c3f44a86d2a0a0dff1cf08c09b98cc5195e907f36b1c13f86c9e37a785",
-        "de": "4ccc91238d0410169a08b91d384a88560e241cdf32c5f4347cb950be341e7ed7"
+        "en": "af004e2282aff1281f1a52e12bcf826e8aeb51413567082f9aa7227bbe30f349",
+        "de": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc"
       },
       "flags": [],
       "spoken": {
-        "de": "Nichts Neues am Brett. Komm später wieder.",
-        "en": "Nothing new on the board. Come back later."
+        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
+        "en": "Nothing fresh is posted right now. Check back after the board turns over."
       }
     },
     {
@@ -85898,17 +85904,17 @@
         "key": "dialogueResponse.5"
       },
       "text": {
-        "en": "Back already? Your job's still open.",
-        "de": "Schon zurück? Dein Auftrag läuft noch."
+        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details.",
+        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel."
       },
       "hash": {
-        "en": "00e23ebd59e342676020669aba21f5acc3f980fb233d828e71e50e69ad43fc1f",
-        "de": "26b7237e2961b564878068212053570714254e4652dc3b790f1834cb2f040c06"
+        "en": "4d8971971634d272ef06d7d4fa5ab305af3649f26a9ac239a8e621e0cdf1fdbf",
+        "de": "773947bea7c1b9dbf0909f3eebf0768f2460e05a445b48fe6297f1beef241465"
       },
       "flags": [],
       "spoken": {
-        "de": "Schon zurück? Dein Auftrag läuft noch.",
-        "en": "Back already? Your job's still open."
+        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel.",
+        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details."
       }
     },
     {
@@ -86153,17 +86159,17 @@
         "key": "cairn.nodes.company.text"
       },
       "text": {
-        "de": "Ich komme mit. Mara sagt, letztes Mal wurde es gefährlich. Der Rekorder müsste noch in den Trümmern der Fregatte stecken; wir müssen ihn freischießen.",
-        "en": "I'm coming with you. Mara says it got dangerous last time. The recorder should still be stuck in the frigate's wreckage; we'll have to shoot it loose."
+        "de": "Ich begleite dich wieder. Mara hat erzählt, dass es beim letzten Mal etwas brenzlig wurde. Wähle beim Fregattenwrack das BLACKBOX-SIGNAL, nähere dich für den Scan und beschieße dann das markierte Wrackteil. Sammle den freigelegten Rekorder ein.",
+        "en": "I will come with you again — Mara said things got a little dangerous last time? At the frigate wreck, select BLACK BOX SIGNAL, approach for the scan, then shoot the marked wreckage. Collect the released recorder."
       },
       "hash": {
-        "de": "361d564ba5c25c0532c0b5706ac15ffbc00eb179fbed7f1a27d858c0edbf9412",
-        "en": "a2f864fa451f427c4209952ef3bc46a576e2d78921724daed11187d5cf063043"
+        "de": "43d41c8cdd3be97fca4d6e3e8967065df614a7b76f77c1e2595f8af38dce67a0",
+        "en": "241d9f65fbea26a673c736584319497f9010ef76a12c7725ccda8886b2487f7a"
       },
       "flags": [],
       "spoken": {
-        "de": "Ich komme mit. Mara sagt, letztes Mal wurde es gefährlich. Der Rekorder müsste noch in den Trümmern der Fregatte stecken; wir müssen ihn freischießen.",
-        "en": "I'm coming with you. Mara says it got dangerous last time. The recorder should still be stuck in the frigate's wreckage; we'll have to shoot it loose."
+        "de": "Ich begleite dich wieder. Mara hat erzählt, dass es beim letzten Mal etwas brenzlig wurde. Wähle beim Fregattenwrack das Blackbox-signal, nähere dich für den Scan und beschieße dann das markierte Wrackteil. Sammle den freigelegten Rekorder ein.",
+        "en": "I will come with you again — Mara said things got a little dangerous last time? At the frigate wreck, select Black box signal, approach for the scan, then shoot the marked wreckage. Collect the released recorder."
       }
     },
     {
@@ -86199,17 +86205,17 @@
         "key": "cairn.nodes.gate.text"
       },
       "text": {
-        "de": "Da bist du. Während ich gewartet habe, hat der hier nicht aufgehört zu reden. Aber zu unseren Eltern: Ich habe endlich eine brauchbare Spur.",
-        "en": "There you are. While I waited, this guy would not stop talking. But about our parents: I finally have a useful lead."
+        "de": "Da bist du. Während ich hier im RENNBÜRO auf dich gewartet habe, hat dieser Typ ohne Pause geredet. Aber jetzt zu unseren Eltern: Ich habe endlich eine brauchbare Spur.",
+        "en": "There you are. While I was waiting for you here at the RACE DESK, this guy would not stop talking. But about our parents: I finally have a useful lead."
       },
       "hash": {
-        "de": "724382388a5cc72f6534f312cac0dc3fc429f79c035b9ce544da8178fdf413f8",
-        "en": "b84ba97a83b29c2e6509f60c3b594f925384a474be0a674467a80589932acde4"
+        "de": "1ce96621e2d98ed54a24e764727081d5d23f8e88818e23a2fa2f8960edb70458",
+        "en": "5509c94338e9e21545ea486530fa41088cf72a0655e6764b0f76833afd46ac59"
       },
       "flags": [],
       "spoken": {
-        "de": "Da bist du. Während ich gewartet habe, hat der hier nicht aufgehört zu reden. Aber zu unseren Eltern: Ich habe endlich eine brauchbare Spur.",
-        "en": "There you are. While I waited, this guy would not stop talking. But about our parents: I finally have a useful lead."
+        "de": "Da bist du. Während ich hier im Rennbüro auf dich gewartet habe, hat dieser Typ ohne Pause geredet. Aber jetzt zu unseren Eltern: Ich habe endlich eine brauchbare Spur.",
+        "en": "There you are. While I was waiting for you here at the Race desk, this guy would not stop talking. But about our parents: I finally have a useful lead."
       }
     },
     {
@@ -86222,17 +86228,17 @@
         "key": "cargo-ready.nodes.launch.text"
       },
       "text": {
-        "de": "Ladung an Bord? Dann los. Wir treffen uns draußen.",
-        "en": "Cargo's aboard? Then let's go. I'll meet you outside."
+        "de": "Die Ladung ist an Bord. Starte mit deinem Schiff von der Dockhalle aus. Ich treffe dich draußen.",
+        "en": "The cargo is aboard. Launch your ship from the dock hall. I will meet you outside."
       },
       "hash": {
-        "de": "8c816aaba733350a63d61eef5a78e1b7a85f1a45681ed1fb8266e568a659fb69",
-        "en": "7b7a8954f38cc46992f94879e5b18c9b3eaff6bf30f7c075d08727ecc893d1af"
+        "de": "a1294e0ce203faa8762a80bafee75ed63ab52826ea0c67a956b812ec6327df6c",
+        "en": "b91b201d025f188b64e4e0d7187c147061b5d5bb1f985a32660854603661b0a0"
       },
       "flags": [],
       "spoken": {
-        "de": "Ladung an Bord? Dann los. Wir treffen uns draußen.",
-        "en": "Cargo's aboard? Then let's go. I'll meet you outside."
+        "de": "Die Ladung ist an Bord. Starte mit deinem Schiff von der Dockhalle aus. Ich treffe dich draußen.",
+        "en": "The cargo is aboard. Launch your ship from the dock hall. I will meet you outside."
       }
     },
     {
@@ -86245,17 +86251,42 @@
         "key": "combat.nodes.scrapper.text"
       },
       "text": {
-        "de": "Ein Pirat in einem rostigen Balor. Davon lassen wir uns nicht einschüchtern. Bleib in Bewegung und halt ihn vor dir. Wenn er genug abbekommt, gibt er wahrscheinlich auf oder flieht.",
-        "en": "One pirate in a rusty Balor. We're not letting that scare us. Keep moving and keep him in front of you. Hurt him enough and he'll probably give up or run."
+        "de": "Nur ein Pirat in einer rostigen Balor – davon lassen wir uns nicht einschüchtern. Das Universum kann gefährlich sein, aber das schaffst du. Bleib in Bewegung und richte dein Visier auf den Gegner. Die Schilde fangen einige Treffer ab. Danach wird die Hülle beschädigt. Viele Piraten ergeben sich dann oder versuchen abzuhauen.",
+        "en": "Just one pirate in a rusty Balor — we will not let that intimidate us. The universe can be dangerous, but you can handle this. Keep moving and bring the enemy into your sights. The shields absorb a few hits; after that, the hull takes damage. Many pirates will surrender or try to run once that happens."
       },
       "hash": {
-        "de": "8bd1cefbdaafdb15a8bd6569c5eefbdedd839d4ccf0877c8780b6f639b85d316",
-        "en": "8946885ecc400a9353ed8fb84479cc9380bf5757a1a6d8e521a615c246e12604"
+        "de": "65220e0b1f61053ae927990a8808ac89d78aa3e1dcb5be1fcb3c1f4c86ad7b63",
+        "en": "e3054e72a317eaa6d99100ca3820f76449fda355a3257d7337bf973650c9e389"
+      },
+      "flags": [
+        "long-tutorial"
+      ],
+      "spoken": {
+        "de": "Nur ein Pirat in einer rostigen Balor – davon lassen wir uns nicht einschüchtern. Das Universum kann gefährlich sein, aber das schaffst du. Bleib in Bewegung und richte dein Visier auf den Gegner. Die Schilde fangen einige Treffer ab. Danach wird die Hülle beschädigt. Viele Piraten ergeben sich dann oder versuchen abzuhauen.",
+        "en": "Just one pirate in a rusty Balor — we will not let that intimidate us. The universe can be dangerous, but you can handle this. Keep moving and bring the enemy into your sights. The shields absorb a few hits; after that, the hull takes damage. Many pirates will surrender or try to run once that happens."
+      }
+    },
+    {
+      "id": "rin.adventuredialogues.combat.nodes.targeting.text",
+      "speaker": "rin",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/adventureDialogues.js",
+        "key": "combat.nodes.targeting.text"
+      },
+      "text": {
+        "de": "Der Pirat ist schon angewählt. Wähle ein anderes Schiff in deinem Sichtfeld oder über den rechten Monitor. Dort siehst du auch seine Schilde und seine Hülle.",
+        "en": "The pirate is already selected. To select another ship, pick it out in view or cycle targets with the right monitor. Its shields and hull appear there too."
+      },
+      "hash": {
+        "de": "705ea4c3c82a829a8134f0a406ceb2bd5b1eeeb380fa7556b39b66e349e93489",
+        "en": "5c6616a9db023170c05350d95b28359bc52fba02b212c16726097ea390887e4b"
       },
       "flags": [],
       "spoken": {
-        "de": "Ein Pirat in einem rostigen Balor. Davon lassen wir uns nicht einschüchtern. Bleib in Bewegung und halt ihn vor dir. Wenn er genug abbekommt, gibt er wahrscheinlich auf oder flieht.",
-        "en": "One pirate in a rusty Balor. We're not letting that scare us. Keep moving and keep him in front of you. Hurt him enough and he'll probably give up or run."
+        "de": "Der Pirat ist schon angewählt. Wähle ein anderes Schiff in deinem Sichtfeld oder über den rechten Monitor. Dort siehst du auch seine Schilde und seine Hülle.",
+        "en": "The pirate is already selected. To select another ship, pick it out in view or cycle targets with the right monitor. Its shields and hull appear there too."
       }
     },
     {
@@ -86268,17 +86299,17 @@
         "key": "combat.nodes.weapons.text"
       },
       "text": {
-        "de": "Kurze Feuerstöße. Gib den Geschützen Zeit zum Aufladen.",
-        "en": "Short bursts. Give the guns time to recharge."
+        "de": "Feuer, wenn er durch dein Visier fliegt. Lass den Abzug los, wenn die Energie knapp wird.",
+        "en": "Fire when he crosses your sights. Release the trigger when your energy runs low."
       },
       "hash": {
-        "de": "2405a04fac73deaf3461c81599e64f2aea53183acf13e9c1254b36e61891c573",
-        "en": "c34e500047f507b709164e39fc7e1b76ff6e5b000f8c170a902589737146c608"
+        "de": "4bc85f0db71812657283bd8f50d1db6709ad47700b5f62f77c16bcafde553e4c",
+        "en": "e95c728771d47048f2203d8c8be69a409f2b15719d561061bd8cf4b2a878a9f1"
       },
       "flags": [],
       "spoken": {
-        "de": "Kurze Feuerstöße. Gib den Geschützen Zeit zum Aufladen.",
-        "en": "Short bursts. Give the guns time to recharge."
+        "de": "Feuer, wenn er durch dein Visier fliegt. Lass den Abzug los, wenn die Energie knapp wird.",
+        "en": "Fire when he crosses your sights. Release the trigger when your energy runs low."
       }
     },
     {
@@ -86291,17 +86322,17 @@
         "key": "combat.nodes.wing.text"
       },
       "text": {
-        "de": "Ich bin an deiner Seite. Sag Bescheid, wenn ich etwas anderes tun soll.",
-        "en": "I've got your wing. Say the word if you want me to do something else."
+        "de": "Ich geb dir Deckung und bleibe in der Nähe. Sag mir, wenn ich ein anderes Manöver fliegen soll.",
+        "en": "I will cover you and stay close. Give me new orders if you want me to change tactics."
       },
       "hash": {
-        "de": "387e5db00dfe998e4cb31f1ccddf253a3c13ef6e0b17474307aa693f69423767",
-        "en": "507ee19f7096318f5037bb2c9f6c02deea4e777cd79497a3eab170d23f88ad6c"
+        "de": "a5ab3b5cdd0900ed87581472877ae9224844e21981c6486d69f747aa220a497d",
+        "en": "e87608dc0c543c53a60432c4a033f10311e908c7b72670424f41abd2b3da0934"
       },
       "flags": [],
       "spoken": {
-        "de": "Ich bin an deiner Seite. Sag Bescheid, wenn ich etwas anderes tun soll.",
-        "en": "I've got your wing. Say the word if you want me to do something else."
+        "de": "Ich geb dir Deckung und bleibe in der Nähe. Sag mir, wenn ich ein anderes Manöver fliegen soll.",
+        "en": "I will cover you and stay close. Give me new orders if you want me to change tactics."
       }
     },
     {
@@ -86314,17 +86345,65 @@
         "key": "loot-surrender-killed.nodes.find.text"
       },
       "text": {
-        "de": "Immerhin hat er etwas zurückgelassen.",
-        "en": "At least he left something behind."
+        "de": "Aus dem Wrack kannst du manchmal noch einige Teile oder die Fracht retten und später einbauen oder verkaufen.",
+        "en": "You can sometimes recover equipment or cargo from a wreck and install or sell it later."
       },
       "hash": {
-        "de": "59c070109bdf6573932d4f8b9310536816aa264e5d363f639a21eea873ec1393",
-        "en": "46c408b0c8de3b8715475e82cb7ea146b849ebec3376a259ec93060bfd864492"
+        "de": "dc2c2cfe3995b613e5a9ae1139156acdad3d627b18ffcb54dd680e192f770029",
+        "en": "60556285bd928d02d24a9c60a4291936468ac17677f7ff3a58288f0f57d65e17"
       },
       "flags": [],
       "spoken": {
-        "de": "Immerhin hat er etwas zurückgelassen.",
-        "en": "At least he left something behind."
+        "de": "Aus dem Wrack kannst du manchmal noch einige Teile oder die Fracht retten und später einbauen oder verkaufen.",
+        "en": "You can sometimes recover equipment or cargo from a wreck and install or sell it later."
+      }
+    },
+    {
+      "id": "rin.adventuredialogues.loot-surrender-killed.nodes.rarity.text",
+      "speaker": "rin",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/adventureDialogues.js",
+        "key": "loot-surrender-killed.nodes.rarity.text"
+      },
+      "text": {
+        "de": "Weiß ist gewöhnlich, grün ungewöhnlich, blau selten. Grüne Teile haben einen Zusatzbonus, blaue zwei. Die Technikstufen I, II und III sind davon unabhängig: Höhere Stufen bieten mehr Leistung, brauchen aber meist mehr Energie. Insbesondere für dein aktuelles Schiff solltest du bei Stufe I bleiben.",
+        "en": "White is common, green uncommon, blue rare. Green parts have one bonus modifier, blue parts two. Technology tiers I, II and III are separate: higher tiers offer more performance, but usually need more energy. For your current ship in particular, you should stick to tier I."
+      },
+      "hash": {
+        "de": "4f726d57d903ddf60433aa5b7d4f606e18186c690775100ca3438f7c2f11a122",
+        "en": "6a3f4787a062c343556bde6433e2240c1075492005af4e550e1bad08b9b36f06"
+      },
+      "flags": [
+        "long-tutorial"
+      ],
+      "spoken": {
+        "de": "Weiß ist gewöhnlich, grün ungewöhnlich, blau selten. Grüne Teile haben einen Zusatzbonus, blaue zwei. Die Technikstufen eins, zwei und drei sind davon unabhängig: Höhere Stufen bieten mehr Leistung, brauchen aber meist mehr Energie. Insbesondere für dein aktuelles Schiff solltest du bei Stufe eins bleiben.",
+        "en": "White is common, green uncommon, blue rare. Green parts have one bonus modifier, blue parts two. Technology tiers I, two and three are separate: higher tiers offer more performance, but usually need more energy. For your current ship in particular, you should stick to tier one."
+      }
+    },
+    {
+      "id": "rin.adventuredialogues.loot-surrender-killed.nodes.recover.text",
+      "speaker": "rin",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/adventureDialogues.js",
+        "key": "loot-surrender-killed.nodes.recover.text"
+      },
+      "text": {
+        "de": "Flieg direkt über die Beute, dann landet sie in deinem Frachtraum, sofern Platz ist. Ein Traktorstrahl-Upgrade könnte sie später automatisch aus der Entfernung einbeamen.",
+        "en": "Fly directly over the loot and it will go into your hold, provided you have room. A tractor-beam upgrade could later beam it aboard automatically from a distance."
+      },
+      "hash": {
+        "de": "589c172f8e893802b3471cde127e2959fe72dd35abd85a5f5115f099d1e96847",
+        "en": "1dfedd2fbdd80e5c832e2d7be66e7b4a69b7e022bedbc3e0e0bd88e24a1e7ce8"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Flieg direkt über die Beute, dann landet sie in deinem Frachtraum, sofern Platz ist. Ein Traktorstrahl-Upgrade könnte sie später automatisch aus der Entfernung einbeamen.",
+        "en": "Fly directly over the loot and it will go into your hold, provided you have room. A tractor-beam upgrade could later beam it aboard automatically from a distance."
       }
     },
     {
@@ -86360,17 +86439,65 @@
         "key": "loot.nodes.find.text"
       },
       "text": {
-        "de": "Sieh mal an. Er hat etwas verloren, das sich lohnt.",
-        "en": "Look at that. He dropped something worth keeping."
+        "de": "Gut gemacht! Aus dem Wrack kannst du manchmal noch einige Teile oder die Fracht retten und später einbauen oder verkaufen.",
+        "en": "Well done! You can sometimes recover equipment or cargo from a wreck and install or sell it later."
       },
       "hash": {
-        "de": "51345766924b2b5dcaa6f4b446c5115b33b7bed3b14bd17d295e8c3f71c567a2",
-        "en": "84d00fd9e8f211c71e21dab60dfd8d0d9620020d765809c3acf58b513e6aa946"
+        "de": "b627dccd9931f314648c478d4e006c2d35d40861636359d4e085b62e4398adab",
+        "en": "3a2575a1780a09bf8f9fdd7c4aef6844ad241e2749020ae2ee912c8a8615bcc8"
       },
       "flags": [],
       "spoken": {
-        "de": "Sieh mal an. Er hat etwas verloren, das sich lohnt.",
-        "en": "Look at that. He dropped something worth keeping."
+        "de": "Gut gemacht! Aus dem Wrack kannst du manchmal noch einige Teile oder die Fracht retten und später einbauen oder verkaufen.",
+        "en": "Well done! You can sometimes recover equipment or cargo from a wreck and install or sell it later."
+      }
+    },
+    {
+      "id": "rin.adventuredialogues.loot.nodes.rarity.text",
+      "speaker": "rin",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/adventureDialogues.js",
+        "key": "loot.nodes.rarity.text"
+      },
+      "text": {
+        "de": "Weiß ist gewöhnlich, grün ungewöhnlich, blau selten. Grüne Teile haben einen Zusatzbonus, blaue zwei. Die Technikstufen I, II und III sind davon unabhängig: Höhere Stufen bieten mehr Leistung, brauchen aber meist mehr Energie. Insbesondere für dein aktuelles Schiff solltest du bei Stufe I bleiben.",
+        "en": "White is common, green uncommon, blue rare. Green parts have one bonus modifier, blue parts two. Technology tiers I, II and III are separate: higher tiers offer more performance, but usually need more energy. For your current ship in particular, you should stick to tier I."
+      },
+      "hash": {
+        "de": "4f726d57d903ddf60433aa5b7d4f606e18186c690775100ca3438f7c2f11a122",
+        "en": "6a3f4787a062c343556bde6433e2240c1075492005af4e550e1bad08b9b36f06"
+      },
+      "flags": [
+        "long-tutorial"
+      ],
+      "spoken": {
+        "de": "Weiß ist gewöhnlich, grün ungewöhnlich, blau selten. Grüne Teile haben einen Zusatzbonus, blaue zwei. Die Technikstufen eins, zwei und drei sind davon unabhängig: Höhere Stufen bieten mehr Leistung, brauchen aber meist mehr Energie. Insbesondere für dein aktuelles Schiff solltest du bei Stufe eins bleiben.",
+        "en": "White is common, green uncommon, blue rare. Green parts have one bonus modifier, blue parts two. Technology tiers I, two and three are separate: higher tiers offer more performance, but usually need more energy. For your current ship in particular, you should stick to tier one."
+      }
+    },
+    {
+      "id": "rin.adventuredialogues.loot.nodes.recover.text",
+      "speaker": "rin",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/adventureDialogues.js",
+        "key": "loot.nodes.recover.text"
+      },
+      "text": {
+        "de": "Flieg direkt über die Beute, dann landet sie in deinem Frachtraum, sofern Platz ist. Ein Traktorstrahl-Upgrade könnte sie später automatisch aus der Entfernung einbeamen.",
+        "en": "Fly directly over the loot and it will go into your hold, provided you have room. A tractor-beam upgrade could later beam it aboard automatically from a distance."
+      },
+      "hash": {
+        "de": "589c172f8e893802b3471cde127e2959fe72dd35abd85a5f5115f099d1e96847",
+        "en": "1dfedd2fbdd80e5c832e2d7be66e7b4a69b7e022bedbc3e0e0bd88e24a1e7ce8"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Flieg direkt über die Beute, dann landet sie in deinem Frachtraum, sofern Platz ist. Ein Traktorstrahl-Upgrade könnte sie später automatisch aus der Entfernung einbeamen.",
+        "en": "Fly directly over the loot and it will go into your hold, provided you have room. A tractor-beam upgrade could later beam it aboard automatically from a distance."
       }
     },
     {
@@ -86406,17 +86533,19 @@
         "key": "mining.nodes.contract.text"
       },
       "text": {
-        "de": "Sie haben es ans Brett gehängt: sechs Einheiten aus der Shattered Crown, dreitausend bei Lieferung. Was du mehr abbaust, kannst du verkaufen.",
-        "en": "They posted it on the board: six units from the Shattered Crown, three thousand on delivery. Whatever extra you dig up, you can sell."
+        "de": "Öffne die AUFTRAGSTAFEL hier in der Bar. Wähle den Abbauauftrag und bestätige mit Annehmen. Er verlangt sechs Einheiten aus der markierten Lagerstätte in der Shattered Crown. Bring sie nach Vesper zurück, dann bekommst du 3.000 cr. Das ist schon mal nicht schlecht. Was du zusätzlich abbaust, kannst du auf dem Markt verkaufen.",
+        "en": "Open the MISSION BOARD here in the bar. Select the mining contract and ACCEPT. It requires six units from the marked Shattered Crown deposit. Bring them back to Vesper and you will get 3,000 cr. That is a decent start, and if you mine more, you can sell the extra at the market."
       },
       "hash": {
-        "de": "3841894b57022ddd18a05fbcf192d6259b871c06f59721adf2d0fa98c690ee46",
-        "en": "9411135580283852f3795ee0b1d35b4947717ad0be3d8360e0438e35c0eb0b88"
+        "de": "14531b51085a3394f6a1edc539cd9ff80554806ae9c6540d63f1999115ba8d79",
+        "en": "4fcc378f447070b18d498b8990c8a7e7a7ebba427b453c3f4469fcd485b92c06"
       },
-      "flags": [],
+      "flags": [
+        "long-tutorial"
+      ],
       "spoken": {
-        "de": "Sie haben es ans Brett gehängt: sechs Einheiten aus der Shattered Crown, dreitausend bei Lieferung. Was du mehr abbaust, kannst du verkaufen.",
-        "en": "They posted it on the board: six units from the Shattered Crown, three thousand on delivery. Whatever extra you dig up, you can sell."
+        "de": "Öffne die Auftragstafel hier in der Bar. Wähle den Abbauauftrag und bestätige mit Annehmen. Er verlangt sechs Einheiten aus der markierten Lagerstätte in der Shattered Crown. Bring sie nach Vesper zurück, dann bekommst du dreitausend Credits. Das ist schon mal nicht schlecht. Was du zusätzlich abbaust, kannst du auf dem Markt verkaufen.",
+        "en": "Open the Mission board here in the bar. Select the mining contract and Accept. It requires six units from the marked Shattered Crown deposit. Bring them back to Vesper and you will get three thousand Credits. That is a decent start, and if you mine more, you can sell the extra at the market."
       }
     },
     {
@@ -86429,17 +86558,17 @@
         "key": "mining.nodes.drones.text"
       },
       "text": {
-        "de": "Ich komme mit. Deine Drohne ist schon an Bord. Sie gräbt, du hältst Wache.",
-        "en": "I'll come along. Your drone's already aboard. It does the digging; you keep watch."
+        "de": "Ich komme wieder mit. Deine Abbaudrohne ist schon an Bord. Am markierten Felsen startest du sie mit ABBAU. Sie bringt das Erz in deinen Frachtraum. Beim Start des Hyperdrives kehrt sie automatisch zurück, also keine Sorge.",
+        "en": "I will come along again. Your mining drone is already aboard. At the marked rock, launch it with MINE. It brings ore into your hold. When you engage hyperdrive, they return automatically, so do not worry."
       },
       "hash": {
-        "de": "5b99d7029da41c1c91f396b6224da7a19bbbd50b4b9d905ce62a65535bf5fc7c",
-        "en": "864047ab444c881658d5a3267b1db16ca2061c1390cd691ebeb4a2306d1125e7"
+        "de": "3e69daf0c9dfe64809c27f99f8e5c97d234739e96d0b23caa91eaee83bb2cdbe",
+        "en": "cdfde398dfd0f1716a3dab2252b53ea0fac7f6e1f117c8e999517264f24f9d26"
       },
       "flags": [],
       "spoken": {
-        "de": "Ich komme mit. Deine Drohne ist schon an Bord. Sie gräbt, du hältst Wache.",
-        "en": "I'll come along. Your drone's already aboard. It does the digging; you keep watch."
+        "de": "Ich komme wieder mit. Deine Abbaudrohne ist schon an Bord. Am markierten Felsen startest du sie mit Abbau. Sie bringt das Erz in deinen Frachtraum. Beim Start des Hyperdrives kehrt sie automatisch zurück, also keine Sorge.",
+        "en": "I will come along again. Your mining drone is already aboard. At the marked rock, launch it with Mine. It brings ore into your hold. When you engage hyperdrive, they return automatically, so do not worry."
       }
     },
     {
@@ -86452,17 +86581,40 @@
         "key": "mining.nodes.profit.text"
       },
       "text": {
-        "de": "Der Reaktor steht ihr gut. Lust auf einen Auftrag? Die Gießerei hier braucht Erz.",
-        "en": "The reactor suits her. Want a job? The foundry here needs ore."
+        "de": "Mit dem neuen Reaktor bist du gut ausgerüstet. Hast du Lust auf einen Auftrag? Dafür musst du keine Ware einkaufen.",
+        "en": "The new reactor has you well equipped. Interested in a job? There is no cargo to buy first."
       },
       "hash": {
-        "de": "5ce2eef575689fae0e15cba4b832b99706c11ec5096f71e791d119d71464c543",
-        "en": "818727907a4c42df22088e2491878827052b6f76ad76386b113787681bfa2633"
+        "de": "6d5aec0b19ee8f22ecd6debfbbcbfd8c5d6af5c6cd3e380f384996af46648f18",
+        "en": "be826ff5b3ff69047cd6f6e71d2179a7e2a23a71252f09b7452c9ef845003cdd"
       },
       "flags": [],
       "spoken": {
-        "de": "Der Reaktor steht ihr gut. Lust auf einen Auftrag? Die Gießerei hier braucht Erz.",
-        "en": "The reactor suits her. Want a job? The foundry here needs ore."
+        "de": "Mit dem neuen Reaktor bist du gut ausgerüstet. Hast du Lust auf einen Auftrag? Dafür musst du keine Ware einkaufen.",
+        "en": "The new reactor has you well equipped. Interested in a job? There is no cargo to buy first."
+      }
+    },
+    {
+      "id": "rin.adventuredialogues.reactor-gift.nodes.fitting.text",
+      "speaker": "rin",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/adventureDialogues.js",
+        "key": "reactor-gift.nodes.fitting.text"
+      },
+      "text": {
+        "de": "Öffne Ausrüstung am MARKTPLATZ, dann LAGER. Unter Handel erreichst du sie oben über Ausrüstung. Wähle das Reaktorupgrade und bestätige mit EINBAUEN. Ein freier passender Platz wird vorgeschlagen. Der Ein- oder Ausbau eines eigenen Teils kostet nichts.",
+        "en": "Open Equipment at MARKET, then STORAGE. From Trade, use Equipment at the top. Select the reactor upgrade and choose INSTALL. A free compatible mount is suggested. Installing or removing a part you own is free."
+      },
+      "hash": {
+        "de": "23afbd6a7d7a9ad3f1391bbed9321140870a14ad967222bb8e7c8a07f5623e09",
+        "en": "92660329e1371dd212399a494ec81dfcef930b1ad7ba8b82dd7a63233b46c239"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Öffne Ausrüstung am Marktplatz, dann Lager. Unter Handel erreichst du sie oben über Ausrüstung. Wähle das Reaktorupgrade und bestätige mit Einbauen. Ein freier passender Platz wird vorgeschlagen. Der Ein- oder Ausbau eines eigenen Teils kostet nichts.",
+        "en": "Open Equipment at Market, then Storage. From Trade, use Equipment at the top. Select the reactor upgrade and choose Install. A free compatible mount is suggested. Installing or removing a part you own is free."
       }
     },
     {
@@ -86475,17 +86627,17 @@
         "key": "reactor-gift.nodes.gift.text"
       },
       "text": {
-        "de": "Dein erster Gewinn! Hier liegt noch ein Reaktor, der nur Staub fängt. Nimm ihn. Deine Geschütze werden es dir danken.",
-        "en": "Your first profit! I've had a spare reactor gathering dust here. Take it. Your guns will thank you."
+        "de": "Dein erster Gewinn! Ich habe noch einen Ersatz-Reaktor hier im Lager. In deinem Schiff bringt der sicher mehr, als wenn er hier einstaubt – du kannst ihn haben. Damit lädt sich deine Energiereserve schneller auf.",
+        "en": "Your first profit! I still have a spare reactor in storage here. It will surely do more good in your ship than gathering dust here — you can have it. It will recharge your energy reserves faster."
       },
       "hash": {
-        "de": "87a5089367491de76ae0d5b5b412f1ed828841a9b9d57928fb520b8c9d5d49b4",
-        "en": "37ac8fe0848fedcf3323d1538e2c9bbdea7e147cb31cecab07fb7a2b7041598d"
+        "de": "e3f00108429025d176671da32bbf8108839c57ceaae21c83020e627b1ddd84f8",
+        "en": "d63c092dfb1e2cb039765d2859b7234cc539f5fcbbda97af07b3cdd71f840d93"
       },
       "flags": [],
       "spoken": {
-        "de": "Dein erster Gewinn! Hier liegt noch ein Reaktor, der nur Staub fängt. Nimm ihn. Deine Geschütze werden es dir danken.",
-        "en": "Your first profit! I've had a spare reactor gathering dust here. Take it. Your guns will thank you."
+        "de": "Dein erster Gewinn! Ich habe noch einen Ersatz-Reaktor hier im Lager. In deinem Schiff bringt der sicher mehr, als wenn er hier einstaubt – du kannst ihn haben. Damit lädt sich deine Energiereserve schneller auf.",
+        "en": "Your first profit! I still have a spare reactor in storage here. It will surely do more good in your ship than gathering dust here — you can have it. It will recharge your energy reserves faster."
       }
     },
     {
@@ -86521,17 +86673,17 @@
         "key": "rin.nodes.legal.noPrologue.text"
       },
       "text": {
-        "de": "Lass Waffen aus dem Laderaum. Concord kontrolliert auf diesen Routen.",
-        "en": "Keep weapons out of your hold. Concord inspects on these lanes."
+        "de": "Waffen sind als Fracht unter Handel rot markiert, weil ihr Transport illegal ist.",
+        "en": "Weapons carried as cargo are marked red under Trade because transporting them is illegal."
       },
       "hash": {
-        "de": "4b08b0867b08f8baed5e4aecadd0a1c1fd4227641cd09a26f05a79c0f068f568",
-        "en": "966291a6f2c165104043911ca1ec6236685c65cf8c179897372c62902d80f715"
+        "de": "46e513d2658ede32cb74b9aa538716a33b5f402a043b0c76a74843c49f452c40",
+        "en": "727ec2161bc28d7d50266e7a40a46d2348840380e7be11f25ab45a3e7d1b34db"
       },
       "flags": [],
       "spoken": {
-        "de": "Lass Waffen aus dem Laderaum. Concord kontrolliert auf diesen Routen.",
-        "en": "Keep weapons out of your hold. Concord inspects on these lanes."
+        "de": "Waffen sind als Fracht unter Handel rot markiert, weil ihr Transport illegal ist.",
+        "en": "Weapons carried as cargo are marked red under Trade because transporting them is illegal."
       }
     },
     {
@@ -86544,17 +86696,17 @@
         "key": "rin.nodes.legal.text"
       },
       "text": {
-        "de": "Nur Protein. Lass alles mit Waffenfracht aus dem Laderaum. Concord kontrolliert auf diesen Routen.",
-        "en": "Just Protein. Keep anything on a weapons manifest out of your hold. Concord inspects on these lanes."
+        "de": "Bleib für den Anfang beim Protein. Die rot markierte Waffenfracht unter Handel ist Schmuggelware – damit riskierst du Ärger bei einer Kontrolle durch die Concord-Patrouillen.",
+        "en": "Stick to Protein for now. Weapons cargo marked red under Trade is contraband — carrying it could get you into trouble if a Concord patrol inspects you."
       },
       "hash": {
-        "de": "d44e359b63809da1e0e05dec341b25e1d4fa48c7771e8c52ccb20d043f832e8c",
-        "en": "2cc166345f1e74e304c69c46be568814699326939904b3bd4cf86c714b8d8b21"
+        "de": "8e38c3570e13b230c70e20466259fc95efb2cf8104e3ffbb98f4bea31b8a10be",
+        "en": "b8754bf852c3e0e313d19cd5cc12b98702a34c19f80e7558367217de9ef6e443"
       },
       "flags": [],
       "spoken": {
-        "de": "Nur Protein. Lass alles mit Waffenfracht aus dem Laderaum. Concord kontrolliert auf diesen Routen.",
-        "en": "Just Protein. Keep anything on a weapons manifest out of your hold. Concord inspects on these lanes."
+        "de": "Bleib für den Anfang beim Protein. Die rot markierte Waffenfracht unter Handel ist Schmuggelware – damit riskierst du Ärger bei einer Kontrolle durch die Concord-Patrouillen.",
+        "en": "Stick to Protein for now. Weapons cargo marked red under Trade is contraband — carrying it could get you into trouble if a Concord patrol inspects you."
       }
     },
     {
@@ -86613,17 +86765,17 @@
         "key": "rin.nodes.trade.noPrologue.text"
       },
       "text": {
-        "de": "Sie fliegt wunderbar, wenn man sie kennt. Mach mir keine Kratzer in den Lack.",
-        "en": "She flies beautifully once you know her. Don't scratch the paint."
+        "de": "Du kannst handeln, Erz abbauen oder Aufträge aus der Bar übernehmen. Viel Spaß!",
+        "en": "You can trade, mine ore or take contracts from the bar. Have fun!"
       },
       "hash": {
-        "de": "688d17c68785b921b3dfbfb925ed5a4f8661e69f2b6295e6db4f8f27dba84f04",
-        "en": "d71df670b1460b218e9e4d219afe36acaf244cdd7565e953d9303f90690e42d2"
+        "de": "803075e7d1c111e7519491015d1fe7dd3de7552637194ac9cd800b5683f20f77",
+        "en": "3ff6eefbb1c7da794f7f2905847aa0d50f04aea0c18f64ee4e068b31804f8c2c"
       },
       "flags": [],
       "spoken": {
-        "de": "Sie fliegt wunderbar, wenn man sie kennt. Mach mir keine Kratzer in den Lack.",
-        "en": "She flies beautifully once you know her. Don't scratch the paint."
+        "de": "Du kannst handeln, Erz abbauen oder Aufträge aus der Bar übernehmen. Viel Spaß!",
+        "en": "You can trade, mine ore or take contracts from the bar. Have fun!"
       }
     },
     {
@@ -86636,17 +86788,40 @@
         "key": "rin.nodes.trade.text"
       },
       "text": {
-        "de": "Mara hat recht mit dem Protein. Mach den Laderaum voll, dann fliege ich mit dir raus.",
-        "en": "Mara's right about the Protein. Fill the hold, and I'll fly out with you."
+        "de": "Um mit Handel Geld zu verdienen, geh zum MARKTPLATZ und wähle Handel. Wähle Protein und MAXIMAL KAUFEN. Vor dem Kauf siehst du Menge und Kosten. Ich fliege mit dir, damit auch nichts schiefgeht.",
+        "en": "To earn money trading, go to MARKET and choose Trade. Select Protein and BUY MAX. You can see the quantity and cost before you buy. I will fly with you to make sure nothing goes wrong."
       },
       "hash": {
-        "de": "ff26cd1fbe3bd285c9e65313577dd1d1a63ad34297d4394ba0157939ef52288f",
-        "en": "aaed71b7727271d4d3412875a9e247912878ad9017afdcf209790219b53f497f"
+        "de": "1d0614f844a5f2351f840ced962277c27bbcdb150802a2b64aaab2c9866313be",
+        "en": "c818c1ce66456cb4d3be50b1768ad02f9f8c520ed347e61395f2fb433b19d601"
       },
       "flags": [],
       "spoken": {
-        "de": "Mara hat recht mit dem Protein. Mach den Laderaum voll, dann fliege ich mit dir raus.",
-        "en": "Mara's right about the Protein. Fill the hold, and one'll fly out with you."
+        "de": "Um mit Handel Geld zu verdienen, geh zum Marktplatz und wähle Handel. Wähle Protein und Maximal kaufen. Vor dem Kauf siehst du Menge und Kosten. Ich fliege mit dir, damit auch nichts schiefgeht.",
+        "en": "To earn money trading, go to Market and choose Trade. Select Protein and Buy max. You can see the quantity and cost before you buy. I will fly with you to make sure nothing goes wrong."
+      }
+    },
+    {
+      "id": "rin.adventuredialogues.salvage.nodes.fitting.text",
+      "speaker": "rin",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/adventureDialogues.js",
+        "key": "salvage.nodes.fitting.text"
+      },
+      "text": {
+        "de": "Öffne Ausrüstung und wähle die PDC-Drohne in deiner Fracht. Baue sie in Drohnenbucht 1 ein. Die Abbaudrohne bleibt in deinem Frachtraum; du kannst die Drohnen auch im Flug tauschen. Danach besprechen wir die Kartierung.",
+        "en": "Open Equipment and select the PDC drone in your cargo. Install it in Drone bay 1. The mining drone stays in your hold; you can swap drones in flight too. Then we will go over the survey."
+      },
+      "hash": {
+        "de": "71c8b902c88f712573e64eca39fda372ce64bd2aed494169906fc952345dddfb",
+        "en": "fabec67e0e2f9c06d6abbc6f6a419e9a8d702ae41e6561fb53e4382cbb301c61"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Öffne Ausrüstung und wähle die P-D-C-Drohne in deiner Fracht. Baue sie in Drohnenbucht eins ein. Die Abbaudrohne bleibt in deinem Frachtraum; du kannst die Drohnen auch im Flug tauschen. Danach besprechen wir die Kartierung.",
+        "en": "Open Equipment and select the P-D-C drone in your cargo. Install it in Drone bay one. The mining drone stays in your hold; you can swap drones in flight too. Then we will go over the survey."
       }
     },
     {
@@ -86659,17 +86834,19 @@
         "key": "salvage.nodes.risk.text"
       },
       "text": {
-        "de": "Ich habe eine Aufgabe für dich in der Mourning Line. Kartiere die Wracks, vielleicht finden wir etwas über unsere Eltern. Piraten durchsuchen das Feld, also nimm eine meiner Abwehrdrohnen. Sie schießt ab, was auf dich zukommt.",
-        "en": "I have a job for you in Mourning Line. Chart the wrecks; it might turn up something about our parents. Pirates pick through that field, so take one of my point-defence drones. It shoots down whatever comes at you."
+        "de": "Ich habe eine Aufgabe für dich in der Mourning Line. Kartiere bitte die Wracks, das könnte uns auf die Spur unserer Eltern bringen. Aber Achtung! Zwischen den Wracks sind auch Piraten unterwegs. Hier, nimm eine meiner PDC-Drohnen. Sie wehrt anfliegende Geschosse automatisch ab.",
+        "en": "I have a task for you in Mourning Line. Please chart the wrecks; it might help us find a lead on our parents. But be careful! Pirates roam among the wrecks too. Here, take one of my PDC drones: they automatically intercept incoming projectiles."
       },
       "hash": {
-        "de": "2328e0dd7fad3964a0284fd7d4e74bb1755656a2a77a3f1906d0aeeb19e0a697",
-        "en": "6899ac8e4fda2f802fbda54176d40112af73bee95c6a574100135616828b84ac"
+        "de": "58345437df44acae52ae9b1a4997459775cf4de2646b58cf77166c486a6fd247",
+        "en": "50c1e4a82df9071937688237aef2d0d869100d17f251cdabbf80fc822139bf9d"
       },
-      "flags": [],
+      "flags": [
+        "long-tutorial"
+      ],
       "spoken": {
-        "de": "Ich habe eine Aufgabe für dich in der Mourning Line. Kartiere die Wracks, vielleicht finden wir etwas über unsere Eltern. Piraten durchsuchen das Feld, also nimm eine meiner Abwehrdrohnen. Sie schießt ab, was auf dich zukommt.",
-        "en": "I have a job for you in Mourning Line. Chart the wrecks; it might turn up something about our parents. Pirates pick through that field, so take one of my point-defence drones. It shoots down whatever comes at you."
+        "de": "Ich habe eine Aufgabe für dich in der Mourning Line. Kartiere bitte die Wracks, das könnte uns auf die Spur unserer Eltern bringen. Aber Achtung! Zwischen den Wracks sind auch Piraten unterwegs. Hier, nimm eine meiner P-D-C-Drohnen. Sie wehrt anfliegende Geschosse automatisch ab.",
+        "en": "I have a task for you in Mourning Line. Please chart the wrecks; it might help us find a lead on our parents. But be careful! Pirates roam among the wrecks too. Here, take one of my P-D-C drones: they automatically intercept incoming projectiles."
       }
     },
     {
@@ -86682,17 +86859,19 @@
         "key": "surrender.nodes.capture.text"
       },
       "text": {
-        "de": "Geh nah ran und halt still, dann geht die Prisenmannschaft an Bord. Lebend ist er mehr wert, und seine Ladung gehört uns.",
-        "en": "Get close and hold steady, and the prize crew goes aboard. He's worth more alive, and his cargo is ours."
+        "de": "Flieg bis auf 400 km an ihn heran und bleib zwei Sekunden in der Nähe. Dann entert ihn unsere Prisenmannschaft. Lebend bringt er mehr Kopfgeld als ein Wrack, und seine Fracht gehört dir. Von seinen Modulen hat allerdings nicht jedes den Kampf überstanden.",
+        "en": "Fly within 400 km and stay close for two seconds, and our prize crew boards him. Alive he pays more bounty than a wreck, and his cargo is yours. Not every module of his made it through the fight, though."
       },
       "hash": {
-        "de": "58f230d364d60a99e73f215407d72e0efced58265ceccbd53fdb4891f591b5df",
-        "en": "79d4e0293296d7997b72e87cc14821e021c44f6e23ee3a1429982596b89b68a3"
+        "de": "3fa09a1fe4d59fa0358e7c440150918e24f07236805130beb0ff0a951b805b70",
+        "en": "ef2817b45077fd519dbc5bd21d39eeddf56e9dd604c83cf42927240281830d2d"
       },
-      "flags": [],
+      "flags": [
+        "long-tutorial"
+      ],
       "spoken": {
-        "de": "Geh nah ran und halt still, dann geht die Prisenmannschaft an Bord. Lebend ist er mehr wert, und seine Ladung gehört uns.",
-        "en": "Get close and hold steady, and the prize crew goes aboard. He's worth more alive, and his cargo is ours."
+        "de": "Flieg bis auf vierhundert Kilometer an ihn heran und bleib zwei Sekunden in der Nähe. Dann entert ihn unsere Prisenmannschaft. Lebend bringt er mehr Kopfgeld als ein Wrack, und seine Fracht gehört dir. Von seinen Modulen hat allerdings nicht jedes den Kampf überstanden.",
+        "en": "Fly within four hundred kilometres and stay close for two seconds, and our prize crew boards him. Alive he pays more bounty than a wreck, and his cargo is yours. Not every module of his made it through the fight, though."
       }
     },
     {
@@ -86744,6 +86923,31 @@
       }
     },
     {
+      "id": "rin.adventuredialogues.survey-ready.nodes.salvage.text",
+      "speaker": "rin",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/adventureDialogues.js",
+        "key": "survey-ready.nodes.salvage.text"
+      },
+      "text": {
+        "de": "Wähle ein Wrackteil aus und flieg nah genug heran; dann wird es automatisch gescannt und du siehst, was darin steckt. Beschieße es, um Fracht oder Schrott freizulegen, und flieg zum Einsammeln darüber. Für die Kartierung brauchst du das nicht. Aber pass auf: Mancher Schrott wurde bereits von anderen beansprucht.",
+        "en": "Select a piece of wreckage and approach until it is scanned automatically; the scan shows what it contains. Shoot it to release cargo or scrap, then fly over the drops to collect them. You do not need to salvage anything for the survey. Be careful: some scrap has already been claimed by others."
+      },
+      "hash": {
+        "de": "14aba3f816fa426b351b5d1fa67434616d36bc310284a1a48083ef24bbb94666",
+        "en": "52d161b282eebdef5888584bbffd2d062f363c958ec47de8f473d73b72776ce8"
+      },
+      "flags": [
+        "long-tutorial"
+      ],
+      "spoken": {
+        "de": "Wähle ein Wrackteil aus und flieg nah genug heran; dann wird es automatisch gescannt und du siehst, was darin steckt. Beschieße es, um Fracht oder Schrott freizulegen, und flieg zum Einsammeln darüber. Für die Kartierung brauchst du das nicht. Aber pass auf: Mancher Schrott wurde bereits von anderen beansprucht.",
+        "en": "Select a piece of wreckage and approach until it is scanned automatically; the scan shows what it contains. Shoot it to release cargo or scrap, then fly over the drops to collect them. You do not need to salvage anything for the survey. Be careful: some scrap has already been claimed by others."
+      }
+    },
+    {
       "id": "rin.adventuredialogues.survey-ready.nodes.survey.text",
       "speaker": "rin",
       "context": "station",
@@ -86753,17 +86957,19 @@
         "key": "survey-ready.nodes.survey.text"
       },
       "text": {
-        "de": "Alles bereit? Flieg zur Mourning Line und geh nah an jedes Wrack auf der Liste. Den Rest macht der Scanner.",
-        "en": "All set? Fly out to Mourning Line and get close to each wreck on the list. The scanner does the rest."
+        "de": "Alles eingebaut? Gut. Jetzt zur Kartierung: Flieg zur Mourning Line und flieg bis auf unter 100 km an jeden markierten Wegpunkt heran. Der Scan läuft dann automatisch. Wenn die Wracks weit auseinander sind, kannst du bei mehr als 2000 km Abstand auch deinen Hyperdrive nutzen.",
+        "en": "Everything fitted? Good. Now for the survey: fly to Mourning Line and approach each marked waypoint within 100 km. The scan will run automatically. If the wrecks are far apart, you can also use your hyperdrive when they are more than 2,000 km away."
       },
       "hash": {
-        "de": "f97c238de1e5f47b3e132a12156564e2a54bb0866713011de30457a7c30e701f",
-        "en": "f679b0308ed9ceb05bcebda17294e2cc99fc891c0e81602fa90ad2817b492148"
+        "de": "a7e3940e5d76a0b7f956e95c28bd4c8a42bcab7f5f14687f860325ed51c8cc2c",
+        "en": "d761f7b150cba2b6e4816b1b57d34a403d90146c155830534deb62179fe9e065"
       },
-      "flags": [],
+      "flags": [
+        "long-tutorial"
+      ],
       "spoken": {
-        "de": "Alles bereit? Flieg zur Mourning Line und geh nah an jedes Wrack auf der Liste. Den Rest macht der Scanner.",
-        "en": "All set? Fly out to Mourning Line and get close to each wreck on the list. The scanner does the rest."
+        "de": "Alles eingebaut? Gut. Jetzt zur Kartierung: Flieg zur Mourning Line und flieg bis auf unter einhundert Kilometer an jeden markierten Wegpunkt heran. Der Scan läuft dann automatisch. Wenn die Wracks weit auseinander sind, kannst du bei mehr als zweitausend Kilometer Abstand auch deinen Hyperdrive nutzen.",
+        "en": "Everything fitted? Good. Now for the survey: fly to Mourning Line and approach each marked waypoint within one hundred kilometres. The scan will run automatically. If the wrecks are far apart, you can also use your hyperdrive when they are more than two thousand kilometres away."
       }
     },
     {
@@ -86790,6 +86996,29 @@
       }
     },
     {
+      "id": "rin.adventuredialogues.vesper-arrival.nodes.market.text",
+      "speaker": "rin",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/adventureDialogues.js",
+        "key": "vesper-arrival.nodes.market.text"
+      },
+      "text": {
+        "de": "Öffne den MARKTPLATZ und wähle Handel. Wähle Protein aus deiner Fracht und bestätige mit ALLES VERKAUFEN. Du siehst vorher, wie viel du dafür bekommst.",
+        "en": "Open MARKET, then Trade. Select Protein from your cargo and choose SELL ALL. You can see what you will earn before confirming."
+      },
+      "hash": {
+        "de": "19d62059d2904088a500300f3e13eac6729196c7c612f8a1d77aea0c54a5fd47",
+        "en": "3375baccf776149114c813bf968e449e8bb237cde52f7a2a7ff4b9be33b1b880"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Öffne den Marktplatz und wähle Handel. Wähle Protein aus deiner Fracht und bestätige mit Alles verkaufen. Du siehst vorher, wie viel du dafür bekommst.",
+        "en": "Open Market, then Trade. Select Protein from your cargo and choose Sell all. You can see what you will earn before confirming."
+      }
+    },
+    {
       "id": "rin.adventuredialogues.vesper-arrival.nodes.rough.text",
       "speaker": "rin",
       "context": "station",
@@ -86799,17 +87028,17 @@
         "key": "vesper-arrival.nodes.rough.text"
       },
       "text": {
-        "de": "Das kommt mit der Übung. Du und die Ladung, ihr seid heil angekommen.",
-        "en": "That comes with practice. You and the cargo made it in one piece."
+        "de": "Das kommt mit der Übung. Du bist heil angekommen, und die Ladung auch – also alles gut. Jetzt lass uns das Protein verkaufen.",
+        "en": "That comes with practice. You made it here safely, and so did the cargo — so all is well. Now let us sell the Protein."
       },
       "hash": {
-        "de": "4b338b97a02cda7617eba259aa397336373bf8149b7b9f7950b6eb58dee6fbc3",
-        "en": "36eadd6cd55b96312b325561ed78916d72155b745cafd936cde7f308efe2f143"
+        "de": "50a4e255cd0f929bf8ebc825ce65976ffaad2e5671a3843a2499a6c926576a78",
+        "en": "8be4d4a649b28f1a55bd29fd8b20115f45d5c79d128dba0255210ff6275de964"
       },
       "flags": [],
       "spoken": {
-        "de": "Das kommt mit der Übung. Du und die Ladung, ihr seid heil angekommen.",
-        "en": "That comes with practice. You and the cargo made it in one piece."
+        "de": "Das kommt mit der Übung. Du bist heil angekommen, und die Ladung auch – also alles gut. Jetzt lass uns das Protein verkaufen.",
+        "en": "That comes with practice. You made it here safely, and so did the cargo — so all is well. Now let us sell the Protein."
       }
     },
     {
@@ -86822,17 +87051,17 @@
         "key": "vesper-arrival.nodes.smooth.text"
       },
       "text": {
-        "de": "Sah auch so aus. Jetzt schauen wir, was Vesper zahlt.",
-        "en": "Looked that way too. Now let's see what Vesper pays."
+        "de": "Hat auch so ausgesehen. Jetzt machen wir aus deiner Ladung den ersten Gewinn.",
+        "en": "It looked that way too. Now let us turn your cargo into your first profit."
       },
       "hash": {
-        "de": "ec655beb51e62bbedd518c491d16cddd15dc5f7c83990e58d2548d7068291d40",
-        "en": "31d6f86619b9f4961851208f076b4110a6846c8d20aaaa84bbdb39946a8ffb2b"
+        "de": "e4aac1bcc7738a5c0dda77f0c9818d8a6abf0dd78211f3ad5c57baf03d725495",
+        "en": "d2ed6387d61da40a0a11557ed75bcbb8315a48ff23ab4bd84f7eed8d72c23fa3"
       },
       "flags": [],
       "spoken": {
-        "de": "Sah auch so aus. Jetzt schauen wir, was Vesper zahlt.",
-        "en": "Looked that way too. Now let's see what Vesper pays."
+        "de": "Hat auch so ausgesehen. Jetzt machen wir aus deiner Ladung den ersten Gewinn.",
+        "en": "It looked that way too. Now let us turn your cargo into your first profit."
       }
     },
     {
@@ -87466,12 +87695,12 @@
         "key": "fit-pdc.detail"
       },
       "text": {
-        "en": "Fit the point-defence drone in Equipment.",
-        "de": "Baue die Abwehrdrohne unter Ausrüstung ein."
+        "en": "Open Equipment, select the PDC drone in cargo and install it in Drone bay 1.",
+        "de": "Öffne Ausrüstung, wähle die PDC-Drohne in der Fracht und baue sie in Drohnenbucht 1 ein."
       },
       "hash": {
-        "en": "87d00106a9596c09782d9cecfb01a96fa9c19d169a5e99095cf2dd4be0e4c86b",
-        "de": "1265764f21ebbe37101828c5451a0b6bc120f88a1a92ac77e99e34e51955e794"
+        "en": "67e31e4b5a5baf92c2aec02866bc90f50211a4e161c2e7b1d998039e3b227221",
+        "de": "9c91c99032c91146968880ad42769a8add3a857da10f23b674734d63169b81cb"
       },
       "flags": [],
       "silent": true,
@@ -87487,12 +87716,12 @@
         "key": "flightLesson.steering"
       },
       "text": {
-        "en": "Steer with WASD or arrow keys on desktop, or the joystick on phone.",
-        "de": "Steuere am Computer mit WASD oder den Pfeiltasten, am Handy mit dem Joystick."
+        "en": "Desktop: WASD or arrow keys. Phone: use the joystick. The edge marker points to your selected target.",
+        "de": "Desktop: WASD oder Pfeiltasten. Handy: Steuere mit dem Joystick. Der Randmarker zeigt zum gewählten Ziel."
       },
       "hash": {
-        "en": "9c4618c53a3d5d7dd17c4b716851a89add21f375e1d87aa5635f033ad18de40c",
-        "de": "c8dd0c307d50e00b2e928db2fbbbd7168ca62f69df8e79522edf10a6ab99ee6d"
+        "en": "eae8c147a70c61a81ffb7d7ad8b13b9d44708203c38b7fab0a70648b8b1c0c85",
+        "de": "408f3959f9950ebfaa4d3103a93d74c8d675f66e2b06e51e53265a85ecad726f"
       },
       "flags": [
         "device"
@@ -87510,12 +87739,12 @@
         "key": "flightLesson.target-monitor"
       },
       "text": {
-        "en": "Tap the right monitor to cycle contacts.",
-        "de": "Tippe auf den rechten Monitor, um zwischen Kontakten zu wechseln."
+        "en": "Tap the right monitor to cycle contacts. It shows your target and its distance.",
+        "de": "Tippe den rechten Monitor an, um Kontakte zu wechseln. Er zeigt Ziel und Entfernung."
       },
       "hash": {
-        "en": "d6ce71126b361b8443a352d5a3c3613714a2f259e39e7c3d071e809645e2d511",
-        "de": "847280f85649e569d5df41ee2fa6ae97d2ee5223686c0b973e78ed00477eed61"
+        "en": "dbc99853bf352eec668487ce47ae153c4f2d0ea4c72a370016db96e464bccb53",
+        "de": "9a56325dd6448a51ace2075fb02d08814a3cd3a05d0ed4f32a043995c12c47ca"
       },
       "flags": [],
       "silent": true,
@@ -87575,17 +87804,17 @@
         "key": "tutorialDialogue.rin-vek.mining-contract"
       },
       "text": {
-        "en": "The foundry job is on the board. Take it and we go.",
-        "de": "Der Auftrag der Gießerei hängt am Brett. Nimm ihn an, dann geht's los."
+        "en": "Open the mission board and accept the marked mining contract.",
+        "de": "Öffne die AUFTRAGSTAFEL und nimm den markierten Abbauauftrag an."
       },
       "hash": {
-        "en": "d73374703b6588effcede2465487f884f221582fee6616d3baf763bbd59495a8",
-        "de": "224a29a4a39f2abc3e9cbb2575800472f72954a740c828a7e1da01f7f3d7d7ed"
+        "en": "5b8b6850c9a2d46fb2b1c5b48ad2efefed88daaa8fe7648b67faf43c37c191f0",
+        "de": "b36940db88605aaea25a5252f90f7590738cf00bb97befd329f8f1d50d2604d3"
       },
       "flags": [],
       "spoken": {
-        "de": "Der Auftrag der Gießerei hängt am Brett. Nimm ihn an, dann geht's los.",
-        "en": "The foundry job is on the board. Take it and we go."
+        "de": "Öffne die Auftragstafel und nimm den markierten Abbauauftrag an.",
+        "en": "Open the mission board and accept the marked mining contract."
       }
     },
     {
@@ -87730,12 +87959,12 @@
         "key": "tutorialFlightGuidance.align"
       },
       "text": {
-        "en": "Follow the edge marker towards {destination}.",
-        "de": "Folge dem Randmarker in Richtung {destination}."
+        "en": "Turn towards {destination}. Follow its edge marker.",
+        "de": "Richte das Schiff auf {destination} aus. Der Randmarker zeigt die Richtung."
       },
       "hash": {
-        "en": "86498485884191ce6738d0ec1d6b9216583f1c1b4b72e84814c6077ef3cabac2",
-        "de": "2e51dd5719d5aed8089b8d8fa8bf65eab637682015c1797f480f5a120fbd21b8"
+        "en": "64fc155207fe5cb290e966c24c440cd9a5ccf18f614461326ce3696cab03158b",
+        "de": "7703c8f0f840e5c8f7b71f9fbacf0ba66dfee2a7ea9c3f44d8e907801de2eb39"
       },
       "flags": [
         "placeholder"
@@ -87753,12 +87982,12 @@
         "key": "tutorialFlightGuidance.approach"
       },
       "text": {
-        "en": "Approach to 5,000 km above the surface.",
-        "de": "Fliege bis auf 5.000 km über die Oberfläche heran."
+        "en": "Approach to 5,000 km above the surface. Watch the distance on your target monitor.",
+        "de": "Fliege bis auf 5.000 km über die Oberfläche heran. Die Entfernung steht im Zielmonitor."
       },
       "hash": {
-        "en": "6433be5f7445519f4e3269c7f25866df742571815af8cbce609e87f31190c894",
-        "de": "a079c7855475f82de9b531706e6325cbcdb742e5fe774ff859906836c0c40ed8"
+        "en": "62ae1f98f0455e2d9e6a775d9fe9ae5dbc5d97be2cf86e92556cb323bda88ed8",
+        "de": "4d43fb6251ff9d286d15dde6fd5a259610673d0d45b13a895bd6601f68dd5e63"
       },
       "flags": [],
       "silent": true,
@@ -87929,12 +88158,12 @@
         "key": "tutorialFlightGuidance.land"
       },
       "text": {
-        "en": "Landing starts automatically below 5,000 km.",
-        "de": "Unter 5.000 km beginnt die Landung automatisch."
+        "en": "Hold position. Landing starts automatically below 5,000 km.",
+        "de": "Halte die Position. Unter 5.000 km beginnt die Landung automatisch."
       },
       "hash": {
-        "en": "80af6e1580b33d96657d9d651b83415f147e7d0178cea41154a333b29ded3a0c",
-        "de": "51dfda2bcae20413cbd122725e8717aad117b9852d67528b822ea3334561ece9"
+        "en": "9ba57d7689f55dccf891768796a32174e9bb81c5cfefbcd100063ebad3896d61",
+        "de": "5116d3c1994dc7d89075fc960e569122577bb38dfe4bc998ef1f4e7359b9a762"
       },
       "flags": [],
       "silent": true,
@@ -88250,12 +88479,12 @@
         "key": "tutorialFlightGuidance.station-dock"
       },
       "text": {
-        "en": "Set thrust to zero for automatic docking.",
-        "de": "Setze den Schub zum automatischen Andocken auf null."
+        "en": "Set thrust to zero. Docking control will take you in.",
+        "de": "Setze den Schub auf null. Die Dockkontrolle übernimmt den Anflug."
       },
       "hash": {
-        "en": "402b59497136a8fe1f7c20c83d509d448350bc0991a0951927d658cd285eac6e",
-        "de": "45838988a8f4cc8c5df1b7dd6bb374ea792eb756df2a7eea80f88b98106106f5"
+        "en": "2cd6924966a71c9a60735e3574d6e355eefc15957b58d8c0c48b252d5f93ae62",
+        "de": "06cb2dcdd2f633186c0f602b7c9e872d1358b1dc1447b3d44ac9d8c97ca89b69"
       },
       "flags": [],
       "silent": true,
@@ -88317,17 +88546,17 @@
         "key": "dialogueResponse.2"
       },
       "text": {
-        "en": "Nothing new on the board. Come back later.",
-        "de": "Nichts Neues am Brett. Komm später wieder."
+        "en": "Nothing fresh is posted right now. Check back after the board turns over.",
+        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
       },
       "hash": {
-        "en": "83efc5c3f44a86d2a0a0dff1cf08c09b98cc5195e907f36b1c13f86c9e37a785",
-        "de": "4ccc91238d0410169a08b91d384a88560e241cdf32c5f4347cb950be341e7ed7"
+        "en": "af004e2282aff1281f1a52e12bcf826e8aeb51413567082f9aa7227bbe30f349",
+        "de": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc"
       },
       "flags": [],
       "spoken": {
-        "de": "Nichts Neues am Brett. Komm später wieder.",
-        "en": "Nothing new on the board. Come back later."
+        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
+        "en": "Nothing fresh is posted right now. Check back after the board turns over."
       }
     },
     {
@@ -88340,17 +88569,17 @@
         "key": "dialogueResponse.5"
       },
       "text": {
-        "en": "Back already? Your job's still open.",
-        "de": "Schon zurück? Dein Auftrag läuft noch."
+        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details.",
+        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel."
       },
       "hash": {
-        "en": "00e23ebd59e342676020669aba21f5acc3f980fb233d828e71e50e69ad43fc1f",
-        "de": "26b7237e2961b564878068212053570714254e4652dc3b790f1834cb2f040c06"
+        "en": "4d8971971634d272ef06d7d4fa5ab305af3649f26a9ac239a8e621e0cdf1fdbf",
+        "de": "773947bea7c1b9dbf0909f3eebf0768f2460e05a445b48fe6297f1beef241465"
       },
       "flags": [],
       "spoken": {
-        "de": "Schon zurück? Dein Auftrag läuft noch.",
-        "en": "Back already? Your job's still open."
+        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel.",
+        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details."
       }
     },
     {
@@ -88846,17 +89075,17 @@
         "key": "dialogueResponse.2"
       },
       "text": {
-        "en": "Nothing new on the board. Come back later.",
-        "de": "Nichts Neues am Brett. Komm später wieder."
+        "en": "Nothing fresh is posted right now. Check back after the board turns over.",
+        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
       },
       "hash": {
-        "en": "83efc5c3f44a86d2a0a0dff1cf08c09b98cc5195e907f36b1c13f86c9e37a785",
-        "de": "4ccc91238d0410169a08b91d384a88560e241cdf32c5f4347cb950be341e7ed7"
+        "en": "af004e2282aff1281f1a52e12bcf826e8aeb51413567082f9aa7227bbe30f349",
+        "de": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc"
       },
       "flags": [],
       "spoken": {
-        "de": "Nichts Neues am Brett. Komm später wieder.",
-        "en": "Nothing new on the board. Come back later."
+        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
+        "en": "Nothing fresh is posted right now. Check back after the board turns over."
       }
     },
     {
@@ -88915,17 +89144,17 @@
         "key": "dialogueResponse.5"
       },
       "text": {
-        "en": "Back already? Your job's still open.",
-        "de": "Schon zurück? Dein Auftrag läuft noch."
+        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details.",
+        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel."
       },
       "hash": {
-        "en": "00e23ebd59e342676020669aba21f5acc3f980fb233d828e71e50e69ad43fc1f",
-        "de": "26b7237e2961b564878068212053570714254e4652dc3b790f1834cb2f040c06"
+        "en": "4d8971971634d272ef06d7d4fa5ab305af3649f26a9ac239a8e621e0cdf1fdbf",
+        "de": "773947bea7c1b9dbf0909f3eebf0768f2460e05a445b48fe6297f1beef241465"
       },
       "flags": [],
       "spoken": {
-        "de": "Schon zurück? Dein Auftrag läuft noch.",
-        "en": "Back already? Your job's still open."
+        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel.",
+        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details."
       }
     },
     {
@@ -89214,17 +89443,17 @@
         "key": "dialogueResponse.2"
       },
       "text": {
-        "en": "Nothing new on the board. Come back later.",
-        "de": "Nichts Neues am Brett. Komm später wieder."
+        "en": "Nothing fresh is posted right now. Check back after the board turns over.",
+        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
       },
       "hash": {
-        "en": "83efc5c3f44a86d2a0a0dff1cf08c09b98cc5195e907f36b1c13f86c9e37a785",
-        "de": "4ccc91238d0410169a08b91d384a88560e241cdf32c5f4347cb950be341e7ed7"
+        "en": "af004e2282aff1281f1a52e12bcf826e8aeb51413567082f9aa7227bbe30f349",
+        "de": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc"
       },
       "flags": [],
       "spoken": {
-        "de": "Nichts Neues am Brett. Komm später wieder.",
-        "en": "Nothing new on the board. Come back later."
+        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
+        "en": "Nothing fresh is posted right now. Check back after the board turns over."
       }
     },
     {
@@ -89283,17 +89512,17 @@
         "key": "dialogueResponse.5"
       },
       "text": {
-        "en": "Back already? Your job's still open.",
-        "de": "Schon zurück? Dein Auftrag läuft noch."
+        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details.",
+        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel."
       },
       "hash": {
-        "en": "00e23ebd59e342676020669aba21f5acc3f980fb233d828e71e50e69ad43fc1f",
-        "de": "26b7237e2961b564878068212053570714254e4652dc3b790f1834cb2f040c06"
+        "en": "4d8971971634d272ef06d7d4fa5ab305af3649f26a9ac239a8e621e0cdf1fdbf",
+        "de": "773947bea7c1b9dbf0909f3eebf0768f2460e05a445b48fe6297f1beef241465"
       },
       "flags": [],
       "spoken": {
-        "de": "Schon zurück? Dein Auftrag läuft noch.",
-        "en": "Back already? Your job's still open."
+        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel.",
+        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details."
       }
     },
     {
@@ -104630,17 +104859,17 @@
         "key": "dialogueResponse.2"
       },
       "text": {
-        "en": "Nothing new on the board. Come back later.",
-        "de": "Nichts Neues am Brett. Komm später wieder."
+        "en": "Nothing fresh is posted right now. Check back after the board turns over.",
+        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
       },
       "hash": {
-        "en": "83efc5c3f44a86d2a0a0dff1cf08c09b98cc5195e907f36b1c13f86c9e37a785",
-        "de": "4ccc91238d0410169a08b91d384a88560e241cdf32c5f4347cb950be341e7ed7"
+        "en": "af004e2282aff1281f1a52e12bcf826e8aeb51413567082f9aa7227bbe30f349",
+        "de": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc"
       },
       "flags": [],
       "spoken": {
-        "de": "Nichts Neues am Brett. Komm später wieder.",
-        "en": "Nothing new on the board. Come back later."
+        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
+        "en": "Nothing fresh is posted right now. Check back after the board turns over."
       }
     },
     {
@@ -104699,17 +104928,17 @@
         "key": "dialogueResponse.5"
       },
       "text": {
-        "en": "Back already? Your job's still open.",
-        "de": "Schon zurück? Dein Auftrag läuft noch."
+        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details.",
+        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel."
       },
       "hash": {
-        "en": "00e23ebd59e342676020669aba21f5acc3f980fb233d828e71e50e69ad43fc1f",
-        "de": "26b7237e2961b564878068212053570714254e4652dc3b790f1834cb2f040c06"
+        "en": "4d8971971634d272ef06d7d4fa5ab305af3649f26a9ac239a8e621e0cdf1fdbf",
+        "de": "773947bea7c1b9dbf0909f3eebf0768f2460e05a445b48fe6297f1beef241465"
       },
       "flags": [],
       "spoken": {
-        "de": "Schon zurück? Dein Auftrag läuft noch.",
-        "en": "Back already? Your job's still open."
+        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel.",
+        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details."
       }
     },
     {
@@ -104929,12 +105158,12 @@
         "key": "tutorialFlightGuidance.align"
       },
       "text": {
-        "en": "Follow the edge marker towards {destination}.",
-        "de": "Folge dem Randmarker in Richtung {destination}."
+        "en": "Turn towards {destination}. Follow its edge marker.",
+        "de": "Richte das Schiff auf {destination} aus. Der Randmarker zeigt die Richtung."
       },
       "hash": {
-        "en": "86498485884191ce6738d0ec1d6b9216583f1c1b4b72e84814c6077ef3cabac2",
-        "de": "2e51dd5719d5aed8089b8d8fa8bf65eab637682015c1797f480f5a120fbd21b8"
+        "en": "64fc155207fe5cb290e966c24c440cd9a5ccf18f614461326ce3696cab03158b",
+        "de": "7703c8f0f840e5c8f7b71f9fbacf0ba66dfee2a7ea9c3f44d8e907801de2eb39"
       },
       "flags": [
         "placeholder"

@@ -1800,6 +1800,7 @@ export class GameSession extends FieldCollision {
         this.save.world.plannedSystemId = null;
         this.save.world.plannedDestinationId = null;
         this.save.player.navTargetId = DEFAULT_NAV_LOCATION_BY_SYSTEM[this.save.player.systemId] ?? this.currentNavLocationIds()[0];
+        this.ui.showToast(t('Tutorial skipped. Free flight, local stories and ordinary contracts are unlocked.'), 'info', 6200, t('TRAINING SKIPPED'));
         this.ui.refreshDock(this.save);
         this.persistSave();
         return { ...result, summary: this.tutorialSummary() };
@@ -7141,7 +7142,7 @@ export class GameSession extends FieldCollision {
         this.updateAssetWarmup(true);
         if (!deferLock)
             this.applyTarget({ kind: 'location', id: jumpPoint.id, position: jumpPoint.position, name: jumpPoint.name });
-        this.ui.pushSensor(t('Route plotted: {system} · {hops} jump(s).', {
+        this.ui.pushSensor(t('Route plotted: {system} · {hops} jump(s) · no travel cost.', {
             system: SYSTEMS[systemId].name,
             hops: plan.hopCount,
         }), 'success', 5200, t('ROUTE SET'));
@@ -7503,7 +7504,7 @@ export class GameSession extends FieldCollision {
         this.hyperdriveEncounterAt = null;
         this.save.player.velocity = [0, 0, 0];
         this.save.player.angularVelocity = [0, 0, 0];
-        this.setHyperdriveStatus(t(route.kind === 'ungated' ? 'UNCHARTED PASSAGE · {system}' : 'GATE TRANSIT · {system}', { system: SYSTEMS[jump.toSystemId].name }), 1800, t('JUMP IN PROGRESS'));
+        this.setHyperdriveStatus(t(route.kind === 'ungated' ? 'UNCHARTED PASSAGE · {system}' : 'GATE TRANSIT · {system} · NO COST', { system: SYSTEMS[jump.toSystemId].name }), 1800, t('JUMP IN PROGRESS'));
         this.audio.play('hyperActive');
         this.persistSave();
         return true;
@@ -7736,7 +7737,7 @@ export class GameSession extends FieldCollision {
         if(!this.arena)scheduleMemoryArrival(this,birthJump);
         if (announce) {
             this.setHyperdriveStatus(t('JUMP COMPLETE · {system}', { system: SYSTEMS[player.systemId].name }), 4400, t('JUMP COMPLETE'));
-            this.ui.pushEvent(t('Arrived in {system}.', { system: SYSTEMS[player.systemId].name }), intercepted ? 'warning' : 'success', 5200, t('JUMP COMPLETE'));
+            this.ui.pushEvent(t('Arrived in {system}. Inter-system travel cost: 0.', { system: SYSTEMS[player.systemId].name }), intercepted ? 'warning' : 'success', 5200, t('JUMP COMPLETE'));
             this.audio.play('hyperDrop');
         }
         this.handleTutorialEvent('system-arrived', { systemId: player.systemId, locationId: arrival.id, at: this.save.world.time });
@@ -12396,7 +12397,7 @@ export class GameSession extends FieldCollision {
             recordSortieCredit(this.save, payment, 'bounties');
             shareAward(this.save,payment);
             this.save.player.reputation.concord = clamp(this.save.player.reputation.concord + 1, -100, 100);
-            this.ui.pushEvent(t('Pilot captured alive. You collected a bounty of {credits}.', { credits: formatCredits(payment) }), 'success', 4200, t('BOUNTY PAID'));
+            this.ui.pushEvent(t('Pilot captured alive. You collected a bounty of {credits} (+20%).', { credits: formatCredits(payment) }), 'success', 4200, t('BOUNTY PAID'));
         }
         if (ship.encounterId) resolveBattleSlot(this,ship,true);
         else if (ship.missionId && !ship.nestId) this.settleWarrant(ship);
@@ -16075,8 +16076,8 @@ export class GameSession extends FieldCollision {
         const dark = this.save.player.transponder !== false;
         this.save.player.transponder = !dark;
         this.ui.pushSensor(dark
-            ? t('Identity offline.')
-            : t('Identity online.'), dark ? 'warning' : 'success', 4200, t(dark ? 'IDENTITY OFF' : 'IDENTITY ON'));
+            ? t('Identity offline. Cut thrust and avoid weapons or beams to cool your signature.')
+            : t('Identity online. Sensors can resolve your ship at full range.'), dark ? 'warning' : 'success', 4200, t(dark ? 'IDENTITY OFF' : 'IDENTITY ON'));
         this.audio.play('weaponSwitch', .65);
         this.persistSave();
     }

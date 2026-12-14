@@ -413,7 +413,7 @@ export const TutorialRuntimeMethods={
             if(p.navTargetId!==id)return say('route','Select {destination} on the navigation map.',{destination:name});
             const [x,y,z,w]=p.rotation,d=p.position.map((v,i)=>location.position[i]-v);
             const facing=(-2*(x*z+w*y)*d[0]+2*(w*x-y*z)*d[1]+(-1+2*(x*x+y*y))*d[2])/Math.max(1,range);
-            if(facing<.96)return say('align','Follow the edge marker towards {destination}.',{destination:name});
+            if(facing<.96)return say('align','Turn towards {destination}. Follow its edge marker.',{destination:name});
             return say('drive','Tap HYPERDRIVE to travel to {destination}.',{destination:name});
         };
         if(s==='plot-vesper')return this.ui.root?.querySelector('#map-panel:not(.is-hidden)')?say('select-vesper','Select Vesper on the navigation map.'):say('map','Tap the centre radar to open the navigation map.');
@@ -421,7 +421,7 @@ export const TutorialRuntimeMethods={
             if(summary.lessonId==='ship-monitor')return say('ship-monitor','Tap the left monitor to open your ship status.');
             return say(summary.lessonId,summary.detail);
         }
-        if(s==='return-helix'&&p.transponder===false)return say('transponder','To turn the transponder ON, hold and release the dark XPDR switch on the dash or press B.');
+        if(s==='return-helix'&&p.transponder===false)return say('transponder','The patrol has passed. Turn the transponder ON in the left monitor, hold and release the dark XPDR switch, or press B.');
         if(['fly-vesper','return-mining','land-mining','return-helix','meet-cairn','deliver-black-box'].includes(s)){
             const id=summary.destinationId,travel=transit(id);if(travel)return travel;
             const location=LOCATIONS[id],surface=distance(p.position,location.position)-location.radius;
@@ -431,12 +431,12 @@ export const TutorialRuntimeMethods={
                     if(surface>5000)return p.throttle<.99?say('boost-thrust','Raise thrust to maximum.'):say('boost-approach','Hold the afterburner until 5,000 km: Shift on desktop, the gold button on phone.');
                     if(this.afterburning)return say('release-boost','Release the afterburner.');
                 }
-                if(surface>5000)return say('approach','Approach to 5,000 km above the surface.');
+                if(surface>5000)return say('approach','Approach to 5,000 km above the surface. Watch the distance on your target monitor.');
                 if(p.throttle>.01||Math.hypot(...p.velocity)>8)return say('brake','Set thrust to zero to slow down for landing.');
-                return say('land','Landing starts automatically below 5,000 km.');
+                return say('land','Hold position. Landing starts automatically below 5,000 km.');
             }
             if(!this.stationLandingClearanceGranted)return say('station-approach','Approach to 200 km from the station.');
-            return say('station-dock','Set thrust to zero for automatic docking.');
+            return say('station-dock','Set thrust to zero. Docking control will take you in.');
         }
         if(['mine-shardbelt','survey-graveyard','survey-carrier','salvage-black-box'].includes(s)){
             const travel=transit(summary.destinationId);if(travel)return travel;
@@ -461,9 +461,9 @@ export const TutorialRuntimeMethods={
             return say('salvage','Shoot the marked wreckage, then fly over the released flight recorder.');
         }
         if(s==='hide-patrol'){
-            if(p.transponder!==false)return say('dark','To turn the transponder OFF, hold and release the green XPDR switch on the dash or press B.');
+            if(p.transponder!==false)return say('dark','Turn the transponder OFF in the left monitor, hold and release the green XPDR switch, or press B.');
             const local=p.position.map((v,i)=>v-LOCATIONS['mourning-line'].position[i]);
-            if(graveyardWreckInteriorAt(local,5)!=='concord-carrier-wreck')return say('cover','Fly into the marked carrier hangar.');
+            if(graveyardWreckInteriorAt(local,5)!=='concord-carrier-wreck')return say('cover','Fly into the marked carrier hangar. Its hull will block their sensors.');
             if(p.throttle>.01||Math.hypot(...p.velocity)>=12)return say('stop','Set thrust to zero inside the hangar.');
             return say('hidden','Stay hidden while the patrol passes.');
         }

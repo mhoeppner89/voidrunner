@@ -27,13 +27,17 @@ test('launch, fitted-reactor and mining-return introductions wait for their real
  }
 });
 test('a heard mining/salvage lesson and an accepted escort offer become short reminders',()=>{
- const {save,quest}=tutorialFixture('mining-contract');assert.equal(tutorialConversation(save,'rin-vek','vesper'),'mining');quest.flags.miningExplained=true;assert.equal(tutorialConversation(save,'rin-vek','vesper'),undefined);assert.match(tutorialDialogue(save,'rin-vek'),/foundry job.*board/);
- quest.stepId='fit-pdc';assert.equal(tutorialConversation(save,'rin-vek','vesper'),undefined);assert.match(t(tutorialDialogue(save,'rin-vek')),/point-defence drone in Equipment/);
+ const {save,quest}=tutorialFixture('mining-contract');assert.equal(tutorialConversation(save,'rin-vek','vesper'),'mining');quest.flags.miningExplained=true;assert.equal(tutorialConversation(save,'rin-vek','vesper'),undefined);assert.match(tutorialDialogue(save,'rin-vek'),/mission board.*accept/);
+ quest.stepId='fit-pdc';assert.equal(tutorialConversation(save,'rin-vek','vesper'),undefined);assert.match(t(tutorialDialogue(save,'rin-vek')),/Equipment.*PDC drone.*Drone bay 1/);
  quest.stepId='launch-black-box';quest.flags.paulInvited=true;assert.equal(tutorialConversation(save,'paul','cairn'),undefined);assert.match(tutorialDialogue(save,'paul'),/repair drones are ready/);
 });
-test('story dialogue leaves trading, fitting and contracts to the player',()=>{
+test('story dialogue teaches normal interfaces and automatic recall without trading/fitting/contract shortcuts',()=>{
  for(const [id,script]of Object.entries(ADVENTURE_DIALOGUES))for(const node of Object.values(script.nodes))for(const c of node.choices??[]){assert.equal(c.action,undefined,id);assert.ok(!c.tutorialChoice||c.tutorialChoice==='invite-paul',id);}
  assert.doesNotMatch(JSON.stringify(ADVENTURE_DIALOGUES),/Recall every drone|Drohnen zurückrufen/);
+ assert.match(dialogueText(ADVENTURE_DIALOGUES.rin.nodes.trade.text,'en'),/MARKET.*Trade.*BUY MAX/);
+ assert.match(dialogueText(ADVENTURE_DIALOGUES.mining.nodes.contract.text,'en'),/MISSION BOARD.*ACCEPT/);
+ assert.match(dialogueText(ADVENTURE_DIALOGUES.salvage.nodes.fitting.text,'en'),/Equipment.*PDC drone.*Drone bay 1/);
+ assert.doesNotMatch(dialogueText(ADVENTURE_DIALOGUES.mara.nodes.work.text,'en'),/BUY MAX/);
 });
 test('Mara’s milestone dialogue is visible docked and is queued until danger passes in flight',()=>{
  const {session,save,quest}=tutorialFixture('earn-standing'),calls=[];save.player.credits=100000;
@@ -70,8 +74,8 @@ test('Rin’s combat lesson opens immediately beside the pirate and is remembere
  session.playTutorialBriefing('combat');session.playTutorialBriefing('combat');
  assert.equal(calls.length,1);assert.equal(calls[0][3],'tutorial-combat');assert.equal(session.storyLineUntil,Infinity);
  assert.equal(session.pendingStoryConversations,undefined,'the nearby pirate cannot delay his own combat lesson');
- assert.match(dialogueText(ADVENTURE_DIALOGUES.combat.nodes.weapons.text,'en'),/Short bursts.*recharge/);
- assert.match(dialogueText(ADVENTURE_DIALOGUES.combat.nodes.wing.text,'en'),/got your wing/);
+ assert.match(dialogueText(ADVENTURE_DIALOGUES.combat.nodes.weapons.text,'en'),/crosses your sights.*energy/);
+ for(const phrase of [/new orders/i,/cover you and stay close/i])assert.match(dialogueText(ADVENTURE_DIALOGUES.combat.nodes.wing.text,'en'),phrase);
  session.finishTutorialBriefing('tutorial-combat',true);assert.equal(quest.flags['briefingRead-combat'],true);
  session.playTutorialBriefing('combat');assert.equal(calls.length,1);assert.equal(quest.stepId,'defeat-raider');
  const resumed=tutorialFixture('defeat-raider',hydrateSave(JSON.parse(JSON.stringify(save))));resumed.session.playTutorialBriefing=GameSession.prototype.playTutorialBriefing;resumed.session.ui.showStoryLine=()=>assert.fail('completed combat lesson repeated');resumed.session.playTutorialBriefing('combat');
@@ -79,13 +83,14 @@ test('Rin’s combat lesson opens immediately beside the pirate and is remembere
 
 test('the edited first-combat lines and branches agree in German and English',()=>{
  const d=ADVENTURE_DIALOGUES;
- assert.match(d.combat.nodes.scrapper.text.de,/Ein Pirat in einem rostigen Balor/);
+ assert.match(d.combat.nodes.scrapper.text.de,/ein Pirat in einer rostigen Balor/);
  assert.match(d.combat.nodes.scrapper.text.en,/one pirate in a rusty Balor/i);
- assert.match(d.surrender.nodes.capture.text.de,/Prisenmannschaft.*Lebend/);
- assert.match(d.surrender.nodes.capture.text.en,/prize crew.*alive/);
- assert.match(d.loot.nodes.find.text.de,/etwas verloren/);
- assert.match(d.loot.nodes.find.text.en,/dropped something/);
- assert.match(d['loot-surrender-killed'].nodes.find.text.de,/etwas zurückgelassen/);
+ assert.match(d.surrender.nodes.capture.text.de,/400 km.*zwei Sekunden/);assert.match(d.surrender.nodes.capture.text.en,/400 km.*two seconds/);assert.doesNotMatch(d.surrender.nodes.capture.text.en,/press M/);
+ assert.match(d.loot.nodes.find.text.de,/Aus dem Wrack.*Teile oder die Fracht/);
+ assert.match(d.loot.nodes.find.text.en,/recover equipment or cargo/);
+ assert.match(d.loot.nodes.rarity.text.de,/aktuelles Schiff.*Stufe I/);
+ assert.match(d.loot.nodes.rarity.text.en,/current ship.*tier I/);
+ assert.equal(d['loot-surrender-killed'].nodes.find.text.de,'Aus dem Wrack kannst du manchmal noch einige Teile oder die Fracht retten und später einbauen oder verkaufen.');
  assert.match(d['loot-surrender-killed'].nodes.reproach.text.en,/surrendered/);
  for(const lang of ['de','en']){setLanguage(lang);assert.match(t('Fly within 400 km of the pirate and hold there for two seconds to board.'),/400 km/);assert.match(t('Nice cargo. I will take it! Cut your drive and drop the ore, then you can go.'),lang==='de'?/Nette Fracht/:/Nice cargo/);}
  setLanguage('en');

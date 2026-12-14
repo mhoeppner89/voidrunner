@@ -54,9 +54,10 @@ for(const [name,type,device] of [['desktop',chromium,{viewport:{width:1440,heigh
         await page.waitForFunction(()=>document.querySelector('#loading-screen').classList.contains('is-hidden') &&
             __VOID_PRIVATEER__.getRuntime().flightPrepared && !__VOID_PRIVATEER__.getRuntime().departureHandoff);
         await page.evaluate(()=>{
-            const r=__VOID_PRIVATEER__.getRuntime();cancelAnimationFrame(r.frameId);r.playTutorialBriefing('surrender');
+            const r=__VOID_PRIVATEER__.getRuntime();cancelAnimationFrame(r.frameId);r.playTutorialBriefing('combat');
+            r.ui.advanceAdventure(0);
         });
-        await page.waitForFunction(()=>{const r=__VOID_PRIVATEER__.getRuntime();return r.voice.current?.file?.includes('surrender.nodes.stop')&&r.audio.speechMusicDuck.gain.value<.42;});
+        await page.waitForFunction(()=>{const r=__VOID_PRIVATEER__.getRuntime();return r.voice.current?.file?.includes('combat.nodes.weapons')&&r.audio.speechMusicDuck.gain.value<.42;});
         const radio=await read();assert.equal(radio.radio,true);assert.equal(radio.low,300);assert.ok(Math.abs(radio.bed-10**(-4/20))<.06);
         await page.screenshot({path:out+'/'+name+'-rin.png'});
         await page.locator('[data-ui-command="adventure-exit"]').click();

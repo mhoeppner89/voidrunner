@@ -43,10 +43,10 @@ import { BAR_MESSAGES, CAIRN_LEAD } from './localContracts.js';
 import { ADVENTURE_DIALOGUES, dialogueText } from './adventureDialogues.js';
 import { HULL_TRADE_IN_RATE, quoteShipTrade } from './shipTrade.js';
 import { LOADOUT_KEYS, HARDPOINT_SPECS, OUTFIT_ITEMS, OUTFIT_ITEM_IDS, fittingBudget, resaleValue, itemAvailable, itemFitsMount, loadoutFor, quoteOutfitting } from './outfitting.js';
-import { playerStrengthValue } from './playerStrength.js';
+import { playerStrengthValue, storyReadiness } from './playerStrength.js';
 import { dangerLabel, liveRegion } from './careerDanger.js';
 import { barMessagesAt, hearBarMessage, contractRegionDanger, guildJoinCost, guildWork, warrantFormation, missionAvailableThroughGate, missionBriefing, missionTargetId, missionTitle } from './missions.js';
-import { getTutorialQuest, tutorialCampaignSummary, tutorialCardContent, tutorialDialogue, tutorialPeople, tutorialConversation, tutorialContentUnlocked, tutorialGateOpen, tutorialTradePrice, tutorialLaunchBlock, TUTORIAL_MINING_CONTRACT_ID } from './tutorialCampaign.js';
+import { getTutorialQuest, tutorialCampaignSummary, tutorialCardContent, tutorialDialogue, tutorialPeople, tutorialConversation, tutorialContentUnlocked, tutorialGateOpen, tutorialTradePrice, tutorialLaunchBlock, TUTORIAL_MINING_CONTRACT_ID, TUTORIAL_MARA_CALL_MIN_COMBAT_VALUE } from './tutorialCampaign.js';
 import { canMineWithHull, DRONE_BAY_CAPACITY, DRONE_TYPES, droneBayLayoutFor } from './droneData.js';
 const WARM_IMAGE_TIMEOUT_MS = 5000;
 const cockpitPolygonContains=(points,x,y)=>{
@@ -3463,11 +3463,15 @@ export class GameUI {
         const liveHint = !this.save.player.dockedAt && this.tutorialHint?.key?.startsWith(card.stepId + ':') && this.tutorialHint.text;
         const objective = liveHint || t(card.objective);
         const instruction = liveHint ? '' : t(card.instruction);
+        const investment = card.stepId === 'earn-standing' ? storyReadiness(this.save.player) : undefined;
+        const goal = TUTORIAL_MARA_CALL_MIN_COMBAT_VALUE;
+        const investmentProgress = investment === undefined ? '' : `<p class="story-investment-progress">${t('Ship readiness: {current} / {goal} ({percent}%).', {current:formatCredits(investment),goal:formatCredits(goal),percent:Math.min(100,Math.floor(investment/goal*100))})}</p><p>${t('Mara rates your ship and equipment for readiness. Half your cash also counts. Cargo does not count.')}</p><p>${t('{remaining} remaining until Mara calls.', {remaining:formatCredits(Math.max(0,goal-investment))})}</p>`;
         return `<aside class="tutorial-dock-notice" aria-label="${t('Family prologue objective')}">
           ${this.portraitImage('rin-vek', 'Rin Vek')}
           <div class="tutorial-notice-copy">
             <p class="story-current-objective">${escapeHtml(objective)}${card.progress ? ` <em>${escapeHtml(card.progress)}</em>` : ''}</p>
             ${instruction ? `<p class="${fitting ? 'tutorial-equipment-explainer' : 'story-objective-detail'}">${escapeHtml(instruction)}</p>` : ''}
+            ${investmentProgress}
           </div>
         </aside>`;
     }
@@ -4018,7 +4022,7 @@ export class GameUI {
             return {
                 text: offers.length
                     ? t('There are {count} live postings on the local board. Read the route and risks before you put down a bond.', { count: offers.length })
-                    : t('Nothing new on the board. Come back later.'),
+                    : t('Nothing fresh is posted right now. Check back after the board turns over.'),
                 action: 'missions',
                 actionLabel: t('OPEN MISSION BOARD'),
             };
@@ -4061,7 +4065,7 @@ export class GameUI {
             if (campaignLine)
                 return { text: t(campaignLine) };
             if ((memory.topics?.greeting ?? 0) > 1 && activeMission)
-                return { text: t("Back already? Your job's still open.") };
+                return { text: t('Back already? Your contract is still active. If the situation changed, the board has the current details.') };
             return { text: lines[0] ?? t('What do you need?') };
         }
         return { text: lines[0] ?? t('What do you need?') };

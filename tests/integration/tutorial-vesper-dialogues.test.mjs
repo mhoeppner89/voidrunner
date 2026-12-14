@@ -4,7 +4,7 @@ import {tutorialFixture} from '../helpers/tutorial.mjs';
 import {GameSession} from '../../src/game/game.js';
 import {hydrateSave} from '../../src/game/save.js';
 import {normalizeEquipmentInventory} from '../../src/game/equipmentInventory.js';
-import {ADVENTURE_DIALOGUES} from '../../src/game/adventureDialogues.js';
+import {ADVENTURE_DIALOGUES,dialogueText} from '../../src/game/adventureDialogues.js';
 
 function dockFixture(step,save){
  const f=tutorialFixture(step,save),{session}=f,calls=[];
@@ -42,9 +42,8 @@ test('pending Vesper lessons resume once, wait behind other modals and never app
   session.ui.isModalOpen=false;quest.flags.skipped=true;delete quest.flags['briefingShown-'+(step==='sell-supplies'?'vesper-arrival':'reactor-gift')];session.refreshStoryLine();assert.equal(calls.length,1);
  }
 });
-test('the arrival and gift dialogues end after either reply without transaction or navigation actions',()=>{
+test('the arrival and gift dialogues explain normal controls without transaction or navigation actions',()=>{
  for(const id of ['vesper-arrival','reactor-gift'])for(const node of Object.values(ADVENTURE_DIALOGUES[id].nodes))for(const c of node.choices??[]){assert.equal(c.action,undefined);assert.equal(c.tutorialChoice,undefined);}
- const arrival=ADVENTURE_DIALOGUES['vesper-arrival'].nodes;
- for(const {next} of arrival.landing.choices)assert.ok(arrival[next].choices.some(c=>c.complete),next);
- assert.ok(ADVENTURE_DIALOGUES['reactor-gift'].nodes.gift.choices.some(c=>c.complete));
+ assert.match(dialogueText(ADVENTURE_DIALOGUES['vesper-arrival'].nodes.market.text,'en'),/Trade.*Protein.*SELL ALL/);
+ assert.match(dialogueText(ADVENTURE_DIALOGUES['reactor-gift'].nodes.fitting.text,'en'),/Equipment.*STORAGE.*reactor upgrade.*INSTALL/i);
 });

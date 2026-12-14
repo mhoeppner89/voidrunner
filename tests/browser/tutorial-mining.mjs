@@ -68,9 +68,9 @@ for(const [name,engine,device]of [['desktop',chromium,{viewport:{width:1280,heig
    const speech=page.locator('.adventure-speech');assert.ok(await speech.isVisible());
    const fit=await speech.evaluate(e=>{const b=e.getBoundingClientRect(),buttons=[...document.querySelectorAll('.adventure-choices button')].map(x=>x.getBoundingClientRect());return e.scrollWidth<=e.clientWidth+1&&buttons.every(x=>x.top>=b.bottom-1&&x.left>=0&&x.right<=innerWidth+1&&x.bottom<=innerHeight+1);});assert.ok(fit,`${name}: combat dialogue overlaps or clips`);
    await page.screenshot({path:`${out}/${name}-combat-lesson-${nodes}.png`});
-   await page.locator('#adventure-panel [data-ui-command="adventure-choice"]').last().click();assert.ok(++nodes<=3);
+   await page.locator('#adventure-panel [data-ui-command="adventure-choice"]').last().click();assert.ok(++nodes<=4);
   }
-  assert.equal(nodes,3);
+  assert.equal(nodes,4);
   await selectTutorialRaider(page,device,'mining');
   const combat=await page.evaluate(()=>{
    const r=__VOID_PRIVATEER__.getRuntime(),q=r.save.quests.find(q=>q.id==='the-spare-key');r.refreshStoryLine();
@@ -103,14 +103,15 @@ for(const [name,engine,device]of [['desktop',chromium,{viewport:{width:1280,heig
    if(before!==r.save.world.time)throw Error('Loot explanation did not pause flight');
    return{wreck:w.id,item:item.id};
   });
-  const lootPages=new Set();let lootNodes=0,explanation='';while(await page.locator('#adventure-panel').isVisible()){
+  const lootPages=new Set();let lootNodes=0,explanation='',readRarity=false;while(await page.locator('#adventure-panel').isVisible()){
    lootPages.add(await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().ui.adventure.nodeId));
    explanation+=' '+await page.locator('.adventure-speech').innerText();
    const fits=await page.locator('.adventure-speech').evaluate(e=>{const b=e.getBoundingClientRect(),buttons=[...document.querySelectorAll('.adventure-choices button')].map(x=>x.getBoundingClientRect());return e.scrollWidth<=e.clientWidth+1&&buttons.every(x=>x.top>=b.bottom-1&&x.left>=0&&x.right<=innerWidth+1&&x.bottom<=innerHeight+1);});assert.ok(fits,`${name}: loot lesson clips`);
    await page.screenshot({path:`${out}/${name}-loot-lesson-${lootNodes}.png`});const choices=page.locator('#adventure-panel [data-ui-command="adventure-choice"]');
-   await choices.last().click();
-   assert.ok(++lootNodes<=2);
-  }assert.deepEqual(lootPages,new Set(['reproach','find']));assert.match(explanation,/aufgegeben.*zurückgelassen/is);
+   if(!readRarity && await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().ui.adventure.nodeId==='find')){readRarity=true;await choices.first().click();}
+   else await choices.last().click();
+   assert.ok(++lootNodes<=5);
+  }assert.deepEqual(lootPages,new Set(['reproach','find','rarity','recover']));assert.match(explanation,/weiß.*grün.*blau.*Technikstufen.*unabhängig.*über die Beute/is);
   await page.evaluate(({wreck})=>{
    const r=__VOID_PRIVATEER__.getRuntime(),p=r.save.player,w=r.save.world.combatWrecks[wreck],node=r.wreckNodes.find(n=>n.id===wreck);r.refreshStoryLine();
    p.position.splice(0,3,w.position[0],w.position[1]+node.radius+25,w.position[2]);p.velocity.fill(0);p.angularVelocity.fill(0);p.throttle=0;w.velocity.fill(0);r.resetPlayerInterpolation(true);r.selectTarget('wreck',wreck);r.autoScanTarget();
