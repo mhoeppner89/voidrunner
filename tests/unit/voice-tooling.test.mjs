@@ -188,7 +188,12 @@ test('each actor owns every bark its temperament can say, including shared and a
         const expected=new Set(own.flatMap(t=>t.includes('{rank}')?GUILD_RANK_NAMES.bounty.map(r=>t.replace('{rank}',r)):t));
         for(const actor of actors){
             const rows=lines.filter(l=>l.speaker===actor && !l.source.key.startsWith('MEMORY_LINES.'));
-            assert.deepEqual(new Set(rows.map(l=>l.text.en)),expected,actor);
+            const spoken=new Set(expected);
+            if(actor==='pirate-veteran-b'){
+                const {STORY_LINES}=await import('../../src/game/storyCampaign.js');
+                spoken.add(STORY_LINES.demand.text.en);
+            }
+            assert.deepEqual(new Set(rows.map(l=>l.text.en)),spoken,actor);
             for(const l of rows){
                 assert.equal(!!l.silent,l.text.en.includes('{demand}'),l.id);
                 if(l.recordingId?.de){

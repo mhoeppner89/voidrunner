@@ -14,6 +14,11 @@ const stockNotes = {
     'claimant':'A rival miner claims the seam and warns the pilot off.',
 };
 const characterNotes = {
+    'ada-vek':'Lanewright engineer aboard the hostile ship. Heard on the Wanderer recording.',
+    'aron-vek':'Lanewright engineer asking the flagship for cover.',
+    'concord-flagship':'Fleet officer answering the Wanderer during the battle at Helios.',
+    'tamsin-orl':'Night clerk at Gatehouse Twelve. Compares the gate relay log with the copy.',
+    'mother-ione':'Elder of the Listeners at Unmoored. Keeps the night receivers.',
     rin:'The pilot’s sister. She flies the Valkyrie, teaches the pilot to fly and fights alongside them. She is looking for their missing parents.',
     mara:'Helix bartender and rumour broker. She kept the key to the mother’s Hestia and takes the recorder for decoding. She is the pilot’s maternal aunt.',
     paul:'An experienced salvage pilot aboard the Freya. He repays a rescue by flying escort. His drones repair allied ships and he remembers the Concord carrier in service.',

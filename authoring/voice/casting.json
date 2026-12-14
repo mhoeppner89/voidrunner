@@ -19,6 +19,26 @@
     "urgent": "Damn! Five pirates; we do not stand a chance. Time to disappear.",
     "pick": "take-2.mp3"
   },
+  "ada-vek": {
+    "name": "Ada Vek",
+    "description": "[woman in her forties, gate engineer, calm and precise under pressure, warm low voice, heard over a damaged long-range channel]"
+  },
+  "aron-vek": {
+    "name": "Aron Vek",
+    "description": "[man in his forties, engineer, quiet, steady, few words]"
+  },
+  "concord-flagship": {
+    "name": "Concord flagship",
+    "description": "[older fleet officer, clipped and formal, strain breaking through at the end]"
+  },
+  "tamsin-orl": {
+    "name": "Tamsin Orl",
+    "description": "[night-shift gate clerk in their thirties, dry humour, tired but curious]"
+  },
+  "mother-ione": {
+    "name": "Mother Ione",
+    "description": "[elderly settler, slow and gentle, reads lane numbers like a prayer]"
+  },
   "ari-tovin": {
     "name": "Ari Tovin",
     "description": "[man in his sixties, soft and patient, slightly hoarse, a community elder]",

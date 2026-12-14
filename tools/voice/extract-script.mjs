@@ -1,4 +1,5 @@
 import {join} from 'node:path';
+import {STORY_LINES} from '../../src/game/storyCampaign.js';
 import {BAR_MESSAGES} from '../../src/game/localContracts.js';
 import {ADVENTURE_DIALOGUES} from '../../src/game/adventureDialogues.js';
 import {TRAVEL_RADIO} from '../../src/game/tutorialRadio.js';
@@ -273,6 +274,8 @@ export async function extract() {
         }
     }
     adventureScript(ADVENTURE_DIALOGUES,add);
+    for(const [key,line] of Object.entries(STORY_LINES))
+        add('storyCampaign',key,line.speaker,line.text,{context:line.radio?'radio':'station',urgent:key==='help'||key==='demand'});
     for (const job of BAR_MESSAGES.values())
         add('localContracts', job.id + '.briefing', aliases[job.personId] ?? job.personId, job.briefing, {context:'station'});
     stationScript(add,cast);chatterScript(add);flightGuidance(add);inlineScript(add);distressScript(add);deedScript(add);marketScript(add);
