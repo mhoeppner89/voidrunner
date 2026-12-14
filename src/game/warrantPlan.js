@@ -16,7 +16,13 @@ const bounty = [
     {novice: [], veteran: ['NV'], ace: ['N','V']},
 ];
 
-export function warrantPlan(job, seed, tier, version = 2) {
+// Only the mark's close escorts enter the warrant base price. Nest guards
+// all count toward their defeat mask and the guard fee.
+export const groupSize = tier => tier === 1 ? 2 : 3;
+export const groupCount = tier => tier === 3 ? 3 : 2;
+export const postedEscorts = (tier, nest = false) => groupSize(tier) * (nest ? groupCount(tier) : 1) - 1;
+
+export function warrantPlan(job, seed, tier, version = 3) {
     const key = seed + ':formation:' + job.id;
     const nest = job.nest || job.kind === 'nest';
     const slots = [], groups = [];
@@ -39,7 +45,16 @@ export function warrantPlan(job, seed, tier, version = 2) {
         return index;
     }
     add('M');
-    if (nest) {
+    if (version === 3) {
+        const size = groupSize(tier);
+        const guard = () => add(tier === 1 ? 'N' : tier === 2 ? (slots.length % 2 ? 'N' : 'V')
+            : (slots.length % 2 ? 'V' : 'R'));
+        for (let wave = 0; wave < groupCount(tier) - 1; wave++) {
+            const ranks = tier === 1 ? 'NN' : wave ? 'NVV' : 'NNV';
+            groups.push(nest ? Array.from({length:size}, guard) : Array.from(ranks, rank => add(rank, true)));
+        }
+        groups.push([0, ...Array.from({length:size-1}, () => nest ? guard() : add(tier === 1 ? 'E' : 'V'))]);
+    } else if (nest) {
         const ranks = ['N','V','R'];
         for (let i = 1; i <= job.escortCount; i++) {
             const rank = tier === 1 ? 0 : tier - 2 + (i - 1) % 2;
@@ -70,13 +85,17 @@ export function warrantPlan(job, seed, tier, version = 2) {
     const local = !nest && (job.hideout || job.laneFrom)
         && LOCATIONS[job.origin]?.systemId === LOCATIONS[job.targetZone]?.systemId;
     const rate = version === 1 ? (local ? 500 : [0,1000,1500,2500][tier])
-        : local ? 300 : [0,700,1000,1500][tier];
+        : version === 2 ? (local ? 300 : [0,700,1000,1500][tier])
+        : local ? 225 : [0,500,750,1100][tier];
     const premium = rate * (extra + slots.filter(slot => slot.scout).length);
     return Object.freeze({version, tier, slots:Object.freeze(slots), groups:Object.freeze(groups.map(Object.freeze)),
         companions:slots.length - 1, premium, extension:nest ? 0 : 30 * extra});
 }
 
 export function warrantRisk({plan, hullId, pilot}) {
+    // With full groups even a tier I job has three companions. Keep the
+    // board's danger labels useful without revealing the roster.
+    if (plan.version === 3) return hullId === 'lancer' ? 3 : Math.max(plan.tier, pilot.tier === 'ace' ? 2 : 1);
     if (hullId === 'lancer' || plan.companions >= 3 || plan.groups.length >= 3) return 3;
     if (pilot.tier === 'ace' || plan.companions >= 2 || plan.groups.length >= 2) return 2;
     return Number(pilot.tier === 'veteran' || hullId === 'demon' || plan.companions === 1);
@@ -102,11 +121,12 @@ export function validSurvivor(ship, slot) {
 export function restoreWarrant(job, seed, now) {
     if (!job.plan) return !job.battle;
     const {tier, version} = job.plan;
-    if (![1,2].includes(version) || ![1,2,3].includes(tier) || typeof job.id !== 'string'
+    const nest = job.nest || job.kind === 'nest';
+    if (![1,2,3].includes(version) || ![1,2,3].includes(tier) || typeof job.id !== 'string'
         || !['bounty','nest'].includes(job.kind) || !Object.hasOwn(TEMPERAMENTS, job.pilot?.temperament)
         || !['scrapper','demon','lancer'].includes(job.hullId)
         || !['novice','veteran','ace'].includes(job.pilot?.tier)
-        || !Number.isInteger(job.escortCount) || job.escortCount < 0 || job.escortCount > (job.nest || job.kind === 'nest' ? 5 : 1)) return false;
+        || !Number.isInteger(job.escortCount) || job.escortCount < 0 || (version === 3 ? job.escortCount !== postedEscorts(tier, nest) : job.escortCount > (nest ? 5 : 1))) return false;
     if (tier === 1 && job.escortCount && !job.nest && job.kind !== 'nest'
         && (!Number.isFinite(job.postedDanger) || !postedRegion(job.postedDanger))) return false;
     const plan = warrantPlan(job, seed, tier, version);

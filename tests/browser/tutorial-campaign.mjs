@@ -72,10 +72,14 @@ for(const [name,engine,device,invitePaul] of profiles){
    for(let i=0;i<3;i++){const marker=r.tutorialFieldTarget();r.save.player.position.splice(0,3,...marker.position);r.updateActiveInstance(true);r.updateTutorialCampaignRuntime();}c.step('rescue-paul');const paul=r.ships.find(s=>s.storyPersonId==='paul'&&s.hull>0);if(paul.hullId!=='torsas')throw Error('Paul has wrong hull');
    await window.pickEncounterRaider('rescue');
    r.damageShip(paul,100000,'pirate',paul.position);if(paul.hull!==1||!paul.poweredDown)throw Error('Paul protection missing');
-   for(const enemy of r.ships.filter(s=>s.tutorialEncounter==='rescue'))r.damageShip(enemy,100000,'player',enemy.position);r.ensureTutorialEnemy();r.save.world.time+=5;r.ensureTutorialEnemy();
-   const reserve=r.ships.filter(s=>s.tutorialEncounter==='rescue'&&s.tutorialIndex>=2&&s.hull>0);
-   if(reserve.length!==1)throw Error('Missing rescue reinforcements');
-   for(const wing of reserve)r.damageShip(wing,100000,'player',wing.position);r.updateTutorialCampaignRuntime();c.step('talk-paul');r.ui.openStoryAdventure('Paul','Thank you','ally','tutorial-paul-rescue');c.finish();c.step('survey-carrier');
+   for(const enemy of r.ships.filter(s=>s.tutorialEncounter==='rescue'))r.damageShip(enemy,100000,'player',enemy.position);
+   for(let wave=1;wave<3;wave++){
+    r.ensureTutorialEnemy();r.save.world.time+=5;r.ensureTutorialEnemy();
+    const reserve=r.ships.filter(s=>s.tutorialEncounter==='rescue'&&s.hull>0);
+    if(reserve.length!==3)throw Error('Missing rescue reinforcements');
+    for(const wing of reserve)r.damageShip(wing,100000,'player',wing.position);
+   }
+   r.updateTutorialCampaignRuntime();c.step('talk-paul');r.ui.openStoryAdventure('Paul','Thank you','ally','tutorial-paul-rescue');c.finish();c.step('survey-carrier');
    for(let i=0;i<2;i++){const marker=r.tutorialFieldTarget();r.save.player.position.splice(0,3,...marker.position);r.updateActiveInstance(true);r.updateTutorialCampaignRuntime();}c.step('carrier-wait');r.save.world.time+=11;r.updateTutorialCampaignRuntime();c.step('hide-patrol');c.paint();return {paulHull:paul.hull,patrol:r.ships.filter(s=>s.tutorialPatrol&&s.hull>0).length,minersInCargo:miners.length};
   });await page.screenshot({path:`${output}/${name}-carrier-patrol.png`});
   if(process.env.VR_TUTORIAL_FLIGHT_ONLY){assert.deepEqual(errors,[]);console.log(name,'mining fight and PDC survey launch passed');continue;}
@@ -89,13 +93,17 @@ for(const [name,engine,device,invitePaul] of profiles){
   const ending=await page.evaluate(async invite=>{
    const r=__VOID_PRIVATEER__.getRuntime(),c=tutorialCheck;r.save.player.credits=100000;r.queueTutorialMaraCall();c.step('meet-cairn');c.finish();c.land('cairn');c.talk('rin-vek');c.step('launch-black-box');
    if(invite){r.ui.talkToPerson('paul');r.ui.advanceAdventure(0);}c.step('launch-black-box');await r.launch();cancelAnimationFrame(r.frameId);c.step('salvage-black-box');const q=r.save.quests.find(q=>q.id==='the-spare-key'),node=r.wreckNodes.find(n=>n.id===q.flags.blackBoxTargetId);if(node.zone!=='frigate-alpha')throw Error('Recorder at wrong wreck');
-   r.save.player.position.splice(0,3,...node.position.map((v,i)=>v+(i===1?40:0)));r.activeInstanceId='mourning-line';r.selectTarget('wreck',node.id);r.scanCooldown=0;r.autoScanTarget();if(!node.scanned)throw Error('Recorder wreck was not scanned');r.hitSalvageWreck(node.id,30,node.position.map((v,i)=>v+(i===1?15:0)),{x:0,y:-1,z:0});const drop=r.save.world.combatWrecks[q.flags.blackBoxDropId];if(!drop)throw Error('Recorder drop missing');r.save.player.position.splice(0,3,...drop.position);const {recoverWreckEntry}=await import('/src/game/careerLoot.js');if(!recoverWreckEntry(r,drop.id,drop.contents[0].id).ok)throw Error('Recorder pickup failed');c.step('black-box-fight');const enemies=r.ships.filter(s=>s.tutorialEncounter==='black-box'&&s.hull>0);if(enemies.length!==3||enemies.some(s=>s.hullId!=='scrapper'))throw Error('Black-box ambush has wrong fleet');
+   r.save.player.position.splice(0,3,...node.position.map((v,i)=>v+(i===1?40:0)));r.activeInstanceId='mourning-line';r.selectTarget('wreck',node.id);r.scanCooldown=0;r.autoScanTarget();if(!node.scanned)throw Error('Recorder wreck was not scanned');r.hitSalvageWreck(node.id,30,node.position.map((v,i)=>v+(i===1?15:0)),{x:0,y:-1,z:0});const drop=r.save.world.combatWrecks[q.flags.blackBoxDropId];if(!drop)throw Error('Recorder drop missing');r.save.player.position.splice(0,3,...drop.position);const {recoverWreckEntry}=await import('/src/game/careerLoot.js');if(!recoverWreckEntry(r,drop.id,drop.contents[0].id).ok)throw Error('Recorder pickup failed');c.step('black-box-fight');const enemies=r.ships.filter(s=>s.tutorialEncounter==='black-box'&&s.hull>0);if(enemies.length!==(invite?4:3)||enemies.some(s=>s.hullId!=='scrapper'))throw Error('Black-box ambush has wrong fleet');
    await window.pickEncounterRaider('black-box');
    const paulPresent=r.ships.some(s=>s.storyPersonId==='paul'&&s.hull>0);if(paulPresent!==invite)throw Error('Optional escort ignored');const rin=r.ships.find(s=>s.storyPersonId==='rin'&&s.hull>0);r.damageShip(rin,100000,'pirate',rin.position);if(!rin.poweredDown||rin.hull!==1)throw Error('Rin can die');
-   for(const enemy of enemies)r.damageShip(enemy,100000,'player',enemy.position);r.ensureTutorialEnemy();r.save.world.time+=5;r.ensureTutorialEnemy();
-   const reserve=r.ships.filter(s=>s.tutorialEncounter==='black-box'&&s.tutorialIndex>=3&&s.hull>0);
-   if(reserve.length!==2||reserve.filter(s=>s.hullId==="demon").length!==1)throw Error('Missing black-box reinforcements');
-   for(const wing of reserve)r.damageShip(wing,100000,'player',wing.position);r.updateTutorialCampaignRuntime();c.step('deliver-black-box');c.land('helix');c.talk('mara-vek');c.step('complete');if(r.save.player.sealedCargo.some(c=>c.missionId==='tutorial-black-box'))throw Error('Recorder not handed in');return {completed:true,paulPresent,gateOpen:q.flags.gateOpen,blackBoxDelivered:q.flags.blackBoxDelivered};
+   for(const enemy of enemies)r.damageShip(enemy,100000,'player',enemy.position);
+   for(let wave=1;wave<(invite?3:2);wave++){
+    r.ensureTutorialEnemy();r.save.world.time+=5;r.ensureTutorialEnemy();
+    const reserve=r.ships.filter(s=>s.tutorialEncounter==='black-box'&&s.hull>0);
+    if(reserve.length!==(invite?4:2)||reserve.filter(s=>s.hullId==='demon').length!==1)throw Error('Missing black-box reinforcements');
+    for(const wing of reserve)r.damageShip(wing,100000,'player',wing.position);
+   }
+   r.updateTutorialCampaignRuntime();c.step('deliver-black-box');c.land('helix');c.talk('mara-vek');c.step('complete');if(r.save.player.sealedCargo.some(c=>c.missionId==='tutorial-black-box'))throw Error('Recorder not handed in');return {completed:true,paulPresent,gateOpen:q.flags.gateOpen,blackBoxDelivered:q.flags.blackBoxDelivered};
   },invitePaul);await page.screenshot({path:`${output}/${name}-complete.png`});
   assert.deepEqual(errors,[]);report.push({name,invitePaul,opening,equipment,mining,survey,hiding,ending,errors});await writeFile(`${output}/report.json`,JSON.stringify(report,null,2));console.log(name,JSON.stringify(report.at(-1)));
  }finally{await browser.close();}

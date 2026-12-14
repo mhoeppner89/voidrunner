@@ -1,10 +1,11 @@
+import {groupSize} from '../../../src/game/warrantPlan.js';
 import {SYSTEMS, JUMP_ROUTES, GALAXY_SECTORS, routeAvailable, planRoute, LOCATIONS as CHART} from '../../../src/game/galaxy.js';
 import {LOCATIONS, SHIPS, dockLocationIdsForSystem, locationIdsForSystem, hyperdriveArrivalRadius, locationCollisionRadius} from '../../../src/game/data.js';
 import {getTransferApproach} from '../../../src/game/transferBerths.js';
 import {careerPortId} from '../../../src/game/sectorLocations.js';
 import {STAGING_RANGE, sailingApproach, transferSeconds, civilianCruiseSpeed, makeTimetable, serviceStops, stagesMarchTraffic, sailingManifest} from '../../../src/game/marchTraffic.js';
 import {MARCH_SERVICES, MARCH_TRAFFIC_SYSTEMS, MARCH_TRAFFIC_CAPS} from '../../../src/game/marchTrafficData.js';
-import {ambientEncounterCutoffs, traderRaidChance, encounterDelay, careerRaidTier, careerGroupSize, portPoliceStrength,
+import {ambientEncounterCutoffs, traderRaidChance, encounterDelay, careerRaidTier, portPoliceStrength,
     POLICE_RADIUS, STATION_TRAFFIC_RANGE, STATION_TRAFFIC_TARGET} from '../../../src/game/careerDanger.js';
 import {CORVETTE_TRAFFIC,FRIGATE_TRAFFIC,TRAFFIC_HULLS} from '../../../src/game/corvetteMounts.js';
 import {RACE_COURSES, generateRaceCourse} from '../../../src/game/racing.js';
@@ -69,8 +70,7 @@ function ambient(system,scheduled) {
     const corvette=tier>=CORVETTE_TRAFFIC.minRaidTier ? CORVETTE_TRAFFIC.raidChance : 0;
     const convoy=scheduled?0:traders*CORVETTE_TRAFFIC.convoyChance;
     const caravan=scheduled||tier<FRIGATE_TRAFFIC.minConvoyTier?0:traders*FRIGATE_TRAFFIC.convoyChance;
-    let group=0;
-    for(let i=0;i<100;i++) group+=careerGroupSize(r,()=>(i+.5)/100)/100;
+    const group=groupSize(tier);
     const perRoll={miners:scheduled?0:c.minerCutoff,traders:scheduled?civilianAttack:traders-convoy-caravan,
         patrols:scheduled?0:c.patrolCutoffAdjusted-c.traderCutoff,pirates:civilianAttack+raid*(1-frigate)*group,
         corvettes:raid*(1-frigate)*corvette+convoy+caravan*FRIGATE_TRAFFIC.towChance,frigates:raid*frigate+caravan,

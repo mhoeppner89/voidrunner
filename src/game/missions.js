@@ -1,4 +1,4 @@
-import {warrantPlan} from './warrantPlan.js';
+import {warrantPlan, postedEscorts} from './warrantPlan.js';
 import {shareAward} from './careerCrew.js';
 import { passages, passageOpen, sitesByRoute } from './passageDiscovery.js';
 import {planRoute,systemHops,SYSTEMS} from './galaxy.js';
@@ -293,9 +293,9 @@ function routePay(from, to, world, region = contractRegion(from, to, world)) {
 // Large cargo and dedicated intercepts compete for the same departure.
 // Keep the extra interceptor fee conditional on flying without freight.
 const REGIONAL_TERMS = {
-    1: {extraUnits: 0, unitRate: 100, warrant: 1, intercept: 14000},
-    2: {extraUnits: 1, unitRate: 900, warrant: 1.25, intercept: 20000},
-    3: {extraUnits: 3, unitRate: 1000, smuggleRate: 1300, warrant: 1.5, intercept: 60000},
+    1: {extraUnits: 0, unitRate: 100, warrant: 1, intercept: 10500},
+    2: {extraUnits: 1, unitRate: 900, warrant: 1.25, intercept: 15000},
+    3: {extraUnits: 3, unitRate: 1000, smuggleRate: 1300, warrant: 1.5, intercept: 45000},
 };
 // Bulk lots and dedicated flights use the equipment tier of the most
 // exposed stretch. The danger premium still follows the live reading.
@@ -381,9 +381,9 @@ export function smuggleOffer(save, {id, locationId, destination, commodity, quan
 }
 
 export function warrantReward(from, zone, tier, hull, escorts, rank, world) {
-    const skill = tier === 'ace' ? 3000 : tier === 'veteran' ? 1500 : 0;
-    const hullPay = ((SHIPS[hull]?.tier ?? 1) - 1) * 2500;
-    const combat = 2000 + skill + hullPay + escorts * 3000 + rank * 300;
+    const skill = tier === 'ace' ? 2250 : tier === 'veteran' ? 1100 : 0;
+    const hullPay = ((SHIPS[hull]?.tier ?? 1) - 1) * 1900;
+    const combat = 1500 + skill + hullPay + escorts * 2250 + rank * 225;
     const {warrant} = regionalTerms(regionAt(world, zone));
     return Math.round((combat * warrant + gatePay(routeHops(from, zone))) * routePay(from, zone, world));
 }
@@ -437,14 +437,8 @@ export function missionTargetId(save, mission) {
     return mission.destination;
 }
 
-export function warrantFormation(mission) {
-    if (mission.plan) {
-        const count = mission.plan.companions;
-        const wing = !count ? t('Solo') : count === 1 ? t('One escort') : t('{count} escorts', {count});
-        return [t(TIER_LABELS[mission.pilot.tier]), SHIPS[mission.hullId].name, wing].join(' · ');
-    }
-    return mission.nest ? t('{count} raiders and a leader.', {count: mission.escortCount})
-    : mission.escortCount ? t('Flies with one wingman.') : t('Flies solo.');
+export function warrantFormation({pilot, hullId}) {
+    return [pilot && t(TIER_LABELS[pilot.tier]), SHIPS[hullId]?.name].filter(Boolean).join(' · ');
 }
 
 function laneBrief(job) {
@@ -455,23 +449,11 @@ function laneBrief(job) {
 }
 
 function formationBrief(job) {
-    const {groups, slots} = job.plan;
-    const params = {name:job.targetName, site:LOCATIONS[job.targetZone].name, count:slots.length};
-    const lines = [job.laneFrom ? laneBrief(job) : job.nest ? t('Drive off all {count} raiders at {site}, including their leader, {name}.', params)
+    if (job.laneFrom) return laneBrief(job);
+    const params = {name:job.targetName, site:LOCATIONS[job.targetZone].name};
+    return job.nest ? t('Drive off the raiders at {site}, including their leader, {name}.', params)
         : job.factionPatrol ? t('Sweep {site}. Stop {name} and any other raiders.', params)
-        : t('{name} was last seen near {site}.', params)];
-    if (groups.length === 1) lines.push(job.escortCount ? t('Flies with one wingman.') : t('Flies solo.'));
-    else {
-        if (groups.length > 3 || groups.length === 3 && groups[0].length === 1 && groups[1].length > 1 || groups.some(g => g.length > 2)) {
-            lines.push(t('Scouts in groups of {groups}.', {groups:groups.slice(0,-1).map(g => g.length).join(', ')}));
-        } else {
-            lines.push(groups[0].length === 1 ? t('One scout flies ahead.') : t('Two scouts fly ahead.'));
-            if (groups.length === 3) lines.push(groups[0].length === 1 ? t('A second scout follows.')
-                : groups[1].length === 1 ? t('A third ship follows them.') : t('A second pair follows them.'));
-        }
-        lines.push(job.escortCount ? t('{name} follows with a wingman.', params) : t('{name} brings up the rear.', params));
-    }
-    return lines.join(' ');
+        : t('{name} was last seen near {site}.', params);
 }
 
 export function guildWork(guild) {
@@ -487,7 +469,7 @@ export function guildWork(guild) {
 // Older boards and active warrants used the live rank on every approach.
 // Freeze the old decision once. Authored stories retain their original purse.
 export function pinWarrant(mission, player) {
-    if (mission?.kind !== 'bounty' || mission.nest || mission.escortCount === 0 || mission.escortCount === 1) return;
+    if (mission?.kind !== 'bounty' || mission.nest || mission.plan || mission.escortCount === 0 || mission.escortCount === 1) return;
     mission.escortCount = Number(mission.rival || player.guildRank.bounty >= 1 || mission.reward > 6500);
     if (!mission.authored) mission.briefing = missionBriefing(mission);
 }
@@ -528,10 +510,8 @@ export const missionBriefing = (mission) => {
         {gate: LOCATIONS[mission.targetZone].name, name: mission.targetName});
     if (mission.briefingKey)
         return t(mission.briefingKey, mission.briefingParams);
-    if (mission.authored) {
-        const story = t(mission.briefing ?? 'Review the route and contract terms before accepting.');
-        return mission.kind === 'bounty' ? story + ' ' + warrantFormation(mission) : story;
-    }
+    if (mission.authored)
+        return t(mission.briefing ?? 'Review the route and contract terms before accepting.');
     if (mission.kind === 'race') {
         const raceCourse = raceCourseForMission(mission);
         if (!raceCourse)
@@ -551,11 +531,10 @@ export const missionBriefing = (mission) => {
                 note: mission.pilot.tier === 'ace' ? t(' — expect relentless pursuit.') : '',
             })
             : '';
-        return t('{name} has been positively identified near {station}. Locate the ship, confirm identity, and destroy it. Expect armed resistance{escorts}.{profile}', {
+        return t('{name} has been positively identified near {station}. Locate the ship, confirm identity, and destroy it. Expect armed resistance.{profile}', {
             name: mission.targetName,
             station: LOCATIONS[mission.targetZone]?.name ?? mission.targetZone,
-            escorts: '',
-            profile: Number.isInteger(mission.escortCount) ? ' ' + warrantFormation(mission) + pilotProfile : pilotProfile,
+            profile: pilotProfile,
         });
     }
     if (mission.kind === 'smuggle')
@@ -679,10 +658,11 @@ function syncPatrol(offers, port, save, cycle) {
     const targetName = proceduralCallsign(rng);
     const pilot = rollPilot(rng, clamp(.35 + danger * .3, .2, 1), 'pirates');
     const hullId = careerCombatHull('pirates', 'bounty', security, rng, pilot.tier);
-    const reward = warrantReward(port, warrantDestination, pilot.tier, hullId, 0, rank, save.world);
+    const escortCount = postedEscorts(careerLootTier(security));
+    const reward = warrantReward(port, warrantDestination, pilot.tier, hullId, escortCount, rank, save.world);
     const patrol = {
         id, kind: 'bounty', factionPatrol: true, status: 'offered', origin: port, faction, issuer: FACTION_NAMES[faction],
-        ...site, warrantDestination, targetName, danger, postedDanger:security.danger, pilot, hullId, escortCount: 0,
+        ...site, warrantDestination, targetName, danger, postedDanger:security.danger, pilot, hullId, escortCount,
         titleKey: 'Patrol {site}', titleParams: {site: name},
         briefingKey: 'Patrol the lane to {site}. Stop {name} from raiding the freighters.',
         briefingParams: {site: name, name: targetName},
@@ -722,7 +702,7 @@ const withAuthoredLocalOffer = (offers, locationId, save, cycle = boardCycle(sav
         ordinaryOffers.push({id:'rival-'+locationId+'-'+targetName,kind:'bounty',rival:true,escortCount:1,status:'offered',origin:locationId,
             title:t('Warrant: {name}',{name:targetName}),issuer:bountyIssuers[0],targetZone:zone,targetName,
             hullId:rival.hull,pilot:{tier:rival.tier,temperament:rival.temperament},danger:liveRegion(save.world, rival.lastSystem).danger,
-            reward:warrantReward(locationId,zone,rival.tier,rival.hull,1,save.player.guildRank.bounty,save.world)+700*rival.meetings,deposit:0,deadline:null,guild:'bounty',guildRep:8,faction:LOCATIONS[locationId].faction,
+            reward:warrantReward(locationId,zone,rival.tier,rival.hull,1,save.player.guildRank.bounty,save.world)+500*rival.meetings,deposit:0,deadline:null,guild:'bounty',guildRep:8,faction:LOCATIONS[locationId].faction,
             briefing:t('{name} was sighted near {station}.',{name:targetName,station:LOCATIONS[zone].name})});
     }
     if (!tutorialContentUnlocked(save))
@@ -916,9 +896,7 @@ export const generateMissionOffers = (locationId, save, count = 7, cycle = board
             const pilot = rollPilot(rng, clamp(0.35 + (danger + rankEdge) * 0.3, 0.2, 1), 'pirates', pinnedTier ? { tier: pinnedTier } : undefined);
             const issuer = pick(rng, bountyIssuers);
             const hullId = careerCombatHull('pirates','bounty',region,rng,pilot.tier);
-            const escortRoll = seededRandom(id + ':escorts')();
-            const aceEscort = pilot.tier === 'ace' && hullId === 'demon' && careerLootTier(region) === 1;
-            const escortCount = Number(aceEscort || guild === 'bounty' || (rank > 0 && escortRoll < .5));
+            const escortCount = postedEscorts(careerLootTier(region));
             const reward = warrantReward(locationId, warrantDestination, pilot.tier, hullId, escortCount, rank, save.world);
             const deposit = Math.round(reward * 0.05);
             const warrant = {

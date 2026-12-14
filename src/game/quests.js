@@ -58,7 +58,8 @@ const plainRecord = (candidate, valueType = 'mixed') => {
     if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate))
         return {};
     const result = {};
-    for (const [key, value] of Object.entries(candidate).slice(0, 64)) {
+    // The prologue records each defeated pilot alongside the earlier lessons.
+    for (const [key, value] of Object.entries(candidate).slice(0, valueType === 'mixed' ? 128 : 64)) {
         if (typeof key !== 'string' || key.length < 1 || key.length > 64)
             continue;
         if (valueType === 'string') {

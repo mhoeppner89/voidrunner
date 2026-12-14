@@ -100,7 +100,7 @@ test('one staging site per sector, same-sector pressure and movement, live local
         assert.equal(SYSTEMS[n.system].sectorId, sector);
         assert.equal(world.frontier.offsets[n.system], .1);
         assert.ok(['ace','veteran'].includes(n.pilot.tier));
-        assert.ok(n.escortCount >= 3 && n.escortCount <= 5);
+        assert.equal(n.escortCount,[0,3,5,8][n.plan.tier]);
         for (const id of directlyConnectedSystems(n.system))
             if (SYSTEMS[id].sectorId === sector) assert.equal(world.frontier.offsets[id], .05);
     }
@@ -124,14 +124,14 @@ test('one staging site per sector, same-sector pressure and movement, live local
 test('a nest pays once after all defenders are gone, persists losses, and keeps its system quiet for an hour', () => {
     const s = flight(), nest = visitNest(s);
     s.updateBountySpawns();
-    assert.equal(s.ships.length, 2);
+    assert.equal(s.ships.length, nest.plan.groups[0].length);
     assert.ok(s.ships.every(ship => ship.hostile && ship.nestId === nest.id && ship.nestIndex > 0));
     s.destroyShip(s.ships[0], 'player');
     assert.equal(s.save.activeMissions.length, 1);
     const resumed = flight();
     resumed.save = reload(s.save);
     resumed.updateBountySpawns();
-    assert.deepEqual(resumed.ships.map(h=>h.nestIndex),[2]);
+    assert.deepEqual(resumed.ships.map(h=>h.nestIndex),nest.plan.groups[0].slice(1));
     const {save} = resumed, {world} = save;
     const reward = save.activeMissions[0].reward;
     while (!resumed.ships.some(h=>h.nestIndex===0)) {
@@ -146,7 +146,7 @@ test('a nest pays once after all defenders are gone, persists losses, and keeps 
     resumed.destroyShip(leader,'player');
     assert.equal(save.activeMissions.length,1);
     const before = save.player.credits;
-    resumed.surrenderShip(resumed.ships.find(h=>h.hull>0), {action:'down'});
+    for(const h of resumed.ships) if(h.hull>0) resumed.surrenderShip(h, {action:'down'});
     assert.equal(save.player.credits - before, reward);
     assert.equal(save.activeMissions.length, 0);
     assert.equal(world.bountyKills.filter(name => name === nest.targetName).length, 1);
@@ -192,7 +192,7 @@ test('a pirate port offers the Concord contract, but the band is present without
     save.player.position = [...LOCATIONS[nest.zone].position];
     save.player.position[2] += 500;
     s.updateBountySpawns();
-    assert.equal(s.ships.length, 2);
+    assert.equal(s.ships.length, nest.plan.groups[0].length);
     assert.ok(s.ships.every(ship => ship.hostile && ship.nestId === nest.id && !ship.missionId));
     for (let i=0; i<nest.plan.groups.length; i++) {
         for (const ship of s.ships) if (ship.hull>0) s.destroyShip(ship,'player');
@@ -213,7 +213,7 @@ test('a quieter route lowers its premium while warrants still cover the retained
     const save = createNewSave(42);
     save.player.systemId = 'slatefall';
     const reward = () => warrantReward('claim-step', 'slatefall-slatefall-quarry', 'veteran', 'scrapper', 1, 0, save.world);
-    assert.equal(reward(), 15600);
+    assert.equal(reward(), 11640);
     assert.equal(careerGroupSize(careerRegion('slatefall'), () => .75), 4);
     const ui = Object.assign(Object.create(GameUI.prototype), {save});
     const offer = {kind:'bounty', targetZone:'claim-step', danger:2.55, postedDanger:.78};
@@ -222,7 +222,7 @@ test('a quieter route lowers its premium while warrants still cover the retained
     const region = liveRegion(save.world, 'slatefall');
     assert.equal(region.danger, .68);
     assert.equal(careerLootTier(region), 3);
-    assert.equal(reward(), 15015);
+    assert.equal(reward(), 11204);
     assert.equal(careerGroupSize(region, () => .75), 3);
     assert.equal(ui.missionRisk(offer).tone, 'high');
     refreshMissionOffers(save, true);
@@ -231,7 +231,7 @@ test('a quieter route lowers its premium while warrants still cover the retained
     assert.equal(mark.reward, Math.round(.2 * fee) + mark.plan.premium);
     // 10,025 km to the hideout. Apply the 20% relief to its quoted bonus.
     assert.equal(mark.targetZone, 'slatefall:slatefall-group');
-    assert.equal(mark.reward + mark.complication.bonus, fee + Math.round(55062 * 1.2) + mark.plan.premium);
+    assert.equal(mark.reward + mark.complication.bonus, fee + Math.round(41297 * 1.2) + mark.plan.premium);
 });
 
 test('hydration discards invalid frontier state and any pressure before the prologue gate opens', () => {
@@ -263,6 +263,7 @@ test('a warning holds the gate, then a withdrawn band moves with its original pi
     s.updateBountySpawns();
     s.destroyShip(s.ships[0],'player');
     const survivor = s.ships[1];
+    if (s.ships[2]) s.destroyShip(s.ships[2],'player');
     const hull = survivor.hull -= 12;
     advance(s.save,10);
     s.updateBountySpawns();
@@ -275,7 +276,7 @@ test('a warning holds the gate, then a withdrawn band moves with its original pi
     const moved = sector.nest;
     assert.notEqual(moved.zone,nest.zone);
     assert.equal(moved.battle.warning,undefined);
-    assert.equal(moved.defeated,2);
+    assert.equal(moved.defeated,nest.plan.groups[0].length===3 ? 10 : 2);
     assert.equal(s.save.activeMissions[0].targetZone,moved.zone);
     const r = flight();
     r.save = reload(s.save);
@@ -291,6 +292,7 @@ test('a warning holds the gate, then a withdrawn band moves with its original pi
 
 test('legacy gate bands keep their mask and simultaneous formation', () => {
     const s = flight(), nest = visitNest(s);
+    nest.escortCount = s.save.activeMissions[0].escortCount = 4;
     delete nest.plan;
     delete s.save.activeMissions[0].plan;
     nest.defeated = 2;

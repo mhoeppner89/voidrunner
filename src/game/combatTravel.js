@@ -63,21 +63,23 @@ export function updateLocalPursuit(session) {
             }
             if(!clear){delete ship.jumpPursuit;continue;}
             // Arrival is fixed now: moving behind cover does not drag pursuers to the player.
-            jump.position=at.toArray();jump.target=[...player];jump.arrivalAt=time+3.5+index*.75;
+            jump.position=at.toArray();jump.arrivalAt=time+3.5+index*.75;
             session.combatDriveReadyAt=Math.max(session.combatDriveReadyAt??0,time+COMBAT_DRIVE_RECOVERY);
             index++;
         }
         if(time<jump.arrivalAt)continue;
-        // Recheck the pilot's range at touchdown without updating pursuit intel.
+        // Recheck the pilot at touchdown. Keep the reserved entry bearing.
         const arrival = hostileEntry(session,jump.position,{required:true});
         if (!arrival) { jump.arrivalAt=time+.5; continue; }
         jump.position=arrival.toArray();
         for(let i=0;i<3;i++){ship.position[i]=jump.position[i];ship.velocity[i]=0;if(ship.prevPosition)ship.prevPosition[i]=ship.position[i];}
-        ship.lastResolvedPlayer=jump.target;ship.playerIntelPosition=jump.target;ship.destination=jump.target;
-        if(ship.task?.kind==='hunt')ship.task.anchor=jump.target;
-        ship.attackPhase='approach';ship.targetId='player';ship.playerAwareness=.65;
+        const target=[...session.save.player.position];
+        ship.search=undefined;ship.searchHold=false;ship.playerTrackOccluded=false;ship.arrivalTrack=true;
+        ship.lastResolvedPlayer=target;ship.playerIntelPosition=target;ship.destination=target;
+        if(ship.task?.kind==='hunt')ship.task.anchor=target;
+        ship.attackPhase='approach';ship.targetId='player';ship.playerAwareness=1;
         ship.arrivalSignatureUntil=time+12;ship.pursuitLeaseUntil=time+45;
-        new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,-1),new THREE.Vector3(...jump.target).sub(new THREE.Vector3(...ship.position)).normalize()).toArray(ship.rotation);
+        new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,-1),new THREE.Vector3(...target).sub(new THREE.Vector3(...ship.position)).normalize()).toArray(ship.rotation);
         if(ship.prevRotation)for(let i=0;i<4;i++)ship.prevRotation[i]=ship.rotation[i];
         ship.jumpArrivalAt=time;
         delete ship.jumpPursuit;

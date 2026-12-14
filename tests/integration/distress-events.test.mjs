@@ -527,11 +527,11 @@ test('convoy contact already fights, pays per surviving ship and never pays twic
     pirates[1].hull = 0;
     tick(s);
     assert.equal(s.save.world.distress.active, null);
-    assert.equal(s.save.player.credits - before, 4000, 'two surviving prospectors');
+    assert.equal(s.save.player.credits - before, 3000, 'two surviving prospectors');
     assert.equal(s.save.world.distress.history[0].outcome, 'rescued');
     assert.equal(s.monitor, '', 'the finished objective no longer covers the monitor');
     tick(s);
-    assert.equal(s.save.player.credits - before, 4000);
+    assert.equal(s.save.player.credits - before, 3000);
     assert.deepEqual(s.save.world.deeds.map(d => d.kind), ['rescue']);
     assert.deepEqual(s.save.world.marketEvents.protectedSectors, ['helios-march']);
 });
@@ -553,7 +553,7 @@ test('a convoy raider taken prisoner clears the fight and still pays', () => {
     prisoner.authorizedTarget = false;
     tick(s);
     assert.equal(s.save.world.distress.active, null, 'the boarding ends the engagement');
-    assert.equal(s.save.player.credits - before, 4000, 'a prisoner is as good as a kill');
+    assert.equal(s.save.player.credits - before, 3000, 'a prisoner is as good as a kill');
     assert.equal(s.save.world.distress.history[0].outcome, 'rescued');
     assert.equal(prisoner.hull, 240, 'the hull was taken, not destroyed');
     // The prize stays a prize: a reload rebuilds the raider from its saved
@@ -815,19 +815,19 @@ test('disputed salvage can be negotiated or backed without turning both claimant
     atEvent(side);
     const baseline = side.save.player.credits;
     assert.deepEqual(side.chooseDistress('side-a'), {ok: true});
-    assert.equal(side.save.player.credits - baseline, 1500);
+    assert.equal(side.save.player.credits - baseline, 1100);
     const rival = side.ships.find(ship => ship.distressActor === 'gannet');
     assert.equal(rival.hostile, true);
     assert.ok(side.ships.find(ship => ship.distressActor === 'marrow').hostile === false);
     side.onDistressActorHit(rival, 'player', 5);
     assert.ok(side.save.world.distress.active, 'attacking the opposing claimant is part of the deal');
     assert.equal(side.save.world.distress.active.progress.betrayed, false);
-    assert.equal(side.save.player.credits - baseline, 1500, 'the advance is not clawed back');
+    assert.equal(side.save.player.credits - baseline, 1100, 'the advance is not clawed back');
     rival.hull = 0;
     tick(side);
     assert.equal(side.save.world.distress.active, null);
-    assert.equal(side.save.player.credits - baseline, 1500, 'the side payment is not repeated');
-    assert.equal(side.save.world.distress.history[0].reward, 1500, 'the journal records the advance actually paid');
+    assert.equal(side.save.player.credits - baseline, 1100, 'the side payment is not repeated');
+    assert.equal(side.save.world.distress.history[0].reward, 1100, 'the journal records the advance actually paid');
 
     const betray = make();
     betray.debugStartDistress('dispute', 0, {phase: 'discovered'});

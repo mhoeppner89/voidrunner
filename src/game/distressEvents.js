@@ -296,7 +296,7 @@ export const DistressMethods = {
                 const winner = fighters[0];
                 if (!winner || winner.faction !== p.side) return this.finishDistress(active, p.side ? 'failed' : 'declined');
                 this.sayPilotLine(winner, SKIRMISH_THANKS[p.side], {tier: 'tactical'});
-                const reward = Math.round(1000 * dangerPay(this.careerRegionAt(active.position).danger));
+                const reward = Math.round(750 * dangerPay(this.careerRegionAt(active.position).danger));
                 return this.finishDistress(active, 'won', {reward});
             }
         } else if (active.variant === 'sighting' && active.phase === 'involved') {
@@ -817,7 +817,7 @@ export const DistressMethods = {
         if (warrant && spawned.length) {
             const mark = eventShip(this, active, 'mark');
             if (mark && !outOfFight(mark))
-                this.stageHunterGroup(mark, spawned.filter(ship => ship !== mark && !outOfFight(ship)), {forceTrack: true});
+                this.stageHunterGroup(mark, spawned.filter(ship => ship !== mark && !outOfFight(ship)));
         }
         return spawned;
     },

@@ -46,10 +46,17 @@ for(const [name,engine,device]of [['desktop',chromium,{viewport:{width:1440,heig
    assert.equal(jump.autopilot,false);assert.ok(jump.distance>=490&&jump.distance<550,JSON.stringify(jump));assert.equal(jump.index,index);assert.equal(jump.nav,'mourning-line');assert.equal(jump.error,null);report.push({setup,jump});console.log(name,'jump',index,jump.distance);
    await visit(index===2?'rescue-paul':index===4?'carrier-wait':index<2?'survey-graveyard':'survey-carrier');
    if(index===2){
-    await page.evaluate(()=>{const r=__VOID_PRIVATEER__.getRuntime();for(const enemy of r.ships.filter(s=>s.tutorialEncounter==='rescue'))r.damageShip(enemy,100000,'player',enemy.position);r.ensureTutorialEnemy();r.save.world.time+=5;r.ensureTutorialEnemy();
-   const reserve=r.ships.filter(s=>s.tutorialEncounter==='rescue'&&s.tutorialIndex>=2&&s.hull>0);
-   if(reserve.length!==1)throw Error('Missing rescue reinforcements');
-   for(const wing of reserve)r.damageShip(wing,100000,'player',wing.position);r.updateTutorialCampaignRuntime();survey.frame();});
+    await page.evaluate(()=>{
+     const r=__VOID_PRIVATEER__.getRuntime();
+     for(const enemy of r.ships.filter(s=>s.tutorialEncounter==='rescue'))r.damageShip(enemy,100000,'player',enemy.position);
+     for(let wave=1;wave<3;wave++){
+      r.ensureTutorialEnemy();r.save.world.time+=5;r.ensureTutorialEnemy();
+      const reserve=r.ships.filter(s=>s.tutorialEncounter==='rescue'&&s.hull>0);
+      if(reserve.length!==3)throw Error('Missing rescue reinforcements');
+      for(const wing of reserve)r.damageShip(wing,100000,'player',wing.position);
+     }
+     r.updateTutorialCampaignRuntime();survey.frame();
+    });
     while(await page.locator('#adventure-panel [data-ui-command="adventure-choice"]').last().isVisible())await press(page.locator('#adventure-panel [data-ui-command="adventure-choice"]').last());
     await page.evaluate(()=>{const r=__VOID_PRIVATEER__.getRuntime();r.refreshStoryLine();if(r.tutorialSummary().stepId!=='survey-carrier')throw Error('Paul rescue did not resume survey');survey.frame();});
    }

@@ -125,3 +125,36 @@ test('a black-box wreck and a new route preserve a hostile selected by the pilot
  session.clearTarget();session.ensureTutorialFieldTarget();
  assert.equal(save.player.currentTargetId,drop.id);
 });
+
+test('Paul rescue and the full recorder wing call three complete flights with one survivor',()=>{
+ for(const [step,encounter,size] of [['rescue-paul','rescue',3],['black-box-fight','black-box',4]]){
+  const {session:s,save,quest}=tutorialFixture(step);
+  save.player.dockedAt=undefined;
+  quest.flags.paulInvited=true;
+  // A full career has already recorded flight lessons and dialogue choices.
+  for(let i=0;i<60;i++)quest.flags['learned-'+i]=true;
+  const live=()=>s.ships.filter(h=>h.tutorialEnemy&&h.hull>0);
+  const defeat=h=>{h.hull=0;s.handleTutorialEvent('ship-defeated',{tutorialEncounter:encounter,tutorialIndex:h.tutorialIndex});};
+  s.ensureTutorialEnemy();
+  assert.equal(live().length,size);
+  for(let wave=1;wave<3;wave++){
+   live().slice(2).forEach(defeat);
+   s.ensureTutorialEnemy();
+   save.world.time+=6;
+   s.ensureTutorialEnemy();
+   assert.equal(live().length,2);
+   defeat(live()[0]);
+   s.ensureTutorialEnemy();
+   save.world.time+=5;
+   s.ensureTutorialEnemy();
+   assert.equal(live().length,size+1);
+   assert.equal(new Set(live().slice(1).map(h=>h.jumpArrivalAt)).size,1);
+  }
+  const resumed=tutorialFixture(step,hydrateSave(JSON.parse(JSON.stringify(save))));
+  resumed.session.ensureTutorialEnemy();
+  assert.deepEqual(resumed.session.ships.filter(h=>h.tutorialEnemy).map(h=>h.tutorialIndex),live().map(h=>h.tutorialIndex));
+  live().forEach(defeat);
+  s.updateTutorialCampaignRuntime();
+  assert.equal(quest.stepId,encounter==='rescue'?'talk-paul':'deliver-black-box');
+ }
+});

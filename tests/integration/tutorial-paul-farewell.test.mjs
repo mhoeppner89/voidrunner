@@ -11,11 +11,13 @@ function finale(invited=true){
  const conversations=[];s.ui.showStoryLine=(...args)=>conversations.push(args);s.ensureTutorialEnemy();
  const paul=s.ships.find(ship=>ship.storyPersonId==='paul');if(paul)paul.position[0]+=137;
  for(const enemy of s.ships.filter(ship=>ship.tutorialEncounter==='black-box')){enemy.hull=0;f.quest.flags[`defeated-black-box-${enemy.tutorialIndex}`]=true;}
+ for(let wave=1;wave<(invited?3:2);wave++){
  s.ensureTutorialEnemy();
  f.save.world.time+=5;
  s.ensureTutorialEnemy();
  for(const enemy of s.ships.filter(ship=>ship.tutorialEncounter==='black-box' && ship.hull>0)){
   enemy.hull=0;f.quest.flags[`defeated-black-box-${enemy.tutorialIndex}`]=true;
+ }
  }
  return {...f,paul,conversations};
 }

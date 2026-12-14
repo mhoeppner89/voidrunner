@@ -1,4 +1,4 @@
-import {warrantPlan,restoreWarrant} from './warrantPlan.js';
+import {warrantPlan,restoreWarrant,postedEscorts} from './warrantPlan.js';
 // Fixed flight seconds. A sector owns either one mobile band or a date for
 // the next one. Independent seeds leave the board and encounter streams alone.
 import {SYSTEMS, SYSTEM_IDS, directlyConnectedRoutes} from './galaxy.js';
@@ -93,7 +93,7 @@ function placeNest(save, sector, slot) {
             id: 'nest-' + sector + '-' + due, targetName: proceduralCallsign(rng),
             pilot: {tier: pilot.tier, temperament: pilot.temperament},
             hullId: careerCombatHull('pirates', 'bounty', region, rng, pilot.tier),
-            escortCount: 3 + Math.floor(rng() * 3), defeated: 0,
+            escortCount: postedEscorts(careerLootTier(region),true), defeated: 0,
         });
         slot.nest.plan = warrantPlan(slot.nest,world.seed,careerLootTier(region));
     } else {
@@ -182,7 +182,7 @@ export function restoreFrontier(save, raw) {
         const slot = raw.sectors[sector], nest = slot?.nest;
         if (!Number.isFinite(slot?.due) || slot.due < world.time - HOUR || slot.due > world.time + HOUR) continue;
         if (nest && (!systems.includes(nest.system) || !links[nest.system].some(r => r.fromLocationId === nest.zone)
-            || ![3,4,5].includes(nest.escortCount) || !['ace','veteran'].includes(nest.pilot?.tier)
+            || (nest.plan?.version !== 3 && ![3,4,5].includes(nest.escortCount)) || !['ace','veteran'].includes(nest.pilot?.tier)
             || !['scrapper','demon','lancer'].includes(nest.hullId) || typeof nest.id !== 'string'
             || typeof nest.targetName !== 'string' || !Number.isFinite(nest.at))) continue;
         if (nest && (!restoreWarrant(nest,world.seed,world.time) || nest.battle && nest.defeated !== nest.battle.resolved)) continue;

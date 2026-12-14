@@ -1,8 +1,67 @@
 # Career combat and pay review
 
-Arrows compare release 0.8.2sn at `02f57783` with this branch. The tier III follow-up below compares the two rounds of pay tuning.
+## Whole groups and combat pay
 
-## What the pilot encounters
+New warrants, faction patrols, gate nests and port raids use version 3 plans. The former variable scouting groups become **2+2 / 3+3 / 3+3+3** by tier. The mark arrives with the last group. A five-second warning starts at one survivor or fewer, or after 30 seconds if the whole group fits under the four-fighter limit. Versions 1 and 2 retain their groups, seeds, timers and fees. English and German boards and briefings omit opponent counts. Pricing still uses the posted escort count.
+
+Ordinary raids use the same group sizes by raid band. Salvage claims keep their cargo-dependent opening and carriers keep their own deployment. The group still waits through a demand. Fresh attackers jump in at 1,500–2,000 units. The renderer starts the shared flash and braking streak even if the pilot is looking away. Hunters start with the pilot’s location, use it for the first AI decision and then return to ordinary sensors. Standoffs and hiding still work.
+
+### Matched solo hunter runs
+
+Arrows compare `7b7eca12` with the whole-group changes. Each cell gives the earlier result followed by the new result.
+
+| Tier | Paid on booked leg / booked | Seconds | Ships | Hull damage | Shield damage | Tows / departures | Operating cr/min |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| I | 15/15 → 7/12 | 45.5 → 61.6 | 2.3 → 4.0 | 4.9 → 100.1 | 166.6 → 268.8 | 0/29 → 5/32 | 6,505 → 1,995 |
+| II | 13/13 → 11/13 | 51.2 → 39.6 | 5.5 → 6.0 | 10.7 → 23.3 | 262.1 → 327.6 | 0/32 → 6/33 | 9,110 → 4,582 |
+| III | 16/16 → 7/15 | 61.5 → 55.0 | 7.2 → 9.0 | 14.7 → 48.5 | 426.0 → 472.5 | 0/24 → 15/31 | 28,125 → 3,368 |
+
+The solo hunter took the first eligible local warrant. It started with a Hestia at Helix and bought utility upgrades as funds allowed. Higher tiers started with a fitted Mercury at Rivet Yard and a fitted Artemis at Slatefall. The script prioritizes the mark, tracks a simple lead at up to 1.2 radians per second and fires guns within 450 units for up to 65 of every 90 ticks. It boards surrendered ships, uses no missiles and has no evasive routine. Its aim is precise. There is no selectable human skill level.
+
+The archived career harness ran sequentially at 60 Hz with seeds 4242–4244, 15 minutes per seed and tier plus the last leg. Fight means cover booked jobs paid on that leg, from first arrival to closure. Ships count distinct roster slots. Damage sums decreases each step, including damage later repaired or recharged. Tows and income cover every departure, including repositioning, losses and later payments on resumed jobs. Operating income includes service costs, menus and films and adds back one-time equipment purchases. No leg timed out.
+
+This pilot lost frequently, especially in tier III. Its shorter successful fights in tiers II and III exclude failed attempts. The small sample and the cost of tows make these rates sensitive to the pilot’s tactics. The roughly 25% cut applies to individual fees. The larger rosters also change contract totals and flight bounties.
+
+### Prologue
+
+Headless flights at seed 4242 used the same steering and burst fire, actual companions and wrecks, and skipped dialogue playback. Damage is cumulative.
+
+| Fight | Roster before → after | Ship | Outcome | Seconds | Hull / shield damage |
+| --- | --- | --- | --- | ---: | ---: |
+| Ash Moth | 1+1 unchanged | Stock Hestia | Return to Vesper | 148.5 | 0 / 12 |
+| Cruiser rescue with Paul | 2+1 → 3+3+3 | Stock Hestia | Reached Paul’s transmission with 89 hull | 202.0 | 288.9 / 621.1 |
+| Recorder with Paul and Rin | 3+2 → 4+4+4 | Stock Hestia | Lost in group two after eight arrivals | 79.3 | 200 / 353.8 |
+| Same recorder fight | 3+2 → 4+4+4 | Fitted Mercury | Cleared all twelve and reached delivery | 92.4 | 0 / 537.9 |
+
+The recorder with Rin alone keeps 3+2. The Redwake patrol still allows hiding or fighting 3+3. Ash Moth retains the boarding lesson and unique loot.
+
+### Current pay ledger
+
+Credits before existing multipliers. Freight, mining, salvage, survey and chart rates are unchanged.
+
+| Combat term | Before | Now |
+| --- | ---: | ---: |
+| Warrant base / veteran / ace | 2,000 / 1,500 / 3,000 | 1,500 / 1,100 / 2,250 |
+| Per hull tier above I / close escort or nest guard / rank | 2,500 / 3,000 / 300 | 1,900 / 2,250 / 225 |
+| Intercept maxima I / II / III | 14,000 / 20,000 / 60,000 | 10,500 / 15,000 / 45,000 |
+| Maximum III with relief before combat share | 72,000 | 54,000 |
+| Per added scout or arrival, local | 300 | 225 |
+| Per added scout or arrival, remote I / II / III | 700 / 1,000 / 1,500 | 500 / 750 / 1,100 |
+| Port raid participation | 3,500 | 2,500 |
+| Ordinary pirate / named mark | 100–300 / 600 | 75–225 / 450 |
+| Per regional tier above I, hull tier / veteran / ace | 300 / 300 / 600 | 225 / 225 / 450 |
+| Rival per meeting, warrant / flight | 700 / 300 | 500 / 225 |
+| Lantern per survivor / Ash Gambit | 2,000 / 1,300 | 1,500 / 1,000 |
+| Taking a side / skirmish | 1,500 / 1,000 | 1,100 / 750 |
+
+
+---
+
+## Historical review before version 3
+
+The following measurements and tuning ledger describe the earlier build at `7b7eca12`. Arrows compare release 0.8.2sn at `02f57783` with that build. The tier III follow-up below compares the two rounds of pay tuning.
+
+### What the pilot encounters
 
 | Tier | Paid fights | Fight, seconds | Fighter, seconds | Ships per fight | Pilot damage | Tows / hunter departures |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -22,7 +81,7 @@ Time, roster and damage means use paid fights. Tows cover all departures, includ
 
 These are single headless flight simulations at seed 4242, from combat start to the next quest step, with steering, guns and boarding enabled and dialogue playback skipped. Ash Moth includes capture. They reached the return to Vesper, Paul’s transmission and the return to Helix respectively. The patrol also supports hiding.
 
-## Earnings
+### Earnings
 
 The target rates are 5,000 / 10,000 / 20,000 credits per minute. Operating income includes losses, repairs, ammunition, repositioning, menus, films and incidental income. It adds back one-time equipment purchases. The cash rows include those purchases. Tiers II and III start fitted.
 
@@ -74,7 +133,7 @@ The tier II spot check at seed 4242 returned 9,934 cr/min for 30 minutes of hunt
 
 These are one-off combat checks at seed 4242, including flight bounties, from engagement to resolution. They omit travel, docking, maintenance and the long wait between events. They cannot be treated as repeatable career income. Port raids took 24 → 58, 21 → 56 and 19 → 53 seconds. The Haven ace patrol defeated the starter on both builds. The Nacre patrol took 18.5 → 52.2 seconds. No tier III faction patrol was available in the sampled boards. The convoy is one representative route event. Other event payouts are listed below.
 
-## Entry audit
+### Entry audit
 
 Minimum distance in units at placement, rounded to the closest unit, from matched seed 4242 fixtures. These are sample minima. The enforced limits for fresh combat arrivals are 1,500 and 2,000. The checks use the pilot’s current position and consume the renderer’s jump cue. Saved positions, already visible pilots changing sides, pre-existing ships beyond radar and physical hangar launches retain continuity.
 
@@ -104,7 +163,7 @@ Minimum distance in units at placement, rounded to the closest unit, from matche
 
 The moving-pilot regression advances four seconds into the warning, verifies that nothing has arrived, then checks every slot after the fifth second. The three full tutorial simulations saw reinforcement minima of 1,701, 1,746 and 1,656 respectively.
 
-## Tuning ledger
+### Tuning ledger
 
 All pay figures are in credits before existing multipliers unless specified. The gear, rarity weights, hull values, flight controls, steering, Arena tuning, campaign recordings and release version are unchanged.
 
@@ -161,13 +220,13 @@ The hostile bearing search adds vertical angles of ±45° and ±90° to the orig
 
 Smuggling and express retain their 30% and 15% premiums on the trip and cargo fees. A seven-unit tier III station run at ×1.6 danger and rank zero quotes 16,000 for standard freight, 18,400 for express and 25,168 for smuggling before optional bonuses. A freight departure can combine multiple jobs. Charters use the revised field and gate fees. The recorded Lantern call still pays its promised 2,000 per surviving ship. Threatened cargo, optional contraband, equipment drops and trade prices keep their existing rules.
 
-## Board reproduction and safeguards
+### Board reproduction and safeguards
 
 At Helix in prologue free flight, seed 4242, board cycle 1, the release offered both public bounties `helix-1-5-26278` and `helix-1-6-38026` at Mourning Line. Both could be accepted. Tala Ulan “Glass Jackal” and Eli Vek “Hollowpoint” were distinct pilots. The closed gate skipped wave planning, so both jobs could spawn at the same encounter. Settling the first ID in isolation paid once and left the other active. A single kill paying two identical IDs was not reproduced.
 
 The board now reserves a callsign, hideout or unordered lane across accepted combat jobs. A conflict uses another site in the same system where possible. Different boards cannot sell the pilot a second claim on an accepted fight. Stale offers face the same check at acceptance. A system with too few safe lanes fills a competing sweep slot with freight. The prologue now uses the same wave ownership and settlement rules as other careers.
 
-## Files and verification
+### Files and verification
 
 - The rules live in `AGENTS.md`. The board and reward formulas live in `missions.js`, `warrantPlan.js`, `distressData.js`, `distressEvents.js`, `careerMemory.js`, `careerWaves.js` and `game.js`.
 - Entry and durability changes also touch `careerDanger.js`, `combatTravel.js`, `jumpArrival.js`, `exploration.js`, `locations/crucibleFlight.js`, `locations/veil.js` and the physical carrier-launch branch in `arenaBattle.js`.

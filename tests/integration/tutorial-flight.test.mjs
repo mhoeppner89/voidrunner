@@ -21,7 +21,7 @@ test('flight lessons remain in the ordinary comms field and never open a modal',
 test('survey coordinates reach the cruiser rescue, and no generic wreck visit counts as the recorder',()=>{
  const {save,quest,session}=tutorialFixture('survey-graveyard');save.player.dockedAt=undefined;session.activeInstanceId='mourning-line';
  for(let i=0;i<3;i++){const marker=session.tutorialFieldTarget();save.player.position=[...marker.position];session.updateTutorialCampaignRuntime();}
- assert.equal(quest.stepId,'rescue-paul');assert.equal(session.ships.filter(s=>s.tutorialEncounter==='rescue').length,2);assert.ok(session.ships.some(s=>s.storyPersonId==='paul'&&s.hullId==='torsas'));assert.ok(!session.ships.some(s=>s.storyPersonId==='rin'));
+ assert.equal(quest.stepId,'rescue-paul');assert.equal(session.ships.filter(s=>s.tutorialEncounter==='rescue').length,3);assert.ok(session.ships.some(s=>s.storyPersonId==='paul'&&s.hullId==='torsas'));assert.ok(!session.ships.some(s=>s.storyPersonId==='rin'));
 });
 test('hiding requires the real carrier interior, transponder off, low speed and blocked sight lines',()=>{
  const {save,quest,session}=tutorialFixture('hide-patrol');save.player.dockedAt=undefined;quest.flags.encounterStartedAt=0;session.ensureTutorialEnemy();assert.equal(session.ships.filter(s=>s.tutorialPatrol).length,3);

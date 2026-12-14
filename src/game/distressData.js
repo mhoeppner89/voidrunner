@@ -117,8 +117,8 @@ const VARIANTS = [
         setups: [
             {
                 caller: 'Lantern', vessel: ['Prospektorenkonvoi Lantern', 'Lantern prospecting convoy'],
-                signal: ['Mayday, hier ist der Konvoi Lantern. Zwei Piraten hängen an uns und schneiden uns den Rückweg ab. Wir sind zwei unbewaffnete Frachter. Die Kompanie zahlt euch zweitausend für jedes Schiff, das hier rauskommt.',
-                    'Mayday, this is the Lantern convoy. Two raiders are on us and cutting off our way out. We are two unarmed freighters. The company pays two thousand for every ship you get out of here.'],
+                signal: ['Mayday, hier ist der Konvoi Lantern. Zwei Piraten hängen an uns und schneiden uns den Rückweg ab. Wir sind zwei unbewaffnete Frachter. Die Kompanie zahlt euch fünfzehnhundert für jedes Schiff, das hier rauskommt.',
+                    'Mayday, this is the Lantern convoy. Two raiders are on us and cutting off our way out. We are two unarmed freighters. The company pays fifteen hundred for every ship you get out of here.'],
                 context: ['Zwei Prospektoren werden bereits beschossen.', 'Two prospectors are already under fire.'],
                 actors: [
                     v('lantern-1', 'Hearthward', 'mule', 'miner', [-230, 40, 0]),
@@ -126,7 +126,7 @@ const VARIANTS = [
                     p('cutlass-1', 'Dust Knife', 'scrapper', [-850, 120, -850]),
                     p('cutlass-2', 'Hollow Wager', 'scrapper', [800, -90, -950]),
                 ],
-                victims: 2, raiders: 2, reward: 2000,
+                victims: 2, raiders: 2, reward: 1500,
                 labels: {
                     help: ['Ich nehme die beiden Raider auf mich.', 'I will take both raiders on.'],
                     decline: ['Haltet selbst durch.', 'Hold out on your own.'],
@@ -147,7 +147,7 @@ const VARIANTS = [
                     v('ash-1', 'Ash Gambit', 'mule', 'trader', [140, -30, 60]),
                     p('red-talon', 'Red Talon', 'scrapper', [-720, 90, -640]),
                 ],
-                victims: 1, raiders: 1, reward: 1300,
+                victims: 1, raiders: 1, reward: 1000,
                 labels: {
                     help: ['Ich hänge mich an den Raider.', 'I will get on that raider.'],
                     decline: ['Ohne Begleitschutz ist das kein Job.', 'With no escort left that is no job.'],
@@ -508,7 +508,7 @@ const VARIANTS = [
                     {key: 'gannet', name: 'Gannet Recovery', hullId: 'prospector', role: 'miner', offset: [260, -30, 0], faction: 'independents', neutral: true},
                 ],
                 rival: 'gannet', wreckName: 'Meridian Spindle',
-                negotiate: 900, support: 1500,
+                negotiate: 900, support: 1100,
                 labels: {
                     negotiate: ['Teilt die Spindle, dann fliegt jeder heim.', 'Split the Spindle and everyone flies home.'],
                     decline: ['Zwei Crews, ein Wrack — regelt es selbst.', 'Two crews, one wreck — settle it yourselves.'],
@@ -534,7 +534,7 @@ const VARIANTS = [
                     {key: 'rook-field', name: 'Rook Field Services', hullId: 'mule', role: 'trader', offset: [280, -40, -40], faction: 'independents', neutral: true},
                 ],
                 rival: 'rook-field', wreckName: 'Meridian Spindle',
-                negotiate: 1000, support: 1500,
+                negotiate: 1000, support: 1100,
                 labels: {
                     negotiate: ['Halb Blue Hour, halb Rook — dann ist es vorbei.', 'Half to Blue Hour, half to Rook — then it is over.'],
                     decline: ['Ich bin kein Schiedsrichter.', 'I am not a referee.'],

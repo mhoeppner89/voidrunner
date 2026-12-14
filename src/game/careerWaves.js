@@ -24,7 +24,7 @@ const distanceSq = (a,b) => (a[0]-b[0])**2 + (a[1]-b[1])**2 + (a[2]-b[2])**2;
 const fighting = ship => ship.hull > 0 && !ship.surrendered && !ship.captured && !ship.poweredDown;
 const siteOf = job => job.zone ?? job.targetZone;
 
-const RAID_COOLDOWN = 1800, RAID_JITTER = 900, RAID_REWARD = 3500;
+const RAID_COOLDOWN = 1800, RAID_JITTER = 900, RAID_REWARD = 2500;
 function raidDue(world) {
     return world.time + RAID_COOLDOWN + seededRandom(world.seed + ':port-raid:' + world.time)()*RAID_JITTER;
 }
@@ -45,7 +45,7 @@ export function checkPortRaid(s) {
         const region = liveRegion(world,player.systemId,id);
         if (region.danger < .30) continue;
         const raid = {id:'raid-'+id+'-'+Math.floor(world.time), kind:'raid', targetZone:id,
-            factionPatrol:true, hullId:'demon', pilot:{tier:'veteran',temperament:'aggressive'}};
+            factionPatrol:true, postedDanger:region.danger, hullId:'demon', pilot:{tier:'veteran',temperament:'aggressive'}};
         raid.plan = warrantPlan(raid,world.seed,careerLootTier(region));
         if (!startBattle(s,raid)) return;
         clock.last[id] = world.time;
@@ -204,7 +204,7 @@ export function formation(s, count, preferred, warning, job = s.waveOwner) {
             } else if (!i && preferred) center = preferred.clone();
             else if (wide && !outer && i === 1 && s.waveOwner?.battle.lastClear) center = new Vector3(...s.waveOwner.battle.lastClear);
             else {
-                const angle = (i%2 ? -1 : 1) * (Math.PI/3 + Math.floor(i/2)*Math.PI/8);
+                const angle = (i%2 ? -1 : 1) * (i < 2 ? Math.PI/12 : Math.PI/3 + Math.floor(i/2)*Math.PI/8);
                 center = new Vector3(Math.sin(angle), wide ? (i%3-1)*.7 : .15, -Math.cos(angle))
                     .setLength(outer ? 1900 : HOSTILE_ENTRY).applyQuaternion(yaw).add(eye);
             }
@@ -273,13 +273,15 @@ export function tickRaidReserve(s) {
         || raid.group.some(h => h.standingDown && !h.surrendered)) return cancelReserve(s);
     if (raid.group.some(h => fighting(h) && (h.mug || h.pendingMugLeaderId || h.holdFire))) return;
     const count = raid.group.filter(fighting).length;
-    if (count + raid.count > MAX_ACTIVE || count && world.time < raid.at + (count === 1 ? 10 : 30)) return;
+    if (count + raid.count > MAX_ACTIVE || count > 1 && world.time < raid.at + 30) return;
     const points = reserveEntry(s,raid,raid.count);
     if (!points) return;
     const group = points.map(p => s.spawnCareerRaider('escort',p,raid.region,raid.rng));
     if (raid.intercept) for (const h of group) s.hyperdriveInterceptIds.add(h.id);
-    s.stageHunterGroup(group[0],group.slice(1),{forceTrack:true});
-    cancelReserve(s);
+    s.stageHunterGroup(group[0],group.slice(1));
+    if (--raid.remaining === 0) return cancelReserve(s);
+    raid.group = [...raid.group.filter(fighting), ...group];
+    raid.at = world.time;
 }
 
 export function restoreShip(ship,state) {
@@ -317,7 +319,6 @@ function stage(s,job,slots,positions,restoring = false) {
             ship.unmarked=ship.dark=true;
             ship.name=ship.recognitionName=t('Unmarked raider')+' '+(i+1);
             if(i===2)ship.cargo[SCRIP]=3;
-            if(restoring && b.suspendedAt==null)ship.jumpArrivalAt=undefined;
         }
         if (job.kind === 'nest') {
             ship.nestId = job.id;
@@ -329,10 +330,9 @@ function stage(s,job,slots,positions,restoring = false) {
             group.push(ship);
             if (job.laneFrom) s.hyperdriveInterceptIds.add(ship.id);
         }
-        if (!restoring || b.suspendedAt != null)
-            s.renderer.spawnHyperdriveStreak?.(ship.position,ship.velocity,undefined,ship.id);
+        if (restoring && b.suspendedAt == null) ship.jumpArrivalAt = undefined;
     }
-    if (group.length) s.stageHunterGroup(group[0],group.slice(1),{forceTrack:true});
+    if (group.length) s.stageHunterGroup(group[0],group.slice(1),{restoring:restoring && b.suspendedAt == null});
     if(job.kind==='story' && slots.includes(0) && group.length)s.storyStandoff(group,restoring);
     if (!restoring) {
         b.index++;
@@ -444,7 +444,9 @@ export function tickBattle(s) {
         if (entry) stage(s,job,slots,entry.points);
         return;
     }
-    if (count && now - b.arrivedAt + 1e-6 < (count === 1 ? 10 : 30)) return;
+    // Preserve the ten-second single-survivor delay on older jobs and story encounters.
+    if (count > 1 && now - b.arrivedAt + 1e-6 < 30
+        || count === 1 && job.plan.version < 3 && now - b.arrivedAt + 1e-6 < 10) return;
     const entry = formation(s,slots.length);
     if (!entry) return;
     b.warning = {...entry,at:now+WARNING};

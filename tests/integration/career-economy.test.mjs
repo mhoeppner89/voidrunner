@@ -6,28 +6,30 @@ import {createOutfittingState} from '../../src/game/outfitting.js';
 import {createNewSave, hydrateSave} from '../../src/game/save.js';
 import {LOCATIONS} from '../../src/game/data.js';
 import {setLanguage} from '../../src/game/i18n.js';
-import {acceptMission, awardCareerProgress, checkWarrantCargo, completeBountyMission, completeMissionsAtDock,
+import {warrantFormation, acceptMission, awardCareerProgress, checkWarrantCargo, completeBountyMission, completeMissionsAtDock,
     generateMissionOffers, joinGuild, journeySeconds, missionBriefing, missionTargetId, smuggleOffer, warrantReward} from '../../src/game/missions.js';
 
-test('advertised wings survive promotion, reload and spawning', () => {
+test('undisclosed wings survive promotion, reload and spawning', () => {
     setLanguage('en');
-    for (const count of [0, 1]) {
+    for (const language of ['en','de']) {
         const s = session(), save = s.save;
         save.player.guildRank.bounty = 1;
         let offer;
         for (let cycle = 0; cycle < 30 && !offer; cycle++)
             offer = generateMissionOffers('helix', save, 7, cycle).find(m => m.kind === 'bounty'
-                && m.hideout && m.escortCount === count && LOCATIONS[m.targetZone].systemId === save.player.systemId);
+                && m.hideout && m.escortCount === 1 && LOCATIONS[m.targetZone].systemId === save.player.systemId);
         assert.ok(offer);
-        const wording = count ? 'follows with a wingman.' : 'brings up the rear.';
-        assert.ok(offer.briefing.includes(wording));
+        setLanguage(language);
+        const wording = missionBriefing(offer);
+        assert.doesNotMatch(wording + warrantFormation(offer), /escort|scout|wingman|solo|Späher|Begleit|Flügelmann|allein|Gruppe|wave|Welle/i);
+        assert.equal(warrantFormation(offer).split(' · ').length,2);
         save.world.offers.helix = [offer];
         assert.ok(acceptMission(save, 'helix', offer.id).ok);
         awardCareerProgress(save, 'bounty', 150, 'concord');
         s.save = hydrateSave(save);
         const active = s.save.activeMissions[0];
         assert.equal(s.save.player.guildRank.bounty, 3);
-        assert.ok(missionBriefing(active).includes(wording));
+        assert.equal(missionBriefing(active),wording);
         assert.equal(active.reward, offer.reward);
         s.activeInstanceId = active.targetZone;
         s.save.player.position = [...LOCATIONS[active.targetZone].position];
@@ -38,14 +40,15 @@ test('advertised wings survive promotion, reload and spawning', () => {
         let wing;
         s.stageHunterGroup = (target, escorts) => { wing = escorts.length; };
         s.updateBountySpawns();
-        assert.equal(wing, count);
+        assert.equal(wing, active.plan.groups[0].length - 1);
+        setLanguage('en');
         delete active.plan; // Legacy warrants predate both fields.
         delete active.escortCount;
         assert.equal(hydrateSave(s.save).activeMissions[0].escortCount, 1);
     }
 });
 
-test('a tier I Morrigan ace posts with an escort and keeps the disclosed roster after reload', () => {
+test('a tier I Morrigan ace posts with an escort and keeps the pinned roster after reload', () => {
     const save = createNewSave(4242, {tutorial:false});
     save.player.guildRank.bounty = 2;
     const mark = generateMissionOffers('helix',save,7,10).find(m => m.id === 'helix-10-5-64482');
@@ -53,8 +56,8 @@ test('a tier I Morrigan ace posts with an escort and keeps the disclosed roster 
     assert.equal(mark.hullId, 'demon');
     assert.equal(mark.plan.tier, 1);
     assert.equal(mark.escortCount, 1);
-    assert.deepEqual(mark.plan.groups, [[1],[0,2]]);
-    assert.match(mark.briefing, /follows with a wingman\./);
+    assert.deepEqual(mark.plan.groups, [[1,2],[0,3]]);
+    assert.doesNotMatch(mark.briefing, /wingman|scout/i);
     assert.equal(mark.reward, warrantReward('helix',mark.warrantDestination,'ace','demon',1,2,save.world)+mark.plan.premium);
     save.world.offers.helix = [mark];
     assert.ok(acceptMission(save,'helix',mark.id).ok);
@@ -67,7 +70,7 @@ test('a tier I Morrigan ace posts with an escort and keeps the disclosed roster 
     active.reward = 17050;
     const old = hydrateSave(save).activeMissions[0];
     assert.deepEqual(old.plan.groups, [[0,1]]);
-    assert.match(missionBriefing(old), /Flies with one wingman\./);
+    assert.doesNotMatch(missionBriefing(old), /wingman|solo/i);
     assert.equal(old.reward, 17050);
 });
 
@@ -77,7 +80,7 @@ test('the board fixes the short hideout bonus through a refit, reload and settle
         const save = createNewSave(4242, {tutorial:false});
         const mark = generateMissionOffers(port,save,7,0).find(m => m.targetZone === 'slatefall:slategate');
         // 4,576 km, plus the reserved 60% of the combat fee.
-        assert.equal(mark.complication.bonus, 41440 + 10800);
+        assert.equal(mark.complication.bonus, 31080 + 14616);
         if (legacy) mark.complication.bonus = 60000 + 14400;
         const quoted = mark.complication.bonus, before = save.player.credits;
         save.world.offers[port] = [mark];
@@ -101,9 +104,9 @@ test('a long local lane and a remote hideout keep the full regional intercept bo
     const remote = board.find(m => m.targetZone === 'coppercut:talus');
     for (const mark of [lane,remote]) {
         const fee = warrantReward(origin,mark.warrantDestination,mark.pilot.tier,mark.hullId,mark.escortCount,0,save.world);
-        assert.equal(mark.reward + mark.complication.bonus, fee + mark.plan.premium + 60000);
+        assert.equal(mark.reward + mark.complication.bonus, fee + mark.plan.premium + 45000);
     }
-    assert.equal(remote.reward - remote.plan.premium, 12000);
+    assert.equal(remote.reward - remote.plan.premium, 14544);
 });
 
 test('a tier III warrant keeps its pilot, hull and premium after promotion and reload', () => {
@@ -187,7 +190,7 @@ test('the intercept bonus is separate from the guaranteed warrant and bond', () 
         checkWarrantCargo(save);
         p.cargo = {};
         assert.ok(completeBountyMission(save,mark.id).ok);
-        assert.equal(p.credits, before + mark.reward + (cargo.ore ? 0 : 14000));
+        assert.equal(p.credits, before + mark.reward + (cargo.ore ? 0 : 10500));
     }
 });
 
@@ -226,9 +229,9 @@ test('the route sets sealed freight rates and only an empty departure earns the 
     save.player.shipId = 'lancer';
     save.player.outfitting = createOutfittingState(['lancer']);
     for (const [from, to, extra, rate, risk, bonus] of [
-        ['helix', 'rook', 0, 100, 1, 14000],
-        ['rivet-yard', 'towline-exchange', 1, 900, 1.3, 13557],
-        ['slatefall-slatefall-quarry', 'claim-step', 3, 1000, 1.6, 41440],
+        ['helix', 'rook', 0, 100, 1, 10500],
+        ['rivet-yard', 'towline-exchange', 1, 900, 1.3, 10168],
+        ['slatefall-slatefall-quarry', 'claim-step', 3, 1000, 1.6, 31080],
     ]) {
         const board = Array.from({length: 10}, (_, i) => generateMissionOffers(from, save, 7, i)).flat();
         const jobs = board.filter(m => m.destination === to && ['delivery', 'transport'].includes(m.kind));
@@ -251,9 +254,9 @@ test('the route sets sealed freight rates and only an empty departure earns the 
         assert.equal(mark.complication.intact, false);
         save.activeMissions = [];
     }
-    assert.equal(warrantReward('helix', 'rook', 'ace', 'demon', 1, 1), 10800);
-    assert.equal(warrantReward('rivet-yard', 'towline-exchange', 'ace', 'demon', 1, 1), 17550);
-    assert.equal(warrantReward('slatefall-slatefall-quarry', 'claim-step', 'ace', 'lancer', 1, 1), 31920);
+    assert.equal(warrantReward('helix', 'rook', 'ace', 'demon', 1, 1), 8125);
+    assert.equal(warrantReward('rivet-yard', 'towline-exchange', 'ace', 'demon', 1, 1), 13203);
+    assert.equal(warrantReward('slatefall-slatefall-quarry', 'claim-step', 'ace', 'lancer', 1, 1), 24060);
 });
 
 test('only full tier III dark runs get a higher unit rate before the smuggling premium', () => {

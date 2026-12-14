@@ -1,5 +1,6 @@
 import {StoryRuntimeMethods,behindGate} from './storyRuntime.js';
 import {COPY,SCRIP,storyCargo,HOME,RELAY,READ_SECONDS} from './storyCampaign.js';
+import {groupSize, groupCount} from './warrantPlan.js';
 import {tickRaidReserve, cancelReserve, checkPortRaid, checkpointBattle, interruptedBattle, leaveBattle, resolveBattleSlot, startBattle, suspendBattle, tickBattle} from './careerWaves.js';
 import { VoiceChannel } from './voiceChannel.js';
 import { voiceFor, voicedIndex } from './shipVoices.js';
@@ -95,7 +96,7 @@ import { advanceDock, dockSalvage } from './locations/drydock.js';
 import { MARCH_HULLS } from './marchTrafficData.js';
 import { cancelScheduledSailing, checkpointSailingCargo, settleUnloadedMarchFreight, stageMarchTraffic, stagesMarchTraffic } from './marchTraffic.js';
 import { SYSTEMS, routeAvailable, getRoute, hasSystem, jumpPiracyRisk, planRoute } from './galaxy.js';
-import {strengthenHostileFighter,careerLootTier,STATION_TRAFFIC_RANGE,STATION_TRAFFIC_TARGET,POLICE_RADIUS,encounterDistances,raidSpawnDistance,traderRaidChance,ambientEncounterCutoffs,DARK_ENCOUNTER_MULT,liveRegion,careerRegion,encounterDelay,careerGroupSize,careerPilotTier,careerCombatHull,portPoliceStrength} from './careerDanger.js';
+import {strengthenHostileFighter,careerLootTier,STATION_TRAFFIC_RANGE,STATION_TRAFFIC_TARGET,POLICE_RADIUS,encounterDistances,raidSpawnDistance,traderRaidChance,ambientEncounterCutoffs,DARK_ENCOUNTER_MULT,liveRegion,careerRegion,encounterDelay,careerRaidTier,careerGroupSize,careerPilotTier,careerCombatHull,portPoliceStrength} from './careerDanger.js';
 import { tradeCommodity, cargoCapacity, cargoFree, cargoMass, recordMarketVisit, refreshAllPrices, SYNDICATE_DEN_FAVOR, tickEconomy } from './economy.js';
 import { InputManager } from './input.js';
 import { fliesLane, acceptMission, changeClaimTerms, checkWarrantCargo, awardCareerProgress, completeBountyMission, completeChartContracts, completeSiteWork, completeMissionsAtDock, discardMission as discardActiveMission, failExpiredMissions, failMission, joinGuild, missionTargetId, missionTitle, refreshMissionOffers, VALUABLE_CARGO_LABELS, } from './missions.js';
@@ -6496,7 +6497,7 @@ export class GameSession extends FieldCollision {
         rival.hostile = true;
         rival.authorizedTarget = true;
         rival.bountyValue = 0;
-        this.stageHunterGroup(rival, [], { forceTrack: true });
+        this.stageHunterGroup(rival, []);
         this.sayPilotLine(rival, CLAIM_DISPUTE_LINES[Math.floor(rng() * CLAIM_DISPUTE_LINES.length)]);
         this.ui.pushEvent(t('Claim dispute: a rival prospector contests {claim}.', { claim: mission?.claimName ?? t('your staked rock') }), 'warning', 5600, t('CLAIM DISPUTED'));
         this.audio.play('threat');
@@ -6564,8 +6565,8 @@ export class GameSession extends FieldCollision {
             const escort = this.spawnCareerRaider('escort', tuple(player.clone().add(new THREE.Vector3(-75-i*18, -15, -95-i*24).setLength(HOSTILE_ENTRY))), region, rng);
             escorts.push(escort);
         }
-        this.stageHunterGroup(lead, escorts, { forceTrack: true });
-        this.stageRaid(lead,escorts,region,rng,teamSize,false);
+        this.stageHunterGroup(lead, escorts);
+        this.stageRaid(lead,escorts,region,rng,false);
         // Claim-jumpers want the salvage, not a fight: if the pilot has already
         // pulled cargo from the wreck they open with a demand for it; otherwise
         // there is nothing to shake down and they attack immediately.
@@ -7641,10 +7642,10 @@ export class GameSession extends FieldCollision {
         if (rng() >= risk)
             return false;
         const player = vec(this.save.player.position);
-        const count = careerGroupSize(region, rng);
+        const count = groupSize(careerRaidTier(region));
         const escorts = [];
         let lead;
-        for (let index = 0; index < Math.min(3,count) && lead?.variant !== 'rookery'; index += 1) {
+        for (let index = 0; index < count && lead?.variant !== 'rookery'; index += 1) {
             const offset = new THREE.Vector3(rng() - 0.5, (rng() - 0.5) * 0.45, rng() - 0.5)
                 .normalize()
                 .multiplyScalar(PIRATE_ARRIVAL_MIN + index * 120 + rng() * 180);
@@ -7654,8 +7655,8 @@ export class GameSession extends FieldCollision {
             else
                 escorts.push(pirate);
         }
-        this.stageRaid(lead,escorts,region,rng,count);
-        this.stageHunterGroup(lead, escorts, { forceTrack: true });
+        this.stageRaid(lead,escorts,region,rng);
+        this.stageHunterGroup(lead, escorts);
         if (lead && this.holdWorth() > 0)
             this.openMug(lead, escorts, {
                 sensor: t('Raiders at the jump point.'),
@@ -8058,10 +8059,10 @@ export class GameSession extends FieldCollision {
         if (this.arena || this.activeRace || !this.careerFrigateEncounterOpen() || this.hyperdriveCooldownRemaining() > 0) return false;
         const rng = seededRandom(`${this.save.world.seed}:intercept:${++this.interceptCounter}`);
         const region = liveRegion(this.save.world, this.save.player.systemId, this.hyperdriveEncounterRegionId);
-        const count = careerGroupSize(region, rng);
+        const count = groupSize(careerRaidTier(region));
         const escorts = [];
         let lead;
-        for (let index = 0; index < Math.min(3,count) && lead?.variant !== 'rookery'; index += 1) {
+        for (let index = 0; index < count && lead?.variant !== 'rookery'; index += 1) {
             // The drive signature exposes the group while it closes.
             const spawnRange = PIRATE_ARRIVAL_MIN + index * 120 + rng() * 180;
             const offset = new THREE.Vector3(rng() - 0.5, (rng() - 0.5) * 0.5, rng() - 0.5).normalize().multiplyScalar(spawnRange);
@@ -8072,9 +8073,9 @@ export class GameSession extends FieldCollision {
             else
                 escorts.push(pirate);
         }
-        const gunboat=this.stageRaid(lead,escorts,region,rng,count);
+        const gunboat=this.stageRaid(lead,escorts,region,rng);
         if(gunboat)this.hyperdriveInterceptIds.add(gunboat.id);
-        this.stageHunterGroup(lead, escorts, { forceTrack: true });
+        this.stageHunterGroup(lead, escorts);
         // A jump ambush opens with the same standoff as ambient pirate traffic:
         // the crew wants cargo (or a hull-and-outfit toll), not necessarily a
         // wreck. The killer minority still jumps straight to weapons-free.
@@ -8929,6 +8930,12 @@ export class GameSession extends FieldCollision {
     // are deliberately independent: either side can have only a vague contact.
     updateSensorAwareness(ship, dt) {
         ship.emissionHeat = stepEmissionHeat(ship.emissionHeat ?? 0, dt);
+        // Use the jump fix for exactly one AI dispatch. The next sensor
+        // sample can lose contact behind terrain or in a storm as usual.
+        if (ship.arrivalTrack) {
+            ship.arrivalTrack = false;
+            return;
+        }
         if (this.arena?.observer) {
             ship.playerTrackOccluded = false;
             ship.playerAwareness = 1;
@@ -12120,17 +12127,13 @@ export class GameSession extends FieldCollision {
             return undefined;
         return { kind: 'cargo', commodity: node.salvage, quantity: Math.max(1, Math.ceil(held * share)) };
     }
-    // Stage hunters on a fixed intelligence point. They know where a report or
-    // drive flare was seen, not the player's continuously updated position.
-    // Scripted close ambushes can opt into a firm initial track; ordinary
-    // ambient hunters must build one through the sensor model.
-    stageRaid(lead,escorts,region,rng,count,allowCorvette=true){
+    stageRaid(lead,escorts,region,rng,allowCorvette=true){
         if(!lead||lead.variant==='rookery'||this.arena)return;
-        // The fourth fighter joins the follow-up, never the opening jump.
+        const tier = careerRaidTier(region);
         const {player,world} = this.save;
         const reserveRng = seededRandom(world.seed+':raid-reserve:'+lead.id+':'+world.time);
         this.raidReserve = {group:[lead,...escorts],at:world.time,region,rng:reserveRng,
-            count:1+Math.max(0,count-3),system:player.systemId,
+            count:groupSize(tier),remaining:groupCount(tier)-1,system:player.systemId,
             origin:[...player.position],intercept:this.hyperdriveInterceptIds?.has(lead.id)};
         if (allowCorvette) return this.addRaidCorvette(lead,escorts,region,rng);
     }
@@ -12148,7 +12151,7 @@ export class GameSession extends FieldCollision {
         corvette.convoyLeader=lead;corvette.formationSlot=1;corvette.formationPoint=[0,0,0];escorts.push(corvette);
         return corvette;
     }
-    stageHunterGroup(lead, escorts = [], { forceTrack = false, demand, mugOptions } = {}) {
+    stageHunterGroup(lead, escorts = [], { restoring = false, demand, mugOptions } = {}) {
         if (!lead)
             return;
         const intel = [...this.save.player.position];
@@ -12163,13 +12166,15 @@ export class GameSession extends FieldCollision {
                 ship.task.anchor = intel;
                 ship.destination = intel;
             }
-            if (forceTrack) {
-                ship.playerAwareness = 1;
-                ship.playerSensorAwareness = Math.max(ship.playerSensorAwareness ?? 0, SENSOR_TRACK_THRESHOLD);
-                ship.lastResolvedPlayer = [...intel];
-                if (this.playerIdentityBroadcasting())
-                    ship.playerIdentified = true;
+            if (!restoring) {
+                ship.search = undefined;
+                ship.searchHold = ship.playerTrackOccluded = false;
+                ship.arrivalTrack = true;
             }
+            ship.playerAwareness = 1;
+            ship.playerSensorAwareness = Math.max(ship.playerSensorAwareness ?? 0, SENSOR_TRACK_THRESHOLD);
+            ship.lastResolvedPlayer = [...intel];
+            if (this.playerIdentityBroadcasting()) ship.playerIdentified = true;
         }
         if (demand !== undefined || mugOptions !== undefined) {
             lead.pendingMug = { escortIds: escorts.map((entry) => entry.id), demand, options: mugOptions ?? {} };
@@ -12821,7 +12826,7 @@ export class GameSession extends FieldCollision {
             group.push(ship);
         }
         if (!group.length) return;
-        this.stageHunterGroup(group[0], group.slice(1), {forceTrack:true});
+        this.stageHunterGroup(group[0], group.slice(1));
         recordSortieEncounter(this.save, 'mission', nest.id);
         this.threatAcquireTarget();
         this.audio.play('threat');
@@ -12972,7 +12977,7 @@ export class GameSession extends FieldCollision {
                 const escort = this.spawnShip('escort', tuple(vec(target.position).add(new THREE.Vector3(70, 20, -45))),undefined,undefined,undefined,{arrival:true});
                 escorts.push(escort);
             }
-            this.stageHunterGroup(target, escorts, { forceTrack: true });
+            this.stageHunterGroup(target, escorts);
             target.playerIdentified = true;
             for (const escort of escorts)
                 escort.playerIdentified = true;
@@ -13076,10 +13081,10 @@ export class GameSession extends FieldCollision {
             && rng() < 0.22 * region.piratePressure * missionPressure.level * (exposed ? 1.25 : 0.7) && police < 0.72) {
             this.missionThreatNextAt = this.save.world.time + randomBetween(rng, 78, 118);
             const lead = this.spawnCareerRaider('pirate', this.encounterPosition(rng, 800), region, rng,true);
-            const count = lead.variant==='rookery'?1:careerGroupSize(region,rng);
-            const escorts = Array.from({length:Math.min(3,count)-1}, (_, i) => this.spawnCareerRaider('escort', this.encounterPosition(rng, 950+i*120), region, rng, true));
-            this.stageRaid(lead,escorts,region,rng,count);
-            this.stageHunterGroup(lead, escorts, { forceTrack: true });
+            const count = lead.variant==='rookery'?1:groupSize(careerRaidTier(region));
+            const escorts = Array.from({length:count-1}, (_, i) => this.spawnCareerRaider('escort', this.encounterPosition(rng, 950+i*120), region, rng, true));
+            this.stageRaid(lead,escorts,region,rng);
+            this.stageHunterGroup(lead, escorts);
             recordSortieEncounter(this.save, 'mission', missionPressure.kind);
             if (missionPressure.message)
                 this.ui.pushSensor(missionPressure.message, 'danger', 5200, t('TRAFFIC DETECTED'));
@@ -13104,18 +13109,18 @@ export class GameSession extends FieldCollision {
             this.beamAmbushNextAt = this.save.world.time + randomBetween(rng, BEAM_AMBUSH_MIN, BEAM_AMBUSH_MAX);
             if (rng() < BEAM_AMBUSH_CHANCE * region.piratePressure) {
                 recordSortieEncounter(this.save, 'beam', 'extraction-beam');
-                const count = careerGroupSize(region, rng);
+                const count = groupSize(careerRaidTier(region));
                 const escorts = [];
                 let lead;
-                for (let i = 0; i < Math.min(3,count) && lead?.variant !== 'rookery'; i += 1) {
+                for (let i = 0; i < count && lead?.variant !== 'rookery'; i += 1) {
                     const pirate = this.spawnCareerRaider(i === 0 ? 'pirate' : 'escort', this.encounterPosition(rng, 780 + i * 110), region, rng, true);
                     if (i === 0)
                         lead = pirate;
                     else
                         escorts.push(pirate);
                 }
-                this.stageRaid(lead,escorts,region,rng,count);
-            this.stageHunterGroup(lead, escorts, { forceTrack: true });
+                this.stageRaid(lead,escorts,region,rng);
+                this.stageHunterGroup(lead, escorts);
                 const demand = lead ? this.mugDemand(this.mugShare(lead.pilot?.temperament)) : undefined;
                 if (lead && demand) {
                     this.beginMug(lead, escorts, demand, {
@@ -13148,18 +13153,18 @@ export class GameSession extends FieldCollision {
         const opportunity = (recentlyWorking ? 1 : 0) + (haulWorth >= OPPORTUNITY_HOLD_WORTH ? 1 : 0);
         if (exposed && opportunity > 0 && police < OPPORTUNITY_MAX_POLICE && rng() < OPPORTUNITY_CHANCE * region.piratePressure * (opportunity / 2) * (1 - police)) {
             recordSortieEncounter(this.save, 'opportunity', 'haul-exposure');
-            const count = careerGroupSize(region, rng);
+            const count = groupSize(careerRaidTier(region));
             const escorts = [];
             let lead;
-            for (let i = 0; i < Math.min(3,count) && lead?.variant !== 'rookery'; i += 1) {
+            for (let i = 0; i < count && lead?.variant !== 'rookery'; i += 1) {
                 const pirate = this.spawnCareerRaider(i === 0 ? 'pirate' : 'escort', this.encounterPosition(rng, 780 + i * 110), region, rng, true);
                 if (i === 0)
                     lead = pirate;
                 else
                     escorts.push(pirate);
             }
-            this.stageRaid(lead,escorts,region,rng,count);
-            this.stageHunterGroup(lead, escorts, { forceTrack: true });
+            this.stageRaid(lead,escorts,region,rng);
+            this.stageHunterGroup(lead, escorts);
             const demand = lead ? this.mugDemand(this.mugShare(lead.pilot?.temperament)) : undefined;
             if (lead && demand) {
                 this.beginMug(lead, escorts, demand, {
@@ -13232,17 +13237,17 @@ export class GameSession extends FieldCollision {
         }
         else if (bucket < pirateCutoff) {
             recordSortieEncounter(this.save, 'ambient', `pirate-group:${zone}`);
-            const count = careerGroupSize(region, rng);
+            const count = groupSize(careerRaidTier(region));
             const escorts = [];
             let lead;
-            for (let i = 0; i < Math.min(3,count) && lead?.variant !== 'rookery'; i += 1) {
+            for (let i = 0; i < count && lead?.variant !== 'rookery'; i += 1) {
                 const pirate = this.spawnCareerRaider(i === 0 ? 'pirate' : 'escort', this.activeInstanceId==='thunderhead-deck'?deckAmbush(rng,i):this.encounterPosition(rng, raidSpawnDistance(i, rng())), region, rng, true);
                 if (i === 0)
                     lead = pirate;
                 else
                     escorts.push(pirate);
             }
-            this.stageRaid(lead,escorts,region,rng,count);
+            this.stageRaid(lead,escorts,region,rng);
             if (goldHeat && lead) {
                 this.stageHunterGroup(lead, escorts, {
                     demand: { kind: 'cargo', commodity: 'gold', quantity: Math.max(1, this.save.player.cargo.gold ?? 0) },
@@ -13801,8 +13806,8 @@ export class GameSession extends FieldCollision {
             // lit: the arena is about fighting, not sneaking.
             dark: !this.arena && faction==='pirates' && !missionId,
             bountyValue: faction !== 'pirates' ? 0
-                : role === 'bounty' ? (this.arena ? 900 : 600)
-                : this.arena ? randomInt(rng,170,420) : randomInt(rng,100,300),
+                : role === 'bounty' ? (this.arena ? 900 : 450)
+                : this.arena ? randomInt(rng,170,420) : randomInt(rng,75,225),
             // Hunters (pirates and their escorts) can roll an emergent mug when
             // they close on the player mid-lane (see shipAI.js). Patrols and
             // bounty hunters never shake anyone down.
@@ -13820,6 +13825,7 @@ export class GameSession extends FieldCollision {
             coverPoint: undefined,
             coverHoldSince: 0,
             spawnTime: this.save.world.time,
+            careerJump: !this.arena && isHostile && !fleetOptions.physical,
             jumpArrivalAt: this.restoringFrigateEncounter ? undefined : this.save.world.time,
             lifetime: 0,
             arrivalSignatureUntil: !this.arena && (role === 'pirate' || role === 'escort' || role === 'bounty') ? this.save.world.time+12 : 0,
@@ -13882,8 +13888,8 @@ export class GameSession extends FieldCollision {
         };
         // Keep the original bounty roll and the Arena roster deterministic.
         if (!this.arena && ship.bountyValue > 0) {
-            const skill = pilot.tier === 'ace' ? 600 : pilot.tier === 'veteran' ? 300 : 0;
-            ship.bountyValue += ((fleetOptions.postedTier ?? careerLootTier(region)) - 1) * (300 * (SHIPS[hullId]?.tier ?? 1) + skill);
+            const skill = pilot.tier === 'ace' ? 450 : pilot.tier === 'veteran' ? 225 : 0;
+            ship.bountyValue += ((fleetOptions.postedTier ?? careerLootTier(region)) - 1) * (225 * (SHIPS[hullId]?.tier ?? 1) + skill);
         }
         const parked = fleetOptions.parkedFighter;
         ship.combatFit = parked?.combatFit ?? createEnemyLoadout(ship, fleetOptions.fitSeed ? Math.floor(seededRandom(spawnSeed+':fit')()*10000) : index, fleetOptions.fit);

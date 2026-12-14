@@ -17,21 +17,22 @@ import {mineState} from '../../src/game/locations/crucibleFlight.js';
 
 
 const job = {id:'test', pilot:{tier:'ace', temperament:'steady'}, hullId:'lancer', escortCount:1, membersOnly:true};
-test('new rosters put at most three in a group, keep the mark last and add one group to each grade', () => {
+test('new rosters send whole groups by tier and keep the mark last for every grade', () => {
     for (const tier of [1,2,3]) for (const grade of ['novice','veteran','ace']) for (const factionPatrol of [false,true]) {
         const m = {...job,postedDanger:.2, pilot:{tier:grade,temperament:'steady'},factionPatrol};
-        const plan = warrantPlan(m,1,tier), legacy = warrantPlan(m,1,tier,1);
-        assert.equal(plan.groups.length,legacy.groups.length+1);
+        const plan = warrantPlan(m,1,tier);
+        assert.equal(plan.version,3);
+        assert.deepEqual(plan.groups.map(g=>g.length), [null,[2,2],[3,3],[3,3,3]][tier]);
         assert.ok(plan.groups.every(g => g.length > 0 && g.length <= 3));
         assert.equal(plan.groups.at(-1)[0],0);
         assert.equal(plan.slots.length,new Set(plan.groups.flat()).size);
         assert.equal(plan.extension,30*(plan.groups.length-1));
-        assert.equal(plan.premium,[0,700,1000,1500][tier]*(plan.groups.length-1+plan.slots.filter(h=>h.scout).length));
+        assert.equal(plan.premium,[0,500,750,1100][tier]*(plan.groups.length-1+plan.slots.filter(h=>h.scout).length));
         assert.ok(warrantRisk({...m,plan})>=2);
     }
-    const nest = warrantPlan({...job,nest:true,escortCount:4},1,3);
+    const nest = warrantPlan({...job,nest:true,escortCount:8},1,3);
     assert.equal(nest.extension,0);
-    assert.equal(nest.premium,3000);
+    assert.equal(nest.premium,2200);
 });
 
 test('tier I and novice marks get scouts and legacy jobs retain their terms', () => {
@@ -53,15 +54,15 @@ test('tier I and novice marks get scouts and legacy jobs retain their terms', ()
 });
 
 test('local hideouts and lanes pay the flat local fee for each added scout and arrival', () => {
-    const local = {...job,kind:'bounty',origin:'claim-step',targetZone:'slatefall:slategate',hideout:true};
+    const local = {...job,escortCount:2,kind:'bounty',origin:'claim-step',targetZone:'slatefall:slategate',hideout:true};
     const plan = warrantPlan(local,175,3);
-    assert.equal(plan.premium,2700);
-    assert.equal(plan.extension,90);
-    assert.equal(warrantPlan({...local,origin:'helix'},175,3).premium,13500);
+    assert.equal(plan.premium,1800);
+    assert.equal(plan.extension,60);
+    assert.equal(warrantPlan({...local,origin:'helix'},175,3).premium,8800);
     const lane = {...job,kind:'bounty',origin:'towline-exchange',laneFrom:'towline-exchange',
         targetZone:'keelward--acheron-point'};
-    assert.equal(warrantPlan(lane,175,2).premium,2100);
-    assert.equal(warrantPlan({...lane,origin:'helix'},175,2).premium,7000);
+    assert.equal(warrantPlan(lane,175,2).premium,900);
+    assert.equal(warrantPlan({...lane,origin:'helix'},175,2).premium,3000);
     assert.ok(restoreWarrant({...local,plan},175,0));
 });
 
@@ -78,7 +79,7 @@ function flight(save) {
 // Exercise persisted version-one flights as well as today's board.
 function fight(tier = 2, patrol = true, grade = 'veteran', beforeArrival, version = 1) {
     const s = flight();
-    const m = {...job,kind:'bounty',status:'active',factionPatrol:patrol,escortCount:patrol ? 0 : 1,
+    const m = {...job,kind:'bounty',status:'active',factionPatrol:patrol,escortCount:version === 3 ? (tier === 1 ? 1 : 2) : patrol ? 0 : 1,
         pilot:{tier:grade,temperament:'steady'}, hullId:'scrapper',guild:'bounty',guildRep:12,faction:'concord',
         origin:'helix',targetZone:'rook',postedDanger:.05,targetName:'Red One',deadline:500,deposit:0,reward:15000};
     m.plan = warrantPlan(m,s.save.world.seed,tier,version);
@@ -90,6 +91,41 @@ function fight(tier = 2, patrol = true, grade = 'veteran', beforeArrival, versio
     return s;
 }
 function step(s,time) { s.save.world.time += time; s.updateBountySpawns(); }
+test('version two restores its exact scouts, fees and remaining roster', () => {
+    const s = fight(3,false,'ace',undefined,2);
+    const {plan} = s.waveOwner;
+    s.destroyShip(s.ships[0],'player');
+    s.persistSave();
+    const r = flight(s.save);
+    step(r,0);
+    assert.deepEqual(r.waveOwner.plan,plan);
+    assert.equal(r.ships.length,1);
+    assert.equal(r.ships[0].encounterSlot,s.ships[1].encounterSlot);
+});
+
+test('tier III stages whole groups with one survivor and reloads all four active slots', () => {
+    const s = fight(3,false,'ace',undefined,3);
+    assert.equal(s.ships.length,3);
+    for (const h of s.ships.slice(0,2)) s.destroyShip(h,'player');
+    step(s,0);
+    assert.equal(s.waveOwner.battle.warning.at,s.save.world.time+5);
+    step(s,5);
+    assert.equal(s.ships.filter(h=>h.hull>0).length,4);
+    s.persistSave();
+    const r = flight(s.save);
+    step(r,0);
+    step(r,0); // Restore at most three slots per dispatch.
+    assert.equal(r.ships.length,4);
+    assert.equal(r.waveOwner.escortCount,2);
+    step(r,30);
+    assert.ok(!r.waveOwner.battle.warning);
+    for (const h of r.ships.slice(0,3)) r.destroyShip(h,'player');
+    step(r,0);
+    step(r,5);
+    assert.deepEqual(r.ships.slice(-3).map(h=>h.encounterSlot),[0,7,8]);
+    assert.equal(r.ships.filter(h=>h.hull>0).length,4);
+});
+
 test('a warrant scout answers fire without pursuing passing traffic away from its site', () => {
     const s = fight();
     const scout = s.ships.find(ship => ship.encounterId === s.waveOwner.id);
@@ -434,9 +470,9 @@ test('a combat patrol cleared entirely by third parties fails without a fee', ()
     assert.ok(s.save.world.failedMissionIds.includes(job.id));
 });
 
-test('three grades of gate guards keep their slots and only the leader can be an ace', () => {
+test('legacy gate guards keep their slots and only the leader can be an ace', () => {
     for (const tier of [1,2,3]) for (const count of [3,4,5]) {
-        const plan = warrantPlan({...job,kind:'nest',escortCount:count},43,tier);
+        const plan = warrantPlan({...job,kind:'nest',escortCount:count},43,tier,2);
         assert.equal(plan.groups.flat().length,count+1);
         assert.deepEqual(plan.groups.at(-1),[count,0]);
         assert.equal(plan.slots.filter(s=>s.grade==='ace').length,1);

@@ -8343,17 +8343,17 @@
         "key": "applyTutorialTransition.showPilotLine.2"
       },
       "text": {
-        "en": "Mayday! Two Balors on my tail by the cruiser. I could use a hand!",
-        "de": "Mayday! Zwei Balor hinter mir beim Kreuzer. Ich könnte Hilfe gebrauchen!"
+        "en": "Mayday! Balors on my tail by the cruiser. I could use a hand!",
+        "de": "Mayday! Balor hinter mir beim Kreuzer. Ich könnte Hilfe gebrauchen!"
       },
       "hash": {
-        "en": "66cb4dc3d0be4094b448f8b2d83790e072b881eac7a0b0a547532c643cd24b0b",
-        "de": "fca110007b6431777e1b7e206dec58667e5c6a0ece2f23f995423a651cc96d4a"
+        "en": "110f753381880ed7cf9cedda7bba6e3eda4ec42bc9ef96f29cf6f4a9fbbebca4",
+        "de": "2974878d3610a2dd7bcdec245f57f21d447ad030f00d1c941cee96d0300f14c0"
       },
       "flags": [],
       "spoken": {
-        "de": "Mayday! Zwei Balor hinter mir beim Kreuzer. Ich könnte Hilfe gebrauchen!",
-        "en": "Mayday! Two Balors on my tail by the cruiser. I could use a hand!"
+        "de": "Mayday! Balor hinter mir beim Kreuzer. Ich könnte Hilfe gebrauchen!",
+        "en": "Mayday! Balors on my tail by the cruiser. I could use a hand!"
       }
     },
     {
@@ -88471,12 +88471,12 @@
         "key": "oneTask.black-box-fight"
       },
       "text": {
-        "en": "Defeat the five pirate ships.",
-        "de": "Besiege die fünf Piratenschiffe."
+        "en": "Drive off the pirates.",
+        "de": "Vertreibe die Piraten."
       },
       "hash": {
-        "en": "5d5cdebf605e2cc00b9850c2955e57b8fd5dd0553b422837c29741faced9dc66",
-        "de": "8d52ea16dbe4aae161ba31345351e8175786facb26a38846f6903991583f6ae8"
+        "en": "8866939452c741d6859e00dfd3fa291700416ba4c0f3f07011f124c37ac7b617",
+        "de": "81530cb74b296b68ff8222a3e92d9caa0c1f035332392a29d2cec68d0fa1dced"
       },
       "flags": [],
       "silent": true,
@@ -88515,12 +88515,12 @@
         "key": "oneTask.rescue-paul"
       },
       "text": {
-        "en": "Help Paul defeat the three Balors.",
-        "de": "Hilf Paul gegen die drei Balors."
+        "en": "Help Paul fight off the Balors.",
+        "de": "Hilf Paul gegen die Balors."
       },
       "hash": {
-        "en": "e9d64259b347d1248141b5f2a6f435c3b4e0c52fd47aea5a11efd3af84531529",
-        "de": "7304be834e8543e8ec679b4650098d850036ada71a31f6dcf864e36bc85102fc"
+        "en": "8e84b8099ceaeb113842580d45c34ea6cd6b90a56001ec1f23925e01f4deb4ff",
+        "de": "de3d3cc490f731b7371a759aee52613ce7b40bb59bf7f62f94604052cea33a09"
       },
       "flags": [],
       "silent": true,
@@ -90467,18 +90467,18 @@
         "key": "convoy.0.signal"
       },
       "text": {
-        "de": "Mayday, hier ist der Konvoi Lantern. Zwei Piraten hängen an uns und schneiden uns den Rückweg ab. Wir sind zwei unbewaffnete Frachter. Die Kompanie zahlt euch zweitausend für jedes Schiff, das hier rauskommt.",
-        "en": "Mayday, this is the Lantern convoy. Two raiders are on us and cutting off our way out. We are two unarmed freighters. The company pays two thousand for every ship you get out of here."
+        "de": "Mayday, hier ist der Konvoi Lantern. Zwei Piraten hängen an uns und schneiden uns den Rückweg ab. Wir sind zwei unbewaffnete Frachter. Die Kompanie zahlt euch fünfzehnhundert für jedes Schiff, das hier rauskommt.",
+        "en": "Mayday, this is the Lantern convoy. Two raiders are on us and cutting off our way out. We are two unarmed freighters. The company pays fifteen hundred for every ship you get out of here."
       },
       "hash": {
-        "de": "e0a4b073acdb54d31cc2fed5e9b5490612af38c843135290304c7d86c664632c",
-        "en": "91c560901ff08c8d87247ee9e75bb87afc15e11b39fe70af849fb683a3eec49b"
+        "de": "d80010f8bc2760238ea498df90e09f20f312663b099d5478bd19e2aa61874371",
+        "en": "5a606e38fb75cb4c39e71cfb357492c944e2b558a97f1061f5aaa606d6ec5f5b"
       },
       "flags": [],
       "display": "Lantern",
       "spoken": {
-        "de": "Mayday, hier ist der Konvoi Lantern. Zwei Piraten hängen an uns und schneiden uns den Rückweg ab. Wir sind zwei unbewaffnete Frachter. Die Kompanie zahlt euch zweitausend für jedes Schiff, das hier rauskommt.",
-        "en": "Mayday, this is the Lantern convoy. Two raiders are on us and cutting off our way out. We are two unarmed freighters. The company pays two thousand for every ship you get out of here."
+        "de": "Mayday, hier ist der Konvoi Lantern. Zwei Piraten hängen an uns und schneiden uns den Rückweg ab. Wir sind zwei unbewaffnete Frachter. Die Kompanie zahlt euch fünfzehnhundert für jedes Schiff, das hier rauskommt.",
+        "en": "Mayday, this is the Lantern convoy. Two raiders are on us and cutting off our way out. We are two unarmed freighters. The company pays fifteen hundred for every ship you get out of here."
       },
       "voice": "civil-c"
     },

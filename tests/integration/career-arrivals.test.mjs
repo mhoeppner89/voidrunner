@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {Vector3} from 'three';
+import {Vector3, Group, PerspectiveCamera} from 'three';
+import {SpaceRenderer} from '../../src/game/render.js';
+import {ambush} from '../../src/game/storyCampaign.js';
 import {career} from '../helpers/crew.mjs';
 import {createNewSave} from '../../src/game/save.js';
 import {LOCATIONS} from '../../src/game/data.js';
@@ -154,5 +156,69 @@ test('civilian, friendly and Arena fits retain their shields and position', () =
         const h=s.spawnShip(role,[...point]);
         assert.equal(h.maxShield,h.combatFit.stats.shield);
         assert.deepEqual(h.position,point);
+    }
+});
+
+test('jumping hunters attack on the first step, then lose the pilot normally behind cover', () => {
+    for (const kind of ['bounty','rescue-paul','black-box-fight','story','ambient']) {
+        const tutorial = kind === 'rescue-paul' || kind === 'black-box-fight';
+        const s=flight(tutorial);
+        if (tutorial) {
+            s.activeInstanceId='mourning-line';
+            const quest=getTutorialQuest(s.save);
+            quest.stepId=kind;
+            quest.flags.paulInvited=true;
+            s.ensureTutorialEnemy();
+        } else if (kind === 'ambient') {
+            const h=s.spawnShip('pirate',s.save.player.position.map(x=>x+1000));
+            h.search={kind:'hostile'};
+            s.stageHunterGroup(h);
+        } else {
+            const job=kind==='story' ? ambush(4242) : {...mark,plan:warrantPlan(mark,4242,1)};
+            assert.ok(startBattle(s,job));
+            if(kind==='story')s.refuseCopy();
+        }
+        const attackers=s.ships.filter(h=>h.hostile);
+        assert.ok(attackers.length,kind);
+        s.lineBlocked=()=>true;
+        for(const h of attackers){
+            assert.equal(h.targetId,'player',kind);
+            assert.deepEqual(h.lastResolvedPlayer,s.save.player.position);
+            assert.notEqual(h.lastResolvedPlayer,s.save.player.position);
+            let attacked=false;
+            s.updateAttackAI=()=>{attacked=true;};
+            s.updateTravelAI=()=>{};
+            s.updateShip(h,1/60,new Vector3(...s.save.player.position));
+            assert.ok(attacked,kind);
+            assert.equal(h.search,undefined);
+            s.updateSensorAwareness(h,1/60);
+            assert.equal(s.shipTracksPlayer(h),false);
+        }
+    }
+});
+
+test('each career jump creates a shared arrival flash even outside the first camera view', () => {
+    const s=flight();
+    assert.ok(startBattle(s,{...mark,plan:warrantPlan(mark,4242,1)}));
+    const camera=new PerspectiveCamera(50,1,1,10000);
+    camera.position.fromArray(s.save.player.position);
+    camera.rotateY(Math.PI);
+    const r=Object.assign(Object.create(SpaceRenderer.prototype),{
+        camera,scene:new Group(),dynamicRoot:new Group(),effects:[],hyperdriveFlashMaterial:{},
+        shipMeshes:new Map(),shipSyncRevision:0,glbShipModels:new Map(),glbShipLoading:new Map(),
+        tmpPosition:new Vector3(),queueTrafficHull(){},
+        createShipMesh:h=>Object.assign(new Group(),{userData:{variant:h.variant}}),
+    });
+    const sync=()=>r.syncShips(s.ships,1,s.save.world.time);
+    sync();sync();
+    assert.deepEqual(r.effects.map(f=>f.object.userData.hullId),s.ships.map(h=>h.id));
+    for (const fx of r.effects) {
+        assert.equal(fx.object.name,'ship-jump-arrival');
+        const reveal=r.shipMeshes.get(fx.object.userData.hullId).userData.jumpReveal;
+        assert.ok(reveal.offset>0);
+        fx.update(.7);
+        assert.ok(reveal.done);
+        assert.equal(reveal.offset,0);
+        fx.dispose();
     }
 });

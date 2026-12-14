@@ -151,8 +151,8 @@ test('both skirmish sides fight, remember the choice and pay once at the regiona
         s.careerRegionAt = () => ({danger:.8});
         enemy.surrendered = true;
         tick(s);
-        assert.equal(s.save.player.credits, credits + 1600);
-        assert.equal(reload(s).save.player.credits, credits + 1600);
+        assert.equal(s.save.player.credits, credits + 1200);
+        assert.equal(reload(s).save.player.credits, credits + 1200);
     }
     const s = flight();
     s.debugStartDistress('skirmish', 1, {seed:18});

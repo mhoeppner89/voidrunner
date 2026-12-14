@@ -3987,7 +3987,7 @@ export class SpaceRenderer {
             const cue = arrivalTime !== undefined && takeShipJumpArrival(entity, arrivalTime);
             const physical = entity.carrierLaunch || entity.launchOwner || entity.stationDock || entity.race;
             if (cue || (first && arrivalTime !== undefined && !physical))
-                data.jumpReveal = this.spawnShipArrival(mesh, entity);
+                data.jumpReveal = this.spawnShipArrival(mesh, entity, false, cue && entity.careerJump);
             if (first) data.entryCoverage = 0;
             data.entryCoverage = approachCoverage(data.entryCoverage ?? 1, 1, dt / (data.jumpReveal ? .38 : 1.1));
             if (data.swapCoverage !== undefined)
@@ -6535,8 +6535,10 @@ export class SpaceRenderer {
         view.applyMatrix4(this.camera.projectionMatrix);
         return Math.abs(view.x) <= 1.25 && Math.abs(view.y) <= 1.25;
     }
-    spawnShipArrival(mesh, ship, departure = false) {
-        if (!this.inJumpView(mesh, ship)) return;
+    spawnShipArrival(mesh, ship, departure = false, hostileEntry = false) {
+        // A pilot can turn toward the warning during the flash. Start the
+        // same world-space effect even just outside the current camera view.
+        if (!this.inJumpView(mesh, ship) && !(hostileEntry && this.camera.position.distanceToSquared(mesh.position) <= 2100**2)) return;
 
         const object = new THREE.Group();
         object.name = departure ? 'ship-jump-departure' : 'ship-jump-arrival';
@@ -6558,7 +6560,8 @@ export class SpaceRenderer {
         object.add(trail, flash);
         this.scene.add(object);
 
-        const size = ship.capitalClass ? 3.2 : 1;
+        const size = ship.capitalClass ? 3.2 : hostileEntry
+            ? THREE.MathUtils.clamp(this.camera.position.distanceTo(mesh.position) / 850, 1, 2.4) : 1;
         const motion = this.reducedHyperdriveMotion ? .2 : 1;
         const life = .65;
         const reveal = { object, done: false, offset: 0, transmission: mesh.userData.cloudCoverage ?? 1 };

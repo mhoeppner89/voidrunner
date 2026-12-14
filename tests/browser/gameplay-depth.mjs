@@ -31,7 +31,7 @@ try{
   state.backup=await page.evaluate(async()=>{
    const r=__VOID_PRIVATEER__.getRuntime(),p=r.save.player,w=r.save.world;
    const {tickMemory}=await import('/src/game/careerMemory.js'),T=await import('/vendor/three.module.min.js');
-   p.reputation.concord=45;const enemy=r.spawnShip('pirate',[1820,0,1060]);r.stageHunterGroup(enemy,[],{forceTrack:true});
+   p.reputation.concord=45;const enemy=r.spawnShip('pirate',[1820,0,1060]);r.stageHunterGroup(enemy);
    const start=w.time;tickMemory(r);w.time+=20;tickMemory(r);
    const wing=r.ships.filter(s=>s.backup);if(wing.length!==2)throw Error('Missing backup at '+(w.time-start));
    const target=wing[0];

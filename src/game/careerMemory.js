@@ -164,7 +164,7 @@ export function spawnPatrol(s,isBackup,attacker,rng,faction=SYSTEMS[s.save.playe
         ship.targetId=isBackup?attacker.id:'player';
         ship.saidStanding=true;
     }
-    if(!isBackup)s.stageHunterGroup(lead,[wing],{forceTrack:true});
+    if(!isBackup)s.stageHunterGroup(lead,[wing]);
     transmit(s,lead,pickLine(s,lead,isBackup?'backup':'hunter',{ship:shipName(s)}));
     return lead;
 }
@@ -206,7 +206,7 @@ export function spawnRival(s,position,mission,restoring=false) {
     lead.combatFit.weaponDefinitions[lead.combatFit.gunIndices.indexOf(fitted.index)]=weaponForOutfit(fitted.item.id);
     r.voiceSeed??=lead.voiceSeed;
     r.voiceId??=lead.voiceId??null;
-    Object.assign(lead,{rival:true,noSurrender:true,recognizesPlayer:false,hostile:true,authorizedTarget:true,dark:false,bountyValue:300*r.meetings});
+    Object.assign(lead,{rival:true,noSurrender:true,recognizesPlayer:false,hostile:true,authorizedTarget:true,dark:false,bountyValue:225*r.meetings});
     const wingmen=[];
     if(snapshot){
         Object.assign(lead,{hull:snapshot.hull,shield:snapshot.shield,playerHullDamage:snapshot.playerHullDamage,escapeAt:snapshot.escapeAt});
@@ -218,7 +218,7 @@ export function spawnRival(s,position,mission,restoring=false) {
         const escort=s.spawnShip('escort',escortPoint(s,lead),undefined,undefined,undefined,{arrival:true});
         lead.rivalEscort=escort;wingmen.push(escort);
     }
-    s.stageHunterGroup(lead,wingmen,{forceTrack:true});
+    s.stageHunterGroup(lead,wingmen,{restoring});
     if(!restoring){
         let line=pickLine(s,lead,r.lastKind,{system:SYSTEMS[r.lastSystem].name});
         if(r.drive)line+=' '+pickLine(s,lead,'drive');
@@ -246,7 +246,7 @@ export function endRival(s,ship,attackerId) {
     if(attackerId==='player'){
         recordDeed(s, 'rival', r.callsign);
         if(warrant)ship.missionId=warrant.id;
-        ship.bountyValue=300*r.meetings;
+        ship.bountyValue=225*r.meetings;
         ship.prizeGunId=primary(ship)?.item.id;
     }
     if(warrant && attackerId!=='player')failMission(s.save,warrant);
