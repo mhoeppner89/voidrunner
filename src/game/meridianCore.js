@@ -90,7 +90,7 @@ const fixes = [
     {...fix('keelworks:battleship-berth', 'Twinlift Construction Berth', 'keelworks-twinlift-drydock', [-3.6,.6,1.1],
         'An unfinished Concord battleship stands between the twin crane rails. The open stern leads into the rib galleries.'), kind:'field', radius:1900},
     fix('keelworks:tenon-reserve', 'Tenon Reserve', 'keelworks:tenon', [6, 4.5, -2], 'Retired hulls sit in open cradles along the terminator. The last transfer craft still carries its test recorder.'),
-    fix('keelworks:transfer-recorder', 'Reserve Transfer Craft Recorder', 'keelworks:tenon', [6.34, 4.51, -2.35], 'Scan the recorder under the open engine cowling to recover the transfer pilot’s Acheron bearing.', 'keelworks--acheron'),
+    fix('keelworks:transfer-recorder', 'Reserve Transfer Craft Recorder', 'keelworks:tenon', [6.34, 4.51, -2.35], 'The recorder under the open cowling still holds a bearing to Acheron.', 'keelworks--acheron'),
     fix('spindle:bonded-neck', 'Bonded Neck', 'spindle:the-spindle', [0, 1.5, .7], 'The public apron and bonded cages sit on opposite sides of this narrow neck. Sealed freight crosses between white tally posts.'),
     fix('wardline:civil-handoff', 'Civilian Handoff', 'wardline:brindle', [-5, 15, 6], 'Separate Concord and civilian waiting lights face a neutral rendezvous over the cap.'),
     fix('serein:white-eye', 'White Eye Ascent', 'serein:serein', [3, 13.2, 1], 'The clinic marks its ascent across the salt basin with white pallet posts. One cold container has come loose.'),
@@ -98,10 +98,10 @@ const fixes = [
     fix('crownlight:pale-steps', 'Pale Steps', 'crownlight:porcelain', [3.3, 4.2, 2.4], 'Numbered transfer shelves follow the bright terraces of Porcelain. Auction consignments wait here for the gallery tender.'),
 ];
 const contacts = {
-    'keelworks-yard': {id:'ida-tell', name:'Ida Tell', role:'Reserve fitter', portraitFaction:'concord', lines:['Come round Tenon on the shadow side. The last frame in the reserve still has its transfer craft. Read the recorder under the engine and you can plot its passage to Acheron.']},
-    'serein-colony': {id:'elin-rua', name:'Elin Rua', role:'Cold-chain dispatcher', portraitFaction:'concord', marketTipster:true, lines:['The colony makes Medigel. Bring us clean water. The clinic sends chilled pallets through Thalassa and the fleet buys them at Bulwark.']},
-    'ash-register-vault': {id:'ottil-veen', name:'Ottil Veen', role:'Muster clerk', portraitFaction:'concord', lines:['Two drums survived at the Ash Index. The pale stripe marks the muster duplicate. The charcoal drum contains the old salvage rolls.']},
-    'highglass-gallery': {id:'corin-noll', name:'Corin Noll', role:'Auction consignee', portraitFaction:'independents', marketTipster:true, lines:['Crownlight finishes the lots. Liner crews buy them for Meridian Prime and Horizon Drift. I pay well for fresh provisions before each auction.']},
+    'keelworks-yard': {id:'ida-tell', name:'Ida Tell', role:'Reserve fitter', portraitFaction:'concord', lines:['I used to service that old shuttle in Tenon’s shadow. They say it flew a secret run to Acheron.']},
+    'serein-colony': {id:'elin-rua', name:'Elin Rua', role:'Cold-chain dispatcher', portraitFaction:'concord', marketTipster:true, lines:['I’ve got a whole shift waiting to pack Medigel. We’re short of clean water again.']},
+    'ash-register-vault': {id:'ottil-veen', name:'Ottil Veen', role:'Muster clerk', portraitFaction:'concord', lines:['I’d give a month’s pay for the muster roll from the Ash Index. My father’s name might be on it.']},
+    'highglass-gallery': {id:'corin-noll', name:'Corin Noll', role:'Auction consignee', portraitFaction:'independents', marketTipster:true, lines:['I pay well for fresh food on auction days. Hungry bidders leave early.']},
 };
 export const MERIDIAN_CORE_LAYOUT = {
     bodyPoses, portOffsets, markets, portPaint, fixes, contacts,

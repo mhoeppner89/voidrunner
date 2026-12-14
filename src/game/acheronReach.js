@@ -63,16 +63,16 @@ const fixes = [
     fix('lumen:ferry-crossing','Ferry Crossing','lumen:ferry',[6,2,1],'Shuttle and sleeper routes cross off the far side of the moon. The lower platform handles the shuttle crews leaving for work.'),
     fix('keelward:breaker-ribs','Breaker Ribs','keelward:breakers-arc',[.3,1.85,1.1],'A row of broken drydock ribs leaves open space for tugs to swing their tows. Old weld marks pick out the working side.'),
     fix('harrowbank:dead-straight','Dead Straight','harrowbank:range',[2.8,4.8,2.1],'The three range booms line up with the chain of impact pits. An instrument pod missed recovery at the far end.'),
-    fix('harrowbank:instrument-pod','Lost Trial Instrument Pod','harrowbank:range',[2.8,4.8,2.82],'Scan the detached module beside the last range gate. Its two stored reference fixes resolve a bearing for Morrow.','harrowbank--morrow'),
+    fix('harrowbank:instrument-pod','Lost Trial Instrument Pod','harrowbank:range',[2.8,4.8,2.82],'The pod by the last gate recorded a bearing to Morrow.','harrowbank--morrow'),
     fix('braidwater:transfer-plane','Outer Transfer Plane','braidwater:cistern',[39,7,2],'Cobalt and frost-white tanks mark the separate reserves just above the ring plane.'),
     fix('watchfire:stoneblind','Stoneblind','watchfire:mantle',[-4.3,2.2,2.5],'The farther side of Mantle screens the reserve formations. Brass lights along the escort cradles guide returned ships.'),
     fix('unmoored:tug-lamps','Hearth Tug Lamps','unmoored:hearth',[-4.8,2.5,2],'An amber string of approach lamps shines above Hearth. Cargo and passenger boats separate here on their way to the converted carrier.'),
 ];
 const contacts = {
-    'rivet-yard':{id:'lale-fras',name:'Lale Fras',role:'Tow pilot',portraitFaction:'alliance',marketTipster:true,lines:['We buy drive spares and sell reclaimed metal. Unity takes steel by the hold. Approach Breaker’s Arc over the broken rib and the tow has room to swing.']},
-    'harrow-range-office':{id:'mira-bas',name:'Mira Bas',role:'Range recorder',portraitFaction:'alliance',lines:['A test pod went missing at the far end of the Dead Straight. Read its two stored bearings and you can follow the old Morrow flight.']},
-    'verdant-reserve':{id:'nis-kern',name:'Nis Kern',role:'Greenhouse tender',portraitFaction:'alliance',marketTipster:true,lines:['Water comes from Braidwater. We ship Protein out. Unmoored feeds a carrier full of families and buys whatever our tanks can grow.']},
-    'unmoored-assembly':{id:'ari-tovin',name:'Ari Tovin',role:'Assembly steward',portraitFaction:'independents',marketTipster:true,lines:['The old flight deck takes passengers. Habitation crews collect parts and provisions at the cargo collar. Verdant is our nearest food supplier.']},
+    'rivet-yard':{id:'lale-fras',name:'Lale Fras',role:'Tow pilot',portraitFaction:'alliance',marketTipster:true,lines:['I bent a tow bar at Breaker’s Arc last week. That broken rib sticks out farther than it looks.']},
+    'harrow-range-office':{id:'mira-bas',name:'Mira Bas',role:'Range recorder',portraitFaction:'alliance',lines:['We lost a test pod on the Morrow run, at the far end of the Dead Straight. Nobody ever went looking.']},
+    'verdant-reserve':{id:'nis-kern',name:'Nis Kern',role:'Greenhouse tender',portraitFaction:'alliance',marketTipster:true,lines:['I tend six Protein tanks. The families on Unmoored could empty twice that many.']},
+    'unmoored-assembly':{id:'ari-tovin',name:'Ari Tovin',role:'Assembly steward',portraitFaction:'independents',marketTipster:true,lines:['I meet the freighter from Verdant on the old flight deck. The kids always ask if there’s fruit.']},
 };
 export const ACHERON_REACH_LAYOUT = {
     bodyPoses, portOffsets, markets, portPaint, fixes, contacts,

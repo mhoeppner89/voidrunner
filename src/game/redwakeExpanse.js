@@ -63,15 +63,15 @@ const fixes = [
     fix('ringflame:coldtrap-seam','Coldtrap Shadow Seam','ringflame:crucible-rings',[-1,2,-1.2],'Follow the service markers above the dark break in the rings. Tankers pass from warm sun into shadow on the way to storage.'),
     fix('saltvault:transfer-hollow','Transfer Hollow','saltvault:shackle',[-4,4.7,2.5],'Two guarded cargo cages sit across the transfer hollow from the passenger platform. The lien owner waits on the open side.'),
     fix('ironlock:truce-gap','Truce Gap','ironlock:pardon',[4.3,-3.2,2.8],'The lower neutral marker overlooks the handoff. A released shuttle has cleared the upper approach and cast off its distress pod.'),
-    fix('ironlock:distress-pod','Released Shuttle Distress Pod','ironlock:pardon',[4.57,-3.29,2.94],'Scan the relief pilot’s abandoned pod to read the return bearing for Watchfire.','ironlock--watchfire'),
+    fix('ironlock:distress-pod','Released Shuttle Distress Pod','ironlock:pardon',[4.57,-3.29,2.94],'The abandoned pod holds a relief pilot’s return bearing to Watchfire.','ironlock--watchfire'),
     fix('sable-cut:the-fork','The Fork','sable-cut:fang',[1,.70,1.55],'Fang and Cleft overlap from the gate. A narrow sightline between the lookout rocks reveals the ships guarding each end.'),
     fix('hushstep:work-deadwater-service-drift','Deadwater Service Drift','hushstep:anchor',[-3.5,1.3,-1.4],'The unlit service drift passes behind Anchor, opposite Torchwell. A passive marker survives beyond the repair cradle.'),
-    fix('hushstep:passive-marker','Deadwater Passive Marker','hushstep:anchor',[-3.71,1.36,-1.65],'Scan the old passive marker in Anchor’s shadow. Its maintenance log holds a quiet bearing to Ember Drift.','ember-drift--hushstep'),
+    fix('hushstep:passive-marker','Deadwater Passive Marker','hushstep:anchor',[-3.71,1.36,-1.65],'The marker in Anchor’s shadow logged a crossing to Ember Drift.','ember-drift--hushstep'),
 ];
 const contacts = {
-    'coppercut-quarry':{id:'vitti-dall',name:'Vitti Dall',role:'Weigh operator',portraitFaction:'pirates',marketTipster:true,lines:['Go down the deep cut to see both scales. We sell ore straight off the upper deck. The furnaces at Ember Quarry buy raw loads.']},
-    'truce-mooring':{id:'lis-aru',name:'Lis Aru',role:'Release pilot',portraitFaction:'independents',lines:['A released shuttle left a distress pod just past the neutral marker. Its pilot flew relief into Watchfire. The backup recorder still holds the route.']},
-    torchwell:{id:'orin-mae',name:'Orin Mae',role:'Repair pilot',portraitFaction:'independents',lines:['Follow Deadwater on the far side of Anchor. The old passive marker carries our return from Ember Drift. Leave the lit approach to the tug.']},
+    'coppercut-quarry':{id:'vitti-dall',name:'Vitti Dall',role:'Weigh operator',portraitFaction:'pirates',marketTipster:true,lines:['I weigh every load that leaves the upper deck. Most of it’s ore for Ember Quarry.']},
+    'truce-mooring':{id:'lis-aru',name:'Lis Aru',role:'Release pilot',portraitFaction:'independents',lines:['I saw a distress pod just past the neutral marker. I’d swear it came off the Watchfire relief shuttle.']},
+    torchwell:{id:'orin-mae',name:'Orin Mae',role:'Repair pilot',portraitFaction:'independents',lines:['We came back from Ember Drift through Deadwater. That old marker behind Anchor was still there.']},
 };
 export const REDWAKE_EXPANSE_LAYOUT = {
     bodyPoses, portOffsets, markets, portPaint, fixes, contacts,

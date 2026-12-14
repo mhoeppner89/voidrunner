@@ -1,3 +1,10 @@
+## 0.8.2sp — Plain talk
+
+- The open game talks like a real place instead of a tutorial. Traffic pilots no longer broadcast prices, the radio no longer gives trading advice, and the "Tip" cards are gone.
+- Flight messages say what happens, not why: "Raiders at the jump point", not an explanation of what they scanned. Zero travel costs, capture percentages and standing numbers no longer appear in flight.
+- People at the ports talk about their own work and lives, and exploration hints come as gossip rather than instructions. Barkeepers and distress callers say what they need instead of listing your options.
+- The prologue keeps its step-by-step instructions.
+
 ## 0.8.2so — Harder fights
 
 - Fights last longer and bring more ships. Pirate shields are half again as strong, raids come in bigger groups and warrants, patrols and port raids send extra scouts. Starter ace Morrigans have their escort again. Up to three ships arrive at once and four fight at once. The prologue fights get the same treatment.

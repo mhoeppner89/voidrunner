@@ -147,21 +147,21 @@ const barContacts = {
     'crosswind-exchange': {
         id: 'mara-quill', name: 'Mara Quill', role: 'Freight dispatcher', portraitFaction: 'independents',
         marketTipster: true,
-        lines: ['Bulk ships unload here and local crews split the cargo. The machinery shops on Siltbank sell the finished parts. Dovetail pays for them.'],
+        lines: ['I’ve got three crews waiting on one freighter. They all want the parts from Siltbank.'],
     },
     'lantern-promenade': {
         id: 'elias-neve', name: 'Elias Neve', role: 'Promenade host', portraitFaction: 'independents',
         marketTipster: true,
-        lines: ['The liner crews come ashore here. They buy food and luxuries before the shuttles leave for Horizon Drift.'],
+        lines: ['I can tell when the Horizon Drift shuttle’s late. My bar fills up in minutes.'],
     },
     'horizon-terraces': {
         id: 'sana-veyr', name: 'Sana Veyr', role: 'Terrace host', portraitFaction: 'independents',
         marketTipster: true,
-        lines: ['When a liner is late, the Halcyon kitchens still have to feed everyone. Protein and luxuries sell quickly here.'],
+        lines: ['Another late liner. How am I supposed to feed half of Halcyon on one crate of Protein?'],
     },
     'kestrel-shelter': {
         id: 'ren-cair', name: 'Ren Cair', role: 'Rescue coordinator', portraitFaction: 'independents',
-        lines: ['Our rescue crews marked two distress relays in the Outer Fork. A close scan of both gives you the bearings for the old Siltbank passage.'],
+        lines: ['My crews found two distress relays in the Outer Fork. Both still call out to Siltbank.'],
     },
 };
 for (const port of MARCH_PORTS) {
@@ -217,7 +217,7 @@ for (const [id, name, anchorId, delta] of fixes) {
         id, name, shortName:name.toUpperCase(), position:offset(anchor.position,delta),
         systemId:anchor.systemId, kind:'waypoint', radius:relay ? 12 : 48, anchorId,
         faction:anchor.faction, accent:relay ? '#e8af64' : '#82bfcb', secondary:'#33515d',
-        description:relay ? 'An old distress relay holds half of the Kestrel evacuation vector. Scan both cleft relays at close range.' : MARCH_SYSTEMS[anchor.systemId].flightSite,
+        description:relay ? 'This relay still carries half the Kestrel evacuation vector.' : MARCH_SYSTEMS[anchor.systemId].flightSite,
         ...(relay ? {scanRouteId:'siltbank--kestrel-gap'} : {}),
     };
 }

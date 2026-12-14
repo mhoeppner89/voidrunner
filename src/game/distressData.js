@@ -993,8 +993,8 @@ export function distressObjective(active, save) {
         }
         case 'trap':
             return active.progress?.exposed
-                ? ['Falle offen · kämpfen oder abdrehen', 'Trap sprung · fight or break off']
-                : ['Funk prüfen · Signatur passt nicht zur Fracht', 'Check the call · signature does not match the manifest'];
+                ? ['Hinterhalt', 'Ambush']
+                : ['Signatur stimmt nicht überein', 'Signature mismatch'];
         case 'power': {
             const charge = Math.floor(Number(save?.player?.energy) || 0);
             return [`Energie ${data.energy} · Kondensator ${charge}`, `Energy ${data.energy} · capacitor ${charge}`];
@@ -1043,7 +1043,7 @@ export function distressObjective(active, save) {
                 const enemy = active.progress.side === 'side-a' ? rival : claimant;
                 return [`${enemy?.name ?? 'Gegner'} bekämpfen · ${backed?.name ?? 'Verbündete'} decken`, `Engage ${enemy?.name ?? 'the rival'} · cover ${backed?.name ?? 'the ally'}`];
             }
-            return [`Streit um ${data.wreckName} · verhandeln oder Partei ergreifen`, `Dispute over ${data.wreckName} · negotiate or take a side`];
+            return [`Streit um ${data.wreckName}`, `Dispute over ${data.wreckName}`];
         }
         default:
             return ['Notruf', 'Distress call'];
@@ -1136,8 +1136,8 @@ function sceneTail(active) {
             return ['Die Stimme ist ruhig. Zu ruhig für einen Havaristen.',
                 'The voice is calm. Too calm for a ship in distress.'];
         case 'debris':
-            return ['Komm längsseits, dann wirf deine Bojen — wir hängen uns an deine Spur.',
-                'Come alongside, drop your beacons, and we will follow your trail.'];
+            return ['Wir brauchen eine Bojenspur durch die Trümmer.',
+                'We need a trail of beacons through the debris.'];
         case 'jettison':
             return ['Wir wissen, was da drin ist. Bring sie trotzdem zurück.',
                 'We know what is inside them. Bring them back anyway.'];
@@ -1293,7 +1293,7 @@ export function distressDialogue(conversationId, save) {
     }
 
     if (blocked) {
-        node.text = ['Nur noch Rauschen. Komm näher ran, dann können wir reden.', 'Nothing but static. Get closer and we can talk.'];
+        node.text = ['Ich kann dich kaum hören.', 'I can barely hear you.'];
         // Closing the panel keeps the signal alive; only an explicit decline
         // abandons the rescue.
         node.choices = [choice(['Später.','Later.'], 'close')];
@@ -1392,14 +1392,11 @@ export function distressDialogue(conversationId, save) {
         case 'power': {
             const enough = charge >= data.energy;
             const tokens = {energy: data.energy, payment: data.payment.toLocaleString(getLanguage() === 'de' ? 'de-DE' : 'en-US')};
-            // The crew reads the pilot's capacitor off the transponder; saying
-            // it in their own voice keeps the card a conversation instead of a
-            // status readout. A capacitor recharges, so a low one only waits.
             node.text = enough
-                ? [`${opener}\n\nDein Kondensator zeigt ${charge}. ${data.energy} davon bringen unseren Reaktor wieder in Gang.`,
-                    `${opener}\n\nYour capacitor reads ${charge}. ${data.energy} of that gets our reactor going again.`]
-                : [`${opener}\n\nDein Kondensator zeigt nur ${charge}. Das reicht nicht für unseren Reaktor.`,
-                    `${opener}\n\nYour capacitor only reads ${charge}. That will not restart our reactor.`];
+                ? [`${opener}\n\nMit ${data.energy} aus deinem Kondensator kommen wir wieder in Gang.`,
+                    `${opener}\n\n${data.energy} from your capacitor gets us going.`]
+                : [`${opener}\n\nDas reicht nicht, um den Reaktor zu starten.`,
+                    `${opener}\n\nThat's not enough to restart us.`];
             node.choices = enough ? [
                 choice(distressChoiceLabel(active, 'give', ['{energy} Energie abgeben · {payment} cr.', 'Hand over {energy} energy · {payment} cr.'], tokens), 'transfer'),
                 choice(distressChoiceLabel(active, 'donate', ['Ohne Bezahlung — schenken.','No payment — make it a gift.']), 'donate'),
@@ -1409,12 +1406,12 @@ export function distressDialogue(conversationId, save) {
         }
         case 'disabled': {
             const hasParts = (cargo.machinery ?? 0) >= data.parts;
-            const partCount = data.parts === 1 ? 'eine' : data.parts === 2 ? 'zwei' : String(data.parts);
-            const partLine = hasParts
-                ? (data.parts === 1 ? 'Du hast die eine Einheit an Bord, oder?' : `Du hast die ${partCount} Einheiten an Bord, oder?`)
-                : (data.parts === 1 ? 'Ich brauche eine Einheit Ersatzteile, und ich habe keine.' : `Ich brauche ${partCount} Einheiten Ersatzteile, und ich habe keine.`);
-            node.text = [`${opener}\n\n${partLine} Eine Reparaturdrohne tut es auch — oder du kommst selbst rüber und hilfst bei der Reparatur.`,
-                `${opener}\n\n${hasParts ? `You have the ${data.parts === 1 ? 'one unit' : `${data.parts} units`} aboard, right?` : `I need ${data.parts === 1 ? 'one unit' : `${data.parts} units`} of parts, and I have none.`} A repair drone would do it too — or you come aboard and help with the repairs.`];
+            const request = hasParts
+                ? ['Du hast die Teile? Dann kommen wir hier weg.', "You've got the parts? Then we're running again."]
+                : data.parts === 1
+                    ? ['Eine Einheit Ersatzteile, dann läuft alles wieder.', "One unit of parts and we're running again."]
+                    : [`Noch ${data.parts === 2 ? 'zwei' : data.parts} Einheiten Ersatzteile, dann läuft alles wieder.`, `${data.parts} units of parts and we're running again.`];
+            node.text = `${opener}\n\n${distressText(request)}`;
             node.choices = [
                 ...(hasParts ? [choice(distressChoiceLabel(active, 'parts', [`${data.parts === 1 ? 'Eine Einheit' : `${data.parts} Einheiten`} Ersatzteile abgeben.`, `Hand over ${data.parts === 1 ? 'one unit' : `${data.parts} units`} of parts.`], {parts: data.parts}), 'parts')] : []),
                 ...(hasRepairDrone(save) ? [choice(['Reparaturdrohne schicken.','Send a repair drone.'], 'drone')] : []),
@@ -1433,18 +1430,18 @@ export function distressDialogue(conversationId, save) {
             if (active.phase === 'involved') {
                 const hull = Math.round(Math.max(0, Math.min(1, Number(p.escortHull) || 0)) * 100);
                 node.text = [p.joinedAt
-                        ? `${call(active)}: „Wir hängen an deiner Spur. Hülle ${hull}%, Sturm in ${clock(left)}. Wenn du zu weit rausfliegst, sehen wir die Brocken zu spät.“`
-                        : `${call(active)}: „Wir halten Position — unser Nav ist tot. Komm längsseits, dann legen wir die Spur zusammen. Hülle ${hull}%, Sturm in ${clock(left)}.“`,
+                        ? `${call(active)}: „Wir sind direkt hinter dir.“`
+                        : `${call(active)}: „Wir halten die Position. Kannst du längsseits kommen?“`,
                     p.joinedAt
-                        ? `${call(active)}: “We are on your trail. Hull ${hull}%, storm in ${clock(left)}. If you go wide, we see the metal too late.”`
-                        : `${call(active)}: “We are holding position — our nav is dead. Come alongside and we do this together. Hull ${hull}%, storm in ${clock(left)}.”`];
+                        ? `${call(active)}: “We're right behind you.”`
+                        : `${call(active)}: “We're holding here. Can you come alongside?”`];
                 node.mission = {
                     kicker: ['MISSION LÄUFT', 'MISSION RUNNING'],
                     title: ['Geleit durch das Trümmerfeld', 'Escort through the debris'],
                     rows: [
                         {label: ['AUFGABE', 'OBJECTIVE'], value: p.joinedAt
-                            ? ['Bojen folgen, bis der Frachter draußen springen kann', 'Follow the beacons until the transport can jump clear']
-                            : ['Längsseits gehen, dann die Bojen für die Spur legen', 'Come alongside, then lay the beacons for the trail']},
+                            ? ['Geleit ins freie All', 'Escort to open space']
+                            : ['Bojenspur legen', 'Lay a beacon trail']},
                         {label: ['STURM', 'STORM'], value: p.joinedAt ? [clock(left), clock(left)] : [`${clock(left)} ab Übergabe`, `${clock(left)} after handover`]},
                         {label: ['HÜLLE', 'HULL'], value: [`${hull}%`, `${hull}%`]},
                     ],
@@ -1461,9 +1458,9 @@ export function distressDialogue(conversationId, save) {
                     kicker: ['MISSION · GELEITSCHUTZ', 'MISSION · ESCORT'],
                     title: ['Geleit durch das Trümmerfeld', 'Escort through the debris'],
                     rows: [
-                        {label: ['AUFGABE', 'OBJECTIVE'], value: ['Längsseits gehen, dann die Bojen für die Spur legen', 'Come alongside, then lay the beacons for the trail']},
-                        {label: ['FENSTER', 'WINDOW'], value: [`Sonnenfront in ${clock(DISTRESS_ESCORT_BURST)} ab Übergabe · Sprung nur draußen`, `Solar front in ${clock(DISTRESS_ESCORT_BURST)} after handover · jump only outside`]},
-                        {label: ['RISIKO', 'RISK'], value: ['Vom Kurs abkommen beschädigt dich und den Frachter', 'Straying off the trail damages you and the transport']},
+                        {label: ['AUFGABE', 'OBJECTIVE'], value: ['Bojenspur legen', 'Lay a beacon trail']},
+                        {label: ['FENSTER', 'WINDOW'], value: [`Sonnenfront · ${clock(DISTRESS_ESCORT_BURST)} ab Übergabe`, `Solar front · ${clock(DISTRESS_ESCORT_BURST)} from handover`]},
+                        {label: ['RISIKO', 'RISK'], value: ['Trümmer abseits der Spur', 'Debris outside the trail']},
                         {label: ['BEZAHLUNG', 'PAYMENT'], value: [`${payment} cr · sauberer Lauf +${clean} cr`, `${payment} cr · clean run +${clean} cr`]},
                     ],
                 };
@@ -1489,7 +1486,7 @@ export function distressDialogue(conversationId, save) {
                     choice(['Ich fliege weiter.','I am moving on.'], 'withdraw'),
                 ];
             } else {
-                const room = free >= 1 ? '' : ['\n\nDein Laderaum ist voll — schaff Platz und komm wieder.', '\n\nYour hold is full — make room and come back.'];
+                const room = free >= 1 ? '' : ['\n\nDein Frachtraum ist voll.', '\n\nYour hold is full.'];
                 node.text = `${scene}${distressText(room)}`;
                 node.choices = [
                     ...(free >= 1 ? [choice(distressChoiceLabel(active, 'recover', ['Ich bringe sie zurück.','I will bring them back.']), 'recover'),

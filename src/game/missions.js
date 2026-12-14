@@ -1474,7 +1474,7 @@ export const completeBountyMission = (save, missionId) => {
     save.player.reputation['pirates'] = clamp(save.player.reputation['pirates'] - 4, -100, 100);
     return {
         ok: true,
-        message: aceKill ? `${message} ${t('Ace warrant confirmed — {rep} registry rep.', { rep: ACE_WARRANT_REP })}` : message,
+        message: aceKill ? `${message} ${t('Ace warrant confirmed.')}` : message,
         mission,
     };
 };

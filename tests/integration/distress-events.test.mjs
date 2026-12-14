@@ -384,7 +384,7 @@ test('a trap stays an unnamed distress call until the scan exposes it', () => {
     s.chooseDistress('scan');
     active.progress.exposed = true;
     assert.equal(distressText(distressJournal(s.save)[0].title), 'Falscher Notruf');
-    assert.match(distressText(distressObjective(active, s.save)), /Falle offen|Funk prüfen/);
+    assert.equal(distressText(distressObjective(active, s.save)), 'Hinterhalt');
 });
 
 test('a convoy is only named once its briefing has been seen', () => {
@@ -667,12 +667,10 @@ test('power transfers deduct the stated charge once and a low capacitor is expla
     atEvent(short);
     const oldLanguage = getLanguage();
     setLanguage('en');
-    // The crew names the pilot's own reserve: it has to read as something a
-    // person says, not as a status line on a card.
     let script;
     try {
         script = distressDialogue(short.save.world.distress.active.id, short.save);
-        assert.match(script.nodes.main.text, /capacitor only reads 5/);
+        assert.match(script.nodes.main.text, /not enough to restart us/);
     } finally {
         setLanguage(oldLanguage);
     }

@@ -433,29 +433,7 @@ const OPPORTUNITY_EMPTY_LINES = [
     t('An empty hold after all that effort. Clear off.'),
     t('All that work and nothing to show. Fly on.'),
 ];
-// Station-approach traders occasionally hail with market banter instead of a
-// plain greet. The line keys off the live price at their station, so a
-// commodity trading well draws a tip and one in the gutter draws a grumble —
-// the traffic reads as working pilots, not scenery.
-const MARKET_BANTER_CHANCE = 0.45;
-const MARKET_BANTER_GOOD_PRICE = 1.12;
-const MARKET_BANTER_BAD_PRICE = 0.9;
-const MARKET_BANTER_COMMODITIES = ['medicine', 'electronics', 'machinery', 'luxuries', 'arms', 'ore'];
-const MARKET_BANTER_TIP_LINES = [
-    t('{commodity} is trading at {price} cr here. Worth a run if you have the hold.'),
-    t('They are paying {price} cr for {commodity} right now. Do not tell everyone.'),
-    t('Lucky break for you — {commodity} is going for {price} cr at {station}.'),
-];
-const MARKET_BANTER_GRUMBLE_LINES = [
-    t('{price} cr for {commodity}? Highway robbery. I am flying out of here.'),
-    t('They want {commodity} but only pay {price} cr. Not worth the fuel.'),
-    t('Do not haul {commodity} to {station} — they are paying a pittance, {price} cr.'),
-];
-const MARKET_BANTER_FLAT_LINES = [
-    t('{commodity} sits at {price} cr here. Nothing special, but it moves.'),
-    t('Just offloaded {commodity} at {price} cr. Steady money, no fuss.'),
-    t('{price} cr for {commodity} at {station}. Fair enough, I suppose.'),
-];
+const MANIFEST_HAIL_CHANCE = 0.45;
 // Concord capital traffic is landmark-scale, not part of the random encounter
 // table. One frigate may work Rook's Helios lanes; Meridian Prime also fields
 // a frigate and its sole battleship guard. No other system can spawn one.
@@ -5314,10 +5292,10 @@ export class GameSession extends FieldCollision {
         // Repeated held-trigger failures must not flood the event history.
         if (message !== this.ownMonitorStatus || this.save.world.time >= (this.ownMonitorStatusUntil ?? 0)) {
             const explanations = {
-                [t('CAPACITOR LOW')]: t('Not enough energy to fire. Let the capacitor recharge.'),
-                [t('CARGO FULL')]: t('Your cargo hold is full. Sell or jettison cargo to make room.'),
-                [t('FIRE GROUP EMPTY')]: t('This fire group has no weapons. Switch groups or fit weapons at a station.'),
-                [t('PDC VENTING')]: t('Point defence is cooling down. It will fire again when ready.'),
+                [t('CAPACITOR LOW')]: t('Not enough energy to fire.'),
+                [t('CARGO FULL')]: t('Cargo hold full.'),
+                [t('FIRE GROUP EMPTY')]: t('No weapons in this fire group.'),
+                [t('PDC VENTING')]: t('Point defence is cooling down.'),
             };
             this.ui.pushEvent(explanations[message] ?? message, String(message).startsWith('+') ? 'success' : 'warning', duration, summary);
         }
@@ -6411,7 +6389,7 @@ export class GameSession extends FieldCollision {
         const grant = Math.min(amount, space);
         if (amount > grant) this.spawnPickup('gold', this.save.player.position, 'mining', amount - grant);
         if (grant <= 0) {
-            this.ui.pushEvent(t('GOLD FOUND · Free cargo space to collect it'), 'success', 5600, t('GOLD POCKET'));
+            this.ui.pushEvent(t('GOLD FOUND · CARGO FULL'), 'success', 5600, t('GOLD POCKET'));
             return;
         }
         this.save.player.cargo.gold = (this.save.player.cargo.gold ?? 0) + grant;
@@ -6469,7 +6447,7 @@ export class GameSession extends FieldCollision {
                 fulfilled = mission;
         }
         if (fulfilled)
-            this.ui.pushEvent(t(fulfilled.sample ? 'Assay lot cut. Return the ore to {station}.' : 'Claim met: {claim} is dry. Return the ore to {station}.', { claim: fulfilled.claimName ?? fulfilled.claimNodeId, station: LOCATIONS[fulfilled.destination].name }), 'success', 6200, t('CLAIM COMPLETE'));
+            this.ui.pushEvent(t(fulfilled.sample ? 'Assay lot cut. Delivery to {station}.' : '{claim} depleted. Delivery to {station}.', { claim: fulfilled.claimName ?? fulfilled.claimNodeId, station: LOCATIONS[fulfilled.destination].name }), 'success', 6200, t('CLAIM COMPLETE'));
         if (this.activeMiningClaim(nodeId))
             this.triggerClaimDispute(nodeId);
     }
@@ -6484,7 +6462,7 @@ export class GameSession extends FieldCollision {
                 fulfilled = mission;
         }
         if (fulfilled) {
-            this.ui.pushEvent(t('Recovery complete: {wreck}. Return the components to {station}.', {
+            this.ui.pushEvent(t('Recovery complete at {wreck}. Delivery to {station}.', {
                 wreck: fulfilled.targetName ?? fulfilled.targetNodeId,
                 station: LOCATIONS[fulfilled.destination].name,
             }), 'success', 6200, t('SALVAGE COMPLETE'));
@@ -6591,7 +6569,7 @@ export class GameSession extends FieldCollision {
             this.beginMug(lead, escorts, demand, {
                 lines: SALVAGE_DEMAND_LINES,
                 sensor: t('Claim-jumpers inbound — they are hailing you.'),
-                event: t('Standoff: drop the salvage or fight.'),
+                event: t('They want the salvage.'),
             });
         }
         else {
@@ -6881,7 +6859,7 @@ export class GameSession extends FieldCollision {
         if (this.boardingShipId !== prize.id) {
             this.boardingShipId = prize.id;
             this.audio?.play?.('ui', 0.5);
-            this.ui.showObjectiveBanner?.({ kicker: t('Boarding'), title: prize.name, line: t('Hold within scan range until the boarding party is aboard.') });
+            this.ui.showObjectiveBanner?.({ kicker: t('Boarding'), title: prize.name, line: t('Boarding party en route.') });
         }
         prize.boardingProgress = Math.min(1, (prize.boardingProgress ?? 0) + dt / BOARDING_SECONDS);
         const percent = Math.round(prize.boardingProgress * 100);
@@ -7164,7 +7142,7 @@ export class GameSession extends FieldCollision {
         this.updateAssetWarmup(true);
         if (!deferLock)
             this.applyTarget({ kind: 'location', id: jumpPoint.id, position: jumpPoint.position, name: jumpPoint.name });
-        this.ui.pushSensor(t('Route plotted: {system} · {hops} jump(s) · no travel cost.', {
+        this.ui.pushSensor(t('Route to {system} · Jumps {hops}', {
             system: SYSTEMS[systemId].name,
             hops: plan.hopCount,
         }), 'success', 5200, t('ROUTE SET'));
@@ -7526,7 +7504,7 @@ export class GameSession extends FieldCollision {
         this.hyperdriveEncounterAt = null;
         this.save.player.velocity = [0, 0, 0];
         this.save.player.angularVelocity = [0, 0, 0];
-        this.setHyperdriveStatus(t(route.kind === 'ungated' ? 'UNCHARTED PASSAGE · {system}' : 'GATE TRANSIT · {system} · NO COST', { system: SYSTEMS[jump.toSystemId].name }), 1800, t('JUMP IN PROGRESS'));
+        this.setHyperdriveStatus(t(route.kind === 'ungated' ? 'UNCHARTED PASSAGE · {system}' : 'GATE TRANSIT · {system}', { system: SYSTEMS[jump.toSystemId].name }), 1800, t('JUMP IN PROGRESS'));
         this.audio.play('hyperActive');
         this.persistSave();
         return true;
@@ -7674,8 +7652,7 @@ export class GameSession extends FieldCollision {
         this.stageHunterGroup(lead, escorts, { forceTrack: true });
         if (lead && this.holdWorth() > 0)
             this.openMug(lead, escorts, {
-                sensor: t('Raiders are waiting at the jump point — they scanned your cargo.'),
-                event: t('Jump-point interception: your hold drew attention.'),
+                sensor: t('Raiders at the jump point.'),
             });
         else
             this.ui.pushSensor(t('Raiders detected around the jump point.'), 'danger', 5200, t('RAIDERS AT GATE'));
@@ -7759,7 +7736,7 @@ export class GameSession extends FieldCollision {
         if(!this.arena)scheduleMemoryArrival(this,birthJump);
         if (announce) {
             this.setHyperdriveStatus(t('JUMP COMPLETE · {system}', { system: SYSTEMS[player.systemId].name }), 4400, t('JUMP COMPLETE'));
-            this.ui.pushEvent(t('Arrived in {system}. Inter-system travel cost: 0.', { system: SYSTEMS[player.systemId].name }), intercepted ? 'warning' : 'success', 5200, t('JUMP COMPLETE'));
+            this.ui.pushEvent(t('Arrived in {system}.', { system: SYSTEMS[player.systemId].name }), intercepted ? 'warning' : 'success', 5200, t('JUMP COMPLETE'));
             this.audio.play('hyperDrop');
         }
         this.handleTutorialEvent('system-arrived', { systemId: player.systemId, locationId: arrival.id, at: this.save.world.time });
@@ -7925,7 +7902,7 @@ export class GameSession extends FieldCollision {
         const recovery=driveRecoveryRemaining(this);
         if (recovery>0) return {message:t('DRIVE RECOVERY · {seconds}s',{seconds:Math.ceil(recovery)}),kind:'info'};
         const arrivalRadius = hyperdriveArrivalRadius(nav);
-        if (nav.kind==='waypoint'&&player.distanceTo(vec(nav.position))<=SURVEY_JUMP_MIN_DISTANCE)return {message:t(nav.distress?'Close the last stretch on normal engines.':'Approach the wreck on normal engines.'),kind:'info'};
+        if (nav.kind==='waypoint'&&player.distanceTo(vec(nav.position))<=SURVEY_JUMP_MIN_DISTANCE)return {message:t('Too close for hyperdrive.'),kind:'info'};
         if (nav.kind === 'jump-point' && player.distanceTo(vec(nav.position)) <= JUMP_POINT_ACTIVATION_RADIUS + 0.5)
             return null;
         if (player.distanceTo(vec(nav.position)) < arrivalRadius + 12)
@@ -7933,7 +7910,7 @@ export class GameSession extends FieldCollision {
         const toNav = vec(nav.position).sub(player);
         const forward = FORWARD.clone().applyQuaternion(quat(this.save.player.rotation)).normalize();
         if (forward.dot(toNav.clone().normalize()) < HYPERDRIVE_ALIGNMENT)
-            return { message: t('Hyperdrive requires a clear vector: align your ship with the nav point.'), kind: 'warning', duration: 3800 };
+            return { message: t('Ship not aligned with jump target.'), kind: 'warning', duration: 3800 };
         // We stop at the arrival shell, not at the station/planet core or
         // field center. Obstacles beyond that shell cannot obstruct this leg.
         const pathEnd = toNav.multiplyScalar(Math.max(0, 1 - arrivalRadius / toNav.length())).add(player);
@@ -8100,8 +8077,8 @@ export class GameSession extends FieldCollision {
                 ? {
                     lines: OPPORTUNITY_DEMAND_LINES,
                     emptyLines: OPPORTUNITY_EMPTY_LINES,
-                    sensor: t('Pirates closing — they were watching you work.'),
-                    emptySensor: t('Pirates break off: your hold is empty.'),
+                    sensor: t('Pirates closing.'),
+                    emptySensor: t('Pirates breaking off.'),
                 }
                 : undefined);
         else
@@ -8745,11 +8722,9 @@ export class GameSession extends FieldCollision {
     }
     // Neutral/friendly traffic: when the player slips close (<NEUTRAL_CHAT_RANGE)
     // a passing spacer says one line — patrols keep their official voice,
-    // everyone else greets by temperament. Station-approach traders/miners
-    // instead lead with market banter (a tip or grumble keyed to live prices)
-    // about half the time, so the lanes sound like working pilots. A patrol
-    // greet opens a short reply window (see patrolReply) that pays a tiny
-    // Concord courtesy. Edge-triggered with a long cooldown and rolled on the
+    // scheduled freighters may report cargo, and other pilots greet by
+    // temperament. A patrol greeting opens a short reply window
+    // for a small Concord courtesy. Edge-triggered with a long cooldown and rolled on the
     // prox stream so it never perturbs the combat rolls.
     maybeNeutralChatter(ship, position, playerPosition) {
         if (this.arena || ship.arenaRunWingman || this.storyLineActive() || !this.chatterOpen())
@@ -8763,11 +8738,11 @@ export class GameSession extends FieldCollision {
         const within = tracking && this.shipTracksPlayer(ship) && playerPosition.distanceTo(position) <= NEUTRAL_CHAT_RANGE;
         if (within && !ship.nearNeutral && this.save.world.time >= (ship.nextNeutralChatAt ?? 0)) {
             ship.nextNeutralChatAt = this.save.world.time + 40 + ship.proxRng() * 30;
-            const banter = ship.role !== 'patrol' && ship.stationTraffic && ship.proxRng() < MARKET_BANTER_CHANCE
-                ? this.marketBanterLine(ship)
+            const manifest = ship.role !== 'patrol' && ship.stationTraffic && ship.schedule && ship.proxRng() < MANIFEST_HAIL_CHANCE
+                ? this.manifestHail(ship.schedule)
                 : undefined;
-            if (banter)
-                this.sayPilotLine(ship, banter, { tier: 'ambient' });
+            if (manifest)
+                this.sayPilotLine(ship, manifest, { tier: 'ambient' });
             else if (ship.role === 'patrol') {
                 const pool = PATROL_GREET_LINES;
                 const line = pool[voicedIndex(this.voice,ship,pool,Math.floor(ship.proxRng()*pool.length))];
@@ -8784,36 +8759,12 @@ export class GameSession extends FieldCollision {
         }
         ship.nearNeutral = within;
     }
-    // Market banter for a station-approach trader/miner: pick a commodity at
-    // their station, compare its live price to base, and say a tip, a grumble,
-    // or a flat observation accordingly. Returns undefined when no station
-    // market is available, so the caller falls back to a plain greet.
-    marketBanterLine(ship) {
-        const service = ship.schedule;
+    manifestHail(service) {
         if (service?.manifest?.length && service.phase !== 'transfer' && !(service.terminal && service.phase === 'depart' && !service.returnTo)) {
             const item = service.manifest[0], destination = LOCATIONS[service.destinationId];
             const cargo = item.manifest ?? COMMODITIES[item.commodityId]?.name;
             if (cargo && destination) return t('We have {cargo} for {port}.', {cargo:t(cargo), port:destination.name});
         }
-        const locationId = ship.stationTraffic;
-        const market = this.save.world.market?.[locationId];
-        const location = LOCATIONS[locationId];
-        if (!market || !location)
-            return undefined;
-        const commodityId = MARKET_BANTER_COMMODITIES[Math.floor(ship.proxRng() * MARKET_BANTER_COMMODITIES.length)];
-        const item = market[commodityId];
-        if (!item)
-            return undefined;
-        const price = item.lastPrice;
-        const base = COMMODITIES[commodityId].basePrice;
-        const ratio = price / base;
-        const pool = ratio >= MARKET_BANTER_GOOD_PRICE ? MARKET_BANTER_TIP_LINES
-            : ratio <= MARKET_BANTER_BAD_PRICE ? MARKET_BANTER_GRUMBLE_LINES
-            : MARKET_BANTER_FLAT_LINES;
-        return pool[voicedIndex(this.voice,ship,pool,Math.floor(ship.proxRng()*pool.length))]
-            .replace(/\{commodity\}/g, COMMODITIES[commodityId].name)
-            .replace(/\{price\}/g, String(price))
-            .replace(/\{station\}/g, location.shortName ?? location.name);
     }
     // The patrol greeting's reply window: live while a patrol is still waiting
     // for the courtesy. Expires on its own clock and is dropped when the ship
@@ -8839,7 +8790,7 @@ export class GameSession extends FieldCollision {
         const line = PATROL_REPLY_LINES[voicedIndex(this.voice,patrol,PATROL_REPLY_LINES,Math.floor(patrol.proxRng()*PATROL_REPLY_LINES.length))];
         this.sayPilotLine(patrol, line);
         this.save.player.reputation.concord = clamp(this.save.player.reputation.concord + PATROL_REPLY_REP, -100, 100);
-        this.ui.pushEvent(t('Acknowledged by {name}. Concord courtesy +{rep}.', { name: patrol.name, rep: PATROL_REPLY_REP }), 'success', 4200, t('CONCORD +{rep}', {rep:PATROL_REPLY_REP}));
+        this.ui.pushEvent(t('Acknowledged by {name}.', { name: patrol.name }), 'success', 4200, t('ACKNOWLEDGED'));
         this.audio.play('confirm', 0.8);
         return true;
     }
@@ -8893,8 +8844,6 @@ export class GameSession extends FieldCollision {
         if(node.combatLoot)this.save.world.combatWrecks[node.id].scanned=true;
         if (!this.save.world.scannedNodes.includes(node.id))
             this.save.world.scannedNodes.push(node.id);
-        const tipCommodity = SCAN_COMMODITY_LABELS[node.salvage] ?? COMMODITIES[node.salvage].name.toUpperCase();
-        this.ui.pushSensor(t('Tip: {name} carries {commodity}. Flagged on scanner.', { name: node.name, commodity: t(tipCommodity) }), 'success', 6500, t('MINERAL TIP'));
         return true;
     }
     // A trade contact: nudge one station's supply/demand so the tip is real
@@ -8911,10 +8860,6 @@ export class GameSession extends FieldCollision {
         else
             item.supply += 15;
         refreshAllPrices(this.save.world.market, this.save.world.seed, this.save.world.economyClock, this.save.world);
-        const tipCommodity = SCAN_COMMODITY_LABELS[commodityId] ?? COMMODITIES[commodityId].name.toUpperCase();
-        this.ui.pushSensor(sellTip
-            ? t('Tip: {station} pays top credit for {commodity}.', { station: LOCATIONS[locationId].shortName, commodity: t(tipCommodity) })
-            : t('Tip: {station} sells {commodity} below market.', { station: LOCATIONS[locationId].shortName, commodity: t(tipCommodity) }), 'success', 6500, t('TRADE TIP'));
         return true;
     }
     // Taunt on a landed hit: ace-tier and flamboyant pilots like to talk while
@@ -9347,7 +9292,7 @@ export class GameSession extends FieldCollision {
             if (identified) {
                 recordDeed(this, 'refused');
                 this.save.player.reputation.concord = clamp(this.save.player.reputation.concord + PATROL_REFUSAL_REP, -100, 100);
-                this.ui.pushEvent(t('Inspection refused. Concord standing {rep}.', { rep: PATROL_REFUSAL_REP }), 'danger', 4400, t('CONCORD {rep}', {rep:PATROL_REFUSAL_REP}));
+                this.ui.pushEvent(t('Inspection refused.'), 'danger', 4400, t('SCAN REFUSED'));
             }
             else {
                 this.raiseLocalSecurityAlert(90);
@@ -9392,7 +9337,7 @@ export class GameSession extends FieldCollision {
         this.save.player.reputation.concord = clamp(this.save.player.reputation.concord + SMUGGLE_BUST_REP, -100, 100);
         const line = PATROL_BUST_LINES[Math.floor(patrol.proxRng() * PATROL_BUST_LINES.length)];
         this.sayPilotLine(patrol, line);
-        this.ui.pushEvent(t('Busted by {patrol}: {units} units of syndicate cargo seized, {fine} fine, Concord standing {rep}.{note}', { patrol: patrol.name, units, fine: formatCredits(paid), rep: SMUGGLE_BUST_REP, note: failed.length ? t(' Contract failed: {name}.', { name: failed[0] }) : '' }), 'danger', 6200, t('CARGO SEIZED'));
+        this.ui.pushEvent(t('Busted by {patrol}: {units} units seized, {fine} fine.{note}', { patrol: patrol.name, units, fine: formatCredits(paid), note: failed.length ? t(' Contract failed: {name}.', { name: failed[0] }) : '' }), 'danger', 6200, t('CARGO SEIZED'));
         this.audio.play('warning');
     }
     // Comms the moment a ship that had the pilot resolved loses the signal and
@@ -11958,7 +11903,7 @@ export class GameSession extends FieldCollision {
                 }
                 else {
                     this.raiseLocalSecurityAlert(120);
-                    this.ui.pushEvent(t('Unidentified attack reported. No identity trace; local patrols alerted.'), 'warning', 4600, t('PATROL ALERT'));
+                    this.ui.pushEvent(t('Unidentified attack reported. Local patrols alerted.'), 'warning', 4600, t('PATROL ALERT'));
                 }
                 this.alertPatrols(ship.position);
             }
@@ -12299,13 +12244,12 @@ export class GameSession extends FieldCollision {
             const rng = seededRandom(`${this.save.world.seed}:mug-empty:${lead.id}:${Math.floor(this.save.world.time)}`);
             const emptyLines = options.emptyLines ?? MUG_EMPTY_LINES;
             this.sayPilotLine(lead, emptyLines[Math.floor(rng() * emptyLines.length)]);
-            this.ui.pushSensor(options.emptySensor ?? t('Pirates closing — then breaking off: nothing worth the risk.'), 'info', 4800, t('PIRATES LEAVING'));
+            this.ui.pushSensor(options.emptySensor ?? t('Pirates breaking off.'), 'info', 4800, t('PIRATES LEAVING'));
             return;
         }
         this.beginMug(lead, escorts, demand, {
             lines: options.lines,
             sensor: options.sensor ?? t('Pirates inbound — they are hailing you.'),
-            event: t('Standoff: comply before they fire.'),
         });
     }
     // Compliance: the group takes its cut and leaves the field.
@@ -12451,7 +12395,7 @@ export class GameSession extends FieldCollision {
             recordSortieCredit(this.save, payment, 'bounties');
             shareAward(this.save,payment);
             this.save.player.reputation.concord = clamp(this.save.player.reputation.concord + 1, -100, 100);
-            this.ui.pushEvent(t('Pilot captured alive. You collected a bounty of {credits} (+20%).', { credits: formatCredits(payment) }), 'success', 4200, t('BOUNTY PAID'));
+            this.ui.pushEvent(t('Pilot captured alive. Bounty paid · {credits}.', { credits: formatCredits(payment) }), 'success', 4200, t('BOUNTY PAID'));
         }
         if (ship.encounterId) resolveBattleSlot(this,ship,true);
         else if (ship.missionId && !ship.nestId) this.settleWarrant(ship);
@@ -12588,7 +12532,7 @@ export class GameSession extends FieldCollision {
                 }
                 else {
                     this.raiseLocalSecurityAlert(150);
-                    this.ui.pushEvent(t('Unidentified vessel destroyed. Local security alert raised; no identity trace.'), 'warning', 5200, t('SECURITY ALERT'));
+                    this.ui.pushEvent(t('Unidentified vessel destroyed. Local security alerted.'), 'warning', 5200, t('SECURITY ALERT'));
                 }
             }
             if (ship.missionId && !ship.encounterId && !ship.nestId && !ship.captured) this.settleWarrant(ship);
@@ -13019,13 +12963,13 @@ export class GameSession extends FieldCollision {
         const activeInstance = this.activeInstanceId;
         const missions = this.save.activeMissions ?? [];
         if (activeInstance === 'shardbelt' && missions.some((mission) => mission.kind === 'mining' && mission.claimNodeId))
-            return { kind: 'mining-claim', level: 1.25, message: t('Claim traffic detected — the warrant board is not the only one watching this seam.') };
+            return { kind: 'mining-claim', level: 1.25, message: t('Claim traffic on your seam.') };
         if (missions.some((mission) => mission.kind === 'salvage' && mission.targetNodeId && activeInstance===(mission.targetZone ?? 'mourning-line')))
-            return { kind: 'salvage-claim', level: 1.25, message: t('Recovery traffic detected — unstable wreckage is drawing scavengers.') };
+            return { kind: 'salvage-claim', level: 1.25, message: t('Scavengers at the wreck.') };
         const sealed = missions.find((mission) => mission.kind === 'smuggle' || mission.kind === 'delivery' || mission.kind === 'transport');
         if (sealed && this.save.player.sealedCargo?.length) {
             const dark = sealed.kind === 'smuggle' && this.save.player.transponder === false;
-            return { kind: dark ? 'sealed-route-dark' : 'sealed-route', level: dark ? 0.72 : 1.05, message: dark ? t('Sealed cargo stays quiet, but the route is not empty.') : t('Manifest traffic detected — your sealed cargo is attracting attention.') };
+            return { kind: dark ? 'sealed-route-dark' : 'sealed-route', level: dark ? 0.72 : 1.05, message: dark ? null : t('Contacts on your route.') };
         }
         return null;
     }
@@ -13114,7 +13058,8 @@ export class GameSession extends FieldCollision {
             this.stageRaid(lead,escorts,region,rng,count);
             this.stageHunterGroup(lead, escorts, { forceTrack: true });
             recordSortieEncounter(this.save, 'mission', missionPressure.kind);
-            this.ui.pushSensor(missionPressure.message, 'danger', 5200, t('TRAFFIC DETECTED'));
+            if (missionPressure.message)
+                this.ui.pushSensor(missionPressure.message, 'danger', 5200, t('TRAFFIC DETECTED'));
             this.audio.play('threat');
             this.nextEncounterAt = this.save.world.time + encounterDelay(region, rng);
             return;
@@ -13152,8 +13097,7 @@ export class GameSession extends FieldCollision {
                 if (lead && demand) {
                     this.beginMug(lead, escorts, demand, {
                         lines: OPPORTUNITY_DEMAND_LINES,
-                        sensor: t('Pirates closing — your beam is broadcasting your position.'),
-                        event: t('Standoff: the beam drew a crowd.'),
+                        sensor: t('Pirates closing.'),
                     });
                 }
                 else {
@@ -13165,7 +13109,7 @@ export class GameSession extends FieldCollision {
                         }
                     if (lead)
                         this.sayPilotLine(lead, t('Nothing worth the wait. Fly on, spacer.'));
-                    this.ui.pushSensor(t('Pirates closing — then breaking off: the beam lit the field but the hold is empty.'), 'info', 4800, t('PIRATES LEAVING'));
+                    this.ui.pushSensor(t('Pirates breaking off.'), 'info', 4800, t('PIRATES LEAVING'));
                 }
                 this.threatAcquireTarget();
                 this.audio.play('alert');
@@ -13197,8 +13141,8 @@ export class GameSession extends FieldCollision {
             if (lead && demand) {
                 this.beginMug(lead, escorts, demand, {
                     lines: OPPORTUNITY_DEMAND_LINES,
-                    sensor: t('Pirates closing — they saw your haul and are hailing you.'),
-                    event: t('Standoff: an opportunist wants your haul.'),
+                    sensor: t('Pirates closing.'),
+                    event: t('They want your haul.'),
                 });
             }
             else {
@@ -13211,7 +13155,7 @@ export class GameSession extends FieldCollision {
                     }
                 if (lead)
                     this.sayPilotLine(lead, t('Nothing worth the wait. Fly on, spacer.'));
-                this.ui.pushSensor(t('Pirates closing — then breaking off: nothing worth the risk.'), 'info', 4800, t('PIRATES LEAVING'));
+                this.ui.pushSensor(t('Pirates breaking off.'), 'info', 4800, t('PIRATES LEAVING'));
             }
             this.threatAcquireTarget();
             this.audio.play('alert');
@@ -13282,7 +13226,7 @@ export class GameSession extends FieldCollision {
                     mugOptions: {
                         lines: GOLD_DEMAND_LINES,
                         sensor: t('Gold-hunters have acquired you — they are hailing.'),
-                        event: t('Standoff: jettison gold from the hold before they fire.'),
+                        event: t('They want the gold.'),
                     },
                 });
             }
@@ -15338,12 +15282,9 @@ export class GameSession extends FieldCollision {
         }
         if (quiet)
             return result;
-        const goldHeatNote = result.ok && commodityId === 'gold' ? t(' The board marks the sale — expect company on the Shattered Crown lanes.') : '';
-        const denNote = result.ok && den ? t(' The den pays untraceable — no manifest entry.') : '';
         const holdNote = result.ok ? t(' Hold: {used}/{capacity} mass.', { used: result.postCargoMass.toFixed(1), capacity: cargoCapacity(this.save.player) }) : '';
         if(result.ok){
-            this.ui.pushEvent(result.message + ` ${formatCredits(result.total)}.${holdNote}${denNote}`, 'success');
-            if(goldHeatNote)this.ui.showToast(goldHeatNote.trim(),'warning');
+            this.ui.pushEvent(result.message + ` ${formatCredits(result.total)}.${holdNote}`, 'success');
         }else this.ui.showToast(result.message,'warning');
         this.audio.play(result.ok ? 'purchase' : 'deny', 0.8);
         this.ui.refreshDock(this.save);
@@ -15360,7 +15301,7 @@ export class GameSession extends FieldCollision {
             return { ok: false };
         const kind = den ? 'den-sell' : 'sell';
         const sold = [];
-        let total = 0, gold = false;
+        let total = 0;
         for (const [commodityId, held] of Object.entries(this.save.player.cargo ?? {})) {
             if (!(held > 0) || !COMMODITIES[commodityId] || COMMODITIES[commodityId].legal === den)
                 continue;
@@ -15369,7 +15310,6 @@ export class GameSession extends FieldCollision {
                 continue;
             sold.push(`${result.quantity}× ${t(COMMODITIES[commodityId].name)}`);
             total += result.total;
-            gold ||= commodityId === 'gold';
         }
         if (!sold.length) {
             this.ui.showToast(t('Nothing in the hold sells here.'), 'warning');
@@ -15377,8 +15317,6 @@ export class GameSession extends FieldCollision {
             return { ok: false };
         }
         this.ui.pushEvent(t('Sold {goods} for {credits}.', { goods: sold.join(', '), credits: formatCredits(total) }), 'success');
-        if (gold)
-            this.ui.showToast(t(' The board marks the sale — expect company on the Shattered Crown lanes.').trim(), 'warning');
         this.audio.play('purchase', 0.8);
         this.ui.refreshDock(this.save);
         this.showTutorialDockBriefing();
@@ -16130,8 +16068,8 @@ export class GameSession extends FieldCollision {
         const dark = this.save.player.transponder !== false;
         this.save.player.transponder = !dark;
         this.ui.pushSensor(dark
-            ? t('Identity offline. Cut thrust and avoid weapons or beams to cool your signature.')
-            : t('Identity online. Sensors can resolve your ship at full range.'), dark ? 'warning' : 'success', 4200, t(dark ? 'IDENTITY OFF' : 'IDENTITY ON'));
+            ? t('Identity offline.')
+            : t('Identity online.'), dark ? 'warning' : 'success', 4200, t(dark ? 'IDENTITY OFF' : 'IDENTITY ON'));
         this.audio.play('weaponSwitch', .65);
         this.persistSave();
     }
@@ -16573,7 +16511,7 @@ export class GameSession extends FieldCollision {
                     ? t('CAPTURED · HULL DRIFTING')
                     : claimable
                         ? ship.fleeing
-                            ? t('SURRENDERED · RUNNING · HIT TO DISABLE')
+                            ? t('SURRENDERED · RUNNING')
                             : captureAvailable
                                 ? t('BOARDING {percent}%', { percent: Math.round((ship.boardingProgress ?? 0) * 100) })
                                 : t('SURRENDERED · CLOSE IN TO BOARD')
