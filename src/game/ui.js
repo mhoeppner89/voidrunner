@@ -6180,6 +6180,19 @@ export class GameUI {
             }
         }
     }
+    // A finished flash must drop its class. Otherwise the animation replays
+    // whenever the cockpit is shown again (BREAK on undocking).
+    cueFlash(el) {
+        if(!el)return;
+        el.classList.remove('is-on');
+        void el.offsetWidth;
+        el.classList.add('is-on');
+        if(!el.dataset.flashEnd){
+            el.dataset.flashEnd='1';
+            el.addEventListener('animationend',()=>el.classList.remove('is-on'));
+            el.addEventListener('animationcancel',()=>el.classList.remove('is-on'));
+        }
+    }
     showRangeCue(title,detail) {
         const card=this.rangeCueEl??=this.el('#range-cue');
         const danger=this.breakCueEl??=this.el('#break-cue');
@@ -6187,18 +6200,12 @@ export class GameUI {
         const band=card.firstElementChild;
         band.firstElementChild.textContent=title;
         band.lastElementChild.textContent=detail;
-        card.classList.remove('is-on');
-        void card.offsetWidth;
-        card.classList.add('is-on');
+        this.cueFlash(card);
     }
     // BREAK cancels an informational flash, including its dark interval.
     flashBreakCue() {
         this.rangeCueEl?.classList.remove('is-on');
-        const el=this.breakCueEl??=this.el('#break-cue');
-        if(!el)return;
-        el.classList.remove('is-on');
-        void el.offsetWidth;
-        el.classList.add('is-on');
+        this.cueFlash(this.breakCueEl??=this.el('#break-cue'));
     }
     updateCapitalMarkers(entries,count,ship) {
         const layer=this.capitalMarkerLayer??=this.el('#capital-markers');
