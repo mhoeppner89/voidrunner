@@ -60,7 +60,7 @@ export const storyObjective=save=>objectives[save?.story?.ch1.step];
 const line=(speaker,en,de,radio=false)=>({speaker,text:{en,de},radio});
 export const STORY_LINES={
     call:line('mara',"It's done. Come to the bar when you can. Not over the radio.",
-        'Ich bin fertig. Komm in die Bar, wenn du Zeit hast. Über Funk sag ich nichts.',true),
+        'Ich hab’s geknackt. Komm in die Bar, wenn du Zeit hast. Über Funk sag ich nichts.',true),
     conduit:line('ada-vek',"Flagship, this is Wanderer, docked on the coordinator's hull. Lanewright engineers Ada and Aron Vek. The conduit feeding its device has a fault we built in. We can overload it from here.",
         'Flaggschiff, hier Wanderer. Wir haben am Rumpf des Koordinators angedockt. Ada und Aron Vek, Technikteam von Lanewright. Die Zuleitung zu seinem Gerät hat eine Schwachstelle. Die haben wir selbst eingebaut. Wir können die Leitung von hier aus überlasten.',true),
     cover:line('aron-vek',"We need forty seconds and no fire on this section.",

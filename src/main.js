@@ -697,6 +697,13 @@ window.__VOID_PRIVATEER__ = {
     // until dismissed (tap the CONTINUE bar) or the duration elapses.
     playStoryLine: (name, text) => session?.playStoryLine(name, text),
     tutorialEvent: (type, payload = {}) => session?.handleTutorialEvent(type, payload),
+    // Playtest shortcut: skips the 20-minute wait before Mara's chapter 1 call.
+    // The call still needs undocked, quiet flight in Helios Verge.
+    storyCall: () => {
+        const c = session?.save?.story?.ch1;
+        if (c && !c.step) c.elapsed = 20 * 60;
+        return c?.step ?? null;
+    },
 };
 
 // Small, stable browser-game hooks for the shared Playwright development
