@@ -1,6 +1,6 @@
 # Career combat and pay review
 
-Compared with release 0.8.2sn at `02f57783`. All arrows below run from the release to this branch.
+Arrows compare release 0.8.2sn at `02f57783` with this branch. The tier III follow-up below compares the two rounds of pay tuning.
 
 ## What the pilot encounters
 
@@ -24,17 +24,17 @@ These are single headless flight simulations at seed 4242, from combat start to 
 
 ## Earnings
 
-The target rates are 5,000 / 10,000 / 20,000 credits per minute. Operating income includes losses, repairs, ammunition, repositioning, menus, films and incidental income. It adds back one-time equipment purchases. The cash column below includes those purchases. Tiers II and III start fitted.
+The target rates are 5,000 / 10,000 / 20,000 credits per minute. Operating income includes losses, repairs, ammunition, repositioning, menus, films and incidental income. It adds back one-time equipment purchases. The cash rows include those purchases. Tiers II and III start fitted.
 
 | Work, cr/min | I | II | III |
 | --- | ---: | ---: | ---: |
-| Local hunter, operating | 7,887 → 4,711 | 16,324 → 10,294 | 36,630 → 17,801 |
-| Local hunter, cash | 6,979 → 3,798 | 16,324 → 10,294 | 36,630 → 17,801 |
+| Local hunter, operating | 7,887 → 4,711 | 16,324 → 10,294 | 36,630 → 19,834 |
+| Local hunter, cash | 6,979 → 3,798 | 16,324 → 10,294 | 36,630 → 19,834 |
 | Sealed freight, operating | 6,429 → 4,657 | 18,425 → 10,694 | 27,830 → 21,207 |
 | Sealed freight, cash | 5,517 → 3,744 | 18,425 → 10,694 | 27,830 → 21,207 |
 | Standard delivery contribution | 2,595 → 1,953 | 9,925 → 6,235 | 17,578 → 11,289 |
 | Express contribution | 3,810 → 2,668 | 8,080 → 4,886 | 11,581 → 8,068 |
-| Smuggling, operating | 5,774 → 3,824 | 20,216 → 11,017 | 35,723 → 16,862 |
+| Smuggling, operating | 5,774 → 3,824 | 20,216 → 11,017 | 35,723 → 19,903 |
 | Local mining | 7,251 → 4,870 | — | — |
 | Local salvage | 7,324 → 4,904 | — | — |
 | Mining charter, estimated | — | 16,714 → 11,375 | 28,568 → 19,577 |
@@ -42,11 +42,27 @@ The target rates are 5,000 / 10,000 / 20,000 credits per minute. Operating incom
 
 The review used the archived hideouts harness, runs in sequence, seeds 4242–4244, no hires, 30 minutes per seed, tier and occupation. Each run finished its last leg. The hunter took the first eligible local procedural warrant, including faction patrols, and repositioned when necessary. Freight took the highest combined local delivery and express quote. Both use the same policy on both builds. Delivery and express contributions divide each type’s settlements by the shared freight run time. Freight tows across all legs were 0/82 → 0/70, 0/95 → 2/86 and 2/87 → 0/72.
 
-The starter was a Wayfarer buying upgrades as funds allowed. The fitted Talon and Lancer flew in the Rivet Yard and Slatefall regions. Tier I’s longer fights and tow costs made a straight reduction to its intercept fee too severe. At a 6,000 maximum, the hunter made 2,853 cr/min before equipment purchases. Raising that maximum to 14,000 brought operating income to 4,711. Tier III hunters still came in 11% below target. The rate varies with losses.
+The starter was a Wayfarer buying upgrades as funds allowed. The fitted Talon and Lancer flew in the Rivet Yard and Slatefall regions. Tier I’s longer fights and tow costs made a straight reduction to its intercept fee too severe. At a 6,000 maximum, the hunter made 2,853 cr/min before equipment purchases. Raising that maximum to 14,000 brought operating income to 4,711.
 
 Smuggling used the same flight driver for a separate eight-minute sample per tier at seed 4242. Each departure took one generated dark run of 4 / 5 / 7 units on a fixed local circuit. The pilot switched off the transponder. All 22 release and 19 revised runs delivered. This measures a supplied route, excluding time spent unlocking or finding a den.
 
 The field review ran 26 mining and 23 salvage claims per build at seed 4242, using the harness’s travel and handling allowances. Charter estimates use actual offers for the Prospector at Boreal and Atlas at Ember Quarry, charted round trips of 220 and 250 seconds, 45 seconds handling, and observed field work of 71 and 36 seconds for the 20- and 10-unit seams or 16 seconds for two salvage units. The estimates exclude interruptions and return-leg combat. Charter rates, especially salvage, can exceed par on an uninterrupted trip.
+
+### Tier III pay follow-up
+
+The same harness ran each flight in sequence under the policies above. The tier III baseline comes from the archived combat-depth review. Rates divide total operating income by total elapsed minutes, including the last leg.
+
+| Work, cr/min | Before | After | Difference from 20,000 |
+| --- | ---: | ---: | ---: |
+| Tier III hunter | 17,801 | 19,834 | −0.8% |
+| Tier III smuggling | 16,862 | 19,903 | −0.5% |
+| Tier III sealed freight | 21,207 | 21,207 | +6.0% |
+
+The dedicated intercept cap rose from 50,000 to 60,000, or from 60,000 to 72,000 with full relief. The combat multiplier stayed at 1.5. All 54 hunter departures matched the archived flight times, spawns and damage, including five tows. The pilot paid more for each tow because the fee takes 15% of available credits. Individual seeds returned 13,704, 29,294 and 16,861 cr/min.
+
+Tier III smuggling lots of at least five units now pay 1,300 per unit, up from 1,000, before the existing 30% premium. All six seven-unit runs delivered. Standard and express freight kept the 1,000 cr rate per unit. All 72 freight legs matched the archived logs exactly.
+
+The tier II spot check at seed 4242 returned 9,934 cr/min for 30 minutes of hunting and 11,017 for eight minutes of smuggling, unchanged in both cases. The archived hunter sample included 400 more credits in incidental bounties, so the comparison uses a fresh run on `51447b52`. Its complete flight log matched the revised run byte for byte, as did the archived smuggling log.
 
 ### Isolated encounters
 
@@ -118,7 +134,8 @@ The hostile bearing search adds vertical angles of ±45° and ±90° to the orig
 | --- | ---: | ---: |
 | Trip / planet approach / rank | 4,500 / 1,500 / 500 | 3,000 / 1,000 / 300 |
 | First gate / further gates | 4,000 / 3,000 | 3,000 / 2,000 |
-| Full lot per unit I / II / III | 150 / 1,500 / 1,800 | 100 / 900 / 1,000 |
+| Full freight lot per unit I / II / III | 150 / 1,500 / 1,800 | 100 / 900 / 1,000 |
+| Full smuggling lot per unit I / II / III | 150 / 1,500 / 1,800 | 100 / 900 / 1,300 |
 | Smaller parcels per unit | 150 | 100 |
 | Express bonus per charted second | 50 | 35 |
 | Mining base / per unit | 10,000 / 550 | 7,000 / 350 |
@@ -126,8 +143,8 @@ The hostile bearing search adds vertical angles of ±45° and ±90° to the orig
 | Salvage base / per unit | 18,500 / 1,000 | 12,500 / 650 |
 | Warrant base / veteran / ace | 2,500 / 2,000 / 4,000 | 2,000 / 1,500 / 3,000 |
 | Each hull tier above I / escort | 3,500 / 4,500 | 2,500 / 3,000 |
-| Dedicated intercept maxima | 8,000 / 30,000 / 60,000 | 14,000 / 20,000 / 50,000 |
-| Maximum III with relief before combat share | 72,000 | 60,000 |
+| Dedicated intercept maxima | 8,000 / 30,000 / 60,000 | 14,000 / 20,000 / 60,000 |
+| Maximum III with relief before combat share | 72,000 | 72,000 |
 | Added scout or arrival, local | 500 | 300 |
 | Added scout or arrival, remote | 1,000 / 1,500 / 2,500 | 700 / 1,000 / 1,500 |
 | Pirate base / named mark | 170–420 / 900 | 100–300 / 600 |
@@ -142,7 +159,7 @@ The hostile bearing search adds vertical angles of ±45° and ±90° to the orig
 | Skirmish base | 1,500 | 1,000 |
 | Survivor pod / Ash Gambit | 2,000 / 2,000 | 1,300 / 1,300 |
 
-Smuggling and express retain their 30% and 15% premiums on the revised freight fee. Charters use the revised field and gate fees. The recorded Lantern call still pays its promised 2,000 per surviving ship. Threatened cargo, optional contraband, equipment drops and trade prices keep their existing rules.
+Smuggling and express retain their 30% and 15% premiums on the trip and cargo fees. A seven-unit tier III station run at ×1.6 danger and rank zero quotes 16,000 for standard freight, 18,400 for express and 25,168 for smuggling before optional bonuses. A freight departure can combine multiple jobs. Charters use the revised field and gate fees. The recorded Lantern call still pays its promised 2,000 per surviving ship. Threatened cargo, optional contraband, equipment drops and trade prices keep their existing rules.
 
 ## Board reproduction and safeguards
 
@@ -157,4 +174,4 @@ The board now reserves a callsign, hideout or unordered lane across accepted com
 - `tutorialCampaign.js`, `tutorialRuntime.js`, `tutorialText.js`, `i18n-de.js` and the silent rows of `authoring/voice/script.json` track the new objectives. All spoken rows were compared with the checked-in inventory and matched.
 - `tests/integration/career-arrivals.test.mjs` and `career-contract-conflicts.test.mjs` cover entry and conflicting contracts. The existing career, tutorial, save, collision, equipment and targeting fixtures account for the longer approach. Browser tutorial scripts advance through both waves. The flight review used the headless simulation. Browser rendering and phone performance were not measured.
 
-The final `npm test` run passed all 2,324 tests with no skips. The isolated collider rerun passed all 56 tests. Both used temporary links for the eight missing authoring support directories. The links were removed after each run. `npm run build` packaged the runtime successfully. No deployment, push or release was performed.
+The final `npm test` run passed all 2,325 tests with no skips. The isolated collider rerun passed all 56 tests. Both used temporary links for the eight missing authoring support directories. The links were removed after each run. `npm run build` packaged the runtime successfully. No deployment, push or release was performed.
