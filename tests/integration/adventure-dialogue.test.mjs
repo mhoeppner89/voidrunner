@@ -79,26 +79,36 @@ test('Paul explains his repair drones only after the player asks',()=>{
         assert.doesNotMatch(script.nodes.thanks.text[lang],/drohn|drone/i);
         assert.doesNotMatch(script.nodes.repairs.text[lang],/drohn|drone/i);
         assert.match(script.nodes.repairs.choices[0].label[lang],/drohn|drone/i);
-        assert.match(script.nodes.support.text[lang],/200 km/);
+        assert.match(script.nodes.support.text[lang],/erst mich|me first/);
     }
 });
-test('repair and loot details are optional without completing their conversations early',()=>{
-    for(const [script,intro,detail,continuation] of [
-        ['paul-rescue','repairs','support','route'],['loot','find','rarity','recover']
-    ])for(const readDetails of [false,true]){
-        const {ui,calls}=fixture(ADVENTURE_DIALOGUES[script],true);
-        if(script==='paul-rescue')ui.advanceAdventure(0);
-        assert.equal(ui.adventure.nodeId,intro);
+test('Paul’s repair details are optional without completing the conversation early',()=>{
+    for(const readDetails of [false,true]){
+        const {ui,calls}=fixture(ADVENTURE_DIALOGUES['paul-rescue'],true);
+        ui.advanceAdventure(0);
+        assert.equal(ui.adventure.nodeId,'repairs');
         ui.advanceAdventure(readDetails?0:1);
         if(readDetails){
-            assert.equal(ui.adventure.nodeId,detail);
+            assert.equal(ui.adventure.nodeId,'support');
             assert.equal(ui.isModalOpen,true);
             assert.equal(ui.adventureNode().choices.length,1);
             ui.advanceAdventure(0);
         }
-        assert.equal(ui.adventure.nodeId,continuation);
+        assert.equal(ui.adventure.nodeId,'route');
         assert.equal(ui.isModalOpen,true);assert.equal(calls.length,0);
         ui.advanceAdventure(0);assert.equal(ui.isModalOpen,false);
+    }
+});
+
+test('the last reply releases flight on both loot paths and after the survey farewell',()=>{
+    for(const [scene,path] of [['loot',['find']],['loot-surrender-killed',['reproach','find']],['survey-ready',['survey','farewell']],['combat',['scrapper','weapons','wing']]]){
+        const {ui}=fixture(ADVENTURE_DIALOGUES[scene],true);
+        for(const id of path){
+            assert.equal(ui.adventure.nodeId,id);
+            assert.equal(ui.isModalOpen,true);
+            ui.advanceAdventure(0);
+        }
+        assert.equal(ui.isModalOpen,false,scene);
     }
 });
 
@@ -205,7 +215,7 @@ test('the family introduction and recorder lead match the fleet disaster without
     }
 });
 
-test('Rin accompanies the black-box mission and Mara handles decoding before open-world exploration',()=>{assert.match(ADVENTURE_DIALOGUES.cairn.nodes.company.text.en,/come with you/);assert.match(ADVENTURE_DIALOGUES.delivery.nodes.box.text.en,/decoding/);assert.match(ADVENTURE_DIALOGUES.delivery.nodes.rin.text.en,/gate is open/);});
+test('Rin accompanies the black-box mission and Mara handles decoding before open-world exploration',()=>{assert.match(ADVENTURE_DIALOGUES.cairn.nodes.company.text.en,/coming with you/);assert.match(ADVENTURE_DIALOGUES.delivery.nodes.box.text.en,/decoding/);assert.match(ADVENTURE_DIALOGUES.delivery.nodes.rin.text.en,/gate is open/);});
 
 test('Rin leaves the Helix bar once the prologue has her jump ahead',async()=>{
     globalThis.document??={activeElement:null};
@@ -287,6 +297,7 @@ test('a skipped prologue is retold without the escort or the delivery run',async
     // Sentences the prologue's escort and its two-crate run are made of. A
     // career that never flew it must not hear a single one of them.
     const prologueOnly=[
+        "I'll fly out with you", "dann fliege ich mit dir raus", "Protein's cheap here on Helix", "Protein ist hier auf Helix billig",
         'Rin kennt die Strecke und fliegt mit','Rin knows the route and will fly with you',
         'und bleibe an deinem Flügel','and stay on your wing',
         'Zwei Proteinpakete an der WARENBÖRSE kaufen','Buy two Protein Packs at the commodity market',
@@ -300,8 +311,8 @@ test('a skipped prologue is retold without the escort or the delivery run',async
         for(const line of prologueOnly) assert.ok(!retold.includes(line),line);
         assert.match(retold,/Wanderer/,'the retelling is still the family story');
     }
-    assert.match(collect(skipped,ADVENTURE_DIALOGUES.mara),/contracts/,'and says what to do instead');
-    const lived=createNewSave(3111,{tutorial:true});assert.match(collect(lived,ADVENTURE_DIALOGUES.rin),/Protein and BUY MAX/);
+    assert.match(collect(skipped,ADVENTURE_DIALOGUES.mara),/bar has work/,'and says what to do instead');
+    const lived=createNewSave(3111,{tutorial:true});assert.match(collect(lived,ADVENTURE_DIALOGUES.rin),/Fill the hold, and I'll fly out with you/);
 });
 
 test('remaining bar contacts keep only their reachable greeting',async()=>{

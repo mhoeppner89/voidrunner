@@ -10,7 +10,7 @@ import {PIECE_BY_ID} from '../../src/game/musicScore.js';
 import {LOCATIONS,hyperdriveArrivalRadius} from '../../src/game/data.js';
 import {generateGraveyardPieces} from '../../src/game/worldData.js';
 import {tutorialWreckPoint} from '../../src/game/tutorialRuntime.js';
-import {DE_CATALOG} from '../../src/game/i18n-de.js';
+import {setLanguage} from '../../src/game/i18n.js';
 import {ADVENTURE_DIALOGUES,dialogueText} from '../../src/game/adventureDialogues.js';
 const axes={pitch:0,yaw:0,roll:0,throttleDelta:0};
 function surveyFlight(range=3000){
@@ -109,16 +109,21 @@ test('stealth score yields to actual aggression and uses the audio context trans
  for(let bar=0;bar<4;bar++){d.bar=bar;PIECE_BY_ID['stealth-heart'].bar(d,bar*d.barSeconds,{state:{}});}
  assert.ok(notes.length>=10);for(const args of notes)for(const value of args.flatMap(v=>typeof v==='object'?Object.values(v):[v]))if(typeof value==='number')assert.ok(Number.isFinite(value));
 });
-test('both languages explain genuine transponder controls and station access matches the lesson',()=>{
+test('silent hints explain XPDR while Paul describes hiding and station access',()=>{
+ const {session:s,save,quest}=tutorialFixture('hide-patrol');
+ save.player.dockedAt=undefined;
  for(const language of ['de','en']){
+  setLanguage(language);
   const hide=Object.values(ADVENTURE_DIALOGUES['paul-hide'].nodes).map(n=>dialogueText(n.text,language)).join(' '),clear=Object.values(ADVENTURE_DIALOGUES['paul-clear'].nodes).map(n=>dialogueText(n.text,language)).join(' ');
-  for(const line of [hide,clear]){assert.match(line,/XPDR/);assert.doesNotMatch(line,/\bB\b/);}
-  const controls=Object.entries(DE_CATALOG).filter(([en])=>en.includes('XPDR switch, or press B.'));
-  assert.equal(controls.length,2);
-  for(const [en,de] of controls){const line=language==='en'?en:de;assert.match(line,/gedrückt|hold/i);assert.match(line,/\bB\b/);}
-  assert.match(hide,/TRANSPONDER (AN|ON)/);assert.match(clear,/TRANSPONDER (AUS|OFF)/);assert.match(clear,/Patrouillen|patrols/);assert.match(clear,/mit oder ohne|with or without/);
+  for(const line of [hide,clear]){assert.match(line,/transponder/i);assert.doesNotMatch(line,/XPDR|\bB\b/);}
+  for(const [step,transponder] of [['hide-patrol',true],['return-helix',false]]){
+   quest.stepId=step;save.player.transponder=transponder;
+   const line=s.tutorialFlightGuidance().text;
+   assert.match(line,/gedrückt|hold/i);assert.match(line,/XPDR.*(Armaturenbrett|dash).*\bB\b/);assert.doesNotMatch(line,/monitor/i);
+  }
+  assert.match(clear,/Patrouillen|patrols/i);assert.match(clear,/mit oder ohne|with or without/);
  }
- const {session:s}=tutorialFixture();for(const location of Object.values(LOCATIONS).filter(l=>l.kind==='station'))assert.notEqual(s.darkDockPolicy(location.id),'deny',location.id);assert.equal(s.darkDockPolicy('helix'),'syndicate');
+ for(const location of Object.values(LOCATIONS).filter(l=>l.kind==='station'))assert.notEqual(s.darkDockPolicy(location.id),'deny',location.id);assert.equal(s.darkDockPolicy('helix'),'syndicate');
 });
 test('survey star keeps fighter-sized world dimensions and leaves distant navigation to the HUD',()=>{
  const r=Object.create(SpaceRenderer.prototype);r.scene=new THREE.Scene();r.camera=new THREE.PerspectiveCamera(70,1.6,.1,200000);r.viewportHeight=800;r.skyTime=0;r.setMissionMarker({position:[0,0,-1000]});

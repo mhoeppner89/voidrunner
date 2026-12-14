@@ -30,14 +30,14 @@ for(const [name,engine,device] of [['desktop',chromium,{viewport:{width:1440,hei
    assert.ok(bounds.x>=0&&bounds.y>=0&&bounds.right<=bounds.width+1&&bounds.bottom<=bounds.height+1,`${name} ${label}: reply outside viewport`);
    await page.screenshot({path:`${out}/${name}-${label}.png`});await page.locator('#adventure-panel [data-ui-command="adventure-choice"]').first().click();
   };
-  await read('arrival',/Wie war dein erster Flug/);await read('flight-reply',/Hat auch so ausgesehen/);await read('sell-instructions',/ALLES VERKAUFEN/);
+  await read('arrival',/Wie war dein erster Flug/);await read('flight-reply',/Sah auch so aus.*Vesper zahlt/s);
   assert.ok(await page.locator('#adventure-panel').isHidden());assert.equal(await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().save.player.cargo.food),purchased);
   await page.evaluate(()=>{const r=__VOID_PRIVATEER__.getRuntime();for(let i=0;i<3;i++)r.refreshStoryLine();r.restoreTutorialRuntime();r.refreshStoryLine();});assert.ok(await page.locator('#adventure-panel').isHidden());
   await page.locator('[data-dock-hotspot="market"]').click();await page.locator('[data-market-point="commodities"]').click();await page.locator('[data-commodity-id="food"]').click();
   await page.screenshot({path:`${out}/${name}-normal-trade.png`});
   await page.locator('[data-trade="sell:food:1"]').click();assert.ok(await page.locator('#adventure-panel').isHidden(),'partial sale cannot trigger the gift');
   await page.locator('[data-trade="sell:food:999"]').click();
-  await read('reactor-gift',/Ersatz-Reaktor.*Lager.*Energiereserve schneller/s);await read('install-instructions',/LAGER.*EINBAUEN/s);
+  await read('reactor-gift',/Reaktor.*Staub.*Geschütze/s);
   assert.ok(await page.locator('#adventure-panel').isHidden());
   const before=await page.evaluate(()=>{const r=__VOID_PRIVATEER__.getRuntime();return{credits:r.save.player.credits,regen:r.playerStats().reactorOutput};});
   await page.locator('[data-ui-command="story"]').click();assert.equal(await page.locator('#story-panel [data-ui-command="tutorial-reactor"]').count(),0);await page.locator('[data-ui-command="close-story"]').click();

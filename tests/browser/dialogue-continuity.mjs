@@ -15,7 +15,7 @@ for(const[name,engine,device]of[['desktop',chromium,{viewport:{width:1440,height
  for(const lang of['de','en']){
  for(const answer of[0,1]){
  await p.evaluate(async lang=>{const r=__VOID_PRIVATEER__.getRuntime(),{setLanguage}=await import('/src/game/i18n.js');cancelAnimationFrame(r.frameId);r.audio.setVolumes(0,0);setLanguage(lang);r.ui.adventureQueue=[];r.ui.closeAdventure(false);r.ui.hideStory();r.ui.dismissStory();r.ui.concourseArrivalPending=false;r.save.player.dockedAt='vesper';const q=r.save.quests.find(q=>q.id==='the-spare-key');q.stepId='sell-supplies';q.flags.skipped=false;r.ui.showDock(r.save,'vesper');r.ui.openStoryAdventure('Rin Vek','','ally','tutorial-vesper-arrival');},lang);
- const rows=await read(`${lang}-arrival-${answer}`,id=>id==='landing'?answer:0);assert.deepEqual(rows.map(r=>r.id),['landing',answer?'rough':'smooth','market']);assert.equal(await p.evaluate(()=>__VOID_PRIVATEER__.getRuntime().tutorialSummary().stepId),'sell-supplies');
+ const rows=await read(`${lang}-arrival-${answer}`,id=>id==='landing'?answer:0);assert.deepEqual(rows.map(r=>r.id),['landing',answer?'rough':'smooth']);assert.equal(await p.evaluate(()=>__VOID_PRIVATEER__.getRuntime().tutorialSummary().stepId),'sell-supplies');
  }
  await p.evaluate(()=>{const r=__VOID_PRIVATEER__.getRuntime(),q=r.save.quests.find(q=>q.id==='the-spare-key');r.ui.hideStory();r.ui.dismissStory();r.save.player.dockedAt='cairn';q.stepId='rin-cairn';q.flags.paulInvited=false;r.ui.showDock(r.save,'cairn');});
  await click('[data-dock-hotspot="bar"]');await click('[data-person-id="paul"]');assert.deepEqual((await read(`${lang}-paul-before`)).map(r=>r.id),['hello']);assert.equal(await p.evaluate(()=>__VOID_PRIVATEER__.getRuntime().tutorialSummary().stepId),'rin-cairn');

@@ -1165,7 +1165,6 @@
 #story-panel .story-card p { font: 500 16px/1.5 var(--ui-text-font); color: var(--sx-text-2); }
 #story-panel .story-current-objective { font: 600 18px/1.4 var(--ui-text-font) !important; color: var(--sx-text) !important; }
 #story-panel .story-current-objective em { font-style: normal; color: var(--sx-cyan); }
-#story-panel .story-investment-progress { padding: 10px 12px; color: var(--sx-text) !important; background: rgba(255, 208, 92, 0.08); border-left: 2px solid var(--sx-gold); }
 #story-panel .tutorial-dock-notice img, #dock-screen .tutorial-dock-notice img { border: 1px solid var(--sx-line-2); }
 #dock-screen .dock-notice { font-family: var(--ui-text-font); color: var(--sx-text-2); background: linear-gradient(90deg, rgba(240, 92, 67, 0.16), rgba(5, 14, 38, 0.9)); border: 1px solid rgba(240, 92, 67, 0.35); border-left: 3px solid var(--sx-illegal); border-radius: 0; }
 #dock-screen .dock-notice b { font: 700 12px/1.2 var(--ui-text-font); letter-spacing: 0.14em; text-transform: uppercase; color: #ffb4a5; }

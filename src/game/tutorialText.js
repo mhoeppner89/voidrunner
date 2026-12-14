@@ -1,5 +1,5 @@
 export const TUTORIAL_TRANSLATIONS = {
-    'Fly to Mourning Line, scan and shoot the marked wreckage, then collect the recorder.': 'Fliege zur Mourning Line, scanne und beschieße das markierte Wrackteil und sammle den Rekorder ein.',
+    "Shoot the frigate wreckage loose and collect the recorder.": "Schieß die Trümmer der Fregatte frei und sammle den Rekorder ein.",
     'Approach to scan, shoot, then collect the recorder.': 'Zum Scannen annähern, beschießen und den Rekorder einsammeln.',
     'Fly to Mourning Line, shoot the marked wreckage and collect the released recorder.': 'Fliege zur Mourning Line, beschieße das markierte Wrackteil und sammle den freigelegten Rekorder ein.',
     'Shoot the wreckage, then fly over the recorder.': 'Beschieße das Wrackteil und flieg dann über den Rekorder.',
@@ -8,9 +8,6 @@ export const TUTORIAL_TRANSLATIONS = {
     'Capture the surrendered pirate.': 'Nimm den Piraten gefangen, der aufgegeben hat.',
     'Fly within 400 km of the pirate and hold there for two seconds to board.': 'Flieg auf 400 km an den Piraten heran und halte dich zwei Sekunden dort, um ihn zu entern.',
     "Talk to Rin at the {ui.raceDesk} on Cairn Yard.": "Sprich mit Rin im {ui.raceDesk} auf Cairn Yard.",
-    "Ship readiness: {current} / {goal} ({percent}%).": "Schiffsvorbereitung: {current} / {goal} ({percent} %).",
-    "Mara rates your ship and equipment for readiness. Half your cash also counts. Cargo does not count.": "Mara bewertet Schiff und Ausrüstung, Bargeld zur Hälfte. Fracht zählt nicht.",
-    "{remaining} remaining until Mara calls.": "Noch {remaining}, bis Mara sich meldet.",
     "Wreck survey": "Wracks kartieren",
     "Meet Mara and Rin in the Helix bar.": "Triff Mara und Rin in der Helix-Bar.",
     "Talk to both of them before buying your first cargo.": "Sprich mit beiden, bevor du deine erste Fracht kaufst.",
@@ -25,11 +22,11 @@ export const TUTORIAL_TRANSLATIONS = {
     "Fly to Vesper and land.": "Fliege nach Vesper und lande.",
     "Select Vesper, engage HYPERDRIVE, then reduce thrust and approach slowly. Landing is automatic.": "Wähle Vesper, aktiviere HYPERDRIVE, reduziere dann den Schub und fliege langsam heran. Die Landung läuft automatisch.",
     "Sell 16 Protein at Vesper.": "Verkaufe 16 Einheiten Protein auf Vesper.",
-    "Open {ui.trade}, select the Protein from Helix and tap {ui.sellAll}.": "Öffne {ui.trade}, wähle das Protein von Helix und tippe auf {ui.sellAll}.",
+    "Sell the Protein at the Vesper market.": "Verkaufe das Protein auf dem Markt von Vesper.",
     "Install the gifted reactor.": "Baue den geschenkten Reaktor ein.",
-    "Open {ui.equipment}, select the Reactor Upgrade and tap {ui.install} to fit it in a free utility mount.": "Öffne {ui.equipment}, wähle das Reaktorupgrade und tippe auf {ui.install}, um es in einen freien Hilfssystemplatz einzubauen.",
+    "Fit the reactor in Equipment.": "Baue den Reaktor unter Ausrüstung ein.",
     "Take the mining contract at Vesper’s bar.": "Nimm den Abbauvertrag in Vespers Bar an.",
-    "Talk to Rin, then accept the marked mining contract on the bar’s mission board.": "Sprich mit Rin und nimm dann den markierten Abbauvertrag an der {ui.missionBoard} in der Bar an.",
+    "Take the foundry's mining contract from the bar board.": "Nimm den Abbauauftrag der Gießerei am Brett in der Bar an.",
     "Mine 6 units of ore from the marked deposit.": "Baue 6 Einheiten Erz aus der markierten Lagerstätte ab.",
     "Fly to the Shattered Crown. Select the marked deposit, wait for its scan, then deploy your miners.": "Fliege zur Shattered Crown. Wähle die markierte Lagerstätte, warte den Scan ab und starte die Abbaudrohnen.",
     "Return to Vesper with the ore.": "Bringe das Erz nach Vesper.",
@@ -45,7 +42,7 @@ export const TUTORIAL_TRANSLATIONS = {
     "Talk to Rin in Vesper’s bar.": "Sprich mit Rin in Vespers Bar.",
     "Rin has a survey job for you before she leaves to gather information.": "Rin hat noch einen Erkundungsauftrag für dich, bevor sie losfliegt und Nachforschungen anstellt.",
     "Switch your drone bay to PDC drones.": "Stelle deine Drohnenbucht auf PDC um.",
-    "Open {ui.equipment}, select the PDC drone in cargo and install it in {ui.droneBay} 1.": "Öffne {ui.equipment}, wähle die PDC-Drohne in der Fracht und baue sie in {ui.droneBay} 1 ein.",
+    "Fit the point-defence drone in Equipment.": "Baue die Abwehrdrohne unter Ausrüstung ein.",
     "Chart the major wrecks in Mourning Line.": "Kartiere die großen Wracks in der Mourning Line.",
     "Fly alone to Mourning Line. Approach each marked wreck slowly to chart it.": "Fliege allein zur Mourning Line. Nähere dich jedem markierten Wrack langsam, um es zu kartieren.",
     "Help Paul defeat the three Balors.": "Hilf Paul gegen die drei Balors.",
@@ -57,7 +54,6 @@ export const TUTORIAL_TRANSLATIONS = {
     "Stay near the carrier with Paul.": "Bleib mit Paul beim Träger.",
     "Keep close to the carrier while Paul checks the old flight deck.": "Bleib nahe am Träger, während Paul das alte Flugdeck prüft.",
     "Switch off your transponder and hide inside the carrier.": "Schalte den Transponder aus und verstecke dich im Träger.",
-    "Open the left ship monitor to switch the transponder OFF. Enter the marked carrier hangar, lower thrust and do not fire. Five pirates are passing through.": "Öffne den linken Schiffsmonitor und schalte den Transponder AUS. Fliege in den markierten Trägerhangar, reduziere den Schub und halte das Feuer zurück. Fünf Piraten ziehen vorbei.",
     "Return to Helix and dock.": "Kehre nach Helix zurück und docke an.",
     "Switch your transponder ON, select Helix and slow down near the station.": "Schalte den Transponder EIN, wähle Helix und bremse nahe der Station ab.",
     "Talk to Mara at Helix.": "Sprich mit Mara auf Helix.",
@@ -92,7 +88,7 @@ export const TUTORIAL_TRANSLATIONS = {
     "Try the afterburner.": "Probier den Nachbrenner aus.",
     "Set full thrust, then hold the gold afterburner button for two seconds. Afterburner uses energy.": "Stelle vollen Schub ein und halte die goldene Nachbrennertaste zwei Sekunden gedrückt. Der Nachbrenner verbraucht Energie.",
     "Try the target monitor.": "Probier den Zielmonitor aus.",
-    "Tap the right monitor to cycle contacts. It shows your target and its distance.": "Tippe den rechten Monitor an, um Kontakte zu wechseln. Er zeigt Ziel und Entfernung.",
+    "Tap the right monitor to cycle contacts.": "Tippe auf den rechten Monitor, um zwischen Kontakten zu wechseln.",
     "Open your ship monitor.": "Öffne den Schiffsmonitor.",
     "Tap the left monitor to see your equipment, cargo and mission. Close it to return to flight.": "Tippe den linken Monitor an, um Ausrüstung, Fracht und Auftrag zu sehen. Schließe ihn für den Weiterflug.",
     "Paul is calling.": "Paul ruft dich.",
@@ -136,21 +132,21 @@ Object.assign(TUTORIAL_TRANSLATIONS,{'Finish this training contract with Rin fir
 
 Object.assign(TUTORIAL_TRANSLATIONS,{'Talk to Rin, then accept the mining contract.':'Sprich mit Rin und nimm dann den Abbauvertrag an.','Talk to Rin first.':'Sprich zuerst mit Rin.','Vesper Mining Cooperative':'Vesper-Bergbaukooperative','APPROACH SLOWLY':'LANGSAM NÄHERN'});
 
-Object.assign(TUTORIAL_TRANSLATIONS,{'Desktop: WASD or arrow keys. Phone: use the joystick. The edge marker points to your selected target.':'Desktop: WASD oder Pfeiltasten. Handy: Steuere mit dem Joystick. Der Randmarker zeigt zum gewählten Ziel.','Set full thrust, then hold Shift (desktop) or the gold afterburner button (phone) for two seconds. Afterburner uses energy.':'Stelle vollen Schub ein. Halte dann Shift (Desktop) oder die goldene Nachbrennertaste (Handy) zwei Sekunden gedrückt. Der Nachbrenner verbraucht Energie.','{name} is disabled until the fighting ends.':'{name} ist bis zum Kampfende außer Gefecht.'});
+Object.assign(TUTORIAL_TRANSLATIONS,{"Steer with WASD or arrow keys on desktop, or the joystick on phone.": "Steuere am Computer mit WASD oder den Pfeiltasten, am Handy mit dem Joystick.",'Set full thrust, then hold Shift (desktop) or the gold afterburner button (phone) for two seconds. Afterburner uses energy.':'Stelle vollen Schub ein. Halte dann Shift (Desktop) oder die goldene Nachbrennertaste (Handy) zwei Sekunden gedrückt. Der Nachbrenner verbraucht Energie.','{name} is disabled until the fighting ends.':'{name} ist bis zum Kampfende außer Gefecht.'});
 
 // Contextual flight coaching and equipment guidance.
 Object.assign(TUTORIAL_TRANSLATIONS, {
     "Tap the centre radar to open the navigation map.": "Tippe auf das mittlere Radar, um die Navigationskarte zu öffnen.",
     "Stay on course until hyperdrive drops at {destination}.": "Halte den Kurs, bis der Hyperdrive bei {destination} endet.",
     "Select {destination} on the navigation map.": "Wähle {destination} auf der Navigationskarte.",
-    "Turn towards {destination}. Follow its edge marker.": "Richte das Schiff auf {destination} aus. Der Randmarker zeigt die Richtung.",
+    "Follow the edge marker towards {destination}.": "Folge dem Randmarker in Richtung {destination}.",
     "Tap HYPERDRIVE to travel to {destination}.": "Tippe auf HYPERDRIVE, um nach {destination} zu fliegen.",
     "Recall your mining drones before travelling.": "Rufe vor dem Weiterflug deine Abbaudrohnen zurück.",
-    "The patrol has passed. Turn the transponder ON in the left monitor, hold and release the dark XPDR switch, or press B.": "Die Patrouille ist vorbei. Schalte im linken Monitor den Transponder EIN, halte den dunklen XPDR-Schalter kurz gedrückt und lass los oder drücke B.",
+    "To turn the transponder ON, hold and release the dark XPDR switch on the dash or press B.": "Zum Einschalten des Transponders halte den dunklen XPDR-Schalter am Armaturenbrett kurz gedrückt und lass los oder drücke B.",
     "Select {destination} as your target.": "Wähle {destination} als Ziel.",
-    "Approach to 5,000 km above the surface. Watch the distance on your target monitor.": "Fliege bis auf 5.000 km über die Oberfläche heran. Die Entfernung steht im Zielmonitor.",
+    "Approach to 5,000 km above the surface.": "Fliege bis auf 5.000 km über die Oberfläche heran.",
     "Set thrust to zero to slow down for landing.": "Setze den Schub auf null, um für die Landung abzubremsen.",
-    "Hold position. Landing starts automatically below 5,000 km.": "Halte die Position. Unter 5.000 km beginnt die Landung automatisch.",
+    "Landing starts automatically below 5,000 km.": "Unter 5.000 km beginnt die Landung automatisch.",
     "Approach the highlighted landing beacon.": "Fliege zur hervorgehobenen Landebake.",
     "Fly slowly along the landing guide into the marked hangar.": "Fliege langsam entlang der Landehilfe in den markierten Hangar.",
     "Fly to the highlighted survey marker.": "Fliege zum hervorgehobenen Vermessungsmarker.",
@@ -162,8 +158,7 @@ Object.assign(TUTORIAL_TRANSLATIONS, {
     "Tap MINE to send out your mining drones.": "Tippe auf ABBAU, um deine Abbaudrohnen auszusenden.",
     "Move closer to the black box signal.": "Fliege näher an das Blackbox-Signal heran.",
     "Hold SALVAGE to recover the black box.": "Halte BERGEN gedrückt, um die Blackbox zu bergen.",
-    "Five contacts. Switch your transponder OFF in the left monitor.": "Fünf Kontakte. Schalte im linken Monitor den Transponder AUS.",
-    "Fly into the marked carrier hangar. Its hull will block their sensors.": "Fliege in den markierten Trägerhangar. Seine Hülle schirmt dich vor ihren Sensoren ab.",
+    "Fly into the marked carrier hangar.": "Fliege in den markierten Trägerhangar.",
     "Set thrust to zero inside the hangar.": "Setze im Hangar den Schub auf null.",
     "Stay hidden while the patrol passes.": "Bleib im Versteck, bis die Patrouille vorbei ist.",
     "Fire when the pirate crosses your sights.": "Feuere, wenn der Pirat vor deinem Fadenkreuz liegt.",
@@ -188,7 +183,7 @@ Object.assign(TUTORIAL_TRANSLATIONS, {
 
 Object.assign(TUTORIAL_TRANSLATIONS,{
     'Buy the maximum Protein at Helix.':'Kaufe mit {ui.buyMax} Protein auf Helix.',
-    'Select Protein in {ui.trade}, then choose {ui.buyMax}.':'Wähle unter {ui.trade} Protein und tippe auf {ui.buyMax}.',
+    "Buy Protein at the Helix market.": "Kaufe Protein auf dem Markt von Helix.",
     'Sell all Protein at Vesper.':'Verkaufe das gesamte Protein auf Vesper.',
     'Follow Rin’s approach instructions after hyperdrive ends at Vesper.':'Folge Rins Anflughinweisen, sobald der Hyperdrive bei Vesper endet.',
     'Hold the afterburner until 5,000 km: Shift on desktop, the gold button on phone.':'Halte den Nachbrenner bis auf 5.000 km: Shift am Desktop, die goldene Taste am Smartphone.',
@@ -229,7 +224,7 @@ Object.assign(TUTORIAL_TRANSLATIONS, {
     "Chart the remaining wrecks with Paul.": "Kartiere mit Paul die übrigen Wracks.",
     "Stay with Paul near the carrier.": "Bleib mit Paul beim Träger.",
     "Switch your transponder OFF.": "Schalte deinen Transponder AUS.",
-    "Open the left ship monitor.": "Öffne den linken Schiffsmonitor.",
+    "Use the XPDR switch on the dash.": "Benutze den XPDR-Schalter am Armaturenbrett.",
     "Return to Helix.": "Kehre nach Helix zurück.",
     "Talk to Mara in the bar.": "Sprich mit Mara in der Bar.",
     "Earn money and upgrade your ship.": "Verdiene Geld und rüste dein Schiff auf.",
@@ -251,12 +246,12 @@ Object.assign(TUTORIAL_TRANSLATIONS, {
     "Move within {range} km of the deposit to deploy your miners.": "Nähere dich der Lagerstätte auf {range} km, damit die Abbaudrohnen starten können.",
     "Deploy your miners: tap MINE, or press M on desktop.": "Starte die Abbaudrohnen: Tippe auf ABBAU oder drücke am Computer M.",
     "Hold SALVAGE to recover the black box; on desktop, hold M.": "Halte BERGEN gedrückt, um die Blackbox zu holen; am Computer halte M gedrückt.",
-    "Turn the transponder OFF in the left monitor, hold and release the green XPDR switch, or press B.": "Schalte den Transponder im linken Monitor AUS, halte den grünen XPDR-Schalter kurz gedrückt und lass los oder drücke B.",
+    "To turn the transponder OFF, hold and release the green XPDR switch on the dash or press B.": "Zum Ausschalten des Transponders halte den grünen XPDR-Schalter am Armaturenbrett kurz gedrückt und lass los oder drücke B.",
     "Fire as the pirate crosses your sights: hold Space on desktop or FIRE on phone.": "Feuere, wenn der Pirat durch dein Visier fliegt: Leertaste am Computer halten oder FEUER auf dem Handy."
 });
 
 Object.assign(TUTORIAL_TRANSLATIONS, {
-    'Open the mission board and accept the marked mining contract.':'Öffne die {ui.missionBoard} und nimm den markierten Abbauauftrag an.',
+    "The foundry job is on the board. Take it and we go.": "Der Auftrag der Gießerei hängt am Brett. Nimm ihn an, dann geht's los.",
     'I am ready. Launch when you have prepared your ship.':'Ich bin bereit. Starte, sobald dein Schiff fertig ist.',
     'I will meet you outside. My repair drones are ready.':'Ich warte draußen auf dich. Meine Reparaturdrohnen sind bereit.',
 });
@@ -279,7 +274,7 @@ Object.assign(TUTORIAL_TRANSLATIONS, {
  'Fly within 100 km of the survey star.':'Nähere dich dem Kartierungsstern auf unter 100 km.',
  'Fly within 100 km of the star. Local jumps need over 2,000 km.':'Nähere dich dem Stern auf unter 100 km. Lokale Sprünge brauchen mehr als 2.000 km Abstand.',
  'WITHIN 100 KM':'AUF UNTER 100 KM NÄHERN',
- 'Open the left ship monitor, choose Flight and switch the transponder OFF. Enter the marked carrier hangar, lower thrust and do not fire. Five pirates are passing through.':'Öffne den Schiffsmonitor links, wähle Flug und schalte den Transponder AUS. Fliege in den markierten Trägerhangar, nimm den Schub zurück und halte das Feuer.',
+ "Switch off the transponder (XPDR) and hide in the carrier hangar.": "Schalte den Transponder (XPDR) aus und verstecke dich im Trägerhangar.",
  'A Concord carrier. Still huge, even as a wreck.':'Ein Concord-Träger. Selbst als Wrack ist er noch riesig.',
  'Good. Their sensors cannot see us through this hull.':'Gut. Durch diese Hülle können ihre Sensoren uns nicht sehen.',
  'This hangar must have been busy once.':'Hier drin war früher sicher viel los.',

@@ -30,9 +30,9 @@ test('German variables, radio entries and the labels used in lessons remain cons
     assert.equal(t('Pulse Cannon').toUpperCase(),t('PULSE LASER'));
     assert.equal(t('DOCKYARD OUTFITTER'),t('SHIP OUTFITTING'));
     assert.equal(GameUI.prototype.missionBadge({kind:'mining'}),'ABBAU');
-    assert.ok(ADVENTURE_DIALOGUES.salvage.nodes.risk.text.de.includes('PDC'));
+    assert.ok(ADVENTURE_DIALOGUES.salvage.nodes.risk.text.de.includes('Abwehrdrohnen'));
     assert.ok(t('Deploy your miners: tap MINE, or press M on desktop.').includes(t('MINE')));
-    assert.match(dialogueText(ADVENTURE_DIALOGUES['survey-ready'].nodes.salvage.text,'de'),/gescannt.*Beschieße/s);
+    assert.match(dialogueText(ADVENTURE_DIALOGUES['survey-ready'].nodes.survey.text,'de'),/Wrack.*Scanner/s);
     assert.doesNotMatch(JSON.stringify(ADVENTURE_DIALOGUES),/Hundekampfarena|Langbasis-Radar|BERGUNG gedrückt|Impulswaffe/);
 });
 

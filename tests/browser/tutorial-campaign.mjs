@@ -8,7 +8,7 @@ const report=[];
 for(const [name,engine,device,invitePaul] of profiles){
  const browser=await engine.launch({headless:true,...(engine===chromium?{executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',args:['--no-sandbox','--disable-gpu-sandbox','--mute-audio','--use-gl=angle','--use-angle=swiftshader']}:{})});
  try{
-  const page=await browser.newPage({...device,serviceWorkers:'block'});page.setDefaultTimeout(60000);const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)errors.push(`${r.status()} ${r.url()}`);});
+  const page=await browser.newPage({...device,reducedMotion:'reduce',serviceWorkers:'block'});page.setDefaultTimeout(60000);const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)errors.push(`${r.status()} ${r.url()}`);});
   await page.exposeFunction('pickEncounterRaider', encounter=>selectTutorialRaider(page,device,encounter));
   await page.addInitScript(()=>{localStorage.setItem('void-privateer-settings-v1',JSON.stringify({music:0,effects:0}));const A=window.AudioContext??window.webkitAudioContext;if(A)A.prototype.resume=async function(){await this.suspend();};});
   await page.goto(`${process.env.VR_BASE_URL??'http://127.0.0.1:4192'}/game.html?revision=0.8.2gc&startup-probe=1`);await page.waitForFunction(()=>window.__VOID_PRIVATEER__?.newGame);
@@ -21,28 +21,32 @@ for(const [name,engine,device,invitePaul] of profiles){
   });
   await page.evaluate(async()=>{
    const r=__VOID_PRIVATEER__.getRuntime();r.audio.setVolumes(0,0);cancelAnimationFrame(r.frameId);
-   window.tutorialCheck={step(expected){const actual=r.tutorialSummary().stepId;if(actual!==expected)throw Error(`Expected ${expected}, got ${actual}`);},finish(){let n=0;while(r.ui.adventure&&n++<20){const node=r.ui.adventureNode();const choices=node.choices;const i=choices?Math.max(0,choices.findIndex(c=>c.complete)):0;r.ui.advanceAdventure(i);}r.refreshStoryLine();},talk(id){r.ui.talkToPerson(id);this.finish();},land(id){
+   window.tutorialCheck={step(expected){const actual=r.tutorialSummary().stepId;if(actual!==expected)throw Error(`Expected ${expected}, got ${actual}`);},finish(){let n=0;while(r.ui.adventure&&n++<20){const node=r.ui.adventureNode();const choices=node.choices;const i=choices?Math.max(0,choices.findIndex(c=>c.complete)):0;r.ui.advanceAdventure(i);}if(r.ui.adventure)throw Error('Conversation did not finish: '+r.ui.adventure.nodeId);r.refreshStoryLine();},talk(id){r.ui.talkToPerson(id);this.finish();},async land(id){
     this.finish();
     // This fixture advances directly to the end of each journey, including drone recovery at jump completion.
     r.requestDroneDeparture('hyperdrive');r.updateHyperdriveDroneRecovery(0,true);
     if(!r.dronesSafelyStowed())throw Error('Jump did not recover the drones before landing at '+id);
-    r.ships=r.ships.filter(s=>s.tutorialCompanion||s.tutorialEnemy);r.save.player.position.splice(0,3,...(window.tutorialLocations[id].position));r.save.player.currentTargetId=id;r.save.player.navTargetId=id;r.dockAt(id,true);if(r.save.player.dockedAt!==id)throw Error('Docking did not finish at '+id);},paint(){r.syncRender(0,performance.now());r.ui.updateHud(r.buildHudModel());r.renderer.render();}};
+    r.ships=r.ships.filter(s=>s.tutorialCompanion||s.tutorialEnemy);r.save.player.position.splice(0,3,...(window.tutorialLocations[id].position));r.save.player.currentTargetId=id;r.save.player.navTargetId=id;r.dockAt(id,true);if(r.save.player.dockedAt!==id)throw Error('Docking did not finish at '+id);
+    // Let the dock open its briefing before trading or talking to anyone.
+    const deadline=performance.now()+60000;
+    while(r.ui.concourseArrivalPending){
+     if(performance.now()>deadline)throw Error('Dock arrival timed out at '+id);
+     await new Promise(resolve=>requestAnimationFrame(resolve));
+    }
+   },paint(){r.syncRender(0,performance.now());r.ui.updateHud(r.buildHudModel());r.renderer.render();}};
    window.tutorialLocations=(await import('/src/game/data.js')).LOCATIONS;
    r.ui.setDockTab?.('bar');r.ui.talkToPerson('mara-vek');
   });await page.screenshot({path:`${output}/${name}-helix-dialogue.png`});
   const opening=await page.evaluate(async()=>{
    const r=__VOID_PRIVATEER__.getRuntime(),c=tutorialCheck;c.finish();c.talk('rin-vek');c.step('buy-supplies');const credits=r.save.player.credits;
    const bought=r.trade('buy','food',999);window.tutorialPurchased=bought.quantity;if(!bought.ok||bought.total!==bought.quantity*80)throw Error('First purchase failed');c.step('launch-helix');c.finish();await r.launch();cancelAnimationFrame(r.frameId);c.step('plot-vesper');
+   // The paused frame loop cannot release the first launch loading screen.
+   if(r.departureHandoff)await r.finishDepartureHandoff(true);
    r.selectTarget('location','vesper','map');c.step('flight-checks');r.save.player.position.splice(0,3,...r.save.player.position.map((v,i)=>v+(i===1?1500:0)));r.save.player.throttle=1;r.save.player.velocity.splice(0,3,0,0,-r.playerStats().maxSpeed);r.updateTutorialFlightChecks(1,{yaw:.4});r.afterburning=true;r.updateTutorialFlightChecks(2,{});r.afterburning=false;r.cycleTarget();r.openShipMenu();r.ui.hideShipMenu();c.step('fly-vesper');r.save.world.time+=2;r.updateTutorialCampaignRuntime();c.paint();return {credits,purchase:bought.total,step:r.tutorialSummary().stepId};
   });await page.screenshot({path:`${output}/${name}-flight-instructions.png`});
-  const reactorCredits=await page.evaluate(()=>{
-   const r=__VOID_PRIVATEER__.getRuntime(),c=tutorialCheck;c.land('vesper');c.step('sell-supplies');c.finish();const sale=r.trade('sell','food',999);if(sale.total!==window.tutorialPurchased*175)throw Error('First profit not guaranteed');c.step('fit-upgrade');c.finish();return r.save.player.credits;
+  const reactorCredits=await page.evaluate(async()=>{
+   const r=__VOID_PRIVATEER__.getRuntime(),c=tutorialCheck;await c.land('vesper');c.step('sell-supplies');if(r.ui.adventure?.conversationId!=='tutorial-vesper-arrival')throw Error('Missing arrival conversation');c.finish();const sale=r.trade('sell','food',999);if(sale.total!==window.tutorialPurchased*175)throw Error('First profit not guaranteed');c.step('fit-upgrade');if(r.ui.adventure?.conversationId!=='tutorial-reactor-gift')throw Error('Missing reactor gift');c.finish();return r.save.player.credits;
   });
-  // Landing can finish after the scripted dock transition, opening Rin's
-  // arrival dialogue only once the concourse animation has completed.
-  await page.locator('.planet-transit').waitFor({state:'hidden'});
-  await page.locator('.concourse-screen.is-arriving').waitFor({state:'hidden'});
-  await page.evaluate(()=>tutorialCheck.finish());
   await page.locator('[data-dock-hotspot="market"]').click();await page.locator('[data-market-point="equipment"]').click();
   if(await page.locator('[data-inventory-tab]').isVisible())await page.locator('[data-inventory-tab]').selectOption('storage');else await page.locator('[data-inventory-action="tab"][data-tab="storage"]').click();
   const gift=await page.evaluate(()=>Object.values(__VOID_PRIVATEER__.getRuntime().save.player.inventory.items).find(i=>i.baseId==='sustained-reactor'&&i.location.kind==='station').id);
@@ -60,10 +64,10 @@ for(const [name,engine,device,invitePaul] of profiles){
    r.damageShip(enemy,100000,'player',enemy.position);if(!enemy.surrendered||r.ui.adventure?.conversationId!=='tutorial-surrender')throw Error('No surrender lesson');c.finish();r.save.player.position.splice(0,3,...enemy.position);for(let i=0;i<130&&!enemy.captured;i++)r.updateBoarding(1/60);if(!enemy.captured)throw Error('Could not capture the surrendered pirate');r.ensureTutorialEnemy();r.save.world.time+=5;r.ensureTutorialEnemy();
    const reserve=r.ships.filter(s=>s.tutorialEncounter==='mining'&&s.tutorialIndex>=1&&s.hull>0);
    if(reserve.length!==1)throw Error('Missing mining reinforcements');
-   for(const wing of reserve)r.damageShip(wing,100000,'player',wing.position);c.step('land-mining');c.finish();c.land('vesper');c.step('salvage-briefing');r.acknowledgeMissionSettlements();r.refreshStoryLine();c.finish();if(r.save.activeMissions.some(m=>m.id==='tutorial-vesper-mining'))throw Error('Mining contract did not pay');c.talk('rin-vek');c.step('fit-pdc');r.ui.openMarketPoint('equipment');return {contractPaid:true,standoff:true,oreFromDrones:true,captured:true};
+   for(const wing of reserve)r.damageShip(wing,100000,'player',wing.position);c.step('land-mining');c.finish();await c.land('vesper');c.step('salvage-briefing');r.acknowledgeMissionSettlements();r.refreshStoryLine();c.finish();if(r.save.activeMissions.some(m=>m.id==='tutorial-vesper-mining'))throw Error('Mining contract did not pay');c.talk('rin-vek');c.step('fit-pdc');r.ui.openMarketPoint('equipment');return {contractPaid:true,standoff:true,oreFromDrones:true,captured:true};
   });await page.screenshot({path:`${output}/${name}-drone-switch.png`});
   const survey=await page.evaluate(async()=>{
-   const r=__VOID_PRIVATEER__.getRuntime(),c=tutorialCheck,fit=r.save.player.outfitting.loadouts[r.save.player.shipId],miners=fit.droneBays[0].unitIds.filter(Boolean);if(!r.setDroneBayMode(fit.droneBays[0].bayId,'pdc').ok)throw Error('PDC fitting failed');c.step('survey-graveyard');if(!miners.every(id=>r.save.player.droneFleet.lockerIds.includes(id)))throw Error('Mining drones lost');await r.launch();cancelAnimationFrame(r.frameId);
+   const r=__VOID_PRIVATEER__.getRuntime(),c=tutorialCheck,fit=r.save.player.outfitting.loadouts[r.save.player.shipId],miners=fit.droneBays[0].unitIds.filter(Boolean);if(!r.setDroneBayMode(fit.droneBays[0].bayId,'pdc').ok)throw Error('PDC fitting failed');c.step('survey-graveyard');c.finish();if(!miners.every(id=>r.save.player.droneFleet.lockerIds.includes(id)))throw Error('Mining drones lost');await r.launch();cancelAnimationFrame(r.frameId);
    const T=await import('/vendor/three.module.min.js'),p=r.save.player,unit=p.droneFleet.unitsById[p.outfitting.loadouts[p.shipId].droneBays[0].unitIds[0]],inv=new T.Quaternion().fromArray(p.rotation).invert();p.velocity.fill(0);p.angularVelocity?.fill(0);
    if(!unit||unit.type!=='pdc')throw Error('PDC drone missing');let highest=-Infinity;
    for(let i=0;i<180;i++){r.save.world.time+=1/60;r.updatePdcDrones(1/60);const rel=new T.Vector3().fromArray(unit.position).sub(new T.Vector3().fromArray(p.position)).applyQuaternion(inv);highest=Math.max(highest,rel.y);if(i%20===0)c.paint();}
@@ -84,10 +88,10 @@ for(const [name,engine,device,invitePaul] of profiles){
    // Check the real collision proxies and real occlusion; no mocked sight checks.
    r.updateTutorialCampaignRuntime();c.finish();const clear=r.tutorialHidingPositionClear(new T.Vector3(...goal));
    p.position.splice(0,3,...goal);r.updateActiveInstance(true);p.velocity.fill(0);p.throttle=0;p.transponder=false;r.playerEmissionHeat=0;r.utilityActive=false;r.updateTutorialCampaignRuntime();
-   const q=r.save.quests.find(q=>q.id==='the-spare-key');if(q.flags.hiddenSince===undefined)throw Error(`Carrier hiding rejected (collision-clear=${clear}, goal=${goal}, blocked=${r.ships.filter(s=>s.tutorialPatrol).map(s=>r.lineBlocked(new T.Vector3(...s.position),new T.Vector3(...goal),s.id))})`);r.save.world.time+=21;r.updateTutorialCampaignRuntime();c.step('return-helix');p.transponder=true;c.land('helix');c.talk('mara-vek');c.step('earn-standing');return {clear,hidden:true};
+   const q=r.save.quests.find(q=>q.id==='the-spare-key');if(q.flags.hiddenSince===undefined)throw Error(`Carrier hiding rejected (collision-clear=${clear}, goal=${goal}, blocked=${r.ships.filter(s=>s.tutorialPatrol).map(s=>r.lineBlocked(new T.Vector3(...s.position),new T.Vector3(...goal),s.id))})`);r.save.world.time+=21;r.updateTutorialCampaignRuntime();c.step('return-helix');p.transponder=true;await c.land('helix');c.talk('mara-vek');c.step('earn-standing');return {clear,hidden:true};
   });
   const ending=await page.evaluate(async invite=>{
-   const r=__VOID_PRIVATEER__.getRuntime(),c=tutorialCheck;r.save.player.credits=100000;r.queueTutorialMaraCall();c.step('meet-cairn');c.finish();c.land('cairn');c.talk('rin-vek');c.step('launch-black-box');
+   const r=__VOID_PRIVATEER__.getRuntime(),c=tutorialCheck;r.save.player.credits=100000;r.queueTutorialMaraCall();c.step('meet-cairn');c.finish();await c.land('cairn');c.talk('rin-vek');c.step('launch-black-box');
    if(invite){r.ui.talkToPerson('paul');r.ui.advanceAdventure(0);}c.step('launch-black-box');await r.launch();cancelAnimationFrame(r.frameId);c.step('salvage-black-box');const q=r.save.quests.find(q=>q.id==='the-spare-key'),node=r.wreckNodes.find(n=>n.id===q.flags.blackBoxTargetId);if(node.zone!=='frigate-alpha')throw Error('Recorder at wrong wreck');
    r.save.player.position.splice(0,3,...node.position.map((v,i)=>v+(i===1?40:0)));r.activeInstanceId='mourning-line';r.selectTarget('wreck',node.id);r.scanCooldown=0;r.autoScanTarget();if(!node.scanned)throw Error('Recorder wreck was not scanned');r.hitSalvageWreck(node.id,30,node.position.map((v,i)=>v+(i===1?15:0)),{x:0,y:-1,z:0});const drop=r.save.world.combatWrecks[q.flags.blackBoxDropId];if(!drop)throw Error('Recorder drop missing');r.save.player.position.splice(0,3,...drop.position);const {recoverWreckEntry}=await import('/src/game/careerLoot.js');if(!recoverWreckEntry(r,drop.id,drop.contents[0].id).ok)throw Error('Recorder pickup failed');c.step('black-box-fight');const enemies=r.ships.filter(s=>s.tutorialEncounter==='black-box'&&s.hull>0);if(enemies.length!==3||enemies.some(s=>s.hullId!=='scrapper'))throw Error('Black-box ambush has wrong fleet');
    await window.pickEncounterRaider('black-box');
@@ -95,7 +99,7 @@ for(const [name,engine,device,invitePaul] of profiles){
    for(const enemy of enemies)r.damageShip(enemy,100000,'player',enemy.position);r.ensureTutorialEnemy();r.save.world.time+=5;r.ensureTutorialEnemy();
    const reserve=r.ships.filter(s=>s.tutorialEncounter==='black-box'&&s.tutorialIndex>=3&&s.hull>0);
    if(reserve.length!==2||reserve.filter(s=>s.hullId==="demon").length!==1)throw Error('Missing black-box reinforcements');
-   for(const wing of reserve)r.damageShip(wing,100000,'player',wing.position);r.updateTutorialCampaignRuntime();c.step('deliver-black-box');c.land('helix');c.talk('mara-vek');c.step('complete');if(r.save.player.sealedCargo.some(c=>c.missionId==='tutorial-black-box'))throw Error('Recorder not handed in');return {completed:true,paulPresent,gateOpen:q.flags.gateOpen,blackBoxDelivered:q.flags.blackBoxDelivered};
+   for(const wing of reserve)r.damageShip(wing,100000,'player',wing.position);r.updateTutorialCampaignRuntime();c.step('deliver-black-box');await c.land('helix');c.talk('mara-vek');c.step('complete');if(r.save.player.sealedCargo.some(c=>c.missionId==='tutorial-black-box'))throw Error('Recorder not handed in');return {completed:true,paulPresent,gateOpen:q.flags.gateOpen,blackBoxDelivered:q.flags.blackBoxDelivered};
   },invitePaul);await page.screenshot({path:`${output}/${name}-complete.png`});
   assert.deepEqual(errors,[]);report.push({name,invitePaul,opening,equipment,mining,survey,hiding,ending,errors});await writeFile(`${output}/report.json`,JSON.stringify(report,null,2));console.log(name,JSON.stringify(report.at(-1)));
  }finally{await browser.close();}

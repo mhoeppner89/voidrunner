@@ -95,7 +95,7 @@ test('commodity labels stay short in both languages, with legality separate from
  const expected={food:'Protein',water:'Wasser',medicine:'Medigel',electronics:'Elektronik',machinery:'Maschinen',ore:'Erz',gold:'Gold',scrap:'Schrott',luxuries:'Luxusgüter',arms:'Waffen'};
  for(const [id,label]of Object.entries(expected))assert.equal(DE_CATALOG[COMMODITIES[id].name],label,id);
  assert.equal(COMMODITIES.arms.legal,false);assert.equal(COMMODITIES.arms.name,'Weapons');
- const {ADVENTURE_DIALOGUES}=await import('../../src/game/adventureDialogues.js');assert.match(ADVENTURE_DIALOGUES.rin.nodes.legal.text.de,/rot markierte Waffenfracht.*Schmuggelware/);
+ const {ADVENTURE_DIALOGUES}=await import('../../src/game/adventureDialogues.js');assert.match(ADVENTURE_DIALOGUES.rin.nodes.legal.text.de,/Waffenfracht.*Concord kontrolliert/);
 });
 
 test('icons keep their family silhouette, change hardware by tier and take the signature accent',async()=>{

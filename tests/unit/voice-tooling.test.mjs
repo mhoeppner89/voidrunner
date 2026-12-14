@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {mkdtempSync, rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {adventureScript, extract, makeLine, preservePoolIds} from '../../tools/voice/extract-script.mjs';
+import {adventureScript, collectVoiceSources, extract, makeLine, preservePoolIds} from '../../tools/voice/extract-script.mjs';
 import {author, readJson} from '../../tools/voice/common.mjs';
 import {Ledger} from '../../tools/voice/client.mjs';
 
@@ -114,6 +114,19 @@ test('adding or moving an unkeyed bark preserves existing IDs',()=>{
     assert.deepEqual(edited.map(l=>l.id),changed.map(l=>l.id));
 });
 
+test('voiced prologue lines only use the race desk interface token before label expansion',async()=>{
+    const {editorial}=await import('../../tools/voice/editorial.mjs');
+    const {lines}=collectVoiceSources();
+    for(const line of lines){
+        if(!/\/(adventureDialogues|tutorialCampaign|tutorialRuntime)\.js$/.test(line.source.file)
+            && !line.source.key.startsWith('dialogueResponse.'))continue;
+        // The editor resolves interface tokens in place, including the German translation.
+        const raw=Object.values(line.text);
+        if(editorial(line).every(cue=>cue.silent))continue;
+        for(const text of raw)assert.doesNotMatch(text,/\{ui\.(?!raceDesk\})/,line.id);
+    }
+});
+
 test('editorial rules keep hardware in hints and resolve labels before hashing and speaking',async()=>{
     const {script:{lines}}=await extract();
     const get=id=>lines.find(l=>l.id===id);
@@ -122,9 +135,9 @@ test('editorial rules keep hardware in hints and resolve labels before hashing a
     assert.ok(lines.filter(l=>l.speaker==='wanderer').every(l=>l.silent&&l.reason));
     const hint=get('rin.tutorialruntime.onetask.defeat-raider');
     assert.ok(hint.silent);assert.match(hint.text.de,/Leertaste/);
-    const trade=get('rin.adventuredialogues.rin.nodes.trade.text');
-    assert.doesNotMatch(trade.text.de,/\{ui\./);assert.match(trade.text.de,/MARKTPLATZ/);
-    assert.match(trade.spoken.de,/Marktplatz/);assert.ok(!trade.flags.includes('placeholder'));
+    const call=get('mara.adventuredialogues.mara-cairn.nodes.call.text');
+    assert.doesNotMatch(call.text.de,/\{ui\./);assert.match(call.text.de,/RENNBÜRO/);
+    assert.match(call.spoken.de,/Rennbüro/);assert.ok(!call.flags.includes('placeholder'));
     assert.ok(lines.some(l=>l.flags.includes('long-tutorial')&&!l.silent));
     const {spokenText}=await import('../../tools/voice/editorial.mjs');
     assert.equal(spokenText('400 km, 3.000 cr, XPDR, PDC, I, II, III, Mourning Line.','de'),'vierhundert Kilometer, dreitausend Credits, Transponder, P-D-C, eins, zwei, drei, Mourning Line.');
