@@ -7,7 +7,7 @@ import {createNewSave, hydrateSave} from '../../src/game/save.js';
 import {LOCATIONS} from '../../src/game/data.js';
 import {setLanguage} from '../../src/game/i18n.js';
 import {acceptMission, awardCareerProgress, checkWarrantCargo, completeBountyMission, completeMissionsAtDock,
-    generateMissionOffers, joinGuild, journeySeconds, missionBriefing, missionTargetId, warrantReward} from '../../src/game/missions.js';
+    generateMissionOffers, joinGuild, journeySeconds, missionBriefing, missionTargetId, smuggleOffer, warrantReward} from '../../src/game/missions.js';
 
 test('advertised wings survive promotion, reload and spawning', () => {
     setLanguage('en');
@@ -77,7 +77,7 @@ test('the board fixes the short hideout bonus through a refit, reload and settle
         const save = createNewSave(4242, {tutorial:false});
         const mark = generateMissionOffers(port,save,7,0).find(m => m.targetZone === 'slatefall:slategate');
         // 4,576 km, plus the reserved 60% of the combat fee.
-        assert.equal(mark.complication.bonus, 34533 + 10800);
+        assert.equal(mark.complication.bonus, 41440 + 10800);
         if (legacy) mark.complication.bonus = 60000 + 14400;
         const quoted = mark.complication.bonus, before = save.player.credits;
         save.world.offers[port] = [mark];
@@ -101,7 +101,7 @@ test('a long local lane and a remote hideout keep the full regional intercept bo
     const remote = board.find(m => m.targetZone === 'coppercut:talus');
     for (const mark of [lane,remote]) {
         const fee = warrantReward(origin,mark.warrantDestination,mark.pilot.tier,mark.hullId,mark.escortCount,0,save.world);
-        assert.equal(mark.reward + mark.complication.bonus, fee + mark.plan.premium + 50000);
+        assert.equal(mark.reward + mark.complication.bonus, fee + mark.plan.premium + 60000);
     }
     assert.equal(remote.reward - remote.plan.premium, 12000);
 });
@@ -228,7 +228,7 @@ test('the route sets sealed freight rates and only an empty departure earns the 
     for (const [from, to, extra, rate, risk, bonus] of [
         ['helix', 'rook', 0, 100, 1, 14000],
         ['rivet-yard', 'towline-exchange', 1, 900, 1.3, 13557],
-        ['slatefall-slatefall-quarry', 'claim-step', 3, 1000, 1.6, 34533],
+        ['slatefall-slatefall-quarry', 'claim-step', 3, 1000, 1.6, 41440],
     ]) {
         const board = Array.from({length: 10}, (_, i) => generateMissionOffers(from, save, 7, i)).flat();
         const jobs = board.filter(m => m.destination === to && ['delivery', 'transport'].includes(m.kind));
@@ -254,6 +254,19 @@ test('the route sets sealed freight rates and only an empty departure earns the 
     assert.equal(warrantReward('helix', 'rook', 'ace', 'demon', 1, 1), 10800);
     assert.equal(warrantReward('rivet-yard', 'towline-exchange', 'ace', 'demon', 1, 1), 17550);
     assert.equal(warrantReward('slatefall-slatefall-quarry', 'claim-step', 'ace', 'lancer', 1, 1), 31920);
+});
+
+test('only full tier III dark runs get a higher unit rate before the smuggling premium', () => {
+    const save = createNewSave(4242, {tutorial:false});
+    for (const [locationId, destination, quantity, rate, risk] of [
+        ['rook', 'helix', 4, 100, 1],
+        ['rivet-yard', 'towline-exchange', 5, 900, 1.3],
+        ['slatefall-slatefall-quarry', 'claim-step', 4, 100, 1.6],
+        ['slatefall-slatefall-quarry', 'claim-step', 5, 1300, 1.6],
+    ]) {
+        const job = smuggleOffer(save, {id:'dark-run', locationId, destination, commodity:'gold', quantity, rng:() => .5});
+        assert.equal(job.reward, Math.round((3000 + rate * quantity) * risk * 1.3));
+    }
 });
 
 test('a lone local destination cannot turn every Hestia posting into a tier III bulk lot', () => {

@@ -295,7 +295,7 @@ function routePay(from, to, world, region = contractRegion(from, to, world)) {
 const REGIONAL_TERMS = {
     1: {extraUnits: 0, unitRate: 100, warrant: 1, intercept: 14000},
     2: {extraUnits: 1, unitRate: 900, warrant: 1.25, intercept: 20000},
-    3: {extraUnits: 3, unitRate: 1000, warrant: 1.5, intercept: 50000},
+    3: {extraUnits: 3, unitRate: 1000, smuggleRate: 1300, warrant: 1.5, intercept: 60000},
 };
 // Bulk lots and dedicated flights use the equipment tier of the most
 // exposed stretch. The danger premium still follows the live reading.
@@ -349,16 +349,17 @@ export function changeClaimTerms(mission) {
     return true;
 }
 // The route sets the cargo rate. Big consignments need actual hold space.
-// Quote the same rate on each sealed unit, including a smuggler's crates.
-const contractReward = (from, to, quantity, rank, world, region = contractRegion(from, to, world)) => {
+// Only full tier III lots carry a higher unit rate for smuggling.
+const contractReward = (from, to, quantity, rank, world, kind, region = contractRegion(from, to, world)) => {
     const terms = regionalTerms(region);
-    const unitRate = quantity >= 2 + terms.extraUnits ? terms.unitRate : REGIONAL_TERMS[1].unitRate;
+    const bulkRate = kind === 'smuggle' ? terms.smuggleRate ?? terms.unitRate : terms.unitRate;
+    const unitRate = quantity >= 2 + terms.extraUnits ? bulkRate : REGIONAL_TERMS[1].unitRate;
     const approach = LOCATIONS[to].kind === 'planet' ? 1000 : 0;
     return (3000 + approach + quantity * unitRate + rank * 300 + gatePay(routeHops(from, to))) * routePay(from, to, world, region);
 };
 export function smuggleOffer(save, {id, locationId, destination, commodity, quantity, rng, issuer, rank = save.player.guildRank.syndicate ?? 0}) {
     const distance = routeDistanceBetween(locationId, destination);
-    const reward = Math.round(contractReward(locationId, destination, quantity, rank, save.world) * 1.3);
+    const reward = Math.round(contractReward(locationId, destination, quantity, rank, save.world, 'smuggle') * 1.3);
     return {
         id,
         kind: 'smuggle',
@@ -1046,7 +1047,7 @@ export const generateMissionOffers = (locationId, save, count = 7, cycle = board
         const lot = kind === 'transport' ? randomInt(rng, 2, 5) : randomInt(rng, 3, Math.min(10, 6 + rank * 2));
         const quantity = postedLot(id, routeRegion, ceiling, lot + regionalTerms(routeRegion).extraUnits);
         const commodity = kind === 'transport' ? undefined : chooseCommodity(rng);
-        const reward = contractReward(locationId, destination, quantity, rank, save.world, routeRegion) * (kind === 'transport' ? 1.15 : 1);
+        const reward = contractReward(locationId, destination, quantity, rank, save.world, kind, routeRegion) * (kind === 'transport' ? 1.15 : 1);
         const deposit = kind === 'delivery' ? Math.round(reward * 0.08) : Math.round(reward * 0.12);
         const title = kind === 'delivery'
             ? t('Deliver {quantity} {commodity}', { quantity, commodity: t(COMMODITIES[commodity].name) })
