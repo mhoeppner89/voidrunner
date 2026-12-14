@@ -38,7 +38,7 @@ export function editorial(line) {
     const unknown=tokens.find(token=>!Object.hasOwn(closed,token));
     let reason;
     if(line.speaker==='wanderer'||/^(oneTask\.|tutorialFlightGuidance\.|flightLesson\.|fit-pdc\.detail)/.test(key)||key.endsWith('.hint')||key.includes('.logObjective.'))reason='objective or step hint';
-    else if(/dialogueResponse\.[014]$/.test(key)||/MARKET_.*_LINES/.test(key)&&tokens.length)reason='live board or price readout';
+    else if(/dialogueResponse\.[014]$/.test(key))reason='live board or price readout';
     else if(unknown)reason='runtime value: '+unknown;
     else if(!line.text.de)reason='missing translation';
     const hardware=/\b(on desktop|on (?:your|a) phone|tap or click|press [a-z]\b|am (?:Computer|Smartphone)|Leertaste|Feuertaste)\b/i;
@@ -57,7 +57,9 @@ export function editorial(line) {
 }
 
 // A repeated line belongs to the same voice even when two source pools use it.
-export function splitStock(lines,casting) {
+export function splitStock(lines,casting,previous=[]) {
+    // Cutting a broadcast must not switch the actors on later recordings.
+    const castById=new Map(previous.filter(l=>l.voice).map(l=>[l.id,l.voice]));
     for(const [group,rows] of Map.groupBy(lines.filter(l=>!l.silent&&l.speaker.startsWith('stock-')),l=>l.speaker)){
         const voices=Object.keys(casting).filter(id=>casting[id].groups?.includes(group));
         if(!voices.length)continue;
@@ -68,7 +70,11 @@ export function splitStock(lines,casting) {
             // The same witness calls twice, once on the route and again on arrival.
             const counts=kinds.get(kind),key=row.source.file==='src/game/routeRadio.js' ? row.display : row.text.de;
             let index=assigned.get(key);
-            if(index===undefined){index=voices.map((_,i)=>i).sort((a,b)=>counts[a]-counts[b]||total[a]-total[b]||a-b)[0];assigned.set(key,index);total[index]++;}
+            if(index===undefined){
+                index=voices.indexOf(castById.get(row.id));
+                if(index<0)index=voices.map((_,i)=>i).sort((a,b)=>counts[a]-counts[b]||total[a]-total[b]||a-b)[0];
+                assigned.set(key,index);total[index]++;
+            }
             counts[index]++;row.voice=voices[index];
             for(const lang of ['en','de']){
                 const key=row.voice+'\n'+row.spoken[lang],previous=recordings[lang].get(key);

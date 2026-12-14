@@ -16,12 +16,6 @@ export const TRAVEL_RADIO = [
         "text": "Personal effects found in the field: log the location. Families are still looking for traces."
     },
     {
-        "id": "helios-trade",
-        "speaker": "Merchant radio",
-        "system": "helios-verge",
-        "text": "Note for new traders: strong demand is not a profit. Compare the buy price with what the destination pays before you load."
-    },
-    {
         "id": "helios-names",
         "speaker": "Cairn local radio",
         "system": "helios-verge",
@@ -50,12 +44,6 @@ export const TRAVEL_RADIO = [
         "speaker": "Cinder local radio",
         "system": "redwake",
         "text": "Replacement pump is inbound; refinery is on reduced output. Set usable seals aside from scrap."
-    },
-    {
-        "id": "redwake-cost",
-        "speaker": "Merchant radio",
-        "system": "redwake",
-        "text": "A cheap Blackglass offer may want an expensive escort. Price the whole route before you take it."
     },
     {
         "id": "pale-survey",

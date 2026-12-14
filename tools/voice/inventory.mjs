@@ -2,9 +2,9 @@ import {join} from 'node:path';
 import {atomic,author,output,readJson} from './common.mjs';
 
 const stockNotes = {
-    'traffic':'Independent civilian traffic. Traders compare freight prices on approach.',
+    'traffic':'Independent civilian traffic. Freighters report their cargo on approach.',
     'traffic-control':'Approach controllers give directions and clear working traffic.',
-    'local-radio':'Regional broadcasts from merchants, survey crews, local stations and salvage operators.',
+    'local-radio':'Regional broadcasts from survey crews, local stations and salvage operators.',
     'wing':'Hired wing pilots acknowledge orders and call threats during fights.',
     'range':'Arena range control calls waves, objectives and sweep timers.',
     'false-distress':'A pirate poses as a civilian to lure a ship off its route.',

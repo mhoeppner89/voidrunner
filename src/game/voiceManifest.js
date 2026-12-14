@@ -11832,14 +11832,6 @@ export const voiceManifest = {
     "speaker": "announcer-b",
     "context": "radio"
   },
-  "stock-local-radio.tutorialradio.travel_radio.helios-trade": {
-    "file": "assets/audio/voice/de/announcer-a/tutorialradio.travel_radio.helios-trade.mp3",
-    "hash": "e751cceb0f4ab8895c02a752da01a4cd6fa7189dcb98c7d7450869cadda5ced7",
-    "text": "Hinweis für neue Händler: Starke Nachfrage ist kein Gewinn. Vergleiche den Einkaufspreis mit dem, was am Ziel gezahlt wird, bevor du lädst.",
-    "duration": 8.489792,
-    "speaker": "announcer-a",
-    "context": "radio"
-  },
   "stock-local-radio.tutorialradio.travel_radio.meridian-city": {
     "file": "assets/audio/voice/de/announcer-b/tutorialradio.travel_radio.meridian-city.mp3",
     "hash": "2f1773253a506f7d5f5941f3ca831281fe67d3bffe4ad820fbffc732a092c6b6",
@@ -11862,14 +11854,6 @@ export const voiceManifest = {
     "text": "Die Passagen durch die Ringbänder verschieben sich laufend. Alte Koordinaten sind ein Anhaltspunkt, kein Versprechen.",
     "duration": 6.582875,
     "speaker": "announcer-b",
-    "context": "radio"
-  },
-  "stock-local-radio.tutorialradio.travel_radio.redwake-cost": {
-    "file": "assets/audio/voice/de/announcer-a/tutorialradio.travel_radio.redwake-cost.mp3",
-    "hash": "7867923d2a3ec6d14701fe3e1fa5736acdb5bf767a9216e297b3844ff7bc66fd",
-    "text": "Ein billiges Angebot in Blackglass braucht oft eine teure Eskorte. Rechne die ganze Route, bevor du zuschlägst.",
-    "duration": 6.7135,
-    "speaker": "announcer-a",
     "context": "radio"
   },
   "stock-local-radio.tutorialradio.travel_radio.redwake-pump": {

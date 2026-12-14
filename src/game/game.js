@@ -433,29 +433,7 @@ const OPPORTUNITY_EMPTY_LINES = [
     t('An empty hold after all that effort. Clear off.'),
     t('All that work and nothing to show. Fly on.'),
 ];
-// Station-approach traders occasionally hail with market banter instead of a
-// plain greet. The line keys off the live price at their station, so a
-// commodity trading well draws a tip and one in the gutter draws a grumble —
-// the traffic reads as working pilots, not scenery.
-const MARKET_BANTER_CHANCE = 0.45;
-const MARKET_BANTER_GOOD_PRICE = 1.12;
-const MARKET_BANTER_BAD_PRICE = 0.9;
-const MARKET_BANTER_COMMODITIES = ['medicine', 'electronics', 'machinery', 'luxuries', 'arms', 'ore'];
-const MARKET_BANTER_TIP_LINES = [
-    t('{commodity} is trading at {price} cr here. Worth a run if you have the hold.'),
-    t('They are paying {price} cr for {commodity} right now. Do not tell everyone.'),
-    t('Lucky break for you — {commodity} is going for {price} cr at {station}.'),
-];
-const MARKET_BANTER_GRUMBLE_LINES = [
-    t('{price} cr for {commodity}? Highway robbery. I am flying out of here.'),
-    t('They want {commodity} but only pay {price} cr. Not worth the fuel.'),
-    t('Do not haul {commodity} to {station} — they are paying a pittance, {price} cr.'),
-];
-const MARKET_BANTER_FLAT_LINES = [
-    t('{commodity} sits at {price} cr here. Nothing special, but it moves.'),
-    t('Just offloaded {commodity} at {price} cr. Steady money, no fuss.'),
-    t('{price} cr for {commodity} at {station}. Fair enough, I suppose.'),
-];
+const MANIFEST_HAIL_CHANCE = 0.45;
 // Concord capital traffic is landmark-scale, not part of the random encounter
 // table. One frigate may work Rook's Helios lanes; Meridian Prime also fields
 // a frigate and its sole battleship guard. No other system can spawn one.
@@ -8745,11 +8723,9 @@ export class GameSession extends FieldCollision {
     }
     // Neutral/friendly traffic: when the player slips close (<NEUTRAL_CHAT_RANGE)
     // a passing spacer says one line — patrols keep their official voice,
-    // everyone else greets by temperament. Station-approach traders/miners
-    // instead lead with market banter (a tip or grumble keyed to live prices)
-    // about half the time, so the lanes sound like working pilots. A patrol
-    // greet opens a short reply window (see patrolReply) that pays a tiny
-    // Concord courtesy. Edge-triggered with a long cooldown and rolled on the
+    // scheduled freighters may report cargo, and other pilots greet by
+    // temperament. A patrol greeting opens a short reply window
+    // for a small Concord courtesy. Edge-triggered with a long cooldown and rolled on the
     // prox stream so it never perturbs the combat rolls.
     maybeNeutralChatter(ship, position, playerPosition) {
         if (this.arena || ship.arenaRunWingman || this.storyLineActive() || !this.chatterOpen())
@@ -8763,11 +8739,11 @@ export class GameSession extends FieldCollision {
         const within = tracking && this.shipTracksPlayer(ship) && playerPosition.distanceTo(position) <= NEUTRAL_CHAT_RANGE;
         if (within && !ship.nearNeutral && this.save.world.time >= (ship.nextNeutralChatAt ?? 0)) {
             ship.nextNeutralChatAt = this.save.world.time + 40 + ship.proxRng() * 30;
-            const banter = ship.role !== 'patrol' && ship.stationTraffic && ship.proxRng() < MARKET_BANTER_CHANCE
-                ? this.marketBanterLine(ship)
+            const manifest = ship.role !== 'patrol' && ship.stationTraffic && ship.schedule && ship.proxRng() < MANIFEST_HAIL_CHANCE
+                ? this.manifestHail(ship.schedule)
                 : undefined;
-            if (banter)
-                this.sayPilotLine(ship, banter, { tier: 'ambient' });
+            if (manifest)
+                this.sayPilotLine(ship, manifest, { tier: 'ambient' });
             else if (ship.role === 'patrol') {
                 const pool = PATROL_GREET_LINES;
                 const line = pool[voicedIndex(this.voice,ship,pool,Math.floor(ship.proxRng()*pool.length))];
@@ -8784,36 +8760,12 @@ export class GameSession extends FieldCollision {
         }
         ship.nearNeutral = within;
     }
-    // Market banter for a station-approach trader/miner: pick a commodity at
-    // their station, compare its live price to base, and say a tip, a grumble,
-    // or a flat observation accordingly. Returns undefined when no station
-    // market is available, so the caller falls back to a plain greet.
-    marketBanterLine(ship) {
-        const service = ship.schedule;
+    manifestHail(service) {
         if (service?.manifest?.length && service.phase !== 'transfer' && !(service.terminal && service.phase === 'depart' && !service.returnTo)) {
             const item = service.manifest[0], destination = LOCATIONS[service.destinationId];
             const cargo = item.manifest ?? COMMODITIES[item.commodityId]?.name;
             if (cargo && destination) return t('We have {cargo} for {port}.', {cargo:t(cargo), port:destination.name});
         }
-        const locationId = ship.stationTraffic;
-        const market = this.save.world.market?.[locationId];
-        const location = LOCATIONS[locationId];
-        if (!market || !location)
-            return undefined;
-        const commodityId = MARKET_BANTER_COMMODITIES[Math.floor(ship.proxRng() * MARKET_BANTER_COMMODITIES.length)];
-        const item = market[commodityId];
-        if (!item)
-            return undefined;
-        const price = item.lastPrice;
-        const base = COMMODITIES[commodityId].basePrice;
-        const ratio = price / base;
-        const pool = ratio >= MARKET_BANTER_GOOD_PRICE ? MARKET_BANTER_TIP_LINES
-            : ratio <= MARKET_BANTER_BAD_PRICE ? MARKET_BANTER_GRUMBLE_LINES
-            : MARKET_BANTER_FLAT_LINES;
-        return pool[voicedIndex(this.voice,ship,pool,Math.floor(ship.proxRng()*pool.length))]
-            .replace(/\{commodity\}/g, COMMODITIES[commodityId].name)
-            .replace(/\{price\}/g, String(price))
-            .replace(/\{station\}/g, location.shortName ?? location.name);
     }
     // The patrol greeting's reply window: live while a patrol is still waiting
     // for the courtesy. Expires on its own clock and is dropped when the ship
@@ -8893,8 +8845,6 @@ export class GameSession extends FieldCollision {
         if(node.combatLoot)this.save.world.combatWrecks[node.id].scanned=true;
         if (!this.save.world.scannedNodes.includes(node.id))
             this.save.world.scannedNodes.push(node.id);
-        const tipCommodity = SCAN_COMMODITY_LABELS[node.salvage] ?? COMMODITIES[node.salvage].name.toUpperCase();
-        this.ui.pushSensor(t('Tip: {name} carries {commodity}. Flagged on scanner.', { name: node.name, commodity: t(tipCommodity) }), 'success', 6500, t('MINERAL TIP'));
         return true;
     }
     // A trade contact: nudge one station's supply/demand so the tip is real
@@ -8911,10 +8861,6 @@ export class GameSession extends FieldCollision {
         else
             item.supply += 15;
         refreshAllPrices(this.save.world.market, this.save.world.seed, this.save.world.economyClock, this.save.world);
-        const tipCommodity = SCAN_COMMODITY_LABELS[commodityId] ?? COMMODITIES[commodityId].name.toUpperCase();
-        this.ui.pushSensor(sellTip
-            ? t('Tip: {station} pays top credit for {commodity}.', { station: LOCATIONS[locationId].shortName, commodity: t(tipCommodity) })
-            : t('Tip: {station} sells {commodity} below market.', { station: LOCATIONS[locationId].shortName, commodity: t(tipCommodity) }), 'success', 6500, t('TRADE TIP'));
         return true;
     }
     // Taunt on a landed hit: ace-tier and flamboyant pilots like to talk while

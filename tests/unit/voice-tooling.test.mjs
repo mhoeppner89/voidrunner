@@ -131,6 +131,18 @@ test('editorial rules keep hardware in hints and resolve labels before hashing a
     assert.equal(spokenText('Thor, gegen dich liegt ein Haftbefehl vor.','de'),'Tor, gegen dich liegt ein Haftbefehl vor.');
     assert.equal(spokenText('Thor, weapons cold.','en'),'Thor, weapons cold.');
 });
+test('removing a broadcast keeps the remaining announcer on the same take',async()=>{
+    const {splitStock}=await import('../../tools/voice/editorial.mjs');
+    const groups=['stock-local-radio'],cast={first:{groups},second:{groups}};
+    const cue=id=>({id,speaker:groups[0],source:{file:'src/game/tutorialRadio.js',key:id},
+        text:{de:id},spoken:{en:id,de:id}});
+    const original=[cue('a'),cue('b')];
+    splitStock(original,cast);
+    const remaining=[cue('b')];
+    splitStock(remaining,cast,original);
+    assert.equal(remaining[0].voice,'second');
+});
+
 test('stock casting keeps the temperament draw stable across ranks and preserves the distress actors',async()=>{
     const {voiceFor,pirateVoicePools,stockVoicePools}=await import('../../src/game/shipVoices.js');
     const cast=await readJson(join(author,'casting.json'));

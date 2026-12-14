@@ -107,7 +107,7 @@ function chatterScript(add) {
             if (pool.startsWith('PATROL_')) {who=patrols;urgent=/firm|refusal|BUST|ARREST/.test(path);}
             if (pool==='PIRATE_CHASE_LINES') who=pirateVoicePools[path.split('.')[1]];
             if (pool==='TACTICAL_LINES') who=path.includes('.tail.')?wing:tactical;
-            if (pool.startsWith('MARKET_') || pool==='RESCUE_GRATITUDE_LINES') {who='stock-traffic';urgent=false;}
+            if (pool==='RESCUE_GRATITUDE_LINES') {who='stock-traffic';urgent=false;}
             if (pool==='CLAIM_DISPUTE_LINES') who='stock-claimant';
             if (pool==='GOLD_DEMAND_LINES') {
                 const seconds=literal(declaration('game','MUG_STANDOFF_SECONDS'));
@@ -287,7 +287,7 @@ export async function extract() {
     }
     lines.sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
     const edited=lines.flatMap(editorial);
-    splitStock(edited,await readJson(join(author,'casting.json')));
+    splitStock(edited,await readJson(join(author,'casting.json')),previous?.lines);
     for (const row of edited) {
         if (!row.speaker.startsWith('pirate-') || !row.source.key.startsWith('MEMORY_LINES.')) continue;
         const [,event,index]=row.source.key.split('.');

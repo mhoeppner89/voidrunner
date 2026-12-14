@@ -160,7 +160,7 @@ test('only delivered lines count, with three distinct tellers at most and no mis
     s.save.player.navTargetId = 'helix';
     s.autopilot = true;
     s.hostilesVisibleNear = () => false;
-    world.travelRadioHeard = ['helios-harvest','helios-tags','helios-trade','helios-names'];
+    world.travelRadioHeard = ['helios-harvest','helios-tags','helios-names'];
     s.updateTravelRadio();
     assert.equal(s.lines.at(-1).speaker, t('Traffic control'));
     assert.equal(deed.heard.traffic, 120);
