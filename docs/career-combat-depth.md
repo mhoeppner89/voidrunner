@@ -1,0 +1,160 @@
+# Career combat and pay review
+
+Compared with release 0.8.2sn at `02f57783`. All arrows below run from the release to this branch.
+
+## What the pilot encounters
+
+| Tier | Paid fights | Fight, seconds | Fighter, seconds | Ships per fight | Pilot damage | Tows / hunter departures |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| I | 41 → 27 | 16.6 → 47.8 | 12.8 → 31.6 | 1.4 → 2.4 | 141 → 223 | 0/72 → 7/59 |
+| II | 32 → 28 | 18.0 → 50.1 | 6.9 → 15.7 | 2.7 → 5.4 | 141 → 287 | 0/89 → 0/62 |
+| III | 38 → 27 | 27.3 → 62.5 | 5.4 → 13.1 | 3.4 → 7.4 | 253 → 438 | 2/72 → 5/54 |
+
+Fight length runs from the first group in radar to the last required defeat. A mark ends its warrant and remaining escorts withdraw. The fighter column measures mean time from entry to defeat, including approach and surrender. Fighter lifetimes can overlap. The release log recorded the last active tick for each fighter. To exclude escaping escorts consistently, the calculation counts the mark, every patrol fighter and companions that left combat more than 0.05 seconds before the warrant closed. Damage sums decreases in the pilot’s combined shields and hull each simulation step. It includes damage subsequently repaired or recharged.
+
+Time, roster and damage means use paid fights. Tows cover all departures, including repositioning. The highest simultaneous fighter counts observed in the hunter runs were 2 → 3, 3 → 4 and 2 → 4. No hunter or freight leg hit the harness timeout. The largest difficulty increase for a new pilot was in tier I. The stock starter still won the scripted prologue fights.
+
+| Prologue fight | Ships | Seconds | Pilot damage | Losses |
+| --- | ---: | ---: | ---: | ---: |
+| Ash Moth | 1 → 2 | 10 → 77 | 0 → 0 | 0 → 0 |
+| Rescue Paul | 2 → 3 | 25 → 49 | 0 → 60 | 0 → 0 |
+| Recorder | 4 → 5 | 74 → 104 | 292 → 244 | 0 → 0 |
+
+These are single headless flight simulations at seed 4242, from combat start to the next quest step, with steering, guns and boarding enabled and dialogue playback skipped. Ash Moth includes capture. They reached the return to Vesper, Paul’s transmission and the return to Helix respectively. The patrol also supports hiding.
+
+## Earnings
+
+The target rates are 5,000 / 10,000 / 20,000 credits per minute. Operating income includes losses, repairs, ammunition, repositioning, menus, films and incidental income. It adds back one-time equipment purchases. The cash column below includes those purchases. Tiers II and III start fitted.
+
+| Work, cr/min | I | II | III |
+| --- | ---: | ---: | ---: |
+| Local hunter, operating | 7,887 → 4,711 | 16,324 → 10,294 | 36,630 → 17,801 |
+| Local hunter, cash | 6,979 → 3,798 | 16,324 → 10,294 | 36,630 → 17,801 |
+| Sealed freight, operating | 6,429 → 4,657 | 18,425 → 10,694 | 27,830 → 21,207 |
+| Sealed freight, cash | 5,517 → 3,744 | 18,425 → 10,694 | 27,830 → 21,207 |
+| Standard delivery contribution | 2,595 → 1,953 | 9,925 → 6,235 | 17,578 → 11,289 |
+| Express contribution | 3,810 → 2,668 | 8,080 → 4,886 | 11,581 → 8,068 |
+| Smuggling, operating | 5,774 → 3,824 | 20,216 → 11,017 | 35,723 → 16,862 |
+| Local mining | 7,251 → 4,870 | — | — |
+| Local salvage | 7,324 → 4,904 | — | — |
+| Mining charter, estimated | — | 16,714 → 11,375 | 28,568 → 19,577 |
+| Salvage charter, estimated | — | 19,708 → 13,490 | 35,035 → 23,892 |
+
+The review used the archived hideouts harness, runs in sequence, seeds 4242–4244, no hires, 30 minutes per seed, tier and occupation. Each run finished its last leg. The hunter took the first eligible local procedural warrant, including faction patrols, and repositioned when necessary. Freight took the highest combined local delivery and express quote. Both use the same policy on both builds. Delivery and express contributions divide each type’s settlements by the shared freight run time. Freight tows across all legs were 0/82 → 0/70, 0/95 → 2/86 and 2/87 → 0/72.
+
+The starter was a Wayfarer buying upgrades as funds allowed. The fitted Talon and Lancer flew in the Rivet Yard and Slatefall regions. Tier I’s longer fights and tow costs made a straight reduction to its intercept fee too severe. At a 6,000 maximum, the hunter made 2,853 cr/min before equipment purchases. Raising that maximum to 14,000 brought operating income to 4,711. Tier III hunters still came in 11% below target. The rate varies with losses.
+
+Smuggling used the same flight driver for a separate eight-minute sample per tier at seed 4242. Each departure took one generated dark run of 4 / 5 / 7 units on a fixed local circuit. The pilot switched off the transponder. All 22 release and 19 revised runs delivered. This measures a supplied route, excluding time spent unlocking or finding a den.
+
+The field review ran 26 mining and 23 salvage claims per build at seed 4242, using the harness’s travel and handling allowances. Charter estimates use actual offers for the Prospector at Boreal and Atlas at Ember Quarry, charted round trips of 220 and 250 seconds, 45 seconds handling, and observed field work of 71 and 36 seconds for the 20- and 10-unit seams or 16 seconds for two salvage units. The estimates exclude interruptions and return-leg combat. Charter rates, especially salvage, can exceed par on an uninterrupted trip.
+
+### Isolated encounters
+
+| Credits per active minute | I | II | III |
+| --- | ---: | ---: | ---: |
+| Port raid with defenders | 12,491 → 4,160 | 19,376 → 6,642 | 27,191 → 12,012 |
+| Ash Gambit convoy call | 8,717 → 3,625 | 13,163 → 6,126 | 13,953 → 6,667 |
+| Faction patrol | Loss → loss | 145,535 → 37,396 | No posting sampled |
+
+These are one-off combat checks at seed 4242, including flight bounties, from engagement to resolution. They omit travel, docking, maintenance and the long wait between events. They cannot be treated as repeatable career income. Port raids took 24 → 58, 21 → 56 and 19 → 53 seconds. The Haven ace patrol defeated the starter on both builds. The Nacre patrol took 18.5 → 52.2 seconds. No tier III faction patrol was available in the sampled boards. The convoy is one representative route event. Other event payouts are listed below.
+
+## Entry audit
+
+Minimum distance in units at placement, rounded to the closest unit, from matched seed 4242 fixtures. These are sample minima. The enforced limits for fresh combat arrivals are 1,500 and 2,000. The checks use the pilot’s current position and consume the renderer’s jump cue. Saved positions, already visible pilots changing sides, pre-existing ships beyond radar and physical hangar launches retain continuity.
+
+| Entry path | Release | Revised |
+| --- | ---: | ---: |
+| Salvage ambush | 119 | 1,700 |
+| Mining dispute | 150 | 1,700 |
+| Jump point | 849 | 1,649 |
+| Veil | 546 | 1,700 |
+| Hostile corvette | 346 | 1,700 |
+| Wardline | 1,180 | 1,700 |
+| Thunderhead | 539 | 1,700 |
+| Crucible | 721 | 1,740 |
+| Jurisdiction hunters | 400 | 1,700 |
+| Rival and escort | 1,200 | 1,700 |
+| Sighting and escort | 656 | 1,700 |
+| Hyperdrive intercept | 739 | 1,567 |
+| Convoy distress | 1,208 | 1,700 |
+| Direct warrant | 779 | 1,700 |
+| Ambient raider | 780 | 1,700 |
+| Following a local jump | 520 | 1,700 |
+| Planned bounty | 774 | 1,700 |
+| Port raid | 800 | 1,700 |
+| Gate nest | 774 | 1,674 |
+| Ash Moth, Paul rescue and recorder openings | 247 | 1,700 |
+| Redwake patrol | 2,018 | 1,700 |
+
+The moving-pilot regression advances four seconds into the warning, verifies that nothing has arrived, then checks every slot after the fifth second. The three full tutorial simulations saw reinforcement minima of 1,701, 1,746 and 1,656 respectively.
+
+## Tuning ledger
+
+All pay figures are in credits before existing multipliers unless specified. The gear, rarity weights, hull values, flight controls, steering, Arena tuning, campaign recordings and release version are unchanged.
+
+| Combat setting | Release | Revised |
+| --- | --- | --- |
+| Hostile career and tutorial fighter shields | Fitted | 1.5 × fitted |
+| Raid bands at danger .30 and .65 | 1 / 1–2 / 1–3 | 1–2 at equal odds / 2–3 / 2–4 |
+| Ordinary raid groups | One | Up to three on entry, then one plus any fourth fighter |
+| Warrant, patrol and port raid scouts | Some jobs had no scouts | Add one novice in I, two in II and III, or two novices and a veteran for III with no prior scouts. Add one novice to each prior scouting group. |
+| Tier I Morrigan ace escort | None | One |
+| Arriving / active fighters | 2 / 3 | 3 / 4 |
+| Prologue ships | 1 / 2 / 4 / 5 | 1+1 / 2+1 / 3+2 / 3+3 |
+| Wave radius / expanded radius / minimum | 800 / 1,200 / 500 | 1,700 / 1,900 / 1,500 |
+| Generic fresh hostile placement | Authored offset, sometimes shortened to 80% or 60% | Keep valid 1,500–2,000 ranges, otherwise project to 1,700. Search at 1,900 and 1,600 as needed. |
+| Ambient raid distance by index i | 700 + 90i + 0–140 | 1,500 + 100i + 0–100 |
+| Jump intercept minimum | 700 | 1,500 |
+| Local pursuit distance | 500 + 70i | 1,700 + 50i, recheck every 0.5 s if blocked |
+| Hunters / random rival / contracted rival | 400 / 1,000–2,000 / 1,200 | 1,700 / 1,500–2,000 / 1,700 |
+| Hideout / other bounty aim | 800 / 700–950 | 1,700 / 1,600–1,900 |
+| Gate nest offset | 700 | 1,700 |
+| Crucible guard post range | 100–1,200 | 1,500–2,000 |
+| Prologue aim | 240 + 95i, patrol near radar edge | 1,700 with bearing and clearance checks |
+
+The hostile bearing search adds vertical angles of ±45° and ±90° to the original 0° and ±15°. Fresh individual entries allow 25 units of clearance by default and check existing ships with 20 extra units. Warrant formations retain their own 45-unit clearance and 60-unit spacing. The warning lasts five seconds. The career timer allows the next group immediately after a wipe, after ten seconds with one survivor or after thirty with more, subject to the live cap. A blocked wave expands its search after ten seconds and can use physically clear cover after twenty. Raid reserves cancel on payment, system change, departure, docking or travel beyond 3,000 units from the encounter. The story waits for Ash Moth’s defeat or capture before her reinforcement. Other scripted groups wait until at most one original fighter remains. Paying a demand cancels the raid reserve. Gate nest rosters retain their saved guard counts. Existing version-one warrant plans retain their original roster, slot seeds and fees.
+
+| Price or fee | Release | Revised |
+| --- | ---: | ---: |
+| Trip / planet approach / rank | 4,500 / 1,500 / 500 | 3,000 / 1,000 / 300 |
+| First gate / further gates | 4,000 / 3,000 | 3,000 / 2,000 |
+| Full lot per unit I / II / III | 150 / 1,500 / 1,800 | 100 / 900 / 1,000 |
+| Smaller parcels per unit | 150 | 100 |
+| Express bonus per charted second | 50 | 35 |
+| Mining base / per unit | 10,000 / 550 | 7,000 / 350 |
+| Assay supplement / per sample unit | 3,000 / 450 | 2,000 / 300 |
+| Salvage base / per unit | 18,500 / 1,000 | 12,500 / 650 |
+| Warrant base / veteran / ace | 2,500 / 2,000 / 4,000 | 2,000 / 1,500 / 3,000 |
+| Each hull tier above I / escort | 3,500 / 4,500 | 2,500 / 3,000 |
+| Dedicated intercept maxima | 8,000 / 30,000 / 60,000 | 14,000 / 20,000 / 50,000 |
+| Maximum III with relief before combat share | 72,000 | 60,000 |
+| Added scout or arrival, local | 500 | 300 |
+| Added scout or arrival, remote | 1,000 / 1,500 / 2,500 | 700 / 1,000 / 1,500 |
+| Pirate base / named mark | 170–420 / 900 | 100–300 / 600 |
+| Flight bounty per regional tier above I, hull tier / veteran / ace | 500 / 500 / 1,000 | 300 / 300 / 600 |
+| Rival per meeting, warrant / flight | 1,000 / 500 | 700 / 300 |
+| Port raid | 5,000 | 3,500 |
+| Survey or patrol report | 900–1,500 | 600–1,000 |
+| Chart, before ×2.5 | 900 + 600 × danger | 600 + 400 × danger |
+| Power / repairs, by variant | 1,200 or 900 / 1,800 or 1,200 | 800 or 600 / 1,200 or 800 |
+| Escort / returned goods | 1,600 or 1,300 / 1,600 or 1,400 | 1,100 or 900 / 1,100 or 900 |
+| Negotiation / taking a side | 1,400 or 1,500 / 2,200 or 2,300 | 900 or 1,000 / 1,500 |
+| Skirmish base | 1,500 | 1,000 |
+| Survivor pod / Ash Gambit | 2,000 / 2,000 | 1,300 / 1,300 |
+
+Smuggling and express retain their 30% and 15% premiums on the revised freight fee. Charters use the revised field and gate fees. The recorded Lantern call still pays its promised 2,000 per surviving ship. Threatened cargo, optional contraband, equipment drops and trade prices keep their existing rules.
+
+## Board reproduction and safeguards
+
+At Helix in prologue free flight, seed 4242, board cycle 1, the release offered both public bounties `helix-1-5-26278` and `helix-1-6-38026` at Mourning Line. Both could be accepted. Tala Ulan “Glass Jackal” and Eli Vek “Hollowpoint” were distinct pilots. The closed gate skipped wave planning, so both jobs could spawn at the same encounter. Settling the first ID in isolation paid once and left the other active. A single kill paying two identical IDs was not reproduced.
+
+The board now reserves a callsign, hideout or unordered lane across accepted combat jobs. A conflict uses another site in the same system where possible. Different boards cannot sell the pilot a second claim on an accepted fight. Stale offers face the same check at acceptance. A system with too few safe lanes fills a competing sweep slot with freight. The prologue now uses the same wave ownership and settlement rules as other careers.
+
+## Files and verification
+
+- The rules live in `AGENTS.md`. The board and reward formulas live in `missions.js`, `warrantPlan.js`, `distressData.js`, `distressEvents.js`, `careerMemory.js`, `careerWaves.js` and `game.js`.
+- Entry and durability changes also touch `careerDanger.js`, `combatTravel.js`, `jumpArrival.js`, `exploration.js`, `locations/crucibleFlight.js`, `locations/veil.js` and the physical carrier-launch branch in `arenaBattle.js`.
+- `tutorialCampaign.js`, `tutorialRuntime.js`, `tutorialText.js`, `i18n-de.js` and the silent rows of `authoring/voice/script.json` track the new objectives. All spoken rows were compared with the checked-in inventory and matched.
+- `tests/integration/career-arrivals.test.mjs` and `career-contract-conflicts.test.mjs` cover entry and conflicting contracts. The existing career, tutorial, save, collision, equipment and targeting fixtures account for the longer approach. Browser tutorial scripts advance through both waves. The flight review used the headless simulation. Browser rendering and phone performance were not measured.
+
+The final `npm test` run passed all 2,324 tests with no skips. The isolated collider rerun passed all 56 tests. Both used temporary links for the eight missing authoring support directories. The links were removed after each run. `npm run build` packaged the runtime successfully. No deployment, push or release was performed.
