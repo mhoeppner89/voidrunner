@@ -13833,7 +13833,9 @@ export class GameSession extends FieldCollision {
             // and patrols squawk normally. The combat simulator keeps everyone
             // lit: the arena is about fighting, not sneaking.
             dark: !this.arena && faction==='pirates' && !missionId,
-            bountyValue: faction==='pirates' ? (role==='bounty'?900:randomInt(rng,170,420)) : 0,
+            bountyValue: faction !== 'pirates' ? 0
+                : role === 'bounty' ? (this.arena ? 900 : 600)
+                : this.arena ? randomInt(rng,170,420) : randomInt(rng,100,300),
             // Hunters (pirates and their escorts) can roll an emergent mug when
             // they close on the player mid-lane (see shipAI.js). Patrols and
             // bounty hunters never shake anyone down.
@@ -13913,8 +13915,8 @@ export class GameSession extends FieldCollision {
         };
         // Keep the original bounty roll and the Arena roster deterministic.
         if (!this.arena && ship.bountyValue > 0) {
-            const skill = pilot.tier === 'ace' ? 1000 : pilot.tier === 'veteran' ? 500 : 0;
-            ship.bountyValue += ((fleetOptions.postedTier ?? careerLootTier(region)) - 1) * (500 * (SHIPS[hullId]?.tier ?? 1) + skill);
+            const skill = pilot.tier === 'ace' ? 600 : pilot.tier === 'veteran' ? 300 : 0;
+            ship.bountyValue += ((fleetOptions.postedTier ?? careerLootTier(region)) - 1) * (300 * (SHIPS[hullId]?.tier ?? 1) + skill);
         }
         const parked = fleetOptions.parkedFighter;
         ship.combatFit = parked?.combatFit ?? createEnemyLoadout(ship, fleetOptions.fitSeed ? Math.floor(seededRandom(spawnSeed+':fit')()*10000) : index, fleetOptions.fit);

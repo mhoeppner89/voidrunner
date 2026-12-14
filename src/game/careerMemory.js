@@ -206,7 +206,7 @@ export function spawnRival(s,position,mission,restoring=false) {
     lead.combatFit.weaponDefinitions[lead.combatFit.gunIndices.indexOf(fitted.index)]=weaponForOutfit(fitted.item.id);
     r.voiceSeed??=lead.voiceSeed;
     r.voiceId??=lead.voiceId??null;
-    Object.assign(lead,{rival:true,noSurrender:true,recognizesPlayer:false,hostile:true,authorizedTarget:true,dark:false,bountyValue:500*r.meetings});
+    Object.assign(lead,{rival:true,noSurrender:true,recognizesPlayer:false,hostile:true,authorizedTarget:true,dark:false,bountyValue:300*r.meetings});
     const wingmen=[];
     if(snapshot){
         Object.assign(lead,{hull:snapshot.hull,shield:snapshot.shield,playerHullDamage:snapshot.playerHullDamage,escapeAt:snapshot.escapeAt});
@@ -246,7 +246,7 @@ export function endRival(s,ship,attackerId) {
     if(attackerId==='player'){
         recordDeed(s, 'rival', r.callsign);
         if(warrant)ship.missionId=warrant.id;
-        ship.bountyValue=500*r.meetings;
+        ship.bountyValue=300*r.meetings;
         ship.prizeGunId=primary(ship)?.item.id;
     }
     if(warrant && attackerId!=='player')failMission(s.save,warrant);

@@ -19,7 +19,7 @@ test('advertised wings survive promotion, reload and spawning', () => {
             offer = generateMissionOffers('helix', save, 7, cycle).find(m => m.kind === 'bounty'
                 && m.hideout && m.escortCount === count && LOCATIONS[m.targetZone].systemId === save.player.systemId);
         assert.ok(offer);
-        const wording = count ? 'Flies with one wingman.' : 'Flies solo.';
+        const wording = count ? 'follows with a wingman.' : 'brings up the rear.';
         assert.ok(offer.briefing.includes(wording));
         save.world.offers.helix = [offer];
         assert.ok(acceptMission(save, 'helix', offer.id).ok);
@@ -45,25 +45,25 @@ test('advertised wings survive promotion, reload and spawning', () => {
     }
 });
 
-test('a tier I Morrigan ace posts solo and keeps the disclosed roster after reload', () => {
+test('a tier I Morrigan ace posts with an escort and keeps the disclosed roster after reload', () => {
     const save = createNewSave(4242, {tutorial:false});
     save.player.guildRank.bounty = 2;
     const mark = generateMissionOffers('helix',save,7,10).find(m => m.id === 'helix-10-5-64482');
     assert.equal(mark.pilot.tier, 'ace');
     assert.equal(mark.hullId, 'demon');
     assert.equal(mark.plan.tier, 1);
-    assert.equal(mark.escortCount, 0);
-    assert.deepEqual(mark.plan.groups, [[0]]);
-    assert.match(mark.briefing, /Flies solo\./);
-    assert.equal(mark.reward, warrantReward('helix',mark.warrantDestination,'ace','demon',0,2,save.world));
+    assert.equal(mark.escortCount, 1);
+    assert.deepEqual(mark.plan.groups, [[1],[0,2]]);
+    assert.match(mark.briefing, /follows with a wingman\./);
+    assert.equal(mark.reward, warrantReward('helix',mark.warrantDestination,'ace','demon',1,2,save.world)+mark.plan.premium);
     save.world.offers.helix = [mark];
     assert.ok(acceptMission(save,'helix',mark.id).ok);
-    assert.equal(hydrateSave(structuredClone(save)).activeMissions[0].escortCount, 0);
+    assert.equal(hydrateSave(structuredClone(save)).activeMissions[0].escortCount, 1);
 
     // Reconstruct the same slot as it appeared on an older board.
     const active = save.activeMissions[0];
     active.escortCount = 1;
-    active.plan = warrantPlan(active,save.world.seed,1);
+    active.plan = warrantPlan(active,save.world.seed,1,1);
     active.reward = 17050;
     const old = hydrateSave(save).activeMissions[0];
     assert.deepEqual(old.plan.groups, [[0,1]]);
@@ -76,8 +76,8 @@ test('the board fixes the short hideout bonus through a refit, reload and settle
     for (const legacy of [false,true]) {
         const save = createNewSave(4242, {tutorial:false});
         const mark = generateMissionOffers(port,save,7,0).find(m => m.targetZone === 'slatefall:slategate');
-        // 4,576 km, plus the reserved 60% of a 24,000 cr combat fee.
-        assert.equal(mark.complication.bonus, 41440 + 14400);
+        // 4,576 km, plus the reserved 60% of the combat fee.
+        assert.equal(mark.complication.bonus, 34533 + 10800);
         if (legacy) mark.complication.bonus = 60000 + 14400;
         const quoted = mark.complication.bonus, before = save.player.credits;
         save.world.offers[port] = [mark];
@@ -101,9 +101,9 @@ test('a long local lane and a remote hideout keep the full regional intercept bo
     const remote = board.find(m => m.targetZone === 'coppercut:talus');
     for (const mark of [lane,remote]) {
         const fee = warrantReward(origin,mark.warrantDestination,mark.pilot.tier,mark.hullId,mark.escortCount,0,save.world);
-        assert.equal(mark.reward + mark.complication.bonus, fee + mark.plan.premium + 60000);
+        assert.equal(mark.reward + mark.complication.bonus, fee + mark.plan.premium + 50000);
     }
-    assert.equal(remote.reward - remote.plan.premium, 16000);
+    assert.equal(remote.reward - remote.plan.premium, 12000);
 });
 
 test('a tier III warrant keeps its pilot, hull and premium after promotion and reload', () => {
@@ -159,7 +159,7 @@ test('a tier III warrant keeps its pilot, hull and premium after promotion and r
 test('the first gate, a tougher mark and its wingman earn separate premiums', () => {
     const pay = (zone, tier = 'veteran', hull = 'scrapper', escorts = 0) =>
         warrantReward('helix', zone, tier, hull, escorts, 1);
-    assert.equal(pay('march-breakwater-bastion') - pay('rook'), 4000);
+    assert.equal(pay('march-breakwater-bastion') - pay('rook'), 3000);
     assert.ok(pay('rook', 'ace') > pay('rook'));
     assert.ok(pay('rook', 'ace', 'demon', 1) > pay('rook', 'ace', 'demon'));
     assert.equal(journeySeconds('helix','rook'), 20);
@@ -174,7 +174,7 @@ test('the first gate, a tougher mark and its wingman earn separate premiums', ()
     assert.ok(acceptMission(save, 'helix', express.id).ok);
     const seconds = journeySeconds('helix', express.destination);
     assert.equal(express.complication.bonusDeadline, 100 + seconds + 30);
-    assert.equal(express.complication.bonus, seconds * 50);
+    assert.equal(express.complication.bonus, seconds * 35);
 });
 
 test('the intercept bonus is separate from the guaranteed warrant and bond', () => {
@@ -187,7 +187,7 @@ test('the intercept bonus is separate from the guaranteed warrant and bond', () 
         checkWarrantCargo(save);
         p.cargo = {};
         assert.ok(completeBountyMission(save,mark.id).ok);
-        assert.equal(p.credits, before + mark.reward + (cargo.ore ? 0 : 8000));
+        assert.equal(p.credits, before + mark.reward + (cargo.ore ? 0 : 14000));
     }
 });
 
@@ -226,9 +226,9 @@ test('the route sets sealed freight rates and only an empty departure earns the 
     save.player.shipId = 'lancer';
     save.player.outfitting = createOutfittingState(['lancer']);
     for (const [from, to, extra, rate, risk, bonus] of [
-        ['helix', 'rook', 0, 150, 1, 8000],
-        ['rivet-yard', 'towline-exchange', 1, 1500, 1.3, 20336],
-        ['slatefall-slatefall-quarry', 'claim-step', 3, 1800, 1.6, 41440],
+        ['helix', 'rook', 0, 100, 1, 14000],
+        ['rivet-yard', 'towline-exchange', 1, 900, 1.3, 13557],
+        ['slatefall-slatefall-quarry', 'claim-step', 3, 1000, 1.6, 34533],
     ]) {
         const board = Array.from({length: 10}, (_, i) => generateMissionOffers(from, save, 7, i)).flat();
         const jobs = board.filter(m => m.destination === to && ['delivery', 'transport'].includes(m.kind));
@@ -237,7 +237,7 @@ test('the route sets sealed freight rates and only an empty departure earns the 
             const express = job.kind === 'transport';
             const lot = job.quantity - extra;
             assert.ok(lot >= (express ? 2 : 3) && lot <= (express ? 5 : 6));
-            assert.equal(job.reward, Math.round((4500 + rate * job.quantity) * risk * (express ? 1.15 : 1)));
+            assert.equal(job.reward, Math.round((3000 + rate * job.quantity) * risk * (express ? 1.15 : 1)));
         }
         const mark = board.find(m => m.kind === 'bounty' && m.hideout && LOCATIONS[m.targetZone].systemId === LOCATIONS[from].systemId);
         const purse = warrantReward(from, mark.warrantDestination, mark.pilot.tier, mark.hullId, mark.escortCount, 0);
@@ -251,9 +251,9 @@ test('the route sets sealed freight rates and only an empty departure earns the 
         assert.equal(mark.complication.intact, false);
         save.activeMissions = [];
     }
-    assert.equal(warrantReward('helix', 'rook', 'ace', 'demon', 1, 1), 15000);
-    assert.equal(warrantReward('rivet-yard', 'towline-exchange', 'ace', 'demon', 1, 1), 24375);
-    assert.equal(warrantReward('slatefall-slatefall-quarry', 'claim-step', 'ace', 'lancer', 1, 1), 44400);
+    assert.equal(warrantReward('helix', 'rook', 'ace', 'demon', 1, 1), 10800);
+    assert.equal(warrantReward('rivet-yard', 'towline-exchange', 'ace', 'demon', 1, 1), 17550);
+    assert.equal(warrantReward('slatefall-slatefall-quarry', 'claim-step', 'ace', 'lancer', 1, 1), 31920);
 });
 
 test('a lone local destination cannot turn every Hestia posting into a tier III bulk lot', () => {
@@ -264,7 +264,7 @@ test('a lone local destination cannot turn every Hestia posting into a tier III 
     const bulk = small.filter(m => m.quantity >= 5);
     assert.ok(bulk.length > 0 && bulk.length < small.length * .2);
     for (const m of small.filter(m => m.quantity < 5))
-        assert.equal(m.reward, Math.round((4500 + 150 * m.quantity) * 1.6 * (m.kind === 'transport' ? 1.15 : 1)));
+        assert.equal(m.reward, Math.round((3000 + 100 * m.quantity) * 1.6 * (m.kind === 'transport' ? 1.15 : 1)));
     save.player.shipId = 'lancer';
     save.player.outfitting = createOutfittingState(['lancer']);
     const large = local();
@@ -276,8 +276,8 @@ test('a lone local destination cannot turn every Hestia posting into a tier III 
 
 test('regional desks charter one industrial ship for one real field deposit and the return voyage', () => {
     for (const [port, shipId, tier, gates, risk] of [
-        ['boreal-boreal', 'prospector', 2, 10000, 1.3],
-        ['ember-drift-ember-quarry', 'atlas', 3, 13000, 1.6],
+        ['boreal-boreal', 'prospector', 2, 7000, 1.3],
+        ['ember-drift-ember-quarry', 'atlas', 3, 9000, 1.6],
     ]) {
         const save = createNewSave(4242);
         assert.ok(!generateMissionOffers(port, save).some(m => m.fieldCharter));
@@ -287,8 +287,8 @@ test('regional desks charter one industrial ship for one real field deposit and 
         const [mine, salvage] = board.filter(m => m.fieldCharter);
         assert.equal(mine.kind, 'mining');
         assert.equal(salvage.kind, 'salvage');
-        assert.equal(mine.reward, Math.round((gates + tier * (10000 + mine.quantity * 550 + gates)) * risk));
-        assert.equal(salvage.reward, Math.round((gates + tier * (18500 + salvage.quantity * 1000 + gates)) * risk));
+        assert.equal(mine.reward, Math.round((gates + tier * (7000 + mine.quantity * 350 + gates)) * risk));
+        assert.equal(salvage.reward, Math.round((gates + tier * (12500 + salvage.quantity * 650 + gates)) * risk));
         assert.equal(missionTargetId(save, mine), 'shardbelt');
         assert.equal(missionTargetId(save, salvage), 'mourning-line');
         assert.equal(mine.alternative, undefined);

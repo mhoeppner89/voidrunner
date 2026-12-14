@@ -23,7 +23,7 @@ const distanceSq = (a,b) => (a[0]-b[0])**2 + (a[1]-b[1])**2 + (a[2]-b[2])**2;
 const fighting = ship => ship.hull > 0 && !ship.surrendered && !ship.captured && !ship.poweredDown;
 const siteOf = job => job.zone ?? job.targetZone;
 
-const RAID_COOLDOWN = 1800, RAID_JITTER = 900, RAID_REWARD = 5000;
+const RAID_COOLDOWN = 1800, RAID_JITTER = 900, RAID_REWARD = 3500;
 function raidDue(world) {
     return world.time + RAID_COOLDOWN + seededRandom(world.seed + ':port-raid:' + world.time)()*RAID_JITTER;
 }

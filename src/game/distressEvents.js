@@ -296,7 +296,7 @@ export const DistressMethods = {
                 const winner = fighters[0];
                 if (!winner || winner.faction !== p.side) return this.finishDistress(active, p.side ? 'failed' : 'declined');
                 this.sayPilotLine(winner, SKIRMISH_THANKS[p.side], {tier: 'tactical'});
-                const reward = Math.round(1500 * dangerPay(this.careerRegionAt(active.position).danger));
+                const reward = Math.round(1000 * dangerPay(this.careerRegionAt(active.position).danger));
                 return this.finishDistress(active, 'won', {reward});
             }
         } else if (active.variant === 'sighting' && active.phase === 'involved') {
@@ -1015,7 +1015,8 @@ export const DistressMethods = {
             active.deadline = now + 240;
             this.retargetDistress(active);
             this.setDistressMonitor(active);
-            this.ui?.pushEvent?.(distressText(['Du bist im Kampf · 2.000 cr pro Schiff, das durchkommt.', 'You are in the fight · 2,000 cr per ship that makes it out.']), 'warning', 5600, t('ESCORT ENGAGED'));
+            const pay = formatCredits(distressSetup(active.variant, active.setup).reward);
+            this.ui?.pushEvent?.(distressText([`Du bist im Kampf · ${pay} pro Schiff, das durchkommt.`, `You are in the fight · ${pay} per ship that makes it out.`]), 'warning', 5600, t('ESCORT ENGAGED'));
         }
     },
 
@@ -1274,7 +1275,7 @@ export const DistressMethods = {
             const raiders = eventRaiders(this, active);
             const victims = liveEventShips(this, active, ship => ship.distressRole !== 'pirate');
             if (active.phase === 'involved' && raiders.length === 0 && victims.length > 0) {
-                const reward = victims.length * DISTRESS_REWARD_PER_SURVIVOR;
+                const reward = victims.length * distressSetup(active.variant, active.setup).reward;
                 this.finishDistress(active, 'rescued', {
                     reward,
                     ...distressEnding(active, 'rescued', {reward: formatCredits(reward)}),

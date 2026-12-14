@@ -61,7 +61,7 @@ export const DISTRESS_INTERCEPTS = Object.freeze([
         'I have a few hours of air left. After that it does not matter. Please hurry.'],
 ]);
 export const DISTRESS_INTERCEPT_COUNT = DISTRESS_INTERCEPTS.length;
-export const DISTRESS_REWARD_PER_SURVIVOR = 2000;
+export const DISTRESS_REWARD_PER_SURVIVOR = 1300;
 export const DISTRESS_ANSWER_RANGE = 1400;
 export const DISTRESS_DISCOVER_RANGE = 2400;
 // New signals are logged beyond normal approach range so responding means
@@ -147,7 +147,7 @@ const VARIANTS = [
                     v('ash-1', 'Ash Gambit', 'mule', 'trader', [140, -30, 60]),
                     p('red-talon', 'Red Talon', 'scrapper', [-720, 90, -640]),
                 ],
-                victims: 1, raiders: 1, reward: 2000,
+                victims: 1, raiders: 1, reward: 1300,
                 labels: {
                     help: ['Ich hänge mich an den Raider.', 'I will get on that raider.'],
                     decline: ['Ohne Begleitschutz ist das kein Job.', 'With no escort left that is no job.'],
@@ -286,7 +286,7 @@ const VARIANTS = [
                     'Tallow to all. Our reactor is dead. A jump-start from your capacitor or we drift. Paying twelve hundred.'],
                 context: ['Ein Frachter hat noch Luft, aber keinen Strom.', 'A freighter still has air, but no power.'],
                 actors: [v('tallow', 'Tallow', 'mule', 'trader', [0, 0, 0])],
-                energy: 40, payment: 1200,
+                energy: 40, payment: 800,
                 labels: {
                     give: ['{energy} Energie rüber · {payment} cr.', '{energy} energy across · {payment} cr.'],
                     donate: ['Ohne Bezahlung — Hauptsache raus hier.', 'No payment — just get them clear of here.'],
@@ -309,7 +309,7 @@ const VARIANTS = [
                     'Nettle here. My reactor will not restart. One jolt of power and I can make it back to Rook. Paying what I have.'],
                 context: ['Ein Prospektor ohne Reserve, weit draußen.', 'A prospector with no reserve, far out.'],
                 actors: [v('nettle', 'Nettle', 'prospector', 'miner', [0, 0, 0])],
-                energy: 30, payment: 900,
+                energy: 30, payment: 600,
                 labels: {
                     give: ['{energy} Energie abzweigen · {payment} cr.', '{energy} energy tapped off · {payment} cr.'],
                     donate: ['Umsonst. Du bist weit genug draußen.', 'Free of charge. You are far enough out as it is.'],
@@ -341,7 +341,7 @@ const VARIANTS = [
                     'Orchard Star, machinery failure. Two units of spare parts and the coolant pump runs again. We pay eighteen hundred.'],
                 context: ['Ein Frachter hängt an einer defekten Pumpe.', 'A freighter is stuck on a broken pump.'],
                 actors: [v('orchard', 'Orchard Star', 'mule', 'trader', [0, 0, 0])],
-                parts: 2, payment: 1800, repairTarget: 0.62,
+                parts: 2, payment: 1200, repairTarget: 0.62,
                 labels: {
                     parts: ['{parts} Einheiten rüber, dann läuft die Pumpe.', '{parts} units across and the pump runs.'],
                     crew: ['Ich komme rüber und halte die Pumpe.', 'I will come over and hold the pump.'],
@@ -360,7 +360,7 @@ const VARIANTS = [
                     'Calder here. Crack in the feed arm, one unit of spare parts short. Paying twelve hundred — for the parts or for a pair of skilled hands.'],
                 context: ['Ein Prospektor kann sich nicht mehr bewegen.', 'A prospector cannot move any more.'],
                 actors: [v('calder', 'Calder', 'prospector', 'miner', [0, 0, 0])],
-                parts: 1, payment: 1200, repairTarget: 0.58,
+                parts: 1, payment: 800, repairTarget: 0.58,
                 labels: {
                     parts: ['Die eine Einheit gehört dir.', 'The one unit is yours.'],
                     crew: ['Ich halte den Arm, du schweißt.', 'I hold the arm, you weld.'],
@@ -388,7 +388,7 @@ const VARIANTS = [
                     'Hollow Tide. The hit took out our nav computer — we can see the field, but we cannot get through it. And the solar front is inbound. Fly us out and the company pays.'],
                 context: ['Ein Frachter ohne Navigation, und ein Sturm im Anflug.', 'A freighter with no navigation, and a storm on the way.'],
                 actors: [v('tide', 'Hollow Tide', 'mule', 'trader', [0, 0, 0])],
-                payment: 1600,
+                payment: 1100,
                 labels: {
                     accept: ['MISSION ANNEHMEN · Bojen für die Tide legen', 'ACCEPT MISSION · lay beacons for the Tide'],
                     decline: ['Ich fliege nicht in das Feld.', 'I am not flying into that field.'],
@@ -414,7 +414,7 @@ const VARIANTS = [
                     'Sable here. My nav is scrap, there is a field turning between me and open space, and a storm is building outside. Lay me beacons and I will fly your trail.'],
                 context: ['Ein Prospektor ohne Nav, zwischen ihm und dem Sprung ein Trümmerfeld.', 'A prospector with no nav, a debris field between it and the jump.'],
                 actors: [v('sable', 'Sable', 'prospector', 'miner', [0, 0, 0])],
-                payment: 1300,
+                payment: 900,
                 labels: {
                     accept: ['MISSION ANNEHMEN · Spur für Sable legen', 'ACCEPT MISSION · lay a trail for Sable'],
                     decline: ['Such dir einen anderen Lotsen.', 'Find another pilot.'],
@@ -449,7 +449,7 @@ const VARIANTS = [
                     'Copper Wren, mayday. Three containers tore loose in the evasive burn. Bring them back and sixteen hundred is yours.'],
                 context: ['Drei Container treiben zwischen den Trümmern.', 'Three containers are drifting among the debris.'],
                 actors: [v('wren', 'Copper Wren', 'mule', 'trader', [0, 0, 0])],
-                containers: [{commodity: 'electronics', quantity: 3}], returnPayment: 1600,
+                containers: [{commodity: 'electronics', quantity: 3}], returnPayment: 1100,
                 labels: {
                     recover: ['Ich sammle die drei Container ein.', 'I will collect all three containers.'],
                     keep: ['Drei Container Elektronik — die nehme ich.', 'Three containers of electronics — those are mine.'],
@@ -472,7 +472,7 @@ const VARIANTS = [
                     'Ember here. Two medical cases are drifting beside me. Bring them in and you get fourteen hundred.'],
                 context: ['Zwei medizinische Behälter, und ein Prospektor ohne Greifer.', 'Two medical cases, and a prospector with no grabber.'],
                 actors: [v('ember', 'Ember', 'prospector', 'miner', [0, 0, 0])],
-                containers: [{commodity: 'medicine', quantity: 2}], returnPayment: 1400,
+                containers: [{commodity: 'medicine', quantity: 2}], returnPayment: 900,
                 labels: {
                     recover: ['Ich hole die beiden Kisten.', 'I will fetch both cases.'],
                     keep: ['Medikamente finden immer einen Käufer.', 'Medicine always finds a buyer.'],
@@ -508,7 +508,7 @@ const VARIANTS = [
                     {key: 'gannet', name: 'Gannet Recovery', hullId: 'prospector', role: 'miner', offset: [260, -30, 0], faction: 'independents', neutral: true},
                 ],
                 rival: 'gannet', wreckName: 'Meridian Spindle',
-                negotiate: 1400, support: 2200,
+                negotiate: 900, support: 1500,
                 labels: {
                     negotiate: ['Teilt die Spindle, dann fliegt jeder heim.', 'Split the Spindle and everyone flies home.'],
                     decline: ['Zwei Crews, ein Wrack — regelt es selbst.', 'Two crews, one wreck — settle it yourselves.'],
@@ -534,7 +534,7 @@ const VARIANTS = [
                     {key: 'rook-field', name: 'Rook Field Services', hullId: 'mule', role: 'trader', offset: [280, -40, -40], faction: 'independents', neutral: true},
                 ],
                 rival: 'rook-field', wreckName: 'Meridian Spindle',
-                negotiate: 1500, support: 2300,
+                negotiate: 1000, support: 1500,
                 labels: {
                     negotiate: ['Halb Blue Hour, halb Rook — dann ist es vorbei.', 'Half to Blue Hour, half to Rook — then it is over.'],
                     decline: ['Ich bin kein Schiedsrichter.', 'I am not a referee.'],
