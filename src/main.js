@@ -922,6 +922,27 @@ else if (DRONE_TEST_MODE) {
         window.__DRONE_TEST_READY__ = true;
     });
 }
+else if (devPreviewParams.get('test') === 'chapter1') {
+    // Playtest start for The Last Call: a fresh post-prologue career docked at
+    // Helix in a stock Mercury, with Mara's call due on the first launch.
+    // Replaces the career save on this origin only.
+    document.title = 'Voidrunner — Chapter 1 Test';
+    beginSession('new', undefined, false).then((runtime) => {
+        if (!runtime)
+            return;
+        const {player} = runtime.save;
+        if (player.shipId !== 'talon') {
+            const credits = player.credits;
+            player.credits = 10_000_000;
+            runtime.buyShip('talon');
+            player.credits = credits;
+        }
+        if (runtime.save.story?.ch1 && !runtime.save.story.ch1.step) runtime.save.story.ch1.elapsed = 20 * 60;
+        runtime.ui.refreshDock(runtime.save);
+        runtime.persistSave();
+        window.__CHAPTER1_TEST_READY__ = true;
+    });
+}
 else if (debrisCollisionTest) {
     document.title = 'Voidrunner — Debris Collision Test';
     beginSession('arena', {
