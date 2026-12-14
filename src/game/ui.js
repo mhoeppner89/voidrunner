@@ -39,7 +39,7 @@ import { shipTopDownProfile, shipProfilePath } from './shipTopDownProfile.js';
 import { defaultSettings, saveGame } from './save.js';
 import { getLanguage, t } from './i18n.js';
 import { PaintedCockpit, hasPaintedCockpit, paintedCockpitAssets } from './cockpitArtwork.js';
-import {storyPeople,storyConversation,storyObjective,finishStoryScene,COPY,SCRIP,storyCargo} from './storyCampaign.js';
+import {storyPeople,storyConversation,storyObjective,finishStoryScene,COPY,storyCargo} from './storyCampaign.js';
 import { BAR_MESSAGES, CAIRN_LEAD } from './localContracts.js';
 import { ADVENTURE_DIALOGUES, dialogueText } from './adventureDialogues.js';
 import { HULL_TRADE_IN_RATE, quoteShipTrade } from './shipTrade.js';
@@ -3306,7 +3306,7 @@ export class GameUI {
             this.denUnlockedAt(loc) ? tab('market:den', market === 'den', "SMUGGLER'S DEN", 'den') : '',
             hasAnyLocationService(loc, ['repair', 'ordnance']) ? tab('services', this.dockTerminal === 'services', 'SERVICES', 'repair', needsService ? '!' : undefined) : '',
             hasLocationService(loc, 'bar') ? tab('bar:people', bar === 'people', socialVenueKey(venue), 'bar') :
-                storyPeople(this.save,loc).some(p=>p.id==='tamsin-orl') ? tab('bar:people',bar==='people','Relay office','bar') : '',
+                storyPeople(this.save,loc).some(p=>p.role==='Relay office') ? tab('bar:people',bar==='people','Relay office','bar') : '',
             hasAnyLocationService(loc, ['missions', 'race']) ? tab('bar:missions', bar === 'missions', missionBoardKey(venue), 'contracts', offers.length || undefined) : '',
             this.localGuildIds().length ? tab('bar:guilds', bar === 'guilds', 'GUILDS', 'guilds') : '',
         ].filter(Boolean);
@@ -3567,6 +3567,7 @@ export class GameUI {
     static contractNote(save, entry) {
         if (entry.outcome !== 'completed') return '';
         const job = BAR_MESSAGES.get(entry.id);
+        if(job?.personId==='paul' && save.story?.ch1.paulDead)return '';
         if (!job) return '';
         const ledger = entry.id === 'paul-tag-1' && save.world.offers.cairn?.some(m => m.id === 'mourning-ledger-1');
         const line = job.receipt ? t(job.receipt) : t('Recorded message from {name}', {name: job.issuer});
@@ -3824,10 +3825,11 @@ export class GameUI {
     // not survive a migration. A skipped prologue never sent her anywhere, so
     // she stays - she is how that career hears the family story at all.
     contactInPort(person, locationId = this.dockLocation) {
+        if(person.id==='paul' && this.save.story?.ch1.paulDead)return false;
         if (locationId !== 'helix' || person.id !== 'rin-vek')
             return true;
         const step=this.save.story?.ch1.step;
-        if(step)return step===1 || step>=6;
+        if(step)return step===1 || step>=9;
         const quest = getTutorialQuest(this.save);
         if (!quest || quest.flags?.skipped === true)
             return true;
@@ -5792,9 +5794,9 @@ export class GameUI {
         // Resolve the same catalogue definition used by the inventory first.
         const definition=entry.kind==='equipment'?(OUTFIT_ITEMS[entry.item?.id]??OUTFIT_ITEMS[entry.item?.baseId]):entry.kind==='drone'?OUTFIT_ITEMS[entry.type+'-drone']:undefined;
         const item=definition?{...definition,...(entry.kind==='equipment'?entry.item:{}),baseName:definition.baseName??definition.name}:undefined;
-        const commodity=entry.kind==='cargo'?COMMODITIES[entry.tutorialRecorder||entry.commodity===SCRIP?'electronics':entry.commodity]:undefined;
+        const commodity=entry.kind==='cargo'?COMMODITIES[entry.tutorialRecorder||storyCargo[entry.commodity]?'electronics':entry.commodity]:undefined;
         if(!item&&!commodity)return;
-        const key=entry.commodity===SCRIP?SCRIP:entry.tutorialRecorder?'mission:flight-recorder':commodity?'cargo:'+commodity.id:entry.kind+':'+(entry.item?.id??entry.type);
+        const key=storyCargo[entry.commodity]?entry.commodity:entry.tutorialRecorder?'mission:flight-recorder':commodity?'cargo:'+commodity.id:entry.kind+':'+(entry.item?.id??entry.type);
         const queue=this.spacePickupQueue??=[];
         const current=this.spacePickupReceipt;
         const existing=current?.key===key&&current.until>(this.save?.world.time??0)?current:queue.find(p=>p.key===key);
@@ -5803,7 +5805,7 @@ export class GameUI {
         if(queue.length>=32)queue.shift();
         // Rare and better finds jump the queue and stay up longer.
         const rank=item&&entry.kind==='equipment'?rarityRank(item.rarity):0;
-        const receipt={key,quantity,item,rank,commodity:commodity?.id,name:entry.commodity===SCRIP?t(storyCargo[SCRIP]):entry.tutorialRecorder?t('Recorder'):commodity?t(commodity.name):equipmentName(item)};
+        const receipt={key,quantity,item,rank,commodity:commodity?.id,name:storyCargo[entry.commodity]?t(storyCargo[entry.commodity]):entry.tutorialRecorder?t('Recorder'):commodity?t(commodity.name):equipmentName(item)};
         if(rank>=2)queue.unshift(receipt);else queue.push(receipt);
     }
     updateSpacePickup() {

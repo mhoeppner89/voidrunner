@@ -1,5 +1,5 @@
 import {StoryRuntimeMethods,behindGate} from './storyRuntime.js';
-import {COPY,SCRIP,storyCargo,HOME,RELAY,READ_SECONDS} from './storyCampaign.js';
+import {COPY,SCRIP,storyCargo,HOME,RELAY,READ_SECONDS,TAG_READ} from './storyCampaign.js';
 import {groupSize, groupCount} from './warrantPlan.js';
 import {formation, tickRaidReserve, cancelReserve, checkPortRaid, checkpointBattle, interruptedBattle, leaveBattle, resolveBattleSlot, startBattle, suspendBattle, tickBattle} from './careerWaves.js';
 import { VoiceChannel } from './voiceChannel.js';
@@ -5271,6 +5271,7 @@ export class GameSession extends FieldCollision {
         this.addPlayerEmission(firstWeapon?.kind === 'mortar' ? 190 : firstWeapon?.kind === 'pdc' ? 70 : 105);
         this.pulsePlayerGun(firstWeapon);
         const anchors = SHIP_MOUNT_ANCHORS[player.shipId]?.guns;
+        if(this.storyGroup)this.storyUnderFire();
         const trim = firedCount > 1 ? 0.794 : 1; // -2 dB per voice in a chord.
         for (let i = 0; i < firedGuns.length; i++) {
             const weapon = firedGuns[i];
@@ -5508,6 +5509,7 @@ export class GameSession extends FieldCollision {
             this.addPlayerEmission(launcher.id === 'torpedo' ? 320 : 250);
             this.renderer.spawnMuzzleFlash(anchorX, anchorY, anchorZ, launcher.id === 'torpedo' ? 0xffa65e : 0xff7a42);
         }
+        if(actualFired && this.storyGroup)this.storyUnderFire();
         if(!actualFired){this.setOwnMonitorStatus(t('CAPACITOR LOW'), undefined, t('LOW ENERGY'));return;}
         if (mode === 'alternating') {
             const firedIndex = magazines.findIndex(entry=>entry.mount.id===firing[0].mount.id);
@@ -7747,8 +7749,7 @@ export class GameSession extends FieldCollision {
         if (spawnTraffic)
             this.spawnInitialTraffic();
         spawnCrew(this,true);
-        const storyExit=!this.arena && this.save.story?.ch1.step===5 && player.systemId===HOME;
-        if(storyExit)this.save.story.ch1.exited=true;
+        const storyExit=!this.arena && [5,8].includes(this.save.story?.ch1.step) && player.systemId===HOME;
         const intercepted = rollPiracy && !tutorialArrival && !storyExit ? this.spawnJumpPointPirates(route) : false;
         if(!this.arena)scheduleMemoryArrival(this,birthJump);
         if (announce) {
@@ -8241,6 +8242,12 @@ export class GameSession extends FieldCollision {
             }
             this.tmpD.set(slot*(ship.formationSpacing??45),10,ship.formationTrail??55).applyQuaternion(this.tmpQ.fromArray(leader.rotation)).add(this.tmpE.fromArray(leader.position)).toArray(ship.formationPoint);
             ship.destination=ship.formationPoint;this.updateTravelAI(ship,dt);
+        }else if(ship.storyRole==='tug'||ship.storyRole==='blockade'){
+            this.updateSensorAwareness(ship,dt);
+            ship.velocity.fill(0);
+        }else if(ship.storyRole==='courier'){
+            this.updateSensorAwareness(ship,dt);
+            this.updateTravelAI(ship,dt);
         }else if(ship.crewPilot) updateCrew(this,ship,dt);
         else if (ship.tutorialCompanion)
             this.updateTutorialCompanion(ship, dt);
@@ -8275,7 +8282,7 @@ export class GameSession extends FieldCollision {
             }
         }
         if(ship.crewPilot)return;
-        if (!this.arena?.observer && !ship.tutorialCompanion) {
+        if (!this.arena?.observer && !ship.tutorialCompanion && !ship.storyRole) {
             this.maybeRecognitionLine(ship, position, playerPosition);
             this.maybeProximityLine(ship, position, playerPosition);
             this.maybePilotLine(ship, position, playerPosition);
@@ -8283,7 +8290,7 @@ export class GameSession extends FieldCollision {
             // stack: a greeting never steals the floor from a fight.
             this.maybeNeutralChatter(ship, position, playerPosition);
         }
-        if (!this.arena && (!ship.encounterId || ship.fleeing) && position.distanceTo(playerPosition) > this.playerStats().radarRange * 1.3 && ship.lifetime > 40 && !(ship.pursuitLeaseUntil > this.save.world.time) && !ship.stationDock
+        if (!this.arena && !ship.storyRole && (!ship.encounterId || ship.fleeing) && position.distanceTo(playerPosition) > this.playerStats().radarRange * 1.3 && ship.lifetime > 40 && !(ship.pursuitLeaseUntil > this.save.world.time) && !ship.stationDock
             && !ship.relayPatrol && !ship.captured && !(ship.launchOwner&&ship.convoyLeader?.hull>0) && (!ship.capitalClass||TRAFFIC_HULLS[ship.variant]) && !ship.tutorialCompanion && !ship.tutorialEnemy && !ship.arenaRunEnemy && !ship.arenaRunWingman
             && (!ship.missionId || ship.nestId || ship.fleeing || ship.rival || ship.playerHullDamage>=ship.maxHull*.5 && rememberPilot(this,ship,'fled'))) {
             // An NPC hyperdrive hop: trade, smuggle, and flee pilots jump to
@@ -9448,6 +9455,8 @@ export class GameSession extends FieldCollision {
     // readout once the ship is scanned (see buildHudModel). Trade and smuggle
     // legs name the ports so the hierarchy reads in-game.
     shipRoleLabel(ship) {
+        if(ship.storyRole==='courier')return t('Unmarked courier');
+        if(ship.storyRole==='tug')return t('Cutter tug');
         if(ship.unmarked)return t('RAIDER');
         if (ship.schedule?.hullId) return MARCH_HULLS[ship.schedule.hullId].name;
         return t(ship.guild==='bounty'&&ship.faction==='independents'?'BOUNTY HUNTER':ship.capitalClass ? ship.capitalClass.toUpperCase() : ship.role.toUpperCase());
@@ -9652,6 +9661,14 @@ export class GameSession extends FieldCollision {
         // manoeuvres whatever the weapon state, so an empty lock is what keeps a
         // station-keeping or breaking-off wingman on its travel leg instead of
         // in the fight.
+        if(ship.encounterId==='last-call' && ship.encounterSlot>=2 && this.storyPaul?.hull>0
+            && !ship.surrendered && !ship.captured && !(ship.combatThreatUntil>now &&
+                (ship.combatThreatId==='player' || crewShot(ship.combatThreatId)))){
+            const paul=this.storyPaul;
+            ship.targetId=paul.id;
+            ship.npcTargetReason='objective';
+            return npcTargetSnapshot(ship,paul.position,paul.velocity);
+        }
         if(ship.arenaObjectiveAttacker&&this.runBattle?.target?.hull>0){
             const transport=this.runBattle.target;
             ship.targetId=transport.id;ship.npcTargetReason='objective';
@@ -11660,6 +11677,8 @@ export class GameSession extends FieldCollision {
             }
         }
         ship.hull -= remaining;
+        if(ship.storyRole==='kestrel')ship.hull=Math.max(ship.maxHull*.35,ship.hull);
+        if(ship.storyRole && credited && amount>0)this.storyUnderFire();
         // Run score: what the pilot's own guns took off an opponent, without
         // overkill, measured against the pilot's own ship strength.
         if(this.arena?.run && attackerId==='player' && ship.arenaRunEnemy && this.save.arenaRun){
@@ -11689,6 +11708,7 @@ export class GameSession extends FieldCollision {
         if(disabledMount>=0&&ship.capitalMountHull[disabledMount]===0){
             this.renderer.spawnExplosion?.(position,true,(ship.capitalClass==='cruiser'?cruiserSubsystemExplosionScale(disabledMount):capitalSubsystemExplosionScale(disabledMount,capitalHull(ship))));
             if(TRAFFIC_HULLS[ship.variant])this.corvetteSubsystemDestroyed(ship,disabledMount);
+            if(ship.scuttled)return;
             if(attackerId==='player')this.ui.pushEvent(`${t(capitalHull(ship).mounts[disabledMount].labelKey)} · ${t('OFFLINE')}`,'info',3500, t('SUBSYSTEM OFF'));
         }
         if (amount > 0) disruptWeapons(ship, weapon, this.save.world.time, shieldBeforeHit);
@@ -11751,6 +11771,11 @@ export class GameSession extends FieldCollision {
         // real enough to drain shields and force the player to protect them,
         // but cannot kill the only actor who carries the tutorial forward or
         // turn an accidental burst into a broken campaign state.
+        if(ship.storyWing){
+            if(ship.hull<=0)this.destroyShip(ship,attackerId,position);
+            else if(ship.hull<=ship.maxHull*.75)this.disableStoryWing();
+            return;
+        }
         if (ship.tutorialCompanion) {
             ship.hull = Math.max(1, ship.hull);
             ship.hostile = false;
@@ -12464,6 +12489,10 @@ export class GameSession extends FieldCollision {
     // to hand `undefined` to spawnPickup's vec() — a TypeError inside the frame
     // guard that silently ate the combat drop and aborted the sim step.
     destroyShip(ship, attackerId, position = ship.position) {
+        if(ship.storyRole==='kestrel'){
+            ship.hull=ship.maxHull*.35;
+            return;
+        }
         if(!this.arena && (ship.encounterId || this.save.wing?.deployed.length)){
             if(ship.careerSettled)return;
             ship.careerSettled=true;
@@ -12508,6 +12537,7 @@ export class GameSession extends FieldCollision {
         this.kickCamera(Math.max(0,1-blastDistance/(240*explosionScale))*.8);
         blastDirection.applyQuaternion((this.audioDirectionQ ??= new THREE.Quaternion()).fromArray(this.save.player.rotation).invert());
         this.audio.playAtDirection(ship.capitalClass ? 'capitalExplosion' : 'explosion', 1.1, blastDistance, blastDirection.x, blastDirection.z);
+        if(ship.storyWing)return this.loseStoryWing(ship);
         if(ship.crewPilot) {
             if(this.save.player.currentTargetId===ship.id)this.clearTarget();
             ejectCrew(this,ship,attackerId);
@@ -12568,7 +12598,8 @@ export class GameSession extends FieldCollision {
         // scrap, not a second windfall, so no drop rolls fire for it.
         const lootWreck=!ship.captured?this.addCareerWreck(ship):undefined;
         if (ship.encounterId && !ship.captured) resolveBattleSlot(this,ship,credited);
-        if(ship.unmarked)this.persistSave();
+        if(ship.storyRole==='courier')this.finishCourier(ship.scuttled);
+        else if(ship.unmarked || ship.storyRole)this.persistSave();
         if (!this.arena && !this.activeRace && !this.save.player.raceReturn && !ship.captured && ship.faction === 'pirates') {
             if (credited || this.ships.some(s => s.id === attackerId && s.role === 'patrol' && s.faction !== 'pirates'))
                 pirateKilled(this.save, ship.pilot?.tier);
@@ -12857,7 +12888,7 @@ export class GameSession extends FieldCollision {
             || ship.missionId || ship.targetId?.startsWith('hire-') || ship.targetId === 'player' && this.shipTracksPlayer(ship));
     }
     updateBountySpawns() {
-        if (this.relayPatrol)return;
+        if (this.relayPatrol || this.storyGroup)return;
         if (this.waveOwner) return tickBattle(this);
         if (this.save.player.dockedAt || this.playerDocking || this.activeRace || this.galaxyJump) return;
         const nest = localNest(this.save.world, this.save.player.systemId);
@@ -13008,7 +13039,7 @@ export class GameSession extends FieldCollision {
         if (this.activeRace)
             return;
         if(this.save.world.exploration?.finale==='fighting'&&this.ships.some(ship=>ship.explorationGroup==='salvagers'&&ship.hull>0))return;
-        if (this.save.world.distress?.active || this.raidReserve) return;
+        if (this.save.world.distress?.active || this.raidReserve || this.storyGroup) return;
         // A standoff pauses the beam clock: no second ambush while the player
         // is mid-deal. This runs before the nextEncounterAt gate and the
         // hostile lock (both return early during a mug) so the timer keeps
@@ -13605,7 +13636,7 @@ export class GameSession extends FieldCollision {
         return false;
     }
     careerFrigateEncounterOpen() {
-        if (this.raidReserve || this.warrantVisit()) return false;
+        if (this.storyGroup || this.raidReserve || this.warrantVisit()) return false;
         if (this.activeRace || this.save.world.distress?.active || this.activeMug?.() || this.activeFrigateEncounterNearby()) return false;
         const player = this.save.player.position;
         return !this.ships.some(ship => ship.hull > 0 && !ship.captured && !ship.surrendered &&
@@ -13963,7 +13994,7 @@ export class GameSession extends FieldCollision {
     spawnCorvette(variant,position,traffic=false,pilotOverride){
         return this.spawnTrafficCapital(variant,position,traffic,pilotOverride);
     }
-    spawnTrafficCapital(variant,position,traffic=false,pilotOverride){
+    spawnTrafficCapital(variant,position,traffic=false,pilotOverride,placed=false){
         const spec=TRAFFIC_HULLS[variant];if(!spec)return;
         const origin=position??this.tmpD.set(0,0,-800).applyQuaternion(this.tmpQ.fromArray(this.save.player.rotation)).add(this.tmpE.fromArray(this.save.player.position)).toArray();
         const sailing = typeof traffic === 'object' ? traffic : undefined;
@@ -13981,7 +14012,7 @@ export class GameSession extends FieldCollision {
             saved = undefined;
         }
         if (saved?.retired) return;
-        const ship=this.spawnShip(spec.role,origin,undefined,spec.name,pilotOverride,{faction:spec.faction,capital:true,clearance:SHIP_COLLIDERS[variant]?.contactRadius,voiceGroup:spec.role==='trader'?'stock-convoy':undefined});
+        const ship=this.spawnShip(spec.role,origin,undefined,spec.name,pilotOverride,{faction:spec.faction,capital:true,placed,clearance:SHIP_COLLIDERS[variant]?.contactRadius,voiceGroup:spec.role==='trader'?'stock-convoy':undefined});
         ship.variant=variant;ship.capitalClass=spec.capitalClass??'corvette';ship.cargoHolds=spec.cargoHolds;ship.velocity.fill(0);ship.dark=false;ship.smuggling=false;
         equipCorvette(ship);
         if(!this.restoringFrigateEncounter)equipCapitalLoot(this,ship);
@@ -14022,6 +14053,7 @@ export class GameSession extends FieldCollision {
     }
     corvetteSubsystemDestroyed(ship,index){
         const m=capitalHull(ship).mounts[index];
+        if(ship.storyRole==='courier' && ship.engineThrust===0)return this.scuttleCourier(ship);
         if(m.kind==='engine'&&ship.cargoHolds&&ship.engineThrust===0&&ship.hull>0&&!this.arena&&!ship.surrendered)
             this.surrenderShip(ship,{action:'down'});
         if(m.kind==='hangar')ship.repairDronesHeld=true;
@@ -14326,6 +14358,7 @@ export class GameSession extends FieldCollision {
             return ship.deckHidden?300:(ship.dark?VISUAL_LOCK_RANGE:Math.max(this.playerStats().radarRange*1.45,VISUAL_LOCK_RANGE))*factor;
         }
         if(inGas(this,this.save.player.position))return VISUAL_LOCK_RANGE;
+        if(ship.unmarked && ship.arrivalSignatureUntil>this.save.world.time)return this.playerStats().radarRange;
         const normal=ship.dark ? VISUAL_LOCK_RANGE : Math.max(this.playerStats().radarRange * 1.45, VISUAL_LOCK_RANGE);
         return dockSensorRange(dockLight(this,ship.position),normal);
     }
@@ -15242,7 +15275,7 @@ export class GameSession extends FieldCollision {
             this.updateActiveInstance(true);
             this.updateAssetWarmup(true);
             this.ensureInitialTraffic();
-            if(locationId==='helix' && this.save.story?.ch1.step===7)this.save.story.ch1.departed=true;
+            if(locationId==='helix' && this.save.story?.ch1.step===10)this.save.story.ch1.departed=true;
             this.handleTutorialEvent('launched', { fromLocationId: locationId, foodCargo: this.save.player.cargo.food ?? 0 });
             this.restoreTutorialRuntime();
             spawnCrew(this);
@@ -16703,8 +16736,8 @@ export class GameSession extends FieldCollision {
                 hudTarget = {
                     kind: 'location',
                     name: target.id===RELAY?t(location.name):signal?.name ?? location.name,
-                    readout: target.id===RELAY && this.save.story?.ch1.step===3
-                        ? t('RELAY LOG · {percent}%',{percent:Math.floor(100*this.save.story.ch1.read/READ_SECONDS)})
+                    readout: target.id===RELAY && (this.save.story?.ch1.step===3 || this.save.story?.ch1.tag)
+                        ? t('RELAY LOG · {percent}%',{percent:Math.floor(100*(this.save.story.ch1.tag?(this.save.story.ch1.tagRead??0)/TAG_READ:this.save.story.ch1.read/READ_SECONDS))})
                         : signal?.state === 'unknown'
                         ? (range <= stats.scanRange ? t('SCANNING…') : t('SCAN WITHIN {scanRange} km', {scanRange:formatNumber(stats.scanRange)}))
                         : signal?.progress?.toUpperCase(),

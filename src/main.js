@@ -927,7 +927,7 @@ else if (devPreviewParams.get('test') === 'chapter1') {
     // Helix in a stock Mercury, with Mara's call due on the first launch.
     // Replaces the career save on this origin only.
     document.title = 'Voidrunner — Chapter 1 Test';
-    beginSession('new', undefined, false).then((runtime) => {
+    beginSession('new', undefined, false).then(async (runtime) => {
         if (!runtime)
             return;
         const {player} = runtime.save;
@@ -937,8 +937,8 @@ else if (devPreviewParams.get('test') === 'chapter1') {
             runtime.buyShip('talon');
             player.credits = credits;
         }
-        if (runtime.save.story?.ch1 && !runtime.save.story.ch1.step) runtime.save.story.ch1.elapsed = 20 * 60;
-        runtime.ui.refreshDock(runtime.save);
+        const step=Number(devPreviewParams.get('step'));
+        await runtime.startStoryStep(Number.isInteger(step) && step>=0 && step<=11 ? step : 0);
         runtime.persistSave();
         window.__CHAPTER1_TEST_READY__ = true;
     });

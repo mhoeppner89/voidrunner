@@ -35,6 +35,18 @@
     "name": "Tamsin Orl",
     "description": "[night-shift gate clerk in their thirties, dry humour, tired but curious]"
   },
+  "vey-kestrel": {
+    "name": "Vey Kestrel",
+    "description": "[cold, controlled professional pilot, low and economical, a quiet warning without a trace of anger]"
+  },
+  "relay-clerk": {
+    "name": "Gatehouse duty clerk",
+    "description": "[middle-aged gate clerk on a long night shift, dry, wary of strangers, lowers the voice when mentioning a colleague]"
+  },
+  "courier-captain": {
+    "name": "Courier captain",
+    "description": "[experienced flight captain under fire, clipped orders on an open channel, steady until the last command]"
+  },
   "mother-ione": {
     "name": "Mother Ione",
     "description": "[elderly settler, slow and gentle, reads lane numbers like a prayer]"

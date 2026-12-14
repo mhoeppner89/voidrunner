@@ -6,28 +6,53 @@ import {validBattle,validSurvivor} from './warrantPlan.js';
 export const RELAY = 'meridian:old-relay';
 export const COPY = 'recorder-copy';
 export const SCRIP = 'haven-scrip';
-export const storyCargo = {[COPY]:'Recorder copy', [SCRIP]:'Haven scrip'};
+export const KEY = 'ellida-key';
+export const storyCargo = {[COPY]:'Recorder copy', [SCRIP]:'Haven scrip',[KEY]:'League transponder key · Ellida'};
+export const WRECKS = 'mourning-line';
+export const MEETING = 'helios-verge--breakwater-point';
+export const TAG_READ = 5;
+export const EXTRACTION = 90;
+export const SPOOL = 25;
+export const COVER = 90;
+export const paulAvailable=save=>!save?.story?.ch1.paulDead && (!save?.story?.ch1.enginesOut || save.story.ch2.unlocked);
 export const CALL_DELAY = 20 * 60;
 export const READ_SECONDS = 20;
 export const HOME = 'helios-verge';
 export const CLERK = 'gatehouse-twelve';
 
 export function ambush(seed) {
-    return {id:'last-call', kind:'story', targetZone:'verge-meridian-point', factionPatrol:true,
-        plan:{version:2, tier:1, groups:[[0,1],[2,3]], slots:['scrapper','scrapper','demon','scrapper'].map((hullId,i)=>({
-            hullId, grade:'novice', temperament:i===0?'steady':'aggressive', fitSeed:seed+'-last-call-'+i,
+    return {id:'last-call', kind:'story', targetZone:'helix', factionPatrol:true,
+        plan:{version:2, tier:1, groups:[[0,1],[2,3],[4,5,6]], slots:['demon','scrapper','demon','scrapper','demon','scrapper','scrapper'].map((hullId,i)=>({
+            hullId, grade:i===4?'veteran':'novice', temperament:i===0?'steady':'aggressive', fitSeed:seed+'-last-call-'+i,
         }))}};
 }
 
 export function normalizeStory(raw,world={}) {
     const input=raw?.ch1;
-    const step=Number.isInteger(input?.step) && input.step>=0 && input.step<=8 ? input.step : 0;
-    const ch1={step, elapsed:Math.min(CALL_DELAY,Number.isFinite(input?.elapsed)?Math.max(0,input.elapsed):0),
-        read:Math.min(READ_SECONDS,Number.isFinite(input?.read)?Math.max(0,input.read):0),
-        cargo:{}, loggedByConcord:input?.loggedByConcord===true, copySurrendered:input?.copySurrendered===true,
-        foundScrip:input?.foundScrip===true};
-    if(step>=2 && step<=6 && !ch1.copySurrendered)ch1.cargo[COPY]=1;
+    const legacy=input?.version!==2;
+    let step=Number.isInteger(input?.step) && input.step>=0 && input.step<=(legacy?8:11) ? input.step : 0;
+    // Keep completed chapters complete. An already engaged pair keeps its
+    // positions, equipment and paid slots, and gets the additional third wave.
+    if(legacy && step>=5)step=step===5 ? (input.raid?.battle?6:5) : [7,10,11][step-6];
+    const ch1={version:2,step,elapsed:bounded(input?.elapsed,CALL_DELAY),read:bounded(input?.read,READ_SECONDS),
+        cargo:{},loggedByConcord:input?.loggedByConcord===true,copySurrendered:input?.copySurrendered===true,
+        foundScrip:input?.foundScrip===true,foundKey:input?.foundKey===true,paulDead:input?.paulDead===true,
+        enginesOut:input?.enginesOut===true || step>=7};
+    if(step>=2 && step<=9 && !ch1.copySurrendered)ch1.cargo[COPY]=1;
     if(ch1.foundScrip)ch1.cargo[SCRIP]=3;
+    if(ch1.foundKey)ch1.cargo[KEY]=1;
+    if(input?.outboundVector)ch1.outboundVector=true;
+    if(step===7){
+        ch1.briefed=input.briefed===true;
+        ch1.tag=ch1.briefed && input.tag===true;
+        ch1.tagRead=bounded(input.tagRead,TAG_READ);
+    }
+    if((step===5 || step===8) && input.scene && Array.isArray(input.scene.members)
+        && input.scene.members[0]?.state?.storyRole===(step===5?'kestrel':'courier')
+        && input.scene.members.length<=(step===5?12:4) && input.scene.members.every(member=>validActor(member?.state))){
+        ch1.scene={members:input.scene.members,elapsed:bounded(input.scene.elapsed,step===5?EXTRACTION:SPOOL),
+            attacked:input.scene.attacked===true};
+    }
     if(step===3){
         ch1.cleared=input.cleared===true;
         if(!ch1.cleared && Array.isArray(input.patrol) && input.patrol.length===2 && input.patrol.every((actor,index)=>
@@ -35,27 +60,57 @@ export function normalizeStory(raw,world={}) {
             && (!actor.search || vector(actor.search.anchor) && (!actor.search.fanPoint || vector(actor.search.fanPoint)))))
             ch1.patrol=input.patrol;
     }
-    if(step===5){
-        ch1.exited=input.exited===true;
+    if(step===6){
         const job=ambush(world.seed);
-        if(input.raid?.battle && validBattle({...job,battle:input.raid.battle},world.time)){
-            job.battle=input.raid.battle;
+        let battle=input.raid?.battle;
+        if(legacy && battle?.survivors?.length===4){
+            battle={...battle,site:job.targetZone,survivors:[...battle.survivors,null,null,null]};
+            job.plan.slots[0].hullId='scrapper';
+        }
+        if(input.raid?.plan?.slots?.[0]?.hullId==='scrapper')job.plan.slots[0].hullId='scrapper';
+        if(battle && validBattle({...job,battle},world.time)){
+            job.battle=battle;
             ch1.raid=job;
             if(Number.isFinite(input.demandUntil))ch1.demandUntil=input.demandUntil;
-            if(input.paul && validSurvivor(input.paul,{fitSeed:world.seed+'-story-paul'}))ch1.paul=input.paul;
+        }
+        ch1.clearedRaid=input.clearedRaid===true;
+        ch1.cover=bounded(input.cover,COVER);
+        if(vector(input.refuge))ch1.refuge=input.refuge;
+        if(!ch1.paulDead && input.paul && validSurvivor(input.paul,{fitSeed:world.seed+'-story-paul'})){
+            ch1.paul=input.paul;
+            if(!Array.isArray(ch1.paul.drones))delete ch1.paul.drones;
+            if(legacy && input.paul.poweredDown)ch1.enginesOut=true;
         }
     }
-    if(step===7 && input.departed)ch1.departed=true;
+    if(step===10 && input.departed)ch1.departed=true;
     return {ch1,ch2:{unlocked:raw?.ch2?.unlocked===true}};
 }
+function validActor(h){
+    if(!h?.storyRole || !vector(h.position) || !vector(h.velocity) || !vector(h.rotation,4)
+        || !(h.hull>0) || !h.combatFit || !h.pilot || !h.task)return false;
+    if(h.capitalClass && (!['siege','drover','rookery','barge','ironjaw'].includes(h.variant) || !Array.isArray(h.capitalMountHull)))return false;
+    return !h.lance || vector(h.lance.origin) && vector(h.lance.direction) && Number.isFinite(h.lance.readyAt);
+}
+const bounded=(value,max)=>Number.isFinite(value)?Math.min(max,Math.max(0,value)):0;
 const vector=(v,n=3)=>Array.isArray(v)&&v.length===n&&v.every(Number.isFinite);
 
 const objectives=[
     null,'Mara wants to talk at Helix.','Find the relay log at Gatehouse Twelve, Meridian.',
     'Read the old relay buoy near the Meridian gate.','Take the relay header to Tamsin at Gatehouse Twelve.',
-    'Take the log back to Helix.','Meet Rin and Mara in the Helix bar.',null,'The relay says four minutes are missing.',
+    "Find the flagship's comms core in the Mourning Line.",'Take the log back to Helix.',
+    'Talk to Mara at Helix.','Find the unregistered transponder at Breakwater Jump Point.',
+    'Meet Rin and Mara in the Helix bar.',null,'The relay says four minutes are missing.',
 ];
-export const storyObjective=save=>objectives[save?.story?.ch1.step];
+export function storyObjective(save){
+    const c=save?.story?.ch1;
+    if(c?.step===5 && c.scene)return 'Get clear of the wreck.';
+    if(c?.step===6 && c.enginesOut && !c.paulDead)return 'Cover Paul until he reaches the wrecks.';
+    if(c?.step===6 && c.raid)return 'Drive off the unmarked ships.';
+    if(c?.step===7 && c.tag)return 'Read Tamsin’s flag at the old relay buoy.';
+    if(c?.step===7 && c.briefed)return 'Ask for Tamsin at Gatehouse Twelve.';
+    if(c?.step===8 && c.scene)return 'Disable the courier’s engines before it jumps.';
+    return objectives[c?.step];
+}
 
 const line=(speaker,en,de,radio=false)=>({speaker,text:{en,de},radio});
 export const STORY_LINES={
@@ -97,8 +152,24 @@ export const STORY_LINES={
         'Hier. Wanderer an das Flaggschiff, sechzehn nach der vollen Stunde. Das stimmt mit deiner Kopie überein.'),
     missing:line('tamsin-orl',"Length doesn't. The relay carried eleven minutes and forty seconds. Your copy runs seven forty. Four minutes are missing.",
         'Die Länge stimmt nicht. Über das Relais liefen elf Minuten und vierzig Sekunden. Deine Kopie dauert sieben vierzig. Da fehlen vier Minuten.'),
-    envelope:line('tamsin-orl',"The relay only kept the envelope. Whatever was in those four minutes, it's on the recorder or nowhere.",
-        'Das Relais hat nur die Verbindungsdaten gespeichert. Was in den vier Minuten gesagt wurde, findest du auf dem Rekorder oder gar nicht.'),
+    envelope:line('tamsin-orl',"The relay only kept the envelope. The words are on your recorder, or in the flagship's comms core. Nobody ever pulled that. It's still out in the Mourning Line.",
+        'Das Relais hat nur die Verbindungsdaten gespeichert. Das Gespräch selbst ist auf deinem Rekorder oder im Funkspeicher des Flaggschiffs. Den hat nie jemand geborgen. Er liegt noch draußen in der Mourning Line.'),
+    warning:line('vey-kestrel',"Wrong wreck, pilot. Turn around.",'Falsches Wrack. Dreh um.',true),
+    recognize:line('vey-kestrel',"I know that transponder. Wanderer.",'Die Kennung kenne ich. Wanderer.',true),
+    leave:line('vey-kestrel',"You were never here. Keep it that way.",'Du warst nie hier. Dabei bleibt’s.',true),
+    cleanup:line('pirate-veteran-b',"Got it. Now clean up.",'Hab sie. Jetzt räumt auf.',true),
+    engines:line('paul',"Engines are gone. I'm making for the wrecks. Don't let them finish me.",
+        'Die Triebwerke sind hin. Ich versuch’s bis zu den Wracks. Halt sie mir vom Hals!',true),
+    certify:line('mara',"We need that header certified before word gets out. Go back to Gatehouse Twelve. Ask for Tamsin.",
+        'Wir brauchen die Verbindungsdaten mit Stempel, bevor sich das rumspricht. Flieg noch mal nach Gatehouse Twelve. Frag nach Tamsin.'),
+    detained:line('relay-clerk',"Orl? Concord took her for questioning last night. You'd better not be the reason.",
+        'Orl? Concord hat sie letzte Nacht zum Verhör abgeholt. Hoffentlich nicht deinetwegen.'),
+    absent:line('relay-clerk',"Orl didn't come in. Her office looked like this when I got here.",
+        'Orl ist nicht zur Schicht gekommen. Ihr Büro sah schon so aus, als ich kam.'),
+    tag:line('relay-clerk',"That maintenance tag on her desk is for the old buoy. That's her handwriting.",
+        'Der Wartungszettel auf ihrem Schreibtisch ist für die alte Boje. Das ist ihre Handschrift.'),
+    spool:line('courier-captain',"We're under fire. Start the jump.",'Wir stehen unter Beschuss. Sprung einleiten.',true),
+    scuttle:line('courier-captain',"Blow the charges. Now!",'Zündet die Ladungen. Sofort!',true),
     demand:line('pirate-veteran-b',"You've got a recorder copy aboard. Drop it and fly on. Nobody needs to get hurt.",
         'Du hast eine Kopie der Aufzeichnung an Bord. Wirf sie ab und flieg weiter. Dann passiert niemandem was.',true),
     help:line('paul',"Heard that from the wrecks. On my way, keep them busy.",
@@ -108,12 +179,16 @@ export const STORY_LINES={
     short:line('rin',"Eleven forty. Ours is seven forty.",'Elf vierzig. Unsere geht sieben vierzig.'),
     static:line('mara',"Old recorders drop frames. Four minutes of static, most likely.",
         'Alte Rekorder haben Aussetzer. Wahrscheinlich waren das vier Minuten Rauschen.'),
-    doubt:line('rin',"Someone just tried to take it off you at the gate. For static?",
-        'Am Tor wollte sie dir gerade jemand abnehmen. Wegen ein bisschen Rauschen?'),
+    doubt:line('rin',"They sent seven ships after you. For static?",
+        'Sie haben dir sieben Schiffe auf den Hals gehetzt. Wegen ein bisschen Rauschen?'),
     lost:line('rin',"You let them have it? Then Tamsin's log is all we've got.",
         'Du hast ihnen die Kopie gegeben? Dann bleibt uns nur Tamsins Protokoll.'),
     scrip:line('mara',"Haven scrip. Whoever paid them wasn't a Talon.",
         'Geldscheine aus Haven. Bezahlt hat die keiner von den Talons.'),
+    ellida:line('rin',"Ellida. That's a ship's name.",'Ellida. So heißt doch ein Schiff.'),
+    deny:line('mara',"Never heard of it.",'Nie gehört.'),
+    repair:line('rin',"Paul's in the repair bay. He'll fly again. Not soon.",'Paul ist in der Werkstatt. Er wird wieder fliegen. Aber das dauert.'),
+    death:line('rin',"Paul's gone. They killed him for a recording.",'Paul ist tot. Wegen einer Aufnahme haben sie ihn umgebracht.'),
     rest:line('mara',"Go get some rest. Both of you.",'Legt euch erst mal hin. Ihr beide.'),
     lanes:line('mother-ione',"Lane seven, open. Lane twelve, open. Lane nineteen, open. We are listening.",
         'Route sieben, offen. Route zwölf, offen. Route neunzehn, offen. Wir lauschen.',true),
@@ -127,6 +202,8 @@ export function storyPeople(save,port){
     const people=[];
     if(port===CLERK && (step===2||step===4))
         people.push({id:'tamsin-orl',name:'Tamsin Orl',role:'Relay office',portraitFaction:'concord',portraitIndex:2});
+    if(port===CLERK && step===7 && save.story.ch1.briefed && !save.story.ch1.tag)
+        people.push({id:'relay-clerk',name:t('Duty clerk'),role:'Relay office',portraitFaction:'concord',portraitIndex:4});
     if(save?.story?.ch2.unlocked)people.push({id:'lane-patron',name:t('Bar patron'),role:'Unmoored',portraitFaction:'independents',portraitIndex:4});
     return people;
 }
@@ -137,12 +214,16 @@ export function storyConversation(save,person,port){
     if(person==='lane-patron'&&save.story.ch2.unlocked)keys=['patron'];
     if(port==='helix'&&family(person)){
         if(c.step===1)keys=['conduit','cover','repeat','withdraw','hold','mum','clearance','builders','janus','keys','fake','relay','rook'];
-        if(c.step===6)keys=['record','short','static',c.copySurrendered?'lost':'doubt',...(c.foundScrip?['scrip']:[]),'rest'];
+        if(c.step===7 && !c.briefed && person==='mara-vek')keys=['certify'];
+        if(c.step===9)keys=['record','short','static',c.copySurrendered?'lost':'doubt',...(c.foundScrip?['scrip']:[]),
+            ...(c.foundKey?['ellida','deny']:[]),c.paulDead?'death':'repair','rest'];
     }
     if(port===CLERK&&person==='tamsin-orl'){
         if(c.step===2)keys=['inquiry','lamp','fault'];
         if(c.step===4)keys=['match','missing','envelope'];
     }
+    if(port===CLERK && person==='relay-clerk' && c.step===7 && c.briefed && !c.tag)
+        keys=[c.loggedByConcord?'detained':'absent','tag'];
     if(!keys)return;
     const nodes=Object.fromEntries(keys.map((key,i)=>[key,{...STORY_LINES[key],next:keys[i+1]}]));
     if(nodes.rook){
@@ -155,8 +236,14 @@ export function storyConversation(save,person,port){
 }
 export function finishStoryScene(save,step){
     const c=save.story?.ch1;
-    if(!c || c.step!==step || ![1,2,4,6].includes(step) || save.player.dockedAt!==([1,6].includes(step)?'helix':CLERK))return;
+    if(!c || c.step!==step)return;
+    if(step===7){
+        if(!c.briefed && save.player.dockedAt==='helix')c.briefed=true;
+        else if(c.briefed && save.player.dockedAt===CLERK)c.tag=true;
+        return;
+    }
+    if(![1,2,4,9].includes(step) || save.player.dockedAt!==([1,9].includes(step)?'helix':CLERK))return;
     if(step===1)c.cargo[COPY]=1;
-    if(step===6)delete c.cargo[COPY];
+    if(step===9)delete c.cargo[COPY];
     c.step++;
 }

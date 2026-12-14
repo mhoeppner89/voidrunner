@@ -1,3 +1,4 @@
+import {paulAvailable} from './storyCampaign.js';
 import { completeQuest, getQuest, recordChoice, setStep, startQuest } from './quests.js';
 
 export const TUTORIAL_QUEST_ID = 'the-spare-key';
@@ -64,7 +65,7 @@ export const tutorialPeople = (save,locationId) => {
     const rin = {id:'rin-vek',name:'Rin Vek',role:'Your sister',portrait:'rin-vek'};
     const paul = {id:'paul',name:'Paul',role:'Salvage pilot',portrait:'pilot-veteran'};
     if(locationId==='vesper'&&['mining-contract','salvage-briefing','fit-pdc'].includes(q.stepId))return [rin];
-    if(locationId==='cairn'&&['rin-cairn','launch-black-box'].includes(q.stepId))return [rin,paul];
+    if(locationId==='cairn'&&['rin-cairn','launch-black-box'].includes(q.stepId))return paulAvailable(save)?[rin,paul]:[rin];
     return [];
 };
 export const tutorialConversation = (save,personId,locationId) => {
@@ -74,7 +75,7 @@ export const tutorialConversation = (save,personId,locationId) => {
     if(locationId==='helix'&&personId==='mara-vek')return {'mara-debrief':'debrief','decode-black-box':'delivery'}[q.stepId];
     if(locationId==='cairn'){
         if(personId==='rin-vek'&&q.stepId==='rin-cairn')return 'cairn';
-        if(personId==='paul'&&!q.flags.paulInvited)return q.stepId==='rin-cairn'?'paul-reunion':q.stepId==='launch-black-box'?'paul-offer':undefined;
+        if(personId==='paul'&&paulAvailable(save)&&!q.flags.paulInvited)return q.stepId==='rin-cairn'?'paul-reunion':q.stepId==='launch-black-box'?'paul-offer':undefined;
     }
 };
 export const tutorialLaunchBlock = save => {
@@ -158,7 +159,7 @@ export const advanceTutorialCampaign=(save,event={})=>{
     if(s==='earn-standing'&&type==='mara-call'){f.maraCallMade=true;return next('meet-cairn');}
     if(s==='meet-cairn'&&dock('cairn'))return next('rin-cairn');
     if(s==='rin-cairn'&&talked('rin-vek','cairn')){f.gateOpen=true;return next('launch-black-box');}
-    if(s==='launch-black-box'&&type==='choice'&&event.choiceId==='invite-paul'){recordChoice(save,q.id,'paul','joined');f.paulInvited=true;return {changed:true,quest:q,fromStepId:s,stepId:s};}
+    if(s==='launch-black-box'&&type==='choice'&&event.choiceId==='invite-paul'&&paulAvailable(save)){recordChoice(save,q.id,'paul','joined');f.paulInvited=true;return {changed:true,quest:q,fromStepId:s,stepId:s};}
     if(s==='launch-black-box'&&type==='launched'&&event.fromLocationId==='cairn')return next('salvage-black-box');
     if(s==='salvage-black-box'&&type==='extracted'&&event.source==='salvage'&&event.instanceId==='mourning-line'&&event.nodeId===f.blackBoxTargetId&&integer(event.amount)>0){f.blackBoxRecovered=true;return next('black-box-fight');}
     if(s==='black-box-fight'&&type==='encounter-cleared'&&event.encounter==='black-box')return next('deliver-black-box');
@@ -179,7 +180,7 @@ export const tutorialDialogue=(save,personId)=>{
     if(personId==='rin-vek'&&q.stepId==='mining-contract')return 'Open the mission board and accept the marked mining contract.';
     if(personId==='rin-vek'&&q.stepId==='fit-pdc')return TUTORIAL_STEPS['fit-pdc'].detail;
     if(personId==='rin-vek'&&q.stepId==='launch-black-box')return 'I am ready. Launch when you have prepared your ship.';
-    if(personId==='paul'&&q.flags.paulInvited&&['rin-cairn','launch-black-box'].includes(q.stepId))return 'I will meet you outside. My repair drones are ready.';
+    if(personId==='paul'&&paulAvailable(save)&&q.flags.paulInvited&&['rin-cairn','launch-black-box'].includes(q.stepId))return 'I will meet you outside. My repair drones are ready.';
 };
 
 export const tutorialTradePrice = (save, locationId, commodityId) => {

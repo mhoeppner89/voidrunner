@@ -1,3 +1,4 @@
+import {paulAvailable} from './storyCampaign.js';
 import {formation, reserveEntry} from './careerWaves.js';
 import {HOSTILE_ENTRY, hostileEntry} from './combatTravel.js';
 import {shipVsObstacle,PLAYER_CONTACT_SCALE} from './shipCollision.js';
@@ -92,6 +93,7 @@ export const TutorialRuntimeMethods={
         const people=[];
         if(rinSteps.has(q.stepId))people.push('rin');
         if(paulSteps.has(q.stepId)&&!(q.stepId==='rescue-paul'&&this.activeInstanceId!=='mourning-line')||(q.flags.paulInvited&&(['salvage-black-box','black-box-fight'].includes(q.stepId)||q.stepId==='deliver-black-box'&&!q.flags.paulDeparted)))people.push('paul');
+        if(!paulAvailable(this.save) && people.includes('paul'))people.splice(people.indexOf('paul'),1);
         for(const ship of this.ships)if(ship.tutorialCompanion&&!people.includes(ship.storyPersonId))ship.hull=-1;
         let first;
         for(const person of people){
@@ -114,6 +116,11 @@ export const TutorialRuntimeMethods={
         const q=ship.storyWing?undefined:getTutorialQuest(this.save);
         if(!ship.storyWing&&!isTutorialActive(this.save)){ship.hull=-1;return;}
         ship.hostile=false;ship.identifiedByPlayer=true;ship.playerSensorAwareness=1;
+        if(ship.storyWing && this.save.story.ch1.enginesOut){
+            this.flyStoryRetreat(ship,dt);
+            this.publishCampaignWing();
+            return;
+        }
         if(ship.poweredDown){
             // Wait for a quiet interval; lock changes and momentary occlusion do not end a fight.
             if(this.campaignOpponentsInFight().length){ship.quietSince=undefined;}else ship.quietSince??=this.save.world.time;

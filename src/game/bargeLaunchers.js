@@ -39,6 +39,19 @@ function stateFor(ship){
         muzzle:new THREE.Vector3(),shot:new THREE.Vector3(),up:new THREE.Vector3(),right:new THREE.Vector3(),scratch:new THREE.Vector3(),
         racks:[]};
 }
+// Save the launch clock and the unfired racks, never the aiming scratch.
+export function checkpointBarrage(ship){
+    const {phase,readyAt,fireAt,salvoUntil,flashAt,snapArmed,queue,cursor,nextAt,volley}=ship.bargeLaunch;
+    return {phase,readyAt,fireAt,salvoUntil,flashAt,snapArmed,nextAt,volley,
+        remaining:queue.slice(cursor).map(m=>m.index)};
+}
+export function restoreBarrage(ship,record){
+    const {remaining,...clocks}=record;
+    const state=stateFor(ship);
+    Object.assign(state,clocks);
+    const mounts=capitalHull(ship).mounts;
+    for(const i of remaining)if(mounts[i]?.kind==='rack')state.queue.push(mounts[i]);
+}
 function intactRacks(ship,out){
     out.length=0;
     for(const m of capitalHull(ship).mounts)if(m.kind==='rack'&&ship.capitalMountHull[m.index]>0)out.push(m);

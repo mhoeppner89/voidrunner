@@ -1,4 +1,4 @@
-import {storyCargo,SCRIP} from './storyCampaign.js';
+import {storyCargo} from './storyCampaign.js';
 import {crewHull} from './careerCrew.js';
 import {shipModel,shipNumber,localFits} from './shipInstances.js';
 import {PDC_TURRET,TRACKING_LASER,weaponForOutfit,launcherForOutfit} from './weapons.js';
@@ -151,7 +151,7 @@ export function renderEquipmentInventory(ui,{embedded=false}={}){
  const orphanRows=orphans.map(u=>{const distance=Math.hypot(...u.position.map((v,i)=>v-player.position[i]));return `<div class="inventory-loot"><span><b>${html(t(u.type+' drone'))}</b><small>${number(distance)} km</small></span>${button('recover-drone','Recover',`data-item-id="${html(u.id)}"`,distance>stats.salvageRange)}</div>`;}).join('');
  const lootRows=wreck?.scanned?wreck.contents.map(e=>{
   const d=e.item?OUTFIT_ITEMS[e.item.id]:undefined;
-  return `<div class="inventory-loot" ${rarityStyle(d)}>${d?card({...e.item,shop:false}):`<span class="inventory-loot-commodity ${e.kind==='cargo'&&COMMODITIES[e.commodity]?.legal===false?'is-illegal':''}">${e.kind==='cargo'?commodityIcon(e.commodity===SCRIP?'electronics':e.commodity):''}<b>${html(e.kind==='cargo'?`${e.quantity}× ${t(storyCargo[e.commodity]??COMMODITIES[e.commodity]?.name)}`:t(e.type+' drone'))}</b></span>`}</div>`;
+  return `<div class="inventory-loot" ${rarityStyle(d)}>${d?card({...e.item,shop:false}):`<span class="inventory-loot-commodity ${e.kind==='cargo'&&COMMODITIES[e.commodity]?.legal===false?'is-illegal':''}">${e.kind==='cargo'?commodityIcon(storyCargo[e.commodity]?'electronics':e.commodity):''}<b>${html(e.kind==='cargo'?`${e.quantity}× ${t(storyCargo[e.commodity]??COMMODITIES[e.commodity]?.name)}`:t(e.type+' drone'))}</b></span>`}</div>`;
  }).join(''):'';
  const list=view==='loot'?`<div class="inventory-loot-list"><h3>${html(wreck?.name??t('Loot'))}</h3>${wreck&&!wreck.scanned?`<p>${t('Scan this wreck first.')}</p>`:lootRows||(!orphanRows?`<p>${t('No equipment here.')}</p>`:'')}${orphanRows}</div>`:`<div class="inventory-items">${cargoSummary}${visible.map(card).join('')||(cargoSummary?'':`<p class="inventory-hint">${t('No equipment here.')}</p>`)}</div>`;
  const holdMass=cargoMass(player),holdCapacity=stats.cargo,holdPercent=holdCapacity>0?Math.round(holdMass/holdCapacity*100):0;

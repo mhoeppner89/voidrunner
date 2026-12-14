@@ -2772,3 +2772,13 @@ All 2,332 tests passed with no skips. The isolated collider rerun passed all 56 
 Reproduced a stalled tow in a version-three warrant with a repair drone. Death drift held the hull orientation fixed while reporting spin to the drone. The bay stayed still and the drone stopped just outside its arrival radius. A repair drone at a moving wingman also received a stale velocity while the wingman was frozen.
 
 Corrected the return velocities and capped support-drone recall at the existing 2.1-second death drift. Recovery continues after a failed cleanup and can show a plain dock if the receipt fails. The four regression cases, the guided tutorial tow and a muted Chrome warrant death passed. All 2,345 tests passed with no skips. Removed the temporary model link. The local report is in `output/death-tow.md`.
+
+## The Last Call, revision 2
+
+Rebuild chapter one from docs/STORY-CH1.md. Preserve finished careers and existing ambush casualties. Use career wave checkpoints, the existing battleship wreck, the Breakwater jump point and the corvette subsystem model.
+
+Both seed 4242 routes now pass the focused integration run, including old ambush migration, tow, flight and the two physical courier engine hits. The courier now crosses the pilot’s path. The second and third groups hunt Paul but react to incoming fire. Added bilingual radio and bar lines and three original casting descriptions.
+
+The flagship now has Red Njord, Red Njord Barrage and Red Brigid on station. Kestrel stays in the fight at the hull floor. The pilot can leave at 3,000 units from the flagship, jump or take a tow. The bay rails, damaged mounts, Barrage warning and remaining extraction time survive reloads. The full phone profile with four Balors measured 10.4 ms median and 11.2 ms p90 on M3 Pro Metal. Removing the escorts saved 0.2 ms, so both remain.
+
+All 2,349 tests passed. Muted Chrome verified the starts for steps 5, 6 and 8. Run the fixed-step combat samples with `node --import ./tests/helpers/offline-imports.mjs tools/playtest/probes/story-chapter-one.mjs`. Seed 4242 with double durability escaped in 15.17 seconds and lost the ship in 21.28 seconds when fighting Kestrel. The courier stopped with 30 hull left. Results and playtest URLs are in `output/story/chapter-1-v2.md`.

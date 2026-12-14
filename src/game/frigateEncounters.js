@@ -1,10 +1,12 @@
 // Checkpoint the active career group separately from the seeded capital damage ledger.
 // Save only gameplay data. Steering scratches, meshes and references are rebuilt on load.
+import {Vector3,Quaternion} from 'three';
 import {registerInventoryDefinitions} from './equipmentInventory.js';
 import {restoreNpcDrones} from './npcDrones.js';
 import {applyCapitalSubsystemEffects} from './capitalCombat.js';
 import {restoreHeimdallLasers} from './capitalHulls.js';
 import {capitalCollisionVariant} from './shipCollision.js';
+import {checkpointBarrage,restoreBarrage} from './bargeLaunchers.js';
 import {carrierSlots} from './arenaBattle.js';
 import {LOCATIONS,spawnClearance} from './data.js';
 import {TRAFFIC_HULLS,currentRookeryBay,restorePicketMounts,restoreRookeryBays} from './corvetteMounts.js';
@@ -18,12 +20,17 @@ const fields = [
     'convoyFormed','convoyDistress','scanned','dark','surrendered','poweredDown','standingDown','fleeing','claimed','driveWear','crippled','gunWear','gunsDamaged',
     'playerDamageTaken','identifiedByPlayer','playerIdentified','playerAwareness','playerSensorAwareness',
     'fireCooldown','missileCooldown','spawnTime','lifetime','attackPhase','stationDock','stationTraffic','stationDockCompleted','mugCapable','pendingMug','pendingMugLeaderId',
-    'demandUntil','holdFire','jumpPursuit','squadId','combatTeamId',
+    'storyRole','unmarked','authorizedTarget','bountyValue','voiceId','noSurrender','arrivalSignatureUntil','capitalRelocateUntil','demandUntil','holdFire','jumpPursuit','squadId','combatTeamId',
 ];
-function checkpointShip(ship) {
+export function checkpointShip(ship) {
     const state={};
     for(const key of fields)if(ship[key]!==undefined)state[key]=ship[key];
     if(ship.variant==='picket')state.picketLayout=2;
+    if(ship.bargeLaunch)state.barrage=checkpointBarrage(ship);
+    if(ship.lance){
+        const {origin,direction,target,active,frozen,starts,readyAt}=ship.lance;
+        state.lance={origin:origin.toArray(),direction:direction.toArray(),target,active,frozen,starts,readyAt};
+    }
     return {state,leader:ship.convoyLeader?.id,
         lanes:ship.carrierBattle?.lanes?.map(({subsystem,fighterId,nextAt,retryAt,replacement,controlLost,parked})=>
             ({subsystem,fighterId,nextAt,retryAt,replacement,controlLost,parked})),
@@ -67,15 +74,30 @@ export function restoreFrigateEncounter(session,legacyRange) {
         return restoreLegacyHull(session,legacyRange);
     if(saved?.systemId!==session.save.player.systemId||!saved?.members?.length)return false;
     if(session.frigateTrafficReady)return true;
+    restoreEncounterMembers(session,saved.members);
+    session.entityCounter=Math.max(session.entityCounter,saved.entityCounter??0);
+    session.frigateTrafficReady=true;
+    return true;
+}
+
+export function restoreEncounterMembers(session,members) {
     const ships=new Map();
     session.restoringFrigateEncounter=true;
     try {
-        for(const {state,lanes,drones,nextLaunchAt,combatUntil} of saved.members){
+        for(const {state,lanes,drones,nextLaunchAt,combatUntil} of members){
             const ship=TRAFFIC_HULLS[state.variant]
                 ?session.spawnTrafficCapital(state.variant,state.position,false,state.pilot)
                 :session.spawnShip(state.role,state.position,undefined,state.name,state.pilot,{hullId:state.hullId,faction:state.faction,guild:state.guild});
             Object.assign(ship,structuredClone(state));
             restoreHeimdallLasers(ship);
+            if(ship.variant==='barge' && Array.isArray(state.barrage?.remaining)){
+                restoreBarrage(ship,ship.barrage);
+                delete ship.barrage;
+            }
+            if(state.lance){
+                ship.lance={...state.lance,origin:new Vector3(...state.lance.origin),direction:new Vector3(...state.lance.direction),
+                    end:new Vector3(),relative:new Vector3(),rotation:new Quaternion()};
+            }
             restoreRookeryBays(ship);
             if(ship.launchBay)ship.launchBay=currentRookeryBay(ship.launchBay);
             if(ship.variant==='picket'){
@@ -107,7 +129,7 @@ export function restoreFrigateEncounter(session,legacyRange) {
             if(drones)restoreNpcDrones(session,ship,drones);
             ships.set(ship.id,ship);
         }
-        for(const {state,leader} of saved.members)if(leader)ships.get(state.id).convoyLeader=ships.get(leader);
+        for(const {state,leader} of members)if(leader)ships.get(state.id).convoyLeader=ships.get(leader);
         for(const ship of ships.values())if(ship.carrierBattle){
             const slots=ship.carrierBattle.lanes;
             for(const bay of slots)if(bay.fighterId)bay.fighter=ships.get(bay.fighterId);
@@ -120,8 +142,6 @@ export function restoreFrigateEncounter(session,legacyRange) {
                 bay.fighter=fighter;bay.fighterId=fighter.id;fighter.launchBay=bay.subsystem;
             }
         }
-        session.entityCounter=Math.max(session.entityCounter,saved.entityCounter??0);
-        session.frigateTrafficReady=true;
-        return true;
+        return [...ships.values()];
     }finally{session.restoringFrigateEncounter=false;}
 }

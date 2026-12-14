@@ -192,6 +192,7 @@ test('each actor owns every bark its temperament can say, including shared and a
             if(actor==='pirate-veteran-b'){
                 const {STORY_LINES}=await import('../../src/game/storyCampaign.js');
                 spoken.add(STORY_LINES.demand.text.en);
+                spoken.add(STORY_LINES.cleanup.text.en);
             }
             assert.deepEqual(new Set(rows.map(l=>l.text.en)),spoken,actor);
             for(const l of rows){

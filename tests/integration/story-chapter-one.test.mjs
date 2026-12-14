@@ -1,13 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {career} from '../helpers/crew.mjs';
+import {career,rig as mercury} from '../helpers/crew.mjs';
 import {createNewSave,hydrateSave,saveGame,SAVE_KEY} from '../../src/game/save.js';
 import {setLanguage} from '../../src/game/i18n.js';
 import {getTutorialQuest,advanceTutorialCampaign,skipTutorialCampaign} from '../../src/game/tutorialCampaign.js';
 import {LOCATIONS} from '../../src/game/data.js';
 import {checkpointBattle,interruptedBattle,startBattle} from '../../src/game/careerWaves.js';
 import {updateCombatLoot,combatWreckNode} from '../../src/game/careerLoot.js';
-import {COPY,SCRIP,RELAY,storyObjective,storyConversation,finishStoryScene,STORY_LINES} from '../../src/game/storyCampaign.js';
+import {capitalHull} from '../../src/game/capitalHulls.js';
+import {frigateMountHitPosition} from '../../src/game/capitalCombat.js';
+import {Vector3} from 'three';
+import {barMessagesAt,refreshMissionOffers} from '../../src/game/missions.js';
+import {COPY,SCRIP,KEY,RELAY,WRECKS,MEETING,EXTRACTION,SPOOL,paulAvailable,storyObjective,storyConversation,finishStoryScene,STORY_LINES} from '../../src/game/storyCampaign.js';
 
 const dt=1/60;
 function rig(save,lines=[]){
@@ -66,8 +70,8 @@ function park(s,id,offset=100){
 function range(s,ship){
     return Math.hypot(...ship.position.map((n,k)=>n-s.save.player.position[k]));
 }
-function checkEntry(s,group){
-    assert.equal(group.length,2);
+function checkEntry(s,group,n=2){
+    assert.equal(group.length,n);
     for(const h of group)assert.ok(range(s,h)>1498 && range(s,h)<2002,range(s,h));
 }
 
@@ -153,85 +157,252 @@ for(const evade of [false,true])test('seed 4242 · skipped tutorial · '+(evade?
     assert.ok(await s.launch());
     assert.equal(s.waveOwner,undefined);
     jump(s,'meridian-verge-point');
-    tick(s,1);
-    checkEntry(s,s.ships.filter(h=>h.unmarked));
-    assert.ok(s.ships.filter(h=>h.unmarked).every(h=>h.dark && !h.name.includes('Talon')));
-    s=reload(s,5);
-    assert.equal(s.activeMugCargoCommodity(),COPY);
+    tick(s);
+    assert.ok(!s.waveOwner && !s.storyGroup);
+    park(s,WRECKS,3400);
+    awaitFleet(s);
+    checkEntry(s,s.storyGroup.slice(0,3),3);
+    const [ace,,,brigid,cannon,barrage,tug,other]=s.storyGroup;
+    assert.deepEqual([brigid.variant,cannon.variant,barrage.variant],['rookery','ironjaw','barge']);
+    assert.equal(storyObjective(s.save),'Get clear of the wreck.');
+    assert.equal(ace.pilot.tier,'ace');
+    assert.equal(ace.hullId,'lancer');
+    assert.ok(s.storyGroup.filter(h=>!h.capitalClass).every(h=>h.unmarked));
     assert.equal(s.save.player.credits,credits);
+    s.destroyShip(tug,'player');
+    s.destroyShip(other,'player');
+    s=reload(s,5);
+    assert.equal(s.storyGroup.length,6);
+    if(evade){
+        s.save.story.ch1.scene.elapsed=EXTRACTION-dt;
+        tick(s);
+    }else{
+        const kestrel=s.storyGroup[0];
+        s.damageShip(kestrel,1e6,'player',kestrel.position);
+        assert.equal(kestrel.hull,kestrel.maxHull*.35);
+        tick(s);
+        assert.equal(s.save.story.ch1.step,5);
+        park(s,WRECKS,4920);
+        tick(s);
+    }
+    assert.equal(s.save.story.ch1.step,6);
+    assert.ok(!s.storyGroup);
+    assert.equal(s.lines.filter(l=>l===STORY_LINES.leave.text.en).length,1);
+    park(s,WRECKS,5800);
+    for(let i=0;i<650 && !s.waveOwner;i++)tick(s);
+    checkEntry(s,s.ships.filter(h=>h.unmarked && h.hull>0));
+    s=reload(s,6);
+    assert.equal(s.activeMugCargoCommodity(),COPY);
     if(evade){
         s.handleActions({jettison:true});
         assert.equal(s.save.story.ch1.cargo[COPY],undefined);
-        assert.equal(s.save.player.credits,credits);
-        assert.ok(!s.waveOwner&&!s.ships.some(h=>h.unmarked&&h.hull>0));
-    }else{
-        tick(s,600);
-        assert.ok(s.storyPaul && range(s,s.storyPaul)>1400);
-        const lead=s.ships.find(h=>h.encounterSlot===0);
-        s.destroyShip(lead,'player',lead.position);
-        s.damageShip(s.storyPaul,1e6,'environment',s.storyPaul.position);
-        assert.ok(s.storyPaul.poweredDown);
-        tick(s,3);
-        assert.ok(s.waveOwner.battle.warning);
-        s=reload(s,5);
-        assert.equal(s.waveOwner.battle.resolved,1);
-        assert.ok(s.storyPaul.poweredDown);
-        assert.equal(s.storyPaul.hull,1);
-        assert.ok(s.waveOwner.battle.warning);
-        for(let i=0;i<310 && s.waveOwner.battle.index===1;i++)tick(s);
-        checkEntry(s,s.ships.filter(h=>h.encounterSlot>=2));
-        s=reload(s,5);
-        const carrier=s.ships.find(h=>h.cargo?.[SCRIP]);
+        assert.ok(s.lines.includes(STORY_LINES.cleanup.text.en));
+    }else assert.ok(s.refuseCopy());
+    assert.ok(!s.surrenderCopy());
+    assert.ok(s.waveOwner && s.ships.filter(h=>h.unmarked).every(h=>h.hostile && !h.holdFire));
+    assert.ok(!s.storyPaul);
+    for(const ship of s.ships.filter(h=>h.unmarked))s.destroyShip(ship,'player');
+    tick(s,2);
+    assert.ok(s.waveOwner.battle.warning);
+    s=reload(s,6);
+    assert.equal(s.waveOwner.battle.resolved,3);
+    assert.ok(s.waveOwner.battle.warning);
+    untilWave(s,2);
+    checkEntry(s,s.ships.filter(h=>h.encounterSlot>=2));
+    assert.ok(s.storyPaul && range(s,s.storyPaul)>1495);
+    assert.ok(s.ships.filter(h=>h.encounterSlot>=2).every(h=>h.targetId===s.storyPaul.id));
+    s.damageShip(s.storyPaul,s.storyPaul.shield+s.storyPaul.maxHull*.3,'environment',s.storyPaul.position);
+    assert.ok(s.save.story.ch1.enginesOut);
+    tick(s,4);
+    s=reload(s,6);
+    assert.ok(s.storyPaul && !s.campaignWingActive());
+    const carrier=s.ships.find(h=>h.cargo?.[SCRIP]);
+    if(!evade){
         s.surrenderShip(carrier,{action:'down',credited:true});
         assert.ok(s.claimSurrendered(carrier));
         assert.ok(!s.save.story.ch1.foundScrip);
-        const crate=Object.values(s.save.world.combatWrecks).find(w=>w.contents.some(e=>e.commodity===SCRIP));
-        s.save.player.position=[...crate.position];updateCombatLoot(s,0);
-        assert.equal(s.save.story.ch1.cargo[SCRIP],3);
-        for(const h of s.ships.filter(h=>h.unmarked && h.hostile))s.destroyShip(h,'player',h.position);
-        assert.ok(s.save.player.credits>credits);
-        assert.equal(s.lines.filter(l=>l===STORY_LINES.help.text.en).length,1);
+        collect(s,SCRIP);
+    }else s.destroyShip(carrier,'player');
+    for(const h of s.ships.filter(h=>h.unmarked && h.hostile && h.hull>0))s.destroyShip(h,'player');
+    untilWave(s,3);
+    const third=s.ships.filter(h=>h.encounterSlot>=4);
+    checkEntry(s,third,3);
+    assert.equal(third[0].pilot.tier,'veteran');
+    assert.ok(third.every(h=>h.targetId===s.storyPaul.id));
+    if(evade){
+        s.damageShip(s.storyPaul,1e6,'environment',s.storyPaul.position);
+        s=reload(s,6);
+        assert.ok(s.save.story.ch1.paulDead && !s.storyPaul);
+        assert.equal(barMessagesAt(s.save,'rook').some(m=>m.personId==='paul'),false);
+        s.save.world.localContractOffersDirty=true;
+        refreshMissionOffers(s.save);
+        assert.ok(!s.save.world.offers.rook.some(m=>m.chainId==='paul-tag'));
     }
-    assert.equal(s.lines.filter(l=>l===STORY_LINES.demand.text.en).length,1);
-    s=reload(s,6);
+    for(const h of s.ships.filter(h=>h.encounterSlot>=4))s.destroyShip(h,'player');
+    if(!evade){
+        tick(s,300);
+        s=reload(s,6);
+        const start=s.storyPaul.position.slice();
+        assert.ok(s.save.story.ch1.clearedRaid && s.storyPaul);
+        tick(s,1200);
+        assert.notDeepEqual(s.storyPaul.position,start);
+        assert.ok(s.save.story.ch1.cover<40);
+        tick(s,4200);
+    }
+    assert.ok(s.save.player.credits>credits);
+    for(const key of ['demand','help','engines'])assert.equal(s.lines.filter(l=>l===STORY_LINES[key].text.en).length,1,key);
+    s=reload(s,7);
     assert.equal(s.save.story.ch1.foundScrip,!evade);
     assert.equal(s.save.story.ch1.copySurrendered,evade);
+    assert.ok(!paulAvailable(s.save));
     s.dockAt('helix',true);
-    const closing=talk(s,'rin-vek',6);
-    assert.equal(closing.includes('lost'),evade);
-    assert.equal(closing.includes('scrip'),!evade);
+    assert.deepEqual(talk(s,'mara-vek',7),['certify']);
     s=reload(s,7);
+    await s.launch();
+    jump(s,'verge-meridian-point');
+    s.dockAt('gatehouse-twelve',true);
+    assert.deepEqual(talk(s,'relay-clerk',7),[evade?'absent':'detained','tag']);
+    await s.launch();
+    park(s,RELAY);
+    tick(s,120);
+    s=reload(s,7);
+    assert.ok(s.save.story.ch1.tagRead>1.9);
+    tick(s,181);
+    assert.ok(!s.relayPatrol);
+    s=reload(s,8);
+    jump(s,'meridian-verge-point');
+    park(s,MEETING,750);
+    tick(s,2);
+    checkEntry(s,s.storyGroup,4);
+    assert.equal(s.storyGroup[1].variant,'siege');
+    assert.ok(!s.save.story.ch1.scene.attacked);
+    const guard=s.storyGroup[1];
+    hitMount(s,guard,0);
+    assert.equal(guard.capitalMountHull[0],0);
+    tick(s,180);
+    s=reload(s,8);
+    assert.ok(s.save.story.ch1.scene.elapsed>=2.99);
+    assert.equal(s.storyGroup[1].capitalMountHull[0],0);
+    if(evade){
+        s.save.story.ch1.scene.elapsed=SPOOL-dt;
+        tick(s);
+        assert.ok(s.save.story.ch1.outboundVector);
+        assert.ok(!s.save.story.ch1.cargo[KEY]);
+    }else{
+        const engines=capitalHull(s.storyGroup[0]).mounts.filter(m=>m.kind==='engine');
+        hitMount(s,s.storyGroup[0],engines[0].index);
+        s=reload(s,8);
+        assert.equal(s.storyGroup[0].engineThrust,.5);
+        hitMount(s,s.storyGroup[0],engines[1].index);
+        assert.ok(!s.save.story.ch1.foundKey);
+        s=reload(s,9);
+        collect(s,KEY);
+    }
+    s=reload(s,9);
+    assert.equal(s.save.story.ch1.cargo[KEY],evade?undefined:1);
+    s.dockAt('helix',true);
+    const closing=talk(s,'rin-vek',9);
+    for(const key of ['lost','death'])assert.equal(closing.includes(key),evade);
+    for(const key of ['scrip','ellida','deny','repair'])assert.equal(closing.includes(key),!evade);
+    s=reload(s,10);
     assert.ok(await s.launch());
     tick(s,5);
     assert.equal(s.lines.filter(l=>l===STORY_LINES.lanes.text.en).length,1);
-    s=reload(s,8);
+    s=reload(s,11);
     assert.equal(storyObjective(s.save),'The relay says four minutes are missing.');
     assert.equal(s.save.story.ch2.unlocked,false);
+    s.save.story.ch2.unlocked=true;
+    assert.equal(paulAvailable(s.save),!evade);
 });
 
-test('refusing the demand locks in combat and the destroyed carrier leaves collectible scrip across reloads',async()=>{
-    let s=rig(createNewSave(4242,{tutorial:false}));
-    Object.assign(s.save.story.ch1,{step:5,cargo:{[COPY]:1}});
-    assert.ok(await s.launch());
-    jump(s,'verge-meridian-point');
-    jump(s,'meridian-verge-point');
-    tick(s);
-    assert.ok(s.refuseCopy());
-    assert.equal(s.surrenderCopy(),false);
-    assert.ok(s.ships.filter(h=>h.unmarked).every(h=>!h.holdFire));
-    for(const h of s.ships.filter(h=>h.unmarked))s.destroyShip(h,'player',h.position);
-    tick(s,305);
-    const carrier=s.ships.find(h=>h.cargo?.[SCRIP]);
-    assert.ok(carrier);
-    s.destroyShip(carrier,'player',carrier.position);
-    assert.ok(!s.save.story.ch1.foundScrip);
-    s=reload(s,5);
-    const wreck=Object.values(s.save.world.combatWrecks).find(w=>w.contents.some(e=>e.commodity===SCRIP));
-    assert.ok(wreck);
-    assert.ok(!s.ships.some(h=>h.cargo?.[SCRIP]));
+function hitMount(s,ship,index){
+    const point=frigateMountHitPosition(ship,index,new Vector3()).toArray();
+    s.damageShip(ship,ship.shield+ship.capitalMountHull[index]+1,'player',point);
+}
+function untilWave(s,index){
+    for(let i=0;i<320 && s.waveOwner.battle.index<index;i++)tick(s);
+    assert.equal(s.waveOwner.battle.index,index);
+}
+function collect(s,id){
+    const wreck=Object.values(s.save.world.combatWrecks).find(w=>w.contents.some(e=>e.commodity===id));
+    assert.ok(wreck,id);
     s.save.player.position=[...wreck.position];
     updateCombatLoot(s,0);
-    assert.ok(s.save.story.ch1.foundScrip);
-    assert.equal(s.save.story.ch1.cargo[SCRIP],3);
+    assert.equal(s.save.story.ch1.cargo[id],id===SCRIP?3:1);
+}
+
+// Formation search is time-sliced, including on a heavily loaded test host.
+function awaitFleet(s){
+    for(let i=0;i<650&&!s.storyGroup;i++)tick(s);
+    assert.ok(s.storyGroup);
+}
+
+test('the blockade stays on station, resumes a warning and a physical launch, and jumps out with Kestrel',async()=>{
+    let s=rig(mercury(createNewSave(4242,{tutorial:false})));
+    await s.startStoryStep(5);
+    awaitFleet(s);
+    const stations=s.storyGroup.filter(h=>h.capitalClass).map(h=>[...h.position]);
+    for(const [x,y,z] of stations){
+        const [px,py,pz]=s.save.player.position;
+        assert.ok(z<pz && Math.abs(x-px)<(pz-z)*.65 && Math.abs(y-py)<(pz-z)*.4);
+    }
+    s.damagePlayer=()=>{};
+    tick(s,364);
+    const first=s.storyGroup.find(h=>h.launchOwner);
+    assert.ok(first?.carrierLaunch);
+    const launcher=s.storyGroup.find(h=>h.variant==='barge');
+    assert.equal(launcher.bargeLaunch.phase,'warning');
+    s=reload(s,5);
+    const carrier=s.storyGroup.find(h=>h.variant==='rookery');
+    assert.equal(carrier.carrierBattle.lanes[0].fighter.id,first.id);
+    assert.ok(carrier.carrierBattle.lanes[0].fighter.carrierLaunch);
+    assert.equal(s.storyGroup.find(h=>h.variant==='barge').bargeLaunch.fireAt,launcher.bargeLaunch.fireAt);
+    let burst;
+    s.damagePlayer=()=>{};
+    s.playWorldSound=sound=>{if(sound==='flak-burst')burst??=s.save.story.ch1.scene.elapsed;};
+    tick(s,420);
+    assert.ok(burst>7&&burst<20);
+    assert.deepEqual(s.storyGroup.filter(h=>h.capitalClass).map(h=>h.position),stations);
+    assert.equal(s.storyGroup.filter(h=>h.launchOwner).length,4);
+    s=reload(s,5);
+    assert.equal(s.storyGroup.filter(h=>h.launchOwner).length,4);
+    s.hyperdriveFx='active';
+    s.updateStory(dt);
+    assert.equal(s.save.story.ch1.step,6);
+    assert.ok(!s.ships.some(h=>h.storyRole&&h.hull>0));
+});
+
+for(const tow of [false,true])test('the core is lost on '+(tow?'a tow':'leaving the wreck field'),async()=>{
+    let s=rig(mercury(createNewSave(4242,{tutorial:false})));
+    await s.startStoryStep(5);
+    awaitFleet(s);
+    if(tow){
+        s.save.player.hull=0;
+        s.recoverPlayer();
+        assert.ok(s.save.player.dockedAt);
+    }else{
+        park(s,WRECKS,5800);
+        tick(s);
+    }
+    s=reload(s,6);
+    assert.ok(!s.storyGroup);
+});
+
+test('legacy mid-ambush migration preserves a kill and does not roll a second copy',async()=>{
+    let s=rig(mercury(createNewSave(4242,{tutorial:false})));
+    await s.startStoryStep(6);
+    tick(s);
+    s.refuseCopy();
+    s.destroyShip(s.ships.find(h=>h.encounterSlot===0),'player');
+    s.persistSave();
+    const c=s.save.story.ch1;
+    delete c.version;
+    c.step=5;
+    c.raid.battle.survivors.length=4;
+    c.raid.battle.site='verge-meridian-point';
+    s=reload(s,6);
+    assert.equal(s.waveOwner.battle.resolved,1);
+    assert.equal(s.waveOwner.battle.survivors.length,7);
     assert.equal(s.save.story.ch1.cargo[COPY],1);
+    assert.ok(!s.activeMug());
 });

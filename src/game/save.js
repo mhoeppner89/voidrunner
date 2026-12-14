@@ -24,6 +24,7 @@ import { getEffectiveShipStats } from './shipStats.js';
 import { AMMO_CAPACITY, LEGACY_GUN_AMMO, WEAPON_ORDER, WEAPONS, LAUNCHERS, launcherIdForOutfit, mountedLauncherEntries, normalizeLauncherMagazines } from './weapons.js';
 import { BASE_OUTFIT_ITEMS, HULL_HARDPOINTS, legacySharedGunCount, usesSharedWeaponMounts, sharedWeaponEntries, outfitSlotValues, canonicalOutfitId,collapseOutfittingToSingleShip, createOutfittingState, normalizeOutfitting, projectLegacyEquipment, projectLegacyWeaponId } from './outfitting.js';
 import { combinedHullIntegrity, normalizeEnergy } from './combatResources.js';
+import {retirePaulContracts} from './localContracts.js';
 import {normalizeStory} from './storyCampaign.js';
 import { normalizeQuestStates } from './quests.js';
 import { startTutorialCampaign, migrateTutorialCampaign, tutorialGateOpen } from './tutorialCampaign.js';
@@ -1067,6 +1068,7 @@ export const hydrateSave = (candidate) => {
     // existed in many careers. Reconcile their single story slot on every
     // load so an upgraded save sees the next stage immediately instead of
     // waiting for the board's timed refresh.
+    if(save.story.ch1.paulDead)retirePaulContracts(save);
     save.world.localContractOffersDirty = true;
     refreshMissionOffers(save);
     if (legacyGuilds && Object.keys(save.player.guildMembers).length) addMemberOffers(save);

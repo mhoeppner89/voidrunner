@@ -77,6 +77,17 @@ const BAR_JOBS = [
 ];
 export const BAR_MESSAGES = new Map(BAR_JOBS.map(job => [job.id, job]));
 
+// Existing bonds and delivery deadlines still stand after the loss of the
+// salvage pilot. The yard takes over any consignment already in transit.
+export function retirePaulContracts(save){
+    save.world.localContractOffersDirty=true;
+    for(const job of save.activeMissions){
+        if(job.chainId!=='paul-tag')continue;
+        job.issuer='Merrit Voss';
+        job.briefing=job.stageIndex===1?'Deliver the salvage tags to Cairn Yard.':'Return the recovered tag to Rookhaven.';
+    }
+}
+
 export const LOCAL_CONTRACT_CATALOG = Object.freeze([
     ...BAR_JOBS,
     // Helios Verge — the Salvage Union's Mourning Line claim ledger.

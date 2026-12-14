@@ -379,6 +379,12 @@ function deployFighter(session, battle, bay, spec) {
         fighter.gunWear=parked.gunWear;fighter.gunsDamaged=parked.gunsDamaged;
         bay.parked=undefined;
     }
+    if(carrier.storyRole==='blockade'){
+        fighter.storyRole='sortie';
+        fighter.id=carrier.id+'-'+bay.subsystem+'-'+session.save.world.time;
+        fighter.noSurrender=true;
+        session.storyGroup.push(fighter);
+    }
     fighter.launchOwner=carrier.id;
     fighter.launchBay=bay.subsystem;
     fighter.frigateEncounterId=carrier.frigateEncounterId;

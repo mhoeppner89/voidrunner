@@ -121,6 +121,7 @@ export function suspendBattle(s) {
     if(job.kind==='story'){
         s.checkpointStory();
         if(s.storyPaul)s.storyPaul.hull=-1;
+        s.ui.setObjectiveStrip?.(null);
         s.storyPaul=undefined;
     }
     checkpointBattle(s);
@@ -339,6 +340,7 @@ function stage(s,job,slots,positions,restoring = false) {
         b.index++;
         b.arrivedAt = s.save.world.time;
         b.lastClear = [...positions[0]];
+        if(job.kind==='story' && slots.includes(2))s.joinStoryWing();
     }
     const next = job.plan.groups[b.index];
     if (next) s.renderer.preloadGlbShips?.(next.map(i => job.plan.slots[i].hullId),{encounter:true});
@@ -437,6 +439,8 @@ export function tickBattle(s) {
     } else delete b.outsideAt;
     const slots = job.plan.groups[b.index];
     if (!slots) return;
+    if (job.kind==='story' && b.index===1 && count>0)return;
+    if (job.kind==='story' && b.index===2 && !s.save.story.ch1.enginesOut && !s.save.story.ch1.paulDead)return;
     if (foreign || count + slots.length > MAX_ACTIVE || s.playerDocking || s.autopilot) return removeWarning(s,b);
     if (b.warning) {
         if (now + 1e-6 < b.warning.at) return showBearing(s,b.warning);
@@ -484,7 +488,7 @@ export function resolveBattleSlot(s,ship,credited,surrender = false) {
         b.participated = credited;
     } else if (b.resolved !== (1 << job.plan.slots.length)-1) return;
     release(s,job);
-    if (job.kind === 'story') return s.finishAmbush();
+    if (job.kind === 'story') return s.clearStoryRaid();
     if (job.kind === 'raid') return finishRaid(s,job);
     if (b.participated && (job.deadline == null || s.save.world.time <= job.deadline)) s.settleWarrant({missionId:job.id,pilot:job.pilot,name:job.targetName});
     else failMission(s.save,job);

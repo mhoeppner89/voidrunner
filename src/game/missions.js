@@ -578,7 +578,7 @@ function wreckNodeForSave(save, id) {
 }
 export function barMessagesAt(save, port) {
     if (isTutorialActive(save)) return [];
-    return [...BAR_MESSAGES.values()].filter(job => job.origin === port
+    return [...BAR_MESSAGES.values()].filter(job => job.origin === port && !(job.personId==='paul' && save.story?.ch1.paulDead)
         && findNextLocalContractStage(job.chainId, save.world.localContractProgress) === job
         && !save.activeMissions.some(m => m.chainId === job.chainId));
 }
@@ -710,7 +710,7 @@ const withAuthoredLocalOffer = (offers, locationId, save, cycle = boardCycle(sav
     const activeIds = new Set(save.activeMissions.map((mission) => mission.id));
     const localOffers = LOCAL_CONTRACT_CHAIN_IDS.flatMap((chainId) => {
         const stage = findNextLocalContractStage(chainId, save.world.localContractProgress);
-        if (!stage || stage.origin !== locationId || activeIds.has(stage.id)
+        if (!stage || (stage.personId==='paul' && save.story?.ch1.paulDead) || stage.origin !== locationId || activeIds.has(stage.id)
             || (stage.personal && !Object.hasOwn(save.world.localContractProgress, chainId))
             || (BAR_MESSAGES.has(stage.id) && isTutorialActive(save)))
             return [];
@@ -1153,7 +1153,7 @@ export const acceptMission = (save, locationId, missionId) => {
 // Flight handoffs use the board's capacity, bond and sealed-cargo transaction.
 // Only a posting originating on a board needs to be removed from one.
 export function activateMission(save, offered, locationId = offered?.origin) {
-    if (!offered || offered.status !== 'offered' || save.activeMissions.some(m => m.id === offered.id || conflicts(offered,m))
+    if (!offered || (offered.chainId==='paul-tag' && save.story?.ch1.paulDead) || offered.status !== 'offered' || save.activeMissions.some(m => m.id === offered.id || conflicts(offered,m))
         || ((offered.kind === 'chart' || offered.factionPatrol) && !missionAvailableThroughGate(save, offered, locationId)))
         return { ok: false, message: t('Contract is no longer available.') };
     if (offered.nest && (localNest(save.world, LOCATIONS[locationId].systemId)?.id !== offered.id

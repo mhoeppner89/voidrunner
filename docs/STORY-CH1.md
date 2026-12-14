@@ -73,15 +73,23 @@ Objective line: *Find the flagship's comms core in the Mourning Line.*
 
 ### 5. The flagship (Mourning Line, boss fight 1: escape)
 
-The Concord flagship's wreck lies in the Mourning Line in Helios Verge, so the pilot crosses back through the gate. When the pilot arrives, two unmarked cutter tugs are already fastened to its bridge section, and a heavy fighter holds over them: an unmarked **Artemis** flown by **Vey Kestrel**, Captain Rask's enforcer (named in the arc's cast; nobody says who they work for). Two escorts fly with Kestrel.
+The pilot returns through the gate to the Mourning Line in Helios Verge. Two unmarked cutter tugs are clamped to the bridge of the wrecked Concord flagship. **Vey Kestrel**, Captain Rask's enforcer, commands the operation from an unmarked Artemis. Nobody names Rask.
 
 > **Kestrel:** "Wrong wreck, pilot. Turn around."
 
-The pilot cannot win this fight in chapter 1. Kestrel is an ace in a tier III hull, far above a Hestia or Mercury, and cannot be destroyed: their hull stops at 35 %, and they then jump out. The tugs need 90 seconds to cut the core free. The fight ends when Kestrel leaves with it (after 90 seconds, or earlier once Kestrel drops to 35 % hull), or when the pilot breaks off and leaves the site. A tow also ends the step. The escorts and tugs can be destroyed normally, and destroying both tugs before 90 seconds only makes Kestrel take the core with their own grapple. The core is gone in every outcome.
+Objective line: *Get clear of the wreck.*
+
+Three ships already hold station in sight of the arriving pilot. A Red Njord and a Red Njord Barrage cover opposite sides of the approach. Between them, a Red Brigid launches Balors from four damageable bays. A lost fighter takes 30 seconds to replace. Kestrel and two escorts jump in on the pilot. The pilot takes fire from several directions immediately. Against a pilot who holds course, the first Barrage salvo should arrive within 20 seconds, with the usual warning and BREAK cue.
+
+> **Kestrel:** "I know that transponder. Wanderer."
+
+Kestrel recognises the family ship's transponder. The pilot now knows the other side knows the Wanderer.
+
+The fleet stays with the extraction for 90 seconds. Kestrel is an ace and the Artemis holds at 35% hull even under sustained fire. Damaging Kestrel cannot end the operation early. The escorts and cutters can be destroyed. If both cutters are lost, Kestrel uses the Artemis grapple to take the core.
+
+A pilot who turns away promptly should get clear under fire. A pilot who stays to fight should lose a stock Mercury well before the cutters finish. The heavy ships hold station. Crossing 3,000 units from the flagship, jumping away or taking a tow ends the encounter immediately. If the pilot stays, the surviving ships jump out with the core when the extraction ends. The core is lost in every case.
 
 > **Kestrel (leaving):** "You were never here. Keep it that way."
-
-Kestrel recognises the Wanderer's transponder (the pilot's ship or the family ship). That is how the player learns the other side knows who they are.
 
 Objective line: *Take the log back to Helix.*
 
@@ -158,7 +166,7 @@ Chapter 1 ends here. The log line reads: *The relay says four minutes are missin
 - The recording playback: three new voices on a radio filter in the bar.
 - Gatehouse Twelve's relay office as a talk point, with Tamsin Orl.
 - A scannable relay buoy near the Meridian gate.
-- The flagship wreck encounter: Vey Kestrel (unmarked Artemis ace, escape-only, hull floor 35 %), two escorts, two cutter tugs and a 90-second extraction.
+- The flagship wreck encounter: Vey Kestrel (unmarked Artemis ace, escape-only, hull floor 35 %), two escorts, Red Njord, Red Njord Barrage, Red Brigid with four Balor bays, two cutter tugs and a 90-second extraction.
 - The ambush: three unmarked groups through the shared wave system, compliance followed by an attack, Paul's arrival, his scripted engine loss, the cover leg to the wrecks and his possible permanent death.
 - Tamsin's disappearance (two variants), a second buoy read and the unregistered transponder lead.
 - The courier boss: a League Heimdall with escorts, a courier with a jump clock and disabling engines, scuttling, and the Ellida transponder key.

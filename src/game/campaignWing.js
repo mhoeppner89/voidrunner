@@ -52,7 +52,7 @@ export const CampaignWingMethods={
     campaignWingUnlocked(){return campaignWingUnlocked(this.save);},
     // True when the player's orders actually steer a wing in this scene. An arena
     // run has its own wing and its own order, so it never comes up here.
-    campaignWingActive(){const companion=this.campaignWingCompanion();return !this.arena?.run&&Boolean(companion)&&!companion.poweredDown&&campaignWingUnlocked(this.save);},
+    campaignWingActive(){const companion=this.campaignWingCompanion();return !this.arena?.run&&Boolean(companion)&&!(companion.storyWing && this.save.story.ch1.enginesOut)&&!companion.poweredDown&&campaignWingUnlocked(this.save);},
     // Unlock the wing card with the first fight. Its instructions belong to
     // Rin's paused combat dialogue, so no second comms line overwrites it.
     introduceCampaignWingOrders(){

@@ -991,6 +991,52 @@
       }
     },
     {
+      "id": "courier-captain.storycampaign.scuttle",
+      "speaker": "courier-captain",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/storyCampaign.js",
+        "key": "scuttle"
+      },
+      "text": {
+        "de": "Zündet die Ladungen. Sofort!",
+        "en": "Blow the charges. Now!"
+      },
+      "hash": {
+        "de": "4ab5d99e8943621a13e6be82d57955121c27f18bacca227270cc98b3027aff57",
+        "en": "da12071642a7c69ef6dc43781a33cff2f354258f0c8d0ba3ca4a3e043c1fc83d"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Zündet die Ladungen. Sofort!",
+        "en": "Blow the charges. Now!"
+      }
+    },
+    {
+      "id": "courier-captain.storycampaign.spool",
+      "speaker": "courier-captain",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/storyCampaign.js",
+        "key": "spool"
+      },
+      "text": {
+        "de": "Wir stehen unter Beschuss. Sprung einleiten.",
+        "en": "We're under fire. Start the jump."
+      },
+      "hash": {
+        "de": "300e20d2c586e38af401a46d649367426233efa2c9c352a09c300e7674943134",
+        "en": "11554c13682a9c5a71283bc76decd762efc25fa0e49f02feb3244c5ea7c5e8f6"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Wir stehen unter Beschuss. Sprung einleiten.",
+        "en": "We're under fire. Start the jump."
+      }
+    },
+    {
       "id": "elias-neve.heliosmarch.elias-neve.lines.0",
       "speaker": "elias-neve",
       "context": "station",
@@ -4420,6 +4466,29 @@
       }
     },
     {
+      "id": "mara.storycampaign.certify",
+      "speaker": "mara",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/storyCampaign.js",
+        "key": "certify"
+      },
+      "text": {
+        "de": "Wir brauchen die Verbindungsdaten mit Stempel, bevor sich das rumspricht. Flieg noch mal nach Gatehouse Twelve. Frag nach Tamsin.",
+        "en": "We need that header certified before word gets out. Go back to Gatehouse Twelve. Ask for Tamsin."
+      },
+      "hash": {
+        "de": "f870c51d7e88fee8a46cb01ec6d87427534b4ce474502965b9acecb6c4a1db92",
+        "en": "699a3aa339acc0b69e92f2dae2bc71d9aad33622e8e5cf254a7a9df51e1fb574"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Wir brauchen die Verbindungsdaten mit Stempel, bevor sich das rumspricht. Flieg noch mal nach Gatehouse Twelve. Frag nach Tamsin.",
+        "en": "We need that header certified before word gets out. Go back to Gatehouse Twelve. Ask for Tamsin."
+      }
+    },
+    {
       "id": "mara.storycampaign.clearance",
       "speaker": "mara",
       "context": "station",
@@ -4440,6 +4509,29 @@
       "spoken": {
         "de": "Laut Concord sind sie ohne Freigabe abgedreht. Deserteure. Dabei hast du gerade gehört, wie das Flaggschiff ihnen die Freigabe erteilt hat.",
         "en": "Concord's record says they turned away without clearance. Deserters. You just heard the flagship clear them."
+      }
+    },
+    {
+      "id": "mara.storycampaign.deny",
+      "speaker": "mara",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/storyCampaign.js",
+        "key": "deny"
+      },
+      "text": {
+        "de": "Nie gehört.",
+        "en": "Never heard of it."
+      },
+      "hash": {
+        "de": "e904e8cb5feee5d10a9ccb57139b34f5a205209451ecc4cb0d35bf516e40c567",
+        "en": "f35aaaaed17e625a315f91ad47e07f6eed293536b5a4471ee5fb34b0ed219b39"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Nie gehört.",
+        "en": "Never heard of it."
       }
     },
     {
@@ -8285,6 +8377,29 @@
       "spoken": {
         "de": "Eine der Marken gehört mir. Die wollen schon meine Versicherung auszahlen! Bring sie zurück nach Rookhaven, bevor meine Schwester den Brief kriegt.",
         "en": "One of those tags is mine. They’re about to pay out on me! Get it back to Rookhaven before my sister gets the letter."
+      }
+    },
+    {
+      "id": "paul.storycampaign.engines",
+      "speaker": "paul",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/storyCampaign.js",
+        "key": "engines"
+      },
+      "text": {
+        "de": "Die Triebwerke sind hin. Ich versuch’s bis zu den Wracks. Halt sie mir vom Hals!",
+        "en": "Engines are gone. I'm making for the wrecks. Don't let them finish me."
+      },
+      "hash": {
+        "de": "ecdf2be7e3721653be9e46a5bbff8f808a929dd0eb651355f1cd1221bc2f5a73",
+        "en": "9344db8fc18c7b65387145f21c72c84986ce5040c433d60ab0e76442a828e1ee"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Die Triebwerke sind hin. Ich versuch’s bis zu den Wracks. Halt sie mir vom Hals!",
+        "en": "Engines are gone. I'm making for the wrecks. Don't let them finish me."
       }
     },
     {
@@ -85596,6 +85711,29 @@
       }
     },
     {
+      "id": "pirate-veteran-b.storycampaign.cleanup",
+      "speaker": "pirate-veteran-b",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/storyCampaign.js",
+        "key": "cleanup"
+      },
+      "text": {
+        "de": "Hab sie. Jetzt räumt auf.",
+        "en": "Got it. Now clean up."
+      },
+      "hash": {
+        "de": "b84763970406bea55746f97d79789fb889a98f4f916795a97f50901bdf5acc1f",
+        "en": "fce3766c12193061c9d836a6e3585db1a69eb98466a0120d21f511316864b246"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Hab sie. Jetzt räumt auf.",
+        "en": "Got it. Now clean up."
+      }
+    },
+    {
       "id": "pirate-veteran-b.storycampaign.demand",
       "speaker": "pirate-veteran-b",
       "context": "radio",
@@ -86122,6 +86260,75 @@
       "spoken": {
         "de": "Drei Jäger waren hinter dem Kopfgeld her. Du bist ihnen allen zuvorgekommen.",
         "en": "Three hunters were after that bounty. You beat them all to it."
+      }
+    },
+    {
+      "id": "relay-clerk.storycampaign.absent",
+      "speaker": "relay-clerk",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/storyCampaign.js",
+        "key": "absent"
+      },
+      "text": {
+        "de": "Orl ist nicht zur Schicht gekommen. Ihr Büro sah schon so aus, als ich kam.",
+        "en": "Orl didn't come in. Her office looked like this when I got here."
+      },
+      "hash": {
+        "de": "8083030dd3b286d54961dc2a44b9103f4f21ca395c8c3b6c6286dff01c57ddf5",
+        "en": "58f4b9ebbe3f4ffe260c6fbef5e2a4b53698b525189b2d1b59105256f8624eac"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Orl ist nicht zur Schicht gekommen. Ihr Büro sah schon so aus, als ich kam.",
+        "en": "Orl didn't come in. Her office looked like this when I got here."
+      }
+    },
+    {
+      "id": "relay-clerk.storycampaign.detained",
+      "speaker": "relay-clerk",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/storyCampaign.js",
+        "key": "detained"
+      },
+      "text": {
+        "de": "Orl? Concord hat sie letzte Nacht zum Verhör abgeholt. Hoffentlich nicht deinetwegen.",
+        "en": "Orl? Concord took her for questioning last night. You'd better not be the reason."
+      },
+      "hash": {
+        "de": "b16599c00a18641ddbb1306114ec2f44caff774eee30f13bcbbd2162317aafdc",
+        "en": "f36a41ffbb86521fb6d284f7231293acf05165c07255e8024b0fb185570d816d"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Orl? Concord hat sie letzte Nacht zum Verhör abgeholt. Hoffentlich nicht deinetwegen.",
+        "en": "Orl? Concord took her for questioning last night. You'd better not be the reason."
+      }
+    },
+    {
+      "id": "relay-clerk.storycampaign.tag",
+      "speaker": "relay-clerk",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/storyCampaign.js",
+        "key": "tag"
+      },
+      "text": {
+        "de": "Der Wartungszettel auf ihrem Schreibtisch ist für die alte Boje. Das ist ihre Handschrift.",
+        "en": "That maintenance tag on her desk is for the old buoy. That's her handwriting."
+      },
+      "hash": {
+        "de": "65cd79d4a3f680e7e0ee80b10b9f6723f33eb783a5c27ea47294a28b9a2b29d9",
+        "en": "df449432eb52fb29f97a3f504812cdb3e27ab827ce26240fc228c24a346b4469"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Der Wartungszettel auf ihrem Schreibtisch ist für die alte Boje. Das ist ihre Handschrift.",
+        "en": "That maintenance tag on her desk is for the old buoy. That's her handwriting."
       }
     },
     {
@@ -88123,6 +88330,29 @@
       }
     },
     {
+      "id": "rin.storycampaign.death",
+      "speaker": "rin",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/storyCampaign.js",
+        "key": "death"
+      },
+      "text": {
+        "de": "Paul ist tot. Wegen einer Aufnahme haben sie ihn umgebracht.",
+        "en": "Paul's gone. They killed him for a recording."
+      },
+      "hash": {
+        "de": "7ac7765539892d24e470e0ef6955b8b6ad20af84dda48c554623b7acbe2bd546",
+        "en": "c9a7f6b5cc4a28ffe51ae171f0daed25d1eb0c32a1c0cdebdd2581b013ec98d0"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Paul ist tot. Wegen einer Aufnahme haben sie ihn umgebracht.",
+        "en": "Paul's gone. They killed him for a recording."
+      }
+    },
+    {
       "id": "rin.storycampaign.doubt",
       "speaker": "rin",
       "context": "station",
@@ -88132,17 +88362,40 @@
         "key": "doubt"
       },
       "text": {
-        "de": "Am Tor wollte sie dir gerade jemand abnehmen. Wegen ein bisschen Rauschen?",
-        "en": "Someone just tried to take it off you at the gate. For static?"
+        "de": "Sie haben dir sieben Schiffe auf den Hals gehetzt. Wegen ein bisschen Rauschen?",
+        "en": "They sent seven ships after you. For static?"
       },
       "hash": {
-        "de": "132962f6b840ae5b38e124b9b2e0c34892eb586f3486d9b76ad56f55be80feb4",
-        "en": "488f401f3fc5be468472a70aad199b874f30b04615e9fefc9a4cee924c9ea2a2"
+        "de": "8f85bbcd674d49a8da4c46777860b622cb411d4f8d5681bf716a41703815e25a",
+        "en": "6a0ab5f1e8c97351f5645637f20dcf57ebfb9b1fd9db4019baf4bdf5dbfae210"
       },
       "flags": [],
       "spoken": {
-        "de": "Am Tor wollte sie dir gerade jemand abnehmen. Wegen ein bisschen Rauschen?",
-        "en": "Someone just tried to take it off you at the gate. For static?"
+        "de": "Sie haben dir sieben Schiffe auf den Hals gehetzt. Wegen ein bisschen Rauschen?",
+        "en": "They sent seven ships after you. For static?"
+      }
+    },
+    {
+      "id": "rin.storycampaign.ellida",
+      "speaker": "rin",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/storyCampaign.js",
+        "key": "ellida"
+      },
+      "text": {
+        "de": "Ellida. So heißt doch ein Schiff.",
+        "en": "Ellida. That's a ship's name."
+      },
+      "hash": {
+        "de": "f4592bd20e5e39ac2759a7a59a7b9d27c26655ba33dbe260ce4b97fd8702407d",
+        "en": "19eb30cba661982e27a36bdaa5ce34339eca174ff2181609fe503f6442e8bb2d"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Ellida. So heißt doch ein Schiff.",
+        "en": "Ellida. That's a ship's name."
       }
     },
     {
@@ -88235,6 +88488,29 @@
       "spoken": {
         "de": "Im Bericht von Concord steht: „Wanderer drehte während des Gefechts ohne Freigabe ab.“ Kein Wort von einem Funkspruch.",
         "en": "Concord's record: 'Wanderer turned away without clearance during the engagement.' Nothing about a call."
+      }
+    },
+    {
+      "id": "rin.storycampaign.repair",
+      "speaker": "rin",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/storyCampaign.js",
+        "key": "repair"
+      },
+      "text": {
+        "de": "Paul ist in der Werkstatt. Er wird wieder fliegen. Aber das dauert.",
+        "en": "Paul's in the repair bay. He'll fly again. Not soon."
+      },
+      "hash": {
+        "de": "e2d8a5bf7303667c0aa87fd1bdc00195b0679c5635e743fc349d4aba19830584",
+        "en": "3bd00a16cd8dd1290b40feae54386502842e3ea4749fe00f690d25b5aab7b8ec"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Paul ist in der Werkstatt. Er wird wieder fliegen. Aber das dauert.",
+        "en": "Paul's in the repair bay. He'll fly again. Not soon."
       }
     },
     {
@@ -105350,17 +105626,17 @@
         "key": "envelope"
       },
       "text": {
-        "de": "Das Relais hat nur die Verbindungsdaten gespeichert. Was in den vier Minuten gesagt wurde, findest du auf dem Rekorder oder gar nicht.",
-        "en": "The relay only kept the envelope. Whatever was in those four minutes, it's on the recorder or nowhere."
+        "de": "Das Relais hat nur die Verbindungsdaten gespeichert. Das Gespräch selbst ist auf deinem Rekorder oder im Funkspeicher des Flaggschiffs. Den hat nie jemand geborgen. Er liegt noch draußen in der Mourning Line.",
+        "en": "The relay only kept the envelope. The words are on your recorder, or in the flagship's comms core. Nobody ever pulled that. It's still out in the Mourning Line."
       },
       "hash": {
-        "de": "17ff71311c70882b59321cea6c8d3e4bc383299437c9e3a0effa23e5af7cb388",
-        "en": "035eb4dd43f75aa24ec76d4af640ac2c5a0a386cb46e126e52ccd314860b3913"
+        "de": "5a80d584924605c25e99161912ceeeb59fc673106a8be55aca140d020697df9a",
+        "en": "0b92fd0ed8a1b5a077c629a5b26aa7ae1ce8d1a4b1d81f076fea863c01718e79"
       },
       "flags": [],
       "spoken": {
-        "de": "Das Relais hat nur die Verbindungsdaten gespeichert. Was in den vier Minuten gesagt wurde, findest du auf dem Rekorder oder gar nicht.",
-        "en": "The relay only kept the envelope. Whatever was in those four minutes, it's on the recorder or nowhere."
+        "de": "Das Relais hat nur die Verbindungsdaten gespeichert. Das Gespräch selbst ist auf deinem Rekorder oder im Funkspeicher des Flaggschiffs. Den hat nie jemand geborgen. Er liegt noch draußen in der Mourning Line.",
+        "en": "The relay only kept the envelope. The words are on your recorder, or in the flagship's comms core. Nobody ever pulled that. It's still out in the Mourning Line."
       }
     },
     {
@@ -105476,6 +105752,75 @@
       "spoken": {
         "de": "Die Länge stimmt nicht. Über das Relais liefen elf Minuten und vierzig Sekunden. Deine Kopie dauert sieben vierzig. Da fehlen vier Minuten.",
         "en": "Length doesn't. The relay carried eleven minutes and forty seconds. Your copy runs seven forty. Four minutes are missing."
+      }
+    },
+    {
+      "id": "vey-kestrel.storycampaign.leave",
+      "speaker": "vey-kestrel",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/storyCampaign.js",
+        "key": "leave"
+      },
+      "text": {
+        "de": "Du warst nie hier. Dabei bleibt’s.",
+        "en": "You were never here. Keep it that way."
+      },
+      "hash": {
+        "de": "2f32cc16cd1bdfcf404ccdd8c2cb759d9c69e1d4075f81fbd5cd6eb1383cae76",
+        "en": "6994408305bf12d1cfb7c0b003e2f98482cfef48b5c7ae741f7b300968b0dc3c"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Du warst nie hier. Dabei bleibt’s.",
+        "en": "You were never here. Keep it that way."
+      }
+    },
+    {
+      "id": "vey-kestrel.storycampaign.recognize",
+      "speaker": "vey-kestrel",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/storyCampaign.js",
+        "key": "recognize"
+      },
+      "text": {
+        "de": "Die Kennung kenne ich. Wanderer.",
+        "en": "I know that transponder. Wanderer."
+      },
+      "hash": {
+        "de": "bec7e239c9e12b2307a2fab06fd74f2197dedfe29651d66129dac41f1364bf7b",
+        "en": "2bd4a2e87509a02a41795177069ddb5bbc781b83865150d8b9505c7674d6b1dd"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Die Kennung kenne ich. Wanderer.",
+        "en": "I know that transponder. Wanderer."
+      }
+    },
+    {
+      "id": "vey-kestrel.storycampaign.warning",
+      "speaker": "vey-kestrel",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/storyCampaign.js",
+        "key": "warning"
+      },
+      "text": {
+        "de": "Falsches Wrack. Dreh um.",
+        "en": "Wrong wreck, pilot. Turn around."
+      },
+      "hash": {
+        "de": "3357442941748fb3053d49e56ded6068a21a60944f46ad49029b5fb29a870066",
+        "en": "7ef79bdd4b43f19188c21e45a3cb316245d5e4355b4467d3e1fa00a82cca965e"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Falsches Wrack. Dreh um.",
+        "en": "Wrong wreck, pilot. Turn around."
       }
     },
     {

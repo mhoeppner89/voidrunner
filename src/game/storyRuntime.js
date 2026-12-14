@@ -1,9 +1,13 @@
-import {Vector3} from 'three';
+import {retirePaulContracts} from './localContracts.js';
+import {restoreNpcDrones} from './npcDrones.js';
+import {checkpointShip,restoreEncounterMembers} from './frigateEncounters.js';
+import {GRAVEYARD_MODEL_WRECKS} from './graveyardLayout.js';
+import {Vector3,Quaternion} from 'three';
 import {LOCATIONS} from './data.js';
 import {isTutorialActive} from './tutorialCampaign.js';
 import {memoryEncounterOpen} from './careerMemory.js';
-import {formation,snapshot,restoreShip,startBattle,release} from './careerWaves.js';
-import {ambush,CALL_DELAY,COPY,HOME,READ_SECONDS,RELAY,STORY_LINES} from './storyCampaign.js';
+import {formation,snapshot,restoreShip,startBattle} from './careerWaves.js';
+import {normalizeStory,CLERK,ambush,CALL_DELAY,COPY,HOME,READ_SECONDS,RELAY,STORY_LINES,KEY,TAG_READ,WRECKS,MEETING,EXTRACTION,SPOOL,COVER} from './storyCampaign.js';
 import {getLanguage,t} from './i18n.js';
 
 function transmit(s,key,name,relation='story-friend',ship){
@@ -73,6 +77,19 @@ function tickRelay(s,c,dt){
     if(p.systemId!=='meridian' || p.currentTargetId!==RELAY || s.autopilot)return;
     const range=s.playerStats().scanRange;
     if(a.fromArray(p.position).distanceToSquared(relayCenter)>range*range)return;
+    if(c.tag){
+        if(!c.tagRead)s.audio.play('scan');
+        c.tagRead=(c.tagRead??0)+dt;
+        if(c.tagRead>=TAG_READ-1e-6){
+            c.step=8;
+            delete c.tag;
+            delete c.tagRead;
+            s.audio.play('confirm');
+            banner(s,'Breakwater Jump Point','An unregistered ship met the raiders here two hours before the attack.');
+            s.persistSave();
+        }
+        return;
+    }
     if(!c.read)s.audio.play('scan');
     c.read=Math.min(c.cleared?READ_SECONDS:READ_SECONDS/2,c.read+dt);
     if(!c.cleared && c.read>=READ_SECONDS/2-1e-6){
@@ -105,39 +122,225 @@ function paul(s,position,state){
     ship.combatFit.droneCount=2;
     if(state){
         restoreShip(ship,state);
+        if(state.drones)restoreNpcDrones(s,ship,state.drones);
+        ship.poweredDown=false;
         ship.jumpArrivalAt=undefined;
-    }else s.renderer.spawnHyperdriveStreak?.(position,ship.velocity,undefined,ship.id);
+    }else ship.careerJump=true;
     s.storyPaul=ship;
 }
 
-const arrival=new Vector3(...LOCATIONS['verge-meridian-point'].position);
-function tickAmbush(s,c){
-    if(!c.exited || s.save.player.systemId!==HOME || s.autopilot)return;
-    if(!s.waveOwner){
+
+const field=new Vector3(...LOCATIONS[WRECKS].position);
+const meeting=new Vector3(...LOCATIONS[MEETING].position);
+const wreck=GRAVEYARD_MODEL_WRECKS.find(w=>w.class==='battleship');
+const flagshipCenter=new Vector3(...wreck.local).add(field);
+const nose=new Vector3(0,0,-1);
+
+function banner(s,title,line){
+    s.ui.showObjectiveBanner?.({kicker:t('The Last Call'),title:t(title),line:t(line),ms:6500});
+}
+function strip(s,ship,status,progress,tone='hostile'){
+    if(s.boardingShipId || s.save.world.time<(s.storyDisplayAt??0))return;
+    s.storyDisplayAt=s.save.world.time+.1;
+    s.ui.setObjectiveStrip?.({name:ship.name,status,hull:ship.hull/ship.maxHull,
+        shield:ship.maxShield?ship.shield/ship.maxShield:0,progress,tone});
+}
+
+function tickAmbush(s,c,dt){
+    if(s.save.player.systemId!==HOME)return;
+    const pos=a.fromArray(s.save.player.position);
+    if(!s.waveOwner && !c.clearedRaid){
+        if(pos.distanceToSquared(field)<5500**2 || s.waveRestore || s.waveRetry>s.save.world.time)return;
+        // Intercept the outbound leg before a fast crossing can skip the fight.
+        if(s.autopilot){
+            if(s.save.player.navTargetId!=='helix' || s.waveOwner || s.laneJob)return;
+            s.disengageHyperdrive();
+        }
         if(!memoryEncounterOpen(s) || s.distressSectorBusy())return;
-        // A pilot who left the fight can return to the approach. Never put a
-        // suspended ambush on top of an unrelated flight or a departing dock.
-        if(c.raid?.battle.suspendedAt!=null && a.fromArray(s.save.player.position).distanceToSquared(arrival)>3000**2)return;
         const job=c.raid??ambush(s.save.world.seed);
         if(!startBattle(s,job))return;
         c.raid=job;
         s.persistSave();
     }
-    if(s.waveOwner!==c.raid || c.demandUntil!=null || s.storyPaul || s.waveRestore)return;
-    if(c.paul){
-        const entry=formation(s,1);
-        if(entry)paul(s,entry.points[0],c.paul);
-        return;
+    if(s.waveRestore || c.paulDead || (!c.clearedRaid && (s.waveOwner!==c.raid || c.raid.battle.index<2)))return;
+    if(!s.storyPaul)s.joinStoryWing();
+    const ship=s.storyPaul;
+    if(!ship)return;
+    const battle=c.raid?.battle;
+    // The second pair can hit the threshold themselves. Their last pass
+    // still breaks the drives if the pilot shoots them down unusually fast.
+    if(!c.enginesOut && (!battle || battle.index>=3 || (battle.resolved&12)===12 || s.save.world.time-battle.arrivedAt>=12))
+        s.disableStoryWing();
+    if(!c.enginesOut)return;
+    c.cover=Math.min(COVER,(c.cover??0)+dt);
+    if(c.cover>=COVER-1e-6 && c.clearedRaid)return s.finishAmbush();
+    strip(s,ship,c.cover>=COVER-1e-6?t('Drive off the unmarked ships.'):t('Cover Paul · {seconds} s',{seconds:Math.ceil(COVER-c.cover)}),c.cover/COVER,'friendly');
+}
+
+const interceptor={guns:['beam-emitter','beam-emitter','beam-emitter','beam-emitter'],power:'sustained-reactor',launcher:'seeker-launcher'};
+const kestrelFit={guns:['pulse-cannon-t2','pulse-cannon-t2','gauss-cannon'],turret:'tracking-turret',power:'sustained-reactor',
+    defense:'shield-mk2',drive:'thrusters-mk2',launchers:['swarm-launcher','seeker-launcher']};
+function storyFighter(s,role,position,hullId,tier,name,voiceId){
+    const ship=s.spawnShip('escort',position,undefined,name,{tier,temperament:'aggressive'},
+        {hullId,voiceId,placed:true,livery:'original',fitSeed:s.save.world.seed+'-'+s.save.story.ch1.step+'-'+role,
+            fit:role==='kestrel'?kestrelFit:role.startsWith('guard-')?interceptor:undefined});
+    return Object.assign(ship,{id:'last-call-'+role,storyRole:role,noSurrender:true,unmarked:true,dark:true,cargo:{},identifiedByPlayer:true});
+}
+
+// The first collision section is the detached bridge. Use its own pose,
+// including the section offset and rotation, for the two cutting stations.
+function cutter(s,side){
+    const obstacles=s.activeFieldObstacles();
+    const section=obstacles.find(h=>h.id===wreck.id+':section:0');
+    const {qx,qy,qz,qw,hy}=section.box;
+    const rotation=new Quaternion(qx,qy,qz,qw);
+    const center=new Vector3(section.x,section.y,section.z),point=new Vector3();
+    for(let y=hy;y<hy+500;y+=10){
+        point.set(side*38,y,0).applyQuaternion(rotation).add(center);
+        if(s.entryPositionClear(point,obstacles,20))break;
     }
-    if(s.save.world.time<c.raid.battle.arrivedAt+2 || s.missionCommsActive() || s.save.world.time<(s.waveRetry??0))return;
-    const entry=formation(s,1);
+    const ship=storyFighter(s,'cutter-'+side,point.toArray(),'wayfarer','novice',t('Cutter tug'));
+    Object.assign(ship,{storyRole:'tug',jumpArrivalAt:undefined,careerJump:false,mugCapable:false});
+    ship.velocity.fill(0);
+    return ship;
+}
+
+// The heavy ships are already guarding the cutters. Place the broadsides
+// across the approach, with room on both sides for the carrier's bay rails.
+function blockade(s){
+    const eye=new Vector3(...s.save.player.position),view=new Quaternion(...s.save.player.rotation);
+    const stations=[];
+    for(const [variant,x,y,range] of [['rookery',0,.20,275],['ironjaw',-.52,.03,145],['barge',.5,.04,220]]){
+        let point;
+        for(const depth of [1,.8,1.25,.65]){
+            for(const lift of [0,.08,-.12]){
+                const pos=new Vector3(x,y+lift,-1).setLength(range*depth).applyQuaternion(view).add(eye);
+                if(stations.some(h=>pos.distanceToSquared(h.point)<125**2))continue;
+                if(s.visibleSpawnPosition(pos,{required:true,clearance:75,maxAngle:0})){point=pos;break;}
+            }
+            if(point)break;
+        }
+        if(!point)return;
+        stations.push({variant,point});
+    }
+    return stations.map(({variant,point})=>{
+        const ship=s.spawnTrafficCapital(variant,point.toArray(),false,{tier:'veteran'},true);
+        Object.assign(ship,{id:'last-call-'+variant,storyRole:'blockade',hostile:true,authorizedTarget:true,
+            identifiedByPlayer:true,careerJump:false,jumpArrivalAt:undefined,noSurrender:true});
+        const side=new Vector3(1,0,0).applyQuaternion(view);
+        new Quaternion().setFromUnitVectors(side,eye.clone().sub(point).normalize()).multiply(view).multiply(new Quaternion().setFromAxisAngle(new Vector3(0,0,1),-.75)).toArray(ship.rotation);
+        return ship;
+    });
+}
+
+function beginScene(s,c){
+    if(s.save.world.time<(s.waveRetry??0) || !memoryEncounterOpen(s) || s.distressSectorBusy())return;
+    const flagship=c.step===5;
+    const entry=formation(s,flagship?3:5,flagship?flagshipCenter:undefined);
     if(!entry)return;
-    transmit(s,'help','Paul');
-    paul(s,entry.points[0]);
+    const sentries=flagship?blockade(s):[];
+    if(!sentries){s.waveRetry=s.save.world.time+.5;return;}
+    const points=entry.points;
+    const group=[];
+    let target;
+    if(flagship){
+        target=storyFighter(s,'kestrel',points[1],'lancer','ace','Vey Kestrel','vey-kestrel');
+        group.push(target);
+    }else{
+        // Leave an empty formation slot between the capital hulls.
+        target=s.spawnCorvette('drover',points[0]);
+        const guard=s.spawnCorvette('siege',points[2]);
+        for(const h of [target,guard]){
+            const courier=h===target;
+            Object.assign(h,{id:courier?'last-call-courier':'last-call-heimdall',storyRole:courier?'courier':'heimdall',hostile:true,authorizedTarget:true,
+                careerJump:true,identifiedByPlayer:true,faction:'alliance',cargo:{}});
+            const bearing=a.fromArray(s.save.player.position).sub(b.fromArray(h.position)).normalize();
+            if(courier)bearing.applyAxisAngle(new Vector3(0,1,0),2.1);
+            new Quaternion().setFromUnitVectors(nose,bearing).toArray(h.rotation);
+            if(courier){
+                h.name=h.recognitionName=t('Unmarked courier');
+                h.unmarked=true;
+                h.cargoHolds=0;
+                h.destination=b.fromArray(h.position).addScaledVector(bearing,5000).toArray();
+                h.voiceId='courier-captain';
+            }
+        }
+        group.push(target,guard);
+    }
+    for(const i of [0,1]){
+        const fighter=storyFighter(s,'guard-'+i,points[flagship?i*2:i+3],flagship?'demon':'scrapper',
+            'veteran',t('Unmarked escort')+' '+(i+1));
+        if(!flagship)fighter.faction='alliance';
+        group.push(fighter);
+    }
+    group.push(...sentries);
+    s.stageHunterGroup(group[0],group.slice(1));
+    if(flagship)group.push(cutter(s,-1),cutter(s,1));
+    s.storyGroup=group;
+    c.scene={elapsed:0,attacked:false};
+    s.selectTarget('ship',target.id,'auto');
+    if(flagship){
+        transmit(s,'warning',target.name,'hostile',target);
+        banner(s,'Flagship wreck','Get clear of the wreck.');
+    }else banner(s,'Unmarked courier','Disable the courier’s engines before it jumps.');
     s.persistSave();
 }
 
+function tickScene(s,c,dt){
+    const flagship=c.step===5;
+    if(!c.scene){
+        if(s.save.player.systemId!==HOME || s.autopilot)return;
+        const pos=a.fromArray(s.save.player.position);
+        if(flagship ? s.activeInstanceId!==WRECKS || pos.distanceToSquared(flagshipCenter)>3000**2 : pos.distanceToSquared(meeting)>1200**2)return;
+        return beginScene(s,c);
+    }
+    const target=s.storyGroup?.[0],scene=c.scene;
+    const leaving=s.hyperdriveFx==='active' || a.fromArray(s.save.player.position).distanceToSquared(flagship?flagshipCenter:meeting)>(flagship?3000:5000)**2;
+    if(!target || leaving)return flagship?s.leaveFlagship():s.finishCourier(false);
+    if(flagship){
+        const prev=scene.elapsed;
+        scene.elapsed+=dt;
+        if(prev<8 && scene.elapsed>=8)transmit(s,'recognize',target.name,'hostile',target);
+        if(scene.elapsed>=EXTRACTION-1e-6)return s.leaveFlagship();
+        const cutting=s.storyGroup.some(h=>h.storyRole==='tug'&&h.hull>0);
+        strip(s,target,t(cutting?'Cutting · {seconds} s':'Grapple · {seconds} s',{seconds:Math.ceil(EXTRACTION-scene.elapsed)}),scene.elapsed/EXTRACTION);
+    }else{
+        if(scene.attacked)scene.elapsed+=dt;
+        if(scene.elapsed>=SPOOL-1e-6)return s.finishCourier(false);
+        strip(s,target,scene.attacked?t('Jump · {seconds} s',{seconds:Math.ceil(SPOOL-scene.elapsed)}):t('Disable engines'),scene.elapsed/SPOOL);
+    }
+}
+
+function dismissGroup(s,c){
+    for(const ship of s.storyGroup??[])depart(s,ship);
+    s.storyGroup=undefined;
+    delete c.scene;
+    s.ui.setObjectiveStrip?.(null);
+}
+
 export const StoryRuntimeMethods={
+    async startStoryStep(step){
+        const {player,world}=this.save;
+        const port=[2,3,4].includes(step)?CLERK:'helix';
+        if(port!==player.dockedAt)this.dockAt(port,true);
+        this.save.story=normalizeStory({ch1:{version:2,step,elapsed:CALL_DELAY,read:step>=4?READ_SECONDS:0,
+            loggedByConcord:step>=4,foundScrip:step>=7,foundKey:step>=9}},world);
+        if(step>=4 && !world.scannedNodes.includes(RELAY))world.scannedNodes.push(RELAY);
+        if(![3,5,6,8].includes(step))return this.ui.refreshDock(this.save);
+        await this.launch();
+        const site=step===3?RELAY:step===8?MEETING:WRECKS;
+        const position=new Vector3(...LOCATIONS[site].position);
+        if(step===5)this.setMourningEntryPosition(position,new Vector3(0,0,1));
+        else position.z+=step===3?100:step===6?5800:750;
+        player.position=position.toArray();
+        player.rotation=[0,0,0,1];
+        player.velocity.fill(0);
+        player.angularVelocity.fill(0);
+        player.throttle=0;
+        this.resetPlayerInterpolation(true);
+        this.updateActiveInstance(true);
+        this.selectTarget('location',step===6?'helix':site,'map');
+    },
     updateStory(dt){
         const {player,story,world}=this.save,c=story?.ch1;
         if(!c || this.arena || player.dockedAt || player.hull<=0 || isTutorialActive(this.save))return;
@@ -147,10 +350,11 @@ export const StoryRuntimeMethods={
             c.step=1;
             transmit(this,'call','Mara Vek');
             this.persistSave();
-        }else if(c.step===3)tickRelay(this,c,dt);
-        else if(c.step===5)tickAmbush(this,c);
-        else if(c.step===7 && c.departed && !this.distressSectorBusy()){
-            c.step=8;
+        }else if(c.step===3 || c.step===7 && c.tag)tickRelay(this,c,dt);
+        else if(c.step===5 || c.step===8)tickScene(this,c,dt);
+        else if(c.step===6)tickAmbush(this,c,dt);
+        else if(c.step===10 && c.departed && !this.distressSectorBusy()){
+            c.step=11;
             this.audio.play('lane-handshake');
             transmit(this,'lanes',t('Mother Ione'),'neutral');
             this.persistSave();
@@ -159,7 +363,11 @@ export const StoryRuntimeMethods={
     checkpointStory(){
         const c=this.save.story?.ch1;
         if(this.relayPatrol)c.patrol=this.relayPatrol.map(patrolState);
-        if(this.storyPaul?.hull>0 && c.raid)c.paul=snapshot(this.storyPaul);
+        if(this.storyPaul?.hull>0){
+            c.paul=snapshot(this.storyPaul);
+            c.paul.drones=checkpointShip(this.storyPaul).drones;
+        }
+        if(c?.scene && this.storyGroup)c.scene.members=this.storyGroup.filter(h=>h.hull>0).map(checkpointShip);
     },
     restoreStory(){
         const c=this.save.story?.ch1;
@@ -169,15 +377,64 @@ export const StoryRuntimeMethods={
             const [lead,wing]=this.relayPatrol;
             if(lead&&wing)Object.assign(wing,{convoyLeader:lead,formationSlot:1,formationPoint:[0,0,0]});
         }
-        if(c.paul && this.waveOwner===c.raid && !this.waveRestore)paul(this,c.paul.position,c.paul);
+        if(c.scene){
+            this.storyGroup=restoreEncounterMembers(this,c.scene.members);
+            const courier=this.storyGroup.find(h=>h.storyRole==='courier');
+            if(courier)courier.cargoHolds=0;
+        }
+        if(c.paul && (c.clearedRaid || this.waveOwner===c.raid) && !this.waveRestore)paul(this,c.paul.position,c.paul);
+    },
+    leaveFlagship(){
+        const c=this.save.story.ch1;
+        if(c.step!==5 || !c.scene)return;
+        const lead=this.storyGroup?.[0];
+        if(lead)transmit(this,'leave',lead.name,'hostile',lead);
+        dismissGroup(this,c);
+        c.step=6;
+        banner(this,'Core removed','Take the log back to Helix.');
+        this.persistSave();
+    },
+    storyUnderFire(){
+        const c=this.save.story.ch1;
+        if(c.step!==8 || !c.scene || c.scene.attacked)return;
+        c.scene.attacked=true;
+        const courier=this.storyGroup[0];
+        transmit(this,'spool',courier.name,'hostile',courier);
+    },
+    scuttleCourier(ship){
+        ship.scuttled=true;
+        ship.cargo={[KEY]:1};
+        transmit(this,'scuttle',ship.name,'hostile',ship);
+        this.destroyShip(ship,'environment');
+    },
+    finishCourier(scuttled){
+        const c=this.save.story.ch1;
+        if(c.step!==8 || !c.scene)return;
+        const wreckId='wreck-'+this.storyGroup[0].lootKey;
+        dismissGroup(this,c);
+        c.step=9;
+        if(scuttled){
+            this.selectTarget('wreck',wreckId,'auto');
+            banner(this,'Courier scuttled','Recover the transponder key from the wreck.');
+        }else{
+            c.outboundVector=true;
+            this.audio.play('scan');
+            banner(this,'Outbound vector recorded','Meet Rin and Mara in the Helix bar.');
+        }
+        this.persistSave();
     },
     leaveStorySite(){
+        if(this.storyGroup){
+            if(this.save.story.ch1.step===5)this.leaveFlagship();
+            else this.finishCourier(false);
+        }
         if(this.relayPatrol){
             const c=this.save.story.ch1;
             delete c.patrol;
             c.cleared=true;
             this.relayPatrol=undefined;
         }
+        if(this.storyPaul)this.checkpointStory();
         this.storyPaul=undefined;
     },
     storyStandoff(group,restoring){
@@ -201,23 +458,76 @@ export const StoryRuntimeMethods={
             || this.activeMugCargoCommodity()!==COPY || this.save.world.time>=c.demandUntil)return false;
         delete c.cargo[COPY];
         c.copySurrendered=true;
-        for(const ship of this.ships)if(ship.encounterId===c.raid.id){
-            ship.mug=undefined;
-            depart(this,ship);
-        }
-        release(this,c.raid);
-        this.finishAmbush();
+        const lead=this.ships.find(h=>h.mug?.demand.commodity===COPY);
+        this.endMugStandoff(lead);
+        transmit(this,'cleanup',lead.name,'hostile',lead);
         this.persistSave();
         return true;
+    },
+    joinStoryWing(){
+        const c=this.save.story.ch1;
+        if(c.paulDead || this.storyPaul || this.save.world.time<(this.waveRetry??0))return;
+        const entry=formation(this,1,field);
+        if(!entry)return;
+        if(!c.paul)transmit(this,'help','Paul');
+        paul(this,entry.points[0],c.paul);
+        this.persistSave();
+    },
+    disableStoryWing(){
+        const ship=this.storyPaul,c=this.save.story.ch1;
+        if(!ship || c.enginesOut || c.paulDead)return;
+        c.enginesOut=true;
+        ship.hull=Math.min(ship.hull,ship.maxHull*.75);
+        ship.crippled=true;
+        c.cover=0;
+        transmit(this,'engines','Paul','story-friend',ship);
+        this.persistSave();
+    },
+    flyStoryRetreat(ship,dt){
+        const c=this.save.story.ch1;
+        ship.targetId=ship.wingTargetId=undefined;
+        ship.holdFire=ship.pursuitHoldFire=true;
+        ship.repairDronesHeld=true;
+        if(!c.refuge){
+            const start=a.fromArray(ship.position);
+            const distance=Math.max(900,Math.min(1800,start.distanceTo(field)-4300));
+            c.refuge=start.addScaledVector(b.copy(field).sub(start).normalize(),distance).toArray();
+        }
+        const remaining=a.fromArray(ship.position).distanceTo(b.fromArray(c.refuge));
+        this.updateTravelAI(ship,dt,c.refuge,Math.min(22,remaining/Math.max(1,COVER-c.cover)));
+    },
+    loseStoryWing(ship){
+        const c=this.save.story.ch1;
+        c.paulDead=true;
+        retirePaulContracts(this.save);
+        delete c.paul;
+        this.storyPaul=undefined;
+        if(this.save.player.currentTargetId===ship.id)this.clearTarget();
+        this.ui.setObjectiveStrip?.(null);
+        banner(this,'Memento destroyed','Paul’s signal is gone.');
+        this.publishCampaignWing();
+        if(c.clearedRaid)this.finishAmbush();
+        else this.persistSave();
+    },
+    clearStoryRaid(){
+        const c=this.save.story.ch1;
+        delete c.raid;
+        delete c.demandUntil;
+        c.clearedRaid=true;
+        if(c.paulDead || c.cover>=COVER-1e-6)this.finishAmbush();
+        else this.persistSave();
     },
     finishAmbush(){
         const c=this.save.story.ch1;
         depart(this,this.storyPaul);
         this.storyPaul=undefined;
-        delete c.raid;
-        delete c.demandUntil;
         delete c.paul;
-        c.step=6;
+        delete c.refuge;
+        delete c.cover;
+        delete c.clearedRaid;
+        c.step=7;
+        this.ui.setObjectiveStrip?.(null);
         this.publishCampaignWing();
+        this.persistSave();
     },
 };

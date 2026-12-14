@@ -43,11 +43,23 @@ test('both family contacts can start the recording, questions stay silent and Ta
     assert.equal(storyPeople(save,'gatehouse-twelve')[0].id,'tamsin-orl');
     assert.equal(COMMODITIES[SCRIP],undefined);
     assert.equal(COMMODITIES[COPY],undefined);
-    c.step=7;
+    c.step=10;
     assert.equal(storyObjective(save),null);
-    c.step=8;
+    c.step=11;
     assert.equal(storyConversation(save,'lane-patron','helix'),undefined);
     save.story.ch2.unlocked=true;
     const future=hydrateSave(save);
     assert.equal(storyConversation(future,'lane-patron','helix').nodes.patron.text.en,STORY_LINES.patron.text.en);
+});
+
+test('legacy saves preserve completed calls, surrendered copies and pending departures',()=>{
+    for(const [oldStep,expected] of [[0,0],[3,3],[4,4],[5,5],[6,7],[7,10],[8,11]]){
+        const save=createNewSave(4242);
+        save.story.ch1={step:oldStep,departed:true,copySurrendered:oldStep===6,read:12,foundScrip:true};
+        const c=hydrateSave(save).story.ch1;
+        assert.equal(c.step,expected);
+        assert.equal(c.cargo[SCRIP],3);
+        assert.equal(c.cargo[COPY],oldStep>=2 && oldStep<=5?1:undefined);
+        if(oldStep===7)assert.ok(c.departed);
+    }
 });
