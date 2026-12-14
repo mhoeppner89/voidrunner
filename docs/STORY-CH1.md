@@ -4,6 +4,9 @@ The first chapter of the Janus arc in [STORY.md](STORY.md). Tier I, Helios Verge
 
 ## Rules for this chapter
 
+The dialogue below is the plan. The final wording, revised for natural speech in English and German, lives in `src/game/storyCampaign.js` and `authoring/voice/script.json`.
+
+
 - **Hold back the twists.** Chapter 1 only establishes its own mystery: the parents made a call during the battle, the flagship cleared them, Concord's record calls them deserters, four minutes of the call are missing, and someone with a fleet is willing to kill to bury it. No line names Janus, Lanewright, the machine, the League, Rask, Kestrel, the Ellida or the Listeners' faith. Clues may point (Haven scrip, a Heimdall's silhouette, Mara's evasions); nobody explains them.
 
 - Nobody explains the game. No dialogue names a button, a menu, a price or a mechanic. Objectives in the log are one short line in the world's terms ("Mara wants to talk. Not over the radio.").

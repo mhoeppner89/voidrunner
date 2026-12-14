@@ -32,7 +32,7 @@ test('both family contacts can start the recording, questions stay silent and Ta
         assert.equal(scene.start,'conduit');
         assert.deepEqual(Object.values(scene.nodes).filter(n=>n.radio).map(n=>n.speaker),
             ['ada-vek','aron-vek','concord-flagship','ada-vek','concord-flagship']);
-        assert.deepEqual(scene.nodes.rook.choices.map(ch=>ch.label.en),["We'll prove it.","Why did Concord bury this?"]);
+        assert.deepEqual(scene.nodes.rook.choices.map(ch=>ch.label.en),["I'll get the Meridian log.","Why did Concord bury this?"]);
         assert.equal(scene.nodes.strike.speaker,'mara');
     }
     assert.ok(Object.values(STORY_LINES).every(l=>l.text.en && l.text.de && l.text.en!==l.text.de));

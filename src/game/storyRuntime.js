@@ -85,7 +85,7 @@ function tickRelay(s,c,dt){
             delete c.tag;
             delete c.tagRead;
             s.audio.play('confirm');
-            banner(s,'Breakwater Jump Point','An unregistered ship met the raiders here two hours before the attack.');
+            banner(s,'Breakwater Jump Point','An unregistered ship met the raiders here.');
             s.persistSave();
         }
         return;
@@ -357,7 +357,7 @@ export const StoryRuntimeMethods={
         else if(c.step===10 && c.departed && !this.distressSectorBusy()){
             c.step=11;
             this.audio.play('lane-handshake');
-            transmit(this,'lanes',t('Mother Ione'),'neutral');
+            transmit(this,'lanes',t('Off-band signal'),'neutral');
             this.persistSave();
         }
     },

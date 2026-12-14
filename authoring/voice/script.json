@@ -11,17 +11,17 @@
         "key": "conduit"
       },
       "text": {
-        "de": "Flaggschiff, hier Wanderer. Ada und Aron Vek. Wir liegen jetzt längsseits. Wir können es von hier aus aufhalten.",
-        "en": "Flagship, this is Wanderer. Ada and Aron Vek. We're alongside it now. We can stop it from here."
+        "de": "Flaggschiff, Wanderer. Hier Ada Vek, Aron ist bei mir. Wir liegen längsseits. Wir können es von hier aus stoppen.",
+        "en": "Flagship, Wanderer. Ada Vek here, Aron's with me. We're alongside it. We can stop it from here."
       },
       "hash": {
-        "de": "95baa42b1acb9108f8e1e29441537c950ec1db2cbea44fdd83f3086b3649f80a",
-        "en": "f909bccd6f1e56397609c426da8d76d07a4544d6c5e21dccf72c8cfd6bcfb450"
+        "de": "8d31c52ed2b208a4a8af5b01d5e4b74ff516195da3d5154f3ad3fae4500756e7",
+        "en": "c361445c5ff5e99b4561b8aa9b7eee6cba46ba1a48b922430d5dd2031cb90b04"
       },
       "flags": [],
       "spoken": {
-        "de": "Flaggschiff, hier Wanderer. Ada und Aron Vek. Wir liegen jetzt längsseits. Wir können es von hier aus aufhalten.",
-        "en": "Flagship, this is Wanderer. Ada and Aron Vek. We're alongside it now. We can stop it from here."
+        "de": "Flaggschiff, Wanderer. Hier Ada Vek, Aron ist bei mir. Wir liegen längsseits. Wir können es von hier aus stoppen.",
+        "en": "Flagship, Wanderer. Ada Vek here, Aron's with me. We're alongside it. We can stop it from here."
       }
     },
     {
@@ -57,17 +57,17 @@
         "key": "patron"
       },
       "text": {
-        "de": "Das sind die Routenleser von Unmoored. Die ganze Nacht lesen sie die Tore vor.",
-        "en": "That's the lane readers from Unmoored. They read the gates all night."
+        "de": "Das sind die Routenleser von Unmoored. Die sagen die ganze Nacht die Tore an.",
+        "en": "That's the lane readers from Unmoored. They call the gates all night."
       },
       "hash": {
-        "de": "bbe81b5f4b6f6734e996b05efb63c51bffe9d8910c5ebe666bf6aba5d4a81da1",
-        "en": "a689ff8c90afd2f83671aad2fbbe4f00c7334d17b499a663e5009a8256e820c5"
+        "de": "82bdfe2e5e25b323c11519fe396b37e55f592f478e7df360aaca878e48de0e32",
+        "en": "f3e2240f6a8810a39f44afd82db7bb04e3360a0a6621c736924cfe0447770c40"
       },
       "flags": [],
       "spoken": {
-        "de": "Das sind die Routenleser von Unmoored. Die ganze Nacht lesen sie die Tore vor.",
-        "en": "That's the lane readers from Unmoored. They read the gates all night."
+        "de": "Das sind die Routenleser von Unmoored. Die sagen die ganze Nacht die Tore an.",
+        "en": "That's the lane readers from Unmoored. They call the gates all night."
       }
     },
     {
@@ -586,17 +586,17 @@
         "key": "hold"
       },
       "text": {
-        "de": "Verstanden, Wanderer. An alle Schiffe, Feuer auf die Oberseite einstellen. Gott steh Ihnen bei.",
-        "en": "Understood, Wanderer. All ships, hold fire on the dorsal section. God help you."
+        "de": "Verstanden, Wanderer. An alle: Feuer einstellen auf den oberen Abschnitt. Viel Glück.",
+        "en": "Copy, Wanderer. All ships, check fire on the dorsal section. Good luck."
       },
       "hash": {
-        "de": "6f75aa86dbb472287eff6f8c5c47e814a801f82140c7303fab0e1cceef6ddffb",
-        "en": "445d8ff02ee4f1f8287b5655e14ae94ad325bcc75e82fc21727d6f260481c66a"
+        "de": "86cb507808b85fc54768c11aa0cb9eac865b4ef35c81baad0e880e4ef508c0aa",
+        "en": "5875f17ede22727ea995d061d4572d584daa046cf9b3feae327a47162379b0bb"
       },
       "flags": [],
       "spoken": {
-        "de": "Verstanden, Wanderer. An alle Schiffe, Feuer auf die Oberseite einstellen. Gott steh Ihnen bei.",
-        "en": "Understood, Wanderer. All ships, hold fire on the dorsal section. God help you."
+        "de": "Verstanden, Wanderer. An alle: Feuer einstellen auf den oberen Abschnitt. Viel Glück.",
+        "en": "Copy, Wanderer. All ships, check fire on the dorsal section. Good luck."
       }
     },
     {
@@ -609,16 +609,16 @@
         "key": "repeat"
       },
       "text": {
-        "de": "Wanderer, bitte wiederholen. Sie liegen längsseits am Feind?",
+        "de": "Wanderer, wiederholen. Sie sind längsseits am Feind?",
         "en": "Wanderer, say again. You are alongside the hostile?"
       },
       "hash": {
-        "de": "7ea0acd6eec182fd00a97f7da1ef3243e1df2c168c7bd87556b78647823b7baf",
+        "de": "74bc8d7e0cb78e17ec1bb2c83295cfe45f6e5cfcbc2359c4438e9b5acbbbb82c",
         "en": "f6a3577ea7c3e90bfc60673280518429a15d0e89e29ddbdf9d9748bb86d279d6"
       },
       "flags": [],
       "spoken": {
-        "de": "Wanderer, bitte wiederholen. Sie liegen längsseits am Feind?",
+        "de": "Wanderer, wiederholen. Sie sind längsseits am Feind?",
         "en": "Wanderer, say again. You are alongside the hostile?"
       }
     },
@@ -1023,17 +1023,17 @@
         "key": "spool"
       },
       "text": {
-        "de": "Wir stehen unter Beschuss. Sprung einleiten.",
-        "en": "We're under fire. Start the jump."
+        "de": "Beschuss! Antrieb hochfahren!",
+        "en": "Under fire. Spool the drive!"
       },
       "hash": {
-        "de": "300e20d2c586e38af401a46d649367426233efa2c9c352a09c300e7674943134",
-        "en": "11554c13682a9c5a71283bc76decd762efc25fa0e49f02feb3244c5ea7c5e8f6"
+        "de": "67972d19b17697aeabb5efb828fe13160c6e0af1eb5b05fd2b6fc6bb24acc9c6",
+        "en": "c69e0ec38151620e97061080562a87b0e0f12e622f3e7405bc08b1c63a8d009d"
       },
       "flags": [],
       "spoken": {
-        "de": "Wir stehen unter Beschuss. Sprung einleiten.",
-        "en": "We're under fire. Start the jump."
+        "de": "Beschuss! Antrieb hochfahren!",
+        "en": "Under fire. Spool the drive!"
       }
     },
     {
@@ -4452,17 +4452,17 @@
         "key": "call"
       },
       "text": {
-        "de": "Ich hab’s geknackt. Komm in die Bar, wenn du Zeit hast. Über Funk sag ich nichts.",
-        "en": "It's done. Come to the bar when you can. Not over the radio."
+        "de": "Hab’s geknackt. Komm in die Bar. Nicht über Funk.",
+        "en": "Got it open. Come to the bar. Not over the radio."
       },
       "hash": {
-        "de": "e8f76dc0965e97e96cd8f63284400b9eb130b92fadda8aa0b0dbbdf6a35b41bf",
-        "en": "a61b24017f2d7cd049a08dfca1767ea5be31ba8bd079d8e679f3d65bda7c2f48"
+        "de": "9f15028fbf0dc98ff91814c38623ea7194b41c96bde5d763344c54ed1ad4d46c",
+        "en": "746d451e8c1fe4add8aafd460a766628a34a72353c4b0a33b0a26093298a88a5"
       },
       "flags": [],
       "spoken": {
-        "de": "Ich hab’s geknackt. Komm in die Bar, wenn du Zeit hast. Über Funk sag ich nichts.",
-        "en": "It's done. Come to the bar when you can. Not over the radio."
+        "de": "Hab’s geknackt. Komm in die Bar. Nicht über Funk.",
+        "en": "Got it open. Come to the bar. Not over the radio."
       }
     },
     {
@@ -4475,17 +4475,17 @@
         "key": "certify"
       },
       "text": {
-        "de": "Wir brauchen die Verbindungsdaten mit Stempel, bevor sich das rumspricht. Flieg noch mal nach Gatehouse Twelve. Frag nach Tamsin.",
-        "en": "We need that header certified before word gets out. Go back to Gatehouse Twelve. Ask for Tamsin."
+        "de": "Wir brauchen die Verbindungsdaten mit Stempel, bevor jemand die Boje löscht. Flieg zurück nach Gatehouse Twelve. Such Tamsin.",
+        "en": "We need that header signed off before someone wipes the buoy. Go back to Gatehouse Twelve. Find Tamsin."
       },
       "hash": {
-        "de": "f870c51d7e88fee8a46cb01ec6d87427534b4ce474502965b9acecb6c4a1db92",
-        "en": "699a3aa339acc0b69e92f2dae2bc71d9aad33622e8e5cf254a7a9df51e1fb574"
+        "de": "82efca1fb17ddd8a95535cc983c6776df9adfd29a91e7368c0b55a53877a8f05",
+        "en": "07e4d2ab9e1207d49b5a0532c49f5b0e478a8727c745b0c6c5e906ee79ab8d46"
       },
       "flags": [],
       "spoken": {
-        "de": "Wir brauchen die Verbindungsdaten mit Stempel, bevor sich das rumspricht. Flieg noch mal nach Gatehouse Twelve. Frag nach Tamsin.",
-        "en": "We need that header certified before word gets out. Go back to Gatehouse Twelve. Ask for Tamsin."
+        "de": "Wir brauchen die Verbindungsdaten mit Stempel, bevor jemand die Boje löscht. Flieg zurück nach Gatehouse Twelve. Such Tamsin.",
+        "en": "We need that header signed off before someone wipes the buoy. Go back to Gatehouse Twelve. Find Tamsin."
       }
     },
     {
@@ -4498,17 +4498,17 @@
         "key": "clearance"
       },
       "text": {
-        "de": "Laut Concord sind sie ohne Freigabe abgedreht. Deserteure. Dabei hast du gerade gehört, wie das Flaggschiff ihnen die Freigabe erteilt hat.",
-        "en": "Concord's record says they turned away without clearance. Deserters. You just heard the flagship clear them."
+        "de": "Concord hat sie Deserteure genannt. Und das eben war das Flaggschiff, das sie freigibt.",
+        "en": "Concord called them deserters. That was the flagship clearing them."
       },
       "hash": {
-        "de": "a4e857c67e0e5b9d99cc46f3d7e0d2dc58d3105a517cf21ce52bc9245f56bd54",
-        "en": "b0ed02ba38bcd1a130fc529d21900686744af069fba7b52081067941cb1f2a53"
+        "de": "52ec6ec6b341e17dadd8e5792ef4626a6f6014f461423084652b3705725e8c29",
+        "en": "012449e19a0644271e24cd835449ceb03b26bb2b1abbc2c1b3b5e43105bc70c7"
       },
       "flags": [],
       "spoken": {
-        "de": "Laut Concord sind sie ohne Freigabe abgedreht. Deserteure. Dabei hast du gerade gehört, wie das Flaggschiff ihnen die Freigabe erteilt hat.",
-        "en": "Concord's record says they turned away without clearance. Deserters. You just heard the flagship clear them."
+        "de": "Concord hat sie Deserteure genannt. Und das eben war das Flaggschiff, das sie freigibt.",
+        "en": "Concord called them deserters. That was the flagship clearing them."
       }
     },
     {
@@ -4567,17 +4567,17 @@
         "key": "relay"
       },
       "text": {
-        "de": "Dann sucht eine zweite Kopie. So ein Funkspruch lief über das Torrelais. Die Protokolle liegen auf Gatehouse Twelve.",
-        "en": "Then find a second copy. A call like that went through the gate relay. Gatehouse Twelve keeps the relay logs."
+        "de": "Dann braucht ihr eine zweite Kopie. So ein Funkspruch lief über das Torrelais. Die Protokolle liegen auf Gatehouse Twelve.",
+        "en": "Then get a second copy. That call went through the gate relay. Gatehouse Twelve keeps the logs."
       },
       "hash": {
-        "de": "8e787cd19f1b77652115b42d6ce018dacee006986b32f07c8fdc2a6190144a81",
-        "en": "6e19081496419663cbe5ca60a8d496c0722e5bb48be4d06de8b8e25ee3e77cea"
+        "de": "055913a2cdcd8ae18b6319b1d49d7b68b242299ec34309d05876ed9f52f5d020",
+        "en": "7ae955338241c6d1f554d76e46affcc612b3e13ab4953c105e18316e9713dd03"
       },
       "flags": [],
       "spoken": {
-        "de": "Dann sucht eine zweite Kopie. So ein Funkspruch lief über das Torrelais. Die Protokolle liegen auf Gatehouse Twelve.",
-        "en": "Then find a second copy. A call like that went through the gate relay. Gatehouse Twelve keeps the relay logs."
+        "de": "Dann braucht ihr eine zweite Kopie. So ein Funkspruch lief über das Torrelais. Die Protokolle liegen auf Gatehouse Twelve.",
+        "en": "Then get a second copy. That call went through the gate relay. Gatehouse Twelve keeps the logs."
       }
     },
     {
@@ -4613,16 +4613,16 @@
         "key": "scrip"
       },
       "text": {
-        "de": "Geldscheine aus Haven. Bezahlt hat die keiner von den Talons.",
+        "de": "Haven-Scheine. Bezahlt hat die keiner von den Talons.",
         "en": "Haven scrip. Whoever paid them wasn't a Talon."
       },
       "hash": {
-        "de": "d7a4b836a6937a8860ede6c8190a8b3583565cbebf5267d182f2e518b7c63715",
+        "de": "0b42fb19beb348f648ebd67114d804bdf8c753707219cceaf5679432c354279b",
         "en": "b43261a3735e86213be0ee34cc9859d7c020e23402c85bd69c4c6dc105c36173"
       },
       "flags": [],
       "spoken": {
-        "de": "Geldscheine aus Haven. Bezahlt hat die keiner von den Talons.",
+        "de": "Haven-Scheine. Bezahlt hat die keiner von den Talons.",
         "en": "Haven scrip. Whoever paid them wasn't a Talon."
       }
     },
@@ -4636,17 +4636,17 @@
         "key": "static"
       },
       "text": {
-        "de": "Alte Rekorder haben Aussetzer. Wahrscheinlich waren das vier Minuten Rauschen.",
-        "en": "Old recorders drop frames. Four minutes of static, most likely."
+        "de": "Alte Rekorder haben Aussetzer. Wahrscheinlich nur vier Minuten Rauschen.",
+        "en": "Old recorders drop out. Four minutes of static, most likely."
       },
       "hash": {
-        "de": "c3a17fd177d2b61a2764fe86dc2a360f975393829762088cf1fd6e57f0a4a981",
-        "en": "aeb9e8e14c4f80f71354dee45c78335ee308b5a6b62a3ea5c3e2eeb33547870f"
+        "de": "05c7727f08f1c422f4b82264a8a3d135710880c60d872149c62f9efc348b1d01",
+        "en": "a200d0685ea46f6f4f4eda2add3d447046ab3f4feb767a6bbc646d015457c5b3"
       },
       "flags": [],
       "spoken": {
-        "de": "Alte Rekorder haben Aussetzer. Wahrscheinlich waren das vier Minuten Rauschen.",
-        "en": "Old recorders drop frames. Four minutes of static, most likely."
+        "de": "Alte Rekorder haben Aussetzer. Wahrscheinlich nur vier Minuten Rauschen.",
+        "en": "Old recorders drop out. Four minutes of static, most likely."
       }
     },
     {
@@ -5924,16 +5924,16 @@
         "key": "lanes"
       },
       "text": {
-        "de": "Route sieben, offen. Route zwölf, offen. Route neunzehn, offen. Wir lauschen.",
+        "de": "Route sieben, offen. Route zwölf, offen. Route neunzehn, offen. Wir hören zu.",
         "en": "Lane seven, open. Lane twelve, open. Lane nineteen, open. We are listening."
       },
       "hash": {
-        "de": "793ee3ab73e2b0f77de319843160aa2b2f7ab1f04405c7e90b2c0e34a8b51998",
+        "de": "2745dc394fccec08ea840dd84c0567514f014b9d9425773c1275e1cc1bb83cc0",
         "en": "88dddc93900e60bdf131a3e93d837af48b900b8bb963b1025cfc3769e5a0d30a"
       },
       "flags": [],
       "spoken": {
-        "de": "Route sieben, offen. Route zwölf, offen. Route neunzehn, offen. Wir lauschen.",
+        "de": "Route sieben, offen. Route zwölf, offen. Route neunzehn, offen. Wir hören zu.",
         "en": "Lane seven, open. Lane twelve, open. Lane nineteen, open. We are listening."
       }
     },
@@ -8366,17 +8366,17 @@
         "key": "engines"
       },
       "text": {
-        "de": "Die Triebwerke sind hin. Ich versuch’s bis zu den Wracks. Halt sie mir vom Hals!",
-        "en": "Engines are gone. I'm making for the wrecks. Don't let them finish me."
+        "de": "Triebwerke sind hin. Ich treib zu den Wracks. Halt sie mir vom Hals!",
+        "en": "Engines are out. I'm coasting for the wrecks. Keep them off me!"
       },
       "hash": {
-        "de": "ecdf2be7e3721653be9e46a5bbff8f808a929dd0eb651355f1cd1221bc2f5a73",
-        "en": "9344db8fc18c7b65387145f21c72c84986ce5040c433d60ab0e76442a828e1ee"
+        "de": "e7672db6733b58a402afc8114ab6e53256441337dd74244ad6f58e2de32e075f",
+        "en": "302cc159d5cf9b38fe184c23d17426288aec504f39d67708aabd3edca0a90f19"
       },
       "flags": [],
       "spoken": {
-        "de": "Die Triebwerke sind hin. Ich versuch’s bis zu den Wracks. Halt sie mir vom Hals!",
-        "en": "Engines are gone. I'm making for the wrecks. Don't let them finish me."
+        "de": "Triebwerke sind hin. Ich treib zu den Wracks. Halt sie mir vom Hals!",
+        "en": "Engines are out. I'm coasting for the wrecks. Keep them off me!"
       }
     },
     {
@@ -8389,16 +8389,16 @@
         "key": "help"
       },
       "text": {
-        "de": "Das hab ich bis zu den Wracks gehört. Bin unterwegs. Halt sie hin.",
+        "de": "Hab’s von den Wracks aus gehört. Bin unterwegs, halt sie hin.",
         "en": "Heard that from the wrecks. On my way, keep them busy."
       },
       "hash": {
-        "de": "45f94b8d34663e955df576df4d22295fc7326f526d26903a145814e24c31ca85",
+        "de": "f5f12e53b54a6ef811b8bd0f3dc9b85c675a9ebf7b62c2dbafd75a45cb9095a8",
         "en": "94c75cd112f81860e3b14e77b770c58268ef3720ff88ad460301818e26761c23"
       },
       "flags": [],
       "spoken": {
-        "de": "Das hab ich bis zu den Wracks gehört. Bin unterwegs. Halt sie hin.",
+        "de": "Hab’s von den Wracks aus gehört. Bin unterwegs, halt sie hin.",
         "en": "Heard that from the wrecks. On my way, keep them busy."
       }
     },
@@ -85697,17 +85697,17 @@
         "key": "cleanup"
       },
       "text": {
-        "de": "Hab sie. Jetzt räumt auf.",
-        "en": "Got it. Now clean up."
+        "de": "Haben sie. Jetzt das Schiff.",
+        "en": "Got it. Now the ship."
       },
       "hash": {
-        "de": "b84763970406bea55746f97d79789fb889a98f4f916795a97f50901bdf5acc1f",
-        "en": "fce3766c12193061c9d836a6e3585db1a69eb98466a0120d21f511316864b246"
+        "de": "8afb04c4fbffe7bb3a5448dc93d87399cd5748d346057cab2628ad4108c045b4",
+        "en": "70c70bec58ac9ca0a8145f6ca3fe63f456fed2d998bb7d1cff19c6f172543f31"
       },
       "flags": [],
       "spoken": {
-        "de": "Hab sie. Jetzt räumt auf.",
-        "en": "Got it. Now clean up."
+        "de": "Haben sie. Jetzt das Schiff.",
+        "en": "Got it. Now the ship."
       }
     },
     {
@@ -85720,17 +85720,17 @@
         "key": "demand"
       },
       "text": {
-        "de": "Du hast eine Kopie der Aufzeichnung an Bord. Wirf sie ab und flieg weiter. Dann passiert niemandem was.",
-        "en": "You've got a recorder copy aboard. Drop it and fly on. Nobody needs to get hurt."
+        "de": "Wirf die Aufnahme ab und flieg weiter. Mehr wollen wir nicht.",
+        "en": "Drop the recorder copy and keep flying. That's all we want."
       },
       "hash": {
-        "de": "7ac409f11911f26c4c814fd7f035ad02beba1ef059994b423314422ebe4f3853",
-        "en": "7192bc423f8c8d4933796a662ad8623d789a8fa41b400ac8e7052edd5e316d55"
+        "de": "988b67e5ca3ce4904246201cde31fb0df591598bf2219225c5ecbd3f1795709c",
+        "en": "ea3c999f0698918b27e5561bb8bdc30dbf4c3da1552053224b8b91e409afbd42"
       },
       "flags": [],
       "spoken": {
-        "de": "Du hast eine Kopie der Aufzeichnung an Bord. Wirf sie ab und flieg weiter. Dann passiert niemandem was.",
-        "en": "You've got a recorder copy aboard. Drop it and fly on. Nobody needs to get hurt."
+        "de": "Wirf die Aufnahme ab und flieg weiter. Mehr wollen wir nicht.",
+        "en": "Drop the recorder copy and keep flying. That's all we want."
       }
     },
     {
@@ -86295,17 +86295,17 @@
         "key": "tag"
       },
       "text": {
-        "de": "Der Wartungszettel auf ihrem Schreibtisch ist für die alte Boje. Das ist ihre Handschrift.",
-        "en": "That maintenance tag on her desk is for the old buoy. That's her handwriting."
+        "de": "Auf ihrem Schreibtisch liegt ein Wartungszettel für die alte Boje. Ihre Handschrift.",
+        "en": "There's a maintenance tag for the old buoy on her desk. Her handwriting."
       },
       "hash": {
-        "de": "65cd79d4a3f680e7e0ee80b10b9f6723f33eb783a5c27ea47294a28b9a2b29d9",
-        "en": "df449432eb52fb29f97a3f504812cdb3e27ab827ce26240fc228c24a346b4469"
+        "de": "1b470c4b27ce2998419d7a392bf86ffe02b76788fae6ff73a781bb55d4233710",
+        "en": "57b5e33de8144a4c281ae57a353e43230e08c10288f975390f5481a2a7f82a6a"
       },
       "flags": [],
       "spoken": {
-        "de": "Der Wartungszettel auf ihrem Schreibtisch ist für die alte Boje. Das ist ihre Handschrift.",
-        "en": "That maintenance tag on her desk is for the old buoy. That's her handwriting."
+        "de": "Auf ihrem Schreibtisch liegt ein Wartungszettel für die alte Boje. Ihre Handschrift.",
+        "en": "There's a maintenance tag for the old buoy on her desk. Her handwriting."
       }
     },
     {
@@ -88316,17 +88316,17 @@
         "key": "death"
       },
       "text": {
-        "de": "Paul ist tot. Wegen einer Aufnahme haben sie ihn umgebracht.",
-        "en": "Paul's gone. They killed him for a recording."
+        "de": "Paul ist tot. Wegen einer Aufnahme.",
+        "en": "Paul's dead. Over a recording."
       },
       "hash": {
-        "de": "7ac7765539892d24e470e0ef6955b8b6ad20af84dda48c554623b7acbe2bd546",
-        "en": "c9a7f6b5cc4a28ffe51ae171f0daed25d1eb0c32a1c0cdebdd2581b013ec98d0"
+        "de": "a6d740440f4d947d22fa5216992375296a8ec626030a3ebea4d457a40e6b3579",
+        "en": "9b40474974c12c966af26eb43de397bc2cf5da1343bdfc532f1c9d6aa4bbd4b4"
       },
       "flags": [],
       "spoken": {
-        "de": "Paul ist tot. Wegen einer Aufnahme haben sie ihn umgebracht.",
-        "en": "Paul's gone. They killed him for a recording."
+        "de": "Paul ist tot. Wegen einer Aufnahme.",
+        "en": "Paul's dead. Over a recording."
       }
     },
     {
@@ -88362,17 +88362,17 @@
         "key": "ellida"
       },
       "text": {
-        "de": "Und der Schlüssel? Der lässt sich nicht öffnen.",
-        "en": "And this key? It won't open for us."
+        "de": "Und der Schlüssel? Den kriegen wir nicht geknackt.",
+        "en": "And this key? Can't crack it."
       },
       "hash": {
-        "de": "7d834de1311916a6364f3953baade9c63ffb7b09fbf430b6cf8f72e85d7bf1d5",
-        "en": "7556623ba9b808833a26b2bf62e71d65bc417426a3b78687d3c06e4ac9347ef2"
+        "de": "5531d3fd9bcb0f3cdc94496c7f807b9c119b7028713599a0792046eea3a84162",
+        "en": "ac184909279777a227f0daa225f2b20c374f836a2f22fba74ed4cca5f24ba21f"
       },
       "flags": [],
       "spoken": {
-        "de": "Und der Schlüssel? Der lässt sich nicht öffnen.",
-        "en": "And this key? It won't open for us."
+        "de": "Und der Schlüssel? Den kriegen wir nicht geknackt.",
+        "en": "And this key? Can't crack it."
       }
     },
     {
@@ -88385,16 +88385,16 @@
         "key": "fake"
       },
       "text": {
-        "de": "Eine Aufnahme gegen das Wort von Concord. Die werden sagen, sie ist gefälscht.",
+        "de": "Eine Aufnahme gegen Concord. Die sagen einfach, die ist gefälscht.",
         "en": "One recording against Concord's word. They'll say it's fake."
       },
       "hash": {
-        "de": "73685f0eadf45949435455298c31c98b4954dd7b13e53ae346858a342c9ddb53",
+        "de": "eb4e8fb291e6f0bcbf97c28bb68aadcb89c0a0ddf7a33de202ca8096d96f9b1b",
         "en": "f3567014da4d07101e623eb853b03c0aaaa52a4decc37e66ed7ddc27ffdeefcd"
       },
       "flags": [],
       "spoken": {
-        "de": "Eine Aufnahme gegen das Wort von Concord. Die werden sagen, sie ist gefälscht.",
+        "de": "Eine Aufnahme gegen Concord. Die sagen einfach, die ist gefälscht.",
         "en": "One recording against Concord's word. They'll say it's fake."
       }
     },
@@ -88477,17 +88477,17 @@
         "key": "repair"
       },
       "text": {
-        "de": "Paul ist in der Werkstatt. Er wird wieder fliegen. Aber das dauert.",
-        "en": "Paul's in the repair bay. He'll fly again. Not soon."
+        "de": "Die Memento steht in der Werkstatt. Paul hat’s abgekriegt. Der fliegt so bald nicht wieder.",
+        "en": "Memento's in the repair bay. Paul's banged up. He'll fly again, not soon."
       },
       "hash": {
-        "de": "e2d8a5bf7303667c0aa87fd1bdc00195b0679c5635e743fc349d4aba19830584",
-        "en": "3bd00a16cd8dd1290b40feae54386502842e3ea4749fe00f690d25b5aab7b8ec"
+        "de": "16498e3966d8b4274e10cde06bbce690499a756ab7d993b2d0dbca9c075574df",
+        "en": "ae3afb0e95abf4382dc515c3aa2a6769fdac85d9106a73ea4a2d5fa57b524bcc"
       },
       "flags": [],
       "spoken": {
-        "de": "Paul ist in der Werkstatt. Er wird wieder fliegen. Aber das dauert.",
-        "en": "Paul's in the repair bay. He'll fly again. Not soon."
+        "de": "Die Memento steht in der Werkstatt. Paul hat’s abgekriegt. Der fliegt so bald nicht wieder.",
+        "en": "Memento's in the repair bay. Paul's banged up. He'll fly again, not soon."
       }
     },
     {
@@ -105603,17 +105603,17 @@
         "key": "envelope"
       },
       "text": {
-        "de": "Das Relais hat nur die Verbindungsdaten gespeichert. Das Gespräch selbst ist auf deinem Rekorder oder im Funkspeicher des Flaggschiffs. Den hat nie jemand geborgen. Er liegt noch draußen in der Mourning Line.",
-        "en": "The relay only kept the envelope. The words are on your recorder, or in the flagship's comms core. Nobody ever pulled that. It's still out in the Mourning Line."
+        "de": "Das Relais speichert nur die Verbindungsdaten. Der Ton ist auf deinem Rekorder oder im Funkspeicher vom Flaggschiff. Den hat nie jemand rausgeholt. Liegt noch draußen in der Mourning Line.",
+        "en": "Relay only keeps the header. The audio's on your recorder, or in the flagship's comms core. Nobody ever pulled it. It's still out in the Mourning Line."
       },
       "hash": {
-        "de": "5a80d584924605c25e99161912ceeeb59fc673106a8be55aca140d020697df9a",
-        "en": "0b92fd0ed8a1b5a077c629a5b26aa7ae1ce8d1a4b1d81f076fea863c01718e79"
+        "de": "617c90fd32440969dabf391b863ff8d4b362f986313290aa608196f4acbdc022",
+        "en": "48706458f104227f2aa3568f37fa5c99eeceab42402ff6b576ae433dbc7bb364"
       },
       "flags": [],
       "spoken": {
-        "de": "Das Relais hat nur die Verbindungsdaten gespeichert. Das Gespräch selbst ist auf deinem Rekorder oder im Funkspeicher des Flaggschiffs. Den hat nie jemand geborgen. Er liegt noch draußen in der Mourning Line.",
-        "en": "The relay only kept the envelope. The words are on your recorder, or in the flagship's comms core. Nobody ever pulled that. It's still out in the Mourning Line."
+        "de": "Das Relais speichert nur die Verbindungsdaten. Der Ton ist auf deinem Rekorder oder im Funkspeicher vom Flaggschiff. Den hat nie jemand rausgeholt. Liegt noch draußen in der Mourning Line.",
+        "en": "Relay only keeps the header. The audio's on your recorder, or in the flagship's comms core. Nobody ever pulled it. It's still out in the Mourning Line."
       }
     },
     {
@@ -105649,17 +105649,17 @@
         "key": "lamp"
       },
       "text": {
-        "de": "Die hat nie jemand ins neue System übertragen. Auf der alten Relaisboje am Tor sind sie noch drauf. Ich geb dir den Wartungscode. Falls jemand fragt, du hast die Lampe überprüft.",
-        "en": "They were never moved to the new system. The old relay buoy by the gate still holds them. I can give you the maintenance code. If anyone asks, you were checking its lamp."
+        "de": "Die wurden nie ins neue System übernommen. Auf der alten Boje am Tor sind sie noch. Hier ist der Wartungscode. Wenn jemand fragt, hast du nach der Lampe geschaut.",
+        "en": "Never got moved to the new system. The old buoy by the gate still has them. Here's the maintenance code. Anyone asks, you were checking the lamp."
       },
       "hash": {
-        "de": "b63baae66e852f542857b1df543d170ccc51e5d7ee923f1b46bd2a857f731c0b",
-        "en": "34c7e341b06f7ddcad661d8adb21142fdc268caed66b10a487655c16633eed73"
+        "de": "56bb4763e81d9e57ce77ddebc9d738e26fd22c9bf13704d6526bcc0c93168202",
+        "en": "35c7258dfe56daa7448c724cb101eaf751746257fd68123bc97ff697732df40d"
       },
       "flags": [],
       "spoken": {
-        "de": "Die hat nie jemand ins neue System übertragen. Auf der alten Relaisboje am Tor sind sie noch drauf. Ich geb dir den Wartungscode. Falls jemand fragt, du hast die Lampe überprüft.",
-        "en": "They were never moved to the new system. The old relay buoy by the gate still holds them. I can give you the maintenance code. If anyone asks, you were checking its lamp."
+        "de": "Die wurden nie ins neue System übernommen. Auf der alten Boje am Tor sind sie noch. Hier ist der Wartungscode. Wenn jemand fragt, hast du nach der Lampe geschaut.",
+        "en": "Never got moved to the new system. The old buoy by the gate still has them. Here's the maintenance code. Anyone asks, you were checking the lamp."
       }
     },
     {
@@ -105672,17 +105672,17 @@
         "key": "match"
       },
       "text": {
-        "de": "Hier. Wanderer an das Flaggschiff, sechzehn nach der vollen Stunde. Das stimmt mit deiner Kopie überein.",
-        "en": "Here. Wanderer to the flagship, sixteen minutes past the hour. That matches your copy."
+        "de": "Hier. Wanderer an Flaggschiff. Der Zeitstempel passt zu deiner Kopie.",
+        "en": "Here. Wanderer to the flagship. The timestamp matches your copy."
       },
       "hash": {
-        "de": "25ceec450bb15bcefb3b7ce31c6217e3c605f2a8eade1865ef0d9f521494c7cf",
-        "en": "cfcb7dd4abead5257453249af3e3df7a8221c34f838964de267ad4b8e9c7ea08"
+        "de": "f1a6411acf493b2c56e5e73e3922079db7797407adb59e8246446766e9279f4b",
+        "en": "b56c62b74538d3605a0fd4ec0c9667cf8d487e7fb01ba48a5a837fc489fd7584"
       },
       "flags": [],
       "spoken": {
-        "de": "Hier. Wanderer an das Flaggschiff, sechzehn nach der vollen Stunde. Das stimmt mit deiner Kopie überein.",
-        "en": "Here. Wanderer to the flagship, sixteen minutes past the hour. That matches your copy."
+        "de": "Hier. Wanderer an Flaggschiff. Der Zeitstempel passt zu deiner Kopie.",
+        "en": "Here. Wanderer to the flagship. The timestamp matches your copy."
       }
     },
     {
@@ -105695,17 +105695,17 @@
         "key": "missing"
       },
       "text": {
-        "de": "Die Länge stimmt nicht. Über das Relais liefen elf Minuten und vierzig Sekunden. Deine Kopie dauert sieben vierzig. Da fehlen vier Minuten.",
-        "en": "Length doesn't. The relay carried eleven minutes and forty seconds. Your copy runs seven forty. Four minutes are missing."
+        "de": "Die Länge nicht. Das Relais hat elf vierzig geloggt. Deine geht sieben vierzig. Da fehlen vier Minuten.",
+        "en": "Length doesn't. The relay logged eleven forty. Yours runs seven forty. Four minutes short."
       },
       "hash": {
-        "de": "a525bac8fab5d588f35b487ba9a70f3b26750391c6d6a0a9993861e25b2862be",
-        "en": "f297ec847400710cebf2b0d470a5bdbaf29805ca1d6ed36dce4dac49b7485b79"
+        "de": "8e4cab3c1c0acbfb352cdb168d626510a0944d11442fb8e7d899d2a1549fba1f",
+        "en": "cc2dcf543a3cada954c8da419a230416f3b2b709f980d1c39a124e85ac7fc5e6"
       },
       "flags": [],
       "spoken": {
-        "de": "Die Länge stimmt nicht. Über das Relais liefen elf Minuten und vierzig Sekunden. Deine Kopie dauert sieben vierzig. Da fehlen vier Minuten.",
-        "en": "Length doesn't. The relay carried eleven minutes and forty seconds. Your copy runs seven forty. Four minutes are missing."
+        "de": "Die Länge nicht. Das Relais hat elf vierzig geloggt. Deine geht sieben vierzig. Da fehlen vier Minuten.",
+        "en": "Length doesn't. The relay logged eleven forty. Yours runs seven forty. Four minutes short."
       }
     },
     {
@@ -105718,17 +105718,17 @@
         "key": "leave"
       },
       "text": {
-        "de": "Du warst nie hier. Dabei bleibt’s.",
-        "en": "You were never here. Keep it that way."
+        "de": "Speicher ist an Bord. Alle Schiffe, Sprung.",
+        "en": "Core's aboard. All ships, jump."
       },
       "hash": {
-        "de": "2f32cc16cd1bdfcf404ccdd8c2cb759d9c69e1d4075f81fbd5cd6eb1383cae76",
-        "en": "6994408305bf12d1cfb7c0b003e2f98482cfef48b5c7ae741f7b300968b0dc3c"
+        "de": "36fa151309636395d49367fecd7e54b4d7c4aef3663672288e2645320c705fee",
+        "en": "ecc281da5e2459eec25bcc76927a0d80b6f09bcefe66aed93b61fde475d87c07"
       },
       "flags": [],
       "spoken": {
-        "de": "Du warst nie hier. Dabei bleibt’s.",
-        "en": "You were never here. Keep it that way."
+        "de": "Speicher ist an Bord. Alle Schiffe, Sprung.",
+        "en": "Core's aboard. All ships, jump."
       }
     },
     {
