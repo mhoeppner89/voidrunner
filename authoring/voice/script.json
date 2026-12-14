@@ -11,17 +11,17 @@
         "key": "conduit"
       },
       "text": {
-        "de": "Flaggschiff, hier Wanderer. Wir haben am Rumpf des Koordinators angedockt. Ada und Aron Vek, Technikteam von Lanewright. Die Zuleitung zu seinem Gerät hat eine Schwachstelle. Die haben wir selbst eingebaut. Wir können die Leitung von hier aus überlasten.",
-        "en": "Flagship, this is Wanderer, docked on the coordinator's hull. Lanewright engineers Ada and Aron Vek. The conduit feeding its device has a fault we built in. We can overload it from here."
+        "de": "Flaggschiff, hier Wanderer. Ada und Aron Vek. Wir liegen jetzt längsseits. Wir können es von hier aus aufhalten.",
+        "en": "Flagship, this is Wanderer. Ada and Aron Vek. We're alongside it now. We can stop it from here."
       },
       "hash": {
-        "de": "9215a9030aaaa4a2c46f6d8cd11ab6c1c1c6f6ce2f0d7bde601c1be6a9bafa3d",
-        "en": "9b7717f9a9e8f406542a7297e96e0c4cb79c29d456887ce792de9651dec93115"
+        "de": "95baa42b1acb9108f8e1e29441537c950ec1db2cbea44fdd83f3086b3649f80a",
+        "en": "f909bccd6f1e56397609c426da8d76d07a4544d6c5e21dccf72c8cfd6bcfb450"
       },
       "flags": [],
       "spoken": {
-        "de": "Flaggschiff, hier Wanderer. Wir haben am Rumpf des Koordinators angedockt. Ada und Aron Vek, Technikteam von Lanewright. Die Zuleitung zu seinem Gerät hat eine Schwachstelle. Die haben wir selbst eingebaut. Wir können die Leitung von hier aus überlasten.",
-        "en": "Flagship, this is Wanderer, docked on the coordinator's hull. Lanewright engineers Ada and Aron Vek. The conduit feeding its device has a fault we built in. We can overload it from here."
+        "de": "Flaggschiff, hier Wanderer. Ada und Aron Vek. Wir liegen jetzt längsseits. Wir können es von hier aus aufhalten.",
+        "en": "Flagship, this is Wanderer. Ada and Aron Vek. We're alongside it now. We can stop it from here."
       }
     },
     {
@@ -609,17 +609,17 @@
         "key": "repeat"
       },
       "text": {
-        "de": "Wanderer, bitte wiederholen. Sie sind an Bord des feindlichen Schiffs?",
-        "en": "Wanderer, say again. You are aboard the hostile?"
+        "de": "Wanderer, bitte wiederholen. Sie liegen längsseits am Feind?",
+        "en": "Wanderer, say again. You are alongside the hostile?"
       },
       "hash": {
-        "de": "717653b3f24e3a025aaeaa459f98551413720b1a1df55385eec46c58edbc8297",
-        "en": "b28a9cf9012b2a8bf34a86b796d796cfe950430c0b1be3526e692b7badef8e65"
+        "de": "7ea0acd6eec182fd00a97f7da1ef3243e1df2c168c7bd87556b78647823b7baf",
+        "en": "f6a3577ea7c3e90bfc60673280518429a15d0e89e29ddbdf9d9748bb86d279d6"
       },
       "flags": [],
       "spoken": {
-        "de": "Wanderer, bitte wiederholen. Sie sind an Bord des feindlichen Schiffs?",
-        "en": "Wanderer, say again. You are aboard the hostile?"
+        "de": "Wanderer, bitte wiederholen. Sie liegen längsseits am Feind?",
+        "en": "Wanderer, say again. You are alongside the hostile?"
       }
     },
     {
@@ -4521,17 +4521,17 @@
         "key": "deny"
       },
       "text": {
-        "de": "Nie gehört.",
-        "en": "Never heard of it."
+        "de": "Lass ihn bei mir.",
+        "en": "Leave it with me."
       },
       "hash": {
-        "de": "e904e8cb5feee5d10a9ccb57139b34f5a205209451ecc4cb0d35bf516e40c567",
-        "en": "f35aaaaed17e625a315f91ad47e07f6eed293536b5a4471ee5fb34b0ed219b39"
+        "de": "0dc467ee75afcc1caf380153789fb1d7a6eef0da1d8ba7fe2b796a5f65565149",
+        "en": "1b5b79fae003a87a7c587542ab38a233973fe1c3c66deccaa8289a5d2142c4fd"
       },
       "flags": [],
       "spoken": {
-        "de": "Nie gehört.",
-        "en": "Never heard of it."
+        "de": "Lass ihn bei mir.",
+        "en": "Leave it with me."
       }
     },
     {
@@ -4544,40 +4544,17 @@
         "key": "janus"
       },
       "text": {
-        "de": "Ja, bevor Concord den Konzern zerschlagen hat. Und der „Koordinator“ war die Intelligenz, die den Verkehr lenkte. Sie nannten sie Janus.",
-        "en": "Before Concord broke them up. And 'the coordinator' was their traffic mind. They called it Janus."
+        "de": "Da bricht es ab. Mehr hat der Rekorder nicht.",
+        "en": "It breaks off there. That's all the recorder kept."
       },
       "hash": {
-        "de": "4731a5d38030647eb0ae54d7d39590e603f54591d3ad694134013d40939c6753",
-        "en": "73986a2c13fb45a47b01fcd686cf0fb20a572f62630fc47afdd1d88998275a25"
+        "de": "62eec1f582dfd0d23614b54b53468f706ccfdeca28e5634dfd52d8ef82faef56",
+        "en": "599d95df16a079ef0a1102136cfc2211fcb172a277b2e3de79c9ebd6f4c33261"
       },
       "flags": [],
       "spoken": {
-        "de": "Ja, bevor Concord den Konzern zerschlagen hat. Und der „Koordinator“ war die Intelligenz, die den Verkehr lenkte. Sie nannten sie Janus.",
-        "en": "Before Concord broke them up. And 'the coordinator' was their traffic mind. They called it Janus."
-      }
-    },
-    {
-      "id": "mara.storycampaign.keys",
-      "speaker": "mara",
-      "context": "station",
-      "register": "calm",
-      "source": {
-        "file": "src/game/storyCampaign.js",
-        "key": "keys"
-      },
-      "text": {
-        "de": "Zum Entschlüsseln brauchte ich die alten Schlüssel. Ein paar Freunde haben sie noch. Die haben mir geholfen.",
-        "en": "The encryption took old keys. I had help from friends who still have them."
-      },
-      "hash": {
-        "de": "8fd279b1ed64a6162dd8281cf7e8078f02f63fb1190e7992ada0c1f8f04bbda7",
-        "en": "224fafc640b75fe0baa7c58ebd5702483109008018b70e8939e84996e70aaf31"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Zum Entschlüsseln brauchte ich die alten Schlüssel. Ein paar Freunde haben sie noch. Die haben mir geholfen.",
-        "en": "The encryption took old keys. I had help from friends who still have them."
+        "de": "Da bricht es ab. Mehr hat der Rekorder nicht.",
+        "en": "It breaks off there. That's all the recorder kept."
       }
     },
     {
@@ -4682,17 +4659,17 @@
         "key": "strike"
       },
       "text": {
-        "de": "Ein Angriff der Liga klingt besser als eine Maschine der Torbetreiber, die eine ganze Flotte vernichtet.",
-        "en": "A League strike is a better story than a gate company's machine killing a fleet."
+        "de": "Frag die. Würde mich auch interessieren.",
+        "en": "Ask them. I'd like to know too."
       },
       "hash": {
-        "de": "b21fe036adf193cb03e897d9745cd38b063ca553243589d3b27ad54257434a5b",
-        "en": "57e5ae0ee3ecd5505ded28126fef6e31833d33afda0051a355d40f5a954ef600"
+        "de": "91aef93eb6135d0e2dc96c976acb6d2cd96cc2ad6b6869d4a0bab2a9170c13aa",
+        "en": "434f1c8f5ebbf3320a625d9e6640c3a75a2777ee7c47dba86ec206644a9615d3"
       },
       "flags": [],
       "spoken": {
-        "de": "Ein Angriff der Liga klingt besser als eine Maschine der Torbetreiber, die eine ganze Flotte vernichtet.",
-        "en": "A League strike is a better story than a gate company's machine killing a fleet."
+        "de": "Frag die. Würde mich auch interessieren.",
+        "en": "Ask them. I'd like to know too."
       }
     },
     {
@@ -88316,17 +88293,17 @@
         "key": "builders"
       },
       "text": {
-        "de": "Lanewright. Die haben doch die Tore gebaut?",
-        "en": "Lanewright. The gate builders?"
+        "de": "Was aufhalten?",
+        "en": "Stop what?"
       },
       "hash": {
-        "de": "cc04fadbda4bbd2e623a6348d0b03bf452fea0277354fb95357c1f2bdb3214b8",
-        "en": "f6c6756b5f52db02caf7b3cb3f1e57d78209e7ce3df30f89931dab0896c97ce5"
+        "de": "abd4ced0d9248889d2d81128df7bb2ecab885ff03f77e52847a567018236a9ec",
+        "en": "e7fcbfd3625add2b713f497fc992ff4f0a60f3eccfe17d8ea71bf91387cdf466"
       },
       "flags": [],
       "spoken": {
-        "de": "Lanewright. Die haben doch die Tore gebaut?",
-        "en": "Lanewright. The gate builders?"
+        "de": "Was aufhalten?",
+        "en": "Stop what?"
       }
     },
     {
@@ -88385,17 +88362,17 @@
         "key": "ellida"
       },
       "text": {
-        "de": "Ellida. So heißt doch ein Schiff.",
-        "en": "Ellida. That's a ship's name."
+        "de": "Und der Schlüssel? Der lässt sich nicht öffnen.",
+        "en": "And this key? It won't open for us."
       },
       "hash": {
-        "de": "f4592bd20e5e39ac2759a7a59a7b9d27c26655ba33dbe260ce4b97fd8702407d",
-        "en": "19eb30cba661982e27a36bdaa5ce34339eca174ff2181609fe503f6442e8bb2d"
+        "de": "7d834de1311916a6364f3953baade9c63ffb7b09fbf430b6cf8f72e85d7bf1d5",
+        "en": "7556623ba9b808833a26b2bf62e71d65bc417426a3b78687d3c06e4ac9347ef2"
       },
       "flags": [],
       "spoken": {
-        "de": "Ellida. So heißt doch ein Schiff.",
-        "en": "Ellida. That's a ship's name."
+        "de": "Und der Schlüssel? Der lässt sich nicht öffnen.",
+        "en": "And this key? It won't open for us."
       }
     },
     {
@@ -105637,29 +105614,6 @@
       "spoken": {
         "de": "Das Relais hat nur die Verbindungsdaten gespeichert. Das Gespräch selbst ist auf deinem Rekorder oder im Funkspeicher des Flaggschiffs. Den hat nie jemand geborgen. Er liegt noch draußen in der Mourning Line.",
         "en": "The relay only kept the envelope. The words are on your recorder, or in the flagship's comms core. Nobody ever pulled that. It's still out in the Mourning Line."
-      }
-    },
-    {
-      "id": "tamsin-orl.storycampaign.fault",
-      "speaker": "tamsin-orl",
-      "context": "station",
-      "register": "calm",
-      "source": {
-        "file": "src/game/storyCampaign.js",
-        "key": "fault"
-      },
-      "text": {
-        "de": "Komisch, dass du ausgerechnet jetzt fragst. Als euer Tor letzten Monat ausfiel, lag der Fehler nicht auf unserer Seite. Er kam über den alten Koordinationskanal rein. Der ist tot, seit es Lanewright nicht mehr gibt.",
-        "en": "Funny you're asking now. When your gate went dark last month, the fault didn't come from our side. It came in on the old coordination channel. That channel's been dead since Lanewright."
-      },
-      "hash": {
-        "de": "dc1984dd1c6f02afadf5ead99fac13765b1cb9c7fda9fb67e88d8b0857f08bb6",
-        "en": "99a6e4ab2aed228567957252650cb42081522ab15fdf0dc3c20e307b11e62752"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Komisch, dass du ausgerechnet jetzt fragst. Als euer Tor letzten Monat ausfiel, lag der Fehler nicht auf unserer Seite. Er kam über den alten Koordinationskanal rein. Der ist tot, seit es Lanewright nicht mehr gibt.",
-        "en": "Funny you're asking now. When your gate went dark last month, the fault didn't come from our side. It came in on the old coordination channel. That channel's been dead since Lanewright."
       }
     },
     {

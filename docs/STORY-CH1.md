@@ -4,6 +4,8 @@ The first chapter of the Janus arc in [STORY.md](STORY.md). Tier I, Helios Verge
 
 ## Rules for this chapter
 
+- **Hold back the twists.** Chapter 1 only establishes its own mystery: the parents made a call during the battle, the flagship cleared them, Concord's record calls them deserters, four minutes of the call are missing, and someone with a fleet is willing to kill to bury it. No line names Janus, Lanewright, the machine, the League, Rask, Kestrel, the Ellida or the Listeners' faith. Clues may point (Haven scrip, a Heimdall's silhouette, Mara's evasions); nobody explains them.
+
 - Nobody explains the game. No dialogue names a button, a menu, a price or a mechanic. Objectives in the log are one short line in the world's terms ("Mara wants to talk. Not over the radio.").
 - Radio stays realistic: no one discusses the recorder on an open channel. Sensitive things happen face to face in a bar or a back office.
 - The truth needs two sources. The recording is the first, the gate relay log the second.
@@ -24,9 +26,9 @@ If the pilot is elsewhere, the call waits for the next arrival in Helios Verge. 
 
 Mara and Rin are at a back table. Mara plays the decoded recording. The player hears it as the cockpit hears radio: two voices on a bad line, then a third.
 
-> **Ada Vek:** "Flagship, this is Wanderer, docked on the coordinator's hull. Lanewright engineers Ada and Aron Vek. The conduit feeding its device has a fault we built in. We can overload it from here."
+> **Ada Vek:** "Flagship, this is Wanderer. Ada and Aron Vek. We're alongside it now. We can stop it from here."
 > **Aron Vek:** "We need forty seconds and no fire on this section."
-> **Flagship:** "Wanderer, say again. You are aboard the hostile?"
+> **Flagship:** "Wanderer, say again. You are alongside the hostile?"
 > **Ada Vek:** "Forty seconds. Then pull your ships back from it. All of them."
 > **Flagship:** "Understood, Wanderer. All ships, hold fire on the dorsal section. God help you."
 
@@ -34,14 +36,13 @@ The recording ends in a burst of noise.
 
 > **Rin:** "That's Mum."
 > **Mara:** "Concord's record says they turned away without clearance. Deserters. You just heard the flagship clear them."
-> **Rin:** "Lanewright. The gate builders?"
-> **Mara:** "Before Concord broke them up. And 'the coordinator' was their traffic mind. They called it Janus."
-> **Mara:** "The encryption took old keys. I had help from friends who still have them."
+> **Rin:** "Stop what?"
+> **Mara:** "It breaks off there. That's all the recorder kept."
 > **Rin:** "One recording against Concord's word. They'll say it's fake."
 > **Mara:** "Then find a second copy. A call like that went through the gate relay. Gatehouse Twelve keeps the relay logs."
 > **Rin:** "I'll pull Concord's own record at Rookhaven. You take Meridian."
 
-Player choices (silent): "We'll prove it." / "Why did Concord bury this?" (Mara: "A League strike is a better story than a gate company's machine killing a fleet.")
+Player choices (silent): "We'll prove it." / "Why did Concord bury this?" (Mara: "Ask them. I'd like to know too.")
 
 Objective line: *Find the relay log at Gatehouse Twelve, Meridian.*
 
@@ -51,9 +52,6 @@ The pilot crosses the reopened gate and docks at Gatehouse Twelve. The gate cler
 
 > **Tamsin:** "Relay logs from fifteen years back? Nobody's asked for those since the inquiry."
 > **Tamsin:** "They were never moved to the new system. The old relay buoy by the gate still holds them. I can give you the maintenance code. If anyone asks, you were checking its lamp."
-> **Tamsin:** "Funny you're asking now. When your gate went dark last month, the fault didn't come from our side. It came in on the old coordination channel. That channel's been dead since Lanewright."
-
-That last line plants Janus's gate test. Nobody comments on it.
 
 Objective line: *Read the old relay buoy near the Meridian gate.*
 
@@ -73,7 +71,7 @@ Objective line: *Find the flagship's comms core in the Mourning Line.*
 
 ### 5. The flagship (Mourning Line, boss fight 1: escape)
 
-The pilot returns through the gate to the Mourning Line in Helios Verge. Two unmarked cutter tugs are clamped to the bridge of the wrecked Concord flagship. **Vey Kestrel**, Captain Rask's enforcer, commands the operation from an unmarked Artemis. Nobody names Rask.
+The pilot returns through the gate to the Mourning Line in Helios Verge. Two unmarked cutter tugs are clamped to the bridge of the wrecked Concord flagship. **Vey Kestrel**, Captain Rask's enforcer, commands the operation from an unmarked Artemis. The player learns neither name in this chapter: the HUD and radio show an unmarked Artemis.
 
 > **Kestrel:** "Wrong wreck, pilot. Turn around."
 
@@ -128,9 +126,9 @@ Objective line: *Find the unregistered transponder in Helios Verge.*
 
 ### 8. The courier (Helios Verge, boss fight 2)
 
-At the meeting point an unmarked courier waits, guarded by a League **Heimdall** siege corvette and fighters. The Heimdall charges its bow lance at the pilot (its existing charge, BREAK cue and lance rules). Knocking out its capacitor stops the lance. Once the pilot attacks, the courier spools its jump (a visible clock). The pilot must stop the courier by taking out its engines before the jump.
+At the meeting point an unmarked courier waits, guarded by an unmarked **Heimdall** siege corvette and fighters. The Heimdall charges its bow lance at the pilot (its existing charge, BREAK cue and lance rules). Knocking out its capacitor stops the lance. Once the pilot attacks, the courier spools its jump (a visible clock). The pilot must stop the courier by taking out its engines before the jump.
 
-The fight is winnable. When the courier's engines fail, its crew scuttles it before anyone can board. In the debris the pilot recovers a **League transponder key**. Its owner field reads one name: **Ellida**. If the courier jumps, the key is lost and the pilot only gets a scan of its outbound vector. Either way the chapter continues.
+The fight is winnable. When the courier's engines fail, its crew scuttles it before anyone can board. In the debris the pilot recovers an **encrypted transponder key**. Nothing on it can be read yet. (It belongs to the Ellida; chapter 3 decodes it.) If the courier jumps, the key is lost and the pilot only gets a scan of its outbound vector. Either way the chapter continues.
 
 ### 9. Short (Helix bar)
 
@@ -141,8 +139,8 @@ Rin is back from Rookhaven with Concord's public record.
 > **Mara:** "Old recorders drop frames. Four minutes of static, most likely."
 > **Rin:** "Someone just tried to take it off you at the gate. For static?"
 > **Mara (if scrip was found):** "Haven scrip. Whoever paid them wasn't a Talon."
-> **Rin (if the key was recovered):** "Ellida. That's a ship's name."
-> **Mara:** "Never heard of it." (A lie; the player isn't told.)
+> **Rin (if the key was recovered):** "And this key? It won't open for us."
+> **Mara:** "Leave it with me." (She keeps it; the player sees it again only when Mara confesses in chapter 3.)
 > **Rin (if Paul lived):** "Paul's in the repair bay. He'll fly again. Not soon."
 > **Rin (if Paul died):** "Paul's gone. They killed him for a recording." (Mara says nothing.)
 > **Mara:** "Go get some rest. Both of you."
@@ -169,7 +167,7 @@ Chapter 1 ends here. The log line reads: *The relay says four minutes are missin
 - The flagship wreck encounter: Vey Kestrel (unmarked Artemis ace, escape-only, hull floor 35 %), two escorts, Red Njord, Red Njord Barrage, Red Brigid with four Balor bays, two cutter tugs and a 90-second extraction.
 - The ambush: three unmarked groups through the shared wave system, compliance followed by an attack, Paul's arrival, his scripted engine loss, the cover leg to the wrecks and his possible permanent death.
 - Tamsin's disappearance (two variants), a second buoy read and the unregistered transponder lead.
-- The courier boss: a League Heimdall with escorts, a courier with a jump clock and disabling engines, scuttling, and the Ellida transponder key.
+- The courier boss: an unmarked Heimdall with escorts, a courier with a jump clock and disabling engines, scuttling, and the encrypted transponder key.
 - Haven scrip and the transponder key as story cargo.
 - The off-band broadcast on the next Helix departure.
 - New voices to cast (original voices, no community library): Ada Vek, Aron Vek, the flagship officer, Tamsin Orl, Mother Ione, Vey Kestrel, the second clerk. Lead roles, Mara, Rin and Paul, already exist.

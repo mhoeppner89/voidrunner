@@ -244,7 +244,8 @@ function beginScene(s,c){
     const group=[];
     let target;
     if(flagship){
-        target=storyFighter(s,'kestrel',points[1],'lancer','ace','Vey Kestrel','vey-kestrel');
+        // The player doesn't learn Kestrel's name in this chapter.
+        target=storyFighter(s,'kestrel',points[1],'lancer','ace',t('Unmarked Artemis'),'vey-kestrel');
         group.push(target);
     }else{
         // Leave an empty formation slot between the capital hulls.
@@ -253,7 +254,7 @@ function beginScene(s,c){
         for(const h of [target,guard]){
             const courier=h===target;
             Object.assign(h,{id:courier?'last-call-courier':'last-call-heimdall',storyRole:courier?'courier':'heimdall',hostile:true,authorizedTarget:true,
-                careerJump:true,identifiedByPlayer:true,faction:'alliance',cargo:{}});
+                careerJump:true,identifiedByPlayer:true,faction:'pirates',unmarked:true,cargo:{}});
             const bearing=a.fromArray(s.save.player.position).sub(b.fromArray(h.position)).normalize();
             if(courier)bearing.applyAxisAngle(new Vector3(0,1,0),2.1);
             new Quaternion().setFromUnitVectors(nose,bearing).toArray(h.rotation);

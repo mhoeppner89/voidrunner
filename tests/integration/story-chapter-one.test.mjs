@@ -121,7 +121,7 @@ for(const evade of [false,true])test('seed 4242 · skipped tutorial · '+(evade?
     assert.ok(await s.launch());
     jump(s,'verge-meridian-point');
     s.dockAt('gatehouse-twelve',true);
-    assert.deepEqual(talk(s,'tamsin-orl',2),['inquiry','lamp','fault']);
+    assert.deepEqual(talk(s,'tamsin-orl',2),['inquiry','lamp']);
     s=reload(s,3);
     assert.ok(await s.launch());
     park(s,RELAY);

@@ -7,7 +7,7 @@ export const RELAY = 'meridian:old-relay';
 export const COPY = 'recorder-copy';
 export const SCRIP = 'haven-scrip';
 export const KEY = 'ellida-key';
-export const storyCargo = {[COPY]:'Recorder copy', [SCRIP]:'Haven scrip',[KEY]:'League transponder key · Ellida'};
+export const storyCargo = {[COPY]:'Recorder copy', [SCRIP]:'Haven scrip',[KEY]:'Encrypted transponder key'};
 export const WRECKS = 'mourning-line';
 export const MEETING = 'helios-verge--breakwater-point';
 export const TAG_READ = 5;
@@ -116,12 +116,12 @@ const line=(speaker,en,de,radio=false)=>({speaker,text:{en,de},radio});
 export const STORY_LINES={
     call:line('mara',"It's done. Come to the bar when you can. Not over the radio.",
         'Ich hab’s geknackt. Komm in die Bar, wenn du Zeit hast. Über Funk sag ich nichts.',true),
-    conduit:line('ada-vek',"Flagship, this is Wanderer, docked on the coordinator's hull. Lanewright engineers Ada and Aron Vek. The conduit feeding its device has a fault we built in. We can overload it from here.",
-        'Flaggschiff, hier Wanderer. Wir haben am Rumpf des Koordinators angedockt. Ada und Aron Vek, Technikteam von Lanewright. Die Zuleitung zu seinem Gerät hat eine Schwachstelle. Die haben wir selbst eingebaut. Wir können die Leitung von hier aus überlasten.',true),
+    conduit:line('ada-vek',"Flagship, this is Wanderer. Ada and Aron Vek. We're alongside it now. We can stop it from here.",
+        'Flaggschiff, hier Wanderer. Ada und Aron Vek. Wir liegen jetzt längsseits. Wir können es von hier aus aufhalten.',true),
     cover:line('aron-vek',"We need forty seconds and no fire on this section.",
         'Wir brauchen vierzig Sekunden. Kein Feuer auf diesen Abschnitt.',true),
-    repeat:line('concord-flagship',"Wanderer, say again. You are aboard the hostile?",
-        'Wanderer, bitte wiederholen. Sie sind an Bord des feindlichen Schiffs?',true),
+    repeat:line('concord-flagship',"Wanderer, say again. You are alongside the hostile?",
+        'Wanderer, bitte wiederholen. Sie liegen längsseits am Feind?',true),
     withdraw:line('ada-vek',"Forty seconds. Then pull your ships back from it. All of them.",
         'Vierzig Sekunden. Dann ziehen Sie Ihre Schiffe ab. Alle.',true),
     hold:line('concord-flagship',"Understood, Wanderer. All ships, hold fire on the dorsal section. God help you.",
@@ -129,25 +129,21 @@ export const STORY_LINES={
     mum:line('rin',"That's Mum.",'Das ist Mama.'),
     clearance:line('mara',"Concord's record says they turned away without clearance. Deserters. You just heard the flagship clear them.",
         'Laut Concord sind sie ohne Freigabe abgedreht. Deserteure. Dabei hast du gerade gehört, wie das Flaggschiff ihnen die Freigabe erteilt hat.'),
-    builders:line('rin',"Lanewright. The gate builders?",'Lanewright. Die haben doch die Tore gebaut?'),
-    janus:line('mara',"Before Concord broke them up. And 'the coordinator' was their traffic mind. They called it Janus.",
-        'Ja, bevor Concord den Konzern zerschlagen hat. Und der „Koordinator“ war die Intelligenz, die den Verkehr lenkte. Sie nannten sie Janus.'),
-    keys:line('mara',"The encryption took old keys. I had help from friends who still have them.",
-        'Zum Entschlüsseln brauchte ich die alten Schlüssel. Ein paar Freunde haben sie noch. Die haben mir geholfen.'),
+    builders:line('rin',"Stop what?",'Was aufhalten?'),
+    janus:line('mara',"It breaks off there. That's all the recorder kept.",
+        'Da bricht es ab. Mehr hat der Rekorder nicht.'),
     fake:line('rin',"One recording against Concord's word. They'll say it's fake.",
         'Eine Aufnahme gegen das Wort von Concord. Die werden sagen, sie ist gefälscht.'),
     relay:line('mara',"Then find a second copy. A call like that went through the gate relay. Gatehouse Twelve keeps the relay logs.",
         'Dann sucht eine zweite Kopie. So ein Funkspruch lief über das Torrelais. Die Protokolle liegen auf Gatehouse Twelve.'),
     rook:line('rin',"I'll pull Concord's own record at Rookhaven. You take Meridian.",
         'Ich besorg uns auf Rookhaven den Bericht von Concord. Du fliegst nach Meridian.'),
-    strike:line('mara',"A League strike is a better story than a gate company's machine killing a fleet.",
-        'Ein Angriff der Liga klingt besser als eine Maschine der Torbetreiber, die eine ganze Flotte vernichtet.'),
+    strike:line('mara',"Ask them. I'd like to know too.",
+        'Frag die. Würde mich auch interessieren.'),
     inquiry:line('tamsin-orl',"Relay logs from fifteen years back? Nobody's asked for those since the inquiry.",
         'Relaisprotokolle von vor fünfzehn Jahren? Seit der Untersuchung hat niemand mehr danach gefragt.'),
     lamp:line('tamsin-orl',"They were never moved to the new system. The old relay buoy by the gate still holds them. I can give you the maintenance code. If anyone asks, you were checking its lamp.",
         'Die hat nie jemand ins neue System übertragen. Auf der alten Relaisboje am Tor sind sie noch drauf. Ich geb dir den Wartungscode. Falls jemand fragt, du hast die Lampe überprüft.'),
-    fault:line('tamsin-orl',"Funny you're asking now. When your gate went dark last month, the fault didn't come from our side. It came in on the old coordination channel. That channel's been dead since Lanewright.",
-        'Komisch, dass du ausgerechnet jetzt fragst. Als euer Tor letzten Monat ausfiel, lag der Fehler nicht auf unserer Seite. Er kam über den alten Koordinationskanal rein. Der ist tot, seit es Lanewright nicht mehr gibt.'),
     match:line('tamsin-orl',"Here. Wanderer to the flagship, sixteen minutes past the hour. That matches your copy.",
         'Hier. Wanderer an das Flaggschiff, sechzehn nach der vollen Stunde. Das stimmt mit deiner Kopie überein.'),
     missing:line('tamsin-orl',"Length doesn't. The relay carried eleven minutes and forty seconds. Your copy runs seven forty. Four minutes are missing.",
@@ -185,8 +181,8 @@ export const STORY_LINES={
         'Du hast ihnen die Kopie gegeben? Dann bleibt uns nur Tamsins Protokoll.'),
     scrip:line('mara',"Haven scrip. Whoever paid them wasn't a Talon.",
         'Geldscheine aus Haven. Bezahlt hat die keiner von den Talons.'),
-    ellida:line('rin',"Ellida. That's a ship's name.",'Ellida. So heißt doch ein Schiff.'),
-    deny:line('mara',"Never heard of it.",'Nie gehört.'),
+    ellida:line('rin',"And this key? It won't open for us.",'Und der Schlüssel? Der lässt sich nicht öffnen.'),
+    deny:line('mara',"Leave it with me.",'Lass ihn bei mir.'),
     repair:line('rin',"Paul's in the repair bay. He'll fly again. Not soon.",'Paul ist in der Werkstatt. Er wird wieder fliegen. Aber das dauert.'),
     death:line('rin',"Paul's gone. They killed him for a recording.",'Paul ist tot. Wegen einer Aufnahme haben sie ihn umgebracht.'),
     rest:line('mara',"Go get some rest. Both of you.",'Legt euch erst mal hin. Ihr beide.'),
@@ -213,13 +209,13 @@ export function storyConversation(save,person,port){
     let keys;
     if(person==='lane-patron'&&save.story.ch2.unlocked)keys=['patron'];
     if(port==='helix'&&family(person)){
-        if(c.step===1)keys=['conduit','cover','repeat','withdraw','hold','mum','clearance','builders','janus','keys','fake','relay','rook'];
+        if(c.step===1)keys=['conduit','cover','repeat','withdraw','hold','mum','clearance','builders','janus','fake','relay','rook'];
         if(c.step===7 && !c.briefed && person==='mara-vek')keys=['certify'];
         if(c.step===9)keys=['record','short','static',c.copySurrendered?'lost':'doubt',...(c.foundScrip?['scrip']:[]),
             ...(c.foundKey?['ellida','deny']:[]),c.paulDead?'death':'repair','rest'];
     }
     if(port===CLERK&&person==='tamsin-orl'){
-        if(c.step===2)keys=['inquiry','lamp','fault'];
+        if(c.step===2)keys=['inquiry','lamp'];
         if(c.step===4)keys=['match','missing','envelope'];
     }
     if(port===CLERK && person==='relay-clerk' && c.step===7 && c.briefed && !c.tag)

@@ -32,17 +32,26 @@ Draft built from the owner's decisions on 2026-12-14. The shipped prologue stays
 
 ## Chapters
 
+**Reveal ladder.** Each chapter answers the previous chapter's question and raises a bigger one. Nothing is named before its chapter.
+
+| Chapter | The player learns | Still hidden |
+|---|---|---|
+| 1 | Concord lied about the parents; four minutes are missing; someone with a fleet wants it buried. | What the parents stopped, who the fleet works for, the Listeners, Mara's part. |
+| 2 | The enemy in the battle was not the League but "the coordinator", a machine; the Listeners worship its voice; Mara is connected to them. Lanewright is named. | Janus's name and survival, the League operation, the four minutes. |
+| 3 | Janus is alive and has a name; League intelligence (Rask, Kestrel, the Ellida) restored it; Mara cut the four minutes and kept the key. | Lacuna, the shutdown key's use, the parents' fate. |
+| 4 | Lacuna, the cascade emitter, the final choice. | The parents' fate stays open. |
+
 Each chapter opens with grounded investigation (conversations, recordings, scans, two sources per lead) and ends with one set-piece fight or flight. Chapter 1 follows the prologue directly. Chapters 2, 3 and 4 unlock at story readiness 150,000, 500,000 and 1,500,000, so chapters 3 and 4 fall in tier II and III regions.
 
 ### 1. The Last Call: tier I, Helios Verge → Meridian
 
-- Mara plays the decoded call: the parents explain the conduit and the flagship answers. It proves they were not deserters and that Concord cut the call. Former consortium gate crews among the Listeners broke the military encryption for her. She does not say so; Mother Ione lets it slip in chapter 2.
+- Mara plays the decoded call: the parents say they can stop "it" from alongside, and the flagship clears them. It proves they were not deserters. What "it" was stays unexplained. Former consortium gate crews among the Listeners broke the military encryption for her. She does not say so; Mother Ione lets it slip in chapter 2.
 - Second source: the Helios–Meridian gate relay log at Gatehouse Twelve recorded the call's header and length. The clerk notices that the player's copy is four minutes short. The player does not yet know that Mara cut it.
-- The player learns about the consortium, Janus's name and the lie about the League strike.
-- Boss 1 (escape only): Vey Kestrel strips the flagship wreck's comms core in the Mourning Line and drives the player off.
+- The player learns only that Concord's record lies and that someone with a fleet wants the call buried. No consortium, no Janus, no machine, no League.
+- Boss 1 (escape only): an unnamed ace in an unmarked Artemis (Vey Kestrel) strips the flagship wreck's comms core in the Mourning Line and drives the player off.
 - Set piece: raiders hired by an unknown buyer take the recorder copy or fight for it, and cripple Paul, who can die covering the retreat.
-- Tamsin Orl is detained or missing afterwards. Her last flag leads to a courier guarded by a League Heimdall (boss 2). The scuttled courier leaves a League transponder key naming the Ellida. The buyer is fully revealed as League intelligence in chapter 3.
-- Hook: near the gate, an off-band broadcast repeats Janus's old handshake. This is the Listeners.
+- Tamsin Orl is detained or missing afterwards. Her last flag leads to a courier guarded by an unmarked Heimdall (boss 2). The scuttled courier leaves an encrypted transponder key, which Mara keeps. The buyer is revealed as League intelligence in chapter 3.
+- Hook: on departure, an off-band voice reads open lanes over a tone. Nobody explains it.
 
 ### 2. The Listeners: tier I → II, Unmoored
 
