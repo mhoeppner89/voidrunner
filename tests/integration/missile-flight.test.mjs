@@ -153,7 +153,7 @@ test('career and Arena deny an unlocked shot, then launch one round on the missi
  for(const arena of [null,{run:true}]){
   const s=session(),p=s.save.player;s.arena=arena;
   p.outfitting.loadouts[p.shipId].launchers[0]='seeker-launcher';fillLauncherMagazines(p);const rounds=p.missiles;
-  const ship=s.spawnShip('pirate',[0,0,-200]);ship.rotation=[0,0,0,1];p.currentTargetId=ship.id;
+  const ship=s.spawnShip('pirate',[0,0,-200]);ship.position[2]=-200;ship.rotation=[0,0,0,1];p.currentTargetId=ship.id;
   s.getTargetRef=()=>({kind:'ship',id:ship.id});s.handleActions({missile:true});
   assert.equal(s.monitorStatusUntil,s.save.world.time+1);assert.equal(s.projectiles.length,0);assert.equal(p.missiles,rounds);
   for(let tick=0;tick<60;tick++)s.updatePlayerRackLocks(1/60);
@@ -164,7 +164,7 @@ test('career and Arena deny an unlocked shot, then launch one round on the missi
 test('pilots see one closing, visible, tracking threat per swarm salvo',()=>{
  for(const arena of [null,{run:true}])for(const tier of ['novice','veteran','ace']){
   const s=session();s.arena=arena;
-  const enemy=s.spawnShip('pirate',[0,0,-180],undefined,undefined,{tier});
+  const enemy=s.spawnShip('pirate',[0,0,-180],undefined,undefined,{tier},{placed:true});
   enemy.velocity=[0,0,0];enemy.rotation=[0,0,0,1];
   const slot=s.projStore.alloc(),shot={slot,id:'a',salvo:7,kind:'missile',targetId:enemy.id,ownerId:'player',life:3};
   s.projectiles.push(shot);s.projStore.setPos(slot,0,0,0);s.projStore.setVel(slot,0,0,300);
@@ -264,7 +264,7 @@ test('Together holds the salvo for the slowest eligible rack and skips empty mou
   const [torpedo]=fillLauncherMagazines(p);
   p.activeLauncherMountId=torpedo.mount.id;p.launcherFireMode='together';
   if(empty)p.launcherMagazines[torpedo.mount.id].rounds=0;
-  const ship=s.spawnShip('pirate',[0,0,-200]);ship.rotation=[0,0,0,1];p.currentTargetId=ship.id;
+  const ship=s.spawnShip('pirate',[0,0,-200]);ship.position[2]=-200;ship.rotation=[0,0,0,1];p.currentTargetId=ship.id;
   s.getTargetRef=()=>({kind:'ship',id:ship.id});s.updatePlayerRackLocks(.5);
   assert.equal(s.rackProgress,empty?1:1/3);
   s.fireMissile();assert.equal(s.projectiles.length,empty?4:0);

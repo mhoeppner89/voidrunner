@@ -95,7 +95,7 @@ test('field warrants keep the destination terms and wait for a visible entrance'
             mark = board.find(m => m.fieldEntrance && m.targetZone === zone);
         }
         assert.ok(mark, zone);
-        assert.equal(mark.reward, warrantReward(origin, mark.warrantDestination, mark.pilot.tier, mark.hullId, mark.escortCount, 0));
+        assert.equal(mark.reward, warrantReward(origin, mark.warrantDestination, mark.pilot.tier, mark.hullId, mark.escortCount, 0)+mark.plan.premium);
         s.save.world.offers[origin] = [mark];
         assert.ok(acceptMission(s.save, origin, mark.id).ok);
         const eye = new Vector3(...site.position);
@@ -105,7 +105,7 @@ test('field warrants keep the destination terms and wait for a visible entrance'
         let point;
         s.stageHunterGroup = s.threatAcquireTarget = () => {};
         s.spawnShip = (role, position) => {
-            if (role === 'bounty') point = new Vector3(...position);
+            if (role === 'escort') point = new Vector3(...position);
             return {role, position};
         };
         s.obstacles = [{id:'wall', shape:'asteroid', x:eye.x, y:eye.y, z:eye.z-350,
@@ -125,7 +125,7 @@ test('field warrants keep the destination terms and wait for a visible entrance'
         s.updateBountySpawns();
         assert.ok(point && !s.lineBlocked(eye, point));
         assert.ok(s.entryPositionClear(point, s.obstacles, 45));
-        assert.ok(point.distanceTo(blocked) < eye.distanceTo(blocked));
+        assert.ok(point.distanceTo(eye) >= 1500 && point.distanceTo(eye) <= 2000);
     }
 });
 
@@ -177,7 +177,7 @@ test('joining the prospectors posts both private bids with the same premium', ()
     assert.equal(privateBids.length, 2);
     const [full, sample] = privateBids;
     assert.equal(full.claimNodeId, sample.claimNodeId);
-    assert.equal(full.reward, Math.round(Math.round((10000 + full.quantity * 550) * 1.1) * 1.25));
+    assert.equal(full.reward, Math.round(Math.round((7000 + full.quantity * 350) * 1.1) * 1.25));
     assert.equal(sample.reward, full.alternative.reward);
     assert.equal(sample.alternative.reward, full.reward);
 });

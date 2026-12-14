@@ -1,0 +1,158 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {Vector3} from 'three';
+import {career} from '../helpers/crew.mjs';
+import {createNewSave} from '../../src/game/save.js';
+import {LOCATIONS} from '../../src/game/data.js';
+import {getRoute} from '../../src/game/galaxy.js';
+import {veilTraffic} from '../../src/game/locations/veil.js';
+import {deckAmbush} from '../../src/game/locations/thunderheadWeather.js';
+import {mineWarrantPosition} from '../../src/game/locations/crucibleFlight.js';
+import {seededRandom} from '../../src/game/random.js';
+import {rememberPilot, spawnPatrol, spawnRival} from '../../src/game/careerMemory.js';
+import {startBattle, tickBattle, tickRaidReserve} from '../../src/game/careerWaves.js';
+import {warrantPlan} from '../../src/game/warrantPlan.js';
+import {takeShipJumpArrival} from '../../src/game/jumpArrival.js';
+import {updateLocalPursuit} from '../../src/game/combatTravel.js';
+import {getTutorialQuest} from '../../src/game/tutorialCampaign.js';
+
+function flight(tutorial = false) {
+    const s = career(createNewSave(4242,{tutorial}));
+    Object.assign(s.save.player,{dockedAt:undefined,position:[-30000,200,-30000]});
+    s.save.world.time = 60;
+    return s;
+}
+function check(s,label,ships = s.ships.filter(h => h.hostile)) {
+    assert.ok(ships.length,label);
+    for (const h of ships) {
+        const d = new Vector3(...h.position).distanceTo(new Vector3(...s.save.player.position));
+        assert.ok(d >= 1500 && d <= 2000, label+' at '+d);
+        assert.ok(takeShipJumpArrival(h,s.save.world.time),label+' jump');
+        if (h.capitalClass) continue;
+        assert.equal(h.maxShield,h.combatFit.stats.shield*(h.role === 'miner' ? 1 : 1.5),label);
+        assert.equal(h.maxHull,h.combatFit.stats.hull,label);
+    }
+}
+const pilot = {tier:'veteran',temperament:'steady'};
+const mark = {id:'test',kind:'bounty',targetName:'Red',targetZone:'rook',pilot,hullId:'scrapper',escortCount:1,postedDanger:.2};
+
+test('fresh hostile contacts enter in radar with a drive cue and stronger fitted shields', () => {
+    const paths = {
+        salvage(s) {
+            for (let i=0;i<100 && !s.ships.length;i++)
+                s.triggerSalvageAmbush({id:'wreck-'+i,salvage:'ore',remaining:1000,ambushEligibleAt:0});
+        },
+        claim(s) {
+            s.activeMiningClaim=()=>({mined:20});
+            for(let i=0;i<200 && !s.ships.length;i++) s.triggerClaimDispute('seam-'+i);
+        },
+        jumpPoint(s) {
+            s.save.player.systemId='redwake';
+            s.holdWorth=()=>10000;
+            s.openMug=()=>{};
+            for(let i=0;i<100 && !s.ships.length;i++) s.spawnJumpPointPirates(getRoute('pale-redwake'));
+        },
+        veil(s) {
+            s.save.player.systemId='sidereal';
+            s.save.player.position=[...LOCATIONS['sidereal:the-veil'].position];
+            veilTraffic(s,()=>.1);
+        },
+        corvette(s) {
+            s.spawnCorvette('ironjaw',s.save.player.position.map(v=>v+200),true);
+        },
+        wardline(s) {
+            s.activeInstanceId='wardline-minefield';
+            s.save.player.position=[...LOCATIONS[s.activeInstanceId].position];
+            const rng=seededRandom('wardline');
+            s.spawnCareerRaider('pirate',s.encounterPosition(rng,800),s.careerRegionAt(),rng,true);
+        },
+        thunderhead(s) {
+            s.save.player.position=[...LOCATIONS['thunderhead-deck'].position];
+            const rng=seededRandom('deck');
+            s.spawnCareerRaider('pirate',deckAmbush(rng,0),s.careerRegionAt(),rng,true);
+        },
+        crucible(s) {
+            const origin=s.save.player.position;
+            s.crucible={origin};
+            const at=mineWarrantPosition(s,new Vector3(...origin),new Vector3());
+            s.spawnWarrantTarget(mark,at);
+        },
+        hunters(s) { spawnPatrol(s,false,null,seededRandom('hunters'),'concord'); },
+        rival(s) {
+            const h = s.spawnShip('pirate',[0,0,0],undefined,undefined,pilot);
+            assert.ok(rememberPilot(s,h,'player-ran'));
+            s.ships.length=0;
+            spawnRival(s,s.encounterPosition(seededRandom('rival'),1200),mark);
+        },
+        sighting(s) {
+            s.debugStartDistress('sighting',1,{seed:42,phase:'discovered'});
+            assert.ok(s.chooseDistress('chase').ok);
+        },
+        intercept(s) { s.openMug=()=>{}; s.spawnHyperdriveIntercept(); },
+        distress(s) {
+            s.spawnDistressActors({id:'test',variant:'convoy',seed:42,actors:[],position:[...s.save.player.position],progress:{},setup:0},60);
+        },
+        warrant(s) { s.spawnWarrantTarget(mark,new Vector3(...s.save.player.position).addScalar(450)); },
+        ambient(s) { s.spawnCareerRaider('pirate',s.encounterPosition(seededRandom('raid'),780),s.careerRegionAt(),seededRandom('group'),true); },
+        pursuit(s) {
+            const h=s.spawnShip('pirate',[0,0,0]);
+            h.jumpArrivalAt=undefined;
+            h.jumpPursuit={arrivalAt:60,target:[...s.save.player.position],position:s.save.player.position.map(v=>v+300)};
+            updateLocalPursuit(s);
+        },
+    };
+    for (const [label,spawn] of Object.entries(paths)) {
+        const s=flight();
+        spawn(s);
+        check(s,label);
+    }
+    for (const kind of ['bounty','raid','nest']) {
+        const s=flight(), job={...mark,kind,factionPatrol:kind==='raid',escortCount:kind==='nest'?4:1};
+        job.plan=warrantPlan(job,4242,1);
+        assert.ok(startBattle(s,job));
+        check(s,kind);
+    }
+    for (const step of ['defeat-raider','rescue-paul','black-box-fight','hide-patrol']) {
+        const s=flight(true);
+        s.activeInstanceId='mourning-line';
+        getTutorialQuest(s.save).stepId=step;
+        s.ensureTutorialEnemy();
+        check(s,step);
+    }
+});
+
+test('raid and warrant warnings keep their five seconds and recheck range after the pilot moves', () => {
+    for (const raid of [false,true]) {
+        const s=flight(), {player,world}=s.save;
+        const job={...mark,plan:warrantPlan(mark,4242,1)};
+        if (raid) {
+            s.openMug=()=>{};
+            s.spawnHyperdriveIntercept();
+        } else {
+            s.save.activeMissions.push(job);
+            assert.ok(startBattle(s,job));
+        }
+        const update=raid?tickRaidReserve:tickBattle;
+        for (const ship of s.ships) ship.hull=0;
+        update(s);
+        const warning=(raid?s.raidReserve:job.battle).warning;
+        assert.equal(warning.at,world.time+5);
+        player.position=player.position.map((v,i)=>v+.4*(warning.point[i]-v));
+        world.time+=4;
+        update(s);
+        assert.ok(!s.ships.some(h=>h.hull>0));
+        world.time++;
+        update(s);
+        check(s,raid?'raid reserve':'warrant reserve',s.ships.filter(h=>h.hull>0));
+    }
+});
+
+test('civilian, friendly and Arena fits retain their shields and position', () => {
+    const s=flight(), point=s.save.player.position.map(v=>v+100);
+    for (const role of ['trader','miner','patrol','pirate']) {
+        if(role==='pirate')s.arena={};
+        const h=s.spawnShip(role,[...point]);
+        assert.equal(h.maxShield,h.combatFit.stats.shield);
+        assert.deepEqual(h.position,point);
+    }
+});

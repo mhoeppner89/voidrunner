@@ -16,7 +16,10 @@ for(const [name,device]of [['desktop',{viewport:{width:1440,height:900}}],['andr
    const p=r.save.player;p.position.splice(0,3,...LOCATIONS['mourning-line'].position);p.position[1]+=2500;p.velocity.fill(0);p.throttle=0;p.rotation.splice(0,4,0,0,0,1);r.updateActiveInstance(true);r.activeInstanceId='mourning-line';q.flags['origin-black-box']=[...p.position];r.ensureTutorialEnemy();r.ships=r.ships.filter(s=>s.tutorialCompanion||s.tutorialEnemy);
    const paul=r.ships.find(s=>s.storyPersonId==='paul'&&s.hull>0);if(!paul)throw Error('Paul missing before fight');paul.position.splice(0,3,p.position[0]-90,p.position[1]+30,p.position[2]-260);paul.rotation.splice(0,4,0,0,0,1);paul.velocity.fill(0);window.paulStart=[...paul.position];window.paulId=paul.id;
    for(const enemy of r.ships.filter(s=>s.tutorialEncounter==='black-box'&&s.hull>0))r.damageShip(enemy,100000,'player',enemy.position);
-   r.flightDialogueAfter=r.save.world.time+4;r.updateTutorialCampaignRuntime();r.selectTarget('ship',paul.id);r.syncRender(0,performance.now());r.renderer.render();
+   r.ensureTutorialEnemy();r.save.world.time+=5;r.ensureTutorialEnemy();
+   const reserve=r.ships.filter(s=>s.tutorialEncounter==='black-box'&&s.tutorialIndex>=3&&s.hull>0);
+   if(reserve.length!==2)throw Error('Missing black-box reinforcements');
+   for(const wing of reserve)r.damageShip(wing,100000,'player',wing.position);r.flightDialogueAfter=r.save.world.time+4;r.updateTutorialCampaignRuntime();r.selectTarget('ship',paul.id);r.syncRender(0,performance.now());r.renderer.render();
    return {step:q.stepId,alive:paul.hull>0,position:[...paul.position],queued:r.pendingStoryConversations.some(c=>c.conversationId==='tutorial-paul-farewell')};
   });assert.equal(queued.step,'deliver-black-box');assert.equal(queued.alive,true);assert.equal(queued.queued,true);assert.deepEqual(queued.position,await page.evaluate(()=>paulStart));
   await page.evaluate(()=>{const r=__VOID_PRIVATEER__.getRuntime();r.save.world.time+=4.1;r.refreshStoryLine();});

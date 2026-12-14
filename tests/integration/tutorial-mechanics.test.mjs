@@ -45,12 +45,19 @@ test('one coordinated mining intercept happens during the return drive, followed
  session.updateTutorialCampaignRuntime();assert.equal(quest.stepId,'raider-standoff');assert.equal(session.autopilot,false);const enemy=session.ships.find(s=>s.tutorialEnemy);assert.ok(enemy.holdFire);assert.equal(enemy.hullId,'scrapper');
  save.world.time=3;session.updateTutorialCampaignRuntime();assert.equal(quest.stepId,'raider-standoff');save.world.time=5;session.updateTutorialCampaignRuntime();assert.equal(quest.stepId,'defeat-raider');assert.equal(enemy.holdFire,false);assert.equal(enemy.pursuitHoldFire,false);assert.deepEqual(briefings,['combat']);
 });
-test('shooting the standoff pirate early does not strand the story',()=>{const {session,quest}=tutorialFixture('raider-standoff');session.handleTutorialEvent('ship-defeated',{tutorialEncounter:'mining',tutorialIndex:0});assert.equal(quest.stepId,'land-mining');});
+test('shooting the standoff pirate early does not strand the story',()=>{const {session,quest}=tutorialFixture('raider-standoff');session.handleTutorialEvent('ship-defeated',{tutorialEncounter:'mining',tutorialIndex:0});assert.equal(quest.stepId,'defeat-raider');session.handleTutorialEvent('ship-defeated',{tutorialEncounter:'mining',tutorialIndex:1});assert.equal(quest.stepId,'land-mining');});
 test('encounter casualties persist and only surviving enemies return after reload',()=>{
- const {save,quest,session}=tutorialFixture('black-box-fight');save.player.dockedAt=undefined;session.ensureTutorialEnemy();assert.equal(session.ships.filter(s=>s.tutorialEnemy).length,4);
+ const {save,quest,session}=tutorialFixture('black-box-fight');save.player.dockedAt=undefined;session.ensureTutorialEnemy();assert.equal(session.ships.filter(s=>s.tutorialEnemy).length,3);
  session.ships.find(s=>s.tutorialIndex===0).hull=0;session.handleTutorialEvent('ship-defeated',{tutorialEncounter:'black-box',tutorialIndex:0});
- const restored=tutorialFixture('black-box-fight',hydrateSave(JSON.parse(JSON.stringify(save))));restored.session.ensureTutorialEnemy();assert.equal(restored.session.ships.filter(s=>s.tutorialEnemy).length,3);
+ const restored=tutorialFixture('black-box-fight',hydrateSave(JSON.parse(JSON.stringify(save))));restored.session.ensureTutorialEnemy();assert.equal(restored.session.ships.filter(s=>s.tutorialEnemy).length,2);
  for(const enemy of restored.session.ships.filter(s=>s.tutorialEnemy)){enemy.hull=0;restored.session.handleTutorialEvent('ship-defeated',{tutorialEncounter:'black-box',tutorialIndex:enemy.tutorialIndex});}
+ restored.session.updateTutorialCampaignRuntime();
+ assert.equal(restored.quest.stepId,'black-box-fight');
+ restored.save.world.time+=5;
+ restored.session.updateTutorialCampaignRuntime();
+ const reserve=restored.session.ships.filter(h=>h.tutorialEnemy&&h.hull>0);
+ assert.equal(reserve.length,2);
+ for(const enemy of reserve){enemy.hull=0;restored.session.handleTutorialEvent('ship-defeated',{tutorialEncounter:'black-box',tutorialIndex:enemy.tutorialIndex});}
  restored.session.updateTutorialCampaignRuntime();assert.equal(restored.quest.stepId,'deliver-black-box');assert.equal(quest.stepId,'black-box-fight');
 });
 

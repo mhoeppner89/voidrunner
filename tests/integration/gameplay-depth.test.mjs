@@ -19,7 +19,7 @@ function flight(){
     s.renderer.spawnHyperdriveStreak=(p,v,color,id)=>(s.departures??=[]).push(id);
     return s;
 }
-const pirate=s=>s.spawnShip('pirate',[0,0,-250],undefined,'Ash Moth',{tier:'ace',temperament:'steady'},{hullId:'scrapper'});
+const pirate=s=>s.spawnShip('pirate',[0,0,-250],undefined,'Ash Moth',{tier:'ace',temperament:'steady'},{hullId:'scrapper',placed:true});
 test('backup waits for real fighting, excludes a warrant, jumps out 15 seconds later, and has a five minute cooldown',()=>{
     const s=flight(),p=s.save.player,w=s.save.world;
     p.reputation.concord=45;const enemy=pirate(s);enemy.targetId='player';enemy.missionId='case';
@@ -113,9 +113,9 @@ test('a returning warrant has the same pilot and pays once with the actual fitte
     const fitted=third.equipmentRecords.find(e=>e.key==='guns').item;
     const balance=s.save.player.credits;
     s.destroyShip(third,'player');
-    assert.equal(w.rival,null);assert.equal(third.bountyValue,1500);
+    assert.equal(w.rival,null);assert.equal(third.bountyValue,900);
     assert.deepEqual(w.deeds.map(d => [d.kind,d.name]), [['rival',third.name]]);
-    assert.equal(s.save.player.credits-balance,warrants[0].reward+1500);
+    assert.equal(s.save.player.credits-balance,warrants[0].reward+900);
     assert.equal(s.save.activeMissions.length,0);
     assert.equal(third.missionId,warrants[0].id);assert.equal(third.prizeGunId,fitted.id);
     const wreck=Object.values(w.combatWrecks).find(box=>box.prize);assert.ok(wreck);

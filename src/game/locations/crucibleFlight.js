@@ -37,13 +37,13 @@ export function mineState(origin){
         beams:heads.map(()=>({phase:DRILL.period,box:{hy:DRILL.halfHeight,hz:DRILL.halfWidth,qx:0,qz:0},
             exposure:new Map(),experienced:{},novice:{},touching:new Set(),previous:new Set()}))};
 }
-const guardPosts=[[0,35,720],[80,25,-710],[-450,32,545],[465,55,-455],[-245,60,130]];
+const guardPosts=[[0,55,0],[0,0,1740],[145,0,-1580],[0,35,720],[80,25,-710],[-450,32,545],[465,55,-455],[-245,60,130]];
 export function mineWarrantPosition(session,pilot,out){
     const origin=session.crucible.origin;
     for(const post of guardPosts){
         out.set(origin[0]+post[0],origin[1]+post[1],origin[2]+post[2]);
         const range=out.distanceToSquared(pilot);
-        if(range>=100**2 && range<=1200**2 && !session.lineBlocked(pilot,out))return out;
+        if(range>=1500**2 && range<=2000**2 && !session.lineBlocked(pilot,out))return out;
     }
 }
 // Signed horizontal distance from the finite cutting face. Positive is the

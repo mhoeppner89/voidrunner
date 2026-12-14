@@ -658,7 +658,7 @@ test('power transfers deduct the stated charge once and a low capacitor is expla
     const before = s.save.player.credits;
     assert.deepEqual(s.chooseDistress('transfer'), {ok: true});
     assert.equal(s.save.player.energy, 20);
-    assert.equal(s.save.player.credits - before, 1200);
+    assert.equal(s.save.player.credits - before, 800);
     assert.equal(s.save.world.distress.active, null);
     assert.equal(s.save.world.distress.history[0].outcome, 'supplied');
 
@@ -694,7 +694,7 @@ test('parts repairs consume normal cargo; a drone repair resolves when the hull 
     const before = s.save.player.credits;
     assert.deepEqual(s.chooseDistress('parts'), {ok: true});
     assert.equal(s.save.player.cargo.machinery ?? 0, 0);
-    assert.equal(s.save.player.credits - before, 1800);
+    assert.equal(s.save.player.credits - before, 1200);
     assert.equal(s.save.world.distress.history[0].outcome, 'repaired');
 
     const drone = make();
@@ -728,8 +728,8 @@ test('a destroyed freighter exposes real cargo and a fly-over survivor pod that 
     s.collectPickup(pod);
     assert.equal(pod.life, 0);
     assert.equal(s.save.player.sealedCargo.length, 1);
-    assert.equal(s.settleDistressSurvivors(), 2000);
-    assert.equal(s.save.player.credits - before, 2000);
+    assert.equal(s.settleDistressSurvivors(), 1300);
+    assert.equal(s.save.player.credits - before, 1300);
     assert.equal(s.save.player.sealedCargo.length, 0);
     assert.equal(s.settleDistressSurvivors(), 0);
 });
@@ -787,7 +787,7 @@ test('jettisoned containers are persistent wrecks; handing them over consumes th
     const before = s.save.player.credits;
     assert.deepEqual(s.chooseDistress('handover'), {ok: true});
     assert.equal(s.save.player.cargo.electronics, undefined);
-    assert.equal(s.save.player.credits - before, 1600);
+    assert.equal(s.save.player.credits - before, 1100);
     assert.equal(s.save.world.distress.history[0].outcome, 'returned');
 
     const keep = make();
@@ -809,7 +809,7 @@ test('disputed salvage can be negotiated or backed without turning both claimant
     assert.ok(s.ships.every(ship => !ship.hostile), 'neither claimant is automatically hostile');
     const before = s.save.player.credits;
     assert.deepEqual(s.chooseDistress('negotiate'), {ok: true});
-    assert.equal(s.save.player.credits - before, 1400);
+    assert.equal(s.save.player.credits - before, 900);
     assert.equal(s.save.world.distress.history[0].outcome, 'settled');
 
     const side = make();
@@ -817,19 +817,19 @@ test('disputed salvage can be negotiated or backed without turning both claimant
     atEvent(side);
     const baseline = side.save.player.credits;
     assert.deepEqual(side.chooseDistress('side-a'), {ok: true});
-    assert.equal(side.save.player.credits - baseline, 2200);
+    assert.equal(side.save.player.credits - baseline, 1500);
     const rival = side.ships.find(ship => ship.distressActor === 'gannet');
     assert.equal(rival.hostile, true);
     assert.ok(side.ships.find(ship => ship.distressActor === 'marrow').hostile === false);
     side.onDistressActorHit(rival, 'player', 5);
     assert.ok(side.save.world.distress.active, 'attacking the opposing claimant is part of the deal');
     assert.equal(side.save.world.distress.active.progress.betrayed, false);
-    assert.equal(side.save.player.credits - baseline, 2200, 'the advance is not clawed back');
+    assert.equal(side.save.player.credits - baseline, 1500, 'the advance is not clawed back');
     rival.hull = 0;
     tick(side);
     assert.equal(side.save.world.distress.active, null);
-    assert.equal(side.save.player.credits - baseline, 2200, 'the side payment is not repeated');
-    assert.equal(side.save.world.distress.history[0].reward, 2200, 'the journal records the advance actually paid');
+    assert.equal(side.save.player.credits - baseline, 1500, 'the side payment is not repeated');
+    assert.equal(side.save.world.distress.history[0].reward, 1500, 'the journal records the advance actually paid');
 
     const betray = make();
     betray.debugStartDistress('dispute', 0, {phase: 'discovered'});
@@ -1152,7 +1152,7 @@ test('the offer reads as a contract: objective, storm window, risk and payment',
     const labels = node.mission.rows.map(row => row.label);
     assert.deepEqual(labels, ['AUFGABE', 'FENSTER', 'RISIKO', 'BEZAHLUNG']);
     assert.ok(node.mission.rows.some(row => row.value.includes('3:30')), 'the clock is on the terms');
-    assert.ok(node.mission.rows.some(row => row.value.includes('1.600 cr')), 'the payout is on the terms');
+    assert.ok(node.mission.rows.some(row => row.value.includes('1.100 cr')), 'the payout is on the terms');
     const accept = node.choices.find(choice => choice.distressChoice === 'escape');
     assert.equal(accept.primary, true);
     assert.match(accept.label, /ANNEHMEN/);
@@ -1437,7 +1437,7 @@ test('the ending fills in the payout it actually paid', () => {
     const text = closed.map(entry => entry.message ?? entry.text).join('\n');
     // Nettle called, so Nettle closes the call — not Tallow, the other dead
     // reactor of the same category.
-    assert.match(text, /Nettle läuft wieder · 30 Energie gegen 900 cr/);
+    assert.match(text, /Nettle läuft wieder · 30 Energie gegen 600 cr/);
     assert.match(text, /Neunhundert, wie versprochen/);
     assert.doesNotMatch(text, /Tallow|Zwölfhundert/);
 });

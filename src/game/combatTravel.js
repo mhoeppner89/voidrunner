@@ -2,8 +2,23 @@ import * as THREE from '../../vendor/three.module.min.js';
 import { LOCATIONS } from './data.js';
 import { t } from './i18n.js';
 export const COMBAT_DRIVE_RECOVERY = 12;
-export const PIRATE_ARRIVAL_MIN = 700;
+export const PIRATE_ARRIVAL_MIN = 1500;
 export const PLAYER_RADAR_RANGE = 2000;
+export const HOSTILE_ENTRY = 1700;
+
+// Preserve the authored bearing, including a valid off-axis formation slot.
+// Keep the full search inside radar even when the ordinary visibility search
+// would shorten a ray to get around terrain.
+export function hostileEntry(session, position, options = {}) {
+    const eye = new THREE.Vector3(...session.save.player.position);
+    const point = new THREE.Vector3(...position).sub(eye);
+    const range = point.length();
+    if (!range) point.set(0,0,-1).applyQuaternion(new THREE.Quaternion(...session.save.player.rotation));
+    if (range < PIRATE_ARRIVAL_MIN || range > PLAYER_RADAR_RANGE) point.setLength(HOSTILE_ENTRY);
+    point.add(eye);
+    return session.visibleSpawnPosition(point, {...options, hostile:true});
+}
+
 export function driveRecoveryRemaining(session) {
     return Math.max(0,(session.combatDriveReadyAt??0)-session.save.world.time);
 }
@@ -35,7 +50,7 @@ export function updateLocalPursuit(session) {
             const outward=new THREE.Vector3(...player).sub(new THREE.Vector3(...nav.position)).normalize();
             if(outward.lengthSq()<.01)outward.set(0,0,1);
             const side=new THREE.Vector3(outward.z,0,-outward.x).normalize();
-            const at=new THREE.Vector3(...player).addScaledVector(outward,500+index*70).addScaledVector(side,(index%2?1:-1)*100);
+            const at=new THREE.Vector3(...player).addScaledVector(outward,HOSTILE_ENTRY+index*50).addScaledVector(side,(index%2?1:-1)*100);
             const obstacles=session.activeFieldObstacles?.(nav.id)??[];
             const clearance=session.npcHullExtents?Math.max(...session.npcHullExtents(ship))+8:24;
             let clear=true;
@@ -53,6 +68,10 @@ export function updateLocalPursuit(session) {
             index++;
         }
         if(time<jump.arrivalAt)continue;
+        // Recheck the pilot's range at touchdown without updating pursuit intel.
+        const arrival = hostileEntry(session,jump.position,{required:true});
+        if (!arrival) { jump.arrivalAt=time+.5; continue; }
+        jump.position=arrival.toArray();
         for(let i=0;i<3;i++){ship.position[i]=jump.position[i];ship.velocity[i]=0;if(ship.prevPosition)ship.prevPosition[i]=ship.position[i];}
         ship.lastResolvedPlayer=jump.target;ship.playerIntelPosition=jump.target;ship.destination=jump.target;
         if(ship.task?.kind==='hunt')ship.task.anchor=jump.target;

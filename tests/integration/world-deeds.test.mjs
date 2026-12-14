@@ -187,7 +187,7 @@ test('only delivered lines count, with three distinct tellers at most and no mis
 test('pirate recognition keeps the original bark cooldown and the next seeded draws', () => {
     const run = withHistory => {
         const s = flight();
-        const pirate = s.spawnShip('pirate', [0,0,-100], undefined, 'Night Tax', {temperament:'aggressive'});
+        const pirate = s.spawnShip('pirate', [0,0,-100], undefined, 'Night Tax', {temperament:'aggressive'}, {placed:true});
         pirate.playerIdentified = true;
         pirate.targetId = 'player';
         if (withHistory) recordDeed(s, 'warrant', 'Pale Wolf');

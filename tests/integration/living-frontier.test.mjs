@@ -213,8 +213,8 @@ test('a quieter route lowers its premium while warrants still cover the retained
     const save = createNewSave(42);
     save.player.systemId = 'slatefall';
     const reward = () => warrantReward('claim-step', 'slatefall-slatefall-quarry', 'veteran', 'scrapper', 1, 0, save.world);
-    assert.equal(reward(), 21600);
-    assert.equal(careerGroupSize(careerRegion('slatefall'), () => .75), 3);
+    assert.equal(reward(), 15600);
+    assert.equal(careerGroupSize(careerRegion('slatefall'), () => .75), 4);
     const ui = Object.assign(Object.create(GameUI.prototype), {save});
     const offer = {kind:'bounty', targetZone:'claim-step', danger:2.55, postedDanger:.78};
     assert.equal(ui.missionRisk(offer).tone, 'extreme');
@@ -222,8 +222,8 @@ test('a quieter route lowers its premium while warrants still cover the retained
     const region = liveRegion(save.world, 'slatefall');
     assert.equal(region.danger, .68);
     assert.equal(careerLootTier(region), 3);
-    assert.equal(reward(), 20790);
-    assert.equal(careerGroupSize(region, () => .75), 2);
+    assert.equal(reward(), 15015);
+    assert.equal(careerGroupSize(region, () => .75), 3);
     assert.equal(ui.missionRisk(offer).tone, 'high');
     refreshMissionOffers(save, true);
     const mark = save.world.offers['claim-step'].find(m => m.kind === 'bounty' && LOCATIONS[m.targetZone].systemId === 'slatefall' && !m.nest);
@@ -286,7 +286,7 @@ test('a warning holds the gate, then a withdrawn band moves with its original pi
     assert.deepEqual(r.ships.map(h=>h.nestIndex),[2]);
     assert.equal(r.ships[0].hull,hull);
     assert.equal(r.ships[0].id,survivor.id);
-    assert.ok(Math.hypot(...r.ships[0].position.map((x,i)=>x-r.save.player.position[i])) < 1200);
+    assert.ok(Math.hypot(...r.ships[0].position.map((x,i)=>x-r.save.player.position[i])) >= 1500);
 });
 
 test('legacy gate bands keep their mask and simultaneous formation', () => {

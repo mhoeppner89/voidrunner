@@ -64,15 +64,26 @@ export function liveRegion(world, systemId, locationId) {
 }
 export const encounterDelay = (region, rng) => region.encounterMin + rng() * (region.encounterMax - region.encounterMin);
 export const careerRaidTier = region => region.danger < .3 ? 1 : region.danger < .65 ? 2 : 3;
+// Preserve shield damage when a neutral fighter joins a fight. A restored
+// pilot starts from the same fitted capacity before its saved charge is read.
+export function strengthenHostileFighter(ship) {
+    if (!ship.combatFit || ship.capitalClass || ship.crewPilot || ship.role === 'miner' || ship.role === 'trader') return;
+    const capacity = ship.combatFit.stats.shield * 1.5;
+    if (ship.maxShield === capacity) return;
+    ship.shield = ship.maxShield ? capacity * (ship.shield / ship.maxShield) : 0;
+    ship.maxShield = capacity;
+    ship.combatFit.resources.shield = ship.shield;
+}
+
 export function careerGroupSize(region, rng) {
     const tier = careerRaidTier(region);
-    if (tier === 1) return 1;
+    if (tier === 1) return rng() < .5 ? 1 : 2;
     const roll = rng();
-    if (tier === 2) return roll < region.danger * .65 ? 2 : 1;
+    if (tier === 2) return roll < region.danger * .65 ? 3 : 2;
     // In the upper band a ten-point drop moves ten percentage points
-    // from triples to pairs and another ten from pairs to solo ambushes.
+    // from fours to triples and another ten from triples to pairs.
     const adjusted = roll + (region.raidShift ?? 0);
-    return adjusted < .25 ? 1 : adjusted < .70 ? 2 : 3;
+    return adjusted < .25 ? 2 : adjusted < .70 ? 3 : 4;
 }
 export function careerPilotTier(region, rng) {
     const roll = rng(), danger = region.danger;
@@ -149,4 +160,4 @@ export const traderRaidChance = (region, police) => .55 * region.piratePressure 
 
 // Encounter distances relative to the pilot, before line-of-sight and terrain corrections.
 export const encounterDistances = Object.freeze({miner:180, trader:225, patrol:650, traderAttacker:850});
-export const raidSpawnDistance = (index, roll) => 700 + index * 90 + roll * 140;
+export const raidSpawnDistance = (index, roll) => 1500 + index * 100 + roll * 100;

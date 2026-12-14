@@ -106,6 +106,48 @@ function combatSite(origin, port, roll, index) {
     return {laneFrom, targetZone:ends[Math.floor(index*ends.length)]};
 }
 
+// A lane belongs to both endpoints. A sweep and a warrant can otherwise
+// share the same interception, even when posted at opposite ends.
+function combatSiteKey(job) {
+    if (job.kind !== 'patrol' && job.kind !== 'bounty') return;
+    const site = job.targetZone ?? job.destination;
+    return job.laneFrom ? [job.laneFrom, site].sort().join('/') : site;
+}
+function conflicts(job, other) {
+    const site = combatSiteKey(job);
+    return site && (site === combatSiteKey(other)
+        || job.targetName && other.kind === 'bounty' && job.targetName === other.targetName);
+}
+function distinctBoard(offers, save) {
+    // Preserve authored and persistent marks. Never change an existing quote.
+    const taken = [...save.activeMissions];
+    const priority = job => job.authored || job.nest || job.rival ? 0 : job.kind === 'bounty' ? 1 : 2;
+    const keep = new Set();
+    for (const job of offers.filter(combatSiteKey).sort((a,b) => priority(a)-priority(b))) {
+        if (taken.some(other => conflicts(job, other))) continue;
+        taken.push(job);
+        keep.add(job);
+    }
+    return offers.filter(m => !combatSiteKey(m) || keep.has(m));
+}
+
+// Try unused cover in the same system before giving up a reserved slot.
+// Select before pricing so the quoted bonus and briefing match the site.
+function freeSite(site, origin, port, offers, save) {
+    const used = key => offers.some(m => combatSiteKey(m) === key)
+        || save.activeMissions.some(m => combatSiteKey(m) === key);
+    if (!used(combatSiteKey({...site,kind:'bounty'}))) return site;
+    const system = SYSTEMS[LOCATIONS[port].systemId];
+    const targetZone = systemHideouts(system).find(id => !used(id));
+    if (targetZone) return {targetZone, hideout:true, fieldEntrance:LOCATIONS[targetZone].kind !== 'waypoint'};
+    if (tutorialGateOpen(save)) {
+        const laneFrom = system.id === LOCATIONS[origin].systemId ? origin : port;
+        const end = outboundLanes(laneFrom).find(id => !used(combatSiteKey({kind:'bounty',laneFrom,targetZone:id})));
+        if (end) return {laneFrom,targetZone:end};
+    }
+    return site;
+}
+
 function nearEndpoint(player, id) {
     const from = LOCATIONS[id];
     if (!from || player.systemId !== from.systemId) return false;
@@ -221,6 +263,7 @@ function fieldCharterAvailable(save, port) {
 // Check every location required by an offer, including bounty and race targets.
 // Existing posted offers stay intact so they reappear when the gate opens.
 export const missionAvailableThroughGate = (save, mission, locationId = mission?.origin) => {
+    if (mission?.status === 'offered' && combatSiteKey(mission) && save.activeMissions.some(m => conflicts(mission,m))) return false;
     if (mission?.factionPatrol && mission.status === 'offered' && !patrolAvailable(save, mission.origin)) return false;
     if (mission?.fieldCharter && mission.status === 'offered' && !fieldCharterAvailable(save, mission.origin)) return false;
     if (mission?.kind === 'chart' && (!passageOpen(save, mission.routeId)
@@ -250,9 +293,9 @@ function routePay(from, to, world, region = contractRegion(from, to, world)) {
 // Large cargo and dedicated intercepts compete for the same departure.
 // Keep the extra interceptor fee conditional on flying without freight.
 const REGIONAL_TERMS = {
-    1: {extraUnits: 0, unitRate: 150, warrant: 1, intercept: 8000},
-    2: {extraUnits: 1, unitRate: 1500, warrant: 1.25, intercept: 30000},
-    3: {extraUnits: 3, unitRate: 1800, warrant: 1.5, intercept: 60000},
+    1: {extraUnits: 0, unitRate: 100, warrant: 1, intercept: 14000},
+    2: {extraUnits: 1, unitRate: 900, warrant: 1.25, intercept: 20000},
+    3: {extraUnits: 3, unitRate: 1000, smuggleRate: 1300, warrant: 1.5, intercept: 60000},
 };
 // Bulk lots and dedicated flights use the equipment tier of the most
 // exposed stretch. The danger premium still follows the live reading.
@@ -266,7 +309,7 @@ function postedLot(id, region, ceiling, quantity) {
         return Math.min(quantity, 1 + extraUnits);
     return quantity;
 }
-const gatePay = jumps => jumps ? 4000 + 3000 * (jumps - 1) : 0;
+const gatePay = jumps => jumps ? 3000 + 2000 * (jumps - 1) : 0;
 const routeHops = (from, to) => contractRoute(LOCATIONS[from].systemId, LOCATIONS[to].systemId).jumps;
 export function journeySeconds(from, to) {
     // Fly the published course gate by gate. Allow two seconds to align
@@ -284,12 +327,12 @@ export function journeySeconds(from, to) {
     }
     return 5 * Math.round((seconds + leg(from, to)) / 5);
 }
-// The trip fee is the same. The buyer pays an extra 100 per unit for the whole seam.
+// The trip fee is the same. The buyer pays an extra 50 per unit for the whole seam.
 const SAMPLE_UNITS = 6;
 const miningReward = (world, seam, rank, sample = false) => {
     // The assay office pays a rush fee on a first cut, always below the full bid.
-    const cut = sample ? Math.min(3000 + SAMPLE_UNITS * 450, seam * 550 - 550) : seam * 550;
-    return Math.round((10000 + cut + rank * 500) * dangerPay(regionAt(world, 'shardbelt').danger));
+    const cut = sample ? Math.min(2000 + SAMPLE_UNITS * 300, seam * 350 - 350) : seam * 350;
+    return Math.round((7000 + cut + rank * 300) * dangerPay(regionAt(world, 'shardbelt').danger));
 };
 // Both quotes are pinned on posting. Switching terms keeps the same stake,
 // cut history and mission identity, even after promotions and board refreshes.
@@ -306,16 +349,17 @@ export function changeClaimTerms(mission) {
     return true;
 }
 // The route sets the cargo rate. Big consignments need actual hold space.
-// Quote the same rate on each sealed unit, including a smuggler's crates.
-const contractReward = (from, to, quantity, rank, world, region = contractRegion(from, to, world)) => {
+// Only full tier III lots carry a higher unit rate for smuggling.
+const contractReward = (from, to, quantity, rank, world, kind, region = contractRegion(from, to, world)) => {
     const terms = regionalTerms(region);
-    const unitRate = quantity >= 2 + terms.extraUnits ? terms.unitRate : REGIONAL_TERMS[1].unitRate;
-    const approach = LOCATIONS[to].kind === 'planet' ? 1500 : 0;
-    return (4500 + approach + quantity * unitRate + rank * 500 + gatePay(routeHops(from, to))) * routePay(from, to, world, region);
+    const bulkRate = kind === 'smuggle' ? terms.smuggleRate ?? terms.unitRate : terms.unitRate;
+    const unitRate = quantity >= 2 + terms.extraUnits ? bulkRate : REGIONAL_TERMS[1].unitRate;
+    const approach = LOCATIONS[to].kind === 'planet' ? 1000 : 0;
+    return (3000 + approach + quantity * unitRate + rank * 300 + gatePay(routeHops(from, to))) * routePay(from, to, world, region);
 };
 export function smuggleOffer(save, {id, locationId, destination, commodity, quantity, rng, issuer, rank = save.player.guildRank.syndicate ?? 0}) {
     const distance = routeDistanceBetween(locationId, destination);
-    const reward = Math.round(contractReward(locationId, destination, quantity, rank, save.world) * 1.3);
+    const reward = Math.round(contractReward(locationId, destination, quantity, rank, save.world, 'smuggle') * 1.3);
     return {
         id,
         kind: 'smuggle',
@@ -337,13 +381,13 @@ export function smuggleOffer(save, {id, locationId, destination, commodity, quan
 }
 
 export function warrantReward(from, zone, tier, hull, escorts, rank, world) {
-    const skill = tier === 'ace' ? 4000 : tier === 'veteran' ? 2000 : 0;
-    const hullPay = ((SHIPS[hull]?.tier ?? 1) - 1) * 3500;
-    const combat = 2500 + skill + hullPay + escorts * 4500 + rank * 500;
+    const skill = tier === 'ace' ? 3000 : tier === 'veteran' ? 1500 : 0;
+    const hullPay = ((SHIPS[hull]?.tier ?? 1) - 1) * 2500;
+    const combat = 2000 + skill + hullPay + escorts * 3000 + rank * 300;
     const {warrant} = regionalTerms(regionAt(world, zone));
     return Math.round((combat * warrant + gatePay(routeHops(from, zone))) * routePay(from, zone, world));
 }
-const salvageReward = (world, quantity, zone, rank) => Math.round((18500 + quantity * 1000 + rank * 500)
+const salvageReward = (world, quantity, zone, rank) => Math.round((12500 + quantity * 650 + rank * 300)
     * careerLootTier(regionAt(world, zone)) * dangerPay(regionAt(world, zone).danger));
 function fieldCharterReward(world, port, field, localReward) {
     const tier = careerLootTier(regionAt(world, port));
@@ -366,7 +410,7 @@ const optionalComplication = (missionId, kind, reward, from, to) => {
         const seconds = journeySeconds(from, to);
         return {
             kind: 'early',
-            bonus: seconds * 50,
+            bonus: seconds * 35,
             bonusSeconds: seconds + 30,
         };
     }
@@ -418,9 +462,13 @@ function formationBrief(job) {
         : t('{name} was last seen near {site}.', params)];
     if (groups.length === 1) lines.push(job.escortCount ? t('Flies with one wingman.') : t('Flies solo.'));
     else {
-        lines.push(groups[0].length === 1 ? t('One scout flies ahead.') : t('Two scouts fly ahead.'));
-        if (groups.length === 3) lines.push(groups[0].length === 1 ? t('A second scout follows.')
-            : groups[1].length === 1 ? t('A third ship follows them.') : t('A second pair follows them.'));
+        if (groups.length > 3 || groups.length === 3 && groups[0].length === 1 && groups[1].length > 1 || groups.some(g => g.length > 2)) {
+            lines.push(t('Scouts in groups of {groups}.', {groups:groups.slice(0,-1).map(g => g.length).join(', ')}));
+        } else {
+            lines.push(groups[0].length === 1 ? t('One scout flies ahead.') : t('Two scouts fly ahead.'));
+            if (groups.length === 3) lines.push(groups[0].length === 1 ? t('A second scout follows.')
+                : groups[1].length === 1 ? t('A third ship follows them.') : t('A second pair follows them.'));
+        }
         lines.push(job.escortCount ? t('{name} follows with a wingman.', params) : t('{name} brings up the rear.', params));
     }
     return lines.join(' ');
@@ -595,11 +643,9 @@ function finishWarrant(posted, save) {
         posted.reward -= reservedFee;
         posted.complication.bonus += reservedFee;
     }
-    if (tutorialGateOpen(save) || posted.laneFrom) {
-        posted.plan = warrantPlan(posted, save.world.seed, tier);
-        posted.reward += posted.plan.premium;
-        posted.deadline += posted.plan.extension;
-    }
+    posted.plan = warrantPlan(posted, save.world.seed, tier);
+    posted.reward += posted.plan.premium;
+    posted.deadline += posted.plan.extension;
     posted.deposit = Math.round(posted.reward * .05);
     posted.briefing = missionBriefing(posted);
 }
@@ -625,7 +671,8 @@ function syncPatrol(offers, port, save, cycle) {
     const warrantDestination = lanes.length ? pick(rng,lanes) : port;
     const security = regionAt(save.world, warrantDestination);
     const siteRng = seededRandom(id + ':site');
-    const site = combatSite(port, warrantDestination, tutorialGateOpen(save) ? siteRng() : 0, siteRng());
+    const site = freeSite(combatSite(port, warrantDestination, tutorialGateOpen(save) ? siteRng() : 0, siteRng()),
+        port, warrantDestination, offers, save);
     const {name} = LOCATIONS[site.targetZone];
     const rank = save.player.guildRank.bounty;
     const danger = clamp(save.world.danger, .2, 3.5) * .35 + security.danger * 1.6 + randomBetween(rng, .35, 1.4) + rank * .25;
@@ -675,11 +722,11 @@ const withAuthoredLocalOffer = (offers, locationId, save, cycle = boardCycle(sav
         ordinaryOffers.push({id:'rival-'+locationId+'-'+targetName,kind:'bounty',rival:true,escortCount:1,status:'offered',origin:locationId,
             title:t('Warrant: {name}',{name:targetName}),issuer:bountyIssuers[0],targetZone:zone,targetName,
             hullId:rival.hull,pilot:{tier:rival.tier,temperament:rival.temperament},danger:liveRegion(save.world, rival.lastSystem).danger,
-            reward:warrantReward(locationId,zone,rival.tier,rival.hull,1,save.player.guildRank.bounty,save.world)+1000*rival.meetings,deposit:0,deadline:null,guild:'bounty',guildRep:8,faction:LOCATIONS[locationId].faction,
+            reward:warrantReward(locationId,zone,rival.tier,rival.hull,1,save.player.guildRank.bounty,save.world)+700*rival.meetings,deposit:0,deadline:null,guild:'bounty',guildRep:8,faction:LOCATIONS[locationId].faction,
             briefing:t('{name} was sighted near {station}.',{name:targetName,station:LOCATIONS[zone].name})});
     }
     if (!tutorialContentUnlocked(save))
-        return ordinaryOffers;
+        return distinctBoard(ordinaryOffers,save);
     const activeIds = new Set(save.activeMissions.map((mission) => mission.id));
     const localOffers = LOCAL_CONTRACT_CHAIN_IDS.flatMap((chainId) => {
         const stage = findNextLocalContractStage(chainId, save.world.localContractProgress);
@@ -694,7 +741,7 @@ const withAuthoredLocalOffer = (offers, locationId, save, cycle = boardCycle(sav
         pinWarrant(offer, save.player);
         return [offer];
     });
-    return [...localOffers, ...ordinaryOffers];
+    return distinctBoard([...localOffers, ...ordinaryOffers],save);
 };
 function memberContract(offer) {
     return { ...offer, membersOnly: true, issuer: GUILD_NAMES[offer.guild],
@@ -796,7 +843,7 @@ export const generateMissionOffers = (locationId, save, count = 7, cycle = board
             offers.push({id:`chart-${locationId}-${cycle}-${route.id}`, kind:'chart', routeId:route.id, origin:locationId,
                 destination, titleKey, titleParams:params, title:t(titleKey,params), briefingKey, briefingParams:params,
                 briefing:t(briefingKey,params), danger:dangerBase + danger * 1.6, postedDanger:danger, issuer:'Salvage Union Dispatch',
-                reward:Math.round(2.5 * (900 + 600 * danger)), deposit:50, deadline:null, status:'offered',
+                reward:Math.round(2.5 * (600 + 400 * danger)), deposit:50, deadline:null, status:'offered',
                 guild:'salvage', guildRep:4, faction:LOCATIONS[locationId].faction});
         }
     }
@@ -841,11 +888,17 @@ export const generateMissionOffers = (locationId, save, count = 7, cycle = board
             const siteRng = seededRandom(id + ':site');
             const site = fieldSlot ? {targetZone:field, hideout:true, fieldEntrance:true}
                 : warrantDestination === BERTH ? {targetZone:BERTH}
-                : combatSite(locationId, warrantDestination, tutorialGateOpen(save) ? siteRng() : 0, siteRng());
+                : freeSite(combatSite(locationId, warrantDestination, tutorialGateOpen(save) ? siteRng() : 0, siteRng()),
+                    locationId, warrantDestination, offers, save);
             const region = regionAt(save.world, warrantDestination);
             const postedDanger = region.danger;
             const danger = dangerBase + postedDanger * 1.6 + randomBetween(rng, 0.35, 1.4) + rank * 0.25;
-            const targetName = proceduralCallsign(rng);
+            let targetName = proceduralCallsign(rng);
+            const names = seededRandom(id + ':alternate');
+            for (let attempt=0;attempt<20;attempt++) {
+                if (!offers.some(m => m.targetName === targetName) && !save.activeMissions.some(m => m.targetName === targetName)) break;
+                targetName = proceduralCallsign(names);
+            }
             // Warrants pin a pilot profile at offer time: high-reward targets are
             // named aces, and the profile travels with the mission so the same
             // callsign flies the same way on every encounter (and after reloads).
@@ -864,8 +917,8 @@ export const generateMissionOffers = (locationId, save, count = 7, cycle = board
             const issuer = pick(rng, bountyIssuers);
             const hullId = careerCombatHull('pirates','bounty',region,rng,pilot.tier);
             const escortRoll = seededRandom(id + ':escorts')();
-            const soloAce = pilot.tier === 'ace' && hullId === 'demon' && careerLootTier(region) === 1;
-            const escortCount = Number(!soloAce && (guild === 'bounty' || (rank > 0 && escortRoll < .5)));
+            const aceEscort = pilot.tier === 'ace' && hullId === 'demon' && careerLootTier(region) === 1;
+            const escortCount = Number(aceEscort || guild === 'bounty' || (rank > 0 && escortRoll < .5));
             const reward = warrantReward(locationId, warrantDestination, pilot.tier, hullId, escortCount, rank, save.world);
             const deposit = Math.round(reward * 0.05);
             const warrant = {
@@ -893,7 +946,11 @@ export const generateMissionOffers = (locationId, save, count = 7, cycle = board
             finishWarrant(posted, save);
             continue;
         }
-        if (!guild && singlePort && localSites.length && (index === 0 || index === 1)) {
+        // Keep room for the public warrant and a possible faction patrol.
+        // With too few approaches the sweep slot falls through to freight.
+        const reserve = ['concord','alliance'].includes(LOCATIONS[locationId].faction) ? 2 : 1;
+        const sweep = index === 0 && singlePort && systemHideouts(system).length + outboundLanes(locationId).length > reserve;
+        if (!guild && singlePort && localSites.length && (sweep || index === 1)) {
             const kind = index === 0 ? 'patrol' : 'survey';
             const selection = rng();
             const patrol = kind === 'patrol' ? combatSite(locationId,locationId,seededRandom(id + ':site')(),selection) : null;
@@ -903,7 +960,7 @@ export const generateMissionOffers = (locationId, save, count = 7, cycle = board
             const params = {site:LOCATIONS[destination].name};
             offers.push({id,kind,origin:locationId,destination,laneFrom:patrol?.laneFrom,titleKey,titleParams:params,title:t(titleKey,params),
                 briefingKey,briefingParams:params,briefing:patrol?.laneFrom ? laneBrief({...patrol,kind}) : t(briefingKey,params),issuer:pick(rng,bountyIssuers),
-                reward:randomInt(rng,900,1500),deposit:50,guild:kind === 'patrol' ? 'bounty' : 'merchant',
+                reward:randomInt(rng,600,1000),deposit:50,guild:kind === 'patrol' ? 'bounty' : 'merchant',
                 guildRep:4,faction:LOCATIONS[locationId].faction,status:'offered',deadline:save.world.time + 450});
             continue;
         }
@@ -990,7 +1047,7 @@ export const generateMissionOffers = (locationId, save, count = 7, cycle = board
         const lot = kind === 'transport' ? randomInt(rng, 2, 5) : randomInt(rng, 3, Math.min(10, 6 + rank * 2));
         const quantity = postedLot(id, routeRegion, ceiling, lot + regionalTerms(routeRegion).extraUnits);
         const commodity = kind === 'transport' ? undefined : chooseCommodity(rng);
-        const reward = contractReward(locationId, destination, quantity, rank, save.world, routeRegion) * (kind === 'transport' ? 1.15 : 1);
+        const reward = contractReward(locationId, destination, quantity, rank, save.world, kind, routeRegion) * (kind === 'transport' ? 1.15 : 1);
         const deposit = kind === 'delivery' ? Math.round(reward * 0.08) : Math.round(reward * 0.12);
         const title = kind === 'delivery'
             ? t('Deliver {quantity} {commodity}', { quantity, commodity: t(COMMODITIES[commodity].name) })
@@ -1118,7 +1175,8 @@ export const acceptMission = (save, locationId, missionId) => {
 // Flight handoffs use the board's capacity, bond and sealed-cargo transaction.
 // Only a posting originating on a board needs to be removed from one.
 export function activateMission(save, offered, locationId = offered?.origin) {
-    if (!offered || offered.status !== 'offered' || ((offered.kind === 'chart' || offered.factionPatrol) && !missionAvailableThroughGate(save, offered, locationId)))
+    if (!offered || offered.status !== 'offered' || save.activeMissions.some(m => m.id === offered.id || conflicts(offered,m))
+        || ((offered.kind === 'chart' || offered.factionPatrol) && !missionAvailableThroughGate(save, offered, locationId)))
         return { ok: false, message: t('Contract is no longer available.') };
     if (offered.nest && (localNest(save.world, LOCATIONS[locationId].systemId)?.id !== offered.id
         || save.activeMissions.some(m => m.id === offered.id)))
@@ -1192,7 +1250,10 @@ export function activateMission(save, offered, locationId = offered?.origin) {
     offered.status = 'active';
     offered.acceptedAt = save.world.time;
     save.activeMissions.push({ ...offered });
-    if (offered.claimNodeId && !offered.tutorial) {
+    if (combatSiteKey(offered)) {
+        for (const [port, board] of Object.entries(save.world.offers))
+            save.world.offers[port] = board.filter(m => !conflicts(offered,m));
+    } else if (offered.claimNodeId && !offered.tutorial) {
         for (const [port, board] of Object.entries(save.world.offers)) {
             if (board.some(m => m.claimNodeId === offered.claimNodeId))
                 save.world.offers[port] = board.filter(m => m.claimNodeId !== offered.claimNodeId);
@@ -1320,6 +1381,7 @@ export function completeSiteWork(save, kind, scannedId) {
         const distance = Math.hypot(...site.position.map((n,i) => n - save.player.position[i]));
         if (kind === 'patrol' && !mission.swept && distance > site.radius + 600) continue;
         messages.push(awardMission(save, mission));
+        break;
     }
     return messages;
 }

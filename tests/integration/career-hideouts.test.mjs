@@ -48,7 +48,7 @@ test('procedural boards post hideouts or public lanes, including both kinds of p
         }
     }
     assert.ok(patrols && sweeps);
-    assert.ok(lanes/total > .25 && lanes/total < .35);
+    assert.ok(lanes/total > .25 && lanes/total < .5, String(lanes/total));
     for (const id of ['shardbelt','mourning-line','pale-rings','thunderhead-deck','sidereal:the-veil',
         'needlepoint:blind-vault','siltbank:black-mare','dovetail:demolition-pocket','keelward:breaker-ribs','anvil:hammer-scar'])
         assert.ok(sites.has(id),id);
@@ -57,18 +57,18 @@ test('procedural boards post hideouts or public lanes, including both kinds of p
 test('a Helios hideout keeps the original Rook posting, including its pilot draw and purse', () => {
     const save = createNewSave(4242,{tutorial:false});
     // The same Helix registry slot in the port-only board at ranks 0 and 2.
-    for (const [rank, grade, escorts, reward] of [[0,'novice',0,2500],[2,'ace',1,12000]]) {
+    for (const [rank, grade, escorts, reward] of [[0,'novice',0,2600],[2,'ace',1,9200]]) {
         save.player.guildRank.bounty = rank;
         const mark = generateMissionOffers('helix',save,7,1).find(m => m.id === 'helix-1-5-58033');
         assert.equal(mark.warrantDestination,'rook');
-        assert.equal(mark.targetZone,'mourning-line');
+        assert.equal(mark.targetZone,'shardbelt');
         assert.equal(mark.postedDanger,.05);
         assert.equal(mark.pilot.tier,grade);
         assert.equal(mark.hullId,'scrapper');
         assert.equal(mark.escortCount,escorts);
         assert.equal(mark.reward,reward);
         assert.equal(mark.deposit,reward * .05);
-        assert.equal(mark.complication.bonus,8000);
+        assert.equal(mark.complication.bonus,14000);
     }
 });
 
@@ -102,6 +102,12 @@ test('the approach stays clear while a warrant waits for terrain and during its 
         assert.ok(s.ships.every(h=>!h.hostile || h.encounterId === job.id));
     }
     assert.equal(s.careerRegionAt().danger,danger);
+    for (let i=1;i<job.plan.groups.length;i++) {
+        for (const h of s.ships) if (h.encounterId===job.id && h.hull>0) s.destroyShip(h,'player');
+        s.updateBountySpawns();
+        world.time+=5;
+        s.updateBountySpawns();
+    }
     const mark = s.ships.find(h=>h.missionId===job.id);
     s.destroyShip(mark,'player');
     assert.ok(!s.warrantVisit());
@@ -109,7 +115,7 @@ test('the approach stays clear while a warrant waits for terrain and during its 
 
 test('a charted lane drops the drive halfway, with the scouts first and the mark last', () => {
     const s = career(), p = s.save.player;
-    const m = offers(s.save,'rivet-yard',m => m.laneFrom === 'rivet-yard' && m.plan?.groups.length === 2);
+    const m = offers(s.save,'rivet-yard',m => m.laneFrom === 'rivet-yard' && m.plan);
     s.save.activeMissions = [m];
     const lang = getLanguage();
     try {
@@ -142,9 +148,12 @@ test('a charted lane drops the drive halfway, with the scouts first and the mark
         assert.ok(ship.scout && s.hyperdriveInterceptIds.has(ship.id));
         s.destroyShip(ship,'player');
     }
-    s.updateBountySpawns();
-    s.save.world.time += 5;
-    s.updateBountySpawns();
+    for (let i=1;i<m.plan.groups.length;i++) {
+        for(const h of s.ships) if(h.hull>0 && h.encounterId===m.id) s.destroyShip(h,'player');
+        s.updateBountySpawns();
+        s.save.world.time+=5;
+        s.updateBountySpawns();
+    }
     const mark = s.ships.find(h => h.missionId === m.id);
     assert.ok(mark && s.hyperdriveInterceptIds.has(mark.id));
     s.destroyShip(mark,'player');
@@ -172,6 +181,7 @@ test('a ring requires its live instance, while an anchored hideout triggers at w
 test('legacy accepted port warrants still fly, stale port postings retire', () => {
     const s=career();
     const job=offers(s.save,'helix',m => m.hideout && m.plan?.tier===1);
+    delete job.plan;
     delete job.hideout;
     delete job.fieldEntrance;
     job.targetZone='rook';
@@ -210,7 +220,7 @@ test('raids wait for clear space away from Helios and the tutorial, then docking
     checkPortRaid(s);
     const raid=s.waveOwner;
     assert.equal(raid?.kind,'raid');
-    assert.equal(raid.plan.groups.length,2);
+    assert.equal(raid.plan.groups.length,3);
     assert.equal(s.ships.filter(h=>h.backup && h.backupTarget?.encounterId===raid.id).length,2);
     assert.ok(world.portRaids.due-world.time>=1800 && world.portRaids.due-world.time<=2700);
     const cash=player.credits, standing={...player.reputation};
@@ -229,23 +239,25 @@ test('raids wait for clear space away from Helios and the tutorial, then docking
     assert.ok(!resumed.waveOwner);
 });
 
-test('helping local security clear both groups earns one authority payment and standing', () => {
+test('helping local security clear all three groups earns one authority payment and standing', () => {
     const s=career(), {world,player}=s.save;
     visit(s,'rivet-yard');
     world.portRaids={due:0,last:{}};
     checkPortRaid(s);
     const job=s.waveOwner, faction=LOCATIONS[job.targetZone].faction;
     const security=s.ships.find(h=>h.backup);
-    for (const h of s.ships) if (h.encounterId===job.id) s.destroyShip(h,'player');
-    s.updateBountySpawns();
-    world.time+=5;
-    s.updateBountySpawns();
+    for (let i=1;i<job.plan.groups.length;i++) {
+        for (const h of s.ships) if (h.encounterId===job.id && h.hull>0) s.destroyShip(h,'player');
+        s.updateBountySpawns();
+        world.time+=5;
+        s.updateBountySpawns();
+    }
     const leader=s.ships.find(h=>h.encounterId===job.id && h.hull>0);
     const cash=player.credits, rep=player.reputation[faction];
     s.destroyShip(leader,security.id);
     s.destroyShip(leader,security.id);
     assert.ok(!s.waveOwner);
-    assert.equal(player.credits,cash+5000);
+    assert.equal(player.credits,cash+3500);
     assert.equal(player.reputation[faction],rep+2);
 });
 

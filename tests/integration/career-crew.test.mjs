@@ -60,7 +60,7 @@ test('Attack respects negotiations, delayed hits, dark running and a forced retr
     const s=career();hire(s.save);await s.launch();
     const wing=s.ships.find(a=>a.crewPilot);
     const enemy=s.spawnShip('pirate',[...wing.position]);
-    s.ships=[wing,enemy];enemy.position[0]+=180;
+    s.ships=[wing,enemy];enemy.position=[...wing.position];enemy.position[0]+=180;
     s.wingOrderCommand('aggressive');
     s.updateAttackAI=()=>{};s.resolveNpcCollisions=()=>{};
     const step=()=>s.updateShip(wing,1/60,s.tmpShipPlayer.fromArray(s.save.player.position));

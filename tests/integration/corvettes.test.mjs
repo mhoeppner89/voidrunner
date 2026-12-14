@@ -17,7 +17,9 @@ function stage(variant,arena=false){
     s.save.player.position=[0,100,400];s.save.player.velocity=[0,0,0];
     s.tmpAvoidance=new THREE.Vector3();s.hyperdriveInterceptIds=new Set();s.pickupStore=new EntityStore(32);s.pickups=[];s.pickupCounter=0;s.audio={play(){},playAtDirection(){}};
     s.ui={pushEvent(){},pushSensor(){},isModalOpen:false};s.chatterOpen=()=>false;
-    const ship=s.spawnCorvette(variant,[0,0,0]);ship.rotation=[0,0,0,1];ship.velocity=[0,0,0];
+    const ship=s.spawnCorvette(variant,[0,0,0]);
+    // Place the hull on the local axes for mount and collision measurements.
+    ship.position.fill(0);ship.rotation=[0,0,0,1];ship.velocity=[0,0,0];
     return {s,ship,mounts:CAPITAL_HULLS[variant].mounts};
 }
 function hit(s,ship,m,amount=m.hull){

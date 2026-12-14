@@ -28,7 +28,7 @@ const definitions = [
     ['salvage-briefing',4,'The Wrecks Remember','Talk to Rin in Vesper’s bar.','Rin has a survey job for you before she leaves to gather information.','vesper'],
     ['fit-pdc',4,'The Wrecks Remember','Switch your drone bay to PDC drones.','Open {ui.equipment}, select the PDC drone in cargo and install it in {ui.droneBay} 1.','vesper'],
     ['survey-graveyard',4,'The Wrecks Remember','Chart the major wrecks in Mourning Line.','Fly alone to Mourning Line. Fly within 100 km of each survey star to chart it.','mourning-line'],
-    ['rescue-paul',4,'The Wrecks Remember','Help Paul defeat the two Balors.','Paul’s Freya is under attack beside the cruiser. Destroy both pirate ships.','mourning-line'],
+    ['rescue-paul',4,'The Wrecks Remember','Help Paul defeat the three Balors.','Paul’s Freya is under attack beside the cruiser. Destroy the pirate ships.','mourning-line'],
     ['talk-paul',4,'The Wrecks Remember','Answer Paul’s transmission.','Paul wants to thank you. Open his comms message.','mourning-line'],
     ['survey-carrier',4,'The Wrecks Remember','Chart the remaining wrecks with Paul.','Follow the survey markers to the carrier. Paul is on your wing.','mourning-line'],
     ['carrier-wait',4,'The Wrecks Remember','Stay near the carrier with Paul.','Keep close to the carrier while Paul checks the old flight deck.','mourning-line'],
@@ -40,7 +40,7 @@ const definitions = [
     ['rin-cairn',5,'Your Own Course','Talk to Rin at the {ui.raceDesk} on Cairn Yard.','Rin has a lead on your parents. She is waiting at the {ui.raceDesk}.','cairn'],
     ['launch-black-box',6,'The Black Box','Launch from Cairn.','Rin will join you. Prepare your ship before launching.','mourning-line'],
     ['salvage-black-box',6,'The Black Box','Salvage the black box beside the frigate wreck.','Fly to Mourning Line, scan and shoot the marked wreckage, then collect the recorder.','mourning-line'],
-    ['black-box-fight',6,'The Black Box','Defeat the four pirate ships.','Three Balors and a Morrigan are closing in. Protect the black box and stay with your wing.','mourning-line'],
+    ['black-box-fight',6,'The Black Box','Defeat the five pirate ships.','Four Balors and a Morrigan are closing in. Protect the black box and stay with your wing.','mourning-line'],
     ['deliver-black-box',6,'The Black Box','Bring the black box to Mara at Helix.','Fly to Helix, dock and take the black box to the bar.','helix'],
     ['decode-black-box',6,'The Black Box','Give Mara the black box.','Talk to Mara in the Helix bar. She will decode the recorder.','helix'],
     ['complete',6,'The Black Box','Explore on your own terms.','Mara is decoding the black box. Rin is following the next lead. Trade, explore and take contracts across the open jump gate.','helix'],
@@ -112,6 +112,8 @@ export const skipTutorialCampaign=(save,at=save?.world?.time??0)=>{const q=getTu
 export const advanceTutorialCampaign=(save,event={})=>{
     migrateTutorialCampaign(save);const q=getTutorialQuest(save);if(!isTutorialActive(save))return {changed:false,quest:q};
     const s=q.stepId,f=q.flags,type=event.type;
+    if(type==='ship-defeated' && event.tutorialEncounter && Number.isInteger(event.tutorialIndex))
+        f[`defeated-${event.tutorialEncounter}-${event.tutorialIndex}`]=true;
     const next=id=>transition(save,q,id);
     const talked=(person,port)=>type==='talked'&&event.personId===person&&event.locationId===port&&(!event.topicId||event.topicId==='greeting');
     const dock=port=>type==='docked'&&event.locationId===port;
@@ -136,7 +138,12 @@ export const advanceTutorialCampaign=(save,event={})=>{
     if(s==='mine-shardbelt'&&type==='extracted'&&event.source==='mining'&&event.instanceId==='shardbelt'&&event.nodeId===f.oreTargetId){f.oreRecovered=integer(f.oreRecovered)+integer(event.amount);if(f.oreRecovered>=tutorialMiningQuantity(save))return next('return-mining');return {changed:true,quest:q,fromStepId:s,stepId:s};}
     if(s==='return-mining'&&type==='hyperdrive-intercept')return next('raider-standoff');
     if(s==='raider-standoff'&&type==='standoff-ended')return next('defeat-raider');
-    if(['raider-standoff','defeat-raider'].includes(s)&&type==='ship-defeated'&&event.tutorialEncounter==='mining'){f.tutorialEnemyDefeated=true;if(event.wreckId)f.tutorialLootWreckId=event.wreckId;return next('land-mining');}
+    if(['raider-standoff','defeat-raider'].includes(s)&&type==='ship-defeated'&&event.tutorialEncounter==='mining'){
+        if(event.tutorialIndex===0 && event.wreckId)f.tutorialLootWreckId=event.wreckId;
+        if(!f['defeated-mining-0']||!f['defeated-mining-1'])return s==='raider-standoff'?next('defeat-raider'):{changed:true,quest:q,fromStepId:s,stepId:s};
+        f.tutorialEnemyDefeated=true;
+        return next('land-mining');
+    }
     if(s==='land-mining'&&dock('vesper'))return next('salvage-briefing');
     if(s==='salvage-briefing'&&talked('rin-vek','vesper'))return next('fit-pdc');
     if(s==='fit-pdc'&&type==='drone-configured'&&event.mode==='pdc'&&event.loaded&&event.locationId==='vesper'){f.rinDeparted=true;return next('survey-graveyard');}
@@ -203,7 +210,7 @@ const CARD_COPY = Object.freeze({
     "salvage-briefing": ["Talk to Rin in the bar.", ""],
     "fit-pdc": ["Switch your drone bay to PDC.", "{ui.equipment} → {ui.cargo} → PDC Drone."],
     "survey-graveyard": ["Chart the marked wrecks in Mourning Line.", "Fly within 100 km of each survey star."],
-    "rescue-paul": ["Help Paul defeat the two Balors.", ""],
+    "rescue-paul": ["Help Paul defeat the three Balors.", ""],
     "talk-paul": ["Open Paul’s comms message.", ""],
     "survey-carrier": ["Chart the remaining wrecks with Paul.", "Fly within 100 km of each survey star."],
     "carrier-wait": ["Stay with Paul near the carrier.", ""],
@@ -215,7 +222,7 @@ const CARD_COPY = Object.freeze({
     "rin-cairn": ["Talk to Rin at the {ui.raceDesk} on Cairn Yard.", ""],
     "launch-black-box": ["Launch from Cairn.", "Check your equipment and supplies before launching."],
     "salvage-black-box": ["Salvage the black box beside the frigate wreck.", "Approach to scan, shoot, then collect the recorder."],
-    "black-box-fight": ["Defeat the four pirate ships.", ""],
+    "black-box-fight": ["Defeat the five pirate ships.", ""],
     "deliver-black-box": ["Return to Helix.", ""],
     "decode-black-box": ["Give Mara the black box.", "She is in the bar."],
     "complete": ["Explore on your own terms.", ""],
@@ -227,7 +234,8 @@ export const tutorialCardContent = save => {
     const quest = getTutorialQuest(save);
     if (campaign.stepId === 'mine-shardbelt') objective = `Mine ${tutorialMiningQuantity(save)} units of ore at the marked deposit.`;
     if (campaign.stepId === 'mining-contract' && quest.flags.miningExplained) objective = 'Accept the marked mining contract on the mission board.';
-    if (campaign.stepId === 'defeat-raider' && quest.flags.firstRaiderSurrendered) {
+    if (campaign.stepId === 'defeat-raider' && quest.flags['defeated-mining-0']) objective = 'Defeat the remaining raider.';
+    if (campaign.stepId === 'defeat-raider' && quest.flags.firstRaiderSurrendered && !quest.flags['defeated-mining-0']) {
         objective = 'Capture the surrendered pirate.';
         instruction = 'Fly within 400 km of the pirate and hold there for two seconds to board.';
     }

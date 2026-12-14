@@ -154,8 +154,8 @@ export function memoryEncounterOpen(s) {
 }
 const escortPoint=(s,lead)=>s.visibleSpawnPosition(s.tmpD.fromArray(lead.position).add(s.tmpE.set(70,20,45))).toArray();
 export function spawnPatrol(s,isBackup,attacker,rng,faction=SYSTEMS[s.save.player.systemId].faction) {
-    const options={faction};
-    const lead=s.spawnShip('patrol',s.encounterPosition(rng,400),undefined,undefined,undefined,options);
+    const options={faction,hostile:!isBackup,arrival:!isBackup};
+    const lead=s.spawnShip('patrol',s.encounterPosition(rng,isBackup?400:1700),undefined,undefined,undefined,options);
     const wing=s.spawnShip('patrol',escortPoint(s,lead),undefined,undefined,undefined,options);
     for(const ship of [lead,wing]){
         ship.hostile=ship.authorizedTarget=!isBackup;
@@ -180,7 +180,7 @@ export function spawnRival(s,position,mission,restoring=false) {
     const {world}=s.save,r=world.rival;
     if(!r)return;
     const snapshot=restoring && r.active;
-    const lead=s.spawnShip('bounty',position,mission?.id,r.callsign,{tier:r.tier,temperament:r.temperament},{faction:'pirates',hullId:r.hull,livery:r.livery,voiceSeed:r.voiceSeed,voiceId:r.voiceId??rivalVoices[r.temperament]});
+    const lead=s.spawnShip('bounty',position,mission?.id,r.callsign,{tier:r.tier,temperament:r.temperament},{faction:'pirates',arrival:!restoring,placed:!!restoring,hullId:r.hull,livery:r.livery,voiceSeed:r.voiceSeed,voiceId:r.voiceId??rivalVoices[r.temperament]});
     const fitted=primary(lead);
     if(Number.isInteger(r.portraitIndex))lead.portraitIndex=r.portraitIndex;
     if(!restoring){
@@ -206,7 +206,7 @@ export function spawnRival(s,position,mission,restoring=false) {
     lead.combatFit.weaponDefinitions[lead.combatFit.gunIndices.indexOf(fitted.index)]=weaponForOutfit(fitted.item.id);
     r.voiceSeed??=lead.voiceSeed;
     r.voiceId??=lead.voiceId??null;
-    Object.assign(lead,{rival:true,noSurrender:true,recognizesPlayer:false,hostile:true,authorizedTarget:true,dark:false,bountyValue:500*r.meetings});
+    Object.assign(lead,{rival:true,noSurrender:true,recognizesPlayer:false,hostile:true,authorizedTarget:true,dark:false,bountyValue:300*r.meetings});
     const wingmen=[];
     if(snapshot){
         Object.assign(lead,{hull:snapshot.hull,shield:snapshot.shield,playerHullDamage:snapshot.playerHullDamage,escapeAt:snapshot.escapeAt});
@@ -215,7 +215,7 @@ export function spawnRival(s,position,mission,restoring=false) {
         restoreFighterDrive(lead,snapshot);
     }
     if(snapshot ? snapshot.wingAlive : (mission?.escortCount ?? (r.meetings >= 3))){
-        const escort=s.spawnShip('escort',escortPoint(s,lead));
+        const escort=s.spawnShip('escort',escortPoint(s,lead),undefined,undefined,undefined,{arrival:true});
         lead.rivalEscort=escort;wingmen.push(escort);
     }
     s.stageHunterGroup(lead,wingmen,{forceTrack:true});
@@ -246,7 +246,7 @@ export function endRival(s,ship,attackerId) {
     if(attackerId==='player'){
         recordDeed(s, 'rival', r.callsign);
         if(warrant)ship.missionId=warrant.id;
-        ship.bountyValue=500*r.meetings;
+        ship.bountyValue=300*r.meetings;
         ship.prizeGunId=primary(ship)?.item.id;
     }
     if(warrant && attackerId!=='player')failMission(s.save,warrant);
@@ -327,11 +327,11 @@ export function tickMemory(s) {
     if(due.kind==='rival' && r && !live && !isTutorialActive(s.save) && !s.missionCommsActive()){
         const mission=s.save.activeMissions.find(m=>m.rival || m.id===r.originalWarrant);
         if(!mission){
-            const distance=1000+rng()*1000, eye=s.tmpE.fromArray(player.position);
+            const distance=1500+rng()*500, eye=s.tmpE.fromArray(player.position);
             const aim=s.tmpD.set(rng()-.5,(rng()-.5)*.4,-1).normalize()
                 .applyQuaternion(s.tmpQ.fromArray(player.rotation)).multiplyScalar(distance).add(eye);
-            const point=s.visibleSpawnPosition(aim,{required:true});
-            if(point && point.distanceToSquared(eye)>=1000**2)spawnRival(s,point.toArray());
+            const point=s.visibleSpawnPosition(aim,{required:true,hostile:true});
+            if(point && point.distanceToSquared(eye)>=1500**2)spawnRival(s,point.toArray());
         }
     }
 }

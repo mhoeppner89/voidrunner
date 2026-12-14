@@ -368,7 +368,7 @@ function deployFighter(session, battle, bay, spec) {
     if (traffic) {
         const tier=carrier.observerTeam?carrier.pilot.tier:REGION_TIERS[careerRaidTier(session.careerRegionAt(carrier.position))-1];
         fighter=session.spawnShip('escort',plan.position,undefined,parked?.name,parked?.pilot??{tier},
-            {faction:carrier.faction,hullId:spec.hullId,parkedFighter:parked});
+            {faction:carrier.faction,hullId:spec.hullId,physical:true,parkedFighter:parked});
     } else fighter=session.spawnRunShip(spec,battle.serial++,plan);
     if (!fighter) return false;
     if(parked){

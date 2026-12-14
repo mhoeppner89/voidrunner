@@ -12,7 +12,8 @@ for(const invite of [false,true])test(`complete campaign follows the agreed sequ
  go({type:'traded',kind:'sell',commodityId:'food',locationId:'vesper',quantity:16});step('fit-upgrade');go({type:'outfitted',locationId:'vesper',reactorInstalled:true});step('mining-contract');
  assert.equal(go({type:'mission-accepted',missionId:'tutorial-vesper-mining'}).changed,false);go({type:'talked',personId:'rin-vek',locationId:'vesper'});go({type:'mission-accepted',missionId:'tutorial-vesper-mining'});step('mine-shardbelt');
  q.flags.oreTargetId='training';go({type:'extracted',source:'mining',nodeId:'training',instanceId:'shardbelt',amount:6});step('return-mining');go({type:'hyperdrive-intercept'});step('raider-standoff');go({type:'standoff-ended'});step('defeat-raider');
- go({type:'ship-defeated',tutorialEncounter:'mining'});step('land-mining');go({type:'docked',locationId:'vesper'});go({type:'talked',personId:'rin-vek',locationId:'vesper'});step('fit-pdc');
+ go({type:'ship-defeated',tutorialEncounter:'mining',tutorialIndex:0});step('defeat-raider');
+ go({type:'ship-defeated',tutorialEncounter:'mining',tutorialIndex:1});step('land-mining');go({type:'docked',locationId:'vesper'});go({type:'talked',personId:'rin-vek',locationId:'vesper'});step('fit-pdc');
  go({type:'drone-configured',locationId:'vesper',mode:'pdc',loaded:true});step('survey-graveyard');assert.equal(q.flags.rinDeparted,true);
  go({type:'waypoint-reached'});go({type:'waypoint-reached'});go({type:'waypoint-reached',rescue:true});step('rescue-paul');go({type:'encounter-cleared',encounter:'rescue'});step('talk-paul');go({type:'conversation-completed',id:'paul-rescue'});
  go({type:'waypoint-reached'});go({type:'waypoint-reached',last:true});step('carrier-wait');go({type:'patrol-arrived'});step('hide-patrol');go({type:'patrol-passed'});go({type:'docked',locationId:'helix'});step('mara-debrief');

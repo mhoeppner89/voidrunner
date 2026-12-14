@@ -1,3 +1,10 @@
+## 0.8.2so — Harder fights
+
+- Fights last longer and bring more ships. Pirate shields are half again as strong, raids come in bigger groups and warrants, patrols and port raids send extra scouts. Starter ace Morrigans have their escort again. Up to three ships arrive at once and four fight at once. The prologue fights get the same treatment.
+- Nobody appears out of thin air any more. Every hostile arrives by a visible jump 1,500 to 2,000 units out and then flies in, including claim-jumpers at wrecks, hunters, rivals and gate guards.
+- Pay is lower across the board, at about 5,000 / 10,000 / 20,000 credits per minute in tiers I / II / III.
+- The board never offers two jobs on the same pilot, hideout or lane, so one fight can no longer pay for two bounties.
+
 ## 0.8.2sn — Fair hideout pay
 
 - Nearby hideouts and lanes pay a smaller intercept bonus. The board quotes it by distance: half the regional bonus close to port, rising to the full bonus 12,000 km out. Jobs in another system still pay the full bonus. Bounty hunting now earns about what it did before hideouts.

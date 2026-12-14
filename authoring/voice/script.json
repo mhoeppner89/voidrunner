@@ -87873,12 +87873,12 @@
         "key": "oneTask.black-box-fight"
       },
       "text": {
-        "en": "Defeat the four pirate ships.",
-        "de": "Besiege die vier Piratenschiffe."
+        "en": "Defeat the five pirate ships.",
+        "de": "Besiege die fünf Piratenschiffe."
       },
       "hash": {
-        "en": "7bf05b512d5f4ef566475a2063b15c21a080b647fed7ec82366147df72372cce",
-        "de": "2b6c09f251ba211bb48ad826e007ea6fe9208b81e0402c7b28ba746cc1a41251"
+        "en": "5d5cdebf605e2cc00b9850c2955e57b8fd5dd0553b422837c29741faced9dc66",
+        "de": "8d52ea16dbe4aae161ba31345351e8175786facb26a38846f6903991583f6ae8"
       },
       "flags": [],
       "silent": true,
@@ -87917,12 +87917,12 @@
         "key": "oneTask.rescue-paul"
       },
       "text": {
-        "en": "Help Paul defeat the two Balors.",
-        "de": "Hilf Paul gegen die beiden Balor."
+        "en": "Help Paul defeat the three Balors.",
+        "de": "Hilf Paul gegen die drei Balors."
       },
       "hash": {
-        "en": "bba498726f05748b58dbc1322fb04d86fef47e615c526771a10614f8a475d415",
-        "de": "39ebf51e902ade887ea10ef323f16596d5e8ecb6a957bb635d5da8f30b4ea736"
+        "en": "e9d64259b347d1248141b5f2a6f435c3b4e0c52fd47aea5a11efd3af84531529",
+        "de": "7304be834e8543e8ec679b4650098d850036ada71a31f6dcf864e36bc85102fc"
       },
       "flags": [],
       "silent": true,

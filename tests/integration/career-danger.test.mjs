@@ -61,7 +61,7 @@ function sample(systemId,{locationId,dark=false,calm=false,beam=false,mission=fa
     if(beam){s.utilityActive=true;s.mugDemand=()=>undefined;s.sayPilotLine=()=>{};s.mugShare=()=>.2;}
     if(mission)s.missionEncounterPressure=()=>({kind:'sealed',level:1.05,message:'test'});
     for(let i=0;i<counts.windows;i++) {
-        s.save.world.time=10000+i*200;s.ships=[];s.nextEncounterAt=0;
+        s.save.world.time=10000+i*200;s.ships=[];s.raidReserve=undefined;s.nextEncounterAt=0;
         if(calm)s.lastCombatAt=s.save.world.time;
         if(gold)s.save.world.goldHeatUntil=s.save.world.time+100;
         s.updateDynamicEncounters();
@@ -161,7 +161,7 @@ test('seeded regional rolls change hulls, group sizes and pilot skill while keep
             const hull=careerCombatHull('pirates','pirate',region,rng);assert.ok(['scrapper','demon'].includes(hull));
             const tier=careerPilotTier(region,rng),group=careerGroupSize(region,rng);
             result.demons+=Number(hull==='demon');result.aces+=Number(tier==='ace');result.novices+=Number(tier==='novice');result.ships+=group;
-            if(region===safe)assert.equal(group,1);
+            if(region===safe)assert.ok(group===1||group===2);
         }
         totals.push(result);
     }
@@ -205,7 +205,7 @@ test('every regional fleet hull resolves to its real render variant, including V
 test('actual ambient encounter windows get progressively more dangerous and include different fleets',()=>{
     const safe=sample('helios-verge'),frontier=sample('pale-ring'),pirate=sample('redwake');
     assert.ok(frontier.threatsPerHour>safe.threatsPerHour*2);assert.ok(pirate.threatsPerHour>frontier.threatsPerHour*1.4);
-    assert.equal(safe.maxGroup,1);assert.equal(pirate.maxGroup,3);
+    assert.equal(safe.maxGroup,2);assert.equal(pirate.maxGroup,3);
     assert.ok(pirate.demons/pirate.pirates>safe.demons/safe.pirates*2);
     assert.ok(pirate.aces/pirate.pirates>safe.aces/safe.pirates*2);
     console.log('Career seeded ambient samples:',JSON.stringify({safe,frontier,pirate}));
@@ -219,7 +219,7 @@ test('dark flight, combat recovery and gold heat still change encounter pressure
 test('mission and extraction ambush branches also follow regional danger',()=>{
     for(const options of [{mission:true},{beam:true}]) {
         const safe=sample('helios-verge',{...options,locationId:'shardbelt'}),unsafe=sample('redwake',{...options,locationId:'redwake-belt'});
-        assert.ok(unsafe.threatsPerHour>safe.threatsPerHour*2);assert.equal(safe.maxGroup,2);assert.equal(unsafe.maxGroup,3);
+        assert.ok(unsafe.threatsPerHour>safe.threatsPerHour*2);assert.equal(safe.maxGroup,3);assert.equal(unsafe.maxGroup,3);
     }
 });
 test('wreck ambushes follow regional danger and cannot stack; mining disputes cannot add to a fight',()=>{
@@ -228,13 +228,13 @@ test('wreck ambushes follow regional danger and cannot stack; mining disputes ca
         const s=career(systemId);s.save.world.time=10000;s.salvageAmbushTriggered=new Set();s.claimDisputesTriggered=new Set();s.asteroids=[];s.salvageMugDemand=()=>undefined;
         let encounters=0,max=0;
         for(let i=0;i<400;i++) {
-            s.ships=[];const node={id:`wreck-${i}`,salvage:'ore',remaining:1000,ambushEligibleAt:0};
+            s.ships=[];s.raidReserve=undefined;const node={id:`wreck-${i}`,salvage:'ore',remaining:1000,ambushEligibleAt:0};
             s.triggerSalvageAmbush(node);encounters+=Number(s.ships.length>0);max=Math.max(max,s.ships.length);
             if(s.ships.length){const before=s.ships.length;s.triggerSalvageAmbush({...node,id:'another'});assert.equal(s.ships.length,before);s.triggerClaimDispute('another');assert.equal(s.ships.length,before);}
         }
         counts.push({encounters,max});
     }
-    assert.ok(counts[1].encounters>counts[0].encounters*3);assert.equal(counts[0].max,1);assert.equal(counts[1].max,3);
+    assert.ok(counts[1].encounters>counts[0].encounters*3);assert.equal(counts[0].max,2);assert.equal(counts[1].max,3);
 });
 test('encounters cannot stack during fights, races or the tutorial; arena hardware and overrides remain authoritative',()=>{
     for(const mode of ['fight','race','tutorial','arena']) {
