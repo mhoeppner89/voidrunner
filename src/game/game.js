@@ -959,6 +959,13 @@ const preciseShipHullHit = (start,end,ship,variant,padding) => {
     const mount=ship.capitalClass==='cruiser'?segmentCruiserMountHit(start,end,ship,padding):segmentCapitalMountHit(start,end,ship,padding);
     return mount===undefined?hull:hull===undefined?mount:Math.min(hull,mount);
 };
+function stowRecoveredDrone(unit) {
+    unit.state = 'stowed';
+    unit.phaseTime = unit.recallTime = unit.thrust = 0;
+    unit.portStage = unit.repairReturnStage = null;
+    unit.recallRequested = unit.repairAttached = unit.repairing = false;
+}
+
 export class GameSession extends FieldCollision {
     ui;
     onQuit;
@@ -2988,7 +2995,7 @@ export class GameSession extends FieldCollision {
                 let steps = 0;
                 while (this.simAccumulator >= SIM_STEP && steps < MAX_SIM_STEPS) {
                     this.updateSimulation(SIM_STEP, actions);
-                    if (this.ui.isModalOpen) { this.simAccumulator = 0; break; }
+                    if (this.save.player.dockedAt || this.ui.isModalOpen) { this.simAccumulator = 0; break; }
                     this.simAccumulator -= SIM_STEP;
                     steps += 1;
                 }
@@ -3352,11 +3359,12 @@ export class GameSession extends FieldCollision {
             this.clearStationLandingGuidance();
             this.departureClearance = undefined;
             this.playerDocking = undefined;
-            this.deathTimer -= dt;
-            this.updateDeathDrift(dt);
-            this.updatePdcDrones(dt);
-            if (this.deathTimer <= 0)
-                this.recoverPlayer();
+            this.deathTimer = Math.max(0, this.deathTimer - dt);
+            if (!this.deathTimer) this.recoverPlayer();
+            else {
+                this.updateDeathDrift(dt);
+                this.updatePdcDrones(dt);
+            }
             return;
         }
         // Drafting is a race-only assist and must be sampled from the previous
@@ -5611,7 +5619,7 @@ export class GameSession extends FieldCollision {
             if(fraction<1)continue;
             unit.job=null;
             if(unit.type==='mining'&&unit.payload&&mining){unit.state='docking';const event=deliverMiningPayload(fleet,id,mining);if(event.ok){mining.cargoMass+=event.units*event.unitMass;this.processMiningDroneEvent(event);}}
-            unit.state='stowed';unit.phaseTime=0;unit.recallTime=0;unit.portStage=null;unit.recallRequested=false;unit.thrust=0;unit.repairAttached=false;unit.repairing=false;unit.repairReturnStage=null;
+            stowRecoveredDrone(unit);
         }
         if(fraction===1){this.hyperdriveDroneRecoveryUntil=undefined;finishMiningRecall(fleet);}
     }
@@ -12632,6 +12640,9 @@ export class GameSession extends FieldCollision {
         }
         if(this.arena?.run)this.save.arenaRun.damage+=applied.shield+applied.hull;
         if (this.save.player.hull <= 0) {
+            // Arm recovery before any kill chatter, drone events or effects can fail.
+            this.save.player.hull = 0;
+            this.deathTimer = 2.1;
             if (attackerId){
                 const killer=this.ships.find(ship=>ship.id===attackerId && ship.hull>0);
                 if(!this.arena)rememberPilot(this,killer,'killed-player');
@@ -12639,8 +12650,6 @@ export class GameSession extends FieldCollision {
             }
             this.abandonMiningDrones('ship-destroyed');
             this.recallPdcDrones('ship-destroyed');
-            this.save.player.hull = 0;
-            this.deathTimer = 2.1;
             this.renderer.spawnExplosion(this.save.player.position, false, 1.55);
             this.ui.pushEvent(t('SHIP LOST: {source}. Emergency beacon transmitting.', { source }), 'danger', 6500, t('SHIP LOST'));
             this.audio.play('explosion', 1.6);
@@ -12666,104 +12675,101 @@ export class GameSession extends FieldCollision {
         const position = vec(this.save.player.position).addScaledVector(velocity, dt);
         this.save.player.velocity = tuple(velocity);
         this.save.player.position = tuple(position);
-        this.save.player.angularVelocity = [0.3, -0.22, 0.38];
+        // The wreck translates without turning. Reporting spin here gives its
+        // stationary bay a tangential velocity the returning drone cannot match.
+        this.save.player.angularVelocity.fill(0);
+    }
+    settleTowLosses() {
+        const {player} = this.save;
+        const cargoBeforeTow = cargoMass(player);
+        const missilesLost = launcherMagazineEntries(player).reduce((sum, rack) => sum + rack.rounds, 0);
+        const fee = Math.min(player.credits, Math.max(500, Math.floor(player.credits * 0.15)));
+        player.credits -= fee;
+        recordSortieCredit(this.save, -fee, 'losses');
+        for (const id of Object.keys(player.cargo))
+            player.cargo[id] = Math.floor((player.cargo[id] ?? 0) * 0.35);
+        for (const mission of [...this.save.activeMissions])
+            if (!mission.plan) failMission(this.save, mission);
+        player.sealedCargo = [];
+        clearLauncherMagazines(player);
+        return {fee, cargoLost: cargoBeforeTow - cargoMass(player), missilesLost, hullPercent: 35};
     }
     recoverPlayer() {
-        this.recallPdcDrones('ship-destroyed');
-        if (this.hasDeployedPdcDrones()) {
-            this.deathTimer = SIM_STEP;
-            return;
+        // The death drift is the full recall window. The tug collects any
+        // surviving support drones still outside, even without a usable bay.
+        const {player, world} = this.save;
+        for (const unit of Object.values(player.droneFleet?.unitsById ?? {})) {
+            if (unit?.hull > 0 && unit.type !== 'mining' && unit.state !== 'destroyed' && unit.state !== 'stowed')
+                stowRecoveredDrone(unit);
         }
+        this.pdcRecallReason = null;
+        this.deathTimer = 0;
         if(this.arena?.run){this.loseArenaRun();return;}
         if (this.arena) {
             this.restartArena();
             return;
         }
-        // A tow ends the current distress encounter, including its map
-        // contact, so it cannot occupy the single event slot indefinitely.
-        if (this.save.world.distress?.active)
-            this.abandonDistress(this.save.world.distress.active, 'lost');
-        if (isTutorialGuided(this.save)) {
-            const dock = this.save.player.lastDockedAt;
-            const location = LOCATIONS[dock] ?? LOCATIONS.helix;
-            const stats = this.playerStats();
-            this.clearTransientSpace();
+
+        // A failed checkpoint, service or display callback must not interrupt
+        // docking. Never retry the entire settlement after charging the pilot.
+        const attempt = action => {
+            try { return action(); }
+            catch (error) { console.error('Emergency tow step failed', error); }
+        };
+        const location = LOCATIONS[player.lastDockedAt] ?? LOCATIONS.helix;
+        const dock = location.id;
+        const guided = attempt(() => isTutorialGuided(this.save));
+        if (world.distress?.active) attempt(() => this.abandonDistress(world.distress.active, 'lost'));
+        let recovery;
+        if (guided) {
+            attempt(() => this.clearTransientSpace());
             this.initialTrafficSpawned = false;
-            this.deathTimer = 0;
-            this.save.player.position = [...location.position];
-            this.save.player.velocity = [0, 0, 0];
-            this.save.player.angularVelocity = [0, 0, 0];
-            this.save.player.rotation = [0, 0, 0, 1];
-            this.save.player.throttle = 0;
-            this.save.player.shield = stats.shield;
-            this.save.player.hull = stats.hull;
-            this.save.player.energy = stats.energyCapacity;
-            fillLauncherMagazines(this.save.player);
-            this.save.player.currentTargetId = undefined;
-            this.lostTargetId = undefined;
-            this.save.player.dockedAt = location.id;
-            this.save.player.systemId = location.systemId;
+            attempt(() => fillLauncherMagazines(player));
+            player.currentTargetId = undefined;
+        } else {
+            attempt(() => suspendBattle(this));
+            attempt(() => this.leaveStorySite());
+            attempt(() => cancelReserve(this));
+            recovery = attempt(() => this.settleTowLosses());
+            attempt(() => this.clearCombatDebris());
+        }
+
+        const stats = attempt(() => this.playerStats()) ?? this._cachedStats ?? SHIPS[player.shipId];
+        player.position = [...location.position];
+        player.velocity = [0, 0, 0];
+        player.angularVelocity = [0, 0, 0];
+        player.rotation = [0, 0, 0, 1];
+        player.throttle = 0;
+        player.shield = guided ? stats.shield : 0;
+        player.hull = stats.hull * (guided ? 1 : .35);
+        player.energy = stats.energyCapacity * (guided ? 1 : .35);
+        player.dockedAt = player.lastDockedAt = dock;
+        player.systemId = location.systemId;
+        this.lostTargetId = undefined;
+        attempt(() => {
             this.renderer.setSystem?.(location.systemId);
             this.renderer.setCockpitVisible(false);
             this.audio.setStationMode(true);
             this.ui.hideHud();
-            recordMarketVisit(this.save.world, location.id);
+        });
+        attempt(() => {
+            recordMarketVisit(world, dock);
             refreshMissionOffers(this.save);
-            this.restoreTutorialRuntime();
-            this.ui.showDock(this.save, location.id);
-            this.ui.showToast(t('Rin pulled the Wanderer home. The tutorial objective is ready to retry.'), 'warning', 6500);
-            finishSortie(this.save, location.id, 'tutorial-recovery');
-            this.persistSave();
-            return;
+        });
+        if (guided) attempt(() => this.restoreTutorialRuntime());
+        else attempt(() => dockCrew(this, dock));
+        try {
+            this.ui.showDock(this.save, dock, {recovery});
+        } catch (error) {
+            console.error('Emergency tow display failed', error);
+            attempt(() => this.ui.showDock(this.save, dock));
         }
-        suspendBattle(this);
-        this.leaveStorySite();
-        cancelReserve(this);
-        const cargoBeforeTow = cargoMass(this.save.player);
-        const missilesLost = launcherMagazineEntries(this.save.player).reduce((sum, rack) => sum + rack.rounds, 0);
-        const loss = Math.min(this.save.player.credits, Math.max(500, Math.floor(this.save.player.credits * 0.15)));
-        this.save.player.credits -= loss;
-        recordSortieCredit(this.save, -loss, 'losses');
-        for (const id of Object.keys(this.save.player.cargo)) {
-            this.save.player.cargo[id] = Math.floor((this.save.player.cargo[id] ?? 0) * 0.35);
-        }
-        for (const mission of [...this.save.activeMissions])
-            if (!mission.plan) failMission(this.save, mission);
-        this.save.player.sealedCargo = [];
-        const dock = this.save.player.lastDockedAt;
-        const location = LOCATIONS[dock];
-        const stats = this.playerStats();
-        this.save.player.position = [...location.position];
-        this.save.player.velocity = [0, 0, 0];
-        this.save.player.angularVelocity = [0, 0, 0];
-        this.save.player.rotation = [0, 0, 0, 1];
-        this.save.player.throttle = 0;
-        this.save.player.shield = 0;
-        this.save.player.hull = stats.hull * 0.35;
-        this.save.player.energy = stats.energyCapacity * 0.35;
-        clearLauncherMagazines(this.save.player);
-        this.clearCombatDebris();
-        this.save.player.dockedAt = dock;
-        this.lostTargetId = undefined;
-        this.save.player.systemId = location.systemId;
-        this.renderer.setSystem?.(location.systemId);
-        this.renderer.setCockpitVisible(false);
-        this.audio.setStationMode(true);
-        this.ui.hideHud();
-        recordMarketVisit(this.save.world, dock);
-        refreshMissionOffers(this.save);
-        dockCrew(this,dock);
-        this.ui.showDock(this.save, dock, { recovery: {
-            fee: loss,
-            cargoLost: cargoBeforeTow - cargoMass(this.save.player),
-            missilesLost,
-            hullPercent: Math.round(100 * this.save.player.hull / stats.hull),
-        } });
-        // The recovery card states the fee: record the line in the journal
-        // without repeating it in the notice lane over the card.
-        this.ui.pushEvent(t('Emergency tow complete. Recovery fee: {credits}.', { credits: formatCredits(loss) }), 'danger', 6500, t('TOWED'), { notice: false });
-        finishSortie(this.save, dock, 'loss');
-        this.persistSave();
+        if (guided)
+            attempt(() => this.ui.showToast(t('Rin pulled the Wanderer home. The tutorial objective is ready to retry.'), 'warning', 6500));
+        else if (recovery)
+            attempt(() => this.ui.pushEvent(t('Emergency tow complete. Recovery fee: {credits}.', { credits: formatCredits(recovery.fee) }), 'danger', 6500, t('TOWED'), { notice: false }));
+        attempt(() => finishSortie(this.save, dock, guided ? 'tutorial-recovery' : 'loss'));
+        attempt(() => this.persistSave());
     }
     spawnWarrantTarget(mission, spawnPosition, zone, options) {
         // Warrants pin a pilot profile at offer time, so a named ace keeps

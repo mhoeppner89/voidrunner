@@ -110,9 +110,12 @@ export function prepareRepairDrone(session,owner,unit,anchor,dt,state,active=tru
  const [x,y,z,w]=site.rotation;
  anchor.rotation[0]=q.w*x+q.x*w+q.y*z-q.z*y;anchor.rotation[1]=q.w*y-q.x*z+q.y*w+q.z*x;
  anchor.rotation[2]=q.w*z+q.x*y-q.y*x+q.z*w;anchor.rotation[3]=q.w*w-q.x*x-q.y*y-q.z*z;
+ // During death drift only the wreck moves. A wingman's last flight
+ // velocity no longer describes the contact the drone must lift away from.
+ const frozen=session.deathTimer>0&&target!==session.save.player;
  for(let axis=0;axis<3;axis++){
   const o=state.omega,spin=axis===0?o.y*offset.z-o.z*offset.y:axis===1?o.z*offset.x-o.x*offset.z:o.x*offset.y-o.y*offset.x;
-  anchor.velocity[axis]=(target.velocity?.[axis]??0)+spin;
+  anchor.velocity[axis]=frozen?0:(target.velocity?.[axis]??0)+spin;
   anchor.position[axis]=target.position[axis]+offset.getComponent(axis)-anchor.velocity[axis]*dt;
  }
 }

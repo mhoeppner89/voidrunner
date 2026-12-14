@@ -2766,3 +2766,9 @@ Implemented the family and Gatehouse conversations, fixed-flight-time triggers, 
 Both 4242 routes passed through the final broadcast, with reloads at each step, during the relay read and inspection, during the demand and between waves. Explicit refusal and recovering scrip from a destroyed carrier also passed. Muted headless Chrome checked the recording, both silent choices on screen, Tamsin's relay office and the copy handover in the ship menu.
 
 All 2,332 tests passed with no skips. The isolated collider rerun passed all 56 tests. Both runs removed their temporary support links. The runtime build passed. Cold first flight transferred 13,142,970 bytes against the 18,000,000-byte budget with zero failed requests.
+
+## Career emergency tow
+
+Reproduced a stalled tow in a version-three warrant with a repair drone. Death drift held the hull orientation fixed while reporting spin to the drone. The bay stayed still and the drone stopped just outside its arrival radius. A repair drone at a moving wingman also received a stale velocity while the wingman was frozen.
+
+Corrected the return velocities and capped support-drone recall at the existing 2.1-second death drift. Recovery continues after a failed cleanup and can show a plain dock if the receipt fails. The four regression cases, the guided tutorial tow and a muted Chrome warrant death passed. All 2,345 tests passed with no skips. Removed the temporary model link. The local report is in `output/death-tow.md`.
