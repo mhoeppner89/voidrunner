@@ -1,6 +1,6 @@
 # Chapter 1: The Last Call (draft plan)
 
-The first chapter of the Janus arc in [STORY.md](STORY.md). Tier I, Helios Verge and Meridian, roughly 30 minutes of play spread across normal career flying. Draft for the owner's review. Dialogue is English; German follows once approved.
+The first chapter of the Janus arc in [STORY.md](STORY.md). Tier I, Helios Verge and Meridian, roughly 60–90 minutes of play with two boss fights, spread across normal career flying. Revised after the first playable version felt too short and the player too much in control. Dialogue is English; German follows once approved.
 
 ## Rules for this chapter
 
@@ -67,39 +67,81 @@ Halfway through the read, a Concord patrol on the approach hails the pilot for l
 
 > **Tamsin:** "Here. Wanderer to the flagship, sixteen minutes past the hour. That matches your copy."
 > **Tamsin:** "Length doesn't. The relay carried eleven minutes and forty seconds. Your copy runs seven forty. Four minutes are missing."
-> **Tamsin:** "The relay only kept the envelope. Whatever was in those four minutes, it's on the recorder or nowhere."
+> **Tamsin:** "The relay only kept the envelope. The words are on your recorder, or in the flagship's comms core. Nobody ever pulled that. It's still out in the Mourning Line."
+
+Objective line: *Find the flagship's comms core in the Mourning Line.*
+
+### 5. The flagship (Mourning Line, boss fight 1: escape)
+
+The Concord flagship's wreck lies in the Mourning Line in Helios Verge, so the pilot crosses back through the gate. When the pilot arrives, two unmarked cutter tugs are already fastened to its bridge section, and a heavy fighter holds over them: an unmarked **Artemis** flown by **Vey Kestrel**, Captain Rask's enforcer (named in the arc's cast; nobody says who they work for). Two escorts fly with Kestrel.
+
+> **Kestrel:** "Wrong wreck, pilot. Turn around."
+
+The pilot cannot win this fight in chapter 1. Kestrel is an ace in a tier III hull, far above a Hestia or Mercury, and cannot be destroyed: their hull stops at 35 %, and they then jump out. The tugs need 90 seconds to cut the core free. The fight ends when Kestrel leaves with it (after 90 seconds, or earlier once Kestrel drops to 35 % hull), or when the pilot breaks off and leaves the site. A tow also ends the step. The escorts and tugs can be destroyed normally, and destroying both tugs before 90 seconds only makes Kestrel take the core with their own grapple. The core is gone in every outcome.
+
+> **Kestrel (leaving):** "You were never here. Keep it that way."
+
+Kestrel recognises the Wanderer's transponder (the pilot's ship or the family ship). That is how the player learns the other side knows who they are.
 
 Objective line: *Take the log back to Helix.*
 
-### 5. No transponders (Helios Verge, set piece)
+### 6. No transponders (Helios Verge, set piece)
 
-Soon after the pilot exits the gate into Helios Verge, ships jump in 1,500–2,000 units out, as all arrivals now do. They carry no transponders and are not Red Talons. Their lead hails once:
+On the way from the Mourning Line back to Helix (both are in Helios Verge), once the pilot is clear of the wreck field, ships jump in 1,500–2,000 units out. They carry no transponders and are not Red Talons. Their lead hails once:
 
 > **Raider lead:** "You've got a recorder copy aboard. Drop it and fly on. Nobody needs to get hurt."
 
-If the pilot does not comply (the only sensible answer), two groups attack: two ships, then two more after the warning. Paul, who was working the Mourning Line, answers the shots on the radio and jumps in as a wingman:
+Complying no longer buys safety (change from the first draft, owner: the player is too much in control). If the pilot drops the copy, the lead collects it and then attacks anyway:
+
+> **Raider lead:** "Got it. Now clean up."
+
+Three groups attack, using the career group sizes: two, then two, then three with a veteran lead. Paul, working elsewhere in the Mourning Line, hears the shots and jumps in after the first group:
 
 > **Paul:** "Heard that from the wrecks. On my way, keep them busy."
 
-A disabled raider can be boarded as usual. Its hold carries a few **Haven scrip** chits, League money from Acheron. Nobody explains what that means. Mara notices it in step 6 if the pilot captured one; Rask's people are revealed in chapter 3.
+During the second group, the raiders turn on Paul and shoot out his engines (scripted at a hull threshold). He limps toward the Mourning Line wrecks at a crawl:
 
-Dropping the copy is allowed (owner decision). The raiders leave, the chapter continues, and the four-minute finding still stands because the clerk has the log.
+> **Paul:** "Engines are gone. I'm making for the wrecks. Don't let them finish me."
 
-### 6. Short (Helix bar)
+The third group goes for Paul. The pilot covers him until he reaches the wrecks (about 90 seconds) and the group is gone. **If Paul's ship is destroyed, Paul dies** and stays dead for the rest of the arc (owner decision). His later appearances are removed or replaced, and the debrief changes.
+
+A disabled raider can be boarded as usual. Its hold carries a few **Haven scrip** chits.
+
+### 7. Tamsin is gone (Gatehouse Twelve)
+
+Back at Helix, Mara wants Tamsin's certified relay header before anyone else hears about it. At Gatehouse Twelve a different clerk sits in the relay office.
+
+- **If Concord logged the pilot at the buoy:** "Orl? Concord took her for questioning last night. You'd better not be the reason."
+- **If the pilot went dark:** "Orl didn't come in. Her office looked like this when I got here."
+
+Tamsin is detained or missing, not dead (owner decision), and may return in a later chapter. On her desk is a maintenance tag for the old buoy in her handwriting. Reading the buoy again (a short scan) shows a fresh header she flagged: an unregistered transponder met the raiders' ships at a point in Helios Verge two hours before the ambush.
+
+Objective line: *Find the unregistered transponder in Helios Verge.*
+
+### 8. The courier (Helios Verge, boss fight 2)
+
+At the meeting point an unmarked courier waits, guarded by a League **Heimdall** siege corvette and fighters. The Heimdall charges its bow lance at the pilot (its existing charge, BREAK cue and lance rules). Knocking out its capacitor stops the lance. Once the pilot attacks, the courier spools its jump (a visible clock). The pilot must stop the courier by taking out its engines before the jump.
+
+The fight is winnable. When the courier's engines fail, its crew scuttles it before anyone can board. In the debris the pilot recovers a **League transponder key**. Its owner field reads one name: **Ellida**. If the courier jumps, the key is lost and the pilot only gets a scan of its outbound vector. Either way the chapter continues.
+
+### 9. Short (Helix bar)
 
 Rin is back from Rookhaven with Concord's public record.
 
 > **Rin:** "Concord's record: 'Wanderer turned away without clearance during the engagement.' Nothing about a call."
-> **Player hands over the relay header.**
 > **Rin:** "Eleven forty. Ours is seven forty."
 > **Mara:** "Old recorders drop frames. Four minutes of static, most likely."
 > **Rin:** "Someone just tried to take it off you at the gate. For static?"
 > **Mara (if scrip was found):** "Haven scrip. Whoever paid them wasn't a Talon."
+> **Rin (if the key was recovered):** "Ellida. That's a ship's name."
+> **Mara:** "Never heard of it." (A lie; the player isn't told.)
+> **Rin (if Paul lived):** "Paul's in the repair bay. He'll fly again. Not soon."
+> **Rin (if Paul died):** "Paul's gone. They killed him for a recording." (Mara says nothing.)
 > **Mara:** "Go get some rest. Both of you."
 
-Mara's deflection is the first crack. The player is not told she cut the recording; the numbers are just there.
+Paul cannot fly as a wingman again until chapter 2 starts, if he lived.
 
-### 7. The lane reader (hook)
+### 10. The lane reader (hook)
 
 On the next departure from Helix, the cockpit radio briefly catches an off-band voice, calm and slow, under a repeating tone:
 
@@ -116,10 +158,19 @@ Chapter 1 ends here. The log line reads: *The relay says four minutes are missin
 - The recording playback: three new voices on a radio filter in the bar.
 - Gatehouse Twelve's relay office as a talk point, with Tamsin Orl.
 - A scannable relay buoy near the Meridian gate.
-- The ambush: an unmarked raider roster through the shared wave system, a story-driven Paul wingman arrival, and Haven scrip as cargo.
+- The flagship wreck encounter: Vey Kestrel (unmarked Artemis ace, escape-only, hull floor 35 %), two escorts, two cutter tugs and a 90-second extraction.
+- The ambush: three unmarked groups through the shared wave system, compliance followed by an attack, Paul's arrival, his scripted engine loss, the cover leg to the wrecks and his possible permanent death.
+- Tamsin's disappearance (two variants), a second buoy read and the unregistered transponder lead.
+- The courier boss: a League Heimdall with escorts, a courier with a jump clock and disabling engines, scuttling, and the Ellida transponder key.
+- Haven scrip and the transponder key as story cargo.
 - The off-band broadcast on the next Helix departure.
-- New voices to cast (original voices, no community library): Ada Vek, Aron Vek, the flagship officer, Tamsin Orl, Mother Ione. Lead roles, Mara, Rin and Paul, already exist.
+- New voices to cast (original voices, no community library): Ada Vek, Aron Vek, the flagship officer, Tamsin Orl, Mother Ione, Vey Kestrel, the second clerk. Lead roles, Mara, Rin and Paul, already exist.
 
 ## Decided
+
+- The enforcer is **Vey Kestrel**, Captain Rask's operative, in an unmarked Artemis. Chapter 1 is escape-only; the real fight comes in a later chapter.
+- Tamsin Orl is detained (if Concord logged the pilot) or missing. She can return later.
+- Paul can die covering the retreat in step 6 and then stays dead for the arc.
+- Complying with the raiders no longer avoids the fight.
 
 - Rin's trip to Rookhaven happens off screen. The player only flies steps with real play in them.

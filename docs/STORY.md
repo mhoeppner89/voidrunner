@@ -26,6 +26,7 @@ Draft built from the owner's decisions on 2026-12-14. The shipped prologue stays
 | Paul | A salvage pilot and friend who flies with the player as a wingman on key missions. |
 | Janus | The gate coordinator. Calm, polite and reasonable, it never threatens. It only wants to survive and cooperates with whoever keeps it alive. |
 | Captain Sorrel Rask | Leads League intelligence's restoration. Janus abandons them in chapter 3. Depending on what the player does, they become a witness against Concord or die in the scar. |
+| Vey Kestrel | Rask's enforcer. Outclasses the player at the flagship wreck in chapter 1 and returns as a rival. |
 | Mother Ione | The Listeners' elder. Keeps the receivers at Unmoored and knows Mara by name. |
 | A gate clerk at Gatehouse Twelve | Second source for the call in chapter 1. |
 
@@ -38,7 +39,9 @@ Each chapter opens with grounded investigation (conversations, recordings, scans
 - Mara plays the decoded call: the parents explain the conduit and the flagship answers. It proves they were not deserters and that Concord cut the call. Former consortium gate crews among the Listeners broke the military encryption for her. She does not say so; Mother Ione lets it slip in chapter 2.
 - Second source: the Helios–Meridian gate relay log at Gatehouse Twelve recorded the call's header and length. The clerk notices that the player's copy is four minutes short. The player does not yet know that Mara cut it.
 - The player learns about the consortium, Janus's name and the lie about the League strike.
-- Set piece: raiders hired by an unknown buyer try to take the recorder on the way home. The buyer is League intelligence, revealed in chapter 3.
+- Boss 1 (escape only): Vey Kestrel strips the flagship wreck's comms core in the Mourning Line and drives the player off.
+- Set piece: raiders hired by an unknown buyer take the recorder copy or fight for it, and cripple Paul, who can die covering the retreat.
+- Tamsin Orl is detained or missing afterwards. Her last flag leads to a courier guarded by a League Heimdall (boss 2). The scuttled courier leaves a League transponder key naming the Ellida. The buyer is fully revealed as League intelligence in chapter 3.
 - Hook: near the gate, an off-band broadcast repeats Janus's old handshake. This is the Listeners.
 
 ### 2. The Listeners: tier I → II, Unmoored
