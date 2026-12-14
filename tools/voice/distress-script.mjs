@@ -68,12 +68,12 @@ export function distressScript(add) {
     scene('trap','exposed',a=>{a.progress.exposed=true;},words,{urgent:true,speaker:pirate});
     for (const enough of [true,false]) {
         scene('power',enough?'charged':'low',(a,s)=>{s.player.energy=enough?789:3;},
-            (v,lang,setup)=>last(v).replace(enough?'789':'3','{charge}').replace(String(setup.energy),'{energy}'));
+            (v,lang,setup)=>last(v).replace(String(setup.energy),'{energy}'));
         for (const i of [0,1]) scene('disabled',(enough?'supplied':'short')+'.'+i,(a,s)=>{s.player.cargo.machinery=enough?10:0;},
             (v,lang,setup)=>setup.parts===1 ? last(v) : last(v).replace(lang==='de'&&setup.parts===2?'zwei':String(setup.parts),'{parts}'),{setup:i});
     }
     for (const joined of [true,false]) scene('debris',joined?'joined':'waiting',a=>{a.progress={joinedAt:joined?1:0,escortHull:.73};},
-        v=>words(v).replace('73%','{hull}%').replace(/\d+:\d\d/,'{clock}'),urgent);
+        words,urgent);
     for (const [key,mode] of [['floating',0],['aboard',1],['missing',2]]) scene('jettison',key,(a,s,setup)=>{
         if (mode===0) s.world.combatWrecks.w={distressEventId:'voice',contents:[{quantity:1}]};
         if (mode===1) for (const item of setup.containers) s.player.cargo[item.commodity]=item.quantity;

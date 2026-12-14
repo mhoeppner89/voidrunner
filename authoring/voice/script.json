@@ -11,17 +11,17 @@
         "key": "ari-tovin.lines.0"
       },
       "text": {
-        "en": "The old flight deck takes passengers. Habitation crews collect parts and provisions at the cargo collar. Verdant is our nearest food supplier.",
-        "de": "Die Passagiere gehen auf dem alten Flugdeck von Bord. Ersatzteile und Proviant holen die Leute aus den Wohnmodulen an der Frachtschleuse ab. Verdant ist unser nächster Lebensmittellieferant."
+        "en": "I meet the freighter from Verdant on the old flight deck. The kids always ask if there’s fruit.",
+        "de": "Ich nehme den Frachter aus Verdant auf dem alten Flugdeck in Empfang. Die Kinder fragen jedes Mal, ob es Obst gibt."
       },
       "hash": {
-        "en": "e735fbf0c8ca8788e1818c27b02a1f3f2698fd420e2011ee77d5e19a97b5fbb1",
-        "de": "9ce9bb3ad25c91f68075e4a8ed14f96a3dd95c9788267f856326e63250749108"
+        "en": "d4b6b980466ec8868ed1ca6234048b9b77fd28e0b503bab4753869da2cd1b02a",
+        "de": "97781ea7ac1ac94841e9d262c6bd3f0d3437c463e92b1514676c52c99ed2a477"
       },
       "flags": [],
       "spoken": {
-        "de": "Die Passagiere gehen auf dem alten Flugdeck von Bord. Ersatzteile und Proviant holen die Leute aus den Wohnmodulen an der Frachtschleuse ab. Verdant ist unser nächster Lebensmittellieferant.",
-        "en": "The old flight deck takes passengers. Habitation crews collect parts and provisions at the cargo collar. Verdant is our nearest food supplier."
+        "de": "Ich nehme den Frachter aus Verdant auf dem alten Flugdeck in Empfang. Die Kinder fragen jedes Mal, ob es Obst gibt.",
+        "en": "I meet the freighter from Verdant on the old flight deck. The kids always ask if there’s fruit."
       }
     },
     {
@@ -80,12 +80,12 @@
         "key": "dialogueResponse.0"
       },
       "text": {
-        "en": "You still have {title} on your slate. Check the contract for the next step before you launch.",
-        "de": "Der Auftrag {title} steht noch auf deiner Liste. Prüfe vor dem Start den nächsten Schritt."
+        "en": "You've still got {title} to finish.",
+        "de": "Du hast {title} noch offen."
       },
       "hash": {
-        "en": "6e8b28456eded95a9c8337c08fad069610a657962f6613c00c1e5d1deddc1b74",
-        "de": "2c491e02a1acdbe4946246d77d8f256ab3bdbebf1bbf2f7a1fe2247fd83bc5e3"
+        "en": "38a7fe0809961a3c3b5833110611d776d79ce684496e0ac67480961b6bdeaf92",
+        "de": "5c2a1c8609c81ee533acb24c901b3157c96f8a2301edd1f9b818350699035d51"
       },
       "flags": [
         "placeholder"
@@ -103,12 +103,12 @@
         "key": "dialogueResponse.1"
       },
       "text": {
-        "en": "There are {count} live postings on the local board. Read the route and risks before you put down a bond.",
-        "de": "Auf der lokalen Tafel hängen {count} aktuelle Aufträge. Lies Route und Risiken, bevor du Kaution hinterlegst."
+        "en": "{count} jobs on the board today.",
+        "de": "Heute hängen {count} Aufträge am Brett."
       },
       "hash": {
-        "en": "c9e699b15ec286b881e9be80b285d2455d408f523da0f7536275c837d494c5f2",
-        "de": "8897bd587eb3a6bd23649bb17b2cd56924f9c0d1289e8c1b771e06c96901e51b"
+        "en": "8d2ade5ee068cb8bcd26efb7fa6fab488596ff95c0e031d86429b70d2f6a79a4",
+        "de": "72d58a305495e944dfbb26901c885d5ed3270fc9405dd1ebe862ad31e6a0f95b"
       },
       "flags": [
         "placeholder"
@@ -126,17 +126,17 @@
         "key": "dialogueResponse.2"
       },
       "text": {
-        "en": "Nothing fresh is posted right now. Check back after the board turns over.",
-        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
+        "en": "Nothing new on the board.",
+        "de": "Nichts Neues am Brett."
       },
       "hash": {
-        "en": "af004e2282aff1281f1a52e12bcf826e8aeb51413567082f9aa7227bbe30f349",
-        "de": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc"
+        "en": "d3e63c9f49894efe93862570081dbe07f24caa597cd6053bbe9d215fd9175853",
+        "de": "d1d2cef3342d61bdaf9479cf14b94b9c533367605581788f810347dd2377d205"
       },
       "flags": [],
       "spoken": {
-        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
-        "en": "Nothing fresh is posted right now. Check back after the board turns over."
+        "de": "Nichts Neues am Brett.",
+        "en": "Nothing new on the board."
       }
     },
     {
@@ -149,17 +149,17 @@
         "key": "dialogueResponse.3"
       },
       "text": {
-        "en": "No clean margin stands out on the prices we know. Visit another port and bring back a fresh quote.",
-        "de": "Bei den bekannten Preisen zeichnet sich keine sichere Marge ab. Besuche einen anderen Hafen und bring ein frisches Angebot mit."
+        "en": "Nothing worth hauling from here, as far as I know.",
+        "de": "Soweit ich weiß, lohnt sich von hier aus gerade keine Fuhre."
       },
       "hash": {
-        "en": "fb238ffaa4e439f3e0ec5f3fe0e92fc7e5cca270ab9b7eca0ad8ada201eef02d",
-        "de": "26375aae9970892ae8088f2134cb4bcd7751e181ef6b1e9f87c4cb15d9f557a6"
+        "en": "6a840f68b79b12bdbf4557b016742793b09973e4746c0dfcff94b724f6bdceb1",
+        "de": "0bb59a11e26e04bc4e0feafa229bcf06d46021d9edcbb0ae11849a7fbc436adf"
       },
       "flags": [],
       "spoken": {
-        "de": "Bei den bekannten Preisen zeichnet sich keine sichere Marge ab. Besuche einen anderen Hafen und bring ein frisches Angebot mit.",
-        "en": "No clean margin stands out on the prices we know. Visit another port and bring back a fresh quote."
+        "de": "Soweit ich weiß, lohnt sich von hier aus gerade keine Fuhre.",
+        "en": "Nothing worth hauling from here, as far as I know."
       }
     },
     {
@@ -195,17 +195,17 @@
         "key": "dialogueResponse.5"
       },
       "text": {
-        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details.",
-        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel."
+        "en": "Back already? Your job's still open.",
+        "de": "Schon wieder da? Dein Auftrag ist noch offen."
       },
       "hash": {
-        "en": "4d8971971634d272ef06d7d4fa5ab305af3649f26a9ac239a8e621e0cdf1fdbf",
-        "de": "773947bea7c1b9dbf0909f3eebf0768f2460e05a445b48fe6297f1beef241465"
+        "en": "00e23ebd59e342676020669aba21f5acc3f980fb233d828e71e50e69ad43fc1f",
+        "de": "e58d00b3d350e77676209eb1418839d0c8611cb860f3deeaae2593f11acba10e"
       },
       "flags": [],
       "spoken": {
-        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel.",
-        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details."
+        "de": "Schon wieder da? Dein Auftrag ist noch offen.",
+        "en": "Back already? Your job's still open."
       }
     },
     {
@@ -494,17 +494,17 @@
         "key": "corin-noll.lines.0"
       },
       "text": {
-        "en": "Crownlight finishes the lots. Liner crews buy them for Meridian Prime and Horizon Drift. I pay well for fresh provisions before each auction.",
-        "de": "In Crownlight bekommen die Stücke ihren letzten Schliff. Die Besatzungen der Linienschiffe kaufen sie für Meridian Prime und Horizon Drift. Vor jeder Auktion zahle ich gut für frischen Proviant."
+        "en": "I pay well for fresh food on auction days. Hungry bidders leave early.",
+        "de": "An Auktionstagen zahle ich gut für frischen Proviant. Wer Hunger hat, geht früher heim."
       },
       "hash": {
-        "en": "0296f8b7eb4c95c904072380303c09701ef5bee19ac81e9dc90acebb24f7a8a4",
-        "de": "443eb22b0d69c65601d464618cf4ce44b0b7e43046a609402ac8cfc14f831ff6"
+        "en": "da80e162424f7dbea91043d7ec0677e7d50fd5ee6191cef49c6462387f55315f",
+        "de": "9ed827b5fc3d1a402d15539ac3033eee5aba2919cbfa79aee2ec956ca95493d9"
       },
       "flags": [],
       "spoken": {
-        "de": "In Crownlight bekommen die Stücke ihren letzten Schliff. Die Besatzungen der Linienschiffe kaufen sie für Meridian Prime und Horizon Drift. Vor jeder Auktion zahle ich gut für frischen Proviant.",
-        "en": "Crownlight finishes the lots. Liner crews buy them for Meridian Prime and Horizon Drift. I pay well for fresh provisions before each auction."
+        "de": "An Auktionstagen zahle ich gut für frischen Proviant. Wer Hunger hat, geht früher heim.",
+        "en": "I pay well for fresh food on auction days. Hungry bidders leave early."
       }
     },
     {
@@ -517,12 +517,12 @@
         "key": "dialogueResponse.0"
       },
       "text": {
-        "en": "You still have {title} on your slate. Check the contract for the next step before you launch.",
-        "de": "Der Auftrag {title} steht noch auf deiner Liste. Prüfe vor dem Start den nächsten Schritt."
+        "en": "You've still got {title} to finish.",
+        "de": "Du hast {title} noch offen."
       },
       "hash": {
-        "en": "6e8b28456eded95a9c8337c08fad069610a657962f6613c00c1e5d1deddc1b74",
-        "de": "2c491e02a1acdbe4946246d77d8f256ab3bdbebf1bbf2f7a1fe2247fd83bc5e3"
+        "en": "38a7fe0809961a3c3b5833110611d776d79ce684496e0ac67480961b6bdeaf92",
+        "de": "5c2a1c8609c81ee533acb24c901b3157c96f8a2301edd1f9b818350699035d51"
       },
       "flags": [
         "placeholder"
@@ -540,12 +540,12 @@
         "key": "dialogueResponse.1"
       },
       "text": {
-        "en": "There are {count} live postings on the local board. Read the route and risks before you put down a bond.",
-        "de": "Auf der lokalen Tafel hängen {count} aktuelle Aufträge. Lies Route und Risiken, bevor du Kaution hinterlegst."
+        "en": "{count} jobs on the board today.",
+        "de": "Heute hängen {count} Aufträge am Brett."
       },
       "hash": {
-        "en": "c9e699b15ec286b881e9be80b285d2455d408f523da0f7536275c837d494c5f2",
-        "de": "8897bd587eb3a6bd23649bb17b2cd56924f9c0d1289e8c1b771e06c96901e51b"
+        "en": "8d2ade5ee068cb8bcd26efb7fa6fab488596ff95c0e031d86429b70d2f6a79a4",
+        "de": "72d58a305495e944dfbb26901c885d5ed3270fc9405dd1ebe862ad31e6a0f95b"
       },
       "flags": [
         "placeholder"
@@ -563,17 +563,17 @@
         "key": "dialogueResponse.2"
       },
       "text": {
-        "en": "Nothing fresh is posted right now. Check back after the board turns over.",
-        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
+        "en": "Nothing new on the board.",
+        "de": "Nichts Neues am Brett."
       },
       "hash": {
-        "en": "af004e2282aff1281f1a52e12bcf826e8aeb51413567082f9aa7227bbe30f349",
-        "de": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc"
+        "en": "d3e63c9f49894efe93862570081dbe07f24caa597cd6053bbe9d215fd9175853",
+        "de": "d1d2cef3342d61bdaf9479cf14b94b9c533367605581788f810347dd2377d205"
       },
       "flags": [],
       "spoken": {
-        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
-        "en": "Nothing fresh is posted right now. Check back after the board turns over."
+        "de": "Nichts Neues am Brett.",
+        "en": "Nothing new on the board."
       }
     },
     {
@@ -586,17 +586,17 @@
         "key": "dialogueResponse.3"
       },
       "text": {
-        "en": "No clean margin stands out on the prices we know. Visit another port and bring back a fresh quote.",
-        "de": "Bei den bekannten Preisen zeichnet sich keine sichere Marge ab. Besuche einen anderen Hafen und bring ein frisches Angebot mit."
+        "en": "Nothing worth hauling from here, as far as I know.",
+        "de": "Soweit ich weiß, lohnt sich von hier aus gerade keine Fuhre."
       },
       "hash": {
-        "en": "fb238ffaa4e439f3e0ec5f3fe0e92fc7e5cca270ab9b7eca0ad8ada201eef02d",
-        "de": "26375aae9970892ae8088f2134cb4bcd7751e181ef6b1e9f87c4cb15d9f557a6"
+        "en": "6a840f68b79b12bdbf4557b016742793b09973e4746c0dfcff94b724f6bdceb1",
+        "de": "0bb59a11e26e04bc4e0feafa229bcf06d46021d9edcbb0ae11849a7fbc436adf"
       },
       "flags": [],
       "spoken": {
-        "de": "Bei den bekannten Preisen zeichnet sich keine sichere Marge ab. Besuche einen anderen Hafen und bring ein frisches Angebot mit.",
-        "en": "No clean margin stands out on the prices we know. Visit another port and bring back a fresh quote."
+        "de": "Soweit ich weiß, lohnt sich von hier aus gerade keine Fuhre.",
+        "en": "Nothing worth hauling from here, as far as I know."
       }
     },
     {
@@ -632,17 +632,17 @@
         "key": "dialogueResponse.5"
       },
       "text": {
-        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details.",
-        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel."
+        "en": "Back already? Your job's still open.",
+        "de": "Schon wieder da? Dein Auftrag ist noch offen."
       },
       "hash": {
-        "en": "4d8971971634d272ef06d7d4fa5ab305af3649f26a9ac239a8e621e0cdf1fdbf",
-        "de": "773947bea7c1b9dbf0909f3eebf0768f2460e05a445b48fe6297f1beef241465"
+        "en": "00e23ebd59e342676020669aba21f5acc3f980fb233d828e71e50e69ad43fc1f",
+        "de": "e58d00b3d350e77676209eb1418839d0c8611cb860f3deeaae2593f11acba10e"
       },
       "flags": [],
       "spoken": {
-        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel.",
-        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details."
+        "de": "Schon wieder da? Dein Auftrag ist noch offen.",
+        "en": "Back already? Your job's still open."
       }
     },
     {
@@ -862,17 +862,17 @@
         "key": "elias-neve.lines.0"
       },
       "text": {
-        "en": "The liner crews come ashore here. They buy food and luxuries before the shuttles leave for Horizon Drift.",
-        "de": "Hier gehen die Besatzungen der Passagierschiffe von Bord. Sie kaufen Vorräte und Luxusgüter, bevor die Shuttles nach Horizon Drift ablegen."
+        "en": "I can tell when the Horizon Drift shuttle’s late. My bar fills up in minutes.",
+        "de": "Wenn das Shuttle nach Horizon Drift Verspätung hat, merke ich das sofort. Dann ist bei mir an der Bar jeder Hocker besetzt."
       },
       "hash": {
-        "en": "910918570708584042a12bd535dad699f7e920ab013ec723769b7c18287d65c1",
-        "de": "58caf10941d70ac27b3ed1990ebc48e643493ebd4986d3c51a62a1f3475b1649"
+        "en": "03a6bc182bbe91112763213ad919d72785700a7be347d239efb00d9a19e923cb",
+        "de": "1bc95a1d24fb0a35176a701851ecd84500967abfe3397303eb54e5ab7700d490"
       },
       "flags": [],
       "spoken": {
-        "de": "Hier gehen die Besatzungen der Passagierschiffe von Bord. Sie kaufen Vorräte und Luxusgüter, bevor die Shuttles nach Horizon Drift ablegen.",
-        "en": "The liner crews come ashore here. They buy food and luxuries before the shuttles leave for Horizon Drift."
+        "de": "Wenn das Shuttle nach Horizon Drift Verspätung hat, merke ich das sofort. Dann ist bei mir an der Bar jeder Hocker besetzt.",
+        "en": "I can tell when the Horizon Drift shuttle’s late. My bar fills up in minutes."
       }
     },
     {
@@ -977,12 +977,12 @@
         "key": "dialogueResponse.0"
       },
       "text": {
-        "en": "You still have {title} on your slate. Check the contract for the next step before you launch.",
-        "de": "Der Auftrag {title} steht noch auf deiner Liste. Prüfe vor dem Start den nächsten Schritt."
+        "en": "You've still got {title} to finish.",
+        "de": "Du hast {title} noch offen."
       },
       "hash": {
-        "en": "6e8b28456eded95a9c8337c08fad069610a657962f6613c00c1e5d1deddc1b74",
-        "de": "2c491e02a1acdbe4946246d77d8f256ab3bdbebf1bbf2f7a1fe2247fd83bc5e3"
+        "en": "38a7fe0809961a3c3b5833110611d776d79ce684496e0ac67480961b6bdeaf92",
+        "de": "5c2a1c8609c81ee533acb24c901b3157c96f8a2301edd1f9b818350699035d51"
       },
       "flags": [
         "placeholder"
@@ -1000,12 +1000,12 @@
         "key": "dialogueResponse.1"
       },
       "text": {
-        "en": "There are {count} live postings on the local board. Read the route and risks before you put down a bond.",
-        "de": "Auf der lokalen Tafel hängen {count} aktuelle Aufträge. Lies Route und Risiken, bevor du Kaution hinterlegst."
+        "en": "{count} jobs on the board today.",
+        "de": "Heute hängen {count} Aufträge am Brett."
       },
       "hash": {
-        "en": "c9e699b15ec286b881e9be80b285d2455d408f523da0f7536275c837d494c5f2",
-        "de": "8897bd587eb3a6bd23649bb17b2cd56924f9c0d1289e8c1b771e06c96901e51b"
+        "en": "8d2ade5ee068cb8bcd26efb7fa6fab488596ff95c0e031d86429b70d2f6a79a4",
+        "de": "72d58a305495e944dfbb26901c885d5ed3270fc9405dd1ebe862ad31e6a0f95b"
       },
       "flags": [
         "placeholder"
@@ -1023,17 +1023,17 @@
         "key": "dialogueResponse.2"
       },
       "text": {
-        "en": "Nothing fresh is posted right now. Check back after the board turns over.",
-        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
+        "en": "Nothing new on the board.",
+        "de": "Nichts Neues am Brett."
       },
       "hash": {
-        "en": "af004e2282aff1281f1a52e12bcf826e8aeb51413567082f9aa7227bbe30f349",
-        "de": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc"
+        "en": "d3e63c9f49894efe93862570081dbe07f24caa597cd6053bbe9d215fd9175853",
+        "de": "d1d2cef3342d61bdaf9479cf14b94b9c533367605581788f810347dd2377d205"
       },
       "flags": [],
       "spoken": {
-        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
-        "en": "Nothing fresh is posted right now. Check back after the board turns over."
+        "de": "Nichts Neues am Brett.",
+        "en": "Nothing new on the board."
       }
     },
     {
@@ -1046,17 +1046,17 @@
         "key": "dialogueResponse.3"
       },
       "text": {
-        "en": "No clean margin stands out on the prices we know. Visit another port and bring back a fresh quote.",
-        "de": "Bei den bekannten Preisen zeichnet sich keine sichere Marge ab. Besuche einen anderen Hafen und bring ein frisches Angebot mit."
+        "en": "Nothing worth hauling from here, as far as I know.",
+        "de": "Soweit ich weiß, lohnt sich von hier aus gerade keine Fuhre."
       },
       "hash": {
-        "en": "fb238ffaa4e439f3e0ec5f3fe0e92fc7e5cca270ab9b7eca0ad8ada201eef02d",
-        "de": "26375aae9970892ae8088f2134cb4bcd7751e181ef6b1e9f87c4cb15d9f557a6"
+        "en": "6a840f68b79b12bdbf4557b016742793b09973e4746c0dfcff94b724f6bdceb1",
+        "de": "0bb59a11e26e04bc4e0feafa229bcf06d46021d9edcbb0ae11849a7fbc436adf"
       },
       "flags": [],
       "spoken": {
-        "de": "Bei den bekannten Preisen zeichnet sich keine sichere Marge ab. Besuche einen anderen Hafen und bring ein frisches Angebot mit.",
-        "en": "No clean margin stands out on the prices we know. Visit another port and bring back a fresh quote."
+        "de": "Soweit ich weiß, lohnt sich von hier aus gerade keine Fuhre.",
+        "en": "Nothing worth hauling from here, as far as I know."
       }
     },
     {
@@ -1092,17 +1092,17 @@
         "key": "dialogueResponse.5"
       },
       "text": {
-        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details.",
-        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel."
+        "en": "Back already? Your job's still open.",
+        "de": "Schon wieder da? Dein Auftrag ist noch offen."
       },
       "hash": {
-        "en": "4d8971971634d272ef06d7d4fa5ab305af3649f26a9ac239a8e621e0cdf1fdbf",
-        "de": "773947bea7c1b9dbf0909f3eebf0768f2460e05a445b48fe6297f1beef241465"
+        "en": "00e23ebd59e342676020669aba21f5acc3f980fb233d828e71e50e69ad43fc1f",
+        "de": "e58d00b3d350e77676209eb1418839d0c8611cb860f3deeaae2593f11acba10e"
       },
       "flags": [],
       "spoken": {
-        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel.",
-        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details."
+        "de": "Schon wieder da? Dein Auftrag ist noch offen.",
+        "en": "Back already? Your job's still open."
       }
     },
     {
@@ -1322,17 +1322,17 @@
         "key": "elin-rua.lines.0"
       },
       "text": {
-        "en": "The colony makes Medigel. Bring us clean water. The clinic sends chilled pallets through Thalassa and the fleet buys them at Bulwark.",
-        "de": "Die Kolonie stellt Medigel her. Wir brauchen sauberes Wasser. Die Klinik verschickt Kühlpaletten über Thalassa. In Bulwark kauft die Flotte sie auf."
+        "en": "I’ve got a whole shift waiting to pack Medigel. We’re short of clean water again.",
+        "de": "Die ganze Schicht wartet darauf, Medigel zu verpacken. Uns fehlt schon wieder sauberes Wasser."
       },
       "hash": {
-        "en": "23aa3621a11acee9e4c350f60748fa7dc09ba0a6a4009c6a35e9b4a79d62f9ea",
-        "de": "dcbd45f5c4912f3425dda441832ead1ab24d3b3e4dd4c13227ad610d01136088"
+        "en": "330477c9b6f241f12f4bbcbf6e7641728cce033a42d8736ec41cb2114cb6f9c8",
+        "de": "12e33f02df7cdfbd454adb3ab3ca7828c3c9d0604afe56bbe562bddb1c257d46"
       },
       "flags": [],
       "spoken": {
-        "de": "Die Kolonie stellt Medigel her. Wir brauchen sauberes Wasser. Die Klinik verschickt Kühlpaletten über Thalassa. In Bulwark kauft die Flotte sie auf.",
-        "en": "The colony makes Medigel. Bring us clean water. The clinic sends chilled pallets through Thalassa and the fleet buys them at Bulwark."
+        "de": "Die ganze Schicht wartet darauf, Medigel zu verpacken. Uns fehlt schon wieder sauberes Wasser.",
+        "en": "I’ve got a whole shift waiting to pack Medigel. We’re short of clean water again."
       }
     },
     {
@@ -1345,12 +1345,12 @@
         "key": "dialogueResponse.0"
       },
       "text": {
-        "en": "You still have {title} on your slate. Check the contract for the next step before you launch.",
-        "de": "Der Auftrag {title} steht noch auf deiner Liste. Prüfe vor dem Start den nächsten Schritt."
+        "en": "You've still got {title} to finish.",
+        "de": "Du hast {title} noch offen."
       },
       "hash": {
-        "en": "6e8b28456eded95a9c8337c08fad069610a657962f6613c00c1e5d1deddc1b74",
-        "de": "2c491e02a1acdbe4946246d77d8f256ab3bdbebf1bbf2f7a1fe2247fd83bc5e3"
+        "en": "38a7fe0809961a3c3b5833110611d776d79ce684496e0ac67480961b6bdeaf92",
+        "de": "5c2a1c8609c81ee533acb24c901b3157c96f8a2301edd1f9b818350699035d51"
       },
       "flags": [
         "placeholder"
@@ -1368,12 +1368,12 @@
         "key": "dialogueResponse.1"
       },
       "text": {
-        "en": "There are {count} live postings on the local board. Read the route and risks before you put down a bond.",
-        "de": "Auf der lokalen Tafel hängen {count} aktuelle Aufträge. Lies Route und Risiken, bevor du Kaution hinterlegst."
+        "en": "{count} jobs on the board today.",
+        "de": "Heute hängen {count} Aufträge am Brett."
       },
       "hash": {
-        "en": "c9e699b15ec286b881e9be80b285d2455d408f523da0f7536275c837d494c5f2",
-        "de": "8897bd587eb3a6bd23649bb17b2cd56924f9c0d1289e8c1b771e06c96901e51b"
+        "en": "8d2ade5ee068cb8bcd26efb7fa6fab488596ff95c0e031d86429b70d2f6a79a4",
+        "de": "72d58a305495e944dfbb26901c885d5ed3270fc9405dd1ebe862ad31e6a0f95b"
       },
       "flags": [
         "placeholder"
@@ -1391,17 +1391,17 @@
         "key": "dialogueResponse.2"
       },
       "text": {
-        "en": "Nothing fresh is posted right now. Check back after the board turns over.",
-        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
+        "en": "Nothing new on the board.",
+        "de": "Nichts Neues am Brett."
       },
       "hash": {
-        "en": "af004e2282aff1281f1a52e12bcf826e8aeb51413567082f9aa7227bbe30f349",
-        "de": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc"
+        "en": "d3e63c9f49894efe93862570081dbe07f24caa597cd6053bbe9d215fd9175853",
+        "de": "d1d2cef3342d61bdaf9479cf14b94b9c533367605581788f810347dd2377d205"
       },
       "flags": [],
       "spoken": {
-        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
-        "en": "Nothing fresh is posted right now. Check back after the board turns over."
+        "de": "Nichts Neues am Brett.",
+        "en": "Nothing new on the board."
       }
     },
     {
@@ -1414,17 +1414,17 @@
         "key": "dialogueResponse.3"
       },
       "text": {
-        "en": "No clean margin stands out on the prices we know. Visit another port and bring back a fresh quote.",
-        "de": "Bei den bekannten Preisen zeichnet sich keine sichere Marge ab. Besuche einen anderen Hafen und bring ein frisches Angebot mit."
+        "en": "Nothing worth hauling from here, as far as I know.",
+        "de": "Soweit ich weiß, lohnt sich von hier aus gerade keine Fuhre."
       },
       "hash": {
-        "en": "fb238ffaa4e439f3e0ec5f3fe0e92fc7e5cca270ab9b7eca0ad8ada201eef02d",
-        "de": "26375aae9970892ae8088f2134cb4bcd7751e181ef6b1e9f87c4cb15d9f557a6"
+        "en": "6a840f68b79b12bdbf4557b016742793b09973e4746c0dfcff94b724f6bdceb1",
+        "de": "0bb59a11e26e04bc4e0feafa229bcf06d46021d9edcbb0ae11849a7fbc436adf"
       },
       "flags": [],
       "spoken": {
-        "de": "Bei den bekannten Preisen zeichnet sich keine sichere Marge ab. Besuche einen anderen Hafen und bring ein frisches Angebot mit.",
-        "en": "No clean margin stands out on the prices we know. Visit another port and bring back a fresh quote."
+        "de": "Soweit ich weiß, lohnt sich von hier aus gerade keine Fuhre.",
+        "en": "Nothing worth hauling from here, as far as I know."
       }
     },
     {
@@ -1460,17 +1460,17 @@
         "key": "dialogueResponse.5"
       },
       "text": {
-        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details.",
-        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel."
+        "en": "Back already? Your job's still open.",
+        "de": "Schon wieder da? Dein Auftrag ist noch offen."
       },
       "hash": {
-        "en": "4d8971971634d272ef06d7d4fa5ab305af3649f26a9ac239a8e621e0cdf1fdbf",
-        "de": "773947bea7c1b9dbf0909f3eebf0768f2460e05a445b48fe6297f1beef241465"
+        "en": "00e23ebd59e342676020669aba21f5acc3f980fb233d828e71e50e69ad43fc1f",
+        "de": "e58d00b3d350e77676209eb1418839d0c8611cb860f3deeaae2593f11acba10e"
       },
       "flags": [],
       "spoken": {
-        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel.",
-        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details."
+        "de": "Schon wieder da? Dein Auftrag ist noch offen.",
+        "en": "Back already? Your job's still open."
       }
     },
     {
@@ -1690,17 +1690,17 @@
         "key": "ida-tell.lines.0"
       },
       "text": {
-        "en": "Come round Tenon on the shadow side. The last frame in the reserve still has its transfer craft. Read the recorder under the engine and you can plot its passage to Acheron.",
-        "de": "Flieg auf der Schattenseite um Tenon herum. Im letzten Gestell der Reserve liegt noch das alte Zubringerschiff. Unter seinem Triebwerk sitzt der Flugschreiber. Daraus bekommst du den Sprungkurs nach Acheron."
+        "en": "I used to service that old shuttle in Tenon’s shadow. They say it flew a secret run to Acheron.",
+        "de": "Den alten Zubringer im Schatten von Tenon hab ich früher gewartet. Der soll mal heimlich nach Acheron geflogen sein."
       },
       "hash": {
-        "en": "c8d96e7cbac81969c7dcd8a8244fcab3b838641e72a1a012362665e35716ae58",
-        "de": "f8851f6cdc71910979d0617d9da19cd32c98e323c6de4807fc547742907289a2"
+        "en": "7c6a8b42343421ccc3588c433dfe65e69ff1984560c464197e00c3b6c1aa069e",
+        "de": "9524d6fc85730a6dc7dfb3dc9d90d05f75dab77cbf13c0ea88a2556bd67d0a72"
       },
       "flags": [],
       "spoken": {
-        "de": "Flieg auf der Schattenseite um Tenon herum. Im letzten Gestell der Reserve liegt noch das alte Zubringerschiff. Unter seinem Triebwerk sitzt der Flugschreiber. Daraus bekommst du den Sprungkurs nach Acheron.",
-        "en": "Come round Tenon on the shadow side. The last frame in the reserve still has its transfer craft. Read the recorder under the engine and you can plot its passage to Acheron."
+        "de": "Den alten Zubringer im Schatten von Tenon hab ich früher gewartet. Der soll mal heimlich nach Acheron geflogen sein.",
+        "en": "I used to service that old shuttle in Tenon’s shadow. They say it flew a secret run to Acheron."
       }
     },
     {
@@ -1805,12 +1805,12 @@
         "key": "dialogueResponse.0"
       },
       "text": {
-        "en": "You still have {title} on your slate. Check the contract for the next step before you launch.",
-        "de": "Der Auftrag {title} steht noch auf deiner Liste. Prüfe vor dem Start den nächsten Schritt."
+        "en": "You've still got {title} to finish.",
+        "de": "Du hast {title} noch offen."
       },
       "hash": {
-        "en": "6e8b28456eded95a9c8337c08fad069610a657962f6613c00c1e5d1deddc1b74",
-        "de": "2c491e02a1acdbe4946246d77d8f256ab3bdbebf1bbf2f7a1fe2247fd83bc5e3"
+        "en": "38a7fe0809961a3c3b5833110611d776d79ce684496e0ac67480961b6bdeaf92",
+        "de": "5c2a1c8609c81ee533acb24c901b3157c96f8a2301edd1f9b818350699035d51"
       },
       "flags": [
         "placeholder"
@@ -1828,12 +1828,12 @@
         "key": "dialogueResponse.1"
       },
       "text": {
-        "en": "There are {count} live postings on the local board. Read the route and risks before you put down a bond.",
-        "de": "Auf der lokalen Tafel hängen {count} aktuelle Aufträge. Lies Route und Risiken, bevor du Kaution hinterlegst."
+        "en": "{count} jobs on the board today.",
+        "de": "Heute hängen {count} Aufträge am Brett."
       },
       "hash": {
-        "en": "c9e699b15ec286b881e9be80b285d2455d408f523da0f7536275c837d494c5f2",
-        "de": "8897bd587eb3a6bd23649bb17b2cd56924f9c0d1289e8c1b771e06c96901e51b"
+        "en": "8d2ade5ee068cb8bcd26efb7fa6fab488596ff95c0e031d86429b70d2f6a79a4",
+        "de": "72d58a305495e944dfbb26901c885d5ed3270fc9405dd1ebe862ad31e6a0f95b"
       },
       "flags": [
         "placeholder"
@@ -1851,17 +1851,17 @@
         "key": "dialogueResponse.2"
       },
       "text": {
-        "en": "Nothing fresh is posted right now. Check back after the board turns over.",
-        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
+        "en": "Nothing new on the board.",
+        "de": "Nichts Neues am Brett."
       },
       "hash": {
-        "en": "af004e2282aff1281f1a52e12bcf826e8aeb51413567082f9aa7227bbe30f349",
-        "de": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc"
+        "en": "d3e63c9f49894efe93862570081dbe07f24caa597cd6053bbe9d215fd9175853",
+        "de": "d1d2cef3342d61bdaf9479cf14b94b9c533367605581788f810347dd2377d205"
       },
       "flags": [],
       "spoken": {
-        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
-        "en": "Nothing fresh is posted right now. Check back after the board turns over."
+        "de": "Nichts Neues am Brett.",
+        "en": "Nothing new on the board."
       }
     },
     {
@@ -1874,17 +1874,17 @@
         "key": "dialogueResponse.5"
       },
       "text": {
-        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details.",
-        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel."
+        "en": "Back already? Your job's still open.",
+        "de": "Schon wieder da? Dein Auftrag ist noch offen."
       },
       "hash": {
-        "en": "4d8971971634d272ef06d7d4fa5ab305af3649f26a9ac239a8e621e0cdf1fdbf",
-        "de": "773947bea7c1b9dbf0909f3eebf0768f2460e05a445b48fe6297f1beef241465"
+        "en": "00e23ebd59e342676020669aba21f5acc3f980fb233d828e71e50e69ad43fc1f",
+        "de": "e58d00b3d350e77676209eb1418839d0c8611cb860f3deeaae2593f11acba10e"
       },
       "flags": [],
       "spoken": {
-        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel.",
-        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details."
+        "de": "Schon wieder da? Dein Auftrag ist noch offen.",
+        "en": "Back already? Your job's still open."
       }
     },
     {
@@ -2104,17 +2104,17 @@
         "key": "ira-venn.lines.0"
       },
       "text": {
-        "en": "Take the garden walk while the deck crews turn your ship around. Fresh provisions sell well here.",
-        "de": "Spazieren Sie durch die Gärten, während die Deckmannschaft Ihr Schiff abfertigt. Frische Vorräte verkaufen sich hier gut."
+        "en": "My regulars used to come for the gardens. Now they come for the fresh bread.",
+        "de": "Früher kamen meine Stammgäste wegen der Gärten. Heute kommen sie wegen des frischen Brots."
       },
       "hash": {
-        "en": "87c71295e12fed46e2678d7cf7540aeae00a36aaedeafeeba862ebc845fac22d",
-        "de": "35bd9f6caea26c99b60161e5e83970fa0d08cda0dbf8f4710baa955807cc4130"
+        "en": "911e2955d23e06749f59fcdc53b21b718b114696eb0e9505f0b40b5feb38ccad",
+        "de": "35f4853d6f0f3eb150e5420eee76a7bc3a1f2cea2d25d5c0534b9c9247fabbe6"
       },
       "flags": [],
       "spoken": {
-        "de": "Spazieren Sie durch die Gärten, während die Deckmannschaft Ihr Schiff abfertigt. Frische Vorräte verkaufen sich hier gut.",
-        "en": "Take the garden walk while the deck crews turn your ship around. Fresh provisions sell well here."
+        "de": "Früher kamen meine Stammgäste wegen der Gärten. Heute kommen sie wegen des frischen Brots.",
+        "en": "My regulars used to come for the gardens. Now they come for the fresh bread."
       }
     },
     {
@@ -2127,17 +2127,17 @@
         "key": "jules-kell.lines.0"
       },
       "text": {
-        "en": "Our receivers need new Electronics. Bring provisions on the same run. We keep the outer boom quiet when a courier comes in.",
-        "de": "Unsere Empfänger brauchen neue Elektronik. Bringen Sie auf dem Flug bitte auch Proviant mit. Wenn ein Kurier anfliegt, halten wir am äußeren Ausleger Funkstille."
+        "en": "I spend half my watch coaxing that receiver back to life. We need new electronics.",
+        "de": "Die halbe Wache bin ich damit beschäftigt, den Empfänger wieder zum Laufen zu bringen. Wir brauchen neue Elektronik."
       },
       "hash": {
-        "en": "3e99260c1772234323223779500df616f03c387485be46853e044dfa579b6eb2",
-        "de": "be49070ab76298a6b274aee6dc7ccb2d7f273ca07b46a4fc95d4e21310476b76"
+        "en": "03575666883f6662568b4dd3132120ab67ea3d581ab4b970408b5e023f77dec5",
+        "de": "68f6f5bd6515c2be5a5c4db4165d2af4f4148c35a4577e4d66d8f407e6d33b66"
       },
       "flags": [],
       "spoken": {
-        "de": "Unsere Empfänger brauchen neue Elektronik. Bringen Sie auf dem Flug bitte auch Proviant mit. Wenn ein Kurier anfliegt, halten wir am äußeren Ausleger Funkstille.",
-        "en": "Our receivers need new Electronics. Bring provisions on the same run. We keep the outer boom quiet when a courier comes in."
+        "de": "Die halbe Wache bin ich damit beschäftigt, den Empfänger wieder zum Laufen zu bringen. Wir brauchen neue Elektronik.",
+        "en": "I spend half my watch coaxing that receiver back to life. We need new electronics."
       }
     },
     {
@@ -2196,12 +2196,12 @@
         "key": "dialogueResponse.0"
       },
       "text": {
-        "en": "You still have {title} on your slate. Check the contract for the next step before you launch.",
-        "de": "Der Auftrag {title} steht noch auf deiner Liste. Prüfe vor dem Start den nächsten Schritt."
+        "en": "You've still got {title} to finish.",
+        "de": "Du hast {title} noch offen."
       },
       "hash": {
-        "en": "6e8b28456eded95a9c8337c08fad069610a657962f6613c00c1e5d1deddc1b74",
-        "de": "2c491e02a1acdbe4946246d77d8f256ab3bdbebf1bbf2f7a1fe2247fd83bc5e3"
+        "en": "38a7fe0809961a3c3b5833110611d776d79ce684496e0ac67480961b6bdeaf92",
+        "de": "5c2a1c8609c81ee533acb24c901b3157c96f8a2301edd1f9b818350699035d51"
       },
       "flags": [
         "placeholder"
@@ -2219,12 +2219,12 @@
         "key": "dialogueResponse.1"
       },
       "text": {
-        "en": "There are {count} live postings on the local board. Read the route and risks before you put down a bond.",
-        "de": "Auf der lokalen Tafel hängen {count} aktuelle Aufträge. Lies Route und Risiken, bevor du Kaution hinterlegst."
+        "en": "{count} jobs on the board today.",
+        "de": "Heute hängen {count} Aufträge am Brett."
       },
       "hash": {
-        "en": "c9e699b15ec286b881e9be80b285d2455d408f523da0f7536275c837d494c5f2",
-        "de": "8897bd587eb3a6bd23649bb17b2cd56924f9c0d1289e8c1b771e06c96901e51b"
+        "en": "8d2ade5ee068cb8bcd26efb7fa6fab488596ff95c0e031d86429b70d2f6a79a4",
+        "de": "72d58a305495e944dfbb26901c885d5ed3270fc9405dd1ebe862ad31e6a0f95b"
       },
       "flags": [
         "placeholder"
@@ -2242,17 +2242,17 @@
         "key": "dialogueResponse.2"
       },
       "text": {
-        "en": "Nothing fresh is posted right now. Check back after the board turns over.",
-        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
+        "en": "Nothing new on the board.",
+        "de": "Nichts Neues am Brett."
       },
       "hash": {
-        "en": "af004e2282aff1281f1a52e12bcf826e8aeb51413567082f9aa7227bbe30f349",
-        "de": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc"
+        "en": "d3e63c9f49894efe93862570081dbe07f24caa597cd6053bbe9d215fd9175853",
+        "de": "d1d2cef3342d61bdaf9479cf14b94b9c533367605581788f810347dd2377d205"
       },
       "flags": [],
       "spoken": {
-        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
-        "en": "Nothing fresh is posted right now. Check back after the board turns over."
+        "de": "Nichts Neues am Brett.",
+        "en": "Nothing new on the board."
       }
     },
     {
@@ -2265,17 +2265,17 @@
         "key": "dialogueResponse.3"
       },
       "text": {
-        "en": "No clean margin stands out on the prices we know. Visit another port and bring back a fresh quote.",
-        "de": "Bei den bekannten Preisen zeichnet sich keine sichere Marge ab. Besuche einen anderen Hafen und bring ein frisches Angebot mit."
+        "en": "Nothing worth hauling from here, as far as I know.",
+        "de": "Soweit ich weiß, lohnt sich von hier aus gerade keine Fuhre."
       },
       "hash": {
-        "en": "fb238ffaa4e439f3e0ec5f3fe0e92fc7e5cca270ab9b7eca0ad8ada201eef02d",
-        "de": "26375aae9970892ae8088f2134cb4bcd7751e181ef6b1e9f87c4cb15d9f557a6"
+        "en": "6a840f68b79b12bdbf4557b016742793b09973e4746c0dfcff94b724f6bdceb1",
+        "de": "0bb59a11e26e04bc4e0feafa229bcf06d46021d9edcbb0ae11849a7fbc436adf"
       },
       "flags": [],
       "spoken": {
-        "de": "Bei den bekannten Preisen zeichnet sich keine sichere Marge ab. Besuche einen anderen Hafen und bring ein frisches Angebot mit.",
-        "en": "No clean margin stands out on the prices we know. Visit another port and bring back a fresh quote."
+        "de": "Soweit ich weiß, lohnt sich von hier aus gerade keine Fuhre.",
+        "en": "Nothing worth hauling from here, as far as I know."
       }
     },
     {
@@ -2311,17 +2311,17 @@
         "key": "dialogueResponse.5"
       },
       "text": {
-        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details.",
-        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel."
+        "en": "Back already? Your job's still open.",
+        "de": "Schon wieder da? Dein Auftrag ist noch offen."
       },
       "hash": {
-        "en": "4d8971971634d272ef06d7d4fa5ab305af3649f26a9ac239a8e621e0cdf1fdbf",
-        "de": "773947bea7c1b9dbf0909f3eebf0768f2460e05a445b48fe6297f1beef241465"
+        "en": "00e23ebd59e342676020669aba21f5acc3f980fb233d828e71e50e69ad43fc1f",
+        "de": "e58d00b3d350e77676209eb1418839d0c8611cb860f3deeaae2593f11acba10e"
       },
       "flags": [],
       "spoken": {
-        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel.",
-        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details."
+        "de": "Schon wieder da? Dein Auftrag ist noch offen.",
+        "en": "Back already? Your job's still open."
       }
     },
     {
@@ -2541,17 +2541,17 @@
         "key": "juno-reed.lines.0"
       },
       "text": {
-        "en": "Take the upper promenade if you have an hour. The terrace kitchens are buying fresh provisions.",
-        "de": "Wenn Sie eine Stunde Zeit haben, nehmen Sie die obere Promenade. Die Terrassenküchen kaufen frische Vorräte."
+        "en": "I’ve got a wedding on the upper terrace tonight. The kitchen’s asking for fresh supplies.",
+        "de": "Heute Abend habe ich eine Hochzeit auf der oberen Terrasse. Die Küche braucht noch frische Vorräte."
       },
       "hash": {
-        "en": "e4cdfc1167cea54a228733f13316eebb60032e5023ee3a68a3c5baaca9ee911f",
-        "de": "5c139448b7817da43fc83bac5b1ce35c27d7669b271b49439eca3a3fbc01b530"
+        "en": "5f0b950902de72c533cda876368944ff4c108c297bb643fffa96d819d5c92ae4",
+        "de": "98fea5fa8eaf7aa14e568be7e216641333ea5b9a259ef304fa43f92ad1ab0ab7"
       },
       "flags": [],
       "spoken": {
-        "de": "Wenn Sie eine Stunde Zeit haben, nehmen Sie die obere Promenade. Die Terrassenküchen kaufen frische Vorräte.",
-        "en": "Take the upper promenade if you have an hour. The terrace kitchens are buying fresh provisions."
+        "de": "Heute Abend habe ich eine Hochzeit auf der oberen Terrasse. Die Küche braucht noch frische Vorräte.",
+        "en": "I’ve got a wedding on the upper terrace tonight. The kitchen’s asking for fresh supplies."
       }
     },
     {
@@ -2564,17 +2564,17 @@
         "key": "lale-fras.lines.0"
       },
       "text": {
-        "en": "We buy drive spares and sell reclaimed metal. Unity takes steel by the hold. Approach Breaker’s Arc over the broken rib and the tow has room to swing.",
-        "de": "Wir kaufen Ersatzteile für Antriebe und verkaufen geborgenes Metall. Unity nimmt ganze Laderäume voll Stahl ab. Flieg Breaker’s Arc über die gebrochene Strebe an. So hat der Schleppzug beim Schwenken genug Platz."
+        "en": "I bent a tow bar at Breaker’s Arc last week. That broken rib sticks out farther than it looks.",
+        "de": "Letzte Woche hab ich mir am Breaker’s Arc die Schleppstange verbogen. Die gebrochene Strebe ragt weiter raus, als man denkt."
       },
       "hash": {
-        "en": "9d37213366289071b80dde6d1961a680d9ae45a04d8b238845ded300564cda00",
-        "de": "24e622e63db92ec278e2d9a13461d716e9290e2e08860cf1369440ae1c095705"
+        "en": "9d396036e48014464074e3cf30a08cdcf362d1c9226ea9111a96c714e80feaca",
+        "de": "5246b75ae6b5774f0f92a23439ac367d353dec9f439fe06907b484254fab8fda"
       },
       "flags": [],
       "spoken": {
-        "de": "Wir kaufen Ersatzteile für Antriebe und verkaufen geborgenes Metall. Unity nimmt ganze Laderäume voll Stahl ab. Flieg Breaker’s Arc über die gebrochene Strebe an. So hat der Schleppzug beim Schwenken genug Platz.",
-        "en": "We buy drive spares and sell reclaimed metal. Unity takes steel by the hold. Approach Breaker’s Arc over the broken rib and the tow has room to swing."
+        "de": "Letzte Woche hab ich mir am Breaker’s Arc die Schleppstange verbogen. Die gebrochene Strebe ragt weiter raus, als man denkt.",
+        "en": "I bent a tow bar at Breaker’s Arc last week. That broken rib sticks out farther than it looks."
       }
     },
     {
@@ -2725,12 +2725,12 @@
         "key": "dialogueResponse.0"
       },
       "text": {
-        "en": "You still have {title} on your slate. Check the contract for the next step before you launch.",
-        "de": "Der Auftrag {title} steht noch auf deiner Liste. Prüfe vor dem Start den nächsten Schritt."
+        "en": "You've still got {title} to finish.",
+        "de": "Du hast {title} noch offen."
       },
       "hash": {
-        "en": "6e8b28456eded95a9c8337c08fad069610a657962f6613c00c1e5d1deddc1b74",
-        "de": "2c491e02a1acdbe4946246d77d8f256ab3bdbebf1bbf2f7a1fe2247fd83bc5e3"
+        "en": "38a7fe0809961a3c3b5833110611d776d79ce684496e0ac67480961b6bdeaf92",
+        "de": "5c2a1c8609c81ee533acb24c901b3157c96f8a2301edd1f9b818350699035d51"
       },
       "flags": [
         "placeholder"
@@ -2748,12 +2748,12 @@
         "key": "dialogueResponse.1"
       },
       "text": {
-        "en": "There are {count} live postings on the local board. Read the route and risks before you put down a bond.",
-        "de": "Auf der lokalen Tafel hängen {count} aktuelle Aufträge. Lies Route und Risiken, bevor du Kaution hinterlegst."
+        "en": "{count} jobs on the board today.",
+        "de": "Heute hängen {count} Aufträge am Brett."
       },
       "hash": {
-        "en": "c9e699b15ec286b881e9be80b285d2455d408f523da0f7536275c837d494c5f2",
-        "de": "8897bd587eb3a6bd23649bb17b2cd56924f9c0d1289e8c1b771e06c96901e51b"
+        "en": "8d2ade5ee068cb8bcd26efb7fa6fab488596ff95c0e031d86429b70d2f6a79a4",
+        "de": "72d58a305495e944dfbb26901c885d5ed3270fc9405dd1ebe862ad31e6a0f95b"
       },
       "flags": [
         "placeholder"
@@ -2771,17 +2771,17 @@
         "key": "dialogueResponse.2"
       },
       "text": {
-        "en": "Nothing fresh is posted right now. Check back after the board turns over.",
-        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
+        "en": "Nothing new on the board.",
+        "de": "Nichts Neues am Brett."
       },
       "hash": {
-        "en": "af004e2282aff1281f1a52e12bcf826e8aeb51413567082f9aa7227bbe30f349",
-        "de": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc"
+        "en": "d3e63c9f49894efe93862570081dbe07f24caa597cd6053bbe9d215fd9175853",
+        "de": "d1d2cef3342d61bdaf9479cf14b94b9c533367605581788f810347dd2377d205"
       },
       "flags": [],
       "spoken": {
-        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
-        "en": "Nothing fresh is posted right now. Check back after the board turns over."
+        "de": "Nichts Neues am Brett.",
+        "en": "Nothing new on the board."
       }
     },
     {
@@ -2794,17 +2794,17 @@
         "key": "dialogueResponse.3"
       },
       "text": {
-        "en": "No clean margin stands out on the prices we know. Visit another port and bring back a fresh quote.",
-        "de": "Bei den bekannten Preisen zeichnet sich keine sichere Marge ab. Besuche einen anderen Hafen und bring ein frisches Angebot mit."
+        "en": "Nothing worth hauling from here, as far as I know.",
+        "de": "Soweit ich weiß, lohnt sich von hier aus gerade keine Fuhre."
       },
       "hash": {
-        "en": "fb238ffaa4e439f3e0ec5f3fe0e92fc7e5cca270ab9b7eca0ad8ada201eef02d",
-        "de": "26375aae9970892ae8088f2134cb4bcd7751e181ef6b1e9f87c4cb15d9f557a6"
+        "en": "6a840f68b79b12bdbf4557b016742793b09973e4746c0dfcff94b724f6bdceb1",
+        "de": "0bb59a11e26e04bc4e0feafa229bcf06d46021d9edcbb0ae11849a7fbc436adf"
       },
       "flags": [],
       "spoken": {
-        "de": "Bei den bekannten Preisen zeichnet sich keine sichere Marge ab. Besuche einen anderen Hafen und bring ein frisches Angebot mit.",
-        "en": "No clean margin stands out on the prices we know. Visit another port and bring back a fresh quote."
+        "de": "Soweit ich weiß, lohnt sich von hier aus gerade keine Fuhre.",
+        "en": "Nothing worth hauling from here, as far as I know."
       }
     },
     {
@@ -2840,17 +2840,17 @@
         "key": "dialogueResponse.5"
       },
       "text": {
-        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details.",
-        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel."
+        "en": "Back already? Your job's still open.",
+        "de": "Schon wieder da? Dein Auftrag ist noch offen."
       },
       "hash": {
-        "en": "4d8971971634d272ef06d7d4fa5ab305af3649f26a9ac239a8e621e0cdf1fdbf",
-        "de": "773947bea7c1b9dbf0909f3eebf0768f2460e05a445b48fe6297f1beef241465"
+        "en": "00e23ebd59e342676020669aba21f5acc3f980fb233d828e71e50e69ad43fc1f",
+        "de": "e58d00b3d350e77676209eb1418839d0c8611cb860f3deeaae2593f11acba10e"
       },
       "flags": [],
       "spoken": {
-        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel.",
-        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details."
+        "de": "Schon wieder da? Dein Auftrag ist noch offen.",
+        "en": "Back already? Your job's still open."
       }
     },
     {
@@ -3162,17 +3162,17 @@
         "key": "lis-aru.lines.0"
       },
       "text": {
-        "en": "A released shuttle left a distress pod just past the neutral marker. Its pilot flew relief into Watchfire. The backup recorder still holds the route.",
-        "de": "Ein freigegebenes Shuttle hat kurz hinter der neutralen Markierung eine Notrufkapsel zurückgelassen. Sein Pilot ist Hilfseinsätze nach Watchfire geflogen. Auf dem Ersatzrekorder ist der Kurs noch gespeichert."
+        "en": "I saw a distress pod just past the neutral marker. I’d swear it came off the Watchfire relief shuttle.",
+        "de": "Gleich hinter der neutralen Markierung hab ich eine Notrufkapsel gesehen. Ich könnte schwören, die stammt vom Hilfsshuttle nach Watchfire."
       },
       "hash": {
-        "en": "7ea5a39ca5cc4edccda56ac4dc95a50caedb9cbcfa27f5036c4e25acb95a690c",
-        "de": "01f967cee20b2dd58cfe06b30a5a79ebc1b558d3048e306b27d11998ce085cfb"
+        "en": "a9983163030cc969087ad5fbc8a15a24f1fee301a993cb712daff93a5f1f4159",
+        "de": "16023b9d94af98edaf0fcf0b1eccf829d952441d92455788d5abffcd643f36e8"
       },
       "flags": [],
       "spoken": {
-        "de": "Ein freigegebenes Shuttle hat kurz hinter der neutralen Markierung eine Notrufkapsel zurückgelassen. Sein Pilot ist Hilfseinsätze nach Watchfire geflogen. Auf dem Ersatzrekorder ist der Kurs noch gespeichert.",
-        "en": "A released shuttle left a distress pod just past the neutral marker. Its pilot flew relief into Watchfire. The backup recorder still holds the route."
+        "de": "Gleich hinter der neutralen Markierung hab ich eine Notrufkapsel gesehen. Ich könnte schwören, die stammt vom Hilfsshuttle nach Watchfire.",
+        "en": "I saw a distress pod just past the neutral marker. I’d swear it came off the Watchfire relief shuttle."
       }
     },
     {
@@ -3185,12 +3185,12 @@
         "key": "dialogueResponse.0"
       },
       "text": {
-        "en": "You still have {title} on your slate. Check the contract for the next step before you launch.",
-        "de": "Der Auftrag {title} steht noch auf deiner Liste. Prüfe vor dem Start den nächsten Schritt."
+        "en": "You've still got {title} to finish.",
+        "de": "Du hast {title} noch offen."
       },
       "hash": {
-        "en": "6e8b28456eded95a9c8337c08fad069610a657962f6613c00c1e5d1deddc1b74",
-        "de": "2c491e02a1acdbe4946246d77d8f256ab3bdbebf1bbf2f7a1fe2247fd83bc5e3"
+        "en": "38a7fe0809961a3c3b5833110611d776d79ce684496e0ac67480961b6bdeaf92",
+        "de": "5c2a1c8609c81ee533acb24c901b3157c96f8a2301edd1f9b818350699035d51"
       },
       "flags": [
         "placeholder"
@@ -3208,12 +3208,12 @@
         "key": "dialogueResponse.1"
       },
       "text": {
-        "en": "There are {count} live postings on the local board. Read the route and risks before you put down a bond.",
-        "de": "Auf der lokalen Tafel hängen {count} aktuelle Aufträge. Lies Route und Risiken, bevor du Kaution hinterlegst."
+        "en": "{count} jobs on the board today.",
+        "de": "Heute hängen {count} Aufträge am Brett."
       },
       "hash": {
-        "en": "c9e699b15ec286b881e9be80b285d2455d408f523da0f7536275c837d494c5f2",
-        "de": "8897bd587eb3a6bd23649bb17b2cd56924f9c0d1289e8c1b771e06c96901e51b"
+        "en": "8d2ade5ee068cb8bcd26efb7fa6fab488596ff95c0e031d86429b70d2f6a79a4",
+        "de": "72d58a305495e944dfbb26901c885d5ed3270fc9405dd1ebe862ad31e6a0f95b"
       },
       "flags": [
         "placeholder"
@@ -3231,17 +3231,17 @@
         "key": "dialogueResponse.2"
       },
       "text": {
-        "en": "Nothing fresh is posted right now. Check back after the board turns over.",
-        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
+        "en": "Nothing new on the board.",
+        "de": "Nichts Neues am Brett."
       },
       "hash": {
-        "en": "af004e2282aff1281f1a52e12bcf826e8aeb51413567082f9aa7227bbe30f349",
-        "de": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc"
+        "en": "d3e63c9f49894efe93862570081dbe07f24caa597cd6053bbe9d215fd9175853",
+        "de": "d1d2cef3342d61bdaf9479cf14b94b9c533367605581788f810347dd2377d205"
       },
       "flags": [],
       "spoken": {
-        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
-        "en": "Nothing fresh is posted right now. Check back after the board turns over."
+        "de": "Nichts Neues am Brett.",
+        "en": "Nothing new on the board."
       }
     },
     {
@@ -3254,17 +3254,17 @@
         "key": "dialogueResponse.5"
       },
       "text": {
-        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details.",
-        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel."
+        "en": "Back already? Your job's still open.",
+        "de": "Schon wieder da? Dein Auftrag ist noch offen."
       },
       "hash": {
-        "en": "4d8971971634d272ef06d7d4fa5ab305af3649f26a9ac239a8e621e0cdf1fdbf",
-        "de": "773947bea7c1b9dbf0909f3eebf0768f2460e05a445b48fe6297f1beef241465"
+        "en": "00e23ebd59e342676020669aba21f5acc3f980fb233d828e71e50e69ad43fc1f",
+        "de": "e58d00b3d350e77676209eb1418839d0c8611cb860f3deeaae2593f11acba10e"
       },
       "flags": [],
       "spoken": {
-        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel.",
-        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details."
+        "de": "Schon wieder da? Dein Auftrag ist noch offen.",
+        "en": "Back already? Your job's still open."
       }
     },
     {
@@ -3484,17 +3484,17 @@
         "key": "mara-quill.lines.0"
       },
       "text": {
-        "en": "Bulk ships unload here and local crews split the cargo. The machinery shops on Siltbank sell the finished parts. Dovetail pays for them.",
-        "de": "Hier entladen die Großfrachter. Die Besatzungen vor Ort teilen die Ladung auf. Siltbanks Werkstätten verkaufen fertige Maschinenteile. In Dovetail werden sie gebraucht."
+        "en": "I’ve got three crews waiting on one freighter. They all want the parts from Siltbank.",
+        "de": "Bei mir warten drei Mannschaften auf denselben Frachter. Alle wollen die Teile aus Siltbank."
       },
       "hash": {
-        "en": "79ec1b95a0a99d1ca19a45e5d56eee354220fd2e6150b0422d46f796da9b0fd8",
-        "de": "eded21bbacffdcdb84de24bc9dc5ddc5a32fdb82242697a45294f824de48f11a"
+        "en": "c03e8787f4532cb97d70c2819cd2f7ead0a501eec3b19636ad4bf4b9526ca9f8",
+        "de": "c0f53aa42fd1a2567b9c6ca3e93f5fdf7f818be9a4ea17fca8b5f0c92a984c5a"
       },
       "flags": [],
       "spoken": {
-        "de": "Hier entladen die Großfrachter. Die Besatzungen vor Ort teilen die Ladung auf. Siltbanks Werkstätten verkaufen fertige Maschinenteile. In Dovetail werden sie gebraucht.",
-        "en": "Bulk ships unload here and local crews split the cargo. The machinery shops on Siltbank sell the finished parts. Dovetail pays for them."
+        "de": "Bei mir warten drei Mannschaften auf denselben Frachter. Alle wollen die Teile aus Siltbank.",
+        "en": "I’ve got three crews waiting on one freighter. They all want the parts from Siltbank."
       }
     },
     {
@@ -3599,12 +3599,12 @@
         "key": "dialogueResponse.0"
       },
       "text": {
-        "en": "You still have {title} on your slate. Check the contract for the next step before you launch.",
-        "de": "Der Auftrag {title} steht noch auf deiner Liste. Prüfe vor dem Start den nächsten Schritt."
+        "en": "You've still got {title} to finish.",
+        "de": "Du hast {title} noch offen."
       },
       "hash": {
-        "en": "6e8b28456eded95a9c8337c08fad069610a657962f6613c00c1e5d1deddc1b74",
-        "de": "2c491e02a1acdbe4946246d77d8f256ab3bdbebf1bbf2f7a1fe2247fd83bc5e3"
+        "en": "38a7fe0809961a3c3b5833110611d776d79ce684496e0ac67480961b6bdeaf92",
+        "de": "5c2a1c8609c81ee533acb24c901b3157c96f8a2301edd1f9b818350699035d51"
       },
       "flags": [
         "placeholder"
@@ -3622,12 +3622,12 @@
         "key": "dialogueResponse.1"
       },
       "text": {
-        "en": "There are {count} live postings on the local board. Read the route and risks before you put down a bond.",
-        "de": "Auf der lokalen Tafel hängen {count} aktuelle Aufträge. Lies Route und Risiken, bevor du Kaution hinterlegst."
+        "en": "{count} jobs on the board today.",
+        "de": "Heute hängen {count} Aufträge am Brett."
       },
       "hash": {
-        "en": "c9e699b15ec286b881e9be80b285d2455d408f523da0f7536275c837d494c5f2",
-        "de": "8897bd587eb3a6bd23649bb17b2cd56924f9c0d1289e8c1b771e06c96901e51b"
+        "en": "8d2ade5ee068cb8bcd26efb7fa6fab488596ff95c0e031d86429b70d2f6a79a4",
+        "de": "72d58a305495e944dfbb26901c885d5ed3270fc9405dd1ebe862ad31e6a0f95b"
       },
       "flags": [
         "placeholder"
@@ -3645,17 +3645,17 @@
         "key": "dialogueResponse.2"
       },
       "text": {
-        "en": "Nothing fresh is posted right now. Check back after the board turns over.",
-        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
+        "en": "Nothing new on the board.",
+        "de": "Nichts Neues am Brett."
       },
       "hash": {
-        "en": "af004e2282aff1281f1a52e12bcf826e8aeb51413567082f9aa7227bbe30f349",
-        "de": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc"
+        "en": "d3e63c9f49894efe93862570081dbe07f24caa597cd6053bbe9d215fd9175853",
+        "de": "d1d2cef3342d61bdaf9479cf14b94b9c533367605581788f810347dd2377d205"
       },
       "flags": [],
       "spoken": {
-        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
-        "en": "Nothing fresh is posted right now. Check back after the board turns over."
+        "de": "Nichts Neues am Brett.",
+        "en": "Nothing new on the board."
       }
     },
     {
@@ -3668,17 +3668,17 @@
         "key": "dialogueResponse.3"
       },
       "text": {
-        "en": "No clean margin stands out on the prices we know. Visit another port and bring back a fresh quote.",
-        "de": "Bei den bekannten Preisen zeichnet sich keine sichere Marge ab. Besuche einen anderen Hafen und bring ein frisches Angebot mit."
+        "en": "Nothing worth hauling from here, as far as I know.",
+        "de": "Soweit ich weiß, lohnt sich von hier aus gerade keine Fuhre."
       },
       "hash": {
-        "en": "fb238ffaa4e439f3e0ec5f3fe0e92fc7e5cca270ab9b7eca0ad8ada201eef02d",
-        "de": "26375aae9970892ae8088f2134cb4bcd7751e181ef6b1e9f87c4cb15d9f557a6"
+        "en": "6a840f68b79b12bdbf4557b016742793b09973e4746c0dfcff94b724f6bdceb1",
+        "de": "0bb59a11e26e04bc4e0feafa229bcf06d46021d9edcbb0ae11849a7fbc436adf"
       },
       "flags": [],
       "spoken": {
-        "de": "Bei den bekannten Preisen zeichnet sich keine sichere Marge ab. Besuche einen anderen Hafen und bring ein frisches Angebot mit.",
-        "en": "No clean margin stands out on the prices we know. Visit another port and bring back a fresh quote."
+        "de": "Soweit ich weiß, lohnt sich von hier aus gerade keine Fuhre.",
+        "en": "Nothing worth hauling from here, as far as I know."
       }
     },
     {
@@ -3714,17 +3714,17 @@
         "key": "dialogueResponse.5"
       },
       "text": {
-        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details.",
-        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel."
+        "en": "Back already? Your job's still open.",
+        "de": "Schon wieder da? Dein Auftrag ist noch offen."
       },
       "hash": {
-        "en": "4d8971971634d272ef06d7d4fa5ab305af3649f26a9ac239a8e621e0cdf1fdbf",
-        "de": "773947bea7c1b9dbf0909f3eebf0768f2460e05a445b48fe6297f1beef241465"
+        "en": "00e23ebd59e342676020669aba21f5acc3f980fb233d828e71e50e69ad43fc1f",
+        "de": "e58d00b3d350e77676209eb1418839d0c8611cb860f3deeaae2593f11acba10e"
       },
       "flags": [],
       "spoken": {
-        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel.",
-        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details."
+        "de": "Schon wieder da? Dein Auftrag ist noch offen.",
+        "en": "Back already? Your job's still open."
       }
     },
     {
@@ -4314,12 +4314,12 @@
         "key": "dialogueResponse.0"
       },
       "text": {
-        "en": "You still have {title} on your slate. Check the contract for the next step before you launch.",
-        "de": "Der Auftrag {title} steht noch auf deiner Liste. Prüfe vor dem Start den nächsten Schritt."
+        "en": "You've still got {title} to finish.",
+        "de": "Du hast {title} noch offen."
       },
       "hash": {
-        "en": "6e8b28456eded95a9c8337c08fad069610a657962f6613c00c1e5d1deddc1b74",
-        "de": "2c491e02a1acdbe4946246d77d8f256ab3bdbebf1bbf2f7a1fe2247fd83bc5e3"
+        "en": "38a7fe0809961a3c3b5833110611d776d79ce684496e0ac67480961b6bdeaf92",
+        "de": "5c2a1c8609c81ee533acb24c901b3157c96f8a2301edd1f9b818350699035d51"
       },
       "flags": [
         "placeholder"
@@ -4337,12 +4337,12 @@
         "key": "dialogueResponse.1"
       },
       "text": {
-        "en": "There are {count} live postings on the local board. Read the route and risks before you put down a bond.",
-        "de": "Auf der lokalen Tafel hängen {count} aktuelle Aufträge. Lies Route und Risiken, bevor du Kaution hinterlegst."
+        "en": "{count} jobs on the board today.",
+        "de": "Heute hängen {count} Aufträge am Brett."
       },
       "hash": {
-        "en": "c9e699b15ec286b881e9be80b285d2455d408f523da0f7536275c837d494c5f2",
-        "de": "8897bd587eb3a6bd23649bb17b2cd56924f9c0d1289e8c1b771e06c96901e51b"
+        "en": "8d2ade5ee068cb8bcd26efb7fa6fab488596ff95c0e031d86429b70d2f6a79a4",
+        "de": "72d58a305495e944dfbb26901c885d5ed3270fc9405dd1ebe862ad31e6a0f95b"
       },
       "flags": [
         "placeholder"
@@ -4360,17 +4360,17 @@
         "key": "dialogueResponse.2"
       },
       "text": {
-        "en": "Nothing fresh is posted right now. Check back after the board turns over.",
-        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
+        "en": "Nothing new on the board.",
+        "de": "Nichts Neues am Brett."
       },
       "hash": {
-        "en": "af004e2282aff1281f1a52e12bcf826e8aeb51413567082f9aa7227bbe30f349",
-        "de": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc"
+        "en": "d3e63c9f49894efe93862570081dbe07f24caa597cd6053bbe9d215fd9175853",
+        "de": "d1d2cef3342d61bdaf9479cf14b94b9c533367605581788f810347dd2377d205"
       },
       "flags": [],
       "spoken": {
-        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
-        "en": "Nothing fresh is posted right now. Check back after the board turns over."
+        "de": "Nichts Neues am Brett.",
+        "en": "Nothing new on the board."
       }
     },
     {
@@ -4383,17 +4383,17 @@
         "key": "dialogueResponse.3"
       },
       "text": {
-        "en": "No clean margin stands out on the prices we know. Visit another port and bring back a fresh quote.",
-        "de": "Bei den bekannten Preisen zeichnet sich keine sichere Marge ab. Besuche einen anderen Hafen und bring ein frisches Angebot mit."
+        "en": "Nothing worth hauling from here, as far as I know.",
+        "de": "Soweit ich weiß, lohnt sich von hier aus gerade keine Fuhre."
       },
       "hash": {
-        "en": "fb238ffaa4e439f3e0ec5f3fe0e92fc7e5cca270ab9b7eca0ad8ada201eef02d",
-        "de": "26375aae9970892ae8088f2134cb4bcd7751e181ef6b1e9f87c4cb15d9f557a6"
+        "en": "6a840f68b79b12bdbf4557b016742793b09973e4746c0dfcff94b724f6bdceb1",
+        "de": "0bb59a11e26e04bc4e0feafa229bcf06d46021d9edcbb0ae11849a7fbc436adf"
       },
       "flags": [],
       "spoken": {
-        "de": "Bei den bekannten Preisen zeichnet sich keine sichere Marge ab. Besuche einen anderen Hafen und bring ein frisches Angebot mit.",
-        "en": "No clean margin stands out on the prices we know. Visit another port and bring back a fresh quote."
+        "de": "Soweit ich weiß, lohnt sich von hier aus gerade keine Fuhre.",
+        "en": "Nothing worth hauling from here, as far as I know."
       }
     },
     {
@@ -4429,17 +4429,17 @@
         "key": "dialogueResponse.5"
       },
       "text": {
-        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details.",
-        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel."
+        "en": "Back already? Your job's still open.",
+        "de": "Schon wieder da? Dein Auftrag ist noch offen."
       },
       "hash": {
-        "en": "4d8971971634d272ef06d7d4fa5ab305af3649f26a9ac239a8e621e0cdf1fdbf",
-        "de": "773947bea7c1b9dbf0909f3eebf0768f2460e05a445b48fe6297f1beef241465"
+        "en": "00e23ebd59e342676020669aba21f5acc3f980fb233d828e71e50e69ad43fc1f",
+        "de": "e58d00b3d350e77676209eb1418839d0c8611cb860f3deeaae2593f11acba10e"
       },
       "flags": [],
       "spoken": {
-        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel.",
-        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details."
+        "de": "Schon wieder da? Dein Auftrag ist noch offen.",
+        "en": "Back already? Your job's still open."
       }
     },
     {
@@ -4682,17 +4682,17 @@
         "key": "mei-val.lines.0"
       },
       "text": {
-        "en": "One sampler drifted clear of the Petrel ice. Scan its recorder on the outside of the plume. It came in on an unlisted bearing from Torchline.",
-        "de": "Ein Probensammler ist aus Petrels Eisfontäne herausgetrieben. Scanne seinen Flugschreiber am äußeren Rand der Fontäne. Er kam von Torchline auf einem Kurs, der in keiner Karte steht."
+        "en": "One of my samplers drifted out of the plume at Petrel. How did it get here from Torchline?",
+        "de": "Einer meiner Probensammler treibt jetzt außerhalb der Eisfontäne von Petrel. Wie ist der bloß von Torchline hierhergekommen?"
       },
       "hash": {
-        "en": "2782f984c2ca5cccfd5944a58ae4ad7eebf4069e0b63637062423bb2c78b970c",
-        "de": "bfecccc618c9d907dd9a04d4ab275660bad2001b81b2570fba0dfa36dcb32b4b"
+        "en": "14032bbcd63b0a83d6aa89d0482d4541d24507ae6711df1d04bef41b938469cd",
+        "de": "016dc5e10241a07206137a790d608cb6255d4b4400065c62a870448370a4f44c"
       },
       "flags": [],
       "spoken": {
-        "de": "Ein Probensammler ist aus Petrels Eisfontäne herausgetrieben. Scanne seinen Flugschreiber am äußeren Rand der Fontäne. Er kam von Torchline auf einem Kurs, der in keiner Karte steht.",
-        "en": "One sampler drifted clear of the Petrel ice. Scan its recorder on the outside of the plume. It came in on an unlisted bearing from Torchline."
+        "de": "Einer meiner Probensammler treibt jetzt außerhalb der Eisfontäne von Petrel. Wie ist der bloß von Torchline hierhergekommen?",
+        "en": "One of my samplers drifted out of the plume at Petrel. How did it get here from Torchline?"
       }
     },
     {
@@ -4751,12 +4751,12 @@
         "key": "dialogueResponse.0"
       },
       "text": {
-        "en": "You still have {title} on your slate. Check the contract for the next step before you launch.",
-        "de": "Der Auftrag {title} steht noch auf deiner Liste. Prüfe vor dem Start den nächsten Schritt."
+        "en": "You've still got {title} to finish.",
+        "de": "Du hast {title} noch offen."
       },
       "hash": {
-        "en": "6e8b28456eded95a9c8337c08fad069610a657962f6613c00c1e5d1deddc1b74",
-        "de": "2c491e02a1acdbe4946246d77d8f256ab3bdbebf1bbf2f7a1fe2247fd83bc5e3"
+        "en": "38a7fe0809961a3c3b5833110611d776d79ce684496e0ac67480961b6bdeaf92",
+        "de": "5c2a1c8609c81ee533acb24c901b3157c96f8a2301edd1f9b818350699035d51"
       },
       "flags": [
         "placeholder"
@@ -4774,12 +4774,12 @@
         "key": "dialogueResponse.1"
       },
       "text": {
-        "en": "There are {count} live postings on the local board. Read the route and risks before you put down a bond.",
-        "de": "Auf der lokalen Tafel hängen {count} aktuelle Aufträge. Lies Route und Risiken, bevor du Kaution hinterlegst."
+        "en": "{count} jobs on the board today.",
+        "de": "Heute hängen {count} Aufträge am Brett."
       },
       "hash": {
-        "en": "c9e699b15ec286b881e9be80b285d2455d408f523da0f7536275c837d494c5f2",
-        "de": "8897bd587eb3a6bd23649bb17b2cd56924f9c0d1289e8c1b771e06c96901e51b"
+        "en": "8d2ade5ee068cb8bcd26efb7fa6fab488596ff95c0e031d86429b70d2f6a79a4",
+        "de": "72d58a305495e944dfbb26901c885d5ed3270fc9405dd1ebe862ad31e6a0f95b"
       },
       "flags": [
         "placeholder"
@@ -4797,17 +4797,17 @@
         "key": "dialogueResponse.2"
       },
       "text": {
-        "en": "Nothing fresh is posted right now. Check back after the board turns over.",
-        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
+        "en": "Nothing new on the board.",
+        "de": "Nichts Neues am Brett."
       },
       "hash": {
-        "en": "af004e2282aff1281f1a52e12bcf826e8aeb51413567082f9aa7227bbe30f349",
-        "de": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc"
+        "en": "d3e63c9f49894efe93862570081dbe07f24caa597cd6053bbe9d215fd9175853",
+        "de": "d1d2cef3342d61bdaf9479cf14b94b9c533367605581788f810347dd2377d205"
       },
       "flags": [],
       "spoken": {
-        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
-        "en": "Nothing fresh is posted right now. Check back after the board turns over."
+        "de": "Nichts Neues am Brett.",
+        "en": "Nothing new on the board."
       }
     },
     {
@@ -4820,17 +4820,17 @@
         "key": "dialogueResponse.5"
       },
       "text": {
-        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details.",
-        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel."
+        "en": "Back already? Your job's still open.",
+        "de": "Schon wieder da? Dein Auftrag ist noch offen."
       },
       "hash": {
-        "en": "4d8971971634d272ef06d7d4fa5ab305af3649f26a9ac239a8e621e0cdf1fdbf",
-        "de": "773947bea7c1b9dbf0909f3eebf0768f2460e05a445b48fe6297f1beef241465"
+        "en": "00e23ebd59e342676020669aba21f5acc3f980fb233d828e71e50e69ad43fc1f",
+        "de": "e58d00b3d350e77676209eb1418839d0c8611cb860f3deeaae2593f11acba10e"
       },
       "flags": [],
       "spoken": {
-        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel.",
-        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details."
+        "de": "Schon wieder da? Dein Auftrag ist noch offen.",
+        "en": "Back already? Your job's still open."
       }
     },
     {
@@ -5050,17 +5050,17 @@
         "key": "mira-bas.lines.0"
       },
       "text": {
-        "en": "A test pod went missing at the far end of the Dead Straight. Read its two stored bearings and you can follow the old Morrow flight.",
-        "de": "Am anderen Ende des Dead Straight ist eine Messkapsel verloren gegangen. Lesen Sie die beiden gespeicherten Peilungen aus, dann können Sie den alten Kurs nach Morrow fliegen."
+        "en": "We lost a test pod on the Morrow run, at the far end of the Dead Straight. Nobody ever went looking.",
+        "de": "Beim Flug nach Morrow ist uns am Ende des Dead Straight eine Messkapsel verloren gegangen. Gesucht hat sie nie jemand."
       },
       "hash": {
-        "en": "3a832350575d86de6066d9aa187af29d5b9f2150afddc06005a6bcc31b6f8a76",
-        "de": "f1dd69fed1b96af25814103ff1c62a868b1f48a2af36aecdd83513d7a0856cde"
+        "en": "d33346f98f3463c791c4bcf85576afbb0f8a81017fa082462e5c6192f32c3d30",
+        "de": "13470e9cd1fb4127188e225e7a9482f1fdca88b86d43dcf7d9ab1f91f71877a3"
       },
       "flags": [],
       "spoken": {
-        "de": "Am anderen Ende des Dead Straight ist eine Messkapsel verloren gegangen. Lesen Sie die beiden gespeicherten Peilungen aus, dann können Sie den alten Kurs nach Morrow fliegen.",
-        "en": "A test pod went missing at the far end of the Dead Straight. Read its two stored bearings and you can follow the old Morrow flight."
+        "de": "Beim Flug nach Morrow ist uns am Ende des Dead Straight eine Messkapsel verloren gegangen. Gesucht hat sie nie jemand.",
+        "en": "We lost a test pod on the Morrow run, at the far end of the Dead Straight. Nobody ever went looking."
       }
     },
     {
@@ -5211,12 +5211,12 @@
         "key": "dialogueResponse.0"
       },
       "text": {
-        "en": "You still have {title} on your slate. Check the contract for the next step before you launch.",
-        "de": "Der Auftrag {title} steht noch auf deiner Liste. Prüfe vor dem Start den nächsten Schritt."
+        "en": "You've still got {title} to finish.",
+        "de": "Du hast {title} noch offen."
       },
       "hash": {
-        "en": "6e8b28456eded95a9c8337c08fad069610a657962f6613c00c1e5d1deddc1b74",
-        "de": "2c491e02a1acdbe4946246d77d8f256ab3bdbebf1bbf2f7a1fe2247fd83bc5e3"
+        "en": "38a7fe0809961a3c3b5833110611d776d79ce684496e0ac67480961b6bdeaf92",
+        "de": "5c2a1c8609c81ee533acb24c901b3157c96f8a2301edd1f9b818350699035d51"
       },
       "flags": [
         "placeholder"
@@ -5234,12 +5234,12 @@
         "key": "dialogueResponse.1"
       },
       "text": {
-        "en": "There are {count} live postings on the local board. Read the route and risks before you put down a bond.",
-        "de": "Auf der lokalen Tafel hängen {count} aktuelle Aufträge. Lies Route und Risiken, bevor du Kaution hinterlegst."
+        "en": "{count} jobs on the board today.",
+        "de": "Heute hängen {count} Aufträge am Brett."
       },
       "hash": {
-        "en": "c9e699b15ec286b881e9be80b285d2455d408f523da0f7536275c837d494c5f2",
-        "de": "8897bd587eb3a6bd23649bb17b2cd56924f9c0d1289e8c1b771e06c96901e51b"
+        "en": "8d2ade5ee068cb8bcd26efb7fa6fab488596ff95c0e031d86429b70d2f6a79a4",
+        "de": "72d58a305495e944dfbb26901c885d5ed3270fc9405dd1ebe862ad31e6a0f95b"
       },
       "flags": [
         "placeholder"
@@ -5257,17 +5257,17 @@
         "key": "dialogueResponse.2"
       },
       "text": {
-        "en": "Nothing fresh is posted right now. Check back after the board turns over.",
-        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
+        "en": "Nothing new on the board.",
+        "de": "Nichts Neues am Brett."
       },
       "hash": {
-        "en": "af004e2282aff1281f1a52e12bcf826e8aeb51413567082f9aa7227bbe30f349",
-        "de": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc"
+        "en": "d3e63c9f49894efe93862570081dbe07f24caa597cd6053bbe9d215fd9175853",
+        "de": "d1d2cef3342d61bdaf9479cf14b94b9c533367605581788f810347dd2377d205"
       },
       "flags": [],
       "spoken": {
-        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
-        "en": "Nothing fresh is posted right now. Check back after the board turns over."
+        "de": "Nichts Neues am Brett.",
+        "en": "Nothing new on the board."
       }
     },
     {
@@ -5280,17 +5280,17 @@
         "key": "dialogueResponse.5"
       },
       "text": {
-        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details.",
-        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel."
+        "en": "Back already? Your job's still open.",
+        "de": "Schon wieder da? Dein Auftrag ist noch offen."
       },
       "hash": {
-        "en": "4d8971971634d272ef06d7d4fa5ab305af3649f26a9ac239a8e621e0cdf1fdbf",
-        "de": "773947bea7c1b9dbf0909f3eebf0768f2460e05a445b48fe6297f1beef241465"
+        "en": "00e23ebd59e342676020669aba21f5acc3f980fb233d828e71e50e69ad43fc1f",
+        "de": "e58d00b3d350e77676209eb1418839d0c8611cb860f3deeaae2593f11acba10e"
       },
       "flags": [],
       "spoken": {
-        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel.",
-        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details."
+        "de": "Schon wieder da? Dein Auftrag ist noch offen.",
+        "en": "Back already? Your job's still open."
       }
     },
     {
@@ -5510,17 +5510,17 @@
         "key": "nis-kern.lines.0"
       },
       "text": {
-        "en": "Water comes from Braidwater. We ship Protein out. Unmoored feeds a carrier full of families and buys whatever our tanks can grow.",
-        "de": "Unser Wasser kommt aus Braidwater. Dafür liefern wir Protein. In Unmoored leben ganze Familien an Bord eines Trägers. Die kaufen uns alles ab, was in unseren Becken wächst."
+        "en": "I tend six Protein tanks. The families on Unmoored could empty twice that many.",
+        "de": "Ich betreue sechs Proteinbecken. Die Familien auf Unmoored würden doppelt so viele leer essen."
       },
       "hash": {
-        "en": "58e96f0898506a10e03fb4716cb271938b7400713b25741fa89fa54a29f6fb12",
-        "de": "506426f386c6b362118102ef90c7d6d4b762157a4067b7d3ea1142e790a0344f"
+        "en": "c8f4d12fa02bff0798a7e02b6f115adb9c0f5d5aaef5d2724cf68b74de9c4ca5",
+        "de": "c5962ffb9f378af8d24f5c3d96913f08c20315a4051e925686899312884ccd4d"
       },
       "flags": [],
       "spoken": {
-        "de": "Unser Wasser kommt aus Braidwater. Dafür liefern wir Protein. In Unmoored leben ganze Familien an Bord eines Trägers. Die kaufen uns alles ab, was in unseren Becken wächst.",
-        "en": "Water comes from Braidwater. We ship Protein out. Unmoored feeds a carrier full of families and buys whatever our tanks can grow."
+        "de": "Ich betreue sechs Proteinbecken. Die Familien auf Unmoored würden doppelt so viele leer essen.",
+        "en": "I tend six Protein tanks. The families on Unmoored could empty twice that many."
       }
     },
     {
@@ -5579,12 +5579,12 @@
         "key": "dialogueResponse.0"
       },
       "text": {
-        "en": "You still have {title} on your slate. Check the contract for the next step before you launch.",
-        "de": "Der Auftrag {title} steht noch auf deiner Liste. Prüfe vor dem Start den nächsten Schritt."
+        "en": "You've still got {title} to finish.",
+        "de": "Du hast {title} noch offen."
       },
       "hash": {
-        "en": "6e8b28456eded95a9c8337c08fad069610a657962f6613c00c1e5d1deddc1b74",
-        "de": "2c491e02a1acdbe4946246d77d8f256ab3bdbebf1bbf2f7a1fe2247fd83bc5e3"
+        "en": "38a7fe0809961a3c3b5833110611d776d79ce684496e0ac67480961b6bdeaf92",
+        "de": "5c2a1c8609c81ee533acb24c901b3157c96f8a2301edd1f9b818350699035d51"
       },
       "flags": [
         "placeholder"
@@ -5602,12 +5602,12 @@
         "key": "dialogueResponse.1"
       },
       "text": {
-        "en": "There are {count} live postings on the local board. Read the route and risks before you put down a bond.",
-        "de": "Auf der lokalen Tafel hängen {count} aktuelle Aufträge. Lies Route und Risiken, bevor du Kaution hinterlegst."
+        "en": "{count} jobs on the board today.",
+        "de": "Heute hängen {count} Aufträge am Brett."
       },
       "hash": {
-        "en": "c9e699b15ec286b881e9be80b285d2455d408f523da0f7536275c837d494c5f2",
-        "de": "8897bd587eb3a6bd23649bb17b2cd56924f9c0d1289e8c1b771e06c96901e51b"
+        "en": "8d2ade5ee068cb8bcd26efb7fa6fab488596ff95c0e031d86429b70d2f6a79a4",
+        "de": "72d58a305495e944dfbb26901c885d5ed3270fc9405dd1ebe862ad31e6a0f95b"
       },
       "flags": [
         "placeholder"
@@ -5625,17 +5625,17 @@
         "key": "dialogueResponse.2"
       },
       "text": {
-        "en": "Nothing fresh is posted right now. Check back after the board turns over.",
-        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
+        "en": "Nothing new on the board.",
+        "de": "Nichts Neues am Brett."
       },
       "hash": {
-        "en": "af004e2282aff1281f1a52e12bcf826e8aeb51413567082f9aa7227bbe30f349",
-        "de": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc"
+        "en": "d3e63c9f49894efe93862570081dbe07f24caa597cd6053bbe9d215fd9175853",
+        "de": "d1d2cef3342d61bdaf9479cf14b94b9c533367605581788f810347dd2377d205"
       },
       "flags": [],
       "spoken": {
-        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
-        "en": "Nothing fresh is posted right now. Check back after the board turns over."
+        "de": "Nichts Neues am Brett.",
+        "en": "Nothing new on the board."
       }
     },
     {
@@ -5648,17 +5648,17 @@
         "key": "dialogueResponse.3"
       },
       "text": {
-        "en": "No clean margin stands out on the prices we know. Visit another port and bring back a fresh quote.",
-        "de": "Bei den bekannten Preisen zeichnet sich keine sichere Marge ab. Besuche einen anderen Hafen und bring ein frisches Angebot mit."
+        "en": "Nothing worth hauling from here, as far as I know.",
+        "de": "Soweit ich weiß, lohnt sich von hier aus gerade keine Fuhre."
       },
       "hash": {
-        "en": "fb238ffaa4e439f3e0ec5f3fe0e92fc7e5cca270ab9b7eca0ad8ada201eef02d",
-        "de": "26375aae9970892ae8088f2134cb4bcd7751e181ef6b1e9f87c4cb15d9f557a6"
+        "en": "6a840f68b79b12bdbf4557b016742793b09973e4746c0dfcff94b724f6bdceb1",
+        "de": "0bb59a11e26e04bc4e0feafa229bcf06d46021d9edcbb0ae11849a7fbc436adf"
       },
       "flags": [],
       "spoken": {
-        "de": "Bei den bekannten Preisen zeichnet sich keine sichere Marge ab. Besuche einen anderen Hafen und bring ein frisches Angebot mit.",
-        "en": "No clean margin stands out on the prices we know. Visit another port and bring back a fresh quote."
+        "de": "Soweit ich weiß, lohnt sich von hier aus gerade keine Fuhre.",
+        "en": "Nothing worth hauling from here, as far as I know."
       }
     },
     {
@@ -5694,17 +5694,17 @@
         "key": "dialogueResponse.5"
       },
       "text": {
-        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details.",
-        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel."
+        "en": "Back already? Your job's still open.",
+        "de": "Schon wieder da? Dein Auftrag ist noch offen."
       },
       "hash": {
-        "en": "4d8971971634d272ef06d7d4fa5ab305af3649f26a9ac239a8e621e0cdf1fdbf",
-        "de": "773947bea7c1b9dbf0909f3eebf0768f2460e05a445b48fe6297f1beef241465"
+        "en": "00e23ebd59e342676020669aba21f5acc3f980fb233d828e71e50e69ad43fc1f",
+        "de": "e58d00b3d350e77676209eb1418839d0c8611cb860f3deeaae2593f11acba10e"
       },
       "flags": [],
       "spoken": {
-        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel.",
-        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details."
+        "de": "Schon wieder da? Dein Auftrag ist noch offen.",
+        "en": "Back already? Your job's still open."
       }
     },
     {
@@ -6016,17 +6016,17 @@
         "key": "orin-mae.lines.0"
       },
       "text": {
-        "en": "Follow Deadwater on the far side of Anchor. The old passive marker carries our return from Ember Drift. Leave the lit approach to the tug.",
-        "de": "Folge der Deadwater-Route auf der Rückseite von Anchor. Die alte passive Bake hat unseren Rückflug von Ember Drift aufgezeichnet. Lass den beleuchteten Anflug für den Schlepper frei."
+        "en": "We came back from Ember Drift through Deadwater. That old marker behind Anchor was still there.",
+        "de": "Wir sind von Ember Drift über Deadwater zurückgekommen. Die alte Bake hinter Anchor war immer noch da."
       },
       "hash": {
-        "en": "2f9fd84e6a1463c0f899274e4f96056bd9e7e77e29151982cc522f8ca262c8b2",
-        "de": "672baaecd5e366e547ce60175dc4a6417f9db815c3da43c44ae09f9b18d73542"
+        "en": "d721052308efc314d760c02936256d125e1eac002b7a8358b5335371ea645337",
+        "de": "098f0be29c58147037b0c1d9f143b89a9f958f6656e087931b4927389fbf1490"
       },
       "flags": [],
       "spoken": {
-        "de": "Folge der Deadwater-Route auf der Rückseite von Anchor. Die alte passive Bake hat unseren Rückflug von Ember Drift aufgezeichnet. Lass den beleuchteten Anflug für den Schlepper frei.",
-        "en": "Follow Deadwater on the far side of Anchor. The old passive marker carries our return from Ember Drift. Leave the lit approach to the tug."
+        "de": "Wir sind von Ember Drift über Deadwater zurückgekommen. Die alte Bake hinter Anchor war immer noch da.",
+        "en": "We came back from Ember Drift through Deadwater. That old marker behind Anchor was still there."
       }
     },
     {
@@ -6039,12 +6039,12 @@
         "key": "dialogueResponse.0"
       },
       "text": {
-        "en": "You still have {title} on your slate. Check the contract for the next step before you launch.",
-        "de": "Der Auftrag {title} steht noch auf deiner Liste. Prüfe vor dem Start den nächsten Schritt."
+        "en": "You've still got {title} to finish.",
+        "de": "Du hast {title} noch offen."
       },
       "hash": {
-        "en": "6e8b28456eded95a9c8337c08fad069610a657962f6613c00c1e5d1deddc1b74",
-        "de": "2c491e02a1acdbe4946246d77d8f256ab3bdbebf1bbf2f7a1fe2247fd83bc5e3"
+        "en": "38a7fe0809961a3c3b5833110611d776d79ce684496e0ac67480961b6bdeaf92",
+        "de": "5c2a1c8609c81ee533acb24c901b3157c96f8a2301edd1f9b818350699035d51"
       },
       "flags": [
         "placeholder"
@@ -6062,12 +6062,12 @@
         "key": "dialogueResponse.1"
       },
       "text": {
-        "en": "There are {count} live postings on the local board. Read the route and risks before you put down a bond.",
-        "de": "Auf der lokalen Tafel hängen {count} aktuelle Aufträge. Lies Route und Risiken, bevor du Kaution hinterlegst."
+        "en": "{count} jobs on the board today.",
+        "de": "Heute hängen {count} Aufträge am Brett."
       },
       "hash": {
-        "en": "c9e699b15ec286b881e9be80b285d2455d408f523da0f7536275c837d494c5f2",
-        "de": "8897bd587eb3a6bd23649bb17b2cd56924f9c0d1289e8c1b771e06c96901e51b"
+        "en": "8d2ade5ee068cb8bcd26efb7fa6fab488596ff95c0e031d86429b70d2f6a79a4",
+        "de": "72d58a305495e944dfbb26901c885d5ed3270fc9405dd1ebe862ad31e6a0f95b"
       },
       "flags": [
         "placeholder"
@@ -6085,17 +6085,17 @@
         "key": "dialogueResponse.2"
       },
       "text": {
-        "en": "Nothing fresh is posted right now. Check back after the board turns over.",
-        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
+        "en": "Nothing new on the board.",
+        "de": "Nichts Neues am Brett."
       },
       "hash": {
-        "en": "af004e2282aff1281f1a52e12bcf826e8aeb51413567082f9aa7227bbe30f349",
-        "de": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc"
+        "en": "d3e63c9f49894efe93862570081dbe07f24caa597cd6053bbe9d215fd9175853",
+        "de": "d1d2cef3342d61bdaf9479cf14b94b9c533367605581788f810347dd2377d205"
       },
       "flags": [],
       "spoken": {
-        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
-        "en": "Nothing fresh is posted right now. Check back after the board turns over."
+        "de": "Nichts Neues am Brett.",
+        "en": "Nothing new on the board."
       }
     },
     {
@@ -6108,17 +6108,17 @@
         "key": "dialogueResponse.5"
       },
       "text": {
-        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details.",
-        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel."
+        "en": "Back already? Your job's still open.",
+        "de": "Schon wieder da? Dein Auftrag ist noch offen."
       },
       "hash": {
-        "en": "4d8971971634d272ef06d7d4fa5ab305af3649f26a9ac239a8e621e0cdf1fdbf",
-        "de": "773947bea7c1b9dbf0909f3eebf0768f2460e05a445b48fe6297f1beef241465"
+        "en": "00e23ebd59e342676020669aba21f5acc3f980fb233d828e71e50e69ad43fc1f",
+        "de": "e58d00b3d350e77676209eb1418839d0c8611cb860f3deeaae2593f11acba10e"
       },
       "flags": [],
       "spoken": {
-        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel.",
-        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details."
+        "de": "Schon wieder da? Dein Auftrag ist noch offen.",
+        "en": "Back already? Your job's still open."
       }
     },
     {
@@ -6338,17 +6338,17 @@
         "key": "oss-perrin.lines.0"
       },
       "text": {
-        "en": "Full tanks leave our high couplings for Handshake Pier. Buy water at Whitewater if you can find a tanker slot. The empties come back with pump spares.",
-        "de": "Von unseren oberen Anschlüssen gehen volle Tanks nach Handshake Pier. Wenn du einen Verladeplatz bekommst, kauf dein Wasser hier bei Whitewater. Auf dem Rückweg bringen die Tanker Ersatzteile für unsere Pumpen mit."
+        "en": "Every tank at Whitewater is full to the brim. Where are all the tankers?",
+        "de": "Hier in Whitewater sind alle Wassertanks randvoll. Wo bleiben die Tanker?"
       },
       "hash": {
-        "en": "1cf0c67e91a24bb6718735b68fb451f8021e1ad3489cd5bef288f7ccf7194ea7",
-        "de": "737ea2a79aa7540d66c6a31d6e3cd06f46f38542702f218cbd36c6a7839f8c85"
+        "en": "a0e77a6d1085e9950261c5442a663c7d73299983ffa490930926e1cb787cf95c",
+        "de": "93e62a100c01973570ad95d659894dec28ac99c2fa98587233076fd51a49897a"
       },
       "flags": [],
       "spoken": {
-        "de": "Von unseren oberen Anschlüssen gehen volle Tanks nach Handshake Pier. Wenn du einen Verladeplatz bekommst, kauf dein Wasser hier bei Whitewater. Auf dem Rückweg bringen die Tanker Ersatzteile für unsere Pumpen mit.",
-        "en": "Full tanks leave our high couplings for Handshake Pier. Buy water at Whitewater if you can find a tanker slot. The empties come back with pump spares."
+        "de": "Hier in Whitewater sind alle Wassertanks randvoll. Wo bleiben die Tanker?",
+        "en": "Every tank at Whitewater is full to the brim. Where are all the tankers?"
       }
     },
     {
@@ -6407,12 +6407,12 @@
         "key": "dialogueResponse.0"
       },
       "text": {
-        "en": "You still have {title} on your slate. Check the contract for the next step before you launch.",
-        "de": "Der Auftrag {title} steht noch auf deiner Liste. Prüfe vor dem Start den nächsten Schritt."
+        "en": "You've still got {title} to finish.",
+        "de": "Du hast {title} noch offen."
       },
       "hash": {
-        "en": "6e8b28456eded95a9c8337c08fad069610a657962f6613c00c1e5d1deddc1b74",
-        "de": "2c491e02a1acdbe4946246d77d8f256ab3bdbebf1bbf2f7a1fe2247fd83bc5e3"
+        "en": "38a7fe0809961a3c3b5833110611d776d79ce684496e0ac67480961b6bdeaf92",
+        "de": "5c2a1c8609c81ee533acb24c901b3157c96f8a2301edd1f9b818350699035d51"
       },
       "flags": [
         "placeholder"
@@ -6430,12 +6430,12 @@
         "key": "dialogueResponse.1"
       },
       "text": {
-        "en": "There are {count} live postings on the local board. Read the route and risks before you put down a bond.",
-        "de": "Auf der lokalen Tafel hängen {count} aktuelle Aufträge. Lies Route und Risiken, bevor du Kaution hinterlegst."
+        "en": "{count} jobs on the board today.",
+        "de": "Heute hängen {count} Aufträge am Brett."
       },
       "hash": {
-        "en": "c9e699b15ec286b881e9be80b285d2455d408f523da0f7536275c837d494c5f2",
-        "de": "8897bd587eb3a6bd23649bb17b2cd56924f9c0d1289e8c1b771e06c96901e51b"
+        "en": "8d2ade5ee068cb8bcd26efb7fa6fab488596ff95c0e031d86429b70d2f6a79a4",
+        "de": "72d58a305495e944dfbb26901c885d5ed3270fc9405dd1ebe862ad31e6a0f95b"
       },
       "flags": [
         "placeholder"
@@ -6453,17 +6453,17 @@
         "key": "dialogueResponse.2"
       },
       "text": {
-        "en": "Nothing fresh is posted right now. Check back after the board turns over.",
-        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
+        "en": "Nothing new on the board.",
+        "de": "Nichts Neues am Brett."
       },
       "hash": {
-        "en": "af004e2282aff1281f1a52e12bcf826e8aeb51413567082f9aa7227bbe30f349",
-        "de": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc"
+        "en": "d3e63c9f49894efe93862570081dbe07f24caa597cd6053bbe9d215fd9175853",
+        "de": "d1d2cef3342d61bdaf9479cf14b94b9c533367605581788f810347dd2377d205"
       },
       "flags": [],
       "spoken": {
-        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
-        "en": "Nothing fresh is posted right now. Check back after the board turns over."
+        "de": "Nichts Neues am Brett.",
+        "en": "Nothing new on the board."
       }
     },
     {
@@ -6476,17 +6476,17 @@
         "key": "dialogueResponse.3"
       },
       "text": {
-        "en": "No clean margin stands out on the prices we know. Visit another port and bring back a fresh quote.",
-        "de": "Bei den bekannten Preisen zeichnet sich keine sichere Marge ab. Besuche einen anderen Hafen und bring ein frisches Angebot mit."
+        "en": "Nothing worth hauling from here, as far as I know.",
+        "de": "Soweit ich weiß, lohnt sich von hier aus gerade keine Fuhre."
       },
       "hash": {
-        "en": "fb238ffaa4e439f3e0ec5f3fe0e92fc7e5cca270ab9b7eca0ad8ada201eef02d",
-        "de": "26375aae9970892ae8088f2134cb4bcd7751e181ef6b1e9f87c4cb15d9f557a6"
+        "en": "6a840f68b79b12bdbf4557b016742793b09973e4746c0dfcff94b724f6bdceb1",
+        "de": "0bb59a11e26e04bc4e0feafa229bcf06d46021d9edcbb0ae11849a7fbc436adf"
       },
       "flags": [],
       "spoken": {
-        "de": "Bei den bekannten Preisen zeichnet sich keine sichere Marge ab. Besuche einen anderen Hafen und bring ein frisches Angebot mit.",
-        "en": "No clean margin stands out on the prices we know. Visit another port and bring back a fresh quote."
+        "de": "Soweit ich weiß, lohnt sich von hier aus gerade keine Fuhre.",
+        "en": "Nothing worth hauling from here, as far as I know."
       }
     },
     {
@@ -6522,17 +6522,17 @@
         "key": "dialogueResponse.5"
       },
       "text": {
-        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details.",
-        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel."
+        "en": "Back already? Your job's still open.",
+        "de": "Schon wieder da? Dein Auftrag ist noch offen."
       },
       "hash": {
-        "en": "4d8971971634d272ef06d7d4fa5ab305af3649f26a9ac239a8e621e0cdf1fdbf",
-        "de": "773947bea7c1b9dbf0909f3eebf0768f2460e05a445b48fe6297f1beef241465"
+        "en": "00e23ebd59e342676020669aba21f5acc3f980fb233d828e71e50e69ad43fc1f",
+        "de": "e58d00b3d350e77676209eb1418839d0c8611cb860f3deeaae2593f11acba10e"
       },
       "flags": [],
       "spoken": {
-        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel.",
-        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details."
+        "de": "Schon wieder da? Dein Auftrag ist noch offen.",
+        "en": "Back already? Your job's still open."
       }
     },
     {
@@ -6752,17 +6752,17 @@
         "key": "ottil-veen.lines.0"
       },
       "text": {
-        "en": "Two drums survived at the Ash Index. The pale stripe marks the muster duplicate. The charcoal drum contains the old salvage rolls.",
-        "de": "Am Ash Index sind zwei Speichertrommeln erhalten. Die mit dem hellen Streifen enthält die Abschrift der Musterrolle. In der dunkelgrauen liegen die alten Bergungsverzeichnisse."
+        "en": "I’d give a month’s pay for the muster roll from the Ash Index. My father’s name might be on it.",
+        "de": "Für die Musterrolle vom Ash Index würde ich einen Monatslohn geben. Vielleicht steht mein Vater drauf."
       },
       "hash": {
-        "en": "49b798c44bcd42c43a9809a3411d7d8c6fe165a09360ca979317c2464f21faaa",
-        "de": "bd4d1366cd0cdbf0f88ab3769edfcd910748b782bd758e2ee073a281f78adabd"
+        "en": "39bcc856a812519ca41cb46fd0cd398e92ffb568709b4fdc743302b01963a93d",
+        "de": "5742466a55ea26474718ebe4e6f2a6a9264dbd7ce5915de0290851d1756e8dd5"
       },
       "flags": [],
       "spoken": {
-        "de": "Am Ash Index sind zwei Speichertrommeln erhalten. Die mit dem hellen Streifen enthält die Abschrift der Musterrolle. In der dunkelgrauen liegen die alten Bergungsverzeichnisse.",
-        "en": "Two drums survived at the Ash Index. The pale stripe marks the muster duplicate. The charcoal drum contains the old salvage rolls."
+        "de": "Für die Musterrolle vom Ash Index würde ich einen Monatslohn geben. Vielleicht steht mein Vater drauf.",
+        "en": "I’d give a month’s pay for the muster roll from the Ash Index. My father’s name might be on it."
       }
     },
     {
@@ -6775,12 +6775,12 @@
         "key": "dialogueResponse.0"
       },
       "text": {
-        "en": "You still have {title} on your slate. Check the contract for the next step before you launch.",
-        "de": "Der Auftrag {title} steht noch auf deiner Liste. Prüfe vor dem Start den nächsten Schritt."
+        "en": "You've still got {title} to finish.",
+        "de": "Du hast {title} noch offen."
       },
       "hash": {
-        "en": "6e8b28456eded95a9c8337c08fad069610a657962f6613c00c1e5d1deddc1b74",
-        "de": "2c491e02a1acdbe4946246d77d8f256ab3bdbebf1bbf2f7a1fe2247fd83bc5e3"
+        "en": "38a7fe0809961a3c3b5833110611d776d79ce684496e0ac67480961b6bdeaf92",
+        "de": "5c2a1c8609c81ee533acb24c901b3157c96f8a2301edd1f9b818350699035d51"
       },
       "flags": [
         "placeholder"
@@ -6798,12 +6798,12 @@
         "key": "dialogueResponse.1"
       },
       "text": {
-        "en": "There are {count} live postings on the local board. Read the route and risks before you put down a bond.",
-        "de": "Auf der lokalen Tafel hängen {count} aktuelle Aufträge. Lies Route und Risiken, bevor du Kaution hinterlegst."
+        "en": "{count} jobs on the board today.",
+        "de": "Heute hängen {count} Aufträge am Brett."
       },
       "hash": {
-        "en": "c9e699b15ec286b881e9be80b285d2455d408f523da0f7536275c837d494c5f2",
-        "de": "8897bd587eb3a6bd23649bb17b2cd56924f9c0d1289e8c1b771e06c96901e51b"
+        "en": "8d2ade5ee068cb8bcd26efb7fa6fab488596ff95c0e031d86429b70d2f6a79a4",
+        "de": "72d58a305495e944dfbb26901c885d5ed3270fc9405dd1ebe862ad31e6a0f95b"
       },
       "flags": [
         "placeholder"
@@ -6821,17 +6821,17 @@
         "key": "dialogueResponse.2"
       },
       "text": {
-        "en": "Nothing fresh is posted right now. Check back after the board turns over.",
-        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
+        "en": "Nothing new on the board.",
+        "de": "Nichts Neues am Brett."
       },
       "hash": {
-        "en": "af004e2282aff1281f1a52e12bcf826e8aeb51413567082f9aa7227bbe30f349",
-        "de": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc"
+        "en": "d3e63c9f49894efe93862570081dbe07f24caa597cd6053bbe9d215fd9175853",
+        "de": "d1d2cef3342d61bdaf9479cf14b94b9c533367605581788f810347dd2377d205"
       },
       "flags": [],
       "spoken": {
-        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
-        "en": "Nothing fresh is posted right now. Check back after the board turns over."
+        "de": "Nichts Neues am Brett.",
+        "en": "Nothing new on the board."
       }
     },
     {
@@ -6844,17 +6844,17 @@
         "key": "dialogueResponse.5"
       },
       "text": {
-        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details.",
-        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel."
+        "en": "Back already? Your job's still open.",
+        "de": "Schon wieder da? Dein Auftrag ist noch offen."
       },
       "hash": {
-        "en": "4d8971971634d272ef06d7d4fa5ab305af3649f26a9ac239a8e621e0cdf1fdbf",
-        "de": "773947bea7c1b9dbf0909f3eebf0768f2460e05a445b48fe6297f1beef241465"
+        "en": "00e23ebd59e342676020669aba21f5acc3f980fb233d828e71e50e69ad43fc1f",
+        "de": "e58d00b3d350e77676209eb1418839d0c8611cb860f3deeaae2593f11acba10e"
       },
       "flags": [],
       "spoken": {
-        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel.",
-        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details."
+        "de": "Schon wieder da? Dein Auftrag ist noch offen.",
+        "en": "Back already? Your job's still open."
       }
     },
     {
@@ -8413,12 +8413,12 @@
         "key": "dialogueResponse.0"
       },
       "text": {
-        "en": "You still have {title} on your slate. Check the contract for the next step before you launch.",
-        "de": "Der Auftrag {title} steht noch auf deiner Liste. Prüfe vor dem Start den nächsten Schritt."
+        "en": "You've still got {title} to finish.",
+        "de": "Du hast {title} noch offen."
       },
       "hash": {
-        "en": "6e8b28456eded95a9c8337c08fad069610a657962f6613c00c1e5d1deddc1b74",
-        "de": "2c491e02a1acdbe4946246d77d8f256ab3bdbebf1bbf2f7a1fe2247fd83bc5e3"
+        "en": "38a7fe0809961a3c3b5833110611d776d79ce684496e0ac67480961b6bdeaf92",
+        "de": "5c2a1c8609c81ee533acb24c901b3157c96f8a2301edd1f9b818350699035d51"
       },
       "flags": [
         "placeholder"
@@ -8436,12 +8436,12 @@
         "key": "dialogueResponse.1"
       },
       "text": {
-        "en": "There are {count} live postings on the local board. Read the route and risks before you put down a bond.",
-        "de": "Auf der lokalen Tafel hängen {count} aktuelle Aufträge. Lies Route und Risiken, bevor du Kaution hinterlegst."
+        "en": "{count} jobs on the board today.",
+        "de": "Heute hängen {count} Aufträge am Brett."
       },
       "hash": {
-        "en": "c9e699b15ec286b881e9be80b285d2455d408f523da0f7536275c837d494c5f2",
-        "de": "8897bd587eb3a6bd23649bb17b2cd56924f9c0d1289e8c1b771e06c96901e51b"
+        "en": "8d2ade5ee068cb8bcd26efb7fa6fab488596ff95c0e031d86429b70d2f6a79a4",
+        "de": "72d58a305495e944dfbb26901c885d5ed3270fc9405dd1ebe862ad31e6a0f95b"
       },
       "flags": [
         "placeholder"
@@ -8459,17 +8459,17 @@
         "key": "dialogueResponse.2"
       },
       "text": {
-        "en": "Nothing fresh is posted right now. Check back after the board turns over.",
-        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
+        "en": "Nothing new on the board.",
+        "de": "Nichts Neues am Brett."
       },
       "hash": {
-        "en": "af004e2282aff1281f1a52e12bcf826e8aeb51413567082f9aa7227bbe30f349",
-        "de": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc"
+        "en": "d3e63c9f49894efe93862570081dbe07f24caa597cd6053bbe9d215fd9175853",
+        "de": "d1d2cef3342d61bdaf9479cf14b94b9c533367605581788f810347dd2377d205"
       },
       "flags": [],
       "spoken": {
-        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
-        "en": "Nothing fresh is posted right now. Check back after the board turns over."
+        "de": "Nichts Neues am Brett.",
+        "en": "Nothing new on the board."
       }
     },
     {
@@ -8482,17 +8482,17 @@
         "key": "dialogueResponse.5"
       },
       "text": {
-        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details.",
-        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel."
+        "en": "Back already? Your job's still open.",
+        "de": "Schon wieder da? Dein Auftrag ist noch offen."
       },
       "hash": {
-        "en": "4d8971971634d272ef06d7d4fa5ab305af3649f26a9ac239a8e621e0cdf1fdbf",
-        "de": "773947bea7c1b9dbf0909f3eebf0768f2460e05a445b48fe6297f1beef241465"
+        "en": "00e23ebd59e342676020669aba21f5acc3f980fb233d828e71e50e69ad43fc1f",
+        "de": "e58d00b3d350e77676209eb1418839d0c8611cb860f3deeaae2593f11acba10e"
       },
       "flags": [],
       "spoken": {
-        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel.",
-        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details."
+        "de": "Schon wieder da? Dein Auftrag ist noch offen.",
+        "en": "Back already? Your job's still open."
       }
     },
     {
@@ -85352,17 +85352,17 @@
         "key": "rae-gonto.lines.0"
       },
       "text": {
-        "en": "One range clock came loose. Its log and the two timing buoys still agree on a Longwatch bearing. All three are on the sky side of Vernier.",
-        "de": "Eine Uhr hat sich auf der Messstrecke losgerissen. Ihr Protokoll und die beiden Zeitbojen ergeben noch immer dieselbe Peilung nach Longwatch. Alle drei findest du auf der weltraumzugewandten Seite von Vernier."
+        "en": "We lost a clock above Vernier. I still get the same Longwatch bearing from it as I do from both buoys.",
+        "de": "Über Vernier hat sich eine Uhr losgerissen. Für Longwatch kriege ich damit immer noch dieselbe Peilung wie mit den beiden Bojen."
       },
       "hash": {
-        "en": "6a20dd350b96404662fafa2c88e1a2dbd88124101618d363efc8313fd67efc75",
-        "de": "b1eda10eb2f5817db13b7ea8b5a94e7ca391ef333315b2e988e7bb1fc4b22073"
+        "en": "12fb0ecdad48359b91e65b57fff46f54d3a4217a9a7b8add6512a2de1558850a",
+        "de": "8d6bc497a587bd97b352fd3f5a6e721bbbce163ed20f6a7991ae2f1828bf5dec"
       },
       "flags": [],
       "spoken": {
-        "de": "Eine Uhr hat sich auf der Messstrecke losgerissen. Ihr Protokoll und die beiden Zeitbojen ergeben noch immer dieselbe Peilung nach Longwatch. Alle drei findest du auf der weltraumzugewandten Seite von Vernier.",
-        "en": "One range clock came loose. Its log and the two timing buoys still agree on a Longwatch bearing. All three are on the sky side of Vernier."
+        "de": "Über Vernier hat sich eine Uhr losgerissen. Für Longwatch kriege ich damit immer noch dieselbe Peilung wie mit den beiden Bojen.",
+        "en": "We lost a clock above Vernier. I still get the same Longwatch bearing from it as I do from both buoys."
       }
     },
     {
@@ -85421,12 +85421,12 @@
         "key": "dialogueResponse.0"
       },
       "text": {
-        "en": "You still have {title} on your slate. Check the contract for the next step before you launch.",
-        "de": "Der Auftrag {title} steht noch auf deiner Liste. Prüfe vor dem Start den nächsten Schritt."
+        "en": "You've still got {title} to finish.",
+        "de": "Du hast {title} noch offen."
       },
       "hash": {
-        "en": "6e8b28456eded95a9c8337c08fad069610a657962f6613c00c1e5d1deddc1b74",
-        "de": "2c491e02a1acdbe4946246d77d8f256ab3bdbebf1bbf2f7a1fe2247fd83bc5e3"
+        "en": "38a7fe0809961a3c3b5833110611d776d79ce684496e0ac67480961b6bdeaf92",
+        "de": "5c2a1c8609c81ee533acb24c901b3157c96f8a2301edd1f9b818350699035d51"
       },
       "flags": [
         "placeholder"
@@ -85444,12 +85444,12 @@
         "key": "dialogueResponse.1"
       },
       "text": {
-        "en": "There are {count} live postings on the local board. Read the route and risks before you put down a bond.",
-        "de": "Auf der lokalen Tafel hängen {count} aktuelle Aufträge. Lies Route und Risiken, bevor du Kaution hinterlegst."
+        "en": "{count} jobs on the board today.",
+        "de": "Heute hängen {count} Aufträge am Brett."
       },
       "hash": {
-        "en": "c9e699b15ec286b881e9be80b285d2455d408f523da0f7536275c837d494c5f2",
-        "de": "8897bd587eb3a6bd23649bb17b2cd56924f9c0d1289e8c1b771e06c96901e51b"
+        "en": "8d2ade5ee068cb8bcd26efb7fa6fab488596ff95c0e031d86429b70d2f6a79a4",
+        "de": "72d58a305495e944dfbb26901c885d5ed3270fc9405dd1ebe862ad31e6a0f95b"
       },
       "flags": [
         "placeholder"
@@ -85467,17 +85467,17 @@
         "key": "dialogueResponse.2"
       },
       "text": {
-        "en": "Nothing fresh is posted right now. Check back after the board turns over.",
-        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
+        "en": "Nothing new on the board.",
+        "de": "Nichts Neues am Brett."
       },
       "hash": {
-        "en": "af004e2282aff1281f1a52e12bcf826e8aeb51413567082f9aa7227bbe30f349",
-        "de": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc"
+        "en": "d3e63c9f49894efe93862570081dbe07f24caa597cd6053bbe9d215fd9175853",
+        "de": "d1d2cef3342d61bdaf9479cf14b94b9c533367605581788f810347dd2377d205"
       },
       "flags": [],
       "spoken": {
-        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
-        "en": "Nothing fresh is posted right now. Check back after the board turns over."
+        "de": "Nichts Neues am Brett.",
+        "en": "Nothing new on the board."
       }
     },
     {
@@ -85490,17 +85490,17 @@
         "key": "dialogueResponse.5"
       },
       "text": {
-        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details.",
-        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel."
+        "en": "Back already? Your job's still open.",
+        "de": "Schon wieder da? Dein Auftrag ist noch offen."
       },
       "hash": {
-        "en": "4d8971971634d272ef06d7d4fa5ab305af3649f26a9ac239a8e621e0cdf1fdbf",
-        "de": "773947bea7c1b9dbf0909f3eebf0768f2460e05a445b48fe6297f1beef241465"
+        "en": "00e23ebd59e342676020669aba21f5acc3f980fb233d828e71e50e69ad43fc1f",
+        "de": "e58d00b3d350e77676209eb1418839d0c8611cb860f3deeaae2593f11acba10e"
       },
       "flags": [],
       "spoken": {
-        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel.",
-        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details."
+        "de": "Schon wieder da? Dein Auftrag ist noch offen.",
+        "en": "Back already? Your job's still open."
       }
     },
     {
@@ -85720,17 +85720,17 @@
         "key": "ren-cair.lines.0"
       },
       "text": {
-        "en": "Our rescue crews marked two distress relays in the Outer Fork. A close scan of both gives you the bearings for the old Siltbank passage.",
-        "de": "Unsere Rettungscrews haben zwei Notfunkrelais in Outer Fork markiert. Scanne beide aus der Nähe, um den alten Sprungkurs nach Siltbank zu ermitteln."
+        "en": "My crews found two distress relays in the Outer Fork. Both still call out to Siltbank.",
+        "de": "Meine Leute haben in Outer Fork zwei Notfunkrelais gefunden. Beide funken immer noch nach Siltbank."
       },
       "hash": {
-        "en": "316bcdfaa47f5b2a58245c6a6574222131825e3f80dc24bd18448297f2eeb18d",
-        "de": "11f7fec1cf95adc492c5adc824ba836aa6b65ccb81137dedfe3f3f1b626fc5a7"
+        "en": "4b536494728c412e7a7c2640cea72ea2b0dcdda149f3572fe2b4ac2affedbef4",
+        "de": "d6a8aeadc5d63a6faf57b809ee9b5b44b2c842bf670fdd4b1e1ec3be74488a53"
       },
       "flags": [],
       "spoken": {
-        "de": "Unsere Rettungscrews haben zwei Notfunkrelais in Outer Fork markiert. Scanne beide aus der Nähe, um den alten Sprungkurs nach Siltbank zu ermitteln.",
-        "en": "Our rescue crews marked two distress relays in the Outer Fork. A close scan of both gives you the bearings for the old Siltbank passage."
+        "de": "Meine Leute haben in Outer Fork zwei Notfunkrelais gefunden. Beide funken immer noch nach Siltbank.",
+        "en": "My crews found two distress relays in the Outer Fork. Both still call out to Siltbank."
       }
     },
     {
@@ -85835,12 +85835,12 @@
         "key": "dialogueResponse.0"
       },
       "text": {
-        "en": "You still have {title} on your slate. Check the contract for the next step before you launch.",
-        "de": "Der Auftrag {title} steht noch auf deiner Liste. Prüfe vor dem Start den nächsten Schritt."
+        "en": "You've still got {title} to finish.",
+        "de": "Du hast {title} noch offen."
       },
       "hash": {
-        "en": "6e8b28456eded95a9c8337c08fad069610a657962f6613c00c1e5d1deddc1b74",
-        "de": "2c491e02a1acdbe4946246d77d8f256ab3bdbebf1bbf2f7a1fe2247fd83bc5e3"
+        "en": "38a7fe0809961a3c3b5833110611d776d79ce684496e0ac67480961b6bdeaf92",
+        "de": "5c2a1c8609c81ee533acb24c901b3157c96f8a2301edd1f9b818350699035d51"
       },
       "flags": [
         "placeholder"
@@ -85858,12 +85858,12 @@
         "key": "dialogueResponse.1"
       },
       "text": {
-        "en": "There are {count} live postings on the local board. Read the route and risks before you put down a bond.",
-        "de": "Auf der lokalen Tafel hängen {count} aktuelle Aufträge. Lies Route und Risiken, bevor du Kaution hinterlegst."
+        "en": "{count} jobs on the board today.",
+        "de": "Heute hängen {count} Aufträge am Brett."
       },
       "hash": {
-        "en": "c9e699b15ec286b881e9be80b285d2455d408f523da0f7536275c837d494c5f2",
-        "de": "8897bd587eb3a6bd23649bb17b2cd56924f9c0d1289e8c1b771e06c96901e51b"
+        "en": "8d2ade5ee068cb8bcd26efb7fa6fab488596ff95c0e031d86429b70d2f6a79a4",
+        "de": "72d58a305495e944dfbb26901c885d5ed3270fc9405dd1ebe862ad31e6a0f95b"
       },
       "flags": [
         "placeholder"
@@ -85881,17 +85881,17 @@
         "key": "dialogueResponse.2"
       },
       "text": {
-        "en": "Nothing fresh is posted right now. Check back after the board turns over.",
-        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
+        "en": "Nothing new on the board.",
+        "de": "Nichts Neues am Brett."
       },
       "hash": {
-        "en": "af004e2282aff1281f1a52e12bcf826e8aeb51413567082f9aa7227bbe30f349",
-        "de": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc"
+        "en": "d3e63c9f49894efe93862570081dbe07f24caa597cd6053bbe9d215fd9175853",
+        "de": "d1d2cef3342d61bdaf9479cf14b94b9c533367605581788f810347dd2377d205"
       },
       "flags": [],
       "spoken": {
-        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
-        "en": "Nothing fresh is posted right now. Check back after the board turns over."
+        "de": "Nichts Neues am Brett.",
+        "en": "Nothing new on the board."
       }
     },
     {
@@ -85904,17 +85904,17 @@
         "key": "dialogueResponse.5"
       },
       "text": {
-        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details.",
-        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel."
+        "en": "Back already? Your job's still open.",
+        "de": "Schon wieder da? Dein Auftrag ist noch offen."
       },
       "hash": {
-        "en": "4d8971971634d272ef06d7d4fa5ab305af3649f26a9ac239a8e621e0cdf1fdbf",
-        "de": "773947bea7c1b9dbf0909f3eebf0768f2460e05a445b48fe6297f1beef241465"
+        "en": "00e23ebd59e342676020669aba21f5acc3f980fb233d828e71e50e69ad43fc1f",
+        "de": "e58d00b3d350e77676209eb1418839d0c8611cb860f3deeaae2593f11acba10e"
       },
       "flags": [],
       "spoken": {
-        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel.",
-        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details."
+        "de": "Schon wieder da? Dein Auftrag ist noch offen.",
+        "en": "Back already? Your job's still open."
       }
     },
     {
@@ -88500,12 +88500,12 @@
         "key": "dialogueResponse.0"
       },
       "text": {
-        "en": "You still have {title} on your slate. Check the contract for the next step before you launch.",
-        "de": "Der Auftrag {title} steht noch auf deiner Liste. Prüfe vor dem Start den nächsten Schritt."
+        "en": "You've still got {title} to finish.",
+        "de": "Du hast {title} noch offen."
       },
       "hash": {
-        "en": "6e8b28456eded95a9c8337c08fad069610a657962f6613c00c1e5d1deddc1b74",
-        "de": "2c491e02a1acdbe4946246d77d8f256ab3bdbebf1bbf2f7a1fe2247fd83bc5e3"
+        "en": "38a7fe0809961a3c3b5833110611d776d79ce684496e0ac67480961b6bdeaf92",
+        "de": "5c2a1c8609c81ee533acb24c901b3157c96f8a2301edd1f9b818350699035d51"
       },
       "flags": [
         "placeholder"
@@ -88523,12 +88523,12 @@
         "key": "dialogueResponse.1"
       },
       "text": {
-        "en": "There are {count} live postings on the local board. Read the route and risks before you put down a bond.",
-        "de": "Auf der lokalen Tafel hängen {count} aktuelle Aufträge. Lies Route und Risiken, bevor du Kaution hinterlegst."
+        "en": "{count} jobs on the board today.",
+        "de": "Heute hängen {count} Aufträge am Brett."
       },
       "hash": {
-        "en": "c9e699b15ec286b881e9be80b285d2455d408f523da0f7536275c837d494c5f2",
-        "de": "8897bd587eb3a6bd23649bb17b2cd56924f9c0d1289e8c1b771e06c96901e51b"
+        "en": "8d2ade5ee068cb8bcd26efb7fa6fab488596ff95c0e031d86429b70d2f6a79a4",
+        "de": "72d58a305495e944dfbb26901c885d5ed3270fc9405dd1ebe862ad31e6a0f95b"
       },
       "flags": [
         "placeholder"
@@ -88546,17 +88546,17 @@
         "key": "dialogueResponse.2"
       },
       "text": {
-        "en": "Nothing fresh is posted right now. Check back after the board turns over.",
-        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
+        "en": "Nothing new on the board.",
+        "de": "Nichts Neues am Brett."
       },
       "hash": {
-        "en": "af004e2282aff1281f1a52e12bcf826e8aeb51413567082f9aa7227bbe30f349",
-        "de": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc"
+        "en": "d3e63c9f49894efe93862570081dbe07f24caa597cd6053bbe9d215fd9175853",
+        "de": "d1d2cef3342d61bdaf9479cf14b94b9c533367605581788f810347dd2377d205"
       },
       "flags": [],
       "spoken": {
-        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
-        "en": "Nothing fresh is posted right now. Check back after the board turns over."
+        "de": "Nichts Neues am Brett.",
+        "en": "Nothing new on the board."
       }
     },
     {
@@ -88569,17 +88569,17 @@
         "key": "dialogueResponse.5"
       },
       "text": {
-        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details.",
-        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel."
+        "en": "Back already? Your job's still open.",
+        "de": "Schon wieder da? Dein Auftrag ist noch offen."
       },
       "hash": {
-        "en": "4d8971971634d272ef06d7d4fa5ab305af3649f26a9ac239a8e621e0cdf1fdbf",
-        "de": "773947bea7c1b9dbf0909f3eebf0768f2460e05a445b48fe6297f1beef241465"
+        "en": "00e23ebd59e342676020669aba21f5acc3f980fb233d828e71e50e69ad43fc1f",
+        "de": "e58d00b3d350e77676209eb1418839d0c8611cb860f3deeaae2593f11acba10e"
       },
       "flags": [],
       "spoken": {
-        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel.",
-        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details."
+        "de": "Schon wieder da? Dein Auftrag ist noch offen.",
+        "en": "Back already? Your job's still open."
       }
     },
     {
@@ -89006,17 +89006,17 @@
         "key": "sana-veyr.lines.0"
       },
       "text": {
-        "en": "When a liner is late, the Halcyon kitchens still have to feed everyone. Protein and luxuries sell quickly here.",
-        "de": "Auch wenn ein Passagierschiff verspätet ist, müssen Halcyons Küchen alle versorgen. Protein und Luxusgüter verkaufen sich hier schnell."
+        "en": "Another late liner. How am I supposed to feed half of Halcyon on one crate of Protein?",
+        "de": "Schon wieder hat ein Linienschiff Verspätung. Wie soll ich mit einer Kiste Protein halb Halcyon satt kriegen?"
       },
       "hash": {
-        "en": "0689c69ab07036ed026f5b0c29838469dec88c9c31a8b194e5901c897a8cb96a",
-        "de": "7c561f9e31433ec500a0a3742098d02d2bcc7e0bfb23c1778a170eae80037cb7"
+        "en": "8d28f1fd4ce1a80c58a1426757c6acd763fa6aa267ab669688a615483a8097b6",
+        "de": "3c38114daf7569ff0978705808ad5e6724e74aa74c711eeaaad2d74d031553ce"
       },
       "flags": [],
       "spoken": {
-        "de": "Auch wenn ein Passagierschiff verspätet ist, müssen Halcyons Küchen alle versorgen. Protein und Luxusgüter verkaufen sich hier schnell.",
-        "en": "When a liner is late, the Halcyon kitchens still have to feed everyone. Protein and luxuries sell quickly here."
+        "de": "Schon wieder hat ein Linienschiff Verspätung. Wie soll ich mit einer Kiste Protein halb Halcyon satt kriegen?",
+        "en": "Another late liner. How am I supposed to feed half of Halcyon on one crate of Protein?"
       }
     },
     {
@@ -89029,12 +89029,12 @@
         "key": "dialogueResponse.0"
       },
       "text": {
-        "en": "You still have {title} on your slate. Check the contract for the next step before you launch.",
-        "de": "Der Auftrag {title} steht noch auf deiner Liste. Prüfe vor dem Start den nächsten Schritt."
+        "en": "You've still got {title} to finish.",
+        "de": "Du hast {title} noch offen."
       },
       "hash": {
-        "en": "6e8b28456eded95a9c8337c08fad069610a657962f6613c00c1e5d1deddc1b74",
-        "de": "2c491e02a1acdbe4946246d77d8f256ab3bdbebf1bbf2f7a1fe2247fd83bc5e3"
+        "en": "38a7fe0809961a3c3b5833110611d776d79ce684496e0ac67480961b6bdeaf92",
+        "de": "5c2a1c8609c81ee533acb24c901b3157c96f8a2301edd1f9b818350699035d51"
       },
       "flags": [
         "placeholder"
@@ -89052,12 +89052,12 @@
         "key": "dialogueResponse.1"
       },
       "text": {
-        "en": "There are {count} live postings on the local board. Read the route and risks before you put down a bond.",
-        "de": "Auf der lokalen Tafel hängen {count} aktuelle Aufträge. Lies Route und Risiken, bevor du Kaution hinterlegst."
+        "en": "{count} jobs on the board today.",
+        "de": "Heute hängen {count} Aufträge am Brett."
       },
       "hash": {
-        "en": "c9e699b15ec286b881e9be80b285d2455d408f523da0f7536275c837d494c5f2",
-        "de": "8897bd587eb3a6bd23649bb17b2cd56924f9c0d1289e8c1b771e06c96901e51b"
+        "en": "8d2ade5ee068cb8bcd26efb7fa6fab488596ff95c0e031d86429b70d2f6a79a4",
+        "de": "72d58a305495e944dfbb26901c885d5ed3270fc9405dd1ebe862ad31e6a0f95b"
       },
       "flags": [
         "placeholder"
@@ -89075,17 +89075,17 @@
         "key": "dialogueResponse.2"
       },
       "text": {
-        "en": "Nothing fresh is posted right now. Check back after the board turns over.",
-        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
+        "en": "Nothing new on the board.",
+        "de": "Nichts Neues am Brett."
       },
       "hash": {
-        "en": "af004e2282aff1281f1a52e12bcf826e8aeb51413567082f9aa7227bbe30f349",
-        "de": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc"
+        "en": "d3e63c9f49894efe93862570081dbe07f24caa597cd6053bbe9d215fd9175853",
+        "de": "d1d2cef3342d61bdaf9479cf14b94b9c533367605581788f810347dd2377d205"
       },
       "flags": [],
       "spoken": {
-        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
-        "en": "Nothing fresh is posted right now. Check back after the board turns over."
+        "de": "Nichts Neues am Brett.",
+        "en": "Nothing new on the board."
       }
     },
     {
@@ -89098,17 +89098,17 @@
         "key": "dialogueResponse.3"
       },
       "text": {
-        "en": "No clean margin stands out on the prices we know. Visit another port and bring back a fresh quote.",
-        "de": "Bei den bekannten Preisen zeichnet sich keine sichere Marge ab. Besuche einen anderen Hafen und bring ein frisches Angebot mit."
+        "en": "Nothing worth hauling from here, as far as I know.",
+        "de": "Soweit ich weiß, lohnt sich von hier aus gerade keine Fuhre."
       },
       "hash": {
-        "en": "fb238ffaa4e439f3e0ec5f3fe0e92fc7e5cca270ab9b7eca0ad8ada201eef02d",
-        "de": "26375aae9970892ae8088f2134cb4bcd7751e181ef6b1e9f87c4cb15d9f557a6"
+        "en": "6a840f68b79b12bdbf4557b016742793b09973e4746c0dfcff94b724f6bdceb1",
+        "de": "0bb59a11e26e04bc4e0feafa229bcf06d46021d9edcbb0ae11849a7fbc436adf"
       },
       "flags": [],
       "spoken": {
-        "de": "Bei den bekannten Preisen zeichnet sich keine sichere Marge ab. Besuche einen anderen Hafen und bring ein frisches Angebot mit.",
-        "en": "No clean margin stands out on the prices we know. Visit another port and bring back a fresh quote."
+        "de": "Soweit ich weiß, lohnt sich von hier aus gerade keine Fuhre.",
+        "en": "Nothing worth hauling from here, as far as I know."
       }
     },
     {
@@ -89144,17 +89144,17 @@
         "key": "dialogueResponse.5"
       },
       "text": {
-        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details.",
-        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel."
+        "en": "Back already? Your job's still open.",
+        "de": "Schon wieder da? Dein Auftrag ist noch offen."
       },
       "hash": {
-        "en": "4d8971971634d272ef06d7d4fa5ab305af3649f26a9ac239a8e621e0cdf1fdbf",
-        "de": "773947bea7c1b9dbf0909f3eebf0768f2460e05a445b48fe6297f1beef241465"
+        "en": "00e23ebd59e342676020669aba21f5acc3f980fb233d828e71e50e69ad43fc1f",
+        "de": "e58d00b3d350e77676209eb1418839d0c8611cb860f3deeaae2593f11acba10e"
       },
       "flags": [],
       "spoken": {
-        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel.",
-        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details."
+        "de": "Schon wieder da? Dein Auftrag ist noch offen.",
+        "en": "Back already? Your job's still open."
       }
     },
     {
@@ -89374,17 +89374,17 @@
         "key": "sela-orr.lines.0"
       },
       "text": {
-        "en": "The glass gardens are open to flight crews between shifts. The market pays well for fresh supplies.",
-        "de": "Die Glasgärten stehen Flugbesatzungen zwischen den Schichten offen. Der Markt zahlt gut für frische Vorräte."
+        "en": "I open the glass gardens early for the night shift. Some of those pilots sleep right through sunrise.",
+        "de": "Für die Nachtschicht mache ich die Glasgärten früher auf. Manche Piloten verschlafen glatt den Sonnenaufgang."
       },
       "hash": {
-        "en": "0212a276cc76da8ab25827ffe5ba408400ce261646c1b154de48b31227e83d6b",
-        "de": "ddcfecbfd6b36d41ae0a202c62589ac748e35690c4c84d4d96850f004c6cc28e"
+        "en": "cc2ef6db660595e360b0f1a835ef25dc806540970585690f81cf84cd363c005c",
+        "de": "8da877ea4918ddc80e2693a5450d17255dc17fe36c86afb2133396c3e11dd8f7"
       },
       "flags": [],
       "spoken": {
-        "de": "Die Glasgärten stehen Flugbesatzungen zwischen den Schichten offen. Der Markt zahlt gut für frische Vorräte.",
-        "en": "The glass gardens are open to flight crews between shifts. The market pays well for fresh supplies."
+        "de": "Für die Nachtschicht mache ich die Glasgärten früher auf. Manche Piloten verschlafen glatt den Sonnenaufgang.",
+        "en": "I open the glass gardens early for the night shift. Some of those pilots sleep right through sunrise."
       }
     },
     {
@@ -89397,12 +89397,12 @@
         "key": "dialogueResponse.0"
       },
       "text": {
-        "en": "You still have {title} on your slate. Check the contract for the next step before you launch.",
-        "de": "Der Auftrag {title} steht noch auf deiner Liste. Prüfe vor dem Start den nächsten Schritt."
+        "en": "You've still got {title} to finish.",
+        "de": "Du hast {title} noch offen."
       },
       "hash": {
-        "en": "6e8b28456eded95a9c8337c08fad069610a657962f6613c00c1e5d1deddc1b74",
-        "de": "2c491e02a1acdbe4946246d77d8f256ab3bdbebf1bbf2f7a1fe2247fd83bc5e3"
+        "en": "38a7fe0809961a3c3b5833110611d776d79ce684496e0ac67480961b6bdeaf92",
+        "de": "5c2a1c8609c81ee533acb24c901b3157c96f8a2301edd1f9b818350699035d51"
       },
       "flags": [
         "placeholder"
@@ -89420,12 +89420,12 @@
         "key": "dialogueResponse.1"
       },
       "text": {
-        "en": "There are {count} live postings on the local board. Read the route and risks before you put down a bond.",
-        "de": "Auf der lokalen Tafel hängen {count} aktuelle Aufträge. Lies Route und Risiken, bevor du Kaution hinterlegst."
+        "en": "{count} jobs on the board today.",
+        "de": "Heute hängen {count} Aufträge am Brett."
       },
       "hash": {
-        "en": "c9e699b15ec286b881e9be80b285d2455d408f523da0f7536275c837d494c5f2",
-        "de": "8897bd587eb3a6bd23649bb17b2cd56924f9c0d1289e8c1b771e06c96901e51b"
+        "en": "8d2ade5ee068cb8bcd26efb7fa6fab488596ff95c0e031d86429b70d2f6a79a4",
+        "de": "72d58a305495e944dfbb26901c885d5ed3270fc9405dd1ebe862ad31e6a0f95b"
       },
       "flags": [
         "placeholder"
@@ -89443,17 +89443,17 @@
         "key": "dialogueResponse.2"
       },
       "text": {
-        "en": "Nothing fresh is posted right now. Check back after the board turns over.",
-        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
+        "en": "Nothing new on the board.",
+        "de": "Nichts Neues am Brett."
       },
       "hash": {
-        "en": "af004e2282aff1281f1a52e12bcf826e8aeb51413567082f9aa7227bbe30f349",
-        "de": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc"
+        "en": "d3e63c9f49894efe93862570081dbe07f24caa597cd6053bbe9d215fd9175853",
+        "de": "d1d2cef3342d61bdaf9479cf14b94b9c533367605581788f810347dd2377d205"
       },
       "flags": [],
       "spoken": {
-        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
-        "en": "Nothing fresh is posted right now. Check back after the board turns over."
+        "de": "Nichts Neues am Brett.",
+        "en": "Nothing new on the board."
       }
     },
     {
@@ -89466,17 +89466,17 @@
         "key": "dialogueResponse.3"
       },
       "text": {
-        "en": "No clean margin stands out on the prices we know. Visit another port and bring back a fresh quote.",
-        "de": "Bei den bekannten Preisen zeichnet sich keine sichere Marge ab. Besuche einen anderen Hafen und bring ein frisches Angebot mit."
+        "en": "Nothing worth hauling from here, as far as I know.",
+        "de": "Soweit ich weiß, lohnt sich von hier aus gerade keine Fuhre."
       },
       "hash": {
-        "en": "fb238ffaa4e439f3e0ec5f3fe0e92fc7e5cca270ab9b7eca0ad8ada201eef02d",
-        "de": "26375aae9970892ae8088f2134cb4bcd7751e181ef6b1e9f87c4cb15d9f557a6"
+        "en": "6a840f68b79b12bdbf4557b016742793b09973e4746c0dfcff94b724f6bdceb1",
+        "de": "0bb59a11e26e04bc4e0feafa229bcf06d46021d9edcbb0ae11849a7fbc436adf"
       },
       "flags": [],
       "spoken": {
-        "de": "Bei den bekannten Preisen zeichnet sich keine sichere Marge ab. Besuche einen anderen Hafen und bring ein frisches Angebot mit.",
-        "en": "No clean margin stands out on the prices we know. Visit another port and bring back a fresh quote."
+        "de": "Soweit ich weiß, lohnt sich von hier aus gerade keine Fuhre.",
+        "en": "Nothing worth hauling from here, as far as I know."
       }
     },
     {
@@ -89512,17 +89512,17 @@
         "key": "dialogueResponse.5"
       },
       "text": {
-        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details.",
-        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel."
+        "en": "Back already? Your job's still open.",
+        "de": "Schon wieder da? Dein Auftrag ist noch offen."
       },
       "hash": {
-        "en": "4d8971971634d272ef06d7d4fa5ab305af3649f26a9ac239a8e621e0cdf1fdbf",
-        "de": "773947bea7c1b9dbf0909f3eebf0768f2460e05a445b48fe6297f1beef241465"
+        "en": "00e23ebd59e342676020669aba21f5acc3f980fb233d828e71e50e69ad43fc1f",
+        "de": "e58d00b3d350e77676209eb1418839d0c8611cb860f3deeaae2593f11acba10e"
       },
       "flags": [],
       "spoken": {
-        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel.",
-        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details."
+        "de": "Schon wieder da? Dein Auftrag ist noch offen.",
+        "en": "Back already? Your job's still open."
       }
     },
     {
@@ -90315,17 +90315,17 @@
         "key": "dialogue.convoy.weak"
       },
       "text": {
-        "de": "Nur noch Rauschen. Komm näher ran, dann können wir reden.",
-        "en": "Nothing but static. Get closer and we can talk."
+        "de": "Ich kann dich kaum hören.",
+        "en": "I can barely hear you."
       },
       "hash": {
-        "de": "8dd74e4fa95e712de0b938e279a9e8ff7c5ef5529683a7dc187959f56a073ce4",
-        "en": "61dbaceb2648d9c7c4333f868b09c09208ae5c0637ca5860f59f13bb91af0f68"
+        "de": "147b3acc8c62e4aa5634349029538dcef9ae42336109b36220df10eacc867325",
+        "en": "fb99811fa6dfbb0f7328488dea318d756fa401daf4f7d622064656ad268191ea"
       },
       "flags": [],
       "spoken": {
-        "de": "Nur noch Rauschen. Komm näher ran, dann können wir reden.",
-        "en": "Nothing but static. Get closer and we can talk."
+        "de": "Ich kann dich kaum hören.",
+        "en": "I can barely hear you."
       },
       "voice": "civil-c"
     },
@@ -90339,18 +90339,19 @@
         "key": "dialogue.debris.joined"
       },
       "text": {
-        "de": "Wir hängen an deiner Spur. Hülle {hull}%, Sturm in {clock}. Wenn du zu weit rausfliegst, sehen wir die Brocken zu spät.",
-        "en": "We are on your trail. Hull {hull}%, storm in {clock}. If you go wide, we see the metal too late."
+        "de": "Wir sind direkt hinter dir.",
+        "en": "We're right behind you."
       },
       "hash": {
-        "de": "3dfaa6cf0e5d2c0d6094ad60135a63fa1f9f80cc7687dde1f021623d6ee983d3",
-        "en": "8da36618988818b97073fd31c6a547272bf320126f67f38bdc68dcc81956f3a5"
+        "de": "7aa1dcca45b1cbc9093d180921bf8893fb087f1902fc3c9592c6861c38942c2f",
+        "en": "d8df9b8bcec133c836081e2a7d6de53ddad59c7c33af404b68057fdfb2be4b7e"
       },
-      "flags": [
-        "placeholder"
-      ],
-      "silent": true,
-      "reason": "runtime value: hull"
+      "flags": [],
+      "spoken": {
+        "de": "Wir sind direkt hinter dir.",
+        "en": "We're right behind you."
+      },
+      "voice": "civil-d"
     },
     {
       "id": "stock-distress.distressdata.dialogue.debris.scene-tail",
@@ -90362,17 +90363,17 @@
         "key": "dialogue.debris.scene-tail"
       },
       "text": {
-        "de": "Komm längsseits, dann wirf deine Bojen — wir hängen uns an deine Spur.",
-        "en": "Come alongside, drop your beacons, and we will follow your trail."
+        "de": "Wir brauchen eine Bojenspur durch die Trümmer.",
+        "en": "We need a trail of beacons through the debris."
       },
       "hash": {
-        "de": "a2697b47c41a0d5e8ffc30cc79ad76aff921050caba028804bb0c5ec7d571aa1",
-        "en": "761a44919d1ffb97a89b0b1730ef3acc96778d3298fef6377dd4b9bb0a1952da"
+        "de": "da305c5d375b52c71c6d6d87fc968ac1153225df1ccd9fd150deefccf31ae1d2",
+        "en": "aeef58e993f88dfe9cf043e8221af4fdfaadc1cef773ac45e260998af88aab82"
       },
       "flags": [],
       "spoken": {
-        "de": "Komm längsseits, dann wirf deine Bojen — wir hängen uns an deine Spur.",
-        "en": "Come alongside, drop your beacons, and we will follow your trail."
+        "de": "Wir brauchen eine Bojenspur durch die Trümmer.",
+        "en": "We need a trail of beacons through the debris."
       },
       "voice": "civil-d"
     },
@@ -90386,18 +90387,19 @@
         "key": "dialogue.debris.waiting"
       },
       "text": {
-        "de": "Wir halten Position — unser Nav ist tot. Komm längsseits, dann legen wir die Spur zusammen. Hülle {hull}%, Sturm in {clock}.",
-        "en": "We are holding position — our nav is dead. Come alongside and we do this together. Hull {hull}%, storm in {clock}."
+        "de": "Wir halten die Position. Kannst du längsseits kommen?",
+        "en": "We're holding here. Can you come alongside?"
       },
       "hash": {
-        "de": "f000a5c4a9b2382aecc0c8c340db81010a5283a8f3d9b83cf483320c98eecbbe",
-        "en": "f8ad825ab583da8bb04d187143d115287c1d43518d15e463ddb4dc918be7019b"
+        "de": "457ded8913457a2d3ae0b3665c24fa0545adc4c5edcb347ea8ee4aad9e3b8807",
+        "en": "d704174b3987e9c80418911691b561706f6eb70e275b68401ecc84edb30154e9"
       },
-      "flags": [
-        "placeholder"
-      ],
-      "silent": true,
-      "reason": "runtime value: hull"
+      "flags": [],
+      "spoken": {
+        "de": "Wir halten die Position. Kannst du längsseits kommen?",
+        "en": "We're holding here. Can you come alongside?"
+      },
+      "voice": "civil-a"
     },
     {
       "id": "stock-distress.distressdata.dialogue.disabled.short.0",
@@ -90409,12 +90411,12 @@
         "key": "dialogue.disabled.short.0"
       },
       "text": {
-        "de": "Ich brauche {parts} Einheiten Ersatzteile, und ich habe keine. Eine Reparaturdrohne tut es auch — oder du kommst selbst rüber und hilfst bei der Reparatur.",
-        "en": "I need {parts} units of parts, and I have none. A repair drone would do it too — or you come aboard and help with the repairs."
+        "de": "Noch {parts} Einheiten Ersatzteile, dann läuft alles wieder.",
+        "en": "{parts} units of parts and we're running again."
       },
       "hash": {
-        "de": "56b0b5b17e3df37220bcc2a450f59a33a626371f0812427b3f8f6ecf134fe485",
-        "en": "758e49d7fadc3952571a1086ec729e6b654577d4b5401f7b3995e8f063cc7a5f"
+        "de": "e5d50502376aa641b8f4a985eda046f6886f570b6242a0b2ba1e11ea83c74c85",
+        "en": "0057a1624e1fb93cb7611229ffd740a5a3f54dd7fd185fe815566fe02e925a60"
       },
       "flags": [
         "placeholder"
@@ -90432,17 +90434,17 @@
         "key": "dialogue.disabled.short.1"
       },
       "text": {
-        "de": "Ich brauche eine Einheit Ersatzteile, und ich habe keine. Eine Reparaturdrohne tut es auch — oder du kommst selbst rüber und hilfst bei der Reparatur.",
-        "en": "I need one unit of parts, and I have none. A repair drone would do it too — or you come aboard and help with the repairs."
+        "de": "Eine Einheit Ersatzteile, dann läuft alles wieder.",
+        "en": "One unit of parts and we're running again."
       },
       "hash": {
-        "de": "fea6e81e29c1472abdba4d52586c09b3bd5f92b6376c49d5241a87437a817a8c",
-        "en": "9780600620bc2eb32f5ee5d85b648154d69b220d0ec785650e0f833788c7941d"
+        "de": "9a3e875ee0b69e5d6b4e8c125be1d8e6d7c3c7c8312e4301807bc335e4ada6f8",
+        "en": "70e77d4d265a1997079eae643640ae2f86e6e053b9a87d1bcfc714c38448c385"
       },
       "flags": [],
       "spoken": {
-        "de": "Ich brauche eine Einheit Ersatzteile, und ich habe keine. Eine Reparaturdrohne tut es auch — oder du kommst selbst rüber und hilfst bei der Reparatur.",
-        "en": "I need one unit of parts, and one have none. A repair drone would do it too — or you come aboard and help with the repairs."
+        "de": "Eine Einheit Ersatzteile, dann läuft alles wieder.",
+        "en": "One unit of parts and we're running again."
       },
       "voice": "civil-a"
     },
@@ -90456,18 +90458,19 @@
         "key": "dialogue.disabled.supplied.0"
       },
       "text": {
-        "de": "Du hast die {parts} Einheiten an Bord, oder? Eine Reparaturdrohne tut es auch — oder du kommst selbst rüber und hilfst bei der Reparatur.",
-        "en": "You have the {parts} units aboard, right? A repair drone would do it too — or you come aboard and help with the repairs."
+        "de": "Du hast die Teile? Dann kommen wir hier weg.",
+        "en": "You've got the parts? Then we're running again."
       },
       "hash": {
-        "de": "43cb4f79a0b1b587345a6eab3dec1f0e87251ef829192f354680070d68c4a6c1",
-        "en": "2f3d88fc996bbb6dd3e8fa95c2b3c03a44936c526bed439b716456f4c5e4d8f1"
+        "de": "944bdeb67ed111b9d7789ccf1a16c64009262ce9c505b0f186a92ddd410002b5",
+        "en": "f034ab6adbdbc47cb317dcdf2af55e49c59cabaf1c6ae30ab33da39c6dc85df7"
       },
-      "flags": [
-        "placeholder"
-      ],
-      "silent": true,
-      "reason": "runtime value: parts"
+      "flags": [],
+      "spoken": {
+        "de": "Du hast die Teile? Dann kommen wir hier weg.",
+        "en": "You've got the parts? Then we're running again."
+      },
+      "voice": "civil-b"
     },
     {
       "id": "stock-distress.distressdata.dialogue.disabled.supplied.1",
@@ -90479,19 +90482,23 @@
         "key": "dialogue.disabled.supplied.1"
       },
       "text": {
-        "de": "Du hast die eine Einheit an Bord, oder? Eine Reparaturdrohne tut es auch — oder du kommst selbst rüber und hilfst bei der Reparatur.",
-        "en": "You have the one unit aboard, right? A repair drone would do it too — or you come aboard and help with the repairs."
+        "de": "Du hast die Teile? Dann kommen wir hier weg.",
+        "en": "You've got the parts? Then we're running again."
       },
       "hash": {
-        "de": "df16d8b0d360445376834ed3e507cfa1c725e7fb4f44ab11d24d5fff60044b45",
-        "en": "5843999fc80b4dc28eb73d3f408ff2dd512489d5358027344e8fc764675a2555"
+        "de": "944bdeb67ed111b9d7789ccf1a16c64009262ce9c505b0f186a92ddd410002b5",
+        "en": "f034ab6adbdbc47cb317dcdf2af55e49c59cabaf1c6ae30ab33da39c6dc85df7"
       },
       "flags": [],
       "spoken": {
-        "de": "Du hast die eine Einheit an Bord, oder? Eine Reparaturdrohne tut es auch — oder du kommst selbst rüber und hilfst bei der Reparatur.",
-        "en": "You have the one unit aboard, right? A repair drone would do it too — or you come aboard and help with the repairs."
+        "de": "Du hast die Teile? Dann kommen wir hier weg.",
+        "en": "You've got the parts? Then we're running again."
       },
-      "voice": "civil-b"
+      "voice": "civil-b",
+      "recordingId": {
+        "en": "stock-distress.distressdata.dialogue.disabled.supplied.0",
+        "de": "stock-distress.distressdata.dialogue.disabled.supplied.0"
+      }
     },
     {
       "id": "stock-distress.distressdata.dialogue.dispute.account.0",
@@ -90646,17 +90653,17 @@
         "key": "dialogue.jettison.full"
       },
       "text": {
-        "de": "Dein Laderaum ist voll — schaff Platz und komm wieder.",
-        "en": "Your hold is full — make room and come back."
+        "de": "Dein Frachtraum ist voll.",
+        "en": "Your hold is full."
       },
       "hash": {
-        "de": "413e378bddb3ea0a0036c9d180f11b466e0705ba440984377ac0489b85f4702a",
-        "en": "40e971c6c9cf47d4a89084e5d482ff08109d68dcee84fe2596f4d1e76307ba12"
+        "de": "ed091fff1af4eade367381564a04b07ddcc844b5cd5dca1404857c89f44b53bb",
+        "en": "0ebd6d556317d04b6a9a33b5ca8290bbf47057c403cd196a0901b2bdda37f377"
       },
       "flags": [],
       "spoken": {
-        "de": "Dein Laderaum ist voll — schaff Platz und komm wieder.",
-        "en": "Your hold is full — make room and come back."
+        "de": "Dein Frachtraum ist voll.",
+        "en": "Your hold is full."
       },
       "voice": "civil-d"
     },
@@ -90718,18 +90725,18 @@
         "key": "dialogue.power.charged"
       },
       "text": {
-        "de": "Dein Kondensator zeigt {charge}. {energy} davon bringen unseren Reaktor wieder in Gang.",
-        "en": "Your capacitor reads {charge}. {energy} of that gets our reactor going again."
+        "de": "Mit {energy} aus deinem Kondensator kommen wir wieder in Gang.",
+        "en": "{energy} from your capacitor gets us going."
       },
       "hash": {
-        "de": "22f56d22fb48fa4ad15702d26934de59e51787901ddf7feb11fb83180ff97056",
-        "en": "973399ecc72df1a312ac7625647c876f687a834ac3ae65a4aab3cb0886947172"
+        "de": "cd2ee6ce425740798dd048677c172acc832ea67d77e7d787e8e187776b51e03a",
+        "en": "8b38a9a9a892122ae7fc4194cd8a608b526fc64f9733d5d69a737757ce890fde"
       },
       "flags": [
         "placeholder"
       ],
       "silent": true,
-      "reason": "runtime value: charge"
+      "reason": "runtime value: energy"
     },
     {
       "id": "stock-distress.distressdata.dialogue.power.low",
@@ -90741,18 +90748,19 @@
         "key": "dialogue.power.low"
       },
       "text": {
-        "de": "Dein Kondensator zeigt nur {charge}. Das reicht nicht für unseren Reaktor.",
-        "en": "Your capacitor only reads {charge}. That will not restart our reactor."
+        "de": "Das reicht nicht, um den Reaktor zu starten.",
+        "en": "That's not enough to restart us."
       },
       "hash": {
-        "de": "81de2e2ee43e5e1a9e6a38710120c7a641ac99545d6cdc1887d5937b4d04c4bd",
-        "en": "43510384e927d72fe10fa4abd8aeda5b70dac60b83c0e057c0b6e0804f7a11a7"
+        "de": "595e654ede9c719538f4e3f71e2660f59fc05ebf635a7ac23e476356c5737168",
+        "en": "b5506fec248acd4ff538f1a1e6135872cd5115356e35dca3cb38c33d40695685"
       },
-      "flags": [
-        "placeholder"
-      ],
-      "silent": true,
-      "reason": "runtime value: charge"
+      "flags": [],
+      "spoken": {
+        "de": "Das reicht nicht, um den Reaktor zu starten.",
+        "en": "That's not enough to restart us."
+      },
+      "voice": "civil-c"
     },
     {
       "id": "stock-distress.distressdata.disabled.0.arrival",
@@ -91764,17 +91772,17 @@
         "key": "chooseDistress.escape.showPilotLine.1"
       },
       "text": {
-        "de": "Kurs empfangen. Wir halten Position im Feld — komm längsseits, dann hängen wir uns an deine Spur.",
-        "en": "Vector received. We are holding position in the field — come alongside and we are on your trail."
+        "de": "Kurs empfangen. Wir halten die Position im Feld.",
+        "en": "Vector received. Holding position in the field."
       },
       "hash": {
-        "de": "900fd08d11e3447bbc6b5ff219e22c67744e6cd37a64c0409e0578b6f3952a23",
-        "en": "544eac6e3ed817203dc26eae7870f238f99d9483fd4ad35866f974866e14ad75"
+        "de": "4ee673adbdbdfe69404b941b5fefad076608387a5cf926b4d84dd194c97d7386",
+        "en": "0ecd703f07e892c0fd8305f8d9dab8bfa3f2d04ea3dad5389d0654bb2c1b9e18"
       },
       "flags": [],
       "spoken": {
-        "de": "Kurs empfangen. Wir halten Position im Feld — komm längsseits, dann hängen wir uns an deine Spur.",
-        "en": "Vector received. We are holding position in the field — come alongside and we are on your trail."
+        "de": "Kurs empfangen. Wir halten die Position im Feld.",
+        "en": "Vector received. Holding position in the field."
       },
       "voice": "civil-c"
     },
@@ -104790,17 +104798,17 @@
         "key": "vitti-dall.lines.0"
       },
       "text": {
-        "en": "Go down the deep cut to see both scales. We sell ore straight off the upper deck. The furnaces at Ember Quarry buy raw loads.",
-        "de": "Flieg in den tiefen Einschnitt, dann siehst du beide Waagen. Wir verkaufen das Erz direkt am oberen Deck. Die Schmelzöfen von Ember Quarry nehmen ganze Ladungen Roherz ab."
+        "en": "I weigh every load that leaves the upper deck. Most of it’s ore for Ember Quarry.",
+        "de": "Ich wiege jede Ladung, die vom Oberdeck geht. Meistens ist es Erz für Ember Quarry."
       },
       "hash": {
-        "en": "d74f2d3246e73d6ad5fe7d15a647f8c27a15eafa67fa15cdeaf5baa4896f63f8",
-        "de": "086ee6e8fa0ea9609361b1f5efe5df2d095eca64a66748148133b5dbc5fa79d1"
+        "en": "8b1d195772a7d6335f576b760d1cc78eaef9dc167e14b53ed39ff181b45d213a",
+        "de": "b371dbfd97248a5310c2e5fcde95775d6cda1dc2afe065d71e48799f233bd24b"
       },
       "flags": [],
       "spoken": {
-        "de": "Flieg in den tiefen Einschnitt, dann siehst du beide Waagen. Wir verkaufen das Erz direkt am oberen Deck. Die Schmelzöfen von Ember Quarry nehmen ganze Ladungen Roherz ab.",
-        "en": "Go down the deep cut to see both scales. We sell ore straight off the upper deck. The furnaces at Ember Quarry buy raw loads."
+        "de": "Ich wiege jede Ladung, die vom Oberdeck geht. Meistens ist es Erz für Ember Quarry.",
+        "en": "I weigh every load that leaves the upper deck. Most of it’s ore for Ember Quarry."
       }
     },
     {
@@ -104813,12 +104821,12 @@
         "key": "dialogueResponse.0"
       },
       "text": {
-        "en": "You still have {title} on your slate. Check the contract for the next step before you launch.",
-        "de": "Der Auftrag {title} steht noch auf deiner Liste. Prüfe vor dem Start den nächsten Schritt."
+        "en": "You've still got {title} to finish.",
+        "de": "Du hast {title} noch offen."
       },
       "hash": {
-        "en": "6e8b28456eded95a9c8337c08fad069610a657962f6613c00c1e5d1deddc1b74",
-        "de": "2c491e02a1acdbe4946246d77d8f256ab3bdbebf1bbf2f7a1fe2247fd83bc5e3"
+        "en": "38a7fe0809961a3c3b5833110611d776d79ce684496e0ac67480961b6bdeaf92",
+        "de": "5c2a1c8609c81ee533acb24c901b3157c96f8a2301edd1f9b818350699035d51"
       },
       "flags": [
         "placeholder"
@@ -104836,12 +104844,12 @@
         "key": "dialogueResponse.1"
       },
       "text": {
-        "en": "There are {count} live postings on the local board. Read the route and risks before you put down a bond.",
-        "de": "Auf der lokalen Tafel hängen {count} aktuelle Aufträge. Lies Route und Risiken, bevor du Kaution hinterlegst."
+        "en": "{count} jobs on the board today.",
+        "de": "Heute hängen {count} Aufträge am Brett."
       },
       "hash": {
-        "en": "c9e699b15ec286b881e9be80b285d2455d408f523da0f7536275c837d494c5f2",
-        "de": "8897bd587eb3a6bd23649bb17b2cd56924f9c0d1289e8c1b771e06c96901e51b"
+        "en": "8d2ade5ee068cb8bcd26efb7fa6fab488596ff95c0e031d86429b70d2f6a79a4",
+        "de": "72d58a305495e944dfbb26901c885d5ed3270fc9405dd1ebe862ad31e6a0f95b"
       },
       "flags": [
         "placeholder"
@@ -104859,17 +104867,17 @@
         "key": "dialogueResponse.2"
       },
       "text": {
-        "en": "Nothing fresh is posted right now. Check back after the board turns over.",
-        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
+        "en": "Nothing new on the board.",
+        "de": "Nichts Neues am Brett."
       },
       "hash": {
-        "en": "af004e2282aff1281f1a52e12bcf826e8aeb51413567082f9aa7227bbe30f349",
-        "de": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc"
+        "en": "d3e63c9f49894efe93862570081dbe07f24caa597cd6053bbe9d215fd9175853",
+        "de": "d1d2cef3342d61bdaf9479cf14b94b9c533367605581788f810347dd2377d205"
       },
       "flags": [],
       "spoken": {
-        "de": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
-        "en": "Nothing fresh is posted right now. Check back after the board turns over."
+        "de": "Nichts Neues am Brett.",
+        "en": "Nothing new on the board."
       }
     },
     {
@@ -104882,17 +104890,17 @@
         "key": "dialogueResponse.3"
       },
       "text": {
-        "en": "No clean margin stands out on the prices we know. Visit another port and bring back a fresh quote.",
-        "de": "Bei den bekannten Preisen zeichnet sich keine sichere Marge ab. Besuche einen anderen Hafen und bring ein frisches Angebot mit."
+        "en": "Nothing worth hauling from here, as far as I know.",
+        "de": "Soweit ich weiß, lohnt sich von hier aus gerade keine Fuhre."
       },
       "hash": {
-        "en": "fb238ffaa4e439f3e0ec5f3fe0e92fc7e5cca270ab9b7eca0ad8ada201eef02d",
-        "de": "26375aae9970892ae8088f2134cb4bcd7751e181ef6b1e9f87c4cb15d9f557a6"
+        "en": "6a840f68b79b12bdbf4557b016742793b09973e4746c0dfcff94b724f6bdceb1",
+        "de": "0bb59a11e26e04bc4e0feafa229bcf06d46021d9edcbb0ae11849a7fbc436adf"
       },
       "flags": [],
       "spoken": {
-        "de": "Bei den bekannten Preisen zeichnet sich keine sichere Marge ab. Besuche einen anderen Hafen und bring ein frisches Angebot mit.",
-        "en": "No clean margin stands out on the prices we know. Visit another port and bring back a fresh quote."
+        "de": "Soweit ich weiß, lohnt sich von hier aus gerade keine Fuhre.",
+        "en": "Nothing worth hauling from here, as far as I know."
       }
     },
     {
@@ -104928,17 +104936,17 @@
         "key": "dialogueResponse.5"
       },
       "text": {
-        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details.",
-        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel."
+        "en": "Back already? Your job's still open.",
+        "de": "Schon wieder da? Dein Auftrag ist noch offen."
       },
       "hash": {
-        "en": "4d8971971634d272ef06d7d4fa5ab305af3649f26a9ac239a8e621e0cdf1fdbf",
-        "de": "773947bea7c1b9dbf0909f3eebf0768f2460e05a445b48fe6297f1beef241465"
+        "en": "00e23ebd59e342676020669aba21f5acc3f980fb233d828e71e50e69ad43fc1f",
+        "de": "e58d00b3d350e77676209eb1418839d0c8611cb860f3deeaae2593f11acba10e"
       },
       "flags": [],
       "spoken": {
-        "de": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel.",
-        "en": "Back already? Your contract is still active. If the situation changed, the board has the current details."
+        "de": "Schon wieder da? Dein Auftrag ist noch offen.",
+        "en": "Back already? Your job's still open."
       }
     },
     {

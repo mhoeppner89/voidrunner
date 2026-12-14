@@ -38,7 +38,7 @@ test('checked-in voice script matches authored cues and separates distress dialo
     assert.ok(script.lines.every(l=>l.text.de && l.text.en && ['radio','station'].includes(l.context)));
     assert.ok(script.lines.some(l=>l.speaker==='paul' && l.context==='radio' && l.register==='urgent'));
     assert.ok(script.lines.some(l=>l.text.en.includes('Our beacon has been here') && !l.text.en.includes('Both have papers')));
-    assert.ok(script.lines.some(l=>l.text.en.startsWith('Your capacitor reads {charge}') && l.flags.includes('placeholder')));
+    assert.ok(script.lines.some(l=>l.text.en.startsWith('{energy} from your capacitor') && l.flags.includes('placeholder')));
 });
 
 test('daily quota survives restarts, resets at UTC midnight, and counts failed or released requests', t => {

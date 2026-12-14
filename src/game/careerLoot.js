@@ -194,7 +194,7 @@ export function updateCombatLoot(session,dt=0){
   if(blocked){
    const warnings=session.lootFullWarningAt??=new WeakMap(),now=session.save.world.time;
    if(now>=(warnings.get(wreck)??-Infinity)){
-    session.ui.pushEvent?.(t('Your cargo hold is full. Sell or jettison cargo to make room.'),'warning',2400,t('CARGO FULL'));
+    session.ui.pushEvent?.(t('Cargo hold full.'),'warning',2400,t('CARGO FULL'));
     session.audio?.play('deny',.55);
     warnings.set(wreck,now+3);
    }
@@ -212,7 +212,7 @@ export function recoverWreckEntry(session,wreckId,entryId){
  if(session.arena)return {ok:false,code:'Career salvage only.'};
  const wreck=session.save.world.combatWrecks?.[wreckId];
  if(!wreck||wreck.systemId!==session.save.player.systemId)return {ok:false,code:'Loot is unavailable.'};
- if(wreck.ownerMustLeave)return {ok:false,code:'Move clear before collecting dropped cargo.'};
+ if(wreck.ownerMustLeave)return {ok:false,code:'Dropped cargo too close.'};
  if(session.save.world.time<(wreck.collectAfter??0))return {ok:false,code:'Loot is not ready for collection.'};
  if(!lootInReach(session,wreck.position,session.playerStats().lootRange??0,false,wreck.id,false))return {ok:false,code:'Loot is outside collection range.'};
  if(session.lineBlocked?.(session.tmpP3.fromArray(session.save.player.position),session.tmpP4.fromArray(wreck.position),wreck.id))return {ok:false,code:'BEAM OBSTRUCTED'};

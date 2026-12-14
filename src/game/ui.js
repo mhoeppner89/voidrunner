@@ -3440,20 +3440,15 @@ export class GameUI {
                 content.scrollTop = prevScroll;
         }
     }
-    // The syndicate berth's receipt: while the current visit arrived below the
-    // radar, the dock screen keeps a saved notice showing what the berth cost
-    // and what this dock's ledger remembers — plus how close the ledger is to
-    // opening the smuggler's den.
+    // The receipt belongs to this visit only.
     renderDockNotice() {
         const arrival = this.save?.world?.syndicateArrival;
         if (!arrival || arrival.locationId !== this.dockLocation)
             return '';
-        const paidHere = this.save.world.underworld?.[this.dockLocation] ?? 0;
-        const denReady = paidHere >= SYNDICATE_DEN_FAVOR;
         return `
       <div class="dock-notice syndicate-notice">
         <b>${t('SYNDICATE BERTH · {credits} PAID', { credits: formatCredits(arrival.fee) })}</b>
-        <span>${t('This dock did not report your arrival. Ledger: {credits} paid to date', { credits: formatCredits(paidHere) })}${denReady ? t(' — the smuggler\'s den is open to you.') : t(' — {credits} more buys the den.', { credits: formatCredits(SYNDICATE_DEN_FAVOR - paidHere) })}</span>
+        <span>${t('This dock did not report your arrival.')}${this.denUnlockedAt(this.dockLocation) ? t(' The smuggler\'s den is open to you.') : ''}</span>
       </div>`;
     }
     renderTutorialNotice() {
@@ -3539,8 +3534,8 @@ export class GameUI {
         <div class="syndicate-card-panel">
           <span class="syndicate-card-eyebrow">${t('UNLICENSED ARRIVAL · THIS DOCK DID NOT REPORT YOU')}</span>
           <h3>${t('Syndicate berth')}</h3>
-          <p>${t('The station took your landing, but the ledger has no manifest for you. Pay the berth fee — or launch back into space.')}</p>
-          <div class="syndicate-card-fee"><span>${t('BERTH FEE')}</span><b>${formatCredits(pending.fee)}</b><small>${affordable ? t('Covers this arrival · ledger credit toward the den') : t('You have {credits} — not enough. Launch to leave.', { credits: formatCredits(this.save.player.credits) })}</small></div>
+          <p>${t('No manifest on file.')}</p>
+          <div class="syndicate-card-fee"><span>${t('BERTH FEE')}</span><b>${formatCredits(pending.fee)}</b><small>${affordable ? t('For this arrival only') : t('Insufficient funds · {credits} available', { credits: formatCredits(this.save.player.credits) })}</small></div>
           <div class="syndicate-card-actions">
             <button type="button" data-ui-command="syndicate-pay" ${affordable ? '' : 'disabled'} aria-label="${t('Pay the syndicate berth fee')}">${t('PAY')} ${formatCredits(pending.fee)}</button>
             <button type="button" data-ui-command="launch" aria-label="${t('Launch back into space without paying')}">${t('LAUNCH BACK')}</button>
@@ -4013,7 +4008,7 @@ export class GameUI {
         if (topicId === 'work') {
             if (activeMission) {
                 return {
-                    text: t('You still have {title} on your slate. Check the contract for the next step before you launch.', { title: missionTitle(activeMission) }),
+                    text: t('You\'ve still got {title} to finish.', { title: missionTitle(activeMission) }),
                     action: 'missions',
                     actionLabel: t('OPEN ACTIVE CONTRACT'),
                 };
@@ -4021,8 +4016,8 @@ export class GameUI {
             const offers = this.save.world.offers?.[this.dockLocation] ?? [];
             return {
                 text: offers.length
-                    ? t('There are {count} live postings on the local board. Read the route and risks before you put down a bond.', { count: offers.length })
-                    : t('Nothing fresh is posted right now. Check back after the board turns over.'),
+                    ? t('{count} jobs on the board today.', { count: offers.length })
+                    : t('Nothing new on the board.'),
                 action: 'missions',
                 actionLabel: t('OPEN MISSION BOARD'),
             };
@@ -4041,7 +4036,7 @@ export class GameUI {
                 return tip;
             }
             if (!route)
-                return { text: t('No clean margin stands out on the prices we know. Visit another port and bring back a fresh quote.') };
+                return { text: t('Nothing worth hauling from here, as far as I know.') };
             return {
                 text: t('{commodity} is {buyPrice} here. {destination} last paid {sellPrice}; that leaves about {profit} per unit before trouble.', {
                     commodity: t(COMMODITIES[route.commodityId].name),
@@ -4065,7 +4060,7 @@ export class GameUI {
             if (campaignLine)
                 return { text: t(campaignLine) };
             if ((memory.topics?.greeting ?? 0) > 1 && activeMission)
-                return { text: t('Back already? Your contract is still active. If the situation changed, the board has the current details.') };
+                return { text: t('Back already? Your job\'s still open.') };
             return { text: lines[0] ?? t('What do you need?') };
         }
         return { text: lines[0] ?? t('What do you need?') };
@@ -7650,16 +7645,12 @@ export class GameUI {
             const comply = cargo
                 ? `<button type="button" class="primary" data-jettison="${escapeHtml(demand.commodity ?? '')}">${t('JETTISON {label}', { label: standoff.label })}</button>`
                 : `<button type="button" class="primary" data-pay-mug="1" ${affordable ? '' : 'disabled'}>${t('PAY {label}', { label: standoff.label })}</button>`;
-            const terms = cargo
-                ? t('They take the cargo and leave. Fight and they open fire.')
-                : affordable
-                    ? t('They take the toll and leave. Fight and they open fire.')
-                    : t('Credit short by {credits}. Jettison cargo or fight.', { credits: formatCredits(amount - player.credits) });
+            const shortfall = affordable ? '' : t('Short by {credits}.', { credits: formatCredits(amount - player.credits) });
             return `<aside class="standoff-ultimatum" data-tone="danger" role="alert">
             <header><span>${t('PIRATE ULTIMATUM')}</span><em>${t('{seconds}s', { seconds: standoff.secondsLeft })}</em></header>
             <b class="standoff-demand">${escapeHtml(standoff.label)}</b>
             <small>${escapeHtml(who)}</small>
-            <div class="standoff-actions">${comply}<span>${escapeHtml(terms)}</span></div>
+            <div class="standoff-actions">${comply}${shortfall ? `<span>${escapeHtml(shortfall)}</span>` : ''}</div>
           </aside>`;
         })();
         const droneCount = Object.keys(player.droneFleet?.unitsById ?? {}).length;

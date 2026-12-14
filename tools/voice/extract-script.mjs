@@ -85,7 +85,7 @@ function stationScript(add,cast) {
         const key = 'dialogueResponse.'+responseKeys.size;
         responseKeys.set(text,key);
         for (const [id,p] of people) {
-            if (/^(No clean margin|\{commodity\})/.test(text) && !p.marketTipster) continue;
+            if (parents.some(n=>n.type==='IfStatement' && n.test.right?.value==='market') && !p.marketTipster) continue;
             add('ui',key,id,text,station);
         }
     }

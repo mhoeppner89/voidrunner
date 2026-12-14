@@ -502,7 +502,7 @@ export const DistressMethods = {
             return true;
         }
         this.setHyperdriveStatus?.(distressText(['PEILUNG ÜBERNOMMEN · LOG SIEHT DEN KURS', 'BEARING TAKEN · JOURNAL HAS THE COURSE']), 4200, t('BEARING TAKEN'));
-        this.ui?.pushSensor?.(distressText(['Peilung übernommen. Koordinaten im Logbuch, Sprung mit J.', 'Bearing taken. Coordinates are in the journal, jump with J.']), 'info', 5600, t('BEARING TAKEN'));
+        this.ui?.pushSensor?.(distressText(['Notrufkoordinaten gespeichert.', 'Distress coordinates logged.']), 'info', 5600, t('BEARING TAKEN'));
         this.ui?.pushEvent?.(distressText([`Notruf aufgenommen · ${active.caller}`, `Distress call logged · ${active.caller}`]), 'warning', 5200, t('DISTRESS CALL'));
         this.persistSave?.();
         return true;
@@ -1452,7 +1452,7 @@ export const DistressMethods = {
         const gap = distance(active.position, this.save.player.position);
         if (gap > DISTRESS_ANSWER_RANGE) {
             this.setMonitorStatus?.(distressText([`Signal zu schwach · komm auf ${Math.round(DISTRESS_ANSWER_RANGE)} km ran`, `Signal too weak · get within ${Math.round(DISTRESS_ANSWER_RANGE)} km`]), 4200);
-            this.ui?.pushSensor?.(distressText(['Der Notruf ist zu schwach. Folge dem Signal im Logbuch.', 'The signal is too weak. Follow it from the ship journal.']), 'info', 4200, t('WEAK SIGNAL'));
+            this.ui?.pushSensor?.(distressText(['Signal zu schwach.', 'Signal too weak.']), 'info', 4200, t('WEAK SIGNAL'));
             return false;
         }
         if (active.phase === 'signal') this.discoverDistress(active, nowOf(this));
@@ -1709,11 +1709,11 @@ export const DistressMethods = {
                 const burstClock = `${Math.floor(DISTRESS_ESCORT_BURST / 60)}:${String(DISTRESS_ESCORT_BURST % 60).padStart(2, '0')}`;
                 this.ui?.showPilotLine?.(active.caller, distressText(alongside
                     ? ['Kurs empfangen. Wir hängen an deiner Spur — die Front läuft.', 'Vector received. We are on your trail — the front is moving.']
-                    : ['Kurs empfangen. Wir halten Position im Feld — komm längsseits, dann hängen wir uns an deine Spur.', 'Vector received. We are holding position in the field — come alongside and we are on your trail.']
+                    : ['Kurs empfangen. Wir halten die Position im Feld.', 'Vector received. Holding position in the field.']
                 ), 'neutral', 6500, false, ackPortrait?.faction, ackPortrait?.portraitIndex);
                 this.ui?.pushEvent?.(distressText(alongside
-                    ? [`Übergabe · Sonnenfront in ${burstClock} · bleib auf der Spur`, `Handover · solar front in ${burstClock} · stay on the trail`]
-                    : [`Sonnenfront in ${burstClock} · Uhr startet, wenn du längsseits bist`, `Solar front in ${burstClock} · clock starts when you are alongside`]
+                    ? [`Übergabe · Sonnenfront in ${burstClock}`, `Handover · solar front in ${burstClock}`]
+                    : [`Sonnenfront · ${burstClock} ab Übergabe`, `Solar front · ${burstClock} from handover`]
                 ), 'warning', 6200, t('SOLAR FRONT'));
                 this.persistSave?.();
                 return keepOpen();
@@ -1721,7 +1721,7 @@ export const DistressMethods = {
             case 'recover': {
                 if (active.variant !== 'jettison') return {ok: false};
                 if (cargoFree(this.save.player) < 1) {
-                    this.setMonitorStatus?.(distressText(['Laderaum voll · erst Platz schaffen.', 'Hold full · make room first.']), 4200);
+                    this.setMonitorStatus?.(distressText(['Frachtraum voll.', 'Cargo hold full.']), 4200);
                     return keepOpen();
                 }
                 active.phase = 'involved';
@@ -1968,7 +1968,7 @@ export const DistressMethods = {
             if (!p.burstAt) p.burstAt = now + DISTRESS_ESCORT_BURST;
             p.burstStage = 0;
             this.playDistressLine(active, ['Wir hängen an deiner Spur. Die Front läuft — bring uns raus.', 'We are on your trail. The front is moving — get us out.']);
-            this.ui?.pushEvent?.(distressText([`Übergabe · Sonnenfront in ${Math.floor(DISTRESS_ESCORT_BURST / 60)}:${String(DISTRESS_ESCORT_BURST % 60).padStart(2, '0')} · bleib auf der Spur`, `Handover · solar front in ${Math.floor(DISTRESS_ESCORT_BURST / 60)}:${String(DISTRESS_ESCORT_BURST % 60).padStart(2, '0')} · stay on the trail`]), 'warning', 6200, t('SOLAR FRONT'));
+            this.ui?.pushEvent?.(distressText([`Übergabe · Sonnenfront in ${Math.floor(DISTRESS_ESCORT_BURST / 60)}:${String(DISTRESS_ESCORT_BURST % 60).padStart(2, '0')}`, `Handover · solar front in ${Math.floor(DISTRESS_ESCORT_BURST / 60)}:${String(DISTRESS_ESCORT_BURST % 60).padStart(2, '0')}`]), 'warning', 6200, t('SOLAR FRONT'));
             this.setDistressMonitor(active);
         }
         // Until the handover the transport holds its position in the pocket:
@@ -1988,7 +1988,7 @@ export const DistressMethods = {
                 if (stage === 2) {
                     p.beaconsFailed = true;
                     this.playDistressLine(active, ['Eine Minute. Deine Bojen fallen aus — wir sehen nur noch dich.', 'One minute. Your beacons are dropping — we only see you.']);
-                    this.ui?.pushEvent?.(distressText(['Die Sonnenfront erreicht die Bojen. Der Kurs liegt jetzt bei dir.', 'The solar front is taking the beacons. The course is yours now.']), 'danger', 6200, t('BEACONS LOST'));
+                    this.ui?.pushEvent?.(distressText(['Bojensignal wird schwächer.', 'Beacon signal fading.']), 'danger', 6200, t('BEACONS LOST'));
                 }
                 if (stage === 3) this.playDistressLine(active, ['Dreißig Sekunden! Wo bleibt der Vektor?', 'Thirty seconds! Where is the vector?']);
             }

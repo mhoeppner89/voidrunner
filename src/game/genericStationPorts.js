@@ -66,7 +66,7 @@ const originalPorts = [
         services: { bar: true },
         people: [{
             id: 'sela-orr', name: 'Sela Orr', role: 'Promenade host', portraitFaction: 'independents', marketTipster: true,
-            lines: ['The glass gardens are open to flight crews between shifts. The market pays well for fresh supplies.'],
+            lines: ['I open the glass gardens early for the night shift. Some of those pilots sleep right through sunrise.'],
         }],
         trafficHulls: ['torsas', 'mule', 'speedster'],
     },
@@ -144,7 +144,7 @@ const alternatePorts = [
         description: 'Independent crews visit the promenade’s gardens, lounge and market between runs through Helios Verge.',
         people: [{
             id: 'ira-venn', name: 'Ira Venn', role: 'Promenade host', portraitFaction: 'independents', marketTipster: true,
-            lines: ['Take the garden walk while the deck crews turn your ship around. Fresh provisions sell well here.'],
+            lines: ['My regulars used to come for the gardens. Now they come for the fresh bread.'],
         }],
     },
     {
@@ -212,7 +212,7 @@ const thirdPorts = [
         description: 'A resort and market with gardens and lounges for pilots between flights through Helios Verge.',
         people: [{
             id: 'juno-reed', name: 'Juno Reed', role: 'Terrace host', portraitFaction: 'independents', marketTipster: true,
-            lines: ['Take the upper promenade if you have an hour. The terrace kitchens are buying fresh provisions.'],
+            lines: ['I’ve got a wedding on the upper terrace tonight. The kitchen’s asking for fresh supplies.'],
         }],
     },
     {

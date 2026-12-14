@@ -42,7 +42,7 @@ export function normalizeExploration(world){
 }
 function explorationScript(id,save){
  const log=FREIGHTER_LOGS.find(p=>id==='exploration-log-'+p.id);
- if(log){const triangulated=save?.world.exploration?.finale!=='locked'&&FREIGHTER_LOGS.every(p=>save?.world.exploration?.recovered.includes(p.id));return {start:'log',nodes:{log:{text:triangulated?log.text.map((line,i)=>line+'\n\n'+['Peilung abgeschlossen. Du kannst das Wrack im Bordlogbuch anvisieren.','Triangulation complete. You can target the wreck from the ship journal.'][i]):log.text,next:'@end'}}};}
+ if(log){const triangulated=save?.world.exploration?.finale!=='locked'&&FREIGHTER_LOGS.every(p=>save?.world.exploration?.recovered.includes(p.id));return {start:'log',nodes:{log:{text:triangulated?log.text.map((line,i)=>line+'\n\n'+['Peilung abgeschlossen.','Triangulation complete.'][i]):log.text,next:'@end'}}};}
  if(id==='exploration-salvagers')return {start:'offer',nodes:{offer:{
   text:['Hier Sera, Driftglass. Wir haben schon mit der Bergung begonnen. Du suchst offenbar dieselbe Fracht. Mein Angebot: Du nimmst den Reaktor und zwei Barren Gold, wir den Rest. Oder willst du wirklich alles?',
         'Sera, Driftglass. We have already started salvaging here. You seem to be after the same cargo. My offer: you take the reactor and two gold bars, we take the rest. Or do you really want all of it?'],
@@ -51,7 +51,7 @@ function explorationScript(id,save){
 export function explorationJournal(save){
  const state=save.world.exploration;if(!state)return [];
  const rows=FREIGHTER_LOGS.filter(log=>state.recovered.includes(log.id)).map(log=>({title:explorationText(log.title),text:explorationText(log.text)}));
- if(state.finale!=='locked')rows.push({title:'Kestrel Nine',text:explorationText(state.recovered.includes('finale')?['Fracht geborgen.','Cargo recovered.']:state.finale==='shared'?['Fracht mit Driftglass geteilt. Dein Anteil liegt am Wrack.','Cargo shared with Driftglass. Your share is at the wreck.']:state.finale==='won'?['Bergungscrew besiegt. Die Fracht liegt am Wrack.','Salvage crew defeated. The cargo is at the wreck.']:['Drei Peilungen ergeben die letzte Position im freien Raum.','Three bearings reveal the final position in deep space.']),action:state.recovered.includes('finale')?undefined:'navigate'});
+ if(state.finale!=='locked')rows.push({title:'Kestrel Nine',text:explorationText(state.recovered.includes('finale')?['Fracht geborgen.','Cargo recovered.']:state.finale==='shared'?['Fracht mit Driftglass geteilt. Dein Anteil liegt am Wrack.','Cargo shared with Driftglass. Your share is at the wreck.']:state.finale==='won'?['Bergungscrew besiegt. Die Fracht liegt am Wrack.','Salvage crew defeated. The cargo is at the wreck.']:['Wrack im freien Raum geortet.','Wreck located in deep space.']),action:state.recovered.includes('finale')?undefined:'navigate'});
  return rows;
 }
 
