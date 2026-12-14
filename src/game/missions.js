@@ -106,6 +106,49 @@ function combatSite(origin, port, roll, index) {
     return {laneFrom, targetZone:ends[Math.floor(index*ends.length)]};
 }
 
+// A lane belongs to both endpoints. A sweep and a warrant can otherwise
+// share the same interception, even when posted at opposite ends.
+function combatSiteKey(job) {
+    if (job.kind !== 'patrol' && job.kind !== 'bounty') return;
+    const site = job.targetZone ?? job.destination;
+    return job.laneFrom ? [job.laneFrom, site].sort().join('/') : site;
+}
+function conflicts(job, other) {
+    const site = combatSiteKey(job);
+    return site && (site === combatSiteKey(other)
+        || job.targetName && other.kind === 'bounty' && job.targetName === other.targetName);
+}
+function distinctBoard(offers, save) {
+    // Preserve authored and persistent marks. Never change an existing quote.
+    const taken = [...save.activeMissions];
+    const priority = job => job.authored || job.nest || job.rival;
+    const keep = new Set();
+    for (const job of [...offers.filter(priority), ...offers.filter(m => !priority(m))]) {
+        if (!combatSiteKey(job)) continue;
+        if (taken.some(other => conflicts(job, other))) continue;
+        taken.push(job);
+        keep.add(job);
+    }
+    return offers.filter(m => !combatSiteKey(m) || keep.has(m));
+}
+
+// Try unused cover in the same system before giving up a reserved slot.
+// Select before pricing so the quoted bonus and briefing match the site.
+function freeSite(site, origin, port, offers, save) {
+    const used = key => offers.some(m => combatSiteKey(m) === key)
+        || save.activeMissions.some(m => combatSiteKey(m) === key);
+    if (!used(combatSiteKey({...site,kind:'bounty'}))) return site;
+    const system = SYSTEMS[LOCATIONS[port].systemId];
+    const targetZone = systemHideouts(system).find(id => !used(id));
+    if (targetZone) return {targetZone, hideout:true, fieldEntrance:LOCATIONS[targetZone].kind !== 'waypoint'};
+    if (tutorialGateOpen(save)) {
+        const laneFrom = system.id === LOCATIONS[origin].systemId ? origin : port;
+        const end = outboundLanes(laneFrom).find(id => !used(combatSiteKey({kind:'bounty',laneFrom,targetZone:id})));
+        if (end) return {laneFrom,targetZone:end};
+    }
+    return site;
+}
+
 function nearEndpoint(player, id) {
     const from = LOCATIONS[id];
     if (!from || player.systemId !== from.systemId) return false;
@@ -625,7 +668,8 @@ function syncPatrol(offers, port, save, cycle) {
     const warrantDestination = lanes.length ? pick(rng,lanes) : port;
     const security = regionAt(save.world, warrantDestination);
     const siteRng = seededRandom(id + ':site');
-    const site = combatSite(port, warrantDestination, tutorialGateOpen(save) ? siteRng() : 0, siteRng());
+    const site = freeSite(combatSite(port, warrantDestination, tutorialGateOpen(save) ? siteRng() : 0, siteRng()),
+        port, warrantDestination, offers, save);
     const {name} = LOCATIONS[site.targetZone];
     const rank = save.player.guildRank.bounty;
     const danger = clamp(save.world.danger, .2, 3.5) * .35 + security.danger * 1.6 + randomBetween(rng, .35, 1.4) + rank * .25;
@@ -679,7 +723,7 @@ const withAuthoredLocalOffer = (offers, locationId, save, cycle = boardCycle(sav
             briefing:t('{name} was sighted near {station}.',{name:targetName,station:LOCATIONS[zone].name})});
     }
     if (!tutorialContentUnlocked(save))
-        return ordinaryOffers;
+        return distinctBoard(ordinaryOffers,save);
     const activeIds = new Set(save.activeMissions.map((mission) => mission.id));
     const localOffers = LOCAL_CONTRACT_CHAIN_IDS.flatMap((chainId) => {
         const stage = findNextLocalContractStage(chainId, save.world.localContractProgress);
@@ -694,7 +738,7 @@ const withAuthoredLocalOffer = (offers, locationId, save, cycle = boardCycle(sav
         pinWarrant(offer, save.player);
         return [offer];
     });
-    return [...localOffers, ...ordinaryOffers];
+    return distinctBoard([...localOffers, ...ordinaryOffers],save);
 };
 function memberContract(offer) {
     return { ...offer, membersOnly: true, issuer: GUILD_NAMES[offer.guild],
@@ -841,7 +885,8 @@ export const generateMissionOffers = (locationId, save, count = 7, cycle = board
             const siteRng = seededRandom(id + ':site');
             const site = fieldSlot ? {targetZone:field, hideout:true, fieldEntrance:true}
                 : warrantDestination === BERTH ? {targetZone:BERTH}
-                : combatSite(locationId, warrantDestination, tutorialGateOpen(save) ? siteRng() : 0, siteRng());
+                : freeSite(combatSite(locationId, warrantDestination, tutorialGateOpen(save) ? siteRng() : 0, siteRng()),
+                    locationId, warrantDestination, offers, save);
             const region = regionAt(save.world, warrantDestination);
             const postedDanger = region.danger;
             const danger = dangerBase + postedDanger * 1.6 + randomBetween(rng, 0.35, 1.4) + rank * 0.25;
@@ -1118,7 +1163,8 @@ export const acceptMission = (save, locationId, missionId) => {
 // Flight handoffs use the board's capacity, bond and sealed-cargo transaction.
 // Only a posting originating on a board needs to be removed from one.
 export function activateMission(save, offered, locationId = offered?.origin) {
-    if (!offered || offered.status !== 'offered' || ((offered.kind === 'chart' || offered.factionPatrol) && !missionAvailableThroughGate(save, offered, locationId)))
+    if (!offered || offered.status !== 'offered' || save.activeMissions.some(m => m.id === offered.id || conflicts(offered,m))
+        || ((offered.kind === 'chart' || offered.factionPatrol) && !missionAvailableThroughGate(save, offered, locationId)))
         return { ok: false, message: t('Contract is no longer available.') };
     if (offered.nest && (localNest(save.world, LOCATIONS[locationId].systemId)?.id !== offered.id
         || save.activeMissions.some(m => m.id === offered.id)))
@@ -1192,7 +1238,10 @@ export function activateMission(save, offered, locationId = offered?.origin) {
     offered.status = 'active';
     offered.acceptedAt = save.world.time;
     save.activeMissions.push({ ...offered });
-    if (offered.claimNodeId && !offered.tutorial) {
+    if (combatSiteKey(offered)) {
+        for (const [port, board] of Object.entries(save.world.offers))
+            save.world.offers[port] = board.filter(m => !conflicts(offered,m));
+    } else if (offered.claimNodeId && !offered.tutorial) {
         for (const [port, board] of Object.entries(save.world.offers)) {
             if (board.some(m => m.claimNodeId === offered.claimNodeId))
                 save.world.offers[port] = board.filter(m => m.claimNodeId !== offered.claimNodeId);
@@ -1320,6 +1369,7 @@ export function completeSiteWork(save, kind, scannedId) {
         const distance = Math.hypot(...site.position.map((n,i) => n - save.player.position[i]));
         if (kind === 'patrol' && !mission.swept && distance > site.radius + 600) continue;
         messages.push(awardMission(save, mission));
+        break;
     }
     return messages;
 }
