@@ -102,7 +102,7 @@
 - `warrantPlan` pins the roster at posting. Scouts arrive first, the mark last with its escort. Tier I bounties, novice marks and one in four public warrants stay single. At most two arrive at once and three fight; the next group comes when at most one fighter remains or after 30 s, after a 5 s warning on the hollow inbound marker. The roster never scales with hired wingmen. A bounty ends on the mark (escorts break off and jump); patrols, nests and port raids need every ship. Scouts carry no loot.
 - Reinforcements try 800 units first. After 10 seconds blocked, also try 1,200 and the Crucible’s shaft and galleries. After 20 seconds the group may arrive behind cover. Keep the five-second warning and recheck every ship for clearance and a minimum range of 500 before placing the whole group.
 - Each added scout and arrival pays a guaranteed fee: 500 cr for hideout and lane jobs in the posting system, otherwise 1,000 / 1,500 / 2,500 by tier, and adds 30 s to a timed job. Leaving or a tow suspends the encounter; defeated slots stay defeated across reloads (`checkpointBattle`). Ambient ambushes and shakedowns wait during a warrant approach or fight.
-- Measure with the review harness (`output/career-review/`, strictly sequential: the roadmap slices by wall clock) using the same warrant-acceptance policy on both builds; 0.8.2sm matched runs are in its `waves-results.md`.
+- Measure with the review harness (`output/career-review/`, strictly sequential: the roadmap slices by wall clock) using the same warrant-acceptance policy on both builds; 0.8.2sm and 0.8.2sn matched runs are archived locally in `output/career-archive/` (`hideouts-tune/`, `hunter-balance/`).
 
 ## Career exchange and contracts
 
