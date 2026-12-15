@@ -42,9 +42,7 @@ function warrantFlight(type, withWing = false) {
     assert.equal(drone.state, 'escorting');
     s.destroyShip(s.ships.find(h=>h.encounterId===job.id),'player');
     tickBattle(s);
-    save.world.time += 15;
-    tickBattle(s);
-    assert.ok(job.battle.warning);
+    assert.equal(job.battle.warning.at, save.world.time + 5);
     if (withWing) s.ships.find(h => h.crewPilot).velocity[0] = 50;
     const attacker = s.ships.find(h => h.hostile);
     s.damagePlayer(10000, 'weapons fire', true, {}, undefined, undefined, attacker.id);

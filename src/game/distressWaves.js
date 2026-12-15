@@ -74,7 +74,7 @@ function pointsFor(s, active, faction, count, now, reserved) {
         && !s.ships.some(h=>h.distressEventId===active.id && h.distressActor===a.key))) return;
     const live = s.ships.filter(h => h.distressEventId === active.id && fighting(h)
         && (h.faction === faction || active.variant === 'dispute' && h.hostile)).length;
-    if (!reserveReady(reserve,live,now) || live + count > 4) return;
+    if (!reserveReady(live,f[faction+'At'],now) || live + count > 4) return;
     return reserveEntry(s,reserve,count);
 }
 
@@ -100,7 +100,6 @@ export function routeRoster(s, active, roster, now, warrant) {
         group.forEach((entry,i) => result.push({...entry,point:points[i],jump:true}));
     }
     for (const faction of new Set(result.filter(h=>h.jump).map(h=>h.faction))) {
-        if (s.distressInbound?.[faction]) delete s.distressInbound[faction].soloSince;
         f[faction]++;
         f[faction+'At']=now;
     }

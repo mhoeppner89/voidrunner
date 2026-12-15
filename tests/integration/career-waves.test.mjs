@@ -124,9 +124,6 @@ test('tier III stages whole groups with one survivor and reloads all four active
     }
     for (const h of s.ships.slice(0,2)) s.destroyShip(h,'player');
     step(s,0);
-    step(s,14.9);
-    assert.ok(!s.waveOwner.battle.warning);
-    step(s,.1);
     assert.equal(s.waveOwner.battle.warning.at,s.save.world.time+5);
     step(s,5);
     assert.equal(s.ships.filter(h=>h.hull>0).length,4);
@@ -141,7 +138,6 @@ test('tier III stages whole groups with one survivor and reloads all four active
     assert.ok(!r.waveOwner.battle.warning);
     for (const h of r.ships.slice(0,3)) r.destroyShip(h,'player');
     step(r,0);
-    step(r,15);
     step(r,5);
     assert.deepEqual(r.ships.slice(-3).map(h=>h.encounterSlot),[0,7,8]);
     assert.equal(r.ships.filter(h=>h.hull>0).length,4);
@@ -202,15 +198,13 @@ test('tier I plans pin one Morrigan in the final group regardless of later dange
     assert.deepEqual(r.save.activeMissions[0].plan,s.waveOwner.plan);
 });
 
-test('a patrol holds for ten seconds with a survivor, then gives five seconds of warning and needs every ship', () => {
+test('a patrol warns immediately with one survivor and needs every ship', () => {
     const s = fight();
     assert.equal(s.ships.length,2);
     const [first,second] = s.ships;
     s.destroyShip(first,'player');
-    step(s,9);
-    assert.ok(!s.waveOwner.battle.warning);
-    step(s,1);
-    assert.ok(s.waveOwner.battle.warning);
+    step(s,0);
+    assert.equal(s.waveOwner.battle.warning.at,s.save.world.time+5);
     step(s,4.9);
     assert.equal(s.ships.length,2);
     step(s,.1);
@@ -224,13 +218,32 @@ test('a patrol holds for ten seconds with a survivor, then gives five seconds of
     assert.equal(s.save.activeMissions.length,0);
     assert.equal(s.save.world.bountyKills.length,1);
 });
-test('a saved patrol can add its third fighter after thirty seconds', () => {
+test('a saved patrol warns after twenty seconds with two fighters still active', () => {
     const s = fight();
-    step(s,29);
+    step(s,19);
     assert.ok(!s.waveOwner.battle.warning);
     step(s,1);
     step(s,5);
     assert.equal(s.ships.length,3);
+});
+test('the 20-second timer starts on arrival and cannot split a three-fighter reserve', () => {
+    for(const tier of [1,2]){
+        const s=fight(tier,false,'veteran',undefined,3);
+        step(s,19.99);
+        assert.ok(!s.waveOwner.battle.warning);
+        step(s,.01);
+        if(tier===2){
+            assert.ok(!s.waveOwner.battle.warning);
+            s.destroyShip(s.ships[0],'player');
+            step(s,1);
+            assert.ok(!s.waveOwner.battle.warning);
+            s.surrenderShip(s.ships[1],{action:'down'});
+            step(s,0);
+        }
+        assert.equal(s.waveOwner.battle.warning.at,s.save.world.time+5);
+        step(s,5);
+        assert.equal(s.ships.filter(h=>h.hull>0&&!h.surrendered).length,4);
+    }
 });
 test('reload keeps warning time, damaged ships, weapons, spent rounds and defeated slots', () => {
     const s = fight();
