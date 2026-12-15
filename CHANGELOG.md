@@ -1,3 +1,9 @@
+## 0.8.2st — Solid gates
+
+- Bounties play out differently. A mark may wait alone for a duel, jump in first with help on the way, arrive with a pack all at once, send a swarm of small waves ahead, fly with heavy escorts or come in last behind a screen. Aces are rare again and never fly in pairs.
+- Jump gate rings are solid. Ships, shots and sensors no longer pass through the ring, pirates chase you around it or through the opening, and traffic lines up to cross the aperture.
+- Chapter 1 in German reads naturally, and your parents' recording now begins in their cockpit, a moment before they call the flagship.
+
 ## 0.8.2ss — Sell junk
 
 - Pirates who jump in come straight for you instead of searching for you first.
