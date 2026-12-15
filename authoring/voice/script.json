@@ -2,6 +2,29 @@
   "version": 2,
   "lines": [
     {
+      "id": "ada-vek.storycampaign.channel",
+      "speaker": "ada-vek",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/storyCampaign.js",
+        "key": "channel"
+      },
+      "text": {
+        "de": "Pfannkuchen. Na gut. Mach den Kanal auf.",
+        "en": "Pancakes. Right. Open the channel."
+      },
+      "hash": {
+        "de": "d37b8de7f193a178201993829fdd75e0fb4a63af056f4cda0dac069bdcff0a34",
+        "en": "aab5411210f427c5f66b6551c0efe626e5b01dfff30bd31d299608ddf8afe1ae"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Pfannkuchen. Na gut. Mach den Kanal auf.",
+        "en": "Pancakes. Right. Open the channel."
+      }
+    },
+    {
       "id": "ada-vek.storycampaign.conduit",
       "speaker": "ada-vek",
       "context": "radio",
@@ -11,17 +34,40 @@
         "key": "conduit"
       },
       "text": {
-        "de": "Flaggschiff, Wanderer. Hier Ada Vek, Aron ist bei mir. Wir liegen längsseits. Wir können es von hier aus stoppen.",
+        "de": "Flaggschiff, hier Wanderer. Ada Vek, Aron ist bei mir. Wir liegen längsseits. Von hier aus können wir es aufhalten.",
         "en": "Flagship, Wanderer. Ada Vek here, Aron's with me. We're alongside it. We can stop it from here."
       },
       "hash": {
-        "de": "8d31c52ed2b208a4a8af5b01d5e4b74ff516195da3d5154f3ad3fae4500756e7",
+        "de": "81d6b0429d45dfb2d2311361d2f70306d4eae8b6732806d74137aee119cd006a",
         "en": "c361445c5ff5e99b4561b8aa9b7eee6cba46ba1a48b922430d5dd2031cb90b04"
       },
       "flags": [],
       "spoken": {
-        "de": "Flaggschiff, Wanderer. Hier Ada Vek, Aron ist bei mir. Wir liegen längsseits. Wir können es von hier aus stoppen.",
+        "de": "Flaggschiff, hier Wanderer. Ada Vek, Aron ist bei mir. Wir liegen längsseits. Von hier aus können wir es aufhalten.",
         "en": "Flagship, Wanderer. Ada Vek here, Aron's with me. We're alongside it. We can stop it from here."
+      }
+    },
+    {
+      "id": "ada-vek.storycampaign.enough",
+      "speaker": "ada-vek",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/storyCampaign.js",
+        "key": "enough"
+      },
+      "text": {
+        "de": "Dann reicht das. Aron … falls das schiefgeht …",
+        "en": "Then it's close enough. Aron… if this goes wrong…"
+      },
+      "hash": {
+        "de": "8fe300498838ca364c18263a658ea9a4ddd6969e87e5de6dab5c280adab89683",
+        "en": "20085ddb99614138edbff13b31fb4c401ebc5da4f0991a41cf9f2b82709396df"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Dann reicht das. Aron … falls das schiefgeht …",
+        "en": "Then it's close enough. Aron… if this goes wrong…"
       }
     },
     {
@@ -34,16 +80,16 @@
         "key": "withdraw"
       },
       "text": {
-        "de": "Vierzig Sekunden. Dann ziehen Sie Ihre Schiffe ab. Alle.",
+        "de": "Vierzig Sekunden. Danach ziehen Sie Ihre Schiffe ab. Alle.",
         "en": "Forty seconds. Then pull your ships back from it. All of them."
       },
       "hash": {
-        "de": "7ba43d5b6763ab1a882e1881fc8454f04266480eced115f80e7b2e4030659b68",
+        "de": "ec55d0348cf0d4dcd45ac84eee8abfe72021d8e364a353f2fdde720ff97c3fff",
         "en": "82667aa5c011c2f3655b1621ab2cbc652f70235bbcacdde45eaccd32d195f2c8"
       },
       "flags": [],
       "spoken": {
-        "de": "Vierzig Sekunden. Dann ziehen Sie Ihre Schiffe ab. Alle.",
+        "de": "Vierzig Sekunden. Danach ziehen Sie Ihre Schiffe ab. Alle.",
         "en": "Forty seconds. Then pull your ships back from it. All of them."
       }
     },
@@ -57,16 +103,16 @@
         "key": "patron"
       },
       "text": {
-        "de": "Das sind die Routenleser von Unmoored. Die sagen die ganze Nacht die Tore an.",
+        "de": "Das sind die Routenrufer aus Unmoored. Die sagen die ganze Nacht die Tore an.",
         "en": "That's the lane readers from Unmoored. They call the gates all night."
       },
       "hash": {
-        "de": "82bdfe2e5e25b323c11519fe396b37e55f592f478e7df360aaca878e48de0e32",
+        "de": "026fe4f6437d4182e13393679ac2b99c6cfde55c7259eb30caa187fefd1730a4",
         "en": "f3e2240f6a8810a39f44afd82db7bb04e3360a0a6621c736924cfe0447770c40"
       },
       "flags": [],
       "spoken": {
-        "de": "Das sind die Routenleser von Unmoored. Die sagen die ganze Nacht die Tore an.",
+        "de": "Das sind die Routenrufer aus Unmoored. Die sagen die ganze Nacht die Tore an.",
         "en": "That's the lane readers from Unmoored. They call the gates all night."
       }
     },
@@ -485,6 +531,29 @@
       }
     },
     {
+      "id": "aron-vek.storycampaign.close",
+      "speaker": "aron-vek",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/storyCampaign.js",
+        "key": "close"
+      },
+      "text": {
+        "de": "Näher geht’s nicht. Noch ein Stück, und wir zerkratzen uns den Lack.",
+        "en": "That's as close as she goes. Any closer and we're scraping paint."
+      },
+      "hash": {
+        "de": "76f86343e18f772e5d3ebde0117115ab25e4f3c86fa150195e2b11372b110979",
+        "en": "8852b0c8d52b29d0252b0ba068c790f15dae55d1c73f7258ecce0cbe67177c5f"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Näher geht’s nicht. Noch ein Stück, und wir zerkratzen uns den Lack.",
+        "en": "That's as close as she goes. Any closer and we're scraping paint."
+      }
+    },
+    {
       "id": "aron-vek.storycampaign.cover",
       "speaker": "aron-vek",
       "context": "radio",
@@ -494,17 +563,40 @@
         "key": "cover"
       },
       "text": {
-        "de": "Wir brauchen vierzig Sekunden. Kein Feuer auf diesen Abschnitt.",
+        "de": "Wir brauchen vierzig Sekunden. Und kein Feuer auf diesen Abschnitt.",
         "en": "We need forty seconds and no fire on this section."
       },
       "hash": {
-        "de": "90b46722e1ee7a42a45dbc186b67365028e4fe4e325a661b92729499319dffa9",
+        "de": "4700c1a5ce58ea9f176e7856ea7aab5c9ff59c6faa6993f5dd04a4c6513b7760",
         "en": "45f6a49ffc12fff88d77308cd36342e4726249b9e020fe356c24bd7362f8daac"
       },
       "flags": [],
       "spoken": {
-        "de": "Wir brauchen vierzig Sekunden. Kein Feuer auf diesen Abschnitt.",
+        "de": "Wir brauchen vierzig Sekunden. Und kein Feuer auf diesen Abschnitt.",
         "en": "We need forty seconds and no fire on this section."
+      }
+    },
+    {
+      "id": "aron-vek.storycampaign.pancakes",
+      "speaker": "aron-vek",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/storyCampaign.js",
+        "key": "pancakes"
+      },
+      "text": {
+        "de": "Wird es nicht. Mara hat die Kinder bis Sonntag. Wir haben ihnen Pfannkuchen versprochen.",
+        "en": "It won't. Mara's got the kids till Sunday. We promised them pancakes."
+      },
+      "hash": {
+        "de": "8c259e04f678e0c2514952f391f3e660a489e2126baf2186f01934ed17d76f7d",
+        "en": "88315dd973ee3580b5f743df26ed6da3a7187debacddd39415359c257c4a6adb"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Wird es nicht. Mara hat die Kinder bis Sonntag. Wir haben ihnen Pfannkuchen versprochen.",
+        "en": "It won't. Mara's got the kids till Sunday. We promised them pancakes."
       }
     },
     {
@@ -586,16 +678,16 @@
         "key": "hold"
       },
       "text": {
-        "de": "Verstanden, Wanderer. An alle: Feuer einstellen auf den oberen Abschnitt. Viel Glück.",
+        "de": "Verstanden, Wanderer. An alle Einheiten: Feuer auf die obere Sektion einstellen. Viel Glück.",
         "en": "Copy, Wanderer. All ships, check fire on the dorsal section. Good luck."
       },
       "hash": {
-        "de": "86cb507808b85fc54768c11aa0cb9eac865b4ef35c81baad0e880e4ef508c0aa",
+        "de": "836da7b1769ff584ce3356441dcfdc17f0e0cc2c3114ad93cc1e39791bf4d380",
         "en": "5875f17ede22727ea995d061d4572d584daa046cf9b3feae327a47162379b0bb"
       },
       "flags": [],
       "spoken": {
-        "de": "Verstanden, Wanderer. An alle: Feuer einstellen auf den oberen Abschnitt. Viel Glück.",
+        "de": "Verstanden, Wanderer. An alle Einheiten: Feuer auf die obere Sektion einstellen. Viel Glück.",
         "en": "Copy, Wanderer. All ships, check fire on the dorsal section. Good luck."
       }
     },
@@ -609,16 +701,16 @@
         "key": "repeat"
       },
       "text": {
-        "de": "Wanderer, wiederholen. Sie sind längsseits am Feind?",
+        "de": "Wanderer, wiederholen Sie. Sie liegen längsseits am Gegner?",
         "en": "Wanderer, say again. You are alongside the hostile?"
       },
       "hash": {
-        "de": "74bc8d7e0cb78e17ec1bb2c83295cfe45f6e5cfcbc2359c4438e9b5acbbbb82c",
+        "de": "e6ab45a26b63105524c9d7635b64a58322693747556001ec048059f303a735ca",
         "en": "f6a3577ea7c3e90bfc60673280518429a15d0e89e29ddbdf9d9748bb86d279d6"
       },
       "flags": [],
       "spoken": {
-        "de": "Wanderer, wiederholen. Sie sind längsseits am Feind?",
+        "de": "Wanderer, wiederholen Sie. Sie liegen längsseits am Gegner?",
         "en": "Wanderer, say again. You are alongside the hostile?"
       }
     },
@@ -1000,16 +1092,16 @@
         "key": "scuttle"
       },
       "text": {
-        "de": "Zündet die Ladungen. Sofort!",
+        "de": "Sprengladungen zünden. Sofort!",
         "en": "Blow the charges. Now!"
       },
       "hash": {
-        "de": "4ab5d99e8943621a13e6be82d57955121c27f18bacca227270cc98b3027aff57",
+        "de": "404780026dfa9f33ebf17d91401a433e8aa607de95ed5fcdf1cb14a3bc3de554",
         "en": "da12071642a7c69ef6dc43781a33cff2f354258f0c8d0ba3ca4a3e043c1fc83d"
       },
       "flags": [],
       "spoken": {
-        "de": "Zündet die Ladungen. Sofort!",
+        "de": "Sprengladungen zünden. Sofort!",
         "en": "Blow the charges. Now!"
       }
     },
@@ -1023,16 +1115,16 @@
         "key": "spool"
       },
       "text": {
-        "de": "Beschuss! Antrieb hochfahren!",
+        "de": "Wir werden beschossen. Sprungantrieb hochfahren!",
         "en": "Under fire. Spool the drive!"
       },
       "hash": {
-        "de": "67972d19b17697aeabb5efb828fe13160c6e0af1eb5b05fd2b6fc6bb24acc9c6",
+        "de": "1689cad3b49a36f3a652e29e379a3e58840f8f3e70aa5c1cefdebbf3a20f7203",
         "en": "c69e0ec38151620e97061080562a87b0e0f12e622f3e7405bc08b1c63a8d009d"
       },
       "flags": [],
       "spoken": {
-        "de": "Beschuss! Antrieb hochfahren!",
+        "de": "Wir werden beschossen. Sprungantrieb hochfahren!",
         "en": "Under fire. Spool the drive!"
       }
     },
@@ -4475,16 +4567,16 @@
         "key": "certify"
       },
       "text": {
-        "de": "Wir brauchen die Verbindungsdaten mit Stempel, bevor jemand die Boje löscht. Flieg zurück nach Gatehouse Twelve. Such Tamsin.",
+        "de": "Die Verbindungsdaten müssen beglaubigt werden, bevor jemand die Boje löscht. Flieg zurück nach Gatehouse Twelve und such Tamsin.",
         "en": "We need that header signed off before someone wipes the buoy. Go back to Gatehouse Twelve. Find Tamsin."
       },
       "hash": {
-        "de": "82efca1fb17ddd8a95535cc983c6776df9adfd29a91e7368c0b55a53877a8f05",
+        "de": "9f26b3c42d2ad2fa77c94dc2ec05f9483f0f030cb78a4b9841395e3e68bed793",
         "en": "07e4d2ab9e1207d49b5a0532c49f5b0e478a8727c745b0c6c5e906ee79ab8d46"
       },
       "flags": [],
       "spoken": {
-        "de": "Wir brauchen die Verbindungsdaten mit Stempel, bevor jemand die Boje löscht. Flieg zurück nach Gatehouse Twelve. Such Tamsin.",
+        "de": "Die Verbindungsdaten müssen beglaubigt werden, bevor jemand die Boje löscht. Flieg zurück nach Gatehouse Twelve und such Tamsin.",
         "en": "We need that header signed off before someone wipes the buoy. Go back to Gatehouse Twelve. Find Tamsin."
       }
     },
@@ -4498,16 +4590,16 @@
         "key": "clearance"
       },
       "text": {
-        "de": "Concord hat sie Deserteure genannt. Und das eben war das Flaggschiff, das sie freigibt.",
+        "de": "Concord hat sie Deserteure genannt. Das eben war die Freigabe vom Flaggschiff.",
         "en": "Concord called them deserters. That was the flagship clearing them."
       },
       "hash": {
-        "de": "52ec6ec6b341e17dadd8e5792ef4626a6f6014f461423084652b3705725e8c29",
+        "de": "3673ef0a8408e109a991c2d7467dd822206c1193639cab52caa3974043e925fb",
         "en": "012449e19a0644271e24cd835449ceb03b26bb2b1abbc2c1b3b5e43105bc70c7"
       },
       "flags": [],
       "spoken": {
-        "de": "Concord hat sie Deserteure genannt. Und das eben war das Flaggschiff, das sie freigibt.",
+        "de": "Concord hat sie Deserteure genannt. Das eben war die Freigabe vom Flaggschiff.",
         "en": "Concord called them deserters. That was the flagship clearing them."
       }
     },
@@ -4521,16 +4613,16 @@
         "key": "deny"
       },
       "text": {
-        "de": "Lass ihn bei mir.",
+        "de": "Lass ihn mal bei mir.",
         "en": "Leave it with me."
       },
       "hash": {
-        "de": "0dc467ee75afcc1caf380153789fb1d7a6eef0da1d8ba7fe2b796a5f65565149",
+        "de": "33af9e807c857fef46ab614178e0551cd334f3fd0e02837be892af0e938f7def",
         "en": "1b5b79fae003a87a7c587542ab38a233973fe1c3c66deccaa8289a5d2142c4fd"
       },
       "flags": [],
       "spoken": {
-        "de": "Lass ihn bei mir.",
+        "de": "Lass ihn mal bei mir.",
         "en": "Leave it with me."
       }
     },
@@ -4544,16 +4636,16 @@
         "key": "janus"
       },
       "text": {
-        "de": "Da bricht es ab. Mehr hat der Rekorder nicht.",
+        "de": "Da bricht es ab. Mehr hat der Rekorder nicht gespeichert.",
         "en": "It breaks off there. That's all the recorder kept."
       },
       "hash": {
-        "de": "62eec1f582dfd0d23614b54b53468f706ccfdeca28e5634dfd52d8ef82faef56",
+        "de": "5e948382f627e182f206f957778953e3918cd691e102bf9b637ab030022f96a1",
         "en": "599d95df16a079ef0a1102136cfc2211fcb172a277b2e3de79c9ebd6f4c33261"
       },
       "flags": [],
       "spoken": {
-        "de": "Da bricht es ab. Mehr hat der Rekorder nicht.",
+        "de": "Da bricht es ab. Mehr hat der Rekorder nicht gespeichert.",
         "en": "It breaks off there. That's all the recorder kept."
       }
     },
@@ -4567,16 +4659,16 @@
         "key": "relay"
       },
       "text": {
-        "de": "Dann braucht ihr eine zweite Kopie. So ein Funkspruch lief über das Torrelais. Die Protokolle liegen auf Gatehouse Twelve.",
+        "de": "Dann besorgt euch eine zweite Kopie. Der Funkspruch lief über das Torrelais, und die Protokolle liegen auf Gatehouse Twelve.",
         "en": "Then get a second copy. That call went through the gate relay. Gatehouse Twelve keeps the logs."
       },
       "hash": {
-        "de": "055913a2cdcd8ae18b6319b1d49d7b68b242299ec34309d05876ed9f52f5d020",
+        "de": "1ac756d05c3278bc87f4066e47d2861775b14994b7142b6b7193249c603466c7",
         "en": "7ae955338241c6d1f554d76e46affcc612b3e13ab4953c105e18316e9713dd03"
       },
       "flags": [],
       "spoken": {
-        "de": "Dann braucht ihr eine zweite Kopie. So ein Funkspruch lief über das Torrelais. Die Protokolle liegen auf Gatehouse Twelve.",
+        "de": "Dann besorgt euch eine zweite Kopie. Der Funkspruch lief über das Torrelais, und die Protokolle liegen auf Gatehouse Twelve.",
         "en": "Then get a second copy. That call went through the gate relay. Gatehouse Twelve keeps the logs."
       }
     },
@@ -4590,16 +4682,16 @@
         "key": "rest"
       },
       "text": {
-        "de": "Legt euch erst mal hin. Ihr beide.",
+        "de": "Ruht euch aus. Alle beide.",
         "en": "Go get some rest. Both of you."
       },
       "hash": {
-        "de": "736dde4def67d03bed6a05460b667e08191126cb1aa6a2d43a498b5f9c5e3f77",
+        "de": "2e46ebaab52338d1893a815d83cddc3c45955a54e55921399da778c6c45154ef",
         "en": "5edd656816cb4d597fe8080d3136c06fb3643ae022622408cb3ad5959b6b8b2f"
       },
       "flags": [],
       "spoken": {
-        "de": "Legt euch erst mal hin. Ihr beide.",
+        "de": "Ruht euch aus. Alle beide.",
         "en": "Go get some rest. Both of you."
       }
     },
@@ -4613,16 +4705,16 @@
         "key": "scrip"
       },
       "text": {
-        "de": "Haven-Scheine. Bezahlt hat die keiner von den Talons.",
+        "de": "Haven-Marken. Wer die bezahlt hat, war kein Talon.",
         "en": "Haven scrip. Whoever paid them wasn't a Talon."
       },
       "hash": {
-        "de": "0b42fb19beb348f648ebd67114d804bdf8c753707219cceaf5679432c354279b",
+        "de": "989ed6d8c2ba0d8d38f0fb8f53e16372b2bf3637ce6c683113522ae2c5acdaa8",
         "en": "b43261a3735e86213be0ee34cc9859d7c020e23402c85bd69c4c6dc105c36173"
       },
       "flags": [],
       "spoken": {
-        "de": "Haven-Scheine. Bezahlt hat die keiner von den Talons.",
+        "de": "Haven-Marken. Wer die bezahlt hat, war kein Talon.",
         "en": "Haven scrip. Whoever paid them wasn't a Talon."
       }
     },
@@ -4659,16 +4751,16 @@
         "key": "strike"
       },
       "text": {
-        "de": "Frag die. Würde mich auch interessieren.",
+        "de": "Frag sie selbst. Das würde mich auch interessieren.",
         "en": "Ask them. I'd like to know too."
       },
       "hash": {
-        "de": "91aef93eb6135d0e2dc96c976acb6d2cd96cc2ad6b6869d4a0bab2a9170c13aa",
+        "de": "fd2df345f482cffc26590a4b36ed9868756aa8e34d03d8858839f8294b44422d",
         "en": "434f1c8f5ebbf3320a625d9e6640c3a75a2777ee7c47dba86ec206644a9615d3"
       },
       "flags": [],
       "spoken": {
-        "de": "Frag die. Würde mich auch interessieren.",
+        "de": "Frag sie selbst. Das würde mich auch interessieren.",
         "en": "Ask them. I'd like to know too."
       }
     },
@@ -8366,16 +8458,16 @@
         "key": "engines"
       },
       "text": {
-        "de": "Triebwerke sind hin. Ich treib zu den Wracks. Halt sie mir vom Hals!",
+        "de": "Triebwerke sind hin. Ich treib rüber zu den Wracks. Halt sie mir vom Hals!",
         "en": "Engines are out. I'm coasting for the wrecks. Keep them off me!"
       },
       "hash": {
-        "de": "e7672db6733b58a402afc8114ab6e53256441337dd74244ad6f58e2de32e075f",
+        "de": "4300eae91ffee8a09ac9105284735f5bd6d770199ccf7843f57fe7f5515a022b",
         "en": "302cc159d5cf9b38fe184c23d17426288aec504f39d67708aabd3edca0a90f19"
       },
       "flags": [],
       "spoken": {
-        "de": "Triebwerke sind hin. Ich treib zu den Wracks. Halt sie mir vom Hals!",
+        "de": "Triebwerke sind hin. Ich treib rüber zu den Wracks. Halt sie mir vom Hals!",
         "en": "Engines are out. I'm coasting for the wrecks. Keep them off me!"
       }
     },
@@ -8389,16 +8481,16 @@
         "key": "help"
       },
       "text": {
-        "de": "Hab’s von den Wracks aus gehört. Bin unterwegs, halt sie hin.",
+        "de": "Hab’s bei den Wracks mitgehört. Bin unterwegs. Halt sie so lange beschäftigt.",
         "en": "Heard that from the wrecks. On my way, keep them busy."
       },
       "hash": {
-        "de": "f5f12e53b54a6ef811b8bd0f3dc9b85c675a9ebf7b62c2dbafd75a45cb9095a8",
+        "de": "f0bc2809e1927cf552fc542fa52bf4e943867eed751dcebad6098fd8ff9a5034",
         "en": "94c75cd112f81860e3b14e77b770c58268ef3720ff88ad460301818e26761c23"
       },
       "flags": [],
       "spoken": {
-        "de": "Hab’s von den Wracks aus gehört. Bin unterwegs, halt sie hin.",
+        "de": "Hab’s bei den Wracks mitgehört. Bin unterwegs. Halt sie so lange beschäftigt.",
         "en": "Heard that from the wrecks. On my way, keep them busy."
       }
     },
@@ -85720,16 +85812,16 @@
         "key": "cleanup"
       },
       "text": {
-        "de": "Haben sie. Jetzt das Schiff.",
+        "de": "Haben wir. Jetzt das Schiff.",
         "en": "Got it. Now the ship."
       },
       "hash": {
-        "de": "8afb04c4fbffe7bb3a5448dc93d87399cd5748d346057cab2628ad4108c045b4",
+        "de": "5f9d272a89cfcede87e8e8f00ae8c0812abc42cf365db3c7b69eb7de0ff48a8d",
         "en": "70c70bec58ac9ca0a8145f6ca3fe63f456fed2d998bb7d1cff19c6f172543f31"
       },
       "flags": [],
       "spoken": {
-        "de": "Haben sie. Jetzt das Schiff.",
+        "de": "Haben wir. Jetzt das Schiff.",
         "en": "Got it. Now the ship."
       }
     },
@@ -85743,16 +85835,16 @@
         "key": "demand"
       },
       "text": {
-        "de": "Wirf die Aufnahme ab und flieg weiter. Mehr wollen wir nicht.",
+        "de": "Rück die Rekorderkopie raus und flieg weiter. Mehr wollen wir nicht.",
         "en": "Drop the recorder copy and keep flying. That's all we want."
       },
       "hash": {
-        "de": "988b67e5ca3ce4904246201cde31fb0df591598bf2219225c5ecbd3f1795709c",
+        "de": "4a34c44331967d6b2bebc33229b5a71837e66c3ad5cc216b03dd6f95face23c0",
         "en": "ea3c999f0698918b27e5561bb8bdc30dbf4c3da1552053224b8b91e409afbd42"
       },
       "flags": [],
       "spoken": {
-        "de": "Wirf die Aufnahme ab und flieg weiter. Mehr wollen wir nicht.",
+        "de": "Rück die Rekorderkopie raus und flieg weiter. Mehr wollen wir nicht.",
         "en": "Drop the recorder copy and keep flying. That's all we want."
       }
     },
@@ -86295,16 +86387,16 @@
         "key": "detained"
       },
       "text": {
-        "de": "Orl? Concord hat sie letzte Nacht zum Verhör abgeholt. Hoffentlich nicht deinetwegen.",
+        "de": "Orl? Die hat Concord gestern Nacht zur Befragung mitgenommen. Hoffentlich bist du nicht der Grund dafür.",
         "en": "Orl? Concord took her for questioning last night. You'd better not be the reason."
       },
       "hash": {
-        "de": "b16599c00a18641ddbb1306114ec2f44caff774eee30f13bcbbd2162317aafdc",
+        "de": "3b43c2a0b5ebe6a6297e6bf5874f71185c3bdd86d2aa2a77f185a7a42b24257b",
         "en": "f36a41ffbb86521fb6d284f7231293acf05165c07255e8024b0fb185570d816d"
       },
       "flags": [],
       "spoken": {
-        "de": "Orl? Concord hat sie letzte Nacht zum Verhör abgeholt. Hoffentlich nicht deinetwegen.",
+        "de": "Orl? Die hat Concord gestern Nacht zur Befragung mitgenommen. Hoffentlich bist du nicht der Grund dafür.",
         "en": "Orl? Concord took her for questioning last night. You'd better not be the reason."
       }
     },
@@ -88362,16 +88454,16 @@
         "key": "doubt"
       },
       "text": {
-        "de": "Sie haben dir sieben Schiffe auf den Hals gehetzt. Wegen ein bisschen Rauschen?",
+        "de": "Die schicken dir sieben Schiffe hinterher. Wegen Rauschen?",
         "en": "They sent seven ships after you. For static?"
       },
       "hash": {
-        "de": "8f85bbcd674d49a8da4c46777860b622cb411d4f8d5681bf716a41703815e25a",
+        "de": "9d385ef8a45f4762c987c50fcb351a202ba3648ec11437bbaa20722728e25c83",
         "en": "6a0ab5f1e8c97351f5645637f20dcf57ebfb9b1fd9db4019baf4bdf5dbfae210"
       },
       "flags": [],
       "spoken": {
-        "de": "Sie haben dir sieben Schiffe auf den Hals gehetzt. Wegen ein bisschen Rauschen?",
+        "de": "Die schicken dir sieben Schiffe hinterher. Wegen Rauschen?",
         "en": "They sent seven ships after you. For static?"
       }
     },
@@ -88385,16 +88477,16 @@
         "key": "ellida"
       },
       "text": {
-        "de": "Und der Schlüssel? Den kriegen wir nicht geknackt.",
+        "de": "Und der Schlüssel? Den krieg ich nicht geknackt.",
         "en": "And this key? Can't crack it."
       },
       "hash": {
-        "de": "5531d3fd9bcb0f3cdc94496c7f807b9c119b7028713599a0792046eea3a84162",
+        "de": "e000fdfef8f221dff6bbfcbadd2ff51b63bdc44825898f752ef8f02d3e1ea6a1",
         "en": "ac184909279777a227f0daa225f2b20c374f836a2f22fba74ed4cca5f24ba21f"
       },
       "flags": [],
       "spoken": {
-        "de": "Und der Schlüssel? Den kriegen wir nicht geknackt.",
+        "de": "Und der Schlüssel? Den krieg ich nicht geknackt.",
         "en": "And this key? Can't crack it."
       }
     },
@@ -88408,16 +88500,16 @@
         "key": "fake"
       },
       "text": {
-        "de": "Eine Aufnahme gegen Concord. Die sagen einfach, die ist gefälscht.",
+        "de": "Eine Aufnahme gegen das Wort von Concord. Die erklären sie einfach für gefälscht.",
         "en": "One recording against Concord's word. They'll say it's fake."
       },
       "hash": {
-        "de": "eb4e8fb291e6f0bcbf97c28bb68aadcb89c0a0ddf7a33de202ca8096d96f9b1b",
+        "de": "9870753a3ee8ad3821ae0b5832eb44bf70afd1eb8625b653234a02798001b6d1",
         "en": "f3567014da4d07101e623eb853b03c0aaaa52a4decc37e66ed7ddc27ffdeefcd"
       },
       "flags": [],
       "spoken": {
-        "de": "Eine Aufnahme gegen Concord. Die sagen einfach, die ist gefälscht.",
+        "de": "Eine Aufnahme gegen das Wort von Concord. Die erklären sie einfach für gefälscht.",
         "en": "One recording against Concord's word. They'll say it's fake."
       }
     },
@@ -88431,16 +88523,16 @@
         "key": "lost"
       },
       "text": {
-        "de": "Du hast ihnen die Kopie gegeben? Dann bleibt uns nur Tamsins Protokoll.",
+        "de": "Du hast ihnen die Kopie gegeben? Dann bleibt uns nur noch Tamsins Protokoll.",
         "en": "You let them have it? Then Tamsin's log is all we've got."
       },
       "hash": {
-        "de": "3f70065db6ca25b2af91b4f78ccea800ca029a1258fccbe09be5d5c76b67efe3",
+        "de": "7ed9b493f99796477c6453820433ddc94b201a9b01c0e92a539d7d2518db4116",
         "en": "dfbbde3bb8f2e9fd3ea2496697e305b6b41e2b9e682f8d17e3eccfe32933215d"
       },
       "flags": [],
       "spoken": {
-        "de": "Du hast ihnen die Kopie gegeben? Dann bleibt uns nur Tamsins Protokoll.",
+        "de": "Du hast ihnen die Kopie gegeben? Dann bleibt uns nur noch Tamsins Protokoll.",
         "en": "You let them have it? Then Tamsin's log is all we've got."
       }
     },
@@ -88500,16 +88592,16 @@
         "key": "repair"
       },
       "text": {
-        "de": "Die Memento steht in der Werkstatt. Paul hat’s abgekriegt. Der fliegt so bald nicht wieder.",
+        "de": "Die Memento steht in der Werkstatt. Paul hat ordentlich was abgekriegt. Er wird wieder fliegen, aber nicht so bald.",
         "en": "Memento's in the repair bay. Paul's banged up. He'll fly again, not soon."
       },
       "hash": {
-        "de": "16498e3966d8b4274e10cde06bbce690499a756ab7d993b2d0dbca9c075574df",
+        "de": "1854814afb1dacadec835f97dee4827c5a2bb62cdde86a69629d9388ccb83159",
         "en": "ae3afb0e95abf4382dc515c3aa2a6769fdac85d9106a73ea4a2d5fa57b524bcc"
       },
       "flags": [],
       "spoken": {
-        "de": "Die Memento steht in der Werkstatt. Paul hat’s abgekriegt. Der fliegt so bald nicht wieder.",
+        "de": "Die Memento steht in der Werkstatt. Paul hat ordentlich was abgekriegt. Er wird wieder fliegen, aber nicht so bald.",
         "en": "Memento's in the repair bay. Paul's banged up. He'll fly again, not soon."
       }
     },
@@ -88523,16 +88615,16 @@
         "key": "rook"
       },
       "text": {
-        "de": "Ich besorg uns auf Rookhaven den Bericht von Concord. Du fliegst nach Meridian.",
+        "de": "Ich hol mir auf Rookhaven den Bericht von Concord. Du übernimmst Meridian.",
         "en": "I'll pull Concord's own record at Rookhaven. You take Meridian."
       },
       "hash": {
-        "de": "c1346b52ff0a48bf9e427e1618d721171b6ae41a621b44a3d7df6adf6ec1ab89",
+        "de": "ab77678bfc1a19d0cfd77c16dfbc67211cfb26434883ada68c9586e9d15b159d",
         "en": "e07629a8a7495fe895ab2d465619e755bb483356510f6229176acb6f460065c2"
       },
       "flags": [],
       "spoken": {
-        "de": "Ich besorg uns auf Rookhaven den Bericht von Concord. Du fliegst nach Meridian.",
+        "de": "Ich hol mir auf Rookhaven den Bericht von Concord. Du übernimmst Meridian.",
         "en": "I'll pull Concord's own record at Rookhaven. You take Meridian."
       }
     },
@@ -88546,16 +88638,16 @@
         "key": "short"
       },
       "text": {
-        "de": "Elf vierzig. Unsere geht sieben vierzig.",
+        "de": "Elf Minuten vierzig. Unsere Aufnahme läuft sieben vierzig.",
         "en": "Eleven forty. Ours is seven forty."
       },
       "hash": {
-        "de": "f42e48cb67de733c2d35705561658ceac0551d4cbf7f69bf4c07a29197346be4",
+        "de": "21bebe823c0ba587900cd0b0b451ec1de3907b0540b5b6fcfc2647b97b2b7a18",
         "en": "c4697ef5ff684e017872ccbd5695cda8d55e36ae434017bc384a075ee257f5b3"
       },
       "flags": [],
       "spoken": {
-        "de": "Elf vierzig. Unsere geht sieben vierzig.",
+        "de": "Elf Minuten vierzig. Unsere Aufnahme läuft sieben vierzig.",
         "en": "Eleven forty. Ours is seven forty."
       }
     },
@@ -105650,16 +105742,16 @@
         "key": "envelope"
       },
       "text": {
-        "de": "Das Relais speichert nur die Verbindungsdaten. Der Ton ist auf deinem Rekorder oder im Funkspeicher vom Flaggschiff. Den hat nie jemand rausgeholt. Liegt noch draußen in der Mourning Line.",
+        "de": "Das Relais speichert nur die Verbindungsdaten. Den Ton gibt es nur auf deinem Rekorder oder im Funkspeicher des Flaggschiffs. Den hat nie jemand ausgebaut. Der liegt immer noch draußen in der Mourning Line.",
         "en": "Relay only keeps the header. The audio's on your recorder, or in the flagship's comms core. Nobody ever pulled it. It's still out in the Mourning Line."
       },
       "hash": {
-        "de": "617c90fd32440969dabf391b863ff8d4b362f986313290aa608196f4acbdc022",
+        "de": "9d6dc54b3c48192ac6e3abea2267655de3077791566c699609c17c109258d9f0",
         "en": "48706458f104227f2aa3568f37fa5c99eeceab42402ff6b576ae433dbc7bb364"
       },
       "flags": [],
       "spoken": {
-        "de": "Das Relais speichert nur die Verbindungsdaten. Der Ton ist auf deinem Rekorder oder im Funkspeicher vom Flaggschiff. Den hat nie jemand rausgeholt. Liegt noch draußen in der Mourning Line.",
+        "de": "Das Relais speichert nur die Verbindungsdaten. Den Ton gibt es nur auf deinem Rekorder oder im Funkspeicher des Flaggschiffs. Den hat nie jemand ausgebaut. Der liegt immer noch draußen in der Mourning Line.",
         "en": "Relay only keeps the header. The audio's on your recorder, or in the flagship's comms core. Nobody ever pulled it. It's still out in the Mourning Line."
       }
     },
@@ -105673,16 +105765,16 @@
         "key": "inquiry"
       },
       "text": {
-        "de": "Relaisprotokolle von vor fünfzehn Jahren? Seit der Untersuchung hat niemand mehr danach gefragt.",
+        "de": "Relaisprotokolle von vor fünfzehn Jahren? Danach hat seit der Untersuchung keiner mehr gefragt.",
         "en": "Relay logs from fifteen years back? Nobody's asked for those since the inquiry."
       },
       "hash": {
-        "de": "e1a21ba4cb2bcdb498bbe44a66ffc9f067b58f092908a03637e0f040eb8d4b7e",
+        "de": "f53b4aa3bfbe462bb07852071555e022f04bcec6ac50f96fa9551f85eac225d4",
         "en": "be31dd06df01bfc920a0e055d7e51d6bf5b5e55872a02841657e6e5944b0b479"
       },
       "flags": [],
       "spoken": {
-        "de": "Relaisprotokolle von vor fünfzehn Jahren? Seit der Untersuchung hat niemand mehr danach gefragt.",
+        "de": "Relaisprotokolle von vor fünfzehn Jahren? Danach hat seit der Untersuchung keiner mehr gefragt.",
         "en": "Relay logs from fifteen years back? Nobody's asked for those since the inquiry."
       }
     },
@@ -105696,16 +105788,16 @@
         "key": "lamp"
       },
       "text": {
-        "de": "Die wurden nie ins neue System übernommen. Auf der alten Boje am Tor sind sie noch. Hier ist der Wartungscode. Wenn jemand fragt, hast du nach der Lampe geschaut.",
+        "de": "Die wurden nie ins neue System übernommen. Die alte Boje am Tor hat sie noch. Hier ist der Wartungscode. Falls jemand fragt: Du hast nach der Lampe gesehen.",
         "en": "Never got moved to the new system. The old buoy by the gate still has them. Here's the maintenance code. Anyone asks, you were checking the lamp."
       },
       "hash": {
-        "de": "56bb4763e81d9e57ce77ddebc9d738e26fd22c9bf13704d6526bcc0c93168202",
+        "de": "2023f86255a64efd35c0d2ac5e74abb07652d8101371a283833aea57f2a7b284",
         "en": "35c7258dfe56daa7448c724cb101eaf751746257fd68123bc97ff697732df40d"
       },
       "flags": [],
       "spoken": {
-        "de": "Die wurden nie ins neue System übernommen. Auf der alten Boje am Tor sind sie noch. Hier ist der Wartungscode. Wenn jemand fragt, hast du nach der Lampe geschaut.",
+        "de": "Die wurden nie ins neue System übernommen. Die alte Boje am Tor hat sie noch. Hier ist der Wartungscode. Falls jemand fragt: Du hast nach der Lampe gesehen.",
         "en": "Never got moved to the new system. The old buoy by the gate still has them. Here's the maintenance code. Anyone asks, you were checking the lamp."
       }
     },
@@ -105742,16 +105834,16 @@
         "key": "missing"
       },
       "text": {
-        "de": "Die Länge nicht. Das Relais hat elf vierzig geloggt. Deine geht sieben vierzig. Da fehlen vier Minuten.",
+        "de": "Die Länge nicht. Das Relais hat elf Minuten vierzig gespeichert. Deine läuft sieben Minuten vierzig. Da fehlen vier Minuten.",
         "en": "Length doesn't. The relay logged eleven forty. Yours runs seven forty. Four minutes short."
       },
       "hash": {
-        "de": "8e4cab3c1c0acbfb352cdb168d626510a0944d11442fb8e7d899d2a1549fba1f",
+        "de": "fdb188b3493158da10db90d96046a5075a13cbac3d1d4c7bd02c88ddc96eff5e",
         "en": "cc2dcf543a3cada954c8da419a230416f3b2b709f980d1c39a124e85ac7fc5e6"
       },
       "flags": [],
       "spoken": {
-        "de": "Die Länge nicht. Das Relais hat elf vierzig geloggt. Deine geht sieben vierzig. Da fehlen vier Minuten.",
+        "de": "Die Länge nicht. Das Relais hat elf Minuten vierzig gespeichert. Deine läuft sieben Minuten vierzig. Da fehlen vier Minuten.",
         "en": "Length doesn't. The relay logged eleven forty. Yours runs seven forty. Four minutes short."
       }
     },
@@ -105765,16 +105857,16 @@
         "key": "leave"
       },
       "text": {
-        "de": "Speicher ist an Bord. Alle Schiffe, Sprung.",
+        "de": "Speicher ist an Bord. Alle Schiffe: Sprung.",
         "en": "Core's aboard. All ships, jump."
       },
       "hash": {
-        "de": "36fa151309636395d49367fecd7e54b4d7c4aef3663672288e2645320c705fee",
+        "de": "e7bf87ffca092e1a2059a44e9a0e788784d34b55ae050604a8c5e25fc79fc38b",
         "en": "ecc281da5e2459eec25bcc76927a0d80b6f09bcefe66aed93b61fde475d87c07"
       },
       "flags": [],
       "spoken": {
-        "de": "Speicher ist an Bord. Alle Schiffe, Sprung.",
+        "de": "Speicher ist an Bord. Alle Schiffe: Sprung.",
         "en": "Core's aboard. All ships, jump."
       }
     },

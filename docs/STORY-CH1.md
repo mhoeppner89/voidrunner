@@ -27,7 +27,12 @@ If the pilot is elsewhere, the call waits for the next arrival in Helios Verge. 
 
 ### 1. The call (Helix bar)
 
-Mara and Rin are at a back table. Mara plays the decoded recording. The player hears it as the cockpit hears radio: two voices on a bad line, then a third.
+Mara and Rin are at a back table. Mara plays the decoded recording. The player hears it as the cockpit hears radio. It opens inside the Wanderer's cockpit, the parents alone for a moment before the call; then two voices on a bad line, then a third.
+
+> **Aron Vek:** "That's as close as she goes. Any closer and we're scraping paint."
+> **Ada Vek:** "Then it's close enough. Aron… if this goes wrong…"
+> **Aron Vek:** "It won't. Mara's got the kids till Sunday. We promised them pancakes."
+> **Ada Vek:** "Pancakes. Right. Open the channel."
 
 > **Ada Vek:** "Flagship, this is Wanderer. Ada and Aron Vek. We're alongside it now. We can stop it from here."
 > **Aron Vek:** "We need forty seconds and no fire on this section."

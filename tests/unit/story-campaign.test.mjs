@@ -29,9 +29,11 @@ test('both family contacts can start the recording, questions stay silent and Ta
     c.step=1;
     for(const id of ['mara-vek','rin-vek']){
         const scene=storyConversation(save,id,'helix');
-        assert.equal(scene.start,'conduit');
+        // The recorder opens in the cockpit before the parents call the flagship.
+        assert.equal(scene.start,'close');
         assert.deepEqual(Object.values(scene.nodes).filter(n=>n.radio).map(n=>n.speaker),
-            ['ada-vek','aron-vek','concord-flagship','ada-vek','concord-flagship']);
+            ['aron-vek','ada-vek','aron-vek','ada-vek','ada-vek','aron-vek','concord-flagship','ada-vek','concord-flagship']);
+        assert.equal(scene.nodes.channel.next,'conduit');
         assert.deepEqual(scene.nodes.rook.choices.map(ch=>ch.label.en),["I'll get the Meridian log.","Why did Concord bury this?"]);
         assert.equal(scene.nodes.strike.speaker,'mara');
     }
