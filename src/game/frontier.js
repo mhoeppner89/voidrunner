@@ -182,7 +182,7 @@ export function restoreFrontier(save, raw) {
         const slot = raw.sectors[sector], nest = slot?.nest;
         if (!Number.isFinite(slot?.due) || slot.due < world.time - HOUR || slot.due > world.time + HOUR) continue;
         if (nest && (!systems.includes(nest.system) || !links[nest.system].some(r => r.fromLocationId === nest.zone)
-            || (nest.plan?.version !== 3 && ![3,4,5].includes(nest.escortCount)) || !['ace','veteran'].includes(nest.pilot?.tier)
+            || (![3,4].includes(nest.plan?.version) && ![3,4,5].includes(nest.escortCount)) || !['ace','veteran'].includes(nest.pilot?.tier)
             || !['scrapper','demon','lancer'].includes(nest.hullId) || typeof nest.id !== 'string'
             || typeof nest.targetName !== 'string' || !Number.isFinite(nest.at))) continue;
         if (nest && (!restoreWarrant(nest,world.seed,world.time) || nest.battle && nest.defeated !== nest.battle.resolved)) continue;

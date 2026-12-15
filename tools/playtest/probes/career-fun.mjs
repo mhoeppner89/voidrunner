@@ -43,7 +43,7 @@ const travel=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
 function observe(r){
     const {s,d,seed,ace}=r,p=s.save.player,stats=s.playerStats();
     const m=r.m={scene:d.id,seed,pilot:ace?'ACE':'AVERAGE',tier:d.tier,hull:stats.name,
-        first:null,incoming:null,closing:[],behaviours:[],silent:[],silentMax:0,search:0,approach:0,wait:0,longest:0,gaps:[],groups:[],peak:0,mean:0,
+        template:r.job?.plan?.template,damage:0,fighters:0,aces:0,first:null,incoming:null,closing:[],behaviours:[],silent:[],silentMax:0,search:0,approach:0,wait:0,longest:0,gaps:[],groups:[],peak:0,mean:0,
         shots:0,hits:0,taken:0,near:0,missiles:0,breaks:0,cover:0,terrain:0,npcTerrain:0,kills:0,
         flights:[],lastKill:null,backup:false,roles:[],idle:[],stuck:[],fled:[],after:[],withdraw:[]};
     r.people=new Map();r.guns=p.outfitting.loadouts[p.shipId].guns.filter(Boolean).map(weaponForOutfit);
@@ -97,7 +97,10 @@ function observe(r){
     });
     intercept('damagePlayer',(fn,n,source,...args)=>{
         if(n>0&&['weapons fire','beam fire','missile strike','blast damage'].includes(source))m.taken++;
-        return fn(n,source,...args);
+        const before=p.hull+p.shield;
+        const result=fn(n,source,...args);
+        m.damage+=Math.max(0,before-Math.max(0,p.hull)-p.shield);
+        return result;
     });
     intercept('resolvePlayerCollisions',(fn,pos,vel)=>{
         const before=pos.clone();
@@ -260,6 +263,10 @@ function census(r,hostiles){
             if(!m.behaviours.includes(behaviour))m.behaviours.push(behaviour);
             if(!m.roles.includes(role))m.roles.push(role);
             births.push(role);
+            if(!h.capitalClass){
+                m.fighters++;
+                if(h.pilot?.tier==='ace')m.aces++;
+            }
             // Follow the original members even when flights overlap. Exclude
             // preplaced traffic, physical bay launches and capital ships.
             if(!h.capitalClass&&h.careerJump&&h.jumpArrivalAt!=null){

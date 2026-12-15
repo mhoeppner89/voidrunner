@@ -10,6 +10,7 @@ const groups = {
     'Prologue': ['tutorial'],
     'Chapter 1': ['story'],
 };
+const patterns = {screen:'Screen', 'mark-first':'Mark first', duel:'Lone duel', pack:'Pack', swarm:'Swarm', heavy:'Heavy escort'};
 const labels = {
     bounty:'Intercept a wanted pilot', sweep:'Break up a pirate patrol', nest:'Clear a gate nest',
     port:'Defend the port', raid:'Repel a pirate raid', hyper:'Survive a hyperdrive interception',
@@ -62,7 +63,7 @@ function showList(params, error) {
             const link = line('a', id, line('li', ''));
             link.href = url.href;
             link.style.color = '#8edaff';
-            link.parentNode.append(' — ' + (entry?.title ?? labels[id] ?? labels[kind]) + ' · ' + 'I'.repeat(tier));
+            link.parentNode.append(' — ' + (entry?.title ?? patterns[scene.template] ?? labels[id] ?? labels[kind]) + ' · ' + 'I'.repeat(tier));
         }
     }
     document.body.replaceChildren(page);

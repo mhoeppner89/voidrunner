@@ -367,7 +367,7 @@ function stage(s,job,slots,positions,restoring = false) {
 function resume(s,job,preferred) {
     const b = job.battle, pending = s.waveRestore;
     const eye = new Vector3(...s.save.player.position);
-    const slots = pending.slice(0,3);
+    const slots = pending.slice(0,job.plan.version === 4 ? MAX_ACTIVE : 3);
     if (slots.length) {
         let points = [];
         if (b.suspendedAt == null) for (const i of slots) {

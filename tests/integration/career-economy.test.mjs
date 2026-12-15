@@ -51,12 +51,12 @@ test('undisclosed wings survive promotion, reload and spawning', () => {
 test('a tier I Morrigan ace posts with an escort and keeps the pinned roster after reload', () => {
     const save = createNewSave(4242, {tutorial:false});
     save.player.guildRank.bounty = 2;
-    const mark = generateMissionOffers('helix',save,7,10).find(m => m.id === 'helix-10-5-64482');
+    const mark = generateMissionOffers('helix',save,7,78).find(m => m.id === 'helix-78-5-62174');
     assert.equal(mark.pilot.tier, 'ace');
     assert.equal(mark.hullId, 'demon');
     assert.equal(mark.plan.tier, 1);
     assert.equal(mark.escortCount, 1);
-    assert.deepEqual(mark.plan.groups, [[1,2],[0,3]]);
+    assert.deepEqual(mark.plan.groups, [[1,2],[3],[0,4]]);
     assert.doesNotMatch(mark.briefing, /wingman|scout/i);
     assert.equal(mark.reward, warrantReward('helix',mark.warrantDestination,'ace','demon',1,2,save.world)+mark.plan.premium);
     save.world.offers.helix = [mark];
@@ -80,7 +80,7 @@ test('the board fixes the short hideout bonus through a refit, reload and settle
         const save = createNewSave(4242, {tutorial:false});
         const mark = generateMissionOffers(port,save,7,0).find(m => m.targetZone === 'slatefall:slategate');
         // 4,576 km, plus the reserved 60% of the combat fee.
-        assert.equal(mark.complication.bonus, 31080 + 14616);
+        assert.equal(mark.complication.bonus, 31080 + 9720);
         if (legacy) mark.complication.bonus = 60000 + 14400;
         const quoted = mark.complication.bonus, before = save.player.credits;
         save.world.offers[port] = [mark];
@@ -114,7 +114,7 @@ test('a tier III warrant keeps its pilot, hull and premium after promotion and r
     s.arena = null;
     save.player.systemId = 'redwake';
     const offer = Array.from({length:30},(_,i)=>generateMissionOffers('blackglass',save,7,i)).flat()
-        .find(m=>m.hullId==='lancer' && m.targetZone==='redwake-belt');
+        .find(m=>m.hullId==='lancer' && m.targetZone==='redwake-belt' && m.plan.groups.at(-1).includes(0));
     assert.equal(offer.pilot.tier, 'ace');
     assert.ok(offer.reward + (offer.complication?.bonus ?? 0) >= warrantReward('blackglass',offer.warrantDestination,'ace','lancer',offer.escortCount,0));
     assert.ok(offer.reward + (offer.complication?.bonus ?? 0) > warrantReward('blackglass',offer.warrantDestination,'ace','demon',offer.escortCount,0));
@@ -215,7 +215,7 @@ test('public standing, paid access, legacy membership and private postings are i
         assert.equal(offer.kind, kinds[guild]);
         assert.ok(!member.world.offers.helix.some(m => m.id === job.id));
         if (guild === 'merchant') assert.equal(member.player.guildRep.merchant, rep + 1);
-        if (guild === 'bounty') assert.equal(offer.pilot.tier, 'ace');
+        if (guild === 'bounty') assert.ok(['veteran','ace'].includes(offer.pilot.tier));
         const outsider = structuredClone(save);
         outsider.world.offers[port] = [offer];
         assert.ok(!acceptMission(outsider,port,offer.id).ok);

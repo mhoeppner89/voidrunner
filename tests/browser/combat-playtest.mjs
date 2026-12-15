@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 
 const base = process.env.VR_BASE_URL ?? 'http://127.0.0.1:4214';
-const starts = {bounty1:'wayfarer',hyper1:'wayfarer',nest3:'lancer',raid2:'talon',belt:'wayfarer',
+const starts = {bounty1:'wayfarer','bounty-duel':'lancer','bounty-pack2':'talon',hyper1:'wayfarer',nest3:'lancer',raid2:'talon',belt:'wayfarer',
     crucible:'lancer',skidbladnir:'lancer',siege:'talon',rescue:'wayfarer',courier:'talon'};
 const browser = await chromium.launch({channel:'chrome',headless:true,
-    args:['--mute-audio','--disable-gpu','--enable-unsafe-swiftshader']});
+    args:['--no-sandbox','--disable-gpu-sandbox','--mute-audio','--disable-gpu','--enable-unsafe-swiftshader']});
 try {
     const page = await browser.newPage({serviceWorkers:'block',viewport:{width:1100,height:720}});
     const errors = [];
@@ -26,8 +26,8 @@ try {
     await page.waitForSelector('main li a');
     const links = await page.locator('main li a').evaluateAll(nodes =>
         nodes.map(a => [a.textContent,a.href,a.parentNode.textContent]));
-    assert.equal(new Set(links.map(([id])=>id)).size,81);
-    assert.equal(links.length,81);
+    assert.equal(new Set(links.map(([id])=>id)).size,96);
+    assert.equal(links.length,96);
     for (const [id,href,label] of links) {
         assert.equal(href, base + '/game.html?test=combat&scene=' + id + '&seed=1501');
         assert.doesNotMatch(label,/undefined/);

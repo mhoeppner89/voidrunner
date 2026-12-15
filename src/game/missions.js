@@ -1,4 +1,4 @@
-import {warrantPlan, postedEscorts} from './warrantPlan.js';
+import {warrantPlan, bountyGrade, bountyTemplate, closeEscorts} from './warrantPlan.js';
 import {shareAward} from './careerCrew.js';
 import { passages, passageOpen, sitesByRoute } from './passageDiscovery.js';
 import {planRoute,systemHops,SYSTEMS} from './galaxy.js';
@@ -608,12 +608,17 @@ function interceptBonus({origin, targetZone, laneFrom, hideout}, region) {
 function finishWarrant(posted, save) {
     const {origin: locationId, warrantDestination} = posted;
     const region = regionAt(save.world, warrantDestination);
+    const tier = careerLootTier(region);
+    posted.plan = warrantPlan(posted, save.world.seed, tier);
+    posted.escortCount = closeEscorts(posted.plan);
+    posted.reward = warrantReward(locationId, warrantDestination, posted.pilot.tier, posted.hullId,
+        posted.escortCount, save.player.guildRank.bounty, save.world);
+    if (posted.membersOnly) posted.reward = Math.round(posted.reward * 1.25);
     posted.complication = {kind: 'intercept', bonus: interceptBonus(posted, region), intact: true};
     // Frontier registries reserve 60% of the combat fee for a dedicated
     // flight. Smaller raids leave fewer flight bounties, so on the hardest
     // routes more of the fee moves to dedicated hunters and the intercept
     // bonus rises as the raids thin. Gate fees stay fixed.
-    const tier = careerLootTier(region);
     if (tier > 1) {
         const relief = tier === 3 ? Math.max(0, -2 * (region.raidShift ?? 0)) : 0;
         const travel = gatePay(routeHops(locationId, warrantDestination)) * routePay(locationId, warrantDestination, save.world);
@@ -622,7 +627,6 @@ function finishWarrant(posted, save) {
         posted.reward -= reservedFee;
         posted.complication.bonus += reservedFee;
     }
-    posted.plan = warrantPlan(posted, save.world.seed, tier);
     posted.reward += posted.plan.premium;
     posted.deadline += posted.plan.extension;
     posted.deposit = Math.round(posted.reward * .05);
@@ -658,15 +662,13 @@ function syncPatrol(offers, port, save, cycle) {
     const targetName = proceduralCallsign(rng);
     const pilot = rollPilot(rng, clamp(.35 + danger * .3, .2, 1), 'pirates');
     const hullId = careerCombatHull('pirates', 'bounty', security, rng, pilot.tier);
-    const escortCount = postedEscorts(careerLootTier(security));
-    const reward = warrantReward(port, warrantDestination, pilot.tier, hullId, escortCount, rank, save.world);
     const patrol = {
         id, kind: 'bounty', factionPatrol: true, status: 'offered', origin: port, faction, issuer: FACTION_NAMES[faction],
-        ...site, warrantDestination, targetName, danger, postedDanger:security.danger, pilot, hullId, escortCount,
+        ...site, warrantDestination, targetName, danger, postedDanger:security.danger, pilot, hullId,
         titleKey: 'Patrol {site}', titleParams: {site: name},
         briefingKey: 'Patrol the lane to {site}. Stop {name} from raiding the freighters.',
         briefingParams: {site: name, name: targetName},
-        reward, deposit: Math.round(reward * .05), deadline: save.world.time + randomInt(rng, 300, 620),
+        deadline: save.world.time + randomInt(rng, 300, 620),
         guild: 'bounty', guildRep: 12,
     };
     patrol.title = missionTitle(patrol);
@@ -879,49 +881,32 @@ export const generateMissionOffers = (locationId, save, count = 7, cycle = board
                 if (!offers.some(m => m.targetName === targetName) && !save.activeMissions.some(m => m.targetName === targetName)) break;
                 targetName = proceduralCallsign(names);
             }
-            // Warrants pin a pilot profile at offer time: high-reward targets are
-            // named aces, and the profile travels with the mission so the same
-            // callsign flies the same way on every encounter (and after reloads).
-            // Registry standing draws hotter prey: each bounty rank drops the
-            // danger bar for a veteran/ace pin (a Marshal's board is thick with
-            // named aces), and even below the bar there's a slim rank-scaled
-            // chance the registry certifies a veteran name. The top tier stays
-            // probabilistic so even the highest rank keeps some steady hands.
-            const rankEdge = rank * 0.4;
-            const aceChance = 0.8 + rank * 0.05;
-            const pinnedTier = guild ? 'ace' : danger + rankEdge >= 2 ? (rng() < aceChance ? 'ace' : 'veteran')
-                : danger + rankEdge >= 1.3 ? 'veteran'
-                : rng() < 0.05 + rank * 0.08 ? 'veteran'
-                : undefined;
-            const pilot = rollPilot(rng, clamp(0.35 + (danger + rankEdge) * 0.3, 0.2, 1), 'pirates', pinnedTier ? { tier: pinnedTier } : undefined);
+            const tier = careerLootTier(region);
+            const template = bountyTemplate(save.world.seed, id, tier);
+            const grade = bountyGrade(tier, template, rank, guild, rng());
+            const pilot = rollPilot(rng, 0, 'pirates', {tier:grade});
             const issuer = pick(rng, bountyIssuers);
             const hullId = careerCombatHull('pirates','bounty',region,rng,pilot.tier);
-            const escortCount = postedEscorts(careerLootTier(region));
-            const reward = warrantReward(locationId, warrantDestination, pilot.tier, hullId, escortCount, rank, save.world);
-            const deposit = Math.round(reward * 0.05);
             const warrant = {
                 id,
                 kind: 'bounty',
                 title: t('Warrant: {name}', { name: targetName }),
-                issuer,
+                issuer: guild ? GUILD_NAMES[guild] : issuer,
                 origin: locationId,
                 ...site,
                 warrantDestination,
                 targetName,
-                reward,
-                deposit,
                 danger, postedDanger,
-                pilot,
-                hullId, escortCount,
+                pilot, hullId,
+                ...(guild ? {membersOnly:true} : {}),
                 deadline: save.world.time + randomInt(rng, 300, 620) + jumpAllowance(locationId, warrantDestination),
                 status: 'offered',
                 guild: 'bounty',
                 guildRep: 7 + Math.floor(danger * 3),
                 faction: locationId === 'rook' ? 'concord' : LOCATIONS[locationId].faction,
             };
-            post(warrant);
-            const posted = offers.at(-1);
-            finishWarrant(posted, save);
+            finishWarrant(warrant, save);
+            offers.push(warrant);
             continue;
         }
         // Keep room for the public warrant and a possible faction patrol.
