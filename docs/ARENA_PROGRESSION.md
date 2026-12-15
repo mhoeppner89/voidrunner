@@ -108,7 +108,12 @@ Tune group contents against these measurements. Check that pressure builds throu
 
 **Act I boss levels.** Levels 4 and 5 allow 80–100 seconds of median endurance combat. The ordinary-health probe ignores BREAK, so level 4 keeps its survival exception. The Barrage can fire a second snap volley after six seconds if the pilot is still closing fast. Level 5 still allows at most one pilot loss in three sorties.
 
-With 35-damage Red Njord shells and a 2,000-hull Barrage, the three-seed endurance medians were 98.55 s on level 4 and 95.70 s on level 5. The ordinary-health pilot died in all three runs on each level. Level 5 exceeds its loss limit by two.
+With veteran deck-gun tracking and half tracking error at rest, both medians remain inside the boss-level target. The level 4 run on seed 718 lasted 101.75 s. Level 5 exceeds its ordinary loss limit by two. With deck-gun damage set to zero for a separate control, all three level 5 pilots still died.
+
+| Level | Median endurance seconds | Median endurance damage | Ordinary losses |
+| --- | --- | --- | --- |
+| 4 · Red Njord Barrage | 98.55 | 1,142.0 | 3/3 |
+| 5 · Red Njord | 95.70 | 996.8 | 3/3 |
 
 ## Historical three-group measurements
 

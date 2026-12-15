@@ -9,7 +9,7 @@ import {CapitalMarkers} from '../../src/game/capitalMarkers.js';
 import {convoyTraffic,raidCorvette} from '../../src/game/corvetteMounts.js';
 import {updateCorvetteWeapons,updateCapitalBroadsideAttack} from '../../src/game/capitalCombat.js';
 import {segmentShipColliderHit} from '../../src/game/shipCollision.js';
-import {LAUNCHERS,CORVETTE_BROADSIDE,ROOKERY_BROADSIDE} from '../../src/game/weapons.js';
+import {LAUNCHERS,CORVETTE_BROADSIDE,ROOKERY_BROADSIDE,WEAPON_DAMAGE_SCALE} from '../../src/game/weapons.js';
 import {seededRandom} from '../../src/game/random.js';
 
 function stage(variant,arena=false){
@@ -294,8 +294,15 @@ test('hovering over a Njord draws close fire until its deck guns are stripped',(
         const shots={pdc:0,laser:0},target=new THREE.Vector3(0,250,0);
         ship.hostile=true;ship.targetId='player';ship.holdFire=false;
         s.save.player.position=target.toArray();s.lineBlocked=()=>false;
-        s.fireBeam=()=>shots.laser++;
-        s.spawnGunProjectile=(_,w)=>{if(w.kind==='pdc')shots.pdc++;};
+        s.fireBeam=(_,w)=>{
+            assert.equal(w.damageFlat,(variant==='ironjaw'?10:2)*WEAPON_DAMAGE_SCALE);
+            shots.laser++;
+        };
+        s.spawnGunProjectile=(_,w)=>{
+            if(w.kind!=='pdc')return;
+            assert.equal(w.damageFlat,9*WEAPON_DAMAGE_SCALE);
+            shots.pdc++;
+        };
         const fire=()=>{for(let i=0;i<600;i++){
             s.save.world.time+=1/60;updateCorvetteWeapons(s,ship,1/60,target);
         }};
