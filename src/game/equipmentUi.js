@@ -4,7 +4,7 @@ import {shipModel,shipNumber,localFits} from './shipInstances.js';
 import {PDC_TURRET,TRACKING_LASER,weaponForOutfit,launcherForOutfit} from './weapons.js';
 import {modifiedWeapon,equipmentName,EQUIPMENT_RARITIES,resolveEquipmentDefinition,registerEquipmentDefinition,equipmentRating,equipmentAffixLines} from './equipmentCatalog.js';
 import {OUTFIT_ITEMS,BASE_OUTFIT_ITEMS,itemAvailable} from './outfitting.js';
-import {inventoryMounts,mountItemId,normalizeEquipmentInventory,shopEquipmentTiers,specialEquipmentOffers,equipmentFitsMount,equipmentInstallMount,equipmentSaleEligibility,equipmentSaleValue} from './equipmentInventory.js';
+import {junkQuote,inventoryMounts,mountItemId,normalizeEquipmentInventory,shopEquipmentTiers,specialEquipmentOffers,equipmentFitsMount,equipmentInstallMount,equipmentSaleEligibility,equipmentSaleValue} from './equipmentInventory.js';
 import {getEffectiveShipStats,higherTierLoadFraction} from './shipStats.js';
 import {cargoMass} from './economy.js';
 import {dealerOpen,dealerPrice,COMMODITIES,LOCATIONS,SHIPS} from './data.js';
@@ -12,6 +12,7 @@ import {t} from './i18n.js';
 import {DRONE_TYPES} from './droneData.js';
 import {equipmentIcon,commodityIcon} from './itemIcons.js';
 import {magazineLabel,equipmentStatChanges,equipmentEffectStats,sustainedDps,previewOutfitting,runShipTotals,renderShipAfter} from './equipmentStatPresentation.js';
+import {formatCredits} from './random.js';
 import {uiIcon} from './uiIcons.js';
 
 const html=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -36,6 +37,84 @@ function compareItems(a,b,sort){
  if(sort==='price')return left.price-right.price;
  if(sort==='rating')return (right.category==='drone'?0:equipmentRating(right))-(left.category==='drone'?0:equipmentRating(left));
  return left.name.localeCompare(right.name);
+}
+
+export function renderJunkKey(player){
+ const {parts,total,open}=junkQuote(player);
+ if(!parts.length)return '';
+ return `<button type="button" class="sell-junk sx-btn sx-btn-secondary" data-ui-command="sell-junk" aria-haspopup="dialog" ${open?'':'disabled'}>
+  <span>${t('Sell junk')} · ${parts.length}</span><small>${formatCredits(total)}</small>${open?'':`<span>${t('Outfitter closed')}</span>`}</button>`;
+}
+
+function updateJunkSale(ui){
+ const {dialog,parts}=ui.junkSale;
+ const selected=parts.filter(part=>!ui.save.player.inventory.items[part.id]?.keep);
+ const total=selected.reduce((sum,part)=>sum+part.value,0);
+ const confirm=dialog.querySelector('[data-ui-command="confirm-junk"]');
+ dialog.querySelector('.sx-chip b').textContent=selected.length;
+ confirm.disabled=!selected.length;
+ confirm.innerHTML=`<span>${t(selected.length===1?'Sell 1 part':'Sell {count} parts',{count:selected.length})}</span><small>${formatCredits(total)}</small>`;
+ return {ids:selected.map(part=>part.id),total};
+}
+
+export function handleJunkSale(ui,command,element){
+ if(command==='sell-junk'){
+  const {open,parts}=junkQuote(ui.save.player);
+  if(!open||!parts.length||ui.junkSale?.dialog.isConnected)return;
+  const dialog=document.createElement('dialog');
+  dialog.id='junk-sale';
+  dialog.className='sx-panel';
+  dialog.setAttribute('aria-labelledby','junk-title');
+  dialog.innerHTML=`<header class="sx-panel-head"><h3 id="junk-title">${t('Sell junk')}</h3><span class="sx-spacer"></span><span class="sx-chip">${uiIcon('equipment',18)}<b></b></span></header>
+   <div class="sx-scroll sx-list">${parts.map(({id,value})=>{
+    const d=OUTFIT_ITEMS[id];
+    return `<button type="button" class="sx-row" data-ui-command="junk-keep" data-item-id="${html(id)}" aria-pressed="false" ${rarityStyle(d)}>
+     <span class="sx-row-icon">${equipmentIcon(d)}</span>
+     <span class="sx-row-main"><b>${html(itemName(d))}</b><small>${t(EQUIPMENT_RARITIES[quality(d)].name)}</small></span>
+     <span class="junk-bid"><span class="sx-price">${formatCredits(value)}</span><span class="sx-filter">${t('Keep')}</span></span>
+    </button>`;
+   }).join('')}</div>
+   <footer><button type="button" class="sx-btn sx-btn-secondary" data-ui-command="cancel-junk">${t('CANCEL')}</button>
+    <button type="button" class="sx-btn sx-btn-primary" data-ui-command="confirm-junk" autofocus></button></footer>`;
+  ui.junkSale={dialog,parts};
+  updateJunkSale(ui);
+  // Let the native dialog handle Tab and Escape before the flight bindings.
+  dialog.addEventListener('keydown',event=>{
+   if(event.key==='Tab'||event.key==='Escape')event.stopPropagation();
+   if(event.repeat&&(event.key==='Enter'||event.key===' ')){
+    event.preventDefault();
+    event.stopPropagation();
+   }
+  });
+  dialog.addEventListener('close',()=>{
+   dialog.remove();
+   ui.junkSale=undefined;
+   ui.refreshDock(ui.save);
+   const dock=ui.root.querySelector('#dock-screen');
+   (dock.querySelector('.sell-junk:enabled')??dock.querySelector('.sx-tab.is-active'))?.focus({preventScroll:true});
+  },{once:true});
+  ui.root.querySelector('#dock-screen').append(dialog);
+  dialog.showModal();
+  return;
+ }
+ const dialog=ui.junkSale?.dialog;
+ if(!dialog?.open||!dialog.contains(element))return;
+ if(command==='junk-keep'){
+  const result=ui.actions.inventoryCommand('keep',{id:element.dataset.itemId});
+  if(result.ok){
+   element.setAttribute('aria-pressed',result.keep);
+   updateJunkSale(ui);
+  }
+  return;
+ }
+ if(command==='confirm-junk'){
+  const sale=updateJunkSale(ui);
+  if(!sale.ids.length)return;
+  const result=ui.actions.inventoryCommand('sell-junk',sale);
+  if(!result.ok)ui.showToast(t(result.code),'warning',3400,t('NO SALE'));
+  else if(sale.ids.includes(ui.inventoryItemId))ui.inventoryItemId=undefined;
+ }
+ dialog.close();
 }
 
 export function renderEquipmentInventory(ui,{embedded=false}={}){
@@ -146,7 +225,8 @@ export function renderEquipmentInventory(ui,{embedded=false}={}){
   if(!docked&&!record.loot&&!record.shop&&record.location?.kind==='cargo')actions+=button('jettison','JETTISON',`data-item-id="${html(record.id)}"`,false,'sx-btn sx-btn-danger');
   const group=selectedMount?.key==='guns'&&item.category==='gun'&&record.location?.kind==='installed'?`<div class="inventory-fire-group"><span>${t('FIRE GROUP')}</span>${['A','B'].map(g=>button('group',g,`data-mount-id="${selectedMount.mount.id}" data-group="${g}" aria-pressed="${fit.fireGroups.assignments[selectedMount.mount.id]===g}"`)).join('')}</div>`:'';
   const compareLabel=cmpMount&&w?`${t('Compared with')} ${mountLabel(cmpMount)} · ${old?itemLabel(old):t('EMPTY')}`:cmpMount?mountLabel(cmpMount):t('Effect');
-  panel=`<aside class="inventory-comparison sx-panel" ${rarityStyle(item)}><div class="inventory-detail-scroll"><section class="inventory-identity"><div class="inventory-detail-heading"><span class="inventory-meta"><b class="is-rarity">${html(t(rare.name))}</b><b>${t('TIER')} ${ROMAN[item.tier??1]??item.tier}</b><b>${number(item.mass)} ${t('MASS')}</b>${record.location?.kind==='station'?`<b>${html(LOCATIONS[record.location.stationId]?.shortName??record.location.stationId)}</b>`:''}</span>${button('close-detail','×',`aria-label="${html(t('Items'))}" title="${html(t('Items'))}"`,false,'inventory-close sx-icon-button')}</div><div class="inventory-identity-main"><span class="inventory-art-plate">${equipmentIcon(item,"inventory-detail-art")}</span><div><h3 title="${html(itemName(item))}">${html(itemLabel(item))}</h3><p class="inventory-description">${html(t(item.description))}${record.factory?` ${t('Bundled — no resale')}`:''}</p></div></div></section>${shipAfter}<section class="inventory-stat-block"><span class="sx-label">${html(compareLabel)}</span><div class="inventory-stats">${values}</div>${group}</section>${modifiers}<section class="inventory-context">${budgetMarkup}</section></div><div class="inventory-actions">${actions}</div></aside>`;
+  const keep=['cargo','station'].includes(record.location?.kind)?button('keep','Keep',`data-item-id="${html(record.id)}" aria-pressed="${Boolean(record.keep)}"`,false,'sx-filter inventory-keep'):'';
+  panel=`<aside class="inventory-comparison sx-panel" ${rarityStyle(item)}><div class="inventory-detail-scroll"><section class="inventory-identity"><div class="inventory-detail-heading"><span class="inventory-meta"><b class="is-rarity">${html(t(rare.name))}</b><b>${t('TIER')} ${ROMAN[item.tier??1]??item.tier}</b><b>${number(item.mass)} ${t('MASS')}</b>${record.location?.kind==='station'?`<b>${html(LOCATIONS[record.location.stationId]?.shortName??record.location.stationId)}</b>`:''}</span>${keep}${button('close-detail','×',`aria-label="${html(t('Items'))}" title="${html(t('Items'))}"`,false,'inventory-close sx-icon-button')}</div><div class="inventory-identity-main"><span class="inventory-art-plate">${equipmentIcon(item,"inventory-detail-art")}</span><div><h3 title="${html(itemName(item))}">${html(itemLabel(item))}</h3><p class="inventory-description">${html(t(item.description))}${record.factory?` ${t('Bundled — no resale')}`:''}</p></div></div></section>${shipAfter}<section class="inventory-stat-block"><span class="sx-label">${html(compareLabel)}</span><div class="inventory-stats">${values}</div>${group}</section>${modifiers}<section class="inventory-context">${budgetMarkup}</section></div><div class="inventory-actions">${actions}</div></aside>`;
  }
  const orphanRows=orphans.map(u=>{const distance=Math.hypot(...u.position.map((v,i)=>v-player.position[i]));return `<div class="inventory-loot"><span><b>${html(t(u.type+' drone'))}</b><small>${number(distance)} km</small></span>${button('recover-drone','Recover',`data-item-id="${html(u.id)}"`,distance>stats.salvageRange)}</div>`;}).join('');
  const lootRows=wreck?.scanned?wreck.contents.map(e=>{
@@ -163,7 +243,7 @@ export function renderEquipmentInventory(ui,{embedded=false}={}){
  const selector=choices.length<2?'':`<select class="sx-btn crew-fit" aria-label="${t('Ship to fit')}" data-fit-ship>${choices.map(id=>`<option value="${id}" ${id===ui.fitShip?'selected':''}>${html(SHIPS[shipModel(id)].name+shipNumber(id))}${id===owner.shipId?' · '+t('CURRENT SHIP'):''}</option>`).join('')}</select>`;
  const sortMenu=hideMounts?'':`<details class="inventory-sort"><summary aria-label="${html(t('Sort inventory')+': '+t(SORT_LABELS[ui.inventorySort]??'Name'))}"><span>${t(SORT_LABELS[ui.inventorySort]??'Name')}</span><i aria-hidden="true">▾</i></summary><div class="inventory-sort-menu" role="group" aria-label="${html(t('Sort inventory'))}">${Object.entries(SORT_LABELS).map(([value,label])=>button('sort',label,`data-sort="${value}" aria-pressed="${(ui.inventorySort??'name')===value}"`)).join('')}</div></details>`;
  const chips=view==='loot'?'':`<div class="inventory-filters sx-chips">${hideMounts||view==='remote'||!selectedMount?'':button('clear-mount','All items',`aria-label="${t('All items')}"`,false,'sx-filter inventory-clear-mount')}${presentGroups.length>1?[['all','All'],...presentGroups].map(([g,label])=>button('category',label,`data-category="${g}" aria-pressed="${category===g}"`,false,'sx-filter')).join(''):''}</div>`;
- return `<section data-inventory-view="${view}" data-inventory-context="${docked?'station':'flight'}" class="equipment-inventory ${hideMounts?'inventory-focused':''} ${item?'has-detail':''} ${embedded?'is-embedded':''}">${docked||embedded?'':`<header><button type="button" data-ui-command="close-ship" aria-label="${t('BACK')}">◀</button><h2>${t('EQUIPMENT & CARGO')}</h2><b>${number(player.credits)} CR</b></header>`}${ui.inventoryNotice?`<p class="inventory-notice sx-hint is-danger" role="status">${html(t(ui.inventoryNotice))}</p>`:''}<div class="inventory-layout">${hideMounts?'':`<section class="inventory-loadout sx-panel" aria-label="${t('INSTALLED EQUIPMENT')}"><header class="inventory-ship"><span class="sx-label">${html(t(ship?.role??''))}${ship?.tier?` · T${ship.tier}`:''}</span><h3>${selector||html(ship?.name??'')}</h3></header><div class="inventory-mounts">${mountGroups}</div></section>`}<section class="inventory-stock sx-panel ${item?'has-detail':''}">${cargoUsage}<nav class="inventory-tabs"><select class="inventory-tab-select" data-inventory-tab aria-label="${t('Inventory section')}">${tabs.map(v=>`<option value="${v}" ${view===v?'selected':''}>${t(tabLabels[v])}</option>`).join('')}</select><div class="inventory-tab-buttons sx-seg">${tabs.map(v=>button('tab',tabLabels[v],`data-tab="${v}" aria-pressed="${view===v}"`)).join('')}</div>${sortMenu}</nav>${chips}<div class="inventory-stock-body sx-scroll">${list}</div></section>${panel||(!hideMounts?`<aside class="inventory-comparison inventory-empty inventory-overview sx-panel"><div class="inventory-detail-scroll"><p class="inventory-empty-hint sx-hint">${uiIcon('info',16)}<span>${t('Select an item to compare it with your equipment.')}</span></p><section class="inventory-context">${budgetMarkup}</section></div></aside>`:'')}</div></section>`;
+ return `<section data-inventory-view="${view}" data-inventory-context="${docked?'station':'flight'}" class="equipment-inventory ${hideMounts?'inventory-focused':''} ${item?'has-detail':''} ${embedded?'is-embedded':''}">${docked||embedded?'':`<header><button type="button" data-ui-command="close-ship" aria-label="${t('BACK')}">◀</button><h2>${t('EQUIPMENT & CARGO')}</h2><b>${number(player.credits)} CR</b></header>`}${ui.inventoryNotice?`<p class="inventory-notice sx-hint is-danger" role="status">${html(t(ui.inventoryNotice))}</p>`:''}<div class="inventory-layout">${hideMounts?'':`<section class="inventory-loadout sx-panel" aria-label="${t('INSTALLED EQUIPMENT')}"><header class="inventory-ship"><span class="sx-label">${html(t(ship?.role??''))}${ship?.tier?` · T${ship.tier}`:''}</span><h3>${selector||html(ship?.name??'')}</h3></header>${docked&&!embedded?renderJunkKey(owner):''}<div class="inventory-mounts">${mountGroups}</div></section>`}<section class="inventory-stock sx-panel ${item?'has-detail':''}">${cargoUsage}<nav class="inventory-tabs"><select class="inventory-tab-select" data-inventory-tab aria-label="${t('Inventory section')}">${tabs.map(v=>`<option value="${v}" ${view===v?'selected':''}>${t(tabLabels[v])}</option>`).join('')}</select><div class="inventory-tab-buttons sx-seg">${tabs.map(v=>button('tab',tabLabels[v],`data-tab="${v}" aria-pressed="${view===v}"`)).join('')}</div>${sortMenu}</nav>${chips}<div class="inventory-stock-body sx-scroll">${list}</div></section>${panel||(!hideMounts?`<aside class="inventory-comparison inventory-empty inventory-overview sx-panel"><div class="inventory-detail-scroll"><p class="inventory-empty-hint sx-hint">${uiIcon('info',16)}<span>${t('Select an item to compare it with your equipment.')}</span></p><section class="inventory-context">${budgetMarkup}</section></div></aside>`:'')}</div></section>`;
 }
 
 export function bindEquipmentInventory(ui){
@@ -190,6 +270,13 @@ export function bindEquipmentInventory(ui){
   if(action==='sort'&&Object.hasOwn(SORT_LABELS,b.dataset.sort)){ui.inventorySort=b.dataset.sort;redraw();activeInventory()?.querySelector('.inventory-sort > summary')?.focus({preventScroll:true});return;}
   if(action==='close-detail'){ui.inventoryItemId=undefined;redraw();return;}
   if(action==='clear-mount'){ui.inventoryMountId=undefined;ui.inventoryItemId=undefined;redraw();return;}
+  if(action==='keep'){
+   const result=ui.actions.inventoryCommand('keep',{id:b.dataset.itemId});
+   ui.inventoryNotice=result.ok?undefined:result.code;
+   redraw();
+   activeInventory()?.querySelector('.inventory-keep')?.focus({preventScroll:true});
+   return;
+  }
   if(action==='buy-install'){
    const bought=ui.actions.inventoryCommand('buy',{baseId:b.dataset.baseId,tier:b.dataset.tier,offerId:b.dataset.offerId});
    const result=bought?.ok&&bought.id?ui.actions.inventoryCommand('install',{fitShip:ui.fitShip,id:bought.id,mountId:b.dataset.mountId}):bought;

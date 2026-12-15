@@ -1,6 +1,6 @@
 import {shipModel} from './shipInstances.js';
-import {resaleValue,BASE_OUTFIT_ITEMS,OUTFIT_ITEMS,HULL_HARDPOINTS,LOADOUT_KEYS,normalizeOutfitting,normalizeLoadout,projectLegacyEquipment,projectLegacyWeaponId,itemFitsMount,itemAvailable} from './outfitting.js';
-import {resolveEquipmentDefinition,migratePulseRecord,runtimeEquipmentId,registerEquipmentDefinition,equipmentBaseId,forgetEquipmentDefinition,EQUIPMENT_RARITIES,EQUIPMENT_AFFIXES,NAMED_EQUIPMENT,RARITY_ORDER} from './equipmentCatalog.js';
+import {recoveredEquipment,resaleValue,BASE_OUTFIT_ITEMS,OUTFIT_ITEMS,HULL_HARDPOINTS,LOADOUT_KEYS,normalizeOutfitting,normalizeLoadout,projectLegacyEquipment,projectLegacyWeaponId,itemFitsMount,itemAvailable} from './outfitting.js';
+import {equipmentRating,resolveEquipmentDefinition,migratePulseRecord,runtimeEquipmentId,registerEquipmentDefinition,equipmentBaseId,forgetEquipmentDefinition,EQUIPMENT_RARITIES,EQUIPMENT_AFFIXES,NAMED_EQUIPMENT,RARITY_ORDER} from './equipmentCatalog.js';
 import {getEffectiveShipStats} from './shipStats.js';
 import {normalizeLauncherMagazines,launcherMagazineEntries,mountedLauncherEntries,weaponForOutfit} from './weapons.js';
 import {DRONE_ITEM_IDS,DRONE_TYPES,createDroneUnit,droneInventoryId,droneUnitAccessible} from './droneData.js';
@@ -58,6 +58,8 @@ export function rollEquipmentRecord(baseId,rng,tier=1,id,{luck=0,owned}={}){
  const rarity=category==='drone'?'common':rollRarity(rng,{luck,named:Boolean(NAMED_EQUIPMENT[baseId])&&!owned?.has(baseId)});
  return createEquipmentRecord(baseId,{id,tier,rarity,...rollAffixes(category,rarity,rng,BASE_OUTFIT_ITEMS[baseId]?.affixPool)});
 }
+const inLocker=(item,stationId)=>!item.droneUnitId && (item.location?.kind==='cargo'||
+ item.location?.kind==='station' && item.location.stationId===stationId);
 export function refreshInventoryProjection(player){
  const inventory=player.inventory;if(!inventory)return;
  syncDroneInventory(player);
@@ -72,7 +74,7 @@ export function refreshInventoryProjection(player){
  for(const item of Object.values(inventory.items)){
   if(item.droneUnitId)continue; // Physical fleet ownership is counted once by cargoMass.
   if(item.location?.kind==='cargo')cargo+=OUTFIT_ITEMS[item.id]?.mass??1;
-  if(item.location?.kind==='cargo'||item.location?.kind==='station'&&item.location.stationId===player.dockedAt){locker[item.id]=1;if(item.factory)factoryLocker[item.id]=1;}
+  if(inLocker(item,player.dockedAt)){locker[item.id]=1;if(item.factory)factoryLocker[item.id]=1;}
  }
  player._inventoryCargoMass=cargo;player.outfitting.locker=locker;player.outfitting.factoryLocker=factoryLocker;
  player.equipment=projectLegacyEquipment(player);player.weaponId=projectLegacyWeaponId(player);
@@ -161,6 +163,51 @@ export function equipmentSaleEligibility(player,item){
  return {ok:true};
 }
 export const equipmentSaleValue=(player,item)=>Math.floor(resaleValue(item.id,item)*(item.droneUnitId?Math.max(0,player.droneFleet?.unitsById[item.droneUnitId]?.hull??0)/DRONE_TYPES[OUTFIT_ITEMS[item.id].droneType].maxHull:1));
+// The locker projection can still describe the previous port until the outfitter
+// opens. Use the same location rule at the market and check every berth's fit.
+export function junkQuote(player){
+ const {shipId,dockedAt,inventory,outfitting}=player;
+ const open=Boolean(LOCATIONS[dockedAt]?.services?.outfitting && dealerOpen(player));
+ const parts=[];
+ const fit=outfitting?.loadouts?.[shipId];
+ if(!dockedAt||!fit||!inventory)return {open:false,parts,total:0};
+ const fitted=new Set();
+ for(const loadout of Object.values(outfitting.loadouts))
+  for(const key of LOADOUT_KEYS)for(const id of loadout[key]??[])if(id)fitted.add(id);
+ const mounts=inventoryMounts(shipId);
+ for(const item of Object.values(inventory.items)){
+  if(!inLocker(item,dockedAt)||fitted.has(item.id)||item.keep||!recoveredEquipment(item.id,item))continue;
+  if(!['common','uncommon'].includes(item.rarity)||!equipmentSaleEligibility(player,item).ok)continue;
+  const definition=OUTFIT_ITEMS[item.id];
+  if(!definition||definition.category==='drone')continue;
+  const rating=equipmentRating(definition);
+  // A free socket or any weaker compatible part makes this a potential upgrade.
+  if(mounts.some(slot=>{
+   if(!equipmentFitsMount(definition,slot))return false;
+   const current=OUTFIT_ITEMS[mountItemId(fit,slot)];
+   return !current||rating>equipmentRating(current);
+  }))continue;
+  parts.push({id:item.id,value:equipmentSaleValue(player,item)});
+ }
+ return {open,parts,total:parts.reduce((sum,part)=>sum+part.value,0)};
+}
+export function sellJunk(player,{ids,total}){
+ const quote=junkQuote(player);
+ if(!quote.open)return {ok:false,code:'Equipment unavailable.'};
+ // Revalidate the exact selection before removing anything. A stale sheet
+ // must never sell newly acquired loot or pay twice for the same record.
+ const selected=new Set(ids);
+ const parts=quote.parts.filter(part=>selected.has(part.id));
+ const credit=parts.reduce((sum,part)=>sum+part.value,0);
+ if(!parts.length||parts.length!==ids.length||credit!==total)return {ok:false,code:'Item is no longer available.'};
+ for(const {id} of parts){
+  delete player.inventory.items[id];
+  forgetEquipmentDefinition(id);
+ }
+ player.credits+=credit;
+ refreshInventoryProjection(player);
+ return {ok:true,count:parts.length,credit};
+}
 export function equipmentAction(player,action,{id,baseId,tier=1,mountId,stationId=player.dockedAt,offerId,world,holdShip}={}){
  if(!['buy','install','remove','store','carry','sell'].includes(action))return {ok:false,code:'Invalid equipment action.'};
  const droneRefit=['install','remove'].includes(action)&&Boolean(player.inventory?.items?.[id]?.droneUnitId);

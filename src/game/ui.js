@@ -13,7 +13,7 @@ import {installRetroDisplay,monitorRasterRatio} from './retroDisplay.js';
 import {RACE_HULLS} from './raceHulls.js';
 import {EQUIPMENT_RARITIES,equipmentName,modifiedWeapon,equipmentBaseId,rarityRank} from './equipmentCatalog.js';
 import {normalizeEquipmentInventory} from './equipmentInventory.js';
-import {renderEquipmentInventory,bindEquipmentInventory} from './equipmentUi.js';
+import {renderEquipmentInventory,bindEquipmentInventory,renderJunkKey,handleJunkSale} from './equipmentUi.js';
 import {renderArenaRun} from './arenaRunView.js';
 import {FLEET_PAINTS,fleetHullId} from './fleetPaintCatalog.js';
 import {PAINT_LAYOUTS,paintPatternsForHull,PAINT_PALETTES,editablePaint,normalizePaintDesign,samePaint} from './paintDesign.js';
@@ -2920,6 +2920,12 @@ export class GameUI {
                 if (dockServiceQuote(this.save.player, 'repair').total > 0) this.actions?.repair();
                 if (dockServiceQuote(this.save.player, 'refill').total > 0) this.actions?.refill();
                 break;
+            case 'sell-junk':
+            case 'junk-keep':
+            case 'confirm-junk':
+            case 'cancel-junk':
+                handleJunkSale(this,command,element);
+                break;
             case 'sell-cargo':
                 this.actions?.sellAllCargo?.(element?.dataset.den === 'true');
                 break;
@@ -4586,7 +4592,7 @@ export class GameUI {
         return `
         <div class="market-layout commodity-exchange sx-trade ${den ? 'is-den' : ''}">
           <section class="sx-panel commodity-panel">
-            <header class="sx-panel-head"><h3>${den ? t("SMUGGLER'S DEN") : t('Commodities')}</h3><span class="sx-spacer"></span>${cargoValue > 0 ? `<button type="button" class="trade-sell-cargo sx-btn sx-btn-secondary" data-ui-command="sell-cargo" data-den="${den}" aria-label="${escapeHtml(t('Sell all cargo for {credits}', { credits: formatCredits(cargoValue) }))}"><span>${t('Sell cargo')}</span><small>${formatCredits(cargoValue)}</small></button>` : `<span class="sx-count">${ids.length}</span>`}</header>
+            <header class="sx-panel-head"><h3>${den ? t("SMUGGLER'S DEN") : t('Commodities')}</h3><span class="sx-spacer"></span>${cargoValue > 0 ? `<button type="button" class="trade-sell-cargo sx-btn sx-btn-secondary" data-ui-command="sell-cargo" data-den="${den}" aria-label="${escapeHtml(t('Sell all cargo for {credits}', { credits: formatCredits(cargoValue) }))}"><span>${t('Sell cargo')}</span><small>${formatCredits(cargoValue)}</small></button>` : `<span class="sx-count">${ids.length}</span>`}${renderJunkKey(player)}</header>
             <div class="sx-scroll"><div class="commodity-catalog sx-list" role="listbox" aria-label="${t('Commodities')}">${catalog}</div></div>
           </section>
           <div class="sx-detail trade-detail">
@@ -8291,7 +8297,7 @@ export class GameUI {
         });
     };
     get isModalOpen() {
-        if (this.fullscreen?.dialog.open || this.newCareerConfirm || this.storyOpen) return true;
+        if (this.fullscreen?.dialog.open || this.junkSale?.dialog.open || this.newCareerConfirm || this.storyOpen) return true;
         // The forced-landscape overlay is a modal too: while it blocks play the
         // sim must freeze (the frame loop drops the accumulator for any open
         // modal), so a pilot can't drift into a wall or a pirate's guns while
