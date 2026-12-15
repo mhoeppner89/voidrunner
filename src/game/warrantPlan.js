@@ -57,7 +57,11 @@ function flights(template, tier, job, key) {
         case 'duel': return ['M'];
         case 'mark-first':
             if (tier === 1) return ['MN','DV'];
-            return tier === 2 ? ['MR','VR','VV'] : ['MR','VRV','RVR'];
+            if (tier === 2) return ['MR','VR','VV'];
+            // Before the early warning, tier III sent two triples. Keep
+            // already posted groups, their fee and any in-flight slot masks.
+            if (job.plan?.groups?.[1]?.length === 3) return ['MR','VRV','RVR'];
+            return ['MR','VR','VR','VR'];
         case 'pack': return tier === 2 ? ['MVRV'] : ['MRVR','VRV'];
         case 'swarm': return tier === 2 ? ['NN','NV','ND','NV','MV'] : ['ND','NR','DV','ND','DV','NR','MR'];
         case 'heavy': return tier === 2 ? ['VR','MRR'] : ['VR','RR','MRR'];

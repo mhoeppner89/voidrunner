@@ -103,11 +103,88 @@ function fight(tier = 2, patrol = true, grade = 'veteran', beforeArrival, versio
     return s;
 }
 function step(s,time) { s.save.world.time += time; s.updateBountySpawns(); }
+test('a lone duel triples career capacity once and restores damaged hull and shields verbatim', () => {
+    let s = fight(2,false,'veteran',undefined,4,'duel');
+    const mark = s.ships[0], {stats} = mark.combatFit;
+    assert.equal(mark.maxHull,stats.hull*3);
+    assert.equal(mark.maxShield,stats.shield*1.5*3);
+    assert.equal(mark.hull,mark.maxHull);
+    assert.equal(mark.shield,mark.maxShield);
+    assert.equal(mark.combatFit.resources.shield,mark.maxShield);
+    mark.hull -= 81;
+    mark.shield -= 97;
+    for (const suspend of [false,true]) {
+        if (suspend) suspendBattle(s);
+        else s.persistSave();
+        s = flight(s.save);
+        step(s,suspend ? 10 : 0);
+        const [r] = s.ships;
+        assert.equal(r.maxHull,mark.maxHull);
+        assert.equal(r.maxShield,mark.maxShield);
+        assert.equal(r.hull,mark.hull);
+        assert.equal(r.shield,mark.shield);
+        assert.equal(r.combatFit.resources.shield,r.shield);
+        assert.equal(r.combatFit.stats.hull,stats.hull);
+        assert.equal(r.combatFit.stats.shield,stats.shield);
+        assert.deepEqual(r.equipmentRecords,mark.equipmentRecords);
+    }
+});
+
+test('mark-first warns after five seconds with either one or two survivors and restores the pending pair', () => {
+    for (const tier of [1,2,3]) for (const alone of [false,true]) {
+        const s = fight(tier,false,'veteran',undefined,4,'mark-first');
+        const {arrivedAt} = s.waveOwner.battle;
+        const [mark,wing] = s.ships;
+        assert.equal(mark.maxShield,mark.combatFit.stats.shield*1.5);
+        assert.equal(mark.maxHull,mark.combatFit.stats.hull);
+        if (alone) s.destroyShip(wing,'player');
+        step(s,4.99);
+        assert.ok(!s.waveOwner.battle.warning);
+        step(s,.01);
+        assert.equal(s.waveOwner.battle.warning.at,arrivedAt+10);
+        step(s,2);
+        s.persistSave();
+        const r = flight(s.save);
+        step(r,0);
+        assert.equal(r.waveOwner.battle.warning.at,arrivedAt+10);
+        step(r,2.99);
+        assert.equal(r.ships.length,alone ? 1 : 2);
+        step(r,.01);
+        assert.deepEqual(r.ships.slice(-2).map(h=>h.encounterSlot),[2,3]);
+        assert.equal(r.ships.length,alone ? 3 : 4);
+        if (tier===1) continue;
+        for (const h of r.ships.slice(2)) r.destroyShip(h,'player');
+        step(r,19.99);
+        assert.ok(!r.waveOwner.battle.warning);
+        if (alone) r.destroyShip(r.ships[1],'player');
+        step(r,alone ? 0 : .01);
+        assert.equal(r.waveOwner.battle.warning.at,r.save.world.time+5);
+    }
+});
+
+test('the original tier III mark-first triples keep their slots, fees and cap on reload', () => {
+    const s = fight(3,false,'veteran',undefined,4,'mark-first');
+    const m = s.waveOwner;
+    const plan = {...m.plan,groups:[[0,1],[2,3,4],[5,6,7]],extension:60,premium:8800};
+    m.plan = plan;
+    s.persistSave();
+    const r = flight(s.save);
+    step(r,0);
+    assert.deepEqual(r.waveOwner.plan,plan);
+    step(r,5);
+    assert.ok(!r.waveOwner.battle.warning);
+    r.destroyShip(r.ships[1],'player');
+    step(r,0);
+    assert.equal(r.waveOwner.battle.warning.points.length,3);
+    step(r,5);
+    assert.deepEqual(r.ships.filter(h=>h.hull>0).map(h=>h.encounterSlot),[0,2,3,4]);
+});
+
 test('a mark-first kill cancels the pending reserve and orders the wingman out', () => {
     const s = fight(2,false,'veteran',undefined,4,'mark-first');
     const [mark,wing] = s.ships;
     assert.ok(mark.warrantMark && !wing.scout);
-    step(s,19);
+    step(s,4);
     assert.ok(!s.waveOwner.battle.warning);
     step(s,1);
     assert.equal(s.waveOwner.battle.warning.at,s.save.world.time+5);
