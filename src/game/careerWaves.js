@@ -19,6 +19,7 @@ import {formatCredits, seededRandom} from './random.js';
 import {isTutorialGuided} from './tutorialCampaign.js';
 
 const WARNING = 5, RETRY = .5, MAX_ACTIVE = 4;
+const DUEL_DURABILITY = 3, MARK_FIRST_DELAY = 5;
 const minePassages = [...main, ...east, ...west];
 const distanceSq = (a,b) => (a[0]-b[0])**2 + (a[1]-b[1])**2 + (a[2]-b[2])**2;
 const fighting = ship => ship.hull > 0 && !ship.surrendered && !ship.captured && !ship.poweredDown;
@@ -342,6 +343,13 @@ function stage(s,job,slots,positions,restoring = false) {
             ship.nestIndex = i;
             ship.missionId = undefined;
         }
+        if (i === 0 && job.plan.template === 'duel') {
+            // Start from the fresh career fit, including its hostile shield
+            // bonus. Restore the checkpoint's absolute HP below, unscaled.
+            ship.maxHull = ship.hull = ship.maxHull * DUEL_DURABILITY;
+            ship.maxShield = ship.shield = ship.maxShield * DUEL_DURABILITY;
+            ship.combatFit.resources.shield = ship.shield;
+        }
         if (state) restoreShip(ship,state);
         if (fighting(ship)) {
             group.push(ship);
@@ -367,7 +375,7 @@ function stage(s,job,slots,positions,restoring = false) {
 function resume(s,job,preferred) {
     const b = job.battle, pending = s.waveRestore;
     const eye = new Vector3(...s.save.player.position);
-    const slots = pending.slice(0,3);
+    const slots = pending.slice(0,job.plan.version === 4 ? MAX_ACTIVE : 3);
     if (slots.length) {
         let points = [];
         if (b.suspendedAt == null) for (const i of slots) {
@@ -456,7 +464,8 @@ export function tickBattle(s) {
     const slots = job.plan.groups[b.index];
     if (!slots) return;
     if (job.kind==='story' && b.index===1 && count>0)return;
-    if (!reserveReady(count,b.arrivedAt,now)) return;
+    const enRoute = job.plan.template === 'mark-first' && b.index === 1;
+    if (enRoute ? now - b.arrivedAt < MARK_FIRST_DELAY - 1e-6 : !reserveReady(count,b.arrivedAt,now)) return;
     if (job.kind==='story' && b.index===2 && !s.save.story.ch1.enginesOut && !s.save.story.ch1.paulDead)return;
     if (foreign || count + slots.length > MAX_ACTIVE || s.playerDocking || s.autopilot) return removeWarning(s,b);
     if (b.warning) {

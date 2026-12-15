@@ -57,7 +57,7 @@ test('procedural boards post hideouts or public lanes, including both kinds of p
 test('a Helios hideout keeps the original Rook posting, including its pilot draw and purse', () => {
     const save = createNewSave(4242,{tutorial:false});
     // The same Helix registry slot in the port-only board at ranks 0 and 2.
-    for (const [rank, grade, escorts, reward] of [[0,'novice',1,4425],[2,'ace',1,7125]]) {
+    for (const [rank, grade, escorts, reward] of [[0,'novice',1,4875],[2,'novice',1,5325]]) {
         save.player.guildRank.bounty = rank;
         const mark = generateMissionOffers('helix',save,7,1).find(m => m.id === 'helix-1-5-58033');
         assert.equal(mark.warrantDestination,'rook');
@@ -74,7 +74,7 @@ test('a Helios hideout keeps the original Rook posting, including its pilot draw
 
 test('the approach stays clear while a warrant waits for terrain and during its fight', () => {
     const s = career(), {world, player} = s.save;
-    const job = offers(s.save,'helix',m => m.targetZone === 'mourning-line' && m.plan);
+    const job = offers(s.save,'helix',m => m.targetZone === 'mourning-line' && m.plan?.template === 'screen');
     s.save.activeMissions = [job];
     visit(s,job.targetZone,8);
     const danger = s.careerRegionAt().danger;
@@ -115,7 +115,7 @@ test('the approach stays clear while a warrant waits for terrain and during its 
 
 test('a charted lane drops the drive halfway, with the scouts first and the mark last', () => {
     const s = career(), p = s.save.player;
-    const m = offers(s.save,'rivet-yard',m => m.laneFrom === 'rivet-yard' && m.plan);
+    const m = offers(s.save,'rivet-yard',m => m.laneFrom === 'rivet-yard' && m.plan?.template === 'screen');
     s.save.activeMissions = [m];
     const lang = getLanguage();
     try {

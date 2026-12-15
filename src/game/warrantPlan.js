@@ -22,7 +22,65 @@ export const groupSize = tier => tier === 1 ? 2 : 3;
 export const groupCount = tier => tier === 3 ? 3 : 2;
 export const postedEscorts = (tier, nest = false) => groupSize(tier) * (nest ? groupCount(tier) : 1) - 1;
 
-export function warrantPlan(job, seed, tier, version = 3, originalV3 = false) {
+const basic = Object.freeze({screen:35, 'mark-first':20, duel:10});
+const full = Object.freeze({...basic, pack:15, swarm:15, heavy:15});
+export const bountyWeights = tier => tier === 1 ? basic : full;
+const weightTotal = tier => Object.values(bountyWeights(tier)).reduce((sum, weight) => sum + weight, 0);
+
+export function bountyTemplate(seed, id, tier) {
+    let roll = seededRandom(seed + ':formation:' + id + ':template')() * weightTotal(tier);
+    for (const [name, weight] of Object.entries(bountyWeights(tier))) {
+        if ((roll -= weight) < 0) return name;
+    }
+}
+
+// Allocate the requested percentages across eligible postings. Promoting
+// novice duelists or demoting ace swarm leaders after a draw biases the board.
+export function bountyGrade(tier, template, rank, membersOnly, roll) {
+    if (template === 'swarm') return 'veteran';
+    const bonus = Math.min(15, rank * 3);
+    const novice = membersOnly ? 0 : Math.max(0, [0,40,15,5][tier] - bonus);
+    const ace = membersOnly ? 50 : [0,5,20,35][tier] + bonus;
+    const total = weightTotal(tier);
+    const eligible = total - (bountyWeights(tier).swarm ?? 0);
+    if (roll < ace / 100 * total / eligible) return 'ace';
+    if (template !== 'duel' && roll >= 1 - novice / 100 * total / (eligible - basic.duel)) return 'novice';
+    return 'veteran';
+}
+
+// M is the mark. N/V/A fly Balors, D/R are novice/veteran Morrigans.
+// Only the mark's own group carries close escorts. Other flights are scouts.
+function flights(template, tier, job, key) {
+    const wing = job.hullId === 'scrapper' ? (tier === 1 ? 'D' : 'R') : 'V';
+    const variant = seededRandom(key + ':wing')();
+    switch (template) {
+        case 'duel': return ['M'];
+        case 'mark-first':
+            if (tier === 1) return ['MN','DV'];
+            if (tier === 2) return ['MR','VR','VV'];
+            // Before the early warning, tier III sent two triples. Keep
+            // already posted groups, their fee and any in-flight slot masks.
+            if (job.plan?.groups?.[1]?.length === 3) return ['MR','VRV','RVR'];
+            return ['MR','VR','VR','VR'];
+        case 'pack': return tier === 2 ? ['MVRV'] : ['MRVR','VRV'];
+        case 'swarm': return tier === 2 ? ['NN','NV','ND','NV','MV'] : ['ND','NR','DV','ND','DV','NR','MR'];
+        case 'heavy': return tier === 2 ? ['VR','MRR'] : ['VR','RR','MRR'];
+        case 'screen': {
+            if (tier === 1) return ['NN','N','M' + wing];
+            if (tier === 2) return ['VRV','M' + wing + 'V'];
+            const lieutenant = job.pilot.tier !== 'ace' && variant < .15;
+            return ['VRV','VR','RV','M' + wing + (lieutenant ? 'A' : 'V')];
+        }
+        case 'patrol':
+        case 'nest':
+        case 'raid':
+            if (tier === 1) return [job.kind === 'raid' ? 'VV' : variant < .5 ? 'VN' : 'NV', 'M' + wing];
+            const opening = variant < .5 ? 'NVV' : 'VNV';
+            return [opening, ...(tier === 3 ? [variant < .5 ? 'VRV' : 'RVV'] : []), 'M' + wing + 'V'];
+    }
+}
+
+export function warrantPlan(job, seed, tier, version = 4, originalV3 = false) {
     const key = seed + ':formation:' + job.id;
     const nest = job.nest || job.kind === 'nest';
     const slots = [], groups = [];
@@ -37,16 +95,24 @@ export function warrantPlan(job, seed, tier, version = 3, originalV3 = false) {
             pilot = rollPilot(rng, 0, 'pirates', {tier:careerPilotTier(region,rng)});
             hullId = careerCombatHull('pirates','escort',region,rng);
         } else if (index) {
-            hullId = code === 'R' || code === 'M1' ? 'demon' : 'scrapper';
-            pilot = rollPilot(seededRandom(fitSeed + ':pilot'), 0, 'pirates', {tier:code === 'N' || code === 'M1' ? 'novice' : code === 'A' ? 'ace' : 'veteran'});
+            hullId = code === 'R' || code === 'D' ? 'demon' : 'scrapper';
+            pilot = rollPilot(seededRandom(fitSeed + ':pilot'), 0, 'pirates', {tier:code === 'N' || code === 'D' ? 'novice' : code === 'A' ? 'ace' : 'veteran'});
         }
-        if (version === 3 && !originalV3 && index) pilot.temperament = index % groupSize(tier) === 1 ? 'aggressive' : 'steady';
+        if ((version === 4 || version === 3 && !originalV3) && index) pilot.temperament = index % groupSize(tier) === 1 ? 'aggressive' : 'steady';
         const {tier: grade, temperament} = pilot;
         slots.push(Object.freeze({hullId, grade, temperament, fitSeed, scout}));
         return index;
     }
     add('M');
-    if (version === 3 && originalV3) {
+    let template;
+    if (version === 4) {
+        template = nest ? 'nest' : job.kind === 'raid' ? 'raid' : job.factionPatrol ? 'patrol'
+            : job.template ?? bountyTemplate(seed, job.id, tier);
+        for (const ranks of flights(template, tier, job, key)) {
+            const scout = !nest && !ranks.includes('M');
+            groups.push(Array.from(ranks, code => code === 'M' ? 0 : add(code, scout)));
+        }
+    } else if (version === 3 && originalV3) {
         // Recreate pre-tuning posts exactly. Damaged slots must keep their
         // original hull, temperament, equipment seed and defeat mask.
         const size = groupSize(tier);
@@ -68,7 +134,7 @@ export function warrantPlan(job, seed, tier, version = 3, originalV3 = false) {
             groups.push(Array.from(ranks, rank => add(rank, !nest)));
         }
         const heavy = job.hullId === 'scrapper';
-        const ranks = tier === 1 ? [heavy ? 'M1' : port ? 'A' : 'V']
+        const ranks = tier === 1 ? [heavy ? 'D' : port ? 'A' : 'V']
             : [heavy ? 'R' : 'V', 'A'];
         groups.push([0, ...ranks.map(rank => add(rank))]);
     } else if (nest) {
@@ -105,14 +171,15 @@ export function warrantPlan(job, seed, tier, version = 3, originalV3 = false) {
         : version === 2 ? (local ? 300 : [0,700,1000,1500][tier])
         : local ? 225 : [0,500,750,1100][tier];
     const premium = rate * (extra + slots.filter(slot => slot.scout).length);
-    return Object.freeze({version, tier, slots:Object.freeze(slots), groups:Object.freeze(groups.map(Object.freeze)),
+    return Object.freeze({version, tier, ...(template ? {template} : {}), slots:Object.freeze(slots), groups:Object.freeze(groups.map(Object.freeze)),
         companions:slots.length - 1, premium, extension:nest ? 0 : 30 * extra});
 }
 
+export const closeEscorts = plan => plan.slots.filter(slot => !slot.scout).length - 1;
+
 export function warrantRisk({plan, hullId, pilot}) {
-    // With full groups even a tier I job has three companions. Keep the
-    // board's danger labels useful without revealing the roster.
-    if (plan.version === 3) return hullId === 'lancer' ? 3 : Math.max(plan.tier, pilot.tier === 'ace' ? 2 : 1);
+    // The board rates the region and mark without revealing the roster.
+    if (plan.version >= 3) return hullId === 'lancer' ? 3 : Math.max(plan.tier, pilot.tier === 'ace' ? 2 : 1);
     if (hullId === 'lancer' || plan.companions >= 3 || plan.groups.length >= 3) return 3;
     if (pilot.tier === 'ace' || plan.companions >= 2 || plan.groups.length >= 2) return 2;
     return Number(pilot.tier === 'veteran' || hullId === 'demon' || plan.companions === 1);
@@ -139,14 +206,18 @@ export function restoreWarrant(job, seed, now) {
     if (!job.plan) return !job.battle;
     const {tier, version} = job.plan;
     const nest = job.nest || job.kind === 'nest';
-    if (![1,2,3].includes(version) || ![1,2,3].includes(tier) || typeof job.id !== 'string'
+    if (![1,2,3,4].includes(version) || ![1,2,3].includes(tier) || typeof job.id !== 'string'
         || !['bounty','nest'].includes(job.kind) || !Object.hasOwn(TEMPERAMENTS, job.pilot?.temperament)
         || !['scrapper','demon','lancer'].includes(job.hullId)
         || !['novice','veteran','ace'].includes(job.pilot?.tier)
-        || !Number.isInteger(job.escortCount) || job.escortCount < 0 || (version === 3 ? job.escortCount !== postedEscorts(tier, nest) : job.escortCount > (nest ? 5 : 1))) return false;
+        || !Number.isInteger(job.escortCount) || job.escortCount < 0
+        || version <= 2 && job.escortCount > (nest ? 5 : 1)
+        || version === 3 && job.escortCount !== postedEscorts(tier, nest)) return false;
     if (tier === 1 && job.escortCount && !job.nest && job.kind !== 'nest'
         && (!Number.isFinite(job.postedDanger) || !postedRegion(job.postedDanger))) return false;
+    if (version === 4 && job.template != null && !Object.hasOwn(bountyWeights(tier), job.template)) return false;
     let plan = warrantPlan(job, seed, tier, version);
+    if (version === 4 && (plan.template !== job.plan.template || job.escortCount !== closeEscorts(plan))) return false;
     if (JSON.stringify(plan.groups) !== JSON.stringify(job.plan.groups)) return false;
     const posted = JSON.stringify(job.plan.slots);
     if (version === 3 && JSON.stringify(plan.slots) !== posted) plan = warrantPlan(job, seed, tier, version, true);

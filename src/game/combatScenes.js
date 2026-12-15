@@ -12,10 +12,10 @@ import {getEffectiveShipStats} from './shipStats.js';
 import {fillLauncherMagazines} from './weapons.js';
 import {advanceFrontier} from './frontier.js';
 import {checkPortRaid} from './careerWaves.js';
-import {warrantPlan,postedEscorts,groupSize} from './warrantPlan.js';
+import {warrantPlan,bountyWeights,bountyGrade,bountyTemplate,closeEscorts,groupSize} from './warrantPlan.js';
 import {pinWarrant,warrantReward} from './missions.js';
 import {spawnRival,spawnPatrol} from './careerMemory.js';
-import {careerRaidTier,raidSpawnDistance,liveRegion} from './careerDanger.js';
+import {careerRaidTier,raidSpawnDistance,liveRegion,careerCombatHull} from './careerDanger.js';
 import {getTutorialQuest} from './tutorialCampaign.js';
 import {MEETING,WRECKS,COPY,RELAY} from './storyCampaign.js';
 import {deckAmbush} from './locations/thunderheadWeather.js';
@@ -32,6 +32,9 @@ export const scenes=[];
 function add(id,tier,kind=id,options={}){scenes.push({id,tier,kind,...options});}
 for(const tier of [1,2,3]){
     for(const kind of ['bounty','sweep','nest','port','raid','hyper'])add(kind+tier,tier,kind);
+}
+for(const tier of [1,2,3])for(const template of Object.keys(bountyWeights(tier))){
+    add('bounty-'+template+(tier===3?'':tier),tier,'bounty',{template});
 }
 for(const [id,tier,site,point] of [
     ['belt',1,'shardbelt',[0,0,1250]],['graveyard',1,WRECKS,[0,0,1050]],
@@ -100,17 +103,31 @@ function equip(save,scene){
 }
 
 function board(s,d){
-    const {player:p,world}=s.save,{kind,tier,id}=d;
+    const {player:p,world}=s.save,{kind,tier}=d;
+    // Keep equipment seeds matched across all patterns of the same tier.
+    const id=d.template?'bounty'+tier:d.id;
     const nest=kind==='nest', site=LOCATIONS[d.site],system=p.systemId;
     const origin=list.find(l=>l.systemId===system&&l.dockRadius).id;
     const pilot={tier:['','novice','veteran','ace'][tier],temperament:'steady'};
-    const hullId=['','scrapper','demon','lancer'][tier],escortCount=d.version?1:postedEscorts(tier,nest);
-    const job={id,origin,kind:'bounty',guild:'bounty',guildRep:3,faction:'independents',deposit:0,targetName:'Panel '+id,targetZone:site.id,pilot,hullId,escortCount,
-        postedDanger:liveRegion(world,system,site.id).danger,factionPatrol:kind==='sweep',nest,hideout:kind==='hideout'&&site.id!==DRYDOCK};
+    const region=liveRegion(world,system,site.id);
+    let hullId=['','scrapper','demon','lancer'][tier];
+    if(d.template){
+        // Keep the original panel mark where the template allows it.
+        if(d.template==='duel'&&tier===1)pilot.tier='veteran';
+        if(d.template==='swarm'){pilot.tier='veteran';hullId='demon';}
+    }else if(!d.version&&(kind==='bounty'||kind==='hideout')){
+        const rng=seededRandom(world.seed+':mark:'+id);
+        const template=bountyTemplate(world.seed,id,tier);
+        pilot.tier=bountyGrade(tier,template,0,false,rng());
+        hullId=careerCombatHull('pirates','bounty',{...region,lootTier:tier},rng,pilot.tier);
+    }
+    const job={id,origin,kind:'bounty',guild:'bounty',guildRep:3,faction:'independents',deposit:0,targetName:'Panel '+id,targetZone:site.id,pilot,hullId,escortCount:1,template:d.template,
+        postedDanger:region.danger,factionPatrol:kind==='sweep',nest,hideout:kind==='hideout'&&site.id!==DRYDOCK};
     if(job.hideout&&site.kind!=='waypoint')job.fieldEntrance=true;
     if(kind==='bounty'||kind==='sweep')job.laneFrom=origin;
     job.plan=warrantPlan(job,world.seed,tier,d.version);
-    job.reward=warrantReward(origin,site.id,pilot.tier,hullId,escortCount,0,world)+job.plan.premium;
+    if(!d.version)job.escortCount=closeEscorts(job.plan);
+    job.reward=warrantReward(origin,site.id,pilot.tier,hullId,job.escortCount,0,world)+job.plan.premium;
     s.save.activeMissions.push(job);
     // Match finishWarrant's local no-freight quote. The reserved fee cancels
     // on a clean flight. Use a zero deposit to keep escrow out of earnings.

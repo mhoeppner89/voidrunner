@@ -143,7 +143,8 @@ test('Thunderhead jumps stay outside Bellows even though it has no landing port'
 test('raid and warrant warnings keep their five seconds and recheck range after the pilot moves', () => {
     for (const raid of [false,true]) {
         const s=flight(), {player,world}=s.save;
-        const job={...mark,plan:warrantPlan(mark,4242,1)};
+        const job={...mark,template:'screen'};
+        job.plan=warrantPlan(job,4242,1);
         if (raid) {
             s.openMug=()=>{};
             s.spawnHyperdriveIntercept();

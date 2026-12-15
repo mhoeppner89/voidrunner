@@ -30,7 +30,7 @@ function warrantFlight(type, withWing = false) {
         ally.hull *= .6;
         ally.position = [-30000, 200, -29950];
     }
-    const job = {id:'test', kind:'bounty', status:'active', origin:'helix', targetZone:'rook', targetName:'Red',
+    const job = {id:'test', template:'screen', kind:'bounty', status:'active', origin:'helix', targetZone:'rook', targetName:'Red',
         pilot:{tier:'veteran', temperament:'steady'}, hullId:'scrapper', escortCount:1, postedDanger:.2, deadline:500};
     job.plan = warrantPlan(job, save.world.seed, 1);
     save.activeMissions.push(job);
