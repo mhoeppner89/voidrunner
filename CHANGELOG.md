@@ -1,3 +1,9 @@
+## 0.8.2ss — Sell junk
+
+- Pirates who jump in come straight for you instead of searching for you first.
+- The next wave follows sooner. Its warning starts when one ship of the current group is left, or after 20 seconds.
+- One key sells looted junk. "Sell junk" in the outfitter and the market lists the common and uncommon parts you looted that would not improve your ship. Tap a part to keep it, then sell the rest in one go. Rare and better parts are never on the list, and every part in your locker can be marked Keep.
+
 ## 0.8.2sr — The Last Call
 
 - A new story chapter begins after the prologue. When your ship is ready, Mara calls about the last recording from your parents' ship. The chapter takes you through Meridian, Mourning Line and back to Helios Verge. One fight can only be survived by getting out, a courier has to be stopped, and not everyone makes it home unharmed.
