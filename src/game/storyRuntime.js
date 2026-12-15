@@ -250,8 +250,8 @@ function beginScene(s,c){
     const group=[];
     let target;
     if(flagship){
-        // The player doesn't learn Kestrel's name in this chapter.
-        target=storyFighter(s,'kestrel',points[1],'lancer','ace',t('Unmarked Artemis'),'vey-kestrel');
+        // The player doesn't learn Corne's name in this chapter.
+        target=storyFighter(s,'kestrel',points[1],'lancer','ace',t('Unmarked Artemis'),'vey-corne');
         group.push(target);
     }else{
         // Leave an empty formation slot between the capital hulls.

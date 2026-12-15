@@ -33,7 +33,7 @@ const labels = {
     picket:'Tacita patrol', skidbladnir:'Skidbladnir carrier group',
     ash:'Face Ash Moth with Rin', rescue:'Rescue Paul', recorderRin:'Recover the black box with Rin',
     recorderPaul:'Recover the black box with Paul and Rin', redwake:'Redwake patrol',
-    kestrel:'Escape Kestrel’s fleet', paul:'Ambush with Paul', courier:'Disable the courier',
+    kestrel:'Escape Corne’s fleet', paul:'Ambush with Paul', courier:'Disable the courier',
 };
 
 function showList(params, error) {

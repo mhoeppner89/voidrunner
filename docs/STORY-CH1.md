@@ -7,7 +7,7 @@ The first chapter of the Janus arc in [STORY.md](STORY.md). Tier I, Helios Verge
 The dialogue below is the plan. The final wording, revised for natural speech in English and German, lives in `src/game/storyCampaign.js` and `authoring/voice/script.json`.
 
 
-- **Hold back the twists.** Chapter 1 only establishes its own mystery: the parents made a call during the battle, the flagship cleared them, Concord's record calls them deserters, four minutes of the call are missing, and someone with a fleet is willing to kill to bury it. No line names Janus, Lanewright, the machine, the League, Rask, Kestrel, the Ellida or the Listeners' faith. Clues may point (Haven scrip, a Heimdall's silhouette, Mara's evasions); nobody explains them.
+- **Hold back the twists.** Chapter 1 only establishes its own mystery: the parents made a call during the battle, the flagship cleared them, Concord's record calls them deserters, four minutes of the call are missing, and someone with a fleet is willing to kill to bury it. No line names Janus, Lanewright, the machine, the League, Rask, Corne, the Ellida or the Listeners' faith. Clues may point (Haven scrip, a Heimdall's silhouette, Mara's evasions); nobody explains them.
 
 - Nobody explains the game. No dialogue names a button, a menu, a price or a mechanic. Objectives in the log are one short line in the world's terms ("Mara wants to talk. Not over the radio.").
 - Radio stays realistic: no one discusses the recorder on an open channel. Sensitive things happen face to face in a bar or a back office.
@@ -74,23 +74,23 @@ Objective line: *Find the flagship's comms core in the Mourning Line.*
 
 ### 5. The flagship (Mourning Line, boss fight 1: escape)
 
-The pilot returns through the gate to the Mourning Line in Helios Verge. Two unmarked cutter tugs are clamped to the bridge of the wrecked Concord flagship. **Vey Kestrel**, Captain Rask's enforcer, commands the operation from an unmarked Artemis. The player learns neither name in this chapter: the HUD and radio show an unmarked Artemis.
+The pilot returns through the gate to the Mourning Line in Helios Verge. Two unmarked cutter tugs are clamped to the bridge of the wrecked Concord flagship. **Vey Corne**, Captain Rask's enforcer, commands the operation from an unmarked Artemis. The player learns neither name in this chapter: the HUD and radio show an unmarked Artemis.
 
-> **Kestrel:** "Wrong wreck, pilot. Turn around."
+> **Corne:** "Wrong wreck, pilot. Turn around."
 
 Objective line: *Get clear of the wreck.*
 
-Three ships already hold station in sight of the arriving pilot. A Red Njord and a Red Njord Barrage cover opposite sides of the approach. Between them, a Red Brigid launches Balors from four damageable bays. The first launch follows the recognition call. A lost fighter takes 30 seconds to replace. Kestrel and two escorts jump in on the pilot. The pilot takes fire from several directions immediately. Against a pilot who holds course, the first Barrage salvo should arrive within 20 seconds, with the usual warning and BREAK cue.
+Three ships already hold station in sight of the arriving pilot. A Red Njord and a Red Njord Barrage cover opposite sides of the approach. Between them, a Red Brigid launches Balors from four damageable bays. The first launch follows the recognition call. A lost fighter takes 30 seconds to replace. Corne and two escorts jump in on the pilot. The pilot takes fire from several directions immediately. Against a pilot who holds course, the first Barrage salvo should arrive within 20 seconds, with the usual warning and BREAK cue.
 
-> **Kestrel:** "Ada Vek's kid. Thought so."
+> **Corne:** "Ada Vek's kid. Thought so."
 
-Kestrel knows whose child the pilot is. The other side knows the family, and the player knows it.
+Corne knows whose child the pilot is. The other side knows the family, and the player knows it.
 
-The fleet stays with the extraction for 90 seconds. Kestrel is an ace and the Artemis holds at 35% hull even under sustained fire. Damaging Kestrel cannot end the operation early. The escorts and cutters can be destroyed. If both cutters are lost, Kestrel uses the Artemis grapple to take the core.
+The fleet stays with the extraction for 90 seconds. Corne is an ace and the Artemis holds at 35% hull even under sustained fire. Damaging Corne cannot end the operation early. The escorts and cutters can be destroyed. If both cutters are lost, Corne uses the Artemis grapple to take the core.
 
 A pilot who turns away promptly should get clear under fire. A pilot who stays to fight should lose a stock Mercury well before the cutters finish. The heavy ships hold station. Crossing 3,000 units from the flagship, jumping away or taking a tow ends the encounter immediately. If the pilot stays, the surviving ships jump out with the core when the extraction ends. The core is lost in every case.
 
-> **Kestrel (leaving):** "You were never here. Keep it that way."
+> **Corne (leaving):** "You were never here. Keep it that way."
 
 Objective line: *Take the log back to Helix.*
 
@@ -167,17 +167,17 @@ Chapter 1 ends here. The log line reads: *The relay says four minutes are missin
 - The recording playback: three new voices on a radio filter in the bar.
 - Gatehouse Twelve's relay office as a talk point, with Tamsin Orl.
 - A scannable relay buoy near the Meridian gate.
-- The flagship wreck encounter: Vey Kestrel (unmarked Artemis ace, escape-only, hull floor 35 %), two escorts, Red Njord, Red Njord Barrage, Red Brigid with four Balor bays, two cutter tugs and a 90-second extraction.
+- The flagship wreck encounter: Vey Corne (unmarked Artemis ace, escape-only, hull floor 35 %), two escorts, Red Njord, Red Njord Barrage, Red Brigid with four Balor bays, two cutter tugs and a 90-second extraction.
 - The ambush: three unmarked groups through the shared wave system, compliance followed by an attack, Paul's arrival, his scripted engine loss, the cover leg to the wrecks and his possible permanent death.
 - Tamsin's disappearance (two variants), a second buoy read and the unregistered transponder lead.
 - The courier boss: an unmarked Heimdall with escorts, a courier with a jump clock and disabling engines, scuttling, and the encrypted transponder key.
 - Haven scrip and the transponder key as story cargo.
 - The off-band broadcast on the next Helix departure.
-- New voices to cast (original voices, no community library): Ada Vek, Aron Vek, the flagship officer, Tamsin Orl, Mother Ione, Vey Kestrel, the second clerk. Lead roles, Mara, Rin and Paul, already exist.
+- New voices to cast (original voices, no community library): Ada Vek, Aron Vek, the flagship officer, Tamsin Orl, Mother Ione, Vey Corne, the second clerk. Lead roles, Mara, Rin and Paul, already exist.
 
 ## Decided
 
-- The enforcer is **Vey Kestrel**, Captain Rask's operative, in an unmarked Artemis. Chapter 1 is escape-only; the real fight comes in a later chapter.
+- The enforcer is **Vey Corne**, Captain Rask's operative, in an unmarked Artemis. Chapter 1 is escape-only; the real fight comes in a later chapter.
 - Tamsin Orl is detained (if Concord logged the pilot) or missing. She can return later.
 - Paul can die covering the retreat in step 6 and then stays dead for the arc.
 - Complying with the raiders no longer avoids the fight.

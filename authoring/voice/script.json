@@ -105756,8 +105756,8 @@
       }
     },
     {
-      "id": "vey-kestrel.storycampaign.leave",
-      "speaker": "vey-kestrel",
+      "id": "vey-corne.storycampaign.leave",
+      "speaker": "vey-corne",
       "context": "radio",
       "register": "calm",
       "source": {
@@ -105779,8 +105779,8 @@
       }
     },
     {
-      "id": "vey-kestrel.storycampaign.recognize",
-      "speaker": "vey-kestrel",
+      "id": "vey-corne.storycampaign.recognize",
+      "speaker": "vey-corne",
       "context": "radio",
       "register": "calm",
       "source": {
@@ -105802,8 +105802,8 @@
       }
     },
     {
-      "id": "vey-kestrel.storycampaign.warning",
-      "speaker": "vey-kestrel",
+      "id": "vey-corne.storycampaign.warning",
+      "speaker": "vey-corne",
       "context": "radio",
       "register": "calm",
       "source": {
