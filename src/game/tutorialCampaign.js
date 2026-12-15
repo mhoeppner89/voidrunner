@@ -56,7 +56,10 @@ const integer=value=>Math.max(0,Math.floor(Number(value)||0));
 export const getTutorialQuest = save => Array.isArray(save?.quests) ? getQuest(save,TUTORIAL_QUEST_ID) : undefined;
 export const isTutorialActive = save => {const q=getTutorialQuest(save);return Boolean(q&&q.completedAt===undefined&&!q.flags?.skipped);};
 export const tutorialContentUnlocked = save => !isTutorialActive(save)||Boolean(getTutorialQuest(save)?.flags?.openWorld);
-export const isTutorialGuided = save => isTutorialActive(save)&&getTutorialQuest(save)?.stepId!=='earn-standing';
+// Chapter 5 is open play: after Mara's call the pilot may still finish board
+// work on the way to Cairn, so accepted warrants and lane jobs keep spawning.
+const OPEN_STEPS=new Set(['earn-standing','meet-cairn','rin-cairn']);
+export const isTutorialGuided = save => isTutorialActive(save)&&!OPEN_STEPS.has(getTutorialQuest(save)?.stepId);
 export const tutorialGateOpen = save => !isTutorialActive(save)||Boolean(getTutorialQuest(save)?.flags?.gateOpen);
 export const tutorialStep = save => TUTORIAL_STEPS[getTutorialQuest(save)?.stepId];
 export const tutorialPeople = (save,locationId) => {

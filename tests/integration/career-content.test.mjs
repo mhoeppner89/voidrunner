@@ -196,3 +196,32 @@ test('a miner returning early can settle the smaller bid at the issuing desk', (
     assert.equal(s.save.world.missionSettlements[0].reward, full.alternative.reward);
     assert.ok(!s.switchMiningOrder(full.id));
 });
+
+test('a warrant accepted before Mara’s call still spawns on the way to Cairn', () => {
+    const run = step => {
+        const s = session(), site = LOCATIONS.shardbelt;
+        s.arena = undefined;
+        s.save.player.systemId = site.systemId;
+        let mark;
+        for (let cycle = 0; cycle < 100 && !mark; cycle++)
+            mark = generateMissionOffers('rook', s.save, 7, cycle).find(m => m.fieldEntrance && m.targetZone === 'shardbelt');
+        s.save.world.offers.rook = [mark];
+        assert.ok(acceptMission(s.save, 'rook', mark.id).ok);
+        s.save.quests = createNewSave(175, {tutorial:true}).quests;
+        const quest = getTutorialQuest(s.save);
+        quest.stepId = step;
+        quest.flags.openWorld = true;
+        const eye = new Vector3(...site.position);
+        eye.z += hyperdriveArrivalRadius(site);
+        s.save.player.position = eye.toArray();
+        s.activeInstanceId = 'shardbelt';
+        s.stageHunterGroup = s.threatAcquireTarget = () => {};
+        const spawned = [];
+        s.spawnShip = (role, position) => { spawned.push(role); return {role, position}; };
+        s.lineBlocked = () => false;
+        s.updateBountySpawns();
+        return spawned;
+    };
+    assert.ok(run('meet-cairn').length, 'the warrant group arrives during the Cairn leg');
+    assert.equal(run('launch-black-box').length, 0, 'the black-box chapter keeps the field to itself');
+});
