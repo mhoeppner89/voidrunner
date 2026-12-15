@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {fixture} from '../helpers/session.mjs';
 import * as THREE from '../../vendor/three.module.min.js';
-const {npcForwardCone,npcShotDirection,npcTriggerReady,recordNpcShot}=await import('../../src/game/npcGunnery.js');
+const {npcForwardCone,npcShotDirection,npcTriggerReady,recordNpcShot,npcGunneryProfile,closeDefenceDirection}=await import('../../src/game/npcGunnery.js');
 import {WEAPONS,weaponAssistCone} from '../../src/game/weapons.js';
 import {seededRandom} from '../../src/game/random.js';
 const dir=degrees=>new THREE.Vector3(Math.sin(degrees*Math.PI/180),0,-Math.cos(degrees*Math.PI/180));
@@ -22,6 +22,22 @@ test('skill changes physical shot accuracy with identical weapon specifications'
  }
 });
 function pilot(tier){return {rotation:[0,0,0,1],pilot:{tier},aiRng:seededRandom('gunnery-'+tier)};}
+test('Njord deck guns use veteran beam slip and one intentional miss roll per PDC burst',()=>{
+ const profile=npcGunneryProfile(pilot('veteran'));
+ for(const tier of ['novice','ace'])assert.equal(npcGunneryProfile(pilot(tier),true),profile);
+ const rolls=[.8,.5,0,.2,0, .05,1,0, .5,1,0];
+ const s={direction:dir(90),scratch:new THREE.Vector3(),local:new THREE.Vector3(),desired:new THREE.Vector3(),aimRng:()=>rolls.shift()};
+ const shot=(beam,time)=>closeDefenceDirection(s,profile,time,250,3,beam,1).clone();
+ const miss=shot(false,0);s.burstRemaining=2;
+ const next=shot(false,.1);
+ assert.ok(miss.distanceTo(next)>0);
+ for(const ray of [miss,next])assert.ok(Math.abs(Math.tan(s.direction.angleTo(ray))*250-6)<1e-8);
+ s.burstRemaining=0;
+ assert.ok(shot(false,1).equals(dir(90)));
+ assert.ok(Math.abs(s.direction.angleTo(shot(true,2))-profile.beamWide)<1e-8);
+ assert.ok(Math.abs(s.direction.angleTo(shot(true,3))-profile.beam)<1e-8);
+ assert.equal(rolls.length,0);
+});
 function installWeapon(ship,index,id){
  const fit=ship.combatFit,physical=fit.gunIndices?.[index]??index;
  fit.gunIndices[index]=physical;fit.guns[physical]=id;fit.weapons[index]=id;fit.weaponDefinitions[index]=WEAPONS[id];fit.fireAt[index]=0;

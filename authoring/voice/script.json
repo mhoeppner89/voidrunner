@@ -100631,12 +100631,12 @@
         "key": "wave.4.hint"
       },
       "text": {
-        "en": "Two Loki fighters screen a Red Njord Barrage. Its fire control cannot follow a pilot crossing fast.",
-        "de": "Zwei Loki schirmen eine Red Njord Barrage ab. Ihre Feuerleitung kann einem schnell querenden Piloten nicht folgen."
+        "en": "A lone Loki screens a Red Njord Barrage. Its fire control cannot follow a pilot crossing fast.",
+        "de": "Eine einzelne Loki schirmt eine Red Njord Barrage ab. Ihre Feuerleitung kann einem schnell querenden Piloten nicht folgen."
       },
       "hash": {
-        "en": "eb594f87ef3611397dc64d4a1f0559bb535ba9bf9f78431432420e9b5ea7bbfd",
-        "de": "d248d45c32e4260d585beaa10bd923179ec0740d1076e5147cdbd906dcc1c370"
+        "en": "ee0ff84c8c3bb9956e7a4be1b1340b535877d0e3fcdc9c1e2c76cfd4b4d47117",
+        "de": "2fc37aa9c83e5c60af42637117092e4b1e6ab45f8855a3c60baabd70b9755466"
       },
       "flags": [],
       "silent": true,
@@ -100652,12 +100652,12 @@
         "key": "wave.5.hint"
       },
       "text": {
-        "en": "Break through the scouts and destroy the Red Njord among its Balor escorts.",
-        "de": "Durchbrich die Vorhut und zerstöre die Red Njord mit ihrer Balor-Eskorte."
+        "en": "Break through the scouts. One Balor escorts the Red Njord.",
+        "de": "Durchbrich die Vorhut. Eine Balor begleitet die Red Njord."
       },
       "hash": {
-        "en": "e1a064d13985548be78e4df84fb31d4014a0b296ba854e014fbb9eca5febc2b3",
-        "de": "a432df816abdb038e8b888cae5be2208cd2a8242f9d66c9e88d780837c600486"
+        "en": "8c41c54a282ea90d268140e343362644a3ec7bee0e8ec6c2f172abad0ce83b40",
+        "de": "0ed580ac59913875282ba56958b2fc15079dfc8cf8656e229f2c9b37c32a2916"
       },
       "flags": [],
       "silent": true,

@@ -9,7 +9,7 @@ import {CapitalMarkers} from '../../src/game/capitalMarkers.js';
 import {convoyTraffic,raidCorvette} from '../../src/game/corvetteMounts.js';
 import {updateCorvetteWeapons,updateCapitalBroadsideAttack} from '../../src/game/capitalCombat.js';
 import {segmentShipColliderHit} from '../../src/game/shipCollision.js';
-import {LAUNCHERS,CORVETTE_BROADSIDE} from '../../src/game/weapons.js';
+import {LAUNCHERS,CORVETTE_BROADSIDE,ROOKERY_BROADSIDE,WEAPON_DAMAGE_SCALE} from '../../src/game/weapons.js';
 import {seededRandom} from '../../src/game/random.js';
 
 function stage(variant,arena=false){
@@ -119,8 +119,12 @@ test('Ironjaw tracks an abeam fighter with its exposed broadside and ceases firi
     const target=new THREE.Vector3(...enemy.position),velocity=new THREE.Vector3(),shots=[];
     s.spawnGunProjectile=(id,w)=>{if(w.id===CORVETTE_BROADSIDE.id)shots.push(s.save.world.time);};
     const advance=n=>{for(let i=0;i<n;i++){s.save.world.time+=1/60;updateCorvetteWeapons(s,ship,1/60,target,velocity);}};
-    advance(240);assert.ok(shots.length>=3);assert.ok(shots[1]-shots[0]>=1.2-1e-8);
-    assert.deepEqual([CORVETTE_BROADSIDE.damageFlat,CORVETTE_BROADSIDE.speed,CORVETTE_BROADSIDE.range],[50,520,550]);
+    assert.deepEqual([ship.maxHull,ship.maxShield],[2400,500]);
+    advance(240);assert.ok(shots.length>=5);assert.ok(Math.abs(shots[1]-shots[0]-.8)<=.017);
+    ship.hull=1200;advance(150);assert.ok(Math.abs(shots.at(-1)-shots.at(-2)-.64)<=.017);
+    assert.deepEqual([CORVETTE_BROADSIDE.damageFlat,CORVETTE_BROADSIDE.speed,CORVETTE_BROADSIDE.range],[35,416,550]);
+    assert.equal(ROOKERY_BROADSIDE.damageFlat,50);
+    assert.equal(ship.shieldRegen,10);
     ship.shield=0;hit(s,ship,mounts.find(m=>m.bearing===1));const before=shots.length;advance(180);assert.equal(shots.length,before);
 });
 test('Ironjaw closes on a fighter and holds it abeam inside broadside range',()=>{
@@ -245,4 +249,68 @@ test('career Rookery gives its intact bays one regional Balor each',async()=>{
     tick(.01);assert.equal(fighters().length,4);
     assert.ok(fighters().some(f=>f.launchBay===lost.launchBay&&f.id!==lost.id));
     ship.hull=0;fighters()[0].hull=0;tick(120);assert.equal(fighters().length,3);
+});
+
+test('Red Njord changes sides once at half hull, with a burn only on a working booster',()=>{
+    for(const intact of [true,false]){
+        const {s,ship,mounts}=stage('ironjaw',true);
+        ship.targetId='player';ship.holdFire=true;ship.shield=0;
+        const target=new THREE.Vector3(520,0,0),velocity=new THREE.Vector3();
+        const tick=()=>{s.save.world.time+=1/60;updateCapitalBroadsideAttack(s,ship,target,velocity,1/60);};
+        if(!intact)hit(s,ship,mounts.find(m=>m.kind==='booster'));
+        tick();const side=ship.broadsideSide;
+        ship.hull=1200;tick();
+        assert.equal(ship.burning,intact);assert.equal(ship.broadsideSide,-side);
+        if(intact)assert.equal(ship.capitalRelocateUntil,s.save.world.time+6);
+        for(let i=0;i<365;i++)tick();
+        assert.equal(ship.burning,false);assert.equal(ship.broadsideSide,-side);
+        if(intact){
+            const bearing=target.sub(new THREE.Vector3(...ship.position)).normalize().applyQuaternion(new THREE.Quaternion(...ship.rotation).invert());
+            assert.ok(bearing.x*side<-.7,'other flank bears on the pilot');
+        }
+    }
+});
+
+test('passing shells and rockets share a 150 ms sound gap and vary by speed and distance',()=>{
+    const {s}=stage('ironjaw',true),heard=[];
+    s.save.player.position.fill(0);s.playWorldSound=(...args)=>heard.push(args);
+    const pass=(distance,speed,rocket=false,hostile=true)=>{
+        const shot={threatensPilot:hostile,launcherId:rocket?'flak':undefined,hitWeapon:{speed:rocket?90:416}};
+        const end=new THREE.Vector3(distance,0,.5),v=new THREE.Vector3(0,0,speed);
+        s.bossFlyby(shot,end,v,1/60);
+        return ()=>s.bossFlyby(shot,end,v,1/60);
+    };
+    pass(31,416);pass(12,416,false,false);assert.equal(heard.length,0);
+    const repeat=pass(12,500);
+    s.save.world.time+=.1;pass(27,90,true);assert.equal(heard.length,1);
+    s.save.world.time+=.05;repeat();pass(25,70,true);
+    assert.deepEqual(heard.map(a=>a[0]),['shell-pass','rocket-pass']);
+    assert.ok(heard[0][1]>heard[1][1]&&heard[0][5]>heard[1][5]);
+});
+
+test('hovering over a Njord draws close fire until its deck guns are stripped',()=>{
+    for(const variant of ['ironjaw','barge']){
+        const {s,ship,mounts}=stage(variant,true);
+        const shots={pdc:0,laser:0},target=new THREE.Vector3(0,250,0);
+        ship.hostile=true;ship.targetId='player';ship.holdFire=false;
+        s.save.player.position=target.toArray();s.lineBlocked=()=>false;
+        s.fireBeam=(_,w)=>{
+            assert.equal(w.damageFlat,(variant==='ironjaw'?10:2)*WEAPON_DAMAGE_SCALE);
+            shots.laser++;
+        };
+        s.spawnGunProjectile=(_,w)=>{
+            if(w.kind!=='pdc')return;
+            assert.equal(w.damageFlat,9*WEAPON_DAMAGE_SCALE);
+            shots.pdc++;
+        };
+        const fire=()=>{for(let i=0;i<600;i++){
+            s.save.world.time+=1/60;updateCorvetteWeapons(s,ship,1/60,target);
+        }};
+        fire();
+        assert.ok(shots.laser>=13);
+        if(variant==='ironjaw')assert.ok(shots.pdc>=50);
+        const before={...shots};
+        for(const m of mounts)if(m.kind==='pdc'||m.kind==='laser')ship.capitalMountHull[m.index]=0;
+        fire();assert.deepEqual(shots,before);
+    }
 });

@@ -30,6 +30,7 @@ const labels = {
     jettison:'Recover jettisoned cargo', dispute:'Back the first claimant', skirmish:'Side with Concord',
     'skirmish-red':'Side with the Red Talons', recorder:'Read a trapped recorder', sighting:'Chase a reported pirate',
     drover:'Attack a Njord convoy', caravan:'Attack a Brigid convoy', ironjaw:'Face a Red Njord',
+    'corvette-njord':'Duel a Red Njord', 'corvette-barrage':'Duel a Red Njord Barrage',
     barge:'Red Njord Barrage', rookery:'Red Brigid raid', siege:'Heimdall patrol',
     picket:'Tacita patrol', skidbladnir:'Skidbladnir carrier group',
     ash:'Face Ash Moth with Rin', rescue:'Rescue Paul', recorderRin:'Recover the black box with Rin',

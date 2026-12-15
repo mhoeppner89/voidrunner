@@ -87,6 +87,8 @@ export const SOUND_EVENTS = {
         layers: [['capitalExplosion', 1], ['blast-crack', 0.7, { rate: 0.8 }], ['sub-boom', 1, { rate: 0.8 }], ['capital-groan', 0.85, { delay: 0.4 }], ['debris-tail', 0.6, { delay: 0.3, rate: 0.85 }], ['shockwave', 0.8, { delay: 0.5, prox: 0.3 }]],
     },
     flyby: { bus: 'world', space: 0.2, spacing: 0.25, range: 260, priority: 1, layers: [['flyby', 1, { vary: 0.12 }]] },
+    'shell-pass': { bus: 'world', space: .12, spacing: .15, range: 75, priority: 1, layers: [['shell-pass', 1]] },
+    'rocket-pass': { bus: 'world', space: .15, spacing: .15, range: 75, priority: 1, layers: [['rocket-pass', 1]] },
     whizz: { bus: 'world', space: 0.06, spacing: 0.07, range: 60, priority: 1, layers: [['whizz', 1, { vary: 0.15 }]] },
 
     // ---------------------------------------------------------- ship systems

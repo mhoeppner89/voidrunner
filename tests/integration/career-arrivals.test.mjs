@@ -318,3 +318,40 @@ test('each career jump creates a shared arrival flash even outside the first cam
         fx.dispose();
     }
 });
+
+test('only an attached pirate corvette replaces the last raid flight', () => {
+    for (const [tier,danger] of [[1,.35],[2,.55],[3,.8]]) {
+        for (const variant of ['ironjaw','barge','missed roll','blocked spawn']) {
+            const s=flight(), region={danger,piratePressure:1}, rng=seededRandom(718);
+            const fighters=Array.from({length:tier===1?2:3},(_,i)=>
+                s.spawnCareerRaider(i?'escort':'pirate',[-30000+60*i,200,-31700],region,rng,false,undefined,{tier}));
+            const [lead,...escorts]=fighters;
+            const rolls=[variant==='missed roll'?.9:0,variant==='barge'?.99:0];
+            if (variant==='blocked spawn') s.spawnCorvette=()=>undefined;
+            const capital=s.stageRaid(lead,escorts,region,()=>rolls.shift(),true,tier);
+            const attached=variant==='ironjaw'||variant==='barge';
+            assert.equal(capital?.variant,attached?variant:undefined);
+            assert.equal(s.raidReserve?.remaining??0,(tier===3?2:1)-Number(attached));
+            if (!attached) continue;
+            assert.equal(escorts.at(-1),capital);
+            if (tier<3) {
+                assert.equal(s.raidReserve,undefined);
+                continue;
+            }
+            assert.deepEqual(s.raidReserve.group,fighters);
+            s.stageHunterGroup(lead,escorts);
+            for (const h of fighters) h.hull=0;
+            tickRaidReserve(s);
+            assert.ok(!s.raidReserve.warning);
+            capital.openedFire=true;
+            tickRaidReserve(s);
+            assert.equal(s.raidReserve.warning.at,s.save.world.time+5);
+            const fits=[], spawn=s.spawnCareerRaider.bind(s);
+            s.spawnCareerRaider=(...args)=>{fits.push(args.at(-1).final);return spawn(...args);};
+            s.save.world.time+=5;
+            tickRaidReserve(s);
+            assert.deepEqual(fits,[false,false,false]);
+            assert.equal(s.raidReserve,undefined);
+        }
+    }
+});

@@ -120,6 +120,11 @@ export class SoundBank {
         const loaded = slots.length === 1 ? slots : slots.filter(Boolean);
         if (loaded.length <= 1) return loaded[0];
         const previous = this.last.get(id);
+        if (id === 'shell-pass' || id === 'rocket-pass' || id === 'whizz') {
+            const index = ((previous ?? -1) + 1) % loaded.length;
+            this.last.set(id, index);
+            return loaded[index];
+        }
         let index = Math.floor(Math.random() * (loaded.length - 1));
         if (index >= previous) index += 1;
         this.last.set(id, index);

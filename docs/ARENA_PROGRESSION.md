@@ -19,7 +19,8 @@ The 25-level run uses at most three authored groups per level. Encounters build 
 
      | Act | Previous build | Three-wave target |
      |---|---|---|
-     | I | 0:45–1:30 | 0:45–1:15 |
+     | I, levels 1–3 | 0:45–1:30 | 0:45–1:15 |
+     | I, boss levels 4–5 | 0:45–1:30 | 1:20–1:40 |
      | II | 1:00–1:45 | 1:00–1:30 |
      | III | 1:15–2:00 | 1:15–1:45 |
      | IV | 1:30–2:15 | 1:30–2:00 |
@@ -54,8 +55,8 @@ The arrows mark authored arrivals. N, V and A stand for novice, veteran and ace.
 | 1 | First contact | verge-lanes | Balor N → Balor N + Balor N | Clear |
 | 2 | Scavengers | acheron-horizon | Balor N → Balor N → Loki V | Clear |
 | 3 | Cut loose | mourning-carrier | Balor N → Balor N → Morrigan V (1) | Clear |
-| 4 | Hit and run | acheron-horizon | Loki N → Red Njord Barrage V + Loki N | Destroy Barrage |
-| 5 | Red Njord | redwake-belt | Balor V (1) + Loki N → Morrigan V (1) + Balor N + Balor N → Red Njord V + Balor V (1) + Balor V (1) | Destroy Red Njord |
+| 4 | Hit and run | acheron-horizon | Loki N → Red Njord Barrage V | Destroy Barrage |
+| 5 | Red Njord | redwake-belt | Balor V (1) + Loki N → Morrigan V (1) + Balor N + Balor N → Red Njord V + Balor V (1) | Destroy Red Njord |
 | 6 | Freight lane | foundry-lanes | Argo N + Hestia V (1) → Hestia N + Freya V → Argo N + Hestia N + Hestia N | Clear |
 | 7 | Claim jumpers | shardbelt-heart | Gaia V + Hestia N → Gaia N + Freya V (1) → Gaia V + Hestia V + Hestia V | Clear |
 | 8 | Convoy | pale-rings | Gaia V + Freya V + Argo V → Njord N + Hestia V + Loki V → Freya V + Hestia N | Stop Njord |
@@ -77,7 +78,7 @@ The arrows mark authored arrivals. N, V and A stand for novice, veteran and ace.
 | 24 | Elite guard | mourning-center | Artemis A (2) + Bellona A (2) + Bellona V + Victoria V → Victoria A (2) + Mercury A (1) + Bellona V + Bellona V → Artemis A (2) + Victoria V + Bellona V + Mercury V | Clear |
 | 25 | The line | shardbelt-rim | Concord frigate A + Victoria A (2) + Victoria A (2) + Bellona V (2) + Victoria V (2) → Mercury A + Mercury A → Bellona A (2) + Victoria A (2) | Destroy frigate |
 
-The Barrage arrives alongside its second Loki. Red Brigid calls a Balor pair at 60% hull or 35 seconds. Heimdall calls its Odin and Tyr at 65% hull or 40 seconds. The Act V picket opens with four fighters. Its 30-second relief group can arrive while two of those fighters are still alive.
+Level 4 keeps its opening Loki and drops the second Loki from the Barrage group. Level 5 drops one veteran Balor from the Red Njord group. The earlier groups and arrival rules stay the same. Red Brigid calls a Balor pair at 60% hull or 35 seconds. Heimdall calls its Odin and Tyr at 65% hull or 40 seconds. The Act V picket opens with four fighters. Its 30-second relief group can arrive while two of those fighters are still alive.
 
 Later guard flights carry shield boosters or armour and a full bank of guns. They engage a live wingman on arrival, leaving the strike leader to press the player. Bellona batteries carry mortars and some mount a lead gauss cannon. The 25th level retains its original frigate and two escort screens.
 
@@ -96,7 +97,7 @@ Set `VR_BASE_URL` to the checkout being measured. The survival target is at leas
 
 | Levels | Maximum ordinary-health pilot losses on three seeds |
 |---|---|
-| 1–10 | Zero, except up to one each on 5, 8 and 10 |
+| 1–10 | Zero, except up to one each on 5, 8 and 10. Level 4 has a BREAK exception below. |
 | 11–20 | One per level |
 | 21–24 | Two per level, with the average increase limited to one loss per level |
 | 25 | Three, as on the previous build |
@@ -105,9 +106,16 @@ A Drover on a jump run keeps at least half cruise while either engine works. On 
 
 Tune group contents against these measurements. Check that pressure builds through each act, that levels 6, 11, 16 and 21 give the pilot a breather, and that each finale deals the most damage in its act. Level 25 should deal the most damage of the run.
 
-**Level 4 exception (user, 0.8.2qb):** the Barrage's flak deals double damage. The progression probe's pilot never reacts to BREAK, so at ordinary health it dies on level 4 on all three seeds (endurance still clears, absorbing about 630–670). A pilot who breaks on the cue takes no flak damage. The user chose to keep level 4 as a skill check, so Act I's zero-loss target does not apply to it.
+**Act I boss levels.** Levels 4 and 5 allow 80–100 seconds of median endurance combat. The ordinary-health probe ignores BREAK, so level 4 keeps its survival exception. The Barrage can fire a second snap volley after six seconds if the pilot is still closing fast. Level 5 still allows at most one pilot loss in three sorties.
 
-## Three-group measurements
+With one fewer escort in each boss group, both medians remain inside the target on seeds 175, 718 and 941. Level 4 still takes 101.75 s on seed 718. Level 5 ordinary losses fell from three to two, one above the limit. On seed 718 the pilot lost 300 HP to other ships and 243 to Red Njord. On seed 941 broadsides alone took 288 HP.
+
+| Level | Median endurance seconds | Median endurance damage | Ordinary losses |
+| --- | --- | --- | --- |
+| 4 · Red Njord Barrage | 98.55 | 1,015.7 | 3/3 |
+| 5 · Red Njord | 95.88 | 967.6 | 2/3 |
+
+## Historical three-group measurements
 
 Every entry compares the previous build with the three-wave roster. Duration and incoming damage are medians across three seeds per level, or 15 sorties per act. The last row also shows Act V without the finale. Peak hostiles include capitals and carrier launches. Ordinary-health losses count pilot deaths.
 

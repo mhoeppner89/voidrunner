@@ -6,7 +6,7 @@ const profiles={
  veteran:{onTarget:.6,settle:.12,shots:5,pause:.35,spread:.6*DEG,lead:.99,wander:.25*DEG,curve:.55,beam:.18*DEG,beamSlip:.09,beamWide:1*DEG,turretError:.65,turretAcquire:.3,turretTurn:1},
  ace:{onTarget:.6,settle:0,shots:8,pause:.15,spread:.28*DEG,lead:.998,wander:.16*DEG,curve:.85,beam:.055*DEG,beamSlip:.015,beamWide:.55*DEG,turretError:.35,turretAcquire:.18,turretTurn:1.15},
 };
-export const npcGunneryProfile=ship=>profiles[ship.pilot?.tier]??profiles.veteran;
+export const npcGunneryProfile=(ship,closeDefense=false)=>closeDefense?profiles.veteran:profiles[ship.pilot?.tier]??profiles.veteran;
 // Near misses. Each burst is either on target (profile.onTarget, the same for
 // every tier, so skill shows only in precision and tracking) or lined up
 // just off the hull: NEAR_MISS_RING target radii from its centre, walking
@@ -14,6 +14,18 @@ export const npcGunneryProfile=ship=>profiles[ship.pilot?.tier]??profiles.vetera
 // to see and hear instead of scattering wide. The offset scales with the
 // target's size and distance, so it reads the same at any range.
 export const NEAR_MISS_RING=Object.freeze([1.5,2.5]);
+// Each independent broadside discharge is a single-round burst. Offset
+// the projectile in the turret's plane, without slewing the ship's bow.
+export function broadsideDirection(ship,direction,distance,radius,out,side,up){
+ const rng=ship.aiRng??Math.random;
+ out.copy(direction);
+ if(distance<=radius||rng()<npcGunneryProfile(ship).onTarget)return out;
+ const angle=rng()*Math.PI*2;
+ const spread=(NEAR_MISS_RING[0]+rng()*(NEAR_MISS_RING[1]-NEAR_MISS_RING[0]))*radius/distance;
+ up.set(0,Math.abs(direction.y)<.9?1:0,Math.abs(direction.y)<.9?0:1);
+ side.crossVectors(direction,up).normalize();up.crossVectors(side,direction);
+ return out.addScaledVector(side,spread*Math.cos(angle)).addScaledVector(up,spread*Math.sin(angle)).normalize();
+}
 const NEAR_MISS_WALK=1.2;
 export const DEFAULT_NPC_AIM_ERROR=1.5;
 // Give every non-frigate NPC a modest, trajectory-independent fairness buffer.
@@ -79,14 +91,36 @@ export function applyNpcTurnLead(ship,predicted,leadTime,now){
 // Speculative rounds still follow the barrel; their wider trigger window does
 // not grant wider aim correction. Pointing errors move the actual beam/ray.
 // A new burst starts when the burst counter is back at zero; roll its intent once.
+function rollNearMiss(s,p,now,rng){
+ s.missRadii=rng()<p.onTarget?0:NEAR_MISS_RING[0]+(NEAR_MISS_RING[1]-NEAR_MISS_RING[0])*rng();
+ s.missAngle=rng()*Math.PI*2;s.missAt=now;
+}
 function nearMissOffset(ship,s,p,now,rng){
  const burst=(ship.gunBurstCount??0)===0?(ship.gunBurstPauseUntil??0):s.missBurst;
  if(burst!==s.missBurst){
   s.missBurst=burst;
-  s.missRadii=rng()<p.onTarget?0:NEAR_MISS_RING[0]+(NEAR_MISS_RING[1]-NEAR_MISS_RING[0])*rng();
-  s.missAngle=rng()*Math.PI*2;s.missAt=now;
+  rollNearMiss(s,p,now,rng);
  }
  return s.missRadii;
+}
+const beamSpread=(p,rng)=>rng()<p.beamSlip?p.beamWide:p.beam;
+// Deck mounts track independently of the nose. Keep each burst's miss
+// roll on its mount and apply slip in the barrel plane only at discharge.
+export function closeDefenceDirection(s,p,now,distance,targetRadius,beam,error){
+ const rng=s.aimRng;
+ let angle,offset;
+ if(beam){
+  const spread=beamSpread(p,rng)*error;
+  offset=Math.sqrt(rng())*Math.tan(spread);angle=rng()*Math.PI*2;
+ }else{
+  if(!s.burstRemaining||s.missRadii===undefined)rollNearMiss(s,p,now,rng);
+  if(!s.missRadii||distance<=targetRadius)return s.direction;
+  angle=s.missAngle+NEAR_MISS_WALK*(now-s.missAt);offset=s.missRadii*targetRadius/distance;
+ }
+ const side=s.scratch.set(0,Math.abs(s.direction.y)<.9?1:0,Math.abs(s.direction.y)<.9?0:1);
+ side.crossVectors(s.direction,side).normalize();
+ const up=s.local.crossVectors(side,s.direction);
+ return s.desired.copy(s.direction).addScaledVector(side,offset*Math.cos(angle)).addScaledVector(up,offset*Math.sin(angle)).normalize();
 }
 export function npcShotDirection(ship,weapon,targetDirection,out,now=0,distance=0,targetRadius=0){
  const s=aimState(ship),rotation=s.rotation.fromArray(ship.rotation);
@@ -94,7 +128,7 @@ export function npcShotDirection(ship,weapon,targetDirection,out,now=0,distance=
  if(out.dot(targetDirection)<Math.cos(npcTriggerCone(ship,weapon,now)))return false;
  const rng=ship.aiRng??Math.random,p=npcGunneryProfile(ship),beam=weapon?.kind==='beam',gauss=weapon?.kind==='gauss',aimError=npcAimErrorFactor(ship)/(weapon?.gunneryAccuracy??1);
  let spread=p.spread*aimError;
- if(beam){out.copy(targetDirection);spread=(rng()<p.beamSlip?p.beamWide:p.beam)*aimError;}
+ if(beam){out.copy(targetDirection);spread=beamSpread(p,rng)*aimError;}
  else {
   const tier=ship.pilot?.tier??'veteran',hard=gauss||weapon?.id==='mortar';
   // Precision weapons demand deliberate tracking; forgiving guns retain a
