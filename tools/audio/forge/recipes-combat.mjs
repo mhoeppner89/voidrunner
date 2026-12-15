@@ -325,11 +325,34 @@ export default {
             return d.drive(d.mul(opened, loudness), 1.4);
         },
     },
-    // A round passing close to the canopy.
-    'whizz': {
-        variants: 4, peak: -5, group: 'flight',
+    // Mono passes are panned by the cockpit mixer. Keep the crack just
+    // behind the low pressure wave, and let the rocket motor trail off.
+    'shell-pass': {
+        variants: 4, peak: -4, group: 'flight', mono: true, sampleRate: 24000, bitrate: '24k',
         make: (v, R) => {
-            const T = 0.32, center = 0.13, width = 0.018, top = [3400, 2400, 4600, 1800][v];
+            const T = .34, center = .09 + .008 * v;
+            const pitch = [290, 420, 230, 350][v];
+            const wave = d.bandpass(d.noise(T, R, 'pink'), d.curve(T, t => pitch * (1 - .55 * Math.tanh((t - center) / .025))), 1 + .6 * v);
+            const body = d.mul(wave, d.curve(T, t => 1 / (1 + ((t - center) / .046) ** 2)));
+            const crack = burst(R, .1, {from: 6500 - 750 * v, to: 700, tau: .009 + .002 * v, sweep: .015});
+            return blend([body, 1], [d.toMono(d.place(d.canvas(T), crack, center)), .85]);
+        },
+    },
+    'rocket-pass': {
+        variants: 4, peak: -5, group: 'flight', mono: true, sampleRate: 24000, bitrate: '24k',
+        make: (v, R) => {
+            const T = .46, center = .14, hz = [540, 380, 660, 470][v];
+            const sweep = f => d.curve(T, t => f * (1 - .38 * Math.tanh((t - center) / .045)));
+            const motor = d.osc(T, sweep(hz), v % 2 ? 'saw' : 'triangle');
+            const plume = d.bandpass(d.noise(T, R, 'pink'), sweep(1300 + v * 360), .8 + .35 * v);
+            const pass = d.curve(T, t => 1 / (1 + ((t - center) / (t < center ? .055 : .10)) ** 2));
+            return d.mul(blend([plume, 1], [motor, .22 + v * .04]), pass);
+        },
+    },
+    'whizz': {
+        variants: 6, peak: -5, group: 'flight', mono: true, sampleRate: 24000, bitrate: '24k',
+        make: (v, R) => {
+            const T = 0.32, center = 0.13, width = 0.018, top = [3400, 2400, 4600, 1800, 2900, 3900][v];
             const doppler = d.curve(T, (t) => 1 - 0.35 * Math.tanh((t - center) / width));
             const band = d.bandpass(d.noise(T, R), d.curve(T, (t) => top * doppler[Math.floor(t * d.SR)]), 9);
             const tone = d.osc(T, d.curve(T, (t) => top * 0.5 * doppler[Math.floor(t * d.SR)]), 'saw');

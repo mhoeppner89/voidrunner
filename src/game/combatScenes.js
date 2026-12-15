@@ -60,6 +60,8 @@ for(const [id,choice] of Object.entries({convoy:'help',wreck:'accept',trap:'expo
     add(id,1,'call',{variant:id.split('-')[0],choice});
 for(const id of ['drover','caravan','ironjaw','barge','rookery','siege','picket','skidbladnir'])
     add(id,['rookery','skidbladnir'].includes(id)?3:2,'capital');
+add('corvette-njord',2,'capital',{solo:'ironjaw'});
+add('corvette-barrage',2,'capital',{solo:'barge'});
 for(const [id,step] of Object.entries({ash:'defeat-raider',rescue:'rescue-paul',recorderRin:'black-box-fight',
     recorderPaul:'black-box-fight',redwake:'hide-patrol'}))
     add(id,1,'tutorial',{step,site:id==='ash'?undefined:WRECKS,point:[0,0,1050]});
@@ -277,6 +279,8 @@ export function stageCombat(s,{d,seed,site}){
     }else if(id==='veil'){
         const rolls=[rng(),0];
         if(!veilTraffic(s,()=>rolls.shift()))throw Error('Missing Veil traffic');
+    }else if(d.solo){
+        s.stageHunterGroup(s.spawnTrafficCapital(d.solo,offset(p.position,[0,0,-1150]),true));
     }else if(kind==='capital'&&!['barge','ironjaw'].includes(id)){
         const pos=offset(p.position,[0,0,-950]);
         if(['drover','caravan'].includes(id)){

@@ -65,7 +65,7 @@ export function updateMissileWarning(flight,projectiles,store,player,latency=0){
     flight.missileBreak=false;
     flight.missileCommitted=false;
     if(!projectiles)return;
-    let nearest=Infinity,urgent;
+    let nearest=Infinity,urgent,flakTime=Infinity,flak;
     for(const shot of projectiles){
         if(shot.targetId!=='player' || shot.lostTrack || shot.life<=0 || (shot.kind!=='missile' && shot.kind!=='torpedo'))continue;
         // A live seeker can still be turning toward us outside the audio cue window.
@@ -77,17 +77,23 @@ export function updateMissileWarning(flight,projectiles,store,player,latency=0){
         if(time<=0 || !shot.flakVolley && time>shot.life)continue;
         const range=Math.hypot(x,y,z);
         flight.missileThreat=Math.max(flight.missileThreat,1-range/700,.05);
-        if(time<nearest){nearest=time;urgent=shot;}
+        // Guided weapons still warn only for the nearest closing round.
+        // Artillery has a separate cue tied to each volley's course update.
+        if(shot.flakVolley){
+            if(time>shot.flakVolley.cueAt+latency)continue;
+            flight.missileCommitted=true;
+            if(!shot.flakVolley.cued&&time<flakTime){flakTime=time;flak=shot;}
+        }else if(time<nearest){nearest=time;urgent=shot;}
+    }
+    if(urgent&&nearest<=breakCueTime(urgent.hitWeapon)+latency){
+        flight.missileCommitted=true;
+        if(urgent.breakCued)urgent=undefined;
+    }else urgent=undefined;
+    if(flak&&(!urgent||flakTime<nearest)){
+        urgent=flak;nearest=flakTime;
+        flak.flakVolley.cued=true;
     }
     if(!urgent)return;
-    // Flak re-leads once mid-flight, so a break only counts after that update:
-    // the cue sounds just after it (the volley stores the remaining time).
-    const volley=urgent.flakVolley;
-    const cueAt=volley ? volley.cueAt+latency : breakCueTime(urgent.hitWeapon)+latency;
-    if(nearest>cueAt)return;
-    flight.missileCommitted=true;
-    if(urgent.breakCued||volley?.cued)return;
-    if(volley)volley.cued=true;
     // A round first seen too late for a break gets no cue at all.
     flight.missileBreak=nearest>=breakCueEnd(urgent.hitWeapon);
     for(const shot of projectiles)if(shot===urgent || urgent.salvo!==undefined && shot.salvo===urgent.salvo)shot.breakCued=true;

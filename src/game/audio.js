@@ -559,7 +559,7 @@ export class AudioManager {
     // Distant events should not arrive at full volume. The squared falloff
     // keeps nearby combat punchy while far-away fights feel physically remote.
     // localX / localZ are the source offset in ship space (+x right, +z behind).
-    playAtDirection(effect, intensity, distance, localX, localZ = 0) {
+    playAtDirection(effect, intensity, distance, localX, localZ = 0, rate = 1) {
         if (!this.context || !this.effectsGain || !this.enabled || this.effectsVolume <= 0.001)
             return;
         const range = (SOUND_EVENTS[effect] ?? SOUND_EVENTS[FALLBACK_EVENT]).range ?? 520;
@@ -582,7 +582,7 @@ export class AudioManager {
         // Distance dominates at long range; stereo separation becomes clearer
         // as the source gets closer, which matches how cockpit audio behaves.
         // Events that are separate physical blasts (flak) opt out of the collapse.
-        this.trigger(effect, clamp(intensity * proximity * proximity, 0.001, 2), direction * (0.3 + proximity * 0.6), Math.max(0.001, distance), proximity, rear, Math.min(0.45, distance / SOUND_SPEED), `far:${effect}`, 1, SOUND_EVENTS[effect]?.farSpacing ?? FAR_SPACING);
+        this.trigger(effect, clamp(intensity * proximity * proximity, 0.001, 2), direction * (0.3 + proximity * 0.6), Math.max(0.001, distance), proximity, rear, Math.min(0.45, distance / SOUND_SPEED), `far:${effect}`, Number.isFinite(rate) && rate > 0 ? rate : 1, SOUND_EVENTS[effect]?.farSpacing ?? FAR_SPACING);
     }
 
     // Builds one voice: layers → gain → (distance filter) → (pan) → bus,

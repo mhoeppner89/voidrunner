@@ -6,7 +6,9 @@ import {seededRandom} from '../../src/game/random.js';
 import {fixture} from '../helpers/session.mjs';
 import {EntityStore} from '../../src/game/entityStore.js';
 import {CAPITAL_HULLS,capitalReadout} from '../../src/game/capitalHulls.js';
-import {BARGE,FLAK,bargeLockRate,updateBargeLaunchers} from '../../src/game/bargeLaunchers.js';
+import {checkpointFrigateEncounter,restoreFrigateEncounter} from '../../src/game/frigateEncounters.js';
+import {updateMissileWarning} from '../../src/game/weaponFlight.js';
+import {BARGE,FLAK,bargeLockRate,updateBargeLaunchers,checkpointFlak,restoreFlak} from '../../src/game/bargeLaunchers.js';
 import {LAUNCHERS} from '../../src/game/weapons.js';
 import {SHIP_COLLIDERS} from '../../src/game/shipCollision.js';
 import {TRAFFIC_HULLS} from '../../src/game/corvetteMounts.js';
@@ -44,7 +46,7 @@ test('the Barrage carries six detachable racks, a fire-control dish, a laser and
     const {ship,mounts}=stage();
     assert.deepEqual(mounts.map(m=>m.kind).sort(),['dish','engine','engine','generator','laser',...Array(6).fill('rack')].sort());
     assert.match(capitalReadout(ship),/ 6\/6$/);
-    assert.equal(ship.maxHull,700);assert.equal(ship.maxShield,200);
+    assert.equal(ship.maxHull,1400);assert.equal(ship.maxShield,400);
     assert.ok(SHIP_COLLIDERS.barge.contactRadius>0);
 });
 test('a slow, steady pilot draws a CHARGING warning, then a six-rocket ripple three seconds later',()=>{
@@ -54,7 +56,7 @@ test('a slow, steady pilot draws a CHARGING warning, then a six-rocket ripple th
     for(let t=0;t<10&&!warnedAt;t+=STEP){run(s,ship,STEP);if(ship.capitalAttack==='CHARGING')warnedAt=s.save.world.time;}
     assert.ok(warnedAt,'the salvo is announced');assert.equal(warheads(s).length,0);
     run(s,ship,BARGE.warning-.1);assert.equal(warheads(s).length,0,'no launch before the warning ends');
-    run(s,ship,.2);assert.equal(warheads(s).length,1);
+    run(s,ship,.1);assert.equal(warheads(s).length,1);
     const launches=[s.save.world.time];
     while(warheads(s).length<6&&s.save.world.time-launches[0]<1){
         run(s,ship,STEP);
@@ -66,7 +68,7 @@ test('a slow, steady pilot draws a CHARGING warning, then a six-rocket ripple th
     assert.equal(FLAK.speed,LAUNCHERS.torpedo.speed);
     assert.equal(new Set(warheads(s).map(p=>p.salvo)).size,1,'one salvo');
     assert.ok(warheads(s).every(p=>p.targetId==='player'&&p.launcherId==='flak'));
-    run(s,ship,BARGE.every-1);assert.equal(warheads(s).length,6,'reloads for fifteen seconds');
+    run(s,ship,BARGE.every-1);assert.equal(warheads(s).length,6,'reloads from first launch');
 });
 test('crossing fast during the warning breaks the track and the racks reload short',()=>{
     const {s,ship}=stage();pilot(s,1000,[0,0,10]);
@@ -92,14 +94,15 @@ test('speed only slows the lock, four times at 100 and beyond; line-of-sight rat
         assert.equal(ship.combatFit.lock,0,`${speed} across at ${range}`);
     }
 });
-test('a rush draws one snap volley per approach',()=>{
+test('a rush draws at most three snap rockets every ten seconds',()=>{
     const {s,ship}=stage();pilot(s,1100,[-70,0,0]);
     run(s,ship,8);
     assert.equal(warheads(s).length,3,'three rockets inside snap range');
     assert.ok(s.save.player.position[0]<BARGE.snapRange);
     s.save.player.position=[400,0,0];run(s,ship,1);assert.equal(warheads(s).length,3,'not again on the same approach');
-    s.save.player.position=[BARGE.snapRearm+50,0,0];s.save.player.velocity=[0,0,0];run(s,ship,STEP);
-    s.save.player.velocity=[-70,0,0];run(s,ship,5);assert.equal(warheads(s).length,6,'rearmed after leaving');
+    pilot(s,400,[0,0,0]);ship.holdFire=true;run(s,ship,8);ship.holdFire=false;
+    pilot(s,500,[-70,0,0]);run(s,ship,1);
+    assert.equal(warheads(s).length,6,'rearmed without leaving the 600-unit sphere');
 });
 test('inside the minimum range the racks stay silent',()=>{
     assert.equal(BARGE.minRange,100);
@@ -206,7 +209,7 @@ test('timed, proximity and terrain bursts respect the earliest hit and damage ne
     assert.ok(Math.abs(blasts[0][2]+.9)<1e-7);
     s.firstObstacleHitInfo=()=>({t:.25});shot=rocket(1);s.advanceFlak(shot,point,velocity,STEP);
     assert.ok(Math.abs(blasts[1][2]+.375)<1e-7);
-    s.firstObstacleHitInfo=()=>undefined;p.position=[0,0,-1-FLAK.proximity];p.rotation=[0,0,0,1];
+    s.firstObstacleHitInfo=()=>undefined;p.position=[0,0,-1-FLAK.pilotProximity];p.rotation=[0,0,0,1];
     const actor=(id,faction,x)=>({id,faction,hull:100,rotation:[0,0,0,1],position:[x,0,-1]});
     s.ships=[ship,actor('near','independents',0),actor('halfway','independents',36),actor('edge','independents',71),actor('outside','independents',72),actor('ally',ship.faction,0)];
     // Place NPCs after the proximity crossing to measure a single blast's falloff.
@@ -223,8 +226,8 @@ test('timed, proximity and terrain bursts respect the earliest hit and damage ne
 
 test('a single BREAK falls inside the measured evasion window in the fixed-step trials',()=>{
     const steady=flakPanel('straight'),jink=flakPanel('break'),drover=flakPanel('drover'),rush=flakPanel('rush');
-    // User: double damage (0.8.2qb). Holding course now costs ~265 per salvo.
-    assert.ok(steady.damage>=230&&steady.damage<=300);
+    // The closer pilot proximity fuse brings the mean to about 310.
+    assert.ok(steady.damage>=280&&steady.damage<=340);
     // BREAK follows the mid-course re-lead (40% of a ~10 s flight).
     assert.equal(jink.cues,1);assert.ok(jink.firstCue>4&&jink.firstCue<4.6);
     assert.ok(jink.damage<=30);
@@ -285,4 +288,51 @@ test('a long but reachable flak intercept uses the full flight time',()=>{
     run(s,ship,BARGE.warning-.1);
     s.save.player.velocity=[70,0,0];run(s,ship,.2);
     assert.ok(warheads(s)[0].life>40);
+});
+
+test('overlapping full salvos launch on the 12 and 9 second clocks and cue independently',()=>{
+    const {s,ship}=stage();pilot(s,1150);
+    const launches=[];
+    let last;
+    for(let i=0;i<32*60;i++){
+        run(s,ship,STEP);
+        const id=s.projectiles.at(-1)?.salvo;
+        if(id&&id!==last){
+            launches.push(s.save.world.time);last=id;
+            if(launches.length===2)ship.hull=ship.maxHull/2;
+        }
+    }
+    assert.equal(launches.length,3);
+    assert.ok(Math.abs(launches[1]-launches[0]-12)<.02);
+    assert.ok(Math.abs(launches[2]-launches[1]-9)<.02);
+    const flight={},shots=warheads(s);
+    for(const shot of shots)shot.life=shot.flightTime-shot.flakVolley.interceptTime+2;
+    const cue=()=>{updateMissileWarning(flight,shots,s.projStore,s.save.player);return flight.missileBreak;};
+    assert.deepEqual([cue(),cue(),cue(),cue()],[true,true,true,false]);
+});
+
+test('a career checkpoint restores the live ripple, earlier rockets and shared cue clocks',()=>{
+    const {s,ship}=stage(false);ship.frigateEncounterId=ship.id;ship.playerAwareness=1;ship.position.fill(0);pilot(s,1100);
+    for(let i=0;i<30*60&&warheads(s).length<8;i++)run(s,ship,STEP);
+    const rounds=warheads(s);
+    assert.equal(rounds.length,8);
+    rounds[0].flakVolley.cued=true;
+    s.queueFlakBurst(rounds[0],new THREE.Vector3(100,0,0));
+    s.queueFlakBurst(rounds[1],new THREE.Vector3(100,0,0));
+    checkpointFrigateEncounter(s);checkpointFlak(s);
+    const resumed=stage(false).s;resumed.ships=[];
+    resumed.save=JSON.parse(JSON.stringify(s.save));
+    assert.ok(restoreFrigateEncounter(resumed));restoreFlak(resumed);
+    const boss=resumed.ships[0],live=warheads(resumed);
+    assert.equal(live.length,6);assert.equal(resumed.pendingFlakBursts.length,1);
+    assert.equal(live[0].flakVolley.cued,true);
+    assert.equal(live[0].flakVolley,live[3].flakVolley);
+    assert.notEqual(live[0].flakVolley,live[4].flakVolley);
+    assert.equal(live[4].flakVolley,boss.bargeLaunch.volley);
+    assert.equal(boss.bargeLaunch.readyAt,ship.bargeLaunch.readyAt);
+    assert.deepEqual(resumed.projStore.pos.slice(0,3),s.projStore.pos.slice(6,9));
+    run(resumed,boss,1);
+    assert.equal(warheads(resumed).length,10);
+    assert.equal(warheads(resumed).at(-1).flakVolley,live[4].flakVolley);
+    assert.equal(new Set(warheads(resumed).map(q=>q.id)).size,10);
 });

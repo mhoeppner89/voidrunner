@@ -5,7 +5,7 @@
 // closer in the same speed crosses faster. Each salvo is announced three
 // seconds ahead (CHARGING on the target monitor, LOCK lamp, rack flashes);
 // nothing fires inside BARGE.minRange. A pilot who rushes it fast still draws
-// one snap volley per approach, which the normal break cue lets them dodge.
+// a snap volley every ten seconds, which the normal break cue lets them dodge.
 // Allocation-free per step: one scratch record per barge.
 import * as THREE from 'three';
 import {fieldRackProgress} from './picketField.js';
@@ -15,10 +15,10 @@ import {tracksActivePlayer} from './combatTargeting.js';
 import {t} from './i18n.js';
 
 export const BARGE=Object.freeze({
-    every:15, warning:3, ripple:.15, snapCount:3,
+    every:12, damagedEvery:9, warning:3, ripple:.15, snapCount:3,
     // User (0.8.2qb): it locks and fires from 100 on, not 250.
     lockTime:4, lockRange:1200, minRange:100,
-    snapRange:600, snapRearm:800, snapSpeed:45, abortReload:5,
+    snapRange:600, snapRearm:10, snapSpeed:45, abortReload:5,
     // Lock rate against target speed: full up to 50, a quarter from 100 on.
     lockFullSpeed:50, lockSlowSpeed:100, lockSlowFactor:4,
     // Tracker limit (line-of-sight rate): full rate up to 3°/s, lost at 6°/s.
@@ -29,20 +29,21 @@ export const BARGE=Object.freeze({
 // Pirate fire control: one re-lead at correctAt of the flight, turning at
 // most correctTurn, then straight again; the BREAK cue follows that update.
 export const FLAK=Object.freeze({id:'flak',speed:90,damage:90,radius:70,minimum:20,burstInterval:.2,
-    proximity:45,spread:6*Math.PI/180,jitter:.4,correctAt:.4,correctTurn:10*Math.PI/180,lockRange:BARGE.lockRange,lockTime:BARGE.lockTime});
+    // A passing rocket can clear the pilot fuse and still be heard inside 30.
+    proximity:45,pilotProximity:20,spread:6*Math.PI/180,jitter:.4,correctAt:.4,correctTurn:10*Math.PI/180,lockRange:BARGE.lockRange,lockTime:BARGE.lockTime});
 const BLIND=Object.freeze({...FLAK,lockRange:BARGE.lockRange/2,lockTime:BARGE.lockTime*2});
 
 const ZERO=[0,0,0];
 function stateFor(ship){
-    return ship.bargeLaunch??={phase:'ready',readyAt:0,fireAt:0,salvoUntil:0,flashAt:0,snapArmed:true,queue:[],cursor:0,
+    return ship.bargeLaunch??={phase:'ready',readyAt:0,fireAt:0,salvoUntil:0,flashAt:0,snapAt:0,queue:[],cursor:0,
         position:new THREE.Vector3(),target:new THREE.Vector3(),bearing:new THREE.Vector3(),q:new THREE.Quaternion(),
         muzzle:new THREE.Vector3(),shot:new THREE.Vector3(),up:new THREE.Vector3(),right:new THREE.Vector3(),scratch:new THREE.Vector3(),
         racks:[]};
 }
 // Save the launch clock and the unfired racks, never the aiming scratch.
 export function checkpointBarrage(ship){
-    const {phase,readyAt,fireAt,salvoUntil,flashAt,snapArmed,queue,cursor,nextAt,volley}=ship.bargeLaunch;
-    return {phase,readyAt,fireAt,salvoUntil,flashAt,snapArmed,nextAt,volley,
+    const {phase,readyAt,fireAt,salvoUntil,flashAt,snapAt,launchedAt,retryAt,queue,cursor,nextAt,volley}=ship.bargeLaunch;
+    return {phase,readyAt,fireAt,salvoUntil,flashAt,snapAt,launchedAt,retryAt,nextAt,volley,
         remaining:queue.slice(cursor).map(m=>m.index)};
 }
 export function restoreBarrage(ship,record){
@@ -51,6 +52,46 @@ export function restoreBarrage(ship,record){
     Object.assign(state,clocks);
     const mounts=capitalHull(ship).mounts;
     for(const i of remaining)if(mounts[i]?.kind==='rack')state.queue.push(mounts[i]);
+}
+// Rockets outlive their launcher. Store world-space channels independently
+// of the encounter, including contacts waiting for their slot in the ripple.
+export function checkpointFlak(session){
+    const {world,player}=session.save,store=session.projStore;
+    delete world.flak;
+    if(player.dockedAt)return;
+    const rounds=[];
+    for(const round of session.projectiles??[]){
+        if(round.launcherId!=='flak'||round.life<=0)continue;
+        const {slot,hitWeapon,...shot}=round;
+        const i=slot*3;
+        rounds.push({shot,position:Array.from(store.pos.subarray(i,i+3)),velocity:Array.from(store.vel.subarray(i,i+3))});
+    }
+    const bursts=session.pendingFlakBursts?.map(({shot:{slot,hitWeapon,...shot},position,at})=>({shot,position,at}));
+    if(rounds.length||bursts?.length)world.flak={system:player.systemId,counter:session.projectileCounter,rounds,bursts};
+}
+export function restoreFlak(session){
+    const {world,player}=session.save,store=session.projStore;
+    const saved=world.flak;
+    if(!saved||player.dockedAt||saved.system!==player.systemId||!Array.isArray(saved.rounds))return;
+    delete world.flak;
+    // JSON splits shared objects. Rejoin each salvo to its own cue and
+    // spacing clock, including racks still queued on a restored launcher.
+    const volleys=new Map();
+    for(const ship of session.ships){
+        const volley=ship.bargeLaunch?.volley;
+        if(volley)volleys.set(volley.id,volley);
+    }
+    session.projectileCounter=Math.max(session.projectileCounter,saved.counter??0);
+    for(const {shot,position,velocity} of saved.rounds){
+        const slot=store.alloc();
+        store.setPos(slot,...position);store.setVel(slot,...velocity);store.snapshot(slot);
+        if(!volleys.has(shot.salvo))volleys.set(shot.salvo,shot.flakVolley);
+        session.projectiles.push({...shot,slot,hitWeapon:FLAK,flakVolley:volleys.get(shot.salvo)});
+    }
+    for(const burst of saved.bursts??[]){
+        burst.shot.hitWeapon=FLAK;
+        (session.pendingFlakBursts??=[]).push(burst);
+    }
 }
 function intactRacks(ship,out){
     out.length=0;
@@ -117,7 +158,7 @@ function launch(session,ship,s,count,victim,now){
 }
 function resetLock(ship,s,reload,now){
     ship.combatFit.lock=0;ship.combatFit.warned=false;
-    if(s.phase==='warning'){s.phase='ready';s.readyAt=now+reload;}
+    if(s.phase==='warning'){s.phase='ready';s.launchedAt=undefined;s.retryAt=s.readyAt=now+reload;}
 }
 // Called from the corvette weapon step with the resolved target point.
 export function updateBargeLaunchers(session,ship,dt,targetPosition){
@@ -135,7 +176,7 @@ export function updateBargeLaunchers(session,ship,dt,targetPosition){
     s.position.fromArray(ship.position);s.q.fromArray(ship.rotation);s.target.copy(targetPosition);
     s.bearing.copy(s.target).sub(s.position);
     const distance=s.bearing.length();if(distance<1e-6)return;s.bearing.multiplyScalar(1/distance);
-    if(distance>BARGE.snapRearm)s.snapArmed=true;
+
     const launcher=dishIntact(ship)?FLAK:BLIND;
     const blocked=session.lineBlocked(s.position,s.target,ship.id);
     if(distance<BARGE.minRange||distance>launcher.lockRange||blocked){s.queue.length=0;resetLock(ship,s,BARGE.abortReload,now);return;}
@@ -146,14 +187,18 @@ export function updateBargeLaunchers(session,ship,dt,targetPosition){
     }
     const v=victim.velocity,speed=v?Math.hypot(v[0],v[1],v[2]):0;
     // A fast pilot closing inside snap range draws one volley without a lock.
-    if(s.snapArmed&&distance<=BARGE.snapRange&&speed>=BARGE.snapSpeed&&s.phase!=='warning'){
+    if(now>=s.snapAt&&distance<=BARGE.snapRange&&speed>=BARGE.snapSpeed&&s.phase!=='warning'){
         const closing=v?-(v[0]*s.bearing.x+v[1]*s.bearing.y+v[2]*s.bearing.z):0;
         if(closing>=BARGE.snapSpeed){
-            s.snapArmed=false;launch(session,ship,s,Math.min(BARGE.snapCount,racks.length),victim,now);
+            s.snapAt=now+BARGE.snapRearm;launch(session,ship,s,Math.min(BARGE.snapCount,racks.length),victim,now);
             s.salvoUntil=now+1;fit.lock=0;fit.warned=false;return;
         }
     }
-    if(s.phase==='ready'&&now<s.readyAt){fit.lock=0;return;}
+    // Reload and tracking run concurrently. Reserve the final three seconds
+    // for the warning and honour a broken warning's separate recovery time.
+    if(now<s.retryAt){fit.lock=0;return;}
+    const reload=ship.hull<=ship.maxHull/2?BARGE.damagedEvery:BARGE.every;
+    if(s.launchedAt!==undefined)s.readyAt=s.launchedAt+reload;
     beginRackLock(fit,targetId,'barge',now,dt);
     // Line-of-sight rate from the relative velocity across the bearing.
     s.scratch.fromArray(v??ZERO).sub(s.shot.fromArray(ship.velocity));
@@ -168,9 +213,9 @@ export function updateBargeLaunchers(session,ship,dt,targetPosition){
             s.flashAt=now+.5;
             for(const rack of racks){rackTop(ship,rack,s,s.muzzle);session.renderer?.spawnMuzzleFlash?.(s.muzzle.x,s.muzzle.y,s.muzzle.z,0xff8a3a);}
         }
-        if(now<s.fireAt)return;
+        if(now+1e-8<s.fireAt)return;
         launch(session,ship,s,racks.length,victim,now);
-        s.phase='ready';s.readyAt=now+BARGE.every;s.salvoUntil=now+1;fit.lock=0;fit.warned=false;
+        s.phase='ready';s.launchedAt=now;s.readyAt=now+reload;s.salvoUntil=now+1;fit.lock=0;fit.warned=false;
         ship.capitalRelocateUntil=now+BARGE.relocate;
         return;
     }
@@ -179,7 +224,7 @@ export function updateBargeLaunchers(session,ship,dt,targetPosition){
     // A building lock lights the LOCK lamp (acquiring) while the pilot can still break it.
     fit.warned=fit.lock>0;
     if(fit.lock>0&&targetId==='player')session.warnPlayerLock?.(t('BARRAGE LOCK · CROSS FAST'),!previous);
-    if(fit.lock<1)return;
+    if(fit.lock<1||now+BARGE.warning+1e-8<s.readyAt)return;
     s.phase='warning';s.fireAt=now+BARGE.warning;s.flashAt=now;
     if(targetId==='player')session.warnPlayerLock?.(t('BARRAGE LAUNCH — BREAK LOCK'),true);
 }

@@ -38,6 +38,11 @@ const SCENARIOS = {
             list.push([18, (a) => a.playCockpit('shieldBreak', 1)]);
             for (const t of [12, 21, 27, 33]) list.push([t, (a) => { a.playAtDirection('explosion', 1.1, 140, 80, -60); a.play('kill', 0.8); }]);
             for (let t = 10; t < 32; t += 3.3) list.push([t, (a) => a.playAtDirection('flyby', 0.9, 40, t % 2 ? 30 : -30, 0)]);
+            for (const t of [8, 11, 16, 22, 27, 31]) {
+                list.push([t, a => a.playAtDirection('shell-pass', .9, 12, 12, 0, 1.08)]);
+                list.push([t + .6, a => a.playAtDirection('rocket-pass', .7, 24, -24, 0, .93)]);
+                list.push([t + 1.2, a => a.playAtDirection('whizz', .8, 15, 15, 0)]);
+            }
             for (const t of [13, 13.65, 14.3]) list.push([t, (a) => a.playCockpit('rackSearch')]);
             list.push([13.4, (a) => a.playCockpit('rackDenied')], [14.95, (a) => a.playCockpit('rackReady')]);
             list.push([15, (a) => a.play('missile')], [17.5, (a) => a.playCockpit('missileLaunch', .9)], [25.5, (a) => a.playCockpit('targetShieldBreak', 0.7)]);
@@ -117,6 +122,9 @@ try {
             audio.setVolumes(scenario.noMusic ? 0 : 0.34, scenario.musicOnly ? 0 : 0.68);
             await audio.enable();
             if (scenario.seed && audio.music) audio.music.seed = Math.floor(Math.random() * 0x100000000) || 1;
+            // The manager starts docked. Enter flight before awaiting the
+            // bank or the synchronous render schedules combat without samples.
+            audio.setStationMode(Boolean(scenario.docked));
             await audio.samplesReady;
             if (audio.bank) { await audio.bank.load('music'); await audio.bank.load('dock'); }
             // The score's recorded instruments load with their piece in the
@@ -139,7 +147,6 @@ try {
                 actions.push([12,a=>a.startSpeech(buf,scenario.radio)], [12+buf.duration,a=>a.endSpeech(scenario.radio)]);
                 actions.sort((a,b)=>a[0]-b[0]);
             }
-            audio.setStationMode(Boolean(scenario.docked));
             if (scenario.effectsOnly) audio.engine?.silence();
             const flight = {}, baseline = created;
             let next = 0, steady = 0;

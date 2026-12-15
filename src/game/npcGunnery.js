@@ -6,7 +6,7 @@ const profiles={
  veteran:{onTarget:.6,settle:.12,shots:5,pause:.35,spread:.6*DEG,lead:.99,wander:.25*DEG,curve:.55,beam:.18*DEG,beamSlip:.09,beamWide:1*DEG,turretError:.65,turretAcquire:.3,turretTurn:1},
  ace:{onTarget:.6,settle:0,shots:8,pause:.15,spread:.28*DEG,lead:.998,wander:.16*DEG,curve:.85,beam:.055*DEG,beamSlip:.015,beamWide:.55*DEG,turretError:.35,turretAcquire:.18,turretTurn:1.15},
 };
-export const npcGunneryProfile=ship=>profiles[ship.pilot?.tier]??profiles.veteran;
+export const npcGunneryProfile=(ship,closeDefense=false)=>closeDefense?profiles.ace:profiles[ship.pilot?.tier]??profiles.veteran;
 // Near misses. Each burst is either on target (profile.onTarget, the same for
 // every tier, so skill shows only in precision and tracking) or lined up
 // just off the hull: NEAR_MISS_RING target radii from its centre, walking
@@ -14,6 +14,18 @@ export const npcGunneryProfile=ship=>profiles[ship.pilot?.tier]??profiles.vetera
 // to see and hear instead of scattering wide. The offset scales with the
 // target's size and distance, so it reads the same at any range.
 export const NEAR_MISS_RING=Object.freeze([1.5,2.5]);
+// Each independent broadside discharge is a single-round burst. Offset
+// the projectile in the turret's plane, without slewing the ship's bow.
+export function broadsideDirection(ship,direction,distance,radius,out,side,up){
+ const rng=ship.aiRng??Math.random;
+ out.copy(direction);
+ if(distance<=radius||rng()<npcGunneryProfile(ship).onTarget)return out;
+ const angle=rng()*Math.PI*2;
+ const spread=(NEAR_MISS_RING[0]+rng()*(NEAR_MISS_RING[1]-NEAR_MISS_RING[0]))*radius/distance;
+ up.set(0,Math.abs(direction.y)<.9?1:0,Math.abs(direction.y)<.9?0:1);
+ side.crossVectors(direction,up).normalize();up.crossVectors(side,direction);
+ return out.addScaledVector(side,spread*Math.cos(angle)).addScaledVector(up,spread*Math.sin(angle)).normalize();
+}
 const NEAR_MISS_WALK=1.2;
 export const DEFAULT_NPC_AIM_ERROR=1.5;
 // Give every non-frigate NPC a modest, trajectory-independent fairness buffer.

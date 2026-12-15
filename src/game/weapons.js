@@ -59,7 +59,8 @@ for(const weapon of Object.values(WEAPONS)){
 // Read-only compatibility for old weapon-ID callers; no separate roster entry.
 WEAPONS['pulse-mk2']={...WEAPONS.pulse,id:'pulse',nameKey:'Pulse Laser II',hudNameKey:'PULSE II',damageFlat:WEAPONS.pulse.damageFlat*27/23,energyCost:WEAPONS.pulse.energyCost*1.125,legacyOnly:true};
 export const PDC_TURRET=Object.freeze({...WEAPONS.pdc,damageFlat:2.2*WEAPON_DAMAGE_SCALE,shotInterval:.14,burstPause:2,interceptInterval:PDC_RECOVERY_SECONDS});
-export const CORVETTE_BROADSIDE=Object.freeze({id:'corvette-broadside',kind:'laser',damageFlat:50,cooldown:1.2,range:550,speed:520,life:550/520,energyCost:10});
+export const CORVETTE_BROADSIDE=Object.freeze({id:'corvette-broadside',kind:'laser',damageFlat:50,cooldown:.8,range:550,speed:416,life:550/416,energyCost:10});
+export const ROOKERY_BROADSIDE=Object.freeze({...CORVETTE_BROADSIDE,cooldown:1.2,speed:520,life:550/520});
 export const TRACKING_LASER=Object.freeze({id:'tracking-turret',kind:'beam',range:300,speed:100000,damageFlat:8*WEAPON_DAMAGE_SCALE,energyCost:3,cooldown:.7});
 export const weaponRange=weapon=>weapon?.range??(weapon?.speed??0)*(weapon?.life??0);
 export const weaponShotDamage=weapon=>weapon?.damageFlat??0;

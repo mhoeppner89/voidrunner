@@ -1,3 +1,4 @@
+import {broadsideDirection} from './npcGunnery.js';
 import {npcPathBlocked} from './npcNav.js';
 import {holdVeilFire} from './locations/veil.js';
 import {TRAFFIC_HULLS} from './corvetteMounts.js';
@@ -5,7 +6,7 @@ import {segmentShipColliderHit,surfaceGroupAt} from './shipCollision.js';
 import {t} from './i18n.js';
 import {friendlyFiringLaneBlocked} from './combatPlanning.js';
 import {combatTargetEligible, tracksActivePlayer} from './combatTargeting.js';
-import {WEAPON_DAMAGE_SCALE,LAUNCHERS,CORVETTE_BROADSIDE} from './weapons.js';
+import {WEAPON_DAMAGE_SCALE,LAUNCHERS,CORVETTE_BROADSIDE,ROOKERY_BROADSIDE} from './weapons.js';
 import * as THREE from 'three';
 import {integrateFlightVelocity} from './flightDynamics.js';
 import {FRIGATE_MOUNTS,FRIGATE_CLEARANCE,FRIGATE_TORPEDO_MOUNTS,FRIGATE_TORPEDO_LAYOUT} from './frigateMounts.js';
@@ -45,7 +46,7 @@ export function equipCorvette(ship){
  ship.energy=200;
 }
 function stateFor(ship){
- return ship.capitalRuntime??={position:new THREE.Vector3(),normal:new THREE.Vector3(),direction:new THREE.Vector3(),scratch:new THREE.Vector3(),local:new THREE.Vector3(),inverse:new THREE.Quaternion(),q:new THREE.Quaternion(),goal:new THREE.Quaternion(),target:new THREE.Vector3(),velocity:new THREE.Vector3(),lead:new THREE.Vector3(),torpedoStarts:[new THREE.Vector3(),new THREE.Vector3()],torpedoRay:new THREE.Vector3(),turn:new THREE.Quaternion(),mounts:capitalHull(ship).mounts.map(()=>({direction:new THREE.Vector3(),fireAt:0,chargeAt:0,rounds:0}))};
+ return ship.capitalRuntime??={position:new THREE.Vector3(),normal:new THREE.Vector3(),direction:new THREE.Vector3(),scratch:new THREE.Vector3(),local:new THREE.Vector3(),inverse:new THREE.Quaternion(),q:new THREE.Quaternion(),goal:new THREE.Quaternion(),target:new THREE.Vector3(),velocity:new THREE.Vector3(),lead:new THREE.Vector3(),torpedoStarts:[new THREE.Vector3(),new THREE.Vector3()],torpedoRay:new THREE.Vector3(),turn:new THREE.Quaternion(),mounts:capitalHull(ship).mounts.map((_,i)=>({direction:new THREE.Vector3(),fireAt:ship.gunClocks?.[i]??0,chargeAt:0,rounds:0}))};
 }
 export function frigateMountHitPosition(ship,index,out){
  const s=stateFor(ship);s.q.fromArray(ship.rotation);
@@ -122,7 +123,7 @@ export function applyCapitalSubsystemEffects(ship){
   const fraction=Math.max(0,Math.min(1,hull[m.index]/m.hull));
   if(m.kind==='engine'){thrust+=fraction;engineCount++;}
   if(m.kind==='generator')regen+=fraction;
-  if(m.kind==='booster')booster=fraction>0;
+  if(m.kind==='booster')ship.boosterIntact=booster=fraction>0;
  }
  thrust/=engineCount;
  const spec=TRAFFIC_HULLS[ship.variant];
@@ -339,7 +340,7 @@ export function updateCorvetteWeapons(session,ship,dt,targetPosition,targetVeloc
    continue;
   }
   if(m.kind!=='broadside')continue;
-  const gun=s.mounts[m.index],weapon=CORVETTE_BROADSIDE;
+  const gun=s.mounts[m.index],weapon=ship.variant==='ironjaw'?CORVETTE_BROADSIDE:ROOKERY_BROADSIDE;
   capitalMountPosition(ship,m.index,s.position);
   s.normal.set(m.bearing,0,0).applyQuaternion(s.q);
   if(!gun.direction.lengthSq())gun.direction.copy(s.normal);
@@ -361,10 +362,17 @@ export function updateCorvetteWeapons(session,ship,dt,targetPosition,targetVeloc
   session.renderer.showTurret?.((gun.key??=ship.id+'-main-'+m.index),s.position,gun.direction,'S','broadside',s.q,1,0,1,1,ship,m.index);
   if(!aim||now<gun.fireAt||gun.direction.dot(s.direction)<.998||ship.energy<weapon.energyCost || holdVeilFire(session,ship,weapon.kind))continue;
   s.lead.copy(s.position).addScaledVector(s.local.set(0,1,0).applyQuaternion(s.q),1.3).addScaledVector(gun.direction,6);
-  session.spawnGunProjectile(ship.id,weapon,s.lead,gun.direction,ship.velocity,ship.targetId,gun.key);
+  let shot=gun.direction;
+  if(ship.variant==='ironjaw'){
+   let radius=0;
+   if(ship.targetId==='player')radius=session.playerCollisionRadius();
+   else for(const h of session.ships)if(h.id===ship.targetId){radius=Math.max(...session.npcHullExtents(h));break;}
+   shot=broadsideDirection(ship,gun.direction,s.lead.distanceTo(s.target),radius,s.direction,s.scratch,s.local);
+  }
+  session.spawnGunProjectile(ship.id,weapon,s.lead,shot,ship.velocity,ship.targetId,gun.key);
   ship.openedFire=true;
   session.renderer.spawnMuzzleFlash?.(s.lead.x,s.lead.y,s.lead.z,0xffb366);
-  ship.energy-=weapon.energyCost;gun.fireAt=now+weapon.cooldown;
+  ship.energy-=weapon.energyCost;gun.fireAt=now+weapon.cooldown*(ship.variant==='ironjaw'&&ship.hull<=ship.maxHull/2?.8:1);
  }
 }
 export function updatePatrolCapitalAttack(session,ship,targetPosition,targetVelocity,dt){
@@ -396,10 +404,20 @@ export function updateCapitalBroadsideAttack(session,ship,targetPosition,targetV
  n.position.fromArray(ship.position);n.q.fromArray(ship.rotation);
  n.radial.copy(targetPosition).sub(n.position);const distance=n.radial.length();
  if(distance<1e-6)n.radial.set(1,0,0);else n.radial.multiplyScalar(1/distance);
- if(s.attackSide===undefined||s.attackTarget!==ship.targetId){
-  s.attackTarget=ship.targetId;s.local.copy(n.radial).applyQuaternion(s.inverse.copy(n.q).invert());
-  s.attackSide=s.local.x>=0?1:-1;
+ if(ship.broadsideSide===undefined||ship.broadsideTarget!==ship.targetId){
+  ship.broadsideTarget=ship.targetId;s.local.copy(n.radial).applyQuaternion(s.inverse.copy(n.q).invert());
+  ship.broadsideSide=s.local.x>=0?1:-1;
  }
+ const njord=ship.variant==='ironjaw',pirate=njord||ship.variant==='barge';
+ if(njord){
+  if(ship.hull<=ship.maxHull/2&&!ship.njordTurned){
+   ship.njordTurned=true;
+   ship.broadsideSide*=-1;
+   if(ship.boosterIntact!==false)ship.capitalRelocateUntil=session.save.world.time+6;
+  }
+  ship.burning=ship.boosterIntact!==false&&ship.engineThrust>0&&session.save.world.time<ship.capitalRelocateUntil;
+ }
+ const burning=njord&&ship.burning;
  const traffic=TRAFFIC_HULLS[ship.variant];
  const preferred=traffic?.preferredRange??(traffic?520:FRIGATE_GUN.range*.69),band=traffic?20:FRIGATE_GUN.range*.06;
  // Aim a broadside at the primary. If a valid enemy is substantially
@@ -419,7 +437,7 @@ export function updateCapitalBroadsideAttack(session,ship,targetPosition,targetV
   n.axis.sub(n.other);
   if(n.axis.lengthSq()>.001)n.axis.normalize();else n.axis.copy(n.radial);
  }
- n.axis.multiplyScalar(s.attackSide);
+ n.axis.multiplyScalar(ship.broadsideSide);
 
  // Preserve the current flight heading where possible instead of selecting a
  // new world-up orbit direction every few seconds.
@@ -438,10 +456,14 @@ export function updateCapitalBroadsideAttack(session,ship,targetPosition,targetV
  // Approach or open range more directly when far outside the firing band,
  // then flatten into a broadside pass. The hull turns toward this path before
  // its engines build speed; no lateral velocity is commanded.
- const rangeBias=correction===0?0:Math.sign(correction)*(.22+.58*Math.min(1,Math.max(0,(Math.abs(error)-band)/200)));
+ // Avoid turning the stern to a closing pilot. The retreating pass still
+ // opens range while the bridge, dorsal mount and flank can all bear.
+ const rangeBias=correction===0?0:Math.sign(correction)*(.22+(pirate&&correction<0?.18:.58)*Math.min(1,Math.max(0,(Math.abs(error)-band)/200)));
  n.heading.multiplyScalar(Math.sqrt(1-rangeBias*rangeBias)).addScaledVector(n.radial,rangeBias).normalize();
  if(targetVelocity?.isVector3)n.other.copy(targetVelocity);else n.other.fromArray(targetVelocity??zeroVelocity);
  n.desired.copy(n.other).addScaledVector(n.heading,Math.abs(correction));
+ if(pirate&&distance<preferred)n.desired.copy(n.heading).multiplyScalar(Math.abs(correction));
+ if(burning)n.desired.set(0,0,0);
  // Corvettes keep moving on their broadside orbit instead of parking in the
  // firing band (a barge relocates at full speed after each salvo).
  if(traffic?.standoffCruise)n.desired.addScaledVector(n.heading,ship.speed*(session.save.world.time<(ship.capitalRelocateUntil??0)?1:traffic.standoffCruise));
@@ -469,15 +491,17 @@ export function updateCapitalBroadsideAttack(session,ship,targetPosition,targetV
  n.tangent.crossVectors(n.right,n.axis);
  n.roll.setFromAxisAngle(
   n.heading,
-  Math.atan2(n.tangent.dot(n.heading),n.right.dot(n.axis))
+  // Bank the dorsal mounts toward the target. A perfectly flat broadside
+  // otherwise hides both close-defence weapons behind their own deck.
+  Math.atan2(n.tangent.dot(n.heading),n.right.dot(n.axis))+(pirate?ship.broadsideSide*Math.PI/9:0)
  );
  n.goal.premultiply(n.roll);
- n.q.rotateTowards(n.goal,ship.turnRate*dt);n.q.toArray(ship.rotation);
+ n.q.rotateTowards(n.goal,ship.turnRate*dt*(burning?3:1));n.q.toArray(ship.rotation);
  n.tangent.copy(forward).applyQuaternion(n.q).normalize();
  n.velocity.fromArray(ship.velocity);
  const targetSpeed=Math.max(0,Math.min(ship.speed,n.desired.dot(n.tangent)));
  const engineFraction=Math.max(.15,Math.min(1,ship.speed/Math.max(1,ship.capitalBaseSpeed??18)));
- integrateFlightVelocity(n.velocity,n.tangent,targetSpeed,ship.speed,FRIGATE_FLIGHT_ACCELERATION*engineFraction,true,false,targetSpeed>0?1:0,dt,FRIGATE_LATERAL_DAMPING);
+ integrateFlightVelocity(n.velocity,n.tangent,targetSpeed,ship.speed,FRIGATE_FLIGHT_ACCELERATION*engineFraction*(burning?2:1),true,burning,targetSpeed>0?1:0,dt,FRIGATE_LATERAL_DAMPING);
  n.position.addScaledVector(n.velocity,dt);
  n.velocity.toArray(ship.velocity);n.position.toArray(ship.position);
  s.goal.copy(n.goal);ship.capitalPreferredRange=preferred;

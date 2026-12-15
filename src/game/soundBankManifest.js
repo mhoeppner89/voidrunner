@@ -198,12 +198,32 @@ export const FORGED_SOUNDS = {
   ],
   "group": "flight"
  },
+ "shell-pass": {
+  "files": [
+   "fx/shell-pass-0.mp3",
+   "fx/shell-pass-1.mp3",
+   "fx/shell-pass-2.mp3",
+   "fx/shell-pass-3.mp3"
+  ],
+  "group": "flight"
+ },
+ "rocket-pass": {
+  "files": [
+   "fx/rocket-pass-0.mp3",
+   "fx/rocket-pass-1.mp3",
+   "fx/rocket-pass-2.mp3",
+   "fx/rocket-pass-3.mp3"
+  ],
+  "group": "flight"
+ },
  "whizz": {
   "files": [
    "fx/whizz-0.mp3",
    "fx/whizz-1.mp3",
    "fx/whizz-2.mp3",
-   "fx/whizz-3.mp3"
+   "fx/whizz-3.mp3",
+   "fx/whizz-4.mp3",
+   "fx/whizz-5.mp3"
   ],
   "group": "flight"
  },

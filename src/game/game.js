@@ -56,7 +56,7 @@ import {observeIncomingFire, updateCombatIntent, combatThrottle, combatTrackingR
 import {planCombatFlight, combatPursuitDirection, friendlyFiringLaneBlocked} from './combatPlanning.js';
 import { combatTargetEligible, tracksActivePlayer } from './combatTargeting.js';
 import {getPdcDefenseChannel} from './pdcFireControl.js';
-import {FLAK} from './bargeLaunchers.js';
+import {FLAK,checkpointFlak,restoreFlak} from './bargeLaunchers.js';
 const FLAK_STILL=Object.freeze([0,0,0]);
 import {advanceFrontier, defeatGuard, localNest, pirateKilled} from './frontier.js';
 import {convoyLost, marketReport, marketLine, tickMarketEvents} from './marketEvents.js';
@@ -1386,6 +1386,7 @@ export class GameSession extends FieldCollision {
                 this.ensureInitialTraffic();
             }
             this.restoreStory();
+            restoreFlak(this);
         }
         this.restoreViewState();
         if (this.renderer && !arena)
@@ -1625,6 +1626,7 @@ export class GameSession extends FieldCollision {
             checkpointBattle(this);
             this.checkpointStory();
             checkpointFrigateEncounter(this);
+            checkpointFlak(this);
             this.snapshotDistressActors(this.save.world.distress?.active);
             if(this.save.world.rival)for(const ship of this.ships??[])if(ship.rival)checkpointRival(this,ship);
         }
@@ -5111,6 +5113,7 @@ export class GameSession extends FieldCollision {
             damage,crit,life:weapon.life,targetId,faction:ownerId==='player'?'player':owner?.faction,hitWeapon:weapon,tint:weapon.tint,
             siphonEnergy:weapon.siphon>0?(weapon.energyCost??0)*weapon.siphon/(weapon.pellets??1):0,
             weaponId:weapon.id,visualScale:weapon.visualScale,mountId,pierce:weapon.pierce??0,splashRadius:weapon.splashRadius,splashMin:weapon.splashMin,splashDamage:weapon.splashDamage};
+        if(weapon.id==='corvette-broadside'&&owner?.variant==='ironjaw')projectile.threatensPilot=!!owner?.hostile||targetId==='player';
         this.projectiles.push(projectile);return projectile;
     }
     mountedGunAnchor(player, index, orientation, position, out) {
@@ -11324,12 +11327,31 @@ export class GameSession extends FieldCollision {
     tmpBlastEnd = new THREE.Vector3();
     // Plays a world-positioned sound: converts the source into ship space so
     // the mixer can pan it, place it in front or behind, and delay it by range.
-    playWorldSound(effect, intensity, x, y, z) {
+    playWorldSound(effect, intensity, x, y, z, rate = 1) {
         const player = this.save.player.position;
         const local = (this.tmpSoundLocal ??= new THREE.Vector3()).set(x - player[0], y - player[1], z - player[2]);
         const distance = local.length();
         local.applyQuaternion((this.tmpSoundOrientation ??= new THREE.Quaternion()).fromArray(this.save.player.rotation).invert());
-        this.audio?.playAtDirection?.(effect, intensity, distance, local.x, local.z);
+        this.audio?.playAtDirection?.(effect, intensity, distance, local.x, local.z, rate);
+    }
+    // Only surviving rounds can pass the canopy. Test closest approach in
+    // the pilot's moving frame so fast shells cannot skip the sound radius.
+    bossFlyby(shot,end,velocity,dt) {
+        if(shot.whizzed||!shot.threatensPilot||this.arena?.observer)return;
+        const p=this.save.player,dx=end.x-p.position[0],dy=end.y-p.position[1],dz=end.z-p.position[2];
+        const vx=velocity.x-p.velocity[0],vy=velocity.y-p.velocity[1],vz=velocity.z-p.velocity[2];
+        const speedSq=vx*vx+vy*vy+vz*vz,dot=dx*vx+dy*vy+dz*vz;
+        if(dot<0||dot>speedSq*dt||speedSq===0)return;
+        const distanceSq=dx*dx+dy*dy+dz*dz-dot*dot/speedSq;
+        if(distanceSq>900)return;
+        shot.whizzed=true;
+        const now=this.save.world.time;
+        if(now+1e-8<this.nextBossFlyby)return;
+        this.nextBossFlyby=now+.15;
+        const rocket=shot.launcherId==='flak',back=dot/speedSq;
+        const rate=clamp(1+.25*(Math.sqrt(speedSq)/shot.hitWeapon.speed-1),.8,1.25);
+        this.playWorldSound(rocket?'rocket-pass':'shell-pass',1.1-.02*Math.sqrt(Math.max(0,distanceSq)),
+            end.x-back*vx,end.y-back*vy,end.z-back*vz,rate);
     }
     flakEnemy(shot,ship) {
         if(shot.arenaSide!==undefined && Boolean(ship.arenaRunEnemy)===shot.arenaSide)return false;
@@ -11390,7 +11412,7 @@ export class GameSession extends FieldCollision {
         let hit=this.firstObstacleHitInfo(start,end,shot.ownerId,false,true)?.t??Infinity;
         const player=this.save.player;
         if(!this.arena?.observer){
-            if(shot.threatensPilot)hit=Math.min(hit,this.flakProximity(start,end,player));
+            if(shot.threatensPilot)hit=Math.min(hit,this.flakProximity(start,end,player,FLAK.pilotProximity));
             hit=Math.min(hit,segmentShipColliderHit(start,end,player.position,player.rotation,playerShipVariant(player.shipId),1,0)??Infinity);
         }
         for(const ship of this.ships){
@@ -11401,6 +11423,7 @@ export class GameSession extends FieldCollision {
         if(hit<=1)end.lerp(start,1-hit);
         this.projStore.setPosV(shot.slot,end);
         if(hit<=1||shot.life<=0)this.queueFlakBurst(shot,end);
+        else this.bossFlyby(shot,end,velocity,dt);
     }
     queueFlakBurst(shot, point) {
         const volley = shot.flakVolley;
@@ -11428,10 +11451,10 @@ export class GameSession extends FieldCollision {
         }
         queue.length = remaining;
     }
-    flakProximity(start,end,actor) {
+    flakProximity(start,end,actor,radius=FLAK.proximity) {
         const center=this.tmpP4.fromArray(actor.position);
-        if(center.distanceToSquared(start)<=FLAK.proximity**2)return 0;
-        return segmentSphereHit(start,end,center,FLAK.proximity)??Infinity;
+        if(center.distanceToSquared(start)<=radius**2)return 0;
+        return segmentSphereHit(start,end,center,radius)??Infinity;
     }
     updateProjectiles(dt) {
         updateCountermeasures(this,dt);
@@ -11662,7 +11685,8 @@ export class GameSession extends FieldCollision {
                 else {
                     this.projStore.setPosV(projectile.slot, end);
                     // Hostile fire that passes the canopy and is now receding: one whizz per round.
-                    if (!projectile.whizzed && projectile.ownerId !== 'player' && !isMissile) {
+                    if(projectile.weaponId==='corvette-broadside'&&projectile.threatensPilot!==undefined)this.bossFlyby(projectile,end,velocity,stepDt);
+                    else if (!projectile.whizzed && projectile.ownerId !== 'player' && !isMissile) {
                         const dx = end.x - playerPos.x, dy = end.y - playerPos.y, dz = end.z - playerPos.z;
                         if (dx * dx + dy * dy + dz * dz < 26 * 26 && dx * velocity.x + dy * velocity.y + dz * velocity.z > 0) {
                             projectile.whizzed = true;
@@ -14154,7 +14178,7 @@ export class GameSession extends FieldCollision {
         const origin=position??this.tmpD.set(0,0,-800).applyQuaternion(this.tmpQ.fromArray(this.save.player.rotation)).add(this.tmpE.fromArray(this.save.player.position)).toArray();
         const sailing = typeof traffic === 'object' ? traffic : undefined;
         const key = !traffic || this.arena ? undefined : sailing?.key ?? [this.save.player.systemId,variant,...origin].join(':');
-        const checkpointGroup=key&&!sailing&&(spec.capitalClass==='frigate'||spec.role==='patrol');
+        const checkpointGroup=key&&!sailing&&(spec.capitalClass==='frigate'||spec.role==='patrol'||variant==='barge'||variant==='ironjaw');
         if(checkpointGroup){
             if(!this.frigateTrafficReady&&this.save.world.frigateEncounter?.members.some(member=>member.state.capitalSpawnKey===key))
                 restoreFrigateEncounter(this);
