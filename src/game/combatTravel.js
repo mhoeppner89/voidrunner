@@ -19,6 +19,16 @@ export function hostileEntry(session, position, options = {}) {
     return session.visibleSpawnPosition(point, {...options, hostile:true});
 }
 
+// A jump briefing bridges the gap between touchdown and local sensors.
+// A tail chase at the outer edge of radar can take over 12 seconds to
+// reach the sensor horizon. A real sighting ends the briefing immediately.
+export function briefHunter(ship, now) {
+    ship.search = undefined;
+    ship.searchHold = ship.playerTrackOccluded = false;
+    ship.arrivalTrack = true;
+    if (!ship.capitalClass) ship.entryIntelUntil = now + 18;
+}
+
 export function driveRecoveryRemaining(session) {
     return Math.max(0,(session.combatDriveReadyAt??0)-session.save.world.time);
 }
@@ -74,7 +84,7 @@ export function updateLocalPursuit(session) {
         jump.position=arrival.toArray();
         for(let i=0;i<3;i++){ship.position[i]=jump.position[i];ship.velocity[i]=0;if(ship.prevPosition)ship.prevPosition[i]=ship.position[i];}
         const target=[...session.save.player.position];
-        ship.search=undefined;ship.searchHold=false;ship.playerTrackOccluded=false;ship.arrivalTrack=true;
+        briefHunter(ship,time);
         ship.lastResolvedPlayer=target;ship.playerIntelPosition=target;ship.destination=target;
         if(ship.task?.kind==='hunt')ship.task.anchor=target;
         ship.attackPhase='approach';ship.targetId='player';ship.playerAwareness=1;

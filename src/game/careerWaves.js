@@ -148,6 +148,7 @@ function showBearing(s,w) {
 function clear(s, point, eye, positions, job, {restoring = false, covered = false, reserved}) {
     const distance = point.distanceToSquared(eye);
     if (!(distance >= (restoring ? 20 : PIRATE_ARRIVAL_MIN)**2) || !restoring && distance > PLAYER_RADAR_RANGE**2) return false;
+    if (!restoring && !s.clearOfPlanets(point,45)) return false;
     const xyz = point.toArray();
     const gate = job?.kind === 'nest' ? LOCATIONS[job.zone] : null;
     if (gate && !restoring && distanceSq(xyz,gate.position) < (gate.radius+45)**2) return false;
@@ -241,16 +242,10 @@ export function formation(s, count, preferred, warning, job = s.waveOwner, reser
 
 // Scripted flights and raiders use the warrant warning and atomic entry
 // without creating a payable contract or making the fighters into marks.
-// Start the grace clock when only one fighter remains, not at group entry.
-// A final surrender releases the warning immediately. Store it on the flight
-// so a paused or checkpointed job doesn't spend wall time on the countdown.
-export function reserveReady(flight, live, now) {
-    if (live !== 1) {
-        delete flight.soloSince;
-        return live === 0;
-    }
-    flight.soloSince ??= now;
-    return now - flight.soloSince >= 15 - 1e-6;
+// Each flight owns its launch time. Callers also check that the entire
+// next flight fits before showing its five-second warning.
+export function reserveReady(live, arrivedAt, now) {
+    return live <= 1 || now - arrivedAt >= 20 - 1e-6;
 }
 
 export function reserveEntry(s, flight, count) {
@@ -292,7 +287,7 @@ export function tickRaidReserve(s) {
     const capital = raid.capital;
     if (capital && fighting(capital) && !capital.openedFire && !capital.capitalRelocateUntil && capital.engineThrust !== 0) return;
     const count = raid.group.filter(fighting).length;
-    if (!reserveReady(raid,count,world.time) || count + raid.count > MAX_ACTIVE) return;
+    if (!reserveReady(count,raid.at,world.time) || count + raid.count > MAX_ACTIVE) return;
     if (raid.work && !raid.contested) return cancelReserve(s);
     const points = reserveEntry(s,raid,raid.count);
     if (!points) return;
@@ -302,7 +297,6 @@ export function tickRaidReserve(s) {
     s.stageHunterGroup(group[0],group.slice(1));
     if (--raid.remaining === 0) return cancelReserve(s);
     raid.group = [...raid.group.filter(fighting), ...group];
-    delete raid.soloSince;
     raid.at = world.time;
 }
 
@@ -358,7 +352,6 @@ function stage(s,job,slots,positions,restoring = false) {
     if (group.length) s.stageHunterGroup(group[0],group.slice(1),{restoring:restoring && b.suspendedAt == null});
     if(job.kind==='story' && slots.includes(0) && group.length)s.storyStandoff(group,restoring);
     if (!restoring) {
-        delete b.soloSince;
         b.index++;
         b.arrivedAt = s.save.world.time;
         b.lastClear = [...positions[0]];
@@ -463,7 +456,7 @@ export function tickBattle(s) {
     const slots = job.plan.groups[b.index];
     if (!slots) return;
     if (job.kind==='story' && b.index===1 && count>0)return;
-    if ((job.plan.version >= 3 || job.kind==='story') && !reserveReady(b,count,now)) return;
+    if (!reserveReady(count,b.arrivedAt,now)) return;
     if (job.kind==='story' && b.index===2 && !s.save.story.ch1.enginesOut && !s.save.story.ch1.paulDead)return;
     if (foreign || count + slots.length > MAX_ACTIVE || s.playerDocking || s.autopilot) return removeWarning(s,b);
     if (b.warning) {
@@ -473,9 +466,6 @@ export function tickBattle(s) {
         if (entry) stage(s,job,slots,entry.points);
         return;
     }
-    // Versions one and two retain the old clock on previously accepted jobs.
-    if (count > 1 && now - b.arrivedAt + 1e-6 < 30
-        || count === 1 && job.plan.version < 3 && now - b.arrivedAt + 1e-6 < 10) return;
     const entry = formation(s,slots.length);
     if (!entry) return;
     b.warning = {...entry,at:now+WARNING};

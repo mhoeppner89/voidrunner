@@ -266,9 +266,7 @@ test('a warning holds the gate, then a withdrawn band moves with its original pi
     if (s.ships[2]) s.destroyShip(s.ships[2],'player');
     const hull = survivor.hull -= 12;
     s.updateBountySpawns();
-    advance(s.save,15);
-    s.updateBountySpawns();
-    assert.ok(nest.battle.warning);
+    assert.equal(nest.battle.warning.at,s.save.world.time+5);
     const sector = s.save.world.frontier.sectors[nest.sector];
     advance(s.save,sector.due-s.save.world.time);
     assert.equal(sector.nest,nest);

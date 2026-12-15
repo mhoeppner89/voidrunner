@@ -126,7 +126,7 @@ test('a black-box wreck and a new route preserve a hostile selected by the pilot
  assert.equal(save.player.currentTargetId,drop.id);
 });
 
-test('Paul rescue and the full recorder wing call three complete flights with a grace period and no split groups',()=>{
+test('Paul rescue and the full recorder wing call three complete flights with five seconds of warning and no split groups',()=>{
  for(const [step,encounter,size] of [['rescue-paul','rescue',3],['black-box-fight','black-box',4]]){
   const {session:s,save,quest}=tutorialFixture(step);
   save.player.dockedAt=undefined;
@@ -145,15 +145,13 @@ test('Paul rescue and the full recorder wing call three complete flights with a 
    assert.equal(live().length,2);
    defeat(live()[0]);
    s.ensureTutorialEnemy();
-   save.world.time+=5;
-   s.ensureTutorialEnemy();
-   assert.equal(live().length,1);
-   save.world.time+=10;
-   s.ensureTutorialEnemy();
    if(size===4){
+    save.world.time+=20;
+    s.ensureTutorialEnemy();
     assert.equal(live().length,1);
     defeat(live()[0]);s.ensureTutorialEnemy();
    }
+   assert.equal(quest.flags['reserve-'+encounter].warning.at,save.world.time+5);
    save.world.time+=5;
    s.ensureTutorialEnemy();
    assert.equal(live().length,size+(size===3?1:0));

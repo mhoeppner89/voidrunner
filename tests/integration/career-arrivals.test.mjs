@@ -12,7 +12,7 @@ import {deckAmbush} from '../../src/game/locations/thunderheadWeather.js';
 import {mineWarrantPosition} from '../../src/game/locations/crucibleFlight.js';
 import {seededRandom} from '../../src/game/random.js';
 import {rememberPilot, spawnPatrol, spawnRival} from '../../src/game/careerMemory.js';
-import {startBattle, tickBattle, tickRaidReserve} from '../../src/game/careerWaves.js';
+import {formation, startBattle, tickBattle, tickRaidReserve} from '../../src/game/careerWaves.js';
 import {warrantPlan} from '../../src/game/warrantPlan.js';
 import {takeShipJumpArrival} from '../../src/game/jumpArrival.js';
 import {updateLocalPursuit} from '../../src/game/combatTravel.js';
@@ -123,6 +123,23 @@ test('fresh hostile contacts enter in radar with a drive cue and stronger fitted
     }
 });
 
+test('Thunderhead jumps stay outside Bellows even though it has no landing port',()=>{
+    const s=flight(),p=s.save.player,deck=LOCATIONS['thunderhead-deck'],planet=LOCATIONS['torchline:bellows'];
+    p.systemId=deck.systemId;
+    p.position=[...deck.position];
+    const below=new Vector3(...p.position);
+    below.y-=1580;
+    const entry=formation(s,3,below);
+    assert.ok(entry);
+    const solo=s.spawnShip('pirate',below.toArray());
+    for(const point of [...entry.points,solo.position]){
+        const v=new Vector3(...point);
+        assert.ok(v.distanceTo(new Vector3(...planet.position))>planet.radius+20);
+        const range=v.distanceTo(new Vector3(...p.position));
+        assert.ok(range>=1500&&range<=2000);
+    }
+});
+
 test('raid and warrant warnings keep their five seconds and recheck range after the pilot moves', () => {
     for (const raid of [false,true]) {
         const s=flight(), {player,world}=s.save;
@@ -177,7 +194,7 @@ test('civilian, friendly and Arena fits retain their shields and position', () =
     }
 });
 
-test('jumping hunters attack on the first step, then lose the pilot normally behind cover', () => {
+test('jumping hunters track a moving pilot beyond sensor range until local contact, then lose contact behind cover', () => {
     for (const kind of ['bounty','rescue-paul','black-box-fight','story','ambient']) {
         const tutorial = kind === 'rescue-paul' || kind === 'black-box-fight';
         const s=flight(tutorial);
@@ -209,10 +226,70 @@ test('jumping hunters attack on the first step, then lose the pilot normally beh
             s.updateShip(h,1/60,new Vector3(...s.save.player.position));
             assert.ok(attacked,kind);
             assert.equal(h.search,undefined);
+            const pilot=s.save.player.position;
+            s.lineBlocked=()=>false;
+            pilot[0]+=10;
+            s.updateSensorAwareness(h,4);
+            assert.ok(h.playerAwareness<.52,kind);
+            assert.equal(s.updateSearchAI(h,1/60),false,kind);
+            assert.deepEqual(h.lastResolvedPlayer,pilot);
+            assert.ok(s.shipTracksPlayer(h),kind);
+            h.position=[pilot[0],pilot[1],pilot[2]+100];
+            s.updateSensorAwareness(h,1/60);
+            assert.ok(s.shipTracksPlayer(h));
+            s.lineBlocked=()=>true;
+            pilot[0]+=10;
             s.updateSensorAwareness(h,1/60);
             assert.equal(s.shipTracksPlayer(h),false);
+            assert.notDeepEqual(h.lastResolvedPlayer,pilot);
+            pilot[0]-=20;
         }
     }
+});
+
+test('a jump fix expires after eighteen flight seconds without a sighting',()=>{
+    const s=flight(),{player,world}=s.save;
+    const h=s.spawnShip('pirate',player.position.map(v=>v+1000));
+    s.stageHunterGroup(h);
+    s.lineBlocked=()=>true;
+    s.updateSensorAwareness(h,1/60);
+    world.time+=17.99;
+    s.updateSensorAwareness(h,17.99);
+    assert.ok(s.shipTracksPlayer(h));
+    const last=[...player.position];
+    player.position[0]+=25;
+    world.time+=.01;
+    s.updateSensorAwareness(h,.01);
+    assert.ok(!s.shipTracksPlayer(h));
+    assert.deepEqual(h.lastResolvedPlayer,last);
+});
+
+test('Redwake reinforcements pursue a broadcasting pilot while the opening patrol can be evaded',()=>{
+    const s=flight(true),{player,world}=s.save,q=getTutorialQuest(s.save);
+    s.activeInstanceId='mourning-line';
+    q.stepId='hide-patrol';
+    s.ensureTutorialEnemy();
+    const patrol=s.ships.filter(h=>h.tutorialPatrol);
+    assert.ok(patrol.every(h=>!h.targetId));
+    for(const h of patrol.slice(0,2)){
+        h.hull=0;
+        q.flags['defeated-patrol-'+h.tutorialIndex]=true;
+    }
+    s.ensureTutorialEnemy();
+    world.time+=5;
+    s.ensureTutorialEnemy();
+    const reserve=s.ships.filter(h=>h.tutorialPatrol&&h.tutorialIndex>=3);
+    assert.equal(reserve.length,3);
+    s.lineBlocked=()=>false;
+    player.transponder=true;
+    s.updateTutorialPatrol(reserve[0],1/60);
+    assert.equal(reserve[0].targetId,'player');
+    assert.ok(reserve[0].burning);
+    player.transponder=false;
+    s.lineBlocked=()=>true;
+    s.updateTutorialPatrol(reserve[1],1/60);
+    assert.equal(reserve[1].targetId,undefined);
+    assert.equal(reserve[1].holdFire,true);
 });
 
 test('each career jump creates a shared arrival flash even outside the first camera view', () => {

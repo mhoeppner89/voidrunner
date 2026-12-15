@@ -219,11 +219,12 @@ export const TutorialRuntimeMethods={
                 if (index && !q.flags[key]) {
                     const reserve=q.flags['reserve-'+encounter] ??= {};
                     const count=Math.min(size,hulls.length-index);
+                    reserve.arrivedAt ??= this.save.world.time;
                     if (encounter === 'mining' ? actors.length || q.stepId === 'raider-standoff'
-                        : !reserveReady(reserve,actors.length,this.save.world.time) || actors.length+count>4) break;
+                        : !reserveReady(actors.length,reserve.arrivedAt,this.save.world.time) || actors.length+count>4) break;
                     points = reserveEntry(this,reserve,count);
                     if (!points) break;
-                    delete reserve.soloSince;
+                    reserve.arrivedAt=this.save.world.time;
                     q.flags[key] = true;
                 } else if (!index && encounter !== 'patrol' && !q.flags['entered-'+encounter]) {
                     if (this.save.world.time < (this.waveRetry ?? 0)) break;
@@ -245,7 +246,9 @@ export const TutorialRuntimeMethods={
                 const temperament=latePass || index%size===1 ? 'aggressive' : 'steady';
                 ship=this.spawnShip('pirate',position,undefined,ash?'Ash Moth':`${patrol?'Redwake patrol':'Graveyard raider'} ${index+1}`,{tier,temperament},{hullId:hulls[index],faction:'pirates',placed:true,tutorialEncounter:ash?'mining':undefined,voiceId:ash?'ash-moth':undefined});
                 Object.assign(ship,{tutorialEnemy:true,campaignCombat:true,tutorialEncounter:encounter,tutorialIndex:index,noSurrender:true,dark:false,mugCapable:false,targetId:undefined,playerAwareness:1,playerSensorAwareness:1,playerIdentified:true,identifiedByPlayer:true});
-                if(!patrol)this.stageHunterGroup(ship);
+                // The first Redwake patrol is looking for the pilot. Its
+                // reinforcements jump to a fight already in progress.
+                if(!patrol || index>=size)this.stageHunterGroup(ship);
                 if(index%size===1)ship.attackRole='flank';
                 if(encounter==='mining' && index===1)ship.pursuitUntil=this.save.world.time+13;
                 if(encounter==='rescue'||encounter==='black-box'){
@@ -275,8 +278,10 @@ export const TutorialRuntimeMethods={
     },
     updateTutorialPatrol(ship,dt){
         if(ship.tutorialPatrolPassed){ship.targetId=undefined;ship.holdFire=true;ship.pursuitHoldFire=true;this.updateTravelAI(ship,dt);return;}
+        if(ship.entryIntelUntil!=null)this.updateSensorAwareness(ship,dt);
         const p=this.save.player,from=this.tmpTutorialForward.fromArray(ship.position),to=this.tmpTutorialGoal.fromArray(p.position);
-        const sees=distance(ship.position,p.position)<Math.max(130,this.playerExposureRange())&&!this.lineBlocked(from,to,ship.id);
+        const briefed=ship.entryIntelUntil>this.save.world.time && p.transponder!==false;
+        const sees=(briefed||distance(ship.position,p.position)<Math.max(130,this.playerExposureRange()))&&!this.lineBlocked(from,to,ship.id);
         if(sees||ship.combatThreatUntil>this.save.world.time){ship.targetId='player';ship.holdFire=false;ship.pursuitHoldFire=false;ship.tutorialDetectedUntil=this.save.world.time+10;}
         if(ship.tutorialDetectedUntil>this.save.world.time){
             const paul=ship.tutorialIndex%3===2 && this.ships.find(h=>h.storyPersonId==='paul' && h.hull>0 && !h.poweredDown);

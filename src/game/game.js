@@ -40,7 +40,7 @@ import {stepWeather,stormHeading,batteryHeading,checkPreviousDeckTarget,hiddenBy
 import {advancePicketRotor,capitalRelation,fieldRackProgress,jammed,jammedRound,lockJammed,leavingScreen} from './picketField.js';
 import {TRAFFIC_HULLS,restorePicketMounts,restoreRookeryBays,FRIGATE_TRAFFIC,CORVETTE_TRAFFIC,patrolCapital,convoyVariant,raidCorvette,raidCarrier} from './corvetteMounts.js';
 import {CRUISER_GUN,equipCruiser,updateCruiserAttack,updateCruiserBatteries,damageCruiserMount,segmentCruiserMountHit,cruiserSubsystemExplosionScale} from './cruiserCombat.js';
-import { prepareLocalPursuit, updateLocalPursuit, driveRecoveryRemaining, PLAYER_RADAR_RANGE, PIRATE_ARRIVAL_MIN, HOSTILE_ENTRY, hostileEntry } from './combatTravel.js';
+import { briefHunter, prepareLocalPursuit, updateLocalPursuit, driveRecoveryRemaining, PLAYER_RADAR_RANGE, PIRATE_ARRIVAL_MIN, HOSTILE_ENTRY, hostileEntry } from './combatTravel.js';
 import { ARRIVAL_DROP_SECONDS, DEPLOYMENT_SECONDS, DEPLOYMENT_DISTANCE, ARENA_COUNTDOWN_SECONDS, DEPLOYMENT_EASE } from './jumpArrival.js';
 import { nearestPlayerBerth, playerBerth, playerBerths, setPlayerBerthResolver, preparePlayerLaunch, stepPlayerDocking } from './playerDocking.js';
 import {fittedPlayerBerths,fitSessionPlayerBerths} from './shipLanding.js';
@@ -8978,8 +8978,7 @@ export class GameSession extends FieldCollision {
     // are deliberately independent: either side can have only a vague contact.
     updateSensorAwareness(ship, dt) {
         ship.emissionHeat = stepEmissionHeat(ship.emissionHeat ?? 0, dt);
-        // Use the jump fix for exactly one AI dispatch. The next sensor
-        // sample can lose contact behind terrain or in a storm as usual.
+        // The first dispatch uses the fix staged at touchdown.
         if (ship.arrivalTrack) {
             ship.arrivalTrack = false;
             return;
@@ -9031,9 +9030,20 @@ export class GameSession extends FieldCollision {
             playerLight>0 || this.playerIdentityBroadcasting(),
             dt,
         );
+        // A fading track outside the sensor envelope is not a sighting.
+        // Hand off only on actual contact. Keep sampling both sensors so
+        // an expired briefing cannot grant another full decay interval.
+        if (ship.entryIntelUntil != null) {
+            if (this.save.world.time >= ship.entryIntelUntil || !ship.hostile || ship.surrendered)
+                ship.entryIntelUntil = undefined;
+            else if (!ship.playerTrackOccluded && distance <= Math.max(playerExposureRange, SENSOR_CLOSE_VISUAL_RANGE)) {
+                ship.playerAwareness = 1;
+                ship.entryIntelUntil = undefined;
+            }
+        }
         if (this.playerIdentityBroadcasting() && ship.playerAwareness >= SENSOR_CONTACT_THRESHOLD)
             ship.playerIdentified = true;
-        if (ship.playerAwareness >= SENSOR_TRACK_THRESHOLD && !ship.playerTrackOccluded) {
+        if (this.shipTracksPlayer(ship)) {
             const last = ship.lastResolvedPlayer ?? (ship.lastResolvedPlayer = [0, 0, 0]);
             last[0] = player.x;
             last[1] = player.y;
@@ -12266,11 +12276,7 @@ export class GameSession extends FieldCollision {
                 ship.task.anchor = intel;
                 ship.destination = intel;
             }
-            if (!restoring) {
-                ship.search = undefined;
-                ship.searchHold = ship.playerTrackOccluded = false;
-                ship.arrivalTrack = true;
-            }
+            if (!restoring) briefHunter(ship, this.save.world.time);
             ship.playerAwareness = 1;
             ship.playerSensorAwareness = Math.max(ship.playerSensorAwareness ?? 0, SENSOR_TRACK_THRESHOLD);
             ship.lastResolvedPlayer = [...intel];
@@ -13649,6 +13655,16 @@ export class GameSession extends FieldCollision {
         }
         this.stationTrafficVisits.set(id, {next: now + randomBetween(rng, 16, 29)});
     }
+    // The collision pass includes uninhabited planets too. At Thunderhead
+    // a downward approach can otherwise emerge inside Bellows and get
+    // pushed up to the surface on the very first step.
+    clearOfPlanets(point, clearance) {
+        for (const body of flightBodies.get(this.save.player.systemId) ?? []) {
+            if (body.planet && (point.x-body.x)**2 + (point.y-body.y)**2 + (point.z-body.z)**2
+                < (body.collisionRadius+clearance)**2) return false;
+        }
+        return true;
+    }
     // Mission hostiles start where the pilot can see them. Keep the chosen
     // point when it is clear of rock and wreckage and in line of sight from
     // the player; otherwise search around the player at the same distance,
@@ -13662,6 +13678,7 @@ export class GameSession extends FieldCollision {
         let fallback;
         const visible = point => {
             if (hostile) {
+                if (!this.clearOfPlanets(point,clearance)) return false;
                 for (const id of this.currentDockLocationIds()) {
                     const port = LOCATIONS[id];
                     if (point.distanceToSquared(new THREE.Vector3(...port.position)) < spawnClearance(port)**2) return false;
@@ -14054,8 +14071,9 @@ export class GameSession extends FieldCollision {
         }
         // A jump preserves combat momentum. Physical bay departures and
         // restored contacts already have an authored speed and orientation.
-        if (ship.careerJump && !fleetOptions.capital && !fleetOptions.snapshot && !this.restoringFrigateEncounter
-            && tupleDistanceSq(ship.position,this.save.player.position)<=PLAYER_RADAR_RANGE**2) {
+        const arrivingFighter = ship.careerJump && !fleetOptions.capital && !fleetOptions.snapshot && !this.restoringFrigateEncounter
+            && tupleDistanceSq(ship.position,this.save.player.position)<=PLAYER_RADAR_RANGE**2;
+        if (arrivingFighter) {
             const player=this.save.player;
             direction.fromArray(player.position).sub(vec(ship.position)).addScaledVector(vec(player.velocity),2).normalize();
             rotation.setFromUnitVectors(FORWARD,direction).toArray(ship.rotation);
@@ -14073,6 +14091,10 @@ export class GameSession extends FieldCollision {
         // state (ships are never persisted) and every roll rides the ship's own
         // route stream, so headless probes stay deterministic.
         ship.task = createTask(ship, this);
+        // A hostile patrol can jump in without a scripted group (including
+        // patrol escorts). Leave placed actors and distant traffic alone.
+        if (arrivingFighter && role === 'patrol' && !fleetOptions.placed && !fleetOptions.arrival)
+            this.stageHunterGroup(ship);
         // A civilian freighter flies with a real hold: it ejects on death and
         // softens the destination market when its trade task delivers (see
         // shipAI.rollNpcCargo / economy.deliverCargo).
@@ -14486,7 +14508,8 @@ export class GameSession extends FieldCollision {
         return dockSensorRange(dockLight(this,ship.position),normal);
     }
     shipTracksPlayer(ship) {
-        return Boolean(this.arena?.observer || !ship.playerTrackOccluded && (ship.playerAwareness ?? 0) >= SENSOR_TRACK_THRESHOLD);
+        return Boolean(this.arena?.observer || ship.entryIntelUntil > this.save.world.time
+            || !ship.playerTrackOccluded && (ship.playerAwareness ?? 0) >= SENSOR_TRACK_THRESHOLD);
     }
     shipContactsPlayer(ship) {
         return Boolean(this.arena || (ship.playerAwareness ?? 0) >= SENSOR_CONTACT_THRESHOLD);

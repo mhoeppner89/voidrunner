@@ -45,7 +45,7 @@ function observe(r){
     const m=r.m={scene:d.id,seed,pilot:ace?'ACE':'AVERAGE',tier:d.tier,hull:stats.name,
         first:null,incoming:null,closing:[],behaviours:[],silent:[],silentMax:0,search:0,approach:0,wait:0,longest:0,gaps:[],groups:[],peak:0,mean:0,
         shots:0,hits:0,taken:0,near:0,missiles:0,breaks:0,cover:0,terrain:0,npcTerrain:0,kills:0,
-        lastKill:null,backup:false,roles:[],idle:[],stuck:[],fled:[],after:[],withdraw:[]};
+        flights:[],lastKill:null,backup:false,roles:[],idle:[],stuck:[],fled:[],after:[],withdraw:[]};
     r.people=new Map();r.guns=p.outfitting.loadouts[p.shipId].guns.filter(Boolean).map(weaponForOutfit);
     r.range=Math.max(...r.guns.map(weaponRange));r.credits=p.credits+(d.entry?.deposit??0);r.time=0;r.stretch=0;r.stats=stats;
     r.cue=()=>{r.dodgeAt=r.time+.25;r.dodgeEnd=r.time+1.55;m.breaks++;};
@@ -60,7 +60,10 @@ function observe(r){
         const info=r.people.get(h);
         if(!info)return;
         info.fire=r.time;info.inRange=r.time;
-        if((target??h.targetId)==='player')m.incoming??=r.time;
+        if((target??h.targetId)==='player'){
+            m.incoming??=r.time;
+            if(info.flight)info.flight.firstShot??=r.time;
+        }
     }
     intercept('surrenderShip',(fn,h,...args)=>{
         const out=fn(h,...args),state=r.people.get(h);
@@ -85,7 +88,10 @@ function observe(r){
     });
     intercept('destroyShip',(fn,h,...args)=>{
         if(h.storyRole!=='kestrel'&&r.people.has(h)&&!r.people.get(h).killed){
-            m.kills++;m.lastKill=r.time;r.people.get(h).killed=true;
+            m.kills++;m.lastKill=r.time;
+            const state=r.people.get(h);
+            state.killed=true;
+            if(state.flight)state.flight.lastKill=r.time;
         }
         return fn(h,...args);
     });
@@ -245,6 +251,7 @@ function steer(r,hostiles,retreat){
 function census(r,hostiles){
     const {s,m,time:t}=r;
     const births=[];
+    let flight;
     for(const h of hostiles){
         if(!r.people.has(h)){
             const role=h.capitalClass?h.variant:h.hullId??h.variant;
@@ -253,8 +260,23 @@ function census(r,hostiles){
             if(!m.behaviours.includes(behaviour))m.behaviours.push(behaviour);
             if(!m.roles.includes(role))m.roles.push(role);
             births.push(role);
+            // Follow the original members even when flights overlap. Exclude
+            // preplaced traffic, physical bay launches and capital ships.
+            if(!h.capitalClass&&h.careerJump&&h.jumpArrivalAt!=null){
+                if(!flight){
+                    flight={at:t,count:0,searches:[],firstShot:null,lastKill:null};
+                    m.flights.push(flight);
+                }
+                flight.count++;
+                r.people.get(h).flight=flight;
+            }
         }
         const state=r.people.get(h);
+        if(state.flight&&h.search&&!state.searched&&t-state.flight.at<=15){
+            state.searched=true;
+            state.flight.searches.push({age:t-state.flight.at,occluded:!!h.playerTrackOccluded,
+                distance:travel(h.position,s.save.player.position),awareness:h.playerAwareness});
+        }
         if(travel(state.position,h.position)>.5){state.position=[...h.position];state.move=t;}
         if(t-state.move>10&&!state.stuck){m.stuck.push(state.role);state.stuck=true;}
         // Measure continuous time inside the active gun envelope. A
@@ -288,6 +310,11 @@ function census(r,hostiles){
         }
         return true;
     });
+    // Mark clearance separately. A kill may precede a prolonged fight
+    // with survivors who eventually surrender, or the waves may overlap.
+    for(const g of m.flights){
+        if(g.clearedAt==null&&!hostiles.some(h=>r.people.get(h).flight===g))g.clearedAt=t;
+    }
     if(hostiles.length)r.lastLive=t;
     m.peak=Math.max(m.peak,hostiles.length);m.mean+=hostiles.length*dt;
     if(s.ships.some(h=>h.backup))m.backup=true;
@@ -361,6 +388,14 @@ function simulate(d,seed,ace,escape=false){
     }
     if(escape)return false;
     m.outcome??='timeout';
+    for(const [i,g] of m.flights.entries()){
+        if(g.firstShot==null)continue;
+        g.arrivalToShot=g.firstShot-g.at;
+        const previous=m.flights[i-1];
+        if(!previous)continue;
+        if(previous.lastKill!=null)g.killToShot=Math.max(0,g.firstShot-previous.lastKill);
+        g.clearToShot=previous.clearedAt==null?0:Math.max(0,g.firstShot-previous.clearedAt);
+    }
     for(const g of r.arrivals??[])m.closing.push(r.time-g.at);
     m.closeMax=Math.max(0,...m.closing);
     m.duration=r.time;m.mean/=r.time;m.dead=m.wait+m.approach+m.search;
@@ -442,7 +477,7 @@ for(const d of selected)for(const pilot of ['ACE','AVERAGE']){
     score.push([...prefix,deterrent?result(!wins.length,win):ace?result(wins.length/n>=(patrol?2/3:1),win):d.tier===1?result(wins.length>0,win):win,health,
         ace?'—':result(free===n,free+'/'+n),first('first',10),first('incoming',20),
         pass('duration',v=>v>=40&&(exception||v<=maxLength)),pass('deadPct',x=>x<30),pass('longest',x=>x<=15),
-        gaps.length?result(gaps.every(x=>x>=4&&x<=15),band(gaps)):'—',
+        gaps.length?result(gaps.every(x=>x<=15),band(gaps)):'—',
         roles.length?result(Math.min(...roles,...behaviours)>=2,band(roles)+'/'+band(behaviours)):'—',
         pass('closeMax',v=>v<=8),pass('silentMax',v=>v<=6),result(!stuck,stuck),result(!strays,strays),
         kills.length?result(kills.every(x=>x<=3),band(kills)):'—',band(values('clearDelay'))]);
@@ -463,7 +498,24 @@ for(const d of selected)for(const pilot of ['ACE','AVERAGE']){
     }
 }
 const table=(header,rows)=>['|'+header+'|','|'+header.split('|').map(()=>'---').join('|')+'|',...rows.map(row=>'|'+row.join('|')+'|')].join('\n');
+const arrivals=[];
+for(const pilot of ['ACE','AVERAGE']){
+    const flights=data.filter(r=>r.pilot===pilot).flatMap(r=>r.flights);
+    const count=flights.reduce((n,g)=>n+g.count,0),searches=flights.flatMap(g=>g.searches);
+    const timing=k=>{
+        const times=flights.map(g=>g[k]).filter(Number.isFinite).sort((a,b)=>a-b);
+        const mid=Math.floor(times.length/2);
+        if(!times.length)return '—';
+        const median=times.length%2?times[mid]:(times[mid-1]+times[mid])/2;
+        return [fmt(median),fmt(times.at(-1)),times.length].join(' / ');
+    };
+    arrivals.push([pilot,searches.length+'/'+count,searches.filter(s=>!s.occluded).length,
+        flights.filter(g=>g.firstShot==null).length+'/'+flights.length,...['arrivalToShot','killToShot','clearToShot'].map(timing)]);
+}
 const report=[
+    '## Fighter arrivals',
+    'Each fighter counts once if it starts searching in the first 15 seconds. The timing columns show median seconds, maximum seconds and sample count. Only shots aimed at the pilot count. Overlap counts as zero. A group that never shoots or a previous group without a kill cannot supply that timing. Clearance includes surrenders.',
+    table('Pilot|Searches / arrivals|Without occlusion|No shot / flights|Arrival → shot|Last kill → next shot|Clear → next shot',arrivals),
     '## Scorecard',
     'ACE must win every seed at 30–75% combined health. Trader, security, shakedown, gate and ambient Veil waive the upper cap. Courier uses 20–50%. Heimdall and Tacita need two wins in three, with surviving wins at or below 50%. Guards and Kestrel should defeat committed pilots while permitting early escape. Pacing tests remain visible for these special cases. Closing measures jump to first forward-gun range for each flight, or elapsed time until it exits the trial. Silence is the longest continuous interval within the attacker’s current gun range without firing. Physical carrier launches are excluded from scripted gap and closing targets.',
     'P and F mean pass and fail across the observed seeds. Ranges give the smallest and largest observations in seconds or percent. One outlier fails a timing or health target. Missing contact or fire fails. A dash means no applicable observation. The final column measures the delay after the last active threat, including surrender. It helps interpret the preceding last-kill test.',

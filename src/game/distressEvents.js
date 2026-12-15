@@ -828,6 +828,8 @@ export const DistressMethods = {
                 if (hostileAtEntry && (active.variant !== 'convoy' || active.phase === 'involved')) this.stageHunterGroup(ship);
                 if (entry.key === 'mark' && !this.save.player.currentTargetId) this.save.player.currentTargetId = ship.id;
             }
+            if (!active.force && !snapshot && !warrant && ship.hostile && entry.role === 'pirate'
+                && active.variant !== 'convoy' && !ship.poweredDown) this.stageHunterGroup(ship);
             if (entry.jump) this.snapshotDistressActor(active,ship);
             spawned.push(ship);
         }
