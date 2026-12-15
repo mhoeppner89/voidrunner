@@ -705,6 +705,9 @@ const CHATTER_GAP = 9;
 // own TACTICAL_EVENT_GAP, so one fight does not call "cover" every pass.
 const CHATTER_TIERS = { essential: { gap: 0, repeat: 0 }, tactical: { gap: 15, repeat: 120 }, ambient: { gap: 30, repeat: 300 } };
 const TACTICAL_EVENT_GAP = 30;
+// Equipment status calls are the least interesting wing talk: one every two
+// minutes at most (user: fewer lines, done well).
+const TACTICAL_STATUS_GAP = { guns: 120, drive: 120 };
 const TACTICAL_LINES = {
     cover: ["Shields failing. Taking cover!", "Too hot! Ducking behind cover.", "Cover me. Shields won't hold."],
     flank: ["Going around. Keep them busy!", "Draw their fire. I'll take the flank.", "Stay on them. Coming in wide."],
@@ -8426,7 +8429,7 @@ export class GameSession extends FieldCollision {
             && !other.surrendered && !other.captured && !other.poweredDown && !other.holdFire && other.faction === ship.faction
             && tupleDistanceSq(other.position, ship.position) < 1500 ** 2)) return false;
         const lines = TACTICAL_LINES[event];
-        if (this.save.world.time < (this.tacticalEventAt?.[event] ?? -Infinity) + TACTICAL_EVENT_GAP) return;
+        if (this.save.world.time < (this.tacticalEventAt?.[event] ?? -Infinity) + (TACTICAL_STATUS_GAP[event] ?? TACTICAL_EVENT_GAP)) return;
         const sequence = this.tacticalLineSequence ?? 0;
         let index = ((ship.portraitIndex ?? 0) + sequence) % lines.length;
         if (lines[index] === this.lastTacticalLine) index = (index + 1) % lines.length;
@@ -8626,10 +8629,27 @@ export class GameSession extends FieldCollision {
         if (!lines?.length || !canSpeak(ship) || !this.chatterOpen() || this.arena?.observer) return false;
         if (event === 'distress' && !ship.fleeing) lines = hitDistress;
         const rng = event === 'proximity' ? ship.proxRng : ship.radioRng;
-        const line = lines[voicedIndex(this.voice, ship, lines, Math.floor(rng() * lines.length))];
+        let index = Math.floor(rng() * lines.length);
+        // Openers rotate: never repeat one of the last two openers heard. When
+        // every line in the pool was heard recently, this group stays silent
+        // and the silence counts as a turn (user: same line every Arena level).
+        const recent = event === 'contact' ? (this.recentOpeners ??= []) : undefined;
+        if (recent) {
+            for (let step = 0; step < lines.length && recent.includes(lines[index]); step++) index = (index + 1) % lines.length;
+            if (recent.includes(lines[index])) {
+                recent.push(null);
+                recent.splice(0, recent.length - 2);
+                return false;
+            }
+        }
+        const line = lines[voicedIndex(this.voice, ship, lines, index)];
         if (!this.arena && ship.faction === 'pirates' && !ship.rival && (event === 'contact' || event === 'proximity')
             && sayDeed(this, ship, 'pirate', {replaces:line})) return true;
         if (!this.sayPilotLine(ship, line, {tier: event === 'lost' ? 'tactical' : 'ambient'})) return false;
+        if (recent) {
+            recent.push(line);
+            recent.splice(0, recent.length - 2);
+        }
         ship.combatLines = (ship.combatLines ?? 0) + 1;
         return true;
     }

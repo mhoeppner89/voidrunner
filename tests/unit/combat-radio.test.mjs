@@ -261,3 +261,19 @@ test('career proximity reacts to crossing 300 and never replays a blocked approa
     pass(300);
     assert.equal(s.lines[0].line,t(PILOT_LINES.aggressive.proximity[0]));
 });
+
+test('openers rotate across fights: never one of the last two, and a fully heard pool stays silent once',()=>{
+    const s=flight(), heard=[];
+    for (let fight=0;fight<6;fight++) {
+        s.lines=[];
+        s.nextChatterAt=0;
+        s.save.world.time=fight*100;
+        const h=s.pilot();
+        s.stageHunterGroup(h);
+        contact(s,h);
+        heard.push(s.lines[0]?.line ?? null);
+        s.ships.splice(s.ships.indexOf(h),1);
+    }
+    const [a,b]=PILOT_LINES.aggressive.contact.map(line=>t(line));
+    assert.deepEqual(heard,[a,b,null,a,b,null]);
+});
