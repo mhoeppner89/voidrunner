@@ -5,7 +5,7 @@ import {atomic, author, digest, integer, lockJob, optionalJson, output, pooled, 
 import {createClient, model} from './client.mjs';
 import {qaWorker} from './qa.mjs';
 
-const {values, positionals} = parseArgs({allowPositionals:true, options:{takes:{type:'string', default:'6'}, urgent:{type:'string', default:'3'}, batch:{type:'string'}, 'batch-cap':{type:'string'}}});
+const {values, positionals} = parseArgs({allowPositionals:true, options:{takes:{type:'string', default:'2'}, urgent:{type:'string', default:'2'}, batch:{type:'string'}, 'batch-cap':{type:'string'}}});
 const cast = await readJson(join(author, 'casting.json'));
 if (!positionals.length) throw Error('Specify one or more speaker IDs');
 const jobs = [];

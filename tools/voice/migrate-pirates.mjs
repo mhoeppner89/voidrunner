@@ -4,7 +4,7 @@ import {join,basename} from 'node:path';
 import {readFile,readdir} from 'node:fs/promises';
 import {author,output,root,atomic,digest,optionalJson,readJson,writeJson,lockJob} from './common.mjs';
 import {actorOf} from './cast-references.mjs';
-import {lockProduction,reviewReason} from './production-qa.mjs';
+import {lockProduction,reviewReason,takesSettled} from './production-qa.mjs';
 
 const apply=process.argv.includes('--apply');
 const {lines}=await readJson(join(author,'script.json'));
@@ -50,7 +50,7 @@ try {
         const copy=source && source.id!==line.id && (!existing || !existing.audioHash && source.state.audioHash);
         const state=copy?source.state:existing;
         if(!state?.audioHash && line.reuseOnly && !state?.attempts?.length)continue;
-        const status=state?.audioHash?'recorded':state?.attempts.length===3?'held':'toRecord';
+        const status=state?.audioHash?'recorded':state && takesSettled(state.attempts,line)?'held':'toRecord';
         row[status]++;
         if(rival)row['rival'+status[0].toUpperCase()+status.slice(1)]++;
         if(status==='held')reviews.get(actor).push({id:line.id,speaker:actor,language:'de',reason:reviewReason(state.attempts),
