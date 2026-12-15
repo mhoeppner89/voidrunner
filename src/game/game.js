@@ -23,7 +23,7 @@ import {createRaceDrive,stepRaceDrive,collectRaceStabilizer,sweptBoostHit,raceDi
 import {createRepairDroneState,prepareRepairDrone,applyDroneRepair} from './repairDrones.js';
 import {checkpointFrigateEncounter,restoreFrigateEncounter} from './frigateEncounters.js';
 import {orphanNpcDrone,equipCareerItems,equipCapitalLoot,makeCareerWreck,combatWreckNode,announceWreckDrop,recoverWreckEntry,lootInReach,lootCollectionEnabled,updateCombatLoot} from './careerLoot.js';
-import {equipmentAction,normalizeEquipmentInventory,refreshInventoryProjection,rollEquipmentRecord,inventoryMounts,registerInventoryDefinitions} from './equipmentInventory.js';
+import {equipmentAction,sellJunk,normalizeEquipmentInventory,refreshInventoryProjection,rollEquipmentRecord,inventoryMounts,registerInventoryDefinitions} from './equipmentInventory.js';
 import {highestLootRarity} from './lootVisuals.js';
 import {equipmentBaseId,forgetEquipmentDefinition} from './equipmentCatalog.js';
 import {FLEET_PAINTS} from './fleetPaintCatalog.js';
@@ -15974,6 +15974,24 @@ export class GameSession extends FieldCollision {
     }
     inventoryCommand(action,args={}) {
         if(this.arena)return {ok:false,code:'Career inventory only.'};
+        if(action==='keep'){
+            const item=this.save.player.inventory?.items?.[args.id];
+            if(!item||!['cargo','station'].includes(item.location?.kind))return {ok:false,code:'Item is no longer available.'};
+            item.keep=!item.keep;
+            this.persistSave();
+            return {ok:true,keep:item.keep};
+        }
+        if(action==='sell-junk'){
+            const result=sellJunk(this.save.player,args);
+            if(result.ok){
+                recordSortieCredit(this.save,result.credit,'outfitting');
+                this.persistSave();
+                this.audio.play('purchase',0.8);
+                this.ui.showToast(t(result.count===1?'Sold 1 part for {credits}.':'Sold {count} parts for {credits}.',
+                    {count:result.count,credits:formatCredits(result.credit)}),'success',3400,t('PARTS SOLD'));
+            }
+            return result;
+        }
         if(args.fitShip && args.fitShip!==this.save.player.shipId && ['install','remove'].includes(action)){
             const result=refitStored(this.save.player,action,args);
             if(result.ok){this._statsDirty=true;this.persistSave();}

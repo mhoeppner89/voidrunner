@@ -22,8 +22,9 @@ const RESALE_PERCENT = 70;
 export const RESALE_RATE = RESALE_PERCENT / 100;
 // Wreck hardware has no dealer warranty. Its salvage bid is distinct from
 // the trade-in price of a part the pilot bought. Older drops retain loot IDs.
+export const recoveredEquipment = (id, record) => record?.recovered || (id.startsWith('loot-') && !Object.hasOwn(BASE_OUTFIT_ITEMS, id));
 export function resaleValue(id, record) {
-    const percent = record?.recovered || (id.startsWith('loot-') && !Object.hasOwn(BASE_OUTFIT_ITEMS, id)) ? 10 : RESALE_PERCENT;
+    const percent = recoveredEquipment(id, record) ? 10 : RESALE_PERCENT;
     // Multiply by the integer percentage first so 70% of 42,000 is exactly 29,400.
     return Math.floor((OUTFIT_ITEMS[id]?.price ?? 0) * percent / 100);
 }

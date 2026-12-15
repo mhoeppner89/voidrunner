@@ -191,7 +191,8 @@
   border: 1px solid var(--sx-line-2); background: rgba(0, 0, 0, 0.35); border-radius: 0; box-shadow: none; text-shadow: none; clip-path: none; transition: all 0.12s;
 }
 :is(#dock-screen, #ship-panel) .sx-filter:hover { color: var(--sx-text); border-color: var(--sx-phosphor-dim); }
-:is(#dock-screen, #ship-panel) .sx-filter[aria-pressed="true"] { color: #03140c; border-color: var(--sx-phosphor); background: var(--sx-phosphor); box-shadow: 0 0 10px rgba(124, 239, 184, 0.35); }
+:is(#dock-screen, #ship-panel) .sx-filter[aria-pressed="true"],
+#junk-sale [aria-pressed="true"] .sx-filter { color: #03140c; border-color: var(--sx-phosphor); background: var(--sx-phosphor); box-shadow: 0 0 10px rgba(124, 239, 184, 0.35); }
 
 /* Readout tiles, meters, art plates */
 .sx-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; margin: 0; background: var(--sx-line); border: 1px solid var(--sx-line); }
@@ -402,9 +403,9 @@
   #dock-screen .commodity-card { grid-template-columns: 34px minmax(0, 1fr); grid-template-areas: "icon name" "icon price"; gap: 0 7px; padding: 3px 6px 3px 9px; align-content: center; }
   #dock-screen .commodity-card .commodity-art { grid-area: icon; width: 34px; height: 34px; }
   #dock-screen .commodity-card .commodity-art svg { width: 32px; height: 32px; }
-  #dock-screen .commodity-panel:has(.trade-sell-cargo) { --sx-row: min(52px, max(38px, calc((100dvh - var(--sx-header) - 70px) / 5))); }
-  #dock-screen .commodity-panel > .sx-panel-head:has(.trade-sell-cargo) { display: flex; min-height: 34px; padding: 0 3px; border-bottom: 0; background: none; }
-  #dock-screen .commodity-panel > .sx-panel-head:has(.trade-sell-cargo) > :not(.trade-sell-cargo) { display: none; }
+  #dock-screen .commodity-panel:has(.trade-sell-cargo, .sell-junk) { --sx-row: min(52px, max(38px, calc((100dvh - var(--sx-header) - 70px) / 5))); }
+  #dock-screen .commodity-panel > .sx-panel-head:has(.trade-sell-cargo, .sell-junk) { display: flex; min-height: 34px; padding: 0 3px; border-bottom: 0; background: none; }
+  #dock-screen .commodity-panel > .sx-panel-head:has(.trade-sell-cargo) > :not(.sx-btn) { display: none; }
   #dock-screen .trade-sell-cargo { flex: 1; min-height: 30px; }
   #dock-screen .commodity-card .commodity-card-copy { grid-area: name; }
   #dock-screen .commodity-card .commodity-card-copy b { font-size: 14px; }
@@ -725,6 +726,41 @@
 }
 @media (max-width: 1280px) and (min-height: 521px) {
   :is(#dock-screen, #ship-panel) .inventory-layout { grid-template-columns: 230px minmax(0, 1fr) 330px; }
+}
+
+/* The same locker sale is available beside Sell cargo and above the mounts. */
+#dock-screen .sell-junk { gap: 3px; min-height: 40px; padding: 4px 8px; font-size: 13px; letter-spacing: .06em; }
+#dock-screen .sell-junk:disabled { opacity: 1; filter: grayscale(1) brightness(.8); }
+#dock-screen .inventory-loadout > .sell-junk { margin: 8px 10px 0; flex: none; flex-direction: row; gap: 10px; }
+#dock-screen .commodity-panel > .sx-panel-head:has(.sell-junk) { gap: 6px; padding: 4px 6px; }
+#dock-screen .commodity-panel > .sx-panel-head:has(.sell-junk) > :not(.sx-btn) { display: none; }
+#dock-screen .commodity-panel > .sx-panel-head:has(.sell-junk) .sx-btn {
+  flex: 1; align-self: stretch; flex-direction: column; gap: 2px; min-height: 36px;
+  padding: 2px; font-size: 12px; letter-spacing: .04em; white-space: normal;
+}
+#dock-screen #junk-sale {
+  position: fixed; inset: 0; margin: auto; padding: 0; overflow: hidden;
+  width: min(620px, 92vw); max-height: min(80dvh, 760px);
+}
+#junk-sale:not([open]) { display: none; }
+#junk-sale::backdrop { background: rgba(0, 4, 12, .78); }
+#junk-sale .sx-chip { height: 28px; gap: 6px; padding: 0 8px; }
+#junk-sale .sx-scroll { flex: 0 1 auto; }
+#junk-sale .sx-row-icon { --accent: var(--item-color); }
+#junk-sale .sx-row-main b { color: var(--item-color); }
+#junk-sale .junk-bid { display: flex; align-items: center; gap: 18px; }
+#junk-sale .sx-filter { display: grid; place-items: center; }
+#junk-sale [aria-pressed="true"] .sx-price { text-decoration: line-through; color: var(--sx-text-3); }
+#junk-sale footer { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; padding: 12px; border-top: 1px solid var(--sx-line); }
+#dock-screen #junk-sale .sx-btn-primary { flex-direction: row; gap: 12px; }
+#dock-screen #junk-sale .sx-btn-primary small { font-size: 16px; }
+@media (max-height: 520px) and (orientation: landscape) {
+  #dock-screen .inventory-loadout > .sell-junk { margin: 4px 3px 0; flex-direction: column; gap: 3px; padding: 4px 1px; font-size: 11px; }
+  #dock-screen .commodity-panel > .sx-panel-head:has(.sell-junk) { padding: 2px 3px; }
+  #dock-screen .commodity-panel > .sx-panel-head:has(.sell-junk) .sx-btn { font-size: 11px; letter-spacing: 0; }
+  #dock-screen #junk-sale { max-height: 94dvh; width: min(580px, 88vw); }
+  #junk-sale footer { padding: 6px; gap: 6px; }
+  #junk-sale .junk-bid { gap: 10px; }
 }
 
 /* ======================================================== contracts */
