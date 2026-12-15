@@ -6,8 +6,10 @@ import {storyReadiness, playerStrengthValue} from '../../src/game/playerStrength
 import {LOCATIONS} from '../../src/game/data.js';
 
 test('guided stages suppress ambient combat, while the earning interval restores normal career encounters',()=>{
- for(const step of Object.keys(TUTORIAL_STEPS).filter(s=>s!=='earn-standing'&&s!=='complete')){const {save,session}=tutorialFixture(step);assert.equal(isTutorialGuided(save),true);assert.equal(session.combatEncounterScale(),0);assert.equal(session.spawnHyperdriveIntercept(),false);}
+ for(const step of Object.keys(TUTORIAL_STEPS).filter(s=>!['earn-standing','meet-cairn','rin-cairn','complete'].includes(s))){const {save,session}=tutorialFixture(step);assert.equal(isTutorialGuided(save),true);assert.equal(session.combatEncounterScale(),0);assert.equal(session.spawnHyperdriveIntercept(),false);}
  const {save,quest,session}=tutorialFixture('earn-standing');quest.flags.openWorld=true;session.combatCalmFactor=()=>1;assert.equal(tutorialContentUnlocked(save),true);assert.equal(session.combatEncounterScale(),1);assert.equal(tutorialGateOpen(save),false);
+ for(const step of ['meet-cairn','rin-cairn']){const open=tutorialFixture(step);open.quest.flags.openWorld=true;open.session.combatCalmFactor=()=>1;
+  assert.equal(isTutorialGuided(open.save),false,step+' keeps accepted board work alive on the way to Cairn');assert.equal(open.session.combatEncounterScale(),1);}
 });
 test('Mara’s call uses prologue readiness and waits for quiet flight',()=>{
  const {save,quest,session}=tutorialFixture('earn-standing');const calls=[];session.playTutorialBriefing=id=>calls.push(id);quest.flags.openWorld=true;assert.ok(storyReadiness(save.player)<50000);session.queueTutorialMaraCall();assert.equal(quest.stepId,'earn-standing');
