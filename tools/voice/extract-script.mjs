@@ -11,7 +11,7 @@ import {getLanguage,setLanguage} from '../../src/game/i18n.js';
 import {passages,passageRumour} from '../../src/game/passageDiscovery.js';
 import {pirateVoicePools,rivalVoices,rivalReading} from '../../src/game/shipVoices.js';
 import {DEED_LINES} from '../../src/game/worldDeeds.js';
-import {PILOT_LINES} from '../../src/game/pilots.js';
+import {PILOT_CUES} from '../../src/game/pilots.js';
 import {FREIGHTER_LOGS,explorationDialogue} from '../../src/game/explorationData.js';
 import {RUN_WAVES} from '../../src/game/arenaRun.js';
 import {author,digest,isMain,optionalJson,readJson,writeJson} from './common.mjs';
@@ -55,6 +55,7 @@ export function adventureScript(scripts, add) {
     }
 }
 function leaves(value, path, visit) {
+    if (value === undefined) return; // Retired pilot cue. Keep subsequent indices intact.
     if (typeof value==='string') visit(path,value);
     else for (const [k,v] of Object.entries(value)) leaves(v,path+'.'+k,visit);
 }
@@ -117,7 +118,7 @@ function chatterScript(add) {
             add('game',path,who,text,{urgent});
         });
     }
-    for (const [temperament,events] of Object.entries(PILOT_LINES)) for (const [event,lines] of Object.entries(events)) {
+    for (const [temperament,events] of Object.entries(PILOT_CUES)) for (const [event,lines] of Object.entries(events)) {
         const who=temperament==='ace'?pirates:[...pirateVoicePools[temperament],...(event==='greet'?['stock-traffic']:[])];
         leaves(lines,'PILOT_LINES.'+temperament+'.'+event,(path,text)=>add('pilots',path,who,text,{urgent:!['greet','deference','wary'].includes(event)}));
     }

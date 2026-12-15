@@ -150,34 +150,24 @@ const weightedPickIndex = (rng, weights) => {
 // Apply a pilot multiplier to a base constant. Ships without a pilot (legacy
 // paths) behave exactly like the pre-pilot game.
 export const pilotMod = (ship, base, stat) => base * (ship.pilot?.[stat] ?? 1);
-// Combat comms: temperament-driven lines while engaged with the player. Steady
-// pilots stay silent professionals; the showy and the desperate talk. Lines
-// are situation-aware — the picker in game.js chooses a pool by fight state:
-// first contact, the player falling apart (gloat), the pilot's own hull
-// (pressed), running (distress), the player's bounty rank when it's high
-// (rank), or valuable sealed cargo in the player's hold (case/cargo) — and
-// every pool carries several lines so the chatter rotates. Rank lines react
-// to the player's reputation without naming a guild title (user: chatter must
-// sound like real radio, not describe game state).
-// The proximity pools are separate: a one-off muttered reaction when the
-// player closes to short range, rolled on its own seeded stream. A
-// surrendered pilot skips the mutter and instead pleads once (plead pool)
-// when the player closes in. Picks use the ship's seeded aiRng, so the
-// chatter is deterministic like every other pilot roll.
-export const PILOT_LINES = {
+// These array offsets are permanent voice cue IDs. Keep retired text in
+// place for the recording history. The extractor reads the original slots,
+// while gameplay and voicedIndex only ever see dense, active pools.
+const retired = _text => undefined;
+export const PILOT_CUES = {
     timid: {
         // A nervous pilot only speaks up when things go wrong; the first line
         // of an engagement is a plea, not a threat.
         contact: [
-            'Please — I don\'t want any trouble.',
+            retired('Please — I don\'t want any trouble.'),
             'Stay back. I\'m warning you.',
-            'I\'m just passing through — leave me be!',
+            retired('I\'m just passing through — leave me be!'),
             'Can\'t we talk about this?',
         ],
         proximity: [
-            'Stay back — that\'s close enough!',
+            retired('Stay back — that\'s close enough!'),
             'Too close! Back off!',
-            'What do you want? Just... keep flying, okay?',
+            retired('What do you want? Just... keep flying, okay?'),
         ],
         rank: [
             'Oh no. It\'s you.',
@@ -197,7 +187,7 @@ export const PILOT_LINES = {
         pressed: [
             'I\'m begging you — break off!',
             'This isn\'t worth dying for!',
-            'Please — I just want to get out alive!',
+            retired('Please — I just want to get out alive!'),
         ],
         surrender: {
             // Every line pleads for life and names the action being taken, so
@@ -240,24 +230,24 @@ export const PILOT_LINES = {
         ],
         distress: [
             'Mayday — I\'m hit, I\'m hit!',
-            'They\'re all over me — somebody break this off!',
+            retired('They\'re all over me — somebody break this off!'),
             'This is too hot — I\'m pulling out!',
-            'Cover fire, cover fire — I\'m running!',
-            'Not worth the scrap — disengaging!',
+            retired('Cover fire, cover fire — I\'m running!'),
+            retired('Not worth the scrap — disengaging!'),
             'I can\'t shake them — anyone, please!',
         ],
     },
     aggressive: {
         contact: [
-            'Fresh meat.',
-            'This is my space. My rules.',
+            retired('Fresh meat.'),
+            retired('This is my space. My rules.'),
             'Don\'t bother running — it just makes this fun.',
             'There you are.',
         ],
         proximity: [
-            'You\'re in my space.',
+            retired('You\'re in my space.'),
             'Closer. Come on.',
-            'That\'s close. Keep coming.',
+            retired('That\'s close. Keep coming.'),
         ],
         rank: [
             'So you\'re the famous one. Huh.',
@@ -276,15 +266,15 @@ export const PILOT_LINES = {
         ],
         threat: [
             'You\'re mine.',
-            'No quarter. No mercy.',
+            retired('No quarter. No mercy.'),
             'You\'re not getting away.',
-            'Burn for me.',
-            'I\'ve scraped better pilots off my hull.',
-            'Say your prayers.',
+            retired('Burn for me.'),
+            retired('I\'ve scraped better pilots off my hull.'),
+            retired('Say your prayers.'),
         ],
         gloat: [
             'Panicking yet?',
-            'That\'s it. Keep flailing.',
+            retired('That\'s it. Keep flailing.'),
             'Your ship\'s gonna sell nice.',
         ],
         surrender: {
@@ -321,22 +311,22 @@ export const PILOT_LINES = {
         ],
         pressed: [
             'Is that all you\'ve got?',
-            'I\'ve lost better ships than yours in worse fights.',
-            'Keep pushing. See what happens.',
+            retired('I\'ve lost better ships than yours in worse fights.'),
+            retired('Keep pushing. See what happens.'),
             'Now I\'m angry.',
         ],
     },
     flamboyant: {
         contact: [
             'Oh, a new playmate. Wonderful.',
-            'Do you have any idea who you\'re facing?',
-            'En garde, sweetheart.',
+            retired('Do you have any idea who you\'re facing?'),
+            retired('En garde, sweetheart.'),
             'Let\'s make this pretty.',
         ],
         proximity: [
-            'Oh, a visitor. How wonderful.',
+            retired('Oh, a visitor. How wonderful.'),
             'Come closer — I don\'t bite. Much.',
-            'We should do this more often, you and I.',
+            retired('We should do this more often, you and I.'),
         ],
         rank: [
             'Oh, the famous one! I\'m flattered.',
@@ -355,17 +345,17 @@ export const PILOT_LINES = {
         ],
         taunt: [
             'Hold still — I want to look at you.',
-            'You fly almost as pretty as you die.',
+            retired('You fly almost as pretty as you die.'),
             'Did you catch that? Of course you didn\'t.',
-            'This is art. You\'re just the canvas.',
+            retired('This is art. You\'re just the canvas.'),
             'Try to keep up, darling.',
-            'I do love a warm target.',
-            'Watch closely — I only do this once.',
+            retired('I do love a warm target.'),
+            retired('Watch closely — I only do this once.'),
         ],
         gloat: [
             'You\'re falling apart beautifully.',
-            'I could do this all day. You can\'t.',
-            'Is that your best? It\'s adorable.',
+            retired('I could do this all day. You can\'t.'),
+            retired('Is that your best? It\'s adorable.'),
             'Almost over. Don\'t worry.',
         ],
         surrender: {
@@ -398,7 +388,7 @@ export const PILOT_LINES = {
         ],
         pressed: [
             'You got lucky. Very lucky.',
-            'I\'ve flown through worse than you, darling.',
+            retired('I\'ve flown through worse than you, darling.'),
             'This is getting interesting. I like it.',
         ],
     },        // Steady pilots stay silent professionals in a fight — no contact,
@@ -429,14 +419,21 @@ export const PILOT_LINES = {
         taunt: [
             'Too slow.',
             'Didn\'t see that one, did you?',
-            'You should have run while you could.',
-            'That was me holding back.',
-            'Your hull just bought me a drink.',
+            retired('You should have run while you could.'),
+            retired('That was me holding back.'),
+            retired('Your hull just bought me a drink.'),
         ],
         gloat: [
-            'You were dead the moment you crossed me.',
+            retired('You were dead the moment you crossed me.'),
             'You\'re coming apart.',
             'I know every move you\'ve got.',
         ],
     },
 };
+
+export const PILOT_LINES = {};
+for (const [type, events] of Object.entries(PILOT_CUES)) {
+    const pools = PILOT_LINES[type] = {};
+    for (const [event, lines] of Object.entries(events))
+        pools[event] = Array.isArray(lines) ? lines.filter(Boolean) : lines;
+}

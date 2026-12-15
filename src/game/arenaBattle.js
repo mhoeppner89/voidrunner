@@ -1,5 +1,6 @@
 // Transient sortie state. Only the checkpoint at level start goes into the save.
 import * as THREE from 'three';
+import {groupRadio} from './combatRadio.js';
 import {capitalHull,capitalMountPosition} from './capitalHulls.js';
 import {trafficTier} from './careerDanger.js';
 import {arenaSite} from './arenaSites.js';
@@ -340,19 +341,20 @@ function groupPlans(session,specs,anchor) {
 function arrive(session,battle,specs,anchor) {
     const plans=groupPlans(session,specs,anchor);
     if(!plans)return false;
-    const screen=specs.some(spec=>spec.hullId==='picket')?[]:null;
+    const flight=[];
     for(const [i,spec] of specs.entries()){
         const ship=session.spawnRunShip(spec,battle.serial++,plans[i]);
         if(!ship)return false;
         if(session.arenaStage?.siteId==='thunderhead-deck')ship.batteryStation=[...ship.position];
-        screen?.push(ship);
+        if (ship.hostile) flight.push(ship);
         if(spec.primary)battle.target=ship;
         if(spec.attackObjective){ship.arenaObjectiveAttacker=true;ship.targetId=battle.target?.id;}
     }
-    if(screen){
-        const picket=screen.find(ship=>ship.variant==='picket');
+    groupRadio(flight);
+    const picket=flight.find(ship=>ship.variant==='picket');
+    if(picket){
         let slot=-1;
-        for(const escort of screen)if(escort!==picket){
+        for(const escort of flight)if(escort!==picket){
             Object.assign(escort,{convoyLeader:picket,formationPoint:[0,0,0],formationTrail:-85,formationSlot:slot});slot=1;
         }
     }
@@ -399,6 +401,11 @@ function deployFighter(session, battle, bay, spec) {
             fighter.formationTrail=55+bay.order%3*20;
         }
     } else fighter.arenaLaunched=true;
+    if (fighter.hostile) {
+        const group = carrier.radioGroup ??= {size: 1, radioOpened: true};
+        fighter.radioGroup = group;
+        group.size++;
+    }
     if(bay.anchor?.start_game_position){
         startFighterRail(carrier,bay,fighter,plan.railLength);
         bay.rotation.setFromUnitVectors(NOSE,bay.point.fromArray(bay.anchor.direction_game))

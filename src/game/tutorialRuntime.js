@@ -1,3 +1,4 @@
+import {groupRadio} from './combatRadio.js';
 import {wingOrderGate} from './wingOrders.js';
 import {paulAvailable} from './storyCampaign.js';
 import {formation, reserveEntry, reserveReady} from './careerWaves.js';
@@ -211,11 +212,11 @@ export const TutorialRuntimeMethods={
         const origin = encounter === 'mining' ? p.position : (q.flags['origin-'+encounter] ??= [...p.position]);
         const size = encounter === 'mining' ? 1 : hulls === fullWing ? 4 : 3;
         const actors=[];
-        let points;
+        let points, flight;
         for(let index=0;index<hulls.length;index++){
             if (index % size === 0) {
                 const key = 'reinforced-'+encounter+(index > size ? '-'+index : '');
-                points = undefined;
+                points = flight = undefined;
                 if (index && !q.flags[key]) {
                     const reserve=q.flags['reserve-'+encounter] ??= {};
                     const count=Math.min(size,hulls.length-index);
@@ -249,6 +250,8 @@ export const TutorialRuntimeMethods={
                 // The first Redwake patrol is looking for the pilot. Its
                 // reinforcements jump to a fight already in progress.
                 if(!patrol || index>=size)this.stageHunterGroup(ship);
+                if (!flight) groupRadio([ship]);
+                else { ship.radioGroup=flight; flight.size++; }
                 if(index%size===1)ship.attackRole='flank';
                 if(encounter==='mining' && index===1)ship.pursuitUntil=this.save.world.time+13;
                 if(encounter==='rescue'||encounter==='black-box'){
@@ -265,6 +268,7 @@ export const TutorialRuntimeMethods={
                 if(encounter==='mining'&&q.stepId==='raider-standoff'){ship.holdFire=true;ship.pursuitHoldFire=true;ship.demandUntil=Number.MAX_SAFE_INTEGER;ship.destination=[...ship.position];}
                 if(patrol){ship.tutorialPatrol=true;ship.hostile=true;ship.destination=ship.position.map((v,a)=>v+(a===0?-3200:a===2?1800:0));ship.task={kind:'travel'};}
             }
+            flight=ship.radioGroup;
             actors.push(ship);
         }
         return actors;

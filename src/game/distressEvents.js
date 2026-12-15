@@ -1,3 +1,4 @@
+import {groupRadio} from './combatRadio.js';
 import {clearDistressInbound, forcePending, routeRoster} from './distressWaves.js';
 import {careerLootTier, strengthenHostileFighter} from './careerDanger.js';
 import {hostileEntry} from './combatTravel.js';
@@ -713,7 +714,6 @@ export const DistressMethods = {
             ship.playerAwareness = 1;
             ship.playerSensorAwareness = 1;
             ship.cargo = {};
-            ship.nextLineAt = Infinity;
             // Only the crew in trouble carries a distress beacon; raiders do
             // not masquerade as another call once the fight is running.
             ship.distressUntil = entry.neutral ? now + 900 : 0;
@@ -833,6 +833,8 @@ export const DistressMethods = {
             if (entry.jump) this.snapshotDistressActor(active,ship);
             spawned.push(ship);
         }
+        const raiders = spawned.filter(ship => ship.distressRole === 'pirate');
+        if (raiders.length > 1) groupRadio(raiders);
         if (!active.force && warrant && spawned.length) {
             const mark = eventShip(this, active, 'mark');
             if (mark && !outOfFight(mark))

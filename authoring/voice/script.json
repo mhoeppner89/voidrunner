@@ -10478,29 +10478,6 @@
       }
     },
     {
-      "id": "pirate-ace-a.pilots.pilot_lines.ace.gloat.0",
-      "speaker": "pirate-ace-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.ace.gloat.0"
-      },
-      "text": {
-        "en": "You were dead the moment you crossed me.",
-        "de": "Du warst erledigt, sobald du dich mit mir angelegt hast."
-      },
-      "hash": {
-        "en": "94ab14081a6ce699a585c76ba92c5c8e747f2e9f72837d68e86c1633132e9db0",
-        "de": "562e5f9b8f9084e54ad9076efbdaf898fe0b4d5528cd9fd3153c45e2ce0253c3"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Du warst erledigt, sobald du dich mit mir angelegt hast.",
-        "en": "You were dead the moment you crossed me."
-      }
-    },
-    {
       "id": "pirate-ace-a.pilots.pilot_lines.ace.gloat.1",
       "speaker": "pirate-ace-a",
       "context": "radio",
@@ -10590,75 +10567,6 @@
       "spoken": {
         "de": "Den hast du nicht kommen sehen, was?",
         "en": "Didn't see that one, did you?"
-      }
-    },
-    {
-      "id": "pirate-ace-a.pilots.pilot_lines.ace.taunt.2",
-      "speaker": "pirate-ace-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.ace.taunt.2"
-      },
-      "text": {
-        "en": "You should have run while you could.",
-        "de": "Du hättest fliehen sollen, solange du konntest."
-      },
-      "hash": {
-        "en": "774fbe0a62e30d23429a05582a8ed3224ca0e62a6661787e1a5cdae75bb4f46e",
-        "de": "09ca2e372d7423ffeb4abc4581db7ab3f8aaa660882651753a09d6b674e649c2"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Du hättest fliehen sollen, solange du konntest.",
-        "en": "You should have run while you could."
-      }
-    },
-    {
-      "id": "pirate-ace-a.pilots.pilot_lines.ace.taunt.3",
-      "speaker": "pirate-ace-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.ace.taunt.3"
-      },
-      "text": {
-        "en": "That was me holding back.",
-        "de": "Dabei habe ich mich noch zurückgehalten."
-      },
-      "hash": {
-        "en": "0f704d23cfe383e6e5766452b3bde897ea029496776f8069bcee2468d5a4da6b",
-        "de": "6f3bf91c656e44262451dfb47c8422492631dbeb6301ba1841c5b1b3df499c56"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Dabei habe ich mich noch zurückgehalten.",
-        "en": "That was me holding back."
-      }
-    },
-    {
-      "id": "pirate-ace-a.pilots.pilot_lines.ace.taunt.4",
-      "speaker": "pirate-ace-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.ace.taunt.4"
-      },
-      "text": {
-        "en": "Your hull just bought me a drink.",
-        "de": "Von deinem Kopfgeld gönne ich mir einen Drink."
-      },
-      "hash": {
-        "en": "c3b62fb0437504b4f44908a889d011a6aea913e7ca8209df35719f911273ec0d",
-        "de": "604af32bcde8e2a9aeb0522b0c1a3903cac0df93e70d2f608a2b3bf33eb222a6"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Von deinem Kopfgeld gönne ich mir einen Drink.",
-        "en": "Your hull just bought me a drink."
       }
     },
     {
@@ -24018,29 +23926,6 @@
       }
     },
     {
-      "id": "pirate-ace-b.pilots.pilot_lines.ace.gloat.0",
-      "speaker": "pirate-ace-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.ace.gloat.0"
-      },
-      "text": {
-        "en": "You were dead the moment you crossed me.",
-        "de": "Du warst erledigt, sobald du dich mit mir angelegt hast."
-      },
-      "hash": {
-        "en": "94ab14081a6ce699a585c76ba92c5c8e747f2e9f72837d68e86c1633132e9db0",
-        "de": "562e5f9b8f9084e54ad9076efbdaf898fe0b4d5528cd9fd3153c45e2ce0253c3"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Du warst erledigt, sobald du dich mit mir angelegt hast.",
-        "en": "You were dead the moment you crossed me."
-      }
-    },
-    {
       "id": "pirate-ace-b.pilots.pilot_lines.ace.gloat.1",
       "speaker": "pirate-ace-b",
       "context": "radio",
@@ -24130,75 +24015,6 @@
       "spoken": {
         "de": "Den hast du nicht kommen sehen, was?",
         "en": "Didn't see that one, did you?"
-      }
-    },
-    {
-      "id": "pirate-ace-b.pilots.pilot_lines.ace.taunt.2",
-      "speaker": "pirate-ace-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.ace.taunt.2"
-      },
-      "text": {
-        "en": "You should have run while you could.",
-        "de": "Du hättest fliehen sollen, solange du konntest."
-      },
-      "hash": {
-        "en": "774fbe0a62e30d23429a05582a8ed3224ca0e62a6661787e1a5cdae75bb4f46e",
-        "de": "09ca2e372d7423ffeb4abc4581db7ab3f8aaa660882651753a09d6b674e649c2"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Du hättest fliehen sollen, solange du konntest.",
-        "en": "You should have run while you could."
-      }
-    },
-    {
-      "id": "pirate-ace-b.pilots.pilot_lines.ace.taunt.3",
-      "speaker": "pirate-ace-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.ace.taunt.3"
-      },
-      "text": {
-        "en": "That was me holding back.",
-        "de": "Dabei habe ich mich noch zurückgehalten."
-      },
-      "hash": {
-        "en": "0f704d23cfe383e6e5766452b3bde897ea029496776f8069bcee2468d5a4da6b",
-        "de": "6f3bf91c656e44262451dfb47c8422492631dbeb6301ba1841c5b1b3df499c56"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Dabei habe ich mich noch zurückgehalten.",
-        "en": "That was me holding back."
-      }
-    },
-    {
-      "id": "pirate-ace-b.pilots.pilot_lines.ace.taunt.4",
-      "speaker": "pirate-ace-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.ace.taunt.4"
-      },
-      "text": {
-        "en": "Your hull just bought me a drink.",
-        "de": "Von deinem Kopfgeld gönne ich mir einen Drink."
-      },
-      "hash": {
-        "en": "c3b62fb0437504b4f44908a889d011a6aea913e7ca8209df35719f911273ec0d",
-        "de": "604af32bcde8e2a9aeb0522b0c1a3903cac0df93e70d2f608a2b3bf33eb222a6"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Von deinem Kopfgeld gönne ich mir einen Drink.",
-        "en": "Your hull just bought me a drink."
       }
     },
     {
@@ -24363,52 +24179,6 @@
       }
     },
     {
-      "id": "pirate-ace-b.pilots.pilot_lines.flamboyant.contact.1",
-      "speaker": "pirate-ace-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.flamboyant.contact.1"
-      },
-      "text": {
-        "en": "Do you have any idea who you're facing?",
-        "de": "Weißt du überhaupt, wem du gegenüberstehst?"
-      },
-      "hash": {
-        "en": "7ceae6571931450596a44362f98fd44889ef67e5f63c81bec9ecbcffbabc8fb5",
-        "de": "442285e1e716c2163be22d1a71931c283e8aab8ff52ecc85669249594b3ab4a9"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Weißt du überhaupt, wem du gegenüberstehst?",
-        "en": "Do you have any idea who you're facing?"
-      }
-    },
-    {
-      "id": "pirate-ace-b.pilots.pilot_lines.flamboyant.contact.2",
-      "speaker": "pirate-ace-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.flamboyant.contact.2"
-      },
-      "text": {
-        "en": "En garde, sweetheart.",
-        "de": "En garde, Schätzchen."
-      },
-      "hash": {
-        "en": "b54d552dfad93b8ffb8fbef67d6401539bc2f2f9380bf8568bb1e51209cc2db2",
-        "de": "6dc706d24ee03929322194eb50c811d6c610a9a97b558d27f487ac20e5b5e1e0"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "En garde, Schätzchen.",
-        "en": "En garde, sweetheart."
-      }
-    },
-    {
       "id": "pirate-ace-b.pilots.pilot_lines.flamboyant.contact.3",
       "speaker": "pirate-ace-b",
       "context": "radio",
@@ -24521,52 +24291,6 @@
       "spoken": {
         "de": "Du brichst ganz wunderbar auseinander.",
         "en": "You're falling apart beautifully."
-      }
-    },
-    {
-      "id": "pirate-ace-b.pilots.pilot_lines.flamboyant.gloat.1",
-      "speaker": "pirate-ace-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.flamboyant.gloat.1"
-      },
-      "text": {
-        "en": "I could do this all day. You can't.",
-        "de": "Ich könnte das den ganzen Tag machen. Du nicht."
-      },
-      "hash": {
-        "en": "93ad5fce3908199439fd1bd28844af56b9df3a890198c381d07ceae76922a186",
-        "de": "1b110ac2dcaae701bbabcaaf4c25c1116ca11ac1c3e1cec0b7745a0e247706a9"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Ich könnte das den ganzen Tag machen. Du nicht.",
-        "en": "I could do this all day. You can't."
-      }
-    },
-    {
-      "id": "pirate-ace-b.pilots.pilot_lines.flamboyant.gloat.2",
-      "speaker": "pirate-ace-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.flamboyant.gloat.2"
-      },
-      "text": {
-        "en": "Is that your best? It's adorable.",
-        "de": "Das war dein Bestes? Wie niedlich."
-      },
-      "hash": {
-        "en": "5396d5033e05e5c342e5cdf4b4223882316f9b7a573961e04111531189d0c38d",
-        "de": "c29f2b2a9b3d6f9318d9e1ac97b85bc32ef397f4bbb4e56741497bcc549a15e2"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Das war dein Bestes? Wie niedlich.",
-        "en": "Is that your best? It's adorable."
       }
     },
     {
@@ -24754,29 +24478,6 @@
       }
     },
     {
-      "id": "pirate-ace-b.pilots.pilot_lines.flamboyant.pressed.1",
-      "speaker": "pirate-ace-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.flamboyant.pressed.1"
-      },
-      "text": {
-        "en": "I've flown through worse than you, darling.",
-        "de": "Ich habe schon Schlimmeres überstanden als dich, Liebling."
-      },
-      "hash": {
-        "en": "eaa77590d76cc857b65a6673691550cae112b14159722f3b7ea66547e261f25f",
-        "de": "e0c7c02b5014fa70fd5f23a2cd16e73ea1ee6fcffa66dc39191ae6833152ee11"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Ich habe schon Schlimmeres überstanden als dich, Liebling.",
-        "en": "I've flown through worse than you, darling."
-      }
-    },
-    {
       "id": "pirate-ace-b.pilots.pilot_lines.flamboyant.pressed.2",
       "speaker": "pirate-ace-b",
       "context": "radio",
@@ -24800,29 +24501,6 @@
       }
     },
     {
-      "id": "pirate-ace-b.pilots.pilot_lines.flamboyant.proximity.0",
-      "speaker": "pirate-ace-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.flamboyant.proximity.0"
-      },
-      "text": {
-        "en": "Oh, a visitor. How wonderful.",
-        "de": "Oh, ein Besucher. Wie reizend."
-      },
-      "hash": {
-        "en": "ef0f6a631aae7b156b9d9ad20376d29dfffd4dec147f7111bd8c431ff15a0560",
-        "de": "d98402089873fbc0d053339d036bb58baf9d74d2b509db1ab4b67ddfa2453306"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Oh, ein Besucher. Wie reizend.",
-        "en": "Oh, a visitor. How wonderful."
-      }
-    },
-    {
       "id": "pirate-ace-b.pilots.pilot_lines.flamboyant.proximity.1",
       "speaker": "pirate-ace-b",
       "context": "radio",
@@ -24843,29 +24521,6 @@
       "spoken": {
         "de": "Komm näher – ich beiße nicht. Meistens.",
         "en": "Come closer — I don't bite. Much."
-      }
-    },
-    {
-      "id": "pirate-ace-b.pilots.pilot_lines.flamboyant.proximity.2",
-      "speaker": "pirate-ace-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.flamboyant.proximity.2"
-      },
-      "text": {
-        "en": "We should do this more often, you and I.",
-        "de": "Das sollten wir öfter tun, du und ich."
-      },
-      "hash": {
-        "en": "8a8c772f624e8518ce0bdc1e649465e380ef123d61369478f0aa7dc90957e2aa",
-        "de": "f882ebb321f07b52b9ca3f4055c849bf2cf68dda523cd0e8918b8a8797bc4242"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Das sollten wir öfter tun, du und ich.",
-        "en": "We should do this more often, you and one."
       }
     },
     {
@@ -25237,29 +24892,6 @@
       }
     },
     {
-      "id": "pirate-ace-b.pilots.pilot_lines.flamboyant.taunt.1",
-      "speaker": "pirate-ace-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.flamboyant.taunt.1"
-      },
-      "text": {
-        "en": "You fly almost as pretty as you die.",
-        "de": "Du fliegst fast so elegant, wie du stirbst."
-      },
-      "hash": {
-        "en": "f8300cffb2cb0d397496a6f4cb08f7b5fa431aa09477052f0a1313a65b904e88",
-        "de": "637880e636931abc827dd6afb96f9d83393640de9d5b86d92f4ae3b88ca903ed"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Du fliegst fast so elegant, wie du stirbst.",
-        "en": "You fly almost as pretty as you die."
-      }
-    },
-    {
       "id": "pirate-ace-b.pilots.pilot_lines.flamboyant.taunt.2",
       "speaker": "pirate-ace-b",
       "context": "radio",
@@ -25283,29 +24915,6 @@
       }
     },
     {
-      "id": "pirate-ace-b.pilots.pilot_lines.flamboyant.taunt.3",
-      "speaker": "pirate-ace-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.flamboyant.taunt.3"
-      },
-      "text": {
-        "en": "This is art. You're just the canvas.",
-        "de": "Das ist Kunst. Du bist nur die Leinwand."
-      },
-      "hash": {
-        "en": "f623e2f44f6e146f0a7e80c02228e8de4dd5c1abccd796baaca8ceb92dac745b",
-        "de": "72c7ee5c111ac2d5c11ba6ab77c2e2324d0ed5eaff0291d889c508d64167d7f5"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Das ist Kunst. Du bist nur die Leinwand.",
-        "en": "This is art. You're just the canvas."
-      }
-    },
-    {
       "id": "pirate-ace-b.pilots.pilot_lines.flamboyant.taunt.4",
       "speaker": "pirate-ace-b",
       "context": "radio",
@@ -25326,52 +24935,6 @@
       "spoken": {
         "de": "Versuch mitzuhalten, Liebling.",
         "en": "Try to keep up, darling."
-      }
-    },
-    {
-      "id": "pirate-ace-b.pilots.pilot_lines.flamboyant.taunt.5",
-      "speaker": "pirate-ace-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.flamboyant.taunt.5"
-      },
-      "text": {
-        "en": "I do love a warm target.",
-        "de": "Ich liebe Ziele, die noch warm sind."
-      },
-      "hash": {
-        "en": "bf0871679fd897df314cf40097c5d0086f422cffe643548a1151b5808258d56e",
-        "de": "e6f33522b5c0a2a5f6cbf582320beb11f7743099ce7f7188e0b2afc3eeb42d3e"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Ich liebe Ziele, die noch warm sind.",
-        "en": "I do love a warm target."
-      }
-    },
-    {
-      "id": "pirate-ace-b.pilots.pilot_lines.flamboyant.taunt.6",
-      "speaker": "pirate-ace-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.flamboyant.taunt.6"
-      },
-      "text": {
-        "en": "Watch closely — I only do this once.",
-        "de": "Sieh genau hin – das gibt’s nur einmal."
-      },
-      "hash": {
-        "en": "0047d5158a32f6d03cbbaa9b8f0f1634626cdd7708fdbf1e61c603e75f7fe12a",
-        "de": "35e70c0597d017b460b1177f5544ae8796897ebf6c58e21438738e25770cbc68"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Sieh genau hin – das gibt’s nur einmal.",
-        "en": "Watch closely — I only do this once."
       }
     },
     {
@@ -26736,29 +26299,6 @@
       }
     },
     {
-      "id": "pirate-aggressive-c.pilots.pilot_lines.ace.gloat.0",
-      "speaker": "pirate-aggressive-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.ace.gloat.0"
-      },
-      "text": {
-        "en": "You were dead the moment you crossed me.",
-        "de": "Du warst erledigt, sobald du dich mit mir angelegt hast."
-      },
-      "hash": {
-        "en": "94ab14081a6ce699a585c76ba92c5c8e747f2e9f72837d68e86c1633132e9db0",
-        "de": "562e5f9b8f9084e54ad9076efbdaf898fe0b4d5528cd9fd3153c45e2ce0253c3"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Du warst erledigt, sobald du dich mit mir angelegt hast.",
-        "en": "You were dead the moment you crossed me."
-      }
-    },
-    {
       "id": "pirate-aggressive-c.pilots.pilot_lines.ace.gloat.1",
       "speaker": "pirate-aggressive-c",
       "context": "radio",
@@ -26848,75 +26388,6 @@
       "spoken": {
         "de": "Den hast du nicht kommen sehen, was?",
         "en": "Didn't see that one, did you?"
-      }
-    },
-    {
-      "id": "pirate-aggressive-c.pilots.pilot_lines.ace.taunt.2",
-      "speaker": "pirate-aggressive-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.ace.taunt.2"
-      },
-      "text": {
-        "en": "You should have run while you could.",
-        "de": "Du hättest fliehen sollen, solange du konntest."
-      },
-      "hash": {
-        "en": "774fbe0a62e30d23429a05582a8ed3224ca0e62a6661787e1a5cdae75bb4f46e",
-        "de": "09ca2e372d7423ffeb4abc4581db7ab3f8aaa660882651753a09d6b674e649c2"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Du hättest fliehen sollen, solange du konntest.",
-        "en": "You should have run while you could."
-      }
-    },
-    {
-      "id": "pirate-aggressive-c.pilots.pilot_lines.ace.taunt.3",
-      "speaker": "pirate-aggressive-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.ace.taunt.3"
-      },
-      "text": {
-        "en": "That was me holding back.",
-        "de": "Dabei habe ich mich noch zurückgehalten."
-      },
-      "hash": {
-        "en": "0f704d23cfe383e6e5766452b3bde897ea029496776f8069bcee2468d5a4da6b",
-        "de": "6f3bf91c656e44262451dfb47c8422492631dbeb6301ba1841c5b1b3df499c56"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Dabei habe ich mich noch zurückgehalten.",
-        "en": "That was me holding back."
-      }
-    },
-    {
-      "id": "pirate-aggressive-c.pilots.pilot_lines.ace.taunt.4",
-      "speaker": "pirate-aggressive-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.ace.taunt.4"
-      },
-      "text": {
-        "en": "Your hull just bought me a drink.",
-        "de": "Von deinem Kopfgeld gönne ich mir einen Drink."
-      },
-      "hash": {
-        "en": "c3b62fb0437504b4f44908a889d011a6aea913e7ca8209df35719f911273ec0d",
-        "de": "604af32bcde8e2a9aeb0522b0c1a3903cac0df93e70d2f608a2b3bf33eb222a6"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Von deinem Kopfgeld gönne ich mir einen Drink.",
-        "en": "Your hull just bought me a drink."
       }
     },
     {
@@ -27058,52 +26529,6 @@
       }
     },
     {
-      "id": "pirate-aggressive-c.pilots.pilot_lines.aggressive.contact.0",
-      "speaker": "pirate-aggressive-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.aggressive.contact.0"
-      },
-      "text": {
-        "en": "Fresh meat.",
-        "de": "Frischfleisch."
-      },
-      "hash": {
-        "en": "9c702ea70b2e413a4dd145633fcfc55c70ca7b9ad55ca09e0eee3de138a4abf1",
-        "de": "a8af7ca4a97ca4a4f62b28ce28293ab489f358ce843f1d3bfbc781500aae6783"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Frischfleisch.",
-        "en": "Fresh meat."
-      }
-    },
-    {
-      "id": "pirate-aggressive-c.pilots.pilot_lines.aggressive.contact.1",
-      "speaker": "pirate-aggressive-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.aggressive.contact.1"
-      },
-      "text": {
-        "en": "This is my space. My rules.",
-        "de": "Das ist mein Revier. Meine Regeln."
-      },
-      "hash": {
-        "en": "fd00b39c9c3443b83df65126aeb7814da92293fa89d322bc4aa45e801dcca182",
-        "de": "f135c29ff9ec01b43a67909f938c1af51d2dc2b2bbc196d6627794835feeacf9"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Das ist mein Revier. Meine Regeln.",
-        "en": "This is my space. My rules."
-      }
-    },
-    {
       "id": "pirate-aggressive-c.pilots.pilot_lines.aggressive.contact.2",
       "speaker": "pirate-aggressive-c",
       "context": "radio",
@@ -27239,29 +26664,6 @@
       "spoken": {
         "de": "Schon Panik?",
         "en": "Panicking yet?"
-      }
-    },
-    {
-      "id": "pirate-aggressive-c.pilots.pilot_lines.aggressive.gloat.1",
-      "speaker": "pirate-aggressive-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.aggressive.gloat.1"
-      },
-      "text": {
-        "en": "That's it. Keep flailing.",
-        "de": "Genau. Zappel weiter."
-      },
-      "hash": {
-        "en": "39be43995bde5e1652a64429997bac59802403ca2841637dc6824e9cc22d0264",
-        "de": "bec1e2c1c012571d599d641edf001ae5ee43e5d4749b11d23e7505cb70e7f97b"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Genau. Zappel weiter.",
-        "en": "That's it. Keep flailing."
       }
     },
     {
@@ -27449,52 +26851,6 @@
       }
     },
     {
-      "id": "pirate-aggressive-c.pilots.pilot_lines.aggressive.pressed.1",
-      "speaker": "pirate-aggressive-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.aggressive.pressed.1"
-      },
-      "text": {
-        "en": "I've lost better ships than yours in worse fights.",
-        "de": "Ich habe bessere Schiffe in schlimmeren Kämpfen verloren."
-      },
-      "hash": {
-        "en": "797eceef13d0ff695c27c978af955784a98d8747246ceda1934b38973948b559",
-        "de": "e71bf8e7adf67cfcb7f52981618dd3dc4b405e0d2b89fc04363850283efb9c88"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Ich habe bessere Schiffe in schlimmeren Kämpfen verloren.",
-        "en": "I've lost better ships than yours in worse fights."
-      }
-    },
-    {
-      "id": "pirate-aggressive-c.pilots.pilot_lines.aggressive.pressed.2",
-      "speaker": "pirate-aggressive-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.aggressive.pressed.2"
-      },
-      "text": {
-        "en": "Keep pushing. See what happens.",
-        "de": "Dräng nur weiter. Dann siehst du, was passiert."
-      },
-      "hash": {
-        "en": "f887c0f1d3c220870f648f8f0b8257a87b5c9bf9b70789196b8b30ad266e1d6c",
-        "de": "1b9af828acde5dc50afef12bde93e1aca5fcd93a713adedefe1de2777f63ef1f"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Dräng nur weiter. Dann siehst du, was passiert.",
-        "en": "Keep pushing. See what happens."
-      }
-    },
-    {
       "id": "pirate-aggressive-c.pilots.pilot_lines.aggressive.pressed.3",
       "speaker": "pirate-aggressive-c",
       "context": "radio",
@@ -27518,29 +26874,6 @@
       }
     },
     {
-      "id": "pirate-aggressive-c.pilots.pilot_lines.aggressive.proximity.0",
-      "speaker": "pirate-aggressive-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.aggressive.proximity.0"
-      },
-      "text": {
-        "en": "You're in my space.",
-        "de": "Du bist in meinem Revier."
-      },
-      "hash": {
-        "en": "a4b7b5bb5fb8406b9305e39120a0b1bc89427a8c0139cc3e457bd7870d5c7dff",
-        "de": "8fa3b9c9bdd3978641f100a3f236f573eae7aed2910e0a675610af98583c74fe"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Du bist in meinem Revier.",
-        "en": "You're in my space."
-      }
-    },
-    {
       "id": "pirate-aggressive-c.pilots.pilot_lines.aggressive.proximity.1",
       "speaker": "pirate-aggressive-c",
       "context": "radio",
@@ -27561,29 +26894,6 @@
       "spoken": {
         "de": "Näher. Na komm.",
         "en": "Closer. Come on."
-      }
-    },
-    {
-      "id": "pirate-aggressive-c.pilots.pilot_lines.aggressive.proximity.2",
-      "speaker": "pirate-aggressive-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.aggressive.proximity.2"
-      },
-      "text": {
-        "en": "That's close. Keep coming.",
-        "de": "Das ist nah. Komm ruhig weiter."
-      },
-      "hash": {
-        "en": "462a084de68e81a08021611b15b0ad7b158fb9248b7978d72970c5b4f4e12c1d",
-        "de": "76141d9c8ccc9ccc37e58967f80dd486ab57d26e508644650b65efa86f31b9a7"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Das ist nah. Komm ruhig weiter.",
-        "en": "That's close. Keep coming."
       }
     },
     {
@@ -27955,29 +27265,6 @@
       }
     },
     {
-      "id": "pirate-aggressive-c.pilots.pilot_lines.aggressive.threat.1",
-      "speaker": "pirate-aggressive-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.aggressive.threat.1"
-      },
-      "text": {
-        "en": "No quarter. No mercy.",
-        "de": "Kein Pardon. Keine Gnade."
-      },
-      "hash": {
-        "en": "052cc0c0c3d2708f8a3d873aef90c39dd581234f982c5d9b417b91f4f6c1a38e",
-        "de": "cbbca592f1e807e5f3fb58c9be96ca5b592b64490af19888a3219eaaec9bd676"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Kein Pardon. Keine Gnade.",
-        "en": "No quarter. No mercy."
-      }
-    },
-    {
       "id": "pirate-aggressive-c.pilots.pilot_lines.aggressive.threat.2",
       "speaker": "pirate-aggressive-c",
       "context": "radio",
@@ -27998,75 +27285,6 @@
       "spoken": {
         "de": "Du kommst mir nicht davon.",
         "en": "You're not getting away."
-      }
-    },
-    {
-      "id": "pirate-aggressive-c.pilots.pilot_lines.aggressive.threat.3",
-      "speaker": "pirate-aggressive-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.aggressive.threat.3"
-      },
-      "text": {
-        "en": "Burn for me.",
-        "de": "Brenn für mich."
-      },
-      "hash": {
-        "en": "049bce4e3e94e404c47c715be97c68a087a93ecda0a815cd4928de462ab232c8",
-        "de": "ffb8ea4f0ada2aaa07e2ce9dca25e55c7fb1c5e04840a6f137cda571f69e31bd"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Brenn für mich.",
-        "en": "Burn for me."
-      }
-    },
-    {
-      "id": "pirate-aggressive-c.pilots.pilot_lines.aggressive.threat.4",
-      "speaker": "pirate-aggressive-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.aggressive.threat.4"
-      },
-      "text": {
-        "en": "I've scraped better pilots off my hull.",
-        "de": "Bessere Piloten hab ich schon von meiner Hülle gekratzt."
-      },
-      "hash": {
-        "en": "7f07bd28823af275c56e0c61669108d4cd8386291ded21cb8b0a3f0bb7a092a9",
-        "de": "17f34afe3730188af6454d9a3f562297f396e97b0957e612acfb727018411f69"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Bessere Piloten hab ich schon von meiner Hülle gekratzt.",
-        "en": "I've scraped better pilots off my hull."
-      }
-    },
-    {
-      "id": "pirate-aggressive-c.pilots.pilot_lines.aggressive.threat.5",
-      "speaker": "pirate-aggressive-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.aggressive.threat.5"
-      },
-      "text": {
-        "en": "Say your prayers.",
-        "de": "Sprich dein Gebet."
-      },
-      "hash": {
-        "en": "37cae3f1c4fc9b066db55cad70bf3de5924f1a5732bd88e2b44986c70a3cd537",
-        "de": "7a85e0165347d27be42af9f5bd0b3da9cf7fd7399efdc84b6e89cc03d5d96434"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Sprich dein Gebet.",
-        "en": "Say your prayers."
       }
     },
     {
@@ -29454,29 +28672,6 @@
       }
     },
     {
-      "id": "pirate-flamboyant-c.pilots.pilot_lines.ace.gloat.0",
-      "speaker": "pirate-flamboyant-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.ace.gloat.0"
-      },
-      "text": {
-        "en": "You were dead the moment you crossed me.",
-        "de": "Du warst erledigt, sobald du dich mit mir angelegt hast."
-      },
-      "hash": {
-        "en": "94ab14081a6ce699a585c76ba92c5c8e747f2e9f72837d68e86c1633132e9db0",
-        "de": "562e5f9b8f9084e54ad9076efbdaf898fe0b4d5528cd9fd3153c45e2ce0253c3"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Du warst erledigt, sobald du dich mit mir angelegt hast.",
-        "en": "You were dead the moment you crossed me."
-      }
-    },
-    {
       "id": "pirate-flamboyant-c.pilots.pilot_lines.ace.gloat.1",
       "speaker": "pirate-flamboyant-c",
       "context": "radio",
@@ -29566,75 +28761,6 @@
       "spoken": {
         "de": "Den hast du nicht kommen sehen, was?",
         "en": "Didn't see that one, did you?"
-      }
-    },
-    {
-      "id": "pirate-flamboyant-c.pilots.pilot_lines.ace.taunt.2",
-      "speaker": "pirate-flamboyant-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.ace.taunt.2"
-      },
-      "text": {
-        "en": "You should have run while you could.",
-        "de": "Du hättest fliehen sollen, solange du konntest."
-      },
-      "hash": {
-        "en": "774fbe0a62e30d23429a05582a8ed3224ca0e62a6661787e1a5cdae75bb4f46e",
-        "de": "09ca2e372d7423ffeb4abc4581db7ab3f8aaa660882651753a09d6b674e649c2"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Du hättest fliehen sollen, solange du konntest.",
-        "en": "You should have run while you could."
-      }
-    },
-    {
-      "id": "pirate-flamboyant-c.pilots.pilot_lines.ace.taunt.3",
-      "speaker": "pirate-flamboyant-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.ace.taunt.3"
-      },
-      "text": {
-        "en": "That was me holding back.",
-        "de": "Dabei habe ich mich noch zurückgehalten."
-      },
-      "hash": {
-        "en": "0f704d23cfe383e6e5766452b3bde897ea029496776f8069bcee2468d5a4da6b",
-        "de": "6f3bf91c656e44262451dfb47c8422492631dbeb6301ba1841c5b1b3df499c56"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Dabei habe ich mich noch zurückgehalten.",
-        "en": "That was me holding back."
-      }
-    },
-    {
-      "id": "pirate-flamboyant-c.pilots.pilot_lines.ace.taunt.4",
-      "speaker": "pirate-flamboyant-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.ace.taunt.4"
-      },
-      "text": {
-        "en": "Your hull just bought me a drink.",
-        "de": "Von deinem Kopfgeld gönne ich mir einen Drink."
-      },
-      "hash": {
-        "en": "c3b62fb0437504b4f44908a889d011a6aea913e7ca8209df35719f911273ec0d",
-        "de": "604af32bcde8e2a9aeb0522b0c1a3903cac0df93e70d2f608a2b3bf33eb222a6"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Von deinem Kopfgeld gönne ich mir einen Drink.",
-        "en": "Your hull just bought me a drink."
       }
     },
     {
@@ -29799,52 +28925,6 @@
       }
     },
     {
-      "id": "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.contact.1",
-      "speaker": "pirate-flamboyant-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.flamboyant.contact.1"
-      },
-      "text": {
-        "en": "Do you have any idea who you're facing?",
-        "de": "Weißt du überhaupt, wem du gegenüberstehst?"
-      },
-      "hash": {
-        "en": "7ceae6571931450596a44362f98fd44889ef67e5f63c81bec9ecbcffbabc8fb5",
-        "de": "442285e1e716c2163be22d1a71931c283e8aab8ff52ecc85669249594b3ab4a9"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Weißt du überhaupt, wem du gegenüberstehst?",
-        "en": "Do you have any idea who you're facing?"
-      }
-    },
-    {
-      "id": "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.contact.2",
-      "speaker": "pirate-flamboyant-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.flamboyant.contact.2"
-      },
-      "text": {
-        "en": "En garde, sweetheart.",
-        "de": "En garde, Schätzchen."
-      },
-      "hash": {
-        "en": "b54d552dfad93b8ffb8fbef67d6401539bc2f2f9380bf8568bb1e51209cc2db2",
-        "de": "6dc706d24ee03929322194eb50c811d6c610a9a97b558d27f487ac20e5b5e1e0"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "En garde, Schätzchen.",
-        "en": "En garde, sweetheart."
-      }
-    },
-    {
       "id": "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.contact.3",
       "speaker": "pirate-flamboyant-c",
       "context": "radio",
@@ -29957,52 +29037,6 @@
       "spoken": {
         "de": "Du brichst ganz wunderbar auseinander.",
         "en": "You're falling apart beautifully."
-      }
-    },
-    {
-      "id": "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.gloat.1",
-      "speaker": "pirate-flamboyant-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.flamboyant.gloat.1"
-      },
-      "text": {
-        "en": "I could do this all day. You can't.",
-        "de": "Ich könnte das den ganzen Tag machen. Du nicht."
-      },
-      "hash": {
-        "en": "93ad5fce3908199439fd1bd28844af56b9df3a890198c381d07ceae76922a186",
-        "de": "1b110ac2dcaae701bbabcaaf4c25c1116ca11ac1c3e1cec0b7745a0e247706a9"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Ich könnte das den ganzen Tag machen. Du nicht.",
-        "en": "I could do this all day. You can't."
-      }
-    },
-    {
-      "id": "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.gloat.2",
-      "speaker": "pirate-flamboyant-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.flamboyant.gloat.2"
-      },
-      "text": {
-        "en": "Is that your best? It's adorable.",
-        "de": "Das war dein Bestes? Wie niedlich."
-      },
-      "hash": {
-        "en": "5396d5033e05e5c342e5cdf4b4223882316f9b7a573961e04111531189d0c38d",
-        "de": "c29f2b2a9b3d6f9318d9e1ac97b85bc32ef397f4bbb4e56741497bcc549a15e2"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Das war dein Bestes? Wie niedlich.",
-        "en": "Is that your best? It's adorable."
       }
     },
     {
@@ -30190,29 +29224,6 @@
       }
     },
     {
-      "id": "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.pressed.1",
-      "speaker": "pirate-flamboyant-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.flamboyant.pressed.1"
-      },
-      "text": {
-        "en": "I've flown through worse than you, darling.",
-        "de": "Ich habe schon Schlimmeres überstanden als dich, Liebling."
-      },
-      "hash": {
-        "en": "eaa77590d76cc857b65a6673691550cae112b14159722f3b7ea66547e261f25f",
-        "de": "e0c7c02b5014fa70fd5f23a2cd16e73ea1ee6fcffa66dc39191ae6833152ee11"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Ich habe schon Schlimmeres überstanden als dich, Liebling.",
-        "en": "I've flown through worse than you, darling."
-      }
-    },
-    {
       "id": "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.pressed.2",
       "speaker": "pirate-flamboyant-c",
       "context": "radio",
@@ -30236,29 +29247,6 @@
       }
     },
     {
-      "id": "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.proximity.0",
-      "speaker": "pirate-flamboyant-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.flamboyant.proximity.0"
-      },
-      "text": {
-        "en": "Oh, a visitor. How wonderful.",
-        "de": "Oh, ein Besucher. Wie reizend."
-      },
-      "hash": {
-        "en": "ef0f6a631aae7b156b9d9ad20376d29dfffd4dec147f7111bd8c431ff15a0560",
-        "de": "d98402089873fbc0d053339d036bb58baf9d74d2b509db1ab4b67ddfa2453306"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Oh, ein Besucher. Wie reizend.",
-        "en": "Oh, a visitor. How wonderful."
-      }
-    },
-    {
       "id": "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.proximity.1",
       "speaker": "pirate-flamboyant-c",
       "context": "radio",
@@ -30279,29 +29267,6 @@
       "spoken": {
         "de": "Komm näher – ich beiße nicht. Meistens.",
         "en": "Come closer — I don't bite. Much."
-      }
-    },
-    {
-      "id": "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.proximity.2",
-      "speaker": "pirate-flamboyant-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.flamboyant.proximity.2"
-      },
-      "text": {
-        "en": "We should do this more often, you and I.",
-        "de": "Das sollten wir öfter tun, du und ich."
-      },
-      "hash": {
-        "en": "8a8c772f624e8518ce0bdc1e649465e380ef123d61369478f0aa7dc90957e2aa",
-        "de": "f882ebb321f07b52b9ca3f4055c849bf2cf68dda523cd0e8918b8a8797bc4242"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Das sollten wir öfter tun, du und ich.",
-        "en": "We should do this more often, you and one."
       }
     },
     {
@@ -30673,29 +29638,6 @@
       }
     },
     {
-      "id": "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.taunt.1",
-      "speaker": "pirate-flamboyant-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.flamboyant.taunt.1"
-      },
-      "text": {
-        "en": "You fly almost as pretty as you die.",
-        "de": "Du fliegst fast so elegant, wie du stirbst."
-      },
-      "hash": {
-        "en": "f8300cffb2cb0d397496a6f4cb08f7b5fa431aa09477052f0a1313a65b904e88",
-        "de": "637880e636931abc827dd6afb96f9d83393640de9d5b86d92f4ae3b88ca903ed"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Du fliegst fast so elegant, wie du stirbst.",
-        "en": "You fly almost as pretty as you die."
-      }
-    },
-    {
       "id": "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.taunt.2",
       "speaker": "pirate-flamboyant-c",
       "context": "radio",
@@ -30719,29 +29661,6 @@
       }
     },
     {
-      "id": "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.taunt.3",
-      "speaker": "pirate-flamboyant-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.flamboyant.taunt.3"
-      },
-      "text": {
-        "en": "This is art. You're just the canvas.",
-        "de": "Das ist Kunst. Du bist nur die Leinwand."
-      },
-      "hash": {
-        "en": "f623e2f44f6e146f0a7e80c02228e8de4dd5c1abccd796baaca8ceb92dac745b",
-        "de": "72c7ee5c111ac2d5c11ba6ab77c2e2324d0ed5eaff0291d889c508d64167d7f5"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Das ist Kunst. Du bist nur die Leinwand.",
-        "en": "This is art. You're just the canvas."
-      }
-    },
-    {
       "id": "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.taunt.4",
       "speaker": "pirate-flamboyant-c",
       "context": "radio",
@@ -30762,52 +29681,6 @@
       "spoken": {
         "de": "Versuch mitzuhalten, Liebling.",
         "en": "Try to keep up, darling."
-      }
-    },
-    {
-      "id": "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.taunt.5",
-      "speaker": "pirate-flamboyant-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.flamboyant.taunt.5"
-      },
-      "text": {
-        "en": "I do love a warm target.",
-        "de": "Ich liebe Ziele, die noch warm sind."
-      },
-      "hash": {
-        "en": "bf0871679fd897df314cf40097c5d0086f422cffe643548a1151b5808258d56e",
-        "de": "e6f33522b5c0a2a5f6cbf582320beb11f7743099ce7f7188e0b2afc3eeb42d3e"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Ich liebe Ziele, die noch warm sind.",
-        "en": "I do love a warm target."
-      }
-    },
-    {
-      "id": "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.taunt.6",
-      "speaker": "pirate-flamboyant-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.flamboyant.taunt.6"
-      },
-      "text": {
-        "en": "Watch closely — I only do this once.",
-        "de": "Sieh genau hin – das gibt’s nur einmal."
-      },
-      "hash": {
-        "en": "0047d5158a32f6d03cbbaa9b8f0f1634626cdd7708fdbf1e61c603e75f7fe12a",
-        "de": "35e70c0597d017b460b1177f5544ae8796897ebf6c58e21438738e25770cbc68"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Sieh genau hin – das gibt’s nur einmal.",
-        "en": "Watch closely — I only do this once."
       }
     },
     {
@@ -32172,29 +31045,6 @@
       }
     },
     {
-      "id": "pirate-novice-a.pilots.pilot_lines.ace.gloat.0",
-      "speaker": "pirate-novice-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.ace.gloat.0"
-      },
-      "text": {
-        "en": "You were dead the moment you crossed me.",
-        "de": "Du warst erledigt, sobald du dich mit mir angelegt hast."
-      },
-      "hash": {
-        "en": "94ab14081a6ce699a585c76ba92c5c8e747f2e9f72837d68e86c1633132e9db0",
-        "de": "562e5f9b8f9084e54ad9076efbdaf898fe0b4d5528cd9fd3153c45e2ce0253c3"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Du warst erledigt, sobald du dich mit mir angelegt hast.",
-        "en": "You were dead the moment you crossed me."
-      }
-    },
-    {
       "id": "pirate-novice-a.pilots.pilot_lines.ace.gloat.1",
       "speaker": "pirate-novice-a",
       "context": "radio",
@@ -32284,75 +31134,6 @@
       "spoken": {
         "de": "Den hast du nicht kommen sehen, was?",
         "en": "Didn't see that one, did you?"
-      }
-    },
-    {
-      "id": "pirate-novice-a.pilots.pilot_lines.ace.taunt.2",
-      "speaker": "pirate-novice-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.ace.taunt.2"
-      },
-      "text": {
-        "en": "You should have run while you could.",
-        "de": "Du hättest fliehen sollen, solange du konntest."
-      },
-      "hash": {
-        "en": "774fbe0a62e30d23429a05582a8ed3224ca0e62a6661787e1a5cdae75bb4f46e",
-        "de": "09ca2e372d7423ffeb4abc4581db7ab3f8aaa660882651753a09d6b674e649c2"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Du hättest fliehen sollen, solange du konntest.",
-        "en": "You should have run while you could."
-      }
-    },
-    {
-      "id": "pirate-novice-a.pilots.pilot_lines.ace.taunt.3",
-      "speaker": "pirate-novice-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.ace.taunt.3"
-      },
-      "text": {
-        "en": "That was me holding back.",
-        "de": "Dabei habe ich mich noch zurückgehalten."
-      },
-      "hash": {
-        "en": "0f704d23cfe383e6e5766452b3bde897ea029496776f8069bcee2468d5a4da6b",
-        "de": "6f3bf91c656e44262451dfb47c8422492631dbeb6301ba1841c5b1b3df499c56"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Dabei habe ich mich noch zurückgehalten.",
-        "en": "That was me holding back."
-      }
-    },
-    {
-      "id": "pirate-novice-a.pilots.pilot_lines.ace.taunt.4",
-      "speaker": "pirate-novice-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.ace.taunt.4"
-      },
-      "text": {
-        "en": "Your hull just bought me a drink.",
-        "de": "Von deinem Kopfgeld gönne ich mir einen Drink."
-      },
-      "hash": {
-        "en": "c3b62fb0437504b4f44908a889d011a6aea913e7ca8209df35719f911273ec0d",
-        "de": "604af32bcde8e2a9aeb0522b0c1a3903cac0df93e70d2f608a2b3bf33eb222a6"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Von deinem Kopfgeld gönne ich mir einen Drink.",
-        "en": "Your hull just bought me a drink."
       }
     },
     {
@@ -32494,52 +31275,6 @@
       }
     },
     {
-      "id": "pirate-novice-a.pilots.pilot_lines.aggressive.contact.0",
-      "speaker": "pirate-novice-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.aggressive.contact.0"
-      },
-      "text": {
-        "en": "Fresh meat.",
-        "de": "Frischfleisch."
-      },
-      "hash": {
-        "en": "9c702ea70b2e413a4dd145633fcfc55c70ca7b9ad55ca09e0eee3de138a4abf1",
-        "de": "a8af7ca4a97ca4a4f62b28ce28293ab489f358ce843f1d3bfbc781500aae6783"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Frischfleisch.",
-        "en": "Fresh meat."
-      }
-    },
-    {
-      "id": "pirate-novice-a.pilots.pilot_lines.aggressive.contact.1",
-      "speaker": "pirate-novice-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.aggressive.contact.1"
-      },
-      "text": {
-        "en": "This is my space. My rules.",
-        "de": "Das ist mein Revier. Meine Regeln."
-      },
-      "hash": {
-        "en": "fd00b39c9c3443b83df65126aeb7814da92293fa89d322bc4aa45e801dcca182",
-        "de": "f135c29ff9ec01b43a67909f938c1af51d2dc2b2bbc196d6627794835feeacf9"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Das ist mein Revier. Meine Regeln.",
-        "en": "This is my space. My rules."
-      }
-    },
-    {
       "id": "pirate-novice-a.pilots.pilot_lines.aggressive.contact.2",
       "speaker": "pirate-novice-a",
       "context": "radio",
@@ -32675,29 +31410,6 @@
       "spoken": {
         "de": "Schon Panik?",
         "en": "Panicking yet?"
-      }
-    },
-    {
-      "id": "pirate-novice-a.pilots.pilot_lines.aggressive.gloat.1",
-      "speaker": "pirate-novice-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.aggressive.gloat.1"
-      },
-      "text": {
-        "en": "That's it. Keep flailing.",
-        "de": "Genau. Zappel weiter."
-      },
-      "hash": {
-        "en": "39be43995bde5e1652a64429997bac59802403ca2841637dc6824e9cc22d0264",
-        "de": "bec1e2c1c012571d599d641edf001ae5ee43e5d4749b11d23e7505cb70e7f97b"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Genau. Zappel weiter.",
-        "en": "That's it. Keep flailing."
       }
     },
     {
@@ -32885,52 +31597,6 @@
       }
     },
     {
-      "id": "pirate-novice-a.pilots.pilot_lines.aggressive.pressed.1",
-      "speaker": "pirate-novice-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.aggressive.pressed.1"
-      },
-      "text": {
-        "en": "I've lost better ships than yours in worse fights.",
-        "de": "Ich habe bessere Schiffe in schlimmeren Kämpfen verloren."
-      },
-      "hash": {
-        "en": "797eceef13d0ff695c27c978af955784a98d8747246ceda1934b38973948b559",
-        "de": "e71bf8e7adf67cfcb7f52981618dd3dc4b405e0d2b89fc04363850283efb9c88"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Ich habe bessere Schiffe in schlimmeren Kämpfen verloren.",
-        "en": "I've lost better ships than yours in worse fights."
-      }
-    },
-    {
-      "id": "pirate-novice-a.pilots.pilot_lines.aggressive.pressed.2",
-      "speaker": "pirate-novice-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.aggressive.pressed.2"
-      },
-      "text": {
-        "en": "Keep pushing. See what happens.",
-        "de": "Dräng nur weiter. Dann siehst du, was passiert."
-      },
-      "hash": {
-        "en": "f887c0f1d3c220870f648f8f0b8257a87b5c9bf9b70789196b8b30ad266e1d6c",
-        "de": "1b9af828acde5dc50afef12bde93e1aca5fcd93a713adedefe1de2777f63ef1f"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Dräng nur weiter. Dann siehst du, was passiert.",
-        "en": "Keep pushing. See what happens."
-      }
-    },
-    {
       "id": "pirate-novice-a.pilots.pilot_lines.aggressive.pressed.3",
       "speaker": "pirate-novice-a",
       "context": "radio",
@@ -32954,29 +31620,6 @@
       }
     },
     {
-      "id": "pirate-novice-a.pilots.pilot_lines.aggressive.proximity.0",
-      "speaker": "pirate-novice-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.aggressive.proximity.0"
-      },
-      "text": {
-        "en": "You're in my space.",
-        "de": "Du bist in meinem Revier."
-      },
-      "hash": {
-        "en": "a4b7b5bb5fb8406b9305e39120a0b1bc89427a8c0139cc3e457bd7870d5c7dff",
-        "de": "8fa3b9c9bdd3978641f100a3f236f573eae7aed2910e0a675610af98583c74fe"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Du bist in meinem Revier.",
-        "en": "You're in my space."
-      }
-    },
-    {
       "id": "pirate-novice-a.pilots.pilot_lines.aggressive.proximity.1",
       "speaker": "pirate-novice-a",
       "context": "radio",
@@ -32997,29 +31640,6 @@
       "spoken": {
         "de": "Näher. Na komm.",
         "en": "Closer. Come on."
-      }
-    },
-    {
-      "id": "pirate-novice-a.pilots.pilot_lines.aggressive.proximity.2",
-      "speaker": "pirate-novice-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.aggressive.proximity.2"
-      },
-      "text": {
-        "en": "That's close. Keep coming.",
-        "de": "Das ist nah. Komm ruhig weiter."
-      },
-      "hash": {
-        "en": "462a084de68e81a08021611b15b0ad7b158fb9248b7978d72970c5b4f4e12c1d",
-        "de": "76141d9c8ccc9ccc37e58967f80dd486ab57d26e508644650b65efa86f31b9a7"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Das ist nah. Komm ruhig weiter.",
-        "en": "That's close. Keep coming."
       }
     },
     {
@@ -33391,29 +32011,6 @@
       }
     },
     {
-      "id": "pirate-novice-a.pilots.pilot_lines.aggressive.threat.1",
-      "speaker": "pirate-novice-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.aggressive.threat.1"
-      },
-      "text": {
-        "en": "No quarter. No mercy.",
-        "de": "Kein Pardon. Keine Gnade."
-      },
-      "hash": {
-        "en": "052cc0c0c3d2708f8a3d873aef90c39dd581234f982c5d9b417b91f4f6c1a38e",
-        "de": "cbbca592f1e807e5f3fb58c9be96ca5b592b64490af19888a3219eaaec9bd676"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Kein Pardon. Keine Gnade.",
-        "en": "No quarter. No mercy."
-      }
-    },
-    {
       "id": "pirate-novice-a.pilots.pilot_lines.aggressive.threat.2",
       "speaker": "pirate-novice-a",
       "context": "radio",
@@ -33434,75 +32031,6 @@
       "spoken": {
         "de": "Du kommst mir nicht davon.",
         "en": "You're not getting away."
-      }
-    },
-    {
-      "id": "pirate-novice-a.pilots.pilot_lines.aggressive.threat.3",
-      "speaker": "pirate-novice-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.aggressive.threat.3"
-      },
-      "text": {
-        "en": "Burn for me.",
-        "de": "Brenn für mich."
-      },
-      "hash": {
-        "en": "049bce4e3e94e404c47c715be97c68a087a93ecda0a815cd4928de462ab232c8",
-        "de": "ffb8ea4f0ada2aaa07e2ce9dca25e55c7fb1c5e04840a6f137cda571f69e31bd"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Brenn für mich.",
-        "en": "Burn for me."
-      }
-    },
-    {
-      "id": "pirate-novice-a.pilots.pilot_lines.aggressive.threat.4",
-      "speaker": "pirate-novice-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.aggressive.threat.4"
-      },
-      "text": {
-        "en": "I've scraped better pilots off my hull.",
-        "de": "Bessere Piloten hab ich schon von meiner Hülle gekratzt."
-      },
-      "hash": {
-        "en": "7f07bd28823af275c56e0c61669108d4cd8386291ded21cb8b0a3f0bb7a092a9",
-        "de": "17f34afe3730188af6454d9a3f562297f396e97b0957e612acfb727018411f69"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Bessere Piloten hab ich schon von meiner Hülle gekratzt.",
-        "en": "I've scraped better pilots off my hull."
-      }
-    },
-    {
-      "id": "pirate-novice-a.pilots.pilot_lines.aggressive.threat.5",
-      "speaker": "pirate-novice-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.aggressive.threat.5"
-      },
-      "text": {
-        "en": "Say your prayers.",
-        "de": "Sprich dein Gebet."
-      },
-      "hash": {
-        "en": "37cae3f1c4fc9b066db55cad70bf3de5924f1a5732bd88e2b44986c70a3cd537",
-        "de": "7a85e0165347d27be42af9f5bd0b3da9cf7fd7399efdc84b6e89cc03d5d96434"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Sprich dein Gebet.",
-        "en": "Say your prayers."
       }
     },
     {
@@ -34890,29 +33418,6 @@
       }
     },
     {
-      "id": "pirate-novice-b.pilots.pilot_lines.ace.gloat.0",
-      "speaker": "pirate-novice-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.ace.gloat.0"
-      },
-      "text": {
-        "en": "You were dead the moment you crossed me.",
-        "de": "Du warst erledigt, sobald du dich mit mir angelegt hast."
-      },
-      "hash": {
-        "en": "94ab14081a6ce699a585c76ba92c5c8e747f2e9f72837d68e86c1633132e9db0",
-        "de": "562e5f9b8f9084e54ad9076efbdaf898fe0b4d5528cd9fd3153c45e2ce0253c3"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Du warst erledigt, sobald du dich mit mir angelegt hast.",
-        "en": "You were dead the moment you crossed me."
-      }
-    },
-    {
       "id": "pirate-novice-b.pilots.pilot_lines.ace.gloat.1",
       "speaker": "pirate-novice-b",
       "context": "radio",
@@ -35002,75 +33507,6 @@
       "spoken": {
         "de": "Den hast du nicht kommen sehen, was?",
         "en": "Didn't see that one, did you?"
-      }
-    },
-    {
-      "id": "pirate-novice-b.pilots.pilot_lines.ace.taunt.2",
-      "speaker": "pirate-novice-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.ace.taunt.2"
-      },
-      "text": {
-        "en": "You should have run while you could.",
-        "de": "Du hättest fliehen sollen, solange du konntest."
-      },
-      "hash": {
-        "en": "774fbe0a62e30d23429a05582a8ed3224ca0e62a6661787e1a5cdae75bb4f46e",
-        "de": "09ca2e372d7423ffeb4abc4581db7ab3f8aaa660882651753a09d6b674e649c2"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Du hättest fliehen sollen, solange du konntest.",
-        "en": "You should have run while you could."
-      }
-    },
-    {
-      "id": "pirate-novice-b.pilots.pilot_lines.ace.taunt.3",
-      "speaker": "pirate-novice-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.ace.taunt.3"
-      },
-      "text": {
-        "en": "That was me holding back.",
-        "de": "Dabei habe ich mich noch zurückgehalten."
-      },
-      "hash": {
-        "en": "0f704d23cfe383e6e5766452b3bde897ea029496776f8069bcee2468d5a4da6b",
-        "de": "6f3bf91c656e44262451dfb47c8422492631dbeb6301ba1841c5b1b3df499c56"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Dabei habe ich mich noch zurückgehalten.",
-        "en": "That was me holding back."
-      }
-    },
-    {
-      "id": "pirate-novice-b.pilots.pilot_lines.ace.taunt.4",
-      "speaker": "pirate-novice-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.ace.taunt.4"
-      },
-      "text": {
-        "en": "Your hull just bought me a drink.",
-        "de": "Von deinem Kopfgeld gönne ich mir einen Drink."
-      },
-      "hash": {
-        "en": "c3b62fb0437504b4f44908a889d011a6aea913e7ca8209df35719f911273ec0d",
-        "de": "604af32bcde8e2a9aeb0522b0c1a3903cac0df93e70d2f608a2b3bf33eb222a6"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Von deinem Kopfgeld gönne ich mir einen Drink.",
-        "en": "Your hull just bought me a drink."
       }
     },
     {
@@ -35235,52 +33671,6 @@
       }
     },
     {
-      "id": "pirate-novice-b.pilots.pilot_lines.flamboyant.contact.1",
-      "speaker": "pirate-novice-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.flamboyant.contact.1"
-      },
-      "text": {
-        "en": "Do you have any idea who you're facing?",
-        "de": "Weißt du überhaupt, wem du gegenüberstehst?"
-      },
-      "hash": {
-        "en": "7ceae6571931450596a44362f98fd44889ef67e5f63c81bec9ecbcffbabc8fb5",
-        "de": "442285e1e716c2163be22d1a71931c283e8aab8ff52ecc85669249594b3ab4a9"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Weißt du überhaupt, wem du gegenüberstehst?",
-        "en": "Do you have any idea who you're facing?"
-      }
-    },
-    {
-      "id": "pirate-novice-b.pilots.pilot_lines.flamboyant.contact.2",
-      "speaker": "pirate-novice-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.flamboyant.contact.2"
-      },
-      "text": {
-        "en": "En garde, sweetheart.",
-        "de": "En garde, Schätzchen."
-      },
-      "hash": {
-        "en": "b54d552dfad93b8ffb8fbef67d6401539bc2f2f9380bf8568bb1e51209cc2db2",
-        "de": "6dc706d24ee03929322194eb50c811d6c610a9a97b558d27f487ac20e5b5e1e0"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "En garde, Schätzchen.",
-        "en": "En garde, sweetheart."
-      }
-    },
-    {
       "id": "pirate-novice-b.pilots.pilot_lines.flamboyant.contact.3",
       "speaker": "pirate-novice-b",
       "context": "radio",
@@ -35393,52 +33783,6 @@
       "spoken": {
         "de": "Du brichst ganz wunderbar auseinander.",
         "en": "You're falling apart beautifully."
-      }
-    },
-    {
-      "id": "pirate-novice-b.pilots.pilot_lines.flamboyant.gloat.1",
-      "speaker": "pirate-novice-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.flamboyant.gloat.1"
-      },
-      "text": {
-        "en": "I could do this all day. You can't.",
-        "de": "Ich könnte das den ganzen Tag machen. Du nicht."
-      },
-      "hash": {
-        "en": "93ad5fce3908199439fd1bd28844af56b9df3a890198c381d07ceae76922a186",
-        "de": "1b110ac2dcaae701bbabcaaf4c25c1116ca11ac1c3e1cec0b7745a0e247706a9"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Ich könnte das den ganzen Tag machen. Du nicht.",
-        "en": "I could do this all day. You can't."
-      }
-    },
-    {
-      "id": "pirate-novice-b.pilots.pilot_lines.flamboyant.gloat.2",
-      "speaker": "pirate-novice-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.flamboyant.gloat.2"
-      },
-      "text": {
-        "en": "Is that your best? It's adorable.",
-        "de": "Das war dein Bestes? Wie niedlich."
-      },
-      "hash": {
-        "en": "5396d5033e05e5c342e5cdf4b4223882316f9b7a573961e04111531189d0c38d",
-        "de": "c29f2b2a9b3d6f9318d9e1ac97b85bc32ef397f4bbb4e56741497bcc549a15e2"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Das war dein Bestes? Wie niedlich.",
-        "en": "Is that your best? It's adorable."
       }
     },
     {
@@ -35626,29 +33970,6 @@
       }
     },
     {
-      "id": "pirate-novice-b.pilots.pilot_lines.flamboyant.pressed.1",
-      "speaker": "pirate-novice-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.flamboyant.pressed.1"
-      },
-      "text": {
-        "en": "I've flown through worse than you, darling.",
-        "de": "Ich habe schon Schlimmeres überstanden als dich, Liebling."
-      },
-      "hash": {
-        "en": "eaa77590d76cc857b65a6673691550cae112b14159722f3b7ea66547e261f25f",
-        "de": "e0c7c02b5014fa70fd5f23a2cd16e73ea1ee6fcffa66dc39191ae6833152ee11"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Ich habe schon Schlimmeres überstanden als dich, Liebling.",
-        "en": "I've flown through worse than you, darling."
-      }
-    },
-    {
       "id": "pirate-novice-b.pilots.pilot_lines.flamboyant.pressed.2",
       "speaker": "pirate-novice-b",
       "context": "radio",
@@ -35672,29 +33993,6 @@
       }
     },
     {
-      "id": "pirate-novice-b.pilots.pilot_lines.flamboyant.proximity.0",
-      "speaker": "pirate-novice-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.flamboyant.proximity.0"
-      },
-      "text": {
-        "en": "Oh, a visitor. How wonderful.",
-        "de": "Oh, ein Besucher. Wie reizend."
-      },
-      "hash": {
-        "en": "ef0f6a631aae7b156b9d9ad20376d29dfffd4dec147f7111bd8c431ff15a0560",
-        "de": "d98402089873fbc0d053339d036bb58baf9d74d2b509db1ab4b67ddfa2453306"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Oh, ein Besucher. Wie reizend.",
-        "en": "Oh, a visitor. How wonderful."
-      }
-    },
-    {
       "id": "pirate-novice-b.pilots.pilot_lines.flamboyant.proximity.1",
       "speaker": "pirate-novice-b",
       "context": "radio",
@@ -35715,29 +34013,6 @@
       "spoken": {
         "de": "Komm näher – ich beiße nicht. Meistens.",
         "en": "Come closer — I don't bite. Much."
-      }
-    },
-    {
-      "id": "pirate-novice-b.pilots.pilot_lines.flamboyant.proximity.2",
-      "speaker": "pirate-novice-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.flamboyant.proximity.2"
-      },
-      "text": {
-        "en": "We should do this more often, you and I.",
-        "de": "Das sollten wir öfter tun, du und ich."
-      },
-      "hash": {
-        "en": "8a8c772f624e8518ce0bdc1e649465e380ef123d61369478f0aa7dc90957e2aa",
-        "de": "f882ebb321f07b52b9ca3f4055c849bf2cf68dda523cd0e8918b8a8797bc4242"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Das sollten wir öfter tun, du und ich.",
-        "en": "We should do this more often, you and one."
       }
     },
     {
@@ -36109,29 +34384,6 @@
       }
     },
     {
-      "id": "pirate-novice-b.pilots.pilot_lines.flamboyant.taunt.1",
-      "speaker": "pirate-novice-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.flamboyant.taunt.1"
-      },
-      "text": {
-        "en": "You fly almost as pretty as you die.",
-        "de": "Du fliegst fast so elegant, wie du stirbst."
-      },
-      "hash": {
-        "en": "f8300cffb2cb0d397496a6f4cb08f7b5fa431aa09477052f0a1313a65b904e88",
-        "de": "637880e636931abc827dd6afb96f9d83393640de9d5b86d92f4ae3b88ca903ed"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Du fliegst fast so elegant, wie du stirbst.",
-        "en": "You fly almost as pretty as you die."
-      }
-    },
-    {
       "id": "pirate-novice-b.pilots.pilot_lines.flamboyant.taunt.2",
       "speaker": "pirate-novice-b",
       "context": "radio",
@@ -36155,29 +34407,6 @@
       }
     },
     {
-      "id": "pirate-novice-b.pilots.pilot_lines.flamboyant.taunt.3",
-      "speaker": "pirate-novice-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.flamboyant.taunt.3"
-      },
-      "text": {
-        "en": "This is art. You're just the canvas.",
-        "de": "Das ist Kunst. Du bist nur die Leinwand."
-      },
-      "hash": {
-        "en": "f623e2f44f6e146f0a7e80c02228e8de4dd5c1abccd796baaca8ceb92dac745b",
-        "de": "72c7ee5c111ac2d5c11ba6ab77c2e2324d0ed5eaff0291d889c508d64167d7f5"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Das ist Kunst. Du bist nur die Leinwand.",
-        "en": "This is art. You're just the canvas."
-      }
-    },
-    {
       "id": "pirate-novice-b.pilots.pilot_lines.flamboyant.taunt.4",
       "speaker": "pirate-novice-b",
       "context": "radio",
@@ -36198,52 +34427,6 @@
       "spoken": {
         "de": "Versuch mitzuhalten, Liebling.",
         "en": "Try to keep up, darling."
-      }
-    },
-    {
-      "id": "pirate-novice-b.pilots.pilot_lines.flamboyant.taunt.5",
-      "speaker": "pirate-novice-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.flamboyant.taunt.5"
-      },
-      "text": {
-        "en": "I do love a warm target.",
-        "de": "Ich liebe Ziele, die noch warm sind."
-      },
-      "hash": {
-        "en": "bf0871679fd897df314cf40097c5d0086f422cffe643548a1151b5808258d56e",
-        "de": "e6f33522b5c0a2a5f6cbf582320beb11f7743099ce7f7188e0b2afc3eeb42d3e"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Ich liebe Ziele, die noch warm sind.",
-        "en": "I do love a warm target."
-      }
-    },
-    {
-      "id": "pirate-novice-b.pilots.pilot_lines.flamboyant.taunt.6",
-      "speaker": "pirate-novice-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.flamboyant.taunt.6"
-      },
-      "text": {
-        "en": "Watch closely — I only do this once.",
-        "de": "Sieh genau hin – das gibt’s nur einmal."
-      },
-      "hash": {
-        "en": "0047d5158a32f6d03cbbaa9b8f0f1634626cdd7708fdbf1e61c603e75f7fe12a",
-        "de": "35e70c0597d017b460b1177f5544ae8796897ebf6c58e21438738e25770cbc68"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Sieh genau hin – das gibt’s nur einmal.",
-        "en": "Watch closely — I only do this once."
       }
     },
     {
@@ -37608,29 +35791,6 @@
       }
     },
     {
-      "id": "pirate-steady-c.pilots.pilot_lines.ace.gloat.0",
-      "speaker": "pirate-steady-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.ace.gloat.0"
-      },
-      "text": {
-        "en": "You were dead the moment you crossed me.",
-        "de": "Du warst erledigt, sobald du dich mit mir angelegt hast."
-      },
-      "hash": {
-        "en": "94ab14081a6ce699a585c76ba92c5c8e747f2e9f72837d68e86c1633132e9db0",
-        "de": "562e5f9b8f9084e54ad9076efbdaf898fe0b4d5528cd9fd3153c45e2ce0253c3"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Du warst erledigt, sobald du dich mit mir angelegt hast.",
-        "en": "You were dead the moment you crossed me."
-      }
-    },
-    {
       "id": "pirate-steady-c.pilots.pilot_lines.ace.gloat.1",
       "speaker": "pirate-steady-c",
       "context": "radio",
@@ -37720,75 +35880,6 @@
       "spoken": {
         "de": "Den hast du nicht kommen sehen, was?",
         "en": "Didn't see that one, did you?"
-      }
-    },
-    {
-      "id": "pirate-steady-c.pilots.pilot_lines.ace.taunt.2",
-      "speaker": "pirate-steady-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.ace.taunt.2"
-      },
-      "text": {
-        "en": "You should have run while you could.",
-        "de": "Du hättest fliehen sollen, solange du konntest."
-      },
-      "hash": {
-        "en": "774fbe0a62e30d23429a05582a8ed3224ca0e62a6661787e1a5cdae75bb4f46e",
-        "de": "09ca2e372d7423ffeb4abc4581db7ab3f8aaa660882651753a09d6b674e649c2"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Du hättest fliehen sollen, solange du konntest.",
-        "en": "You should have run while you could."
-      }
-    },
-    {
-      "id": "pirate-steady-c.pilots.pilot_lines.ace.taunt.3",
-      "speaker": "pirate-steady-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.ace.taunt.3"
-      },
-      "text": {
-        "en": "That was me holding back.",
-        "de": "Dabei habe ich mich noch zurückgehalten."
-      },
-      "hash": {
-        "en": "0f704d23cfe383e6e5766452b3bde897ea029496776f8069bcee2468d5a4da6b",
-        "de": "6f3bf91c656e44262451dfb47c8422492631dbeb6301ba1841c5b1b3df499c56"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Dabei habe ich mich noch zurückgehalten.",
-        "en": "That was me holding back."
-      }
-    },
-    {
-      "id": "pirate-steady-c.pilots.pilot_lines.ace.taunt.4",
-      "speaker": "pirate-steady-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.ace.taunt.4"
-      },
-      "text": {
-        "en": "Your hull just bought me a drink.",
-        "de": "Von deinem Kopfgeld gönne ich mir einen Drink."
-      },
-      "hash": {
-        "en": "c3b62fb0437504b4f44908a889d011a6aea913e7ca8209df35719f911273ec0d",
-        "de": "604af32bcde8e2a9aeb0522b0c1a3903cac0df93e70d2f608a2b3bf33eb222a6"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Von deinem Kopfgeld gönne ich mir einen Drink.",
-        "en": "Your hull just bought me a drink."
       }
     },
     {
@@ -51148,29 +49239,6 @@
       }
     },
     {
-      "id": "pirate-timid-a.pilots.pilot_lines.ace.gloat.0",
-      "speaker": "pirate-timid-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.ace.gloat.0"
-      },
-      "text": {
-        "en": "You were dead the moment you crossed me.",
-        "de": "Du warst erledigt, sobald du dich mit mir angelegt hast."
-      },
-      "hash": {
-        "en": "94ab14081a6ce699a585c76ba92c5c8e747f2e9f72837d68e86c1633132e9db0",
-        "de": "562e5f9b8f9084e54ad9076efbdaf898fe0b4d5528cd9fd3153c45e2ce0253c3"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Du warst erledigt, sobald du dich mit mir angelegt hast.",
-        "en": "You were dead the moment you crossed me."
-      }
-    },
-    {
       "id": "pirate-timid-a.pilots.pilot_lines.ace.gloat.1",
       "speaker": "pirate-timid-a",
       "context": "radio",
@@ -51260,75 +49328,6 @@
       "spoken": {
         "de": "Den hast du nicht kommen sehen, was?",
         "en": "Didn't see that one, did you?"
-      }
-    },
-    {
-      "id": "pirate-timid-a.pilots.pilot_lines.ace.taunt.2",
-      "speaker": "pirate-timid-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.ace.taunt.2"
-      },
-      "text": {
-        "en": "You should have run while you could.",
-        "de": "Du hättest fliehen sollen, solange du konntest."
-      },
-      "hash": {
-        "en": "774fbe0a62e30d23429a05582a8ed3224ca0e62a6661787e1a5cdae75bb4f46e",
-        "de": "09ca2e372d7423ffeb4abc4581db7ab3f8aaa660882651753a09d6b674e649c2"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Du hättest fliehen sollen, solange du konntest.",
-        "en": "You should have run while you could."
-      }
-    },
-    {
-      "id": "pirate-timid-a.pilots.pilot_lines.ace.taunt.3",
-      "speaker": "pirate-timid-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.ace.taunt.3"
-      },
-      "text": {
-        "en": "That was me holding back.",
-        "de": "Dabei habe ich mich noch zurückgehalten."
-      },
-      "hash": {
-        "en": "0f704d23cfe383e6e5766452b3bde897ea029496776f8069bcee2468d5a4da6b",
-        "de": "6f3bf91c656e44262451dfb47c8422492631dbeb6301ba1841c5b1b3df499c56"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Dabei habe ich mich noch zurückgehalten.",
-        "en": "That was me holding back."
-      }
-    },
-    {
-      "id": "pirate-timid-a.pilots.pilot_lines.ace.taunt.4",
-      "speaker": "pirate-timid-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.ace.taunt.4"
-      },
-      "text": {
-        "en": "Your hull just bought me a drink.",
-        "de": "Von deinem Kopfgeld gönne ich mir einen Drink."
-      },
-      "hash": {
-        "en": "c3b62fb0437504b4f44908a889d011a6aea913e7ca8209df35719f911273ec0d",
-        "de": "604af32bcde8e2a9aeb0522b0c1a3903cac0df93e70d2f608a2b3bf33eb222a6"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Von deinem Kopfgeld gönne ich mir einen Drink.",
-        "en": "Your hull just bought me a drink."
       }
     },
     {
@@ -51470,29 +49469,6 @@
       }
     },
     {
-      "id": "pirate-timid-a.pilots.pilot_lines.timid.contact.0",
-      "speaker": "pirate-timid-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.timid.contact.0"
-      },
-      "text": {
-        "en": "Please — I don't want any trouble.",
-        "de": "Bitte – ich will keinen Ärger."
-      },
-      "hash": {
-        "en": "f2ccde1bea123760c68dca78551b668b286abf2738f066e3643657ed53fc3c6f",
-        "de": "534e55630954ab7c3223abd0fc8c0ac6d3df8cd45e1fdbf2dc621f261044e2b9"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Bitte – ich will keinen Ärger.",
-        "en": "Please — I don't want any trouble."
-      }
-    },
-    {
       "id": "pirate-timid-a.pilots.pilot_lines.timid.contact.1",
       "speaker": "pirate-timid-a",
       "context": "radio",
@@ -51513,29 +49489,6 @@
       "spoken": {
         "de": "Bleib weg. Ich warne dich.",
         "en": "Stay back. I'm warning you."
-      }
-    },
-    {
-      "id": "pirate-timid-a.pilots.pilot_lines.timid.contact.2",
-      "speaker": "pirate-timid-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.timid.contact.2"
-      },
-      "text": {
-        "en": "I'm just passing through — leave me be!",
-        "de": "Ich bin nur auf der Durchreise – lass mich in Ruhe!"
-      },
-      "hash": {
-        "en": "015ae25b0a1ad0b416fcbcef10c984e5c0473efa567369596b13389c1efc2055",
-        "de": "3b661b92f89b168cc2b2fa11b34f7b2639b1369e6d6f9c0f23a4165dd8df2314"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Ich bin nur auf der Durchreise – lass mich in Ruhe!",
-        "en": "I'm just passing through — leave me be!"
       }
     },
     {
@@ -51654,29 +49607,6 @@
       }
     },
     {
-      "id": "pirate-timid-a.pilots.pilot_lines.timid.distress.1",
-      "speaker": "pirate-timid-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.timid.distress.1"
-      },
-      "text": {
-        "en": "They're all over me — somebody break this off!",
-        "de": "Ich werde von allen Seiten beschossen! Kann mir jemand helfen?"
-      },
-      "hash": {
-        "en": "b1a970b2974bf53c2797fa2e0cdfa43b4ae2e5a84063201e24c2093f029c7907",
-        "de": "53de2f4b190520edc8ca3ae8cf366deea63ae1d29bac9dcf7aa68def119a5c63"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Ich werde von allen Seiten beschossen! Kann mir jemand helfen?",
-        "en": "They're all over me — somebody break this off!"
-      }
-    },
-    {
       "id": "pirate-timid-a.pilots.pilot_lines.timid.distress.2",
       "speaker": "pirate-timid-a",
       "context": "radio",
@@ -51697,52 +49627,6 @@
       "spoken": {
         "de": "Das wird zu heiß – ich ziehe mich zurück!",
         "en": "This is too hot — I'm pulling out!"
-      }
-    },
-    {
-      "id": "pirate-timid-a.pilots.pilot_lines.timid.distress.3",
-      "speaker": "pirate-timid-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.timid.distress.3"
-      },
-      "text": {
-        "en": "Cover fire, cover fire — I'm running!",
-        "de": "Deckungsfeuer! Ich hau ab!"
-      },
-      "hash": {
-        "en": "fba4f96161bf2ed91559a15dc2aac7c8042abf2f8ebe3b259f30f8a215d6e26d",
-        "de": "0cfdb7c43427b93ad542e009a9aa2fb657dacd21bc906ae6321f36291de6ca2f"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Deckungsfeuer! Ich hau ab!",
-        "en": "Cover fire, cover fire — I'm running!"
-      }
-    },
-    {
-      "id": "pirate-timid-a.pilots.pilot_lines.timid.distress.4",
-      "speaker": "pirate-timid-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.timid.distress.4"
-      },
-      "text": {
-        "en": "Not worth the scrap — disengaging!",
-        "de": "Dafür lohnt sich der Schrott nicht – ich breche ab!"
-      },
-      "hash": {
-        "en": "1f66e56979448bb23c3c0b1a3192ceca03455b3b0b90816b3beef4da67cdc7d2",
-        "de": "fbed545c7486e89dfe086f97584f1c7b9f5db2b01bba78cd2bcb91795a884477"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Dafür lohnt sich der Schrott nicht – ich breche ab!",
-        "en": "Not worth the scrap — disengaging!"
       }
     },
     {
@@ -51953,52 +49837,6 @@
       }
     },
     {
-      "id": "pirate-timid-a.pilots.pilot_lines.timid.pressed.2",
-      "speaker": "pirate-timid-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.timid.pressed.2"
-      },
-      "text": {
-        "en": "Please — I just want to get out alive!",
-        "de": "Bitte – ich will hier nur lebend raus!"
-      },
-      "hash": {
-        "en": "7367fe8e7a9c3fe79df7e9d3a29569f2271e6625451a6ce6d30704158ec55a10",
-        "de": "6b686de54310dc4ff9efa9c08f96239fee299c574d84c567b9972b4e3b6f9df4"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Bitte – ich will hier nur lebend raus!",
-        "en": "Please — I just want to get out alive!"
-      }
-    },
-    {
-      "id": "pirate-timid-a.pilots.pilot_lines.timid.proximity.0",
-      "speaker": "pirate-timid-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.timid.proximity.0"
-      },
-      "text": {
-        "en": "Stay back — that's close enough!",
-        "de": "Bleib zurück – näher kommst du nicht!"
-      },
-      "hash": {
-        "en": "0f7bada6bd940a6cf693311802bb90cb3f6e9f1ea93b94d98d218bf30e71f195",
-        "de": "1b9f76f64bf78285ecd5f1b9f4a4690134df2dea6785b96026da575268c2ba49"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Bleib zurück – näher kommst du nicht!",
-        "en": "Stay back — that's close enough!"
-      }
-    },
-    {
       "id": "pirate-timid-a.pilots.pilot_lines.timid.proximity.1",
       "speaker": "pirate-timid-a",
       "context": "radio",
@@ -52019,29 +49857,6 @@
       "spoken": {
         "de": "Zu nah! Bleib weg!",
         "en": "Too close! Back off!"
-      }
-    },
-    {
-      "id": "pirate-timid-a.pilots.pilot_lines.timid.proximity.2",
-      "speaker": "pirate-timid-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.timid.proximity.2"
-      },
-      "text": {
-        "en": "What do you want? Just... keep flying, okay?",
-        "de": "Was willst du? Flieg einfach weiter, ja?"
-      },
-      "hash": {
-        "en": "270c3617c0e42b32078612438efa2c283105b00ee1281cb9553fd2b9bb6c8a24",
-        "de": "591059af2e3cd7bba3ed66de8d159836cf768b83b4874ed5d6a3325407d201f5"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Was willst du? Flieg einfach weiter, ja?",
-        "en": "What do you want? Just... keep flying, okay?"
       }
     },
     {
@@ -53774,29 +51589,6 @@
       }
     },
     {
-      "id": "pirate-timid-b.pilots.pilot_lines.ace.gloat.0",
-      "speaker": "pirate-timid-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.ace.gloat.0"
-      },
-      "text": {
-        "en": "You were dead the moment you crossed me.",
-        "de": "Du warst erledigt, sobald du dich mit mir angelegt hast."
-      },
-      "hash": {
-        "en": "94ab14081a6ce699a585c76ba92c5c8e747f2e9f72837d68e86c1633132e9db0",
-        "de": "562e5f9b8f9084e54ad9076efbdaf898fe0b4d5528cd9fd3153c45e2ce0253c3"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Du warst erledigt, sobald du dich mit mir angelegt hast.",
-        "en": "You were dead the moment you crossed me."
-      }
-    },
-    {
       "id": "pirate-timid-b.pilots.pilot_lines.ace.gloat.1",
       "speaker": "pirate-timid-b",
       "context": "radio",
@@ -53886,75 +51678,6 @@
       "spoken": {
         "de": "Den hast du nicht kommen sehen, was?",
         "en": "Didn't see that one, did you?"
-      }
-    },
-    {
-      "id": "pirate-timid-b.pilots.pilot_lines.ace.taunt.2",
-      "speaker": "pirate-timid-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.ace.taunt.2"
-      },
-      "text": {
-        "en": "You should have run while you could.",
-        "de": "Du hättest fliehen sollen, solange du konntest."
-      },
-      "hash": {
-        "en": "774fbe0a62e30d23429a05582a8ed3224ca0e62a6661787e1a5cdae75bb4f46e",
-        "de": "09ca2e372d7423ffeb4abc4581db7ab3f8aaa660882651753a09d6b674e649c2"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Du hättest fliehen sollen, solange du konntest.",
-        "en": "You should have run while you could."
-      }
-    },
-    {
-      "id": "pirate-timid-b.pilots.pilot_lines.ace.taunt.3",
-      "speaker": "pirate-timid-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.ace.taunt.3"
-      },
-      "text": {
-        "en": "That was me holding back.",
-        "de": "Dabei habe ich mich noch zurückgehalten."
-      },
-      "hash": {
-        "en": "0f704d23cfe383e6e5766452b3bde897ea029496776f8069bcee2468d5a4da6b",
-        "de": "6f3bf91c656e44262451dfb47c8422492631dbeb6301ba1841c5b1b3df499c56"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Dabei habe ich mich noch zurückgehalten.",
-        "en": "That was me holding back."
-      }
-    },
-    {
-      "id": "pirate-timid-b.pilots.pilot_lines.ace.taunt.4",
-      "speaker": "pirate-timid-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.ace.taunt.4"
-      },
-      "text": {
-        "en": "Your hull just bought me a drink.",
-        "de": "Von deinem Kopfgeld gönne ich mir einen Drink."
-      },
-      "hash": {
-        "en": "c3b62fb0437504b4f44908a889d011a6aea913e7ca8209df35719f911273ec0d",
-        "de": "604af32bcde8e2a9aeb0522b0c1a3903cac0df93e70d2f608a2b3bf33eb222a6"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Von deinem Kopfgeld gönne ich mir einen Drink.",
-        "en": "Your hull just bought me a drink."
       }
     },
     {
@@ -54096,29 +51819,6 @@
       }
     },
     {
-      "id": "pirate-timid-b.pilots.pilot_lines.timid.contact.0",
-      "speaker": "pirate-timid-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.timid.contact.0"
-      },
-      "text": {
-        "en": "Please — I don't want any trouble.",
-        "de": "Bitte – ich will keinen Ärger."
-      },
-      "hash": {
-        "en": "f2ccde1bea123760c68dca78551b668b286abf2738f066e3643657ed53fc3c6f",
-        "de": "534e55630954ab7c3223abd0fc8c0ac6d3df8cd45e1fdbf2dc621f261044e2b9"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Bitte – ich will keinen Ärger.",
-        "en": "Please — I don't want any trouble."
-      }
-    },
-    {
       "id": "pirate-timid-b.pilots.pilot_lines.timid.contact.1",
       "speaker": "pirate-timid-b",
       "context": "radio",
@@ -54139,29 +51839,6 @@
       "spoken": {
         "de": "Bleib weg. Ich warne dich.",
         "en": "Stay back. I'm warning you."
-      }
-    },
-    {
-      "id": "pirate-timid-b.pilots.pilot_lines.timid.contact.2",
-      "speaker": "pirate-timid-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.timid.contact.2"
-      },
-      "text": {
-        "en": "I'm just passing through — leave me be!",
-        "de": "Ich bin nur auf der Durchreise – lass mich in Ruhe!"
-      },
-      "hash": {
-        "en": "015ae25b0a1ad0b416fcbcef10c984e5c0473efa567369596b13389c1efc2055",
-        "de": "3b661b92f89b168cc2b2fa11b34f7b2639b1369e6d6f9c0f23a4165dd8df2314"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Ich bin nur auf der Durchreise – lass mich in Ruhe!",
-        "en": "I'm just passing through — leave me be!"
       }
     },
     {
@@ -54280,29 +51957,6 @@
       }
     },
     {
-      "id": "pirate-timid-b.pilots.pilot_lines.timid.distress.1",
-      "speaker": "pirate-timid-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.timid.distress.1"
-      },
-      "text": {
-        "en": "They're all over me — somebody break this off!",
-        "de": "Ich werde von allen Seiten beschossen! Kann mir jemand helfen?"
-      },
-      "hash": {
-        "en": "b1a970b2974bf53c2797fa2e0cdfa43b4ae2e5a84063201e24c2093f029c7907",
-        "de": "53de2f4b190520edc8ca3ae8cf366deea63ae1d29bac9dcf7aa68def119a5c63"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Ich werde von allen Seiten beschossen! Kann mir jemand helfen?",
-        "en": "They're all over me — somebody break this off!"
-      }
-    },
-    {
       "id": "pirate-timid-b.pilots.pilot_lines.timid.distress.2",
       "speaker": "pirate-timid-b",
       "context": "radio",
@@ -54323,52 +51977,6 @@
       "spoken": {
         "de": "Das wird zu heiß – ich ziehe mich zurück!",
         "en": "This is too hot — I'm pulling out!"
-      }
-    },
-    {
-      "id": "pirate-timid-b.pilots.pilot_lines.timid.distress.3",
-      "speaker": "pirate-timid-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.timid.distress.3"
-      },
-      "text": {
-        "en": "Cover fire, cover fire — I'm running!",
-        "de": "Deckungsfeuer! Ich hau ab!"
-      },
-      "hash": {
-        "en": "fba4f96161bf2ed91559a15dc2aac7c8042abf2f8ebe3b259f30f8a215d6e26d",
-        "de": "0cfdb7c43427b93ad542e009a9aa2fb657dacd21bc906ae6321f36291de6ca2f"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Deckungsfeuer! Ich hau ab!",
-        "en": "Cover fire, cover fire — I'm running!"
-      }
-    },
-    {
-      "id": "pirate-timid-b.pilots.pilot_lines.timid.distress.4",
-      "speaker": "pirate-timid-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.timid.distress.4"
-      },
-      "text": {
-        "en": "Not worth the scrap — disengaging!",
-        "de": "Dafür lohnt sich der Schrott nicht – ich breche ab!"
-      },
-      "hash": {
-        "en": "1f66e56979448bb23c3c0b1a3192ceca03455b3b0b90816b3beef4da67cdc7d2",
-        "de": "fbed545c7486e89dfe086f97584f1c7b9f5db2b01bba78cd2bcb91795a884477"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Dafür lohnt sich der Schrott nicht – ich breche ab!",
-        "en": "Not worth the scrap — disengaging!"
       }
     },
     {
@@ -54579,52 +52187,6 @@
       }
     },
     {
-      "id": "pirate-timid-b.pilots.pilot_lines.timid.pressed.2",
-      "speaker": "pirate-timid-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.timid.pressed.2"
-      },
-      "text": {
-        "en": "Please — I just want to get out alive!",
-        "de": "Bitte – ich will hier nur lebend raus!"
-      },
-      "hash": {
-        "en": "7367fe8e7a9c3fe79df7e9d3a29569f2271e6625451a6ce6d30704158ec55a10",
-        "de": "6b686de54310dc4ff9efa9c08f96239fee299c574d84c567b9972b4e3b6f9df4"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Bitte – ich will hier nur lebend raus!",
-        "en": "Please — I just want to get out alive!"
-      }
-    },
-    {
-      "id": "pirate-timid-b.pilots.pilot_lines.timid.proximity.0",
-      "speaker": "pirate-timid-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.timid.proximity.0"
-      },
-      "text": {
-        "en": "Stay back — that's close enough!",
-        "de": "Bleib zurück – näher kommst du nicht!"
-      },
-      "hash": {
-        "en": "0f7bada6bd940a6cf693311802bb90cb3f6e9f1ea93b94d98d218bf30e71f195",
-        "de": "1b9f76f64bf78285ecd5f1b9f4a4690134df2dea6785b96026da575268c2ba49"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Bleib zurück – näher kommst du nicht!",
-        "en": "Stay back — that's close enough!"
-      }
-    },
-    {
       "id": "pirate-timid-b.pilots.pilot_lines.timid.proximity.1",
       "speaker": "pirate-timid-b",
       "context": "radio",
@@ -54645,29 +52207,6 @@
       "spoken": {
         "de": "Zu nah! Bleib weg!",
         "en": "Too close! Back off!"
-      }
-    },
-    {
-      "id": "pirate-timid-b.pilots.pilot_lines.timid.proximity.2",
-      "speaker": "pirate-timid-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.timid.proximity.2"
-      },
-      "text": {
-        "en": "What do you want? Just... keep flying, okay?",
-        "de": "Was willst du? Flieg einfach weiter, ja?"
-      },
-      "hash": {
-        "en": "270c3617c0e42b32078612438efa2c283105b00ee1281cb9553fd2b9bb6c8a24",
-        "de": "591059af2e3cd7bba3ed66de8d159836cf768b83b4874ed5d6a3325407d201f5"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Was willst du? Flieg einfach weiter, ja?",
-        "en": "What do you want? Just... keep flying, okay?"
       }
     },
     {
@@ -56400,29 +53939,6 @@
       }
     },
     {
-      "id": "pirate-timid-c.pilots.pilot_lines.ace.gloat.0",
-      "speaker": "pirate-timid-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.ace.gloat.0"
-      },
-      "text": {
-        "en": "You were dead the moment you crossed me.",
-        "de": "Du warst erledigt, sobald du dich mit mir angelegt hast."
-      },
-      "hash": {
-        "en": "94ab14081a6ce699a585c76ba92c5c8e747f2e9f72837d68e86c1633132e9db0",
-        "de": "562e5f9b8f9084e54ad9076efbdaf898fe0b4d5528cd9fd3153c45e2ce0253c3"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Du warst erledigt, sobald du dich mit mir angelegt hast.",
-        "en": "You were dead the moment you crossed me."
-      }
-    },
-    {
       "id": "pirate-timid-c.pilots.pilot_lines.ace.gloat.1",
       "speaker": "pirate-timid-c",
       "context": "radio",
@@ -56512,75 +54028,6 @@
       "spoken": {
         "de": "Den hast du nicht kommen sehen, was?",
         "en": "Didn't see that one, did you?"
-      }
-    },
-    {
-      "id": "pirate-timid-c.pilots.pilot_lines.ace.taunt.2",
-      "speaker": "pirate-timid-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.ace.taunt.2"
-      },
-      "text": {
-        "en": "You should have run while you could.",
-        "de": "Du hättest fliehen sollen, solange du konntest."
-      },
-      "hash": {
-        "en": "774fbe0a62e30d23429a05582a8ed3224ca0e62a6661787e1a5cdae75bb4f46e",
-        "de": "09ca2e372d7423ffeb4abc4581db7ab3f8aaa660882651753a09d6b674e649c2"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Du hättest fliehen sollen, solange du konntest.",
-        "en": "You should have run while you could."
-      }
-    },
-    {
-      "id": "pirate-timid-c.pilots.pilot_lines.ace.taunt.3",
-      "speaker": "pirate-timid-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.ace.taunt.3"
-      },
-      "text": {
-        "en": "That was me holding back.",
-        "de": "Dabei habe ich mich noch zurückgehalten."
-      },
-      "hash": {
-        "en": "0f704d23cfe383e6e5766452b3bde897ea029496776f8069bcee2468d5a4da6b",
-        "de": "6f3bf91c656e44262451dfb47c8422492631dbeb6301ba1841c5b1b3df499c56"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Dabei habe ich mich noch zurückgehalten.",
-        "en": "That was me holding back."
-      }
-    },
-    {
-      "id": "pirate-timid-c.pilots.pilot_lines.ace.taunt.4",
-      "speaker": "pirate-timid-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.ace.taunt.4"
-      },
-      "text": {
-        "en": "Your hull just bought me a drink.",
-        "de": "Von deinem Kopfgeld gönne ich mir einen Drink."
-      },
-      "hash": {
-        "en": "c3b62fb0437504b4f44908a889d011a6aea913e7ca8209df35719f911273ec0d",
-        "de": "604af32bcde8e2a9aeb0522b0c1a3903cac0df93e70d2f608a2b3bf33eb222a6"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Von deinem Kopfgeld gönne ich mir einen Drink.",
-        "en": "Your hull just bought me a drink."
       }
     },
     {
@@ -56722,29 +54169,6 @@
       }
     },
     {
-      "id": "pirate-timid-c.pilots.pilot_lines.timid.contact.0",
-      "speaker": "pirate-timid-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.timid.contact.0"
-      },
-      "text": {
-        "en": "Please — I don't want any trouble.",
-        "de": "Bitte – ich will keinen Ärger."
-      },
-      "hash": {
-        "en": "f2ccde1bea123760c68dca78551b668b286abf2738f066e3643657ed53fc3c6f",
-        "de": "534e55630954ab7c3223abd0fc8c0ac6d3df8cd45e1fdbf2dc621f261044e2b9"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Bitte – ich will keinen Ärger.",
-        "en": "Please — I don't want any trouble."
-      }
-    },
-    {
       "id": "pirate-timid-c.pilots.pilot_lines.timid.contact.1",
       "speaker": "pirate-timid-c",
       "context": "radio",
@@ -56765,29 +54189,6 @@
       "spoken": {
         "de": "Bleib weg. Ich warne dich.",
         "en": "Stay back. I'm warning you."
-      }
-    },
-    {
-      "id": "pirate-timid-c.pilots.pilot_lines.timid.contact.2",
-      "speaker": "pirate-timid-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.timid.contact.2"
-      },
-      "text": {
-        "en": "I'm just passing through — leave me be!",
-        "de": "Ich bin nur auf der Durchreise – lass mich in Ruhe!"
-      },
-      "hash": {
-        "en": "015ae25b0a1ad0b416fcbcef10c984e5c0473efa567369596b13389c1efc2055",
-        "de": "3b661b92f89b168cc2b2fa11b34f7b2639b1369e6d6f9c0f23a4165dd8df2314"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Ich bin nur auf der Durchreise – lass mich in Ruhe!",
-        "en": "I'm just passing through — leave me be!"
       }
     },
     {
@@ -56906,29 +54307,6 @@
       }
     },
     {
-      "id": "pirate-timid-c.pilots.pilot_lines.timid.distress.1",
-      "speaker": "pirate-timid-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.timid.distress.1"
-      },
-      "text": {
-        "en": "They're all over me — somebody break this off!",
-        "de": "Ich werde von allen Seiten beschossen! Kann mir jemand helfen?"
-      },
-      "hash": {
-        "en": "b1a970b2974bf53c2797fa2e0cdfa43b4ae2e5a84063201e24c2093f029c7907",
-        "de": "53de2f4b190520edc8ca3ae8cf366deea63ae1d29bac9dcf7aa68def119a5c63"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Ich werde von allen Seiten beschossen! Kann mir jemand helfen?",
-        "en": "They're all over me — somebody break this off!"
-      }
-    },
-    {
       "id": "pirate-timid-c.pilots.pilot_lines.timid.distress.2",
       "speaker": "pirate-timid-c",
       "context": "radio",
@@ -56949,52 +54327,6 @@
       "spoken": {
         "de": "Das wird zu heiß – ich ziehe mich zurück!",
         "en": "This is too hot — I'm pulling out!"
-      }
-    },
-    {
-      "id": "pirate-timid-c.pilots.pilot_lines.timid.distress.3",
-      "speaker": "pirate-timid-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.timid.distress.3"
-      },
-      "text": {
-        "en": "Cover fire, cover fire — I'm running!",
-        "de": "Deckungsfeuer! Ich hau ab!"
-      },
-      "hash": {
-        "en": "fba4f96161bf2ed91559a15dc2aac7c8042abf2f8ebe3b259f30f8a215d6e26d",
-        "de": "0cfdb7c43427b93ad542e009a9aa2fb657dacd21bc906ae6321f36291de6ca2f"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Deckungsfeuer! Ich hau ab!",
-        "en": "Cover fire, cover fire — I'm running!"
-      }
-    },
-    {
-      "id": "pirate-timid-c.pilots.pilot_lines.timid.distress.4",
-      "speaker": "pirate-timid-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.timid.distress.4"
-      },
-      "text": {
-        "en": "Not worth the scrap — disengaging!",
-        "de": "Dafür lohnt sich der Schrott nicht – ich breche ab!"
-      },
-      "hash": {
-        "en": "1f66e56979448bb23c3c0b1a3192ceca03455b3b0b90816b3beef4da67cdc7d2",
-        "de": "fbed545c7486e89dfe086f97584f1c7b9f5db2b01bba78cd2bcb91795a884477"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Dafür lohnt sich der Schrott nicht – ich breche ab!",
-        "en": "Not worth the scrap — disengaging!"
       }
     },
     {
@@ -57205,52 +54537,6 @@
       }
     },
     {
-      "id": "pirate-timid-c.pilots.pilot_lines.timid.pressed.2",
-      "speaker": "pirate-timid-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.timid.pressed.2"
-      },
-      "text": {
-        "en": "Please — I just want to get out alive!",
-        "de": "Bitte – ich will hier nur lebend raus!"
-      },
-      "hash": {
-        "en": "7367fe8e7a9c3fe79df7e9d3a29569f2271e6625451a6ce6d30704158ec55a10",
-        "de": "6b686de54310dc4ff9efa9c08f96239fee299c574d84c567b9972b4e3b6f9df4"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Bitte – ich will hier nur lebend raus!",
-        "en": "Please — I just want to get out alive!"
-      }
-    },
-    {
-      "id": "pirate-timid-c.pilots.pilot_lines.timid.proximity.0",
-      "speaker": "pirate-timid-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.timid.proximity.0"
-      },
-      "text": {
-        "en": "Stay back — that's close enough!",
-        "de": "Bleib zurück – näher kommst du nicht!"
-      },
-      "hash": {
-        "en": "0f7bada6bd940a6cf693311802bb90cb3f6e9f1ea93b94d98d218bf30e71f195",
-        "de": "1b9f76f64bf78285ecd5f1b9f4a4690134df2dea6785b96026da575268c2ba49"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Bleib zurück – näher kommst du nicht!",
-        "en": "Stay back — that's close enough!"
-      }
-    },
-    {
       "id": "pirate-timid-c.pilots.pilot_lines.timid.proximity.1",
       "speaker": "pirate-timid-c",
       "context": "radio",
@@ -57271,29 +54557,6 @@
       "spoken": {
         "de": "Zu nah! Bleib weg!",
         "en": "Too close! Back off!"
-      }
-    },
-    {
-      "id": "pirate-timid-c.pilots.pilot_lines.timid.proximity.2",
-      "speaker": "pirate-timid-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.timid.proximity.2"
-      },
-      "text": {
-        "en": "What do you want? Just... keep flying, okay?",
-        "de": "Was willst du? Flieg einfach weiter, ja?"
-      },
-      "hash": {
-        "en": "270c3617c0e42b32078612438efa2c283105b00ee1281cb9553fd2b9bb6c8a24",
-        "de": "591059af2e3cd7bba3ed66de8d159836cf768b83b4874ed5d6a3325407d201f5"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Was willst du? Flieg einfach weiter, ja?",
-        "en": "What do you want? Just... keep flying, okay?"
       }
     },
     {
@@ -70860,29 +68123,6 @@
       }
     },
     {
-      "id": "pirate-veteran-a.pilots.pilot_lines.ace.gloat.0",
-      "speaker": "pirate-veteran-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.ace.gloat.0"
-      },
-      "text": {
-        "en": "You were dead the moment you crossed me.",
-        "de": "Du warst erledigt, sobald du dich mit mir angelegt hast."
-      },
-      "hash": {
-        "en": "94ab14081a6ce699a585c76ba92c5c8e747f2e9f72837d68e86c1633132e9db0",
-        "de": "562e5f9b8f9084e54ad9076efbdaf898fe0b4d5528cd9fd3153c45e2ce0253c3"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Du warst erledigt, sobald du dich mit mir angelegt hast.",
-        "en": "You were dead the moment you crossed me."
-      }
-    },
-    {
       "id": "pirate-veteran-a.pilots.pilot_lines.ace.gloat.1",
       "speaker": "pirate-veteran-a",
       "context": "radio",
@@ -70972,75 +68212,6 @@
       "spoken": {
         "de": "Den hast du nicht kommen sehen, was?",
         "en": "Didn't see that one, did you?"
-      }
-    },
-    {
-      "id": "pirate-veteran-a.pilots.pilot_lines.ace.taunt.2",
-      "speaker": "pirate-veteran-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.ace.taunt.2"
-      },
-      "text": {
-        "en": "You should have run while you could.",
-        "de": "Du hättest fliehen sollen, solange du konntest."
-      },
-      "hash": {
-        "en": "774fbe0a62e30d23429a05582a8ed3224ca0e62a6661787e1a5cdae75bb4f46e",
-        "de": "09ca2e372d7423ffeb4abc4581db7ab3f8aaa660882651753a09d6b674e649c2"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Du hättest fliehen sollen, solange du konntest.",
-        "en": "You should have run while you could."
-      }
-    },
-    {
-      "id": "pirate-veteran-a.pilots.pilot_lines.ace.taunt.3",
-      "speaker": "pirate-veteran-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.ace.taunt.3"
-      },
-      "text": {
-        "en": "That was me holding back.",
-        "de": "Dabei habe ich mich noch zurückgehalten."
-      },
-      "hash": {
-        "en": "0f704d23cfe383e6e5766452b3bde897ea029496776f8069bcee2468d5a4da6b",
-        "de": "6f3bf91c656e44262451dfb47c8422492631dbeb6301ba1841c5b1b3df499c56"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Dabei habe ich mich noch zurückgehalten.",
-        "en": "That was me holding back."
-      }
-    },
-    {
-      "id": "pirate-veteran-a.pilots.pilot_lines.ace.taunt.4",
-      "speaker": "pirate-veteran-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.ace.taunt.4"
-      },
-      "text": {
-        "en": "Your hull just bought me a drink.",
-        "de": "Von deinem Kopfgeld gönne ich mir einen Drink."
-      },
-      "hash": {
-        "en": "c3b62fb0437504b4f44908a889d011a6aea913e7ca8209df35719f911273ec0d",
-        "de": "604af32bcde8e2a9aeb0522b0c1a3903cac0df93e70d2f608a2b3bf33eb222a6"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Von deinem Kopfgeld gönne ich mir einen Drink.",
-        "en": "Your hull just bought me a drink."
       }
     },
     {
@@ -71182,52 +68353,6 @@
       }
     },
     {
-      "id": "pirate-veteran-a.pilots.pilot_lines.aggressive.contact.0",
-      "speaker": "pirate-veteran-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.aggressive.contact.0"
-      },
-      "text": {
-        "en": "Fresh meat.",
-        "de": "Frischfleisch."
-      },
-      "hash": {
-        "en": "9c702ea70b2e413a4dd145633fcfc55c70ca7b9ad55ca09e0eee3de138a4abf1",
-        "de": "a8af7ca4a97ca4a4f62b28ce28293ab489f358ce843f1d3bfbc781500aae6783"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Frischfleisch.",
-        "en": "Fresh meat."
-      }
-    },
-    {
-      "id": "pirate-veteran-a.pilots.pilot_lines.aggressive.contact.1",
-      "speaker": "pirate-veteran-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.aggressive.contact.1"
-      },
-      "text": {
-        "en": "This is my space. My rules.",
-        "de": "Das ist mein Revier. Meine Regeln."
-      },
-      "hash": {
-        "en": "fd00b39c9c3443b83df65126aeb7814da92293fa89d322bc4aa45e801dcca182",
-        "de": "f135c29ff9ec01b43a67909f938c1af51d2dc2b2bbc196d6627794835feeacf9"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Das ist mein Revier. Meine Regeln.",
-        "en": "This is my space. My rules."
-      }
-    },
-    {
       "id": "pirate-veteran-a.pilots.pilot_lines.aggressive.contact.2",
       "speaker": "pirate-veteran-a",
       "context": "radio",
@@ -71363,29 +68488,6 @@
       "spoken": {
         "de": "Schon Panik?",
         "en": "Panicking yet?"
-      }
-    },
-    {
-      "id": "pirate-veteran-a.pilots.pilot_lines.aggressive.gloat.1",
-      "speaker": "pirate-veteran-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.aggressive.gloat.1"
-      },
-      "text": {
-        "en": "That's it. Keep flailing.",
-        "de": "Genau. Zappel weiter."
-      },
-      "hash": {
-        "en": "39be43995bde5e1652a64429997bac59802403ca2841637dc6824e9cc22d0264",
-        "de": "bec1e2c1c012571d599d641edf001ae5ee43e5d4749b11d23e7505cb70e7f97b"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Genau. Zappel weiter.",
-        "en": "That's it. Keep flailing."
       }
     },
     {
@@ -71573,52 +68675,6 @@
       }
     },
     {
-      "id": "pirate-veteran-a.pilots.pilot_lines.aggressive.pressed.1",
-      "speaker": "pirate-veteran-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.aggressive.pressed.1"
-      },
-      "text": {
-        "en": "I've lost better ships than yours in worse fights.",
-        "de": "Ich habe bessere Schiffe in schlimmeren Kämpfen verloren."
-      },
-      "hash": {
-        "en": "797eceef13d0ff695c27c978af955784a98d8747246ceda1934b38973948b559",
-        "de": "e71bf8e7adf67cfcb7f52981618dd3dc4b405e0d2b89fc04363850283efb9c88"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Ich habe bessere Schiffe in schlimmeren Kämpfen verloren.",
-        "en": "I've lost better ships than yours in worse fights."
-      }
-    },
-    {
-      "id": "pirate-veteran-a.pilots.pilot_lines.aggressive.pressed.2",
-      "speaker": "pirate-veteran-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.aggressive.pressed.2"
-      },
-      "text": {
-        "en": "Keep pushing. See what happens.",
-        "de": "Dräng nur weiter. Dann siehst du, was passiert."
-      },
-      "hash": {
-        "en": "f887c0f1d3c220870f648f8f0b8257a87b5c9bf9b70789196b8b30ad266e1d6c",
-        "de": "1b9af828acde5dc50afef12bde93e1aca5fcd93a713adedefe1de2777f63ef1f"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Dräng nur weiter. Dann siehst du, was passiert.",
-        "en": "Keep pushing. See what happens."
-      }
-    },
-    {
       "id": "pirate-veteran-a.pilots.pilot_lines.aggressive.pressed.3",
       "speaker": "pirate-veteran-a",
       "context": "radio",
@@ -71642,29 +68698,6 @@
       }
     },
     {
-      "id": "pirate-veteran-a.pilots.pilot_lines.aggressive.proximity.0",
-      "speaker": "pirate-veteran-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.aggressive.proximity.0"
-      },
-      "text": {
-        "en": "You're in my space.",
-        "de": "Du bist in meinem Revier."
-      },
-      "hash": {
-        "en": "a4b7b5bb5fb8406b9305e39120a0b1bc89427a8c0139cc3e457bd7870d5c7dff",
-        "de": "8fa3b9c9bdd3978641f100a3f236f573eae7aed2910e0a675610af98583c74fe"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Du bist in meinem Revier.",
-        "en": "You're in my space."
-      }
-    },
-    {
       "id": "pirate-veteran-a.pilots.pilot_lines.aggressive.proximity.1",
       "speaker": "pirate-veteran-a",
       "context": "radio",
@@ -71685,29 +68718,6 @@
       "spoken": {
         "de": "Näher. Na komm.",
         "en": "Closer. Come on."
-      }
-    },
-    {
-      "id": "pirate-veteran-a.pilots.pilot_lines.aggressive.proximity.2",
-      "speaker": "pirate-veteran-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.aggressive.proximity.2"
-      },
-      "text": {
-        "en": "That's close. Keep coming.",
-        "de": "Das ist nah. Komm ruhig weiter."
-      },
-      "hash": {
-        "en": "462a084de68e81a08021611b15b0ad7b158fb9248b7978d72970c5b4f4e12c1d",
-        "de": "76141d9c8ccc9ccc37e58967f80dd486ab57d26e508644650b65efa86f31b9a7"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Das ist nah. Komm ruhig weiter.",
-        "en": "That's close. Keep coming."
       }
     },
     {
@@ -72079,29 +69089,6 @@
       }
     },
     {
-      "id": "pirate-veteran-a.pilots.pilot_lines.aggressive.threat.1",
-      "speaker": "pirate-veteran-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.aggressive.threat.1"
-      },
-      "text": {
-        "en": "No quarter. No mercy.",
-        "de": "Kein Pardon. Keine Gnade."
-      },
-      "hash": {
-        "en": "052cc0c0c3d2708f8a3d873aef90c39dd581234f982c5d9b417b91f4f6c1a38e",
-        "de": "cbbca592f1e807e5f3fb58c9be96ca5b592b64490af19888a3219eaaec9bd676"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Kein Pardon. Keine Gnade.",
-        "en": "No quarter. No mercy."
-      }
-    },
-    {
       "id": "pirate-veteran-a.pilots.pilot_lines.aggressive.threat.2",
       "speaker": "pirate-veteran-a",
       "context": "radio",
@@ -72122,75 +69109,6 @@
       "spoken": {
         "de": "Du kommst mir nicht davon.",
         "en": "You're not getting away."
-      }
-    },
-    {
-      "id": "pirate-veteran-a.pilots.pilot_lines.aggressive.threat.3",
-      "speaker": "pirate-veteran-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.aggressive.threat.3"
-      },
-      "text": {
-        "en": "Burn for me.",
-        "de": "Brenn für mich."
-      },
-      "hash": {
-        "en": "049bce4e3e94e404c47c715be97c68a087a93ecda0a815cd4928de462ab232c8",
-        "de": "ffb8ea4f0ada2aaa07e2ce9dca25e55c7fb1c5e04840a6f137cda571f69e31bd"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Brenn für mich.",
-        "en": "Burn for me."
-      }
-    },
-    {
-      "id": "pirate-veteran-a.pilots.pilot_lines.aggressive.threat.4",
-      "speaker": "pirate-veteran-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.aggressive.threat.4"
-      },
-      "text": {
-        "en": "I've scraped better pilots off my hull.",
-        "de": "Bessere Piloten hab ich schon von meiner Hülle gekratzt."
-      },
-      "hash": {
-        "en": "7f07bd28823af275c56e0c61669108d4cd8386291ded21cb8b0a3f0bb7a092a9",
-        "de": "17f34afe3730188af6454d9a3f562297f396e97b0957e612acfb727018411f69"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Bessere Piloten hab ich schon von meiner Hülle gekratzt.",
-        "en": "I've scraped better pilots off my hull."
-      }
-    },
-    {
-      "id": "pirate-veteran-a.pilots.pilot_lines.aggressive.threat.5",
-      "speaker": "pirate-veteran-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.aggressive.threat.5"
-      },
-      "text": {
-        "en": "Say your prayers.",
-        "de": "Sprich dein Gebet."
-      },
-      "hash": {
-        "en": "37cae3f1c4fc9b066db55cad70bf3de5924f1a5732bd88e2b44986c70a3cd537",
-        "de": "7a85e0165347d27be42af9f5bd0b3da9cf7fd7399efdc84b6e89cc03d5d96434"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Sprich dein Gebet.",
-        "en": "Say your prayers."
       }
     },
     {
@@ -85412,29 +82330,6 @@
       }
     },
     {
-      "id": "pirate-veteran-b.pilots.pilot_lines.ace.gloat.0",
-      "speaker": "pirate-veteran-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.ace.gloat.0"
-      },
-      "text": {
-        "en": "You were dead the moment you crossed me.",
-        "de": "Du warst erledigt, sobald du dich mit mir angelegt hast."
-      },
-      "hash": {
-        "en": "94ab14081a6ce699a585c76ba92c5c8e747f2e9f72837d68e86c1633132e9db0",
-        "de": "562e5f9b8f9084e54ad9076efbdaf898fe0b4d5528cd9fd3153c45e2ce0253c3"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Du warst erledigt, sobald du dich mit mir angelegt hast.",
-        "en": "You were dead the moment you crossed me."
-      }
-    },
-    {
       "id": "pirate-veteran-b.pilots.pilot_lines.ace.gloat.1",
       "speaker": "pirate-veteran-b",
       "context": "radio",
@@ -85524,75 +82419,6 @@
       "spoken": {
         "de": "Den hast du nicht kommen sehen, was?",
         "en": "Didn't see that one, did you?"
-      }
-    },
-    {
-      "id": "pirate-veteran-b.pilots.pilot_lines.ace.taunt.2",
-      "speaker": "pirate-veteran-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.ace.taunt.2"
-      },
-      "text": {
-        "en": "You should have run while you could.",
-        "de": "Du hättest fliehen sollen, solange du konntest."
-      },
-      "hash": {
-        "en": "774fbe0a62e30d23429a05582a8ed3224ca0e62a6661787e1a5cdae75bb4f46e",
-        "de": "09ca2e372d7423ffeb4abc4581db7ab3f8aaa660882651753a09d6b674e649c2"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Du hättest fliehen sollen, solange du konntest.",
-        "en": "You should have run while you could."
-      }
-    },
-    {
-      "id": "pirate-veteran-b.pilots.pilot_lines.ace.taunt.3",
-      "speaker": "pirate-veteran-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.ace.taunt.3"
-      },
-      "text": {
-        "en": "That was me holding back.",
-        "de": "Dabei habe ich mich noch zurückgehalten."
-      },
-      "hash": {
-        "en": "0f704d23cfe383e6e5766452b3bde897ea029496776f8069bcee2468d5a4da6b",
-        "de": "6f3bf91c656e44262451dfb47c8422492631dbeb6301ba1841c5b1b3df499c56"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Dabei habe ich mich noch zurückgehalten.",
-        "en": "That was me holding back."
-      }
-    },
-    {
-      "id": "pirate-veteran-b.pilots.pilot_lines.ace.taunt.4",
-      "speaker": "pirate-veteran-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.ace.taunt.4"
-      },
-      "text": {
-        "en": "Your hull just bought me a drink.",
-        "de": "Von deinem Kopfgeld gönne ich mir einen Drink."
-      },
-      "hash": {
-        "en": "c3b62fb0437504b4f44908a889d011a6aea913e7ca8209df35719f911273ec0d",
-        "de": "604af32bcde8e2a9aeb0522b0c1a3903cac0df93e70d2f608a2b3bf33eb222a6"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Von deinem Kopfgeld gönne ich mir einen Drink.",
-        "en": "Your hull just bought me a drink."
       }
     },
     {

@@ -91,7 +91,7 @@ import { combatProfile, interceptTime, tacticLegSpeed, advanceCoverSearches, rel
 import * as THREE from 'three';
 import { AudioManager } from './audio.js';
 import { FrameBudget, flightFrameRate } from './frameBudget.js';
-import { dealerOpen, dealerPrice, COMMODITIES, CONCORD_CAPITAL_CLASSES, DEFAULT_NAV_LOCATION_BY_SYSTEM, DOCK_LOCATION_IDS, EQUIPMENT, GUILD_RANK_NAMES, HYPERDRIVE_CRUISE_SPEED, HYPERDRIVE_SPOOL_SECONDS, JUMP_POINT_ACTIVATION_RADIUS, LOCATIONS, MARKET_LOCATION_IDS, SHIPS, activityLocationIdsForSystem, displaySpeed, dockLocationIdsForSystem, hyperdriveArrivalRadius, locationInstanceRadius, locationCollisionRadius, navLocationIdsForSystem, spawnClearance } from './data.js';
+import { dealerOpen, dealerPrice, COMMODITIES, CONCORD_CAPITAL_CLASSES, DEFAULT_NAV_LOCATION_BY_SYSTEM, DOCK_LOCATION_IDS, EQUIPMENT, HYPERDRIVE_CRUISE_SPEED, HYPERDRIVE_SPOOL_SECONDS, JUMP_POINT_ACTIVATION_RADIUS, LOCATIONS, MARKET_LOCATION_IDS, SHIPS, activityLocationIdsForSystem, displaySpeed, dockLocationIdsForSystem, hyperdriveArrivalRadius, locationInstanceRadius, locationCollisionRadius, navLocationIdsForSystem, spawnClearance } from './data.js';
 import { DRYDOCK, dockLight, dockSensorRange, closeInShadow, dockConceals, dockLockDistance, upperHuntPoint } from './locations/drydockLayout.js';
 import { advanceDock, dockSalvage } from './locations/drydock.js';
 import { MARCH_HULLS } from './marchTrafficData.js';
@@ -100,7 +100,7 @@ import { SYSTEMS, routeAvailable, getRoute, hasSystem, jumpPiracyRisk, planRoute
 import {strengthenHostileFighter,careerLootTier,STATION_TRAFFIC_RANGE,STATION_TRAFFIC_TARGET,POLICE_RADIUS,encounterDistances,raidSpawnDistance,traderRaidChance,ambientEncounterCutoffs,DARK_ENCOUNTER_MULT,liveRegion,careerRegion,encounterDelay,careerRaidTier,careerGroupSize,careerPilotTier,careerCombatHull,portPoliceStrength} from './careerDanger.js';
 import { tradeCommodity, cargoCapacity, cargoFree, cargoMass, recordMarketVisit, refreshAllPrices, SYNDICATE_DEN_FAVOR, tickEconomy } from './economy.js';
 import { InputManager } from './input.js';
-import { fliesLane, acceptMission, changeClaimTerms, checkWarrantCargo, awardCareerProgress, completeBountyMission, completeChartContracts, completeSiteWork, completeMissionsAtDock, discardMission as discardActiveMission, failExpiredMissions, failMission, joinGuild, missionTargetId, missionTitle, refreshMissionOffers, VALUABLE_CARGO_LABELS, } from './missions.js';
+import { fliesLane, acceptMission, changeClaimTerms, checkWarrantCargo, awardCareerProgress, completeBountyMission, completeChartContracts, completeSiteWork, completeMissionsAtDock, discardMission as discardActiveMission, failExpiredMissions, failMission, joinGuild, missionTargetId, missionTitle, refreshMissionOffers, } from './missions.js';
 import { RACE_QUEST_ID, createRaceRacers, crossedRaceGate, generateRaceCourse, normalizeRaceRecord, raceCourseUnlocked, racePayout, raceRankLabel, raceRacerTarget, recordRaceResult, stageRaceRacers, updateRaceRacer, advanceRaceRacerGates } from './racing.js';
 import { hashString, hashUnsignedDecimal, mulberrySample, clamp, damp, formatCredits, formatNumber, pick, proceduralCallsign, proceduralVesselName, randomBetween, randomInt, seededRandom } from './random.js';
 import { EntityStore } from './entityStore.js';
@@ -131,6 +131,7 @@ import {FIELD as WARDLINE_FIELD} from './locations/minefieldLayout.js';
 import { asteroidCollisionMesh, asteroidCollisionRadius, generateAsteroidField, buildGraveyardPieces, generateRegionalAsteroidField, generateWreckNodes, graveyardZoneAt, graveyardZoneLabel, GRAVEYARD_MODEL_COLLIDER_MAX_RADIUS, GRAVEYARD_MODEL_WRECKS, REGIONAL_ASTEROID_FIELD_IDS, wreckNodeCollisionRadius } from './worldData.js';
 import { npcFieldObstacles, npcPathBlocked, steerToward } from './npcNav.js';
 import { steerRacePilot } from './raceNavigation.js';
+import {hitDistress, groupRadio, canSpeak, defending, sampleContact, updateCombatRadio, hurtEvent, holdingOwn, openingRange, terrainNear} from './combatRadio.js';
 import { PILOT_LINES, pilotMod, rollPilot, TIER_LABELS } from './pilots.js';
 import { setLanguage, t } from './i18n.js';
 import { MUG_CHANCE, SMUGGLE_CHANCE, createSmuggleTask, createTask, rebasePatrolTask, rollNpcCargo, updateShipAI } from './shipAI.js';
@@ -196,9 +197,6 @@ const npcTargetIsValid = (session, ship, entry, observerCombat, retaliation = fa
 // Keep the AI update callable with lightweight debug/test ship objects that do
 // not carry the seeded runtime RNG used by spawned ships.
 const FALLBACK_AI_RNG = () => 0.5;
-// Situation lines that land at most once per ship (first contact, the player's
-// rank, and the valuable-load callouts) — remembered in pilotLineHistory.said.
-const PILOT_ONESHOT_KEYS = new Set(['contact', 'rank', 'case', 'cargo']);
 const PLAYER_RADIUS = 1.25;
 // Shootable torpedo body for the pilot's guns (PDC rounds keep their 1.6 fuse).
 const TORPEDO_HIT_RADIUS = 3;
@@ -521,6 +519,7 @@ const SEARCH_LOST_HOSTILE_LINES = [
     t('Lost you for a second. I will find you again.'),
     t('Slipped away, did you? Not far enough.'),
 ];
+const openSpaceLost = SEARCH_LOST_HOSTILE_LINES.slice(1);
 // A hunter's first hail on a fresh ship victim — the beat before the guns:
 // the mark bolts, the pirate closes, then the fight starts (see hailHuntChase).
 const PIRATE_CHASE_LINES = {
@@ -689,13 +688,7 @@ const MAX_SIM_STEPS = 6;
 // Strafing-run dogfight pacing (WW2 fighter / Privateer jousting): close in, fire,
 // blow past, then extend before turning back. No point-blank hugging, no endless circles.
 const ATTACK_PASS_RANGE = 55;
-// Beyond this range a timid pilot only calls for help when a hit actually
-// bites hull — long-range potshots that just graze shields aren't worth a
-// MAYDAY. Sits just past the player's max bolt range (~277), so the rule only
-// bites when the fight is genuinely long.
-const DISTRESS_CLOSE_RANGE = 300;
-// How close the player must get before a pilot mutters a proximity line — an
-// edge-triggered reaction to being noticed, separate from the timed chatter.
+// Career proximity lines react to an actual approach.
 const PROXIMITY_RANGE = 350;
 // Neutral/friendly traffic only speaks when the player is genuinely beside
 // them — a passing line, not long-distance chatter.
@@ -981,10 +974,6 @@ export class GameSession extends FieldCollision {
     projectiles = [];
     pdcAssignments = new Map();
     pickups = [];
-    // Per-ship chat memory: the last pool key and line index used, so chatter
-    // rotates through the pools instead of repeating the same line back to
-    // back, and the one-shot first-contact line only lands once per ship.
-    pilotLineHistory = new Map();
     // Story-mission seam: while a story line is up (storyLineUntil in the
     // future), every chatter emitter returns before rolling, so no combat
     // lines, mutters, taunts, or distress calls land and the seeded roll
@@ -2494,6 +2483,7 @@ export class GameSession extends FieldCollision {
                     hostile.targetId = 'player';
                 }
             }
+            groupRadio(this.ships.filter(ship => ship.hostile));
         }
         if (announce && !config.multiplayer) {
             if (debrisCollisionTest) {
@@ -8311,7 +8301,7 @@ export class GameSession extends FieldCollision {
         const position = vec(ship.position, this.tmpShipPos);
         // Priority order for the one-voice slot: the one-shot recognition
         // line lands first (a wary re-encounter shouldn't lose it to generic
-        // combat chatter), then the proximity mutter, then the timed lines.
+        // combat chatter), then first contact, then a close pass.
         if ((ship.arenaRunWingman || ship.tutorialCompanion || ship.crewPilot) && ship.hull > 0 && this.save.world.time >= (ship.tailCheckAt ?? 0)) {
             ship.tailCheckAt = this.save.world.time + .5;
             if(ship.pendingWingReply && this.sayPilotLine(ship,ship.pendingWingReply))ship.pendingWingReply=null;
@@ -8324,8 +8314,8 @@ export class GameSession extends FieldCollision {
         if(ship.crewPilot)return;
         if (!this.arena?.observer && !ship.tutorialCompanion && !ship.storyRole) {
             this.maybeRecognitionLine(ship, position, playerPosition);
+            updateCombatRadio(this, ship);
             this.maybeProximityLine(ship, position, playerPosition);
-            this.maybePilotLine(ship, position, playerPosition);
             // Neutral/friendly passing lines sit at the bottom of the priority
             // stack: a greeting never steals the floor from a fight.
             this.maybeNeutralChatter(ship, position, playerPosition);
@@ -8513,38 +8503,6 @@ export class GameSession extends FieldCollision {
         const stats = this.playerStats();
         return stats.hull > 0 && this.save.player.hull / stats.hull < 0.35;
     }
-    // Whether the player's bounty rank is high enough to earn a name-drop, and
-    // the actual title for the line.
-    rankAware() {
-        return (this.save.player.guildRank?.bounty ?? 0) >= 2;
-    }
-    rankTitle() {
-        return GUILD_RANK_NAMES.bounty[this.save.player.guildRank?.bounty ?? 0];
-    }
-    // Valuable sealed load worth a callout: 'case' for the diplomatic case,
-    // 'cargo' for other labeled contract goods, undefined for an empty or
-    // mundane hold.
-    cargoFlavor() {
-        const labels = (this.save.player.sealedCargo ?? []).map((entry) => entry.label);
-        if (labels.includes('sealed diplomatic case'))
-            return 'case';
-        return labels.some((label) => VALUABLE_CARGO_LABELS.includes(label)) ? 'cargo' : undefined;
-    }
-    // Pick a line from a pool with the ship's seeded RNG, stepping around the
-    // previously used line so chatter rotates instead of repeating, and
-    // remembering which one-shot situation lines have been said.
-    pickPilotLine(ship, key, lines) {
-        let index = Math.floor(ship.aiRng() * lines.length);
-        const last = this.pilotLineHistory.get(ship.id);
-        if (lines.length > 1 && last?.key === key && last.index === index)
-            index = (index + 1) % lines.length;
-        const said = new Set(last?.said ?? []);
-        if (PILOT_ONESHOT_KEYS.has(key))
-            said.add(key);
-        index=voicedIndex(this.voice,ship,lines,index,key==='rank'?{rank:t(this.rankTitle())}:undefined);
-        this.pilotLineHistory.set(ship.id, { key, index, said });
-        return lines[index];
-    }
     storyLineActive() {
         return this.save.world.time < (this.storyLineUntil ?? 0);
     }
@@ -8663,79 +8621,18 @@ export class GameSession extends FieldCollision {
         this.nextTravelRadioAt = now + duration / 1000 + 24;
         this.persistSave();
     }
-    // Combat comms: temperament-driven chatter while engaged with the player.
-    // Timid pilots cry for help when hurt or fleeing, aggressive pilots
-    // threaten, flamboyant pilots showboat; steady pilots stay silent
-    // professionals. Lines roll on a per-ship seeded timer, so the chatter is
-    // deterministic like every other pilot roll.
-    maybePilotLine(ship, position, playerPosition) {
-        if (!this.chatterOpen())
-            return;
-        const pilot = ship.pilot;
-        const pool = pilot ? PILOT_LINES[pilot.temperament] : undefined;
-        if (!pool || !ship.hostile || playerPosition.distanceTo(position) > 550)
-            return;
-        // Combat chatter still needs eyes on the target: a hostile can't taunt a
-        // dark pilot it can't resolve (or a ship hiding behind a rock).
-        if (!this.shipTracksPlayer(ship))
-            return;
-        const engaged = ship.targetId === 'player' || ship.fleeing;
-        if (!engaged)
-            return;
-        const hullRatio = ship.maxHull > 0 ? ship.hull / ship.maxHull : 1;
-        const said = this.pilotLineHistory.get(ship.id)?.said ?? new Set();
-        const cargo = this.cargoFlavor();
-        // Situation-aware pick: the pool follows the fight state, evaluated so
-        // the most urgent read wins. Timid pilots only speak when things go
-        // wrong (hurt, fleeing, or a nervous first line); the others talk
-        // through the whole fight — first contact once, then one-shot lines
-        // naming the player's bounty rank (when high) or valuable sealed
-        // cargo, then threats/taunts, gloating when the player is falling
-        // apart, desperate when their own hull is low.
-        let key;
-        if (pilot.temperament === 'timid') {
-            if (ship.fleeing || hullRatio < 0.45)
-                key = 'distress';
-            else if (hullRatio < 0.7)
-                key = 'pressed';
-            else if (!said.has('contact') && pool.contact?.length)
-                key = 'contact';
-            else if (!said.has('rank') && this.rankAware() && pool.rank?.length)
-                key = 'rank';
-            else if (!said.has(cargo) && cargo && pool[cargo]?.length)
-                key = cargo;
-        }
-        else if (hullRatio < 0.2 && pool.pressed?.length)
-            key = 'pressed';
-        else if (this.playerLosing() && pool.gloat?.length)
-            key = 'gloat';
-        else if (!said.has('contact') && pool.contact?.length)
-            key = 'contact';
-        else if (!said.has('rank') && this.rankAware() && pool.rank?.length)
-            key = 'rank';
-        else if (!said.has(cargo) && cargo && pool[cargo]?.length)
-            key = cargo;
-        else if (pool.threat?.length)
-            key = 'threat';
-        else if (pool.taunt?.length)
-            key = 'taunt';
-        const lines = key ? pool[key] : undefined;
-        if (!lines?.length || this.save.world.time < (ship.nextLineAt ?? 0))
-            return;
-        ship.nextLineAt = this.save.world.time + 12 + ship.aiRng() * 12;
-        const line = this.pickPilotLine(ship, key, lines);
-        if (ship.faction === 'pirates' && !ship.rival && (key === 'contact' || key === 'taunt' || key === 'threat')
-            && sayDeed(this, ship, 'pirate', {replaces:line})) return;
-        // Chatter goes to the top-center comms bar, not the toast stack —
-        // several hostiles talking should never bury real alerts.
-        this.sayPilotLine(ship, key === 'rank' ? t(line).replace('{rank}', t(this.rankTitle())) : t(line), { tier: 'ambient' });
+    // A missed moment is never queued. Only a delivered line uses a slot.
+    sayCombatLine(ship, event, lines = PILOT_LINES[ship.pilot.temperament]?.[event]) {
+        if (!lines?.length || !canSpeak(ship) || !this.chatterOpen() || this.arena?.observer) return false;
+        if (event === 'distress' && !ship.fleeing) lines = hitDistress;
+        const rng = event === 'proximity' ? ship.proxRng : ship.radioRng;
+        const line = lines[voicedIndex(this.voice, ship, lines, Math.floor(rng() * lines.length))];
+        if (!this.arena && ship.faction === 'pirates' && !ship.rival && (event === 'contact' || event === 'proximity')
+            && sayDeed(this, ship, 'pirate', {replaces:line})) return true;
+        if (!this.sayPilotLine(ship, line, {tier: event === 'lost' ? 'tactical' : 'ambient'})) return false;
+        ship.combatLines = (ship.combatLines ?? 0) + 1;
+        return true;
     }
-    // Proximity mutter: a pilot says one thing when the player closes inside
-    // PROXIMITY_RANGE — a reaction to being noticed, on top of the timed
-    // combat chatter. Edge-triggered (fires when the player crosses into
-    // range, not every frame) with a long cooldown, and rolled on its own
-    // seeded stream so it never perturbs the combat rolls. Allies don't
-    // mutter at you; steady pilots stay silent as always.
     maybeProximityLine(ship, position, playerPosition) {
         if (this.arena || ship.arenaRunWingman || this.storyLineActive())
             return;
@@ -8757,27 +8654,20 @@ export class GameSession extends FieldCollision {
             }
             return;
         }
-        if (!this.chatterOpen())
-            return;
-        // The edge is only tracked after a short spawn grace, so a ship that
-        // spawns inside range still gets its mutter a beat later instead of
-        // the flag eating the approach edge before it may speak. The pilot must
-        // also be able to see the player: no mutter for a dark or occluded ship.
-        const tracking = this.save.world.time >= ship.spawnTime + 2;
-        const within = tracking && this.shipTracksPlayer(ship) && playerPosition.distanceTo(position) <= PROXIMITY_RANGE;
+        const range = ship.pilot?.temperament === 'aggressive' && ship.role !== 'patrol' ? 300 : PROXIMITY_RANGE;
+        const within = this.save.world.time >= ship.spawnTime + 2 && this.shipTracksPlayer(ship)
+            && playerPosition.distanceTo(position) <= range;
         if(ship.role==='patrol' && (ship.faction==='concord' || ship.faction==='alliance')){
+            if (!this.chatterOpen()) return;
             if(within && !ship.nearPlayer)patrolGreeting(this,ship);
             ship.nearPlayer=within;return;
         }
-        const pool = ship.pilot ? PILOT_LINES[ship.pilot.temperament] : undefined;
-        // Hostile ships mutter their wary proximity lines; neutral and friendly
-        // traffic say a passing line instead (see maybeNeutralChatter).
-        if (within && !ship.nearPlayer && !this.deferentialPilot(ship) && pool?.proximity?.length && this.shipRelation(ship) === 'hostile'
-            && this.save.world.time >= (ship.nextProximityAt ?? 0)) {
+        if (within && !ship.nearPlayer && !ship.fleeing && !this.deferentialPilot(ship)
+            && PILOT_LINES[ship.pilot?.temperament]?.proximity && this.shipRelation(ship) === 'hostile'
+            && (ship.pilot.temperament !== 'timid' || defending(this, ship))
+            && this.chatterOpen() && this.save.world.time >= (ship.nextProximityAt ?? 0)) {
             ship.nextProximityAt = this.save.world.time + 25 + ship.proxRng() * 20;
-            const line = pool.proximity[voicedIndex(this.voice,ship,pool.proximity,Math.floor(ship.proxRng()*pool.proximity.length))];
-            if (ship.faction !== 'pirates' || ship.rival || !sayDeed(this, ship, 'pirate', {replaces:line}))
-                this.sayPilotLine(ship, line, { tier: 'ambient' });
+            this.sayCombatLine(ship, 'proximity');
         }
         ship.nearPlayer = within;
     }
@@ -8923,48 +8813,25 @@ export class GameSession extends FieldCollision {
         refreshAllPrices(this.save.world.market, this.save.world.seed, this.save.world.economyClock, this.save.world);
         return true;
     }
-    // Taunt on a landed hit: ace-tier and flamboyant pilots like to talk while
-    // they're winning, so a successful shot at the player feels personal. The
-    // chance and cooldown roll on the ship's seeded aiRng (deterministic like
-    // every other pilot roll) and the chirp announces the transmission. A
-    // temperament with its own taunts (flamboyant) uses those; silent
-    // temperaments borrow the ace pool when the tier earns the right to brag.
-    maybeHitTaunt(attackerId) {
-        if (!this.chatterOpen() || attackerId === 'player' || this.deathTimer > 0)
-            return;
-        const ship = this.ships.find((entry) => entry.id === attackerId && entry.hull > 0);
-        const pilot = ship?.pilot;
-        if (!pilot || (pilot.tier !== 'ace' && !pilot.flamboyance && pilot.temperament !== 'aggressive'))
-            return;
-        if (this.save.world.time < (ship.nextHitTauntAt ?? 0))
-            return;
-        // Who talks and how often: aces and flamboyants brag on nearly a third
-        // of their volleys; aggressive pilots threaten with a smaller chance so
-        // their lines land as exclamation points, not static.
-        const chance = pilot.tier === 'ace' || pilot.flamboyance ? 0.35 : pilot.temperament === 'aggressive' ? 0.18 : 0;
-        if (chance === 0 || ship.aiRng() >= chance)
-            return;
-        ship.nextHitTauntAt = this.save.world.time + 6 + ship.aiRng() * 8;
-        // Talk is backed by action: an aggressive pilot who lands a hit presses
-        // the next pass — tighter standoff and a shorter extend while the press
-        // window lasts (see updateAttackAI), so the threat is followed by a
-        // real closing run, not just words.
-        if (pilot.temperament === 'aggressive')
-            ship.pressingUntil = this.save.world.time + 5;
-        // The line follows the moment: when the player is falling apart a
-        // landed hit earns a gloat; otherwise temperament flavor first
-        // (flamboyant taunts, aggressive threats), with silent temperaments
-        // borrowing the ace pool when the tier earns the right to brag.
-        const ownPool = PILOT_LINES[pilot.temperament];
-        const gloatPool = this.playerLosing() ? (ownPool?.gloat ?? PILOT_LINES.ace.gloat) : undefined;
-        const lines = gloatPool?.length ? gloatPool
-            : ownPool?.taunt ?? ((pilot.tier === 'ace' || pilot.temperament === 'aggressive') ? (ownPool?.threat ?? PILOT_LINES.ace.taunt) : undefined);
-        if (!lines?.length)
-            return;
-        const line = this.pickPilotLine(ship, 'hittaunt', lines);
-        // Chatter goes to the comms bar like the timer lines — a landed shot is
-        // just a sharper moment to speak up.
-        this.sayPilotLine(ship, line, { tier: 'ambient' });
+    maybeHitTaunt(attackerId, damaging) {
+        if (!this.chatterOpen() || attackerId === 'player' || this.deathTimer > 0) return;
+        const ship = this.ships.find(entry => entry.id === attackerId && entry.hull > 0);
+        const pilot = ship?.pilot, now = this.save.world.time;
+        if (!pilot || !ship.hostile || now < (ship.nextHitTauntAt ?? 0)) return;
+        const type = pilot.temperament;
+        const chance = pilot.tier === 'ace' || type === 'flamboyant' ? .35 : type === 'aggressive' ? .18 : 0;
+        if (!chance || ship.hitRng() >= chance) return;
+        ship.nextHitTauntAt = now + 6 + ship.hitRng() * 8;
+        // The existing aggressive follow-up pass can still happen on a
+        // shield graze. Its roll is independent of the words and their budget.
+        if (type === 'aggressive') ship.pressingUntil = now + 5;
+        if (!damaging || ship.fleeing || !holdingOwn(this, ship)) return;
+        const pool = PILOT_LINES[type];
+        if (this.playerLosing()) this.sayCombatLine(ship, 'gloat', pool.gloat ?? PILOT_LINES.ace.gloat);
+        else if (type === 'aggressive' && openingRange(this.save.player, ship, this.afterburning))
+            this.sayCombatLine(ship, 'threat');
+        else if (type === 'flamboyant' || pilot.tier === 'ace')
+            this.sayCombatLine(ship, 'taunt', pool.taunt ?? PILOT_LINES.ace.taunt);
     }
     npcSignatureRange(ship) {
         if (ship.arrivalSignatureUntil > this.save.world.time) return this.playerStats().radarRange;
@@ -9044,6 +8911,9 @@ export class GameSession extends FieldCollision {
                 ship.entryIntelUntil = undefined;
             }
         }
+        if (ship.hostile) sampleContact(ship, !ship.playerTrackOccluded
+            && distance <= Math.max(playerExposureRange, SENSOR_CLOSE_VISUAL_RANGE)
+            && ship.playerAwareness >= SENSOR_TRACK_THRESHOLD, dt);
         if (this.playerIdentityBroadcasting() && ship.playerAwareness >= SENSOR_CONTACT_THRESHOLD)
             ship.playerIdentified = true;
         if (this.shipTracksPlayer(ship)) {
@@ -9422,12 +9292,8 @@ export class GameSession extends FieldCollision {
         this.ui.pushEvent(t('Busted by {patrol}: {units} units seized, {fine} fine.{note}', { patrol: patrol.name, units, fine: formatCredits(paid), note: failed.length ? t(' Contract failed: {name}.', { name: failed[0] }) : '' }), 'danger', 6200, t('CARGO SEIZED'));
         this.audio.play('warning');
     }
-    // Comms the moment a ship that had the pilot resolved loses the signal and
-    // opens a sweep: the player is told, in the searching ship's voice, that it
-    // lost them. The patrol marks the search on the radar. The line pick is a
-    // pure function of the search start time so it never perturbs a ship's roll
-    // streams (headless probes stay bit-exact); the sensor note is
-    // unconditional, the spoken line obeys the chatter gap like every other.
+    // A search can begin from a briefing without ever seeing the pilot.
+    // Only sustained, real contact earns a hostile lost-contact call.
     announceSearchStart(ship, kind) {
         const started = ship.search?.startedAt ?? this.save.world.time;
         if (kind === 'patrol') {
@@ -9436,9 +9302,13 @@ export class GameSession extends FieldCollision {
                 this.sayPilotLine(ship, pool[Math.floor(started * 7) % pool.length], { tier: 'tactical' });
         }
         else {
-            const pool = SEARCH_LOST_HOSTILE_LINES;
-            if (pool?.length && this.chatterOpen())
-                this.sayPilotLine(ship, pool[Math.floor(started * 7) % pool.length], { tier: 'tactical' });
+            const group = ship.radioGroup ?? ship;
+            const clear = ship.lostClearSeconds ?? 0;
+            ship.lostClearSeconds = 0;
+            if (clear < 5 - 1e-8 || started < (group.nextLostAt ?? 0)
+                || !canSpeak(ship) || !this.chatterOpen()) return;
+            const pool = terrainNear(this, ship.search?.anchor) ? SEARCH_LOST_HOSTILE_LINES : openSpaceLost;
+            if (this.sayCombatLine(ship, 'lost', pool)) group.nextLostAt = started + 60;
         }
     }
     // Open a search at the last-known position. The anchor arrives as a tuple
@@ -11594,11 +11464,11 @@ export class GameSession extends FieldCollision {
                         this.renderer.weaponImpact(impactActor, hitKind === 'player' ? this.playerHullExtents() : hitShip ? this.npcHullExtents(hitShip) : hitObstacle.half, hitPosition, sweepFrom, impactWeapon, projectile.crit ? 0xfff0b0 : projectile.tint ?? (projectile.kind === 'missile' ? 0xff7a42 : projectile.kind === 'gauss' ? 0xbfe9ff : projectile.kind === 'ion' ? 0x8fe4f0 : projectile.kind === 'mortar' ? 0xffa04d : 0xffcb62), projectile.kind === 'missile' || projectile.kind === 'mortar' || projectile.crit);
                     else this.renderer.spawnImpact(tuple(hitPosition), projectile.kind === 'missile' ? 0xff7a42 : projectile.kind === 'gauss' ? 0xbfe9ff : projectile.kind === 'ion' ? 0x8fe4f0 : projectile.kind === 'mortar' ? 0xffa04d : 0xffcb62, projectile.kind === 'missile' || projectile.kind === 'mortar');
                     if (hitKind === 'player') {
+                        const {hull, shield} = this.save.player;
                         this.damagePlayer(projectile.damage, projectile.kind === 'missile' ? 'missile strike' : 'weapons fire', true, impactWeapon, tuple(hitPosition), sweepFrom, projectile.ownerId);
                         if(projectile.siphonEnergy>0)this.siphonWeaponEnergy(projectile.ownerId,projectile.siphonEnergy);
-                        // A landed shot is a moment worth talking about: ace and
-                        // flamboyant pilots get a seeded chance to rub it in.
-                        this.maybeHitTaunt(projectile.ownerId);
+                        this.maybeHitTaunt(projectile.ownerId, this.save.player.hull < hull
+                            || shield > 0 && this.save.player.shield <= 0);
                     }
                     else if (hitKind === 'ship' && hitShip)
                     {
@@ -11728,6 +11598,7 @@ export class GameSession extends FieldCollision {
         // and the surrender and unauthorized-attack gates are already guarded
         // on !ship.surrendered / !ship.hostile, so it cannot re-engage or
         // double its bounty — only die, and drop scrap on the way out.
+        const hullBeforeHit = ship.hull;
         const shieldBeforeHit = ship.shield;
         const applied = weaponDamage(ship.shield, amount, weapon, ship);
         if (amount > 0 && attackerId !== 'environment' && (combatWeapon || weapon.kind)) registerCombatShieldHit(ship);
@@ -11895,6 +11766,8 @@ export class GameSession extends FieldCollision {
             return;
         }
         if (attackerId === 'player') {
+            if (!this.arena && !ship.radioGroup && ship.targetId !== 'player' && !ship.mug && !ship.pendingMugLeaderId
+                && !ship.radioOpened && ship.lastCombatShotAt == null) ship.defendingPlayerHit = true;
             ship.playerAwareness = 1;
             const last = ship.lastResolvedPlayer ?? (ship.lastResolvedPlayer = [0, 0, 0]);
             last[0] = this.save.player.position[0];
@@ -11921,7 +11794,7 @@ export class GameSession extends FieldCollision {
                     const distance = Math.round(vec(ship.position).distanceTo(vec(this.save.player.position)));
                     this.ui.pushSensor(t('DISTRESS CALL — {name} at {distance} km.', { name: ship.name, distance }), 'danger', 5200, t('DISTRESS CALL'));
                     this.audio.play('alert');
-                    const distressPool = PILOT_LINES.timid.distress;
+                    const distressPool = ship.fleeing ? PILOT_LINES.timid.distress : hitDistress;
                     if (distressPool?.length && this.chatterOpen())
                         this.sayPilotLine(ship, distressPool[Math.floor(ship.aiRng() * distressPool.length)], { tier: 'ambient' });
                 }
@@ -11980,25 +11853,6 @@ export class GameSession extends FieldCollision {
                     // saved — thank the pilot if the victim actually took hits.
                     if (ship.distressVariant !== 'skirmish') this.tryRescueGratitude(ship);
                 }
-                // Timid pilots call for help when the player lands a hit: a seeded
-                // chance with its own cooldown, routed through the comms bar like
-                // the rest of the chatter. At close range any hit is worth
-                // crying about; out past DISTRESS_CLOSE_RANGE a hit has to actually
-                // bite hull (the ship closed in, shields are down, the fight is
-                // real) before it earns a MAYDAY — long-range potshots that only
-                // graze shields stay quiet.
-                const dx = ship.position[0] - this.save.player.position[0];
-                const dy = ship.position[1] - this.save.player.position[1];
-                const dz = ship.position[2] - this.save.player.position[2];
-                const closeRange = dx * dx + dy * dy + dz * dz <= DISTRESS_CLOSE_RANGE * DISTRESS_CLOSE_RANGE;
-                if (this.chatterOpen() && ship.pilot?.temperament === 'timid' && (hullDamaged || closeRange) && this.save.world.time >= (ship.nextDistressAt ?? 0) && ship.aiRng() < 0.3) {
-                    const distressPool = PILOT_LINES.timid.distress;
-                    if (distressPool?.length) {
-                        ship.nextDistressAt = this.save.world.time + 6 + ship.aiRng() * 8;
-                        const line = distressPool[Math.floor(ship.aiRng() * distressPool.length)];
-                        this.sayPilotLine(ship, line, { tier: 'ambient' });
-                    }
-                }
             }
         }
         // Accidental fire doesn't end a career: player hits on a non-hostile
@@ -12042,6 +11896,10 @@ export class GameSession extends FieldCollision {
                 }
                 this.alertPatrols(ship.position);
             }
+        }
+        if (credited && hullDamaged && ship.hostile && ship.hull > 0 && !ship.surrendered) {
+            const event = hurtEvent(ship, hullBeforeHit);
+            if (event) this.sayCombatLine(ship, event);
         }
         if (ship.hull <= 0)
             this.destroyShip(ship, attackerId, position);
@@ -12276,6 +12134,7 @@ export class GameSession extends FieldCollision {
             return;
         const intel = [...this.save.player.position];
         const group = [lead, ...escorts].filter(Boolean);
+        if (group.length > 1 || !lead.radioGroup) groupRadio(group);
         for (const ship of group) {
             // The encounter already chose its opening for this entire group.
             // Only a staged demand below may hail when the player is in range.
@@ -12297,6 +12156,7 @@ export class GameSession extends FieldCollision {
             if(flank)flank.attackRole='flank';
         }
         if (demand !== undefined || mugOptions !== undefined) {
+            lead.radioGroup.radioOpened = true;
             lead.pendingMug = { escortIds: escorts.map((entry) => entry.id), demand, options: mugOptions ?? {} };
             lead.pendingMugLeaderId = lead.id;
             for (const escort of escorts)
@@ -12353,6 +12213,7 @@ export class GameSession extends FieldCollision {
         const rng = seededRandom(`${this.save.world.seed}:mug:${lead.id}:${Math.floor(this.save.world.time)}`);
         const mug = { demand };
         for (const ship of [lead, ...escorts]) {
+            (ship.radioGroup ?? ship).radioOpened = true;
             ship.mug = mug;
             ship.holdFire = true;
             ship.demandUntil = this.save.world.time + seconds;
@@ -13864,6 +13725,7 @@ export class GameSession extends FieldCollision {
                         Object.assign(escort,{frigateEncounterId:leader.id,convoyLeader:leader,formationSlot:slot,formationTrail:-85,formationPoint:[0,0,0]});
                     }
                 }
+                if (leader.hostile) groupRadio(this.ships.filter(h => h === leader || h.convoyLeader === leader));
                 return leader;
             }
         }
@@ -14020,10 +13882,10 @@ export class GameSession extends FieldCollision {
             // Player-inflicted damage on a non-hostile ship, for the
             // accidental-fire escalation in damageShip.
             playerDamageTaken: 0,
-            // Comms cadence: the first line lands a few seconds into a fight,
-            // then every ~12-24s while engaged. The initial delay comes off the
-            // spawn rng so it never perturbs the in-flight aiRng roll stream.
-            nextLineAt: this.save.world.time + 2 + rng() * 5,
+            // Reuse the old delay draw as a seed. Neither radio choices nor
+            // hit reactions advance the streams for manoeuvres or surrender.
+            radioRng: seededRandom(rng() * 0x100000000),
+            hitRng: seededRandom(spawnSeed + ':hit'),
             // Search AI transient state: the active search (see updateSearchAI),
             // the give-up cooldown that gates fresh triggers, the catch cooldown
             // that spaces re-dings, whether the ship had the player resolved

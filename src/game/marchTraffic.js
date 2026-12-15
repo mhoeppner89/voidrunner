@@ -1,4 +1,5 @@
 import { Quaternion, Vector3 } from 'three';
+import {groupRadio} from './combatRadio.js';
 import { LOCATIONS } from './data.js';
 import {fitsGate,gateRun,gateWaypoint} from './gateGeometry.js';
 import { deliverCargo } from './economy.js';
@@ -296,13 +297,16 @@ function stageCall(session, call, departure, token) {
     face(lead, heading);
     if (isPad && !incoming && !watch && range === 0)
         reserveStationDock(session,lead,id,true);
+    const patrol = watch && lead.hostile ? [lead] : undefined;
     for (const {slot,hullId,position,token:escortToken} of escorts) {
         const escort = session.spawnShip('patrol',position,undefined,undefined,undefined,
             {hullId,faction:watch?.factionId ?? service.escort.factionId,placed:gate});
         Object.assign(escort,{convoyLeader:lead,formationSlot:slot,formationTrail:hull.length/2 + 90,
             formationSpacing:gate ? gateSpacing(hull) : hull.length/2 + 60,formationPoint:[...pos],scheduleGroup:lead.id,escortToken});
         face(escort,gate ? heading : berth.outward);
+        if (escort.hostile) patrol?.push(escort);
     }
+    if (patrol?.length > 1) groupRadio(patrol);
     return lead;
 }
 

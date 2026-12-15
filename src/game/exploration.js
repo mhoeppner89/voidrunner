@@ -60,7 +60,7 @@ function actors(s,group){
   const hostile=q.finale==='fighting';
   const ship=s.spawnShip(role,old?.position??offset(center,...delta),'exploration-'+group,name,{tier:'regular',temperament:'steady'},{hullId:hull,placed:!!old,arrival:hostile,voiceId:key==='sera'?'sera':undefined,faction:hostile?'pirates':'independents'});
   ship.explorationActor=key;ship.explorationGroup=group;ship.dark=false;ship.mugCapable=false;ship.playerIdentified=true;ship.playerAwareness=1;ship.playerSensorAwareness=1;
-  ship.authorizedTarget=hostile;ship.hostile=hostile;ship.cargo={};ship.nextLineAt=Infinity;
+  ship.authorizedTarget=hostile;ship.hostile=hostile;ship.cargo={};
   if(old){restoreFighterDrive(ship,old);ship.hull=Math.min(ship.maxHull,old.hull);ship.shield=Math.min(ship.maxShield,old.shield??0);if(old.rotation?.length===4)ship.rotation=[...old.rotation];if(old.velocity?.length===3)ship.velocity=[...old.velocity];}
   if(group==='salvagers'&&!hostile){ship.poweredDown=true;ship.standingDown=true;ship.velocity.fill(0);}
  }

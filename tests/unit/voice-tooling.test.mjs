@@ -213,7 +213,7 @@ test('each rival has one guaranteed reading for every outcome and system; existi
     const {piratePriority}=await import('../../tools/voice/production-order.mjs');
     const {eligible}=await import('../../tools/voice/cast-references.mjs');
     const {lines}=await readJson(join(author,'script.json'));
-    const common=lines.find(l=>l.source.key==='PILOT_LINES.aggressive.contact.0');
+    const common=lines.find(l=>l.source.key==='PILOT_LINES.aggressive.contact.2');
     for(const [temperament,actor] of Object.entries(rivalVoices)){
         assert.ok(pirateVoicePools[temperament].includes(actor));
         for(const event of ['killed-player','fled','player-ran','drive','guns','escape','death']){
@@ -362,4 +362,25 @@ test('a word misheard on two takes holds the line instead of recording a third t
     assert.equal(takesSettled([timbre(1),timbre(2)],line),false);
     assert.equal(takesSettled([misheard(1,'x'),misheard(2,'y')],{flags:['long-tutorial']}),false);
     assert.ok(takesSettled([timbre(1),timbre(2),timbre(3)],line));
+});
+
+test('retired radio slots never enter runtime pools and surviving recordings retain their source indices',async()=>{
+    const {PILOT_CUES,PILOT_LINES}=await import('../../src/game/pilots.js');
+    const {lines}=await readJson(join(author,'script.json'));
+    const kept={
+        timid:{contact:[1,3],proximity:[1],pressed:[0,1],distress:[0,2,5]},
+        aggressive:{contact:[2,3],proximity:[1],threat:[0,2],gloat:[0,2],pressed:[0,3]},
+        flamboyant:{contact:[0,3],proximity:[1],taunt:[0,2,4],gloat:[0,3],pressed:[0,2]},
+        ace:{taunt:[0,1],gloat:[1,2]},
+    };
+    for(const [type,events] of Object.entries(kept))for(const [event,slots] of Object.entries(events)){
+        const key='PILOT_LINES.'+type+'.'+event+'.';
+        const rows=lines.filter(l=>l.source.key.startsWith(key));
+        assert.deepEqual(new Set(rows.map(l=>l.source.key)),new Set(slots.map(i=>key+i)));
+        assert.deepEqual(PILOT_LINES[type][event],slots.map(i=>PILOT_CUES[type][event][i]));
+        for(const row of rows){
+            assert.equal(row.id,row.speaker+'.pilots.'+row.source.key.toLowerCase());
+            assert.equal(row.text.en,PILOT_CUES[type][event][Number(row.source.key.split('.').at(-1))]);
+        }
+    }
 });
