@@ -79,9 +79,9 @@ export const CORVETTES={
     ironjaw:{name:'Red Njord',shield:500,hull:2400,speed:30,standoffCruise:.5,role:'escort',faction:'pirates',mounts:[bridge,dorsal,...broadsides,generator,...engines,booster],
         readout:'GUNS {guns}/2 · TURRETS {turrets}/2'},
     // Missile artillery: shells the pilot from range; a fast crossing pass
-    // breaks its lock and a rush draws a snap volley (bargeLaunchers.js).
+    // breaks its lock and a rush can draw repeated snap volleys (bargeLaunchers.js).
     // It crawls while locking and relocates at full speed after each salvo.
-    barge:{name:'Red Njord Barrage',shield:400,hull:1400,speed:25,standoffCruise:.3,role:'escort',faction:'pirates',preferredRange:900,
+    barge:{name:'Red Njord Barrage',shield:400,hull:2000,speed:25,standoffCruise:.3,role:'escort',faction:'pirates',preferredRange:900,
         mounts:[bargeDish,{...lifted(dorsal)},lifted(generator),...engines.map(lifted),...bargeRacks],
         readout:'RACKS {racks}/6'},
 };

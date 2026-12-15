@@ -19,7 +19,8 @@ The 25-level run uses at most three authored groups per level. Encounters build 
 
      | Act | Previous build | Three-wave target |
      |---|---|---|
-     | I | 0:45–1:30 | 0:45–1:15 |
+     | I, levels 1–3 | 0:45–1:30 | 0:45–1:15 |
+     | I, boss levels 4–5 | 0:45–1:30 | 1:20–1:40 |
      | II | 1:00–1:45 | 1:00–1:30 |
      | III | 1:15–2:00 | 1:15–1:45 |
      | IV | 1:30–2:15 | 1:30–2:00 |
@@ -96,7 +97,7 @@ Set `VR_BASE_URL` to the checkout being measured. The survival target is at leas
 
 | Levels | Maximum ordinary-health pilot losses on three seeds |
 |---|---|
-| 1–10 | Zero, except up to one each on 5, 8 and 10 |
+| 1–10 | Zero, except up to one each on 5, 8 and 10. Level 4 has a BREAK exception below. |
 | 11–20 | One per level |
 | 21–24 | Two per level, with the average increase limited to one loss per level |
 | 25 | Three, as on the previous build |
@@ -105,9 +106,11 @@ A Drover on a jump run keeps at least half cruise while either engine works. On 
 
 Tune group contents against these measurements. Check that pressure builds through each act, that levels 6, 11, 16 and 21 give the pilot a breather, and that each finale deals the most damage in its act. Level 25 should deal the most damage of the run.
 
-**Level 4 exception (user, 0.8.2qb):** the Barrage's flak deals double damage. The progression probe's pilot never reacts to BREAK, so at ordinary health it dies on level 4 on all three seeds (endurance still clears, absorbing about 630–670). A pilot who breaks on the cue takes no flak damage. The user chose to keep level 4 as a skill check, so Act I's zero-loss target does not apply to it.
+**Act I boss levels.** Levels 4 and 5 allow 80–100 seconds of median endurance combat. The ordinary-health probe ignores BREAK, so level 4 keeps its survival exception. The Barrage can fire a second snap volley after six seconds if the pilot is still closing fast. Level 5 still allows at most one pilot loss in three sorties.
 
-## Three-group measurements
+With 35-damage Red Njord shells and a 2,000-hull Barrage, the three-seed endurance medians were 98.55 s on level 4 and 95.70 s on level 5. The ordinary-health pilot died in all three runs on each level. Level 5 exceeds its loss limit by two.
+
+## Historical three-group measurements
 
 Every entry compares the previous build with the three-wave roster. Duration and incoming damage are medians across three seeds per level, or 15 sorties per act. The last row also shows Act V without the finale. Peak hostiles include capitals and carrier launches. Ordinary-health losses count pilot deaths.
 

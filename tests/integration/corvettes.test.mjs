@@ -9,7 +9,7 @@ import {CapitalMarkers} from '../../src/game/capitalMarkers.js';
 import {convoyTraffic,raidCorvette} from '../../src/game/corvetteMounts.js';
 import {updateCorvetteWeapons,updateCapitalBroadsideAttack} from '../../src/game/capitalCombat.js';
 import {segmentShipColliderHit} from '../../src/game/shipCollision.js';
-import {LAUNCHERS,CORVETTE_BROADSIDE} from '../../src/game/weapons.js';
+import {LAUNCHERS,CORVETTE_BROADSIDE,ROOKERY_BROADSIDE} from '../../src/game/weapons.js';
 import {seededRandom} from '../../src/game/random.js';
 
 function stage(variant,arena=false){
@@ -122,7 +122,9 @@ test('Ironjaw tracks an abeam fighter with its exposed broadside and ceases firi
     assert.deepEqual([ship.maxHull,ship.maxShield],[2400,500]);
     advance(240);assert.ok(shots.length>=5);assert.ok(Math.abs(shots[1]-shots[0]-.8)<=.017);
     ship.hull=1200;advance(150);assert.ok(Math.abs(shots.at(-1)-shots.at(-2)-.64)<=.017);
-    assert.deepEqual([CORVETTE_BROADSIDE.damageFlat,CORVETTE_BROADSIDE.speed,CORVETTE_BROADSIDE.range],[50,416,550]);
+    assert.deepEqual([CORVETTE_BROADSIDE.damageFlat,CORVETTE_BROADSIDE.speed,CORVETTE_BROADSIDE.range],[35,416,550]);
+    assert.equal(ROOKERY_BROADSIDE.damageFlat,50);
+    assert.equal(ship.shieldRegen,10);
     ship.shield=0;hit(s,ship,mounts.find(m=>m.bearing===1));const before=shots.length;advance(180);assert.equal(shots.length,before);
 });
 test('Ironjaw closes on a fighter and holds it abeam inside broadside range',()=>{

@@ -46,7 +46,7 @@ test('the Barrage carries six detachable racks, a fire-control dish, a laser and
     const {ship,mounts}=stage();
     assert.deepEqual(mounts.map(m=>m.kind).sort(),['dish','engine','engine','generator','laser',...Array(6).fill('rack')].sort());
     assert.match(capitalReadout(ship),/ 6\/6$/);
-    assert.equal(ship.maxHull,1400);assert.equal(ship.maxShield,400);
+    assert.equal(ship.maxHull,2000);assert.equal(ship.maxShield,400);
     assert.ok(SHIP_COLLIDERS.barge.contactRadius>0);
 });
 test('a slow, steady pilot draws a CHARGING warning, then a six-rocket ripple three seconds later',()=>{
@@ -94,14 +94,16 @@ test('speed only slows the lock, four times at 100 and beyond; line-of-sight rat
         assert.equal(ship.combatFit.lock,0,`${speed} across at ${range}`);
     }
 });
-test('a rush draws at most three snap rockets every ten seconds',()=>{
+test('a rush draws at most three snap rockets every six seconds',()=>{
     const {s,ship}=stage();pilot(s,1100,[-70,0,0]);
     run(s,ship,8);
     assert.equal(warheads(s).length,3,'three rockets inside snap range');
     assert.ok(s.save.player.position[0]<BARGE.snapRange);
     s.save.player.position=[400,0,0];run(s,ship,1);assert.equal(warheads(s).length,3,'not again on the same approach');
-    pilot(s,400,[0,0,0]);ship.holdFire=true;run(s,ship,8);ship.holdFire=false;
-    pilot(s,500,[-70,0,0]);run(s,ship,1);
+    pilot(s,400,[0,0,0]);ship.holdFire=true;run(s,ship,3.8);ship.holdFire=false;
+    pilot(s,500,[-70,0,0]);run(s,ship,.2);
+    assert.equal(warheads(s).length,3,'still reloading just before six seconds');
+    run(s,ship,.6);
     assert.equal(warheads(s).length,6,'rearmed without leaving the 600-unit sphere');
 });
 test('inside the minimum range the racks stay silent',()=>{

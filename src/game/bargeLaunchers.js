@@ -5,7 +5,7 @@
 // closer in the same speed crosses faster. Each salvo is announced three
 // seconds ahead (CHARGING on the target monitor, LOCK lamp, rack flashes);
 // nothing fires inside BARGE.minRange. A pilot who rushes it fast still draws
-// a snap volley every ten seconds, which the normal break cue lets them dodge.
+// a snap volley every six seconds, which the normal break cue lets them dodge.
 // Allocation-free per step: one scratch record per barge.
 import * as THREE from 'three';
 import {fieldRackProgress} from './picketField.js';
@@ -18,7 +18,7 @@ export const BARGE=Object.freeze({
     every:12, damagedEvery:9, warning:3, ripple:.15, snapCount:3,
     // User (0.8.2qb): it locks and fires from 100 on, not 250.
     lockTime:4, lockRange:1200, minRange:100,
-    snapRange:600, snapRearm:10, snapSpeed:45, abortReload:5,
+    snapRange:600, snapRearm:6, snapSpeed:45, abortReload:5,
     // Lock rate against target speed: full up to 50, a quarter from 100 on.
     lockFullSpeed:50, lockSlowSpeed:100, lockSlowFactor:4,
     // Tracker limit (line-of-sight rate): full rate up to 3°/s, lost at 6°/s.
