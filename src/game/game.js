@@ -12276,10 +12276,15 @@ export class GameSession extends FieldCollision {
         const {player,world} = this.save;
         if(work && tier===1)return;
         const reserveRng = seededRandom(world.seed+':raid-reserve:'+lead.id+':'+world.time);
-        this.raidReserve = {group:[lead,...escorts],at:world.time,region,tier,work,rng:reserveRng,
-            count:groupSize(tier),remaining:groupCount(tier)-1,system:player.systemId,
-            origin:[...player.position],intercept:this.hyperdriveInterceptIds?.has(lead.id)};
-        if (allowCorvette) return this.raidReserve.capital=this.addRaidCorvette(lead,escorts,region,rng);
+        // Snapshot the fighters before the optional corvette joins the
+        // escorts. Only a successful attachment replaces the final flight.
+        const group = [lead,...escorts];
+        const capital = allowCorvette ? this.addRaidCorvette(lead,escorts,region,rng) : undefined;
+        const remaining = groupCount(tier)-1-(capital ? 1 : 0);
+        this.raidReserve = remaining ? {group,capital,at:world.time,region,tier,work,rng:reserveRng,
+            count:groupSize(tier),remaining,system:player.systemId,
+            origin:[...player.position],intercept:this.hyperdriveInterceptIds?.has(lead.id)} : undefined;
+        return capital;
     }
     addRaidCorvette(lead,escorts,region,rng){
         if (!lead || lead.variant==='rookery' || this.arena) return;
@@ -13852,12 +13857,7 @@ export class GameSession extends FieldCollision {
         const graded = raid || flight;
         let tier=grade;
         if(graded && band===1)tier='novice';
-        else if(last && band===2){
-            // The broadside already covers the closing flight. A veteran
-            // leads its two rookies, while an independent flight gets an ace.
-            if(flight.capitalSupport)tier=flight.index===0?'veteran':'novice';
-            else tier=flight.index===0?'ace':'veteran';
-        }
+        else if(last && band===2)tier=flight.index===0?'ace':'veteran';
         let hullId = careerCombatHull('pirates',role,region,rng,tier);
         if(graded && band===1)hullId=last && !flight.index?'demon':'scrapper';
         else if(last && flight.index<2)hullId=flight.index?'scrapper':'demon';
