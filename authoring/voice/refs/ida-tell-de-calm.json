@@ -2,31 +2,31 @@
   "speaker": "ida-tell",
   "register": "calm",
   "language": "de",
-  "inputHash": "773c34f168bd1cc165e958e42e0d9f28a34c8f512b491d2c3b5404ef83668a8e",
+  "inputHash": "57fe2209800eaeb616b4d9b72fe64f19ae57335a722fa320cf3836d34d8970d8",
   "take": "take-1.mp3",
-  "similarity": 0.9887,
-  "similarityToPick": 0.9887,
+  "similarity": 0.961,
+  "similarityToPick": 0.961,
   "parts": [
     {
       "cue": "ida-tell.meridiancore.ida-tell.lines.0",
       "take": 1,
-      "similarity": 1,
-      "transcript": "Flieg auf der Schattenseite um Thenon herum. Im letzten Gestell der Reserve liegt noch das alte Zubringerschiff. Unter seinem Triebwerk sitzt der Flugschreiber. Daraus bekommst du den Sprungkurs nach Acheron."
+      "similarity": 0.9476,
+      "transcript": "Den alten Zubringer im Schatten von Ténan habe ich früher gewartet. Der soll mal heimlich nach Acheron geflogen sein."
     },
     {
-      "cue": "ida-tell.passagediscovery.rumourlines.keelworks--acheron.1",
+      "cue": "ida-tell.worlddeeds.deed_lines.patron.assist.0",
       "take": 1,
-      "similarity": 0.9344,
-      "transcript": "Schau in Thenon unter die offene Triebwerkshaube. Der Fährpilot hat jede Überfahrt aufgezeichnet."
+      "similarity": 0.9045,
+      "transcript": "Du hast wohl eine Streife rausgehauen, sonst läuft das ja umgekehrt."
     },
     {
-      "cue": "ida-tell.passagediscovery.rumourlines.dovetail--argent.0",
+      "cue": "ida-tell.worlddeeds.deed_lines.patron.busted.0",
       "take": 1,
-      "similarity": 0.961,
-      "transcript": "Ein Schlepper hat im Demolition Pocket einen Gießereittänder umgedreht. Am Flugschreiber brannte noch Licht."
+      "similarity": 0.9352,
+      "transcript": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt."
     }
   ],
-  "text": "Flieg auf der Schattenseite um Thenon herum. Im letzten Gestell der Reserve liegt noch das alte Zubringerschiff. Unter seinem Triebwerk sitzt der Flugschreiber. Daraus bekommst du den Sprungkurs nach Acheron. Schau in Thenon unter die offene Triebwerkshaube. Der Fährpilot hat jede Überfahrt aufgezeichnet. Ein Schlepper hat im Demolition Pocket einen Gießereittänder umgedreht. Am Flugschreiber brannte noch Licht.",
-  "sha256": "a9a6fbbcc638e160d592e0062ccfc184c6c53e19a972339fc5475f6a0b26c9f2",
-  "duration": 25.182041
+  "text": "Den alten Zubringer im Schatten von Ténan habe ich früher gewartet. Der soll mal heimlich nach Acheron geflogen sein. Du hast wohl eine Streife rausgehauen, sonst läuft das ja umgekehrt. Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt.",
+  "sha256": "91512e4d7e17b817767c4baef8e70ed4a872dd59a325ac8fcf3daa79ae608ea2",
+  "duration": 15.203265
 }

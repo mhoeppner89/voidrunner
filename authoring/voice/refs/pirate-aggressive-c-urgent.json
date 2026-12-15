@@ -1,0 +1,12 @@
+{
+  "speaker": "pirate-aggressive-c",
+  "register": "urgent",
+  "language": "de",
+  "take": "take-2.mp3",
+  "inputHash": "92d7964921568cf3394927698b0f79ef118971a0ffbf6fd10fc94acfb89645ab",
+  "similarityToPick": 0.8556,
+  "chosenCandidate": "1-2.mp3",
+  "text": "Gib mir Deckung! Die Schelde halten nicht!",
+  "sha256": "eec447090e7178fa72f9128023077e42104d3a19e635afffc7fdee1011f04d2b",
+  "duration": 2.50775
+}

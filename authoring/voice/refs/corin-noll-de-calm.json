@@ -2,31 +2,31 @@
   "speaker": "corin-noll",
   "register": "calm",
   "language": "de",
-  "inputHash": "f54c3cfe3638ac1c3e680f5c2345b174f85ede73ff8706b0ebd3db14e8dc2c1f",
+  "inputHash": "8b505b55b7a5347807d9b4e3510bcd10751c5e7d7077fb2c2f945f10150cb600",
   "take": "take-3.mp3",
-  "similarity": 0.9946,
-  "similarityToPick": 0.9946,
+  "similarity": 0.9579,
+  "similarityToPick": 0.9579,
   "parts": [
     {
       "cue": "corin-noll.meridiancore.corin-noll.lines.0",
       "take": 1,
-      "similarity": 1,
-      "transcript": "In Crownlight bekommen die Stücke ihren letzten Schliff. Die Besatzungen der Linienschiffe kaufen sie für Meridian Prime und Horizon Drift. Vor jeder Auktion zahle ich gut für frischen Proviant."
+      "similarity": 0.9383,
+      "transcript": "An Auktionstagen zahle ich gut für frischen Proviant. Wer Hunger hat, geht früher heim."
     },
     {
-      "cue": "corin-noll.ui.dialogueresponse.2",
-      "take": 2,
-      "similarity": 0.939,
-      "transcript": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
+      "cue": "corin-noll.ui.dialogueresponse.3",
+      "take": 1,
+      "similarity": 0.9168,
+      "transcript": "Soweit ich weiß, lohnt sich von hier aus gerade keine Fuhre."
     },
     {
-      "cue": "corin-noll.ui.dialogueresponse.6",
-      "take": 2,
-      "similarity": 0.7185,
-      "transcript": "Was brauchst du?"
+      "cue": "corin-noll.worlddeeds.deed_lines.patron.assist.0",
+      "take": 1,
+      "similarity": 0.9023,
+      "transcript": "Du hast wohl eine Streife rausgehauen, sonst läuft das ja umgekehrt."
     }
   ],
-  "text": "In Crownlight bekommen die Stücke ihren letzten Schliff. Die Besatzungen der Linienschiffe kaufen sie für Meridian Prime und Horizon Drift. Vor jeder Auktion zahle ich gut für frischen Proviant. Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist. Was brauchst du?",
-  "sha256": "11ab727b9daec6fe8fa11715d0092f44623b20c0dc7ed93aca8716f0be89493a",
-  "duration": 18.703673
+  "text": "An Auktionstagen zahle ich gut für frischen Proviant. Wer Hunger hat, geht früher heim. Soweit ich weiß, lohnt sich von hier aus gerade keine Fuhre. Du hast wohl eine Streife rausgehauen, sonst läuft das ja umgekehrt.",
+  "sha256": "dcfcfb91021f181a15bc58fa47c97483e95aba72a788e1458df85360a52d4062",
+  "duration": 13.165714
 }

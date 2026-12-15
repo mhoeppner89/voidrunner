@@ -2,16 +2,16 @@
   "speaker": "ari-tovin",
   "register": "calm",
   "language": "de",
-  "inputHash": "461a8e7fae8b07ddb258b11456d0237c913551800589fa45d612aa013d9a387b",
+  "inputHash": "267af2ec888de8b20e86514839b5f98141ede30cc2bffebf9cd809f14ef4c46d",
   "take": "take-2.mp3",
-  "similarity": 0.9746,
-  "similarityToPick": 0.9746,
+  "similarity": 0.9772,
+  "similarityToPick": 0.9772,
   "parts": [
     {
       "cue": "ari-tovin.acheronreach.ari-tovin.lines.0",
       "take": 2,
-      "similarity": 0.946,
-      "transcript": "Die Passagiere gehen auf dem alten Flugdeck von Bord. Ersatzteile und Proviant holen die Leute aus den Wohnmodulen an der Frachtschleuse ab. Würdend ist unser nächster Lebensmittellieferant."
+      "similarity": 0.9455,
+      "transcript": "Ich nehme den Frachter aus Wördend auf dem alten Flugdeck in Empfang. Die Kinder fragen jedes Mal, ob es Obst gibt."
     },
     {
       "cue": "ari-tovin.passagediscovery.rumourlines.ember-drift--hushstep.1",
@@ -20,13 +20,13 @@
       "transcript": "Die Leute von Deadwater flogen ohne Lichtheim. Ihre Markierung liegt da, wo Enker den Schatten wirft."
     },
     {
-      "cue": "ari-tovin.ui.dialogueresponse.2",
+      "cue": "ari-tovin.ui.dialogueresponse.3",
       "take": 1,
-      "similarity": 0.917,
-      "transcript": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
+      "similarity": 0.8863,
+      "transcript": "Soweit ich weiß, lohnt sich von hier aus gerade keine Fuhre."
     }
   ],
-  "text": "Die Passagiere gehen auf dem alten Flugdeck von Bord. Ersatzteile und Proviant holen die Leute aus den Wohnmodulen an der Frachtschleuse ab. Würdend ist unser nächster Lebensmittellieferant. Die Leute von Deadwater flogen ohne Lichtheim. Ihre Markierung liegt da, wo Enker den Schatten wirft. Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
-  "sha256": "7d286d1745b34505c8f988b9b831b7cbecb3af8227f6a2f5be0e9cd90190a6cb",
-  "duration": 23.379592
+  "text": "Ich nehme den Frachter aus Wördend auf dem alten Flugdeck in Empfang. Die Kinder fragen jedes Mal, ob es Obst gibt. Die Leute von Deadwater flogen ohne Lichtheim. Ihre Markierung liegt da, wo Enker den Schatten wirft. Soweit ich weiß, lohnt sich von hier aus gerade keine Fuhre.",
+  "sha256": "37671c1ec23dac6c14314666e53f08cf338dcf258cefa2ae9f68f1c68b684dbd",
+  "duration": 17.136327
 }

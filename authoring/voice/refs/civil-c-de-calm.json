@@ -2,10 +2,10 @@
   "speaker": "civil-c",
   "register": "calm",
   "language": "de",
-  "inputHash": "3fe32070893f094ff52ca0cecc0aea1aea67e2be90b13ba45366e39b0943324b",
+  "inputHash": "24a80dd743b683188336035cb5ebf30611e1a5815b3db576aa43e418342b1ceb",
   "take": "take-4.mp3",
-  "similarity": 0.9602,
-  "similarityToPick": 0.9602,
+  "similarity": 0.9618,
+  "similarityToPick": 0.9618,
   "parts": [
     {
       "cue": "stock-distress.distressdata.disabled.1.endings.repaired.farewell",
@@ -14,19 +14,19 @@
       "transcript": "Der Arm hält. Wenn du mal Fracht nach Rook brauchst, Calder fliegt."
     },
     {
-      "cue": "stock-distress.distressdata.dialogue.convoy.weak",
-      "take": 2,
-      "similarity": 0.8581,
-      "transcript": "Nur noch rauschen. Komm näher ran, dann können wir reden."
+      "cue": "stock-distress.distressdata.jettison.1.endings.returned.farewell",
+      "take": 1,
+      "similarity": 0.8675,
+      "transcript": "Die Kisten sind drin. Ohne die hätte ich umdrehen müssen."
     },
     {
-      "cue": "stock-distress.distressdata.jettison.1.endings.returned.farewell",
-      "take": 2,
-      "similarity": 0.8492,
-      "transcript": "Die Kisten sind drin. Ohne die hätte ich umdrehen müssen."
+      "cue": "stock-distress.distressevents.choosedistress.accept.playdistressline.0",
+      "take": 1,
+      "similarity": 0.874,
+      "transcript": "Die Fracht liegt im Wrack. Nimm, was du tragen kannst."
     }
   ],
-  "text": "Der Arm hält. Wenn du mal Fracht nach Rook brauchst, Calder fliegt. Nur noch rauschen. Komm näher ran, dann können wir reden. Die Kisten sind drin. Ohne die hätte ich umdrehen müssen.",
-  "sha256": "61f20978ec4ad85e67b4dc0ab2c18ed11c1757b99b0daa5d0139eabd58828f34",
-  "duration": 11.493878
+  "text": "Der Arm hält. Wenn du mal Fracht nach Rook brauchst, Calder fliegt. Die Kisten sind drin. Ohne die hätte ich umdrehen müssen. Die Fracht liegt im Wrack. Nimm, was du tragen kannst.",
+  "sha256": "d3735c1316d030744d8ba62c73b0ca8c61df9368798171aa6e644a02db141bc3",
+  "duration": 11.232653
 }

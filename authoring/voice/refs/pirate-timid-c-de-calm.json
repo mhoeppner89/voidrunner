@@ -1,0 +1,32 @@
+{
+  "speaker": "pirate-timid-c",
+  "register": "calm",
+  "language": "de",
+  "inputHash": "15449898830c8717d09897b7003f82438e1818a222235126e462aa9ea71f1fb6",
+  "take": "take-6.mp3",
+  "similarity": 0.8621,
+  "similarityToPick": 0.8621,
+  "parts": [
+    {
+      "cue": "pirate-timid-c.pilots.pilot_lines.timid.wary.2",
+      "take": 1,
+      "similarity": 0.8089,
+      "transcript": "Bleib zurück! Ich weiß noch, was du getan hast!"
+    },
+    {
+      "cue": "pirate-timid-c.game.updatedynamicencounters.saypilotline.0",
+      "take": 1,
+      "similarity": 0.8055,
+      "transcript": "Nichts, wofür sich das Warten lohnt. Flieg weiter, Raumfahrer."
+    },
+    {
+      "cue": "pirate-timid-c.pilots.pilot_lines.timid.deference.1",
+      "take": 2,
+      "similarity": 0.8136,
+      "transcript": "Ich erinnere mich an dich, bitte, ich will keinen Kampf."
+    }
+  ],
+  "text": "Bleib zurück! Ich weiß noch, was du getan hast! Nichts, wofür sich das Warten lohnt. Flieg weiter, Raumfahrer. Ich erinnere mich an dich, bitte, ich will keinen Kampf.",
+  "sha256": "7ccf26ee0a45f34b5b477ad0cc400b0066a12b5f6d72f6c5fd09cae89ef4d337",
+  "duration": 10.840816
+}

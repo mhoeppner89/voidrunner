@@ -1,0 +1,32 @@
+{
+  "speaker": "pirate-flamboyant-c",
+  "register": "urgent",
+  "language": "de",
+  "inputHash": "adc8bc0f6ad941fe93032b4f68cf4b9b5f505247fd371106166fde00f30e6cba",
+  "take": "take-5.mp3",
+  "similarity": 0.9301,
+  "similarityToPick": 0.7864,
+  "parts": [
+    {
+      "cue": "pirate-flamboyant-c.game.tactical_lines.flank.1",
+      "take": 1,
+      "similarity": 0.7451,
+      "transcript": "Zieh ihr Feuer auf dich. Ich greife von der Seite an."
+    },
+    {
+      "cue": "pirate-flamboyant-c.game.tactical_lines.cover.2",
+      "take": 2,
+      "similarity": 0.7143,
+      "transcript": "Gib mir Deckung! Die Schilder halten nicht!"
+    },
+    {
+      "cue": "pirate-flamboyant-c.game.tactical_lines.flank.0",
+      "take": 1,
+      "similarity": 0.7455,
+      "transcript": "Ich fliege außen rum, lenk sie ab!"
+    }
+  ],
+  "text": "Zieh ihr Feuer auf dich. Ich greife von der Seite an. Gib mir Deckung! Die Schilder halten nicht! Ich fliege außen rum, lenk sie ab!",
+  "sha256": "5ed90b61a71a040ee3f9a6aead495c10e12e88b34bb8ddd5b4f5f7405c22bc9b",
+  "duration": 7.57551
+}

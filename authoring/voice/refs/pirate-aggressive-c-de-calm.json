@@ -1,0 +1,32 @@
+{
+  "speaker": "pirate-aggressive-c",
+  "register": "calm",
+  "language": "de",
+  "inputHash": "ac3a880066f0827692a1a1968f47d5dfa1400c731a23cec44e9930f240de77fb",
+  "take": "take-2.mp3",
+  "similarity": 0.9566,
+  "similarityToPick": 0.9566,
+  "parts": [
+    {
+      "cue": "pirate-aggressive-c.pilots.pilot_lines.aggressive.wary.2",
+      "take": 1,
+      "similarity": 1,
+      "transcript": "Ich hab von dir gelernt. Jetzt zieh zu, wie du klarkommst."
+    },
+    {
+      "cue": "pirate-aggressive-c.pilots.pilot_lines.aggressive.wary.1",
+      "take": 1,
+      "similarity": 0.8623,
+      "transcript": "Du glaubst, ich lasse dich noch mal so nah ran?"
+    },
+    {
+      "cue": "pirate-aggressive-c.game.updatedynamicencounters.saypilotline.0",
+      "take": 2,
+      "similarity": 0.9011,
+      "transcript": "Nichts wofür sich das Warten lohnt. Flieg weiter Raumfahrer."
+    }
+  ],
+  "text": "Ich hab von dir gelernt. Jetzt zieh zu, wie du klarkommst. Du glaubst, ich lasse dich noch mal so nah ran? Nichts wofür sich das Warten lohnt. Flieg weiter Raumfahrer.",
+  "sha256": "dca6f89f224424f6fa9ae5810ae668d5f09826fc78da2e6b6610b84439049200",
+  "duration": 10.501224
+}

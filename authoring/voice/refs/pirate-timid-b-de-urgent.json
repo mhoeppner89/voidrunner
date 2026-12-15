@@ -1,0 +1,32 @@
+{
+  "speaker": "pirate-timid-b",
+  "register": "urgent",
+  "language": "de",
+  "inputHash": "612137a75abdcc9a4f25059d1338ad212dd625ff0c583e88954f59f58ab8a5b2",
+  "take": "take-3.mp3",
+  "similarity": 0.86,
+  "similarityToPick": 0.7497,
+  "parts": [
+    {
+      "cue": "pirate-timid-b.pilots.pilot_lines.timid.contact.0",
+      "take": 1,
+      "similarity": 0.8207,
+      "transcript": "Bitte, ich will keinen Ärger."
+    },
+    {
+      "cue": "pirate-timid-b.game.tactical_lines.flank.1",
+      "take": 1,
+      "similarity": 0.6518,
+      "transcript": "Zieh ihr Feuer auf dich. Ich greife von der Seite an."
+    },
+    {
+      "cue": "pirate-timid-b.game.tactical_lines.cover.2",
+      "take": 1,
+      "similarity": 0.6857,
+      "transcript": "Gib mir Deckung! Die Schilder halten nicht!"
+    }
+  ],
+  "text": "Bitte, ich will keinen Ärger. Zieh ihr Feuer auf dich. Ich greife von der Seite an. Gib mir Deckung! Die Schilder halten nicht!",
+  "sha256": "0140c6d1146cabe55d9d9cc9cdd2da336756bf3146b9b9df37dce35e6a39e2d3",
+  "duration": 8.045714
+}

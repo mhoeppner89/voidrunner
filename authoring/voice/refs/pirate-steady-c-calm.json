@@ -1,0 +1,12 @@
+{
+  "speaker": "pirate-steady-c",
+  "register": "calm",
+  "language": "de",
+  "take": "take-5.mp3",
+  "inputHash": "cfc29e5efbd313025f47c2a4a1f6995cdd07a2dc9eb40019b89190269a231d69",
+  "similarityToPick": 1,
+  "chosenCandidate": "take-5.mp3",
+  "text": "Du hast mich einmal erwischt. Das passiert mir nicht nochmal.",
+  "sha256": "1bcbdaa28719592ef83f90979848aa9e3c2c686e92179bf793ac3565dbe48820",
+  "duration": 3.78775
+}

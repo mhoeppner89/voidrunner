@@ -2,31 +2,31 @@
   "speaker": "sela-orr",
   "register": "calm",
   "language": "de",
-  "inputHash": "969da4b5b20e9977ceb7a51de681580af3b312c8227d3278b336a0306a3e668f",
+  "inputHash": "dcad44f7dfa428f7953645de468859d1b62a0ff6661d196406fa650c20b0f538",
   "take": "take-4.mp3",
-  "similarity": 0.982,
-  "similarityToPick": 0.982,
+  "similarity": 0.9461,
+  "similarityToPick": 0.9461,
   "parts": [
     {
       "cue": "sela-orr.genericstationports.sela-orr.lines.0",
-      "take": 1,
-      "similarity": 1,
-      "transcript": "Die Glasgärten stehen Flugbesatzungen zwischen den Schichten offen. Der Markt zahlt gut für frische Vorräte."
+      "take": 2,
+      "similarity": 0.9292,
+      "transcript": "Für die Nachtschicht mache ich die Glasgärten früher auf. Manche Piloten verschlafen glatt den Sonnenaufgang."
     },
     {
-      "cue": "sela-orr.ui.dialogueresponse.2",
-      "take": 1,
-      "similarity": 0.9094,
-      "transcript": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
+      "cue": "sela-orr.ui.dialogueresponse.3",
+      "take": 2,
+      "similarity": 0.8827,
+      "transcript": "Soweit ich weiß, lohnt sich von hier aus gerade keine Fuhre."
     },
     {
-      "cue": "sela-orr.ui.dialogueresponse.6",
+      "cue": "sela-orr.ui.dialogueresponse.5",
       "take": 1,
-      "similarity": 0.757,
-      "transcript": "Was brauchst du?"
+      "similarity": 0.8788,
+      "transcript": "Schon wieder da? Dein Auftrag ist noch offen!"
     }
   ],
-  "text": "Die Glasgärten stehen Flugbesatzungen zwischen den Schichten offen. Der Markt zahlt gut für frische Vorräte. Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist. Was brauchst du?",
-  "sha256": "dbf885494fd38119675e6cbbae71bbb83073c523bb516721249196a16eab4273",
-  "duration": 12.747755
+  "text": "Für die Nachtschicht mache ich die Glasgärten früher auf. Manche Piloten verschlafen glatt den Sonnenaufgang. Soweit ich weiß, lohnt sich von hier aus gerade keine Fuhre. Schon wieder da? Dein Auftrag ist noch offen!",
+  "sha256": "1edb77f1f8a80a76e0a34a6c84a2373b4a9c4a333c83fcde6124b0a33d19aa55",
+  "duration": 12.982857
 }

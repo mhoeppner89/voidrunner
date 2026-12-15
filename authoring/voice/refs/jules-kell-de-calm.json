@@ -2,16 +2,16 @@
   "speaker": "jules-kell",
   "register": "calm",
   "language": "de",
-  "inputHash": "3cdb783806b7125230a7b59cc3d6b48c644ef54e4556227ea58275d3f8b2c12a",
+  "inputHash": "583bfe77877b2dffeb348f73dfe4903e377773a20e52e44ed6b41aa702e1c89c",
   "take": "take-1.mp3",
-  "similarity": 0.9626,
-  "similarityToPick": 0.9626,
+  "similarity": 0.9644,
+  "similarityToPick": 0.9644,
   "parts": [
     {
       "cue": "jules-kell.palesurvey.jules-kell.lines.0",
-      "take": 1,
-      "similarity": 0.9066,
-      "transcript": "Unsere Empfänger brauchen neue Elektronik. Bringen sie auf dem Flug bitte auch Proviant mit. Wenn ein Kurier anfliegt, halten wir am äußeren Ausleger Funkstille."
+      "take": 2,
+      "similarity": 0.9035,
+      "transcript": "Die halbe Wache bin ich damit beschäftigt, den Empfänger wieder zum Laufen zu bringen. Wir brauchen neue Elektronik."
     },
     {
       "cue": "jules-kell.passagediscovery.rumourlines.sidereal--longwatch.0",
@@ -20,13 +20,13 @@
       "transcript": "Meine Uhr ging bei Vernier Range eine Minute nach. Die beiden Bojen liefen genau im Takt."
     },
     {
-      "cue": "jules-kell.ui.dialogueresponse.2",
-      "take": 1,
-      "similarity": 0.9044,
-      "transcript": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
+      "cue": "jules-kell.ui.dialogueresponse.3",
+      "take": 2,
+      "similarity": 0.8789,
+      "transcript": "Soweit ich weiß, lohnt sich von hier aus gerade keine Fuhre."
     }
   ],
-  "text": "Unsere Empfänger brauchen neue Elektronik. Bringen sie auf dem Flug bitte auch Proviant mit. Wenn ein Kurier anfliegt, halten wir am äußeren Ausleger Funkstille. Meine Uhr ging bei Vernier Range eine Minute nach. Die beiden Bojen liefen genau im Takt. Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
-  "sha256": "557971f8c6ea99bbfc9d7951309158f2d9ea660e4e34b3d3b4ca1e347aca15df",
-  "duration": 20.323265
+  "text": "Die halbe Wache bin ich damit beschäftigt, den Empfänger wieder zum Laufen zu bringen. Wir brauchen neue Elektronik. Meine Uhr ging bei Vernier Range eine Minute nach. Die beiden Bojen liefen genau im Takt. Soweit ich weiß, lohnt sich von hier aus gerade keine Fuhre.",
+  "sha256": "19861f444b5819057c2394f93291b7b92542fcbd07daccf65de427575232ef4a",
+  "duration": 15.177143
 }

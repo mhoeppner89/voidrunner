@@ -1,0 +1,32 @@
+{
+  "speaker": "pirate-timid-a",
+  "register": "calm",
+  "language": "de",
+  "inputHash": "c0ba94d2d89671f1b19dccef419fb0a3c70b8e0fb56e1b1612c9cfab592cf8f0",
+  "take": "take-2.mp3",
+  "similarity": 0.8567,
+  "similarityToPick": 0.8567,
+  "parts": [
+    {
+      "cue": "pirate-timid-a.careermemory.memory_lines.fled.0.system-8b4cb1d7a90f",
+      "take": 2,
+      "similarity": 0.8287,
+      "transcript": "Von Helios Verge habe ich es gerade noch heim geschafft."
+    },
+    {
+      "cue": "pirate-timid-a.careermemory.memory_lines.fled.0.system-b857f05ca2f9",
+      "take": 1,
+      "similarity": 0.8364,
+      "transcript": "Von Sabrecut habe ich es gerade noch heim geschafft."
+    },
+    {
+      "cue": "pirate-timid-a.pilots.pilot_lines.timid.wary.2",
+      "take": 2,
+      "similarity": 0.7673,
+      "transcript": "Bleib zurück, ich weiß noch, was du getan hast."
+    }
+  ],
+  "text": "Von Helios Verge habe ich es gerade noch heim geschafft. Von Sabrecut habe ich es gerade noch heim geschafft. Bleib zurück, ich weiß noch, was du getan hast.",
+  "sha256": "b82073a6e69e8f73440a604003d76a77277ffcfe23af99497c98a7a1aee427fb",
+  "duration": 9.404082
+}

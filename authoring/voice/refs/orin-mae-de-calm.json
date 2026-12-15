@@ -2,31 +2,31 @@
   "speaker": "orin-mae",
   "register": "calm",
   "language": "de",
-  "inputHash": "90c800e3f31fb4d56ad6ce4a540d5a6ba0590d3fc3afcff90d71288099796493",
+  "inputHash": "0749bf46a921d25777bcbb44bc9456db0ed3f83e6b8b1e055b97090167b6dd61",
   "take": "take-2.mp3",
-  "similarity": 0.9878,
-  "similarityToPick": 0.9878,
+  "similarity": 0.9808,
+  "similarityToPick": 0.9808,
   "parts": [
     {
       "cue": "orin-mae.redwakeexpanse.orin-mae.lines.0",
-      "take": 1,
-      "similarity": 1,
-      "transcript": "Folge der Deadwater-Route auf der Rückseite von Enker. Die alte passive Barke hat unseren Rückflug von Ember Drift aufgezeichnet. Lasst den beleuchteten Anflug für den Schlepper frei."
+      "take": 2,
+      "similarity": 0.9554,
+      "transcript": "Wir sind von Ember Drift über Deadwater zurückgekommen. Die alte Barke hinter Enker war immer noch da."
     },
     {
-      "cue": "orin-mae.ui.dialogueresponse.2",
+      "cue": "orin-mae.worlddeeds.deed_lines.patron.assist.0",
       "take": 1,
-      "similarity": 0.925,
-      "transcript": "Der Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
+      "similarity": 0.9362,
+      "transcript": "Du hast wohl eine Streife rausgehauen, sonst läuft das ja umgekehrt."
     },
     {
-      "cue": "orin-mae.passagediscovery.rumourlines.ironlock--watchfire.0",
-      "take": 1,
-      "similarity": 0.9511,
-      "transcript": "Das Hilfschuttel kam fast leer durch TrueScap. Seine Notkapsel treibt noch jenseits der neutralen Zone."
+      "cue": "orin-mae.worlddeeds.deed_lines.patron.busted.0",
+      "take": 2,
+      "similarity": 0.9399,
+      "transcript": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt."
     }
   ],
-  "text": "Folge der Deadwater-Route auf der Rückseite von Enker. Die alte passive Barke hat unseren Rückflug von Ember Drift aufgezeichnet. Lasst den beleuchteten Anflug für den Schlepper frei. Der Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist. Das Hilfschuttel kam fast leer durch TrueScap. Seine Notkapsel treibt noch jenseits der neutralen Zone.",
-  "sha256": "4b09de4844b9dbf4a831786ca936b115673704320daa8b8432e8ae73045060e5",
-  "duration": 22.177959
+  "text": "Wir sind von Ember Drift über Deadwater zurückgekommen. Die alte Barke hinter Enker war immer noch da. Du hast wohl eine Streife rausgehauen, sonst läuft das ja umgekehrt. Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt.",
+  "sha256": "cbb16a1c261c38235bfb70457007bb02a608618ed69387c2da6a7e9e2377d7a8",
+  "duration": 14.001633
 }

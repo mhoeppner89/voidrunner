@@ -2,31 +2,31 @@
   "speaker": "civil-d",
   "register": "calm",
   "language": "de",
-  "inputHash": "1e23471bf47e0fa48b99736f3cb1e06672a585d33da84acf1079856402eed165",
+  "inputHash": "2a8bb1da3ddbfcb05c2e0667d5ec05e32a0a2be133965ec34992b85ae9ed654b",
   "take": "take-3.mp3",
-  "similarity": 0.8928,
-  "similarityToPick": 0.8928,
+  "similarity": 0.9209,
+  "similarityToPick": 0.9209,
   "parts": [
     {
       "cue": "stock-distress.distressdata.debris.1.endings.lost.farewell",
       "take": 1,
-      "similarity": 0.8712,
+      "similarity": 0.8978,
       "transcript": "Wir schaffen es nicht mehr raus. Grüß Rook von mir."
-    },
-    {
-      "cue": "stock-distress.distressdata.dialogue.jettison.full",
-      "take": 1,
-      "similarity": 0.8489,
-      "transcript": "Dein Laderaum ist voll. Schaff Platz und komm wieder."
     },
     {
       "cue": "stock-distress.distressdata.disabled.0.endings.repaired.farewell",
       "take": 2,
-      "similarity": 0.8712,
+      "similarity": 0.8927,
       "transcript": "Die Pumpe hält. Die Rederei hört davon. Im Guten."
+    },
+    {
+      "cue": "stock-distress.distressdata.jettison.0.arrival",
+      "take": 1,
+      "similarity": 0.8734,
+      "transcript": "Die Container treiben noch. Keiner von uns kommt an sie ran."
     }
   ],
-  "text": "Wir schaffen es nicht mehr raus. Grüß Rook von mir. Dein Laderaum ist voll. Schaff Platz und komm wieder. Die Pumpe hält. Die Rederei hört davon. Im Guten.",
-  "sha256": "bbf73949a94b84e406afdaa1050ec8450bbb44138a00337f406287b94e0f6ac9",
-  "duration": 9.952653
+  "text": "Wir schaffen es nicht mehr raus. Grüß Rook von mir. Die Pumpe hält. Die Rederei hört davon. Im Guten. Die Container treiben noch. Keiner von uns kommt an sie ran.",
+  "sha256": "c4fe2d7b7a37dce38bd78a264ca90829a4689366b293604951f2400c01bb9c02",
+  "duration": 10.213878
 }

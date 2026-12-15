@@ -1,0 +1,12 @@
+{
+  "speaker": "pirate-aggressive-c",
+  "register": "calm",
+  "language": "de",
+  "take": "take-2.mp3",
+  "inputHash": "1655e1e148413f454eda4208965ee2657fd09b3583f5a42526d2f0308be96652",
+  "similarityToPick": 1,
+  "chosenCandidate": "take-2.mp3",
+  "text": "Ich hab von dir gelernt. Jetzt zieh zu, wie du klarkommst.",
+  "sha256": "3a1fefa22642ae36ca749d75d66a0d46a3bb6c33af8e5fbc3c8cd8f869a46e50",
+  "duration": 4.022813
+}

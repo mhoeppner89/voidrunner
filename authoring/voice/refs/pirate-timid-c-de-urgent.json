@@ -1,0 +1,32 @@
+{
+  "speaker": "pirate-timid-c",
+  "register": "urgent",
+  "language": "de",
+  "inputHash": "eb543a44806b3fbfaec16c734a82ac3995aa5205b755dbe75aea521bed9e0f0f",
+  "take": "take-6.mp3",
+  "similarity": 0.8519,
+  "similarityToPick": 0.8711,
+  "parts": [
+    {
+      "cue": "pirate-timid-c.pilots.pilot_lines.timid.contact.1",
+      "take": 1,
+      "similarity": 0.8107,
+      "transcript": "Bleib weg! Ich warne dich!"
+    },
+    {
+      "cue": "pirate-timid-c.game.tactical_lines.flank.1",
+      "take": 1,
+      "similarity": 0.8291,
+      "transcript": "Zieh ihr Feuer auf dich. Ich greife von der Seite an."
+    },
+    {
+      "cue": "pirate-timid-c.game.tactical_lines.cover.2",
+      "take": 2,
+      "similarity": 0.8581,
+      "transcript": "Gib mir Deckung! Die Schelde halten nicht!"
+    }
+  ],
+  "text": "Bleib weg! Ich warne dich! Zieh ihr Feuer auf dich. Ich greife von der Seite an. Gib mir Deckung! Die Schelde halten nicht!",
+  "sha256": "d4fdf7ddd8020fa7cc3dcb401b0c56369f9658af09f6228524b59429b7049bbe",
+  "duration": 7.836735
+}

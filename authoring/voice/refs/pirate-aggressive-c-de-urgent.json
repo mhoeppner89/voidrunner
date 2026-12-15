@@ -1,0 +1,32 @@
+{
+  "speaker": "pirate-aggressive-c",
+  "register": "urgent",
+  "language": "de",
+  "inputHash": "31da42cbc2af120e7ad34342e72c3c77130b9d69f30e18f28bf6e9bbb512ee8f",
+  "take": "take-2.mp3",
+  "similarity": 0.9328,
+  "similarityToPick": 0.8659,
+  "parts": [
+    {
+      "cue": "pirate-aggressive-c.game.tactical_lines.flank.1",
+      "take": 1,
+      "similarity": 0.8164,
+      "transcript": "Zieh ihr Feuer auf dich. Ich greife von der Seite an."
+    },
+    {
+      "cue": "pirate-aggressive-c.game.tactical_lines.cover.2",
+      "take": 1,
+      "similarity": 0.8359,
+      "transcript": "Gib mir Deckung! Die Schelde halten nicht!"
+    },
+    {
+      "cue": "pirate-aggressive-c.game.tactical_lines.flank.0",
+      "take": 1,
+      "similarity": 0.7942,
+      "transcript": "Ich fliege außen rum. Lenk sie ab!"
+    }
+  ],
+  "text": "Zieh ihr Feuer auf dich. Ich greife von der Seite an. Gib mir Deckung! Die Schelde halten nicht! Ich fliege außen rum. Lenk sie ab!",
+  "sha256": "781eb611f4a8f83c4ce54e18a002462a37c4f23d4bf4bdcd27dee9d7b039ca83",
+  "duration": 7.941224
+}

@@ -30,12 +30,12 @@
   },
   "ash-moth": {
     "name": "Ash Moth",
-    "description": "[woman in her thirties, bright and mocking, quick, enjoys the threat]",
+    "description": "[man in his fifties, deep gravelly bass, slow lazy drawl, smoker's rasp, amused and menacing, a scrapyard pirate who has done this a hundred times]",
     "language": "de",
     "auditionCue": "ash-moth.tutorialruntime.applytutorialtransition.showpilotline.1",
     "auditionRegister": "urgent",
     "audition": "Nette Fracht, die nehm ich! Schalte den Antrieb aus und wirf das Erz ab, dann kannst du gehen.",
-    "pick": "urgent-take-4.mp3"
+    "pick": "urgent-take-1.mp3"
   },
   "corin-noll": {
     "name": "Corin Noll",

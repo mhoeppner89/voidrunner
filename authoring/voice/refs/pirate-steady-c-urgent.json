@@ -1,0 +1,12 @@
+{
+  "speaker": "pirate-steady-c",
+  "register": "urgent",
+  "language": "de",
+  "take": "take-5.mp3",
+  "inputHash": "4d7eb031ffbd919f76abe801a60b025832cbdd082d7f277e2ecdecd5e266a4e5",
+  "similarityToPick": 0.7356,
+  "chosenCandidate": "0-1.mp3",
+  "text": "Zieh ihr Feuer auf dich. Ich greife von der Seite an.",
+  "sha256": "ed5038badcfd1fa344effeec7a28dc8e17c340c27f2c4ed8852cb68fbc38b6c7",
+  "duration": 3.108563
+}

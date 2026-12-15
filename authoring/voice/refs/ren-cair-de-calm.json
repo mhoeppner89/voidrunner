@@ -2,31 +2,31 @@
   "speaker": "ren-cair",
   "register": "calm",
   "language": "de",
-  "inputHash": "dcb799d0a3493c98d79e7f4e1687800560d99ca9cfa201eed9568cd6c5cdc3be",
+  "inputHash": "742b1761f49689c909cd6680facef64b891d2ad052ca3f4b90630a8b589bd865",
   "take": "take-4.mp3",
-  "similarity": 0.9803,
-  "similarityToPick": 0.9803,
+  "similarity": 0.9662,
+  "similarityToPick": 0.9662,
   "parts": [
     {
       "cue": "ren-cair.heliosmarch.ren-cair.lines.0",
-      "take": 1,
-      "similarity": 1,
-      "transcript": "Unsere Rettungscrews haben zwei Notfunk-Relays in Outerfork markiert. Scanne beide aus der Nähe, um den alten Sprungkurs nach Siltbank zu ermitteln."
-    },
-    {
-      "cue": "ren-cair.ui.dialogueresponse.2",
       "take": 2,
-      "similarity": 0.9395,
-      "transcript": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
+      "similarity": 0.953,
+      "transcript": "Meine Leute haben in Outerfork zwei Notfunk-Relays gefunden. Beide funken immer noch nach Siltbank."
     },
     {
-      "cue": "ren-cair.passagediscovery.rumourlines.siltbank--kestrel-gap.0",
+      "cue": "ren-cair.worlddeeds.deed_lines.patron.assist.0",
       "take": 1,
-      "similarity": 0.9386,
-      "transcript": "Beide Relais in der Kestrelspalte melden sich noch beim Appell. Meine Oma hat da früher Leute rausgeholt."
+      "similarity": 0.9397,
+      "transcript": "Du hast wohl eine Streife rausgehauen, sonst läuft das ja umgekehrt."
+    },
+    {
+      "cue": "ren-cair.worlddeeds.deed_lines.patron.busted.0",
+      "take": 2,
+      "similarity": 0.9348,
+      "transcript": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt."
     }
   ],
-  "text": "Unsere Rettungscrews haben zwei Notfunk-Relays in Outerfork markiert. Scanne beide aus der Nähe, um den alten Sprungkurs nach Siltbank zu ermitteln. Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist. Beide Relais in der Kestrelspalte melden sich noch beim Appell. Meine Oma hat da früher Leute rausgeholt.",
-  "sha256": "40f968987bf3e6622272fdf0cf8a62898c264f50c5db166b61a809cc94ebacae",
-  "duration": 19.565714
+  "text": "Meine Leute haben in Outerfork zwei Notfunk-Relays gefunden. Beide funken immer noch nach Siltbank. Du hast wohl eine Streife rausgehauen, sonst läuft das ja umgekehrt. Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt.",
+  "sha256": "8e54cc04503b8fb253fd72fc2148d986b489c7252e390036cc0d7bc064e05101",
+  "duration": 13.818776
 }

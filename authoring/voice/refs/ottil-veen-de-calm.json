@@ -2,31 +2,31 @@
   "speaker": "ottil-veen",
   "register": "calm",
   "language": "de",
-  "inputHash": "75b5cf40ca082282371fac861a256e1d61e41b328bb75dee6b098f053a7a0348",
+  "inputHash": "4e3b8f8f61018f3bfa2796416cec29c0d1d566e7588e9c245b860fbf4548a136",
   "take": "take-2.mp3",
-  "similarity": 0.9923,
-  "similarityToPick": 0.9923,
+  "similarity": 0.9569,
+  "similarityToPick": 0.9569,
   "parts": [
     {
       "cue": "ottil-veen.meridiancore.ottil-veen.lines.0",
       "take": 1,
-      "similarity": 1,
-      "transcript": "Am Esch-Index sind zwei Speichertrommeln erhalten. Die mit dem hellen Streifen enthält die Abschrift der Musterrolle. In der dunkelgrauen liegen die alten Bergungsverzeichnisse."
+      "similarity": 0.951,
+      "transcript": "Für die Musterrolle vom Ash-Index würde ich einen Monatslohn geben. Vielleicht steht mein Vater drauf."
     },
     {
-      "cue": "ottil-veen.ui.dialogueresponse.2",
-      "take": 1,
-      "similarity": 0.9273,
-      "transcript": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
-    },
-    {
-      "cue": "ottil-veen.ui.dialogueresponse.6",
+      "cue": "ottil-veen.worlddeeds.deed_lines.patron.assist.0",
       "take": 2,
-      "similarity": 0.6632,
-      "transcript": "Was brauchst du?"
+      "similarity": 0.9313,
+      "transcript": "Du hast wohl eine Streife rausgehauen, sonst läuft das ja umgekehrt."
+    },
+    {
+      "cue": "ottil-veen.worlddeeds.deed_lines.patron.busted.0",
+      "take": 2,
+      "similarity": 0.9138,
+      "transcript": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt."
     }
   ],
-  "text": "Am Esch-Index sind zwei Speichertrommeln erhalten. Die mit dem hellen Streifen enthält die Abschrift der Musterrolle. In der dunkelgrauen liegen die alten Bergungsverzeichnisse. Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist. Was brauchst du?",
-  "sha256": "c3a28810e920724b389864c9b4aaa72471bdd41f942d41e1e3aa4571a5138c04",
-  "duration": 15.777959
+  "text": "Für die Musterrolle vom Ash-Index würde ich einen Monatslohn geben. Vielleicht steht mein Vater drauf. Du hast wohl eine Streife rausgehauen, sonst läuft das ja umgekehrt. Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt.",
+  "sha256": "96572c6d75fc28767f39ff7c32299bae68876c424e2f0ffb7fdd056f8db334e6",
+  "duration": 14.132245
 }
