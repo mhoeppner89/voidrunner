@@ -133,7 +133,7 @@ const scheduleLikelyFlightWarmup = () => {
         }, 600);
     }));
 };
-const beginSession = (mode, arena, tutorial = true) => {
+const beginSession = (mode, arena, tutorial = true, playtest) => {
     if (sessionStarting)
         return sessionStarting;
     const previousSession = session;
@@ -154,7 +154,7 @@ const beginSession = (mode, arena, tutorial = true) => {
         // before generating the same seeded career/arena as synchronous boot.
         await Promise.allSettled([paint, audioManager.mixReady]);
         await yieldStartup();
-        const save = arena?.run ? (arena.resume?readArenaRun():newArenaRun(Boolean(arena.hard&&arenaRecord().unlockedHard)))
+        const save = playtest ? playtest.save : arena?.run ? (arena.resume?readArenaRun():newArenaRun(Boolean(arena.hard&&arenaRecord().unlockedHard)))
             : LANDING_PREVIEW_ID && mode !== 'arena' && mode !== 'observer' ? createNewSave(undefined, { tutorial: false })
                 : mode === 'new' || mode === 'arena' || mode === 'observer' ? createNewSave(arena?.multiplayer ? arena.seed : DRONE_TEST_MODE ? 4242 : undefined, { tutorial: mode === 'new' && tutorial && !DRONE_TEST_MODE })
                     : loadGame();
@@ -260,7 +260,8 @@ const beginSession = (mode, arena, tutorial = true) => {
             Object.assign(save.player, arena.starterPlayer);
             save.player.droneFleet = undefined;
             save.settings.easyMode = false;
-        } else syncTitleSettings(save.settings);
+        } else if (playtest) save.settings.easyMode = false;
+        else syncTitleSettings(save.settings);
         // The combat sim uses the same canonical factory hardpoints as a career.
         // Its disposable save still keeps the sortie consequence-free, while an
         // arena run can no longer bypass installed-only weapons through the old
@@ -296,9 +297,10 @@ const beginSession = (mode, arena, tutorial = true) => {
                 saveGame(cachedSave);
             }
             showTitleScreen();
-        }, mode === 'arena' || mode === 'observer' ? arena : null, false, audioManager, true);
+        }, mode === 'arena' || mode === 'observer' ? arena : null, false, audioManager, true, playtest?.prepare);
         await nextSession.ready;
         session = nextSession;
+        playtest?.stage(nextSession);
         if (!arena && save.player.dockedAt) {
             if (!await nextSession.prepareDockedFlightRuntime({ showLoading: false }))
                 throw new Error('Flight preparation failed.');
@@ -921,6 +923,14 @@ else if (DRONE_TEST_MODE) {
         runtime.persistSave();
         window.__DRONE_TEST_READY__ = true;
     });
+}
+else if (devPreviewParams.get('test') === 'combat') {
+    const { combatPlaytest } = await import('./game/combatPlaytest.js');
+    const playtest = combatPlaytest(devPreviewParams);
+    if (playtest) {
+        const runtime = await beginSession('combat', undefined, false, playtest);
+        if (runtime) window.__COMBAT_TEST_READY__ = true;
+    }
 }
 else if (devPreviewParams.get('test') === 'chapter1') {
     // Playtest start for The Last Call: a fresh post-prologue career docked at

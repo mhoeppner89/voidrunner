@@ -1253,8 +1253,9 @@ export class GameSession extends FieldCollision {
     // live game — headless combat probes build sessions via Object.create and
     // never set this, so their pirates always fight straight (see shipAI.js).
     emergentMugs = true;
-    constructor(save, ui, onQuit, arena, tiltPermission, audioManager, staged = false) {
+    constructor(save, ui, onQuit, arena, tiltPermission, audioManager, staged = false, prepareSession) {
         super();
+        prepareSession?.(this);
         const work = this.buildSession(save, ui, onQuit, arena, tiltPermission, audioManager);
         if (staged) this.ready = runStartupWork(work);
         else finishStartupWork(work);
