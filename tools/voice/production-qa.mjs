@@ -33,6 +33,20 @@ export function bestTake(attempts) {
         b.similarity-a.similarity || (b.paddedSimilarity??0)-(a.paddedSimilarity??0) || a.n-b.n)[0];
 }
 
+// A word Whisper hears wrongly on two takes usually is how the speech engine
+// says it, so a third take rarely helps. Hold the line for the listener instead.
+// Long tutorial lines keep their third, sentence-by-sentence take.
+export function repeatedMishearing(attempts) {
+    if (attempts.length!==2 || attempts.some(a=>a.passed || !a.edits?.length)) return false;
+    const key=e=>e.expected.join(' ')+'→'+(e.expected.length?'':e.heard.join(' '));
+    const first=new Set(attempts[0].edits.map(key));
+    return attempts[1].edits.some(e=>first.has(key(e)));
+}
+
+export function takesSettled(attempts, line) {
+    return attempts.length>=3 || !line?.flags?.includes('long-tutorial') && repeatedMishearing(attempts);
+}
+
 export function reviewReason(attempts) {
     // Point the listener at the closest take and the words to check.
     const [a]=[...attempts].sort((a,b)=>a.edits.length-b.edits.length ||

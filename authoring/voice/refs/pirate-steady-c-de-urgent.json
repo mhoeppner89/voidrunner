@@ -1,0 +1,32 @@
+{
+  "speaker": "pirate-steady-c",
+  "register": "urgent",
+  "language": "de",
+  "inputHash": "e05a7ffb74f23ab02c0162705b29239540b4c77c0ad2f7979624830a05976240",
+  "take": "take-5.mp3",
+  "similarity": 0.9368,
+  "similarityToPick": 0.7135,
+  "parts": [
+    {
+      "cue": "pirate-steady-c.game.tactical_lines.flank.1",
+      "take": 2,
+      "similarity": 0.6726,
+      "transcript": "Zieh ihr Feuer auf dich. Ich greife von der Seite an."
+    },
+    {
+      "cue": "pirate-steady-c.game.tactical_lines.cover.2",
+      "take": 1,
+      "similarity": 0.6664,
+      "transcript": "Gib mir Deckung! Die Schilder halten nicht!"
+    },
+    {
+      "cue": "pirate-steady-c.game.tactical_lines.flank.0",
+      "take": 2,
+      "similarity": 0.6751,
+      "transcript": "Ich fliege außen rum. Lenk sie ab!"
+    }
+  ],
+  "text": "Zieh ihr Feuer auf dich. Ich greife von der Seite an. Gib mir Deckung! Die Schilder halten nicht! Ich fliege außen rum. Lenk sie ab!",
+  "sha256": "b8de051503811cc8061477bfbb55602ea9a115b47d0221abcd215d5d8493fa9f",
+  "duration": 7.444898
+}

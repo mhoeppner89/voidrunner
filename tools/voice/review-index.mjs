@@ -1,5 +1,5 @@
 import {join} from 'node:path';
-import {reviewReason} from './production-qa.mjs';
+import {reviewReason,takesSettled} from './production-qa.mjs';
 import {author,output,readJson,optionalJson,writeJson} from './common.mjs';
 const casting=await readJson(join(author,'casting.json')),lines=(await readJson(join(author,'script.json'))).lines;
 const delivery=await optionalJson(join(output,'delivery.json'))??{},index={};
@@ -20,7 +20,7 @@ for(const [id,actor] of Object.entries(casting)){
             const qa=selected && {minor:selected.minor,similarity:selected.similarity,paddedSimilarity:selected.paddedSimilarity,
                 shortBaseline:selected.shortBaseline,speechSeconds:selected.speechSeconds};
             production.push({id:l.id,text:l.text.de,file:asset.file,qa});
-        }else if(state?.attempts?.length===3 && !state.audioHash && l.hash.de===state.displayHash){
+        }else if(state && takesSettled(state.attempts,l) && !state.audioHash && l.hash.de===state.displayHash){
             const reason=state.attempts.every(t=>typeof t.passed==='boolean') ? reviewReason(state.attempts) : null;
             review.push({id:l.id,text:l.spoken.de,reason,takes:state.attempts.map(t=>({...t,
                 file:'output/voice/lines/'+l.speaker+'/de/'+state.hash+'.take-'+t.n+'.mp3'}))});

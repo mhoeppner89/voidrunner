@@ -5,7 +5,7 @@ import {atomic, author, digest, optionalJson, output, readJson, run, slug, write
 import {createClient, model} from './client.mjs';
 import {qaWorker} from './qa.mjs';
 import {scriptVocabulary} from './transcript.mjs';
-import {actorBaseline, addAnchor, bestTake, judgeTake, lockProduction, measurements, reviewReason, savedAnchors} from './production-qa.mjs';
+import {actorBaseline, addAnchor, bestTake, judgeTake, lockProduction, measurements, reviewReason, savedAnchors, takesSettled} from './production-qa.mjs';
 import {actorOf,productionOrder,selectedAudition} from './cast-references.mjs';
 import {piratePriority} from './production-order.mjs';
 import {reference} from './references.mjs';
@@ -31,7 +31,7 @@ if (!lines.length) throw Error('No matching script entries');
 const refs = new Map(), review = [];
 // Recordings made while building German references can already cover complete
 // script lines. Only audition or alternate readings outside the production
-// reference itself enter QA, with the same three-take allowance as fresh speech.
+// reference itself enter QA, with the same take allowance as fresh speech.
 const readBanks=new Map();
 async function localReadings(line,ref){
     const speaker=actorOf(line),key=speaker+'-de-'+line.register;
@@ -118,7 +118,7 @@ try {
         state.attempts=state.attempts.map(a=>judgeTake(a,options));
         const approval=approvals[line.id];
         let good=(approval?.displayHash===line.hash[language] && state.attempts.find(a=>a.takeHash===approval.takeHash)) || state.attempts.find(a=>a.passed && a.takeHash===state.audioHash) || bestTake(state.attempts);
-        for (let n=state.attempts.length+1; !good && n<=3; n++) {
+        for (let n=state.attempts.length+1; !good && !takesSettled(state.attempts,line); n++) {
             const path = attemptStem + '.take-' + n + '.mp3';
             // A completed download survives an interrupted QA pass.
             let bytes = await readFile(path).catch(e => { if (e.code !== 'ENOENT') throw e; });
@@ -165,7 +165,7 @@ try {
             delete state.audioHash;
             delete state.selectedTake;
             await rm(stem+'.mp3',{force:true});
-            if(cachedOnly && state.attempts.length<3)continue;
+            if(cachedOnly && !takesSettled(state.attempts,line))continue;
             review.push({...info, reason:reviewReason(state.attempts), attempts:state.attempts, path:attemptStem+'.take-*.mp3'});
         }
         await writeJson(statePath,state);

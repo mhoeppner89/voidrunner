@@ -2,31 +2,31 @@
   "speaker": "concord-b",
   "register": "calm",
   "language": "de",
-  "inputHash": "f38936126fe3735b8968b2f56072b44db63227cc0518e616e5e6018164ce7cc1",
+  "inputHash": "8806f4e841930866f190a599036199a1563fc1385eef658de547427b3c72b2be",
   "take": "urgent-take-4.mp3",
-  "similarity": 0.9727,
-  "similarityToPick": 0.9109,
+  "similarity": 0.9609,
+  "similarityToPick": 0.8843,
   "parts": [
     {
       "cue": "stock-patrol-concord.game.patrol_greet_lines.1",
       "take": 1,
-      "similarity": 0.8736,
+      "similarity": 0.8503,
       "transcript": "Die Flugkontrolle hat deinen Anflug erfasst. Halte den Anflugkorridor frei."
     },
     {
       "cue": "stock-patrol-concord.game.patrol_inspection_lines.hail.2",
-      "take": 2,
-      "similarity": 0.8838,
+      "take": 1,
+      "similarity": 0.8675,
       "transcript": "Unbekannter Kontakt, Kurs halten, Identitätssenden und auf Kontrolle vorbereiten."
     },
     {
-      "cue": "stock-patrol-concord.game.patrol_reply_lines.1",
-      "take": 1,
-      "similarity": 0.881,
-      "transcript": "Saubergeflogen-Pilot, melde Ärger auf den Routen."
+      "cue": "stock-patrol-concord.worlddeeds.deed_lines.patrol.refused.1",
+      "take": 2,
+      "similarity": 0.8466,
+      "transcript": "Letztes Mal bist du abgehauen, abbremsen und zur Kontrolle anhalten."
     }
   ],
-  "text": "Die Flugkontrolle hat deinen Anflug erfasst. Halte den Anflugkorridor frei. Unbekannter Kontakt, Kurs halten, Identitätssenden und auf Kontrolle vorbereiten. Saubergeflogen-Pilot, melde Ärger auf den Routen.",
-  "sha256": "73c4096f7392caab7da8360e0fb48a1c7d81ca8cb8db9e3312f94ddc7ba2f421",
-  "duration": 12.277551
+  "text": "Die Flugkontrolle hat deinen Anflug erfasst. Halte den Anflugkorridor frei. Unbekannter Kontakt, Kurs halten, Identitätssenden und auf Kontrolle vorbereiten. Letztes Mal bist du abgehauen, abbremsen und zur Kontrolle anhalten.",
+  "sha256": "e54d5a46915b4064a05d1003461122898a3305c739d881f56e452947010b4173",
+  "duration": 13.322449
 }

@@ -2,9 +2,9 @@
 export const voiceManifest = {
   "ari-tovin.acheronreach.ari-tovin.lines.0": {
     "file": "assets/audio/voice/de/ari-tovin/acheronreach.ari-tovin.lines.0.mp3",
-    "hash": "9ce9bb3ad25c91f68075e4a8ed14f96a3dd95c9788267f856326e63250749108",
-    "text": "Die Passagiere gehen auf dem alten Flugdeck von Bord. Ersatzteile und Proviant holen die Leute aus den Wohnmodulen an der Frachtschleuse ab. Verdant ist unser nächster Lebensmittellieferant.",
-    "duration": 11.598375,
+    "hash": "97781ea7ac1ac94841e9d262c6bd3f0d3437c463e92b1514676c52c99ed2a477",
+    "text": "Ich nehme den Frachter aus Verdant auf dem alten Flugdeck in Empfang. Die Kinder fragen jedes Mal, ob es Obst gibt.",
+    "duration": 6.817958,
     "speaker": "ari-tovin",
     "context": "station"
   },
@@ -12,7 +12,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/ari-tovin/passagediscovery.rumourlines.ember-drift--hushstep.0.mp3",
     "hash": "d7ea52fa06f1037e5b91f29f101659c5c11aab1d64fcaaf2d0c3ff09795d9cba",
     "text": "Hinter Anchor haben wir die Reparaturkolonne aus den Augen verloren. Zum Abendessen gab sie in Ember Drift schon einen aus.",
-    "duration": 6.948583,
+    "duration": 7.053083,
     "speaker": "ari-tovin",
     "context": "station"
   },
@@ -20,31 +20,31 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/ari-tovin/passagediscovery.rumourlines.ember-drift--hushstep.1.mp3",
     "hash": "96262c1ecaa41a0eb0e1e4e2c6ee27207233b33a3367aea193e04607fae77f14",
     "text": "Die Leute von Deadwater flogen ohne Licht heim. Ihre Markierung liegt da, wo Anchor den Schatten wirft.",
-    "duration": 6.922458,
+    "duration": 7.053083,
     "speaker": "ari-tovin",
     "context": "station"
   },
   "ari-tovin.ui.dialogueresponse.2": {
     "file": "assets/audio/voice/de/ari-tovin/ui.dialogueresponse.2.mp3",
-    "hash": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc",
-    "text": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
-    "duration": 5.093875,
+    "hash": "d1d2cef3342d61bdaf9479cf14b94b9c533367605581788f810347dd2377d205",
+    "text": "Nichts Neues am Brett.",
+    "duration": 1.515125,
     "speaker": "ari-tovin",
     "context": "station"
   },
   "ari-tovin.ui.dialogueresponse.3": {
     "file": "assets/audio/voice/de/ari-tovin/ui.dialogueresponse.3.mp3",
-    "hash": "26375aae9970892ae8088f2134cb4bcd7751e181ef6b1e9f87c4cb15d9f557a6",
-    "text": "Bei den bekannten Preisen zeichnet sich keine sichere Marge ab. Besuche einen anderen Hafen und bring ein frisches Angebot mit.",
-    "duration": 7.471042,
+    "hash": "0bb59a11e26e04bc4e0feafa229bcf06d46021d9edcbb0ae11849a7fbc436adf",
+    "text": "Soweit ich weiß, lohnt sich von hier aus gerade keine Fuhre.",
+    "duration": 3.526542,
     "speaker": "ari-tovin",
     "context": "station"
   },
   "ari-tovin.ui.dialogueresponse.5": {
     "file": "assets/audio/voice/de/ari-tovin/ui.dialogueresponse.5.mp3",
-    "hash": "773947bea7c1b9dbf0909f3eebf0768f2460e05a445b48fe6297f1beef241465",
-    "text": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel.",
-    "duration": 6.765708,
+    "hash": "e58d00b3d350e77676209eb1418839d0c8611cb860f3deeaae2593f11acba10e",
+    "text": "Schon wieder da? Dein Auftrag ist noch offen.",
+    "duration": 2.925708,
     "speaker": "ari-tovin",
     "context": "station"
   },
@@ -52,7 +52,71 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/ari-tovin/ui.dialogueresponse.6.mp3",
     "hash": "9d1818628c901692bcd20f1854967d8651ad4990b33d77ffa21fc369711d1cab",
     "text": "Was brauchst du?",
-    "duration": 0.966542,
+    "duration": 1.018792,
+    "speaker": "ari-tovin",
+    "context": "station"
+  },
+  "ari-tovin.worlddeeds.deed_lines.patron.assist.0": {
+    "file": "assets/audio/voice/de/ari-tovin/worlddeeds.deed_lines.patron.assist.0.mp3",
+    "hash": "ee7702f956c305aad6f2786af66874e64f2bcd75e344c549818c0c26a20e28d1",
+    "text": "Du hast wohl eine Streife rausgehauen. Sonst läuft das ja umgekehrt.",
+    "duration": 4.022875,
+    "speaker": "ari-tovin",
+    "context": "station"
+  },
+  "ari-tovin.worlddeeds.deed_lines.patron.busted.0": {
+    "file": "assets/audio/voice/de/ari-tovin/worlddeeds.deed_lines.patron.busted.0.mp3",
+    "hash": "f81ca19fa3fad904fe93b089fec611f8a710b37223180c7000e3b2a35369b5c2",
+    "text": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt.",
+    "duration": 4.310208,
+    "speaker": "ari-tovin",
+    "context": "station"
+  },
+  "ari-tovin.worlddeeds.deed_lines.patron.cleared.0": {
+    "file": "assets/audio/voice/de/ari-tovin/worlddeeds.deed_lines.patron.cleared.0.mp3",
+    "hash": "995046fb3bceaa32dc02e3c6581b21de0d7daccbcd0dcdbce4a32f1e8527460e",
+    "text": "Zum ersten Mal seit Wochen bin ich hier allein durchgeflogen. Ich schulde dir wohl einen Drink.",
+    "duration": 5.4335,
+    "speaker": "ari-tovin",
+    "context": "station"
+  },
+  "ari-tovin.worlddeeds.deed_lines.patron.nest.0": {
+    "file": "assets/audio/voice/de/ari-tovin/worlddeeds.deed_lines.patron.nest.0.mp3",
+    "hash": "a13c670cd3619284646522041d1a95466b27c7e6ad933b09a2a3bea1f56c91f4",
+    "text": "Zwei Frachter in einer Nacht überfallen. Die Talons haben ein Nest an einem der Tore.",
+    "duration": 5.38125,
+    "speaker": "ari-tovin",
+    "context": "station"
+  },
+  "ari-tovin.worlddeeds.deed_lines.patron.refused.0": {
+    "file": "assets/audio/voice/de/ari-tovin/worlddeeds.deed_lines.patron.refused.0.mp3",
+    "hash": "1187c8a9f45dfa211aec7c8d0f1a0edb8358f175e460a46d68d63114fc1dbc3b",
+    "text": "Hier haben sich zwei von der Streife gestritten, warum du nicht angehalten hast.",
+    "duration": 4.205708,
+    "speaker": "ari-tovin",
+    "context": "station"
+  },
+  "ari-tovin.worlddeeds.deed_lines.patron.rescue.0": {
+    "file": "assets/audio/voice/de/ari-tovin/worlddeeds.deed_lines.patron.rescue.0.mp3",
+    "hash": "9bdd8dc90fb0984daa375a3cae32ee8e13b4ebcfc7a6ee5bfc72ef658e93715c",
+    "text": "Die Leute, denen du aus der Klemme geholfen hast? Die streiten immer noch, wer um Hilfe gerufen hat.",
+    "duration": 5.511833,
+    "speaker": "ari-tovin",
+    "context": "station"
+  },
+  "ari-tovin.worlddeeds.deed_lines.patron.rival.0": {
+    "file": "assets/audio/voice/de/ari-tovin/worlddeeds.deed_lines.patron.rival.0.mp3",
+    "hash": "0dc01166e9db3bd2e36fe3e79010a8eadf3acc5916b128c86043486813425e49",
+    "text": "Du hast den Piraten erledigt, der immer wieder hinter dir her war. Meinst du, die anderen lassen es dabei bewenden?",
+    "duration": 6.530625,
+    "speaker": "ari-tovin",
+    "context": "station"
+  },
+  "ari-tovin.worlddeeds.deed_lines.patron.warrant.0": {
+    "file": "assets/audio/voice/de/ari-tovin/worlddeeds.deed_lines.patron.warrant.0.mp3",
+    "hash": "6812070d369368ad192f9d902f2bea01f5e6438408321565655beda75653165b",
+    "text": "Drei Jäger waren hinter dem Kopfgeld her. Du bist ihnen allen zuvorgekommen.",
+    "duration": 4.911042,
     "speaker": "ari-tovin",
     "context": "station"
   },
@@ -60,39 +124,55 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/ash-moth/tutorialruntime.applytutorialtransition.showpilotline.1.mp3",
     "hash": "dd0d1024f34373f40e54f565ee7237cb1e36703f9866588cdd9a1e38795f9e85",
     "text": "Nette Fracht, die nehm ich! Schalte den Antrieb aus und wirf das Erz ab, dann kannst du gehen.",
-    "duration": 5.459583,
+    "duration": 5.799208,
     "speaker": "ash-moth",
+    "context": "radio"
+  },
+  "concord-a.routeradio.skirmish.thanks.concord": {
+    "file": "assets/audio/voice/de/concord-a/routeradio.skirmish.thanks.concord.mp3",
+    "hash": "4aa433e385fc7391d62ebbe35d4cb4598788c686db7dfe9c8693c891b01768a3",
+    "text": "Du hast ihn mir vom Hals geschafft. Ich schulde dir was.",
+    "duration": 2.925708,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "concord-b.routeradio.skirmish.thanks.concord": {
+    "file": "assets/audio/voice/de/concord-b/routeradio.skirmish.thanks.concord.mp3",
+    "hash": "4aa433e385fc7391d62ebbe35d4cb4598788c686db7dfe9c8693c891b01768a3",
+    "text": "Du hast ihn mir vom Hals geschafft. Ich schulde dir was.",
+    "duration": 2.951833,
+    "speaker": "concord-b",
     "context": "radio"
   },
   "corin-noll.meridiancore.corin-noll.lines.0": {
     "file": "assets/audio/voice/de/corin-noll/meridiancore.corin-noll.lines.0.mp3",
-    "hash": "443eb22b0d69c65601d464618cf4ce44b0b7e43046a609402ac8cfc14f831ff6",
-    "text": "In Crownlight bekommen die Stücke ihren letzten Schliff. Die Besatzungen der Linienschiffe kaufen sie für Meridian Prime und Horizon Drift. Vor jeder Auktion zahle ich gut für frischen Proviant.",
-    "duration": 12.068583,
+    "hash": "9ed827b5fc3d1a402d15539ac3033eee5aba2919cbfa79aee2ec956ca95493d9",
+    "text": "An Auktionstagen zahle ich gut für frischen Proviant. Wer Hunger hat, geht früher heim.",
+    "duration": 5.564083,
     "speaker": "corin-noll",
     "context": "station"
   },
   "corin-noll.ui.dialogueresponse.2": {
     "file": "assets/audio/voice/de/corin-noll/ui.dialogueresponse.2.mp3",
-    "hash": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc",
-    "text": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
-    "duration": 4.963292,
+    "hash": "d1d2cef3342d61bdaf9479cf14b94b9c533367605581788f810347dd2377d205",
+    "text": "Nichts Neues am Brett.",
+    "duration": 1.567375,
     "speaker": "corin-noll",
     "context": "station"
   },
   "corin-noll.ui.dialogueresponse.3": {
     "file": "assets/audio/voice/de/corin-noll/ui.dialogueresponse.3.mp3",
-    "hash": "26375aae9970892ae8088f2134cb4bcd7751e181ef6b1e9f87c4cb15d9f557a6",
-    "text": "Bei den bekannten Preisen zeichnet sich keine sichere Marge ab. Besuche einen anderen Hafen und bring ein frisches Angebot mit.",
-    "duration": 7.523292,
+    "hash": "0bb59a11e26e04bc4e0feafa229bcf06d46021d9edcbb0ae11849a7fbc436adf",
+    "text": "Soweit ich weiß, lohnt sich von hier aus gerade keine Fuhre.",
+    "duration": 3.422042,
     "speaker": "corin-noll",
     "context": "station"
   },
   "corin-noll.ui.dialogueresponse.5": {
     "file": "assets/audio/voice/de/corin-noll/ui.dialogueresponse.5.mp3",
-    "hash": "773947bea7c1b9dbf0909f3eebf0768f2460e05a445b48fe6297f1beef241465",
-    "text": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel.",
-    "duration": 6.817958,
+    "hash": "e58d00b3d350e77676209eb1418839d0c8611cb860f3deeaae2593f11acba10e",
+    "text": "Schon wieder da? Dein Auftrag ist noch offen.",
+    "duration": 2.8735,
     "speaker": "corin-noll",
     "context": "station"
   },
@@ -100,15 +180,79 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/corin-noll/ui.dialogueresponse.6.mp3",
     "hash": "9d1818628c901692bcd20f1854967d8651ad4990b33d77ffa21fc369711d1cab",
     "text": "Was brauchst du?",
-    "duration": 1.071042,
+    "duration": 1.018792,
+    "speaker": "corin-noll",
+    "context": "station"
+  },
+  "corin-noll.worlddeeds.deed_lines.patron.assist.0": {
+    "file": "assets/audio/voice/de/corin-noll/worlddeeds.deed_lines.patron.assist.0.mp3",
+    "hash": "ee7702f956c305aad6f2786af66874e64f2bcd75e344c549818c0c26a20e28d1",
+    "text": "Du hast wohl eine Streife rausgehauen. Sonst läuft das ja umgekehrt.",
+    "duration": 3.99675,
+    "speaker": "corin-noll",
+    "context": "station"
+  },
+  "corin-noll.worlddeeds.deed_lines.patron.busted.0": {
+    "file": "assets/audio/voice/de/corin-noll/worlddeeds.deed_lines.patron.busted.0.mp3",
+    "hash": "f81ca19fa3fad904fe93b089fec611f8a710b37223180c7000e3b2a35369b5c2",
+    "text": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt.",
+    "duration": 4.179583,
+    "speaker": "corin-noll",
+    "context": "station"
+  },
+  "corin-noll.worlddeeds.deed_lines.patron.cleared.0": {
+    "file": "assets/audio/voice/de/corin-noll/worlddeeds.deed_lines.patron.cleared.0.mp3",
+    "hash": "995046fb3bceaa32dc02e3c6581b21de0d7daccbcd0dcdbce4a32f1e8527460e",
+    "text": "Zum ersten Mal seit Wochen bin ich hier allein durchgeflogen. Ich schulde dir wohl einen Drink.",
+    "duration": 5.4335,
+    "speaker": "corin-noll",
+    "context": "station"
+  },
+  "corin-noll.worlddeeds.deed_lines.patron.nest.0": {
+    "file": "assets/audio/voice/de/corin-noll/worlddeeds.deed_lines.patron.nest.0.mp3",
+    "hash": "a13c670cd3619284646522041d1a95466b27c7e6ad933b09a2a3bea1f56c91f4",
+    "text": "Zwei Frachter in einer Nacht überfallen. Die Talons haben ein Nest an einem der Tore.",
+    "duration": 5.27675,
+    "speaker": "corin-noll",
+    "context": "station"
+  },
+  "corin-noll.worlddeeds.deed_lines.patron.refused.0": {
+    "file": "assets/audio/voice/de/corin-noll/worlddeeds.deed_lines.patron.refused.0.mp3",
+    "hash": "1187c8a9f45dfa211aec7c8d0f1a0edb8358f175e460a46d68d63114fc1dbc3b",
+    "text": "Hier haben sich zwei von der Streife gestritten, warum du nicht angehalten hast.",
+    "duration": 4.179583,
+    "speaker": "corin-noll",
+    "context": "station"
+  },
+  "corin-noll.worlddeeds.deed_lines.patron.rescue.0": {
+    "file": "assets/audio/voice/de/corin-noll/worlddeeds.deed_lines.patron.rescue.0.mp3",
+    "hash": "9bdd8dc90fb0984daa375a3cae32ee8e13b4ebcfc7a6ee5bfc72ef658e93715c",
+    "text": "Die Leute, denen du aus der Klemme geholfen hast? Die streiten immer noch, wer um Hilfe gerufen hat.",
+    "duration": 5.38125,
+    "speaker": "corin-noll",
+    "context": "station"
+  },
+  "corin-noll.worlddeeds.deed_lines.patron.rival.0": {
+    "file": "assets/audio/voice/de/corin-noll/worlddeeds.deed_lines.patron.rival.0.mp3",
+    "hash": "0dc01166e9db3bd2e36fe3e79010a8eadf3acc5916b128c86043486813425e49",
+    "text": "Du hast den Piraten erledigt, der immer wieder hinter dir her war. Meinst du, die anderen lassen es dabei bewenden?",
+    "duration": 6.217958,
+    "speaker": "corin-noll",
+    "context": "station"
+  },
+  "corin-noll.worlddeeds.deed_lines.patron.warrant.0": {
+    "file": "assets/audio/voice/de/corin-noll/worlddeeds.deed_lines.patron.warrant.0.mp3",
+    "hash": "6812070d369368ad192f9d902f2bea01f5e6438408321565655beda75653165b",
+    "text": "Drei Jäger waren hinter dem Kopfgeld her. Du bist ihnen allen zuvorgekommen.",
+    "duration": 4.729958,
     "speaker": "corin-noll",
     "context": "station"
   },
   "elias-neve.heliosmarch.elias-neve.lines.0": {
     "file": "assets/audio/voice/de/elias-neve/heliosmarch.elias-neve.lines.0.mp3",
-    "hash": "58caf10941d70ac27b3ed1990ebc48e643493ebd4986d3c51a62a1f3475b1649",
-    "text": "Hier gehen die Besatzungen der Passagierschiffe von Bord. Sie kaufen Vorräte und Luxusgüter, bevor die Shuttles nach Horizon Drift ablegen.",
-    "duration": 7.7845,
+    "hash": "1bc95a1d24fb0a35176a701851ecd84500967abfe3397303eb54e5ab7700d490",
+    "text": "Wenn das Shuttle nach Horizon Drift Verspätung hat, merke ich das sofort. Dann ist bei mir an der Bar jeder Hocker besetzt.",
+    "duration": 6.948583,
     "speaker": "elias-neve",
     "context": "station"
   },
@@ -116,7 +260,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/elias-neve/passagediscovery.rumourlines.helios-verge--keelward.0.mp3",
     "hash": "4b3eba7b4dbacccece6f53e62c52b47fd05fa8ce77a849c992f9538695339f65",
     "text": "Meine Schwester hat Schrott aus der Mourning Line geschleppt. Sie schwört, sie hätte einen Schlepper aus Keelward auf Kurzwelle gehört.",
-    "duration": 6.765708,
+    "duration": 7.053083,
     "speaker": "elias-neve",
     "context": "station"
   },
@@ -124,7 +268,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/elias-neve/passagediscovery.rumourlines.helios-verge--keelward.1.mp3",
     "hash": "44b9bb95685e7b506df3f5c492430d9c19f9a2ef14397d9f1eb86efb33dbfbcb",
     "text": "Hör mal am Rand der Mourning Line hin. Irgendwo antwortet noch jemand auf die Rufe der toten Schiffe.",
-    "duration": 5.564083,
+    "duration": 5.617958,
     "speaker": "elias-neve",
     "context": "station"
   },
@@ -132,7 +276,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/elias-neve/passagediscovery.rumourlines.siltbank--kestrel-gap.0.mp3",
     "hash": "55fcc4fc0bf93cc3420f1db411a7d75cf68922e601560be8e96b621641199c1d",
     "text": "Beide Relais in der Kestrel-Spalte melden sich noch beim Appell. Meine Oma hat da früher Leute rausgeholt.",
-    "duration": 5.851458,
+    "duration": 5.799208,
     "speaker": "elias-neve",
     "context": "station"
   },
@@ -140,31 +284,31 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/elias-neve/passagediscovery.rumourlines.siltbank--kestrel-gap.1.mp3",
     "hash": "e99e9107b9931af5a8df72112f1eaf6b3219ecdbf74c7125097535c46f4a4429",
     "text": "Bei der Evakuierung sind die Karten der Zuflucht verschwunden. Die alten Notfunkgeräte in der Spalte hängen aber noch.",
-    "duration": 6.687375,
+    "duration": 6.530625,
     "speaker": "elias-neve",
     "context": "station"
   },
   "elias-neve.ui.dialogueresponse.2": {
     "file": "assets/audio/voice/de/elias-neve/ui.dialogueresponse.2.mp3",
-    "hash": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc",
-    "text": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
-    "duration": 4.493083,
+    "hash": "d1d2cef3342d61bdaf9479cf14b94b9c533367605581788f810347dd2377d205",
+    "text": "Nichts Neues am Brett.",
+    "duration": 1.515125,
     "speaker": "elias-neve",
     "context": "station"
   },
   "elias-neve.ui.dialogueresponse.3": {
     "file": "assets/audio/voice/de/elias-neve/ui.dialogueresponse.3.mp3",
-    "hash": "26375aae9970892ae8088f2134cb4bcd7751e181ef6b1e9f87c4cb15d9f557a6",
-    "text": "Bei den bekannten Preisen zeichnet sich keine sichere Marge ab. Besuche einen anderen Hafen und bring ein frisches Angebot mit.",
-    "duration": 6.948583,
+    "hash": "0bb59a11e26e04bc4e0feafa229bcf06d46021d9edcbb0ae11849a7fbc436adf",
+    "text": "Soweit ich weiß, lohnt sich von hier aus gerade keine Fuhre.",
+    "duration": 3.239208,
     "speaker": "elias-neve",
     "context": "station"
   },
   "elias-neve.ui.dialogueresponse.5": {
     "file": "assets/audio/voice/de/elias-neve/ui.dialogueresponse.5.mp3",
-    "hash": "773947bea7c1b9dbf0909f3eebf0768f2460e05a445b48fe6297f1beef241465",
-    "text": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel.",
-    "duration": 6.45225,
+    "hash": "e58d00b3d350e77676209eb1418839d0c8611cb860f3deeaae2593f11acba10e",
+    "text": "Schon wieder da? Dein Auftrag ist noch offen.",
+    "duration": 2.8735,
     "speaker": "elias-neve",
     "context": "station"
   },
@@ -172,39 +316,103 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/elias-neve/ui.dialogueresponse.6.mp3",
     "hash": "9d1818628c901692bcd20f1854967d8651ad4990b33d77ffa21fc369711d1cab",
     "text": "Was brauchst du?",
-    "duration": 1.018792,
+    "duration": 1.071042,
+    "speaker": "elias-neve",
+    "context": "station"
+  },
+  "elias-neve.worlddeeds.deed_lines.patron.assist.0": {
+    "file": "assets/audio/voice/de/elias-neve/worlddeeds.deed_lines.patron.assist.0.mp3",
+    "hash": "ee7702f956c305aad6f2786af66874e64f2bcd75e344c549818c0c26a20e28d1",
+    "text": "Du hast wohl eine Streife rausgehauen. Sonst läuft das ja umgekehrt.",
+    "duration": 3.9445,
+    "speaker": "elias-neve",
+    "context": "station"
+  },
+  "elias-neve.worlddeeds.deed_lines.patron.busted.0": {
+    "file": "assets/audio/voice/de/elias-neve/worlddeeds.deed_lines.patron.busted.0.mp3",
+    "hash": "f81ca19fa3fad904fe93b089fec611f8a710b37223180c7000e3b2a35369b5c2",
+    "text": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt.",
+    "duration": 4.205708,
+    "speaker": "elias-neve",
+    "context": "station"
+  },
+  "elias-neve.worlddeeds.deed_lines.patron.cleared.0": {
+    "file": "assets/audio/voice/de/elias-neve/worlddeeds.deed_lines.patron.cleared.0.mp3",
+    "hash": "995046fb3bceaa32dc02e3c6581b21de0d7daccbcd0dcdbce4a32f1e8527460e",
+    "text": "Zum ersten Mal seit Wochen bin ich hier allein durchgeflogen. Ich schulde dir wohl einen Drink.",
+    "duration": 5.250625,
+    "speaker": "elias-neve",
+    "context": "station"
+  },
+  "elias-neve.worlddeeds.deed_lines.patron.nest.0": {
+    "file": "assets/audio/voice/de/elias-neve/worlddeeds.deed_lines.patron.nest.0.mp3",
+    "hash": "a13c670cd3619284646522041d1a95466b27c7e6ad933b09a2a3bea1f56c91f4",
+    "text": "Zwei Frachter in einer Nacht überfallen. Die Talons haben ein Nest an einem der Tore.",
+    "duration": 5.250625,
+    "speaker": "elias-neve",
+    "context": "station"
+  },
+  "elias-neve.worlddeeds.deed_lines.patron.refused.0": {
+    "file": "assets/audio/voice/de/elias-neve/worlddeeds.deed_lines.patron.refused.0.mp3",
+    "hash": "1187c8a9f45dfa211aec7c8d0f1a0edb8358f175e460a46d68d63114fc1dbc3b",
+    "text": "Hier haben sich zwei von der Streife gestritten, warum du nicht angehalten hast.",
+    "duration": 4.127375,
+    "speaker": "elias-neve",
+    "context": "station"
+  },
+  "elias-neve.worlddeeds.deed_lines.patron.rescue.0": {
+    "file": "assets/audio/voice/de/elias-neve/worlddeeds.deed_lines.patron.rescue.0.mp3",
+    "hash": "9bdd8dc90fb0984daa375a3cae32ee8e13b4ebcfc7a6ee5bfc72ef658e93715c",
+    "text": "Die Leute, denen du aus der Klemme geholfen hast? Die streiten immer noch, wer um Hilfe gerufen hat.",
+    "duration": 5.250625,
+    "speaker": "elias-neve",
+    "context": "station"
+  },
+  "elias-neve.worlddeeds.deed_lines.patron.rival.0": {
+    "file": "assets/audio/voice/de/elias-neve/worlddeeds.deed_lines.patron.rival.0.mp3",
+    "hash": "0dc01166e9db3bd2e36fe3e79010a8eadf3acc5916b128c86043486813425e49",
+    "text": "Du hast den Piraten erledigt, der immer wieder hinter dir her war. Meinst du, die anderen lassen es dabei bewenden?",
+    "duration": 6.086542,
+    "speaker": "elias-neve",
+    "context": "station"
+  },
+  "elias-neve.worlddeeds.deed_lines.patron.warrant.0": {
+    "file": "assets/audio/voice/de/elias-neve/worlddeeds.deed_lines.patron.warrant.0.mp3",
+    "hash": "6812070d369368ad192f9d902f2bea01f5e6438408321565655beda75653165b",
+    "text": "Drei Jäger waren hinter dem Kopfgeld her. Du bist ihnen allen zuvorgekommen.",
+    "duration": 4.675917,
     "speaker": "elias-neve",
     "context": "station"
   },
   "elin-rua.meridiancore.elin-rua.lines.0": {
     "file": "assets/audio/voice/de/elin-rua/meridiancore.elin-rua.lines.0.mp3",
-    "hash": "dcbd45f5c4912f3425dda441832ead1ab24d3b3e4dd4c13227ad610d01136088",
-    "text": "Die Kolonie stellt Medigel her. Wir brauchen sauberes Wasser. Die Klinik verschickt Kühlpaletten über Thalassa. In Bulwark kauft die Flotte sie auf.",
-    "duration": 8.620417,
+    "hash": "12e33f02df7cdfbd454adb3ab3ca7828c3c9d0604afe56bbe562bddb1c257d46",
+    "text": "Die ganze Schicht wartet darauf, Medigel zu verpacken. Uns fehlt schon wieder sauberes Wasser.",
+    "duration": 5.093875,
     "speaker": "elin-rua",
     "context": "station"
   },
   "elin-rua.ui.dialogueresponse.2": {
     "file": "assets/audio/voice/de/elin-rua/ui.dialogueresponse.2.mp3",
-    "hash": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc",
-    "text": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
-    "duration": 4.414708,
+    "hash": "d1d2cef3342d61bdaf9479cf14b94b9c533367605581788f810347dd2377d205",
+    "text": "Nichts Neues am Brett.",
+    "duration": 1.489958,
     "speaker": "elin-rua",
     "context": "station"
   },
   "elin-rua.ui.dialogueresponse.3": {
     "file": "assets/audio/voice/de/elin-rua/ui.dialogueresponse.3.mp3",
-    "hash": "26375aae9970892ae8088f2134cb4bcd7751e181ef6b1e9f87c4cb15d9f557a6",
-    "text": "Bei den bekannten Preisen zeichnet sich keine sichere Marge ab. Besuche einen anderen Hafen und bring ein frisches Angebot mit.",
-    "duration": 7.131458,
+    "hash": "0bb59a11e26e04bc4e0feafa229bcf06d46021d9edcbb0ae11849a7fbc436adf",
+    "text": "Soweit ich weiß, lohnt sich von hier aus gerade keine Fuhre.",
+    "duration": 3.239208,
     "speaker": "elin-rua",
     "context": "station"
   },
   "elin-rua.ui.dialogueresponse.5": {
     "file": "assets/audio/voice/de/elin-rua/ui.dialogueresponse.5.mp3",
-    "hash": "773947bea7c1b9dbf0909f3eebf0768f2460e05a445b48fe6297f1beef241465",
-    "text": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel.",
-    "duration": 6.505958,
+    "hash": "e58d00b3d350e77676209eb1418839d0c8611cb860f3deeaae2593f11acba10e",
+    "text": "Schon wieder da? Dein Auftrag ist noch offen.",
+    "duration": 2.690625,
     "speaker": "elin-rua",
     "context": "station"
   },
@@ -212,15 +420,79 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/elin-rua/ui.dialogueresponse.6.mp3",
     "hash": "9d1818628c901692bcd20f1854967d8651ad4990b33d77ffa21fc369711d1cab",
     "text": "Was brauchst du?",
-    "duration": 1.071042,
+    "duration": 0.966542,
+    "speaker": "elin-rua",
+    "context": "station"
+  },
+  "elin-rua.worlddeeds.deed_lines.patron.assist.0": {
+    "file": "assets/audio/voice/de/elin-rua/worlddeeds.deed_lines.patron.assist.0.mp3",
+    "hash": "ee7702f956c305aad6f2786af66874e64f2bcd75e344c549818c0c26a20e28d1",
+    "text": "Du hast wohl eine Streife rausgehauen. Sonst läuft das ja umgekehrt.",
+    "duration": 3.9445,
+    "speaker": "elin-rua",
+    "context": "station"
+  },
+  "elin-rua.worlddeeds.deed_lines.patron.busted.0": {
+    "file": "assets/audio/voice/de/elin-rua/worlddeeds.deed_lines.patron.busted.0.mp3",
+    "hash": "f81ca19fa3fad904fe93b089fec611f8a710b37223180c7000e3b2a35369b5c2",
+    "text": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt.",
+    "duration": 4.075125,
+    "speaker": "elin-rua",
+    "context": "station"
+  },
+  "elin-rua.worlddeeds.deed_lines.patron.cleared.0": {
+    "file": "assets/audio/voice/de/elin-rua/worlddeeds.deed_lines.patron.cleared.0.mp3",
+    "hash": "995046fb3bceaa32dc02e3c6581b21de0d7daccbcd0dcdbce4a32f1e8527460e",
+    "text": "Zum ersten Mal seit Wochen bin ich hier allein durchgeflogen. Ich schulde dir wohl einen Drink.",
+    "duration": 5.041958,
+    "speaker": "elin-rua",
+    "context": "station"
+  },
+  "elin-rua.worlddeeds.deed_lines.patron.nest.0": {
+    "file": "assets/audio/voice/de/elin-rua/worlddeeds.deed_lines.patron.nest.0.mp3",
+    "hash": "a13c670cd3619284646522041d1a95466b27c7e6ad933b09a2a3bea1f56c91f4",
+    "text": "Zwei Frachter in einer Nacht überfallen. Die Talons haben ein Nest an einem der Tore.",
+    "duration": 4.832667,
+    "speaker": "elin-rua",
+    "context": "station"
+  },
+  "elin-rua.worlddeeds.deed_lines.patron.refused.0": {
+    "file": "assets/audio/voice/de/elin-rua/worlddeeds.deed_lines.patron.refused.0.mp3",
+    "hash": "1187c8a9f45dfa211aec7c8d0f1a0edb8358f175e460a46d68d63114fc1dbc3b",
+    "text": "Hier haben sich zwei von der Streife gestritten, warum du nicht angehalten hast.",
+    "duration": 4.127375,
+    "speaker": "elin-rua",
+    "context": "station"
+  },
+  "elin-rua.worlddeeds.deed_lines.patron.rescue.0": {
+    "file": "assets/audio/voice/de/elin-rua/worlddeeds.deed_lines.patron.rescue.0.mp3",
+    "hash": "9bdd8dc90fb0984daa375a3cae32ee8e13b4ebcfc7a6ee5bfc72ef658e93715c",
+    "text": "Die Leute, denen du aus der Klemme geholfen hast? Die streiten immer noch, wer um Hilfe gerufen hat.",
+    "duration": 5.093875,
+    "speaker": "elin-rua",
+    "context": "station"
+  },
+  "elin-rua.worlddeeds.deed_lines.patron.rival.0": {
+    "file": "assets/audio/voice/de/elin-rua/worlddeeds.deed_lines.patron.rival.0.mp3",
+    "hash": "0dc01166e9db3bd2e36fe3e79010a8eadf3acc5916b128c86043486813425e49",
+    "text": "Du hast den Piraten erledigt, der immer wieder hinter dir her war. Meinst du, die anderen lassen es dabei bewenden?",
+    "duration": 5.929958,
+    "speaker": "elin-rua",
+    "context": "station"
+  },
+  "elin-rua.worlddeeds.deed_lines.patron.warrant.0": {
+    "file": "assets/audio/voice/de/elin-rua/worlddeeds.deed_lines.patron.warrant.0.mp3",
+    "hash": "6812070d369368ad192f9d902f2bea01f5e6438408321565655beda75653165b",
+    "text": "Drei Jäger waren hinter dem Kopfgeld her. Du bist ihnen allen zuvorgekommen.",
+    "duration": 4.441958,
     "speaker": "elin-rua",
     "context": "station"
   },
   "ida-tell.meridiancore.ida-tell.lines.0": {
     "file": "assets/audio/voice/de/ida-tell/meridiancore.ida-tell.lines.0.mp3",
-    "hash": "f8851f6cdc71910979d0617d9da19cd32c98e323c6de4807fc547742907289a2",
-    "text": "Flieg auf der Schattenseite um Tenon herum. Im letzten Gestell der Reserve liegt noch das alte Zubringerschiff. Unter seinem Triebwerk sitzt der Flugschreiber. Daraus bekommst du den Sprungkurs nach Acheron.",
-    "duration": 12.669417,
+    "hash": "9524d6fc85730a6dc7dfb3dc9d90d05f75dab77cbf13c0ea88a2556bd67d0a72",
+    "text": "Den alten Zubringer im Schatten von Tenon hab ich früher gewartet. Der soll mal heimlich nach Acheron geflogen sein.",
+    "duration": 6.505958,
     "speaker": "ida-tell",
     "context": "station"
   },
@@ -228,7 +500,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/ida-tell/passagediscovery.rumourlines.dovetail--argent.0.mp3",
     "hash": "4c763f4f6071f82e649598580fc49bd32a6e221adc72c91b84d23c294d604569",
     "text": "Ein Schlepper hat im Demolition Pocket einen Gießereitender umgedreht. Am Flugschreiber brannte noch Licht.",
-    "duration": 6.34775,
+    "duration": 6.164917,
     "speaker": "ida-tell",
     "context": "station"
   },
@@ -236,7 +508,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/ida-tell/passagediscovery.rumourlines.dovetail--argent.1.mp3",
     "hash": "626f323c430bdc512d0c99ecabcae919aa1d139bbbe71918945844099d6b5bf2",
     "text": "Die Gießereileute waren vor dem Lohnschiff in Argent. Frag mal, was sie im Demolition Pocket zurückgelassen haben.",
-    "duration": 6.164917,
+    "duration": 6.112667,
     "speaker": "ida-tell",
     "context": "station"
   },
@@ -244,7 +516,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/ida-tell/passagediscovery.rumourlines.keelworks--acheron.0.mp3",
     "hash": "31d6498966b2098dd4b05242ddd74e0061dd73f19d3b47ec3d4bf59e333b6ac8",
     "text": "Das Transferboot in der Tenon Reserve ist nach Acheron geflogen. Den Flugschreiber hat nie jemand ausgebaut.",
-    "duration": 6.530625,
+    "duration": 6.34775,
     "speaker": "ida-tell",
     "context": "station"
   },
@@ -252,23 +524,23 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/ida-tell/passagediscovery.rumourlines.keelworks--acheron.1.mp3",
     "hash": "e5ae4f3c09059f33a4a572549be76cdfc34e9c674038214beb834946d2fb86a1",
     "text": "Schau in Tenon unter die offene Triebwerkshaube. Der Fährpilot hat jede Überfahrt aufgezeichnet.",
-    "duration": 6.034292,
+    "duration": 5.799208,
     "speaker": "ida-tell",
     "context": "station"
   },
   "ida-tell.ui.dialogueresponse.2": {
     "file": "assets/audio/voice/de/ida-tell/ui.dialogueresponse.2.mp3",
-    "hash": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc",
-    "text": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
-    "duration": 4.623667,
+    "hash": "d1d2cef3342d61bdaf9479cf14b94b9c533367605581788f810347dd2377d205",
+    "text": "Nichts Neues am Brett.",
+    "duration": 1.489958,
     "speaker": "ida-tell",
     "context": "station"
   },
   "ida-tell.ui.dialogueresponse.5": {
     "file": "assets/audio/voice/de/ida-tell/ui.dialogueresponse.5.mp3",
-    "hash": "773947bea7c1b9dbf0909f3eebf0768f2460e05a445b48fe6297f1beef241465",
-    "text": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel.",
-    "duration": 6.817958,
+    "hash": "e58d00b3d350e77676209eb1418839d0c8611cb860f3deeaae2593f11acba10e",
+    "text": "Schon wieder da? Dein Auftrag ist noch offen.",
+    "duration": 2.8735,
     "speaker": "ida-tell",
     "context": "station"
   },
@@ -280,11 +552,75 @@ export const voiceManifest = {
     "speaker": "ida-tell",
     "context": "station"
   },
+  "ida-tell.worlddeeds.deed_lines.patron.assist.0": {
+    "file": "assets/audio/voice/de/ida-tell/worlddeeds.deed_lines.patron.assist.0.mp3",
+    "hash": "ee7702f956c305aad6f2786af66874e64f2bcd75e344c549818c0c26a20e28d1",
+    "text": "Du hast wohl eine Streife rausgehauen. Sonst läuft das ja umgekehrt.",
+    "duration": 3.89225,
+    "speaker": "ida-tell",
+    "context": "station"
+  },
+  "ida-tell.worlddeeds.deed_lines.patron.busted.0": {
+    "file": "assets/audio/voice/de/ida-tell/worlddeeds.deed_lines.patron.busted.0.mp3",
+    "hash": "f81ca19fa3fad904fe93b089fec611f8a710b37223180c7000e3b2a35369b5c2",
+    "text": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt.",
+    "duration": 4.310208,
+    "speaker": "ida-tell",
+    "context": "station"
+  },
+  "ida-tell.worlddeeds.deed_lines.patron.cleared.0": {
+    "file": "assets/audio/voice/de/ida-tell/worlddeeds.deed_lines.patron.cleared.0.mp3",
+    "hash": "995046fb3bceaa32dc02e3c6581b21de0d7daccbcd0dcdbce4a32f1e8527460e",
+    "text": "Zum ersten Mal seit Wochen bin ich hier allein durchgeflogen. Ich schulde dir wohl einen Drink.",
+    "duration": 5.4335,
+    "speaker": "ida-tell",
+    "context": "station"
+  },
+  "ida-tell.worlddeeds.deed_lines.patron.nest.0": {
+    "file": "assets/audio/voice/de/ida-tell/worlddeeds.deed_lines.patron.nest.0.mp3",
+    "hash": "a13c670cd3619284646522041d1a95466b27c7e6ad933b09a2a3bea1f56c91f4",
+    "text": "Zwei Frachter in einer Nacht überfallen. Die Talons haben ein Nest an einem der Tore.",
+    "duration": 5.27675,
+    "speaker": "ida-tell",
+    "context": "station"
+  },
+  "ida-tell.worlddeeds.deed_lines.patron.refused.0": {
+    "file": "assets/audio/voice/de/ida-tell/worlddeeds.deed_lines.patron.refused.0.mp3",
+    "hash": "1187c8a9f45dfa211aec7c8d0f1a0edb8358f175e460a46d68d63114fc1dbc3b",
+    "text": "Hier haben sich zwei von der Streife gestritten, warum du nicht angehalten hast.",
+    "duration": 4.022875,
+    "speaker": "ida-tell",
+    "context": "station"
+  },
+  "ida-tell.worlddeeds.deed_lines.patron.rescue.0": {
+    "file": "assets/audio/voice/de/ida-tell/worlddeeds.deed_lines.patron.rescue.0.mp3",
+    "hash": "9bdd8dc90fb0984daa375a3cae32ee8e13b4ebcfc7a6ee5bfc72ef658e93715c",
+    "text": "Die Leute, denen du aus der Klemme geholfen hast? Die streiten immer noch, wer um Hilfe gerufen hat.",
+    "duration": 5.329958,
+    "speaker": "ida-tell",
+    "context": "station"
+  },
+  "ida-tell.worlddeeds.deed_lines.patron.rival.0": {
+    "file": "assets/audio/voice/de/ida-tell/worlddeeds.deed_lines.patron.rival.0.mp3",
+    "hash": "0dc01166e9db3bd2e36fe3e79010a8eadf3acc5916b128c86043486813425e49",
+    "text": "Du hast den Piraten erledigt, der immer wieder hinter dir her war. Meinst du, die anderen lassen es dabei bewenden?",
+    "duration": 6.217958,
+    "speaker": "ida-tell",
+    "context": "station"
+  },
+  "ida-tell.worlddeeds.deed_lines.patron.warrant.0": {
+    "file": "assets/audio/voice/de/ida-tell/worlddeeds.deed_lines.patron.warrant.0.mp3",
+    "hash": "6812070d369368ad192f9d902f2bea01f5e6438408321565655beda75653165b",
+    "text": "Drei Jäger waren hinter dem Kopfgeld her. Du bist ihnen allen zuvorgekommen.",
+    "duration": 4.623667,
+    "speaker": "ida-tell",
+    "context": "station"
+  },
   "jules-kell.palesurvey.jules-kell.lines.0": {
     "file": "assets/audio/voice/de/jules-kell/palesurvey.jules-kell.lines.0.mp3",
-    "hash": "be49070ab76298a6b274aee6dc7ccb2d7f273ca07b46a4fc95d4e21310476b76",
-    "text": "Unsere Empfänger brauchen neue Elektronik. Bringen Sie auf dem Flug bitte auch Proviant mit. Wenn ein Kurier anfliegt, halten wir am äußeren Ausleger Funkstille.",
-    "duration": 9.874292,
+    "hash": "68f6f5bd6515c2be5a5c4db4165d2af4f4148c35a4577e4d66d8f407e6d33b66",
+    "text": "Die halbe Wache bin ich damit beschäftigt, den Empfänger wieder zum Laufen zu bringen. Wir brauchen neue Elektronik.",
+    "duration": 6.034292,
     "speaker": "jules-kell",
     "context": "station"
   },
@@ -292,7 +628,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/jules-kell/passagediscovery.rumourlines.sidereal--longwatch.0.mp3",
     "hash": "d7df0ef993a915770f65342366b92d3ebcf68ab439d70ea463f69749b4c11fcf",
     "text": "Meine Uhr ging bei Vernier Range eine Minute nach. Die beiden Bojen liefen genau im Takt.",
-    "duration": 5.929958,
+    "duration": 6.164917,
     "speaker": "jules-kell",
     "context": "station"
   },
@@ -300,31 +636,31 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/jules-kell/passagediscovery.rumourlines.sidereal--longwatch.1.mp3",
     "hash": "448773dfb3ac6bcd6159d6b14e3e88afc8c1f989c33fe47228a36bcc4b27bfb7",
     "text": "Nach der Uhr, die sich bei Vernier losgerissen hat, haben früher die Fähren nach Longwatch ihren Kurs bestimmt.",
-    "duration": 5.877542,
+    "duration": 6.086542,
     "speaker": "jules-kell",
     "context": "station"
   },
   "jules-kell.ui.dialogueresponse.2": {
     "file": "assets/audio/voice/de/jules-kell/ui.dialogueresponse.2.mp3",
-    "hash": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc",
-    "text": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
-    "duration": 4.780417,
+    "hash": "d1d2cef3342d61bdaf9479cf14b94b9c533367605581788f810347dd2377d205",
+    "text": "Nichts Neues am Brett.",
+    "duration": 1.567375,
     "speaker": "jules-kell",
     "context": "station"
   },
   "jules-kell.ui.dialogueresponse.3": {
     "file": "assets/audio/voice/de/jules-kell/ui.dialogueresponse.3.mp3",
-    "hash": "26375aae9970892ae8088f2134cb4bcd7751e181ef6b1e9f87c4cb15d9f557a6",
-    "text": "Bei den bekannten Preisen zeichnet sich keine sichere Marge ab. Besuche einen anderen Hafen und bring ein frisches Angebot mit.",
-    "duration": 7.000833,
+    "hash": "0bb59a11e26e04bc4e0feafa229bcf06d46021d9edcbb0ae11849a7fbc436adf",
+    "text": "Soweit ich weiß, lohnt sich von hier aus gerade keine Fuhre.",
+    "duration": 3.343667,
     "speaker": "jules-kell",
     "context": "station"
   },
   "jules-kell.ui.dialogueresponse.5": {
     "file": "assets/audio/voice/de/jules-kell/ui.dialogueresponse.5.mp3",
-    "hash": "773947bea7c1b9dbf0909f3eebf0768f2460e05a445b48fe6297f1beef241465",
-    "text": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel.",
-    "duration": 6.635125,
+    "hash": "e58d00b3d350e77676209eb1418839d0c8611cb860f3deeaae2593f11acba10e",
+    "text": "Schon wieder da? Dein Auftrag ist noch offen.",
+    "duration": 2.82125,
     "speaker": "jules-kell",
     "context": "station"
   },
@@ -336,11 +672,75 @@ export const voiceManifest = {
     "speaker": "jules-kell",
     "context": "station"
   },
+  "jules-kell.worlddeeds.deed_lines.patron.assist.0": {
+    "file": "assets/audio/voice/de/jules-kell/worlddeeds.deed_lines.patron.assist.0.mp3",
+    "hash": "ee7702f956c305aad6f2786af66874e64f2bcd75e344c549818c0c26a20e28d1",
+    "text": "Du hast wohl eine Streife rausgehauen. Sonst läuft das ja umgekehrt.",
+    "duration": 3.9445,
+    "speaker": "jules-kell",
+    "context": "station"
+  },
+  "jules-kell.worlddeeds.deed_lines.patron.busted.0": {
+    "file": "assets/audio/voice/de/jules-kell/worlddeeds.deed_lines.patron.busted.0.mp3",
+    "hash": "f81ca19fa3fad904fe93b089fec611f8a710b37223180c7000e3b2a35369b5c2",
+    "text": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt.",
+    "duration": 4.257958,
+    "speaker": "jules-kell",
+    "context": "station"
+  },
+  "jules-kell.worlddeeds.deed_lines.patron.cleared.0": {
+    "file": "assets/audio/voice/de/jules-kell/worlddeeds.deed_lines.patron.cleared.0.mp3",
+    "hash": "995046fb3bceaa32dc02e3c6581b21de0d7daccbcd0dcdbce4a32f1e8527460e",
+    "text": "Zum ersten Mal seit Wochen bin ich hier allein durchgeflogen. Ich schulde dir wohl einen Drink.",
+    "duration": 5.459583,
+    "speaker": "jules-kell",
+    "context": "station"
+  },
+  "jules-kell.worlddeeds.deed_lines.patron.nest.0": {
+    "file": "assets/audio/voice/de/jules-kell/worlddeeds.deed_lines.patron.nest.0.mp3",
+    "hash": "a13c670cd3619284646522041d1a95466b27c7e6ad933b09a2a3bea1f56c91f4",
+    "text": "Zwei Frachter in einer Nacht überfallen. Die Talons haben ein Nest an einem der Tore.",
+    "duration": 4.963292,
+    "speaker": "jules-kell",
+    "context": "station"
+  },
+  "jules-kell.worlddeeds.deed_lines.patron.refused.0": {
+    "file": "assets/audio/voice/de/jules-kell/worlddeeds.deed_lines.patron.refused.0.mp3",
+    "hash": "1187c8a9f45dfa211aec7c8d0f1a0edb8358f175e460a46d68d63114fc1dbc3b",
+    "text": "Hier haben sich zwei von der Streife gestritten, warum du nicht angehalten hast.",
+    "duration": 4.022875,
+    "speaker": "jules-kell",
+    "context": "station"
+  },
+  "jules-kell.worlddeeds.deed_lines.patron.rescue.0": {
+    "file": "assets/audio/voice/de/jules-kell/worlddeeds.deed_lines.patron.rescue.0.mp3",
+    "hash": "9bdd8dc90fb0984daa375a3cae32ee8e13b4ebcfc7a6ee5bfc72ef658e93715c",
+    "text": "Die Leute, denen du aus der Klemme geholfen hast? Die streiten immer noch, wer um Hilfe gerufen hat.",
+    "duration": 5.250625,
+    "speaker": "jules-kell",
+    "context": "station"
+  },
+  "jules-kell.worlddeeds.deed_lines.patron.rival.0": {
+    "file": "assets/audio/voice/de/jules-kell/worlddeeds.deed_lines.patron.rival.0.mp3",
+    "hash": "0dc01166e9db3bd2e36fe3e79010a8eadf3acc5916b128c86043486813425e49",
+    "text": "Du hast den Piraten erledigt, der immer wieder hinter dir her war. Meinst du, die anderen lassen es dabei bewenden?",
+    "duration": 5.982042,
+    "speaker": "jules-kell",
+    "context": "station"
+  },
+  "jules-kell.worlddeeds.deed_lines.patron.warrant.0": {
+    "file": "assets/audio/voice/de/jules-kell/worlddeeds.deed_lines.patron.warrant.0.mp3",
+    "hash": "6812070d369368ad192f9d902f2bea01f5e6438408321565655beda75653165b",
+    "text": "Drei Jäger waren hinter dem Kopfgeld her. Du bist ihnen allen zuvorgekommen.",
+    "duration": 4.675917,
+    "speaker": "jules-kell",
+    "context": "station"
+  },
   "lale-fras.acheronreach.lale-fras.lines.0": {
     "file": "assets/audio/voice/de/lale-fras/acheronreach.lale-fras.lines.0.mp3",
-    "hash": "24e622e63db92ec278e2d9a13461d716e9290e2e08860cf1369440ae1c095705",
-    "text": "Wir kaufen Ersatzteile für Antriebe und verkaufen geborgenes Metall. Unity nimmt ganze Laderäume voll Stahl ab. Flieg Breaker’s Arc über die gebrochene Strebe an. So hat der Schleppzug beim Schwenken genug Platz.",
-    "duration": 13.217958,
+    "hash": "5246b75ae6b5774f0f92a23439ac367d353dec9f439fe06907b484254fab8fda",
+    "text": "Letzte Woche hab ich mir am Breaker’s Arc die Schleppstange verbogen. Die gebrochene Strebe ragt weiter raus, als man denkt.",
+    "duration": 6.635125,
     "speaker": "lale-fras",
     "context": "station"
   },
@@ -348,7 +748,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/lale-fras/passagediscovery.rumourlines.helios-verge--keelward.0.mp3",
     "hash": "4b3eba7b4dbacccece6f53e62c52b47fd05fa8ce77a849c992f9538695339f65",
     "text": "Meine Schwester hat Schrott aus der Mourning Line geschleppt. Sie schwört, sie hätte einen Schlepper aus Keelward auf Kurzwelle gehört.",
-    "duration": 6.687375,
+    "duration": 6.765708,
     "speaker": "lale-fras",
     "context": "station"
   },
@@ -356,7 +756,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/lale-fras/passagediscovery.rumourlines.helios-verge--keelward.1.mp3",
     "hash": "44b9bb95685e7b506df3f5c492430d9c19f9a2ef14397d9f1eb86efb33dbfbcb",
     "text": "Hör mal am Rand der Mourning Line hin. Irgendwo antwortet noch jemand auf die Rufe der toten Schiffe.",
-    "duration": 5.4335,
+    "duration": 5.511833,
     "speaker": "lale-fras",
     "context": "station"
   },
@@ -364,7 +764,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/lale-fras/passagediscovery.rumourlines.keelworks--acheron.0.mp3",
     "hash": "31d6498966b2098dd4b05242ddd74e0061dd73f19d3b47ec3d4bf59e333b6ac8",
     "text": "Das Transferboot in der Tenon Reserve ist nach Acheron geflogen. Den Flugschreiber hat nie jemand ausgebaut.",
-    "duration": 6.217958,
+    "duration": 6.112667,
     "speaker": "lale-fras",
     "context": "station"
   },
@@ -372,7 +772,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/lale-fras/passagediscovery.rumourlines.keelworks--acheron.1.mp3",
     "hash": "e5ae4f3c09059f33a4a572549be76cdfc34e9c674038214beb834946d2fb86a1",
     "text": "Schau in Tenon unter die offene Triebwerkshaube. Der Fährpilot hat jede Überfahrt aufgezeichnet.",
-    "duration": 5.746958,
+    "duration": 5.617958,
     "speaker": "lale-fras",
     "context": "station"
   },
@@ -388,31 +788,31 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/lale-fras/passagediscovery.rumourlines.siltbank--kestrel-gap.1.mp3",
     "hash": "e99e9107b9931af5a8df72112f1eaf6b3219ecdbf74c7125097535c46f4a4429",
     "text": "Bei der Evakuierung sind die Karten der Zuflucht verschwunden. Die alten Notfunkgeräte in der Spalte hängen aber noch.",
-    "duration": 6.582875,
+    "duration": 6.505958,
     "speaker": "lale-fras",
     "context": "station"
   },
   "lale-fras.ui.dialogueresponse.2": {
     "file": "assets/audio/voice/de/lale-fras/ui.dialogueresponse.2.mp3",
-    "hash": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc",
-    "text": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
-    "duration": 4.441958,
+    "hash": "d1d2cef3342d61bdaf9479cf14b94b9c533367605581788f810347dd2377d205",
+    "text": "Nichts Neues am Brett.",
+    "duration": 1.43675,
     "speaker": "lale-fras",
     "context": "station"
   },
   "lale-fras.ui.dialogueresponse.3": {
     "file": "assets/audio/voice/de/lale-fras/ui.dialogueresponse.3.mp3",
-    "hash": "26375aae9970892ae8088f2134cb4bcd7751e181ef6b1e9f87c4cb15d9f557a6",
-    "text": "Bei den bekannten Preisen zeichnet sich keine sichere Marge ab. Besuche einen anderen Hafen und bring ein frisches Angebot mit.",
-    "duration": 6.765708,
+    "hash": "0bb59a11e26e04bc4e0feafa229bcf06d46021d9edcbb0ae11849a7fbc436adf",
+    "text": "Soweit ich weiß, lohnt sich von hier aus gerade keine Fuhre.",
+    "duration": 3.239208,
     "speaker": "lale-fras",
     "context": "station"
   },
   "lale-fras.ui.dialogueresponse.5": {
     "file": "assets/audio/voice/de/lale-fras/ui.dialogueresponse.5.mp3",
-    "hash": "773947bea7c1b9dbf0909f3eebf0768f2460e05a445b48fe6297f1beef241465",
-    "text": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel.",
-    "duration": 6.2955,
+    "hash": "e58d00b3d350e77676209eb1418839d0c8611cb860f3deeaae2593f11acba10e",
+    "text": "Schon wieder da? Dein Auftrag ist noch offen.",
+    "duration": 2.82125,
     "speaker": "lale-fras",
     "context": "station"
   },
@@ -420,7 +820,71 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/lale-fras/ui.dialogueresponse.6.mp3",
     "hash": "9d1818628c901692bcd20f1854967d8651ad4990b33d77ffa21fc369711d1cab",
     "text": "Was brauchst du?",
-    "duration": 1.018792,
+    "duration": 0.966542,
+    "speaker": "lale-fras",
+    "context": "station"
+  },
+  "lale-fras.worlddeeds.deed_lines.patron.assist.0": {
+    "file": "assets/audio/voice/de/lale-fras/worlddeeds.deed_lines.patron.assist.0.mp3",
+    "hash": "ee7702f956c305aad6f2786af66874e64f2bcd75e344c549818c0c26a20e28d1",
+    "text": "Du hast wohl eine Streife rausgehauen. Sonst läuft das ja umgekehrt.",
+    "duration": 3.78775,
+    "speaker": "lale-fras",
+    "context": "station"
+  },
+  "lale-fras.worlddeeds.deed_lines.patron.busted.0": {
+    "file": "assets/audio/voice/de/lale-fras/worlddeeds.deed_lines.patron.busted.0.mp3",
+    "hash": "f81ca19fa3fad904fe93b089fec611f8a710b37223180c7000e3b2a35369b5c2",
+    "text": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt.",
+    "duration": 3.99675,
+    "speaker": "lale-fras",
+    "context": "station"
+  },
+  "lale-fras.worlddeeds.deed_lines.patron.cleared.0": {
+    "file": "assets/audio/voice/de/lale-fras/worlddeeds.deed_lines.patron.cleared.0.mp3",
+    "hash": "995046fb3bceaa32dc02e3c6581b21de0d7daccbcd0dcdbce4a32f1e8527460e",
+    "text": "Zum ersten Mal seit Wochen bin ich hier allein durchgeflogen. Ich schulde dir wohl einen Drink.",
+    "duration": 5.093875,
+    "speaker": "lale-fras",
+    "context": "station"
+  },
+  "lale-fras.worlddeeds.deed_lines.patron.nest.0": {
+    "file": "assets/audio/voice/de/lale-fras/worlddeeds.deed_lines.patron.nest.0.mp3",
+    "hash": "a13c670cd3619284646522041d1a95466b27c7e6ad933b09a2a3bea1f56c91f4",
+    "text": "Zwei Frachter in einer Nacht überfallen. Die Talons haben ein Nest an einem der Tore.",
+    "duration": 4.911042,
+    "speaker": "lale-fras",
+    "context": "station"
+  },
+  "lale-fras.worlddeeds.deed_lines.patron.refused.0": {
+    "file": "assets/audio/voice/de/lale-fras/worlddeeds.deed_lines.patron.refused.0.mp3",
+    "hash": "1187c8a9f45dfa211aec7c8d0f1a0edb8358f175e460a46d68d63114fc1dbc3b",
+    "text": "Hier haben sich zwei von der Streife gestritten, warum du nicht angehalten hast.",
+    "duration": 3.99675,
+    "speaker": "lale-fras",
+    "context": "station"
+  },
+  "lale-fras.worlddeeds.deed_lines.patron.rescue.0": {
+    "file": "assets/audio/voice/de/lale-fras/worlddeeds.deed_lines.patron.rescue.0.mp3",
+    "hash": "9bdd8dc90fb0984daa375a3cae32ee8e13b4ebcfc7a6ee5bfc72ef658e93715c",
+    "text": "Die Leute, denen du aus der Klemme geholfen hast? Die streiten immer noch, wer um Hilfe gerufen hat.",
+    "duration": 5.093875,
+    "speaker": "lale-fras",
+    "context": "station"
+  },
+  "lale-fras.worlddeeds.deed_lines.patron.rival.0": {
+    "file": "assets/audio/voice/de/lale-fras/worlddeeds.deed_lines.patron.rival.0.mp3",
+    "hash": "0dc01166e9db3bd2e36fe3e79010a8eadf3acc5916b128c86043486813425e49",
+    "text": "Du hast den Piraten erledigt, der immer wieder hinter dir her war. Meinst du, die anderen lassen es dabei bewenden?",
+    "duration": 5.982042,
+    "speaker": "lale-fras",
+    "context": "station"
+  },
+  "lale-fras.worlddeeds.deed_lines.patron.warrant.0": {
+    "file": "assets/audio/voice/de/lale-fras/worlddeeds.deed_lines.patron.warrant.0.mp3",
+    "hash": "6812070d369368ad192f9d902f2bea01f5e6438408321565655beda75653165b",
+    "text": "Drei Jäger waren hinter dem Kopfgeld her. Du bist ihnen allen zuvorgekommen.",
+    "duration": 4.414708,
     "speaker": "lale-fras",
     "context": "station"
   },
@@ -428,7 +892,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/lis-aru/passagediscovery.rumourlines.ember-drift--hushstep.0.mp3",
     "hash": "d7ea52fa06f1037e5b91f29f101659c5c11aab1d64fcaaf2d0c3ff09795d9cba",
     "text": "Hinter Anchor haben wir die Reparaturkolonne aus den Augen verloren. Zum Abendessen gab sie in Ember Drift schon einen aus.",
-    "duration": 6.45225,
+    "duration": 6.582875,
     "speaker": "lis-aru",
     "context": "station"
   },
@@ -436,7 +900,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/lis-aru/passagediscovery.rumourlines.ember-drift--hushstep.1.mp3",
     "hash": "96262c1ecaa41a0eb0e1e4e2c6ee27207233b33a3367aea193e04607fae77f14",
     "text": "Die Leute von Deadwater flogen ohne Licht heim. Ihre Markierung liegt da, wo Anchor den Schatten wirft.",
-    "duration": 5.851458,
+    "duration": 5.929958,
     "speaker": "lis-aru",
     "context": "station"
   },
@@ -444,7 +908,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/lis-aru/passagediscovery.rumourlines.ironlock--watchfire.0.mp3",
     "hash": "1fdd8bc5b7509efa7b94c4db1b453629e0c18984064988842de20f9fbfd03e51",
     "text": "Das Hilfsshuttle kam fast leer durch Truce Gap. Seine Notkapsel treibt noch jenseits der neutralen Zone.",
-    "duration": 5.851458,
+    "duration": 5.982042,
     "speaker": "lis-aru",
     "context": "station"
   },
@@ -458,25 +922,25 @@ export const voiceManifest = {
   },
   "lis-aru.redwakeexpanse.lis-aru.lines.0": {
     "file": "assets/audio/voice/de/lis-aru/redwakeexpanse.lis-aru.lines.0.mp3",
-    "hash": "01f967cee20b2dd58cfe06b30a5a79ebc1b558d3048e306b27d11998ce085cfb",
-    "text": "Ein freigegebenes Shuttle hat kurz hinter der neutralen Markierung eine Notrufkapsel zurückgelassen. Sein Pilot ist Hilfseinsätze nach Watchfire geflogen. Auf dem Ersatzrekorder ist der Kurs noch gespeichert.",
-    "duration": 11.049792,
+    "hash": "16023b9d94af98edaf0fcf0b1eccf829d952441d92455788d5abffcd643f36e8",
+    "text": "Gleich hinter der neutralen Markierung hab ich eine Notrufkapsel gesehen. Ich könnte schwören, die stammt vom Hilfsshuttle nach Watchfire.",
+    "duration": 6.870208,
     "speaker": "lis-aru",
     "context": "station"
   },
   "lis-aru.ui.dialogueresponse.2": {
     "file": "assets/audio/voice/de/lis-aru/ui.dialogueresponse.2.mp3",
-    "hash": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc",
-    "text": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
-    "duration": 4.441958,
+    "hash": "d1d2cef3342d61bdaf9479cf14b94b9c533367605581788f810347dd2377d205",
+    "text": "Nichts Neues am Brett.",
+    "duration": 1.43675,
     "speaker": "lis-aru",
     "context": "station"
   },
   "lis-aru.ui.dialogueresponse.5": {
     "file": "assets/audio/voice/de/lis-aru/ui.dialogueresponse.5.mp3",
-    "hash": "773947bea7c1b9dbf0909f3eebf0768f2460e05a445b48fe6297f1beef241465",
-    "text": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel.",
-    "duration": 6.164917,
+    "hash": "e58d00b3d350e77676209eb1418839d0c8611cb860f3deeaae2593f11acba10e",
+    "text": "Schon wieder da? Dein Auftrag ist noch offen.",
+    "duration": 2.82125,
     "speaker": "lis-aru",
     "context": "station"
   },
@@ -484,15 +948,79 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/lis-aru/ui.dialogueresponse.6.mp3",
     "hash": "9d1818628c901692bcd20f1854967d8651ad4990b33d77ffa21fc369711d1cab",
     "text": "Was brauchst du?",
-    "duration": 1.018792,
+    "duration": 0.966542,
+    "speaker": "lis-aru",
+    "context": "station"
+  },
+  "lis-aru.worlddeeds.deed_lines.patron.assist.0": {
+    "file": "assets/audio/voice/de/lis-aru/worlddeeds.deed_lines.patron.assist.0.mp3",
+    "hash": "ee7702f956c305aad6f2786af66874e64f2bcd75e344c549818c0c26a20e28d1",
+    "text": "Du hast wohl eine Streife rausgehauen. Sonst läuft das ja umgekehrt.",
+    "duration": 3.709417,
+    "speaker": "lis-aru",
+    "context": "station"
+  },
+  "lis-aru.worlddeeds.deed_lines.patron.busted.0": {
+    "file": "assets/audio/voice/de/lis-aru/worlddeeds.deed_lines.patron.busted.0.mp3",
+    "hash": "f81ca19fa3fad904fe93b089fec611f8a710b37223180c7000e3b2a35369b5c2",
+    "text": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt.",
+    "duration": 3.99675,
+    "speaker": "lis-aru",
+    "context": "station"
+  },
+  "lis-aru.worlddeeds.deed_lines.patron.cleared.0": {
+    "file": "assets/audio/voice/de/lis-aru/worlddeeds.deed_lines.patron.cleared.0.mp3",
+    "hash": "995046fb3bceaa32dc02e3c6581b21de0d7daccbcd0dcdbce4a32f1e8527460e",
+    "text": "Zum ersten Mal seit Wochen bin ich hier allein durchgeflogen. Ich schulde dir wohl einen Drink.",
+    "duration": 5.0155,
+    "speaker": "lis-aru",
+    "context": "station"
+  },
+  "lis-aru.worlddeeds.deed_lines.patron.nest.0": {
+    "file": "assets/audio/voice/de/lis-aru/worlddeeds.deed_lines.patron.nest.0.mp3",
+    "hash": "a13c670cd3619284646522041d1a95466b27c7e6ad933b09a2a3bea1f56c91f4",
+    "text": "Zwei Frachter in einer Nacht überfallen. Die Talons haben ein Nest an einem der Tore.",
+    "duration": 4.858792,
+    "speaker": "lis-aru",
+    "context": "station"
+  },
+  "lis-aru.worlddeeds.deed_lines.patron.refused.0": {
+    "file": "assets/audio/voice/de/lis-aru/worlddeeds.deed_lines.patron.refused.0.mp3",
+    "hash": "1187c8a9f45dfa211aec7c8d0f1a0edb8358f175e460a46d68d63114fc1dbc3b",
+    "text": "Hier haben sich zwei von der Streife gestritten, warum du nicht angehalten hast.",
+    "duration": 3.78775,
+    "speaker": "lis-aru",
+    "context": "station"
+  },
+  "lis-aru.worlddeeds.deed_lines.patron.rescue.0": {
+    "file": "assets/audio/voice/de/lis-aru/worlddeeds.deed_lines.patron.rescue.0.mp3",
+    "hash": "9bdd8dc90fb0984daa375a3cae32ee8e13b4ebcfc7a6ee5bfc72ef658e93715c",
+    "text": "Die Leute, denen du aus der Klemme geholfen hast? Die streiten immer noch, wer um Hilfe gerufen hat.",
+    "duration": 5.146125,
+    "speaker": "lis-aru",
+    "context": "station"
+  },
+  "lis-aru.worlddeeds.deed_lines.patron.rival.0": {
+    "file": "assets/audio/voice/de/lis-aru/worlddeeds.deed_lines.patron.rival.0.mp3",
+    "hash": "0dc01166e9db3bd2e36fe3e79010a8eadf3acc5916b128c86043486813425e49",
+    "text": "Du hast den Piraten erledigt, der immer wieder hinter dir her war. Meinst du, die anderen lassen es dabei bewenden?",
+    "duration": 5.694708,
+    "speaker": "lis-aru",
+    "context": "station"
+  },
+  "lis-aru.worlddeeds.deed_lines.patron.warrant.0": {
+    "file": "assets/audio/voice/de/lis-aru/worlddeeds.deed_lines.patron.warrant.0.mp3",
+    "hash": "6812070d369368ad192f9d902f2bea01f5e6438408321565655beda75653165b",
+    "text": "Drei Jäger waren hinter dem Kopfgeld her. Du bist ihnen allen zuvorgekommen.",
+    "duration": 4.414708,
     "speaker": "lis-aru",
     "context": "station"
   },
   "mara-quill.heliosmarch.mara-quill.lines.0": {
     "file": "assets/audio/voice/de/mara-quill/heliosmarch.mara-quill.lines.0.mp3",
-    "hash": "eded21bbacffdcdb84de24bc9dc5ddc5a32fdb82242697a45294f824de48f11a",
-    "text": "Hier entladen die Großfrachter. Die Besatzungen vor Ort teilen die Ladung auf. Siltbanks Werkstätten verkaufen fertige Maschinenteile. In Dovetail werden sie gebraucht.",
-    "duration": 9.874292,
+    "hash": "c0f53aa42fd1a2567b9c6ca3e93f5fdf7f818be9a4ea17fca8b5f0c92a984c5a",
+    "text": "Bei mir warten drei Mannschaften auf denselben Frachter. Alle wollen die Teile aus Siltbank.",
+    "duration": 5.093875,
     "speaker": "mara-quill",
     "context": "station"
   },
@@ -500,7 +1028,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/mara-quill/passagediscovery.rumourlines.helios-verge--keelward.0.mp3",
     "hash": "4b3eba7b4dbacccece6f53e62c52b47fd05fa8ce77a849c992f9538695339f65",
     "text": "Meine Schwester hat Schrott aus der Mourning Line geschleppt. Sie schwört, sie hätte einen Schlepper aus Keelward auf Kurzwelle gehört.",
-    "duration": 6.505958,
+    "duration": 6.7135,
     "speaker": "mara-quill",
     "context": "station"
   },
@@ -508,7 +1036,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/mara-quill/passagediscovery.rumourlines.helios-verge--keelward.1.mp3",
     "hash": "44b9bb95685e7b506df3f5c492430d9c19f9a2ef14397d9f1eb86efb33dbfbcb",
     "text": "Hör mal am Rand der Mourning Line hin. Irgendwo antwortet noch jemand auf die Rufe der toten Schiffe.",
-    "duration": 5.329958,
+    "duration": 5.617958,
     "speaker": "mara-quill",
     "context": "station"
   },
@@ -516,7 +1044,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/mara-quill/passagediscovery.rumourlines.siltbank--kestrel-gap.0.mp3",
     "hash": "55fcc4fc0bf93cc3420f1db411a7d75cf68922e601560be8e96b621641199c1d",
     "text": "Beide Relais in der Kestrel-Spalte melden sich noch beim Appell. Meine Oma hat da früher Leute rausgeholt.",
-    "duration": 5.668583,
+    "duration": 5.851458,
     "speaker": "mara-quill",
     "context": "station"
   },
@@ -524,31 +1052,31 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/mara-quill/passagediscovery.rumourlines.siltbank--kestrel-gap.1.mp3",
     "hash": "e99e9107b9931af5a8df72112f1eaf6b3219ecdbf74c7125097535c46f4a4429",
     "text": "Bei der Evakuierung sind die Karten der Zuflucht verschwunden. Die alten Notfunkgeräte in der Spalte hängen aber noch.",
-    "duration": 6.269417,
+    "duration": 6.870208,
     "speaker": "mara-quill",
     "context": "station"
   },
   "mara-quill.ui.dialogueresponse.2": {
     "file": "assets/audio/voice/de/mara-quill/ui.dialogueresponse.2.mp3",
-    "hash": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc",
-    "text": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
-    "duration": 4.545333,
+    "hash": "d1d2cef3342d61bdaf9479cf14b94b9c533367605581788f810347dd2377d205",
+    "text": "Nichts Neues am Brett.",
+    "duration": 1.515125,
     "speaker": "mara-quill",
     "context": "station"
   },
   "mara-quill.ui.dialogueresponse.3": {
     "file": "assets/audio/voice/de/mara-quill/ui.dialogueresponse.3.mp3",
-    "hash": "26375aae9970892ae8088f2134cb4bcd7751e181ef6b1e9f87c4cb15d9f557a6",
-    "text": "Bei den bekannten Preisen zeichnet sich keine sichere Marge ab. Besuche einen anderen Hafen und bring ein frisches Angebot mit.",
-    "duration": 6.948583,
+    "hash": "0bb59a11e26e04bc4e0feafa229bcf06d46021d9edcbb0ae11849a7fbc436adf",
+    "text": "Soweit ich weiß, lohnt sich von hier aus gerade keine Fuhre.",
+    "duration": 3.186958,
     "speaker": "mara-quill",
     "context": "station"
   },
   "mara-quill.ui.dialogueresponse.5": {
     "file": "assets/audio/voice/de/mara-quill/ui.dialogueresponse.5.mp3",
-    "hash": "773947bea7c1b9dbf0909f3eebf0768f2460e05a445b48fe6297f1beef241465",
-    "text": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel.",
-    "duration": 6.4,
+    "hash": "e58d00b3d350e77676209eb1418839d0c8611cb860f3deeaae2593f11acba10e",
+    "text": "Schon wieder da? Dein Auftrag ist noch offen.",
+    "duration": 2.925708,
     "speaker": "mara-quill",
     "context": "station"
   },
@@ -556,7 +1084,71 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/mara-quill/ui.dialogueresponse.6.mp3",
     "hash": "9d1818628c901692bcd20f1854967d8651ad4990b33d77ffa21fc369711d1cab",
     "text": "Was brauchst du?",
-    "duration": 1.018792,
+    "duration": 0.966542,
+    "speaker": "mara-quill",
+    "context": "station"
+  },
+  "mara-quill.worlddeeds.deed_lines.patron.assist.0": {
+    "file": "assets/audio/voice/de/mara-quill/worlddeeds.deed_lines.patron.assist.0.mp3",
+    "hash": "ee7702f956c305aad6f2786af66874e64f2bcd75e344c549818c0c26a20e28d1",
+    "text": "Du hast wohl eine Streife rausgehauen. Sonst läuft das ja umgekehrt.",
+    "duration": 3.84,
+    "speaker": "mara-quill",
+    "context": "station"
+  },
+  "mara-quill.worlddeeds.deed_lines.patron.busted.0": {
+    "file": "assets/audio/voice/de/mara-quill/worlddeeds.deed_lines.patron.busted.0.mp3",
+    "hash": "f81ca19fa3fad904fe93b089fec611f8a710b37223180c7000e3b2a35369b5c2",
+    "text": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt.",
+    "duration": 4.205708,
+    "speaker": "mara-quill",
+    "context": "station"
+  },
+  "mara-quill.worlddeeds.deed_lines.patron.cleared.0": {
+    "file": "assets/audio/voice/de/mara-quill/worlddeeds.deed_lines.patron.cleared.0.mp3",
+    "hash": "995046fb3bceaa32dc02e3c6581b21de0d7daccbcd0dcdbce4a32f1e8527460e",
+    "text": "Zum ersten Mal seit Wochen bin ich hier allein durchgeflogen. Ich schulde dir wohl einen Drink.",
+    "duration": 5.38125,
+    "speaker": "mara-quill",
+    "context": "station"
+  },
+  "mara-quill.worlddeeds.deed_lines.patron.nest.0": {
+    "file": "assets/audio/voice/de/mara-quill/worlddeeds.deed_lines.patron.nest.0.mp3",
+    "hash": "a13c670cd3619284646522041d1a95466b27c7e6ad933b09a2a3bea1f56c91f4",
+    "text": "Zwei Frachter in einer Nacht überfallen. Die Talons haben ein Nest an einem der Tore.",
+    "duration": 4.858792,
+    "speaker": "mara-quill",
+    "context": "station"
+  },
+  "mara-quill.worlddeeds.deed_lines.patron.refused.0": {
+    "file": "assets/audio/voice/de/mara-quill/worlddeeds.deed_lines.patron.refused.0.mp3",
+    "hash": "1187c8a9f45dfa211aec7c8d0f1a0edb8358f175e460a46d68d63114fc1dbc3b",
+    "text": "Hier haben sich zwei von der Streife gestritten, warum du nicht angehalten hast.",
+    "duration": 4.179583,
+    "speaker": "mara-quill",
+    "context": "station"
+  },
+  "mara-quill.worlddeeds.deed_lines.patron.rescue.0": {
+    "file": "assets/audio/voice/de/mara-quill/worlddeeds.deed_lines.patron.rescue.0.mp3",
+    "hash": "9bdd8dc90fb0984daa375a3cae32ee8e13b4ebcfc7a6ee5bfc72ef658e93715c",
+    "text": "Die Leute, denen du aus der Klemme geholfen hast? Die streiten immer noch, wer um Hilfe gerufen hat.",
+    "duration": 5.093875,
+    "speaker": "mara-quill",
+    "context": "station"
+  },
+  "mara-quill.worlddeeds.deed_lines.patron.rival.0": {
+    "file": "assets/audio/voice/de/mara-quill/worlddeeds.deed_lines.patron.rival.0.mp3",
+    "hash": "0dc01166e9db3bd2e36fe3e79010a8eadf3acc5916b128c86043486813425e49",
+    "text": "Du hast den Piraten erledigt, der immer wieder hinter dir her war. Meinst du, die anderen lassen es dabei bewenden?",
+    "duration": 6.086542,
+    "speaker": "mara-quill",
+    "context": "station"
+  },
+  "mara-quill.worlddeeds.deed_lines.patron.warrant.0": {
+    "file": "assets/audio/voice/de/mara-quill/worlddeeds.deed_lines.patron.warrant.0.mp3",
+    "hash": "6812070d369368ad192f9d902f2bea01f5e6438408321565655beda75653165b",
+    "text": "Drei Jäger waren hinter dem Kopfgeld her. Du bist ihnen allen zuvorgekommen.",
+    "duration": 4.414708,
     "speaker": "mara-quill",
     "context": "station"
   },
@@ -672,30 +1264,6 @@ export const voiceManifest = {
     "speaker": "mara",
     "context": "station"
   },
-  "mara.ui.dialogueresponse.2": {
-    "file": "assets/audio/voice/de/mara/ui.dialogueresponse.2.mp3",
-    "hash": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc",
-    "text": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
-    "duration": 4.597542,
-    "speaker": "mara",
-    "context": "station"
-  },
-  "mara.ui.dialogueresponse.3": {
-    "file": "assets/audio/voice/de/mara/ui.dialogueresponse.3.mp3",
-    "hash": "26375aae9970892ae8088f2134cb4bcd7751e181ef6b1e9f87c4cb15d9f557a6",
-    "text": "Bei den bekannten Preisen zeichnet sich keine sichere Marge ab. Besuche einen anderen Hafen und bring ein frisches Angebot mit.",
-    "duration": 7.105958,
-    "speaker": "mara",
-    "context": "station"
-  },
-  "mara.ui.dialogueresponse.5": {
-    "file": "assets/audio/voice/de/mara/ui.dialogueresponse.5.mp3",
-    "hash": "773947bea7c1b9dbf0909f3eebf0768f2460e05a445b48fe6297f1beef241465",
-    "text": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel.",
-    "duration": 6.45225,
-    "speaker": "mara",
-    "context": "station"
-  },
   "mara.ui.dialogueresponse.6": {
     "file": "assets/audio/voice/de/mara/ui.dialogueresponse.6.mp3",
     "hash": "9d1818628c901692bcd20f1854967d8651ad4990b33d77ffa21fc369711d1cab",
@@ -706,9 +1274,9 @@ export const voiceManifest = {
   },
   "mei-val.palesurvey.mei-val.lines.0": {
     "file": "assets/audio/voice/de/mei-val/palesurvey.mei-val.lines.0.mp3",
-    "hash": "bfecccc618c9d907dd9a04d4ab275660bad2001b81b2570fba0dfa36dcb32b4b",
-    "text": "Ein Probensammler ist aus Petrels Eisfontäne herausgetrieben. Scanne seinen Flugschreiber am äußeren Rand der Fontäne. Er kam von Torchline auf einem Kurs, der in keiner Karte steht.",
-    "duration": 11.650625,
+    "hash": "016dc5e10241a07206137a790d608cb6255d4b4400065c62a870448370a4f44c",
+    "text": "Einer meiner Probensammler treibt jetzt außerhalb der Eisfontäne von Petrel. Wie ist der bloß von Torchline hierhergekommen?",
+    "duration": 7.235917,
     "speaker": "mei-val",
     "context": "station"
   },
@@ -724,23 +1292,23 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/mei-val/passagediscovery.rumourlines.triskel--torchline.1.mp3",
     "hash": "36cef5016688575fa21e3a55be16bf875bf8c9b6b06e135c7b3ba1b3fde13494",
     "text": "Hör mal draußen am Eis von Petrel hin. Das Ticken kommt von einer Boje, die nach ihrer Mannschaft ruft.",
-    "duration": 5.799208,
+    "duration": 6.034292,
     "speaker": "mei-val",
     "context": "station"
   },
   "mei-val.ui.dialogueresponse.2": {
     "file": "assets/audio/voice/de/mei-val/ui.dialogueresponse.2.mp3",
-    "hash": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc",
-    "text": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
-    "duration": 4.963292,
+    "hash": "d1d2cef3342d61bdaf9479cf14b94b9c533367605581788f810347dd2377d205",
+    "text": "Nichts Neues am Brett.",
+    "duration": 1.567375,
     "speaker": "mei-val",
     "context": "station"
   },
   "mei-val.ui.dialogueresponse.5": {
     "file": "assets/audio/voice/de/mei-val/ui.dialogueresponse.5.mp3",
-    "hash": "773947bea7c1b9dbf0909f3eebf0768f2460e05a445b48fe6297f1beef241465",
-    "text": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel.",
-    "duration": 6.817958,
+    "hash": "e58d00b3d350e77676209eb1418839d0c8611cb860f3deeaae2593f11acba10e",
+    "text": "Schon wieder da? Dein Auftrag ist noch offen.",
+    "duration": 2.8735,
     "speaker": "mei-val",
     "context": "station"
   },
@@ -752,11 +1320,75 @@ export const voiceManifest = {
     "speaker": "mei-val",
     "context": "station"
   },
+  "mei-val.worlddeeds.deed_lines.patron.assist.0": {
+    "file": "assets/audio/voice/de/mei-val/worlddeeds.deed_lines.patron.assist.0.mp3",
+    "hash": "ee7702f956c305aad6f2786af66874e64f2bcd75e344c549818c0c26a20e28d1",
+    "text": "Du hast wohl eine Streife rausgehauen. Sonst läuft das ja umgekehrt.",
+    "duration": 4.075125,
+    "speaker": "mei-val",
+    "context": "station"
+  },
+  "mei-val.worlddeeds.deed_lines.patron.busted.0": {
+    "file": "assets/audio/voice/de/mei-val/worlddeeds.deed_lines.patron.busted.0.mp3",
+    "hash": "f81ca19fa3fad904fe93b089fec611f8a710b37223180c7000e3b2a35369b5c2",
+    "text": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt.",
+    "duration": 4.310208,
+    "speaker": "mei-val",
+    "context": "station"
+  },
+  "mei-val.worlddeeds.deed_lines.patron.cleared.0": {
+    "file": "assets/audio/voice/de/mei-val/worlddeeds.deed_lines.patron.cleared.0.mp3",
+    "hash": "995046fb3bceaa32dc02e3c6581b21de0d7daccbcd0dcdbce4a32f1e8527460e",
+    "text": "Zum ersten Mal seit Wochen bin ich hier allein durchgeflogen. Ich schulde dir wohl einen Drink.",
+    "duration": 5.329958,
+    "speaker": "mei-val",
+    "context": "station"
+  },
+  "mei-val.worlddeeds.deed_lines.patron.nest.0": {
+    "file": "assets/audio/voice/de/mei-val/worlddeeds.deed_lines.patron.nest.0.mp3",
+    "hash": "a13c670cd3619284646522041d1a95466b27c7e6ad933b09a2a3bea1f56c91f4",
+    "text": "Zwei Frachter in einer Nacht überfallen. Die Talons haben ein Nest an einem der Tore.",
+    "duration": 5.093875,
+    "speaker": "mei-val",
+    "context": "station"
+  },
+  "mei-val.worlddeeds.deed_lines.patron.refused.0": {
+    "file": "assets/audio/voice/de/mei-val/worlddeeds.deed_lines.patron.refused.0.mp3",
+    "hash": "1187c8a9f45dfa211aec7c8d0f1a0edb8358f175e460a46d68d63114fc1dbc3b",
+    "text": "Hier haben sich zwei von der Streife gestritten, warum du nicht angehalten hast.",
+    "duration": 4.205708,
+    "speaker": "mei-val",
+    "context": "station"
+  },
+  "mei-val.worlddeeds.deed_lines.patron.rescue.0": {
+    "file": "assets/audio/voice/de/mei-val/worlddeeds.deed_lines.patron.rescue.0.mp3",
+    "hash": "9bdd8dc90fb0984daa375a3cae32ee8e13b4ebcfc7a6ee5bfc72ef658e93715c",
+    "text": "Die Leute, denen du aus der Klemme geholfen hast? Die streiten immer noch, wer um Hilfe gerufen hat.",
+    "duration": 5.4335,
+    "speaker": "mei-val",
+    "context": "station"
+  },
+  "mei-val.worlddeeds.deed_lines.patron.rival.0": {
+    "file": "assets/audio/voice/de/mei-val/worlddeeds.deed_lines.patron.rival.0.mp3",
+    "hash": "0dc01166e9db3bd2e36fe3e79010a8eadf3acc5916b128c86043486813425e49",
+    "text": "Du hast den Piraten erledigt, der immer wieder hinter dir her war. Meinst du, die anderen lassen es dabei bewenden?",
+    "duration": 6.2955,
+    "speaker": "mei-val",
+    "context": "station"
+  },
+  "mei-val.worlddeeds.deed_lines.patron.warrant.0": {
+    "file": "assets/audio/voice/de/mei-val/worlddeeds.deed_lines.patron.warrant.0.mp3",
+    "hash": "6812070d369368ad192f9d902f2bea01f5e6438408321565655beda75653165b",
+    "text": "Drei Jäger waren hinter dem Kopfgeld her. Du bist ihnen allen zuvorgekommen.",
+    "duration": 4.780417,
+    "speaker": "mei-val",
+    "context": "station"
+  },
   "mira-bas.acheronreach.mira-bas.lines.0": {
     "file": "assets/audio/voice/de/mira-bas/acheronreach.mira-bas.lines.0.mp3",
-    "hash": "f1dd69fed1b96af25814103ff1c62a868b1f48a2af36aecdd83513d7a0856cde",
-    "text": "Am anderen Ende des Dead Straight ist eine Messkapsel verloren gegangen. Lesen Sie die beiden gespeicherten Peilungen aus, dann können Sie den alten Kurs nach Morrow fliegen.",
-    "duration": 9.142875,
+    "hash": "13470e9cd1fb4127188e225e7a9482f1fdca88b86d43dcf7d9ab1f91f71877a3",
+    "text": "Beim Flug nach Morrow ist uns am Ende des Dead Straight eine Messkapsel verloren gegangen. Gesucht hat sie nie jemand.",
+    "duration": 7.000833,
     "speaker": "mira-bas",
     "context": "station"
   },
@@ -764,7 +1396,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/mira-bas/passagediscovery.rumourlines.harrowbank--morrow.0.mp3",
     "hash": "37f35b0cc70cba25004e6d1e8634b3cdd3a58a817fa8f486e8ca1a2c85d065bd",
     "text": "Nach den Versuchen haben sie Dead Straight abgesucht. Komisch, dass keiner hinter dem letzten Tor nach der Kapsel geschaut hat.",
-    "duration": 6.687375,
+    "duration": 7.235917,
     "speaker": "mira-bas",
     "context": "station"
   },
@@ -772,7 +1404,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/mira-bas/passagediscovery.rumourlines.harrowbank--morrow.1.mp3",
     "hash": "a33668c14f501d8aa12a81604eeb12c4581b6a79e2a2318e51904a3d94f90b64",
     "text": "Ich hatte Dienst am letzten Tor von Dead Straight. Das letzte Versuchsboot kam von Morrow zurück. Eine Kapsel fehlte.",
-    "duration": 7.288167,
+    "duration": 7.418792,
     "speaker": "mira-bas",
     "context": "station"
   },
@@ -780,7 +1412,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/mira-bas/passagediscovery.rumourlines.ironlock--watchfire.0.mp3",
     "hash": "1fdd8bc5b7509efa7b94c4db1b453629e0c18984064988842de20f9fbfd03e51",
     "text": "Das Hilfsshuttle kam fast leer durch Truce Gap. Seine Notkapsel treibt noch jenseits der neutralen Zone.",
-    "duration": 6.112667,
+    "duration": 6.2955,
     "speaker": "mira-bas",
     "context": "station"
   },
@@ -788,7 +1420,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/mira-bas/passagediscovery.rumourlines.ironlock--watchfire.1.mp3",
     "hash": "9198bee9c2fc2ea15197e26f9d5bb4acb053aeddb85c316a45315c60ba2ffb61",
     "text": "Eine Pilotin aus Watchfire hat in einer Schicht Medikamente durch Truce Gap gebracht. Ihr Ersatzlogbuch steckt in der Kapsel.",
-    "duration": 7.105958,
+    "duration": 7.288167,
     "speaker": "mira-bas",
     "context": "station"
   },
@@ -796,7 +1428,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/mira-bas/passagediscovery.rumourlines.keelworks--acheron.0.mp3",
     "hash": "31d6498966b2098dd4b05242ddd74e0061dd73f19d3b47ec3d4bf59e333b6ac8",
     "text": "Das Transferboot in der Tenon Reserve ist nach Acheron geflogen. Den Flugschreiber hat nie jemand ausgebaut.",
-    "duration": 6.217958,
+    "duration": 6.269417,
     "speaker": "mira-bas",
     "context": "station"
   },
@@ -804,63 +1436,559 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/mira-bas/passagediscovery.rumourlines.keelworks--acheron.1.mp3",
     "hash": "e5ae4f3c09059f33a4a572549be76cdfc34e9c674038214beb834946d2fb86a1",
     "text": "Schau in Tenon unter die offene Triebwerkshaube. Der Fährpilot hat jede Überfahrt aufgezeichnet.",
-    "duration": 5.877542,
+    "duration": 5.799208,
     "speaker": "mira-bas",
     "context": "station"
   },
   "mira-bas.ui.dialogueresponse.2": {
     "file": "assets/audio/voice/de/mira-bas/ui.dialogueresponse.2.mp3",
-    "hash": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc",
-    "text": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
-    "duration": 4.441958,
+    "hash": "d1d2cef3342d61bdaf9479cf14b94b9c533367605581788f810347dd2377d205",
+    "text": "Nichts Neues am Brett.",
+    "duration": 1.489958,
     "speaker": "mira-bas",
     "context": "station"
   },
   "mira-bas.ui.dialogueresponse.5": {
     "file": "assets/audio/voice/de/mira-bas/ui.dialogueresponse.5.mp3",
-    "hash": "773947bea7c1b9dbf0909f3eebf0768f2460e05a445b48fe6297f1beef241465",
-    "text": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel.",
-    "duration": 6.4,
+    "hash": "e58d00b3d350e77676209eb1418839d0c8611cb860f3deeaae2593f11acba10e",
+    "text": "Schon wieder da? Dein Auftrag ist noch offen.",
+    "duration": 2.769,
     "speaker": "mira-bas",
+    "context": "station"
+  },
+  "mira-bas.ui.dialogueresponse.6": {
+    "file": "assets/audio/voice/de/mira-bas/ui.dialogueresponse.6.mp3",
+    "hash": "9d1818628c901692bcd20f1854967d8651ad4990b33d77ffa21fc369711d1cab",
+    "text": "Was brauchst du?",
+    "duration": 1.018792,
+    "speaker": "mira-bas",
+    "context": "station"
+  },
+  "mira-bas.worlddeeds.deed_lines.patron.assist.0": {
+    "file": "assets/audio/voice/de/mira-bas/worlddeeds.deed_lines.patron.assist.0.mp3",
+    "hash": "ee7702f956c305aad6f2786af66874e64f2bcd75e344c549818c0c26a20e28d1",
+    "text": "Du hast wohl eine Streife rausgehauen. Sonst läuft das ja umgekehrt.",
+    "duration": 3.78775,
+    "speaker": "mira-bas",
+    "context": "station"
+  },
+  "mira-bas.worlddeeds.deed_lines.patron.busted.0": {
+    "file": "assets/audio/voice/de/mira-bas/worlddeeds.deed_lines.patron.busted.0.mp3",
+    "hash": "f81ca19fa3fad904fe93b089fec611f8a710b37223180c7000e3b2a35369b5c2",
+    "text": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt.",
+    "duration": 4.205708,
+    "speaker": "mira-bas",
+    "context": "station"
+  },
+  "mira-bas.worlddeeds.deed_lines.patron.cleared.0": {
+    "file": "assets/audio/voice/de/mira-bas/worlddeeds.deed_lines.patron.cleared.0.mp3",
+    "hash": "995046fb3bceaa32dc02e3c6581b21de0d7daccbcd0dcdbce4a32f1e8527460e",
+    "text": "Zum ersten Mal seit Wochen bin ich hier allein durchgeflogen. Ich schulde dir wohl einen Drink.",
+    "duration": 5.250625,
+    "speaker": "mira-bas",
+    "context": "station"
+  },
+  "mira-bas.worlddeeds.deed_lines.patron.nest.0": {
+    "file": "assets/audio/voice/de/mira-bas/worlddeeds.deed_lines.patron.nest.0.mp3",
+    "hash": "a13c670cd3619284646522041d1a95466b27c7e6ad933b09a2a3bea1f56c91f4",
+    "text": "Zwei Frachter in einer Nacht überfallen. Die Talons haben ein Nest an einem der Tore.",
+    "duration": 4.832667,
+    "speaker": "mira-bas",
+    "context": "station"
+  },
+  "mira-bas.worlddeeds.deed_lines.patron.refused.0": {
+    "file": "assets/audio/voice/de/mira-bas/worlddeeds.deed_lines.patron.refused.0.mp3",
+    "hash": "1187c8a9f45dfa211aec7c8d0f1a0edb8358f175e460a46d68d63114fc1dbc3b",
+    "text": "Hier haben sich zwei von der Streife gestritten, warum du nicht angehalten hast.",
+    "duration": 4.022875,
+    "speaker": "mira-bas",
+    "context": "station"
+  },
+  "mira-bas.worlddeeds.deed_lines.patron.rescue.0": {
+    "file": "assets/audio/voice/de/mira-bas/worlddeeds.deed_lines.patron.rescue.0.mp3",
+    "hash": "9bdd8dc90fb0984daa375a3cae32ee8e13b4ebcfc7a6ee5bfc72ef658e93715c",
+    "text": "Die Leute, denen du aus der Klemme geholfen hast? Die streiten immer noch, wer um Hilfe gerufen hat.",
+    "duration": 5.4335,
+    "speaker": "mira-bas",
+    "context": "station"
+  },
+  "mira-bas.worlddeeds.deed_lines.patron.rival.0": {
+    "file": "assets/audio/voice/de/mira-bas/worlddeeds.deed_lines.patron.rival.0.mp3",
+    "hash": "0dc01166e9db3bd2e36fe3e79010a8eadf3acc5916b128c86043486813425e49",
+    "text": "Du hast den Piraten erledigt, der immer wieder hinter dir her war. Meinst du, die anderen lassen es dabei bewenden?",
+    "duration": 6.2955,
+    "speaker": "mira-bas",
+    "context": "station"
+  },
+  "mira-bas.worlddeeds.deed_lines.patron.warrant.0": {
+    "file": "assets/audio/voice/de/mira-bas/worlddeeds.deed_lines.patron.warrant.0.mp3",
+    "hash": "6812070d369368ad192f9d902f2bea01f5e6438408321565655beda75653165b",
+    "text": "Drei Jäger waren hinter dem Kopfgeld her. Du bist ihnen allen zuvorgekommen.",
+    "duration": 4.623667,
+    "speaker": "mira-bas",
+    "context": "station"
+  },
+  "nis-kern.acheronreach.nis-kern.lines.0": {
+    "file": "assets/audio/voice/de/nis-kern/acheronreach.nis-kern.lines.0.mp3",
+    "hash": "c5962ffb9f378af8d24f5c3d96913f08c20315a4051e925686899312884ccd4d",
+    "text": "Ich betreue sechs Proteinbecken. Die Familien auf Unmoored würden doppelt so viele leer essen.",
+    "duration": 5.329958,
+    "speaker": "nis-kern",
+    "context": "station"
+  },
+  "nis-kern.passagediscovery.rumourlines.harrowbank--morrow.0": {
+    "file": "assets/audio/voice/de/nis-kern/passagediscovery.rumourlines.harrowbank--morrow.0.mp3",
+    "hash": "37f35b0cc70cba25004e6d1e8634b3cdd3a58a817fa8f486e8ca1a2c85d065bd",
+    "text": "Nach den Versuchen haben sie Dead Straight abgesucht. Komisch, dass keiner hinter dem letzten Tor nach der Kapsel geschaut hat.",
+    "duration": 6.635125,
+    "speaker": "nis-kern",
+    "context": "station"
+  },
+  "nis-kern.passagediscovery.rumourlines.harrowbank--morrow.1": {
+    "file": "assets/audio/voice/de/nis-kern/passagediscovery.rumourlines.harrowbank--morrow.1.mp3",
+    "hash": "a33668c14f501d8aa12a81604eeb12c4581b6a79e2a2318e51904a3d94f90b64",
+    "text": "Ich hatte Dienst am letzten Tor von Dead Straight. Das letzte Versuchsboot kam von Morrow zurück. Eine Kapsel fehlte.",
+    "duration": 6.948583,
+    "speaker": "nis-kern",
     "context": "station"
   },
   "nis-kern.ui.dialogueresponse.2": {
     "file": "assets/audio/voice/de/nis-kern/ui.dialogueresponse.2.mp3",
-    "hash": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc",
-    "text": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
+    "hash": "d1d2cef3342d61bdaf9479cf14b94b9c533367605581788f810347dd2377d205",
+    "text": "Nichts Neues am Brett.",
+    "duration": 1.3845,
+    "speaker": "nis-kern",
+    "context": "station"
+  },
+  "nis-kern.ui.dialogueresponse.3": {
+    "file": "assets/audio/voice/de/nis-kern/ui.dialogueresponse.3.mp3",
+    "hash": "0bb59a11e26e04bc4e0feafa229bcf06d46021d9edcbb0ae11849a7fbc436adf",
+    "text": "Soweit ich weiß, lohnt sich von hier aus gerade keine Fuhre.",
+    "duration": 3.160833,
+    "speaker": "nis-kern",
+    "context": "station"
+  },
+  "nis-kern.ui.dialogueresponse.5": {
+    "file": "assets/audio/voice/de/nis-kern/ui.dialogueresponse.5.mp3",
+    "hash": "e58d00b3d350e77676209eb1418839d0c8611cb860f3deeaae2593f11acba10e",
+    "text": "Schon wieder da? Dein Auftrag ist noch offen.",
+    "duration": 2.82125,
+    "speaker": "nis-kern",
+    "context": "station"
+  },
+  "nis-kern.ui.dialogueresponse.6": {
+    "file": "assets/audio/voice/de/nis-kern/ui.dialogueresponse.6.mp3",
+    "hash": "9d1818628c901692bcd20f1854967d8651ad4990b33d77ffa21fc369711d1cab",
+    "text": "Was brauchst du?",
+    "duration": 0.914292,
+    "speaker": "nis-kern",
+    "context": "station"
+  },
+  "nis-kern.worlddeeds.deed_lines.patron.assist.0": {
+    "file": "assets/audio/voice/de/nis-kern/worlddeeds.deed_lines.patron.assist.0.mp3",
+    "hash": "ee7702f956c305aad6f2786af66874e64f2bcd75e344c549818c0c26a20e28d1",
+    "text": "Du hast wohl eine Streife rausgehauen. Sonst läuft das ja umgekehrt.",
+    "duration": 3.761625,
+    "speaker": "nis-kern",
+    "context": "station"
+  },
+  "nis-kern.worlddeeds.deed_lines.patron.busted.0": {
+    "file": "assets/audio/voice/de/nis-kern/worlddeeds.deed_lines.patron.busted.0.mp3",
+    "hash": "f81ca19fa3fad904fe93b089fec611f8a710b37223180c7000e3b2a35369b5c2",
+    "text": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt.",
+    "duration": 4.075125,
+    "speaker": "nis-kern",
+    "context": "station"
+  },
+  "nis-kern.worlddeeds.deed_lines.patron.cleared.0": {
+    "file": "assets/audio/voice/de/nis-kern/worlddeeds.deed_lines.patron.cleared.0.mp3",
+    "hash": "995046fb3bceaa32dc02e3c6581b21de0d7daccbcd0dcdbce4a32f1e8527460e",
+    "text": "Zum ersten Mal seit Wochen bin ich hier allein durchgeflogen. Ich schulde dir wohl einen Drink.",
+    "duration": 5.041958,
+    "speaker": "nis-kern",
+    "context": "station"
+  },
+  "nis-kern.worlddeeds.deed_lines.patron.nest.0": {
+    "file": "assets/audio/voice/de/nis-kern/worlddeeds.deed_lines.patron.nest.0.mp3",
+    "hash": "a13c670cd3619284646522041d1a95466b27c7e6ad933b09a2a3bea1f56c91f4",
+    "text": "Zwei Frachter in einer Nacht überfallen. Die Talons haben ein Nest an einem der Tore.",
+    "duration": 4.858792,
+    "speaker": "nis-kern",
+    "context": "station"
+  },
+  "nis-kern.worlddeeds.deed_lines.patron.refused.0": {
+    "file": "assets/audio/voice/de/nis-kern/worlddeeds.deed_lines.patron.refused.0.mp3",
+    "hash": "1187c8a9f45dfa211aec7c8d0f1a0edb8358f175e460a46d68d63114fc1dbc3b",
+    "text": "Hier haben sich zwei von der Streife gestritten, warum du nicht angehalten hast.",
+    "duration": 4.022875,
+    "speaker": "nis-kern",
+    "context": "station"
+  },
+  "nis-kern.worlddeeds.deed_lines.patron.rescue.0": {
+    "file": "assets/audio/voice/de/nis-kern/worlddeeds.deed_lines.patron.rescue.0.mp3",
+    "hash": "9bdd8dc90fb0984daa375a3cae32ee8e13b4ebcfc7a6ee5bfc72ef658e93715c",
+    "text": "Die Leute, denen du aus der Klemme geholfen hast? Die streiten immer noch, wer um Hilfe gerufen hat.",
+    "duration": 4.963292,
+    "speaker": "nis-kern",
+    "context": "station"
+  },
+  "nis-kern.worlddeeds.deed_lines.patron.rival.0": {
+    "file": "assets/audio/voice/de/nis-kern/worlddeeds.deed_lines.patron.rival.0.mp3",
+    "hash": "0dc01166e9db3bd2e36fe3e79010a8eadf3acc5916b128c86043486813425e49",
+    "text": "Du hast den Piraten erledigt, der immer wieder hinter dir her war. Meinst du, die anderen lassen es dabei bewenden?",
+    "duration": 5.877542,
+    "speaker": "nis-kern",
+    "context": "station"
+  },
+  "nis-kern.worlddeeds.deed_lines.patron.warrant.0": {
+    "file": "assets/audio/voice/de/nis-kern/worlddeeds.deed_lines.patron.warrant.0.mp3",
+    "hash": "6812070d369368ad192f9d902f2bea01f5e6438408321565655beda75653165b",
+    "text": "Drei Jäger waren hinter dem Kopfgeld her. Du bist ihnen allen zuvorgekommen.",
     "duration": 4.441958,
     "speaker": "nis-kern",
     "context": "station"
   },
+  "orin-mae.passagediscovery.rumourlines.ember-drift--hushstep.0": {
+    "file": "assets/audio/voice/de/orin-mae/passagediscovery.rumourlines.ember-drift--hushstep.0.mp3",
+    "hash": "d7ea52fa06f1037e5b91f29f101659c5c11aab1d64fcaaf2d0c3ff09795d9cba",
+    "text": "Hinter Anchor haben wir die Reparaturkolonne aus den Augen verloren. Zum Abendessen gab sie in Ember Drift schon einen aus.",
+    "duration": 6.635125,
+    "speaker": "orin-mae",
+    "context": "station"
+  },
+  "orin-mae.passagediscovery.rumourlines.ember-drift--hushstep.1": {
+    "file": "assets/audio/voice/de/orin-mae/passagediscovery.rumourlines.ember-drift--hushstep.1.mp3",
+    "hash": "96262c1ecaa41a0eb0e1e4e2c6ee27207233b33a3367aea193e04607fae77f14",
+    "text": "Die Leute von Deadwater flogen ohne Licht heim. Ihre Markierung liegt da, wo Anchor den Schatten wirft.",
+    "duration": 6.269417,
+    "speaker": "orin-mae",
+    "context": "station"
+  },
+  "orin-mae.passagediscovery.rumourlines.ironlock--watchfire.0": {
+    "file": "assets/audio/voice/de/orin-mae/passagediscovery.rumourlines.ironlock--watchfire.0.mp3",
+    "hash": "1fdd8bc5b7509efa7b94c4db1b453629e0c18984064988842de20f9fbfd03e51",
+    "text": "Das Hilfsshuttle kam fast leer durch Truce Gap. Seine Notkapsel treibt noch jenseits der neutralen Zone.",
+    "duration": 6.112667,
+    "speaker": "orin-mae",
+    "context": "station"
+  },
+  "orin-mae.passagediscovery.rumourlines.ironlock--watchfire.1": {
+    "file": "assets/audio/voice/de/orin-mae/passagediscovery.rumourlines.ironlock--watchfire.1.mp3",
+    "hash": "9198bee9c2fc2ea15197e26f9d5bb4acb053aeddb85c316a45315c60ba2ffb61",
+    "text": "Eine Pilotin aus Watchfire hat in einer Schicht Medikamente durch Truce Gap gebracht. Ihr Ersatzlogbuch steckt in der Kapsel.",
+    "duration": 7.183667,
+    "speaker": "orin-mae",
+    "context": "station"
+  },
+  "orin-mae.redwakeexpanse.orin-mae.lines.0": {
+    "file": "assets/audio/voice/de/orin-mae/redwakeexpanse.orin-mae.lines.0.mp3",
+    "hash": "098f0be29c58147037b0c1d9f143b89a9f958f6656e087931b4927389fbf1490",
+    "text": "Wir sind von Ember Drift über Deadwater zurückgekommen. Die alte Bake hinter Anchor war immer noch da.",
+    "duration": 5.877542,
+    "speaker": "orin-mae",
+    "context": "station"
+  },
   "orin-mae.ui.dialogueresponse.2": {
     "file": "assets/audio/voice/de/orin-mae/ui.dialogueresponse.2.mp3",
-    "hash": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc",
-    "text": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
-    "duration": 4.493083,
+    "hash": "d1d2cef3342d61bdaf9479cf14b94b9c533367605581788f810347dd2377d205",
+    "text": "Nichts Neues am Brett.",
+    "duration": 1.489958,
+    "speaker": "orin-mae",
+    "context": "station"
+  },
+  "orin-mae.ui.dialogueresponse.5": {
+    "file": "assets/audio/voice/de/orin-mae/ui.dialogueresponse.5.mp3",
+    "hash": "e58d00b3d350e77676209eb1418839d0c8611cb860f3deeaae2593f11acba10e",
+    "text": "Schon wieder da? Dein Auftrag ist noch offen.",
+    "duration": 2.82125,
+    "speaker": "orin-mae",
+    "context": "station"
+  },
+  "orin-mae.ui.dialogueresponse.6": {
+    "file": "assets/audio/voice/de/orin-mae/ui.dialogueresponse.6.mp3",
+    "hash": "9d1818628c901692bcd20f1854967d8651ad4990b33d77ffa21fc369711d1cab",
+    "text": "Was brauchst du?",
+    "duration": 0.966542,
+    "speaker": "orin-mae",
+    "context": "station"
+  },
+  "orin-mae.worlddeeds.deed_lines.patron.assist.0": {
+    "file": "assets/audio/voice/de/orin-mae/worlddeeds.deed_lines.patron.assist.0.mp3",
+    "hash": "ee7702f956c305aad6f2786af66874e64f2bcd75e344c549818c0c26a20e28d1",
+    "text": "Du hast wohl eine Streife rausgehauen. Sonst läuft das ja umgekehrt.",
+    "duration": 3.84,
+    "speaker": "orin-mae",
+    "context": "station"
+  },
+  "orin-mae.worlddeeds.deed_lines.patron.busted.0": {
+    "file": "assets/audio/voice/de/orin-mae/worlddeeds.deed_lines.patron.busted.0.mp3",
+    "hash": "f81ca19fa3fad904fe93b089fec611f8a710b37223180c7000e3b2a35369b5c2",
+    "text": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt.",
+    "duration": 4.257958,
+    "speaker": "orin-mae",
+    "context": "station"
+  },
+  "orin-mae.worlddeeds.deed_lines.patron.cleared.0": {
+    "file": "assets/audio/voice/de/orin-mae/worlddeeds.deed_lines.patron.cleared.0.mp3",
+    "hash": "995046fb3bceaa32dc02e3c6581b21de0d7daccbcd0dcdbce4a32f1e8527460e",
+    "text": "Zum ersten Mal seit Wochen bin ich hier allein durchgeflogen. Ich schulde dir wohl einen Drink.",
+    "duration": 5.146125,
+    "speaker": "orin-mae",
+    "context": "station"
+  },
+  "orin-mae.worlddeeds.deed_lines.patron.nest.0": {
+    "file": "assets/audio/voice/de/orin-mae/worlddeeds.deed_lines.patron.nest.0.mp3",
+    "hash": "a13c670cd3619284646522041d1a95466b27c7e6ad933b09a2a3bea1f56c91f4",
+    "text": "Zwei Frachter in einer Nacht überfallen. Die Talons haben ein Nest an einem der Tore.",
+    "duration": 5.093875,
+    "speaker": "orin-mae",
+    "context": "station"
+  },
+  "orin-mae.worlddeeds.deed_lines.patron.refused.0": {
+    "file": "assets/audio/voice/de/orin-mae/worlddeeds.deed_lines.patron.refused.0.mp3",
+    "hash": "1187c8a9f45dfa211aec7c8d0f1a0edb8358f175e460a46d68d63114fc1dbc3b",
+    "text": "Hier haben sich zwei von der Streife gestritten, warum du nicht angehalten hast.",
+    "duration": 4.075125,
+    "speaker": "orin-mae",
+    "context": "station"
+  },
+  "orin-mae.worlddeeds.deed_lines.patron.rescue.0": {
+    "file": "assets/audio/voice/de/orin-mae/worlddeeds.deed_lines.patron.rescue.0.mp3",
+    "hash": "9bdd8dc90fb0984daa375a3cae32ee8e13b4ebcfc7a6ee5bfc72ef658e93715c",
+    "text": "Die Leute, denen du aus der Klemme geholfen hast? Die streiten immer noch, wer um Hilfe gerufen hat.",
+    "duration": 5.27675,
+    "speaker": "orin-mae",
+    "context": "station"
+  },
+  "orin-mae.worlddeeds.deed_lines.patron.rival.0": {
+    "file": "assets/audio/voice/de/orin-mae/worlddeeds.deed_lines.patron.rival.0.mp3",
+    "hash": "0dc01166e9db3bd2e36fe3e79010a8eadf3acc5916b128c86043486813425e49",
+    "text": "Du hast den Piraten erledigt, der immer wieder hinter dir her war. Meinst du, die anderen lassen es dabei bewenden?",
+    "duration": 5.929958,
+    "speaker": "orin-mae",
+    "context": "station"
+  },
+  "orin-mae.worlddeeds.deed_lines.patron.warrant.0": {
+    "file": "assets/audio/voice/de/orin-mae/worlddeeds.deed_lines.patron.warrant.0.mp3",
+    "hash": "6812070d369368ad192f9d902f2bea01f5e6438408321565655beda75653165b",
+    "text": "Drei Jäger waren hinter dem Kopfgeld her. Du bist ihnen allen zuvorgekommen.",
+    "duration": 4.675917,
     "speaker": "orin-mae",
     "context": "station"
   },
   "oss-perrin.palesurvey.oss-perrin.lines.0": {
     "file": "assets/audio/voice/de/oss-perrin/palesurvey.oss-perrin.lines.0.mp3",
-    "hash": "737ea2a79aa7540d66c6a31d6e3cd06f46f38542702f218cbd36c6a7839f8c85",
-    "text": "Von unseren oberen Anschlüssen gehen volle Tanks nach Handshake Pier. Wenn du einen Verladeplatz bekommst, kauf dein Wasser hier bei Whitewater. Auf dem Rückweg bringen die Tanker Ersatzteile für unsere Pumpen mit.",
-    "duration": 12.199208,
+    "hash": "93e62a100c01973570ad95d659894dec28ac99c2fa98587233076fd51a49897a",
+    "text": "Hier in Whitewater sind alle Wassertanks randvoll. Wo bleiben die Tanker?",
+    "duration": 4.597542,
+    "speaker": "oss-perrin",
+    "context": "station"
+  },
+  "oss-perrin.passagediscovery.rumourlines.triskel--torchline.0": {
+    "file": "assets/audio/voice/de/oss-perrin/passagediscovery.rumourlines.triskel--torchline.0.mp3",
+    "hash": "f6bf9099a28574ff08e8860ff7bf95cb90e7062ba0d108723c9db4f535b1ea43",
+    "text": "In den Petrel Plumes hat sich eine Probensonde losgerissen. Letztes Mal hat sie ein Tanker aus Torchline heimgebracht.",
+    "duration": 6.765708,
+    "speaker": "oss-perrin",
+    "context": "station"
+  },
+  "oss-perrin.passagediscovery.rumourlines.triskel--torchline.1": {
+    "file": "assets/audio/voice/de/oss-perrin/passagediscovery.rumourlines.triskel--torchline.1.mp3",
+    "hash": "36cef5016688575fa21e3a55be16bf875bf8c9b6b06e135c7b3ba1b3fde13494",
+    "text": "Hör mal draußen am Eis von Petrel hin. Das Ticken kommt von einer Boje, die nach ihrer Mannschaft ruft.",
+    "duration": 5.617958,
     "speaker": "oss-perrin",
     "context": "station"
   },
   "oss-perrin.ui.dialogueresponse.2": {
     "file": "assets/audio/voice/de/oss-perrin/ui.dialogueresponse.2.mp3",
-    "hash": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc",
-    "text": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
-    "duration": 4.597542,
+    "hash": "d1d2cef3342d61bdaf9479cf14b94b9c533367605581788f810347dd2377d205",
+    "text": "Nichts Neues am Brett.",
+    "duration": 1.489958,
     "speaker": "oss-perrin",
+    "context": "station"
+  },
+  "oss-perrin.ui.dialogueresponse.3": {
+    "file": "assets/audio/voice/de/oss-perrin/ui.dialogueresponse.3.mp3",
+    "hash": "0bb59a11e26e04bc4e0feafa229bcf06d46021d9edcbb0ae11849a7fbc436adf",
+    "text": "Soweit ich weiß, lohnt sich von hier aus gerade keine Fuhre.",
+    "duration": 3.291458,
+    "speaker": "oss-perrin",
+    "context": "station"
+  },
+  "oss-perrin.ui.dialogueresponse.5": {
+    "file": "assets/audio/voice/de/oss-perrin/ui.dialogueresponse.5.mp3",
+    "hash": "e58d00b3d350e77676209eb1418839d0c8611cb860f3deeaae2593f11acba10e",
+    "text": "Schon wieder da? Dein Auftrag ist noch offen.",
+    "duration": 2.82125,
+    "speaker": "oss-perrin",
+    "context": "station"
+  },
+  "oss-perrin.ui.dialogueresponse.6": {
+    "file": "assets/audio/voice/de/oss-perrin/ui.dialogueresponse.6.mp3",
+    "hash": "9d1818628c901692bcd20f1854967d8651ad4990b33d77ffa21fc369711d1cab",
+    "text": "Was brauchst du?",
+    "duration": 1.018792,
+    "speaker": "oss-perrin",
+    "context": "station"
+  },
+  "oss-perrin.worlddeeds.deed_lines.patron.assist.0": {
+    "file": "assets/audio/voice/de/oss-perrin/worlddeeds.deed_lines.patron.assist.0.mp3",
+    "hash": "ee7702f956c305aad6f2786af66874e64f2bcd75e344c549818c0c26a20e28d1",
+    "text": "Du hast wohl eine Streife rausgehauen. Sonst läuft das ja umgekehrt.",
+    "duration": 3.9445,
+    "speaker": "oss-perrin",
+    "context": "station"
+  },
+  "oss-perrin.worlddeeds.deed_lines.patron.busted.0": {
+    "file": "assets/audio/voice/de/oss-perrin/worlddeeds.deed_lines.patron.busted.0.mp3",
+    "hash": "f81ca19fa3fad904fe93b089fec611f8a710b37223180c7000e3b2a35369b5c2",
+    "text": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt.",
+    "duration": 4.075125,
+    "speaker": "oss-perrin",
+    "context": "station"
+  },
+  "oss-perrin.worlddeeds.deed_lines.patron.cleared.0": {
+    "file": "assets/audio/voice/de/oss-perrin/worlddeeds.deed_lines.patron.cleared.0.mp3",
+    "hash": "995046fb3bceaa32dc02e3c6581b21de0d7daccbcd0dcdbce4a32f1e8527460e",
+    "text": "Zum ersten Mal seit Wochen bin ich hier allein durchgeflogen. Ich schulde dir wohl einen Drink.",
+    "duration": 5.250625,
+    "speaker": "oss-perrin",
+    "context": "station"
+  },
+  "oss-perrin.worlddeeds.deed_lines.patron.nest.0": {
+    "file": "assets/audio/voice/de/oss-perrin/worlddeeds.deed_lines.patron.nest.0.mp3",
+    "hash": "a13c670cd3619284646522041d1a95466b27c7e6ad933b09a2a3bea1f56c91f4",
+    "text": "Zwei Frachter in einer Nacht überfallen. Die Talons haben ein Nest an einem der Tore.",
+    "duration": 5.093875,
+    "speaker": "oss-perrin",
+    "context": "station"
+  },
+  "oss-perrin.worlddeeds.deed_lines.patron.refused.0": {
+    "file": "assets/audio/voice/de/oss-perrin/worlddeeds.deed_lines.patron.refused.0.mp3",
+    "hash": "1187c8a9f45dfa211aec7c8d0f1a0edb8358f175e460a46d68d63114fc1dbc3b",
+    "text": "Hier haben sich zwei von der Streife gestritten, warum du nicht angehalten hast.",
+    "duration": 3.89225,
+    "speaker": "oss-perrin",
+    "context": "station"
+  },
+  "oss-perrin.worlddeeds.deed_lines.patron.rescue.0": {
+    "file": "assets/audio/voice/de/oss-perrin/worlddeeds.deed_lines.patron.rescue.0.mp3",
+    "hash": "9bdd8dc90fb0984daa375a3cae32ee8e13b4ebcfc7a6ee5bfc72ef658e93715c",
+    "text": "Die Leute, denen du aus der Klemme geholfen hast? Die streiten immer noch, wer um Hilfe gerufen hat.",
+    "duration": 5.198375,
+    "speaker": "oss-perrin",
+    "context": "station"
+  },
+  "oss-perrin.worlddeeds.deed_lines.patron.rival.0": {
+    "file": "assets/audio/voice/de/oss-perrin/worlddeeds.deed_lines.patron.rival.0.mp3",
+    "hash": "0dc01166e9db3bd2e36fe3e79010a8eadf3acc5916b128c86043486813425e49",
+    "text": "Du hast den Piraten erledigt, der immer wieder hinter dir her war. Meinst du, die anderen lassen es dabei bewenden?",
+    "duration": 5.851458,
+    "speaker": "oss-perrin",
+    "context": "station"
+  },
+  "oss-perrin.worlddeeds.deed_lines.patron.warrant.0": {
+    "file": "assets/audio/voice/de/oss-perrin/worlddeeds.deed_lines.patron.warrant.0.mp3",
+    "hash": "6812070d369368ad192f9d902f2bea01f5e6438408321565655beda75653165b",
+    "text": "Drei Jäger waren hinter dem Kopfgeld her. Du bist ihnen allen zuvorgekommen.",
+    "duration": 4.545333,
+    "speaker": "oss-perrin",
+    "context": "station"
+  },
+  "ottil-veen.meridiancore.ottil-veen.lines.0": {
+    "file": "assets/audio/voice/de/ottil-veen/meridiancore.ottil-veen.lines.0.mp3",
+    "hash": "5742466a55ea26474718ebe4e6f2a6a9264dbd7ce5915de0290851d1756e8dd5",
+    "text": "Für die Musterrolle vom Ash Index würde ich einen Monatslohn geben. Vielleicht steht mein Vater drauf.",
+    "duration": 6.034292,
+    "speaker": "ottil-veen",
     "context": "station"
   },
   "ottil-veen.ui.dialogueresponse.2": {
     "file": "assets/audio/voice/de/ottil-veen/ui.dialogueresponse.2.mp3",
-    "hash": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc",
-    "text": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
-    "duration": 4.675917,
+    "hash": "d1d2cef3342d61bdaf9479cf14b94b9c533367605581788f810347dd2377d205",
+    "text": "Nichts Neues am Brett.",
+    "duration": 1.515125,
+    "speaker": "ottil-veen",
+    "context": "station"
+  },
+  "ottil-veen.ui.dialogueresponse.5": {
+    "file": "assets/audio/voice/de/ottil-veen/ui.dialogueresponse.5.mp3",
+    "hash": "e58d00b3d350e77676209eb1418839d0c8611cb860f3deeaae2593f11acba10e",
+    "text": "Schon wieder da? Dein Auftrag ist noch offen.",
+    "duration": 2.82125,
+    "speaker": "ottil-veen",
+    "context": "station"
+  },
+  "ottil-veen.ui.dialogueresponse.6": {
+    "file": "assets/audio/voice/de/ottil-veen/ui.dialogueresponse.6.mp3",
+    "hash": "9d1818628c901692bcd20f1854967d8651ad4990b33d77ffa21fc369711d1cab",
+    "text": "Was brauchst du?",
+    "duration": 0.966542,
+    "speaker": "ottil-veen",
+    "context": "station"
+  },
+  "ottil-veen.worlddeeds.deed_lines.patron.assist.0": {
+    "file": "assets/audio/voice/de/ottil-veen/worlddeeds.deed_lines.patron.assist.0.mp3",
+    "hash": "ee7702f956c305aad6f2786af66874e64f2bcd75e344c549818c0c26a20e28d1",
+    "text": "Du hast wohl eine Streife rausgehauen. Sonst läuft das ja umgekehrt.",
+    "duration": 3.89225,
+    "speaker": "ottil-veen",
+    "context": "station"
+  },
+  "ottil-veen.worlddeeds.deed_lines.patron.busted.0": {
+    "file": "assets/audio/voice/de/ottil-veen/worlddeeds.deed_lines.patron.busted.0.mp3",
+    "hash": "f81ca19fa3fad904fe93b089fec611f8a710b37223180c7000e3b2a35369b5c2",
+    "text": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt.",
+    "duration": 4.127375,
+    "speaker": "ottil-veen",
+    "context": "station"
+  },
+  "ottil-veen.worlddeeds.deed_lines.patron.cleared.0": {
+    "file": "assets/audio/voice/de/ottil-veen/worlddeeds.deed_lines.patron.cleared.0.mp3",
+    "hash": "995046fb3bceaa32dc02e3c6581b21de0d7daccbcd0dcdbce4a32f1e8527460e",
+    "text": "Zum ersten Mal seit Wochen bin ich hier allein durchgeflogen. Ich schulde dir wohl einen Drink.",
+    "duration": 5.27675,
+    "speaker": "ottil-veen",
+    "context": "station"
+  },
+  "ottil-veen.worlddeeds.deed_lines.patron.nest.0": {
+    "file": "assets/audio/voice/de/ottil-veen/worlddeeds.deed_lines.patron.nest.0.mp3",
+    "hash": "a13c670cd3619284646522041d1a95466b27c7e6ad933b09a2a3bea1f56c91f4",
+    "text": "Zwei Frachter in einer Nacht überfallen. Die Talons haben ein Nest an einem der Tore.",
+    "duration": 5.0155,
+    "speaker": "ottil-veen",
+    "context": "station"
+  },
+  "ottil-veen.worlddeeds.deed_lines.patron.refused.0": {
+    "file": "assets/audio/voice/de/ottil-veen/worlddeeds.deed_lines.patron.refused.0.mp3",
+    "hash": "1187c8a9f45dfa211aec7c8d0f1a0edb8358f175e460a46d68d63114fc1dbc3b",
+    "text": "Hier haben sich zwei von der Streife gestritten, warum du nicht angehalten hast.",
+    "duration": 3.99675,
+    "speaker": "ottil-veen",
+    "context": "station"
+  },
+  "ottil-veen.worlddeeds.deed_lines.patron.rescue.0": {
+    "file": "assets/audio/voice/de/ottil-veen/worlddeeds.deed_lines.patron.rescue.0.mp3",
+    "hash": "9bdd8dc90fb0984daa375a3cae32ee8e13b4ebcfc7a6ee5bfc72ef658e93715c",
+    "text": "Die Leute, denen du aus der Klemme geholfen hast? Die streiten immer noch, wer um Hilfe gerufen hat.",
+    "duration": 5.250625,
+    "speaker": "ottil-veen",
+    "context": "station"
+  },
+  "ottil-veen.worlddeeds.deed_lines.patron.rival.0": {
+    "file": "assets/audio/voice/de/ottil-veen/worlddeeds.deed_lines.patron.rival.0.mp3",
+    "hash": "0dc01166e9db3bd2e36fe3e79010a8eadf3acc5916b128c86043486813425e49",
+    "text": "Du hast den Piraten erledigt, der immer wieder hinter dir her war. Meinst du, die anderen lassen es dabei bewenden?",
+    "duration": 6.086542,
+    "speaker": "ottil-veen",
+    "context": "station"
+  },
+  "ottil-veen.worlddeeds.deed_lines.patron.warrant.0": {
+    "file": "assets/audio/voice/de/ottil-veen/worlddeeds.deed_lines.patron.warrant.0.mp3",
+    "hash": "6812070d369368ad192f9d902f2bea01f5e6438408321565655beda75653165b",
+    "text": "Drei Jäger waren hinter dem Kopfgeld her. Du bist ihnen allen zuvorgekommen.",
+    "duration": 4.441958,
     "speaker": "ottil-veen",
     "context": "station"
   },
@@ -1191,22 +2319,6 @@ export const voiceManifest = {
     "duration": 4.022875,
     "speaker": "paul",
     "context": "radio"
-  },
-  "paul.ui.dialogueresponse.2": {
-    "file": "assets/audio/voice/de/paul/ui.dialogueresponse.2.mp3",
-    "hash": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc",
-    "text": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
-    "duration": 4.545333,
-    "speaker": "paul",
-    "context": "station"
-  },
-  "paul.ui.dialogueresponse.5": {
-    "file": "assets/audio/voice/de/paul/ui.dialogueresponse.5.mp3",
-    "hash": "773947bea7c1b9dbf0909f3eebf0768f2460e05a445b48fe6297f1beef241465",
-    "text": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel.",
-    "duration": 6.817958,
-    "speaker": "paul",
-    "context": "station"
   },
   "paul.ui.dialogueresponse.6": {
     "file": "assets/audio/voice/de/paul/ui.dialogueresponse.6.mp3",
@@ -1720,6 +2832,62 @@ export const voiceManifest = {
     "speaker": "pirate-ace-a",
     "context": "radio"
   },
+  "pirate-ace-a.routeradio.skirmish.thanks.pirates": {
+    "file": "assets/audio/voice/de/pirate-ace-a/pilot-routeradio.skirmish.thanks.pirates.mp3",
+    "hash": "fecb2ab758fcf91d796d2ec5f22450a2de4a02c3951c9faab0ab0abe8476b55d",
+    "text": "Ha! Mit uns kannst du jederzeit fliegen.",
+    "duration": 3.108583,
+    "speaker": "pirate-ace-a",
+    "context": "radio"
+  },
+  "pirate-ace-a.worlddeeds.deed_lines.pirate.assist.0": {
+    "file": "assets/audio/voice/de/pirate-ace-a/pilot-worlddeeds.deed_lines.pirate.assist.0.mp3",
+    "hash": "fa8bd4b6612eb31ea0e9be2f56d7b106524a788919861aa3edf189d69fcefda9",
+    "text": "Wo sind jetzt deine Freunde von der Streife?",
+    "duration": 2.351042,
+    "speaker": "pirate-ace-a",
+    "context": "radio"
+  },
+  "pirate-ace-a.worlddeeds.deed_lines.pirate.rescue.0": {
+    "file": "assets/audio/voice/de/pirate-ace-a/pilot-worlddeeds.deed_lines.pirate.rescue.0.mp3",
+    "hash": "b51f15d2829fb54d3fdd7401b8d303880dcde106d8a364d5ff867ab94cb9a5af",
+    "text": "Du hast uns die letzte Beute vermasselt!",
+    "duration": 2.690625,
+    "speaker": "pirate-ace-a",
+    "context": "radio"
+  },
+  "pirate-ace-a.worlddeeds.deed_lines.pirate.rival.0": {
+    "file": "assets/audio/voice/de/pirate-ace-a/pilot-worlddeeds.deed_lines.pirate.rival.0.mp3",
+    "hash": "46371eebdff3e24d767af906cb4f1b472fe3f2f46ab64caa84c4ac7185424b7f",
+    "text": "Du hast meinen Flügelmann umgebracht. Das zahl ich dir heim.",
+    "duration": 4.441958,
+    "speaker": "pirate-ace-a",
+    "context": "radio"
+  },
+  "pirate-ace-a.worlddeeds.deed_lines.pirate.rival.1": {
+    "file": "assets/audio/voice/de/pirate-ace-a/pilot-worlddeeds.deed_lines.pirate.rival.1.mp3",
+    "hash": "07156ab3ef1f608cb17641944dcca85de97056fe90df0118a8e2b1e74022ed08",
+    "text": "Verdammt. Du hast meinen Freund umgebracht.",
+    "duration": 3.186958,
+    "speaker": "pirate-ace-a",
+    "context": "radio"
+  },
+  "pirate-ace-a.worlddeeds.deed_lines.pirate.warrant.0": {
+    "file": "assets/audio/voice/de/pirate-ace-a/pilot-worlddeeds.deed_lines.pirate.warrant.0.mp3",
+    "hash": "98830978a5d06b3e0e52d951cf18a6a637aeaab230505769a19275f1386379a6",
+    "text": "Bei der letzten Jagd hattest du Glück.",
+    "duration": 2.168167,
+    "speaker": "pirate-ace-a",
+    "context": "radio"
+  },
+  "pirate-ace-a.worlddeeds.deed_lines.pirate.warrant.1": {
+    "file": "assets/audio/voice/de/pirate-ace-a/pilot-worlddeeds.deed_lines.pirate.warrant.1.mp3",
+    "hash": "d44dfd12c7cd16e53a7ccd9c045d552fd6913409728294580949e75eed1472bc",
+    "text": "Einen von uns hast du erwischt. Versuch’s bei mir.",
+    "duration": 3.108583,
+    "speaker": "pirate-ace-a",
+    "context": "radio"
+  },
   "pirate-ace-b.careermemory.memory_lines.death.1": {
     "file": "assets/audio/voice/de/pirate-ace-b/pilot-careermemory.memory_lines.death.1.mp3",
     "hash": "e0fb4c78cc4d3b29d7d1e69df1372e80dd48b150151310df4cb26f5a03f5eb59",
@@ -1765,6 +2933,22 @@ export const voiceManifest = {
     "hash": "16bce382b6c977f3c50b5ec0f25887f5af6dfaad215377daaec19539c7776cae",
     "text": "Von Watchfire hab ich es gerade noch heim geschafft.",
     "duration": 2.690625,
+    "speaker": "pirate-ace-b",
+    "context": "radio"
+  },
+  "pirate-ace-b.careermemory.memory_lines.fled.0.system-2da5e2bef107": {
+    "file": "assets/audio/voice/de/pirate-ace-b/pilot-careermemory.memory_lines.fled.0.system-2da5e2bef107.mp3",
+    "hash": "d732c75830625b232164add2afe15ff99d5297654ed2b194d7e20beb19d630dc",
+    "text": "Von Thalassa hab ich es gerade noch heim geschafft.",
+    "duration": 2.690625,
+    "speaker": "pirate-ace-b",
+    "context": "radio"
+  },
+  "pirate-ace-b.careermemory.memory_lines.fled.0.system-3b1e5b533abb": {
+    "file": "assets/audio/voice/de/pirate-ace-b/pilot-careermemory.memory_lines.fled.0.system-3b1e5b533abb.mp3",
+    "hash": "58d4cd160879589e6691f11794320ef482cee02720b249788d36bbe3a30ed5f3",
+    "text": "Von Meridian hab ich es gerade noch heim geschafft.",
+    "duration": 2.742875,
     "speaker": "pirate-ace-b",
     "context": "radio"
   },
@@ -1885,6 +3069,14 @@ export const voiceManifest = {
     "hash": "7a2dae294e0a095dff18b537520960af291bcf4b72562d307bc2bc2837ae7819",
     "text": "Von Torchline hab ich es gerade noch heim geschafft.",
     "duration": 2.690625,
+    "speaker": "pirate-ace-b",
+    "context": "radio"
+  },
+  "pirate-ace-b.careermemory.memory_lines.fled.0.system-9c1180e3cc17": {
+    "file": "assets/audio/voice/de/pirate-ace-b/pilot-careermemory.memory_lines.fled.0.system-9c1180e3cc17.mp3",
+    "hash": "27547006263cff7fe59b3f20123db600bd44d725599a955adb121c800cdde768",
+    "text": "Von Pale Ring hab ich es gerade noch heim geschafft.",
+    "duration": 2.82125,
     "speaker": "pirate-ace-b",
     "context": "radio"
   },
@@ -3600,6 +4792,1750 @@ export const voiceManifest = {
     "speaker": "pirate-ace-b",
     "context": "radio"
   },
+  "pirate-ace-b.worlddeeds.deed_lines.pirate.assist.0": {
+    "file": "assets/audio/voice/de/pirate-ace-b/pilot-worlddeeds.deed_lines.pirate.assist.0.mp3",
+    "hash": "fa8bd4b6612eb31ea0e9be2f56d7b106524a788919861aa3edf189d69fcefda9",
+    "text": "Wo sind jetzt deine Freunde von der Streife?",
+    "duration": 2.324917,
+    "speaker": "pirate-ace-b",
+    "context": "radio"
+  },
+  "pirate-ace-b.worlddeeds.deed_lines.pirate.rescue.0": {
+    "file": "assets/audio/voice/de/pirate-ace-b/pilot-worlddeeds.deed_lines.pirate.rescue.0.mp3",
+    "hash": "b51f15d2829fb54d3fdd7401b8d303880dcde106d8a364d5ff867ab94cb9a5af",
+    "text": "Du hast uns die letzte Beute vermasselt!",
+    "duration": 2.533875,
+    "speaker": "pirate-ace-b",
+    "context": "radio"
+  },
+  "pirate-ace-b.worlddeeds.deed_lines.pirate.rival.0": {
+    "file": "assets/audio/voice/de/pirate-ace-b/pilot-worlddeeds.deed_lines.pirate.rival.0.mp3",
+    "hash": "46371eebdff3e24d767af906cb4f1b472fe3f2f46ab64caa84c4ac7185424b7f",
+    "text": "Du hast meinen Flügelmann umgebracht. Das zahl ich dir heim.",
+    "duration": 4.441958,
+    "speaker": "pirate-ace-b",
+    "context": "radio"
+  },
+  "pirate-ace-b.worlddeeds.deed_lines.pirate.rival.1": {
+    "file": "assets/audio/voice/de/pirate-ace-b/pilot-worlddeeds.deed_lines.pirate.rival.1.mp3",
+    "hash": "07156ab3ef1f608cb17641944dcca85de97056fe90df0118a8e2b1e74022ed08",
+    "text": "Verdammt. Du hast meinen Freund umgebracht.",
+    "duration": 3.291458,
+    "speaker": "pirate-ace-b",
+    "context": "radio"
+  },
+  "pirate-ace-b.worlddeeds.deed_lines.pirate.warrant.0": {
+    "file": "assets/audio/voice/de/pirate-ace-b/pilot-worlddeeds.deed_lines.pirate.warrant.0.mp3",
+    "hash": "98830978a5d06b3e0e52d951cf18a6a637aeaab230505769a19275f1386379a6",
+    "text": "Bei der letzten Jagd hattest du Glück.",
+    "duration": 2.115917,
+    "speaker": "pirate-ace-b",
+    "context": "radio"
+  },
+  "pirate-ace-b.worlddeeds.deed_lines.pirate.warrant.1": {
+    "file": "assets/audio/voice/de/pirate-ace-b/pilot-worlddeeds.deed_lines.pirate.warrant.1.mp3",
+    "hash": "d44dfd12c7cd16e53a7ccd9c045d552fd6913409728294580949e75eed1472bc",
+    "text": "Einen von uns hast du erwischt. Versuch’s bei mir.",
+    "duration": 2.951833,
+    "speaker": "pirate-ace-b",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.game.damageship.saypilotline.0": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-game.damageship.saypilotline.0.mp3",
+    "hash": "fd3ad17e9f9d3b37564b0aa5a02a3cac09b2443a9659d0b2fed084f8be9960ff",
+    "text": "Okay, okay! Triebwerke sind tot! Ich geb auf!",
+    "duration": 4.022875,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.game.gold_demand_lines.0": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-game.gold_demand_lines.0.mp3",
+    "hash": "05abffb94f288e67fde3889cfd7cabae6d4191b2a41199633decbd87ddd64384",
+    "text": "Wirf das Gold ab, dann kommen wir alle heil heim. Noch 9 Sekunden.",
+    "duration": 4.545333,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.game.gold_demand_lines.1": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-game.gold_demand_lines.1.mp3",
+    "hash": "de5922ca59e6c0cbc3452efe00b85e0817a9f872a19ab0bc366021a2160ed9a6",
+    "text": "Wir wissen, was du verkauft hast. Gold abwerfen, Schiff behalten. Noch 9 Sekunden.",
+    "duration": 5.329958,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.game.gold_demand_lines.2": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-game.gold_demand_lines.2.mp3",
+    "hash": "b0e0ddc29aeb50b6eec276e26342163fa48acb6780ea0b75cd9a1c8a9e53b025",
+    "text": "Das Syndikat will seinen Anteil. Wirf das Gold ab, oder wir holen es aus deinem Wrack. Noch 9 Sekunden.",
+    "duration": 6.765708,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.game.gold_demand_lines.3": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-game.gold_demand_lines.3.mp3",
+    "hash": "bccab297fa720af3f47a5b4ed3a95d5e8f2183479083b9f5c62b0e85110f1450",
+    "text": "Schöne Beute, Bergmann. Lass das Gold treiben, dann bleibt dein Lack heil. Noch 9 Sekunden.",
+    "duration": 5.746958,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.game.mug_empty_lines.0": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-game.mug_empty_lines.0.mp3",
+    "hash": "f6fd6a1e7a10729e35d9f9ee74fa60e3b7caa555b4d71b9b9e152a399eb2db6d",
+    "text": "Nichts zu holen. Verzieh dich, Raumfahrer.",
+    "duration": 2.742875,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.game.mug_empty_lines.1": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-game.mug_empty_lines.1.mp3",
+    "hash": "c601da5248a66dc271fd294009c93e7bc2577605583de486f6c3ad041cb1b4a5",
+    "text": "Leerer Frachtraum. Dafür verschwenden wir keine Munition – flieg weiter.",
+    "duration": 4.205708,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.game.mug_empty_lines.2": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-game.mug_empty_lines.2.mp3",
+    "hash": "0a23993c1916237e78fe4efe27e3e5da26ca6296652fbeaf648c10f9e538e50e",
+    "text": "Du bist unsere Zeit nicht wert. Verschwinde.",
+    "duration": 2.690625,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.game.mug_scare_lines.0": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-game.mug_scare_lines.0.mp3",
+    "hash": "7830423b5524e5d1e24344e7d5f3b2b599317bc6552b021a680395c9ee9b8187",
+    "text": "Vergiss es – der wehrt sich. Wir suchen uns leichtere Beute.",
+    "duration": 3.578792,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.game.mug_scare_lines.1": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-game.mug_scare_lines.1.mp3",
+    "hash": "39f2bdc719bc3f7109eca2510cfc7e8f41716477d1986e0958b1507e5caab789",
+    "text": "Dafür riskiere ich keinen Hüllenschaden. Abdrehen!",
+    "duration": 3.160833,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.game.mug_scare_lines.2": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-game.mug_scare_lines.2.mp3",
+    "hash": "d7ae2754639908fb1565b47afd63949da84ba5917bc669e336270adbaf8b6e7a",
+    "text": "Die schießen zurück! Abbrechen, abbrechen!",
+    "duration": 2.769,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.game.opportunity_empty_lines.0": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-game.opportunity_empty_lines.0.mp3",
+    "hash": "16b3f97c09ea1c45f3e1a9c7397dc7657a180a5ae583172b6aa19f0324fd50d4",
+    "text": "Die ganze Arbeit für nichts? Hau ab.",
+    "duration": 2.82125,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.game.opportunity_empty_lines.1": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-game.opportunity_empty_lines.1.mp3",
+    "hash": "2fc0e21c07bfc781f23a94a042ccd9378d877bbbc2192449bc2ad3bb96edd8c8",
+    "text": "Nach all der Arbeit ein leerer Frachtraum. Mach dich vom Acker.",
+    "duration": 3.9445,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.game.opportunity_empty_lines.2": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-game.opportunity_empty_lines.2.mp3",
+    "hash": "992d461c952e57842ab6f9b57d2c1a0bca6e4b00846d198dee0a91581ca1f7d7",
+    "text": "So viel Arbeit und nichts dabei. Flieg weiter.",
+    "duration": 3.369792,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.game.pirate_chase_lines.aggressive.0": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-game.pirate_chase_lines.aggressive.0.mp3",
+    "hash": "4a425972e1cb36168412afd372dd5a583605a6eb59710b8c902be154b50896e4",
+    "text": "Lauf weg, und ich brenn dir das Heck weg. Kurs halten.",
+    "duration": 3.422042,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.game.pirate_chase_lines.aggressive.1": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-game.pirate_chase_lines.aggressive.1.mp3",
+    "hash": "295ed756d143fe48e1d5a2ae1c791a49faab939c6d4eed969cfd480b9c25c47a",
+    "text": "Stopp, oder ich zerlege dich, Frachter.",
+    "duration": 2.586125,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.game.search_lost_hostile_lines.0": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-game.search_lost_hostile_lines.0.mp3",
+    "hash": "523dc0f744f213da6e46d4897f97d489b4490f0dec4f361754f13170c899773f",
+    "text": "Wo bist du hin? Zwischen den Felsen versteckst du dich nicht.",
+    "duration": 3.369792,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.game.search_lost_hostile_lines.1": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-game.search_lost_hostile_lines.1.mp3",
+    "hash": "44c1c64ce50430d3ad6abed35f39237a6edadcd5e61ec7d0279cebaef4e87287",
+    "text": "Kurz aus den Augen verloren. Ich finde dich wieder.",
+    "duration": 2.951833,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.game.search_lost_hostile_lines.2": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-game.search_lost_hostile_lines.2.mp3",
+    "hash": "eb6acd30621895d0b966d23355ada9810470f43980fd94a022edc1ec369600f5",
+    "text": "Entwischt, was? Weit genug bist du noch nicht.",
+    "duration": 2.951833,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.game.tactical_lines.cover.0": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-game.tactical_lines.cover.0.mp3",
+    "hash": "6c1136635fe165fa7c779c565be235f5de78e1bbcaf98c00b40999d894bc7cde",
+    "text": "Schilde brechen ein. Ich suche Deckung!",
+    "duration": 2.4555,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.game.tactical_lines.cover.1": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-game.tactical_lines.cover.1.mp3",
+    "hash": "c56ffcd5b1e91d072e35843e49ccc31ffac2395209aac42b0e6939143a6f8659",
+    "text": "Zu heiß! Ich gehe in Deckung.",
+    "duration": 2.168167,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.game.tactical_lines.cover.2": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-game.tactical_lines.cover.2.mp3",
+    "hash": "32a7cd17d74d4f96803bbd2ada06756ad5da6fe70864e123873f8e9d867a8945",
+    "text": "Gib mir Deckung. Die Schilde halten nicht.",
+    "duration": 2.4555,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.game.tactical_lines.drive.0": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-game.tactical_lines.drive.0.mp3",
+    "hash": "9f12f33b5dce76897a8a0e427c977c3e32447b8c58d20df0b9ccb410d379e671",
+    "text": "Antrieb getroffen. Nachbrenner aus!",
+    "duration": 2.50775,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.game.tactical_lines.drive.1": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-game.tactical_lines.drive.1.mp3",
+    "hash": "e3890cafd5036fd34dd9082edcc44a19f29160ab0d5e96f14a3a880f0319fe67",
+    "text": "Nachbrenner weg!",
+    "duration": 1.253875,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.game.tactical_lines.drive.2": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-game.tactical_lines.drive.2.mp3",
+    "hash": "13589d115202353fadeb68e65d379a03b3a3a7cdbc38cfaeb6f6da43d8d668fc",
+    "text": "Antrieb angeschlagen. Bin noch dabei.",
+    "duration": 2.403292,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.game.tactical_lines.flank.0": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-game.tactical_lines.flank.0.mp3",
+    "hash": "28051244cf217f1fc6887efaab8c88c6e0c979235dafd12b800cf4a2e8d414d4",
+    "text": "Ich fliege außen rum. Lenk sie ab!",
+    "duration": 2.272667,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.game.tactical_lines.flank.1": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-game.tactical_lines.flank.1.mp3",
+    "hash": "7c57d8cdc503852493304931096748be93116eba182c55ee01a4f1bdf9ec49be",
+    "text": "Zieh ihr Feuer auf dich. Ich greife von der Seite an.",
+    "duration": 3.004083,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.game.tactical_lines.flank.2": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-game.tactical_lines.flank.2.mp3",
+    "hash": "6bea3615b03b5fffeec86a2bc333071a6ddfbca9d5fa551342ac85684133e88d",
+    "text": "Bleib dran. Ich komme von der Seite.",
+    "duration": 2.168167,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.game.tactical_lines.guns.0": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-game.tactical_lines.guns.0.mp3",
+    "hash": "2439956b62284aa8653a9d7f5a80288b420b2d88bcedee9037a8d943aeff398b",
+    "text": "Die Backbordkanone setzt aus.",
+    "duration": 1.985333,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.game.tactical_lines.guns.1": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-game.tactical_lines.guns.1.mp3",
+    "hash": "d7f70daeef33793230af5981249283964fd002b3c5933d87d5edce58321a1e12",
+    "text": "Die Kanonen haben Aussetzer.",
+    "duration": 1.906958,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.game.tactical_lines.guns.2": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-game.tactical_lines.guns.2.mp3",
+    "hash": "3cc98ab58487cb989339486cb40ebdfefa87092f4cf7ea4216015a5ca408f2ac",
+    "text": "Jeder zweite Feuerstoß geht ins Leere.",
+    "duration": 2.533875,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.game.tactical_lines.kill.0": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-game.tactical_lines.kill.0.mp3",
+    "hash": "2332b7d594589b1ea5ae13c20c7bf7021d3f141caed9bf494e7214fbcda75eb6",
+    "text": "Einer weniger!",
+    "duration": 1.253875,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.game.tactical_lines.kill.1": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-game.tactical_lines.kill.1.mp3",
+    "hash": "5d979d325b7f372d87b195f74e60c11527235021102d1af2059aecaf80a07dee",
+    "text": "Den könnt ihr streichen.",
+    "duration": 1.33225,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.game.tactical_lines.kill.2": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-game.tactical_lines.kill.2.mp3",
+    "hash": "ea3881e6c1026c09dafd6e4121c4f8c0b1b8b917985d3187fbd41610000594cb",
+    "text": "Hab einen. Weiter.",
+    "duration": 1.489958,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.game.tactical_lines.spring.0": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-game.tactical_lines.spring.0.mp3",
+    "hash": "c63116ada7640cf6345159a9e547175d9403ff8225f40b371ead7facbba69c17",
+    "text": "Jetzt! Feuer!",
+    "duration": 1.515125,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.game.tactical_lines.spring.1": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-game.tactical_lines.spring.1.mp3",
+    "hash": "4765ab080bcedc86a4f46f68a1bdd0149c7d9d68872eaf221c287a4a92f6dfe0",
+    "text": "Da ist unser Ziel. Drauf!",
+    "duration": 1.985333,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.game.tactical_lines.spring.2": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-game.tactical_lines.spring.2.mp3",
+    "hash": "eed6d422a5fc1af306a21e552c367a0a1a48dd9fd39c04f63be910ef4ef29ef5",
+    "text": "Wie bestellt. Feuer frei!",
+    "duration": 2.168167,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.game.updatedynamicencounters.saypilotline.0": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-game.updatedynamicencounters.saypilotline.0.mp3",
+    "hash": "c5d6c07aead2db1132f44df3bb6d7e41b98571faf28b900abfe33e85d13ae7dd",
+    "text": "Nichts, wofür sich das Warten lohnt. Flieg weiter, Raumfahrer.",
+    "duration": 3.89225,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.game.updatedynamicencounters.saypilotline.1": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-game.updatedynamicencounters.saypilotline.0.mp3",
+    "hash": "c5d6c07aead2db1132f44df3bb6d7e41b98571faf28b900abfe33e85d13ae7dd",
+    "text": "Nichts, wofür sich das Warten lohnt. Flieg weiter, Raumfahrer.",
+    "duration": 3.89225,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.ace.gloat.0": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-pilots.pilot_lines.ace.gloat.0.mp3",
+    "hash": "562e5f9b8f9084e54ad9076efbdaf898fe0b4d5528cd9fd3153c45e2ce0253c3",
+    "text": "Du warst erledigt, sobald du dich mit mir angelegt hast.",
+    "duration": 3.160833,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.ace.gloat.1": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-pilots.pilot_lines.ace.gloat.1.mp3",
+    "hash": "98fc62b33fb58d737092d0ccc373c1f12ccd9375a85c957cdf39243bb8c9946b",
+    "text": "Du fällst auseinander.",
+    "duration": 1.567375,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.ace.gloat.2": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-pilots.pilot_lines.ace.gloat.2.mp3",
+    "hash": "43831e04f4b72322c279e01abf0d108e53a054356bc766ec25ca2ea48094eacc",
+    "text": "Ich kenne jeden deiner Züge.",
+    "duration": 1.985333,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.ace.taunt.0": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-pilots.pilot_lines.ace.taunt.0.mp3",
+    "hash": "f75aff64fa4b6fae003697c605293ea1700b33583453e121908abcf19944dc6c",
+    "text": "Zu langsam.",
+    "duration": 1.097167,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.ace.taunt.1": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-pilots.pilot_lines.ace.taunt.1.mp3",
+    "hash": "7d934998dd75c91736378450cdcfd633e6c1ae513c3541e131956f5d30088c71",
+    "text": "Den hast du nicht kommen sehen, was?",
+    "duration": 1.933083,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.ace.taunt.2": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-pilots.pilot_lines.ace.taunt.2.mp3",
+    "hash": "09ca2e372d7423ffeb4abc4581db7ab3f8aaa660882651753a09d6b674e649c2",
+    "text": "Du hättest fliehen sollen, solange du konntest.",
+    "duration": 2.586125,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.ace.taunt.3": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-pilots.pilot_lines.ace.taunt.3.mp3",
+    "hash": "6f3bf91c656e44262451dfb47c8422492631dbeb6301ba1841c5b1b3df499c56",
+    "text": "Dabei habe ich mich noch zurückgehalten.",
+    "duration": 2.115917,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.ace.taunt.4": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-pilots.pilot_lines.ace.taunt.4.mp3",
+    "hash": "604af32bcde8e2a9aeb0522b0c1a3903cac0df93e70d2f608a2b3bf33eb222a6",
+    "text": "Von deinem Kopfgeld gönne ich mir einen Drink.",
+    "duration": 2.4555,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.aggressive.cargo.0": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-pilots.pilot_lines.aggressive.cargo.0.mp3",
+    "hash": "59672e0b18619e3e1b63b791fc6966a5b5e9be4bfc9bbc2a0f678d69387a44b1",
+    "text": "Dein Laderaum kommt mit mir.",
+    "duration": 1.854708,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.aggressive.cargo.1": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-pilots.pilot_lines.aggressive.cargo.1.mp3",
+    "hash": "df53fe2812af8c7d591694ba844403acd92990d0987eb27a698add801f6afac6",
+    "text": "Schöner Laderaum. Schade um den Piloten.",
+    "duration": 2.951833,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.aggressive.cargo.2": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-pilots.pilot_lines.aggressive.cargo.2.mp3",
+    "hash": "1b5e872b17073d29be5ebb114621f56a220061ddd195d9e384facde52e05844a",
+    "text": "Deine Beute finanziert meinen Ruhestand.",
+    "duration": 2.586125,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.aggressive.case.0": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-pilots.pilot_lines.aggressive.case.0.mp3",
+    "hash": "657e8e779deda88106d0f53ed065f536ac59e1b67f452942a4ac6f60dd21fe63",
+    "text": "Was auch immer in dem Koffer ist, es gehört mir.",
+    "duration": 3.056333,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.aggressive.case.1": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-pilots.pilot_lines.aggressive.case.1.mp3",
+    "hash": "171613db763da7a47a3ec0ce43faabc2984b03acc718b7e98713ddb4382a20c9",
+    "text": "Gib mir den Koffer, dann darfst du dein Schiff vielleicht behalten.",
+    "duration": 3.343667,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.aggressive.case.2": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-pilots.pilot_lines.aggressive.case.2.mp3",
+    "hash": "648590398a70d2f27465e983fae608347f26954f9da6d647ddee21bb3f7fe898",
+    "text": "Alle wollen den Koffer. Ich bin der, der ihn holt.",
+    "duration": 3.004083,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.aggressive.contact.0": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-pilots.pilot_lines.aggressive.contact.0.mp3",
+    "hash": "a8af7ca4a97ca4a4f62b28ce28293ab489f358ce843f1d3bfbc781500aae6783",
+    "text": "Frischfleisch.",
+    "duration": 1.201958,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.aggressive.contact.1": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-pilots.pilot_lines.aggressive.contact.1.mp3",
+    "hash": "f135c29ff9ec01b43a67909f938c1af51d2dc2b2bbc196d6627794835feeacf9",
+    "text": "Das ist mein Revier. Meine Regeln.",
+    "duration": 2.638375,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.aggressive.contact.2": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-pilots.pilot_lines.aggressive.contact.2.mp3",
+    "hash": "06530e9b611aa4da36cb9b0aaa4240b0017f1813e32fb97a07644111d73671fe",
+    "text": "Spar dir die Flucht – dadurch macht es nur mehr Spaß.",
+    "duration": 3.186958,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.aggressive.contact.3": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-pilots.pilot_lines.aggressive.contact.3.mp3",
+    "hash": "8e4694bff4ef9ae7a7bd07307bb1a1c6aef64e2a4cb450991abacb6795875e40",
+    "text": "Da bist du ja.",
+    "duration": 1.149417,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.aggressive.deference.0": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-pilots.pilot_lines.aggressive.deference.0.mp3",
+    "hash": "8fe01ce1044fc6e1409ad9c66e5a6d0e016e482f5905c64cf5920594c8fb0693",
+    "text": "Du schon wieder. Nicht heute.",
+    "duration": 2.115917,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.aggressive.deference.1": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-pilots.pilot_lines.aggressive.deference.1.mp3",
+    "hash": "22175d0131de269d3cb4378f4bdafbc32845e0cd65533695858baf109781dfba",
+    "text": "Wir wissen beide, wie das endet. Ich bin weg.",
+    "duration": 2.951833,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.aggressive.deference.2": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-pilots.pilot_lines.aggressive.deference.2.mp3",
+    "hash": "0fe54c9a58f670b837e8075ad37aec10f91d86b57d40bec5443e4311929b35eb",
+    "text": "Ich erinnere mich an dich. Für uns beide ist es besser, wenn ich gehe.",
+    "duration": 4.022875,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.aggressive.gloat.0": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-pilots.pilot_lines.aggressive.gloat.0.mp3",
+    "hash": "fa62e2658688ba434d4b2b7d1397762873a294a63c0a7ab41e3c20ab095ea97d",
+    "text": "Schon Panik?",
+    "duration": 1.201958,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.aggressive.gloat.1": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-pilots.pilot_lines.aggressive.gloat.1.mp3",
+    "hash": "bec1e2c1c012571d599d641edf001ae5ee43e5d4749b11d23e7505cb70e7f97b",
+    "text": "Genau. Zappel weiter.",
+    "duration": 1.697958,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.aggressive.gloat.2": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-pilots.pilot_lines.aggressive.gloat.2.mp3",
+    "hash": "4e85fe87bbb6c46c0a469cf34ba6ca3555a5e1c36cd1762cdc364fa38b18e9bd",
+    "text": "Dein Schiff bringt bestimmt was ein.",
+    "duration": 2.037542,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.aggressive.greet.0": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-pilots.pilot_lines.aggressive.greet.0.mp3",
+    "hash": "363a341c6f88b577232c62320189f40fd84dddbd3a17a7e4c435ec6402822363",
+    "text": "Halt Abstand, dann kommen wir klar.",
+    "duration": 2.037542,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.aggressive.greet.1": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-pilots.pilot_lines.aggressive.greet.1.mp3",
+    "hash": "f39b014ef0833b02905d851fa96762d3f5c776c0fcfe5381afc4530b3299c1f6",
+    "text": "Ich fliege nur durch. Gib mir keinen Grund.",
+    "duration": 2.925708,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.aggressive.greet.2": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-pilots.pilot_lines.aggressive.greet.2.mp3",
+    "hash": "69869171fbf3e1b059a01f33d9ada149f77186cdcd96db8f0bc87c792b7b4f81",
+    "text": "Du bist auf meiner Route, Pilot. Zieh weiter.",
+    "duration": 2.533875,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.aggressive.plead.0": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-pilots.pilot_lines.aggressive.plead.0.mp3",
+    "hash": "9cc7f8635fbf91a690957b2a4e89905a6da72998357687ac32e40bd0ed12467c",
+    "text": "Nicht! Ich bin fertig!",
+    "duration": 1.933083,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.aggressive.plead.1": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-pilots.pilot_lines.aggressive.plead.1.mp3",
+    "hash": "741c02690b4c37bce3a5c439d5782ec9aa04d16b88deadd09b5dcb4b1da64e12",
+    "text": "Feuer einstellen! Ich hab aufgegeben!",
+    "duration": 2.690625,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.aggressive.plead.2": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-pilots.pilot_lines.aggressive.plead.2.mp3",
+    "hash": "d31e148112266c0325a79f35044d2c8569e75fa7195a7f3a02fd70cb5f5a4774",
+    "text": "Du hast gewonnen. Das reicht – lass mich leben.",
+    "duration": 3.160833,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.aggressive.pressed.0": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-pilots.pilot_lines.aggressive.pressed.0.mp3",
+    "hash": "aa75da1379701a8ec815d13ae8c009ab204307a3d5dd7b44fe1ae7b093080e7b",
+    "text": "Ist das alles, was du hast?",
+    "duration": 1.802458,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.aggressive.pressed.1": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-pilots.pilot_lines.aggressive.pressed.1.mp3",
+    "hash": "e71bf8e7adf67cfcb7f52981618dd3dc4b405e0d2b89fc04363850283efb9c88",
+    "text": "Ich habe bessere Schiffe in schlimmeren Kämpfen verloren.",
+    "duration": 3.004083,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.aggressive.pressed.2": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-pilots.pilot_lines.aggressive.pressed.2.mp3",
+    "hash": "1b9af828acde5dc50afef12bde93e1aca5fcd93a713adedefe1de2777f63ef1f",
+    "text": "Dräng nur weiter. Dann siehst du, was passiert.",
+    "duration": 2.690625,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.aggressive.pressed.3": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-pilots.pilot_lines.aggressive.pressed.3.mp3",
+    "hash": "f448365f03c6412d4b5fe44b42a1aef251f41bba88c96b123d10588e396d174f",
+    "text": "Jetzt werd ich wütend.",
+    "duration": 1.619583,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.aggressive.proximity.0": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-pilots.pilot_lines.aggressive.proximity.0.mp3",
+    "hash": "8fa3b9c9bdd3978641f100a3f236f573eae7aed2910e0a675610af98583c74fe",
+    "text": "Du bist in meinem Revier.",
+    "duration": 1.802458,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.aggressive.proximity.1": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-pilots.pilot_lines.aggressive.proximity.1.mp3",
+    "hash": "d0cfddb028d48f46c7202cda1ba1b3ff9e8689b7b99f6548ab1e88960ae4d917",
+    "text": "Näher. Na komm.",
+    "duration": 1.515125,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.aggressive.proximity.2": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-pilots.pilot_lines.aggressive.proximity.2.mp3",
+    "hash": "76141d9c8ccc9ccc37e58967f80dd486ab57d26e508644650b65efa86f31b9a7",
+    "text": "Das ist nah. Komm ruhig weiter.",
+    "duration": 2.220417,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.aggressive.rank.0": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-pilots.pilot_lines.aggressive.rank.0.mp3",
+    "hash": "ac20a9364aa925105cb20b5d7b07718023bf22a7cfe918dad372f46765cf1ceb",
+    "text": "Du bist also die Berühmtheit. Soso.",
+    "duration": 2.951833,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.aggressive.rank.1": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-pilots.pilot_lines.aggressive.rank.1.mp3",
+    "hash": "6ef97e50eea5773e618f1e4fe1b8380d5f0e5bc13dd68cb6206cbad0534ed732",
+    "text": "Großer Name. Kleines Schiff.",
+    "duration": 2.351042,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.aggressive.rank.2": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-pilots.pilot_lines.aggressive.rank.2.mp3",
+    "hash": "dbb5be8bac9b67c417baa8835498cc44e43b57bc5140ebed2c1ee653007a2c71",
+    "text": "Hab von dir gehört. Nicht beeindruckt.",
+    "duration": 2.403292,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.aggressive.surrender.down.0": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-pilots.pilot_lines.aggressive.surrender.down.0.mp3",
+    "hash": "64cedecc2f20476e20437d1e4bc4aa97b2bf69c26a0aec071f78540ebdd7c842",
+    "text": "Schön! Energie ist aus! Nicht schießen!",
+    "duration": 2.951833,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.aggressive.surrender.down.1": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-pilots.pilot_lines.aggressive.surrender.down.1.mp3",
+    "hash": "39553af7e53f2824fbebd4026fb64d1067c68644ec4d990d184a82d1337062fb",
+    "text": "Na gut! Ich fahr runter!",
+    "duration": 1.802458,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.aggressive.surrender.downeject.0": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-pilots.pilot_lines.aggressive.surrender.downeject.0.mp3",
+    "hash": "cb4a1d8da768947ba07450d6d26cc3fc407d8ccd2f9038f5304ae9bad356c528",
+    "text": "Fracht ist draußen, Energie ist aus. Zufrieden?",
+    "duration": 3.186958,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.aggressive.surrender.downeject.1": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-pilots.pilot_lines.aggressive.surrender.downeject.1.mp3",
+    "hash": "e9de5d4311adbf0de5bf24af0d63dde6affd716075f687a51993b829072ef001",
+    "text": "Nimm die Fracht! Ich schalt ab!",
+    "duration": 1.985333,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.aggressive.surrender.downpay.0": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-pilots.pilot_lines.aggressive.surrender.downpay.0.mp3",
+    "hash": "bdeafa9e2bd2680759506298d86364d7730201803588de64c028a1e2cb34cdc7",
+    "text": "Credits sind raus, Energie ist aus. Jetzt zieh ab.",
+    "duration": 3.604917,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.aggressive.surrender.downpay.1": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-pilots.pilot_lines.aggressive.surrender.downpay.1.mp3",
+    "hash": "34371fc30f3113afa0fe58eb04a05aaec19641d700675165f4d0ea738e128216",
+    "text": "Nimm das Geld! Energie ist aus!",
+    "duration": 2.4555,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.aggressive.surrender.eject.0": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-pilots.pilot_lines.aggressive.surrender.eject.0.mp3",
+    "hash": "2ea308dc38505ca7a6f7f53ede66a31bce639b0abda121af2d38b66a2ab5e9c7",
+    "text": "Schön! Fracht ist draußen. Nimm sie!",
+    "duration": 2.690625,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.aggressive.surrender.eject.1": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-pilots.pilot_lines.aggressive.surrender.eject.1.mp3",
+    "hash": "16f8aadb8d4d5dc58f51988f6aa4bc9a8e9a05e0abc410f4c9224bfc5433ab24",
+    "text": "Nimm die verdammte Fracht! Wir sind fertig!",
+    "duration": 2.82125,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.aggressive.surrender.flee.0": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-pilots.pilot_lines.aggressive.surrender.flee.0.mp3",
+    "hash": "56f6bcc592c172a79ecc2d6021b8709d6cb1f91b2fbdaa03d4f2157beeac2cf7",
+    "text": "Vergiss es! Ich bin weg!",
+    "duration": 1.985333,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.aggressive.surrender.flee.1": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-pilots.pilot_lines.aggressive.surrender.flee.1.mp3",
+    "hash": "b1fd291821aa74a1da367f3dd22dc4800165dafbbfcf88e332d6207d049f5e72",
+    "text": "Die Runde geht an dich. Ich bin raus!",
+    "duration": 2.272667,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.aggressive.surrender.pay.0": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-pilots.pilot_lines.aggressive.surrender.pay.0.mp3",
+    "hash": "5048aa587aead6cdc4dc3ec554aa75299503f9b9f37cbca8d203e574cabb2786",
+    "text": "Schön! Credits sind raus. Wir sind fertig!",
+    "duration": 3.108583,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.aggressive.surrender.pay.1": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-pilots.pilot_lines.aggressive.surrender.pay.1.mp3",
+    "hash": "d6226561a8997a535fd1ab72f6def1ad3ea6cebf08fe8cb7002b6ad730deecb7",
+    "text": "Nimm das Geld und zieh ab!",
+    "duration": 1.619583,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.aggressive.threat.0": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-pilots.pilot_lines.aggressive.threat.0.mp3",
+    "hash": "db779bebc00abac064b8703ea2e607f5e16d4eafc69658fb6554e245b4e7aef0",
+    "text": "Du gehörst mir.",
+    "duration": 1.3845,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.aggressive.threat.1": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-pilots.pilot_lines.aggressive.threat.1.mp3",
+    "hash": "cbbca592f1e807e5f3fb58c9be96ca5b592b64490af19888a3219eaaec9bd676",
+    "text": "Kein Pardon. Keine Gnade.",
+    "duration": 2.220417,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.aggressive.threat.2": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-pilots.pilot_lines.aggressive.threat.2.mp3",
+    "hash": "cd2f00890bc241ad578560bf113a4a5c4863c83aa4f3998fee0cb078b4ba61d5",
+    "text": "Du kommst mir nicht davon.",
+    "duration": 1.671833,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.aggressive.threat.3": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-pilots.pilot_lines.aggressive.threat.3.mp3",
+    "hash": "ffb8ea4f0ada2aaa07e2ce9dca25e55c7fb1c5e04840a6f137cda571f69e31bd",
+    "text": "Brenn für mich.",
+    "duration": 1.149417,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.aggressive.threat.4": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-pilots.pilot_lines.aggressive.threat.4.mp3",
+    "hash": "17f34afe3730188af6454d9a3f562297f396e97b0957e612acfb727018411f69",
+    "text": "Bessere Piloten hab ich schon von meiner Hülle gekratzt.",
+    "duration": 2.769,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.aggressive.threat.5": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-pilots.pilot_lines.aggressive.threat.5.mp3",
+    "hash": "7a85e0165347d27be42af9f5bd0b3da9cf7fd7399efdc84b6e89cc03d5d96434",
+    "text": "Sprich dein Gebet.",
+    "duration": 1.43675,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.aggressive.wary.0": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-pilots.pilot_lines.aggressive.wary.0.mp3",
+    "hash": "d2d3dacc52c710c3a63f3714b6f4ccd3458e110ed19ef566b5524a9e4da4236c",
+    "text": "Letztes Mal war es Glück. Das hält nicht ewig.",
+    "duration": 3.160833,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.aggressive.wary.1": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-pilots.pilot_lines.aggressive.wary.1.mp3",
+    "hash": "83927d7dcf9b0b74e8f8599c3a5192f018aa1a7ff695337511c9d4f0b1baaa32",
+    "text": "Du glaubst, ich lasse dich noch mal so nah ran?",
+    "duration": 2.769,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.aggressive.wary.2": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-pilots.pilot_lines.aggressive.wary.2.mp3",
+    "hash": "e0881e28dcf4cda2d6dbe89986fbc7f47d7db2301020abfb33cdfc5303db6e76",
+    "text": "Ich hab von dir gelernt. Jetzt sieh zu, wie du klarkommst.",
+    "duration": 3.526542,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.worlddeeds.deed_lines.pirate.assist.0": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-worlddeeds.deed_lines.pirate.assist.0.mp3",
+    "hash": "fa8bd4b6612eb31ea0e9be2f56d7b106524a788919861aa3edf189d69fcefda9",
+    "text": "Wo sind jetzt deine Freunde von der Streife?",
+    "duration": 2.272667,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.worlddeeds.deed_lines.pirate.rescue.0": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-worlddeeds.deed_lines.pirate.rescue.0.mp3",
+    "hash": "b51f15d2829fb54d3fdd7401b8d303880dcde106d8a364d5ff867ab94cb9a5af",
+    "text": "Du hast uns die letzte Beute vermasselt!",
+    "duration": 2.403292,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.worlddeeds.deed_lines.pirate.rival.0": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-worlddeeds.deed_lines.pirate.rival.0.mp3",
+    "hash": "46371eebdff3e24d767af906cb4f1b472fe3f2f46ab64caa84c4ac7185424b7f",
+    "text": "Du hast meinen Flügelmann umgebracht. Das zahl ich dir heim.",
+    "duration": 3.99675,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.worlddeeds.deed_lines.pirate.rival.1": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-worlddeeds.deed_lines.pirate.rival.1.mp3",
+    "hash": "07156ab3ef1f608cb17641944dcca85de97056fe90df0118a8e2b1e74022ed08",
+    "text": "Verdammt. Du hast meinen Freund umgebracht.",
+    "duration": 3.004083,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.worlddeeds.deed_lines.pirate.warrant.0": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-worlddeeds.deed_lines.pirate.warrant.0.mp3",
+    "hash": "98830978a5d06b3e0e52d951cf18a6a637aeaab230505769a19275f1386379a6",
+    "text": "Bei der letzten Jagd hattest du Glück.",
+    "duration": 2.037542,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-aggressive-c.worlddeeds.deed_lines.pirate.warrant.1": {
+    "file": "assets/audio/voice/de/pirate-aggressive-c/pilot-worlddeeds.deed_lines.pirate.warrant.1.mp3",
+    "hash": "d44dfd12c7cd16e53a7ccd9c045d552fd6913409728294580949e75eed1472bc",
+    "text": "Einen von uns hast du erwischt. Versuch’s bei mir.",
+    "duration": 2.82125,
+    "speaker": "pirate-aggressive-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.game.damageship.saypilotline.0": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-game.damageship.saypilotline.0.mp3",
+    "hash": "fd3ad17e9f9d3b37564b0aa5a02a3cac09b2443a9659d0b2fed084f8be9960ff",
+    "text": "Okay, okay! Triebwerke sind tot! Ich geb auf!",
+    "duration": 4.022875,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.game.gold_demand_lines.0": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-game.gold_demand_lines.0.mp3",
+    "hash": "05abffb94f288e67fde3889cfd7cabae6d4191b2a41199633decbd87ddd64384",
+    "text": "Wirf das Gold ab, dann kommen wir alle heil heim. Noch 9 Sekunden.",
+    "duration": 4.597542,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.game.gold_demand_lines.1": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-game.gold_demand_lines.1.mp3",
+    "hash": "de5922ca59e6c0cbc3452efe00b85e0817a9f872a19ab0bc366021a2160ed9a6",
+    "text": "Wir wissen, was du verkauft hast. Gold abwerfen, Schiff behalten. Noch 9 Sekunden.",
+    "duration": 5.250625,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.game.gold_demand_lines.2": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-game.gold_demand_lines.2.mp3",
+    "hash": "b0e0ddc29aeb50b6eec276e26342163fa48acb6780ea0b75cd9a1c8a9e53b025",
+    "text": "Das Syndikat will seinen Anteil. Wirf das Gold ab, oder wir holen es aus deinem Wrack. Noch 9 Sekunden.",
+    "duration": 6.582875,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.game.gold_demand_lines.3": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-game.gold_demand_lines.3.mp3",
+    "hash": "bccab297fa720af3f47a5b4ed3a95d5e8f2183479083b9f5c62b0e85110f1450",
+    "text": "Schöne Beute, Bergmann. Lass das Gold treiben, dann bleibt dein Lack heil. Noch 9 Sekunden.",
+    "duration": 5.877542,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.game.mug_empty_lines.0": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-game.mug_empty_lines.0.mp3",
+    "hash": "f6fd6a1e7a10729e35d9f9ee74fa60e3b7caa555b4d71b9b9e152a399eb2db6d",
+    "text": "Nichts zu holen. Verzieh dich, Raumfahrer.",
+    "duration": 2.769,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.game.mug_empty_lines.1": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-game.mug_empty_lines.1.mp3",
+    "hash": "c601da5248a66dc271fd294009c93e7bc2577605583de486f6c3ad041cb1b4a5",
+    "text": "Leerer Frachtraum. Dafür verschwenden wir keine Munition – flieg weiter.",
+    "duration": 4.179583,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.game.mug_empty_lines.2": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-game.mug_empty_lines.2.mp3",
+    "hash": "0a23993c1916237e78fe4efe27e3e5da26ca6296652fbeaf648c10f9e538e50e",
+    "text": "Du bist unsere Zeit nicht wert. Verschwinde.",
+    "duration": 2.638375,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.game.mug_scare_lines.0": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-game.mug_scare_lines.0.mp3",
+    "hash": "7830423b5524e5d1e24344e7d5f3b2b599317bc6552b021a680395c9ee9b8187",
+    "text": "Vergiss es – der wehrt sich. Wir suchen uns leichtere Beute.",
+    "duration": 3.761625,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.game.mug_scare_lines.1": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-game.mug_scare_lines.1.mp3",
+    "hash": "39f2bdc719bc3f7109eca2510cfc7e8f41716477d1986e0958b1507e5caab789",
+    "text": "Dafür riskiere ich keinen Hüllenschaden. Abdrehen!",
+    "duration": 3.160833,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.game.mug_scare_lines.2": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-game.mug_scare_lines.2.mp3",
+    "hash": "d7ae2754639908fb1565b47afd63949da84ba5917bc669e336270adbaf8b6e7a",
+    "text": "Die schießen zurück! Abbrechen, abbrechen!",
+    "duration": 2.82125,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.game.opportunity_empty_lines.0": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-game.opportunity_empty_lines.0.mp3",
+    "hash": "16b3f97c09ea1c45f3e1a9c7397dc7657a180a5ae583172b6aa19f0324fd50d4",
+    "text": "Die ganze Arbeit für nichts? Hau ab.",
+    "duration": 2.742875,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.game.opportunity_empty_lines.1": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-game.opportunity_empty_lines.1.mp3",
+    "hash": "2fc0e21c07bfc781f23a94a042ccd9378d877bbbc2192449bc2ad3bb96edd8c8",
+    "text": "Nach all der Arbeit ein leerer Frachtraum. Mach dich vom Acker.",
+    "duration": 3.89225,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.game.opportunity_empty_lines.2": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-game.opportunity_empty_lines.2.mp3",
+    "hash": "992d461c952e57842ab6f9b57d2c1a0bca6e4b00846d198dee0a91581ca1f7d7",
+    "text": "So viel Arbeit und nichts dabei. Flieg weiter.",
+    "duration": 3.422042,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.game.pirate_chase_lines.flamboyant.0": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-game.pirate_chase_lines.flamboyant.0.mp3",
+    "hash": "ff531296dbadf5d2abfc2f54046aaa7b603628fe0545cde4e5d2cb37427fd1ef",
+    "text": "Halt still, Schätzchen. Das dauert nicht lange.",
+    "duration": 2.638375,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.game.pirate_chase_lines.flamboyant.1": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-game.pirate_chase_lines.flamboyant.1.mp3",
+    "hash": "fe8c28147daf082c89577e38e73461e79cdecd9c46ee4cc9c5af1552114d5dfc",
+    "text": "Mach es mir nicht unnötig schwer, Frachter.",
+    "duration": 2.351042,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.game.search_lost_hostile_lines.0": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-game.search_lost_hostile_lines.0.mp3",
+    "hash": "523dc0f744f213da6e46d4897f97d489b4490f0dec4f361754f13170c899773f",
+    "text": "Wo bist du hin? Zwischen den Felsen versteckst du dich nicht.",
+    "duration": 3.422042,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.game.search_lost_hostile_lines.1": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-game.search_lost_hostile_lines.1.mp3",
+    "hash": "44c1c64ce50430d3ad6abed35f39237a6edadcd5e61ec7d0279cebaef4e87287",
+    "text": "Kurz aus den Augen verloren. Ich finde dich wieder.",
+    "duration": 2.951833,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.game.search_lost_hostile_lines.2": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-game.search_lost_hostile_lines.2.mp3",
+    "hash": "eb6acd30621895d0b966d23355ada9810470f43980fd94a022edc1ec369600f5",
+    "text": "Entwischt, was? Weit genug bist du noch nicht.",
+    "duration": 2.951833,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.game.tactical_lines.cover.0": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-game.tactical_lines.cover.0.mp3",
+    "hash": "6c1136635fe165fa7c779c565be235f5de78e1bbcaf98c00b40999d894bc7cde",
+    "text": "Schilde brechen ein. Ich suche Deckung!",
+    "duration": 2.403292,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.game.tactical_lines.cover.1": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-game.tactical_lines.cover.1.mp3",
+    "hash": "c56ffcd5b1e91d072e35843e49ccc31ffac2395209aac42b0e6939143a6f8659",
+    "text": "Zu heiß! Ich gehe in Deckung.",
+    "duration": 2.089958,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.game.tactical_lines.cover.2": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-game.tactical_lines.cover.2.mp3",
+    "hash": "32a7cd17d74d4f96803bbd2ada06756ad5da6fe70864e123873f8e9d867a8945",
+    "text": "Gib mir Deckung. Die Schilde halten nicht.",
+    "duration": 2.533875,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.game.tactical_lines.drive.0": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-game.tactical_lines.drive.0.mp3",
+    "hash": "9f12f33b5dce76897a8a0e427c977c3e32447b8c58d20df0b9ccb410d379e671",
+    "text": "Antrieb getroffen. Nachbrenner aus!",
+    "duration": 2.4555,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.game.tactical_lines.drive.1": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-game.tactical_lines.drive.1.mp3",
+    "hash": "e3890cafd5036fd34dd9082edcc44a19f29160ab0d5e96f14a3a880f0319fe67",
+    "text": "Nachbrenner weg!",
+    "duration": 1.201958,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.game.tactical_lines.drive.2": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-game.tactical_lines.drive.2.mp3",
+    "hash": "13589d115202353fadeb68e65d379a03b3a3a7cdbc38cfaeb6f6da43d8d668fc",
+    "text": "Antrieb angeschlagen. Bin noch dabei.",
+    "duration": 2.351042,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.game.tactical_lines.flank.0": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-game.tactical_lines.flank.0.mp3",
+    "hash": "28051244cf217f1fc6887efaab8c88c6e0c979235dafd12b800cf4a2e8d414d4",
+    "text": "Ich fliege außen rum. Lenk sie ab!",
+    "duration": 2.220417,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.game.tactical_lines.flank.1": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-game.tactical_lines.flank.1.mp3",
+    "hash": "7c57d8cdc503852493304931096748be93116eba182c55ee01a4f1bdf9ec49be",
+    "text": "Zieh ihr Feuer auf dich. Ich greife von der Seite an.",
+    "duration": 3.160833,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.game.tactical_lines.flank.2": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-game.tactical_lines.flank.2.mp3",
+    "hash": "6bea3615b03b5fffeec86a2bc333071a6ddfbca9d5fa551342ac85684133e88d",
+    "text": "Bleib dran. Ich komme von der Seite.",
+    "duration": 2.220417,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.game.tactical_lines.guns.0": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-game.tactical_lines.guns.0.mp3",
+    "hash": "2439956b62284aa8653a9d7f5a80288b420b2d88bcedee9037a8d943aeff398b",
+    "text": "Die Backbordkanone setzt aus.",
+    "duration": 2.037542,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.game.tactical_lines.guns.1": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-game.tactical_lines.guns.1.mp3",
+    "hash": "d7f70daeef33793230af5981249283964fd002b3c5933d87d5edce58321a1e12",
+    "text": "Die Kanonen haben Aussetzer.",
+    "duration": 1.802458,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.game.tactical_lines.guns.2": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-game.tactical_lines.guns.2.mp3",
+    "hash": "3cc98ab58487cb989339486cb40ebdfefa87092f4cf7ea4216015a5ca408f2ac",
+    "text": "Jeder zweite Feuerstoß geht ins Leere.",
+    "duration": 2.50775,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.game.tactical_lines.kill.0": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-game.tactical_lines.kill.0.mp3",
+    "hash": "2332b7d594589b1ea5ae13c20c7bf7021d3f141caed9bf494e7214fbcda75eb6",
+    "text": "Einer weniger!",
+    "duration": 1.149417,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.game.tactical_lines.kill.1": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-game.tactical_lines.kill.1.mp3",
+    "hash": "5d979d325b7f372d87b195f74e60c11527235021102d1af2059aecaf80a07dee",
+    "text": "Den könnt ihr streichen.",
+    "duration": 1.28,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.game.tactical_lines.kill.2": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-game.tactical_lines.kill.2.mp3",
+    "hash": "ea3881e6c1026c09dafd6e4121c4f8c0b1b8b917985d3187fbd41610000594cb",
+    "text": "Hab einen. Weiter.",
+    "duration": 1.43675,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.game.tactical_lines.spring.0": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-game.tactical_lines.spring.0.mp3",
+    "hash": "c63116ada7640cf6345159a9e547175d9403ff8225f40b371ead7facbba69c17",
+    "text": "Jetzt! Feuer!",
+    "duration": 1.567375,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.game.tactical_lines.spring.1": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-game.tactical_lines.spring.1.mp3",
+    "hash": "4765ab080bcedc86a4f46f68a1bdd0149c7d9d68872eaf221c287a4a92f6dfe0",
+    "text": "Da ist unser Ziel. Drauf!",
+    "duration": 1.906958,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.game.tactical_lines.spring.2": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-game.tactical_lines.spring.2.mp3",
+    "hash": "eed6d422a5fc1af306a21e552c367a0a1a48dd9fd39c04f63be910ef4ef29ef5",
+    "text": "Wie bestellt. Feuer frei!",
+    "duration": 2.115917,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.game.updatedynamicencounters.saypilotline.0": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-game.updatedynamicencounters.saypilotline.0.mp3",
+    "hash": "c5d6c07aead2db1132f44df3bb6d7e41b98571faf28b900abfe33e85d13ae7dd",
+    "text": "Nichts, wofür sich das Warten lohnt. Flieg weiter, Raumfahrer.",
+    "duration": 4.257958,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.game.updatedynamicencounters.saypilotline.1": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-game.updatedynamicencounters.saypilotline.0.mp3",
+    "hash": "c5d6c07aead2db1132f44df3bb6d7e41b98571faf28b900abfe33e85d13ae7dd",
+    "text": "Nichts, wofür sich das Warten lohnt. Flieg weiter, Raumfahrer.",
+    "duration": 4.257958,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.ace.gloat.0": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-pilots.pilot_lines.ace.gloat.0.mp3",
+    "hash": "562e5f9b8f9084e54ad9076efbdaf898fe0b4d5528cd9fd3153c45e2ce0253c3",
+    "text": "Du warst erledigt, sobald du dich mit mir angelegt hast.",
+    "duration": 3.343667,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.ace.gloat.1": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-pilots.pilot_lines.ace.gloat.1.mp3",
+    "hash": "98fc62b33fb58d737092d0ccc373c1f12ccd9375a85c957cdf39243bb8c9946b",
+    "text": "Du fällst auseinander.",
+    "duration": 1.515125,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.ace.gloat.2": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-pilots.pilot_lines.ace.gloat.2.mp3",
+    "hash": "43831e04f4b72322c279e01abf0d108e53a054356bc766ec25ca2ea48094eacc",
+    "text": "Ich kenne jeden deiner Züge.",
+    "duration": 1.985333,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.ace.taunt.0": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-pilots.pilot_lines.ace.taunt.0.mp3",
+    "hash": "f75aff64fa4b6fae003697c605293ea1700b33583453e121908abcf19944dc6c",
+    "text": "Zu langsam.",
+    "duration": 1.097167,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.ace.taunt.1": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-pilots.pilot_lines.ace.taunt.1.mp3",
+    "hash": "7d934998dd75c91736378450cdcfd633e6c1ae513c3541e131956f5d30088c71",
+    "text": "Den hast du nicht kommen sehen, was?",
+    "duration": 1.854708,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.ace.taunt.2": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-pilots.pilot_lines.ace.taunt.2.mp3",
+    "hash": "09ca2e372d7423ffeb4abc4581db7ab3f8aaa660882651753a09d6b674e649c2",
+    "text": "Du hättest fliehen sollen, solange du konntest.",
+    "duration": 2.82125,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.ace.taunt.3": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-pilots.pilot_lines.ace.taunt.3.mp3",
+    "hash": "6f3bf91c656e44262451dfb47c8422492631dbeb6301ba1841c5b1b3df499c56",
+    "text": "Dabei habe ich mich noch zurückgehalten.",
+    "duration": 1.906958,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.ace.taunt.4": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-pilots.pilot_lines.ace.taunt.4.mp3",
+    "hash": "604af32bcde8e2a9aeb0522b0c1a3903cac0df93e70d2f608a2b3bf33eb222a6",
+    "text": "Von deinem Kopfgeld gönne ich mir einen Drink.",
+    "duration": 2.4555,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.cargo.0": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-pilots.pilot_lines.flamboyant.cargo.0.mp3",
+    "hash": "cf15c3527243cdf131dbf75e4a50c3140d690d15a4c1948d6b2006634c55ebfc",
+    "text": "Ein Ziel mit vollem Frachtraum – entzückend.",
+    "duration": 3.160833,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.cargo.1": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-pilots.pilot_lines.flamboyant.cargo.1.mp3",
+    "hash": "9cc062dbf1a41a9b6d32a52932744fa8113e50688fbcf0b49144ac9ca09d43c9",
+    "text": "Deine Fracht? Ein Geschenk an mich, wie nett.",
+    "duration": 3.526542,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.cargo.2": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-pilots.pilot_lines.flamboyant.cargo.2.mp3",
+    "hash": "385cc97a9bc0da88a273fdc8b40f755472756069dae541f0db24e0070f133269",
+    "text": "Du schleppst, ich nehme. So ist die natürliche Ordnung.",
+    "duration": 3.709417,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.case.0": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-pilots.pilot_lines.flamboyant.case.0.mp3",
+    "hash": "64a7fdafd358c9773d20f322b014105824bca3cd45df2eff7d39a907203674bf",
+    "text": "Oh, ein kleiner Koffer. Für mich?",
+    "duration": 2.638375,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.case.1": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-pilots.pilot_lines.flamboyant.case.1.mp3",
+    "hash": "f84f5426d1e2781c3496da0d5e68b5e387fbd9816ad38353397429327191268b",
+    "text": "Hübscher Koffer. Den nehm ich.",
+    "duration": 2.037542,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.case.2": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-pilots.pilot_lines.flamboyant.case.2.mp3",
+    "hash": "c29c5be0e2744895388396a1898aaa4a2497d3c8f59ce38088baa403a11d8af0",
+    "text": "Ich nehme den Koffer und schenke dir eine Geschichte zum Weitererzählen.",
+    "duration": 3.84,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.contact.0": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-pilots.pilot_lines.flamboyant.contact.0.mp3",
+    "hash": "be6c4f9b223e2e6579abf6930b82616bf735c321832f1cc8fff33d2408a8321f",
+    "text": "Oh, ein neuer Spielgefährte. Wie schön.",
+    "duration": 3.108583,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.contact.1": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-pilots.pilot_lines.flamboyant.contact.1.mp3",
+    "hash": "442285e1e716c2163be22d1a71931c283e8aab8ff52ecc85669249594b3ab4a9",
+    "text": "Weißt du überhaupt, wem du gegenüberstehst?",
+    "duration": 2.4555,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.contact.2": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-pilots.pilot_lines.flamboyant.contact.2.mp3",
+    "hash": "6dc706d24ee03929322194eb50c811d6c610a9a97b558d27f487ac20e5b5e1e0",
+    "text": "En garde, Schätzchen.",
+    "duration": 1.671833,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.contact.3": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-pilots.pilot_lines.flamboyant.contact.3.mp3",
+    "hash": "652b001b48897868ead5f441487d1fd4fca787590fc428d3862df984ef5d230c",
+    "text": "Machen wir's hübsch.",
+    "duration": 1.253875,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.deference.0": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-pilots.pilot_lines.flamboyant.deference.0.mp3",
+    "hash": "aaf433458093e30ebf5d3024358fe24435aa7b3e325ca8dfc3905efbabd644d8",
+    "text": "Liebling, ich schulde dir noch was. Am besten kassierst du es nicht ein.",
+    "duration": 4.597542,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.deference.1": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-pilots.pilot_lines.flamboyant.deference.1.mp3",
+    "hash": "8fc5654fee3989c2df6352900c29de5fc05efbb92161fa30507a6c4d606c9851",
+    "text": "Du hast unseren letzten Tanz gewonnen. Diesmal setze ich aus.",
+    "duration": 4.675917,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.deference.2": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-pilots.pilot_lines.flamboyant.deference.2.mp3",
+    "hash": "3ad3ccbde76bcdde7625748da3788d8c6b195b9846521e8f0812c326eab5f7dc",
+    "text": "Der berühmte Sieger kehrt zurück. Ich ziehe mich mit Anstand zurück.",
+    "duration": 4.911042,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.gloat.0": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-pilots.pilot_lines.flamboyant.gloat.0.mp3",
+    "hash": "e104ca78fab0a3ce3ddc64b0d9c5d89d25631319a35f2457215c2bd83c37754b",
+    "text": "Du brichst ganz wunderbar auseinander.",
+    "duration": 2.351042,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.gloat.1": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-pilots.pilot_lines.flamboyant.gloat.1.mp3",
+    "hash": "1b110ac2dcaae701bbabcaaf4c25c1116ca11ac1c3e1cec0b7745a0e247706a9",
+    "text": "Ich könnte das den ganzen Tag machen. Du nicht.",
+    "duration": 3.004083,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.gloat.2": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-pilots.pilot_lines.flamboyant.gloat.2.mp3",
+    "hash": "c29f2b2a9b3d6f9318d9e1ac97b85bc32ef397f4bbb4e56741497bcc549a15e2",
+    "text": "Das war dein Bestes? Wie niedlich.",
+    "duration": 2.742875,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.gloat.3": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-pilots.pilot_lines.flamboyant.gloat.3.mp3",
+    "hash": "7a5b970395bc3435f1900132bd69f5b839c4e9dea3c008cdacc2f6fa327af6e0",
+    "text": "Gleich vorbei. Keine Sorge.",
+    "duration": 1.697958,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.greet.0": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-pilots.pilot_lines.flamboyant.greet.0.mp3",
+    "hash": "218b00705de9a9ad0041c7dcfa4786866da48fb88366c91a86927dee53778df1",
+    "text": "Na, hallo. Hübsches Schiff, das du da fliegst.",
+    "duration": 3.474292,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.greet.1": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-pilots.pilot_lines.flamboyant.greet.1.mp3",
+    "hash": "07da9548b075cf9a5c2561626336ea7bba23af88f51ea2764c71ab2c277e088a",
+    "text": "Wir sollten aufhören, uns so zu begegnen – obwohl ich nichts dagegen hätte.",
+    "duration": 4.780417,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.greet.2": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-pilots.pilot_lines.flamboyant.greet.2.mp3",
+    "hash": "e962193d7261ed7cef80283bec0e72e4b84337f52278a721b6e638ea6898b61d",
+    "text": "Bleib dran, Liebes.",
+    "duration": 1.43675,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.plead.0": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-pilots.pilot_lines.flamboyant.plead.0.mp3",
+    "hash": "fb63ec1bdd6b09175d800aa5097b214fc1075483679ab8238da8a9c89e140f8f",
+    "text": "Oh, du würdest mich jetzt doch nicht abschießen ... oder?",
+    "duration": 3.291458,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.plead.1": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-pilots.pilot_lines.flamboyant.plead.1.mp3",
+    "hash": "7d6741bb6ddfbda54ef6675f0addee4aa68e91dca28b69b6c88965d76bee20f6",
+    "text": "Ich hatte meinen großen Auftritt – sei so lieb und lass mich leben.",
+    "duration": 3.99675,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.plead.2": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-pilots.pilot_lines.flamboyant.plead.2.mp3",
+    "hash": "2744f71970fed54fcf0629615843f5db7c4ac1278068173eb96112ddfa0b902f",
+    "text": "Du wirst mir doch keine Zugabe verwehren, oder?",
+    "duration": 2.638375,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.pressed.0": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-pilots.pilot_lines.flamboyant.pressed.0.mp3",
+    "hash": "3315ee351162aca5707dd391016931501d19abf2c986ca044c910abfe6af01a7",
+    "text": "Du hattest Glück. Sehr viel Glück.",
+    "duration": 2.82125,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.pressed.1": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-pilots.pilot_lines.flamboyant.pressed.1.mp3",
+    "hash": "e0c7c02b5014fa70fd5f23a2cd16e73ea1ee6fcffa66dc39191ae6833152ee11",
+    "text": "Ich habe schon Schlimmeres überstanden als dich, Liebling.",
+    "duration": 2.8735,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.pressed.2": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-pilots.pilot_lines.flamboyant.pressed.2.mp3",
+    "hash": "8c7abd98f571aa4ef5fee6068f16ed61a5f472563e6f7e4aa17486a01b374133",
+    "text": "Das wird interessant. Gefällt mir.",
+    "duration": 2.351042,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.proximity.0": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-pilots.pilot_lines.flamboyant.proximity.0.mp3",
+    "hash": "d98402089873fbc0d053339d036bb58baf9d74d2b509db1ab4b67ddfa2453306",
+    "text": "Oh, ein Besucher. Wie reizend.",
+    "duration": 2.8735,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.proximity.1": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-pilots.pilot_lines.flamboyant.proximity.1.mp3",
+    "hash": "f6c5fad72760de14ce1ffe64f76883efd1cdb42686c96943452342b188742921",
+    "text": "Komm näher – ich beiße nicht. Meistens.",
+    "duration": 2.82125,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.proximity.2": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-pilots.pilot_lines.flamboyant.proximity.2.mp3",
+    "hash": "f882ebb321f07b52b9ca3f4055c849bf2cf68dda523cd0e8918b8a8797bc4242",
+    "text": "Das sollten wir öfter tun, du und ich.",
+    "duration": 2.403292,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.rank.0": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-pilots.pilot_lines.flamboyant.rank.0.mp3",
+    "hash": "11a9d7426b9acf5f27a363a2f1ce466aeff891ea075266fcc17b343a64ce4684",
+    "text": "Oh, die Berühmtheit! Ich fühle mich geschmeichelt.",
+    "duration": 3.422042,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.rank.1": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-pilots.pilot_lines.flamboyant.rank.1.mp3",
+    "hash": "8e7a0c4bf29ae95addcacef5665c78d6913c63790a580b30451f1a5dc2352bb8",
+    "text": "In echt bist du kleiner.",
+    "duration": 1.750208,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.rank.2": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-pilots.pilot_lines.flamboyant.rank.2.mp3",
+    "hash": "b9b34b8c1fbbc76beb76ce1641a81e2ef7d223543882709238731367b0d8ff7f",
+    "text": "Man sagt, du fliegst hübsch. Zeig mal.",
+    "duration": 2.351042,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.surrender.down.0": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-pilots.pilot_lines.flamboyant.surrender.down.0.mp3",
+    "hash": "399dce255d28ba83ff9a482e75072e6cad3daa25bfe57e0b9a16f415ab924d70",
+    "text": "Energie ist aus, Schätzchen! Pass auf den Lack auf!",
+    "duration": 3.186958,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.surrender.down.1": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-pilots.pilot_lines.flamboyant.surrender.down.1.mp3",
+    "hash": "20b62fae3a761824c73501af776661ab90c2f81e40a866ce6c8126b874db11cf",
+    "text": "Ich fahr runter! Kein Kratzer, bitte!",
+    "duration": 2.351042,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.surrender.downeject.0": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-pilots.pilot_lines.flamboyant.surrender.downeject.0.mp3",
+    "hash": "41912581a61754ab4d7c769a1fadf64903291b2d1c0dd064d5e712e591f303df",
+    "text": "Fracht ist draußen, ich schalt ab! Sei lieb!",
+    "duration": 2.8735,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.surrender.downeject.1": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-pilots.pilot_lines.flamboyant.surrender.downeject.1.mp3",
+    "hash": "89ab866daecea419128b16f7e1100e4617b149fe9d8c6f50aa8ee27f09480ce4",
+    "text": "Nimm alles! Ich fahr runter!",
+    "duration": 2.089958,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.surrender.downpay.0": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-pilots.pilot_lines.flamboyant.surrender.downpay.0.mp3",
+    "hash": "ccd3b0e81f208c836fd034bea25836aa8ec19f87982e4299a38007932c68e5e8",
+    "text": "Credits sind raus, Energie ist aus! Zufrieden?",
+    "duration": 3.343667,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.surrender.downpay.1": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-pilots.pilot_lines.flamboyant.surrender.downpay.1.mp3",
+    "hash": "7597616dda9236f2a3c8cb1c93b98c147f5a55dc55e3a2da0a377a6f1719ad79",
+    "text": "Mein Geld gehört dir! Ich schalt ab!",
+    "duration": 2.50775,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.surrender.eject.0": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-pilots.pilot_lines.flamboyant.surrender.eject.0.mp3",
+    "hash": "19aabcdf2e4403506391901c6e75d5507f9acd6473cc9ef07aa6379793c68ea4",
+    "text": "Die Fracht gehört dir, Schätzchen! Fang!",
+    "duration": 2.4555,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.surrender.eject.1": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-pilots.pilot_lines.flamboyant.surrender.eject.1.mp3",
+    "hash": "f52504f6cd06fd4cee33c41e7b868710fbfa1c5d87dd424fcde402b14f2616a1",
+    "text": "Nimm die Fracht! Lass mich gehen!",
+    "duration": 2.168167,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.surrender.flee.0": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-pilots.pilot_lines.flamboyant.surrender.flee.0.mp3",
+    "hash": "22c221bcf5dff88111d74881d3cd10bbc1623ec0484cae981e7d844fab43aebf",
+    "text": "Au revoir, Schätzchen! Ich bin weg!",
+    "duration": 2.4555,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.surrender.flee.1": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-pilots.pilot_lines.flamboyant.surrender.flee.1.mp3",
+    "hash": "b5d3ef44ddf7a42fc12f4e07bdf4b358e8f52ac4b11fd99a04743c2f4fab0f33",
+    "text": "Deine Runde, Schätzchen! Ich verschwinde!",
+    "duration": 2.4555,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.surrender.pay.0": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-pilots.pilot_lines.flamboyant.surrender.pay.0.mp3",
+    "hash": "6c60e36d286b3c52f3f471e1a753e78fb8ed01667bcc58c8dcfa162d96481b14",
+    "text": "Credits sind unterwegs! Gib sie gut aus!",
+    "duration": 2.742875,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.surrender.pay.1": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-pilots.pilot_lines.flamboyant.surrender.pay.1.mp3",
+    "hash": "2901919b7f5509fb77c4f2c9a833fb0bdcd13ab766541109406e1e47ca9db404",
+    "text": "Nimm das Geld, Schätzchen! Bitte!",
+    "duration": 2.324917,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.taunt.0": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-pilots.pilot_lines.flamboyant.taunt.0.mp3",
+    "hash": "167227c056f6ddc98e2147afa18f72317719866ced1dbc8b57d687a5e766fdfc",
+    "text": "Stillhalten – ich möchte dich betrachten.",
+    "duration": 2.638375,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.taunt.1": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-pilots.pilot_lines.flamboyant.taunt.1.mp3",
+    "hash": "637880e636931abc827dd6afb96f9d83393640de9d5b86d92f4ae3b88ca903ed",
+    "text": "Du fliegst fast so elegant, wie du stirbst.",
+    "duration": 2.533875,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.taunt.2": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-pilots.pilot_lines.flamboyant.taunt.2.mp3",
+    "hash": "55cd51510b038aa34c6d2706b3c8b23979c1dabdbe25b24ea4f55d53a1ab8403",
+    "text": "Gesehen? Natürlich nicht.",
+    "duration": 1.985333,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.taunt.3": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-pilots.pilot_lines.flamboyant.taunt.3.mp3",
+    "hash": "72c7ee5c111ac2d5c11ba6ab77c2e2324d0ed5eaff0291d889c508d64167d7f5",
+    "text": "Das ist Kunst. Du bist nur die Leinwand.",
+    "duration": 2.8735,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.taunt.4": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-pilots.pilot_lines.flamboyant.taunt.4.mp3",
+    "hash": "47f3e0925670d77a78657fd11da39ba07d97cd16c960a9275b721773d304b366",
+    "text": "Versuch mitzuhalten, Liebling.",
+    "duration": 1.671833,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.taunt.5": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-pilots.pilot_lines.flamboyant.taunt.5.mp3",
+    "hash": "e6f33522b5c0a2a5f6cbf582320beb11f7743099ce7f7188e0b2afc3eeb42d3e",
+    "text": "Ich liebe Ziele, die noch warm sind.",
+    "duration": 2.351042,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.taunt.6": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-pilots.pilot_lines.flamboyant.taunt.6.mp3",
+    "hash": "35e70c0597d017b460b1177f5544ae8796897ebf6c58e21438738e25770cbc68",
+    "text": "Sieh genau hin – das gibt’s nur einmal.",
+    "duration": 2.638375,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.wary.0": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-pilots.pilot_lines.flamboyant.wary.0.mp3",
+    "hash": "e00783be0335732835d8c452d338af252ca5c7b5e3917cdf8d188c2ceaeed4ea",
+    "text": "Du glaubst, ich schenke dir noch eine zweite Chance? Wohl kaum.",
+    "duration": 3.99675,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.wary.1": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-pilots.pilot_lines.flamboyant.wary.1.mp3",
+    "hash": "643069f64596e5587d9159f83a1dcb0c2c15e5c3d4adb5f3c2454f26a171ee9b",
+    "text": "Ich bin dir einmal entwischt, Liebling. Sieh zu, wie ich es wieder tue.",
+    "duration": 4.597542,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.worlddeeds.deed_lines.pirate.assist.0": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-worlddeeds.deed_lines.pirate.assist.0.mp3",
+    "hash": "fa8bd4b6612eb31ea0e9be2f56d7b106524a788919861aa3edf189d69fcefda9",
+    "text": "Wo sind jetzt deine Freunde von der Streife?",
+    "duration": 2.115917,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.worlddeeds.deed_lines.pirate.rescue.0": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-worlddeeds.deed_lines.pirate.rescue.0.mp3",
+    "hash": "b51f15d2829fb54d3fdd7401b8d303880dcde106d8a364d5ff867ab94cb9a5af",
+    "text": "Du hast uns die letzte Beute vermasselt!",
+    "duration": 2.50775,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.worlddeeds.deed_lines.pirate.rival.0": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-worlddeeds.deed_lines.pirate.rival.0.mp3",
+    "hash": "46371eebdff3e24d767af906cb4f1b472fe3f2f46ab64caa84c4ac7185424b7f",
+    "text": "Du hast meinen Flügelmann umgebracht. Das zahl ich dir heim.",
+    "duration": 3.99675,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.worlddeeds.deed_lines.pirate.rival.1": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-worlddeeds.deed_lines.pirate.rival.1.mp3",
+    "hash": "07156ab3ef1f608cb17641944dcca85de97056fe90df0118a8e2b1e74022ed08",
+    "text": "Verdammt. Du hast meinen Freund umgebracht.",
+    "duration": 2.951833,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.worlddeeds.deed_lines.pirate.warrant.0": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-worlddeeds.deed_lines.pirate.warrant.0.mp3",
+    "hash": "98830978a5d06b3e0e52d951cf18a6a637aeaab230505769a19275f1386379a6",
+    "text": "Bei der letzten Jagd hattest du Glück.",
+    "duration": 1.985333,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
+  "pirate-flamboyant-c.worlddeeds.deed_lines.pirate.warrant.1": {
+    "file": "assets/audio/voice/de/pirate-flamboyant-c/pilot-worlddeeds.deed_lines.pirate.warrant.1.mp3",
+    "hash": "d44dfd12c7cd16e53a7ccd9c045d552fd6913409728294580949e75eed1472bc",
+    "text": "Einen von uns hast du erwischt. Versuch’s bei mir.",
+    "duration": 2.769,
+    "speaker": "pirate-flamboyant-c",
+    "context": "radio"
+  },
   "pirate-novice-a.game.damageship.saypilotline.0": {
     "file": "assets/audio/voice/de/pirate-novice-a/game.damageship.saypilotline.0.mp3",
     "hash": "fd3ad17e9f9d3b37564b0aa5a02a3cac09b2443a9659d0b2fed084f8be9960ff",
@@ -4397,6 +7333,54 @@ export const voiceManifest = {
     "hash": "e0881e28dcf4cda2d6dbe89986fbc7f47d7db2301020abfb33cdfc5303db6e76",
     "text": "Ich hab von dir gelernt. Jetzt sieh zu, wie du klarkommst.",
     "duration": 3.474292,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.worlddeeds.deed_lines.pirate.assist.0": {
+    "file": "assets/audio/voice/de/pirate-novice-a/pilot-worlddeeds.deed_lines.pirate.assist.0.mp3",
+    "hash": "fa8bd4b6612eb31ea0e9be2f56d7b106524a788919861aa3edf189d69fcefda9",
+    "text": "Wo sind jetzt deine Freunde von der Streife?",
+    "duration": 2.351042,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.worlddeeds.deed_lines.pirate.rescue.0": {
+    "file": "assets/audio/voice/de/pirate-novice-a/pilot-worlddeeds.deed_lines.pirate.rescue.0.mp3",
+    "hash": "b51f15d2829fb54d3fdd7401b8d303880dcde106d8a364d5ff867ab94cb9a5af",
+    "text": "Du hast uns die letzte Beute vermasselt!",
+    "duration": 2.533875,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.worlddeeds.deed_lines.pirate.rival.0": {
+    "file": "assets/audio/voice/de/pirate-novice-a/pilot-worlddeeds.deed_lines.pirate.rival.0.mp3",
+    "hash": "46371eebdff3e24d767af906cb4f1b472fe3f2f46ab64caa84c4ac7185424b7f",
+    "text": "Du hast meinen Flügelmann umgebracht. Das zahl ich dir heim.",
+    "duration": 4.022875,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.worlddeeds.deed_lines.pirate.rival.1": {
+    "file": "assets/audio/voice/de/pirate-novice-a/pilot-worlddeeds.deed_lines.pirate.rival.1.mp3",
+    "hash": "07156ab3ef1f608cb17641944dcca85de97056fe90df0118a8e2b1e74022ed08",
+    "text": "Verdammt. Du hast meinen Freund umgebracht.",
+    "duration": 3.186958,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.worlddeeds.deed_lines.pirate.warrant.0": {
+    "file": "assets/audio/voice/de/pirate-novice-a/pilot-worlddeeds.deed_lines.pirate.warrant.0.mp3",
+    "hash": "98830978a5d06b3e0e52d951cf18a6a637aeaab230505769a19275f1386379a6",
+    "text": "Bei der letzten Jagd hattest du Glück.",
+    "duration": 2.220417,
+    "speaker": "pirate-novice-a",
+    "context": "radio"
+  },
+  "pirate-novice-a.worlddeeds.deed_lines.pirate.warrant.1": {
+    "file": "assets/audio/voice/de/pirate-novice-a/pilot-worlddeeds.deed_lines.pirate.warrant.1.mp3",
+    "hash": "d44dfd12c7cd16e53a7ccd9c045d552fd6913409728294580949e75eed1472bc",
+    "text": "Einen von uns hast du erwischt. Versuch’s bei mir.",
+    "duration": 2.925708,
     "speaker": "pirate-novice-a",
     "context": "radio"
   },
@@ -5200,6 +8184,3038 @@ export const voiceManifest = {
     "speaker": "pirate-novice-b",
     "context": "radio"
   },
+  "pirate-novice-b.worlddeeds.deed_lines.pirate.assist.0": {
+    "file": "assets/audio/voice/de/pirate-novice-b/pilot-worlddeeds.deed_lines.pirate.assist.0.mp3",
+    "hash": "fa8bd4b6612eb31ea0e9be2f56d7b106524a788919861aa3edf189d69fcefda9",
+    "text": "Wo sind jetzt deine Freunde von der Streife?",
+    "duration": 2.272667,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.worlddeeds.deed_lines.pirate.rescue.0": {
+    "file": "assets/audio/voice/de/pirate-novice-b/pilot-worlddeeds.deed_lines.pirate.rescue.0.mp3",
+    "hash": "b51f15d2829fb54d3fdd7401b8d303880dcde106d8a364d5ff867ab94cb9a5af",
+    "text": "Du hast uns die letzte Beute vermasselt!",
+    "duration": 2.533875,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.worlddeeds.deed_lines.pirate.rival.0": {
+    "file": "assets/audio/voice/de/pirate-novice-b/pilot-worlddeeds.deed_lines.pirate.rival.0.mp3",
+    "hash": "46371eebdff3e24d767af906cb4f1b472fe3f2f46ab64caa84c4ac7185424b7f",
+    "text": "Du hast meinen Flügelmann umgebracht. Das zahl ich dir heim.",
+    "duration": 3.9445,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.worlddeeds.deed_lines.pirate.rival.1": {
+    "file": "assets/audio/voice/de/pirate-novice-b/pilot-worlddeeds.deed_lines.pirate.rival.1.mp3",
+    "hash": "07156ab3ef1f608cb17641944dcca85de97056fe90df0118a8e2b1e74022ed08",
+    "text": "Verdammt. Du hast meinen Freund umgebracht.",
+    "duration": 3.056333,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.worlddeeds.deed_lines.pirate.warrant.0": {
+    "file": "assets/audio/voice/de/pirate-novice-b/pilot-worlddeeds.deed_lines.pirate.warrant.0.mp3",
+    "hash": "98830978a5d06b3e0e52d951cf18a6a637aeaab230505769a19275f1386379a6",
+    "text": "Bei der letzten Jagd hattest du Glück.",
+    "duration": 2.037542,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-novice-b.worlddeeds.deed_lines.pirate.warrant.1": {
+    "file": "assets/audio/voice/de/pirate-novice-b/pilot-worlddeeds.deed_lines.pirate.warrant.1.mp3",
+    "hash": "d44dfd12c7cd16e53a7ccd9c045d552fd6913409728294580949e75eed1472bc",
+    "text": "Einen von uns hast du erwischt. Versuch’s bei mir.",
+    "duration": 2.8735,
+    "speaker": "pirate-novice-b",
+    "context": "radio"
+  },
+  "pirate-steady-c.game.damageship.saypilotline.0": {
+    "file": "assets/audio/voice/de/pirate-steady-c/pilot-game.damageship.saypilotline.0.mp3",
+    "hash": "fd3ad17e9f9d3b37564b0aa5a02a3cac09b2443a9659d0b2fed084f8be9960ff",
+    "text": "Okay, okay! Triebwerke sind tot! Ich geb auf!",
+    "duration": 3.709417,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.game.gold_demand_lines.0": {
+    "file": "assets/audio/voice/de/pirate-steady-c/pilot-game.gold_demand_lines.0.mp3",
+    "hash": "05abffb94f288e67fde3889cfd7cabae6d4191b2a41199633decbd87ddd64384",
+    "text": "Wirf das Gold ab, dann kommen wir alle heil heim. Noch 9 Sekunden.",
+    "duration": 4.441958,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.game.gold_demand_lines.1": {
+    "file": "assets/audio/voice/de/pirate-steady-c/pilot-game.gold_demand_lines.1.mp3",
+    "hash": "de5922ca59e6c0cbc3452efe00b85e0817a9f872a19ab0bc366021a2160ed9a6",
+    "text": "Wir wissen, was du verkauft hast. Gold abwerfen, Schiff behalten. Noch 9 Sekunden.",
+    "duration": 5.38125,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.game.gold_demand_lines.2": {
+    "file": "assets/audio/voice/de/pirate-steady-c/pilot-game.gold_demand_lines.2.mp3",
+    "hash": "b0e0ddc29aeb50b6eec276e26342163fa48acb6780ea0b75cd9a1c8a9e53b025",
+    "text": "Das Syndikat will seinen Anteil. Wirf das Gold ab, oder wir holen es aus deinem Wrack. Noch 9 Sekunden.",
+    "duration": 6.530625,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.game.gold_demand_lines.3": {
+    "file": "assets/audio/voice/de/pirate-steady-c/pilot-game.gold_demand_lines.3.mp3",
+    "hash": "bccab297fa720af3f47a5b4ed3a95d5e8f2183479083b9f5c62b0e85110f1450",
+    "text": "Schöne Beute, Bergmann. Lass das Gold treiben, dann bleibt dein Lack heil. Noch 9 Sekunden.",
+    "duration": 5.617958,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.game.mug_empty_lines.0": {
+    "file": "assets/audio/voice/de/pirate-steady-c/pilot-game.mug_empty_lines.0.mp3",
+    "hash": "f6fd6a1e7a10729e35d9f9ee74fa60e3b7caa555b4d71b9b9e152a399eb2db6d",
+    "text": "Nichts zu holen. Verzieh dich, Raumfahrer.",
+    "duration": 2.742875,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.game.mug_empty_lines.1": {
+    "file": "assets/audio/voice/de/pirate-steady-c/pilot-game.mug_empty_lines.1.mp3",
+    "hash": "c601da5248a66dc271fd294009c93e7bc2577605583de486f6c3ad041cb1b4a5",
+    "text": "Leerer Frachtraum. Dafür verschwenden wir keine Munition – flieg weiter.",
+    "duration": 4.179583,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.game.mug_empty_lines.2": {
+    "file": "assets/audio/voice/de/pirate-steady-c/pilot-game.mug_empty_lines.2.mp3",
+    "hash": "0a23993c1916237e78fe4efe27e3e5da26ca6296652fbeaf648c10f9e538e50e",
+    "text": "Du bist unsere Zeit nicht wert. Verschwinde.",
+    "duration": 2.638375,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.game.mug_scare_lines.0": {
+    "file": "assets/audio/voice/de/pirate-steady-c/pilot-game.mug_scare_lines.0.mp3",
+    "hash": "7830423b5524e5d1e24344e7d5f3b2b599317bc6552b021a680395c9ee9b8187",
+    "text": "Vergiss es – der wehrt sich. Wir suchen uns leichtere Beute.",
+    "duration": 3.578792,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.game.mug_scare_lines.1": {
+    "file": "assets/audio/voice/de/pirate-steady-c/pilot-game.mug_scare_lines.1.mp3",
+    "hash": "39f2bdc719bc3f7109eca2510cfc7e8f41716477d1986e0958b1507e5caab789",
+    "text": "Dafür riskiere ich keinen Hüllenschaden. Abdrehen!",
+    "duration": 3.108583,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.game.mug_scare_lines.2": {
+    "file": "assets/audio/voice/de/pirate-steady-c/pilot-game.mug_scare_lines.2.mp3",
+    "hash": "d7ae2754639908fb1565b47afd63949da84ba5917bc669e336270adbaf8b6e7a",
+    "text": "Die schießen zurück! Abbrechen, abbrechen!",
+    "duration": 2.8735,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.game.opportunity_empty_lines.0": {
+    "file": "assets/audio/voice/de/pirate-steady-c/pilot-game.opportunity_empty_lines.0.mp3",
+    "hash": "16b3f97c09ea1c45f3e1a9c7397dc7657a180a5ae583172b6aa19f0324fd50d4",
+    "text": "Die ganze Arbeit für nichts? Hau ab.",
+    "duration": 2.742875,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.game.opportunity_empty_lines.1": {
+    "file": "assets/audio/voice/de/pirate-steady-c/pilot-game.opportunity_empty_lines.1.mp3",
+    "hash": "2fc0e21c07bfc781f23a94a042ccd9378d877bbbc2192449bc2ad3bb96edd8c8",
+    "text": "Nach all der Arbeit ein leerer Frachtraum. Mach dich vom Acker.",
+    "duration": 3.78775,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.game.opportunity_empty_lines.2": {
+    "file": "assets/audio/voice/de/pirate-steady-c/pilot-game.opportunity_empty_lines.2.mp3",
+    "hash": "992d461c952e57842ab6f9b57d2c1a0bca6e4b00846d198dee0a91581ca1f7d7",
+    "text": "So viel Arbeit und nichts dabei. Flieg weiter.",
+    "duration": 3.526542,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.game.pirate_chase_lines.steady.0": {
+    "file": "assets/audio/voice/de/pirate-steady-c/pilot-game.pirate_chase_lines.steady.0.mp3",
+    "hash": "554f1be8ba9d5a554ad94f70a9b4b9578821798b676c53dfb7eb1fbba4d219df",
+    "text": "Du hast was Gutes geladen. Kurs halten.",
+    "duration": 2.533875,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.game.pirate_chase_lines.steady.1": {
+    "file": "assets/audio/voice/de/pirate-steady-c/pilot-game.pirate_chase_lines.steady.1.mp3",
+    "hash": "acfcb3ea6de05465779a468089cc13af2c88db4e140eb741ed3aa42b6809eebf",
+    "text": "Triebwerke aus. Ich sehe mir deine Fracht an.",
+    "duration": 2.586125,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.game.search_lost_hostile_lines.0": {
+    "file": "assets/audio/voice/de/pirate-steady-c/pilot-game.search_lost_hostile_lines.0.mp3",
+    "hash": "523dc0f744f213da6e46d4897f97d489b4490f0dec4f361754f13170c899773f",
+    "text": "Wo bist du hin? Zwischen den Felsen versteckst du dich nicht.",
+    "duration": 3.291458,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.game.search_lost_hostile_lines.1": {
+    "file": "assets/audio/voice/de/pirate-steady-c/pilot-game.search_lost_hostile_lines.1.mp3",
+    "hash": "44c1c64ce50430d3ad6abed35f39237a6edadcd5e61ec7d0279cebaef4e87287",
+    "text": "Kurz aus den Augen verloren. Ich finde dich wieder.",
+    "duration": 2.82125,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.game.search_lost_hostile_lines.2": {
+    "file": "assets/audio/voice/de/pirate-steady-c/pilot-game.search_lost_hostile_lines.2.mp3",
+    "hash": "eb6acd30621895d0b966d23355ada9810470f43980fd94a022edc1ec369600f5",
+    "text": "Entwischt, was? Weit genug bist du noch nicht.",
+    "duration": 2.8735,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.game.tactical_lines.cover.0": {
+    "file": "assets/audio/voice/de/pirate-steady-c/pilot-game.tactical_lines.cover.0.mp3",
+    "hash": "6c1136635fe165fa7c779c565be235f5de78e1bbcaf98c00b40999d894bc7cde",
+    "text": "Schilde brechen ein. Ich suche Deckung!",
+    "duration": 2.324917,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.game.tactical_lines.cover.1": {
+    "file": "assets/audio/voice/de/pirate-steady-c/pilot-game.tactical_lines.cover.1.mp3",
+    "hash": "c56ffcd5b1e91d072e35843e49ccc31ffac2395209aac42b0e6939143a6f8659",
+    "text": "Zu heiß! Ich gehe in Deckung.",
+    "duration": 1.985333,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.game.tactical_lines.cover.2": {
+    "file": "assets/audio/voice/de/pirate-steady-c/pilot-game.tactical_lines.cover.2.mp3",
+    "hash": "32a7cd17d74d4f96803bbd2ada06756ad5da6fe70864e123873f8e9d867a8945",
+    "text": "Gib mir Deckung. Die Schilde halten nicht.",
+    "duration": 2.403292,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.game.tactical_lines.drive.0": {
+    "file": "assets/audio/voice/de/pirate-steady-c/pilot-game.tactical_lines.drive.0.mp3",
+    "hash": "9f12f33b5dce76897a8a0e427c977c3e32447b8c58d20df0b9ccb410d379e671",
+    "text": "Antrieb getroffen. Nachbrenner aus!",
+    "duration": 2.351042,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.game.tactical_lines.drive.1": {
+    "file": "assets/audio/voice/de/pirate-steady-c/pilot-game.tactical_lines.drive.1.mp3",
+    "hash": "e3890cafd5036fd34dd9082edcc44a19f29160ab0d5e96f14a3a880f0319fe67",
+    "text": "Nachbrenner weg!",
+    "duration": 1.201958,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.game.tactical_lines.drive.2": {
+    "file": "assets/audio/voice/de/pirate-steady-c/pilot-game.tactical_lines.drive.2.mp3",
+    "hash": "13589d115202353fadeb68e65d379a03b3a3a7cdbc38cfaeb6f6da43d8d668fc",
+    "text": "Antrieb angeschlagen. Bin noch dabei.",
+    "duration": 2.324917,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.game.tactical_lines.flank.0": {
+    "file": "assets/audio/voice/de/pirate-steady-c/pilot-game.tactical_lines.flank.0.mp3",
+    "hash": "28051244cf217f1fc6887efaab8c88c6e0c979235dafd12b800cf4a2e8d414d4",
+    "text": "Ich fliege außen rum. Lenk sie ab!",
+    "duration": 2.115917,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.game.tactical_lines.flank.1": {
+    "file": "assets/audio/voice/de/pirate-steady-c/pilot-game.tactical_lines.flank.1.mp3",
+    "hash": "7c57d8cdc503852493304931096748be93116eba182c55ee01a4f1bdf9ec49be",
+    "text": "Zieh ihr Feuer auf dich. Ich greife von der Seite an.",
+    "duration": 2.925708,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.game.tactical_lines.flank.2": {
+    "file": "assets/audio/voice/de/pirate-steady-c/pilot-game.tactical_lines.flank.2.mp3",
+    "hash": "6bea3615b03b5fffeec86a2bc333071a6ddfbca9d5fa551342ac85684133e88d",
+    "text": "Bleib dran. Ich komme von der Seite.",
+    "duration": 2.089958,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.game.tactical_lines.guns.0": {
+    "file": "assets/audio/voice/de/pirate-steady-c/pilot-game.tactical_lines.guns.0.mp3",
+    "hash": "2439956b62284aa8653a9d7f5a80288b420b2d88bcedee9037a8d943aeff398b",
+    "text": "Die Backbordkanone setzt aus.",
+    "duration": 1.933083,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.game.tactical_lines.guns.1": {
+    "file": "assets/audio/voice/de/pirate-steady-c/pilot-game.tactical_lines.guns.1.mp3",
+    "hash": "d7f70daeef33793230af5981249283964fd002b3c5933d87d5edce58321a1e12",
+    "text": "Die Kanonen haben Aussetzer.",
+    "duration": 1.750208,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.game.tactical_lines.guns.2": {
+    "file": "assets/audio/voice/de/pirate-steady-c/pilot-game.tactical_lines.guns.2.mp3",
+    "hash": "3cc98ab58487cb989339486cb40ebdfefa87092f4cf7ea4216015a5ca408f2ac",
+    "text": "Jeder zweite Feuerstoß geht ins Leere.",
+    "duration": 2.403292,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.game.tactical_lines.kill.0": {
+    "file": "assets/audio/voice/de/pirate-steady-c/pilot-game.tactical_lines.kill.0.mp3",
+    "hash": "2332b7d594589b1ea5ae13c20c7bf7021d3f141caed9bf494e7214fbcda75eb6",
+    "text": "Einer weniger!",
+    "duration": 1.149417,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.game.tactical_lines.kill.1": {
+    "file": "assets/audio/voice/de/pirate-steady-c/pilot-game.tactical_lines.kill.1.mp3",
+    "hash": "5d979d325b7f372d87b195f74e60c11527235021102d1af2059aecaf80a07dee",
+    "text": "Den könnt ihr streichen.",
+    "duration": 1.33225,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.game.tactical_lines.kill.2": {
+    "file": "assets/audio/voice/de/pirate-steady-c/pilot-game.tactical_lines.kill.2.mp3",
+    "hash": "ea3881e6c1026c09dafd6e4121c4f8c0b1b8b917985d3187fbd41610000594cb",
+    "text": "Hab einen. Weiter.",
+    "duration": 1.3845,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.game.tactical_lines.spring.0": {
+    "file": "assets/audio/voice/de/pirate-steady-c/pilot-game.tactical_lines.spring.0.mp3",
+    "hash": "c63116ada7640cf6345159a9e547175d9403ff8225f40b371ead7facbba69c17",
+    "text": "Jetzt! Feuer!",
+    "duration": 1.489958,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.game.tactical_lines.spring.1": {
+    "file": "assets/audio/voice/de/pirate-steady-c/pilot-game.tactical_lines.spring.1.mp3",
+    "hash": "4765ab080bcedc86a4f46f68a1bdd0149c7d9d68872eaf221c287a4a92f6dfe0",
+    "text": "Da ist unser Ziel. Drauf!",
+    "duration": 1.750208,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.game.tactical_lines.spring.2": {
+    "file": "assets/audio/voice/de/pirate-steady-c/pilot-game.tactical_lines.spring.2.mp3",
+    "hash": "eed6d422a5fc1af306a21e552c367a0a1a48dd9fd39c04f63be910ef4ef29ef5",
+    "text": "Wie bestellt. Feuer frei!",
+    "duration": 2.089958,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.game.updatedynamicencounters.saypilotline.0": {
+    "file": "assets/audio/voice/de/pirate-steady-c/pilot-game.updatedynamicencounters.saypilotline.0.mp3",
+    "hash": "c5d6c07aead2db1132f44df3bb6d7e41b98571faf28b900abfe33e85d13ae7dd",
+    "text": "Nichts, wofür sich das Warten lohnt. Flieg weiter, Raumfahrer.",
+    "duration": 3.99675,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.game.updatedynamicencounters.saypilotline.1": {
+    "file": "assets/audio/voice/de/pirate-steady-c/pilot-game.updatedynamicencounters.saypilotline.0.mp3",
+    "hash": "c5d6c07aead2db1132f44df3bb6d7e41b98571faf28b900abfe33e85d13ae7dd",
+    "text": "Nichts, wofür sich das Warten lohnt. Flieg weiter, Raumfahrer.",
+    "duration": 3.99675,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.pilots.pilot_lines.ace.gloat.0": {
+    "file": "assets/audio/voice/de/pirate-steady-c/pilot-pilots.pilot_lines.ace.gloat.0.mp3",
+    "hash": "562e5f9b8f9084e54ad9076efbdaf898fe0b4d5528cd9fd3153c45e2ce0253c3",
+    "text": "Du warst erledigt, sobald du dich mit mir angelegt hast.",
+    "duration": 3.056333,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.pilots.pilot_lines.ace.gloat.1": {
+    "file": "assets/audio/voice/de/pirate-steady-c/pilot-pilots.pilot_lines.ace.gloat.1.mp3",
+    "hash": "98fc62b33fb58d737092d0ccc373c1f12ccd9375a85c957cdf39243bb8c9946b",
+    "text": "Du fällst auseinander.",
+    "duration": 1.489958,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.pilots.pilot_lines.ace.gloat.2": {
+    "file": "assets/audio/voice/de/pirate-steady-c/pilot-pilots.pilot_lines.ace.gloat.2.mp3",
+    "hash": "43831e04f4b72322c279e01abf0d108e53a054356bc766ec25ca2ea48094eacc",
+    "text": "Ich kenne jeden deiner Züge.",
+    "duration": 1.906958,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.pilots.pilot_lines.ace.taunt.0": {
+    "file": "assets/audio/voice/de/pirate-steady-c/pilot-pilots.pilot_lines.ace.taunt.0.mp3",
+    "hash": "f75aff64fa4b6fae003697c605293ea1700b33583453e121908abcf19944dc6c",
+    "text": "Zu langsam.",
+    "duration": 1.071042,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.pilots.pilot_lines.ace.taunt.1": {
+    "file": "assets/audio/voice/de/pirate-steady-c/pilot-pilots.pilot_lines.ace.taunt.1.mp3",
+    "hash": "7d934998dd75c91736378450cdcfd633e6c1ae513c3541e131956f5d30088c71",
+    "text": "Den hast du nicht kommen sehen, was?",
+    "duration": 1.906958,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.pilots.pilot_lines.ace.taunt.2": {
+    "file": "assets/audio/voice/de/pirate-steady-c/pilot-pilots.pilot_lines.ace.taunt.2.mp3",
+    "hash": "09ca2e372d7423ffeb4abc4581db7ab3f8aaa660882651753a09d6b674e649c2",
+    "text": "Du hättest fliehen sollen, solange du konntest.",
+    "duration": 2.533875,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.pilots.pilot_lines.ace.taunt.3": {
+    "file": "assets/audio/voice/de/pirate-steady-c/pilot-pilots.pilot_lines.ace.taunt.3.mp3",
+    "hash": "6f3bf91c656e44262451dfb47c8422492631dbeb6301ba1841c5b1b3df499c56",
+    "text": "Dabei habe ich mich noch zurückgehalten.",
+    "duration": 1.906958,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.pilots.pilot_lines.ace.taunt.4": {
+    "file": "assets/audio/voice/de/pirate-steady-c/pilot-pilots.pilot_lines.ace.taunt.4.mp3",
+    "hash": "604af32bcde8e2a9aeb0522b0c1a3903cac0df93e70d2f608a2b3bf33eb222a6",
+    "text": "Von deinem Kopfgeld gönne ich mir einen Drink.",
+    "duration": 2.4555,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.pilots.pilot_lines.steady.deference.0": {
+    "file": "assets/audio/voice/de/pirate-steady-c/pilot-pilots.pilot_lines.steady.deference.0.mp3",
+    "hash": "b2e8341db45135b634e0ed8a99e42031cc4e51acdfaa5e4ce8b9431aa1355340",
+    "text": "Du hast mich verschont. Dafür schulde ich dir freie Passage.",
+    "duration": 4.022875,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.pilots.pilot_lines.steady.deference.1": {
+    "file": "assets/audio/voice/de/pirate-steady-c/pilot-pilots.pilot_lines.steady.deference.1.mp3",
+    "hash": "4358a5bebba13c8e205c1bcf95bba5b11d06cea665e8fa44c51cb869ed6210b6",
+    "text": "Ich weiß noch, was du getan hast. Ich werde nicht auf dich schießen.",
+    "duration": 3.761625,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.pilots.pilot_lines.steady.deference.2": {
+    "file": "assets/audio/voice/de/pirate-steady-c/pilot-pilots.pilot_lines.steady.deference.2.mp3",
+    "hash": "4ccdda9ecc6925d449d853a72784d7f8a15b0632335339e2f29db1c8d1cd588a",
+    "text": "Das hatten wir schon mal. Diesmal nehme ich den langen Weg.",
+    "duration": 3.291458,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.pilots.pilot_lines.steady.greet.0": {
+    "file": "assets/audio/voice/de/pirate-steady-c/pilot-pilots.pilot_lines.steady.greet.0.mp3",
+    "hash": "fc9d68cfcccd97eb161eacca732043a623ed217f2833456abcd9be49b5dccbe9",
+    "text": "Tag, Pilot. Ruhiger Flug bisher?",
+    "duration": 2.351042,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.pilots.pilot_lines.steady.greet.1": {
+    "file": "assets/audio/voice/de/pirate-steady-c/pilot-pilots.pilot_lines.steady.greet.1.mp3",
+    "hash": "9592f60232655b6aaf5ce81a09d3d3af66ad4187ea1b8f3ab9977e8909c1637d",
+    "text": "Die Route scheint frei. Behalte trotzdem im Auge, was hinter dir passiert.",
+    "duration": 4.179583,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.pilots.pilot_lines.steady.greet.2": {
+    "file": "assets/audio/voice/de/pirate-steady-c/pilot-pilots.pilot_lines.steady.greet.2.mp3",
+    "hash": "0799846e550f99161c24ae556da8f06c8c2b2a63eeee5aed36baa111f2675ade",
+    "text": "Gute Reise, Pilot.",
+    "duration": 1.3845,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.pilots.pilot_lines.steady.wary.0": {
+    "file": "assets/audio/voice/de/pirate-steady-c/pilot-pilots.pilot_lines.steady.wary.0.mp3",
+    "hash": "a8d1d6e6aed9b2682bd0341475aacbfe5ad841481138fe2fe0ab6637ebf4a51d",
+    "text": "Du hast mich einmal erwischt. Das passiert mir nicht noch mal.",
+    "duration": 3.78775,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.pilots.pilot_lines.steady.wary.1": {
+    "file": "assets/audio/voice/de/pirate-steady-c/pilot-pilots.pilot_lines.steady.wary.1.mp3",
+    "hash": "21586634370c281743b53ca1e44b11281dc183203aa3b5e5477f98b551693655",
+    "text": "Ich bin dir einmal entkommen. Ich schaffe es wieder.",
+    "duration": 3.291458,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.routeradio.skirmish.thanks.pirates": {
+    "file": "assets/audio/voice/de/pirate-steady-c/pilot-routeradio.skirmish.thanks.pirates.mp3",
+    "hash": "fecb2ab758fcf91d796d2ec5f22450a2de4a02c3951c9faab0ab0abe8476b55d",
+    "text": "Ha! Mit uns kannst du jederzeit fliegen.",
+    "duration": 3.056333,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.worlddeeds.deed_lines.pirate.assist.0": {
+    "file": "assets/audio/voice/de/pirate-steady-c/pilot-worlddeeds.deed_lines.pirate.assist.0.mp3",
+    "hash": "fa8bd4b6612eb31ea0e9be2f56d7b106524a788919861aa3edf189d69fcefda9",
+    "text": "Wo sind jetzt deine Freunde von der Streife?",
+    "duration": 2.089958,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.worlddeeds.deed_lines.pirate.rescue.0": {
+    "file": "assets/audio/voice/de/pirate-steady-c/pilot-worlddeeds.deed_lines.pirate.rescue.0.mp3",
+    "hash": "b51f15d2829fb54d3fdd7401b8d303880dcde106d8a364d5ff867ab94cb9a5af",
+    "text": "Du hast uns die letzte Beute vermasselt!",
+    "duration": 2.4555,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.worlddeeds.deed_lines.pirate.rival.0": {
+    "file": "assets/audio/voice/de/pirate-steady-c/pilot-worlddeeds.deed_lines.pirate.rival.0.mp3",
+    "hash": "46371eebdff3e24d767af906cb4f1b472fe3f2f46ab64caa84c4ac7185424b7f",
+    "text": "Du hast meinen Flügelmann umgebracht. Das zahl ich dir heim.",
+    "duration": 3.9445,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.worlddeeds.deed_lines.pirate.rival.1": {
+    "file": "assets/audio/voice/de/pirate-steady-c/pilot-worlddeeds.deed_lines.pirate.rival.1.mp3",
+    "hash": "07156ab3ef1f608cb17641944dcca85de97056fe90df0118a8e2b1e74022ed08",
+    "text": "Verdammt. Du hast meinen Freund umgebracht.",
+    "duration": 2.951833,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.worlddeeds.deed_lines.pirate.warrant.0": {
+    "file": "assets/audio/voice/de/pirate-steady-c/pilot-worlddeeds.deed_lines.pirate.warrant.0.mp3",
+    "hash": "98830978a5d06b3e0e52d951cf18a6a637aeaab230505769a19275f1386379a6",
+    "text": "Bei der letzten Jagd hattest du Glück.",
+    "duration": 2.089958,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-steady-c.worlddeeds.deed_lines.pirate.warrant.1": {
+    "file": "assets/audio/voice/de/pirate-steady-c/pilot-worlddeeds.deed_lines.pirate.warrant.1.mp3",
+    "hash": "d44dfd12c7cd16e53a7ccd9c045d552fd6913409728294580949e75eed1472bc",
+    "text": "Einen von uns hast du erwischt. Versuch’s bei mir.",
+    "duration": 2.690625,
+    "speaker": "pirate-steady-c",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.death.0": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-careermemory.memory_lines.death.0.mp3",
+    "hash": "912afa1307d92a3e83d8173c81c822a6371a3c03641754b1cfa75ea7f4fdfab5",
+    "text": "Nicht so!",
+    "duration": 1.018792,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.drive.0": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-careermemory.memory_lines.drive.0.mp3",
+    "hash": "29f21e25cef8c00622c7124b869529f62eb817f9d85a06e989dba41a7707963a",
+    "text": "Schneller als letztes Mal.",
+    "duration": 1.671833,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.escape.0": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-careermemory.memory_lines.escape.0.mp3",
+    "hash": "9f0d9677e352a7a67ac6e267ed18e4eef16afced561c36368caeb3b10d748487",
+    "text": "Mir reicht's.",
+    "duration": 1.018792,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.fled.0.system-b857f05ca2f9": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-careermemory.memory_lines.fled.0.system-b857f05ca2f9.mp3",
+    "hash": "27a0cb7cf65481ec3a6bcb410d00a2e01f8bf071d444df694106c45b51580203",
+    "text": "Von Sable Cut hab ich es gerade noch heim geschafft.",
+    "duration": 3.239208,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.careermemory.memory_lines.guns.0": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-careermemory.memory_lines.guns.0.mp3",
+    "hash": "15a09728a5e549af72a068d40a8cf43d3cac6a654a79a48602fb7d4231467a12",
+    "text": "Diesmal größere Kanonen.",
+    "duration": 1.985333,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.damageship.saypilotline.0": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-game.damageship.saypilotline.0.mp3",
+    "hash": "fd3ad17e9f9d3b37564b0aa5a02a3cac09b2443a9659d0b2fed084f8be9960ff",
+    "text": "Okay, okay! Triebwerke sind tot! Ich geb auf!",
+    "duration": 3.604917,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.gold_demand_lines.0": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-game.gold_demand_lines.0.mp3",
+    "hash": "05abffb94f288e67fde3889cfd7cabae6d4191b2a41199633decbd87ddd64384",
+    "text": "Wirf das Gold ab, dann kommen wir alle heil heim. Noch 9 Sekunden.",
+    "duration": 4.493083,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.gold_demand_lines.1": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-game.gold_demand_lines.1.mp3",
+    "hash": "de5922ca59e6c0cbc3452efe00b85e0817a9f872a19ab0bc366021a2160ed9a6",
+    "text": "Wir wissen, was du verkauft hast. Gold abwerfen, Schiff behalten. Noch 9 Sekunden.",
+    "duration": 5.329958,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.gold_demand_lines.2": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-game.gold_demand_lines.2.mp3",
+    "hash": "b0e0ddc29aeb50b6eec276e26342163fa48acb6780ea0b75cd9a1c8a9e53b025",
+    "text": "Das Syndikat will seinen Anteil. Wirf das Gold ab, oder wir holen es aus deinem Wrack. Noch 9 Sekunden.",
+    "duration": 6.635125,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.gold_demand_lines.3": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-game.gold_demand_lines.3.mp3",
+    "hash": "bccab297fa720af3f47a5b4ed3a95d5e8f2183479083b9f5c62b0e85110f1450",
+    "text": "Schöne Beute, Bergmann. Lass das Gold treiben, dann bleibt dein Lack heil. Noch 9 Sekunden.",
+    "duration": 5.851458,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.mug_empty_lines.0": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-game.mug_empty_lines.0.mp3",
+    "hash": "f6fd6a1e7a10729e35d9f9ee74fa60e3b7caa555b4d71b9b9e152a399eb2db6d",
+    "text": "Nichts zu holen. Verzieh dich, Raumfahrer.",
+    "duration": 2.82125,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.mug_empty_lines.1": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-game.mug_empty_lines.1.mp3",
+    "hash": "c601da5248a66dc271fd294009c93e7bc2577605583de486f6c3ad041cb1b4a5",
+    "text": "Leerer Frachtraum. Dafür verschwenden wir keine Munition – flieg weiter.",
+    "duration": 4.205708,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.mug_empty_lines.2": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-game.mug_empty_lines.2.mp3",
+    "hash": "0a23993c1916237e78fe4efe27e3e5da26ca6296652fbeaf648c10f9e538e50e",
+    "text": "Du bist unsere Zeit nicht wert. Verschwinde.",
+    "duration": 2.586125,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.mug_scare_lines.0": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-game.mug_scare_lines.0.mp3",
+    "hash": "7830423b5524e5d1e24344e7d5f3b2b599317bc6552b021a680395c9ee9b8187",
+    "text": "Vergiss es – der wehrt sich. Wir suchen uns leichtere Beute.",
+    "duration": 3.578792,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.mug_scare_lines.1": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-game.mug_scare_lines.1.mp3",
+    "hash": "39f2bdc719bc3f7109eca2510cfc7e8f41716477d1986e0958b1507e5caab789",
+    "text": "Dafür riskiere ich keinen Hüllenschaden. Abdrehen!",
+    "duration": 3.108583,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.mug_scare_lines.2": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-game.mug_scare_lines.2.mp3",
+    "hash": "d7ae2754639908fb1565b47afd63949da84ba5917bc669e336270adbaf8b6e7a",
+    "text": "Die schießen zurück! Abbrechen, abbrechen!",
+    "duration": 2.690625,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.opportunity_empty_lines.0": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-game.opportunity_empty_lines.0.mp3",
+    "hash": "16b3f97c09ea1c45f3e1a9c7397dc7657a180a5ae583172b6aa19f0324fd50d4",
+    "text": "Die ganze Arbeit für nichts? Hau ab.",
+    "duration": 2.769,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.opportunity_empty_lines.1": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-game.opportunity_empty_lines.1.mp3",
+    "hash": "2fc0e21c07bfc781f23a94a042ccd9378d877bbbc2192449bc2ad3bb96edd8c8",
+    "text": "Nach all der Arbeit ein leerer Frachtraum. Mach dich vom Acker.",
+    "duration": 3.84,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.opportunity_empty_lines.2": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-game.opportunity_empty_lines.2.mp3",
+    "hash": "992d461c952e57842ab6f9b57d2c1a0bca6e4b00846d198dee0a91581ca1f7d7",
+    "text": "So viel Arbeit und nichts dabei. Flieg weiter.",
+    "duration": 3.474292,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.pirate_chase_lines.timid.0": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-game.pirate_chase_lines.timid.0.mp3",
+    "hash": "d9916da03beb9c757518ee47916cf17fd24cd62ff086f75d05e9f96a30931c0d",
+    "text": "Halt Kurs, dann nehme ich nur die Fracht.",
+    "duration": 2.272667,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.pirate_chase_lines.timid.1": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-game.pirate_chase_lines.timid.1.mp3",
+    "hash": "f38a4584f71fa921957d51773d03a4b57c276b075555ccefa86d9603ae2eb5fa",
+    "text": "Langsamer. Ich will deinen Frachtraum, keinen Kampf.",
+    "duration": 3.604917,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.search_lost_hostile_lines.0": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-game.search_lost_hostile_lines.0.mp3",
+    "hash": "523dc0f744f213da6e46d4897f97d489b4490f0dec4f361754f13170c899773f",
+    "text": "Wo bist du hin? Zwischen den Felsen versteckst du dich nicht.",
+    "duration": 3.343667,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.search_lost_hostile_lines.1": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-game.search_lost_hostile_lines.1.mp3",
+    "hash": "44c1c64ce50430d3ad6abed35f39237a6edadcd5e61ec7d0279cebaef4e87287",
+    "text": "Kurz aus den Augen verloren. Ich finde dich wieder.",
+    "duration": 2.925708,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.search_lost_hostile_lines.2": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-game.search_lost_hostile_lines.2.mp3",
+    "hash": "eb6acd30621895d0b966d23355ada9810470f43980fd94a022edc1ec369600f5",
+    "text": "Entwischt, was? Weit genug bist du noch nicht.",
+    "duration": 2.82125,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.tactical_lines.cover.0": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-game.tactical_lines.cover.0.mp3",
+    "hash": "6c1136635fe165fa7c779c565be235f5de78e1bbcaf98c00b40999d894bc7cde",
+    "text": "Schilde brechen ein. Ich suche Deckung!",
+    "duration": 2.324917,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.tactical_lines.cover.1": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-game.tactical_lines.cover.1.mp3",
+    "hash": "c56ffcd5b1e91d072e35843e49ccc31ffac2395209aac42b0e6939143a6f8659",
+    "text": "Zu heiß! Ich gehe in Deckung.",
+    "duration": 2.089958,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.tactical_lines.cover.2": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-game.tactical_lines.cover.2.mp3",
+    "hash": "32a7cd17d74d4f96803bbd2ada06756ad5da6fe70864e123873f8e9d867a8945",
+    "text": "Gib mir Deckung. Die Schilde halten nicht.",
+    "duration": 2.403292,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.tactical_lines.drive.0": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-game.tactical_lines.drive.0.mp3",
+    "hash": "9f12f33b5dce76897a8a0e427c977c3e32447b8c58d20df0b9ccb410d379e671",
+    "text": "Antrieb getroffen. Nachbrenner aus!",
+    "duration": 2.351042,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.tactical_lines.drive.1": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-game.tactical_lines.drive.1.mp3",
+    "hash": "e3890cafd5036fd34dd9082edcc44a19f29160ab0d5e96f14a3a880f0319fe67",
+    "text": "Nachbrenner weg!",
+    "duration": 1.149417,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.tactical_lines.drive.2": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-game.tactical_lines.drive.2.mp3",
+    "hash": "13589d115202353fadeb68e65d379a03b3a3a7cdbc38cfaeb6f6da43d8d668fc",
+    "text": "Antrieb angeschlagen. Bin noch dabei.",
+    "duration": 2.220417,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.tactical_lines.flank.0": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-game.tactical_lines.flank.0.mp3",
+    "hash": "28051244cf217f1fc6887efaab8c88c6e0c979235dafd12b800cf4a2e8d414d4",
+    "text": "Ich fliege außen rum. Lenk sie ab!",
+    "duration": 2.089958,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.tactical_lines.flank.1": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-game.tactical_lines.flank.1.mp3",
+    "hash": "7c57d8cdc503852493304931096748be93116eba182c55ee01a4f1bdf9ec49be",
+    "text": "Zieh ihr Feuer auf dich. Ich greife von der Seite an.",
+    "duration": 3.108583,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.tactical_lines.flank.2": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-game.tactical_lines.flank.2.mp3",
+    "hash": "6bea3615b03b5fffeec86a2bc333071a6ddfbca9d5fa551342ac85684133e88d",
+    "text": "Bleib dran. Ich komme von der Seite.",
+    "duration": 2.115917,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.tactical_lines.guns.0": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-game.tactical_lines.guns.0.mp3",
+    "hash": "2439956b62284aa8653a9d7f5a80288b420b2d88bcedee9037a8d943aeff398b",
+    "text": "Die Backbordkanone setzt aus.",
+    "duration": 1.906958,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.tactical_lines.guns.1": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-game.tactical_lines.guns.1.mp3",
+    "hash": "d7f70daeef33793230af5981249283964fd002b3c5933d87d5edce58321a1e12",
+    "text": "Die Kanonen haben Aussetzer.",
+    "duration": 1.750208,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.tactical_lines.guns.2": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-game.tactical_lines.guns.2.mp3",
+    "hash": "3cc98ab58487cb989339486cb40ebdfefa87092f4cf7ea4216015a5ca408f2ac",
+    "text": "Jeder zweite Feuerstoß geht ins Leere.",
+    "duration": 2.4555,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.tactical_lines.kill.0": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-game.tactical_lines.kill.0.mp3",
+    "hash": "2332b7d594589b1ea5ae13c20c7bf7021d3f141caed9bf494e7214fbcda75eb6",
+    "text": "Einer weniger!",
+    "duration": 1.149417,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.tactical_lines.kill.1": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-game.tactical_lines.kill.1.mp3",
+    "hash": "5d979d325b7f372d87b195f74e60c11527235021102d1af2059aecaf80a07dee",
+    "text": "Den könnt ihr streichen.",
+    "duration": 1.28,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.tactical_lines.kill.2": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-game.tactical_lines.kill.2.mp3",
+    "hash": "ea3881e6c1026c09dafd6e4121c4f8c0b1b8b917985d3187fbd41610000594cb",
+    "text": "Hab einen. Weiter.",
+    "duration": 1.3845,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.tactical_lines.spring.0": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-game.tactical_lines.spring.0.mp3",
+    "hash": "c63116ada7640cf6345159a9e547175d9403ff8225f40b371ead7facbba69c17",
+    "text": "Jetzt! Feuer!",
+    "duration": 1.515125,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.tactical_lines.spring.1": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-game.tactical_lines.spring.1.mp3",
+    "hash": "4765ab080bcedc86a4f46f68a1bdd0149c7d9d68872eaf221c287a4a92f6dfe0",
+    "text": "Da ist unser Ziel. Drauf!",
+    "duration": 1.802458,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.tactical_lines.spring.2": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-game.tactical_lines.spring.2.mp3",
+    "hash": "eed6d422a5fc1af306a21e552c367a0a1a48dd9fd39c04f63be910ef4ef29ef5",
+    "text": "Wie bestellt. Feuer frei!",
+    "duration": 2.089958,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.updatedynamicencounters.saypilotline.0": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-game.updatedynamicencounters.saypilotline.0.mp3",
+    "hash": "c5d6c07aead2db1132f44df3bb6d7e41b98571faf28b900abfe33e85d13ae7dd",
+    "text": "Nichts, wofür sich das Warten lohnt. Flieg weiter, Raumfahrer.",
+    "duration": 3.761625,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.game.updatedynamicencounters.saypilotline.1": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-game.updatedynamicencounters.saypilotline.0.mp3",
+    "hash": "c5d6c07aead2db1132f44df3bb6d7e41b98571faf28b900abfe33e85d13ae7dd",
+    "text": "Nichts, wofür sich das Warten lohnt. Flieg weiter, Raumfahrer.",
+    "duration": 3.761625,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.ace.gloat.0": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-pilots.pilot_lines.ace.gloat.0.mp3",
+    "hash": "562e5f9b8f9084e54ad9076efbdaf898fe0b4d5528cd9fd3153c45e2ce0253c3",
+    "text": "Du warst erledigt, sobald du dich mit mir angelegt hast.",
+    "duration": 3.160833,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.ace.gloat.1": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-pilots.pilot_lines.ace.gloat.1.mp3",
+    "hash": "98fc62b33fb58d737092d0ccc373c1f12ccd9375a85c957cdf39243bb8c9946b",
+    "text": "Du fällst auseinander.",
+    "duration": 1.567375,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.ace.gloat.2": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-pilots.pilot_lines.ace.gloat.2.mp3",
+    "hash": "43831e04f4b72322c279e01abf0d108e53a054356bc766ec25ca2ea48094eacc",
+    "text": "Ich kenne jeden deiner Züge.",
+    "duration": 1.906958,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.ace.taunt.0": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-pilots.pilot_lines.ace.taunt.0.mp3",
+    "hash": "f75aff64fa4b6fae003697c605293ea1700b33583453e121908abcf19944dc6c",
+    "text": "Zu langsam.",
+    "duration": 1.149417,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.ace.taunt.1": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-pilots.pilot_lines.ace.taunt.1.mp3",
+    "hash": "7d934998dd75c91736378450cdcfd633e6c1ae513c3541e131956f5d30088c71",
+    "text": "Den hast du nicht kommen sehen, was?",
+    "duration": 1.906958,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.ace.taunt.2": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-pilots.pilot_lines.ace.taunt.2.mp3",
+    "hash": "09ca2e372d7423ffeb4abc4581db7ab3f8aaa660882651753a09d6b674e649c2",
+    "text": "Du hättest fliehen sollen, solange du konntest.",
+    "duration": 2.638375,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.ace.taunt.3": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-pilots.pilot_lines.ace.taunt.3.mp3",
+    "hash": "6f3bf91c656e44262451dfb47c8422492631dbeb6301ba1841c5b1b3df499c56",
+    "text": "Dabei habe ich mich noch zurückgehalten.",
+    "duration": 1.906958,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.ace.taunt.4": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-pilots.pilot_lines.ace.taunt.4.mp3",
+    "hash": "604af32bcde8e2a9aeb0522b0c1a3903cac0df93e70d2f608a2b3bf33eb222a6",
+    "text": "Von deinem Kopfgeld gönne ich mir einen Drink.",
+    "duration": 2.586125,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.cargo.0": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-pilots.pilot_lines.timid.cargo.0.mp3",
+    "hash": "0b678a7127c5a8470d765a3c3fc497f8095da7a4444a26c881ba3b453027a3c8",
+    "text": "Behalte deine Fracht – lass mich einfach gehen!",
+    "duration": 2.769,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.cargo.1": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-pilots.pilot_lines.timid.cargo.1.mp3",
+    "hash": "758d8f15676177abee399b02f73b175cb0ae953704cd9ce2d64baf43f50e7b09",
+    "text": "Ich will deine Fracht nicht, ich schwör's!",
+    "duration": 2.351042,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.cargo.2": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-pilots.pilot_lines.timid.cargo.2.mp3",
+    "hash": "92f007ca30cc604dd74d9875f3bd4760fd14ea1c9234a7f664ad58d9b2c589a6",
+    "text": "Ich rühre deine Fracht nicht an – nicht schießen!",
+    "duration": 2.638375,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.case.0": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-pilots.pilot_lines.timid.case.0.mp3",
+    "hash": "b510fb53edcd0ce930571081bc8e44f06e2c62c2d1b24d28b007d1a2e778f866",
+    "text": "Ich will deinen Koffer nicht! Lass mich gehen!",
+    "duration": 2.690625,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.case.1": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-pilots.pilot_lines.timid.case.1.mp3",
+    "hash": "bb23ceac06402098e8480d39bc1d05f7125ba69b5318aae56284134fc6199b94",
+    "text": "Der Koffer ist mein Leben nicht wert!",
+    "duration": 2.220417,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.case.2": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-pilots.pilot_lines.timid.case.2.mp3",
+    "hash": "bf26d5218aa507b515f2de44127930122fe2fe93e4c8bb27bdc7e7cba8d5dbde",
+    "text": "Behalt deinen Koffer! Lass mich einfach in Ruhe!",
+    "duration": 2.82125,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.contact.0": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-pilots.pilot_lines.timid.contact.0.mp3",
+    "hash": "534e55630954ab7c3223abd0fc8c0ac6d3df8cd45e1fdbf2dc621f261044e2b9",
+    "text": "Bitte – ich will keinen Ärger.",
+    "duration": 2.115917,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.contact.1": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-pilots.pilot_lines.timid.contact.1.mp3",
+    "hash": "618908d6828cf183bbc9146cf58c80685573f8d445049ac5fd1bb3e8dfb79d5f",
+    "text": "Bleib weg. Ich warne dich.",
+    "duration": 2.037542,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.contact.2": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-pilots.pilot_lines.timid.contact.2.mp3",
+    "hash": "3b661b92f89b168cc2b2fa11b34f7b2639b1369e6d6f9c0f23a4165dd8df2314",
+    "text": "Ich bin nur auf der Durchreise – lass mich in Ruhe!",
+    "duration": 2.769,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.contact.3": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-pilots.pilot_lines.timid.contact.3.mp3",
+    "hash": "447b24308625f2e1788e3900c05f38385c4038cf250e6fa60f4369d688ccd1c7",
+    "text": "Können wir nicht darüber reden?",
+    "duration": 1.515125,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.deference.0": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-pilots.pilot_lines.timid.deference.0.mp3",
+    "hash": "de250bcb5d337736505951bea5d198b28d71397d3b40fb36d1d57ed64ee82bbc",
+    "text": "Du hast mich einmal gehen lassen. Ich lege es nicht noch mal darauf an.",
+    "duration": 4.257958,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.deference.1": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-pilots.pilot_lines.timid.deference.1.mp3",
+    "hash": "fe33f0a44902c5b071bcd2efca62caf01bbaa69812e3a08eb67a49a29212c0a0",
+    "text": "Ich erinnere mich an dich. Bitte – ich will keinen Kampf.",
+    "duration": 3.604917,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.deference.2": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-pilots.pilot_lines.timid.deference.2.mp3",
+    "hash": "7f7a06a27bda56b7d77cfef8efe4d4988ae054f4e7c3c9b75168758d957e951b",
+    "text": "Du hast mich verschont. Ich verschwinde jetzt ganz leise.",
+    "duration": 4.075125,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.distress.0": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-pilots.pilot_lines.timid.distress.0.mp3",
+    "hash": "c309799be8bfa00c5f75569926ec1f4c70e8e87273f2b09333a28d4fe8a68f94",
+    "text": "Mayday – ich bin getroffen! Ich bin getroffen!",
+    "duration": 2.925708,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.distress.1": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-pilots.pilot_lines.timid.distress.1.mp3",
+    "hash": "53de2f4b190520edc8ca3ae8cf366deea63ae1d29bac9dcf7aa68def119a5c63",
+    "text": "Ich werde von allen Seiten beschossen! Kann mir jemand helfen?",
+    "duration": 3.291458,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.distress.2": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-pilots.pilot_lines.timid.distress.2.mp3",
+    "hash": "13ccf01c49b528cc8b33155400d7ab2fb7024c26fe60f43c8423f0d235bce81b",
+    "text": "Das wird zu heiß – ich ziehe mich zurück!",
+    "duration": 2.272667,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.distress.3": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-pilots.pilot_lines.timid.distress.3.mp3",
+    "hash": "0cfdb7c43427b93ad542e009a9aa2fb657dacd21bc906ae6321f36291de6ca2f",
+    "text": "Deckungsfeuer! Ich hau ab!",
+    "duration": 1.933083,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.distress.4": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-pilots.pilot_lines.timid.distress.4.mp3",
+    "hash": "fbed545c7486e89dfe086f97584f1c7b9f5db2b01bba78cd2bcb91795a884477",
+    "text": "Dafür lohnt sich der Schrott nicht – ich breche ab!",
+    "duration": 2.586125,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.distress.5": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-pilots.pilot_lines.timid.distress.5.mp3",
+    "hash": "73c5b3dfae0ff13313f3ae5a09de7646ccc99db50e24c918f6f7a12775523b60",
+    "text": "Ich werde sie nicht los – bitte, irgendwer!",
+    "duration": 3.108583,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.greet.0": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-pilots.pilot_lines.timid.greet.0.mp3",
+    "hash": "935b232b7eb65aed8c81aa9364a8c1827c87c926c89cb883dfd13f699d954ea8",
+    "text": "Oh – hallo. Schöner Tag zum Fliegen.",
+    "duration": 2.82125,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.greet.1": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-pilots.pilot_lines.timid.greet.1.mp3",
+    "hash": "2724eb9ae6e65a01b50d165a07cc603d67c876bff2f0cd768d7b84d3ec99c826",
+    "text": "Nur auf der Durchreise. Schön, hier draußen ein anderes Schiff zu sehen.",
+    "duration": 3.9445,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.greet.2": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-pilots.pilot_lines.timid.greet.2.mp3",
+    "hash": "7594ea89fe2f084339760da6f65d37d2dc4f9674fb14bdba51a7c48255903d52",
+    "text": "Pass auf dich auf, Pilot.",
+    "duration": 1.515125,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.plead.0": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-pilots.pilot_lines.timid.plead.0.mp3",
+    "hash": "65d08782fdc4ff90166fc6387a355881fadff12de6d2fda98abc0756602d2ba0",
+    "text": "Bitte – ich bin erledigt, nicht schießen!",
+    "duration": 2.638375,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.plead.1": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-pilots.pilot_lines.timid.plead.1.mp3",
+    "hash": "ece5d68b358e566aacc9655dc9ec4300b1763886286617bfc5d2aa19fdaae082",
+    "text": "Ich hab aufgegeben, ich schwör's! Lass mich gehen!",
+    "duration": 3.056333,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.plead.2": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-pilots.pilot_lines.timid.plead.2.mp3",
+    "hash": "67bc40892d9478d7297ff586c469cf817cf0439bad39e93bb187337de1abf22d",
+    "text": "Der Kampf ist vorbei – bitte lass mich leben!",
+    "duration": 2.742875,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.pressed.0": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-pilots.pilot_lines.timid.pressed.0.mp3",
+    "hash": "8f010cde5d892fd0ccbb2f86a5d31da11dec8ad56398997fb015148c9f81ca50",
+    "text": "Ich flehe dich an – brich ab!",
+    "duration": 2.351042,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.pressed.1": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-pilots.pilot_lines.timid.pressed.1.mp3",
+    "hash": "1d7f5215f4297b241ff89f27083324cff4568157f25cd6bf7cf9871f2dcda094",
+    "text": "Dafür sterbe ich nicht!",
+    "duration": 1.671833,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.pressed.2": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-pilots.pilot_lines.timid.pressed.2.mp3",
+    "hash": "6b686de54310dc4ff9efa9c08f96239fee299c574d84c567b9972b4e3b6f9df4",
+    "text": "Bitte – ich will hier nur lebend raus!",
+    "duration": 2.586125,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.proximity.0": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-pilots.pilot_lines.timid.proximity.0.mp3",
+    "hash": "1b9f76f64bf78285ecd5f1b9f4a4690134df2dea6785b96026da575268c2ba49",
+    "text": "Bleib zurück – näher kommst du nicht!",
+    "duration": 2.272667,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.proximity.1": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-pilots.pilot_lines.timid.proximity.1.mp3",
+    "hash": "16d3a666047294868a94aa7ca035eeade689b93743572284ec53161fb8a76ac9",
+    "text": "Zu nah! Bleib weg!",
+    "duration": 1.567375,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.proximity.2": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-pilots.pilot_lines.timid.proximity.2.mp3",
+    "hash": "591059af2e3cd7bba3ed66de8d159836cf768b83b4874ed5d6a3325407d201f5",
+    "text": "Was willst du? Flieg einfach weiter, ja?",
+    "duration": 2.403292,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.rank.0": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-pilots.pilot_lines.timid.rank.0.mp3",
+    "hash": "b7f243542ed184c2701acab08641192dbf19d508d687653ec2d97153793d71f4",
+    "text": "Oh nein. Du bist das.",
+    "duration": 2.272667,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.rank.1": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-pilots.pilot_lines.timid.rank.1.mp3",
+    "hash": "25244d65482973ca6c0b4b5b40030772961eeac5290bd0fbfe5972655c2f9e1a",
+    "text": "Das Schiff kenn ich. Oh, verdammt.",
+    "duration": 2.690625,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.rank.2": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-pilots.pilot_lines.timid.rank.2.mp3",
+    "hash": "dbd711c7a083e5938488a40a8b891eb3302bee11c1e46fc32d390bcfaa53723d",
+    "text": "Warum ausgerechnet du?",
+    "duration": 1.906958,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.surrender.down.0": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-pilots.pilot_lines.timid.surrender.down.0.mp3",
+    "hash": "1ed39ada6c10aedcfb657d0825c5f95934a0f950aa81d803d0fc99b8ba140dde",
+    "text": "Ich schalt ab! Ich geb auf!",
+    "duration": 1.933083,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.surrender.down.1": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-pilots.pilot_lines.timid.surrender.down.1.mp3",
+    "hash": "cf45809a23fdc84fa1997604c4c6cf8a110c688b4932efdce48f65c05b8b130c",
+    "text": "Okay! Okay! Ich fahr runter!",
+    "duration": 2.168167,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.surrender.downeject.0": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-pilots.pilot_lines.timid.surrender.downeject.0.mp3",
+    "hash": "17229b2a05297668ba61b5029d96dc0af67b53a267ea7617c939d10a694946d6",
+    "text": "Fracht ist draußen, Energie ist aus! Bitte!",
+    "duration": 3.108583,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.surrender.downeject.1": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-pilots.pilot_lines.timid.surrender.downeject.1.mp3",
+    "hash": "885c6845768f48bb7535cc3e7fdee604a8c8e7cd4312600fa1d3ca23862e4b3b",
+    "text": "Ich kipp den Laderaum und schalt ab!",
+    "duration": 2.089958,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.surrender.downpay.0": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-pilots.pilot_lines.timid.surrender.downpay.0.mp3",
+    "hash": "9461ac4d79d093aadf43df115ed487c694b405e6143fc6c2b1fa64e52c073452",
+    "text": "Credits sind unterwegs, Energie ist aus! Bitte!",
+    "duration": 3.291458,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.surrender.downpay.1": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-pilots.pilot_lines.timid.surrender.downpay.1.mp3",
+    "hash": "117eb970d6d411e2bd3c487051b36f08fb6331adf27eeaaf53e92b97a0952f2a",
+    "text": "Hier, Geld! Ich schalt ab!",
+    "duration": 1.906958,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.surrender.eject.0": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-pilots.pilot_lines.timid.surrender.eject.0.mp3",
+    "hash": "85836f1a316e6f9388fc7e0f2d0d3573e10032b718e3e92e2c160de191f5622d",
+    "text": "Fracht ist draußen! Nimm sie, nimm sie!",
+    "duration": 2.533875,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.surrender.eject.1": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-pilots.pilot_lines.timid.surrender.eject.1.mp3",
+    "hash": "90048f12fd5f671f0a637b5d1df97ecb0432ac5b4d87a153c4d1f6315d691883",
+    "text": "Ich werf alles raus! Nicht schießen!",
+    "duration": 2.220417,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.surrender.flee.0": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-pilots.pilot_lines.timid.surrender.flee.0.mp3",
+    "hash": "0ba59059fdf6745f1ef071029382908e4a23f5d3cf2c5b5b3d30c1b3dd49e9ab",
+    "text": "Ich hau ab! Ich hau ab! Komm mir nicht nach!",
+    "duration": 2.82125,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.surrender.flee.1": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-pilots.pilot_lines.timid.surrender.flee.1.mp3",
+    "hash": "bd77382693834f90d560533bcdb55f07132908c1c79adc13c14fb737d4659433",
+    "text": "Okay, du hast gewonnen! Ich bin weg!",
+    "duration": 2.324917,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.surrender.pay.0": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-pilots.pilot_lines.timid.surrender.pay.0.mp3",
+    "hash": "b9237887881566ce4f1cdb67ead446a6abbb45a225a3869ba87239f126f637f7",
+    "text": "Ich schick dir Credits! Hör einfach auf!",
+    "duration": 2.50775,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.surrender.pay.1": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-pilots.pilot_lines.timid.surrender.pay.1.mp3",
+    "hash": "de6be8e4ae316dd97e4abfef6fb8feb12e30107082634d3a8168a74b73c62bea",
+    "text": "Nimm das Geld! Alles!",
+    "duration": 1.750208,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.wary.0": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-pilots.pilot_lines.timid.wary.0.mp3",
+    "hash": "8fec28576b8683e010af1553d263d1215a3f31f32d1dd5a86848390adee9d0e9",
+    "text": "Ich bin dir schon einmal entkommen. Deine Tricks kenne ich jetzt.",
+    "duration": 3.78775,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.wary.1": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-pilots.pilot_lines.timid.wary.1.mp3",
+    "hash": "8f8de237b96905e9bcd5b7363217a0edcc7bc5126cd5cd8acbe51bee8f2a4cf6",
+    "text": "Du hast mich einmal überrascht. Kein zweites Mal.",
+    "duration": 3.343667,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.wary.2": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-pilots.pilot_lines.timid.wary.2.mp3",
+    "hash": "25768897bfe861ba16646291289a3b796db2a843598a6076c5c84644adba6664",
+    "text": "Bleib zurück – ich weiß noch, was du getan hast!",
+    "duration": 3.004083,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.worlddeeds.deed_lines.pirate.assist.0": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-worlddeeds.deed_lines.pirate.assist.0.mp3",
+    "hash": "fa8bd4b6612eb31ea0e9be2f56d7b106524a788919861aa3edf189d69fcefda9",
+    "text": "Wo sind jetzt deine Freunde von der Streife?",
+    "duration": 2.220417,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.worlddeeds.deed_lines.pirate.rescue.0": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-worlddeeds.deed_lines.pirate.rescue.0.mp3",
+    "hash": "b51f15d2829fb54d3fdd7401b8d303880dcde106d8a364d5ff867ab94cb9a5af",
+    "text": "Du hast uns die letzte Beute vermasselt!",
+    "duration": 2.403292,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.worlddeeds.deed_lines.pirate.rival.0": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-worlddeeds.deed_lines.pirate.rival.0.mp3",
+    "hash": "46371eebdff3e24d767af906cb4f1b472fe3f2f46ab64caa84c4ac7185424b7f",
+    "text": "Du hast meinen Flügelmann umgebracht. Das zahl ich dir heim.",
+    "duration": 3.9445,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.worlddeeds.deed_lines.pirate.rival.1": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-worlddeeds.deed_lines.pirate.rival.1.mp3",
+    "hash": "07156ab3ef1f608cb17641944dcca85de97056fe90df0118a8e2b1e74022ed08",
+    "text": "Verdammt. Du hast meinen Freund umgebracht.",
+    "duration": 2.951833,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.worlddeeds.deed_lines.pirate.warrant.0": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-worlddeeds.deed_lines.pirate.warrant.0.mp3",
+    "hash": "98830978a5d06b3e0e52d951cf18a6a637aeaab230505769a19275f1386379a6",
+    "text": "Bei der letzten Jagd hattest du Glück.",
+    "duration": 1.933083,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-a.worlddeeds.deed_lines.pirate.warrant.1": {
+    "file": "assets/audio/voice/de/pirate-timid-a/pilot-worlddeeds.deed_lines.pirate.warrant.1.mp3",
+    "hash": "d44dfd12c7cd16e53a7ccd9c045d552fd6913409728294580949e75eed1472bc",
+    "text": "Einen von uns hast du erwischt. Versuch’s bei mir.",
+    "duration": 2.769,
+    "speaker": "pirate-timid-a",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.damageship.saypilotline.0": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-game.damageship.saypilotline.0.mp3",
+    "hash": "fd3ad17e9f9d3b37564b0aa5a02a3cac09b2443a9659d0b2fed084f8be9960ff",
+    "text": "Okay, okay! Triebwerke sind tot! Ich geb auf!",
+    "duration": 3.99675,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.gold_demand_lines.0": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-game.gold_demand_lines.0.mp3",
+    "hash": "05abffb94f288e67fde3889cfd7cabae6d4191b2a41199633decbd87ddd64384",
+    "text": "Wirf das Gold ab, dann kommen wir alle heil heim. Noch 9 Sekunden.",
+    "duration": 4.623667,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.gold_demand_lines.1": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-game.gold_demand_lines.1.mp3",
+    "hash": "de5922ca59e6c0cbc3452efe00b85e0817a9f872a19ab0bc366021a2160ed9a6",
+    "text": "Wir wissen, was du verkauft hast. Gold abwerfen, Schiff behalten. Noch 9 Sekunden.",
+    "duration": 5.617958,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.gold_demand_lines.2": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-game.gold_demand_lines.2.mp3",
+    "hash": "b0e0ddc29aeb50b6eec276e26342163fa48acb6780ea0b75cd9a1c8a9e53b025",
+    "text": "Das Syndikat will seinen Anteil. Wirf das Gold ab, oder wir holen es aus deinem Wrack. Noch 9 Sekunden.",
+    "duration": 6.530625,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.gold_demand_lines.3": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-game.gold_demand_lines.3.mp3",
+    "hash": "bccab297fa720af3f47a5b4ed3a95d5e8f2183479083b9f5c62b0e85110f1450",
+    "text": "Schöne Beute, Bergmann. Lass das Gold treiben, dann bleibt dein Lack heil. Noch 9 Sekunden.",
+    "duration": 6.034292,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.mug_empty_lines.0": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-game.mug_empty_lines.0.mp3",
+    "hash": "f6fd6a1e7a10729e35d9f9ee74fa60e3b7caa555b4d71b9b9e152a399eb2db6d",
+    "text": "Nichts zu holen. Verzieh dich, Raumfahrer.",
+    "duration": 2.925708,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.mug_empty_lines.1": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-game.mug_empty_lines.1.mp3",
+    "hash": "c601da5248a66dc271fd294009c93e7bc2577605583de486f6c3ad041cb1b4a5",
+    "text": "Leerer Frachtraum. Dafür verschwenden wir keine Munition – flieg weiter.",
+    "duration": 4.179583,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.mug_empty_lines.2": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-game.mug_empty_lines.2.mp3",
+    "hash": "0a23993c1916237e78fe4efe27e3e5da26ca6296652fbeaf648c10f9e538e50e",
+    "text": "Du bist unsere Zeit nicht wert. Verschwinde.",
+    "duration": 2.8735,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.mug_scare_lines.0": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-game.mug_scare_lines.0.mp3",
+    "hash": "7830423b5524e5d1e24344e7d5f3b2b599317bc6552b021a680395c9ee9b8187",
+    "text": "Vergiss es – der wehrt sich. Wir suchen uns leichtere Beute.",
+    "duration": 3.84,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.mug_scare_lines.1": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-game.mug_scare_lines.1.mp3",
+    "hash": "39f2bdc719bc3f7109eca2510cfc7e8f41716477d1986e0958b1507e5caab789",
+    "text": "Dafür riskiere ich keinen Hüllenschaden. Abdrehen!",
+    "duration": 3.239208,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.mug_scare_lines.2": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-game.mug_scare_lines.2.mp3",
+    "hash": "d7ae2754639908fb1565b47afd63949da84ba5917bc669e336270adbaf8b6e7a",
+    "text": "Die schießen zurück! Abbrechen, abbrechen!",
+    "duration": 2.8735,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.opportunity_empty_lines.0": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-game.opportunity_empty_lines.0.mp3",
+    "hash": "16b3f97c09ea1c45f3e1a9c7397dc7657a180a5ae583172b6aa19f0324fd50d4",
+    "text": "Die ganze Arbeit für nichts? Hau ab.",
+    "duration": 2.951833,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.opportunity_empty_lines.1": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-game.opportunity_empty_lines.1.mp3",
+    "hash": "2fc0e21c07bfc781f23a94a042ccd9378d877bbbc2192449bc2ad3bb96edd8c8",
+    "text": "Nach all der Arbeit ein leerer Frachtraum. Mach dich vom Acker.",
+    "duration": 3.99675,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.opportunity_empty_lines.2": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-game.opportunity_empty_lines.2.mp3",
+    "hash": "992d461c952e57842ab6f9b57d2c1a0bca6e4b00846d198dee0a91581ca1f7d7",
+    "text": "So viel Arbeit und nichts dabei. Flieg weiter.",
+    "duration": 3.657167,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.pirate_chase_lines.timid.0": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-game.pirate_chase_lines.timid.0.mp3",
+    "hash": "d9916da03beb9c757518ee47916cf17fd24cd62ff086f75d05e9f96a30931c0d",
+    "text": "Halt Kurs, dann nehme ich nur die Fracht.",
+    "duration": 2.533875,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.pirate_chase_lines.timid.1": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-game.pirate_chase_lines.timid.1.mp3",
+    "hash": "f38a4584f71fa921957d51773d03a4b57c276b075555ccefa86d9603ae2eb5fa",
+    "text": "Langsamer. Ich will deinen Frachtraum, keinen Kampf.",
+    "duration": 3.578792,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.search_lost_hostile_lines.0": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-game.search_lost_hostile_lines.0.mp3",
+    "hash": "523dc0f744f213da6e46d4897f97d489b4490f0dec4f361754f13170c899773f",
+    "text": "Wo bist du hin? Zwischen den Felsen versteckst du dich nicht.",
+    "duration": 3.657167,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.search_lost_hostile_lines.1": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-game.search_lost_hostile_lines.1.mp3",
+    "hash": "44c1c64ce50430d3ad6abed35f39237a6edadcd5e61ec7d0279cebaef4e87287",
+    "text": "Kurz aus den Augen verloren. Ich finde dich wieder.",
+    "duration": 3.056333,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.search_lost_hostile_lines.2": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-game.search_lost_hostile_lines.2.mp3",
+    "hash": "eb6acd30621895d0b966d23355ada9810470f43980fd94a022edc1ec369600f5",
+    "text": "Entwischt, was? Weit genug bist du noch nicht.",
+    "duration": 3.056333,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.tactical_lines.cover.0": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-game.tactical_lines.cover.0.mp3",
+    "hash": "6c1136635fe165fa7c779c565be235f5de78e1bbcaf98c00b40999d894bc7cde",
+    "text": "Schilde brechen ein. Ich suche Deckung!",
+    "duration": 2.4555,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.tactical_lines.cover.1": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-game.tactical_lines.cover.1.mp3",
+    "hash": "c56ffcd5b1e91d072e35843e49ccc31ffac2395209aac42b0e6939143a6f8659",
+    "text": "Zu heiß! Ich gehe in Deckung.",
+    "duration": 2.220417,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.tactical_lines.cover.2": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-game.tactical_lines.cover.2.mp3",
+    "hash": "32a7cd17d74d4f96803bbd2ada06756ad5da6fe70864e123873f8e9d867a8945",
+    "text": "Gib mir Deckung. Die Schilde halten nicht.",
+    "duration": 2.50775,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.tactical_lines.drive.0": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-game.tactical_lines.drive.0.mp3",
+    "hash": "9f12f33b5dce76897a8a0e427c977c3e32447b8c58d20df0b9ccb410d379e671",
+    "text": "Antrieb getroffen. Nachbrenner aus!",
+    "duration": 2.533875,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.tactical_lines.drive.1": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-game.tactical_lines.drive.1.mp3",
+    "hash": "e3890cafd5036fd34dd9082edcc44a19f29160ab0d5e96f14a3a880f0319fe67",
+    "text": "Nachbrenner weg!",
+    "duration": 1.28,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.tactical_lines.drive.2": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-game.tactical_lines.drive.2.mp3",
+    "hash": "13589d115202353fadeb68e65d379a03b3a3a7cdbc38cfaeb6f6da43d8d668fc",
+    "text": "Antrieb angeschlagen. Bin noch dabei.",
+    "duration": 2.586125,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.tactical_lines.flank.0": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-game.tactical_lines.flank.0.mp3",
+    "hash": "28051244cf217f1fc6887efaab8c88c6e0c979235dafd12b800cf4a2e8d414d4",
+    "text": "Ich fliege außen rum. Lenk sie ab!",
+    "duration": 2.220417,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.tactical_lines.flank.1": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-game.tactical_lines.flank.1.mp3",
+    "hash": "7c57d8cdc503852493304931096748be93116eba182c55ee01a4f1bdf9ec49be",
+    "text": "Zieh ihr Feuer auf dich. Ich greife von der Seite an.",
+    "duration": 3.160833,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.tactical_lines.flank.2": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-game.tactical_lines.flank.2.mp3",
+    "hash": "6bea3615b03b5fffeec86a2bc333071a6ddfbca9d5fa551342ac85684133e88d",
+    "text": "Bleib dran. Ich komme von der Seite.",
+    "duration": 2.220417,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.tactical_lines.guns.0": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-game.tactical_lines.guns.0.mp3",
+    "hash": "2439956b62284aa8653a9d7f5a80288b420b2d88bcedee9037a8d943aeff398b",
+    "text": "Die Backbordkanone setzt aus.",
+    "duration": 1.985333,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.tactical_lines.guns.1": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-game.tactical_lines.guns.1.mp3",
+    "hash": "d7f70daeef33793230af5981249283964fd002b3c5933d87d5edce58321a1e12",
+    "text": "Die Kanonen haben Aussetzer.",
+    "duration": 1.985333,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.tactical_lines.guns.2": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-game.tactical_lines.guns.2.mp3",
+    "hash": "3cc98ab58487cb989339486cb40ebdfefa87092f4cf7ea4216015a5ca408f2ac",
+    "text": "Jeder zweite Feuerstoß geht ins Leere.",
+    "duration": 2.638375,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.tactical_lines.kill.0": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-game.tactical_lines.kill.0.mp3",
+    "hash": "2332b7d594589b1ea5ae13c20c7bf7021d3f141caed9bf494e7214fbcda75eb6",
+    "text": "Einer weniger!",
+    "duration": 1.201958,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.tactical_lines.kill.1": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-game.tactical_lines.kill.1.mp3",
+    "hash": "5d979d325b7f372d87b195f74e60c11527235021102d1af2059aecaf80a07dee",
+    "text": "Den könnt ihr streichen.",
+    "duration": 1.3845,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.tactical_lines.kill.2": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-game.tactical_lines.kill.2.mp3",
+    "hash": "ea3881e6c1026c09dafd6e4121c4f8c0b1b8b917985d3187fbd41610000594cb",
+    "text": "Hab einen. Weiter.",
+    "duration": 1.515125,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.tactical_lines.spring.0": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-game.tactical_lines.spring.0.mp3",
+    "hash": "c63116ada7640cf6345159a9e547175d9403ff8225f40b371ead7facbba69c17",
+    "text": "Jetzt! Feuer!",
+    "duration": 1.619583,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.tactical_lines.spring.1": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-game.tactical_lines.spring.1.mp3",
+    "hash": "4765ab080bcedc86a4f46f68a1bdd0149c7d9d68872eaf221c287a4a92f6dfe0",
+    "text": "Da ist unser Ziel. Drauf!",
+    "duration": 1.933083,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.tactical_lines.spring.2": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-game.tactical_lines.spring.2.mp3",
+    "hash": "eed6d422a5fc1af306a21e552c367a0a1a48dd9fd39c04f63be910ef4ef29ef5",
+    "text": "Wie bestellt. Feuer frei!",
+    "duration": 2.168167,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.updatedynamicencounters.saypilotline.0": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-game.updatedynamicencounters.saypilotline.0.mp3",
+    "hash": "c5d6c07aead2db1132f44df3bb6d7e41b98571faf28b900abfe33e85d13ae7dd",
+    "text": "Nichts, wofür sich das Warten lohnt. Flieg weiter, Raumfahrer.",
+    "duration": 3.709417,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.game.updatedynamicencounters.saypilotline.1": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-game.updatedynamicencounters.saypilotline.0.mp3",
+    "hash": "c5d6c07aead2db1132f44df3bb6d7e41b98571faf28b900abfe33e85d13ae7dd",
+    "text": "Nichts, wofür sich das Warten lohnt. Flieg weiter, Raumfahrer.",
+    "duration": 3.709417,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.ace.gloat.0": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-pilots.pilot_lines.ace.gloat.0.mp3",
+    "hash": "562e5f9b8f9084e54ad9076efbdaf898fe0b4d5528cd9fd3153c45e2ce0253c3",
+    "text": "Du warst erledigt, sobald du dich mit mir angelegt hast.",
+    "duration": 3.343667,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.ace.gloat.1": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-pilots.pilot_lines.ace.gloat.1.mp3",
+    "hash": "98fc62b33fb58d737092d0ccc373c1f12ccd9375a85c957cdf39243bb8c9946b",
+    "text": "Du fällst auseinander.",
+    "duration": 1.697958,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.ace.gloat.2": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-pilots.pilot_lines.ace.gloat.2.mp3",
+    "hash": "43831e04f4b72322c279e01abf0d108e53a054356bc766ec25ca2ea48094eacc",
+    "text": "Ich kenne jeden deiner Züge.",
+    "duration": 2.115917,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.ace.taunt.0": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-pilots.pilot_lines.ace.taunt.0.mp3",
+    "hash": "f75aff64fa4b6fae003697c605293ea1700b33583453e121908abcf19944dc6c",
+    "text": "Zu langsam.",
+    "duration": 1.253875,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.ace.taunt.1": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-pilots.pilot_lines.ace.taunt.1.mp3",
+    "hash": "7d934998dd75c91736378450cdcfd633e6c1ae513c3541e131956f5d30088c71",
+    "text": "Den hast du nicht kommen sehen, was?",
+    "duration": 1.985333,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.ace.taunt.2": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-pilots.pilot_lines.ace.taunt.2.mp3",
+    "hash": "09ca2e372d7423ffeb4abc4581db7ab3f8aaa660882651753a09d6b674e649c2",
+    "text": "Du hättest fliehen sollen, solange du konntest.",
+    "duration": 2.769,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.ace.taunt.3": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-pilots.pilot_lines.ace.taunt.3.mp3",
+    "hash": "6f3bf91c656e44262451dfb47c8422492631dbeb6301ba1841c5b1b3df499c56",
+    "text": "Dabei habe ich mich noch zurückgehalten.",
+    "duration": 2.089958,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.ace.taunt.4": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-pilots.pilot_lines.ace.taunt.4.mp3",
+    "hash": "604af32bcde8e2a9aeb0522b0c1a3903cac0df93e70d2f608a2b3bf33eb222a6",
+    "text": "Von deinem Kopfgeld gönne ich mir einen Drink.",
+    "duration": 2.533875,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.cargo.0": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-pilots.pilot_lines.timid.cargo.0.mp3",
+    "hash": "0b678a7127c5a8470d765a3c3fc497f8095da7a4444a26c881ba3b453027a3c8",
+    "text": "Behalte deine Fracht – lass mich einfach gehen!",
+    "duration": 2.925708,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.cargo.1": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-pilots.pilot_lines.timid.cargo.1.mp3",
+    "hash": "758d8f15676177abee399b02f73b175cb0ae953704cd9ce2d64baf43f50e7b09",
+    "text": "Ich will deine Fracht nicht, ich schwör's!",
+    "duration": 2.403292,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.cargo.2": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-pilots.pilot_lines.timid.cargo.2.mp3",
+    "hash": "92f007ca30cc604dd74d9875f3bd4760fd14ea1c9234a7f664ad58d9b2c589a6",
+    "text": "Ich rühre deine Fracht nicht an – nicht schießen!",
+    "duration": 2.8735,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.case.0": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-pilots.pilot_lines.timid.case.0.mp3",
+    "hash": "b510fb53edcd0ce930571081bc8e44f06e2c62c2d1b24d28b007d1a2e778f866",
+    "text": "Ich will deinen Koffer nicht! Lass mich gehen!",
+    "duration": 2.82125,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.case.1": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-pilots.pilot_lines.timid.case.1.mp3",
+    "hash": "bb23ceac06402098e8480d39bc1d05f7125ba69b5318aae56284134fc6199b94",
+    "text": "Der Koffer ist mein Leben nicht wert!",
+    "duration": 2.324917,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.case.2": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-pilots.pilot_lines.timid.case.2.mp3",
+    "hash": "bf26d5218aa507b515f2de44127930122fe2fe93e4c8bb27bdc7e7cba8d5dbde",
+    "text": "Behalt deinen Koffer! Lass mich einfach in Ruhe!",
+    "duration": 3.004083,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.contact.0": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-pilots.pilot_lines.timid.contact.0.mp3",
+    "hash": "534e55630954ab7c3223abd0fc8c0ac6d3df8cd45e1fdbf2dc621f261044e2b9",
+    "text": "Bitte – ich will keinen Ärger.",
+    "duration": 2.351042,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.contact.1": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-pilots.pilot_lines.timid.contact.1.mp3",
+    "hash": "618908d6828cf183bbc9146cf58c80685573f8d445049ac5fd1bb3e8dfb79d5f",
+    "text": "Bleib weg. Ich warne dich.",
+    "duration": 2.115917,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.contact.2": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-pilots.pilot_lines.timid.contact.2.mp3",
+    "hash": "3b661b92f89b168cc2b2fa11b34f7b2639b1369e6d6f9c0f23a4165dd8df2314",
+    "text": "Ich bin nur auf der Durchreise – lass mich in Ruhe!",
+    "duration": 2.82125,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.contact.3": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-pilots.pilot_lines.timid.contact.3.mp3",
+    "hash": "447b24308625f2e1788e3900c05f38385c4038cf250e6fa60f4369d688ccd1c7",
+    "text": "Können wir nicht darüber reden?",
+    "duration": 1.567375,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.deference.0": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-pilots.pilot_lines.timid.deference.0.mp3",
+    "hash": "de250bcb5d337736505951bea5d198b28d71397d3b40fb36d1d57ed64ee82bbc",
+    "text": "Du hast mich einmal gehen lassen. Ich lege es nicht noch mal darauf an.",
+    "duration": 4.075125,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.deference.1": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-pilots.pilot_lines.timid.deference.1.mp3",
+    "hash": "fe33f0a44902c5b071bcd2efca62caf01bbaa69812e3a08eb67a49a29212c0a0",
+    "text": "Ich erinnere mich an dich. Bitte – ich will keinen Kampf.",
+    "duration": 3.99675,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.deference.2": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-pilots.pilot_lines.timid.deference.2.mp3",
+    "hash": "7f7a06a27bda56b7d77cfef8efe4d4988ae054f4e7c3c9b75168758d957e951b",
+    "text": "Du hast mich verschont. Ich verschwinde jetzt ganz leise.",
+    "duration": 3.84,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.distress.0": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-pilots.pilot_lines.timid.distress.0.mp3",
+    "hash": "c309799be8bfa00c5f75569926ec1f4c70e8e87273f2b09333a28d4fe8a68f94",
+    "text": "Mayday – ich bin getroffen! Ich bin getroffen!",
+    "duration": 3.239208,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.distress.1": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-pilots.pilot_lines.timid.distress.1.mp3",
+    "hash": "53de2f4b190520edc8ca3ae8cf366deea63ae1d29bac9dcf7aa68def119a5c63",
+    "text": "Ich werde von allen Seiten beschossen! Kann mir jemand helfen?",
+    "duration": 3.578792,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.distress.2": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-pilots.pilot_lines.timid.distress.2.mp3",
+    "hash": "13ccf01c49b528cc8b33155400d7ab2fb7024c26fe60f43c8423f0d235bce81b",
+    "text": "Das wird zu heiß – ich ziehe mich zurück!",
+    "duration": 2.403292,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.distress.3": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-pilots.pilot_lines.timid.distress.3.mp3",
+    "hash": "0cfdb7c43427b93ad542e009a9aa2fb657dacd21bc906ae6321f36291de6ca2f",
+    "text": "Deckungsfeuer! Ich hau ab!",
+    "duration": 2.037542,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.distress.4": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-pilots.pilot_lines.timid.distress.4.mp3",
+    "hash": "fbed545c7486e89dfe086f97584f1c7b9f5db2b01bba78cd2bcb91795a884477",
+    "text": "Dafür lohnt sich der Schrott nicht – ich breche ab!",
+    "duration": 2.8735,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.distress.5": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-pilots.pilot_lines.timid.distress.5.mp3",
+    "hash": "73c5b3dfae0ff13313f3ae5a09de7646ccc99db50e24c918f6f7a12775523b60",
+    "text": "Ich werde sie nicht los – bitte, irgendwer!",
+    "duration": 3.239208,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.greet.0": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-pilots.pilot_lines.timid.greet.0.mp3",
+    "hash": "935b232b7eb65aed8c81aa9364a8c1827c87c926c89cb883dfd13f699d954ea8",
+    "text": "Oh – hallo. Schöner Tag zum Fliegen.",
+    "duration": 2.8735,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.greet.1": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-pilots.pilot_lines.timid.greet.1.mp3",
+    "hash": "2724eb9ae6e65a01b50d165a07cc603d67c876bff2f0cd768d7b84d3ec99c826",
+    "text": "Nur auf der Durchreise. Schön, hier draußen ein anderes Schiff zu sehen.",
+    "duration": 4.022875,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.greet.2": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-pilots.pilot_lines.timid.greet.2.mp3",
+    "hash": "7594ea89fe2f084339760da6f65d37d2dc4f9674fb14bdba51a7c48255903d52",
+    "text": "Pass auf dich auf, Pilot.",
+    "duration": 1.515125,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.plead.0": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-pilots.pilot_lines.timid.plead.0.mp3",
+    "hash": "65d08782fdc4ff90166fc6387a355881fadff12de6d2fda98abc0756602d2ba0",
+    "text": "Bitte – ich bin erledigt, nicht schießen!",
+    "duration": 2.925708,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.plead.1": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-pilots.pilot_lines.timid.plead.1.mp3",
+    "hash": "ece5d68b358e566aacc9655dc9ec4300b1763886286617bfc5d2aa19fdaae082",
+    "text": "Ich hab aufgegeben, ich schwör's! Lass mich gehen!",
+    "duration": 3.239208,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.plead.2": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-pilots.pilot_lines.timid.plead.2.mp3",
+    "hash": "67bc40892d9478d7297ff586c469cf817cf0439bad39e93bb187337de1abf22d",
+    "text": "Der Kampf ist vorbei – bitte lass mich leben!",
+    "duration": 3.004083,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.pressed.0": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-pilots.pilot_lines.timid.pressed.0.mp3",
+    "hash": "8f010cde5d892fd0ccbb2f86a5d31da11dec8ad56398997fb015148c9f81ca50",
+    "text": "Ich flehe dich an – brich ab!",
+    "duration": 2.50775,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.pressed.1": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-pilots.pilot_lines.timid.pressed.1.mp3",
+    "hash": "1d7f5215f4297b241ff89f27083324cff4568157f25cd6bf7cf9871f2dcda094",
+    "text": "Dafür sterbe ich nicht!",
+    "duration": 1.671833,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.pressed.2": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-pilots.pilot_lines.timid.pressed.2.mp3",
+    "hash": "6b686de54310dc4ff9efa9c08f96239fee299c574d84c567b9972b4e3b6f9df4",
+    "text": "Bitte – ich will hier nur lebend raus!",
+    "duration": 2.690625,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.proximity.0": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-pilots.pilot_lines.timid.proximity.0.mp3",
+    "hash": "1b9f76f64bf78285ecd5f1b9f4a4690134df2dea6785b96026da575268c2ba49",
+    "text": "Bleib zurück – näher kommst du nicht!",
+    "duration": 2.324917,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.proximity.1": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-pilots.pilot_lines.timid.proximity.1.mp3",
+    "hash": "16d3a666047294868a94aa7ca035eeade689b93743572284ec53161fb8a76ac9",
+    "text": "Zu nah! Bleib weg!",
+    "duration": 1.854708,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.proximity.2": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-pilots.pilot_lines.timid.proximity.2.mp3",
+    "hash": "591059af2e3cd7bba3ed66de8d159836cf768b83b4874ed5d6a3325407d201f5",
+    "text": "Was willst du? Flieg einfach weiter, ja?",
+    "duration": 2.586125,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.rank.0": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-pilots.pilot_lines.timid.rank.0.mp3",
+    "hash": "b7f243542ed184c2701acab08641192dbf19d508d687653ec2d97153793d71f4",
+    "text": "Oh nein. Du bist das.",
+    "duration": 2.533875,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.rank.1": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-pilots.pilot_lines.timid.rank.1.mp3",
+    "hash": "25244d65482973ca6c0b4b5b40030772961eeac5290bd0fbfe5972655c2f9e1a",
+    "text": "Das Schiff kenn ich. Oh, verdammt.",
+    "duration": 2.690625,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.rank.2": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-pilots.pilot_lines.timid.rank.2.mp3",
+    "hash": "dbd711c7a083e5938488a40a8b891eb3302bee11c1e46fc32d390bcfaa53723d",
+    "text": "Warum ausgerechnet du?",
+    "duration": 2.089958,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.surrender.down.0": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-pilots.pilot_lines.timid.surrender.down.0.mp3",
+    "hash": "1ed39ada6c10aedcfb657d0825c5f95934a0f950aa81d803d0fc99b8ba140dde",
+    "text": "Ich schalt ab! Ich geb auf!",
+    "duration": 2.115917,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.surrender.down.1": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-pilots.pilot_lines.timid.surrender.down.1.mp3",
+    "hash": "cf45809a23fdc84fa1997604c4c6cf8a110c688b4932efdce48f65c05b8b130c",
+    "text": "Okay! Okay! Ich fahr runter!",
+    "duration": 2.351042,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.surrender.downeject.0": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-pilots.pilot_lines.timid.surrender.downeject.0.mp3",
+    "hash": "17229b2a05297668ba61b5029d96dc0af67b53a267ea7617c939d10a694946d6",
+    "text": "Fracht ist draußen, Energie ist aus! Bitte!",
+    "duration": 3.422042,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.surrender.downeject.1": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-pilots.pilot_lines.timid.surrender.downeject.1.mp3",
+    "hash": "885c6845768f48bb7535cc3e7fdee604a8c8e7cd4312600fa1d3ca23862e4b3b",
+    "text": "Ich kipp den Laderaum und schalt ab!",
+    "duration": 2.168167,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.surrender.downpay.0": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-pilots.pilot_lines.timid.surrender.downpay.0.mp3",
+    "hash": "9461ac4d79d093aadf43df115ed487c694b405e6143fc6c2b1fa64e52c073452",
+    "text": "Credits sind unterwegs, Energie ist aus! Bitte!",
+    "duration": 3.604917,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.surrender.downpay.1": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-pilots.pilot_lines.timid.surrender.downpay.1.mp3",
+    "hash": "117eb970d6d411e2bd3c487051b36f08fb6331adf27eeaaf53e92b97a0952f2a",
+    "text": "Hier, Geld! Ich schalt ab!",
+    "duration": 2.037542,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.surrender.eject.0": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-pilots.pilot_lines.timid.surrender.eject.0.mp3",
+    "hash": "85836f1a316e6f9388fc7e0f2d0d3573e10032b718e3e92e2c160de191f5622d",
+    "text": "Fracht ist draußen! Nimm sie, nimm sie!",
+    "duration": 2.742875,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.surrender.eject.1": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-pilots.pilot_lines.timid.surrender.eject.1.mp3",
+    "hash": "90048f12fd5f671f0a637b5d1df97ecb0432ac5b4d87a153c4d1f6315d691883",
+    "text": "Ich werf alles raus! Nicht schießen!",
+    "duration": 2.4555,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.surrender.flee.0": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-pilots.pilot_lines.timid.surrender.flee.0.mp3",
+    "hash": "0ba59059fdf6745f1ef071029382908e4a23f5d3cf2c5b5b3d30c1b3dd49e9ab",
+    "text": "Ich hau ab! Ich hau ab! Komm mir nicht nach!",
+    "duration": 3.108583,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.surrender.flee.1": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-pilots.pilot_lines.timid.surrender.flee.1.mp3",
+    "hash": "bd77382693834f90d560533bcdb55f07132908c1c79adc13c14fb737d4659433",
+    "text": "Okay, du hast gewonnen! Ich bin weg!",
+    "duration": 2.925708,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.surrender.pay.0": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-pilots.pilot_lines.timid.surrender.pay.0.mp3",
+    "hash": "b9237887881566ce4f1cdb67ead446a6abbb45a225a3869ba87239f126f637f7",
+    "text": "Ich schick dir Credits! Hör einfach auf!",
+    "duration": 2.742875,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.surrender.pay.1": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-pilots.pilot_lines.timid.surrender.pay.1.mp3",
+    "hash": "de6be8e4ae316dd97e4abfef6fb8feb12e30107082634d3a8168a74b73c62bea",
+    "text": "Nimm das Geld! Alles!",
+    "duration": 1.802458,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.wary.0": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-pilots.pilot_lines.timid.wary.0.mp3",
+    "hash": "8fec28576b8683e010af1553d263d1215a3f31f32d1dd5a86848390adee9d0e9",
+    "text": "Ich bin dir schon einmal entkommen. Deine Tricks kenne ich jetzt.",
+    "duration": 3.78775,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.wary.1": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-pilots.pilot_lines.timid.wary.1.mp3",
+    "hash": "8f8de237b96905e9bcd5b7363217a0edcc7bc5126cd5cd8acbe51bee8f2a4cf6",
+    "text": "Du hast mich einmal überrascht. Kein zweites Mal.",
+    "duration": 3.343667,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.wary.2": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-pilots.pilot_lines.timid.wary.2.mp3",
+    "hash": "25768897bfe861ba16646291289a3b796db2a843598a6076c5c84644adba6664",
+    "text": "Bleib zurück – ich weiß noch, was du getan hast!",
+    "duration": 2.951833,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.worlddeeds.deed_lines.pirate.assist.0": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-worlddeeds.deed_lines.pirate.assist.0.mp3",
+    "hash": "fa8bd4b6612eb31ea0e9be2f56d7b106524a788919861aa3edf189d69fcefda9",
+    "text": "Wo sind jetzt deine Freunde von der Streife?",
+    "duration": 2.272667,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.worlddeeds.deed_lines.pirate.rescue.0": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-worlddeeds.deed_lines.pirate.rescue.0.mp3",
+    "hash": "b51f15d2829fb54d3fdd7401b8d303880dcde106d8a364d5ff867ab94cb9a5af",
+    "text": "Du hast uns die letzte Beute vermasselt!",
+    "duration": 2.533875,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.worlddeeds.deed_lines.pirate.rival.0": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-worlddeeds.deed_lines.pirate.rival.0.mp3",
+    "hash": "46371eebdff3e24d767af906cb4f1b472fe3f2f46ab64caa84c4ac7185424b7f",
+    "text": "Du hast meinen Flügelmann umgebracht. Das zahl ich dir heim.",
+    "duration": 3.9445,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.worlddeeds.deed_lines.pirate.rival.1": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-worlddeeds.deed_lines.pirate.rival.1.mp3",
+    "hash": "07156ab3ef1f608cb17641944dcca85de97056fe90df0118a8e2b1e74022ed08",
+    "text": "Verdammt. Du hast meinen Freund umgebracht.",
+    "duration": 3.186958,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.worlddeeds.deed_lines.pirate.warrant.0": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-worlddeeds.deed_lines.pirate.warrant.0.mp3",
+    "hash": "98830978a5d06b3e0e52d951cf18a6a637aeaab230505769a19275f1386379a6",
+    "text": "Bei der letzten Jagd hattest du Glück.",
+    "duration": 2.115917,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-b.worlddeeds.deed_lines.pirate.warrant.1": {
+    "file": "assets/audio/voice/de/pirate-timid-b/pilot-worlddeeds.deed_lines.pirate.warrant.1.mp3",
+    "hash": "d44dfd12c7cd16e53a7ccd9c045d552fd6913409728294580949e75eed1472bc",
+    "text": "Einen von uns hast du erwischt. Versuch’s bei mir.",
+    "duration": 2.8735,
+    "speaker": "pirate-timid-b",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.damageship.saypilotline.0": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-game.damageship.saypilotline.0.mp3",
+    "hash": "fd3ad17e9f9d3b37564b0aa5a02a3cac09b2443a9659d0b2fed084f8be9960ff",
+    "text": "Okay, okay! Triebwerke sind tot! Ich geb auf!",
+    "duration": 3.761625,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.gold_demand_lines.0": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-game.gold_demand_lines.0.mp3",
+    "hash": "05abffb94f288e67fde3889cfd7cabae6d4191b2a41199633decbd87ddd64384",
+    "text": "Wirf das Gold ab, dann kommen wir alle heil heim. Noch 9 Sekunden.",
+    "duration": 4.675917,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.gold_demand_lines.1": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-game.gold_demand_lines.1.mp3",
+    "hash": "de5922ca59e6c0cbc3452efe00b85e0817a9f872a19ab0bc366021a2160ed9a6",
+    "text": "Wir wissen, was du verkauft hast. Gold abwerfen, Schiff behalten. Noch 9 Sekunden.",
+    "duration": 5.564083,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.gold_demand_lines.2": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-game.gold_demand_lines.2.mp3",
+    "hash": "b0e0ddc29aeb50b6eec276e26342163fa48acb6780ea0b75cd9a1c8a9e53b025",
+    "text": "Das Syndikat will seinen Anteil. Wirf das Gold ab, oder wir holen es aus deinem Wrack. Noch 9 Sekunden.",
+    "duration": 6.687375,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.gold_demand_lines.3": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-game.gold_demand_lines.3.mp3",
+    "hash": "bccab297fa720af3f47a5b4ed3a95d5e8f2183479083b9f5c62b0e85110f1450",
+    "text": "Schöne Beute, Bergmann. Lass das Gold treiben, dann bleibt dein Lack heil. Noch 9 Sekunden.",
+    "duration": 6.034292,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.mug_empty_lines.0": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-game.mug_empty_lines.0.mp3",
+    "hash": "f6fd6a1e7a10729e35d9f9ee74fa60e3b7caa555b4d71b9b9e152a399eb2db6d",
+    "text": "Nichts zu holen. Verzieh dich, Raumfahrer.",
+    "duration": 2.8735,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.mug_empty_lines.1": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-game.mug_empty_lines.1.mp3",
+    "hash": "c601da5248a66dc271fd294009c93e7bc2577605583de486f6c3ad041cb1b4a5",
+    "text": "Leerer Frachtraum. Dafür verschwenden wir keine Munition – flieg weiter.",
+    "duration": 4.022875,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.mug_empty_lines.2": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-game.mug_empty_lines.2.mp3",
+    "hash": "0a23993c1916237e78fe4efe27e3e5da26ca6296652fbeaf648c10f9e538e50e",
+    "text": "Du bist unsere Zeit nicht wert. Verschwinde.",
+    "duration": 2.769,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.mug_scare_lines.0": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-game.mug_scare_lines.0.mp3",
+    "hash": "7830423b5524e5d1e24344e7d5f3b2b599317bc6552b021a680395c9ee9b8187",
+    "text": "Vergiss es – der wehrt sich. Wir suchen uns leichtere Beute.",
+    "duration": 3.9445,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.mug_scare_lines.1": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-game.mug_scare_lines.1.mp3",
+    "hash": "39f2bdc719bc3f7109eca2510cfc7e8f41716477d1986e0958b1507e5caab789",
+    "text": "Dafür riskiere ich keinen Hüllenschaden. Abdrehen!",
+    "duration": 3.186958,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.mug_scare_lines.2": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-game.mug_scare_lines.2.mp3",
+    "hash": "d7ae2754639908fb1565b47afd63949da84ba5917bc669e336270adbaf8b6e7a",
+    "text": "Die schießen zurück! Abbrechen, abbrechen!",
+    "duration": 2.769,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.opportunity_empty_lines.0": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-game.opportunity_empty_lines.0.mp3",
+    "hash": "16b3f97c09ea1c45f3e1a9c7397dc7657a180a5ae583172b6aa19f0324fd50d4",
+    "text": "Die ganze Arbeit für nichts? Hau ab.",
+    "duration": 2.925708,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.opportunity_empty_lines.1": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-game.opportunity_empty_lines.1.mp3",
+    "hash": "2fc0e21c07bfc781f23a94a042ccd9378d877bbbc2192449bc2ad3bb96edd8c8",
+    "text": "Nach all der Arbeit ein leerer Frachtraum. Mach dich vom Acker.",
+    "duration": 3.9445,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.opportunity_empty_lines.2": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-game.opportunity_empty_lines.2.mp3",
+    "hash": "992d461c952e57842ab6f9b57d2c1a0bca6e4b00846d198dee0a91581ca1f7d7",
+    "text": "So viel Arbeit und nichts dabei. Flieg weiter.",
+    "duration": 3.709417,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.pirate_chase_lines.timid.0": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-game.pirate_chase_lines.timid.0.mp3",
+    "hash": "d9916da03beb9c757518ee47916cf17fd24cd62ff086f75d05e9f96a30931c0d",
+    "text": "Halt Kurs, dann nehme ich nur die Fracht.",
+    "duration": 2.4555,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.pirate_chase_lines.timid.1": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-game.pirate_chase_lines.timid.1.mp3",
+    "hash": "f38a4584f71fa921957d51773d03a4b57c276b075555ccefa86d9603ae2eb5fa",
+    "text": "Langsamer. Ich will deinen Frachtraum, keinen Kampf.",
+    "duration": 3.474292,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.search_lost_hostile_lines.0": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-game.search_lost_hostile_lines.0.mp3",
+    "hash": "523dc0f744f213da6e46d4897f97d489b4490f0dec4f361754f13170c899773f",
+    "text": "Wo bist du hin? Zwischen den Felsen versteckst du dich nicht.",
+    "duration": 3.526542,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.search_lost_hostile_lines.1": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-game.search_lost_hostile_lines.1.mp3",
+    "hash": "44c1c64ce50430d3ad6abed35f39237a6edadcd5e61ec7d0279cebaef4e87287",
+    "text": "Kurz aus den Augen verloren. Ich finde dich wieder.",
+    "duration": 3.004083,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.search_lost_hostile_lines.2": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-game.search_lost_hostile_lines.2.mp3",
+    "hash": "eb6acd30621895d0b966d23355ada9810470f43980fd94a022edc1ec369600f5",
+    "text": "Entwischt, was? Weit genug bist du noch nicht.",
+    "duration": 3.056333,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.tactical_lines.cover.0": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-game.tactical_lines.cover.0.mp3",
+    "hash": "6c1136635fe165fa7c779c565be235f5de78e1bbcaf98c00b40999d894bc7cde",
+    "text": "Schilde brechen ein. Ich suche Deckung!",
+    "duration": 2.351042,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.tactical_lines.cover.1": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-game.tactical_lines.cover.1.mp3",
+    "hash": "c56ffcd5b1e91d072e35843e49ccc31ffac2395209aac42b0e6939143a6f8659",
+    "text": "Zu heiß! Ich gehe in Deckung.",
+    "duration": 2.089958,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.tactical_lines.cover.2": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-game.tactical_lines.cover.2.mp3",
+    "hash": "32a7cd17d74d4f96803bbd2ada06756ad5da6fe70864e123873f8e9d867a8945",
+    "text": "Gib mir Deckung. Die Schilde halten nicht.",
+    "duration": 2.50775,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.tactical_lines.drive.0": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-game.tactical_lines.drive.0.mp3",
+    "hash": "9f12f33b5dce76897a8a0e427c977c3e32447b8c58d20df0b9ccb410d379e671",
+    "text": "Antrieb getroffen. Nachbrenner aus!",
+    "duration": 2.533875,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.tactical_lines.drive.1": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-game.tactical_lines.drive.1.mp3",
+    "hash": "e3890cafd5036fd34dd9082edcc44a19f29160ab0d5e96f14a3a880f0319fe67",
+    "text": "Nachbrenner weg!",
+    "duration": 1.33225,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.tactical_lines.drive.2": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-game.tactical_lines.drive.2.mp3",
+    "hash": "13589d115202353fadeb68e65d379a03b3a3a7cdbc38cfaeb6f6da43d8d668fc",
+    "text": "Antrieb angeschlagen. Bin noch dabei.",
+    "duration": 2.351042,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.tactical_lines.flank.0": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-game.tactical_lines.flank.0.mp3",
+    "hash": "28051244cf217f1fc6887efaab8c88c6e0c979235dafd12b800cf4a2e8d414d4",
+    "text": "Ich fliege außen rum. Lenk sie ab!",
+    "duration": 2.220417,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.tactical_lines.flank.1": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-game.tactical_lines.flank.1.mp3",
+    "hash": "7c57d8cdc503852493304931096748be93116eba182c55ee01a4f1bdf9ec49be",
+    "text": "Zieh ihr Feuer auf dich. Ich greife von der Seite an.",
+    "duration": 3.056333,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.tactical_lines.flank.2": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-game.tactical_lines.flank.2.mp3",
+    "hash": "6bea3615b03b5fffeec86a2bc333071a6ddfbca9d5fa551342ac85684133e88d",
+    "text": "Bleib dran. Ich komme von der Seite.",
+    "duration": 2.220417,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.tactical_lines.guns.0": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-game.tactical_lines.guns.0.mp3",
+    "hash": "2439956b62284aa8653a9d7f5a80288b420b2d88bcedee9037a8d943aeff398b",
+    "text": "Die Backbordkanone setzt aus.",
+    "duration": 2.037542,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.tactical_lines.guns.1": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-game.tactical_lines.guns.1.mp3",
+    "hash": "d7f70daeef33793230af5981249283964fd002b3c5933d87d5edce58321a1e12",
+    "text": "Die Kanonen haben Aussetzer.",
+    "duration": 1.854708,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.tactical_lines.guns.2": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-game.tactical_lines.guns.2.mp3",
+    "hash": "3cc98ab58487cb989339486cb40ebdfefa87092f4cf7ea4216015a5ca408f2ac",
+    "text": "Jeder zweite Feuerstoß geht ins Leere.",
+    "duration": 2.533875,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.tactical_lines.kill.0": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-game.tactical_lines.kill.0.mp3",
+    "hash": "2332b7d594589b1ea5ae13c20c7bf7021d3f141caed9bf494e7214fbcda75eb6",
+    "text": "Einer weniger!",
+    "duration": 1.201958,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.tactical_lines.kill.1": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-game.tactical_lines.kill.1.mp3",
+    "hash": "5d979d325b7f372d87b195f74e60c11527235021102d1af2059aecaf80a07dee",
+    "text": "Den könnt ihr streichen.",
+    "duration": 1.3845,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.tactical_lines.kill.2": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-game.tactical_lines.kill.2.mp3",
+    "hash": "ea3881e6c1026c09dafd6e4121c4f8c0b1b8b917985d3187fbd41610000594cb",
+    "text": "Hab einen. Weiter.",
+    "duration": 1.3845,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.tactical_lines.spring.0": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-game.tactical_lines.spring.0.mp3",
+    "hash": "c63116ada7640cf6345159a9e547175d9403ff8225f40b371ead7facbba69c17",
+    "text": "Jetzt! Feuer!",
+    "duration": 1.671833,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.tactical_lines.spring.1": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-game.tactical_lines.spring.1.mp3",
+    "hash": "4765ab080bcedc86a4f46f68a1bdd0149c7d9d68872eaf221c287a4a92f6dfe0",
+    "text": "Da ist unser Ziel. Drauf!",
+    "duration": 1.854708,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.tactical_lines.spring.2": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-game.tactical_lines.spring.2.mp3",
+    "hash": "eed6d422a5fc1af306a21e552c367a0a1a48dd9fd39c04f63be910ef4ef29ef5",
+    "text": "Wie bestellt. Feuer frei!",
+    "duration": 2.115917,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.updatedynamicencounters.saypilotline.0": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-game.updatedynamicencounters.saypilotline.0.mp3",
+    "hash": "c5d6c07aead2db1132f44df3bb6d7e41b98571faf28b900abfe33e85d13ae7dd",
+    "text": "Nichts, wofür sich das Warten lohnt. Flieg weiter, Raumfahrer.",
+    "duration": 3.89225,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.game.updatedynamicencounters.saypilotline.1": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-game.updatedynamicencounters.saypilotline.0.mp3",
+    "hash": "c5d6c07aead2db1132f44df3bb6d7e41b98571faf28b900abfe33e85d13ae7dd",
+    "text": "Nichts, wofür sich das Warten lohnt. Flieg weiter, Raumfahrer.",
+    "duration": 3.89225,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.ace.gloat.0": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-pilots.pilot_lines.ace.gloat.0.mp3",
+    "hash": "562e5f9b8f9084e54ad9076efbdaf898fe0b4d5528cd9fd3153c45e2ce0253c3",
+    "text": "Du warst erledigt, sobald du dich mit mir angelegt hast.",
+    "duration": 3.474292,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.ace.gloat.1": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-pilots.pilot_lines.ace.gloat.1.mp3",
+    "hash": "98fc62b33fb58d737092d0ccc373c1f12ccd9375a85c957cdf39243bb8c9946b",
+    "text": "Du fällst auseinander.",
+    "duration": 1.567375,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.ace.gloat.2": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-pilots.pilot_lines.ace.gloat.2.mp3",
+    "hash": "43831e04f4b72322c279e01abf0d108e53a054356bc766ec25ca2ea48094eacc",
+    "text": "Ich kenne jeden deiner Züge.",
+    "duration": 2.037542,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.ace.taunt.0": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-pilots.pilot_lines.ace.taunt.0.mp3",
+    "hash": "f75aff64fa4b6fae003697c605293ea1700b33583453e121908abcf19944dc6c",
+    "text": "Zu langsam.",
+    "duration": 1.201958,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.ace.taunt.1": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-pilots.pilot_lines.ace.taunt.1.mp3",
+    "hash": "7d934998dd75c91736378450cdcfd633e6c1ae513c3541e131956f5d30088c71",
+    "text": "Den hast du nicht kommen sehen, was?",
+    "duration": 1.985333,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.ace.taunt.2": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-pilots.pilot_lines.ace.taunt.2.mp3",
+    "hash": "09ca2e372d7423ffeb4abc4581db7ab3f8aaa660882651753a09d6b674e649c2",
+    "text": "Du hättest fliehen sollen, solange du konntest.",
+    "duration": 2.586125,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.ace.taunt.3": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-pilots.pilot_lines.ace.taunt.3.mp3",
+    "hash": "6f3bf91c656e44262451dfb47c8422492631dbeb6301ba1841c5b1b3df499c56",
+    "text": "Dabei habe ich mich noch zurückgehalten.",
+    "duration": 2.168167,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.ace.taunt.4": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-pilots.pilot_lines.ace.taunt.4.mp3",
+    "hash": "604af32bcde8e2a9aeb0522b0c1a3903cac0df93e70d2f608a2b3bf33eb222a6",
+    "text": "Von deinem Kopfgeld gönne ich mir einen Drink.",
+    "duration": 2.586125,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.cargo.0": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-pilots.pilot_lines.timid.cargo.0.mp3",
+    "hash": "0b678a7127c5a8470d765a3c3fc497f8095da7a4444a26c881ba3b453027a3c8",
+    "text": "Behalte deine Fracht – lass mich einfach gehen!",
+    "duration": 2.925708,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.cargo.1": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-pilots.pilot_lines.timid.cargo.1.mp3",
+    "hash": "758d8f15676177abee399b02f73b175cb0ae953704cd9ce2d64baf43f50e7b09",
+    "text": "Ich will deine Fracht nicht, ich schwör's!",
+    "duration": 2.403292,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.cargo.2": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-pilots.pilot_lines.timid.cargo.2.mp3",
+    "hash": "92f007ca30cc604dd74d9875f3bd4760fd14ea1c9234a7f664ad58d9b2c589a6",
+    "text": "Ich rühre deine Fracht nicht an – nicht schießen!",
+    "duration": 2.925708,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.case.0": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-pilots.pilot_lines.timid.case.0.mp3",
+    "hash": "b510fb53edcd0ce930571081bc8e44f06e2c62c2d1b24d28b007d1a2e778f866",
+    "text": "Ich will deinen Koffer nicht! Lass mich gehen!",
+    "duration": 2.769,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.case.1": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-pilots.pilot_lines.timid.case.1.mp3",
+    "hash": "bb23ceac06402098e8480d39bc1d05f7125ba69b5318aae56284134fc6199b94",
+    "text": "Der Koffer ist mein Leben nicht wert!",
+    "duration": 2.220417,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.case.2": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-pilots.pilot_lines.timid.case.2.mp3",
+    "hash": "bf26d5218aa507b515f2de44127930122fe2fe93e4c8bb27bdc7e7cba8d5dbde",
+    "text": "Behalt deinen Koffer! Lass mich einfach in Ruhe!",
+    "duration": 2.925708,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.contact.0": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-pilots.pilot_lines.timid.contact.0.mp3",
+    "hash": "534e55630954ab7c3223abd0fc8c0ac6d3df8cd45e1fdbf2dc621f261044e2b9",
+    "text": "Bitte – ich will keinen Ärger.",
+    "duration": 2.220417,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.contact.1": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-pilots.pilot_lines.timid.contact.1.mp3",
+    "hash": "618908d6828cf183bbc9146cf58c80685573f8d445049ac5fd1bb3e8dfb79d5f",
+    "text": "Bleib weg. Ich warne dich.",
+    "duration": 2.220417,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.contact.2": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-pilots.pilot_lines.timid.contact.2.mp3",
+    "hash": "3b661b92f89b168cc2b2fa11b34f7b2639b1369e6d6f9c0f23a4165dd8df2314",
+    "text": "Ich bin nur auf der Durchreise – lass mich in Ruhe!",
+    "duration": 2.82125,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.contact.3": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-pilots.pilot_lines.timid.contact.3.mp3",
+    "hash": "447b24308625f2e1788e3900c05f38385c4038cf250e6fa60f4369d688ccd1c7",
+    "text": "Können wir nicht darüber reden?",
+    "duration": 1.619583,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.deference.0": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-pilots.pilot_lines.timid.deference.0.mp3",
+    "hash": "de250bcb5d337736505951bea5d198b28d71397d3b40fb36d1d57ed64ee82bbc",
+    "text": "Du hast mich einmal gehen lassen. Ich lege es nicht noch mal darauf an.",
+    "duration": 4.205708,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.deference.1": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-pilots.pilot_lines.timid.deference.1.mp3",
+    "hash": "fe33f0a44902c5b071bcd2efca62caf01bbaa69812e3a08eb67a49a29212c0a0",
+    "text": "Ich erinnere mich an dich. Bitte – ich will keinen Kampf.",
+    "duration": 4.075125,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.deference.2": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-pilots.pilot_lines.timid.deference.2.mp3",
+    "hash": "7f7a06a27bda56b7d77cfef8efe4d4988ae054f4e7c3c9b75168758d957e951b",
+    "text": "Du hast mich verschont. Ich verschwinde jetzt ganz leise.",
+    "duration": 3.84,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.distress.0": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-pilots.pilot_lines.timid.distress.0.mp3",
+    "hash": "c309799be8bfa00c5f75569926ec1f4c70e8e87273f2b09333a28d4fe8a68f94",
+    "text": "Mayday – ich bin getroffen! Ich bin getroffen!",
+    "duration": 3.369792,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.distress.1": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-pilots.pilot_lines.timid.distress.1.mp3",
+    "hash": "53de2f4b190520edc8ca3ae8cf366deea63ae1d29bac9dcf7aa68def119a5c63",
+    "text": "Ich werde von allen Seiten beschossen! Kann mir jemand helfen?",
+    "duration": 3.526542,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.distress.2": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-pilots.pilot_lines.timid.distress.2.mp3",
+    "hash": "13ccf01c49b528cc8b33155400d7ab2fb7024c26fe60f43c8423f0d235bce81b",
+    "text": "Das wird zu heiß – ich ziehe mich zurück!",
+    "duration": 2.533875,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.distress.3": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-pilots.pilot_lines.timid.distress.3.mp3",
+    "hash": "0cfdb7c43427b93ad542e009a9aa2fb657dacd21bc906ae6321f36291de6ca2f",
+    "text": "Deckungsfeuer! Ich hau ab!",
+    "duration": 2.089958,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.distress.4": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-pilots.pilot_lines.timid.distress.4.mp3",
+    "hash": "fbed545c7486e89dfe086f97584f1c7b9f5db2b01bba78cd2bcb91795a884477",
+    "text": "Dafür lohnt sich der Schrott nicht – ich breche ab!",
+    "duration": 2.82125,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.distress.5": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-pilots.pilot_lines.timid.distress.5.mp3",
+    "hash": "73c5b3dfae0ff13313f3ae5a09de7646ccc99db50e24c918f6f7a12775523b60",
+    "text": "Ich werde sie nicht los – bitte, irgendwer!",
+    "duration": 3.186958,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.greet.0": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-pilots.pilot_lines.timid.greet.0.mp3",
+    "hash": "935b232b7eb65aed8c81aa9364a8c1827c87c926c89cb883dfd13f699d954ea8",
+    "text": "Oh – hallo. Schöner Tag zum Fliegen.",
+    "duration": 2.82125,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.greet.1": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-pilots.pilot_lines.timid.greet.1.mp3",
+    "hash": "2724eb9ae6e65a01b50d165a07cc603d67c876bff2f0cd768d7b84d3ec99c826",
+    "text": "Nur auf der Durchreise. Schön, hier draußen ein anderes Schiff zu sehen.",
+    "duration": 3.9445,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.greet.2": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-pilots.pilot_lines.timid.greet.2.mp3",
+    "hash": "7594ea89fe2f084339760da6f65d37d2dc4f9674fb14bdba51a7c48255903d52",
+    "text": "Pass auf dich auf, Pilot.",
+    "duration": 1.567375,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.plead.0": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-pilots.pilot_lines.timid.plead.0.mp3",
+    "hash": "65d08782fdc4ff90166fc6387a355881fadff12de6d2fda98abc0756602d2ba0",
+    "text": "Bitte – ich bin erledigt, nicht schießen!",
+    "duration": 2.951833,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.plead.1": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-pilots.pilot_lines.timid.plead.1.mp3",
+    "hash": "ece5d68b358e566aacc9655dc9ec4300b1763886286617bfc5d2aa19fdaae082",
+    "text": "Ich hab aufgegeben, ich schwör's! Lass mich gehen!",
+    "duration": 3.369792,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.plead.2": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-pilots.pilot_lines.timid.plead.2.mp3",
+    "hash": "67bc40892d9478d7297ff586c469cf817cf0439bad39e93bb187337de1abf22d",
+    "text": "Der Kampf ist vorbei – bitte lass mich leben!",
+    "duration": 2.951833,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.pressed.0": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-pilots.pilot_lines.timid.pressed.0.mp3",
+    "hash": "8f010cde5d892fd0ccbb2f86a5d31da11dec8ad56398997fb015148c9f81ca50",
+    "text": "Ich flehe dich an – brich ab!",
+    "duration": 2.403292,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.pressed.1": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-pilots.pilot_lines.timid.pressed.1.mp3",
+    "hash": "1d7f5215f4297b241ff89f27083324cff4568157f25cd6bf7cf9871f2dcda094",
+    "text": "Dafür sterbe ich nicht!",
+    "duration": 1.671833,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.pressed.2": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-pilots.pilot_lines.timid.pressed.2.mp3",
+    "hash": "6b686de54310dc4ff9efa9c08f96239fee299c574d84c567b9972b4e3b6f9df4",
+    "text": "Bitte – ich will hier nur lebend raus!",
+    "duration": 2.586125,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.proximity.0": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-pilots.pilot_lines.timid.proximity.0.mp3",
+    "hash": "1b9f76f64bf78285ecd5f1b9f4a4690134df2dea6785b96026da575268c2ba49",
+    "text": "Bleib zurück – näher kommst du nicht!",
+    "duration": 2.220417,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.proximity.1": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-pilots.pilot_lines.timid.proximity.1.mp3",
+    "hash": "16d3a666047294868a94aa7ca035eeade689b93743572284ec53161fb8a76ac9",
+    "text": "Zu nah! Bleib weg!",
+    "duration": 1.854708,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.proximity.2": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-pilots.pilot_lines.timid.proximity.2.mp3",
+    "hash": "591059af2e3cd7bba3ed66de8d159836cf768b83b4874ed5d6a3325407d201f5",
+    "text": "Was willst du? Flieg einfach weiter, ja?",
+    "duration": 2.638375,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.rank.0": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-pilots.pilot_lines.timid.rank.0.mp3",
+    "hash": "b7f243542ed184c2701acab08641192dbf19d508d687653ec2d97153793d71f4",
+    "text": "Oh nein. Du bist das.",
+    "duration": 2.272667,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.rank.1": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-pilots.pilot_lines.timid.rank.1.mp3",
+    "hash": "25244d65482973ca6c0b4b5b40030772961eeac5290bd0fbfe5972655c2f9e1a",
+    "text": "Das Schiff kenn ich. Oh, verdammt.",
+    "duration": 2.742875,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.rank.2": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-pilots.pilot_lines.timid.rank.2.mp3",
+    "hash": "dbd711c7a083e5938488a40a8b891eb3302bee11c1e46fc32d390bcfaa53723d",
+    "text": "Warum ausgerechnet du?",
+    "duration": 1.933083,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.surrender.down.0": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-pilots.pilot_lines.timid.surrender.down.0.mp3",
+    "hash": "1ed39ada6c10aedcfb657d0825c5f95934a0f950aa81d803d0fc99b8ba140dde",
+    "text": "Ich schalt ab! Ich geb auf!",
+    "duration": 2.089958,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.surrender.down.1": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-pilots.pilot_lines.timid.surrender.down.1.mp3",
+    "hash": "cf45809a23fdc84fa1997604c4c6cf8a110c688b4932efdce48f65c05b8b130c",
+    "text": "Okay! Okay! Ich fahr runter!",
+    "duration": 2.638375,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.surrender.downeject.0": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-pilots.pilot_lines.timid.surrender.downeject.0.mp3",
+    "hash": "17229b2a05297668ba61b5029d96dc0af67b53a267ea7617c939d10a694946d6",
+    "text": "Fracht ist draußen, Energie ist aus! Bitte!",
+    "duration": 3.343667,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.surrender.downeject.1": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-pilots.pilot_lines.timid.surrender.downeject.1.mp3",
+    "hash": "885c6845768f48bb7535cc3e7fdee604a8c8e7cd4312600fa1d3ca23862e4b3b",
+    "text": "Ich kipp den Laderaum und schalt ab!",
+    "duration": 2.220417,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.surrender.downpay.0": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-pilots.pilot_lines.timid.surrender.downpay.0.mp3",
+    "hash": "9461ac4d79d093aadf43df115ed487c694b405e6143fc6c2b1fa64e52c073452",
+    "text": "Credits sind unterwegs, Energie ist aus! Bitte!",
+    "duration": 3.578792,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.surrender.downpay.1": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-pilots.pilot_lines.timid.surrender.downpay.1.mp3",
+    "hash": "117eb970d6d411e2bd3c487051b36f08fb6331adf27eeaaf53e92b97a0952f2a",
+    "text": "Hier, Geld! Ich schalt ab!",
+    "duration": 1.985333,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.surrender.eject.0": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-pilots.pilot_lines.timid.surrender.eject.0.mp3",
+    "hash": "85836f1a316e6f9388fc7e0f2d0d3573e10032b718e3e92e2c160de191f5622d",
+    "text": "Fracht ist draußen! Nimm sie, nimm sie!",
+    "duration": 2.82125,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.surrender.eject.1": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-pilots.pilot_lines.timid.surrender.eject.1.mp3",
+    "hash": "90048f12fd5f671f0a637b5d1df97ecb0432ac5b4d87a153c4d1f6315d691883",
+    "text": "Ich werf alles raus! Nicht schießen!",
+    "duration": 2.403292,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.surrender.flee.0": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-pilots.pilot_lines.timid.surrender.flee.0.mp3",
+    "hash": "0ba59059fdf6745f1ef071029382908e4a23f5d3cf2c5b5b3d30c1b3dd49e9ab",
+    "text": "Ich hau ab! Ich hau ab! Komm mir nicht nach!",
+    "duration": 3.239208,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.surrender.flee.1": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-pilots.pilot_lines.timid.surrender.flee.1.mp3",
+    "hash": "bd77382693834f90d560533bcdb55f07132908c1c79adc13c14fb737d4659433",
+    "text": "Okay, du hast gewonnen! Ich bin weg!",
+    "duration": 2.742875,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.surrender.pay.0": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-pilots.pilot_lines.timid.surrender.pay.0.mp3",
+    "hash": "b9237887881566ce4f1cdb67ead446a6abbb45a225a3869ba87239f126f637f7",
+    "text": "Ich schick dir Credits! Hör einfach auf!",
+    "duration": 2.638375,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.surrender.pay.1": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-pilots.pilot_lines.timid.surrender.pay.1.mp3",
+    "hash": "de6be8e4ae316dd97e4abfef6fb8feb12e30107082634d3a8168a74b73c62bea",
+    "text": "Nimm das Geld! Alles!",
+    "duration": 1.854708,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.wary.0": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-pilots.pilot_lines.timid.wary.0.mp3",
+    "hash": "8fec28576b8683e010af1553d263d1215a3f31f32d1dd5a86848390adee9d0e9",
+    "text": "Ich bin dir schon einmal entkommen. Deine Tricks kenne ich jetzt.",
+    "duration": 3.84,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.wary.1": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-pilots.pilot_lines.timid.wary.1.mp3",
+    "hash": "8f8de237b96905e9bcd5b7363217a0edcc7bc5126cd5cd8acbe51bee8f2a4cf6",
+    "text": "Du hast mich einmal überrascht. Kein zweites Mal.",
+    "duration": 3.422042,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.wary.2": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-pilots.pilot_lines.timid.wary.2.mp3",
+    "hash": "25768897bfe861ba16646291289a3b796db2a843598a6076c5c84644adba6664",
+    "text": "Bleib zurück – ich weiß noch, was du getan hast!",
+    "duration": 3.108583,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.worlddeeds.deed_lines.pirate.assist.0": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-worlddeeds.deed_lines.pirate.assist.0.mp3",
+    "hash": "fa8bd4b6612eb31ea0e9be2f56d7b106524a788919861aa3edf189d69fcefda9",
+    "text": "Wo sind jetzt deine Freunde von der Streife?",
+    "duration": 2.272667,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.worlddeeds.deed_lines.pirate.rescue.0": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-worlddeeds.deed_lines.pirate.rescue.0.mp3",
+    "hash": "b51f15d2829fb54d3fdd7401b8d303880dcde106d8a364d5ff867ab94cb9a5af",
+    "text": "Du hast uns die letzte Beute vermasselt!",
+    "duration": 2.586125,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.worlddeeds.deed_lines.pirate.rival.0": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-worlddeeds.deed_lines.pirate.rival.0.mp3",
+    "hash": "46371eebdff3e24d767af906cb4f1b472fe3f2f46ab64caa84c4ac7185424b7f",
+    "text": "Du hast meinen Flügelmann umgebracht. Das zahl ich dir heim.",
+    "duration": 3.99675,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.worlddeeds.deed_lines.pirate.rival.1": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-worlddeeds.deed_lines.pirate.rival.1.mp3",
+    "hash": "07156ab3ef1f608cb17641944dcca85de97056fe90df0118a8e2b1e74022ed08",
+    "text": "Verdammt. Du hast meinen Freund umgebracht.",
+    "duration": 3.108583,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.worlddeeds.deed_lines.pirate.warrant.0": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-worlddeeds.deed_lines.pirate.warrant.0.mp3",
+    "hash": "98830978a5d06b3e0e52d951cf18a6a637aeaab230505769a19275f1386379a6",
+    "text": "Bei der letzten Jagd hattest du Glück.",
+    "duration": 2.089958,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
+  "pirate-timid-c.worlddeeds.deed_lines.pirate.warrant.1": {
+    "file": "assets/audio/voice/de/pirate-timid-c/pilot-worlddeeds.deed_lines.pirate.warrant.1.mp3",
+    "hash": "d44dfd12c7cd16e53a7ccd9c045d552fd6913409728294580949e75eed1472bc",
+    "text": "Einen von uns hast du erwischt. Versuch’s bei mir.",
+    "duration": 2.8735,
+    "speaker": "pirate-timid-c",
+    "context": "radio"
+  },
   "pirate-veteran-a.careermemory.memory_lines.death.0": {
     "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.death.0.mp3",
     "hash": "912afa1307d92a3e83d8173c81c822a6371a3c03641754b1cfa75ea7f4fdfab5",
@@ -5245,6 +11261,22 @@ export const voiceManifest = {
     "hash": "9b715eed6ef7015b201441fd97eae6da6c941a99dce069dbbeb8429fe83dd2ad",
     "text": "Von Ash Register hab ich es gerade noch heim geschafft.",
     "duration": 2.925708,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-1fcd1d74f19c": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-1fcd1d74f19c.mp3",
+    "hash": "8dda4ff5fad995a415d85d311aa034ff2e57b49feb6bc9008b13caf40aea49d3",
+    "text": "Von Kestrel Gap hab ich es gerade noch heim geschafft.",
+    "duration": 2.8735,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-231e16361ddb": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-231e16361ddb.mp3",
+    "hash": "16bce382b6c977f3c50b5ec0f25887f5af6dfaad215377daaec19539c7776cae",
+    "text": "Von Watchfire hab ich es gerade noch heim geschafft.",
+    "duration": 2.638375,
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
@@ -5296,6 +11328,38 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-4126f2038bd3": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-4126f2038bd3.mp3",
+    "hash": "4db2353d779284d657e70b0b8acda77e65a68d971bd9c787e8fda0b725fab345",
+    "text": "Von Longwatch hab ich es gerade noch heim geschafft.",
+    "duration": 2.690625,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-42626f0af57a": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-42626f0af57a.mp3",
+    "hash": "72a8bfd575ff3ffb57bc06efac0b26cbbfb8dbc8755877fce7c340a422760fc0",
+    "text": "Von Triskel hab ich es gerade noch heim geschafft.",
+    "duration": 2.586125,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-4391cb22afd3": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-4391cb22afd3.mp3",
+    "hash": "91a82cd80c2031d730495de28cc8c1aae4ea67862895906c6c6192df706647cc",
+    "text": "Von Wardstone hab ich es gerade noch heim geschafft.",
+    "duration": 2.742875,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-450155e55f90": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-450155e55f90.mp3",
+    "hash": "92f697cba3a80c677a2e90cc5bd38d9241a88ec3574a99d702cac5f1a63aea74",
+    "text": "Von Crownlight hab ich es gerade noch heim geschafft.",
+    "duration": 2.690625,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
   "pirate-veteran-a.careermemory.memory_lines.fled.0.system-4671cee279d8": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.fled.0.system-4671cee279d8.mp3",
     "hash": "75d153d2a4963a59f6606811c7abcccd81062b85a93e5557703f8de0910ec94d",
@@ -5309,6 +11373,46 @@ export const voiceManifest = {
     "hash": "685370b2bdba95542d1039e6f737b5c891fcf8dc3b92e5d1bb2f76f68084900f",
     "text": "Von Keelward hab ich es gerade noch heim geschafft.",
     "duration": 2.690625,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-4ba0ca7bd8ad": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-4ba0ca7bd8ad.mp3",
+    "hash": "64bd05f7973a7566f1939035824b519315a793d1474ccf4687b1e54c6f0b3d31",
+    "text": "Von Bulwark hab ich es gerade noch heim geschafft.",
+    "duration": 2.638375,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-4fbdc62b041c": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-4fbdc62b041c.mp3",
+    "hash": "65e4c988895d513b18c71c1fb2ef197ca14a0e8a9e743b02118825822a1b3443",
+    "text": "Von Siltbank hab ich es gerade noch heim geschafft.",
+    "duration": 2.742875,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-4fe1a52ce7fa": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-4fe1a52ce7fa.mp3",
+    "hash": "82e74859cd32789832588e58d085cc65e59632cd4dfaa8b98fe67fa30149997d",
+    "text": "Von Serein hab ich es gerade noch heim geschafft.",
+    "duration": 2.403292,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-545d3d8573e4": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-545d3d8573e4.mp3",
+    "hash": "a0010434be5d95a985c7831863ec054de80de30a9af2211cab0925728325a866",
+    "text": "Von Crosswind hab ich es gerade noch heim geschafft.",
+    "duration": 2.742875,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-551911648188": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-551911648188.mp3",
+    "hash": "ef8c8b93bcf1b20b8f820e01111acce658cf3e86b3565b77eb91262c486de57e",
+    "text": "Von Breakwater hab ich es gerade noch heim geschafft.",
+    "duration": 2.742875,
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
@@ -5328,11 +11432,27 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-5f36b5fa4d70": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-5f36b5fa4d70.mp3",
+    "hash": "24a9f6b81698c5bbd5028de27389708c9070c9608647dc813bd364d9c91b3236",
+    "text": "Von Morrow hab ich es gerade noch heim geschafft.",
+    "duration": 2.4555,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
   "pirate-veteran-a.careermemory.memory_lines.fled.0.system-6764c4097ca2": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.fled.0.system-6764c4097ca2.mp3",
     "hash": "da975e583f68129e7785637b9e48b66a7d3192cb754327641c79827d63498db4",
     "text": "Von Ironlock hab ich es gerade noch heim geschafft.",
     "duration": 2.690625,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-6cea608a5911": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-6cea608a5911.mp3",
+    "hash": "5aad059129c4ef20fac013a843c2dc6faab48d932720aae47ed914355cc44e40",
+    "text": "Von Boreal hab ich es gerade noch heim geschafft.",
+    "duration": 2.533875,
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
@@ -5352,11 +11472,35 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-814f8f5f8164": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-814f8f5f8164.mp3",
+    "hash": "3896d0c081ce2b9945a894cf572b6bade7c8a9ce962267fd00232158b294e4de",
+    "text": "Von Parallax hab ich es gerade noch heim geschafft.",
+    "duration": 2.742875,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
   "pirate-veteran-a.careermemory.memory_lines.fled.0.system-84123ed06c23": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.fled.0.system-84123ed06c23.mp3",
     "hash": "8baaacf1058ef66b87f50f34592491a0a4f3eaca23a4e57d77b00eb13046ac1b",
     "text": "Von Ember Drift hab ich es gerade noch heim geschafft.",
     "duration": 2.769,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-841e7bce9a08": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-841e7bce9a08.mp3",
+    "hash": "9df04b12338da3c68e7b35209444a96dc46cafe9305f516db81da75d4eb5759d",
+    "text": "Von Harrowbank hab ich es gerade noch heim geschafft.",
+    "duration": 2.586125,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-8b4cb1d7a90f": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-8b4cb1d7a90f.mp3",
+    "hash": "779d0fe2e8214a77146cb0074b2d03e8ae64bc112e5c90fa2a70aa1949561fc4",
+    "text": "Von Helios Verge hab ich es gerade noch heim geschafft.",
+    "duration": 2.925708,
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
@@ -5376,6 +11520,14 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-96ed5cbf02a4": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-96ed5cbf02a4.mp3",
+    "hash": "7a2dae294e0a095dff18b537520960af291bcf4b72562d307bc2bc2837ae7819",
+    "text": "Von Torchline hab ich es gerade noch heim geschafft.",
+    "duration": 2.690625,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
   "pirate-veteran-a.careermemory.memory_lines.fled.0.system-9c1180e3cc17": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.fled.0.system-9c1180e3cc17.mp3",
     "hash": "27547006263cff7fe59b3f20123db600bd44d725599a955adb121c800cdde768",
@@ -5384,11 +11536,51 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-adaf87ca1028": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-adaf87ca1028.mp3",
+    "hash": "297683c37df0390fcde0140726ec835a3cf4e56da8a426b4a4d43b0216b31bcb",
+    "text": "Von Acheron hab ich es gerade noch heim geschafft.",
+    "duration": 2.690625,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-b1a4d08216c5": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-b1a4d08216c5.mp3",
+    "hash": "4b0b2f988b9e7192d6a30f3a3185e74c791f8233f155bf43eef9640900949836",
+    "text": "Von Slatefall hab ich es gerade noch heim geschafft.",
+    "duration": 2.742875,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-b857f05ca2f9": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-b857f05ca2f9.mp3",
+    "hash": "27a0cb7cf65481ec3a6bcb410d00a2e01f8bf071d444df694106c45b51580203",
+    "text": "Von Sable Cut hab ich es gerade noch heim geschafft.",
+    "duration": 2.586125,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
   "pirate-veteran-a.careermemory.memory_lines.fled.0.system-c4d1315ef932": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.fled.0.system-c4d1315ef932.mp3",
     "hash": "ca25874856279e6d19daa2c54a0fa1ffe27e0bfb6b7b763c65610aac9b018035",
     "text": "Von Horizon Drift hab ich es gerade noch heim geschafft.",
     "duration": 2.769,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-d35ca763f1cf": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-d35ca763f1cf.mp3",
+    "hash": "d764463072575b1cadc9f00e3aed20ad29e68ade81dc6083b935a77ba31928ba",
+    "text": "Von Saltvault hab ich es gerade noch heim geschafft.",
+    "duration": 2.638375,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-d58f29443238": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-d58f29443238.mp3",
+    "hash": "e474a5b18ab4edae0cbdf3a293b1b64c25b28ccd03fd15989578548289c81d85",
+    "text": "Von Spindle hab ich es gerade noch heim geschafft.",
+    "duration": 2.586125,
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
@@ -5405,6 +11597,22 @@ export const voiceManifest = {
     "hash": "7c1983d6f90f4efb84da36d1893851506ebd466d1277ba2a58acd6f6808a8fc4",
     "text": "Von Wardline hab ich es gerade noch heim geschafft.",
     "duration": 2.690625,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-e575f491c5f8": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-e575f491c5f8.mp3",
+    "hash": "131e675b8d302182cc3f9e149186697e8b9f31373ff6ea79c7f9d397eb8511e6",
+    "text": "Von Redwake hab ich es gerade noch heim geschafft.",
+    "duration": 2.533875,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-eb38f871c592": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-eb38f871c592.mp3",
+    "hash": "79458d3e9e9ed965315601ef298f7d0f49e1c60b90140489899fbbc0d6a380d5",
+    "text": "Von Argent hab ich es gerade noch heim geschafft.",
+    "duration": 2.4555,
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
@@ -5437,6 +11645,14 @@ export const voiceManifest = {
     "hash": "b195f4fe97456d0e1974c4947353d9f6e973cfeab12507247d4f8034e4de6200",
     "text": "Von Keelworks hab ich es gerade noch heim geschafft.",
     "duration": 2.690625,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.fled.0.system-faae7186de42": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.fled.0.system-faae7186de42.mp3",
+    "hash": "a01aed470a07e935ae65259d871679a832d963f58d0d14ee60953cc10d8f834b",
+    "text": "Von Lumen hab ich es gerade noch heim geschafft.",
+    "duration": 2.533875,
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
@@ -5848,6 +12064,14 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-050abeeaddb5": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-050abeeaddb5.mp3",
+    "hash": "69cd7191ad3abd4aafd6198a10656b483e0120a6c8d2f66f7589312ff3e54064",
+    "text": "In Ash Register hab ich dich treiben lassen.",
+    "duration": 2.50775,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
   "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-1fcd1d74f19c": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.killed-player.0.system-1fcd1d74f19c.mp3",
     "hash": "06aad12359f679941661629945df5e8b437c4f5d2615a9562cde0623a3ba2613",
@@ -5861,6 +12085,54 @@ export const voiceManifest = {
     "hash": "e3872a4ac77b2b8cc6bec67777874613e360ee29e45a3812a7666ff5f7964990",
     "text": "In Watchfire hab ich dich treiben lassen.",
     "duration": 2.351042,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-297fa03ced0b": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-297fa03ced0b.mp3",
+    "hash": "190f2d704ba6ff5750d673357346f18829c3783a4e0fc023311531b4590afeae",
+    "text": "In Anvil hab ich dich treiben lassen.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-2da5e2bef107": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-2da5e2bef107.mp3",
+    "hash": "5acba589786ad861fc3150390c61c3f39de69ad4af37c389018cb572e35d3331",
+    "text": "In Thalassa hab ich dich treiben lassen.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-2f34f236c256": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-2f34f236c256.mp3",
+    "hash": "25d3cb9ee780cc038518e2f799b192894e540707500e6fa2255a4ad0e233c04f",
+    "text": "In Unmoored hab ich dich treiben lassen.",
+    "duration": 2.324917,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-33bc51e8e728": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-33bc51e8e728.mp3",
+    "hash": "f85eb948f913aed7a269376d788f53acc39109fd482efbb94f08d62cd47cbc09",
+    "text": "In Dovetail hab ich dich treiben lassen.",
+    "duration": 2.220417,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-3b1e5b533abb": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-3b1e5b533abb.mp3",
+    "hash": "585919f5da981a8627e785a590397986c2f5e5ecf4cd4f08096e865cc3b26aa2",
+    "text": "In Meridian hab ich dich treiben lassen.",
+    "duration": 2.089958,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-3c521bf4e6fe": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-3c521bf4e6fe.mp3",
+    "hash": "2e55dab3124b6a0f453ef114500b214bd3de33b9ce8ec3f3963cf4299974f15b",
+    "text": "In Sidereal hab ich dich treiben lassen.",
+    "duration": 2.50775,
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
@@ -5893,6 +12165,22 @@ export const voiceManifest = {
     "hash": "f4675b4dae9e329e4aa7c811da3ec5b3320c4f5d02b8856a5cb3ab3fa0df6ffa",
     "text": "In Crownlight hab ich dich treiben lassen.",
     "duration": 2.272667,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-4671cee279d8": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-4671cee279d8.mp3",
+    "hash": "0162daa9f3056d3309fb6038e5ebb8c99b811ba00af3b4d7f8c3822c172ae2a1",
+    "text": "In Verdant hab ich dich treiben lassen.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-4b1c1a87a549": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-4b1c1a87a549.mp3",
+    "hash": "9519e373fb35ad387429f2906256cfc399060f5f6c0364967a354ed0527b360e",
+    "text": "In Keelward hab ich dich treiben lassen.",
+    "duration": 2.220417,
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
@@ -5936,11 +12224,35 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-5a6a759337a8": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-5a6a759337a8.mp3",
+    "hash": "02695e4d16e492e48c041351b51a13accb9bc09271fa77f51f4455bb493dbae7",
+    "text": "In Tripoint hab ich dich treiben lassen.",
+    "duration": 2.220417,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-5b5328749be7": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-5b5328749be7.mp3",
+    "hash": "345e92172d912aca2383b175eded1293fa98df2398fd24c0f38c42de54778512",
+    "text": "In Needlepoint hab ich dich treiben lassen.",
+    "duration": 2.324917,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
   "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-5f36b5fa4d70": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.killed-player.0.system-5f36b5fa4d70.mp3",
     "hash": "f44f7a916dbbc42803cc15c14cb41edf8df02f9cc34f1a8665769813475357e0",
     "text": "In Morrow hab ich dich treiben lassen.",
     "duration": 2.089958,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-6764c4097ca2": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-6764c4097ca2.mp3",
+    "hash": "c93e0cb9073fa7d4a0b3d956cbc9b7e906e2cdf839e20d4b153b0e032f215aff",
+    "text": "In Ironlock hab ich dich treiben lassen.",
+    "duration": 2.272667,
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
@@ -5952,11 +12264,35 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-6d25732a8c00": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-6d25732a8c00.mp3",
+    "hash": "e7bd308e2237b8b3b0263ff20a579aede0990fcbd9e62dc00275c80d7c5c82a3",
+    "text": "In Braidwater hab ich dich treiben lassen.",
+    "duration": 2.324917,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-7d2c14755389": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-7d2c14755389.mp3",
+    "hash": "e182d7b90099d3b599e12093f603c64055015ce76ddc824e248f394741286cbd",
+    "text": "In Hushstep hab ich dich treiben lassen.",
+    "duration": 2.272667,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
   "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-814f8f5f8164": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.killed-player.0.system-814f8f5f8164.mp3",
     "hash": "25b9565c61787a55a05f243e8d301ff5745ad1c1a4ba988a6ac1f4016096f9f0",
     "text": "In Parallax hab ich dich treiben lassen.",
     "duration": 2.324917,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-84123ed06c23": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-84123ed06c23.mp3",
+    "hash": "d323e486933e0af03ae61f52a2d2d056273409e6ec6be778daf9c183d5166e84",
+    "text": "In Ember Drift hab ich dich treiben lassen.",
+    "duration": 2.403292,
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
@@ -5976,11 +12312,35 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-8d35f8e03bca": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-8d35f8e03bca.mp3",
+    "hash": "0e472ec6cefc8ef8585a12a58610167067c8e50f5fbde403e8493bd1c14abd8b",
+    "text": "In Lazaret hab ich dich treiben lassen.",
+    "duration": 2.220417,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-8f518d3bedbf": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-8f518d3bedbf.mp3",
+    "hash": "7265487d0432ab42f8335438bd75a7235a72be98be6328f90efc69d824f08455",
+    "text": "In Coppercut hab ich dich treiben lassen.",
+    "duration": 2.220417,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
   "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-96ed5cbf02a4": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.killed-player.0.system-96ed5cbf02a4.mp3",
     "hash": "fce67b0445160759e360c045535595c1660c1fd51620f53c5f86103ec7684fce",
     "text": "In Torchline hab ich dich treiben lassen.",
     "duration": 2.324917,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-9c1180e3cc17": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-9c1180e3cc17.mp3",
+    "hash": "32cace2febbf98ca2b946a73cc7663cbadbf43ba9441b63943b617b08a1cb9c4",
+    "text": "In Pale Ring hab ich dich treiben lassen.",
+    "duration": 2.351042,
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
@@ -6008,6 +12368,14 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-c4d1315ef932": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-c4d1315ef932.mp3",
+    "hash": "499c14987a5cd5adfd100cedbff054b581af3a233598db8eaade0823bce6d018",
+    "text": "In Horizon Drift hab ich dich treiben lassen.",
+    "duration": 2.533875,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
   "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-d35ca763f1cf": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.killed-player.0.system-d35ca763f1cf.mp3",
     "hash": "df08d74f83cebd42352fdc2e821aac91333d9a2d3bc1bc55078d238156be3cd1",
@@ -6024,6 +12392,22 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-e1150860a97a": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-e1150860a97a.mp3",
+    "hash": "241e6caca2608280cf7f5b0fb5cfe4603837a9760077279ae41fd124624ab006",
+    "text": "In Vireo hab ich dich treiben lassen.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-e25d1e557114": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-e25d1e557114.mp3",
+    "hash": "d5f28ffac6d8d614c799446b5350546bf44e9d619085b3bf11b3037d5fa06923",
+    "text": "In Wardline hab ich dich treiben lassen.",
+    "duration": 2.220417,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
   "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-e575f491c5f8": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.killed-player.0.system-e575f491c5f8.mp3",
     "hash": "4d3402e4d776da75e171139d7ef63dbb421097c42d85e4224824c81ce2b32530",
@@ -6037,6 +12421,38 @@ export const voiceManifest = {
     "hash": "cd6b8a8eeeaa73db0ab176cc53fc1fff72e1cc80606f678d39a9630b20e243e9",
     "text": "In Argent hab ich dich treiben lassen.",
     "duration": 2.089958,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-eebc8586996c": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-eebc8586996c.mp3",
+    "hash": "ad86cf00c8ac47dc27fcb09bb4c0dbee13e2c06eaa5f61da6ea4421d3c873849",
+    "text": "In Farwatch hab ich dich treiben lassen.",
+    "duration": 2.220417,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-ef1d1f0ced68": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-ef1d1f0ced68.mp3",
+    "hash": "a13bbcb34f36ffaeb5893a91e4029ba3c06d9deb93c3865a37848916a72b3948",
+    "text": "In Latchkey hab ich dich treiben lassen.",
+    "duration": 2.324917,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-ef4152b8ba34": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-ef4152b8ba34.mp3",
+    "hash": "962c44466cb56ec23d3ed2bacc561f4ca573c9c66e313843ae882a228c40e4ed",
+    "text": "In Ringflame hab ich dich treiben lassen.",
+    "duration": 2.324917,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.killed-player.0.system-f04755b0cc52": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.killed-player.0.system-f04755b0cc52.mp3",
+    "hash": "322644fbecee6b290b89e93307f35b92f30eaa6247a9765a8d3eaa2539ff3a4c",
+    "text": "In Keelworks hab ich dich treiben lassen.",
+    "duration": 2.351042,
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
@@ -6448,6 +12864,14 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-050abeeaddb5": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-050abeeaddb5.mp3",
+    "hash": "07ead9050a4ee4a3c9e2143168e77a51d5f3ca61eb18113e0db15c4e5ac016c1",
+    "text": "In Ash Register bist du abgehauen.",
+    "duration": 2.272667,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
   "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-1fcd1d74f19c": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.player-ran.0.system-1fcd1d74f19c.mp3",
     "hash": "b326e3247f39ea32847b16d2db9eadde22fb5f6c619b68834e2a544b108b6d78",
@@ -6460,6 +12884,54 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.player-ran.0.system-231e16361ddb.mp3",
     "hash": "2a69c2ae082a6bafeae597ebe1cdcc360ac28c285848e06aceeb627583e64838",
     "text": "In Watchfire bist du abgehauen.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-297fa03ced0b": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-297fa03ced0b.mp3",
+    "hash": "43a3f4da6f7c6c1c633301aac60117bc1bbd98be5d87abc64458eaed5d09cff3",
+    "text": "In Anvil bist du abgehauen.",
+    "duration": 1.985333,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-2da5e2bef107": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-2da5e2bef107.mp3",
+    "hash": "66569e7f9b6b0b800342a5ece653674ef83e0b507849a7acf5d9028fd4490d0b",
+    "text": "In Thalassa bist du abgehauen.",
+    "duration": 2.037542,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-2f34f236c256": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-2f34f236c256.mp3",
+    "hash": "0b94726792db55288a6ce020775f4403b0efb6c4955a5f175b47752dfdd993dd",
+    "text": "In Unmoored bist du abgehauen.",
+    "duration": 2.037542,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-33bc51e8e728": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-33bc51e8e728.mp3",
+    "hash": "1f548045bb6a7ae587cd0f0d1f5bca578d5c9c2ef259fadc19e70cf6188978ab",
+    "text": "In Dovetail bist du abgehauen.",
+    "duration": 2.037542,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-3b1e5b533abb": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-3b1e5b533abb.mp3",
+    "hash": "dd1d1f7fe9f57dce9fca41987288016fe4747c3de42f3d7224a63256ec38851d",
+    "text": "In Meridian bist du abgehauen.",
+    "duration": 1.906958,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-3c521bf4e6fe": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-3c521bf4e6fe.mp3",
+    "hash": "6eaf2d5dadfe7c3c2b477240b6e723d44481c7300b0cd49a46d0b12b6aa92b49",
+    "text": "In Sidereal bist du abgehauen.",
     "duration": 2.115917,
     "speaker": "pirate-veteran-a",
     "context": "radio"
@@ -6493,6 +12965,22 @@ export const voiceManifest = {
     "hash": "e99e1a125ed9285def49298c83712076719ee8f90316f47a75fb8d0e71d97d8f",
     "text": "In Crownlight bist du abgehauen.",
     "duration": 2.089958,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-4671cee279d8": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-4671cee279d8.mp3",
+    "hash": "af9d8d7926c929ed054e82fbef757f41061ad8db043a91fe7e381ea3baac39c2",
+    "text": "In Verdant bist du abgehauen.",
+    "duration": 1.985333,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-4b1c1a87a549": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-4b1c1a87a549.mp3",
+    "hash": "70d02c79583a348720366a2145885e04b4699285c8d971701d45a2d772401c81",
+    "text": "In Keelward bist du abgehauen.",
+    "duration": 1.985333,
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
@@ -6536,11 +13024,35 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-5a6a759337a8": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-5a6a759337a8.mp3",
+    "hash": "7fc8c0a6942b39eff22ba568463a1e4a2338fd24c3cf5f3304d929ef276275bf",
+    "text": "In Tripoint bist du abgehauen.",
+    "duration": 2.089958,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-5b5328749be7": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-5b5328749be7.mp3",
+    "hash": "50c67f952b9305680605b603ee6e3d57ad83cb19a0c44144085b56fbbc894cd7",
+    "text": "In Needlepoint bist du abgehauen.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
   "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-5f36b5fa4d70": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.player-ran.0.system-5f36b5fa4d70.mp3",
     "hash": "94892992442ab165e3f204bef3d915453e6c670c6d1ff24e2e6d1cc87dd93132",
     "text": "In Morrow bist du abgehauen.",
     "duration": 1.854708,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-6764c4097ca2": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-6764c4097ca2.mp3",
+    "hash": "4a4e6a28ea62ed8dd6f5d4cb7c0b457017a7c2c9b8625bd43b04179ef2221464",
+    "text": "In Ironlock bist du abgehauen.",
+    "duration": 2.037542,
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
@@ -6552,11 +13064,35 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-6d25732a8c00": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-6d25732a8c00.mp3",
+    "hash": "16f5e34aec91be1480020c9f0ddfc3a3fc54f9b4dd02094151d382be440307c9",
+    "text": "In Braidwater bist du abgehauen.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-7d2c14755389": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-7d2c14755389.mp3",
+    "hash": "706801e5efee5a00e68f30b8f474ec6f46020fe834c5e5ef63404d0db44e5816",
+    "text": "In Hushstep bist du abgehauen.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
   "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-814f8f5f8164": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.player-ran.0.system-814f8f5f8164.mp3",
     "hash": "4f54080b33ae537578647239dee4a433c38d203994c4d216e796d015b4789a23",
     "text": "In Parallax bist du abgehauen.",
     "duration": 2.115917,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-84123ed06c23": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-84123ed06c23.mp3",
+    "hash": "e72b78f7dedc6289ad904fa703a8f5c7e2cf237fb43fd44c293d919485242123",
+    "text": "In Ember Drift bist du abgehauen.",
+    "duration": 2.168167,
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
@@ -6576,11 +13112,35 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-8d35f8e03bca": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-8d35f8e03bca.mp3",
+    "hash": "5c67a8ddfdc611b9cbdf37fcef2188f4be899a9eefcb422e64b8062f0b7107c1",
+    "text": "In Lazaret bist du abgehauen.",
+    "duration": 1.933083,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-8f518d3bedbf": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-8f518d3bedbf.mp3",
+    "hash": "535de8d559045718de25cb0fa906a938508c1b0426d67301dbcd5c479a16a71f",
+    "text": "In Coppercut bist du abgehauen.",
+    "duration": 2.089958,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
   "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-96ed5cbf02a4": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.player-ran.0.system-96ed5cbf02a4.mp3",
     "hash": "ee4baeb6d6974f127780b92f07822aa7616e9a259a70abdf76409fa6b8bf64f5",
     "text": "In Torchline bist du abgehauen.",
     "duration": 2.089958,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-9c1180e3cc17": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-9c1180e3cc17.mp3",
+    "hash": "4319a8734617e4a4d14f57a24e6f1cf960997160393c84f58093bbec17b4f945",
+    "text": "In Pale Ring bist du abgehauen.",
+    "duration": 1.985333,
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
@@ -6608,6 +13168,14 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-c4d1315ef932": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-c4d1315ef932.mp3",
+    "hash": "bf3f8aadc4d8b93c4966677b2af1c2729501eec684d837d2cf3cb4483907c456",
+    "text": "In Horizon Drift bist du abgehauen.",
+    "duration": 2.403292,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
   "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-d35ca763f1cf": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.player-ran.0.system-d35ca763f1cf.mp3",
     "hash": "d391ed5a3064ee8db91a5df47f0911baa03d5e1a1f2786a0b66759e4a4ff90e8",
@@ -6624,6 +13192,22 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-e1150860a97a": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-e1150860a97a.mp3",
+    "hash": "e5dd6341e65a3181373ba5285c8585da1e1513f224762f7859e6fbbf04aaed9f",
+    "text": "In Vireo bist du abgehauen.",
+    "duration": 1.985333,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-e25d1e557114": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-e25d1e557114.mp3",
+    "hash": "41c65ffcaf7de8d3ce8e700a6c5782819c0e9495939a7d5e85c487de4c8731af",
+    "text": "In Wardline bist du abgehauen.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
   "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-e575f491c5f8": {
     "file": "assets/audio/voice/de/pirate-veteran-a/careermemory.memory_lines.player-ran.0.system-e575f491c5f8.mp3",
     "hash": "340b2a372f33b33eae15f9ea574186ed5d4724392a44821611cb0c4a6741928c",
@@ -6637,6 +13221,38 @@ export const voiceManifest = {
     "hash": "a9fbc5eb83aaf1bd08fef5c1cdf8097d14cfa7c6db69b93a1846937d680be567",
     "text": "In Argent bist du abgehauen.",
     "duration": 1.802458,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-eebc8586996c": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-eebc8586996c.mp3",
+    "hash": "8b03155fa2583ae50a219197045ca5f754e4517d34bd31e11931e7b0ec02a9ec",
+    "text": "In Farwatch bist du abgehauen.",
+    "duration": 2.037542,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-ef1d1f0ced68": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-ef1d1f0ced68.mp3",
+    "hash": "c6686254e2b37497f37b0f82a39972f9171cf85fd9c9fd1a8c2160c5a2a0a581",
+    "text": "In Latchkey bist du abgehauen.",
+    "duration": 1.985333,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-ef4152b8ba34": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-ef4152b8ba34.mp3",
+    "hash": "f947ca6e5c5ad0ba2d741c081f7a0b09d98814fd7d3d5ed7e030528d9f66f332",
+    "text": "In Ringflame bist du abgehauen.",
+    "duration": 2.089958,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.careermemory.memory_lines.player-ran.0.system-f04755b0cc52": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-careermemory.memory_lines.player-ran.0.system-f04755b0cc52.mp3",
+    "hash": "83565244f5e45d9c964e749a93b9ea827481acad887964ed7b58193c791fecce",
+    "text": "In Keelworks bist du abgehauen.",
+    "duration": 2.115917,
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
@@ -7848,6 +14464,54 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-a",
     "context": "radio"
   },
+  "pirate-veteran-a.worlddeeds.deed_lines.pirate.assist.0": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-worlddeeds.deed_lines.pirate.assist.0.mp3",
+    "hash": "fa8bd4b6612eb31ea0e9be2f56d7b106524a788919861aa3edf189d69fcefda9",
+    "text": "Wo sind jetzt deine Freunde von der Streife?",
+    "duration": 2.324917,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.worlddeeds.deed_lines.pirate.rescue.0": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-worlddeeds.deed_lines.pirate.rescue.0.mp3",
+    "hash": "b51f15d2829fb54d3fdd7401b8d303880dcde106d8a364d5ff867ab94cb9a5af",
+    "text": "Du hast uns die letzte Beute vermasselt!",
+    "duration": 2.50775,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.worlddeeds.deed_lines.pirate.rival.0": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-worlddeeds.deed_lines.pirate.rival.0.mp3",
+    "hash": "46371eebdff3e24d767af906cb4f1b472fe3f2f46ab64caa84c4ac7185424b7f",
+    "text": "Du hast meinen Flügelmann umgebracht. Das zahl ich dir heim.",
+    "duration": 4.127375,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.worlddeeds.deed_lines.pirate.rival.1": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-worlddeeds.deed_lines.pirate.rival.1.mp3",
+    "hash": "07156ab3ef1f608cb17641944dcca85de97056fe90df0118a8e2b1e74022ed08",
+    "text": "Verdammt. Du hast meinen Freund umgebracht.",
+    "duration": 3.186958,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.worlddeeds.deed_lines.pirate.warrant.0": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-worlddeeds.deed_lines.pirate.warrant.0.mp3",
+    "hash": "98830978a5d06b3e0e52d951cf18a6a637aeaab230505769a19275f1386379a6",
+    "text": "Bei der letzten Jagd hattest du Glück.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
+  "pirate-veteran-a.worlddeeds.deed_lines.pirate.warrant.1": {
+    "file": "assets/audio/voice/de/pirate-veteran-a/pilot-worlddeeds.deed_lines.pirate.warrant.1.mp3",
+    "hash": "d44dfd12c7cd16e53a7ccd9c045d552fd6913409728294580949e75eed1472bc",
+    "text": "Einen von uns hast du erwischt. Versuch’s bei mir.",
+    "duration": 2.951833,
+    "speaker": "pirate-veteran-a",
+    "context": "radio"
+  },
   "pirate-veteran-b.careermemory.memory_lines.death.1": {
     "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.death.1.mp3",
     "hash": "e0fb4c78cc4d3b29d7d1e69df1372e80dd48b150151310df4cb26f5a03f5eb59",
@@ -7880,6 +14544,14 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-b",
     "context": "radio"
   },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-050abeeaddb5": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-050abeeaddb5.mp3",
+    "hash": "9b715eed6ef7015b201441fd97eae6da6c941a99dce069dbbeb8429fe83dd2ad",
+    "text": "Von Ash Register hab ich es gerade noch heim geschafft.",
+    "duration": 3.056333,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "pirate-veteran-b.careermemory.memory_lines.fled.0.system-1fcd1d74f19c": {
     "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.0.system-1fcd1d74f19c.mp3",
     "hash": "8dda4ff5fad995a415d85d311aa034ff2e57b49feb6bc9008b13caf40aea49d3",
@@ -7893,6 +14565,54 @@ export const voiceManifest = {
     "hash": "16bce382b6c977f3c50b5ec0f25887f5af6dfaad215377daaec19539c7776cae",
     "text": "Von Watchfire hab ich es gerade noch heim geschafft.",
     "duration": 2.82125,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-297fa03ced0b": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-297fa03ced0b.mp3",
+    "hash": "7f240082702d6b74ba6990040ec81451aa7c1a1fe3745eb556c7f065b73898d1",
+    "text": "Von Anvil hab ich es gerade noch heim geschafft.",
+    "duration": 2.638375,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-2da5e2bef107": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-2da5e2bef107.mp3",
+    "hash": "d732c75830625b232164add2afe15ff99d5297654ed2b194d7e20beb19d630dc",
+    "text": "Von Thalassa hab ich es gerade noch heim geschafft.",
+    "duration": 2.690625,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-2f34f236c256": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-2f34f236c256.mp3",
+    "hash": "a248ce1f189495bff991092def456b4171f9a935cf2faf383b80b243dfbe6998",
+    "text": "Von Unmoored hab ich es gerade noch heim geschafft.",
+    "duration": 2.690625,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-33bc51e8e728": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-33bc51e8e728.mp3",
+    "hash": "02b35ea15cce8fdd6293efecc5c7eeff92cbbebe9e4c9881b113da515bb21eaa",
+    "text": "Von Dovetail hab ich es gerade noch heim geschafft.",
+    "duration": 2.769,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-3b1e5b533abb": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-3b1e5b533abb.mp3",
+    "hash": "58d4cd160879589e6691f11794320ef482cee02720b249788d36bbe3a30ed5f3",
+    "text": "Von Meridian hab ich es gerade noch heim geschafft.",
+    "duration": 2.742875,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-3c521bf4e6fe": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-3c521bf4e6fe.mp3",
+    "hash": "dd1de8e6bf60de8684c4ab15a1a96f1b5821ff29fa297261f4a7967bc03e0e73",
+    "text": "Von Sidereal hab ich es gerade noch heim geschafft.",
+    "duration": 2.8735,
     "speaker": "pirate-veteran-b",
     "context": "radio"
   },
@@ -7925,6 +14645,22 @@ export const voiceManifest = {
     "hash": "92f697cba3a80c677a2e90cc5bd38d9241a88ec3574a99d702cac5f1a63aea74",
     "text": "Von Crownlight hab ich es gerade noch heim geschafft.",
     "duration": 2.742875,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-4671cee279d8": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-4671cee279d8.mp3",
+    "hash": "75d153d2a4963a59f6606811c7abcccd81062b85a93e5557703f8de0910ec94d",
+    "text": "Von Verdant hab ich es gerade noch heim geschafft.",
+    "duration": 2.690625,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-4b1c1a87a549": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-4b1c1a87a549.mp3",
+    "hash": "685370b2bdba95542d1039e6f737b5c891fcf8dc3b92e5d1bb2f76f68084900f",
+    "text": "Von Keelward hab ich es gerade noch heim geschafft.",
+    "duration": 2.690625,
     "speaker": "pirate-veteran-b",
     "context": "radio"
   },
@@ -7968,11 +14704,35 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-b",
     "context": "radio"
   },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-5a6a759337a8": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-5a6a759337a8.mp3",
+    "hash": "1f140bf28d826953db453eaf7167b4fe8faf2f5916336cc7758b56787e21a510",
+    "text": "Von Tripoint hab ich es gerade noch heim geschafft.",
+    "duration": 2.742875,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-5b5328749be7": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-5b5328749be7.mp3",
+    "hash": "ca64dd5eeca3cbc1dd2509c8e2d6b2413da08fbcfb941a3d5add6461654ad968",
+    "text": "Von Needlepoint hab ich es gerade noch heim geschafft.",
+    "duration": 2.8735,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "pirate-veteran-b.careermemory.memory_lines.fled.0.system-5f36b5fa4d70": {
     "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.0.system-5f36b5fa4d70.mp3",
     "hash": "24a9f6b81698c5bbd5028de27389708c9070c9608647dc813bd364d9c91b3236",
     "text": "Von Morrow hab ich es gerade noch heim geschafft.",
     "duration": 2.638375,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-6764c4097ca2": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-6764c4097ca2.mp3",
+    "hash": "da975e583f68129e7785637b9e48b66a7d3192cb754327641c79827d63498db4",
+    "text": "Von Ironlock hab ich es gerade noch heim geschafft.",
+    "duration": 2.586125,
     "speaker": "pirate-veteran-b",
     "context": "radio"
   },
@@ -7984,11 +14744,35 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-b",
     "context": "radio"
   },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-6d25732a8c00": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-6d25732a8c00.mp3",
+    "hash": "b8c76bf7190dbda4521afbc4a650c52c3c7dffa54009ee149049d04a5696eb31",
+    "text": "Von Braidwater hab ich es gerade noch heim geschafft.",
+    "duration": 2.8735,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-7d2c14755389": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-7d2c14755389.mp3",
+    "hash": "6bcac11f746f66992ff64eff29042e1f0d4f3124f01bd4a97c8a31584a46b407",
+    "text": "Von Hushstep hab ich es gerade noch heim geschafft.",
+    "duration": 2.82125,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "pirate-veteran-b.careermemory.memory_lines.fled.0.system-814f8f5f8164": {
     "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.0.system-814f8f5f8164.mp3",
     "hash": "3896d0c081ce2b9945a894cf572b6bade7c8a9ce962267fd00232158b294e4de",
     "text": "Von Parallax hab ich es gerade noch heim geschafft.",
     "duration": 2.769,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-84123ed06c23": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-84123ed06c23.mp3",
+    "hash": "8baaacf1058ef66b87f50f34592491a0a4f3eaca23a4e57d77b00eb13046ac1b",
+    "text": "Von Ember Drift hab ich es gerade noch heim geschafft.",
+    "duration": 2.82125,
     "speaker": "pirate-veteran-b",
     "context": "radio"
   },
@@ -8008,11 +14792,35 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-b",
     "context": "radio"
   },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-8d35f8e03bca": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-8d35f8e03bca.mp3",
+    "hash": "958fe6c00a50129d7246e189b0a3598b90d1b2a8bbd0f9a802e4a40c03079c61",
+    "text": "Von Lazaret hab ich es gerade noch heim geschafft.",
+    "duration": 2.769,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-8f518d3bedbf": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-8f518d3bedbf.mp3",
+    "hash": "25a02baf4b48f957d3e406696893928c01d34466f73c3be64bd8077d5cc911d0",
+    "text": "Von Coppercut hab ich es gerade noch heim geschafft.",
+    "duration": 2.742875,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "pirate-veteran-b.careermemory.memory_lines.fled.0.system-96ed5cbf02a4": {
     "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.0.system-96ed5cbf02a4.mp3",
     "hash": "7a2dae294e0a095dff18b537520960af291bcf4b72562d307bc2bc2837ae7819",
     "text": "Von Torchline hab ich es gerade noch heim geschafft.",
     "duration": 2.925708,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-9c1180e3cc17": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-9c1180e3cc17.mp3",
+    "hash": "27547006263cff7fe59b3f20123db600bd44d725599a955adb121c800cdde768",
+    "text": "Von Pale Ring hab ich es gerade noch heim geschafft.",
+    "duration": 2.8735,
     "speaker": "pirate-veteran-b",
     "context": "radio"
   },
@@ -8040,6 +14848,14 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-b",
     "context": "radio"
   },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-c4d1315ef932": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-c4d1315ef932.mp3",
+    "hash": "ca25874856279e6d19daa2c54a0fa1ffe27e0bfb6b7b763c65610aac9b018035",
+    "text": "Von Horizon Drift hab ich es gerade noch heim geschafft.",
+    "duration": 3.056333,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "pirate-veteran-b.careermemory.memory_lines.fled.0.system-d35ca763f1cf": {
     "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.0.system-d35ca763f1cf.mp3",
     "hash": "d764463072575b1cadc9f00e3aed20ad29e68ade81dc6083b935a77ba31928ba",
@@ -8056,6 +14872,22 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-b",
     "context": "radio"
   },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-e1150860a97a": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-e1150860a97a.mp3",
+    "hash": "1542640a0ba189dc7661342cf89f4377dd0bf7e206f5742cf2e3fab8e38f5cc9",
+    "text": "Von Vireo hab ich es gerade noch heim geschafft.",
+    "duration": 2.690625,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-e25d1e557114": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-e25d1e557114.mp3",
+    "hash": "7c1983d6f90f4efb84da36d1893851506ebd466d1277ba2a58acd6f6808a8fc4",
+    "text": "Von Wardline hab ich es gerade noch heim geschafft.",
+    "duration": 2.769,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "pirate-veteran-b.careermemory.memory_lines.fled.0.system-e575f491c5f8": {
     "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.fled.0.system-e575f491c5f8.mp3",
     "hash": "131e675b8d302182cc3f9e149186697e8b9f31373ff6ea79c7f9d397eb8511e6",
@@ -8069,6 +14901,38 @@ export const voiceManifest = {
     "hash": "79458d3e9e9ed965315601ef298f7d0f49e1c60b90140489899fbbc0d6a380d5",
     "text": "Von Argent hab ich es gerade noch heim geschafft.",
     "duration": 2.690625,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-eebc8586996c": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-eebc8586996c.mp3",
+    "hash": "937feb2a7c83a1a310196382c29955087d905fe91574d38b3ad6596a9e24740e",
+    "text": "Von Farwatch hab ich es gerade noch heim geschafft.",
+    "duration": 2.690625,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-ef1d1f0ced68": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-ef1d1f0ced68.mp3",
+    "hash": "896b376f58396391755b9d905698b4241ea7e4800622878d8c3618f9d00ec601",
+    "text": "Von Latchkey hab ich es gerade noch heim geschafft.",
+    "duration": 2.82125,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-ef4152b8ba34": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-ef4152b8ba34.mp3",
+    "hash": "46efba169653671a0fa1971790b9c3e7c5c07da7940ce5f7677566b7c4f19360",
+    "text": "Von Ringflame hab ich es gerade noch heim geschafft.",
+    "duration": 2.8735,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.fled.0.system-f04755b0cc52": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.fled.0.system-f04755b0cc52.mp3",
+    "hash": "b195f4fe97456d0e1974c4947353d9f6e973cfeab12507247d4f8034e4de6200",
+    "text": "Von Keelworks hab ich es gerade noch heim geschafft.",
+    "duration": 2.8735,
     "speaker": "pirate-veteran-b",
     "context": "radio"
   },
@@ -8504,6 +15368,22 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-b",
     "context": "radio"
   },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-1fcd1d74f19c": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-1fcd1d74f19c.mp3",
+    "hash": "06aad12359f679941661629945df5e8b437c4f5d2615a9562cde0623a3ba2613",
+    "text": "In Kestrel Gap hab ich dich treiben lassen.",
+    "duration": 2.533875,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-231e16361ddb": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-231e16361ddb.mp3",
+    "hash": "e3872a4ac77b2b8cc6bec67777874613e360ee29e45a3812a7666ff5f7964990",
+    "text": "In Watchfire hab ich dich treiben lassen.",
+    "duration": 2.403292,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-297fa03ced0b": {
     "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.0.system-297fa03ced0b.mp3",
     "hash": "190f2d704ba6ff5750d673357346f18829c3783a4e0fc023311531b4590afeae",
@@ -8552,6 +15432,38 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-b",
     "context": "radio"
   },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-4126f2038bd3": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-4126f2038bd3.mp3",
+    "hash": "7a7f841a8927a02bd1043e3499c4d03cf5720bca5f1ec23cbaaf4f9dab5d0579",
+    "text": "In Longwatch hab ich dich treiben lassen.",
+    "duration": 2.220417,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-42626f0af57a": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-42626f0af57a.mp3",
+    "hash": "28bf83cb80734ed3a65c42fd319bef74128438e449360b489575dcd583242da1",
+    "text": "In Triskel hab ich dich treiben lassen.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-4391cb22afd3": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-4391cb22afd3.mp3",
+    "hash": "0c8770d743cf38351f083086f57acf9c0cd9cfe315d76a6338580a902f903817",
+    "text": "In Wardstone hab ich dich treiben lassen.",
+    "duration": 2.324917,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-450155e55f90": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-450155e55f90.mp3",
+    "hash": "f4675b4dae9e329e4aa7c811da3ec5b3320c4f5d02b8856a5cb3ab3fa0df6ffa",
+    "text": "In Crownlight hab ich dich treiben lassen.",
+    "duration": 2.351042,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-4671cee279d8": {
     "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.0.system-4671cee279d8.mp3",
     "hash": "0162daa9f3056d3309fb6038e5ebb8c99b811ba00af3b4d7f8c3822c172ae2a1",
@@ -8565,6 +15477,46 @@ export const voiceManifest = {
     "hash": "9519e373fb35ad387429f2906256cfc399060f5f6c0364967a354ed0527b360e",
     "text": "In Keelward hab ich dich treiben lassen.",
     "duration": 2.324917,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-4ba0ca7bd8ad": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-4ba0ca7bd8ad.mp3",
+    "hash": "ab70988c4a69e0dfa00cb2aa079d98562f72a925bb150e2f7127dc87433d3eab",
+    "text": "In Bulwark hab ich dich treiben lassen.",
+    "duration": 2.272667,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-4fbdc62b041c": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-4fbdc62b041c.mp3",
+    "hash": "e80704a59b12308f41c17f93de65317af770d31ec94a000f6b2e7c57481217c5",
+    "text": "In Siltbank hab ich dich treiben lassen.",
+    "duration": 2.351042,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-4fe1a52ce7fa": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-4fe1a52ce7fa.mp3",
+    "hash": "1740984a3d815825cc4f166a010d765b28eb2c7d15f89503b761f51654d217c0",
+    "text": "In Serein hab ich dich treiben lassen.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-545d3d8573e4": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-545d3d8573e4.mp3",
+    "hash": "82fa62644a56517551f38f028d892e82947cb80cc5ad2baa987568fe0131607a",
+    "text": "In Crosswind hab ich dich treiben lassen.",
+    "duration": 2.272667,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-551911648188": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-551911648188.mp3",
+    "hash": "ef4f3fdd9b92f003401d1e8ee6cc614be0983e2a01277afa005d97e31253c5b4",
+    "text": "In Breakwater hab ich dich treiben lassen.",
+    "duration": 2.351042,
     "speaker": "pirate-veteran-b",
     "context": "radio"
   },
@@ -8584,11 +15536,27 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-b",
     "context": "radio"
   },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-5f36b5fa4d70": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-5f36b5fa4d70.mp3",
+    "hash": "f44f7a916dbbc42803cc15c14cb41edf8df02f9cc34f1a8665769813475357e0",
+    "text": "In Morrow hab ich dich treiben lassen.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-6764c4097ca2": {
     "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.0.system-6764c4097ca2.mp3",
     "hash": "c93e0cb9073fa7d4a0b3d956cbc9b7e906e2cdf839e20d4b153b0e032f215aff",
     "text": "In Ironlock hab ich dich treiben lassen.",
     "duration": 2.272667,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-6cea608a5911": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-6cea608a5911.mp3",
+    "hash": "de3d0b70e251a216fb1dfc97c07cf7a990b2ce3d1a826d17dae41a30e6249744",
+    "text": "In Boreal hab ich dich treiben lassen.",
+    "duration": 2.115917,
     "speaker": "pirate-veteran-b",
     "context": "radio"
   },
@@ -8608,11 +15576,35 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-b",
     "context": "radio"
   },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-814f8f5f8164": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-814f8f5f8164.mp3",
+    "hash": "25b9565c61787a55a05f243e8d301ff5745ad1c1a4ba988a6ac1f4016096f9f0",
+    "text": "In Parallax hab ich dich treiben lassen.",
+    "duration": 2.351042,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-84123ed06c23": {
     "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.0.system-84123ed06c23.mp3",
     "hash": "d323e486933e0af03ae61f52a2d2d056273409e6ec6be778daf9c183d5166e84",
     "text": "In Ember Drift hab ich dich treiben lassen.",
     "duration": 2.4555,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-841e7bce9a08": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-841e7bce9a08.mp3",
+    "hash": "ce870411595bc063a890abe13767ea2b28ca68e071dad290e8d391f759017b18",
+    "text": "In Harrowbank hab ich dich treiben lassen.",
+    "duration": 2.272667,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-8b4cb1d7a90f": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-8b4cb1d7a90f.mp3",
+    "hash": "0fa6415e364f4271b1b4bb8f1183c26c907f6991b68dd2b0cbe74acca1fbd9b8",
+    "text": "In Helios Verge hab ich dich treiben lassen.",
+    "duration": 2.586125,
     "speaker": "pirate-veteran-b",
     "context": "radio"
   },
@@ -8632,6 +15624,14 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-b",
     "context": "radio"
   },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-96ed5cbf02a4": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-96ed5cbf02a4.mp3",
+    "hash": "fce67b0445160759e360c045535595c1660c1fd51620f53c5f86103ec7684fce",
+    "text": "In Torchline hab ich dich treiben lassen.",
+    "duration": 2.272667,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-9c1180e3cc17": {
     "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.0.system-9c1180e3cc17.mp3",
     "hash": "32cace2febbf98ca2b946a73cc7663cbadbf43ba9441b63943b617b08a1cb9c4",
@@ -8640,11 +15640,51 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-b",
     "context": "radio"
   },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-adaf87ca1028": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-adaf87ca1028.mp3",
+    "hash": "f5210df5f65b78a395585c6b60b3737c918b01eaad17e68890972bd783b41c64",
+    "text": "In Acheron hab ich dich treiben lassen.",
+    "duration": 2.272667,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-b1a4d08216c5": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-b1a4d08216c5.mp3",
+    "hash": "804776af6d1bce9986a600c2b5052f3e2cbd018da2c787c545ce350875d4ce45",
+    "text": "In Slatefall hab ich dich treiben lassen.",
+    "duration": 2.272667,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-b857f05ca2f9": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-b857f05ca2f9.mp3",
+    "hash": "0eeea0596b720382bcc43e61d167942ec4d3ab2762fe5be5078c3898394181d8",
+    "text": "In Sable Cut hab ich dich treiben lassen.",
+    "duration": 2.4555,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-c4d1315ef932": {
     "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.killed-player.0.system-c4d1315ef932.mp3",
     "hash": "499c14987a5cd5adfd100cedbff054b581af3a233598db8eaade0823bce6d018",
     "text": "In Horizon Drift hab ich dich treiben lassen.",
     "duration": 2.586125,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-d35ca763f1cf": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-d35ca763f1cf.mp3",
+    "hash": "df08d74f83cebd42352fdc2e821aac91333d9a2d3bc1bc55078d238156be3cd1",
+    "text": "In Saltvault hab ich dich treiben lassen.",
+    "duration": 2.324917,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-d58f29443238": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-d58f29443238.mp3",
+    "hash": "069a6a561212ff2a6a87cdac22fcfd76b7eb1940da4be572d31f0a970a3c7eed",
+    "text": "In Spindle hab ich dich treiben lassen.",
+    "duration": 2.115917,
     "speaker": "pirate-veteran-b",
     "context": "radio"
   },
@@ -8661,6 +15701,22 @@ export const voiceManifest = {
     "hash": "d5f28ffac6d8d614c799446b5350546bf44e9d619085b3bf11b3037d5fa06923",
     "text": "In Wardline hab ich dich treiben lassen.",
     "duration": 2.220417,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-e575f491c5f8": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-e575f491c5f8.mp3",
+    "hash": "4d3402e4d776da75e171139d7ef63dbb421097c42d85e4224824c81ce2b32530",
+    "text": "In Redwake hab ich dich treiben lassen.",
+    "duration": 2.272667,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-eb38f871c592": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-eb38f871c592.mp3",
+    "hash": "cd6b8a8eeeaa73db0ab176cc53fc1fff72e1cc80606f678d39a9630b20e243e9",
+    "text": "In Argent hab ich dich treiben lassen.",
+    "duration": 2.168167,
     "speaker": "pirate-veteran-b",
     "context": "radio"
   },
@@ -8693,6 +15749,14 @@ export const voiceManifest = {
     "hash": "322644fbecee6b290b89e93307f35b92f30eaa6247a9765a8d3eaa2539ff3a4c",
     "text": "In Keelworks hab ich dich treiben lassen.",
     "duration": 2.403292,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.killed-player.0.system-faae7186de42": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.killed-player.0.system-faae7186de42.mp3",
+    "hash": "515771eaf9132f992546cb5a4cba250ade6adbdab7ea4d8bb0ba427d618ada12",
+    "text": "In Lumen hab ich dich treiben lassen.",
+    "duration": 2.115917,
     "speaker": "pirate-veteran-b",
     "context": "radio"
   },
@@ -9104,6 +16168,22 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-b",
     "context": "radio"
   },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-1fcd1d74f19c": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-1fcd1d74f19c.mp3",
+    "hash": "b326e3247f39ea32847b16d2db9eadde22fb5f6c619b68834e2a544b108b6d78",
+    "text": "In Kestrel Gap bist du abgehauen.",
+    "duration": 2.272667,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-231e16361ddb": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-231e16361ddb.mp3",
+    "hash": "2a69c2ae082a6bafeae597ebe1cdcc360ac28c285848e06aceeb627583e64838",
+    "text": "In Watchfire bist du abgehauen.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-297fa03ced0b": {
     "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.0.system-297fa03ced0b.mp3",
     "hash": "43a3f4da6f7c6c1c633301aac60117bc1bbd98be5d87abc64458eaed5d09cff3",
@@ -9152,6 +16232,38 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-b",
     "context": "radio"
   },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-4126f2038bd3": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-4126f2038bd3.mp3",
+    "hash": "0de76a34a7b94e395de1e258955b7beaca9610d6ccbe3851d8f901d810263adf",
+    "text": "In Longwatch bist du abgehauen.",
+    "duration": 1.985333,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-42626f0af57a": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-42626f0af57a.mp3",
+    "hash": "dbff7d326046ab0ef98a1845bf20f5f1b6d1cc3cca756dd3752fbaa763f32ff8",
+    "text": "In Triskel bist du abgehauen.",
+    "duration": 1.906958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-4391cb22afd3": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-4391cb22afd3.mp3",
+    "hash": "49d9dc0968776cd7344ae402042b94e9d1a03a0d2959b0f977f69659d3578de7",
+    "text": "In Wardstone bist du abgehauen.",
+    "duration": 2.089958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-450155e55f90": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-450155e55f90.mp3",
+    "hash": "e99e1a125ed9285def49298c83712076719ee8f90316f47a75fb8d0e71d97d8f",
+    "text": "In Crownlight bist du abgehauen.",
+    "duration": 2.115917,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-4671cee279d8": {
     "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.0.system-4671cee279d8.mp3",
     "hash": "af9d8d7926c929ed054e82fbef757f41061ad8db043a91fe7e381ea3baac39c2",
@@ -9165,6 +16277,46 @@ export const voiceManifest = {
     "hash": "70d02c79583a348720366a2145885e04b4699285c8d971701d45a2d772401c81",
     "text": "In Keelward bist du abgehauen.",
     "duration": 1.985333,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-4ba0ca7bd8ad": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-4ba0ca7bd8ad.mp3",
+    "hash": "363ddef09a2ee47e1d24de47e31597c368a8cbd9419abd02796e13a459d5a99b",
+    "text": "In Bulwark bist du abgehauen.",
+    "duration": 2.089958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-4fbdc62b041c": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-4fbdc62b041c.mp3",
+    "hash": "d822f6e944391327667e3b1a183b3597566983bcb1ab59b5f270aaf76f7685b3",
+    "text": "In Siltbank bist du abgehauen.",
+    "duration": 1.985333,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-4fe1a52ce7fa": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-4fe1a52ce7fa.mp3",
+    "hash": "52477d0e6c822fcc2efc0020c3a81a3e0dc9541480e86b5ec3d0724368a0af22",
+    "text": "In Serein bist du abgehauen.",
+    "duration": 1.854708,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-545d3d8573e4": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-545d3d8573e4.mp3",
+    "hash": "a6778c585b8d549877679041059212c350e55fc9b0ae8680d075730f7927cca1",
+    "text": "In Crosswind bist du abgehauen.",
+    "duration": 2.089958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-551911648188": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-551911648188.mp3",
+    "hash": "4a848f5f24ac0b4238adfa3ea04bc4bde13db2af4b4ee2709897db8bf83fb4e0",
+    "text": "In Breakwater bist du abgehauen.",
+    "duration": 2.089958,
     "speaker": "pirate-veteran-b",
     "context": "radio"
   },
@@ -9184,11 +16336,27 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-b",
     "context": "radio"
   },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-5f36b5fa4d70": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-5f36b5fa4d70.mp3",
+    "hash": "94892992442ab165e3f204bef3d915453e6c670c6d1ff24e2e6d1cc87dd93132",
+    "text": "In Morrow bist du abgehauen.",
+    "duration": 1.854708,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-6764c4097ca2": {
     "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.0.system-6764c4097ca2.mp3",
     "hash": "4a4e6a28ea62ed8dd6f5d4cb7c0b457017a7c2c9b8625bd43b04179ef2221464",
     "text": "In Ironlock bist du abgehauen.",
     "duration": 2.089958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-6cea608a5911": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-6cea608a5911.mp3",
+    "hash": "7b48d7414e60efce4fb6188b2f32eac9c7ff55cb42109ce4e81f59a594b49786",
+    "text": "In Boreal bist du abgehauen.",
+    "duration": 1.985333,
     "speaker": "pirate-veteran-b",
     "context": "radio"
   },
@@ -9208,11 +16376,35 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-b",
     "context": "radio"
   },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-814f8f5f8164": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-814f8f5f8164.mp3",
+    "hash": "4f54080b33ae537578647239dee4a433c38d203994c4d216e796d015b4789a23",
+    "text": "In Parallax bist du abgehauen.",
+    "duration": 2.220417,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-84123ed06c23": {
     "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.0.system-84123ed06c23.mp3",
     "hash": "e72b78f7dedc6289ad904fa703a8f5c7e2cf237fb43fd44c293d919485242123",
     "text": "In Ember Drift bist du abgehauen.",
     "duration": 2.220417,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-841e7bce9a08": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-841e7bce9a08.mp3",
+    "hash": "355e3ae68834b443aecfe94c06e32f821b39b9585311666b7aab4722ac29d047",
+    "text": "In Harrowbank bist du abgehauen.",
+    "duration": 2.037542,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-8b4cb1d7a90f": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-8b4cb1d7a90f.mp3",
+    "hash": "4b4560615c4f36d612146ba4656751276b0645e0b039a316d54cdd46ff201701",
+    "text": "In Helios Verge bist du abgehauen.",
+    "duration": 2.351042,
     "speaker": "pirate-veteran-b",
     "context": "radio"
   },
@@ -9232,6 +16424,14 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-b",
     "context": "radio"
   },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-96ed5cbf02a4": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-96ed5cbf02a4.mp3",
+    "hash": "ee4baeb6d6974f127780b92f07822aa7616e9a259a70abdf76409fa6b8bf64f5",
+    "text": "In Torchline bist du abgehauen.",
+    "duration": 2.037542,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-9c1180e3cc17": {
     "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.0.system-9c1180e3cc17.mp3",
     "hash": "4319a8734617e4a4d14f57a24e6f1cf960997160393c84f58093bbec17b4f945",
@@ -9240,11 +16440,51 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-b",
     "context": "radio"
   },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-adaf87ca1028": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-adaf87ca1028.mp3",
+    "hash": "75f578f34ce74b2581b349c37c146d0cacda732d36ca83ade13f72318499018f",
+    "text": "In Acheron bist du abgehauen.",
+    "duration": 2.037542,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-b1a4d08216c5": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-b1a4d08216c5.mp3",
+    "hash": "9a2bbd737c481d1272b52fb439df62e834cb02069d687dc196bd5e9c44f560f3",
+    "text": "In Slatefall bist du abgehauen.",
+    "duration": 2.220417,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-b857f05ca2f9": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-b857f05ca2f9.mp3",
+    "hash": "eb370c9121242418232f335b9e72c0602fd2487d46aead9a4f2da8baa64a1883",
+    "text": "In Sable Cut bist du abgehauen.",
+    "duration": 2.168167,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-c4d1315ef932": {
     "file": "assets/audio/voice/de/pirate-veteran-b/careermemory.memory_lines.player-ran.0.system-c4d1315ef932.mp3",
     "hash": "bf3f8aadc4d8b93c4966677b2af1c2729501eec684d837d2cf3cb4483907c456",
     "text": "In Horizon Drift bist du abgehauen.",
     "duration": 2.324917,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-d35ca763f1cf": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-d35ca763f1cf.mp3",
+    "hash": "d391ed5a3064ee8db91a5df47f0911baa03d5e1a1f2786a0b66759e4a4ff90e8",
+    "text": "In Saltvault bist du abgehauen.",
+    "duration": 2.089958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-d58f29443238": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-d58f29443238.mp3",
+    "hash": "025ea6a7f1b9a87a7c629b8f285fa03660bb55fa43009ae6a75ffc2b915f7bbc",
+    "text": "In Spindle bist du abgehauen.",
+    "duration": 1.985333,
     "speaker": "pirate-veteran-b",
     "context": "radio"
   },
@@ -9261,6 +16501,22 @@ export const voiceManifest = {
     "hash": "41c65ffcaf7de8d3ce8e700a6c5782819c0e9495939a7d5e85c487de4c8731af",
     "text": "In Wardline bist du abgehauen.",
     "duration": 1.985333,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-e575f491c5f8": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-e575f491c5f8.mp3",
+    "hash": "340b2a372f33b33eae15f9ea574186ed5d4724392a44821611cb0c4a6741928c",
+    "text": "In Redwake bist du abgehauen.",
+    "duration": 2.037542,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-eb38f871c592": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-eb38f871c592.mp3",
+    "hash": "a9fbc5eb83aaf1bd08fef5c1cdf8097d14cfa7c6db69b93a1846937d680be567",
+    "text": "In Argent bist du abgehauen.",
+    "duration": 1.906958,
     "speaker": "pirate-veteran-b",
     "context": "radio"
   },
@@ -9293,6 +16549,14 @@ export const voiceManifest = {
     "hash": "83565244f5e45d9c964e749a93b9ea827481acad887964ed7b58193c791fecce",
     "text": "In Keelworks bist du abgehauen.",
     "duration": 2.168167,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.careermemory.memory_lines.player-ran.0.system-faae7186de42": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-careermemory.memory_lines.player-ran.0.system-faae7186de42.mp3",
+    "hash": "867dc606ef8bba1833abdeb9a9f9f124b7090991c3d55e206e9292967d0068b6",
+    "text": "In Lumen bist du abgehauen.",
+    "duration": 1.854708,
     "speaker": "pirate-veteran-b",
     "context": "radio"
   },
@@ -10136,11 +17400,67 @@ export const voiceManifest = {
     "speaker": "pirate-veteran-b",
     "context": "radio"
   },
+  "pirate-veteran-b.routeradio.skirmish.thanks.pirates": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-routeradio.skirmish.thanks.pirates.mp3",
+    "hash": "fecb2ab758fcf91d796d2ec5f22450a2de4a02c3951c9faab0ab0abe8476b55d",
+    "text": "Ha! Mit uns kannst du jederzeit fliegen.",
+    "duration": 3.004083,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.worlddeeds.deed_lines.pirate.assist.0": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-worlddeeds.deed_lines.pirate.assist.0.mp3",
+    "hash": "fa8bd4b6612eb31ea0e9be2f56d7b106524a788919861aa3edf189d69fcefda9",
+    "text": "Wo sind jetzt deine Freunde von der Streife?",
+    "duration": 2.272667,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.worlddeeds.deed_lines.pirate.rescue.0": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-worlddeeds.deed_lines.pirate.rescue.0.mp3",
+    "hash": "b51f15d2829fb54d3fdd7401b8d303880dcde106d8a364d5ff867ab94cb9a5af",
+    "text": "Du hast uns die letzte Beute vermasselt!",
+    "duration": 2.4555,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.worlddeeds.deed_lines.pirate.rival.0": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-worlddeeds.deed_lines.pirate.rival.0.mp3",
+    "hash": "46371eebdff3e24d767af906cb4f1b472fe3f2f46ab64caa84c4ac7185424b7f",
+    "text": "Du hast meinen Flügelmann umgebracht. Das zahl ich dir heim.",
+    "duration": 3.89225,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.worlddeeds.deed_lines.pirate.rival.1": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-worlddeeds.deed_lines.pirate.rival.1.mp3",
+    "hash": "07156ab3ef1f608cb17641944dcca85de97056fe90df0118a8e2b1e74022ed08",
+    "text": "Verdammt. Du hast meinen Freund umgebracht.",
+    "duration": 3.186958,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.worlddeeds.deed_lines.pirate.warrant.0": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-worlddeeds.deed_lines.pirate.warrant.0.mp3",
+    "hash": "98830978a5d06b3e0e52d951cf18a6a637aeaab230505769a19275f1386379a6",
+    "text": "Bei der letzten Jagd hattest du Glück.",
+    "duration": 2.037542,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
+  "pirate-veteran-b.worlddeeds.deed_lines.pirate.warrant.1": {
+    "file": "assets/audio/voice/de/pirate-veteran-b/pilot-worlddeeds.deed_lines.pirate.warrant.1.mp3",
+    "hash": "d44dfd12c7cd16e53a7ccd9c045d552fd6913409728294580949e75eed1472bc",
+    "text": "Einen von uns hast du erwischt. Versuch’s bei mir.",
+    "duration": 2.925708,
+    "speaker": "pirate-veteran-b",
+    "context": "radio"
+  },
   "rae-gonto.palesurvey.rae-gonto.lines.0": {
     "file": "assets/audio/voice/de/rae-gonto/palesurvey.rae-gonto.lines.0.mp3",
-    "hash": "b1eda10eb2f5817db13b7ea8b5a94e7ca391ef333315b2e988e7bb1fc4b22073",
-    "text": "Eine Uhr hat sich auf der Messstrecke losgerissen. Ihr Protokoll und die beiden Zeitbojen ergeben noch immer dieselbe Peilung nach Longwatch. Alle drei findest du auf der weltraumzugewandten Seite von Vernier.",
-    "duration": 11.650625,
+    "hash": "8d6bc497a587bd97b352fd3f5a6e721bbbce163ed20f6a7991ae2f1828bf5dec",
+    "text": "Über Vernier hat sich eine Uhr losgerissen. Für Longwatch kriege ich damit immer noch dieselbe Peilung wie mit den beiden Bojen.",
+    "duration": 7.000833,
     "speaker": "rae-gonto",
     "context": "station"
   },
@@ -10148,23 +17468,231 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/rae-gonto/passagediscovery.rumourlines.sidereal--longwatch.0.mp3",
     "hash": "d7df0ef993a915770f65342366b92d3ebcf68ab439d70ea463f69749b4c11fcf",
     "text": "Meine Uhr ging bei Vernier Range eine Minute nach. Die beiden Bojen liefen genau im Takt.",
-    "duration": 5.746958,
+    "duration": 5.617958,
+    "speaker": "rae-gonto",
+    "context": "station"
+  },
+  "rae-gonto.passagediscovery.rumourlines.sidereal--longwatch.1": {
+    "file": "assets/audio/voice/de/rae-gonto/passagediscovery.rumourlines.sidereal--longwatch.1.mp3",
+    "hash": "448773dfb3ac6bcd6159d6b14e3e88afc8c1f989c33fe47228a36bcc4b27bfb7",
+    "text": "Nach der Uhr, die sich bei Vernier losgerissen hat, haben früher die Fähren nach Longwatch ihren Kurs bestimmt.",
+    "duration": 5.982042,
     "speaker": "rae-gonto",
     "context": "station"
   },
   "rae-gonto.ui.dialogueresponse.2": {
     "file": "assets/audio/voice/de/rae-gonto/ui.dialogueresponse.2.mp3",
-    "hash": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc",
-    "text": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
-    "duration": 4.675917,
+    "hash": "d1d2cef3342d61bdaf9479cf14b94b9c533367605581788f810347dd2377d205",
+    "text": "Nichts Neues am Brett.",
+    "duration": 1.489958,
     "speaker": "rae-gonto",
+    "context": "station"
+  },
+  "rae-gonto.ui.dialogueresponse.5": {
+    "file": "assets/audio/voice/de/rae-gonto/ui.dialogueresponse.5.mp3",
+    "hash": "e58d00b3d350e77676209eb1418839d0c8611cb860f3deeaae2593f11acba10e",
+    "text": "Schon wieder da? Dein Auftrag ist noch offen.",
+    "duration": 2.8735,
+    "speaker": "rae-gonto",
+    "context": "station"
+  },
+  "rae-gonto.ui.dialogueresponse.6": {
+    "file": "assets/audio/voice/de/rae-gonto/ui.dialogueresponse.6.mp3",
+    "hash": "9d1818628c901692bcd20f1854967d8651ad4990b33d77ffa21fc369711d1cab",
+    "text": "Was brauchst du?",
+    "duration": 0.966542,
+    "speaker": "rae-gonto",
+    "context": "station"
+  },
+  "rae-gonto.worlddeeds.deed_lines.patron.assist.0": {
+    "file": "assets/audio/voice/de/rae-gonto/worlddeeds.deed_lines.patron.assist.0.mp3",
+    "hash": "ee7702f956c305aad6f2786af66874e64f2bcd75e344c549818c0c26a20e28d1",
+    "text": "Du hast wohl eine Streife rausgehauen. Sonst läuft das ja umgekehrt.",
+    "duration": 3.89225,
+    "speaker": "rae-gonto",
+    "context": "station"
+  },
+  "rae-gonto.worlddeeds.deed_lines.patron.busted.0": {
+    "file": "assets/audio/voice/de/rae-gonto/worlddeeds.deed_lines.patron.busted.0.mp3",
+    "hash": "f81ca19fa3fad904fe93b089fec611f8a710b37223180c7000e3b2a35369b5c2",
+    "text": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt.",
+    "duration": 4.205708,
+    "speaker": "rae-gonto",
+    "context": "station"
+  },
+  "rae-gonto.worlddeeds.deed_lines.patron.cleared.0": {
+    "file": "assets/audio/voice/de/rae-gonto/worlddeeds.deed_lines.patron.cleared.0.mp3",
+    "hash": "995046fb3bceaa32dc02e3c6581b21de0d7daccbcd0dcdbce4a32f1e8527460e",
+    "text": "Zum ersten Mal seit Wochen bin ich hier allein durchgeflogen. Ich schulde dir wohl einen Drink.",
+    "duration": 5.4335,
+    "speaker": "rae-gonto",
+    "context": "station"
+  },
+  "rae-gonto.worlddeeds.deed_lines.patron.nest.0": {
+    "file": "assets/audio/voice/de/rae-gonto/worlddeeds.deed_lines.patron.nest.0.mp3",
+    "hash": "a13c670cd3619284646522041d1a95466b27c7e6ad933b09a2a3bea1f56c91f4",
+    "text": "Zwei Frachter in einer Nacht überfallen. Die Talons haben ein Nest an einem der Tore.",
+    "duration": 4.911042,
+    "speaker": "rae-gonto",
+    "context": "station"
+  },
+  "rae-gonto.worlddeeds.deed_lines.patron.refused.0": {
+    "file": "assets/audio/voice/de/rae-gonto/worlddeeds.deed_lines.patron.refused.0.mp3",
+    "hash": "1187c8a9f45dfa211aec7c8d0f1a0edb8358f175e460a46d68d63114fc1dbc3b",
+    "text": "Hier haben sich zwei von der Streife gestritten, warum du nicht angehalten hast.",
+    "duration": 4.179583,
+    "speaker": "rae-gonto",
+    "context": "station"
+  },
+  "rae-gonto.worlddeeds.deed_lines.patron.rescue.0": {
+    "file": "assets/audio/voice/de/rae-gonto/worlddeeds.deed_lines.patron.rescue.0.mp3",
+    "hash": "9bdd8dc90fb0984daa375a3cae32ee8e13b4ebcfc7a6ee5bfc72ef658e93715c",
+    "text": "Die Leute, denen du aus der Klemme geholfen hast? Die streiten immer noch, wer um Hilfe gerufen hat.",
+    "duration": 5.329958,
+    "speaker": "rae-gonto",
+    "context": "station"
+  },
+  "rae-gonto.worlddeeds.deed_lines.patron.rival.0": {
+    "file": "assets/audio/voice/de/rae-gonto/worlddeeds.deed_lines.patron.rival.0.mp3",
+    "hash": "0dc01166e9db3bd2e36fe3e79010a8eadf3acc5916b128c86043486813425e49",
+    "text": "Du hast den Piraten erledigt, der immer wieder hinter dir her war. Meinst du, die anderen lassen es dabei bewenden?",
+    "duration": 6.164917,
+    "speaker": "rae-gonto",
+    "context": "station"
+  },
+  "rae-gonto.worlddeeds.deed_lines.patron.warrant.0": {
+    "file": "assets/audio/voice/de/rae-gonto/worlddeeds.deed_lines.patron.warrant.0.mp3",
+    "hash": "6812070d369368ad192f9d902f2bea01f5e6438408321565655beda75653165b",
+    "text": "Drei Jäger waren hinter dem Kopfgeld her. Du bist ihnen allen zuvorgekommen.",
+    "duration": 4.545333,
+    "speaker": "rae-gonto",
+    "context": "station"
+  },
+  "ren-cair.heliosmarch.ren-cair.lines.0": {
+    "file": "assets/audio/voice/de/ren-cair/heliosmarch.ren-cair.lines.0.mp3",
+    "hash": "d6a8aeadc5d63a6faf57b809ee9b5b44b2c842bf670fdd4b1e1ec3be74488a53",
+    "text": "Meine Leute haben in Outer Fork zwei Notfunkrelais gefunden. Beide funken immer noch nach Siltbank.",
+    "duration": 5.668583,
+    "speaker": "ren-cair",
+    "context": "station"
+  },
+  "ren-cair.passagediscovery.rumourlines.helios-verge--keelward.0": {
+    "file": "assets/audio/voice/de/ren-cair/passagediscovery.rumourlines.helios-verge--keelward.0.mp3",
+    "hash": "4b3eba7b4dbacccece6f53e62c52b47fd05fa8ce77a849c992f9538695339f65",
+    "text": "Meine Schwester hat Schrott aus der Mourning Line geschleppt. Sie schwört, sie hätte einen Schlepper aus Keelward auf Kurzwelle gehört.",
+    "duration": 6.7135,
+    "speaker": "ren-cair",
+    "context": "station"
+  },
+  "ren-cair.passagediscovery.rumourlines.helios-verge--keelward.1": {
+    "file": "assets/audio/voice/de/ren-cair/passagediscovery.rumourlines.helios-verge--keelward.1.mp3",
+    "hash": "44b9bb95685e7b506df3f5c492430d9c19f9a2ef14397d9f1eb86efb33dbfbcb",
+    "text": "Hör mal am Rand der Mourning Line hin. Irgendwo antwortet noch jemand auf die Rufe der toten Schiffe.",
+    "duration": 5.4335,
+    "speaker": "ren-cair",
+    "context": "station"
+  },
+  "ren-cair.passagediscovery.rumourlines.siltbank--kestrel-gap.0": {
+    "file": "assets/audio/voice/de/ren-cair/passagediscovery.rumourlines.siltbank--kestrel-gap.0.mp3",
+    "hash": "55fcc4fc0bf93cc3420f1db411a7d75cf68922e601560be8e96b621641199c1d",
+    "text": "Beide Relais in der Kestrel-Spalte melden sich noch beim Appell. Meine Oma hat da früher Leute rausgeholt.",
+    "duration": 5.668583,
+    "speaker": "ren-cair",
+    "context": "station"
+  },
+  "ren-cair.passagediscovery.rumourlines.siltbank--kestrel-gap.1": {
+    "file": "assets/audio/voice/de/ren-cair/passagediscovery.rumourlines.siltbank--kestrel-gap.1.mp3",
+    "hash": "e99e9107b9931af5a8df72112f1eaf6b3219ecdbf74c7125097535c46f4a4429",
+    "text": "Bei der Evakuierung sind die Karten der Zuflucht verschwunden. Die alten Notfunkgeräte in der Spalte hängen aber noch.",
+    "duration": 6.4,
+    "speaker": "ren-cair",
     "context": "station"
   },
   "ren-cair.ui.dialogueresponse.2": {
     "file": "assets/audio/voice/de/ren-cair/ui.dialogueresponse.2.mp3",
-    "hash": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc",
-    "text": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
-    "duration": 4.597542,
+    "hash": "d1d2cef3342d61bdaf9479cf14b94b9c533367605581788f810347dd2377d205",
+    "text": "Nichts Neues am Brett.",
+    "duration": 1.43675,
+    "speaker": "ren-cair",
+    "context": "station"
+  },
+  "ren-cair.ui.dialogueresponse.5": {
+    "file": "assets/audio/voice/de/ren-cair/ui.dialogueresponse.5.mp3",
+    "hash": "e58d00b3d350e77676209eb1418839d0c8611cb860f3deeaae2593f11acba10e",
+    "text": "Schon wieder da? Dein Auftrag ist noch offen.",
+    "duration": 2.742875,
+    "speaker": "ren-cair",
+    "context": "station"
+  },
+  "ren-cair.ui.dialogueresponse.6": {
+    "file": "assets/audio/voice/de/ren-cair/ui.dialogueresponse.6.mp3",
+    "hash": "9d1818628c901692bcd20f1854967d8651ad4990b33d77ffa21fc369711d1cab",
+    "text": "Was brauchst du?",
+    "duration": 0.966542,
+    "speaker": "ren-cair",
+    "context": "station"
+  },
+  "ren-cair.worlddeeds.deed_lines.patron.assist.0": {
+    "file": "assets/audio/voice/de/ren-cair/worlddeeds.deed_lines.patron.assist.0.mp3",
+    "hash": "ee7702f956c305aad6f2786af66874e64f2bcd75e344c549818c0c26a20e28d1",
+    "text": "Du hast wohl eine Streife rausgehauen. Sonst läuft das ja umgekehrt.",
+    "duration": 3.84,
+    "speaker": "ren-cair",
+    "context": "station"
+  },
+  "ren-cair.worlddeeds.deed_lines.patron.busted.0": {
+    "file": "assets/audio/voice/de/ren-cair/worlddeeds.deed_lines.patron.busted.0.mp3",
+    "hash": "f81ca19fa3fad904fe93b089fec611f8a710b37223180c7000e3b2a35369b5c2",
+    "text": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt.",
+    "duration": 4.127375,
+    "speaker": "ren-cair",
+    "context": "station"
+  },
+  "ren-cair.worlddeeds.deed_lines.patron.cleared.0": {
+    "file": "assets/audio/voice/de/ren-cair/worlddeeds.deed_lines.patron.cleared.0.mp3",
+    "hash": "995046fb3bceaa32dc02e3c6581b21de0d7daccbcd0dcdbce4a32f1e8527460e",
+    "text": "Zum ersten Mal seit Wochen bin ich hier allein durchgeflogen. Ich schulde dir wohl einen Drink.",
+    "duration": 5.093875,
+    "speaker": "ren-cair",
+    "context": "station"
+  },
+  "ren-cair.worlddeeds.deed_lines.patron.nest.0": {
+    "file": "assets/audio/voice/de/ren-cair/worlddeeds.deed_lines.patron.nest.0.mp3",
+    "hash": "a13c670cd3619284646522041d1a95466b27c7e6ad933b09a2a3bea1f56c91f4",
+    "text": "Zwei Frachter in einer Nacht überfallen. Die Talons haben ein Nest an einem der Tore.",
+    "duration": 4.832667,
+    "speaker": "ren-cair",
+    "context": "station"
+  },
+  "ren-cair.worlddeeds.deed_lines.patron.refused.0": {
+    "file": "assets/audio/voice/de/ren-cair/worlddeeds.deed_lines.patron.refused.0.mp3",
+    "hash": "1187c8a9f45dfa211aec7c8d0f1a0edb8358f175e460a46d68d63114fc1dbc3b",
+    "text": "Hier haben sich zwei von der Streife gestritten, warum du nicht angehalten hast.",
+    "duration": 3.89225,
+    "speaker": "ren-cair",
+    "context": "station"
+  },
+  "ren-cair.worlddeeds.deed_lines.patron.rescue.0": {
+    "file": "assets/audio/voice/de/ren-cair/worlddeeds.deed_lines.patron.rescue.0.mp3",
+    "hash": "9bdd8dc90fb0984daa375a3cae32ee8e13b4ebcfc7a6ee5bfc72ef658e93715c",
+    "text": "Die Leute, denen du aus der Klemme geholfen hast? Die streiten immer noch, wer um Hilfe gerufen hat.",
+    "duration": 5.093875,
+    "speaker": "ren-cair",
+    "context": "station"
+  },
+  "ren-cair.worlddeeds.deed_lines.patron.rival.0": {
+    "file": "assets/audio/voice/de/ren-cair/worlddeeds.deed_lines.patron.rival.0.mp3",
+    "hash": "0dc01166e9db3bd2e36fe3e79010a8eadf3acc5916b128c86043486813425e49",
+    "text": "Du hast den Piraten erledigt, der immer wieder hinter dir her war. Meinst du, die anderen lassen es dabei bewenden?",
+    "duration": 5.929958,
+    "speaker": "ren-cair",
+    "context": "station"
+  },
+  "ren-cair.worlddeeds.deed_lines.patron.warrant.0": {
+    "file": "assets/audio/voice/de/ren-cair/worlddeeds.deed_lines.patron.warrant.0.mp3",
+    "hash": "6812070d369368ad192f9d902f2bea01f5e6438408321565655beda75653165b",
+    "text": "Drei Jäger waren hinter dem Kopfgeld her. Du bist ihnen allen zuvorgekommen.",
+    "duration": 4.545333,
     "speaker": "ren-cair",
     "context": "station"
   },
@@ -10720,22 +18248,6 @@ export const voiceManifest = {
     "speaker": "rin",
     "context": "radio"
   },
-  "rin.ui.dialogueresponse.2": {
-    "file": "assets/audio/voice/de/rin/ui.dialogueresponse.2.mp3",
-    "hash": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc",
-    "text": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
-    "duration": 4.597542,
-    "speaker": "rin",
-    "context": "station"
-  },
-  "rin.ui.dialogueresponse.5": {
-    "file": "assets/audio/voice/de/rin/ui.dialogueresponse.5.mp3",
-    "hash": "773947bea7c1b9dbf0909f3eebf0768f2460e05a445b48fe6297f1beef241465",
-    "text": "Schon wieder da? Dein Auftrag läuft noch. Wenn sich etwas geändert hat, findest du die aktuellen Details an der Tafel.",
-    "duration": 6.505958,
-    "speaker": "rin",
-    "context": "station"
-  },
   "rin.ui.dialogueresponse.6": {
     "file": "assets/audio/voice/de/rin/ui.dialogueresponse.6.mp3",
     "hash": "9d1818628c901692bcd20f1854967d8651ad4990b33d77ffa21fc369711d1cab",
@@ -10810,33 +18322,145 @@ export const voiceManifest = {
   },
   "sana-veyr.heliosmarch.sana-veyr.lines.0": {
     "file": "assets/audio/voice/de/sana-veyr/heliosmarch.sana-veyr.lines.0.mp3",
-    "hash": "7c561f9e31433ec500a0a3742098d02d2bcc7e0bfb23c1778a170eae80037cb7",
-    "text": "Auch wenn ein Passagierschiff verspätet ist, müssen Halcyons Küchen alle versorgen. Protein und Luxusgüter verkaufen sich hier schnell.",
-    "duration": 8.202458,
+    "hash": "3c38114daf7569ff0978705808ad5e6724e74aa74c711eeaaad2d74d031553ce",
+    "text": "Schon wieder hat ein Linienschiff Verspätung. Wie soll ich mit einer Kiste Protein halb Halcyon satt kriegen?",
+    "duration": 6.45225,
     "speaker": "sana-veyr",
     "context": "station"
   },
   "sana-veyr.ui.dialogueresponse.2": {
     "file": "assets/audio/voice/de/sana-veyr/ui.dialogueresponse.2.mp3",
-    "hash": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc",
-    "text": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
-    "duration": 4.729958,
+    "hash": "d1d2cef3342d61bdaf9479cf14b94b9c533367605581788f810347dd2377d205",
+    "text": "Nichts Neues am Brett.",
+    "duration": 1.567375,
+    "speaker": "sana-veyr",
+    "context": "station"
+  },
+  "sana-veyr.ui.dialogueresponse.3": {
+    "file": "assets/audio/voice/de/sana-veyr/ui.dialogueresponse.3.mp3",
+    "hash": "0bb59a11e26e04bc4e0feafa229bcf06d46021d9edcbb0ae11849a7fbc436adf",
+    "text": "Soweit ich weiß, lohnt sich von hier aus gerade keine Fuhre.",
+    "duration": 3.369792,
+    "speaker": "sana-veyr",
+    "context": "station"
+  },
+  "sana-veyr.ui.dialogueresponse.5": {
+    "file": "assets/audio/voice/de/sana-veyr/ui.dialogueresponse.5.mp3",
+    "hash": "e58d00b3d350e77676209eb1418839d0c8611cb860f3deeaae2593f11acba10e",
+    "text": "Schon wieder da? Dein Auftrag ist noch offen.",
+    "duration": 2.951833,
+    "speaker": "sana-veyr",
+    "context": "station"
+  },
+  "sana-veyr.ui.dialogueresponse.6": {
+    "file": "assets/audio/voice/de/sana-veyr/ui.dialogueresponse.6.mp3",
+    "hash": "9d1818628c901692bcd20f1854967d8651ad4990b33d77ffa21fc369711d1cab",
+    "text": "Was brauchst du?",
+    "duration": 1.018792,
+    "speaker": "sana-veyr",
+    "context": "station"
+  },
+  "sana-veyr.worlddeeds.deed_lines.patron.assist.0": {
+    "file": "assets/audio/voice/de/sana-veyr/worlddeeds.deed_lines.patron.assist.0.mp3",
+    "hash": "ee7702f956c305aad6f2786af66874e64f2bcd75e344c549818c0c26a20e28d1",
+    "text": "Du hast wohl eine Streife rausgehauen. Sonst läuft das ja umgekehrt.",
+    "duration": 3.99675,
+    "speaker": "sana-veyr",
+    "context": "station"
+  },
+  "sana-veyr.worlddeeds.deed_lines.patron.busted.0": {
+    "file": "assets/audio/voice/de/sana-veyr/worlddeeds.deed_lines.patron.busted.0.mp3",
+    "hash": "f81ca19fa3fad904fe93b089fec611f8a710b37223180c7000e3b2a35369b5c2",
+    "text": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt.",
+    "duration": 4.257958,
+    "speaker": "sana-veyr",
+    "context": "station"
+  },
+  "sana-veyr.worlddeeds.deed_lines.patron.cleared.0": {
+    "file": "assets/audio/voice/de/sana-veyr/worlddeeds.deed_lines.patron.cleared.0.mp3",
+    "hash": "995046fb3bceaa32dc02e3c6581b21de0d7daccbcd0dcdbce4a32f1e8527460e",
+    "text": "Zum ersten Mal seit Wochen bin ich hier allein durchgeflogen. Ich schulde dir wohl einen Drink.",
+    "duration": 5.250625,
+    "speaker": "sana-veyr",
+    "context": "station"
+  },
+  "sana-veyr.worlddeeds.deed_lines.patron.nest.0": {
+    "file": "assets/audio/voice/de/sana-veyr/worlddeeds.deed_lines.patron.nest.0.mp3",
+    "hash": "a13c670cd3619284646522041d1a95466b27c7e6ad933b09a2a3bea1f56c91f4",
+    "text": "Zwei Frachter in einer Nacht überfallen. Die Talons haben ein Nest an einem der Tore.",
+    "duration": 5.198375,
+    "speaker": "sana-veyr",
+    "context": "station"
+  },
+  "sana-veyr.worlddeeds.deed_lines.patron.refused.0": {
+    "file": "assets/audio/voice/de/sana-veyr/worlddeeds.deed_lines.patron.refused.0.mp3",
+    "hash": "1187c8a9f45dfa211aec7c8d0f1a0edb8358f175e460a46d68d63114fc1dbc3b",
+    "text": "Hier haben sich zwei von der Streife gestritten, warum du nicht angehalten hast.",
+    "duration": 4.310208,
+    "speaker": "sana-veyr",
+    "context": "station"
+  },
+  "sana-veyr.worlddeeds.deed_lines.patron.rescue.0": {
+    "file": "assets/audio/voice/de/sana-veyr/worlddeeds.deed_lines.patron.rescue.0.mp3",
+    "hash": "9bdd8dc90fb0984daa375a3cae32ee8e13b4ebcfc7a6ee5bfc72ef658e93715c",
+    "text": "Die Leute, denen du aus der Klemme geholfen hast? Die streiten immer noch, wer um Hilfe gerufen hat.",
+    "duration": 5.329958,
+    "speaker": "sana-veyr",
+    "context": "station"
+  },
+  "sana-veyr.worlddeeds.deed_lines.patron.rival.0": {
+    "file": "assets/audio/voice/de/sana-veyr/worlddeeds.deed_lines.patron.rival.0.mp3",
+    "hash": "0dc01166e9db3bd2e36fe3e79010a8eadf3acc5916b128c86043486813425e49",
+    "text": "Du hast den Piraten erledigt, der immer wieder hinter dir her war. Meinst du, die anderen lassen es dabei bewenden?",
+    "duration": 6.164917,
+    "speaker": "sana-veyr",
+    "context": "station"
+  },
+  "sana-veyr.worlddeeds.deed_lines.patron.warrant.0": {
+    "file": "assets/audio/voice/de/sana-veyr/worlddeeds.deed_lines.patron.warrant.0.mp3",
+    "hash": "6812070d369368ad192f9d902f2bea01f5e6438408321565655beda75653165b",
+    "text": "Drei Jäger waren hinter dem Kopfgeld her. Du bist ihnen allen zuvorgekommen.",
+    "duration": 4.832667,
     "speaker": "sana-veyr",
     "context": "station"
   },
   "sela-orr.genericstationports.sela-orr.lines.0": {
     "file": "assets/audio/voice/de/sela-orr/genericstationports.sela-orr.lines.0.mp3",
-    "hash": "ddcfecbfd6b36d41ae0a202c62589ac748e35690c4c84d4d96850f004c6cc28e",
-    "text": "Die Glasgärten stehen Flugbesatzungen zwischen den Schichten offen. Der Markt zahlt gut für frische Vorräte.",
-    "duration": 6.870208,
+    "hash": "8da877ea4918ddc80e2693a5450d17255dc17fe36c86afb2133396c3e11dd8f7",
+    "text": "Für die Nachtschicht mache ich die Glasgärten früher auf. Manche Piloten verschlafen glatt den Sonnenaufgang.",
+    "duration": 6.505958,
     "speaker": "sela-orr",
     "context": "station"
   },
   "sela-orr.ui.dialogueresponse.2": {
     "file": "assets/audio/voice/de/sela-orr/ui.dialogueresponse.2.mp3",
-    "hash": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc",
-    "text": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
-    "duration": 4.911042,
+    "hash": "d1d2cef3342d61bdaf9479cf14b94b9c533367605581788f810347dd2377d205",
+    "text": "Nichts Neues am Brett.",
+    "duration": 1.619583,
+    "speaker": "sela-orr",
+    "context": "station"
+  },
+  "sela-orr.ui.dialogueresponse.3": {
+    "file": "assets/audio/voice/de/sela-orr/ui.dialogueresponse.3.mp3",
+    "hash": "0bb59a11e26e04bc4e0feafa229bcf06d46021d9edcbb0ae11849a7fbc436adf",
+    "text": "Soweit ich weiß, lohnt sich von hier aus gerade keine Fuhre.",
+    "duration": 3.474292,
+    "speaker": "sela-orr",
+    "context": "station"
+  },
+  "sela-orr.ui.dialogueresponse.5": {
+    "file": "assets/audio/voice/de/sela-orr/ui.dialogueresponse.5.mp3",
+    "hash": "e58d00b3d350e77676209eb1418839d0c8611cb860f3deeaae2593f11acba10e",
+    "text": "Schon wieder da? Dein Auftrag ist noch offen.",
+    "duration": 3.004083,
+    "speaker": "sela-orr",
+    "context": "station"
+  },
+  "sela-orr.ui.dialogueresponse.6": {
+    "file": "assets/audio/voice/de/sela-orr/ui.dialogueresponse.6.mp3",
+    "hash": "9d1818628c901692bcd20f1854967d8651ad4990b33d77ffa21fc369711d1cab",
+    "text": "Was brauchst du?",
+    "duration": 1.071042,
     "speaker": "sela-orr",
     "context": "station"
   },
@@ -10980,7 +18604,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/civil-c/distressdata.debris.0.arrival.mp3",
     "hash": "4f7d7c32b8773ee97ca970ed2e3533b9030386b16ab777118bc57131fd72ab9d",
     "text": "Du bist in Sicht. Sag mir, dass du dich in diesem Feld auskennst.",
-    "duration": 3.84,
+    "duration": 3.761625,
     "speaker": "civil-c",
     "context": "radio"
   },
@@ -10988,7 +18612,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/civil-d/distressdata.debris.0.endings.escapedclean.farewell.mp3",
     "hash": "39a4a56d0070502344e91e0e03873f8842bca39386e147a78445de733c1bdede",
     "text": "Wir sind durch. Ich melde der Reederei, wer uns den Weg gelegt hat.",
-    "duration": 3.709417,
+    "duration": 3.578792,
     "speaker": "civil-d",
     "context": "radio"
   },
@@ -10996,7 +18620,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/civil-c/distressdata.debris.0.endings.escapedrough.farewell.mp3",
     "hash": "da4651da6fbb217aec1a5a237a8e42a1f0605fc2089b40495910bd186404715b",
     "text": "Wir sind durch — mit Beulen. Danke, dass du auf der Spur geblieben bist.",
-    "duration": 4.179583,
+    "duration": 4.127375,
     "speaker": "civil-c",
     "context": "radio"
   },
@@ -11036,7 +18660,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/civil-c/distressdata.debris.1.endings.escapedrough.farewell.mp3",
     "hash": "399ddc0ebef2ffe58d34741351ebffb7b89aebd2859146289220567e632ab275",
     "text": "Das war knapp. Danke, dass du nicht abgedreht bist.",
-    "duration": 3.186958,
+    "duration": 3.291458,
     "speaker": "civil-c",
     "context": "radio"
   },
@@ -11044,7 +18668,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/civil-d/distressdata.debris.1.endings.lost.farewell.mp3",
     "hash": "33ea13f9469330bc2294455d8b648e454941a6e3a3e8133b460a9dc18a8baac7",
     "text": "Wir schaffen es nicht mehr raus. Grüß Rook von mir.",
-    "duration": 3.108583,
+    "duration": 3.056333,
     "speaker": "civil-d",
     "context": "radio"
   },
@@ -11074,33 +18698,57 @@ export const voiceManifest = {
   },
   "stock-distress.distressdata.dialogue.convoy.weak": {
     "file": "assets/audio/voice/de/civil-c/distressdata.dialogue.convoy.weak.mp3",
-    "hash": "8dd74e4fa95e712de0b938e279a9e8ff7c5ef5529683a7dc187959f56a073ce4",
-    "text": "Nur noch Rauschen. Komm näher ran, dann können wir reden.",
-    "duration": 3.422042,
+    "hash": "147b3acc8c62e4aa5634349029538dcef9ae42336109b36220df10eacc867325",
+    "text": "Ich kann dich kaum hören.",
+    "duration": 1.619583,
     "speaker": "civil-c",
+    "context": "radio"
+  },
+  "stock-distress.distressdata.dialogue.debris.joined": {
+    "file": "assets/audio/voice/de/civil-d/distressdata.dialogue.debris.joined.mp3",
+    "hash": "7aa1dcca45b1cbc9093d180921bf8893fb087f1902fc3c9592c6861c38942c2f",
+    "text": "Wir sind direkt hinter dir.",
+    "duration": 1.619583,
+    "speaker": "civil-d",
     "context": "radio"
   },
   "stock-distress.distressdata.dialogue.debris.scene-tail": {
     "file": "assets/audio/voice/de/civil-d/distressdata.dialogue.debris.scene-tail.mp3",
-    "hash": "a2697b47c41a0d5e8ffc30cc79ad76aff921050caba028804bb0c5ec7d571aa1",
-    "text": "Komm längsseits, dann wirf deine Bojen — wir hängen uns an deine Spur.",
-    "duration": 3.89225,
+    "hash": "da305c5d375b52c71c6d6d87fc968ac1153225df1ccd9fd150deefccf31ae1d2",
+    "text": "Wir brauchen eine Bojenspur durch die Trümmer.",
+    "duration": 2.351042,
     "speaker": "civil-d",
+    "context": "radio"
+  },
+  "stock-distress.distressdata.dialogue.debris.waiting": {
+    "file": "assets/audio/voice/de/civil-a/distressdata.dialogue.debris.waiting.mp3",
+    "hash": "457ded8913457a2d3ae0b3665c24fa0545adc4c5edcb347ea8ee4aad9e3b8807",
+    "text": "Wir halten die Position. Kannst du längsseits kommen?",
+    "duration": 2.742875,
+    "speaker": "civil-a",
     "context": "radio"
   },
   "stock-distress.distressdata.dialogue.disabled.short.1": {
     "file": "assets/audio/voice/de/civil-a/distressdata.dialogue.disabled.short.1.mp3",
-    "hash": "fea6e81e29c1472abdba4d52586c09b3bd5f92b6376c49d5241a87437a817a8c",
-    "text": "Ich brauche eine Einheit Ersatzteile, und ich habe keine. Eine Reparaturdrohne tut es auch — oder du kommst selbst rüber und hilfst bei der Reparatur.",
-    "duration": 8.672667,
+    "hash": "9a3e875ee0b69e5d6b4e8c125be1d8e6d7c3c7c8312e4301807bc335e4ada6f8",
+    "text": "Eine Einheit Ersatzteile, dann läuft alles wieder.",
+    "duration": 3.004083,
     "speaker": "civil-a",
     "context": "radio"
   },
+  "stock-distress.distressdata.dialogue.disabled.supplied.0": {
+    "file": "assets/audio/voice/de/civil-b/distressdata.dialogue.disabled.supplied.0.mp3",
+    "hash": "944bdeb67ed111b9d7789ccf1a16c64009262ce9c505b0f186a92ddd410002b5",
+    "text": "Du hast die Teile? Dann kommen wir hier weg.",
+    "duration": 2.324917,
+    "speaker": "civil-b",
+    "context": "radio"
+  },
   "stock-distress.distressdata.dialogue.disabled.supplied.1": {
-    "file": "assets/audio/voice/de/civil-b/distressdata.dialogue.disabled.supplied.1.mp3",
-    "hash": "df16d8b0d360445376834ed3e507cfa1c725e7fb4f44ab11d24d5fff60044b45",
-    "text": "Du hast die eine Einheit an Bord, oder? Eine Reparaturdrohne tut es auch — oder du kommst selbst rüber und hilfst bei der Reparatur.",
-    "duration": 7.340417,
+    "file": "assets/audio/voice/de/civil-b/distressdata.dialogue.disabled.supplied.0.mp3",
+    "hash": "944bdeb67ed111b9d7789ccf1a16c64009262ce9c505b0f186a92ddd410002b5",
+    "text": "Du hast die Teile? Dann kommen wir hier weg.",
+    "duration": 2.324917,
     "speaker": "civil-b",
     "context": "radio"
   },
@@ -11108,7 +18756,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/civil-c/distressdata.dialogue.dispute.account.0.mp3",
     "hash": "f959f165e5157aefd3d77348e2900fc78faceb002f7cdb8959bc17a591af0dbb",
     "text": "Unsere Bake steht seit dem Sturm hier. Der Greifer hängt noch im Rumpf — willst du da wirklich ran?",
-    "duration": 5.851458,
+    "duration": 5.982042,
     "speaker": "civil-c",
     "context": "radio"
   },
@@ -11116,7 +18764,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/civil-d/distressdata.dialogue.dispute.account.1.mp3",
     "hash": "ede7d379542858df9654dcfaf59a7d213668de8950bfccc2f2399081786c17fb",
     "text": "Eine Bake ist keine Lizenz. Wir haben die Bergung heute Morgen gemeldet, mit zwei Leuten im Feld.",
-    "duration": 5.799208,
+    "duration": 5.851458,
     "speaker": "civil-d",
     "context": "radio"
   },
@@ -11140,15 +18788,15 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/civil-c/distressdata.dialogue.jettison.floating.mp3",
     "hash": "b565839c3c266021b8159819e36b2609b888451d46708387e896f83f5b47a6e1",
     "text": "Die Container treiben noch da draußen.",
-    "duration": 2.115917,
+    "duration": 2.089958,
     "speaker": "civil-c",
     "context": "radio"
   },
   "stock-distress.distressdata.dialogue.jettison.full": {
     "file": "assets/audio/voice/de/civil-d/distressdata.dialogue.jettison.full.mp3",
-    "hash": "413e378bddb3ea0a0036c9d180f11b466e0705ba440984377ac0489b85f4702a",
-    "text": "Dein Laderaum ist voll — schaff Platz und komm wieder.",
-    "duration": 3.056333,
+    "hash": "ed091fff1af4eade367381564a04b07ddcc844b5cd5dca1404857c89f44b53bb",
+    "text": "Dein Frachtraum ist voll.",
+    "duration": 1.515125,
     "speaker": "civil-d",
     "context": "radio"
   },
@@ -11168,11 +18816,19 @@ export const voiceManifest = {
     "speaker": "civil-b",
     "context": "radio"
   },
+  "stock-distress.distressdata.dialogue.power.low": {
+    "file": "assets/audio/voice/de/civil-c/distressdata.dialogue.power.low.mp3",
+    "hash": "595e654ede9c719538f4e3f71e2660f59fc05ebf635a7ac23e476356c5737168",
+    "text": "Das reicht nicht, um den Reaktor zu starten.",
+    "duration": 2.403292,
+    "speaker": "civil-c",
+    "context": "radio"
+  },
   "stock-distress.distressdata.disabled.0.arrival": {
     "file": "assets/audio/voice/de/civil-c/distressdata.disabled.0.arrival.mp3",
     "hash": "fcb5056b35839992dcd8650c688484b922206ccc1898a8ab9f04528d023afce1",
     "text": "Du hast angehalten. Gut. Allein bekommen wir die Maschine nicht mehr an.",
-    "duration": 4.075125,
+    "duration": 4.257958,
     "speaker": "civil-c",
     "context": "radio"
   },
@@ -11180,7 +18836,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/civil-d/distressdata.disabled.0.endings.repaired.farewell.mp3",
     "hash": "d7562c92a8010b22fc9759a6872fdba864e7e7e40770f7f6b0022909bc315c94",
     "text": "Die Pumpe hält. Die Reederei hört davon — im Guten.",
-    "duration": 3.84,
+    "duration": 3.761625,
     "speaker": "civil-d",
     "context": "radio"
   },
@@ -11204,7 +18860,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/civil-c/distressdata.disabled.1.endings.repaired.farewell.mp3",
     "hash": "f4b0074d92ba1a5227438d7e62fc6555b769a03f218273ae8cb6c58062617f05",
     "text": "Der Arm hält. Wenn du mal Fracht nach Rook brauchst, Calder fliegt.",
-    "duration": 4.362458,
+    "duration": 4.441958,
     "speaker": "civil-c",
     "context": "radio"
   },
@@ -11212,7 +18868,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/civil-d/distressdata.disabled.1.signal.mp3",
     "hash": "dd6f33a48407c971c014c20983c6212add9de41db414c9a7ee23d11c5e8d3fb7",
     "text": "Calder hier. Riss im Förderarm, mir fehlt eine Einheit Ersatzteile. Ich zahle zwölfhundert — für die Teile oder für ein Paar geschickte Hände.",
-    "duration": 8.385333,
+    "duration": 8.620417,
     "speaker": "civil-d",
     "context": "radio"
   },
@@ -11244,7 +18900,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/civil-c/distressdata.dispute.0.signal.mp3",
     "hash": "b80a0a105c783bea3c03400287f12c0663a2d60843593a872dbb167cf00fd189",
     "text": "Marrow Salvage an den Piloten da draußen. Gannet Recovery will uns die Bergung wegschnappen. Die Meridian Spindle ist unser Fund — wir waren zuerst da.",
-    "duration": 9.377958,
+    "duration": 8.8555,
     "speaker": "civil-c",
     "context": "radio"
   },
@@ -11252,7 +18908,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/civil-d/distressdata.dispute.1.arrival.mp3",
     "hash": "abc1643bd7afab32ad9ffb2ffc792580ab884d7c0d6e38274b2c7f87b8667cf0",
     "text": "Da kommt jemand. Sag diesen Leuten, dass eine Bake keine Lizenz ist.",
-    "duration": 4.493083,
+    "duration": 4.414708,
     "speaker": "civil-d",
     "context": "radio"
   },
@@ -11268,7 +18924,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/civil-c/distressdata.dispute.1.endings.settledsupport.farewell.mp3",
     "hash": "1ec11bdbe26a03f60bfb95b538377b384ea3e63240801ee180ee5bd9b94cbc3a",
     "text": "Die Spindle hat einen Besitzer, und beide fliegen heim.",
-    "duration": 3.578792,
+    "duration": 3.474292,
     "speaker": "civil-c",
     "context": "radio"
   },
@@ -11284,7 +18940,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/civil-d/distressdata.jettison.0.arrival.mp3",
     "hash": "99627e870e4b480db201264f75445f418f1208a71fe8d490de5c5e45956bfaef",
     "text": "Die Container treiben noch. Keiner von uns kommt an sie ran.",
-    "duration": 3.526542,
+    "duration": 3.578792,
     "speaker": "civil-d",
     "context": "radio"
   },
@@ -11300,7 +18956,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/civil-d/distressdata.jettison.0.endings.returned.farewell.mp3",
     "hash": "a364753cc6e6734cea2ccaab036b49227f066f385f5d9b47859b416a821cdaca",
     "text": "Alles wieder drin. Wenn du in Rook vorbeikommst, geht ein Bier auf mich.",
-    "duration": 4.179583,
+    "duration": 3.99675,
     "speaker": "civil-d",
     "context": "radio"
   },
@@ -11308,7 +18964,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/civil-c/distressdata.jettison.0.signal.mp3",
     "hash": "ce2f251f5d018afa31018ccfa6d524c8ed9e9ef9b165dcc3d8172e56193d53d8",
     "text": "Copper Wren, Notruf. Beim Ausweichmanöver sind uns drei Container abgerissen. Bring sie zurück, dann sind sechzehnhundert deine.",
-    "duration": 7.889,
+    "duration": 7.7845,
     "speaker": "civil-c",
     "context": "radio"
   },
@@ -11332,7 +18988,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/civil-c/distressdata.jettison.1.endings.returned.farewell.mp3",
     "hash": "b1d4f23c1261ffca4b1d2c5d441fd7a68d4e4de1b3566744d570fcf5d90b41af",
     "text": "Die Kisten sind drin. Ohne die hätte ich umdrehen müssen.",
-    "duration": 3.474292,
+    "duration": 3.422042,
     "speaker": "civil-c",
     "context": "radio"
   },
@@ -11364,7 +19020,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/civil-d/distressdata.power.0.endings.suppliedgift.farewell.mp3",
     "hash": "24a35c9d0333e1336bb5bf8d56d8139e3203e3a7b85cb9504198155fc38ca1d7",
     "text": "Du hast nichts verlangt. Das erzähle ich in jeder Bar von Rook.",
-    "duration": 4.022875,
+    "duration": 3.99675,
     "speaker": "civil-d",
     "context": "radio"
   },
@@ -11380,7 +19036,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/civil-c/distressdata.power.1.arrival.mp3",
     "hash": "152e411c92deab3c0ee1d068fc5e8c27be851cd54cf7e3febc9becde79111e24",
     "text": "Du hast mich gefunden. Bei uns ist alles dunkel, bis auf die Notbeleuchtung.",
-    "duration": 4.780417,
+    "duration": 4.832667,
     "speaker": "civil-c",
     "context": "radio"
   },
@@ -11396,7 +19052,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/civil-c/distressdata.power.1.endings.suppliedgift.farewell.mp3",
     "hash": "787b4a96c51cd033186a1861ceb052d252904de560c9e4eb56f2afeed730684b",
     "text": "Ein Stoß Energie und keine Rechnung. Ich schulde dir was, Pilot.",
-    "duration": 4.362458,
+    "duration": 4.414708,
     "speaker": "civil-c",
     "context": "radio"
   },
@@ -11412,7 +19068,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/civil-d/distressdata.wreck.0.endings.salvaged.farewell.mp3",
     "hash": "e5837163bf66da69e22cbca87fb9a5a3924cead94aef9fb0a2eedf1a61cff4f6",
     "text": "Automatik: Frachtraum leer. Aufzeichnung beendet.",
-    "duration": 4.022875,
+    "duration": 3.709417,
     "speaker": "civil-d",
     "context": "radio"
   },
@@ -11468,7 +19124,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/civil-d/distressevents.choosedistress.crew.playdistressline.0.mp3",
     "hash": "6f241bbae62ecedbf070dfb0f91460a87a3e0ac8c2701fe70e2d041f2c7c6657",
     "text": "Gut. Wir öffnen die Luke. Es wird dauern.",
-    "duration": 3.056333,
+    "duration": 2.951833,
     "speaker": "civil-d",
     "context": "radio"
   },
@@ -11490,9 +19146,9 @@ export const voiceManifest = {
   },
   "stock-distress.distressevents.choosedistress.escape.showpilotline.1": {
     "file": "assets/audio/voice/de/civil-c/distressevents.choosedistress.escape.showpilotline.1.mp3",
-    "hash": "900fd08d11e3447bbc6b5ff219e22c67744e6cd37a64c0409e0578b6f3952a23",
-    "text": "Kurs empfangen. Wir halten Position im Feld — komm längsseits, dann hängen wir uns an deine Spur.",
-    "duration": 5.564083,
+    "hash": "4ee673adbdbdfe69404b941b5fefad076608387a5cf926b4d84dd194c97d7386",
+    "text": "Kurs empfangen. Wir halten die Position im Feld.",
+    "duration": 3.160833,
     "speaker": "civil-c",
     "context": "radio"
   },
@@ -11508,7 +19164,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/civil-d/distressevents.choosedistress.keep.playdistressline.0.mp3",
     "hash": "1156bb8dd7d92bf3c7c17578ff769a075bdc01fc5b1c496cc2d8bb8d97b69f0a",
     "text": "Dann eben so. Ich hoffe, du kannst damit schlafen.",
-    "duration": 2.769,
+    "duration": 2.742875,
     "speaker": "civil-d",
     "context": "radio"
   },
@@ -11524,7 +19180,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/civil-c/distressevents.choosedistress.side-b.playdistressline.0.mp3",
     "hash": "189b50b9cfc67557ff14b1a919fb0a025b1d933ec8c2bcd7e27dc3aa19fa36a7",
     "text": "Gute Wahl. Wir halten sie fest.",
-    "duration": 2.168167,
+    "duration": 2.220417,
     "speaker": "civil-c",
     "context": "radio"
   },
@@ -11556,7 +19212,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/civil-c/distressevents.updatedistressescort.playdistressline.2.mp3",
     "hash": "b5c58ffb4f913499f832df2b35ce9cbece6ac8465e58729717484ecabdda3ee6",
     "text": "Eine Minute. Deine Bojen fallen aus — wir sehen nur noch dich.",
-    "duration": 4.362458,
+    "duration": 4.179583,
     "speaker": "civil-c",
     "context": "radio"
   },
@@ -11589,6 +19245,134 @@ export const voiceManifest = {
     "hash": "3e7d8001ceec7c5bfefe8f5b41641b8c82b7cd6d9bc9176b64bbee7e2ab56618",
     "text": "Wir sind an Metall geschrammt. Halt die Linie!",
     "duration": 2.742875,
+    "speaker": "civil-c",
+    "context": "radio"
+  },
+  "stock-distress.routeradio.handoff.0.arrival": {
+    "file": "assets/audio/voice/de/civil-d/routeradio.handoff.0.arrival.mp3",
+    "hash": "3d7481f6a165b6b2a5945d1fdc6c785fdd39039d6b4b42295edeab8bd3af91b0",
+    "text": "Lass die Siegel dran. Wenn du an der Patrouille vorbeikommst, zahlt die Hehlerbude gut.",
+    "duration": 4.780417,
+    "speaker": "civil-d",
+    "context": "radio"
+  },
+  "stock-distress.routeradio.handoff.0.signal": {
+    "file": "assets/audio/voice/de/civil-d/routeradio.handoff.0.signal.mp3",
+    "hash": "851800f30b5f62a193e5be9bfbad322757ba128ecd7eb9dcd5fb0be22c547210",
+    "text": "Kannst du mir drei Kisten abnehmen? Ich glaub, die sind mir gefolgt.",
+    "duration": 3.604917,
+    "speaker": "civil-d",
+    "context": "radio"
+  },
+  "stock-distress.routeradio.handoff.1.arrival": {
+    "file": "assets/audio/voice/de/civil-a/routeradio.handoff.1.arrival.mp3",
+    "hash": "88f615890202dcb5c13e11c49030c1ebf2c4fff8f7b88e201a08f1045e23b07b",
+    "text": "Drei Kisten, noch versiegelt. Wenn sie dich anhalten, hast du mich nie gesehen.",
+    "duration": 4.675917,
+    "speaker": "civil-a",
+    "context": "radio"
+  },
+  "stock-distress.routeradio.handoff.1.signal": {
+    "file": "assets/audio/voice/de/civil-a/routeradio.handoff.1.signal.mp3",
+    "hash": "da0c850f456a3504d6621cd2440b23f763549e623b3fb4379e078a1cae7123a1",
+    "text": "Bitte, ich brauch ein anderes Schiff für die Tour. Wir teilen uns das Geld.",
+    "duration": 4.075125,
+    "speaker": "civil-a",
+    "context": "radio"
+  },
+  "stock-distress.routeradio.recorder.0.arrival": {
+    "file": "assets/audio/voice/de/civil-b/routeradio.recorder.0.arrival.mp3",
+    "hash": "a83d170453a3714ce84bef60275a3163c6d4b9c0e884dae18b037db30307de02",
+    "text": "Siehst du das Licht blinken? Vielleicht hören wir, was passiert ist.",
+    "duration": 3.526542,
+    "speaker": "civil-b",
+    "context": "radio"
+  },
+  "stock-distress.routeradio.recorder.0.signal": {
+    "file": "assets/audio/voice/de/civil-b/routeradio.recorder.0.signal.mp3",
+    "hash": "5787deb802404fcc395fc8fdf777b118e61be910d1df8a55694530cc312a0b54",
+    "text": "Hier treibt ein Frachter. Keiner antwortet.",
+    "duration": 3.108583,
+    "speaker": "civil-b",
+    "context": "radio"
+  },
+  "stock-distress.routeradio.recorder.1.arrival": {
+    "file": "assets/audio/voice/de/civil-c/routeradio.recorder.1.arrival.mp3",
+    "hash": "3c1653c85bb78bedc5b8462c3cd7a99ed588a817512fedbed7c29cb6dae773a6",
+    "text": "Sie sendet noch was. Kriegst du das von da aus rein?",
+    "duration": 2.925708,
+    "speaker": "civil-c",
+    "context": "radio"
+  },
+  "stock-distress.routeradio.recorder.1.signal": {
+    "file": "assets/audio/voice/de/civil-c/routeradio.recorder.1.signal.mp3",
+    "hash": "3ce68f568fff881ef067d48caca0dc6931169a1ee2fea9de6be0a6e1179dbb1e",
+    "text": "Ich bin an einem dunklen Schiff vorbeigeflogen. Keine Kapseln zu sehen.",
+    "duration": 4.310208,
+    "speaker": "civil-c",
+    "context": "radio"
+  },
+  "stock-distress.routeradio.sighting.0.arrival": {
+    "file": "assets/audio/voice/de/civil-d/routeradio.sighting.0.arrival.mp3",
+    "hash": "c80a1181d38afe54fca56a4eec817ce9e4fae09e6d5fd93f506310287d3703d4",
+    "text": "Da lang. Du kannst noch aufholen.",
+    "duration": 2.089958,
+    "speaker": "civil-d",
+    "context": "radio"
+  },
+  "stock-distress.routeradio.sighting.0.signal": {
+    "file": "assets/audio/voice/de/civil-d/routeradio.sighting.0.signal.mp3",
+    "hash": "ff8785f95afc2fe0324812f5aca145d39df3a15d82429e81d094a6e07cca21e8",
+    "text": "Ich hab den Piraten gesehen, auf den das Kopfgeld ausgesetzt ist. Fliegt allein.",
+    "duration": 4.545333,
+    "speaker": "civil-d",
+    "context": "radio"
+  },
+  "stock-distress.routeradio.sighting.1.arrival": {
+    "file": "assets/audio/voice/de/civil-a/routeradio.sighting.1.arrival.mp3",
+    "hash": "fa3df813ae2866ef50bbf0d37fcdccb83e324bace00709837b7b8d114c544532",
+    "text": "Da fliegen sie. Pass auf den auf, der zurückbleibt.",
+    "duration": 2.951833,
+    "speaker": "civil-a",
+    "context": "radio"
+  },
+  "stock-distress.routeradio.sighting.1.signal": {
+    "file": "assets/audio/voice/de/civil-a/routeradio.sighting.1.signal.mp3",
+    "hash": "26c90e577aa38d9342ec5b0cfb88efa6eef96527993f50f3cfd0cb1b1ce7b579",
+    "text": "Der Gesuchte ist gerade an mir vorbei. Mit Flügelmann.",
+    "duration": 3.186958,
+    "speaker": "civil-a",
+    "context": "radio"
+  },
+  "stock-distress.routeradio.skirmish.0.arrival": {
+    "file": "assets/audio/voice/de/civil-b/routeradio.skirmish.0.arrival.mp3",
+    "hash": "c43440efb1336acb9509f1e2d99d4e152e32eb4ceb625e7e9cbce1bb87fa97a3",
+    "text": "Die Patrouille ist links von mir. Die Talons kommen von der anderen Seite.",
+    "duration": 3.9445,
+    "speaker": "civil-b",
+    "context": "radio"
+  },
+  "stock-distress.routeradio.skirmish.0.signal": {
+    "file": "assets/audio/voice/de/civil-b/routeradio.skirmish.0.signal.mp3",
+    "hash": "9e5681b78779937d9b329a42ce1d5f1c55d1ce9e822d0831574ccfd7eda07a3f",
+    "text": "Concord und die Talons sind wieder aneinandergeraten. Ich wär fast dazwischengeflogen.",
+    "duration": 4.911042,
+    "speaker": "civil-b",
+    "context": "radio"
+  },
+  "stock-distress.routeradio.skirmish.1.arrival": {
+    "file": "assets/audio/voice/de/civil-c/routeradio.skirmish.1.arrival.mp3",
+    "hash": "f32d86673940025dc3c7ebbc41baf1399acdda7600fc4827429b950dce090560",
+    "text": "Da sind sie, direkt voraus. Ich hau hier ab.",
+    "duration": 2.8735,
+    "speaker": "civil-c",
+    "context": "radio"
+  },
+  "stock-distress.routeradio.skirmish.1.signal": {
+    "file": "assets/audio/voice/de/civil-c/routeradio.skirmish.1.signal.mp3",
+    "hash": "bd0935a9823f9bed102ac7d43ecc9a1df4b9e6466c676438e8c11068a82bce93",
+    "text": "Pass auf! Ein Talon hat gerade auf eine Patrouille geschossen.",
+    "duration": 3.526542,
     "speaker": "civil-c",
     "context": "radio"
   },
@@ -11788,7 +19572,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/civil-d/exploration.unlockfinalloot.playstoryline.0.mp3",
     "hash": "937d2b2c6c9aaff58662c170b454dc6088e0313b0d317c4b2fd6e4c797e8a249",
     "text": "Der Frachtraum ist frei. Die Bergungscrew ist ausgeschaltet.",
-    "duration": 3.709417,
+    "duration": 3.657167,
     "speaker": "civil-d",
     "context": "radio"
   },
@@ -11820,7 +19604,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/announcer-a/tutorialradio.travel_radio.helios-names.mp3",
     "hash": "41c61f2457fe6df2ff054ea75cc4127cc46e2341cfc1b71ef19d021a260b0c9c",
     "text": "Das Buch der Erinnerung bleibt offen. Eintragungen laufen über das Hafenbüro.",
-    "duration": 4.545333,
+    "duration": 4.597542,
     "speaker": "announcer-a",
     "context": "radio"
   },
@@ -11828,7 +19612,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/announcer-b/tutorialradio.travel_radio.helios-tags.mp3",
     "hash": "101d64939f2da5ea456935f53b48d839a6c9a7ae459f8370bb5396570f5d4e19",
     "text": "Persönliche Gegenstände im Trümmerfeld: Fundort dokumentieren. Familien suchen noch immer nach Spuren.",
-    "duration": 6.505958,
+    "duration": 6.217958,
     "speaker": "announcer-b",
     "context": "radio"
   },
@@ -11836,7 +19620,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/announcer-b/tutorialradio.travel_radio.meridian-city.mp3",
     "hash": "2f1773253a506f7d5f5941f3ca831281fe67d3bffe4ad820fbffc732a092c6b6",
     "text": "Die äußeren Ringe warten auf Fracht. Wasser- und Medikamentenlieferungen zuerst, bitte.",
-    "duration": 5.146125,
+    "duration": 5.041958,
     "speaker": "announcer-b",
     "context": "radio"
   },
@@ -11844,7 +19628,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/announcer-a/tutorialradio.travel_radio.pale-clinic.mp3",
     "hash": "8b87440bd92c159d66bf8237354ae839606694d059ec2ebfe69be47d599d6935",
     "text": "Die Klinik braucht Kühlcontainer. Medizinische Lieferungen nur mit intakten Transportplomben.",
-    "duration": 5.564083,
+    "duration": 5.511833,
     "speaker": "announcer-a",
     "context": "radio"
   },
@@ -11852,7 +19636,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/announcer-b/tutorialradio.travel_radio.pale-survey.mp3",
     "hash": "8bc7627f73546e68113d93ddd283feeb80ca9141683a1730bcbf02c6f1c2595d",
     "text": "Die Passagen durch die Ringbänder verschieben sich laufend. Alte Koordinaten sind ein Anhaltspunkt, kein Versprechen.",
-    "duration": 6.582875,
+    "duration": 6.2955,
     "speaker": "announcer-b",
     "context": "radio"
   },
@@ -11860,7 +19644,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/announcer-b/tutorialradio.travel_radio.redwake-pump.mp3",
     "hash": "8b4390cc936d98bd1df05da73982ca8869b9e69bb06109b618a5a012de998ce9",
     "text": "Die Ersatzpumpe ist unterwegs, die Raffinerie läuft nur auf halber Kraft. Brauchbare Dichtungen aussortieren, nicht verschrotten.",
-    "duration": 7.288167,
+    "duration": 6.948583,
     "speaker": "announcer-b",
     "context": "radio"
   },
@@ -13692,7 +21476,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/concord-b/careermemory.memory_lines.friendly.0.ship-009dc5026600.mp3",
     "hash": "ad7c48211d07eecf6aa3b9ec506d2cf68e9102a7b2f77a6e8995a79351ad0b05",
     "text": "Freien Flug, Tyr.",
-    "duration": 1.697958,
+    "duration": 1.671833,
     "speaker": "concord-b",
     "context": "radio"
   },
@@ -13700,7 +21484,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.friendly.0.ship-0b625886f735.mp3",
     "hash": "84fd4b7d7905d43824484db4cdc0ecb84bbe90b45a90b4586ae3b6ca7c0eec09",
     "text": "Freien Flug, Odin.",
-    "duration": 1.567375,
+    "duration": 1.671833,
     "speaker": "concord-a",
     "context": "radio"
   },
@@ -13708,7 +21492,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/concord-b/careermemory.memory_lines.friendly.0.ship-15fbfafeb67d.mp3",
     "hash": "77aacc734b6eb8b5fe5681d8f20b7c0e33c595c8156b335ef76ed1e461ea0829",
     "text": "Freien Flug, Freya.",
-    "duration": 1.567375,
+    "duration": 1.515125,
     "speaker": "concord-b",
     "context": "radio"
   },
@@ -13724,7 +21508,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.friendly.0.ship-225b70d5bc93.mp3",
     "hash": "2b889465ebbaccbff05269bcee654657353389bff652920a814369c636a4f750",
     "text": "Freien Flug, Atlas Hauler.",
-    "duration": 2.115917,
+    "duration": 2.220417,
     "speaker": "concord-a",
     "context": "radio"
   },
@@ -13748,7 +21532,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.friendly.0.ship-62ac23a8bf90.mp3",
     "hash": "fbcd296245a8e6718a654adc6d8b4174d4e10b3b757ea7e174bb9457dfb5951d",
     "text": "Freien Flug, Argo.",
-    "duration": 1.671833,
+    "duration": 1.697958,
     "speaker": "concord-a",
     "context": "radio"
   },
@@ -13756,7 +21540,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/concord-b/careermemory.memory_lines.friendly.0.ship-6a7367ef7970.mp3",
     "hash": "cc9faa2050b715e05aeda463d3625eb697ca4c17e36c9e51bfc1dd64a7099417",
     "text": "Freien Flug, Mercury.",
-    "duration": 1.854708,
+    "duration": 1.750208,
     "speaker": "concord-b",
     "context": "radio"
   },
@@ -13764,7 +21548,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.friendly.0.ship-6cdfaf5f08c2.mp3",
     "hash": "68081f65c15d6277f322a92d3cc4b21b6423fa7b407ae7b89cd8b054f443f1c0",
     "text": "Freien Flug, Hestia.",
-    "duration": 1.697958,
+    "duration": 1.750208,
     "speaker": "concord-a",
     "context": "radio"
   },
@@ -13772,7 +21556,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.friendly.0.ship-8e80f9aef21f.mp3",
     "hash": "31a3238a0794104afcb5500c5c24c91c3257f8bd52d9c4b5f4c63c55619c6466",
     "text": "Freien Flug, Loki.",
-    "duration": 1.515125,
+    "duration": 1.43675,
     "speaker": "concord-a",
     "context": "radio"
   },
@@ -13788,7 +21572,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/concord-b/careermemory.memory_lines.friendly.0.ship-c7a11e9a55de.mp3",
     "hash": "55da0066835b55802ffa5d3f40b2865abad04bca43fd3c25e9a2be9b230304dc",
     "text": "Freien Flug, Victoria.",
-    "duration": 1.697958,
+    "duration": 1.619583,
     "speaker": "concord-b",
     "context": "radio"
   },
@@ -13804,7 +21588,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.friendly.0.ship-e62ace0bf458.mp3",
     "hash": "be6cc537f33851a27f3c3724541c5bc16c8843f94985413a016784314d34ea9b",
     "text": "Freien Flug, Gaia.",
-    "duration": 1.619583,
+    "duration": 1.567375,
     "speaker": "concord-a",
     "context": "radio"
   },
@@ -13820,7 +21604,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/concord-b/careermemory.memory_lines.friendly.1.ship-0b625886f735.mp3",
     "hash": "72f3156070872c499b5bb6b2f86be013a6c008d005fb7a851746b37b4a2e7048",
     "text": "Schön, dich zu sehen, Odin.",
-    "duration": 1.567375,
+    "duration": 1.697958,
     "speaker": "concord-b",
     "context": "radio"
   },
@@ -13828,7 +21612,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.friendly.1.ship-15fbfafeb67d.mp3",
     "hash": "01bffbf3a54b4f3085096d579f799b56ece9d4a21a4ba0909be3184d009d3929",
     "text": "Schön, dich zu sehen, Freya.",
-    "duration": 1.515125,
+    "duration": 1.489958,
     "speaker": "concord-a",
     "context": "radio"
   },
@@ -13836,7 +21620,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.friendly.1.ship-180bbcf5b7d5.mp3",
     "hash": "f65c24eb5989754e3b95714ec1355a6c61d20fc64a230d30d9068e1d83344079",
     "text": "Schön, dich zu sehen, Bellona.",
-    "duration": 1.697958,
+    "duration": 1.567375,
     "speaker": "concord-a",
     "context": "radio"
   },
@@ -13844,7 +21628,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/concord-b/careermemory.memory_lines.friendly.1.ship-225b70d5bc93.mp3",
     "hash": "dd4502f86eb47ab69ff6a89da5e27646dc861c8501200303e3d0df4ade0024a6",
     "text": "Schön, dich zu sehen, Atlas Hauler.",
-    "duration": 1.933083,
+    "duration": 1.985333,
     "speaker": "concord-b",
     "context": "radio"
   },
@@ -13852,7 +21636,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/concord-b/careermemory.memory_lines.friendly.1.ship-2c56d64d4f7e.mp3",
     "hash": "d8335874f90e0cf49cb02ce1f55bfb6c5b017ca7171a1df605f0a458ff59eab9",
     "text": "Schön, dich zu sehen, Balor.",
-    "duration": 1.619583,
+    "duration": 1.567375,
     "speaker": "concord-b",
     "context": "radio"
   },
@@ -13868,7 +21652,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/concord-b/careermemory.memory_lines.friendly.1.ship-62ac23a8bf90.mp3",
     "hash": "441eaf00629e0ab08231e1d6bfb390907c49dc08418f14d52f2b3c575d3d26c1",
     "text": "Schön, dich zu sehen, Argo.",
-    "duration": 1.515125,
+    "duration": 1.619583,
     "speaker": "concord-b",
     "context": "radio"
   },
@@ -13876,7 +21660,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.friendly.1.ship-6a7367ef7970.mp3",
     "hash": "bf57a01f4007e298f0803eab79b0c547286b0cbf34d2a8f6f72dbf0490b714ed",
     "text": "Schön, dich zu sehen, Mercury.",
-    "duration": 1.697958,
+    "duration": 1.567375,
     "speaker": "concord-a",
     "context": "radio"
   },
@@ -13884,7 +21668,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/concord-b/careermemory.memory_lines.friendly.1.ship-6cdfaf5f08c2.mp3",
     "hash": "13116e69e5dbf0df44dbf9e41443a61163a6b1b8a542bc93dd86011f86ce2b05",
     "text": "Schön, dich zu sehen, Hestia.",
-    "duration": 1.671833,
+    "duration": 1.697958,
     "speaker": "concord-b",
     "context": "radio"
   },
@@ -13892,7 +21676,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/concord-b/careermemory.memory_lines.friendly.1.ship-8e80f9aef21f.mp3",
     "hash": "4bf7177f47908866f95baf571001f1da85402aff064e5bf240d97651346c267b",
     "text": "Schön, dich zu sehen, Loki.",
-    "duration": 1.619583,
+    "duration": 1.515125,
     "speaker": "concord-b",
     "context": "radio"
   },
@@ -13908,7 +21692,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.friendly.1.ship-c7a11e9a55de.mp3",
     "hash": "9fd92da2ed63f42e6da5b2c02f05bc88295d64fe16cde6289797abe85a25de16",
     "text": "Schön, dich zu sehen, Victoria.",
-    "duration": 1.697958,
+    "duration": 1.671833,
     "speaker": "concord-a",
     "context": "radio"
   },
@@ -13932,7 +21716,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/concord-b/careermemory.memory_lines.friendly.2.ship-009dc5026600.mp3",
     "hash": "f0a0c53ed86fb2ef70ac5d6a3a1701be398d0cbdc99cc5a3ff51fa934082ca57",
     "text": "Ruhige Schicht heute, Tyr.",
-    "duration": 1.489958,
+    "duration": 1.515125,
     "speaker": "concord-b",
     "context": "radio"
   },
@@ -13940,7 +21724,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.friendly.2.ship-0b625886f735.mp3",
     "hash": "40a9e773186ada9ff7acf2527e7df07f2fc3b67bc0f2f09a821f2831f5110261",
     "text": "Ruhige Schicht heute, Odin.",
-    "duration": 1.515125,
+    "duration": 1.567375,
     "speaker": "concord-a",
     "context": "radio"
   },
@@ -13948,7 +21732,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/concord-b/careermemory.memory_lines.friendly.2.ship-15fbfafeb67d.mp3",
     "hash": "3c96f56eb9dd550bff7610e16c1e999ce1e16b9706d6e29a8f27de1a74689e51",
     "text": "Ruhige Schicht heute, Freya.",
-    "duration": 1.515125,
+    "duration": 1.567375,
     "speaker": "concord-b",
     "context": "radio"
   },
@@ -13956,7 +21740,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/concord-b/careermemory.memory_lines.friendly.2.ship-180bbcf5b7d5.mp3",
     "hash": "f0f913795a3967a09dfe6a5900f3d4991aaa6420b200336d19376171551b274f",
     "text": "Ruhige Schicht heute, Bellona.",
-    "duration": 1.671833,
+    "duration": 1.619583,
     "speaker": "concord-b",
     "context": "radio"
   },
@@ -13964,7 +21748,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.friendly.2.ship-225b70d5bc93.mp3",
     "hash": "f1d01184967dedfacea853ddae05c21870ec117e12f6ea7440365cf81e7a12a9",
     "text": "Ruhige Schicht heute, Atlas Hauler.",
-    "duration": 2.168167,
+    "duration": 2.115917,
     "speaker": "concord-a",
     "context": "radio"
   },
@@ -13980,7 +21764,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.friendly.2.ship-2d7e4757dca1.mp3",
     "hash": "09fb2248cd4fae99dd54899f3a9abc0240a912afb5afa96659960404ba5f89c5",
     "text": "Ruhige Schicht heute, Thor.",
-    "duration": 1.567375,
+    "duration": 1.489958,
     "speaker": "concord-a",
     "context": "radio"
   },
@@ -13988,7 +21772,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.friendly.2.ship-62ac23a8bf90.mp3",
     "hash": "a74bd912a8761599732703ff53976f995c57ee79067c44e409297f9430fe4cda",
     "text": "Ruhige Schicht heute, Argo.",
-    "duration": 1.619583,
+    "duration": 1.515125,
     "speaker": "concord-a",
     "context": "radio"
   },
@@ -13996,7 +21780,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/concord-b/careermemory.memory_lines.friendly.2.ship-6a7367ef7970.mp3",
     "hash": "718d40e28ae2875461626694ce7e9a74f4418107317ae25f60d0523a81351bad",
     "text": "Ruhige Schicht heute, Mercury.",
-    "duration": 1.671833,
+    "duration": 1.802458,
     "speaker": "concord-b",
     "context": "radio"
   },
@@ -14004,7 +21788,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.friendly.2.ship-6cdfaf5f08c2.mp3",
     "hash": "c980636ad0038f9e2836b62ad5157f5e1b90e22145ea52f5359db8e41d317fc1",
     "text": "Ruhige Schicht heute, Hestia.",
-    "duration": 1.854708,
+    "duration": 1.697958,
     "speaker": "concord-a",
     "context": "radio"
   },
@@ -14020,7 +21804,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/concord-b/careermemory.memory_lines.friendly.2.ship-ac033ceb2660.mp3",
     "hash": "fee55bf9d44316bd6654b5c63b84109cca73509a90d9fda8334711c583716353",
     "text": "Ruhige Schicht heute, Morrigan.",
-    "duration": 1.671833,
+    "duration": 1.619583,
     "speaker": "concord-b",
     "context": "radio"
   },
@@ -14028,7 +21812,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/concord-b/careermemory.memory_lines.friendly.2.ship-c7a11e9a55de.mp3",
     "hash": "72acdf30271b29752287543779d4487ea9bd4a8f47db6ce0777e191d7aacbb5d",
     "text": "Ruhige Schicht heute, Victoria.",
-    "duration": 1.750208,
+    "duration": 1.697958,
     "speaker": "concord-b",
     "context": "radio"
   },
@@ -14036,7 +21820,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/concord-b/careermemory.memory_lines.friendly.2.ship-e3025e43344b.mp3",
     "hash": "ef23369d262e0d5d7804b66e8c913d67bc9b5f174d82e22d0c0e56ca9531f983",
     "text": "Ruhige Schicht heute, Artemis.",
-    "duration": 1.671833,
+    "duration": 1.697958,
     "speaker": "concord-b",
     "context": "radio"
   },
@@ -14044,7 +21828,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/concord-a/careermemory.memory_lines.friendly.2.ship-e62ace0bf458.mp3",
     "hash": "79e79aea094e6c127442d46b4fb595227d25f5a63b4878602decf9ac6e05d99e",
     "text": "Ruhige Schicht heute, Gaia.",
-    "duration": 1.567375,
+    "duration": 1.515125,
     "speaker": "concord-a",
     "context": "radio"
   },
@@ -14460,7 +22244,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/concord-a/game.patrol_greet_lines.0.mp3",
     "hash": "1e997fb270e2a8fb47678d0a7535c79d733624f743575f90078cc1982aac6e92",
     "text": "Concord-Patrouille. Halte dich vom Sperrgebiet fern, Pilot.",
-    "duration": 3.343667,
+    "duration": 3.291458,
     "speaker": "concord-a",
     "context": "radio"
   },
@@ -14468,7 +22252,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/concord-b/game.patrol_greet_lines.1.mp3",
     "hash": "7127903da7eaa4fb03abf0fef259b8586fc006c7e9028325be92e760dbbc3319",
     "text": "Die Flugkontrolle hat deinen Anflug erfasst. Halte den Anflugkorridor frei.",
-    "duration": 4.257958,
+    "duration": 4.205708,
     "speaker": "concord-b",
     "context": "radio"
   },
@@ -14476,7 +22260,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/concord-a/game.patrol_greet_lines.2.mp3",
     "hash": "f2d39e0395f869bb0c16a3b31a73408cb6c652fe77a67ecfabb9bb95f6b85cac",
     "text": "Ruhige Schicht. Lass es so, Pilot.",
-    "duration": 2.115917,
+    "duration": 2.089958,
     "speaker": "concord-a",
     "context": "radio"
   },
@@ -14492,7 +22276,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/concord-a/game.patrol_inspection_lines.clear.0.mp3",
     "hash": "ef9be8dce3d6197a22d331444c2b60fb048a60d5c59295bfc6c48de8bbedee88",
     "text": "Kontrolle abgeschlossen. Deine Fracht ist in Ordnung. Du kannst weiterfliegen.",
-    "duration": 4.179583,
+    "duration": 4.127375,
     "speaker": "concord-a",
     "context": "radio"
   },
@@ -14500,7 +22284,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/concord-b/game.patrol_inspection_lines.clear.1.mp3",
     "hash": "0d21af2fb0ca00d288006ffac0b7ebe61805046b8e5b198949a9ef6011fb401e",
     "text": "Frachtscan sauber. Danke für die Kooperation, Pilot.",
-    "duration": 3.108583,
+    "duration": 3.186958,
     "speaker": "concord-b",
     "context": "radio"
   },
@@ -14508,7 +22292,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/concord-a/game.patrol_inspection_lines.hail.1.mp3",
     "hash": "3cd0f25bd065ae50acb78333f505791be502cda1a5cb8e06226f378bdd67cf6f",
     "text": "Concord-Patrouille: Transponder einschalten und für den Frachtscan abbremsen.",
-    "duration": 4.257958,
+    "duration": 4.022875,
     "speaker": "concord-a",
     "context": "radio"
   },
@@ -14516,7 +22300,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/concord-b/game.patrol_inspection_lines.hail.2.mp3",
     "hash": "463a4c75f149c9e88d9675e4117fe9d9b3ad28724793694ae2d5d3167174a5cd",
     "text": "Unbekannter Kontakt, Kurs halten. Identität senden und auf Kontrolle vorbereiten.",
-    "duration": 4.858792,
+    "duration": 4.911042,
     "speaker": "concord-b",
     "context": "radio"
   },
@@ -14540,7 +22324,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/concord-a/game.patrol_reply_lines.0.mp3",
     "hash": "fe501e386e76133ff308d7f245a55586e497745aa86e40680bde51de40654a24",
     "text": "Verstanden, Pilot. Concord weiß die Rücksicht zu schätzen.",
-    "duration": 3.186958,
+    "duration": 3.160833,
     "speaker": "concord-a",
     "context": "radio"
   },
@@ -14548,7 +22332,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/concord-b/game.patrol_reply_lines.1.mp3",
     "hash": "757d31538e39e80a9ab07ebe30ac2ca25c5f0e1cd173eed5e4987899b349f7b9",
     "text": "Sauber geflogen, Pilot. Melde Ärger auf den Routen.",
-    "duration": 3.004083,
+    "duration": 3.160833,
     "speaker": "concord-b",
     "context": "radio"
   },
@@ -14556,7 +22340,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/concord-a/game.patrol_reply_lines.2.mp3",
     "hash": "562d31e2e05790b0281f1761a707221402904c4ce28fdd243f09532a05b608fa",
     "text": "Vermerkt. Halt dich an die Regeln, dann bleiben wir Freunde.",
-    "duration": 3.291458,
+    "duration": 3.343667,
     "speaker": "concord-a",
     "context": "radio"
   },
@@ -14588,7 +22372,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/concord-a/game.patrol_search_lines.lost.1.mp3",
     "hash": "112cf36fd3e5fb222ae046d92c700e11931cdda58ed8a890886488031c636986",
     "text": "Kontakt verloren. Fächert aus und sucht weiter.",
-    "duration": 3.108583,
+    "duration": 3.004083,
     "speaker": "concord-a",
     "context": "radio"
   },
@@ -14596,7 +22380,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/concord-b/game.patrol_search_lines.lost.2.mp3",
     "hash": "e9f4506ddfd896e80778e1fecf18288a86feb3a6625f4b4fc7462f7984171cfd",
     "text": "Signatur verloren. Wir durchsuchen den Sektor.",
-    "duration": 2.638375,
+    "duration": 2.742875,
     "speaker": "concord-b",
     "context": "radio"
   },
@@ -14741,6 +22525,54 @@ export const voiceManifest = {
     "hash": "eed6d422a5fc1af306a21e552c367a0a1a48dd9fd39c04f63be910ef4ef29ef5",
     "text": "Wie bestellt. Feuer frei!",
     "duration": 1.985333,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.worlddeeds.deed_lines.patrol.assist.0": {
+    "file": "assets/audio/voice/de/concord-a/worlddeeds.deed_lines.patrol.assist.0.mp3",
+    "hash": "f73759397e39614f5595617da322ae79faca3de3e02d6c45f906cdd7287f4181",
+    "text": "Du hast einen von uns gerettet. Flieg durch.",
+    "duration": 2.50775,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.worlddeeds.deed_lines.patrol.assist.1": {
+    "file": "assets/audio/voice/de/concord-b/worlddeeds.deed_lines.patrol.assist.1.mp3",
+    "hash": "6e7aef5323ea329ede881f94926ad59bfbc37bb11d4885e38a66abb0fe0bbe2a",
+    "text": "Danke für die Rückendeckung. Freier Durchflug.",
+    "duration": 2.533875,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.worlddeeds.deed_lines.patrol.busted.0": {
+    "file": "assets/audio/voice/de/concord-a/worlddeeds.deed_lines.patrol.busted.0.mp3",
+    "hash": "f39e6dcb6dae38cb786b349580c2b393f4043de2bac4f2bad34620193042a43f",
+    "text": "Schon mal beim Schmuggel erwischt worden, was? Tempo runter zur Kontrolle.",
+    "duration": 3.604917,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.worlddeeds.deed_lines.patrol.busted.1": {
+    "file": "assets/audio/voice/de/concord-b/worlddeeds.deed_lines.patrol.busted.1.mp3",
+    "hash": "380984cdf2c972d4413502934686957b2add045ba64265747ce26d33562253e0",
+    "text": "Mal sehen, was du diesmal geladen hast. Tempo runter zur Kontrolle.",
+    "duration": 3.604917,
+    "speaker": "concord-b",
+    "context": "radio"
+  },
+  "stock-patrol-concord.worlddeeds.deed_lines.patrol.refused.0": {
+    "file": "assets/audio/voice/de/concord-a/worlddeeds.deed_lines.patrol.refused.0.mp3",
+    "hash": "1ab984fd8af3775b78e441fe8ddbc4a42e55ffbce28482ebe5c1c51666b76843",
+    "text": "Diesmal bleibst du hier. Tempo runter zur Kontrolle.",
+    "duration": 2.769,
+    "speaker": "concord-a",
+    "context": "radio"
+  },
+  "stock-patrol-concord.worlddeeds.deed_lines.patrol.refused.1": {
+    "file": "assets/audio/voice/de/concord-b/worlddeeds.deed_lines.patrol.refused.1.mp3",
+    "hash": "8c816d2de5033862267ae863ecf7e5870136a800f726d135bad595970ab0276f",
+    "text": "Letztes Mal bist du abgehauen. Abbremsen und zur Kontrolle anhalten.",
+    "duration": 4.127375,
     "speaker": "concord-b",
     "context": "radio"
   },
@@ -19000,11 +26832,107 @@ export const voiceManifest = {
     "speaker": "announcer-a",
     "context": "radio"
   },
+  "stock-traffic-control.marketevents.market_radio.blockade": {
+    "file": "assets/audio/voice/de/announcer-a/marketevents.market_radio.blockade.mp3",
+    "hash": "c84d574408a66526b175452bb88b1a0b229ae4c6757c595386d13077f2b252ca",
+    "text": "Piraten zwingen die Frachter zur Umkehr. Wir brauchen Nachschub.",
+    "duration": 3.474292,
+    "speaker": "announcer-a",
+    "context": "radio"
+  },
+  "stock-traffic-control.marketevents.market_radio.convoy.electronics": {
+    "file": "assets/audio/voice/de/announcer-b/marketevents.market_radio.convoy.electronics.mp3",
+    "hash": "04b4c330f0b37ba0066ecc628e5b795d7592b79de6732f9e7e3727a8f6db98aa",
+    "text": "Wir haben den anfliegenden Konvoi verloren. Kann uns jemand Elektronik bringen?",
+    "duration": 4.127375,
+    "speaker": "announcer-b",
+    "context": "radio"
+  },
+  "stock-traffic-control.marketevents.market_radio.convoy.food": {
+    "file": "assets/audio/voice/de/announcer-a/marketevents.market_radio.convoy.food.mp3",
+    "hash": "ea0a050772119050369d04b78eeb120f634ac0a614da88a2f2b75c70bdaeb6bc",
+    "text": "Wir haben den anfliegenden Konvoi verloren. Kann uns jemand Protein bringen?",
+    "duration": 4.075125,
+    "speaker": "announcer-a",
+    "context": "radio"
+  },
+  "stock-traffic-control.marketevents.market_radio.convoy.luxuries": {
+    "file": "assets/audio/voice/de/announcer-b/marketevents.market_radio.convoy.luxuries.mp3",
+    "hash": "51933e7b33aa3be8d3d7471f1f64eeaef6ba3e1d6ecc89e367e50397ce1215e0",
+    "text": "Wir haben den anfliegenden Konvoi verloren. Kann uns jemand Luxusgüter bringen?",
+    "duration": 4.075125,
+    "speaker": "announcer-b",
+    "context": "radio"
+  },
+  "stock-traffic-control.marketevents.market_radio.convoy.machinery": {
+    "file": "assets/audio/voice/de/announcer-a/marketevents.market_radio.convoy.machinery.mp3",
+    "hash": "beebb073a8eb8449b7bee20e6a6f73b794cf0c3c6ee7abfdf8f279e14dcf871b",
+    "text": "Wir haben den anfliegenden Konvoi verloren. Kann uns jemand Maschinen bringen?",
+    "duration": 4.075125,
+    "speaker": "announcer-a",
+    "context": "radio"
+  },
+  "stock-traffic-control.marketevents.market_radio.convoy.medicine": {
+    "file": "assets/audio/voice/de/announcer-b/marketevents.market_radio.convoy.medicine.mp3",
+    "hash": "f37e97e87113ebb8a80245f2adf760888967e0c56a05e8715dd62b312941cba7",
+    "text": "Wir haben den anfliegenden Konvoi verloren. Kann uns jemand Medigel bringen?",
+    "duration": 3.89225,
+    "speaker": "announcer-b",
+    "context": "radio"
+  },
+  "stock-traffic-control.marketevents.market_radio.convoy.ore": {
+    "file": "assets/audio/voice/de/announcer-a/marketevents.market_radio.convoy.ore.mp3",
+    "hash": "b1c1b67455453de818227f3e115df7ec549253eb8e7c168be600a78c20f0afee",
+    "text": "Wir haben den anfliegenden Konvoi verloren. Kann uns jemand Erz bringen?",
+    "duration": 4.022875,
+    "speaker": "announcer-a",
+    "context": "radio"
+  },
+  "stock-traffic-control.marketevents.market_radio.convoy.scrap": {
+    "file": "assets/audio/voice/de/announcer-b/marketevents.market_radio.convoy.scrap.mp3",
+    "hash": "a12cbb16d6e2712840b6e474e316bd458defd798c0c14ed6109d42d0a490836e",
+    "text": "Wir haben den anfliegenden Konvoi verloren. Kann uns jemand Schrott bringen?",
+    "duration": 3.761625,
+    "speaker": "announcer-b",
+    "context": "radio"
+  },
+  "stock-traffic-control.marketevents.market_radio.convoy.water": {
+    "file": "assets/audio/voice/de/announcer-a/marketevents.market_radio.convoy.water.mp3",
+    "hash": "050b950ef74b0987e64fba82fb4a632c3ca68819d00c076330d2a8e3cb671572",
+    "text": "Wir haben den anfliegenden Konvoi verloren. Kann uns jemand Wasser bringen?",
+    "duration": 3.761625,
+    "speaker": "announcer-a",
+    "context": "radio"
+  },
+  "stock-traffic-control.marketevents.market_radio.festival": {
+    "file": "assets/audio/voice/de/announcer-b/marketevents.market_radio.festival.mp3",
+    "hash": "8f5c23d616cf010e69ed1eadee1062e8db82a6542ee02ed8bb63f582c9133ed1",
+    "text": "Die Festgäste sind schon da. Wer bringt das Essen?",
+    "duration": 2.8735,
+    "speaker": "announcer-b",
+    "context": "radio"
+  },
+  "stock-traffic-control.marketevents.market_radio.glut": {
+    "file": "assets/audio/voice/de/announcer-a/marketevents.market_radio.glut.mp3",
+    "hash": "321cba756608566076f9eaff1b84ce281de0bc59e047e9b690776244f6025743",
+    "text": "Unsere Lager sind voll. Wir nehmen jeden Frachter mit leerem Laderaum.",
+    "duration": 4.022875,
+    "speaker": "announcer-a",
+    "context": "radio"
+  },
+  "stock-traffic-control.marketevents.market_radio.strike": {
+    "file": "assets/audio/voice/de/announcer-b/marketevents.market_radio.strike.mp3",
+    "hash": "f08c45d5f239e7bcaa4086f26e2d5c4fa2b495324c969db3c946646e5c9a3ea1",
+    "text": "Die Bergleute streiken. Rechnet nicht mit Erz von uns.",
+    "duration": 3.343667,
+    "speaker": "announcer-b",
+    "context": "radio"
+  },
   "stock-traffic-control.tutorialradio.travel_radio.helios-harvest": {
     "file": "assets/audio/voice/de/announcer-a/tutorialradio.travel_radio.helios-harvest.mp3",
     "hash": "b5498b7dc5cab76e383a0bea54373ca221741dace9cd91c2418bcf1068d80efb",
     "text": "Kühlcontainer im Anflug. Die äußeren Docks fertigen gerade die Frachter aus Azure Reach ab — haltet die Gasse frei.",
-    "duration": 6.2955,
+    "duration": 6.4,
     "speaker": "announcer-a",
     "context": "radio"
   },
@@ -19012,7 +26940,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/announcer-b/tutorialradio.travel_radio.meridian-customs.mp3",
     "hash": "7551e7b3e19201f071ac5cb8be6b6c0a3d4406521b0ae952c8fa96d4714f6476",
     "text": "Transponder an beim Anflug. Ohne Identität keine schnelle Kontrolle.",
-    "duration": 4.257958,
+    "duration": 4.205708,
     "speaker": "announcer-b",
     "context": "radio"
   },
@@ -19020,7 +26948,87 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/announcer-a/tutorialradio.travel_radio.meridian-yard.mp3",
     "hash": "695ac14baa36a7143ad6beea4ae51146cd2431cfbf58bfcdaf0e0d774f92eb79",
     "text": "Werftverkehr hat Vorrang im Testkorridor. Fregatten führen heute Bremsmanöver durch — haltet Abstand.",
-    "duration": 6.034292,
+    "duration": 6.164917,
+    "speaker": "announcer-a",
+    "context": "radio"
+  },
+  "stock-traffic-control.worlddeeds.deed_lines.traffic.assist.0": {
+    "file": "assets/audio/voice/de/announcer-b/worlddeeds.deed_lines.traffic.assist.0.mp3",
+    "hash": "e417597f75aa9d565fec0a02c8c7a1f0af8f8c0f1c791827e8ec4063ad0fe2f5",
+    "text": "Schön, dich zu hören. Die Streife sagt, du hast ihnen die Haut gerettet.",
+    "duration": 3.84,
+    "speaker": "announcer-b",
+    "context": "radio"
+  },
+  "stock-traffic-control.worlddeeds.deed_lines.traffic.busted.0": {
+    "file": "assets/audio/voice/de/announcer-a/worlddeeds.deed_lines.traffic.busted.0.mp3",
+    "hash": "4f95431edb0f34610dcc8a5434aa92321ab0e8f184cceb87cdf908bc5820f9c2",
+    "text": "Wir haben von der Beschlagnahme gehört. Hoffentlich hast du heute saubere Fracht an Bord.",
+    "duration": 4.597542,
+    "speaker": "announcer-a",
+    "context": "radio"
+  },
+  "stock-traffic-control.worlddeeds.deed_lines.traffic.cleared.0": {
+    "file": "assets/audio/voice/de/announcer-b/worlddeeds.deed_lines.traffic.cleared.0.mp3",
+    "hash": "cc54869ce42c117fe578928a458a171c61b9d1028017348d1cfb6380def791fe",
+    "text": "Der Konvoi ist sicher durch. Danke, dass du das Tor freigekämpft hast.",
+    "duration": 3.84,
+    "speaker": "announcer-b",
+    "context": "radio"
+  },
+  "stock-traffic-control.worlddeeds.deed_lines.traffic.nest.0": {
+    "file": "assets/audio/voice/de/announcer-a/worlddeeds.deed_lines.traffic.nest.0.mp3",
+    "hash": "98dfd099c925c14e7aef5907d532e42cede0ed43b9929b66208243769b31dbd3",
+    "text": "Pass an den Toren auf. Wir haben zwei Frachter an die Talons verloren.",
+    "duration": 3.761625,
+    "speaker": "announcer-a",
+    "context": "radio"
+  },
+  "stock-traffic-control.worlddeeds.deed_lines.traffic.refused.0": {
+    "file": "assets/audio/voice/de/announcer-b/worlddeeds.deed_lines.traffic.refused.0.mp3",
+    "hash": "436e5d70fecbf7aa7e78bdf436ceb44856901df23f915262cf3547288c1135e6",
+    "text": "Willkommen zurück. Wenn die Streife wieder ruft, antworte diesmal.",
+    "duration": 3.78775,
+    "speaker": "announcer-b",
+    "context": "radio"
+  },
+  "stock-traffic-control.worlddeeds.deed_lines.traffic.rescue.0": {
+    "file": "assets/audio/voice/de/announcer-a/worlddeeds.deed_lines.traffic.rescue.0.mp3",
+    "hash": "2f4eb2753142a582fc0bfab78ac5bb2efacddbfc8c632c13be6e7c9172261dc2",
+    "text": "Willkommen zurück. Wir haben den Notruf auch gehört. Gut, dass du da warst.",
+    "duration": 4.257958,
+    "speaker": "announcer-a",
+    "context": "radio"
+  },
+  "stock-traffic-control.worlddeeds.deed_lines.traffic.rival.0": {
+    "file": "assets/audio/voice/de/announcer-b/worlddeeds.deed_lines.traffic.rival.0.mp3",
+    "hash": "208b3d4df9ee152175f9a2510f5273b84fe453af529aaca8538cea9564e0c254",
+    "text": "Willkommen zurück. Du bist den Piraten wohl endgültig los.",
+    "duration": 3.474292,
+    "speaker": "announcer-b",
+    "context": "radio"
+  },
+  "stock-traffic-control.worlddeeds.deed_lines.traffic.warrant.0": {
+    "file": "assets/audio/voice/de/announcer-a/worlddeeds.deed_lines.traffic.warrant.0.mp3",
+    "hash": "c6be419891b9cf3ba4e650d687d9ab98b75b7cf7d8d796d514a58dc59c504add",
+    "text": "Gute Jagd, Pilot. Das war wohl ein ordentliches Kopfgeld.",
+    "duration": 3.78775,
+    "speaker": "announcer-a",
+    "context": "radio"
+  },
+  "stock-traffic-control.worlddeeds.deed_lines.traffic.warrant.1": {
+    "file": "assets/audio/voice/de/announcer-b/worlddeeds.deed_lines.traffic.warrant.1.mp3",
+    "hash": "aaa546720d3e5c1d9bee446513e6801cb4d1a62ab1ecb379b1e326f6c07ee19a",
+    "text": "Willkommen zurück. Die Frachterbesatzungen lassen dir danken.",
+    "duration": 3.369792,
+    "speaker": "announcer-b",
+    "context": "radio"
+  },
+  "stock-traffic-control.worlddeeds.deed_lines.traffic.warrant.2": {
+    "file": "assets/audio/voice/de/announcer-a/worlddeeds.deed_lines.traffic.warrant.2.mp3",
+    "hash": "9c4f16e75007bc295c7a6f89ddf0744d14969a13aa3e828e7336cdcd0be24a13",
+    "text": "Beim Kopfgeld bist du unserer Streife zuvorgekommen. Gut geflogen.",
+    "duration": 3.9445,
     "speaker": "announcer-a",
     "context": "radio"
   },
@@ -19028,7 +27036,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/announcer-b/game.rescue_gratitude_lines.0.mp3",
     "hash": "afd6c33f6a4e4f72f8cb1b1700f597eb727798c7a2f66cf3a552c8a063833a71",
     "text": "Du hast mir da draußen das Leben gerettet. Die Credits sind unterwegs. Pass auf dich auf.",
-    "duration": 4.729958,
+    "duration": 4.675917,
     "speaker": "announcer-b",
     "context": "radio"
   },
@@ -19036,7 +27044,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/announcer-b/game.rescue_gratitude_lines.1.mp3",
     "hash": "6a7e2ce6cd4f9283aabd19d9fc75d48f2de9a41b4180ac141a0b3b55543a5259",
     "text": "Der Pirat war kurz davor, meinen Frachtraum auszunehmen. Danke – wirklich.",
-    "duration": 4.493083,
+    "duration": 4.441958,
     "speaker": "announcer-b",
     "context": "radio"
   },
@@ -19044,7 +27052,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/announcer-b/game.rescue_gratitude_lines.2.mp3",
     "hash": "8f339dd6f6c9976d13b9a534ef5228917a1036ee265a65d55f5897365d3612e4",
     "text": "Ich schulde dir was. Das Trinkgeld macht es nicht wett, aber immerhin.",
-    "duration": 3.761625,
+    "duration": 3.709417,
     "speaker": "announcer-b",
     "context": "radio"
   },
@@ -19052,7 +27060,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/announcer-b/game.rescue_gratitude_lines.3.mp3",
     "hash": "64878b3e32c18b6f36d2acfac824b34f9785df61c245c2ed384e73f9df87db68",
     "text": "Noch ein paar Sekunden und ich wäre Schrott gewesen. Du verstehst dein Handwerk.",
-    "duration": 4.441958,
+    "duration": 4.310208,
     "speaker": "announcer-b",
     "context": "radio"
   },
@@ -19060,15 +27068,55 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/announcer-b/game.rescue_gratitude_lines.4.mp3",
     "hash": "35be67da0221d90915eaf3036e2a5aa8ef5e6467fd6b6e71239d54a0ea796ac7",
     "text": "Dank dir ist meine Fracht sicher. Ich habe dir überwiesen, was ich entbehren konnte.",
-    "duration": 4.362458,
+    "duration": 4.414708,
     "speaker": "announcer-b",
     "context": "radio"
+  },
+  "stock-traffic.marketevents.market_rumours.blockade": {
+    "file": "assets/audio/voice/de/announcer-b/marketevents.market_rumours.blockade.mp3",
+    "hash": "b517ab457e7a04ef4b5891cb5e850a295719f597d7280bfa9c66301fa307957c",
+    "text": "Piraten riegeln hier draußen einen Hafen ab. Wer durchkommt, bestimmt den Preis.",
+    "duration": 4.441958,
+    "speaker": "announcer-b",
+    "context": "station"
+  },
+  "stock-traffic.marketevents.market_rumours.convoy": {
+    "file": "assets/audio/voice/de/announcer-b/marketevents.market_rumours.convoy.mp3",
+    "hash": "d364a74473ae8c56f45989a17b6252fc181d60411dd59bbca7f05ac556255fed",
+    "text": "Hier draußen ist ein Konvoi verschwunden. Wer ihn verloren hat, zahlt jetzt gut.",
+    "duration": 4.441958,
+    "speaker": "announcer-b",
+    "context": "station"
+  },
+  "stock-traffic.marketevents.market_rumours.festival": {
+    "file": "assets/audio/voice/de/announcer-b/marketevents.market_rumours.festival.mp3",
+    "hash": "d52ede97b01acce2635fcd7d32f07d4c76501b1f58f89304e64234fa82dce2b1",
+    "text": "Hier draußen wird gefeiert. Die nehmen dir alles ab, was man essen und trinken kann.",
+    "duration": 4.362458,
+    "speaker": "announcer-b",
+    "context": "station"
+  },
+  "stock-traffic.marketevents.market_rumours.glut": {
+    "file": "assets/audio/voice/de/announcer-b/marketevents.market_rumours.glut.mp3",
+    "hash": "d91cd170e173668ab59694036ab761648ec9f98bf6ae7129e1381f956d10bef7",
+    "text": "Irgendwo laufen die Lager über. Billige Ladung, wenn du sie zuerst findest.",
+    "duration": 4.310208,
+    "speaker": "announcer-b",
+    "context": "station"
+  },
+  "stock-traffic.marketevents.market_rumours.strike": {
+    "file": "assets/audio/voice/de/announcer-b/marketevents.market_rumours.strike.mp3",
+    "hash": "b874e9bcfc687eb309452897d9ab8728f88765f2bb3d10581ca158bbe6d3fcd7",
+    "text": "Die Bergleute hier draußen streiken. Erz wird teuer.",
+    "duration": 3.186958,
+    "speaker": "announcer-b",
+    "context": "station"
   },
   "stock-traffic.pilots.pilot_lines.aggressive.greet.0": {
     "file": "assets/audio/voice/de/announcer-b/pilots.pilot_lines.aggressive.greet.0.mp3",
     "hash": "363a341c6f88b577232c62320189f40fd84dddbd3a17a7e4c435ec6402822363",
     "text": "Halt Abstand, dann kommen wir klar.",
-    "duration": 1.985333,
+    "duration": 1.933083,
     "speaker": "announcer-b",
     "context": "radio"
   },
@@ -19076,7 +27124,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/announcer-b/pilots.pilot_lines.aggressive.greet.1.mp3",
     "hash": "f39b014ef0833b02905d851fa96762d3f5c776c0fcfe5381afc4530b3299c1f6",
     "text": "Ich fliege nur durch. Gib mir keinen Grund.",
-    "duration": 2.638375,
+    "duration": 2.533875,
     "speaker": "announcer-b",
     "context": "radio"
   },
@@ -19084,7 +27132,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/announcer-b/pilots.pilot_lines.aggressive.greet.2.mp3",
     "hash": "69869171fbf3e1b059a01f33d9ada149f77186cdcd96db8f0bc87c792b7b4f81",
     "text": "Du bist auf meiner Route, Pilot. Zieh weiter.",
-    "duration": 2.4555,
+    "duration": 2.351042,
     "speaker": "announcer-b",
     "context": "radio"
   },
@@ -19092,7 +27140,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/announcer-b/pilots.pilot_lines.flamboyant.greet.0.mp3",
     "hash": "218b00705de9a9ad0041c7dcfa4786866da48fb88366c91a86927dee53778df1",
     "text": "Na, hallo. Hübsches Schiff, das du da fliegst.",
-    "duration": 3.160833,
+    "duration": 3.004083,
     "speaker": "announcer-b",
     "context": "radio"
   },
@@ -19100,7 +27148,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/announcer-b/pilots.pilot_lines.flamboyant.greet.1.mp3",
     "hash": "07da9548b075cf9a5c2561626336ea7bba23af88f51ea2764c71ab2c277e088a",
     "text": "Wir sollten aufhören, uns so zu begegnen – obwohl ich nichts dagegen hätte.",
-    "duration": 4.127375,
+    "duration": 4.075125,
     "speaker": "announcer-b",
     "context": "radio"
   },
@@ -19116,7 +27164,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/announcer-b/pilots.pilot_lines.steady.greet.0.mp3",
     "hash": "fc9d68cfcccd97eb161eacca732043a623ed217f2833456abcd9be49b5dccbe9",
     "text": "Tag, Pilot. Ruhiger Flug bisher?",
-    "duration": 2.272667,
+    "duration": 2.324917,
     "speaker": "announcer-b",
     "context": "radio"
   },
@@ -19124,7 +27172,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/announcer-b/pilots.pilot_lines.steady.greet.1.mp3",
     "hash": "9592f60232655b6aaf5ce81a09d3d3af66ad4187ea1b8f3ab9977e8909c1637d",
     "text": "Die Route scheint frei. Behalte trotzdem im Auge, was hinter dir passiert.",
-    "duration": 4.022875,
+    "duration": 3.84,
     "speaker": "announcer-b",
     "context": "radio"
   },
@@ -19156,7 +27204,7 @@ export const voiceManifest = {
     "file": "assets/audio/voice/de/announcer-b/pilots.pilot_lines.timid.greet.2.mp3",
     "hash": "7594ea89fe2f084339760da6f65d37d2dc4f9674fb14bdba51a7c48255903d52",
     "text": "Pass auf dich auf, Pilot.",
-    "duration": 1.3845,
+    "duration": 1.489958,
     "speaker": "announcer-b",
     "context": "radio"
   },
@@ -19400,12 +27448,188 @@ export const voiceManifest = {
     "speaker": "wing-b",
     "context": "radio"
   },
-  "vitti-dall.ui.dialogueresponse.2": {
-    "file": "assets/audio/voice/de/vitti-dall/ui.dialogueresponse.2.mp3",
-    "hash": "59c1dd4fb7468ef577a291eaa363a87dd0c2eb5ef52b54648abcf2cb66e304fc",
-    "text": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist.",
-    "duration": 4.963292,
+  "vitti-dall.passagediscovery.rumourlines.ember-drift--hushstep.0": {
+    "file": "assets/audio/voice/de/vitti-dall/passagediscovery.rumourlines.ember-drift--hushstep.0.mp3",
+    "hash": "d7ea52fa06f1037e5b91f29f101659c5c11aab1d64fcaaf2d0c3ff09795d9cba",
+    "text": "Hinter Anchor haben wir die Reparaturkolonne aus den Augen verloren. Zum Abendessen gab sie in Ember Drift schon einen aus.",
+    "duration": 6.922458,
     "speaker": "vitti-dall",
     "context": "station"
+  },
+  "vitti-dall.passagediscovery.rumourlines.ember-drift--hushstep.1": {
+    "file": "assets/audio/voice/de/vitti-dall/passagediscovery.rumourlines.ember-drift--hushstep.1.mp3",
+    "hash": "96262c1ecaa41a0eb0e1e4e2c6ee27207233b33a3367aea193e04607fae77f14",
+    "text": "Die Leute von Deadwater flogen ohne Licht heim. Ihre Markierung liegt da, wo Anchor den Schatten wirft.",
+    "duration": 6.45225,
+    "speaker": "vitti-dall",
+    "context": "station"
+  },
+  "vitti-dall.redwakeexpanse.vitti-dall.lines.0": {
+    "file": "assets/audio/voice/de/vitti-dall/redwakeexpanse.vitti-dall.lines.0.mp3",
+    "hash": "b371dbfd97248a5310c2e5fcde95775d6cda1dc2afe065d71e48799f233bd24b",
+    "text": "Ich wiege jede Ladung, die vom Oberdeck geht. Meistens ist es Erz für Ember Quarry.",
+    "duration": 5.564083,
+    "speaker": "vitti-dall",
+    "context": "station"
+  },
+  "vitti-dall.ui.dialogueresponse.2": {
+    "file": "assets/audio/voice/de/vitti-dall/ui.dialogueresponse.2.mp3",
+    "hash": "d1d2cef3342d61bdaf9479cf14b94b9c533367605581788f810347dd2377d205",
+    "text": "Nichts Neues am Brett.",
+    "duration": 1.567375,
+    "speaker": "vitti-dall",
+    "context": "station"
+  },
+  "vitti-dall.ui.dialogueresponse.3": {
+    "file": "assets/audio/voice/de/vitti-dall/ui.dialogueresponse.3.mp3",
+    "hash": "0bb59a11e26e04bc4e0feafa229bcf06d46021d9edcbb0ae11849a7fbc436adf",
+    "text": "Soweit ich weiß, lohnt sich von hier aus gerade keine Fuhre.",
+    "duration": 3.422042,
+    "speaker": "vitti-dall",
+    "context": "station"
+  },
+  "vitti-dall.ui.dialogueresponse.5": {
+    "file": "assets/audio/voice/de/vitti-dall/ui.dialogueresponse.5.mp3",
+    "hash": "e58d00b3d350e77676209eb1418839d0c8611cb860f3deeaae2593f11acba10e",
+    "text": "Schon wieder da? Dein Auftrag ist noch offen.",
+    "duration": 2.951833,
+    "speaker": "vitti-dall",
+    "context": "station"
+  },
+  "vitti-dall.ui.dialogueresponse.6": {
+    "file": "assets/audio/voice/de/vitti-dall/ui.dialogueresponse.6.mp3",
+    "hash": "9d1818628c901692bcd20f1854967d8651ad4990b33d77ffa21fc369711d1cab",
+    "text": "Was brauchst du?",
+    "duration": 1.071042,
+    "speaker": "vitti-dall",
+    "context": "station"
+  },
+  "vitti-dall.worlddeeds.deed_lines.patron.assist.0": {
+    "file": "assets/audio/voice/de/vitti-dall/worlddeeds.deed_lines.patron.assist.0.mp3",
+    "hash": "ee7702f956c305aad6f2786af66874e64f2bcd75e344c549818c0c26a20e28d1",
+    "text": "Du hast wohl eine Streife rausgehauen. Sonst läuft das ja umgekehrt.",
+    "duration": 4.127375,
+    "speaker": "vitti-dall",
+    "context": "station"
+  },
+  "vitti-dall.worlddeeds.deed_lines.patron.busted.0": {
+    "file": "assets/audio/voice/de/vitti-dall/worlddeeds.deed_lines.patron.busted.0.mp3",
+    "hash": "f81ca19fa3fad904fe93b089fec611f8a710b37223180c7000e3b2a35369b5c2",
+    "text": "Sie haben dich beim Schmuggel erwischt? Hoffentlich hast du Vorkasse verlangt.",
+    "duration": 4.179583,
+    "speaker": "vitti-dall",
+    "context": "station"
+  },
+  "vitti-dall.worlddeeds.deed_lines.patron.cleared.0": {
+    "file": "assets/audio/voice/de/vitti-dall/worlddeeds.deed_lines.patron.cleared.0.mp3",
+    "hash": "995046fb3bceaa32dc02e3c6581b21de0d7daccbcd0dcdbce4a32f1e8527460e",
+    "text": "Zum ersten Mal seit Wochen bin ich hier allein durchgeflogen. Ich schulde dir wohl einen Drink.",
+    "duration": 5.4335,
+    "speaker": "vitti-dall",
+    "context": "station"
+  },
+  "vitti-dall.worlddeeds.deed_lines.patron.nest.0": {
+    "file": "assets/audio/voice/de/vitti-dall/worlddeeds.deed_lines.patron.nest.0.mp3",
+    "hash": "a13c670cd3619284646522041d1a95466b27c7e6ad933b09a2a3bea1f56c91f4",
+    "text": "Zwei Frachter in einer Nacht überfallen. Die Talons haben ein Nest an einem der Tore.",
+    "duration": 5.27675,
+    "speaker": "vitti-dall",
+    "context": "station"
+  },
+  "vitti-dall.worlddeeds.deed_lines.patron.refused.0": {
+    "file": "assets/audio/voice/de/vitti-dall/worlddeeds.deed_lines.patron.refused.0.mp3",
+    "hash": "1187c8a9f45dfa211aec7c8d0f1a0edb8358f175e460a46d68d63114fc1dbc3b",
+    "text": "Hier haben sich zwei von der Streife gestritten, warum du nicht angehalten hast.",
+    "duration": 4.022875,
+    "speaker": "vitti-dall",
+    "context": "station"
+  },
+  "vitti-dall.worlddeeds.deed_lines.patron.rescue.0": {
+    "file": "assets/audio/voice/de/vitti-dall/worlddeeds.deed_lines.patron.rescue.0.mp3",
+    "hash": "9bdd8dc90fb0984daa375a3cae32ee8e13b4ebcfc7a6ee5bfc72ef658e93715c",
+    "text": "Die Leute, denen du aus der Klemme geholfen hast? Die streiten immer noch, wer um Hilfe gerufen hat.",
+    "duration": 5.459583,
+    "speaker": "vitti-dall",
+    "context": "station"
+  },
+  "vitti-dall.worlddeeds.deed_lines.patron.rival.0": {
+    "file": "assets/audio/voice/de/vitti-dall/worlddeeds.deed_lines.patron.rival.0.mp3",
+    "hash": "0dc01166e9db3bd2e36fe3e79010a8eadf3acc5916b128c86043486813425e49",
+    "text": "Du hast den Piraten erledigt, der immer wieder hinter dir her war. Meinst du, die anderen lassen es dabei bewenden?",
+    "duration": 6.269417,
+    "speaker": "vitti-dall",
+    "context": "station"
+  },
+  "vitti-dall.worlddeeds.deed_lines.patron.warrant.0": {
+    "file": "assets/audio/voice/de/vitti-dall/worlddeeds.deed_lines.patron.warrant.0.mp3",
+    "hash": "6812070d369368ad192f9d902f2bea01f5e6438408321565655beda75653165b",
+    "text": "Drei Jäger waren hinter dem Kopfgeld her. Du bist ihnen allen zuvorgekommen.",
+    "duration": 4.597542,
+    "speaker": "vitti-dall",
+    "context": "station"
+  },
+  "wing-a.wingorders.career_wing_lines.eject": {
+    "file": "assets/audio/voice/de/wing-a/wingorders.career_wing_lines.eject.mp3",
+    "hash": "04870448febcde279cc6d91b346a48397a245b39f3f21cd6cd49d163df07c69c",
+    "text": "Ich steig aus!",
+    "duration": 1.149417,
+    "speaker": "wing-a",
+    "context": "radio"
+  },
+  "wing-a.wingorders.career_wing_lines.retreat": {
+    "file": "assets/audio/voice/de/wing-a/wingorders.career_wing_lines.retreat.mp3",
+    "hash": "a80c9b9355b8b52df6262464f2196eafbf7cf5b7871186101f98d1f2109b74b4",
+    "text": "Treffer! Ich zieh mich zurück.",
+    "duration": 2.037542,
+    "speaker": "wing-a",
+    "context": "radio"
+  },
+  "wing-a.wingorders.career_wing_lines.rival": {
+    "file": "assets/audio/voice/de/wing-a/wingorders.career_wing_lines.rival.mp3",
+    "hash": "4ca88ff9302343dd7aa6e0ed56bf1cf621158f420a0c67458a51a76a6052576f",
+    "text": "Schon wieder dieser Pirat.",
+    "duration": 1.906958,
+    "speaker": "wing-a",
+    "context": "radio"
+  },
+  "wing-a.wingorders.career_wing_lines.thanks": {
+    "file": "assets/audio/voice/de/wing-a/wingorders.career_wing_lines.thanks.mp3",
+    "hash": "b40d1d8324bfd632d1c719a8b71366c77274c59d4fe778d1f677aa6655b73995",
+    "text": "Ich schulde dir was.",
+    "duration": 1.253875,
+    "speaker": "wing-a",
+    "context": "radio"
+  },
+  "wing-b.wingorders.career_wing_lines.eject": {
+    "file": "assets/audio/voice/de/wing-b/wingorders.career_wing_lines.eject.mp3",
+    "hash": "04870448febcde279cc6d91b346a48397a245b39f3f21cd6cd49d163df07c69c",
+    "text": "Ich steig aus!",
+    "duration": 1.097167,
+    "speaker": "wing-b",
+    "context": "radio"
+  },
+  "wing-b.wingorders.career_wing_lines.retreat": {
+    "file": "assets/audio/voice/de/wing-b/wingorders.career_wing_lines.retreat.mp3",
+    "hash": "a80c9b9355b8b52df6262464f2196eafbf7cf5b7871186101f98d1f2109b74b4",
+    "text": "Treffer! Ich zieh mich zurück.",
+    "duration": 2.037542,
+    "speaker": "wing-b",
+    "context": "radio"
+  },
+  "wing-b.wingorders.career_wing_lines.rival": {
+    "file": "assets/audio/voice/de/wing-b/wingorders.career_wing_lines.rival.mp3",
+    "hash": "4ca88ff9302343dd7aa6e0ed56bf1cf621158f420a0c67458a51a76a6052576f",
+    "text": "Schon wieder dieser Pirat.",
+    "duration": 1.906958,
+    "speaker": "wing-b",
+    "context": "radio"
+  },
+  "wing-b.wingorders.career_wing_lines.thanks": {
+    "file": "assets/audio/voice/de/wing-b/wingorders.career_wing_lines.thanks.mp3",
+    "hash": "b40d1d8324bfd632d1c719a8b71366c77274c59d4fe778d1f677aa6655b73995",
+    "text": "Ich schulde dir was.",
+    "duration": 1.253875,
+    "speaker": "wing-b",
+    "context": "radio"
   }
 };

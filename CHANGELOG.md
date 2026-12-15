@@ -1,3 +1,8 @@
+## 0.8.2sq — German voices
+
+- About a thousand more German radio lines. Pirates now speak German in all their tempers, from timid to boastful, along with more patrols, traffic control, distress callers, wingmen and people at the ports.
+- Ash Moth, the first pirate you meet, has a new voice and no longer sounds like Rin.
+
 ## 0.8.2sp — Plain talk
 
 - The open game talks like a real place instead of a tutorial. Traffic pilots no longer broadcast prices, the radio no longer gives trading advice, and the "Tip" cards are gone.

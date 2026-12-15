@@ -2,10 +2,10 @@
   "speaker": "announcer-b",
   "register": "calm",
   "language": "de",
-  "inputHash": "a8c25039cd3445ac68d21789dd6e92dc398f5afc65d47ff40ae525ecbad12ddc",
+  "inputHash": "6545198a40e6c05030fa9738081583a5625f54e5ae6fcbe2b83710bb3f872b7b",
   "take": "take-4.mp3",
-  "similarity": 0.9465,
-  "similarityToPick": 0.9465,
+  "similarity": 0.9591,
+  "similarityToPick": 0.9591,
   "parts": [
     {
       "cue": "stock-traffic-control.tutorialradio.travel_radio.meridian-customs",
@@ -15,18 +15,18 @@
     },
     {
       "cue": "stock-local-radio.tutorialradio.travel_radio.meridian-city",
-      "take": 2,
-      "similarity": 0.8875,
+      "take": 1,
+      "similarity": 0.8803,
       "transcript": "Die äußeren Ringe warten auf Fracht. Wasser- und Medikamentenlieferungen zuerst, bitte."
     },
     {
-      "cue": "stock-traffic.game.rescue_gratitude_lines.1",
+      "cue": "stock-traffic-control.marketevents.market_radio.convoy.electronics",
       "take": 1,
-      "similarity": 0.879,
-      "transcript": "Der Pirat war kurz davor, meinen Frachtraum auszunehmen. Danke, wirklich."
+      "similarity": 0.9054,
+      "transcript": "Wir haben den Anfliegenden Convoy verloren. Kann uns jemand Elektronik bringen?"
     }
   ],
-  "text": "Transponder an beim Anflug. Ohne Identität, keine schnelle Kontrolle. Die äußeren Ringe warten auf Fracht. Wasser- und Medikamentenlieferungen zuerst, bitte. Der Pirat war kurz davor, meinen Frachtraum auszunehmen. Danke, wirklich.",
-  "sha256": "2ced4f828de2f16536cdbad45601fb5981841eabb0b17cb8a174799b98aa4268",
-  "duration": 13.949388
+  "text": "Transponder an beim Anflug. Ohne Identität, keine schnelle Kontrolle. Die äußeren Ringe warten auf Fracht. Wasser- und Medikamentenlieferungen zuerst, bitte. Wir haben den Anfliegenden Convoy verloren. Kann uns jemand Elektronik bringen?",
+  "sha256": "4e2b4aea3a6890236bad5f9584e25179e0217cd729a3b8cd982a1342a4e18e2e",
+  "duration": 13.348571
 }

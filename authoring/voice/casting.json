@@ -62,12 +62,12 @@
   },
   "ash-moth": {
     "name": "Ash Moth",
-    "description": "[woman in her thirties, bright and mocking, quick, enjoys the threat]",
+    "description": "[man in his fifties, deep gravelly bass, slow lazy drawl, smoker's rasp, amused and menacing, a scrapyard pirate who has done this a hundred times]",
     "language": "de",
     "auditionCue": "ash-moth.tutorialruntime.applytutorialtransition.showpilotline.1",
     "auditionRegister": "urgent",
     "audition": "Nette Fracht, die nehm ich! Schalte den Antrieb aus und wirf das Erz ab, dann kannst du gehen.",
-    "pick": "urgent-take-4.mp3"
+    "pick": "urgent-take-1.mp3"
   },
   "corin-noll": {
     "name": "Corin Noll",
@@ -493,7 +493,8 @@
     "urgent": "Ich hab aufgegeben, ich schwör's! Lass mich gehen!",
     "groups": [
       "stock-pirate-timid"
-    ]
+    ],
+    "pick": "take-2.mp3"
   },
   "pirate-timid-b": {
     "name": "Pirate Timid B",
@@ -506,7 +507,8 @@
     "urgent": "Bitte – ich will hier nur lebend raus!",
     "groups": [
       "stock-pirate-timid"
-    ]
+    ],
+    "pick": "take-3.mp3"
   },
   "pirate-timid-c": {
     "name": "Pirate Timid C",
@@ -519,7 +521,8 @@
     "urgent": "Okay! Okay! Ich fahr runter!",
     "groups": [
       "stock-pirate-timid"
-    ]
+    ],
+    "pick": "take-6.mp3"
   },
   "pirate-aggressive-c": {
     "name": "Pirate Aggressive C",
@@ -532,7 +535,8 @@
     "urgent": "Bessere Piloten hab ich schon von meiner Hülle gekratzt.",
     "groups": [
       "stock-pirate-aggressive"
-    ]
+    ],
+    "pick": "take-2.mp3"
   },
   "pirate-flamboyant-c": {
     "name": "Pirate Flamboyant C",
@@ -545,7 +549,8 @@
     "urgent": "Das ist Kunst. Du bist nur die Leinwand.",
     "groups": [
       "stock-pirate-flamboyant"
-    ]
+    ],
+    "pick": "take-5.mp3"
   },
   "pirate-steady-c": {
     "name": "Pirate Steady C",
@@ -558,6 +563,7 @@
     "urgent": "Dräng nur weiter. Dann siehst du, was passiert.",
     "groups": [
       "stock-pirate-steady"
-    ]
+    ],
+    "pick": "take-5.mp3"
   }
 }

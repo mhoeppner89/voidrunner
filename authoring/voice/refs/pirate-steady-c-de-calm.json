@@ -1,0 +1,32 @@
+{
+  "speaker": "pirate-steady-c",
+  "register": "calm",
+  "language": "de",
+  "inputHash": "b4a5b8f1c5c04b246af6d78880ef03ca0eb8c3e28774ccc4579cf19cc7214e93",
+  "take": "take-5.mp3",
+  "similarity": 0.9327,
+  "similarityToPick": 0.9327,
+  "parts": [
+    {
+      "cue": "pirate-steady-c.pilots.pilot_lines.steady.wary.0",
+      "take": 1,
+      "similarity": 1,
+      "transcript": "Du hast mich einmal erwischt. Das passiert mir nicht nochmal."
+    },
+    {
+      "cue": "pirate-steady-c.pilots.pilot_lines.steady.deference.0",
+      "take": 1,
+      "similarity": 0.8488,
+      "transcript": "Du hast mich verschont, dafür schulde ich dir freie Passage."
+    },
+    {
+      "cue": "pirate-steady-c.game.updatedynamicencounters.saypilotline.0",
+      "take": 1,
+      "similarity": 0.8415,
+      "transcript": "Nichts wofür sich das Warten lohnt. Flieg weiter Raumfahrer."
+    }
+  ],
+  "text": "Du hast mich einmal erwischt. Das passiert mir nicht nochmal. Du hast mich verschont, dafür schulde ich dir freie Passage. Nichts wofür sich das Warten lohnt. Flieg weiter Raumfahrer.",
+  "sha256": "6e8442a29c79cd7762342796be8461a18036101bf9356aa395ac20af19541b84",
+  "duration": 11.807347
+}

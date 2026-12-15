@@ -2,30 +2,30 @@
   "ari-tovin.ui.dialogueresponse.6": {
     "language": "de",
     "take": 2,
-    "takeHash": "514790984f77c50b6450e9394145e88deed3a5d77ff6f3792fc3d747f7cad901",
+    "takeHash": "1edd1e2d14a06f2deee5b26a381745d8acebfcc724e66bb6ff278b00eb057d41",
     "displayHash": "9d1818628c901692bcd20f1854967d8651ad4990b33d77ffa21fc369711d1cab",
-    "approved": "2026-12-12"
+    "approved": "2026-12-15"
   },
   "ash-moth.tutorialruntime.applytutorialtransition.showpilotline.1": {
     "language": "de",
-    "take": 3,
-    "takeHash": "a902f5b103e26ddedf8addcea31535fc016a1bb6f5dd86130657d173de084899",
+    "take": 2,
+    "takeHash": "08a50e3e5eb0c771c2ba8038fd0e2d7669e19123f6b08cc54a8873131638a31e",
     "displayHash": "dd0d1024f34373f40e54f565ee7237cb1e36703f9866588cdd9a1e38795f9e85",
-    "approved": "2026-12-08"
+    "approved": "2026-12-15"
   },
   "corin-noll.ui.dialogueresponse.6": {
     "language": "de",
-    "take": 3,
-    "takeHash": "dd7873a6156bf5db7fc1748b6bfe6b84cd5e506499e2069ccd66bd7e4a2e9520",
+    "take": 1,
+    "takeHash": "bd9aa27ac549b1af50a138c97c9715f80c34a011fb82ec2811530d9d7e4380d4",
     "displayHash": "9d1818628c901692bcd20f1854967d8651ad4990b33d77ffa21fc369711d1cab",
-    "approved": "2026-12-12"
+    "approved": "2026-12-15"
   },
   "elias-neve.ui.dialogueresponse.6": {
     "language": "de",
     "take": 2,
-    "takeHash": "b17afbefff0bb3864c88db6a20fff507a6cdebb3cd7f6522de0eb6f3083bcfff",
+    "takeHash": "3941c174a5f638fde96092cc3645bd4a7003f1659611f54cd29003e085262129",
     "displayHash": "9d1818628c901692bcd20f1854967d8651ad4990b33d77ffa21fc369711d1cab",
-    "approved": "2026-12-12"
+    "approved": "2026-12-15"
   },
   "elin-rua.meridiancore.elin-rua.lines.0": {
     "language": "de",
@@ -36,66 +36,66 @@
   },
   "elin-rua.ui.dialogueresponse.6": {
     "language": "de",
-    "take": 2,
-    "takeHash": "b4fd3fb2be10c2fa2844d99287c5d254a4e0d8cdcb9e9b2c719f25aa7657a943",
+    "take": 3,
+    "takeHash": "ff5d539fabd9e70c1ba43843eb44ff27c2b36c8e814049653e6b1d0425fc5534",
     "displayHash": "9d1818628c901692bcd20f1854967d8651ad4990b33d77ffa21fc369711d1cab",
-    "approved": "2026-12-12"
+    "approved": "2026-12-15"
   },
   "ida-tell.passagediscovery.rumourlines.dovetail--argent.0": {
     "language": "de",
-    "take": 3,
-    "takeHash": "a15713f1c197db11f62e747d42855925e609049663ca6bd3592a7c505852930b",
+    "take": 1,
+    "takeHash": "2cf903359a9eb52f27c287004343a3386370835ee2c809a1220025c27bd08f82",
     "displayHash": "4c763f4f6071f82e649598580fc49bd32a6e221adc72c91b84d23c294d604569",
-    "approved": "2026-12-12"
+    "approved": "2026-12-15"
   },
   "ida-tell.ui.dialogueresponse.6": {
     "language": "de",
     "take": 3,
-    "takeHash": "4da4dee83aa467636007f2f2f0532051ff68f97da8e0edf206d4a2ac02d7ac3a",
+    "takeHash": "81b2845c21e63bb2832a5a385af021e25ed298103440ca88a3a6203bb61d626b",
     "displayHash": "9d1818628c901692bcd20f1854967d8651ad4990b33d77ffa21fc369711d1cab",
-    "approved": "2026-12-12"
+    "approved": "2026-12-15"
   },
   "jules-kell.ui.dialogueresponse.6": {
     "language": "de",
-    "take": 1,
-    "takeHash": "17118579d4f744bb44ac78bd64b334e9dc61e4dd5867a39396b1a367391f7ca3",
+    "take": 2,
+    "takeHash": "5f0916ee7f06a7497d94e0abc0dd468f99718d5cc102007c26d64b9fc2753c52",
     "displayHash": "9d1818628c901692bcd20f1854967d8651ad4990b33d77ffa21fc369711d1cab",
-    "approved": "2026-12-12"
+    "approved": "2026-12-15"
   },
   "lale-fras.ui.dialogueresponse.6": {
     "language": "de",
-    "take": 3,
-    "takeHash": "98de7799bde630e3dba261fd003ca32ebe67734f92a26722d3e8789c1652e9a9",
+    "take": 1,
+    "takeHash": "660275f987b95c0acd3e5110eee34cc3ddd424beedadd2898e6f60e072063a46",
     "displayHash": "9d1818628c901692bcd20f1854967d8651ad4990b33d77ffa21fc369711d1cab",
-    "approved": "2026-12-12"
+    "approved": "2026-12-15"
   },
   "lis-aru.passagediscovery.rumourlines.ironlock--watchfire.0": {
     "language": "de",
     "take": 1,
-    "takeHash": "dc37462a79982c8ad1740b8293b1f3e5810922297cce4faa161444a55ebf382b",
+    "takeHash": "aae93e2bbaf1ebf1836e2ee4b162f28c95ac04f5980f04d62d9c473134d4b40d",
     "displayHash": "1fdd8bc5b7509efa7b94c4db1b453629e0c18984064988842de20f9fbfd03e51",
-    "approved": "2026-12-12"
+    "approved": "2026-12-14"
   },
   "lis-aru.redwakeexpanse.lis-aru.lines.0": {
     "language": "de",
     "take": 3,
-    "takeHash": "32772499a13a1eec70602901ffee0a99e51eddb9ca0d776a01a3da2d38c01544",
+    "takeHash": "3501e15b474f5ea543351610c9a1a844c4bd973a080f894af2b59e9ae9d91e6e",
     "displayHash": "01f967cee20b2dd58cfe06b30a5a79ebc1b558d3048e306b27d11998ce085cfb",
-    "approved": "2026-12-12"
+    "approved": "2026-12-14"
   },
   "lis-aru.ui.dialogueresponse.6": {
     "language": "de",
-    "take": 3,
-    "takeHash": "2c09e6860a95c5edc9a6661dec9b2bcb8c94f0c68ad8ed5dc205818bccbe3540",
+    "take": 1,
+    "takeHash": "b1427f1435dac97f0f1367260011c7843d82053e174db09264a9b4fd712d9fb8",
     "displayHash": "9d1818628c901692bcd20f1854967d8651ad4990b33d77ffa21fc369711d1cab",
-    "approved": "2026-12-12"
+    "approved": "2026-12-15"
   },
   "mara-quill.ui.dialogueresponse.6": {
     "language": "de",
-    "take": 3,
-    "takeHash": "5ffed43317dbb6f0ee607a8a13641d1019ad6a1818cba1330b1c2adddaa4f1de",
+    "take": 2,
+    "takeHash": "763b7dd81244aca80588e2475a3d136e235c1d84ac656c9a52848cf9a8918e47",
     "displayHash": "9d1818628c901692bcd20f1854967d8651ad4990b33d77ffa21fc369711d1cab",
-    "approved": "2026-12-12"
+    "approved": "2026-12-15"
   },
   "mara.adventuredialogues.mara.nodes.rin.text": {
     "language": "de",
@@ -111,12 +111,68 @@
     "displayHash": "9d1818628c901692bcd20f1854967d8651ad4990b33d77ffa21fc369711d1cab",
     "approved": "2026-12-07"
   },
+  "mei-val.ui.dialogueresponse.6": {
+    "language": "de",
+    "take": 3,
+    "takeHash": "48e33306ff589372a005b4a1036a94077ab26b97a49ef4bdf086f4aab17c9085",
+    "displayHash": "9d1818628c901692bcd20f1854967d8651ad4990b33d77ffa21fc369711d1cab",
+    "approved": "2026-12-15"
+  },
   "mira-bas.passagediscovery.rumourlines.ironlock--watchfire.1": {
     "language": "de",
     "take": 3,
     "takeHash": "b87b97603a584c087cc79baa0291a6aa2826c5ebaa75dbda6c8f7becad4d3b54",
     "displayHash": "9198bee9c2fc2ea15197e26f9d5bb4acb053aeddb85c316a45315c60ba2ffb61",
     "approved": "2026-12-12"
+  },
+  "mira-bas.ui.dialogueresponse.6": {
+    "language": "de",
+    "take": 3,
+    "takeHash": "6606b67f8d3f70fe28389f78207b3c001b36f61542fa529f6519bcd16ec8c390",
+    "displayHash": "9d1818628c901692bcd20f1854967d8651ad4990b33d77ffa21fc369711d1cab",
+    "approved": "2026-12-15"
+  },
+  "nis-kern.ui.dialogueresponse.6": {
+    "language": "de",
+    "take": 1,
+    "takeHash": "b9b74798e5acdf9a062db8fa5b1a54f9e10e97ad0c6519c1d18dac60186e8b3d",
+    "displayHash": "9d1818628c901692bcd20f1854967d8651ad4990b33d77ffa21fc369711d1cab",
+    "approved": "2026-12-15"
+  },
+  "orin-mae.passagediscovery.rumourlines.ironlock--watchfire.0": {
+    "language": "de",
+    "take": 2,
+    "takeHash": "4b3ec5ab49f1baf74ac5359fe378ff35607f0c33dd9e7e2809502c8f7da106ee",
+    "displayHash": "1fdd8bc5b7509efa7b94c4db1b453629e0c18984064988842de20f9fbfd03e51",
+    "approved": "2026-12-14"
+  },
+  "orin-mae.redwakeexpanse.orin-mae.lines.0": {
+    "language": "de",
+    "take": 3,
+    "takeHash": "9b5836dad58b1d30a75348749d1b41b7109d3d3f3602dea15480f5ad4c54fe33",
+    "displayHash": "098f0be29c58147037b0c1d9f143b89a9f958f6656e087931b4927389fbf1490",
+    "approved": "2026-12-15"
+  },
+  "orin-mae.ui.dialogueresponse.6": {
+    "language": "de",
+    "take": 2,
+    "takeHash": "aa389efa47925a7dcf1636f4b3de046c5a4e356bcdf48584002f0fe68b7ffa02",
+    "displayHash": "9d1818628c901692bcd20f1854967d8651ad4990b33d77ffa21fc369711d1cab",
+    "approved": "2026-12-15"
+  },
+  "oss-perrin.ui.dialogueresponse.6": {
+    "language": "de",
+    "take": 1,
+    "takeHash": "a251f1297ae5ada5fa2a3a8ad4a4e770078b974fbc19c2fba5e5e467988199c4",
+    "displayHash": "9d1818628c901692bcd20f1854967d8651ad4990b33d77ffa21fc369711d1cab",
+    "approved": "2026-12-15"
+  },
+  "ottil-veen.meridiancore.ottil-veen.lines.0": {
+    "language": "de",
+    "take": 2,
+    "takeHash": "54190acfc0aa4e4c2d88d4efccbc26460c6e81ca6202ee29d90b7b58d777dd47",
+    "displayHash": "bd4d1366cd0cdbf0f88ab3769edfcd910748b782bd758e2ee073a281f78adabd",
+    "approved": "2026-12-14"
   },
   "paul.game.tactical_lines.cover.2": {
     "language": "de",
@@ -194,6 +250,13 @@
     "takeHash": "7d472390e3df0225206bdaebebdcca4774409ed37b425987248f9c70097e8e0c",
     "displayHash": "c63116ada7640cf6345159a9e547175d9403ff8225f40b371ead7facbba69c17",
     "approved": "2026-12-12"
+  },
+  "pirate-ace-a.worlddeeds.deed_lines.pirate.rival.0": {
+    "language": "de",
+    "take": 3,
+    "takeHash": "19de448217de42a0fef15e3e29643ca8e2e48a47188c42217c9ad8bc4ff39bf5",
+    "displayHash": "46371eebdff3e24d767af906cb4f1b472fe3f2f46ab64caa84c4ac7185424b7f",
+    "approved": "2026-12-14"
   },
   "pirate-ace-b.careermemory.memory_lines.death.1": {
     "language": "de",
@@ -293,6 +356,146 @@
     "displayHash": "e00783be0335732835d8c452d338af252ca5c7b5e3917cdf8d188c2ceaeed4ea",
     "approved": "2026-12-12"
   },
+  "pirate-ace-b.worlddeeds.deed_lines.pirate.rescue.0": {
+    "language": "de",
+    "take": 3,
+    "takeHash": "6a33e2e595c1e673a071328f6aff3a1e4ef1723d81f4973ec98910f6ec3d67f9",
+    "displayHash": "b51f15d2829fb54d3fdd7401b8d303880dcde106d8a364d5ff867ab94cb9a5af",
+    "approved": "2026-12-15"
+  },
+  "pirate-ace-b.worlddeeds.deed_lines.pirate.rival.0": {
+    "language": "de",
+    "take": 3,
+    "takeHash": "4d6e762e893f2cec0ce8712f8ca6999643519989fa86ecdd3dc2ece4608df45d",
+    "displayHash": "46371eebdff3e24d767af906cb4f1b472fe3f2f46ab64caa84c4ac7185424b7f",
+    "approved": "2026-12-14"
+  },
+  "pirate-aggressive-c.game.gold_demand_lines.0": {
+    "language": "de",
+    "take": 1,
+    "takeHash": "eb9294fb3e046263d2cd6334550c761b225879f6a91f019e37fb9b3019770872",
+    "displayHash": "05abffb94f288e67fde3889cfd7cabae6d4191b2a41199633decbd87ddd64384",
+    "approved": "2026-12-14"
+  },
+  "pirate-aggressive-c.game.gold_demand_lines.2": {
+    "language": "de",
+    "take": 3,
+    "takeHash": "f9c64e47a0a1e31f7ea73bdac859a0e302e774e4bea46129406113a39f22ce2f",
+    "displayHash": "b0e0ddc29aeb50b6eec276e26342163fa48acb6780ea0b75cd9a1c8a9e53b025",
+    "approved": "2026-12-14"
+  },
+  "pirate-aggressive-c.game.pirate_chase_lines.aggressive.1": {
+    "language": "de",
+    "take": 1,
+    "takeHash": "ab39793bad905c73d0fee19466755fa6be103442427c374279c3f547d0a98035",
+    "displayHash": "295ed756d143fe48e1d5a2ae1c791a49faab939c6d4eed969cfd480b9c25c47a",
+    "approved": "2026-12-14"
+  },
+  "pirate-aggressive-c.game.tactical_lines.kill.0": {
+    "language": "de",
+    "take": 1,
+    "takeHash": "a581cbd3e632b90689c7362f2e74dd37aabb02278a221c18bf30e75175c5c74c",
+    "displayHash": "2332b7d594589b1ea5ae13c20c7bf7021d3f141caed9bf494e7214fbcda75eb6",
+    "approved": "2026-12-15"
+  },
+  "pirate-aggressive-c.game.tactical_lines.spring.0": {
+    "language": "de",
+    "take": 2,
+    "takeHash": "b569315b4d83c9f9dbccd5d117152d79d415ce898990811902eed2a54efde3c7",
+    "displayHash": "c63116ada7640cf6345159a9e547175d9403ff8225f40b371ead7facbba69c17",
+    "approved": "2026-12-15"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.aggressive.proximity.1": {
+    "language": "de",
+    "take": 1,
+    "takeHash": "9501819296338283674bfb7fa3abfbdc84ba8578ea017707eb5b6801489a5b1b",
+    "displayHash": "d0cfddb028d48f46c7202cda1ba1b3ff9e8689b7b99f6548ab1e88960ae4d917",
+    "approved": "2026-12-14"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.aggressive.threat.0": {
+    "language": "de",
+    "take": 2,
+    "takeHash": "10f0c90e9a04f388bc10314eda02aae828d084f638a5f8485bbbd0ac8491eab5",
+    "displayHash": "db779bebc00abac064b8703ea2e607f5e16d4eafc69658fb6554e245b4e7aef0",
+    "approved": "2026-12-15"
+  },
+  "pirate-aggressive-c.pilots.pilot_lines.aggressive.threat.4": {
+    "language": "de",
+    "take": 1,
+    "takeHash": "f6d346133c2de1a0a20aa8a55040c51123f8492120b732aec88d619b49cd167f",
+    "displayHash": "17f34afe3730188af6454d9a3f562297f396e97b0957e612acfb727018411f69",
+    "approved": "2026-12-14"
+  },
+  "pirate-aggressive-c.worlddeeds.deed_lines.pirate.rescue.0": {
+    "language": "de",
+    "take": 1,
+    "takeHash": "c884c6f8948d6c0414e990a212e6cfeea96a5a519895d472dd8b20ca958eb3ee",
+    "displayHash": "b51f15d2829fb54d3fdd7401b8d303880dcde106d8a364d5ff867ab94cb9a5af",
+    "approved": "2026-12-15"
+  },
+  "pirate-aggressive-c.worlddeeds.deed_lines.pirate.rival.0": {
+    "language": "de",
+    "take": 2,
+    "takeHash": "e397d34481e85f3643b856b8a6c89a5e72749136739427419a5bc106e5736e9d",
+    "displayHash": "46371eebdff3e24d767af906cb4f1b472fe3f2f46ab64caa84c4ac7185424b7f",
+    "approved": "2026-12-14"
+  },
+  "pirate-flamboyant-c.game.gold_demand_lines.2": {
+    "language": "de",
+    "take": 3,
+    "takeHash": "660d9e3a41b3c1cd295964c17977424954f1d54012b0f4584272a2f26d88782c",
+    "displayHash": "b0e0ddc29aeb50b6eec276e26342163fa48acb6780ea0b75cd9a1c8a9e53b025",
+    "approved": "2026-12-14"
+  },
+  "pirate-flamboyant-c.game.tactical_lines.kill.0": {
+    "language": "de",
+    "take": 3,
+    "takeHash": "f64bfdba8ef7bd008b5161efb133ad090dc08eac2cd5e7966b05f85772a7c7fc",
+    "displayHash": "2332b7d594589b1ea5ae13c20c7bf7021d3f141caed9bf494e7214fbcda75eb6",
+    "approved": "2026-12-15"
+  },
+  "pirate-flamboyant-c.game.tactical_lines.spring.0": {
+    "language": "de",
+    "take": 3,
+    "takeHash": "89150caa97577d7708532d17df53b3d3cca14a5ad6a29bb1fc1e08276ba53f94",
+    "displayHash": "c63116ada7640cf6345159a9e547175d9403ff8225f40b371ead7facbba69c17",
+    "approved": "2026-12-15"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.case.1": {
+    "language": "de",
+    "take": 1,
+    "takeHash": "04a930527ea0abd9be8eb15c914edd8de9f7a98e5349589979c0841360598f21",
+    "displayHash": "f84f5426d1e2781c3496da0d5e68b5e387fbd9816ad38353397429327191268b",
+    "approved": "2026-12-14"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.contact.3": {
+    "language": "de",
+    "take": 2,
+    "takeHash": "e11c284ae444714dcc95e6f8a44ff9125ad6b4519fcf0076f1167fbc33ab318c",
+    "displayHash": "652b001b48897868ead5f441487d1fd4fca787590fc428d3862df984ef5d230c",
+    "approved": "2026-12-15"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.greet.0": {
+    "language": "de",
+    "take": 2,
+    "takeHash": "9f5b76f4ec5af70818728afdaa57dbc6eda9e33f86e42c0e82051e1a78d57ebe",
+    "displayHash": "218b00705de9a9ad0041c7dcfa4786866da48fb88366c91a86927dee53778df1",
+    "approved": "2026-12-14"
+  },
+  "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.taunt.6": {
+    "language": "de",
+    "take": 3,
+    "takeHash": "b8c736f89900a2d6ff49ddddc6c289d31d24b07238d551039e9a128120c3fbdf",
+    "displayHash": "35e70c0597d017b460b1177f5544ae8796897ebf6c58e21438738e25770cbc68",
+    "approved": "2026-12-14"
+  },
+  "pirate-flamboyant-c.worlddeeds.deed_lines.pirate.rival.0": {
+    "language": "de",
+    "take": 2,
+    "takeHash": "db3b478d374a32b38b8f42833646150764c88cba9521c68cea1cfb745faaa415",
+    "displayHash": "46371eebdff3e24d767af906cb4f1b472fe3f2f46ab64caa84c4ac7185424b7f",
+    "approved": "2026-12-14"
+  },
   "pirate-novice-a.game.gold_demand_lines.0": {
     "language": "de",
     "take": 3,
@@ -334,6 +537,13 @@
     "takeHash": "add9674e648681ee8633c0af3c85b120aebbf142a65c920215a3d07598064aea",
     "displayHash": "db779bebc00abac064b8703ea2e607f5e16d4eafc69658fb6554e245b4e7aef0",
     "approved": "2026-12-12"
+  },
+  "pirate-novice-a.worlddeeds.deed_lines.pirate.rival.0": {
+    "language": "de",
+    "take": 2,
+    "takeHash": "db8e9f8ce55982d3044a885b22823ee3e1fc9e85f382c404eedfe70f3cb3f1f4",
+    "displayHash": "46371eebdff3e24d767af906cb4f1b472fe3f2f46ab64caa84c4ac7185424b7f",
+    "approved": "2026-12-14"
   },
   "pirate-novice-b.game.gold_demand_lines.0": {
     "language": "de",
@@ -418,6 +628,265 @@
     "takeHash": "5ccd3c69077b36ac17e1ff3dc3dcdd49f5328fc3cdac5b147e4f54671d864b6d",
     "displayHash": "35e70c0597d017b460b1177f5544ae8796897ebf6c58e21438738e25770cbc68",
     "approved": "2026-12-08"
+  },
+  "pirate-novice-b.worlddeeds.deed_lines.pirate.rival.0": {
+    "language": "de",
+    "take": 1,
+    "takeHash": "465c1a6afb78ecf5a8af222c6ab4b2204940ae77b7bcf9ad0d9cd36d7a1e6c95",
+    "displayHash": "46371eebdff3e24d767af906cb4f1b472fe3f2f46ab64caa84c4ac7185424b7f",
+    "approved": "2026-12-14"
+  },
+  "pirate-steady-c.game.damageship.saypilotline.0": {
+    "language": "de",
+    "take": 2,
+    "takeHash": "af813451f598bc08d53fd0a0d2b1c4b861312fb35c77698b5a59d6f90fd8f211",
+    "displayHash": "fd3ad17e9f9d3b37564b0aa5a02a3cac09b2443a9659d0b2fed084f8be9960ff",
+    "approved": "2026-12-15"
+  },
+  "pirate-steady-c.game.gold_demand_lines.0": {
+    "language": "de",
+    "take": 3,
+    "takeHash": "f2e6cf308093343ecbf18306173b1e8c12543038ae73c608538e39a19ed0cd70",
+    "displayHash": "05abffb94f288e67fde3889cfd7cabae6d4191b2a41199633decbd87ddd64384",
+    "approved": "2026-12-14"
+  },
+  "pirate-steady-c.game.gold_demand_lines.2": {
+    "language": "de",
+    "take": 1,
+    "takeHash": "8eb8adb5955f13d0a2c2fa2b95f8ab43f839e0ec9cb35cda3fb316009d4f8a1f",
+    "displayHash": "b0e0ddc29aeb50b6eec276e26342163fa48acb6780ea0b75cd9a1c8a9e53b025",
+    "approved": "2026-12-14"
+  },
+  "pirate-steady-c.game.gold_demand_lines.3": {
+    "language": "de",
+    "take": 2,
+    "takeHash": "b6da72b905cd8a6badbbf4ee4b6dcd72e8a128aa85349f8b6bec47af6b94a6d7",
+    "displayHash": "bccab297fa720af3f47a5b4ed3a95d5e8f2183479083b9f5c62b0e85110f1450",
+    "approved": "2026-12-14"
+  },
+  "pirate-steady-c.game.pirate_chase_lines.steady.1": {
+    "language": "de",
+    "take": 3,
+    "takeHash": "980bbb1348fd52f3cc8ec50e083d1fea6f48331b3b0df4f22ed34f5510e4265a",
+    "displayHash": "acfcb3ea6de05465779a468089cc13af2c88db4e140eb741ed3aa42b6809eebf",
+    "approved": "2026-12-14"
+  },
+  "pirate-steady-c.game.tactical_lines.cover.2": {
+    "language": "de",
+    "take": 2,
+    "takeHash": "ebff12edeae80fd0b4a037bd401c5903b1f8691e2f241cdbb88ded906676bb31",
+    "displayHash": "32a7cd17d74d4f96803bbd2ada06756ad5da6fe70864e123873f8e9d867a8945",
+    "approved": "2026-12-15"
+  },
+  "pirate-steady-c.game.tactical_lines.drive.1": {
+    "language": "de",
+    "take": 1,
+    "takeHash": "6340e0c9eb2350d7c6e7819d2f84fa50f0747f5f3cdec35c49c1946761bfb46e",
+    "displayHash": "e3890cafd5036fd34dd9082edcc44a19f29160ab0d5e96f14a3a880f0319fe67",
+    "approved": "2026-12-15"
+  },
+  "pirate-steady-c.game.tactical_lines.kill.0": {
+    "language": "de",
+    "take": 1,
+    "takeHash": "26f06d25c8f3ede2f21bda309776e44d9202a4ef1566b3e092f28c6d46e45357",
+    "displayHash": "2332b7d594589b1ea5ae13c20c7bf7021d3f141caed9bf494e7214fbcda75eb6",
+    "approved": "2026-12-15"
+  },
+  "pirate-steady-c.game.tactical_lines.kill.2": {
+    "language": "de",
+    "take": 2,
+    "takeHash": "d611c75eec0c17b83c7117929c4fda0153741059ee4c288fcf621470a8baed93",
+    "displayHash": "ea3881e6c1026c09dafd6e4121c4f8c0b1b8b917985d3187fbd41610000594cb",
+    "approved": "2026-12-14"
+  },
+  "pirate-steady-c.game.tactical_lines.spring.0": {
+    "language": "de",
+    "take": 2,
+    "takeHash": "175e892d4fc3d6b87cdfc6f5711e21ab247433c3e90d8591bea4e02a7ea4c08f",
+    "displayHash": "c63116ada7640cf6345159a9e547175d9403ff8225f40b371ead7facbba69c17",
+    "approved": "2026-12-15"
+  },
+  "pirate-steady-c.pilots.pilot_lines.ace.taunt.0": {
+    "language": "de",
+    "take": 1,
+    "takeHash": "b46dd321becf62b24048d1d3fefd419494a6327132a035d57bb85f03e8022707",
+    "displayHash": "f75aff64fa4b6fae003697c605293ea1700b33583453e121908abcf19944dc6c",
+    "approved": "2026-12-15"
+  },
+  "pirate-steady-c.worlddeeds.deed_lines.pirate.rival.0": {
+    "language": "de",
+    "take": 1,
+    "takeHash": "c8a983596e82e18bf1980a1474b82ad9b34de3382b348f2fed478b02617e9a6a",
+    "displayHash": "46371eebdff3e24d767af906cb4f1b472fe3f2f46ab64caa84c4ac7185424b7f",
+    "approved": "2026-12-14"
+  },
+  "pirate-timid-a.careermemory.memory_lines.death.0": {
+    "language": "de",
+    "take": 2,
+    "takeHash": "1b1102b272f9fb25cbaf0f0bd1606989dcb6942ba93d8ffd0d362a2f9f3415dc",
+    "displayHash": "912afa1307d92a3e83d8173c81c822a6371a3c03641754b1cfa75ea7f4fdfab5",
+    "approved": "2026-12-15"
+  },
+  "pirate-timid-a.careermemory.memory_lines.escape.0": {
+    "language": "de",
+    "take": 3,
+    "takeHash": "98dfd6c080116f713703c332318a9142d5c42b36a3e6074b1d58274756e3a470",
+    "displayHash": "9f0d9677e352a7a67ac6e267ed18e4eef16afced561c36368caeb3b10d748487",
+    "approved": "2026-12-15"
+  },
+  "pirate-timid-a.game.damageship.saypilotline.0": {
+    "language": "de",
+    "take": 3,
+    "takeHash": "3de11123e26540ae3836a3ccd0c65abce758da3008ca9e38e94c97688dbd89fa",
+    "displayHash": "fd3ad17e9f9d3b37564b0aa5a02a3cac09b2443a9659d0b2fed084f8be9960ff",
+    "approved": "2026-12-15"
+  },
+  "pirate-timid-a.game.gold_demand_lines.0": {
+    "language": "de",
+    "take": 3,
+    "takeHash": "5673a8fc53745863c87476e1d1303c203c5f746813afd7c43af21db002963bcb",
+    "displayHash": "05abffb94f288e67fde3889cfd7cabae6d4191b2a41199633decbd87ddd64384",
+    "approved": "2026-12-14"
+  },
+  "pirate-timid-a.game.gold_demand_lines.2": {
+    "language": "de",
+    "take": 2,
+    "takeHash": "4f10af3c8407c4db12cefa246c4af60f2435fd77d12c92a6fe0edd003df8e71a",
+    "displayHash": "b0e0ddc29aeb50b6eec276e26342163fa48acb6780ea0b75cd9a1c8a9e53b025",
+    "approved": "2026-12-14"
+  },
+  "pirate-timid-a.game.tactical_lines.cover.2": {
+    "language": "de",
+    "take": 1,
+    "takeHash": "3d25b86f36ca64cb7cbca4db0829c7eec271a82afc0935dafa7fe078dcd4313b",
+    "displayHash": "32a7cd17d74d4f96803bbd2ada06756ad5da6fe70864e123873f8e9d867a8945",
+    "approved": "2026-12-15"
+  },
+  "pirate-timid-a.game.tactical_lines.kill.0": {
+    "language": "de",
+    "take": 1,
+    "takeHash": "5a67214fd0a4b4f26a5dca9794affbcfc6b041f17c7f02a8be85f9ee38bd2e1f",
+    "displayHash": "2332b7d594589b1ea5ae13c20c7bf7021d3f141caed9bf494e7214fbcda75eb6",
+    "approved": "2026-12-15"
+  },
+  "pirate-timid-a.game.tactical_lines.spring.0": {
+    "language": "de",
+    "take": 3,
+    "takeHash": "97df2331aab3044ffc7b29ff826c0984fd99650242c92609d42b92555e06cd15",
+    "displayHash": "c63116ada7640cf6345159a9e547175d9403ff8225f40b371ead7facbba69c17",
+    "approved": "2026-12-15"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.distress.2": {
+    "language": "de",
+    "take": 1,
+    "takeHash": "c12c9870f5c255594567f0993b11832c2ae0b5ab8d135c7273d82090c94427ab",
+    "displayHash": "13ccf01c49b528cc8b33155400d7ab2fb7024c26fe60f43c8423f0d235bce81b",
+    "approved": "2026-12-14"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.proximity.1": {
+    "language": "de",
+    "take": 2,
+    "takeHash": "995045c675f408da7ec318cbb0a5f16dae453c882afcdeaff528b5c44be39765",
+    "displayHash": "16d3a666047294868a94aa7ca035eeade689b93743572284ec53161fb8a76ac9",
+    "approved": "2026-12-14"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.surrender.eject.0": {
+    "language": "de",
+    "take": 1,
+    "takeHash": "713d82e0d64d2f9bc2f0d0a526999f2b93a85866e089c0deebeb45100cfed826",
+    "displayHash": "85836f1a316e6f9388fc7e0f2d0d3573e10032b718e3e92e2c160de191f5622d",
+    "approved": "2026-12-15"
+  },
+  "pirate-timid-a.pilots.pilot_lines.timid.surrender.flee.0": {
+    "language": "de",
+    "take": 2,
+    "takeHash": "415f1119886d735255650020d649816ba87e409c645aa849e74818f24f59e808",
+    "displayHash": "0ba59059fdf6745f1ef071029382908e4a23f5d3cf2c5b5b3d30c1b3dd49e9ab",
+    "approved": "2026-12-15"
+  },
+  "pirate-timid-a.worlddeeds.deed_lines.pirate.rival.0": {
+    "language": "de",
+    "take": 2,
+    "takeHash": "e27daaf6c686f02cd708b532df288d5e436411265fa0b79916d221c6b16b1ca3",
+    "displayHash": "46371eebdff3e24d767af906cb4f1b472fe3f2f46ab64caa84c4ac7185424b7f",
+    "approved": "2026-12-14"
+  },
+  "pirate-timid-b.game.gold_demand_lines.2": {
+    "language": "de",
+    "take": 1,
+    "takeHash": "74d8e0fbaf7382596a9b6d3195a2f65f733ac8b7d9b5acf81e97d6f2349b31c4",
+    "displayHash": "b0e0ddc29aeb50b6eec276e26342163fa48acb6780ea0b75cd9a1c8a9e53b025",
+    "approved": "2026-12-14"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.distress.2": {
+    "language": "de",
+    "take": 2,
+    "takeHash": "89733031f1392adfcb92a5aaec038ce087808e07fbcbe694d2e8ace4666a8b45",
+    "displayHash": "13ccf01c49b528cc8b33155400d7ab2fb7024c26fe60f43c8423f0d235bce81b",
+    "approved": "2026-12-14"
+  },
+  "pirate-timid-b.pilots.pilot_lines.timid.surrender.flee.0": {
+    "language": "de",
+    "take": 2,
+    "takeHash": "f6bcae31a2532a6412966c7fdc56254b4a929a61269700b0b814a6f5e04cd238",
+    "displayHash": "0ba59059fdf6745f1ef071029382908e4a23f5d3cf2c5b5b3d30c1b3dd49e9ab",
+    "approved": "2026-12-15"
+  },
+  "pirate-timid-b.worlddeeds.deed_lines.pirate.rescue.0": {
+    "language": "de",
+    "take": 1,
+    "takeHash": "c5cc7f86a1133cd6c56db29d2fa9532a5a26b4ab1b09c6ccc24dd33ad50518fc",
+    "displayHash": "b51f15d2829fb54d3fdd7401b8d303880dcde106d8a364d5ff867ab94cb9a5af",
+    "approved": "2026-12-15"
+  },
+  "pirate-timid-b.worlddeeds.deed_lines.pirate.rival.0": {
+    "language": "de",
+    "take": 2,
+    "takeHash": "fcb542dc54ae2def18d3f2f165cdfdf8d55f5c88ec658090008cd4750fe23b91",
+    "displayHash": "46371eebdff3e24d767af906cb4f1b472fe3f2f46ab64caa84c4ac7185424b7f",
+    "approved": "2026-12-14"
+  },
+  "pirate-timid-c.game.gold_demand_lines.2": {
+    "language": "de",
+    "take": 1,
+    "takeHash": "2c7492295aa4a629bcc8697cbafd2a82d2eb72b63695fffe3a2b160a5f411a88",
+    "displayHash": "b0e0ddc29aeb50b6eec276e26342163fa48acb6780ea0b75cd9a1c8a9e53b025",
+    "approved": "2026-12-14"
+  },
+  "pirate-timid-c.game.tactical_lines.spring.0": {
+    "language": "de",
+    "take": 3,
+    "takeHash": "d8290f572ba2aff4a161be1146b00a369ab5bb78dc67ffc7c56e696b138be286",
+    "displayHash": "c63116ada7640cf6345159a9e547175d9403ff8225f40b371ead7facbba69c17",
+    "approved": "2026-12-15"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.distress.2": {
+    "language": "de",
+    "take": 1,
+    "takeHash": "ddf67ef9f3a4f0a4fbb42f0be2bb27c849a7fdc76c7cedd3b39432e63fdbdcde",
+    "displayHash": "13ccf01c49b528cc8b33155400d7ab2fb7024c26fe60f43c8423f0d235bce81b",
+    "approved": "2026-12-14"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.proximity.0": {
+    "language": "de",
+    "take": 2,
+    "takeHash": "34906f9b8b3eb7fffbfc42739df1950170716c82e283a64143c04a7c6b0f90c5",
+    "displayHash": "1b9f76f64bf78285ecd5f1b9f4a4690134df2dea6785b96026da575268c2ba49",
+    "approved": "2026-12-15"
+  },
+  "pirate-timid-c.pilots.pilot_lines.timid.proximity.1": {
+    "language": "de",
+    "take": 3,
+    "takeHash": "c9451f335af29d8d0d8f4ac1029b62d328f7e29f72d31742507610846a1bdeab",
+    "displayHash": "16d3a666047294868a94aa7ca035eeade689b93743572284ec53161fb8a76ac9",
+    "approved": "2026-12-15"
+  },
+  "pirate-timid-c.worlddeeds.deed_lines.pirate.rival.0": {
+    "language": "de",
+    "take": 1,
+    "takeHash": "80cea90a076621dcbdb6e9aa452e39a9716825977435152c1b21c692a4c7d0a8",
+    "displayHash": "46371eebdff3e24d767af906cb4f1b472fe3f2f46ab64caa84c4ac7185424b7f",
+    "approved": "2026-12-14"
   },
   "pirate-veteran-a.careermemory.memory_lines.death.0": {
     "language": "de",
@@ -524,6 +993,13 @@
     "displayHash": "db779bebc00abac064b8703ea2e607f5e16d4eafc69658fb6554e245b4e7aef0",
     "approved": "2026-12-12"
   },
+  "pirate-veteran-a.worlddeeds.deed_lines.pirate.rival.0": {
+    "language": "de",
+    "take": 1,
+    "takeHash": "e292eb9be4bf7747b152e1cd35b1b3b5b0a9a6aa322b75a09dc9e47dd4c0d096",
+    "displayHash": "46371eebdff3e24d767af906cb4f1b472fe3f2f46ab64caa84c4ac7185424b7f",
+    "approved": "2026-12-14"
+  },
   "pirate-veteran-b.game.gold_demand_lines.0": {
     "language": "de",
     "take": 1,
@@ -559,6 +1035,27 @@
     "displayHash": "c63116ada7640cf6345159a9e547175d9403ff8225f40b371ead7facbba69c17",
     "approved": "2026-12-12"
   },
+  "pirate-veteran-b.worlddeeds.deed_lines.pirate.rival.0": {
+    "language": "de",
+    "take": 3,
+    "takeHash": "63f09913bf4d7f8cdd57722bc1e98b9c0be24fdc90e2470b8aa180a3ac0d3324",
+    "displayHash": "46371eebdff3e24d767af906cb4f1b472fe3f2f46ab64caa84c4ac7185424b7f",
+    "approved": "2026-12-14"
+  },
+  "rae-gonto.ui.dialogueresponse.6": {
+    "language": "de",
+    "take": 1,
+    "takeHash": "fec32b8dc85e3e9d92561e02e1049fed2b3d765e71fbe9b779c44e1839f48a07",
+    "displayHash": "9d1818628c901692bcd20f1854967d8651ad4990b33d77ffa21fc369711d1cab",
+    "approved": "2026-12-15"
+  },
+  "ren-cair.heliosmarch.ren-cair.lines.0": {
+    "language": "de",
+    "take": 3,
+    "takeHash": "9857404eb475ad9679aa555212ca0da631d2667a7bcc22607f400dc041768838",
+    "displayHash": "d6a8aeadc5d63a6faf57b809ee9b5b44b2c842bf670fdd4b1e1ec3be74488a53",
+    "approved": "2026-12-15"
+  },
   "rin.adventuredialogues.cairn.nodes.company.text": {
     "language": "de",
     "take": 2,
@@ -586,6 +1083,20 @@
     "takeHash": "eae3d6f677a2ac004251630a47f3db1acf0e8cac2205584533f84c686b8c3fc7",
     "displayHash": "c63116ada7640cf6345159a9e547175d9403ff8225f40b371ead7facbba69c17",
     "approved": "2026-12-07"
+  },
+  "sana-veyr.ui.dialogueresponse.6": {
+    "language": "de",
+    "take": 3,
+    "takeHash": "8ec5dc21e3eb350418523b34760cbd1e5a3e71b0ef9b787f6e824ae3ca782f83",
+    "displayHash": "9d1818628c901692bcd20f1854967d8651ad4990b33d77ffa21fc369711d1cab",
+    "approved": "2026-12-15"
+  },
+  "sela-orr.ui.dialogueresponse.6": {
+    "language": "de",
+    "take": 2,
+    "takeHash": "a428c91f08f4556e54fe5882d13c5248fcba480aec1aaa07fb14f0738f1218e7",
+    "displayHash": "9d1818628c901692bcd20f1854967d8651ad4990b33d77ffa21fc369711d1cab",
+    "approved": "2026-12-15"
   },
   "stock-claimant.game.claim_dispute_lines.2": {
     "language": "de",
@@ -622,6 +1133,13 @@
     "displayHash": "a2697b47c41a0d5e8ffc30cc79ad76aff921050caba028804bb0c5ec7d571aa1",
     "approved": "2026-12-10"
   },
+  "stock-distress.distressdata.dialogue.dispute.account.0": {
+    "language": "de",
+    "take": 1,
+    "takeHash": "24c6b786a79aefe59664108d2f59dc0937b8d1f772aea9a3eb161f6ef5b90811",
+    "displayHash": "f959f165e5157aefd3d77348e2900fc78faceb002f7cdb8959bc17a591af0dbb",
+    "approved": "2026-12-15"
+  },
   "stock-distress.distressdata.dialogue.dispute.account.1": {
     "language": "de",
     "take": 2,
@@ -638,31 +1156,31 @@
   },
   "stock-distress.distressdata.disabled.1.signal": {
     "language": "de",
-    "take": 1,
-    "takeHash": "be13299991547c43ad8f2c3c184dfdce0f590f57441f0fa2d2b812a6ec08cd23",
+    "take": 3,
+    "takeHash": "edf0840cd60dcd328b8c375e406ab0e16b291f43347e49f186e17f5b2fd84a64",
     "displayHash": "dd6f33a48407c971c014c20983c6212add9de41db414c9a7ee23d11c5e8d3fb7",
-    "approved": "2026-12-10"
+    "approved": "2026-12-15"
   },
   "stock-distress.distressdata.dispute.1.arrival": {
     "language": "de",
-    "take": 2,
-    "takeHash": "334527bb2069303946968544ce07a98ec7b7d587fea5b5709378a01c10dee582",
+    "take": 3,
+    "takeHash": "6eec68c546c06a2786de2d8ff48d7e2afcf81d6ef928809dc6ad0e07caa2650f",
     "displayHash": "abc1643bd7afab32ad9ffb2ffc792580ab884d7c0d6e38274b2c7f87b8667cf0",
-    "approved": "2026-12-10"
+    "approved": "2026-12-15"
   },
   "stock-distress.distressdata.jettison.0.signal": {
     "language": "de",
-    "take": 1,
-    "takeHash": "2a9fa9a076ba945401b71fb2b01a78b44eee97d561d7ee9e6641a621eb33dc50",
+    "take": 3,
+    "takeHash": "8773e7e9e4a04ade72386611a97848c59e7364d402aaf0519fb7a147a878ec59",
     "displayHash": "ce2f251f5d018afa31018ccfa6d524c8ed9e9ef9b165dcc3d8172e56193d53d8",
-    "approved": "2026-12-10"
+    "approved": "2026-12-15"
   },
   "stock-distress.distressdata.jettison.1.signal": {
     "language": "de",
-    "take": 2,
-    "takeHash": "5f174a6020c091c1709bd4aa75e4ca3c3943b84a43b97c1277055a972afd3f87",
+    "take": 3,
+    "takeHash": "019a0d44d38879f930abfb85a1a08d69be17e540a620a3c06385548b248193c3",
     "displayHash": "eb6a7b80b0545bc8e53be2c2a34c80829598329ffb75b837bfad403a6f37eeb0",
-    "approved": "2026-12-10"
+    "approved": "2026-12-15"
   },
   "stock-distress.distressdata.power.0.endings.supplied.farewell": {
     "language": "de",
@@ -678,12 +1196,26 @@
     "displayHash": "db336511f2ce5d43fa87b347d1dfe01ab6b187c0c45ae1b08caa82ed3a3b69c6",
     "approved": "2026-12-10"
   },
+  "stock-distress.routeradio.handoff.0.arrival": {
+    "language": "de",
+    "take": 1,
+    "takeHash": "63be466b800eb6443e83d425ed9ee843358531420484b1def76a1b8fe130456e",
+    "displayHash": "3d7481f6a165b6b2a5945d1fdc6c785fdd39039d6b4b42295edeab8bd3af91b0",
+    "approved": "2026-12-15"
+  },
+  "stock-distress.routeradio.skirmish.0.signal": {
+    "language": "de",
+    "take": 2,
+    "takeHash": "26ddc7ceb516a5c6e16c880e2824ea60dbabbc8f8aeb4ea098b39d5a515fe51f",
+    "displayHash": "9e5681b78779937d9b329a42ce1d5f1c55d1ce9e822d0831574ccfd7eda07a3f",
+    "approved": "2026-12-14"
+  },
   "stock-local-radio.tutorialradio.travel_radio.redwake-cost": {
     "language": "de",
-    "take": 3,
-    "takeHash": "69d8a192851935d51a34c4bf5b656f82dcfb0337d090be0e10f254a451bbfccf",
+    "take": 1,
+    "takeHash": "140411680b83c392851dcda899be970950f6557d90678c1247f905618e8003f1",
     "displayHash": "7867923d2a3ec6d14701fe3e1fa5736acdb5bf767a9216e297b3844ff7bc66fd",
-    "approved": "2026-12-12"
+    "approved": "2026-12-14"
   },
   "stock-patrol-alliance.careermemory.memory_lines.backup.2": {
     "language": "de",
@@ -1035,26 +1567,54 @@
     "displayHash": "4a602cb2b5c1a5788b3cd14f9455cc8f3f54fe432daf5fb513e29bdf3321d755",
     "approved": "2026-12-08"
   },
-  "stock-traffic.game.rescue_gratitude_lines.4": {
+  "stock-traffic-control.marketevents.market_radio.convoy.electronics": {
+    "language": "de",
+    "take": 1,
+    "takeHash": "fed867a396fb43ee1aca29b3fb0dc139fb4db30b36051252015298170df3f619",
+    "displayHash": "04b4c330f0b37ba0066ecc628e5b795d7592b79de6732f9e7e3727a8f6db98aa",
+    "approved": "2026-12-14"
+  },
+  "stock-traffic-control.marketevents.market_radio.convoy.luxuries": {
     "language": "de",
     "take": 3,
-    "takeHash": "204d31114659b4da14d2c0d28eef335dd411b00c6071f29e9dac4acf0e1ffe00",
+    "takeHash": "50ffa0f7a6724819a26f8d0e4be21f2f597d6bdf77bf44bfcaf9ba6d8e6df33a",
+    "displayHash": "51933e7b33aa3be8d3d7471f1f64eeaef6ba3e1d6ecc89e367e50397ce1215e0",
+    "approved": "2026-12-14"
+  },
+  "stock-traffic-control.marketevents.market_radio.convoy.medicine": {
+    "language": "de",
+    "take": 2,
+    "takeHash": "a8b2e3c3b7078bf6970ee65ebdd9e69a8d4ce0e18fb6eac8381213c65ae8233b",
+    "displayHash": "f37e97e87113ebb8a80245f2adf760888967e0c56a05e8715dd62b312941cba7",
+    "approved": "2026-12-14"
+  },
+  "stock-traffic.game.rescue_gratitude_lines.4": {
+    "language": "de",
+    "take": 2,
+    "takeHash": "ce4f974631b6e31ae01401e936515bbda864ba891a8f96600119a5891def0ba9",
     "displayHash": "35be67da0221d90915eaf3036e2a5aa8ef5e6467fd6b6e71239d54a0ea796ac7",
-    "approved": "2026-12-12"
+    "approved": "2026-12-14"
+  },
+  "stock-traffic.marketevents.market_rumours.blockade": {
+    "language": "de",
+    "take": 2,
+    "takeHash": "c9481787858395d6d82b979f9973e86bc1fce9d40191537c88ef16e3ca1a8c55",
+    "displayHash": "b517ab457e7a04ef4b5891cb5e850a295719f597d7280bfa9c66301fa307957c",
+    "approved": "2026-12-15"
   },
   "stock-traffic.pilots.pilot_lines.flamboyant.greet.0": {
     "language": "de",
-    "take": 3,
-    "takeHash": "6309a596d4c8e0d213f24cb6d5ae240c82e795ad2132a013c6dda8ced13ec40c",
+    "take": 1,
+    "takeHash": "21175e3beb581c078e0f04abea19c30c5d18f54a8ffaaad06ab9449867868b8e",
     "displayHash": "218b00705de9a9ad0041c7dcfa4786866da48fb88366c91a86927dee53778df1",
-    "approved": "2026-12-12"
+    "approved": "2026-12-14"
   },
   "stock-traffic.pilots.pilot_lines.flamboyant.greet.2": {
     "language": "de",
-    "take": 3,
-    "takeHash": "de018e15ccdddafbdd8dbe5e3f0d8630af6e1c5ec62dd9e6765de806b1125bfb",
+    "take": 2,
+    "takeHash": "1751293d3cb0f792a310bf9c7c19aefe8881e9ec87f50eb36cb43e55549adba2",
     "displayHash": "e962193d7261ed7cef80283bec0e72e4b84337f52278a721b6e638ea6898b61d",
-    "approved": "2026-12-12"
+    "approved": "2026-12-14"
   },
   "stock-wing.game.tactical_lines.kill.0": {
     "language": "de",
@@ -1076,5 +1636,19 @@
     "takeHash": "9bcec2d9783ab62175cc18b671c74aebc2c5f69b987bdbc21491c4868e1d4f4a",
     "displayHash": "3bfbb87c4f7d91b70c0eae3e5d4ce66db39bb97ce00e7689203bcfcaaeb3e3a6",
     "approved": "2026-12-10"
+  },
+  "vitti-dall.ui.dialogueresponse.6": {
+    "language": "de",
+    "take": 3,
+    "takeHash": "4fe51b6de4d305531a84ed2f2a11afd6cdaf23de7563cc6771dd56ce79577a31",
+    "displayHash": "9d1818628c901692bcd20f1854967d8651ad4990b33d77ffa21fc369711d1cab",
+    "approved": "2026-12-15"
+  },
+  "wing-a.wingorders.career_wing_lines.eject": {
+    "language": "de",
+    "take": 1,
+    "takeHash": "e422b4fb1d7b274cda00e76faa8f0702206507e9f592590f3b96cd38067c9663",
+    "displayHash": "04870448febcde279cc6d91b346a48397a245b39f3f21cd6cd49d163df07c69c",
+    "approved": "2026-12-15"
   }
 }

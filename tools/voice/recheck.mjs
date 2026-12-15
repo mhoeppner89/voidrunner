@@ -5,7 +5,7 @@ import {author,output,atomic,digest,readJson,writeJson,optionalJson,slug} from '
 import {reference} from './references.mjs';
 import {qaWorker} from './qa.mjs';
 import {scriptVocabulary,matchTranscript} from './transcript.mjs';
-import {lockProduction,measurements,addAnchor,actorBaseline,judgeTake,bestTake,reviewReason} from './production-qa.mjs';
+import {lockProduction,measurements,addAnchor,actorBaseline,judgeTake,bestTake,reviewReason,takesSettled} from './production-qa.mjs';
 
 const language='de';
 const cast=await readJson(join(author,'casting.json'));
@@ -24,7 +24,7 @@ try {
         const actor=line.voice??line.speaker, key=actor+'-de-'+line.register;
         const dir=join(output,'lines',line.speaker,language), stem=join(dir,slug(line.id));
         const state=await optionalJson(stem+'.json');
-        if(!state || !state.audioHash && state.attempts.length<3)continue;
+        if(!state || !state.audioHash && !takesSettled(state.attempts,line))continue;
         if (!refs.has(key)) refs.set(key,await reference(actor+'-de',line.register));
         const ref=refs.get(key), text=line.spoken.de;
         if (state.spoken!==text || line.hash.de!==state.displayHash || state.reference!==ref.sha256)
@@ -48,7 +48,7 @@ try {
         }
         const original=state.attempts.find(a=>a.takeHash===state.beforeRecheck);
         if (state.beforeRecheck && !original) throw Error('Original take is missing for '+line.id);
-        if (!state.beforeRecheck && state.attempts.length!==3) throw Error('Incomplete take set for '+line.id);
+        if (!state.beforeRecheck && !takesSettled(state.attempts,line)) throw Error('Incomplete take set for '+line.id);
         if (original?.speechSeconds<2 && !matchTranscript(text,original.transcript,language,original.similarity,vocabulary).edits.length)
             addAnchor(anchors,actor,original);
         if(!heldOnly || !state.audioHash)rows.push({line,actor,text,state,stem,path,original});

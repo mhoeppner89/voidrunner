@@ -1,0 +1,12 @@
+{
+  "speaker": "pirate-timid-a",
+  "register": "urgent",
+  "language": "de",
+  "take": "take-2.mp3",
+  "inputHash": "d0755ed526a8ad30bc54e7f8f8fe0e469ef4243f4912612df81d1452fabf9392",
+  "similarityToPick": 0.7963,
+  "chosenCandidate": "0-1.mp3",
+  "text": "Können wir nicht darüber reden?",
+  "sha256": "9dd31fe2431d9de50fca03fa1c66395812a5575d287f631a5e6503e688147873",
+  "duration": 1.671813
+}

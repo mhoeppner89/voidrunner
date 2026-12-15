@@ -1,0 +1,12 @@
+{
+  "speaker": "pirate-timid-b",
+  "register": "urgent",
+  "language": "de",
+  "take": "take-3.mp3",
+  "inputHash": "a6a9f1266d35dad66f5bbe9f3985fa400fe0f2d57c8c6121f89d5c9210b17760",
+  "similarityToPick": 0.8358,
+  "chosenCandidate": "0-1.mp3",
+  "text": "Bitte, ich will keinen Ärger.",
+  "sha256": "4fe18578f6520d3b6ba962530625b7d7794dda584fa23e621e7f054535823529",
+  "duration": 2.351
+}

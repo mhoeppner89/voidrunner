@@ -1,0 +1,32 @@
+{
+  "speaker": "pirate-flamboyant-c",
+  "register": "calm",
+  "language": "de",
+  "inputHash": "a83df77e68c733736da3117ebba9cecb9f54c868f422eb68107bc0e331ec0414",
+  "take": "take-5.mp3",
+  "similarity": 0.9826,
+  "similarityToPick": 0.9826,
+  "parts": [
+    {
+      "cue": "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.deference.1",
+      "take": 1,
+      "similarity": 1,
+      "transcript": "Du hast unseren letzten Tanz gewonnen. Diesmal setze ich aus."
+    },
+    {
+      "cue": "pirate-flamboyant-c.game.updatedynamicencounters.saypilotline.0",
+      "take": 2,
+      "similarity": 0.9187,
+      "transcript": "Nichts, wofür sich das Warten lohnt. Flieg weiter, Raumfahrer."
+    },
+    {
+      "cue": "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.deference.2",
+      "take": 2,
+      "similarity": 0.9363,
+      "transcript": "Der berühmte Sieger kehrt zurück. Ich ziehe mich mit Anstand zurück."
+    }
+  ],
+  "text": "Du hast unseren letzten Tanz gewonnen. Diesmal setze ich aus. Nichts, wofür sich das Warten lohnt. Flieg weiter, Raumfahrer. Der berühmte Sieger kehrt zurück. Ich ziehe mich mit Anstand zurück.",
+  "sha256": "6a97e79f57d4b78dd46e78b03cb630f67556f84a6bd9c83e881868b3055a5ad1",
+  "duration": 14.863673
+}

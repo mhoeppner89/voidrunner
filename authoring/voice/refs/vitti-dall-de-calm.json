@@ -2,31 +2,31 @@
   "speaker": "vitti-dall",
   "register": "calm",
   "language": "de",
-  "inputHash": "ab5e20283b07f28513f11eb7af19199fb3eba73a9a02c9686f1da65cf73d535e",
+  "inputHash": "434bc0aa0d8c9179619505c282d1b8293feb100c6a45286de0649269c9b96a37",
   "take": "take-2.mp3",
-  "similarity": 0.9888,
-  "similarityToPick": 0.9888,
+  "similarity": 0.9574,
+  "similarityToPick": 0.9574,
   "parts": [
     {
       "cue": "vitti-dall.redwakeexpanse.vitti-dall.lines.0",
       "take": 1,
-      "similarity": 1,
-      "transcript": "Flieg in den tiefen Einschnitt, dann siehst du beide Wagen. Wir verkaufen das Erz direkt am oberen Deck. Die Schmelzöfen von Ember Quarry nehmen ganze Ladungen Roherts ab."
+      "similarity": 0.9413,
+      "transcript": "Ich wiege jede Ladung, die vom Oberdeck geht. Meistens ist es Erz für Ember Quarry."
     },
     {
-      "cue": "vitti-dall.ui.dialogueresponse.2",
+      "cue": "vitti-dall.ui.dialogueresponse.3",
       "take": 1,
-      "similarity": 0.9488,
-      "transcript": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
+      "similarity": 0.9034,
+      "transcript": "Soweit ich weiß, lohnt sich von hier aus gerade keine Fuhre."
     },
     {
-      "cue": "vitti-dall.passagediscovery.rumourlines.ember-drift--hushstep.1",
-      "take": 1,
-      "similarity": 0.9397,
-      "transcript": "Die Leute von Deadwater flogen ohne Lichtheim. Ihre Markierung liegt da, wo Enker den Schatten wirft."
+      "cue": "vitti-dall.worlddeeds.deed_lines.patron.assist.0",
+      "take": 2,
+      "similarity": 0.9214,
+      "transcript": "Du hast wohl eine Streife rausgehauen, sonst läuft das ja umgekehrt."
     }
   ],
-  "text": "Flieg in den tiefen Einschnitt, dann siehst du beide Wagen. Wir verkaufen das Erz direkt am oberen Deck. Die Schmelzöfen von Ember Quarry nehmen ganze Ladungen Roherts ab. Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist. Die Leute von Deadwater flogen ohne Lichtheim. Ihre Markierung liegt da, wo Enker den Schatten wirft.",
-  "sha256": "cfd66d9a875d9658df6249c5897bbbdcee8dd19bd535c0b0588144afc4f02e6f",
-  "duration": 23.405714
+  "text": "Ich wiege jede Ladung, die vom Oberdeck geht. Meistens ist es Erz für Ember Quarry. Soweit ich weiß, lohnt sich von hier aus gerade keine Fuhre. Du hast wohl eine Streife rausgehauen, sonst läuft das ja umgekehrt.",
+  "sha256": "6f2063da6c97fd27bc40614116c2d1170b55ffb74478f8d264a5cbb7ffced566",
+  "duration": 13.165714
 }

@@ -1,0 +1,12 @@
+{
+  "speaker": "pirate-flamboyant-c",
+  "register": "urgent",
+  "language": "de",
+  "take": "take-5.mp3",
+  "inputHash": "649dedc537680e85105603aba7531384f2bff64bd70fc5e2c57250e63725f8cd",
+  "similarityToPick": 0.7926,
+  "chosenCandidate": "0-1.mp3",
+  "text": "Zieh ihr Feuer auf dich. Ich greife von der Seite an.",
+  "sha256": "6caf0b9ee1d9e372c5041c6615604cde423a15242659a3b4194b8702c66a3b3a",
+  "duration": 3.160813
+}

@@ -1,10 +1,19 @@
 // Run once per UTC day. Downloaded clips and every completed QA decision survive restarts.
 import {join} from 'node:path';
-import {spawn} from 'node:child_process';
+import {spawn,spawnSync} from 'node:child_process';
 import {author,output,root,lockJob,readJson,optionalJson,writeJson} from './common.mjs';
+import {takesSettled} from './production-qa.mjs';
 import {Ledger} from './client.mjs';
 import {actorOf,eligible,germanRegisters,lockGermanCast,productionOrder,withVoiceServices} from './cast-references.mjs';
 
+// Record only text that has reached main: every later rewrite of a recorded
+// line costs a new take. The checkout may carry the generated voice manifest.
+const git=(...args)=>spawnSync('git',args,{cwd:root,encoding:'utf8'});
+git('fetch','-q','origin','main');
+const sourceDiff=git('diff','--name-only','origin/main','--','src',':(exclude)src/game/voiceManifest.js');
+const onMain=sourceDiff.status===0 && !sourceDiff.stdout.trim();
+if(onMain)await child('extract-script');
+else console.log('Script source differs from origin/main; recording nothing new.\n'+(sourceDiff.stdout||sourceDiff.stderr).trim());
 const cast=await readJson(join(author,'casting.json')), {lines}=await readJson(join(author,'script.json'));
 const groups=Map.groupBy(lines,l=>actorOf(l));
 // A newly cast voice waits for its audition pick and its script lines.
@@ -23,7 +32,7 @@ process.env.VOICE_RUN_DAY=day;
 const ledger=new Ledger();
 const startUsed=ledger.used(day);
 const batchUsed=()=>ledger.db.prepare('SELECT count(*) AS n FROM requests WHERE batch=?').get(ledger.batch).n;
-const full=()=>new Date().toISOString().slice(0,10)!==day || ledger.used(day)>=ledger.cap ||
+const full=()=>!onMain || new Date().toISOString().slice(0,10)!==day || ledger.used(day)>=ledger.cap ||
     (Number.isFinite(ledger.batchCap) && batchUsed()>=ledger.batchCap);
 async function child(name,args=[]){
     const p=spawn(process.execPath,[join(root,'tools/voice',name+'.mjs'),...args],{stdio:'inherit'});
@@ -42,7 +51,7 @@ async function progress(){
         for(const l of cues){
             const state=await optionalJson(join(output,'lines',l.speaker,'de',l.id+'.json'));
             if(delivery[l.id])done++;
-            else if(state?.attempts?.length===3)held++;
+            else if(state && takesSettled(state.attempts,l))held++;
             attempts+=state?.attempts?.length??0;
         }
         counts[speaker]={done,held,pending:cues.length-done-held,attempts,references};

@@ -2,31 +2,31 @@
   "speaker": "sana-veyr",
   "register": "calm",
   "language": "de",
-  "inputHash": "87d182505f14ac70c4b674ed0e2f6fa891b4e3b5c4c2c3cd610d14587f7f5e9d",
+  "inputHash": "70fa4eda4e065363a93ecdcd6061eec7b79b9260e35845b4540ab2790b60b176",
   "take": "take-1.mp3",
-  "similarity": 0.9908,
-  "similarityToPick": 0.9908,
+  "similarity": 0.9581,
+  "similarityToPick": 0.9581,
   "parts": [
     {
       "cue": "sana-veyr.heliosmarch.sana-veyr.lines.0",
-      "take": 1,
-      "similarity": 1,
-      "transcript": "Auch wenn ein Passagierschiff verspätet ist, müssen Halcyons Küchen alle versorgen. Protein und Luxusgüter verkaufen sich hier schnell."
+      "take": 2,
+      "similarity": 0.9332,
+      "transcript": "Schon wieder hat ein Linien-Schiff Verspätung. Wie soll ich mit einer Kiste Protein halb Halb-Halsion satt kriegen?"
     },
     {
-      "cue": "sana-veyr.ui.dialogueresponse.2",
+      "cue": "sana-veyr.ui.dialogueresponse.3",
       "take": 1,
-      "similarity": 0.9351,
-      "transcript": "Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist."
+      "similarity": 0.9236,
+      "transcript": "Soweit ich weiß, lohnt sich von hier aus gerade keine Fuhre."
     },
     {
-      "cue": "sana-veyr.ui.dialogueresponse.6",
-      "take": 1,
-      "similarity": 0.8152,
-      "transcript": "Was brauchst du?"
+      "cue": "sana-veyr.worlddeeds.deed_lines.patron.assist.0",
+      "take": 2,
+      "similarity": 0.9146,
+      "transcript": "Du hast wohl eine Streife rausgehauen, sonst läuft das ja umgekehrt."
     }
   ],
-  "text": "Auch wenn ein Passagierschiff verspätet ist, müssen Halcyons Küchen alle versorgen. Protein und Luxusgüter verkaufen sich hier schnell. Im Moment hängt nichts Neues aus. Schau wieder vorbei, wenn die Tafel neu bestückt ist. Was brauchst du?",
-  "sha256": "484e0843c9fb2157d029865040c3fcc3d00462cbeb8b5f78325fc1097386636f",
-  "duration": 14.236735
+  "text": "Schon wieder hat ein Linien-Schiff Verspätung. Wie soll ich mit einer Kiste Protein halb Halb-Halsion satt kriegen? Soweit ich weiß, lohnt sich von hier aus gerade keine Fuhre. Du hast wohl eine Streife rausgehauen, sonst läuft das ja umgekehrt.",
+  "sha256": "2ab3ae8a6b374cd3854fecaa3d67308b1501f46420df082165b9d675bba8399c",
+  "duration": 13.714286
 }

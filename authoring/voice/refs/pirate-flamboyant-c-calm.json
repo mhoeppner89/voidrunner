@@ -1,0 +1,12 @@
+{
+  "speaker": "pirate-flamboyant-c",
+  "register": "calm",
+  "language": "de",
+  "take": "take-5.mp3",
+  "inputHash": "5ede9c5344e36e877a12a365cc90c5ea24178b8a86dab3c72442b5ec982dedfb",
+  "similarityToPick": 1,
+  "chosenCandidate": "take-5.mp3",
+  "text": "Du hast unseren letzten Tanz gewonnen. Diesmal setze ich aus.",
+  "sha256": "67d3b03ab9c284bcea59ab880f7be6d8f68cd63bd4d97d6560062bfc2e0429b4",
+  "duration": 5.694688
+}

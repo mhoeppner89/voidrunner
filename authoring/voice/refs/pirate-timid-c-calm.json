@@ -1,0 +1,12 @@
+{
+  "speaker": "pirate-timid-c",
+  "register": "calm",
+  "language": "de",
+  "take": "take-6.mp3",
+  "inputHash": "540f520e0a03cbcf1a1cddf6f4e92cedf16ca12768c0d20f0283ebc1918434dc",
+  "similarityToPick": 1,
+  "chosenCandidate": "take-6.mp3",
+  "text": "Bleib weg! Ich warne dich!",
+  "sha256": "b12ca27ba18c6a01a49185f8ff11f9c143ef3441e26ee2770cffba8a4a0f8a39",
+  "duration": 2.742813
+}
