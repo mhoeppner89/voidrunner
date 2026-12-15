@@ -3,6 +3,7 @@ import {npcPathBlocked} from './npcNav.js';
 import {plannedCover,sightBlocked} from './locations/thunderheadWeather.js';
 import * as THREE from '../../vendor/three.module.min.js';
 import { LOCATIONS } from './data.js';
+import {gateNormal} from './gateGeometry.js';
 import { SHARDBELT_PASSAGES } from './asteroidRoutes.js';
 import { GRAVEYARD_MODEL_WRECKS } from './graveyardLayout.js';
 
@@ -93,7 +94,17 @@ export function fieldRoadmapState(session) { return session.fieldRoadmap; }
 // build. Returns the roadmap (possibly still building) or undefined.
 export function requestFieldRoadmap(session, center, recenter = false) {
     const instanceId = session.activeInstanceId;
-    if (!instanceId || !LOCATIONS[instanceId]) return undefined;
+    // A gate can obstruct a pursuit before the player enters its zone.
+    // The visibility query has already loaded the system's gate fields.
+    let nearGate;
+    if (session.gateFields) for (const {gate} of session.gateFields) {
+        const p=gate.position;
+        if ((center[0]-p[0])**2+(center[1]-p[1])**2+(center[2]-p[2])**2<RADIUS**2) {
+            nearGate=gate;
+            break;
+        }
+    }
+    if (!LOCATIONS[instanceId] && !nearGate) return undefined;
     if(instanceId===CRUCIBLE && !recenter){
         // A graph centred at the main mouth otherwise omits the far vent.
         const origin=LOCATIONS[instanceId].position;
@@ -111,6 +122,12 @@ export function requestFieldRoadmap(session, center, recenter = false) {
     const spacing = SPACING[instanceId] ?? DEFAULT_SPACING, n = Math.floor(RADIUS * 2 / spacing) + 1;
     const snap = (v) => Math.round(v / spacing) * spacing;
     const portals = portalPoints(instanceId);
+    if (nearGate) {
+        // The lattice spacing can skip the entire bore. The usual hull
+        // rays validate these links, including any intervening wreckage.
+        const axis=gateNormal(nearGate,new THREE.Vector3());
+        portals.push([-350,0,350].map(z=>new THREE.Vector3(...nearGate.position).addScaledVector(axis,z).toArray()));
+    }
     // The full-speed schedule includes one portal-node batch, then one link
     // batch per portal point (an empty chain still takes one iteration).
     const portalLinks = portals.reduce((count, chain) => count + Math.max(1, chain.length), 0);

@@ -1,4 +1,5 @@
-import {StoryRuntimeMethods,behindGate} from './storyRuntime.js';
+import {gateNormal,GATE_APERTURE,fitsGate,gateRun,gateWaypoint} from './gateGeometry.js';
+import {StoryRuntimeMethods} from './storyRuntime.js';
 import {COPY,SCRIP,storyCargo,HOME,RELAY,READ_SECONDS,TAG_READ} from './storyCampaign.js';
 import {groupSize, groupCount} from './warrantPlan.js';
 import {formation, tickRaidReserve, cancelReserve, checkPortRaid, checkpointBattle, interruptedBattle, leaveBattle, resolveBattleSlot, startBattle, suspendBattle, tickBattle} from './careerWaves.js';
@@ -4725,7 +4726,7 @@ export class GameSession extends FieldCollision {
                 if(obstacle.cover)return;
                 const hit=shipVsObstacle(position,shipQuat,collisionVariant,this.playerHullScale(),obstacle,contact);
                 if(hit && obstacle.shape==='mine'){burstMine(this,obstacle,'collision');return;}
-                if (hit) resolveContact(label);
+                if (hit) resolveContact(obstacle.gateId ? LOCATIONS[obstacle.gateId].name : label);
             });
         }
     }
@@ -7454,10 +7455,7 @@ export class GameSession extends FieldCollision {
         return nearest;
     }
     jumpPointNormal(jumpPoint, out = this.tmpGateNormal) {
-        out.set(jumpPoint.position[0], jumpPoint.position[1], jumpPoint.position[2]);
-        if (out.lengthSq() < 0.0001)
-            out.set(0, 0, 1);
-        return out.normalize();
+        return gateNormal(jumpPoint,out);
     }
     disarmGalaxyJump(message) {
         if (!this.armedJumpPointId)
@@ -7571,7 +7569,7 @@ export class GameSession extends FieldCollision {
         const radialSq = intersectionX * intersectionX + intersectionY * intersectionY + intersectionZ * intersectionZ;
         // Match the visible portal disc and the inner edge of the energized
         // ring: anything that looks like open aperture is traversable.
-        const apertureRadius = jumpPoint.radius * 0.515;
+        const apertureRadius = jumpPoint.radius * GATE_APERTURE;
         if (radialSq > apertureRadius * apertureRadius) {
             this.setHyperdriveStatus(t('MISSED APERTURE · TURN AND PASS THROUGH THE GATE'), 3200, t('GATE MISSED'));
             this.audio.play('deny');
@@ -8248,11 +8246,17 @@ export class GameSession extends FieldCollision {
             if(!ship.surrendered&&!ship.captured)this.resolveShipTarget(ship);
             this.updateTravelAI(ship,dt);
         }
-        else if(ship.convoyEscape&&!ship.surrendered&&!ship.captured){
+        else if((ship.convoyEscape || ship.escortRun && !ship.targetId) && !ship.surrendered && !ship.captured){
             this.updateSensorAwareness(ship,dt);
-            ship.destination=ship.convoyEscape;
-            if(this.tmpD.fromArray(ship.position).distanceToSquared(this.tmpE.fromArray(ship.destination))<=60*60){
-                if(LOCATIONS[ship.convoyPort].kind==='jump-point'){
+            const port=LOCATIONS[ship.convoyPort ?? ship.escortRun.id];
+            const physical=port.kind==='jump-point' && !port.discoveryRouteId;
+            if(physical){
+                const run=ship.escortRun ?? (ship.escapeRun ??= gateRun(port,ship.position));
+                ship.destination=gateWaypoint(run,port,ship.position);
+            }else ship.destination=ship.convoyEscape;
+            const arrived=physical ? !ship.destination : tupleDistanceSq(ship.position,ship.destination)<=60*60;
+            if(arrived){
+                if(port.kind==='jump-point'){
                     this.renderer.spawnHyperdriveStreak?.(ship.position,ship.velocity,paletteForFaction(ship.faction,ship.hostile).engine, ship.id);
                     ship.hull=-1;
                     if (this.save.world.capitalTraffic?.[ship.capitalSpawnKey]) this.checkpointCorvette(ship);
@@ -9008,8 +9012,7 @@ export class GameSession extends FieldCollision {
         // not cast a potentially long obstacle ray that cannot change either
         // result; dense fields may carry many ambient ships.
         const sensorRelevant = distance <= Math.max(playerExposureRange, playerSensorRange, SENSOR_CLOSE_VISUAL_RANGE);
-        const occluded = hidden || sensorRelevant && (this.lineBlocked(position, player)
-            || ship.relayPatrol && !this.playerIdentityBroadcasting() && behindGate(ship.position,this.save.player.position));
+        const occluded = hidden || sensorRelevant && this.lineBlocked(position, player);
         if(storm && this.deckWeather && ship.hostile){
             if((hidden || distance>playerExposureRange && distance<=clearExposureRange) && ship.deckTracksPilot)this.deckWeather.npcConcealments++;
             ship.deckTracksPilot=!occluded && !radarOffline(this,ship) && distance<=playerExposureRange
@@ -10751,6 +10754,12 @@ export class GameSession extends FieldCollision {
         // and half-throttle getaways feel broken. Everyone else cruises.
         const inChase = ship.convoyEscape || ship.task?.kind === 'flee' || (ship.role === 'patrol' && Boolean(ship.arrest)) || (ship.hostile && Boolean(ship.search));
         let travelSpeed = inChase ? ship.speed : ship.speed * (ship.role === 'trader' ? 0.72 : 0.5);
+        // Bleed off the lateral approach before swinging a fleeing
+        // freighter onto the gate axis. Keep the ordinary turn and drift.
+        if (ship.escapeRun && ship.convoyEscape) {
+            if (!ship.escapeRun.aligned) travelSpeed=Math.min(travelSpeed,Math.max(5,position.distanceTo(destination)*.16));
+            else travelSpeed*=clamp(forward.dot(goalDirection),0,1);
+        }
         // An escorted transport runs near its cruise speed: the pilot sets the
         // line, and a half-throttle mule would make the storm clock unwinnable.
         if (ship.distressEscort) travelSpeed = ship.speed * 0.9;
@@ -11816,6 +11825,7 @@ export class GameSession extends FieldCollision {
                 const away=attacker?this.tmpF.fromArray(ship.position).sub(this.tmpG.fromArray(attacker.position)).normalize():undefined;
                 for(const port of Object.values(LOCATIONS)){
                     if(port.systemId!==this.save.player.systemId||!['station','jump-point'].includes(port.kind))continue;
+                    if(port.kind==='jump-point' && !port.discoveryRouteId && !fitsGate(port,this.npcHullExtents(ship)))continue;
                     const route=this.tmpD.fromArray(port.position).sub(this.tmpE.fromArray(ship.position));
                     const d=route.length()+(away&&route.dot(away)<0?1e6:0);
                     if(d<nearest){nearest=d;ship.convoyPort=port.id;ship.convoyEscape=stationApproach(port.id)??port.position;}

@@ -16,7 +16,7 @@ const fields = [
     'position','rotation','velocity','portraitIndex','recognitionName','lastResolvedPlayer','playerIntelPosition','hull','maxHull','shield','maxShield','energy','shieldDelay','combatFit',
     'capitalClass','capitalSpawnKey','capitalMountHull','missingPods','lostDroneBays','ecmStoppedAt',
     'cargo','equipmentRecords','lootKey','repairDronesHeld','hostile','targetId','combatThreatId','combatThreatUntil',
-    'frigateEncounterId','launchOwner','launchBay','carrierLaunch','carrierReturning','formationSlot','formationPoint','formationTrail','convoyEscape','convoyPort',
+    'frigateEncounterId','launchOwner','launchBay','carrierLaunch','carrierReturning','formationSlot','formationPoint','formationTrail','convoyEscape','convoyPort','escapeRun',
     'convoyFormed','convoyDistress','scanned','dark','surrendered','poweredDown','standingDown','fleeing','claimed','driveWear','crippled','gunWear','gunsDamaged',
     'playerDamageTaken','identifiedByPlayer','playerIdentified','playerAwareness','playerSensorAwareness',
     'fireCooldown','missileCooldown','spawnTime','lifetime','attackPhase','stationDock','stationTraffic','stationDockCompleted','mugCapable','pendingMug','pendingMugLeaderId',

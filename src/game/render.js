@@ -53,6 +53,7 @@ import {createPaleRing,paleBergMaterial} from './paleRingScenery.js';
 import { createRingVolume, ringColorAttachment } from './ringVolume.js';
 import { createRingParticles } from './ringParticles.js';
 import {createBlackHole,updateBlackHole,bindBlackHoleShadow,createLensLayer} from './blackHole.js';
+import {gateOrientation,GATE_APERTURE} from './gateGeometry.js';
 import {createJumpGateStructure} from './jumpGate.js';
 import { SYSTEMS } from './galaxy.js';
 import {CRUCIBLE} from './locations/crucibleLayout.js';
@@ -1816,10 +1817,7 @@ export class SpaceRenderer {
     createJumpPointVisual(id, location, accent, secondary, rng) {
         const landmark = new THREE.Group();
         landmark.name = `jump-point-landmark-${id}`;
-        const gateNormal = new THREE.Vector3(...location.position);
-        if (gateNormal.lengthSq() < 0.0001)
-            gateNormal.set(0, 0, 1);
-        landmark.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), gateNormal.normalize());
+        landmark.quaternion.copy(gateOrientation(location));
         landmark.userData.activationRadius = 1000;
         const radius = location.radius;
         const energizedMaterial = new THREE.MeshBasicMaterial({
@@ -1835,7 +1833,7 @@ export class SpaceRenderer {
         landmark.add(innerRing);
 
         const portal = new THREE.Mesh(
-            new THREE.CircleGeometry(radius * 0.515, 64),
+            new THREE.CircleGeometry(radius * GATE_APERTURE, 64),
             new THREE.MeshBasicMaterial({
                 color: accent,
                 transparent: true,

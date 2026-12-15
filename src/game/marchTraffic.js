@@ -1,11 +1,12 @@
 import { Quaternion, Vector3 } from 'three';
 import { LOCATIONS } from './data.js';
+import {fitsGate,gateRun,gateWaypoint} from './gateGeometry.js';
 import { deliverCargo } from './economy.js';
 import { getRoute, SYSTEMS } from './galaxy.js';
 import { careerPortId } from './sectorLocations.js';
 import { seededRandom } from './random.js';
 import { loadCivilianCollider, SHIP_COLLIDERS } from './shipCollision.js';
-import { NPC_CAPITAL_SCALE } from './render.js';
+import { NPC_CAPITAL_SCALE, npcShipScaleForVariant } from './render.js';
 import { reserveStationDock } from './stationTraffic.js';
 import { getTransferApproach } from './transferBerths.js';
 import { MARCH_HULLS, MARCH_SERVICES, MARCH_TRAFFIC_CAPS, MARCH_TRAFFIC_SYSTEMS } from './marchTrafficData.js';
@@ -168,10 +169,13 @@ function face(ship, direction) {
     heading.multiplyScalar(4).toArray(ship.velocity);
 }
 
-function escortPositions(call, departure, pos, outward) {
+const gateSpacing = hull => Math.min(115,hull.length/2+60);
+
+function escortPositions(call, departure, pos, outward, gateHeading) {
     const {watch,service,hull} = call;
     const rule = service?.escort;
     const formation = watch?.formation ?? (rule && Math.abs(departure) % rule.everyNthDeparture === 0 ? rule.formation : []);
+    const frame = gateHeading && new Quaternion().setFromUnitVectors(forward,new Vector3(...gateHeading));
     const side = new Vector3(...outward).cross(new Vector3(0,1,0)).normalize();
     const result = [];
     for (const [row,entry] of formation.entries()) {
@@ -179,8 +183,12 @@ function escortPositions(call, departure, pos, outward) {
         for (let i=0; i<count; i++) {
             const index = result.length;
             const slot = (index%2 ? -1 : 1) * (1 + Math.floor(index/2));
-            const position = new Vector3(...pos).addScaledVector(side,slot * (hull.length/2 + 70))
-                .addScaledVector(new Vector3(...outward),hull.length/2 + 95).toArray();
+            // Stage gate flights in their actual formation frame, including
+            // roll. A world-up offset can put an escort on the opposite wing.
+            const position = frame
+                ? new Vector3(slot*gateSpacing(hull),10,hull.length/2+90).applyQuaternion(frame).add(new Vector3(...pos)).toArray()
+                : new Vector3(...pos).addScaledVector(side,slot * (hull.length/2 + 70))
+                    .addScaledVector(new Vector3(...outward),hull.length/2 + 95).toArray();
             result.push({slot,hullId:entry.hullId,position,
                 token:sailingToken('escort',service?.id ?? call.key,call.reverse && service?.cadence.basis !== 'round-trip',index,departure)});
         }
@@ -202,7 +210,7 @@ export function sailingApproach(call) {
     const {watch, incoming, id, hull, berth} = call;
     const gate = LOCATIONS[id].kind === 'jump-point';
     const target = berth.gate ?? berth.position;
-    const range = watch ? 180 : incoming ? 480 + hull.length : gate ? 220 : berth.gate ? 0 : 24;
+    const range = watch ? 180 : incoming ? 480 + hull.length : gate ? -220 : berth.gate ? 0 : 24;
     const exit = offset(target,berth.outward,watch ? 1500 : 2600);
     const patrolStart = watch && (id === 'keelworks-twinlift-drydock'
         ? offset(LOCATIONS['keelworks:battleship-berth'].position,[0,1,0],650)
@@ -226,12 +234,18 @@ function stageCall(session, call, departure, token) {
     const player = session.save.player.position, zone = LOCATIONS[id];
     const gate = zone.kind === 'jump-point';
     const isPad = !!berth.gate;
+    if (gate) {
+        const variant=watch?.formation[0].hullId ?? service.hullId;
+        const extent=SHIP_COLLIDERS[variant]?.extent;
+        if (extent && !fitsGate(zone,extent,npcShipScaleForVariant(variant))) return;
+    }
     const approach = sailingApproach(call), berthTarget = approach.target;
     let range = approach.range;
     if (distance(offset(berthTarget,berth.outward,range),player) < 240 + hull.length)
-        range += 420 + hull.length;
+        range += Math.sign(range || 1) * (420 + hull.length);
     const pos = offset(berthTarget,berth.outward,range);
-    const escorts = escortPositions(call,departure,pos,berth.outward).filter(escort => !alreadyCompleted(session,escort.token));
+    const heading = incoming ? berth.outward.map(n=>-n) : berth.outward;
+    const escorts = escortPositions(call,departure,pos,berth.outward,gate && heading).filter(escort => !alreadyCompleted(session,escort.token));
     if (!stagingClear(session,pos,hull.length*.65) || escorts.some(escort => !stagingClear(session,escort.position,22))) return;
     const faction = watch?.factionId ?? service.operatorFactionId;
     let lead;
@@ -241,12 +255,12 @@ function stageCall(session, call, departure, token) {
             : session.spawnShip('patrol',pos,undefined,undefined,undefined,{hullId,faction});
     } else if (hull.capital) {
         const key = 'voyage:' + service.id + (call.reverse ? ':return' : ':outbound');
-        lead = session.spawnTrafficCapital(service.hullId,pos,{key,departure});
+        lead = session.spawnTrafficCapital(service.hullId,pos,{key,departure},undefined,gate);
         if (lead) lead.name = service.name;
     } else {
         const hullId = hull.asset ? fitFor(service) : service.hullId;
         lead = session.spawnShip(service.hullId.startsWith('dvergr') ? 'miner' : 'trader',pos,undefined,
-            service.name,undefined,{hullId,faction});
+            service.name,undefined,{hullId,faction,placed:gate});
         if (hull.asset) {
             lead.variant = service.hullId;
             lead.speed = civilianCruiseSpeed(hull);
@@ -278,15 +292,16 @@ function stageCall(session, call, departure, token) {
     lead.destination = watch || !incoming ? destination : berthTarget;
     if (watch) lead.destination = approach.patrolStart;
     else lead.cargo = cargoInTransit(session.save.world,name,call.reverse,departure,manifestCargo(manifest,hull));
-    face(lead, incoming ? berth.outward.map(n=>-n) : berth.outward);
+    if (gate && incoming) schedule.run = gateRun(zone,pos,true);
+    face(lead, heading);
     if (isPad && !incoming && !watch && range === 0)
         reserveStationDock(session,lead,id,true);
     for (const {slot,hullId,position,token:escortToken} of escorts) {
         const escort = session.spawnShip('patrol',position,undefined,undefined,undefined,
-            {hullId,faction:watch?.factionId ?? service.escort.factionId});
+            {hullId,faction:watch?.factionId ?? service.escort.factionId,placed:gate});
         Object.assign(escort,{convoyLeader:lead,formationSlot:slot,formationTrail:hull.length/2 + 90,
-            formationSpacing:hull.length/2 + 60,formationPoint:[...pos],scheduleGroup:lead.id,escortToken});
-        face(escort,berth.outward);
+            formationSpacing:gate ? gateSpacing(hull) : hull.length/2 + 60,formationPoint:[...pos],scheduleGroup:lead.id,escortToken});
+        face(escort,gate ? heading : berth.outward);
     }
     return lead;
 }
@@ -350,6 +365,12 @@ function endCall(session,ship) {
     session.checkpointCorvette(ship);
     finishCall(session,ship.schedule.token);
     for (const member of session.ships) if (member === ship || member.convoyLeader === ship && !member.captured && !member.surrendered) {
+        // A trailing escort finishes its own pass instead of vanishing
+        // short of the gate when the freighter crosses.
+        if (member !== ship && ship.schedule.run) {
+            member.escortRun = gateRun(LOCATIONS[ship.schedule.targetId],member.position,true);
+            continue;
+        }
         session.renderer?.spawnHyperdriveStreak?.(member.position,member.velocity,0xa8dce4, member.id);
         member.hull = -1;
     }
@@ -469,6 +490,11 @@ export function tickMarchTraffic(session,ship) {
         if (distance(ship.position,s.exit)<80) endCall(session,ship);
         return;
     }
+    if (s.run) {
+        ship.destination = gateWaypoint(s.run,LOCATIONS[s.targetId],ship.position);
+        if (!ship.destination) endCall(session,ship);
+        return;
+    }
     ship.destination = s.berth.gate ?? s.berth.position;
     if (s.isPad && ship.stationDockCompleted !== s.targetId) {
         if (ship.stationQueue === s.targetId || distance(ship.position,s.berth.gate)<70) reserveStationDock(session,ship,s.targetId);
@@ -477,9 +503,8 @@ export function tickMarchTraffic(session,ship) {
     // Dockside cranes and hoses have reach along their exterior lane.
     // Begin the handover before a long hull overshoots the coupling and
     // attempts a full turn beside the station.
-    const capture = s.gate ? 38 : Math.max(30,(MARCH_HULLS[s.hullId]?.length ?? 0) * .85);
+    const capture = Math.max(30,(MARCH_HULLS[s.hullId]?.length ?? 0) * .85);
     if (!s.isPad && distance(ship.position,s.berth.position) > capture) return;
-    if (s.gate) {endCall(session,ship);return;}
     if (s.terminal) {
         finishCall(session,s.token,s.targetId,ship.cargo);
         ship.cargo = {};

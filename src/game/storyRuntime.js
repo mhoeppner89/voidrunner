@@ -23,20 +23,7 @@ function depart(s,ship){
     ship.hull=-1;
 }
 
-// Only the solid pressure ring blocks the relay patrol's sight. The gate's
-// axis and annulus match createJumpGateStructure, leaving the portal open.
-const gate=LOCATIONS['meridian-verge-point'];
-const normal=new Vector3(...gate.position).normalize();
 const a=new Vector3(),b=new Vector3();
-export function behindGate(from,to){
-    a.fromArray(from).sub(gateCenter);
-    b.fromArray(to).sub(gateCenter);
-    const start=a.dot(normal),end=b.dot(normal);
-    if(start*end>=0)return false;
-    const r2=a.lerp(b,start/(start-end)).lengthSq()/gate.radius**2;
-    return r2>=.557**2 && r2<=.755**2;
-}
-const gateCenter=new Vector3(...gate.position);
 
 function spawnPatrolShip(s,index,position,state){
     const ship=s.spawnShip('patrol',position,undefined,undefined,{tier:'novice',temperament:'steady'},
