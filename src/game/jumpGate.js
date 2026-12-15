@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {GATE_SECTORS,GATE_INNER,GATE_OUTER,GATE_DEPTH} from './gateGeometry.js';
 
 // Authored in gate-radius units: all solid structures remain outside the
 // 0.515-radius crossing aperture. Static details are instanced by material so
@@ -17,23 +18,23 @@ export function createJumpGateStructure(radius, accent) {
 
     // An enclosed pressure-and-machinery annulus. Separate extruded sectors
     // have deep joints rather than coplanar overlays that shimmer at distance.
-    const angle = Math.PI * 2 / 24;
+    const angle = Math.PI * 2 / GATE_SECTORS;
     const shape = new THREE.Shape();
     const start = -angle * 0.475, end = angle * 0.475;
     for (let i=0; i<=4; i++) {
-        const a = start + (end-start)*i/4, x=Math.cos(a)*0.755, y=Math.sin(a)*0.755;
+        const a = start + (end-start)*i/4, x=Math.cos(a)*GATE_OUTER, y=Math.sin(a)*GATE_OUTER;
         if (!i) shape.moveTo(x,y); else shape.lineTo(x,y);
     }
     for (let i=4; i>=0; i--) {
         const a=start+(end-start)*i/4;
-        shape.lineTo(Math.cos(a)*0.557,Math.sin(a)*0.557);
+        shape.lineTo(Math.cos(a)*GATE_INNER,Math.sin(a)*GATE_INNER);
     }
     shape.closePath();
-    const sectorGeometry = new THREE.ExtrudeGeometry(shape,{depth:0.145, bevelEnabled:true, bevelSize:0.004, bevelThickness:0.004, bevelSegments:1, curveSegments:1});
-    sectorGeometry.translate(0,0,-0.0725);
-    const sectors = new THREE.InstancedMesh(sectorGeometry, metal, 24);
+    const sectorGeometry = new THREE.ExtrudeGeometry(shape,{depth:GATE_DEPTH, bevelEnabled:true, bevelSize:0.004, bevelThickness:0.004, bevelSegments:1, curveSegments:1});
+    sectorGeometry.translate(0,0,-GATE_DEPTH/2);
+    const sectors = new THREE.InstancedMesh(sectorGeometry, metal, GATE_SECTORS);
     const matrix = new THREE.Matrix4(), pos = new THREE.Vector3(), scale = new THREE.Vector3(), rot = new THREE.Quaternion();
-    for(let i=0;i<24;i++) {
+    for(let i=0;i<GATE_SECTORS;i++) {
         rot.setFromAxisAngle(new THREE.Vector3(0,0,1), i*angle);
         matrix.compose(pos.set(0,0,0),rot,scale.set(1,1,1)); sectors.setMatrixAt(i,matrix);
     }
@@ -47,7 +48,7 @@ export function createJumpGateStructure(radius, accent) {
         matrix.compose(pos.set(Math.cos(a)*r,Math.sin(a)*r,z),rot,scale.set(w,h,d));
         groups.get(material).push(matrix.clone());
     }
-    for(let i=0;i<24;i++) {
+    for(let i=0;i<GATE_SECTORS;i++) {
         const a=i*angle;
         // Paired armor caps and a raised transverse joint make each module
         // legible at both sides of the gate without z-fighting.

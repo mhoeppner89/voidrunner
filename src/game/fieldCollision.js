@@ -1,5 +1,6 @@
 import * as THREE from '../../vendor/three.module.min.js';
 import { LOCATIONS } from './data.js';
+import {gateObstacles} from './gateGeometry.js';
 import { clamp } from './random.js';
 import { segmentMeshHit } from './meshQueries.js';
 import { addOrderedObstacle, removeObstacleFromCell, addObstacleToSegmentGrid, hullObstacleReach, indexObstacleCells, visitObstacleCells } from './obstacleQueries.js';
@@ -192,6 +193,22 @@ const segmentEngineShellRoot = (sx, sy, sz, dx, dy, dz, radiusCenter, radiusSlop
         return second;
     return undefined;
 };
+// A gate hundreds of cells away must not extend every local DDA walk.
+// Keep its buckets in the shared grid, but only walk past the field bounds
+// when the segment approaches a gate (including its outer plants and a
+// cell of margin for the steering rays).
+function segmentNearGate(fields,start,dx,dy,dz,size) {
+    const lengthSq=dx*dx+dy*dy+dz*dz;
+    for (let i=0;i<fields.length;i++) {
+        const gate=fields[i].gate, p=gate.position;
+        const x=p[0]-start.x, y=p[1]-start.y, z=p[2]-start.z;
+        const t=lengthSq ? clamp((x*dx+y*dy+z*dz)/lengthSq,0,1) : 0;
+        const reach=gate.radius*1.2+size;
+        if ((x-t*dx)**2+(y-t*dy)**2+(z-t*dz)**2<=reach*reach) return true;
+    }
+    return false;
+}
+
 // These moving sections stay out of the segment grid. Filter them before
 // the ray walk so static terrain never pays for a debris test.
 function visitCover(session, callback, steering) {
@@ -291,7 +308,7 @@ export class FieldCollision {
             });
         }
     }
-    activeFieldObstacles(instanceId = this.activeInstanceId, looseRocks, steering = false) {
+    activeFieldObstacles(instanceId = this.activeInstanceId, looseRocks, steering = false, wholeSystem = false) {
         const derelicts = [];
         if (instanceId === this.activeInstanceId && this.coverSections) {
             for (const body of this.coverSections) if (!steering || !body.smallDebris) derelicts.push(body);
@@ -300,6 +317,26 @@ export class FieldCollision {
         if (this.marchFixtureSystem !== systemId) {
             this.marchFixtureSystem = systemId;
             this.marchFixtureObstacles = marchSiteObstacles(systemId);
+        }
+        // Index every physical gate, even with no active instance (the
+        // relay and scheduled traffic are outside the 700-unit gate zone).
+        // Keep remote gates out of the local routing lattice: spanning a
+        // whole system would coarsen it enough to erase narrow passages.
+        if (systemId && (!this.arena || LOCATIONS[instanceId]?.kind==='jump-point')) {
+            if (this.gateSystem !== systemId) {
+                this.gateSystem = systemId;
+                this.gateFields = [];
+                for (const gate of Object.values(LOCATIONS)) {
+                    if (gate.systemId !== systemId || gate.kind !== 'jump-point' || gate.discoveryRouteId) continue;
+                    this.gateFields.push({gate, pieces:gateObstacles(gate)});
+                }
+            }
+            const origin = LOCATIONS[instanceId]?.position ?? this.save.player.position;
+            for (const {gate,pieces} of this.gateFields) {
+                const p = gate.position;
+                if (wholeSystem || origin && (origin[0]-p[0])**2+(origin[1]-p[1])**2+(origin[2]-p[2])**2 < 8000**2)
+                    derelicts.push(...pieces);
+            }
         }
         if (this.marchFixtureObstacles?.length) derelicts.push(...this.marchFixtureObstacles);
         for(const entry of this.renderer?.derelictCollisionObstacles?.values()??[])if(entry.systemId===systemId)derelicts.push(...entry.obstacles);
@@ -405,8 +442,12 @@ export class FieldCollision {
         const now = this.save.world.time;
         const revision = this.renderer?.staticObstacleRevision ?? 0;
         const sameField = this.obstacleGrid && this.obstacleGridInstance === this.activeInstanceId
-            && this.obstacleGridRevision === revision;
+            && this.obstacleGridRevision === revision && this.obstacleGridSystem === this.save.player?.systemId;
         if (sameField && now - this.obstacleGridBuiltAt < 0.5) return;
+        // A static gate in otherwise empty space has no drifting entries.
+        // Explicit invalidation and newly arrived cover still rebuild it.
+        if (sameField && this.onlyGateObstacles && !this.coverSections?.length &&
+            Number.isFinite(this.obstacleGridBuiltAt)) return;
 
         const size = this.obstacleCellSize;
         const systemId = this.save.player?.systemId;
@@ -440,6 +481,7 @@ export class FieldCollision {
         }
         this.obstacleGridInstance = this.activeInstanceId;
         this.obstacleGridRevision = revision;
+        this.obstacleGridSystem = systemId;
         this.obstacleGridBuiltAt = now;
     }
     async prepareShardbeltGrid() {
@@ -478,7 +520,7 @@ export class FieldCollision {
                 if (looseRocks.length%32===0) yield;
             }
         }
-        const obstacles = this.activeFieldObstacles(instanceId,looseRocks);
+        const obstacles = this.activeFieldObstacles(instanceId,looseRocks,false,true);
         const canRefresh = nodes && this.activeFieldObstacles === FieldCollision.prototype.activeFieldObstacles;
         const drift = canRefresh ? {
             nodes, count: nodes.length, wreckNodes, wreckCount: wreckNodes?.length, size, systemId,
@@ -522,11 +564,13 @@ export class FieldCollision {
             const largeIndex = obstacle.radius > (shardbelt ? 240 : 180)
                 ? large.push(obstacle) - 1 : -1;
             const keys = movingNode ? [] : undefined;
-            if(!obstacle.cover)addObstacleToSegmentGrid(segmentGrid, obstacle, size, this.cellKey, keys, false, segmentBounds);
+            if(!obstacle.cover)addObstacleToSegmentGrid(segmentGrid, obstacle, size, this.cellKey, keys, false,
+                obstacle.gateId ? undefined : segmentBounds);
             if (movingNode)
                 drift.entries.push({ node: movingNode, obstacle, centerKey, keys, largeIndex });
         }
-        return {gridObstacleList:obstacles, obstacleGrid:grid, fieldGridDrift:drift,
+        const onlyGateObstacles = !nodes && obstacles.length>0 && obstacles.every(o=>o.gateId);
+        return {gridObstacleList:obstacles, onlyGateObstacles, obstacleGrid:grid, fieldGridDrift:drift,
             obstacleSegmentBounds:segmentBounds, largeSteeringObstacles:large,
             obstacleBoxIndex:indexObstacleCells(grid,size), obstacleSegmentGrid:segmentGrid};
     }
@@ -645,7 +689,9 @@ export class FieldCollision {
         // whole cell past the outermost bucket to cover roundoff at ties.
         let stop = 1;
         const bounds = this.obstacleSegmentBounds;
-        if (bounds?.grid === this.obstacleSegmentGrid) {
+        if (bounds?.grid === this.obstacleSegmentGrid && !(this.gateFields?.length &&
+            (ex<bounds.minX || ex>bounds.maxX || ey<bounds.minY || ey>bounds.maxY || ez<bounds.minZ || ez>bounds.maxZ) &&
+            segmentNearGate(this.gateFields,start,dx,dy,dz,size))) {
             if (Math.max(cx,ex) < bounds.minX - 1 || Math.min(cx,ex) > bounds.maxX + 1
                 || Math.max(cy,ey) < bounds.minY - 1 || Math.min(cy,ey) > bounds.maxY + 1
                 || Math.max(cz,ez) < bounds.minZ - 1 || Math.min(cz,ez) > bounds.maxZ + 1) return;

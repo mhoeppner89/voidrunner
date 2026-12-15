@@ -4,7 +4,7 @@ import {Vector3,Line3} from 'three';
 import {LOCATIONS,navLocationIdsForSystem,COMMODITIES} from '../../src/game/data.js';
 import {createNewSave,hydrateSave} from '../../src/game/save.js';
 import {COPY,SCRIP,RELAY,storyObjective,storyPeople,storyConversation,finishStoryScene,STORY_LINES} from '../../src/game/storyCampaign.js';
-import {behindGate} from '../../src/game/storyRuntime.js';
+import {career} from '../helpers/crew.mjs';
 import {GameUI} from '../../src/game/ui.js';
 
 test('Meridian relay lies inside the approach and clear of the aperture, plant, and every incoming traffic lane',()=>{
@@ -18,9 +18,11 @@ test('Meridian relay lies inside the approach and clear of the aperture, plant, 
         const lane=new Line3(center,new Vector3(...LOCATIONS[id].position));
         assert.ok(lane.closestPointToPoint(point,true,closest).distanceTo(point)>buoy.radius+200,id);
     }
-    const ray=r=>[1,-1].map(sign=>center.clone().addScaledVector(side,r*gate.radius).addScaledVector(normal,sign*400).toArray());
-    assert.ok(behindGate(...ray(.65)));
-    for(const r of [0,.5,.9])assert.ok(!behindGate(...ray(r)));
+    const session=career();
+    session.save.player.systemId=gate.systemId;
+    const ray=r=>[1,-1].map(sign=>center.clone().addScaledVector(side,r*gate.radius).addScaledVector(normal,sign*400));
+    assert.ok(session.lineBlocked(...ray(.65)));
+    for(const r of [0,.5,.9])assert.ok(!session.lineBlocked(...ray(r)));
 });
 
 test('both family contacts can start the recording, questions stay silent and Tamsin is available only for her two visits',()=>{

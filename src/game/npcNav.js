@@ -173,7 +173,7 @@ const stretchedBox = (o) => {
         return false;
     const mn = Math.min(b.hx, b.hy, b.hz);
     const mx = Math.max(b.hx, b.hy, b.hz);
-    return mx > mn * 1.5;
+    return o.gateId !== undefined || mx > mn * 1.5;
 };
 // Signed clearance from a world point to an obstacle's avoidance surface
 // (positive = clear, negative = inside). shipClearance is the ship's hull
