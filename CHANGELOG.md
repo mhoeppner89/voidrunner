@@ -1,3 +1,12 @@
+## 0.8.2sr — The Last Call
+
+- A new story chapter begins after the prologue. When your ship is ready, Mara calls about the last recording from your parents' ship. The chapter takes you through Meridian, Mourning Line and back to Helios Verge. One fight can only be survived by getting out, a courier has to be stopped, and not everyone makes it home unharmed.
+- Career fights are harder and pay less. Opening groups jump in together and attack you straight away instead of searching. Combat pay is a quarter lower, and job descriptions no longer say how many ships to expect. The prologue fights alongside Paul and Rin bring three waves of three and three waves of four pirates.
+- Pirates waste less time out of gun range and press their attack passes. Groups arrive with a short break between them, and Paul and Rin finish off damaged attackers. Hyperdrive interceptions last longer and are harder in dangerous space. Rescued callers keep their side, and an accidental bump no longer counts as attacking them.
+- Fixed: after you died, the tow back to the last station could stall in space during a bounty.
+- Fixed: the own-ship monitor could flash BREAK when you undocked.
+- Fixed: bounties accepted around Mara's call never sent their target while you flew to Cairn.
+
 ## 0.8.2sq — German voices
 
 - About a thousand more German radio lines. Pirates now speak German in all their tempers, from timid to boastful, along with more patrols, traffic control, distress callers, wingmen and people at the ports.
