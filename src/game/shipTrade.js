@@ -65,7 +65,8 @@ export const quoteShipTrade = (player = {}, targetShipId, options = {}) => {
     if(stored?.wingId || stored?.lost) return {ok:false,code:'ship-reserved'};
     const switching = Boolean(stored && player.ownedShips?.includes(targetShipId));
     if (switching && stored.locationId !== player.dockedAt) return {ok:false,code:'stored-elsewhere'};
-    const keep = switching || options.keepCurrent === true;
+    // The family starter is never traded in: buying another ship parks it.
+    const keep = switching || options.keepCurrent === true || Boolean(current.starter);
     if (!switching && shipModel(targetShipId)!==targetShipId)return {ok:false,code:'unknown-ship'};
     if (!switching && !(LOCATIONS[player.dockedAt]?.shipsForSale ?? []).includes(targetShipId))
         return { ok: false, code: 'not-for-sale' };

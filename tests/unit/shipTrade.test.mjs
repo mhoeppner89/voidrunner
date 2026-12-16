@@ -3,7 +3,7 @@ import { SHIPS } from '../../src/game/data.js';
 import { createOutfittingState } from '../../src/game/outfitting.js';
 import { HULL_TRADE_IN_RATE, commitShipTrade, quoteShipTrade } from '../../src/game/shipTrade.js';
 
-const makePlayer = (shipId = 'wayfarer', dockedAt = 'helix') => ({
+const makePlayer = (shipId = 'wayfarer', dockedAt = 'rook') => ({
     shipId,
     ownedShips: [shipId],
     credits: SHIPS.atlas.price,

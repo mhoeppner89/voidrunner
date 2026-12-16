@@ -18,7 +18,7 @@ test('renamed models preserve saved hull IDs and race frames use their base mode
     for (const [id, frame] of Object.entries(RACE_HULLS))
         assert.equal(frame.name, `${SHIPS[id].name} R`, id);
     const save = createNewSave(431, {tutorial:false});
-    save.player.credits = 500000;
+    save.player.credits = 500000;save.player.dockedAt = 'rook';
     assert.ok(commitShipTrade(save.player, quoteShipTrade(save.player, 'talon', {keepCurrent:true})).ok);
     const restored = hydrateSave(JSON.parse(JSON.stringify(save)));
     assert.equal(restored.player.shipId, 'talon');

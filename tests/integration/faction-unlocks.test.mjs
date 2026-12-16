@@ -67,8 +67,9 @@ test('local discounts change only purchase prices and invalidate stale quotes', 
     const p = career().player;
     for (const [standing, percent] of [[-29,100],[29,100],[30,95],[59,95],[60,90],[100,90]]) {
         p.reputation.independents = standing;
-        const quote = quoteShipTrade(p, 'talon');
-        assert.equal(quote.amountDue, SHIPS.talon.price * percent / 100 - SHIPS.wayfarer.price / 2);
+        // Helix sells the Loki; the Hestia is parked, never traded in.
+        const quote = quoteShipTrade(p, 'speedster');
+        assert.equal(quote.amountDue, SHIPS.speedster.price * percent / 100);
         const draft = quoteOutfitting(p, p.shipId, p.outfitting.loadouts[p.shipId], {purchases:{'sustained-reactor':2}});
         assert.equal(draft.spent, 12000 * percent / 100);
         const buy = equipmentAction(p, 'buy', {baseId:'sustained-reactor'});
@@ -76,7 +77,7 @@ test('local discounts change only purchase prices and invalidate stale quotes', 
         assert.equal(p.inventory.items[buy.id].purchasePrice, -buy.credit);
         assert.equal(equipmentAction(p, 'sell', {id:buy.id}).credit, 4200);
     }
-    const hull = quoteShipTrade(p, 'talon');
+    const hull = quoteShipTrade(p, 'speedster');
     const fit = quoteOutfitting(p, p.shipId, p.outfitting.loadouts[p.shipId], {purchases:{'sustained-reactor':1}});
     p.reputation.independents = 0;
     assert.equal(commitShipTrade(p, hull).code, 'stale-quote');

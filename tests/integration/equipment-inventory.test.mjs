@@ -78,16 +78,21 @@ test('launcher ammunition follows its item through refits and save reloads',()=>
  assert.ok(equipmentAction(p,'install',{id,mountId:'wayfarer-launcher-0'}).ok);assert.equal(p.launcherMagazines['wayfarer-launcher-0'].rounds,2);
  const restored=hydrateSave(JSON.parse(JSON.stringify(s)));assert.equal(restored.player.launcherMagazines['wayfarer-launcher-0'].rounds,2);
 });
-test('trade-in preserves paid instances and retained ship switches preserve the same fit',async()=>{
+test('the Hestia is parked, a trade-in preserves paid instances and retained ship switches preserve the same fit',async()=>{
  const {quoteShipTrade,commitShipTrade}=await import('../../src/game/shipTrade.js');
  const s=make(),p=s.player;
- p.credits=SHIPS.talon.price+SHIPS.mule.price+BASE_OUTFIT_ITEMS['gauss-cannon'].price;
+ p.credits=SHIPS.talon.price+SHIPS.mule.price*2+BASE_OUTFIT_ITEMS['gauss-cannon'].price*2;
  const b=equipmentAction(p,'buy',{baseId:'gauss-cannon'});assert.ok(equipmentAction(p,'install',{id:b.id,mountId:'wayfarer-gun-0'}).ok);
- const factory=Object.values(p.inventory.items).filter(i=>i.factory&&i.location.kind==='installed').map(i=>i.id);
- const q=quoteShipTrade(p,'talon');assert.ok(q.ok,q.code);assert.ok(commitShipTrade(p,q).ok);
- assert.equal(p.inventory.items[b.id].location.stationId,'helix');for(const id of factory)assert.equal(p.inventory.items[id],undefined);
- const before=ids(p);const kept=quoteShipTrade(p,'mule',{keepCurrent:true});assert.ok(commitShipTrade(p,kept).ok);const ownIds=ids(p);
- assert.ok(commitShipTrade(p,quoteShipTrade(p,'talon')).ok);assert.deepEqual(ids(p),ownIds);assert.ok(before.every(id=>ownIds.includes(id)));
+ const c=equipmentAction(p,'buy',{baseId:'gauss-cannon'});assert.ok(c.ok,c.code);
+ p.dockedAt='meridian-prime';
+ const q=quoteShipTrade(p,'talon');assert.ok(q.ok,q.code);assert.equal(q.keepCurrent,true,'the family starter is never traded in');assert.ok(commitShipTrade(p,q).ok);
+ assert.ok(p.storedShips.wayfarer);assert.equal(p.inventory.items[b.id].location.shipId,'wayfarer');
+ // Trading the Mercury takes its factory parts; paid instances stay yours.
+ const factory=Object.values(p.inventory.items).filter(i=>i.factory&&i.location.kind==='installed'&&i.location.shipId==='talon').map(i=>i.id);
+ const traded=quoteShipTrade(p,'mule');assert.ok(traded.ok,traded.code);assert.equal(traded.keepCurrent,false);assert.ok(commitShipTrade(p,traded).ok);
+ assert.equal(p.inventory.items[c.id].location.stationId,'helix');assert.equal(p.inventory.items[b.id].location.shipId,'wayfarer');for(const id of factory)assert.equal(p.inventory.items[id],undefined);
+ const before=ids(p);const kept=quoteShipTrade(p,'talon',{keepCurrent:true});assert.ok(commitShipTrade(p,kept).ok);const ownIds=ids(p);
+ assert.ok(commitShipTrade(p,quoteShipTrade(p,'mule')).ok);assert.deepEqual(ids(p),ownIds);assert.ok(before.every(id=>ownIds.includes(id)));
 });
 test('save boundary rejects invalid and duplicated loot without rerolling intact gear',()=>{
  const s=session(),a=ship(s),w=makeCareerWreck(s,a,{intact:true}),item=w.contents.find(e=>e.item).item;
