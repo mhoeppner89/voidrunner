@@ -341,11 +341,14 @@ test('a trap sends just the decoy and a crossing wingman at every tier', () => {
     }
 });
 
-test('both skirmish rosters survive reloads and standing changes just once', () => {
+test('legacy skirmish rosters survive reloads and standing changes just once', () => {
     for(const tier of [1,2,3]){
         let s=flight();
         s.careerRegionAt=()=>({danger:[0,.2,.55,.8][tier]});
-        s.debugStartDistress('skirmish',0);
+        s.debugStartDistress('skirmish',0,{phase:'signal'});
+        const call=s.save.world.distress.active;
+        call.force={drawVersion:5,tier,pirates:0,concord:0,work:0};
+        s.discoverDistress(call,s.save.world.time);
         assert.ok(s.chooseDistress('concord').ok);
         const total=[0,4,6,9][tier], standing=s.save.player.reputation.concord;
         for(let i=0;i<3;i++){

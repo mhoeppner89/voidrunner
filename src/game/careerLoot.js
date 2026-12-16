@@ -91,7 +91,7 @@ export function orphanNpcDrone(session,ship,unit){
 export function makeCareerWreck(session,ship,{intact=false}={}){
  if(session.arena||ship.lootResolved)return null;
  ship.lootResolved=true;
- if(ship.scout){
+ if(ship.scout || ship.noFleetLoot){
   for(const {item} of ship.equipmentRecords??[])forgetEquipmentDefinition(item.id);
   return null;
  }

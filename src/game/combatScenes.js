@@ -33,6 +33,10 @@ function add(id,tier,kind=id,options={}){scenes.push({id,tier,kind,...options});
 for(const tier of [1,2,3]){
     for(const kind of ['bounty','sweep','nest','port','raid','hyper'])add(kind+tier,tier,kind);
 }
+for(const tier of [2,3]){
+    add('skirmish'+tier,tier,'call',{variant:'skirmish',choice:'concord'});
+    add('portraid'+tier,tier,'port');
+}
 for(const tier of [1,2,3])for(const template of Object.keys(bountyWeights(tier))){
     add('bounty-'+template+(tier===3?'':tier),tier,'bounty',{template});
 }

@@ -11,7 +11,8 @@ The 25-level run uses at most three authored groups per level. Encounters build 
 2. **What is in the air matters more than the total.** Later levels add better pilots, heavier ships and stronger escorts.
    - The usual cap is **three hostile fighters** through Act IV and four in Act V. Capitals and carrier launches do not count.
    - Level 6 allows four fighters. Level 7’s final group requires five open slots. Level 8 allows four fighters when the Njord arrives and six for the final group, which can arrive 40 seconds after the Njord with all three escorts still flying. Level 9 allows four fighters for its second group and for the Brigid with its three guarding Lokis.
-   - In Act V, at most two aces at a time.
+   - Levels 14, 20 and 25 allow ten hostile fighters and 20 live ships in total, including the player, wingmen, allies and capitals. Each side calls its next group at half its strength after the previous arrival or at 45 seconds. A timer or hull trigger can bring a group forward. The usual 15-second minimum does not apply.
+   - In Act V, at most two fighter aces at a time.
    - A group whose arrival would break these limits waits until it fits, even past its timer.
 3. **The curve.**
    - Difficulty rises within each act. The first level after a decision stage (new hull or wingman) is a breather.
@@ -56,26 +57,48 @@ The arrows mark authored arrivals. N, V and A stand for novice, veteran and ace.
 | 11 | Patrol shift | acheron-horizon | Tyr V (1) + Loki N → Tyr V + Loki V → Tyr V + Thor V + Loki N | Clear |
 | 12 | Courier run | crucible | Tyr V (1) + Loki V → Thor V (1) + Loki V + Tyr V → Thor V + Tyr V + Loki V | Clear |
 | 13 | Strike | pale-rings | Thor V (3) + Tyr V + Loki V (1) → Thor A (3) + Loki V → Thor V (3) + Tyr V + Tyr V (1) | Defend Njord |
-| 14 | Honorguard | mourning-battleship | Artemis V + Tyr V + Thor V → Heimdall V + Loki V (1) → Odin A + Tyr V | Clear |
+| 14 | Honorguard | mourning-battleship | Artemis V + Tyr V + 2 Thor V + Loki V + Tyr V (1) → Heimdall V + Loki V (1) + Tyr V → Odin A + Tyr V + Loki V + Thor V (1) | Clear |
 | 15 | Veteran wing | shardbelt-chimney | Odin A (1) + Loki V + Tyr V → Tyr V + Thor V (1) + Odin V → Skidbladnir V | Destroy carrier and launched fighters |
 | 16 | Show of force | twinlift-drydock | Mercury A (1) + Victoria V (1) + Bellona V → Mercury V + Bellona V → Bellona A + Mercury V + Victoria V | Clear |
 | 17 | Victoria dance | mourning-carrier | Victoria A (2) + Bellona V → Victoria V (1) + Tyr V → Victoria V + Victoria V + Bellona V | Clear |
 | 18 | Battery test | thunderhead-deck | Bellona A (2) + Victoria V + Bellona V → Bellona A (1) + Victoria V + Bellona V → Bellona V + Bellona V + Bellona V | Clear |
 | 19 | Screened | the-veil | Artemis A (1) + Mercury V + Tacita V → Artemis V (1) + Bellona V + Tyr V → Victoria A (2) + Bellona V + Mercury V (1) | Clear |
-| 20 | Heavy metal | pale-rings | Victoria A (2) + Bellona V + Bellona V → Bellona A (2) + Bellona V + Victoria V → Victoria A (2) + Bellona A (2) + Bellona V | Clear |
+| 20 | Heavy metal | pale-rings | Victoria A (2) + 3 Bellona V + Mercury V + Victoria V (2) → Bellona A (2) + 2 Bellona V + Victoria V + Mercury V + Victoria V (2) → Victoria A (2) + Bellona A (2) + 2 Bellona V + Mercury V + Victoria V (2) | Clear |
 | 21 | Picket | mourning-battleship | Bellona A (2) + Mercury V + Loki V + Victoria V → Tacita V + Artemis V + Bellona V → Victoria A (2) + Bellona V + Mercury V + Tyr V | Clear |
 | 22 | Reserves | redwake-belt | Victoria A (2) + Artemis V + Bellona V + Bellona V → Mercury A (1) + Bellona V + Victoria V → Artemis A (2) + Victoria V + Bellona V + Mercury V | Clear |
 | 23 | Ace screen | wardline-minefield | Bellona A (2) + Victoria V + Bellona V + Artemis V → Mercury A (1) + Bellona V + Artemis V + Bellona A → Victoria A (2) + Bellona A (2) + Bellona V + Mercury V | Clear |
 | 24 | Elite guard | mourning-center | Artemis A (2) + Bellona A (2) + Bellona V + Victoria V → Victoria A (2) + Mercury A (1) + Bellona V + Bellona V → Artemis A (2) + Victoria V + Bellona V + Mercury V | Clear |
-| 25 | The line | shardbelt-rim | Concord frigate A + Victoria A (2) + Victoria A (2) + Bellona V (2) + Victoria V (2) → Mercury A + Mercury A → Bellona A (2) + Victoria A (2) | Destroy frigate |
+| 25 | The line | shardbelt-rim | Concord frigate A + 2 Victoria A (2) + 3 Bellona V (2) + 4 Victoria V (2) + Bellona V → 2 Mercury A + Victoria V + Bellona V (2) + Victoria V (2) → Bellona A (2) + Victoria A (2) + Bellona V + Victoria V (2) + Bellona V (2) | Destroy frigate |
 
 **Levels 4 and 5.** The Barrage arrives alongside its second Loki. After 10 continuous seconds more than 250 units beyond the boss’s longest working weapon, the pilot gets a five-second warning before two Balors enter. Level 4 calls novices beyond 1,450 units (850 with the dish down). Level 5 calls veterans beyond 800 units while a broadside works. The pair waits for the authored escorts to fall. Returning within range cancels the call. Hunters give no points or rewards. A fresh ten seconds can start only after both are down.
 
-Red Brigid calls a Balor pair at 60% hull or 35 seconds. Heimdall calls its Odin and Tyr at 65% hull or 40 seconds. The Act V picket opens with four fighters. Its 30-second relief group can arrive while two of those fighters are still alive.
+Red Brigid calls a Balor pair at 60% hull or 35 seconds. Heimdall calls Odin, Tyr, Loki and Thor at 65% hull or 40 seconds. The Act V picket opens with four fighters. Its 30-second relief group can arrive while two of those fighters are still alive.
 
 Later guard flights carry shield boosters or armour and a full bank of guns. They engage a live wingman on arrival, leaving the strike leader to press the player. Bellona batteries carry mortars and some mount a lead gauss cannon. The 25th level retains its original frigate and two escort screens.
 
 The fighter roster uses the veteran duel ratings as a reference for fitted hull strength. The live sortie probe checks the impact of pilot skill, terrain, escorts and capital ships. Patrol Shift eases into Act III, Victoria Dance introduces Tier III in smaller groups, Screened uses one Artemis ace, and Picket uses faster, lighter wing screens.
+
+## Allied flights
+
+These novice pilots can be lost. They choose their own targets and receive no wing orders. Only damage the player deals to opponents earns points.
+
+| Level | Faction | Opening flight | Reinforcements |
+|---|---|---|---|
+| 14 | Free Merchants | Badb, Cethlenn, Lugh, Tethra | Balor, Badb, Morrigan |
+| 20 | Frontier League | Tyr, Thor, Loki, Odin | Tyr, Thor, Loki, Odin |
+| 25 | Frontier League | Tyr, Thor, two Loki, Odin | Tyr, Thor, Loki, Odin |
+
+## Fleet comparison with 0.8.2sz
+
+The engage probe replenished the pilot’s shields and hull throughout each sortie. The table shows incoming damage by seed and median time to clear. The fourth column for each build is its median damage. The baseline was commit `9270ca3d`.
+
+| Level | Main 175 | 718 | 941 | Main median | Fleet 175 | 718 | 941 | Fleet median | Main seconds | Fleet seconds | Peak hostiles, main → fleet |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 14 | 766.2 | 895.9 | 1,428.7 | 895.9 | 1,047.4 | 1,338.8 | 505.6 | 1,047.4 | 102.37 | 208.05 | 4 → 10 |
+| 20 | 1,140.1 | 647.1 | 579.7 | 647.1 | 1,388.8 | 1,674.8 | 1,129.3 | 1,388.8 | 173.42 | 127.45 | 3 → 10 |
+| 25 | 3,055.8 | 3,190.1 | 4,153.6 | 3,190.1 | 6,202.4 | 6,630.4 | 5,065.0 | 6,202.4 | 205.82 | 414.48 | 5 → 11 |
+
+With six opening escorts and two groups of three, the finale dealt only 1,431.5 median damage. Ten opening escorts and two groups of five restored pressure. At the standard 360-second cutoff all three fleet runs were still fighting, with 5,197.1, 5,152.0 and 4,642.6 damage respectively. The table uses the longer runs with a 750-second cutoff. All three destroyed the frigate, at 414.48, 436.50 and 395.53 seconds. Its screens retain the 60% and 30% hull triggers and the 60- and 120-second calls. The peak of 11 hostiles includes the frigate.
 
 ## NPC fighter comparison
 

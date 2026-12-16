@@ -1,4 +1,5 @@
-import {restoreWarrant} from './warrantPlan.js';
+import {validFleet} from './fleet.js';
+import {restoreWarrant,validBattle} from './warrantPlan.js';
 import {shipModel} from './shipInstances.js';
 import {normalizeWing, emptyWing} from './careerCrew.js';
 import {restoreFrontier} from './frontier.js';
@@ -1045,6 +1046,13 @@ export const hydrateSave = (candidate) => {
         for (const id of DOCK_LOCATION_IDS)
             if (Number.isFinite(raids.last?.[id]) && raids.last[id] <= save.world.time) last[id] = raids.last[id];
         save.world.portRaids = {due:raids.due,last};
+        const raid=raids.active;
+        if(!save.player.dockedAt && raid?.kind==='raid' && raid.battle?.site===raid.targetZone
+            && Array.isArray(raid.battle.origin) && LOCATIONS[raid.targetZone]?.systemId===save.player.systemId){
+            const legacy=!raid.force && Array.isArray(raid.plan?.groups) && Array.isArray(raid.plan.slots)
+                && validBattle(raid,save.world.time);
+            if(legacy || validFleet(raid.force,raid.id,true))save.world.portRaids.active=raid;
+        }
     } else delete save.world.portRaids;
     save.wing=normalizeWing(save,candidate.wing);
     const restoreJob = mission => {

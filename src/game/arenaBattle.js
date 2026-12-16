@@ -1,5 +1,6 @@
 // Transient sortie state. Only the checkpoint at level start goes into the save.
 import * as THREE from 'three';
+import {fleetReady, fleetRoom, joinFleet, FLEET_INTERVAL} from './fleet.js';
 import {groupRadio} from './combatRadio.js';
 import {capitalHull,capitalMountPosition} from './capitalHulls.js';
 import {bargeLauncher} from './bargeLaunchers.js';
@@ -22,6 +23,7 @@ const promotedTier=tier=>tier==='novice'?'veteran':tier==='veteran'?'ace':tier;
 const alive = ship => ship && ship.hull > 0;
 export const isRunCapital = spec => spec.capital || spec.role==='frigate';
 export function battleState(wave, index, hard) {
+    const fleet=wave.allies && {friends:{index:0},foes:{},id:'arena-'+index};
     const finalAct = index >= 20;
     const groups = wave.groups.map(group => {
         let aceSlots = finalAct ? 2 - group.enemies.filter(s=>!isRunCapital(s)&&s.tier==='ace').length : Infinity;
@@ -32,11 +34,12 @@ export function battleState(wave, index, hard) {
         return {...group,enemies};
     });
     const auxiliary=spec=>hard&&spec?{...spec,tier:promotedTier(spec.tier)}:spec;
-    return {groups,launchFighter:auxiliary(wave.launch?.fighter),group:0,serial:0,lastArrival:0,interval:index<5?45:60,limit:finalAct?4:3,
+    return {groups,fleet,launchFighter:auxiliary(wave.launch?.fighter),group:0,serial:0,lastArrival:0,interval:fleet?FLEET_INTERVAL:index<5?45:60,limit:fleet?10:finalAct?4:3,
         aceLimit:finalAct?2:Infinity,
         thresholds:[60,30,10],outcome:null};
 }
 function fits(session, battle, specs, limit=battle.limit) {
+    if(battle.fleet&&!fleetRoom(session,specs.length))return false;
     let fighters=0, aces=0;
     for(const ship of session.ships){
         if(!ship.arenaRunEnemy||!alive(ship)||ship.capitalClass||ship.arenaLaunched)continue;
@@ -302,8 +305,9 @@ function formationEntry(session,anchor,index,spec,capitals,obstacles){
     };
     if (anchor.slots?.[index]) origin.fromArray(anchor.slots[index]);
     else if(index){
-        const angle=(index-1)*Math.PI*2/3;
-        origin.add(point.set(Math.cos(angle)*58,Math.sin(angle)*58,10*index).applyQuaternion(rotation));
+        const angle=(index-1)*Math.PI*2/3+(session.runBattle?.fleet && index>=4 && index<=6?Math.PI/3:0);
+        const spacing=session.runBattle?.fleet && index>6?120:58;
+        origin.add(point.set(Math.cos(angle)*spacing,Math.sin(angle)*spacing,10*index).applyQuaternion(rotation));
     }
     point.copy(origin);
     if(!clear()){
@@ -354,7 +358,10 @@ function arrive(session,battle,specs,anchor) {
         if(spec.primary)battle.target=ship;
         if(spec.attackObjective){ship.arenaObjectiveAttacker=true;ship.targetId=battle.target?.id;}
     }
-    groupRadio(flight);
+    if(battle.fleet){
+        for(const ship of flight)joinFleet(ship,battle.fleet.id,battle.fleet.foes);
+        battle.fleet.foes.strength=session.ships.filter(h=>h.arenaRunEnemy&&alive(h)).length;
+    }else groupRadio(flight);
     if(battle.groups[battle.group]?.guard){
         // Share formation steering without enrolling the capital in career
         // convoy speed limits or delayed relief calls.
@@ -375,6 +382,7 @@ function arrive(session,battle,specs,anchor) {
     return true;
 }
 function deployFighter(session, battle, bay, spec) {
+    if(!fleetRoom(session))return false;
     const carrier = battle.target, origin = launchEntry(battle, bay);
     const plan = origin && railExit(session, carrier, bay, origin, spec);
     if (!plan) return false;
@@ -415,7 +423,12 @@ function deployFighter(session, battle, bay, spec) {
             fighter.formationTrail=55+bay.order%3*20;
         }
     } else fighter.arenaLaunched=true;
-    if (fighter.hostile) {
+    if(carrier.fleetId){
+        joinFleet(fighter,carrier.fleetId,{radio:carrier.radioGroup});
+        fighter.authorizedTarget=fighter.hostile;
+        if(carrier.distressEventId)Object.assign(fighter,{distressEventId:carrier.distressEventId,
+            distressVariant:'skirmish',distressRole:'pirate',distressActor:fighter.id});
+    }else if (fighter.hostile) {
         const group = carrier.radioGroup ??= {size: 1, radioOpened: true};
         fighter.radioGroup = group;
         group.size++;
@@ -446,6 +459,7 @@ function dockWingFighter(fighter,bay,now) {
     bay.nextAt=now;
     bay.retryAt=undefined;
     bay.warned=false;
+    if(fighter.fleetId)fighter.radioGroup.size--; // Stowage is not a casualty.
     fighter.hull=-1; // Stowed, with no kill or debris.
 }
 function recoveryApproachClear(session,fighter,bay,rendezvous,distance) {
@@ -698,8 +712,49 @@ function callHunters(session,battle,elapsed,survivors,huntersAlive) {
         battle.hunterWarning=null;session.ui.setRunInbound?.(null);
     }
 }
+// Allies approach from the pilot's flank. Their warning and clock never
+// consume a hostile trigger or overwrite its Range Control announcement.
+function alliedFlight(session,wave,battle,elapsed) {
+    const {friends,id}=battle.fleet, specs=wave.allies[friends.index];
+    if(!specs)return;
+    let live=0;
+    for(const h of session.ships)if(h.arenaAlly&&alive(h))live++;
+    if(!fleetRoom(session,specs.length))return;
+    if(!friends.warning){
+        if(friends.index&&!fleetReady(friends,live,elapsed,WARNING))return;
+        const p=session.save.player;
+        const position=new THREE.Vector3(friends.index?-450:450,150,300)
+            .applyQuaternion(new THREE.Quaternion().fromArray(p.rotation)).add(new THREE.Vector3(...p.position)).toArray();
+        friends.warning={position,at:elapsed+(friends.index?WARNING:0)};
+        if(friends.index)session.audio.play('signal-ping',.35);
+    }
+    const warning=friends.warning;
+    if(elapsed<warning.at){
+        if(!battle.warning&&session.renderer.camera){
+            const projection=session.renderer.projectToScreen(warning.position,warning.projection??={});
+            const marker=warning.marker??={};
+            marker.edge=Boolean(session.targetEdge(projection,false,marker));
+            if(!marker.edge){marker.x=projection.x;marker.y=projection.y;}
+            marker.angle=marker.angleDeg;marker.seconds=Math.ceil(warning.at-elapsed);
+            session.ui.setRunInbound?.(marker);
+        }
+        return;
+    }
+    const plans=groupPlans(session,specs,warning);
+    if(!plans)return;
+    const foes=session.ships.filter(h=>h.arenaRunEnemy&&alive(h));
+    for(const [i,spec] of specs.entries()){
+        const h=session.spawnRunShip(spec,battle.serial++,plans[i]);
+        joinFleet(h,id,friends);
+        h.targetId=foes[(i+1)%foes.length]?.id;
+    }
+    friends.index++;friends.arrivedAt=elapsed;friends.strength=live+specs.length;
+    friends.warning=null;
+    if(!battle.warning)session.ui.setRunInbound?.(null);
+}
 function opening(session,wave,battle,elapsed) {
     const group=battle.groups[0],transport=wave.objective?.transport;
+    if(battle.fleet&&!fleetRoom(session,group.enemies.length))return false;
     if(transport&&!battle.target){
         // Put the convoy off the pilot's shoulder, within escort range.
         const origin=new THREE.Vector3().fromArray(session.save.player.position);
@@ -711,6 +766,7 @@ function opening(session,wave,battle,elapsed) {
     const anchor=entry(session,0,false);
     if(!anchor||!arrive(session,battle,group.enemies,anchor))return false;
     battle.group=1;battle.lastArrival=elapsed;
+    if(battle.fleet)alliedFlight(session,wave,battle,elapsed);
     if(wave.objective){
         if(wave.objective.seconds&&battle.target)runTransport(session,battle.target,wave.objective.seconds);
         logObjective(session,t(wave.hint),'info',t(wave.objective.kind === 'defend' ? 'DEFEND NJORD' : wave.objective.kind === 'stop' ? 'STOP NJORD' : 'DESTROY TARGET'));
@@ -731,6 +787,7 @@ export function tickBattle(session,wave,elapsed) {
         battle.endAt??=elapsed+1;
         return elapsed>=battle.endAt;
     }
+    if(battle.fleet)alliedFlight(session,wave,battle,elapsed);
     let survivors=0,huntersAlive=false;
     for(const ship of session.ships)if(ship.arenaRunEnemy&&alive(ship)){
         if(ship.arenaHunter)huntersAlive=true;
@@ -743,8 +800,8 @@ export function tickBattle(session,wave,elapsed) {
         let deadline=battle.lastArrival+battle.interval;
         if(group.at!==undefined)deadline=Math.min(deadline,(battle.primaryAt??0)+group.at);
         const hullGate=group.hullBelow&&battle.target?.hull<battle.target.maxHull*group.hullBelow;
-        const earliest=battle.lastArrival+MIN_GROUP_INTERVAL;
-        if(elapsed>=earliest-WARNING&&(survivors<=1||hullGate||elapsed>=deadline-WARNING)){
+        const earliest=battle.lastArrival+(battle.fleet?0:MIN_GROUP_INTERVAL);
+        if(elapsed>=earliest-WARNING&&(survivors<=(battle.fleet?battle.fleet.foes.strength/2:1)||hullGate||elapsed>=deadline-WARNING)){
             const specs=group.enemies;
             let anchor=entry(session,battle.serial,true);
             if(anchor&&isRunCapital(specs[0]))anchor=session.runCapitalEntry(specs[0],anchor);

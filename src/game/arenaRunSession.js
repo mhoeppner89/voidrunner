@@ -117,7 +117,7 @@ export const ArenaRunMethods={
     if(!actor.turretKinds.includes(kind))actor.turretKinds.push(kind);
    }
   };
-  for(const spec of [...wave.enemies,wave.launch?.fighter])add(spec);
+  for(const spec of [...wave.enemies,wave.launch?.fighter,...(wave.allies?.flat()??[])])add(spec);
   if(wave.objective?.transport)add({...wave.objective.transport,friendly:true});
   for(const wing of r.wingmen??[])if(wing.alive!==false)add({...wing,faction:wingFactionFor(r),role:'patrol'});
   // The actual ship ids are assigned on arrival, after the countdown.
@@ -502,7 +502,7 @@ export const ArenaRunMethods={
   }
   const ship=this.spawnShip(role,point.toArray(),undefined,undefined,{tier},{faction,hullId});
   ship.faction=faction;
-  ship.hostile=true;ship.authorizedTarget=true;ship.dark=false;ship.mugCapable=false;ship.arenaRunEnemy=true;ship.noSurrender=true;
+  ship.hostile=ship.authorizedTarget=ship.arenaRunEnemy=!spec.ally;ship.dark=false;ship.mugCapable=false;ship.noSurrender=true;
   const wingTarget=spec.screenWing&&this.ships.find(ally=>ally.arenaRunWingman&&!ally.poweredDown&&ally.hull>0);
   ship.targetId=wingTarget?.id??'player';
   // Range control briefs an entering contact on the pilot's position: its
@@ -515,6 +515,11 @@ export const ArenaRunMethods={
   ship.maxShield=ship.shield=ship.combatFit.stats.shield;
   ship.energy=ship.combatFit.stats.energyCapacity;
   ship.rotation=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,-1),origin.clone().sub(point).normalize()).toArray();
+  if(spec.ally){
+   ship.arenaAlly=true;
+   ship.targetId=this.ships.find(h=>h.arenaRunEnemy&&h.hull>0)?.id;
+   return ship;
+  }
   selectArrival(this,ship);
   const arrival=entry.label?t(entry.label):t('Opponent entering ahead.');
   this.ui.pushEvent(ship.combatFit.missiles>0?`${arrival} ${t('Missile carrier: {count} missiles.',{count:ship.combatFit.missiles})}`:arrival,'warning',5000, t(ship.combatFit.missiles > 0 ? 'MISSILE CARRIER' : 'HOSTILE INBOUND'));return ship;
@@ -539,7 +544,7 @@ export const ArenaRunMethods={
    ship.fleeing=false;ship.holdFire=false;
    if(ship.arenaJumpPoint||ship.arenaGuard&&guardCapital(this,ship))continue;
    if(ship.arenaObjectiveAttacker&&this.runBattle.target?.hull>0){ship.targetId=this.runBattle.target.id;continue;}
-   if(ship.targetId!=='player'&&!this.livingWingmanId(ship.targetId))ship.targetId=this.arenaThreatTarget(ship);
+   if(ship.targetId!=='player'&&!this.livingWingmanId(ship.targetId)&&!(wave.allies&&this.ships.some(h=>h.arenaAlly&&h.id===ship.targetId&&h.hull>0)))ship.targetId=this.arenaThreatTarget(ship);
   }
   this.syncRunWingmen();
   if(tickBattle(this,wave,elapsed)){

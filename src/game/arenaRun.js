@@ -57,6 +57,7 @@ const batteryAce=(id,missiles=0)=>ace(id,missiles,{
 });
 // The ridge shelters these mortar crews between passes. Their field fits
 // put the spare mass into gun power; the leads keep their rail batteries.
+const batteryVeteran=id=>({...batteryAce(id,2),tier:'veteran'});
 const railAce=(id,missiles=0)=>ace(id,missiles,{
  guns:gunBank(id,'gauss-cannon','mortar'),
  utilities:['capital-shield-generator','capital-shield-generator','armor-mk2','engine-mk2'],
@@ -76,6 +77,8 @@ const capital=(id,tier)=>enemy(id,{role:id==='concord-frigate'?'frigate':'capita
 const bomber=tier=>enemy('andromeda',{role:'bounty',tier,launchers:['torpedo-launcher','torpedo-launcher','torpedo-launcher'],missiles:3,attackObjective:true});
 const roles={jackal:'pirate',maul:'bounty',scrapper:'pirate',demon:'pirate',mule:'trader',atlas:'trader',torsas:'trader',prospector:'miner',wayfarer:'escort',speedster:'escort'};
 const level=(name,site,hint,groups,extra={})=>({name,site,hint,groups,...extra});
+const allies=(faction,...flights)=>flights.map(ids=>ids.map(id=>novice(id,{role:'patrol',faction,ally:true})));
+const league=['legionary','andromeda','speedster','astra'];
 const balor=()=>novice('scrapper');
 const ironjaw=()=>capital('ironjaw','veteran');
 const barge=()=>capital('barge','veteran');
@@ -136,9 +139,10 @@ export const RUN_ACTS=[
     {...group(bomber('ace'),veteran('speedster')),at:40},
     {...group(bomber('veteran'),veteran('legionary'),veteran('legionary',1)),at:80}],{objective:{kind:'defend',label:'Defend Njord',done:'Njord safe',failed:'Njord lost',seconds:150,transport:capital('drover','novice')}}),
   level("Honorguard","mourning-battleship","Use the battleship wreck for cover when Heimdall charges its lance.",[
-    group(patrolGuard('lancer'),patrolGuard('legionary'),patrolGuard('andromeda')),
-    {...group(capital('siege','veteran'),veteran('speedster',1)),at:40},
-    {...group(strikeAce('astra'),patrolGuard('legionary')),at:40,hullBelow:.65}]),
+    group(patrolGuard('lancer'),patrolGuard('legionary'),patrolGuard('andromeda'),interceptor('speedster'),veteran('legionary',1),veteran('andromeda')),
+    {...group(capital('siege','veteran'),veteran('speedster',1),interceptor('legionary')),at:40},
+    {...group(strikeAce('astra'),patrolGuard('legionary'),interceptor('speedster'),veteran('andromeda',1)),at:40,hullBelow:.65}],
+    {allies:allies('independents',['jackal','maul','longshot','reaver'],['scrapper','jackal','demon'])}),
   level("Veteran wing","shardbelt-chimney","The Skidbladnir fields six Loki fighters. Disable its hangars to prevent replacements.",[
     group(strikeAce('astra',1),veteran('speedster'),patrolGuard('legionary')),
     group(patrolGuard('legionary'),veteran('andromeda',1),patrolGuard('astra')),
@@ -162,9 +166,10 @@ export const RUN_ACTS=[
     group(veteran('lancer',1),ionGuard('vanguard'),veteran('legionary',0,{screenWing:true})),
     group(ace('blade',2),ionGuard('vanguard'),veteran('talon',1))]),
   level("Heavy metal","pale-rings","Break the fleet screen before the heavy ace pair arrives.",[
-    group(batteryAce('blade',2),fleetGuard('vanguard'),fleetGuard('vanguard','capital-shield-generator')),
-    group(batteryAce('vanguard',2),fleetGuard('vanguard','capital-shield-generator'),fleetGuard('blade')),
-    group(batteryAce('blade',2),ace('vanguard',2),fleetGuard('vanguard','capital-shield-generator'))]),
+    group(batteryAce('blade',2),fleetGuard('vanguard'),fleetGuard('vanguard','capital-shield-generator'),interceptor('talon'),veteran('blade',2),interceptor('vanguard')),
+    group(batteryAce('vanguard',2),fleetGuard('vanguard','capital-shield-generator'),fleetGuard('blade'),interceptor('talon'),veteran('blade',2),interceptor('vanguard')),
+    group(batteryAce('blade',2),ace('vanguard',2),fleetGuard('vanguard','capital-shield-generator'),interceptor('talon'),veteran('blade',2),interceptor('vanguard'))],
+    {allies:allies('alliance',league,league)}),
  ]},
  {id:'capital',name:'Concord Capital',faction:'concord',waves:[
   level("Picket","mourning-battleship","The capital picket sends its aces in succession.",[
@@ -184,9 +189,11 @@ export const RUN_ACTS=[
     {...group(batteryAce('blade',2),batteryAce('talon',1),fleetGuard('vanguard','capital-shield-generator'),fleetGuard('vanguard','capital-shield-generator')),at:30},
     group(batteryAce('lancer',2),fleetGuard('blade'),fleetGuard('vanguard','capital-shield-generator'),fleetGuard('talon'))]),
   level("The line","shardbelt-rim","Destroy the frigate. More escorts answer as its hull gives way.",[
-    group(capital('concord-frigate','ace'),ace('blade',2),ace('blade',2),veteran('vanguard',2),veteran('blade',2)),
-    {...group(ace('talon'),ace('talon')),at:60,hullBelow:.6},
-    {...group(ace('vanguard',2),ace('blade',2)),at:120,hullBelow:.3}],{objective:{kind:'destroy',label:'Destroy frigate',done:'Frigate destroyed',failed:'Frigate escaped'}}),
+    group(capital('concord-frigate','ace'),ace('blade',2),ace('blade',2),veteran('vanguard',2),veteran('blade',2),veteran('blade',2),interceptor('vanguard'),
+        batteryVeteran('vanguard'),batteryVeteran('blade'),batteryVeteran('blade'),batteryVeteran('vanguard')),
+    {...group(ace('talon'),ace('talon'),interceptor('blade'),batteryVeteran('vanguard'),batteryVeteran('blade')),at:60,hullBelow:.6},
+    {...group(ace('vanguard',2),ace('blade',2),fleetGuard('vanguard'),batteryVeteran('blade'),batteryVeteran('vanguard')),at:120,hullBelow:.3}],
+    {allies:allies('alliance',[...league,'speedster'],league),objective:{kind:'destroy',label:'Destroy frigate',done:'Frigate destroyed',failed:'Frigate escaped'}}),
  ]},
 ];
 for(const act of RUN_ACTS)act.waves=act.waves.map(wave=>{

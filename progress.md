@@ -2798,3 +2798,7 @@ Integrated Badb, Cethlenn, Tethra and Lugh in career (pirates and independents) 
 The live pirate flight, all four screenshots, duel results and matched Arena samples are in `output/pirate-fighters-live/`. The continuity probe found no violations in 4,562 frames. The wreck layouts and runtime build passed. Cold first flight used 13,158,729 bytes.
 
 All 2,440 tests passed with the browser probes stopped.
+
+Follow-up: Two-sided fleet battles. Measured 9270ca3d at 14/20/25, added independent ally arrivals and shared hull and radio limits. Focused Arena group tests passed.
+- Career clashes and station defence now share saved flight rosters, independent clocks, carrier slots, morale and kill credit. Spectator supports ten a side with relief flights. Arena 14, 20 and 25 keep the pilot under at least the previous median incoming damage. The finale needed ten opening escorts and two flights of five. All three seeds finished with the longer probe cutoff.
+- The 2,457 tests, runtime build, wreck layout and cold download budget passed. Continuity had zero violations in 4,562 frames. Probe logs, profiles and the seven selected captures are in output/fleet-battles/.

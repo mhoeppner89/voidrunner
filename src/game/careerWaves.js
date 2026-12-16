@@ -1,5 +1,6 @@
 // Fixed-flight-time career encounters. Only plain checkpoint data lives on
 // the contract. Renderer scratch, pending searches and live ships stay local.
+import {advanceFleet, checkpointFleet, defeated, departFleet, fleetPlan, startFleet} from './careerFleet.js';
 import {SCRIP,HOME} from './storyCampaign.js';
 import {HOSTILE_ENTRY, PIRATE_ARRIVAL_MIN, PLAYER_RADAR_RANGE} from './combatTravel.js';
 import {Vector3, Quaternion} from 'three';
@@ -48,12 +49,14 @@ export function checkPortRaid(s) {
         const raid = {id:'raid-'+id+'-'+Math.floor(world.time), kind:'raid', targetZone:id,
             factionPatrol:true, postedDanger:region.danger,
             hullId:pirateFighter(careerLootTier(region),true,seededRandom(world.seed+':raid-hull:'+id+':'+world.time)()), pilot:{tier:'veteran',temperament:'aggressive'}};
-        raid.plan = warrantPlan(raid,world.seed,careerLootTier(region));
+        if(careerLootTier(region)>1 && port.faction!=='pirates')
+            raid.force=fleetPlan(raid.id,world.seed,region,port,world);
+        else raid.plan = warrantPlan(raid,world.seed,careerLootTier(region));
         if (!startBattle(s,raid)) return;
         clock.last[id] = world.time;
         clock.due = raidDue(world);
         const attacker = s.ships.find(ship => ship.encounterId === raid.id);
-        spawnPatrol(s,true,attacker,seededRandom(raid.id),port.faction);
+        if(!raid.force)spawnPatrol(s,true,attacker,seededRandom(raid.id),port.faction);
         s.backupSent = true;
         s.backupClearAt = undefined;
         s.audio.play('threat');
@@ -75,6 +78,8 @@ function finishRaid(s,job) {
 // Restore an interrupted flight before admitting traffic. A suspended visit
 // still has to meet the ordinary approach and encounter gates.
 export function interruptedBattle(save) {
+    const station=save.world.portRaids?.active;
+    if(station && LOCATIONS[station.targetZone]?.systemId===save.player.systemId)return station;
     const raid=save.story?.ch1.raid;
     if(raid?.battle && raid.battle.suspendedAt==null && save.player.systemId===HOME)return raid;
     const nest = localNest(save.world,save.player.systemId);
@@ -98,6 +103,7 @@ export function snapshot(ship) {
 export function checkpointBattle(s) {
     const job = s.waveOwner;
     if (!job) return;
+    if(job.force)return checkpointFleet(s,job.force);
     const b = job.battle;
     for (const ship of s.ships) {
         if (ship.encounterId !== job.id || ship.hull <= 0 || ship.captured) continue;
@@ -110,6 +116,8 @@ function removeWarning(s,b) {
     delete b.warning;
 }
 export function release(s, job) {
+    if(job.force)departFleet(s,job.force);
+    if(job.kind==='raid' && s.save.world.portRaids?.active===job)delete s.save.world.portRaids.active;
     removeWarning(s,job.battle);
     if (job.laneFrom) for (const ship of s.ships)
         if (ship.encounterId === job.id) s.resolveHyperdriveIntercept(ship);
@@ -120,6 +128,7 @@ export function release(s, job) {
 export function suspendBattle(s) {
     const job = s.waveOwner;
     if (!job) return;
+    if(job.force)return release(s,job);
     if(job.kind==='story'){
         s.checkpointStory();
         if(s.storyPaul)s.storyPaul.hull=-1;
@@ -147,10 +156,11 @@ function showBearing(s,w) {
     s.ui.setRunInbound?.(marker);
 }
 
-function clear(s, point, eye, positions, job, {restoring = false, covered = false, reserved}) {
+function clear(s, point, eye, positions, job, {restoring = false, covered = false, reserved, large}) {
+    const radius=large?80:45;
     const distance = point.distanceToSquared(eye);
     if (!(distance >= (restoring ? 20 : PIRATE_ARRIVAL_MIN)**2) || !restoring && distance > PLAYER_RADAR_RANGE**2) return false;
-    if (!restoring && !s.clearOfPlanets(point,45)) return false;
+    if (!restoring && !s.clearOfPlanets(point,radius)) return false;
     const xyz = point.toArray();
     const gate = job?.kind === 'nest' ? LOCATIONS[job.zone] : null;
     if (gate && !restoring && distanceSq(xyz,gate.position) < (gate.radius+45)**2) return false;
@@ -160,18 +170,18 @@ function clear(s, point, eye, positions, job, {restoring = false, covered = fals
     }
     for (const ship of s.ships) {
         if (ship.hull <= 0) continue;
-        const clearance = ship.capitalClass ? Math.hypot(...s.npcHullExtents(ship)) + 45 : restoring ? 20 : 45;
+        const clearance = ship.capitalClass ? Math.hypot(...s.npcHullExtents(ship)) + radius : restoring ? 20 : radius;
         if (distanceSq(ship.position,xyz) < clearance**2) return false;
     }
     if (reserved?.some(p => distanceSq(p,xyz) < 55**2)) return false;
-    if (positions.some(p => distanceSq(p,xyz) < (restoring ? 20 : 55)**2)) return false;
-    return s.entryPositionClear(point,s.activeFieldObstacles() ?? [],restoring ? 10 : 45)
+    if (positions.some(p => distanceSq(p,xyz) < (restoring ? 20 : large ? 90 : 55)**2)) return false;
+    return s.entryPositionClear(point,s.activeFieldObstacles() ?? [],restoring ? 10 : radius)
         && (restoring || covered || !s.lineBlocked(eye,point));
 }
 
 // Atomic placement. Try the reserved positions first, then small parallel
 // translations. A failed reservation never moves a pilot to an unseen bearing.
-export function formation(s, count, preferred, warning, job = s.waveOwner, reserved) {
+export function formation(s, count, preferred, warning, job = s.waveOwner, reserved, large = false) {
     const eye = new Vector3(...s.save.player.position);
     const end = performance.now() + 1;
     const yaw = new Quaternion().fromArray(s.save.player.rotation);
@@ -183,7 +193,7 @@ export function formation(s, count, preferred, warning, job = s.waveOwner, reser
     // search budget reaches the outer ring on the next retry.
     const expand = wide && !warning;
     const covered = warning ? warning.covered === true : expand && blocked >= 20;
-    const checks = {covered,reserved};
+    const checks = {covered,reserved,large};
     // Radial samples can land outside the mine while the pilot is deep
     // inside it. Try the shaft and galleries before the surrounding space.
     const passages = !warning && s.activeInstanceId === CRUCIBLE ? minePassages.length : 0;
@@ -221,9 +231,14 @@ export function formation(s, count, preferred, warning, job = s.waveOwner, reser
             // Behind cover, keep every physical check on each slot below.
             if (!covered && !s.visibleSpawnPosition(center,{required:true,clearance:45,maxAngle:0})) continue;
         }
+        if(large && !warning){
+            axis.subVectors(center,eye).cross(new Vector3(0,1,0));
+            if(axis.lengthSq()<1)axis.set(1,0,0);
+            axis.normalize();
+        }
         for (let j=0; j<count; j++) {
             const point = warning ? new Vector3(...warning.points[j]).add(shift)
-                : center.clone().addScaledVector(axis, (j-(count-1)/2)*60);
+                : center.clone().addScaledVector(axis, (j-(count-1)/2)*(checks.large?100:60));
             if (warning) {
                 const range = point.distanceToSquared(eye);
                 if (range < PIRATE_ARRIVAL_MIN**2 || range > PLAYER_RADAR_RANGE**2)
@@ -250,19 +265,19 @@ export function reserveReady(live, arrivedAt, now) {
     return live <= 1 || now - arrivedAt >= 20 - 1e-6;
 }
 
-export function reserveEntry(s, flight, count) {
+export function reserveEntry(s, flight, count, preferred, large=false) {
     const now = s.save.world.time;
     if (now < (s.waveRetry ?? 0)) return;
     if (flight.warning) {
         if (now < flight.warning.at) return showBearing(s,flight.warning);
-        const entry = formation(s,count,null,flight.warning);
+        const entry = formation(s,count,null,flight.warning,s.waveOwner,undefined,large);
         removeWarning(s,flight);
         if (entry) {
             s.waveBlocked = s.waveRetry = undefined;
             return entry.points;
         }
     } else {
-        const entry = formation(s,count);
+        const entry = formation(s,count,preferred,null,s.waveOwner,undefined,large);
         if (!entry) return;
         flight.warning = {...entry,at:now+WARNING};
         s.audio.play('signal-ping',.35);
@@ -423,7 +438,17 @@ function resume(s,job,preferred) {
 
 export function startBattle(s,job,preferred) {
     if (s.waveOwner || s.save.world.time < (s.waveRetry ?? 0)) return false;
-    if (job.battle) {
+    if(job.force){
+        const port=LOCATIONS[job.targetZone];
+        if(!startFleet(s,job.force,port.position,port.faction))return false;
+        if(!job.battle){
+            job.battle={site:port.id,origin:[...s.save.player.position],participated:false};
+            recordSortieEncounter(s.save,'raid',job.id);
+        }
+        s.save.world.portRaids.active=job;
+        s.backupSent=true;
+        s.liveFleetTick=0;
+    }else if (job.battle) {
         s.waveRestore = job.battle.survivors.flatMap((ship,i) => ship ? [i] : []);
         if (!resume(s,job,preferred)) {
             s.waveRestore = undefined;
@@ -467,6 +492,22 @@ export function tickBattle(s) {
         return;
     }
     if (now < (s.waveRetry ?? 0)) return;
+    if(job.force){
+        if(now<s.liveFleetTick)return;
+        s.liveFleetTick=now+.25;
+        if(distanceSq(player.position,b.origin)>3000**2 && !s.ships.some(h=>h.fleetId===job.id && fighting(h)
+            && h.targetId==='player' && distanceSq(h.position,player.position)<2000**2)){
+            b.outsideAt??=now;
+            if(now-b.outsideAt>=10)return suspendBattle(s);
+        }else delete b.outsideAt;
+        advanceFleet(s,job.force,LOCATIONS[b.site].faction);
+        if(defeated(s,job.force,job.force.attackers)){
+            release(s,job);
+            finishRaid(s,job);
+            s.persistSave();
+        }
+        return;
+    }
     if (s.waveRestore) { resume(s,job); return; }
     if(job.kind==='story' && s.save.story.ch1.demandUntil!=null){
         if(now<s.save.story.ch1.demandUntil && s.activeMug())return;

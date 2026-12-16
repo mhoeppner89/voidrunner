@@ -318,3 +318,29 @@ test('an undisturbed Thor holds a real torpedo lock on the escort objective',()=
  assert.equal(torpedo?.ownerId,bomber.id);assert.equal(torpedo.targetId,d.id);
  assert.equal(bomber.combatFit.racks.reduce((sum,r)=>sum+r.missiles,0),rounds-1);
 });
+
+test('fleet allies stage their own paints, take losses and share neither orders nor damage score',()=>{
+ assert.deepEqual(RUN_WAVES.flatMap((w,i)=>w.allies?[i+1]:[]),[14,20,25]);
+ for(const [level,count,reserve,faction] of [[14,4,3,'independents'],[20,4,4,'alliance'],[25,5,4,'alliance']]){
+  const s=stage(level),battle=s.runBattle,run=s.save.arenaRun,prepared=s.preloadRunWaveModels();
+  assert.equal(battle.limit,10);
+  const ships=s.ships.filter(h=>h.arenaAlly);
+  assert.equal(ships.length,count);
+  assert.equal(RUN_WAVES[level-1].allies[1].length,reserve);
+  for(const spec of RUN_WAVES[level-1].allies.flat())
+   assert.ok(prepared.some(h=>h.hullId===spec.hullId && h.faction===faction));
+  assert.ok(ships.every(h=>h.faction===faction && !h.arenaRunWingman && !h.hostile && h.noSurrender));
+  const foe=opponents(s).find(h=>!h.capitalClass),ally=ships[0],before=run.dealt;
+  assert.equal(s.shipRelation(ally),'ally');
+  s.damageShip(foe,10,ally.id);
+  s.damageShip(ally,10,'player');
+  assert.equal(run.dealt,before);
+  s.damageShip(ally,1e6,foe.id);
+  assert.ok(ally.hull<=0);
+  assert.equal(run.dealt,before);
+  for(const ship of ships.slice(1,Math.ceil(count/2)))ship.hull=0;
+  advance(s,1);advance(s,5);
+  assert.equal(battle.fleet.friends.index,2);
+  assert.ok(s.ships.filter(h=>h.hull>0).length<=19);
+ }
+});

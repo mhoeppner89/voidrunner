@@ -12,7 +12,7 @@ import {LOCATIONS,spawnClearance} from './data.js';
 import {TRAFFIC_HULLS,currentRookeryBay,restorePicketMounts,restoreRookeryBays} from './corvetteMounts.js';
 
 const fields = [
-    'id','name','role','variant','hullId','faction','guild','livery','instanceId','pilot','task','destination',
+    'fleetLastHit','noFleetLoot','breakOffAt','pursuitHoldFire','combatLines','playerHullDamage','entryIntelUntil','id','name','role','variant','hullId','faction','guild','livery','instanceId','pilot','task','destination',
     'position','rotation','velocity','portraitIndex','recognitionName','lastResolvedPlayer','playerIntelPosition','hull','maxHull','shield','maxShield','energy','shieldDelay','combatFit',
     'njordTurned','brigidRelief','broadsideSide','broadsideTarget','capitalClass','capitalSpawnKey','capitalMountHull','missingPods','lostDroneBays','ecmStoppedAt',
     'cargo','equipmentRecords','lootKey','repairDronesHeld','hostile','targetId','combatThreatId','combatThreatUntil',

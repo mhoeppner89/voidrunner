@@ -1,3 +1,8 @@
+## Unreleased
+
+- In dangerous systems, Concord and the Red Talons fight in waves, and local defence flights scramble when pirates raid a port. A beaten pirate fleet can break off. Skirmish victories now pay 1,500 or 3,000 cr before danger scaling in tiers II and III.
+- Free Merchants join you in Honorguard. League pilots fly beside you in Heavy metal and The line. Spectator adds ten ships a side with reinforcements. Up to 20 combat ships can fight at once.
+
 ## 0.8.2sz — Raider pressure
 
 - The Badb, Cethlenn, Lugh and Tethra now join Arena levels 1–3 and 6–10 as extra ships instead of replacing fighters, so those levels are harder than before the raiders arrived. From level 6, where the player flies a tier II ship, the added raiders are veterans.

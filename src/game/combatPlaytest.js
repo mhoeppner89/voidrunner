@@ -13,6 +13,7 @@ const groups = {
 const patterns = {screen:'Screen', 'mark-first':'Mark first', duel:'Lone duel', pack:'Pack', swarm:'Swarm', heavy:'Heavy escort'};
 const labels = {
     bounty:'Intercept a wanted pilot', sweep:'Break up a pirate patrol', nest:'Clear a gate nest',
+    portraid2:'Join the station defence', portraid3:'Join the station defence',
     port:'Defend the port', raid:'Repel a pirate raid', hyper:'Survive a hyperdrive interception',
     oldPlan1:'Legacy warrant, version 1', oldPlan2:'Legacy warrant, version 2',
     belt:'Shardbelt warrant', graveyard:'Mourning Line wrecks', rings:'Pale Rings warrant',
@@ -28,6 +29,7 @@ const labels = {
     convoy:'Defend the convoy', wreck:'Returning wreck raiders', trap:'Expose the decoy',
     power:'Protect a reactor transfer', disabled:'Protect a repair crew', debris:'Escort through the debris',
     jettison:'Recover jettisoned cargo', dispute:'Back the first claimant', skirmish:'Side with Concord',
+    skirmish2:'Join the Concord fleet', skirmish3:'Join the Concord fleet',
     'skirmish-red':'Side with the Red Talons', recorder:'Read a trapped recorder', sighting:'Chase a reported pirate',
     drover:'Attack a Njord convoy', caravan:'Attack a Brigid convoy', ironjaw:'Face a Red Njord',
     'corvette-njord':'Duel a Red Njord', 'corvette-barrage':'Duel a Red Njord Barrage',

@@ -746,7 +746,7 @@ test('arena run clears landing systems and preloads the next wave hulls before c
 
  const boss=runSession(RUN_WAVES.length-1),bossPreloads=[];boss.renderer.ensureGlbShipModel=variant=>bossPreloads.push(variant);
  boss.showRunPreparation();
- assert.deepEqual(bossPreloads,['concord-frigate','blade','warden','talon'],'the final-wave frigate and escorts start loading in preparation');
+ assert.deepEqual(bossPreloads,['concord-frigate','blade','warden','talon','legionary','andromeda','speedster','astra'],'the final-wave frigate, escorts and League allies start loading in preparation');
 });
 test('ordinary arena flights suppress landing guidance, docking, and station art warm-up',()=>{
  setLanguage('en');

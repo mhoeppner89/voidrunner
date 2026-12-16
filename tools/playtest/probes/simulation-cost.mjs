@@ -1,6 +1,7 @@
 // Fixed 60 Hz simulation, without a renderer or a browser event loop.
 // node --expose-gc --import ./tests/helpers/offline-imports.mjs tools/playtest/probes/simulation-cost.mjs
 // ROOT selects the checkout to measure. STEPS, SEED and SCENES select the panel.
+// SCENES=fleet BASE=$PWD in the paired runner compares 12 and 20 fighters.
 // carrier-events includes the first group, all six bays and capital breakup.
 // career-raid adds a warrant encounter. ATTRIBUTION=directory writes sampled
 // CPU subsystems and GC pauses for each step. Use separate clean runs for timings.
@@ -37,13 +38,16 @@ class HeadlessSession extends GameSession {
     }
     updateAssetWarmup() {}
     preloadRunWaveModels() {}
+    observerViewModel() {}
 }
 
 async function measure(scene) {
     Math.random = seededRandom(seed);
     const carrierEvents = scene === 'carrier-events', warrant = scene === 'career-raid';
     const arena = scene === 'carrier' || carrierEvents;
-    if (!arena && scene !== 'career' && !warrant) throw Error('Unknown scene ' + scene);
+    const fleet=scene==='fleet',size=Number(process.env.FLEET_SIZE??20);
+    if(fleet && ![12,20].includes(size))throw Error('Expected 12 or 20 fighters');
+    if (!arena && !fleet && scene !== 'career' && !warrant) throw Error('Unknown scene ' + scene);
     const save = arena ? newArenaRun(false, seed) : createNewSave(seed, {tutorial:false});
     if (arena) {
         save.player.outfitting.loadouts[save.player.shipId].guns[0] = 'pulse-cannon';
@@ -63,8 +67,22 @@ async function measure(scene) {
         save.player.position = [...LOCATIONS['mourning-line'].position];
         save.player.position[2] += 350;
     }
+    if(fleet){
+        save.arena={observer:true,environment:'asteroid-field'};
+        Object.assign(ui,methods('hideHud showObserverView updateObserverView'));
+    }
     const session = new HeadlessSession(save, ui, noop, save.arena, undefined, audio);
-    if (arena) {
+    if(fleet){
+        // Keep both rosters at strength throughout the sample. The editor's
+        // physical ships still acquire, steer, fire, collide and take hits.
+        for(const team of ['blue','red'])for(let i=0;i<size/2;i++){
+            const entry={id:team+i,team,shipType:'talon',tier:'veteran',fit:'varied',
+                position:[team==='blue'?-650:650,0,(i-(size/2-1)/2)*180]};
+            session.observerDraft.push(entry);
+            session.spawnObserverDraftUnit(entry);
+        }
+        session.activateObserverBattle();
+    }else if (arena) {
         session.startRunWave();
         const groups = session.runBattle.groups;
         // Put the level's carrier and opening screen into the same group.
@@ -97,7 +115,9 @@ async function measure(scene) {
         if (process.env.DRAIN_ROADMAP && session.fieldRoadmap && !session.fieldRoadmap.ready) advanceFieldRoadmap(session, Infinity);
         save.player.hull = stats.hull;
         save.player.shield = stats.shield;
+        if(fleet)for(const h of session.ships)h.hull=h.maxHull;
         session.updateSimulation(1/60, actions);
+        if(fleet && session.ships.length!==size)throw Error('Fleet strength changed');
     }
     for (let i=0; i<(carrierEvents ? 0 : 300); i++) tick();
     globalThis.gc?.();

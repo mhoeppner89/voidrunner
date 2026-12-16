@@ -220,8 +220,8 @@ test('raids wait for clear space away from Helios and the tutorial, then docking
     checkPortRaid(s);
     const raid=s.waveOwner;
     assert.equal(raid?.kind,'raid');
-    assert.deepEqual(raid.plan.groups.map(g=>g.length),[3,3]);
-    assert.equal(s.ships.filter(h=>h.backup && h.backupTarget?.encounterId===raid.id).length,2);
+    assert.deepEqual(raid.force.attackers.groups.map(g=>g.length),[4,4,3]);
+    assert.ok(s.ships.filter(h=>h.fleetId===raid.id && !h.hostile).length>=2);
     assert.ok(world.portRaids.due-world.time>=1800 && world.portRaids.due-world.time<=2700);
     const cash=player.credits, standing={...player.reputation};
     world.portRaids.due=0;
@@ -229,7 +229,7 @@ test('raids wait for clear space away from Helios and the tutorial, then docking
     assert.equal(s.waveOwner,raid);
     s.dockAt('rivet-yard');
     assert.ok(!s.waveOwner);
-    assert.ok(!s.ships.some(h=>h.encounterId===raid.id && h.hull>0));
+    assert.ok(!s.ships.some(h=>h.fleetId===raid.id && h.hull>0 && !h.breakOffAt));
     assert.deepEqual(player.reputation,standing);
     assert.equal(player.credits,cash);
     const resumed=career(hydrateSave(JSON.parse(JSON.stringify(s.save))));
@@ -239,23 +239,28 @@ test('raids wait for clear space away from Helios and the tutorial, then docking
     assert.ok(!resumed.waveOwner);
 });
 
-test('helping local security clear both groups earns one authority payment and standing', () => {
+test('helping local security clear all station waves earns one authority payment and standing', () => {
     const s=career(), {world,player}=s.save;
     visit(s,'rivet-yard');
     world.portRaids={due:0,last:{}};
     checkPortRaid(s);
     const job=s.waveOwner, faction=LOCATIONS[job.targetZone].faction;
-    const security=s.ships.find(h=>h.backup);
-    for (let i=1;i<job.plan.groups.length;i++) {
-        for (const h of s.ships) if (h.encounterId===job.id && h.hull>0) s.destroyShip(h,'player');
+    const security=s.ships.find(h=>h.fleetId===job.id && !h.hostile);
+    const attackers=()=>s.ships.filter(h=>h.fleetId===job.id && h.hostile && h.hull>0);
+    for(let i=1;i<job.force.attackers.groups.length;i++){
+        for(const h of attackers())s.destroyShip(h,'player');
+        world.time+=1;
         s.updateBountySpawns();
         world.time+=5;
         s.updateBountySpawns();
+        assert.equal(job.force.attackers.index,i+1);
     }
-    const leader=s.ships.find(h=>h.encounterId===job.id && h.hull>0);
+    const [leader]=attackers();
     const cash=player.credits, rep=player.reputation[faction];
-    for (const h of s.ships) if (h.encounterId===job.id && h.hull>0) s.destroyShip(h,security.id);
+    for(const h of attackers())s.destroyShip(h,security.id);
     s.destroyShip(leader,security.id);
+    world.time+=1;
+    s.updateBountySpawns();
     assert.ok(!s.waveOwner);
     assert.equal(player.credits,cash+2500);
     assert.equal(player.reputation[faction],rep+2);

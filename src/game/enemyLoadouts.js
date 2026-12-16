@@ -29,6 +29,9 @@ export const HULL_NPC_FITS = Object.freeze({
 // A career ace can win a pursuit with just the close-range gun and one rack.
 // Keep the full Artemis fit for regular fleets, authored ships and Arena.
 export const PIRATE_ACE_FIT = Object.freeze({fitId:'lancer-pirate', guns:['ion-blaster'], launchers:['seeker-launcher']});
+export const pirateFleetOptions = hullId => hullId === 'lancer'
+    ? {faction: 'pirates', hullId, livery: 'pirates', fit: PIRATE_ACE_FIT}
+    : {faction: 'pirates', hullId};
 
 // Observer presets are deliberately expressed as real outfitting item ids.
 // createEnemyLoadout checks each choice against the hull's current physical

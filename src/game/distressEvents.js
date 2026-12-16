@@ -1,4 +1,5 @@
 import {groupRadio} from './combatRadio.js';
+import {advanceFleet, assignFleet, checkpointFleet, defeated, departFleet, fleetHulls, fleetPlan, startFleet} from './careerFleet.js';
 import {routePirateHulls, clearDistressInbound, forcePending, routeRoster} from './distressWaves.js';
 import {careerLootTier, strengthenHostileFighter} from './careerDanger.js';
 import {hostileEntry} from './combatTravel.js';
@@ -163,7 +164,8 @@ function disposeEncounter(session, active, {outcome, reward = 0, message, farewe
     // leaving a finished rescue on the cockpit glass.
     session.setMonitorStatus?.('', 0);
     clearDistressInbound(session);
-    leaveActors(session, active);
+    if(active.force?.scale==='fleet')departFleet(session,active.force);
+    else leaveActors(session, active);
     clearDistressProps(session, active);
     session.save.world.distress.active = null;
     session.save.world.distress.nextAt = nowOf(session) + DISTRESS_GAP_MIN + seededRandom(`${active.seed}:gap:${active.id}`)() * (DISTRESS_GAP_MAX - DISTRESS_GAP_MIN);
@@ -221,7 +223,9 @@ export const DistressMethods = {
     },
 
     prepareRouteCall(active) {
-        active.force = {drawVersion:5,tier:careerLootTier(this.careerRegionAt(active.position)),pirates:0,concord:0,work:0};
+        const region=this.careerRegionAt(active.position),tier=careerLootTier(region);
+        active.force=active.variant==='skirmish' && tier>1 ? fleetPlan(active.id,active.seed,region)
+            : {drawVersion:5,tier,pirates:0,concord:0,work:0};
         const setup = distressSetup(active.variant, active.setup);
         if (!setup.radio) return true;
         const {player, world} = this.save;
@@ -291,12 +295,14 @@ export const DistressMethods = {
             if (p.exposed) return this.resolveDistressTrap(active, now);
         } else if (active.variant === 'skirmish') {
             const fighters = liveEventShips(this, active, ship => !outOfFight(ship));
-            const beaten = faction => !forcePending(active,faction) && !fighters.some(h=>h.faction === faction);
+            const f=active.force, fleet=f?.scale==='fleet';
+            const beaten = faction => fleet ? defeated(this,f,faction==='pirates'?f.attackers:f.defenders)
+                : !forcePending(active,faction) && !fighters.some(h=>h.faction === faction);
             if (beaten('pirates') || beaten('concord')) {
-                const winner = fighters[0];
+                const winner = fighters.find(h=>!beaten(h.faction));
                 if (!winner || winner.faction !== p.side) return this.finishDistress(active, p.side ? 'failed' : 'declined');
                 this.sayPilotLine(winner, SKIRMISH_THANKS[p.side], {tier: 'tactical'});
-                const reward = Math.round(750 * dangerPay(this.careerRegionAt(active.position).danger));
+                const reward = Math.round((fleet ? (f.tier===3?3000:1500) : 750) * dangerPay(this.careerRegionAt(active.position).danger));
                 return this.finishDistress(active, 'won', {reward});
             }
         } else if (active.variant === 'sighting' && active.phase === 'involved') {
@@ -307,7 +313,7 @@ export const DistressMethods = {
         } else if (active.variant === 'handoff' && !liveEventShips(this, active).length) {
             return this.finishDistress(active, 'failed');
         }
-        if (now - (active.involvedAt || active.discoveredAt) >= 180 || distance(active.position, this.save.player.position) > 8000)
+        if ((active.force?.scale!=='fleet' || !p.side) && now - (active.involvedAt || active.discoveredAt) >= 180 || distance(active.position, this.save.player.position) > 8000)
             this.finishDistress(active, 'withdrawn');
     },
 
@@ -318,7 +324,9 @@ export const DistressMethods = {
             hulls.add(routeTerms(active, this.save).hullId);
             if (active.force || setup.escortCount) hulls.add('scrapper');
         }
-        if (active.force) {
+        if(active.force?.scale==='fleet'){
+            for(const id of fleetHulls(active.force))hulls.add(id);
+        }else if (active.force) {
             const mark=active.variant==='sighting'?routeTerms(active,this.save):undefined;
             for(const id of routePirateHulls(active,mark))hulls.add(id);
         }
@@ -608,6 +616,7 @@ export const DistressMethods = {
 
     snapshotDistressActors(active) {
         if (!active) return;
+        if(active.force?.scale==='fleet')return checkpointFleet(this,active.force);
         for (const ship of this.ships) {
             if (ship.distressEventId !== active.id || !ship.distressActor) continue;
             this.snapshotDistressActor(active, ship);
@@ -639,6 +648,12 @@ export const DistressMethods = {
     },
 
     spawnDistressActors(active, now, {raidersOnly = false} = {}) {
+        if(active.force?.scale==='fleet'){
+            const f=active.force,choice=active.progress.side;
+            if(!startFleet(this,f,active.position,choice))return null;
+            advanceFleet(this,f,choice);
+            return liveEventShips(this,active);
+        }
         const yaw = seededRandom(`${active.seed}:roster:${active.id}`)() * Math.PI * 2;
         let roster = distressRoster(active.variant, active.setup);
         const setup = distressSetup(active.variant, active.setup);
@@ -857,6 +872,7 @@ export const DistressMethods = {
     },
 
     retargetDistress(active) {
+        if(active.force?.scale==='fleet')return assignFleet(this,active.force,active.progress.side);
         const live = liveEventShips(this, active);
         const now = nowOf(this);
         if (active.variant === 'sighting') return;
@@ -1037,6 +1053,7 @@ export const DistressMethods = {
         if (!ship.distressActor) return;
         const active = activeState(this);
         if (!active || active.id !== ship.distressEventId) return;
+        if(active.force?.scale==='fleet')return;
         if (active.variant === 'sighting' && ship.distressActor === 'mark') {
             active.progress.defeated = true;
             active.progress.claimed = attackerId === 'player';

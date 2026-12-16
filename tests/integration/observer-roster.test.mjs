@@ -88,3 +88,29 @@ test('quick matches stage symmetric teams with the selected stock hull',()=>{
  const before=s.ships.length;s.observerEditor=false;
  assert.equal(s.observerPreset('1v1'),false);assert.equal(s.ships.length,before);
 });
+
+test('ten a side waits for four free places and lets both relief flights finish',()=>{
+ const s=observerSession();
+ Object.assign(s,{arena:{observer:true},observerEditor:true,observerPendingShip:'blade',observerPendingFit:'varied',
+  observerDifficulty:'veteran',observerDraft:[],observerCameraPan:new THREE.Vector3(),audio:{play(){}}});
+ s.renderer.syncShips=()=>{};s.ui.updateObserverView=()=>{};s.observerViewModel=()=>({});
+ assert.ok(s.observerPreset('10v10'));
+ assert.ok(s.observerStartBattle());
+ const live=team=>s.ships.filter(h=>h.hull>0&&h.observerTeam===team);
+ const advance=dt=>{s.save.world.time+=dt;s.updateObserverBattleState();};
+ advance(46);
+ assert.equal(live('blue').length,10);
+ assert.equal(s.observerWaves.blue.warning,undefined);
+ for(const ship of live('blue').slice(0,5))ship.hull=0;
+ advance(1);advance(5);
+ assert.equal(live('blue').length,9);
+ assert.equal(live('red').length,10);
+ for(const ship of live('red'))ship.hull=0;
+ advance(1);
+ assert.equal(s.observerResult,undefined);
+ advance(5);
+ assert.equal(live('red').length,4);
+ for(const ship of live('red'))ship.hull=0;
+ advance(1);
+ assert.equal(s.observerResult,'BLUE WINS');
+});

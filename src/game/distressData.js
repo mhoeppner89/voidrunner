@@ -1,3 +1,4 @@
+import {validFleet} from './fleet.js';
 // Recurring distress encounters: authored variants, persistent lifecycle,
 // journal copy and the short comms conversations behind them.
 //
@@ -746,9 +747,10 @@ function normalizeActive(raw) {
         involvedAt: finite(raw.involvedAt, 0),
         deadline: Math.max(0, finite(raw.deadline, 0)),
         actors: normalizeDistressActors(raw.actors),
-        // Old calls keep their authored formation. The largest new fight
-        // has nine Talons and eight Concord fighters.
-        force: [1,2,3].includes(raw.force?.tier) ? {
+        // A fleet pins both rosters and full carrier checkpoints. Legacy
+        // calls retain their original two- or three-flight actor prefixes.
+        force: variant==='skirmish' && validFleet(raw.force,raw.id,false)
+            ? raw.force : [1,2,3].includes(raw.force?.tier) ? {
             tier:raw.force.tier, drawVersion:raw.force.drawVersion===5?5:4,
             pirates:clamp(raw.force.pirates|0,0,groupCount(raw.force.tier)),
             concord:clamp(raw.force.concord|0,0,groupCount(raw.force.tier)),
