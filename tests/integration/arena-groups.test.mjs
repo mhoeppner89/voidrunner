@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../../vendor/three.module.min.js';
 import {t} from '../../src/game/i18n.js';
+import {career} from '../helpers/crew.mjs';
 import {fixture} from '../helpers/session.mjs';
 import {newArenaRun,RUN_WAVES,readArenaRun,writeArenaRun} from '../../src/game/arenaRun.js';
 import {CAPITAL_HULLS} from '../../src/game/capitalHulls.js';
@@ -16,6 +17,8 @@ function stage(level,hard=false) {
  save.player.outfitting.loadouts[save.player.shipId].guns[0]='pulse-cannon';
  s.arena={run:true};s.ui={pushEvent(){},hideArena(){},hidePause(){},showHud(){},showArenaRun(){},logCommsLine(name,line){s.log.push(line);},showPilotLine(name,line){s.radio.push(line);}};
  s.audio={setStationMode(){}};s.log=[];s.radio=[];s.jumps=[];
+ Object.assign(s.renderer,{spawnExplosion(){},spawnImpact(){}});s.audio.playAtDirection=()=>{};s.audio.play=()=>{};
+ s.hyperdriveInterceptIds=new Set();s.tmpAudioLocal=new THREE.Vector3();s.tmpAudioOrientation=new THREE.Quaternion();
  s.renderer.spawnHyperdriveStreak=(...args)=>s.jumps.push(args);
  s.updateActiveInstance=()=>{};s.tmpEntryDirection=new THREE.Vector3();
  s.clearTransientSpace=()=>{s.ships=[];};s.selectTarget=(_,id)=>save.player.currentTargetId=id;
@@ -32,16 +35,80 @@ function reachPrimary(s) {
  assert.ok(s.runBattle.target);
  return s;
 }
-test('one survivor starts a five-second warning, with one monitor cue and a flanking group',()=>{
+test('Freight lane sends three groups of three with up to four fighters in flight',()=>{
+ const groups=RUN_WAVES[5].groups;
+ assert.deepEqual(groups.map(g=>g.limit),[4,4,4]);
+ assert.deepEqual(groups.map(g=>g.enemies.map(e=>[e.hullId,e.tier,e.missiles??0])),[
+  [['mule','novice',0],['speedster','veteran',1],['speedster','novice',0]],
+  [['torsas','veteran',1],['speedster','veteran',0],['speedster','novice',0]],
+  [['mule','veteran',0],['torsas','veteran',1],['speedster','veteran',1]],
+ ]);
+
  const s=stage(6),cards=[];s.ui.showRangeCue=(...args)=>cards.push(args);
- s.nextChatterAt=999;assert.equal(opponents(s).length,2);
+ s.nextChatterAt=999;assert.equal(opponents(s).length,3);
  advance(s,1);assert.equal(s.runBattle.warning,undefined);
- opponents(s)[0].hull=0;advance(s,9);assert.ok(s.runBattle.warning);
+ opponents(s).slice(1).forEach(ship=>ship.hull=0);advance(s,9);assert.ok(s.runBattle.warning);
  assert.deepEqual(cards,[[t('WAVE {wave}/{total}',{wave:2,total:3}),t('INBOUND {seconds} S',{seconds:5})]]);assert.deepEqual(s.radio,[]);assert.ok(s.log.includes(s.runBattle.warning.line));
  assert.equal(s.nextChatterAt,999);s.nextChatterAt=0;assert.equal(s.chatterOpen(),true);const point=s.runBattle.warning.entry.position;
  advance(s,4.99);assert.equal(s.runBattle.group,1);
- advance(s,.02);assert.equal(s.runBattle.group,2);assert.equal(opponents(s).length,3);
+ advance(s,.02);assert.equal(s.runBattle.group,2);assert.equal(opponents(s).length,4);
  assert.deepEqual(opponents(s)[1].position,point);assert.equal(cards.length,1);
+});
+function distanceFromBoss(s,distance){
+ const [x,y,z]=s.runBattle.target.position;
+ s.save.player.position=[x+distance,y,z];
+}
+const hunters=s=>opponents(s).filter(ship=>ship.arenaHunter);
+for(const [level,range,tier] of [[4,1450,'novice'],[5,800,'veteran']]){
+ test('level '+level+' warns after ten seconds outside reach, cancels on return and sends one unscored pair',()=>{
+  const s=reachPrimary(stage(level)),b=s.runBattle,run=s.save.arenaRun,cards=[];
+  s.ui.showRangeCue=(...args)=>cards.push(args);
+  for(const ship of opponents(s))if(ship!==b.target)ship.hull=0;
+  distanceFromBoss(s,range);advance(s,12);assert.ok(!b.hunterWarning);
+  distanceFromBoss(s,range+1);advance(s,9.99);assert.ok(!b.hunterWarning);
+  advance(s,.01);assert.ok(b.hunterWarning);assert.ok(!b.warning);
+  assert.deepEqual(cards,[[t('CONTACTS'),t('Hunters inbound.')]]);
+  advance(s,4.99);assert.equal(hunters(s).length,0);
+  distanceFromBoss(s,range);advance(s,.01);assert.ok(!b.hunterWarning);
+  assert.equal(hunters(s).length,0);
+  distanceFromBoss(s,range+1);advance(s,10);
+  const point=b.hunterWarning.entry.position;
+  advance(s,5);const pair=hunters(s);
+  assert.deepEqual(pair.map(h=>[h.hullId,h.pilot.tier]),[['scrapper',tier],['scrapper',tier]]);
+  assert.deepEqual(pair[0].position,point);assert.equal(b.group,b.groups.length);
+  const {credits,reputation}=s.save.player,standing=reputation.concord;
+  s.damageShip(pair[0],10,'player');s.damageShip(pair[0],1e6,'player');
+  assert.equal(run.dealtWorth,0);assert.equal(s.save.player.credits,credits);assert.equal(reputation.concord,standing);
+  advance(s,30);assert.ok(!b.hunterWarning);assert.equal(hunters(s).length,1);
+  pair[1].hull=0;advance(s,9.99);assert.ok(!b.hunterWarning);
+  advance(s,.01);assert.ok(b.hunterWarning);advance(s,5);assert.equal(hunters(s).length,2);
+  b.target.hull=0;advance(s,1);assert.equal(b.outcome,'success');
+  assert.ok(hunters(s).every(ship=>ship.holdFire&&ship.arenaExit));
+  advance(s,10);assert.equal(hunters(s).length,0);
+ });
+ test('level '+level+' waits for the authored escorts and uses the longest surviving mount',()=>{
+  const s=reachPrimary(stage(level)),b=s.runBattle,boss=b.target;
+  const disable=kind=>{for(const m of CAPITAL_HULLS[boss.variant].mounts)if(m.kind===kind)boss.capitalMountHull[m.index]=0;};
+  distanceFromBoss(s,range+1);advance(s,16);assert.ok(!b.hunterWarning);
+  for(const ship of opponents(s))if(ship!==boss)ship.hull=0;
+  advance(s,.1);assert.ok(b.hunterWarning);
+  distanceFromBoss(s,range);advance(s,1);assert.ok(!b.hunterWarning);
+  if(level===4){
+   disable('dish');distanceFromBoss(s,850);advance(s,10);assert.ok(!b.hunterWarning);
+   distanceFromBoss(s,851);advance(s,10);assert.ok(b.hunterWarning);
+  }
+  disable(level===4?'rack':'broadside');
+  distanceFromBoss(s,650);advance(s,10);assert.ok(!b.hunterWarning);
+  distanceFromBoss(s,651);advance(s,10);assert.ok(b.hunterWarning);
+  boss.hull=0;advance(s,1);assert.ok(!b.hunterWarning);advance(s,5);assert.equal(hunters(s).length,0);
+ });
+}
+test('career Red Njord never calls Arena hunters',async()=>{
+ const s=career();await s.launch();
+ const p=s.save.player,boss=s.spawnCorvette('ironjaw',[p.position[0]+2000,...p.position.slice(1)]);
+ boss.hostile=true;boss.targetId='player';
+ for(let i=0;i<16*60;i++)s.updateSimulation(1/60,{});
+ assert.ok(boss.hull>0);assert.ok(!s.runBattle);assert.ok(!s.ships.some(ship=>ship.arenaHunter));
 });
 test('Act I timer warns after 40 s. The next pair waits until both fighters fit',()=>{
  // Use a pair from the opening screen to exercise the capacity and timer independently.
@@ -146,7 +213,6 @@ test('destroy objectives resolve on the primary; the carrier also requires all l
 test('a destroyed big ship keeps the level running until its explosion has played out',()=>{
  const s=reachPrimary(stage(4)),b=s.runBattle,run=s.save.arenaRun;
  assert.equal(b.target.variant,'barge');
- Object.assign(s.renderer,{spawnExplosion(){},spawnImpact(){}});s.audio.playAtDirection=()=>{};s.audio.play=()=>{};s.hyperdriveInterceptIds=new Set();s.tmpAudioLocal=new THREE.Vector3();s.tmpAudioOrientation=new THREE.Quaternion();
  for(const ship of opponents(s))if(ship!==b.target)ship.hull=0;
  b.target.shield=0;s.damageShip(b.target,1e6,'player',b.target.position);
  const killed=s.save.world.time;assert.ok(s.capitalBlastUntil>=killed+CAPITAL_BLAST_HOLD.corvette);
@@ -155,12 +221,15 @@ test('a destroyed big ship keeps the level running until its explosion has playe
  advance(s,1);advance(s,.5);assert.equal(run.cleared,4);
 });
 test('old level-start combat checkpoints restore the same level with a fresh opening group',()=>{
- const s=stage(8),run=s.save.arenaRun;
+ const s=reachPrimary(stage(4)),run=s.save.arenaRun;
+ for(const ship of opponents(s))if(ship!==s.runBattle.target)ship.hull=0;
+ distanceFromBoss(s,1500);advance(s,10);assert.ok(s.runBattle.hunterWarning);
  run.nextEnemy=3;run.entry=[40,8,0];run.warned=2;
  assert.ok(writeArenaRun(s.save));s.save=readArenaRun();s.setupRun();
- assert.equal(s.save.arenaRun.wave,7);assert.equal(s.save.arenaRun.phase,'prepare');
+ assert.equal(s.save.arenaRun.wave,3);assert.equal(s.save.arenaRun.phase,'prepare');
  s.startRunWave();s.tickArenaRun(3);assert.equal(s.runBattle.group,1);
- assert.equal(s.runBattle.target,undefined);assert.equal(opponents(s).length,RUN_WAVES[7].groups[0].enemies.length);
+ assert.equal(s.runBattle.target,undefined);assert.ok(!s.runBattle.hunterWarning);
+ assert.equal(opponents(s).length,RUN_WAVES[3].groups[0].enemies.length);
 });
 
 test('an undisturbed Thor holds a real torpedo lock on the escort objective',()=>{

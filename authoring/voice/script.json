@@ -99384,6 +99384,30 @@
       "reason": "runtime value: group"
     },
     {
+      "id": "stock-range.arenabattle.warning.hunters",
+      "speaker": "stock-range",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/arenaBattle.js",
+        "key": "warning.hunters"
+      },
+      "text": {
+        "en": "Hunters inbound.",
+        "de": "Jäger im Anflug."
+      },
+      "hash": {
+        "en": "fd1559c5ba778f05e02ef397301c8f2031ec1629756aaf5972b68fda9e4c4fc8",
+        "de": "ec2e59be5f83dc562f9e8ad2151d8365bd97c0f8206fcb67da11d082c474d80d"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Jäger im Anflug.",
+        "en": "Hunters inbound."
+      },
+      "voice": "announcer-b"
+    },
+    {
       "id": "stock-range.arenarun.wave.10.hint",
       "speaker": "stock-range",
       "context": "radio",

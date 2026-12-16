@@ -223,7 +223,7 @@ function inlineScript(add) {
             add('arenaBattle','thank.line','stock-convoy',branches(node.init)[0]);
         if (node.type==='Property' && keyName(node.key)==='line') {
             for (const v of branches(node.value)) if (typeof v==='string' && /inbound/i.test(v))
-                add('arenaBattle','warning.'+(v.startsWith('Group')?'group':'fighter'),'stock-range',v,{urgent:true});
+                add('arenaBattle','warning.'+(v.startsWith('Group')?'group':v.startsWith('Hunters')?'hunters':'fighter'),'stock-range',v,{urgent:true});
         }
     }
     for (const [i,wave] of RUN_WAVES.entries()) if (wave.objective) add('arenaRun','wave.'+(i+1)+'.hint','stock-range',wave.hint);

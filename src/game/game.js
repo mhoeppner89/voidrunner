@@ -11652,7 +11652,7 @@ export class GameSession extends FieldCollision {
         if(ship.storyRole && credited && amount>0)this.storyUnderFire();
         // Run score: what the pilot's own guns took off an opponent, without
         // overkill, measured against the pilot's own ship strength.
-        if(this.arena?.run && attackerId==='player' && ship.arenaRunEnemy && this.save.arenaRun){
+        if(this.arena?.run && attackerId==='player' && ship.arenaRunEnemy && !ship.arenaHunter && this.save.arenaRun){
             const dealt=applied.shield+Math.min(remaining,Math.max(0,ship.hull+remaining)),stats=this.playerStats(),run=this.save.arenaRun;
             run.dealt=(run.dealt??0)+dealt;
             run.dealtWorth=(run.dealtWorth??0)+dealt/Math.max(1,stats.shield+stats.hull);
@@ -12458,7 +12458,7 @@ export class GameSession extends FieldCollision {
         convoyLost(this, ship);
         cancelScheduledSailing(this,ship);
         ship.hull = 0;
-        const credited=attackerId==='player'||crewShot(attackerId);
+        const credited=!ship.arenaHunter && (attackerId==='player'||crewShot(attackerId));
         if(!this.arena && ship.rival)endRival(this,ship,credited?'player':attackerId);
         if(ship.launchOwner)carrierFighterDestroyed(this,ship);
         if(ship.variant==='caravan'&&ship.droneFleet){

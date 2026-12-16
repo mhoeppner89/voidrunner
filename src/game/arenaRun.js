@@ -101,10 +101,10 @@ export const RUN_ACTS=[
     group(ironjaw(),veteran('scrapper',1),veteran('scrapper',1))],{objective:{kind:'destroy',label:'Destroy Red Njord',done:'Red Njord destroyed',failed:'Red Njord escaped'}}),
  ]},
  {id:'merchants',name:'Free Merchants',faction:'independents',waves:[
-  level("Freight lane","foundry-lanes","An Argo and its escort lead the merchant patrol.",[
-    group(novice('mule'),veteran('wayfarer',1)),
-    group(novice('wayfarer'),veteran('torsas')),
-    group(novice('mule'),novice('wayfarer'),novice('wayfarer'))]),
+  level("Freight lane","foundry-lanes","Lokis escort the merchant patrol's Argo and Freya haulers.",[
+    {...group(novice('mule'),veteran('speedster',1),novice('speedster')),limit:4},
+    {...group(veteran('torsas',1),veteran('speedster'),novice('speedster')),limit:4},
+    {...group(veteran('mule'),veteran('torsas',1),veteran('speedster',1)),limit:4}]),
   level("Claim jumpers","shardbelt-heart","The claims crews call for armed escorts inside the heart tunnel.",[
     group(veteran('prospector'),novice('wayfarer')),
     group(novice('prospector'),veteran('torsas',1)),

@@ -9,7 +9,7 @@ The 25-level run uses at most three authored groups per level. Encounters build 
    - **Warning:** about 5 s before a group arrives, the existing reinforcement marker shows its entry and a two-second navy and amber card appears on the own-ship monitor. The warning is logged, BREAK takes priority, and pilots can continue speaking. The group uses the marked entry even if the pilot approaches it. An obstruction shifts the arrival to the nearest clear spot.
    - **Where it enters:** groups use the stage's reinforcement entries.
 2. **What is in the air matters more than the total.** Later levels add better pilots, heavier ships and stronger escorts.
-   - At most **three hostile fighters** at a time until Act V. At most four in Act V, the frigate and launched fighters excluded.
+   - At most **three hostile fighters** at a time until Act V. Level 6 allows four at a time. Act V also allows four, excluding the frigate and launched fighters.
    - In Act V, at most two aces at a time.
    - A group whose arrival would break these limits waits until it fits, even past its timer.
 3. **The curve.**
@@ -27,7 +27,7 @@ The 25-level run uses at most three authored groups per level. Encounters build 
      | V, levels 21–24 | 1:45–2:30 | 1:30–2:15 |
      | Level 25 | 3:00–4:30 | 3:00–4:30 |
 
-   - First contact uses two groups. Every level has at most three groups in total, including the two follow-up escort screens at the final frigate. Red Njord's Balor reinforcements travel in its authored groups. Red Brigid and Skidbladnir launch from one hangar at a time. Each intact hangar supports one fighter and can replace a loss after 30 seconds.
+   - First contact uses two groups. Every level has at most three authored groups, including the two follow-up escort screens at the final frigate. Red Brigid and Skidbladnir launch from one hangar at a time. Each intact hangar supports one fighter and can replace a loss after 30 seconds.
 4. **Objectives** appear on levels 4 (Red Njord Barrage, since 0.8.2pw), 5, 8, 10, 13, 15 and 25. When an objective is decided, the remaining hostiles break off and jump out within 10 s. They never surrender; that rule holds in Arena.
    - **Failing an objective does not end the run.** The level still counts as cleared, but its reward pick is skipped. Losing the pilot still ends the run, as today.
    - **Objective status on screen:** the objective banner, status strip, ticker and comms log show at the start, at 60/30/10 s left where a timer applies, and with the result. The objective target can be selected as usual.
@@ -57,7 +57,7 @@ The arrows mark authored arrivals. N, V and A stand for novice, veteran and ace.
 | 3 | Cut loose | mourning-carrier | Balor N → Balor N → Morrigan V (1) | Clear |
 | 4 | Hit and run | acheron-horizon | Loki N → Red Njord Barrage V + Loki N | Destroy Barrage |
 | 5 | Red Njord | redwake-belt | Balor V (1) + Loki N → Morrigan V (1) + Balor N + Balor N → Red Njord V + Balor V (1) + Balor V (1) | Destroy Red Njord |
-| 6 | Freight lane | foundry-lanes | Argo N + Hestia V (1) → Hestia N + Freya V → Argo N + Hestia N + Hestia N | Clear |
+| 6 | Freight lane | foundry-lanes | Argo N + Loki V (1) + Loki N → Freya V (1) + Loki V + Loki N → Argo V + Freya V (1) + Loki V (1) | Clear |
 | 7 | Claim jumpers | shardbelt-heart | Gaia V + Hestia N → Gaia N + Freya V (1) → Gaia V + Hestia V + Hestia V | Clear |
 | 8 | Convoy | pale-rings | Gaia V + Freya V + Argo V → Njord N + Hestia V + Loki V → Freya V + Hestia N | Stop Njord |
 | 9 | Brigid | mourning-center | Argo N + Freya V → Atlas Hauler V → Brigid V + Hestia N | Clear |
@@ -78,7 +78,9 @@ The arrows mark authored arrivals. N, V and A stand for novice, veteran and ace.
 | 24 | Elite guard | mourning-center | Artemis A (2) + Bellona A (2) + Bellona V + Victoria V → Victoria A (2) + Mercury A (1) + Bellona V + Bellona V → Artemis A (2) + Victoria V + Bellona V + Mercury V | Clear |
 | 25 | The line | shardbelt-rim | Concord frigate A + Victoria A (2) + Victoria A (2) + Bellona V (2) + Victoria V (2) → Mercury A + Mercury A → Bellona A (2) + Victoria A (2) | Destroy frigate |
 
-The Barrage arrives alongside its second Loki. Red Brigid calls a Balor pair at 60% hull or 35 seconds. Heimdall calls its Odin and Tyr at 65% hull or 40 seconds. The Act V picket opens with four fighters. Its 30-second relief group can arrive while two of those fighters are still alive.
+**Levels 4 and 5.** The Barrage arrives alongside its second Loki. After 10 continuous seconds more than 250 units beyond the boss’s longest working weapon, the pilot gets a five-second warning before two Balors enter. Level 4 calls novices beyond 1,450 units (850 with the dish down). Level 5 calls veterans beyond 800 units while a broadside works. The pair waits for the authored escorts to fall. Returning within range cancels the call. Hunters give no points or rewards. A fresh ten seconds can start only after both are down.
+
+Red Brigid calls a Balor pair at 60% hull or 35 seconds. Heimdall calls its Odin and Tyr at 65% hull or 40 seconds. The Act V picket opens with four fighters. Its 30-second relief group can arrive while two of those fighters are still alive.
 
 Later guard flights carry shield boosters or armour and a full bank of guns. They engage a live wingman on arrival, leaving the strike leader to press the player. Bellona batteries carry mortars and some mount a lead gauss cannon. The 25th level retains its original frigate and two escort screens.
 

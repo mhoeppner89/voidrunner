@@ -22,9 +22,10 @@ import {npcPlayerAttackWindow} from './combatAwareness.js';
 const laser=TRACKING_LASER;
 // These values apply to ship targets only. Missile interception keeps the
 // standard weapon.
-const njordLaser=Object.freeze({...TRACKING_LASER,range:400,damageFlat:10*WEAPON_DAMAGE_SCALE});
+export const NJORD_TURRET_RANGE=400;
+const njordLaser=Object.freeze({...TRACKING_LASER,range:NJORD_TURRET_RANGE,damageFlat:10*WEAPON_DAMAGE_SCALE});
 const barrageLaser=Object.freeze({...njordLaser,damageFlat:2*WEAPON_DAMAGE_SCALE});
-const njordPdc=Object.freeze({...PDC_TURRET,range:400,life:400/PDC_TURRET.speed,damageFlat:9*WEAPON_DAMAGE_SCALE});
+const njordPdc=Object.freeze({...PDC_TURRET,range:NJORD_TURRET_RANGE,life:NJORD_TURRET_RANGE/PDC_TURRET.speed,damageFlat:9*WEAPON_DAMAGE_SCALE});
 export {PDC_TURRET} from './weapons.js';
 // The Concord frigate is designed to suppress fighters. Its ship-target PDC
 // fire hits much harder, but tracks evasive craft less tightly. Interception

@@ -102,9 +102,9 @@ function intactRacks(ship,out){
     for(const m of capitalHull(ship).mounts)if(m.kind==='rack'&&ship.capitalMountHull[m.index]>0)out.push(m);
     return out;
 }
-function dishIntact(ship){
-    for(const m of capitalHull(ship).mounts)if(m.kind==='dish')return ship.capitalMountHull[m.index]>0;
-    return false;
+export function bargeLauncher(ship){
+    for(const m of capitalHull(ship).mounts)if(m.kind==='dish'&&ship.capitalMountHull[m.index]>0)return FLAK;
+    return BLIND;
 }
 // Top centre of a rack's tube deck in world space.
 function rackTop(ship,mount,s,out){
@@ -181,7 +181,7 @@ export function updateBargeLaunchers(session,ship,dt,targetPosition){
     s.bearing.copy(s.target).sub(s.position);
     const distance=s.bearing.length();if(distance<1e-6)return;s.bearing.multiplyScalar(1/distance);
 
-    const launcher=dishIntact(ship)?FLAK:BLIND;
+    const launcher=bargeLauncher(ship);
     const blocked=session.lineBlocked(s.position,s.target,ship.id);
     if(distance<BARGE.minRange||distance>launcher.lockRange||blocked){s.queue.length=0;resetLock(ship,s,BARGE.abortReload,now);return;}
     if(s.cursor<s.queue.length){

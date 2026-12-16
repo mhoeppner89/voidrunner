@@ -2,6 +2,9 @@
 import * as THREE from 'three';
 import {groupRadio} from './combatRadio.js';
 import {capitalHull,capitalMountPosition} from './capitalHulls.js';
+import {bargeLauncher} from './bargeLaunchers.js';
+import {CORVETTE_BROADSIDE} from './weapons.js';
+import {NJORD_TURRET_RANGE} from './turrets.js';
 import {trafficTier} from './careerDanger.js';
 import {arenaSite} from './arenaSites.js';
 import {SHIP_COLLIDERS,shipVsSphere} from './shipCollision.js';
@@ -61,7 +64,7 @@ function jump(session,ship) {
 }
 const KICKER={destroy:'Primary target',stop:'Intercept',defend:'Escort'};
 function decide(session,battle,outcome,elapsed,wave) {
-    battle.outcome=outcome;battle.warning=null;battle.endAt=undefined;
+    battle.outcome=outcome;battle.warning=null;battle.hunterWarning=null;battle.endAt=undefined;
     session.ui.setRunInbound?.(null);
     const objective=wave?.objective;
     if(objective)session.ui.showObjectiveBanner?.({kicker:t(outcome==='success'?'Objective complete':'Objective failed'),
@@ -165,9 +168,9 @@ function announce(session,warning,elapsed) {
         if(!warning.bay)warning.at=Math.max(warning.at,elapsed+WARNING);
         warning.announced=true;
         const battle=session.runBattle;
-        const title=warning.bay?t('CONTACTS'):t('WAVE {wave}/{total}',{wave:battle.group+1,total:battle.groups.length});
+        const title=warning.bay||warning.hunters?t('CONTACTS'):t('WAVE {wave}/{total}',{wave:battle.group+1,total:battle.groups.length});
         const seconds=warning.bay?Math.max(1,Math.ceil(warning.at-elapsed-.0001)):WARNING;
-        session.runRadio(warning.line,title,t('INBOUND {seconds} S',{seconds}));
+        session.runRadio(warning.line,title,warning.hunters?warning.line:t('INBOUND {seconds} S',{seconds}));
     }
     const point=warning.entry.position;
     if(!session.renderer.camera)return;
@@ -345,6 +348,7 @@ function arrive(session,battle,specs,anchor) {
     for(const [i,spec] of specs.entries()){
         const ship=session.spawnRunShip(spec,battle.serial++,plans[i]);
         if(!ship)return false;
+        if(spec.arenaHunter)ship.arenaHunter=true;
         if(session.arenaStage?.siteId==='thunderhead-deck')ship.batteryStation=[...ship.position];
         if (ship.hostile) flight.push(ship);
         if(spec.primary)battle.target=ship;
@@ -644,6 +648,46 @@ function warnCarrierWing(session,battle,lanes,elapsed) {
     warning.at=elapsed+Math.max(0,warning.bay.nextAt-now,(warning.bay.retryAt??0)-now,(battle.nextLaunchAt??0)-now);
     announce(session,warning,elapsed);
 }
+function njordReach(ship) {
+    let reach=0;
+    for(const mount of capitalHull(ship).mounts){
+        if(ship.capitalMountHull[mount.index]<=0)continue;
+        if(mount.kind==='rack')return bargeLauncher(ship).lockRange;
+        if(mount.kind==='broadside')return CORVETTE_BROADSIDE.range;
+        if(mount.kind==='laser'||mount.kind==='pdc')reach=NJORD_TURRET_RANGE;
+    }
+    return reach;
+}
+function callHunters(session,battle,elapsed,survivors,huntersAlive) {
+    const boss=battle.target;
+    if(boss?.variant!=='barge'&&boss?.variant!=='ironjaw')return;
+    const p=session.save.player.position,b=boss.position;
+    if(huntersAlive||Math.hypot(p[0]-b[0],p[1]-b[1],p[2]-b[2])<=njordReach(boss)+250+1e-6){
+        battle.hunterSince=elapsed;
+        if(battle.hunterWarning)session.ui.setRunInbound?.(null);
+        battle.hunterWarning=null;
+        return;
+    }
+    // Reserve the field for authored groups and their escorts. Time spent
+    // outside reach still counts while the boss waits for its screen to fall.
+    battle.hunterSince??=elapsed;
+    if(elapsed-battle.hunterSince<10-1e-6||survivors>1||battle.group<battle.groups.length||battle.warning)return;
+    let warning=battle.hunterWarning;
+    if(!warning){
+        const hunter={hullId:'scrapper',tier:boss.variant==='barge'?'novice':'veteran',arenaHunter:true};
+        const specs=[hunter,hunter];
+        if(!fits(session,battle,specs))return;
+        const anchor=entry(session,battle.serial,true);
+        if(!anchor)return;
+        warning=battle.hunterWarning={hunters:true,specs,at:elapsed+WARNING,line:t('Hunters inbound.'),
+            entry:{...anchor,position:[...anchor.position]}};
+    }
+    announce(session,warning,elapsed);
+    if(elapsed+1e-6>=warning.at&&fits(session,battle,warning.specs)&&arrive(session,battle,warning.specs,warning.entry)){
+        battle.hunterSince=elapsed;
+        battle.hunterWarning=null;session.ui.setRunInbound?.(null);
+    }
+}
 function opening(session,wave,battle,elapsed) {
     const group=battle.groups[0],transport=wave.objective?.transport;
     if(transport&&!battle.target){
@@ -677,8 +721,11 @@ export function tickBattle(session,wave,elapsed) {
         battle.endAt??=elapsed+1;
         return elapsed>=battle.endAt;
     }
-    let survivors=0;
-    for(const ship of session.ships)if(ship.arenaRunEnemy&&alive(ship))survivors++;
+    let survivors=0,huntersAlive=false;
+    for(const ship of session.ships)if(ship.arenaRunEnemy&&alive(ship)){
+        if(ship.arenaHunter)huntersAlive=true;
+        else survivors++;
+    }
     const group=battle.groups[battle.group];
     const lanes=wave.launch&&battle.target?updateCarrierWing(session,battle,wave.launch,battle.launchFighter):[];
     let pending=battle.warning;
@@ -711,6 +758,7 @@ export function tickBattle(session,wave,elapsed) {
             battle.warning=null;session.ui.setRunInbound?.(null);
         }
     }
+    if(wave.objective?.kind==='destroy'&&alive(battle.target))callHunters(session,battle,elapsed,survivors,huntersAlive);
     if(wave.launch)warnCarrierWing(session,battle,lanes,elapsed);
     return !wave.objective && battle.group===battle.groups.length && !session.ships.some(s=>s.arenaRunEnemy&&alive(s));
 }
