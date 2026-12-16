@@ -1,5 +1,6 @@
-"""Longshot's axial line is measured prior to lofting. No symmetry across the hub."""
+"""Longshot's axial line is measured prior to lofting. The wing mirror plane is local Z = 0."""
 from geometry import *
+from symmetry import pose
 class Longshot(Hull):
     def __init__(self):
         super().__init__('longshot')
@@ -10,6 +11,7 @@ class Longshot(Hull):
         x=np.cross(y,[0.,0.,1.])
         self.basis=np.stack([x,y,[0,0,1.]],axis=1)
         self.offset=a-y*a[1]
+        pose(self,self.basis,super().project)
         self.anchors['axis']=dict(marks=[[85,641],[414,421]],grid=[a,b],
             shipToGrid=self.basis,translation=self.offset)
     def project(self,p):
@@ -25,6 +27,7 @@ class Longshot(Hull):
         super().finish()
         path=OUT/'.work/longshot.json'
         data=json.loads(path.read_text())
+        data['capsule']=list(self.capsule)
         data['basis']=self.basis
         data['offset']=self.offset
         save('.work/longshot.json',data)

@@ -21,7 +21,7 @@ for ship in sys.argv[sys.argv.index('--')+1:] or ['jackal','maul','reaver','long
         if not mesh:o.empty_display_size=.06
         bpy.context.view_layer.update()
         return o
-    tones=dict(armour=.44,trim=.56,steel=.235,dark=.047,glass=.105,edge=.34)
+    tones=dict(armour=.44,trim=.56,steel=.235,dark=.047,well=.012,glass=.105,edge=.34)
     materials={}
     for name,value in tones.items():
         mat=bpy.data.materials.new(name)
@@ -86,7 +86,7 @@ for ship in sys.argv[sys.argv.index('--')+1:] or ['jackal','maul','reaver','long
     offset=Vector(data.get('offset',(0,0,0)))
     gridCentre=basis@Vector(data['origin'])+offset
     (work/(ship+'-mesh.json')).write_text(json.dumps(dict(id=ship,parts=packed,sockets=sockets,
-        eye=list((Vector(data['eye'])-gridCentre)*scale),origin=list(-gridCentre*scale),bearing=math.atan2(basis[1][0],basis[0][0]),scale=scale,hash=data['cameraSHA256'])))
+        eye=list((Vector(data['eye'])-gridCentre)*scale),origin=list(-gridCentre*scale),basis=data.get("basis"),capsule=data.get("capsule",[]),scale=scale,hash=data['cameraSHA256'])))
     # Keep a locked inspection camera in the editable scene too. In Blender
     # the lens looks down -Z and the image is upright along +Y.
     calibration=json.loads(Path(__file__).with_name('frozen.json').read_text())[ship]

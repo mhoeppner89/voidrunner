@@ -1,5 +1,6 @@
 from axis import Longshot
 from geometry import *
+from symmetry import reflect, measure, roll, symmetric_triangles
 m=Longshot()
 e=m.edge
 def station(y,*points):
@@ -21,19 +22,21 @@ for k in [0,np.pi]:
     m.loft('Slotted brake web',ribs,'edge')
 m.tube('Bore recess',0,0,[(a+46,10),(a+58,13)],'dark')
 m.tube('Brake sleeve',0,0,[(a+55,12),(a+55,16),(a+61,19),(a+66,15)],'steel')
-tube=m.tube('Long barrel',0,0,[(a+62,15),(-437,15),(-428,17),(-355,16),
-    (-214,16),(-211,18),(-173,18),(-167,21),(-111,21)],'steel')
+tube=m.tube('Long barrel',0,0,[(a+62,17.5),(-437,17.5),(-428,19),(-355,18.3),
+    (-214,18.3),(-211,20),(-173,20),(-167,23),(-111,23)],'steel')
 e('Tube upper edge',tube[3,5],tube[4,5],[233,513,339,447])
 e('Tube lower edge',tube[3,13],tube[4,13],[251,550,354,478])
-m.tube('Muzzle collar',0,0,[(-429,16),(-422,21),(-404,21),(-399,20)],'edge')
+m.tube('Muzzle collar',0,0,[(-429,16),(-422,23),(-404,23),(-399,21)],'edge')
 for y in [-214,-172,-165]:
-    m.tube('Recoil band',0,0,[(y,20),(y+3,21),(y+6,21)],'edge')
+    m.tube('Recoil band',0,0,[(y,22),(y+3,23),(y+6,23)],'edge')
 for y in range(-159,-115,6):
-    m.tube('Recoil fin',0,0,[(y,21),(y+2,23),(y+4,23)],'edge',16)
+    m.tube('Recoil fin',0,0,[(y,21.8),(y+2,22.7),(y+4,22.7)],'edge',16)
 # Top and flanks of the octagonal collar are not parallel to the section below.
-collar=m.loft('Heavy octagonal collar',[station(-411,(165,536),(180,531),(239,569),(248,588),(249,622),(239,625),(176,586),(167,563)),
-    station(-350,(210,504),(221,502),(280,535),(295,560),(296,595),(285,601),(224,563),(211,540))])
-m.inset('Collar face',collar[0],.17,'steel',[0,-1,0])
+collar=m.loft('Heavy octagonal collar',[station(-411,(161,536),(176,531),(242,569),(251,588),(252,622),(242,625),(172,586),(163,563)),
+    station(-350,(206,504),(217,502),(283,535),(298,560),(299,595),(288,601),(220,563),(207,540))])
+m.inset('Collar face',collar[0],.17,'dark',[0,-1,0])
+m.inset('Collar side shield',face(collar,0,3),.15,'edge',[1,0,0],4)
+m.inset('Collar far shield',face(collar,0,7),.12,'edge',[-1,0,0],4)
 m.inset('Collar cap',patch(face(collar,0,1),.01,.58,.02,.99),.02,'trim',d=4)
 m.chain('Collar chamfer',collar[0,:6],[165,536,180,531,239,569,248,588,249,622,239,625])
 for j,t in enumerate([[165,536,210,504],[180,531,221,502],[239,569,280,535],[248,588,295,560],[249,622,296,595]]):
@@ -41,15 +44,20 @@ for j,t in enumerate([[165,536,210,504],[180,531,221,502],[239,569,280,535],[248
 # Slim parallel auxiliary barrel along the visible side of the main tube.
 m.gun(34,-20,-444,-390,6,'Underbarrel')
 m.tube('Auxiliary bush',34,-20,[(-420,9),(-414,11),(-408,11)],'edge',12)
-slide=m.oct('Octagonal slide',[(-361,5,50,-42,2,11),(-283,5,51,-42,2,10),
-        (-148,5,55,-44,4,10),(-61,4,57,-48,5,10),(44,4,62,-55,8,13)],'edge')
+# The barrel axis stays on Z=0. The slotted slide is indexed around that
+# axis by the collar's flat top, independently of the mirrored arms.
+housingRotation=roll(-np.radians(m.anchors['bank']['deg']))
+def casing(name,rows,tone='edge'):
+    return m.loft(name,[section(*row)@housingRotation.T for row in rows],tone)
+slide=casing('Octagonal slide',[(-361,5,52,-43,3,11),(-283,5,53,-43,3,10),
+        (-148,5,57,-45,5,10),(-61,4,58,-48,5,10),(44,4,61,-55,8,13)])
 for i in range(3):
     m.inset('Slide flank',face(slide,i,2),.12,'steel',[1,0,0],2)
     m.inset('Slide cheek',patch(face(slide,i),.66,.99,0,1),.05,'armour',d=2)
 # Recoil cover, its high rib and the separated return cylinders.
 cover=m.loft('Raked recoil cover',[
-    [[-32,-115,-9],*station(-115,(409,385),(443,399),(437,441))],
-    [[-34,10,-8],*station(10,(486,340),(517,353)),[38,10,-7]],
+    [m.at((381,408),1,-115),*station(-115,(406,382),(442,397),(436,444))],
+    [[-35,10,-8],*station(10,(486,340),(517,353)),[38,10,-7]],
     rect([-35,41,-2],[-16,41,12],[23,41,12],[41,41,-5])])
 m.inset('Slide panel',face(cover,0,1),.24,'edge')
 m.inset('Recoil ridge',patch(face(cover,0,1),.31,.74,.3,.86),.10,'trim',d=5)
@@ -61,30 +69,46 @@ e('Recoil roof',*cover[0,1:3],[409,385,443,399])
 e('Recoil ridge',*cover[:2,2],[443,399,517,353])
 e('Recoil wall',*cover[0,2:4],[443,399,437,441])
 e('Far cover',*cover[:2,1],[409,385,486,340])
+returnStart=len(m.parts)
 for s in [-1,1]:
-    m.tube('Outboard return',65*s,-21,[(-110,10),(63,10)],'steel',12)
-    for y in range(-42,-17,7):m.tube('Return rib',65*s,-21,[(y,12),(y+3,12)],'edge',12)
-    m.oct('Return shield',[(-109,55*s,15,-46,6,8),(-22,55*s,15,-46,6,8)],'edge')
-    m.oct('Return rail',[(-78,68*s,5,-36,-15,4),(36,72*s,5,-36,-15,4)],'steel')
-block=m.oct('Receiver',[(-28,3,56,-47,4,10),(28,13,71,-59,0,14),
-                     (76,14,86,-66,-3,28,8.5),(142,13,66,-68,-37,13)],'edge')
+    m.tube('Outboard return',65*s,-21 if s>0 else -34,[(-110,10),(63,10)],'steel',12)
+    for y in range(-42,-17,7):m.tube('Return rib',65*s,-21 if s>0 else -34,[(y,12),(y+3,12)],'edge',12)
+    high=6 if s>0 else -9
+    m.oct('Return shield',[(-109,55*s,15,-46,high,8),(-22,55*s,15,-46,high,8)],'edge')
+    m.oct('Return rail',[(-78,68*s,5,-45,high-21,4),(36,72*s,5,-45,high-21,4)],'steel')
+for part in m.parts[returnStart:]:part['v']=part['v']@housingRotation.T
+receiver=section(76,13,87,-65,-4,25,11)@housingRotation.T
+receiver[1:4]=station(76,(592,365),(614,381),(612,418))
+block=m.loft('Receiver',[section(-28,3,56,-47,4,10)@housingRotation.T,
+                     section(28,13,71,-59,0,14)@housingRotation.T,
+                     receiver,section(142,11,66,-68,-37,13)@housingRotation.T],'edge')
 e('Receiver aft side',*block[2,2:4],[614,381,612,418])
 e('Receiver shoulder',*block[2,1:3],[592,365,614,381])
 m.oct('Bridge link',[(12,1,18,-7,14,6),(90,2,23,-18,6,8)],'armour')
+# The sloped lower rail runs into the broad receiver. Its rising sill
+# remains distinct from the upper slide and covers the return rods.
+rail=[]
+for y,x,z in [(-350,60,-19),(-283,66,-26),(-145,70,-40),(-110,81,-41),(0,84,-47),
+                (65,97,-59),(76,111,-50),(110,108,-49),(131,78,-46)]:
+    rail.append(rect([x-33,y,z+9],[x-3,y,z+9],[x,y,z],[x-26,y,z-4]))
+rail=m.loft('Ventral slide rail',rail,'edge')
+for i in [1,3,4]:
+    m.inset('Rail relief',face(rail,i,1),.18,'steel',[1,0,0],1.2)
 # The core sits behind a genuinely open cage. Anchor the perimeter to the
 # visible corners, then extend the struts to their supports on the back wall.
-front=np.vstack([level(0,(515,310),(564,333),(626,325)),level(-30,(627,354),(564,357),(516,327))])
-hub=m.loft('Lower hub',[front,[[ -78,195,6],[1,195,13],[88,195,8],[91,195,-39],[5,195,-66],[-74,195,-43]],
+front=np.array([m.at(q,1,y) for q,y in [((513,311),99),((565,335),87),((628,326),151),
+                ((629,355),151),((565,359),87),((514,328),99)]])
+hub=m.loft('Lower hub',[front,[[ -78,195,9],[1,195,18],[88,195,13],[91,195,-39],[5,195,-66],[-74,195,-43]],
     [[-65,319,14],[1,319,16],[91,319,10],[88,319,-43],[5,319,-66],[-65,319,-44]]])
 m.inset('Hub panel',face(hub,0,2),.17,'steel',[1,0,0])
 m.inset('Hub cheek',front[[1,2,3,4]],.22,'steel',[1,-1,0])
 m.chain('Hub perimeter',front,[515,310,564,333,626,325,627,354,564,357,516,327])
-roof=m.loft('Cage roof',[station(145,(551,249),(603,268),(600,276),(550,257)),
+roof=m.loft('Cage roof',[station(145,(549,246),(604,265),(600,276),(550,257)),
                          station(290,(648,194),(689,212),(690,222),(646,203))])
 m.chain('Cage brow',roof[0,:2],[551,249,603,268])
 e('Roof edge',*roof[:,1],[603,268,689,212])
 e('Far roof edge',*roof[:,0],[551,249,648,194])
-m.oct('Aft hub',[(184,6,66,-23,54,18),(273,8,77,-41,70,19),(326,10,76,-40,53,21)],'steel')
+m.oct('Aft hub',[(184,0,70,-58,58,18),(273,0,78,-61,61,19),(326,0,76,-43,43,21)],'steel')
 # Four sided rails are defined by their visible outer edges, so a projected
 # rail is measured on its real corners, not on an invisible centreline.
 def spar(name,u,v,w,normal=(0,1,0)):
@@ -92,128 +116,214 @@ def spar(name,u,v,w,normal=(0,1,0)):
     t=unit(np.cross(n,v-u))*w
     q=rect([0,0,0],n,n+t,t)
     return m.loft(name,[q+u,q+v],'trim')
-left=m.at((513,277),1,112)
-spar('Port cage upright',front[0],left,8)
-spar('Port cage rake',left,roof[0,0],8)
-spar('Starboard cage rake',roof[0,1],front[2],9)
+left=m.at((511,274),1,112)
+spar('Port cage upright',front[0],left,10)
+spar('Port cage rake',left,roof[0,0],10)
+spar('Starboard cage rake',roof[0,1],front[2],11)
 e('Port cage rake',left,roof[0,0],[513,277,551,249])
 e('Starboard cage rake',roof[0,1],front[2],[603,268,626,325])
 for j,(a0,b0) in enumerate([((532,311),(560,257)),((563,324),(592,270))]):
-    u,v=m.at(a0,2,-1),m.at(b0,2,63)
-    spar('Triangular brace',u,v,7)
+    u,v=m.at(a0,1,[99,87][j]),m.at(b0,1,145)
+    spar('Triangular brace',u,v,9)
     e('Diagonal brace '+str(j),u,v,[*a0,*b0])
-    m.rod('Cage depth brace',u,[u[0],193,45],6,7,'steel')
+    m.rod('Cage depth brace',u,[u[0],193,45],8,8,'steel')
+    m.rod('Cage diagonal',v,[u[0],193,4],7,7,'edge')
+    m.rod('Sill brace',u,front[j],8,8,'trim')
     m.rod('Cage foot',u,[u[0],172,0],7,7,'steel')
-grate=m.oct('Roof grille',[(169,10,22,62,79,4),(245,16,24,65,84,5)],'edge')
+# The dark floor follows the forward frame and falls away behind the truss.
+m.loft('Truss floor',[hub[0,:3].tolist()+[hub[1,2],hub[1,0]],
+        (np.vstack([hub[0,:3],hub[1,2],hub[1,0]])+[0,0,2])],'dark')
+m.rod('Cage lower beam',front[0],front[1],8,9)
+m.rod('Cage return beam',front[1],front[2],9,9)
+m.rod('Cage upper beam',roof[0,0],roof[0,1],9,9)
+m.oct('Cage back',[(175,-4,60,-5,57,9),(189,-4,63,-7,57,9)],'dark')
+grate=m.oct('Roof grille',[(169,-6,22,61,83,4),(245,-1,24,65,89,5)],'edge')
 e('Roof grille ridge',*grate[:,1],[613,245,662,216])
 for y in range(182,241,10):
     z=(y-182)*.1
-    m.oct('Roof fin',[(y,13,21,72+z,80+z,2),(y+5,13,21,72+z,80+z,2)],'trim')
-# Three engines only. The port cabin's aft termination is sealed.
-for x,z,end,r,label in [(-7,37,390,34,'Port'),(73,34,385,36,'Starboard'),(31,-39,361,34,'Lower')]:
-    m.tube('Drive core',x,z,[(241,r*.95),(330,r*.96),(344,r)],'steel')
-    m.tube('Drive jacket',x,z,[(269,r*1.04),(278,r*1.15),(335,r*1.15),(341,r*1.02)],'edge')
+    m.oct('Roof fin',[(y,-4,21,73+z,85+z,2),(y+5,-4,21,73+z,85+z,2)],'trim')
+# Two nozzles mirror across the mid-plane. The single starboard
+# nozzle and the barrel are exactly on it.
+for x,z,end,r,label in [(-10,40,384,32,'Upper'),(-10,-40,384,32,'Lower'),(46,0,440,33,'Centre')]:
+    m.tube('Drive core',x,z,[(241,r*.95),(330,r*.96),(end-38,r)],'steel')
+    m.tube('Drive jacket',x,z,[(269,r*1.04),(278,r*1.15),(end-51,r*1.15),(end-47,r*1.02)],'edge')
     m.engine(x,z,end,r,label+' drive')
-for x in [-48,77]:
-    m.tube('Shoulder spool',x,29,[(158,24),(169,29),(239,28),(249,22),(277,22)],'edge')
+for x in [-59,72]:
+    m.tube('Shoulder spool',x,33,[(158,24),(169,29),(239,28),(249,22),(277,22)],'edge')
     for y in [161,179,231,247]:
-        m.tube('Spool band',x,29,[(y,29),(y+5,30)],'steel',12)
-for s,label in [(-1,'Port'),(1,'Starboard')]:
-    m.oct('Ventral launcher',[(119,43*s,20,-82,-44,6),(209,43*s,22,-76,-42,8)],'edge')
-    m.socket(label+' ventral launcher_muzzle',[s*43,117,-71])
+        m.tube('Spool band',x,33,[(y,29),(y+5,30)],'steel',12)
+for side,label in [(-1,'Port'),(1,'Starboard')]:
+    m.oct('Ventral launcher',[(119,49*side,20,-99,-55,6),(209,49*side,22,-85,-42,8)],'edge')
+    m.socket(label+' ventral launcher_muzzle',[side*49,117,-89])
 
-# Single level port boom. Constant top and underside regardless of sweep.
+# The shared mid-plane is local Z=0, including the port boom's neutral axis.
 def foil(name,stations):
     return m.loft(name,[rect(a,b,b-[0,0,h],a-[0,0,h]) for a,b,h in stations])
-boom=foil('Level port boom',[(np.array([-205,136,36]),np.array([-205,249,36]),20),
-      (np.array([-135,140,36]),np.array([-135,258,36]),20),
-      (np.array([-49,149,36]),np.array([-49,263,36]),20)])
+boom=foil('Level port boom',[(np.array([-197,134,12]),np.array([-192,230,12]),24),
+      (np.array([-135,140,12]),np.array([-135,252,12]),24),
+      (np.array([-49,144,12]),np.array([-49,270,12]),24)])
 e('Boom trailing edge',boom[0,1],boom[1,1],[490,192,542,207])
 m.inset('Port outer panel',face(boom),.09,'edge')
 m.inset('Port inner panel',face(boom,1),.08,'edge')
-m.oct('Boom heel',[(129,-74,24,1,37,6),(243,-73,25,-2,35,6)],'edge')
-m.oct('Cabin joint',[(161,-170,22,18,45,7),(203,-170,22,17,50,6)],'edge')
-# A separate cockpit capsule on the boom. The roof and sill have different slopes.
-nose=station(-23,(280,257),(304,268),(310,275),(310,295),(285,282),(281,271))
-sill=station(8,(295,232),(325,247),(332,257),(331,290),(288,271),(288,246))
-belt=station(72,(311,220),(389,231),(395,254),(383,282),(314,253),(310,230))
-back=station(148,(356,181),(428,195),(438,217),(423,269),(360,240),(352,206))
-# Close the hidden cheek about the cabin centre. A forward-looking sill
-# follows the visible side, and the rear section seats inside the cap.
-belt[0]=[-285,72,63]
-belt[4:]=[[-274,72,-3],[-292,72,37]]
-back[0]=[-282,148,71]
-back[3]=m.at((423,269),0,-189)
-back[4:]=[[-286,122,-3],[-289,148,48]]
-cab=m.loft('Faceted port capsule',[nose,sill,belt,back])
-m.oct('Capsule keel',[(80,-241,36,-4,36,7),(134,-239,43,-3,34,8),
-                       (179,-239,42,6,36,8)],'edge')
-m.inset('Nose insert',nose,.26,'steel',[0,-1,0])
-m.inset('Lower cheek',face(cab,1,2),.1,'edge',[1,0,0])
-m.inset('Aft cheek',face(cab,2,2),.09,'edge',[1,0,0])
-canopy=m.loft('Capsule canopy',[
-    rect(sill[0],sill[1],sill[2],sill[-1]),
-    [*station(72,(338,177),(375,193),(390,231)),belt[0]],
-    [*station(140,(380,146),(422,163),(428,197)),[-282,140,71]]],'trim')
-for i in range(2):
-    m.inset('Pressure pane',face(canopy,i),.13,'glass')
-    for j in [1,3]:
-        q=face(canopy,i,j)
-        if i==0:q=q[[0,2,3]]
-        m.inset('Quarter pane',q,.16,'glass',[1 if j==1 else -1,0,0])
-m.chain('Far glazing',canopy[:,0],[295,232,338,177,380,146])
-m.chain('Near glazing',canopy[:,1],[325,247,375,193,422,163])
-m.chain('Glazing sill',canopy[:,2],[332,257,390,231,428,197])
+m.oct('Boom heel',[(125,-74,24,-19,19,6),(247,-73,25,-20,20,6)],'edge')
+m.oct('Cabin joint',[(161,-170,22,-10,25,7),(203,-170,22,-9,25,6)],'edge')
+m.grille('Port boom intake',rect([-95,125,14],[-64,125,14],[-64,125,-10],[-95,125,-10]),3,normal=[0,-1,0])
+
+# One continuous pressure hull. Every rail and pane is built from the same
+# starboard half-sections about a local centreline through the round end cap.
+first=len(m.parts)
+cx=m.cx
+g=m.groups
+def cheek(q,w):
+    return m.at(q,0,cx+w)
+def capsule(top,sill,belt,jaw):
+    right=np.array([top,sill,belt,jaw])
+    return np.vstack([reflect(top,cx),right,reflect(right[1:][::-1],cx)])
+def arch(name,q,w):
+    # Outer sill marks on the opposite side are hidden by the screen.
+    return mix(g[name],cheek(q,w),.91)
+chin=capsule(g['Nose'],cheek((310,275),20),cheek((311,287),20),g['Chin'])
+# A continuous rake through the two reconstructed endpoints keeps the
+# octagonal nose and its inset coplanar even at high magnification.
+chin[:,1]=np.interp(chin[:,2],[chin[4,2],chin[1,2]],[chin[4,1],chin[1,1]])
+cab=m.loft('Pressure hull',[
+    chin,
+    capsule(g['Front arch'],arch('Sill',(332,257),27),cheek((335,274),29),cheek((331,290),21)),
+    capsule(g['Screen arch'],arch('Belt',(390,231),44),cheek((395,252),49),cheek((383,282),36)),
+    capsule(g['Roof arch'],arch('Aft sill',(428,197),49),cheek((434,232),53),cheek((423,269),37))],'edge')
+shell=m.loft('Cabin aft shell',[cab[-1],
+    capsule(g['Roof arch']+[0,6,-2],arch('Cheek',(439,199),52),[cx+54,139,-18],[cx+37,149,-60]),
+    capsule(g['Aft roof'],arch('Side break',(494,167),52),[cx+54,227,-16],[cx+39,229,-56]),
+    capsule(g['Band roof'],[cx+54,241,42],[cx+54,241,-16],[cx+39,242,-54]),
+    capsule(g['Cap roof'],cheek((520,164),52),[cx+52,276,-15],[cx+36,274,-47])])
+# Flat front lip and dark inset above the tapered lower chin.
+nosePanel=mix(cab[0],cab[0].mean(0),.23)
+nosePanel[:,1]-=1.5
+m.loft('Nose insert',[nosePanel,nosePanel+[0,4,0]],'steel')
+m.inset('Nose recess',nosePanel,.22,'dark',[0,-1,0])
+m.inset('Cabin bonnet',face(cab),.2,'armour')
+for i in [1,2]:
+    q=face(cab,i)
+    m.inset('Pressure pane',q,.135,'glass',d=1.6)
+# The narrow mullion sits on exactly the same plane as the screen frame.
+m.rod('Glazing mullion',cab[1,:2].mean(0)+[0,0,1],cab[2,:2].mean(0)+[0,0,1],2,2.4,'trim')
+m.inset('Cabin roof hatch',patch(face(shell,1),.17,.83,.11,.68),.1,'edge')
+band=section(223,cx,56,-56,78,26,34)
+m.loft('Pressure band',[band,band+[0,11,0]],'steel')
+m.tube('Sealed aft cap',cx,0,[(258,42),(277,50),(324,49),(336,41),(342,31)],'steel',24)
+m.tube('Sealed plug',cx,0,[(339,30),(344,24)],'edge',24)
+one=len(m.parts)
+for i in [1,2]:
+    q=face(cab,i,1)
+    if i==1:q=q[[0,2,3]]
+    m.inset('Quarter pane',q,.14,'glass',[1,0,0],1.6)
+    m.inset('Lower cheek',face(cab,i,2),.12,'armour',[1,0,0])
+    m.inset('Chin rail',face(cab,i,3),.10,'edge',[1,0,-1])
+m.inset('Cabin side hatch',face(shell,1,1),.22,'edge',[1,0,1])
+m.inset('Cabin flank',face(shell,1,2),.14,'armour',[1,0,0])
+for part in m.parts[one:]:
+    m.parts.append(dict(part,v=reflect(part['v'],cx),name='Far '+part['name']))
+m.capsule=range(first,len(m.parts))
+for name,r,i,j in [('Nose',cab,0,1),('Chin',cab,0,4),('Front arch',cab,1,1),('Screen arch',cab,2,1),
+        ('Roof arch',cab,3,1),('Aft roof',shell,2,1),('Band roof',shell,3,1),('Cap roof',shell,4,1),
+        ('Sill',cab,1,2),('Belt',cab,2,2),('Aft sill',cab,3,2),('Cheek',shell,1,2),('Side break',shell,2,2)]:
+    measure(m,'capsule',name,r[i,(1-j)%8],r[i,j])
+m.chain('Far glazing',cab[1:,0],[295,232,338,177,380,146])
+m.chain('Near glazing',cab[1:,1],[325,247,375,193,422,163])
+m.chain('Glazing sill',cab[1:,2],[332,257,390,231,428,197])
 for i,t in enumerate([[295,232,325,247],[338,177,375,193],[380,146,422,163]]):
-    e('Cabin arch '+str(i),*canopy[i,:2],t)
-m.chain('Cabin jaw',cab[:,3],[310,295,331,290,383,282,423,269])
-e('Capsule pillar',*canopy[1,1:3],[375,193,390,231])
-e('Capsule nose',*nose[:2],[280,257,304,268])
+    e('Cabin arch '+str(i),*cab[i+1,:2],t)
+m.chain('Cabin jaw',cab[:,4],[310,295,331,290,383,282,423,269])
+e('Capsule pillar',*cab[2,1:3],[375,193,390,231])
+e('Capsule nose',*cab[0,:2],[280,257,304,268])
 e('Nose ramp',*cab[:2,0],[280,257,295,232])
-shell=m.oct('Cabin aft shell',[(142,-239,53,4,109,23,34),(243,-239,53,5,108,23,33),
-                                (276,-232,52,9,103,23,36)],'armour')
-m.oct('Pressure band',[(231,-239,55,3,113,24,34),(246,-239,55,3,112,24,34)],'steel')
-e('Capsule roof ridge',shell[0,1],shell[1,1],[422,163,479,133])
-e('Far capsule roof',shell[0,0],shell[1,0],[380,146,438,119])
-e('Capsule pressure band',*shell[1,1:3],[479,133,496,166])
-e('Capsule side seam',*shell[:2,2],[439,199,496,167])
-e('Cabin rear bevel',shell[2,1],shell[2,2],[503,127,520,164])
-m.inset('Cabin side hatch',face(shell,0,1),.27,'edge',[1,0,1])
-m.inset('Cabin roof hatch',patch(face(shell),.15,.88,.13,.62),.1,'edge')
-m.tube('Sealed aft cap',-235,55,[(265,42),(277,45),(311,44),(323,37),(327,28)],'steel',16)
-m.tube('Sealed plug',-235,55,[(325,27),(330,22)],'dark',16)
-# Each swept starboard arm has its own dihedral, chord and tip assembly.
-upper=foil('Upper starboard wing',[
-    (*level(32,(637,320),(742,269)),24),
-    (*level(65,(751,323),(812,282)),17),
-    (*level(106,(868,330),(904,298)),13)])
-lower=foil('Lower starboard wing',[
-    (*level(-49,(651,405),(707,343)),22),
-    (*level(-99,(715,459),(764,394)),18),
-    (*level(-165,(799,544),(845,500)),14)])
+e('Capsule roof ridge',shell[1,1],shell[2,1],[422,163,479,133])
+e('Far capsule roof',shell[1,0],shell[2,0],[380,146,438,119])
+e('Capsule pressure band',*shell[2,1:3],[479,133,496,166])
+e('Capsule side seam',*shell[1:3,2],[439,199,496,167])
+e('Cabin rear bevel',shell[4,1],shell[4,2],[503,127,520,164])
+
+# An identical reflected assembly includes skins, sockets, pod, ribs and gun.
+zmirror=np.array([1,1,-1])
+start=len(m.parts)
+# The heel is bevelled into the sleeve. The underside is determined by
+# visible lower-wing marks and reflected up, including the skew of the root.
+upper=m.loft('Upper starboard wing',[
+    rect(m.at((637,320),2,55),m.at((742,269),2,57),
+         m.at((707,343),2,-39)*zmirror,m.at((651,405),2,-40)*zmirror),
+    rect(g['Wing break'],g['Wing break heel'],
+         m.at((764,394),2,-72)*zmirror,m.at((715,459),2,-77)*zmirror),
+    rect(g['Tip leading'],mix(g['Tip trailing'],m.at((904,298),2,144),.6),
+         m.at((845,500),2,-129)*zmirror,m.at((799,544),2,-134)*zmirror)])
+for j in range(2):
+    for k,d in [(0,1),(2,-1)]:
+        m.inset('Upper wing panel',patch(face(upper,j,k),.07,.94,.06,.94),.055,'edge',[0,0,d],1.5)
+for i in range(2):
+    q=face(upper,i,3)
+    m.rod('Upper leading strip',mix(q[0],q[3],.09),mix(q[0],q[3],.92),3.2,3.8,'steel')
+# Each lip is reconstructed from all four pairs on the sleeve.
+heel=g['Root inner crest']+[-1.4,-1,0]
+toe=g['Root outer crest']+[-1.4,-1,0]
+inner=g['Root sill']
+outer=g['Root outer sill']
+socket=np.array([heel,toe,toe+[3,0,-4],outer+[3,0,4],outer,inner,inner+[-3,0,4],heel+[-3,0,-4]])
+seat=m.loft('Upper wing socket',[socket,section(246,103,30,27,64,6)],'edge')
+m.grille('Upper hinge grille',seat[0][[0,1,4,5]],3,normal=[0,-1,0],margin=.19)
+x,z=np.mean([g[q] for q in ['Pod axis','Muzzle','Sleeve','Tip rear axis']],0)[[0,2]]
+back=g['Pod axis'][1]
+tip=g['Muzzle'][1]
+pod=m.oct('Upper tip pod',[(back-2,x,15,z-16,z+16,5),(back+6,x-1,17,z-19,z+19,5,3.5),
+                (back+86,x+1,16,z-18,z+18,5,3.5),(back+95,x+2,13,z-14,z+14,5)],'edge')
+m.tube('Upper plug',x+2,z,[(back+90,11),(back+110,11),(back+116,9)],'steel',12)
+for j,d in [(0,1),(4,-1)]:m.inset('Upper pod hatch',face(pod,1,j),.26,'armour',[0,0,d])
+m.gun(x,z,tip,back+7,6.35,'Upper starboard')
+m.tube('Upper collar',x,z,[(back-8,8),(back-4,10),(back+2,11)],'steel',12)
+stop=len(m.parts)
+for part in m.parts[start:stop]:
+    m.parts.append(dict(part,v=part['v']*zmirror,name=part['name'].replace('Upper','Lower')))
+m.socket('Lower starboard_muzzle',m.sockets[-1]['p']*zmirror)
+m.oct('Wing hinge',[(140,87,20,-53,53,9),(226,83,24,-56,56,9)],'steel')
+m.oct('Strut seat',[(108,8,47,-46,-26,8),(181,8,61,-56,-19,10)],'steel')
+for name,q in [('Muzzle',np.array([x,tip,z])),('Pod axis',np.array([x,back,z])),
+    ('Sleeve',np.array([x,tip+.63*(back+7-tip),z])),('Tip rear axis',np.array([x+2,back+116,z])),
+    ('Root inner crest',seat[0,0]),('Root outer crest',seat[0,1]),
+    ('Root outer sill',seat[0,4]),('Root sill',seat[0,5]),('Wing break',upper[1,0]),
+    ('Wing break heel',upper[1,1]),('Tip leading',upper[2,0]),('Tip trailing',upper[2,1]),
+    ('Outer forward',pod[1,1]),('Outer lower',pod[1,3]),('Aft shoulder',pod[2,1]),
+    ('Aft chamfer',pod[2,3]),('Inner crown',pod[1,0]),('Inner heel',pod[2,0])]:
+    measure(m,'wing',name,q,q*zmirror)
+m.anchors['symmetry']=dict(wingParts=[start,stop],capsuleParts=list(m.capsule),centreX=cx,midplaneZ=0)
+lower=upper*zmirror
 for name,wing,frontLine,backLine in [
     ('Upper',upper,[637,320,751,323,868,330],[742,269,812,282,904,298]),
     ('Lower',lower,[651,405,715,459,799,544],[707,343,764,394,845,500])]:
-    m.chain(name+' leading edge',wing[:,0],frontLine)
-    m.chain(name+' trailing edge',wing[:,1],backLine)
-    for j in range(2):
-        m.inset(name+' wing panel',patch(face(wing,j),.1,.94,.06,.94),.09,'edge',d=1.6)
-    m.inset(name+' leading strip',patch(face(wing,0,3),.2,.72,.15,.86),.06,'steel',[0,-1,0])
-seat=m.oct('Upper wing socket',[(119,113,24,13,44,5,5,0,3),(246,103,30,1,35,6)],'edge')
-m.grille('Wing root intake',seat[0][[0,1,4,5]],3,normal=[0,-1,0],margin=.19)
-m.grille('Port boom intake',rect([-95,129,32],[-64,129,32],[-64,129,9],[-95,129,9]),3,normal=[0,-1,0])
-m.oct('Lower wing socket',[(112,106,26,-75,-38,6,5,0,-6),(233,95,30,-67,-33,7)],'edge')
-m.oct('Strut seat',[(108,8,47,-46,-26,8),(181,8,61,-56,-19,10)],'steel')
+    i,j=(0,1) if name=='Upper' else (3,2)
+    m.chain(name+' leading edge',wing[:,i],frontLine)
+    m.chain(name+' trailing edge',wing[:,j],backLine)
+    q=pod if name=='Upper' else pod*zmirror
+    i,j,k=(1,3,0) if name=='Upper' else (4,2,5)
+    e(name+' tip ridge',q[1,i],q[2,i],[888,327,931,296] if name=='Upper' else [815,548,859,511])
+    e(name+' tip outer chine',q[1,j],q[2,j],[891,354,933,323] if name=='Upper' else [819,568,860,533])
+    e(name+' tip inside ridge',q[1,k],q[2,k],[868,322,913,289] if name=='Upper' else [798,535,844,501])
 e('Upper socket lip',*seat[0,:2],[638,319,669,326])
-m.oct('Wing hinge',[(140,87,16,-56,31,9),(226,83,21,-54,29,9)],'steel')
-for name,x,z,a,b in [('Upper',345,93,30,152),('Lower',295,-176,24,144)]:
-    pod=m.oct(name+' tip pod',[(b-2,x,15,z-16,z+16,5),(b+6,x,18,z-18,z+18,6),
-                      (b+74,x+2,17,z-17,z+16,6),(b+83,x+2,13,z-14,z+14,5)],'edge')
-    m.tube(name+' plug',x,z,[(b+70,11),(b+95,11),(b+101,9)],'steel',12)
-    m.inset(name+' pod hatch',face(pod,1),.26,'armour')
-    m.gun(x,z,a,b+7,5.6,name+' starboard')
-    m.tube(name+' collar',x,z,[(b-8,8),(b-4,10),(b+2,11)],'steel',12)
-    e(name+' tip ridge',pod[1,1],pod[2,1],[888,327,931,296] if x>300 else [815,548,859,511])
-    e(name+' tip outer chine',pod[1,3],pod[2,3],[891,354,933,323] if x>300 else [819,568,860,533])
-    e(name+' tip inside ridge',pod[1,0],pod[2,0],[868,322,913,289] if x>300 else [798,535,844,501])
+m.region('Collar end',collar[0],'Heavy octagonal collar','Collar face','Muzzle collar','Long barrel','Auxiliary bush','Muzzle','Sleeve')
+m.region('Collar outer wall',face(collar,0,3),'Heavy octagonal collar','Collar side shield')
+m.region('Collar roof',face(collar,0,1),'Heavy octagonal collar','Collar cap')
+m.region('Recoil housing end',cover[0],'Raked recoil cover','Recoil bezel')
+m.region('Recoil housing roof',face(cover,0,1),'Raked recoil cover','Slide panel','Recoil ridge')
+m.region('Slide side',face(slide,1,2),'Octagonal slide','Slide flank')
+m.region('Truss opening',[front[0],left,roof[0,0],roof[0,1],front[2],front[1]],
+    'Port cage upright','Port cage rake','Starboard cage rake','Cage roof','Cage back','Triangular brace',
+    'Cage depth brace','Cage diagonal','Cage foot','Sill brace','Cage lower beam','Cage return beam',
+    'Cage upper beam','Truss floor','Aft hub','Lower hub','Shoulder spool','Spool band')
+m.region('Hub cheek',front[[1,2,3,4]],'Lower hub','Hub cheek','Cage return beam')
+m.region('Capsule nose',cab[0],'Pressure hull','Nose insert','Nose recess')
+m.region('Windscreen frame',face(cab,1),'Pressure hull','Pressure pane','Glazing mullion','Cabin bonnet')
+m.region('Skylight frame',face(cab,2),'Pressure hull','Pressure pane','Glazing mullion')
+m.region('Capsule roof',face(shell,1),'Cabin aft shell','Cabin roof hatch','Pressure band')
+m.region('Capsule shoulder',face(shell,1,1),'Cabin aft shell','Cabin side hatch','Pressure band')
+for label,sign in [('Upper',1),('Lower',zmirror)]:
+    i,j,k=(1,2,3) if label=='Upper' else (4,3,2)
+    m.region(label+' pod flank',np.stack([*pod[1,[i,j,k]],*pod[2,[k,j,i]]])*sign,label+' tip pod')
+symmetric_triangles([m.parts[i] for i in m.capsule]+m.parts[start:stop*2-start])
 m.finish()

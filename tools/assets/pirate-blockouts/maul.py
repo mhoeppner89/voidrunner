@@ -11,7 +11,7 @@ core=m.loft('Central ram',[sided(tip,p['keel']),sided(foot,[55,-354,-69]),
     sided(np.array([114,68,99]),[100,68,-93]),sided(np.array([111,191,66]),[104,191,-85]),
     sided(np.array([99,360,45]),[94,360,-61])])
 e('Ram crown',*core[0,:2],[158,546,231,586])
-e('Ram base',*core[0,2:],[236,635,165,598])
+e('Ram base',*core[0,2:],[236,634,165,591])
 e('Near ram slope',core[0,1],core[1,1],[231,586,264,524])
 e('Far ram slope',core[0,0],core[1,0],[158,546,202,486])
 m.inset('Ram plate',patch(face(core),.19,.81,0,.94),.03)
@@ -23,14 +23,21 @@ for i,t in enumerate([[202,486,264,524],[262,392,325,424],[320,352,389,384]]):
     e('Glazing arch '+str(i),*glass[i,:2],t)
 e('Side pillar',*glass[1,1:3],[325,424,350,475])
 m.loft('Canopy fairing',[glass[-1],sided(p['hatch'],np.array([66,-129,65]))])
-deck=m.oct('Stepped dorsal belt',[(-130,0,66,73,125,11,15,2),(-39,0,65,66,125,9,13),
-    (87,0,63,59,124,9,10),(141,0,56,52,94,9,10)],'armour')
-m.grille('Dorsal vanes',face(deck,2),6,normal=[0,0,1])
-m.inset('Flight hatch',patch(face(deck),.19,.83,.09,.82),.06,'edge')
-m.inset('Access panel',patch(face(deck,1),.10,.90,.38,.65),.04,'edge')
+# Broad first step, narrower raised spine and a separate return above the cooler.
+# Each tier has a vertical riser and a visible overhanging bevel.
+deck=m.oct('Stepped dorsal belt',[(-133,0,68,72,114,10,9,3),(-41,0,69,71,115,8,7),
+    (87,0,68,57,109,9,9),(144,0,63,54,94,8,8)],'edge')
+bridge=m.oct('Bridge step',[(-129,0,61,97,122,8,5,4),(-55,0,60,101,123,7,5),
+    (-38,0,58,102,125,6,6)])
+m.inset('Flight hatch',patch(face(bridge),.18,.82,.09,.89),.06,'edge',d=2)
+ridge=m.oct('Raised spine',[(-47,0,61,103,133,7,6,7), (69,0,64,100,134,8,6),
+    (86,0,65,96,135,8,6),(137,0,56,81,106,7,6)],'armour')
+m.grille('Dorsal vanes',face(ridge,2),6,normal=[0,0,1])
+m.inset('Access panel',patch(face(ridge),.08,.92,.3,.66),.04,'edge',d=3)
 m.oct('Rear spine',[(120,0,72,-37,89,13),(280,0,75,-40,91,9),(363,0,67,-55,74,10)],'edge')
 m.grille('Cooler',rect([-49,147,90],[49,147,90],[49,278,92],[-49,278,92]),7,normal=[0,0,1])
-m.engine(0,-29,407,58,'Centre drive')
+for y,z in [(245,96),(271,102)]:
+    m.oct('Cooler step',[(y,0,59,68,z,8,5,4),(y+32,0,59,68,z,8,5)],'edge')
 start=len(m.parts)
 m.oct('Chin lug',[(-413,25,6,-53,-9,2),(-399,25,8,-54,-4,2)],'edge')
 # Thin coaming blends into the steep cheeks and the two-faced shoulder step.
@@ -38,8 +45,8 @@ def cheek(a,b,base):
     return rect(a,b,base,[a[0],base[1],base[2]-5])
 c=m.loft('Rising cheek',[
     cheek(p['tipInner'],p['tipOuter'],p['tipFoot']),
-    cheek([54,-287,54],p['chine1'],m.at((390,643),0,130)),
-    cheek([51,-222,73],p['chine2'],m.at((438,605),0,132)),
+    cheek([54,-287,54],p['chine1'],p['cheekHeel']),
+    cheek([51,-222,73],p['chine2'],p['cheekFoot']),
     cheek([57,-130,99],p['bridge'],[128,-131,-80]),
     cheek([57,-54,97],[126,-54,105],[127,-54,-80]),
     cheek([57,114,96],[128,114,84],[129,114,-73])])
@@ -90,11 +97,15 @@ e('Saddle rake',*saddle[0,1:3],[560,349,635,421])
 e('Far saddle rake',*(saddle[0,1:3]*MIRROR),[371,261,302,265])
 e('Saddle ridge',*saddle[:,1],[560,349,639,310])
 e('Saddle skirt',*saddle[:,2],[635,421,711,378])
-m.oct('Tie down',[(-35,62,27,99,129,7), (0,62,27,99,130,7)],'edge')
+tab=m.oct('Tie down',[(-37,66,28,101,136,7,6,4), (0,66,27,101,136,7,6)],'edge')
+m.inset('Tie down plate',face(tab),.18,'armour')
 # Lateral launcher pods. Lofted octagons taper into a recessed shutter.
 m.oct('Pod strut',[(-78,214,21,-40,25,8),(68,212,24,-42,27,9)],'steel')
-r=m.oct('Ordnance pod',[(-112,252,31,-53,43,9),(-84,252,42,-76,55,17,29),
-                          (84,252,42,-76,55,17,29),(96,252,36,-63,51,13)],'edge')
+shutter=section(-112,252,29,-52,42,8)
+shutter[3]=p['podFoot']
+shutter[5]=p['podKeel']
+r=m.loft('Ordnance pod',[shutter,section(-84,252,42,-76,55,17,29),
+          section(84,252,42,-76,55,17,29),section(96,252,36,-63,51,13)],'edge')
 m.inset('Launch recess',r[0],.15,'dark',[0,-1,0],1)
 m.inset('Shutter',r[0],.25,'steel',[0,-1,0],2.5)
 for y in [-82,61]:
@@ -121,9 +132,28 @@ e('Far tower crown',*(drive[0,:2]*MIRROR),[571,163,514,141])
 e('Tower outer ridge',drive[1,1],drive[2,1],[781,231,860,181])
 e('Tower inside ridge',drive[1,0],drive[2,0],[716,205,794,154])
 e('Far tower ridge',drive[1,1]*MIRROR,drive[2,1]*MIRROR,[534,131,618,88])
+m.oct('Lower bell housing',[(298,123,53,-74,9,15),(388,123,54,-81,7,15),
+                             (429,123,48,-78,2,14)],'steel')
+m.oct('Lower engine collar',[(375,123,55,-83,9,16),(391,123,55,-83,9,16)],'edge')
 m.mirror(start)
 for s,label in [(-1,'Port'),(1,'Starboard')]:
-    m.engine(123*s,63,464,49,label+' drive')
+    m.engine(123*s,63,464,49,label+' upper drive')
+    m.engine(123*s,-39,454,43,label+' lower drive')
     m.gun(s*p['muzzle'][0],p['muzzle'][2],p['muzzle'][1],-373,12,label+' forward')
-    m.socket(label+' ordnance launcher_muzzle',[252*s,-116,-5])
+    m.socket(label+' ordnance launcher_muzzle',[252*s,-121,-5])
+m.region('Central ram face',core[0],'Central ram','Chin lug','Far Chin lug')
+m.region('Ram slope',face(core),'Central ram','Ram plate')
+m.region('Near nose end',c[0],'Rising cheek','Gun seat','Muzzle','Sleeve')
+m.region('Near cheek wall',face(c,0,1),'Rising cheek','Skirt')
+m.region('Cheek return',face(c,1,1),'Rising cheek','Skirt')
+rim=['Diagonal intake rim','Diagonal intake vane','Diagonal intake well']
+m.region('Diagonal intake rim',mouth,*rim)
+m.region('Diagonal intake opening',mix(mouth,mouth.mean(0),.16),*rim)
+m.region('Ordnance pod end',r[0],'Ordnance pod','Shutter','Launch recess')
+m.region('Ordnance pod flank',face(r,1,2),'Ordnance pod','Strap','Casing hatch')
+m.region('Windscreen frame',face(glass),'Canopy frame','Windshield')
+m.region('Skylight frame',face(glass,1),'Canopy frame','Skylight')
+m.region('Tower roof',face(drive,1),'Upper engine','Engine shell','Engine collar')
+m.region('Tower front bevel',face(drive,0,1),'Upper engine')
+m.region('Shoulder saddle',face(saddle,0,1),'Armoured saddle','Saddle plate')
 m.finish()

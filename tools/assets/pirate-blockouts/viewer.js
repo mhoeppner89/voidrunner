@@ -44,7 +44,7 @@ async function load(id){
  for(const p of data.parts.filter(p=>p.group==='hull')){
   const g=geometry(p,new THREE.Vector3());
   const mat=new THREE.MeshStandardMaterial({roughness:.8,metalness:.08,color:new THREE.Color(p.tone,p.tone,p.tone)});
-  const mesh=new THREE.Mesh(g,mat);mesh.name=p.name;group.add(mesh);
+  const mesh=new THREE.Mesh(g,mat);mesh.name=p.name;mesh.userData.partIndex=data.parts.indexOf(p);group.add(mesh);
  }
  for(const s of data.sockets.filter(s=>s.model)){
   const seat=new THREE.Group();seat.name=s.name;seat.position.copy(vector(s.position));group.add(seat);
@@ -65,10 +65,15 @@ async function load(id){
  const entry={group,data};
  cache.set(id,entry);return entry;
 }
-async function show(id,view){
+async function show(id,view,cabin=false){
  const {data,group}=await load(id);
  for(const entry of cache.values())entry.group.visible=entry.group===group;
- group.rotation.y=view==='hero'?(data.bearing??0):0;
+ group.rotation.set(0,0,0);
+ if(view==='hero'&&data.basis){
+  const axes=data.basis[0].map((_,i)=>vector(data.basis.map(row=>row[i])));
+  group.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(axes[0].negate(),axes[2],axes[1]));
+ }
+ for(const o of group.children)o.visible=!cabin||data.capsule.includes(o.userData.partIndex);
  const ref=$('img'),c=presets[id];
  ref.hidden=view!=='hero';
  if(!ref.hidden){ref.src=root+'.work/'+c.crop;await ref.decode()}
@@ -76,18 +81,21 @@ async function show(id,view){
  ren.setSize(w,h,false);
  cam=view==='hero'?lens:ortho;cam.zoom=1;
  if(cam===lens){
+  cam.clearViewOffset();
   const [right,down,forward]=c.worldToCamera.map(vector);
   cam.position.copy(vector(data.eye));cam.up.copy(down.negate());
   cam.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(right,cam.up,forward.negate()));
   focus.copy(vector(data.origin));
   cam.aspect=aspect;
   cam.fov=THREE.MathUtils.radToDeg(2*Math.atan(Math.max(375,500/aspect)/c.focal));
+  // Render the same rays at triple density for the detached cabin.
+  if(cabin){cam.setViewOffset(3000,2250,741,210,990,780);ren.setSize(990,780,false)}
  }else{
   const dirs={top:[0,1,0],side:[-1,0,0],front:[0,0,-1],rear:[0,0,1]};
   cam.up.set(0,view==='top'?0:1,view==='top'?-1:0);
   cam.position.set(...dirs[view]).multiplyScalar(70);cam.lookAt(0,0,0);cam.updateMatrixWorld(true);
   const bb=new THREE.Box3(),v=new THREE.Vector3();group.updateMatrixWorld(true);
-  group.traverse(o=>{if(o.isMesh){
+  group.traverseVisible(o=>{if(o.isMesh){
    const p=o.geometry.attributes.position;
    for(let j=0;j<p.count;j++)bb.expandByPoint(v.fromBufferAttribute(p,j).applyMatrix4(o.matrixWorld).applyMatrix4(cam.matrixWorldInverse));
   }});
@@ -158,5 +166,34 @@ function checkTurret(){
  yaw.rotation.y=pitch.rotation.x=0;draw();
  return a[0].equals(b[0])&&a[1].distanceTo(b[1])>.001&&b[1].equals(c[1])&&b[2].distanceTo(c[2])>.001;
 }
+// Read the actual visible solid at each half-pixel sample. Zero is sky.
+// The reserved high ID includes the separately articulated turret meshes.
+function visibleParts(id){
+ const w=2000,h=1500,pass=new THREE.WebGLRenderTarget(w,h);
+ const bg=scene.background,old=new Map();
+ scene.background=new THREE.Color(0);
+ cache.get(id).group.traverseVisible(o=>{
+  if(!o.isMesh)return;
+  old.set(o,o.material);
+  const k=(o.userData.partIndex??65534)+1;
+  o.material=new THREE.MeshBasicMaterial({color:new THREE.Color((k&255)/255,(k>>8)/255,0),toneMapped:false});
+ });
+ ren.setRenderTarget(pass);ren.render(scene,cam);
+ const pixels=new Uint8Array(w*h*4);ren.readRenderTargetPixels(pass,0,0,w,h,pixels);
+ ren.setRenderTarget(null);pass.dispose();scene.background=bg;
+ for(const [o,mat] of old){o.material.dispose();o.material=mat}
+ const out=document.createElement('canvas');out.width=w;out.height=h;
+ const ctx=out.getContext('2d'),im=ctx.createImageData(w,h);
+ for(let y=0;y<h;y++)im.data.set(pixels.subarray((h-y-1)*w*4,(h-y)*w*4),y*w*4);
+ ctx.putImageData(im,0,0);
+ draw();return out.toDataURL().split(',')[1];
+}
+function triptych(){
+ const out=document.createElement('canvas');out.width=3000;out.height=750;
+ const ctx=out.getContext('2d');
+ for(const x of [0,2000])ctx.drawImage($('img'),x,0);
+ ctx.drawImage(canvas,1000,0);ctx.globalAlpha=.5;ctx.drawImage(canvas,2000,0);
+ return out.toDataURL().split(',')[1];
+}
 await show(params.get('id')||'jackal','hero');
-window.review={show,overlay,checkTurret,checkProjection};
+window.review={show,overlay,checkTurret,checkProjection,visibleParts,triptych};

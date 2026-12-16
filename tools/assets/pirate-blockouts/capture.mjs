@@ -28,10 +28,21 @@ try {
     const error=await page.evaluate(i=>review.checkProjection(i),id);
     assert.ok(error<.001,'Camera mismatch '+error);console.log(id,'projection cross-check',error,'px');
     if(id==='reaver')assert.equal(await page.evaluate(()=>review.checkTurret()),true);
+    await writeFile(out+'/.work/'+id+'-ids.png',Buffer.from(await page.evaluate(i=>review.visibleParts(i),id),'base64'));
+    await writeFile(out+'/.work/'+id+'-model.png',Buffer.from(await page.evaluate(()=>document.querySelector('canvas').toDataURL().split(',')[1]),'base64'));
+    await writeFile(out+'/'+id+'-blockout-triptych.png',Buffer.from(await page.evaluate(()=>review.triptych()),'base64'));
     await writeFile(out+'/'+id+'-blockout-overlay.png',Buffer.from(await page.evaluate(()=>review.overlay()),'base64'));
    }
    if(view==='hero')await page.screenshot({path:out+'/'+id+'-blockout-match.png'});
    else await writeFile(out+'/'+id+'-blockout-'+view+'.png',Buffer.from(await page.evaluate(()=>document.querySelector('canvas').toDataURL().split(',')[1]),'base64'));
+  }
+  if(id==='longshot'){
+   for(const v of ['hero','front','side','top']){
+    await page.setViewportSize(v==='hero'?{width:2000,height:750}:{width:1100,height:820});
+    await page.evaluate(v=>review.show('longshot',v,true),v);
+    const image=await page.evaluate(()=>document.querySelector('canvas').toDataURL().split(',')[1]);
+    await writeFile(out+'/longshot-cockpit-'+v+'.png',Buffer.from(image,'base64'));
+   }
   }
   console.log('Captured',id);
  }

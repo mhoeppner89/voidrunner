@@ -9,8 +9,8 @@ def lip(a,w,h=31):
 # The chisel joins a raised coaming above a fluted grille.
 chin=p['bridgeNose']
 foot=p['glassFoot']
-core=m.loft('Keel',[lip(chin,43),lip(foot,48,70),lip(np.array([53,-122,40]),55,58),
-    lip(np.array([56,-9,41]),58,61),lip(np.array([66,119,38]),64,62),lip(np.array([75,281,24]),67,40)])
+core=m.loft('Keel',[sided(chin,p['chinFoot']+[0,-2,-3]),lip(foot,48,82),lip(np.array([53,-122,40]),55,76),
+    lip(np.array([56,-9,41]),58,79),lip(np.array([66,119,38]),64,79),lip(np.array([75,281,24]),67,53)])
 m.grille('Chin',core[0],10,True)
 e('Chin',*core[0,:2],[197,513,265,549])
 e('Nose glacis',core[0,0],core[1,0],[197,513,284,427])
@@ -22,7 +22,7 @@ for j,trace in enumerate([[284,427,374,329,430,297],[341,458,426,354,482,319]]):
 for i,t in enumerate([[284,427,341,458],[374,329,426,354],[430,297,482,319]]):
     e('Glazing arch '+str(i),*glass[i,:2],t)
 e('Quarter pillar',*glass[1,1:3],[426,354,455,411])
-sp=m.loft('Dorsal spine',[glass[-1],sided(p['hatch'],m.at((535,364),0,55)),
+sp=m.loft('Dorsal spine',[glass[-1],sided(p['hatch']+[0,0,2.4],m.at((535,364),0,55)),
                          sided(p['spine'],[56,125,34])])
 m.oct('Canopy coaming',[(-135,0,49,21,45,5),(-54,0,51,25,72,5),(-5,0,53,24,44,5)],'edge')
 m.chain('Spine',sp[:,1],[482,319,517,295,599,265])
@@ -34,13 +34,18 @@ for i in range(2):
 m.grille('Spine intercooler',rect([-40,126,41],[40,126,41],[40,272,26],[-40,272,26]),7,normal=[0,0,1])
 # Behind each matched top edge, carry the side down to the belly chine.
 start=len(m.parts)
-def fork(inner,outer,h):
-    return rect(inner,outer,outer+[0,1,-h],np.array(inner)+[0,1,-h])
-r=m.loft('Wedge prong',[fork(p['tipInner'],p['tipOuter'],30),
-    fork([51,-348,26],p['prow1'],34),fork([46,-267,34],p['prow2'],36),
-    fork([55,-116,26],p['prow3'],38),fork([49,-6,39],p['prow4'],40),
-    fork([50,116,37],np.array([206,122,25]),34),
-    fork([54,266,25],np.array([179,276,19]),32)])
+def fork(inner,outer,heel,h):
+    return rect(inner,outer,heel+[0,0,-2.5],np.array(inner)+[0,1,-h])
+r=m.loft('Wedge prong',[rect(p['tipInner'],p['tipOuter'],p['tipFoot']+[0,0,-2],p['innerFoot']),
+    fork([51,-348,26],p['prow1'],p['heel1'],44),fork([46,-267,34],p['prow2'],p['heel2'],55),
+    fork([55,-116,26],p['prow3'],p['heel3'],61),fork([49,-6,39],p['prow4'],p['heel4'],69),
+    fork([50,116,37],np.array([206,122,25]),np.array([205,122,-17]),57),
+    fork([54,266,25],np.array([179,276,19]),np.array([178,276,-17]),48)])
+# A deep centre keel and a second chine below the visible wall. The slope
+# carries into the shadow on the underside without a vertical slab at the lip.
+m.loft('Lower chine',[rect(q[3]+[0,0,4],q[2]+[0,0,4],
+    mix(q[2],q[3],.29)+[0,0,-h],q[3]+[0,0,-h*.5])
+    for q,h in zip(r,[2,6,9,13,14,10,6])],'edge')
 m.chain('Near prow',r[:5,1],[217,630,326,585,416,548,538,497,648,454])
 m.chain('Far prow',r[:5,1]*MIRROR,[83,545,145,481,196,426,264,356,319,293])
 m.chain('Belly',r[:5,2],[218,657,327,615,415,579,536,529,646,487])
@@ -73,12 +78,14 @@ e('Wing tip',*w[-1,:2],[873,564,934,510])
 e('Far wing tip',*(w[-1,:2]*MIRROR),[222,249,290,212])
 e('Far wing leading edge',w[2,0]*MIRROR,w[-1,0]*MIRROR,[289,269,222,249])
 m.inset('Outer wing panel',face(w,2),.095,'edge')
-m.inset('Tip cap',patch(face(w,2),.01,.99,.909,.999),.025,'trim',d=2)
+# The broad spanwise break feeds into a short obliquely cut terminal chord.
+tipcap=m.loft('Swept tip cap',[w[-1],wing(mix(tip,rear,.31)+[7,0,-1],
+                 mix(tip,rear,.68)+[9,0,-1],9,8)],'edge')
 m.inset('Inner wing panel',face(w,0),.09,'armour')
 # Trapezoidal inlet. Its heel leads the crown. The outboard side leans.
 def intake(topIn,topOut,a,b):
     return rect(topIn,topOut,a,b)
-inner=m.at((584,336),0,65)
+inner=m.at((588,333),0,75)
 outer=p['scoopOuter']
 throat=intake(p['scoopRoof'],p['scoopCrown'],outer,inner)
 intakes=m.loft('Intake trunks',[throat,
@@ -99,11 +106,24 @@ m.inset('Access hatch',patch(face(intakes,0,1),.19,.76,.58,.87),.12,'steel',[1,0
 m.oct('Drive saddle',[(60,125,57,-4,45,9),(246,125,63,-26,59,12),(314,125,59,-24,57,12)],'edge')
 m.oct('Drive clamp',[(278,125,63,-23,102,19),(317,125,61,-22,100,16)],'edge')
 m.oct('Spine rail',[(110,44,9,24,88,4),(246,42,8,18,77,4)],'edge')
-m.oct('Ventral launcher',[(-52,140,21,-45,-6,6), (83,140,22,-39,4,7)],'edge')
-m.tube('Launcher mouth',140,-32,[(-55,11),(-50,12)],'dark',10)
+m.oct('Ventral launcher',[(-52,140,21,-61,-17,6), (83,140,22,-52,-5,7)],'edge')
+m.tube('Launcher mouth',140,-48,[(-55,11),(-50,12)],'dark',10)
 m.mirror(start)
 for s,label in [(-1,'Port'),(1,'Starboard')]:
     m.gun(s*p['muzzle'][0],p['muzzle'][2],p['muzzle'][1],-444,9.3,label+' prong')
     m.engine(125*s,37,342,51,label+' drive')
-    m.socket(label+' rocket launcher_muzzle',[140*s,-56,-32])
+    m.socket(label+' rocket launcher_muzzle',[140*s,-56,-48])
+m.region('Near prong end',r[0],'Wedge prong','Lower chine','Muzzle','Sleeve')
+m.region('Far prong end',r[0]*MIRROR,'Far Wedge prong','Far Lower chine','Muzzle','Sleeve')
+for i in range(3):
+    m.region('Prong outer wall '+str(i+1),face(r,i,1),'Wedge prong','Side port')
+m.region('Side intake surround',face(r,3,1),'Wedge prong','Side inlet throat','Side inlet vane')
+m.region('Chin grille',core[0],'Keel','Chin throat','Chin vane')
+m.region('Nose glacis',face(core),'Keel','Service plate')
+m.region('Windscreen frame',face(glass),'Canopy frame','Windshield')
+m.region('Skylight frame',face(glass,1),'Canopy frame','Skylight')
+for pre,name,side in [('', 'Near scoop mouth',1),('Far ','Far scoop visible lip',MIRROR)]:
+    m.region(name,throat*side,*[pre+t for t in ['Intake trunks','Raked intake throat','Raked intake vane']])
+m.region('Nacelle roof',face(intakes),'Intake trunks','Crown plate','Drive clamp')
+m.region('Wing leading wall',face(w,0,3),'Cranked wing')
 m.finish()

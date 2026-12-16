@@ -57,6 +57,7 @@ class Hull(View):
         self.sockets=[]
         self.group='hull'
         self.anchors={}
+        self.regions=[]
     def socket(self,name,position,**props):
         self.sockets.append(dict(name=name,p=np.array(position),**props))
     def mirror(self,start):
@@ -125,6 +126,9 @@ class Hull(View):
                        (a+.33*delta,r*.85),(b,r*.85)],'steel',12)
         self.tube('Sleeve',x,z,[(a+delta*.63,r*.9),(a+delta*.68,r*1.22),(b,r*1.24)],'trim',12)
         self.socket(label+'_muzzle',[x,a-.2,z])
+    def region(self,name,points,*parts):
+        """Outer mesh corners and the solids that belong to this visible region."""
+        self.regions.append(dict(name=name,world=np.array(points),parts=parts))
     def edge(self,name,a,b,trace):
         self.edges.append(dict(name=name,world=np.array([a,b]),trace=np.reshape(trace,(2,2))))
     def chain(self,name,points,trace):
@@ -146,6 +150,10 @@ class Hull(View):
                 for a,b in zip(f,f[1:]+f[:1]):
                     lookup[key(part['v'][a]),key(part['v'][b])]=[i,a,b]
                     lookup[key(part['v'][b]),key(part['v'][a])]=[i,b,a]
+        vertices={key(v):(i,j) for i,p in enumerate(self.parts) for j,v in enumerate(p['v'])}
+        for region in self.regions:
+            region['source']=[vertices[key(v)] for v in region['world']]
+            region['projected']=self.project(region['world'])
         for e in self.edges:
             e['source']=lookup[key(e['world'][0]),key(e['world'][1])]
             a,b=self.project(e['world'])
@@ -157,11 +165,15 @@ class Hull(View):
         self.edges.sort(key=lambda e:-max(e['meanPx']/6,e['angleDeg']/3))
         print(self.ship,len(self.parts),'solids',len(self.pairs),'pairs',len(self.edges),'edges',
               sum(not e['pass'] for e in self.edges),'misses',np.round((mx-mn)*scale,2))
+        vertices={key(v):(i,j) for i,p in enumerate(self.parts) for j,v in enumerate(p['v'])}
+        for region in self.regions:
+            region['source']=[vertices[key(v)] for v in region['world']]
+            region['projected']=self.project(region['world'])
         for e in self.edges:
             if not e['pass']:print(e['name'],np.round([e['angleDeg'],e['meanPx']],2),e['projected'].round(1).ravel())
         digest=sha256(FROZEN.read_bytes()).hexdigest()
         save(self.ship+'-edges.json',dict(cameraSHA256=digest,scale=scale,origin=origin,pairs=self.pairs,
-            anchors=self.anchors,edges=self.edges),True)
+            anchors=self.anchors,edges=self.edges,regions=self.regions),True)
         save('.work/'+self.ship+'.json',dict(id=self.ship,scale=scale,origin=origin,eye=self.eye,
             parts=self.parts,sockets=self.sockets,cameraSHA256=digest))
 

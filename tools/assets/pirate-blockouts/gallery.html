@@ -18,7 +18,7 @@ figure{margin:0}img{display:block;width:100%;height:auto}
 .caption span{padding-left:12px;border-left:2px solid #bd7953}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.grid img{height:clamp(130px,16vw,256px);object-fit:contain;background:#19262d}
 .grid figcaption{color:var(--quiet);padding-top:7px}.grid a:hover img{outline:1px solid var(--rust)}
-#fleet p{margin:10px 0 22px}.hero img{background:#121d24}.hero.overlay{max-width:1000px;margin:auto}.overlay .caption{grid-template-columns:1fr}.overlay .caption span:first-child{display:none}
+#fleet p{margin:10px 0 22px}.hero img{background:#121d24}.hero.overlay{max-width:1000px;margin:auto}.overlay .caption{grid-template-columns:1fr}
 @media(max-width:800px){nav b{display:none}nav{justify-content:space-between}nav a{font-size:12px}.grid{grid-template-columns:1fr 1fr}.meta{width:100%;text-align:left}section>div{gap:6px}.intro{padding-top:28px}.bar{gap:9px}.bar a,button,figcaption{font-size:10px}.grid img{height:32vw}section{padding:24px 0}}
 .hero a{display:block;position:relative}.hero svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .hero{scroll-margin:72px}details{margin-top:22px;border:1px solid var(--line);padding:16px}
@@ -32,9 +32,9 @@ td button{font:inherit;text-transform:none;color:inherit;letter-spacing:0;border
 @media(max-width:600px){table{font-size:11px}details{padding:10px}h1{font-size:39px}}
 </style></head>
 <body><header><nav><b>VOIDRUNNER</b>@@links@@</nav></header>
-<main><div class="intro"><small>NPC fleet &nbsp; / &nbsp; Geometry review 03</small><h1>Pirate fighters</h1>
-<p>Each drawing and model share a 1000 × 750 frame. Use Overlay to check the visible model edges in cyan and the outline in gold. Open any image for full resolution.</p>
-<p><a class="file" href="REPORT.md">Camera and edge report ↗</a><a class="file" href="cameras.json">Frozen cameras ↗</a></p></div>
+<main><div class="intro"><small>NPC fleet &nbsp; / &nbsp; Geometry review 03B</small><h1>Pirate fighters</h1>
+<p>Each drawing and model share a 1000 × 750 frame. Use Overlay to check the visible model edges in cyan and the outline in gold. The triptych adds a 50% blend. Silhouette shows shared area in grey, drawing only in gold and model only in cyan. Open any image for full resolution.</p>
+<p><a class="file" href="REPORT.md">Camera, edge and face report ↗</a><a class="file" href="cameras.json">Frozen cameras ↗</a></p></div>
 @@sections@@
 </main>
 <script>
@@ -43,15 +43,31 @@ for(const s of document.querySelectorAll('section')){
  if(location.protocol.startsWith('http'))orbit.hidden=false;
  const modes=s.querySelectorAll('[data-view]');
  function setView(view){
-  const one=view!=='match';
+  const one=view!=='match'&&view!=='triptych';
   svg.replaceChildren();
   hero.classList.toggle('overlay',one);
   img.parentElement.href=img.src=s.id+'-blockout-'+view+'.png';
   img.alt=s.querySelector('h2').textContent+' '+view;
-  hero.querySelector('.caption span:last-child').textContent=one?(view==='overlay'?'Visible model edges over the drawing':'Orthographic views'):'Grey block-out';
+  const captions={overlay:['Visible model edges over the drawing'],silhouette:['Gold · drawing only / Cyan · model only / Grey · shared'],
+   'four-view':['Orthographic views'],triptych:['Original drawing','Grey block-out','50% blend'],match:['Original drawing','Grey block-out']};
+  const strip=hero.querySelector('.caption');
+  strip.style.gridTemplateColumns='repeat('+captions[view].length+',1fr)';
+  strip.replaceChildren(...captions[view].map(text=>{const span=document.createElement('span');span.textContent=text;return span}));
   for(const other of modes)other.setAttribute('aria-pressed',String(other.dataset.view===view));
  }
  for(const b of modes)b.onclick=()=>setView(b.dataset.view);
+ for(const b of s.querySelectorAll('[data-face]'))b.onclick=()=>{
+  setView('overlay');
+  img.parentElement.href=img.src=s.dataset.ref;
+  hero.querySelector('.caption span:last-child').textContent=b.textContent+'   /   Gold trace   ·   Cyan visible area';
+  const [outline,[path,x,y,width,height]]=JSON.parse(b.dataset.face);
+  const mask=document.createElementNS(svg.namespaceURI,'image');
+  for(const [key,value] of Object.entries({href:path,x,y,width,height}))mask.setAttribute(key,value);
+  const border=document.createElementNS(svg.namespaceURI,'polygon');
+  for(const [key,value] of Object.entries({points:outline.map(p=>p.join(',')).join(' '),fill:'none',stroke:'#ffb942','stroke-width':2}))border.setAttribute(key,value);
+  svg.append(mask,border);
+  hero.scrollIntoView({block:'center'});
+ };
  for(const b of s.querySelectorAll('[data-edge]'))b.onclick=()=>{
   setView('overlay');
   img.parentElement.href=img.src=s.dataset.ref;
