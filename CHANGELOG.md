@@ -4,6 +4,7 @@
 - Abandoned ships drift. Shoot one for ordinary wreck salvage without losing standing. Boarding is gone, including on disabled capital ships.
 - Traders and miners can run, drop cargo or pay. The flight log tells you what they left behind.
 - Rin teaches pod recovery in the prologue. Ash Moth’s pod waits for you and releases the guaranteed launcher when you collect it.
+- The Hestia is your starter ship (T0). Your first purchase parks it in storage instead of trading it in. Helios Verge sells the Balor and the Loki (now 50,000 cr), and Rookhaven keeps the Mercury as the only tier II hull in the home system.
 
 ## 0.8.2su — Boss Njords
 
