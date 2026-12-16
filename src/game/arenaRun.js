@@ -116,7 +116,7 @@ export const RUN_ACTS=[
   level("Brigid","mourning-center","Intercept the Brigid and its escorts. Its drone hangar supplies repairs.",[
     group(novice('mule'),veteran('torsas')),
     group(veteran('atlas')),
-    group(capital('caravan','veteran'),novice('wayfarer'))]),
+    group(capital('caravan','veteran'),veteran('speedster'))]),
   level("Red Brigid","verge-lanes","Red Brigid launches four Balors. Disable its hangars to stop replacements.",[
     group(veteran('demon'),novice('speedster')),
     group(capital('rookery','veteran')),

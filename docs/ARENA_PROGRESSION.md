@@ -60,7 +60,7 @@ The arrows mark authored arrivals. N, V and A stand for novice, veteran and ace.
 | 6 | Freight lane | foundry-lanes | Argo N + Loki V (1) + Loki N → Freya V (1) + Loki V + Loki N → Argo V + Freya V (1) + Loki V (1) | Clear |
 | 7 | Claim jumpers | shardbelt-heart | Gaia V + Hestia N → Gaia N + Freya V (1) → Gaia V + Hestia V + Hestia V | Clear |
 | 8 | Convoy | pale-rings | Gaia V + Freya V + Argo V → Njord N + Hestia V + Loki V → Freya V + Hestia N | Stop Njord |
-| 9 | Brigid | mourning-center | Argo N + Freya V → Atlas Hauler V → Brigid V + Hestia N | Clear |
+| 9 | Brigid | mourning-center | Argo N + Freya V → Atlas Hauler V → Brigid V + Loki V | Clear |
 | 10 | Red Brigid | verge-lanes | Morrigan V + Loki N → Red Brigid V → Balor V + Balor N | Destroy carrier and launched fighters |
 | 11 | Patrol shift | acheron-horizon | Tyr V (1) + Loki N → Tyr V + Loki V → Tyr V + Thor V + Loki N | Clear |
 | 12 | Courier run | crucible | Tyr V (1) + Loki V → Thor V (1) + Loki V + Tyr V → Thor V + Tyr V + Loki V | Clear |

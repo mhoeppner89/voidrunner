@@ -59,7 +59,7 @@ function picketSeat(node,kind,label,position){
     return {...seat(node,kind,label,position),restDirection:[0,0,-1]};
 }
 export const CORVETTES={
-    siege:{name:'Heimdall',shield:250,hull:800,speed:22,turn:Math.PI/18,preferredRange:1200,role:'patrol',faction:'alliance',
+    siege:{name:'Heimdall',shield:500,hull:2400,speed:22,turn:Math.PI/9,veteranTurrets:true,preferredRange:1200,role:'patrol',faction:'alliance',
         mounts:[moduleMount('capacitor','LANCE CAPACITOR',[0,7,12.25],[3.47,3.98,7.96],120),
             moduleMount('rangefinder','RANGEFINDER',[0,10.21,23.9],[.8,.49,1.1],80),
             moduleMount('generator','SHIELD GENERATOR',[0,-4,12.8],[6.55,2.11,10.3],100,down),
@@ -76,12 +76,12 @@ export const CORVETTES={
         readout:'TURRETS {turrets}/3 · PODS {pods}/6'},
     // standoffCruise: share of top speed a corvette keeps on its broadside
     // orbit once in range, so it keeps manoeuvring instead of parking.
-    ironjaw:{name:'Red Njord',shield:500,hull:2400,speed:30,standoffCruise:.5,role:'escort',faction:'pirates',mounts:[bridge,dorsal,...broadsides,generator,...engines,booster],
+    ironjaw:{name:'Red Njord',veteranTurrets:true,shield:500,hull:2400,speed:30,standoffCruise:.5,role:'escort',faction:'pirates',mounts:[bridge,dorsal,...broadsides,generator,...engines,booster],
         readout:'GUNS {guns}/2 · TURRETS {turrets}/2'},
     // Missile artillery: shells the pilot from range; a fast crossing pass
     // breaks its lock, and nothing launches without one (bargeLaunchers.js).
     // It crawls while locking and relocates at full speed after each salvo.
-    barge:{name:'Red Njord Barrage',shield:400,hull:2000,speed:25,standoffCruise:.3,role:'escort',faction:'pirates',preferredRange:900,
+    barge:{name:'Red Njord Barrage',veteranTurrets:true,shield:400,hull:2000,speed:25,standoffCruise:.3,role:'escort',faction:'pirates',preferredRange:900,
         mounts:[bargeDish,{...lifted(dorsal)},lifted(generator),...engines.map(lifted),...bargeRacks],
         readout:'RACKS {racks}/6'},
 };
@@ -113,7 +113,7 @@ export const SKIDBLADNIR_LAUNCH={fighter:'speedster',sockets:SKIDBLADNIR_LAUNCH_
     bays:[1,2,3].flatMap(i=>['port','starboard'].map(side=>({subsystem:`bay_${side}_${i}`,socket:`launch_${side}_${i}`}))),
 };
 export const TRAFFIC_HULLS={...CORVETTES,
-    caravan:{name:'Brigid',capitalClass:'frigate',shield:500,hull:2000,speed:20,turn:.15,regen:10,cargoHolds:4,
+    caravan:{name:'Brigid',capitalClass:'frigate',veteranTurrets:true,shield:800,hull:3000,speed:20,turn:.15,regen:10,cargoHolds:4,
         role:'trader',faction:'independents',dronePort:[0,7.81,-3.9],readout:'TURRETS {turrets}/4 · STACKS {stacks}/4',
         mounts:[...frigateSystems,seat('mount_laser_ventral','laser','VENTRAL LASER',[0,-5.85,-22],down),
             {node:'drone_hangar',kind:'hangar',label:'DRONE HANGAR',hull:160,normal:up,position:[0,7.81,-3.9],hitShape:'box',hitHalfExtents:[4.6,2.2,6.1],hitCenterOffset:[0,-2.7,1.9]},

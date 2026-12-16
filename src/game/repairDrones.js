@@ -129,7 +129,9 @@ export function applyDroneRepair(session,owner,unit,dt,state){
  if(session.lineBlocked?.(state.start,state.end,target===session.save.player?'player':target.id))return 0;
  const stats=owner===session.save.player?session.playerStats():owner.combatFit?.stats;
  if(!stats)return 0;
- const amount=Math.max(0,Math.min(maximum(session,target)-target.hull,DRONE_TYPES.repair.repairRate*dt,
+ // Brigid deploys both drones together. Accelerate only work in contact.
+ const rate=DRONE_TYPES.repair.repairRate*(owner.brigidRelief?2:1);
+ const amount=Math.max(0,Math.min(maximum(session,target)-target.hull,rate*dt,
   ((owner.energy??0)-stats.energyCapacity*.2)/DRONE_TYPES.repair.energyPerHull));
  if(amount>0){target.hull+=amount;owner.energy-=amount*DRONE_TYPES.repair.energyPerHull;unit.repairing=true;}
  return amount;

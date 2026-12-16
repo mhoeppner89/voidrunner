@@ -10,6 +10,7 @@ import {convoyTraffic,raidCorvette} from '../../src/game/corvetteMounts.js';
 import {updateCorvetteWeapons,updateCapitalBroadsideAttack} from '../../src/game/capitalCombat.js';
 import {segmentShipColliderHit} from '../../src/game/shipCollision.js';
 import {LAUNCHERS,CORVETTE_BROADSIDE,ROOKERY_BROADSIDE,WEAPON_DAMAGE_SCALE} from '../../src/game/weapons.js';
+import {PDC_TURRET,updateAutomaticTurrets} from '../../src/game/turrets.js';
 import {seededRandom} from '../../src/game/random.js';
 
 function stage(variant,arena=false){
@@ -169,7 +170,7 @@ test('traffic frigates retain their own hull stats and lose a third of thrust pe
     for(const variant of ['caravan','rookery'])for(const arena of [false,true]){
         const {s,ship,mounts}=stage(variant,arena);
         assert.equal(ship.capitalClass,'frigate');
-        assert.deepEqual([ship.maxShield,ship.maxHull,ship.speed,ship.turnRate],[500,variant==='caravan'?2000:2400,20,.15]);
+        assert.deepEqual([ship.maxShield,ship.maxHull,ship.speed,ship.turnRate],variant==='caravan'?[800,3000,20,.15]:[500,2400,20,.15]);
         const cycle=mounts.filter(m=>m.targetable);
         assert.deepEqual(cycle.map(m=>m.kind).sort(),[...(variant==='rookery'?['bay','bay','bay','bay']:[]),'engine','engine','engine','generator','generator']);
         ship.shield=0;
@@ -308,5 +309,40 @@ test('hovering over a Njord draws close fire until its deck guns are stripped',(
         const before={...shots};
         for(const m of mounts)if(m.kind==='pdc'||m.kind==='laser')ship.capitalMountHull[m.index]=0;
         fire();assert.deepEqual(shots,before);
+    }
+});
+
+test('Heimdall and Brigid use veteran acquisition and independent gun aim inside 400',()=>{
+    for(const variant of ['siege','caravan']){
+        const {s,ship,mounts}=stage(variant,true);
+        Object.assign(ship,{hostile:true,targetId:'player',pilot:{tier:'novice'}});
+        s.save.player.position=[0,350,0];s.save.world.time=0;
+        const beams=[],bursts=new Map();
+        s.fireBeam=(_id,_weapon,_start,ray,key)=>beams.push(key);
+        s.spawnGunProjectile=(_id,w,_start,_ray,_v,_target,key)=>{
+            assert.equal(w.damageFlat,PDC_TURRET.damageFlat);
+            if(!bursts.has(key))bursts.set(key,[]);
+            bursts.get(key).push(s.save.world.time);
+        };
+        const tick=()=>updateAutomaticTurrets(s,ship,ship.id,1/60);
+        tick();
+        const guns=mounts.filter(m=>['pdc','laser'].includes(m.kind)&&m.normal[1]>0);
+        const states=guns.map(m=>ship.turretRuntime[m.index]);
+        for(const state of states)assert.equal(state.acquireAt,.3);
+        for(let i=1;i<=150;i++){s.save.world.time=i/60;tick();}
+        assert.equal(new Set(beams).size,variant==='siege'?2:1);
+        assert.ok(states.every(state=>state.aimRng));
+        assert.equal(new Set(states.map(state=>state.aimRng)).size,states.length);
+        assert.equal(bursts.size,variant==='caravan'?2:0);
+        for(const times of bursts.values()){
+            assert.ok(times.length>PDC_TURRET.burstSize);
+            for(let i=1;i<=PDC_TURRET.burstSize;i++){
+                const expected=(i===PDC_TURRET.burstSize?PDC_TURRET.burstPause:PDC_TURRET.shotInterval)/2;
+                assert.ok(Math.abs(times[i]-times[i-1]-expected)<=1/60+1e-9);
+            }
+        }
+        ship.targetId=undefined;tick();
+        ship.targetId='player';s.save.player.position=[0,420,0];tick();
+        for(const state of states)assert.equal(state.acquireAt,s.save.world.time+.45);
     }
 });
