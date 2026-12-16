@@ -5,6 +5,7 @@ import {readFile,writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import * as T from '../../vendor/three.module.min.js';
 import {buildGlbScene} from '../../src/game/glbLoader.js';
+import {REVIEW_FIGHTERS} from './review-fighters.mjs';
 import {SCHEMATIC_DETAILS} from './ship-schematic-details.mjs';
 import {GLB_SHIP_CONFIG} from '../../src/game/render.js';
 globalThis.createImageBitmap=async()=>({width:1,height:1}); // Geometry only; no texture decode needed.
@@ -26,7 +27,8 @@ function loopsFor(edges){const key=p=>p.join(','),next=new Map(),used=new Set(),
 function simplify(points,tolerance=1.2){if(points.length<=2)return points;const a=points[0],b=points.at(-1),dx=b[0]-a[0],dy=b[1]-a[1],len=dx*dx+dy*dy;let max=0,index=0;for(let i=1;i<points.length-1;i++){const p=points[i],t=len?Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/len)):0,d=(p[0]-a[0]-t*dx)**2+(p[1]-a[1]-t*dy)**2;if(d>max){max=d;index=i;}}return max>tolerance*tolerance?[...simplify(points.slice(0,index+1),tolerance).slice(0,-1),...simplify(points.slice(index),tolerance)]:[a,b];}
 function halfContours(loops,axis){const result=[];for(const loop of loops){const right=loop.map((p,i)=>(p[0]+loop[(i+1)%loop.length][0])/2>axis);if(right.every(Boolean)){const k=Math.floor(loop.length/2),points=[...simplify(loop.slice(0,k+1)).slice(0,-1),...simplify([...loop.slice(k),loop[0]]).slice(0,-1)];result.push({points,closed:true});continue;}for(let i=0;i<loop.length;i++)if(right[i]&&!right[(i-1+loop.length)%loop.length]){let points=[loop[i]],j=i;do{points.push(loop[(j+1)%loop.length]);j=(j+1)%loop.length;}while(right[j]&&j!==i);result.push({points:simplify(points),closed:false});}}return result;}
 const profiles={},evidence=[];
-for(const[id,config]of Object.entries(GLB_SHIP_CONFIG)){
+const review=process.argv.includes('--review-fighters');
+for(const[id,config]of Object.entries(review?REVIEW_FIGHTERS:GLB_SHIP_CONFIG)){
  const path=config.path??`assets/models/ships/${config.file}`,bytes=await readFile(path),root=await buildGlbScene(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength));root.rotation.y=config.yaw;root.updateMatrixWorld(true);
  const tris=[],glass=[];root.traverse(o=>{if(!o.isMesh)return;const pos=o.geometry.attributes.position,index=o.geometry.index,mat=Array.isArray(o.material)?o.material:[o.material],groups=o.geometry.groups.length?o.geometry.groups:[{start:0,count:index?.count??pos.count,materialIndex:0}];for(const group of groups){for(let i=group.start;i<group.start+group.count;i+=3){const tr=[0,1,2].map(k=>{const v=new T.Vector3().fromBufferAttribute(pos,index?index.getX(i+k):i+k).applyMatrix4(o.matrixWorld);return[v.x,v.z];});tris.push(tr);if(mat[group.materialIndex]?.name.startsWith('VR_Canopy'))glass.push(tr);}}});
  let half=0,z0=Infinity,z1=-Infinity;for(const tr of tris)for(const[x,z]of tr){half=Math.max(half,Math.abs(x));z0=Math.min(z0,z);z1=Math.max(z1,z);}const length=z1-z0,unit=length/192,w=2*Math.ceil(half/unit)+4,h=196,cols=2*Math.ceil(half/(length/42))+2,rows=44;
@@ -35,7 +37,12 @@ for(const[id,config]of Object.entries(GLB_SHIP_CONFIG)){
  const contours=config.authoredPaint?loops.map(loop=>({points:simplify([...loop,loop[0]],1).slice(0,-1).map(convert),closed:true})):halfPaths.filter(c=>c.points.length>2).flatMap(({points,closed})=>{const a=points.map(convert);return [{points:a,closed},{points:a.map(([x,z])=>[+(cols-x).toFixed(4),z]),closed}];});
  const low=raster(tris,cols,rows,([x,z])=>[x/(length/42)+cols/2,(z-z0)/(length/42)+1],!config.authoredPaint),cells=[];for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)if(low[y*cols+x])cells.push([x,y]);
  const edges=edgesFor(low,cols,rows).map(([a,b])=>[...a,...b]);
- const details=glass.length?halfContours(loopsFor(edgesFor(raster(glass,w,h,map),w,h)),w/2).filter(c=>c.points.length>2&&Math.max(...c.points.map(p=>p[0]))-Math.min(...c.points.map(p=>p[0]))>2&&Math.max(...c.points.map(p=>p[1]))-Math.min(...c.points.map(p=>p[1]))>3).flatMap(({points,closed})=>{const a=points.map(convert);return [{points:a,closed},{points:a.map(([x,z])=>[+(cols-x).toFixed(4),z]),closed}];}):[];
+ // An offset cockpit has one footprint. Mirroring it would draw a second cabin.
+ const details=config.offsetCanopy
+  ? loopsFor(edgesFor(raster(glass,w,h,map,false),w,h))
+    .map(loop=>simplify([...loop,loop[0]],1).slice(0,-1).map(convert))
+    .filter(points=>points.length>=3).map(points=>({points,closed:true}))
+  : glass.length?halfContours(loopsFor(edgesFor(raster(glass,w,h,map),w,h)),w/2).filter(c=>c.points.length>2&&Math.max(...c.points.map(p=>p[0]))-Math.min(...c.points.map(p=>p[0]))>2&&Math.max(...c.points.map(p=>p[1]))-Math.min(...c.points.map(p=>p[1]))>3).flatMap(({points,closed})=>{const a=points.map(convert);return [{points:a,closed},{points:a.map(([x,z])=>[+(cols-x).toFixed(4),z]),closed}];}):[];
  const all=contours.flatMap(c=>c.points),bounds={minX:Math.min(...all.map(p=>p[0])),maxX:Math.max(...all.map(p=>p[0])),minZ:Math.min(...all.map(p=>p[1])),maxZ:Math.max(...all.map(p=>p[1]))};
  const hints=SCHEMATIC_DETAILS[id];
  for(const path of hints.paths){
@@ -49,5 +56,9 @@ for(const[id,config]of Object.entries(GLB_SHIP_CONFIG)){
  }
  profiles[id]={cols,rows,cells,edges,bounds,contours,details,features:hints.features};evidence.push({variant:id,path,sha256:createHash('sha256').update(bytes).digest('hex'),contourVertices:all.length,glassContours:details.length,aspect:(bounds.maxX-bounds.minX)/(bounds.maxZ-bounds.minZ)});console.log(id,'outline',all.length,'canopy',details.length);
 }
-await writeFile('src/game/shipProfiles.js','// Generated by tools/assets/bake-ship-schematics.mjs from shipping GLBs.\nexport const GLB_TOP_DOWN_PROFILES='+JSON.stringify(profiles)+';\n');
-await writeFile('docs/ship-schematics.json',JSON.stringify(evidence,null,2)+'\n');
+if(review){
+ await writeFile('docs/ship-schematics-review-fighters.json',JSON.stringify({evidence,profiles})+'\n');
+}else{
+ await writeFile('src/game/shipProfiles.js','// Generated by tools/assets/bake-ship-schematics.mjs from shipping GLBs.\nexport const GLB_TOP_DOWN_PROFILES='+JSON.stringify(profiles)+';\n');
+ await writeFile('docs/ship-schematics.json',JSON.stringify(evidence,null,2)+'\n');
+}

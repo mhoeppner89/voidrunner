@@ -504,6 +504,34 @@
       "runtimeSha256": "8c7caeb03986eaa5e306a089ebde23d00f15c1433cd81509e87d485aaef8c1ff",
       "source": "authoring/models/daedalus-beta/daedalus-beta.blend",
       "sourceSha256": "b517248f26763430df1b246bec1337e7e9e4189ac0c74dac9ca80d9879c43301"
+    },
+    {
+      "id": "maul",
+      "runtime": "assets/models/ships/maul.glb",
+      "runtimeSha256": "c548171837c7c35cb154470577d6c38729467d8bb81dc85abd0c48051b4456fd",
+      "source": "authoring/models/maul/maul.blend",
+      "sourceSha256": "15e253d270663abfc4fdfba98a04e49d963d1ec6fd4d999a6b72202ce1484a6a"
+    },
+    {
+      "id": "jackal",
+      "runtime": "assets/models/ships/jackal.glb",
+      "runtimeSha256": "7a468935058f0974aabeed89acda7279bfc6bc9280b90115e6f40d4ce990a907",
+      "source": "authoring/models/jackal/jackal.blend",
+      "sourceSha256": "7e28b4f93eac379208cc918ff871abc83ccbad4b4b603a3280cc5d2296f8661c"
+    },
+    {
+      "id": "reaver",
+      "runtime": "assets/models/ships/reaver.glb",
+      "runtimeSha256": "b9518b547fa8acfe03d7f4590988191c03a982d916fcbcae691a53abf4fd5e3f",
+      "source": "authoring/models/reaver/reaver.blend",
+      "sourceSha256": "778473bc81f1549c95ffe89b13d03a908561bb3b9078c23bad72136d7e8942bf"
+    },
+    {
+      "id": "longshot",
+      "runtime": "assets/models/ships/longshot.glb",
+      "runtimeSha256": "28e6560e56e29d13e880c223319152facf7ffe19334dd057678a2d4aa4e03fcf",
+      "source": "authoring/models/longshot/longshot.blend",
+      "sourceSha256": "cf631ea0e1c160592b8828bf58d2910a2dceb92cf9172ccac4afc9292889ac2a"
     }
   ],
   "extraSources": [

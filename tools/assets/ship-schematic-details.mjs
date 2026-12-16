@@ -2,6 +2,10 @@
 // y is bow-to-stern length. These show existing structure, never change the hull.
 const box=(x0,y0,x1,y1)=>[[x0,y0],[x1,y0],[x1,y1],[x0,y1],[x0,y0]];
 export const SCHEMATIC_DETAILS={
+ jackal:{features:['split nose','swept wings','paired dorsal intakes'],paths:[box(.19,.57,.42,.90),[[.43,.68],[.93,.74]],[[.11,.2],[.11,.49]]]},
+ maul:{features:['low cabin','boxed launchers','three drives'],paths:[box(.72,.44,.98,.67),box(.18,.75,.59,.93),box(0,.42,.2,.68)]},
+ reaver:{features:['split prow','flank rocket pods','dorsal turret seats'],paths:[[[.24,.02],[.34,.31],[.39,.53]],box(.62,.4,.77,.51),box(.54,.6,.77,.66),box(0,.56,.19,.67),box(.38,.72,.68,.94)]},
+ longshot:{features:['spinal barrel','offset cabin','canted wings'],paths:[[[.06,.02],[.06,.55],[.13,.58],[.13,.69]],box(.05,.87,.24,.98),[[.3,.77],[.9,.8]]]},
  skidbladnir:{features:['forward pilothouse','six flight decks','three stern engines'],paths:[box(0,.07,.23,.18),...[.33,.50,.66].map(z=>box(.51,z-.055,.92,z+.055)),box(0,.74,.23,.80),box(.25,.92,.49,.99)]},
  caravan:{features:['bridge','four container stacks','drone hangar'],paths:[[[0,.12],[.47,.12]],[[.32,.24],[.32,.7]],[[.32,.46],[.94,.46]],[[0,.8],[.75,.8]]]},
  rookery:{features:['armored ram','four fighter hangars','broadside gun platforms'],paths:[[[0,.14],[.36,.14]],...[.36,.64].map(z=>box(.23,z-.088,.91,z+.088)),box(.48,.48,.72,.53),[[0,.82],[.47,.82]]]},
