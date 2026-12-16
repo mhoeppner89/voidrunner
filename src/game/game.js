@@ -4558,7 +4558,7 @@ export class GameSession extends FieldCollision {
         // The burn draws energy; normal flight and the hyperdrive cruise never
         // do. A race drive meters its own charge, so it costs no energy.
         if (this.afterburning&&!this.save.player.raceReturn&&!raceDrive)
-            this.save.player.energy = Math.max(0, this.save.player.energy - dt * (stats.burnEnergy ?? 0) * (this.raceDraftBurnMultiplier ?? 1));
+            spendEnergy(this.save.player, Math.min(this.save.player.energy, dt * (stats.burnEnergy ?? 0) * (this.raceDraftBurnMultiplier ?? 1)));
         let hyperdriveDropped = false;
         let hyperdriveArrived = false;
         if (this.autopilot && this.hyperdriveFx !== 'spooling') {
@@ -12785,7 +12785,7 @@ export class GameSession extends FieldCollision {
     }
     updateRegeneration(dt) {
         const stats = this.playerStats();
-        regenerateCombatResources(this.save.player, stats, dt, this.playerShieldDelay);
+        regenerateCombatResources(this.save.player, stats, dt, this.playerShieldDelay, true);
     }
     updateDeathDrift(dt) {
         const velocity = vec(this.save.player.velocity).multiplyScalar(Math.exp(-0.6 * dt));

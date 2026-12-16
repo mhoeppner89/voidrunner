@@ -54,23 +54,29 @@ export const combinedHullIntegrity = (hull, armor = 0) => Math.max(0, finite(hul
 
 export const normalizeEnergy = (energy, capacity) => clamp(finite(energy, capacity), 0, Math.max(0, finite(capacity)));
 
+// A refund can mask a draw in the same step. Track successful draws outside
+// the save and clear the flag even during the post-hit delay.
+const energyDrawn = new WeakMap();
 export const spendEnergy = (player, amount) => {
     const cost = Math.max(0, finite(amount));
     const available = Math.max(0, finite(player?.energy));
     if (available + 1e-9 < cost)
         return false;
+    if (cost > 0) energyDrawn.set(player, true);
     player.energy = Math.max(0, available - cost);
     return true;
 };
 
 /** Advance the player's reactor, capacitor and shield recharge by one fixed
  * simulation step. Mutates only player.energy and player.shield. */
-export const regenerateCombatResources = (player, stats, dt, shieldDelay = 0) => {
+export const regenerateCombatResources = (player, stats, dt, shieldDelay = 0, pilot = false) => {
     const seconds = Math.max(0, finite(dt));
     const shieldRateScale = combatShieldRechargeScale(player, seconds);
     const capacity = Math.max(0, finite(stats?.energyCapacity));
     const output = Math.max(0, finite(stats?.reactorOutput));
     let energy = clamp(finite(player?.energy), 0, capacity);
+    const overflow = pilot && energy >= .99 * capacity && !energyDrawn.get(player);
+    if (pilot) energyDrawn.set(player, false);
     const generated = Math.min(capacity - energy, output * seconds);
     energy += generated;
 
@@ -79,7 +85,8 @@ export const regenerateCombatResources = (player, stats, dt, shieldDelay = 0) =>
     let shieldRestored = 0;
     let shieldEnergySpent = 0;
     if (finite(shieldDelay) <= 0 && shield < shieldMax && energy > 0) {
-        const desired = Math.min(shieldMax - shield, (stats.shieldRegeneration??(stats.shieldRegen??SHIELD_RECHARGE_RATE)*(stats.shieldRechargeMultiplier??1)) * shieldRateScale * seconds);
+        const rate = stats.shieldRegeneration ?? (stats.shieldRegen ?? SHIELD_RECHARGE_RATE) * (stats.shieldRechargeMultiplier ?? 1);
+        const desired = Math.min(shieldMax - shield, rate * shieldRateScale * (overflow ? 2 : 1) * seconds);
         shieldRestored = Math.min(desired, energy / SHIELD_ENERGY_PER_POINT);
         shieldEnergySpent = shieldRestored * SHIELD_ENERGY_PER_POINT;
         shield += shieldRestored;

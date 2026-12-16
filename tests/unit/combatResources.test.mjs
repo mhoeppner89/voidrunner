@@ -41,4 +41,23 @@ regenerateCombatResources(starved, { reactorOutput: 0, energyCapacity: 20, shiel
 assert.ok(Math.abs(starved.shield - 1 / SHIELD_ENERGY_PER_POINT) < 1e-9, 'shield uses only available capacitor energy');
 assert.equal(starved.energy, 0);
 
+const stats = { energyCapacity: 100, reactorOutput: 30, shield: 50, shieldRegeneration: 6 };
+const pilot = { energy: 100, shield: 0 };
+const tick = (delay = 0) => regenerateCombatResources(pilot, stats, 1 / 60, delay, true);
+assert.equal(tick().shieldRestored, .2, 'full idle pilot gets double recharge');
+assert.equal(tick().shieldRestored, .2, 'shield recharge itself is not another draw');
+pilot.energy = 99;
+assert.equal(tick().shieldRestored, .2, 'one percent tolerance includes the boundary');
+pilot.energy = 98.99;
+assert.equal(tick().shieldRestored, .1, 'reactor refill cannot qualify an undercharged step');
+pilot.energy = 100;
+spendEnergy(pilot, .01);
+assert.equal(tick().shieldRestored, .1, 'even a tiny draw cancels overflow');
+spendEnergy(pilot, 5);
+pilot.energy = 100;
+assert.equal(tick().shieldRestored, .1, 'a same-step refund cannot hide the draw');
+assert.equal(tick().shieldRestored, .2, 'the next idle step qualifies');
+assert.equal(tick(1).shieldRestored, 0, 'overflow respects the post-hit delay');
+assert.equal(regenerateCombatResources({energy:100, shield:0}, stats, 1 / 60).shieldRestored, .1, 'NPCs retain the base rate');
+
 console.log('all combat resource assertions passed');

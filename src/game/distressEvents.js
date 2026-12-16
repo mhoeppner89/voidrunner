@@ -1,3 +1,4 @@
+import {spendEnergy} from './combatResources.js';
 import {groupRadio} from './combatRadio.js';
 import {advanceFleet, assignFleet, checkpointFleet, defeated, departFleet, fleetHulls, fleetPlan, startFleet} from './careerFleet.js';
 import {routePirateHulls, clearDistressInbound, forcePending, routeRoster} from './distressWaves.js';
@@ -1705,7 +1706,7 @@ export const DistressMethods = {
                     this.setMonitorStatus?.(distressText(['Nicht genug Energie für den Transfer.', 'Not enough energy for the transfer.']), 4200);
                     return {ok: false};
                 }
-                this.save.player.energy = Math.max(0, this.save.player.energy - setup.energy);
+                spendEnergy(this.save.player, setup.energy);
                 if (active.force) return this.beginDistressWork(active,choice,now);
                 const reward = choice === 'donate' ? 0 : setup.payment;
                 finish('supplied', {

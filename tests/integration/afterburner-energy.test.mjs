@@ -31,6 +31,18 @@ test('the pilot burn draws energy, and recharge cannot keep up',()=>{
  for(let i=0;i<60*30;i++){s.save.world.time+=1/60;regenerateCombatResources(p,stats,1/60,1);s.updatePlayer(1/60,burn);}
  assert.equal(p.energy,0,'thirty seconds of burn empty the capacitor');
 });
+test('career and Arena grant overflow only on idle steps, even when a short burn leaves over 99% charge',()=>{
+ for(const arena of [undefined,{run:true}]){
+  const s=flight(),p=s.save.player,stats=cruise(s),dt=1/60;
+  s.arena=arena;p.shield=0;p.energy=stats.energyCapacity;
+  s.updatePlayer(dt,burn);
+  assert.ok(p.energy>=stats.energyCapacity*.99&&p.energy<stats.energyCapacity);
+  s.updateRegeneration(dt);
+  assert.ok(Math.abs(p.shield-stats.shieldRegeneration*dt)<1e-9);
+  s.updateRegeneration(dt);
+  assert.ok(Math.abs(p.shield-3*stats.shieldRegeneration*dt)<1e-9);
+ }
+});
 test('an empty capacitor keeps the turn boost but not the speed',()=>{
  const s=flight(),p=s.save.player,stats=cruise(s);p.energy=0;
  for(let i=0;i<300;i++){s.save.world.time+=1/60;s.updatePlayer(1/60,burn);}
