@@ -508,30 +508,30 @@
     {
       "id": "maul",
       "runtime": "assets/models/ships/maul.glb",
-      "runtimeSha256": "c548171837c7c35cb154470577d6c38729467d8bb81dc85abd0c48051b4456fd",
+      "runtimeSha256": "6ef9b258fcb7d22cf4fe24ebb9b4b6abe188cef8643c4e8baa7048eb019db779",
       "source": "authoring/models/maul/maul.blend",
-      "sourceSha256": "15e253d270663abfc4fdfba98a04e49d963d1ec6fd4d999a6b72202ce1484a6a"
+      "sourceSha256": "04bda6c2239268fa6ab00cbb98c7811f59942ec9d80f5d8870c30bb75e18cd2a"
     },
     {
       "id": "jackal",
       "runtime": "assets/models/ships/jackal.glb",
-      "runtimeSha256": "7a468935058f0974aabeed89acda7279bfc6bc9280b90115e6f40d4ce990a907",
+      "runtimeSha256": "33dfd8114ffe8775f37bf5045e42f775f0127282d3a5f259849ba96495c56ebe",
       "source": "authoring/models/jackal/jackal.blend",
-      "sourceSha256": "7e28b4f93eac379208cc918ff871abc83ccbad4b4b603a3280cc5d2296f8661c"
+      "sourceSha256": "a2460015a54cd61c41c477a4d838770b98950f4fb4846cfb91c9b1cea4707422"
     },
     {
       "id": "reaver",
       "runtime": "assets/models/ships/reaver.glb",
-      "runtimeSha256": "b9518b547fa8acfe03d7f4590988191c03a982d916fcbcae691a53abf4fd5e3f",
+      "runtimeSha256": "8623d61371376bb00295c8991b5325d932b10d28d482eea757c64220e8de52d0",
       "source": "authoring/models/reaver/reaver.blend",
-      "sourceSha256": "778473bc81f1549c95ffe89b13d03a908561bb3b9078c23bad72136d7e8942bf"
+      "sourceSha256": "ec58f57c9188aab34107d73f31a06e7b59e9a6e7df6c636bd73da34eacf2a1a4"
     },
     {
       "id": "longshot",
       "runtime": "assets/models/ships/longshot.glb",
-      "runtimeSha256": "28e6560e56e29d13e880c223319152facf7ffe19334dd057678a2d4aa4e03fcf",
+      "runtimeSha256": "0910740754ba4b84317c0998f67fd250a5c4f751a782193cf0a6057ec64d7b2f",
       "source": "authoring/models/longshot/longshot.blend",
-      "sourceSha256": "cf631ea0e1c160592b8828bf58d2910a2dceb92cf9172ccac4afc9292889ac2a"
+      "sourceSha256": "d70e7d2d38b8fee41bd5124460d83141639fe5c02c4da2ac298796e445ff0fff"
     }
   ],
   "extraSources": [

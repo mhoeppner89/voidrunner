@@ -15,7 +15,7 @@ const counts = {
     jackal: [2, 2, 2, 0],
     maul: [2, 2, 3, 0],
     reaver: [4, 2, 4, 3],
-    longshot: [6, 2, 5, 0],
+    longshot: [6, 2, 3, 0],
 };
 for (const [id, config] of Object.entries(REVIEW_FIGHTERS)) {
     test(id + ' has current bakes, fitted sockets and a painted fighter mesh', async t => {
