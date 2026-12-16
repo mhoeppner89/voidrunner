@@ -999,6 +999,9 @@ const ENCOUNTER_PORTRAITS_BY_FACTION = Object.freeze(Object.fromEntries(
             `./art/portraits/${portraitDirectory}/encounters/${faction}/pilot-${String(index + 1).padStart(2, '0')}.webp`)),
     ]),
 ));
+// The Hestia is the family starter: an implicit tier 0 below tier I (owner).
+const yardTier = ship => ship.starter ? 0 : ship.tier;
+const hullTierTag = ship => `T${yardTier(ship)}`;
 const FULL_DOCK_SERVICES = Object.freeze({ ordnance: true, repair: true, market: true, bar: true, shipyard: true, outfitting: true, missions: true });
 const locationServices = (locationId) => LOCATIONS[locationId]?.services ?? FULL_DOCK_SERVICES;
 const hasLocationService = (locationId, service) => Boolean(locationServices(locationId)?.[service]);
@@ -5546,7 +5549,7 @@ export class GameUI {
         return `<svg class="ship-outline ${className}" viewBox="${profile.minX - 1} ${profile.minZ - 1} ${profile.maxX - profile.minX + 2} ${profile.maxZ - profile.minZ + 2}" aria-hidden="true" focusable="false"><path d="${shipProfilePath(profile)}" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width=".5" stroke-linejoin="round"/><path d="${shipProfilePath(profile, true)}" fill="none" stroke="currentColor" stroke-width=".32" opacity=".65" stroke-linejoin="round"/></svg>`;
     }
     renderShipyard() {
-        const stockIds = [...new Set([...(LOCATIONS[this.dockLocation].shipsForSale ?? []), ...Object.keys(this.save.player.storedShips ?? {})])].sort((a,b)=>(SHIPS[shipModel(a)].tier-SHIPS[shipModel(b)].tier)||SHIPS[shipModel(a)].price-SHIPS[shipModel(b)].price);
+        const stockIds = [...new Set([...(LOCATIONS[this.dockLocation].shipsForSale ?? []), ...Object.keys(this.save.player.storedShips ?? {})])].sort((a,b)=>(yardTier(SHIPS[shipModel(a)])-yardTier(SHIPS[shipModel(b)]))||SHIPS[shipModel(a)].price-SHIPS[shipModel(b)].price);
         if (!stockIds.length)
             return `<div class="shipyard-grid"><p class="market-empty sx-hint">${t('No hulls for sale at this port.')}</p></div>`;
         const selectedId = stockIds.includes(this.shipDetailId) ? this.shipDetailId : stockIds[0];
@@ -5565,7 +5568,7 @@ export class GameUI {
         const selected = selectedId === saleId;
         return `<button type="button" class="ship-stock-option sx-row ${selected ? 'is-selected' : ''} ${active ? 'is-current' : ''}" data-ship-detail="${saleId}" aria-pressed="${selected}">
           <span class="ship-stock-art sx-row-icon">${this.shipSilhouette(ship.variant)}</span>
-          <span class="sx-row-main"><b>${escapeHtml(ship.name+shipNumber(saleId))}</b><small>T${ship.tier} · ${escapeHtml(t(shipRoleLabel(ship.role)))}</small></span>
+          <span class="sx-row-main"><b>${escapeHtml(ship.name+shipNumber(saleId))}</b><small>${hullTierTag(ship)} · ${escapeHtml(t(shipRoleLabel(ship.role)))}</small></span>
           <span class="sx-row-side"><strong class="sx-price ${active ? 'is-current' : ''}">${active ? t('CURRENT SHIP') : this.save.player.storedShips?.[saleId] ? t('STORED') : formatCredits(dealerPrice(this.save.player, ship.price))}</strong></span>
         </button>`;
     }
@@ -5573,8 +5576,9 @@ export class GameUI {
         const ship = SHIPS[shipModel(saleId)];
         const current = SHIPS[this.save.player.shipId] ?? SHIPS.wayfarer;
         const active = this.save.player.shipId === saleId;
-        const tradeIn = Math.round(current.price * HULL_TRADE_IN_RATE);
+        const tradeIn = current.starter ? 0 : Math.round(current.price * HULL_TRADE_IN_RATE);
         const stored = this.save.player.storedShips?.[saleId];
+        const parks = Boolean(current.starter) && !stored;
         const amountDue = stored ? 0 : dealerPrice(this.save.player, ship.price) - tradeIn;
         const keepQuote = quoteShipTrade(this.save.player, saleId, {keepCurrent:true,cargoMass:cargoMass(this.save.player)});
         const hardpoints = HARDPOINT_SPECS[shipModel(saleId)] ?? { guns: [], launchers: [], utility: [] };
@@ -5612,7 +5616,7 @@ export class GameUI {
         const mounts = [['Guns','Guns','equipment',hardpoints.guns.length],['Missiles','Missiles','missile',hardpoints.launchers.length],['Utility','Utility','gear',hardpoints.utility.length],['Drone bays','Drones','drones',hardpoints.droneBays?.length??0],['Turret','Turret','bounty',hardpoints.turrets?.length??0]];
         return `<article class="ship-showroom ${active ? 'is-current' : ''}">
           <section class="ship-showroom-stage sx-panel" aria-labelledby="ship-showroom-name">
-            <div class="ship-stage-heading"><span class="sx-label">T${ship.tier} · ${escapeHtml(t(shipRoleLabel(ship.role)))}</span><b>${escapeHtml(t(ship.className))}</b></div>
+            <div class="ship-stage-heading"><span class="sx-label">${hullTierTag(ship)} · ${escapeHtml(t(shipRoleLabel(ship.role)))}</span><b>${escapeHtml(t(ship.className))}</b></div>
             <div class="ship-silhouette ship-silhouette-large ${saleId}" data-variant="${ship.variant}" role="img" aria-label="${t('{name} ship preview', { name: ship.name })}"></div>
             <div class="ship-stage-title"><div><h3 id="ship-showroom-name">${escapeHtml(ship.name)}</h3><p>${escapeHtml(t(ship.personality ?? ''))}</p></div></div>
           </section>
@@ -5630,8 +5634,8 @@ export class GameUI {
             ${active ? '' : `<div class="ship-trade-panel">
               ${stored || !tradeIn ? '' : `<div class="ship-trade-numbers"><span><small>${t('TRADE-IN · {name}', { name: current.name })}</small><b>${tradeIn > 0 ? '−' : ''}${formatCredits(tradeIn)}</b></span></div>`}
               ${stored ? `<small class="ship-trade-stored">${escapeHtml(LOCATIONS[stored.locationId]?.name ?? t('Unknown destination'))}</small>` : ''}
-              <button type="button" class="primary ship-trade-button sx-btn sx-btn-primary" data-ship-id="${saleId}" ${quote.ok ? '' : 'disabled'}><span>${stored ? t('SWITCH') : t('Exchange')} · ${stored ? escapeHtml(ship.name) : formatCredits(Math.abs(amountDue))}${!stored && amountDue < 0 ? ' +' : ''}</span>${blockedMessage ? `<small>${escapeHtml(blockedMessage)}</small>` : ''}</button>
-              ${stored ? '' : `<button type="button" class="ship-trade-button sx-btn sx-btn-secondary" data-ship-id="${saleId}" data-keep-ship="true" ${keepQuote.ok ? '' : 'disabled'}><span>${t('Buy')} · ${formatCredits(dealerPrice(this.save.player, ship.price))}</span><small>${t('Keep')} ${escapeHtml(current.name)}</small></button>`}
+              <button type="button" class="primary ship-trade-button sx-btn sx-btn-primary" data-ship-id="${saleId}" ${quote.ok ? '' : 'disabled'}><span>${stored ? t('SWITCH') : parks ? t('Buy') : t('Exchange')} · ${stored ? escapeHtml(ship.name) : formatCredits(Math.abs(amountDue))}${!stored && amountDue < 0 ? ' +' : ''}</span>${blockedMessage ? `<small>${escapeHtml(blockedMessage)}</small>` : parks ? `<small>${t('Keep')} ${escapeHtml(current.name)}</small>` : ''}</button>
+              ${stored || parks ? '' : `<button type="button" class="ship-trade-button sx-btn sx-btn-secondary" data-ship-id="${saleId}" data-keep-ship="true" ${keepQuote.ok ? '' : 'disabled'}><span>${t('Buy')} · ${formatCredits(dealerPrice(this.save.player, ship.price))}</span><small>${t('Keep')} ${escapeHtml(current.name)}</small></button>`}
             </div>`}
           </section>
         </article>`;

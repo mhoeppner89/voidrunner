@@ -8,7 +8,7 @@ import {parseCareerFile,exportCareerFile} from '../../src/game/careerFile.js';
 import {CAREER_KEY} from '../../src/game/storageKeys.js';
 const fresh=()=>rig(createNewSave(817,{tutorial:false}));
 test('duplicate Mercury has separate installation, magazines and shipyard switch',()=>{
-    const save=fresh(),p=save.player;
+    const save=fresh(),p=save.player;p.dockedAt='rook';for(const ship of Object.values(p.storedShips))ship.locationId='rook';
     const {id,cost}=wingPurchase(save,'talon');
     const gun=p.outfitting.loadouts.talon.guns[0];
     assert.equal(crewAction(save,'buy',cost,'talon'),true);
@@ -29,12 +29,13 @@ test('duplicate Mercury has separate installation, magazines and shipyard switch
     assert.equal(copy.inventory.items[gun].location.shipId,id);
 });
 test('dealer standing, licence, discount, stock and stale prices',()=>{
-    const save=fresh(),p=save.player;
-    assert.equal(wingPurchase(save,'lancer'),undefined);
-    p.reputation.concord=-1;assert.equal(wingPurchase(save,'talon'),undefined);
-    p.reputation.concord=0;p.reputation.independents=60;assert.equal(wingPurchase(save,'talon').cost,198000);
-    assert.equal(crewAction(save,'buy',220000,'talon'),false);
-    p.reputation.independents=-40;assert.equal(wingPurchase(save,'talon'),undefined);
+    // Helix (independent) sells the Alliance Loki at home.
+    const save=fresh(),p=save.player;assert.equal(p.dockedAt,'helix');
+    assert.equal(wingPurchase(save,'lancer'),undefined);assert.equal(wingPurchase(save,'talon'),undefined,'no Mercury at Helix');
+    p.reputation.alliance=-1;assert.equal(wingPurchase(save,'speedster'),undefined);
+    p.reputation.alliance=0;p.reputation.independents=60;assert.equal(wingPurchase(save,'speedster').cost,45000);
+    assert.equal(crewAction(save,'buy',50000,'speedster'),false);
+    p.reputation.independents=-40;assert.equal(wingPurchase(save,'speedster'),undefined);
 });
 test('old saves keep their original keys and import without a roster',()=>{
     const save=fresh();delete save.wing;delete save.player.fleetSchema;
