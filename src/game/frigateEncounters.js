@@ -14,7 +14,7 @@ import {TRAFFIC_HULLS,currentRookeryBay,restorePicketMounts,restoreRookeryBays} 
 const fields = [
     'id','name','role','variant','hullId','faction','guild','livery','instanceId','pilot','task','destination',
     'position','rotation','velocity','portraitIndex','recognitionName','lastResolvedPlayer','playerIntelPosition','hull','maxHull','shield','maxShield','energy','shieldDelay','combatFit',
-    'njordTurned','broadsideSide','broadsideTarget','capitalClass','capitalSpawnKey','capitalMountHull','missingPods','lostDroneBays','ecmStoppedAt',
+    'njordTurned','brigidRelief','broadsideSide','broadsideTarget','capitalClass','capitalSpawnKey','capitalMountHull','missingPods','lostDroneBays','ecmStoppedAt',
     'cargo','equipmentRecords','lootKey','repairDronesHeld','hostile','targetId','combatThreatId','combatThreatUntil',
     'frigateEncounterId','launchOwner','launchBay','carrierLaunch','carrierReturning','formationSlot','formationPoint','formationTrail','convoyEscape','convoyPort','escapeRun',
     'convoyFormed','convoyDistress','scanned','dark','surrendered','poweredDown','standingDown','fleeing','claimed','driveWear','crippled','gunWear','gunsDamaged',
@@ -27,13 +27,13 @@ export function checkpointShip(ship) {
     for(const key of fields)if(ship[key]!==undefined)state[key]=ship[key];
     if(ship.variant==='picket')state.picketLayout=2;
     if(ship.bargeLaunch)state.barrage=checkpointBarrage(ship);
-    if(ship.variant==='ironjaw'||ship.variant==='barge'){
+    if(TRAFFIC_HULLS[ship.variant]?.veteranTurrets){
         state.gunClocks=ship.capitalRuntime?.mounts.map(m=>m.fireAt)??ship.gunClocks;
         state.turretClocks=ship.turretRuntime?.map(({fireAt,interceptAt,burstRemaining})=>({fireAt,interceptAt,burstRemaining}))??ship.turretClocks;
     }
     if(ship.lance){
-        const {origin,direction,target,active,frozen,starts,readyAt}=ship.lance;
-        state.lance={origin:origin.toArray(),direction:direction.toArray(),target,active,frozen,starts,readyAt};
+        const {origin,direction,target,active,frozen,starts,readyAt,firedAt,fastReload}=ship.lance;
+        state.lance={origin:origin.toArray(),direction:direction.toArray(),target,active,frozen,starts,readyAt,firedAt,fastReload};
     }
     return {state,leader:ship.convoyLeader?.id,
         lanes:ship.carrierBattle?.lanes?.map(({subsystem,fighterId,nextAt,retryAt,replacement,controlLost,parked})=>

@@ -339,8 +339,46 @@ test('live passive shield recovery follows each hull and its remaining generator
 test('a fleeing Caravan denies repairs to the attacker even before it turns hostile',()=>{
     const s=session(),p=s.save.player;p.position=[0,90012,100];p.hull=s.playerStats().hull-10;
     const c=s.spawnShip('trader',[0,90000,0],undefined,undefined,undefined,{convoy:'caravan'});
-    s.damageShip(c,275,'player',c.position);assert.ok(c.convoyEscape);assert.equal(repairTargetEligible(s,c,p),false);
+    s.damageShip(c,c.maxShield*.55,'player',c.position);assert.ok(c.convoyEscape);assert.equal(repairTargetEligible(s,c,p),false);
     c.targetId=undefined;c.combatThreatUntil=0;assert.notEqual(selectRepairTarget(s,c,{}),p);
+});
+test('level 9 ends with Brigid and a veteran Loki',()=>{
+    assert.deepEqual(RUN_WAVES[8].groups.map(group=>group.enemies.map(e=>[e.hullId,e.tier])),[
+        [['mule','novice'],['torsas','veteran']],[['atlas','veteran']],[['caravan','veteran'],['speedster','veteran']],
+    ]);
+});
+test('Brigid releases reserves and doubles contact repairs once, across repairs and reload',()=>{
+    const s=session(),c=s.spawnShip('trader',[0,90000,0],undefined,undefined,undefined,{convoy:'caravan'});
+    const reserve=s.ships.find(h=>h.convoyLeader===c&&h.role==='escort');
+    reserve.formationSlot=-2;
+    c.shield=0;
+    s.damageShip(c,1500,'player');
+    assert.equal(reserve.reliefAt,15);assert.equal(reserve.targetId,undefined);
+    updateNpcDrones(s,1/60);
+    function repair(game,ship){
+        const unit=Object.values(ship.droneFleet.unitsById)[0];
+        unit.repairAttached=true;unit.repairTargetId=ship.id;
+        const energy=ship.energy;
+        const amount=ship.npcDrones.context.repairHull(unit,1);
+        assert.ok(Math.abs((energy-ship.energy)-amount*2)<1e-8);
+        return amount;
+    }
+    assert.equal(repair(s,c),3.3);
+    s.save.world.time=2;
+    s.damageShip(c,5,'player');
+    assert.equal(reserve.reliefAt,undefined);assert.equal(reserve.targetId,'player');
+    assert.equal(reserve.combatThreatUntil,11);
+    assert.equal(repair(s,c),6.6);
+    assert.ok(c.hull>1500);
+    const resumed=reload(s),ship=resumed.ships.find(h=>h.id===c.id);
+    const escort=resumed.ships.find(h=>h.id===reserve.id);
+    assert.equal(escort.reliefAt,undefined);assert.equal(escort.targetId,'player');
+    assert.equal(repair(resumed,ship),6.6);
+    resumed.damageShip(ship,20,'player');
+    assert.equal(escort.reliefAt,undefined);assert.equal(repair(resumed,ship),6.6);
+    const hangar=CAPITAL_HULLS.caravan.mounts.find(m=>m.kind==='hangar');
+    ship.capitalMountHull[hangar.index]=0;resumed.corvetteSubsystemDestroyed(ship,hangar.index);
+    assert.equal(repair(resumed,ship),0);
 });
 test('orphaned Caravan drones drift for twenty seconds across reload, stay targetable and cannot be salvaged',()=>{
     let s=session();const c=s.spawnTrafficCapital('caravan',[0,90000,0],true);deploy(s);

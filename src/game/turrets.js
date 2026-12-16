@@ -10,6 +10,7 @@ import { disruptionFactor } from './weaponDamage.js';
 import * as THREE from '../../vendor/three.module.min.js';
 import {OUTFIT_ITEMS} from './outfitting.js';
 import {ordnanceEnemy} from './picketField.js';
+import {TRAFFIC_HULLS} from './corvetteMounts.js';
 import {TURRET_LAYOUTS} from './turretLayouts.js';
 import {spendEnergy} from './combatResources.js';
 import {PDC_TURRET,TRACKING_LASER,WEAPON_DAMAGE_SCALE} from './weapons.js';
@@ -22,9 +23,11 @@ import {npcPlayerAttackWindow} from './combatAwareness.js';
 const laser=TRACKING_LASER;
 // These values apply to ship targets only. Missile interception keeps the
 // standard weapon.
-const njordLaser=Object.freeze({...TRACKING_LASER,range:400,damageFlat:10*WEAPON_DAMAGE_SCALE});
+const veteranLaser=Object.freeze({...TRACKING_LASER,range:400});
+const veteranPdc=Object.freeze({...PDC_TURRET,range:400,life:400/PDC_TURRET.speed});
+const njordLaser=Object.freeze({...veteranLaser,damageFlat:10*WEAPON_DAMAGE_SCALE});
 const barrageLaser=Object.freeze({...njordLaser,damageFlat:2*WEAPON_DAMAGE_SCALE});
-const njordPdc=Object.freeze({...PDC_TURRET,range:400,life:400/PDC_TURRET.speed,damageFlat:9*WEAPON_DAMAGE_SCALE});
+const njordPdc=Object.freeze({...veteranPdc,damageFlat:9*WEAPON_DAMAGE_SCALE});
 export {PDC_TURRET} from './weapons.js';
 // The Concord frigate is designed to suppress fighters. Its ship-target PDC
 // fire hits much harder, but tracks evasive craft less tightly. Interception
@@ -104,6 +107,9 @@ export function updateAutomaticTurrets(session,actor,ownerId,dt,pilotControl) {
     if(!items.some(Boolean))return;
     const stats=player?session.playerStats():fit.stats;
     const frigate=hullId==='concord-frigate';
+    const veteranTurrets=TRAFFIC_HULLS[actor.variant]?.veteranTurrets;
+    const shipLaser=actor.variant==='barge'?barrageLaser:actor.variant==='ironjaw'?njordLaser:veteranLaser;
+    const shipPdc=actor.variant==='ironjaw'?njordPdc:veteranPdc;
     const extents=session.turretHullExtents(actor,ownerId),now=session.save.world.time;
     const assignments=session.pdcAssignments,defense=getPdcDefenseChannel(session,ownerId);
     if(actor.turretRuntime?.[0] && !(actor.turretRuntime[0].position instanceof THREE.Vector3))actor.turretRuntime=[];
@@ -113,9 +119,8 @@ export function updateAutomaticTurrets(session,actor,ownerId,dt,pilotControl) {
         const item=OUTFIT_ITEMS[items[index]];if(!item || actor.capitalMountHull?.[index]<=0)continue;
         const pdc=item.turretKind==='pdc';
         const interceptWeapon=pdc?modifiedWeapon(PDC_TURRET,item):undefined;
-        const njord=actor.variant==='ironjaw'||actor.variant==='barge';
-        const pdcWeapon=pdc&&njord?njordPdc:pdc&&frigate?modifiedWeapon(FRIGATE_PDC_TURRET,item):interceptWeapon;
-        const laser=pdc?undefined:actor.variant==='barge'?barrageLaser:njord?njordLaser:modifiedWeapon(TRACKING_LASER,item);
+        const pdcWeapon=pdc&&veteranTurrets?shipPdc:pdc&&frigate?modifiedWeapon(FRIGATE_PDC_TURRET,item):interceptWeapon;
+        const laser=pdc?undefined:veteranTurrets?shipLaser:modifiedWeapon(TRACKING_LASER,item);
         const state=actor.turretRuntime[index]??= {position:new THREE.Vector3(),normal:new THREE.Vector3(),direction:new THREE.Vector3(),goal:new THREE.Vector3(),scratch:new THREE.Vector3(),desired:new THREE.Vector3(),q:new THREE.Quaternion(),turn:new THREE.Quaternion(),inverse:new THREE.Quaternion(),local:new THREE.Vector3(),fireAt:actor.turretClocks?.[index]?.fireAt??0};
         if(state.itemId!==item.id){
             const saved=actor.turretClocks?.[index];
@@ -157,7 +162,7 @@ export function updateAutomaticTurrets(session,actor,ownerId,dt,pilotControl) {
         if(!target || disabled)state.targetId=null;
         if(point) {
             const distance=point.distanceTo(state.position);
-            const closeDefense=njord&&!intercept&&distance<400;
+            const closeDefense=veteranTurrets&&!intercept&&distance<400;
             const interval=actor.variant==='ironjaw'&&actor.hull<=actor.maxHull/2?.8:1;
             const pilot=!player&&!intercept?npcGunneryProfile(actor,closeDefense):undefined;
             let flightTime=0;
@@ -242,7 +247,7 @@ export function updateAutomaticTurrets(session,actor,ownerId,dt,pilotControl) {
         if(actor.variant==='picket' && (!point || disabled))state.direction.fromArray(mount.restDirection).applyQuaternion(state.q);
         // The short stow ray starts above the pivot. Applying its deck
         // test to a valid, shallow tracking ray resets the barrel every tick.
-        else if(!(njord&&tracking)&&!clearTurretArc(actor,mount,extents,state.goal,state))state.direction.copy(state.normal);
+        else if(!(veteranTurrets&&tracking)&&!clearTurretArc(actor,mount,extents,state.goal,state))state.direction.copy(state.normal);
         session.renderer.showTurret?.((state.meshId??=ownerId+'-'+index),state.position,state.direction,mount.size,pdc?'pdc':'laser',state.q,mount.side,mount.pedestal,modelScale,mount.axis??1,actor,index);
     }
 }

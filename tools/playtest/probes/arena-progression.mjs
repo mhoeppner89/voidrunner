@@ -85,8 +85,26 @@ try {
      if(run.phase!=='combat')throw Error('Sortie did not start');
      const a=new T.Vector3(),b=new T.Vector3(),nose=new T.Vector3(0,0,-1),att=new T.Quaternion(),desired=new T.Quaternion();
      const step=1/60;let peak=0,ticks=0,objective=null,mark;
+     const bossVariant=level===9?'caravan':level===14?'siege':undefined;
+     let boss,bossStart,bossEnd,lanceShots=0,lanceHits=0;
+     if(bossVariant==='siege'){
+      const fire=s.fireBeam,damage=s.damagePlayer;
+      s.fireBeam=function(...args){
+       const result=fire.apply(this,args);
+       if(args[1].id==='lance'&&result!==false)lanceShots++;
+       return result;
+      };
+      s.damagePlayer=function(...args){
+       if(args[3]?.id==='lance')lanceHits++;
+       return damage.apply(this,args);
+      };
+     }
      for(;ticks<(seconds+3)*60&&run.phase==='combat'&&p.hull>0;ticks++){
       const enemies=s.ships.filter(x=>x.arenaRunEnemy&&x.hull>0);
+      if(bossVariant&&!boss){
+       boss=enemies.find(h=>h.variant===bossVariant);
+       if(boss)bossStart=ticks;
+      }
       peak=Math.max(peak,enemies.length);
       // Pick a visible mark. Strike intercepts the bombers first. Destroy and
       // intercept sorties concentrate fire on their primary while it is visible.
@@ -110,6 +128,7 @@ try {
       }else p.throttle=.25;
       if(!lethal){p.hull=stats.hull;p.shield=stats.shield;}
       s.updateSimulation(step,actions);
+      if(boss&&boss.hull<=0)bossEnd??=ticks+1;
       objective=s.runBattle?.outcome??objective;
      }
      let weather;
@@ -123,6 +142,8 @@ try {
      const drills=RUN_WAVES[wave].site==='crucible' && mine?.stats
       ? {drills:{...mine.stats,events:[...mine.events]}} : {};
      return {...drills,weather,wingOrder,level,seed,panel:lethal?'flight':'endurance',site:RUN_WAVES[wave].site,player:p.shipId,wingmen:wingmen.map(w=>w.hullId),seconds:+Math.max(0,ticks/60-3).toFixed(2),damage:+run.damage.toFixed(1),peak,
+      ...(boss?{bossSeconds:bossEnd==null?null:+((bossEnd-bossStart)/60).toFixed(2)}:{}),
+      ...(bossVariant==='siege'?{lanceShots,lanceHits}:{}),
       ...(s.minefield?{mines:s.minefield.stats}:{}),
       outcome:p.hull<=0||run.phase==='lost'?'pilot lost':run.phase==='combat'?'timeout':objective??'clear',objective,cutoff:seconds};
     }finally{Math.random=originalRandom;}

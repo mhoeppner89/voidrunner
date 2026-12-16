@@ -56,6 +56,70 @@ test('axial Mercury, Loki and Tyr pilots can pitch off the frozen ray at cruise 
         assert.equal(trial(id,range,toward,true),0,'break '+context);
     }
 });
+test('Heimdall starts a visible, in-range charge within five degrees of its muzzle',()=>{
+    const {game,ship}=setup('siege');
+    assert.deepEqual([ship.maxShield,ship.maxHull,ship.turnRate],[500,2400,Math.PI/9]);
+    const target=new Vector3(0,0,-1633);
+    updateSiegeLance(game,ship,target);assert.ok(!ship.lance.active);
+    target.z=-1032;
+    target.x=1000*Math.tan(5.01*Math.PI/180);
+    updateSiegeLance(game,ship,target);assert.ok(!ship.lance.active);
+    target.x=1000*Math.tan(5*Math.PI/180);
+    game.lineBlocked=()=>true;
+    updateSiegeLance(game,ship,target);assert.ok(!ship.lance.active);
+    game.lineBlocked=()=>false;
+    updateSiegeLance(game,ship,target);assert.ok(ship.lance.active);
+    assert.deepEqual(ship.lance.direction.toArray(),[0,0,-1]);
+});
+test('Heimdall tracks at 20 degrees per second until BREAK freezes the bow ray',()=>{
+    const {game,ship,player}=setup('siege'),target=new Vector3(0,0,-1200);
+    game.getAvoidanceVector=()=>undefined;
+    const tick=i=>{
+        game.save.world.time=i*step;
+        target.toArray(player.position);
+        updatePatrolCapitalAttack(game,ship,target,player.velocity,step);
+    };
+    tick(0);assert.ok(ship.lance.active);
+    const forward=new Vector3(0,0,-1);
+    target.set(1200,0,0);
+    for(let i=1;i<=90;i++){
+        tick(i);
+        const bow=forward.clone().applyQuaternion(new Quaternion(...ship.rotation));
+        assert.ok(bow.distanceTo(ship.lance.direction)<1e-9);
+        assert.ok(Math.abs(forward.angleTo(bow)-i*step*Math.PI/9)<1e-8);
+        assert.equal(ship.lance.frozen,i===90);
+    }
+    const ray=ship.lance.direction.clone(),origin=ship.lance.origin.clone();
+    target.x=-1200;ship.position[1]+=10;
+    tick(91);
+    assert.deepEqual(ship.lance.direction,ray);assert.deepEqual(ship.lance.origin,origin);
+});
+test('Heimdall shortens an eight-second reload to five once, even after repairs and a checkpoint',()=>{
+    const {game,ship}=setup('siege'),target=new Vector3(0,0,-1200);
+    const shots=[];
+    function tick(s,h,time){
+        s.save.world.time=time;
+        s.fireBeam=()=>{shots.push(time);};
+        updateSiegeLance(s,h,target);
+    }
+    ship.frigateEncounterId=ship.id;ship.hull=1200;
+    tick(game,ship,0);tick(game,ship,3);
+    assert.equal(ship.lance.readyAt,11);
+    tick(game,ship,10.99);assert.ok(!ship.lance.active);
+    tick(game,ship,11);tick(game,ship,14);
+    ship.hull--;tick(game,ship,15);tick(game,ship,16);
+    assert.equal(ship.lance.readyAt,19);
+    ship.hull=1400;checkpointFrigateEncounter(game);
+    const resumed=session();resumed.arena=undefined;resumed.save=structuredClone(game.save);
+    assert.ok(restoreFrigateEncounter(resumed));
+    const restored=resumed.ships[0];
+    tick(resumed,restored,18.99);assert.ok(!restored.lance.active);
+    tick(resumed,restored,19);tick(resumed,restored,22);
+    assert.deepEqual(shots,[3,14,22]);
+    assert.equal(restored.lance.readyAt,27);
+    restored.hull=1199;tick(resumed,restored,23);
+    assert.equal(restored.lance.readyAt,27);
+});
 test('a destroyed rangefinder shortens lance reach and freezes two seconds early, and the capacitor disables it',()=>{
     const {game,ship}=setup('siege');ship.capitalMountHull[1]=0;
     const target=new Vector3(0,0,-1200);updateSiegeLance(game,ship,target);assert.ok(!ship.lance.active);

@@ -781,7 +781,7 @@ const HULL_FLIGHT_STATS = {
     skidbladnir: { speed: 22, afterburnSpeed: 0, turnRate: .16, collisionRadius: 30, hullHalfExtents: [11,8,30] },
     drover: { speed: 25, afterburnSpeed: 0, turnRate: .25, collisionRadius: 14, hullHalfExtents: [5.5,4.3,14] },
     ironjaw: { speed: 30, afterburnSpeed: 0, turnRate: .25, collisionRadius: 15, hullHalfExtents: [6.1,4.3,15.1] },
-    siege: { speed:22, afterburnSpeed:0, turnRate:Math.PI/18, collisionRadius:16, hullHalfExtents:[4.3,5.4,16] },
+    siege: { speed:22, afterburnSpeed:0, turnRate:TRAFFIC_HULLS.siege.turn, collisionRadius:16, hullHalfExtents:[4.3,5.4,16] },
     picket: { speed:28, afterburnSpeed:0, turnRate:.25, collisionRadius:12, hullHalfExtents:[4.99,5.97,12] },
     barge: { speed: 25, afterburnSpeed: 0, turnRate: .25, collisionRadius: 14, hullHalfExtents: [5.5,4.6,14] },
     'concord-frigate': { speed: 18, afterburnSpeed: 0, turnRate: 0.12, collisionRadius: 56.5, hullHalfExtents: [18.73, 22.46, 56.45] },
@@ -948,6 +948,14 @@ function stowRecoveredDrone(unit) {
     unit.phaseTime = unit.recallTime = unit.thrust = 0;
     unit.portStage = unit.repairReturnStage = null;
     unit.recallRequested = unit.repairAttached = unit.repairing = false;
+}
+
+function engageConvoyEscort(escort,targetId,now){
+    escort.reliefAt=undefined;
+    escort.targetId=escort.combatThreatId=targetId;
+    escort.hostile=targetId==='player';
+    escort.standingDown=false;
+    escort.combatThreatUntil=now+9;
 }
 
 export class GameSession extends FieldCollision {
@@ -8189,11 +8197,7 @@ export class GameSession extends FieldCollision {
             if(ship.targetId==='player'&&ship.convoyLeader.hostile)ship.hostile=true;
         }
         if(ship.reliefAt<=this.save.world.time && !ship.surrendered && !ship.derelict){
-            ship.reliefAt=undefined;
-            ship.targetId=ship.combatThreatId=ship.reliefTarget;
-            ship.hostile=ship.targetId==='player';
-            ship.standingDown=false;
-            ship.combatThreatUntil=this.save.world.time+9;
+            engageConvoyEscort(ship,ship.reliefTarget,this.save.world.time);
         }
         const screenTarget=ship.convoyLeader?.variant==='picket'&&ship.targetId
             ?ship.targetId==='player'?this.save.player:this.ships.find(actor=>actor.id===ship.targetId):undefined;
@@ -11700,6 +11704,8 @@ export class GameSession extends FieldCollision {
                 ship.combatThreatUntil = this.save.world.time + 2;
             }
         }
+        const callRelief=ship.variant==='caravan'&&!ship.brigidRelief&&ship.hull>0&&ship.hull<ship.maxHull/2;
+        if(callRelief)ship.brigidRelief=true;
         const convoyUnderFire = attackerId && attackerId !== 'environment' && ship.hull > 0 && !ship.surrendered && !ship.derelict;
         const evasiveConvoy = ship.cargoHolds && (ship.variant !== 'caravan' || !this.arena && ship.shield < ship.maxShield*.5);
         if(evasiveConvoy && convoyUnderFire){
@@ -11719,16 +11725,21 @@ export class GameSession extends FieldCollision {
                 if(ship.variant==='caravan')ship.escortCallAt=this.save.world.time;
             }
         }
-        if ((evasiveConvoy || ship.schedule) && convoyUnderFire) {
+        const alertEscorts=(evasiveConvoy || ship.schedule) && convoyUnderFire;
+        if (alertEscorts || callRelief) {
             for(const escort of this.ships)if(escort.convoyLeader===ship&&!escort.surrendered&&!escort.derelict){
-                if(ship.variant==='caravan' && (Math.abs(escort.formationSlot)>1 || !escort.formationSlot)
+                // Even a collision can release a reserve already waiting on a call.
+                if(!alertEscorts){
+                    if(escort.reliefAt!=null)engageConvoyEscort(escort,escort.reliefTarget,this.save.world.time);
+                    continue;
+                }
+                if(ship.variant==='caravan' && !ship.brigidRelief && (Math.abs(escort.formationSlot)>1 || !escort.formationSlot)
                     && this.save.world.time<ship.escortCallAt+15){
                     escort.reliefAt=ship.escortCallAt+15;
                     escort.reliefTarget=attackerId;
                     continue;
                 }
-                escort.targetId=attackerId;escort.hostile=attackerId==='player';escort.standingDown=false;
-                escort.combatThreatId=attackerId;escort.combatThreatUntil=this.save.world.time+9;
+                engageConvoyEscort(escort,attackerId,this.save.world.time);
             }
         }
         const hullDamaged = remaining > 0;
