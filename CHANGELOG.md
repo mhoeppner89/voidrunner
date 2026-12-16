@@ -1,3 +1,10 @@
+## 0.8.2sw — Boss pressure
+
+- Arena level 6, Freight lane, sends nine ships with up to four in the air at once: Lokis escort the merchant Argo and Freya haulers instead of Hestias.
+- In Arena, staying out of a Njord's reach for ten seconds makes it call two Balor hunters, with the usual five-second warning. One pair flies at a time and hunters add nothing to the run score.
+- The League Heimdall has 500 shields and 2,400 hull, turns twice as fast, starts its lance charge within 5° of you and keeps turning until BREAK. It reloads in eight seconds, five below half hull, and its lasers track closely within 400.
+- The Brigid tender has 800 shields and 3,000 hull. Its turrets track closely within 400 and its point-defence guns fire twice as fast at ships. Below half hull it calls its whole escort and its drones repair twice as fast. In Arena level 9 a veteran Loki replaces its Hestia escort.
+
 ## 0.8.2sv — Escape pods
 
 - Career pilots may eject when their hull falls to 25% or their drive fails. You get the bounty as soon as they eject. Collect the blinking pod within a minute for another 20%. An escaped veteran or ace may come back for another fight.
