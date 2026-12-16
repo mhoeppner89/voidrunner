@@ -292,9 +292,8 @@ export function tickRaidReserve(s) {
     if (raid.work && !raid.contested) return cancelReserve(s);
     const points = reserveEntry(s,raid,raid.count);
     if (!points) return;
-    // A tier III corvette keeps the middle flight, with its original fits.
     const group = points.map((p,i) => s.spawnCareerRaider('escort',p,raid.region,raid.rng,false,undefined,
-        {tier:raid.tier,final:!capital && raid.remaining===1,index:i}));
+        {tier:raid.tier,final:raid.remaining===1,index:i,capitalSupport:!!capital}));
     if (raid.intercept) for (const h of group) s.hyperdriveInterceptIds.add(h.id);
     s.stageHunterGroup(group[0],group.slice(1));
     if (--raid.remaining === 0) return cancelReserve(s);

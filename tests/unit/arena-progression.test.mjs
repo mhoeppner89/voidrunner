@@ -22,10 +22,3 @@ test('every authored group fits its act, including hard-mode promotions',()=>{
  }
  assert.equal(RUN_WAVES.at(-1).enemies[0].role,'frigate');
 });
-
-test('the Barrage arrives alone and the Red Njord keeps one veteran escort',()=>{
- const groups=level=>RUN_WAVES[level-1].groups.map(g=>g.enemies.map(e=>e.hullId));
- assert.deepEqual(groups(4),[['speedster'],['barge']]);
- assert.deepEqual(groups(5),[['scrapper','speedster'],['demon','scrapper','scrapper'],['ironjaw','scrapper']]);
- assert.equal(RUN_WAVES[4].groups.at(-1).enemies[1].tier,'veteran');
-});

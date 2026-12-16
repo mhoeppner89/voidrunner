@@ -99,18 +99,7 @@ function observe(r){
         if(n>0&&['weapons fire','beam fire','missile strike','blast damage'].includes(source))m.taken++;
         const before=p.hull+p.shield;
         const result=fn(n,source,...args);
-        const removed=Math.max(0,before-Math.max(0,p.hull)-p.shield);
-        m.damage+=removed;
-        if(removed>1e-8&&(d.solo||d.id==='ironjaw'||d.id==='barge')){
-            // Keep the firing ship for delayed projectile hits after its death.
-            const owner=s.ships.find(h=>h.id===args[4])??[...r.people.keys()].find(h=>h.id===args[4]);
-            const boss=owner?.variant===(d.solo??d.id);
-            const key=!['weapons fire','beam fire','missile strike','blast damage'].includes(source)?'contact':
-                boss?args[1]?.id:owner?'escorts':'other';
-            m.damageBySource??={};
-            m.damageBySource[key]=(m.damageBySource[key]??0)+removed;
-            if(p.hull<=0)m.lethalSource=key;
-        }
+        m.damage+=Math.max(0,before-Math.max(0,p.hull)-p.shield);
         return result;
     });
     intercept('resolvePlayerCollisions',(fn,pos,vel)=>{
@@ -194,16 +183,6 @@ function steer(r,hostiles,retreat){
         r.focus=h;
         const {clear,distance}=a;
         if(clear&&p.currentTargetId!==h.id)s.selectTarget('ship',h.id,'auto');
-        // A raid can also end in a solo duel after the escorts are gone.
-        const duel=ace&&hostiles.length===1&&!s.raidReserve&&
-            (h.variant==='ironjaw'||h.variant==='barge')&&h.variant===(r.d.solo??r.d.id);
-        if(duel)m.closest=Math.min(m.closest??Infinity,distance);
-        // Only the solo benchmark opens on the generator. Preserve raid targeting.
-        if(duel&&r.d.solo&&clear&&distance<r.range){
-            r.aimStart??=t;
-            const generator=capitalHull(h).mounts.find(x=>x.kind==='generator'&&h.capitalMountHull[x.index]>0);
-            s.capitalSubtarget=generator&&t<r.aimStart+4?{id:h.id,index:generator.index}:undefined;
-        }
         if(clear&&h.storyRole==='courier'){
             const engine=capitalHull(h).mounts.find(x=>x.kind==='engine'&&h.capitalMountHull[x.index]>0);
             if(engine)s.capitalSubtarget={id:h.id,index:engine.index};
@@ -217,11 +196,7 @@ function steer(r,hostiles,retreat){
         goal.normalize();
         if(!ace)goal.add(new Vector3(.026*Math.sin(2.7*t),.021*Math.cos(2*t),0)).normalize();
         const angle=forward.angleTo(goal);
-        // In solo corvette trials the ACE used to settle at 100 units,
-        // where the moving lead stayed outside its firing cone. Ease off
-        // before 300 so the pilot can keep the lead in sight through a turn.
-        throttle=duel?Math.max(0,Math.min(1,(distance-280)/300)):
-            distance>400?1:distance>230?.6:distance>100?.28:.12;
+        throttle=distance>400?1:distance>230?.6:distance>100?.28:.12;
         burn=ace&&(distance>780&&p.energy>stats.energyCapacity*.45||angle>.85);
         fire=clear&&distance<r.range+10&&angle<(ace?.064:.115);
         if(ace&&clear&&t>=(r.nextLaunch??0)&&distance>110&&p.missiles>0&&s.rackProgress>=.99){
