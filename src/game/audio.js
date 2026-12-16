@@ -11,6 +11,7 @@ import { yieldStartup } from './startupWork.js';
 // warning settles, and the shortest gap between two break cues.
 export const MISSILE_FATIGUE_WINDOW = 20;
 export const MISSILE_CUE_SPACING = 0.6;
+const MISSILE_PIP_QUIET_SECONDS = 3;
 // One warning voice covers every inbound round: pips that quicken with the
 // nearest threat, then a single "break now" cue at the moment a hard turn
 // works best (weaponFlight.breakCueTime). After the cue the pips stop, so it
@@ -18,7 +19,7 @@ export const MISSILE_CUE_SPACING = 0.6;
 // alarm: past three approaches within the window it plays softer and slower.
 // Returns the pip and cue levels to play this step (0 for none).
 export const MISSILE_PIP_FLOOR = 0.45;
-export function stepMissileWarning(state, dt, threat, cueNow, committed, paused) {
+export function stepMissileWarning(state, dt, threat, cueNow, committed, paused, approach = threat) {
     state.clock = (state.clock ?? 0) + dt;
     if (threat > 0 && !(state.threat > 0)) (state.episodes ??= []).push(state.clock);
     state.episodes = state.episodes?.filter((at) => state.clock - at < MISSILE_FATIGUE_WINDOW);
@@ -30,12 +31,12 @@ export function stepMissileWarning(state, dt, threat, cueNow, committed, paused)
         cue = weary ? 0.7 : 1;
         state.cueAt = state.clock;
     }
-    else if (!committed) {
+    else if (!committed && approach > 0 && state.clock - (state.cueAt ?? -Infinity) >= MISSILE_PIP_QUIET_SECONDS) {
         // Pace from the last pip itself, so a dropped frame of tracking
         // cannot fire the next pip early.
-        const interval = Math.max(MISSILE_PIP_FLOOR, (0.95 - 0.5 * clamp(threat, 0, 1)) * (weary ? 1.5 : 1));
+        const interval = Math.max(MISSILE_PIP_FLOOR, (0.95 - 0.5 * clamp(approach, 0, 1)) * (weary ? 1.5 : 1));
         if (state.clock - (state.pipAt ?? -Infinity) >= interval) {
-            alert = (0.55 + 0.35 * clamp(threat, 0, 1)) * (weary ? 0.6 : 1);
+            alert = (0.55 + 0.35 * clamp(approach, 0, 1)) * (weary ? 0.6 : 1);
             state.pipAt = state.clock;
         }
     }
@@ -423,8 +424,9 @@ export class AudioManager {
 
         // Docked: a fresh warning history for the next flight.
         if (this.stationMode) this.missileWarning = undefined;
-        this.setLockWarble(this.paused ? 'off' : flight?.lockState);
-        const warning = stepMissileWarning(this.missileWarning ??= {}, dt, this.stationMode ? 0 : flight?.missileThreat ?? 0, Boolean(flight?.missileBreak), Boolean(flight?.missileCommitted), this.paused);
+        this.setLockWarble(this.paused ? 'off' : flight?.lockSound ?? flight?.lockState);
+        const warning = stepMissileWarning(this.missileWarning ??= {}, dt, this.stationMode ? 0 : flight?.missileThreat ?? 0, Boolean(flight?.missileBreak),
+            Boolean(flight?.missileCommitted), this.paused, flight?.missileApproach);
         if (warning.cue > 0) this.playCockpit('missileBreak', warning.cue);
         if (warning.alert > 0) this.play('missileAlert', warning.alert);
 
@@ -442,7 +444,7 @@ export class AudioManager {
     }
 
     // One receiver loop for the whole cockpit. Change its speed in place,
-    // and release its voice as soon as the launch pip takes over.
+    // and release its voice as soon as an inbound cue takes over.
     setLockWarble(state) {
         const rate = state === 'locked' ? 1.65 : state === 'acquiring' ? 1 : 0;
         const voice = this.lockWarble;
@@ -548,8 +550,6 @@ export class AudioManager {
             this.playWork(effect, intensity, pan, distance);
             return;
         }
-        // Events naming a shared channel space against each other (launch and
-        // approach warnings use one pip sample and must never stack).
         const channel = SOUND_EVENTS[effect]?.channel ?? sourceChannel ?? (cockpit ? `cockpit:${effect}` : effect);
         this.trigger(effect, clamp(intensity * (cockpit ? 1.25 : 1), 0.001, 2), pan, distance, 1, 0, 0, channel);
         // Story beats also land in the score.

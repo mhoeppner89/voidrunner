@@ -141,7 +141,7 @@ test('novices lock slowly and every subsequent missile requires a fresh warned l
    s.updateNpcOrdnance(ship,new THREE.Vector3(),1/60);
    if(s.projectiles.length>before)launches.push(s.save.world.time);
   }
-  assert.equal(launches.length,2);assert.equal(warnings.length,2);assert.deepEqual(sounds.map(([id])=>id),['missileLaunch','missileLaunch'],'the NPC rack plays one launch pip per missile; the cockpit receiver follows the frame state');
+  assert.equal(launches.length,2);assert.equal(warnings.length,2);assert.deepEqual(sounds,[],'only the shared cockpit receiver plays approach pips');
   const lock=tier==='novice'?2:tier==='veteran'?1.5:1,gap=tier==='novice'?10:6;
   assert.ok(launches[0]>=lock-.02);assert.ok(launches[0]<lock+.1);
   assert.ok(launches[1]-launches[0]>=gap+lock-.02);

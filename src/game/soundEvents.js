@@ -127,11 +127,7 @@ export const SOUND_EVENTS = {
     targetLock: { bus: 'ui', spacing: 0.4, priority: 2, layers: [['target-lock', 1]] },
     lockWarble: { bus: 'cockpit', priority: 2, layers: [['lock-warble', .68]] },
     missileBreak: { bus: 'cockpit', spacing: 0.6, priority: 3, layers: [['break-cue', .8]] },
-    // Launch and approach warnings share one pip sample and one channel, so
-    // they space against each other and never stack. A salvo or wingmen
-    // firing together read as one launch alert.
     missileAlert: { bus: 'ui', channel: 'missile-pips', spacing: 0.45, priority: 3, layers: [['missile-alert', 1]] },
-    missileLaunch: { bus: 'ui', channel: 'missile-pips', spacing: 1.5, priority: 3, layers: [['missile-alert', 1]] },
     alert: { bus: 'ui', spacing: 0.65, priority: 2, layers: [['alert', 1]] },
     // The generic caution keeps its name: dozens of gameplay systems raise it.
     mineKlaxon: { bus: 'world', range: 1700, spacing: .5, layers: [['drill-klaxon', .75], ['drill-bore', .5, { delay: 2, vary: .04 }]] },

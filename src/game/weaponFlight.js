@@ -42,17 +42,23 @@ export function beginRackLock(fit, target, rack, time, dt) {
 }
 // A pilot that has broken off can retain its last rack reading until the next
 // attack pass. Only a lock checked on the latest simulation step is live.
-export function cockpitLockState(ships, time, trackingMissile) {
-    if (trackingMissile) return 'missile';
-    let state = 'off';
+export function cockpitLockState(ships, time, trackingMissile, flight) {
+    let state = 'off', sound = 'off';
     for (const ship of ships) {
         const fit = ship.combatFit;
         if (!ship.hostile || ship.hull <= 0 || ship.surrendered
             || fit?.lockTarget !== 'player' || fit.lockCheckedAt !== time) continue;
-        if (fit.lock === 1) return 'locked';
-        if (fit.warned && fit.lock > 0) state = 'acquiring';
+        const locked = fit.lock === 1;
+        if (!locked && !(fit.warned && fit.lock > 0)) continue;
+        if (state !== 'locked') state = locked ? 'locked' : 'acquiring';
+        // The dish can hold a lock through several salvos. Sound only the
+        // start of each charge, even if the previous rockets are still up.
+        if (fit.lockRack === 'barge') {
+            if (ship.bargeLaunch?.warbleUntil > time) sound = 'locked';
+        } else if (!trackingMissile && sound !== 'locked') sound = locked ? 'locked' : 'acquiring';
     }
-    return state;
+    if (flight) flight.lockSound = sound;
+    return trackingMissile ? 'missile' : state;
 }
 // Select the first closing round so a later swarm lane cannot mask a more
 // urgent warning. This writes the reused mixer model, including on docking.
@@ -61,6 +67,7 @@ export function cockpitLockState(ships, time, trackingMissile) {
 // so the approach pips fall silent and the cue stands alone.
 export function updateMissileWarning(flight,projectiles,store,player,latency=0){
     flight.missileThreat=0;
+    flight.missileApproach=0;
     flight.trackingMissile=false;
     flight.missileBreak=false;
     flight.missileCommitted=false;
@@ -83,7 +90,13 @@ export function updateMissileWarning(flight,projectiles,store,player,latency=0){
             if(time>shot.flakVolley.cueAt+latency)continue;
             flight.missileCommitted=true;
             if(!shot.flakVolley.cued&&time<flakTime){flakTime=time;flak=shot;}
-        }else if(time<nearest){nearest=time;urgent=shot;}
+        }else if(time<nearest){
+            nearest=time;urgent=shot;
+            // Keep the full threat for the HUD and rendering. Only a guided
+            // round in the last two seconds before BREAK can drive the pips.
+            flight.missileApproach=!shot.breakCued && time<=breakCueTime(shot.hitWeapon)+latency+2
+                ? Math.max(.05,1-range/700) : 0;
+        }
     }
     if(urgent&&nearest<=breakCueTime(urgent.hitWeapon)+latency){
         flight.missileCommitted=true;

@@ -198,7 +198,6 @@ function updateFrigateTorpedoes(session,ship,dt,targetPosition){
   session.projectiles.push({id:`p-${++session.projectileCounter}`,slot,salvo,kind:'missile',ownerId:ship.id,targetId,faction:ship.faction,launcherId:'torpedo',hitWeapon:launcher,damage:launcher.damage,life:launcher.life,homingSpeed:launcher.homingSpeed,homingTurn:launcher.homingTurn,acceleration:launcher.acceleration,shield:launcher.projectileShield,splashRadius:launcher.splashRadius,splashMin:launcher.splashMin});
   ship.capitalTorpedoes--;
  }
- if(targetId==='player')session.audio?.playCockpit?.('missileLaunch',.9);
  s.torpedoCell=((s.torpedoCell??0)+1)%2;
  fit.lock=0;s.torpedoReadyAt=now+16;
 }

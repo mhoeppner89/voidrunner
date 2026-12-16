@@ -45,7 +45,7 @@ const SCENARIOS = {
             }
             for (const t of [13, 13.65, 14.3]) list.push([t, (a) => a.playCockpit('rackSearch')]);
             list.push([13.4, (a) => a.playCockpit('rackDenied')], [14.95, (a) => a.playCockpit('rackReady')]);
-            list.push([15, (a) => a.play('missile')], [17.5, (a) => a.playCockpit('missileLaunch', .9)], [25.5, (a) => a.playCockpit('targetShieldBreak', 0.7)]);
+            list.push([15, (a) => a.play('missile')], [25.5, (a) => a.playCockpit('targetShieldBreak', 0.7)]);
             return list; })()`,
     },
     beamScatter: {

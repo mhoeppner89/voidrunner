@@ -226,5 +226,9 @@ export function updateBargeLaunchers(session,ship,dt,targetPosition){
     if(fit.lock>0&&targetId==='player')session.warnPlayerLock?.(t(guided?'BARRAGE LOCK':'BARRAGE LOCK · CROSS FAST'),!previous);
     if(fit.lock<1||now+BARGE.warning+1e-8<s.readyAt)return;
     s.phase='warning';s.fireAt=now+BARGE.warning;s.flashAt=now;
-    if(targetId==='player')session.warnPlayerLock?.(t(guided?'BARRAGE LAUNCH':'BARRAGE LAUNCH — BREAK LOCK'),true);
+    if(targetId==='player'){
+        // One low/high cycle of the LOCK warble at its locked playback rate.
+        s.warbleUntil=now+.3;
+        session.warnPlayerLock?.(t(guided?'BARRAGE LAUNCH':'BARRAGE LAUNCH — BREAK LOCK'),true);
+    }
 }

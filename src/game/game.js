@@ -3162,8 +3162,9 @@ export class GameSession extends FieldCollision {
         // A destroyed ship hears no warning: the explosion owns the moment.
         if (this.save.player.hull <= 0 || this.deathTimer > 0) { flight.missileThreat = 0; flight.missileBreak = false; }
         if (flight.missileBreak && !this.arena?.observer) this.ui.flashBreakCue?.();
+        flight.lockSound = 'off';
         flight.lockState = flying && this.save.player.hull > 0 && !(this.deathTimer > 0)
-            ? cockpitLockState(this.ships, this.save.world.time, flight.trackingMissile) : 'off';
+            ? cockpitLockState(this.ships, this.save.world.time, flight.trackingMissile, flight) : 'off';
         const missileThreat=flight.missileThreat;
         // Opening the pause menu, map or ship console in flight steps out of the cockpit.
         const modalOpen = flying && Boolean(this.ui.isModalOpen);
@@ -11223,7 +11224,6 @@ export class GameSession extends FieldCollision {
                 shield:launcher.projectileShield,acceleration:launcher.acceleration,splashRadius:launcher.splashRadius,splashMin:launcher.splashMin});
         }
         this.playWorldSound('missile',.8,start.x,start.y,start.z);
-        if(targetId==='player')this.audio?.playCockpit?.('missileLaunch',.9);
         const baseCooldown=LAUNCHERS[fit.launcher].cooldown;
         const cadence=launcher.cooldown/baseCooldown;
         fit.missiles--;if(fit.activeRack)fit.activeRack.missiles=fit.missiles;

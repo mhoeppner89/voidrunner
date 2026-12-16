@@ -1,6 +1,7 @@
 ## Unreleased
 
 - Arena announces carrier fighters at most once every 90 seconds per carrier. The inbound marker still shows each launch. Carriers take 40 seconds to replace a lost fighter, and Skidbladnir waits 30 seconds between pairs in career.
+- Each Barrage salvo gives one short LOCK warning and the usual BREAK cue. Guided missiles and torpedoes share a single sequence of pips that starts at most two seconds before BREAK.
 
 ## 0.8.2ta — Fleet battles
 

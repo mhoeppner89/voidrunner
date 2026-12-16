@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
+import {Vector3} from '../../vendor/three.module.min.js';
+import {session} from '../helpers/session.mjs';
+import {updateBargeLaunchers} from '../../src/game/bargeLaunchers.js';
 import {AudioManager,stepMissileWarning,MISSILE_PIP_FLOOR,MISSILE_CUE_SPACING} from '../../src/game/audio.js';
-import {breakCueTime,breakCueEnd,breakCueStart,BREAK_REACTION} from '../../src/game/weaponFlight.js';
+import {updateMissileWarning,cockpitLockState,breakCueTime,breakCueEnd,breakCueStart,BREAK_REACTION} from '../../src/game/weaponFlight.js';
 import {LAUNCHERS} from '../../src/game/weapons.js';
 
 const dt=1/60;
@@ -48,9 +51,9 @@ test('the pips never chatter, even with several rounds inbound',()=>{
 });
 
 test('a sustained barrage settles: later approaches warn softer and slower',()=>{
-    const rounds=[0,3.5,7,10.5,14,17.5];
-    const {alerts,cues}=run(21,merge(...rounds.map(at=>t=>round(at,t))));
-    const first=alerts.filter(([t])=>t<2).map(([,v])=>v),late=alerts.filter(([t])=>t>=14&&t<16).map(([,v])=>v);
+    const rounds=[0,4.5,9,13.5,18,22.5];
+    const {alerts,cues}=run(26,merge(...rounds.map(at=>t=>round(at,t))));
+    const first=alerts.filter(([t])=>t<2).map(([,v])=>v),late=alerts.filter(([t])=>t>=18&&t<20).map(([,v])=>v);
     assert.ok(Math.max(...late)<=Math.max(...first)*.6+1e-9,'later rounds are quieter');
     assert.ok(late.length<first.length,'and pip less often');
     assert.ok(late.length>=2 && Math.min(...late)>=.3,'but a real threat is never silenced');
@@ -75,8 +78,7 @@ test('a dropped frame of tracking cannot fire an early pip',()=>{
     for(let i=1;i<pips.length;i++)assert.ok(pips[i]-pips[i-1]>=MISSILE_PIP_FLOOR-1e-9,`pips ${(pips[i]-pips[i-1]).toFixed(3)} s apart`);
 });
 
-test('the cockpit shows the most urgent live lock on the player', async () => {
-    const {cockpitLockState} = await import('../../src/game/weaponFlight.js');
+test('the cockpit shows the most urgent live lock on the player', () => {
     const time = 18;
     const attacker = (lock, warned = true) => ({
         targetId:'player', hostile:true, hull:20,
@@ -96,7 +98,7 @@ test('the cockpit shows the most urgent live lock on the player', async () => {
         {...locked, combatFit:{...locked.combatFit, lockCheckedAt:time-dt}}]), 'off');
 });
 
-test('one forged receiver loop accelerates on lock and yields immediately to the launch pip', () => {
+test('one forged receiver loop accelerates on lock and yields immediately to the approach pip', () => {
     const a = new AudioManager(), played = [], rates = [], stopped = [], starts = [];
     const source = {loopStart:.1, playbackRate:{setTargetAtTime:r=>rates.push(r)},
         connect(){}, disconnect(){}, start:(...args)=>starts.push(args), stop:t=>stopped.push(t)};
@@ -119,7 +121,7 @@ test('one forged receiver loop accelerates on lock and yields immediately to the
     a.setLockWarble('locked');
     assert.equal(rates.length,1);
     assert.ok(rates[0]>1);
-    a.playCockpit('missileLaunch');
+    a.playCockpit('missileAlert');
     a.setLockWarble('missile');
     assert.equal(a.lockWarble,undefined);
     assert.deepEqual(stopped,[3.01]);
@@ -127,9 +129,9 @@ test('one forged receiver loop accelerates on lock and yields immediately to the
     for (const time of [3+dt, 3.33]) {
         a.context.currentTime = time;
         a.setLockWarble('acquiring');
-        assert.equal(starts.length,1,'another attacker cannot interrupt the launch pips');
+        assert.equal(starts.length,1,'another attacker cannot interrupt the approach pips');
     }
-    a.playCockpit('missileLaunch'); // The shared pip channel rejects this retrigger.
+    a.playCockpit('missileAlert'); // The shared pip channel rejects this retrigger.
     a.context.currentTime = 3.35;
     a.setLockWarble('acquiring');
     assert.equal(starts.length,2,'the receiver resumes when the playing sample ends');
@@ -144,4 +146,65 @@ test('one forged receiver loop accelerates on lock and yields immediately to the
         a.setLockWarble('locked');
         assert.ok(a.lockWarble);
     }
+});
+
+// Exercise the live receiver and mixer together without opening an audio device.
+function receiver(s) {
+    const audio=new AudioManager(),flight={},events=[];
+    audio.stationMode=false;audio.dangerLevel=1;
+    let sounding=false;
+    audio.setLockWarble=state=>{
+        const on=state==='locked'||state==='acquiring';
+        if(on&&!sounding)events.push(['lockWarble',s.save.world.time]);
+        sounding=on;
+    };
+    audio.play=id=>events.push([id,s.save.world.time]);
+    return {events,step(){
+        updateMissileWarning(flight,s.projectiles,s.projStore,s.save.player);
+        flight.lockState=cockpitLockState(s.ships,s.save.world.time,flight.trackingMissile,flight);
+        audio.updateCockpit(dt,false,0,flight);
+    }};
+}
+
+test('a Barrage charge and six staggered rockets give one LOCK warble, no pips and one BREAK',()=>{
+    const s=session(),ship=s.spawnCorvette('barge',[0,0,0]),target=new Vector3(0,0,-900);
+    Object.assign(ship,{hostile:true,targetId:'player',holdFire:false,velocity:[0,0,0]});
+    s.save.player.position=target.toArray();
+    s.lineBlocked=()=>false;
+    const {events,step}=receiver(s);
+    for(let i=0;i<16*60&&events.length<3;i++){
+        s.save.world.time+=dt;
+        updateBargeLaunchers(s,ship,dt,target);
+        for(const shot of s.projectiles)shot.life-=dt;
+        step();
+        if(ship.bargeLaunch.phase==='warning'&&s.projectiles.length)break;
+    }
+    assert.equal(s.projectiles.length,6);
+    assert.deepEqual(events.map(([id])=>id),['lockWarble','missileBreak','lockWarble'],
+        'the next charge warns even while the first salvo is still in flight');
+    assert.ok(Math.abs(events[2][1]-events[0][1]-8)<dt);
+});
+
+test('overlapping seekers share the first approach and each gets its own BREAK',()=>{
+    const s=session(),{events,step}=receiver(s);
+    const rack=LAUNCHERS.seeker;
+    for(const impact of [6,8.5]){
+        const slot=s.projStore.alloc();
+        s.projStore.setVel(slot,0,0,200);
+        s.projectiles.push({kind:'missile',targetId:'player',slot,hitWeapon:rack,impact,salvo:slot});
+    }
+    for(let i=0;i<9*60;i++){
+        const now=s.save.world.time=i*dt;
+        for(const shot of s.projectiles){
+            shot.life=shot.impact-now+1;
+            s.projStore.setPos(shot.slot,0,0,-200*(shot.impact-now));
+        }
+        step();
+    }
+    const cues=events.filter(([id])=>id==='missileBreak'),pips=events.filter(([id])=>id==='missileAlert');
+    assert.equal(cues.length,2);
+    assert.equal(pips.length,3);
+    const firstBreak=6-breakCueTime(rack);
+    assert.ok(pips.every(([,at])=>at>=firstBreak-2&&at<firstBreak));
+    assert.ok(Math.abs(cues[0][1]-firstBreak)<dt&&Math.abs(cues[1][1]-firstBreak-2.5)<dt);
 });
