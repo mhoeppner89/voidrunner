@@ -1,4 +1,4 @@
-## Unreleased
+## 0.8.2ta — Fleet battles
 
 - Concord cancels inspections without penalty when combat starts. Patrols wait 30 seconds after the fight before hailing you again.
 - More Red Talons join tier II and III skirmishes and port raids. Honorguard and Heavy metal also send more fighters against you and your allies.
