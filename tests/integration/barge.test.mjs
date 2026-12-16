@@ -163,13 +163,21 @@ test('a fighter ramming a capital hull nudges it instead of flinging it away',()
         assert.ok(peak<=ship.capitalBaseSpeed*1.05,`${variant} peaks at ${peak.toFixed(1)}, cruise ${ship.capitalBaseSpeed}`);
     }
 });
-test('a hull without engines bleeds off its drift',()=>{
+test('a corvette without engines limps on at 5%, and a captured hull bleeds off its drift',()=>{
     const {s}=stage();s.ships=[];
     for(const key of ['ShipPos','ShipPlayer','RadarPos','RadarPlayer','AudioLocal'])s['tmp'+key]??=new THREE.Vector3();
-    const ship=s.spawnCorvette('drover',[0,0,300]);ship.engineThrust=0;ship.velocity=[0,0,200];
+    const ship=s.spawnCorvette('ironjaw',[0,0,900]);Object.assign(ship,{hostile:true,targetId:'player',rotation:[0,0,0,1],velocity:[0,0,0]});
+    const cruise=ship.speed;s.save.player.position=[0,0,0];
+    for(const m of CAPITAL_HULLS.ironjaw.mounts)if(m.kind==='engine')hit(s,ship,m);
+    assert.equal(ship.engineThrust,0);
+    const start=[...ship.position];let fastest=0;
+    for(let i=0;i<60*10;i++){s.save.world.time+=STEP;s.updateShips(STEP);fastest=Math.max(fastest,Math.hypot(...ship.velocity));}
+    assert.ok(Math.hypot(...ship.position.map((x,i)=>x-start[i]))>1,'it still manoeuvres');
+    assert.ok(fastest<=cruise*.05+1e-6,'no faster than the limp');
+    const prize=s.spawnCorvette('drover',[0,0,3000]);prize.captured=true;prize.velocity=[0,0,200];
     for(let i=0;i<60*10;i++){s.save.world.time+=STEP;s.updateShips(STEP);}
-    assert.ok(Math.hypot(...ship.velocity)<2,'drift has died down');
-    assert.ok(ship.position[2]<300+200/0.5+1,'coasts at most speed/decay');
+    assert.ok(Math.hypot(...prize.velocity)<2,'drift has died down');
+    assert.ok(prize.position[2]<3000+200/0.5+1,'coasts at most speed/decay');
 });
 test('in range a corvette keeps moving on its broadside orbit, and the barge relocates after a salvo',()=>{
     for(const variant of ['barge','ironjaw']){

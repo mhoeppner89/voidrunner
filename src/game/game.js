@@ -8240,11 +8240,6 @@ export class GameSession extends FieldCollision {
             if(speed>0)this.tmpE.addScaledVector(this.tmpD,Math.min(dt,distance/speed)).toArray(ship.position);
             this.updateSensorAwareness(ship,dt);
         }
-        else if(ship.engineThrust===0){
-            this.updateSensorAwareness(ship,dt);
-            if(!ship.surrendered&&!ship.captured)this.resolveShipTarget(ship);
-            this.updateTravelAI(ship,dt);
-        }
         else if((ship.convoyEscape || ship.escortRun && !ship.targetId) && !ship.surrendered && !ship.captured){
             this.updateSensorAwareness(ship,dt);
             const port=LOCATIONS[ship.convoyPort ?? ship.escortRun.id];
@@ -10546,11 +10541,11 @@ export class GameSession extends FieldCollision {
         ship.burning = false;
         const position = this.tmpA.set(ship.position[0], ship.position[1], ship.position[2]);
         const velocity = this.tmpB.set(ship.velocity[0], ship.velocity[1], ship.velocity[2]);
-        if (ship.captured || ship.engineThrust===0) {
+        if (ship.captured) {
             // A captured hull is inert but remains in the scene. It keeps
             // drifting instead of disappearing or snapping onto a civilian
-            // route, but manoeuvring thrusters bleed the drift off: a hull
-            // without engines used to coast out of the fight for good.
+            // route, but manoeuvring thrusters bleed the drift off. A hull
+            // without engines flies on at its 5% limp (capitalCombat.js).
             velocity.multiplyScalar(Math.exp(-DEAD_DRIFT_DECAY * dt));
             position.addScaledVector(velocity, dt);
             tupleInto(ship.position, position);

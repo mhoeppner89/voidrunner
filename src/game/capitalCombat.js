@@ -116,6 +116,7 @@ export function damageCapitalMount(ship,position,damage){
  }
  return index;
 }
+export const CAPITAL_LIMP_THRUST=.05;
 export function applyCapitalSubsystemEffects(ship){
  const hull=ship.capitalMountHull;if(!hull)return;
  let thrust=0,engineCount=0,regen=0,booster=true;
@@ -129,8 +130,12 @@ export function applyCapitalSubsystemEffects(ship){
  const spec=TRAFFIC_HULLS[ship.variant];
  if(spec){
   if(ship.arenaJumpPoint&&thrust>0)thrust=Math.max(.5,thrust);
-  ship.engineThrust=thrust;ship.speed=(booster?ship.capitalBaseSpeed:25)*thrust;
-  ship.turnRate=(spec.turn??.25)*thrust;ship.maxShield=regen>0?ship.capitalShieldCapacity:0;ship.shieldRegen=spec.regen?spec.regen*regen/2:10*regen;
+  // engineThrust 0 still marks a hull with every engine out (boarding,
+  // objectives), but manoeuvring thrusters keep it moving and turning at 5%
+  // (owner): a dead-engined corvette limps on instead of freezing.
+  const drive=Math.max(CAPITAL_LIMP_THRUST,thrust);
+  ship.engineThrust=thrust;ship.speed=(booster?ship.capitalBaseSpeed:25)*drive;
+  ship.turnRate=(spec.turn??.25)*drive;ship.maxShield=regen>0?ship.capitalShieldCapacity:0;ship.shieldRegen=spec.regen?spec.regen*regen/2:10*regen;
  }else{
   ship.speed=(ship.capitalBaseSpeed??18)*(.15+.85*thrust);ship.turnRate=.12*(.12+.88*thrust);
   ship.maxShield=regen>0?FRIGATE_SHIELD_CAPACITY:0;ship.shieldRegen=FRIGATE_GENERATOR_REGEN*regen;

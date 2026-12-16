@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {fixture} from '../helpers/session.mjs';
 import * as THREE from '../../vendor/three.module.min.js';
-import {runScore,SHIP_WORTH_POINTS,newArenaRun,runRewardPlan,runEnemyFit,readArenaRun,writeArenaRun,arenaRecord,RUN_WAVES,HULL_STAGES,HULL_STAGE_WAVES,ARENA_RUN_KEY,runOffers,runHullOffers,runWingmanOffers,refreshRunWingmanOffers,hireRunWingman,normalizeWingOrder,WING_ORDERS,WING_ORDER_LABEL,WING_ORDER_HINT,WING_ORDER_GATE,chooseRunReward,fitRunItem,changeRunHull,recoverRun} from '../../src/game/arenaRun.js';
+import {runScore,SHIP_WORTH_POINTS,newArenaRun,runRewardPlan,runEnemyFit,readArenaRun,writeArenaRun,arenaRecord,RUN_WAVES,HULL_STAGES,HULL_STAGE_WAVES,ARENA_RUN_KEY,runOffers,skipRunReward,runHullOffers,runWingmanOffers,refreshRunWingmanOffers,hireRunWingman,normalizeWingOrder,WING_ORDERS,WING_ORDER_LABEL,WING_ORDER_HINT,WING_ORDER_GATE,chooseRunReward,fitRunItem,changeRunHull,recoverRun} from '../../src/game/arenaRun.js';
 import {MAX_RUN_WINGMEN,ARENA_HULL_OFFER_COUNT,PLAYER_FLYABLE_HULLS,HULL_FACTIONS,WINGMAN_OFFER_COUNT} from '../../src/game/shipPool.js';
 import {LOCATIONS,SHIPS} from '../../src/game/data.js';
 import {loadoutFor,createOutfittingState,validateLoadout,HULL_HARDPOINTS,LOADOUT_KEYS,OUTFIT_ITEMS,itemFitsMount} from '../../src/game/outfitting.js';
@@ -381,9 +381,9 @@ test('baseline service restores limited hull and one missile; loss remains lost 
  recoverRun(s.save);assert.ok(Math.abs(p.hull-stats.hull*.6)<1e-8);assert.equal(p.missiles,1);
  s.startRunWave();p.hull=0;s.recoverPlayer();assert.equal(s.save.arenaRun.phase,'lost');assert.equal(readArenaRun().arenaRun.phase,'lost');assert.equal(Boolean(arenaRecord().unlockedHard),false);
 });
-test('field repair restores a larger normal-run hull buffer',()=>{
- storage();const save=newArenaRun(false,91),stats=getEffectiveShipStats(save.player);save.arenaRun.rewardChosen=false;save.arenaRun.hullChosen=true;save.arenaRun.offers=['repair'];save.player.hull=stats.hull*.2;
- assert.equal(chooseRunReward(save,'repair'),true);assert.ok(Math.abs(save.player.hull-stats.hull*.7)<1e-8);
+test('Skip draw restores the larger hull buffer that the old field repair card gave',()=>{
+ storage();const save=newArenaRun(false,91),stats=getEffectiveShipStats(save.player);save.arenaRun.rewardChosen=false;save.arenaRun.hullChosen=true;save.player.hull=stats.hull*.2;
+ save.arena={run:true};save.player.outfitting.loadouts[save.player.shipId].guns[0]='pulse-cannon';assert.equal(skipRunReward(save),true);assert.ok(Math.abs(save.player.hull-stats.hull*.7)<1e-8);
 });
 test('interrupted combat returns to its fixed preparation checkpoint without changing offers or granting repairs',()=>{
  storage();const s=runSession();s.save.player.hull=30;s.startRunWave();const before=readArenaRun();s.save.player.hull=2;s.save.arenaRun.damage=999;s.persistSave();
@@ -478,13 +478,15 @@ test('hard mode raises pilot tiers and reduces automatic repairs',()=>{
  storage();const s=runSession();s.save.arenaRun.hard=true;s.save.player.hull=20;const max=getEffectiveShipStats(s.save.player).hull;recoverRun(s.save);assert.equal(s.save.player.hull,20+max*.1);s.startRunWave();s.tickArenaRun(3);assert.equal(s.ships[0].pilot.tier,'veteran');assert.ok(s.ships[0].combatFit.weapons.length>1);
 });
 
-test('repair is offered at 80% or below, replaced above it, including saved offers without rerolling the others',()=>{
- storage();for(const fraction of [.79,.8,.80001,1]){const save=newArenaRun(false,73);save.player.hull=getEffectiveShipStats(save.player).hull*fraction;save.arenaRun.wave=1;save.arenaRun.hullChosen=true;save.arenaRun.rewardChosen=false;
- const offers=runOffers(save);assert.equal(offers.length,3);assert.equal(new Set(offers).size,3);assert.equal(offers.includes('repair'),fraction<=.8);
+test('draws offer equipment only at any hull, and a saved service card is replaced without rerolling the others',()=>{
+ const services=['repair','rearm','resupply'];
+ storage();for(const fraction of [.2,.79,.8,1]){const save=newArenaRun(false,73);save.player.hull=getEffectiveShipStats(save.player).hull*fraction;save.arenaRun.wave=1;save.arenaRun.hullChosen=true;save.arenaRun.rewardChosen=false;
+  const offers=runOffers(save);assert.equal(offers.length,3);assert.equal(new Set(offers).size,3);assert.ok(!offers.some(id=>services.includes(id)));
  }
- const save=newArenaRun(false,73);save.arenaRun.wave=1;save.arenaRun.hullChosen=true;save.arenaRun.rewardChosen=false;save.player.hull=getEffectiveShipStats(save.player).hull*.8;
- save.arenaRun.offers=runOffers(save);const first=save.arenaRun.offers.slice(0,2);save.player.hull=getEffectiveShipStats(save.player).hull;writeArenaRun(save);
- const restored=readArenaRun();assert.deepEqual(restored.arenaRun.offers.slice(0,2),first);assert.equal(restored.arenaRun.offers.includes('repair'),false);assert.equal(chooseRunReward(restored,'repair'),false);
+ const save=newArenaRun(false,73);save.arenaRun.wave=1;save.arenaRun.hullChosen=true;save.arenaRun.rewardChosen=false;save.player.hull=getEffectiveShipStats(save.player).hull*.5;
+ const first=runOffers(save).slice(0,2);save.arenaRun.offers=[...first,'repair'];writeArenaRun(save);
+ const restored=readArenaRun();assert.equal(chooseRunReward(restored,'repair'),false);
+ assert.deepEqual(restored.arenaRun.offers.slice(0,2),first);assert.equal(restored.arenaRun.offers.length,3);assert.ok(!restored.arenaRun.offers.some(id=>services.includes(id)));
 });
 
 test('fitting an earned shield or plating in preparation fills the added capacity',()=>{
@@ -659,11 +661,11 @@ test('staged rewards include tier-II pulse and compatible missile upgrades with 
  const entry=launcherMagazineEntries(save.player).find(e=>e.launcherId==='torpedo');assert.ok(entry);assert.equal(entry.rounds,entry.capacity);
  save.player.launcherMagazines[entry.mount.id].rounds=0;recoverRun(save);assert.equal(launcherMagazineEntries(save.player).find(e=>e.mount.id===entry.mount.id).rounds,1);
 });
-test('all hulls receive a usable boss counter and damaged ships retain a repair choice',()=>{
+test('all hulls receive a usable boss counter',()=>{
  storage();for(const hull of ['wayfarer','talon','vanguard','lancer','prospector','atlas']){
   const save=newArenaRun(false,8);save.player.shipId=hull;save.player.ownedShips=[hull];save.player.outfitting=createOutfittingState([hull]);
   Object.assign(save.arenaRun,{wave:RUN_WAVES.length-1,hullChosen:true,rewardChosen:false});save.player.hull=getEffectiveShipStats(save.player).hull*.5;
-  save.arenaRun.offers=runOffers(save);assert.ok(save.arenaRun.offers.includes('repair'));
+  save.arenaRun.offers=runOffers(save);
   const id=save.arenaRun.offers.find(id=>['mortar','torpedo-launcher','ripper'].includes(equipmentBaseId(id)));assert.ok(id,hull);assert.equal(chooseRunReward(save,id),true);assert.ok(validateLoadout(save.player,hull,loadoutFor(save.player)).ok);
  }
 });

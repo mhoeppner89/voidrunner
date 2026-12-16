@@ -63,15 +63,13 @@ test('a shot through each carrier hangar hits its own rear bulkhead and leaves i
         assert.equal(ship.collisionVariant,undefined,'fixed hangar structure remains part of the hull');
     }
 });
-test('one engine halves speed, two leave a slowing drift, and only a career Drover offers boarding',()=>{
+test('one engine halves speed, two leave a 5% limp, and only a career Drover offers boarding',()=>{
     for(const id of ['drover','ironjaw'])for(const arena of [false,true]){
-        const {ship,s,mounts}=stage(id,arena);ship.shield=0;const engines=mounts.filter(m=>m.kind==='engine'),speed=ship.speed;
+        const {ship,s,mounts}=stage(id,arena);ship.shield=0;const engines=mounts.filter(m=>m.kind==='engine'),speed=ship.speed,turn=ship.turnRate;
         hit(s,ship,engines[0]);assert.equal(ship.speed,speed/2);assert.equal(ship.engineThrust,.5);
-        hit(s,ship,engines[1]);assert.equal(ship.speed,0);assert.equal(ship.engineThrust,0);
+        hit(s,ship,engines[1]);assert.equal(ship.engineThrust,0,'every engine is out');
+        assert.ok(Math.abs(ship.speed-speed*.05)<1e-9&&Math.abs(ship.turnRate-turn*.05)<1e-9,'thrusters keep 5%');
         assert.equal(!!ship.surrendered,id==='drover'&&!arena);assert.equal(s.boardable(ship),id==='drover'&&!arena);
-        // Dead engines drift on, but manoeuvring thrusters bleed the drift off.
-        ship.velocity=[2,0,0];s.updateTravelAI(ship,.5);const left=2*Math.exp(-.25);
-        assert.ok(Math.abs(ship.velocity[0]-left)<1e-9&&ship.velocity[1]===0);assert.ok(Math.abs(ship.position[0]-left*.5)<1e-9);
     }
 });
 test('a disabled booster loses the extra five speed and a destroyed generator collapses its shield',()=>{
@@ -181,11 +179,10 @@ test('traffic frigates retain their own hull stats and lose a third of thrust pe
         }
         for(const [i,m] of mounts.filter(m=>m.kind==='engine').entries()){
             assert.equal(m.hull,150);hit(s,ship,m);assert.equal(ship.engineThrust,(2-i)/3);
-            assert.ok(Math.abs(ship.speed-20*(2-i)/3)<1e-8);
+            assert.ok(Math.abs(ship.speed-20*Math.max(.05,(2-i)/3))<1e-8);
         }
         assert.equal(Boolean(s.boardable(ship)),variant==='caravan'&&!arena);
         assert.equal(Boolean(ship.surrendered),variant==='caravan'&&!arena);
-        ship.velocity=[2,0,0];s.updateTravelAI(ship,.5);assert.ok(Math.abs(ship.position[0]-Math.exp(-.25))<1e-9);
     }
 });
 
