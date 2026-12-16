@@ -21,7 +21,7 @@ import {npcGunneryProfile,npcAimErrorFactor,closeDefenceDirection} from './npcGu
 import {npcPlayerAttackWindow} from './combatAwareness.js';
 const laser=TRACKING_LASER;
 // These values apply to ship targets only. Missile interception keeps the
-// standard weapon. The Barrage also has its close-range snap volleys.
+// standard weapon.
 const njordLaser=Object.freeze({...TRACKING_LASER,range:400,damageFlat:10*WEAPON_DAMAGE_SCALE});
 const barrageLaser=Object.freeze({...njordLaser,damageFlat:2*WEAPON_DAMAGE_SCALE});
 const njordPdc=Object.freeze({...PDC_TURRET,range:400,life:400/PDC_TURRET.speed,damageFlat:9*WEAPON_DAMAGE_SCALE});

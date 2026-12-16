@@ -106,7 +106,7 @@ A Drover on a jump run keeps at least half cruise while either engine works. On 
 
 Tune group contents against these measurements. Check that pressure builds through each act, that levels 6, 11, 16 and 21 give the pilot a breather, and that each finale deals the most damage in its act. Level 25 should deal the most damage of the run.
 
-**Act I boss levels.** Levels 4 and 5 allow 80–100 seconds of median endurance combat. The ordinary-health probe ignores BREAK, so level 4 keeps its survival exception. The Barrage can fire a second snap volley after six seconds if the pilot is still closing fast. Level 5 still allows at most one pilot loss in three sorties.
+**Act I boss levels.** Levels 4 and 5 allow 80–100 seconds of median endurance combat. The ordinary-health probe ignores BREAK, so level 4 keeps its survival exception. Level 5 still allows at most one pilot loss in three sorties.
 
 With veteran deck-gun tracking and half tracking error at rest, both medians remain inside the boss-level target. The level 4 run on seed 718 lasted 101.75 s. Level 5 exceeds its ordinary loss limit by two. With deck-gun damage set to zero for a separate control, all three level 5 pilots still died.
 
