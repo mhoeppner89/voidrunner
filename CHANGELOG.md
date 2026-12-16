@@ -1,3 +1,13 @@
+## 0.8.2su — Boss Njords
+
+- Pirates talk less and only about what is happening: when they jump in, land a real hit, have you on the ropes, lose track of you or get hurt. Nobody mentions rocks in open space or shouts at you from out of range, and the same opening line no longer comes twice in a row.
+- The Red Njord is a boss. Tougher shields and hull, faster broadsides with slower shells you can dodge, varied sounds as shells and rockets fly past, deck guns that punish hovering close, and a harder second half once its hull is down to half.
+- The Red Njord Barrage launches a full salvo every eight seconds while its fire-control dish stands, and nothing breaks that lock. Selecting the Barrage picks the dish first. Once the dish is gone, a fast pass across its bearing breaks the lock again.
+- Corvettes and Brigid frigates with every engine destroyed still move and turn at 5%.
+- Fitting hull plating, a shield or energy storage adds the new capacity already charged. Damage you already took stays.
+- Arena draws only offer equipment. Skip draw already repairs, reloads and raises the next rarity.
+- The objective status in the top left stays where it is when a transmission comes in.
+
 ## 0.8.2st — Solid gates
 
 - Bounties play out differently. A mark may wait alone for a duel, jump in first with help on the way, arrive with a pack all at once, send a swarm of small waves ahead, fly with heavy escorts or come in last behind a screen. Aces are rare again and never fly in pairs.
