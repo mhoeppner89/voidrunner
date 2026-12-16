@@ -103,45 +103,40 @@ hub=m.loft('Lower hub',[front,[[ -78,195,9],[1,195,18],[88,195,13],[91,195,-39],
 m.inset('Hub panel',face(hub,0,2),.17,'steel',[1,0,0])
 m.inset('Hub cheek',front[[1,2,3,4]],.22,'steel',[1,-1,0])
 m.chain('Hub perimeter',front,[515,310,564,333,626,325,627,354,564,357,516,327])
-roof=m.loft('Cage roof',[station(145,(549,246),(604,265),(600,276),(550,257)),
-                         station(290,(648,194),(689,212),(690,222),(646,203))])
-m.chain('Cage brow',roof[0,:2],[551,249,603,268])
+# A regular transverse truss. The sill and roof give every strut a flat
+# bearing surface. The two returns end before the shoulder spools.
+def slab(name,half,y0,y1,z0,z1,tone):
+    return m.loft(name,[rect([-half,y,z1],[half,y,z1],[half,y,z0],[-half,y,z0])
+                        for y in [y0,y1]],tone)
+m.oct('Aft hub',[(184,0,70,-58,58,18),(273,0,78,-61,61,19),(326,0,76,-43,43,21)],'steel')
+sill=slab('Truss floor',46,101,180,14,22,'dark')
+roof=m.loft('Cage roof',[rect([-46,147,80],[46,147,80],[46,147,72],[-46,147,72]),
+                         rect([-31,290,78],[31,290,78],[31,290,68],[-31,290,68])])
+trussStart=len(m.parts)
+railTop=slab('Cage top rail',46,139,147,72,80,'trim')
+# A horizontal saw cut at each end of an inclined 8 x 8 square member
+# has a longer footprint. The ends land flush on the two bearing planes.
+def brace(name,x,bottom,top):
+    depth=8*np.hypot(1,(top-bottom)/50)
+    ring=lambda y,z:rect([x-4,y,z],[x+4,y,z],[x+4,y+depth,z],[x-4,y+depth,z])
+    return m.loft(name,[ring(bottom,22),ring(top,72)],'trim')
+ribs=[brace('Cage diagonal',x,101,139) for x in [-42,-14,14,42]]
+returns=[brace('Cage return',x,149.5,149.5) for x in [-42,42]]
+m.anchors['truss']=dict(indices=list(range(trussStart,len(m.parts))),section=8,spacing=28,
+    frontPairs=[[1,4],[2,3]],sidePairs=[[5,6]],mirrorX=0)
+e('Cage brow',*railTop[0,:2],[551,249,603,268])
 e('Roof edge',*roof[:,1],[603,268,689,212])
 e('Far roof edge',*roof[:,0],[551,249,648,194])
-m.oct('Aft hub',[(184,0,70,-58,58,18),(273,0,78,-61,61,19),(326,0,76,-43,43,21)],'steel')
-# Four sided rails are defined by their visible outer edges, so a projected
-# rail is measured on its real corners, not on an invisible centreline.
-def spar(name,u,v,w,normal=(0,1,0)):
-    n=unit(np.cross(v-u,normal))*w
-    t=unit(np.cross(n,v-u))*w
-    q=rect([0,0,0],n,n+t,t)
-    return m.loft(name,[q+u,q+v],'trim')
-left=m.at((511,274),1,112)
-spar('Port cage upright',front[0],left,10)
-spar('Port cage rake',left,roof[0,0],10)
-spar('Starboard cage rake',roof[0,1],front[2],11)
-e('Port cage rake',left,roof[0,0],[513,277,551,249])
-e('Starboard cage rake',roof[0,1],front[2],[603,268,626,325])
-for j,(a0,b0) in enumerate([((532,311),(560,257)),((563,324),(592,270))]):
-    u,v=m.at(a0,1,[99,87][j]),m.at(b0,1,145)
-    spar('Triangular brace',u,v,9)
-    e('Diagonal brace '+str(j),u,v,[*a0,*b0])
-    m.rod('Cage depth brace',u,[u[0],193,45],8,8,'steel')
-    m.rod('Cage diagonal',v,[u[0],193,4],7,7,'edge')
-    m.rod('Sill brace',u,front[j],8,8,'trim')
-    m.rod('Cage foot',u,[u[0],172,0],7,7,'steel')
-# The dark floor follows the forward frame and falls away behind the truss.
-m.loft('Truss floor',[hub[0,:3].tolist()+[hub[1,2],hub[1,0]],
-        (np.vstack([hub[0,:3],hub[1,2],hub[1,0]])+[0,0,2])],'dark')
-m.rod('Cage lower beam',front[0],front[1],8,9)
-m.rod('Cage return beam',front[1],front[2],9,9)
-m.rod('Cage upper beam',roof[0,0],roof[0,1],9,9)
-m.oct('Cage back',[(175,-4,60,-5,57,9),(189,-4,63,-7,57,9)],'dark')
-grate=m.oct('Roof grille',[(169,-6,22,61,83,4),(245,-1,24,65,89,5)],'edge')
+e('Port cage rake',ribs[0][0,0],ribs[0][1,0],[513,277,551,249])
+e('Starboard cage rake',ribs[-1][1,1],ribs[-1][0,1],[603,268,626,325])
+for j,trace in enumerate([[532,311,560,257],[563,324,592,270]]):
+    e('Diagonal brace '+str(j),*ribs[j+1][:,0],trace)
+slab('Cage back',46,170,188,20,71,'dark')
+grate=m.oct('Roof grille',[(169,0,22,65,83,4),(245,0,24,65,89,5)],'edge')
 e('Roof grille ridge',*grate[:,1],[613,245,662,216])
 for y in range(182,241,10):
     z=(y-182)*.1
-    m.oct('Roof fin',[(y,-4,21,73+z,85+z,2),(y+5,-4,21,73+z,85+z,2)],'trim')
+    m.oct('Roof fin',[(y,0,21,75+z,85+z,2),(y+5,0,21,75+z,85+z,2)],'trim')
 # Two nozzles mirror across the mid-plane. The single starboard
 # nozzle and the barrel are exactly on it.
 for x,z,end,r,label in [(-10,40,384,32,'Upper'),(-10,-40,384,32,'Lower'),(46,0,440,33,'Centre')]:
@@ -205,8 +200,6 @@ m.inset('Cabin bonnet',face(cab),.2,'armour')
 for i in [1,2]:
     q=face(cab,i)
     m.inset('Pressure pane',q,.135,'glass',d=1.6)
-# The narrow mullion sits on exactly the same plane as the screen frame.
-m.rod('Glazing mullion',cab[1,:2].mean(0)+[0,0,1],cab[2,:2].mean(0)+[0,0,1],2,2.4,'trim')
 m.inset('Cabin roof hatch',patch(face(shell,1),.17,.83,.11,.68),.1,'edge')
 band=section(223,cx,56,-56,78,26,34)
 m.loft('Pressure band',[band,band+[0,11,0]],'steel')
@@ -312,14 +305,13 @@ m.region('Collar roof',face(collar,0,1),'Heavy octagonal collar','Collar cap')
 m.region('Recoil housing end',cover[0],'Raked recoil cover','Recoil bezel')
 m.region('Recoil housing roof',face(cover,0,1),'Raked recoil cover','Slide panel','Recoil ridge')
 m.region('Slide side',face(slide,1,2),'Octagonal slide','Slide flank')
-m.region('Truss opening',[front[0],left,roof[0,0],roof[0,1],front[2],front[1]],
-    'Port cage upright','Port cage rake','Starboard cage rake','Cage roof','Cage back','Triangular brace',
-    'Cage depth brace','Cage diagonal','Cage foot','Sill brace','Cage lower beam','Cage return beam',
-    'Cage upper beam','Truss floor','Aft hub','Lower hub','Shoulder spool','Spool band')
-m.region('Hub cheek',front[[1,2,3,4]],'Lower hub','Hub cheek','Cage return beam')
+m.region('Truss opening',[sill[0,0],railTop[0,0],railTop[0,1],returns[1][0,2],sill[0,1]],
+    'Cage roof','Cage back','Cage diagonal','Cage return','Cage top rail',
+    'Truss floor','Aft hub','Lower hub','Shoulder spool','Spool band')
+m.region('Hub cheek',front[[1,2,3,4]],'Lower hub','Hub cheek','Truss floor')
 m.region('Capsule nose',cab[0],'Pressure hull','Nose insert','Nose recess')
-m.region('Windscreen frame',face(cab,1),'Pressure hull','Pressure pane','Glazing mullion','Cabin bonnet')
-m.region('Skylight frame',face(cab,2),'Pressure hull','Pressure pane','Glazing mullion')
+m.region('Windscreen frame',face(cab,1),'Pressure hull','Pressure pane','Cabin bonnet')
+m.region('Skylight frame',face(cab,2),'Pressure hull','Pressure pane')
 m.region('Capsule roof',face(shell,1),'Cabin aft shell','Cabin roof hatch','Pressure band')
 m.region('Capsule shoulder',face(shell,1,1),'Cabin aft shell','Cabin side hatch','Pressure band')
 for label,sign in [('Upper',1),('Lower',zmirror)]:

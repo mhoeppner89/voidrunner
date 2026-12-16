@@ -508,30 +508,132 @@
     {
       "id": "maul",
       "runtime": "assets/models/ships/maul.glb",
-      "runtimeSha256": "6ef9b258fcb7d22cf4fe24ebb9b4b6abe188cef8643c4e8baa7048eb019db779",
-      "source": "authoring/models/maul/maul.blend",
-      "sourceSha256": "04bda6c2239268fa6ab00cbb98c7811f59942ec9d80f5d8870c30bb75e18cd2a"
+      "runtimeSha256": "b2fe93122de9e6041724e465f4228d120138e78f4dbd2a687c76c463b237baa7",
+      "source": "authoring/models/maul/maul-v3.blend",
+      "sourceSha256": "e0fe80dd29299e32544e97a241dc8e8e00709596df8008a27f9959ad558b9aad",
+      "liveries": {
+        "red-talons": [
+          {
+            "path": "assets/models/ships/liveries/maul-red-talons.webp",
+            "bytes": 286078,
+            "sha256": "5bfa3172e1557f882fe6c0d49cdf2b0f637653e2577bcdb70b09466c84deafe8"
+          }
+        ],
+        "independent-salvage": [
+          {
+            "path": "assets/models/ships/liveries/maul-independent-salvage.webp",
+            "bytes": 374256,
+            "sha256": "861ced5c2824be48ead6883a2e1d96956278a69c4e3a68ca4321f519fca0aeae"
+          }
+        ]
+      }
     },
     {
       "id": "jackal",
       "runtime": "assets/models/ships/jackal.glb",
-      "runtimeSha256": "33dfd8114ffe8775f37bf5045e42f775f0127282d3a5f259849ba96495c56ebe",
-      "source": "authoring/models/jackal/jackal.blend",
-      "sourceSha256": "a2460015a54cd61c41c477a4d838770b98950f4fb4846cfb91c9b1cea4707422"
+      "runtimeSha256": "2b48d2ce3f94e08ba6bd4b45c86a56e80465e4f19ca5cbb662ea3e3df55e77e6",
+      "source": "authoring/models/jackal/jackal-v3.blend",
+      "sourceSha256": "123535de7008b81983db282609550b3d4c8b766fe842be60b99a3ba5947a951e",
+      "liveries": {
+        "red-talons": [
+          {
+            "path": "assets/models/ships/liveries/jackal-red-talons.webp",
+            "bytes": 255532,
+            "sha256": "338ee30833daf1bdd9414d4c4a26d6ee500b68826800e07916d9aee4e08d82e5"
+          }
+        ],
+        "independent-militia": [
+          {
+            "path": "assets/models/ships/liveries/jackal-independent-militia.webp",
+            "bytes": 304278,
+            "sha256": "cc4bf1a4bdfdfcba2aa8a0bbf1830f450a6c2e5e25954bbf32ef0f5657755503"
+          }
+        ]
+      }
     },
     {
       "id": "reaver",
       "runtime": "assets/models/ships/reaver.glb",
-      "runtimeSha256": "8623d61371376bb00295c8991b5325d932b10d28d482eea757c64220e8de52d0",
-      "source": "authoring/models/reaver/reaver.blend",
-      "sourceSha256": "ec58f57c9188aab34107d73f31a06e7b59e9a6e7df6c636bd73da34eacf2a1a4"
+      "runtimeSha256": "f39029b58799ccd664c73b3ea304e7ac5ff6a0aae7e93d39ffe13ead88e7bbc4",
+      "source": "authoring/models/reaver/reaver-v3.blend",
+      "sourceSha256": "27ba4a291a79534dc28846387d49e8e26e5ab28f385eb84a568688e82e55237b",
+      "liveries": {
+        "night-raider": [
+          {
+            "path": "assets/models/ships/liveries/reaver-night-raider.webp",
+            "bytes": 180606,
+            "sha256": "b5bb3fd2bea91b0f9f36376950c58e4793e245c99e2e0571e183e7b52c9122bd"
+          },
+          {
+            "path": "assets/models/ships/liveries/reaver-night-raider-orm.webp",
+            "bytes": 39654,
+            "sha256": "50c7f7f6a2d748e4e99685ebdaaffb1bdf5e6d51ccc94919b22aea1876131d2e"
+          },
+          {
+            "path": "assets/models/ships/liveries/reaver-night-raider-emission.webp",
+            "bytes": 7758,
+            "sha256": "b32122232b8bf6f62bc32d05ea136688f7d0e0ae8b710f8cbcce845b21da419a"
+          }
+        ],
+        "independent-mercenary": [
+          {
+            "path": "assets/models/ships/liveries/reaver-independent-mercenary.webp",
+            "bytes": 264616,
+            "sha256": "c64ca14b40717943fb3ee371d5cd7055c934ea6b31849c8976578010ce8a0d77"
+          }
+        ]
+      }
     },
     {
       "id": "longshot",
       "runtime": "assets/models/ships/longshot.glb",
-      "runtimeSha256": "0910740754ba4b84317c0998f67fd250a5c4f751a782193cf0a6057ec64d7b2f",
-      "source": "authoring/models/longshot/longshot.blend",
-      "sourceSha256": "d70e7d2d38b8fee41bd5124460d83141639fe5c02c4da2ac298796e445ff0fff"
+      "runtimeSha256": "bf00e81d8e7fb0fee97973ddcd820fb65c1e4d43822bd77b33fb277767d61a27",
+      "source": "authoring/models/longshot/longshot-v3.blend",
+      "sourceSha256": "d1dbc8529bc635f752e852bfb41d2d65f9e1afd85e25c95b02b6fa7a77b8bca0",
+      "liveries": {
+        "red-talons": [
+          {
+            "path": "assets/models/ships/liveries/longshot-red-talons.webp",
+            "bytes": 296760,
+            "sha256": "7f08fc4d6059822efb057d296654ae6845e40bb13391526dab255065957eab2d"
+          }
+        ],
+        "independent-bounty": [
+          {
+            "path": "assets/models/ships/liveries/longshot-independent-bounty.webp",
+            "bytes": 374098,
+            "sha256": "bbbb05c168ea0aa04a4087204448450626ba7d8dd60ab2407e22a62230db09e6"
+          }
+        ]
+      }
+    },
+    {
+      "id": "reaver-dorsal",
+      "runtime": "assets/models/turrets/reaver-dorsal.glb",
+      "liveries": {
+        "night-raider": [
+          {
+            "path": "assets/models/turrets/liveries/reaver-dorsal-night-raider.webp",
+            "bytes": 26474,
+            "sha256": "9a0e5ee27a57ef41af29f9f378bad2f2aa334ca54a069756eb709030e641374b"
+          },
+          {
+            "path": "assets/models/turrets/liveries/reaver-dorsal-night-raider-orm.webp",
+            "bytes": 5310,
+            "sha256": "bfc01a4ac0a948cc7e55e6263ee4cf2d67bd239703e5fa8c91ddf6faf43da148"
+          }
+        ],
+        "independent-mercenary": [
+          {
+            "path": "assets/models/turrets/liveries/reaver-dorsal-independent-mercenary.webp",
+            "bytes": 35164,
+            "sha256": "03c2bb5d6c5bd5a180ca17177c930449894106dbc08259507581886db5de7c7e"
+          }
+        ]
+      },
+      "runtimeSha256": "63abecae6f9b8f0c450a89448f5062aca20f819f17de569bb4f736e79abbd139",
+      "source": "authoring/models/reaver/reaver-v3.blend",
+      "sourceSha256": "27ba4a291a79534dc28846387d49e8e26e5ab28f385eb84a568688e82e55237b"
     }
   ],
   "extraSources": [

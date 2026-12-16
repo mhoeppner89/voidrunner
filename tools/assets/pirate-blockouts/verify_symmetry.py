@@ -58,7 +58,15 @@ def audit():
         if p['name']=='Aft hub':
             assert np.allclose(np.array(p['v']).reshape(-1,8,3).mean(axis=1)[:,[0,2]],0)
     assert sum(p['group']=='hull' and p['name'].endswith('starboard wing') for p in parts)==2
-    results=dict(bank=report['anchors']['bank'],verticesPerWing=len(upper),capsuleVertices=len(verts),
+    truss=report['anchors']['truss']
+    members=truss['indices']
+    trussErrors=[]
+    for i,j in [[0,0],*truss['frontPairs'],*truss['sidePairs']]:
+        left,right=[points([members[k]]) for k in (i,j)]
+        distances=cKDTree(right).query(left*MIRROR+[2*centre[0],0,0])[0]
+        trussErrors.append(dict(members=[i,j],maximum=float(max(distances))))
+    assert max(pair['maximum'] for pair in trussErrors)<.001
+    results=dict(truss=dict(planeX=centre[0],pairs=trussErrors,section=8*scale,spacing=28*scale),bank=report['anchors']['bank'],verticesPerWing=len(upper),capsuleVertices=len(verts),
         maximumWingError=wingError,maximumCapsuleError=cabinError,
         trianglesPerWing=len(wingFaces),capsuleTriangles=len(cabinFaces),
         maximumWingTriangleError=wingFaceError,maximumCapsuleTriangleError=cabinFaceError,

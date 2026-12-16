@@ -1,4 +1,4 @@
-// Grey review only. Use Blender's actual triangulation with the flight coordinate transform.
+// Both the grey review and the painted GLBs share this camera and projection.
 import * as THREE from 'three';
 import {studio} from './lighting.js';
 import {createTurretModel} from '/src/game/turretModels.js';
@@ -14,6 +14,8 @@ key.position.set(5,8,-3);rim.position.set(-5,3,7);scene.add(key,rim);
 const root='/output/pirate-fighters-v3/';
 const presets=await (await fetch(root+'cameras.json')).json();
 const params=new URLSearchParams(location.search);
+const art=params.has('paint')?await import('./painted.js'):null;
+if(art)art.light(scene,ren);
 const vector=([x,y,z])=>new THREE.Vector3(-x,z,y);
 const cache=new Map();
 const lens=new THREE.PerspectiveCamera(20,4/3,.1,500);
@@ -21,7 +23,7 @@ const ortho=new THREE.OrthographicCamera(-1,1,1,-1,.1,500);
 const focus=new THREE.Vector3(),sph=new THREE.Spherical();
 let cam=lens;
 const renderStudio=studio(ren,scene);
-function draw(){renderStudio(cam)}
+function draw(){if(art)ren.render(scene,cam);else renderStudio(cam)}
 function geometry(part,offset){
  const g=new THREE.BufferGeometry().setFromPoints(part.v.map(p=>vector(p).sub(offset)));
  g.setIndex(part.faces.flat());const flat=g.toNonIndexed();flat.computeVertexNormals();return flat;
@@ -36,12 +38,17 @@ function registerDorsal(data,seat){
  });
  return pivot;
 }
-async function load(id){
- if(cache.has(id))return cache.get(id);
- const data=await (await fetch(root+'.work/'+id+'-mesh.json')).json();
+async function load(id,detail=''){
+ const key=id+detail;
+ if(cache.has(key))return cache.get(key);
+ const data=await (await fetch(root+'.work/'+id+(params.has('delivery')?'-delivery.json':'-mesh.json'))).json();
+ if(art){
+  const entry=await art.painted(id,data,detail);
+  scene.add(entry.group);cache.set(key,entry);return entry;
+ }
  const group=new THREE.Group();
  scene.add(group);
- for(const p of data.parts.filter(p=>p.group==='hull')){
+ for(const p of data.parts.filter(p=>p.group==='hull'&&p.faces.length)){
   const g=geometry(p,new THREE.Vector3());
   const mat=new THREE.MeshStandardMaterial({roughness:.8,metalness:.08,color:new THREE.Color(p.tone,p.tone,p.tone)});
   const mesh=new THREE.Mesh(g,mat);mesh.name=p.name;mesh.userData.partIndex=data.parts.indexOf(p);group.add(mesh);
@@ -65,15 +72,18 @@ async function load(id){
  const entry={group,data};
  cache.set(id,entry);return entry;
 }
-async function show(id,view,cabin=false){
- const {data,group}=await load(id);
+let active;
+async function show(id,view,cabin=false,paint='original'){
+ active=await load(id,art&&cabin?cabin:'');
+ const {data,group}=active;
+ if(art)await active.paint(paint);
  for(const entry of cache.values())entry.group.visible=entry.group===group;
  group.rotation.set(0,0,0);
  if(view==='hero'&&data.basis){
   const axes=data.basis[0].map((_,i)=>vector(data.basis.map(row=>row[i])));
   group.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(axes[0].negate(),axes[2],axes[1]));
  }
- for(const o of group.children)o.visible=!cabin||data.capsule.includes(o.userData.partIndex);
+ for(const o of group.children)o.visible=!!art||!cabin||data.capsule.includes(o.userData.partIndex);
  const ref=$('img'),c=presets[id];
  ref.hidden=view!=='hero';
  if(!ref.hidden){ref.src=root+'.work/'+c.crop;await ref.decode()}
@@ -89,7 +99,8 @@ async function show(id,view,cabin=false){
   cam.aspect=aspect;
   cam.fov=THREE.MathUtils.radToDeg(2*Math.atan(Math.max(375,500/aspect)/c.focal));
   // Render the same rays at triple density for the detached cabin.
-  if(cabin){cam.setViewOffset(3000,2250,741,210,990,780);ren.setSize(990,780,false)}
+  if(cabin==='truss'){cam.setViewOffset(4000,3000,1920,600,1080,860);ren.setSize(1080,860,false)}
+  else if(cabin){cam.setViewOffset(3000,2250,741,210,990,780);ren.setSize(990,780,false)}
  }else{
   const dirs={top:[0,1,0],side:[-1,0,0],front:[0,0,-1],rear:[0,0,1]};
   cam.up.set(0,view==='top'?0:1,view==='top'?-1:0);
@@ -195,5 +206,10 @@ function triptych(){
  ctx.drawImage(canvas,1000,0);ctx.globalAlpha=.5;ctx.drawImage(canvas,2000,0);
  return out.toDataURL().split(',')[1];
 }
-await show(params.get('id')||'jackal','hero');
-window.review={show,overlay,checkTurret,checkProjection,visibleParts,triptych};
+const id=params.get('id')||'jackal',paint=params.get('paint')||'original';
+await show(id,'hero',false,paint);
+if(art&&!params.has('capture'))art.choose(id,paint,async key=>{await active.paint(key);draw()},active.rig,draw);
+window.review={show,overlay,checkTurret,checkProjection,visibleParts,triptych,
+ checkRig:()=>art.checkRig(active.rig),
+ lineup:()=>{for(const entry of cache.values())entry.group.visible=false;return art.lineup(scene,ren,load)}
+};

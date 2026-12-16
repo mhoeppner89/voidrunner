@@ -22,12 +22,12 @@ def mask(poly):
 
 def area(m):return np.count_nonzero(m)/4
 
-def measure(ship):
+def measure(ship,delivery=False):
     path=OUT/'.work'
     report=json.loads((OUT/(ship+'-edges.json')).read_text())
-    mesh=json.loads((path/(ship+'-mesh.json')).read_text())
+    mesh=json.loads((path/(ship+('-delivery.json' if delivery else '-mesh.json'))).read_text())
     assert report['cameraSHA256']==mesh['hash']==sha256(FROZEN.read_bytes()).hexdigest()
-    data=np.asarray(Image.open(path/(ship+'-ids.png')),dtype=np.uint16)
+    data=np.asarray(Image.open(path/(ship+('-delivery-ids.png' if delivery else '-ids.png'))),dtype=np.uint16)
     labels=data[:,:,0]+256*data[:,:,1]
     model=labels!=0
     sketch=mask(silhouettes[ship])
@@ -46,6 +46,11 @@ def measure(ship):
     diagnostic[sketch]=[255,180,69]
     diagnostic[sketch&model]=[181,193,201]
     Image.fromarray(diagnostic).save(OUT/(ship+'-blockout-silhouette.png'))
+    if delivery:
+        old=np.asarray(Image.open(path/(ship+'-ids.png')))[:,:,:2].any(axis=2)
+        sil['changedSamples']=int(np.sum(old!=model))
+        sil['sourceIou']=float(np.sum(old&model)/np.sum(old|model))
+        print('Changed samples',sil['changedSamples'])
     assignments={}
     for i,part in enumerate(mesh['parts']):
         assignments.setdefault(re.sub(r'\.\d+$','',part['name']),[]).append(i+1)
@@ -76,7 +81,8 @@ def measure(ship):
         results.append(dict(**region,trace=trace,sketchPx2=ref,visiblePx2=visible,windowPx2=area(window),
                             mask=[file,x0/2,y0/2,w/2,h/2],errorPercent=err,passed=abs(err)<=12))
     assert {r['name'] for r in results}==set(faces[ship])
-    save(ship+'-coverage.json',dict(cameraSHA256=mesh['hash'],samplesPerPixel=4,outline=silhouettes[ship],
+    if delivery:assert all(r['passed'] for r in results) and sil['iou']>=.93
+    save(ship+('-delivery-coverage.json' if delivery else '-coverage.json'),dict(cameraSHA256=mesh['hash'],samplesPerPixel=4,outline=silhouettes[ship],
         excluded=wing_guns if ship=='jackal' else [],silhouette=sil,raw=score(raw),faces=results),True)
 if __name__=='__main__':
-    for ship in sys.argv[1:] or faces:measure(ship)
+    for ship in [s for s in sys.argv[1:] if s!='--delivery'] or faces:measure(ship,'--delivery' in sys.argv)

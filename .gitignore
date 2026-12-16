@@ -20,6 +20,8 @@ obj_models/
 
 # Current specifications, README and maintenance instructions are versioned.
 *.webp
+!assets/models/ships/liveries/*.webp
+!assets/models/turrets/liveries/*.webp
 !art/commodities/*.webp
 !art/outfitting/*.webp
 !art/locations/v4/*.webp

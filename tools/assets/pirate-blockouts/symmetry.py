@@ -99,4 +99,4 @@ def symmetric_triangles(parts):
             middle=len(verts)
             verts.append(q.mean(0))
             triangles.extend([a,b,middle] for a,b in zip(f,f[1:]+f[:1]))
-        part.update(v=np.array(verts),faces=triangles)
+        part.update(v=np.array(verts),plates=part['faces'],faces=triangles)

@@ -5,7 +5,7 @@ import {readFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 const ids=['jackal','maul','reaver','longshot'];
 const out=resolve('output/pirate-fighters-v3');
-const served=(process.env.VR_BASE_URL||'http://127.0.0.1:4246')+'/output/pirate-fighters-v3/index.html';
+const served=(process.env.VR_BASE_URL||'http://127.0.0.1:4246')+'/output/pirate-fighters-v3/geometry.html';
 process.chdir('/Users/mhoeppner/Desktop/Voidrunner');
 const browser=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',args:['--no-sandbox','--disable-gpu-sandbox','--enable-unsafe-swiftshader','--mute-audio']});
 try {
@@ -22,7 +22,7 @@ try {
    await p.screenshot({path:out+'/'+id+'-blockout-four-view.png'});
   }
  }else{
-  for(const url of [pathToFileURL(out+'/index.html').href,served]){
+  for(const url of [pathToFileURL(out+'/geometry.html').href,served]){
    await p.goto(url);
    await p.evaluate(()=>Promise.all(Array.from(document.images,i=>i.decode())));
    for(const id of ids){
@@ -33,7 +33,7 @@ try {
      assert.deepEqual(dims,mode==='triptych'?[3000,750]:mode==='silhouette'?[2000,1500]:mode==='match'?[2000,750]:mode==='overlay'?[1000,750]:[1680,1136]);
     }
     await sec.locator('summary').click();
-    assert.equal(await sec.locator('button[data-edge]').count(),10);
+    assert.equal(await sec.locator('button[data-edge]').count(),id==='longshot'?12:10);
     await sec.locator('tbody button').first().click();
     assert.equal(await sec.locator('svg line').count(),2);
     const faces=sec.locator('[data-face]');

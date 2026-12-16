@@ -11,13 +11,13 @@ specs={
     'The shoulders continue behind the intakes. The nozzle diameters and their fore-and-aft stagger are inferred. The side pods have closed shutters. The first pass measured the ram base from (236, 635) to (165, 598), with a 4.71° error. The far endpoint was in the sky. The exposed silhouette at x = 166, 168, 170, 172 and 174 ends at rows 591, 592, 593, 594 and 595. The corrected trace runs from (236, 634) to (165, 591). The rebuilt edge misses by 0.97° and 0.36 px.'),
  'reaver':('III','Fighter','The open prong ends have a continuous rim and recessed walls. The shoulders have deep vaned openings. A sloping twin-barrel turret turns on a round bearing above the raised octagonal deck.',
     'The mirrored fork wells taper inward. The native sketch spans about 57 px and 52 px from crown to sole at the near and far ends. The model spans about 56 px and 52 px. I used the traced lower boundaries and deepened the concealed inner folds. The review estimates of 75 and 70 px would extend below the silhouette. The belly bridges the forebody to two vertically paired drive stacks. The dorsal housing turns around the deck normal. Both barrels elevate about one axle. The two generic small PDC sockets are mount_port and mount_starboard. The review loads the new reaver-dorsal type through the same Three.js factory as Bellona. Only the dedicated turret is in the Blender file. The two generic units are added by the viewer.'),
- 'longshot':('III','Sniper','One level boom and two reflected wings meet the hub. The separate cabin has a tapered chin, paired glazing and a round aft cap. Four transverse cabin edges exceed 3°.',
-    'The bore axis, hub centre, boom centre and single aft drive lie on local Z = 0. The remaining two drives reflect across that plane. I inferred the partly hidden lower drive from its upper partner. I estimated the capsule centreline from the cap centre at (513, 147) at boom height. The sealed cap is separate from the three drives. The main tube centres (85, 641) and (414, 421) give a heading 2.93° to the grid. Four pairs of circular features determine a 10.94° bank of the ship about that axis. The lens and grid transform stay fixed. The same transform is removed for the orthographic views. The collar body measures 138 × 123 px against the approximate request of 150 × 110 px. Its full top and side plates span 139 × 126 px. The truss including the roof spans 186 × 147 px. Its front rim and braces span the forward face. I kept the capsule upright in the ship’s own frame. With this choice the four short cross edges have steeper projected slopes than the drawing.')}
+ 'longshot':('III','Sniper','One level boom and two reflected wings meet the hub. The separate cabin has a tapered chin, paired glazing and a round aft cap. Four transverse cabin edges and eight truss or roof edges exceed the original tolerances.',
+    'The bore axis, hub centre, boom centre and single aft drive lie on local Z = 0. The remaining two drives reflect across that plane. I inferred the partly hidden lower drive from its upper partner. I estimated the capsule centreline from the cap centre at (513, 147) at boom height. The sealed cap is separate from the three drives. The main tube centres (85, 641) and (414, 421) give a heading 2.93° to the grid. Four pairs of circular features determine a 10.94° bank of the ship about that axis. The lens and grid transform stay fixed. The same transform is removed for the orthographic views. The collar body measures 138 × 123 px against the approximate request of 150 × 110 px. Its full top and side plates span 139 × 126 px. The owner requested a regular frame in place of the irregular sketched cage. The four inclined members have equal spacing and flat joints. The front glazing has no centre post. I kept the capsule upright in the ship’s own frame. With this choice the four short cross edges have steeper projected slopes than the drawing.')}
 views=['match','overlay','four-view','side','top','front','rear']
 cameras=json.loads(FROZEN.read_text())
 assert FROZEN.read_bytes()==(OUT/'cameras.json').read_bytes()
 digest=sha256(FROZEN.read_bytes()).hexdigest()
-report=['''# Grey block-outs · geometry review 03B
+report=['''# Grey block-outs · geometry review 04
 
 The four original 1000 × 750 crops were measured separately. No hull points entered the camera fit. Two orthogonal vanishing points give one intrinsic constraint. They cannot uniquely determine both principal coordinates and focal length. I fixed the principal point at the crop centre (500, 375), with square pixels, zero skew and no distortion. The results are conditional on that assumption.
 
@@ -42,7 +42,7 @@ The two independent hand traces in `traces.py` describe the outline and named vi
 
 Silhouette IoU is intersection divided by union of the hand trace and all visible geometry, including the two generic shoulder turrets. A pixel holds four equally weighted samples. The trace omits background light and exhaust glow. For Jackal I give both the requested outline without the two removed wing guns and the original outline with them. The diagnostic maps show sketch-only in gold, model-only in cyan and shared coverage in grey. The target is 0.93. Every triptych shows the drawing, grey model and a 50% blend at the original registration.
 
-These are fitting residuals. Several corners were back-projected directly onto chosen section planes, especially on Longshot. A zero residual there confirms registration only. It cannot verify depth. The side, top, front and rear views expose the inferred shapes. Edge counts exclude the deleted features, paint, thrust glow and the generic shoulder turret outlines. Intersections between adjoining closed solids are intentional. The collision JSON contains the static hull triangles in Blender axes, before flight rotation and scale. The movable parts stay separate. Reaver and Longshot exceed the production test’s 5,000-triangle ceiling at this stage. No runtime asset, bake, paint or loadout was changed.
+These are fitting residuals. Several corners were back-projected directly onto chosen section planes, especially on Longshot. A zero residual there confirms registration only. It cannot verify depth. The side, top, front and rear views expose the inferred shapes. Edge counts exclude the deleted features, paint, thrust glow and the generic shoulder turret outlines. Intersections between adjoining closed solids are intentional. The collision JSON contains the static hull triangles in Blender axes, before flight rotation and scale. The movable parts stay separate. The closed block-outs retain interior construction detail. The delivery meshes have a separate optimisation and paint report in DELIVERY.md.
 ''')
 sections=[]
 totals=[0,0]
@@ -97,13 +97,13 @@ for id,(tier,role,note,assumption) in specs.items():
     faceStatus=f"{facial}/{len(faces)} faces within ±12% · IoU {iou:.4f}"
     extra=''
     if id=='jackal':extra=f" The raw silhouette with both wing guns scores {coverage['raw']['iou']:.4f}."
-    assert len([e for e in edges[10:] if not e['pass']])==0
+    shown=max(10,len(missed))
     report.extend([f'\n## {id.title()} · {role} {tier}\n',note+' '+assumption,
         f'\n{summary}. {status}. {direct} segments below 0.01 px offset. {ntri:,} static triangles. Sockets for {counts[0]} guns, {counts[1]} launchers, {counts[2]} exhausts and {counts[3]} turrets.\n',
         f"{faceStatus}.{extra} Intersection {sil['intersectionPx2']:,.2f} px². Union {sil['unionPx2']:,.2f} px².\n",
         '| Edge | Angle error | Mean offset | Result |','|---|---:|---:|---|'])
     rows=[]
-    for edge in edges[:10]:
+    for edge in edges[:shown]:
         statusLabel='Pass' if edge['pass'] else 'Miss'
         report.append(f"| {edge['name']} | {edge['angleDeg']:.2f}° | {edge['meanPx']:.2f} px | {statusLabel} |")
         points=json.dumps([edge['trace'],edge['projected']])
@@ -121,6 +121,7 @@ for id,(tier,role,note,assumption) in specs.items():
     if id=='longshot':
         data=audit()
         noteMirror=(f"Each upper and lower wing pair reflects through local Z = 0. Each capsule pair reflects about the compartment’s own vertical plane. The first and second image residuals refer to upper and lower, or far and near, respectively. An asterisk marks a hidden far corner whose location I estimated. The 3D error compares one reflected point with its counterpart before Blender rounding. I also checked every assembled vertex. The maximum difference over {data['verticesPerWing']} vertices per wing is {data['maximumWingError']:.2g} game units. Over {data['capsuleVertices']} capsule vertices it is {data['maximumCapsuleError']:.3g} game units. A one-to-one check of {data['trianglesPerWing']} triangles per wing and {data['capsuleTriangles']} cockpit triangles gives maximum corner errors of {data['maximumWingTriangleError']:.3g} and {data['maximumCapsuleTriangleError']:.3g} game units respectively. The three-quarter close-up uses a crop of the frozen lens at 3× sample density.")
+        noteMirror+=f" The top rail reflects onto itself. Both brace pairs and the side returns reflect about local X = 0 with a maximum error of {max(p['maximum'] for p in data['truss']['pairs']):.6f} game units."
         report.extend(['','### Longshot mirror residuals','',noteMirror,'','| Group | Pair | 3D error in game units | First mark px | Second mark px |','|---|---|---:|---:|---:|'])
         mirrorRows=[]
         for name,value in data['pairs'].items():
@@ -169,6 +170,7 @@ for id,(tier,role,note,assumption) in specs.items():
     {symmetry}<p>{assumption}</p><p><a class="file" href="{id}-edges.json">All edges ↗</a><a class="file" href="{id}-coverage.json">All face areas ↗</a><a class="file" href="{id}-blockout.blend">Blender scene ↗</a><a class="file" href="{id}-sockets.json">Sockets ↗</a></p></details></section>''')
 links=''.join(f'<a href="#{id}">{id.title()}</a>' for id in specs)
 doc=Path(__file__).with_name('gallery.html').read_text().replace('@@links@@',links).replace('@@sections@@',''.join(sections))
-(OUT/'index.html').write_text(doc)
+(OUT/'geometry.html').write_text(doc)
+if not (OUT/'validation.json').exists():(OUT/'index.html').write_text(doc)
 (OUT/'REPORT.md').write_text('\n'.join(report)+'\n')
 print('Verified',totals[0],'of',totals[1],'edges within tolerance. View files, sockets and connectivity passed.')
