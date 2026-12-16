@@ -29,10 +29,16 @@ try {
      if(key==='original')await save('.work/'+id+'-glb-ids',await page.evaluate(id=>review.visibleParts(id),id));
     }
    }
+   if(id==='longshot'){
+    await page.setViewportSize({width:2000,height:750});
+    await page.evaluate(key=>review.show('longshot','hero','frame',key),key);
+    await image(prefix+'-truss-hero');
+   }
    console.log(id,key);
   }
   if(id==='longshot'){
    for(const detail of ['cockpit','truss'])for(const v of ['hero','front','side','top']){
+    if(detail==='truss'&&v==='hero')continue;
     await page.setViewportSize(v==='hero'?{width:2000,height:750}:{width:1100,height:820});
     await page.evaluate(args=>review.show(...args),[id,v,detail]);
     await image(id+'-painted-'+detail+'-'+v);

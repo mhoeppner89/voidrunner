@@ -1,5 +1,5 @@
 """Measure symmetric differences in plan, elevation, end view and perspective."""
-from profiles import outlines, OUT, json
+from profiles import outlines, OUT, json, sh
 from geometry import save, np
 from scipy.spatial import cKDTree
 work=OUT/'.work'
@@ -17,10 +17,24 @@ def compare(ship):
             p=final['parts'][truss['indices'][i]]
             return np.array(p['v'])[np.unique(p['faces'])]
         errors=[]
-        for i,j in [[0,0],*truss['frontPairs'],*truss['sidePairs']]:
+        for i,j in truss['pairs']:
             errors.append(cKDTree(vertices(i)).query(vertices(j)*[-1,1,1])[0].max())
         assert max(errors)<.001
         areas['trussReflection']=errors
+        # The front members all extrude along Y. Their XZ footprints must
+        # meet without overlap and enclose four triangular and two side bays.
+        strips=[]
+        for i in truss['indices']:
+            part=final['parts'][i]
+            if part['name'].startswith('Cage return'):continue
+            front,back=np.split(np.array(part['v']),2)
+            assert np.array_equal(front[:,[0,2]],back[:,[0,2]])
+            assert np.allclose(back[:,1]-front[:,1],truss['depth']*final['scale'])
+            strips.append(sh.Polygon(front[:,[0,2]]))
+        frame=sh.union_all(strips)
+        overlap=abs(sum(p.area for p in strips)-frame.area)
+        assert frame.geom_type=='Polygon' and len(frame.interiors)==6 and overlap<1e-8
+        areas['trussJoints']=dict(openings=len(frame.interiors),overlapArea=overlap)
     return areas
 report={ship:compare(ship) for ship in ['jackal','maul','reaver','longshot']}
 save('delivery-profiles.json',report,True)

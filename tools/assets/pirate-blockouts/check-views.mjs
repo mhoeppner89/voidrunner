@@ -33,7 +33,8 @@ try {
      assert.deepEqual(dims,mode==='triptych'?[3000,750]:mode==='silhouette'?[2000,1500]:mode==='match'?[2000,750]:mode==='overlay'?[1000,750]:[1680,1136]);
     }
     await sec.locator('summary').click();
-    assert.equal(await sec.locator('button[data-edge]').count(),id==='longshot'?12:10);
+    const {edges}=JSON.parse(await readFile(out+'/'+id+'-edges.json','utf8'));
+    assert.equal(await sec.locator('button[data-edge]').count(),Math.max(10,edges.filter(e=>!e.pass).length));
     await sec.locator('tbody button').first().click();
     assert.equal(await sec.locator('svg line').count(),2);
     const faces=sec.locator('[data-face]');

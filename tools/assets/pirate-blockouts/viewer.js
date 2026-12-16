@@ -72,9 +72,13 @@ async function load(id,detail=''){
  const entry={group,data};
  cache.set(id,entry);return entry;
 }
+// Pixel rectangle on the 1000 × 750 reference. Render these same rays
+// at five times the sample density, with the surrounding hull in place.
+const hubCrop=[480,160,245,215];
 let active;
 async function show(id,view,cabin=false,paint='original'){
- active=await load(id,art&&cabin?cabin:'');
+ const hub=cabin==='frame';
+ active=await load(id,art&&cabin&&!hub?cabin:'');
  const {data,group}=active;
  if(art)await active.paint(paint);
  for(const entry of cache.values())entry.group.visible=entry.group===group;
@@ -83,7 +87,7 @@ async function show(id,view,cabin=false,paint='original'){
   const axes=data.basis[0].map((_,i)=>vector(data.basis.map(row=>row[i])));
   group.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(axes[0].negate(),axes[2],axes[1]));
  }
- for(const o of group.children)o.visible=!!art||!cabin||data.capsule.includes(o.userData.partIndex);
+ for(const o of group.children)o.visible=!!art||!cabin||hub||data.capsule.includes(o.userData.partIndex);
  const ref=$('img'),c=presets[id];
  ref.hidden=view!=='hero';
  if(!ref.hidden){ref.src=root+'.work/'+c.crop;await ref.decode()}
@@ -98,8 +102,10 @@ async function show(id,view,cabin=false,paint='original'){
   focus.copy(vector(data.origin));
   cam.aspect=aspect;
   cam.fov=THREE.MathUtils.radToDeg(2*Math.atan(Math.max(375,500/aspect)/c.focal));
-  // Render the same rays at triple density for the detached cabin.
-  if(cabin==='truss'){cam.setViewOffset(4000,3000,1920,600,1080,860);ren.setSize(1080,860,false)}
+  if(hub){
+   const [x,y,w,h]=hubCrop.map(n=>5*n);
+   cam.setViewOffset(5000,3750,x,y,w,h);ren.setSize(w,h,false);
+  }
   else if(cabin){cam.setViewOffset(3000,2250,741,210,990,780);ren.setSize(990,780,false)}
  }else{
   const dirs={top:[0,1,0],side:[-1,0,0],front:[0,0,-1],rear:[0,0,1]};
@@ -209,7 +215,7 @@ function triptych(){
 const id=params.get('id')||'jackal',paint=params.get('paint')||'original';
 await show(id,'hero',false,paint);
 if(art&&!params.has('capture'))art.choose(id,paint,async key=>{await active.paint(key);draw()},active.rig,draw);
-window.review={show,overlay,checkTurret,checkProjection,visibleParts,triptych,
+window.review={show,overlay,hubCrop,checkTurret,checkProjection,visibleParts,triptych,
  checkRig:()=>art.checkRig(active.rig),
  lineup:()=>{for(const entry of cache.values())entry.group.visible=false;return art.lineup(scene,ren,load)}
 };

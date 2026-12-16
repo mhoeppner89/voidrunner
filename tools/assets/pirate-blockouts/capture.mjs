@@ -39,6 +39,17 @@ try {
    else await writeFile(out+'/'+id+'-blockout-'+view+'.png',Buffer.from(await page.evaluate(()=>document.querySelector('canvas').toDataURL().split(',')[1]),'base64'));
   }
   if(!delivery&&id==='longshot'){
+   await page.setViewportSize({width:2000,height:750});
+   const comparison=await page.evaluate(async()=>{
+    await review.show('longshot','hero','frame');
+    const model=document.querySelector('canvas'),out=document.createElement('canvas');
+    out.width=model.width*2;out.height=model.height;
+    const ctx=out.getContext('2d');
+    ctx.drawImage(document.querySelector('img'),...review.hubCrop,0,0,model.width,model.height);
+    ctx.drawImage(model,model.width,0);
+    return out.toDataURL().split(',')[1];
+   });
+   await writeFile(out+'/longshot-grey-truss-match.png',Buffer.from(comparison,'base64'));
    for(const v of ['hero','front','side','top']){
     await page.setViewportSize(v==='hero'?{width:2000,height:750}:{width:1100,height:820});
     await page.evaluate(v=>review.show('longshot',v,true),v);

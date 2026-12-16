@@ -60,13 +60,16 @@ def audit():
     assert sum(p['group']=='hull' and p['name'].endswith('starboard wing') for p in parts)==2
     truss=report['anchors']['truss']
     members=truss['indices']
+    assert {k for pair in truss['pairs'] for k in pair}==set(range(len(members)))
     trussErrors=[]
-    for i,j in [[0,0],*truss['frontPairs'],*truss['sidePairs']]:
+    for i,j in truss['pairs']:
         left,right=[points([members[k]]) for k in (i,j)]
+        assert len(left)==len(right)
         distances=cKDTree(right).query(left*MIRROR+[2*centre[0],0,0])[0]
-        trussErrors.append(dict(members=[i,j],maximum=float(max(distances))))
+        trussErrors.append(dict(members=[i,j],part=parts[members[i]]['name'],maximum=float(max(distances))))
     assert max(pair['maximum'] for pair in trussErrors)<.001
-    results=dict(truss=dict(planeX=centre[0],pairs=trussErrors,section=8*scale,spacing=28*scale),bank=report['anchors']['bank'],verticesPerWing=len(upper),capsuleVertices=len(verts),
+    results=dict(truss=dict(planeX=centre[0],pairs=trussErrors,section=truss['section']*scale,
+        depth=truss['depth']*scale,pattern=truss['pattern']),bank=report['anchors']['bank'],verticesPerWing=len(upper),capsuleVertices=len(verts),
         maximumWingError=wingError,maximumCapsuleError=cabinError,
         trianglesPerWing=len(wingFaces),capsuleTriangles=len(cabinFaces),
         maximumWingTriangleError=wingFaceError,maximumCapsuleTriangleError=cabinFaceError,

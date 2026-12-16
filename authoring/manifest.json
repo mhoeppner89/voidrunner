@@ -587,22 +587,22 @@
     {
       "id": "longshot",
       "runtime": "assets/models/ships/longshot.glb",
-      "runtimeSha256": "bf00e81d8e7fb0fee97973ddcd820fb65c1e4d43822bd77b33fb277767d61a27",
+      "runtimeSha256": "e69f09d6e8cedc4e9adb71c8ee5dd7548a25a72b44e2e41b086223485d79f0e1",
       "source": "authoring/models/longshot/longshot-v3.blend",
-      "sourceSha256": "d1dbc8529bc635f752e852bfb41d2d65f9e1afd85e25c95b02b6fa7a77b8bca0",
+      "sourceSha256": "2d61645d1cd4ea66b25bb3c128f2cddb73bc0f549c7a70a64809ff4c0dc5365d",
       "liveries": {
         "red-talons": [
           {
             "path": "assets/models/ships/liveries/longshot-red-talons.webp",
-            "bytes": 296760,
-            "sha256": "7f08fc4d6059822efb057d296654ae6845e40bb13391526dab255065957eab2d"
+            "bytes": 295874,
+            "sha256": "3eecc826abfc79074ddb183422f8ff02ca9c9e6a830dc5faa7f6e125e5f0e813"
           }
         ],
         "independent-bounty": [
           {
             "path": "assets/models/ships/liveries/longshot-independent-bounty.webp",
-            "bytes": 374098,
-            "sha256": "bbbb05c168ea0aa04a4087204448450626ba7d8dd60ab2407e22a62230db09e6"
+            "bytes": 372180,
+            "sha256": "0c385cb067bd13dc8f24fe0d32409e90a20da41d772fdabfe6a4ce47c3200892"
           }
         ]
       }

@@ -183,9 +183,14 @@ def bake(index,settings):
                         for j in range(9):
                             ink((abs(u-v*.032-.157-.072*j-.042*(j>=5))<.012)&(v>.22)&(v<.78),white if not index else bone)
                         ink((abs(v-.96+1.53*u)<.039)&(u>.137)&(u<.52),white if not index else bone)
-            if name in ['Pressure hull','Cabin aft shell','Lower cheek','Cage diagonal','Cage top rail','Cage return','Cage roof','Upper wing panel','Lower wing panel','Upper tip pod','Lower tip pod','Level port boom','Port inner panel','Port outer panel']:
+            if name in ['Pressure hull','Cabin aft shell','Lower cheek','Cage roof','Upper wing panel','Lower wing panel','Upper tip pod','Lower tip pod','Level port boom','Port inner panel','Port outer panel']:
                 film[:]=hull if nz>-.6 else patch
-            if name in ['Cage diagonal','Cage top rail','Cage return']:film[:]=[color('af5c38'),accent,color('dcc394')][index]
+            if name in ['Cage top rail','Cage sill','Cage rake','Cage haunch','Cage return','Cage diagonal','Cage tie']:
+                # Keep the recessed sides in shadow. Pick out the continuous
+                # front of the X against the two raked spars and the dark well.
+                rail=[color('af5c38'),accent,color('d0b183')][index]
+                cross=[color('da9260'),color('dbbda7'),color('f4dfb6')][index]
+                film[:]=(cross if name=='Cage tie' else rail) if q==0 else metal if name in ('Cage diagonal','Cage tie') else hull
             if name in ['Upper tip pod','Lower tip pod','Upper pod hatch','Lower pod hatch'] and index==1:film[:]=accent
             if name in ['Upper wing socket','Lower wing socket','Wing hinge','Strut seat','Boom heel'] and index==2:film[:]=belly
             if name=='Port inner panel' and q==1 and index==2:

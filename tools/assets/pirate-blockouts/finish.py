@@ -184,7 +184,7 @@ def build(ship):
             if ship=='longshot':
                 for key in ['cockpit','truss']:
                     detail=assemble(key,[(i,p) for i,p in parts if (i in data['capsule'] if key=='cockpit' else
-                        p['name'].startswith(('Cage ','Truss ','Roof grille','Roof fin','Shoulder spool','Spool band')))])
+                        p['name'].startswith(('Cage ','Truss ','Roof grille','Roof fin')))])
                     export(ship+'-'+key,[detail])
                     bpy.data.objects.remove(detail,do_unlink=True)
     if '--uv' not in sys.argv:

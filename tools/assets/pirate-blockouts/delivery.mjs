@@ -20,7 +20,7 @@ const notes={
  jackal:'The sweep ends in narrow tips. Both wingtip guns stay removed. Including them in the reference mask gives 0.9614 IoU.',
  maul:'Two stacked exhausts per nacelle. Pod shutters and outer hatches carry matching numbers.',
  reaver:'The 1,324-triangle dorsal turret has a fixed ring, a rotating housing and an elevating twin assembly. The two small shoulder turrets remain generic. Open the 3D view to try traverse and elevation.',
- longshot:'The four equal braces and the side returns reflect exactly across the hub. Eight truss and roof edges and four cabin edges exceed the original sketch tolerances.',
+ longshot:'A central X connects two raked spars inside the chamfered frame. Both spars follow the original traces. The brow and four cabin edges exceed the angle tolerance.',
 };
 const roles={jackal:'Tier I   /   Interceptor',maul:'Tier II   /   Bomber',reaver:'Tier III   /   Fighter',longshot:'Tier III   /   Sniper'};
 const ships=[],report=['# Voidrunner · Pirate fighter delivery','',
@@ -55,19 +55,30 @@ for(const [id,entry] of Object.entries(catalog)){
   const prefix=id+'-painted'+(i?'-'+p.id:'');
   stat.paints.push({...p,prefix,bytes,colors:palette[id][i].split(' ')});
   mapRows.push('| '+[title,p.name,i?'Atlas swap':'Base GLB',format(bytes),(bytes/1024).toFixed(1)].join(' | ')+' |');
-  detail.push('- '+p.name+' · '+['hero','side','match'].map(v=>file(v,prefix+'-'+v+'.png')).join(' · '));
+  const views=['hero','side','match'];
+  if(id==='longshot')views.push('truss-hero');
+  detail.push('- '+p.name+' · '+views.map(v=>file(v,prefix+'-'+v+'.png')).join(' · '));
  }
  if(id==='longshot'){
+  detail.push('- '+file('Grey truss and sketch at the frozen camera','longshot-grey-truss-match.png'));
   for(const name of ['cockpit','truss'])detail.push('- '+name+' · '+['hero','front','side','top'].map(v=>file(v,id+'-painted-'+name+'-'+v+'.png')).join(' · '));
  }
- detail.push('','| Edge | Angle | Mean offset | Result |','|---|---:|---:|---|');
- for(const e of edges.slice(0,Math.max(10,failed.length)))detail.push('| '+[e.name,e.angleDeg.toFixed(2)+'°',e.meanPx.toFixed(2)+' px',e.pass?'Pass':'Miss'].join(' | ')+' |');
+ function edgeTable(title,rows){
+  detail.push('',title,'','| Edge | Angle | Mean offset | Result |','|---|---:|---:|---|');
+  for(const e of rows)detail.push('| '+[e.name,e.angleDeg.toFixed(2)+'°',e.meanPx.toFixed(2)+' px',e.pass?'Pass':'Miss'].join(' | ')+' |');
+ }
+ if(id==='longshot'){
+  const frame=edges.filter(e=>/cage|^diagonal brace|^(far )?roof (edge|grille)/i.test(e.name));
+  assert.equal(frame.length,8);
+  edgeTable('### Truss and roof',frame);
+ }
+ edgeTable('### Largest edge errors',edges.slice(0,Math.max(10,failed.length)));
  detail.push('','| Visible face | Reference px² | Delivery px² | Change |','|---|---:|---:|---:|');
  for(const f of faces)detail.push('| '+[f.name,f.sketchPx2.toFixed(2),f.visiblePx2.toFixed(2),f.errorPercent.toFixed(2)+'%'].join(' | ')+' |');
  ships.push(stat);
 }
-report.push('','Longshot has a 0.1390-unit square truss section with 0.4865 units between braces. The top rail reflects onto itself. The outer pair, inner pair and the returns have mirror residuals of '+mirror.truss.pairs.slice(1).map(p=>p.maximum.toFixed(6)).join(', ')+' game units. The limit is 0.001. The wing residual is '+mirror.maximumWingError+' and the cabin residual is '+mirror.maximumCapsuleError.toPrecision(3)+' game units. The top and forward glazing have no centre post.','',
- 'The camera report describes the centred principal point assumption and the inferred hidden surfaces. The requested regular truss departs from the strokes of the original sketch. All twelve remaining edge misses are listed below. The other three hulls are unchanged in the editable source. The delivery meshes omit occluded triangles. The small recessed openings on Reaver and Longshot use painted depth inside the original lip. Longshot’s internal circular hardware has fewer radial segments.','',
+report.push('','Longshot’s mitred X sits between the two sketched spars. The front members have a face width of '+mirror.truss.section.toFixed(4)+' units and a depth of '+mirror.truss.depth.toFixed(4)+' along the hull. The maximum mirror error over all rails, braces and returns is '+Math.max(...mirror.truss.pairs.map(p=>p.maximum)).toFixed(6)+' game units. The limit is 0.001. The wing residual is '+mirror.maximumWingError+' and the cabin residual is '+mirror.maximumCapsuleError.toPrecision(3)+' game units. The top and forward glazing have no centre post.','',
+ 'The camera report describes the centred principal point assumption and the inferred hidden surfaces. The central X adds triangular openings between the two traced spars. At the measured bank, the symmetric brow projects more steeply than the drawing. The edge tables include every miss. The other three hulls are unchanged in the editable source. The delivery meshes omit occluded triangles. The small recessed openings on Reaver and Longshot use painted depth inside the original lip. Longshot’s internal circular hardware has fewer radial segments.','',
  file('Cameras, reconstruction and measured pairs','REPORT.md')+' · '+file('Mirror data','longshot-mirror.json')+' · '+file('Five projected outlines','delivery-profiles.json')+' · '+file('True-scale lineup','lineup.png')+' · '+file('GLB validation','validation.json'),'',
  '## Download sizes','',
  'File sizes are compressed asset bytes before HTTP overhead. Reaver includes both the hull and turret. Night raider adds a matte surface map and red navigation emission. Other alternate schemes need only colour atlases. The viewer reuses geometry, tangents and UVs for every scheme. The catalog entries are staged separately from the live fleet.','',
