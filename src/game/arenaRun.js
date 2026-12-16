@@ -83,14 +83,14 @@ export const RUN_ACTS=[
  {id:'talons',name:'Red Talons',faction:'pirates',waves:[
   level("First contact","verge-lanes","Novice raiders patrol the lane entrance.",[
     group(balor()),
-    group(balor(),novice('jackal'))]),
+    group(balor(),balor(),novice('jackal'))]),
   level("Scavengers","acheron-horizon","Watch the horizon for scavengers and a flanking Loki.",[
     group(balor()),
-    group(novice('jackal')),
-    group(veteran('speedster'))]),
+    group(balor(),novice('jackal')),
+    group(veteran('speedster'),novice('jackal'))]),
   level("Cut loose","mourning-carrier","Clear the scouts, then duel the four-gun Morrigan.",[
-    group(novice('jackal')),
-    group(balor()),
+    group(balor(),novice('jackal')),
+    group(balor(),novice('jackal')),
     {...group(veteran('demon',1,{guns:['pulse-cannon','pulse-cannon','beam-emitter','beam-emitter']})),limit:1}]),
   level("Hit and run","acheron-horizon","Two Loki fighters screen a Red Njord Barrage. Its fire control cannot follow a pilot crossing fast.",[
     group(novice('speedster')),
@@ -102,23 +102,23 @@ export const RUN_ACTS=[
  ]},
  {id:'merchants',name:'Free Merchants',faction:'independents',waves:[
   level("Freight lane","foundry-lanes","Lokis escort the merchant patrol's Argo and Freya haulers.",[
-    {...group(novice('mule'),veteran('speedster',1),novice('speedster')),limit:4},
-    {...group(veteran('torsas',1),veteran('speedster'),novice('jackal')),limit:4},
+    {...group(novice('mule'),veteran('speedster',1),novice('speedster'),veteran('jackal')),limit:4},
+    {...group(veteran('torsas',1),veteran('speedster'),novice('speedster'),veteran('jackal')),limit:5},
     {...group(veteran('mule'),veteran('torsas',1),veteran('speedster',1)),limit:4}]),
   level("Claim jumpers","shardbelt-heart","The claims crews call for armed escorts inside the heart tunnel.",[
     group(veteran('prospector'),novice('wayfarer'),novice('wayfarer')),
-    group(novice('prospector'),veteran('maul',1)),
+    {...group(novice('prospector'),veteran('torsas',1),veteran('maul',1)),limit:4},
     {...group(veteran('prospector'),veteran('wayfarer'),veteran('wayfarer'),veteran('wayfarer'),veteran('wayfarer')),limit:5}]),
   level("Convoy","pale-rings","Break through the convoy screen. Destroy the Njord or both engines before it jumps.",[
-    group(veteran('prospector'),novice('longshot'),veteran('mule')),
+    {...group(veteran('prospector'),veteran('torsas'),veteran('mule'),veteran('longshot')),limit:4},
     {...group(capital('drover','novice'),veteran('wayfarer'),veteran('wayfarer'),veteran('speedster')),guard:true,limit:4},
     {...group(veteran('torsas'),novice('wayfarer'),novice('wayfarer')),at:40,limit:6}],{objective:{kind:'stop',label:'Stop the Njord',done:'Njord stopped',failed:'Njord escaped',seconds:150}}),
   level("Brigid","mourning-center","Intercept the Brigid and its escorts. Its drone hangar supplies repairs.",[
-    group(novice('mule'),novice('reaver'),veteran('speedster')),
+    {...group(novice('mule'),veteran('torsas'),veteran('speedster'),veteran('reaver')),limit:4},
     {...group(veteran('atlas'),veteran('torsas',1),novice('speedster')),limit:4},
     {...group(capital('caravan','veteran'),veteran('speedster'),veteran('speedster'),veteran('speedster')),guard:true,limit:4}]),
   level("Red Brigid","verge-lanes","Red Brigid launches four Balors. Disable its hangars to stop replacements.",[
-    group(ace('maul'),novice('speedster')),
+    group(veteran('demon'),veteran('maul'),novice('speedster')),
     group(capital('rookery','veteran')),
     {...group(veteran('scrapper'),novice('scrapper')),at:35,hullBelow:.6}],{faction:'pirates',objective:{kind:'destroy',label:'Destroy carrier',done:'Carrier destroyed',failed:'Carrier escaped',clearLaunches:true},launch:{...ROOKERY_LAUNCH,fighter:veteran(ROOKERY_LAUNCH.fighter)}}),
  ]},

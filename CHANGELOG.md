@@ -1,3 +1,7 @@
+## Unreleased
+
+- The Badb, Cethlenn, Lugh and Tethra now join Arena levels 1–3 and 6–10 as extra ships instead of replacing fighters, so those levels are harder than before the raiders arrived. From level 6, where the player flies a tier II ship, the added raiders are veterans.
+
 ## 0.8.2sy — Pirate raiders
 
 - Pirate raids, warrants and independent patrols can now field the Badb, Cethlenn, Tethra and Lugh. Each has two pirate paint schemes and one independent scheme. Existing contracts keep their posted ships.

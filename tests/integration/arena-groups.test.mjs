@@ -35,35 +35,35 @@ function reachPrimary(s) {
  assert.ok(s.runBattle.target);
  return s;
 }
-test('Freight lane sends three groups of three with up to four fighters in flight',()=>{
+test('Freight lane opens with four, sends four more into one survivor and closes with three',()=>{
  const groups=RUN_WAVES[5].groups;
- assert.deepEqual(groups.map(g=>g.limit),[4,4,4]);
+ assert.deepEqual(groups.map(g=>g.limit),[4,5,4]);
  assert.deepEqual(groups.map(g=>g.enemies.map(e=>[e.hullId,e.tier,e.missiles??0])),[
-  [['mule','novice',0],['speedster','veteran',1],['speedster','novice',0]],
-  [['torsas','veteran',1],['speedster','veteran',0],['jackal','novice',0]],
+  [['mule','novice',0],['speedster','veteran',1],['speedster','novice',0],['jackal','veteran',0]],
+  [['torsas','veteran',1],['speedster','veteran',0],['speedster','novice',0],['jackal','veteran',0]],
   [['mule','veteran',0],['torsas','veteran',1],['speedster','veteran',1]],
  ]);
 
  const s=stage(6),cards=[];s.ui.showRangeCue=(...args)=>cards.push(args);
- s.nextChatterAt=999;assert.equal(opponents(s).length,3);
+ s.nextChatterAt=999;assert.equal(opponents(s).length,4);
  advance(s,1);assert.equal(s.runBattle.warning,undefined);
  opponents(s).slice(1).forEach(ship=>ship.hull=0);advance(s,9);assert.ok(s.runBattle.warning);
  assert.deepEqual(cards,[[t('WAVE {wave}/{total}',{wave:2,total:3}),t('INBOUND {seconds} S',{seconds:5})]]);assert.deepEqual(s.radio,[]);assert.ok(s.log.includes(s.runBattle.warning.line));
  assert.equal(s.nextChatterAt,999);s.nextChatterAt=0;assert.equal(s.chatterOpen(),true);const point=s.runBattle.warning.entry.position;
  advance(s,4.99);assert.equal(s.runBattle.group,1);
- advance(s,.02);assert.equal(s.runBattle.group,2);assert.equal(opponents(s).length,4);
+ advance(s,.02);assert.equal(s.runBattle.group,2);assert.equal(opponents(s).length,5);
  assert.deepEqual(opponents(s)[1].position,point);assert.equal(cards.length,1);
 });
 test('Claim jumpers doubles the Hestias and admits all five final fighters together',()=>{
  const s=stage(7),b=s.runBattle;
  assert.deepEqual(b.groups.map(g=>g.enemies.map(e=>[e.hullId,e.tier,e.missiles??0])),[
   [['prospector','veteran',0],['wayfarer','novice',0],['wayfarer','novice',0]],
-  [['prospector','novice',0],['maul','veteran',1]],
+  [['prospector','novice',0],['torsas','veteran',1],['maul','veteran',1]],
   [['prospector','veteran',0],...Array(4).fill(['wayfarer','veteran',0])],
  ]);
  assert.equal(opponents(s).length,3);
  opponents(s).slice(1).forEach(ship=>ship.hull=0);advance(s,10);advance(s,5);
- assert.equal(b.group,2);assert.equal(opponents(s).length,3);
+ assert.equal(b.group,2);assert.equal(opponents(s).length,4);
  opponents(s).slice(1).forEach(ship=>ship.hull=0);advance(s,10);assert.ok(!b.warning);
  opponents(s)[0].hull=0;advance(s,1);advance(s,5);
  assert.equal(b.group,3);assert.equal(opponents(s).length,5);
@@ -71,7 +71,7 @@ test('Claim jumpers doubles the Hestias and admits all five final fighters toget
 test('Convoy admits the Njord with one survivor and the final group 40 seconds later with all escorts alive',()=>{
  const s=stage(8),b=s.runBattle;
  assert.deepEqual(b.groups.map(g=>g.enemies.map(e=>[e.hullId,e.tier,e.missiles??0])),[
-  [['prospector','veteran',0],['longshot','novice',0],['mule','veteran',0]],
+  [['prospector','veteran',0],['torsas','veteran',0],['mule','veteran',0],['longshot','veteran',0]],
   [['drover','novice',0],['wayfarer','veteran',0],['wayfarer','veteran',0],['speedster','veteran',0]],
   [['torsas','veteran',0],['wayfarer','novice',0],['wayfarer','novice',0]],
  ]);
@@ -194,13 +194,13 @@ test('Act I timer warns after 40 s. The next pair waits until both fighters fit'
  advance(v,.02);assert.ok(v.runBattle.warning);advance(v,5);assert.equal(v.runBattle.group,2);
  const duel=stage(3);duel.runBattle.group=duel.runBattle.groups.length-1;
  advance(duel,60);assert.equal(duel.runBattle.warning,undefined);
- opponents(duel)[0].hull=0;advance(duel,1);advance(duel,5);
+ opponents(duel).forEach(ship=>ship.hull=0);advance(duel,1);advance(duel,5);
  assert.deepEqual(opponents(duel).map(ship=>ship.hullId),['demon']);
 });
 test('a later act sends a fitting solo reinforcement after 60 seconds with two survivors',()=>{
  const s=stage(7);s.runBattle.groups[2].enemies=s.runBattle.groups[2].enemies.slice(0,1);opponents(s).slice(1).forEach(ship=>ship.hull=0);advance(s,10);advance(s,5);
  assert.equal(s.runBattle.group,2);
- opponents(s)[0].hull=0;assert.equal(opponents(s).length,2);
+ opponents(s).slice(2).forEach(ship=>ship.hull=0);assert.equal(opponents(s).length,2);
  advance(s,54.99);assert.equal(s.runBattle.warning,null);
  advance(s,.01);assert.ok(s.runBattle.warning);
  advance(s,5);assert.equal(s.runBattle.group,3);assert.equal(opponents(s).length,3);

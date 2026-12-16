@@ -53,16 +53,16 @@ The arrows mark authored arrivals. N, V and A stand for novice, veteran and ace.
 
 | Level | Encounter | Site | Groups in arrival order | Objective |
 |---:|---|---|---|---|
-| 1 | First contact | verge-lanes | Balor N → Balor N + Badb N | Clear |
-| 2 | Scavengers | acheron-horizon | Balor N → Badb N → Loki V | Clear |
-| 3 | Cut loose | mourning-carrier | Badb N → Balor N → Morrigan V (1) | Clear |
+| 1 | First contact | verge-lanes | Balor N → Balor N ×2 + Badb N | Clear |
+| 2 | Scavengers | acheron-horizon | Balor N → Balor N + Badb N → Loki V + Badb N | Clear |
+| 3 | Cut loose | mourning-carrier | Balor N + Badb N → Balor N + Badb N → Morrigan V (1) | Clear |
 | 4 | Hit and run | acheron-horizon | Loki N → Red Njord Barrage V + Loki N | Destroy Barrage |
 | 5 | Red Njord | redwake-belt | Balor V (1) + Loki N → Morrigan V (1) + Balor N + Balor N → Red Njord V + Balor V (1) + Balor V (1) | Destroy Red Njord |
-| 6 | Freight lane | foundry-lanes | Argo N + Loki V (1) + Loki N → Freya V (1) + Loki V + Badb N → Argo V + Freya V (1) + Loki V (1) | Clear |
-| 7 | Claim jumpers | shardbelt-heart | Gaia V + Hestia N ×2 → Gaia N + Cethlenn V (1) → Gaia V + Hestia V ×4 | Clear |
-| 8 | Convoy | pale-rings | Gaia V + Lugh N + Argo V → Njord N + Hestia V ×2 + Loki V → Freya V + Hestia N ×2 | Stop Njord |
-| 9 | Brigid | mourning-center | Argo N + Tethra N + Loki V → Atlas Hauler V + Freya V (1) + Loki N → Brigid V + Loki V ×3 | Clear |
-| 10 | Red Brigid | verge-lanes | Cethlenn A + Loki N → Red Brigid V → Balor V + Balor N | Destroy carrier and launched fighters |
+| 6 | Freight lane | foundry-lanes | Argo N + Loki V (1) + Loki N + Badb V → Freya V (1) + Loki V + Loki N + Badb V → Argo V + Freya V (1) + Loki V (1) | Clear |
+| 7 | Claim jumpers | shardbelt-heart | Gaia V + Hestia N ×2 → Gaia N + Freya V (1) + Cethlenn V (1) → Gaia V + Hestia V ×4 | Clear |
+| 8 | Convoy | pale-rings | Gaia V + Freya V + Argo V + Lugh V → Njord N + Hestia V ×2 + Loki V → Freya V + Hestia N ×2 | Stop Njord |
+| 9 | Brigid | mourning-center | Argo N + Freya V + Loki V + Tethra V → Atlas Hauler V + Freya V (1) + Loki N → Brigid V + Loki V ×3 | Clear |
+| 10 | Red Brigid | verge-lanes | Morrigan V + Cethlenn V + Loki N → Red Brigid V → Balor V + Balor N | Destroy carrier and launched fighters |
 | 11 | Patrol shift | acheron-horizon | Tyr V (1) + Loki N → Tyr V + Loki V → Tyr V + Thor V + Loki N | Clear |
 | 12 | Courier run | crucible | Tyr V (1) + Loki V → Thor V (1) + Loki V + Tyr V → Thor V + Tyr V + Loki V | Clear |
 | 13 | Strike | pale-rings | Thor V (3) + Tyr V + Loki V (1) → Thor A (3) + Loki V → Thor V (3) + Tyr V + Tyr V (1) | Defend Njord |
@@ -89,20 +89,20 @@ The fighter roster uses the veteran duel ratings as a reference for fitted hull 
 
 ## NPC fighter comparison
 
-The engage probe used seeds 175, 718 and 941 on `e61f9a53` and the revised roster. Each column gives the median of three endurance sorties. Damage includes incoming shield and hull damage. All eight levels kept their group sizes, arrival conditions and objectives. The raiders fly only for the Red Talons and, as hired mercenaries, the Free Merchants; League and Concord levels keep their own hulls.
+The raiders join the Red Talons and, as hired mercenaries, the Free Merchants. Each one is an extra ship: every level keeps the fighters it had in 0.8.2sx. From level 6 the player flies a tier II hull, so the added raiders there are veterans. The engage probe used seeds 175, 718 and 941. Each column gives the median of three endurance sorties. Damage includes incoming shield and hull damage. Every sortie cleared its level or met its objective.
 
-| Level | Target (s) | Previous (s) | Revised (s) | Change | Previous damage | Revised damage |
+| Level | Target (s) | 0.8.2sx (s) | Revised (s) | Change | 0.8.2sx damage | Revised damage |
 |---|---:|---:|---:|---:|---:|---:|
-| 1 | 45–75 | 51.25 | 51.98 | +1.4% | 12 | 24 |
-| 2 | 45–75 | 48.57 | 49.77 | +2.5% | 12 | 12 |
-| 3 | 45–75 | 70.10 | 67.97 | −3.0% | 80.8 | 62.4 |
-| 6 | 60–90 | 71.47 | 68.73 | −3.8% | 240.2 | 265.8 |
-| 7 | 60–90 | 82.68 | 84.33 | +2.0% | 463.3 | 363.5 |
-| 8 | 60–90 | 56.95 | 64.10 | +12.6% | 445.5 | 222.5 |
-| 9 | 60–90 | 117.93 | 134.28 | +13.9% | 801.6 | 630.3 |
-| 10 | 60–90 | 89.42 | 89.83 | +0.5% | 637.2 | 556 |
+| 1 | 45–75 | 51.3 | 65.8 | +28% | 12 | 84 |
+| 2 | 45–75 | 48.6 | 78.0 | +61% | 12 | 216 |
+| 3 | 45–75 | 70.1 | 106.2 | +51% | 80.8 | 167.5 |
+| 6 | 60–90 | 71.5 | 81.5 | +14% | 240.2 | 506 |
+| 7 | 60–90 | 82.7 | 92.6 | +12% | 463.3 | 609 |
+| 8 | 60–90 | 57.0 | 62.2 | +9% | 445.5 | 485.1 |
+| 9 | 60–90 | 117.9 | 145.4 | +23% | 801.6 | 781 |
+| 10 | 60–90 | 89.4 | 102.0 | +14% | 637.2 | 701.3 |
 
-On level 3 a novice Badb in the second group took 82.63 seconds and a veteran took 90.13. Moving the novice to the opening group kept the final Morrigan duel within the target. An ace Cethlenn brought level 10 back under 90 seconds. The novice Lugh and Tethra replace veteran Freyas on levels 8 and 9; both levels ran longer but took less damage. Level 9 was already above the Act II target before the change.
+Levels 2, 3, 7, 9 and 10 now run past their act's target. The owner asked for more pressure after the 0.8.2sy swaps made these levels too easy.
 
 ### Stock veteran duels
 
