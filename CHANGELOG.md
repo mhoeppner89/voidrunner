@@ -1,3 +1,9 @@
+## 0.8.2sx — Guarded convoys
+
+- Arena level 7, Claim jumpers, sends twice as many Hestias, and its last group arrives five at once.
+- Arena level 8, Convoy, doubles its Hestias. The Njord's escorts stay on its flanks, turn on anyone who comes within 900 or shoots it, and never chase beyond 1,200 from it.
+- Arena level 9, Brigid, sends nine fighters in three groups of three. Three veteran Lokis guard the Brigid the same way.
+
 ## 0.8.2sw — Boss pressure
 
 - Arena level 6, Freight lane, sends nine ships with up to four in the air at once: Lokis escort the merchant Argo and Freya haulers instead of Hestias.
