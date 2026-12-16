@@ -16,10 +16,10 @@ import {FLEET_EQUIPMENT,equipmentHullId,droneDock} from './fleetEquipmentData.js
 import {applyCustomShipPaint,hasCustomPaintSurface} from './customShipPaint.js';
 import {editablePaint} from './paintDesign.js';
 import {applyAuthoredAlliancePalette} from './shipLivery.js';
-import {applyFleetPaint} from './fleetPaint.js';
+import {applyFleetPaint,paintFighterAtlas} from './fleetPaint.js';
 import {applyIndependentPaint} from './independentPaints.js';
 import {applyWayfarerLivery,WAYFARER_INDEPENDENT_LIVERIES} from './wayfarerLiveries.js';
-import {resolveFleetPaint,fleetPaintPath} from './fleetPaintCatalog.js';
+import {FIGHTER_PAINTS,resolveFleetPaint,fleetPaintPath} from './fleetPaintCatalog.js';
 import {TURRET_LAYOUTS} from './turretLayouts.js';
 import {createCapitalEngineExhaust,updateCapitalEngineExhaust} from './capitalEngineExhaust.js';
 import {createBattleshipArmament} from './battleshipModels.js';
@@ -67,7 +67,7 @@ import { createVoxelShipModel, paletteForFaction, shipVariantForRole } from './v
 import { clamp, seededRandom } from './random.js';
 import { GRAVEYARD_MODEL_COLLIDERS, GRAVEYARD_MODEL_WRECKS, getAsteroidBaseMeshes, getGraveyardGeometry, getWreckNodeGeometry, getDamagedWreckNodeGeometry, salvageImpactFace, wreckNodeVisualScale } from './worldData.js';
 import {fieldModelURL,fetchModelBytes,modelNetworkBusy} from './modelDelivery.js';
-import { decodeModelImage,loadGlb,modelLoaderBusy } from './glbLoader.js';
+import { decodeModelImage,loadGlb,loadModelAtlas,modelLoaderBusy } from './glbLoader.js';
 import { paintShipMaterial, shipPaintFrames } from './shipLivery.js';
 import { addStationAssemblyShip, addStationOccupants, STATION_OCCUPANTS } from './stationOccupants.js';
 import { paintStation, stationFinish, addStationDressing, stationFinishIndex } from './stationDressing.js';
@@ -235,6 +235,10 @@ export const GLB_SHIP_CONFIG = {
         preload: false, preserveColor: true, placeholderVariant: 'warden', placeholderScale: 50,
         flareSize: 8, flareOpacity: 0.19,
     },
+    jackal: {file:'jackal.glb', yaw:Math.PI, scale:1, baseScale:1, flightScale:1.6, preload:false, preserveColor:true, enginePorts:[[-1.647699,0.1378167,-5.4094543],[1.647699,0.1378167,-5.4094543]]},
+    maul: {file:'maul.glb', yaw:Math.PI, scale:1, baseScale:1, flightScale:1.6, preload:false, preserveColor:true, enginePorts:[[-1.6487666,-0.7908718,-5.9699755],[-1.6487666,0.5763981,-6.1040215],[1.6487666,-0.7908718,-5.9699755],[1.6487666,0.5763981,-6.1040215]]},
+    reaver: {file:'reaver.glb', dorsal:'reaver-dorsal', yaw:Math.PI, scale:1, baseScale:1, flightScale:1.6, preload:false, preserveColor:true, enginePorts:[[-2.0182359,-0.6541868,-6.4372983],[-2.0182359,0.5706736,-6.7156754],[2.0182359,-0.6541868,-6.4372983],[2.0182359,0.5706736,-6.7156754]]},
+    longshot: {file:'longshot.glb', offsetCanopy:true, yaw:Math.PI, scale:1, baseScale:1, flightScale:1.6, preload:false, preserveColor:true, authoredPaint:true, enginePorts:[[0.7992415,0,-8.5518818],[-0.1737482,-0.6949926,-7.5788927],[-0.1737482,0.6949926,-7.5788927]]},
 };
 for(const [id,hull] of Object.entries(FLEET_EQUIPMENT)) {
  const key=hull.variant;const config=GLB_SHIP_CONFIG[key];
@@ -3343,6 +3347,13 @@ export class SpaceRenderer {
     createShipMesh(entity) {
         const variant = shipVariantForEntity(entity);
         const config = GLB_SHIP_CONFIG[variant];
+        // Keep the jump cue and transform alive while an atlas set loads.
+        // A differently painted voxel hull would flash before the first frame.
+        if(FIGHTER_PAINTS[variant]){
+            const shell=new THREE.Group();
+            Object.assign(shell.userData,{variant,engineFlares:[],pendingAtlas:true});
+            return shell;
+        }
         const voxelVariant = config?.placeholderVariant ?? variant;
         const palette = paletteForEntity(entity);
         const model = createVoxelShipModel(voxelVariant, palette);
@@ -3575,6 +3586,19 @@ export class SpaceRenderer {
                 paint.traverse(o=>{if(o.isMesh)o.raycast=()=>{};});
                 model.add(paint);
             }
+            if(FIGHTER_PAINTS[variant]){
+                const rig=config.dorsal && await loadGlb('assets/models/turrets/'+config.dorsal+'.glb',undefined,{renderer:this.renderer});
+                await Promise.all(FIGHTER_PAINTS[variant].paints.map(async ({id})=>{
+                    if(id==='original')return;
+                    const alternate=model.clone(true),gun=rig?.clone(true);
+                    await Promise.all([paintFighterAtlas(alternate,variant,id,loadModelAtlas),
+                        gun && paintFighterAtlas(gun,config.dorsal,id,loadModelAtlas)]);
+                    if(gun)alternate.getObjectByName('mount_dorsal').add(gun);
+                    alternate.userData.livery=id;
+                    asset.alternates.set(id,this.prepareGlbShip(alternate,config,variant));
+                }));
+                if(rig)model.getObjectByName('mount_dorsal').add(rig);
+            }
             if(variant==='scrapper'){
                 for(const paint of ['concord','alliance','independents']){
                     if(this.disposed)return null;
@@ -3622,11 +3646,12 @@ export class SpaceRenderer {
     createGlbShipMesh(entity, model, config, variantOverride) {
         if (config.turretPaintVariant) this.ensureGlbShipModel(config.turretPaintVariant);
         const wrapper = new THREE.Group();
-        const paint=resolveFleetPaint(variantOverride ?? shipVariantForEntity(entity),entity);
-        wrapper.wreckModel = this.glbShipPaintModels?.get(`${variantOverride ?? shipVariantForEntity(entity)}:${paint.startsWith('independent-')?'independents':paint}`) ?? model;
+        const variant = variantOverride ?? shipVariantForEntity(entity);
+        const paint=resolveFleetPaint(variant,entity);
+        const key=variant==='scrapper' && paint.startsWith('independent-')?'independents':paint;
+        wrapper.wreckModel = this.glbShipPaintModels?.get(variant+':'+key) ?? model;
         const group = wrapper.wreckModel.clone(true);
         wrapper.add(group);
-        const variant = variantOverride ?? shipVariantForEntity(entity);
         const ports = this.createDronePorts(equipmentHullId(variant));
         ports.scale.setScalar(npcShipScaleForVariant(variant)/(config.baseScale??1)); wrapper.add(ports);
         const palette = paletteForEntity(entity);
@@ -3664,7 +3689,7 @@ export class SpaceRenderer {
                 }
                 child.material = material;
                 if(variant==='concord-battleship'&&source.name==='Battleship armament atlas')wrapper.userData.battleshipArmorMaterial=material;
-                if (config.engineColor && material.emissiveMap)
+                if ((config.engineColor || FIGHTER_PAINTS[variant]) && material.emissiveMap)
                     material.userData.minimumEmissiveIntensity = source.emissiveIntensity;
                 if(variant==='concord-cruiser'&&!wrapper.userData.cruiserArmorMaterial)wrapper.userData.cruiserArmorMaterial=material;
                 if(variant==='concord-frigate'&&!wrapper.userData.frigateArmorMaterial)wrapper.userData.frigateArmorMaterial=material;
@@ -3672,7 +3697,7 @@ export class SpaceRenderer {
             }
         });
         if(!entity.race&&!config.authoredPaint)applyFleetPaint(group,variant,entity);
-        wrapper.userData.livery=group.userData.livery;
+        wrapper.userData.livery=config.authoredPaint?paint:group.userData.livery;
         emissiveMaterials.length=0;group.traverse(o=>{if(o.isMesh)for(const m of Array.isArray(o.material)?o.material:[o.material])if(m&&!emissiveMaterials.includes(m)){stabilizeMaterialNormals(m);emissiveMaterials.push(m);}});
         const baseScale = config.baseScale ?? (variant === 'atlas-freighter' ? 0.92 : entity.role === 'miner' ? 1.04 : entity.role === 'bounty' ? 1.02 : 1);
         const engineColor = config.engineColor ?? palette.engine;
@@ -3703,6 +3728,13 @@ export class SpaceRenderer {
             wrapper.userData.corvetteParts=capitalHull({variant}).mounts.map(m=>['engine','generator','pod','booster','stack','bay','hangar','mast','rack','dish','capacitor','rangefinder','emitter'].includes(m.kind)?group.getObjectByName(m.node):null);
         }
         if(variant==='concord-carrier')wrapper.userData.carrierArmament=bindCarrierArmament(group);
+        if(config.dorsal){
+            const seat=group.getObjectByName('mount_dorsal');
+            const yaw=seat.getObjectByName('yaw'),pitch=seat.getObjectByName('pitch');
+            yaw.matrixAutoUpdate=pitch.matrixAutoUpdate=true;
+            Object.assign(seat.userData,{yaw,pitch,positiveZ:true,inverse:new THREE.Quaternion(),local:new THREE.Vector3()});
+            wrapper.userData.embeddedTurrets=[seat];
+        }
         if(variant==='mule')wrapper.userData.embeddedTurrets=FLEET_EQUIPMENT.mule.turrets.map(t=>{const gun=group.getObjectByName(t.embedded);gun.userData.yaw=group.getObjectByName(t.embedded.replace('.Root','.Yaw'));gun.userData.pitch=group.getObjectByName(t.embedded.replace('.Root','.Pitch'));gun.userData.inverse=new THREE.Quaternion();gun.userData.local=new THREE.Vector3();return gun;});
         this.tagTargetable(wrapper, 'ship', entity.id);
         wrapper.userData.baseScale = baseScale;
@@ -3772,7 +3804,8 @@ export class SpaceRenderer {
         data.entryCoverage = old.entryCoverage;
         glbMesh.presentationActor = entity;
         this.dynamicRoot.remove(voxelMesh);
-        if (old.presented && voxelMesh.visible && this.scene) {
+        if(old.pendingAtlas){data.swapCoverage=0;setCoverage(glbMesh,0);}
+        if (old.presented && voxelMesh.visible && this.scene && !old.pendingAtlas) {
             data.swapCoverage = 0;
             setCoverage(glbMesh, 0);
             this.retireHull(voxelMesh, 'model', glbMesh);
@@ -4092,7 +4125,7 @@ export class SpaceRenderer {
         for(const mesh of this.turretMeshes?.values()??[]){
             const a=mesh.userData.attachment;if(!a)continue;
             const hull=this.shipMeshes.get(a.ownerId);
-            if(!hull||!hull.visible){mesh.visible=false;continue;}
+            if(!hull||!hull.visible||hull.userData.pendingAtlas){mesh.visible=false;continue;}
             mesh.position.copy(a.position).applyQuaternion(hull.quaternion).add(hull.position);
             mesh.quaternion.copy(hull.quaternion);
             if(a.surfaceRotation)mesh.quaternion.multiply(a.surfaceRotation);
@@ -6303,11 +6336,13 @@ export class SpaceRenderer {
         const reviewedMount=TURRET_LAYOUTS[actor?.combatFit?.hullId]?.[mountIndex];
         const footprintScale=reviewedMount?.footprintScale??1;
         const embedded=this.shipMeshes?.get(actor?.id)?.userData.embeddedTurrets?.[mountIndex];
+        if(FIGHTER_PAINTS[actor?.variant] && !this.shipMeshes.get(actor.id)?.userData.glb)return;
         if(embedded){
             if(actor.variant==='picket')setFrigateComponentDamage(embedded,actor.capitalMountHull[mountIndex],capitalHull(actor).mounts[mountIndex].hull);
             const local=embedded.userData.local.copy(direction).applyQuaternion(embedded.getWorldQuaternion(embedded.userData.inverse).invert());
-            embedded.userData.yaw.rotation.y=Math.atan2(-local.x,-local.z);
-            embedded.userData.pitch.rotation.x=Math.atan2(local.y,Math.hypot(local.x,local.z));return;
+            const sign=embedded.userData.positiveZ?1:-1;
+            embedded.userData.yaw.rotation.y=Math.atan2(sign*local.x,sign*local.z);
+            embedded.userData.pitch.rotation.x=-sign*Math.atan2(local.y,Math.hypot(local.x,local.z));return;
         }
         this.turretMeshes??=new Map();
         let mesh=this.turretMeshes.get(id);
@@ -7089,7 +7124,7 @@ export class SpaceRenderer {
                 // Shader representatives alone do not upload the real hull.
                 // These borrow the cache's geometry, so initial and later NPCs
                 // cannot introduce its first bufferData call in a visible draw.
-                if (!geometries.has(object.geometry)) {
+                if (!geometries.has(object.geometry) || model.userData.livery && FIGHTER_PAINTS[variant]) {
                     const mesh = new THREE.Mesh(object.geometry, source.clone());
                     stabilizeMaterialNormals(mesh.material);
                     mesh.name = 'traffic-geometry-warmup';
@@ -7161,7 +7196,7 @@ export class SpaceRenderer {
                         root.add(mesh);
                         signatures.add('detached-pod|'+signature);
                     }
-                    if (!source.map || GLB_SHIP_CONFIG[variant]?.authoredPaint) continue;
+                    if (!source.map || FIGHTER_PAINTS[variant] || GLB_SHIP_CONFIG[variant]?.authoredPaint) continue;
                     const special=(id,apply)=>{
                         const key=id+'|'+signature;
                         if(signatures.has(key))return;

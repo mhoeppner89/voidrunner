@@ -72,7 +72,7 @@ for(const [name,engine,device]of [['desktop',chromium,{viewport:{width:1440,heig
     root.position.fromArray(stationRotatePoint(id,root.position.toArray()));
     root.rotation.y=stationYaw(id);root.updateMatrixWorld(true);
     const collider=buildStationCollider(root,origin),nose=new T.Vector3(0,0,-1),position=new T.Vector3(),contact={},failures=[];let routes=0;
-    for(const [hullId,def]of Object.entries(SHIPS))for(let lane=0;lane<STATION_DOCKS[modelId].lanes.length;lane++){
+    for(const [hullId,def]of Object.entries(SHIPS))if(!def.npcOnly)for(let lane=0;lane<STATION_DOCKS[modelId].lanes.length;lane++){
      const hull=GameSession.prototype.npcHullExtents.call({}, {variant:def.variant}),berth=stationBerth(id,lane,hull[1]);
      if(!clearParkedBerth(berth,hull,obstacles)){failures.push(`${id}/${hullId}/${lane} blocked by parked hull`);continue;}
      const route=stationDockRoute(berth).map(p=>new T.Vector3(...p));

@@ -164,7 +164,7 @@ test('seeded regional rolls change hulls, group sizes and pilot skill while keep
     for(const region of [safe,unsafe]) {
         const rng=seededRandom(923),result={demons:0,aces:0,novices:0,ships:0};
         for(let i=0;i<1000;i++) {
-            const hull=careerCombatHull('pirates','pirate',region,rng);assert.ok(['scrapper','demon'].includes(hull));
+            const hull=careerCombatHull('pirates','pirate',region,rng);assert.ok(SHIPS[hull].tier<=careerEquipmentTier(region));
             const tier=careerPilotTier(region,rng),group=careerGroupSize(region,rng);
             result.demons+=Number(hull==='demon');result.aces+=Number(tier==='ace');result.novices+=Number(tier==='novice');result.ships+=group;
             if(region===safe)assert.ok(group===1||group===2);
@@ -189,7 +189,7 @@ test('only tier III ace leaders and marks roll an Artemis, using the existing hu
     const s=career('redwake'), rng=seededRandom(2), region=careerRegion('redwake');
     const [lead,wing,ace]=['pirate','escort','escort'].map(role=>s.spawnCareerRaider(role,s.save.player.position,region,rng));
     assert.deepEqual([lead,wing,ace].map(ship=>[ship.pilot.tier,ship.hullId]),
-        [['ace','lancer'],['veteran','demon'],['ace','scrapper']]);
+        [['ace','lancer'],['veteran','longshot'],['ace','scrapper']]);
     assert.ok(lead.hostile && lead.bountyValue>wing.bountyValue);
     assert.deepEqual(lead.equipmentRecords.map(({item})=>[item.baseId,item.tier]),[['ion-blaster',3],['seeker-launcher',3]]);
     assert.equal(lead.combatFit.stats.overTierLoad,0);
@@ -277,7 +277,7 @@ test('procedural contracts price destination and transit danger and pin the warr
     assert.equal(contractRegionDanger('meridian-prime','haven'),careerRegion('pale-ring').danger,'route crosses the exposed Pale Ring');
     const s=career(),offers=generateMissionOffers('helix',s.save);
     for(const m of offers) {
-        if(m.kind==='bounty')assert.ok(['scrapper','demon'].includes(m.hullId));
+        if(m.plan)assert.ok(SHIPS[m.hullId].tier<=m.plan.tier);
         if(['delivery','transport','smuggle','bounty','salvage'].includes(m.kind)&&!m.authored)assert.ok(Number.isFinite(m.danger),m.kind);
     }
 });

@@ -484,5 +484,77 @@
       155.40795183101892,
       282.0471
     ]
+  },
+  {
+    "variant": "jackal",
+    "path": "assets/models/ships/jackal.glb",
+    "sha256": "2b48d2ce3f94e08ba6bd4b45c86a56e80465e4f19ca5cbb662ea3e3df55e77e6",
+    "triangles": 2984,
+    "vertices": 1740,
+    "boxes": 1362,
+    "grid": [
+      128,
+      48,
+      119
+    ],
+    "extent": [
+      5.858084678649903,
+      1.1539793014526367,
+      5.405499935150147
+    ]
+  },
+  {
+    "variant": "maul",
+    "path": "assets/models/ships/maul.glb",
+    "sha256": "b2fe93122de9e6041724e465f4228d120138e78f4dbd2a687c76c463b237baa7",
+    "triangles": 4556,
+    "vertices": 2564,
+    "boxes": 1534,
+    "grid": [
+      84,
+      48,
+      128
+    ],
+    "extent": [
+      3.981168270111085,
+      1.5683389902114868,
+      6.1000003814697275
+    ]
+  },
+  {
+    "variant": "reaver",
+    "path": "assets/models/ships/reaver.glb",
+    "sha256": "f39029b58799ccd664c73b3ea304e7ac5ff6a0aae7e93d39ffe13ead88e7bbc4",
+    "triangles": 4707,
+    "vertices": 3188,
+    "boxes": 1573,
+    "grid": [
+      68,
+      48,
+      128
+    ],
+    "extent": [
+      3.53987216949463,
+      1.3640490770339966,
+      6.71150016784668
+    ]
+  },
+  {
+    "variant": "longshot",
+    "path": "assets/models/ships/longshot.glb",
+    "sha256": "e69f09d6e8cedc4e9adb71c8ee5dd7548a25a72b44e2e41b086223485d79f0e1",
+    "triangles": 4990,
+    "vertices": 3170,
+    "boxes": 947,
+    "grid": [
+      82,
+      48,
+      128
+    ],
+    "extent": [
+      5.753061771392823,
+      2.8138632774353027,
+      8.546669960021973
+    ]
   }
 ]

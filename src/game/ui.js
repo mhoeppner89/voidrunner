@@ -22,7 +22,7 @@ import {GUILD_SHIP_PREFERENCES,HOSTILE_REPUTATION,ALLIED_REPUTATION,factionStand
 import { CanvasSizeCache } from './canvasSizeCache.js';
 import {cockpitDamageMarkup,CANOPY_APERTURES} from './cockpitDamage.js';
 import {RUN_EQUIPMENT_RARITY,RUN_WAVES,HULL_STAGES,DECISION_STAGES,isPendingDecision,waveAct,readArenaRun,arenaRecord,runScore,runRewardPlan,runHullOffers,runWingmanOffers,WING_ORDERS,WING_ORDER_LABEL,WING_ORDER_SHORT,normalizeWingOrder,wingmanOrder} from './arenaRun.js';
-import {MAX_RUN_WINGMEN} from './shipPool.js';
+import {MAX_RUN_WINGMEN,PLAYER_FLYABLE_HULLS} from './shipPool.js';
 import { dealerOpen, dealerPrice, COMMODITIES, CONCORD_CAPITAL_CLASSES, DOCK_LOCATION_IDS, EQUIPMENT, FACTION_NAMES, GUILD_NAMES, GUILD_RANK_NAMES, guildStanding, dockArtId, LOCATIONS, SHIPS, SYSTEM_MAP_EXTENT, commodityIds, displaySpeed, navLocationIdsForSystem, routeDistanceBetween, ROUTE_DISTANCE_SCALE } from './data.js';
 import { GALAXY_SECTORS, JUMP_ROUTES, SYSTEMS, planRoute, routeAvailable } from './galaxy.js';
 import { cargoCapacity, cargoFree, cargoMass, currentProfitableRoutes, denPrice, knownMarketQuotes, liveBid, quoteCommodityTrade, SYNDICATE_DEN_FAVOR } from './economy.js';
@@ -8070,7 +8070,7 @@ export class GameUI {
         const ships = Array.isArray(config.catalog) && config.catalog.length
             ? config.catalog.map((entry) => [entry.id, entry.label, entry.capital ? 'CAPITAL HULL' : paletteFitLabels[entry.defaultFit] ?? paletteFitLabels.varied])
             : [
-                ...Object.entries(SHIPS).map(([id, ship]) => [id, ship.name.toUpperCase(), 'STOCK LOADOUT']),
+                ...PLAYER_FLYABLE_HULLS.map(id => [id, SHIPS[id].name.toUpperCase(), 'STOCK LOADOUT']),
                 ...Object.entries(CONCORD_CAPITAL_CLASSES).map(([id, name]) => [id, `${name.toUpperCase()} · ${id.toUpperCase()}`, 'CAPITAL HULL']),
             ];
         this.observerNodes.clear();

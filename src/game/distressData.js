@@ -749,7 +749,7 @@ function normalizeActive(raw) {
         // Old calls keep their authored formation. The largest new fight
         // has nine Talons and eight Concord fighters.
         force: [1,2,3].includes(raw.force?.tier) ? {
-            tier:raw.force.tier,
+            tier:raw.force.tier, drawVersion:raw.force.drawVersion===5?5:4,
             pirates:clamp(raw.force.pirates|0,0,groupCount(raw.force.tier)),
             concord:clamp(raw.force.concord|0,0,groupCount(raw.force.tier)),
             piratesAt:finite(raw.force.piratesAt,now),concordAt:finite(raw.force.concordAt,now),
@@ -1209,7 +1209,8 @@ export function routeTerms(active, save, {issue = false} = {}) {
     if (active.variant === 'sighting') {
         const region = liveRegion(save.world, LOCATIONS[origin].systemId, origin);
         const pilot = rollPilot(rng, .35 + region.danger * .3, 'pirates');
-        const rolled = careerCombatHull('pirates', 'bounty', region, rng, issue ? pilot.tier : undefined);
+        const band = issue && active.force ? {...region,lootTier:active.force.tier} : region;
+        const rolled = careerCombatHull('pirates', 'bounty', band, rng, issue ? pilot.tier : undefined, issue ? undefined : 4);
         const hullId = active.progress.hullId ?? rolled;
         const escortCount = active.force ? postedEscorts(active.force.tier) : setup.escortCount;
         return {id: active.id, targetName: proceduralCallsign(rng), pilot, hullId, escortCount,

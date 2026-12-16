@@ -30,7 +30,7 @@ export function spokenText(text,lang) {
         .replace(de?/\b\d{1,3}(?:\.\d{3})+\b|\b\d+\b/g:/\b\d{1,3}(?:,\d{3})+\b|\b\d+\b/g,m=>number(Number(m.replace(/[.,]/g,'')),de))
         .replace(/\((?:static|Rauschen)\)|^(?:Automated voice|Automatische Stimme):\s*/gi,'').trim();
 }
-const closed={rank:GUILD_RANK_NAMES.bounty,system:Object.values(SYSTEMS).map(s=>s.name),ship:Object.values(SHIPS).map(s=>s.name)};
+const closed={rank:GUILD_RANK_NAMES.bounty,system:Object.values(SYSTEMS).map(s=>s.name),ship:Object.values(SHIPS).filter(s=>!s.npcOnly).map(s=>s.name)};
 export function editorial(line) {
     for(const lang of ['en','de'])line.text[lang]=interfaceText(line.text[lang],lang);
     const key=line.source.key;

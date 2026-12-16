@@ -23,9 +23,9 @@ test('shipyard prices reflect the combat ladder and the value of specialist hull
  assert.ok(SHIPS.mule.price>SHIPS.torsas.price,'Argo carries the largest Tier II hold');
  assert.ok(SHIPS.atlas.price>=SHIPS.lancer.price,'Atlas is a top-tier industrial platform');
  for(const {id,price,tier} of Object.values(SHIPS)){
-  if(id==='wayfarer')continue;
+  if(id==='wayfarer'||SHIPS[id].npcOnly)continue;
   assert.ok(price>0&&price%1000===0,id);
-  const lower=Object.values(SHIPS).filter(ship=>ship.tier<tier);
+  const lower=Object.values(SHIPS).filter(ship=>!ship.npcOnly&&ship.tier<tier);
   assert.ok(lower.every(ship=>ship.price<price),id);
  }
 });

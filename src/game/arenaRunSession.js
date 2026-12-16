@@ -12,6 +12,7 @@ import {getEffectiveShipStats} from './shipStats.js';
 import {refitPools} from './combatResources.js';
 import {loadoutFor} from './outfitting.js';
 import {SHIPS} from './data.js';
+import {FIGHTER_PAINTS} from './fleetPaintCatalog.js';
 import {t} from './i18n.js';
 import {yieldStartup} from './startupWork.js';
 import {arenaSite} from './arenaSites.js';
@@ -119,7 +120,16 @@ export const ArenaRunMethods={
   for(const spec of [...wave.enemies,wave.launch?.fighter])add(spec);
   if(wave.objective?.transport)add({...wave.objective.transport,friendly:true});
   for(const wing of r.wingmen??[])if(wing.alive!==false)add({...wing,faction:wingFactionFor(r),role:'patrol'});
-  for(const actor of actors.values())this.renderer?.ensureGlbShipModel?.(actor.variant);
+  // The actual ship ids are assigned on arrival, after the countdown.
+  // Warm every atlas that the faction can choose, including the dorsal rig.
+  for(const actor of [...actors.values()]){
+   this.renderer?.ensureGlbShipModel?.(actor.variant);
+   const paints=FIGHTER_PAINTS[actor.variant]?.paints;
+   if(!paints)continue;
+   actor.livery='original';
+   for(const {id} of paints)if(id!=='original')
+    actors.set(actor.id+id,{...actor,id:actor.id+id,livery:id});
+  }
   // The Mourning Line's wreck models load on first sight; fetch them while
   // the preparation screen is up so the hulls are there when the wave starts.
   if(arenaSite(wave.site).instanceId==='mourning-line')void this.renderer?.ensureGraveyardModels?.();

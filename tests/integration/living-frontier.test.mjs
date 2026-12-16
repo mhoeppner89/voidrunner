@@ -293,6 +293,7 @@ test('a warning holds the gate, then a withdrawn band moves with its original pi
 
 test('legacy gate bands keep their mask and simultaneous formation', () => {
     const s = flight(), nest = visitNest(s);
+    nest.hullId = s.save.activeMissions[0].hullId = 'demon';
     nest.escortCount = s.save.activeMissions[0].escortCount = 4;
     delete nest.plan;
     delete s.save.activeMissions[0].plan;

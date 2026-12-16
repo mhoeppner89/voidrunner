@@ -19,7 +19,7 @@ test('public postings follow regional mark grades and template weights with one 
             for (const m of generateMissionOffers(port,save,7,0)) {
                 if (!m.plan || m.factionPatrol || m.nest || m.membersOnly) continue;
                 const {tier,slots,groups,template,version}=m.plan, c=counts[tier];
-                assert.equal(version,4);
+                assert.equal(version,5);
                 assert.ok(Object.hasOwn(weights,template));
                 c.total++;
                 c[m.pilot.tier]++;
@@ -124,12 +124,13 @@ test('patrols, nests and port raids retain their group sizes and reserve ace for
     }
 });
 
-test('legacy plans match the serialized rosters, seeds and prices from dc28769a', () => {
+test('legacy plans match serialized rosters, seeds and prices through version 4', () => {
     for (const [version,original,expected] of [
         [1,false,'1d09e287064eb9b1a464abed4550ce1c4fd772540c304a36e8f90447ed19a2d6'],
         [2,false,'7329b8242f9f8db0a9ec95d3730cd5455bb106da5433f158315a8cbb1311fabe'],
         [3,true,'efb2c66b80845ab0bffa2dfceaec3e3b21bb33326d4e8abb5ad380ecfc1d421a'],
         [3,false,'02021323d9a01bb45a12a4a0ab47d39e000c1c764625d33f6b529ffd46643fb6'],
+        [4,false,'35dbb1068d4ff15039e49cfd405f03bb17e08966c7b673774b94980f0dadbc5c'],
     ]) {
         const hash=createHash('sha256');
         for (const tier of [1,2,3]) for (const grade of ['novice','veteran','ace']) for (const kind of ['bounty','patrol','nest','raid']) {

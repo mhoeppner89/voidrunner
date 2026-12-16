@@ -63,7 +63,7 @@ test('shared layout preserves source apertures, jump edge and stick centering at
 test('all tier-1 cockpits are approved and retain the shared pilot kit',async()=>{
  const {getCockpitDefinition,APPROVED_COCKPIT_LAYOUT,cockpitManifest}=await import('../../src/game/cockpitDefinitions.js');
  const {SHIPS}=await import('../../src/game/data.js');
- const tierOne=Object.values(SHIPS).filter(s=>s.tier===1);
+ const tierOne=Object.values(SHIPS).filter(s=>!s.npcOnly&&s.tier===1);
  assert.deepEqual(tierOne.map(s=>s.id).sort(),['scrapper','speedster','wayfarer']);
  for(const ship of tierOne){const c=getCockpitDefinition(ship.id);
   assert.equal(c.status,'approved');assert.ok(!c.apertureClip,'original painted bezels stay intact');
@@ -82,7 +82,7 @@ test('all tier-1 cockpits are approved and retain the shared pilot kit',async()=
 test('all tier-2 cockpits activate and preload their approved original frames and shared pilot rig',async()=>{
  const {getCockpitDefinition,APPROVED_COCKPIT_LAYOUT}=await import('../../src/game/cockpitDefinitions.js');
  const {SHIPS}=await import('../../src/game/data.js');
- const hulls=Object.values(SHIPS).filter(s=>s.tier===2&&s.id!=='talon');
+ const hulls=Object.values(SHIPS).filter(s=>!s.npcOnly&&s.tier===2&&s.id!=='talon');
  assert.equal(hulls.length,6);
  for(const {id,name}of hulls){
   const c=getCockpitDefinition(id,{review:true});assert.equal(c.name,name);assert.equal(c.status,'approved');assert.match(c.shell,/\.png$/);assert.ok(!c.apertureClip,'preserve the original painted bezels');
@@ -109,7 +109,7 @@ test('Morrigan warms its approved exterior overlay without changing the original
 test('all tier-III paintings activate and warm the approved instruments and pilot rig',async()=>{
  const {COCKPITS,getCockpitDefinition,APPROVED_COCKPIT_LAYOUT}=await import('../../src/game/cockpitDefinitions.js');
  const {SHIPS}=await import('../../src/game/data.js');
- const hulls=Object.values(SHIPS).filter(s=>s.tier===3);
+ const hulls=Object.values(SHIPS).filter(s=>!s.npcOnly&&s.tier===3);
  assert.deepEqual(hulls.map(s=>s.id).sort(),['astra','atlas','blade','lancer','vanguard']);
  for(const {id}of hulls){const c=COCKPITS[id];assert.equal(c.status,'approved');assert.equal(c.fixedInstruments,true);assert.match(c.shell,/paint-v[12]\.png$/);const png=await readFile(new URL(c.shell));assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],c.artworkSize);assert.equal(png[25],6);assert.ok(!c.apertureClip);assert.equal(getCockpitDefinition(id),c);assert.equal(getCockpitDefinition(id,{review:true}),c);assert.deepEqual(paintedCockpitAssets(id),[c.shell,c.hand,c.stickBase.path]);
   assert.equal(c.hand,APPROVED_COCKPIT_LAYOUT.hand);assert.equal(c.stickBase,APPROVED_COCKPIT_LAYOUT.stickBase);assert.equal(c.strip,APPROVED_COCKPIT_LAYOUT.strip);

@@ -232,7 +232,7 @@ test('every player hull selects and warms its own approved full frame and shared
     const kitCalls=[],preloaded=[];ui.cockpitArtwork={activate:id=>kitCalls.push(id),deactivate:()=>{throw Error('Player hull unexpectedly left the approved cockpit renderer');}};
     ui.preloadImageSet=(_set,urls)=>preloaded.push(...urls);
     const flushFrames=mockCockpitBrowser(t),frames=new Set();
-    for(const id of Object.keys(SHIPS)){
+    for(const id of Object.keys(SHIPS).filter(id=>!SHIPS[id].npcOnly)){
         const definition=getCockpitDefinition(id);assert.ok(definition,`${id} has an approved cockpit`);
         preloaded.length=0;ui.setCockpitShip(id);
         assert.equal(ui.root.dataset.cockpitShip,id);assert.equal(kitCalls.at(-1),id);
@@ -244,7 +244,7 @@ test('every player hull selects and warms its own approved full frame and shared
         frames.add(definition.shell);
         const count=kitCalls.length;for(let n=0;n<60;n++)ui.setCockpitShip(id);assert.equal(kitCalls.length,count,'steady HUD updates never reactivate the cockpit');
     }
-    assert.equal(frames.size,Object.keys(SHIPS).length,'every hull has a distinct full frame');flushFrames();
+    assert.equal(frames.size,Object.keys(SHIPS).filter(id=>!SHIPS[id].npcOnly).length,'every hull has a distinct full frame');flushFrames();
 });
 
 test('flight log groups identical consecutive notices without merging different rewards', () => {

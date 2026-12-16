@@ -5,6 +5,11 @@ import {getEffectiveShipStats} from './shipStats.js';
 // Approved hulls have a recognizable stock fit; explicit observer/scenario fits override it.
 export const HULL_NPC_FITS = Object.freeze({
  ...LEAGUE_FITS,
+ jackal:{guns:['pulse-cannon','pulse-cannon']},
+ maul:{guns:['pulse-cannon','pulse-cannon'],launcher:'seeker-launcher'},
+ reaver:{guns:['pulse-cannon','pulse-cannon','pulse-cannon','pulse-cannon'],launcher:'seeker-launcher',turret:'pdc'},
+ // NPC gunnery selects the last gun first and uses it to set pass range.
+ longshot:{guns:['pulse-cannon-t3','pulse-cannon-t3','gauss-cannon'],utilities:['recovery-shield','shield-mk2','armor-mk2']},
  scrapper:{guns:['pulse-cannon','pulse-cannon','pulse-cannon','pulse-cannon'],launcher:'seeker-launcher'},
  demon:{guns:['pulse-cannon','pulse-cannon','ripper','ripper'],launcher:'seeker-launcher'},
  mule:{guns:['pulse-cannon','pulse-cannon'],turret:'pdc',launcher:'seeker-launcher'},

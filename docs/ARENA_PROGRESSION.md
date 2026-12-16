@@ -53,28 +53,28 @@ The arrows mark authored arrivals. N, V and A stand for novice, veteran and ace.
 
 | Level | Encounter | Site | Groups in arrival order | Objective |
 |---:|---|---|---|---|
-| 1 | First contact | verge-lanes | Balor N → Balor N + Balor N | Clear |
-| 2 | Scavengers | acheron-horizon | Balor N → Balor N → Loki V | Clear |
-| 3 | Cut loose | mourning-carrier | Balor N → Balor N → Morrigan V (1) | Clear |
+| 1 | First contact | verge-lanes | Balor N → Balor N + Badb N | Clear |
+| 2 | Scavengers | acheron-horizon | Balor N → Badb N → Loki V | Clear |
+| 3 | Cut loose | mourning-carrier | Badb N → Balor N → Morrigan V (1) | Clear |
 | 4 | Hit and run | acheron-horizon | Loki N → Red Njord Barrage V + Loki N | Destroy Barrage |
 | 5 | Red Njord | redwake-belt | Balor V (1) + Loki N → Morrigan V (1) + Balor N + Balor N → Red Njord V + Balor V (1) + Balor V (1) | Destroy Red Njord |
 | 6 | Freight lane | foundry-lanes | Argo N + Loki V (1) + Loki N → Freya V (1) + Loki V + Loki N → Argo V + Freya V (1) + Loki V (1) | Clear |
 | 7 | Claim jumpers | shardbelt-heart | Gaia V + Hestia N ×2 → Gaia N + Freya V (1) → Gaia V + Hestia V ×4 | Clear |
 | 8 | Convoy | pale-rings | Gaia V + Freya V + Argo V → Njord N + Hestia V ×2 + Loki V → Freya V + Hestia N ×2 | Stop Njord |
 | 9 | Brigid | mourning-center | Argo N + Freya V + Loki V → Atlas Hauler V + Freya V (1) + Loki N → Brigid V + Loki V ×3 | Clear |
-| 10 | Red Brigid | verge-lanes | Morrigan V + Loki N → Red Brigid V → Balor V + Balor N | Destroy carrier and launched fighters |
-| 11 | Patrol shift | acheron-horizon | Tyr V (1) + Loki N → Tyr V + Loki V → Tyr V + Thor V + Loki N | Clear |
-| 12 | Courier run | crucible | Tyr V (1) + Loki V → Thor V (1) + Loki V + Tyr V → Thor V + Tyr V + Loki V | Clear |
+| 10 | Red Brigid | verge-lanes | Cethlenn A + Loki N → Red Brigid V → Balor V + Balor N | Destroy carrier and launched fighters |
+| 11 | Patrol shift | acheron-horizon | Tyr V (1) + Loki N → Tethra V + Loki V → Tyr V + Cethlenn A (1) + Loki N | Clear |
+| 12 | Courier run | crucible | Tyr V (1) + Loki V → Thor V (1) + Loki V + Tyr V → Cethlenn V (1) + Lugh V + Loki V | Clear |
 | 13 | Strike | pale-rings | Thor V (3) + Tyr V + Loki V (1) → Thor A (3) + Loki V → Thor V (3) + Tyr V + Tyr V (1) | Defend Njord |
 | 14 | Honorguard | mourning-battleship | Artemis V + Tyr V + Thor V → Heimdall V + Loki V (1) → Odin A + Tyr V | Clear |
 | 15 | Veteran wing | shardbelt-chimney | Odin A (1) + Loki V + Tyr V → Tyr V + Thor V (1) + Odin V → Skidbladnir V | Destroy carrier and launched fighters |
-| 16 | Show of force | twinlift-drydock | Mercury A (1) + Victoria V (1) + Bellona V → Mercury V + Bellona V → Bellona A + Mercury V + Victoria V | Clear |
-| 17 | Victoria dance | mourning-carrier | Victoria A (2) + Bellona V → Victoria V (1) + Tyr V → Victoria V + Victoria V + Bellona V | Clear |
+| 16 | Show of force | twinlift-drydock | Mercury A (1) + Victoria V (1) + Bellona V → Mercury V + Bellona V → Bellona A + Mercury V + Tethra V | Clear |
+| 17 | Victoria dance | mourning-carrier | Victoria A (2) + Bellona V → Victoria V (1) + Tyr V → Victoria V + Lugh V + Bellona V | Clear |
 | 18 | Battery test | thunderhead-deck | Bellona A (2) + Victoria V + Bellona V → Bellona A (1) + Victoria V + Bellona V → Bellona V + Bellona V + Bellona V | Clear |
 | 19 | Screened | the-veil | Artemis A (1) + Mercury V + Tacita V → Artemis V (1) + Bellona V + Tyr V → Victoria A (2) + Bellona V + Mercury V (1) | Clear |
 | 20 | Heavy metal | pale-rings | Victoria A (2) + Bellona V + Bellona V → Bellona A (2) + Bellona V + Victoria V → Victoria A (2) + Bellona A (2) + Bellona V | Clear |
-| 21 | Picket | mourning-battleship | Bellona A (2) + Mercury V + Loki V + Victoria V → Tacita V + Artemis V + Bellona V → Victoria A (2) + Bellona V + Mercury V + Tyr V | Clear |
-| 22 | Reserves | redwake-belt | Victoria A (2) + Artemis V + Bellona V + Bellona V → Mercury A (1) + Bellona V + Victoria V → Artemis A (2) + Victoria V + Bellona V + Mercury V | Clear |
+| 21 | Picket | mourning-battleship | Bellona A (2) + Mercury V + Loki V + Tethra V → Tacita V + Artemis V + Bellona V → Victoria A (2) + Bellona V + Mercury V + Tyr V | Clear |
+| 22 | Reserves | redwake-belt | Victoria A (2) + Artemis V + Bellona V + Bellona V → Mercury A (1) + Bellona V + Victoria V → Artemis A (2) + Lugh V + Bellona V + Mercury V | Clear |
 | 23 | Ace screen | wardline-minefield | Bellona A (2) + Victoria V + Bellona V + Artemis V → Mercury A (1) + Bellona V + Artemis V + Bellona A → Victoria A (2) + Bellona A (2) + Bellona V + Mercury V | Clear |
 | 24 | Elite guard | mourning-center | Artemis A (2) + Bellona A (2) + Bellona V + Victoria V → Victoria A (2) + Mercury A (1) + Bellona V + Bellona V → Artemis A (2) + Victoria V + Bellona V + Mercury V | Clear |
 | 25 | The line | shardbelt-rim | Concord frigate A + Victoria A (2) + Victoria A (2) + Bellona V (2) + Victoria V (2) → Mercury A + Mercury A → Bellona A (2) + Victoria A (2) | Destroy frigate |
@@ -86,6 +86,37 @@ Red Brigid calls a Balor pair at 60% hull or 35 seconds. Heimdall calls its Odin
 Later guard flights carry shield boosters or armour and a full bank of guns. They engage a live wingman on arrival, leaving the strike leader to press the player. Bellona batteries carry mortars and some mount a lead gauss cannon. The 25th level retains its original frigate and two escort screens.
 
 The fighter roster uses the veteran duel ratings as a reference for fitted hull strength. The live sortie probe checks the impact of pilot skill, terrain, escorts and capital ships. Patrol Shift eases into Act III, Victoria Dance introduces Tier III in smaller groups, Screened uses one Artemis ace, and Picket uses faster, lighter wing screens.
+
+## NPC fighter comparison
+
+The engage probe used seeds 175, 718 and 941 on `e61f9a53` and the revised roster. Each column gives the median of three endurance sorties. Damage includes incoming shield and hull damage. All ten levels kept their group sizes, arrival conditions and objectives.
+
+| Level | Target (s) | Previous (s) | Revised (s) | Change | Previous damage | Revised damage |
+|---|---:|---:|---:|---:|---:|---:|
+| 1 | 45–75 | 51.25 | 51.98 | +1.4% | 12 | 24 |
+| 2 | 45–75 | 48.57 | 49.77 | +2.5% | 12 | 12 |
+| 3 | 45–75 | 70.10 | 67.97 | −3.0% | 80.8 | 62.4 |
+| 10 | 60–90 | 89.42 | 89.83 | +0.5% | 637.2 | 556 |
+| 11 | 75–105 | 66.07 | 66.98 | +1.4% | 276.8 | 325.3 |
+| 12 | 75–105 | 85.80 | 85.42 | −0.4% | 230 | 247.4 |
+| 16 | 90–120 | 91.38 | 94.90 | +3.9% | 441.2 | 447.5 |
+| 17 | 90–120 | 104.35 | 98.60 | −5.5% | 317.9 | 572.2 |
+| 21 | 90–135 | 115.63 | 118.43 | +2.4% | 670.4 | 694.3 |
+| 22 | 90–135 | 103.27 | 104.17 | +0.9% | 803.4 | 944.3 |
+
+On level 3 a novice Badb in the second group took 82.63 seconds and a veteran took 90.13. Moving the novice to the opening group kept the final Morrigan duel within the target. An ace Cethlenn brought level 10 back under 90 seconds. Level 11 remains a short breather after the carrier fight, 8.02 seconds below the Act III target. Level 17 showed the largest increase in median damage, 254.3 points.
+
+### Stock veteran duels
+
+Each pilot faced all ten other hulls with the stock NPC fit. The veteran duel worker ran five seeds from both starting sides, with a 600-second limit. A win scores one and a draw scores half. Each hull could score 100 points.
+
+| Tier | New fighters | Peers |
+|---|---|---|
+| I | Badb 2 | Balor 10, Loki 25 |
+| II | Cethlenn 31 | Thor 48, Morrigan 53 |
+| III | Lugh 55, Tethra 67 | Victoria 79, Bellona 87, Artemis 93 |
+
+Lugh scored 35 in the first panel. Tier III wingtip pulse guns, a recovery shield, a Mk II shield and Mk II armour brought it above the tier II leaders. Its spinal magrail still sets the preferred range. All four hulls retain their specified base values.
 
 ## Measuring
 

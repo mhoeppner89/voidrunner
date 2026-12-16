@@ -1,10 +1,34 @@
 import {applyShipLivery, applyAuthoredAlliancePalette} from './shipLivery.js';
 import {applyIndependentPaint, INDEPENDENT_PAINTS} from './independentPaints.js';
 import {applyWayfarerLivery} from './wayfarerLiveries.js';
-import {fleetHullId,resolveFleetPaint} from './fleetPaintCatalog.js';
+import {FIGHTER_PAINTS,fighterPaintMaps,fleetHullId,resolveFleetPaint} from './fleetPaintCatalog.js';
 import {applyCustomShipPaint,capturePaintSources,restorePaintSources} from './customShipPaint.js';
+// Armour and glazing share the atlas but keep their separate finishes. The dorsal assembly
+// shares its hull's scheme but keeps a separate UV layout and texture set.
+export async function paintFighterAtlas(root,id,paint,loadAtlas) {
+    let source;
+    root.traverse(node=>{if(node.isMesh)source??=node.material;});
+    const maps={};
+    await Promise.all(Object.entries(fighterPaintMaps(id,paint)).map(async ([slot,path])=>{
+        maps[slot]=await loadAtlas(path,source[slot==='orm'?'roughnessMap':slot]);
+    }));
+    const finishes=new Map();
+    root.traverse(node=>{
+        if(!node.isMesh)return;
+        if(!finishes.has(node.material)){
+            const material=node.material.clone();
+            material.map=maps.map;
+            if(maps.orm)material.roughnessMap=material.metalnessMap=material.aoMap=maps.orm;
+            if(maps.emissiveMap)material.emissiveMap=maps.emissiveMap;
+            finishes.set(node.material,material);
+        }
+        node.material=finishes.get(node.material);
+    });
+}
+
 export function applyFleetPaint(root,hull,entity) {
  const id=fleetHullId(hull),paint=resolveFleetPaint(id,entity);
+ if(FIGHTER_PAINTS[id]){root.userData.livery=paint;return paint;}
  if(paint==='custom'){applyCustomShipPaint(root,id,entity.livery);root.userData.livery='custom';return paint;}
  if(root.paintSources)restorePaintSources(root);
  if(entity.id==='player')capturePaintSources(root);

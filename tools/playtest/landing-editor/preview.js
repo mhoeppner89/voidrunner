@@ -5,7 +5,7 @@ import {CONCOURSE_STAGING,concoursePose} from '/src/game/concourseShip.js';
 import {createOutfittingState} from '/src/game/outfitting.js';
 
 const until=(fn,ms=90000)=>new Promise((resolve,reject)=>{const end=performance.now()+ms;const step=()=>fn()?resolve():performance.now()>end?reject(Error('Die Vorschau konnte nicht geladen werden.')):setTimeout(step,30);step();});
-const catalog={version:window.LANDING_REFERENCE_VERSION,ports:DOCK_LOCATION_IDS.map(id=>({id,name:LOCATIONS[id].name,scale:CONCOURSE_STAGING[id].scale,rotationDeg:CONCOURSE_STAGING[id].rotationDeg,placements:CONCOURSE_STAGING[id].placements})),hulls:Object.values(SHIPS).map(s=>({id:s.id,name:s.name,paints:FLEET_PAINTS[s.id].paints.map(p=>({id:p.id,name:p.name}))}))};
+const catalog={version:window.LANDING_REFERENCE_VERSION,ports:DOCK_LOCATION_IDS.map(id=>({id,name:LOCATIONS[id].name,scale:CONCOURSE_STAGING[id].scale,rotationDeg:CONCOURSE_STAGING[id].rotationDeg,placements:CONCOURSE_STAGING[id].placements})),hulls:Object.values(SHIPS).filter(s=>!s.npcOnly).map(s=>({id:s.id,name:s.name,paints:FLEET_PAINTS[s.id].paints.map(p=>({id:p.id,name:p.name}))}))};
 let rt,view,config;
 async function boot(){
  await until(()=>window.__VOID_PRIVATEER__?.newGame);

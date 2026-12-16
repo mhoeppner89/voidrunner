@@ -21,7 +21,7 @@ import {LOCATIONS,SHIPS,DOCK_LOCATION_IDS} from '/src/game/data.js';import {FLEE
 const bar=document.querySelector('#planet-review'),planet=document.querySelector('#review-planet'),hull=document.querySelector('#review-hull'),paint=document.querySelector('#review-paint');
 const until=fn=>new Promise(resolve=>{const step=()=>fn()?resolve():setTimeout(step,40);step();});
 for(const id of DOCK_LOCATION_IDS)planet.add(new Option(LOCATIONS[id].name,id));
-for(const s of Object.values(SHIPS))hull.add(new Option(s.name,s.id));
+for(const s of Object.values(SHIPS))if(!s.npcOnly)hull.add(new Option(s.name,s.id));
 const query=new URLSearchParams(location.search);planet.value=DOCK_LOCATION_IDS.includes(query.get('planet'))?query.get('planet'):'vesper';hull.value=SHIPS[query.get('hull')]?query.get('hull'):'wayfarer';
 function paints(){paint.replaceChildren(...FLEET_PAINTS[hull.value].paints.map(p=>new Option(p.name,p.id)));}paints();
 let busy=true;function enabled(value){for(const e of bar.querySelectorAll('button,select'))e.disabled=!value;}

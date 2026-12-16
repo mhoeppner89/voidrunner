@@ -1,3 +1,8 @@
+## Unreleased
+
+- Pirate raids, warrants and independent patrols can now field the Badb, Cethlenn, Tethra and Lugh. Each has two pirate paint schemes and one independent scheme. Existing contracts keep their posted ships.
+- Ten Arena levels feature the new fighters. All four are exclusive to NPC pilots.
+
 ## 0.8.2sx — Guarded convoys
 
 - Arena level 7, Claim jumpers, sends twice as many Hestias, and its last group arrives five at once.

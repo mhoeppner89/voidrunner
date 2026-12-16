@@ -677,7 +677,7 @@ test('arena opponents fly the fit their hull authors, and the run ends on the fr
   assert.equal(ship.hull,fit.stats.hull);assert.equal(ship.maxHull,fit.stats.hull);
   assert.equal(ship.shield,fit.stats.shield);assert.equal(ship.maxShield,fit.stats.shield);
   const mounts=HULL_HARDPOINTS[spec.hullId],authoredGuns=runEnemyFit(spec).guns.filter(Boolean);
-  assert.equal(authoredGuns.length,mounts.guns.length);assert.equal(fit.racks.length,mounts.launchers.length);
+  assert.equal(authoredGuns.length,mounts.guns.length);assert.equal(fit.racks?.length??0,mounts.launchers.length);
   assert.deepEqual(fit.guns.filter(Boolean),authoredGuns,`wave ${wave} enemy ${i} retains the authored guns in gun slots`);assert.ok(fit.attackOrder.every(index=>fit.weapons[index]));
  }
  const save=newArenaRun();save.player.shipId='lancer';save.player.ownedShips=['lancer'];save.player.outfitting=createOutfittingState(['lancer']);assert.equal(runRewardPlan(save,'ion-blaster').changes.length,1,'ion reward retains a hull-damage gun');
@@ -815,7 +815,7 @@ test('the run walks every faction and fields every flyable hull as an opponent',
   opponents.add(spec.hullId);factions.add(spec.faction);tiers.add(spec.tier);
  }
  assert.deepEqual([...factions].sort(),['alliance','concord','independents','pirates'],'all four factions appear');
- assert.deepEqual([...opponents].sort(),[...PLAYER_FLYABLE_HULLS].sort(),'every flyable hull is met as an opponent');
+ assert.deepEqual([...opponents].sort(),Object.keys(SHIPS).sort(),'every hull is met as an opponent');
  assert.deepEqual([...tiers].sort(),['ace','novice','veteran'],'all three pilot tiers appear');
  assert.ok(RUN_WAVES[RUN_WAVES.length-1].enemies.some(spec=>spec.role==='frigate'),'the run still ends on a capital');
 });

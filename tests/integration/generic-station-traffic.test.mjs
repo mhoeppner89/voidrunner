@@ -123,7 +123,7 @@ for (const design of Object.values(GENERIC_STATION_PORTS)) {
         }
         const origin = LOCATIONS[id].position;
         const collider = buildStationCollider(model, origin);
-        for (const [hullId, def] of Object.entries(SHIPS)) {
+        for (const [hullId, def] of Object.entries(SHIPS).filter(([,ship])=>!ship.npcOnly)) {
             const variant = def.variant ?? hullId;
             assert.equal(fittedPlayerBerths(id,variant,collider).length,1,`player berth for ${hullId}`);
         }

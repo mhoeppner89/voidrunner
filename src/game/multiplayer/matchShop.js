@@ -39,7 +39,7 @@ const MATCH_PRICES = {
 const STARTER_COMBAT_SCORE = 1200;
 const KILL_POINTS_SCALE = 2500;
 
-const hulls = Object.values(SHIPS).filter(ship => Object.hasOwn(HULL_HARDPOINTS, ship.id));
+const hulls = Object.values(SHIPS).filter(ship => !ship.npcOnly && Object.hasOwn(HULL_HARDPOINTS, ship.id));
 const hullById = new Map(hulls.map(ship => [ship.id, ship]));
 const shopItems = new Map();
 const itemsByTier = [[], [], [], []];

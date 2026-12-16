@@ -74,22 +74,22 @@ const strikeAce=(id,missiles=0)=>ace(id,missiles,{
 });
 const capital=(id,tier)=>enemy(id,{role:id==='concord-frigate'?'frigate':'capital',capital:true,tier,primary:true});
 const bomber=tier=>enemy('andromeda',{role:'bounty',tier,launchers:['torpedo-launcher','torpedo-launcher','torpedo-launcher'],missiles:3,attackObjective:true});
-const roles={scrapper:'pirate',demon:'pirate',mule:'trader',atlas:'trader',torsas:'trader',prospector:'miner',wayfarer:'escort',speedster:'escort'};
+const roles={jackal:'pirate',maul:'bounty',scrapper:'pirate',demon:'pirate',mule:'trader',atlas:'trader',torsas:'trader',prospector:'miner',wayfarer:'escort',speedster:'escort'};
 const level=(name,site,hint,groups,extra={})=>({name,site,hint,groups,...extra});
 const balor=()=>novice('scrapper');
 const ironjaw=()=>capital('ironjaw','veteran');
 const barge=()=>capital('barge','veteran');
 export const RUN_ACTS=[
  {id:'talons',name:'Red Talons',faction:'pirates',waves:[
-  level("First contact","verge-lanes","Novice Balors patrol the lane entrance.",[
+  level("First contact","verge-lanes","Novice raiders patrol the lane entrance.",[
     group(balor()),
-    group(balor(),balor())]),
-  level("Scavengers","acheron-horizon","Watch the horizon for Balors and flanking Loki fighters.",[
+    group(balor(),novice('jackal'))]),
+  level("Scavengers","acheron-horizon","Watch the horizon for scavengers and a flanking Loki.",[
     group(balor()),
-    group(balor()),
+    group(novice('jackal')),
     group(veteran('speedster'))]),
   level("Cut loose","mourning-carrier","Clear the scouts, then duel the four-gun Morrigan.",[
-    group(balor()),
+    group(novice('jackal')),
     group(balor()),
     {...group(veteran('demon',1,{guns:['pulse-cannon','pulse-cannon','beam-emitter','beam-emitter']})),limit:1}]),
   level("Hit and run","acheron-horizon","Two Loki fighters screen a Red Njord Barrage. Its fire control cannot follow a pilot crossing fast.",[
@@ -118,19 +118,19 @@ export const RUN_ACTS=[
     {...group(veteran('atlas'),veteran('torsas',1),novice('speedster')),limit:4},
     {...group(capital('caravan','veteran'),veteran('speedster'),veteran('speedster'),veteran('speedster')),guard:true,limit:4}]),
   level("Red Brigid","verge-lanes","Red Brigid launches four Balors. Disable its hangars to stop replacements.",[
-    group(veteran('demon'),novice('speedster')),
+    group(ace('maul'),novice('speedster')),
     group(capital('rookery','veteran')),
     {...group(veteran('scrapper'),novice('scrapper')),at:35,hullBelow:.6}],{faction:'pirates',objective:{kind:'destroy',label:'Destroy carrier',done:'Carrier destroyed',failed:'Carrier escaped',clearLaunches:true},launch:{...ROOKERY_LAUNCH,fighter:veteran(ROOKERY_LAUNCH.fighter)}}),
  ]},
  {id:'league',name:'Frontier League',faction:'alliance',waves:[
   level("Patrol shift","acheron-horizon","Intercept the League patrols above Acheron.",[
     group(veteran('legionary',1),novice('speedster')),
-    group(veteran('legionary'),veteran('speedster',0,{screenWing:true})),
-    group(fleetGuard('legionary'),fleetGuard('andromeda'),novice('speedster'))]),
+    group(veteran('reaver'),veteran('speedster',0,{screenWing:true})),
+    group(fleetGuard('legionary'),ace('maul',1,{screenWing:true}),novice('speedster'))]),
   level("Courier run","crucible","A Thor is coming through the vent. The drills alternate: two seconds of warning, four seconds of cutting. Take the galleries or cross on the changeover.",[
     group(veteran('legionary',1),veteran('speedster')),
     group(veteran('andromeda',1),veteran('speedster'),veteran('legionary')),
-    group(veteran('andromeda'),veteran('legionary'),veteran('speedster'))]),
+    group(veteran('maul',1),veteran('longshot'),veteran('speedster'))]),
   level("Strike","pale-rings","Protect the Njord until it jumps. Intercept the Thor torpedo bombers.",[
     group(bomber('veteran'),veteran('legionary'),veteran('speedster',1)),
     {...group(bomber('ace'),veteran('speedster')),at:40},
@@ -148,11 +148,11 @@ export const RUN_ACTS=[
   level("Show of force","twinlift-drydock","A Mercury ace leads the patrol out of the open stern. Watch above the cranes.",[
     group(ace('talon',1),veteran('blade',1,{guns:gunBank('blade','pulse-cannon'),screenWing:true}),fleetGuard('vanguard')),
     group(veteran('talon'),fleetGuard('vanguard')),
-    group(batteryAce('vanguard'),fleetGuard('talon'),veteran('blade',0,{guns:gunBank('blade','pulse-cannon'),screenWing:true}))]),
+    group(batteryAce('vanguard'),fleetGuard('talon'),veteran('reaver',0,{screenWing:true}))]),
   level("Victoria dance","mourning-carrier","Victoria fighters take turns covering the carrier deck.",[
     group(ace('blade',2),interceptor('vanguard')),
     group(veteran('blade',1),veteran('legionary',0,{screenWing:true})),
-    group(veteran('blade'),veteran('blade'),interceptor('vanguard'))]),
+    group(veteran('blade'),veteran('longshot'),interceptor('vanguard'))]),
   level("Battery test","thunderhead-deck","Victoria fighters screen the Bellona batteries.",[
     group(deckAce('vanguard',2),deckGuard('blade'),deckGuard('vanguard',true)),
     group(deckAce('vanguard',1),deckGuard('blade'),deckGuard('vanguard',true)),
@@ -168,13 +168,13 @@ export const RUN_ACTS=[
  ]},
  {id:'capital',name:'Concord Capital',faction:'concord',waves:[
   level("Picket","mourning-battleship","The capital picket sends its aces in succession.",[
-    group(batteryAce('vanguard',2),fleetGuard('talon'),veteran('speedster',0,{screenWing:true}),fleetGuard('blade')),
+    group(batteryAce('vanguard',2),fleetGuard('talon'),veteran('speedster',0,{screenWing:true}),fleetGuard('reaver')),
     {...group(capital('picket','veteran'),fleetGuard('lancer','capital-shield-generator'),fleetGuard('vanguard','capital-shield-generator')),at:30},
     group(batteryAce('blade',2),fleetGuard('vanguard','capital-shield-generator'),fleetGuard('talon'),veteran('legionary',0,{screenWing:true}))]),
   level("Reserves","redwake-belt","Fleet reserves are on station in the belt.",[
     group(strikeAce('blade',2),patrolGuard('lancer'),patrolGuard('vanguard','capital-shield-generator'),patrolGuard('vanguard')),
     {...group(strikeAce('talon',1),patrolGuard('vanguard','capital-shield-generator'),patrolGuard('blade','capital-shield-generator')),at:35},
-    group(strikeAce('lancer',2),patrolGuard('blade'),patrolGuard('vanguard','capital-shield-generator'),patrolGuard('talon'))]),
+    group(strikeAce('lancer',2),veteran('longshot',0,{screenWing:true}),patrolGuard('vanguard','capital-shield-generator'),patrolGuard('talon'))]),
   level("Ace screen","wardline-minefield","Pairs of aces hold the swept lanes through the Wardline Minefield.",[
     group(railAce('vanguard',2),fleetGuard('blade'),fleetGuard('vanguard','capital-shield-generator'),fleetGuard('lancer')),
     {...group(batteryAce('talon',1),fleetGuard('vanguard','capital-shield-generator'),fleetGuard('lancer','capital-shield-generator'),batteryAce('vanguard')),at:30},
@@ -243,6 +243,7 @@ export function readArenaRun(){try{
  let r=raw?.arenaRun;
  const totals={...OLD_WAVE_TOTALS,3:RUN_WAVES.length};
  if(![1,2,3].includes(r?.version)||!['prepare','combat','won','lost'].includes(r.phase)||!Number.isInteger(r.wave)||r.wave<0||r.wave>=totals[r.version])return null;
+ if(r.checkpoint?.shipId&&!isFlyableHull(r.checkpoint.shipId))return null;
  registerInventoryDefinitions({items:r.rewardRecords});
  const save=hydrateSave(raw);
  r=save.arenaRun;delete r.nextEnemy;delete r.warned;delete r.entry;save.arena={run:true};normalizeEquipmentInventory(save.player,{disabled:true});
@@ -258,7 +259,7 @@ export function readArenaRun(){try{
  // malformed wing list must never break the run.
  if(!Number.isFinite(r.dealt))r.dealt=0;
  if(!Number.isFinite(r.dealtWorth))r.dealtWorth=0;
- if(!Array.isArray(r.wingmen))r.wingmen=[];
+ r.wingmen=Array.isArray(r.wingmen)?r.wingmen.filter(w=>isFlyableHull(w?.hullId)):[];
  if(!Array.isArray(r.wingmanOffers))r.wingmanOffers=[];
  if(!r.decisions||typeof r.decisions!=='object')r.decisions={};
  r.wingOrder=normalizeWingOrder(r.wingOrder);
@@ -549,6 +550,7 @@ export function refreshRunWingmanOffers(save){
 // Hire one of the stage's candidates. One hire per stage, at most two veterans
 // per run, and only a name that is actually on offer can be taken.
 export function upgradeRunWingman(save,wingIndex,candidate){
+ if(!isFlyableHull(candidate?.hullId))return null;
  const r=save.arenaRun; const list=Array.isArray(r.wingmen)?r.wingmen:[];
  let wingman=list[wingIndex];
  if(!wingman||wingman.alive===false){
@@ -565,7 +567,7 @@ export function hireRunWingman(save,id){
  if(r.phase!=='prepare'||!isPendingWingmanDecision(save))return null;
  const list=Array.isArray(r.wingmen)?r.wingmen:[];
  if(!(r.wingmanOffers??[]).length)r.wingmanOffers=runWingmanOffers(save);
- const candidate=r.wingmanOffers.find(entry=>entry.id===id);if(!candidate)return null;
+ const candidate=r.wingmanOffers.find(entry=>entry.id===id);if(!candidate||!isFlyableHull(candidate.hullId))return null;
  if(stage?.type==='wingman-upgrade' && typeof stage.wingIndex==='number'){
   const upgraded=upgradeRunWingman(save,stage.wingIndex,candidate);
   if(upgraded){ r.wingmanOffers=[]; markDecision(save); r.offers=r.rewardForfeited?[]:runOffers(save); return upgraded; }

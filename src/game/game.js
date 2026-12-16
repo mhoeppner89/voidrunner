@@ -99,7 +99,7 @@ import { advanceDock, dockSalvage } from './locations/drydock.js';
 import { MARCH_HULLS } from './marchTrafficData.js';
 import { cancelScheduledSailing, checkpointSailingCargo, settleUnloadedMarchFreight, stageMarchTraffic, stagesMarchTraffic } from './marchTraffic.js';
 import { SYSTEMS, routeAvailable, getRoute, hasSystem, jumpPiracyRisk, planRoute } from './galaxy.js';
-import {strengthenHostileFighter,careerLootTier,STATION_TRAFFIC_RANGE,STATION_TRAFFIC_TARGET,POLICE_RADIUS,encounterDistances,raidSpawnDistance,traderRaidChance,ambientEncounterCutoffs,DARK_ENCOUNTER_MULT,liveRegion,careerRegion,encounterDelay,careerRaidTier,careerGroupSize,careerPilotTier,careerCombatHull,portPoliceStrength} from './careerDanger.js';
+import {strengthenHostileFighter,careerLootTier,STATION_TRAFFIC_RANGE,STATION_TRAFFIC_TARGET,POLICE_RADIUS,encounterDistances,raidSpawnDistance,traderRaidChance,ambientEncounterCutoffs,DARK_ENCOUNTER_MULT,liveRegion,careerRegion,encounterDelay,careerRaidTier,careerGroupSize,careerPilotTier,pirateFighter, independentFighter, careerCombatHull,portPoliceStrength} from './careerDanger.js';
 import { tradeCommodity, cargoCapacity, cargoFree, cargoMass, recordMarketVisit, refreshAllPrices, SYNDICATE_DEN_FAVOR, tickEconomy } from './economy.js';
 import { InputManager } from './input.js';
 import { fliesLane, acceptMission, changeClaimTerms, checkWarrantCargo, awardCareerProgress, completeBountyMission, completeChartContracts, completeSiteWork, completeMissionsAtDock, discardMission as discardActiveMission, failExpiredMissions, failMission, joinGuild, missionTargetId, missionTitle, refreshMissionOffers, } from './missions.js';
@@ -789,6 +789,10 @@ const HULL_FLIGHT_STATS = {
     'concord-carrier': { speed: 4.5, afterburnSpeed: 0, turnRate: 0.06, collisionRadius: 451.28, hullHalfExtents: [209.06460441489827,119.7327401720047,452.17793918001655] },
     'concord-battleship': { speed: 5, afterburnSpeed: 0, turnRate: 0.055, collisionRadius: 565, hullHalfExtents:[301.712986,226.7828,564.915404] },
 };
+for(const hull of Object.values(SHIPS))if(hull.npcOnly){
+    HULL_FLIGHT_STATS[hull.variant]={speed:hull.maxSpeed,afterburnSpeed:hull.afterburnSpeed,
+        turnRate:hull.angularAcceleration,collisionRadius:hull.tier===1?1.5:2};
+}
 // Frigate mount sockets use their original calibration; its slightly larger
 // broadphase bounds stay conservative. Narrowphase uses the measured profile.
 for(const [variant,extent] of Object.entries(SHIP_COLLIDER_EXTENTS))if(HULL_FLIGHT_STATS[variant]&&variant!=='concord-frigate')HULL_FLIGHT_STATS[variant].hullHalfExtents=extent;
@@ -12758,7 +12762,7 @@ export class GameSession extends FieldCollision {
         // Legacy saves without a pinned profile fall back to a name-seeded
         // roll so the callsign is still stable.
         const pinnedPilot = mission.pilot ?? (mission.targetName ? rollPilot(seededRandom(`${mission.targetName}:pilot`), this.spawnThreat(spawnPosition, mission.id), 'pirates') : undefined);
-        const hullId = mission.hullId ?? careerCombatHull('pirates','bounty',liveRegion(this.save.world,zone.systemId,zone.id),seededRandom(`${mission.targetName ?? mission.id}:hull`));
+        const hullId = mission.hullId ?? careerCombatHull('pirates','bounty',liveRegion(this.save.world,zone.systemId,zone.id),seededRandom(`${mission.targetName ?? mission.id}:hull`),undefined,4);
         return this.spawnShip('bounty', tuple(spawnPosition), mission.id, mission.targetName, pinnedPilot,
             {...(mission.authored ? {faction:'pirates',hullId} : pirateFleetOptions(hullId)), arrival:true, ...options});
     }
@@ -13683,9 +13687,9 @@ export class GameSession extends FieldCollision {
             if(flight.capitalSupport)tier=flight.index===0?'veteran':'novice';
             else tier=flight.index===0?'ace':'veteran';
         }
-        let hullId = careerCombatHull('pirates',role,region,rng,tier);
-        if(graded && band===1)hullId=last && !flight.index?'demon':'scrapper';
-        else if(last && flight.index<2)hullId=flight.index?'scrapper':'demon';
+        const hullId = last && flight.index < 2
+            ? pirateFighter(careerLootTier(region),flight.index===0,rng())
+            : careerCombatHull('pirates',role,region,rng,tier,missionId ? 4 : undefined);
         return this.spawnShip(role, position, missionId, undefined, {tier}, {...pirateFleetOptions(hullId),placed:true});
     }
     spawnThreat(position, missionId) {
@@ -13787,8 +13791,9 @@ export class GameSession extends FieldCollision {
         const waryOfPlayer = recognizesPlayer && prior === 'fled';
         const isHostile = hostile && !(recognizesPlayer && !waryOfPlayer);
         const guild = fleetOptions.guild ?? (faction==='independents'?(role==='bounty'?'bounty':role==='miner'?'mining':role==='trader'?'merchant':undefined):undefined);
-        const hullId = fleetOptions.hullId ?? (!this.arena && !isTutorialGuided(this.save) && faction==='pirates' ? careerCombatHull(faction,role,region,rng) : undefined)
-            ?? preferredNpcHull(faction,role,index-1,guild);
+        const hullId = fleetOptions.hullId ?? (!this.arena && !isTutorialGuided(this.save) && faction==='pirates' ? careerCombatHull(faction,role,region,rng,undefined,fleetOptions.drawVersion) : undefined)
+            ?? (!this.arena && !isTutorialGuided(this.save) && faction==='independents' && ['patrol','escort','bounty'].includes(role)
+                ? independentFighter(careerLootTier(region),seededRandom(spawnSeed+':hull')()) : preferredNpcHull(faction,role,index-1,guild));
         const hullFlight = HULL_FLIGHT_STATS[hullId ?? shipVariantForRole(role)] ?? HULL_FLIGHT_STATS.talon;
         const ship = {
             id: `ship-${index}`,

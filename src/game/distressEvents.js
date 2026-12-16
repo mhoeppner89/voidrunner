@@ -1,5 +1,5 @@
 import {groupRadio} from './combatRadio.js';
-import {clearDistressInbound, forcePending, routeRoster} from './distressWaves.js';
+import {routePirateHulls, clearDistressInbound, forcePending, routeRoster} from './distressWaves.js';
 import {careerLootTier, strengthenHostileFighter} from './careerDanger.js';
 import {hostileEntry} from './combatTravel.js';
 import {t} from './i18n.js';
@@ -221,7 +221,7 @@ export const DistressMethods = {
     },
 
     prepareRouteCall(active) {
-        active.force = {tier:careerLootTier(this.careerRegionAt(active.position)),pirates:0,concord:0,work:0};
+        active.force = {drawVersion:5,tier:careerLootTier(this.careerRegionAt(active.position)),pirates:0,concord:0,work:0};
         const setup = distressSetup(active.variant, active.setup);
         if (!setup.radio) return true;
         const {player, world} = this.save;
@@ -319,8 +319,8 @@ export const DistressMethods = {
             if (active.force || setup.escortCount) hulls.add('scrapper');
         }
         if (active.force) {
-            hulls.add('scrapper');
-            if (active.force.tier === 3) hulls.add('demon');
+            const mark=active.variant==='sighting'?routeTerms(active,this.save):undefined;
+            for(const id of routePirateHulls(active,mark))hulls.add(id);
         }
         if (setup?.wreck?.derelict) hulls.add(setup.wreck.derelict);
         this.renderer?.preloadGlbShips?.([...hulls], {encounter:true});

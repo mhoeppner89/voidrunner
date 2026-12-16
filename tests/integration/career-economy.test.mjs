@@ -48,17 +48,17 @@ test('undisclosed wings survive promotion, reload and spawning', () => {
     }
 });
 
-test('a tier I Morrigan ace posts with an escort and keeps the pinned roster after reload', () => {
+test('a tier I Balor ace posts with an escort and keeps the pinned roster after reload', () => {
     const save = createNewSave(4242, {tutorial:false});
     save.player.guildRank.bounty = 2;
     const mark = generateMissionOffers('helix',save,7,78).find(m => m.id === 'helix-78-5-62174');
     assert.equal(mark.pilot.tier, 'ace');
-    assert.equal(mark.hullId, 'demon');
+    assert.equal(mark.hullId, 'scrapper');
     assert.equal(mark.plan.tier, 1);
     assert.equal(mark.escortCount, 1);
     assert.deepEqual(mark.plan.groups, [[1,2],[3],[0,4]]);
     assert.doesNotMatch(mark.briefing, /wingman|scout/i);
-    assert.equal(mark.reward, warrantReward('helix',mark.warrantDestination,'ace','demon',1,2,save.world)+mark.plan.premium);
+    assert.equal(mark.reward, warrantReward('helix',mark.warrantDestination,'ace','scrapper',1,2,save.world)+mark.plan.premium);
     save.world.offers.helix = [mark];
     assert.ok(acceptMission(save,'helix',mark.id).ok);
     assert.equal(hydrateSave(structuredClone(save)).activeMissions[0].escortCount, 1);
@@ -80,7 +80,7 @@ test('the board fixes the short hideout bonus through a refit, reload and settle
         const save = createNewSave(4242, {tutorial:false});
         const mark = generateMissionOffers(port,save,7,0).find(m => m.targetZone === 'slatefall:slategate');
         // 4,576 km, plus the reserved 60% of the combat fee.
-        assert.equal(mark.complication.bonus, 31080 + 9720);
+        assert.equal(mark.complication.bonus, 31080 + 12456);
         if (legacy) mark.complication.bonus = 60000 + 14400;
         const quoted = mark.complication.bonus, before = save.player.credits;
         save.world.offers[port] = [mark];
@@ -106,7 +106,7 @@ test('a long local lane and a remote hideout keep the full regional intercept bo
         const fee = warrantReward(origin,mark.warrantDestination,mark.pilot.tier,mark.hullId,mark.escortCount,0,save.world);
         assert.equal(mark.reward + mark.complication.bonus, fee + mark.plan.premium + 45000);
     }
-    assert.equal(remote.reward - remote.plan.premium, 14544);
+    assert.equal(remote.reward - remote.plan.premium, 16368);
 });
 
 test('a tier III warrant keeps its pilot, hull and premium after promotion and reload', () => {

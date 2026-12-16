@@ -11,7 +11,7 @@ import {resolveFleetPaint,fleetPaintPath} from '../../src/game/fleetPaintCatalog
 const design={pattern:'stripes',colors:['#FF2211','#121aBC','#abcdef']};
 test('every playable hull has four distinct authored plans and side profiles',()=>{
  assert.equal(PAINT_PATTERNS.length,4);
- for(const id of Object.keys(SHIPS)){
+ for(const id of Object.keys(SHIPS).filter(id=>!SHIPS[id].npcOnly)){
   const styles=paintPatternsForHull(id);assert.equal(styles.length,4);assert.equal(new Set(styles.map(p=>JSON.stringify(p.top))).size,4);
   assert.equal(new Set(styles.map(p=>p.id)).size,styles.length);
   for(const p of styles){assert.ok(p.name&&p.top.length&&(p.port.length||p.starboard.length));for(const view of [p.top,p.port,p.starboard])for(const shape of view){assert.ok([1,2].includes(shape.color));assert.ok(shape.points.every(v=>v.length===2&&v.every(Number.isFinite)));}}

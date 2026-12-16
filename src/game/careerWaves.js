@@ -12,7 +12,7 @@ import {localNest} from './frontier.js';
 import {failMission} from './missions.js';
 import {t} from './i18n.js';
 import {warrantPlan} from './warrantPlan.js';
-import {careerLootTier, liveRegion} from './careerDanger.js';
+import {careerLootTier, liveRegion, pirateFighter} from './careerDanger.js';
 import {earnStanding} from './factions.js';
 import {shareAward} from './careerCrew.js';
 import {formatCredits, seededRandom} from './random.js';
@@ -46,7 +46,8 @@ export function checkPortRaid(s) {
         const region = liveRegion(world,player.systemId,id);
         if (region.danger < .30) continue;
         const raid = {id:'raid-'+id+'-'+Math.floor(world.time), kind:'raid', targetZone:id,
-            factionPatrol:true, postedDanger:region.danger, hullId:'demon', pilot:{tier:'veteran',temperament:'aggressive'}};
+            factionPatrol:true, postedDanger:region.danger,
+            hullId:pirateFighter(careerLootTier(region),true,seededRandom(world.seed+':raid-hull:'+id+':'+world.time)()), pilot:{tier:'veteran',temperament:'aggressive'}};
         raid.plan = warrantPlan(raid,world.seed,careerLootTier(region));
         if (!startBattle(s,raid)) return;
         clock.last[id] = world.time;
@@ -389,7 +390,7 @@ function stage(s,job,slots,positions,restoring = false) {
 function resume(s,job,preferred) {
     const b = job.battle, pending = s.waveRestore;
     const eye = new Vector3(...s.save.player.position);
-    const slots = pending.slice(0,job.plan.version === 4 ? MAX_ACTIVE : 3);
+    const slots = pending.slice(0,job.plan.version >= 4 ? MAX_ACTIVE : 3);
     if (slots.length) {
         let points = [];
         if (b.suspendedAt == null) for (const i of slots) {

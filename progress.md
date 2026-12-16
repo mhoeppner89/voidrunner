@@ -2792,3 +2792,9 @@ Career jump approaches (base 0.8.2sr). The first-step fix decayed below the trac
 All 2,358 tests passed. Muted Chrome verified the warning, second jump and clear approach burn in a tier I bounty. Across seeds 718, 1501 and 9007, none of 1,870 arriving fighters began searching with an unobstructed track. ACE medians were 7.87 seconds from arrival and 8.97 seconds from the previous group’s last kill to the next shot at the pilot. The 30.05-second maximum missed the 18-second target. A kill can leave survivors fighting until they surrender. When the last fighter died, the maximum was 14.70 seconds. See output/combat-arrivals/report.md.
 
 Follow-up: replace timer-based hostile radio with context-specific calls in Arena and career. The fixed-step probe at `tools/playtest/probes/pirate-chatter.mjs` measured 2.09 → 1.75 hostile lines per minute over three seeds, Arena 1–6 and a career raid. All 2,394 tests passed and the final grouping and terrain adjustments passed 37 focused checks. Kept all surviving voice IDs and text. See `output/pirate-chatter/report.md` for the event log, audio audit and retired cues.
+
+Integrated Badb, Cethlenn, Tethra and Lugh in career and ten Arena levels. The veteran duel panel scored them 2, 31, 67 and 55 out of 100. The matched Arena panel and roster are in `docs/ARENA_PROGRESSION.md`. Level 11 remains below the time target. Level 17 took 254.3 more damage at the median.
+
+The live pirate flight, all four screenshots, duel results and matched Arena samples are in `output/pirate-fighters-live/`. The continuity probe found no violations in 4,562 frames. The wreck layouts and runtime build passed. Cold first flight used 13,158,729 bytes.
+
+All 2,440 tests passed with the browser probes stopped.

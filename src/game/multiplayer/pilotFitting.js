@@ -4,7 +4,7 @@ import { getEffectiveShipStats } from '../shipStats.js';
 import { AMMO_CAPACITY, mountedGunEntries, normalizeLauncherMagazines } from '../weapons.js';
 
 export const MULTIPLAYER_STARTER_IDS = Object.freeze(Object.keys(SHIPS)
-    .filter(id => SHIPS[id].tier === 1 && Object.hasOwn(HULL_HARDPOINTS, id)));
+    .filter(id => !SHIPS[id].npcOnly && SHIPS[id].tier === 1 && Object.hasOwn(HULL_HARDPOINTS, id)));
 
 export function createStarterPilotFitting(shipId) {
     return MULTIPLAYER_STARTER_IDS.includes(shipId) ? createPilotFitting(shipId) : null;
@@ -13,7 +13,7 @@ export function createStarterPilotFitting(shipId) {
 // Build fresh combat state from a host-approved fit. The match keeps the
 // outfit separately from the mutable ammunition and resources of each life.
 export function createPilotFitting(shipId, outfitting) {
-    if (typeof shipId !== 'string' || !Object.hasOwn(SHIPS, shipId) || !Object.hasOwn(HULL_HARDPOINTS, shipId))
+    if (typeof shipId !== 'string' || !Object.hasOwn(SHIPS, shipId) || SHIPS[shipId].npcOnly || !Object.hasOwn(HULL_HARDPOINTS, shipId))
         return null;
     if (outfitting !== undefined && !outfitting?.loadouts?.[shipId])
         return null;

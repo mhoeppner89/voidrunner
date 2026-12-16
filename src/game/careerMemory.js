@@ -215,7 +215,10 @@ export function spawnRival(s,position,mission,restoring=false) {
         restoreFighterDrive(lead,snapshot);
     }
     if(snapshot ? snapshot.wingAlive : (mission?.escortCount ?? (r.meetings >= 3))){
-        const escort=s.spawnShip('escort',escortPoint(s,lead),undefined,undefined,undefined,{arrival:true});
+        // Older checkpoints only recorded whether the escort survived.
+        const escort=s.spawnShip('escort',escortPoint(s,lead),undefined,undefined,undefined,{
+            arrival:true,hullId:snapshot?.wingHull,livery:snapshot?.wingPaint,drawVersion:snapshot ? 4 : undefined,
+        });
         lead.rivalEscort=escort;wingmen.push(escort);
     }
     s.stageHunterGroup(lead,wingmen,{restoring});
@@ -236,7 +239,9 @@ export function checkpointRival(s,lead) {
     r.active={system:s.save.player.systemId,position:[...lead.position],velocity:[...lead.velocity],rotation:[...lead.rotation],
         hull:lead.hull,shield:lead.shield,escapeAt:lead.escapeAt,
         driveWear:lead.driveWear,crippled:lead.crippled,gunWear:lead.gunWear,gunsDamaged:lead.gunsDamaged,
-        gunTier:primary(lead)?.item.tier,playerHullDamage:lead.playerHullDamage??0,wingAlive:!!(lead.rivalEscort?.hull>0),missionId:lead.missionId};
+        gunTier:primary(lead)?.item.tier,playerHullDamage:lead.playerHullDamage??0,wingAlive:!!(lead.rivalEscort?.hull>0),
+        wingHull:lead.rivalEscort?.hullId,wingPaint:lead.rivalEscort && resolveFleetPaint(lead.rivalEscort.hullId,lead.rivalEscort),
+        missionId:lead.missionId};
 }
 export function endRival(s,ship,attackerId) {
     const r=s.save.world.rival;

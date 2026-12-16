@@ -1,9 +1,9 @@
 // Slot zero is always the posted pilot. Other slots are numbered in arrival
 // order so gate bands share the frontier's existing defeat mask.
-import {LOCATIONS} from './data.js';
+import {LOCATIONS, SHIPS} from './data.js';
 import {seededRandom} from './random.js';
 import {rollPilot, TEMPERAMENTS} from './pilots.js';
-import {careerCombatHull, careerPilotTier, postedRegion} from './careerDanger.js';
+import {FIGHTER_DRAW_VERSION, pirateFighter, careerCombatHull, careerPilotTier, postedRegion} from './careerDanger.js';
 
 const patrol = [
     {novice: [], veteran: ['N'], ace: ['V']},
@@ -51,7 +51,7 @@ export function bountyGrade(tier, template, rank, membersOnly, roll) {
 // M is the mark. N/V/A fly Balors, D/R are novice/veteran Morrigans.
 // Only the mark's own group carries close escorts. Other flights are scouts.
 function flights(template, tier, job, key) {
-    const wing = job.hullId === 'scrapper' ? (tier === 1 ? 'D' : 'R') : 'V';
+    const wing = SHIPS[job.hullId]?.tier === 1 ? (tier === 1 ? 'D' : 'R') : 'V';
     const variant = seededRandom(key + ':wing')();
     switch (template) {
         case 'duel': return ['M'];
@@ -80,7 +80,7 @@ function flights(template, tier, job, key) {
     }
 }
 
-export function warrantPlan(job, seed, tier, version = 4, originalV3 = false) {
+export function warrantPlan(job, seed, tier, version = FIGHTER_DRAW_VERSION, originalV3 = false) {
     const key = seed + ':formation:' + job.id;
     const nest = job.nest || job.kind === 'nest';
     const slots = [], groups = [];
@@ -93,19 +93,21 @@ export function warrantPlan(job, seed, tier, version = 4, originalV3 = false) {
             const region = postedRegion(job.postedDanger);
             const rng = seededRandom(fitSeed + ':pilot');
             pilot = rollPilot(rng, 0, 'pirates', {tier:careerPilotTier(region,rng)});
-            hullId = careerCombatHull('pirates','escort',region,rng);
+            hullId = careerCombatHull('pirates','escort',region,rng,undefined,version);
         } else if (index) {
-            hullId = code === 'R' || code === 'D' ? 'demon' : 'scrapper';
+            const heavy = code === 'R' || code === 'D';
+            hullId = version >= 5 ? pirateFighter(tier,heavy,seededRandom(fitSeed + ':hull')())
+                : heavy ? 'demon' : 'scrapper';
             pilot = rollPilot(seededRandom(fitSeed + ':pilot'), 0, 'pirates', {tier:code === 'N' || code === 'D' ? 'novice' : code === 'A' ? 'ace' : 'veteran'});
         }
-        if ((version === 4 || version === 3 && !originalV3) && index) pilot.temperament = index % groupSize(tier) === 1 ? 'aggressive' : 'steady';
+        if ((version >= 4 || version === 3 && !originalV3) && index) pilot.temperament = index % groupSize(tier) === 1 ? 'aggressive' : 'steady';
         const {tier: grade, temperament} = pilot;
         slots.push(Object.freeze({hullId, grade, temperament, fitSeed, scout}));
         return index;
     }
     add('M');
     let template;
-    if (version === 4) {
+    if (version >= 4) {
         template = nest ? 'nest' : job.kind === 'raid' ? 'raid' : job.factionPatrol ? 'patrol'
             : job.template ?? bountyTemplate(seed, job.id, tier);
         for (const ranks of flights(template, tier, job, key)) {
@@ -202,22 +204,27 @@ export function validSurvivor(ship, slot) {
 
 // Old offers have no versioned plan. Never manufacture a fresh roster for a
 // damaged checkpoint. Invalid jobs are removed without awarding a completion.
+export function validPirateHull(id,version,tier) {
+    if (version < 5 || version == null) return ['scrapper','demon','lancer'].includes(id);
+    return (['scrapper','demon','lancer'].includes(id) || SHIPS[id]?.npcOnly) && SHIPS[id].tier <= tier;
+}
+
 export function restoreWarrant(job, seed, now) {
     if (!job.plan) return !job.battle;
     const {tier, version} = job.plan;
     const nest = job.nest || job.kind === 'nest';
-    if (![1,2,3,4].includes(version) || ![1,2,3].includes(tier) || typeof job.id !== 'string'
+    if (![1,2,3,4,5].includes(version) || ![1,2,3].includes(tier) || typeof job.id !== 'string'
         || !['bounty','nest'].includes(job.kind) || !Object.hasOwn(TEMPERAMENTS, job.pilot?.temperament)
-        || !['scrapper','demon','lancer'].includes(job.hullId)
+        || !validPirateHull(job.hullId,version,tier)
         || !['novice','veteran','ace'].includes(job.pilot?.tier)
         || !Number.isInteger(job.escortCount) || job.escortCount < 0
         || version <= 2 && job.escortCount > (nest ? 5 : 1)
         || version === 3 && job.escortCount !== postedEscorts(tier, nest)) return false;
     if (tier === 1 && job.escortCount && !job.nest && job.kind !== 'nest'
         && (!Number.isFinite(job.postedDanger) || !postedRegion(job.postedDanger))) return false;
-    if (version === 4 && job.template != null && !Object.hasOwn(bountyWeights(tier), job.template)) return false;
+    if (version >= 4 && job.template != null && !Object.hasOwn(bountyWeights(tier), job.template)) return false;
     let plan = warrantPlan(job, seed, tier, version);
-    if (version === 4 && (plan.template !== job.plan.template || job.escortCount !== closeEscorts(plan))) return false;
+    if (version >= 4 && (plan.template !== job.plan.template || job.escortCount !== closeEscorts(plan))) return false;
     if (JSON.stringify(plan.groups) !== JSON.stringify(job.plan.groups)) return false;
     const posted = JSON.stringify(job.plan.slots);
     if (version === 3 && JSON.stringify(plan.slots) !== posted) plan = warrantPlan(job, seed, tier, version, true);

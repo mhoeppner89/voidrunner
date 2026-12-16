@@ -1,6 +1,9 @@
 // Route encounters keep their own settlement, civilians and saved actors.
 // Only the two faction cursors advance. Each prefix reconstructs the same
 // actor keys on reload, including the pilots already defeated or boarded.
+import {pirateFighter} from './careerDanger.js';
+import {seededRandom} from './random.js';
+import {SHIPS} from './data.js';
 import {Vector3} from '../../vendor/three.module.min.js';
 import {formation, reserveEntry, reserveReady} from './careerWaves.js';
 import {groupCount, groupSize} from './warrantPlan.js';
@@ -35,10 +38,17 @@ function flight(active, faction, wave, templates, warrant) {
         const template = templates[slot];
         const flank=i>0 && i===count-1;
         const entry=template??{key:faction+'-'+slot,role:patrol?'patrol':'pirate',faction};
-        const heavy=last && flank && (!warrant || warrant.hullId==='scrapper');
-        const hullId=patrol ? (flank && last?(templates[0].hullId==='talon'?'blade':'talon'):entry.hullId??templates[0].hullId) : heavy?'demon':'scrapper';
+        const heavy=last && flank && (!warrant || SHIPS[warrant.hullId]?.tier===1);
+        const hullId=patrol ? (flank && last?(templates[0].hullId==='talon'?'blade':'talon'):entry.hullId??templates[0].hullId) : active.force.drawVersion >= 5
+            ? pirateFighter(tier,heavy,seededRandom(active.id+':hull:'+slot)())
+            : heavy?'demon':'scrapper';
         return {...entry,grade,hullId,flank};
     });
+}
+
+export function routePirateHulls(active,warrant) {
+    return Array.from({length:flightCount(active)},(_,wave)=>flight(active,'pirates',wave,[],warrant))
+        .flat().map(entry=>entry.hullId);
 }
 
 function pointsFor(s, active, faction, count, now, reserved) {

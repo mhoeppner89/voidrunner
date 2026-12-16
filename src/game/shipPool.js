@@ -1,4 +1,5 @@
 import { SHIPS } from './data.js';
+import { FIGHTER_PAINTS } from './fleetPaintCatalog.js';
 import { FACTION_FLEETS } from './factions.js';
 import { LEAGUE_HULLS } from './leagueContent.js';
 
@@ -6,7 +7,7 @@ import { LEAGUE_HULLS } from './leagueContent.js';
 // Derived from SHIPS so new hulls join Arena Run offers and the observer palette.
 // The Concord frigate is an authored capital, never player-flyable, and lives
 // outside this pool.
-export const PLAYER_FLYABLE_HULLS = Object.freeze(Object.keys(SHIPS));
+export const PLAYER_FLYABLE_HULLS = Object.freeze(Object.keys(SHIPS).filter(id=>!SHIPS[id].npcOnly));
 
 // How many hulls the Arena Run offers at a hull stage. The sixth choice keeps
 // the current ship and hires a veteran wingman instead.
@@ -73,6 +74,7 @@ export const HULL_FACTIONS = Object.freeze((()=>{
         map[hull]??=[];
         if(!map[hull].includes(data.requiredFaction))map[hull].push(data.requiredFaction);
     }
+    for(const [id,hull] of Object.entries(FIGHTER_PAINTS))map[id]=hull.factions;
     return map;
 })());
 

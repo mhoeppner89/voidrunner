@@ -53,7 +53,7 @@ export const quoteShipTrade = (player = {}, targetShipId, options = {}) => {
     const target = SHIPS[shipModel(targetShipId)];
     if (!current)
         return { ok: false, code: 'unknown-current-ship' };
-    if (!target)
+    if (!target || target.npcOnly)
         return { ok: false, code: 'unknown-ship' };
     if (!player.dockedAt)
         return { ok: false, code: 'not-docked' };

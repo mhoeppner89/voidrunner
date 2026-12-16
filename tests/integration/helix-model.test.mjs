@@ -21,7 +21,7 @@ test('Helix source, shipping budget, berths and parked ships agree',()=>{
 });
 test('every player hull retains a private collision-free Helix berth in both flight directions',()=>{
  const collider=buildStationCollider(stationModel('helix'),LOCATIONS.helix.position);
- for(const [id,def]of Object.entries(SHIPS)){
+ for(const [id,def]of Object.entries(SHIPS).filter(([,ship])=>!ship.npcOnly)){
   const berths=fittedPlayerBerths('helix',def.variant,collider);
   assert.equal(berths.length,1,`${id} fits its authored private berth`);assert.equal(berths[0].sharedNpcLaneIndex,undefined,`${id} does not consume an NPC lane`);
  }

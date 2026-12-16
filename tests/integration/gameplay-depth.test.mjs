@@ -110,6 +110,11 @@ test('a returning warrant has the same pilot and pays once with the actual fitte
     if(zone.kind==='station')s.save.player.position[0]+=stationVisualSurfaceRadius(zone.id)+300;
     s.updateBountySpawns();
     const third=s.ships.find(pilot=>pilot.rival && pilot.hull>0);assert.ok(third.rivalEscort);
+    checkpointRival(s,third);
+    const resumed=flight();resumed.save=hydrateSave(structuredClone(s.save));
+    const wing=spawnRival(resumed,third.position,undefined,true).rivalEscort;
+    assert.equal(wing.hullId,third.rivalEscort.hullId);
+    assert.equal(wing.livery,w.rival.active.wingPaint);
     const fitted=third.equipmentRecords.find(e=>e.key==='guns').item;
     const balance=s.save.player.credits;
     s.destroyShip(third,'player');

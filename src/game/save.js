@@ -48,7 +48,9 @@ export function normalizeRival(raw) {
             velocity:vector(a.velocity,3),rotation:vector(a.rotation,4),escapeAt:Number.isFinite(a.escapeAt)?positive(a.escapeAt):undefined,
             driveWear:positive(a.driveWear),gunWear:positive(a.gunWear),crippled:a.crippled===true,gunsDamaged:a.gunsDamaged===true,
             gunTier:positive(a.gunTier) ? Math.min(3,Math.floor(a.gunTier)) : undefined,
-            playerHullDamage:positive(a.playerHullDamage),wingAlive:a.wingAlive===true,missionId:typeof a.missionId==='string'?a.missionId:undefined} : null;
+            playerHullDamage:positive(a.playerHullDamage),wingAlive:a.wingAlive===true,
+            wingHull:Object.hasOwn(SHIPS,a.wingHull)?a.wingHull:undefined,wingPaint:typeof a.wingPaint==='string'?a.wingPaint:undefined,
+            missionId:typeof a.missionId==='string'?a.missionId:undefined} : null;
     return {voiceId:typeof raw.voiceId==='string' && /^[a-z0-9-]{1,80}$/.test(raw.voiceId)?raw.voiceId:null,
         voiceSeed:typeof raw.voiceSeed==='string'?raw.voiceSeed.slice(0,200):undefined,
         callsign:raw.callsign.slice(0,100),hull:raw.hull,livery:typeof raw.livery==='string'?raw.livery:'original',
@@ -488,7 +490,7 @@ const LEGACY_DURABILITY = Object.freeze({
 });
 const validFleetIds = (player = {}) => {
     const listed = Array.isArray(player.ownedShips) ? player.ownedShips : [];
-    return [...new Set([player.shipId, ...listed].filter((id) => Object.hasOwn(SHIPS,shipModel(id))))];
+    return [...new Set([player.shipId, ...listed].filter((id) => Object.hasOwn(SHIPS,shipModel(id)) && !SHIPS[shipModel(id)].npcOnly))];
 };
 const safeCargoNumber = (value) => {
     const parsed = Number(value);
@@ -915,7 +917,7 @@ export const hydrateSave = (candidate) => {
         save.player.rotation = save.player.rotation.map((entry) => entry / rotationLength);
     }
     migrateLegacyPosition(save, sourceVersion);
-    const activeShipId = SHIPS[save.player.shipId] ? save.player.shipId : 'wayfarer';
+    const activeShipId = SHIPS[save.player.shipId] && !SHIPS[save.player.shipId].npcOnly ? save.player.shipId : 'wayfarer';
     const legacyFleet = validFleetIds({
         shipId: activeShipId,
         ownedShips: Array.isArray(candidate.player?.ownedShips)

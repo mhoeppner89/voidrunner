@@ -83,7 +83,7 @@ test('an old Arena save and its independent retry checkpoint store the rack with
 });
 test('each wave opponent and wingman has a full set of guns and physical racks for its hull',()=>{
  const check=(hull,fit)=>{
-  const [,,guns,racks]=fleet[hull];
+  const {gun:guns,launcher:racks}=HULL_HARDPOINTS[hull].slotCounts;
   assert.equal(fit.guns.filter(Boolean).length,guns,hull);
   assert.equal(fit.launchers.filter(Boolean).length,racks,hull);
   assert.equal(SHIP_MOUNT_ANCHORS[hull].guns.length,guns,hull);
@@ -93,7 +93,7 @@ test('each wave opponent and wingman has a full set of guns and physical racks f
  for(const wave of RUN_WAVES)for(const spec of wave.enemies){
   if(spec.capital)continue;
   const fit=createEnemyLoadout(spec,0,runEnemyFit(spec));check(spec.hullId,fit);
-  assert.ok((spec.missiles??0)<=fit.racks.reduce((sum,rack)=>sum+rack.missiles,0));
+  assert.ok((spec.missiles??0)<=(fit.racks??[]).reduce((sum,rack)=>sum+rack.missiles,0));
  }
 });
 

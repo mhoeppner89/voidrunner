@@ -858,6 +858,30 @@ export const SHIPS = {
         "gunDamage": 12,
         shieldRegen: 8,
 },
+    jackal: {
+        id:'jackal', variant:'jackal', name:'Badb', className:'Scavenger Interceptor',
+        npcOnly:true, role:'interceptor', tier:1, price:0,
+        maxSpeed:65, afterburnSpeed:105, acceleration:45, angularAcceleration:4, angularDamping:3, lateralMultiplier:1.1,
+        shield:160, hull:140, reactorOutput:15, energyCapacity:60, cargo:10, gunDamage:10, shieldRegen:5,
+    },
+    maul: {
+        id:'maul', variant:'maul', name:'Cethlenn', className:'Pod Bomber',
+        npcOnly:true, role:'bomber', tier:2, price:0,
+        maxSpeed:50, afterburnSpeed:85, acceleration:25, angularAcceleration:2.5, angularDamping:3, lateralMultiplier:1,
+        shield:260, hull:320, reactorOutput:20, energyCapacity:90, cargo:25, gunDamage:12, shieldRegen:6,
+    },
+    reaver: {
+        id:'reaver', variant:'reaver', name:'Tethra', className:'Turret Raider',
+        npcOnly:true, role:'fighter', tier:3, price:0,
+        maxSpeed:60, afterburnSpeed:95, acceleration:30, angularAcceleration:2.9, angularDamping:3, lateralMultiplier:1,
+        shield:360, hull:380, reactorOutput:30, energyCapacity:120, cargo:20, gunDamage:12, shieldRegen:7,
+    },
+    longshot: {
+        id:'longshot', variant:'longshot', name:'Lugh', className:'Spinal-Gun Hunter',
+        npcOnly:true, role:'fighter', tier:3, price:0,
+        maxSpeed:65, afterburnSpeed:100, acceleration:35, angularAcceleration:3, angularDamping:3, lateralMultiplier:1,
+        shield:320, hull:290, reactorOutput:30, energyCapacity:120, cargo:20, gunDamage:12, shieldRegen:7,
+    },
     ...LEAGUE_HULLS,
 };
 export const LOCATION_ORDER = Object.freeze([

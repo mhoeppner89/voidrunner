@@ -141,6 +141,16 @@ function decodeImageSource(bytes, mime, batch, reuseImages, digestKey) {
     return entry.source;
 }
 
+// Atlas swaps keep the GLB sampler, UV channel and transfer function.
+export async function loadModelAtlas(path, template) {
+    const bytes=new Uint8Array(await fetchModelBytes(new URL('../../'+path,import.meta.url)));
+    const texture=template.clone();
+    texture.source=await decodeImageSource(bytes,'image/webp',undefined,true);
+    texture.name=path;
+    texture.needsUpdate=true;
+    return texture;
+}
+
 // Each caller owns its sampler and lifetime. Equal baked pixels share a Source.
 export async function loadStationDetailTexture({file, wrapS, wrapT}) {
     const url = new URL('../../assets/textures/station-detail/' + file, import.meta.url);

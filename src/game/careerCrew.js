@@ -70,7 +70,7 @@ export function eligibleHulls(player) {
     return Object.keys(player.storedShips??{}).filter(id=>{
         const berth=player.storedShips[id];
         return !berth.lost && !berth.wingId && berth.locationId===player.dockedAt && player.ownedShips.includes(id)
-            && id!==player.shipId && SHIPS[shipModel(id)] && player.outfitting.loadouts[id];
+            && id!==player.shipId && SHIPS[shipModel(id)] && !SHIPS[shipModel(id)].npcOnly && player.outfitting.loadouts[id];
     });
 }
 function charge(save,cost,category) {
@@ -168,7 +168,7 @@ export function shareAward(save,gross,mission) {
 export function wingPurchase(save,model) {
     const p=save.player,port=LOCATIONS[p.dockedAt],ship=SHIPS[model];
     if(!crewAvailable(save)||!port?.services.shipyard||!dealerOpen(p)||!port.shipsForSale?.includes(model)
-        || !ship || ship.requiredFaction && (p.reputation[ship.requiredFaction]??0)<ship.requiredReputation)return;
+        || !ship || ship.npcOnly || ship.requiredFaction && (p.reputation[ship.requiredFaction]??0)<ship.requiredReputation)return;
     const id=p.ownedShips.includes(model)?model+'~2':model;
     if(p.ownedShips.includes(id))return;
     return {id,cost:dealerPrice(p,ship.price)};

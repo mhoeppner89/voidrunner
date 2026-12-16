@@ -269,6 +269,10 @@ const makeMounts = (shipId, gunCount, launcherCount, utilityCount) => {
 // Mount categories are the fitting limit. Reactor output affects endurance in flight.
 export const HULL_HARDPOINTS = freeze({
     wayfarer: makeMounts('wayfarer', 2, 1, 3),
+    jackal: makeMounts('jackal', 2, 0, 2),
+    maul: makeMounts('maul', 2, 2, 3),
+    reaver: makeMounts('reaver', 4, 2, 4),
+    longshot: makeMounts('longshot', 3, 0, 3),
     scrapper: makeMounts('scrapper', 4, 1, 2),
     speedster: makeMounts('speedster', 2, 1, 2),
     demon: makeMounts('demon', 4, 1, 2),

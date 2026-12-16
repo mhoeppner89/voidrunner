@@ -40,7 +40,7 @@ for(const id of Object.keys(STATION_DOCKS))test(`${id}: concourse architecture, 
  // Blackglass is translated onto its host moon; subtract that offset for normalization.
  if(id!=='blackglass')assert.ok(max<=LOCATIONS[careerPortId(id)].radius*.95+.02&&max>=LOCATIONS[careerPortId(id)].radius*.55,'occupied architecture stays within the approved envelope without preserving obsolete ornamental extremities');
  const collider=buildStationCollider(model,LOCATIONS[careerPortId(id)].position);
- for(const [hull,def]of Object.entries(SHIPS)){
+ for(const [hull,def]of Object.entries(SHIPS).filter(([,ship])=>!ship.npcOnly)){
   const berths=fittedPlayerBerths(careerPortId(id),def.variant,collider);
   assert.equal(berths.length,1,`${hull} fits its private berth`);assert.equal(berths[0].sharedNpcLaneIndex,undefined,`${hull} does not need an NPC berth`);
  }

@@ -29,6 +29,7 @@ export async function buildWreckLayouts(){
     try{
         for(const [variant,config] of Object.entries(GLB_SHIP_CONFIG)){
             const model=renderer.prepareGlbShip(await readModel(config.path??'assets/models/ships/'+config.file),config,variant);
+            if(config.dorsal)model.getObjectByName('mount_dorsal').add(await readModel('assets/models/turrets/'+config.dorsal+'.glb'));
             if(config.armamentPaintPath){
                 const paint=await readModel(config.armamentPaintPath);
                 paint.visible=false;model.add(paint);

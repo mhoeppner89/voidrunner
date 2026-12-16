@@ -24,7 +24,7 @@ for (const port of Object.values(SECTOR_LOCATIONS).filter(l => l.kind === 'stati
         }
         const collider = buildStationCollider(mesh, port.position);
         const host = LOCATIONS[port.placement.anchorId];
-        for (const [id,ship] of Object.entries(SHIPS)) {
+        for (const [id,ship] of Object.entries(SHIPS).filter(([,ship])=>!ship.npcOnly)) {
             const berths = fittedPlayerBerths(port.id, ship.variant ?? id, collider);
             assert.ok(berths.length, id);
             if (host?.kind === 'planet') for (const berth of berths) {

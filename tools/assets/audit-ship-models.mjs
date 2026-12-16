@@ -25,7 +25,7 @@ function imageSize(bytes) {
 }
 globalThis.createImageBitmap=async blob=>{const [width,height]=imageSize(await blob.arrayBuffer());return{width,height,close(){}};};
 const exists=async path=>{try{await access(path);return path;}catch{return null;}};
-const descriptors=Object.entries(SHIPS).map(([id,ship])=>({id,name:ship.name,variant:ship.variant,role:HULL_OBSERVER_ROLE[id],className:ship.className,tier:ship.tier,category:'flyable'}));
+const descriptors=Object.entries(SHIPS).map(([id,ship])=>({id,name:ship.name,variant:ship.variant,role:HULL_OBSERVER_ROLE[id],className:ship.className,tier:ship.tier,category:ship.npcOnly?'npc':'flyable'}));
 for(const variant of Object.keys(GLB_SHIP_CONFIG).filter(id=>id.startsWith('concord-')))
     descriptors.push({id:variant,name:`Concord ${variant.slice(8)[0].toUpperCase()+variant.slice(9)}`,variant,role:'patrol',className:variant.slice(8),category:'capital',tier:null});
 for(const kind of ['mining','combat'])descriptors.push({id:`${kind}-drone`,name:`${kind[0].toUpperCase()+kind.slice(1)} drone`,category:'drone',variant:`${kind}-drone`,role:'drone',className:kind==='mining'?'Mining / repair drone':'PDC / attack drone',tier:null});

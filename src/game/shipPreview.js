@@ -1,11 +1,11 @@
 import {FLEET_EQUIPMENT,equipmentHullId,droneDock} from './fleetEquipmentData.js';
-import {applyFleetPaint} from './fleetPaint.js';
-import {fleetPaintPath,resolveFleetPaint} from './fleetPaintCatalog.js';
+import {applyFleetPaint,paintFighterAtlas} from './fleetPaint.js';
+import {FIGHTER_PAINTS,fleetPaintPath,resolveFleetPaint} from './fleetPaintCatalog.js';
 import {warmCustomPaint} from './customShipPaint.js';
 import {normalizePaintDesign} from './paintDesign.js';
 import * as THREE from 'three';
 import {t} from './i18n.js';
-import { loadGlb } from './glbLoader.js';
+import { loadGlb,loadModelAtlas } from './glbLoader.js';
 import { GLB_SHIP_CONFIG } from './render.js';
 import { FrameBudget } from './frameBudget.js';
 import { TURRET_LAYOUTS } from './turretLayouts.js';
@@ -279,7 +279,14 @@ export const loadPreviewGlb = async (variant,options={},renderer) => {
  const paint=resolveFleetPaint(hullId,entity);
  try {
   if(paint==='custom'||options.paintPreview)await warmCustomPaint(hullId);
-  const model=await loadGlb(fleetPaintPath(hullId,paint)??config.path??`assets/models/ships/${config.file}`,undefined,{renderer});
+  const alternate=FIGHTER_PAINTS[hullId]?null:fleetPaintPath(hullId,paint);
+  const model=await loadGlb(alternate??config.path??`assets/models/ships/${config.file}`,undefined,{renderer});
+  if(FIGHTER_PAINTS[hullId]){
+   const rig=config.dorsal && await loadGlb('assets/models/turrets/'+config.dorsal+'.glb',undefined,{renderer});
+   if(paint!=='original')await Promise.all([paintFighterAtlas(model,hullId,paint,loadModelAtlas),
+    rig && paintFighterAtlas(rig,config.dorsal,paint,loadModelAtlas)]);
+   if(rig)model.getObjectByName('mount_dorsal').add(rig);
+  }
   model.rotation.y=config.yaw;model.scale.setScalar(config.scale*(config.baseScale??1));
   model.userData.paintHullRoot=true;
   const assembly=new THREE.Group();assembly.add(model);model.updateMatrixWorld(true);

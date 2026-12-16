@@ -7,6 +7,7 @@ const sellers = shipId => yards.filter(location => (location.shipsForSale ?? [])
 
 test('every purchasable hull has a dealer', () => {
     for (const [id, ship] of Object.entries(SHIPS)) {
+        if (ship.npcOnly) { assert.equal(sellers(id).length,0,id); continue; }
         if (id === 'wayfarer') continue;
         assert.ok(sellers(id).length, `${ship.name} is sold nowhere`);
     }
