@@ -92,13 +92,13 @@ export const RUN_ACTS=[
     group(balor()),
     group(balor()),
     {...group(veteran('demon',1,{guns:['pulse-cannon','pulse-cannon','beam-emitter','beam-emitter']})),limit:1}]),
-  level("Hit and run","acheron-horizon","A lone Loki screens a Red Njord Barrage. Its fire control cannot follow a pilot crossing fast.",[
+  level("Hit and run","acheron-horizon","Two Loki fighters screen a Red Njord Barrage. Its fire control cannot follow a pilot crossing fast.",[
     group(novice('speedster')),
-    group(barge())],{objective:{kind:'destroy',label:'Destroy Barrage',done:'Barrage destroyed',failed:'Barrage escaped'}}),
-  level("Red Njord","redwake-belt","Break through the scouts. One Balor escorts the Red Njord.",[
+    group(barge(),novice('speedster'))],{objective:{kind:'destroy',label:'Destroy Barrage',done:'Barrage destroyed',failed:'Barrage escaped'}}),
+  level("Red Njord","redwake-belt","Break through the scouts and destroy the Red Njord among its Balor escorts.",[
     group(veteran('scrapper',1),novice('speedster')),
     group(veteran('demon',1),balor(),balor()),
-    group(ironjaw(),veteran('scrapper',1))],{objective:{kind:'destroy',label:'Destroy Red Njord',done:'Red Njord destroyed',failed:'Red Njord escaped'}}),
+    group(ironjaw(),veteran('scrapper',1),veteran('scrapper',1))],{objective:{kind:'destroy',label:'Destroy Red Njord',done:'Red Njord destroyed',failed:'Red Njord escaped'}}),
  ]},
  {id:'merchants',name:'Free Merchants',faction:'independents',waves:[
   level("Freight lane","foundry-lanes","An Argo and its escort lead the merchant patrol.",[
