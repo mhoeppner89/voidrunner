@@ -734,6 +734,20 @@
     "displayHash": "9f0d9677e352a7a67ac6e267ed18e4eef16afced561c36368caeb3b10d748487",
     "approved": "2026-12-15"
   },
+  "pirate-timid-a.careermemory.memory_lines.fled.1.system-4671cee279d8": {
+    "language": "de",
+    "take": 1,
+    "takeHash": "4bdb84245ad7e0554ebfc096910be436f0706be2103ed6af01fa3f0c5928f526",
+    "displayHash": "e3b3274441672598cedf95a9e7d5afb702e3dfcc4acec83ddaaf07d8866de27e",
+    "approved": "2026-12-16"
+  },
+  "pirate-timid-a.careermemory.memory_lines.player-ran.1.system-e1150860a97a": {
+    "language": "de",
+    "take": 1,
+    "takeHash": "726461a2c76e09cf2fd94c9f44d7b238c4656c3756ce38e2c9a9fef98febccb2",
+    "displayHash": "6ef60950dd80d17558b91c6db0d170345a7187adc4bf3d57148208eeeae3cf85",
+    "approved": "2026-12-16"
+  },
   "pirate-timid-a.game.damageship.saypilotline.0": {
     "language": "de",
     "take": 3,
@@ -1118,6 +1132,13 @@
     "takeHash": "16ec0bda50b56defd765b4c72531e4df09d0e42a2e577162b5a3cecfba4ffbdf",
     "displayHash": "996f6ed6226720b3e5550fb1d2b73bb32a06f280ac9e26d01d20cff244bed048",
     "approved": "2026-12-07"
+  },
+  "stock-distress.distressdata.convoy.0.signal": {
+    "language": "de",
+    "take": 2,
+    "takeHash": "c7fc0bea50ff6ec4866c2dbdc3d108397486d4ae2e8500e9e85e427e5de12e48",
+    "displayHash": "178116c354ae51a4c928f3a6e3364f60e7bf629bfc02ae3381cadcfeb4f931d1",
+    "approved": "2026-12-16"
   },
   "stock-distress.distressdata.debris.1.signal": {
     "language": "de",
