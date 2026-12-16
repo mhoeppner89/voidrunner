@@ -4,8 +4,8 @@
 // its view fast enough, so the defence is a hard pass across the bearing, and
 // closer in the same speed crosses faster. Each salvo is announced three
 // seconds ahead (CHARGING on the target monitor, LOCK lamp, rack flashes);
-// nothing fires inside BARGE.minRange. A pilot who rushes it fast still draws
-// a snap volley every six seconds, which the normal break cue lets them dodge.
+// nothing fires inside BARGE.minRange. Every launch needs a lock (owner): a
+// close, fast pass across its bearing is safe.
 // Allocation-free per step: one scratch record per barge.
 import * as THREE from 'three';
 import {fieldRackProgress} from './picketField.js';
@@ -15,10 +15,10 @@ import {tracksActivePlayer} from './combatTargeting.js';
 import {t} from './i18n.js';
 
 export const BARGE=Object.freeze({
-    every:12, damagedEvery:9, warning:3, ripple:.15, snapCount:3,
+    every:12, damagedEvery:9, warning:3, ripple:.15,
     // User (0.8.2qb): it locks and fires from 100 on, not 250.
     lockTime:4, lockRange:1200, minRange:100,
-    snapRange:600, snapRearm:6, snapSpeed:45, abortReload:5,
+    abortReload:5,
     // Lock rate against target speed: full up to 50, a quarter from 100 on.
     lockFullSpeed:50, lockSlowSpeed:100, lockSlowFactor:4,
     // Tracker limit (line-of-sight rate): full rate up to 3°/s, lost at 6°/s.
@@ -35,19 +35,20 @@ const BLIND=Object.freeze({...FLAK,lockRange:BARGE.lockRange/2,lockTime:BARGE.lo
 
 const ZERO=[0,0,0];
 function stateFor(ship){
-    return ship.bargeLaunch??={phase:'ready',readyAt:0,fireAt:0,salvoUntil:0,flashAt:0,snapAt:0,queue:[],cursor:0,
+    return ship.bargeLaunch??={phase:'ready',readyAt:0,fireAt:0,salvoUntil:0,flashAt:0,queue:[],cursor:0,
         position:new THREE.Vector3(),target:new THREE.Vector3(),bearing:new THREE.Vector3(),q:new THREE.Quaternion(),
         muzzle:new THREE.Vector3(),shot:new THREE.Vector3(),up:new THREE.Vector3(),right:new THREE.Vector3(),scratch:new THREE.Vector3(),
         racks:[]};
 }
 // Save the launch clock and the unfired racks, never the aiming scratch.
 export function checkpointBarrage(ship){
-    const {phase,readyAt,fireAt,salvoUntil,flashAt,snapAt,launchedAt,retryAt,queue,cursor,nextAt,volley}=ship.bargeLaunch;
-    return {phase,readyAt,fireAt,salvoUntil,flashAt,snapAt,launchedAt,retryAt,nextAt,volley,
+    const {phase,readyAt,fireAt,salvoUntil,flashAt,launchedAt,retryAt,queue,cursor,nextAt,volley}=ship.bargeLaunch;
+    return {phase,readyAt,fireAt,salvoUntil,flashAt,launchedAt,retryAt,nextAt,volley,
         remaining:queue.slice(cursor).map(m=>m.index)};
 }
 export function restoreBarrage(ship,record){
-    const {remaining,...clocks}=record;
+    // Older checkpoints carry the retired snap-volley clock.
+    const {remaining,snapAt,...clocks}=record;
     const state=stateFor(ship);
     Object.assign(state,clocks);
     const mounts=capitalHull(ship).mounts;
@@ -186,14 +187,6 @@ export function updateBargeLaunchers(session,ship,dt,targetPosition){
         return;
     }
     const v=victim.velocity,speed=v?Math.hypot(v[0],v[1],v[2]):0;
-    // A fast pilot closing inside snap range draws one volley without a lock.
-    if(now>=s.snapAt&&distance<=BARGE.snapRange&&speed>=BARGE.snapSpeed&&s.phase!=='warning'){
-        const closing=v?-(v[0]*s.bearing.x+v[1]*s.bearing.y+v[2]*s.bearing.z):0;
-        if(closing>=BARGE.snapSpeed){
-            s.snapAt=now+BARGE.snapRearm;launch(session,ship,s,Math.min(BARGE.snapCount,racks.length),victim,now);
-            s.salvoUntil=now+1;fit.lock=0;fit.warned=false;return;
-        }
-    }
     // Reload and tracking run concurrently. Reserve the final three seconds
     // for the warning and honour a broken warning's separate recovery time.
     if(now<s.retryAt){fit.lock=0;return;}

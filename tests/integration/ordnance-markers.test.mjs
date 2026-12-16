@@ -74,7 +74,7 @@ test('an ally’s torpedo and a torpedo beyond 2 km stay unmarked',()=>{
  assert.equal(markers.update(s,()=>undefined),0);
 });
 
-test('two full Barrage volleys and a snap volley each retain every inbound marker',()=>{
+test('overlapping Barrage volleys each retain every inbound marker',()=>{
  const s=markerSession(),markers=new OrdnanceMarkers();
  for(let i=0;i<15;i++)shot(s,[i,0,-200],[0,0,90],{launcherId:'flak',salvo:Math.floor(i/6),targetId:'player'});
  assert.equal(markers.update(s,()=>undefined),15);

@@ -94,17 +94,19 @@ test('speed only slows the lock, four times at 100 and beyond; line-of-sight rat
         assert.equal(ship.combatFit.lock,0,`${speed} across at ${range}`);
     }
 });
-test('a rush draws at most three snap rockets every six seconds',()=>{
-    const {s,ship}=stage();pilot(s,1100,[-70,0,0]);
-    run(s,ship,8);
-    assert.equal(warheads(s).length,3,'three rockets inside snap range');
-    assert.ok(s.save.player.position[0]<BARGE.snapRange);
-    s.save.player.position=[400,0,0];run(s,ship,1);assert.equal(warheads(s).length,3,'not again on the same approach');
-    pilot(s,400,[0,0,0]);ship.holdFire=true;run(s,ship,3.8);ship.holdFire=false;
-    pilot(s,500,[-70,0,0]);run(s,ship,.2);
-    assert.equal(warheads(s).length,3,'still reloading just before six seconds');
-    run(s,ship,.6);
-    assert.equal(warheads(s).length,6,'rearmed without leaving the 600-unit sphere');
+test('a rush draws no rockets without a lock, with or without the dish',()=>{
+    for(const blind of [false,true]){
+        const {s,ship,mounts}=stage();if(blind)hit(s,ship,mounts.find(m=>m.kind==='dish'));
+        pilot(s,1100,[-70,0,0]);run(s,ship,8);
+        assert.equal(warheads(s).length,0,blind?'blind':'fire control intact');
+        assert.equal(Object.keys(BARGE).some(k=>k.startsWith('snap')),false);
+    }
+});
+test('V cycles the fire-control dish first, then the shield generator, then the engines',()=>{
+    const {mounts}=stage();
+    const cycle=mounts.filter(m=>m.targetable);
+    assert.deepEqual(cycle.map(m=>m.kind),['dish','generator','engine','engine']);
+    assert.equal(cycle[0].compact,'FIRE CONTROL');
 });
 test('inside the minimum range the racks stay silent',()=>{
     assert.equal(BARGE.minRange,100);
@@ -233,8 +235,8 @@ test('a single BREAK falls inside the measured evasion window in the fixed-step 
     // BREAK follows the mid-course re-lead (40% of a ~10 s flight).
     assert.equal(jink.cues,1);assert.ok(jink.firstCue>4&&jink.firstCue<4.6);
     assert.ok(jink.damage<=30);
-    // The re-led snap volley can clip a rushing pilot, but rushing stays the answer.
-    assert.ok(rush.damage<=40);
+    // Nothing launches without a lock, so a rush draws no fire.
+    assert.equal(rush.damage,0);
     assert.ok(drover.damage>=300);
 });
 

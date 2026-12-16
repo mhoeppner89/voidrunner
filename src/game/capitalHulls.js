@@ -33,8 +33,10 @@ function define(sockets, readout, extents) {
         const hitCenter = localPosition.map((n, axis) => n + offset[axis]);
         const lift = socket.markerLift ?? markerLift(socket, extents, radius);
         const markerPosition = localPosition.map((n, axis) => n + normal[axis] * lift);
-        const targetable = kind === 'emitter' || kind === 'generator' || kind === 'engine' || kind === 'bay';
-        const compact = kind === 'emitter' ? 'ECM' : targetable ? (kind === 'generator' ? 'SHIELD ' : kind === 'bay' ? 'BAY ' : 'ENGINE ') + serial : undefined;
+        // The Barrage's fire-control dish cycles first, then shields, then
+        // engines (owner): socket order in corvetteMounts.js sets the cycle.
+        const targetable = kind === 'dish' || kind === 'emitter' || kind === 'generator' || kind === 'engine' || kind === 'bay';
+        const compact = kind === 'dish' ? 'FIRE CONTROL' : kind === 'emitter' ? 'ECM' : targetable ? (kind === 'generator' ? 'SHIELD ' : kind === 'bay' ? 'BAY ' : 'ENGINE ') + serial : undefined;
         return { ...socket, index, hull, radius, labelKey, compact, normal, localPosition, hitCenter, markerPosition, targetable };
     });
     const engines = mounts.filter(m => m.kind === 'engine');
