@@ -256,6 +256,8 @@ test('Arena carriers fill their own hangars once and replace only losses from in
   }
   assert.equal(alive().length,count);
   assert.equal(new Set(alive().map(f=>f.launchBay)).size,count);
+  const calls=()=>s.log.filter(line=>line===t('Carrier fighter inbound.')).length;
+  assert.equal(calls(),1,'one call covers the initial wing');
   const original=alive().map(f=>f.id);
   step(60);assert.deepEqual(alive().map(f=>f.id),original);
   const [disabled,loss]=alive();
@@ -265,9 +267,10 @@ test('Arena carriers fill their own hangars once and replace only losses from in
   assert.equal(alive().length,count,'disabling a bay leaves its deployed fighter aloft');
   disabled.hull=0;loss.hull=0;
   step(.1); // The scripted loss is observed on the next fixed step.
-  step(29.9);assert.equal(alive().length,count-2);
+  step(39.9);assert.equal(alive().length,count-2);
   step(.1);assert.equal(alive().length,count-1);
   assert.ok(alive().some(f=>f.launchBay===loss.launchBay&&f.id!==loss.id));
+  assert.equal(calls(),2,'a replacement after 90 flight seconds gets another call');
   assert.ok(!alive().some(f=>f.launchBay===disabled.launchBay));
   step(60);assert.equal(alive().length,count-1);
  }

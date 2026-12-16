@@ -242,7 +242,7 @@ test('career Rookery gives its intact bays one regional Balor each',async()=>{
     tick(120);assert.deepEqual(fighters().map(f=>f.id),initial);
     const [lost,...survivors]=fighters();
     lost.hull=0;carrierFighterDestroyed(s,lost);
-    tick(29.99);assert.deepEqual(fighters(),survivors);
+    tick(39.99);assert.deepEqual(fighters(),survivors);
     tick(.01);assert.equal(fighters().length,4);
     assert.ok(fighters().some(f=>f.launchBay===lost.launchBay&&f.id!==lost.id));
     ship.hull=0;fighters()[0].hull=0;tick(120);assert.equal(fighters().length,3);

@@ -66,17 +66,19 @@ test('carrier reload restores a living berth and the exact remaining replacement
     let s=session();const c=carrier(s);launchWing(s,c,16);
     const flight=launched(s,c);assert.equal(flight.length,4);flight[1].hull-=17;c.position[2]+=70;
     flight[0].hull=0;carrierFighterDestroyed(s,flight[0]);
+    c.lastWingAnnouncementAt=s.save.world.time;
     launchStep(s,c,7);
     const surviving=flight[1], expected=flight.slice(1).map(fighter=>[fighter.id,fighter.hull,fighter.position]);
     for(let pass=0;pass<2;pass++){
         s=reload(s);const restored=s.ships.find(x=>x.variant==='rookery');assert.equal(restored?.id,c.id);
         const [lost,live]=restored.carrierBattle.lanes;
-        assert.equal(lost.nextAt-s.save.world.time,23);
+        assert.equal(lost.nextAt-s.save.world.time,33);
+        assert.equal(restored.lastWingAnnouncementAt,c.lastWingAnnouncementAt);
         assert.equal(live.fighter.id,surviving.id);
         assert.deepEqual(launched(s,restored).map(f=>[f.id,f.hull,f.position]),expected);
     }
     const restored=s.ships.find(x=>x.id===c.id);
-    launchStep(s,restored,22.99);assert.equal(launched(s,restored).length,3);
+    launchStep(s,restored,32.99);assert.equal(launched(s,restored).length,3);
     launchStep(s,restored,.01);assert.equal(launched(s,restored).length,4);
 });
 test('the same saved spawn restores only once, and surviving launches retain their IDs after carrier loss',()=>{
@@ -108,7 +110,7 @@ test('old carrier checkpoints keep excess fighters without letting the carrier a
     assert.equal(wing.length,5);
     assert.equal(wing.filter(ship=>Boolean(ship.launchBay)).length,4);
     wing[0].hull=0;carrierFighterDestroyed(resumed,wing[0]);
-    launchStep(resumed,restored,31);assert.equal(launched(resumed,restored).length,4);
+    launchStep(resumed,restored,41);assert.equal(launched(resumed,restored).length,4);
     wing.find(ship=>ship.id===extra.id).hull=0;
     launchStep(resumed,restored,1);assert.equal(launched(resumed,restored).length,4);
     assert.ok(launched(resumed,restored).every(ship=>ship.launchBay));
@@ -253,6 +255,8 @@ test('a League patrol adds one pair for combat and keeps at most four aloft',()=
     for(let i=0;i<60*4;i++)step();
     assert.equal(launched(s,carrier).length,2,'a distant contact does not scramble the reserve');
     pirate.position[2]=1200;
+    const second=launched(s,carrier)[1];
+    assert.ok(Math.abs(carrier.carrierBattle.nextLaunchAt-second.spawnTime-30)<1e-6);
     for(let i=0;i<60*12;i++)step();
     const wing=launched(s,carrier);
     assert.equal(wing.length,4);

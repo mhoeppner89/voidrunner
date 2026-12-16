@@ -166,6 +166,13 @@ test('moving socket warning reuses its pose and its Three.js scratch objects',()
  try{for(let i=0;i<60;i++){d.position[0]++;step();}}finally{restoreV();restoreQ();}
  assert.equal(b.wingWarning.entry,original);assert.equal(b.wingWarning.entry.position,position);assert.ok(Math.abs(position[0]-before-60)<.01);
  assert.ok(vectors.size<=3&&rotations.size<=2);assert.equal(markers.size,1);
+ let cards=0,ticks=0,voices=0;
+ s.ui.showRangeCue=()=>cards++;
+ s.audio.play=id=>{if(id==='rangeTick')ticks++;};
+ s.voice={pilot(){},play:()=>voices++};
+ for(let i=0;i<6*60&&b.wingWarning?.entry===original;i++)step();
+ assert.ok(b.wingWarning?.bay&&markers.size===2,'second bay gets its own hollow marker');
+ assert.deepEqual([cards,ticks,voices],[0,0,0]);
 });
 test('a defended Drover thanks the pilot after the last wave, jumps 2.5 s later and the level ends a second after',()=>{
  const s=stage(13),r=s.save.arenaRun,d=s.runBattle.target,b=s.runBattle;

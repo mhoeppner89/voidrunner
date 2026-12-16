@@ -187,7 +187,9 @@ function announce(session,warning,elapsed) {
 }
 // Each hangar owns one fighter. An intact bay keeps its slot occupied for the
 // full life of that fighter, regardless of where it flies.
-export const CARRIER_REPLACEMENT_SECONDS = 30;
+export const CARRIER_REPLACEMENT_SECONDS = 40;
+const CARRIER_PAIR_PAUSE = 30;
+const CARRIER_ANNOUNCEMENT_GAP = 90;
 const FIRST_LAUNCH_SECONDS = 6;
 const LAUNCH_STAGGER_SECONDS = 1.5;
 const RAIL_RETRY_SECONDS = 2;
@@ -629,7 +631,7 @@ function updateCarrierWing(session,battle,config,spec) {
         }
         if(!bay.open||aloft>=limit||recovering||now+1e-6<(battle.nextLaunchAt??0))continue;
         // Flight-control loss delays the opening launch only. Combat losses
-        // always get their full, fixed 30-second turnaround.
+        // always get their full replacement interval.
         if(mastDisabled&&!bay.replacement&&!bay.controlLost){
             bay.nextAt+=Math.max(0,bay.nextAt-now);
             bay.controlLost=true;
@@ -641,7 +643,7 @@ function updateCarrierWing(session,battle,config,spec) {
             battle.nextLaunchAt=now+Math.max(LAUNCH_STAGGER_SECONDS,(bay.fighter.carrierLaunch?.duration??0)+RAIL_CLEAR_SECONDS);
             if(pairs){
                 battle.pairOpen=!battle.pairOpen;
-                if(!battle.pairOpen)battle.nextLaunchAt=Math.max(battle.nextLaunchAt,now+20);
+                if(!battle.pairOpen)battle.nextLaunchAt=Math.max(battle.nextLaunchAt,now+CARRIER_PAIR_PAUSE);
             }
         }
     }
@@ -666,6 +668,11 @@ function warnCarrierWing(session,battle,lanes,elapsed) {
         const anchor=launchEntry(battle,bay);
         if(!anchor)return;
         warning=battle.wingWarning={bay,at:elapsed+Math.max(0,bay.nextAt-now),entry:anchor,line:t('Carrier fighter inbound.')};
+        // Decide once per warning. A delayed launch keeps its marker without
+        // announcing halfway through a blocked rail or a fleet-cap wait.
+        const carrier=battle.target;
+        if(now-(carrier.lastWingAnnouncementAt??-Infinity)<CARRIER_ANNOUNCEMENT_GAP)warning.announced=true;
+        else carrier.lastWingAnnouncementAt=now;
         bay.warned=true;
     }
     warning.entry=launchEntry(battle,warning.bay);

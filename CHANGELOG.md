@@ -1,3 +1,7 @@
+## Unreleased
+
+- Arena announces carrier fighters at most once every 90 seconds per carrier. The inbound marker still shows each launch. Carriers take 40 seconds to replace a lost fighter, and Skidbladnir waits 30 seconds between pairs in career.
+
 ## 0.8.2ta — Fleet battles
 
 - Concord cancels inspections without penalty when combat starts. Patrols wait 30 seconds after the fight before hailing you again.
