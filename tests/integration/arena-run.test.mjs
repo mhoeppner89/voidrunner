@@ -487,6 +487,14 @@ test('repair is offered at 80% or below, replaced above it, including saved offe
  const restored=readArenaRun();assert.deepEqual(restored.arenaRun.offers.slice(0,2),first);assert.equal(restored.arenaRun.offers.includes('repair'),false);assert.equal(chooseRunReward(restored,'repair'),false);
 });
 
+test('fitting an earned shield or plating in preparation fills the added capacity',()=>{
+ storage();const s=runSession(),p=s.save.player;p.outfitting.locker['shield-mk2']=1;p.outfitting.locker['armor-mk2']=1;
+ const before=getEffectiveShipStats(p);p.hull=before.hull-15;p.shield=before.shield;
+ s.arenaRunAction('fit','shield-mk2','utility','0');s.arenaRunAction('fit','armor-mk2','utility','1');
+ const after=getEffectiveShipStats(p);assert.ok(after.shield>before.shield&&after.hull>before.hull);
+ assert.equal(p.shield,after.shield);assert.equal(p.hull,after.hull-15);
+});
+
 test('actual undocked preparation fits earned thrusters and preserves inventory through swaps and reloads',()=>{
  storage();const s=runSession(),p=s.save.player;assert.equal(p.dockedAt,undefined);p.outfitting.locker['thrusters-mk2']=1;p.outfitting.locker['beam-emitter']=2;
  assert.equal(fitRunItem(s.save,'guns',1,'beam-emitter'),true,'a second opening weapon keeps the disarm check meaningful');
