@@ -1,4 +1,4 @@
-## Unreleased
+## 0.8.2sy — Pirate raiders
 
 - Pirate raids, warrants and independent patrols can now field the Badb, Cethlenn, Tethra and Lugh. Each has two pirate paint schemes and one independent scheme. Existing contracts keep their posted ships.
 - Arena levels 1–3 and 6–10 feature the new fighters: pirate raiders, and mercenaries hired by the Free Merchants. All four are exclusive to NPC pilots.
