@@ -25,7 +25,7 @@ const pirates = Object.values(pirateVoicePools).flat();
 const patrols = ['stock-patrol-concord','stock-patrol-alliance'];
 const wing = ['stock-wing','rin','paul'];
 const tactical = [...wing,...pirates,...patrols];
-const radioScenes = new Set(['combat','surrender','loot','loot-surrender-killed','mara-cairn','paul-rescue','paul-farewell','paul-hide','paul-clear','flight']);
+const radioScenes = new Set(['combat','ejection','loot','mara-cairn','paul-rescue','paul-farewell','paul-hide','paul-clear','flight']);
 const tidy = s => s.replace(/[^\w.-]+/g,'-').toLowerCase();
 export function makeLine(file,key,speaker,value,options={}) {
     const text = typeof value==='string' ? {en:value,de:DE_CATALOG[value]??null}
@@ -46,7 +46,7 @@ export function makeLine(file,key,speaker,value,options={}) {
 export function adventureScript(scripts, add) {
     for (const [scene,script] of Object.entries(scripts)) {
         const speaker = scene.startsWith('paul-')?'paul':/^(mara|delivery|debrief)/.test(scene)?'mara':'rin';
-        const options = {context:radioScenes.has(scene)?'radio':'station',urgent:['combat','surrender','paul-hide'].includes(scene)};
+        const options = {context:radioScenes.has(scene)?'radio':'station',urgent:['combat','ejection','paul-hide'].includes(scene)};
         for (const [id,node] of Object.entries(script.nodes)) {
             const key = scene+'.nodes.'+id;
             if (node.text) add('adventureDialogues',key+'.text',speaker,node.text,options);
@@ -174,7 +174,7 @@ function flightGuidance(add) {
         const key=node.arguments[0]?.value, value=node.arguments[1]?.value;
         if (!key||!value) continue;
         const who=shared.has(key)?all:survey.has(key)?['paul','wanderer']:approach.has(key)?['rin','paul']:hide.has(key)?'paul':'rin';
-        add('tutorialRuntime','tutorialFlightGuidance.'+key,who,value,{urgent:hide.has(key)||['capture','select-raider'].includes(key)});
+        add('tutorialRuntime','tutorialFlightGuidance.'+key,who,value,{urgent:hide.has(key)||['pod','select-raider'].includes(key)});
     }
     for (const [key,v] of Object.entries(literal(declaration('tutorialRuntime','oneTask'))))
         add('tutorialRuntime','oneTask.'+key,key==='carrier-wait'?'paul':'rin',v,{urgent:['defeat-raider','rescue-paul','black-box-fight'].includes(key)});

@@ -8,7 +8,7 @@ import {WEAPONS,WEAPON_DAMAGE_SCALE} from '../../src/game/weapons.js';
 import {loadoutFor} from '../../src/game/outfitting.js';
 test('automatic engagement waits through a demand and stops at surrender or stand-down',()=>{
  const ship={hull:100,hostile:true};assert.ok(combatTargetEligible(ship));
- for(const state of ['holdFire','standingDown','surrendered','captured','poweredDown','pendingMug','pendingMugLeaderId'])assert.equal(combatTargetEligible({...ship,[state]:true}),false,state);
+ for(const state of ['holdFire','standingDown','surrendered','derelict','poweredDown','pendingMug','pendingMugLeaderId'])assert.equal(combatTargetEligible({...ship,[state]:true}),false,state);
 });
 test('patrol excludes itself, remembers only seen coordinates, expires memory and respects stand-down',()=>{
  const s=fixture(),p=s.spawnShip('patrol',[0,0,0]),e=s.spawnShip('pirate',[0,0,100]);p.hostile=false;e.hostile=true;s.canSee=()=>true;

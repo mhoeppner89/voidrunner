@@ -130,8 +130,8 @@ export function applyCapitalSubsystemEffects(ship){
  const spec=TRAFFIC_HULLS[ship.variant];
  if(spec){
   if(ship.arenaJumpPoint&&thrust>0)thrust=Math.max(.5,thrust);
-  // engineThrust 0 still marks a hull with every engine out (boarding,
-  // objectives), but manoeuvring thrusters keep it moving and turning at 5%
+  // engineThrust 0 still marks a hull with every engine out for
+  // objectives, but manoeuvring thrusters keep it moving and turning at 5%
   // (owner): a dead-engined corvette limps on instead of freezing.
   const drive=Math.max(CAPITAL_LIMP_THRUST,thrust);
   ship.engineThrust=thrust;ship.speed=(booster?ship.capitalBaseSpeed:25)*drive;

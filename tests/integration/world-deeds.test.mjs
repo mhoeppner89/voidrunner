@@ -59,16 +59,15 @@ test('career reports stay local for two minutes, expire at thirty and survive ol
     assert.deepEqual(hydrateSave(s.save).world.deeds, world.deeds);
 });
 
-test('only the successful capture or kill of a veteran or ace mark counts, once', () => {
+test('only the successful ejection or kill of a veteran or ace mark counts, once', () => {
     for (const [tier, capture] of [['veteran',true], ['ace',false], ['novice',true]]) {
         const s = flight(), {world} = s.save;
         const mission = world.offers.helix.find(m => m.kind === 'bounty');
         s.save.activeMissions.push(mission);
         const ship = s.spawnShip('bounty', [0,0,-100], mission.id, mission.targetName, {tier}, {faction:'pirates'});
         if (capture) {
-            ship.surrendered = true;
-            assert.equal(s.claimSurrendered(ship), true);
-            assert.equal(s.claimSurrendered(ship), false);
+            assert.ok(s.ejectPilot(ship));
+            assert.ok(!s.ejectPilot(ship));
         }
         s.destroyShip(ship, 'player');
         assert.deepEqual(world.deeds.map(d => [d.kind,d.name]), tier === 'novice' ? [] : [['warrant',mission.targetName]]);

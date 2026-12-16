@@ -22,15 +22,17 @@ for(const [name,device]of [['desktop',{viewport:{width:1280,height:800}}],['andr
     aim(){const dir=new T.Vector3(...LOCATIONS.vesper.position).sub(new T.Vector3(...p.position)).normalize();p.rotation.splice(0,4,...new T.Quaternion().setFromUnitVectors(new T.Vector3(0,0,-1),dir).toArray());p.angularVelocity.fill(0);},
     finish(){let n=0;while(r.ui.adventure&&n++<30){const choices=r.ui.adventureNode().choices;r.ui.advanceAdventure(choices?Math.max(0,choices.findIndex(c=>c.complete)):0);}r.refreshStoryLine();},
    };
-   // Enter through the real tutorial handoff, intercept, surrender and capture.
+   // Enter through the real tutorial handoff, intercept, ejection and pod recovery.
    p.position.splice(0,3,...q.flags.miningEntryPosition);p.velocity.fill(0);p.throttle=.3;r.updateActiveInstance(true);p.cargo.ore=6;
    r.handleTutorialEvent('extracted',{source:'mining',nodeId:q.flags.oreTargetId,instanceId:'shardbelt',amount:6});r.selectTarget('location','vesper','map');returnCheck.aim();r.toggleHyperdrive();
    for(let i=0;i<300&&q.stepId==='return-mining';i++)returnCheck.step();for(let i=0;i<150&&q.stepId==='raider-standoff';i++)returnCheck.step();returnCheck.finish();
-   const enemy=r.ships.find(s=>s.tutorialEncounter==='mining'&&s.hull>0);enemy.shield=0;r.damageShip(enemy,100000,'player',enemy.position);returnCheck.finish();p.position.splice(0,3,enemy.position[0]+120,enemy.position[1],enemy.position[2]);for(let i=0;i<130&&!enemy.captured;i++)r.updateBoarding(1/60);
+   const enemy=r.ships.find(s=>s.tutorialEncounter==='mining'&&s.hull>0);enemy.shield=0;r.damageShip(enemy,100000,'player',enemy.position);returnCheck.finish();const pod=r.pickups.find(p=>p.tutorialLoot),i=pod.slot*3;
+   r.save.player.position.splice(0,3,...r.pickupStore.pos.subarray(i,i+3));r.resetPlayerInterpolation(true);r.updatePickups(1/60);
+   if(pod.life>0)throw Error('Pod was not collected');
    r.ensureTutorialEnemy();r.save.world.time+=5;r.ensureTutorialEnemy();
    const reserve=r.ships.filter(s=>s.tutorialEncounter==='mining'&&s.tutorialIndex>=1&&s.hull>0);
    if(reserve.length!==1)throw Error('Missing mining reinforcements');
-   for(const wing of reserve)r.damageShip(wing,100000,'player',wing.position);if(!enemy.captured||q.stepId!=='land-mining')throw Error('Tutorial capture failed');returnCheck.finish();
+   for(const wing of reserve)r.damageShip(wing,100000,'player',wing.position);if(pod.life>0||q.stepId!=='land-mining')throw Error('Tutorial capture failed');returnCheck.finish();
    const wreck=r.wreckNodes.find(n=>n.id===q.flags.tutorialLootWreckId);p.position.splice(0,3,...wreck.position);p.position[1]+=wreck.radius+25;for(let i=0;i<40;i++)returnCheck.step();
    r.selectTarget('location','vesper','map');returnCheck.aim();if(r.hyperdriveBlockReason())throw Error(JSON.stringify(r.hyperdriveBlockReason()));r.ui.updateHud(r.buildHudModel());r.renderer.render();
    return {step:q.stepId,drones:Object.keys(p.droneFleet.unitsById),throttle:p.throttle};

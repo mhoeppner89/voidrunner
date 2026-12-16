@@ -15,12 +15,6 @@ import {hasSystem} from './galaxy.js';
 import {COMMODITIES,SHIPS} from './data.js';
 import {createDroneUnit,DRONE_TYPES,canonicalDroneType} from './droneData.js';
 const DRONE_SURVIVAL_CHANCE=.18;
-// A boarded prize keeps its whole cargo hold, but its fittings went through the
-// same fight: each part or drone survives 1.2× as often as from a wreck, so a
-// capture is better than a kill without handing over every module. `intact`
-// (scripted handovers, tests) keeps everything.
-export const CAPTURE_SURVIVAL_MULTIPLIER=1.2;
-
 export function equipCareerItems(session,ship,{tutorialMiningPirate=false,fitSeed,postedTier,snapshot}={}){
  if(session.arena||ship.capitalClass||ship.equipmentRecords)return;
  const fit=ship.combatFit;if(!fit)return;
@@ -94,7 +88,7 @@ export function orphanNpcDrone(session,ship,unit){
   position:[...unit.position],velocity:[...(unit.velocity??[0,0,0])],rotation:[...(unit.rotation??[0,0,0,1])],
   expiresAt:unit.expiresAt,targetable:unit.targetable,systemId:session.save.player.systemId};
 }
-export function makeCareerWreck(session,ship,{captured=false,intact=false}={}){
+export function makeCareerWreck(session,ship,{intact=false}={}){
  if(session.arena||ship.lootResolved)return null;
  ship.lootResolved=true;
  if(ship.scout){
@@ -104,7 +98,7 @@ export function makeCareerWreck(session,ship,{captured=false,intact=false}={}){
  session.save.world.combatWrecks??={};
  if(!ship.lootKey){const serial=(session.save.world.lootShipCounter??0)+1;session.save.world.lootShipCounter=serial;ship.lootKey=`loot-${session.save.world.seed}-${serial}`;}
  const rng=seededRandom(`${ship.lootKey}:survival`),contents=[];
- const survives=chance=>intact||rng()<Math.min(1,chance*(captured?CAPTURE_SURVIVAL_MULTIPLIER:1));
+ const survives=chance=>intact||rng()<chance;
  const tutorialOnly=Boolean(ship.guaranteedLootId);
  const equipment=ship.equipmentRecords??[];
  for(const {item,key,index} of equipment){
@@ -120,11 +114,11 @@ export function makeCareerWreck(session,ship,{captured=false,intact=false}={}){
    continue;
   }
   if(!COMMODITIES[commodity])continue;let quantity=0;
-  for(let i=0;i<Math.min(100000,Math.max(0,Math.floor(raw)));i++)if(captured||intact||rng()<CARGO_SURVIVAL_CHANCE)quantity++;
+  for(let i=0;i<Math.min(100000,Math.max(0,Math.floor(raw)));i++)if(intact||rng()<CARGO_SURVIVAL_CHANCE)quantity++;
   if(quantity)contents.push({id:`${ship.lootKey}-cargo-${commodity}`,kind:'cargo',commodity,quantity});
  }
  for(const unit of Object.values(tutorialOnly?{}:ship.droneFleet?.unitsById??{}))if(unit.hull>0){
-  if(!captured&&!intact&&unit.state!=='stowed'&&unit.position){
+  if(!intact&&unit.state!=='stowed'&&unit.position){
    orphanNpcDrone(session,ship,unit);
    continue;
   }
@@ -135,7 +129,7 @@ export function makeCareerWreck(session,ship,{captured=false,intact=false}={}){
  const velocity=ship.velocity??[0,0,0],speed=Math.hypot(...velocity),scale=speed?Math.min(5,speed*.08)/speed:0;
  const drift=[velocity[0]*scale+(rng()-.5)*4,velocity[1]*scale+(rng()-.5)*4,velocity[2]*scale+(rng()-.5)*4];
  const driftSpeed=Math.hypot(...drift);if(driftSpeed>8)for(let i=0;i<3;i++)drift[i]*=8/driftSpeed;
- const ext=session.npcHullExtents(ship),wreck={id:`wreck-${ship.lootKey}`,name:`${ship.name} — ${t('Loot')}`,position:[...ship.position],velocity:drift,driftActive:true,radius:Math.max(3,Math.min(35,Math.max(...ext)*.5)),systemId:session.save.player.systemId,instanceId:session.activeInstanceId,contents,scanned:captured||intact};
+ const ext=session.npcHullExtents(ship),wreck={id:`wreck-${ship.lootKey}`,name:`${ship.name} — ${t('Loot')}`,position:[...ship.position],velocity:drift,driftActive:true,radius:Math.max(3,Math.min(35,Math.max(...ext)*.5)),systemId:session.save.player.systemId,instanceId:session.activeInstanceId,contents,scanned:intact};
  if(ship.prizeGunId)wreck.prize=true;
  session.save.world.combatWrecks[wreck.id]=wreck;return wreck;
 }

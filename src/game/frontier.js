@@ -143,7 +143,7 @@ export function pirateKilled(save, tier) {
     refresh(frontier);
 }
 
-// A surrender also removes a guard. Its later capture or destruction must
+// An ejection also removes a guard. Destroying its abandoned hull must
 // never count as a second guard or a second warrant payment.
 export function defeatGuard(save, ship) {
     const {world, player} = save, nest = localNest(world, player.systemId);

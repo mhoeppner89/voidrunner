@@ -83,13 +83,16 @@ for(const [name,engine,device]of [['desktop',chromium,{viewport:{width:1280,heig
    if(r.save.world.time-before.time<4||rin.position.every((v,i)=>v===before.position[i]))throw Error('Combat did not resume');
    const enemy=r.ships.find(s=>s.tutorialEncounter==='mining'&&s.hull>0);if(!enemy)throw Error('Pirate disappeared during lesson');
    const elapsed=r.save.world.time-before.time;r.fireNpcGun=fire;if(shots.length>1||shots.some((time,i)=>i===0?time<2.99:time-shots[i-1]<4.99))throw Error('Rin fired too often '+JSON.stringify(shots));if(rounds()!==initialRounds)throw Error('Rin launched training missiles');r.damageShip(enemy,100000,window.innerWidth<1000?rin.id:'player',enemy.position);
-   if(!enemy.surrendered || r.ui.adventure?.conversationId!=='tutorial-surrender')throw Error('Missing first surrender and boarding lesson');
+   if(!enemy.derelict || r.ui.adventure?.conversationId!=='tutorial-ejection')throw Error('Missing ejection lesson');
    return{elapsed,coveringShots:shots,rinMoved:true,read:q.flags['briefingRead-combat']};
   });await page.screenshot({path:`${out}/${name}-combat-resumed.png`});assert.deepEqual(errors,[]);
   while(await page.locator('#adventure-panel').isVisible())await page.locator('#adventure-panel [data-ui-command="adventure-choice"]').last().click();
   await page.evaluate(()=>{
-   const r=__VOID_PRIVATEER__.getRuntime(),enemy=r.ships.find(s=>s.tutorialEncounter==='mining'&&s.surrendered);
+   const r=__VOID_PRIVATEER__.getRuntime(),enemy=r.ships.find(s=>s.derelict);
    r.save.world.time+=2;r.damageShip(enemy,100000,'player',enemy.position);
+   const pod=r.pickups.find(p=>p.tutorialLoot),i=pod.slot*3;
+   r.save.player.position.splice(0,3,...r.pickupStore.pos.subarray(i,i+3));r.resetPlayerInterpolation(true);r.updatePickups(1/60);
+   if(pod.life>0)throw Error('Pod was not collected');
    r.ensureTutorialEnemy();r.save.world.time+=5;r.ensureTutorialEnemy();
    const reserve=r.ships.filter(s=>s.tutorialEncounter==='mining'&&s.tutorialIndex>=1&&s.hull>0);
    if(reserve.length!==1)throw Error('Missing mining reinforcements');
@@ -97,7 +100,7 @@ for(const [name,engine,device]of [['desktop',chromium,{viewport:{width:1280,heig
   });
   const loot=await page.evaluate(()=>{
    const r=__VOID_PRIVATEER__.getRuntime(),q=r.save.quests.find(q=>q.id==='the-spare-key'),w=r.save.world.combatWrecks[q.flags.tutorialLootWreckId];
-   if(r.ui.adventure?.conversationId!=='tutorial-loot-surrender-killed')throw Error('Rin loot explanation did not open');
+   if(r.ui.adventure?.conversationId!=='tutorial-loot')throw Error('Rin loot explanation did not open');
    const item=w?.contents.find(e=>e.item?.rarity==='uncommon'&&e.item?.tier===1)?.item;if(!item||item.baseId!=='seeker-launcher'||w.contents.length!==1)throw Error('Expected only the guaranteed green tier I missile launcher');
    const before=r.save.world.time;for(let i=0;i<5;i++){r.lastFrame=performance.now()-100;r.frame(performance.now());cancelAnimationFrame(r.frameId);}
    if(before!==r.save.world.time)throw Error('Loot explanation did not pause flight');
@@ -111,7 +114,7 @@ for(const [name,engine,device]of [['desktop',chromium,{viewport:{width:1280,heig
    if(!readRarity && await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().ui.adventure.nodeId==='find')){readRarity=true;await choices.first().click();}
    else await choices.last().click();
    assert.ok(++lootNodes<=5);
-  }assert.deepEqual(lootPages,new Set(['reproach','find','rarity','recover']));assert.match(explanation,/weiß.*grün.*blau.*Technikstufen.*unabhängig.*über die Beute/is);
+  }assert.deepEqual(lootPages,new Set(['find','rarity','recover']));assert.match(explanation,/weiß.*grün.*blau.*Technikstufen.*unabhängig.*über die Beute/is);
   await page.evaluate(({wreck})=>{
    const r=__VOID_PRIVATEER__.getRuntime(),p=r.save.player,w=r.save.world.combatWrecks[wreck],node=r.wreckNodes.find(n=>n.id===wreck);r.refreshStoryLine();
    p.position.splice(0,3,w.position[0],w.position[1]+node.radius+25,w.position[2]);p.velocity.fill(0);p.angularVelocity.fill(0);p.throttle=0;w.velocity.fill(0);r.resetPlayerInterpolation(true);r.selectTarget('wreck',wreck);r.autoScanTarget();

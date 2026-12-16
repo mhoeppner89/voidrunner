@@ -1,3 +1,4 @@
+import {checkpointEjections,restoreEjections} from '../../src/game/careerEjection.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {closeEscorts, restoreWarrant, warrantPlan, warrantRisk} from '../../src/game/warrantPlan.js';
@@ -82,7 +83,7 @@ function flight(save) {
     s.hyperdriveInterceptIds = new Set();
     s.wreckNodes = [];
     s.threatAcquireTarget = s.ui.pushSensor = s.ui.showPilotLine = () => {};
-    s.persistSave = () => checkpointBattle(s);
+    s.persistSave = () => {checkpointBattle(s);checkpointEjections(s);};
     if (save) s.save = hydrateSave(JSON.parse(JSON.stringify(save)));
     return s;
 }
@@ -326,8 +327,9 @@ test('a patrol warns immediately with one survivor and needs every ship', () => 
     s.destroyShip(leader,'player');
     assert.equal(s.save.activeMissions.length,1);
     const before = s.save.player.credits;
-    s.surrenderShip(second,{action:'down'});
-    assert.equal(s.save.player.credits-before,15000);
+    const bounty=second.bountyValue;
+    s.ejectPilot(second);
+    assert.equal(s.save.player.credits-before,15000+bounty);
     assert.equal(s.save.activeMissions.length,0);
     assert.equal(s.save.world.bountyKills.length,1);
 });
@@ -350,12 +352,12 @@ test('the 20-second timer starts on arrival and cannot split a three-fighter res
             s.destroyShip(s.ships[0],'player');
             step(s,1);
             assert.ok(!s.waveOwner.battle.warning);
-            s.surrenderShip(s.ships[1],{action:'down'});
+            s.ejectPilot(s.ships[1]);
             step(s,0);
         }
         assert.equal(s.waveOwner.battle.warning.at,s.save.world.time+5);
         step(s,5);
-        assert.equal(s.ships.filter(h=>h.hull>0&&!h.surrendered).length,4);
+        assert.equal(s.ships.filter(h=>h.hull>0&&!h.derelict).length,4);
     }
 });
 test('reload keeps warning time, damaged ships, weapons, spent rounds and defeated slots', () => {
@@ -430,25 +432,56 @@ test('the mark arrives last, the four-fighter cap wins over the timer, and a lat
     assert.ok(s.ships.every(h => h.hull<=0));
 });
 
-test('a surrender alone leaves the mark claimable across reload and never repeats a payment', () => {
-    const s = fight(1,false);
-    s.surrenderShip(s.ships[0],{action:'down'});
-    s.ships[0].boardingProgress = .5;
+test('ejecting a warrant mark settles once and saves the pod separately from the hull', () => {
+    const s = fight(1,false), mark=s.ships[0], before=s.save.player.credits, bounty=mark.bountyValue;
+    s.ejectPilot(mark);
+    assert.equal(s.save.player.credits,before+15000+bounty);
+    assert.equal(s.save.activeMissions.length,0);
+    assert.equal(s.save.player.stats.kills,1);
+    const r=flight(s.save);
+    restoreEjections(r);
+    const hull=r.ships.find(h=>h.derelict);
+    assert.ok(hull && !hull.pilot);
+    assert.equal(r.pickups.length,1);
+    r.destroyShip(hull,'player');
+    assert.equal(r.save.player.stats.kills,1);
+    assert.equal(r.save.player.credits,before+15000+bounty);
+    r.collectPickup(r.pickups[0]);
+    assert.equal(r.save.player.credits,before+15000+Math.round(bounty*1.2));
+});
+test('a legacy powered-down mark becomes an empty hull without another kill or bounty',()=>{
+    const s=fight(1,false), mark=s.ships[0];
+    mark.surrendered=mark.poweredDown=true;
     s.persistSave();
-    const r = flight(s.save);
+    const r=flight(s.save);
     step(r,0);
-    const mark = r.ships[0];
-    assert.equal(mark.boardingProgress,.5);
-    assert.ok(r.claimSurrendered(mark));
-    const cash = r.save.player.credits;
+    const hull=r.ships.find(h=>h.derelict);
+    assert.ok(hull && !hull.pilot && !hull.hostile);
     assert.equal(r.save.activeMissions.length,0);
-    r.destroyShip(mark,'player');
-    assert.equal(r.save.player.credits,cash);
+    assert.equal(r.save.player.credits,s.save.player.credits+15000);
+    r.destroyShip(hull,'player');
+    assert.equal(r.save.player.stats.kills,0);
+    assert.equal(r.save.player.credits,s.save.player.credits+15000);
+});
+test('a previously captured mark never repeats the warrant, bounty or loot',()=>{
+    const s=fight(1,false);
+    s.persistSave();
+    const state=s.save.activeMissions[0].battle.survivors[0];
+    state.captured=true;
+    const r=flight(s.save);
+    step(r,0);
+    const hull=r.ships.find(h=>h.derelict);
+    assert.ok(hull && hull.lootResolved && !hull.pilot);
+    assert.equal(r.save.activeMissions.length,0);
+    r.destroyShip(hull,'player');
+    assert.equal(r.save.player.stats.kills,0);
+    assert.equal(r.save.player.credits,s.save.player.credits);
+    assert.equal(Object.keys(r.save.world.combatWrecks??{}).length,0);
 });
 test('a third-party kill fails a bounty and added scouts cannot jettison or yield salvage', () => {
     const s = fight(2,false);
-    s.surrenderShip(s.ships[0],{action:'downEject'});
-    assert.ok(s.claimSurrendered(s.ships[0]));
+    assert.ok(s.ejectPilot(s.ships[0]));
+    s.destroyShip(s.ships[0],'player');
     assert.equal(Object.keys(s.save.world.combatWrecks ?? {}).length,0);
     step(s,0);step(s,5);
     s.destroyShip(s.ships[1],'environment');

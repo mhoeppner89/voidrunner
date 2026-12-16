@@ -131,6 +131,12 @@ export function restoreEncounterMembers(session,members) {
                 }
             }
             if(drones)restoreNpcDrones(session,ship,drones);
+            if (ship.capitalClass && state.surrendered) {
+                ship.surrendered=ship.poweredDown=ship.fleeing=false;
+            } else if (!ship.capitalClass && !state.storyRole && state.derelictAge==null &&
+                (state.surrendered || state.poweredDown || state.captured || state.claimed)) {
+                session.migrateDerelict(ship,state.captured || state.claimed);
+            }
             ships.set(ship.id,ship);
         }
         for(const {state,leader} of members)if(leader)ships.get(state.id).convoyLeader=ships.get(leader);

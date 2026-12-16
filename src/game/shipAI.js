@@ -214,9 +214,9 @@ export const createSmuggleTask = (ship, session, port) => {
 export function updateShipAI(session, ship, dt) {
     releaseUnavailablePilot(session, ship);
     if (updateStationDock(session, ship, dt)) return;
-    // A captured hull and a powered-down surrender are inert: no task, no
+    // An abandoned or powered-down hull is inert: no task, no
     // interaction — the travel AI bleeds off their momentum.
-    if (ship.captured || ship.poweredDown) {
+    if (ship.derelict || ship.poweredDown) {
         session.updateTravelAI(ship, dt);
         return;
     }

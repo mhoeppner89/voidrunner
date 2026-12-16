@@ -9301,29 +9301,6 @@
       }
     },
     {
-      "id": "pirate-ace-a.game.damageship.saypilotline.0",
-      "speaker": "pirate-ace-a",
-      "context": "radio",
-      "register": "calm",
-      "source": {
-        "file": "src/game/game.js",
-        "key": "damageShip.sayPilotLine.0"
-      },
-      "text": {
-        "en": "Okay, okay! Engines are dead! I give up!",
-        "de": "Okay, okay! Triebwerke sind tot! Ich geb auf!"
-      },
-      "hash": {
-        "en": "7229e15a8314725844ea6bb5076fd170d04c5637f8bf2265f315b26c3e5f82c3",
-        "de": "fd3ad17e9f9d3b37564b0aa5a02a3cac09b2443a9659d0b2fed084f8be9960ff"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Okay, okay! Triebwerke sind tot! Ich geb auf!",
-        "en": "Okay, okay! Engines are dead! I give up!"
-      }
-    },
-    {
       "id": "pirate-ace-a.game.gold_demand_lines.0",
       "speaker": "pirate-ace-a",
       "context": "radio",
@@ -10636,6 +10613,52 @@
       "spoken": {
         "de": "Das hatten wir schon mal. Diesmal nehme ich den langen Weg.",
         "en": "We've done this before. I'm taking the long way."
+      }
+    },
+    {
+      "id": "pirate-ace-a.pilots.pilot_lines.steady.ejection.0",
+      "speaker": "pirate-ace-a",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/pilots.js",
+        "key": "PILOT_LINES.steady.ejection.0"
+      },
+      "text": {
+        "en": "Punching out!",
+        "de": "Ich steige aus!"
+      },
+      "hash": {
+        "en": "8f6910b0e3151afda8a3d581abda2a9a58dcb6edd5d03ab5e76914da99f940fd",
+        "de": "7900dfa1a3081dec561ab118cfec2deb560360a32f0a63f8c6e3d5eabeb5aac8"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Ich steige aus!",
+        "en": "Punching out!"
+      }
+    },
+    {
+      "id": "pirate-ace-a.pilots.pilot_lines.steady.ejection.1",
+      "speaker": "pirate-ace-a",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/pilots.js",
+        "key": "PILOT_LINES.steady.ejection.1"
+      },
+      "text": {
+        "en": "Ejecting now.",
+        "de": "Ich steige jetzt aus."
+      },
+      "hash": {
+        "en": "65f68aeeaf6a248abb6f25d1f74f93abe8297716ae3d2d0a1a63f15b857a2fdd",
+        "de": "4118c6af3e0cd93659f0834b32c423f535c65a4fdd2f7379c42be1bb264f2c74"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Ich steige jetzt aus.",
+        "en": "Ejecting now."
       }
     },
     {
@@ -22749,29 +22772,6 @@
       "reuseOnly": true
     },
     {
-      "id": "pirate-ace-b.game.damageship.saypilotline.0",
-      "speaker": "pirate-ace-b",
-      "context": "radio",
-      "register": "calm",
-      "source": {
-        "file": "src/game/game.js",
-        "key": "damageShip.sayPilotLine.0"
-      },
-      "text": {
-        "en": "Okay, okay! Engines are dead! I give up!",
-        "de": "Okay, okay! Triebwerke sind tot! Ich geb auf!"
-      },
-      "hash": {
-        "en": "7229e15a8314725844ea6bb5076fd170d04c5637f8bf2265f315b26c3e5f82c3",
-        "de": "fd3ad17e9f9d3b37564b0aa5a02a3cac09b2443a9659d0b2fed084f8be9960ff"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Okay, okay! Triebwerke sind tot! Ich geb auf!",
-        "en": "Okay, okay! Engines are dead! I give up!"
-      }
-    },
-    {
       "id": "pirate-ace-b.game.gold_demand_lines.0",
       "speaker": "pirate-ace-b",
       "context": "radio",
@@ -24271,6 +24271,52 @@
       }
     },
     {
+      "id": "pirate-ace-b.pilots.pilot_lines.flamboyant.ejection.0",
+      "speaker": "pirate-ace-b",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/pilots.js",
+        "key": "PILOT_LINES.flamboyant.ejection.0"
+      },
+      "text": {
+        "en": "Time for my grand exit!",
+        "de": "Zeit für meinen großen Abgang!"
+      },
+      "hash": {
+        "en": "2e6707d3b3d07444029b81c996648922199e25e660fc3253ca69eebb054b10c3",
+        "de": "944112d8f7a46fda70f7535572825e51e14b5b50b97c059113dcf85fc986001c"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Zeit für meinen großen Abgang!",
+        "en": "Time for my grand exit!"
+      }
+    },
+    {
+      "id": "pirate-ace-b.pilots.pilot_lines.flamboyant.ejection.1",
+      "speaker": "pirate-ace-b",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/pilots.js",
+        "key": "PILOT_LINES.flamboyant.ejection.1"
+      },
+      "text": {
+        "en": "Farewell, darling! I'm out!",
+        "de": "Leb wohl, Liebling! Ich bin raus!"
+      },
+      "hash": {
+        "en": "4f8879a8414807a462ab2eb943cee4c99e27fd81e127494e704db9073653ef01",
+        "de": "1c5e4261df1f5acbe5c15bc11bf204972abd3c59a562f88d017d1f5d93fb7961"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Leb wohl, Liebling! Ich bin raus!",
+        "en": "Farewell, darling! I'm out!"
+      }
+    },
+    {
       "id": "pirate-ace-b.pilots.pilot_lines.flamboyant.gloat.0",
       "speaker": "pirate-ace-b",
       "context": "radio",
@@ -24590,144 +24636,6 @@
       "spoken": {
         "de": "Man sagt, du fliegst hübsch. Zeig mal.",
         "en": "They say you fly pretty. Show me."
-      }
-    },
-    {
-      "id": "pirate-ace-b.pilots.pilot_lines.flamboyant.surrender.down.0",
-      "speaker": "pirate-ace-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.flamboyant.surrender.down.0"
-      },
-      "text": {
-        "en": "Power's off, darling! Mind the paint!",
-        "de": "Energie ist aus, Schätzchen! Pass auf den Lack auf!"
-      },
-      "hash": {
-        "en": "89f8b08a7ae05a30cadaadd50be8b7ce47cb24dd24829e0e9977244f5d314a05",
-        "de": "399dce255d28ba83ff9a482e75072e6cad3daa25bfe57e0b9a16f415ab924d70"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Energie ist aus, Schätzchen! Pass auf den Lack auf!",
-        "en": "Power's off, darling! Mind the paint!"
-      }
-    },
-    {
-      "id": "pirate-ace-b.pilots.pilot_lines.flamboyant.surrender.down.1",
-      "speaker": "pirate-ace-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.flamboyant.surrender.down.1"
-      },
-      "text": {
-        "en": "Powering down! Don't scratch me!",
-        "de": "Ich fahr runter! Kein Kratzer, bitte!"
-      },
-      "hash": {
-        "en": "052060d7ffe55d3a02c82d709fe061d53a288e22f3784093f57c42be3e9a99bf",
-        "de": "20b62fae3a761824c73501af776661ab90c2f81e40a866ce6c8126b874db11cf"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Ich fahr runter! Kein Kratzer, bitte!",
-        "en": "Powering down! Don't scratch me!"
-      }
-    },
-    {
-      "id": "pirate-ace-b.pilots.pilot_lines.flamboyant.surrender.downeject.0",
-      "speaker": "pirate-ace-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.flamboyant.surrender.downEject.0"
-      },
-      "text": {
-        "en": "Cargo's out and I'm going dark! Be kind!",
-        "de": "Fracht ist draußen, ich schalt ab! Sei lieb!"
-      },
-      "hash": {
-        "en": "67593624e45d2fcf6e6a89698ca616b08172990383735095e771a38388e6bf82",
-        "de": "41912581a61754ab4d7c769a1fadf64903291b2d1c0dd064d5e712e591f303df"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Fracht ist draußen, ich schalt ab! Sei lieb!",
-        "en": "Cargo's out and one'm going dark! Be kind!"
-      }
-    },
-    {
-      "id": "pirate-ace-b.pilots.pilot_lines.flamboyant.surrender.downeject.1",
-      "speaker": "pirate-ace-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.flamboyant.surrender.downEject.1"
-      },
-      "text": {
-        "en": "Take it all! I'm powering down!",
-        "de": "Nimm alles! Ich fahr runter!"
-      },
-      "hash": {
-        "en": "a5bf426a896a5036a3cb4dd2ba85640b5550850284dec948f3b9419bbb32c128",
-        "de": "89ab866daecea419128b16f7e1100e4617b149fe9d8c6f50aa8ee27f09480ce4"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Nimm alles! Ich fahr runter!",
-        "en": "Take it all! I'm powering down!"
-      }
-    },
-    {
-      "id": "pirate-ace-b.pilots.pilot_lines.flamboyant.surrender.downpay.0",
-      "speaker": "pirate-ace-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.flamboyant.surrender.downPay.0"
-      },
-      "text": {
-        "en": "Credits sent, power's off! Satisfied?",
-        "de": "Credits sind raus, Energie ist aus! Zufrieden?"
-      },
-      "hash": {
-        "en": "097c9dffa05e4911f8797196be74bc8aacdee777ee43ee3fb793fa639787c1a5",
-        "de": "ccd3b0e81f208c836fd034bea25836aa8ec19f87982e4299a38007932c68e5e8"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Credits sind raus, Energie ist aus! Zufrieden?",
-        "en": "Credits sent, power's off! Satisfied?"
-      }
-    },
-    {
-      "id": "pirate-ace-b.pilots.pilot_lines.flamboyant.surrender.downpay.1",
-      "speaker": "pirate-ace-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.flamboyant.surrender.downPay.1"
-      },
-      "text": {
-        "en": "My money's yours! I'm shutting down!",
-        "de": "Mein Geld gehört dir! Ich schalt ab!"
-      },
-      "hash": {
-        "en": "48a53f79bf542f2d6f0e5cbd356cc98725aabc2838893c458ebd14e2666bcb2f",
-        "de": "7597616dda9236f2a3c8cb1c93b98c147f5a55dc55e3a2da0a377a6f1719ad79"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Mein Geld gehört dir! Ich schalt ab!",
-        "en": "My money's yours! I'm shutting down!"
       }
     },
     {
@@ -25119,29 +25027,6 @@
       "spoken": {
         "de": "Einen von uns hast du erwischt. Versuch’s bei mir.",
         "en": "You took one of ours. Try me."
-      }
-    },
-    {
-      "id": "pirate-aggressive-c.game.damageship.saypilotline.0",
-      "speaker": "pirate-aggressive-c",
-      "context": "radio",
-      "register": "calm",
-      "source": {
-        "file": "src/game/game.js",
-        "key": "damageShip.sayPilotLine.0"
-      },
-      "text": {
-        "en": "Okay, okay! Engines are dead! I give up!",
-        "de": "Okay, okay! Triebwerke sind tot! Ich geb auf!"
-      },
-      "hash": {
-        "en": "7229e15a8314725844ea6bb5076fd170d04c5637f8bf2265f315b26c3e5f82c3",
-        "de": "fd3ad17e9f9d3b37564b0aa5a02a3cac09b2443a9659d0b2fed084f8be9960ff"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Okay, okay! Triebwerke sind tot! Ich geb auf!",
-        "en": "Okay, okay! Engines are dead! I give up!"
       }
     },
     {
@@ -26644,6 +26529,52 @@
       }
     },
     {
+      "id": "pirate-aggressive-c.pilots.pilot_lines.aggressive.ejection.0",
+      "speaker": "pirate-aggressive-c",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/pilots.js",
+        "key": "PILOT_LINES.aggressive.ejection.0"
+      },
+      "text": {
+        "en": "Damn it! Punching out!",
+        "de": "Verdammt! Ich steige aus!"
+      },
+      "hash": {
+        "en": "f4c2c4acaa74135922fd3c30282d9f6ddd0003004f22215c849367794db8ea9e",
+        "de": "82beb06ef9a8df6c5a42c7b9818f0650a48aa667361a495399dd5e09a5e0dad7"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Verdammt! Ich steige aus!",
+        "en": "Damn it! Punching out!"
+      }
+    },
+    {
+      "id": "pirate-aggressive-c.pilots.pilot_lines.aggressive.ejection.1",
+      "speaker": "pirate-aggressive-c",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/pilots.js",
+        "key": "PILOT_LINES.aggressive.ejection.1"
+      },
+      "text": {
+        "en": "I'm bailing. Damn you!",
+        "de": "Ich bin raus. Fahr zur Hölle!"
+      },
+      "hash": {
+        "en": "b13574e2e00d9620510876e059d001cfa7e0eafe2cb4607cc3e83595db985da1",
+        "de": "d3acc92328d4758a4b242c0a25e0c155fe61ab00e6c79d02c41ce207b0cb4a03"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Ich bin raus. Fahr zur Hölle!",
+        "en": "I'm bailing. Damn you!"
+      }
+    },
+    {
       "id": "pirate-aggressive-c.pilots.pilot_lines.aggressive.gloat.0",
       "speaker": "pirate-aggressive-c",
       "context": "radio",
@@ -26963,144 +26894,6 @@
       "spoken": {
         "de": "Hab von dir gehört. Nicht beeindruckt.",
         "en": "Heard about you. Not impressed."
-      }
-    },
-    {
-      "id": "pirate-aggressive-c.pilots.pilot_lines.aggressive.surrender.down.0",
-      "speaker": "pirate-aggressive-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.aggressive.surrender.down.0"
-      },
-      "text": {
-        "en": "Fine! Power's off! Don't shoot!",
-        "de": "Schön! Energie ist aus! Nicht schießen!"
-      },
-      "hash": {
-        "en": "6d5bf8cb3c579bf004fc47704097d282c093387a055c0f0081fc39f90b6df293",
-        "de": "64cedecc2f20476e20437d1e4bc4aa97b2bf69c26a0aec071f78540ebdd7c842"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Schön! Energie ist aus! Nicht schießen!",
-        "en": "Fine! Power's off! Don't shoot!"
-      }
-    },
-    {
-      "id": "pirate-aggressive-c.pilots.pilot_lines.aggressive.surrender.down.1",
-      "speaker": "pirate-aggressive-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.aggressive.surrender.down.1"
-      },
-      "text": {
-        "en": "All right! I'm powering down!",
-        "de": "Na gut! Ich fahr runter!"
-      },
-      "hash": {
-        "en": "ecb443f729357ee813a52d4ec04c50cbfa884401195da6ba8483cb211cad550f",
-        "de": "39553af7e53f2824fbebd4026fb64d1067c68644ec4d990d184a82d1337062fb"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Na gut! Ich fahr runter!",
-        "en": "All right! I'm powering down!"
-      }
-    },
-    {
-      "id": "pirate-aggressive-c.pilots.pilot_lines.aggressive.surrender.downeject.0",
-      "speaker": "pirate-aggressive-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.aggressive.surrender.downEject.0"
-      },
-      "text": {
-        "en": "Cargo's out, power's off. Happy?",
-        "de": "Fracht ist draußen, Energie ist aus. Zufrieden?"
-      },
-      "hash": {
-        "en": "544d8ae4636f51dbd1d0c0017ec5e1a94746c3e1eb79825c92389120488ff702",
-        "de": "cb4a1d8da768947ba07450d6d26cc3fc407d8ccd2f9038f5304ae9bad356c528"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Fracht ist draußen, Energie ist aus. Zufrieden?",
-        "en": "Cargo's out, power's off. Happy?"
-      }
-    },
-    {
-      "id": "pirate-aggressive-c.pilots.pilot_lines.aggressive.surrender.downeject.1",
-      "speaker": "pirate-aggressive-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.aggressive.surrender.downEject.1"
-      },
-      "text": {
-        "en": "Take the cargo! I'm shutting down!",
-        "de": "Nimm die Fracht! Ich schalt ab!"
-      },
-      "hash": {
-        "en": "d3ae7702dbd8da457fe98d7b70221cc3ec05be40543d2029220ad28cf9b7da07",
-        "de": "e9de5d4311adbf0de5bf24af0d63dde6affd716075f687a51993b829072ef001"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Nimm die Fracht! Ich schalt ab!",
-        "en": "Take the cargo! I'm shutting down!"
-      }
-    },
-    {
-      "id": "pirate-aggressive-c.pilots.pilot_lines.aggressive.surrender.downpay.0",
-      "speaker": "pirate-aggressive-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.aggressive.surrender.downPay.0"
-      },
-      "text": {
-        "en": "Credits sent, power's off. Now back off.",
-        "de": "Credits sind raus, Energie ist aus. Jetzt zieh ab."
-      },
-      "hash": {
-        "en": "fce13cb21b6932fd728e63e794c0eac88b2f186dd060e2d0d92f060e4e27ab45",
-        "de": "bdeafa9e2bd2680759506298d86364d7730201803588de64c028a1e2cb34cdc7"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Credits sind raus, Energie ist aus. Jetzt zieh ab.",
-        "en": "Credits sent, power's off. Now back off."
-      }
-    },
-    {
-      "id": "pirate-aggressive-c.pilots.pilot_lines.aggressive.surrender.downpay.1",
-      "speaker": "pirate-aggressive-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.aggressive.surrender.downPay.1"
-      },
-      "text": {
-        "en": "Take the money! Power's off!",
-        "de": "Nimm das Geld! Energie ist aus!"
-      },
-      "hash": {
-        "en": "def9b9117a9fe54ce88154f9bbc775b3db2a92cd5c0f8db549acc9afdadb99c9",
-        "de": "34371fc30f3113afa0fe58eb04a05aaec19641d700675165f4d0ea738e128216"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Nimm das Geld! Energie ist aus!",
-        "en": "Take the money! Power's off!"
       }
     },
     {
@@ -27492,29 +27285,6 @@
       "spoken": {
         "de": "Einen von uns hast du erwischt. Versuch’s bei mir.",
         "en": "You took one of ours. Try me."
-      }
-    },
-    {
-      "id": "pirate-flamboyant-c.game.damageship.saypilotline.0",
-      "speaker": "pirate-flamboyant-c",
-      "context": "radio",
-      "register": "calm",
-      "source": {
-        "file": "src/game/game.js",
-        "key": "damageShip.sayPilotLine.0"
-      },
-      "text": {
-        "en": "Okay, okay! Engines are dead! I give up!",
-        "de": "Okay, okay! Triebwerke sind tot! Ich geb auf!"
-      },
-      "hash": {
-        "en": "7229e15a8314725844ea6bb5076fd170d04c5637f8bf2265f315b26c3e5f82c3",
-        "de": "fd3ad17e9f9d3b37564b0aa5a02a3cac09b2443a9659d0b2fed084f8be9960ff"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Okay, okay! Triebwerke sind tot! Ich geb auf!",
-        "en": "Okay, okay! Engines are dead! I give up!"
       }
     },
     {
@@ -29017,6 +28787,52 @@
       }
     },
     {
+      "id": "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.ejection.0",
+      "speaker": "pirate-flamboyant-c",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/pilots.js",
+        "key": "PILOT_LINES.flamboyant.ejection.0"
+      },
+      "text": {
+        "en": "Time for my grand exit!",
+        "de": "Zeit für meinen großen Abgang!"
+      },
+      "hash": {
+        "en": "2e6707d3b3d07444029b81c996648922199e25e660fc3253ca69eebb054b10c3",
+        "de": "944112d8f7a46fda70f7535572825e51e14b5b50b97c059113dcf85fc986001c"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Zeit für meinen großen Abgang!",
+        "en": "Time for my grand exit!"
+      }
+    },
+    {
+      "id": "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.ejection.1",
+      "speaker": "pirate-flamboyant-c",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/pilots.js",
+        "key": "PILOT_LINES.flamboyant.ejection.1"
+      },
+      "text": {
+        "en": "Farewell, darling! I'm out!",
+        "de": "Leb wohl, Liebling! Ich bin raus!"
+      },
+      "hash": {
+        "en": "4f8879a8414807a462ab2eb943cee4c99e27fd81e127494e704db9073653ef01",
+        "de": "1c5e4261df1f5acbe5c15bc11bf204972abd3c59a562f88d017d1f5d93fb7961"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Leb wohl, Liebling! Ich bin raus!",
+        "en": "Farewell, darling! I'm out!"
+      }
+    },
+    {
       "id": "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.gloat.0",
       "speaker": "pirate-flamboyant-c",
       "context": "radio",
@@ -29336,144 +29152,6 @@
       "spoken": {
         "de": "Man sagt, du fliegst hübsch. Zeig mal.",
         "en": "They say you fly pretty. Show me."
-      }
-    },
-    {
-      "id": "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.surrender.down.0",
-      "speaker": "pirate-flamboyant-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.flamboyant.surrender.down.0"
-      },
-      "text": {
-        "en": "Power's off, darling! Mind the paint!",
-        "de": "Energie ist aus, Schätzchen! Pass auf den Lack auf!"
-      },
-      "hash": {
-        "en": "89f8b08a7ae05a30cadaadd50be8b7ce47cb24dd24829e0e9977244f5d314a05",
-        "de": "399dce255d28ba83ff9a482e75072e6cad3daa25bfe57e0b9a16f415ab924d70"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Energie ist aus, Schätzchen! Pass auf den Lack auf!",
-        "en": "Power's off, darling! Mind the paint!"
-      }
-    },
-    {
-      "id": "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.surrender.down.1",
-      "speaker": "pirate-flamboyant-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.flamboyant.surrender.down.1"
-      },
-      "text": {
-        "en": "Powering down! Don't scratch me!",
-        "de": "Ich fahr runter! Kein Kratzer, bitte!"
-      },
-      "hash": {
-        "en": "052060d7ffe55d3a02c82d709fe061d53a288e22f3784093f57c42be3e9a99bf",
-        "de": "20b62fae3a761824c73501af776661ab90c2f81e40a866ce6c8126b874db11cf"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Ich fahr runter! Kein Kratzer, bitte!",
-        "en": "Powering down! Don't scratch me!"
-      }
-    },
-    {
-      "id": "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.surrender.downeject.0",
-      "speaker": "pirate-flamboyant-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.flamboyant.surrender.downEject.0"
-      },
-      "text": {
-        "en": "Cargo's out and I'm going dark! Be kind!",
-        "de": "Fracht ist draußen, ich schalt ab! Sei lieb!"
-      },
-      "hash": {
-        "en": "67593624e45d2fcf6e6a89698ca616b08172990383735095e771a38388e6bf82",
-        "de": "41912581a61754ab4d7c769a1fadf64903291b2d1c0dd064d5e712e591f303df"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Fracht ist draußen, ich schalt ab! Sei lieb!",
-        "en": "Cargo's out and one'm going dark! Be kind!"
-      }
-    },
-    {
-      "id": "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.surrender.downeject.1",
-      "speaker": "pirate-flamboyant-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.flamboyant.surrender.downEject.1"
-      },
-      "text": {
-        "en": "Take it all! I'm powering down!",
-        "de": "Nimm alles! Ich fahr runter!"
-      },
-      "hash": {
-        "en": "a5bf426a896a5036a3cb4dd2ba85640b5550850284dec948f3b9419bbb32c128",
-        "de": "89ab866daecea419128b16f7e1100e4617b149fe9d8c6f50aa8ee27f09480ce4"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Nimm alles! Ich fahr runter!",
-        "en": "Take it all! I'm powering down!"
-      }
-    },
-    {
-      "id": "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.surrender.downpay.0",
-      "speaker": "pirate-flamboyant-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.flamboyant.surrender.downPay.0"
-      },
-      "text": {
-        "en": "Credits sent, power's off! Satisfied?",
-        "de": "Credits sind raus, Energie ist aus! Zufrieden?"
-      },
-      "hash": {
-        "en": "097c9dffa05e4911f8797196be74bc8aacdee777ee43ee3fb793fa639787c1a5",
-        "de": "ccd3b0e81f208c836fd034bea25836aa8ec19f87982e4299a38007932c68e5e8"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Credits sind raus, Energie ist aus! Zufrieden?",
-        "en": "Credits sent, power's off! Satisfied?"
-      }
-    },
-    {
-      "id": "pirate-flamboyant-c.pilots.pilot_lines.flamboyant.surrender.downpay.1",
-      "speaker": "pirate-flamboyant-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.flamboyant.surrender.downPay.1"
-      },
-      "text": {
-        "en": "My money's yours! I'm shutting down!",
-        "de": "Mein Geld gehört dir! Ich schalt ab!"
-      },
-      "hash": {
-        "en": "48a53f79bf542f2d6f0e5cbd356cc98725aabc2838893c458ebd14e2666bcb2f",
-        "de": "7597616dda9236f2a3c8cb1c93b98c147f5a55dc55e3a2da0a377a6f1719ad79"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Mein Geld gehört dir! Ich schalt ab!",
-        "en": "My money's yours! I'm shutting down!"
       }
     },
     {
@@ -29865,29 +29543,6 @@
       "spoken": {
         "de": "Einen von uns hast du erwischt. Versuch’s bei mir.",
         "en": "You took one of ours. Try me."
-      }
-    },
-    {
-      "id": "pirate-novice-a.game.damageship.saypilotline.0",
-      "speaker": "pirate-novice-a",
-      "context": "radio",
-      "register": "calm",
-      "source": {
-        "file": "src/game/game.js",
-        "key": "damageShip.sayPilotLine.0"
-      },
-      "text": {
-        "en": "Okay, okay! Engines are dead! I give up!",
-        "de": "Okay, okay! Triebwerke sind tot! Ich geb auf!"
-      },
-      "hash": {
-        "en": "7229e15a8314725844ea6bb5076fd170d04c5637f8bf2265f315b26c3e5f82c3",
-        "de": "fd3ad17e9f9d3b37564b0aa5a02a3cac09b2443a9659d0b2fed084f8be9960ff"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Okay, okay! Triebwerke sind tot! Ich geb auf!",
-        "en": "Okay, okay! Engines are dead! I give up!"
       }
     },
     {
@@ -31390,6 +31045,52 @@
       }
     },
     {
+      "id": "pirate-novice-a.pilots.pilot_lines.aggressive.ejection.0",
+      "speaker": "pirate-novice-a",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/pilots.js",
+        "key": "PILOT_LINES.aggressive.ejection.0"
+      },
+      "text": {
+        "en": "Damn it! Punching out!",
+        "de": "Verdammt! Ich steige aus!"
+      },
+      "hash": {
+        "en": "f4c2c4acaa74135922fd3c30282d9f6ddd0003004f22215c849367794db8ea9e",
+        "de": "82beb06ef9a8df6c5a42c7b9818f0650a48aa667361a495399dd5e09a5e0dad7"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Verdammt! Ich steige aus!",
+        "en": "Damn it! Punching out!"
+      }
+    },
+    {
+      "id": "pirate-novice-a.pilots.pilot_lines.aggressive.ejection.1",
+      "speaker": "pirate-novice-a",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/pilots.js",
+        "key": "PILOT_LINES.aggressive.ejection.1"
+      },
+      "text": {
+        "en": "I'm bailing. Damn you!",
+        "de": "Ich bin raus. Fahr zur Hölle!"
+      },
+      "hash": {
+        "en": "b13574e2e00d9620510876e059d001cfa7e0eafe2cb4607cc3e83595db985da1",
+        "de": "d3acc92328d4758a4b242c0a25e0c155fe61ab00e6c79d02c41ce207b0cb4a03"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Ich bin raus. Fahr zur Hölle!",
+        "en": "I'm bailing. Damn you!"
+      }
+    },
+    {
       "id": "pirate-novice-a.pilots.pilot_lines.aggressive.gloat.0",
       "speaker": "pirate-novice-a",
       "context": "radio",
@@ -31709,144 +31410,6 @@
       "spoken": {
         "de": "Hab von dir gehört. Nicht beeindruckt.",
         "en": "Heard about you. Not impressed."
-      }
-    },
-    {
-      "id": "pirate-novice-a.pilots.pilot_lines.aggressive.surrender.down.0",
-      "speaker": "pirate-novice-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.aggressive.surrender.down.0"
-      },
-      "text": {
-        "en": "Fine! Power's off! Don't shoot!",
-        "de": "Schön! Energie ist aus! Nicht schießen!"
-      },
-      "hash": {
-        "en": "6d5bf8cb3c579bf004fc47704097d282c093387a055c0f0081fc39f90b6df293",
-        "de": "64cedecc2f20476e20437d1e4bc4aa97b2bf69c26a0aec071f78540ebdd7c842"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Schön! Energie ist aus! Nicht schießen!",
-        "en": "Fine! Power's off! Don't shoot!"
-      }
-    },
-    {
-      "id": "pirate-novice-a.pilots.pilot_lines.aggressive.surrender.down.1",
-      "speaker": "pirate-novice-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.aggressive.surrender.down.1"
-      },
-      "text": {
-        "en": "All right! I'm powering down!",
-        "de": "Na gut! Ich fahr runter!"
-      },
-      "hash": {
-        "en": "ecb443f729357ee813a52d4ec04c50cbfa884401195da6ba8483cb211cad550f",
-        "de": "39553af7e53f2824fbebd4026fb64d1067c68644ec4d990d184a82d1337062fb"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Na gut! Ich fahr runter!",
-        "en": "All right! I'm powering down!"
-      }
-    },
-    {
-      "id": "pirate-novice-a.pilots.pilot_lines.aggressive.surrender.downeject.0",
-      "speaker": "pirate-novice-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.aggressive.surrender.downEject.0"
-      },
-      "text": {
-        "en": "Cargo's out, power's off. Happy?",
-        "de": "Fracht ist draußen, Energie ist aus. Zufrieden?"
-      },
-      "hash": {
-        "en": "544d8ae4636f51dbd1d0c0017ec5e1a94746c3e1eb79825c92389120488ff702",
-        "de": "cb4a1d8da768947ba07450d6d26cc3fc407d8ccd2f9038f5304ae9bad356c528"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Fracht ist draußen, Energie ist aus. Zufrieden?",
-        "en": "Cargo's out, power's off. Happy?"
-      }
-    },
-    {
-      "id": "pirate-novice-a.pilots.pilot_lines.aggressive.surrender.downeject.1",
-      "speaker": "pirate-novice-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.aggressive.surrender.downEject.1"
-      },
-      "text": {
-        "en": "Take the cargo! I'm shutting down!",
-        "de": "Nimm die Fracht! Ich schalt ab!"
-      },
-      "hash": {
-        "en": "d3ae7702dbd8da457fe98d7b70221cc3ec05be40543d2029220ad28cf9b7da07",
-        "de": "e9de5d4311adbf0de5bf24af0d63dde6affd716075f687a51993b829072ef001"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Nimm die Fracht! Ich schalt ab!",
-        "en": "Take the cargo! I'm shutting down!"
-      }
-    },
-    {
-      "id": "pirate-novice-a.pilots.pilot_lines.aggressive.surrender.downpay.0",
-      "speaker": "pirate-novice-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.aggressive.surrender.downPay.0"
-      },
-      "text": {
-        "en": "Credits sent, power's off. Now back off.",
-        "de": "Credits sind raus, Energie ist aus. Jetzt zieh ab."
-      },
-      "hash": {
-        "en": "fce13cb21b6932fd728e63e794c0eac88b2f186dd060e2d0d92f060e4e27ab45",
-        "de": "bdeafa9e2bd2680759506298d86364d7730201803588de64c028a1e2cb34cdc7"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Credits sind raus, Energie ist aus. Jetzt zieh ab.",
-        "en": "Credits sent, power's off. Now back off."
-      }
-    },
-    {
-      "id": "pirate-novice-a.pilots.pilot_lines.aggressive.surrender.downpay.1",
-      "speaker": "pirate-novice-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.aggressive.surrender.downPay.1"
-      },
-      "text": {
-        "en": "Take the money! Power's off!",
-        "de": "Nimm das Geld! Energie ist aus!"
-      },
-      "hash": {
-        "en": "def9b9117a9fe54ce88154f9bbc775b3db2a92cd5c0f8db549acc9afdadb99c9",
-        "de": "34371fc30f3113afa0fe58eb04a05aaec19641d700675165f4d0ea738e128216"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Nimm das Geld! Energie ist aus!",
-        "en": "Take the money! Power's off!"
       }
     },
     {
@@ -32238,29 +31801,6 @@
       "spoken": {
         "de": "Einen von uns hast du erwischt. Versuch’s bei mir.",
         "en": "You took one of ours. Try me."
-      }
-    },
-    {
-      "id": "pirate-novice-b.game.damageship.saypilotline.0",
-      "speaker": "pirate-novice-b",
-      "context": "radio",
-      "register": "calm",
-      "source": {
-        "file": "src/game/game.js",
-        "key": "damageShip.sayPilotLine.0"
-      },
-      "text": {
-        "en": "Okay, okay! Engines are dead! I give up!",
-        "de": "Okay, okay! Triebwerke sind tot! Ich geb auf!"
-      },
-      "hash": {
-        "en": "7229e15a8314725844ea6bb5076fd170d04c5637f8bf2265f315b26c3e5f82c3",
-        "de": "fd3ad17e9f9d3b37564b0aa5a02a3cac09b2443a9659d0b2fed084f8be9960ff"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Okay, okay! Triebwerke sind tot! Ich geb auf!",
-        "en": "Okay, okay! Engines are dead! I give up!"
       }
     },
     {
@@ -33763,6 +33303,52 @@
       }
     },
     {
+      "id": "pirate-novice-b.pilots.pilot_lines.flamboyant.ejection.0",
+      "speaker": "pirate-novice-b",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/pilots.js",
+        "key": "PILOT_LINES.flamboyant.ejection.0"
+      },
+      "text": {
+        "en": "Time for my grand exit!",
+        "de": "Zeit für meinen großen Abgang!"
+      },
+      "hash": {
+        "en": "2e6707d3b3d07444029b81c996648922199e25e660fc3253ca69eebb054b10c3",
+        "de": "944112d8f7a46fda70f7535572825e51e14b5b50b97c059113dcf85fc986001c"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Zeit für meinen großen Abgang!",
+        "en": "Time for my grand exit!"
+      }
+    },
+    {
+      "id": "pirate-novice-b.pilots.pilot_lines.flamboyant.ejection.1",
+      "speaker": "pirate-novice-b",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/pilots.js",
+        "key": "PILOT_LINES.flamboyant.ejection.1"
+      },
+      "text": {
+        "en": "Farewell, darling! I'm out!",
+        "de": "Leb wohl, Liebling! Ich bin raus!"
+      },
+      "hash": {
+        "en": "4f8879a8414807a462ab2eb943cee4c99e27fd81e127494e704db9073653ef01",
+        "de": "1c5e4261df1f5acbe5c15bc11bf204972abd3c59a562f88d017d1f5d93fb7961"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Leb wohl, Liebling! Ich bin raus!",
+        "en": "Farewell, darling! I'm out!"
+      }
+    },
+    {
       "id": "pirate-novice-b.pilots.pilot_lines.flamboyant.gloat.0",
       "speaker": "pirate-novice-b",
       "context": "radio",
@@ -34082,144 +33668,6 @@
       "spoken": {
         "de": "Man sagt, du fliegst hübsch. Zeig mal.",
         "en": "They say you fly pretty. Show me."
-      }
-    },
-    {
-      "id": "pirate-novice-b.pilots.pilot_lines.flamboyant.surrender.down.0",
-      "speaker": "pirate-novice-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.flamboyant.surrender.down.0"
-      },
-      "text": {
-        "en": "Power's off, darling! Mind the paint!",
-        "de": "Energie ist aus, Schätzchen! Pass auf den Lack auf!"
-      },
-      "hash": {
-        "en": "89f8b08a7ae05a30cadaadd50be8b7ce47cb24dd24829e0e9977244f5d314a05",
-        "de": "399dce255d28ba83ff9a482e75072e6cad3daa25bfe57e0b9a16f415ab924d70"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Energie ist aus, Schätzchen! Pass auf den Lack auf!",
-        "en": "Power's off, darling! Mind the paint!"
-      }
-    },
-    {
-      "id": "pirate-novice-b.pilots.pilot_lines.flamboyant.surrender.down.1",
-      "speaker": "pirate-novice-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.flamboyant.surrender.down.1"
-      },
-      "text": {
-        "en": "Powering down! Don't scratch me!",
-        "de": "Ich fahr runter! Kein Kratzer, bitte!"
-      },
-      "hash": {
-        "en": "052060d7ffe55d3a02c82d709fe061d53a288e22f3784093f57c42be3e9a99bf",
-        "de": "20b62fae3a761824c73501af776661ab90c2f81e40a866ce6c8126b874db11cf"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Ich fahr runter! Kein Kratzer, bitte!",
-        "en": "Powering down! Don't scratch me!"
-      }
-    },
-    {
-      "id": "pirate-novice-b.pilots.pilot_lines.flamboyant.surrender.downeject.0",
-      "speaker": "pirate-novice-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.flamboyant.surrender.downEject.0"
-      },
-      "text": {
-        "en": "Cargo's out and I'm going dark! Be kind!",
-        "de": "Fracht ist draußen, ich schalt ab! Sei lieb!"
-      },
-      "hash": {
-        "en": "67593624e45d2fcf6e6a89698ca616b08172990383735095e771a38388e6bf82",
-        "de": "41912581a61754ab4d7c769a1fadf64903291b2d1c0dd064d5e712e591f303df"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Fracht ist draußen, ich schalt ab! Sei lieb!",
-        "en": "Cargo's out and one'm going dark! Be kind!"
-      }
-    },
-    {
-      "id": "pirate-novice-b.pilots.pilot_lines.flamboyant.surrender.downeject.1",
-      "speaker": "pirate-novice-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.flamboyant.surrender.downEject.1"
-      },
-      "text": {
-        "en": "Take it all! I'm powering down!",
-        "de": "Nimm alles! Ich fahr runter!"
-      },
-      "hash": {
-        "en": "a5bf426a896a5036a3cb4dd2ba85640b5550850284dec948f3b9419bbb32c128",
-        "de": "89ab866daecea419128b16f7e1100e4617b149fe9d8c6f50aa8ee27f09480ce4"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Nimm alles! Ich fahr runter!",
-        "en": "Take it all! I'm powering down!"
-      }
-    },
-    {
-      "id": "pirate-novice-b.pilots.pilot_lines.flamboyant.surrender.downpay.0",
-      "speaker": "pirate-novice-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.flamboyant.surrender.downPay.0"
-      },
-      "text": {
-        "en": "Credits sent, power's off! Satisfied?",
-        "de": "Credits sind raus, Energie ist aus! Zufrieden?"
-      },
-      "hash": {
-        "en": "097c9dffa05e4911f8797196be74bc8aacdee777ee43ee3fb793fa639787c1a5",
-        "de": "ccd3b0e81f208c836fd034bea25836aa8ec19f87982e4299a38007932c68e5e8"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Credits sind raus, Energie ist aus! Zufrieden?",
-        "en": "Credits sent, power's off! Satisfied?"
-      }
-    },
-    {
-      "id": "pirate-novice-b.pilots.pilot_lines.flamboyant.surrender.downpay.1",
-      "speaker": "pirate-novice-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.flamboyant.surrender.downPay.1"
-      },
-      "text": {
-        "en": "My money's yours! I'm shutting down!",
-        "de": "Mein Geld gehört dir! Ich schalt ab!"
-      },
-      "hash": {
-        "en": "48a53f79bf542f2d6f0e5cbd356cc98725aabc2838893c458ebd14e2666bcb2f",
-        "de": "7597616dda9236f2a3c8cb1c93b98c147f5a55dc55e3a2da0a377a6f1719ad79"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Mein Geld gehört dir! Ich schalt ab!",
-        "en": "My money's yours! I'm shutting down!"
       }
     },
     {
@@ -34611,29 +34059,6 @@
       "spoken": {
         "de": "Einen von uns hast du erwischt. Versuch’s bei mir.",
         "en": "You took one of ours. Try me."
-      }
-    },
-    {
-      "id": "pirate-steady-c.game.damageship.saypilotline.0",
-      "speaker": "pirate-steady-c",
-      "context": "radio",
-      "register": "calm",
-      "source": {
-        "file": "src/game/game.js",
-        "key": "damageShip.sayPilotLine.0"
-      },
-      "text": {
-        "en": "Okay, okay! Engines are dead! I give up!",
-        "de": "Okay, okay! Triebwerke sind tot! Ich geb auf!"
-      },
-      "hash": {
-        "en": "7229e15a8314725844ea6bb5076fd170d04c5637f8bf2265f315b26c3e5f82c3",
-        "de": "fd3ad17e9f9d3b37564b0aa5a02a3cac09b2443a9659d0b2fed084f8be9960ff"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Okay, okay! Triebwerke sind tot! Ich geb auf!",
-        "en": "Okay, okay! Engines are dead! I give up!"
       }
     },
     {
@@ -35949,6 +35374,52 @@
       "spoken": {
         "de": "Das hatten wir schon mal. Diesmal nehme ich den langen Weg.",
         "en": "We've done this before. I'm taking the long way."
+      }
+    },
+    {
+      "id": "pirate-steady-c.pilots.pilot_lines.steady.ejection.0",
+      "speaker": "pirate-steady-c",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/pilots.js",
+        "key": "PILOT_LINES.steady.ejection.0"
+      },
+      "text": {
+        "en": "Punching out!",
+        "de": "Ich steige aus!"
+      },
+      "hash": {
+        "en": "8f6910b0e3151afda8a3d581abda2a9a58dcb6edd5d03ab5e76914da99f940fd",
+        "de": "7900dfa1a3081dec561ab118cfec2deb560360a32f0a63f8c6e3d5eabeb5aac8"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Ich steige aus!",
+        "en": "Punching out!"
+      }
+    },
+    {
+      "id": "pirate-steady-c.pilots.pilot_lines.steady.ejection.1",
+      "speaker": "pirate-steady-c",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/pilots.js",
+        "key": "PILOT_LINES.steady.ejection.1"
+      },
+      "text": {
+        "en": "Ejecting now.",
+        "de": "Ich steige jetzt aus."
+      },
+      "hash": {
+        "en": "65f68aeeaf6a248abb6f25d1f74f93abe8297716ae3d2d0a1a63f15b857a2fdd",
+        "de": "4118c6af3e0cd93659f0834b32c423f535c65a4fdd2f7379c42be1bb264f2c74"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Ich steige jetzt aus.",
+        "en": "Ejecting now."
       }
     },
     {
@@ -48062,29 +47533,6 @@
       "reuseOnly": true
     },
     {
-      "id": "pirate-timid-a.game.damageship.saypilotline.0",
-      "speaker": "pirate-timid-a",
-      "context": "radio",
-      "register": "calm",
-      "source": {
-        "file": "src/game/game.js",
-        "key": "damageShip.sayPilotLine.0"
-      },
-      "text": {
-        "en": "Okay, okay! Engines are dead! I give up!",
-        "de": "Okay, okay! Triebwerke sind tot! Ich geb auf!"
-      },
-      "hash": {
-        "en": "7229e15a8314725844ea6bb5076fd170d04c5637f8bf2265f315b26c3e5f82c3",
-        "de": "fd3ad17e9f9d3b37564b0aa5a02a3cac09b2443a9659d0b2fed084f8be9960ff"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Okay, okay! Triebwerke sind tot! Ich geb auf!",
-        "en": "Okay, okay! Engines are dead! I give up!"
-      }
-    },
-    {
       "id": "pirate-timid-a.game.gold_demand_lines.0",
       "speaker": "pirate-timid-a",
       "context": "radio",
@@ -49653,6 +49101,52 @@
       }
     },
     {
+      "id": "pirate-timid-a.pilots.pilot_lines.timid.ejection.0",
+      "speaker": "pirate-timid-a",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/pilots.js",
+        "key": "PILOT_LINES.timid.ejection.0"
+      },
+      "text": {
+        "en": "I'm out! I'm out!",
+        "de": "Ich bin raus! Ich bin raus!"
+      },
+      "hash": {
+        "en": "cf9469f5aedcca68833900b5cda5ab89ea48ba719a40b4b4c93fa124941b0215",
+        "de": "7d25db217d625be68b7b49d58c39501a379605d9e3d8ef4c65fe82fa63160361"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Ich bin raus! Ich bin raus!",
+        "en": "I'm out! I'm out!"
+      }
+    },
+    {
+      "id": "pirate-timid-a.pilots.pilot_lines.timid.ejection.1",
+      "speaker": "pirate-timid-a",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/pilots.js",
+        "key": "PILOT_LINES.timid.ejection.1"
+      },
+      "text": {
+        "en": "Please! I'm ejecting!",
+        "de": "Bitte! Ich steige aus!"
+      },
+      "hash": {
+        "en": "6b69fc4b04a490c209ab64ad4d91a422c4e53f740e6df0aefd373698ce5ae860",
+        "de": "c132b70bbe829a237e3ab1b92be749a8fda8fc99bf2e3b91a3761f49d08cb716"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Bitte! Ich steige aus!",
+        "en": "Please! I'm ejecting!"
+      }
+    },
+    {
       "id": "pirate-timid-a.pilots.pilot_lines.timid.greet.0",
       "speaker": "pirate-timid-a",
       "context": "radio",
@@ -49719,29 +49213,6 @@
       "spoken": {
         "de": "Pass auf dich auf, Pilot.",
         "en": "Stay safe out there, spacer."
-      }
-    },
-    {
-      "id": "pirate-timid-a.pilots.pilot_lines.timid.plead.0",
-      "speaker": "pirate-timid-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.timid.plead.0"
-      },
-      "text": {
-        "en": "Please — I'm down, don't shoot!",
-        "de": "Bitte – ich bin erledigt, nicht schießen!"
-      },
-      "hash": {
-        "en": "8a29c9729675146ce0d5f00506eece70b7f0d6bd1720c4c0765a56ff31a4bcb7",
-        "de": "65d08782fdc4ff90166fc6387a355881fadff12de6d2fda98abc0756602d2ba0"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Bitte – ich bin erledigt, nicht schießen!",
-        "en": "Please — I'm down, don't shoot!"
       }
     },
     {
@@ -49926,144 +49397,6 @@
       "spoken": {
         "de": "Warum ausgerechnet du?",
         "en": "Why does it have to be you?"
-      }
-    },
-    {
-      "id": "pirate-timid-a.pilots.pilot_lines.timid.surrender.down.0",
-      "speaker": "pirate-timid-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.timid.surrender.down.0"
-      },
-      "text": {
-        "en": "Cutting power! I give up!",
-        "de": "Ich schalt ab! Ich geb auf!"
-      },
-      "hash": {
-        "en": "faa507eb0b27c96bfcad714244b4c3552ff0cf5d43669eaf2654afa28a8c469a",
-        "de": "1ed39ada6c10aedcfb657d0825c5f95934a0f950aa81d803d0fc99b8ba140dde"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Ich schalt ab! Ich geb auf!",
-        "en": "Cutting power! I give up!"
-      }
-    },
-    {
-      "id": "pirate-timid-a.pilots.pilot_lines.timid.surrender.down.1",
-      "speaker": "pirate-timid-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.timid.surrender.down.1"
-      },
-      "text": {
-        "en": "Okay! Okay! Powering down!",
-        "de": "Okay! Okay! Ich fahr runter!"
-      },
-      "hash": {
-        "en": "bf1b948c30c2eda0f362ad6fe1898c219af94279ca0f4bfa02bca8983da0e3ca",
-        "de": "cf45809a23fdc84fa1997604c4c6cf8a110c688b4932efdce48f65c05b8b130c"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Okay! Okay! Ich fahr runter!",
-        "en": "Okay! Okay! Powering down!"
-      }
-    },
-    {
-      "id": "pirate-timid-a.pilots.pilot_lines.timid.surrender.downeject.0",
-      "speaker": "pirate-timid-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.timid.surrender.downEject.0"
-      },
-      "text": {
-        "en": "Cargo's out, power's off! Please!",
-        "de": "Fracht ist draußen, Energie ist aus! Bitte!"
-      },
-      "hash": {
-        "en": "0f0ac48bdc3f367402f377d70af35642e8d2bdbbfcb0fea436843c31f5f1bbfa",
-        "de": "17229b2a05297668ba61b5029d96dc0af67b53a267ea7617c939d10a694946d6"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Fracht ist draußen, Energie ist aus! Bitte!",
-        "en": "Cargo's out, power's off! Please!"
-      }
-    },
-    {
-      "id": "pirate-timid-a.pilots.pilot_lines.timid.surrender.downeject.1",
-      "speaker": "pirate-timid-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.timid.surrender.downEject.1"
-      },
-      "text": {
-        "en": "Dumping the hold, shutting down!",
-        "de": "Ich kipp den Laderaum und schalt ab!"
-      },
-      "hash": {
-        "en": "d9b2c1f8ef4af8c2440d64ecb247a8d214c09a4e7bba46639bb23fc23e97428d",
-        "de": "885c6845768f48bb7535cc3e7fdee604a8c8e7cd4312600fa1d3ca23862e4b3b"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Ich kipp den Laderaum und schalt ab!",
-        "en": "Dumping the hold, shutting down!"
-      }
-    },
-    {
-      "id": "pirate-timid-a.pilots.pilot_lines.timid.surrender.downpay.0",
-      "speaker": "pirate-timid-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.timid.surrender.downPay.0"
-      },
-      "text": {
-        "en": "Credits sent, power's off! Please!",
-        "de": "Credits sind unterwegs, Energie ist aus! Bitte!"
-      },
-      "hash": {
-        "en": "a305a6fc52fdd5b27f36bdf8b087759d3d10a198e9f913a1ae2fbbd44d7855a8",
-        "de": "9461ac4d79d093aadf43df115ed487c694b405e6143fc6c2b1fa64e52c073452"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Credits sind unterwegs, Energie ist aus! Bitte!",
-        "en": "Credits sent, power's off! Please!"
-      }
-    },
-    {
-      "id": "pirate-timid-a.pilots.pilot_lines.timid.surrender.downpay.1",
-      "speaker": "pirate-timid-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.timid.surrender.downPay.1"
-      },
-      "text": {
-        "en": "Here, money! I'm shutting down!",
-        "de": "Hier, Geld! Ich schalt ab!"
-      },
-      "hash": {
-        "en": "646e4e89ec554446472e0a2b8d644bd517af269f4b9c8d7ab79b68281ff4c50f",
-        "de": "117eb970d6d411e2bd3c487051b36f08fb6331adf27eeaaf53e92b97a0952f2a"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Hier, Geld! Ich schalt ab!",
-        "en": "Here, money! I'm shutting down!"
       }
     },
     {
@@ -50409,29 +49742,6 @@
       "spoken": {
         "de": "Einen von uns hast du erwischt. Versuch’s bei mir.",
         "en": "You took one of ours. Try me."
-      }
-    },
-    {
-      "id": "pirate-timid-b.game.damageship.saypilotline.0",
-      "speaker": "pirate-timid-b",
-      "context": "radio",
-      "register": "calm",
-      "source": {
-        "file": "src/game/game.js",
-        "key": "damageShip.sayPilotLine.0"
-      },
-      "text": {
-        "en": "Okay, okay! Engines are dead! I give up!",
-        "de": "Okay, okay! Triebwerke sind tot! Ich geb auf!"
-      },
-      "hash": {
-        "en": "7229e15a8314725844ea6bb5076fd170d04c5637f8bf2265f315b26c3e5f82c3",
-        "de": "fd3ad17e9f9d3b37564b0aa5a02a3cac09b2443a9659d0b2fed084f8be9960ff"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Okay, okay! Triebwerke sind tot! Ich geb auf!",
-        "en": "Okay, okay! Engines are dead! I give up!"
       }
     },
     {
@@ -52003,6 +51313,52 @@
       }
     },
     {
+      "id": "pirate-timid-b.pilots.pilot_lines.timid.ejection.0",
+      "speaker": "pirate-timid-b",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/pilots.js",
+        "key": "PILOT_LINES.timid.ejection.0"
+      },
+      "text": {
+        "en": "I'm out! I'm out!",
+        "de": "Ich bin raus! Ich bin raus!"
+      },
+      "hash": {
+        "en": "cf9469f5aedcca68833900b5cda5ab89ea48ba719a40b4b4c93fa124941b0215",
+        "de": "7d25db217d625be68b7b49d58c39501a379605d9e3d8ef4c65fe82fa63160361"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Ich bin raus! Ich bin raus!",
+        "en": "I'm out! I'm out!"
+      }
+    },
+    {
+      "id": "pirate-timid-b.pilots.pilot_lines.timid.ejection.1",
+      "speaker": "pirate-timid-b",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/pilots.js",
+        "key": "PILOT_LINES.timid.ejection.1"
+      },
+      "text": {
+        "en": "Please! I'm ejecting!",
+        "de": "Bitte! Ich steige aus!"
+      },
+      "hash": {
+        "en": "6b69fc4b04a490c209ab64ad4d91a422c4e53f740e6df0aefd373698ce5ae860",
+        "de": "c132b70bbe829a237e3ab1b92be749a8fda8fc99bf2e3b91a3761f49d08cb716"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Bitte! Ich steige aus!",
+        "en": "Please! I'm ejecting!"
+      }
+    },
+    {
       "id": "pirate-timid-b.pilots.pilot_lines.timid.greet.0",
       "speaker": "pirate-timid-b",
       "context": "radio",
@@ -52069,29 +51425,6 @@
       "spoken": {
         "de": "Pass auf dich auf, Pilot.",
         "en": "Stay safe out there, spacer."
-      }
-    },
-    {
-      "id": "pirate-timid-b.pilots.pilot_lines.timid.plead.0",
-      "speaker": "pirate-timid-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.timid.plead.0"
-      },
-      "text": {
-        "en": "Please — I'm down, don't shoot!",
-        "de": "Bitte – ich bin erledigt, nicht schießen!"
-      },
-      "hash": {
-        "en": "8a29c9729675146ce0d5f00506eece70b7f0d6bd1720c4c0765a56ff31a4bcb7",
-        "de": "65d08782fdc4ff90166fc6387a355881fadff12de6d2fda98abc0756602d2ba0"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Bitte – ich bin erledigt, nicht schießen!",
-        "en": "Please — I'm down, don't shoot!"
       }
     },
     {
@@ -52276,144 +51609,6 @@
       "spoken": {
         "de": "Warum ausgerechnet du?",
         "en": "Why does it have to be you?"
-      }
-    },
-    {
-      "id": "pirate-timid-b.pilots.pilot_lines.timid.surrender.down.0",
-      "speaker": "pirate-timid-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.timid.surrender.down.0"
-      },
-      "text": {
-        "en": "Cutting power! I give up!",
-        "de": "Ich schalt ab! Ich geb auf!"
-      },
-      "hash": {
-        "en": "faa507eb0b27c96bfcad714244b4c3552ff0cf5d43669eaf2654afa28a8c469a",
-        "de": "1ed39ada6c10aedcfb657d0825c5f95934a0f950aa81d803d0fc99b8ba140dde"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Ich schalt ab! Ich geb auf!",
-        "en": "Cutting power! I give up!"
-      }
-    },
-    {
-      "id": "pirate-timid-b.pilots.pilot_lines.timid.surrender.down.1",
-      "speaker": "pirate-timid-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.timid.surrender.down.1"
-      },
-      "text": {
-        "en": "Okay! Okay! Powering down!",
-        "de": "Okay! Okay! Ich fahr runter!"
-      },
-      "hash": {
-        "en": "bf1b948c30c2eda0f362ad6fe1898c219af94279ca0f4bfa02bca8983da0e3ca",
-        "de": "cf45809a23fdc84fa1997604c4c6cf8a110c688b4932efdce48f65c05b8b130c"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Okay! Okay! Ich fahr runter!",
-        "en": "Okay! Okay! Powering down!"
-      }
-    },
-    {
-      "id": "pirate-timid-b.pilots.pilot_lines.timid.surrender.downeject.0",
-      "speaker": "pirate-timid-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.timid.surrender.downEject.0"
-      },
-      "text": {
-        "en": "Cargo's out, power's off! Please!",
-        "de": "Fracht ist draußen, Energie ist aus! Bitte!"
-      },
-      "hash": {
-        "en": "0f0ac48bdc3f367402f377d70af35642e8d2bdbbfcb0fea436843c31f5f1bbfa",
-        "de": "17229b2a05297668ba61b5029d96dc0af67b53a267ea7617c939d10a694946d6"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Fracht ist draußen, Energie ist aus! Bitte!",
-        "en": "Cargo's out, power's off! Please!"
-      }
-    },
-    {
-      "id": "pirate-timid-b.pilots.pilot_lines.timid.surrender.downeject.1",
-      "speaker": "pirate-timid-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.timid.surrender.downEject.1"
-      },
-      "text": {
-        "en": "Dumping the hold, shutting down!",
-        "de": "Ich kipp den Laderaum und schalt ab!"
-      },
-      "hash": {
-        "en": "d9b2c1f8ef4af8c2440d64ecb247a8d214c09a4e7bba46639bb23fc23e97428d",
-        "de": "885c6845768f48bb7535cc3e7fdee604a8c8e7cd4312600fa1d3ca23862e4b3b"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Ich kipp den Laderaum und schalt ab!",
-        "en": "Dumping the hold, shutting down!"
-      }
-    },
-    {
-      "id": "pirate-timid-b.pilots.pilot_lines.timid.surrender.downpay.0",
-      "speaker": "pirate-timid-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.timid.surrender.downPay.0"
-      },
-      "text": {
-        "en": "Credits sent, power's off! Please!",
-        "de": "Credits sind unterwegs, Energie ist aus! Bitte!"
-      },
-      "hash": {
-        "en": "a305a6fc52fdd5b27f36bdf8b087759d3d10a198e9f913a1ae2fbbd44d7855a8",
-        "de": "9461ac4d79d093aadf43df115ed487c694b405e6143fc6c2b1fa64e52c073452"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Credits sind unterwegs, Energie ist aus! Bitte!",
-        "en": "Credits sent, power's off! Please!"
-      }
-    },
-    {
-      "id": "pirate-timid-b.pilots.pilot_lines.timid.surrender.downpay.1",
-      "speaker": "pirate-timid-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.timid.surrender.downPay.1"
-      },
-      "text": {
-        "en": "Here, money! I'm shutting down!",
-        "de": "Hier, Geld! Ich schalt ab!"
-      },
-      "hash": {
-        "en": "646e4e89ec554446472e0a2b8d644bd517af269f4b9c8d7ab79b68281ff4c50f",
-        "de": "117eb970d6d411e2bd3c487051b36f08fb6331adf27eeaaf53e92b97a0952f2a"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Hier, Geld! Ich schalt ab!",
-        "en": "Here, money! I'm shutting down!"
       }
     },
     {
@@ -52759,29 +51954,6 @@
       "spoken": {
         "de": "Einen von uns hast du erwischt. Versuch’s bei mir.",
         "en": "You took one of ours. Try me."
-      }
-    },
-    {
-      "id": "pirate-timid-c.game.damageship.saypilotline.0",
-      "speaker": "pirate-timid-c",
-      "context": "radio",
-      "register": "calm",
-      "source": {
-        "file": "src/game/game.js",
-        "key": "damageShip.sayPilotLine.0"
-      },
-      "text": {
-        "en": "Okay, okay! Engines are dead! I give up!",
-        "de": "Okay, okay! Triebwerke sind tot! Ich geb auf!"
-      },
-      "hash": {
-        "en": "7229e15a8314725844ea6bb5076fd170d04c5637f8bf2265f315b26c3e5f82c3",
-        "de": "fd3ad17e9f9d3b37564b0aa5a02a3cac09b2443a9659d0b2fed084f8be9960ff"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Okay, okay! Triebwerke sind tot! Ich geb auf!",
-        "en": "Okay, okay! Engines are dead! I give up!"
       }
     },
     {
@@ -54353,6 +53525,52 @@
       }
     },
     {
+      "id": "pirate-timid-c.pilots.pilot_lines.timid.ejection.0",
+      "speaker": "pirate-timid-c",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/pilots.js",
+        "key": "PILOT_LINES.timid.ejection.0"
+      },
+      "text": {
+        "en": "I'm out! I'm out!",
+        "de": "Ich bin raus! Ich bin raus!"
+      },
+      "hash": {
+        "en": "cf9469f5aedcca68833900b5cda5ab89ea48ba719a40b4b4c93fa124941b0215",
+        "de": "7d25db217d625be68b7b49d58c39501a379605d9e3d8ef4c65fe82fa63160361"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Ich bin raus! Ich bin raus!",
+        "en": "I'm out! I'm out!"
+      }
+    },
+    {
+      "id": "pirate-timid-c.pilots.pilot_lines.timid.ejection.1",
+      "speaker": "pirate-timid-c",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/pilots.js",
+        "key": "PILOT_LINES.timid.ejection.1"
+      },
+      "text": {
+        "en": "Please! I'm ejecting!",
+        "de": "Bitte! Ich steige aus!"
+      },
+      "hash": {
+        "en": "6b69fc4b04a490c209ab64ad4d91a422c4e53f740e6df0aefd373698ce5ae860",
+        "de": "c132b70bbe829a237e3ab1b92be749a8fda8fc99bf2e3b91a3761f49d08cb716"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Bitte! Ich steige aus!",
+        "en": "Please! I'm ejecting!"
+      }
+    },
+    {
       "id": "pirate-timid-c.pilots.pilot_lines.timid.greet.0",
       "speaker": "pirate-timid-c",
       "context": "radio",
@@ -54419,29 +53637,6 @@
       "spoken": {
         "de": "Pass auf dich auf, Pilot.",
         "en": "Stay safe out there, spacer."
-      }
-    },
-    {
-      "id": "pirate-timid-c.pilots.pilot_lines.timid.plead.0",
-      "speaker": "pirate-timid-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.timid.plead.0"
-      },
-      "text": {
-        "en": "Please — I'm down, don't shoot!",
-        "de": "Bitte – ich bin erledigt, nicht schießen!"
-      },
-      "hash": {
-        "en": "8a29c9729675146ce0d5f00506eece70b7f0d6bd1720c4c0765a56ff31a4bcb7",
-        "de": "65d08782fdc4ff90166fc6387a355881fadff12de6d2fda98abc0756602d2ba0"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Bitte – ich bin erledigt, nicht schießen!",
-        "en": "Please — I'm down, don't shoot!"
       }
     },
     {
@@ -54626,144 +53821,6 @@
       "spoken": {
         "de": "Warum ausgerechnet du?",
         "en": "Why does it have to be you?"
-      }
-    },
-    {
-      "id": "pirate-timid-c.pilots.pilot_lines.timid.surrender.down.0",
-      "speaker": "pirate-timid-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.timid.surrender.down.0"
-      },
-      "text": {
-        "en": "Cutting power! I give up!",
-        "de": "Ich schalt ab! Ich geb auf!"
-      },
-      "hash": {
-        "en": "faa507eb0b27c96bfcad714244b4c3552ff0cf5d43669eaf2654afa28a8c469a",
-        "de": "1ed39ada6c10aedcfb657d0825c5f95934a0f950aa81d803d0fc99b8ba140dde"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Ich schalt ab! Ich geb auf!",
-        "en": "Cutting power! I give up!"
-      }
-    },
-    {
-      "id": "pirate-timid-c.pilots.pilot_lines.timid.surrender.down.1",
-      "speaker": "pirate-timid-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.timid.surrender.down.1"
-      },
-      "text": {
-        "en": "Okay! Okay! Powering down!",
-        "de": "Okay! Okay! Ich fahr runter!"
-      },
-      "hash": {
-        "en": "bf1b948c30c2eda0f362ad6fe1898c219af94279ca0f4bfa02bca8983da0e3ca",
-        "de": "cf45809a23fdc84fa1997604c4c6cf8a110c688b4932efdce48f65c05b8b130c"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Okay! Okay! Ich fahr runter!",
-        "en": "Okay! Okay! Powering down!"
-      }
-    },
-    {
-      "id": "pirate-timid-c.pilots.pilot_lines.timid.surrender.downeject.0",
-      "speaker": "pirate-timid-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.timid.surrender.downEject.0"
-      },
-      "text": {
-        "en": "Cargo's out, power's off! Please!",
-        "de": "Fracht ist draußen, Energie ist aus! Bitte!"
-      },
-      "hash": {
-        "en": "0f0ac48bdc3f367402f377d70af35642e8d2bdbbfcb0fea436843c31f5f1bbfa",
-        "de": "17229b2a05297668ba61b5029d96dc0af67b53a267ea7617c939d10a694946d6"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Fracht ist draußen, Energie ist aus! Bitte!",
-        "en": "Cargo's out, power's off! Please!"
-      }
-    },
-    {
-      "id": "pirate-timid-c.pilots.pilot_lines.timid.surrender.downeject.1",
-      "speaker": "pirate-timid-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.timid.surrender.downEject.1"
-      },
-      "text": {
-        "en": "Dumping the hold, shutting down!",
-        "de": "Ich kipp den Laderaum und schalt ab!"
-      },
-      "hash": {
-        "en": "d9b2c1f8ef4af8c2440d64ecb247a8d214c09a4e7bba46639bb23fc23e97428d",
-        "de": "885c6845768f48bb7535cc3e7fdee604a8c8e7cd4312600fa1d3ca23862e4b3b"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Ich kipp den Laderaum und schalt ab!",
-        "en": "Dumping the hold, shutting down!"
-      }
-    },
-    {
-      "id": "pirate-timid-c.pilots.pilot_lines.timid.surrender.downpay.0",
-      "speaker": "pirate-timid-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.timid.surrender.downPay.0"
-      },
-      "text": {
-        "en": "Credits sent, power's off! Please!",
-        "de": "Credits sind unterwegs, Energie ist aus! Bitte!"
-      },
-      "hash": {
-        "en": "a305a6fc52fdd5b27f36bdf8b087759d3d10a198e9f913a1ae2fbbd44d7855a8",
-        "de": "9461ac4d79d093aadf43df115ed487c694b405e6143fc6c2b1fa64e52c073452"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Credits sind unterwegs, Energie ist aus! Bitte!",
-        "en": "Credits sent, power's off! Please!"
-      }
-    },
-    {
-      "id": "pirate-timid-c.pilots.pilot_lines.timid.surrender.downpay.1",
-      "speaker": "pirate-timid-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.timid.surrender.downPay.1"
-      },
-      "text": {
-        "en": "Here, money! I'm shutting down!",
-        "de": "Hier, Geld! Ich schalt ab!"
-      },
-      "hash": {
-        "en": "646e4e89ec554446472e0a2b8d644bd517af269f4b9c8d7ab79b68281ff4c50f",
-        "de": "117eb970d6d411e2bd3c487051b36f08fb6331adf27eeaaf53e92b97a0952f2a"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Hier, Geld! Ich schalt ab!",
-        "en": "Here, money! I'm shutting down!"
       }
     },
     {
@@ -66946,29 +66003,6 @@
       "reuseOnly": true
     },
     {
-      "id": "pirate-veteran-a.game.damageship.saypilotline.0",
-      "speaker": "pirate-veteran-a",
-      "context": "radio",
-      "register": "calm",
-      "source": {
-        "file": "src/game/game.js",
-        "key": "damageShip.sayPilotLine.0"
-      },
-      "text": {
-        "en": "Okay, okay! Engines are dead! I give up!",
-        "de": "Okay, okay! Triebwerke sind tot! Ich geb auf!"
-      },
-      "hash": {
-        "en": "7229e15a8314725844ea6bb5076fd170d04c5637f8bf2265f315b26c3e5f82c3",
-        "de": "fd3ad17e9f9d3b37564b0aa5a02a3cac09b2443a9659d0b2fed084f8be9960ff"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Okay, okay! Triebwerke sind tot! Ich geb auf!",
-        "en": "Okay, okay! Engines are dead! I give up!"
-      }
-    },
-    {
       "id": "pirate-veteran-a.game.gold_demand_lines.0",
       "speaker": "pirate-veteran-a",
       "context": "radio",
@@ -68468,6 +67502,52 @@
       }
     },
     {
+      "id": "pirate-veteran-a.pilots.pilot_lines.aggressive.ejection.0",
+      "speaker": "pirate-veteran-a",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/pilots.js",
+        "key": "PILOT_LINES.aggressive.ejection.0"
+      },
+      "text": {
+        "en": "Damn it! Punching out!",
+        "de": "Verdammt! Ich steige aus!"
+      },
+      "hash": {
+        "en": "f4c2c4acaa74135922fd3c30282d9f6ddd0003004f22215c849367794db8ea9e",
+        "de": "82beb06ef9a8df6c5a42c7b9818f0650a48aa667361a495399dd5e09a5e0dad7"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Verdammt! Ich steige aus!",
+        "en": "Damn it! Punching out!"
+      }
+    },
+    {
+      "id": "pirate-veteran-a.pilots.pilot_lines.aggressive.ejection.1",
+      "speaker": "pirate-veteran-a",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/pilots.js",
+        "key": "PILOT_LINES.aggressive.ejection.1"
+      },
+      "text": {
+        "en": "I'm bailing. Damn you!",
+        "de": "Ich bin raus. Fahr zur Hölle!"
+      },
+      "hash": {
+        "en": "b13574e2e00d9620510876e059d001cfa7e0eafe2cb4607cc3e83595db985da1",
+        "de": "d3acc92328d4758a4b242c0a25e0c155fe61ab00e6c79d02c41ce207b0cb4a03"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Ich bin raus. Fahr zur Hölle!",
+        "en": "I'm bailing. Damn you!"
+      }
+    },
+    {
       "id": "pirate-veteran-a.pilots.pilot_lines.aggressive.gloat.0",
       "speaker": "pirate-veteran-a",
       "context": "radio",
@@ -68787,144 +67867,6 @@
       "spoken": {
         "de": "Hab von dir gehört. Nicht beeindruckt.",
         "en": "Heard about you. Not impressed."
-      }
-    },
-    {
-      "id": "pirate-veteran-a.pilots.pilot_lines.aggressive.surrender.down.0",
-      "speaker": "pirate-veteran-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.aggressive.surrender.down.0"
-      },
-      "text": {
-        "en": "Fine! Power's off! Don't shoot!",
-        "de": "Schön! Energie ist aus! Nicht schießen!"
-      },
-      "hash": {
-        "en": "6d5bf8cb3c579bf004fc47704097d282c093387a055c0f0081fc39f90b6df293",
-        "de": "64cedecc2f20476e20437d1e4bc4aa97b2bf69c26a0aec071f78540ebdd7c842"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Schön! Energie ist aus! Nicht schießen!",
-        "en": "Fine! Power's off! Don't shoot!"
-      }
-    },
-    {
-      "id": "pirate-veteran-a.pilots.pilot_lines.aggressive.surrender.down.1",
-      "speaker": "pirate-veteran-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.aggressive.surrender.down.1"
-      },
-      "text": {
-        "en": "All right! I'm powering down!",
-        "de": "Na gut! Ich fahr runter!"
-      },
-      "hash": {
-        "en": "ecb443f729357ee813a52d4ec04c50cbfa884401195da6ba8483cb211cad550f",
-        "de": "39553af7e53f2824fbebd4026fb64d1067c68644ec4d990d184a82d1337062fb"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Na gut! Ich fahr runter!",
-        "en": "All right! I'm powering down!"
-      }
-    },
-    {
-      "id": "pirate-veteran-a.pilots.pilot_lines.aggressive.surrender.downeject.0",
-      "speaker": "pirate-veteran-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.aggressive.surrender.downEject.0"
-      },
-      "text": {
-        "en": "Cargo's out, power's off. Happy?",
-        "de": "Fracht ist draußen, Energie ist aus. Zufrieden?"
-      },
-      "hash": {
-        "en": "544d8ae4636f51dbd1d0c0017ec5e1a94746c3e1eb79825c92389120488ff702",
-        "de": "cb4a1d8da768947ba07450d6d26cc3fc407d8ccd2f9038f5304ae9bad356c528"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Fracht ist draußen, Energie ist aus. Zufrieden?",
-        "en": "Cargo's out, power's off. Happy?"
-      }
-    },
-    {
-      "id": "pirate-veteran-a.pilots.pilot_lines.aggressive.surrender.downeject.1",
-      "speaker": "pirate-veteran-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.aggressive.surrender.downEject.1"
-      },
-      "text": {
-        "en": "Take the cargo! I'm shutting down!",
-        "de": "Nimm die Fracht! Ich schalt ab!"
-      },
-      "hash": {
-        "en": "d3ae7702dbd8da457fe98d7b70221cc3ec05be40543d2029220ad28cf9b7da07",
-        "de": "e9de5d4311adbf0de5bf24af0d63dde6affd716075f687a51993b829072ef001"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Nimm die Fracht! Ich schalt ab!",
-        "en": "Take the cargo! I'm shutting down!"
-      }
-    },
-    {
-      "id": "pirate-veteran-a.pilots.pilot_lines.aggressive.surrender.downpay.0",
-      "speaker": "pirate-veteran-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.aggressive.surrender.downPay.0"
-      },
-      "text": {
-        "en": "Credits sent, power's off. Now back off.",
-        "de": "Credits sind raus, Energie ist aus. Jetzt zieh ab."
-      },
-      "hash": {
-        "en": "fce13cb21b6932fd728e63e794c0eac88b2f186dd060e2d0d92f060e4e27ab45",
-        "de": "bdeafa9e2bd2680759506298d86364d7730201803588de64c028a1e2cb34cdc7"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Credits sind raus, Energie ist aus. Jetzt zieh ab.",
-        "en": "Credits sent, power's off. Now back off."
-      }
-    },
-    {
-      "id": "pirate-veteran-a.pilots.pilot_lines.aggressive.surrender.downpay.1",
-      "speaker": "pirate-veteran-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.aggressive.surrender.downPay.1"
-      },
-      "text": {
-        "en": "Take the money! Power's off!",
-        "de": "Nimm das Geld! Energie ist aus!"
-      },
-      "hash": {
-        "en": "def9b9117a9fe54ce88154f9bbc775b3db2a92cd5c0f8db549acc9afdadb99c9",
-        "de": "34371fc30f3113afa0fe58eb04a05aaec19641d700675165f4d0ea738e128216"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Nimm das Geld! Energie ist aus!",
-        "en": "Take the money! Power's off!"
       }
     },
     {
@@ -81153,29 +80095,6 @@
       "reuseOnly": true
     },
     {
-      "id": "pirate-veteran-b.game.damageship.saypilotline.0",
-      "speaker": "pirate-veteran-b",
-      "context": "radio",
-      "register": "calm",
-      "source": {
-        "file": "src/game/game.js",
-        "key": "damageShip.sayPilotLine.0"
-      },
-      "text": {
-        "en": "Okay, okay! Engines are dead! I give up!",
-        "de": "Okay, okay! Triebwerke sind tot! Ich geb auf!"
-      },
-      "hash": {
-        "en": "7229e15a8314725844ea6bb5076fd170d04c5637f8bf2265f315b26c3e5f82c3",
-        "de": "fd3ad17e9f9d3b37564b0aa5a02a3cac09b2443a9659d0b2fed084f8be9960ff"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Okay, okay! Triebwerke sind tot! Ich geb auf!",
-        "en": "Okay, okay! Engines are dead! I give up!"
-      }
-    },
-    {
       "id": "pirate-veteran-b.game.gold_demand_lines.0",
       "speaker": "pirate-veteran-b",
       "context": "radio",
@@ -82491,6 +81410,52 @@
       }
     },
     {
+      "id": "pirate-veteran-b.pilots.pilot_lines.steady.ejection.0",
+      "speaker": "pirate-veteran-b",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/pilots.js",
+        "key": "PILOT_LINES.steady.ejection.0"
+      },
+      "text": {
+        "en": "Punching out!",
+        "de": "Ich steige aus!"
+      },
+      "hash": {
+        "en": "8f6910b0e3151afda8a3d581abda2a9a58dcb6edd5d03ab5e76914da99f940fd",
+        "de": "7900dfa1a3081dec561ab118cfec2deb560360a32f0a63f8c6e3d5eabeb5aac8"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Ich steige aus!",
+        "en": "Punching out!"
+      }
+    },
+    {
+      "id": "pirate-veteran-b.pilots.pilot_lines.steady.ejection.1",
+      "speaker": "pirate-veteran-b",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/pilots.js",
+        "key": "PILOT_LINES.steady.ejection.1"
+      },
+      "text": {
+        "en": "Ejecting now.",
+        "de": "Ich steige jetzt aus."
+      },
+      "hash": {
+        "en": "65f68aeeaf6a248abb6f25d1f74f93abe8297716ae3d2d0a1a63f15b857a2fdd",
+        "de": "4118c6af3e0cd93659f0834b32c423f535c65a4fdd2f7379c42be1bb264f2c74"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Ich steige jetzt aus.",
+        "en": "Ejecting now."
+      }
+    },
+    {
       "id": "pirate-veteran-b.pilots.pilot_lines.steady.greet.0",
       "speaker": "pirate-veteran-b",
       "context": "radio",
@@ -83790,19 +82755,19 @@
         "key": "combat.nodes.scrapper.text"
       },
       "text": {
-        "de": "Nur ein Pirat in einer rostigen Balor – davon lassen wir uns nicht einschüchtern. Das Universum kann gefährlich sein, aber das schaffst du. Bleib in Bewegung und richte dein Visier auf den Gegner. Die Schilde fangen einige Treffer ab. Danach wird die Hülle beschädigt. Viele Piraten ergeben sich dann oder versuchen abzuhauen.",
-        "en": "Just one pirate in a rusty Balor — we will not let that intimidate us. The universe can be dangerous, but you can handle this. Keep moving and bring the enemy into your sights. The shields absorb a few hits; after that, the hull takes damage. Many pirates will surrender or try to run once that happens."
+        "de": "Nur ein Pirat in einer rostigen Balor – davon lassen wir uns nicht einschüchtern. Das Universum kann gefährlich sein, aber das schaffst du. Bleib in Bewegung und richte dein Visier auf den Gegner. Die Schilde fangen einige Treffer ab. Danach wird die Hülle beschädigt.",
+        "en": "Just one pirate in a rusty Balor — we will not let that intimidate us. The universe can be dangerous, but you can handle this. Keep moving and bring the enemy into your sights. The shields absorb a few hits; after that, the hull takes damage."
       },
       "hash": {
-        "de": "65220e0b1f61053ae927990a8808ac89d78aa3e1dcb5be1fcb3c1f4c86ad7b63",
-        "en": "e3054e72a317eaa6d99100ca3820f76449fda355a3257d7337bf973650c9e389"
+        "de": "5cff76d362daf78276e6d1b07931d9c73272a306211e114ca422a18fedb2d1f0",
+        "en": "bbf21e84aa074fe100e072a1a8fc7111dbef1658c770b0d1a165838fcb6994ed"
       },
       "flags": [
         "long-tutorial"
       ],
       "spoken": {
-        "de": "Nur ein Pirat in einer rostigen Balor – davon lassen wir uns nicht einschüchtern. Das Universum kann gefährlich sein, aber das schaffst du. Bleib in Bewegung und richte dein Visier auf den Gegner. Die Schilde fangen einige Treffer ab. Danach wird die Hülle beschädigt. Viele Piraten ergeben sich dann oder versuchen abzuhauen.",
-        "en": "Just one pirate in a rusty Balor — we will not let that intimidate us. The universe can be dangerous, but you can handle this. Keep moving and bring the enemy into your sights. The shields absorb a few hits; after that, the hull takes damage. Many pirates will surrender or try to run once that happens."
+        "de": "Nur ein Pirat in einer rostigen Balor – davon lassen wir uns nicht einschüchtern. Das Universum kann gefährlich sein, aber das schaffst du. Bleib in Bewegung und richte dein Visier auf den Gegner. Die Schilde fangen einige Treffer ab. Danach wird die Hülle beschädigt.",
+        "en": "Just one pirate in a rusty Balor — we will not let that intimidate us. The universe can be dangerous, but you can handle this. Keep moving and bring the enemy into your sights. The shields absorb a few hits; after that, the hull takes damage."
       }
     },
     {
@@ -83875,97 +82840,26 @@
       }
     },
     {
-      "id": "rin.adventuredialogues.loot-surrender-killed.nodes.find.text",
-      "speaker": "rin",
-      "context": "radio",
-      "register": "calm",
-      "source": {
-        "file": "src/game/adventureDialogues.js",
-        "key": "loot-surrender-killed.nodes.find.text"
-      },
-      "text": {
-        "de": "Aus dem Wrack kannst du manchmal noch einige Teile oder die Fracht retten und später einbauen oder verkaufen.",
-        "en": "You can sometimes recover equipment or cargo from a wreck and install or sell it later."
-      },
-      "hash": {
-        "de": "dc2c2cfe3995b613e5a9ae1139156acdad3d627b18ffcb54dd680e192f770029",
-        "en": "60556285bd928d02d24a9c60a4291936468ac17677f7ff3a58288f0f57d65e17"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Aus dem Wrack kannst du manchmal noch einige Teile oder die Fracht retten und später einbauen oder verkaufen.",
-        "en": "You can sometimes recover equipment or cargo from a wreck and install or sell it later."
-      }
-    },
-    {
-      "id": "rin.adventuredialogues.loot-surrender-killed.nodes.rarity.text",
-      "speaker": "rin",
-      "context": "radio",
-      "register": "calm",
-      "source": {
-        "file": "src/game/adventureDialogues.js",
-        "key": "loot-surrender-killed.nodes.rarity.text"
-      },
-      "text": {
-        "de": "Weiß ist gewöhnlich, grün ungewöhnlich, blau selten. Grüne Teile haben einen Zusatzbonus, blaue zwei. Die Technikstufen I, II und III sind davon unabhängig: Höhere Stufen bieten mehr Leistung, brauchen aber meist mehr Energie. Insbesondere für dein aktuelles Schiff solltest du bei Stufe I bleiben.",
-        "en": "White is common, green uncommon, blue rare. Green parts have one bonus modifier, blue parts two. Technology tiers I, II and III are separate: higher tiers offer more performance, but usually need more energy. For your current ship in particular, you should stick to tier I."
-      },
-      "hash": {
-        "de": "4f726d57d903ddf60433aa5b7d4f606e18186c690775100ca3438f7c2f11a122",
-        "en": "6a3f4787a062c343556bde6433e2240c1075492005af4e550e1bad08b9b36f06"
-      },
-      "flags": [
-        "long-tutorial"
-      ],
-      "spoken": {
-        "de": "Weiß ist gewöhnlich, grün ungewöhnlich, blau selten. Grüne Teile haben einen Zusatzbonus, blaue zwei. Die Technikstufen eins, zwei und drei sind davon unabhängig: Höhere Stufen bieten mehr Leistung, brauchen aber meist mehr Energie. Insbesondere für dein aktuelles Schiff solltest du bei Stufe eins bleiben.",
-        "en": "White is common, green uncommon, blue rare. Green parts have one bonus modifier, blue parts two. Technology tiers I, two and three are separate: higher tiers offer more performance, but usually need more energy. For your current ship in particular, you should stick to tier one."
-      }
-    },
-    {
-      "id": "rin.adventuredialogues.loot-surrender-killed.nodes.recover.text",
-      "speaker": "rin",
-      "context": "radio",
-      "register": "calm",
-      "source": {
-        "file": "src/game/adventureDialogues.js",
-        "key": "loot-surrender-killed.nodes.recover.text"
-      },
-      "text": {
-        "de": "Flieg direkt über die Beute, dann landet sie in deinem Frachtraum, sofern Platz ist. Ein Traktorstrahl-Upgrade könnte sie später automatisch aus der Entfernung einbeamen.",
-        "en": "Fly directly over the loot and it will go into your hold, provided you have room. A tractor-beam upgrade could later beam it aboard automatically from a distance."
-      },
-      "hash": {
-        "de": "589c172f8e893802b3471cde127e2959fe72dd35abd85a5f5115f099d1e96847",
-        "en": "1dfedd2fbdd80e5c832e2d7be66e7b4a69b7e022bedbc3e0e0bd88e24a1e7ce8"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Flieg direkt über die Beute, dann landet sie in deinem Frachtraum, sofern Platz ist. Ein Traktorstrahl-Upgrade könnte sie später automatisch aus der Entfernung einbeamen.",
-        "en": "Fly directly over the loot and it will go into your hold, provided you have room. A tractor-beam upgrade could later beam it aboard automatically from a distance."
-      }
-    },
-    {
-      "id": "rin.adventuredialogues.loot-surrender-killed.nodes.reproach.text",
+      "id": "rin.adventuredialogues.ejection.nodes.pod.text",
       "speaker": "rin",
       "context": "radio",
       "register": "urgent",
       "source": {
         "file": "src/game/adventureDialogues.js",
-        "key": "loot-surrender-killed.nodes.reproach.text"
+        "key": "ejection.nodes.pod.text"
       },
       "text": {
-        "de": "Das war etwas extrem, findest du nicht? Er hatte aufgegeben!",
-        "en": "That was a little extreme, don’t you think? He had surrendered!"
+        "de": "Er ist ausgestiegen! Sammle seine Rettungskapsel ein. Lebend bringt er zwanzig Prozent mehr Kopfgeld.",
+        "en": "He punched out! Pick up his escape pod. Bringing him in alive pays an extra twenty percent."
       },
       "hash": {
-        "de": "687e2907d34fdadebb257ae78f3fdd9aceae2912cf84a5bd263e83dc496ac133",
-        "en": "0779f33ef47dc6f033b86dcd60a0afcf2056b78dc634727580388eacbb67f4b6"
+        "de": "5d18eb73757c9a87bc84fcea6436a32c34dcb9a2463f56b30e0a671fc68f8720",
+        "en": "9ea72cdb22412d84f1b2a9a77c722709412ae8c3b18036543ad93d97fd6f2e4f"
       },
       "flags": [],
       "spoken": {
-        "de": "Das war etwas extrem, findest du nicht? Er hatte aufgegeben!",
-        "en": "That was a little extreme, don’t you think? He had surrendered!"
+        "de": "Er ist ausgestiegen! Sammle seine Rettungskapsel ein. Lebend bringt er zwanzig Prozent mehr Kopfgeld.",
+        "en": "He punched out! Pick up his escape pod. Bringing him in alive pays an extra twenty percent."
       }
     },
     {
@@ -84386,54 +83280,6 @@
       "spoken": {
         "de": "Ich habe eine Aufgabe für dich in der Mourning Line. Kartiere bitte die Wracks, das könnte uns auf die Spur unserer Eltern bringen. Aber Achtung! Zwischen den Wracks sind auch Piraten unterwegs. Hier, nimm eine meiner P-D-C-Drohnen. Sie wehrt anfliegende Geschosse automatisch ab.",
         "en": "I have a task for you in Mourning Line. Please chart the wrecks; it might help us find a lead on our parents. But be careful! Pirates roam among the wrecks too. Here, take one of my P-D-C drones: they automatically intercept incoming projectiles."
-      }
-    },
-    {
-      "id": "rin.adventuredialogues.surrender.nodes.capture.text",
-      "speaker": "rin",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/adventureDialogues.js",
-        "key": "surrender.nodes.capture.text"
-      },
-      "text": {
-        "de": "Flieg bis auf 400 km an ihn heran und bleib zwei Sekunden in der Nähe. Dann entert ihn unsere Prisenmannschaft. Lebend bringt er mehr Kopfgeld als ein Wrack, und seine Fracht gehört dir. Von seinen Modulen hat allerdings nicht jedes den Kampf überstanden.",
-        "en": "Fly within 400 km and stay close for two seconds, and our prize crew boards him. Alive he pays more bounty than a wreck, and his cargo is yours. Not every module of his made it through the fight, though."
-      },
-      "hash": {
-        "de": "3fa09a1fe4d59fa0358e7c440150918e24f07236805130beb0ff0a951b805b70",
-        "en": "ef2817b45077fd519dbc5bd21d39eeddf56e9dd604c83cf42927240281830d2d"
-      },
-      "flags": [
-        "long-tutorial"
-      ],
-      "spoken": {
-        "de": "Flieg bis auf vierhundert Kilometer an ihn heran und bleib zwei Sekunden in der Nähe. Dann entert ihn unsere Prisenmannschaft. Lebend bringt er mehr Kopfgeld als ein Wrack, und seine Fracht gehört dir. Von seinen Modulen hat allerdings nicht jedes den Kampf überstanden.",
-        "en": "Fly within four hundred kilometres and stay close for two seconds, and our prize crew boards him. Alive he pays more bounty than a wreck, and his cargo is yours. Not every module of his made it through the fight, though."
-      }
-    },
-    {
-      "id": "rin.adventuredialogues.surrender.nodes.stop.text",
-      "speaker": "rin",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/adventureDialogues.js",
-        "key": "surrender.nodes.stop.text"
-      },
-      "text": {
-        "de": "Er hat aufgegeben. Du kannst aufhören zu feuern.",
-        "en": "He has surrendered. You can stop firing."
-      },
-      "hash": {
-        "de": "df8ac489e2ccd56848edc6cff835b052d2020d8cceafc884716e2ec63bf9bed8",
-        "en": "92affa67ce90a5725e7ddb24ac217732a6a2ca91e230656af411e958147b07ae"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Er hat aufgegeben. Du kannst aufhören zu feuern.",
-        "en": "He has surrendered. You can stop firing."
       }
     },
     {
@@ -85851,27 +84697,6 @@
       "reason": "objective or step hint"
     },
     {
-      "id": "rin.tutorialruntime.tutorialflightguidance.capture",
-      "speaker": "rin",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/tutorialRuntime.js",
-        "key": "tutorialFlightGuidance.capture"
-      },
-      "text": {
-        "en": "Fly within 400 km of the pirate and hold there for two seconds to board.",
-        "de": "Flieg auf 400 km an den Piraten heran und halte dich zwei Sekunden dort, um ihn zu entern."
-      },
-      "hash": {
-        "en": "08ac557c2ebfb4207820d9cc39c90fa46e396ccc8b9bdfdf5c804500eac0001c",
-        "de": "60bc805a489ae11047f671f9a2700720eabdb60be8fdc16e422163f9ff010a17"
-      },
-      "flags": [],
-      "silent": true,
-      "reason": "objective or step hint"
-    },
-    {
       "id": "rin.tutorialruntime.tutorialflightguidance.cruise",
       "speaker": "rin",
       "context": "radio",
@@ -86067,6 +84892,27 @@
       "flags": [
         "placeholder"
       ],
+      "silent": true,
+      "reason": "objective or step hint"
+    },
+    {
+      "id": "rin.tutorialruntime.tutorialflightguidance.pod",
+      "speaker": "rin",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/tutorialRuntime.js",
+        "key": "tutorialFlightGuidance.pod"
+      },
+      "text": {
+        "en": "Fly into the escape pod or use your tractor beam.",
+        "de": "Flieg zur Rettungskapsel und berühre sie oder nutze den Traktorstrahl."
+      },
+      "hash": {
+        "en": "85ad144c45e9e750da1085d20a8b0b736bdc1f21a59877555eb8d67b2d55dd8e",
+        "de": "424594bc4fba94aae99d5e5342457a386d410244ea01b674eaf47bc3aefff350"
+      },
+      "flags": [],
       "silent": true,
       "reason": "objective or step hint"
     },

@@ -1237,7 +1237,7 @@ const radarWarpFraction = (fraction, combat, scan, scanDisplay = 0.7, combatDisp
     return scanDisplay + (fraction - scan) * ((1 - scanDisplay) / (1 - scan));
 };
 
-const GAME_VERSION = '0.8.2su';
+const GAME_VERSION = '0.8.2sv';
 const shipRoleLabel = role => ({allrounder:'All-rounder',industrial:'Industrial freighter',interceptor:'Interceptor',fighter:'Fighter',bomber:'Bomber',transport:'Transport'}[role] ?? role);
 // Local art review flags. `dev-dock` opens any concourse directly and
 // `dev-ship` selects the initial hull, so visual checks do not require a
@@ -4742,7 +4742,7 @@ export class GameUI {
         if (mission.plan) {
             if (mission.factionPatrol && mission.laneFrom) return t('Drive off all raiders.');
             if (mission.factionPatrol || mission.nest) return t('Drive off all raiders at {site}.', {site:LOCATIONS[mission.targetZone].name});
-            return t('Destroy or capture {name}.', {name:mission.targetName});
+            return t('Defeat {name}.', {name:mission.targetName});
         }
         if (mission.nest) return missionTitle(mission);
         if (mission.kind === 'chart') {
@@ -6076,7 +6076,7 @@ export class GameUI {
         if (raceClock) {
             const seconds = Math.floor(model.race.time), delta = model.race.sectorDelta;
             line = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2,'0')}${Number.isFinite(delta) ? ` · Δ ${delta <= 0 ? '−' : '+'}${Math.abs(delta).toFixed(1)}s` : ''}`;
-        } else if (!line && (target?.surrendered || target?.captured)) {
+        } else if (!line && (target?.surrendered || target?.derelict)) {
             line = target.readout;
         } else if (!line && capital) {
             line = target.capitalTorpedoWarning ? t('TORPEDO') : target.capitalDisarmed ? t('DISARMED')
@@ -6292,8 +6292,6 @@ export class GameUI {
         const droneLabel = t(drones.phase === 'running' ? 'RECALL' : drones.phase === 'recalling' ? 'RETURNING' : 'MINE');
         const salvage = kind === 'wreck' && !target?.combatLoot;
         const utility = mining || salvage;
-        // A boardable prize is taken by flying close, never by a warhead.
-        const prize = kind === 'ship' && Boolean(target.boardable);
         const launcher = this.lastHud?.launcher;
         const missileCurrent = Math.max(0, Math.floor(Number(launcher?.current) || 0));
         const missileCapacity = Math.max(0, Math.floor(Number(launcher?.capacity) || 0));
@@ -6302,7 +6300,7 @@ export class GameUI {
         // change only with their action, magazine, drone state or language.
         // Compare values rather than snapshot identity (each HUD model is new).
         const state = [fire, missile, kind, salvage, drones.phase, droneAction?.ok, droneAction?.label,
-            prize, missileCurrent, missileCapacity,
+            missileCurrent, missileCapacity,
             launcher?.name, launcher?.displayCode, launcher?.shortCode, launcher?.index, launcher?.count,
             Boolean(this.save?.player.raceReturn), getLanguage()];
         if (this.weaponButtonState?.length === state.length && state.every((value, index) => value === this.weaponButtonState[index])) return;
@@ -6318,7 +6316,7 @@ export class GameUI {
         missile.dataset.touchAction = droneMining ? 'miningDrones' : 'missile';
         fire.disabled = false;
         fire.title = '';
-        missile.disabled = droneMining ? droneAction?.ok !== true : prize;
+        missile.disabled = droneMining ? droneAction?.ok !== true : false;
         const showIcon = (button, name) => {
             for (const icon of button.querySelectorAll('svg'))
                 icon.classList.toggle('is-hidden', icon.dataset.icon !== name);
@@ -6360,8 +6358,7 @@ export class GameUI {
             showIcon(fire,'brake');if(fireText)fireText.textContent=t('BRAKE');fire.setAttribute('aria-label',t('Brake — hold'));return;
         }
         fire.setAttribute('aria-label', t('Fire — hold'));
-        missile.setAttribute('aria-label', droneMining ? droneAction?.label ?? droneLabel : prize
-                    ? t('Prize — close in to board')
+        missile.setAttribute('aria-label', droneMining ? droneAction?.label ?? droneLabel
                     : launcher
                         ? `${t('Missile')} · ${launcher.name} · ${missileCurrent}/${missileCapacity}`
                         : t('No launcher installed.'));

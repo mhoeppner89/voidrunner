@@ -570,7 +570,7 @@ test('convoy contact already fights, pays per surviving ship and never pays twic
     assert.deepEqual(s.save.world.marketEvents.protectedSectors, ['helios-march']);
 });
 
-test('a convoy raider taken prisoner clears the fight and still pays', () => {
+test('a defeated convoy raider clears the fight and legacy surrendered hulls stay inert', () => {
     const s = make();
     s.debugStartDistress('convoy', 0, {phase: 'discovered'});
     const active = s.save.world.distress.active;
@@ -578,21 +578,12 @@ test('a convoy raider taken prisoner clears the fight and still pays', () => {
     assert.deepEqual(s.chooseDistress('help'), {ok: true});
     const before = s.save.player.credits;
     pirates[0].hull = 0;
-    // The second raider strikes its colours and is boarded, not destroyed: it
-    // keeps its hit points and is still in the scene.
-    const prisoner = pirates[1];
-    prisoner.surrendered = true;
-    prisoner.poweredDown = true;
-    prisoner.hostile = false;
-    prisoner.authorizedTarget = false;
+    pirates[1].hull=0;
     tick(s);
     repel(s);
-    assert.equal(s.save.world.distress.active, null, 'the boarding ends the engagement');
-    assert.equal(s.save.player.credits - before, 3000, 'a prisoner is as good as a kill');
+    assert.equal(s.save.world.distress.active, null);
+    assert.equal(s.save.player.credits - before, 3000);
     assert.equal(s.save.world.distress.history[0].outcome, 'rescued');
-    assert.equal(prisoner.hull, 240, 'the hull was taken, not destroyed');
-    // The prize stays a prize: a reload rebuilds the raider from its saved
-    // snapshot, and that must not re-arm the boarded hull.
     const other = make();
     other.debugStartDistress('convoy', 0, {phase: 'discovered'});
     const event = other.save.world.distress.active;
@@ -603,27 +594,9 @@ test('a convoy raider taken prisoner clears the fight and still pays', () => {
     other.snapshotDistressActors(event);
     other.ships.splice(other.ships.indexOf(raid), 1);
     other.spawnDistressActors(event, other.save.world.time);
-    const rebuilt = other.ships.find(ship => ship.distressActor === raid.distressActor);
-    assert.ok(rebuilt, 'the raider is rebuilt from the snapshot');
-    assert.equal(rebuilt.hostile, false, 'a prisoner never comes back hostile');
-    assert.equal(rebuilt.poweredDown, true);
-    assert.equal(rebuilt.surrendered, true);
-});
-
-test('a swallowed trap clears with prisoners too', () => {
-    const s = make();
-    s.debugStartDistress('trap', 0, {phase: 'discovered', exposed: true});
-    const raiders = s.ships.filter(ship => ship.distressRole === 'pirate');
-    assert.ok(raiders.length > 0);
-    for (const raider of raiders) {
-        raider.surrendered = true;
-        raider.poweredDown = true;
-        raider.hostile = false;
-    }
-    assert.equal(raiders.length,2);
-    tick(s);
-    assert.equal(s.save.world.distress.active, null, 'prisoners end the trap encounter');
-    assert.equal(s.save.world.distress.history[0].outcome, 'fought-off');
+    const rebuilt = other.ships.find(ship => ship.derelict);
+    assert.ok(rebuilt && !rebuilt.hostile && !rebuilt.pilot && rebuilt.poweredDown);
+    assert.equal(event.actors.find(a=>a.key===raid.distressActor).destroyed,true);
 });
 
 test('raiders break off their convoy victim to answer fire from the player or another ship', () => {

@@ -36,8 +36,8 @@ for(const [name,engine,device] of [['desktop',chromium,{viewport:{width:1440,hei
    u.updateWeaponButtons({kind:'asteroid'},'mining',drones);check(missile.dataset.touchAction==='miningDrones'&&!missile.disabled,'mine action');
    drones.phase='recalling';drones.action={ok:false,label:'Returning'};u.updateWeaponButtons({kind:'asteroid'},'mining',drones);check(missile.disabled&&missile.classList.contains('is-recalling'),'recall updates immediately');
    u.updateWeaponButtons({kind:'wreck'},'salvage',drones);check(missile.classList.contains('is-hidden')&&fire.dataset.touchAction==='fire'&&!fire.disabled,'wreck salvage uses fire');
-   u.updateWeaponButtons({kind:'ship',surrendered:true,boardable:true},'combat',drones);check(missile.disabled&&missile.dataset.touchAction==='missile','no warhead on a boardable prize');
-   u.updateWeaponButtons({kind:'ship',surrendered:true,boardable:false},'combat',drones);check(!missile.disabled&&missile.dataset.touchAction==='missile','a running surrender can still take a missile');
+   u.updateWeaponButtons({kind:'ship',derelict:true},'combat',drones);check(!missile.disabled,'an abandoned hull remains targetable');
+   u.updateWeaponButtons({kind:'ship',surrendered:true},'combat',drones);check(!missile.disabled&&missile.dataset.touchAction==='missile','a running surrender can still take a missile');
    model.launcher={name:'Test launcher',shortCode:'M',displayCode:'M2',current:2,capacity:4,index:0,count:2};u.lastHud=model;
    u.updateWeaponButtons(undefined,'combat',drones);check(count.textContent==='2'&&!u.el('#touch-launcher-cycle').disabled,'launcher loaded');
    model.launcher.current=0;u.updateWeaponButtons(undefined,'combat',drones);check(count.textContent==='0'&&missile.classList.contains('is-empty'),'empty magazine updates');

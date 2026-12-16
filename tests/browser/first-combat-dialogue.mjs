@@ -17,10 +17,10 @@ for(const [name,engine,device] of [['desktop',chromium,{viewport:{width:1440,hei
   for(const lang of ['de','en']){
    await open('combat',lang);assert.match(await speech.innerText(),lang==='de'?/Pirat in einer rostigen Balor/:/pirate in a rusty Balor/i);await checkFit();await page.screenshot({path:`${out}/${name}-${lang}-combat.png`});
    await buttons.last().click();assert.match(await speech.innerText(),lang==='de'?/durch dein Visier fliegt/:/crosses your sights/);await buttons.last().click();assert.match(await speech.innerText(),lang==='de'?/rechten Monitor/:/right monitor/);await buttons.last().click();assert.match(await speech.innerText(),lang==='de'?/anderes Manöver/:/new orders/);
-   await open('surrender',lang);await buttons.last().click();assert.match(await speech.innerText(),/400 km/);await checkFit();await page.screenshot({path:`${out}/${name}-${lang}-capture.png`});
+   await open('ejection',lang);assert.match(await speech.innerText(),lang==='de'?/Rettungskapsel/:/escape pod/);await checkFit();await page.screenshot({path:`${out}/${name}-${lang}-capture.png`});
    await open('loot',lang);assert.match(await speech.innerText(),lang==='de'?/Teile oder die Fracht/:/equipment or cargo/);await buttons.first().click();assert.match(await speech.innerText(),lang==='de'?/Stufe I/:/tier I/);await checkFit();await page.screenshot({path:`${out}/${name}-${lang}-rarity.png`});
-   await open('loot-surrender-killed',lang);assert.match(await speech.innerText(),lang==='de'?/hatte aufgegeben/:/had surrendered/);await buttons.last().click();assert.match(await speech.innerText(),lang==='de'?/Aus dem Wrack/:/recover equipment or cargo/);
+
   }
-  assert.deepEqual(errors,[]);console.log(name,'German and English combat, capture, loot and surrender branches passed');
+  assert.deepEqual(errors,[]);console.log(name,'German and English combat, ejection and loot branches passed');
  }finally{await browser.close();}
 }

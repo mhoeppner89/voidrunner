@@ -8,7 +8,7 @@ import {weaponForOutfit,mountedLauncherEntries,normalizeLauncherMagazines} from 
 import {getEffectiveShipStats} from '../../src/game/shipStats.js';
 import {cargoMass} from '../../src/game/economy.js';
 import {createEnemyLoadout} from '../../src/game/enemyLoadouts.js';
-import {equipCareerItems,makeCareerWreck,combatWreckNode,recoverWreckEntry,CAPTURE_SURVIVAL_MULTIPLIER} from '../../src/game/careerLoot.js';
+import {equipCareerItems,makeCareerWreck,combatWreckNode,recoverWreckEntry} from '../../src/game/careerLoot.js';
 const make=()=>{const save=createNewSave(714,{tutorial:false});save.player.credits=1000000;return save;};
 const ids=p=>Object.keys(p.inventory.items).sort();
 test('all hulls expose four physical mount types without size restrictions',()=>{
@@ -63,7 +63,7 @@ test('career destruction rolls actual cargo/equipment once and keeps the result 
 test('arena, arena run and spectator never roll career loot or instantiate rarity',()=>{
  for(const arena of [{},{run:true},{observer:true}]){const s=session();s.arena=arena;const a=ship(s);assert.equal(a.equipmentRecords,undefined);assert.equal(makeCareerWreck(s,a),null);assert.equal(s.save.world.combatWrecks,undefined);}
 });
-test('capture preserves intact modules, destroyed turrets cannot drop, and recovery cannot duplicate',()=>{
+test('scripted handover preserves intact modules, destroyed turrets cannot drop, and recovery cannot duplicate',()=>{
  const s=session(),a=ship(s);a.capitalMountHull=[0];a.equipmentRecords.push({key:'turrets',index:0,item:createEquipmentRecord('pdc')});const w=makeCareerWreck(s,a,{intact:true});s.wreckNodes.push(combatWreckNode(w));assert.equal(w.contents.some(e=>e.item?.baseId==='pdc'),false);
  const e=w.contents.find(e=>e.kind==='equipment'),before=ids(s.save.player).length;assert.ok(recoverWreckEntry(s,w.id,e.id).ok);assert.equal(ids(s.save.player).length,before+1);assert.equal(recoverWreckEntry(s,w.id,e.id).ok,false);assert.equal(s.save.player.inventory.items[e.id].location.kind,'cargo');
 });
@@ -113,19 +113,6 @@ test('survival rolls have the intended per-item and per-unit frequencies',()=>{
   const w=makeCareerWreck(s,a);equipment+=w?.contents.filter(e=>e.kind==='equipment').length??0;cargo+=w?.contents.find(e=>e.kind==='cargo')?.quantity??0;
  }
  assert.ok(equipment>105&&equipment<175,`common equipment survivors: ${equipment}/1000`);assert.ok(cargo>5200&&cargo<5800,`cargo survivors: ${cargo}/10000`);
-});
-
-test('a boarded prize keeps its whole hold but only 1.2× the fittings a wreck would',()=>{
- let kill=0,capture=0,hold=0;
- for(let i=0;i<1000;i++){
-  const probe=(captured,tag)=>{const s=session(i),item=createEquipmentRecord('pulse-cannon',{id:`capture-rate-${tag}-${i}`}),a={lootKey:`capture-rate-${tag}-${i}`,name:'Rate probe',position:[0,0,0],velocity:[0,0,0],equipmentRecords:[{item,key:'guns',index:0}],cargo:{ore:10}};return makeCareerWreck(s,a,{captured});};
-  kill+=probe(false,'k')?.contents.filter(e=>e.kind==='equipment').length??0;
-  const w=probe(true,'c');capture+=w?.contents.filter(e=>e.kind==='equipment').length??0;hold+=w?.contents.find(e=>e.kind==='cargo')?.quantity??0;
- }
- assert.equal(CAPTURE_SURVIVAL_MULTIPLIER,1.2);assert.equal(hold,10000,'the cargo hold survives a capture in full');
- assert.ok(capture>150&&capture<235,`common parts surviving a capture: ${capture}/1000`);assert.ok(capture>kill,`capture ${capture} beats kill ${kill}`);
- const named=createEquipmentRecord('pulse-cannon',{rarity:'named',id:'capture-named'}),s=session(5);
- assert.equal(makeCareerWreck(s,{lootKey:'capture-named',name:'Ace',position:[0,0,0],velocity:[0,0,0],equipmentRecords:[{item:named,key:'guns',index:0}]},{captured:true}).contents.length,1,'legendaries always survive');
 });
 
 test('inventory recovery cannot reach through a blocked salvage line',()=>{

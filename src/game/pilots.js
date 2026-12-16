@@ -154,6 +154,8 @@ export const pilotMod = (ship, base, stat) => base * (ship.pilot?.[stat] ?? 1);
 // place for the recording history. The extractor reads the original slots,
 // while gameplay and voicedIndex only ever see dense, active pools.
 const retired = _text => undefined;
+// Former inline cue game.damageShip.sayPilotLine.0, shared by pirate voices.
+retired("Okay, okay! Engines are dead! I give up!");
 export const PILOT_CUES = {
     timid: {
         // A nervous pilot only speaks up when things go wrong; the first line
@@ -195,14 +197,14 @@ export const PILOT_CUES = {
             flee: ['I\'m out! I\'m out! Don\'t follow me!', 'Okay, you win! I\'m leaving!'],
             eject: ['Cargo\'s out! Take it, take it!', 'Dumping everything! Don\'t shoot!'],
             pay: ['Sending credits! Just stop!', 'Take the money! All of it!'],
-            down: ['Cutting power! I give up!', 'Okay! Okay! Powering down!'],
-            downEject: ["Cargo's out, power's off! Please!", 'Dumping the hold, shutting down!'],
-            downPay: ["Credits sent, power's off! Please!", "Here, money! I'm shutting down!"],
+            down: [retired('Cutting power! I give up!'), retired('Okay! Okay! Powering down!')],
+            downEject: [retired("Cargo's out, power's off! Please!"), retired('Dumping the hold, shutting down!')],
+            downPay: [retired("Credits sent, power's off! Please!"), retired("Here, money! I'm shutting down!")],
         },
         // One last plea when the player closes in on a surrendered ship (see
         // maybeProximityLine) — then the pilot falls silent.
         plead: [
-            'Please — I\'m down, don\'t shoot!',
+            retired('Please — I\'m down, don\'t shoot!'),
             'I gave up, I swear! Let me go!',
             'The fight\'s over — please spare me!',
         ],
@@ -236,6 +238,7 @@ export const PILOT_CUES = {
             retired('Not worth the scrap — disengaging!'),
             'I can\'t shake them — anyone, please!',
         ],
+        ejection: ["I'm out! I'm out!", "Please! I'm ejecting!"],
     },
     aggressive: {
         contact: [
@@ -283,9 +286,9 @@ export const PILOT_CUES = {
             flee: ['Forget it! I\'m gone!', 'You win this one. I\'m out!'],
             eject: ['Fine! Cargo\'s out. Take it!', 'Take the damn cargo! We\'re done!'],
             pay: ['Fine! Credits sent. We\'re done!', 'Take the money and back off!'],
-            down: ['Fine! Power\'s off! Don\'t shoot!', "All right! I'm powering down!"],
-            downEject: ['Cargo\'s out, power\'s off. Happy?', "Take the cargo! I'm shutting down!"],
-            downPay: ["Credits sent, power's off. Now back off.", 'Take the money! Power\'s off!'],
+            down: [retired('Fine! Power\'s off! Don\'t shoot!'), retired("All right! I'm powering down!")],
+            downEject: [retired('Cargo\'s out, power\'s off. Happy?'), retired("Take the cargo! I'm shutting down!")],
+            downPay: [retired("Credits sent, power's off. Now back off."), retired('Take the money! Power\'s off!')],
         },
         plead: [
             'Don\'t! I\'m done!',
@@ -315,6 +318,7 @@ export const PILOT_CUES = {
             retired('Keep pushing. See what happens.'),
             'Now I\'m angry.',
         ],
+        ejection: ["Damn it! Punching out!", "I'm bailing. Damn you!"],
     },
     flamboyant: {
         contact: [
@@ -363,9 +367,9 @@ export const PILOT_CUES = {
             flee: ['Au revoir, darling! I\'m off!', 'Your round, darling! I\'m leaving!'],
             eject: ['Cargo\'s yours, darling! Catch!', 'Take the cargo! Let me go!'],
             pay: ['Credits sent! Spend them well!', 'Take the money, darling! Please!'],
-            down: ['Power\'s off, darling! Mind the paint!', 'Powering down! Don\'t scratch me!'],
-            downEject: ['Cargo\'s out and I\'m going dark! Be kind!', 'Take it all! I\'m powering down!'],
-            downPay: ["Credits sent, power's off! Satisfied?", 'My money\'s yours! I\'m shutting down!'],
+            down: [retired('Power\'s off, darling! Mind the paint!'), retired('Powering down! Don\'t scratch me!')],
+            downEject: [retired('Cargo\'s out and I\'m going dark! Be kind!'), retired('Take it all! I\'m powering down!')],
+            downPay: [retired("Credits sent, power's off! Satisfied?"), retired('My money\'s yours! I\'m shutting down!')],
         },
         plead: [
             'Oh, you wouldn\'t shoot me now... would you?',
@@ -391,9 +395,9 @@ export const PILOT_CUES = {
             retired('I\'ve flown through worse than you, darling.'),
             'This is getting interesting. I like it.',
         ],
-    },        // Steady pilots stay silent professionals in a fight — no contact,
-        // threat, or taunt pools above — but a pilot they surrendered to once is
-        // worth breaking the silence for: recognition is the one line they speak.
+        ejection: ["Time for my grand exit!", "Farewell, darling! I'm out!"],
+    },
+    // Steady pilots keep combat radio to their ejection call.
     steady: {
         deference: [
             'You spared me. I owe you a clean passage.',
@@ -411,6 +415,7 @@ export const PILOT_CUES = {
             'Lanes look clear. Watch your six.',
             'Safe travels, pilot.',
         ],
+        ejection: ["Punching out!", "Ejecting now."],
     },
     // Ace banter: the tier earns the right to talk even when the temperament
     // normally stays quiet (a steady ace is a professional, but a clean shot
@@ -435,5 +440,6 @@ export const PILOT_LINES = {};
 for (const [type, events] of Object.entries(PILOT_CUES)) {
     const pools = PILOT_LINES[type] = {};
     for (const [event, lines] of Object.entries(events))
-        pools[event] = Array.isArray(lines) ? lines.filter(Boolean) : lines;
+        pools[event] = Array.isArray(lines) ? lines.filter(Boolean)
+            : Object.fromEntries(Object.entries(lines).filter(([,pool])=>pool.some(Boolean)));
 }

@@ -218,8 +218,8 @@ for(const evade of [false,true])test('seed 4242 · skipped tutorial · '+(evade?
     assert.ok(s.storyPaul && !s.campaignWingActive());
     const carrier=s.ships.find(h=>h.cargo?.[SCRIP]);
     if(!evade){
-        s.surrenderShip(carrier,{action:'down',credited:true});
-        assert.ok(s.claimSurrendered(carrier));
+        assert.ok(!s.ejectPilot(carrier));
+        s.destroyShip(carrier,'player');
         assert.ok(!s.save.story.ch1.foundScrip);
         collect(s,SCRIP);
     }else s.destroyShip(carrier,'player');

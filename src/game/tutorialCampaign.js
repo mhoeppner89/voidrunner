@@ -174,7 +174,8 @@ export const tutorialCampaignSummary=save=>{
     const q=getTutorialQuest(save);if(!q)return;const step=TUTORIAL_STEPS[q.stepId]??TUTORIAL_STEPS['meet-family'];
     const lesson=q.stepId==='flight-checks'?TUTORIAL_FLIGHT_LESSONS.find(l=>!q.flags['learned-'+l.id]):undefined;
     let progress;if(q.stepId==='sell-supplies')progress=`${Math.min(q.flags.suppliesSold??0,q.flags.deliveryRequired??16)}/${q.flags.deliveryRequired??16}`;if(q.stepId==='mine-shardbelt')progress=`${q.flags.oreRecovered??0}/${tutorialMiningQuantity(save)}`;
-    return {...step,id:q.id,title:'The Family Ship',label:'FAMILY PROLOGUE',active:isTutorialActive(save),guided:isTutorialGuided(save),completed:q.completedAt!==undefined,skipped:Boolean(q.flags.skipped),stepId:q.stepId,chapterCount:TUTORIAL_CHAPTER_COUNT,objective:lesson?.objective??(q.stepId==='mine-shardbelt'?`Mine ${tutorialMiningQuantity(save)} units of ore from the marked deposit.`:step.objective),detail:lesson?.detail??step.detail,lessonId:lesson?.id,progress};
+    const pod=q.stepId==='defeat-raider' && q.flags.firstRaiderEjected && !q.flags['defeated-mining-0'];
+    return {...step,id:q.id,title:'The Family Ship',label:'FAMILY PROLOGUE',active:isTutorialActive(save),guided:isTutorialGuided(save),completed:q.completedAt!==undefined,skipped:Boolean(q.flags.skipped),stepId:q.stepId,chapterCount:TUTORIAL_CHAPTER_COUNT,objective:pod?'Collect Ash Moth’s escape pod.':lesson?.objective??(q.stepId==='mine-shardbelt'?`Mine ${tutorialMiningQuantity(save)} units of ore from the marked deposit.`:step.objective),detail:pod?'Fly into the escape pod or use your tractor beam.':lesson?.detail??step.detail,lessonId:lesson?.id,progress};
 };
 export const tutorialDialogue=(save,personId)=>{
     const q=getTutorialQuest(save);if(!q||q.flags?.skipped)return;
@@ -239,9 +240,9 @@ export const tutorialCardContent = save => {
     if (campaign.stepId === 'mine-shardbelt') objective = `Mine ${tutorialMiningQuantity(save)} units of ore at the marked deposit.`;
     if (campaign.stepId === 'mining-contract' && quest.flags.miningExplained) objective = 'Accept the marked mining contract on the mission board.';
     if (campaign.stepId === 'defeat-raider' && quest.flags['defeated-mining-0']) objective = 'Defeat the remaining raider.';
-    if (campaign.stepId === 'defeat-raider' && quest.flags.firstRaiderSurrendered && !quest.flags['defeated-mining-0']) {
-        objective = 'Capture the surrendered pirate.';
-        instruction = 'Fly within 400 km of the pirate and hold there for two seconds to board.';
+    if (campaign.stepId === 'defeat-raider' && quest.flags.firstRaiderEjected && !quest.flags['defeated-mining-0']) {
+        objective = campaign.objective;
+        instruction = campaign.detail;
     }
     if (campaign.stepId === 'hide-patrol' && save.player.transponder === false) {
         objective = 'Hide inside the marked carrier hangar.';

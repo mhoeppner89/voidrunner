@@ -8423,7 +8423,7 @@ dealer's tabs, or its two-column showroom) used to stretch the whole dock to
 
 .arena-card:not(.run-card){display:flex;flex-direction:column;max-height:94dvh;height:auto;overflow:hidden}.arena-menu-scroll{overflow-y:auto;min-height:0;overscroll-behavior:contain}.arena-card:not(.run-card)>header,.arena-card:not(.run-card)>footer{flex:none}
 /* Objective title card: kicker, title and one brief line, centred over the
-   canopy when an Arena objective (or a career boarding) starts and when it
+   canopy when an Arena objective starts and when it
    is decided. Transient text, no panel: it never hides a contact for long. */
 .objective-banner{position:fixed;left:50%;top:22%;z-index:40;width:min(640px,86vw);transform:translateX(-50%);pointer-events:none;text-align:center;
   color:var(--void-cream,#f4ead0);text-shadow:0 2px 6px #000,0 0 2px #000;transition:opacity .35s ease;opacity:1}

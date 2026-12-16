@@ -4573,12 +4573,15 @@ export class SpaceRenderer {
             }
             if (!mesh) {
                 let group;
-                if(pickup.source==='mining'){
+                if (pickup.source==='escapePod') {
+                    group=createEscapePod();
+                } else if(pickup.source==='mining'){
                     group=new THREE.Group();
                     group.add(new THREE.Mesh(new THREE.DodecahedronGeometry(.62,0),new THREE.MeshStandardMaterial({color:0xd7c07a,roughness:.55,metalness:.45})));
                 }else{
                     this.combatLootResources??=createLootVisualResources();
-                    group=createLootVisual({radius:1,position:[0,0,0],lootRarity:'common'},this.combatLootResources);
+                    const marked=pickup.source==='jettison';
+                    group=createLootVisual({radius:marked?2.2:1,prize:marked,position:[0,0,0],lootRarity:'common'},this.combatLootResources);
                 }
                 mesh = group;
                 // The group carries its target identity so a raycast hit walks
@@ -4598,6 +4601,11 @@ export class SpaceRenderer {
             }
             const time=this.skyTime??0;
             mesh.rotation.set(time*.055,time*.085,time*.025);
+            if (mesh.userData.beacon) {
+                const flash=(time%1)<.22;
+                mesh.userData.beacon.scale.setScalar(flash?1.8:1);
+                mesh.userData.beacon.material.color.setRGB(.1,1,.7).multiplyScalar(flash?5:.25);
+            }
         });
         if (this.pickupMeshes.size === liveCount) return;
         for (const [key, mesh] of this.pickupMeshes) {
@@ -6975,7 +6983,7 @@ export class SpaceRenderer {
         // Retain the small representatives so their programs stay resident.
         root.position.set(1e9, 1e9, 1e9);
         createDriveLeak(root);
-        root.add(createShipDamageWarmup(),createCapitalEngineExhaust('caravan'));
+        root.add(createEscapePod(),createShipDamageWarmup(),createCapitalEngineExhaust('caravan'));
         this.wreckBufferMesh=new THREE.Mesh(new THREE.BoxGeometry(),new THREE.MeshBasicMaterial({fog:false}));
         root.add(this.wreckBufferMesh);
         for (const entity of this.departureHulls??[]) {
@@ -8507,4 +8515,23 @@ function droneDockRotation(normal,forward=[0,0,-1]) {
  const z=f.clone().negate().addScaledVector(n,f.dot(n));if(z.lengthSq()<.01)z.set(0,0,1).addScaledVector(n,-n.z);if(z.lengthSq()<.01)z.set(1,0,0);
  z.normalize();const x=n.clone().cross(z).normalize();z.crossVectors(x,n);
  return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,n,z));
+}
+
+// Solid, lit rescue capsule with a bright pulsing locator. Its own meshes
+// follow the ordinary pickup disposal and shader warm-up paths.
+function createEscapePod() {
+    const group=new THREE.Group();
+    const shell=new THREE.Mesh(new THREE.CapsuleGeometry(1.15,1.8,4,10),
+        new THREE.MeshStandardMaterial({color:0xe9e6d7,emissive:0x39362e,roughness:.65}));
+    const band=new THREE.Mesh(new THREE.CylinderGeometry(1.18,1.18,.7,10),
+        new THREE.MeshStandardMaterial({color:0xff6419,emissive:0x7f2404}));
+    band.position.y=-.45;
+    const window=new THREE.Mesh(new THREE.CylinderGeometry(1.17,1.17,.52,10),
+        new THREE.MeshStandardMaterial({color:0x12304a,emissive:0x063149,metalness:.65}));
+    window.position.y=.6;
+    const beacon=new THREE.Mesh(new THREE.SphereGeometry(.38,8,6),new THREE.MeshBasicMaterial({color:0x36ffbe}));
+    beacon.position.y=2.1;
+    group.userData.beacon=beacon;
+    group.add(shell,band,window,beacon);
+    return group;
 }

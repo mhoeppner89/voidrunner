@@ -297,9 +297,10 @@ test('a sighting pins the pilot, reward and undisclosed wing through reload, kil
         assert.equal(mark.bountyValue, warrant.reward);
         const before = s.save.player.credits;
         if (setup) {
-            mark.surrendered = mark.poweredDown = true;
-            assert.equal(s.claimSurrendered(mark), true);
-            assert.equal(s.claimSurrendered(mark), false);
+            const pod=s.ejectPilot(mark);
+            assert.equal(s.save.player.credits,before+warrant.reward);
+            s.collectPickup(pod);
+            s.collectPickup(pod);
         } else {
             s.addCareerWreck = () => {};
             s.kickCamera = () => {};

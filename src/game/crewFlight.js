@@ -12,7 +12,7 @@ import {t} from './i18n.js';
 
 // Stable shooter IDs survive an ejection until the last projectile expires.
 export const crewShot = id => typeof id==='string' && id.startsWith('hire-');
-const legal = {isOpponent:s=>s.hostile && !s.mug && !s.inspection && !s.jumpPursuit && !s.claimed};
+const legal = {isOpponent:s=>s.hostile && !s.mug && !s.inspection && !s.jumpPursuit && !s.derelict};
 const negotiating = s => s.hull>0 && (s.pendingMug || s.mug || s.inspection);
 const live = s => s.crewPilot && s.hull>0;
 const vector = a => Array.isArray(a) && a.length===3 && a.every(Number.isFinite);

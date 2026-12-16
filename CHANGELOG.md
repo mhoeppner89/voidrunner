@@ -1,3 +1,10 @@
+## 0.8.2sv — Escape pods
+
+- Career pilots may eject when their hull falls to 25% or their drive fails. You get the bounty as soon as they eject. Collect the blinking pod within a minute for another 20%. An escaped veteran or ace may come back for another fight.
+- Abandoned ships drift. Shoot one for ordinary wreck salvage without losing standing. Boarding is gone, including on disabled capital ships.
+- Traders and miners can run, drop cargo or pay. The flight log tells you what they left behind.
+- Rin teaches pod recovery in the prologue. Ash Moth’s pod waits for you and releases the guaranteed launcher when you collect it.
+
 ## 0.8.2su — Boss Njords
 
 - Pirates talk less and only about what is happening: when they jump in, land a real hit, have you on the ropes, lose track of you or get hurt. Nobody mentions rocks in open space or shouts at you from out of range, and the same opening line no longer comes twice in a row.

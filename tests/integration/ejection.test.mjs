@@ -1,0 +1,117 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {session} from '../helpers/session.mjs';
+import {EJECTION_CHANCE,CAPTURE_BOUNTY_MULTIPLIER,checkpointEjections,restoreEjections} from '../../src/game/careerEjection.js';
+import {hydrateSave} from '../../src/game/save.js';
+import {combatTargetEligible} from '../../src/game/combatTargeting.js';
+import {makeCareerWreck} from '../../src/game/careerLoot.js';
+import {setLanguage} from '../../src/game/i18n.js';
+
+function flight(save){
+ const s=session();
+ setLanguage('en');
+ if(save)s.save=hydrateSave(JSON.parse(JSON.stringify(save)));
+ Object.assign(s,{arena:null,hyperdriveInterceptIds:new Set(),wreckNodes:[],events:[],blasts:0,
+  persistSave:()=>checkpointEjections(s),chatterOpen:()=>false,lineBlocked:()=>false,kickCamera:()=>{}});
+ s.ui.pushEvent=line=>s.events.push(line);
+ s.renderer.spawnExplosion=()=>{s.blasts++;};
+ s.renderer.setTarget=()=>{};
+ s.tmpRadarPlayer=s.tmpA;s.tmpRadarPos=s.tmpB;
+ if(save)restoreEjections(s);
+ return s;
+}
+function fighter(s,temperament='steady'){
+ const h=s.spawnShip('pirate',[0,0,-180],undefined,'Moth',{tier:'veteran',temperament},{placed:true,hullId:'scrapper'});
+ return Object.assign(h,{shield:0,aiRng:()=>0,bountyValue:1000});
+}
+test('only a nearly beaten or crippled career fighter rolls by temperament',()=>{
+ assert.deepEqual(EJECTION_CHANCE,{timid:.6,flamboyant:.4,steady:.2,aggressive:.01});
+ for(const [temperament,rate] of Object.entries(EJECTION_CHANCE)){
+  const s=flight(),h=fighter(s,temperament);
+  s.damageShip(h,h.maxHull*.7,'player');
+  assert.ok(!h.derelict && !h.surrendered);
+  h.aiRng=()=>rate;
+  s.damageShip(h,h.hull-h.maxHull*.25,'player');
+  assert.ok(!h.derelict);
+  h.aiRng=()=>rate-.001;
+  s.damageShip(h,1,'player');
+  assert.ok(h.derelict);
+ }
+ for(const flag of ['arena','noSurrender','rival','storyRole','crippled']){
+  const s=flight(),h=fighter(s);h.crippled=true;
+  if(flag==='arena')s.arena={};else h[flag]=true;
+  s.damageShip(h,1,'player');
+  assert.equal(h.derelict,flag==='crippled');
+ }
+});
+test('an empty hull drifts, cannot attack or draw NPC fire and breaks up only for the player, with normal loot',()=>{
+ const s=flight(),h=fighter(s),p=s.save.player;
+ h.cargo={water:100};h.velocity=[10,0,0];h.burn={until:100,dps:1e6,tick:0,attackerId:'player'};
+ const expected=makeCareerWreck(flight(),structuredClone({name:h.name,position:h.position,velocity:h.velocity,variant:h.variant,
+  role:h.role,lootKey:h.lootKey,cargo:h.cargo,combatFit:h.combatFit,equipmentRecords:h.equipmentRecords}));
+ const before=p.credits;
+ const pod=s.ejectPilot(h);
+ assert.equal(s.blasts,0);assert.equal(p.credits-before,1000);assert.equal(p.stats.kills,1);
+ assert.ok(!h.pilot && !h.hostile && !h.targetId && !combatTargetEligible(h));
+ assert.ok(!s.ships.includes(pod) && !combatTargetEligible(pod));
+ assert.ok(s.canTargetShip(h));
+ assert.equal(s.pickupLabel(pod),'ESCAPE POD');
+ const reputation={...p.reputation},events=s.events.length;
+ s.updateShip(h,1,s.tmpShipPlayer);assert.ok(Math.abs(h.velocity[0]-10*Math.exp(-.5))<1e-8);
+ for(const id of ['environment','hire-1','patrol'])s.damageShip(h,1e6,id);
+ assert.equal(s.blasts,0);
+ s.damageShip(h,1,'player');assert.equal(s.events.length,events);
+ s.damageShip(h,1e6,'player');s.damageShip(h,1e6,'player');
+ assert.equal(s.blasts,1);assert.equal(p.credits-before,1000);assert.equal(p.stats.kills,1);
+ assert.deepEqual(p.reputation,reputation);assert.ok(!h.playerDamageTaken);
+ assert.deepEqual(s.save.world.combatWrecks[expected.id].contents,expected.contents);
+ assert.equal(pod.life,60);
+ s.cleanupEntities();assert.ok(!s.ships.includes(h));
+});
+test('pod contact and tractor collection pay a single bonus across saves, even with a full hold',()=>{
+ assert.equal(CAPTURE_BOUNTY_MULTIPLIER,1.2);
+ for(const range of [0,300]){
+  const s=flight(),h=fighter(s),before=s.save.player.credits;
+  const pod=s.ejectPilot(h);
+  s.updatePickups(.5);s.persistSave();
+  const r=flight(s.save),loaded=r.pickups[0];
+  assert.equal(loaded.life,pod.life);assert.equal(r.ships.length,1);
+  r.save.player.cargo.ore=10000;r.playerStats=()=>({lootRange:range});
+  if(!range)r.save.player.position=r.pickupStore.getPos(loaded.slot,r.tmpP0).toArray();
+  r.updatePickups(.01);r.collectPickup(loaded);
+  assert.equal(r.save.player.credits-before,1200);
+  assert.match(r.events.at(-1),/Bonus 200/);
+  assert.equal(r.save.world.surrenderedTo.Moth,'captured');
+  const again=flight(r.save);assert.equal(again.pickups.length,0);
+  assert.equal(again.ships.length,1);assert.equal(again.save.player.credits-before,1200);
+ }
+});
+test('an expired veteran pod can return as a rival after hull loss and reload',()=>{
+ const s=flight(),h=fighter(s);s.ejectPilot(h);s.damageShip(h,1e6,'player');
+ const r=flight(s.save);
+ r.updatePickups(59);assert.ok(!r.save.world.rival);
+ r.updatePickups(1);assert.equal(r.save.world.rival.callsign,'Moth');
+ assert.equal(r.save.world.rival.lastKind,'fled');assert.equal(r.save.world.surrenderedTo.Moth,undefined);
+});
+test('uncredited ejection and wreck retirement never pay the player',()=>{
+ for(const range of [false,true]){
+  const s=flight(),h=fighter(s),before=s.save.player.credits;
+  s.ejectPilot(h,'patrol');
+  assert.equal(s.save.player.credits,before);assert.equal(s.save.player.stats.kills,0);
+  h.velocity.fill(0);if(range)h.position[0]=3001;
+  s.updateShip(h,range?.01:600,s.tmpShipPlayer);assert.ok(h.hull<0);assert.equal(s.blasts,0);
+ }
+});
+test('civilian concessions announce the actual goods and payment and leave the pilot flying',()=>{
+ for(const action of ['flee','eject','pay']){
+  const s=flight(),h=s.spawnShip('trader',[0,0,-50],undefined,'Orion');
+  h.cargo={water:4};h.bountyValue=1000;
+  s.surrenderShip(h,{action});
+  assert.ok(h.fleeing && !h.poweredDown);
+  assert.match(s.events.at(-1),{flee:/Orion flees/,eject:/Orion dumps cargo: 2 × Water/i,pay:/Orion pays 600/}[action]);
+  if(action!=='flee')assert.equal(s.pickups[0].source,'jettison');
+  h.shield=0;h.crippled=true;h.aiRng=()=>0;
+  s.damageShip(h,1,'player');assert.ok(h.fleeing && !h.poweredDown);
+  s.damageShip(h,h.hull*.8,'player');assert.ok(h.derelict);
+ }
+});

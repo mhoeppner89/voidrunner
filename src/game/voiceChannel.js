@@ -48,8 +48,8 @@ function rivalTransmission(manifest,speaker,text) {
 const stepCues={
     'return-mining':['applytutorialtransition.showpilotline.0'],
     'raider-standoff':['applytutorialtransition.showpilotline.1'],
-    'defeat-raider':['adventuredialogues.combat.','adventuredialogues.surrender.'],
-    'land-mining':['adventuredialogues.loot.','adventuredialogues.loot-surrender-killed.'],
+    'defeat-raider':['adventuredialogues.combat.','adventuredialogues.ejection.'],
+    'land-mining':['adventuredialogues.loot.'],
     'rescue-paul':['applytutorialtransition.showpilotline.2'],'talk-paul':['adventuredialogues.paul-rescue.'],
     'survey-carrier':['updatetutorialcampaignruntime.showpilotline.0'],
     'hide-patrol':['adventuredialogues.paul-hide.','hidingconversation.'],'return-helix':['adventuredialogues.paul-clear.'],

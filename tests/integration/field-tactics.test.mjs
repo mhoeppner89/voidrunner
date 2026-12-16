@@ -446,7 +446,7 @@ test('a flank cannot arrive once the pressure pilot loses track, line of sight o
 });
 
 test('only an active AI pilot can reserve the ambush slot', () => {
-    for(const flag of ['surrendered','poweredDown','captured','jumpPursuit','race']){
+    for(const flag of ['surrendered','poweredDown','derelict','jumpPursuit','race']){
         const s=field(0,0,60);
         s.save.player.position=[0,0,-100];
         const first=concealedHunter(s), second=concealedHunter(s), exits=[];

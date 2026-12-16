@@ -131,7 +131,7 @@ for (const override of [false, true]) test(`a ship returning from cover ${overri
     assert.equal(s.rackProgress, 0);
 });
 
-for (const cancel of ['none','clear','destroy','despawn','capture','dock']) test(`career sensor return after ${cancel}`, t=>{
+for (const cancel of ['none','clear','destroy','despawn','ejection','dock']) test(`career sensor return after ${cancel}`, t=>{
     const {s}=fixture(t);
     delete s.playerSeesShip;s.arena=undefined;s.tmpRadarPlayer=s.tmpA;s.tmpRadarPos=s.tmpB;
     const ship=s.ships[0];ship.playerSensorAwareness=1;
@@ -140,10 +140,10 @@ for (const cancel of ['none','clear','destroy','despawn','capture','dock']) test
     if(cancel==='clear')s.clearTarget();
     if(cancel==='destroy')ship.hull=0;
     if(cancel==='despawn')s.ships=[];
-    if(cancel==='capture')ship.captured=true;
+    if(cancel==='ejection')ship.poweredDown=true;
     if(cancel==='dock')ship.stationDock={phase:'docked'};
     s.maintainTargetLock();
-    s.ships=[ship];Object.assign(ship,{position:[100,0,0],hull:100,captured:false,stationDock:undefined});
+    s.ships=[ship];Object.assign(ship,{position:[100,0,0],hull:100,poweredDown:false,stationDock:undefined});
     s.maintainTargetLock();assert.equal(s.save.player.currentTargetId,cancel==='none'?ship.id:undefined);
 });
 
@@ -190,7 +190,7 @@ test('a visible 2250 km hostile can be reacquired wherever cycling would keep it
     assert.equal(s.save.player.currentTargetId,ship.id);
 });
 
-for (const change of ['surrender','neutral','power-down']) test('losing contact across a change of allegiance or prize state: '+change, t => {
+for (const change of ['surrender','neutral','power-down']) test('losing contact across a change of allegiance or power state: '+change, t => {
     const {s,ship,step}=trackingFixture(t);
     s.selectTarget('ship',ship.id);
     ship.position[0]=100000;step();

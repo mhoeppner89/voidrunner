@@ -82,14 +82,14 @@ export function patrolGreeting(s,ship) {
     const spoken=s.sayPilotLine(ship,pickLine(s,ship,rep>=ALLIED_REPUTATION?'friendly':'cold',{ship:shipName(s)}),{tier:'ambient'});
     if(spoken && rep>=ALLIED_REPUTATION)s.patrolReplyWindow={shipId:ship.id,until:s.save.world.time+12};
 }
-export function rememberPilot(s,ship,kind) {
+export function rememberPilot(s,ship,kind,{escapedPod=false}={}) {
     if(!ship || !quietSpace(s) || isTutorialActive(s.save) || ship.hull<=0 || ship.captured
         || ship.encounterId && (!ship.warrantMark || kind !== 'fled') || ship.nestId || ship.capitalClass || ship.tutorialEnemy || ship.faction!=='pirates'
         || !['ace','veteran'].includes(ship.pilot?.tier))return false;
     const world=s.save.world;
     if(world.rival && !ship.rival || ship.rivalDeparted)return false;
-    if(!ship.hostile && !(ship.surrendered && ship.fleeing))return false;
-    if(kind==='fled' && !ship.rival && (ship.playerHullDamage??0)<ship.maxHull*.5)return false;
+    if(!escapedPod && !ship.hostile && !(ship.surrendered && ship.fleeing))return false;
+    if(!escapedPod && kind==='fled' && !ship.rival && (ship.playerHullDamage??0)<ship.maxHull*.5)return false;
     const item=primary(ship)?.item;
     if(!item)return false;
     const warrant=ship.missionId && s.save.activeMissions.find(m=>m.id===ship.missionId && m.kind==='bounty');
@@ -105,7 +105,7 @@ export function rememberPilot(s,ship,kind) {
     r.lastSystem=s.save.player.systemId;r.zone=targetZone(s);r.lastKind=kind;
     r.drive=!!ship.crippled;r.guns=!!ship.gunsDamaged;r.active=null;
     if(kind==='fled' && warrant)warrant.escapedVisit=true;
-    if(kind==='fled')transmit(s,ship,pickLine(s,ship,'escape'));
+    if(!escapedPod && kind==='fled')transmit(s,ship,pickLine(s,ship,'escape'));
     world.localContractOffersDirty=true;
     return true;
 }

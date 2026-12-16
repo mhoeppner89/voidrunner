@@ -1,5 +1,9 @@
 Original prompt: Review and revise all equipment names for ambiguity and visible tiers.
 
+Follow-up: career ejection and escape pod recovery (0.8.2sv).
+- The pilot's defeat settles the bounty. The pod and abandoned ship have separate lifetimes and checkpoints. Ash Moth's pod waits for collection before the second Balor.
+- The muted cockpit check, voice cue lists and test logs are under `output/ejection/`.
+
 Follow-up: career faction memory, recurring pirate opponents, four wing orders and fighter gun wear (0.8.2rn). The gameplay measurements and review captures are in `output/gameplay-depth/`.
 
 Follow-up: load station meshes by system (0.8.2rm).

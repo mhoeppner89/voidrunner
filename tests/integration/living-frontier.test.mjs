@@ -146,8 +146,10 @@ test('a nest pays once after all defenders are gone, persists losses, and keeps 
     resumed.destroyShip(leader,'player');
     assert.equal(save.activeMissions.length,1);
     const before = save.player.credits;
-    for(const h of resumed.ships) if(h.hull>0) resumed.surrenderShip(h, {action:'down'});
-    assert.equal(save.player.credits - before, reward);
+    const guards=resumed.ships.filter(h=>h.hull>0);
+    const bounties=guards.reduce((n,h)=>n+h.bountyValue,0);
+    for(const h of guards) resumed.ejectPilot(h);
+    assert.equal(save.player.credits - before, reward+bounties);
     assert.equal(save.activeMissions.length, 0);
     assert.equal(world.bountyKills.filter(name => name === nest.targetName).length, 1);
     assert.equal(recentDeed(save, 'patron').kind, 'cleared');

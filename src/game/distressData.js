@@ -708,7 +708,9 @@ export function normalizeDistressActors(candidate) {
             gunsDamaged: raw.gunsDamaged === true,
             driveWear: Math.max(0, finite(raw.driveWear, 0)),
             crippled: raw.crippled === true,
-            destroyed: raw.destroyed === true || raw.captured === true,
+            destroyed: raw.destroyed === true,
+            captured: raw.captured === true,
+            poweredDown: raw.poweredDown === true,
             surrendered: raw.surrendered === true,
         });
     }

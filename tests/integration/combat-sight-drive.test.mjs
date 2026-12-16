@@ -69,20 +69,18 @@ function battle(arena){
  const hit=(origin,amount=ship.maxHull*.2)=>s.damageShip(ship,amount,'player',[0,0,-40],WEAPONS.pulse,origin);
  return {s,ship,hit};
 }
-test('only exposed rear hull wears the drive, in both modes, and only career pilots yield and board',()=>{
+test('only exposed rear hull wears the drive, in both modes, and only career pilots eject',()=>{
  for(const mode of [undefined,{run:true}]){
   const {s,ship,hit}=battle(mode),base=ship.combatFit.stats;ship.shield=1;
   hit([0,0,0]);assert.ok(!ship.driveWear,'shield overflow');
   hit([0,0,-70],3);hit([30,0,-40],3);assert.ok(!ship.driveWear,'nose and flank');assert.ok(!ship.surrendered);
   hit([0,0,0]);assert.ok(ship.crippled);
   const stats=s.npcFlightStats(ship);assert.ok(stats.acceleration<base.acceleration*.5);assert.equal(stats.maxSpeed,base.maxSpeed*.5);
-  assert.equal(stats.maxSpeed,stats.afterburnSpeed);const credits=s.save.player.credits;
-  if(mode){
-   assert.ok(!ship.surrendered&&!ship.fleeing&&!ship.poweredDown);assert.ok(!s.boardable(ship));
-   s.updateBoarding(2.1);assert.ok(!ship.captured);continue;
-  }
-  assert.ok(ship.surrendered&&ship.poweredDown&&s.boardable(ship));
-  s.save.player.position=[0,0,0];s.updateBoarding(2.1);assert.ok(ship.captured);assert.equal(s.save.player.credits-credits,Math.round(1.2*ship.bountyValue));assert.equal(s.monitorStatus,'CAPTURED');
+  assert.equal(stats.maxSpeed,stats.afterburnSpeed);
+  ship.aiRng=()=>0;
+  hit([0,0,0],1);
+  assert.equal(!!ship.derelict,!mode);
+  assert.equal(s.pickups.length,mode?0:1);
  }
 });
 test('reduced damage effects suppress camera impulses and rapid clips share a cooldown',()=>{

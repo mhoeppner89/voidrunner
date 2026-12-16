@@ -36,12 +36,16 @@ function spawnPatrolShip(s,index,position,state){
         for(const field of patrolFields)ship[field]=state[field];
         ship.jumpArrivalAt=undefined;
         ship.searchHold=!!(ship.inspection||ship.search);
+        if(state.surrendered || state.poweredDown || state.captured || state.claimed){
+            s.migrateDerelict(ship,state.captured || state.claimed);
+            return null;
+        }
     }else s.renderer.spawnHyperdriveStreak?.(position,ship.velocity,undefined,ship.id);
     return ship;
 }
 const patrolFields=['inspection','search','resolvedPlayerLast','lastResolvedPlayer','playerAwareness','playerIdentified','hostile','targetId','name'];
 function patrolState(ship){
-    if(!ship || ship.hull<=0 || ship.captured)return null;
+    if(!ship || ship.hull<=0 || ship.derelict)return null;
     const state=snapshot(ship);
     for(const field of patrolFields)state[field]=ship[field];
     return state;
@@ -54,7 +58,7 @@ function tickRelay(s,c,dt){
             return;
         }
         // An attacked patrol remains in the normal crime/combat simulation.
-        for(const ship of s.relayPatrol)if(ship && !ship.hostile && !ship.surrendered)depart(s,ship);
+        for(const ship of s.relayPatrol)if(ship && !ship.hostile && !ship.surrendered && !ship.derelict)depart(s,ship);
         s.relayPatrol=undefined;
         delete c.patrol;
         c.cleared=true;
@@ -127,7 +131,7 @@ function banner(s,title,line){
     s.ui.showObjectiveBanner?.({kicker:t('The Last Call'),title:t(title),line:t(line),ms:6500});
 }
 function strip(s,ship,status,progress,tone='hostile'){
-    if(s.boardingShipId || s.save.world.time<(s.storyDisplayAt??0))return;
+    if(s.save.world.time<(s.storyDisplayAt??0))return;
     s.storyDisplayAt=s.save.world.time+.1;
     s.ui.setObjectiveStrip?.({name:ship.name,status,hull:ship.hull/ship.maxHull,
         shield:ship.maxShield?ship.shield/ship.maxShield:0,progress,tone});

@@ -47,14 +47,13 @@ export const ADVENTURE_DIALOGUES={
         drones:{text:pair("Ich komme wieder mit. Deine Abbaudrohne ist schon an Bord. Am markierten Felsen startest du sie mit {ui.mine}. Sie bringt das Erz in deinen Frachtraum. Beim Start des Hyperdrives kehrt sie automatisch zurück, also keine Sorge.","I will come along again. Your mining drone is already aboard. At the marked rock, launch it with {ui.mine}. It brings ore into your hold. When you engage hyperdrive, they return automatically, so do not worry."),choices:[end('Ich nehme den Vertrag an.','I will accept the contract.')]},
     }},
     combat:{start:'scrapper',nodes:{
-        scrapper:{text:pair("Nur ein Pirat in einer rostigen Balor – davon lassen wir uns nicht einschüchtern. Das Universum kann gefährlich sein, aber das schaffst du. Bleib in Bewegung und richte dein Visier auf den Gegner. Die Schilde fangen einige Treffer ab. Danach wird die Hülle beschädigt. Viele Piraten ergeben sich dann oder versuchen abzuhauen.","Just one pirate in a rusty Balor — we will not let that intimidate us. The universe can be dangerous, but you can handle this. Keep moving and bring the enemy into your sights. The shields absorb a few hits; after that, the hull takes damage. Many pirates will surrender or try to run once that happens."),next:'weapons'},
+        scrapper:{text:pair("Nur ein Pirat in einer rostigen Balor – davon lassen wir uns nicht einschüchtern. Das Universum kann gefährlich sein, aber das schaffst du. Bleib in Bewegung und richte dein Visier auf den Gegner. Die Schilde fangen einige Treffer ab. Danach wird die Hülle beschädigt.","Just one pirate in a rusty Balor — we will not let that intimidate us. The universe can be dangerous, but you can handle this. Keep moving and bring the enemy into your sights. The shields absorb a few hits; after that, the hull takes damage."),next:'weapons'},
         weapons:{text:pair('Feuer, wenn er durch dein Visier fliegt. Lass den Abzug los, wenn die Energie knapp wird.','Fire when he crosses your sights. Release the trigger when your energy runs low.'),next:'targeting'},
         targeting:{text:pair('Der Pirat ist schon angewählt. Wähle ein anderes Schiff in deinem Sichtfeld oder über den rechten Monitor. Dort siehst du auch seine Schilde und seine Hülle.','The pirate is already selected. To select another ship, pick it out in view or cycle targets with the right monitor. Its shields and hull appear there too.'),next:'wing'},
         wing:{text:pair("Ich geb dir Deckung und bleibe in der Nähe. Sag mir, wenn ich ein anderes Manöver fliegen soll.","I will cover you and stay close. Give me new orders if you want me to change tactics."),choices:[end('Los geht’s.','Let’s do this.')]},
     }},
-    surrender:{start:'stop',nodes:{
-        stop:{text:pair('Er hat aufgegeben. Du kannst aufhören zu feuern.','He has surrendered. You can stop firing.'),next:'capture'},
-        capture:{text:pair('Flieg bis auf 400 km an ihn heran und bleib zwei Sekunden in der Nähe. Dann entert ihn unsere Prisenmannschaft. Lebend bringt er mehr Kopfgeld als ein Wrack, und seine Fracht gehört dir. Von seinen Modulen hat allerdings nicht jedes den Kampf überstanden.','Fly within 400 km and stay close for two seconds, and our prize crew boards him. Alive he pays more bounty than a wreck, and his cargo is yours. Not every module of his made it through the fight, though.'),choices:[end('Verstanden.','Understood.')]},
+    ejection:{start:'pod',nodes:{
+        pod:{text:pair('Er ist ausgestiegen! Sammle seine Rettungskapsel ein. Lebend bringt er zwanzig Prozent mehr Kopfgeld.','He punched out! Pick up his escape pod. Bringing him in alive pays an extra twenty percent.'),choices:[end('Verstanden.','Understood.')]},
     }},
     loot:{start:'find',nodes:{
         find:{text:pair('Gut gemacht! Aus dem Wrack kannst du manchmal noch einige Teile oder die Fracht retten und später einbauen oder verkaufen.','Well done! You can sometimes recover equipment or cargo from a wreck and install or sell it later.'),choices:[
@@ -123,11 +122,3 @@ export const ADVENTURE_DIALOGUES={
         rin:{text:pair("Rin prüft schon die nächste Spur. Halt auch du die Augen offen, verdiene Geld und pass auf dich auf. Das Sprungtor ist wieder offen – wohin du fliegst, entscheidest du.","Rin is already checking the next lead. Keep your eyes open too, earn some money and take care of yourself. The jump gate is open again — where you fly is up to you."),choices:[end('Melde dich, sobald du etwas weißt.','Call when you know something.')]},
     }},
 };
-
-// The loot lesson remains the same after an execution, but Rin does not
-// congratulate the player for killing a pilot who had already surrendered.
-ADVENTURE_DIALOGUES['loot-surrender-killed']={start:'reproach',nodes:{
-    ...ADVENTURE_DIALOGUES.loot.nodes,
-    reproach:{text:pair('Das war etwas extrem, findest du nicht? Er hatte aufgegeben!','That was a little extreme, don’t you think? He had surrendered!'),next:'find'},
-    find:{...ADVENTURE_DIALOGUES.loot.nodes.find,text:pair('Aus dem Wrack kannst du manchmal noch einige Teile oder die Fracht retten und später einbauen oder verkaufen.','You can sometimes recover equipment or cargo from a wreck and install or sell it later.')},
-}};

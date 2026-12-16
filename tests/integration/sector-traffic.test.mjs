@@ -184,19 +184,20 @@ test('the Brigid recovery frigate clears Unity Shipworks with its League escorts
     flyToTransfer(game,lead);
 });
 
-test('surrendered escorts and seized cargo stay off the later legs of the same sailing', () => {
+test('lost escorts and fleeing traders stay off the later legs of the same sailing', () => {
     const game = session(), serviceId = 'argent-vesper-ore-orders';
     game.hyperdriveInterceptIds = new Set();
     game.chatterOpen = () => false;
     const first = timetable(game,'meridian').find(c => c.service?.id === serviceId && !c.reverse && c.id === 'meridian-verge-point');
     const convoy = visit(game,first);
     const lost = game.ships.find(ship => ship.convoyLeader === convoy && ship.hullId === 'legionary');
-    game.surrenderShip(lost,{action:'down'});
+    game.persistSave=()=>{};
+    game.ejectPilot(lost,'pirate');
     game.ships.length = 0;
     const gate = timetable(game,'meridian').find(c => c.service?.id === serviceId && !c.reverse && c.id === 'meridian--argent-point');
     const arriving = visit(game,gate);
     assert.deepEqual(game.ships.filter(s => s.convoyLeader === arriving).map(s => s.hullId),['lancer']);
-    game.surrenderShip(arriving,{action:'down'});
+    game.surrenderShip(arriving,{action:'flee'});
     const stock = game.save.world.market['foundry-exchange'].ore;
     const before = stock.supply;
     game.ships.length = 0;

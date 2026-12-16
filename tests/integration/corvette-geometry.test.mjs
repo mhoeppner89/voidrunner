@@ -93,7 +93,7 @@ test('both broadside barrels receive projectile hits across traverse and elevati
     }
 });
 
-test('surrendered Drover displays boarding instructions', () => {
+test('a disabled Drover remains an active capital contact', () => {
     const {session,save} = tutorialFixture();
     save.player.dockedAt = undefined;
     save.player.position = [0,0,1000];
@@ -109,8 +109,8 @@ test('surrendered Drover displays boarding instructions', () => {
     session.targetEdge = () => undefined;
     session.getTargetRef = () => ({kind:'ship', id:ship.id, position:ship.position});
     const {target} = session.buildHudModel();
-    assert.equal(target.boardable, true);
-    assert.equal(target.readout, t('SURRENDERED · CLOSE IN TO BOARD'));
+    assert.ok(!target.surrendered && !target.derelict);
+    assert.ok(target.capitalSubtarget);
 });
 
 test('Shardbelt raid gunboat clears the field and arrives in sight', () => {

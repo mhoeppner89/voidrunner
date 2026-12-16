@@ -82,7 +82,7 @@ export function interruptedBattle(save) {
         if (m.battle && m.battle.suspendedAt == null) return m;
 }
 const scalarFields = ['hull','shield','energy','driveWear','gunWear','shieldDelay','fireCooldown','missileCooldown',
-    'boardingProgress','playerHullDamage','bountyValue','lifetime','gunBurstPauseUntil'];
+    'playerHullDamage','bountyValue','lifetime','gunBurstPauseUntil'];
 const flags = ['surrendered','fleeing','poweredDown','gunsDamaged','crippled','walletPaid','cargoEjected'];
 
 export function snapshot(ship) {
@@ -334,7 +334,7 @@ function stage(s,job,slots,positions,restoring = false) {
             warrantMark:i === 0 && !job.factionPatrol && job.kind !== 'nest',
             id:'contract-'+job.id+'-'+i, playerIdentified:true, mugCapable:false, dark:false, cargo:{}});
         if(story){
-            ship.unmarked=ship.dark=true;
+            ship.noSurrender=ship.unmarked=ship.dark=true;
             ship.name=ship.recognitionName=t('Unmarked raider')+' '+(i+1);
             if(i===2)ship.cargo[SCRIP]=3;
         }
@@ -350,7 +350,21 @@ function stage(s,job,slots,positions,restoring = false) {
             ship.maxShield = ship.shield = ship.maxShield * DUEL_DURABILITY;
             ship.combatFit.resources.shield = ship.shield;
         }
-        if (state) restoreShip(ship,state);
+        if (state) {
+            restoreShip(ship,state);
+            if (state.surrendered || state.poweredDown || state.captured || state.claimed) {
+                // Older saves kept prizes in the live roster. Retire the slot
+                // without replaying the kill or generating another pod.
+                const bit=1<<i;
+                b.survivors[i]=null;
+                b.loot|=bit;
+                const paid=state.captured || state.claimed || Boolean(b.paid&bit);
+                if (ship.warrantMark && !(b.resolved&bit)) b.legacyMark=paid?'paid':'open';
+                b.resolved|=bit;
+                s.migrateDerelict(ship,paid);
+                continue;
+            }
+        }
         if (fighting(ship)) {
             group.push(ship);
             if (job.laneFrom) s.hyperdriveInterceptIds.add(ship.id);
@@ -423,6 +437,14 @@ export function startBattle(s,job,preferred) {
         recordSortieEncounter(s.save,job.kind === 'raid' ? 'raid' : 'mission',job.id);
     }
     s.waveOwner = job;
+    if (job.battle.legacyMark) {
+        const paid=job.battle.legacyMark==='paid';
+        delete job.battle.legacyMark;
+        release(s,job);
+        if (paid) s.save.activeMissions=s.save.activeMissions.filter(m=>m.id!==job.id);
+        else s.settleWarrant({missionId:job.id,pilot:job.pilot,name:job.targetName});
+        return true;
+    }
     checkpointBattle(s);
     return true;
 }
@@ -482,16 +504,13 @@ export function tickBattle(s) {
     showBearing(s,b.warning);
 }
 
-export function resolveBattleSlot(s,ship,credited,surrender = false) {
+export function resolveBattleSlot(s,ship,credited) {
     const job = s.waveOwner;
     if (!job || job.id !== ship.encounterId) return;
     const b = job.battle, i = ship.encounterSlot, bit = 1 << i;
-    if (!surrender) {
-        b.survivors[i] = null;
-        b.loot |= bit;
-        if (credited) b.paid |= bit;
-    } else b.survivors[i] = snapshot(ship);
-    if (ship.warrantMark && surrender) return;
+    b.survivors[i] = null;
+    b.loot |= bit;
+    if (credited) b.paid |= bit;
     if (b.resolved & bit) return;
     b.resolved |= bit;
     if (credited) b.participated = true;

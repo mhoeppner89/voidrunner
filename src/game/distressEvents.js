@@ -74,9 +74,6 @@ const nowOf = session => Number(session.save?.world?.time) || 0;
 const eventWrecks = (session, active) => Object.values(session.save.world.combatWrecks ?? {}).filter(entry => entry.distressEventId === active.id);
 const eventShip = (session, active, key) => session.ships.find(ship => ship.distressEventId === active.id && ship.distressActor === key);
 const liveEventShips = (session, active, filter = () => true) => session.ships.filter(ship => ship.distressEventId === active.id && ship.hull > 0 && filter(ship));
-// A hull that struck its colours or was taken as a prize is out of the fight
-// even though it still has hit points. Boarding a raider must count exactly
-// like killing it, or the event never resolves and the reward is never paid.
 const outOfFight = ship => !ship || ship.hull <= 0 || ship.surrendered === true || ship.captured === true || ship.poweredDown === true;
 const eventRaiders = (session, active) => session.ships.filter(ship => ship.distressEventId === active.id && ship.distressRole === 'pirate' && !outOfFight(ship));
 
@@ -634,7 +631,7 @@ export const DistressMethods = {
             rotation: [...ship.rotation],
             velocity: [...ship.velocity],
             destroyed: ship.hull <= 0 || ship.captured === true,
-            surrendered: Boolean(ship.surrendered),
+            surrendered: Boolean(ship.surrendered && !ship.fleeing),
         };
         const index = active.actors.findIndex(actor => actor.key === snapshot.key);
         if (index < 0) active.actors.push(snapshot);
@@ -736,24 +733,15 @@ export const DistressMethods = {
                 ship.shield = Math.min(ship.maxShield, Math.max(0, snapshot.shield ?? 0));
                 if (snapshot.rotation?.length === 4) ship.rotation = [...snapshot.rotation];
                 if (snapshot.velocity?.length === 3) ship.velocity = [...snapshot.velocity];
-                if (snapshot.surrendered) {
-                    ship.surrendered = true;
-                    ship.hostile = false;
-                    ship.authorizedTarget = false;
-                    ship.poweredDown = true;
+                if (snapshot.surrendered || snapshot.poweredDown || snapshot.captured) {
+                    snapshot.destroyed=true;
+                    this.migrateDerelict(ship,snapshot.captured);
+                    continue;
                 }
             }
-            // A prisoner stays a prisoner across a reload: re-arming the hull
-            // here would undo the boarding the pilot already paid for.
-            const prisoner = snapshot?.surrendered === true;
-            const hostile = !prisoner && ship.distressRole === 'pirate' && (active.variant !== 'trap' || active.progress?.exposed === true);
+            const hostile = ship.distressRole === 'pirate' && (active.variant !== 'trap' || active.progress?.exposed === true);
             ship.hostile = hostile;
             ship.authorizedTarget = hostile;
-            if (prisoner) {
-                ship.surrendered = true;
-                ship.poweredDown = true;
-                ship.standingDown = true;
-            }
             if (entry.neutral) {
                 ship.hostile = false;
                 ship.authorizedTarget = false;
@@ -795,7 +783,7 @@ export const DistressMethods = {
                 ship.authorizedTarget = false;
                 ship.velocity.fill(0);
             }
-            if (active.variant === 'convoy' && entry.role === 'pirate' && !prisoner) {
+            if (active.variant === 'convoy' && entry.role === 'pirate') {
                 ship.hostile = true;
                 ship.authorizedTarget = true;
                 ship.poweredDown = false;
@@ -1051,7 +1039,7 @@ export const DistressMethods = {
         if (!active || active.id !== ship.distressEventId) return;
         if (active.variant === 'sighting' && ship.distressActor === 'mark') {
             active.progress.defeated = true;
-            active.progress.claimed = ship.captured || attackerId === 'player';
+            active.progress.claimed = attackerId === 'player';
         }
         this.snapshotDistressActor(active, ship);
         this.setDistressMonitor(active);
@@ -1345,7 +1333,7 @@ export const DistressMethods = {
             return;
         }
         if (active.variant === 'convoy') {
-            // Captured or surrendered raiders count as cleared, exactly like
+            // Ejected pilots count as cleared, exactly like
             // the ones the pilot shot down.
             const raiders = eventRaiders(this, active);
             const victims = liveEventShips(this, active, ship => ship.distressRole !== 'pirate');

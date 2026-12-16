@@ -6,6 +6,7 @@ import {fractureLeaves} from './shipWreckFx.js';
 import {seededRandom} from './random.js';
 import {hullVsAsteroid,hullVsBox,hullVsSphere} from './hullCollision.js';
 
+export const retireWreck=(age,distanceSq)=>age>=600 || distanceSq>3000**2;
 const profiles=new Map();
 const axis=new T.Vector3(),delta=new T.Quaternion(),normal=new T.Vector3(),arm=new T.Vector3();
 const terrainContact={},inverse=new T.Quaternion();
@@ -175,7 +176,7 @@ export function advanceCover(session,dt,margin){
     for(let i=active.length-1;i>=0;i--){
         const b=active[i],p=b.position;
         b.age+=dt;
-        if(!session.arena&&(b.age>=600||p.distanceToSquared(axis.fromArray(session.save.player.position))>3000**2)){
+        if(!session.arena&&retireWreck(b.age,p.distanceToSquared(axis.fromArray(session.save.player.position)))){
             retire(session,i);continue;
         }
         b.prevPosition.copy(p);b.prevRotation.copy(b.rotation);

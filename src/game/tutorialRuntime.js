@@ -1,3 +1,4 @@
+import {restoreEjections} from './careerEjection.js';
 import {groupRadio} from './combatRadio.js';
 import {wingOrderGate} from './wingOrders.js';
 import {paulAvailable} from './storyCampaign.js';
@@ -259,12 +260,18 @@ export const TutorialRuntimeMethods={
                     const partner=partners[index%size];
                     if(partner)ship.tutorialPursuit=partner.id;
                 }
-                if(ash&&q.flags.firstRaiderSurrendered){
-                    ship.hull=ship.maxHull*.4;ship.shield=0;ship.surrendered=true;ship.hostile=false;ship.poweredDown=true;ship.fleeing=false;ship.targetId=undefined;
-                    if(Array.isArray(q.flags.firstRaiderSurrenderPosition))ship.position.splice(0,3,...q.flags.firstRaiderSurrenderPosition);
-                    ship.velocity.splice(0,3,0,0,0);
+                if(ash && (q.flags.firstRaiderSurrendered || q.flags.firstRaiderEjected)){
+                    // Old lessons and a tow that cleared space both need a
+                    // recoverable pod, never a second kill or bounty.
+                    if(Array.isArray(q.flags.firstRaiderSurrenderPosition))
+                        ship.position.splice(0,3,...q.flags.firstRaiderSurrenderPosition);
+                    ship.hull=ship.maxHull*.25;
+                    ship.velocity.fill(0);
+                    q.flags.firstRaiderEjected=true;
+                    delete q.flags.firstRaiderSurrendered;
+                    this.ejectPilot(ship,'environment',true);
+                    return [];
                 }
-
                 if(encounter==='mining'&&q.stepId==='raider-standoff'){ship.holdFire=true;ship.pursuitHoldFire=true;ship.demandUntil=Number.MAX_SAFE_INTEGER;ship.destination=[...ship.position];}
                 if(patrol){ship.tutorialPatrol=true;ship.hostile=true;ship.destination=ship.position.map((v,a)=>v+(a===0?-3200:a===2?1800:0));ship.task={kind:'travel'};}
             }
@@ -277,6 +284,10 @@ export const TutorialRuntimeMethods={
         const q=getTutorialQuest(this.save);if(!isTutorialActive(this.save)||!this.renderer||this.save.player.dockedAt)return;
         const encounter=['raider-standoff','defeat-raider'].includes(q.stepId)?'mining':q.stepId==='rescue-paul'?'rescue':q.stepId==='hide-patrol'?'patrol':q.stepId==='black-box-fight'?'black-box':undefined;
         if(!encounter||encounter!=='mining'&&this.activeInstanceId!=='mourning-line')return;
+        if (encounter==='mining' && q.flags.firstRaiderEjected && !q.flags['defeated-mining-0']) {
+            restoreEjections(this);
+            if (this.pickups.some(p=>p.tutorialLoot && p.life>0)) return;
+        }
         this.ensureTutorialCompanion();
         return this.spawnTutorialEncounter(encounter,roster(q,encounter))[0];
     },
@@ -444,12 +455,12 @@ export const TutorialRuntimeMethods={
         if(s==='defeat-raider'){
             const enemy=this.ensureTutorialEnemy();if(enemy&&!enemy.surrendered){enemy.holdFire=false;enemy.pursuitHoldFire=false;enemy.demandUntil=0;enemy.targetId='player';}
             this.save.player.mode='combat';this.utilityActive=false;this.introduceCampaignWingOrders();
-            this.playTutorialBriefing(q.flags.firstRaiderSurrendered?'surrender':'combat');
+            this.playTutorialBriefing(q.flags.firstRaiderEjected?'ejection':'combat');
         }
         if(['rescue-paul','black-box-fight','hide-patrol'].includes(s)){q.flags.encounterStartedAt=this.save.world.time;this.ensureTutorialCompanion();this.ensureTutorialEnemy();}
         if(s==='rescue-paul')this.ui.showPilotLine?.('Paul',t('Mayday! Balors on my tail by the cruiser. I could use a hand!'),'ally',12000,true);
         if(s==='talk-paul')this.playTutorialBriefing('paul-rescue');
-        if(s==='land-mining'&&q.flags.tutorialLootWreckId)this.playTutorialBriefing(q.flags.firstRaiderKilledAfterSurrender?'loot-surrender-killed':'loot');
+        if(s==='land-mining'&&q.flags.tutorialLootWreckId)this.playTutorialBriefing('loot');
         if(s==='carrier-wait')q.flags.carrierWaitStartedAt=this.save.world.time;
         if(s==='return-helix')this.playTutorialBriefing('paul-clear');
         if(s==='hide-patrol'){this.ensureTutorialHidePosition();this.playTutorialBriefing('paul-hide');}
@@ -468,7 +479,7 @@ export const TutorialRuntimeMethods={
         if(isTutorialGuided(this.save)){this.hyperdriveEncounterAt=null;this.beamAmbushNextAt=0;}
         this.ensureTutorialEquipment();this.ensureTutorialDelivery();this.ensureTutorialMiningContract();
         this.voice?.step(q.stepId);
-        if(!this.save.player.dockedAt){if(!['earn-standing','raider-standoff','defeat-raider','hide-patrol','talk-paul','return-mining'].includes(q.stepId))this.setTutorialDestination(this.tutorialSummary().destinationId);this.ensureTutorialCompanion();this.ensureTutorialEnemy();if(q.stepId==='hide-patrol')this.ensureTutorialHidePosition();this.ensureTutorialFieldTarget();if(q.stepId==='talk-paul')this.playTutorialBriefing('paul-rescue');if(q.stepId==='defeat-raider')this.playTutorialBriefing(q.flags.firstRaiderSurrendered?'surrender':'combat');if(q.stepId==='land-mining'&&this.save.world.combatWrecks?.[q.flags.tutorialLootWreckId])this.playTutorialBriefing(q.flags.firstRaiderKilledAfterSurrender?'loot-surrender-killed':'loot');}
+        if(!this.save.player.dockedAt){if(!['earn-standing','raider-standoff','defeat-raider','hide-patrol','talk-paul','return-mining'].includes(q.stepId))this.setTutorialDestination(this.tutorialSummary().destinationId);this.ensureTutorialCompanion();this.ensureTutorialEnemy();if(q.stepId==='hide-patrol')this.ensureTutorialHidePosition();this.ensureTutorialFieldTarget();if(q.stepId==='talk-paul')this.playTutorialBriefing('paul-rescue');if(q.stepId==='defeat-raider')this.playTutorialBriefing(q.flags.firstRaiderEjected?'ejection':'combat');if(q.stepId==='land-mining'&&this.save.world.combatWrecks?.[q.flags.tutorialLootWreckId])this.playTutorialBriefing('loot');}
         if(!this.save.player.dockedAt&&['hide-patrol','return-helix'].includes(q.stepId))this.playTutorialBriefing(q.stepId==='hide-patrol'?'paul-hide':'paul-clear');
         if(!this.save.player.dockedAt&&q.stepId==='deliver-black-box'&&q.flags.paulInvited&&!q.flags.paulDeparted)this.playTutorialBriefing('paul-farewell');
         this.queueTutorialMaraCall();return this.tutorialSummary();
@@ -550,7 +561,7 @@ export const TutorialRuntimeMethods={
             if(p.throttle>.01||Math.hypot(...p.velocity)>=12)return say('stop','Set thrust to zero inside the hangar.');
             return say('hidden','Stay hidden while the patrol passes.');
         }
-        if(s==='defeat-raider'&&q.flags.firstRaiderSurrendered&&!q.flags['defeated-mining-0'])return say('capture','Fly within 400 km of the pirate and hold there for two seconds to board.');
+        if(s==='defeat-raider'&&q.flags.firstRaiderEjected&&!q.flags['defeated-mining-0'])return say('pod','Fly into the escape pod or use your tractor beam.');
         if(['raider-standoff','defeat-raider','rescue-paul','black-box-fight'].includes(s)
             && !this.ships.some(ship=>ship.id===p.currentTargetId && ship.hull>0 && ship.hostile && !ship.surrendered))
             return say('select-raider','Select the raider as your target.');
@@ -601,7 +612,7 @@ export const TutorialRuntimeMethods={
         }
         if(s==='raider-standoff'&&now-(q.flags.standoffStartedAt??now)>=FIRST_STANDOFF_SECONDS)this.handleTutorialEvent('standoff-ended');
         if(s==='defeat-raider'||s==='hide-patrol')this.ensureTutorialEnemy();
-        if(s==='defeat-raider'&&!q.flags['briefingShown-'+(q.flags.firstRaiderSurrendered?'surrender':'combat')])this.playTutorialBriefing(q.flags.firstRaiderSurrendered?'surrender':'combat');
+        if(s==='defeat-raider'&&!q.flags['briefingShown-'+(q.flags.firstRaiderEjected?'ejection':'combat')])this.playTutorialBriefing(q.flags.firstRaiderEjected?'ejection':'combat');
         if(['rescue-paul','black-box-fight'].includes(s)){
             const encounter=s==='rescue-paul'?'rescue':'black-box',count=roster(q,encounter).length;
             this.ensureTutorialEnemy();if(Array.from({length:count},(_,i)=>q.flags[`defeated-${encounter}-${i}`]).every(Boolean))this.handleTutorialEvent('encounter-cleared',{encounter});

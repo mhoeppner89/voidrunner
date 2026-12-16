@@ -87,19 +87,19 @@ test('a reusable vessel name cannot be mistaken for a remembered hostile pilot',
     first.ejectCargo = () => {};
     first.transferCredits = () => {};
     first.chatterOpen = () => false;
-    const pilot = first.spawnShip('patrol', [0,0,0], undefined, undefined, undefined, {faction:'alliance'});
+    const pilot = first.spawnShip('trader', [0,0,0], undefined, undefined, undefined, {faction:'alliance'});
     pilot.aiRng = () => 0;
-    first.surrenderShip(pilot);
+    first.surrenderShip(pilot,{action:'flee'});
     assert.ok(first.save.world.surrenderedTo[pilot.recognitionName]);
     assert.equal(first.save.world.surrenderedTo[pilot.name], undefined);
 
     const returning = fixture();
     returning.save.player.reputation.alliance = -50;
     returning.save.world.surrenderedTo = {...first.save.world.surrenderedTo};
-    assert.equal(returning.spawnShip('patrol', [0,0,0], undefined, undefined, undefined, {faction:'alliance'}).recognizesPlayer, true);
+    assert.equal(returning.spawnShip('trader', [0,0,0], undefined, undefined, undefined, {faction:'alliance'}).recognizesPlayer, true);
 
     const unrelated = fixture();
     unrelated.save.player.reputation.alliance = -50;
     unrelated.save.world.surrenderedTo = {[pilot.name]:'captured'};
-    assert.equal(unrelated.spawnShip('patrol', [0,0,0], undefined, undefined, undefined, {faction:'alliance'}).recognizesPlayer, false);
+    assert.equal(unrelated.spawnShip('trader', [0,0,0], undefined, undefined, undefined, {faction:'alliance'}).recognizesPlayer, false);
 });

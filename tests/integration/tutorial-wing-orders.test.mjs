@@ -305,7 +305,7 @@ test('the story companion is disabled at one hull and returns when the fight is 
 
 test('the target readout names the locked ship\'s manoeuvre in one word',()=>{
     const {save,session,wing,putEnemy}=fixture('defeat-raider');
-    // Story states first: a surrendered or captured pilot, or the dark
+    // Story states first: a fleeing pilot or an empty hull, or the dark
     // companion herself, read as states — not as combat manoeuvres.
     const foe=putEnemy(500);
     assert.equal(session.shipActionWord(foe),'ATTACKING','a locked hostile firing on someone reads as attacking');
@@ -313,9 +313,9 @@ test('the target readout names the locked ship\'s manoeuvre in one word',()=>{
     assert.equal(session.shipActionWord(foe),'HUNT','a hostile with no lock is hunting');
     foe.surrendered=true;foe.hostile=false;foe.targetId=undefined;
     assert.equal(session.shipActionWord(foe),'YIELDING');
-    foe.surrendered=false;foe.captured=true;
+    foe.surrendered=false;foe.derelict=true;
     assert.equal(session.shipActionWord(foe),'ADRIFT');
-    foe.captured=false;
+    foe.derelict=false;
     // The powered-down companion is OFFLINE, never ATTACKING.
     wing.poweredDown=true;
     assert.equal(session.shipActionWord(wing),'OFFLINE');

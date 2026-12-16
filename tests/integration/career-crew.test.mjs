@@ -64,7 +64,7 @@ test('Attack respects negotiations, delayed hits, dark running and a forced retr
     s.wingOrderCommand('aggressive');
     s.updateAttackAI=()=>{};s.resolveNpcCollisions=()=>{};
     const step=()=>s.updateShip(wing,1/60,s.tmpShipPlayer.fromArray(s.save.player.position));
-    for(const key of ['mug','pendingMug','inspection','standingDown','captured','surrendered']){
+    for(const key of ['mug','pendingMug','inspection','standingDown','derelict','surrendered']){
         enemy[key]=true;
         step();
         assert.equal(wing.targetId,undefined,key);
@@ -200,20 +200,23 @@ test('the receipt names a confirmed victory after a mid-flight checkpoint',async
     assert.equal(save.wing.pilots[0].sorties,11);
 });
 
-test('the player alone captures a prize, sharing the 1.2x award exactly once',async()=>{
+test('a wingman forces ejection and shares both the bounty and pod bonus exactly once',async()=>{
     const s=career();hire(s.save);
     await s.launch();
     const wing=s.ships.find(a=>a.crewPilot);
     const enemy=s.spawnShip('pirate',[...wing.position]);
-    Object.assign(enemy,{surrendered:true,poweredDown:true,bountyValue:1000});
+    Object.assign(enemy,{shield:0,hull:enemy.maxHull*.25,aiRng:()=>0,bountyValue:1000});
     const before=s.save.player.credits;
+    s.damageShip(enemy,1,wing.id);
+    assert.equal(s.save.player.credits-before,900);
+    assert.equal(s.save.player.stats.kills,0);
+    const pod=s.pickups.find(p=>p.source==='escapePod');
     s.damageShip(enemy,1e6,wing.id);
-    assert.ok(s.claimSurrendered(enemy));
-    s.damageShip(enemy,1e6,wing.id);
-    assert.equal(s.claimSurrendered(enemy),false);
+    s.collectPickup(pod);
+    s.collectPickup(pod);
     assert.equal(s.save.player.credits-before,1080);
     assert.equal(s.save.wing.pay,120);
-    assert.ok(enemy.captured&&enemy.hull>0);
+    assert.ok(enemy.derelict&&enemy.hull>0);
 });
 
 test('the pilot remembers a rival who downed them until the next successful radio call',async()=>{
