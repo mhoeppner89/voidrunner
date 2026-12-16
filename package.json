@@ -14,6 +14,7 @@
     "test:browser:arena": "node tests/browser/arena-progression.mjs",
     "test:browser:multiplayer": "node tests/browser/multiplayer-links.mjs && node tests/browser/multiplayer-gameplay.mjs",
     "test:browser:multiplayer-bots": "node tests/browser/multiplayer-bots.mjs",
+    "serve": "python3 tools/maintenance/serve.py",
     "host:multiplayer": "node tools/multiplayer/serve.mjs",
     "test:browser:controller-setup": "node tests/browser/controller-setup.mjs",
     "test:browser:controller": "node tests/browser/controller.mjs",

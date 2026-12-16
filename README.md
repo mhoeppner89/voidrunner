@@ -160,8 +160,10 @@ Occasionally raiders attack a port outside Helios Verge. Two local fighters defe
 Use Node.js 22.15 or newer and Python 3. Serve the project from its root:
 
 ```sh
-python3 -m http.server 4192
+npm run serve
 ```
+
+It serves on port 4192 (`npm run serve -- 4300` picks another). Avoid plain `python3 -m http.server`: it accepts only five waiting connections, and large scenes then load only partly.
 
 Open `http://127.0.0.1:4192/game.html`. Spectator mode: `game.html?mode=observer`.
 

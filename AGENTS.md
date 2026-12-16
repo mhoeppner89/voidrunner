@@ -268,6 +268,7 @@
 
 - Every runtime release bumps `GAME_VERSION` in `src/game/ui.js` AND the `CACHE` constant in `sw.js` (service worker must invalidate or phones serve stale builds). Update `README.md` and `CHANGELOG.md`. Repository-only maintenance does not require a runtime version bump.
 - Headless Chrome lives at `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome` on this machine; kill stale servers with `pkill -f "http.server 4173"` before running probes.
+- Serve checkouts with `npm run serve [port]` (`tools/maintenance/serve.py`, backlog 256). Plain `python3 -m http.server` refuses connections beyond five queued requests, so tier III scenes intermittently loaded blank or failed with "Failed to fetch dynamically imported module".
 - **Chrome must never be spawned with its cwd inside a nested worktree** (`.worktrees/*`): the CDP browser level then hangs (`Target.createTarget` timeout) even with the sandbox flags. Pin the spawn: `spawn(chromePath, [...], { cwd: '/Users/mhoeppner/Desktop/Voidrunner', stdio: [...] })`.
 - **All probes must spawn headless Chrome with `--no-sandbox --disable-gpu-sandbox`** (added to every `tools/playtest/probes/*.mjs` spawn). Without them, Chrome's child-process sandbox collides with the outer session sandbox: DevTools accepts connections but `Runtime.evaluate` never resolves and probes hang silently. If a new probe is written, copy the spawn flags from an existing probe; Node's global WebSocket transport works again once those flags are present.
 
