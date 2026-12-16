@@ -17,6 +17,7 @@ import {yieldStartup} from './startupWork.js';
 import {arenaSite} from './arenaSites.js';
 import {LAUNCHERS} from './weapons.js';
 import {battleState,isRunCapital,tickBattle} from './arenaBattle.js';
+import {interruptFieldTactic} from './combatTactics.js';
 import {ARENA_COUNTDOWN_SECONDS} from './jumpArrival.js';
 const clone=x=>JSON.parse(JSON.stringify(x));
 // A hired wingman flies patrol doctrine on the Free Merchants' colours. That
@@ -43,6 +44,27 @@ const WINGMAN_OFFSET_SCALE=110;
 // recomputed from the wing's live position every tick, so it never arrives and
 // simply keeps leaving the fight until the order changes.
 const WINGMAN_BREAK_DISTANCE=2400;
+const ARENA_GUARD={station:500,defend:900,leash:1200};
+function guardCapital(session,ship){
+ const leader=ship.arenaGuard;
+ if(leader.hull<=0||leader.arenaJumped||leader.poweredDown){
+  if(ship.destination===ship.formationPoint)ship.destination=undefined;
+  ship.arenaGuard=ship.formationPoint=undefined;
+  return false;
+ }
+ // After breaking pursuit, get back to the convoy before taking another call.
+ const distance=wingOrderPilotDistance(ship,leader.position);
+ if(distance>ARENA_GUARD.leash)ship.guardReturning=true;
+ else if(distance<=ARENA_GUARD.station)ship.guardReturning=false;
+ const attacker=leader.combatThreatUntil>session.save.world.time?leader.combatThreatId:undefined;
+ const target=ship.guardReturning?undefined:session.arenaThreatTarget(leader,ARENA_GUARD.defend,attacker);
+ if(ship.targetId!==target){
+  session.clearSearch(ship);
+  interruptFieldTactic(session,ship);
+  ship.targetId=target;
+ }
+ return true;
+}
 // Cache the best bomber for one second. A held lock still releases immediately
 // when it leaves the pilot's band. New locks obey the normal acquisition gate.
 function escortBomber(session,wing,transport){
@@ -291,14 +313,16 @@ export const ArenaRunMethods={
  },
  // The nearest legal mark for a wave opponent: the pilot, or a living wingman
  // that has closed closer. Squared distances only — this runs per enemy per tick.
- arenaThreatTarget(ship){
+ arenaThreatTarget(ship,range=Infinity,attacker){
+  if(attacker==='player')return 'player';
   const p=this.save.player;let best='player',bestDistance=(ship.position[0]-p.position[0])**2+(ship.position[1]-p.position[1])**2+(ship.position[2]-p.position[2])**2;
   for(const wing of this.ships){
    if(!wing.arenaRunWingman||wing.hull<=0||wing.poweredDown)continue;
+   if(wing.id===attacker)return wing.id;
    const distance=(ship.position[0]-wing.position[0])**2+(ship.position[1]-wing.position[1])**2+(ship.position[2]-wing.position[2])**2;
    if(distance<bestDistance){bestDistance=distance;best=wing.id;}
   }
-  return best;
+  return bestDistance<=range*range?best:undefined;
  },
  // Standing orders are keep-doing-it doctrine rather than a one-shot command:
  // they are re-applied every frame, so a wingman that drifts back into the
@@ -503,7 +527,7 @@ export const ArenaRunMethods={
   if(this.save.player.hull<=0)return;
   for(const ship of this.ships)if(ship.arenaRunEnemy&&ship.hull>0&&!ship.arenaExit){
    ship.fleeing=false;ship.holdFire=false;
-   if(ship.arenaJumpPoint)continue;
+   if(ship.arenaJumpPoint||ship.arenaGuard&&guardCapital(this,ship))continue;
    if(ship.arenaObjectiveAttacker&&this.runBattle.target?.hull>0){ship.targetId=this.runBattle.target.id;continue;}
    if(ship.targetId!=='player'&&!this.livingWingmanId(ship.targetId))ship.targetId=this.arenaThreatTarget(ship);
   }

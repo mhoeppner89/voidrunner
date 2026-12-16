@@ -106,17 +106,17 @@ export const RUN_ACTS=[
     {...group(veteran('torsas',1),veteran('speedster'),novice('speedster')),limit:4},
     {...group(veteran('mule'),veteran('torsas',1),veteran('speedster',1)),limit:4}]),
   level("Claim jumpers","shardbelt-heart","The claims crews call for armed escorts inside the heart tunnel.",[
-    group(veteran('prospector'),novice('wayfarer')),
+    group(veteran('prospector'),novice('wayfarer'),novice('wayfarer')),
     group(novice('prospector'),veteran('torsas',1)),
-    group(veteran('prospector'),veteran('wayfarer'),veteran('wayfarer'))]),
+    {...group(veteran('prospector'),veteran('wayfarer'),veteran('wayfarer'),veteran('wayfarer'),veteran('wayfarer')),limit:5}]),
   level("Convoy","pale-rings","Break through the convoy screen. Destroy the Njord or both engines before it jumps.",[
     group(veteran('prospector'),veteran('torsas'),veteran('mule')),
-    group(capital('drover','novice'),veteran('wayfarer'),veteran('speedster')),
-    {...group(veteran('torsas'),novice('wayfarer')),at:40}],{objective:{kind:'stop',label:'Stop the Njord',done:'Njord stopped',failed:'Njord escaped',seconds:150}}),
+    {...group(capital('drover','novice'),veteran('wayfarer'),veteran('wayfarer'),veteran('speedster')),guard:true,limit:4},
+    {...group(veteran('torsas'),novice('wayfarer'),novice('wayfarer')),at:40,limit:6}],{objective:{kind:'stop',label:'Stop the Njord',done:'Njord stopped',failed:'Njord escaped',seconds:150}}),
   level("Brigid","mourning-center","Intercept the Brigid and its escorts. Its drone hangar supplies repairs.",[
     group(novice('mule'),veteran('torsas')),
     group(veteran('atlas')),
-    group(capital('caravan','veteran'),veteran('speedster'))]),
+    {...group(capital('caravan','veteran'),veteran('speedster')),guard:true}]),
   level("Red Brigid","verge-lanes","Red Brigid launches four Balors. Disable its hangars to stop replacements.",[
     group(veteran('demon'),novice('speedster')),
     group(capital('rookery','veteran')),

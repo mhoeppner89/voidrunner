@@ -8249,10 +8249,11 @@ export class GameSession extends FieldCollision {
             if(ship.convoyDistress&&this.chatterOpen()&&this.sayPilotLine(ship,t(ship.variant==='caravan'?'Brigid taking heavy fire. Escorts, cover our turn!':'Convoy under attack. All escorts engage!')))ship.convoyDistress=false;
         }else if(updateCarrierRecovery(this,ship,dt)){
             this.updateSensorAwareness(ship,dt);
-        }else if(ship.convoyLeader&&(!ship.targetId||regroup)&&ship.convoyLeader.hull>0&&!ship.surrendered&&!ship.derelict
+        }else if(ship.arenaGuard&&!ship.targetId
+            ||ship.convoyLeader&&(!ship.targetId||regroup)&&ship.convoyLeader.hull>0&&!ship.surrendered&&!ship.derelict
             &&(regroup||!(ship.combatThreatUntil>this.save.world.time))){
             this.updateSensorAwareness(ship,dt);
-            const leader=ship.convoyLeader,slot=ship.formationSlot;
+            const leader=ship.arenaGuard??ship.convoyLeader,slot=ship.formationSlot;
             if (leader.schedule?.isPad && (leader.stationDock || leader.stationQueue)) {
                 const berth = leader.schedule.berth;
                 this.tmpD.fromArray(berth.gate).addScaledVector(this.tmpE.fromArray(berth.outward), 300 + Math.abs(slot)*100).toArray(ship.formationPoint);
@@ -10651,7 +10652,7 @@ export class GameSession extends FieldCollision {
             }
         }
         if (inFormation) {
-            const v = ship.convoyLeader.velocity;
+            const v = (ship.arenaGuard ?? ship.convoyLeader).velocity;
             const closing = Math.max(0, position.distanceTo(destination) - 4) * .5;
             travelSpeed = Math.min(ship.speed, Math.hypot(v[0], v[1], v[2]) + closing);
         }

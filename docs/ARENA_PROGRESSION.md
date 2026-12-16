@@ -9,7 +9,8 @@ The 25-level run uses at most three authored groups per level. Encounters build 
    - **Warning:** about 5 s before a group arrives, the existing reinforcement marker shows its entry and a two-second navy and amber card appears on the own-ship monitor. The warning is logged, BREAK takes priority, and pilots can continue speaking. The group uses the marked entry even if the pilot approaches it. An obstruction shifts the arrival to the nearest clear spot.
    - **Where it enters:** groups use the stage's reinforcement entries.
 2. **What is in the air matters more than the total.** Later levels add better pilots, heavier ships and stronger escorts.
-   - At most **three hostile fighters** at a time until Act V. Level 6 allows four at a time. Act V also allows four, excluding the frigate and launched fighters.
+   - The usual cap is **three hostile fighters** through Act IV and four in Act V. Capitals and carrier launches do not count.
+   - Level 6 allows four fighters. Level 7’s final group requires five open slots. Level 8 allows four fighters when the Njord arrives and six for the final group, which can arrive 40 seconds after the Njord with all three escorts still flying.
    - In Act V, at most two aces at a time.
    - A group whose arrival would break these limits waits until it fits, even past its timer.
 3. **The curve.**
@@ -58,8 +59,8 @@ The arrows mark authored arrivals. N, V and A stand for novice, veteran and ace.
 | 4 | Hit and run | acheron-horizon | Loki N → Red Njord Barrage V + Loki N | Destroy Barrage |
 | 5 | Red Njord | redwake-belt | Balor V (1) + Loki N → Morrigan V (1) + Balor N + Balor N → Red Njord V + Balor V (1) + Balor V (1) | Destroy Red Njord |
 | 6 | Freight lane | foundry-lanes | Argo N + Loki V (1) + Loki N → Freya V (1) + Loki V + Loki N → Argo V + Freya V (1) + Loki V (1) | Clear |
-| 7 | Claim jumpers | shardbelt-heart | Gaia V + Hestia N → Gaia N + Freya V (1) → Gaia V + Hestia V + Hestia V | Clear |
-| 8 | Convoy | pale-rings | Gaia V + Freya V + Argo V → Njord N + Hestia V + Loki V → Freya V + Hestia N | Stop Njord |
+| 7 | Claim jumpers | shardbelt-heart | Gaia V + Hestia N ×2 → Gaia N + Freya V (1) → Gaia V + Hestia V ×4 | Clear |
+| 8 | Convoy | pale-rings | Gaia V + Freya V + Argo V → Njord N + Hestia V ×2 + Loki V → Freya V + Hestia N ×2 | Stop Njord |
 | 9 | Brigid | mourning-center | Argo N + Freya V → Atlas Hauler V → Brigid V + Loki V | Clear |
 | 10 | Red Brigid | verge-lanes | Morrigan V + Loki N → Red Brigid V → Balor V + Balor N | Destroy carrier and launched fighters |
 | 11 | Patrol shift | acheron-horizon | Tyr V (1) + Loki N → Tyr V + Loki V → Tyr V + Thor V + Loki N | Clear |

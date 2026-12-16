@@ -355,6 +355,16 @@ function arrive(session,battle,specs,anchor) {
         if(spec.attackObjective){ship.arenaObjectiveAttacker=true;ship.targetId=battle.target?.id;}
     }
     groupRadio(flight);
+    if(battle.groups[battle.group]?.guard){
+        // Share formation steering without enrolling the capital in career
+        // convoy speed limits or delayed relief calls.
+        const slots=[-1,1,-2];
+        let index=0;
+        for(const escort of flight)if(!escort.capitalClass){
+            Object.assign(escort,{arenaGuard:battle.target,formationPoint:[0,0,0],formationSpacing:150,
+                formationSlot:slots[index++],targetId:undefined});
+        }
+    }
     const picket=flight.find(ship=>ship.variant==='picket');
     if(picket){
         let slot=-1;

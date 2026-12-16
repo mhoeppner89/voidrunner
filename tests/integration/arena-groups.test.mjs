@@ -54,6 +54,79 @@ test('Freight lane sends three groups of three with up to four fighters in fligh
  advance(s,.02);assert.equal(s.runBattle.group,2);assert.equal(opponents(s).length,4);
  assert.deepEqual(opponents(s)[1].position,point);assert.equal(cards.length,1);
 });
+test('Claim jumpers doubles the Hestias and admits all five final fighters together',()=>{
+ const s=stage(7),b=s.runBattle;
+ assert.deepEqual(b.groups.map(g=>g.enemies.map(e=>[e.hullId,e.tier,e.missiles??0])),[
+  [['prospector','veteran',0],['wayfarer','novice',0],['wayfarer','novice',0]],
+  [['prospector','novice',0],['torsas','veteran',1]],
+  [['prospector','veteran',0],...Array(4).fill(['wayfarer','veteran',0])],
+ ]);
+ assert.equal(opponents(s).length,3);
+ opponents(s).slice(1).forEach(ship=>ship.hull=0);advance(s,10);advance(s,5);
+ assert.equal(b.group,2);assert.equal(opponents(s).length,3);
+ opponents(s).slice(1).forEach(ship=>ship.hull=0);advance(s,10);assert.ok(!b.warning);
+ opponents(s)[0].hull=0;advance(s,1);advance(s,5);
+ assert.equal(b.group,3);assert.equal(opponents(s).length,5);
+});
+test('Convoy admits the Njord with one survivor and the final group 40 seconds later with all escorts alive',()=>{
+ const s=stage(8),b=s.runBattle;
+ assert.deepEqual(b.groups.map(g=>g.enemies.map(e=>[e.hullId,e.tier,e.missiles??0])),[
+  [['prospector','veteran',0],['torsas','veteran',0],['mule','veteran',0]],
+  [['drover','novice',0],['wayfarer','veteran',0],['wayfarer','veteran',0],['speedster','veteran',0]],
+  [['torsas','veteran',0],['wayfarer','novice',0],['wayfarer','novice',0]],
+ ]);
+ const [first,...rest]=opponents(s);rest.forEach(ship=>ship.hull=0);advance(s,10);advance(s,5);
+ assert.equal(b.group,2);assert.equal(opponents(s).length,5);assert.ok(!first.arenaGuard);
+ first.hull=0;advance(s,34.99);assert.ok(!b.warning);advance(s,.01);assert.ok(b.warning);
+ advance(s,5);assert.equal(b.lastArrival-b.primaryAt,40);assert.equal(b.group,3);
+ assert.equal(opponents(s).length,7);
+ assert.deepEqual(opponents(s).filter(ship=>ship.arenaGuard===b.target).map(ship=>ship.hullId),['wayfarer','wayfarer','speedster']);
+});
+for(const level of [8,9]){
+ test('level '+level+' guards hold the flanks, answer hits and return inside the leash',()=>{
+  const s=reachPrimary(stage(level)),leader=s.runBattle.target,guards=opponents(s).filter(ship=>ship!==leader);
+  assert.equal(guards.length,level===8?3:1);
+  assert.ok(guards.every(ship=>ship.arenaGuard===leader));
+  s.tmpShipPos=new THREE.Vector3();s.pilotLineHistory=new Map();
+  const gap=ship=>new THREE.Vector3(...ship.position).distanceTo(new THREE.Vector3(...leader.position));
+  const fly=()=>{
+   const p=new THREE.Vector3(...s.save.player.position);
+   if(level===8)s.updateShip(leader,1/60,p);
+   for(const guard of guards)s.updateShip(guard,1/60,p);
+   advance(s,1/60);
+  };
+  distanceFromBoss(s,4000);
+  for(let i=0;i<60*15;i++){
+   fly();
+   for(const guard of guards)assert.ok(!guard.targetId&&gap(guard)<500);
+  }
+  if(level===8)assert.ok(Math.abs(s.runBattle.remaining-135)<.01);
+  distanceFromBoss(s,901);advance(s,.1);assert.ok(guards.every(ship=>!ship.targetId));
+  s.damageShip(leader,5,'player');advance(s,.1);
+  assert.ok(guards.every(ship=>ship.targetId==='player'));
+  advance(s,3);assert.ok(guards.every(ship=>!ship.targetId));
+  distanceFromBoss(s,899);advance(s,.1);assert.ok(guards.every(ship=>ship.targetId==='player'));
+  const [guard]=guards;
+  guard.position=[leader.position[0]+1201,...leader.position.slice(1)];
+  advance(s,.01);assert.ok(!guard.targetId);
+  for(let i=0;i<60*35&&gap(guard)>500;i++){
+   distanceFromBoss(s,850);
+   assert.ok(!guard.targetId);
+   s.updateShip(guard,1/60,new THREE.Vector3(...s.save.player.position));advance(s,1/60);
+  }
+  assert.ok(gap(guard)<=500);assert.equal(guard.targetId,'player');
+ });
+}
+test('the veteran Loki fights freely after Brigid is gone',()=>{
+ for(const jumped of [false,true]){
+  const s=reachPrimary(stage(9)),leader=s.runBattle.target,escort=opponents(s).find(ship=>ship!==leader);
+  assert.equal(escort.hullId,'speedster');assert.equal(escort.pilot.tier,'veteran');
+  distanceFromBoss(s,3000);advance(s,.1);assert.ok(!escort.targetId);
+  if(jumped)leader.arenaJumped=true;
+  else leader.hull=0;
+  advance(s,.1);assert.ok(!escort.arenaGuard);assert.equal(escort.targetId,'player');
+ }
+});
 function distanceFromBoss(s,distance){
  const [x,y,z]=s.runBattle.target.position;
  s.save.player.position=[x+distance,y,z];
@@ -125,7 +198,7 @@ test('Act I timer warns after 40 s. The next pair waits until both fighters fit'
  assert.deepEqual(opponents(duel).map(ship=>ship.hullId),['demon']);
 });
 test('a later act sends a fitting solo reinforcement after 60 seconds with two survivors',()=>{
- const s=stage(7);s.runBattle.groups[2].enemies=s.runBattle.groups[2].enemies.slice(0,1);opponents(s)[0].hull=0;advance(s,10);advance(s,5);
+ const s=stage(7);s.runBattle.groups[2].enemies=s.runBattle.groups[2].enemies.slice(0,1);opponents(s).slice(1).forEach(ship=>ship.hull=0);advance(s,10);advance(s,5);
  assert.equal(s.runBattle.group,2);
  opponents(s)[0].hull=0;assert.equal(opponents(s).length,2);
  advance(s,54.99);assert.equal(s.runBattle.warning,null);

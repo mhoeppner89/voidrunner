@@ -16,7 +16,7 @@ test('every authored group fits its act, including hard-mode promotions',()=>{
   const battle=battleState(wave,index,hard);
   for(const group of battle.groups){
    const fighters=group.enemies.filter(e=>!e.capital);
-   assert.ok(fighters.length<=battle.limit,wave.name);
+   assert.ok(fighters.length<=(group.limit??battle.limit),wave.name);
    assert.ok(fighters.filter(e=>e.tier==='ace').length<=battle.aceLimit,wave.name);
   }
  }

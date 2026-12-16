@@ -62,6 +62,16 @@ for(const level of [8,13])test('crippled Drover keeps half cruise on level '+lev
  }
  assert.equal(d.engineThrust,.5);assert.ok(vec(d.position).distanceTo(vec(d.arenaJumpPoint))/(d.arenaCruise*d.engineThrust)<300.01);
 });
+test('Brigid’s Loki engages a nearby wingman or a distant attacker and ignores a powered-down wingman',()=>{
+ const s=stage(9),leader=reach(s),wing=s.ships.find(ship=>ship.arenaRunWingman);
+ const escort=opp(s).find(ship=>ship!==leader);
+ const offset=x=>vec(leader.position).add(new T.Vector3(x,0,0)).toArray();
+ s.save.player.position=offset(1500);wing.position=offset(890);tick(s,.1);
+ assert.equal(escort.targetId,wing.id);
+ wing.position=offset(1100);tick(s,.1);assert.ok(!escort.targetId);
+ s.damageShip(leader,5,wing.id);tick(s,.1);assert.equal(escort.targetId,wing.id);
+ s.powerDownRunWingman(wing);tick(s,.1);assert.ok(!escort.targetId);
+});
 test('aggressive escort reassesses armed bombers by distance to the transport and releases out of range',()=>{
  const s=stage(13),d=s.runBattle.target,w=s.ships.find(x=>x.arenaRunWingman),first=opp(s).find(x=>x.arenaObjectiveAttacker);
  opp(s).filter(x=>x!==first).forEach(x=>x.hull=0);
