@@ -10,7 +10,7 @@ The 25-level run uses at most three authored groups per level. Encounters build 
    - **Where it enters:** groups use the stage's reinforcement entries.
 2. **What is in the air matters more than the total.** Later levels add better pilots, heavier ships and stronger escorts.
    - The usual cap is **three hostile fighters** through Act IV and four in Act V. Capitals and carrier launches do not count.
-   - Level 6 allows four fighters. Level 7’s final group requires five open slots. Level 8 allows four fighters when the Njord arrives and six for the final group, which can arrive 40 seconds after the Njord with all three escorts still flying.
+   - Level 6 allows four fighters. Level 7’s final group requires five open slots. Level 8 allows four fighters when the Njord arrives and six for the final group, which can arrive 40 seconds after the Njord with all three escorts still flying. Level 9 allows four fighters for its second group and for the Brigid with its three guarding Lokis.
    - In Act V, at most two aces at a time.
    - A group whose arrival would break these limits waits until it fits, even past its timer.
 3. **The curve.**
@@ -61,7 +61,7 @@ The arrows mark authored arrivals. N, V and A stand for novice, veteran and ace.
 | 6 | Freight lane | foundry-lanes | Argo N + Loki V (1) + Loki N → Freya V (1) + Loki V + Loki N → Argo V + Freya V (1) + Loki V (1) | Clear |
 | 7 | Claim jumpers | shardbelt-heart | Gaia V + Hestia N ×2 → Gaia N + Freya V (1) → Gaia V + Hestia V ×4 | Clear |
 | 8 | Convoy | pale-rings | Gaia V + Freya V + Argo V → Njord N + Hestia V ×2 + Loki V → Freya V + Hestia N ×2 | Stop Njord |
-| 9 | Brigid | mourning-center | Argo N + Freya V → Atlas Hauler V → Brigid V + Loki V | Clear |
+| 9 | Brigid | mourning-center | Argo N + Freya V + Loki V → Atlas Hauler V + Freya V (1) + Loki N → Brigid V + Loki V ×3 | Clear |
 | 10 | Red Brigid | verge-lanes | Morrigan V + Loki N → Red Brigid V → Balor V + Balor N | Destroy carrier and launched fighters |
 | 11 | Patrol shift | acheron-horizon | Tyr V (1) + Loki N → Tyr V + Loki V → Tyr V + Thor V + Loki N | Clear |
 | 12 | Courier run | crucible | Tyr V (1) + Loki V → Thor V (1) + Loki V + Tyr V → Thor V + Tyr V + Loki V | Clear |

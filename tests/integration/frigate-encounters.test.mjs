@@ -342,9 +342,11 @@ test('a fleeing Caravan denies repairs to the attacker even before it turns host
     s.damageShip(c,c.maxShield*.55,'player',c.position);assert.ok(c.convoyEscape);assert.equal(repairTargetEligible(s,c,p),false);
     c.targetId=undefined;c.combatThreatUntil=0;assert.notEqual(selectRepairTarget(s,c,{}),p);
 });
-test('level 9 ends with Brigid and a veteran Loki',()=>{
+test('level 9 ends with Brigid and three veteran Lokis',()=>{
     assert.deepEqual(RUN_WAVES[8].groups.map(group=>group.enemies.map(e=>[e.hullId,e.tier])),[
-        [['mule','novice'],['torsas','veteran']],[['atlas','veteran']],[['caravan','veteran'],['speedster','veteran']],
+        [['mule','novice'],['torsas','veteran'],['speedster','veteran']],
+        [['atlas','veteran'],['torsas','veteran'],['speedster','novice']],
+        [['caravan','veteran'],['speedster','veteran'],['speedster','veteran'],['speedster','veteran']],
     ]);
 });
 test('Brigid releases reserves and doubles contact repairs once, across repairs and reload',()=>{

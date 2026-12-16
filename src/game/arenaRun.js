@@ -114,9 +114,9 @@ export const RUN_ACTS=[
     {...group(capital('drover','novice'),veteran('wayfarer'),veteran('wayfarer'),veteran('speedster')),guard:true,limit:4},
     {...group(veteran('torsas'),novice('wayfarer'),novice('wayfarer')),at:40,limit:6}],{objective:{kind:'stop',label:'Stop the Njord',done:'Njord stopped',failed:'Njord escaped',seconds:150}}),
   level("Brigid","mourning-center","Intercept the Brigid and its escorts. Its drone hangar supplies repairs.",[
-    group(novice('mule'),veteran('torsas')),
-    group(veteran('atlas')),
-    {...group(capital('caravan','veteran'),veteran('speedster')),guard:true}]),
+    group(novice('mule'),veteran('torsas'),veteran('speedster')),
+    {...group(veteran('atlas'),veteran('torsas',1),novice('speedster')),limit:4},
+    {...group(capital('caravan','veteran'),veteran('speedster'),veteran('speedster'),veteran('speedster')),guard:true,limit:4}]),
   level("Red Brigid","verge-lanes","Red Brigid launches four Balors. Disable its hangars to stop replacements.",[
     group(veteran('demon'),novice('speedster')),
     group(capital('rookery','veteran')),

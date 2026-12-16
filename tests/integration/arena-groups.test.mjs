@@ -85,7 +85,7 @@ test('Convoy admits the Njord with one survivor and the final group 40 seconds l
 for(const level of [8,9]){
  test('level '+level+' guards hold the flanks, answer hits and return inside the leash',()=>{
   const s=reachPrimary(stage(level)),leader=s.runBattle.target,guards=opponents(s).filter(ship=>ship!==leader);
-  assert.equal(guards.length,level===8?3:1);
+  assert.equal(guards.length,3);
   assert.ok(guards.every(ship=>ship.arenaGuard===leader));
   s.tmpShipPos=new THREE.Vector3();s.pilotLineHistory=new Map();
   const gap=ship=>new THREE.Vector3(...ship.position).distanceTo(new THREE.Vector3(...leader.position));
@@ -117,7 +117,7 @@ for(const level of [8,9]){
   assert.ok(gap(guard)<=500);assert.equal(guard.targetId,'player');
  });
 }
-test('the veteran Loki fights freely after Brigid is gone',()=>{
+test('the veteran Lokis fight freely after Brigid is gone',()=>{
  for(const jumped of [false,true]){
   const s=reachPrimary(stage(9)),leader=s.runBattle.target,escort=opponents(s).find(ship=>ship!==leader);
   assert.equal(escort.hullId,'speedster');assert.equal(escort.pilot.tier,'veteran');
