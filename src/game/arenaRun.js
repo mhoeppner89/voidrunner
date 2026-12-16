@@ -374,24 +374,24 @@ export function runOffers(save){
  }
  for(const key of ['offense','survival','handling']){if(key==='offense'&&offers.length)continue;const id=pickForFit(save,candidates[key].filter(id=>!offers.includes(id)),rng);if(id)offers.push(id);}
  while(offers.length<3){const id=pickForFit(save,Object.values(candidates).flat().filter(id=>!offers.includes(id)),rng);if(!id)break;offers.push(id);}
- if(p.hull<=getEffectiveShipStats(p).hull*.8)offers.splice(2,1,'repair');
- // A long run can own every upgrade a hull can take, leaving nothing eligible.
- // The stage must never be empty: startRunWave needs a chosen reward, so offer a
- // three service choices instead of stranding the sortie.
- // Energy refills between levels, so the old resupply service is no longer offered;
- // a saved offer still resolves below.
- for(const id of ['repair','rearm'])if(offers.length<3&&!offers.includes(id))offers.push(id);
+ // Draws hold equipment only (owner): Skip draw always repairs half the hull,
+ // reloads every launcher and raises the next rarity, so the old repair and
+ // reload services would only take a slot. A hull that owns every upgrade it
+ // can take sees fewer cards and skips. A saved service card is replaced.
  return offers;
 }
-// Preserve the two already-offered items when an old checkpoint has an unnecessary repair.
-export function refreshRunRepairOffer(save){const r=save.arenaRun;if(r.phase!=='prepare'||r.rewardChosen||!r.hullChosen||!r.offers.includes('repair')||save.player.hull<=getEffectiveShipStats(save.player).hull*.8)return;
- const replacement=runOffers(save).find(id=>id!=='repair'&&!r.offers.includes(id));if(replacement)r.offers=r.offers.map(id=>id==='repair'?replacement:id);
+// Preserve the other offers when an old checkpoint still holds a service card.
+const RUN_SERVICES=['repair','rearm','resupply'];
+export function refreshRunRepairOffer(save){const r=save.arenaRun;if(r.phase!=='prepare'||r.rewardChosen||!r.hullChosen||!r.offers.some(id=>RUN_SERVICES.includes(id)))return;
+ const fresh=runOffers(save).filter(id=>!r.offers.includes(id));
+ r.offers=r.offers.map(id=>RUN_SERVICES.includes(id)?fresh.shift():id).filter(Boolean);
+ if(!r.offers.includes(r.selectedReward))r.selectedReward=null;
 }
 export function refreshRunRewardOffers(save){
  const r=save.arenaRun;if(r.phase!=='prepare'||r.rewardChosen||!r.hullChosen)return;
- const highHull=save.player.hull>getEffectiveShipStats(save.player).hull*.8, fresh=runOffers(save);
+ const fresh=runOffers(save);
  const current=(r.offers??[]).map(id=>OUTFIT_ITEMS[id]&&(OUTFIT_ITEMS[id].tier??1)<(hullTier(save.player.shipId)??1)?runRewardItem(save,equipmentBaseId(id)):id);
- const valid=[...new Set(current)].filter(id=>runRewardPlan(save,id)&&!(highHull&&id==='repair'&&!fresh.includes('repair')));
+ const valid=[...new Set(current)].filter(id=>!RUN_SERVICES.includes(id)&&runRewardPlan(save,id));
  for(const id of fresh)if(valid.length<3&&!valid.includes(id))valid.push(id);
  const bossOffer=fresh[0];if(r.wave===RUN_WAVES.length-1&&['torpedo-launcher','mortar','ripper'].includes(equipmentBaseId(bossOffer))&&!valid.includes(bossOffer))valid[0]=bossOffer;
  r.offers=valid.slice(0,3);if(!valid.includes(r.selectedReward))r.selectedReward=null;
