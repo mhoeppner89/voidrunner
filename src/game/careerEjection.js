@@ -33,6 +33,12 @@ export function launchPod(session, ship, tutorial = false) {
     pod.name = ship.name;
     pod.recognitionName = ship.recognitionName ?? ship.name;
     pod.bonus = Math.round((ship.bountyValue ?? 0) * (CAPTURE_BOUNTY_MULTIPLIER - 1));
+    // The pilot's voice outlives the hull. Checkpoint the pending call with
+    // the pod, including one seeded draw so retries never reroll the line.
+    if (!tutorial && !civilian(ship) && ship.voiceId) {
+        pod.plea = {id:pod.id, name:ship.name, faction:ship.faction, portraitIndex:ship.portraitIndex,
+            voiceId:ship.voiceId, pilot:{temperament:ship.pilot.temperament}, roll:ship.proxRng()};
+    }
     if (tutorial) {
         // Keep the lesson recoverable even after the player shoots the hull.
         pod.tutorialLoot = {name:ship.name, hullId:ship.hullId, variant:ship.variant, role:ship.role,

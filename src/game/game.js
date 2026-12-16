@@ -137,7 +137,7 @@ import {FIELD as WARDLINE_FIELD} from './locations/minefieldLayout.js';
 import { asteroidCollisionMesh, asteroidCollisionRadius, generateAsteroidField, buildGraveyardPieces, generateRegionalAsteroidField, generateWreckNodes, graveyardZoneAt, graveyardZoneLabel, GRAVEYARD_MODEL_COLLIDER_MAX_RADIUS, GRAVEYARD_MODEL_WRECKS, REGIONAL_ASTEROID_FIELD_IDS, wreckNodeCollisionRadius } from './worldData.js';
 import { npcFieldObstacles, npcPathBlocked, steerToward } from './npcNav.js';
 import { steerRacePilot } from './raceNavigation.js';
-import {hitDistress, groupRadio, canSpeak, defending, sampleContact, updateCombatRadio, hurtEvent, holdingOwn, openingRange, terrainNear} from './combatRadio.js';
+import {hitDistress, groupRadio, canSpeak, defending, sampleContact, updateCombatRadio, hurtLines, holdingOwn, openingRange, terrainNear} from './combatRadio.js';
 import { PILOT_LINES, pilotMod, rollPilot, TIER_LABELS } from './pilots.js';
 import { setLanguage, t } from './i18n.js';
 import { MUG_CHANCE, SMUGGLE_CHANCE, createSmuggleTask, createTask, rebasePatrolTask, rollNpcCargo, updateShipAI } from './shipAI.js';
@@ -6694,6 +6694,8 @@ export class GameSession extends FieldCollision {
             if (velocity.lengthSq() < .0009) velocity.set(0, 0, 0);
             this.pickupStore.setPosV(pickup.slot, position);
             this.pickupStore.setVelV(pickup.slot, velocity);
+            if (pickup.plea && this.save.player.currentTargetId === pickup.id && player.distanceToSquared(position) <= PROXIMITY_RANGE ** 2)
+                this.maybePodPlea(pickup);
             const canCollect = pickupReady(pickup) && this.save.world.time >= (pickup.collectAfter ?? 0);
             if (enabled && canCollect && pickup.life > 0 && this.save.world.time >= (pickup.retryCollectionAt??0)) {
                 const point = this.tmpP2.set(position.x,position.y,position.z);
@@ -8535,7 +8537,7 @@ export class GameSession extends FieldCollision {
         // Lines already localized at their pool definition pass through
         // unchanged (the catalog key is English; a German string simply has
         // no entry and renders as itself).
-        this.ui.showPilotLine?.(ship.name, t(line), this.shipRelation(ship), 6000, false, ship.faction, ship.portraitIndex,ship.name,ship.id,true,ship.voiceGroup);
+        this.ui.showPilotLine?.(ship.name, t(line), this.shipRelation(ship), 6000, false, ship.faction, ship.portraitIndex,ship.name,ship.id,true,ship.voiceGroup ?? ship.voiceId);
         this.audio?.playComms?.(ship.pilot.temperament);
         return true;
     }
@@ -8706,7 +8708,6 @@ export class GameSession extends FieldCollision {
     // A missed moment is never queued. Only a delivered line uses a slot.
     sayCombatLine(ship, event, lines = PILOT_LINES[ship.pilot.temperament]?.[event]) {
         if (!lines?.length || !canSpeak(ship) || !this.chatterOpen() || this.arena?.observer) return false;
-        if (event === 'distress' && !ship.fleeing) lines = hitDistress;
         const rng = event === 'proximity' ? ship.proxRng : ship.radioRng;
         let index = Math.floor(rng() * lines.length);
         // Openers rotate: never repeat one of the last two openers heard. When
@@ -8732,18 +8733,27 @@ export class GameSession extends FieldCollision {
         ship.combatLines = (ship.combatLines ?? 0) + 1;
         return true;
     }
+    maybePodPlea(pod) {
+        const speaker = pod.plea;
+        const pool = PILOT_LINES[speaker.pilot.temperament]?.plead;
+        if (this.arena || !pool?.length || !this.chatterOpen()) return;
+        const line = pool[voicedIndex(this.voice, speaker, pool, Math.floor(speaker.roll * pool.length))];
+        // voicedIndex normally falls back to subtitles when no take exists.
+        if (!this.voice?.barkTexts?.get(speaker.voiceId)?.has(t(line))) return;
+        if (this.sayPilotLine(speaker, line, {tier: 'ambient'})) {
+            delete pod.plea;
+            this.persistSave();
+        }
+    }
     maybeProximityLine(ship, position, playerPosition) {
         if (this.arena || ship.arenaRunWingman || this.storyLineActive())
             return;
-        // A surrendered pilot pleads once more when the player closes in — a
-        // single follow-up to the surrender line, then silence. No proximity
-        // mutter: a beaten ship has nothing to say but "please". Fires as
-        // soon as the player is within range (no edge tracking), so the plea
-        // lands even if the player was already beside the ship when it gave up.
+        // A surrendered civilian can follow up once, even if the player
+        // was already beside the ship when it gave up.
         if (ship.derelict)
             return;
         if (ship.surrendered) {
-            if (!ship.saidSurrenderPlead && playerPosition.distanceTo(position) <= PROXIMITY_RANGE && this.shipTracksPlayer(ship) && this.chatterOpen()) {
+            if (civilian(ship) && !ship.saidSurrenderPlead && playerPosition.distanceTo(position) <= PROXIMITY_RANGE && this.shipTracksPlayer(ship) && this.chatterOpen()) {
                 ship.saidSurrenderPlead = true;
                 const pool = ship.pilot ? PILOT_LINES[ship.pilot.temperament]?.plead : undefined;
                 if (pool?.length) {
@@ -12038,8 +12048,8 @@ export class GameSession extends FieldCollision {
             }
         }
         if (credited && hullDamaged && ship.hostile && ship.hull > 0 && !ship.surrendered) {
-            const event = hurtEvent(ship, hullBeforeHit);
-            if (event) this.sayCombatLine(ship, event);
+            const lines = hurtLines(ship, hullBeforeHit);
+            if (lines) this.sayCombatLine(ship, 'hurt', lines);
         }
         if (ship.hull <= 0)
             this.destroyShip(ship, attackerId, position);

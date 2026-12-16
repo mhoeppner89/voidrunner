@@ -49262,52 +49262,6 @@
       }
     },
     {
-      "id": "pirate-timid-a.pilots.pilot_lines.timid.pressed.0",
-      "speaker": "pirate-timid-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.timid.pressed.0"
-      },
-      "text": {
-        "en": "I'm begging you — break off!",
-        "de": "Ich flehe dich an – brich ab!"
-      },
-      "hash": {
-        "en": "68c7dd690eead866fb64384c13251b312e98b06056be3cdde030af0bfaa5e195",
-        "de": "8f010cde5d892fd0ccbb2f86a5d31da11dec8ad56398997fb015148c9f81ca50"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Ich flehe dich an – brich ab!",
-        "en": "I'm begging you — break off!"
-      }
-    },
-    {
-      "id": "pirate-timid-a.pilots.pilot_lines.timid.pressed.1",
-      "speaker": "pirate-timid-a",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.timid.pressed.1"
-      },
-      "text": {
-        "en": "This isn't worth dying for!",
-        "de": "Dafür sterbe ich nicht!"
-      },
-      "hash": {
-        "en": "0567d0098b281f701fbaf655c3fdb43bc8389533440944ca69faffce1c820e82",
-        "de": "1d7f5215f4297b241ff89f27083324cff4568157f25cd6bf7cf9871f2dcda094"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Dafür sterbe ich nicht!",
-        "en": "This isn't worth dying for!"
-      }
-    },
-    {
       "id": "pirate-timid-a.pilots.pilot_lines.timid.proximity.1",
       "speaker": "pirate-timid-a",
       "context": "radio",
@@ -51474,52 +51428,6 @@
       }
     },
     {
-      "id": "pirate-timid-b.pilots.pilot_lines.timid.pressed.0",
-      "speaker": "pirate-timid-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.timid.pressed.0"
-      },
-      "text": {
-        "en": "I'm begging you — break off!",
-        "de": "Ich flehe dich an – brich ab!"
-      },
-      "hash": {
-        "en": "68c7dd690eead866fb64384c13251b312e98b06056be3cdde030af0bfaa5e195",
-        "de": "8f010cde5d892fd0ccbb2f86a5d31da11dec8ad56398997fb015148c9f81ca50"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Ich flehe dich an – brich ab!",
-        "en": "I'm begging you — break off!"
-      }
-    },
-    {
-      "id": "pirate-timid-b.pilots.pilot_lines.timid.pressed.1",
-      "speaker": "pirate-timid-b",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.timid.pressed.1"
-      },
-      "text": {
-        "en": "This isn't worth dying for!",
-        "de": "Dafür sterbe ich nicht!"
-      },
-      "hash": {
-        "en": "0567d0098b281f701fbaf655c3fdb43bc8389533440944ca69faffce1c820e82",
-        "de": "1d7f5215f4297b241ff89f27083324cff4568157f25cd6bf7cf9871f2dcda094"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Dafür sterbe ich nicht!",
-        "en": "This isn't worth dying for!"
-      }
-    },
-    {
       "id": "pirate-timid-b.pilots.pilot_lines.timid.proximity.1",
       "speaker": "pirate-timid-b",
       "context": "radio",
@@ -53683,52 +53591,6 @@
       "spoken": {
         "de": "Der Kampf ist vorbei – bitte lass mich leben!",
         "en": "The fight's over — please spare me!"
-      }
-    },
-    {
-      "id": "pirate-timid-c.pilots.pilot_lines.timid.pressed.0",
-      "speaker": "pirate-timid-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.timid.pressed.0"
-      },
-      "text": {
-        "en": "I'm begging you — break off!",
-        "de": "Ich flehe dich an – brich ab!"
-      },
-      "hash": {
-        "en": "68c7dd690eead866fb64384c13251b312e98b06056be3cdde030af0bfaa5e195",
-        "de": "8f010cde5d892fd0ccbb2f86a5d31da11dec8ad56398997fb015148c9f81ca50"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Ich flehe dich an – brich ab!",
-        "en": "I'm begging you — break off!"
-      }
-    },
-    {
-      "id": "pirate-timid-c.pilots.pilot_lines.timid.pressed.1",
-      "speaker": "pirate-timid-c",
-      "context": "radio",
-      "register": "urgent",
-      "source": {
-        "file": "src/game/pilots.js",
-        "key": "PILOT_LINES.timid.pressed.1"
-      },
-      "text": {
-        "en": "This isn't worth dying for!",
-        "de": "Dafür sterbe ich nicht!"
-      },
-      "hash": {
-        "en": "0567d0098b281f701fbaf655c3fdb43bc8389533440944ca69faffce1c820e82",
-        "de": "1d7f5215f4297b241ff89f27083324cff4568157f25cd6bf7cf9871f2dcda094"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Dafür sterbe ich nicht!",
-        "en": "This isn't worth dying for!"
       }
     },
     {

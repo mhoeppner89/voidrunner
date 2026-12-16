@@ -129,13 +129,13 @@ test('bravado is a single crossing of 60%, suppressed below 35% and after surren
     }
 });
 
-test('timid calls cross 70% and 45%. A withdrawal line needs an actual retreat',()=>{
+test('timid pilots call mayday at 70% and for help at 45%. Withdrawal requires retreat',()=>{
     const s=flight(),h=s.pilot('timid');
     h.radioRng=()=>.5;
     s.damageShip(h,30,'player');
     assert.equal(s.lines.length,0);
     s.damageShip(h,1,'player');
-    assert.equal(s.lines[0].line,t(PILOT_LINES.timid.pressed[1]));
+    assert.equal(s.lines[0].line,t(PILOT_LINES.timid.distress[0]));
     s.save.world.time=31;
     s.damageShip(h,24,'player');
     assert.equal(s.lines.length,1);
@@ -149,6 +149,27 @@ test('timid calls cross 70% and 45%. A withdrawal line needs an actual retreat',
     s.save.world.time+=360;
     updateCombatRadio(s,fleeing);
     assert.equal(s.lines.length,3);
+});
+
+test('Arena opponents never plead, concede or eject, even at critical hull',()=>{
+    for (const type of ['timid','steady','aggressive','flamboyant']) {
+        const s=flight(), h=s.pilot(type);
+        h.noSurrender=false;
+        h.aiRng=()=>0;
+        for (const damage of [31,10,15,25]) {
+            s.damageShip(h,damage,'player');
+            s.save.world.time+=31;
+        }
+        assert.equal(h.hull,19);
+        assert.ok(!h.surrendered && !h.derelict && !s.pickups.length);
+        const permitted=type==='timid' ? [PILOT_LINES.timid.distress[0],PILOT_LINES.timid.distress[2]]
+            : PILOT_LINES[type].pressed ?? [];
+        assert.deepEqual(s.lines.map(l=>l.line),permitted.slice(0,type==='timid'?2:1).map(line=>t(line)));
+        h.surrendered=true;
+        h.playerAwareness=1;
+        s.maybeProximityLine(h,s.tmpA.fromArray(h.position),s.tmpB.set(0,0,0));
+        assert.ok(!s.lines.some(l=>PILOT_LINES[type].plead?.some(line=>t(line)===l.line)));
+    }
 });
 
 test('loss requires five continuous seconds and the flight shares a 60-second gap',()=>{
@@ -207,7 +228,7 @@ test('budget counts two delivered optional lines and leaves the essential channe
     assert.equal(s.lines.length,2);
     assert.equal(h.aiRng(),control.aiRng());
     assert.equal(h.proxRng(),control.proxRng());
-    assert.ok(s.sayPilotLine(h,PILOT_LINES.flamboyant.plead[0]));
+    assert.ok(s.sayPilotLine(h,PILOT_LINES.flamboyant.taunt[1]));
 });
 
 test('Arena ignores career history, greetings, recognition, proximity, rank and freight',()=>{

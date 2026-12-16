@@ -1,5 +1,6 @@
 ## Unreleased
 
+- Opponents no longer beg for mercy in Arena. In career, a fighter pilot may plead once if you target their escape pod and fly close. Traders and miners still tell you when they give up.
 - Arena announces carrier fighters at most once every 90 seconds per carrier. The inbound marker still shows each launch. Carriers take 40 seconds to replace a lost fighter, and Skidbladnir waits 30 seconds between pairs in career.
 - Each Barrage salvo gives one short LOCK warning and the usual BREAK cue. Guided missiles and torpedoes share a single sequence of pips that starts at most two seconds before BREAK.
 - In career and Arena, your shields recharge twice as fast when your capacitor is full and nothing else draws power. The usual delay after a hit still applies.

@@ -368,7 +368,7 @@ test('retired radio slots never enter runtime pools and surviving recordings ret
     const {PILOT_CUES,PILOT_LINES}=await import('../../src/game/pilots.js');
     const {lines}=await readJson(join(author,'script.json'));
     const kept={
-        timid:{contact:[1,3],proximity:[1],pressed:[0,1],distress:[0,2,5]},
+        timid:{contact:[1,3],proximity:[1],pressed:[],distress:[0,2,5]},
         aggressive:{contact:[2,3],proximity:[1],threat:[0,2],gloat:[0,2],pressed:[0,3]},
         flamboyant:{contact:[0,3],proximity:[1],taunt:[0,2,4],gloat:[0,3],pressed:[0,2]},
         ace:{taunt:[0,1],gloat:[1,2]},

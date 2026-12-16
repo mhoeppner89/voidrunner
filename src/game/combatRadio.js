@@ -4,7 +4,9 @@ import {PILOT_CUES, PILOT_LINES} from './pilots.js';
 import {center, radius} from './locations/veil.js';
 import {deckDensity} from './locations/thunderheadWeather.js';
 
-export const withdrawal = [PILOT_CUES.timid.distress[2]];
+const mayday = [PILOT_CUES.timid.distress[0]];
+const withdrawal = [PILOT_CUES.timid.distress[2]];
+const help = [PILOT_CUES.timid.distress[5]];
 export const hitDistress = PILOT_LINES.timid.distress.filter(line => line !== withdrawal[0]);
 
 const grade = {novice: 1, veteran: 2, ace: 3};
@@ -69,15 +71,15 @@ export function updateCombatRadio(session, ship) {
         session.sayCombatLine(ship, 'contact');
 }
 
-export function hurtEvent(ship, before) {
+export function hurtLines(ship, before) {
     const type = ship.pilot?.temperament;
     const was = before / ship.maxHull, now = ship.hull / ship.maxHull;
     if (type === 'timid') {
-        if (was >= .45 && now < .45) return 'distress';
-        if (was >= .7 && now < .7) return 'pressed';
+        if (was >= .45 && now < .45) return help;
+        if (was >= .7 && now < .7) return mayday;
     } else if ((type === 'aggressive' || type === 'flamboyant') && was >= .6 && now < .6 && !ship.wasPressed) {
         ship.wasPressed = true;
-        if (now >= .35) return 'pressed';
+        if (now >= .35) return PILOT_LINES[type].pressed;
     }
 }
 

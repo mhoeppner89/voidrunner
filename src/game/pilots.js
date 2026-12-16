@@ -158,8 +158,7 @@ const retired = _text => undefined;
 retired("Okay, okay! Engines are dead! I give up!");
 export const PILOT_CUES = {
     timid: {
-        // A nervous pilot only speaks up when things go wrong; the first line
-        // of an engagement is a plea, not a threat.
+        // Only a pilot attacked first in career can give this warning.
         contact: [
             retired('Please — I don\'t want any trouble.'),
             'Stay back. I\'m warning you.',
@@ -187,8 +186,8 @@ export const PILOT_CUES = {
             'I won\'t touch your cargo — don\'t shoot!',
         ],
         pressed: [
-            'I\'m begging you — break off!',
-            'This isn\'t worth dying for!',
+            retired('I\'m begging you — break off!'),
+            retired('This isn\'t worth dying for!'),
             retired('Please — I just want to get out alive!'),
         ],
         surrender: {
@@ -201,8 +200,7 @@ export const PILOT_CUES = {
             downEject: [retired("Cargo's out, power's off! Please!"), retired('Dumping the hold, shutting down!')],
             downPay: [retired("Credits sent, power's off! Please!"), retired("Here, money! I'm shutting down!")],
         },
-        // One last plea when the player closes in on a surrendered ship (see
-        // maybeProximityLine) — then the pilot falls silent.
+        // One follow-up from a surrendered civilian or a targeted escape pod.
         plead: [
             retired('Please — I\'m down, don\'t shoot!'),
             'I gave up, I swear! Let me go!',

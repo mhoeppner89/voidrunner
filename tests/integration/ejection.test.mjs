@@ -7,6 +7,7 @@ import {combatTargetEligible} from '../../src/game/combatTargeting.js';
 import {launchCargo} from '../../src/game/pickupLaunch.js';
 import {makeCareerWreck} from '../../src/game/careerLoot.js';
 import {setLanguage} from '../../src/game/i18n.js';
+import {PILOT_LINES} from '../../src/game/pilots.js';
 
 function flight(save){
  const s=session();
@@ -25,6 +26,71 @@ function fighter(s,temperament='steady'){
  const h=s.spawnShip('pirate',[0,0,-180],undefined,'Moth',{tier:'veteran',temperament},{placed:true,hullId:'scrapper'});
  return Object.assign(h,{shield:0,aiRng:()=>0,bountyValue:1000});
 }
+function listen(s){
+ delete s.chatterOpen;
+ const lines=[];
+ s.ui.showPilotLine=(name,line,relation,duration,story,faction,portrait,identity,id,chatter,voice)=>lines.push({name,line,id,voice});
+ return lines;
+}
+test('a timid career pirate that fails the ejection roll calls for help without pleading',()=>{
+ const s=flight(),h=fighter(s,'timid'),lines=listen(s);
+ h.aiRng=()=>.99;
+ s.damageShip(h,h.maxHull*.31,'player');
+ s.save.world.time+=31;
+ s.damageShip(h,h.maxHull*.5,'player');
+ assert.ok(h.hull>0 && h.hull<h.maxHull*.25 && !h.derelict && !s.pickups.length);
+ assert.deepEqual(lines.map(l=>l.line),[PILOT_LINES.timid.distress[0],PILOT_LINES.timid.distress[2]]);
+});
+test('a tracked escape pod waits for range, a recorded take and the ambient channel, then stays quiet across reload',()=>{
+ const s=flight(),h=fighter(s,'timid'),lines=listen(s);
+ const {voiceId,name}=h, line=PILOT_LINES.timid.plead[1];
+ h.radioRng=()=>.99;
+ h.proxRng=()=>0;
+ const pod=s.ejectPilot(h);
+ assert.equal(lines[0].line,PILOT_LINES.timid.ejection[1]);
+ s.voice={barkTexts:new Map([[voiceId,new Set([line])]])};
+ s.save.player.currentTargetId=pod.id;
+ s.save.world.time=12;
+ s.updatePickups(1);
+ assert.equal(lines.length,1,'the ambient gap outlasts the shared chatter gap');
+ s.save.world.time=31;
+ s.ui.commsMessage={reserved:true};
+ s.updatePickups(.01);
+ assert.equal(lines.length,1);
+ s.persistSave();
+ const r=flight(s.save),heard=listen(r),loaded=r.pickups[0];
+ r.voice=s.voice;
+ r.save.player.currentTargetId=undefined;
+ r.updatePickups(.01);
+ assert.deepEqual(heard,[],'passing an untargeted pod');
+ r.save.player.currentTargetId=loaded.id;
+ r.pickupStore.setVel(loaded.slot,0,0,0);
+ r.pickupStore.setPos(loaded.slot,0,0,-351);
+ r.updatePickups(.01);
+ assert.deepEqual(heard,[],'outside proximity range');
+ r.pickupStore.setPos(loaded.slot,0,0,-350);
+ r.updatePickups(.01);
+ assert.deepEqual(heard,[{name,line,id:pod.id,voice:voiceId}]);
+ r.save.world.time+=301;
+ r.updatePickups(.01);
+ assert.equal(heard.length,1);
+ const again=flight(r.save),replayed=listen(again);
+ again.voice=s.voice;
+ again.save.player.currentTargetId=pod.id;
+ again.updatePickups(.01);
+ assert.deepEqual(replayed,[]);
+});
+test('a pod never substitutes an unrecorded plea or another actor or temperament',()=>{
+ for(const type of ['timid','steady']){
+  const s=flight(),h=fighter(s,type),pod=s.ejectPilot(h),lines=listen(s);
+  s.save.player.currentTargetId=pod.id;
+  s.updatePickups(.01);
+  s.voice={barkTexts:new Map([[h.voiceId,new Set(type==='steady'?PILOT_LINES.timid.plead:PILOT_LINES.timid.ejection)],
+      ['other',new Set(PILOT_LINES.timid.plead)]])};
+  s.updatePickups(.01);
+  assert.deepEqual(lines,[]);
+ }
+});
 test('only a nearly beaten or crippled career fighter rolls by temperament',()=>{
  assert.deepEqual(EJECTION_CHANCE,{timid:.6,flamboyant:.4,steady:.2,aggressive:.01});
  for(const [temperament,rate] of Object.entries(EJECTION_CHANCE)){
@@ -104,6 +170,20 @@ test('uncredited ejection and wreck retirement never pay the player',()=>{
   assert.equal(s.save.player.credits,before);assert.equal(s.save.player.stats.kills,0);
   h.velocity.fill(0);if(range)h.position[0]=3001;
   s.updateShip(h,range?.01:600,s.tmpShipPlayer);assert.ok(h.hull<0);assert.equal(s.blasts,0);
+ }
+});
+test('traders and miners announce each concession and can plead once more on approach',()=>{
+ for(const role of ['trader','miner'])for(const action of ['flee','eject','pay']){
+  const s=flight(),h=s.spawnShip(role,[0,0,-100],undefined,'Orion',{temperament:'timid'}),lines=listen(s);
+  h.playerAwareness=1;
+  s.surrenderShip(h,{action});
+  assert.ok(PILOT_LINES.timid.surrender[action].includes(lines[0].line));
+  for(const time of [10,50]){
+   s.save.world.time=time;
+   s.maybeProximityLine(h,s.tmpA.fromArray(h.position),s.tmpB.fromArray(s.save.player.position));
+  }
+  assert.equal(lines.length,2);
+  assert.ok(PILOT_LINES.timid.plead.includes(lines[1].line));
  }
 });
 test('civilian concessions announce the actual goods and payment and leave the pilot flying',()=>{
