@@ -40,7 +40,7 @@ test('Freight lane sends three groups of three with up to four fighters in fligh
  assert.deepEqual(groups.map(g=>g.limit),[4,4,4]);
  assert.deepEqual(groups.map(g=>g.enemies.map(e=>[e.hullId,e.tier,e.missiles??0])),[
   [['mule','novice',0],['speedster','veteran',1],['speedster','novice',0]],
-  [['torsas','veteran',1],['speedster','veteran',0],['speedster','novice',0]],
+  [['torsas','veteran',1],['speedster','veteran',0],['jackal','novice',0]],
   [['mule','veteran',0],['torsas','veteran',1],['speedster','veteran',1]],
  ]);
 
@@ -58,7 +58,7 @@ test('Claim jumpers doubles the Hestias and admits all five final fighters toget
  const s=stage(7),b=s.runBattle;
  assert.deepEqual(b.groups.map(g=>g.enemies.map(e=>[e.hullId,e.tier,e.missiles??0])),[
   [['prospector','veteran',0],['wayfarer','novice',0],['wayfarer','novice',0]],
-  [['prospector','novice',0],['torsas','veteran',1]],
+  [['prospector','novice',0],['maul','veteran',1]],
   [['prospector','veteran',0],...Array(4).fill(['wayfarer','veteran',0])],
  ]);
  assert.equal(opponents(s).length,3);
@@ -71,7 +71,7 @@ test('Claim jumpers doubles the Hestias and admits all five final fighters toget
 test('Convoy admits the Njord with one survivor and the final group 40 seconds later with all escorts alive',()=>{
  const s=stage(8),b=s.runBattle;
  assert.deepEqual(b.groups.map(g=>g.enemies.map(e=>[e.hullId,e.tier,e.missiles??0])),[
-  [['prospector','veteran',0],['torsas','veteran',0],['mule','veteran',0]],
+  [['prospector','veteran',0],['longshot','novice',0],['mule','veteran',0]],
   [['drover','novice',0],['wayfarer','veteran',0],['wayfarer','veteran',0],['speedster','veteran',0]],
   [['torsas','veteran',0],['wayfarer','novice',0],['wayfarer','novice',0]],
  ]);

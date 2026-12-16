@@ -7,37 +7,44 @@ import {createEnemyLoadout} from '../../src/game/enemyLoadouts.js';
 import {FIGHTER_PAINTS,resolveFleetPaint,fleetPaintPath,fighterPaintMaps} from '../../src/game/fleetPaintCatalog.js';
 import {isFlyableHull} from '../../src/game/shipPool.js';
 import {quoteShipTrade} from '../../src/game/shipTrade.js';
-import {RUN_WAVES,upgradeRunWingman} from '../../src/game/arenaRun.js';
+import {RUN_ACTS,RUN_WAVES,upgradeRunWingman} from '../../src/game/arenaRun.js';
 import {wreckLayouts} from '../../src/game/wreckLayouts.js';
 
-test('ordinary fighters split the existing draw within the held equipment tier',()=>{
-    for(const lootTier of [1,2,3])for(const faction of ['pirates','independents']){
-        const counts={},region={danger:.9,demonChance:.5,lootTier};
-        let draws=0;
-        for(let i=0;i<1800;i++){
-            const id=careerCombatHull(faction,'escort',region,()=>{draws++;return (i+.5)/1800;},'ace');
-            assert.ok(SHIPS[id].tier<=lootTier,id);
-            counts[id]=(counts[id]??0)+1;
-        }
-        assert.equal(draws,1800);
-        const light=faction==='pirates'?'scrapper':'speedster';
-        assert.equal(counts[light],counts.jackal*2);
-        if(lootTier>=2)assert.equal(counts.demon+(counts.legionary??0),counts.maul*2);
-        if(lootTier===3){
-            assert.ok(counts.longshot>0);
-            assert.equal(counts.reaver,counts.longshot);
-        }
+test('raiders take a third of the existing pirate and independent draws',()=>{
+    for(const lootTier of [1,2,3]){
+        const draw=(faction,role)=>{
+            const counts={},region={danger:.6,demonChance:.5,lootTier};
+            let draws=0;
+            for(let i=0;i<1800;i++){
+                const id=careerCombatHull(faction,role,region,()=>{draws++;return (i+.5)/1800;});
+                counts[id]=(counts[id]??0)+1;
+            }
+            assert.equal(draws,1800);
+            return counts;
+        };
+        const pirates=draw('pirates','escort');
+        assert.equal(pirates.scrapper,pirates.jackal*2);
+        assert.equal(pirates.demon,pirates.maul*2);
+        if(lootTier===3)assert.equal(pirates.reaver,pirates.longshot);
+        else assert.equal((pirates.reaver??0)+(pirates.longshot??0),0);
+        const independents=draw('independents','patrol');
+        const raiders=['jackal','maul','reaver','longshot'].reduce((n,id)=>n+(independents[id]??0),0);
+        assert.equal(raiders,600);
+        for(const id of Object.keys(independents))
+            if(SHIPS[id].npcOnly)assert.ok(SHIPS[id].tier<=lootTier,id);
     }
 });
 
-test('each raider has a combat fit, wreck and three Arena appearances but no player or hiring path',()=>{
+test('each raider has a combat fit, wreck and Arena appearances with pirates or independents but no player or hiring path',()=>{
     for(const [id,guns,racks,turrets] of [['jackal',2,0,0],['maul',2,2,0],['reaver',4,2,3],['longshot',3,0,0]]){
         assert.ok(SHIPS[id].npcOnly);
         assert.equal(isFlyableHull(id),false);
         assert.equal(quoteShipTrade({shipId:'wayfarer'},id).code,'unknown-ship');
         assert.equal(upgradeRunWingman({arenaRun:{}},0,{hullId:id}),null);
         assert.ok(!Object.values(LOCATIONS).some(port=>port.shipsForSale?.includes(id)));
-        assert.ok(RUN_WAVES.filter(w=>w.enemies.some(e=>e.hullId===id)).length>=3);
+        const levels=RUN_WAVES.filter(w=>w.enemies.some(e=>e.hullId===id));
+        assert.ok(levels.length>=1);
+        assert.ok(levels.every(w=>['pirates','independents'].includes(w.faction??RUN_ACTS.find(a=>a.waves.includes(w)).faction)),id);
         assert.ok(Object.keys(wreckLayouts).some(key=>key.startsWith(id+'-')));
         const fit=createEnemyLoadout({hullId:id,pilot:{tier:'veteran'}},1);
         assert.deepEqual([fit.guns,fit.launchers,fit.turrets].map(items=>items.filter(Boolean).length),[guns,racks,turrets]);

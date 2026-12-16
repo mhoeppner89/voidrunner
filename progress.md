@@ -2793,7 +2793,7 @@ All 2,358 tests passed. Muted Chrome verified the warning, second jump and clear
 
 Follow-up: replace timer-based hostile radio with context-specific calls in Arena and career. The fixed-step probe at `tools/playtest/probes/pirate-chatter.mjs` measured 2.09 → 1.75 hostile lines per minute over three seeds, Arena 1–6 and a career raid. All 2,394 tests passed and the final grouping and terrain adjustments passed 37 focused checks. Kept all surviving voice IDs and text. See `output/pirate-chatter/report.md` for the event log, audio audit and retired cues.
 
-Integrated Badb, Cethlenn, Tethra and Lugh in career and ten Arena levels. The veteran duel panel scored them 2, 31, 67 and 55 out of 100. The matched Arena panel and roster are in `docs/ARENA_PROGRESSION.md`. Level 11 remains below the time target. Level 17 took 254.3 more damage at the median.
+Integrated Badb, Cethlenn, Tethra and Lugh in career (pirates and independents) and Arena levels 1–3 and 6–10. The veteran duel panel scored them 2, 31, 67 and 55 out of 100. Review kept the raiders out of League and Concord fleets and restored the Morrigan and the old independent hunters to their version 4 shares. The matched Arena panel and roster are in `docs/ARENA_PROGRESSION.md`.
 
 The live pirate flight, all four screenshots, duel results and matched Arena samples are in `output/pirate-fighters-live/`. The continuity probe found no violations in 4,562 frames. The wreck layouts and runtime build passed. Cold first flight used 13,158,729 bytes.
 

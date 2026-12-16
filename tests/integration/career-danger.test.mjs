@@ -164,9 +164,9 @@ test('seeded regional rolls change hulls, group sizes and pilot skill while keep
     for(const region of [safe,unsafe]) {
         const rng=seededRandom(923),result={demons:0,aces:0,novices:0,ships:0};
         for(let i=0;i<1000;i++) {
-            const hull=careerCombatHull('pirates','pirate',region,rng);assert.ok(SHIPS[hull].tier<=careerEquipmentTier(region));
+            const hull=careerCombatHull('pirates','pirate',region,rng);assert.ok(!['reaver','longshot'].includes(hull)||careerEquipmentTier(region)===3);
             const tier=careerPilotTier(region,rng),group=careerGroupSize(region,rng);
-            result.demons+=Number(hull==='demon');result.aces+=Number(tier==='ace');result.novices+=Number(tier==='novice');result.ships+=group;
+            result.demons+=Number(['demon','maul','reaver','longshot'].includes(hull));result.aces+=Number(tier==='ace');result.novices+=Number(tier==='novice');result.ships+=group;
             if(region===safe)assert.ok(group===1||group===2);
         }
         totals.push(result);
@@ -277,7 +277,7 @@ test('procedural contracts price destination and transit danger and pin the warr
     assert.equal(contractRegionDanger('meridian-prime','haven'),careerRegion('pale-ring').danger,'route crosses the exposed Pale Ring');
     const s=career(),offers=generateMissionOffers('helix',s.save);
     for(const m of offers) {
-        if(m.plan)assert.ok(SHIPS[m.hullId].tier<=m.plan.tier);
+        if(m.plan)assert.ok(!SHIPS[m.hullId].npcOnly||SHIPS[m.hullId].tier<=m.plan.tier);
         if(['delivery','transport','smuggle','bounty','salvage'].includes(m.kind)&&!m.authored)assert.ok(Number.isFinite(m.danger),m.kind);
     }
 });

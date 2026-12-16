@@ -344,7 +344,7 @@ test('a fleeing Caravan denies repairs to the attacker even before it turns host
 });
 test('level 9 ends with Brigid and three veteran Lokis',()=>{
     assert.deepEqual(RUN_WAVES[8].groups.map(group=>group.enemies.map(e=>[e.hullId,e.tier])),[
-        [['mule','novice'],['torsas','veteran'],['speedster','veteran']],
+        [['mule','novice'],['reaver','novice'],['speedster','veteran']],
         [['atlas','veteran'],['torsas','veteran'],['speedster','novice']],
         [['caravan','veteran'],['speedster','veteran'],['speedster','veteran'],['speedster','veteran']],
     ]);

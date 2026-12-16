@@ -205,8 +205,9 @@ export function validSurvivor(ship, slot) {
 // Old offers have no versioned plan. Never manufacture a fresh roster for a
 // damaged checkpoint. Invalid jobs are removed without awarding a completion.
 export function validPirateHull(id,version,tier) {
-    if (version < 5 || version == null) return ['scrapper','demon','lancer'].includes(id);
-    return (['scrapper','demon','lancer'].includes(id) || SHIPS[id]?.npcOnly) && SHIPS[id].tier <= tier;
+    if (['scrapper','demon','lancer'].includes(id)) return true;
+    if (version < 5 || version == null) return false;
+    return ['jackal','maul'].includes(id) || ['reaver','longshot'].includes(id) && tier === 3;
 }
 
 export function restoreWarrant(job, seed, now) {

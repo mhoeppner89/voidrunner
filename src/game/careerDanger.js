@@ -96,25 +96,23 @@ export function careerPilotTier(region, rng) {
 // Only the leader or a posted mark can upgrade. Use one hull draw so the
 // rest of the formation, callsign and next board posting keep their seeds.
 const ACE_INTERCEPTOR_SHARE = .4;
-// Split one roll into the regional band and the hull within it. A heavy
-// draw in tier III gives one third of its space to the two raiders.
+// Version 5 keeps the light/heavy split of version 4 and gives a third of
+// each side to the raiders. Tier III heavy draws split three ways.
 export const FIGHTER_DRAW_VERSION = 5;
 export function pirateFighter(tier, heavy, roll) {
-    if (tier === 1 || !heavy) return roll < 2/3 ? 'scrapper' : 'jackal';
+    if (!heavy) return roll < 2/3 ? 'scrapper' : 'jackal';
     if (tier === 3) {
         if (roll >= 2/3) return roll < 5/6 ? 'reaver' : 'longshot';
         roll *= 1.5;
     }
     return roll < 2/3 ? 'demon' : 'maul';
 }
+// Independent hunters and militia keep their old hulls on two thirds of
+// the draws. The remaining third flies a raider the region's tier allows.
 export function independentFighter(tier, roll) {
-    // Keep a light screen in the upper bands. Each band reserves a third
-    // per new type, with the old militia and hunters in the other slots.
-    const band = roll * tier;
-    const pick = band % 1;
-    if (band < 1) return pick < 2/3 ? 'speedster' : 'jackal';
-    if (band < 2) return pick < 1/3 ? 'demon' : pick < 2/3 ? 'legionary' : 'maul';
-    return pick < 1/3 ? 'lancer' : pick < 2/3 ? 'reaver' : 'longshot';
+    if (tier === 1) return 'jackal';
+    if (tier === 2) return roll < .5 ? 'jackal' : 'maul';
+    return roll < 1/3 ? 'maul' : roll < 2/3 ? 'reaver' : 'longshot';
 }
 export function careerCombatHull(faction, role, region, rng, pilotTier, version = FIGHTER_DRAW_VERSION) {
     const roll = rng(), danger = region.danger;
@@ -123,16 +121,18 @@ export function careerCombatHull(faction, role, region, rng, pilotTier, version 
             ? ACE_INTERCEPTOR_SHARE : 0;
         if (roll < share) return 'lancer';
         if (version < 5) return roll < share + (1 - share) * region.demonChance ? 'demon' : 'scrapper';
-        const tier = careerLootTier(region);
-        const ordinary = (roll - share) / (1 - share);
-        const heavy = tier > 1 ? region.demonChance : 0;
-        return ordinary < heavy ? pirateFighter(tier,true,ordinary / heavy)
-            : pirateFighter(tier,false,(ordinary - heavy) / (1 - heavy));
+        const ordinary = (roll - share) / (1 - share), heavy = region.demonChance;
+        return ordinary < heavy ? pirateFighter(careerLootTier(region),true,ordinary / heavy)
+            : pirateFighter(careerLootTier(region),false,(ordinary - heavy) / (1 - heavy));
     }
-    if (faction === 'independents' && ['bounty','patrol','escort'].includes(role))
-        return independentFighter(careerLootTier(region),roll);
-    if (role === 'bounty')
-        return roll < .65 - .4 * danger ? 'demon' : roll < .9 - .25 * danger ? 'legionary' : 'lancer';
+    if (role === 'bounty' || faction === 'independents' && role === 'patrol') {
+        let r = roll;
+        if (faction === 'independents' && version >= 5) {
+            if (r >= 2/3) return independentFighter(careerLootTier(region), (r - 2/3) * 3);
+            r *= 1.5;
+        }
+        return r < .65 - .4 * danger ? 'demon' : r < .9 - .25 * danger ? 'legionary' : 'lancer';
+    }
     if (role !== 'patrol') return undefined;
     if (faction === 'concord') return roll < .8 - .5 * danger ? 'talon' : roll < .98 - .18 * danger ? 'blade' : 'vanguard';
     if (faction === 'alliance') return roll < .7 - .6 * danger ? 'speedster' : roll < .9 - .25 * danger ? 'legionary' : roll < .99 - .2 * danger ? 'lancer' : 'andromeda';

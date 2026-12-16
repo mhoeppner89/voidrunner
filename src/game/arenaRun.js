@@ -103,18 +103,18 @@ export const RUN_ACTS=[
  {id:'merchants',name:'Free Merchants',faction:'independents',waves:[
   level("Freight lane","foundry-lanes","Lokis escort the merchant patrol's Argo and Freya haulers.",[
     {...group(novice('mule'),veteran('speedster',1),novice('speedster')),limit:4},
-    {...group(veteran('torsas',1),veteran('speedster'),novice('speedster')),limit:4},
+    {...group(veteran('torsas',1),veteran('speedster'),novice('jackal')),limit:4},
     {...group(veteran('mule'),veteran('torsas',1),veteran('speedster',1)),limit:4}]),
   level("Claim jumpers","shardbelt-heart","The claims crews call for armed escorts inside the heart tunnel.",[
     group(veteran('prospector'),novice('wayfarer'),novice('wayfarer')),
-    group(novice('prospector'),veteran('torsas',1)),
+    group(novice('prospector'),veteran('maul',1)),
     {...group(veteran('prospector'),veteran('wayfarer'),veteran('wayfarer'),veteran('wayfarer'),veteran('wayfarer')),limit:5}]),
   level("Convoy","pale-rings","Break through the convoy screen. Destroy the Njord or both engines before it jumps.",[
-    group(veteran('prospector'),veteran('torsas'),veteran('mule')),
+    group(veteran('prospector'),novice('longshot'),veteran('mule')),
     {...group(capital('drover','novice'),veteran('wayfarer'),veteran('wayfarer'),veteran('speedster')),guard:true,limit:4},
     {...group(veteran('torsas'),novice('wayfarer'),novice('wayfarer')),at:40,limit:6}],{objective:{kind:'stop',label:'Stop the Njord',done:'Njord stopped',failed:'Njord escaped',seconds:150}}),
   level("Brigid","mourning-center","Intercept the Brigid and its escorts. Its drone hangar supplies repairs.",[
-    group(novice('mule'),veteran('torsas'),veteran('speedster')),
+    group(novice('mule'),novice('reaver'),veteran('speedster')),
     {...group(veteran('atlas'),veteran('torsas',1),novice('speedster')),limit:4},
     {...group(capital('caravan','veteran'),veteran('speedster'),veteran('speedster'),veteran('speedster')),guard:true,limit:4}]),
   level("Red Brigid","verge-lanes","Red Brigid launches four Balors. Disable its hangars to stop replacements.",[
@@ -125,12 +125,12 @@ export const RUN_ACTS=[
  {id:'league',name:'Frontier League',faction:'alliance',waves:[
   level("Patrol shift","acheron-horizon","Intercept the League patrols above Acheron.",[
     group(veteran('legionary',1),novice('speedster')),
-    group(veteran('reaver'),veteran('speedster',0,{screenWing:true})),
-    group(fleetGuard('legionary'),ace('maul',1,{screenWing:true}),novice('speedster'))]),
+    group(veteran('legionary'),veteran('speedster',0,{screenWing:true})),
+    group(fleetGuard('legionary'),fleetGuard('andromeda'),novice('speedster'))]),
   level("Courier run","crucible","A Thor is coming through the vent. The drills alternate: two seconds of warning, four seconds of cutting. Take the galleries or cross on the changeover.",[
     group(veteran('legionary',1),veteran('speedster')),
     group(veteran('andromeda',1),veteran('speedster'),veteran('legionary')),
-    group(veteran('maul',1),veteran('longshot'),veteran('speedster'))]),
+    group(veteran('andromeda'),veteran('legionary'),veteran('speedster'))]),
   level("Strike","pale-rings","Protect the Njord until it jumps. Intercept the Thor torpedo bombers.",[
     group(bomber('veteran'),veteran('legionary'),veteran('speedster',1)),
     {...group(bomber('ace'),veteran('speedster')),at:40},
@@ -148,11 +148,11 @@ export const RUN_ACTS=[
   level("Show of force","twinlift-drydock","A Mercury ace leads the patrol out of the open stern. Watch above the cranes.",[
     group(ace('talon',1),veteran('blade',1,{guns:gunBank('blade','pulse-cannon'),screenWing:true}),fleetGuard('vanguard')),
     group(veteran('talon'),fleetGuard('vanguard')),
-    group(batteryAce('vanguard'),fleetGuard('talon'),veteran('reaver',0,{screenWing:true}))]),
+    group(batteryAce('vanguard'),fleetGuard('talon'),veteran('blade',0,{guns:gunBank('blade','pulse-cannon'),screenWing:true}))]),
   level("Victoria dance","mourning-carrier","Victoria fighters take turns covering the carrier deck.",[
     group(ace('blade',2),interceptor('vanguard')),
     group(veteran('blade',1),veteran('legionary',0,{screenWing:true})),
-    group(veteran('blade'),veteran('longshot'),interceptor('vanguard'))]),
+    group(veteran('blade'),veteran('blade'),interceptor('vanguard'))]),
   level("Battery test","thunderhead-deck","Victoria fighters screen the Bellona batteries.",[
     group(deckAce('vanguard',2),deckGuard('blade'),deckGuard('vanguard',true)),
     group(deckAce('vanguard',1),deckGuard('blade'),deckGuard('vanguard',true)),
@@ -168,13 +168,13 @@ export const RUN_ACTS=[
  ]},
  {id:'capital',name:'Concord Capital',faction:'concord',waves:[
   level("Picket","mourning-battleship","The capital picket sends its aces in succession.",[
-    group(batteryAce('vanguard',2),fleetGuard('talon'),veteran('speedster',0,{screenWing:true}),fleetGuard('reaver')),
+    group(batteryAce('vanguard',2),fleetGuard('talon'),veteran('speedster',0,{screenWing:true}),fleetGuard('blade')),
     {...group(capital('picket','veteran'),fleetGuard('lancer','capital-shield-generator'),fleetGuard('vanguard','capital-shield-generator')),at:30},
     group(batteryAce('blade',2),fleetGuard('vanguard','capital-shield-generator'),fleetGuard('talon'),veteran('legionary',0,{screenWing:true}))]),
   level("Reserves","redwake-belt","Fleet reserves are on station in the belt.",[
     group(strikeAce('blade',2),patrolGuard('lancer'),patrolGuard('vanguard','capital-shield-generator'),patrolGuard('vanguard')),
     {...group(strikeAce('talon',1),patrolGuard('vanguard','capital-shield-generator'),patrolGuard('blade','capital-shield-generator')),at:35},
-    group(strikeAce('lancer',2),veteran('longshot',0,{screenWing:true}),patrolGuard('vanguard','capital-shield-generator'),patrolGuard('talon'))]),
+    group(strikeAce('lancer',2),patrolGuard('blade'),patrolGuard('vanguard','capital-shield-generator'),patrolGuard('talon'))]),
   level("Ace screen","wardline-minefield","Pairs of aces hold the swept lanes through the Wardline Minefield.",[
     group(railAce('vanguard',2),fleetGuard('blade'),fleetGuard('vanguard','capital-shield-generator'),fleetGuard('lancer')),
     {...group(batteryAce('talon',1),fleetGuard('vanguard','capital-shield-generator'),fleetGuard('lancer','capital-shield-generator'),batteryAce('vanguard')),at:30},

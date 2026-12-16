@@ -48,17 +48,17 @@ test('undisclosed wings survive promotion, reload and spawning', () => {
     }
 });
 
-test('a tier I Balor ace posts with an escort and keeps the pinned roster after reload', () => {
+test('a tier I Morrigan ace posts with an escort and keeps the pinned roster after reload', () => {
     const save = createNewSave(4242, {tutorial:false});
     save.player.guildRank.bounty = 2;
     const mark = generateMissionOffers('helix',save,7,78).find(m => m.id === 'helix-78-5-62174');
     assert.equal(mark.pilot.tier, 'ace');
-    assert.equal(mark.hullId, 'scrapper');
+    assert.equal(mark.hullId, 'demon');
     assert.equal(mark.plan.tier, 1);
     assert.equal(mark.escortCount, 1);
     assert.deepEqual(mark.plan.groups, [[1,2],[3],[0,4]]);
     assert.doesNotMatch(mark.briefing, /wingman|scout/i);
-    assert.equal(mark.reward, warrantReward('helix',mark.warrantDestination,'ace','scrapper',1,2,save.world)+mark.plan.premium);
+    assert.equal(mark.reward, warrantReward('helix',mark.warrantDestination,'ace','demon',1,2,save.world)+mark.plan.premium);
     save.world.offers.helix = [mark];
     assert.ok(acceptMission(save,'helix',mark.id).ok);
     assert.equal(hydrateSave(structuredClone(save)).activeMissions[0].escortCount, 1);
