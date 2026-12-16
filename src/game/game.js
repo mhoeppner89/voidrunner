@@ -116,7 +116,7 @@ import { playerStrengthValue } from './playerStrength.js';
 import { getEffectiveShipStats, dockServiceQuote, repaintCost } from './shipStats.js';
 import { WEAPON_DAMAGE_SCALE, weaponAssistCone, weaponRange, weaponShotDamage, ammoCapacity, AMMO_CAPACITY, clearLauncherMagazines, fillLauncherMagazines, launcherMagazineEntries, normalizeLauncherMagazines, syncLauncherMissileTotal, WEAPON_ORDER, WEAPONS, LAUNCHERS, weaponForSlot, weaponForOutfit, launcherForOutfit, weaponIdForOutfit, weaponOwned } from './weapons.js';
 import { LOADOUT_KEYS, HULL_HARDPOINTS, OUTFIT_ITEMS, OUTFIT_ITEM_IDS, canonicalOutfitId, collapseOutfittingToSingleShip, commitOutfitting, itemFitsMount, loadoutFor, normalizeOutfitting, outfitItem, projectLegacyEquipment, quoteOutfitting, outfittingUsage } from './outfitting.js';
-import { combinedHullIntegrity, normalizeEnergy, SHIELD_ENERGY_PER_POINT, passiveShieldRechargeRate, regenerateCombatResources, registerCombatShieldHit, combatShieldRechargeScale, spendEnergy } from './combatResources.js';
+import { combinedHullIntegrity, normalizeEnergy, refitPools, SHIELD_ENERGY_PER_POINT, passiveShieldRechargeRate, regenerateCombatResources, registerCombatShieldHit, combatShieldRechargeScale, spendEnergy } from './combatResources.js';
 import { commitShipTrade, quoteShipTrade } from './shipTrade.js';
 import { TURRET_LAYOUTS } from './turretLayouts.js';
 import { SHIP_MOUNT_ANCHORS } from './shipMounts.js';
@@ -16059,8 +16059,8 @@ export class GameSession extends FieldCollision {
         }
         if(action==='group')return this.setWeaponGroup(args.mountId,args.group)?{ok:true,code:'Fire group updated.'}:{ok:false,code:'Invalid fire group.'};
         if(action==='select-loot'){this.selectedLootEntry=args.id;return {ok:true,code:'Salvage selection updated.'};}
-        const result=action==='recover'?recoverWreckEntry(this,args.wreckId,args.id):equipmentAction(this.save.player,action,{...args,world:{seed:this.save.world.seed,time:this.save.world.time}});
-        if(result.ok){if(this.save.player.inventory?.items?.[args.id]?.droneUnitId){const fit=this.save.player.outfitting.loadouts[this.save.player.shipId];for(const bay of fit.droneBays)this.handleTutorialEvent('drone-configured',{mode:bay.mode,locationId:this.save.player.dockedAt,loaded:bay.unitIds.some(Boolean)});}this._statsDirty=true;this.save.player.turretRuntime=[];const stats=this.playerStats();this.save.player.energy=Math.min(this.save.player.energy,stats.energyCapacity);this.save.player.shield=Math.min(this.save.player.shield,stats.shield);this.save.player.hull=Math.min(this.save.player.hull,stats.hull);this.handleTutorialEvent('outfitted',{locationId:this.save.player.dockedAt,reactorInstalled:this.save.player.outfitting.loadouts[this.save.player.shipId].utility.some(id=>equipmentBaseId(id)==='sustained-reactor')});if(result.credit)recordSortieCredit(this.save,result.credit,'outfitting');this.syncWeaponProjection();this.persistSave();}
+        const beforeStats=this.playerStats(),result=action==='recover'?recoverWreckEntry(this,args.wreckId,args.id):equipmentAction(this.save.player,action,{...args,world:{seed:this.save.world.seed,time:this.save.world.time}});
+        if(result.ok){if(this.save.player.inventory?.items?.[args.id]?.droneUnitId){const fit=this.save.player.outfitting.loadouts[this.save.player.shipId];for(const bay of fit.droneBays)this.handleTutorialEvent('drone-configured',{mode:bay.mode,locationId:this.save.player.dockedAt,loaded:bay.unitIds.some(Boolean)});}this._statsDirty=true;this.save.player.turretRuntime=[];refitPools(this.save.player,beforeStats,this.playerStats());this.handleTutorialEvent('outfitted',{locationId:this.save.player.dockedAt,reactorInstalled:this.save.player.outfitting.loadouts[this.save.player.shipId].utility.some(id=>equipmentBaseId(id)==='sustained-reactor')});if(result.credit)recordSortieCredit(this.save,result.credit,'outfitting');this.syncWeaponProjection();this.persistSave();}
         return result;
     }
     previewOutfitting(shipId, draft, options = {}) {
@@ -16141,13 +16141,7 @@ export class GameSession extends FieldCollision {
                 recordSortieUpgrade(this.save, id);
         }
         if (beforeStats && afterStats) {
-            // A refit changes the ceiling, not the live condition. Preserve
-            // damage while fitting a larger grid; only clamp values that no
-            // longer fit after an upgrade is removed. Repair/refill remains a
-            // separate paid service at the berth.
-            this.save.player.shield = clamp(this.save.player.shield, 0, afterStats.shield);
-            this.save.player.hull = clamp(this.save.player.hull, 0, afterStats.hull);
-            this.save.player.energy = clamp(this.save.player.energy, 0, afterStats.energyCapacity);
+            refitPools(this.save.player, beforeStats, afterStats);
             this.syncWeaponProjection();
         }
         this.save.player.turretRuntime=[];

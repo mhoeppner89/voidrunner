@@ -31,6 +31,18 @@ export const combatShieldRechargeScale = (actor, dt) => {
 const finite = (value, fallback = 0) => Number.isFinite(Number(value)) ? Number(value) : fallback;
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
+// A refit moves each pool with its ceiling (owner): fitted hull plating, shield
+// or capacitor capacity arrives charged, and removed capacity leaves with its
+// share. The missing amount stays the same, so the repair bill is unchanged and
+// swapping a part out and back in never repairs the ship.
+export const refitPools = (player, before, after) => {
+    for (const [key, cap] of [['hull', 'hull'], ['shield', 'shield'], ['energy', 'energyCapacity']]) {
+        const was = finite(player[key]), max = Math.max(0, finite(after?.[cap]));
+        const floor = key === 'hull' && was > 0 ? Math.min(1, max) : 0;
+        player[key] = clamp(was + max - Math.max(0, finite(before?.[cap], max)), floor, max);
+    }
+};
+
 export const passiveShieldRechargeRate = (baseRate, capitalClass) =>
     Math.max(0, finite(baseRate, 3.8))
     * (capitalClass === 'frigate' ? 1 : NON_FRIGATE_SHIELD_RECHARGE_MULTIPLIER)

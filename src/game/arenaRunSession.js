@@ -9,6 +9,7 @@ import {normalizeWingOrder,nextWingOrder,WING_ORDERS,acknowledgeWing,WING_ORDER_
 import {MAX_RUN_WINGMEN} from './shipPool.js';
 import {createEnemyLoadout} from './enemyLoadouts.js';
 import {getEffectiveShipStats} from './shipStats.js';
+import {refitPools} from './combatResources.js';
 import {loadoutFor} from './outfitting.js';
 import {SHIPS} from './data.js';
 import {t} from './i18n.js';
@@ -134,6 +135,7 @@ export const ArenaRunMethods={
   // a row without an index addresses the whole crew.
   if(action==='order'){const wing=Number(index);this.setWingOrder(value,Number.isInteger(wing)?wing:undefined);return;}
   if(r.phase!=='prepare')return;
+  const beforeStats=this.playerStats();
   if(action==='reward'&&!r.rewardChosen&&r.offers.includes(value))r.selectedReward=value;
   if((action==='accept'||action==='equip')&&!chooseRunReward(this.save,r.selectedReward))return;
   if(action==='skip'&&!skipRunReward(this.save))return;
@@ -148,7 +150,7 @@ export const ArenaRunMethods={
   }
   if(action==='fit')this.ui.runFitNotice=fitRunItem(this.save,key,Number(index),value)?'':t('That fitting exceeds the limits or leaves no forward gun.');
   if(action==='group'&&r.rewardChosen){const fit=this.save.player.outfitting.loadouts[this.save.player.shipId];if(Object.hasOwn(fit.fireGroups.assignments,value))fit.fireGroups.assignments[value]=fit.fireGroups.assignments[value]==='A'?'B':'A';}
-  this._statsDirty=true;const p=this.save.player,stats=this.playerStats();p.shield=Math.min(p.shield,stats.shield);p.hull=Math.min(p.hull,stats.hull);p.energy=Math.min(p.energy,stats.energyCapacity);p.turretRuntime=[];
+  this._statsDirty=true;const p=this.save.player;refitPools(p,beforeStats,this.playerStats());p.turretRuntime=[];
   this.syncWeaponProjection();writeArenaRun(this.save);if(action==='equip')this.ui.runFitOpen=true;
   if(action==='accept'&&r.rewardChosen){this.ui.runFitOpen=false;this.startRunWave();}else this.showRunPreparation();
  },
