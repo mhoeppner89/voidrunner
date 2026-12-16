@@ -1,6 +1,7 @@
 // The fight ends once. Its two physical remnants outlive the encounter and
 // have independent lifetimes, so neither belongs in the combat roster.
 import {Vector3, Quaternion} from 'three';
+import {startPod} from './pickupLaunch.js';
 import {checkpointShip, restoreEncounterMembers} from './frigateEncounters.js';
 import {rememberPilot} from './careerMemory.js';
 import {releaseUnavailablePilot} from './combatTactics.js';
@@ -16,12 +17,18 @@ export function canEject(session, ship) {
 }
 
 export function launchPod(session, ship, tutorial = false) {
-    const up = new Vector3(0,1,0).applyQuaternion(new Quaternion().fromArray(ship.rotation));
-    const point = new Vector3().fromArray(ship.position).addScaledVector(up, Math.max(...session.npcHullExtents(ship))+4);
-    const pod = session.spawnPickup('escapePod',point.toArray(),'escapePod');
-    session.pickupStore.setPosV(pod.slot,point);
-    session.pickupStore.setVelV(pod.slot,up.multiplyScalar(16));
-    session.pickupStore.snapshot(pod.slot);
+    const half=session.npcHullExtents(ship);
+    const q=new Quaternion().fromArray(ship.rotation);
+    const point=new Vector3(0,half[1],-half[2]*.45).applyQuaternion(q).add(new Vector3().fromArray(ship.position));
+    const up=new Vector3(0,1,0).applyQuaternion(q);
+    const from=point.clone().addScaledVector(up,1);
+    const to=point.clone().addScaledVector(up,-2*half[1]-1);
+    const hit=session.shipSurfaceHit?.(ship,from,to);
+    if(hit!==undefined)point.lerpVectors(from,to,hit);
+    const pod=session.spawnPickup('escapePod',point.toArray(),'escapePod');
+    startPod(session.pickupStore,pod,ship,point);
+    session.renderer?.jettisonCanopy?.(point,ship,Math.min(3.2,Math.max(1.6,half[0]*.35)));
+    session.playWorldSound?.('eject',1,...ship.position);
     pod.life = 60;
     pod.name = ship.name;
     pod.recognitionName = ship.recognitionName ?? ship.name;
@@ -66,7 +73,7 @@ export function abandonHull(session, ship) {
 export function checkpointEjections(s) {
     const {world, player} = s.save;
     if (world.ejections && !s.ejectionsRestored) return;
-    const hulls=[], pods=[];
+    const hulls=[], pods=[], cargo=[];
     for (const ship of s.ships ?? []) if (ship.derelict && ship.hull>0) {
         const record=checkpointShip(ship);
         record.state.derelictAge=ship.derelictAge;
@@ -76,12 +83,13 @@ export function checkpointEjections(s) {
         record.state.scout=ship.scout;
         hulls.push(record);
     }
-    for (const pickup of s.pickups ?? []) if (pickup.source==='escapePod' && pickup.life>0) {
+    for (const pickup of s.pickups ?? []) if ((pickup.source==='escapePod' || pickup.launch) && pickup.life>0) {
         const {slot,...pod}=pickup, i=slot*3;
-        pods.push({...pod,position:[...s.pickupStore.pos.subarray(i,i+3)],velocity:[...s.pickupStore.vel.subarray(i,i+3)]});
+        const target=pickup.source==='escapePod'?pods:cargo;
+        target.push({...pod,launch:pod.launch && structuredClone(pod.launch),position:[...s.pickupStore.pos.subarray(i,i+3)],velocity:[...s.pickupStore.vel.subarray(i,i+3)]});
     }
-    if (hulls.length || pods.length) {
-        world.ejections={systemId:player.systemId,entityCounter:s.entityCounter,pickupCounter:s.pickupCounter,hulls,pods};
+    if (hulls.length || pods.length || cargo.length) {
+        world.ejections={systemId:player.systemId,entityCounter:s.entityCounter,pickupCounter:s.pickupCounter,hulls,pods,cargo};
         s.ejectionsRestored=true;
     } else delete world.ejections;
 }
@@ -94,11 +102,11 @@ export function restoreEjections(s) {
     s.entityCounter=Math.max(s.entityCounter,saved.entityCounter);
     s.pickupCounter=Math.max(s.pickupCounter,saved.pickupCounter);
     for (const ship of restoreEncounterMembers(s,saved.hulls)) abandonHull(s,ship);
-    for (const {position,velocity,...pod} of saved.pods) {
+    for (const {position,velocity,...pod} of [...saved.pods,...(saved.cargo??[])]) {
         const slot=s.pickupStore.alloc();
         s.pickupStore.setPos(slot,...position);
         s.pickupStore.setVel(slot,...velocity);
         s.pickupStore.snapshot(slot);
-        s.pickups.push({...pod,slot});
+        s.pickups.push({...pod,slot,launch:pod.launch && structuredClone(pod.launch)});
     }
 }

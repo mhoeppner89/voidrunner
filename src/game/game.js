@@ -1,3 +1,4 @@
+import {launchCargo, pickupReady, stepLaunch} from './pickupLaunch.js';
 import {startFleet} from './careerFleet.js';
 import {fighting, fleetRoom, fleetReady, joinFleet, FLEET_LIVE_CAP, FLEET_LINES} from './fleet.js';
 import {EJECTION_CHANCE, CAPTURE_BOUNTY_MULTIPLIER, civilian, canEject, launchPod, abandonHull, escapePodExpired, checkpointEjections, restoreEjections} from './careerEjection.js';
@@ -6684,12 +6685,15 @@ export class GameSession extends FieldCollision {
             }
             const position = this.pickupStore.getPos(pickup.slot, this.tmpP0);
             const velocity = this.pickupStore.getVel(pickup.slot, this.tmpP4);
-            position.addScaledVector(velocity, travel);
-            velocity.multiplyScalar(decay);
+            if(pickup.launch)stepLaunch(this,pickup,position,velocity,dt);
+            else {
+                position.addScaledVector(velocity, travel);
+                velocity.multiplyScalar(decay);
+            }
             if (velocity.lengthSq() < .0009) velocity.set(0, 0, 0);
             this.pickupStore.setPosV(pickup.slot, position);
             this.pickupStore.setVelV(pickup.slot, velocity);
-            const canCollect = this.save.world.time >= (pickup.collectAfter ?? 0);
+            const canCollect = pickupReady(pickup) && this.save.world.time >= (pickup.collectAfter ?? 0);
             if (enabled && canCollect && pickup.life > 0 && this.save.world.time >= (pickup.retryCollectionAt??0)) {
                 const point = this.tmpP2.set(position.x,position.y,position.z);
                 // Reuse a fixed tuple for range checks; never share a scratch
@@ -6709,7 +6713,7 @@ export class GameSession extends FieldCollision {
     }
 
     collectPickup(pickup) {
-        if (pickup.life <= 0)
+        if (pickup.life <= 0 || !pickupReady(pickup))
             return;
         if (pickup.source==='escapePod') {
             pickup.life=0;
@@ -7143,7 +7147,7 @@ export class GameSession extends FieldCollision {
                     others.push({ kind: 'wreck', id: node.id, position: node.position, name: node.name, scanned: node.scanned });
         }
         for (const pickup of this.pickups) {
-            if (pickup.life <= 0)
+            if (pickup.life <= 0 || pickup.launch?.age<0)
                 continue;
             const position = tuple(this.pickupStore.getPos(pickup.slot, this.tmpP1));
             if (player.distanceTo(vec(position)) < stats.radarRange)
@@ -7264,7 +7268,7 @@ export class GameSession extends FieldCollision {
             if (unit) {target = this.droneContact(unit); this.save.player.mode = 'combat';}
         }
         else if (kind === 'pickup') {
-            const pickup = this.pickups.find((entry) => entry.id === id && entry.life > 0);
+            const pickup = this.pickups.find((entry) => entry.id === id && entry.life > 0 && !(entry.launch?.age<0));
             if (pickup) {
                 // A crate doesn't force a tool mode: ejected cargo can be
                 // scooped in any mode.
@@ -7406,7 +7410,7 @@ export class GameSession extends FieldCollision {
             this.clearTarget();
             return;
         }
-        const pickup = this.pickups.find((entry) => entry.id === id && entry.life > 0);
+        const pickup = this.pickups.find((entry) => entry.id === id && entry.life > 0 && !(entry.launch?.age<0));
         if (pickup && player.distanceTo(this.pickupStore.getPos(pickup.slot, this.tmpP0)) > stats.radarRange)
             this.clearTarget();
         // Race gates are mission anchors: the lock holds at any distance while
@@ -7457,7 +7461,7 @@ export class GameSession extends FieldCollision {
         }
         const unit = this.targetableRepairDrone(id);
         if (unit) return this.droneContact(unit);
-        const pickup = this.pickups.find((entry) => entry.id === id && entry.life > 0);
+        const pickup = this.pickups.find((entry) => entry.id === id && entry.life > 0 && !(entry.launch?.age<0));
         if (pickup)
             return { kind: 'pickup', id, position: tuple(this.pickupStore.getPos(pickup.slot, this.tmpP0)), name: this.pickupLabel(pickup) };
         const asteroid = this.asteroids.find((entry) => entry.id === id && entry.remaining > 0);
@@ -9644,7 +9648,7 @@ export class GameSession extends FieldCollision {
             if (smuggler.task?.kind === 'smuggle')
                 smuggler.task.kind = 'trade';
             const commodity = SMUGGLER_HOLD_POOL[Math.floor(rng() * SMUGGLER_HOLD_POOL.length)];
-            this.spawnPickup(commodity, smuggler.position, 'combat', 1 + Math.floor(rng() * 2));
+            launchCargo(this,smuggler,commodity,1 + Math.floor(rng() * 2));
             this.endPatrolArrest(ship, smuggler, true);
         }
         else {
@@ -12046,6 +12050,9 @@ export class GameSession extends FieldCollision {
         if (paid) ship.lootResolved=true;
         abandonHull(this,ship);
     }
+    shipSurfaceHit(ship,from,to) {
+        return segmentShipHullHit(from,to,ship);
+    }
     ejectPilot(ship,attackerId='player',tutorial=false) {
         if (ship.derelict || ship.hull<=0 || this.arena || (!tutorial && !canEject(this,ship))) return;
         if(ship.fleetId && attackerId!=='player' && !crewShot(attackerId))ship.bountyValue=0;
@@ -12113,7 +12120,7 @@ export class GameSession extends FieldCollision {
         ship.cargoEjected = true;
         const goods=[];
         const drop=(commodity,amount=1)=>{
-            this.spawnPickup(commodity,ship.position,'jettison',amount);
+            launchCargo(this,ship,commodity,amount,goods.length);
             goods.push(amount+' × '+t(COMMODITIES[commodity].name));
         };
         const rng = seededRandom(`${this.save.world.seed}:surrender-eject:${ship.id}`);
@@ -12139,7 +12146,7 @@ export class GameSession extends FieldCollision {
         if (ship.walletPaid) return;
         ship.walletPaid = true;
         const amount = ship.bountyValue > 0 ? Math.round(ship.bountyValue * 0.6) : 60;
-        this.spawnPickup('credits', ship.position, 'jettison', amount);
+        launchCargo(this,ship,'credits',amount);
         this.ui.pushEvent(t('{name} pays {credits} to get away.',{name:ship.name,credits:formatCredits(amount)}),'info',4500,t('CREDITS'));
     }
     // The live standoff, or undefined when no pirate is holding fire on the
@@ -12556,7 +12563,7 @@ export class GameSession extends FieldCollision {
             ship.hull=0;
             ship.brokenUp=true;
             this.explodeShip(ship);
-            this.addCareerWreck(ship);
+            this.addCareerWreck(ship,{blast:true});
             if (this.save.player.currentTargetId===ship.id) this.clearTarget();
             this.persistSave();
             return;
@@ -12671,7 +12678,7 @@ export class GameSession extends FieldCollision {
         }
         // Checkpoint the sighting only after the regular bounty transaction.
         if (ship.distressVariant === 'sighting') this.onDistressActorDefeated(ship, credited?'player':attackerId);
-        const lootWreck=ejected?undefined:this.addCareerWreck(ship);
+        const lootWreck=ejected?undefined:this.addCareerWreck(ship,{blast:true});
         if (ship.encounterId) resolveBattleSlot(this,ship,credited);
         if(ship.storyRole==='courier')this.finishCourier(ship.scuttled);
         else if(ship.unmarked || ship.storyRole)this.persistSave();
@@ -14203,11 +14210,15 @@ export class GameSession extends FieldCollision {
             if(part.index<index)rank++;
         }
         const origin=capitalMountPosition(ship,index,this.tmpD).toArray();
+        let released=0;
         for(const [commodity,qty] of Object.entries(ship.cargo??{})){
             if(!COMMODITIES[commodity]||qty<=0)continue;
             const amount=Math.floor(qty/remaining)+(rank<qty%remaining?1:0);
-            if(amount){ship.cargo[commodity]-=amount;this.spawnPickup(commodity,origin,'combat',amount);}
+            if(amount){ship.cargo[commodity]-=amount;launchCargo(this,ship,commodity,amount,released++,origin);}
         }
+        // Direct save writers already see the reduced hold in capitalTraffic.
+        // Keep the released share in the same checkpoint.
+        if(released)checkpointEjections(this);
     }
     spawnCapitalShip(variant, position, homeId, name, pilotOverride) {
         if(TRAFFIC_HULLS[variant])return this.spawnTrafficCapital(variant,position,false,pilotOverride);
@@ -15967,8 +15978,8 @@ export class GameSession extends FieldCollision {
         this.persistSave();
         return {ok:true};
     }
-    addCareerWreck(ship) {
-        const wreck=makeCareerWreck(this,ship);if(!wreck)return;
+    addCareerWreck(ship,options) {
+        const wreck=makeCareerWreck(this,ship,options);if(!wreck)return;
         const node=combatWreckNode(wreck);this.wreckNodes.push(node);
         announceWreckDrop(this,wreck,node);
         this.renderer.addCombatLootNode?.(node);this.obstacleGridBuiltAt=-Infinity;
@@ -17157,7 +17168,7 @@ export class GameSession extends FieldCollision {
         // any crate inside the sensor horizon, capped so a busy furball
         // doesn't flood the contact list.
         const pickups = this.pickups
-            .filter((pickup) => pickup.life > 0 && pickup.id !== tutorialTarget?.id)
+            .filter((pickup) => pickup.life > 0 && !(pickup.launch?.age<0) && pickup.id !== tutorialTarget?.id)
             .map((pickup) => buildContact('pickup', pickup.id, this.pickupLabel(pickup), this.pickupDetail(pickup), tuple(this.pickupStore.getPos(pickup.slot, this.tmpP0)), stats.radarRange))
             .filter((contact) => Boolean(contact))
             .sort(prioritize)
@@ -17418,7 +17429,7 @@ export class GameSession extends FieldCollision {
             }
         }
         for (const pickup of this.pickups)
-            if (pickup.life > 0 && pickup.id !== tutorialTarget?.id)
+            if (pickup.life > 0 && !(pickup.launch?.age<0) && pickup.id !== tutorialTarget?.id)
                 add(this.pickupStore.pos.subarray(pickup.slot * 3, pickup.slot * 3 + 3), 'pickup', pickup.id === this.save.player.currentTargetId);
         if (tutorialTarget) {
             const relative = this.tmpRadarRel.fromArray(tutorialTarget.position).sub(player).applyQuaternion(inverse);

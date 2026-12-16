@@ -27,6 +27,10 @@ export const SOUND_EVENTS = {
     'veil-discharge': {bus:'world',range:1700,layers:[['ion-arc',.9,{vary:.05}],['ion',.4]]},
     'deck-crackle': {bus:'world',range:1900,layers:[['storm-crackle',.85,{vary:.04}]]},
     'deck-thunder': {bus:'world',range:2800,priority:3,layers:[['thunderclap',1,{vary:.05}],['blast-crack',.3]]},
+    eject: {bus:'world',range:1400,layers:[
+        ['blast-crack',.46,{rate:1.55,vary:.06}],
+        ['flak-launch',.48,{delay:.055,rate:1.12,vary:.04}],
+    ]},
     'flare-dispense': {bus:'cockpit',layers:[['flare-dispense',.85,{vary:.05}],['thump',.25]]},
     'lance-charge': {bus:'world',range:1800,layers:[['lance-whine',.85]]},
     'ward-mine-alert': {bus:'world',range:380,spacing:.18,priority:3,layers:[['mine-arm',.55,{vary:.03}]]},

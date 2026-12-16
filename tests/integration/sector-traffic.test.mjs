@@ -250,8 +250,8 @@ test('a dropped Njord pod and its lost machinery stay lost across the gate', () 
     const stock = first.cargo.machinery;
     const pod = CAPITAL_HULLS.drover.mounts.find(m => m.kind === 'pod');
     first.capitalMountHull[pod.index] = 0;
-    game.spawnPickup = () => {};
     game.corvetteSubsystemDestroyed(first,pod.index);
+    assert.equal(game.pickups.find(p => p.commodity === 'machinery').amount, stock - first.cargo.machinery);
     game.checkpointCorvette(first);
     assert.ok(first.cargo.machinery < stock);
     game.ships.length = 0;

@@ -446,6 +446,7 @@ test('ejecting a warrant mark settles once and saves the pod separately from the
     r.destroyShip(hull,'player');
     assert.equal(r.save.player.stats.kills,1);
     assert.equal(r.save.player.credits,before+15000+bounty);
+    r.updatePickups(1);
     r.collectPickup(r.pickups[0]);
     assert.equal(r.save.player.credits,before+15000+Math.round(bounty*1.2));
 });

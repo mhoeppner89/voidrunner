@@ -78,11 +78,13 @@ async function loadHull(variant) {
 await loadHull(params.get('hull') ?? 'scrapper');
 
 // Camera orbit.
+const focus=new THREE.Vector3();
 const orbit = { yaw: 0.9, pitch: 0.28, distance: 60 };
 function placeCamera() {
-    const d = orbit.distance;
+    const d = orbit.distance*(params.get('release')==='pod'?Math.min(1,.57+focus.y*.022):1);
     camera.position.set(Math.sin(orbit.yaw) * Math.cos(orbit.pitch) * d, Math.sin(orbit.pitch) * d, Math.cos(orbit.yaw) * Math.cos(orbit.pitch) * d);
-    camera.lookAt(0, 0, 0);
+    camera.position.add(focus);
+    camera.lookAt(focus);
 }
 let drag;
 canvas.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); });
@@ -246,10 +248,19 @@ document.getElementById('clear').addEventListener('click', () => {
 addEventListener('keydown', (e) => { if (e.key === 'h' || e.key === 'H') document.getElementById('panel').classList.toggle('is-hidden'); });
 if (params.has('nopanel')) { document.getElementById('panel').classList.add('is-hidden'); document.getElementById('hint').hidden = true; }
 
+for(const id of ['ejection','loot-drop'])button('releases',SCENARIOS[id].label,()=>{
+    location.href='/tools/playtest/fx-review/index.html?scenario='+id;
+});
+if(params.has('release'))scene.add(new THREE.HemisphereLight(0xfff6ea,0xacc5eb,1.1));
+placeCamera();
+const releases=params.has('release') ? await (await import('./releases.js')).releaseReview({
+    scene,camera,fx,hull,effects,explode,focus,mode:params.get('release')
+}) : undefined;
 let demoAt = 0, demoIndex = 0, scenarioAt = .4;
 const runActions = scenario ? new Function('fx', scenario.actions) : undefined;
 function step(dt) {
     if (scenario && !params.has('paused') && (scenarioAt -= dt) <= 0) { runActions(window.__FX_REVIEW__); scenarioAt = scenario.period; }
+    if(dt>0)releases?.tick(dt);
     if (demo && (demoAt -= dt) <= 0) {
         const all = [...SHOTS.map((s) => () => fire(s)), () => blowUp(EXPLOSIONS[demoIndex % EXPLOSIONS.length])];
         all[demoIndex % all.length]();
@@ -286,5 +297,5 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 // Probes drive the page deterministically through this hook.
-window.__FX_REVIEW__ = { fire: (i) => fire(SHOTS[i]), blowUp: (i) => blowUp(EXPLOSIONS[i]), step, SHOTS, EXPLOSIONS, setSurface: (s) => { surface = s; }, orbit, effects, projectiles,
+window.__FX_REVIEW__ = { release:()=>releases.start(), fire: (i) => fire(SHOTS[i]), blowUp: (i) => blowUp(EXPLOSIONS[i]), step, SHOTS, EXPLOSIONS, setSurface: (s) => { surface = s; }, orbit, effects, projectiles,
     setTimeScale: (value) => { timeScale = value; }, restart: () => { scenarioAt = 0; } };

@@ -18,14 +18,15 @@ export function highestLootRarity(contents=[]){
 export function createLootVisualResources(){
     const box=new THREE.BoxGeometry(1,.65,.8),edges=new THREE.EdgesGeometry(box);
     const hull=new THREE.MeshStandardMaterial({color:0x283846,roughness:.7,metalness:.65});
+    const released=new THREE.MeshStandardMaterial({color:0x788898,emissive:0x222a33,roughness:.55,metalness:.4});
     const beam=beamGeometry();
     const qualities=new Map(QUALITIES.map((rarity,rank)=>[rarity,{
         frame:new THREE.LineBasicMaterial({color:EQUIPMENT_RARITIES[rarity].color,toneMapped:false}),
         beam:new THREE.MeshBasicMaterial({color:EQUIPMENT_RARITIES[rarity].color,vertexColors:true,transparent:true,opacity:rank>=QUALITIES.indexOf('epic')?.55:.38,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}),
     }]));
     const materials=[...qualities.values()].flatMap(q=>q.beam?[q.frame,q.beam]:[q.frame]);
-    for(const resource of [box,edges,hull,beam,...materials])resource.userData.shared=true;
-    return {box,edges,hull,beam,qualities};
+    for(const resource of [box,edges,hull,released,beam,...materials])resource.userData.shared=true;
+    return {box,edges,hull,released,beam,qualities};
 }
 export function setLootVisualRarity(root,resources,rarity){
     const quality=resources.qualities.get(rarity)??resources.qualities.get('common');
@@ -44,7 +45,7 @@ export function createLootVisual(node,resources){
     const bodySize=Math.min(2.2,node.radius);
     body.add(frame);body.scale.setScalar(bodySize);
     body.rotation.set(.2,.35,.15);root.add(body);root.position.fromArray(node.position);
-    Object.assign(root.userData,{lootNode:node,lootFrame:frame,lootBodySize:bodySize});
+    Object.assign(root.userData,{lootNode:node,lootBody:body,lootPaint:resources,lootFrame:frame,lootBodySize:bodySize});
     setLootVisualRarity(root,resources,node.lootRarity);
     return root;
 }
@@ -57,6 +58,33 @@ export function pulseLootBeams(resources,time){
 }
 export function disposeLootVisualResources(resources){
     if(!resources)return;
-    for(const resource of [resources.box,resources.edges,resources.hull,resources.beam,...[...resources.qualities.values()].flatMap(q=>q.beam?[q.frame,q.beam]:[q.frame])])resource?.dispose();
+    for(const resource of [resources.box,resources.edges,resources.hull,resources.released,resources.beam,...[...resources.qualities.values()].flatMap(q=>q.beam?[q.frame,q.beam]:[q.frame])])resource?.dispose();
     resources.qualities.clear();
+}
+
+// Tumble the box inside the marker so the beam stays upright. Materials are
+// shared by rarity, so switch and grow the beam on its own mesh.
+export function poseLoot(root,time,launch,blast=false) {
+    const {lootFrame,lootBeam,lootBody,lootNode,lootRarity}=root.userData;
+    lootBody.material=launch?root.userData.lootPaint.released:root.userData.lootPaint.hull;
+    if(!launch){
+        root.rotation.set(time*.055,time*.085,time*.025);
+        return;
+    }
+    root.rotation.set(0,0,0);
+    const age=Math.max(0,launch.age);
+    if(blast)lootBody.scale.setScalar(root.userData.lootBodySize*THREE.MathUtils.smoothstep(age,.085,.16));
+    const spin=(blast?4.6:1.55)*(1-Math.exp(-1.6*age));
+    if(launch.rotation)lootBody.quaternion.fromArray(launch.rotation);
+    else lootBody.quaternion.identity();
+    lootBody.rotateX(.2+time*.055+spin);
+    lootBody.rotateY(.35+time*.085+spin*.32);
+    lootBody.rotateZ(.15+time*.025-spin*.65);
+    const onset=age-(blast?1.8:1.05);
+    const lit=onset>=0 && !(onset>.055 && onset<.12 || onset>.2 && onset<.24);
+    lootFrame.visible=lit;
+    if(lootBeam){
+        lootBeam.visible=lit && (lootNode.prize || QUALITIES.indexOf(lootRarity)>=BEAM_FROM);
+        lootBeam.scale.y=Math.min(1,Math.max(0,onset*3.4));
+    }
 }

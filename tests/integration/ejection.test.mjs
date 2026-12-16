@@ -4,6 +4,7 @@ import {session} from '../helpers/session.mjs';
 import {EJECTION_CHANCE,CAPTURE_BOUNTY_MULTIPLIER,checkpointEjections,restoreEjections} from '../../src/game/careerEjection.js';
 import {hydrateSave} from '../../src/game/save.js';
 import {combatTargetEligible} from '../../src/game/combatTargeting.js';
+import {launchCargo} from '../../src/game/pickupLaunch.js';
 import {makeCareerWreck} from '../../src/game/careerLoot.js';
 import {setLanguage} from '../../src/game/i18n.js';
 
@@ -77,8 +78,11 @@ test('pod contact and tractor collection pay a single bonus across saves, even w
   const r=flight(s.save),loaded=r.pickups[0];
   assert.equal(loaded.life,pod.life);assert.equal(r.ships.length,1);
   r.save.player.cargo.ore=10000;r.playerStats=()=>({lootRange:range});
+  r.updatePickups(.49);r.collectPickup(loaded);
+  assert.equal(r.save.player.credits-before,1000);
+  assert.ok(loaded.life>0);
   if(!range)r.save.player.position=r.pickupStore.getPos(loaded.slot,r.tmpP0).toArray();
-  r.updatePickups(.01);r.collectPickup(loaded);
+  r.updatePickups(.01);assert.equal(loaded.life,0);r.collectPickup(loaded);
   assert.equal(r.save.player.credits-before,1200);
   assert.match(r.events.at(-1),/Bonus 200/);
   assert.equal(r.save.world.surrenderedTo.Moth,'captured');
@@ -114,4 +118,67 @@ test('civilian concessions announce the actual goods and payment and leave the p
   s.damageShip(h,1,'player');assert.ok(h.fleeing && !h.poweredDown);
   s.damageShip(h,h.hull*.8,'player');assert.ok(h.derelict);
  }
+});
+
+test('pod leaves the rolled cockpit under thrust and a checkpoint continues the same burn',()=>{
+ const s=flight(),h=fighter(s);
+ h.rotation=[0,0,Math.SQRT1_2,Math.SQRT1_2];
+ h.velocity=[0,12,0];
+ let blasts=0,cracks=0;
+ s.renderer.jettisonCanopy=()=>blasts++;
+ s.playWorldSound=id=>{if(id==='eject')cracks++;};
+ const pod=s.ejectPilot(h), start=s.pickupStore.getPos(pod.slot,s.tmpP0);
+ assert.ok(start.x<0 && -start.x<=s.npcHullExtents(h)[1]+.01 && start.z<h.position[2]);
+ assert.deepEqual(s.pickupStore.getVel(pod.slot,s.tmpP4).toArray(),[-9,12,0]);
+ assert.equal(blasts,1);assert.equal(cracks,1);
+ for(let i=0;i<27;i++)s.updatePickups(1/60);
+ assert.ok(Math.abs(s.pickupStore.vel[0]+46)<.001);
+ s.persistSave();
+ const r=flight(s.save);
+ assert.equal(r.pickups[0].launch.age,pod.launch.age);
+ for(let i=27;i<60;i++){s.updatePickups(1/60);r.updatePickups(1/60);}
+ assert.deepEqual(r.pickupStore.pos,s.pickupStore.pos);
+ assert.deepEqual(r.pickupStore.vel,s.pickupStore.vel);
+ assert.ok(Math.abs(r.pickupStore.vel[0]+16)<.001);
+ r.updatePickups(2);
+ assert.ok(Math.abs(r.pickupStore.vel[0])<2);
+});
+test('a queued canister follows the hatch, survives a checkpoint and vents only on release',()=>{
+ const s=flight(),h=s.spawnShip('trader',[0,0,-200],undefined,'Orion');
+ h.rotation=[0,0,0,1];h.velocity=[10,0,0];
+ const first=launchCargo(s,h,'water',2),next=launchCargo(s,h,'ore',3,1);
+ assert.equal(first.launch.age,0);assert.ok(next.launch.age<0);
+ h.position[0]+=1;
+ s.updatePickups(.1);s.collectPickup(next);
+ assert.equal(next.amount,3);
+ assert.equal(s.pickupStore.getPos(next.slot,s.tmpP0).x,h.position[0]);
+ s.persistSave();
+ const r=flight(s.save);let vents=0;r.renderer.ventCargo=()=>vents++;
+ assert.equal(r.pickups.length,2);
+ for(let i=0;i<5;i++)r.updatePickups(1/60);
+ assert.equal(vents,0);
+ r.updatePickups(1/60);
+ assert.equal(vents,1);assert.equal(r.pickups[1].launch.age,0);
+ r.persistSave();const again=flight(r.save);
+ again.renderer.ventCargo=()=>vents++;
+ again.updatePickups(1/60);
+ assert.equal(vents,1);
+ assert.deepEqual(again.pickups.map(p=>p.amount),[2,3]);
+});
+test('a moving wreck carries its manifest through the blast and only exposes it beyond the hull',()=>{
+ const s=flight(),h=fighter(s);
+ h.cargo={water:100};h.equipmentRecords=[];h.velocity=[35,0,0];
+ s.destroyShip(h,'player');
+ const w=Object.values(s.save.world.combatWrecks)[0];
+ assert.deepEqual(w.position,h.position);
+ const speed=Math.hypot(...w.velocity);
+ assert.ok(speed>8 && w.blast.clearAt>0);
+ const save=hydrateSave(JSON.parse(JSON.stringify(s.save)));
+ assert.deepEqual(save.world.combatWrecks[w.id].velocity,w.velocity);
+ s.playerStats=()=>({lootRange:300});
+ const initial=s.save.player.cargo.water??0;
+ s.updatePickups(w.blast.clearAt*.9);
+ assert.equal(s.save.player.cargo.water??0,initial);
+ s.updatePickups(w.blast.clearAt*.11);
+ assert.ok(s.save.player.cargo.water>initial);
 });

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import * as THREE from '../../vendor/three.module.min.js';
-import {highestLootRarity,createLootVisualResources,createLootVisual,setLootVisualRarity,disposeLootVisualResources} from '../../src/game/lootVisuals.js';
+import {poseLoot,highestLootRarity,createLootVisualResources,createLootVisual,setLootVisualRarity,disposeLootVisualResources} from '../../src/game/lootVisuals.js';
 import {SpaceRenderer} from '../../src/game/render.js';
 import {announceWreckDrop,combatWreckNode,recoverWreckEntry,makeCareerWreck} from '../../src/game/careerLoot.js';
 import {hydrateSave} from '../../src/game/save.js';
@@ -107,4 +107,17 @@ test('a wreck announces its best surviving item once and ordinary loot stays sil
   assert.equal(events.at(-1)[3],summary);assert.equal(node.lootPulseUntil,save.world.time+3);
  }
  assert.deepEqual(sounds,['lootDrop','lootDrop','lootDrop']);
+});
+
+test('settling boxes flicker on independently without dimming a live beam of the same grade',()=>{
+ const res=createLootVisualResources(),node={radius:3,position:[0,0,0],lootRarity:'rare'};
+ const flying=createLootVisual(node,res),steady=createLootVisual(node,res);
+ for(const [age,lit] of [[0,false],[.4,false],[1.84,true],[1.89,false],[2.5,true]]){
+  poseLoot(flying,age,{age},true);
+  assert.equal(flying.userData.lootBeam.visible,lit);
+  assert.equal(flying.userData.lootFrame.visible,lit);
+  assert.equal(steady.userData.lootBeam.visible,true);
+  assert.equal(steady.userData.lootBeam.scale.y,1);
+ }
+ disposeLootVisualResources(res);
 });

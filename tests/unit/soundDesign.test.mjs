@@ -34,7 +34,7 @@ test('the forged set stays within its download budget and has no orphaned files'
 
 test('every effect the game triggers is a designed event, never the generic fallback',()=>{
  const work=new Set(['repair','mining']),used=new Set();
- for(const name of ['game.js','turrets.js','distressEvents.js','careerLoot.js','audio.js','audioEngine.js','audioAmbience.js']){
+ for(const name of ['game.js','turrets.js','distressEvents.js','careerLoot.js','careerEjection.js','audio.js','audioEngine.js','audioAmbience.js']){
   const text=source(name);
   for(const call of text.matchAll(/(?:\.play(?:Cockpit|AtDirection)?|playWorldSound|\.trigger)\)?\??\.?(?:call)?\(([^)]*)/g))
    for(const name of call[1].matchAll(/'([A-Za-z]+)'/g))used.add(name[1]);

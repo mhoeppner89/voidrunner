@@ -96,6 +96,7 @@ test('the ejection lesson restores after a checkpoint or a legacy surrender',()=
   assert.equal(r.ships.filter(h=>h.derelict).length,1);
   assert.equal(r.pickups.length,1);
   assert.equal(r.save.player.credits,save.player.credits);
+  r.updatePickups(1);
   r.collectPickup(r.pickups[0]);finishReserve(r);
   assert.ok(r.save.world.combatWrecks[restored.quest.flags.tutorialLootWreckId]);
  }

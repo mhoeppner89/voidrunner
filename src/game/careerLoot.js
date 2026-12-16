@@ -1,3 +1,4 @@
+import {Quaternion,Vector3} from 'three';
 import {t} from './i18n.js';
 import {KEY,SCRIP} from './storyCampaign.js';
 import {highestLootRarity} from './lootVisuals.js';
@@ -64,7 +65,7 @@ export function equipCapitalLoot(session,ship){
 export function combatWreckNode(wreck){
  for(const entry of wreck.contents)if(entry.item)registerInventoryDefinitions({items:{[entry.item.id]:entry.item}});
  const count=wreck.contents.reduce((n,e)=>n+(e.quantity??1),0);
- return {id:wreck.id,name:wreck.name,position:wreck.position,rotation:[0,0,0],radius:wreck.radius,shape:0,salvage:'scrap',remaining:count,scanned:wreck.scanned??false,combatLoot:true,prize:wreck.prize===true,locked:Boolean(wreck.locked),derelict:wreck.derelict,sensorRange:wreck.sensorRange,lootRarity:highestLootRarity(wreck.contents),systemId:wreck.systemId,instanceId:wreck.instanceId};
+ return {id:wreck.id,name:wreck.name,position:wreck.position,blast:wreck.blast,rotation:[0,0,0],radius:wreck.radius,shape:0,salvage:'scrap',remaining:count,scanned:wreck.scanned??false,combatLoot:true,prize:wreck.prize===true,locked:Boolean(wreck.locked),derelict:wreck.derelict,sensorRange:wreck.sensorRange,lootRarity:highestLootRarity(wreck.contents),systemId:wreck.systemId,instanceId:wreck.instanceId};
 }
 const DROP_LABELS={rare:'RARE DROP',epic:'EPIC DROP',named:'LEGENDARY DROP'};
 export function announceWreckDrop(session,wreck,node){
@@ -88,7 +89,24 @@ export function orphanNpcDrone(session,ship,unit){
   position:[...unit.position],velocity:[...(unit.velocity??[0,0,0])],rotation:[...(unit.rotation??[0,0,0,1])],
   expiresAt:unit.expiresAt,targetable:unit.targetable,systemId:session.save.player.systemId};
 }
-export function makeCareerWreck(session,ship,{intact=false}={}){
+// One persistent container owns the entire surviving manifest. Start it at
+// the explosion centre, moving with the hull plus a local blast impulse.
+export function throwWreck(wreck,ship,half) {
+ const direction=new Vector3().fromArray(wreck.velocity);
+ if(direction.lengthSq()<1e-8)direction.y=1;
+ direction.normalize();
+ const reach=Math.min(half[0]/Math.abs(direction.x),half[1]/Math.abs(direction.y),half[2]/Math.abs(direction.z));
+ const speed=Math.min(65,Math.max(12,Math.max(...half)*(wreck.contents.length<=2?1.65:1.2)));
+ // Travel at launch speed for the first flash, then integrate drag. The
+ // grab becomes available as soon as the crate clears the former hull.
+ const remaining=Math.max(0,reach/speed-.2);
+ wreck.blast={age:0,clearAt:remaining ? .2-Math.log(Math.max(.05,1-remaining)) : reach/speed};
+ if(ship.rotation)direction.applyQuaternion(new Quaternion().fromArray(ship.rotation));
+ direction.multiplyScalar(speed);
+ if(ship.velocity)direction.add(new Vector3().fromArray(ship.velocity));
+ direction.toArray(wreck.velocity);
+}
+export function makeCareerWreck(session,ship,{intact=false,blast=false}={}){
  if(session.arena||ship.lootResolved)return null;
  ship.lootResolved=true;
  if(ship.scout || ship.noFleetLoot){
@@ -126,10 +144,11 @@ export function makeCareerWreck(session,ship,{intact=false}={}){
  }
  // Cosmetic debris always appears; an empty hull does not advertise loot.
  if(!contents.length)return null;
- const velocity=ship.velocity??[0,0,0],speed=Math.hypot(...velocity),scale=speed?Math.min(5,speed*.08)/speed:0;
+ const velocity=ship.velocity??[0,0,0],speed=Math.hypot(...velocity),scale=!blast&&speed?Math.min(5,speed*.08)/speed:0;
  const drift=[velocity[0]*scale+(rng()-.5)*4,velocity[1]*scale+(rng()-.5)*4,velocity[2]*scale+(rng()-.5)*4];
  const driftSpeed=Math.hypot(...drift);if(driftSpeed>8)for(let i=0;i<3;i++)drift[i]*=8/driftSpeed;
  const ext=session.npcHullExtents(ship),wreck={id:`wreck-${ship.lootKey}`,name:`${ship.name} — ${t('Loot')}`,position:[...ship.position],velocity:drift,driftActive:true,radius:Math.max(3,Math.min(35,Math.max(...ext)*.5)),systemId:session.save.player.systemId,instanceId:session.activeInstanceId,contents,scanned:intact};
+ if(blast)throwWreck(wreck,ship,ext);
  if(ship.prizeGunId)wreck.prize=true;
  session.save.world.combatWrecks[wreck.id]=wreck;return wreck;
 }
@@ -158,15 +177,26 @@ export function lootInReach(session,position,range=0,swept=false,ignoreId,checkS
  }
  return !checkSight || !session.lineBlocked?.(session.tmpP3.set(x,y,z),session.tmpP4.fromArray(position),ignoreId);
 }
+export function stepWreckDrift(wreck,dt){
+  const coast=wreck.blast?Math.min(dt,Math.max(0,.2-wreck.blast.age)):0;
+  if(wreck.blast)wreck.blast.age+=dt;
+  const damping=wreck.salvageDrift ? .65 : wreck.blast ? 1 : 1.25;
+  const factor=Math.exp(-damping*(dt-coast)),distance=coast+(1-factor)/damping;
+  for(let i=0;i<3;i++){wreck.position[i]+=wreck.velocity[i]*distance;wreck.velocity[i]*=factor;}
+  if(Math.hypot(wreck.velocity[0],wreck.velocity[1],wreck.velocity[2])<.03){wreck.velocity.fill(0);wreck.driftActive=false;}
+}
+const insideHull=wreck=>wreck.blast && wreck.blast.age<wreck.blast.clearAt;
 export function updateCombatLoot(session,dt=0){
  // Only newly released boxes drift; anchored exploration wrecks and legacy
  // saves remain in place. Their bounded momentum is persisted with the box.
  if(dt>0)for(const id in session.save.world.combatWrecks){
   const wreck=session.save.world.combatWrecks[id];
-  if(!wreck.driftActive||wreck.derelict||wreck.systemId!==session.save.player.systemId)continue;
-  const damping=wreck.salvageDrift ? .65 : 1.25,factor=Math.exp(-damping*dt),distance=(1-factor)/damping;
-  for(let i=0;i<3;i++){wreck.position[i]+=wreck.velocity[i]*distance;wreck.velocity[i]*=factor;}
-  if(Math.hypot(wreck.velocity[0],wreck.velocity[1],wreck.velocity[2])<.03){wreck.velocity.fill(0);wreck.driftActive=false;}
+  if(wreck.derelict||wreck.systemId!==session.save.player.systemId)continue;
+  if(!wreck.driftActive){
+   if(wreck.blast?.age<3.3)wreck.blast.age+=dt;
+   continue;
+  }
+  stepWreckDrift(wreck,dt);
  }
  if(session.arena||!lootCollectionEnabled(session))return;
  const range=session.playerStats().lootRange??0;
@@ -180,7 +210,7 @@ export function updateCombatLoot(session,dt=0){
    if((p[0]-wreck.position[0])**2+(p[1]-wreck.position[1])**2+(p[2]-wreck.position[2])**2<=clearance*clearance)continue;
    wreck.ownerMustLeave=false;departureChanged=true;
   }
-  if(session.save.world.time<(wreck.collectAfter??0) || session.save.world.time<(retry.get(wreck)??0))continue;
+  if(insideHull(wreck)||session.save.world.time<(wreck.collectAfter??0) || session.save.world.time<(retry.get(wreck)??0))continue;
   if(!lootInReach(session,wreck.position,range,true,wreck.id))continue;
   // Bounded work even for imported wrecks with a very large manifest. Cargo
   // stacks transfer in bulk, retaining any remainder when the hold fills.
@@ -212,7 +242,7 @@ export function recoverWreckEntry(session,wreckId,entryId){
  const wreck=session.save.world.combatWrecks?.[wreckId];
  if(!wreck||wreck.systemId!==session.save.player.systemId)return {ok:false,code:'Loot is unavailable.'};
  if(wreck.ownerMustLeave)return {ok:false,code:'Dropped cargo too close.'};
- if(session.save.world.time<(wreck.collectAfter??0))return {ok:false,code:'Loot is not ready for collection.'};
+ if(insideHull(wreck)||session.save.world.time<(wreck.collectAfter??0))return {ok:false,code:'Loot is not ready for collection.'};
  if(!lootInReach(session,wreck.position,session.playerStats().lootRange??0,false,wreck.id,false))return {ok:false,code:'Loot is outside collection range.'};
  if(session.lineBlocked?.(session.tmpP3.fromArray(session.save.player.position),session.tmpP4.fromArray(wreck.position),wreck.id))return {ok:false,code:'BEAM OBSTRUCTED'};
  return transferWreckEntry(session,wreck,entryId,false);
@@ -286,8 +316,11 @@ export function normalizeCareerLoot(world, player) {
   }
   if(!contents.length&&!(raw.derelict==='atlas-freighter'&&raw.explorationId==='finale'))continue;
   const validDrift=raw.driftActive===true&&!raw.derelict&&tuple(raw.velocity,3);
-  const speed=validDrift?Math.hypot(...raw.velocity):0,scale=speed>8?8/speed:1;
-  wrecks[id]={...raw,name:String(raw.name??'Ship wreck').slice(0,150),contents,radius:Math.max(1,Math.min(35,Number(raw.radius)||3)),velocity:validDrift?raw.velocity.map(v=>v*scale):[0,0,0],driftActive:validDrift&&speed>.03,scanned:Boolean(raw.scanned)};
+  const blast=Number.isFinite(raw.blast?.age) && raw.blast.age>=0 && Number.isFinite(raw.blast.clearAt)
+   ? {age:raw.blast.age,clearAt:Math.max(0,Math.min(3.2,raw.blast.clearAt))} : undefined;
+  const limit=blast?400:8;
+  const speed=validDrift?Math.hypot(...raw.velocity):0,scale=speed>limit?limit/speed:1;
+  wrecks[id]={...raw,blast,name:String(raw.name??'Ship wreck').slice(0,150),contents,radius:Math.max(1,Math.min(35,Number(raw.radius)||3)),velocity:validDrift?raw.velocity.map(v=>v*scale):[0,0,0],driftActive:validDrift&&speed>.03,scanned:Boolean(raw.scanned)};
  }
  if(world.combatWrecks)world.combatWrecks=wrecks;
  const orphans={};

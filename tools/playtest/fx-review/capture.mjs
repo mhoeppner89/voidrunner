@@ -14,15 +14,22 @@ const pick = process.argv.slice(2);
 const browser = await chromium.launch({ headless: true, executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', args: ['--no-sandbox', '--disable-gpu-sandbox', '--mute-audio', '--use-gl=angle', '--use-angle=swiftshader'] });
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
 const errors = [];
-page.on('pageerror', (e) => errors.push(e.message));
-for (const [name, { query, actions, at }] of Object.entries(SCENARIOS)) {
+page.on('pageerror', (e) => {errors.push(e.message);console.error(e);});
+for (const [name, { query, actions, at, frames }] of Object.entries(SCENARIOS)) {
     if (pick.length && !pick.includes(name)) continue;
     await page.goto(`${base}/tools/playtest/fx-review/index.html?paused&nopanel&seed=7&${query}${process.env.VR_FX_QUERY ? `&${process.env.VR_FX_QUERY}` : ''}`);
     await page.waitForFunction(() => window.__FX_REVIEW__, null, { timeout: 30000 });
-    await page.evaluate(`(() => { const fx = window.__FX_REVIEW__; const run = (t) => { for (let s = 0; s < t; s += 1/60) fx.step(1/60); }; ${actions}; run(${at}); })()`);
-    await page.waitForTimeout(150);
-    await page.screenshot({ path: `${out}/${name}.png` });
-    console.log('wrote', `${out}/${name}.png`);
+    await page.evaluate(`(() => { const fx = window.__FX_REVIEW__; ${actions}; })()`);
+    let ticks=0;
+    for(const moment of frames??[at]){
+        const end=Math.round(moment*60);
+        await page.evaluate(count=>{for(let i=0;i<count;i++)window.__FX_REVIEW__.step(1/60);},end-ticks);
+        ticks=end;
+        await page.waitForTimeout(150);
+        const file=frames?`${name}-${String(Math.round(moment*1000)).padStart(4,'0')}ms`:name;
+        await page.screenshot({path:`${out}/${file}.png`});
+        console.log('wrote',`${out}/${file}.png`);
+    }
 }
 await browser.close();
 if (errors.length) { console.error('page errors:', [...new Set(errors)].join('\n')); process.exitCode = 1; }

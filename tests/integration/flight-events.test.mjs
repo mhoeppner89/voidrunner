@@ -299,6 +299,7 @@ test('a sighting pins the pilot, reward and undisclosed wing through reload, kil
         if (setup) {
             const pod=s.ejectPilot(mark);
             assert.equal(s.save.player.credits,before+warrant.reward);
+            s.updatePickups(1);
             s.collectPickup(pod);
             s.collectPickup(pod);
         } else {

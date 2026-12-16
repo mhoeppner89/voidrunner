@@ -4,7 +4,10 @@
 //   actions — what happens, against the window.__FX_REVIEW__ hook `fx`
 //   at      — seconds after the actions at which capture.mjs takes its frame
 //   period  — seconds between repeats in the live loop
+const releaseFrames=[0,.15,.4,.8,1.5,3];
 export const SCENARIOS = {
+    ejection: {label:'Ejection',query:'release=pod&hull=scrapper&distance=55&yaw=1.98&pitch=.16',actions:'fx.release()',at:.4,frames:releaseFrames,period:4.2},
+    'loot-drop': {label:'Loot drop',query:'release=loot&hull=atlas-freighter&distance=64&yaw=.06&pitch=-.19&variant=fireball',actions:'fx.release()',at:1.5,frames:releaseFrames,period:4.5},
     'pulse-impact': { label: 'Pulse hits, bare hull', query: 'distance=45', actions: 'fx.fire(1);fx.fire(1);fx.fire(0)', at: .29, period: 1.6 },
     'shield-impact': { label: 'Pulse hits, shield', query: 'distance=45&surface=shield', actions: 'fx.fire(1);fx.fire(0)', at: .27, period: 1.6 },
     'magrail-impact': { label: 'Magrail slug', query: 'distance=45', actions: 'fx.fire(3)', at: .13, period: 1.8 },

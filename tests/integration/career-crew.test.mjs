@@ -212,6 +212,7 @@ test('a wingman forces ejection and shares both the bounty and pod bonus exactly
     assert.equal(s.save.player.stats.kills,0);
     const pod=s.pickups.find(p=>p.source==='escapePod');
     s.damageShip(enemy,1e6,wing.id);
+    s.updatePickups(1);
     s.collectPickup(pod);
     s.collectPickup(pod);
     assert.equal(s.save.player.credits-before,1080);

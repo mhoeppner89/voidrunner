@@ -351,6 +351,7 @@ function untilWave(s,index){
 function collect(s,id){
     const wreck=Object.values(s.save.world.combatWrecks).find(w=>w.contents.some(e=>e.commodity===id));
     assert.ok(wreck,id);
+    if(wreck.blast)updateCombatLoot(s,wreck.blast.clearAt);
     s.save.player.position=[...wreck.position];
     updateCombatLoot(s,0);
     assert.equal(s.save.story.ch1.cargo[id],id===SCRIP?3:1);

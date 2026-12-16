@@ -65,8 +65,11 @@ test('saving and resuming a convoy preserves its damaged pod and reduced hold', 
         assert.equal(next.capitalMountHull[generator.index], generator.hull-10);
         assert.equal(next.hull, ship.hull);
         assert.deepEqual(next.cargo, ship.cargo);
+        assert.equal(resumed.pickups.length, 1);
+        assert.equal(resumed.pickups[0].id, session.pickups[0].id);
+        assert.equal(resumed.pickups[0].amount, session.pickups[0].amount);
         resumed.corvetteSubsystemDestroyed(next, pod.index);
-        assert.equal(resumed.pickups.length, 0);
+        assert.equal(resumed.pickups.length, 1, 'replaying the hit cannot spill the same share twice');
     }
     session.renderer.spawnExplosion = () => {};
     session.destroyShip(ship, 'environment');
