@@ -16,17 +16,7 @@ The 25-level run uses at most three authored groups per level. Encounters build 
 3. **The curve.**
    - Difficulty rises within each act. The first level after a decision stage (new hull or wingman) is a breather.
    - Each act's last level is its peak, and the final level is the hardest of the run.
-   - The endurance panel measures median combat time over the three seeds below.
-
-     | Act | Previous build | Three-wave target |
-     |---|---|---|
-     | I, levels 1–3 | 0:45–1:30 | 0:45–1:15 |
-     | I, boss levels 4–5 | 0:45–1:30 | 1:20–1:40 |
-     | II | 1:00–1:45 | 1:00–1:30 |
-     | III | 1:15–2:00 | 1:15–1:45 |
-     | IV | 1:30–2:15 | 1:30–2:00 |
-     | V, levels 21–24 | 1:45–2:30 | 1:30–2:15 |
-     | Level 25 | 3:00–4:30 | 3:00–4:30 |
+   - Level length has no target (owner). Judge difficulty by incoming damage, peak hostiles and the ordinary-health survival panel; the endurance panel still records combat time for comparison.
 
    - First contact uses two groups. Every level has at most three authored groups, including the two follow-up escort screens at the final frigate. Red Brigid and Skidbladnir launch from one hangar at a time. Each intact hangar supports one fighter and can replace a loss after 30 seconds.
 4. **Objectives** appear on levels 4 (Red Njord Barrage, since 0.8.2pw), 5, 8, 10, 13, 15 and 25. When an objective is decided, the remaining hostiles break off and jump out within 10 s. They never surrender; that rule holds in Arena.
@@ -91,18 +81,18 @@ The fighter roster uses the veteran duel ratings as a reference for fitted hull 
 
 The raiders join the Red Talons and, as hired mercenaries, the Free Merchants. Each one is an extra ship: every level keeps the fighters it had in 0.8.2sx. From level 6 the player flies a tier II hull, so the added raiders there are veterans. The engage probe used seeds 175, 718 and 941. Each column gives the median of three endurance sorties. Damage includes incoming shield and hull damage. Every sortie cleared its level or met its objective.
 
-| Level | Target (s) | 0.8.2sx (s) | Revised (s) | Change | 0.8.2sx damage | Revised damage |
-|---|---:|---:|---:|---:|---:|---:|
-| 1 | 45–75 | 51.3 | 65.8 | +28% | 12 | 84 |
-| 2 | 45–75 | 48.6 | 78.0 | +61% | 12 | 216 |
-| 3 | 45–75 | 70.1 | 106.2 | +51% | 80.8 | 167.5 |
-| 6 | 60–90 | 71.5 | 81.5 | +14% | 240.2 | 506 |
-| 7 | 60–90 | 82.7 | 92.6 | +12% | 463.3 | 609 |
-| 8 | 60–90 | 57.0 | 62.2 | +9% | 445.5 | 485.1 |
-| 9 | 60–90 | 117.9 | 145.4 | +23% | 801.6 | 781 |
-| 10 | 60–90 | 89.4 | 102.0 | +14% | 637.2 | 701.3 |
+| Level | 0.8.2sx (s) | Revised (s) | Change | 0.8.2sx damage | Revised damage |
+|---|---:|---:|---:|---:|---:|
+| 1 | 51.3 | 65.8 | +28% | 12 | 84 |
+| 2 | 48.6 | 78.0 | +61% | 12 | 216 |
+| 3 | 70.1 | 106.2 | +51% | 80.8 | 167.5 |
+| 6 | 71.5 | 81.5 | +14% | 240.2 | 506 |
+| 7 | 82.7 | 92.6 | +12% | 463.3 | 609 |
+| 8 | 57.0 | 62.2 | +9% | 445.5 | 485.1 |
+| 9 | 117.9 | 145.4 | +23% | 801.6 | 781 |
+| 10 | 89.4 | 102.0 | +14% | 637.2 | 701.3 |
 
-Levels 2, 3, 7, 9 and 10 now run past their act's target. The owner asked for more pressure after the 0.8.2sy swaps made these levels too easy.
+The owner asked for more pressure after the 0.8.2sy swaps made these levels too easy.
 
 ### Stock veteran duels
 

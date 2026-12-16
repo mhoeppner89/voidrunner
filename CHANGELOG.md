@@ -1,4 +1,4 @@
-## Unreleased
+## 0.8.2sz — Raider pressure
 
 - The Badb, Cethlenn, Lugh and Tethra now join Arena levels 1–3 and 6–10 as extra ships instead of replacing fighters, so those levels are harder than before the raiders arrived. From level 6, where the player flies a tier II ship, the added raiders are veterans.
 
