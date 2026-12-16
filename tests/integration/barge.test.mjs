@@ -70,37 +70,51 @@ test('a slow, steady pilot draws a CHARGING warning, then a six-rocket ripple th
     assert.ok(warheads(s).every(p=>p.targetId==='player'&&p.launcherId==='flak'));
     run(s,ship,BARGE.every-1);assert.equal(warheads(s).length,6,'reloads from first launch');
 });
-test('crossing fast during the warning breaks the track and the racks reload short',()=>{
-    const {s,ship}=stage();pilot(s,1000,[0,0,10]);
-    for(let t=0;t<10&&ship.capitalAttack!=='CHARGING';t+=STEP)run(s,ship,STEP);
-    assert.equal(ship.capitalAttack,'CHARGING');
-    s.save.player.velocity=[0,0,120];run(s,ship,BARGE.warning+.5);
-    assert.equal(warheads(s).length,0);assert.notEqual(ship.capitalAttack,'CHARGING');
+const blind=(s,ship,mounts)=>hit(s,ship,mounts.find(m=>m.kind==='dish'));
+test('with fire control a fast crossing keeps the lock; blind racks lose it and reload short',()=>{
+    for(const dish of [true,false]){
+        const {s,ship,mounts}=stage();if(!dish)blind(s,ship,mounts);pilot(s,dish?1000:500,[0,0,10]);
+        for(let t=0;t<20&&ship.capitalAttack!=='CHARGING';t+=STEP)run(s,ship,STEP);
+        assert.equal(ship.capitalAttack,'CHARGING');
+        s.save.player.velocity=[0,0,120];run(s,ship,BARGE.warning+1);
+        if(dish)assert.equal(warheads(s).length,6,'the dish holds the track');
+        else{assert.equal(warheads(s).length,0);assert.notEqual(ship.capitalAttack,'CHARGING');}
+    }
 });
 test('speed only slows the lock, four times at 100 and beyond; line-of-sight rate breaks it',()=>{
     const deg=Math.PI/180,near=(a,b)=>Math.abs(a-b)<1e-9;
     assert.ok([[0,1],[50,1],[75,.4],[100,.25],[200,.25]].every(([v,r])=>near(bargeLockRate(v,0),r)));
     assert.ok([[3,1],[4.5,.5],[6,0],[20,0]].every(([w,r])=>near(bargeLockRate(0,w*deg),r)));
-    // A fast pilot on a steady line is still locked, only slower.
-    const parked=stage();pilot(parked.s,400);run(parked.s,parked.ship,1);
-    const fast=stage();pilot(fast.s,400,[90,0,0]);run(fast.s,fast.ship,1);
-    assert.ok(fast.ship.combatFit.lock>0);
-    assert.ok(Math.abs(fast.ship.combatFit.lock/parked.ship.combatFit.lock-1/(1+3*.8))<.01);
-    // Crossing its view fast enough keeps the tracker off, and closer in a
-    // slower pass is enough. (A straight pass slows its own line-of-sight
+    // Blind racks: a fast pilot on a steady line is still locked, only slower.
+    const blindStage=(range,velocity)=>{const r=stage();blind(r.s,r.ship,r.mounts);pilot(r.s,range,velocity);run(r.s,r.ship,1);return r.ship.combatFit.lock;};
+    const parked=blindStage(400),fast=blindStage(400,[90,0,0]);
+    assert.ok(fast>0);assert.ok(Math.abs(fast/parked-1/(1+3*.8))<.01);
+    // Crossing its view fast enough keeps the blind tracker off, and closer in
+    // a slower pass is enough. (A straight pass slows its own line-of-sight
     // rate as it opens the range, so a pilot has to keep turning around it.)
-    for(const [range,speed] of [[900,110],[400,50]]){
-        const {s,ship}=stage();pilot(s,range,[0,0,speed]);run(s,ship,2);
+    for(const [range,speed] of [[550,70],[300,40]]){
+        const {s,ship,mounts}=stage();blind(s,ship,mounts);pilot(s,range,[0,0,speed]);run(s,ship,2);
         assert.equal(ship.combatFit.lock,0,`${speed} across at ${range}`);
     }
+    // Fire control locks at the full rate whatever the pilot does.
+    const steady=stage();pilot(steady.s,400);run(steady.s,steady.ship,1);
+    const crossing=stage();pilot(crossing.s,400,[0,0,120]);run(crossing.s,crossing.ship,1);
+    assert.ok(Math.abs(crossing.ship.combatFit.lock-steady.ship.combatFit.lock)<1e-9);
 });
-test('a rush draws no rockets without a lock, with or without the dish',()=>{
-    for(const blind of [false,true]){
-        const {s,ship,mounts}=stage();if(blind)hit(s,ship,mounts.find(m=>m.kind==='dish'));
-        pilot(s,1100,[-70,0,0]);run(s,ship,8);
-        assert.equal(warheads(s).length,0,blind?'blind':'fire control intact');
-        assert.equal(Object.keys(BARGE).some(k=>k.startsWith('snap')),false);
+test('a rush draws a full salvo while the dish stands; blind racks must lock first',()=>{
+    for(const dish of [true,false]){
+        const {s,ship,mounts}=stage();if(!dish)blind(s,ship,mounts);
+        pilot(s,1100,[-70,0,0]);run(s,ship,9);
+        assert.equal(warheads(s).length,dish?6:0,dish?'fire control':'blind');
     }
+});
+test('selecting the Barrage picks its dish first, and the whole ship once the dish is gone',()=>{
+    const {s,ship,mounts}=stage(false);
+    const dish=mounts.find(m=>m.kind==='dish');s.canTargetShip=()=>true;s.renderer.setTarget=()=>{};
+    s.selectTarget('ship',ship.id);assert.equal(s.getTargetRef().mount,dish.index);
+    s.cycleCapitalSubtarget();assert.equal(mounts[s.getTargetRef().mount].kind,'generator');
+    blind(s,ship,mounts);s.save.player.currentTargetId=undefined;
+    s.selectTarget('ship',ship.id);assert.equal(s.getTargetRef().mount,undefined);
 });
 test('V cycles the fire-control dish first, then the shield generator, then the engines',()=>{
     const {mounts}=stage();
@@ -235,8 +249,8 @@ test('a single BREAK falls inside the measured evasion window in the fixed-step 
     // BREAK follows the mid-course re-lead (40% of a ~10 s flight).
     assert.equal(jink.cues,1);assert.ok(jink.firstCue>4&&jink.firstCue<4.6);
     assert.ok(jink.damage<=30);
-    // Nothing launches without a lock, so a rush draws no fire.
-    assert.equal(rush.damage,0);
+    // Fire control holds a rushing pilot; most of that salvo overshoots.
+    assert.ok(rush.damage>0&&rush.damage<=120);
     assert.ok(drover.damage>=300);
 });
 
@@ -294,8 +308,8 @@ test('a long but reachable flak intercept uses the full flight time',()=>{
     assert.ok(warheads(s)[0].life>40);
 });
 
-test('overlapping full salvos launch on the 12 and 9 second clocks and cue independently',()=>{
-    const {s,ship}=stage();pilot(s,1150);
+test('overlapping full salvos launch every 8 seconds with the dish, 12 blind, and cue independently',()=>{
+    const {s,ship,mounts}=stage();pilot(s,1150);
     const launches=[];
     let last;
     for(let i=0;i<32*60;i++){
@@ -303,12 +317,13 @@ test('overlapping full salvos launch on the 12 and 9 second clocks and cue indep
         const id=s.projectiles.at(-1)?.salvo;
         if(id&&id!==last){
             launches.push(s.save.world.time);last=id;
-            if(launches.length===2)ship.hull=ship.maxHull/2;
+            if(launches.length===2){blind(s,ship,mounts);pilot(s,500);}
         }
     }
-    assert.equal(launches.length,3);
-    assert.ok(Math.abs(launches[1]-launches[0]-12)<.02);
-    assert.ok(Math.abs(launches[2]-launches[1]-9)<.02);
+    assert.equal(launches.length,3,String(launches));
+    assert.ok(Math.abs(launches[1]-launches[0]-8)<.02);
+    // Blind, the eight-second lock and the warning set the pace.
+    assert.ok(launches[2]-launches[1]>=12&&launches[2]-launches[1]<13);
     const flight={},shots=warheads(s);
     for(const shot of shots)shot.life=shot.flightTime-shot.flakVolley.interceptTime+2;
     const cue=()=>{updateMissileWarning(flight,shots,s.projStore,s.save.player);return flight.missileBreak;};

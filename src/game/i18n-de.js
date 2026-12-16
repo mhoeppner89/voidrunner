@@ -455,6 +455,8 @@ export const DE_CATALOG = {
     "LAUNCHER RACK 4": "WERFER 4",
     "LAUNCHER RACK 5": "WERFER 5",
     "LAUNCHER RACK 6": "WERFER 6",
+    "BARRAGE LOCK": "BARRAGE ERFASST",
+    "BARRAGE LAUNCH": "BARRAGE STARTET",
     "BARRAGE LOCK · CROSS FAST": "BARRAGE ERFASST · SCHNELL QUEREN",
     "BARRAGE LAUNCH — BREAK LOCK": "BARRAGE STARTET — ERFASSUNG BRECHEN",
     "Novice Balors patrol the lane entrance.": "Balor mit Anfängerpiloten patrouillieren am Eingang der Route.",

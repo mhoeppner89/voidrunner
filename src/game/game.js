@@ -7277,6 +7277,9 @@ export class GameSession extends FieldCollision {
             if (ship) {
                 this.save.player.mode = 'combat';
                 ship.playerLockOccludedUntil = undefined;
+                // Selecting a Barrage picks its fire-control dish first (owner).
+                const dish = ship.capitalMountHull ? capitalHull(ship)?.mounts.find(m => m.kind === 'dish') : undefined;
+                if (dish && ship.capitalMountHull[dish.index] > 0) this.capitalSubtarget = { id: ship.id, index: dish.index };
             }
         }
         // A fresh lock supersedes the previous target's transient readout
