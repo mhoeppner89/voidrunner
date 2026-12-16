@@ -54,9 +54,8 @@ function tickRelay(s,c,dt){
     const p=s.save.player;
     if(s.relayPatrol){
         const [lead]=s.relayPatrol;
-        if(lead?.hull>0 && lead.inspection && !lead.hostile){
-            return;
-        }
+        // A cancelled inspection releases the patrol to fight at the relay.
+        if(lead?.hull>0 && !lead.hostile && (lead.inspection || s.patrolInspectionBlocked()))return;
         // An attacked patrol remains in the normal crime/combat simulation.
         for(const ship of s.relayPatrol)if(ship && !ship.hostile && !ship.surrendered && !ship.derelict)depart(s,ship);
         s.relayPatrol=undefined;
@@ -84,7 +83,7 @@ function tickRelay(s,c,dt){
     if(!c.read)s.audio.play('scan');
     c.read=Math.min(c.cleared?READ_SECONDS:READ_SECONDS/2,c.read+dt);
     if(!c.cleared && c.read>=READ_SECONDS/2-1e-6){
-        if(!memoryEncounterOpen(s) || s.distressSectorBusy())return;
+        if(!memoryEncounterOpen(s) || s.distressSectorBusy() || s.patrolInspectionBlocked())return;
         if(s.save.world.time<(s.waveRetry??0))return;
         const entry=formation(s,2);
         if(!entry)return;

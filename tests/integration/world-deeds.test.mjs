@@ -108,6 +108,75 @@ test('an anonymous refusal stays anonymous and a completed seizure is remembered
     }
 });
 
+test('routine, dark and local alert checks wait for 30 quiet seconds after the last hostile', () => {
+    for (const trigger of ['routine','dark','alert']) {
+        const s = flight(), ship = patrol(s), {world, player} = s.save;
+        ship.routineInspectionRoll = trigger === 'routine' ? 0 : .99;
+        player.transponder = trigger !== 'dark';
+        if (trigger === 'alert') s.raiseLocalSecurityAlert(90);
+        const pirate = s.spawnShip('pirate', [0,0,-200]);
+        pirate.targetId = undefined;
+        s.updateSearchAI(ship, 1/60);
+        assert.equal(ship.inspection, undefined);
+        assert.notEqual(ship.routineInspectionRoll, undefined);
+        assert.deepEqual(s.lines, []);
+        world.time += 32;
+        pirate.position[2] = -5000;
+        pirate.targetId = 'player';
+        assert.equal(s.beginPatrolInspection(ship), false);
+        pirate.hull = 0;
+        world.time += 29.99;
+        s.updateSearchAI(ship, 1/60);
+        assert.equal(ship.inspection, undefined);
+        world.time += .02;
+        s.updateSearchAI(ship, 1/60);
+        assert.equal(ship.inspection?.startedAt, world.time, trigger);
+    }
+});
+
+test('combat ends a hail, scan or search silently before refusal or seizure', () => {
+    for (const phase of ['hail','scan','search']) {
+        const s = flight(), ship = patrol(s), {world, player} = s.save;
+        const reputation = {...player.reputation};
+        player.transponder = ship.playerIdentified = phase !== 'search';
+        player.throttle = phase === 'scan' ? 0 : 1;
+        player.sealedCargo = [{smuggled:true,units:2}];
+        assert.ok(s.beginPatrolInspection(ship));
+        if (phase === 'search') s.beginSearch(ship, player.position, 'patrol');
+        if (phase === 'scan') s.updatePatrolInspection(ship, 3.99, true);
+        world.time = ship.inspection.replyUntil;
+        s.spawnShip('pirate', [0,0,-200]);
+        s.lines.length = 0;
+        s.ui.pushEvent = s.ui.pushSensor = () => assert.fail('unexpected inspection notice');
+        assert.equal(s.updateSearchAI(ship, 1/60), false);
+        assert.equal(s.playerInspectionPatrol(), undefined);
+        assert.equal(ship.search, undefined);
+        assert.equal(ship.searchHold, false);
+        assert.equal(ship.destination, undefined);
+        assert.equal(player.sealedCargo.length, 1);
+        assert.deepEqual(player.reputation, reputation);
+        assert.equal(s.localSecurityAlertActive(), false);
+        assert.deepEqual(world.deeds, []);
+        assert.deepEqual(s.lines, []);
+    }
+});
+
+test('reinforcement gaps and a fight before patrol arrival also delay inspections', () => {
+    for (const key of ['waveOwner','raidReserve','liveFleet','storyGroup','distress']) {
+        const s = flight(), {world} = s.save;
+        if (key === 'distress') world.distress = {active:{variant:'convoy',force:{tier:2,start:0,pirates:1}}};
+        else s[key] = {};
+        s.updateShips(1/60);
+        if (key === 'distress') world.distress.active = null;
+        else delete s[key];
+        const ship = patrol(s);
+        world.time += 29;
+        assert.equal(s.beginPatrolInspection(ship), false, key);
+        world.time++;
+        assert.ok(s.beginPatrolInspection(ship), key);
+    }
+});
+
 test('a single seeded Concord roll uses the newest known report and preserves mandatory checks', () => {
     for (const [kinds, chance] of [[[],.22],[['assist','assist'],.15],[['assist','busted'],.30],[['refused','refused'],.30]]) {
         const s = flight(), ship = patrol(s);

@@ -1,5 +1,5 @@
 import {startFleet} from './careerFleet.js';
-import {fleetRoom, fleetReady, joinFleet, FLEET_LIVE_CAP, FLEET_LINES} from './fleet.js';
+import {fighting, fleetRoom, fleetReady, joinFleet, FLEET_LIVE_CAP, FLEET_LINES} from './fleet.js';
 import {EJECTION_CHANCE, CAPTURE_BOUNTY_MULTIPLIER, civilian, canEject, launchPod, abandonHull, escapePodExpired, checkpointEjections, restoreEjections} from './careerEjection.js';
 export {CAPTURE_BOUNTY_MULTIPLIER};
 import {gateNormal,GATE_APERTURE,fitsGate,gateRun,gateWaypoint} from './gateGeometry.js';
@@ -18,6 +18,7 @@ import { Haptics } from './haptics.js';
 import { connectedGamepad } from './gamepad.js';
 import {ExplorationMethods} from './exploration.js';
 import {DistressMethods} from './distressEvents.js';
+import {forcePending} from './distressWaves.js';
 import {DISTRESS_ANSWER_RANGE, distressLabel, distressSetup, distressText} from './distressData.js';
 import {warmAsteroidTerrain, approachingAsteroidTerrain, SHARDBELT_COLLISION_WARMUP} from './asteroidTerrain.js';
 import { SHARDBELT_LAYOUT_VERSION } from './asteroidFieldLayout.js';
@@ -475,6 +476,7 @@ const SEARCH_COOLDOWN = 28;
 // The pilot has time to transmit identity and slow down; only a completed scan
 // can seize contraband, and refusing is only tied to the pilot when Concord
 // actually resolved their identity.
+const PATROL_INSPECTION_QUIET_SECONDS = 30;
 const PATROL_INSPECTION_REPLY_SECONDS = 10;
 const PATROL_INSPECTION_SCAN_SECONDS = 4;
 const PATROL_INSPECTION_RANGE = 420;
@@ -8177,10 +8179,14 @@ export class GameSession extends FieldCollision {
             this.save.player.velocity = tuple(velocity.normalize().multiplyScalar(cap));
     }
     updateShips(dt) {
+        // Keep the quiet period even when no patrol saw the fight. Cancel before
+        // any pilot can report a recovered contact or pursue a missed deadline.
+        this.inspectionsSuspended = this.patrolInspectionBlocked();
         if (this.coverSearchQueue?.length) advanceCoverSearches(this);
         const playerPosition = vec(this.save.player.position, this.tmpShipPlayer);
         for (const ship of this.ships) {
             if (ship.hull <= 0) { releaseUnavailablePilot(this, ship); continue; }
+            if (this.inspectionsSuspended && ship.inspection) this.cancelCombatInspection(ship);
             try {
                 this.updateShip(ship, dt, playerPosition);
             } catch (error) {
@@ -8188,6 +8194,7 @@ export class GameSession extends FieldCollision {
                 ship.hull = -1;
             }
         }
+        this.inspectionsSuspended = undefined;
     }
     updateShip(ship, dt, playerPosition) {
         if (ship.hull <= 0 || ship.derelict || ship.jumpPursuit || ship.race || ship.tutorialCompanion || ship.tutorialPatrol)
@@ -9062,6 +9069,10 @@ export class GameSession extends FieldCollision {
         const resolvedNow = this.shipTracksPlayer(ship);
         const wasResolved = Boolean(ship.resolvedPlayerLast);
         if (isPatrol) {
+            if (this.inspectionsSuspended ?? this.patrolInspectionBlocked()) {
+                if (ship.inspection) this.cancelCombatInspection(ship);
+                return false;
+            }
             const distance = position.distanceTo(player);
             const localAlert = this.localSecurityAlertActive();
             // Decide once on first contact. The patrol may have spawned before
@@ -9216,11 +9227,38 @@ export class GameSession extends FieldCollision {
         }
         return true;
     }
+    patrolInspectionBlocked() {
+        const {player, world} = this.save;
+        if (this.arena) return true;
+        const call = world.distress?.active;
+        // A gap between waves is still part of the encounter.
+        let combat = this.liveFleet || this.waveOwner || this.raidReserve || this.storyGroup
+            || (call && forcePending(call));
+        if (!combat) {
+            const rangeSq = this.playerStats().radarRange ** 2;
+            for (const ship of this.ships) {
+                if (!fighting(ship) || ship.breakOffAt || ship.standingDown) continue;
+                if ((ship.distressEventId && ship.distressTargetId) ||
+                    (ship.hostile && (ship.targetId || ship.jumpPursuit || ship.combatThreatUntil > world.time
+                        || ship.encounterId || ship.distressEventId || this.hyperdriveInterceptIds?.has(ship.id)
+                        || tupleDistanceSq(ship.position, player.position) <= rangeSq))) {
+                    combat = true;
+                    break;
+                }
+            }
+        }
+        if (combat) world.inspectionHoldUntil = world.time + PATROL_INSPECTION_QUIET_SECONDS;
+        return world.time < world.inspectionHoldUntil;
+    }
+    cancelCombatInspection(ship) {
+        if (ship.search?.kind === 'patrol') this.clearSearch(ship);
+        this.clearPatrolInspection(ship, 0);
+    }
     playerInspectionPatrol() {
         return this.ships.find((entry) => entry.hull > 0 && entry.role === 'patrol' && entry.inspection);
     }
     beginPatrolInspection(ship) {
-        if (isTutorialGuided(this.save)) return false;
+        if (isTutorialGuided(this.save) || this.patrolInspectionBlocked()) return false;
         if (ship.inspection)
             return false;
         const active = this.playerInspectionPatrol();
@@ -9257,6 +9295,10 @@ export class GameSession extends FieldCollision {
         const inspection = ship.inspection;
         if (!inspection)
             return false;
+        if (this.patrolInspectionBlocked()) {
+            this.cancelCombatInspection(ship);
+            return false;
+        }
         if (ship.hostile || ship.hull <= 0) {
             this.clearPatrolInspection(ship);
             return false;

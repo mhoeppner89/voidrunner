@@ -2805,3 +2805,5 @@ Follow-up: Two-sided fleet battles. Measured 9270ca3d at 14/20/25, added indepen
 
 Follow-up: fleet pressure in allied battles.
 - Three seeds per scene with a passive pilot and the Arena engage controller. See output/pressure/ for the measurements. The line already needed the pilot on all three seeds. Keep its ten opening escorts and two flights of five.
+
+Follow-up: Concord waits through combat and 30 quiet seconds before inspections. A fight silently ends an open check and any associated search, including at the Meridian relay. The final 2,461 tests and runtime build passed. Measurements, logs and a muted skirmish capture are in output/pressure/.

@@ -105,6 +105,30 @@ test('the 20 minute clock starts after the prologue or at legacy load, waits for
     assert.equal(resumed.save.story.ch1.step,1);
 });
 
+test('the relay waits out combat and its patrol stays to fight after a cancelled scan',()=>{
+    const s=rig(createNewSave(4242,{tutorial:false})),{player,world,story}=s.save;
+    Object.assign(player,{systemId:'meridian',dockedAt:undefined});
+    Object.assign(story.ch1,{step:3,read:10});
+    park(s,RELAY);
+    world.inspectionHoldUntil=world.time+30;
+    s.updateStory(dt);
+    assert.ok(!s.relayPatrol && !story.ch1.cleared);
+    world.time+=30;
+    s.updateStory(dt);
+    const lead=s.playerInspectionPatrol();
+    assert.ok(lead);
+    const pirate=s.spawnShip('pirate',player.position);
+    s.updateShips(dt);
+    s.updateStory(dt);
+    assert.ok(!lead.inspection && !story.ch1.loggedByConcord);
+    assert.equal(s.relayPatrol[0],lead);
+    assert.ok(lead.hull>0);
+    pirate.hull=0;
+    world.time+=30;
+    s.updateStory(dt);
+    assert.ok(!s.relayPatrol && story.ch1.cleared);
+});
+
 for(const evade of [false,true])test('seed 4242 · skipped tutorial · '+(evade?'evade and surrender the copy':'comply and fight'),async()=>{
     let s=rig(createNewSave(4242,{tutorial:false}));
     assert.ok(await s.launch());

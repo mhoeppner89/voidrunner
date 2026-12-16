@@ -1,5 +1,6 @@
 ## Unreleased
 
+- Concord cancels inspections without penalty when combat starts. Patrols wait 30 seconds after the fight before hailing you again.
 - More Red Talons join tier II and III skirmishes and port raids. Honorguard and Heavy metal also send more fighters against you and your allies.
 - In dangerous systems, Concord and the Red Talons fight in waves, and local defence flights scramble when pirates raid a port. A beaten pirate fleet can break off. Skirmish victories now pay 1,500 or 3,000 cr before danger scaling in tiers II and III.
 - Free Merchants join you in Honorguard. League pilots fly beside you in Heavy metal and The line. Spectator adds ten ships a side with reinforcements. Up to 20 combat ships can fight at once.
