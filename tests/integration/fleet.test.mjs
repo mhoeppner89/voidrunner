@@ -34,7 +34,7 @@ for(const id of ['skirmish2','skirmish3','portraid2','portraid3']){
         const s=stage(id),f=s.liveFleet;
         assert.equal(f.tier,Number(id.at(-1)));
         assert.equal(f.attackers.index,1);
-        losses(s,'pirates',3);
+        losses(s,'pirates',Math.ceil(f.attackers.strength/2));
         step(s,1);
         assert.ok(f.attackers.warning && !f.defenders.warning);
         step(s,5);
@@ -69,7 +69,7 @@ test('fleet morale counts the whole roster, ejects damaged pilots and jumps the 
         step(s,1);step(s,5);
     }
     const pirates=s.ships.filter(h=>fighting(h)&&h.faction==='pirates');
-    assert.equal(pirates.length,4);
+    assert.equal(pirates.length,5);
     breakPirates(s,f);assert.ok(!f.broken);
     pirates[0].hull=0;
     pirates[1].hull=pirates[1].maxHull*.2;
@@ -109,7 +109,7 @@ test('the cap delays intact reinforcements, and a shared budget counts delivered
     step(s,46);
     assert.equal(f.attackers.warning,undefined);
     assert.equal(f.defenders.warning,undefined);
-    for(const h of s.ships.slice(-5))h.hull=0;
+    for(const h of s.ships.slice(-f.attackers.groups[1].length))h.hull=0;
     step(s,1);step(s,5);
     assert.equal(f.attackers.index,2);
     assert.equal(f.defenders.index,1);
@@ -176,8 +176,10 @@ test('a victorious skirmish pays its tier bonus once after the last group',async
         const cash=player.credits,standing={...player.reputation};
         const bonus=Math.round((tier===2?1500:3000)*dangerPay(s.careerRegionAt(call.position).danger));
         for(let i=0;i<2;i++){
-            losses(s,'pirates',10);
+            // One survivor keeps the last flight above the 25% retreat threshold.
+            losses(s,'pirates',s.liveFleet.attackers.strength-1);
             step(s,1);step(s,5);
+            assert.equal(s.liveFleet.attackers.index,i+2);
             assert.equal(player.credits,cash);
         }
         losses(s,'pirates',10);step(s,1);step(s,1);

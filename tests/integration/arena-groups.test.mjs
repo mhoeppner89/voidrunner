@@ -321,9 +321,14 @@ test('an undisturbed Thor holds a real torpedo lock on the escort objective',()=
 
 test('fleet allies stage their own paints, take losses and share neither orders nor damage score',()=>{
  assert.deepEqual(RUN_WAVES.flatMap((w,i)=>w.allies?[i+1]:[]),[14,20,25]);
- for(const [level,count,reserve,faction] of [[14,4,3,'independents'],[20,4,4,'alliance'],[25,5,4,'alliance']]){
+ for(const [level,count,reserve,faction,flights] of [
+  [14,4,3,'independents',[8,4,4]],
+  [20,4,4,'alliance',[8,6,6]],
+  [25,5,4,'alliance',[10,5,5]],
+ ]){
   const s=stage(level),battle=s.runBattle,run=s.save.arenaRun,prepared=s.preloadRunWaveModels();
   assert.equal(battle.limit,10);
+  assert.deepEqual(battle.groups.map(g=>g.enemies.filter(e=>!e.capital).length),flights);
   const ships=s.ships.filter(h=>h.arenaAlly);
   assert.equal(ships.length,count);
   assert.equal(RUN_WAVES[level-1].allies[1].length,reserve);

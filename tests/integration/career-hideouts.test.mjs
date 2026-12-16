@@ -220,7 +220,7 @@ test('raids wait for clear space away from Helios and the tutorial, then docking
     checkPortRaid(s);
     const raid=s.waveOwner;
     assert.equal(raid?.kind,'raid');
-    assert.deepEqual(raid.force.attackers.groups.map(g=>g.length),[4,4,3]);
+    assert.deepEqual(raid.force.attackers.groups.map(g=>g.length),[6,5,5]);
     assert.ok(s.ships.filter(h=>h.fleetId===raid.id && !h.hostile).length>=2);
     assert.ok(world.portRaids.due-world.time>=1800 && world.portRaids.due-world.time<=2700);
     const cash=player.credits, standing={...player.reputation};

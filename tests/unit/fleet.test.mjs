@@ -34,7 +34,7 @@ test('pinned fleets draw regional pilots, raiders, patrols and second-wave capit
         const region=careerRegion(tier===3?'redwake':'kestrel-gap');
         const f=fleetPlan('clash',i,region);
         const fighters=side=>side.groups.map(g=>g.filter(h=>!h.capital).length);
-        assert.deepEqual(fighters(f.attackers),tier===3?[5,4,4]:[4,3,3]);
+        assert.deepEqual(fighters(f.attackers),tier===3?[10,4,5]:[7,4,4]);
         assert.deepEqual(fighters(f.defenders),tier===3?[4,4,4]:[3,3,3]);
         for(const group of f.attackers.groups){
             assert.ok(!group.slice(1).some(h=>h.grade==='ace'));
@@ -45,6 +45,7 @@ test('pinned fleets draw regional pilots, raiders, patrols and second-wave capit
         variants.add(capital);
         const port=LOCATIONS[tier===3?'cinder':'shepherd'];
         const raid=fleetPlan('station',i,region,port,{});
+        assert.deepEqual(fighters(raid.attackers),tier===3?[6,4,5]:[8,6,6]);
         assert.equal(raid.defenders.faction,port.faction);
         assert.equal(raid.defenders.groups[0].length,tier===3?2:3);
         assert.ok(raid.attackers.groups[1].some(h=>h.capital));

@@ -2802,3 +2802,6 @@ All 2,440 tests passed with the browser probes stopped.
 Follow-up: Two-sided fleet battles. Measured 9270ca3d at 14/20/25, added independent ally arrivals and shared hull and radio limits. Focused Arena group tests passed.
 - Career clashes and station defence now share saved flight rosters, independent clocks, carrier slots, morale and kill credit. Spectator supports ten a side with relief flights. Arena 14, 20 and 25 keep the pilot under at least the previous median incoming damage. The finale needed ten opening escorts and two flights of five. All three seeds finished with the longer probe cutoff.
 - The 2,457 tests, runtime build, wreck layout and cold download budget passed. Continuity had zero violations in 4,562 frames. Probe logs, profiles and the seven selected captures are in output/fleet-battles/.
+
+Follow-up: fleet pressure in allied battles.
+- Three seeds per scene with a passive pilot and the Arena engage controller. See output/pressure/ for the measurements. The line already needed the pilot on all three seeds. Keep its ten opening escorts and two flights of five.

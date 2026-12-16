@@ -139,8 +139,9 @@ export const RUN_ACTS=[
     {...group(bomber('ace'),veteran('speedster')),at:40},
     {...group(bomber('veteran'),veteran('legionary'),veteran('legionary',1)),at:80}],{objective:{kind:'defend',label:'Defend Njord',done:'Njord safe',failed:'Njord lost',seconds:150,transport:capital('drover','novice')}}),
   level("Honorguard","mourning-battleship","Use the battleship wreck for cover when Heimdall charges its lance.",[
-    group(patrolGuard('lancer'),patrolGuard('legionary'),patrolGuard('andromeda'),interceptor('speedster'),veteran('legionary',1),veteran('andromeda')),
-    {...group(capital('siege','veteran'),veteran('speedster',1),interceptor('legionary')),at:40},
+    group(patrolGuard('lancer'),patrolGuard('legionary'),patrolGuard('andromeda'),interceptor('speedster'),veteran('legionary',1),veteran('andromeda'),
+        interceptor('legionary'),patrolGuard('andromeda')),
+    {...group(capital('siege','veteran'),veteran('speedster',1),interceptor('legionary'),veteran('andromeda'),interceptor('speedster')),at:40},
     {...group(strikeAce('astra'),patrolGuard('legionary'),interceptor('speedster'),veteran('andromeda',1)),at:40,hullBelow:.65}],
     {allies:allies('independents',['jackal','maul','longshot','reaver'],['scrapper','jackal','demon'])}),
   level("Veteran wing","shardbelt-chimney","The Skidbladnir fields six Loki fighters. Disable its hangars to prevent replacements.",[
@@ -166,7 +167,8 @@ export const RUN_ACTS=[
     group(veteran('lancer',1),ionGuard('vanguard'),veteran('legionary',0,{screenWing:true})),
     group(ace('blade',2),ionGuard('vanguard'),veteran('talon',1))]),
   level("Heavy metal","pale-rings","Break the fleet screen before the heavy ace pair arrives.",[
-    group(batteryAce('blade',2),fleetGuard('vanguard'),fleetGuard('vanguard','capital-shield-generator'),interceptor('talon'),veteran('blade',2),interceptor('vanguard')),
+    group(batteryAce('blade',2),fleetGuard('vanguard'),fleetGuard('vanguard','capital-shield-generator'),interceptor('talon'),veteran('blade',2),interceptor('vanguard'),
+        fleetGuard('blade'),interceptor('talon')),
     group(batteryAce('vanguard',2),fleetGuard('vanguard','capital-shield-generator'),fleetGuard('blade'),interceptor('talon'),veteran('blade',2),interceptor('vanguard')),
     group(batteryAce('blade',2),ace('vanguard',2),fleetGuard('vanguard','capital-shield-generator'),interceptor('talon'),veteran('blade',2),interceptor('vanguard'))],
     {allies:allies('alliance',league,league)}),

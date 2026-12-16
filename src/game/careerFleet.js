@@ -16,15 +16,19 @@ export function fleetPlan(id, seed, region, port, world) {
     const support=big || port || rng()<.5;
     const pirateHull=big?['ironjaw','ironjaw','barge','rookery'][Math.floor(rng()*4)]:rng()<2/3?'ironjaw':'barge';
     const defence=port?Math.max(2,Math.round(3*portPoliceStrength(port,world))):big?4:3;
+    // Extra escorts must not reroll the original pilots or Concord's Tacita.
+    const original=big?[5,4,4]:[4,3,3];
+    const reserves=seededRandom(seed+':escorts:'+id);
     function side(faction, sizes, capital) {
         const pirates=faction==='pirates';
         const groups=sizes.map((count,wave)=>{
             const specs=[];
             for(let i=0;i<count;i++){
                 const role=pirates?(i?'escort':'pirate'):'patrol';
-                let grade=careerPilotTier(band,rng);
+                const draw=pirates && i>=original[wave]?reserves:rng;
+                let grade=careerPilotTier(band,draw);
                 if(i && grade==='ace')grade='veteran';
-                const hullId=careerCombatHull(faction,role,band,rng,grade,5);
+                const hullId=careerCombatHull(faction,role,band,draw,grade,5);
                 specs.push({role,hullId,grade,fitSeed:seed+':'+id+':'+faction+':'+wave+':'+i});
             }
             if(wave===1 && capital)specs.push({capital,hullId:capital,grade:'veteran'});
@@ -32,7 +36,10 @@ export function fleetPlan(id, seed, region, port, world) {
         });
         return {faction,groups,index:0,strength:0,total:groups.flat().length};
     }
-    const attackers=side('pirates',big?[5,4,4]:[4,3,3],support && pirateHull);
+    const flights=port
+        ? (defence===2?[6,4,5]:[8,6,6])
+        : (big?[10,4,5]:[7,4,4]);
+    const attackers=side('pirates',flights,support && pirateHull);
     const defenders=side(port?.faction??'concord',[defence,defence,defence],!port && big && rng()<.5 && 'picket');
     return {id,scale:'fleet',version:1,drawVersion:5,tier,station:!!port,attackers,defenders};
 }
