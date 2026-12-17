@@ -1,7 +1,7 @@
 ## Unreleased
 
 - Chapter one has fewer radio calls at the flagship. Meet Paul at a second wreck in the Mourning Line, where his drones can repair your ship before the ambush.
-- Fight two waves alongside Paul and cover his retreat to Cairn Yard through two lighter waves of interceptors. Shoot a raider and it turns on you for half a minute. If he dies, recover his survey log from the marked wreck before returning to Helix.
+- Fight two waves alongside Paul and cover his retreat to Cairn Yard through two lighter waves of interceptors. Shoot a raider and its whole flight turns on you for half a minute. If he dies, recover his survey log from the marked wreck before returning to Helix.
 
 ## 0.8.2tb — Calmer warnings
 

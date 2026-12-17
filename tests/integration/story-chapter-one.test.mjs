@@ -612,6 +612,26 @@ test('Memento continues to the real Cairn berth after handing off the log',async
     assert.equal(s.save.story.ch1.cargo[SURVEY],1);
 });
 
+test('hitting one escort raider turns its whole flight on the pilot for 30 seconds',async()=>{
+    const s=rig(mercury(createNewSave(4242,{tutorial:false})));
+    await s.startStoryStep(6,{part:'escort'});
+    untilWave(s,3);
+    tick(s);
+    const flight=s.ships.filter(h=>h.encounterSlot>=4 && h.encounterSlot<=6);
+    assert.equal(flight.length,3);
+    assert.ok(flight.every(h=>h.targetId===s.storyPaul.id));
+    const now=s.save.world.time;
+    s.damageShip(flight[1],1,'player',flight[1].position);
+    assert.ok(flight.every(h=>Math.abs(h.storyRetaliateUntil-now-30)<1e-6));
+    s.save.player.position=flight[0].position.map((x,j)=>j===1?x+150:x);
+    s.resetPlayerInterpolation(true);
+    tick(s,30);
+    assert.ok(flight.every(h=>h.hull<=0 || h.targetId!==s.storyPaul?.id));
+    s.save.world.time+=31;
+    tick(s);
+    assert.ok(flight.every(h=>!(h.storyRetaliateUntil>s.save.world.time)));
+});
+
 test('the escort crosses the field boundary with the turret firing and the raiders still chasing Paul',async()=>{
     const s=rig(mercury(createNewSave(4242,{tutorial:false})));
     await s.startStoryStep(6,{part:'escort'});

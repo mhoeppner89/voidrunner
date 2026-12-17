@@ -11713,6 +11713,17 @@ export class GameSession extends FieldCollision {
         }
         return false;
     }
+    // Hitting one raider of the Paul ambush turns its whole flight on the
+    // pilot for 30 seconds, refreshed by every further hit.
+    storyRetaliate(ship) {
+        const groups = this.waveOwner?.id === ship.encounterId ? this.waveOwner.plan.groups : [];
+        const group = groups.find(slots => slots.includes(ship.encounterSlot)) ?? [ship.encounterSlot];
+        const until = this.save.world.time + 30;
+        for (const other of this.ships)
+            if (other.encounterId === ship.encounterId && group.includes(other.encounterSlot) && other.hull > 0)
+                other.storyRetaliateUntil = until;
+    }
+
     damageShip(ship, amount, attackerId, position, weapon = {}, origin, combatWeapon = false) {
         // A bump still damages the caller. It must not also start retaliation
         // or turn the protected ship into a legal target for our own guns.
@@ -11812,7 +11823,7 @@ export class GameSession extends FieldCollision {
                 }
                 ship.combatThreatId = attackerId;
                 ship.combatThreatUntil = this.save.world.time + 2;
-                if (attackerId === 'player' && ship.encounterId === 'last-call') ship.storyRetaliateUntil = this.save.world.time + 30;
+                if (attackerId === 'player' && ship.encounterId === 'last-call') this.storyRetaliate(ship);
             }
         }
         const callRelief=ship.variant==='caravan'&&!ship.brigidRelief&&ship.hull>0&&ship.hull<ship.maxHull/2;
