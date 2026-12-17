@@ -4475,17 +4475,17 @@
         "key": "call"
       },
       "text": {
-        "de": "Hab’s entschlüsselt. Komm in die Bar, damit wir reden können.",
-        "en": "Got it decoded. Come to the bar so we can talk."
+        "de": "Hab den Rekorder entschlüsselt. Komm in die Bar, damit wir reden können.",
+        "en": "Got the recorder decoded. Come to the bar so we can talk."
       },
       "hash": {
-        "de": "8dec3f13301ebe9cf08ca98f176695dca3ce7537a861f63c837627f122938872",
-        "en": "6e22b2360015c0ea8dece134c5f50011fbced85f50ded274eef5b5ff7d1b8595"
+        "de": "1504675c59022acf57002297aeb3bf73c5d4167dbbc8d6cc7b03bcf50fc24d5c",
+        "en": "bc797ef3bf7fc10892b33f4206b9a97680f4468c15f27649db72481ce147d6dc"
       },
       "flags": [],
       "spoken": {
-        "de": "Hab’s entschlüsselt. Komm in die Bar, damit wir reden können.",
-        "en": "Got it decoded. Come to the bar so we can talk."
+        "de": "Hab den Rekorder entschlüsselt. Komm in die Bar, damit wir reden können.",
+        "en": "Got the recorder decoded. Come to the bar so we can talk."
       }
     },
     {
@@ -4774,16 +4774,16 @@
         "key": "surveyLost"
       },
       "text": {
-        "de": "Das mit Paul tut mir so leid. Auf seinen Bildern sieht man die Schiffe, die den Speicher mitgenommen haben. Ich passe gut auf sein Protokoll auf.",
+        "de": "Das mit Paul tut mir so leid. Auf seinen Bildern sieht man die Schiffe, die den Speicher mitgenommen haben. Ich passe gut auf sein Log auf.",
         "en": "I'm so sorry about Paul. His pictures show the ships that took the core. I'll keep his log safe."
       },
       "hash": {
-        "de": "45a59668d7c936dcff2a6b69620960d7febac67d36887b239895729cccf62b22",
+        "de": "6d97e02e1a3d2eed61ba0f7e1c2724d29255db595630af4029a7f429509f7606",
         "en": "0c7913731ee1f0e01a39080dfd07eb293961934c2b568f906275b17cd18e48e5"
       },
       "flags": [],
       "spoken": {
-        "de": "Das mit Paul tut mir so leid. Auf seinen Bildern sieht man die Schiffe, die den Speicher mitgenommen haben. Ich passe gut auf sein Protokoll auf.",
+        "de": "Das mit Paul tut mir so leid. Auf seinen Bildern sieht man die Schiffe, die den Speicher mitgenommen haben. Ich passe gut auf sein Log auf.",
         "en": "I'm so sorry about Paul. His pictures show the ships that took the core. I'll keep his log safe."
       }
     },
@@ -4797,16 +4797,16 @@
         "key": "surveySafe"
       },
       "text": {
-        "de": "Auf Pauls Bildern sieht man, wie sie den Speicher ausbauen. Ich behalte sein Vermessungsprotokoll hier.",
+        "de": "Auf Pauls Bildern sieht man, wie sie den Speicher ausbauen. Ich behalte sein Log hier.",
         "en": "Paul's pictures show them taking the core. I'll keep his survey log here."
       },
       "hash": {
-        "de": "95e9eab36da21fc7cdd6d24917aca25495904dc3e8ab92fd3219f6079f47bbac",
+        "de": "ce401ceb186f1b8956394b98fda6aa87a6a970336ea024a83a477b5c0697e722",
         "en": "eef8dccb38537c22eec4efd9e3dc0f61de66f64de853f945efbdb9cba6826a00"
       },
       "flags": [],
       "spoken": {
-        "de": "Auf Pauls Bildern sieht man, wie sie den Speicher ausbauen. Ich behalte sein Vermessungsprotokoll hier.",
+        "de": "Auf Pauls Bildern sieht man, wie sie den Speicher ausbauen. Ich behalte sein Log hier.",
         "en": "Paul's pictures show them taking the core. I'll keep his survey log here."
       }
     },
@@ -8527,16 +8527,16 @@
         "key": "copyLog"
       },
       "text": {
-        "de": "Ich hab ihre Schiffsnummern und Transpondercodes. Ich mach dir eine Kopie von meinem Protokoll.",
+        "de": "Ich hab ihre Schiffsnummern und Transpondercodes. Ich mach dir eine Kopie von meinen Logs.",
         "en": "I got their hull numbers and transponder codes. I'll make you a copy of my log."
       },
       "hash": {
-        "de": "ec03f1fe70a02b5450585dc6da9d8b3f3e4c6e5a793096219cda032fa19e086a",
+        "de": "7fd45176dbd9b1385c43bee9490469affe3092fad11dd99093f120784f3eb077",
         "en": "8ae39e7e18d934f667d78183e779573706b7aaa35cc23004f8de3121e89b2a10"
       },
       "flags": [],
       "spoken": {
-        "de": "Ich hab ihre Schiffsnummern und Transpondercodes. Ich mach dir eine Kopie von meinem Protokoll.",
+        "de": "Ich hab ihre Schiffsnummern und Transpondercodes. Ich mach dir eine Kopie von meinen Logs.",
         "en": "I got their hull numbers and transponder codes. I'll make you a copy of my log."
       }
     },
@@ -8642,17 +8642,17 @@
         "key": "paulWarning"
       },
       "text": {
-        "de": "Geh in Deckung! Kein Bergungstrupp hat solche Geschütze!",
-        "en": "Get behind a wreck! No salvage crew has guns like that!"
+        "de": "Oy, was machst du denn hier?! Geh in Deckung und versteck dich! Kein Bergungstrupp hat solche Geschütze!",
+        "en": "Oy, what are you doing here? Get behind a wreck and hide! No salvage crew has guns like that!"
       },
       "hash": {
-        "de": "0db3fe830620b753a72bd18e947acb15ad5046ee855ed910c308ce0e22b26ba7",
-        "en": "cb3c1ac571842ca5140999ba49f48a9647eb031da220e5f6601f3646aa1a6ca6"
+        "de": "b949b56f2632cc12480ac0f18eda9628b2a75b49fd9d1301c7924cffb6942abf",
+        "en": "6755a3ce31cb68b180b58fa199ce4f7c8fc5d30fc670d40d79f5bf57a2760930"
       },
       "flags": [],
       "spoken": {
-        "de": "Geh in Deckung! Kein Bergungstrupp hat solche Geschütze!",
-        "en": "Get behind a wreck! No salvage crew has guns like that!"
+        "de": "Oy, was machst du denn hier?! Geh in Deckung und versteck dich! Kein Bergungstrupp hat solche Geschütze!",
+        "en": "Oy, what are you doing here? Get behind a wreck and hide! No salvage crew has guns like that!"
       }
     },
     {
@@ -8665,16 +8665,16 @@
         "key": "pings"
       },
       "text": {
-        "de": "Die haben meine Messsignale aufgefangen. Einer hat mich angefunkt und verlangt, dass ich das Protokoll lösche.",
+        "de": "Die haben meine Messsignale aufgefangen. Einer hat mich angefunkt und verlangt, dass ich meine Logs lösche.",
         "en": "They picked up my survey pings. One of them called me and told me to erase my log."
       },
       "hash": {
-        "de": "aaf9f802452f1d3be95f11da3a486f58f837af3ac9cd8d217a5f4716e7740d29",
+        "de": "9763ca0f37efbabe1141818ed919500ae53a302d2e470d5d7feaeb19cd6261f7",
         "en": "1ca37f11460e05a1cf1af2f7d45e3424c91c02d3deb7f14e4e36555b9c294c4b"
       },
       "flags": [],
       "spoken": {
-        "de": "Die haben meine Messsignale aufgefangen. Einer hat mich angefunkt und verlangt, dass ich das Protokoll lösche.",
+        "de": "Die haben meine Messsignale aufgefangen. Einer hat mich angefunkt und verlangt, dass ich meine Logs lösche.",
         "en": "They picked up my survey pings. One of them called me and told me to erase my log."
       }
     },
@@ -8688,16 +8688,16 @@
         "key": "pursuit"
       },
       "text": {
-        "de": "Die Stimme kenn ich. Der ist hinter meinem Protokoll her. Ich schick’s dir, sobald wir sie los sind.",
+        "de": "Die Stimme kenn ich. Der ist hinter meinen Logs her. Ich schick sie dir, sobald wir die Kerle los sind.",
         "en": "I know that voice. He's come back for my log. I'll send it to you once we're clear."
       },
       "hash": {
-        "de": "11e0d4f6d0c327105e1303193a9512e209c172cc0815b505ee92c33bac89eb71",
+        "de": "e6402bf1e745d8a0e2315e322dbb7717c6be97ecf71bb1487b9de4d65fe0ab5b",
         "en": "0b9441a8b0172eeb4e50289363839445571ab03df7a3e683cd84bf18eab4ca94"
       },
       "flags": [],
       "spoken": {
-        "de": "Die Stimme kenn ich. Der ist hinter meinem Protokoll her. Ich schick’s dir, sobald wir sie los sind.",
+        "de": "Die Stimme kenn ich. Der ist hinter meinen Logs her. Ich schick sie dir, sobald wir die Kerle los sind.",
         "en": "I know that voice. He's come back for my log. I'll send it to you once we're clear."
       }
     },
@@ -8711,16 +8711,16 @@
         "key": "survey"
       },
       "text": {
-        "de": "Ich hab nach Ersatzteilen gesucht und dabei gefilmt, wie sie sich zum Funkspeicher des Flaggschiffs durchschneiden.",
+        "de": "Ich hab nach Ersatzteilen gesucht und dabei mitbekommen, wie sie sich zum Funkspeicher des Flaggschiffs durchschneiden.",
         "en": "I was looking for salvage. I caught them on camera cutting into the flagship to get at the comms core."
       },
       "hash": {
-        "de": "356e719636a85c8ae90b04c16e48b6227db3dde0037652f2baf47234707f346b",
+        "de": "171d219177ac0d55f4d8c318fe9b981dede2e0d6d9a3e00fa446910444609cc7",
         "en": "dd1132720da63ffe976339fae093e4149bee76bafaddb1c41bfe233ea50ea318"
       },
       "flags": [],
       "spoken": {
-        "de": "Ich hab nach Ersatzteilen gesucht und dabei gefilmt, wie sie sich zum Funkspeicher des Flaggschiffs durchschneiden.",
+        "de": "Ich hab nach Ersatzteilen gesucht und dabei mitbekommen, wie sie sich zum Funkspeicher des Flaggschiffs durchschneiden.",
         "en": "I was looking for salvage. I caught them on camera cutting into the flagship to get at the comms core."
       }
     },
@@ -8734,16 +8734,16 @@
         "key": "thanks"
       },
       "text": {
-        "de": "Danke für die Deckung. Ich hab dir mein Vermessungsprotokoll geschickt. Bringst du es zu Mara, während ich den Antrieb reparieren lasse?",
+        "de": "Danke für die Deckung. Ich hab dir meine Logs geschickt. Bringst du sie zu Mara, während ich den Antrieb reparieren lasse?",
         "en": "Thanks for covering me. I've sent you my survey log. Can you take it to Mara while I get the drive fixed?"
       },
       "hash": {
-        "de": "bac67b7cefd716bbbf28b7623e261df3b2c3f3af1d54abc3daff9720a287d51b",
+        "de": "12a590c3fb4869303748fd2daa13ccc7da57166ced060c3e1b8a2bf4cac9ac1f",
         "en": "44036b1487a89eff6346be73e778de92abb69d26040f3899393f49e65bb6a329"
       },
       "flags": [],
       "spoken": {
-        "de": "Danke für die Deckung. Ich hab dir mein Vermessungsprotokoll geschickt. Bringst du es zu Mara, während ich den Antrieb reparieren lasse?",
+        "de": "Danke für die Deckung. Ich hab dir meine Logs geschickt. Bringst du sie zu Mara, während ich den Antrieb reparieren lasse?",
         "en": "Thanks for covering me. I've sent you my survey log. Can you take it to Mara while I get the drive fixed?"
       }
     },
@@ -101576,16 +101576,16 @@
         "key": "face"
       },
       "text": {
-        "de": "Die Wanderer? Warte mal. Du hast ja genau die Augen von Ada Vek.",
+        "de": "Die Wanderer? Warte mal. Du hast ja genau die Augen von Ada.",
         "en": "The Wanderer? Wait a minute. You've got Ada Vek's eyes."
       },
       "hash": {
-        "de": "a9a0affa6dfac3177f5bc1af6dc76f00dcc1249c168fb5975fb922287c85ff80",
+        "de": "ae00240c7afc5cd32d0ae85a7a00e5e709fc669872ae2da8076326ef9f59dc18",
         "en": "7832a9036d59bb22ba0397985e31680721242e5a01a217c0d54b150f63661751"
       },
       "flags": [],
       "spoken": {
-        "de": "Die Wanderer? Warte mal. Du hast ja genau die Augen von Ada Vek.",
+        "de": "Die Wanderer? Warte mal. Du hast ja genau die Augen von Ada.",
         "en": "The Wanderer? Wait a minute. You've got Ada Vek's eyes."
       }
     },
@@ -101599,17 +101599,17 @@
         "key": "favour"
       },
       "text": {
-        "de": "Ich schulde den beiden noch was. Ich sag dir, wo du die Protokolle findest.",
-        "en": "I owe them one. I can tell you where to find the logs."
+        "de": "Ich schulde den beiden noch was... Okay, ich helfe dir.",
+        "en": "I owe them one... Okay, I'll help you."
       },
       "hash": {
-        "de": "f8c6c85bd0fc99a7d4382be4bb2e434e2ffcad5d584606d1cb967167d3c6dd89",
-        "en": "148affa548deb6877ace89adc54dd9c1320d71a23d99c33bf2b7a99d79ce4f20"
+        "de": "676543d088157765603a897e3279f13371350eb1f83f314d50d428fc78277271",
+        "en": "b3b5adac75db86c271fcd6444fa2b75c3806a109300f9e46e96745ebff5dc6fd"
       },
       "flags": [],
       "spoken": {
-        "de": "Ich schulde den beiden noch was. Ich sag dir, wo du die Protokolle findest.",
-        "en": "I owe them one. I can tell you where to find the logs."
+        "de": "Ich schulde den beiden noch was... Okay, ich helfe dir.",
+        "en": "I owe them one... Okay, I'll help you."
       }
     },
     {
@@ -101645,17 +101645,17 @@
         "key": "lamp"
       },
       "text": {
-        "de": "Die wurden nie ins neue System übernommen. Die alte Boje am Tor hat sie noch. Hier ist der Wartungscode. Falls jemand fragt: Du hast nach der Batterie gesehen.",
-        "en": "Never got moved to the new system. The old buoy by the gate still has them. Here's the maintenance code. Anyone asks, you were checking its battery."
+        "de": "Die Protokolle wurden nie ins neue System übernommen. Die alte Boje am Sprungtor sollte sie noch gespeichert haben. Hier ist der Wartungscode. Falls jemand fragt: Du hast nach der Batterie gesehen.",
+        "en": "The logs never got moved to the new system. The old buoy by the gate should still have them saved. Here's the maintenance code. If anyone asks, you were checking its battery."
       },
       "hash": {
-        "de": "895533dcd41821a902511273024e4456d78aa98349a13ab97de1360bcf88af91",
-        "en": "94c848a0e2e9f5e4614d489c718db1290d5216c433c7aa950b7c212258d55137"
+        "de": "a9dffb9b272ddb7f1c428c09b8da865b57ab418c9afbc12882ba0607ec68e15b",
+        "en": "f222dff2004d7468fd7d2bcc3dd487ed41356df40b2ef6858f4c3f05f8e9557e"
       },
       "flags": [],
       "spoken": {
-        "de": "Die wurden nie ins neue System übernommen. Die alte Boje am Tor hat sie noch. Hier ist der Wartungscode. Falls jemand fragt: Du hast nach der Batterie gesehen.",
-        "en": "Never got moved to the new system. The old buoy by the gate still has them. Here's the maintenance code. Anyone asks, you were checking its battery."
+        "de": "Die Protokolle wurden nie ins neue System übernommen. Die alte Boje am Sprungtor sollte sie noch gespeichert haben. Hier ist der Wartungscode. Falls jemand fragt: Du hast nach der Batterie gesehen.",
+        "en": "The logs never got moved to the new system. The old buoy by the gate should still have them saved. Here's the maintenance code. If anyone asks, you were checking its battery."
       }
     },
     {
@@ -101691,16 +101691,16 @@
         "key": "missing"
       },
       "text": {
-        "de": "Die Länge nicht. Das Relais hat elf Minuten vierzig gespeichert. Deine läuft sieben Minuten vierzig. Da fehlen vier Minuten.",
+        "de": "Die Länge allerdings nicht. Das Relais hat elf Minuten vierzig gespeichert. Deine läuft sieben Minuten vierzig. Da fehlen vier Minuten.",
         "en": "Length doesn't. The relay logged eleven forty. Yours runs seven forty. Four minutes short."
       },
       "hash": {
-        "de": "fdb188b3493158da10db90d96046a5075a13cbac3d1d4c7bd02c88ddc96eff5e",
+        "de": "c20137b7a9a6e6e260a3ac48f37c0013ef1311cf502306dd705580fd5f23e051",
         "en": "cc2dcf543a3cada954c8da419a230416f3b2b709f980d1c39a124e85ac7fc5e6"
       },
       "flags": [],
       "spoken": {
-        "de": "Die Länge nicht. Das Relais hat elf Minuten vierzig gespeichert. Deine läuft sieben Minuten vierzig. Da fehlen vier Minuten.",
+        "de": "Die Länge allerdings nicht. Das Relais hat elf Minuten vierzig gespeichert. Deine läuft sieben Minuten vierzig. Da fehlen vier Minuten.",
         "en": "Length doesn't. The relay logged eleven forty. Yours runs seven forty. Four minutes short."
       }
     },
@@ -101714,17 +101714,17 @@
         "key": "nightShift"
       },
       "text": {
-        "de": "Deinen Vater auch. Ich war neunzehn und neu hier. Ada und Aron haben das Abendessen mit ins Büro gebracht, damit ich in der Nachtschicht nicht allein essen musste.",
-        "en": "Your dad too. I was nineteen and new here. Ada and Aron used to bring dinner up to the office so I wouldn't have to eat alone on nights."
+        "de": "Deinen Vater auch. Ich war neunzehn und neu hier. Ada und Aron haben immer Abendessen mit ins Büro gebracht, und wir haben ganze Nächte durchgearbeitet.",
+        "en": "Your dad too. I was nineteen and new here. Ada and Aron used to bring dinner up to the office and we would work together all night."
       },
       "hash": {
-        "de": "89be34077815937afc7026bcb99302d6c5acbf18d0a8381f93ac491daaa7ea92",
-        "en": "fa87d512c2c440498a7d21e33343441dffbbf30b3a46a0fd90be65514edc7ba2"
+        "de": "1b668a1b794ab61a2ceab3ea02d932f03b2a61609fc350959896b48f10f76b66",
+        "en": "7e60b4799a980577dd6cdc0d7f72a7fb7340d0075735bf188de8a3b8e8948a9f"
       },
       "flags": [],
       "spoken": {
-        "de": "Deinen Vater auch. Ich war neunzehn und neu hier. Ada und Aron haben das Abendessen mit ins Büro gebracht, damit ich in der Nachtschicht nicht allein essen musste.",
-        "en": "Your dad too. I was nineteen and new here. Ada and Aron used to bring dinner up to the office so I wouldn't have to eat alone on nights."
+        "de": "Deinen Vater auch. Ich war neunzehn und neu hier. Ada und Aron haben immer Abendessen mit ins Büro gebracht, und wir haben ganze Nächte durchgearbeitet.",
+        "en": "Your dad too. I was nineteen and new here. Ada and Aron used to bring dinner up to the office and we would work together all night."
       }
     },
     {
@@ -101760,17 +101760,17 @@
         "key": "unseen"
       },
       "text": {
-        "de": "Ich würd mit ausgeschaltetem Transponder hinfliegen. Hinter dem Torring sieht dich die Patrouille nicht.",
-        "en": "I'd go in with the transponder off. The patrol can't see you behind the gate ring."
+        "de": "Ich würd mit ausgeschaltetem Transponder hinfliegen. Im Fall der Fälle kannst du dich hinter dem Tor verstecken.",
+        "en": "I'd go in with the transponder off. If it comes to that, you can hide behind the gate."
       },
       "hash": {
-        "de": "617b028a7dba11ba5e097a8bd575121a9b0fde043c2625aa619ebba1f0e0d806",
-        "en": "cb82d1554a77bd6f3b7b486cb2dbcc63f47feae5a69d8a1af0d7df7481e10b27"
+        "de": "4f52e2d8b581280eb30ef77587946ffcd47dff2e9bf2e3e41cf24526275939bf",
+        "en": "257b49dda2f524e1906fbf6a377b580a14e1d29859b7fd896e1e93bce6e69ef2"
       },
       "flags": [],
       "spoken": {
-        "de": "Ich würd mit ausgeschaltetem Transponder hinfliegen. Hinter dem Torring sieht dich die Patrouille nicht.",
-        "en": "I'd go in with the transponder off. The patrol can't see you behind the gate ring."
+        "de": "Ich würd mit ausgeschaltetem Transponder hinfliegen. Im Fall der Fälle kannst du dich hinter dem Tor verstecken.",
+        "en": "I'd go in with the transponder off. If it comes to that, you can hide behind the gate."
       }
     },
     {
@@ -101783,40 +101783,17 @@
         "key": "cutCore"
       },
       "text": {
-        "de": "Ihr habt noch eine Minute, um den Speicher freizuschneiden.",
-        "en": "Cutters, you've got one minute to get that core free."
+        "de": "Beeilt euch und schneidet den Speicher frei.",
+        "en": "Cutters, hurry and get that core free."
       },
       "hash": {
-        "de": "d6dd02a1fa0cb50c73a450a55b934f844bb4d0d43da04437e0fd4d20414be34d",
-        "en": "9bfe64c50722592ee8449e73f73e16c180259cc8b8f9f73b6d0feab9dffd9141"
+        "de": "68f40d2f1a0ebb91281e3f60bd285d8560c15b5b2c8d105a45514f204b89c520",
+        "en": "6d51d1e647556b607bd92f4a5a1b358cb9c2c51f2f2029e39b9cdf9a3b69e229"
       },
       "flags": [],
       "spoken": {
-        "de": "Ihr habt noch eine Minute, um den Speicher freizuschneiden.",
-        "en": "Cutters, you've got one minute to get that core free."
-      }
-    },
-    {
-      "id": "vey-corne.storycampaign.grapplecore",
-      "speaker": "vey-corne",
-      "context": "radio",
-      "register": "calm",
-      "source": {
-        "file": "src/game/storyCampaign.js",
-        "key": "grappleCore"
-      },
-      "text": {
-        "de": "Ich hol den Speicher mit dem Greifarm raus. Gebt mir eine Minute Deckung.",
-        "en": "I'll pull the core out with the grapple. Cover me for one minute."
-      },
-      "hash": {
-        "de": "0184bbc42915fdd1d3583a8cabb4c898d36f3e903b734cf94ad5b8db0b831088",
-        "en": "b41985bc40e7e0ccaa3a0d9866c4f489176a0227018592e31c0424d44b2b194c"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Ich hol den Speicher mit dem Greifarm raus. Gebt mir eine Minute Deckung.",
-        "en": "I'll pull the core out with the grapple. Cover me for one minute."
+        "de": "Beeilt euch und schneidet den Speicher frei.",
+        "en": "Cutters, hurry and get that core free."
       }
     },
     {

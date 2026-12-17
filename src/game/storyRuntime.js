@@ -318,7 +318,7 @@ function beginScene(s,c){
     let target;
     if(flagship){
         // The player doesn't learn Corne's name in this chapter.
-        target=storyFighter(s,'kestrel',points[1],'lancer','ace',t('Unmarked Artemis'),'vey-corne');
+        target=storyFighter(s,'kestrel',points[1],'lancer','ace',t('[no_ID] Artemis'),'vey-corne');
         group.push(target);
     }else{
         // Leave an empty formation slot between the capital hulls.
@@ -365,7 +365,7 @@ function beginScene(s,c){
     c.scene={elapsed:0,attacked:false};
     if(flagship){
         transmit(s,'paulWarning','Paul','story-friend',undefined,4000);
-        banner(s,'Flagship wreck','Get clear of the wreck.');
+        banner(s,'Flagship wreck','Hide in the wreck.');
     }else banner(s,'Unmarked courier','Disable the courier’s engines before it jumps.');
     s.persistSave();
 }
@@ -373,7 +373,7 @@ function beginScene(s,c){
 // The saved extraction clock also marks which transmissions have played.
 function flagshipRadio(s,target,prev,elapsed,cutting){
     if(prev<4 && elapsed>=4)transmit(s,'warning',target.name,'hostile',target,4000);
-    else if(prev<30 && elapsed>=30)transmit(s,cutting?'cutCore':'grappleCore',t('Fleet comms'),'hostile',target);
+    else if(prev<30 && elapsed>=30 && cutting)transmit(s,'cutCore',t('Fleet comms'),'hostile',target);
 }
 
 function tickScene(s,c,dt){
@@ -521,7 +521,7 @@ export const StoryRuntimeMethods={
             if(fleetLock)this.lostTargetId=undefined;
             if(!p.currentTargetId || fleetLock || p.currentTargetId===WRECKS)this.selectTarget('location',WRECKS,'automatic');
         }
-        banner(this,'Core removed',storyObjective(this.save));
+        banner(this,'Core was removed',storyObjective(this.save));
         this.persistSave();
     },
     storyUnderFire(){

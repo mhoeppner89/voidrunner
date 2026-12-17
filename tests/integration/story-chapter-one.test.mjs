@@ -223,7 +223,7 @@ for(const evade of [false,true])test('seed 4242 · skipped tutorial · '+(evade?
     assert.ok(s.storyGroup.every(h=>h.jumpArrivalAt===undefined));
     const [ace,,,brigid,cannon,barrage,tug,other]=s.storyGroup;
     assert.deepEqual([brigid.variant,cannon.variant,barrage.variant],['rookery','ironjaw','barge']);
-    assert.equal(storyObjective(s.save),'Get clear of the wreck.');
+    assert.equal(storyObjective(s.save),'Hide in the wreck.');
     assert.equal(ace.pilot.tier,'ace');
     assert.equal(ace.hullId,'lancer');
     assert.ok(s.storyGroup.filter(h=>!h.capitalClass).every(h=>h.unmarked));
@@ -518,7 +518,7 @@ for(const grapple of [false,true])test('flagship radio follows the '+(grapple?'g
             }else{
                 assert.equal(id,'last-call-kestrel');
                 assert.equal(relation,'hostile');
-                assert.equal(name,['warning','leave'].includes(key)?'Unmarked Artemis':'Fleet comms');
+                assert.equal(name,['warning','leave'].includes(key)?'[no_ID] Artemis':'Fleet comms');
             }
             const at=s.save.story.ch1.scene.elapsed;
             if(calls.length)assert.ok(at+dt>=calls.at(-1).end,key);
@@ -533,8 +533,8 @@ for(const grapple of [false,true])test('flagship radio follows the '+(grapple?'g
     s=reload(s,5);
     listen();
     while(s.storyGroup)s.updateStory(dt);
-    assert.deepEqual(calls.map(c=>c.key),['paulWarning','warning',grapple?'grappleCore':'cutCore','leave']);
-    assert.deepEqual(calls.map(c=>Math.round(c.at*2)/2),[0,4,30,90]);
+    assert.deepEqual(calls.map(c=>c.key),grapple?['paulWarning','warning','leave']:['paulWarning','warning','cutCore','leave']);
+    assert.deepEqual(calls.map(c=>Math.round(c.at*2)/2),grapple?[0,4,90]:[0,4,30,90]);
 });
 
 test('a deliberate jump to Helix stays uninterrupted and cannot start the raid',async()=>{

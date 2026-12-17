@@ -85,7 +85,7 @@ Paul spots the guns from his salvage site and tells the pilot to take cover. He 
 
 > **Corne:** "Wrong wreck, pilot. Turn around."
 
-Objective line: *Get clear of the wreck.*
+Objective line: *Hide in the wreck.*
 
 The pilot drops beside a torn section of hull, facing the fleet. A Red Njord and a Red Njord Barrage cover opposite sides of the approach. At 700–900 units from the nearest capital, the pilot is inside the Barrage’s lock range and beyond the Njord’s broadside. The first salvo should reach a pilot who holds course within 20 seconds, with the usual warning and BREAK cue.
 
