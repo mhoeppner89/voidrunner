@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url';
 const base = process.env.VR_BASE_URL ?? 'http://127.0.0.1:4214';
 const list = base + '/game.html?test=chapter1';
 const helix = 'helix', clerk = 'gatehouse-twelve';
-const starts = [[0],[1,helix],[2,clerk],[3],[4,clerk],[5],[6],[7,helix],[7,clerk],[7],[8],[9,helix],[10]];
+const starts = [[0],[1,helix],[2,clerk],[3],[4,clerk],[5],[6],[6],[6],[6],[7,helix],[7,clerk],[7],[8],[9,helix],[10]];
 const errors = [];
 const browser = await chromium.launch({channel:'chrome',headless:true,
     args:['--no-sandbox','--disable-gpu-sandbox','--mute-audio','--disable-gpu','--enable-unsafe-swiftshader']});
@@ -36,9 +36,12 @@ async function ready(page, index) {
         if (!window.__CHAPTER1_TEST_READY__) return false;
         const s = __VOID_PRIVATEER__.getRuntime(), c = s.save.story.ch1;
         if (!s.flightPrepared || s.departureHandoff) return false;
-        if (index===5 || index===10) return !!s.storyGroup;
-        if (index===6) return !!s.waveOwner;
-        if (index===12) return c.step===11;
+        if (index===5 || index===13) return !!s.storyGroup;
+        if (index===6) return !!s.storyPaul;
+        if (index===7) return !!s.waveOwner;
+        if (index===8) return c.enginesOut;
+        if (index===9) return c.paulDead && c.clearedRaid;
+        if (index===15) return c.step===11;
         return s.save.player.dockedAt || s.save.world.time>0;
     },index);
     const state = await page.evaluate(()=>{
@@ -46,6 +49,7 @@ async function ready(page, index) {
         return {step:c.step,dock:p.dockedAt,system:p.systemId,target:p.currentTargetId,ship:p.shipId,
             seed:world.seed,briefed:!!c.briefed,tag:!!c.tag,read:c.read,tagRead:c.tagRead,
             encounter:s.storyGroup?.[0]?.storyRole,raid:s.waveOwner?.id,credits:p.credits,
+            paul:!!s.storyPaul,damaged:p.hull<s.playerStats().hull,escort:c.enginesOut,
             paused:s.ui.isModalOpen,created:s.save.createdAt};
     });
     const [step,dock] = starts[index];
@@ -53,15 +57,18 @@ async function ready(page, index) {
     assert.deepEqual(errors,[]);
     assert.equal(state.step, step===10 ? 11 : step);
     assert.equal(state.dock,dock);
-    assert.equal(state.system,[2,3,4,8,9].includes(index)?'meridian':'helios-verge');
-    assert.equal(state.briefed,index===8 || index===9);
-    assert.equal(state.tag,index===9);
+    assert.equal(state.system,[2,3,4,11,12].includes(index)?'meridian':'helios-verge');
+    assert.equal(state.briefed,index===11 || index===12);
+    assert.equal(state.tag,index===12);
     if (!dock) assert.ok(!state.paused);
-    if (index===3 || index===9) assert.equal(state.target,'meridian:old-relay');
+    if (index===3 || index===12) assert.equal(state.target,'meridian:old-relay');
     if (index===5) assert.equal(state.encounter,'kestrel');
-    if (index===6) assert.equal(state.raid,'last-call');
-    if (index===10) assert.equal(state.encounter,'courier');
-    if (index===12) assert.equal(state.target,undefined);
+    if (index===6) assert.ok(state.paul && state.damaged && !state.raid);
+    if (index===7 || index===8) assert.ok(state.paul && state.raid==='last-call' && state.escort===(index===8));
+    if (index===9) assert.ok(!state.paul && state.target.includes('story-paul'));
+    if (index>=6 && index<=9) await capture(page,'chapter-'+index);
+    if (index===13) assert.equal(state.encounter,'courier');
+    if (index===15) assert.equal(state.target,undefined);
     return state;
 }
 async function pause(page, dock=false) {

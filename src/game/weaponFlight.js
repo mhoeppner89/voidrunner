@@ -187,7 +187,7 @@ export function restoreFighterDrive(ship,snapshot) {
     ship.gunsDamaged=snapshot?.gunsDamaged===true;
     if(snapshot?.crippled===true)crippleDrive(ship);
 }
-function crippleDrive(ship) {
+export function crippleDrive(ship) {
     if(ship.crippled || !ship.combatFit?.stats)return;
     ship.crippled=true;
     ship.burning=false;

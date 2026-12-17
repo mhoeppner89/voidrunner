@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {career} from '../helpers/crew.mjs';
 import {chapterBeats,chapterBeat,chapterOptions,chapterParams,createChapterStart,navigateBeat} from '../../src/game/chapterPlaytest.js';
-import {CALL_DELAY,CLERK,COPY,HOME,KEY,MEETING,READ_SECONDS,RELAY,SCRIP,STORY_LINES,WRECKS,
+import {PAUL_POSITION} from '../../src/game/storyRuntime.js';
+import {CALL_DELAY,CLERK,COPY,SURVEY,HOME,KEY,MEETING,READ_SECONDS,RELAY,SCRIP,STORY_LINES,WRECKS,
     paulAvailable,storyConversation,storyObjective} from '../../src/game/storyCampaign.js';
 import {LOCATIONS} from '../../src/game/data.js';
 import {getLanguage} from '../../src/game/i18n.js';
@@ -15,7 +16,7 @@ const defaults=chapterOptions(new URLSearchParams());
 const alternate={...defaults,seed:4242,loggedByConcord:false,copySurrendered:true,paulDead:true};
 const helix='helix';
 const expected=[
-    [0,helix,helix],[1,helix],[2,CLERK],[3,CLERK,RELAY],[4,CLERK],[5,helix,WRECKS],[6,helix,helix],
+    [0,helix,helix],[1,helix],[2,CLERK],[3,CLERK,RELAY],[4,CLERK],[5,helix,WRECKS],[6,helix,WRECKS],[6,helix,WRECKS],[6,helix,WRECKS],[6,helix,WRECKS],
     [7,helix],[7,CLERK],[7,CLERK,RELAY],[8,helix,MEETING],[9,helix],[10,helix,null],
 ];
 async function start(beat,options=defaults) {
@@ -47,7 +48,7 @@ function checkFit(s,options) {
         assert.equal(item.location.kind,'installed');
     }
     assert.equal(p.credits,credits);
-    assert.deepEqual([p.hull,p.shield,p.energy,p.missiles],[stats.hull,stats.shield,stats.energyCapacity,missileCapacityForPlayer(p)]);
+    assert.deepEqual([p.hull,p.shield,p.energy,p.missiles],[stats.hull-(s.save.story.ch1.step===6 && s.save.story.ch1.meeting===3 ? 24:0),stats.shield,stats.energyCapacity,missileCapacityForPlayer(p)]);
     assert.ok(p.missiles>0);
     assert.deepEqual(p.ammo,AMMO_CAPACITY);
     assert.deepEqual(s.save.wing.pilots,[]);
@@ -63,32 +64,36 @@ function checkBeat(s,index,options) {
     assert.equal(p.lastDockedAt,port);
     assert.equal(p.systemId,port===CLERK?'meridian':HOME);
     assert.equal(p.dockedAt,target===undefined?port:undefined);
-    assert.equal(p.currentTargetId,target??undefined);
+    if(index===9)assert.ok(world.combatWrecks[p.currentTargetId].contents.some(e=>e.commodity===SURVEY));
+    else assert.equal(p.currentTargetId,target??undefined);
     if(target) assert.equal(p.navTargetId,target);
-    const site=LOCATIONS[index===6?WRECKS:target??port];
+    const site=step===6?{position:PAUL_POSITION}:LOCATIONS[target??port];
     const distance=Math.hypot(...p.position.map((n,i)=>n-site.position[i]));
-    if(index===6) assert.equal(distance,5800);
+    if(step===6) assert.equal(distance,index===9?320:100);
     else if(index===5) assert.equal(s.activeInstanceId,WRECKS);
-    else if(index===12) assert.ok(distance>0 && distance<2000);
+    else if(index===15) assert.ok(distance>0 && distance<2000);
     else assert.equal(distance,target===RELAY?100:target===MEETING?750:target?1500:0);
     assert.equal(c.step,step);
     assert.equal(c.elapsed,step?CALL_DELAY:CALL_DELAY-10);
     assert.equal(c.read,step>=4?READ_SECONDS:0);
     assert.equal(world.scannedNodes.includes(RELAY),step>=4);
     assert.equal(c.loggedByConcord,step>=4 && options.loggedByConcord);
-    assert.equal(c.paulDead,step>=7 && options.paulDead);
-    assert.equal(c.copySurrendered,step>=7 && options.copySurrendered);
+    assert.equal(c.paulDead,index===9 || step>=7 && options.paulDead);
+    assert.equal(c.copySurrendered,index>=8 && options.copySurrendered);
     assert.equal(c.enginesOut,step>=7);
-    assert.equal(c.foundScrip,step>=7);
+    assert.equal(c.foundScrip,index>=8);
     assert.equal(c.foundKey,step>=9);
-    assert.equal(!!c.briefed,index===8||index===9);
-    assert.equal(!!c.tag,index===9);
-    assert.equal(!!c.departed,index===12);
-    assert.ok(!c.raid && !c.clearedRaid && !c.scene && !c.patrol && !c.paul);
+    assert.equal(!!c.briefed,index===11||index===12);
+    assert.equal(!!c.tag,index===12);
+    assert.equal(!!c.departed,index===15);
+    assert.equal(!!c.clearedRaid,index===9);
+    assert.equal(c.raid?.battle.index,index===8?2:undefined);
+    assert.ok(!c.scene && !c.patrol);
     assert.equal(s.save.story.ch2.unlocked,false);
     const cargo={};
     if(step>=2 && step<=9 && !c.copySurrendered)cargo[COPY]=1;
-    if(step>=7)cargo[SCRIP]=3;
+    if(index>=8)cargo[SCRIP]=3;
+    if(index===10)cargo[SURVEY]=1;
     if(step>=9)cargo[KEY]=1;
     assert.deepEqual(c.cargo,cargo);
     checkFit(s,options);
@@ -137,11 +142,11 @@ test('the first Gatehouse visit lets the pilot explain the call and ask how Tams
 });
 test('independent history choices reach the real clerk and family dialogue branches',async()=>{
     for(const loggedByConcord of [true,false]){
-        const {save}=await start(chapterBeats[8],{...defaults,loggedByConcord});
+        const {save}=await start(chapterBeats[11],{...defaults,loggedByConcord});
         assert.equal(storyConversation(save,'relay-clerk',CLERK).start,loggedByConcord?'detained':'absent');
     }
     for(const paulDead of [false,true])for(const copySurrendered of [false,true]){
-        const {save}=await start(chapterBeats[11],{...defaults,paulDead,copySurrendered});
+        const {save}=await start(chapterBeats[14],{...defaults,paulDead,copySurrendered});
         const {nodes}=storyConversation(save,'rin-vek',helix);
         assert.ok(nodes.scrip && nodes.ellida);
         assert.equal(nodes.static.next,copySurrendered?'lost':'doubt');
@@ -163,11 +168,11 @@ test('radio starts, both buoy reads and their targets use the live story trigger
     assert.ok(!relay.relayPatrol);
     relay.updateStory(1);
     assert.ok(relay.playerInspectionPatrol());
-    const note=await start(chapterBeats[9]);
+    const note=await start(chapterBeats[12]);
     note.updateStory(5);
     assert.equal(note.save.story.ch1.step,8);
     assert.ok(!note.relayPatrol);
-    const end=await start(chapterBeats[12]);
+    const end=await start(chapterBeats[15]);
     assert.equal(storyObjective(end.save),null);
     end.updateStory(1/60);
     end.updateStory(1/60);

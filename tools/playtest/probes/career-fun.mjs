@@ -335,9 +335,11 @@ function outcome(r){
     if(d.kind==='tutorial')return getTutorialQuest(s.save).stepId!==d.step?'win':null;
     if(d.kind==='story'){
         const c=story.ch1;
+        // This combat pilot does not collect salvage. A dead Paul leaves
+        // the chapter waiting at the wreck even after the last kill.
+        if(d.id==='paul' && c.paulDead && (c.clearedRaid || c.step!==d.chapter))return 'Paul lost';
         if(c.step===d.chapter)return null;
         if(d.id==='courier'&&c.outboundVector)return 'jumped';
-        if(d.id==='paul'&&c.paulDead)return 'Paul lost';
         return 'win';
     }
     if(a){

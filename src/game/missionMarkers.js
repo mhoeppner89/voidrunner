@@ -2,7 +2,7 @@
 // ship here: its contract or chapter supplies the site, and only the normal
 // sensor path can promote the ship itself to a target.
 import {missionTargetId} from './missions.js';
-import {storyDestination,KEY,SCRIP} from './storyCampaign.js';
+import {storyDestination,KEY,SCRIP,SURVEY,WRECKS} from './storyCampaign.js';
 import {PICKET_LOCKER} from './locations/minefieldSalvage.js';
 import {distressLabel,distressText} from './distressData.js';
 import {getTutorialQuest,isTutorialActive} from './tutorialCampaign.js';
@@ -26,7 +26,7 @@ export function missionWreck(s,id){
     if(!w?.contents.length || w.systemId!==s.save.player.systemId)return false;
     return w.distressEventId && w.distressEventId===s.save.world.distress?.active?.id ||
         w.explorationId==='finale' || id===getTutorialQuest(s.save)?.flags.tutorialLootWreckId ||
-        w.contents.some(e=>e.commodity===KEY || e.commodity===SCRIP || e.tutorialRecorder ||
+        w.contents.some(e=>e.commodity===SURVEY || e.commodity===KEY || e.commodity===SCRIP || e.tutorialRecorder ||
             e.sourceClaimId && s.save.activeMissions.some(m=>m.id===e.sourceClaimId));
 }
 
@@ -55,7 +55,10 @@ export function missionGoals(s){
     const tutorial=s.tutorialFieldTarget();
     if(tutorial)goals.unshift(tutorial);
     else if(isTutorialActive(save))site(s.tutorialSummary()?.destinationId);
-    site(storyDestination(save));
+    const story=storyDestination(save);
+    // Memento and the dropped log already have their own physical markers.
+    if(story!==WRECKS || save.story.ch1.step!==6 || !s.storyPaul && !goals.some(g=>
+        g.kind==='wreck' && save.world.combatWrecks[g.id]?.contents.some(e=>e.commodity===SURVEY)))site(story);
     for(const m of save.activeMissions){
         const id=missionTargetId(save,m);
         if(m.kind==='salvage' && m.targetNodeId===PICKET_LOCKER && (m.salvaged??0)<m.quantity){

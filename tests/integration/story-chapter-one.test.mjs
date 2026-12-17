@@ -8,12 +8,13 @@ import {LOCATIONS,hyperdriveArrivalRadius} from '../../src/game/data.js';
 import {chapterBeats,chapterOptions,createChapterStart} from '../../src/game/chapterPlaytest.js';
 import {checkpointBattle,interruptedBattle,startBattle} from '../../src/game/careerWaves.js';
 import {updateCombatLoot,combatWreckNode} from '../../src/game/careerLoot.js';
-import {FLAGSHIP_POSITION} from '../../src/game/storyRuntime.js';
+import {missionGoals,missionWreck} from '../../src/game/missionMarkers.js';
+import {FLAGSHIP_POSITION,PAUL_POSITION} from '../../src/game/storyRuntime.js';
 import {capitalHull} from '../../src/game/capitalHulls.js';
 import {frigateMountHitPosition} from '../../src/game/capitalCombat.js';
 import {Quaternion,Vector3} from 'three';
 import {barMessagesAt,refreshMissionOffers} from '../../src/game/missions.js';
-import {COPY,SCRIP,KEY,RELAY,WRECKS,MEETING,EXTRACTION,SPOOL,paulAvailable,storyObjective,storyConversation,finishStoryScene,STORY_LINES} from '../../src/game/storyCampaign.js';
+import {COPY,SURVEY,SCRIP,KEY,YARD,RELAY,WRECKS,MEETING,EXTRACTION,SPOOL,paulAvailable,storyObjective,storyConversation,finishStoryScene,STORY_LINES} from '../../src/game/storyCampaign.js';
 
 const dt=1/60;
 function rig(save,lines=[],banners=[]){
@@ -244,13 +245,37 @@ for(const evade of [false,true])test('seed 4242 · skipped tutorial · '+(evade?
         tick(s);
     }
     assert.equal(s.save.story.ch1.step,6);
-    assert.equal(s.save.player.currentTargetId,'helix');
+    assert.equal(s.save.player.currentTargetId,WRECKS);
+    assert.deepEqual(s.hyperdriveDestination().position,PAUL_POSITION);
     assert.ok(!s.storyGroup);
     assert.equal(s.lines.filter(l=>l===STORY_LINES.leave.text.en).length,1);
     s.banners.length=0;
-    park(s,WRECKS,5800,false);
-    for(let i=0;i<650 && !s.waveOwner;i++)tick(s);
+    tick(s,930);
+    assert.ok(s.lines.includes(STORY_LINES.meetPaul.text.en));
+    assert.ok(s.lines.includes(STORY_LINES.survey.text.en));
+    assert.ok(!s.waveOwner && !s.storyPaul);
+    s=reload(s,6);
+    parkByPaul(s,240);
+    const max=s.playerStats().hull;
+    s.save.player.hull=max-36;
+    tick(s,900);
+    assert.ok(s.storyPaul && !s.waveOwner);
+    assert.equal(s.save.player.hull,max-36);
+    parkByPaul(s,100);
+    for(let i=0;i<1200 && s.save.player.hull===max-36;i++)tick(s);
+    assert.ok(s.save.player.hull>max-36 && s.save.player.hull<max);
+    assert.ok(Object.values(s.storyPaul.droneFleet.unitsById).some(d=>d.repairTargetId==='player' && d.repairAttached && d.repairing));
+    const repaired=s.save.player.hull;
+    s=reload(s,6);
+    assert.equal(s.save.player.hull,repaired);
+    assert.ok(Object.values(s.storyPaul.droneFleet.unitsById).some(d=>d.repairTargetId==='player' && d.repairAttached));
+    for(let i=0;i<1300 && !s.waveOwner;i++)tick(s);
+    assert.ok(s.save.player.hull>=max-.001);
     checkEntry(s,s.ships.filter(h=>h.unmarked && h.hull>0));
+    assert.equal(s.activeInstanceId,WRECKS);
+    assert.ok(s.storyPaul && s.campaignWingActive() && s.storyPaul.holdFire);
+    assert.equal(s.storyPaul.cargo[SURVEY],1);
+    assert.ok(!s.save.story.ch1.cargo[SURVEY]);
     s=reload(s,6);
     assert.equal(s.activeMugCargoCommodity(),COPY);
     if(evade){
@@ -259,8 +284,10 @@ for(const evade of [false,true])test('seed 4242 · skipped tutorial · '+(evade?
         assert.ok(s.lines.includes(STORY_LINES.cleanup.text.en));
     }else assert.ok(s.refuseCopy());
     assert.ok(!s.surrenderCopy());
+    tick(s);
     assert.ok(s.waveOwner && s.ships.filter(h=>h.unmarked).every(h=>h.hostile && !h.holdFire));
-    assert.ok(!s.storyPaul);
+    if(evade)assert.ok(s.ships.filter(h=>h.unmarked).every(h=>h.targetId===s.storyPaul.id));
+    const speed=s.storyPaul.combatFit.stats.maxSpeed;
     for(const ship of s.ships.filter(h=>h.unmarked))s.destroyShip(ship,'player');
     tick(s,2);
     assert.ok(s.waveOwner.battle.warning);
@@ -269,60 +296,93 @@ for(const evade of [false,true])test('seed 4242 · skipped tutorial · '+(evade?
     assert.ok(s.waveOwner.battle.warning);
     untilWave(s,2);
     checkEntry(s,s.ships.filter(h=>h.encounterSlot>=2));
-    assert.ok(s.storyPaul && range(s,s.storyPaul)>1495);
-    assert.ok(s.ships.filter(h=>h.encounterSlot>=2).every(h=>h.targetId===s.storyPaul.id));
+    assert.ok(s.storyPaul && s.campaignWingActive());
     s.damageShip(s.storyPaul,s.storyPaul.shield+s.storyPaul.maxHull*.3,'environment',s.storyPaul.position);
-    assert.ok(s.save.story.ch1.enginesOut);
+    assert.ok(!s.save.story.ch1.enginesOut);
     tick(s,4);
     s=reload(s,6);
-    assert.ok(s.storyPaul && !s.campaignWingActive());
+    assert.ok(s.storyPaul && s.campaignWingActive());
     const carrier=s.ships.find(h=>h.cargo?.[SCRIP]);
     if(!evade){
         assert.ok(!s.ejectPilot(carrier));
         s.destroyShip(carrier,'player');
         assert.ok(!s.save.story.ch1.foundScrip);
         collect(s,SCRIP);
+        parkByPaul(s,100);
     }else s.destroyShip(carrier,'player');
     for(const h of s.ships.filter(h=>h.unmarked && h.hostile && h.hull>0))s.destroyShip(h,'player');
     untilWave(s,3);
-    const third=s.ships.filter(h=>h.encounterSlot>=4);
-    checkEntry(s,third,3);
-    assert.equal(third[0].pilot.tier,'veteran');
-    assert.ok(third.every(h=>h.targetId===s.storyPaul.id));
+    tick(s);
+    assert.ok(s.save.story.ch1.enginesOut && !s.campaignWingActive());
+    assert.equal(s.save.player.navTargetId,YARD);
+    assert.equal(storyObjective(s.save),'Cover Paul on the way to Cairn Yard.');
+    const third=s.ships.filter(h=>h.encounterSlot===4);
+    checkEntry(s,third,1);
+    assert.equal(third[0].pilot.tier,'novice');
+    assert.equal(third[0].targetId,s.storyPaul.id);
+    assert.equal(s.storyPaul.combatFit.stats.maxSpeed,speed/2);
+    assert.equal(s.storyPaul.combatFit.stats.afterburnSpeed,speed/2);
+    tick(s,180);
+    const previous=s.storyPaul.position.slice();
+    s=reload(s,6);
+    assert.deepEqual(s.storyPaul.position,previous);
+    assert.ok(s.storyPaul.crippled && !s.storyPaul.burning);
+    assert.equal(s.storyPaul.combatFit.stats.maxSpeed,speed/2);
+    assert.equal(s.waveOwner.battle.index,3);
+    s.destroyShip(s.ships.find(h=>h.encounterSlot===4),'player');
+    untilWave(s,4);
+    tick(s);
+    const fourth=s.ships.filter(h=>h.encounterSlot===5);
+    checkEntry(s,fourth,1);
+    assert.equal(fourth[0].pilot.tier,'novice');
+    assert.equal(fourth[0].targetId,s.storyPaul.id);
     if(evade){
         s.damageShip(s.storyPaul,1e6,'environment',s.storyPaul.position);
         s=reload(s,6);
-        assert.equal(s.banners.length,0);
         assert.ok(s.save.story.ch1.paulDead && !s.storyPaul);
         assert.equal(barMessagesAt(s.save,'rook').some(m=>m.personId==='paul'),false);
         s.save.world.localContractOffersDirty=true;
         refreshMissionOffers(s.save);
         assert.ok(!s.save.world.offers.rook.some(m=>m.chainId==='paul-tag'));
     }
-    for(const h of s.ships.filter(h=>h.encounterSlot>=4))s.destroyShip(h,'player');
-    if(!evade){
-        tick(s,120);
+    for(const h of s.ships.filter(h=>h.encounterSlot===5))s.destroyShip(h,'player');
+    tick(s,120);
+    s=reload(s,6);
+    assert.ok(s.save.story.ch1.clearedRaid);
+    assert.ok(!s.lines.includes(STORY_LINES.thanks.text.en));
+    if(evade){
+        const log=missionGoals(s).find(g=>g.kind==='wreck' && g.id.includes('story-paul'));
+        assert.ok(log && missionWreck(s,log.id));
+        assert.match(storyObjective(s.save),/survey log/);
+        assert.equal(s.save.story.ch1.cargo[SURVEY],undefined);
+        collect(s,SURVEY);
         s=reload(s,6);
-        const start=s.storyPaul.position.slice();
-        assert.ok(s.save.story.ch1.clearedRaid && s.storyPaul);
-        tick(s,120);
-        assert.notDeepEqual(s.storyPaul.position,start);
-        assert.equal(s.save.story.ch1.step,6);
-        assert.equal(s.banners.length,0);
-        assert.ok(!s.lines.includes(STORY_LINES.thanks.text.en));
-        tick(s,60);
-        assert.equal(s.save.story.ch1.step,7);
+        tick(s);
+    }else{
+        const paul=s.storyPaul;
+        assert.ok(paul && !paul.burning);
+        const start=rangeFromYard(paul);
+        assert.ok(s.save.story.ch1.clearSeconds>=1.99);
+        tick(s,180);
+        assert.ok(paul.storyDocking && !s.storyPaul);
+        assert.ok(start>rangeFromYard(paul));
     }
+    assert.equal(s.save.story.ch1.step,7);
+    assert.equal(s.save.player.currentTargetId,'helix');
     assert.ok(s.save.player.credits>credits);
-    for(const key of ['demand','help','engines','pursuit'])assert.equal(s.lines.filter(l=>l===STORY_LINES[key].text.en).length,1,key);
+    for(const key of ['meetPaul','survey','pings','copyLog','patch','demand','engines','pursuit'])
+        assert.equal(s.lines.filter(l=>l===STORY_LINES[key].text.en).length,1,key);
     s=reload(s,7);
-    assert.deepEqual(s.banners,[{kicker:'The Last Call',title:evade?'Paul is dead':'Paul is safe',line:'Talk to Mara at Helix.',ms:6500}]);
+    assert.equal(s.banners.at(-1).line,'Talk to Mara at Helix.');
     assert.equal(s.lines.filter(l=>l===STORY_LINES.thanks.text.en).length,evade?0:1);
     assert.equal(s.save.story.ch1.foundScrip,!evade);
     assert.equal(s.save.story.ch1.copySurrendered,evade);
     assert.ok(!paulAvailable(s.save));
+    assert.equal(s.save.story.ch1.cargo[SURVEY],1);
+    assert.ok(!s.save.player.cargo[SURVEY]);
     s.dockAt('helix',true);
-    assert.deepEqual(talk(s,'mara-vek',7),['certify','findTamsin']);
+    assert.deepEqual(talk(s,'mara-vek',7),[evade?'surveyLost':'surveySafe','certify',evade?'findTamsin':'checkTamsin']);
+    assert.ok(!s.save.story.ch1.cargo[SURVEY]);
     assert.equal(storyObjective(s.save),'Ask for Tamsin at Gatehouse Twelve.');
     s=reload(s,7);
     await s.launch();
@@ -390,8 +450,17 @@ function hitMount(s,ship,index){
     const point=frigateMountHitPosition(ship,index,new Vector3()).toArray();
     s.damageShip(ship,ship.shield+ship.capitalMountHull[index]+1,'player',point);
 }
+function parkByPaul(s,offset){
+    const p=s.save.player;
+    p.position=[...PAUL_POSITION];
+    p.position[2]+=offset;
+    p.velocity.fill(0);
+    s.resetPlayerInterpolation(true);
+    s.updateActiveInstance(true);
+}
+function rangeFromYard(h){return new Vector3(...h.position).distanceTo(new Vector3(...LOCATIONS[YARD].position));}
 function untilWave(s,index){
-    for(let i=0;i<320 && s.waveOwner.battle.index<index;i++)tick(s);
+    for(let i=0;i<1600 && s.waveOwner.battle.index<index;i++)tick(s);
     assert.equal(s.waveOwner.battle.index,index);
 }
 function collect(s,id){
@@ -409,9 +478,9 @@ function awaitFleet(s){
     assert.ok(s.storyGroup);
 }
 
-function alignHome(s){
+function alignNav(s){
     const p=s.save.player;
-    const course=new Vector3(...LOCATIONS.helix.position).sub(new Vector3(...p.position)).normalize();
+    const course=new Vector3(...s.hyperdriveDestination().position).sub(new Vector3(...p.position)).normalize();
     new Quaternion().setFromUnitVectors(new Vector3(0,0,-1),course).toArray(p.rotation);
     p.angularVelocity.fill(0);
     s.resetPlayerInterpolation(true);
@@ -433,7 +502,7 @@ for(const grapple of [false,true])test('flagship radio follows the '+(grapple?'g
             }else{
                 assert.equal(id,'last-call-kestrel');
                 assert.equal(relation,'hostile');
-                assert.equal(name,['warning','recognize','leave'].includes(key)?'Unmarked Artemis':'Fleet comms');
+                assert.equal(name,['warning','leave'].includes(key)?'Unmarked Artemis':'Fleet comms');
             }
             const at=s.save.story.ch1.scene.elapsed;
             if(calls.length)assert.ok(at+dt>=calls.at(-1).end,key);
@@ -448,35 +517,30 @@ for(const grapple of [false,true])test('flagship radio follows the '+(grapple?'g
     s=reload(s,5);
     listen();
     while(s.storyGroup)s.updateStory(dt);
-    assert.deepEqual(calls.map(c=>c.key),['paulWarning','warning','recognize','paulCore','paulCover',
-        grapple?'grappleCore':'cutCore','screenBridge','holdScreen','leave']);
-    assert.deepEqual(calls.map(c=>Math.round(c.at*2)/2),[0,4,8,15.5,23,30,52,74,90]);
+    assert.deepEqual(calls.map(c=>c.key),['paulWarning','warning',grapple?'grappleCore':'cutCore','leave']);
+    assert.deepEqual(calls.map(c=>Math.round(c.at*2)/2),[0,4,30,90]);
 });
 
-test('a different course survives the flagship departure and the ambush waits for the Helix leg',async()=>{
+test('a deliberate jump to Helix stays uninterrupted and cannot start the raid',async()=>{
     const s=rig(mercury(createNewSave(4242,{tutorial:false})));
     await s.startStoryStep(5);
     awaitFleet(s);
-    s.selectTarget('location','gatehouse-twelve','map');
-    park(s,WRECKS,6800,false);
-    tick(s,2);
+    s.selectTarget('location','helix','map');
+    alignNav(s);
+    s.toggleHyperdrive();
+    for(let i=0;i<1500 && s.autopilot;i++)tick(s);
     assert.equal(s.save.story.ch1.step,6);
-    assert.equal(s.save.player.currentTargetId,'verge-meridian-point');
-    assert.equal(s.save.world.plannedDestinationId,'gatehouse-twelve');
-    assert.ok(!s.waveOwner);
+    assert.equal(s.save.player.currentTargetId,'helix');
+    assert.ok(range(s,LOCATIONS.helix)<=hyperdriveArrivalRadius(LOCATIONS.helix)+20);
+    assert.ok(!s.waveOwner && !s.storyPaul);
+    assert.deepEqual(missionGoals(s).find(g=>g.id===WRECKS).position,PAUL_POSITION);
+    s.selectTarget('location','gatehouse-twelve','map');
     jump(s,'verge-meridian-point');
     assert.equal(s.localNavigationTarget(s.buildNavigationMapModel().storyDestination).id,'meridian-verge-point');
-    s.selectTarget('location','helix','map');
-    tick(s);
-    assert.equal(s.hyperdriveDestination().id,'meridian-verge-point');
-    assert.ok(!s.waveOwner);
-    jump(s,'meridian-verge-point');
-    assert.equal(s.hyperdriveDestination().id,'helix');
-    tick(s);
-    assert.equal(s.waveOwner?.id,'last-call');
+    assert.ok(!s.waveOwner && !s.storyPaul);
 });
 
-for(const exit of ['extraction','escape','jump','reload'])test('flagship '+exit+' · only an actual ambush stops the Helix leg',async()=>{
+for(const exit of ['extraction','fleet lock','reload'])test('flagship '+exit+' · chart the frigate and fly the actual jump',async()=>{
     const setup=createChapterStart(chapterBeats[5],chapterOptions(new URLSearchParams()));
     let s=rig(setup.save);
     await setup.start(s);
@@ -485,58 +549,73 @@ for(const exit of ['extraction','escape','jump','reload'])test('flagship '+exit+
     tick(s,920);
     const carrier=s.storyGroup.find(h=>h.variant==='rookery');
     assert.equal(s.storyGroup.filter(h=>h.launchOwner===carrier.id).length,4);
-    if(exit==='escape'){
-        s.selectTarget('ship',carrier.id,'map');
-        assert.equal(s.save.player.currentTargetId,carrier.id);
-        park(s,WRECKS,6800,false);
-    }else if(exit==='jump'){
-        s.selectTarget('location','helix','map');
-        alignHome(s);
-        s.toggleHyperdrive();
-        for(let i=0;i<150 && s.storyGroup;i++)tick(s);
-        assert.equal(s.hyperdriveFx,'active');
-        assert.ok(s.projectiles.some(h=>h.launcherId==='flak' && h.life>7));
-        s.lastCombatAt=s.save.world.time;
-    }else s.save.story.ch1.scene.elapsed=EXTRACTION-dt;
+    if(exit==='fleet lock')s.selectTarget('ship',carrier.id,'map');
+    s.save.story.ch1.scene.elapsed=EXTRACTION-dt;
     tick(s);
     assert.equal(s.save.story.ch1.step,6);
     assert.ok(!s.storyGroup && !s.ships.some(h=>h.hull>0 && (h.storyRole || h.launchOwner===carrier.id)));
     if(exit==='reload')s=reload(s,6);
-    assert.equal(s.save.player.currentTargetId,'helix');
-    assert.equal(s.hyperdriveDestination().id,'helix');
-    assert.ok(!s.galaxyJump && !s.waveOwner);
-    // The real comms bar reserves the channel through the departure line.
-    if(exit!=='reload')s.ui.commsMessage={story:true,reserved:true};
-    if(exit!=='jump'){
-        alignHome(s);
-        assert.equal(s.hyperdriveBlockReason(),null);
-        s.toggleHyperdrive();
-        tick(s,90);
-        assert.equal(s.hyperdriveFx,'spooling');
-    }
-    assert.equal(s.hyperdriveEncounterAt,null);
-    assert.equal(s.distressPickupAt??null,null);
-    if(exit!=='reload'){
-        tick(s,exit==='jump'?417:325);
-        assert.equal(s.hyperdriveFx,'active');
-        assert.ok(!s.waveOwner);
-        s.ui.commsMessage=null;
-    }
-    for(let i=0;i<500 && !s.waveOwner;i++)tick(s);
-    assert.equal(s.waveOwner?.id,'last-call');
-    assert.ok(!s.autopilot && range(s,LOCATIONS[WRECKS])>=5500 && range(s,LOCATIONS.helix)>2000);
-    assert.equal(s.activeMugCargoCommodity(),COPY);
-    tick(s,60);
-    assert.equal(s.lines.filter(l=>l===STORY_LINES.demand.text.en).length,1);
-    assert.equal(s.ships.filter(h=>h.encounterId==='last-call').length,2);
-    // Escaping an active pair suspends that same battle. It must not keep
-    // pulling the pilot back out of cruise on the next simulation step.
-    s.refuseCopy();
-    alignHome(s);
+    assert.equal(s.save.player.currentTargetId,WRECKS);
+    assert.deepEqual(s.getTargetRef().position,PAUL_POSITION);
+    assert.deepEqual(s.hyperdriveDestination().position,PAUL_POSITION);
+    s.clearTarget();
+    Object.assign(s.renderer,{viewportWidth:900,viewportHeight:500,projectTargetToScreen:()=>({x:450,y:200,visible:true,behind:false})});
+    const marker=s.buildHudModel().missionMarkers.find(m=>m.id===WRECKS);
+    assert.ok(marker && !('name' in marker) && !('distance' in marker));
+    s.selectTarget('location',WRECKS,'map');
+    tick(s,930);
+    alignNav(s);
+    assert.equal(s.hyperdriveBlockReason(),null);
     s.toggleHyperdrive();
-    for(let i=0;i<800 && s.autopilot;i++)tick(s);
-    assert.ok(range(s,LOCATIONS.helix)<=hyperdriveArrivalRadius(LOCATIONS.helix)+20);
-    assert.equal(s.lines.filter(l=>l===STORY_LINES.demand.text.en).length,1);
+    assert.ok(s.autopilot);
+    for(let i=0;i<600 && s.autopilot;i++)tick(s);
+    tick(s);
+    assert.ok(!s.autopilot && s.storyPaul);
+    assert.ok(range(s,s.storyPaul)<510 && range(s,s.storyPaul)>490);
+    assert.equal(s.getTargetRef().name,s.storyPaul.name);
+    assert.equal(s.activeInstanceId,WRECKS);
+    assert.ok(!s.waveOwner);
+    assert.ok(s.lines.includes(STORY_LINES.survey.text.en));
+});
+
+test('Memento continues to the real Cairn berth after handing off the log',async()=>{
+    const s=rig(mercury(createNewSave(4242,{tutorial:false})));
+    await s.startStoryStep(6,{part:'escort'});
+    s.renderer.stationModelLoads=null;
+    s.renderer.stationDockObstacles=new Map();
+    untilWave(s,3);
+    const at=s.save.world.time,paul=s.storyPaul;
+    for(const slot of [4,5]){
+        s.destroyShip(s.ships.find(h=>h.encounterSlot===slot),'player');
+        if(slot===4)untilWave(s,4);
+    }
+    for(let i=0;i<8000 && !paul.stationDock;i++)tick(s);
+    assert.ok(s.save.world.time-at>60 && s.save.world.time-at<=120,s.save.world.time-at);
+    assert.equal(paul.stationDock?.id,YARD);
+    assert.ok(rangeFromYard(paul)<=LOCATIONS[YARD].dockRadius);
+    for(let i=0;i<6000 && paul.hull>0;i++)tick(s);
+    assert.equal(paul.stationDock.phase,'docked');
+    assert.equal(s.save.story.ch1.cargo[SURVEY],1);
+});
+
+test('the escort crosses the field boundary with the turret firing and the raiders still chasing Paul',async()=>{
+    const s=rig(mercury(createNewSave(4242,{tutorial:false})));
+    await s.startStoryStep(6,{part:'escort'});
+    const paul=s.storyPaul;
+    let shots=0;
+    const fire=s.fireBeam.bind(s);
+    s.fireBeam=(id,...args)=>{if(id===paul.id)shots++;return fire(id,...args);};
+    for(let i=0;i<2700 && paul.hull>0;i++){
+        if(i%30===0){
+            s.save.player.position=paul.position.map((x,j)=>j===1?x+100:x);
+            s.resetPlayerInterpolation(true);
+        }
+        tick(s);
+    }
+    assert.notEqual(s.activeInstanceId,WRECKS);
+    assert.equal(s.waveOwner?.battle.index,4);
+    assert.ok(shots>0);
+    assert.ok(!paul.burning);
 });
 
 test('the flagship screen belongs to the wreck, independent of the pilot’s position and facing',async()=>{
@@ -626,7 +705,7 @@ test('the blockade stays on station, resumes a warning and a physical launch, an
     const launcher=s.storyGroup.find(h=>h.variant==='barge');
     assert.equal(launcher.bargeLaunch.phase,'warning');
     tick(s,120);
-    assert.ok(s.lines.includes(STORY_LINES.recognize.text.en));
+    assert.equal(s.lines.length,2);
     const first=s.storyGroup.find(h=>h.launchOwner);
     assert.ok(first?.carrierLaunch);
     s=reload(s,5);
@@ -667,7 +746,7 @@ for(const tow of [false,true])test('the core is lost on '+(tow?'a tow':'leaving 
 
 test('legacy mid-ambush migration preserves a kill and does not roll a second copy',async()=>{
     let s=rig(mercury(createNewSave(4242,{tutorial:false})));
-    await s.startStoryStep(6);
+    await s.startStoryStep(6,{part:'raid'});
     tick(s);
     s.refuseCopy();
     s.destroyShip(s.ships.find(h=>h.encounterSlot===0),'player');
@@ -678,8 +757,54 @@ test('legacy mid-ambush migration preserves a kill and does not roll a second co
     c.raid.battle.survivors.length=4;
     c.raid.battle.site='verge-meridian-point';
     s=reload(s,6);
+    tick(s);
     assert.equal(s.waveOwner.battle.resolved,1);
-    assert.equal(s.waveOwner.battle.survivors.length,7);
+    assert.equal(s.waveOwner.battle.survivors.length,6);
     assert.equal(s.save.story.ch1.cargo[COPY],1);
     assert.ok(!s.activeMug());
+});
+
+test('a version 2 interception moves from Helix to the frigate without repeating the demand',async()=>{
+    let s=rig(mercury(createNewSave(4242,{tutorial:false})));
+    await s.startStoryStep(6,{part:'raid'});
+    tick(s);
+    assert.ok(s.surrenderCopy());
+    park(s,'helix',1500);
+    const c=s.save.story.ch1;
+    c.version=2;
+    c.raid.battle.site='helix';
+    c.raid.battle.survivors.push(null);
+    s=reload(s,6);
+    tick(s);
+    assert.ok(!s.waveOwner && !s.storyPaul);
+    assert.equal(s.save.player.navTargetId,WRECKS);
+    assert.deepEqual(s.hyperdriveDestination().position,PAUL_POSITION);
+    parkByPaul(s,100);
+    tick(s);
+    assert.ok(s.storyPaul && s.waveOwner);
+    assert.ok(s.save.story.ch1.copySurrendered && !s.activeMug());
+    assert.equal(s.save.story.ch1.cargo[COPY],undefined);
+    assert.equal(s.waveOwner.battle.survivors.length,6);
+});
+
+test('recovering the log under fire keeps it through reload and leaves the remaining waves to fight',async()=>{
+    let s=rig(mercury(createNewSave(4242,{tutorial:false})));
+    await s.startStoryStep(6,{part:'raid'});
+    tick(s);
+    assert.ok(s.refuseCopy());
+    s.damageShip(s.storyPaul,1e6,'environment',s.storyPaul.position);
+    collect(s,SURVEY);
+    s=reload(s,6);
+    tick(s);
+    assert.equal(s.save.story.ch1.cargo[SURVEY],1);
+    assert.ok(s.save.story.ch1.paulDead && !s.storyPaul);
+    assert.equal(storyObjective(s.save),'Drive off the unmarked ships.');
+    assert.ok(!missionGoals(s).some(g=>g.kind==='wreck' && g.id.includes('story-paul')));
+    for(let i=1;i<=4;i++){
+        untilWave(s,i);
+        for(const h of s.ships.filter(h=>h.unmarked && h.hull>0))s.destroyShip(h,'player');
+    }
+    assert.equal(s.save.story.ch1.step,7);
+    assert.equal(s.save.story.ch1.cargo[SURVEY],1);
+    assert.ok(!s.lines.includes(STORY_LINES.engines.text.en) && !s.lines.includes(STORY_LINES.thanks.text.en));
 });

@@ -2822,3 +2822,9 @@ Chapter 1 flagship follow-up
 - The Helix leg waits for a successful ambush placement before dropping cruise. A test jumping under fire caught long-lived flak still reserving the encounter all the way to Helix. The interception now checks only nearby incoming fire in cruise. In the seed 718 session, the first pair stopped that flight 42,434 units before Helix.
 - Removed text from the pooled mission markers and spaced overlapping bearings. The selected flagship now shows its own name and range on the monitor. Checked the arrival, desktop and touch markers in muted Chrome on port 4396. Captures are under output/flagship. The phone monitor gives range priority and truncates long names.
 - All 2,492 tests passed and npm run build packaged the runtime successfully.
+
+Chapter 1 · Paul's wreck
+- The closest authored wreck to Cairn Yard is concord-frigate-epsilon-wreck. The stock Memento would need over 150 seconds even from there at half speed. Use the existing engine upgrade and the common crippled-drive behaviour, with a clear meeting point on the Cairn side of the frigate.
+- Keep the radio short and the survey log aboard Memento through the fight. Hand it over on escape or recover it through the ordinary wreck collection path.
+- Seed 4242 reached Cairn’s docking zone 107.3 seconds after the drive failed, and the berth at 148.0. Paul now sends the log after five safe seconds when all four waves are clear, then continues to the yard. Three of four combat pilots across seeds 718 and 4242 saved him. The probe reports his death when combat ends because that pilot cannot collect wrecks.
+- Verified all 16 chapter starts in muted desktop Chrome and the meeting on a Pixel 7 layout. The full suite passed 2,494 tests. After the final dialogue and monitor changes, all 20 chapter flight tests passed, including a new recovery under fire before the last wave. The script has 4,211 bilingual speaker lines and the runtime build passed.

@@ -17,7 +17,10 @@ export const chapterBeats = [
     {step:3, label:'The old relay buoy', description:'Stay in range for the read. Concord intervenes after ten seconds.'},
     {step:4, label:'Four minutes', description:'Take the header back to Tamsin at Gatehouse Twelve.'},
     {step:5, label:'The flagship', description:'Escape Corne’s fleet in the Mourning Line.'},
-    {step:6, label:'The ambush', description:'Answer the demand for the copy and protect Paul through three waves of 2, 2 and 3.'},
+    {step:6, label:'The frigate wreck', description:'Meet Paul, hear what he recorded and let his drones repair your hull.'},
+    {step:6, part:'raid', label:'The ambush', description:'Answer the demand for the copy and fight two pairs alongside Paul.'},
+    {step:6, part:'escort', label:'Cairn Yard', description:'Protect Paul from two more fighters as his drive fails.'},
+    {step:6, part:'pickup', label:'Paul’s wreck', description:'Recover his survey log after the last attacker is gone.'},
     {step:7, label:'Back at Helix', description:'Talk to Mara at Helix.'},
     {step:7, part:'briefed', label:'The replacement clerk', description:'Ask about Tamsin at Gatehouse Twelve.'},
     {step:7, part:'tag', label:'Tamsin’s note', description:'Read the marked header on the old relay buoy.'},
@@ -66,7 +69,7 @@ export function navigateBeat(beat, action) {
 export function createChapterStart(beat, options) {
     const save = createNewSave(options.seed, {tutorial:false});
     const p = save.player, shipId = ships[options.ship];
-    const start = {...options, briefed:!!beat.part, tag:beat.part==='tag'};
+    const start = {...options, part:beat.part, briefed:beat.step===7 && !!beat.part, tag:beat.part==='tag'};
     const port = storyStepPort(beat.step, start);
     Object.assign(p, {shipId, ownedShips:[shipId], outfitting:createOutfittingState([shipId]),
         inventory:undefined, equipment:[], credits:0,

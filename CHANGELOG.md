@@ -1,3 +1,8 @@
+## Unreleased
+
+- Chapter one has fewer radio calls at the flagship. Meet Paul at a second wreck in the Mourning Line, where his drones can repair your ship before the ambush.
+- Fight two waves alongside Paul and cover his retreat to Cairn Yard through two lighter waves. If he dies, recover his survey log from the marked wreck before returning to Helix.
+
 ## 0.8.2tb — Calmer warnings
 
 - Opponents no longer beg for mercy in Arena. In career, a fighter pilot may plead once if you target their escape pod and fly close. Traders and miners still tell you when they give up.

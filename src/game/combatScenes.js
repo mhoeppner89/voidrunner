@@ -17,7 +17,8 @@ import {pinWarrant,warrantReward} from './missions.js';
 import {spawnRival,spawnPatrol} from './careerMemory.js';
 import {careerRaidTier,raidSpawnDistance,liveRegion,careerCombatHull} from './careerDanger.js';
 import {getTutorialQuest} from './tutorialCampaign.js';
-import {MEETING,WRECKS,COPY,RELAY} from './storyCampaign.js';
+import {PAUL_POSITION} from './storyRuntime.js';
+import {MEETING,WRECKS,COPY,RELAY,MEETING_CALLS} from './storyCampaign.js';
 import {deckAmbush} from './locations/thunderheadWeather.js';
 import {veilTraffic,VEIL_ID} from './locations/veil.js';
 import {DRYDOCK,staging} from './locations/drydockLayout.js';
@@ -69,7 +70,7 @@ add('corvette-barrage',2,'capital',{solo:'barge'});
 for(const [id,step] of Object.entries({ash:'defeat-raider',rescue:'rescue-paul',recorderRin:'black-box-fight',
     recorderPaul:'black-box-fight',redwake:'hide-patrol'}))
     add(id,1,'tutorial',{step,site:id==='ash'?undefined:WRECKS,point:[0,0,1050]});
-for(const [id,chapter,site,z] of [['kestrel',5,WRECKS,3400],['paul',6,WRECKS,5800],['courier',8,MEETING,750]])
+for(const [id,chapter,site,z] of [['kestrel',5,WRECKS,3400],['paul',6,WRECKS,100],['courier',8,MEETING,750]])
     add(id,2,'story',{chapter,site,point:[0,0,z]});
 
 // Extra branches whose timing or actor logic differs from the main panel.
@@ -213,7 +214,12 @@ export function createCombatStart(d,seed){
     }
     if(kind==='story'){
         save.story.ch1.step=d.chapter;
-        if(id==='paul')save.story.ch1.cargo[COPY]=1;
+        if(id==='paul'){
+            save.story.ch1.cargo[COPY]=1;
+            save.story.ch1.meeting=MEETING_CALLS.length;
+            p.position=offset(PAUL_POSITION,point);
+            p.navTargetId=WRECKS;
+        }
     }
     delete p.dockedAt;
     return {save,d,seed,site};

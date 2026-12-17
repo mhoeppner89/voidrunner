@@ -26,7 +26,7 @@ import { AMMO_CAPACITY, LEGACY_GUN_AMMO, WEAPON_ORDER, WEAPONS, LAUNCHERS, launc
 import { BASE_OUTFIT_ITEMS, HULL_HARDPOINTS, legacySharedGunCount, usesSharedWeaponMounts, sharedWeaponEntries, outfitSlotValues, canonicalOutfitId,collapseOutfittingToSingleShip, createOutfittingState, normalizeOutfitting, projectLegacyEquipment, projectLegacyWeaponId } from './outfitting.js';
 import { combinedHullIntegrity, normalizeEnergy } from './combatResources.js';
 import {retirePaulContracts} from './localContracts.js';
-import {normalizeStory} from './storyCampaign.js';
+import {normalizeStory,HOME,WRECKS} from './storyCampaign.js';
 import { normalizeQuestStates } from './quests.js';
 import { startTutorialCampaign, migrateTutorialCampaign, tutorialGateOpen } from './tutorialCampaign.js';
 import { normalizeDroneFleet } from './droneData.js';
@@ -871,6 +871,13 @@ export const hydrateSave = (candidate) => {
     });
     if (!localNavIds.includes(save.player.navTargetId))
         save.player.navTargetId = DEFAULT_NAV_LOCATION_BY_SYSTEM[save.player.systemId] ?? localNavIds[0] ?? 'shardbelt';
+    // The old interception sent the pilot straight to Helix. Retarget that
+    // leg once on upgrade, keeping unrelated destinations and route plans.
+    if(candidate.story?.ch1?.version!==3 && save.story.ch1.step===6 && save.player.systemId===HOME
+        && save.player.navTargetId==='helix' && !save.world.plannedSystemId){
+        save.player.navTargetId=WRECKS;
+        if(save.player.currentTargetId==='helix')save.player.currentTargetId=WRECKS;
+    }
     const savedTarget = LOCATIONS[save.player.currentTargetId];
     if (save.player.currentTargetId && (savedTarget?.systemId !== save.player.systemId
         || (savedTarget.discoveryRouteId && !save.world.discoveredRouteIds.includes(savedTarget.discoveryRouteId))))

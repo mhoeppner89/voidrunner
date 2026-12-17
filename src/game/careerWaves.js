@@ -393,8 +393,7 @@ function stage(s,job,slots,positions,restoring = false) {
         b.index++;
         b.arrivedAt = s.save.world.time;
         b.lastClear = [...positions[0]];
-        if(job.kind==='story' && slots.includes(2))s.joinStoryWing();
-        if(job.kind==='story' && b.index===3)s.warnStoryWing?.();
+        if(job.kind==='story' && b.index===3)s.disableStoryWing();
     }
     const next = job.plan.groups[b.index];
     if (next) s.renderer.preloadGlbShips?.(next.map(i => job.plan.slots[i].hullId),{encounter:true});
@@ -483,7 +482,7 @@ export function tickBattle(s) {
     }
     if (player.dockedAt || s.galaxyJump || s.hyperdriveFx === 'active' || s.activeRace
         || LOCATIONS[b.site].systemId !== player.systemId
-        || (job.fieldEntrance || ['field','rings','graveyard'].includes(LOCATIONS[b.site].kind)) && s.activeInstanceId !== b.site)
+        || job.kind!=='story' && (job.fieldEntrance || ['field','rings','graveyard'].includes(LOCATIONS[b.site].kind)) && s.activeInstanceId !== b.site)
         return suspendBattle(s);
     if (job.deadline != null && now > job.deadline) {
         const message = failMission(s.save,job);
@@ -521,16 +520,21 @@ export function tickBattle(s) {
             if (ship.targetId === 'player' && distanceSq(ship.position,player.position) < 2000**2) pursuer = true;
         } else if (s.blocksWarrant(ship)) foreign = true;
     }
-    if (!pursuer && distanceSq(player.position,b.origin) > 3000**2) {
+    if (!pursuer && distanceSq(player.position,job.kind==='story' && s.storyPaul ? s.storyPaul.position : b.origin) > 3000**2) {
         b.outsideAt ??= now;
         if (now - b.outsideAt >= 10) return suspendBattle(s);
     } else delete b.outsideAt;
     const slots = job.plan.groups[b.index];
     if (!slots) return;
-    if (job.kind==='story' && b.index===1 && count>0)return;
+    if(job.kind==='story'){
+        // Clear both pairs before the drive fails. Give a lone pursuer a
+        // full pass before calling the last ship, even though it flies solo.
+        if(b.index<=2 && count || b.index===3 && count && now-b.arrivedAt<25)return;
+        const c=s.save.story.ch1;
+        if(b.index===2 && !c.paulDead && (!c.warned || now<c.radioAt || s.missionCommsActive()))return;
+    }
     const enRoute = job.plan.template === 'mark-first' && b.index === 1;
     if (enRoute ? now - b.arrivedAt < MARK_FIRST_DELAY - 1e-6 : !reserveReady(count,b.arrivedAt,now)) return;
-    if (job.kind==='story' && b.index===2 && !s.save.story.ch1.enginesOut && !s.save.story.ch1.paulDead)return;
     if (foreign || count + slots.length > MAX_ACTIVE || s.playerDocking || s.autopilot) return removeWarning(s,b);
     if (b.warning) {
         if (now + 1e-6 < b.warning.at) return showBearing(s,b.warning);

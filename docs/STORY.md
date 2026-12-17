@@ -49,7 +49,7 @@ Each chapter opens with grounded investigation (conversations, recordings, scans
 - Second source: the Helios–Meridian gate relay log at Gatehouse Twelve recorded the call's header and length. The clerk notices that the player's copy is four minutes short. The player does not yet know that Mara cut it.
 - The player learns only that Concord's record lies and that someone with a fleet wants the call buried. No consortium, no Janus, no machine, no League.
 - Boss 1 (escape only): an unnamed ace in an unmarked Artemis (Vey Corne) strips the flagship wreck's comms core in the Mourning Line and drives the player off.
-- Set piece: raiders hired by an unknown buyer take the recorder copy or fight for it, and cripple Paul, who can die covering the retreat.
+- Paul filmed the cutters and logged their ships. His drones repair the pilot at a second wreck. Unmarked raiders demand the recorder copy and go after Paul even if the pilot complies. When his drive fails, the pilot covers him to Cairn Yard. Paul passes on his survey log if he survives. If he dies, the pilot recovers it from his wreck.
 - Tamsin Orl is detained or missing afterwards. Her last flag leads to a courier guarded by an unmarked Heimdall (boss 2). The scuttled courier leaves an encrypted transponder key, which Mara keeps. The buyer is revealed as League intelligence in chapter 3.
 - Hook: on departure, an off-band voice reads open lanes over a tone. Nobody explains it.
 

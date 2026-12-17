@@ -4498,17 +4498,40 @@
         "key": "certify"
       },
       "text": {
-        "de": "Die Angreifer wussten, dass du die Kopie dabeihattest. Außer uns wusste nur Tamsin, dass du zum Wrack fliegst.",
-        "en": "The raiders knew you had the copy. Apart from us, only Tamsin knew you were going to the wreck."
+        "de": "Die Piloten wussten, dass du eine Kopie der Aufnahme hast. Wem hast du sie in Meridian gezeigt?",
+        "en": "Those pilots knew you had a copy of the recording. Who did you show it to in Meridian?"
       },
       "hash": {
-        "de": "4641b72126dac7df187cfbea43cb255ef3c29fad5d95433caf99ea3efc7bd87b",
-        "en": "c81bd3ac6a6afca51a52e0ed97d33325090e0728a691a6aed354a8af30436ca4"
+        "de": "f9eef06bbc232c3ff6557fd9ec6a18178d42306bee31d764f79c2a8074f7b7d7",
+        "en": "b769db2b02c86062567f54d3ac0ff651aba1b700be9c9c4667f9fff19200c45c"
       },
       "flags": [],
       "spoken": {
-        "de": "Die Angreifer wussten, dass du die Kopie dabeihattest. Außer uns wusste nur Tamsin, dass du zum Wrack fliegst.",
-        "en": "The raiders knew you had the copy. Apart from us, only Tamsin knew you were going to the wreck."
+        "de": "Die Piloten wussten, dass du eine Kopie der Aufnahme hast. Wem hast du sie in Meridian gezeigt?",
+        "en": "Those pilots knew you had a copy of the recording. Who did you show it to in Meridian?"
+      }
+    },
+    {
+      "id": "mara.storycampaign.checktamsin",
+      "speaker": "mara",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/storyCampaign.js",
+        "key": "checkTamsin"
+      },
+      "text": {
+        "de": "Wenn Concord sie fragt, was du an der Boje gemacht hast, steckt sie in Schwierigkeiten. Flieg zurück nach Gatehouse Twelve und sieh nach ihr.",
+        "en": "If Concord asks her what you were doing at the buoy, she's in trouble. Go back to Gatehouse Twelve and check on her."
+      },
+      "hash": {
+        "de": "78dedd68c4c926f6ba175c8aa67eeb9361d0441298913f4bb75671bb9de7f4a5",
+        "en": "38b2bcb9ea9e3bfda36294c10105326f410692f9ac41eddab6a21fea7ee96084"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Wenn Concord sie fragt, was du an der Boje gemacht hast, steckt sie in Schwierigkeiten. Flieg zurück nach Gatehouse Twelve und sieh nach ihr.",
+        "en": "If Concord asks her what you were doing at the buoy, she's in trouble. Go back to Gatehouse Twelve and check on her."
       }
     },
     {
@@ -4567,17 +4590,17 @@
         "key": "findTamsin"
       },
       "text": {
-        "de": "Entweder hat sie geredet oder sie steckt in Schwierigkeiten. Flieg zurück nach Gatehouse Twelve und finde raus, was los ist.",
-        "en": "Either she talked or she's in trouble. Go back to Gatehouse Twelve and find out what's going on."
+        "de": "Vielleicht sind sie auch hinter ihr her. Flieg zurück nach Gatehouse Twelve und warn sie.",
+        "en": "They might come after her too. Get back to Gatehouse Twelve and warn her."
       },
       "hash": {
-        "de": "147de7d3e2e4e7d05f832e0049c71bac2750b4de94be2343785c782f1b32acfc",
-        "en": "6cb4b34915cc3dd1128ca8260aa885514a440d31db7bbe4704012936043a73d2"
+        "de": "be3224e548a21ff7546d01b059d2747e6a466d882d7951f22b82a2bf3fe8c062",
+        "en": "b3cda6846bbdbd3322b617bcfafc4188abab4dc2fcdc5681eaff0390e3474d34"
       },
       "flags": [],
       "spoken": {
-        "de": "Entweder hat sie geredet oder sie steckt in Schwierigkeiten. Flieg zurück nach Gatehouse Twelve und finde raus, was los ist.",
-        "en": "Either she talked or she's in trouble. Go back to Gatehouse Twelve and find out what's going on."
+        "de": "Vielleicht sind sie auch hinter ihr her. Flieg zurück nach Gatehouse Twelve und warn sie.",
+        "en": "They might come after her too. Get back to Gatehouse Twelve and warn her."
       }
     },
     {
@@ -4739,6 +4762,52 @@
       "spoken": {
         "de": "Frag sie selbst. Das würde mich auch interessieren.",
         "en": "Ask them. I'd like to know too."
+      }
+    },
+    {
+      "id": "mara.storycampaign.surveylost",
+      "speaker": "mara",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/storyCampaign.js",
+        "key": "surveyLost"
+      },
+      "text": {
+        "de": "Das mit Paul tut mir so leid. Auf seinen Bildern sieht man die Schiffe, die den Speicher mitgenommen haben. Ich passe gut auf sein Protokoll auf.",
+        "en": "I'm so sorry about Paul. His pictures show the ships that took the core. I'll keep his log safe."
+      },
+      "hash": {
+        "de": "45a59668d7c936dcff2a6b69620960d7febac67d36887b239895729cccf62b22",
+        "en": "0c7913731ee1f0e01a39080dfd07eb293961934c2b568f906275b17cd18e48e5"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Das mit Paul tut mir so leid. Auf seinen Bildern sieht man die Schiffe, die den Speicher mitgenommen haben. Ich passe gut auf sein Protokoll auf.",
+        "en": "I'm so sorry about Paul. His pictures show the ships that took the core. I'll keep his log safe."
+      }
+    },
+    {
+      "id": "mara.storycampaign.surveysafe",
+      "speaker": "mara",
+      "context": "station",
+      "register": "calm",
+      "source": {
+        "file": "src/game/storyCampaign.js",
+        "key": "surveySafe"
+      },
+      "text": {
+        "de": "Auf Pauls Bildern sieht man, wie sie den Speicher ausbauen. Ich behalte sein Vermessungsprotokoll hier.",
+        "en": "Paul's pictures show them taking the core. I'll keep his survey log here."
+      },
+      "hash": {
+        "de": "95e9eab36da21fc7cdd6d24917aca25495904dc3e8ab92fd3219f6079f47bbac",
+        "en": "eef8dccb38537c22eec4efd9e3dc0f61de66f64de853f945efbdb9cba6826a00"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Auf Pauls Bildern sieht man, wie sie den Speicher ausbauen. Ich behalte sein Vermessungsprotokoll hier.",
+        "en": "Paul's pictures show them taking the core. I'll keep his survey log here."
       }
     },
     {
@@ -8449,6 +8518,29 @@
       }
     },
     {
+      "id": "paul.storycampaign.copylog",
+      "speaker": "paul",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/storyCampaign.js",
+        "key": "copyLog"
+      },
+      "text": {
+        "de": "Ich hab ihre Schiffsnummern und Transpondercodes. Ich mach dir eine Kopie von meinem Protokoll.",
+        "en": "I got their hull numbers and transponder codes. I'll make you a copy of my log."
+      },
+      "hash": {
+        "de": "ec03f1fe70a02b5450585dc6da9d8b3f3e4c6e5a793096219cda032fa19e086a",
+        "en": "8ae39e7e18d934f667d78183e779573706b7aaa35cc23004f8de3121e89b2a10"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Ich hab ihre Schiffsnummern und Transpondercodes. Ich mach dir eine Kopie von meinem Protokoll.",
+        "en": "I got their hull numbers and transponder codes. I'll make you a copy of my log."
+      }
+    },
+    {
       "id": "paul.storycampaign.engines",
       "speaker": "paul",
       "context": "radio",
@@ -8458,86 +8550,86 @@
         "key": "engines"
       },
       "text": {
-        "de": "Triebwerke sind hin. Ich treib rüber zu den Wracks. Halt sie mir vom Hals!",
-        "en": "Engines are out. I'm coasting for the wrecks. Keep them off me!"
+        "de": "Mein Antrieb macht schlapp. Wenn du mir Deckung gibst, schaff ich’s bis Cairn Yard.",
+        "en": "My drive's giving out. I can make it to Cairn Yard if you cover me."
       },
       "hash": {
-        "de": "4300eae91ffee8a09ac9105284735f5bd6d770199ccf7843f57fe7f5515a022b",
-        "en": "302cc159d5cf9b38fe184c23d17426288aec504f39d67708aabd3edca0a90f19"
+        "de": "5ac28af37013c8dda46833f17c387d83171b19dba99b75ccdedde244fa4d7518",
+        "en": "ae894ceacf30ede8b1fdde1fd096e98da9ce7634bb5477324af7a1ca439f271b"
       },
       "flags": [],
       "spoken": {
-        "de": "Triebwerke sind hin. Ich treib rüber zu den Wracks. Halt sie mir vom Hals!",
-        "en": "Engines are out. I'm coasting for the wrecks. Keep them off me!"
+        "de": "Mein Antrieb macht schlapp. Wenn du mir Deckung gibst, schaff ich’s bis Cairn Yard.",
+        "en": "My drive's giving out. I can make it to Cairn Yard if you cover me."
       }
     },
     {
-      "id": "paul.storycampaign.help",
+      "id": "paul.storycampaign.intact",
       "speaker": "paul",
       "context": "radio",
-      "register": "urgent",
+      "register": "calm",
       "source": {
         "file": "src/game/storyCampaign.js",
-        "key": "help"
+        "key": "intact"
       },
       "text": {
-        "de": "Hab’s bei den Wracks mitgehört. Bin unterwegs. Halt sie so lange beschäftigt.",
-        "en": "Heard that from the wrecks. On my way, keep them busy."
+        "de": "Dein Rumpf sieht gut aus. Bleib in der Nähe, bis ich mit der Kopie fertig bin.",
+        "en": "Your hull looks fine. Stay close till I've finished copying."
       },
       "hash": {
-        "de": "f0bc2809e1927cf552fc542fa52bf4e943867eed751dcebad6098fd8ff9a5034",
-        "en": "94c75cd112f81860e3b14e77b770c58268ef3720ff88ad460301818e26761c23"
+        "de": "5f8b8f74e4d9c8ec21e6b2ca667587e1a772d6e403e875c7c077fb0d115688e9",
+        "en": "8b3034043eb1ac094a6270ec3ba951b49fb0a676ccb579dfbdec35f38ae717a0"
       },
       "flags": [],
       "spoken": {
-        "de": "Hab’s bei den Wracks mitgehört. Bin unterwegs. Halt sie so lange beschäftigt.",
-        "en": "Heard that from the wrecks. On my way, keep them busy."
+        "de": "Dein Rumpf sieht gut aus. Bleib in der Nähe, bis ich mit der Kopie fertig bin.",
+        "en": "Your hull looks fine. Stay close till I've finished copying."
       }
     },
     {
-      "id": "paul.storycampaign.paulcore",
+      "id": "paul.storycampaign.meetpaul",
       "speaker": "paul",
       "context": "radio",
-      "register": "urgent",
+      "register": "calm",
       "source": {
         "file": "src/game/storyCampaign.js",
-        "key": "paulCore"
+        "key": "meetPaul"
       },
       "text": {
-        "de": "Ich hab gesehen, wie sie den Funkspeicher aus dem Flaggschiff schneiden. Die wussten genau, wo der sitzt.",
-        "en": "I saw them cutting the comms core out of the flagship. They knew right where to look."
+        "de": "Hier ist Paul. Komm zu dem Fregattenwrack, das am nächsten an Cairn Yard liegt. Ich schick dir meine Position.",
+        "en": "It's Paul. Meet me by the wrecked frigate closest to Cairn Yard. I'm sending you my position."
       },
       "hash": {
-        "de": "fed04e6aba39f9923efc28de4aa359609123a7f5da4543f22cefe99fd446ca3c",
-        "en": "bd36f971d87500441f48b85b6e7cf394d638fdae30ede0bcb1d62db9ff184290"
+        "de": "5da661e6af95b3d8883ebe72d4fdf4f2ab1c6781454f5aeb742d6c507905439b",
+        "en": "6b81a3e1f7d5afac3f04af73331c42f0a7678dfca214cc5db5688e49b55115c3"
       },
       "flags": [],
       "spoken": {
-        "de": "Ich hab gesehen, wie sie den Funkspeicher aus dem Flaggschiff schneiden. Die wussten genau, wo der sitzt.",
-        "en": "I saw them cutting the comms core out of the flagship. They knew right where to look."
+        "de": "Hier ist Paul. Komm zu dem Fregattenwrack, das am nächsten an Cairn Yard liegt. Ich schick dir meine Position.",
+        "en": "It's Paul. Meet me by the wrecked frigate closest to Cairn Yard. I'm sending you my position."
       }
     },
     {
-      "id": "paul.storycampaign.paulcover",
+      "id": "paul.storycampaign.patch",
       "speaker": "paul",
       "context": "radio",
-      "register": "urgent",
+      "register": "calm",
       "source": {
         "file": "src/game/storyCampaign.js",
-        "key": "paulCover"
+        "key": "patch"
       },
       "text": {
-        "de": "Ich bin zu weit weg, um dir Deckung zu geben. Bleib hinter einem der Wracks.",
-        "en": "I'm too far away to cover you. Keep a wreck between you and their guns."
+        "de": "Halt kurz still. Ich schick dir meine Drohnen rüber, die flicken deinen Rumpf.",
+        "en": "Hold still for a minute. I'll send my drones over to patch up your hull."
       },
       "hash": {
-        "de": "8fad76b73e622e6dd47d125a090122bf05a2e83530d3d4df3e0f862c80b9a6da",
-        "en": "346373cbf4630163f7551fd13762c54a6095026e4742c7b1edbca01b3be7ac5e"
+        "de": "4bdfa4295ad4044bd6f7f3a1c299c70821d2fda5b8955be198de63f349ce3cb5",
+        "en": "b3cb5310016b7f71788202bd30a45c030d50d05d07b0541fcf26be1775f5d11d"
       },
       "flags": [],
       "spoken": {
-        "de": "Ich bin zu weit weg, um dir Deckung zu geben. Bleib hinter einem der Wracks.",
-        "en": "I'm too far away to cover you. Keep a wreck between you and their guns."
+        "de": "Halt kurz still. Ich schick dir meine Drohnen rüber, die flicken deinen Rumpf.",
+        "en": "Hold still for a minute. I'll send my drones over to patch up your hull."
       }
     },
     {
@@ -8564,26 +8656,72 @@
       }
     },
     {
-      "id": "paul.storycampaign.pursuit",
+      "id": "paul.storycampaign.pings",
       "speaker": "paul",
       "context": "radio",
       "register": "calm",
       "source": {
         "file": "src/game/storyCampaign.js",
-        "key": "pursuit"
+        "key": "pings"
       },
       "text": {
-        "de": "Die sind hinter mir her!",
-        "en": "They're on me!"
+        "de": "Die haben meine Messsignale aufgefangen. Einer hat mich angefunkt und verlangt, dass ich das Protokoll lösche.",
+        "en": "They picked up my survey pings. One of them called me and told me to erase my log."
       },
       "hash": {
-        "de": "3af6ececca6ec88f28f9002fb0296f7bef0774f2138a212f28539de13c8dc605",
-        "en": "5d90da2a0a5942431390ceb2812147cdbfba4e3474f215d7f09e55015a838b0a"
+        "de": "aaf9f802452f1d3be95f11da3a486f58f837af3ac9cd8d217a5f4716e7740d29",
+        "en": "1ca37f11460e05a1cf1af2f7d45e3424c91c02d3deb7f14e4e36555b9c294c4b"
       },
       "flags": [],
       "spoken": {
-        "de": "Die sind hinter mir her!",
-        "en": "They're on me!"
+        "de": "Die haben meine Messsignale aufgefangen. Einer hat mich angefunkt und verlangt, dass ich das Protokoll lösche.",
+        "en": "They picked up my survey pings. One of them called me and told me to erase my log."
+      }
+    },
+    {
+      "id": "paul.storycampaign.pursuit",
+      "speaker": "paul",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/storyCampaign.js",
+        "key": "pursuit"
+      },
+      "text": {
+        "de": "Die Stimme kenn ich. Der ist hinter meinem Protokoll her. Ich schick’s dir, sobald wir sie los sind.",
+        "en": "I know that voice. He's come back for my log. I'll send it to you once we're clear."
+      },
+      "hash": {
+        "de": "11e0d4f6d0c327105e1303193a9512e209c172cc0815b505ee92c33bac89eb71",
+        "en": "0b9441a8b0172eeb4e50289363839445571ab03df7a3e683cd84bf18eab4ca94"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Die Stimme kenn ich. Der ist hinter meinem Protokoll her. Ich schick’s dir, sobald wir sie los sind.",
+        "en": "I know that voice. He's come back for my log. I'll send it to you once we're clear."
+      }
+    },
+    {
+      "id": "paul.storycampaign.survey",
+      "speaker": "paul",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/storyCampaign.js",
+        "key": "survey"
+      },
+      "text": {
+        "de": "Ich hab nach Ersatzteilen gesucht und dabei gefilmt, wie sie sich zum Funkspeicher des Flaggschiffs durchschneiden.",
+        "en": "I was looking for salvage. I caught them on camera cutting into the flagship to get at the comms core."
+      },
+      "hash": {
+        "de": "356e719636a85c8ae90b04c16e48b6227db3dde0037652f2baf47234707f346b",
+        "en": "dd1132720da63ffe976339fae093e4149bee76bafaddb1c41bfe233ea50ea318"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Ich hab nach Ersatzteilen gesucht und dabei gefilmt, wie sie sich zum Funkspeicher des Flaggschiffs durchschneiden.",
+        "en": "I was looking for salvage. I caught them on camera cutting into the flagship to get at the comms core."
       }
     },
     {
@@ -8596,17 +8734,17 @@
         "key": "thanks"
       },
       "text": {
-        "de": "Das war knapp. Danke für die Deckung.",
-        "en": "That was close. Thanks for the cover."
+        "de": "Danke für die Deckung. Ich hab dir mein Vermessungsprotokoll geschickt. Bringst du es zu Mara, während ich den Antrieb reparieren lasse?",
+        "en": "Thanks for covering me. I've sent you my survey log. Can you take it to Mara while I get the drive fixed?"
       },
       "hash": {
-        "de": "dc6f90b2c0b0ac204d3c8f16f3eaa0020b5bfafc14ed05dd2903e733948eeeac",
-        "en": "a3ea51cf936d1bcdcc4591ac02e8bac3e94fe040580c81b684d20ae0f3b612a7"
+        "de": "bac67b7cefd716bbbf28b7623e261df3b2c3f3af1d54abc3daff9720a287d51b",
+        "en": "44036b1487a89eff6346be73e778de92abb69d26040f3899393f49e65bb6a329"
       },
       "flags": [],
       "spoken": {
-        "de": "Das war knapp. Danke für die Deckung.",
-        "en": "That was close. Thanks for the cover."
+        "de": "Danke für die Deckung. Ich hab dir mein Vermessungsprotokoll geschickt. Bringst du es zu Mara, während ich den Antrieb reparieren lasse?",
+        "en": "Thanks for covering me. I've sent you my survey log. Can you take it to Mara while I get the drive fixed?"
       }
     },
     {
@@ -82109,17 +82247,17 @@
         "key": "absent"
       },
       "text": {
-        "de": "Orl ist nicht zur Schicht gekommen. Ihr Büro sah schon so aus, als ich kam.",
-        "en": "Orl didn't come in. Her office looked like this when I got here."
+        "de": "Orl ist nicht zur Arbeit gekommen. Als ich hier ankam, lagen die Schubladen von ihrem Schreibtisch auf dem Boden.",
+        "en": "Orl didn't show up for work. When I got here, the drawers from her desk were on the floor."
       },
       "hash": {
-        "de": "8083030dd3b286d54961dc2a44b9103f4f21ca395c8c3b6c6286dff01c57ddf5",
-        "en": "58f4b9ebbe3f4ffe260c6fbef5e2a4b53698b525189b2d1b59105256f8624eac"
+        "de": "9ab3034fafb0d60201064dd8dd206f52473d5c5c525b573ec04843e90939526a",
+        "en": "c2685ad596a2074c12ad8ff9ab4232cf8d79ff6c9908ef76ae3eafe2125c7eb2"
       },
       "flags": [],
       "spoken": {
-        "de": "Orl ist nicht zur Schicht gekommen. Ihr Büro sah schon so aus, als ich kam.",
-        "en": "Orl didn't come in. Her office looked like this when I got here."
+        "de": "Orl ist nicht zur Arbeit gekommen. Als ich hier ankam, lagen die Schubladen von ihrem Schreibtisch auf dem Boden.",
+        "en": "Orl didn't show up for work. When I got here, the drawers from her desk were on the floor."
       }
     },
     {
@@ -82132,17 +82270,17 @@
         "key": "detained"
       },
       "text": {
-        "de": "Orl? Die hat Concord gestern Nacht zur Befragung mitgenommen. Hoffentlich bist du nicht der Grund dafür.",
-        "en": "Orl? Concord took her for questioning last night. You'd better not be the reason."
+        "de": "Concord hat Orl zum Verhör mitgenommen. Ich hoffe, du hast nichts damit zu tun.",
+        "en": "Concord took Orl in for questioning. I hope you had nothing to do with that."
       },
       "hash": {
-        "de": "3b43c2a0b5ebe6a6297e6bf5874f71185c3bdd86d2aa2a77f185a7a42b24257b",
-        "en": "f36a41ffbb86521fb6d284f7231293acf05165c07255e8024b0fb185570d816d"
+        "de": "23f6c0b7e29cb0df9d3defc2411280f40274aaeb5be027a497802a1ec456a8f0",
+        "en": "86f00cf97c5e41cdd60d3ed3e240cff381a671d64c13aac97011a6af310e9ef3"
       },
       "flags": [],
       "spoken": {
-        "de": "Orl? Die hat Concord gestern Nacht zur Befragung mitgenommen. Hoffentlich bist du nicht der Grund dafür.",
-        "en": "Orl? Concord took her for questioning last night. You'd better not be the reason."
+        "de": "Concord hat Orl zum Verhör mitgenommen. Ich hoffe, du hast nichts damit zu tun.",
+        "en": "Concord took Orl in for questioning. I hope you had nothing to do with that."
       }
     },
     {
@@ -84057,17 +84195,17 @@
         "key": "death"
       },
       "text": {
-        "de": "Paul ist tot. Wegen einer Aufnahme... ich kann all das einfach nicht glauben.",
-        "en": "Paul's dead. Over a recording... I can't believe this."
+        "de": "Ich will immer wieder Paul anrufen und ihm erzählen, was wir rausgefunden haben.",
+        "en": "I keep wanting to call Paul and tell him what we found."
       },
       "hash": {
-        "de": "be4e3612c9654e95f933ec62b2ad490fa067e607e5d6da0d212710155b6203b3",
-        "en": "e1550c6394c0820ebc06e40ae83936103d5c7251376ad401f48ef167a437bb3a"
+        "de": "95810ad05c1ddf4f8b3bb91374300eb2a07b228086bbeef80f0221c6a9412e0d",
+        "en": "924401c45539035bfdc0c99cc84c88a0315a835b521d6dd33233284cf6d5a09b"
       },
       "flags": [],
       "spoken": {
-        "de": "Paul ist tot. Wegen einer Aufnahme... ich kann all das einfach nicht glauben.",
-        "en": "Paul's dead. Over a recording... I can't believe this."
+        "de": "Ich will immer wieder Paul anrufen und ihm erzählen, was wir rausgefunden haben.",
+        "en": "I keep wanting to call Paul and tell him what we found."
       }
     },
     {
@@ -84080,17 +84218,17 @@
         "key": "doubt"
       },
       "text": {
-        "de": "Die schicken dir sieben Schiffe hinterher. Wegen Rauschen?",
-        "en": "They sent seven ships after you. For static?"
+        "de": "Wer hetzt dir denn wegen ein paar Minuten Rauschen so viele Schiffe auf den Hals?",
+        "en": "Why would anyone send that many ships after you over a few minutes of static?"
       },
       "hash": {
-        "de": "9d385ef8a45f4762c987c50fcb351a202ba3648ec11437bbaa20722728e25c83",
-        "en": "6a0ab5f1e8c97351f5645637f20dcf57ebfb9b1fd9db4019baf4bdf5dbfae210"
+        "de": "19fe4864559809501ca54bd8107e95fbb2434e3d0761efeb64288d4e4bed50d2",
+        "en": "7f03b67ce59dfa314b36d7ed457e50a1065169a60dfc593eb9fd166787454f47"
       },
       "flags": [],
       "spoken": {
-        "de": "Die schicken dir sieben Schiffe hinterher. Wegen Rauschen?",
-        "en": "They sent seven ships after you. For static?"
+        "de": "Wer hetzt dir denn wegen ein paar Minuten Rauschen so viele Schiffe auf den Hals?",
+        "en": "Why would anyone send that many ships after you over a few minutes of static?"
       }
     },
     {
@@ -84172,17 +84310,17 @@
         "key": "lost"
       },
       "text": {
-        "de": "Du hast ihnen die Kopie gegeben? Dann bleibt uns nur noch Tamsins Protokoll.",
-        "en": "You let them have it? Then Tamsin's log is all we've got."
+        "de": "Die hatten deine Kopie doch schon. Warum sind sie dann noch hinter Paul her, wenn da nur Rauschen war?",
+        "en": "They already had your copy. Why go after Paul too if it was just static?"
       },
       "hash": {
-        "de": "7ed9b493f99796477c6453820433ddc94b201a9b01c0e92a539d7d2518db4116",
-        "en": "dfbbde3bb8f2e9fd3ea2496697e305b6b41e2b9e682f8d17e3eccfe32933215d"
+        "de": "f030a4fcf54476e0cd82efe7955275d21780fb1984ba173aec3003cf03c9b19a",
+        "en": "b701e4b1b606a638db165c2029b6b82cd9721d5132119d3b516cda54a8aefb7e"
       },
       "flags": [],
       "spoken": {
-        "de": "Du hast ihnen die Kopie gegeben? Dann bleibt uns nur noch Tamsins Protokoll.",
-        "en": "You let them have it? Then Tamsin's log is all we've got."
+        "de": "Die hatten deine Kopie doch schon. Warum sind sie dann noch hinter Paul her, wenn da nur Rauschen war?",
+        "en": "They already had your copy. Why go after Paul too if it was just static?"
       }
     },
     {
@@ -84241,17 +84379,17 @@
         "key": "repair"
       },
       "text": {
-        "de": "Die Memento steht in der Werkstatt. Paul hat ordentlich was abgekriegt. Er wird wieder fliegen, aber nicht so bald.",
-        "en": "Memento's in the repair bay. Paul's banged up. He'll fly again, not soon."
+        "de": "Paul hat angerufen. Ihm geht’s gut. Die Leute auf Cairn Yard brauchen eine Weile, bis der Antrieb wieder läuft.",
+        "en": "Paul called. He's all right. It'll take the crew at Cairn Yard a while to fix his drive."
       },
       "hash": {
-        "de": "1854814afb1dacadec835f97dee4827c5a2bb62cdde86a69629d9388ccb83159",
-        "en": "ae3afb0e95abf4382dc515c3aa2a6769fdac85d9106a73ea4a2d5fa57b524bcc"
+        "de": "b39e54813fe0357499eb4b8e42a468b1d8666bcb4f965f53bc10e60d9d667a9f",
+        "en": "14f480930328fdfb1583e191363d99b597b630b546c3fcb403e02976635b793b"
       },
       "flags": [],
       "spoken": {
-        "de": "Die Memento steht in der Werkstatt. Paul hat ordentlich was abgekriegt. Er wird wieder fliegen, aber nicht so bald.",
-        "en": "Memento's in the repair bay. Paul's banged up. He'll fly again, not soon."
+        "de": "Paul hat angerufen. Ihm geht’s gut. Die Leute auf Cairn Yard brauchen eine Weile, bis der Antrieb wieder läuft.",
+        "en": "Paul called. He's all right. It'll take the crew at Cairn Yard a while to fix his drive."
       }
     },
     {
@@ -101682,29 +101820,6 @@
       }
     },
     {
-      "id": "vey-corne.storycampaign.holdscreen",
-      "speaker": "vey-corne",
-      "context": "radio",
-      "register": "calm",
-      "source": {
-        "file": "src/game/storyCampaign.js",
-        "key": "holdScreen"
-      },
-      "text": {
-        "de": "Haltet eure Positionen, bis der Speicher an Bord ist. Wir springen zusammen.",
-        "en": "Hold your positions until the core is aboard. We jump together."
-      },
-      "hash": {
-        "de": "f968efaeef3e2ad39def44cd3e56a7b65548d40303a029f8842895e48e360e7a",
-        "en": "1082c0614a769d99e117c0c28b81b48b357e26a299f02c4d2f0b3841873f8a08"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Haltet eure Positionen, bis der Speicher an Bord ist. Wir springen zusammen.",
-        "en": "Hold your positions until the core is aboard. We jump together."
-      }
-    },
-    {
       "id": "vey-corne.storycampaign.leave",
       "speaker": "vey-corne",
       "context": "radio",
@@ -101725,52 +101840,6 @@
       "spoken": {
         "de": "Speicher ist an Bord. Alle Schiffe: Sprung vorbereiten.",
         "en": "Core's aboard. All ships, prepare to jump."
-      }
-    },
-    {
-      "id": "vey-corne.storycampaign.recognize",
-      "speaker": "vey-corne",
-      "context": "radio",
-      "register": "calm",
-      "source": {
-        "file": "src/game/storyCampaign.js",
-        "key": "recognize"
-      },
-      "text": {
-        "de": "Du bist Ada Veks Kind! Dachte ich mir.",
-        "en": "You're Ada Vek's kid! Thought so."
-      },
-      "hash": {
-        "de": "0067ede6669748e12072c6b34f05ec5941a3f6f169abc374bbc29e7049c93d25",
-        "en": "d5d692858082cdd1753501173a6492e91c877525bf27f132902bcb507123dcba"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Du bist Ada Veks Kind! Dachte ich mir.",
-        "en": "You're Ada Vek's kid! Thought so."
-      }
-    },
-    {
-      "id": "vey-corne.storycampaign.screenbridge",
-      "speaker": "vey-corne",
-      "context": "radio",
-      "register": "calm",
-      "source": {
-        "file": "src/game/storyCampaign.js",
-        "key": "screenBridge"
-      },
-      "text": {
-        "de": "Begleitschutz, behaltet das Schiff im Visier. Lasst es nicht an die Brücke ran.",
-        "en": "Escorts, keep your guns on that ship. Don't let it near the bridge."
-      },
-      "hash": {
-        "de": "da49fecf0fbaeb81606c90b51a815389090402cc69d1c3ff281c076bf2c723a1",
-        "en": "13ff39c44bd18de890667911d22330797dd681ff95b782e1975f58bd69ba7967"
-      },
-      "flags": [],
-      "spoken": {
-        "de": "Begleitschutz, behaltet das Schiff im Visier. Lasst es nicht an die Brücke ran.",
-        "en": "Escorts, keep your guns on that ship. Don't let it near the bridge."
       }
     },
     {

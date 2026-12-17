@@ -119,6 +119,12 @@ export const TutorialRuntimeMethods={
         const q=ship.storyWing?undefined:getTutorialQuest(this.save);
         if(!ship.storyWing&&!isTutorialActive(this.save)){ship.hull=-1;return;}
         ship.hostile=false;ship.identifiedByPlayer=true;ship.playerSensorAwareness=1;
+        if(ship.storyWing && (!this.save.story.ch1.raid && !this.save.story.ch1.clearedRaid || this.save.story.ch1.demandUntil!=null)){
+            ship.holdFire=ship.pursuitHoldFire=true;
+            ship.targetId=undefined;
+            ship.velocity.fill(0);
+            return;
+        }
         if(ship.storyWing && this.save.story.ch1.enginesOut){
             this.flyStoryRetreat(ship,dt);
             this.publishCampaignWing();

@@ -1,4 +1,9 @@
 import {retirePaulContracts} from './localContracts.js';
+import {nearestWingThreat} from './wingOrders.js';
+import {HULL_NPC_FITS} from './enemyLoadouts.js';
+import {REPAIR_DRONE_RANGE} from './repairDrones.js';
+import {crippleDrive} from './weaponFlight.js';
+import {stationApproach,reserveStationDock,updateStationDock} from './stationTraffic.js';
 import {restoreNpcDrones} from './npcDrones.js';
 import {checkpointShip,restoreEncounterMembers} from './frigateEncounters.js';
 import {GRAVEYARD_MODEL_WRECKS} from './graveyardLayout.js';
@@ -6,8 +11,8 @@ import {Vector3,Quaternion} from 'three';
 import {LOCATIONS} from './data.js';
 import {isTutorialActive} from './tutorialCampaign.js';
 import {memoryEncounterOpen} from './careerMemory.js';
-import {formation,snapshot,restoreShip,startBattle} from './careerWaves.js';
-import {normalizeStory,storyObjective,storyDestination,CLERK,ambush,CALL_DELAY,COPY,HOME,READ_SECONDS,RELAY,STORY_LINES,KEY,TAG_READ,WRECKS,MEETING,EXTRACTION,SPOOL,COVER} from './storyCampaign.js';
+import {formation,snapshot,restoreShip,startBattle,release} from './careerWaves.js';
+import {normalizeStory,storyObjective,storyDestination,CLERK,ambush,CALL_DELAY,COPY,HOME,READ_SECONDS,RELAY,STORY_LINES,KEY,TAG_READ,WRECKS,MEETING,EXTRACTION,SPOOL,YARD,SURVEY,MEETING_CALLS,CONTACT_CALL} from './storyCampaign.js';
 import {getLanguage,t} from './i18n.js';
 
 function transmit(s,key,name,relation='story-friend',ship,duration=7000){
@@ -76,7 +81,7 @@ function tickRelay(s,c,dt){
             delete c.tagRead;
             s.selectTarget('location',storyDestination(s.save),'automatic');
             s.audio.play('confirm');
-            banner(s,'Breakwater Jump Point','An unregistered ship met the raiders here.');
+            banner(s,'Breakwater Jump Point','Tamsin flagged a ship that met a courier at Breakwater. Its code matches one in Paul’s log.');
             s.persistSave();
         }
         return;
@@ -106,18 +111,26 @@ function tickRelay(s,c,dt){
 }
 const relayCenter=new Vector3(...LOCATIONS[RELAY].position);
 
+const salvageFit={...HULL_NPC_FITS.torsas,drive:'engine-mk2',turret:'tracking-turret'};
 function paul(s,position,state){
-    const ship=s.spawnCampaignCompanion('paul',position,{placed:true,fitSeed:s.save.world.seed+'-story-paul',snapshot:state});
+    const c=s.save.story.ch1;
+    const ship=s.spawnCampaignCompanion('paul',[...position],{placed:true,physical:true,fit:salvageFit,fitSeed:s.save.world.seed+'-story-paul',snapshot:state});
     ship.storyWing=true;
+    ship.jumpArrivalAt=undefined;
+    ship.velocity.fill(0);
+    ship.cargo={[SURVEY]:1};
+    ship.repairDronesHeld=c.meeting<MEETING_CALLS.length;
+    ship.holdFire=ship.pursuitHoldFire=!c.raid || c.demandUntil!=null;
     ship.id='last-call-paul';
     ship.combatFit.droneTypes=['repair','repair'];
     ship.combatFit.droneCount=2;
     if(state){
-        restoreShip(ship,state);
-        if(state.drones)restoreNpcDrones(s,ship,state.drones);
+        restoreShip(ship,c.relocate?{...state,crippled:c.enginesOut}:state);
+        if(!c.relocate && state.drones)restoreNpcDrones(s,ship,state.drones);
         ship.poweredDown=false;
-        ship.jumpArrivalAt=undefined;
-    }else ship.careerJump=true;
+        if(c.relocate)ship.velocity.fill(0);
+    }
+    if(c.enginesOut)crippleDrive(ship);
     s.storyPaul=ship;
 }
 
@@ -128,6 +141,18 @@ const wreck=GRAVEYARD_MODEL_WRECKS.find(w=>w.class==='battleship');
 const flagshipCenter=new Vector3(...wreck.local).add(field);
 export const FLAGSHIP_POSITION=flagshipCenter.toArray();
 const nose=new Vector3(0,0,-1);
+const frigate=GRAVEYARD_MODEL_WRECKS.find(w=>w.id==='concord-frigate-epsilon-wreck');
+// Open water on the Cairn side of the frigate, with a clear line from the flagship drop.
+export const PAUL_POSITION=new Vector3(...frigate.local).add(field).add(new Vector3(-480,220,320)).toArray();
+const yard=LOCATIONS[YARD],approach=stationApproach(YARD);
+const surveyId=save=>'wreck-loot-'+save.world.seed+'-story-paul';
+export function storySite(save){
+    const c=save.story.ch1;
+    if(c.relocate)return PAUL_POSITION;
+    if(c.paulDead)return save.world.combatWrecks?.[surveyId(save)]?.position??c.raid?.battle.origin??PAUL_POSITION;
+    return c.paul?.position??PAUL_POSITION;
+}
+
 
 // Fixed offsets from the flagship, in the same world axes as the graveyard.
 // The outer edge of the torn hull below this drop provides immediate cover.
@@ -154,43 +179,75 @@ function strip(s,ship,status,progress,tone='hostile'){
         shield:ship.maxShield?ship.shield/ship.maxShield:0,progress,tone});
 }
 
+function meetingRadio(s,c,range){
+    const {world,player}=s.save;
+    if(world.time<(c.radioAt??0) || s.missionCommsActive())return false;
+    if(c.meeting>=CONTACT_CALL && (range>REPAIR_DRONE_RANGE || s.autopilot || !s.storyPaul))return false;
+    if(c.meeting===MEETING_CALLS.length)return true;
+    const call=MEETING_CALLS[c.meeting++];
+    const key=call==='patch' && player.hull>=s.playerStats().hull-.001?'intact':call;
+    transmit(s,key,'Paul','story-friend',s.storyPaul,8000);
+    c.radioAt=world.time+8;
+    if(call==='patch')s.storyPaul.repairDronesHeld=false;
+    s.persistSave();
+    return false;
+}
+
 function tickAmbush(s,c,dt){
-    if(s.save.player.systemId!==HOME)return;
-    const pos=a.fromArray(s.save.player.position);
+    const {player,world}=s.save;
+    if(player.systemId!==HOME || s.waveRestore)return;
+    const now=world.time;
+    const site=storySite(s.save);
+    const range=a.fromArray(player.position).distanceTo(b.fromArray(s.storyPaul?.position??site));
+    if(!c.raid && !c.clearedRaid && !c.paulDead){
+        c.meeting??=0;
+        if(!s.storyPaul && !s.autopilot && range<=900)paul(s,site,c.paul);
+        if(!meetingRadio(s,c,range))return;
+        // The physical tools can only work in contact. Losing both drones
+        // must not strand the chapter with an unrepaired hull.
+        if(player.hull<s.playerStats().hull-.001 && (!s.storyPaul.droneFleet ||
+            Object.values(s.storyPaul.droneFleet.unitsById).some(unit=>unit.hull>0)))return;
+    }
     if(!s.waveOwner && !c.clearedRaid){
-        if(pos.distanceToSquared(field)<5500**2 || s.waveRestore || s.waveRetry>s.save.world.time)return;
-        if(!c.raid && s.hyperdriveDestination().id!=='helix')return;
-        // A suspended raid can resume in normal flight, but must never
-        // intercept the escape leg again. Let the pilot finish spooling.
-        if(s.autopilot && (s.hyperdriveFx!=='active' || s.laneJob || c.raid))return;
-        if(!memoryEncounterOpen(s) || s.distressSectorBusy({cruiseIntercept:s.autopilot}))return;
-        const job=c.raid??ambush(s.save.world.seed);
+        if(range>1000 || s.autopilot || s.waveRetry>now || !memoryEncounterOpen(s) || s.distressSectorBusy())return;
+        const job=c.raid??ambush(world.seed);
         if(!startBattle(s,job))return;
-        // Comms, incoming rounds and formation retries can all delay entry.
-        // Only a flight that actually arrived can pull the pilot out of cruise.
-        if(s.autopilot)s.disengageHyperdrive({intercept:true});
         c.raid=job;
+        if(!c.paulDead && !s.storyPaul)paul(s,site,c.paul);
+        delete c.relocate;
         s.persistSave();
     }
-    if(s.waveRestore || c.paulDead || (!c.clearedRaid && (s.waveOwner!==c.raid || c.raid.battle.index<2)))return;
-    if(!s.storyPaul)s.joinStoryWing();
+    if(!c.clearedRaid && (!c.raid || s.waveOwner!==c.raid))return;
+    if(c.paulDead){
+        if(!c.cargo[SURVEY]){
+            // Old interceptions did not leave a recoverable wreck.
+            if(!s.save.world.combatWrecks?.[surveyId(s.save)])s.dropSurveyLog(site);
+        }else if(c.clearedRaid)s.finishAmbush();
+        return;
+    }
+    if(!s.storyPaul){
+        if(s.autopilot || range>1200 && (!c.clearedRaid || c.relocate))return;
+        paul(s,site,c.paul);
+        delete c.relocate;
+    }
     const ship=s.storyPaul;
-    if(!ship)return;
-    const battle=c.raid?.battle;
-    // The second pair can hit the threshold themselves. Their last pass
-    // still breaks the drives if the pilot shoots them down unusually fast.
-    if(!c.enginesOut && (!battle || battle.index>=3 || (battle.resolved&12)===12 || s.save.world.time-battle.arrivedAt>=12))
-        s.disableStoryWing();
+    if(!c.warned && !c.enginesOut && c.demandUntil==null && now>=(c.radioAt??0) && !s.missionCommsActive()){
+        transmit(s,'pursuit','Paul','story-friend',ship,8000);
+        c.warned=true;
+        c.radioAt=now+8;
+        s.persistSave();
+    }
     if(!c.enginesOut)return;
-    c.cover=Math.min(COVER,(c.cover??0)+dt);
+    const remaining=Math.max(0,a.fromArray(ship.position).distanceTo(b.fromArray(yard.position))-yard.dockRadius);
+    if(!remaining && (c.clearedRaid || c.raid.battle.index===c.raid.plan.groups.length))return s.finishAmbush();
     if(c.clearedRaid){
-        const nearby=s.ships.some(h=>h.hostile && h.hull>0 && !h.surrendered && !h.captured && !h.poweredDown && !h.breakOffAt
-            && a.fromArray(h.position).distanceToSquared(b.fromArray(ship.position))<=2000**2);
-        c.clearSeconds=nearby?0:(c.clearSeconds??0)+dt;
+        const danger=s.ships.some(h=>h.hostile && h.hull>0 && !h.surrendered && !h.poweredDown && !h.breakOffAt
+            && a.fromArray(h.position).distanceToSquared(b.fromArray(ship.position))<=2000**2)
+            || s.projectiles.some(h=>h.life>0 && h.targetId===ship.id);
+        c.clearSeconds=danger?0:(c.clearSeconds??0)+dt;
         if(c.clearSeconds>=5-1e-6)return s.finishAmbush();
     }
-    if(c.clearedRaid)strip(s,ship,t('Cover Paul · {seconds} s',{seconds:Math.ceil(5-c.clearSeconds)}),c.clearSeconds/5,'friendly');
-    else strip(s,ship,c.cover>=COVER-1e-6?t('Drive off the unmarked ships.'):t('Cover Paul · {seconds} s',{seconds:Math.ceil(COVER-c.cover)}),c.cover/COVER,'friendly');
+    strip(s,ship,t('Cairn Yard · {distance} km',{distance:Math.ceil(remaining)}),1-Math.min(1,remaining/c.escortDistance),'friendly');
 }
 
 const interceptor={guns:['beam-emitter','beam-emitter','beam-emitter','beam-emitter'],power:'sustained-reactor',launcher:'seeker-launcher'};
@@ -314,15 +371,9 @@ function beginScene(s,c){
 }
 
 // The saved extraction clock also marks which transmissions have played.
-// The two short opening calls leave the recognition and first launch at 8 s.
 function flagshipRadio(s,target,prev,elapsed,cutting){
     if(prev<4 && elapsed>=4)transmit(s,'warning',target.name,'hostile',target,4000);
-    else if(prev<8 && elapsed>=8)transmit(s,'recognize',target.name,'hostile',target);
-    else if(prev<15.5 && elapsed>=15.5)transmit(s,'paulCore','Paul');
-    else if(prev<23 && elapsed>=23)transmit(s,'paulCover','Paul');
     else if(prev<30 && elapsed>=30)transmit(s,cutting?'cutCore':'grappleCore',t('Fleet comms'),'hostile',target);
-    else if(prev<52 && elapsed>=52)transmit(s,'screenBridge',t('Fleet comms'),'hostile',target);
-    else if(prev<74 && elapsed>=74)transmit(s,'holdScreen',t('Fleet comms'),'hostile',target);
 }
 
 function tickScene(s,c,dt){
@@ -366,11 +417,13 @@ export const StoryRuntimeMethods={
         const {player,world}=this.save;
         const port=storyStepPort(step,options);
         if(port!==player.dockedAt)this.dockAt(port,true);
-        const {briefed,tag,loggedByConcord=true,copySurrendered,paulDead}=options;
-        this.save.story=normalizeStory({ch1:{version:2,step,briefed,tag,
+        const {briefed,tag,loggedByConcord=true,copySurrendered,paulDead,part}=options;
+        const escort=step===6 && part==='escort',pickup=step===6 && part==='pickup';
+        this.save.story=normalizeStory({ch1:{version:3,step,briefed,tag,
             elapsed:step===0?CALL_DELAY-10:CALL_DELAY,read:step>=4?READ_SECONDS:0,
-            loggedByConcord:step>=4 && loggedByConcord,copySurrendered:step>=7 && copySurrendered,
-            paulDead:step>=7 && paulDead,foundScrip:step>=7,foundKey:step>=9}},world);
+            loggedByConcord:step>=4 && loggedByConcord,copySurrendered:(step>=7 || escort || pickup) && copySurrendered,
+            paulDead:pickup || step>=7 && paulDead,foundScrip:step>=7 || escort || pickup,
+            meeting:part==='raid'||escort?MEETING_CALLS.length:step===6?CONTACT_CALL:0,clearedRaid:pickup,warned:escort,foundKey:step>=9}},world);
         const c=this.save.story.ch1;
         if(c.paulDead)retirePaulContracts(this.save);
         if(step>=4 && !world.scannedNodes.includes(RELAY))world.scannedNodes.push(RELAY);
@@ -386,14 +439,25 @@ export const StoryRuntimeMethods={
             this.setMourningEntryPosition(position,undefined,orientation);
             orientation.toArray(player.rotation);
         }
-        else position.z+=site===RELAY?100:step===6?5800:step===0?1500:750;
+        else if(step===6){
+            position.fromArray(PAUL_POSITION);
+            position.z+=pickup?320:100;
+            if(!part)player.hull=Math.max(1,player.hull-24);
+        }else position.z+=site===RELAY?100:step===0?1500:750;
         player.position=position.toArray();
         player.velocity.fill(0);
         player.angularVelocity.fill(0);
         player.throttle=0;
         this.resetPlayerInterpolation(true);
         this.updateActiveInstance(true);
-        this.selectTarget('location',step===6?'helix':site,'map');
+        this.selectTarget('location',site,'map');
+        if(pickup)this.dropSurveyLog(PAUL_POSITION);
+        if(escort){
+            const job=c.raid=ambush(world.seed);
+            job.battle={id:job.id,site:WRECKS,origin:[...player.position],index:2,arrivedAt:world.time,
+                resolved:15,paid:0,loot:15,participated:true,survivors:job.plan.slots.map(()=>null)};
+            this.updateStory(0);
+        }
     },
     updateStory(dt){
         const {player,story,world}=this.save,c=story?.ch1;
@@ -436,7 +500,9 @@ export const StoryRuntimeMethods={
             const courier=this.storyGroup.find(h=>h.storyRole==='courier');
             if(courier)courier.cargoHolds=0;
         }
-        if(c.paul && (c.clearedRaid || this.waveOwner===c.raid) && !this.waveRestore)paul(this,c.paul.position,c.paul);
+        if(c.paul && !c.relocate && this.save.player.systemId===HOME && (!c.raid || this.waveOwner===c.raid) &&
+            !this.waveRestore && (c.raid || c.clearedRaid || a.fromArray(c.paul.position).distanceToSquared(b.fromArray(this.save.player.position))<1200**2))
+            paul(this,c.paul.position,c.paul);
     },
     leaveFlagship(){
         const c=this.save.story.ch1;
@@ -447,15 +513,15 @@ export const StoryRuntimeMethods={
         if(lead)transmit(this,'leave',lead.name,'hostile',lead);
         dismissGroup(this,c);
         c.step=6;
-        // A ship lock leaves NAV on the old site. Advance that course too,
-        // without replacing a different course or a pilot's unrelated lock.
-        if(p.navTargetId===WRECKS && !this.autopilot){
-            const home=storyDestination(this.save);
+        c.meeting=0;
+        c.radioAt=this.save.world.time+7;
+        // Keep a deliberate jump or unrelated lock. The field's local fix
+        // now points to Paul's frigate even when a fleet lock just cleared.
+        if(!this.autopilot && (p.navTargetId===WRECKS || fleetLock && !this.save.world.plannedSystemId)){
             if(fleetLock)this.lostTargetId=undefined;
-            if(fleetLock || p.currentTargetId===WRECKS)this.selectTarget('location',home,'automatic');
-            else this.changeNavTarget(home);
+            if(!p.currentTargetId || fleetLock || p.currentTargetId===WRECKS)this.selectTarget('location',WRECKS,'automatic');
         }
-        banner(this,'Core removed','Take the log back to Helix.');
+        banner(this,'Core removed',storyObjective(this.save));
         this.persistSave();
     },
     storyUnderFire(){
@@ -503,11 +569,14 @@ export const StoryRuntimeMethods={
     },
     storyStandoff(group,restoring){
         const c=this.save.story.ch1;
-        if(restoring && c.demandUntil==null)return;
+        if(c.copySurrendered || restoring && c.demandUntil==null)return;
         const mug={demand:{kind:'cargo',commodity:COPY,quantity:1}};
         c.demandUntil??=this.save.world.time+9;
         for(const ship of group)Object.assign(ship,{mug,holdFire:true,demandUntil:c.demandUntil});
-        if(!restoring)transmit(this,'demand',group[0].name,'hostile',group[0]);
+        if(!restoring){
+            transmit(this,'demand',group[0].name,'hostile',group[0]);
+            c.radioAt=this.save.world.time+7;
+        }
     },
     refuseCopy(){
         const ship=this.ships.find(h=>h.mug?.demand.commodity===COPY);
@@ -525,20 +594,9 @@ export const StoryRuntimeMethods={
         const lead=this.ships.find(h=>h.mug?.demand.commodity===COPY);
         this.endMugStandoff(lead);
         transmit(this,'cleanup',lead.name,'hostile',lead);
+        c.radioAt=this.save.world.time+7;
         this.persistSave();
         return true;
-    },
-    joinStoryWing(){
-        const c=this.save.story.ch1;
-        if(c.paulDead || this.storyPaul || this.save.world.time<(this.waveRetry??0))return;
-        const entry=formation(this,1,field);
-        if(!entry)return;
-        if(!c.paul)transmit(this,'help','Paul');
-        paul(this,entry.points[0],c.paul);
-        this.persistSave();
-    },
-    warnStoryWing(){
-        if(this.storyPaul?.hull>0)transmit(this,'pursuit','Paul','story-friend',this.storyPaul);
     },
     warnCapitalApproach(ship){
         transmit(this,'guard',ship.name,'hostile',ship);
@@ -547,58 +605,85 @@ export const StoryRuntimeMethods={
         const ship=this.storyPaul,c=this.save.story.ch1;
         if(!ship || c.enginesOut || c.paulDead)return;
         c.enginesOut=true;
-        ship.hull=Math.min(ship.hull,ship.maxHull*.75);
-        ship.crippled=true;
-        c.cover=0;
+        crippleDrive(ship);
+        c.escortDistance=Math.max(1,a.fromArray(ship.position).distanceTo(b.fromArray(yard.position))-yard.dockRadius);
+        if(this.save.player.navTargetId===WRECKS){
+            if(this.save.player.currentTargetId===WRECKS)this.selectTarget('location',YARD,'automatic');
+            else this.changeNavTarget(YARD);
+        }
         transmit(this,'engines','Paul','story-friend',ship);
         this.persistSave();
     },
     flyStoryRetreat(ship,dt){
-        const c=this.save.story.ch1;
-        ship.targetId=ship.wingTargetId=undefined;
-        ship.holdFire=ship.pursuitHoldFire=true;
-        ship.repairDronesHeld=true;
-        if(!c.refuge){
-            const start=a.fromArray(ship.position);
-            const distance=Math.max(900,Math.min(1800,start.distanceTo(field)-4300));
-            c.refuge=start.addScaledVector(b.copy(field).sub(start).normalize(),distance).toArray();
+        // Travel steering keeps the turret live while the nose stays on Cairn.
+        ship.holdFire=ship.pursuitHoldFire=false;
+        ship.targetId=nearestWingThreat(this,ship)?.id;
+        this.updateTravelAI(ship,dt,approach,ship.combatFit.stats.maxSpeed);
+    },
+    dockStoryWing(ship,dt){
+        if(!ship.stationDock){
+            if(a.fromArray(ship.position).distanceToSquared(b.fromArray(yard.position))>yard.dockRadius**2){
+                this.updateTravelAI(ship,dt,approach,ship.combatFit.stats.maxSpeed);
+                return;
+            }
+            if(!reserveStationDock(this,ship,YARD))return;
         }
-        const remaining=a.fromArray(ship.position).distanceTo(b.fromArray(c.refuge));
-        this.updateTravelAI(ship,dt,c.refuge,Math.min(22,remaining/Math.max(1,COVER-c.cover)));
+        updateStationDock(this,ship,dt);
+        if(ship.stationDock?.phase==='docked')ship.hull=-1;
+    },
+    dropSurveyLog(position){
+        const wreck=this.addCareerWreck({name:'Paul · Memento',lootKey:'loot-'+this.save.world.seed+'-story-paul',
+            hullId:'torsas',position,cargo:{[SURVEY]:1}},{blast:true});
+        if(wreck)this.selectTarget('wreck',wreck.id,'automatic');
     },
     loseStoryWing(ship){
         const c=this.save.story.ch1;
         c.paulDead=true;
         retirePaulContracts(this.save);
+        // The player can still see and hit Memento on its final approach
+        // after Paul has already passed the log to them.
+        if(ship.storyDocking)return this.persistSave();
         delete c.paul;
         this.storyPaul=undefined;
         if(this.save.player.currentTargetId===ship.id)this.clearTarget();
         this.ui.setObjectiveStrip?.(null);
+        if(this.save.player.navTargetId===YARD)this.changeNavTarget(WRECKS);
+        this.addCareerWreck(ship,{blast:true});
+        if(c.clearedRaid)this.selectTarget('wreck',surveyId(this.save),'automatic');
+        banner(this,'Paul is dead',storyObjective(this.save));
         this.publishCampaignWing();
-        if(c.clearedRaid)this.finishAmbush();
-        else this.persistSave();
+        this.persistSave();
     },
     clearStoryRaid(){
         const c=this.save.story.ch1;
         delete c.raid;
         delete c.demandUntil;
         c.clearedRaid=true;
-        if(c.paulDead)this.finishAmbush();
-        else this.persistSave();
+        if(c.paulDead && c.cargo[SURVEY])return this.finishAmbush();
+        if(c.paulDead)this.selectTarget('wreck',surveyId(this.save),'automatic');
+        this.persistSave();
     },
     finishAmbush(){
         const c=this.save.story.ch1;
-        if(!c.paulDead)transmit(this,'thanks','Paul','story-friend',this.storyPaul);
-        depart(this,this.storyPaul);
-        this.storyPaul=undefined;
-        delete c.paul;
-        delete c.refuge;
-        delete c.cover;
-        delete c.clearedRaid;
+        if(c.raid){
+            for(const h of this.ships)if(h.encounterId===c.raid.id)depart(this,h);
+            release(this,c.raid);
+            delete c.raid;
+        }
+        if(!c.paulDead){
+            const ship=this.storyPaul;
+            transmit(this,'thanks','Paul','story-friend',ship);
+            c.cargo[SURVEY]=1;
+            ship.cargo={};
+            ship.storyWing=ship.tutorialCompanion=false;
+            ship.storyDocking=ship.repairDronesHeld=ship.holdFire=true;
+            this.storyPaul=undefined;
+        }
+        for(const key of ['paul','meeting','radioAt','warned','escortDistance','clearedRaid','clearSeconds','relocate'])delete c[key];
         c.step=7;
-        if(!this.save.player.currentTargetId && !this.autopilot)this.selectTarget('location','helix','automatic');
+        if(!this.autopilot)this.selectTarget('location','helix','automatic');
         this.ui.setObjectiveStrip?.(null);
-        banner(this,c.paulDead?'Paul is dead':'Paul is safe',storyObjective(this.save));
+        banner(this,c.paulDead?"Paul's survey log":'Paul is safe',storyObjective(this.save));
         this.publishCampaignWing();
         this.persistSave();
     },
