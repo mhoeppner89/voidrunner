@@ -2807,3 +2807,7 @@ Follow-up: fleet pressure in allied battles.
 - Three seeds per scene with a passive pilot and the Arena engage controller. See output/pressure/ for the measurements. The line already needed the pilot on all three seeds. Keep its ten opening escorts and two flights of five.
 
 Follow-up: Concord waits through combat and 30 quiet seconds before inspections. A fight silently ends an open check and any associated search, including at the Meridian relay. The final 2,461 tests and runtime build passed. Measurements, logs and a muted skirmish capture are in output/pressure/.
+
+Follow-up on Pixel 8a and iPhone 11 performance, seed 718
+- Batched intact turret parts and removed per-frame toolbar layout in Spectator. Warmed the first pod, canopy, cargo and breakup resources. Recovered the iPhone sky after WebGL resets. The device harness now starts each flight in a fresh tab.
+- The eight fixed-step comparisons agreed. All 2,475 tests, the runtime build and the cold download check passed. Pixel Battery still misses the Arena 25 target, and the first combined iPhone ejection and canister release can exceed 50 ms. See output/playtest/devices/phone-pass.md for the matched measurements.

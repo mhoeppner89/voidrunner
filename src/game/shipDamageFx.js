@@ -174,9 +174,15 @@ function poolGeometry(capacity) {
     return geometry;
 }
 
-// A four-instance copy compiles the same program behind the loading veil.
-export function createShipDamageWarmup() {
-    const mesh = new THREE.Mesh(poolGeometry(4), damageMaterial({value:0}, {value:new THREE.Vector3(0, 1, 0)}));
+// Upload the live smoke attributes with one expired puff. A separate
+// instance count keeps wave preparation independent of the visible pool.
+export function createShipDamageWarmup(pool) {
+    const geometry = new THREE.InstancedBufferGeometry();
+    geometry.setIndex(pool.geometry.index);
+    for (const [name, attribute] of Object.entries(pool.geometry.attributes))
+        geometry.setAttribute(name, attribute);
+    geometry.instanceCount = 1;
+    const mesh = new THREE.Mesh(geometry, damageMaterial(pool.time, pool.lightDir));
     mesh.frustumCulled = false;
     mesh.raycast = () => undefined;
     return mesh;

@@ -83,3 +83,31 @@ test('a prepared hyperdrive arrival publishes the same ordered grid at the lates
     compareBuckets(warm.obstacleSegmentGrid,cold.obstacleSegmentGrid);
     assert.equal(warm.approachGrid,undefined);
 });
+
+test('Arena breakup and retirement preserve terrain and the exact obstacle order', () => {
+    const fast = exampleField(), full = exampleField();
+    for (const s of [fast, full]) {
+        s.arena = {};
+        s.coverSections = [];
+        s.ensureObstacleGrid();
+    }
+    const grid = fast.obstacleGrid;
+    for (const radii of [[300, 10], [10, 8], []]) {
+        for (const s of [fast, full]) {
+            s.asteroids[1].position[0] += 18;
+            s.coverSections = radii.map((radius, i) => ({
+                id:'wreck'+i, cover:true, x:16, y:0, z:0, radius, losRadius:radius, maxReach:radius
+            }));
+            s.coverGridDirty = true;
+        }
+        full.obstacleGridBuiltAt = -Infinity;
+        fast.ensureObstacleGrid();
+        full.ensureObstacleGrid();
+        assert.equal(fast.obstacleGrid, grid);
+        compareBuckets(fast.obstacleGrid, full.obstacleGrid);
+        compareBuckets(fast.obstacleSegmentGrid, full.obstacleSegmentGrid);
+        assert.equal(fast.fieldGridDrift.maxReach, full.fieldGridDrift.maxReach);
+        assert.deepEqual(fast.largeSteeringObstacles, full.largeSteeringObstacles);
+        assert.deepEqual(fast.gridObstacleList.map(o=>o.id), full.gridObstacleList.map(o=>o.id));
+    }
+});

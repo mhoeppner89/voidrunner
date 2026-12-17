@@ -111,15 +111,19 @@ export function createTurretModel(kind, size, pedestal=0, footprintScale=1) {
     if (!templates.has(kind)) templates.set(kind, buildTurretTemplate(kind));
     const root = new THREE.Group(), yaw = new THREE.Group(), pitch = new THREE.Group();
     root.name = `${kind}-${size}`; root.userData.pedestal=pedestal;root.userData.footprintScale=footprintScale; root.add(yaw); yaw.add(pitch);
-    const parts = new Map();
-    unpaintedTurrets.set(root, {kind, parts});
+    const parts = new Map(), meshes = [];
+    unpaintedTurrets.set(root, {kind, parts, meshes});
     for (const part of templates.get(kind)) {
         const mesh = new THREE.Mesh(part.geometry, part.material);
+        meshes.push(mesh);
+        mesh.updateMatrix();
+        mesh.matrixAutoUpdate=false;
         if (!parts.has(part.part)) parts.set(part.part, []);
         parts.get(part.part).push(mesh);
         if(part.part==='base'){
             mesh.userData.turretBaseFoot=true;
             mesh.scale.x=mesh.scale.z=footprintScale;
+            mesh.updateMatrix();
             root.add(mesh);
         }else (part.part === 'yaw' ? yaw : pitch).add(mesh);
     }
@@ -132,4 +136,80 @@ export function createTurretModel(kind, size, pedestal=0, footprintScale=1) {
     root.userData.yaw=yaw;root.userData.pitch=pitch;
     root.userData.inverse=new THREE.Quaternion();root.userData.local=new THREE.Vector3();
     return root;
+}
+
+// A Blade flight can have sixty turrets. Keep the original articulated
+// meshes for picking, damage and wrecks. Only substitute intact stock parts
+// while drawing the flight camera. Painted, fading and overflow mounts use
+// their individual meshes.
+export class TurretBatches {
+    constructor() {
+        this.batches = new Map();
+        this.hidden = [];
+        this.relative = new THREE.Matrix4();
+        this.group = new THREE.Group();
+        this.group.name = 'Flight turret instances';
+    }
+    draw(renderer, scene, camera, turrets, frustum) {
+        const eye = camera.position;
+        this.group.position.copy(eye);
+        try {
+            for (const root of turrets.values()) {
+                const stock = unpaintedTurrets.get(root);
+                if (!stock || !root.visible || root.userData.pedestal || root.userData.healthFraction === 0 ||
+                    root.userData.livery === 'custom' || (root.userData.coverage ?? 1) !== 1) continue;
+                let batch = this.batches.get(stock.kind);
+                if (!batch) {
+                    batch = templates.get(stock.kind).map(part => {
+                        const mesh = new THREE.InstancedMesh(part.geometry, part.material, 80);
+                        mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+                        mesh.frustumCulled = false;
+                        mesh.count = 0;
+                        this.group.add(mesh);
+                        return mesh;
+                    });
+                    this.batches.set(stock.kind, batch);
+                }
+                // The fleet paint pass also visits untextured stock guns.
+                // Only atlas replacements actually change their finish, and
+                // paintFrigateTurret removes those from unpaintedTurrets.
+                let full = false;
+                for (const mesh of batch) if (mesh.count === mesh.instanceMatrix.count) { full = true; break; }
+                if (full) continue;
+                root.updateMatrixWorld();
+                for (let i = 0; i < batch.length; i++) {
+                    const part = stock.meshes[i];
+                    if (!frustum.intersectsObject(part)) continue;
+                    // Camera-relative translations retain precision far from
+                    // the system origin when converted to Float32 instances.
+                    const matrix = this.relative.copy(part.matrixWorld), e = matrix.elements;
+                    e[12] -= eye.x; e[13] -= eye.y; e[14] -= eye.z;
+                    const mesh = batch[i];
+                    mesh.setMatrixAt(mesh.count++, matrix);
+                }
+                this.hidden.push(root);
+                root.visible = false;
+            }
+            if (this.hidden.length) {
+                for (const mesh of this.group.children) {
+                    mesh.visible = mesh.count > 0;
+                    if (mesh.visible) {
+                        mesh.instanceMatrix.clearUpdateRanges();
+                        mesh.instanceMatrix.addUpdateRange(0, mesh.count * 16);
+                        mesh.instanceMatrix.needsUpdate = true;
+                    }
+                }
+                scene.add(this.group);
+            }
+            renderer.render(scene, camera);
+        } finally {
+            this.group.removeFromParent();
+            for (const root of this.hidden) root.visible = true;
+            this.hidden.length = 0;
+            for (const mesh of this.group.children) mesh.count = 0;
+        }
+    }
+    dispose() {
+        for (const mesh of this.group.children) mesh.dispose();
+    }
 }

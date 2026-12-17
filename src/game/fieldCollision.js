@@ -443,10 +443,11 @@ export class FieldCollision {
         const revision = this.renderer?.staticObstacleRevision ?? 0;
         const sameField = this.obstacleGrid && this.obstacleGridInstance === this.activeInstanceId
             && this.obstacleGridRevision === revision && this.obstacleGridSystem === this.save.player?.systemId;
-        if (sameField && now - this.obstacleGridBuiltAt < 0.5) return;
+        const changedCover = this.coverGridDirty;
+        if (sameField && !changedCover && now - this.obstacleGridBuiltAt < 0.5) return;
         // A static gate in otherwise empty space has no drifting entries.
         // Explicit invalidation and newly arrived cover still rebuild it.
-        if (sameField && this.onlyGateObstacles && !this.coverSections?.length &&
+        if (sameField && !changedCover && this.onlyGateObstacles && !this.coverSections?.length &&
             Number.isFinite(this.obstacleGridBuiltAt)) return;
 
         const size = this.obstacleCellSize;
@@ -463,8 +464,11 @@ export class FieldCollision {
         const drift = this.fieldGridDrift;
         if (sameField && drift && drift.nodes === nodes && drift.count === nodes.length
             && drift.wreckNodes === wreckNodes && drift.wreckCount === wreckNodes?.length
-            && drift.size === size && drift.systemId === systemId && Number.isFinite(this.obstacleGridBuiltAt)) {
-            this.refreshDriftingObstacles(drift, size);
+            && drift.size === size && drift.systemId === systemId && Number.isFinite(this.obstacleGridBuiltAt)
+            && (!changedCover || drift.coverTail !== undefined)) {
+            if (changedCover) this.replaceCoverTail(drift, size);
+            this.refreshDriftingObstacles(drift, size, changedCover);
+            this.coverGridDirty = false;
             this.obstacleGridBuiltAt = now;
             return;
         }
@@ -479,6 +483,7 @@ export class FieldCollision {
         } else {
             Object.assign(this,finishStartupWork(this.buildObstacleGrid(this.activeInstanceId,nodes,wreckNodes,size,systemId)));
         }
+        this.coverGridDirty = false;
         this.obstacleGridInstance = this.activeInstanceId;
         this.obstacleGridRevision = revision;
         this.obstacleGridSystem = systemId;
@@ -539,6 +544,7 @@ export class FieldCollision {
                 // authored steering radius. Terrain and derelict radii already
                 // enclose their vertices. Keep an enclosing field-wide bound.
                 const reach = Math.max(obstacle.radius, obstacle.maxReach ?? obstacle.losRadius);
+                if (obstacle.cover) drift.terrainReach ??= drift.maxReach;
                 drift.maxReach = Math.max(drift.maxReach, reach);
             }
             // Keep the center-cell index for physical collision and steering
@@ -569,13 +575,40 @@ export class FieldCollision {
             if (movingNode)
                 drift.entries.push({ node: movingNode, obstacle, centerKey, keys, largeIndex });
         }
+        // In the Arena belt, live cover follows all terrain. Preserve the
+        // dense terrain index on a kill only when nothing follows the cover.
+        if (drift && shardbelt && this.arena && instanceId === this.activeInstanceId &&
+            obstacles.length === nodes.length + this.asteroidTerrainObstacles.length + (this.coverSections?.length ?? 0)) {
+            drift.terrainReach ??= drift.maxReach;
+            drift.coverTail = nodes.length + this.asteroidTerrainObstacles.length;
+        }
         const onlyGateObstacles = !nodes && obstacles.length>0 && obstacles.every(o=>o.gateId);
         return {gridObstacleList:obstacles, onlyGateObstacles, obstacleGrid:grid, fieldGridDrift:drift,
             obstacleSegmentBounds:segmentBounds, largeSteeringObstacles:large,
             obstacleBoxIndex:indexObstacleCells(grid,size), obstacleSegmentGrid:segmentGrid};
     }
-    refreshDriftingObstacles(drift, size) {
-        let centerCellsChanged = false;
+    replaceCoverTail(drift, size) {
+        // Segment queries already visit live cover separately. Reinsert the
+        // centre cells in roster order and refresh loose rock poses as on a
+        // full rebuild. The caller rebuilds the ordered box index once.
+        while (drift.entries.at(-1)?.obstacle.cover) {
+            const entry = drift.entries.pop();
+            removeObstacleFromCell(this.obstacleGrid, entry.centerKey, entry.obstacle);
+            if (entry.largeIndex >= 0) this.largeSteeringObstacles.pop();
+        }
+        drift.maxReach = drift.terrainReach;
+        this.gridObstacleList.length = drift.coverTail;
+        for (const obstacle of this.coverSections) {
+            obstacle._gridOrder = this.gridObstacleList.length;
+            this.gridObstacleList.push(obstacle);
+            const centerKey = this.cellKey(Math.floor(obstacle.x / size), Math.floor(obstacle.y / size), Math.floor(obstacle.z / size));
+            addOrderedObstacle(this.obstacleGrid, centerKey, obstacle);
+            const largeIndex = obstacle.radius > 240 ? this.largeSteeringObstacles.push(obstacle) - 1 : -1;
+            drift.entries.push({node:obstacle, obstacle, centerKey, keys:[], largeIndex});
+            drift.maxReach = Math.max(drift.maxReach, obstacle.radius);
+        }
+    }
+    refreshDriftingObstacles(drift, size, centerCellsChanged = false) {
         for (const entry of drift.entries) {
             const before = entry.obstacle;
             const after = before.cover ? before : drift.makeObstacle.call(this, entry.node);

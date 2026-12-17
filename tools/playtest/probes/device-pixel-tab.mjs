@@ -45,6 +45,7 @@ export async function connectPixelTab(cdp,url,cleanup,wake,waitFor){
         return result.value;
     }
     await send('Page.bringToFront');
+    await send('Network.enable');
     await send('Network.setCacheDisabled',{cacheDisabled:true});
     await send('Network.setBypassServiceWorker',{bypass:true});
     return {wake,eval:evaluate,async go(next){

@@ -185,10 +185,7 @@ export function createShipExplosion(position, scale = 1, { velocity, variant, se
 // Actual opaque armor shards, separate from the short-lived glowing trails.
 // calm (0–1): big ships shed their plates more slowly (user request).
 export const hullDebrisMaterial=()=>new THREE.MeshStandardMaterial({color:0xb1a89c,roughness:.87,metalness:.5,flatShading:true});
-export function createHullDebris(position, scale = 1, velocity = [0,0,0], calm = 0) {
-    const random=seededRandom(position.join(':')+':hull-shards');
-    const root=new THREE.Group();root.position.fromArray(position);
-    const inheritedVelocity=new THREE.Vector3().fromArray(velocity);
+function shardGeometry() {
     // Torn, bent armour rather than identical rectangular bricks. Two skins
     // and a ragged perimeter give the plates thickness from every direction.
     const rim=[[-.5,-.3],[-.24,-.52],[.38,-.4],[.5,.08],[.18,.5],[-.4,.34]],vertices=[],indices=[];
@@ -196,7 +193,14 @@ export function createHullDebris(position, scale = 1, velocity = [0,0,0], calm =
     for(let i=1;i<rim.length-1;i++){indices.push(0,i,i+1,6,6+i+1,6+i);}
     for(let i=0;i<rim.length;i++){const j=(i+1)%rim.length;indices.push(i,6+j,j,i,6+i,6+j);}
     const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));geometry.setIndex(indices);geometry.computeVertexNormals();
-    const material=hullDebrisMaterial();
+    return geometry;
+}
+export function createHullDebris(position, scale = 1, velocity = [0,0,0], calm = 0, template) {
+    const random=seededRandom(position.join(':')+':hull-shards');
+    const root=new THREE.Group();root.position.fromArray(position);
+    const inheritedVelocity=new THREE.Vector3().fromArray(velocity);
+    const geometry=template?.geometry??shardGeometry();
+    const material=template?.material??hullDebrisMaterial();
     // Many small flecks, few big plates. Equal blast energy per fragment
     // means speed falls with mass (v ∝ 1/√m ∝ size^-1.5, softened here):
     // flecks fly and tumble several times faster than the big plates.

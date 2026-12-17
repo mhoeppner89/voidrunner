@@ -98,8 +98,9 @@ export async function runFlightCheck({device,name,scenes,url,prepare,stageAction
     for(const scene of scenes){
         const stem=join(runDir,[name,scene,mode].join('-')+(soak?'-soak':''));
         if(await access(stem+'.json').then(()=>true,()=>false))continue;
-        // Safari can retain the previous flight's GPU resources on navigation.
-        if(completed&&name==='iphone')device=await reconnect();
+        // Chrome can keep the entire previous flight in its back/forward cache.
+        // Safari can also retain GPU resources across navigations.
+        if(completed)device=await reconnect();
         const capture=async()=>{
             console.log(name,scene,mode,'staging',new Date().toISOString());
             const standard=['open','shardbelt','dogfight','station','thunderhead','veil','breakup'].includes(scene);

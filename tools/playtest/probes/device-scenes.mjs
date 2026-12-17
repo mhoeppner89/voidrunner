@@ -91,6 +91,8 @@ async function service(url, command, args) {
 
 // This runs before the normal game entry. All saves and preferences live only in this page.
 export function bootstrap() {
+    // Flight fixtures use the served build and never install an offline worker.
+    document.documentElement.dataset.testBuild = 'device';
     const records=new Map();
     Object.defineProperty(window,'localStorage',{value:{getItem:k=>records.get(k)??null,
         setItem:(k,v)=>records.set(k,String(v)),removeItem:k=>records.delete(k),clear:()=>records.clear()}});

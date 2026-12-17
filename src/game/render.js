@@ -11,7 +11,7 @@ import {blurCanvas} from './canvasBlur.js';
 import {pixelRenderSize} from './retroDisplay.js';
 import {createAsteroidTerrain, activateAsteroidTerrain, SHARDBELT_VISIBILITY_RANGE} from './asteroidTerrain.js';
 import {createAsteroidFragmentMaterials, ASTEROID_FINISH_PALETTES,configureAsteroidShadows} from './asteroidMaterials.js';
-import {PickupFx,createCanopy,createEscapePod,posePod} from './pickupFx.js';
+import {PickupFx,createEscapePod,posePod} from './pickupFx.js';
 import {POD_BURN} from './pickupLaunch.js';
 import {poseLoot,createLootVisualResources,createLootVisual,setLootVisualRarity,disposeLootVisualResources,pulseLootBeams} from './lootVisuals.js';
 import {FLEET_EQUIPMENT,equipmentHullId,droneDock} from './fleetEquipmentData.js';
@@ -38,7 +38,7 @@ import { DRONE_PORTS } from './droneFlight.js';
 import {cockpitDamageStage} from './cockpitDamage.js';
 import {createGraveyardPlating,prepareGraveyardModel,arrangeGraveyardModel,batchGraveyardModelAsync,clipWreckSections,createCollisionWreck,installWreckDrawRanges} from './graveyardArt.js';
 import {picketDishTilt} from './picketField.js';
-import {createTurretModel,paintFrigateTurret} from './turretModels.js';
+import {createTurretModel,paintFrigateTurret,TurretBatches} from './turretModels.js';
 import {createFrigateSystems,updateFrigateSystems,setFrigateComponentDamage,frigateEngineFraction} from './frigateComponents.js';
 import {capitalHull} from './capitalHulls.js';
 import {createDetachedPod} from './shipWreckFx.js';
@@ -780,7 +780,12 @@ export class SpaceRenderer {
         this.galacticBandReady = fetch('./art/sky/milky-way-wide-alpha-v3.webp').then(response=>{
             if (!response.ok) throw Error('Galactic band HTTP '+response.status);
             return response.blob();
-        }).then(blob=>decodeModelImage(blob,true)).then(image=>{
+        }).then(blob=>{
+            // A GPU restart can invalidate a transferred iOS bitmap without
+            // changing its dimensions. Keep only the compressed recovery copy.
+            if (this.isIOS) this.galacticBandBlob = blob;
+            return decodeModelImage(blob,true);
+        }).then(image=>{
             if (this.disposed) { image.close?.(); return; }
             texture.image=image;
             texture.needsUpdate=true;
@@ -2768,23 +2773,23 @@ export class SpaceRenderer {
                 const dz = piece.position[2] - cam.z;
                 const distanceSq=dx*dx+dy*dy+dz*dz;
                 if (distanceSq > WRECK_RENDER_DISTANCE_SQ) continue;
-                const rangeScale=1-THREE.MathUtils.smoothstep(distanceSq,34000**2,WRECK_RENDER_DISTANCE_SQ);
-                this.viewSphere.center.set(...piece.position);
+                this.viewSphere.center.fromArray(piece.position);
                 this.viewSphere.radius = batch.originRadius * Math.max(
                     Math.abs(piece.scale[0]), Math.abs(piece.scale[1]), Math.abs(piece.scale[2])) + 1;
                 if (frustum && !frustum.intersectsSphere(this.viewSphere))
                     continue;
+                const rangeScale=distanceSq<=34000**2 ? 1 : 1-THREE.MathUtils.smoothstep(distanceSq,34000**2,WRECK_RENDER_DISTANCE_SQ);
                 // Compact surviving instances, instead of drawing hidden ones
                 // at tiny scale. Keep unchanged static matrices on the GPU.
                 if (batch.renderedPieces[count] !== piece || piece.moving || (batch.rangeScales?.[count] ?? 1)!==rangeScale) {
-                    this.tmpPosition.set(...piece.position);
-                    this.tmpEuler.set(...piece.rotation);
+                    this.tmpPosition.copy(this.viewSphere.center);
+                    this.tmpEuler.fromArray(piece.rotation);
                     this.tmpQuaternion.setFromEuler(this.tmpEuler);
                     if(rangeScale!==1 || batch.rangeScales){
                         batch.rangeScales??=new Float64Array(batch.pieces.length).fill(1);
                         batch.rangeScales[count]=rangeScale;
                     }
-                    this.tmpScale.set(...piece.scale).multiplyScalar(rangeScale);
+                    this.tmpScale.fromArray(piece.scale).multiplyScalar(rangeScale);
                     this.tmpMatrix.compose(this.tmpPosition, this.tmpQuaternion, this.tmpScale);
                     batch.mesh.setMatrixAt(count, this.tmpMatrix);
                     matrixStart = Math.min(matrixStart, count * 16);
@@ -4622,7 +4627,8 @@ export class SpaceRenderer {
             if (!mesh) {
                 let group;
                 if (pickup.source==='escapePod') {
-                    group=createEscapePod(this.laserFx ??= new LaserFx(this.scene,this.effects));
+                    group=this.readyPod ?? createEscapePod(this.laserFx ??= new LaserFx(this.scene,this.effects));
+                    this.readyPod=undefined;
                 } else if(pickup.source==='mining'){
                     group=new THREE.Group();
                     group.add(new THREE.Mesh(new THREE.DodecahedronGeometry(.62,0),new THREE.MeshStandardMaterial({color:0xd7c07a,roughness:.55,metalness:.45})));
@@ -6094,7 +6100,7 @@ export class SpaceRenderer {
     }
     spawnShipWreck(ship, variant, explosionScale, sections=[], source=this.shipMeshes?.get(ship.id)) {
         if (source) source.userData.destroyed = true;
-        const fragments=createHullDebris(ship.position,Math.max(.5,explosionScale*.65),ship.velocity,ship.capitalClass?1:0);
+        const fragments=createHullDebris(ship.position,Math.max(.5,explosionScale*.65),ship.velocity,ship.capitalClass?1:0,this.shardTemplate);
         this.scene.add(fragments.object);this.effects.push(fragments);
         // Retire older cosmetic wrecks before debris-heavy battles accumulate
         // draw calls. Stationary salvage nodes remain entirely separate.
@@ -6367,7 +6373,7 @@ export class SpaceRenderer {
         this.turretMeshes??=new Map();
         let mesh=this.turretMeshes.get(id);
         if(mesh && (mesh.name!==`${kind}-${size}` || mesh.userData.pedestal!==pedestal || (mesh.userData.footprintScale??1)!==footprintScale)) {
-            this.scene.remove(mesh);this.turretMeshes.delete(id);mesh=null;
+            this.scene.remove(mesh);this.disposeObject(mesh);this.turretMeshes.delete(id);mesh=null;
         }
         if(!mesh) {
             mesh=this.createMountedTurret(kind,size,pedestal,footprintScale,actor?.capitalClass);
@@ -7003,11 +7009,16 @@ export class SpaceRenderer {
             this.pixelSceneTarget=createPixelSceneTarget(width,height,pixelTargetSamples(this.renderer),this.renderer.capabilities?.reversedDepthBuffer);
         }
     }
+    drawFlightScene() {
+        if (!this.turretMeshes?.size) return this.renderer.render(this.scene, this.camera);
+        this.turretBatches ??= new TurretBatches();
+        this.turretBatches.draw(this.renderer, this.scene, this.camera, this.turretMeshes, this.viewFrustum);
+    }
     renderPixelScene(){
         this.ensurePixelPipeline();
         this.renderer.setRenderTarget(this.pixelSceneTarget);
         this.volumetrics?.prepare(this.pixelSceneTarget);
-        this.renderer.render(this.scene,this.camera);
+        this.drawFlightScene();
         bindPixelResolve(this.pixelResolveMaterial,this.pixelSceneTarget.texture,this.pixelSceneTarget,this.camera,this.renderer.toneMappingExposure);
         this.renderer.setRenderTarget(null);this.renderer.render(this.pixelQuad,this.pixelCamera);
     }
@@ -7039,10 +7050,27 @@ export class SpaceRenderer {
         // Retain the small representatives so their programs stay resident.
         root.position.set(1e9, 1e9, 1e9);
         createDriveLeak(root);
-        this.preparePickupFx();
+        root.add(new THREE.InstancedMesh(new THREE.BoxGeometry(),new THREE.MeshStandardMaterial(),1));
+        const pickupFx=this.preparePickupFx();
         this.combatLootResources??=createLootVisualResources();
         root.add(createLootVisual({radius:1,position:[0,0,0],lootRarity:'rare'},this.combatLootResources));
-        root.add(createCanopy(this.laserFx),createEscapePod(this.laserFx),createShipDamageWarmup(),createCapitalEngineExhaust('caravan'));
+        // Both the career buffer draw and every Arena batch visit this root.
+        // Use the actual first pod and the released crate paint. The active
+        // canopy plates stay in their pool while the hidden draw binds them.
+        const crate=createLootVisual({radius:1,position:[0,0,0],lootRarity:'common'},this.combatLootResources);
+        crate.userData.lootBody.material=this.combatLootResources.released;
+        root.add(crate);
+        this.readyPod=createEscapePod(this.laserFx);
+        this.shipDamageFx ??= new ShipDamageFx(this.scene,{phone:this.touchDevice||this.isIOS});
+        root.add(this.readyPod,createShipDamageWarmup(this.shipDamageFx),createCapitalEngineExhaust('caravan'));
+        for (const plate of pickupFx.plates) {
+            const {plate:glass,rim,flash}=plate.userData;
+            for (const mesh of [new THREE.Mesh(glass.geometry,glass.material),
+                new THREE.Mesh(rim.geometry,rim.material),new THREE.Sprite(flash.material)]) {
+                mesh.userData.borrowedCanopy=true;
+                root.add(mesh);
+            }
+        }
         this.wreckBufferMesh=new THREE.Mesh(new THREE.BoxGeometry(),new THREE.MeshBasicMaterial({fog:false}));
         root.add(this.wreckBufferMesh);
         for (const entity of this.departureHulls??[]) {
@@ -7085,7 +7113,8 @@ export class SpaceRenderer {
         for (const effect of this.effects.splice(first)) root.add(effect.object);
         this.flareMesh??=createFlareFx();
         root.add(this.flareMesh);
-        root.add(createShipExplosion([0,0,0],1,{variant:'breach'}).object);
+        root.add(createShipExplosion([0,0,0],1,{variant:'breach'}).object,
+            createShipExplosion([0,0,0],6,{variant:'breakup',capital:.75}).object);
         this.prepareFlakBursts();
         const actor = {id:'combat-warmup',position:[0,0,0],rotation:[0,0,0,1],hull:1,shield:1};
         this.flashShield(actor,[1,1,1],.25,false,[0,0,1],[0,0,10]);
@@ -7123,7 +7152,12 @@ export class SpaceRenderer {
         if(!root.userData.wreckWarmup){
             // These debris, cut-face and detached hardware programs are independent of livery.
             const tex=(this.wreckFactory??=new ShipWreckFactory()).interiorMap();
-            const shards=createHullDebris([0,0,0]).object;
+            const shards=createHullDebris([0,0,0],1,undefined,0,this.shardTemplate).object;
+            if (!this.shardTemplate) {
+                const {geometry, material}=shards.children[0];
+                geometry.userData.shared=material.userData.shared=true;
+                this.shardTemplate={geometry, material};
+            }
             const hardware=new THREE.MeshStandardMaterial();
             const broken=new THREE.Mesh(new THREE.BoxGeometry(),wreckHullMaterial(hardware));
             const position=broken.geometry.attributes.position;
@@ -7403,7 +7437,11 @@ export class SpaceRenderer {
         root.removeFromParent();
         for(const stage of this.detachedTrafficStages??[])root.add(stage);
         this.detachedTrafficStages?.clear();
+        for (const child of [...root.children]) if (child.userData.borrowedCanopy) child.removeFromParent();
         this.disposeWarmupStage(root);
+        this.shardTemplate?.geometry.dispose();
+        this.shardTemplate?.material.dispose();
+        this.shardTemplate=this.readyPod=undefined;
         this.combatWarmupRoot=null;this.earlyTrafficRoot=undefined;
     }
     async prepareTrafficBuffers(stage, lighting, shouldCancel=()=>this.disposed||this.contextLost) {
@@ -8114,7 +8152,7 @@ export class SpaceRenderer {
         // Pass 1: the full scene into a float buffer.
         this.renderer.setRenderTarget(this.bloomSceneTarget);
         this.volumetrics?.prepare(this.bloomSceneTarget);
-        this.renderer.render(this.scene, this.camera);
+        this.drawFlightScene();
         const sceneTexture = this.bloomSceneTarget.texture;
         if (ringWeight > 0) {
             this.ringVolume.update(this.camera, this.bloomSceneTarget, ringWeight);
@@ -8335,6 +8373,18 @@ export class SpaceRenderer {
     };
     onContextRestored = () => {
         this.contextLost = false;
+        // Three recreates the background with a black clear colour.
+        this.renderer.setClearColor((SYSTEM_RENDER_STYLE[this.systemId] ?? SYSTEM_RENDER_STYLE['helios-verge']).clear, 1);
+        if (this.galacticBandBlob) {
+            const generation = this.contextGeneration, map = this.galacticBandMaterial.map;
+            this.galacticBandReady = decodeModelImage(this.galacticBandBlob, true).then(image => {
+                if (this.disposed || generation !== this.contextGeneration) { image.close?.(); return; }
+                map.image?.close?.();
+                map.image = image;
+                map.needsUpdate = true;
+                if (this.blackHoleSky) this.blackHoleSky.version = undefined;
+            }).catch(error => console.warn('Galactic band recovery failed.', error));
+        }
         if(this.blackHoleSky)this.blackHoleSky.version=undefined;
         this.resize();
         this.restoreDockView?.();
@@ -8402,6 +8452,7 @@ export class SpaceRenderer {
         this.shipDamageFx?.dispose();this.shipDamageFx=undefined;
         if(this.flareMesh){this.flareMesh.removeFromParent();this.disposeObject(this.flareMesh);}
         if(this.flakBursts)for(const burst of this.flakBursts)burst.dispose();
+        this.turretBatches?.dispose();
         if(this.broadsideModel)this.disposeObject(this.broadsideModel);
         for(const mesh of this.combatLootMeshes?.values()??[]){mesh.userData.derelictVents?.dispose();const effect=mesh.userData.derelictEffect;if(effect){this.scene.remove(effect.object);effect.dispose();}if(mesh.userData.derelictSource)this.disposeObject(mesh.userData.derelictSource);}
         this.derelictCollisionObstacles?.clear();
