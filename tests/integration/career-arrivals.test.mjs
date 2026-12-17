@@ -123,6 +123,44 @@ test('fresh hostile contacts enter in radar with a drive cue and stronger fitted
     }
 });
 
+test('a fresh hyperdrive interception can be cycled and locked at the edge of radar',()=>{
+    const s=flight(),p=s.save.player;
+    s.openMug=()=>{};
+    s.cycleTarget();
+    const previous=p.currentTargetId;
+    s.spawnHyperdriveIntercept();
+    assert.equal(p.currentTargetId,previous,'a fresh threat leaves the pilot’s choice alone');
+    const [lead,wing]=s.raidReserve.group;
+    assert.ok(lead.dark && wing.dark);
+    check(s,'interception');
+    // Keep the seeded encounter and put its outer slot exactly on the boundary.
+    wing.position=[p.position[0],p.position[1],p.position[2]-2000];
+    for(const ship of [lead,wing]){
+        s.cycleTarget();
+        assert.equal(p.currentTargetId,ship.id);
+        s.maintainTargetLock();
+        assert.equal(p.currentTargetId,ship.id);
+    }
+    s.clearTarget();
+    s.targetNearestHostile();
+    assert.equal(p.currentTargetId,lead.id);
+    s.selectTarget('ship',wing.id,'visual');
+    assert.equal(p.currentTargetId,wing.id);
+    s.save.world.time+=13;
+    s.updateSensorAwareness(wing,1/60);
+    s.updateSensorAwareness(wing,1/60);
+    s.maintainTargetLock();
+    assert.equal(p.currentTargetId,wing.id,'the approach outlasts the initial jump signature');
+    wing.position[2]--;
+    s.maintainTargetLock();
+    assert.equal(p.currentTargetId,undefined);
+    s.lineBlocked=()=>true;
+    assert.ok(!s.canTargetShip(lead),'the jump signature cannot see through cover');
+    s.lineBlocked=()=>false;
+    lead.targetId=undefined;
+    assert.ok(!s.canTargetShip(lead),'a dark fighter out of combat keeps its ordinary visual range');
+});
+
 test('Thunderhead jumps stay outside Bellows even though it has no landing port',()=>{
     const s=flight(),p=s.save.player,deck=LOCATIONS['thunderhead-deck'],planet=LOCATIONS['torchline:bellows'];
     p.systemId=deck.systemId;

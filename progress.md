@@ -2828,3 +2828,11 @@ Chapter 1 · Paul's wreck
 - Keep the radio short and the survey log aboard Memento through the fight. Hand it over on escape or recover it through the ordinary wreck collection path.
 - Seed 4242 reached Cairn’s docking zone 107.3 seconds after the drive failed, and the berth at 148.0. Paul now sends the log after five safe seconds when all four waves are clear, then continues to the yard. Three of four combat pilots across seeds 718 and 4242 saved him. The probe reports his death when combat ends because that pilot cannot collect wrecks.
 - Verified all 16 chapter starts in muted desktop Chrome and the meeting on a Pixel 7 layout. The full suite passed 2,494 tests. After the final dialogue and monitor changes, all 20 chapter flight tests passed, including a new recovery under fire before the last wave. The script has 4,211 bilingual speaker lines and the runtime build passed.
+
+Chapter 1 · flight feedback
+- Seed 4242 cycled to Shardbelt because a dark interceptor's lock horizon was 1,000 despite its jump track. Refresh the cycle on arrival and keep the player's existing lock.
+- The default Loki died before either engine failed on seeds 718, 175, 941 and 4242. The old probe used a Mercury at half damage. Measure the actual chapter fit with normal steering inputs.
+- Passing greetings, manifests, market reports and regional broadcasts share the saved flight clock and heard IDs. Reload tests cover the 899/900-second boundary and patrol replies.
+- Checked the paused buoy note in muted Chrome at 1100×720 in English and 844×390 in German. Escape, controller Back and touch Close resume the route. Shortened the jump timer so the count fits. The armed gate’s prompt no longer covers the courier objective.
+- The Breakwater Balors use stock pulses and one seeker each. With normal damage and no missiles or evasive turns, the Loki disabled both engines in 16.90, 17.07, 18.45 and 17.08 seconds from first fire on those four seeds. The Heimdall fired three lances per run. The courier probe fixes the formation search budget for reproducible bearings.
+- All 2,498 tests passed. After checking the guard’s formation without a firing track and the target readout, 50 chapter, patrol and gate tests passed. The build passed with the sensor module in the offline shell.

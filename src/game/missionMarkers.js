@@ -1,6 +1,5 @@
-// Known coordinates are independent of sensor contacts. Never put a hostile
-// ship here: its contract or chapter supplies the site, and only the normal
-// sensor path can promote the ship itself to a target.
+// Known coordinates are independent of sensor contacts. Tamsin's marked
+// courier is the only hostile with a known fix. Fighters still need sensors.
 import {missionTargetId} from './missions.js';
 import {storyDestination,KEY,SCRIP,SURVEY,WRECKS} from './storyCampaign.js';
 import {PICKET_LOCKER} from './locations/minefieldSalvage.js';
@@ -12,7 +11,8 @@ import {t} from './i18n.js';
 const EDGE_INSET=32;
 
 export function missionShip(s,ship){
-    if(ship.hostile || ship.hull<=0 || ship.derelict || ship.jumpPursuit || ship.arenaJumped)return false;
+    if(ship.hull<=0 || ship.derelict || ship.jumpPursuit || ship.arenaJumped)return false;
+    if(ship.hostile)return ship.storyRole==='courier';
     return ship.arenaFriendlyObjective || ship.storyWing || ship.tutorialCompanion ||
         (ship.distressNeutral && ship.distressEventId && ship.distressEventId===s.save.world.distress?.active?.id);
 }
@@ -56,9 +56,11 @@ export function missionGoals(s){
     if(tutorial)goals.unshift(tutorial);
     else if(isTutorialActive(save))site(s.tutorialSummary()?.destinationId);
     const story=storyDestination(save);
-    // Memento and the dropped log already have their own physical markers.
-    if(story!==WRECKS || save.story.ch1.step!==6 || !s.storyPaul && !goals.some(g=>
-        g.kind==='wreck' && save.world.combatWrecks[g.id]?.contents.some(e=>e.commodity===SURVEY)))site(story);
+    // A physical objective replaces its rendezvous marker.
+    const courier=s.storyGroup?.[0]?.storyRole==='courier';
+    const paul=story===WRECKS && save.story.ch1.step===6 && (s.storyPaul || goals.some(g=>
+        g.kind==='wreck' && save.world.combatWrecks[g.id]?.contents.some(e=>e.commodity===SURVEY)));
+    if(!courier && !paul)site(story);
     for(const m of save.activeMissions){
         const id=missionTargetId(save,m);
         if(m.kind==='salvage' && m.targetNodeId===PICKET_LOCKER && (m.salvaged??0)<m.quantity){

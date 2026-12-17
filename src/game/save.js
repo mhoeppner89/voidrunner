@@ -238,7 +238,7 @@ export const createNewSave = (seed = (Date.now() ^ Math.floor(Math.random() * 0x
             // first met and how often individual conversation topics were
             // discussed; authored dialogue stays in the location catalogue.
             npcMemory: {},
-            travelRadioHeard: [],
+            travelRadioHeard: [], nextNeutralRadioAt: 0,
             // Mission results wait here until the next dock screen can present
             // a proper settlement docket. Entries are acknowledged and removed
             // by the player, so this queue stays short in normal play.
@@ -821,6 +821,7 @@ export const hydrateSave = (candidate) => {
             bountyKills: candidate.world?.bountyKills ?? [],
             registry: candidate.world?.registry ?? {},
             npcMemory: normalizeNpcMemory(candidate.world?.npcMemory),
+            nextNeutralRadioAt: positive(candidate.world?.nextNeutralRadioAt),
             travelRadioHeard: [...new Set((Array.isArray(candidate.world?.travelRadioHeard) ? candidate.world.travelRadioHeard : [])
                 .filter(id => typeof id === 'string' && /^[a-z0-9-]{1,64}$/.test(id)))].slice(-64),
             dialogueHistory: (Array.isArray(candidate.world?.dialogueHistory) ? candidate.world.dialogueHistory : [])

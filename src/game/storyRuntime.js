@@ -1,5 +1,6 @@
 import {retirePaulContracts} from './localContracts.js';
 import {nearestWingThreat} from './wingOrders.js';
+import {capitalHull} from './capitalHulls.js';
 import {HULL_NPC_FITS} from './enemyLoadouts.js';
 import {REPAIR_DRONE_RANGE} from './repairDrones.js';
 import {crippleDrive} from './weaponFlight.js';
@@ -81,7 +82,11 @@ function tickRelay(s,c,dt){
             delete c.tagRead;
             s.selectTarget('location',storyDestination(s.save),'automatic');
             s.audio.play('confirm');
-            banner(s,'Breakwater Jump Point','Tamsin flagged a ship that met a courier at Breakwater. Its code matches one in Paul’s log.');
+            s.ui.showStory({
+                title:t('Maintenance tag · Tamsin Orl'),
+                body:t('I’ve marked one ship for you. It met a courier at the Breakwater jump point. If anyone asks, you checked the battery.'),
+                detail:t('The ship’s transponder code matches one in Paul’s survey log.'),
+            });
             s.persistSave();
         }
         return;
@@ -172,10 +177,10 @@ export function setFlagshipEntry(s,position,orientation,obstacles){
 function banner(s,title,line){
     s.ui.showObjectiveBanner?.({kicker:t('The Last Call'),title:t(title),line:t(line),ms:6500});
 }
-function strip(s,ship,status,progress,tone='hostile'){
+function strip(s,ship,status,progress,tone='hostile',name=ship.name){
     if(s.save.world.time<(s.storyDisplayAt??0))return;
     s.storyDisplayAt=s.save.world.time+.1;
-    s.ui.setObjectiveStrip?.({name:ship.name,status,hull:ship.hull/ship.maxHull,
+    s.ui.setObjectiveStrip?.({name,status,hull:ship.hull/ship.maxHull,
         shield:ship.maxShield?ship.shield/ship.maxShield:0,progress,tone});
 }
 
@@ -250,13 +255,14 @@ function tickAmbush(s,c,dt){
     strip(s,ship,t('Cairn Yard · {distance} km',{distance:Math.ceil(remaining)}),1-Math.min(1,remaining/c.escortDistance),'friendly');
 }
 
+const courierEscort={...HULL_NPC_FITS.scrapper,missiles:1};
 const interceptor={guns:['beam-emitter','beam-emitter','beam-emitter','beam-emitter'],power:'sustained-reactor',launcher:'seeker-launcher'};
 const kestrelFit={guns:['pulse-cannon-t2','pulse-cannon-t2','gauss-cannon'],turret:'tracking-turret',power:'sustained-reactor',
     defense:'shield-mk2',drive:'thrusters-mk2',launchers:['swarm-launcher','seeker-launcher']};
 function storyFighter(s,role,position,hullId,tier,name,voiceId){
     const ship=s.spawnShip('escort',position,undefined,name,{tier,temperament:'aggressive'},
         {hullId,voiceId,placed:true,physical:s.save.story.ch1.step===5,livery:'original',fitSeed:s.save.world.seed+'-'+s.save.story.ch1.step+'-'+role,
-            fit:role==='kestrel'?kestrelFit:role.startsWith('guard-')?interceptor:undefined});
+            fit:role==='kestrel'?kestrelFit:s.save.story.ch1.step===8?courierEscort:interceptor});
     return Object.assign(ship,{id:'last-call-'+role,storyRole:role,noSurrender:true,unmarked:true,dark:true,cargo:{},identifiedByPlayer:true});
 }
 
@@ -337,7 +343,7 @@ function beginScene(s,c){
                 h.cargoHolds=0;
                 h.destination=b.fromArray(h.position).addScaledVector(bearing,5000).toArray();
                 h.voiceId='courier-captain';
-            }
+            }else h.name=h.recognitionName=t('Heimdall escort');
         }
         group.push(target,guard);
     }
@@ -366,7 +372,10 @@ function beginScene(s,c){
     if(flagship){
         transmit(s,'paulWarning','Paul','story-friend',undefined,4000);
         banner(s,'Flagship wreck','Hide in the wreck.');
-    }else banner(s,'Unmarked courier','Disable the courier’s engines before it jumps.');
+    }else{
+        s.selectTarget('ship',target.id,'mission');
+        banner(s,'Unmarked courier','Disable the courier’s engines before it jumps.');
+    }
     s.persistSave();
 }
 
@@ -397,7 +406,12 @@ function tickScene(s,c,dt){
     }else{
         if(scene.attacked)scene.elapsed+=dt;
         if(scene.elapsed>=SPOOL-1e-6)return s.finishCourier(false);
-        strip(s,target,scene.attacked?t('Jump · {seconds} s',{seconds:Math.ceil(SPOOL-scene.elapsed)}):t('Disable engines'),scene.elapsed/SPOOL);
+        if(s.save.world.time<(s.storyDisplayAt??0))return;
+        let engines=0;
+        for(const m of capitalHull(target).mounts)
+            if(m.kind==='engine' && target.capitalMountHull[m.index]>0)engines++;
+        const status=scene.attacked?t('Jump {seconds}s',{seconds:Math.ceil(SPOOL-scene.elapsed)}):'';
+        strip(s,target,status,scene.elapsed/SPOOL,'hostile',t('Courier engines {count}/2',{count:engines}));
     }
 }
 

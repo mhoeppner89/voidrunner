@@ -382,23 +382,29 @@ export function updateCorvetteWeapons(session,ship,dt,targetPosition,targetVeloc
 export function updatePatrolCapitalAttack(session,ship,targetPosition,targetVelocity,dt){
  const n=navigationFor(ship),range=TRAFFIC_HULLS[ship.variant].preferredRange;
  n.position.fromArray(ship.position);n.q.fromArray(ship.rotation);
- n.radial.copy(targetPosition).sub(n.position);
- const distance=n.radial.length();n.radial.normalize();
- n.heading.copy(n.radial);
- const error=distance-range,band=ship.variant==='siege'?200:75;
- n.desired.copy(n.radial).multiplyScalar(Math.abs(error)>band?Math.sign(error)*ship.speed:0);
- if(ship.capitalRelocateUntil>session.save.world.time){
-    n.desired.set(1,0,0).applyQuaternion(n.q).multiplyScalar(ship.speed);
+ if(targetPosition)n.heading.copy(targetPosition).sub(n.position).normalize();
+ // Keep the lance on its own track while matching the courier's course.
+ const courier=ship.storyRole==='heimdall' && session.storyGroup?.[0];
+ if(courier){
+  n.desired.fromArray(courier.position).sub(n.position);
+  n.desired.y+=300;
+  n.desired.add(n.other.fromArray(courier.velocity));
+ }else{
+  const error=n.position.distanceTo(targetPosition)-range,band=ship.variant==='siege'?200:75;
+  n.desired.copy(n.heading).multiplyScalar(Math.abs(error)>band?Math.sign(error)*ship.speed:0);
+  if(ship.capitalRelocateUntil>session.save.world.time){
+   n.desired.set(1,0,0).applyQuaternion(n.q).multiplyScalar(ship.speed);
+  }
  }
- const blocked=npcPathBlocked(session,n.position,targetPosition,ship.id);
- if(blocked)n.desired.addScaledVector(n.right.set(1,0,0).applyQuaternion(n.q),ship.speed);
+ if(targetPosition && npcPathBlocked(session,n.position,targetPosition,ship.id))
+  n.desired.addScaledVector(n.right.set(1,0,0).applyQuaternion(n.q),ship.speed);
  n.other.copy(n.desired).normalize();
  const avoid=session.getAvoidanceVector?.(n.position,n.other,150,ship.speed,true);
  if(avoid)n.desired.addScaledVector(avoid,ship.speed*3);
  const traffic=session.getShipAvoidance?.(n.position,n.velocity.fromArray(ship.velocity),ship);
  if(traffic)n.desired.addScaledVector(traffic,ship.speed);
  n.desired.clampLength(0,ship.speed);
- if(!ship.lance?.frozen)n.q.rotateTowards(n.goal.setFromUnitVectors(forward,n.heading),ship.turnRate*dt);
+ if(targetPosition && !ship.lance?.frozen)n.q.rotateTowards(n.goal.setFromUnitVectors(forward,n.heading),ship.turnRate*dt);
  n.velocity.fromArray(ship.velocity).lerp(n.desired,1-Math.exp(-dt*1.5));
  n.position.addScaledVector(n.velocity,dt).toArray(ship.position);n.velocity.toArray(ship.velocity);n.q.toArray(ship.rotation);
  updateCorvetteWeapons(session,ship,dt,targetPosition,targetVelocity);

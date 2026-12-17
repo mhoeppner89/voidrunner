@@ -119,15 +119,21 @@ Mara keeps the survey log as evidence. The raiders knew about the recorder copy,
 
 At Gatehouse Twelve a replacement clerk says that Concord took Tamsin in for questioning if the inspection was logged. Otherwise Tamsin never came to work and someone searched her desk. She may return in a later chapter.
 
-A maintenance tag in Tamsin's handwriting leads back to the old buoy. She flagged a ship that met a courier at Breakwater. Its transponder code matches one in Paul's survey log.
+The replacement clerk sends the pilot back to the old Meridian buoy. After five seconds locked in range, flight pauses for a silent maintenance note in Tamsin’s handwriting.
+
+> I’ve marked one ship for you. It met a courier at the Breakwater jump point. If anyone asks, you checked the battery.
+
+The comparison appears below her note. *The ship’s transponder code matches one in Paul’s survey log.* Closing the panel resumes flight with the route to Breakwater set.
 
 Objective line: *Find the unregistered transponder at Breakwater Jump Point.*
 
 ### 8. The courier (Helios Verge, boss fight 2)
 
-At the meeting point an unmarked courier waits, guarded by an unmarked **Heimdall** siege corvette and fighters. The Heimdall charges its bow lance at the pilot (its existing charge, BREAK cue and lance rules). Knocking out its capacitor stops the lance. Once the pilot attacks, the courier spools its jump (a visible clock). The escorts screen the courier for the first five seconds. Its initial heading exposes both engines on the approach. The pilot must stop the courier by taking out its engines before the jump.
+The pilot’s target is the **Unmarked courier**, a Njord. Its approach exposes both engines. The pilot starts locked on the first working engine. A mission marker points back to the courier if the pilot changes targets. The objective strip shows how many engines still work. Opening fire starts the 25-second jump countdown.
 
-The fight is winnable. When the courier's engines fail, its crew scuttles it before anyone can board. In the debris the pilot recovers an **encrypted transponder key**. Nothing on it can be read yet. (It belongs to the Ellida; chapter 3 decodes it.) If the courier jumps, the key is lost and the pilot only gets a scan of its outbound vector. Either way the chapter continues.
+An unmarked **Heimdall** stays close to the courier and trains its bow lance on the pilot. Its silhouette is a clue. The pilot can disable the lance by hitting its capacitor or ignore the guard entirely. Two Balors screen the courier for the first five seconds. Each carries its standard pulse cannons and one seeker.
+
+When the courier's engines fail, its crew scuttles it before anyone can board. In the debris the pilot recovers an **encrypted transponder key**. Nothing on it can be read yet. (It belongs to the Ellida; chapter 3 decodes it.) If the courier jumps, the key is lost and the pilot only gets a scan of its outbound vector. Either way the chapter continues.
 
 ### 9. Short (Helix bar)
 

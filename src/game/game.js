@@ -442,6 +442,7 @@ const OPPORTUNITY_EMPTY_LINES = [
     t('All that work and nothing to show. Fly on.'),
 ];
 const MANIFEST_HAIL_CHANCE = 0.45;
+const NEUTRAL_RADIO_GAP = 15 * 60;
 // Concord capital traffic is landmark-scale, not part of the random encounter
 // table. One frigate may work Rook's Helios lanes; Meridian Prime also fields
 // a frigate and its sole battleship guard. No other system can spawn one.
@@ -3019,6 +3020,7 @@ export class GameSession extends FieldCollision {
                 // Pause/map freeze the sim: drop the accumulated time entirely.
                 this.simAccumulator = 0;
                 if (actions.pause) {
+                    if (this.ui.storyOpen) this.ui.hideStory();
                     this.ui.hidePause();
                     this.ui.hideMap();
                     this.ui.hideShipMenu();
@@ -6573,7 +6575,6 @@ export class GameSession extends FieldCollision {
         this.sayPilotLine(rival, CLAIM_DISPUTE_LINES[Math.floor(rng() * CLAIM_DISPUTE_LINES.length)]);
         this.ui.pushEvent(t('Claim dispute: a rival prospector contests {claim}.', { claim: mission?.claimName ?? t('your staked rock') }), 'warning', 5600, t('CLAIM DISPUTED'));
         this.audio.play('threat');
-        this.threatAcquireTarget();
     }
     claimDisputePosition(node, rng) {
         // Aim the incoming rival along a clear bearing near the seam.
@@ -6654,7 +6655,6 @@ export class GameSession extends FieldCollision {
         else {
             this.ui.pushEvent(t('Salvage claim challenged: hostile drives inbound.'), 'danger', 5200, t('CLAIM DISPUTED'));
         }
-        this.threatAcquireTarget();
         this.audio.play('threat');
     }
     spawnPickup(commodity, origin, source, amount = 1) {
@@ -7016,22 +7016,6 @@ export class GameSession extends FieldCollision {
         this.save.player.mode = 'combat';
         this.applyTarget({ kind: 'ship', id: nearest.id, position: nearest.position, name: nearest.name });
     }
-    // When a fresh hostile spawns in while the pilot already has a lock, restart
-    // target selection at the top of the hierarchy: the closest hostile takes
-    // the reticle (tier 1 beats mission goals and other contacts). No-op with
-    // no current lock or no hostile in sensor range.
-    threatAcquireTarget() {
-        if (!this.save.player.currentTargetId)
-            return;
-        const player = vec(this.save.player.position);
-        const nearest = this.ships
-            .filter((entry) => entry.hostile && entry.hull > 0 && this.canTargetShip(entry))
-            .sort((a, b) => player.distanceToSquared(vec(a.position)) - player.distanceToSquared(vec(b.position)))[0];
-        if (!nearest || nearest.id === this.save.player.currentTargetId)
-            return;
-        this.save.player.mode = 'combat';
-        this.applyTarget({ kind: 'ship', id: nearest.id, position: nearest.position, name: nearest.name });
-    }
     // Pickup labels: a commodity name for cargo crates, CREDITS for a
     // surrendered pilot's transfer.
     pickupLabel(pickup) {
@@ -7063,7 +7047,7 @@ export class GameSession extends FieldCollision {
         const shipSeen = (entry) => this.canTargetShip(entry);
         // Tier 1 — opponents: hostile ships the pilot can resolve, closest first.
         const opponents = this.ships
-            .filter((entry) => entry.hostile && entry.hull > 0 && shipSeen(entry))
+            .filter((entry) => entry.hostile && entry.hull > 0 && !missionShip(this,entry) && shipSeen(entry))
             .sort(byDistance)
             .map((entry) => ({ kind: 'ship', id: entry.id, position: entry.position, name: entry.name }));
         // Tier 2 — charted objectives. A visible warrant is already in
@@ -7283,9 +7267,10 @@ export class GameSession extends FieldCollision {
             if (ship) {
                 this.save.player.mode = 'combat';
                 ship.playerLockOccludedUntil = undefined;
-                // Selecting a Barrage picks its fire-control dish first (owner).
-                const dish = ship.capitalMountHull ? capitalHull(ship)?.mounts.find(m => m.kind === 'dish') : undefined;
-                if (dish && ship.capitalMountHull[dish.index] > 0) this.capitalSubtarget = { id: ship.id, index: dish.index };
+                // Start on the courier's first working engine or the Barrage's dish.
+                const kind = ship.storyRole === 'courier' ? 'engine' : 'dish';
+                const mount = ship.capitalMountHull && capitalHull(ship)?.mounts.find(m => m.kind === kind && ship.capitalMountHull[m.index] > 0);
+                if (mount) this.capitalSubtarget = { id: ship.id, index: mount.index };
             }
         }
         // A fresh lock supersedes the previous target's transient readout
@@ -8128,7 +8113,6 @@ export class GameSession extends FieldCollision {
                 : undefined);
         else
             this.ui.pushSensor(t('Pirate intercept. Weapons free.'), 'danger', 4800, t('PIRATES INBOUND'));
-        this.threatAcquireTarget();
         this.audio.play('threat');
     }
     resolveHyperdriveIntercept(ship) {
@@ -8311,6 +8295,11 @@ export class GameSession extends FieldCollision {
         }else if(ship.storyRole==='courier'){
             this.updateSensorAwareness(ship,dt);
             this.updateTravelAI(ship,dt);
+        }else if(ship.storyRole==='heimdall'){
+            // The guard stays with the courier even when it loses contact.
+            this.updateSensorAwareness(ship,dt);
+            const target=this.resolveShipTarget(ship);
+            updatePatrolCapitalAttack(this,ship,target?.position,target?.velocity,dt);
         }else if(ship.crewPilot) updateCrew(this,ship,dt);
         else if (ship.tutorialCompanion)
             this.updateTutorialCompanion(ship, dt);
@@ -8472,9 +8461,28 @@ export class GameSession extends FieldCollision {
         (this.tacticalEventAt ??= {})[event] = this.save.world.time;
         return true;
     }
+    // Regional broadcasts already have stable save IDs. Use the same history
+    // for greetings and reports, independent of voice, language and callsign.
+    noteNeutralRadio(id) {
+        const {world}=this.save;
+        world.travelRadioHeard.push(id);
+        world.nextNeutralRadioAt=world.time+NEUTRAL_RADIO_GAP;
+    }
+    sayGreeting(ship, source, pool, params) {
+        // Consume exactly the usual proximity draw, even when the pool is spent.
+        const draw=ship.proxRng();
+        const remaining=pool.filter((_,i)=>!this.save.world.travelRadioHeard.includes(source+'-'+i));
+        if(!remaining.length)return false;
+        const line=remaining[voicedIndex(this.voice,ship,remaining,Math.floor(draw*remaining.length),params)];
+        if (!this.sayPilotLine(ship,t(line,params),{tier:'ambient',neutralId:source+'-'+pool.indexOf(line)}))return false;
+        this.persistSave();
+        return true;
+    }
     // The single path every pilot line lands through: stamps the global gap,
     // then shows the line with the speaker's relation color and chirp.
-    sayPilotLine(ship, line, { tier = 'essential', replaces } = {}) {
+    sayPilotLine(ship, line, { tier = 'essential', replaces, neutralId } = {}) {
+        if (neutralId && (this.save.world.time < this.save.world.nextNeutralRadioAt
+            || this.save.world.travelRadioHeard.includes(neutralId))) return false;
         if (this.missionCommsActive()) return false;
         let budget;
         if(tier!=='essential'){
@@ -8502,6 +8510,7 @@ export class GameSession extends FieldCollision {
         // no entry and renders as itself).
         this.ui.showPilotLine?.(ship.name, t(line), this.shipRelation(ship), 6000, false, ship.faction, ship.portraitIndex,ship.name,ship.id,true,ship.voiceGroup ?? ship.voiceId);
         this.audio?.playComms?.(ship.pilot.temperament);
+        if (neutralId) this.noteNeutralRadio(neutralId);
         return true;
     }
     // A line from a whole group (a scared-off mug): the comms bar shows every
@@ -8634,7 +8643,7 @@ export class GameSession extends FieldCollision {
         if (report && !this.activeRace && !player.raceReturn) {
             const control = {name: LOCATIONS[report.port].shortName + ' · ' + t('Traffic control'),
                 pilot: {temperament: 'steady'}, voiceGroup: 'stock-traffic-control'};
-            if (this.sayPilotLine(control, marketLine(report, 'traffic'), {tier: 'ambient'})) {
+            if (this.sayPilotLine(control, marketLine(report, 'traffic'), {tier:'ambient', neutralId:'market-'+report.kind})) {
                 report.heard.traffic = now;
                 this.nextTravelRadioAt = now + 30;
                 this.persistSave();
@@ -8656,16 +8665,17 @@ export class GameSession extends FieldCollision {
             }
             return;
         }
+        if (now < this.save.world.nextNeutralRadioAt) return;
         const text = t(line.text);
         const duration = Math.min(16000, Math.max(9000, text.length * 55));
         this.travelRadioUntil = now + duration / 1000;
         this.ui.showPilotLine?.(t(line.speaker), text, 'neutral', duration, true, undefined,undefined,line.speaker,undefined,false,
             line.speaker.includes('traffic control')?'stock-traffic-control':'stock-local-radio');
         this.audio?.playComms?.('steady');
-        heard.push(line.id);
         this.noteChatter(text, now);
         this.nextChatterAt = now + duration / 1000 + 12;
         this.nextTravelRadioAt = now + duration / 1000 + 24;
+        this.noteNeutralRadio(line.id);
         this.persistSave();
     }
     // A missed moment is never queued. Only a delivered line uses a slot.
@@ -8764,20 +8774,18 @@ export class GameSession extends FieldCollision {
             const manifest = ship.role !== 'patrol' && ship.stationTraffic && ship.schedule && ship.proxRng() < MANIFEST_HAIL_CHANCE
                 ? this.manifestHail(ship.schedule)
                 : undefined;
-            if (manifest)
-                this.sayPilotLine(ship, manifest, { tier: 'ambient' });
-            else if (ship.role === 'patrol') {
-                const pool = PATROL_GREET_LINES;
-                const line = pool[voicedIndex(this.voice,ship,pool,Math.floor(ship.proxRng()*pool.length))];
+            if (manifest) {
+                if (this.sayPilotLine(ship, manifest, { tier: 'ambient', neutralId: 'manifest' })) this.persistSave();
+            } else if (ship.role === 'patrol') {
                 // The cordon pilot's greeting invites a courtesy reply while it
                 // is still fresh (see patrolReply / ui REPLY chip).
-                if (this.sayPilotLine(ship, line, { tier: 'ambient' }))
+                if (this.sayGreeting(ship, 'cordon', PATROL_GREET_LINES))
                     this.patrolReplyWindow = { shipId: ship.id, until: this.save.world.time + PATROL_REPLY_SECONDS };
             }
             else {
                 const pool = ship.pilot ? PILOT_LINES[ship.pilot.temperament]?.greet : undefined;
                 if (pool?.length)
-                    this.sayPilotLine(ship, pool[voicedIndex(this.voice,ship,pool,Math.floor(ship.proxRng()*pool.length))], { tier: 'ambient' });
+                    this.sayGreeting(ship, 'greet-'+ship.pilot.temperament, pool);
             }
         }
         ship.nearNeutral = within;
@@ -8905,8 +8913,16 @@ export class GameSession extends FieldCollision {
         else if (type === 'flamboyant' || pilot.tier === 'ace')
             this.sayCombatLine(ship, 'taunt', pool.taunt ?? PILOT_LINES.ace.taunt);
     }
+    // Only the pilot's incoming attackers carry a jump fix. Keep it through
+    // a long closing run, even if the initial twelve-second flare burns out.
+    incomingHunter(ship) {
+        return ship.hostile && ship.playerIntelPosition && !ship.fleeing && !ship.standingDown
+            && (ship.targetId==='player' || ship.arrivalSignatureUntil>this.save.world.time)
+            && this.activeInstanceId!=='thunderhead-deck' && !inGas(this,this.save.player.position);
+    }
     npcSignatureRange(ship) {
         if (ship.arrivalSignatureUntil > this.save.world.time) return this.playerStats().radarRange;
+        if (this.incomingHunter(ship)) return PLAYER_RADAR_RANGE;
         return npcPhysicalSignatureRangeValues(
             npcFlightVariant(ship),
             Math.hypot(ship.velocity[0], ship.velocity[1], ship.velocity[2]),
@@ -9486,6 +9502,7 @@ export class GameSession extends FieldCollision {
     // legs name the ports so the hierarchy reads in-game.
     shipRoleLabel(ship) {
         if(ship.storyRole==='courier')return t('Unmarked courier');
+        if(ship.storyRole==='heimdall')return t('Heimdall escort');
         if(ship.storyRole==='tug')return t('Cutter tug');
         if(ship.unmarked)return t('RAIDER');
         if (ship.schedule?.hullId) return MARCH_HULLS[ship.schedule.hullId].name;
@@ -12282,6 +12299,8 @@ export class GameSession extends FieldCollision {
     stageHunterGroup(lead, escorts = [], { restoring = false, demand, mugOptions } = {}) {
         if (!lead)
             return;
+        // Refresh a rapid cycle for the arriving flight without taking the pilot's lock.
+        this.targetCycle = undefined;
         const intel = [...this.save.player.position];
         const group = [lead, ...escorts].filter(Boolean);
         if (group.length > 1 || !lead.radioGroup) groupRadio(group);
@@ -12936,7 +12955,6 @@ export class GameSession extends FieldCollision {
         if (!group.length) return;
         this.stageHunterGroup(group[0], group.slice(1));
         recordSortieEncounter(this.save, 'mission', nest.id);
-        this.threatAcquireTarget();
         this.audio.play('threat');
     }
     // A warrant owns its approach even while terrain loads or the formation
@@ -12979,7 +12997,6 @@ export class GameSession extends FieldCollision {
                 if (!this.save.world.distress?.active && !this.activeMug() && !this.ships.some(ship => this.blocksWarrant(ship))
                     && startBattle(this,lane)) {
                     this.laneDrop = undefined;
-                    this.threatAcquireTarget();
                     this.audio.play('threat');
                 }
                 return;
@@ -13091,7 +13108,6 @@ export class GameSession extends FieldCollision {
             target.playerIdentified = true;
             for (const escort of escorts)
                 escort.playerIdentified = true;
-            this.threatAcquireTarget();
             this.ui.pushEvent(t('Warrant target detected: {name}', { name: mission.targetName }), 'danger', 5600, t('Target detected'));
             this.audio.play('threat');
             return;
@@ -13251,7 +13267,6 @@ export class GameSession extends FieldCollision {
                         this.sayPilotLine(lead, t('Nothing worth the wait. Fly on, spacer.'));
                     this.ui.pushSensor(t('Pirates breaking off.'), 'info', 4800, t('PIRATES LEAVING'));
                 }
-                this.threatAcquireTarget();
                 this.audio.play('alert');
                 this.nextEncounterAt = this.save.world.time + encounterDelay(region, rng);
                 return;
@@ -13298,7 +13313,6 @@ export class GameSession extends FieldCollision {
                     this.sayPilotLine(lead, t('Nothing worth the wait. Fly on, spacer.'));
                 this.ui.pushSensor(t('Pirates breaking off.'), 'info', 4800, t('PIRATES LEAVING'));
             }
-            this.threatAcquireTarget();
             this.audio.play('alert');
             this.nextEncounterAt = this.save.world.time + encounterDelay(region, rng);
             return;
@@ -13384,7 +13398,6 @@ export class GameSession extends FieldCollision {
             this.nextEncounterAt = this.save.world.time + encounterDelay(region, rng);
             return;
         }
-        this.threatAcquireTarget();
         this.nextEncounterAt = this.save.world.time + encounterDelay(region, rng);
     }
     // Only lawful port security protects approach lanes. Pirate bases have no
@@ -14487,7 +14500,8 @@ export class GameSession extends FieldCollision {
         }
         if(inGas(this,this.save.player.position))return VISUAL_LOCK_RANGE;
         if(ship.unmarked && ship.arrivalSignatureUntil>this.save.world.time)return this.playerStats().radarRange;
-        const normal=ship.dark ? VISUAL_LOCK_RANGE : Math.max(this.playerStats().radarRange * 1.45, VISUAL_LOCK_RANGE);
+        const normal=ship.dark ? (this.incomingHunter(ship) ? PLAYER_RADAR_RANGE : VISUAL_LOCK_RANGE)
+            : Math.max(this.playerStats().radarRange * 1.45, VISUAL_LOCK_RANGE);
         return dockSensorRange(dockLight(this,ship.position),normal);
     }
     shipTracksPlayer(ship) {
@@ -16747,6 +16761,7 @@ export class GameSession extends FieldCollision {
                     // stays off the HUD: it reads through behavior and comms.
                     trafficCapital: Boolean(TRAFFIC_HULLS[ship.variant]),
                     readout: lockJammed(this,this.save.player,ship)?t('JAMMED'):ship.derelict ? t('ABANDONED HULL') : ship.surrendered ? t('SURRENDERED · RUNNING')
+                        : ship.storyRole==='courier' ? t('Disable engines')
                         : ship.capitalMountHull && identified ? capitalReadout(ship)
                         : ship.gunsDamaged && (!ship.crippled || Math.floor(this.save.world.time / 2) % 2) ? t('GUNS DAMAGED') : ship.crippled ? t('DRIVE DAMAGED') : !identified
                             ? distance > stats.scanRange
@@ -16929,6 +16944,9 @@ export class GameSession extends FieldCollision {
             label: this.mugDemandLabel(mug.demand),
             seconds: mug.secondsLeft,
         } : undefined;
+        // The armed gate's six-minute fly-through prompt would cover the
+        // engine objective for the entire courier intercept.
+        const courierLocked = this.storyGroup?.[0]?.storyRole === 'courier' && this.save.player.currentTargetId === this.storyGroup[0].id;
         const showMonitorStatus = this.save.world.time < this.monitorStatusUntil
             && !(hudTarget?.signalMark && this.monitorStatusTone === 'signal');
         const cargo = cargoMass(this.save.player);
@@ -16974,7 +16992,8 @@ export class GameSession extends FieldCollision {
             navDistance: player.distanceTo(this.tmpRadarPos.set(nav.position[0], nav.position[1], nav.position[2])),
             autopilot: this.autopilot,
             hyperdrive: this.hyperdriveFxState(),
-            hyperdriveStatus: driveRecoveryRemaining(this)>0 ? t('DRIVE RECOVERY · {seconds}s',{seconds:Math.ceil(driveRecoveryRemaining(this))}) : this.save.world.time < this.hyperdriveStatusUntil ? this.hyperdriveStatus : undefined,
+            hyperdriveStatus: driveRecoveryRemaining(this)>0 ? t('DRIVE RECOVERY · {seconds}s',{seconds:Math.ceil(driveRecoveryRemaining(this))})
+                : this.save.world.time < this.hyperdriveStatusUntil && !(courierLocked && this.armedJumpPointId) ? this.hyperdriveStatus : undefined,
             // Pursuit recovery uses the existing drive status; encounter grace remains separate.
             // Never advertise READY through a drop/interrupt flash. An
             // intercepting crew can transition into a non-hostile toll hail

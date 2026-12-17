@@ -115,7 +115,9 @@ test('regional radio waits for safe travel and quiet gaps, never pauses, and rem
     danger=false;s.ui.isModalOpen=true;save.world.time+=2;s.updateTutorialRadio();assert.equal(heard.length,1);
     s.ui.isModalOpen=false;save.player.dockedAt='helix';save.world.time+=2;s.updateTutorialRadio();assert.equal(heard.length,1);
     save.player.dockedAt=undefined;
-    s.save=hydrateSave(JSON.parse(JSON.stringify(save)));s.save.world.time+=60;s.updateTutorialRadio();
+    s.save=hydrateSave(JSON.parse(JSON.stringify(save)));s.save.world.time=999;s.updateTutorialRadio();
+    assert.equal(heard.length,1,'an interrupted broadcast still uses the shared fifteen minutes');
+    s.save.world.time=1000;s.updateTutorialRadio();
     assert.equal(heard.length,2);assert.notEqual(heard[0][1],heard[1][1]);
     assert.equal(s.save.world.travelRadioHeard.length,2);
     assert.ok(heard.every(line=>line[4]===true),'transmissions are retained in the transcript');

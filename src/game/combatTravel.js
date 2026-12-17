@@ -1,5 +1,6 @@
 import * as THREE from '../../vendor/three.module.min.js';
 import { LOCATIONS } from './data.js';
+import { SENSOR_TRACK_THRESHOLD } from './sensors.js';
 import { t } from './i18n.js';
 export const COMBAT_DRIVE_RECOVERY = 12;
 export const PIRATE_ARRIVAL_MIN = 1500;
@@ -85,6 +86,8 @@ export function updateLocalPursuit(session) {
         for(let i=0;i<3;i++){ship.position[i]=jump.position[i];ship.velocity[i]=0;if(ship.prevPosition)ship.prevPosition[i]=ship.position[i];}
         const target=[...session.save.player.position];
         briefHunter(ship,time);
+        session.targetCycle=undefined;
+        ship.playerSensorAwareness=Math.max(ship.playerSensorAwareness??0,SENSOR_TRACK_THRESHOLD);
         ship.lastResolvedPlayer=target;ship.playerIntelPosition=target;ship.destination=target;
         if(ship.task?.kind==='hunt')ship.task.anchor=target;
         ship.attackPhase='approach';ship.targetId='player';ship.playerAwareness=1;

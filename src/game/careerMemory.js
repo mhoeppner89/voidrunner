@@ -79,8 +79,9 @@ export function patrolGreeting(s,ship) {
     if(rep<ALLIED_REPUTATION && rep>HOSTILE_REPUTATION)return;
     ship.saidStanding=true;
     if(ship.proxRng()>=.2 || rep<=HOSTILE_REPUTATION && ship.lastCombatShotAt!==undefined)return;
-    const spoken=s.sayPilotLine(ship,pickLine(s,ship,rep>=ALLIED_REPUTATION?'friendly':'cold',{ship:shipName(s)}),{tier:'ambient'});
-    if(spoken && rep>=ALLIED_REPUTATION)s.patrolReplyWindow={shipId:ship.id,until:s.save.world.time+12};
+    const params={ship:shipName(s)};
+    if(rep<=HOSTILE_REPUTATION)return s.sayPilotLine(ship,pickLine(s,ship,'cold',params),{tier:'ambient'});
+    if(s.sayGreeting(ship,'friendly',MEMORY_LINES.friendly,params))s.patrolReplyWindow={shipId:ship.id,until:s.save.world.time+12};
 }
 export function rememberPilot(s,ship,kind,{escapedPod=false}={}) {
     if(!ship || !quietSpace(s) || isTutorialActive(s.save) || ship.hull<=0 || ship.captured

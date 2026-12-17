@@ -8,7 +8,7 @@ import {LOCATIONS,hyperdriveArrivalRadius} from '../../src/game/data.js';
 import {chapterBeats,chapterOptions,createChapterStart} from '../../src/game/chapterPlaytest.js';
 import {checkpointBattle,interruptedBattle,startBattle} from '../../src/game/careerWaves.js';
 import {updateCombatLoot,combatWreckNode} from '../../src/game/careerLoot.js';
-import {missionGoals,missionWreck} from '../../src/game/missionMarkers.js';
+import {missionGoals,missionMarkers,missionWreck} from '../../src/game/missionMarkers.js';
 import {FLAGSHIP_POSITION,PAUL_POSITION} from '../../src/game/storyRuntime.js';
 import {capitalHull} from '../../src/game/capitalHulls.js';
 import {frigateMountHitPosition} from '../../src/game/capitalCombat.js';
@@ -24,6 +24,7 @@ function rig(save,lines=[],banners=[]){
     s.banners=banners;
     s.ui.showPilotLine=(name,line)=>lines.push(line);
     s.ui.showObjectiveBanner=banner=>banners.push(banner);
+    s.ui.setObjectiveStrip=model=>s.strip=model;
     s.persistSave=()=>{checkpointBattle(s);s.checkpointStory();};
     // Keep unrelated traffic and random distress calls out of this fixed-seed sortie.
     s.spawnInitialTraffic=s.updateDynamicEncounters=s.updateDistress=()=>{};
@@ -103,6 +104,18 @@ function checkEntry(s,group,n=2){
     assert.equal(group.length,n);
     for(const h of group)assert.ok(range(s,h)>1498 && range(s,h)<2002,range(s,h));
 }
+
+test('the Heimdall guards the courier when the pilot stays out of sensor range',async()=>{
+    const s=rig(createNewSave(4242,{tutorial:false}));
+    await s.startStoryStep(8);
+    s.damagePlayer=()=>{};
+    tick(s,60*60);
+    const [courier,guard]=s.storyGroup;
+    assert.equal(guard.storyRole,'heimdall');
+    assert.ok(!s.shipTracksPlayer(guard));
+    assert.ok(new Vector3(...guard.position).distanceTo(new Vector3(...courier.position))<400);
+    assert.ok(!s.save.story.ch1.scene.attacked);
+});
 
 test('the 20 minute clock starts after the prologue or at legacy load, waits for Helios and an open channel',()=>{
     const save=createNewSave(4242,{tutorial:true});
@@ -402,7 +415,13 @@ for(const evade of [false,true])test('seed 4242 · skipped tutorial · '+(evade?
     tick(s,120);
     s=reload(s,7);
     assert.ok(s.save.story.ch1.tagRead>1.9);
+    const notes=[];
+    s.ui.showStory=note=>notes.push(note);
     tick(s,181);
+    assert.equal(notes.length,1);
+    assert.match(notes[0].title,/Tamsin Orl/);
+    assert.match(notes[0].body,/courier.*Breakwater/);
+    assert.match(notes[0].detail,/transponder code.*Paul’s survey log/);
     assert.ok(!s.relayPatrol);
     s=reload(s,8);
     assert.equal(s.save.world.plannedDestinationId,MEETING);
@@ -412,7 +431,25 @@ for(const evade of [false,true])test('seed 4242 · skipped tutorial · '+(evade?
     tick(s,2);
     checkEntry(s,s.storyGroup,4);
     assert.equal(s.storyGroup[1].variant,'siege');
-    assert.equal(s.save.player.currentTargetId,MEETING,'the courier does not take over the site lock');
+    const [courier,heimdall]=s.storyGroup;
+    assert.equal(s.save.player.currentTargetId,courier.id);
+    assert.equal(capitalHull(courier).mounts[s.getTargetRef().mount].kind,'engine');
+    assert.equal(s.save.player.navTargetId,MEETING);
+    assert.equal(s.strip.name,'Courier engines 2/2');
+    assert.match(heimdall.name,/escort/);
+    assert.deepEqual(missionGoals(s).filter(g=>g.kind==='ship'||g.id===MEETING).map(g=>g.id),[courier.id]);
+    s.selectTarget('ship',heimdall.id);
+    assert.equal(s.save.player.currentTargetId,heimdall.id);
+    const original=courier.position;
+    courier.position=[...s.save.player.position];courier.position[2]-=3000;
+    Object.assign(s.renderer,{viewportWidth:900,viewportHeight:500,
+        projectTargetToScreen:()=>({x:450,y:200,visible:true,behind:false})});
+    const marker=missionMarkers(s).find(m=>m.id===courier.id);
+    assert.ok(marker && !('name' in marker) && !('distance' in marker));
+    s.selectTarget('ship',courier.id,'visual');
+    s.maintainTargetLock();
+    assert.equal(s.save.player.currentTargetId,courier.id);
+    courier.position=original;
     assert.ok(!s.save.story.ch1.scene.attacked);
     const guard=s.storyGroup[1];
     hitMount(s,guard,0);
@@ -431,6 +468,9 @@ for(const evade of [false,true])test('seed 4242 · skipped tutorial · '+(evade?
         hitMount(s,s.storyGroup[0],engines[0].index);
         s=reload(s,8);
         assert.equal(s.storyGroup[0].engineThrust,.5);
+        tick(s);
+        assert.equal(s.strip.name,'Courier engines 1/2');
+        assert.match(s.strip.status,/Jump/);
         hitMount(s,s.storyGroup[0],engines[1].index);
         assert.ok(!s.save.story.ch1.foundKey);
         s=reload(s,9);

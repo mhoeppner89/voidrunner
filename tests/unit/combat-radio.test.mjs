@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {session} from '../helpers/session.mjs';
+import {hydrateSave} from '../../src/game/save.js';
+import {patrolGreeting} from '../../src/game/careerMemory.js';
 import {PILOT_LINES} from '../../src/game/pilots.js';
 import {groupRadio, sampleContact, updateCombatRadio, terrainNear} from '../../src/game/combatRadio.js';
 import {center, radius} from '../../src/game/locations/veil.js';
@@ -297,4 +299,48 @@ test('openers rotate across fights: never one of the last two, and a fully heard
     }
     const [a,b]=PILOT_LINES.aggressive.contact.map(line=>t(line));
     assert.deepEqual(heard,[a,b,null,a,b,null]);
+});
+
+test('neutral flight radio shares fifteen minutes and exhausts greetings across career saves',()=>{
+    const s=flight();
+    s.arena=undefined;
+    s.persistSave=()=>{};
+    delete s.save.world.travelRadioHeard;
+    delete s.save.world.nextNeutralRadioAt;
+    s.save=hydrateSave(s.save);
+    assert.deepEqual(s.save.world.travelRadioHeard,[]);
+    const pos=s.tmpD.set(0,0,0);
+    let draws=0;
+    function pass(time,props={}){
+        s.save.world.time=time;
+        const h={id:'pass-'+time,role:'trader',pilot:{temperament:'steady'},name:'Trader',spawnTime:0,
+            playerAwareness:1,proxRng:()=>{draws++;return 0;},...props};
+        s.maybeNeutralChatter(h,pos,pos);
+    }
+    const route={stationTraffic:'rook',schedule:{destinationId:'helix',manifest:[{commodityId:'ore'}]}};
+    pass(10);
+    s.save=hydrateSave(JSON.parse(JSON.stringify(s.save)));
+    pass(909,route);
+    assert.equal(s.lines.length,1);
+    pass(910,route);
+    assert.equal(s.lines.length,2);
+    pass(1810,route);
+    assert.equal(s.lines.length,2,'a repeat does not spend the next slot');
+    for(let i=0;i<3;i++)pass(1810+i*900);
+    assert.equal(draws,14,'cooldowns and exhaustion keep the same proximity draws');
+    assert.deepEqual(s.lines.filter((_,i)=>i!==1).map(l=>l.line),PILOT_LINES.steady.greet.map(line=>t(line)));
+    assert.equal(s.save.world.travelRadioHeard.length,4);
+    s.save.player.reputation.concord=45;
+    const patrol=s.spawnShip('patrol',[0,0,-100]);
+    patrol.proxRng=()=>0;
+    patrolGreeting(s,patrol);
+    assert.equal(s.patrolReplyActive().shipId,patrol.id);
+    assert.ok(s.patrolReply());
+    assert.equal(s.save.player.reputation.concord,47);
+    assert.ok(!s.patrolReplyActive());
+    s.save.world.time+=60;
+    const next=s.spawnShip('patrol',[0,0,-150]);
+    next.proxRng=()=>0;
+    patrolGreeting(s,next);
+    assert.ok(!s.patrolReplyActive(),'no reply to a suppressed greeting');
 });

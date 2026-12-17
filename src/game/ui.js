@@ -3494,7 +3494,15 @@ export class GameUI {
     renderStory(message = this.storyMessage) {
         const panel = this.root.querySelector('#story-panel');
         if (!panel) return;
-        panel.innerHTML = `<div class="story-card"><header><h2 id="story-heading">${message ? escapeHtml(SHIPS[this.save?.player?.shipId]?.name ?? '') : t('Story')}</h2><button type="button" data-ui-command="close-story" aria-label="${t('Close')}">×</button></header>${message ? `<p role="status">${escapeHtml(message)}</p>` : this.renderTutorialNotice() || `<p>${t('No active story quest.')}</p>`}</div>`;
+        const note = message && typeof message === 'object';
+        const title = note ? message.title : message ? SHIPS[this.save?.player?.shipId]?.name ?? '' : t('Story');
+        const body = note
+            ? `<p class="story-current-objective">${escapeHtml(message.body)}</p>
+               <p class="story-investment-progress">${escapeHtml(message.detail)}</p>
+               <button type="button" class="sx-btn sx-btn-primary" data-ui-command="close-story">${t('Close')}</button>`
+            : message ? `<p role="status">${escapeHtml(message)}</p>` : this.renderTutorialNotice() || `<p>${t('No active story quest.')}</p>`;
+        const close = note ? '' : `<button type="button" data-ui-command="close-story" aria-label="${t('Close')}">×</button>`;
+        panel.innerHTML = `<div class="story-card"><header><h2 id="story-heading">${escapeHtml(title)}</h2>${close}</header>${body}</div>`;
     }
     showStory(message) {
         if (this.save?.arena) return;
@@ -3526,7 +3534,7 @@ export class GameUI {
         if (panel) panel.onkeydown = null;
         const dock = this.root.querySelector('#dock-screen');
         if (dock) dock.inert = false;
-        if (wasOpen && restoreFocus) dock?.querySelector('[data-ui-command="story"]')?.focus({preventScroll:true});
+        if (wasOpen && restoreFocus && this.dockLocation) dock?.querySelector('[data-ui-command="story"]')?.focus({preventScroll:true});
     }
     openTutorialDecision() {
         const campaign = tutorialCampaignSummary(this.save);

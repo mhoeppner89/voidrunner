@@ -1,11 +1,15 @@
 // node --import ./tests/helpers/offline-imports.mjs tools/playtest/probes/story-chapter-one.mjs [escape fight hold ambush missiles courier slow]
 // Focused combat samples. The integration suite covers travel, choices and saves.
+import {mock} from 'node:test';
 import {Vector3,Quaternion} from 'three';
 import {career,rig} from '../../../tests/helpers/crew.mjs';
 import {createNewSave} from '../../../src/game/save.js';
 import {seededRandom} from '../../../src/game/random.js';
 import {capitalHull} from '../../../src/game/capitalHulls.js';
-import {frigateMountHitPosition} from '../../../src/game/capitalCombat.js';
+import {chapterBeats,chapterOptions,createChapterStart} from '../../../src/game/chapterPlaytest.js';
+import {flightTurnAxes} from '../../../src/game/flightDynamics.js';
+import {relativeIntercept} from '../../../src/game/weaponFlight.js';
+import {WEAPONS} from '../../../src/game/weapons.js';
 
 const steps={escape:5,fight:5,hold:5,ambush:6,missiles:6,courier:8,slow:8};
 const seed=Number(process.env.SEED??4242);
@@ -15,17 +19,23 @@ async function fly(mode){
     const step=steps[mode];
     if(!step)throw Error('Unknown flight '+mode);
     Math.random=seededRandom(seed);
-    const s=career(rig(createNewSave(seed,{tutorial:false})));
+    const start=step===8 && createChapterStart(chapterBeats.find(b=>b.step===8),chapterOptions(new URLSearchParams({seed})));
+    const s=career(start ? start.save : rig(createNewSave(seed,{tutorial:false})));
     s.spawnInitialTraffic=s.updateDynamicEncounters=s.updateDistress=()=>{};
-    await s.startStoryStep(step);
+    if(start)await start.start(s);else await s.startStoryStep(step);
     const p=s.save.player,c=s.save.story.ch1;
     const result={mode,seed,damage:0,balors:0,lances:0};
     const hurt=s.damagePlayer.bind(s);
-    // Twice the effective durability. Keep real depletion and recharge.
+    // Breakwater uses the actual chapter fit and full damage. Keep the
+    // historical double durability only in the other chapter samples.
+    const multiplier=step===8?1:.5;
+    if(start)Object.assign(result,{ship:p.shipId,engines:[],escortHits:0,lanceHits:0,maxGuardDistance:0});
     s.damagePlayer=(amount,...args)=>{
         const health=p.shield+p.hull;
-        hurt(amount*.5,...args);
-        result.damage+=2*(health-p.shield-p.hull);
+        hurt(amount*multiplier,...args);
+        result.damage+=(health-p.shield-p.hull)/multiplier;
+        if(start && args[2]?.id==='lance')result.lanceHits++;
+        if(start && s.storyGroup?.slice(2).some(h=>h.id===args[5]))result.escortHits++;
     };
     s.playWorldSound=sound=>{
         if(sound==='lance-fire')result.lances++;
@@ -34,40 +44,59 @@ async function fly(mode){
     };
     const pos=new Vector3(),target=new Vector3(),velocity=new Vector3();
     const forward=new Vector3(0,0,-1),aim=new Quaternion(),q=new Quaternion();
+    const axes=new Vector3(),angular=new Vector3(),guard=new Vector3();
     const range=h=>target.fromArray(h.position).distanceTo(pos);
     for(let i=0;i<(step===6?240:95)*60 && p.hull>0 && c.step===step;i++){
         result.seconds=i*dt;
-        result.balors=Math.max(result.balors,s.ships.filter(h=>h.launchOwner&&h.hull>0).length);
+        result.balors=Math.max(result.balors,s.ships.filter(h=>h.hull>0 && (start?h.storyRole?.startsWith('guard-'):h.launchOwner)).length);
         if(c.demandUntil)s.refuseCopy();
         if(s.storyPaul)result.paulJoined??=result.seconds;
         pos.fromArray(p.position);
         const enemy=step===6?s.ships.filter(h=>h.encounterId==='last-call'&&h.hull>0&&h.hostile&&!h.surrendered)
             .sort((a,b)=>range(a)-range(b))[0]:s.storyGroup?.[0];
         let fire=false,throttleSet=0,afterburner=false;
+        axes.set(0,0,0);
         if(enemy){
             const distance=range(enemy);
             if(step===8){
-                const m=capitalHull(enemy).mounts.find(m=>m.kind==='engine'&&enemy.capitalMountHull[m.index]>0);
-                if(m)frigateMountHitPosition(enemy,m.index,target);
-                throttleSet=distance>190?1:distance>105?.27:0;
+                // The initial mission lock supplies engine one. Cycle as a pilot
+                // would when it fails, without snapping the ship's rotation.
+                if(p.currentTargetId!==enemy.id)throw Error('Missing courier lock');
+                if(enemy.capitalMountHull[s.capitalSubtarget?.index]===0)s.cycleCapitalSubtarget();
+                const lead=s.getTargetRef().position;
+                relativeIntercept(pos,lead,p.velocity,enemy.velocity,WEAPONS.pulse.speed,target);
+                aim.setFromUnitVectors(forward,target.normalize());
+                q.fromArray(p.rotation);
+                throttleSet=distance>200?1:distance>100?.4:0;
                 if(mode==='slow')throttleSet*=.5;
                 afterburner=distance>550&&mode!=='slow';
-            }else if(step===6)throttleSet=distance>420?1:.4;
-            else if(mode==='fight')throttleSet=.65;
-            target.addScaledVector(velocity.fromArray(enemy.velocity),distance/520).sub(pos).normalize();
-            if(mode==='escape'){
-                target.set(0,0,1);
-                throttleSet=1;
-                afterburner=true;
+                flightTurnAxes(q,angular.fromArray(p.angularVelocity),aim,s.playerStats(),s.save.settings.flightAssist,afterburner,null,20,axes);
+                fire=q.angleTo(aim)<.05&&distance<WEAPONS.pulse.range;
+                const separation=guard.fromArray(s.storyGroup[1].position).distanceTo(velocity.fromArray(enemy.position));
+                result.maxGuardDistance=Math.max(result.maxGuardDistance,separation);
+            }else{
+                if(step===6)throttleSet=distance>420?1:.4;
+                else if(mode==='fight')throttleSet=.65;
+                target.addScaledVector(velocity.fromArray(enemy.velocity),distance/520).sub(pos).normalize();
+                if(mode==='escape'){
+                    target.set(0,0,1);
+                    throttleSet=1;
+                    afterburner=true;
+                }
+                aim.setFromUnitVectors(forward,target);
+                q.fromArray(p.rotation).rotateTowards(aim,1.8*dt).toArray(p.rotation);
+                if(p.currentTargetId!==enemy.id)s.selectTarget('ship',enemy.id,'automatic');
+                fire=mode!=='hold'&&mode!=='escape'&&q.angleTo(aim)<.08&&distance<680;
+                if(fire)result.firstShot??=result.seconds;
             }
-            aim.setFromUnitVectors(forward,target);
-            q.fromArray(p.rotation).rotateTowards(aim,1.8*dt).toArray(p.rotation);
-            if(p.currentTargetId!==enemy.id)s.selectTarget('ship',enemy.id,'automatic');
-            fire=mode!=='hold'&&mode!=='escape'&&q.angleTo(aim)<.08&&distance<(step===8?500:680);
-            if(fire)result.firstShot??=result.seconds;
         }
         if(mode==='missiles'&&s.rackProgress===1)s.fireMissile();
-        s.updateSimulation(dt,{pitch:0,yaw:0,roll:0,throttleSet,afterburner,fire});
+        s.updateSimulation(dt,{pitch:axes.x,yaw:-axes.y,roll:-axes.z,throttleSet,afterburner,fire});
+        if(start&&enemy){
+            if(c.scene?.attacked)result.firstShot??=result.seconds;
+            const down=capitalHull(enemy).mounts.filter(m=>m.kind==='engine'&&enemy.capitalMountHull[m.index]===0).length;
+            if(down>result.engines.length)result.engines.push(result.seconds-result.firstShot);
+        }
         if(step===5&&s.storyGroup)result.kestrelHull=s.storyGroup[0].hull/s.storyGroup[0].maxHull;
     }
     if(step===6)result.paulDead=c.paulDead;
@@ -76,5 +105,11 @@ async function fly(mode){
 }
 
 for(const mode of process.argv.length>2?process.argv.slice(2):Object.keys(steps)){
-    console.log(JSON.stringify(await fly(mode),(_,v)=>typeof v==='number'?+v.toFixed(2):v));
+    // Make the one-millisecond formation search budget repeatable. Otherwise
+    // machine load changes which approach bearing it tries after a retry.
+    let now=0;
+    const clock=steps[mode]===8 ? mock.method(performance,'now',()=>now+=.1) : undefined;
+    try{
+        console.log(JSON.stringify(await fly(mode),(_,v)=>typeof v==='number'?+v.toFixed(2):v));
+    }finally{clock?.mock.restore();}
 }

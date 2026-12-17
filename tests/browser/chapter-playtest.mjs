@@ -10,7 +10,7 @@ const starts = [[0],[1,helix],[2,clerk],[3],[4,clerk],[5],[6],[6],[6],[6],[7,hel
 const errors = [];
 const browser = await chromium.launch({channel:'chrome',headless:true,
     args:['--no-sandbox','--disable-gpu-sandbox','--mute-audio','--disable-gpu','--enable-unsafe-swiftshader']});
-async function open(device) {
+async function open(device,language='de') {
     const page = await browser.newPage({...device,serviceWorkers:'block'});
     page.setDefaultTimeout(90000);
     page.on('pageerror', e => { errors.push(e.message); console.error(e); });
@@ -20,9 +20,10 @@ async function open(device) {
             console.error(msg.text());
         }
     });
-    await page.addInitScript(() => {
+    await page.addInitScript(language => {
+        localStorage.setItem('voidrunner-lang',language);
         localStorage.setItem('void-privateer-settings-v1', JSON.stringify({music:0,effects:0,voices:0}));
-    });
+    }, language);
     await page.goto(list);
     await page.waitForSelector('main li a');
     assert.equal(await page.locator('main li a').count(), starts.length);
@@ -30,7 +31,7 @@ async function open(device) {
     assert.ok(await page.locator('main').evaluate(el=>el.scrollWidth<=el.clientWidth));
     return page;
 }
-const capture = (page, name) => page.screenshot({path:fileURLToPath(new URL('../../output/chapter1/'+name+'.png',import.meta.url))});
+const capture = (page, name) => page.screenshot({scale:'css',path:fileURLToPath(new URL('../../output/chapter1/'+name+'.png',import.meta.url))});
 async function ready(page, index) {
     await page.waitForFunction(index=>{
         if (!window.__CHAPTER1_TEST_READY__) return false;
@@ -67,9 +68,50 @@ async function ready(page, index) {
     if (index===7 || index===8) assert.ok(state.paul && state.raid==='last-call' && state.escort===(index===8));
     if (index===9) assert.ok(!state.paul && state.target.includes('story-paul'));
     if (index>=6 && index<=9) await capture(page,'chapter-'+index);
-    if (index===13) assert.equal(state.encounter,'courier');
+    if (index===13) {
+        assert.equal(state.encounter,'courier');
+        assert.equal(state.target,'last-call-courier');
+        await page.waitForSelector('#objective-strip:visible');
+        await page.waitForFunction(()=>/Disable engines|Triebwerke lahmlegen/i.test(document.querySelector('#screen-target-readout')?.textContent));
+        await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().storyUnderFire());
+        await page.waitForFunction(()=>/Jump|Sprung/.test(document.querySelector('#objective-strip span')?.textContent));
+        const label=page.locator('#objective-strip b');
+        assert.match(await label.textContent(),/2\/2/);
+        assert.ok(await label.evaluate(el=>el.scrollWidth<=el.clientWidth));
+        await capture(page,'courier');
+    }
     if (index===15) assert.equal(state.target,undefined);
     return state;
+}
+async function readTag(page,phone=false) {
+    const card=page.locator('#story-panel .story-card');
+    await card.waitFor({state:'visible'});
+    const time=await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().save.world.time);
+    assert.match(await card.textContent(),phone?/Wartungszettel.*Breakwater.*Pauls Logs/s:/Maintenance tag.*Breakwater.*Paul’s survey log/s);
+    assert.ok(await card.evaluate(el=>{
+        const r=el.getBoundingClientRect();
+        return r.left>=0 && r.right<=innerWidth && r.top>=0 && r.bottom<=innerHeight &&
+            el.scrollWidth<=el.clientWidth && el.scrollHeight<=el.clientHeight;
+    }));
+    await capture(page,phone?'tag-844x390':'tag-desktop');
+    await page.waitForTimeout(300);
+    assert.equal(await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().save.world.time),time);
+    if(phone)await card.locator('[data-ui-command="close-story"]').tap();
+    else {
+        const note=await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().ui.storyMessage);
+        await page.keyboard.press('Escape');
+        await card.waitFor({state:'hidden'});
+        await page.evaluate(note=>{
+            const {ui}=__VOID_PRIVATEER__.getRuntime();
+            ui.showStory(note);
+            ui.controller.back(ui.controller.scope());
+        },note);
+    }
+    await page.waitForFunction(time=>{
+        const s=__VOID_PRIVATEER__.getRuntime();
+        return !s.ui.isModalOpen && s.save.world.time>time && s.save.story.ch1.step===8 &&
+            s.save.world.plannedDestinationId==='helios-verge--breakwater-point';
+    },time);
 }
 async function pause(page, dock=false) {
     if (dock) await page.locator('.dock-options-button').click();
@@ -87,7 +129,7 @@ async function go(page, action) {
     await Promise.all([page.waitForEvent('domcontentloaded'),page.locator(`[data-beat-action="${action}"]`).click()]);
 }
 try {
-    const page = await open({viewport:{width:1100,height:720}});
+    const page = await open({viewport:{width:1100,height:720}},'en');
     assert.equal(await page.locator('select').inputValue(),'loki');
     assert.deepEqual(await page.locator('input[type=checkbox]').evaluateAll(nodes=>nodes.map(el=>el.checked)),[true,false,false,false]);
     await capture(page,'desktop-list');
@@ -98,6 +140,7 @@ try {
         const state = await ready(page,index);
         assert.equal(state.ship,'speedster');
         assert.equal(state.seed,718);
+        if (index===12) await readTag(page);
         if (index===3) {
             await page.waitForFunction(()=>__VOID_PRIVATEER__.getRuntime().save.story.ch1.read>=1);
             await page.evaluate(()=>{const s=__VOID_PRIVATEER__.getRuntime();s.save.player.credits=5678;s.persistSave();});
@@ -145,6 +188,10 @@ try {
     assert.equal(await phone.locator('select').inputValue(),'balor');
     assert.equal(await phone.locator('[name=seed]').inputValue(),'4242');
     assert.ok(await phone.locator('[name=invulnerable]').isChecked());
+    await phone.setViewportSize({width:844,height:390});
+    await phone.locator('main li a').nth(12).click();
+    await ready(phone,12);
+    await readTag(phone,true);
     assert.deepEqual(errors,[]);
 } finally {
     await browser.close();

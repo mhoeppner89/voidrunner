@@ -159,6 +159,7 @@ const CORE_ASSETS = [
   './src/game/random.js',
   './src/game/racing.js',
   './src/game/save.js',
+  './src/game/sensors.js',
   './src/game/worldDeeds.js',
   './src/game/careerMetrics.js',
   './src/game/careerCrew.js',
