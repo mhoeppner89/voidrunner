@@ -63,11 +63,35 @@ function talk(s,id,expected,choice=0){
     finishStoryScene(s.save,expected);
     return heard;
 }
-function park(s,id,offset=100){
+function park(s,id,offset=100,select=true){
     const p=s.save.player;
     p.position=[...LOCATIONS[id].position];p.position[2]+=offset;p.throttle=0;p.velocity.fill(0);
-    s.selectTarget('location',id,'map');
+    if(select)s.selectTarget('location',id,'map');
     s.resetPlayerInterpolation(true);
+}
+function checkRelayDeparture(s,manual){
+    const p=s.save.player;
+    assert.equal(p.navTargetId,RELAY);
+    assert.equal(p.currentTargetId,RELAY);
+    assert.ok(range(s,LOCATIONS[RELAY])>s.playerStats().radarRange);
+    assert.ok(s.buildNavigationMapModel().navLocationIds.includes(RELAY));
+    assert.equal(s.buildNavigationMapModel().storyDestination,RELAY);
+    tick(s);
+    assert.equal(s.getTargetRef().id,RELAY);
+    if(manual){
+        s.clearTarget();tick(s);
+        assert.equal(p.currentTargetId,undefined);
+        assert.ok(s.targetCandidates().some(t=>t.id===RELAY));
+        Object.assign(s.renderer,{viewportWidth:900,viewportHeight:500,
+            projectTargetToScreen:()=>({x:450,y:250,visible:false,behind:true})});
+        const marker=s.buildHudModel().missionMarkers.find(m=>m.id===RELAY);
+        assert.ok(marker.distance>s.playerStats().radarRange);
+        assert.equal(marker.y,431,'the arrow for a point directly aft reaches the lower edge');
+        s.selectTarget('location','meridian-verge-point','map');tick(s);
+        assert.equal(p.currentTargetId,'meridian-verge-point');
+        s.selectTarget('location',RELAY,'map');
+    }
+    park(s,RELAY,100,false);
 }
 function range(s,ship){
     return Math.hypot(...ship.position.map((n,k)=>n-s.save.player.position[k]));
@@ -148,11 +172,12 @@ for(const evade of [false,true])test('seed 4242 · skipped tutorial · '+(evade?
     s=reload(s,2);
     assert.ok(await s.launch());
     jump(s,'verge-meridian-point');
+    s.selectTarget('location','gatehouse-twelve','map');
     s.dockAt('gatehouse-twelve',true);
     assert.deepEqual(talk(s,'tamsin-orl',2),['inquiry','face','nightShift','favour','lamp','risk','unseen']);
     s=reload(s,3);
     assert.ok(await s.launch());
-    park(s,RELAY);
+    checkRelayDeparture(s,evade);
     tick(s,240);
     const read=s.save.story.ch1.read;
     assert.ok(Math.abs(read-4)<.001);
@@ -179,12 +204,15 @@ for(const evade of [false,true])test('seed 4242 · skipped tutorial · '+(evade?
     if(evade){s.toggleTransponder();park(s,RELAY);}
     tick(s,601);
     s=reload(s,4);
+    assert.equal(s.save.player.currentTargetId,'gatehouse-twelve');
     s.dockAt('gatehouse-twelve',true);
     assert.deepEqual(talk(s,'tamsin-orl',4),['match','missing','envelope']);
     s=reload(s,5);
     assert.ok(await s.launch());
     assert.equal(s.waveOwner,undefined);
+    assert.equal(s.save.world.plannedDestinationId,WRECKS);
     jump(s,'meridian-verge-point');
+    assert.equal(s.save.player.currentTargetId,WRECKS);
     tick(s);
     assert.ok(!s.waveOwner && !s.storyGroup);
     park(s,WRECKS,3400);
@@ -214,6 +242,7 @@ for(const evade of [false,true])test('seed 4242 · skipped tutorial · '+(evade?
         tick(s);
     }
     assert.equal(s.save.story.ch1.step,6);
+    assert.equal(s.save.player.currentTargetId,'helix');
     assert.ok(!s.storyGroup);
     assert.equal(s.lines.filter(l=>l===STORY_LINES.leave.text.en).length,1);
     s.banners.length=0;
@@ -296,21 +325,25 @@ for(const evade of [false,true])test('seed 4242 · skipped tutorial · '+(evade?
     s=reload(s,7);
     await s.launch();
     jump(s,'verge-meridian-point');
+    s.selectTarget('location','gatehouse-twelve','map');
     s.dockAt('gatehouse-twelve',true);
     assert.deepEqual(talk(s,'relay-clerk',7),[evade?'absent':'detained','tag']);
-    await s.launch();
-    park(s,RELAY);
+    assert.ok(await s.launch());
+    checkRelayDeparture(s,evade);
     tick(s,120);
     s=reload(s,7);
     assert.ok(s.save.story.ch1.tagRead>1.9);
     tick(s,181);
     assert.ok(!s.relayPatrol);
     s=reload(s,8);
+    assert.equal(s.save.world.plannedDestinationId,MEETING);
     jump(s,'meridian-verge-point');
+    assert.equal(s.save.player.currentTargetId,MEETING);
     park(s,MEETING,750);
     tick(s,2);
     checkEntry(s,s.storyGroup,4);
     assert.equal(s.storyGroup[1].variant,'siege');
+    assert.equal(s.save.player.currentTargetId,MEETING,'the courier does not take over the site lock');
     assert.ok(!s.save.story.ch1.scene.attacked);
     const guard=s.storyGroup[1];
     hitMount(s,guard,0);

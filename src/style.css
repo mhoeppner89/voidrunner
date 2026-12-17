@@ -388,6 +388,22 @@ button.compact {
   transition: transform 50ms linear;
 }
 
+#mission-markers {
+  position:absolute; inset:0; z-index:6; pointer-events:none; overflow:hidden;
+  color:#ffda8b; filter:drop-shadow(0 1px 1px #000) drop-shadow(0 0 1px #000);
+}
+#mission-markers div, #mission-markers i, #mission-markers span { position:absolute; top:0; left:0; }
+#mission-markers i { width:10px; height:10px; margin:-5px; border:2px solid currentColor; }
+#mission-markers .edge i {
+  width:16px; height:16px; margin:-8px; border:0; background:currentColor;
+  clip-path:polygon(50% 0,100% 100%,50% 70%,0 100%);
+}
+#mission-markers span {
+  transform:translate(-50%,-50%); white-space:nowrap; font:700 11px/14px monospace;
+  display:flex; gap:5px; max-width:204px;
+}
+#mission-markers b { overflow:hidden; text-overflow:ellipsis; }
+#mission-markers small { font:inherit; }
 .target-bracket.shake-tracking, .target-edge-pointer.shake-tracking { transition: none; }
 
 .target-bracket i {

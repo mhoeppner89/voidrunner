@@ -7,7 +7,7 @@ import {LOCATIONS} from './data.js';
 import {isTutorialActive} from './tutorialCampaign.js';
 import {memoryEncounterOpen} from './careerMemory.js';
 import {formation,snapshot,restoreShip,startBattle} from './careerWaves.js';
-import {normalizeStory,storyObjective,CLERK,ambush,CALL_DELAY,COPY,HOME,READ_SECONDS,RELAY,STORY_LINES,KEY,TAG_READ,WRECKS,MEETING,EXTRACTION,SPOOL,COVER} from './storyCampaign.js';
+import {normalizeStory,storyObjective,storyDestination,CLERK,ambush,CALL_DELAY,COPY,HOME,READ_SECONDS,RELAY,STORY_LINES,KEY,TAG_READ,WRECKS,MEETING,EXTRACTION,SPOOL,COVER} from './storyCampaign.js';
 import {getLanguage,t} from './i18n.js';
 
 function transmit(s,key,name,relation='story-friend',ship){
@@ -74,6 +74,7 @@ function tickRelay(s,c,dt){
             c.step=8;
             delete c.tag;
             delete c.tagRead;
+            s.selectTarget('location',storyDestination(s.save),'automatic');
             s.audio.play('confirm');
             banner(s,'Breakwater Jump Point','An unregistered ship met the raiders here.');
             s.persistSave();
@@ -97,6 +98,7 @@ function tickRelay(s,c,dt){
         c.read=READ_SECONDS;
         c.step=4;
         if(!s.save.world.scannedNodes.includes(RELAY))s.save.world.scannedNodes.push(RELAY);
+        s.selectTarget('location',CLERK,'automatic');
         s.setMonitorStatus(t('RELAY LOG SAVED'));
         s.audio.play('confirm');
         s.persistSave();
@@ -124,6 +126,7 @@ const field=new Vector3(...LOCATIONS[WRECKS].position);
 const meeting=new Vector3(...LOCATIONS[MEETING].position);
 const wreck=GRAVEYARD_MODEL_WRECKS.find(w=>w.class==='battleship');
 const flagshipCenter=new Vector3(...wreck.local).add(field);
+export const FLAGSHIP_POSITION=flagshipCenter.toArray();
 const nose=new Vector3(0,0,-1);
 
 function banner(s,title,line){
@@ -279,7 +282,6 @@ function beginScene(s,c){
     if(flagship)group.push(cutter(s,-1),cutter(s,1));
     s.storyGroup=group;
     c.scene={elapsed:0,attacked:false};
-    s.selectTarget('ship',target.id,'auto');
     if(flagship){
         transmit(s,'warning',target.name,'hostile',target);
         banner(s,'Flagship wreck','Get clear of the wreck.');
@@ -403,6 +405,8 @@ export const StoryRuntimeMethods={
         if(lead)transmit(this,'leave',lead.name,'hostile',lead);
         dismissGroup(this,c);
         c.step=6;
+        if(this.save.player.currentTargetId===WRECKS && !this.autopilot)
+            this.selectTarget('location','helix','automatic');
         banner(this,'Core removed','Take the log back to Helix.');
         this.persistSave();
     },
@@ -544,6 +548,7 @@ export const StoryRuntimeMethods={
         delete c.cover;
         delete c.clearedRaid;
         c.step=7;
+        if(!this.save.player.currentTargetId && !this.autopilot)this.selectTarget('location','helix','automatic');
         this.ui.setObjectiveStrip?.(null);
         banner(this,c.paulDead?'Paul is dead':'Paul is safe',storyObjective(this.save));
         this.publishCampaignWing();

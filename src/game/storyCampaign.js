@@ -95,9 +95,22 @@ function validActor(h){
 const bounded=(value,max)=>Number.isFinite(value)?Math.min(max,Math.max(0,value)):0;
 const vector=(v,n=3)=>Array.isArray(v)&&v.length===n&&v.every(Number.isFinite);
 
+// The destination stays charted even when the pilot drops the flight lock.
+// Combat scenes use the site, never a live enemy as their navigation fix.
+export function storyDestination(save){
+    const c=save.story?.ch1;
+    switch(c?.step){
+        case 1: case 6: case 9: return 'helix';
+        case 2: case 4: return CLERK;
+        case 3: return RELAY;
+        case 5: return WRECKS;
+        case 7: return c.tag ? RELAY : c.briefed ? CLERK : 'helix';
+        case 8: return MEETING;
+    }
+}
 const objectives=[
     null,'Mara wants to talk at Helix.','Find the relay log at Gatehouse Twelve, Meridian.',
-    'Read the old relay buoy near the Meridian gate.','Take the relay header to Tamsin at Gatehouse Twelve.',
+    'Lock onto the old relay buoy in Meridian to read its log.','Take the relay header to Tamsin at Gatehouse Twelve.',
     "Find the flagship's comms core in the Mourning Line.",'Take the log back to Helix.',
     'Talk to Mara at Helix.','Find the unregistered transponder at Breakwater Jump Point.',
     'Meet Rin and Mara in the Helix bar.',null,'The relay says four minutes are missing.',
@@ -107,7 +120,7 @@ export function storyObjective(save){
     if(c?.step===5 && c.scene)return 'Get clear of the wreck.';
     if(c?.step===6 && c.enginesOut && !c.paulDead)return 'Cover Paul until he reaches the wrecks.';
     if(c?.step===6 && c.raid)return 'Drive off the unmarked ships.';
-    if(c?.step===7 && c.tag)return 'Read Tamsin’s note on the old relay buoy.';
+    if(c?.step===7 && c.tag)return 'Lock onto the old relay buoy in Meridian to read Tamsin’s note.';
     if(c?.step===7 && c.briefed)return 'Ask for Tamsin at Gatehouse Twelve.';
     if(c?.step===8 && c.scene)return 'Disable the courier’s engines before it jumps.';
     return objectives[c?.step];

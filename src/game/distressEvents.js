@@ -643,6 +643,9 @@ export const DistressMethods = {
             destroyed: ship.hull <= 0 || ship.captured === true,
             surrendered: Boolean(ship.surrendered && !ship.fleeing),
         };
+        // A collision can displace the waiting freighter. Keep the journal,
+        // radio range and return waypoint on the same ship as the handover.
+        if (active.variant === 'jettison' && ship.distressNeutral) active.position = snapshot.position;
         const index = active.actors.findIndex(actor => actor.key === snapshot.key);
         if (index < 0) active.actors.push(snapshot);
         else active.actors[index] = snapshot;
@@ -830,7 +833,6 @@ export const DistressMethods = {
             if (entry.jump) {
                 ship.careerJump = true;
                 if (hostileAtEntry && (active.variant !== 'convoy' || active.phase === 'involved')) this.stageHunterGroup(ship);
-                if (entry.key === 'mark' && !this.save.player.currentTargetId) this.save.player.currentTargetId = ship.id;
             }
             if (!active.force && !snapshot && !warrant && ship.hostile && entry.role === 'pirate'
                 && active.variant !== 'convoy' && !ship.poweredDown) this.stageHunterGroup(ship);
@@ -1406,7 +1408,7 @@ export const DistressMethods = {
         }
         if (active.variant === 'jettison') {
             const remaining = eventWrecks(this, active).reduce((sum, wreck) => sum + (wreck.contents?.length ?? 0), 0);
-            if (active.force && active.phase === 'involved' && !active.progress.keep && !active.progress.returnClear
+            if (active.phase === 'involved' && !active.progress.keep && !active.progress.returnClear
                 && !forcePending(active) && !eventRaiders(this,active).length) {
                 active.progress.returnClear = true;
                 this.setDistressMonitor(active);
@@ -1559,19 +1561,26 @@ export const DistressMethods = {
     // Every distress event introduces itself before it starts: once the pilot
     // flies into comms range the channel opens with the scenario card and its
     // choices — accept the escort, answer the wreck, scan the trap, agree a
-    // power transfer. One auto-hail per event; closing the panel without
+    // power transfer. One auto-hail per decision; closing the panel without
     // deciding leaves the journal action live for a pilot who wants it back.
     // A panel already open, a docked hull or an unrelated firefight defers the
     // hail to a later tick instead of burning it.
     maybeBriefDistress(active, now) {
-        if (active.phase !== 'discovered' || active.progress?.method) return;
-        if (active.progress?.briefedAt) return;
+        // Recovering the cargo and clearing the last wave can happen in
+        // either order. The return is a second decision, independent of the
+        // arrival briefing. Later leaves the conversation in the journal.
+        const returning = active.variant === 'jettison' && active.phase === 'involved';
+        if (returning) {
+            if (active.progress.keep || !active.progress.returnClear || active.progress.returnHailed
+                || eventWrecks(this,active).some(w => w.contents.length)
+                || !distressSetup(active.variant,active.setup).containers.every(e => (this.save.player.cargo[e.commodity] ?? 0) >= e.quantity)) return;
+        } else if (active.phase !== 'discovered' || active.progress?.method || active.progress?.briefedAt) return;
         if (this.ui?.adventure || this.missionCommsActive?.()) return;
         if (this.save.player.dockedAt || this.playerDocking || this.galaxyJump || this.autopilot) return;
         // Power and repair handovers only work inside their own envelope, so the
         // card waits until the pilot is close enough to act on it. This is the
         // cheapest gate, so it runs before the roster and ship scans.
-        const range = active.variant === 'power' ? DISTRESS_TRANSFER_RANGE
+        const range = returning || active.variant === 'power' ? DISTRESS_TRANSFER_RANGE
             : active.variant === 'disabled' ? DISTRESS_REPAIR_RANGE
                 : DISTRESS_ANSWER_RANGE;
         if (distance(active.position, this.save.player.position) > range) return;
@@ -1584,7 +1593,8 @@ export const DistressMethods = {
         if (this.ships.some(ship => ship.hull > 0 && ship.hostile && !ship.distressActor && near(ship.position, this.save.player.position, 2400))) return;
         // World time can legitimately be 0, so the "already briefed" stamp
         // needs an epsilon to stay truthy on a fresh session.
-        active.progress.briefedAt = now + 1e-6;
+        if (returning) active.progress.returnHailed = true;
+        else active.progress.briefedAt = now + 1e-6;
         this.hailDistress(active);
     },
 
@@ -1643,7 +1653,7 @@ export const DistressMethods = {
                         return {ok: false};
                     }
                     this.retargetDistress(active);
-                    this.save.player.currentTargetId = eventRaiders(this,active)[0]?.id;
+                    this.save.player.currentTargetId = active.id;
                     this.snapshotDistressActors(active);
                 } else return {ok: false};
                 active.phase = 'involved';
@@ -1835,7 +1845,13 @@ export const DistressMethods = {
             }
             case 'handover': {
                 if (active.variant !== 'jettison' || active.phase !== 'involved' || active.progress.keep
-                    || active.force && (!active.progress.returnClear || gap > DISTRESS_TRANSFER_RANGE)) return {ok:false};
+                    || forcePending(active) || eventRaiders(this,active).length
+                    || active.force && !active.progress.returnClear) return {ok:false};
+                const caller = liveEventShips(this,active,h=>h.distressNeutral)[0];
+                if (!caller || !near(caller.position,this.save.player.position,DISTRESS_TRANSFER_RANGE)) {
+                    this.setDistressMonitor(active);
+                    return {ok:false};
+                }
                 const cargo = this.save.player.cargo ?? {};
                 if (!setup.containers.every(entry => (cargo[entry.commodity] ?? 0) >= entry.quantity)) {
                     this.setMonitorStatus?.(distressText(['Dir fehlt ein Teil der Fracht.', 'You are missing part of the cargo.']), 4200);

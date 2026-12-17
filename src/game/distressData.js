@@ -1053,8 +1053,7 @@ export function distressObjective(active, save) {
                 if (active.progress?.keep === true) return ['Fracht behalten · zurück zum Dock', 'Keep the cargo · return to dock'];
                 const holds = (data.containers ?? []).every(entry => (save?.player?.cargo?.[entry.commodity] ?? 0) >= entry.quantity);
                 if (holds && active.force && !active.progress.returnClear) return ['Fracht an Bord · Überfall', 'Cargo aboard · under attack'];
-                if (holds && active.force) return [`Frachtübergabe · ≤${DISTRESS_TRANSFER_RANGE} km`, `Cargo return · ≤${DISTRESS_TRANSFER_RANGE} km`];
-                if (holds) return ['Fracht zurückgeben · Notruf beantworten', 'Return the cargo · answer the call'];
+                if (holds) return [`Übergabe ≤${DISTRESS_TRANSFER_RANGE} km · ${call(active)} anfunken`, `Return ≤${DISTRESS_TRANSFER_RANGE} km · hail ${call(active)}`];
             }
             return [`Container bergen · ${Math.max(0, remaining)}/${total} übrig`, `Recover containers · ${Math.max(0, remaining)}/${total} left`];
         }
@@ -1510,7 +1509,7 @@ export function distressDialogue(conversationId, save) {
                 node.text = [`${call(active)}: „${remaining > 0 ? 'Die Container treiben noch da draußen.' : holds ? 'Du hast alles beisammen. Bringst du es zurück?' : 'Da fehlt noch ein Teil. Wir warten.'}“`,
                     `${call(active)}: “${remaining > 0 ? 'The containers are still out there.' : holds ? 'You have all of it. Are you bringing it back?' : 'Some of it is still missing. We are waiting.'}”`];
                 node.choices = [
-                    ...(holds && (!active.force || active.progress.returnClear) ? [choice([`Fracht zurückgeben · ${data.returnPayment.toLocaleString(getLanguage() === 'de' ? 'de-DE' : 'en-US')} cr.`, `Hand over cargo · ${data.returnPayment.toLocaleString(getLanguage() === 'de' ? 'de-DE' : 'en-US')} cr.`], 'handover')] : []),
+                    ...(holds && distance <= DISTRESS_TRANSFER_RANGE && (!active.force || active.progress.returnClear) ? [choice([`Fracht zurückgeben · ${data.returnPayment.toLocaleString(getLanguage() === 'de' ? 'de-DE' : 'en-US')} cr.`, `Hand over cargo · ${data.returnPayment.toLocaleString(getLanguage() === 'de' ? 'de-DE' : 'en-US')} cr.`], 'handover')] : []),
                     ...(remaining === 0 ? [choice(distressChoiceLabel(active, 'keep', ['Behalten.','Keep it.']), 'keep')] : []),
                     choice(['Später.','Later.'], 'close'),
                     choice(['Ich fliege weiter.','I am moving on.'], 'withdraw'),

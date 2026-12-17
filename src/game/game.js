@@ -4,8 +4,9 @@ import {fighting, fleetRoom, fleetReady, joinFleet, FLEET_LIVE_CAP, FLEET_LINES}
 import {EJECTION_CHANCE, CAPTURE_BOUNTY_MULTIPLIER, civilian, canEject, launchPod, abandonHull, escapePodExpired, checkpointEjections, restoreEjections} from './careerEjection.js';
 export {CAPTURE_BOUNTY_MULTIPLIER};
 import {gateNormal,GATE_APERTURE,fitsGate,gateRun,gateWaypoint} from './gateGeometry.js';
-import {StoryRuntimeMethods} from './storyRuntime.js';
-import {COPY,SCRIP,storyCargo,HOME,RELAY,READ_SECONDS,TAG_READ} from './storyCampaign.js';
+import {missionGoals,missionMarkers,missionObjects,missionPickup,missionShip,missionWreck} from './missionMarkers.js';
+import {FLAGSHIP_POSITION,StoryRuntimeMethods} from './storyRuntime.js';
+import {COPY,SCRIP,storyCargo,storyDestination,CLERK,WRECKS,HOME,RELAY,READ_SECONDS,TAG_READ} from './storyCampaign.js';
 import {groupSize, groupCount} from './warrantPlan.js';
 import {formation, tickRaidReserve, cancelReserve, checkPortRaid, checkpointBattle, interruptedBattle, leaveBattle, resolveBattleSlot, startBattle, suspendBattle, tickBattle} from './careerWaves.js';
 import { VoiceChannel } from './voiceChannel.js';
@@ -7060,73 +7061,9 @@ export class GameSession extends FieldCollision {
             .filter((entry) => entry.hostile && entry.hull > 0 && shipSeen(entry))
             .sort(byDistance)
             .map((entry) => ({ kind: 'ship', id: entry.id, position: entry.position, name: entry.name }));
-        // Tier 2 — mission goals: the thing each active contract points at (the
-        // warrant target ship, or the destination POI to fly to).
-        const goals = [];
-        const tutorialTarget = this.tutorialFieldTarget();
-        if (tutorialTarget) goals.push(tutorialTarget);
-        for (const mission of this.save.activeMissions) {
-            if (mission.kind === 'bounty') {
-                const target = this.ships.find((entry) => entry.missionId === mission.id && !(entry.nestId && entry.surrendered) && entry.hull > 0);
-                // Warrant ships are still ships: they follow the visibility
-                // gate. Only POIs stay selectable at any distance.
-                if (target && shipSeen(target))
-                    goals.push({ kind: 'ship', id: target.id, position: target.position, name: target.name });
-                // Before the warrant ship is spawned, the goal is the POI to
-                // fly to — so target cycling still points you somewhere.
-                else if (mission.targetZone && Object.prototype.hasOwnProperty.call(LOCATIONS, mission.targetZone)) {
-                    const location = LOCATIONS[missionTargetId(this.save, mission)];
-                    goals.push({ kind: 'location', id: location.id, position: location.position, name: location.name });
-                }
-            }
-            else if (mission.kind === 'mining') {
-                // A claim contract points at the rock until it's dry, then at the
-                // return dock. Before the pilot reaches the Shattered Crown the goal is
-                // the field itself, so target cycling still gives a fly-to point.
-                const doneMining = (mission.mined ?? 0) >= mission.quantity;
-                if (doneMining || !mission.claimNodeId) {
-                    const destination = LOCATIONS[mission.destination];
-                    goals.push({ kind: 'location', id: mission.destination, position: destination.position, name: destination.name });
-                }
-                else if (this.activeInstanceId === 'shardbelt') {
-                    const claim = this.asteroids.find((node) => node.id === mission.claimNodeId && node.remaining > 0);
-                    if (claim)
-                        goals.push({ kind: 'asteroid', id: claim.id, position: claim.position, name: `Claim: ${mission.claimName ?? claim.id}`, scanned: claim.scanned });
-                }
-                else {
-                    goals.push({ kind: 'location', id: 'shardbelt', position: LOCATIONS.shardbelt.position, name: LOCATIONS.shardbelt.name });
-                }
-            }
-            else if (mission.kind === 'salvage') {
-                const doneSalvaging = (mission.salvaged ?? 0) >= mission.quantity;
-                if (doneSalvaging || !mission.targetNodeId) {
-                    const destination = LOCATIONS[mission.destination];
-                    goals.push({ kind: 'location', id: mission.destination, position: destination.position, name: destination.name });
-                }
-                else if(mission.targetNodeId===PICKET_LOCKER){
-                    const site=LOCATIONS[PICKET_LOCKER];
-                    goals.push({kind:'location',id:site.id,position:site.position,name:site.name});
-                }
-                else if (this.activeInstanceId === (mission.targetZone ?? 'mourning-line')) {
-                    const wreck = this.wreckNodes.find((node) => node.id === mission.targetNodeId && node.remaining > 0);
-                    if (wreck)
-                        goals.push({ kind: 'wreck', id: wreck.id, position: wreck.position, name: t('Recovery: {wreck}', { wreck: mission.targetName ?? wreck.name }), scanned: wreck.scanned });
-                }
-                else {
-                    const field = LOCATIONS[mission.targetZone] ?? LOCATIONS['mourning-line'];
-                    goals.push({ kind: 'location', id: field.id, position: field.position, name: field.name });
-                }
-            }
-            else if (mission.destination && Object.prototype.hasOwnProperty.call(LOCATIONS, mission.destination)) {
-                const location = LOCATIONS[mission.destination];
-                goals.push({ kind: 'location', id: mission.destination, position: location.position, name: location.name });
-            }
-        }
-        for (let index = 0; index < goals.length; index += 1) {
-            const goal = goals[index];
-            if (goal.kind === 'location' && LOCATIONS[goal.id]?.systemId !== this.save.player.systemId)
-                goals[index] = this.localNavigationTarget(goal.id) ?? goal;
-        }
+        // Tier 2 — charted objectives. A visible warrant is already in
+        // the opponents list. Its site remains available if contact is lost.
+        const goals = missionGoals(this);
         // Tier 3 — everything else: traffic, deposits, wrecks, and POIs.
         // Scanned deposits/wrecks cycle before unscanned ones (a scan already
         // invested makes them the priority), then nearest first.
@@ -7164,14 +7101,19 @@ export class GameSession extends FieldCollision {
             others.push({ kind: 'location', id, position: location.position, name: location.name });
         }
         others.sort((a, b) => Number(Boolean(b.scanned)) - Number(Boolean(a.scanned)) || byDistance(a, b));
-        return [...opponents, ...goals, ...others];
+        return [...opponents, ...goals, ...others.filter(entry=>!goals.some(goal=>goal.id===entry.id))];
+    }
+    locationTarget(location) {
+        if(location.id===WRECKS && this.save.story?.ch1.step===5)
+            return {kind:'location',id:WRECKS,position:FLAGSHIP_POSITION,name:t('Flagship wreck')};
+        return {kind:'location',id:location.id,position:location.position,name:location.name};
     }
     localNavigationTarget(destinationId) {
         const destination = LOCATIONS[destinationId];
         if (!destination)
             return undefined;
         if (destination.systemId === this.save.player.systemId)
-            return { kind: 'location', id: destination.id, position: destination.position, name: destination.name };
+            return this.locationTarget(destination);
         const plan = planRoute({systemId:this.save.player.systemId}, destinationId, {discoveredRouteIds:this.save.world.discoveredRouteIds});
         const jumpPoint = LOCATIONS[plan?.nextJumpPointId];
         if (!plan?.ok || !jumpPoint)
@@ -7254,11 +7196,11 @@ export class GameSession extends FieldCollision {
             this.save.world.plannedDestinationId = null;
             this.changeNavTarget(locationId);
             this.updateAssetWarmup(true);
-            target = { kind, id: locationId, position: location.position, name: location.name };
+            target = this.locationTarget(location);
         }
         else if (kind === 'ship') {
             const ship = this.ships.find((entry) => entry.id === id && entry.hull > 0);
-            if (ship && (this.canTargetShip(ship) || source==='visual' && inGas(this,this.save.player.position) && this.visualVeilTrack(ship))) {
+            if (ship && (missionShip(this,ship) || this.canTargetShip(ship) || source==='visual' && inGas(this,this.save.player.position) && this.visualVeilTrack(ship))) {
                 this.save.player.mode = 'combat';
                 target = { kind, id, position: ship.position, name: ship.name };
             }
@@ -7383,6 +7325,7 @@ export class GameSession extends FieldCollision {
         const player = vec(this.save.player.position);
         const ship = this.ships.find((entry) => entry.id === id && entry.hull > 0);
         if (ship) {
+            if (missionShip(this,ship)) return;
             const shipPosition = vec(ship.position, this.tmpRadarPos);
             const distance = player.distanceTo(shipPosition);
             if (ship.jumpPursuit || distance > this.lockTrackedRange(ship)) {
@@ -7401,21 +7344,22 @@ export class GameSession extends FieldCollision {
             }
             return;
         }
-        // Anchored targets (deposits, wrecks, pickups) hold only while they're
-        // inside the sensor horizon: flying away drops the lock so the marker
-        // doesn't linger on the map. Depletion already clears via getTargetRef.
+        // Only ordinary salvage and resources lose their lock at the
+        // sensor horizon. Depletion still invalidates an objective normally.
         const asteroid = this.asteroids.find((entry) => entry.id === id && entry.remaining > 0);
+        if (asteroid && this.activeMiningClaim(id)) return;
         if (asteroid && this.activeInstanceId === 'shardbelt' && player.distanceTo(vec(asteroid.position)) > stats.radarRange) {
             this.clearTarget();
             return;
         }
         const wreck = this.wreckNodes.find((entry) => entry.id === id && (entry.remaining > 0 || !entry.combatLoot));
+        if (wreck && (this.activeSalvageClaim(id) || missionWreck(this,id))) return;
         if (wreck && (wreck.combatLoot || this.activeInstanceId === (wreck.instanceId ?? 'mourning-line')) && player.distanceTo(vec(wreck.position)) > stats.radarRange) {
             this.clearTarget();
             return;
         }
         const pickup = this.pickups.find((entry) => entry.id === id && entry.life > 0 && !(entry.launch?.age<0));
-        if (pickup && player.distanceTo(this.pickupStore.getPos(pickup.slot, this.tmpP0)) > stats.radarRange)
+        if (pickup && !missionPickup(pickup) && player.distanceTo(this.pickupStore.getPos(pickup.slot, this.tmpP0)) > stats.radarRange)
             this.clearTarget();
         // Race gates are mission anchors: the lock holds at any distance while
         // the entry is live (endRaceField invalidates it via raceGateTarget).
@@ -7452,7 +7396,7 @@ export class GameSession extends FieldCollision {
         if (Object.prototype.hasOwnProperty.call(LOCATIONS, id) && LOCATIONS[id].systemId === this.save.player.systemId) {
             const locationId = id;
             const location = LOCATIONS[locationId];
-            return { kind: 'location', id: locationId, position: location.position, name: location.name };
+            return this.locationTarget(location);
         }
         const ship = this.ships.find((entry) => entry.id === id && entry.hull > 0);
         if (ship) {
@@ -15400,7 +15344,10 @@ export class GameSession extends FieldCollision {
             // pilot's selection (or a later in-flight unlock) alone. After a
             // delivery, continue with the next load if no other course was set.
             if (!player.currentTargetId && !isTutorialGuided(this.save) && !player.raceReturn) {
-                if (world.plannedSystemId && LOCATIONS[player.navTargetId]?.kind === 'jump-point') {
+                const story = storyDestination(this.save);
+                if (story && story !== locationId && (locationId === CLERK || locationId === 'helix') && !world.plannedSystemId) {
+                    this.selectTarget('location', story, 'automatic');
+                } else if (world.plannedSystemId && LOCATIONS[player.navTargetId]?.kind === 'jump-point') {
                     // Selecting the gate as a new destination would erase the rest of the route.
                     this.applyTarget({ kind: 'location', id: player.navTargetId });
                 } else {
@@ -16695,8 +16642,10 @@ export class GameSession extends FieldCollision {
             t = Math.min(t, halfH / vy);
         else if (vy < -0.0001)
             t = Math.min(t, -halfH / vy);
-        if (!Number.isFinite(t))
-            t = 1;
+        if (!Number.isFinite(t)) {
+            // A target exactly aft has no horizontal bearing.
+            vx=0; vy=halfH; t=1;
+        }
         const angle = Math.atan2(vy, vx);
         const edge=out??{};
         edge.x=cx+vx*t;edge.y=cy+vy*t;edge.angleDeg=(angle*180)/Math.PI+90;
@@ -16730,7 +16679,7 @@ export class GameSession extends FieldCollision {
                 const playerInv = quat(this.save.player.rotation, this.tmpRadarInv).invert();
                 const targetLocal = targetForward.applyQuaternion(playerInv);
                 const heading = Math.atan2(targetLocal.x, -targetLocal.z);
-                const identified = Boolean(ship.identifiedByPlayer || ship.scanned);
+                const identified = Boolean(ship.identifiedByPlayer || ship.scanned || missionShip(this,ship));
                 hudTarget = {
                     kind: 'ship',
                     name: identified ? ship.name : t('UNRESOLVED CONTACT'),
@@ -16882,7 +16831,7 @@ export class GameSession extends FieldCollision {
                 const range = signal ? signalScanDistance(location, this.save.player.position) : distance;
                 hudTarget = {
                     kind: 'location',
-                    name: target.id===RELAY?t(location.name):signal?.name ?? location.name,
+                    name: target.id===RELAY?t(location.name):signal?.name ?? target.name,
                     readout: target.id===RELAY && (this.save.story?.ch1.step===3 || this.save.story?.ch1.tag)
                         ? t('RELAY LOG · {percent}%',{percent:Math.floor(100*(this.save.story.ch1.tag?(this.save.story.ch1.tagRead??0)/TAG_READ:this.save.story.ch1.read/READ_SECONDS))})
                         : signal?.state === 'unknown'
@@ -17000,6 +16949,7 @@ export class GameSession extends FieldCollision {
             handlingPercent: Math.round(this.flightLoadScale(cargo) * 100),
             zone: this.zoneLabel(this.getWorldZone(player)),
             target: hudTarget,
+            missionMarkers: missionMarkers(this),
             speaker: this.commsSpeakerHud(),
             dockPrompt,
             rackProgress: this.rackProgress??0,
@@ -17050,6 +17000,7 @@ export class GameSession extends FieldCollision {
                 visible: true,
             })),
             navLocationIds: this.currentNavLocationIds(),
+            storyDestination: storyDestination(this.save),
             plannedSystemId: this.save.world.plannedSystemId,
             plannedDestinationId: this.save.world.plannedDestinationId,
             playerPosition: [...this.save.player.position],
@@ -17059,6 +17010,8 @@ export class GameSession extends FieldCollision {
         };
         if (this.save.player.dockedAt) return { ...chart, contacts: [], autopilotAvailable: true };
         const contacts = [];
+        const objects = missionObjects(this);
+        const objectIds = new Set(objects.map(o=>o.id));
         const storm=this.activeInstanceId==='thunderhead-deck';
         const tutorialTarget = this.tutorialFieldTarget();
         const player = vec(this.save.player.position);
@@ -17076,14 +17029,16 @@ export class GameSession extends FieldCollision {
             if (!force && distance > range)
                 return undefined;
             relative.applyQuaternion(inverse);
+            // Preserve bearing when a known point lies outside the chart.
+            const scale=Math.max(range,Math.hypot(relative.x,relative.z));
             return {
                 kind,
                 id,
                 name,
                 subtitle,
                 distance,
-                x: clamp(relative.x / range, -1, 1),
-                y: clamp(relative.z / range, -1, 1),
+                x: relative.x / scale,
+                y: relative.z / scale,
                 // Elevation angle — vertical offset over the true 3D distance —
                 // the same distance-aware normalization the radar uses, so the
                 // chart's out-of-plane cue shrinks as a marker recedes and
@@ -17097,8 +17052,14 @@ export class GameSession extends FieldCollision {
         // Selected lock first, then scanned deposits/wrecks above unscanned,
         // then nearest first.
         const prioritize = (a, b) => Number(b.selected) - Number(a.selected) || Number(Boolean(b.scanned)) - Number(Boolean(a.scanned)) || a.distance - b.distance;
+        for(const goal of objects){
+            if(goal.id===tutorialTarget?.id)continue;
+            const contact=buildContact(goal.kind,goal.id,goal.name,t('MISSION OBJECTIVE'),goal.position,shipRange,false,goal.scanned,true);
+            contact.claim=true;
+            contacts.push(contact);
+        }
         for (const ship of this.ships) {
-            if (ship.hull <= 0 || ship.jumpPursuit)
+            if (ship.hull <= 0 || ship.jumpPursuit || objectIds.has(ship.id))
                 continue;
             if(storm&&player.distanceTo(this.tmpRadarPos.fromArray(ship.position))>this.lockTrackedRange(ship))continue;
             // Mirror the radar's staged contact: a faint return can be plotted
@@ -17116,7 +17077,7 @@ export class GameSession extends FieldCollision {
             // A distress beacon surfaces the source even beyond the normal
             // horizon: the nav map shows it at its true position (clamped to
             // the frame) so the pilot can see where the attack is happening.
-            const distressActive = this.save.world.time < (ship.distressUntil ?? 0);
+            const distressActive = !ship.hostile && this.save.world.time < (ship.distressUntil ?? 0);
             if (!seen && !tracked && !ghost) {
                 if (distressActive) {
                     const beacon = buildContact('ship', ship.id, ship.name, `${this.shipRoleLabel(ship)} · ${t('DISTRESS CALL')}`, ship.position, shipRange, ship.hostile, false, true);
@@ -17168,7 +17129,7 @@ export class GameSession extends FieldCollision {
         {
             const claimNodes = new Set(this.activeSalvageClaims().map((mission) => mission.targetNodeId));
             const wrecks = this.wreckNodes
-                .filter((node) => node.remaining > 0 && !claimNodes.has(node.id) && node.id !== tutorialTarget?.id)
+                .filter((node) => node.remaining > 0 && !claimNodes.has(node.id) && !objectIds.has(node.id) && node.id !== tutorialTarget?.id)
                 .filter(node=>node.combatLoot?node.systemId===this.save.player.systemId&&(!node.sensorRange||node.id===this.save.player.currentTargetId||player.distanceTo(vec(node.position))<node.sensorRange):this.activeInstanceId===(node.instanceId ?? 'mourning-line'))
                 .map((node) => buildContact('wreck', node.id, node.name, node.scanned ? (SCAN_COMMODITY_LABELS[node.salvage] ?? COMMODITIES[node.salvage].name.toUpperCase()) : 'UNSCANNED WRECK', node.position, wreckRange, false, node.scanned))
                 .filter((contact) => Boolean(contact))
@@ -17180,7 +17141,7 @@ export class GameSession extends FieldCollision {
         // any crate inside the sensor horizon, capped so a busy furball
         // doesn't flood the contact list.
         const pickups = this.pickups
-            .filter((pickup) => pickup.life > 0 && !(pickup.launch?.age<0) && pickup.id !== tutorialTarget?.id)
+            .filter((pickup) => pickup.life > 0 && !(pickup.launch?.age<0) && !objectIds.has(pickup.id) && pickup.id !== tutorialTarget?.id)
             .map((pickup) => buildContact('pickup', pickup.id, this.pickupLabel(pickup), this.pickupDetail(pickup), tuple(this.pickupStore.getPos(pickup.slot, this.tmpP0)), stats.radarRange))
             .filter((contact) => Boolean(contact))
             .sort(prioritize)

@@ -357,7 +357,10 @@ function arrive(session,battle,specs,anchor) {
         if(spec.arenaHunter)ship.arenaHunter=true;
         if(session.arenaStage?.siteId==='thunderhead-deck')ship.batteryStation=[...ship.position];
         if (ship.hostile) flight.push(ship);
-        if(spec.primary)battle.target=ship;
+        if(spec.primary){
+            battle.target=ship;
+            battle.objectiveSite=[...ship.position];
+        }
         if(spec.attackObjective){ship.arenaObjectiveAttacker=true;ship.targetId=battle.target?.id;}
     }
     if(battle.fleet){

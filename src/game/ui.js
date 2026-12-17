@@ -26,7 +26,7 @@ import {MAX_RUN_WINGMEN,PLAYER_FLYABLE_HULLS} from './shipPool.js';
 import { dealerOpen, dealerPrice, COMMODITIES, CONCORD_CAPITAL_CLASSES, DOCK_LOCATION_IDS, EQUIPMENT, FACTION_NAMES, GUILD_NAMES, GUILD_RANK_NAMES, guildStanding, dockArtId, LOCATIONS, SHIPS, SYSTEM_MAP_EXTENT, commodityIds, displaySpeed, navLocationIdsForSystem, routeDistanceBetween, ROUTE_DISTANCE_SCALE } from './data.js';
 import { GALAXY_SECTORS, JUMP_ROUTES, SYSTEMS, planRoute, routeAvailable } from './galaxy.js';
 import { cargoCapacity, cargoFree, cargoMass, currentProfitableRoutes, denPrice, knownMarketQuotes, liveBid, quoteCommodityTrade, SYNDICATE_DEN_FAVOR } from './economy.js';
-import { formatCredits, formatDuration, formatNumber } from './random.js';
+import { clamp, formatCredits, formatDuration, formatNumber } from './random.js';
 import { equipmentUnlocked, getEffectiveShipStats, dockServiceQuote, repaintCost } from './shipStats.js';
 import { AMMO_CAPACITY, WEAPON_ORDER, WEAPONS, TRACKING_LASER, LAUNCHERS, weaponForOutfit, launcherForOutfit, weaponRange, weaponShotDamage, weaponIdForOutfit, launcherMagazineEntries, weaponOwned } from './weapons.js';
 import {crewAvailable, crewOffers, wingSeats, eligibleHulls, deductible, wingPurchase} from './careerCrew.js';
@@ -2157,6 +2157,7 @@ export class GameUI {
           <div id="race-flight-vector" class="race-flight-vector is-hidden" aria-hidden="true"><svg viewBox="0 0 32 32"><g class="flight-vector-ring"><circle cx="16" cy="16" r="6"/><path d="M2 16h8M22 16h8M16 2v8"/></g><path class="flight-vector-arrow" d="M8 20l8-10 8 10"/></svg></div>
           <div id="capital-markers" aria-hidden="true">${'<i hidden></i>'.repeat(CAPITAL_MARKER_COUNT)}</div>
           <div id="ordnance-markers" aria-hidden="true">${'<i hidden></i>'.repeat(ORDNANCE_MARKER_LIMIT)}${'<s hidden></s>'.repeat(ORDNANCE_MARKER_LIMIT)}</div>
+          <div id="mission-markers" aria-hidden="true"></div>
           <div id="target-bracket" class="target-bracket is-hidden" aria-hidden="true"><i></i><i></i><i></i><i></i><b class="lock-chevron"></b><b class="lock-chevron"></b><b class="lock-chevron"></b><b class="lock-chevron"></b></div>
           <div id="speaker-bracket" class="target-bracket speaker-bracket is-hidden" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
           <div id="target-edge-pointer" class="target-edge-pointer is-hidden" aria-hidden="true"><i></i><span></span></div>
@@ -6045,6 +6046,7 @@ export class GameUI {
         setBar('#screen-own-shield', percent(model.shield, model.maxShield));
         setBar('#screen-own-energy', percent(model.energy, model.maxEnergy));
         setBar('#screen-own-hull', percent(model.hull, model.maxHull));
+        this.updateMissionMarkers(model.missionMarkers);
         this.updateTarget(model.target, model.mode, this.droneHud, model);
         this.updateDroneTelemetry(model);
         this.drawHullOutline(this.ownHullCanvas, model.playerVariant ?? 'kestrel', 0, 'rgba(111, 216, 236, 0.9)', false, model.missiles, model.maxMissiles);
@@ -6058,6 +6060,37 @@ export class GameUI {
             throttleThumb.style.bottom = `${model.throttle * 100}%`;
         if (throttleFill)
             throttleFill.style.height = `${model.throttle * 100}%`;
+    }
+    updateMissionMarkers(markers=[]) {
+        const layer=this.el('#mission-markers');
+        if(!layer)return;
+        // Reuse the elements. Keep each bearing exact, stacking the range
+        // labels when several crates share one direction on the glass.
+        while(layer.children.length<markers.length)
+            layer.insertAdjacentHTML('beforeend','<div><i></i><span><b></b><small></small></span></div>');
+        for(let i=0;i<layer.children.length;i++){
+            const element=layer.children[i],m=markers[i];
+            element.hidden=!m;
+            if(!m)continue;
+            const edge=m.angle!=null;
+            element.classList.toggle('edge',edge);
+            element.style.transform=`translate(${Math.round(m.x)}px,${Math.round(m.y)}px)`;
+            element.firstElementChild.style.transform=`rotate(${edge?m.angle:45}deg)`;
+            const label=element.lastElementChild;
+            setHudText(label.firstElementChild,m.name);
+            setHudText(label.lastElementChild,`${Math.round(m.distance)} km`);
+            const half=m.name?104:30;
+            const x=clamp(m.x,half,innerWidth-half);
+            label.style.left=`${x-m.x}px`;
+            const dir=m.y>=innerHeight/2?-1:1;
+            let y=m.y+dir*19;
+            // Do not place text over another bearing or its range.
+            while(markers.some(other=>Math.abs(other.x-x)<half+6 && Math.abs(other.y-y)<14) ||
+                markers.some((other,j)=>j<i && Math.abs(other.labelX-x)<half+(other.name?104:30) && Math.abs(other.labelY-y)<14))
+                y+=dir*14;
+            m.labelX=x; m.labelY=y;
+            label.style.top=`${Math.round(y-m.y)}px`;
+        }
     }
     updateTarget(target, mode = this.lastHud?.mode ?? 'combat', drones, model) {
         const contents = this.el('#screen-target-contents');
@@ -7424,6 +7457,7 @@ export class GameUI {
         if (race) missions.push(race);
         const objectives = missions.map(mission => this.missionTargetId(mission));
         if (model.tutorial?.active) objectives.push(model.tutorial.destinationId);
+        if (model.storyDestination) objectives.push(model.storyDestination);
         for (const id of objectives) {
             const location = LOCATIONS[id];
             if (!location) continue;

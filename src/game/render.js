@@ -8162,7 +8162,7 @@ export class SpaceRenderer {
         this.renderer.setRenderTarget(null);
         this.renderer.render(this.bloomQuad, this.bloomCamera);
     }
-    projectToScreen(position, out = {}) {
+    projectToScreen(position, out = {}, navigation = false) {
         // Runtime entities store transforms as tuples, while rendered meshes
         // expose THREE.Vector3 positions. Accept both: treating a Vector3 like
         // an array returns undefined coordinates and makes every live ship
@@ -8178,7 +8178,7 @@ export class SpaceRenderer {
         vector.applyMatrix4(this.camera.projectionMatrix);
         out.x = (vector.x * .5 + .5) * this.viewportWidth;
         out.y = (.5 - vector.y * .5) * this.viewportHeight;
-        out.visible = distance >= this.camera.near && distance <= this.camera.far && Math.abs(vector.x) <= 1.2 && Math.abs(vector.y) <= 1.2;
+        out.visible = distance >= this.camera.near && (navigation || distance <= this.camera.far) && Math.abs(vector.x) <= 1.2 && Math.abs(vector.y) <= 1.2;
         out.behind = distance <= 0;
         return out;
     }
@@ -8201,7 +8201,8 @@ export class SpaceRenderer {
                 }
             }
         }
-        return this.projectToScreen(renderedPosition ?? fallbackPosition);
+        // The camera far plane clips geometry, not a navigation bearing.
+        return this.projectToScreen(renderedPosition ?? fallbackPosition, {}, true);
     }
     getCameraForward(out = new THREE.Vector3()) {
         return out.set(0, 0, -1).applyQuaternion(this.camera.quaternion).normalize();
