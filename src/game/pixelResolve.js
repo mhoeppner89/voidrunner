@@ -21,16 +21,17 @@ export const NEUTRAL_TONE_GLSL=`
 `;
 // Minify real scene detail before the final pixel output. Depth prevents
 // distant scenery from smearing nearby hulls; the sky keeps its sharp stars.
-export function createPixelResolveMaterial({preserveAlpha=false,shadowBloom=false}={}){
+export function createPixelResolveMaterial({preserveAlpha=false,shadowBloom=false,warpLens}={}){
  return new THREE.ShaderMaterial({
   defines:{...(preserveAlpha?{PRESERVE_SCENE_ALPHA:1}:{}),...(shadowBloom?{SHADOW_BLOOM:1}:{})},
-  uniforms:{tScene:{value:null},tDepth:{value:null},tBloom:{value:null},uStrength:{value:0},uShadowCone:{value:new THREE.Vector4(0,0,0,2)},uViewSlopes:{value:new THREE.Vector4()},uExposure:{value:1.18},uFade:{value:1},uResolution:{value:new THREE.Vector2(1,1)},uNearFar:{value:new THREE.Vector2(.5,1e8)}},
-  vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
+  uniforms:{...warpLens?.uniforms,tScene:{value:null},tDepth:{value:null},tBloom:{value:null},uStrength:{value:0},uShadowCone:{value:new THREE.Vector4(0,0,0,2)},uViewSlopes:{value:new THREE.Vector4()},uExposure:{value:1.18},uFade:{value:1},uResolution:{value:new THREE.Vector2(1,1)},uNearFar:{value:new THREE.Vector2(.5,1e8)}},
+  vertexShader:warpLens?.vertexShader??'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
   fragmentShader:`
   uniform sampler2D tScene,tDepth,tBloom;
   uniform float uStrength,uExposure,uFade;
   uniform vec2 uResolution,uNearFar;
   varying vec2 vUv;
+  ${warpLens?'varying vec3 shift, light;':''}
   #ifdef SHADOW_BLOOM
   uniform vec4 uShadowCone,uViewSlopes;
   float bloomCoverage(vec3 surface){
@@ -106,6 +107,7 @@ export function createPixelResolveMaterial({preserveAlpha=false,shadowBloom=fals
     #endif
     colour+=finiteColour(texture2D(tBloom,vUv).rgb)*strength;
    }
+   ${warpLens?'colour=finiteColour(colour*shift+light);':''}
    colour=sRGBTransferOETF(neutralToneMapping(colour));
    colour*=1.-illustratedInk(depth)*.43;
    #ifdef PRESERVE_SCENE_ALPHA

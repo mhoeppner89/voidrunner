@@ -55,7 +55,9 @@ import {createPaleRing,paleBergMaterial} from './paleRingScenery.js';
 import { createRingVolume, ringColorAttachment } from './ringVolume.js';
 import { createRingParticles } from './ringParticles.js';
 import {createBlackHole,updateBlackHole,bindBlackHoleShadow,createLensLayer} from './blackHole.js';
-import {gateOrientation,GATE_APERTURE} from './gateGeometry.js';
+import {gateOrientation} from './gateGeometry.js';
+import {createWarpLens,updateWarp,jumpRipple} from './warpFx.js';
+import {createWormhole,GateSkies,updateWormholes} from './wormhole.js';
 import {createJumpGateStructure} from './jumpGate.js';
 import { SYSTEMS } from './galaxy.js';
 import {CRUCIBLE} from './locations/crucibleLayout.js';
@@ -386,20 +388,10 @@ export class SpaceRenderer {
     effects = [];
     cockpit = new THREE.Group();
     cockpitWarning;
-    hyperdriveFxRoot = new THREE.Group();
-    hyperdriveStreaks;
-    hyperdriveStreakMaterial;
-    hyperdriveStreakSeeds;
-    hyperdriveRings;
-    hyperdriveRingMaterial;
-    hyperdriveFlash;
-    hyperdriveFlashMaterial;
     hyperdriveFxState = 'none';
     hyperdriveFxProgress = 0;
     hyperdriveFxPhase = 0;
-    hyperdriveFxPulse = 0;
     reducedHyperdriveMotion = false;
-    hyperdriveRingTint = new THREE.Color();
     utilityBeam;
     utilityBeamMaterial;
     tmpMatrix = new THREE.Matrix4();
@@ -563,7 +555,6 @@ export class SpaceRenderer {
         this.createHyperdriveFx();
         yield;
         this.createCockpit();
-        skipHiddenWorldMatrices(this.hyperdriveFxRoot);
         skipHiddenWorldMatrices(this.cockpit);
         this.setSystem(systemId);
         this.setActiveInstance(undefined);
@@ -1843,32 +1834,8 @@ export class SpaceRenderer {
         const innerRing = new THREE.Mesh(new THREE.TorusGeometry(radius * 0.535, radius * 0.018, 8, 72), energizedMaterial);
         landmark.add(innerRing);
 
-        const portal = new THREE.Mesh(
-            new THREE.CircleGeometry(radius * GATE_APERTURE, 64),
-            new THREE.MeshBasicMaterial({
-                color: accent,
-                transparent: true,
-                opacity: 0.027,
-                blending: THREE.AdditiveBlending,
-                depthWrite: false,
-                side: THREE.DoubleSide,
-                forceSinglePass: true,
-                fog: false,
-            }),
-        );
-        portal.name = 'jump-aperture';
+        const portal = createWormhole(location);
         landmark.add(portal);
-        const portalGlow = new THREE.Sprite(new THREE.SpriteMaterial({
-            map: this.radialTexture('#ffffff', cssHex(accent.getHex())),
-            color: accent,
-            transparent: true,
-            opacity: 0.12,
-            blending: THREE.AdditiveBlending,
-            depthWrite: false,
-            fog: false,
-        }));
-        portalGlow.scale.setScalar(radius * 1.17);
-        landmark.add(portalGlow);
 
         // Six moving charge blocks give the aperture a clear sense of direction
         // without filling its traversable centre with another solid object.
@@ -1901,7 +1868,7 @@ export class SpaceRenderer {
             landmark.add(beacon);
             beacons.push(beacon);
         }
-        this.jumpPointVisuals.push({ id, landmark, spinner, innerRing, portal, portalGlow, beacons, phase: rng() * Math.PI * 2 });
+        this.jumpPointVisuals.push({ id, landmark, spinner, innerRing, portal, beacons, phase: rng() * Math.PI * 2 });
         return landmark;
     }
     createRegionalAsteroidField(group, id, location, accent, secondary) {
@@ -2532,6 +2499,7 @@ export class SpaceRenderer {
     // field. Multiple casualties share each decoded source.
     prepareDestination(position, gate) {
         this.queuedStationGate = gate;
+        if (gate && this.gateSkies) this.gateSkies.queue(gate);
         if(this.systemId!=='helios-verge'||!position)return;
         const center=LOCATIONS['mourning-line'].position;
         if (Math.hypot(...position.map((n,i) => n-center[i])) > MOURNING_ROOT_VISIBILITY_RANGE) return;
@@ -3040,259 +3008,20 @@ export class SpaceRenderer {
             }
         }
     }
-    createHyperdriveStreakTexture() {
-        const canvas = document.createElement('canvas');
-        canvas.width = 32;
-        canvas.height = 128;
-        const context = canvas.getContext('2d');
-        const crossFade = context.createLinearGradient(0, 0, canvas.width, 0);
-        crossFade.addColorStop(0, 'rgba(255,255,255,0)');
-        crossFade.addColorStop(0.32, 'rgba(176,232,255,0.24)');
-        crossFade.addColorStop(0.5, 'rgba(255,255,255,1)');
-        crossFade.addColorStop(0.68, 'rgba(176,232,255,0.24)');
-        crossFade.addColorStop(1, 'rgba(255,255,255,0)');
-        context.fillStyle = crossFade;
-        context.fillRect(0, 0, canvas.width, canvas.height);
-        context.globalCompositeOperation = 'destination-in';
-        const lengthFade = context.createLinearGradient(0, 0, 0, canvas.height);
-        lengthFade.addColorStop(0, 'rgba(255,255,255,0)');
-        lengthFade.addColorStop(0.18, 'rgba(255,255,255,0.24)');
-        lengthFade.addColorStop(0.7, 'rgba(255,255,255,1)');
-        lengthFade.addColorStop(1, 'rgba(255,255,255,0)');
-        context.fillStyle = lengthFade;
-        context.fillRect(0, 0, canvas.width, canvas.height);
-        const texture = new THREE.CanvasTexture(canvas);
-        texture.colorSpace = THREE.SRGBColorSpace;
-        texture.minFilter = THREE.LinearFilter;
-        texture.magFilter = THREE.LinearFilter;
-        texture.generateMipmaps = false;
-        return texture;
-    }
-    createHyperdriveFlareTexture() {
-        const canvas = document.createElement('canvas');
-        canvas.width = 256;
-        canvas.height = 256;
-        const context = canvas.getContext('2d');
-        const glow = context.createRadialGradient(128, 128, 0, 128, 128, 128);
-        glow.addColorStop(0, 'rgba(255,255,255,1)');
-        glow.addColorStop(0.045, 'rgba(244,253,255,0.98)');
-        glow.addColorStop(0.16, 'rgba(151,226,255,0.66)');
-        glow.addColorStop(0.48, 'rgba(74,146,255,0.18)');
-        glow.addColorStop(1, 'rgba(21,54,130,0)');
-        context.fillStyle = glow;
-        context.fillRect(0, 0, canvas.width, canvas.height);
-        const texture = new THREE.CanvasTexture(canvas);
-        texture.colorSpace = THREE.SRGBColorSpace;
-        texture.minFilter = THREE.LinearFilter;
-        texture.magFilter = THREE.LinearFilter;
-        texture.generateMipmaps = false;
-        return texture;
-    }
-    createHyperdriveFx(quality = this.qualityMode) {
-        const streakCount = quality === 'low' ? 44 : quality === 'high' ? 88 : 68;
-        const ringCount = quality === 'low' ? 5 : 7;
-        const rng = seededRandom('hyperdrive-world-fx');
-        this.reducedHyperdriveMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-        this.hyperdriveFxRoot.name = 'hyperdrive-world-fx';
-        this.hyperdriveFxRoot.visible = false;
-
-        this.hyperdriveStreakMaterial = new THREE.MeshBasicMaterial({
-            map: this.createHyperdriveStreakTexture(),
-            color: 0xb9edff,
-            transparent: true,
-            opacity: 0,
-            blending: THREE.AdditiveBlending,
-            depthTest: false,
-            depthWrite: false,
-            fog: false,
-            side: THREE.DoubleSide,
-            forceSinglePass: true,
-            toneMapped: false,
-        });
-        this.hyperdriveStreaks = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), this.hyperdriveStreakMaterial, streakCount);
-        this.hyperdriveStreaks.name = 'hyperdrive-streak-field';
-        this.hyperdriveStreaks.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-        this.hyperdriveStreaks.frustumCulled = false;
-        this.hyperdriveStreaks.renderOrder = 900;
-        this.hyperdriveStreakSeeds = new Float32Array(streakCount * 4);
-        const tint = new THREE.Color();
-        for (let index = 0; index < streakCount; index += 1) {
-            const offset = index * 4;
-            this.hyperdriveStreakSeeds[offset] = rng() * Math.PI * 2;
-            this.hyperdriveStreakSeeds[offset + 1] = 0.12 + rng() * 0.62;
-            this.hyperdriveStreakSeeds[offset + 2] = rng();
-            this.hyperdriveStreakSeeds[offset + 3] = 0.72 + rng() * 0.62;
-            tint.setRGB(0.78 + rng() * 0.22, 0.88 + rng() * 0.12, 1);
-            this.hyperdriveStreaks.setColorAt(index, tint);
-        }
-        if (this.hyperdriveStreaks.instanceColor)
-            this.hyperdriveStreaks.instanceColor.needsUpdate = true;
-        this.hyperdriveFxRoot.add(this.hyperdriveStreaks);
-
-        this.hyperdriveRingMaterial = new THREE.MeshBasicMaterial({
-            color: 0x91dcff,
-            transparent: true,
-            opacity: 0,
-            blending: THREE.AdditiveBlending,
-            depthTest: false,
-            depthWrite: false,
-            fog: false,
-            side: THREE.DoubleSide,
-            toneMapped: false,
-        });
-        this.hyperdriveRings = new THREE.InstancedMesh(new THREE.TorusGeometry(1, 0.007, 3, 72), this.hyperdriveRingMaterial, ringCount);
-        this.hyperdriveRings.name = 'hyperdrive-compression-rings';
-        this.hyperdriveRings.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-        this.hyperdriveRings.frustumCulled = false;
-        this.hyperdriveRings.renderOrder = 901;
-        for (let index = 0; index < ringCount; index += 1)
-            this.hyperdriveRings.setColorAt(index, this.hyperdriveRingTint.setRGB(1, 1, 1));
-        if (this.hyperdriveRings.instanceColor) {
-            this.hyperdriveRings.instanceColor.setUsage(THREE.DynamicDrawUsage);
-            this.hyperdriveRings.instanceColor.needsUpdate = true;
-        }
-        this.hyperdriveFxRoot.add(this.hyperdriveRings);
-
-        this.hyperdriveFlashMaterial = new THREE.SpriteMaterial({
-            map: this.createHyperdriveFlareTexture(),
-            color: 0xc7f5ff,
-            transparent: true,
-            opacity: 0,
-            blending: THREE.AdditiveBlending,
-            depthTest: false,
-            depthWrite: false,
-            fog: false,
-            toneMapped: false,
-        });
-        this.hyperdriveFlash = new THREE.Sprite(this.hyperdriveFlashMaterial);
-        this.hyperdriveFlash.name = 'hyperdrive-transition-flare';
-        this.hyperdriveFlash.position.set(0, 0, -18);
-        this.hyperdriveFlash.frustumCulled = false;
-        this.hyperdriveFlash.renderOrder = 902;
-        this.hyperdriveFxRoot.add(this.hyperdriveFlash);
-        // The camera-local group is rendered by WebGL behind the whole DOM HUD.
-        // It therefore fills the canopy view while every frame rail and monitor
-        // remains clean and readable in front of it.
-        this.camera.add(this.hyperdriveFxRoot);
-    }
-    updateHyperdriveFx(dt) {
-        if (!this.hyperdriveStreaks || !this.hyperdriveRings || !this.hyperdriveFlash)
-            return;
-        const state = this.hyperdriveFxState;
-        const progress = this.hyperdriveFxProgress;
-        if (state === 'none') {
-            this.hyperdriveFxRoot.visible = false;
-            this.hyperdriveStreakMaterial.opacity = 0;
-            this.hyperdriveRingMaterial.opacity = 0;
-            this.hyperdriveFlashMaterial.opacity = 0;
-            return;
-        }
-        this.hyperdriveFxRoot.visible = true;
-        this.hyperdriveFxPulse = Math.max(0, this.hyperdriveFxPulse - dt * 2.6);
-        let streakOpacity = 0;
-        let ringOpacity = 0;
-        let flashOpacity = 0;
-        let speed = 1;
-        let color = 0xa8e8ff;
-        if (state === 'spooling') {
-            streakOpacity = 0.025 + progress * progress * 0.34;
-            ringOpacity = 0.14 + progress * 0.5;
-            flashOpacity = Math.max(0, (progress - 0.82) / 0.18) * 0.16;
-            speed = 0.35 + progress * 1.6;
-        }
-        else if (state === 'active') {
-            streakOpacity = 0.86;
-            ringOpacity = 0.2;
-            flashOpacity = 0.035 + this.hyperdriveFxPulse * 0.48;
-            speed = 4.5;
-        }
-        else if (state === 'gate') {
-            const envelope = Math.sin(progress * Math.PI);
-            streakOpacity = 0.48 + envelope * 0.46;
-            ringOpacity = 0.32 + envelope * 0.5;
-            flashOpacity = 0.1 + envelope * 0.6;
-            speed = 5.8;
-            color = 0xd5faff;
-        }
-        else if (state === 'drop') {
-            streakOpacity = progress * 0.58;
-            ringOpacity = progress * 0.3;
-            flashOpacity = Math.pow(progress, 1.25) * 0.34;
-            speed = 2.8;
-        }
-        else if (state === 'interrupt') {
-            streakOpacity = progress * 0.56;
-            ringOpacity = progress * 0.46;
-            flashOpacity = Math.pow(progress, 1.2) * 0.56;
-            speed = 3.4;
-            color = 0xff6548;
-        }
-        const motionScale = this.reducedHyperdriveMotion ? 0.16 : 1;
-        this.hyperdriveFxPhase += dt * speed * motionScale;
-        this.hyperdriveStreakMaterial.opacity = streakOpacity;
-        this.hyperdriveRingMaterial.opacity = ringOpacity;
-        this.hyperdriveFlashMaterial.opacity = flashOpacity;
-        this.hyperdriveStreakMaterial.color.setHex(color);
-        this.hyperdriveRingMaterial.color.setHex(state === 'interrupt' ? 0xff8169 : state === 'gate' ? 0xe3fcff : 0x91dcff);
-        this.hyperdriveFlashMaterial.color.setHex(state === 'interrupt' ? 0xff4e32 : state === 'drop' ? 0x9bdfff : 0xd5f8ff);
-        const intensity = clamp(streakOpacity / 0.86, 0, 1);
-        const tanHalfFov = Math.tan(THREE.MathUtils.degToRad(this.camera.fov * 0.5));
-        const phase = this.hyperdriveFxPhase;
-        const streakCount = this.hyperdriveStreaks.count;
-        for (let index = 0; index < streakCount; index += 1) {
-            const offset = index * 4;
-            const angle = this.hyperdriveStreakSeeds[offset] + phase * 0.035;
-            const lane = this.hyperdriveStreakSeeds[offset + 1];
-            const travel = (this.hyperdriveStreakSeeds[offset + 2] + phase * 0.24) % 1;
-            const depth = 170 - travel * 163;
-            const near = travel * travel;
-            const screenRadius = lane + near * (0.32 + lane * 0.18);
-            const radius = screenRadius * depth * tanHalfFov;
-            this.tmpPosition.set(Math.cos(angle) * radius * this.camera.aspect, Math.sin(angle) * radius, -depth);
-            this.tmpEuler.set(0, 0, angle - Math.PI * 0.5);
-            this.tmpQuaternion.setFromEuler(this.tmpEuler);
-            const length = depth * (0.017 + intensity * 0.024 + near * 0.086) * this.hyperdriveStreakSeeds[offset + 3];
-            const width = depth * (0.001 + intensity * 0.00135);
-            this.tmpScale.set(width, length, 1);
-            this.tmpMatrix.compose(this.tmpPosition, this.tmpQuaternion, this.tmpScale);
-            this.hyperdriveStreaks.setMatrixAt(index, this.tmpMatrix);
-        }
-        this.hyperdriveStreaks.instanceMatrix.needsUpdate = true;
-        const ringCount = this.hyperdriveRings.count;
-        for (let index = 0; index < ringCount; index += 1) {
-            const travel = (index / ringCount + phase * 0.14) % 1;
-            const depth = 150 - travel * 145;
-            this.tmpPosition.set(0, 0, -depth);
-            this.tmpEuler.set(Math.sin(phase * 0.28 + index) * 0.055, Math.cos(phase * 0.24 + index * 0.7) * 0.045, phase * 0.025);
-            this.tmpQuaternion.setFromEuler(this.tmpEuler);
-            const radius = 12.5 + intensity * 2;
-            this.tmpScale.setScalar(radius);
-            this.tmpMatrix.compose(this.tmpPosition, this.tmpQuaternion, this.tmpScale);
-            this.hyperdriveRings.setMatrixAt(index, this.tmpMatrix);
-            const brightness = 0.14 + Math.pow(travel, 1.45) * 0.86;
-            this.hyperdriveRingTint.setRGB(brightness, brightness, brightness);
-            this.hyperdriveRings.setColorAt(index, this.hyperdriveRingTint);
-        }
-        this.hyperdriveRings.instanceMatrix.needsUpdate = true;
-        if (this.hyperdriveRings.instanceColor)
-            this.hyperdriveRings.instanceColor.needsUpdate = true;
-        this.hyperdriveFlash.scale.set(30 * this.camera.aspect, 30, 1);
-        this.hyperdriveFxRoot.rotation.z = state === 'interrupt'
-            ? Math.sin(phase * 11) * 0.012 * progress
-            : Math.sin(phase * 0.35) * 0.006;
+    createHyperdriveFx() {
+        this.motionPreference = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
+        this.reducedHyperdriveMotion = Boolean(this.motionPreference?.matches);
+        this.warpLens = createWarpLens();
+        this.gateSkies = new GateSkies(this, SYSTEM_RENDER_STYLE);
+        this.gateTunnel = createWormhole();
+        this.scene.add(this.gateTunnel);
     }
     hyperdriveFxSnapshot() {
         return {
             state: this.hyperdriveFxState,
             progress: this.hyperdriveFxProgress,
-            rootVisible: this.hyperdriveFxRoot.visible,
-            parent: this.hyperdriveFxRoot.parent === this.camera ? 'camera' : 'other',
-            streakCount: this.hyperdriveStreaks?.count ?? 0,
-            ringCount: this.hyperdriveRings?.count ?? 0,
-            streakOpacity: this.hyperdriveStreakMaterial?.opacity ?? 0,
-            ringOpacity: this.hyperdriveRingMaterial?.opacity ?? 0,
-            flashOpacity: this.hyperdriveFlashMaterial?.opacity ?? 0,
-            flashColor: this.hyperdriveFlashMaterial ? `#${this.hyperdriveFlashMaterial.color.getHexString()}` : '',
+            distortion: this.warpLens?.uniforms.warp.value.x ?? 0,
+            tunnel: Boolean(this.gateTunnel?.visible),
         };
     }
     createCockpit() {
@@ -3806,6 +3535,7 @@ export class SpaceRenderer {
         glbMesh.visible = voxelMesh.visible;
         const old = voxelMesh.userData, data = glbMesh.userData;
         data.jumpReveal = old.jumpReveal;
+        data.awaitingGate = old.awaitingGate;
         data.presented = old.presented;
         data.cloudCoverage = old.cloudCoverage;
         data.entryCoverage = old.entryCoverage;
@@ -4023,11 +3753,25 @@ export class SpaceRenderer {
             const first = !data.presented && (dt > 0 || arrivalTime !== undefined);
             if (first) data.presented = true;
             const cue = arrivalTime !== undefined && takeShipJumpArrival(entity, arrivalTime);
+            const schedule = entity.schedule ?? entity.convoyLeader?.schedule;
+            const flight = schedule?.gate && !schedule.patrol;
+            // Staged departures begin behind the aperture. Reveal each hull
+            // at its own crossing, including escorts trailing the leader.
+            if (first && flight && !schedule.incoming) data.awaitingGate = true;
+            if (data.awaitingGate && flight) {
+                const {outward,position} = schedule.berth;
+                const side = (mesh.position.x-position[0])*outward[0] +
+                    (mesh.position.y-position[1])*outward[1] + (mesh.position.z-position[2])*outward[2];
+                if (side >= 0) {
+                    if (!first) data.jumpReveal = this.spawnShipArrival(mesh,entity);
+                    data.awaitingGate = false;
+                }
+            } else data.awaitingGate = false;
             const physical = entity.carrierLaunch || entity.launchOwner || entity.stationDock || entity.race;
-            if (cue || (first && arrivalTime !== undefined && !physical))
+            if (!flight && (cue || (first && arrivalTime !== undefined && !physical)))
                 data.jumpReveal = this.spawnShipArrival(mesh, entity, false, cue && entity.careerJump);
             if (first) data.entryCoverage = 0;
-            data.entryCoverage = approachCoverage(data.entryCoverage ?? 1, 1, dt / (data.jumpReveal ? .38 : 1.1));
+            data.entryCoverage = approachCoverage(data.entryCoverage ?? 1, data.awaitingGate ? 0 : 1, dt / (data.jumpReveal ? .38 : 1.1));
             if (data.swapCoverage !== undefined)
                 data.swapCoverage = approachCoverage(data.swapCoverage, 1, dt / .4);
             const weatherHere = this.activeInstanceId === 'thunderhead-deck' || this.systemId === 'sidereal' && this.veil?.visible;
@@ -4050,7 +3794,7 @@ export class SpaceRenderer {
                 if (data.jumpReveal.done) data.jumpReveal = undefined;
             }
             // The volume pass covers hulls in gas per pixel. The CPU estimate
-            // only fades what draws over the gas: jump streaks and plumes.
+            // only fades what draws over the gas: jump ripples and plumes.
             const hullCoverage = data.entryCoverage * (data.swapCoverage ?? 1);
             const coverage = hullCoverage * (data.cloudCoverage ?? 1);
             mesh.visible = hullCoverage > .01;
@@ -5191,6 +4935,7 @@ export class SpaceRenderer {
     setArmedJumpPoint(id) {
         this.armedJumpPointId = id;
         this.queuedStationGate = LOCATIONS[id];
+        if (id && this.gateSkies) this.gateSkies.prepare(LOCATIONS[id]);
     }
     createLandingGuide() {
         const geometry = new THREE.BufferGeometry();
@@ -5738,9 +5483,9 @@ export class SpaceRenderer {
     // Sidereal lies on the edge of a great painted nebula. It hangs on the sky
     // behind the Veil and moves with the stars: no ship can ever reach it. The
     // Veil itself is local, ray-marched gas (locations/veilVolume.js).
-    updateSiderealNebula() {
+    updateSiderealNebula(preload = false) {
         const here = this.systemId === 'sidereal';
-        if (!here) { if (this.siderealNebula) this.siderealNebula.visible = false; return; }
+        if (!here && !preload) { if (this.siderealNebula) this.siderealNebula.visible = false; return; }
         if (!this.siderealNebula) {
             const span = 2.5, rise = 1.25;
             const geometry = new THREE.SphereGeometry(650000, 48, 24, Math.PI / 2 - span / 2, span, Math.PI / 2 - rise / 2, rise);
@@ -5770,7 +5515,7 @@ export class SpaceRenderer {
             this.siderealNebula.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), veil);
             this.skyRoot.add(this.siderealNebula);
         }
-        this.siderealNebula.visible = true;
+        this.siderealNebula.visible = here;
     }
     updateDistantLandmark() {
         const landmark = SYSTEMS[this.systemId]?.background?.[0];
@@ -5784,7 +5529,9 @@ export class SpaceRenderer {
             }));
             this.skyRoot.add(this.distantLandmark);
         }
-        const sprite = this.distantLandmark;
+        this.configureDistantLandmark(this.distantLandmark,landmark);
+    }
+    configureDistantLandmark(sprite, landmark) {
         const pulsar = landmark.id.endsWith('reference-pulsar');
         sprite.name = landmark.name;
         sprite.visible = true;
@@ -5929,18 +5676,19 @@ export class SpaceRenderer {
         this.observerPlacementPlane.constant = -planeY;
         return this.raycaster.ray.intersectPlane(this.observerPlacementPlane, out) ?? undefined;
     }
-    setHyperdriveFx(fx, progress, dt = 0) {
-        const state = fx && fx !== 'none' ? fx : 'none';
-        if (state !== this.hyperdriveFxState) {
-            this.hyperdriveFxPulse = state === 'active' || state === 'gate' || state === 'drop' || state === 'interrupt' ? 1 : 0;
-            if (state === 'gate')
-                this.hyperdriveFxPhase = 0;
-        }
+    setHyperdriveFx(fx, progress, dt = 0, jump, arrivalGateId) {
+        const state = fx || 'none';
+        if (state !== this.hyperdriveFxState) this.hyperdriveFxPhase = 0;
+        if (Number.isFinite(dt)) this.hyperdriveFxPhase += dt;
         this.hyperdriveFxState = state;
-        this.hyperdriveFxProgress = clamp(progress, 0, 1);
+        this.hyperdriveFxProgress = Number.isFinite(progress) ? clamp(progress, 0, 1) : 0;
         if (this.shell && this.shell.dataset.hyperdriveFx !== state)
             this.shell.dataset.hyperdriveFx = state;
-        if (state !== 'none' || this.hyperdriveFxRoot.visible) this.updateHyperdriveFx(dt);
+        if (!this.warpLens) return;
+        updateWarp(this.warpLens, jump?.swapAt ? 'none' : state, this.hyperdriveFxProgress,
+            this.hyperdriveFxPhase, this.camera.aspect, this.reducedHyperdriveMotion);
+        this.gateJump = jump;
+        this.arrivalGateId = arrivalGateId;
     }
     updateObserverCamera(center, zoom, dt = 0) {
         const x = center?.isVector3 ? center.x : Number(center?.[0] ?? 0);
@@ -5959,7 +5707,7 @@ export class SpaceRenderer {
         this.updateDistantInstanceVisibility();
         this.skyRoot.position.copy(this.camera.position);
     }
-    updateCamera(position, prevPosition, rotation, prevRotation, angularVelocity, speedRatio, afterburner, dt, alpha = 0) {
+    updateCamera(position, prevPosition, rotation, prevRotation, angularVelocity, speedRatio, afterburner, dt, alpha = 0, drive) {
         this.ringParticleDt = dt;
         // Presentation only: a bounded, smoothed response to speed change.
         // It never modifies the camera's flight orientation or ship physics.
@@ -5984,6 +5732,7 @@ export class SpaceRenderer {
         this.skyRoot.position.copy(this.camera.position);
         // Tighter FOV swing so the cockpit frame doesn't punch in.
         this.fovTarget = (afterburner ? 80 : 70 + speedRatio * 2.0) + (this.reducedHyperdriveMotion?0:(this.raceSpeedIntensity??0)*3+clamp(this.flightCueAccel,-1,1)*.65);
+        if (drive === 'active' || drive === 'gate') this.fovTarget = drive === 'active' && !this.reducedHyperdriveMotion ? 74 : 70;
         this.updateRaceSpeedLines(dt);
         const previousFov = this.camera.fov;
         this.camera.fov += (this.fovTarget - this.camera.fov) * (1 - Math.exp(-5 * dt));
@@ -6565,33 +6314,18 @@ export class SpaceRenderer {
         const c = this.camera.position, distance = Math.hypot(x - c.x, y - c.y, z - c.z);
         this.laserFx.muzzleFlash(x, y, z, color, clamp(distance / 70, 1, 4.5));
     }
-    // An NPC hyperdrive departure: a short additive warp streak along the
-    // ship's heading that flares and fades as the hull jumps away to another
-    // port (see the despawn cull in updateShips).
+    // Keep the simulation hook used by traffic and combat. Retirement owns
+    // the hull fade. A distant or already culled hull gets the ripple alone.
     spawnHyperdriveStreak(position, velocity, color = 0x9fd8ff, id) {
         const mesh = this.shipMeshes.get(id);
         if (mesh?.userData.presented && mesh.visible && this.inJumpView(mesh, mesh.presentationActor)) {
             mesh.userData.departureColor = color;
             return;
         }
-        const streak = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 130), new THREE.MeshBasicMaterial({
-            color,
-            transparent: true,
-            opacity: 0.85,
-            blending: THREE.AdditiveBlending,
-            depthWrite: false,
-            side: THREE.DoubleSide,
-            forceSinglePass: true,
-            toneMapped: false,
-        }));
-        streak.position.set(...position);
-        const direction = this.tmpPosition.set(velocity[0], velocity[1], velocity[2]);
-        if (direction.lengthSq() < 1e-4)
-            direction.set(0, 1, 0);
-        direction.normalize();
-        streak.quaternion.setFromUnitVectors(UP_AXIS, direction);
-        this.scene.add(streak);
-        this.effects.push({ object: streak, streak, velocities: [], life: 0.75, maxLife: 0.75 });
+        const proxy = new THREE.Object3D();
+        proxy.position.fromArray(position);
+        proxy.userData.departureColor = color;
+        this.spawnShipArrival(proxy,{id,detached:true},true);
     }
     inJumpView(mesh, ship) {
         const distance = this.camera.position.distanceTo(mesh.position);
@@ -6612,24 +6346,20 @@ export class SpaceRenderer {
         object.userData.hullId = ship.id;
         object.position.copy(mesh.position);
         object.quaternion.copy(mesh.quaternion);
-        const texture = this.hyperdriveFlashMaterial.map;
-        const appearance = { map: texture, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false };
-        const trailPaint = new THREE.MeshBasicMaterial({ ...appearance, color: departure ? mesh.userData.departureColor ?? 0x79c9ff : 0x79c9ff, side: THREE.DoubleSide, forceSinglePass: true });
-        const flashPaint = new THREE.SpriteMaterial({ ...appearance, color: 0xcaf0ff });
-        const geometry = new THREE.PlaneGeometry();
-        const trail = new THREE.Group();
-        const horizontal = new THREE.Mesh(geometry, trailPaint);
-        horizontal.rotation.x = Math.PI * .5;
-        const vertical = new THREE.Mesh(geometry, trailPaint);
-        vertical.rotation.set(Math.PI * .5, 0, Math.PI * .5, 'ZYX');
-        trail.add(horizontal, vertical);
-        const flash = new THREE.Sprite(flashPaint);
-        object.add(trail, flash);
+        const ripple = jumpRipple(departure ? mesh.userData.departureColor ?? 0x79c9ff : 0x9adaff);
+        const u = ripple.material.uniforms;
+        u.sky.value = this.gateSkies?.targets.get(this.systemId)?.texture ?? null;
+        u.hasSky.value = Boolean(u.sky.value);
+        object.add(ripple);
         this.scene.add(object);
 
         const size = ship.capitalClass ? 3.2 : hostileEntry
             ? THREE.MathUtils.clamp(this.camera.position.distanceTo(mesh.position) / 850, 1, 2.4) : 1;
         const motion = this.reducedHyperdriveMotion ? .2 : 1;
+        // A scheduled ship flies its own gate approach. A detached flash
+        // also stays at the last known position, with no assumed heading.
+        const fixed = ship.detached || ship.escortRun || ship.escapeRun ||
+            (ship.schedule ?? ship.convoyLeader?.schedule)?.gate;
         const life = .65;
         const reveal = { object, done: false, offset: 0, transmission: mesh.userData.cloudCoverage ?? 1 };
         let age = 0;
@@ -6640,26 +6370,21 @@ export class SpaceRenderer {
             const inbound = departure ? phase : 1 - phase;
             reveal.done = age >= life;
             const fade = Math.max(0, 1 - Math.max(0, age - .14) / (life - .14));
-            const offset = (departure ? -100 : 125) * size * inbound ** DEPLOYMENT_EASE * motion;
+            const offset = fixed ? 0 : (departure ? -100 : 125) * size * inbound ** DEPLOYMENT_EASE * motion;
             reveal.offset = offset;
             if(departure)mesh.position.copy(object.position).addScaledVector(direction,offset);
-            const length = 160 * size * fade * motion;
-            trail.position.z = offset + length * .5;
-            trail.scale.set(5 * size * fade, 5 * size * fade, length);
-            trailPaint.opacity = reveal.transmission * fade * (.44 + .3 * inbound) * (motion < 1 ? .5 : 1);
-            flash.position.z = offset;
-            flash.scale.setScalar((11 + 29 * (1 - inbound)) * size);
+            ripple.position.z = offset;
+            ripple.scale.setScalar(size * (motion < 1 ? 35 : 60));
             const pulse = departure ? Math.max(0,1-Math.abs(age-.45)/.2) : Math.max(0,1-age/.12);
-            flashPaint.opacity = reveal.transmission * Math.min(1,fade * fade * (.3 + .48 * (1 - inbound)) + pulse*.65)
-                * (motion < 1 ? .55 : 1);
+            u.phase.value = departure ? 1-phase : phase;
+            u.gain.value = reveal.transmission * fade * (.55 + pulse*1.6) * (motion < 1 ? .45 : 1);
         };
         update(0);
         this.effects.push({ object, life, maxLife: life, update, dispose: () => {
             reveal.done = true;
             reveal.offset = 0;
-            geometry.dispose();
-            trailPaint.dispose();
-            flashPaint.dispose();
+            ripple.geometry.dispose();
+            ripple.material.dispose();
         } });
         return reveal;
     }
@@ -6803,16 +6528,9 @@ export class SpaceRenderer {
         for (const visual of this.jumpPointVisuals) {
             if (LOCATIONS[visual.id]?.systemId !== this.systemId)
                 continue;
-            const pulse = 0.5 + Math.sin(this.skyTime * 2.1 + visual.phase) * 0.5;
             const armed = visual.id === this.armedJumpPointId;
             const radius = LOCATIONS[visual.id]?.radius ?? 460;
             visual.spinner.rotation.z += dt * (armed ? 1.75 : 0.24);
-            // Rotation stays in the gate plane, keeping the crossing clear.
-            // Keep the throat visibly open. Arming energizes its edge and
-            // charge blocks, but never turns the fly-through hole into a blue wall.
-            visual.portal.material.opacity = (armed ? 0.055 : 0.018) + pulse * (armed ? 0.045 : 0.018);
-            visual.portalGlow.material.opacity = (armed ? 0.2 : 0.09) + pulse * (armed ? 0.12 : 0.07);
-            visual.portalGlow.scale.setScalar(radius * ((armed ? 1.16 : 1.1) + pulse * (armed ? 0.1 : 0.07)));
             visual.beacons.forEach((beacon, index) => {
                 const beaconPulse = 0.5 + Math.sin(this.skyTime * 3.2 + visual.phase + index * Math.PI / 2) * 0.5;
                 beacon.material.opacity = 0.42 + beaconPulse * 0.42;
@@ -6965,7 +6683,7 @@ export class SpaceRenderer {
             depthWrite: false,
             toneMapped: false,
         });
-        this.bloomCompositeMaterial = createPixelResolveMaterial({shadowBloom:true});
+        this.bloomCompositeMaterial = createPixelResolveMaterial({shadowBloom:true,warpLens:this.warpLens});
         this.bloomCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
         this.bloomQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.bloomCompositeMaterial);
         this.bloomQuad.frustumCulled = false;
@@ -6999,7 +6717,7 @@ export class SpaceRenderer {
     ensurePixelPipeline(){
         const width=this.renderer.domElement.width,height=this.renderer.domElement.height;
         if(!this.pixelResolveMaterial){
-            this.pixelResolveMaterial=createPixelResolveMaterial();
+            this.pixelResolveMaterial=createPixelResolveMaterial({warpLens:this.warpLens});
             this.pixelCamera=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
             this.pixelQuad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),this.pixelResolveMaterial);
             this.pixelQuad.frustumCulled=false;
@@ -7010,9 +6728,23 @@ export class SpaceRenderer {
         }
     }
     drawFlightScene() {
-        if (!this.turretMeshes?.size) return this.renderer.render(this.scene, this.camera);
-        this.turretBatches ??= new TurretBatches();
-        this.turretBatches.draw(this.renderer, this.scene, this.camera, this.turretMeshes, this.viewFrustum);
+        // Skip the covered origin. Once the system changes, submit the
+        // destination's first normal draw under the still-opaque tunnel so
+        // its surface programs and buffers are ready before the fade.
+        if (this.gateTunnel?.visible && this.gateTunnel.material.uniforms.state.value.w === 1 &&
+            this.gateJump?.toSystemId !== this.systemId)
+            return this.renderer.render(this.gateTunnel, this.camera);
+        // The entire sky is behind the opaque mouth. Keep nearby hulls,
+        // frame geometry and ordnance on their usual depth-tested path.
+        const hideSky=this.insideWormhole && this.skyRoot.visible;
+        if(hideSky)this.skyRoot.visible=false;
+        try {
+            if (!this.turretMeshes?.size) return this.renderer.render(this.scene, this.camera);
+            this.turretBatches ??= new TurretBatches();
+            this.turretBatches.draw(this.renderer, this.scene, this.camera, this.turretMeshes, this.viewFrustum);
+        } finally {
+            if(hideSky)this.skyRoot.visible=true;
+        }
     }
     renderPixelScene(){
         this.ensurePixelPipeline();
@@ -7020,7 +6752,14 @@ export class SpaceRenderer {
         this.volumetrics?.prepare(this.pixelSceneTarget);
         this.drawFlightScene();
         bindPixelResolve(this.pixelResolveMaterial,this.pixelSceneTarget.texture,this.pixelSceneTarget,this.camera,this.renderer.toneMappingExposure);
-        this.renderer.setRenderTarget(null);this.renderer.render(this.pixelQuad,this.pixelCamera);
+        this.resolveFlight(this.pixelQuad,this.pixelCamera);
+    }
+    resolveFlight(quad,camera) {
+        const plane = quad.geometry;
+        if (this.warpLens?.uniforms.warp.value.x > 0) quad.geometry = this.warpLens.grid;
+        this.renderer.setRenderTarget(null);
+        try { this.renderer.render(quad,camera); }
+        finally { quad.geometry = plane; }
     }
     bloomEnabled() {
         if (this.qualityMode === 'high')
@@ -7079,11 +6818,9 @@ export class SpaceRenderer {
             root.add(mesh);
         }
         this.departureHulls=undefined;
-        // Same texture, side and blend state as both directions of NPC jump.
-        const map = this.hyperdriveFlashMaterial?.map;
-        const jumpPaint = {map, transparent:true, blending:THREE.AdditiveBlending, depthWrite:false, toneMapped:false};
-        root.add(new THREE.Mesh(new THREE.PlaneGeometry(), new THREE.MeshBasicMaterial({...jumpPaint, side:THREE.DoubleSide, forceSinglePass:true})),
-            new THREE.Sprite(new THREE.SpriteMaterial(jumpPaint)));
+        const tunnel=createWormhole(), mouth=createWormhole(LOCATIONS['verge-meridian-point']);
+        tunnel.visible=mouth.visible=true;
+        root.add(jumpRipple(0x9adaff),tunnel,mouth);
         // The lens captures point-source brightness in vertex alpha. Compile
         // that PointsMaterial variant before the first Acheron sky capture.
         const stars=this.skyRoot?.children.find(child=>child.isPoints);
@@ -7794,7 +7531,6 @@ export class SpaceRenderer {
                 this.setCombatBeamPilot(lance,{position:[0,0,0]});
                 turrets.push(lance);effects.push(lance);
             }
-            if(this.hyperdriveFxRoot)effects.push(this.hyperdriveFxRoot);
             effects.push(this.railPlumes?.[0]??this.createRailPlume());
             for(const pool of this.projectilePools?.values()??[])if(pool.length)effects.push(pool[0]);
             if(actors.some(actor=>actor.variant==='barge'))effects.push(this.flakBursts[0].object);
@@ -7979,6 +7715,8 @@ export class SpaceRenderer {
             await wait(yieldStartup());
             if (shouldCancel()) return false;
             if (!await wait(finishSubmittedPrograms(this.renderer, shouldCancel, timeoutMs))) return false;
+            // Local refraction is also used by ships jumping far from a gate.
+            this.gateSkies?.capture(this.systemId);
             this.prepareSceneBuffers();
             // The fence is already in the driver queue. Start preparing the
             // waiting hulls while it drains, within the same loading deadline.
@@ -8078,6 +7816,7 @@ export class SpaceRenderer {
             return;
         if (this.resizePending) this.applyResize();
         this.updateWorldVisuals();
+        if(this.gateSkies) updateWormholes(this,this.gateJump,this.arrivalGateId);
         this.updateMissionMarker();
         // Keep the atmosphere shells' camera-distance uniform fresh so the
         // near-field dome fade tracks the pilot's altitude.
@@ -8139,7 +7878,10 @@ export class SpaceRenderer {
             this.azureRingSurface.visible = ringWeight < 1;
             this.azureRingSurface.material.uniforms.uPlaneWeight.value = 1 - ringWeight;
         }
-        const bloomOn = this.bloomEnabled();
+        // The opaque throat already shades its halo analytically. Avoid
+        // downsampling and blurring the same highlight a second time.
+        const bloomOn = this.bloomEnabled() && !this.insideWormhole &&
+            !(this.gateTunnel?.visible && this.gateTunnel.material.uniforms.state.value.w === 1);
         // An existing bloom pipeline can resolve the same HDR scene with
         // strength zero. Keep using its colour and depth buffers on Low.
         if (!bloomOn && !ringWeight && !this.bloomSceneTarget) {
@@ -8157,7 +7899,7 @@ export class SpaceRenderer {
         if (ringWeight > 0) {
             this.ringVolume.update(this.camera, this.bloomSceneTarget, ringWeight);
             const particlesVisible = this.ringParticles.update(this.camera, this.ringVolume.localCamera,
-                this.ringParticleDt ?? 0, !this.hyperdriveFxRoot.visible, this.bloomSceneTarget);
+                this.ringParticleDt ?? 0, this.hyperdriveFxState !== 'active', this.bloomSceneTarget);
             const volumeVisible = this.ringVolume.intersectsFrustum(this.viewFrustum);
             if (volumeVisible || particlesVisible) {
                 this.ringAttachment ??= ringColorAttachment(this.renderer, this.bloomSceneTarget);
@@ -8197,8 +7939,7 @@ export class SpaceRenderer {
         this.bloomCompositeMaterial.uniforms.tBloom.value = this.bloomBlurTargets[0].texture;
         this.bloomCompositeMaterial.uniforms.uStrength.value = bloomOn ? 0.6 : 0;
         this.bloomQuad.material = this.bloomCompositeMaterial;
-        this.renderer.setRenderTarget(null);
-        this.renderer.render(this.bloomQuad, this.bloomCamera);
+        this.resolveFlight(this.bloomQuad, this.bloomCamera);
     }
     projectToScreen(position, out = {}, navigation = false) {
         // Runtime entities store transforms as tuples, while rendered meshes
@@ -8495,6 +8236,8 @@ export class SpaceRenderer {
         this.glbShipLoading.clear();
         this.stationColliders?.clear();
         this.stationDockObstacles?.clear();
+        this.gateSkies?.dispose();
+        this.warpLens?.grid.dispose();
         this.stationWarmupTarget?.dispose();
         if(this.blackHoleSky){
             for(const layer of this.blackHoleSky.scene.children){

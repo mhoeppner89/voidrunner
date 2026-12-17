@@ -103,7 +103,7 @@ export async function runFlightCheck({device,name,scenes,url,prepare,stageAction
         if(completed)device=await reconnect();
         const capture=async()=>{
             console.log(name,scene,mode,'staging',new Date().toISOString());
-            const standard=['open','shardbelt','dogfight','station','thunderhead','veil','breakup'].includes(scene);
+            const standard=/^(hyperdrive|gatecrossing|gateapproach|gateidle|gateentry)(base)?$/.test(scene)||['open','shardbelt','dogfight','station','thunderhead','veil','breakup'].includes(scene);
             if(standard)await prepare(device,name,scene,url);
             else {
                 const {stageBattle}=await import('./device-battles.mjs');

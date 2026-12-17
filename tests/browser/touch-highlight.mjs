@@ -16,7 +16,14 @@ for(const [name,engine,device] of [['android',chromium,devices['Pixel 7 landscap
   await page.locator('[data-ui-command=new]').click();await page.locator('[data-ui-command=skip-new-career]').click();
   await page.waitForFunction(()=>__VOID_PRIVATEER__.getRuntime()?.flightPrepared&&document.querySelector('#loading-screen').classList.contains('is-hidden'));
   await page.evaluate(async()=>{const r=__VOID_PRIVATEER__.getRuntime();await r.launch();await r.ui.cockpitArtwork?.ready;});
-  await page.waitForFunction(()=>document.querySelector('[data-touch-stick]')?.getClientRects().length);
+  // The stick has a layout while the departure still covers it. A press
+  // there belongs to the loading screen and cannot start a steering drag.
+  await page.waitForFunction(()=>{
+   const r=__VOID_PRIVATEER__.getRuntime(),stick=document.querySelector('[data-touch-stick]');
+   if(!r.flightPrepared||r.departureHandoff||!r.ui.cockpitArtwork.layout||!stick)return false;
+   const rect=stick.getBoundingClientRect();
+   return stick.contains(document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2));
+  });
   const report=await page.evaluate(()=>{
    const selectors=['.painted-xpdr','.painted-xpdr .dash-face','.painted-lock','[data-touch-stick]','[data-touch-stick-knob]','[data-touch-throttle]','[data-touch-throttle-thumb]','.touch-fire','.touch-missile','.touch-boost','.painted-hand-layer','.painted-hand-layer image','.painted-cockpit-frame','#screen-target-readout','canvas'];
    const bad=[];

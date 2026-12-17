@@ -140,9 +140,50 @@ test('a loaded Hestia must fly through the armed gate before the destination loc
     assert.equal(s.readyJumpPoint(atRange(1002)), undefined);
     const seconds = approach(s, gate, () => !s.galaxyJump);
     assert.ok(seconds > 7 && seconds < 10, seconds);
-    for (let i = 0; i < 60 && s.galaxyJump; i++) s.updateSimulation(step, {});
+    const arrival=LOCATIONS[gate.destinationLocationId];
+    const axis=new Vector3(...arrival.position).normalize(), origin=new Vector3(...arrival.position);
+    const axial=()=>new Vector3(...p.position).sub(origin).dot(axis);
+    const sounds=[];
+    s.audio.play=id=>sounds.push(id);
+    assert.equal(s.save.world.pendingJump.toLocationId,arrival.id);
+    for(let i=1;i<=210;i++){
+        s.updateSimulation(step,{});
+        if(i===90){
+            assert.equal(p.systemId,gate.systemId);
+            assert.equal(s.hyperdriveFxState().fx,'gate');
+            s.handleActions({autopilot:true});
+            assert.ok(s.galaxyJump);
+        }
+        if(i===120){
+            assert.equal(p.systemId,arrival.systemId);
+            assert.ok(axial()>600,'the world changes behind the throat, outside the far ring');
+            assert.ok(s.galaxyJump.emerging);
+        }
+        if(i===150){
+            assert.ok(axial()>300 && axial()<500);
+            assert.ok(new Vector3(...p.velocity).dot(axis)<0);
+            assert.ok(new Vector3(0,0,-1).applyQuaternion(new Quaternion(...p.rotation)).dot(axis)<-.9999);
+        }
+        if(i<210)assert.ok(s.galaxyJump);
+    }
+    assert.equal(s.galaxyJump,null);
+    assert.equal(s.save.world.pendingJump,null);
+    assert.ok(Math.abs(axial()+100)<.01);
+    assert.ok(Math.abs(Math.hypot(...p.velocity)-28)<.01);
+    assert.equal(sounds.filter(id=>id==='hyperDrop').length,1);
     assert.equal(p.navTargetId, 'march-breakwater-bastion');
     assert.equal(p.currentTargetId, p.navTargetId);
+    s.updateSimulation(step,{});
+    assert.match(s.hyperdriveStatus,/JUMP COMPLETE|SPRUNG ABGESCHLOSSEN/);
+    assert.equal(s.armedJumpPointId,null);
+    assert.equal(s.startGalaxyJump(arrival),false,'a manual command cannot bypass the lockout');
+    assert.ok(!sounds.includes('hyperSpool'));
+    p.position=origin.clone().addScaledVector(axis,-1005).toArray();
+    s.updateSimulation(step,{});
+    assert.equal(s.save.world.arrivalGateId,undefined);
+    p.position=origin.clone().addScaledVector(axis,-995).toArray();
+    s.updateSimulation(step,{});
+    assert.equal(s.armedJumpPointId,arrival.id);
 });
 
 for (const id of ['vesper', 'azure']) test(id + ' has a roughly 15 second glide including braking', async () => {

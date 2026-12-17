@@ -2849,3 +2849,8 @@ Follow-up: keep scenery visible and reserve targeting for places with an activit
 - Compared 50 arrivals with seed 718. The map now has 258 selectable points across the galaxy. The 170 entry paths each have a clear default leg.
 - The counts, empty waypoints and four pairs of cockpit and map captures are in the main checkout under `output/visual-audit/targets-pass.md` and `targets-after/`.
 - All 2,519 tests and the build passed. Desktop Chrome verified the atlas, the arrival maps and the transition from scan signals to a charted jump point.
+
+Follow-up: warp bubble and destination wormholes. Audition on /tools/playtest/location-review/index.html?site=transit. Fixed frames use capture-transit.mjs.
+- The live crossing switches systems at 2 s under full cover. The pilot crosses the exit plane at about 3.09 s, then takes control at 3.5 s. Return activation waits for a new approach.
+- Matched desktop draw medians rose 5.4% in cruise and 2.7–2.9% near the gate. The fully covered tunnel cost 34% less. The physical phone runs could not complete because Android lost USB debugging authorization and Safari could not connect.
+- The full suite passed 2,515 tests. Focused checks also cover the hidden destination draw and one drive tap per frame. The build, 13.7 MB download check, offline startup, cockpit checks and 103 ship continuity passes succeeded. The touch harness now waits for the departure cover to release the stick.

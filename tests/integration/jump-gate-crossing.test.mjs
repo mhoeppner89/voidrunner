@@ -20,15 +20,41 @@ test('both approaches cross the visible opening and reject the surrounding frame
     }
 });
 
-test('a newly created gate starts with a faint aperture and faces its gameplay crossing axis',()=>{
+test('the wormhole fits the clear aperture and faces its gameplay crossing axis',()=>{
     const renderer=Object.create(SpaceRenderer.prototype);
     renderer.jumpPointVisuals=[];renderer.radialTexture=()=>new THREE.Texture();
     const gate=LOCATIONS['verge-meridian-point'];
     const root=renderer.createJumpPointVisual(gate.id,gate,new THREE.Color(gate.accent),new THREE.Color(gate.secondary),()=>0.5);
     const visual=renderer.jumpPointVisuals[0];
     assert.ok(root.getObjectByName('jump-gate-structure'));
-    assert.ok(visual.portal.material.opacity<0.04);
-    assert.ok(visual.portalGlow.material.opacity<0.15);
+    assert.equal(visual.portal.geometry.type,'SphereGeometry');
+    assert.equal(visual.portal.geometry.parameters.radius,.515*gate.radius);
+    assert.equal(visual.portal.material.depthWrite,false);
+    assert.equal(visual.portal.raycast(),undefined);
     const forward=new THREE.Vector3(0,0,1).applyQuaternion(root.quaternion);
     assert.ok(forward.distanceTo(new THREE.Vector3(...gate.position).normalize())<1e-9);
+});
+
+test('the first destination draw runs under full tunnel cover even on a six-step frame',async()=>{
+    const {createWormhole,updateWormholes}=await import('../../src/game/wormhole.js');
+    const from=LOCATIONS['verge-meridian-point'],to=LOCATIONS[from.destinationLocationId];
+    const renderer=Object.create(SpaceRenderer.prototype),draws=[];
+    const jump={fromLocationId:from.id,toSystemId:to.systemId,swapAt:2};
+    const targets=new Map([from,to].map(gate=>[gate.systemId,{texture:new THREE.CubeTexture()}]));
+    Object.assign(renderer,{systemId:from.systemId,gateJump:jump,gateTunnel:createWormhole(),jumpPointVisuals:[],
+        gateSkies:{current:id=>targets.has(id),targets},skyTime:9,scene:new THREE.Scene(),
+        renderer:{render:object=>draws.push(object)}});
+    const frame=seconds=>{
+        renderer.hyperdriveFxProgress=seconds/3.5;
+        updateWormholes(renderer,jump);
+        renderer.drawFlightScene();
+        return renderer.gateTunnel.material.uniforms.state.value.w;
+    };
+    assert.equal(frame(1.99),1);
+    renderer.systemId=to.systemId;
+    assert.equal(frame(2.09),1);
+    assert.deepEqual(draws,[renderer.gateTunnel,renderer.scene]);
+    assert.ok(frame(2.25)<1);
+    frame(2.41);
+    assert.equal(renderer.gateTunnel.visible,false);
 });

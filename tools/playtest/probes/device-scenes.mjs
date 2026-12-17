@@ -1,6 +1,7 @@
 // Physical-device baseline, from the repo root, with Node 24, adb and safaridriver.
 // LAN_IP=192.168.188.84 ADB=/path/to/adb IOS_UDID=<udid> node tools/playtest/probes/device-scenes.mjs
 // DEVICES=pixel,iphone  SCENES=open,shardbelt,dogfight,station,thunderhead,veil,breakup,concourse
+// SCENES=hyperdrive,gatecrossing,gateapproach,gateentry,gateidle. Append base for the same pose without lensing.
 // FLIGHT_CHECK=1 POWER_MODE=battery (or performance) logs simulation and render costs on both phones.
 // With FLIGHT_CHECK, omit SCENES for seven standard flights plus the following battles:
 // SCENES=skirmish3,portraid3,arena25,spectator,kestrel,courier,bounty-swarm,burst
@@ -37,6 +38,8 @@ import { chromium } from 'playwright';
 import { summarizeFrames } from '../../../src/benchmark-metrics.js';
 
 const env = process.env;
+const transitLabels={hyperdrive:'Warp bubble',gatecrossing:'Wormhole crossing',gateapproach:'Armed gate',gateidle:'Idle gate',gateentry:'Entering the sphere'};
+for(const [id,title] of Object.entries(transitLabels))transitLabels[id+'base']=title+' · no lens';
 const labels = {open:'Open sky', shardbelt:'Shardbelt heart tunnel', dogfight:'Three hostile fighters',
     station:'Helix Station approach', thunderhead:'Thunderhead Deck canyon', veil:'Inside the Veil',
     azureabove:'Azure · above the plane', azureedge:'Azure · edge-on', azurecross:'Azure · crossing',
@@ -55,8 +58,8 @@ function selection(value, choices) {
 }
 const devices = selection(env.DEVICES, deviceNames);
 const standardFlights=['open','shardbelt','dogfight','station','thunderhead','veil','breakup'];
-const scenes = selection(env.SCENES,flightCheck
-    ? {...Object.fromEntries(standardFlights.map(id=>[id,labels[id]])),...battleLabels} : labels);
+const defaults=flightCheck?{...Object.fromEntries(standardFlights.map(id=>[id,labels[id]])),...battleLabels}:labels;
+const scenes = env.SCENES?selection(env.SCENES,{...defaults,...transitLabels}):Object.keys(defaults);
 const seed = Number(env.SEED ?? 718);
 if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) throw Error('SEED must be a uint32');
 const capacity=flightCheck||env.CAPACITY==='1';
@@ -353,6 +356,10 @@ async function stage(scene,seed) {
     for(const ship of rt.ships)rt.renderer.ensureGlbShipModel(ship.variant);
     await Promise.all(rt.renderer.glbShipLoading.values());await rt.renderer.chartedSurfacesReady;
     p.throttle=0;p.velocity.fill(0);p.angularVelocity.fill(0);p.hull=1e7;
+    if(/^(hyperdrive|gatecrossing|gateapproach|gateidle|gateentry)(base)?$/.test(scene)){
+        const {stageTransit}=await import('/tools/playtest/location-review/transit.js');
+        await stageTransit(rt,scene);
+    }
     rt.updateActiveInstance(true);rt.resetPlayerInterpolation(true);rt.snapshotInterpolationState();
     rt.syncRender(0,performance.now());deviceProbe.position=[...p.position];deviceProbe.rotation=[...p.rotation];
     const track=deviceProbe.surface?.track??deviceProbe.crossNormal;
@@ -537,6 +544,7 @@ async function capture(device,name,scene,url){
 }
 
 async function publish(){
+    for(const id of scenes)if(transitLabels[id])labels[id]=transitLabels[id];
     const rows=[];
     for(const file of await readdir(runDir)){
         if(!/^(pixel|iphone)-[a-z]+\.json$/.test(file))continue;

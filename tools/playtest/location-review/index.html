@@ -9,6 +9,7 @@ iframe{width:100%;aspect-ratio:16/9;border:1px solid #344757;background:#04080a}
 </style>
 <main><h1>Location review</h1>
 <nav><label>Location<select id="location"></select></label><label>Flight path<select id="preset"></select></label>
+<label>Playback speed <output id="rate">1×</output><input id="speed" type="range" min="0.05" max="1" step="0.05" value="1"></label>
 <button id="play" disabled>Fly path</button><button id="pause" disabled>Pause</button><output id="status">Loading flight…</output></nav>
 <iframe title="Live flight camera" src="../../../game.html?startup-probe=1"></iframe>
 <section><label>Compare captures<select id="capture"></select></label></section><section id="pair"></section>

@@ -27,6 +27,22 @@ function frameSession(touch=true,powerMode='auto') {
     s.syncRender=(dt,now)=>{s.draws.push({dt,now});GameSession.prototype.syncRender.call(s,dt,now);};
     return s;
 }
+test('a drive tap runs once on both a zero-step frame and a six-step catch-up frame',()=>{
+    const s=frameSession();
+    delete s.handleActions;
+    let presses=0;
+    s.input.getActions=()=>({autopilot:true});
+    s.toggleHyperdrive=()=>++presses;
+    s.updateFrame(8);
+    assert.equal(s.steps,0);
+    assert.equal(presses,1);
+    s.updateFrame(108);
+    assert.equal(s.steps,6);
+    assert.equal(presses,2);
+    s.galaxyJump={swapAt:2};
+    s.updateFrame(125);
+    assert.equal(presses,2,'a tap cannot cancel a physical crossing');
+});
 test('phone rendering is bounded at 30 fps on 60/90/120 Hz screens without slowing simulation or dropping taps',()=>{
     for(const refresh of [60,90,120]){
         for(const mode of ['auto','battery','performance']){
@@ -101,14 +117,21 @@ test('iPhone High builds the full flight sky and warp field on its bounded scene
     r.isIOS = true;
     r.sceneQuality = sceneQualityForDevice({qualityMode: r.qualityMode, isIOS: r.isIOS});
     for (const id of ['shardbelt', 'mourning-line']) r.instanceRoots.set(id, new THREE.Group());
-    r.nebulaTexture = r.createHyperdriveStreakTexture = r.createHyperdriveFlareTexture = () => new THREE.Texture();
+    r.nebulaTexture = () => new THREE.Texture();
     r.createFlightSky(41);
     r.createHyperdriveFx();
     assert.equal(r.nebulaMaterials.length, 5);
     assert.deepEqual(r.skyRoot.children.filter(o => o.isPoints).map(o => o.geometry.attributes.position.count), [1450, 70]);
     for (const field of r.instanceRoots.values()) assert.equal(field.children[0].geometry.attributes.position.count, 920);
-    assert.equal(r.hyperdriveStreaks.count, 88);
-    assert.equal(r.hyperdriveRings.count, 7);
+    r.setHyperdriveFx('active',1,.2);
+    assert.equal(r.hyperdriveFxSnapshot().distortion,1);
+    r.reducedHyperdriveMotion=true;
+    r.setHyperdriveFx('active',1,.2);
+    assert.ok(r.hyperdriveFxSnapshot().distortion<.3);
+    r.setHyperdriveFx('drop',.4,.1);
+    assert.equal(r.hyperdriveFxSnapshot().distortion,0);
+    r.setHyperdriveFx('spooling',NaN,NaN);
+    assert.ok(r.warpLens.uniforms.warp.value.toArray().every(Number.isFinite));
 });
 test('Low graphics uses the bounded pixel resolve when the ring volume is inactive',()=>{
     const r=Object.create(SpaceRenderer.prototype);
@@ -247,7 +270,7 @@ test('Apple fades the distant sheet into its depth-clipped volume and culls out-
     const r=Object.create(SpaceRenderer.prototype);r.camera=new THREE.PerspectiveCamera(60,2.2,0.1,100000);
     r.camera.position.set(0,0,1000);r.viewProjection=new THREE.Matrix4();r.viewFrustum=new THREE.Frustum();
     r.instanceRoots=new Map();r.locationMeshes=new Map([['azure',{visible:true}]]);r.atmosphereShells=[];
-    r.ringVolume=volume;r.ringVolumeEnabled=true;r.hyperdriveFxRoot={visible:false};r.bloomCamera=new THREE.Camera();
+    r.ringVolume=volume;r.ringVolumeEnabled=true;r.hyperdriveFxState='none';r.bloomCamera=new THREE.Camera();
     r.bloomSceneTarget={width:100,height:50,texture:{},depthTexture:{}};r.bloomBlurTargets=[{texture:{}},{texture:{}}];
     const material=()=>({uniforms:{uResolution:{value:new THREE.Vector2()},uDirection:{value:new THREE.Vector2()},tDiffuse:{},uExposure:{},tScene:{},tDepth:{},uNearFar:{value:new THREE.Vector2()},tBloom:{},uStrength:{}}});
     r.bloomCompositeMaterial=createPixelResolveMaterial({shadowBloom:true});r.bloomBrightMaterial=material();r.bloomBlurMaterial=material();r.bloomQuad={};

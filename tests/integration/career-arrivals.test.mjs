@@ -336,18 +336,22 @@ test('Redwake reinforcements pursue a broadcasting pilot while the opening patro
     assert.equal(reserve[1].holdFire,true);
 });
 
-test('each career jump creates a shared arrival flash even outside the first camera view', () => {
-    const s=flight();
-    assert.ok(startBattle(s,{...mark,plan:warrantPlan(mark,4242,1)}));
+function arrivalRenderer(s) {
     const camera=new PerspectiveCamera(50,1,1,10000);
     camera.position.fromArray(s.save.player.position);
     camera.rotateY(Math.PI);
-    const r=Object.assign(Object.create(SpaceRenderer.prototype),{
-        camera,scene:new Group(),dynamicRoot:new Group(),effects:[],hyperdriveFlashMaterial:{},
+    return Object.assign(Object.create(SpaceRenderer.prototype),{
+        camera,scene:new Group(),dynamicRoot:new Group(),effects:[],
         shipMeshes:new Map(),shipSyncRevision:0,glbShipModels:new Map(),glbShipLoading:new Map(),
         tmpPosition:new Vector3(),queueTrafficHull(){},
         createShipMesh:h=>Object.assign(new Group(),{userData:{variant:h.variant}}),
     });
+}
+
+test('each career jump creates a shared arrival flash even outside the first camera view', () => {
+    const s=flight();
+    assert.ok(startBattle(s,{...mark,plan:warrantPlan(mark,4242,1)}));
+    const r=arrivalRenderer(s);
     const sync=()=>r.syncShips(s.ships,1,s.save.world.time);
     sync();sync();
     assert.deepEqual(r.effects.map(f=>f.object.userData.hullId),s.ships.map(h=>h.id));
@@ -360,4 +364,26 @@ test('each career jump creates a shared arrival flash even outside the first cam
         assert.equal(reveal.offset,0);
         fx.dispose();
     }
+});
+
+test('scheduled ships and escorts emerge independently on the plane with no second jump offset', () => {
+    const s=flight(),r=arrivalRenderer(s);
+    const [x,y,z]=s.save.player.position;
+    const leader=s.spawnShip('trader',[x,y,z+305]);
+    const escort=s.spawnShip('patrol',[x,y,z+400]);
+    leader.schedule={gate:true, incoming:false, berth:{position:[x,y,z+300],outward:[0,0,-1]}};
+    escort.convoyLeader=leader;
+    const sync=()=>r.syncShips(s.ships,1,s.save.world.time);
+    sync();
+    assert.equal(r.effects.length,0);
+    for(const ship of [leader,escort]) {
+        const mesh=r.shipMeshes.get(ship.id);
+        assert.equal(mesh.visible,false);
+        ship.position[2]=z+299;
+        sync();sync();
+        assert.equal(r.effects.at(-1).object.userData.hullId,ship.id);
+        assert.equal(mesh.userData.jumpReveal.offset,0);
+        assert.deepEqual(mesh.position.toArray(),ship.position);
+    }
+    assert.equal(r.effects.length,2);
 });
