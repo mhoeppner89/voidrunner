@@ -707,6 +707,7 @@ export function normalizeDistressActors(candidate) {
             velocity: tuple(raw.velocity),
             gunWear: Math.max(0, finite(raw.gunWear, 0)),
             gunsDamaged: raw.gunsDamaged === true,
+            snaredUntil: finite(raw.snaredUntil, 0),
             driveWear: Math.max(0, finite(raw.driveWear, 0)),
             crippled: raw.crippled === true,
             destroyed: raw.destroyed === true,

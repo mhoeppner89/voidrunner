@@ -42,7 +42,7 @@ function flight(active, faction, wave, templates, warrant) {
         const hullId=patrol ? (flank && last?(templates[0].hullId==='talon'?'blade':'talon'):entry.hullId??templates[0].hullId) : active.force.drawVersion >= 5
             ? pirateFighter(tier,heavy,seededRandom(active.id+':hull:'+slot)())
             : heavy?'demon':'scrapper';
-        return {...entry,grade,hullId,flank};
+        return {...entry,grade,hullId,flank,snareLead:i===0};
     });
 }
 

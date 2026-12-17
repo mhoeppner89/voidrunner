@@ -4,7 +4,7 @@ import {KEY,SCRIP,SURVEY} from './storyCampaign.js';
 import {highestLootRarity} from './lootVisuals.js';
 import {capitalHull} from './capitalHulls.js';
 import {registerInventoryDefinitions,refreshInventoryProjection} from './equipmentInventory.js';
-import {weaponForOutfit} from './weapons.js';
+import {LAUNCHERS, weaponForOutfit} from './weapons.js';
 import {OUTFIT_ITEMS,BASE_OUTFIT_ITEMS,LOADOUT_KEYS} from './outfitting.js';
 import {createEquipmentRecord,rollEquipmentRecord,receiveEquipment,itemSurvivalChance,ownedLegendaries,CARGO_SURVIVAL_CHANCE} from './equipmentInventory.js';
 import {equipmentBaseId,equipmentName,migratePulseRecord,forgetEquipmentDefinition,rarityRank,EQUIPMENT_RARITIES} from './equipmentCatalog.js';
@@ -16,7 +16,17 @@ import {hasSystem} from './galaxy.js';
 import {COMMODITIES,SHIPS} from './data.js';
 import {createDroneUnit,DRONE_TYPES,canonicalDroneType} from './droneData.js';
 const DRONE_SURVIVAL_CHANCE=.18;
-export function equipCareerItems(session,ship,{tutorialMiningPirate=false,fitSeed,postedTier,snapshot}={}){
+// Replace a stock seeker's first tube, never add a mount. Only the flight
+// lead rolls in tier I. The draw is independent of the pilot and gear rolls.
+function snareCarrier(ship, tier, seed, lead) {
+ if(ship.faction!=='pirates' || !['pirate','escort','bounty'].includes(ship.role)
+    || ship.combatFit.racks?.[0]?.launcher!=='seeker')return false;
+ const chance=tier===1 ? (lead ? .2 : 0) : ['veteran','ace'].includes(ship.pilot?.tier) ? .5 : 0;
+ return chance>0 && seededRandom(seed+':snare')()<chance;
+}
+
+export function equipCareerItems(session,ship,{tutorialMiningPirate=false,fitSeed,postedTier,snapshot,
+    stockFighter=false,snareTier,snareSeed,snareLead=ship.role!=='escort'}={}){
  if(session.arena||ship.capitalClass||ship.equipmentRecords)return;
  const fit=ship.combatFit;if(!fit)return;
  if(fitSeed)ship.lootKey='loot-'+fitSeed;
@@ -28,6 +38,7 @@ export function equipCareerItems(session,ship,{tutorialMiningPirate=false,fitSee
  // Even one oversized item costs a quarter of the hull's reactor output.
  const hullTier=SHIPS[fit.hullId].tier;
  const luck={veteran:.15,ace:.35}[ship.pilot?.tier]??0,owned=ownedLegendaries(session.save.player);
+ const snare=stockFighter && !snapshot && snareCarrier(ship,snareTier??regionTier,snareSeed??ship.lootKey,snareLead);
  ship.equipmentRecords=[];
  for(const key of LOADOUT_KEYS)for(let i=0;i<(fit[key]?.length??0);i++)if(fit[key][i]){
   const baseId=equipmentBaseId(fit[key][i]),id=`${ship.lootKey}-${key}-${i}`;
@@ -35,7 +46,15 @@ export function equipCareerItems(session,ship,{tutorialMiningPirate=false,fitSee
   // The first pirate carries the exact green tier I weapon that introduces loot.
   const guaranteed=tutorialMiningPirate&&key==='launchers'&&!ship.guaranteedLootId;
   const saved=snapshot?.items.find(entry=>entry.key===key && entry.index===i)?.item;
-  const item=saved ? createEquipmentRecord(baseId,{...saved,id}) : guaranteed?createEquipmentRecord(baseId,{id,tier:1,rarity:'uncommon',affixes:['quickLock']}):rollEquipmentRecord(baseId,rng,tier,id,{luck,owned});if(!item)continue;
+  let item=saved ? createEquipmentRecord(baseId,{...saved,id}) : guaranteed?createEquipmentRecord(baseId,{id,tier:1,rarity:'uncommon',affixes:['quickLock']}):rollEquipmentRecord(baseId,rng,tier,id,{luck,owned});if(!item)continue;
+  // Keep the original rarity and affix draws, including any unique Longbow.
+  if(key==='launchers' && i===0 && (saved?.baseId==='snare-launcher' || snare && item.rarity!=='named')){
+   item=createEquipmentRecord('snare-launcher',item);
+   const rack=fit.racks[0];
+   fit.missiles-=rack.missiles-LAUNCHERS.snare.capacity;
+   rack.missiles=LAUNCHERS.snare.capacity;
+   fit.launcher=rack.launcher='snare';
+  }
   if(guaranteed)ship.guaranteedLootId=item.id;
   fit[key][i]=item.id;ship.equipmentRecords.push({item,key,index:i});
  }
@@ -123,7 +142,8 @@ export function makeCareerWreck(session,ship,{intact=false,blast=false}={}){
   if(tutorialOnly&&item.id!==ship.guaranteedLootId){forgetEquipmentDefinition(item.id);continue;}
   if(['turrets','capital'].includes(key)&&ship.capitalMountHull?.[index]<=0){forgetEquipmentDefinition(item.id);continue;}
   const rack=ship.combatFit?.racks?.find(r=>r.itemId===item.id);if(rack)item.rounds=rack.missiles;
-  if(item.id===ship.prizeGunId || survives(itemSurvivalChance(item.rarity))||item.id===ship.guaranteedLootId)contents.push({id:item.id,kind:'equipment',item:{...item,recovered:true,factory:false,location:{kind:'wreck'}}});
+  const recovered=item.id===ship.prizeGunId || survives(itemSurvivalChance(item.rarity)) || item.id===ship.guaranteedLootId;
+  if(recovered && (item.baseId!=='snare-launcher' || rarityRank(item.rarity)>=rarityRank('rare')))contents.push({id:item.id,kind:'equipment',item:{...item,recovered:true,factory:false,location:{kind:'wreck'}}});
   else forgetEquipmentDefinition(item.id);
  }
  for(const [commodity,raw] of Object.entries(tutorialOnly?{}:ship.cargo??{})){

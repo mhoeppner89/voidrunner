@@ -781,6 +781,9 @@ test('a deliberate jump to Helix stays uninterrupted and cannot start the raid',
     s.selectTarget('location','helix','map');
     alignNav(s);
     s.toggleHyperdrive();
+    assert.ok(!s.autopilot);
+    s.save.world.time+=30;
+    s.toggleHyperdrive();
     for(let i=0;i<1500 && s.autopilot;i++)tick(s);
     assert.equal(s.save.story.ch1.step,6);
     assert.equal(s.save.player.currentTargetId,'helix');

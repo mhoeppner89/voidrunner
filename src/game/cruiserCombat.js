@@ -3,6 +3,7 @@ import {capitalMountPosition as cruiserMountPosition,CAPITAL_HULLS} from './capi
 const cruiser=CAPITAL_HULLS['concord-cruiser'];
 const CRUISER_MOUNTS=cruiser.mounts;
 import {CRUISER_COLLISION_TRIANGLES} from './cruiserCollisionData.js';
+import {capitalSpeed} from './weaponDamage.js';
 import {relativeIntercept} from './weaponFlight.js';
 import {integrateFlightVelocity} from './flightDynamics.js';
 import {PDC_TURRET} from './turrets.js';
@@ -142,8 +143,9 @@ export function updateCruiserAttack(session,ship,targetPosition,targetVelocity,d
  // Hold a capital engagement range through forward thrust and slow attitude changes.
  s.lead.copy(s.target);if(distance<1000)s.lead.negate();
  s.turn.setFromUnitVectors(forward,s.lead);s.q.rotateTowards(s.turn,ship.turnRate*dt);s.q.toArray(ship.rotation);
- s.direction.copy(forward).applyQuaternion(s.q);s.velocity.fromArray(ship.velocity);const speed=distance>1450||distance<1000?ship.speed:0;
- integrateFlightVelocity(s.velocity,s.direction,speed,ship.speed,1.8,true,false,speed?1:0,dt,1.5);
+ s.direction.copy(forward).applyQuaternion(s.q);s.velocity.fromArray(ship.velocity);const ceiling=capitalSpeed(ship,session.save.world.time);
+ const speed=distance>1450||distance<1000?ceiling:0;
+ integrateFlightVelocity(s.velocity,s.direction,speed,ceiling,1.8,true,false,speed?1:0,dt,1.5);
  s.origin.addScaledVector(s.velocity,dt);s.origin.toArray(ship.position);s.velocity.toArray(ship.velocity);
  ship.capitalPreferredRange=1250;updateCruiserBatteries(session,ship,dt,targetPosition,targetVelocity);
 }

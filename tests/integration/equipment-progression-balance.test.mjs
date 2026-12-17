@@ -182,7 +182,7 @@ test('special dealer offers are expensive, fixed within a rotation, bought once 
 test('a torpedo magazine carries triple the base missile damage at the same refill cost',async()=>{
  const {LAUNCHERS}=await import('../../src/game/weapons.js');
  for(const rack of Object.values(LAUNCHERS)){
-  assert.equal(rack.damage*rack.volley*rack.capacity,rack.id==='torpedo'?720:240,rack.id);
+  assert.equal(rack.damage*rack.volley*rack.capacity,rack.id==='torpedo'?720:rack.id==='snare'?10:240,rack.id);
   assert.equal(rack.unitCost*rack.capacity,960,rack.id);
  }
 });

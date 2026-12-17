@@ -256,7 +256,7 @@ export const TutorialRuntimeMethods={
                 Object.assign(ship,{tutorialEnemy:true,campaignCombat:true,tutorialEncounter:encounter,tutorialIndex:index,noSurrender:true,dark:false,mugCapable:false,targetId:undefined,playerAwareness:1,playerSensorAwareness:1,playerIdentified:true,identifiedByPlayer:true});
                 // The first Redwake patrol is looking for the pilot. Its
                 // reinforcements jump to a fight already in progress.
-                if(!patrol || index>=size)this.stageHunterGroup(ship);
+                if(!patrol || index>=size)this.stageHunterGroup(ship,[],{opening:!index && !!points});
                 if (!flight) groupRadio([ship]);
                 else { ship.radioGroup=flight; flight.size++; }
                 if(index%size===1)ship.attackRole='flank';

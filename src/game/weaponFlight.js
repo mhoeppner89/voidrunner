@@ -14,12 +14,13 @@ function readAftAxis(rotation){
 const radians=Math.PI/180;
 export function breakCueEnd(rack){
     if(rack?.id==='torpedo')return 1;
-    return Math.min(.75,.5+Math.max(0,(rack?.gunneryAccuracy??1)-1));
+    const end=rack?.id==='snare' ? .625 : .5;
+    return Math.min(.75,end+Math.max(0,(rack?.gunneryAccuracy??1)-1));
 }
 // Cockpit and pilot timing, measured on the fighter trials.
 export function breakCueStart(rack){
     if(rack?.id==='torpedo')return 2;
-    const start=(rack?.volley??1)>1?1.5:1.75;
+    const start=rack?.id==='snare'?1.25:(rack?.volley??1)>1?1.5:1.75;
     return Math.max(1,start/Math.max(1,rack?.gunneryAccuracy??1));
 }
 // Seconds between hearing the break cue and the ship actually turning: a
@@ -182,6 +183,7 @@ export function wearFighterDrive(ship,damage,position,origin) {
     return 'drive';
 }
 export function restoreFighterDrive(ship,snapshot) {
+    if (Number.isFinite(snapshot?.snaredUntil)) ship.snaredUntil=snapshot.snaredUntil;
     if(Number.isFinite(snapshot?.driveWear) && snapshot.driveWear>0)ship.driveWear=snapshot.driveWear;
     if(Number.isFinite(snapshot?.gunWear) && snapshot.gunWear>0)ship.gunWear=snapshot.gunWear;
     ship.gunsDamaged=snapshot?.gunsDamaged===true;

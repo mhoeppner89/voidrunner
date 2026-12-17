@@ -24,6 +24,8 @@ export const EQUIPMENT_PARTS={
  'ion-blaster':[['hull',-15,-4,-4.5,4.5],['dark',-13,-6,-2.5,-.5],['metal',-4,12,-2,2],['trim',-2,.5,-5.5,5.5],['trim',3,5.5,-5.5,5.5],['trim',8,10.5,-5.5,5.5],['glow',.5,3,-1,1],['glow',5.5,8,-1,1],['hull',12,16,-5,-2,{taper:[-6,-4]}],['hull',12,16,2,5,{taper:[4,6]}],['glow',13,16,-1,1]],
  // Plasma cannon: heavy breech with a glowing chamber slot, ribbed fat barrel, muzzle ring.
  'mortar':[['hull',-15,-3,-5.5,5.5],['dark',-13,-5,-2.5,-.5],['glow',-12,-6,1,3],['metal',-3,10,-4.5,4.5],['dark',-1,.5,-4.5,4.5],['dark',3,4.5,-4.5,4.5],['dark',7,8.5,-4.5,4.5],['hull',10,15,-6,6],['glow',14,15.5,-3,3]],
+ // Snare: split capture head, paired coils and a broad swept tail.
+ 'snare-launcher':[['metal',-15,-7,-7,7,{taper:[-3,3]}],['dark',-14,11,-3,3],['hull',-11,6,-3,3],['trim',-7,-4,-4,4],['glow',-2,1,-4,4],['glow',3,6,-4,4],['metal',7,15,-5,-2,{taper:[-6,-4]}],['metal',7,15,2,5,{taper:[4,6]}],['glow',8,12,-1,1],['glow',-16,-13,-2,2]],
  // Seeking missile: body, nose cone with a glowing seeker, swept tail fins, mid band.
  'seeker-launcher':[['hull',-12,8,-2.5,2.5],['hull',8,16,-2.5,2.5,{taper:[0,0]}],['glow',11,16,-1.4,1.4,{taper:[0,0]}],['metal',-15,-8,-7.5,-2.5,{taper:[-3,-2.5]}],['metal',-15,-8,2.5,7.5,{taper:[2.5,3]}],['trim',-3,-.5,-2.5,2.5],['glow',-15,-13,-1.2,1.2]],
  // Anti-shield missile: the same airframe with a glowing ion collar.
@@ -95,6 +97,7 @@ export const TIER_EQUIPMENT_PARTS={
  'ripper':[[['trim',-3,-.5,-5.2,5.2]],[['hull',-12,-4,-7.5,-5],['trim',4,6.5,-5.2,5.2]]],
  'ion-blaster':[[['hull',-12,-6,-7,-4.5]],[['trim',-7,-4.5,-5,5],['glow',-11,-8,-6.5,-5]]],
  'mortar':[[['trim',-14,-11.5,-6,6]],[['hull',-1,9,-6.5,-4.5],['hull',-1,9,4.5,6.5]]],
+ 'snare-launcher':[[['hull',-10,-1,-6,-4]],[['hull',-10,-1,4,6],['trim',-12,-10,-4,4]]],
  'seeker-launcher':[[['metal',-6,-1,-5.5,-2.5]],[['metal',-6,-1,2.5,5.5],['trim',4,6,-2.5,2.5]]],
  'shield-seeker-launcher':[[['metal',-6,-1,-5.5,-2.5]],[['metal',-6,-1,2.5,5.5]]],
  'swarm-launcher':[[['hull',-12,-2,-8.5,-6.5]],[['hull',-12,-2,6.5,8.5],['trim',-4.5,-2.5,-6.5,6.5]]],

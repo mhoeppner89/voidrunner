@@ -47,7 +47,7 @@ export function normalizeRival(raw) {
     const active=a && hasSystem(a.system) && Array.isArray(a.position) && a.position.length===3 && a.position.every(Number.isFinite)
         && positive(a.hull)>0 ? {system:a.system,position:[...a.position],hull:a.hull,shield:positive(a.shield),
             velocity:vector(a.velocity,3),rotation:vector(a.rotation,4),escapeAt:Number.isFinite(a.escapeAt)?positive(a.escapeAt):undefined,
-            driveWear:positive(a.driveWear),gunWear:positive(a.gunWear),crippled:a.crippled===true,gunsDamaged:a.gunsDamaged===true,
+            snaredUntil:positive(a.snaredUntil),driveWear:positive(a.driveWear),gunWear:positive(a.gunWear),crippled:a.crippled===true,gunsDamaged:a.gunsDamaged===true,
             gunTier:positive(a.gunTier) ? Math.min(3,Math.floor(a.gunTier)) : undefined,
             playerHullDamage:positive(a.playerHullDamage),wingAlive:a.wingAlive===true,
             wingHull:Object.hasOwn(SHIPS,a.wingHull)?a.wingHull:undefined,wingPaint:typeof a.wingPaint==='string'?a.wingPaint:undefined,

@@ -15,7 +15,7 @@ import {rememberPilot, spawnPatrol, spawnRival} from '../../src/game/careerMemor
 import {formation, startBattle, tickBattle, tickRaidReserve} from '../../src/game/careerWaves.js';
 import {warrantPlan} from '../../src/game/warrantPlan.js';
 import {takeShipJumpArrival} from '../../src/game/jumpArrival.js';
-import {updateLocalPursuit} from '../../src/game/combatTravel.js';
+import {driveRecoveryRemaining,updateLocalPursuit} from '../../src/game/combatTravel.js';
 import {getTutorialQuest} from '../../src/game/tutorialCampaign.js';
 
 function flight(tutorial = false) {
@@ -107,12 +107,15 @@ test('fresh hostile contacts enter in radar with a drive cue and stronger fitted
         const s=flight();
         spawn(s);
         check(s,label);
+        if(['salvage','claim','jumpPoint','veil','hunters','rival','sighting','intercept'].includes(label))
+            assert.equal(driveRecoveryRemaining(s),30,label);
     }
     for (const kind of ['bounty','raid','nest']) {
         const s=flight(), job={...mark,kind,factionPatrol:kind==='raid',escortCount:kind==='nest'?4:1};
         job.plan=warrantPlan(job,4242,1);
         assert.ok(startBattle(s,job));
         check(s,kind);
+        assert.equal(driveRecoveryRemaining(s),30,kind);
     }
     for (const step of ['defeat-raider','rescue-paul','black-box-fight','hide-patrol']) {
         const s=flight(true);
@@ -201,6 +204,7 @@ test('raid and warrant warnings keep their five seconds and recheck range after 
         assert.ok(!s.ships.some(h=>h.hull>0));
         world.time++;
         update(s);
+        assert.equal(driveRecoveryRemaining(s),25,'reserves leave the original deadline alone');
         check(s,raid?'raid reserve':'warrant reserve',s.ships.filter(h=>h.hull>0));
     }
 });
@@ -254,6 +258,7 @@ test('jumping hunters track a moving pilot beyond sensor range until local conta
         }
         const attackers=s.ships.filter(h=>h.hostile);
         assert.ok(attackers.length,kind);
+        assert.equal(driveRecoveryRemaining(s),30,kind);
         s.lineBlocked=()=>true;
         for(const h of attackers){
             assert.equal(h.targetId,'player',kind);

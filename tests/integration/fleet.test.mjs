@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {career} from '../helpers/crew.mjs';
+import {driveRecoveryRemaining} from '../../src/game/combatTravel.js';
 import {createCombatStart,scenes,isolateCombat,stageCombat} from '../../src/game/combatScenes.js';
 import {checkpointBattle,interruptedBattle,startBattle} from '../../src/game/careerWaves.js';
 import {breakPirates,defeated} from '../../src/game/careerFleet.js';
@@ -32,6 +33,8 @@ function resume(s){
 for(const id of ['skirmish2','skirmish3','portraid2','portraid3']){
     test(id+' restores the exact active flights, damage, clocks, warnings and radio',()=>{
         const s=stage(id),f=s.liveFleet;
+        const raid=id.startsWith('portraid');
+        assert.equal(driveRecoveryRemaining(s),raid ? 30 : 0,'joining a neutral skirmish leaves the drive alone');
         assert.equal(f.tier,Number(id.at(-1)));
         assert.equal(f.attackers.index,1);
         losses(s,'pirates',Math.ceil(f.attackers.strength/2));
@@ -49,6 +52,7 @@ for(const id of ['skirmish2','skirmish3','portraid2','portraid3']){
         assert.ok(f.defenders.warning);
         const before=s.ships.filter(fighting).map(h=>[h.id,h.variant,h.position,h.shield,h.hull,h.capitalMountHull]);
         const r=resume(s);
+        assert.equal(driveRecoveryRemaining(r),raid ? 23 : 0,'reserve and reload preserve the opening clock');
         assert.deepEqual(r.ships.filter(fighting).map(h=>[h.id,h.variant,h.position,h.shield,h.hull,h.capitalMountHull]),before);
         for(const side of ['attackers','defenders']){
             const a=f[side],b=r.liveFleet[side];

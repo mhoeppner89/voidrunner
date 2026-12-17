@@ -80,7 +80,7 @@ function deploy(s,f,side,points,choice) {
         h.holdFire=false;
         h.attackRole=i?'flank':'pressure';
         h.targetId=undefined;
-        if(hostile)s.stageHunterGroup(h);
+        if(hostile)s.stageHunterGroup(h,[],{opening:side.index===1 && i===0});
     }
     side.arrivedAt=s.save.world.time;
     side.strength=liveCount(s,f,side);

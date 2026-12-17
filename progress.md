@@ -2836,3 +2836,10 @@ Chapter 1 · flight feedback
 - Checked the paused buoy note in muted Chrome at 1100×720 in English and 844×390 in German. Escape, controller Back and touch Close resume the route. Shortened the jump timer so the count fits. The armed gate’s prompt no longer covers the courier objective.
 - The Breakwater Balors use stock pulses and one seeker each. With normal damage and no missiles or evasive turns, the Loki disabled both engines in 16.90, 17.07, 18.45 and 17.08 seconds from first fire on those four seeds. The Heimdall fired three lances per run. The courier probe fixes the formation search budget for reproducible bearings.
 - All 2,498 tests passed. After checking the guard’s formation without a firing track and the target readout, 50 chapter, patrol and gate tests passed. The build passed with the sensor module in the offline shell.
+
+Follow-up: escape rules for hostile career interceptions and the pirate Snare rack.
+- Use the existing combat drive recovery for hostile entries. The separate 45 s encounter timer protects the pilot after clearing an intercept.
+- The flight harness at 240 speed and 35°/s found a shared 0.625–1.25 s dodge window at 400, 500 and 600 with or without capacitor power.
+- Verified 0.2–0.5 s reactions to the 1.2375 s BREAK at 400 and 1,600. A salvaged rack also hit a shielded fighter at 1,200 through the real launch and impact paths.
+- Muted Chrome checks showed the countdown, speed limit, Snare label and expiry on desktop and a German Pixel 7. Captures and logs are under `output/escape/`.
+- The full suite passed 2,506 tests. Added and passed focused checks for the pilot’s shot, fleet and story deadlines, docking and emergency tow. The packaged first flight transferred 13,313,643 bytes. All three icon gallery profiles passed.

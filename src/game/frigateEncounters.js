@@ -17,7 +17,7 @@ const fields = [
     'njordTurned','brigidRelief','broadsideSide','broadsideTarget','capitalClass','capitalSpawnKey','capitalMountHull','missingPods','lostDroneBays','ecmStoppedAt',
     'cargo','equipmentRecords','lootKey','repairDronesHeld','hostile','targetId','combatThreatId','combatThreatUntil',
     'frigateEncounterId','lastWingAnnouncementAt','launchOwner','launchBay','carrierLaunch','carrierReturning','formationSlot','formationPoint','formationTrail','convoyEscape','convoyPort','escapeRun',
-    'convoyFormed','convoyDistress','scanned','dark','surrendered','poweredDown','standingDown','fleeing','claimed','driveWear','crippled','gunWear','gunsDamaged',
+    'convoyFormed','convoyDistress','scanned','dark','surrendered','poweredDown','standingDown','fleeing','claimed','snaredUntil','driveWear','crippled','gunWear','gunsDamaged',
     'playerDamageTaken','identifiedByPlayer','playerIdentified','playerAwareness','playerSensorAwareness',
     'fireCooldown','missileCooldown','spawnTime','lifetime','attackPhase','stationDock','stationTraffic','stationDockCompleted','mugCapable','pendingMug','pendingMugLeaderId',
     'attackRole','screenUntil','screenPoint','escortCallAt','reliefAt','reliefTarget','openedFire','storyRole','unmarked','authorizedTarget','bountyValue','voiceId','noSurrender','arrivalSignatureUntil','capitalRelocateUntil','demandUntil','holdFire','jumpPursuit','squadId','combatTeamId',

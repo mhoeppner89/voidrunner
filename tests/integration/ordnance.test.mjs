@@ -113,7 +113,8 @@ test('all in-game rocket and torpedo bodies keep authored size at near and far c
  for(const distance of [0,1,100,1000]){
   r.camera.position.set(0,0,distance);r.syncProjectiles(s.projectiles,s.projStore);
   for(const p of s.projectiles){
-   const root=r.projectileMeshes.get(p.slot),body=root.getObjectByName('ordnance-'+p.launcherId),d=ORDNANCE_MODEL_DATA[p.launcherId];
+   const casing=p.launcherId==='snare'?'seeker':p.launcherId;
+   const root=r.projectileMeshes.get(p.slot),body=root.getObjectByName('ordnance-'+casing),d=ORDNANCE_MODEL_DATA[casing];
    assert.equal(root.getObjectByName('torpedo-shield'),undefined,'No blue wireframe cage');assert.equal(p.shield,12,'Interception protection remains intact');assert.deepEqual(root.scale.toArray(),[1,1,1]);assert.deepEqual(body.getWorldScale(new THREE.Vector3()).toArray(),[1,1,1]);
    const extent=new THREE.Box3().setFromObject(body).getSize(new THREE.Vector3());
    assert.ok(Math.abs(extent.z-body.geometry.boundingBox.getSize(new THREE.Vector3()).z)<1e-6,p.launcherId);

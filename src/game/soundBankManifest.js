@@ -528,6 +528,12 @@ export const FORGED_SOUNDS = {
   ],
   "group": "ui"
  },
+ "drive-snare": {
+  "files": [
+   "fx/drive-snare-0.mp3"
+  ],
+  "group": "flight"
+ },
  "break-cue": {
   "files": [
    "fx/break-cue-0.mp3"

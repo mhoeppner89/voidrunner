@@ -30,7 +30,7 @@ export const STEEL={body:'#203b50',face:'#496b83',edge:'#a9c5d5',line:'#799aaf'}
 export const ACCENTS={
  'mining-drone':'#ecc46f','pdc-drone':'#8bc8ed','repair-drone':'#83dbad',
  'pulse-cannon':'#72e7f0','beam-emitter':'#8bf3db','gauss-cannon':'#e8bd72',ripper:'#f0a176','ion-blaster':'#b8a3f5',mortar:'#ffb279',
- 'seeker-launcher':'#edb875','swarm-launcher':'#edb875','shield-seeker-launcher':'#89c5ff','shield-swarm-launcher':'#89c5ff','torpedo-launcher':'#ea9488',
+ 'seeker-launcher':'#edb875','snare-launcher':'#80edd0','swarm-launcher':'#edb875','shield-seeker-launcher':'#89c5ff','shield-swarm-launcher':'#89c5ff','torpedo-launcher':'#ea9488',
  pdc:'#f0c781','tracking-turret':'#83e9e0','capacitor-bank':'#76ddd2','sustained-reactor':'#efc877','shield-mk2':'#79bdf4','recovery-shield':'#78e3cb','capital-shield-generator':'#8fc5f6',
  'armor-mk2':'#d9b37a','engine-mk2':'#f6b372','thrusters-mk2':'#7fd5ee','radar-mk2':'#83e2c9','cargo-pods':'#d3b37b','salvage-mk2':'#91dfd1','countermeasures':'#ff85de','fire-control':'#89dbea','loot-collector':'#8de2db','frigate-battery':'#e1ba82','cruiser-battery':'#f0b777',
 };

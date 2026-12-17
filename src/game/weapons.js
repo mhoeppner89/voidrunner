@@ -90,6 +90,15 @@ export const LAUNCHERS = {
         spreadRad: 0,
         audioKey: 'missile',
     },
+    snare: {
+        id: 'snare', nameKey: 'Snare rack', category: 'launcher',
+        speed: 240, homingSpeed: 240, trackRate: 60, homingTurn: 35*Math.PI/180,
+        acceleration: 600, lockTime: 2, seekerCone: 45, lockRange: 1600,
+        damage: 5, shieldBypass: 1, snareSeconds: 8,
+        life: 14, cooldown: 2, capacity: 2,
+        ordnanceId: 'snare-missile', ordnanceNameKey: 'Snare',
+        shortCode: 'SNR', unitCost: 480, volley: 1, spreadRad: 0, audioKey: 'missile',
+    },
     swarm: {
         id: 'swarm',
         nameKey: 'SWARM MISSILE RACK',
@@ -168,7 +177,7 @@ for (const launcher of Object.values(LAUNCHERS)) {
     if (launcher.splashMin != null) launcher.splashMin *= WEAPON_DAMAGE_SCALE;
 }
 export const WEAPON_ORDER = ['pulse', 'gauss', 'pdc', 'ripper', 'ion', 'mortar', 'beam'];
-export const LAUNCHER_ORDER = ['seeker', 'shield-seeker', 'swarm', 'shield-swarm', 'torpedo'];
+export const LAUNCHER_ORDER = ['seeker', 'shield-seeker', 'swarm', 'shield-swarm', 'torpedo', 'snare'];
 // Ammo pool capacities keyed by ammoId (null-ammo weapons are energy-pooled
 // or heat-gated and never run dry — pressure comes from cadence/heat).
 export const AMMO_CAPACITY = Object.freeze({});
@@ -212,7 +221,7 @@ export const launcherForOutfit = (itemOrId) => {
     return id ? modifiedWeapon(LAUNCHERS[id],OUTFIT_ITEMS[typeof itemOrId==='string'?itemOrId:itemOrId?.id]) : undefined;
 };
 
-for(const [id,cost] of Object.entries({seeker:10,swarm:14,torpedo:28,'shield-seeker':12,'shield-swarm':16}))LAUNCHERS[id].energyCost=cost;
+for(const [id,cost] of Object.entries({seeker:10,snare:10,swarm:14,torpedo:28,'shield-seeker':12,'shield-swarm':16}))LAUNCHERS[id].energyCost=cost;
 
 const directLoadout = (player, shipId = player?.shipId) => {
     const loadout = player?.outfitting?.loadouts?.[shipId];

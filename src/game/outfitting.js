@@ -131,6 +131,14 @@ const itemRecords = [
         art: './art/outfitting/seeker-launcher.webp',
     },
     {
+        id: 'snare-launcher', name: 'Snare rack', category: 'launcher', lootOnly: true,
+        price: 12000, weaponId: 'snare',
+        description: 'Pierces shields and halves cruise and afterburner speed for 8 seconds.',
+        stat: '2 Snares · 5 hull · 1,600 km lock',
+        effects: { weaponId: 'snare', ammoId: 'missiles' },
+        art: './art/outfitting/seeker-launcher.webp',
+    },
+    {
         id: 'swarm-launcher', name: "Swarm Rockets", category: 'launcher',
         price: 12000, weaponId: 'swarm',
         description: 'Four fast anti-hull micro-warheads overwhelm point defense. Best fired at close range.', stat: '4 canisters · 4 × 30 hull / 15 shield · 440 km/s',
@@ -980,6 +988,7 @@ export const itemAvailable = (player, itemOrId, locationId = player?.dockedAt) =
     const item = itemFor(itemOrId);
     if (!item)
         return false;
+    if (item.lootOnly) return false;
     if (item.availability?.length && locationId && (item.restrictedStock || LOCATIONS[locationId]?.faction !== 'alliance') && !item.availability.includes(locationId))
         return false;
     if (item.requiredGuild && guildRank(player, item.requiredGuild) < (item.requiredRank ?? 0))

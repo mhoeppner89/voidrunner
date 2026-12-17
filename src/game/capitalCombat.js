@@ -1,3 +1,4 @@
+import {capitalSpeed} from './weaponDamage.js';
 import {broadsideDirection} from './npcGunnery.js';
 import {npcPathBlocked} from './npcNav.js';
 import {holdVeilFire} from './locations/veil.js';
@@ -402,7 +403,7 @@ export function updatePatrolCapitalAttack(session,ship,targetPosition,targetVelo
  if(avoid)n.desired.addScaledVector(avoid,ship.speed*3);
  const traffic=session.getShipAvoidance?.(n.position,n.velocity.fromArray(ship.velocity),ship);
  if(traffic)n.desired.addScaledVector(traffic,ship.speed);
- n.desired.clampLength(0,ship.speed);
+ n.desired.clampLength(0,capitalSpeed(ship,session.save.world.time));
  if(targetPosition && !ship.lance?.frozen)n.q.rotateTowards(n.goal.setFromUnitVectors(forward,n.heading),ship.turnRate*dt);
  n.velocity.fromArray(ship.velocity).lerp(n.desired,1-Math.exp(-dt*1.5));
  n.position.addScaledVector(n.velocity,dt).toArray(ship.position);n.velocity.toArray(ship.velocity);n.q.toArray(ship.rotation);
@@ -508,9 +509,10 @@ export function updateCapitalBroadsideAttack(session,ship,targetPosition,targetV
  n.q.rotateTowards(n.goal,ship.turnRate*dt*(burning?3:1));n.q.toArray(ship.rotation);
  n.tangent.copy(forward).applyQuaternion(n.q).normalize();
  n.velocity.fromArray(ship.velocity);
- const targetSpeed=Math.max(0,Math.min(ship.speed,n.desired.dot(n.tangent)));
+ const ceiling=capitalSpeed(ship,session.save.world.time);
+ const targetSpeed=Math.max(0,Math.min(ceiling,n.desired.dot(n.tangent)));
  const engineFraction=Math.max(.15,Math.min(1,ship.speed/Math.max(1,ship.capitalBaseSpeed??18)));
- integrateFlightVelocity(n.velocity,n.tangent,targetSpeed,ship.speed,FRIGATE_FLIGHT_ACCELERATION*engineFraction*(burning?2:1),true,burning,targetSpeed>0?1:0,dt,FRIGATE_LATERAL_DAMPING);
+ integrateFlightVelocity(n.velocity,n.tangent,targetSpeed,ceiling,FRIGATE_FLIGHT_ACCELERATION*engineFraction*(burning?2:1),true,burning,targetSpeed>0?1:0,dt,FRIGATE_LATERAL_DAMPING);
  n.position.addScaledVector(n.velocity,dt);
  n.velocity.toArray(ship.velocity);n.position.toArray(ship.position);
  s.goal.copy(n.goal);ship.capitalPreferredRange=preferred;

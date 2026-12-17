@@ -39,13 +39,13 @@ const capablePlayer = (overrides = {}) => ({
     ...overrides,
 });
 
-assert.equal(OUTFIT_ITEM_IDS.length, 32, 'registry includes the shop roster and three capital salvage modules');
+assert.equal(OUTFIT_ITEM_IDS.length, 33, 'registry includes the shop roster, Snare rack and three capital salvage modules');
 assert.equal(new Set(OUTFIT_ITEM_IDS).size, OUTFIT_ITEM_IDS.length, 'registry ids are unique');
 assert.deepEqual(OUTFIT_ITEM_IDS, [
     'mining-drone','pdc-drone','repair-drone',
     'tracking-turret','capacitor-bank','sustained-reactor','recovery-shield','beam-emitter',
     'pulse-cannon', 'gauss-cannon', 'pdc', 'ripper', 'ion-blaster', 'mortar',
-    'seeker-launcher', 'swarm-launcher', 'shield-seeker-launcher', 'shield-swarm-launcher', 'torpedo-launcher',
+    'seeker-launcher', 'snare-launcher', 'swarm-launcher', 'shield-seeker-launcher', 'shield-swarm-launcher', 'torpedo-launcher',
     'engine-mk2', 'thrusters-mk2', 'shield-mk2', 'armor-mk2',
     'radar-mk2', 'cargo-pods', 'fire-control', 'countermeasures', 'loot-collector', 'salvage-mk2',
     'frigate-battery', 'cruiser-battery', 'capital-shield-generator',
@@ -61,7 +61,7 @@ all(OUTFIT_ITEM_IDS, (id) => {
         || !item.art.endsWith('.webp') || item.artPath !== item.art)
         return false;
     if (item.lootOnly)
-        return item.tier >= 3 && Number.isFinite(item.mass) && item.mass > 0;
+        return (id === 'snare-launcher' || item.tier >= 3) && Number.isFinite(item.mass) && item.mass > 0;
     return Number.isFinite(item.mass) && item.mass > 0
         && (item.category !== 'gun' || (Number.isFinite(item.energyCost) && item.energyCost > 0))
         && item.power === undefined
