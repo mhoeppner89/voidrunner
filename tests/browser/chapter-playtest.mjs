@@ -1,0 +1,144 @@
+// VR_BASE_URL=http://127.0.0.1:4329 node tests/browser/chapter-playtest.mjs
+import assert from 'node:assert/strict';
+import {chromium, devices} from 'playwright';
+import {fileURLToPath} from 'node:url';
+
+const base = process.env.VR_BASE_URL ?? 'http://127.0.0.1:4214';
+const list = base + '/game.html?test=chapter1';
+const helix = 'helix', clerk = 'gatehouse-twelve';
+const starts = [[0],[1,helix],[2,clerk],[3],[4,clerk],[5],[6],[7,helix],[7,clerk],[7],[8],[9,helix],[10]];
+const errors = [];
+const browser = await chromium.launch({channel:'chrome',headless:true,
+    args:['--no-sandbox','--disable-gpu-sandbox','--mute-audio','--disable-gpu','--enable-unsafe-swiftshader']});
+async function open(device) {
+    const page = await browser.newPage({...device,serviceWorkers:'block'});
+    page.setDefaultTimeout(90000);
+    page.on('pageerror', e => { errors.push(e.message); console.error(e); });
+    page.on('console', msg => {
+        if (msg.type()==='error' && /Session startup failed|Frame error/.test(msg.text())) {
+            errors.push(msg.text());
+            console.error(msg.text());
+        }
+    });
+    await page.addInitScript(() => {
+        localStorage.setItem('void-privateer-settings-v1', JSON.stringify({music:0,effects:0,voices:0}));
+    });
+    await page.goto(list);
+    await page.waitForSelector('main li a');
+    assert.equal(await page.locator('main li a').count(), starts.length);
+    assert.equal(await page.evaluate(()=>localStorage.getItem('void-privateer-save-v1')),null);
+    assert.ok(await page.locator('main').evaluate(el=>el.scrollWidth<=el.clientWidth));
+    return page;
+}
+const capture = (page, name) => page.screenshot({path:fileURLToPath(new URL('../../output/chapter1/'+name+'.png',import.meta.url))});
+async function ready(page, index) {
+    await page.waitForFunction(index=>{
+        if (!window.__CHAPTER1_TEST_READY__) return false;
+        const s = __VOID_PRIVATEER__.getRuntime(), c = s.save.story.ch1;
+        if (!s.flightPrepared || s.departureHandoff) return false;
+        if (index===5 || index===10) return !!s.storyGroup;
+        if (index===6) return !!s.waveOwner;
+        if (index===12) return c.step===11;
+        return s.save.player.dockedAt || s.save.world.time>0;
+    },index);
+    const state = await page.evaluate(()=>{
+        const s = __VOID_PRIVATEER__.getRuntime(), {player:p,world,story:{ch1:c}} = s.save;
+        return {step:c.step,dock:p.dockedAt,system:p.systemId,target:p.currentTargetId,ship:p.shipId,
+            seed:world.seed,briefed:!!c.briefed,tag:!!c.tag,read:c.read,tagRead:c.tagRead,
+            encounter:s.storyGroup?.[0]?.storyRole,raid:s.waveOwner?.id,credits:p.credits,
+            paused:s.ui.isModalOpen,created:s.save.createdAt};
+    });
+    const [step,dock] = starts[index];
+    console.log(index+1,JSON.stringify(state));
+    assert.deepEqual(errors,[]);
+    assert.equal(state.step, step===10 ? 11 : step);
+    assert.equal(state.dock,dock);
+    assert.equal(state.system,[2,3,4,8,9].includes(index)?'meridian':'helios-verge');
+    assert.equal(state.briefed,index===8 || index===9);
+    assert.equal(state.tag,index===9);
+    if (!dock) assert.ok(!state.paused);
+    if (index===3 || index===9) assert.equal(state.target,'meridian:old-relay');
+    if (index===5) assert.equal(state.encounter,'kestrel');
+    if (index===6) assert.equal(state.raid,'last-call');
+    if (index===10) assert.equal(state.encounter,'courier');
+    if (index===12) assert.equal(state.target,undefined);
+    return state;
+}
+async function pause(page, dock=false) {
+    if (dock) await page.locator('.dock-options-button').click();
+    else await page.locator('[data-ui-command="pause"]:visible').first().click();
+    await page.waitForSelector('#pause-panel .chapter-test');
+    const buttons = page.locator('.chapter-test button');
+    assert.equal(await buttons.count(),4);
+    assert.ok(await buttons.evaluateAll(nodes=>nodes.every(node=>{
+        const r=node.getBoundingClientRect();
+        return r.left>=0 && r.right<=innerWidth && r.top>=0 && r.bottom<=innerHeight &&
+            node.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+    })));
+}
+async function go(page, action) {
+    await Promise.all([page.waitForEvent('domcontentloaded'),page.locator(`[data-beat-action="${action}"]`).click()]);
+}
+try {
+    const page = await open({viewport:{width:1100,height:720}});
+    assert.equal(await page.locator('select').inputValue(),'loki');
+    assert.deepEqual(await page.locator('input[type=checkbox]').evaluateAll(nodes=>nodes.map(el=>el.checked)),[true,false,false,false]);
+    await capture(page,'desktop-list');
+    const links = await page.locator('main li a').evaluateAll(nodes=>nodes.map(a=>a.href));
+    assert.equal(new Set(links).size, starts.length);
+    for (const [index,href] of links.entries()) {
+        await page.goto(href,{waitUntil:'domcontentloaded'});
+        const state = await ready(page,index);
+        assert.equal(state.ship,'speedster');
+        assert.equal(state.seed,718);
+        if (index===3) {
+            await page.waitForFunction(()=>__VOID_PRIVATEER__.getRuntime().save.story.ch1.read>=1);
+            await page.evaluate(()=>{const s=__VOID_PRIVATEER__.getRuntime();s.save.player.credits=5678;s.persistSave();});
+            await page.reload({waitUntil:'domcontentloaded'});
+            const resumed=await ready(page,3);
+            assert.ok(resumed.read>=1 && resumed.created===state.created && resumed.credits===5678);
+            await pause(page);
+            await capture(page,'desktop-pause');
+            await go(page,'restart');
+            const restarted=await ready(page,3);
+            assert.ok(restarted.created!==state.created && restarted.credits===state.credits);
+            await pause(page);
+            await go(page,'next');
+            await ready(page,4);
+            await pause(page,true);
+            await go(page,'previous');
+            await ready(page,3);
+            await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().damagePlayer(1e6,'impact'));
+            await page.waitForSelector('.recovery-actions [data-beat-action="restart"]');
+            await go(page,'restart');
+            await ready(page,3);
+            await Promise.all([page.waitForEvent('domcontentloaded'),page.keyboard.press('End')]);
+            await page.waitForSelector('main li a');
+        }
+    }
+    await page.close();
+    const phone = await open(devices['Pixel 7 landscape']);
+    await phone.locator('select').selectOption('balor');
+    await phone.locator('[name=seed]').fill('4242');
+    await phone.locator('[name=invulnerable]').check();
+    await capture(phone,'phone-list');
+    await phone.locator('main li a').nth(6).click();
+    const state=await ready(phone,6);
+    assert.equal(state.seed,4242);
+    assert.equal(state.ship,'scrapper');
+    assert.deepEqual(await phone.evaluate(()=>{
+        const r=__VOID_PRIVATEER__.getRuntime();
+        r.damagePlayer(1e6,'impact');
+        return [r.save.player.hull,r.save.player.shield,r.deathTimer];
+    }),[1,0,0]);
+    await pause(phone);
+    await capture(phone,'phone-pause');
+    await go(phone,'list');
+    await phone.waitForSelector('main li a');
+    assert.equal(await phone.locator('select').inputValue(),'balor');
+    assert.equal(await phone.locator('[name=seed]').inputValue(),'4242');
+    assert.ok(await phone.locator('[name=invulnerable]').isChecked());
+    assert.deepEqual(errors,[]);
+} finally {
+    await browser.close();
+}

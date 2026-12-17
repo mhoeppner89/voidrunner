@@ -2770,6 +2770,9 @@ export class GameUI {
                 else if (this.canLaunchFromDock())
                     void this.launchFromDock();
                 break;
+            case 'chapter-test':
+                this.chapterTest?.navigate(element.dataset.beatAction);
+                break;
             case 'pause':
                 if (!this.actions?.multiplayerMenu?.()) this.showPause();
                 break;
@@ -3570,7 +3573,7 @@ export class GameUI {
               <div><dt>${t('Missiles lost')}</dt><dd>${missilesLost}</dd></div>
               <div><dt>${t('Hull')}</dt><dd>${hullPercent}%</dd></div>
             </dl>
-            <div class="recovery-actions"><button class="sx-btn sx-btn-primary" data-ui-command="recovery-services">${uiIcon('repair')}${t('SERVICES')}</button><button class="sx-btn sx-btn-secondary" data-ui-command="dismiss-recovery">${t('ACKNOWLEDGE')}</button></div>
+            <div class="recovery-actions">${this.chapterTest?.restart ?? ''}<button class="sx-btn sx-btn-primary" data-ui-command="recovery-services">${uiIcon('repair')}${t('SERVICES')}</button><button class="sx-btn sx-btn-secondary" data-ui-command="dismiss-recovery">${t('ACKNOWLEDGE')}</button></div>
           </div></div>`;
     }
     static contractNote(save, entry) {
@@ -7836,6 +7839,7 @@ export class GameUI {
       <div class="modal-card pause-card">
         <header><h2>${t('Paused')}</h2>${this.settingsTabs()}<button type="button" class="sx-btn sx-btn-primary" data-ui-command="resume-flight">${t('RESUME')}</button></header>
         ${this.settingsSections(settings)}
+        ${this.chapterTest?.controls ?? ''}
         <footer class="pause-actions">
           <button type="button" class="sx-btn sx-btn-secondary" data-ui-command="map">${t('NAV MAP')}</button>
           <button type="button" class="sx-btn sx-btn-secondary" data-ui-command="save">${t('SAVE NOW')}</button>
@@ -7860,6 +7864,7 @@ export class GameUI {
       <div class="modal-card pause-card">
         <header><h2>${t('Options')}</h2>${this.settingsTabs()}<button data-ui-command="close-options">${t('CLOSE')}</button></header>
         ${this.settingsSections(settings)}
+        ${this.chapterTest?.controls ?? ''}
       </div>`;
         panel.classList.remove('is-hidden');
         this.syncFullscreenButton();

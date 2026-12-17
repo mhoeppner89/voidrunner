@@ -1287,6 +1287,11 @@
 #pause-panel .pause-actions { display: flex; align-items: center; flex: none; gap: 8px; padding: 8px 16px; border-top: 1px solid var(--sx-line); }
 #pause-panel .pause-actions .sx-btn { min-height: 42px; margin: 0; }
 #pause-panel .pause-actions [data-ui-command="quit-title"] { margin-left: auto; }
+#pause-panel .chapter-test strong { color: var(--sx-gold); }
+#pause-panel .chapter-test .sx-btn { flex: 1; padding-inline: 4px; letter-spacing: .04em; }
+@media (max-height: 520px) {
+  #pause-panel .chapter-test small { display: none; }
+}
 #pause-panel .flight-key-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; margin: 8px 0; }
 #pause-panel .flight-key-list div { display: flex; align-items: baseline; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--sx-line); }
 #pause-panel .flight-key-list dt { min-width: 5.2em; font-weight: 700; color: var(--sx-gold); }

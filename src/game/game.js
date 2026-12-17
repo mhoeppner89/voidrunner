@@ -2893,6 +2893,7 @@ export class GameSession extends FieldCollision {
             return;
         if(this.departureHandoff?.loading||this.arenaWavePreparation)this.ui.setLoading(false);
         this.active = false;
+        this.chapterTest?.dispose();
         this.clearCombatDebris();
         this.recallMiningDrones('teardown');
         this.recallPdcDrones('teardown');
@@ -12735,6 +12736,7 @@ export class GameSession extends FieldCollision {
             this.setOwnMonitorStatus(t('WEAPONS DISRUPTED'), 1000, t('GUNS DISRUPTED'));
         if (remaining > 0) {
             this.save.player.hull -= remaining;
+            if (this.chapterTest?.invulnerable) this.save.player.hull = Math.max(1, this.save.player.hull);
             this.cockpitHullHit(remaining, position, origin);
             // Fragile-cargo bonuses care about actual structural damage, not a
             // shield hit. Record the failure on the active contract itself so

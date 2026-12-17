@@ -319,20 +319,31 @@ function dismissGroup(s,c){
     s.ui.setObjectiveStrip?.(null);
 }
 
+export function storyStepPort(step,{briefed=false}={}){
+    return [2,3,4].includes(step) || (step===7 && briefed) ? CLERK : 'helix';
+}
+
 export const StoryRuntimeMethods={
-    async startStoryStep(step){
+    async startStoryStep(step,options={}){
         const {player,world}=this.save;
-        const port=[2,3,4].includes(step)?CLERK:'helix';
+        const port=storyStepPort(step,options);
         if(port!==player.dockedAt)this.dockAt(port,true);
-        this.save.story=normalizeStory({ch1:{version:2,step,elapsed:CALL_DELAY,read:step>=4?READ_SECONDS:0,
-            loggedByConcord:step>=4,foundScrip:step>=7,foundKey:step>=9}},world);
+        const {briefed,tag,loggedByConcord=true,copySurrendered,paulDead}=options;
+        this.save.story=normalizeStory({ch1:{version:2,step,briefed,tag,
+            elapsed:step===0?CALL_DELAY-10:CALL_DELAY,read:step>=4?READ_SECONDS:0,
+            loggedByConcord:step>=4 && loggedByConcord,copySurrendered:step>=7 && copySurrendered,
+            paulDead:step>=7 && paulDead,foundScrip:step>=7,foundKey:step>=9}},world);
+        const c=this.save.story.ch1;
+        if(c.paulDead)retirePaulContracts(this.save);
         if(step>=4 && !world.scannedNodes.includes(RELAY))world.scannedNodes.push(RELAY);
-        if(![3,5,6,8].includes(step))return this.ui.refreshDock(this.save);
-        await this.launch();
-        const site=step===3?RELAY:step===8?MEETING:WRECKS;
+        if(![0,3,5,6,8,10].includes(step) && !c.tag)return this.ui.refreshDock(this.save);
+        if(!await this.launch())throw Error('Chapter test launch failed');
+        // Use the real Helix departure and its one-shot transmission.
+        if(step===10)return;
+        const site=step===0?'helix':step===3 || c.tag?RELAY:step===8?MEETING:WRECKS;
         const position=new Vector3(...LOCATIONS[site].position);
         if(step===5)this.setMourningEntryPosition(position,new Vector3(0,0,1));
-        else position.z+=step===3?100:step===6?5800:750;
+        else position.z+=site===RELAY?100:step===6?5800:step===0?1500:750;
         player.position=position.toArray();
         player.rotation=[0,0,0,1];
         player.velocity.fill(0);

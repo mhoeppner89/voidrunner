@@ -933,25 +933,15 @@ else if (devPreviewParams.get('test') === 'combat') {
     }
 }
 else if (devPreviewParams.get('test') === 'chapter1') {
-    // Playtest start for The Last Call: a fresh post-prologue career docked at
-    // Helix in a stock Mercury, with Mara's call due on the first launch.
-    // Replaces the career save on this origin only.
-    document.title = 'Voidrunner — Chapter 1 Test';
-    beginSession('new', undefined, false).then(async (runtime) => {
-        if (!runtime)
-            return;
-        const {player} = runtime.save;
-        if (player.shipId !== 'talon') {
-            const credits = player.credits;
-            player.credits = 10_000_000;
-            runtime.buyShip('talon');
-            player.credits = credits;
+    const {chapterPlaytest} = await import('./game/chapterPlaytest.js');
+    const playtest = chapterPlaytest(devPreviewParams, cachedSave);
+    if (playtest) {
+        const runtime = await beginSession('chapter1', undefined, false, playtest);
+        if (runtime) {
+            await playtest.start(runtime);
+            window.__CHAPTER1_TEST_READY__ = true;
         }
-        const step=Number(devPreviewParams.get('step'));
-        await runtime.startStoryStep(Number.isInteger(step) && step>=0 && step<=11 ? step : 0);
-        runtime.persistSave();
-        window.__CHAPTER1_TEST_READY__ = true;
-    });
+    }
 }
 else if (debrisCollisionTest) {
     document.title = 'Voidrunner — Debris Collision Test';

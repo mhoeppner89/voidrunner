@@ -2807,3 +2807,7 @@ Follow-up: fleet pressure in allied battles.
 - Three seeds per scene with a passive pilot and the Arena engage controller. See output/pressure/ for the measurements. The line already needed the pilot on all three seeds. Keep its ten opening escorts and two flights of five.
 
 Follow-up: Concord waits through combat and 30 quiet seconds before inspections. A fight silently ends an open check and any associated search, including at the Meridian relay. The final 2,461 tests and runtime build passed. Measurements, logs and a muted skirmish capture are in output/pressure/.
+
+Chapter 1 review environment
+- The 13 starts use the real chapter triggers. The Loki measures 54,700 readiness with two tier I pulses, a seeker rack and 1,000 cr. The Balor adds a reactor and reaches 50,000. Checkpoints use the career save and a history entry for the test controls.
+- All 2,477 tests and the build passed. Muted Chrome covered all 13 starts, reload, recovery and navigation, plus a landscape Pixel 7 viewport with invulnerability. Voice extraction stayed at 4,194 lines.

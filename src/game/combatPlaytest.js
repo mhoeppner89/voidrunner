@@ -1,3 +1,4 @@
+import {playtestList} from './playtestList.js';
 import {scenes,createCombatStart,isolateCombat,stageCombat} from './combatScenes.js';
 
 const groups = {
@@ -42,14 +43,7 @@ const labels = {
 
 function showList(params, error) {
     document.title = 'Voidrunner — Combat playtests';
-    const page = document.createElement('main');
-    page.style.cssText = 'height:100dvh;overflow:auto;touch-action:pan-y;background:#102133;color:white;padding:1rem 2rem;font:16px/1.6 system-ui;box-sizing:border-box';
-    function line(tag, text, parent = page) {
-        const node = document.createElement(tag);
-        node.textContent = text;
-        parent.append(node);
-        return node;
-    }
+    const {page, line} = playtestList();
     line('h1', 'Career combat playtests');
     if (error) line('p', error);
     line('p', 'Starting a scene replaces the career save on this origin. Reload to restart. Normal damage applies.');
