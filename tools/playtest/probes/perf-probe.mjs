@@ -197,6 +197,7 @@ try {
     await waitFor('Boolean(window.__VOID_PRIVATEER__)');
 
     for (const scene of SCENES) {
+        const transit=['hyperdrive','gatecrossing','gateentry','gateapproach','gateidle'].includes(scene);
         const fleet=scene==='concord-frigate'||scene==='traffic-frigates';
         const horizon = scene === 'acheron-horizon';
         const storm=scene==='thunderhead-deck';
@@ -204,7 +205,7 @@ try {
         const lane=scene==='wardline-minefield'||scene==='foundry-lanes';
         const veil = scene === 'the-veil';
         const drydock = scene === 'twinlift-drydock';
-        const environment=fleet || horizon || rings || drydock || veil || lane ? 'open' : scene;
+        const environment=transit || fleet || horizon || rings || drydock || veil || lane ? 'open' : scene;
         if (scene === 'station-approach') {
             await evaluate(`document.querySelector('[data-ui-command="new"]').click();
                 document.querySelector('[data-ui-command="skip-new-career"]').click(); true`);
@@ -244,7 +245,7 @@ try {
                     return now();
                 };
             })()`);
-            await evaluate(`window.__VOID_PRIVATEER__.startArena(${JSON.stringify(environment)}, ${JSON.stringify(rings||drydock||veil?'free-flight':'1v3')}); true`);
+            await evaluate(`window.__VOID_PRIVATEER__.startArena(${JSON.stringify(environment)}, ${JSON.stringify(transit||rings||drydock||veil?'free-flight':'1v3')}); true`);
             await waitFor(`(() => { const rt = window.__VOID_PRIVATEER__.getRuntime(); return rt?.arena?.environment === ${JSON.stringify(environment)} && rt.flightPrepared && document.querySelector('#loading-screen')?.classList.contains('is-hidden'); })()`, 120000);
         }
         await evaluate(`(() => {
@@ -252,6 +253,15 @@ try {
             save.player.armor = 1e9;
             save.player.hull = 1e9;
             save.player.shield = 1e9;
+            return true;
+        })()`);
+        if(transit)await evaluate(`(async()=>{
+            const rt=__VOID_PRIVATEER__.getRuntime();
+            cancelAnimationFrame(rt.frameId);rt.clearTransientSpace();
+            rt.setupArena({environment:'open',scenario:'free-flight',testMode:'performance'},false);
+            const {stageTransit}=await import('/tools/playtest/location-review/transit.js');
+            window.toggleTransit=await stageTransit(rt,${JSON.stringify(scene)});
+            rt.lastFrame=performance.now();rt.frameId=requestAnimationFrame(rt.frame);
             return true;
         })()`);
         if(lane)await evaluate(`(async()=>{
@@ -358,7 +368,7 @@ try {
             await sleep(mode === 'auto' ? 3200 : 900);
             if (process.env.VR_PERF_SETTLE_MS) await sleep(Number(process.env.VR_PERF_SETTLE_MS));
             const fps = await measureFps(Number(process.env.VR_PERF_SECONDS) || 2.5);
-            if (PHONE && !horizon && !rings && !drydock && !veil && !lane && scene !== 'station-approach') await evaluate(`(async () => {
+            if (PHONE && !transit && !horizon && !rings && !drydock && !veil && !lane && scene !== 'station-approach') await evaluate(`(async () => {
                 const rt=__VOID_PRIVATEER__.getRuntime();
                 cancelAnimationFrame(rt.frameId);
                 rt.clearTransientSpace();
@@ -381,6 +391,28 @@ try {
                 await Promise.all(rt.renderer.glbShipLoading.values());
                 rt.snapshotInterpolationState();rt.syncRender(0,performance.now());
             })()`);
+            if(transit){
+                const result=await evaluate(`(() => {
+                    const rt=__VOID_PRIVATEER__.getRuntime(), r=rt.renderer, gl=r.renderer.getContext();
+                    cancelAnimationFrame(rt.frameId);
+                    const pixel=new Uint8Array(4),on=[],off=[];
+                    const median=list=>list.sort((a,b)=>a-b)[list.length>>1];
+                    for(const enabled of [false,true,true,false,true,false,false,true]){
+                        window.toggleTransit(enabled);
+                        for(let i=0;i<14;i++){
+                            const start=performance.now();
+                            rt.syncRender(0,start);
+                            gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);
+                            if(i>=2)(enabled?on:off).push(performance.now()-start);
+                        }
+                    }
+                    rt.lastFrame=performance.now();rt.frameId=requestAnimationFrame(rt.frame);
+                    return {width:gl.drawingBufferWidth,height:gl.drawingBufferHeight,
+                        offMs:median(off),onMs:median(on),change:100*(median(on)/median(off)-1)};
+                })()`);
+                console.log(JSON.stringify({scene,mode,...result}));
+                continue;
+            }
             const render = await measureRenderPath(scene, READBACK || PHONE || horizon || rings || drydock || veil || lane);
             console.log(JSON.stringify({ scene, mode, fps: Number(fps.fps.toFixed(1)), frameMedianMs: Number(fps.median.toFixed(1)), frameP90Ms: Number(fps.p90.toFixed(1)), worstMs: Number(fps.worst.toFixed(1)), ...render }));
             if (horizon && process.env.VR_PREVIOUS_BLACK_HOLE) {

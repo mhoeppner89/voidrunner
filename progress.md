@@ -2843,3 +2843,8 @@ Follow-up: escape rules for hostile career interceptions and the pirate Snare ra
 - Verified 0.2–0.5 s reactions to the 1.2375 s BREAK at 400 and 1,600. A salvaged rack also hit a shielded fighter at 1,200 through the real launch and impact paths.
 - Muted Chrome checks showed the countdown, speed limit, Snare label and expiry on desktop and a German Pixel 7. Captures and logs are under `output/escape/`.
 - The full suite passed 2,506 tests. Added and passed focused checks for the pilot’s shot, fleet and story deadlines, docking and emergency tow. The packaged first flight transferred 13,313,643 bytes. All three icon gallery profiles passed.
+
+Follow-up: warp bubble and destination wormholes. Audition on /tools/playtest/location-review/index.html?site=transit. Fixed frames use capture-transit.mjs.
+- The live crossing switches systems at 2 s under full cover. The pilot crosses the exit plane at about 3.09 s, then takes control at 3.5 s. Return activation waits for a new approach.
+- Matched desktop draw medians rose 5.4% in cruise and 2.7–2.9% near the gate. The fully covered tunnel cost 34% less. The physical phone runs could not complete because Android lost USB debugging authorization and Safari could not connect.
+- The full suite passed 2,515 tests. Focused checks also cover the hidden destination draw and one drive tap per frame. The build, 13.7 MB download check, offline startup, cockpit checks and 103 ship continuity passes succeeded. The touch harness now waits for the departure cover to release the stick.

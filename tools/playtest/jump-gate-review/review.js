@@ -9,7 +9,7 @@ const rim=new T.DirectionalLight(0x79a5d3,.9);rim.position.set(700,100,-900);sce
 const camera=new T.PerspectiveCamera(45,1,.1,12000),target=new T.Vector3();let yaw=.55,pitch=.22,distance=2000,gate;
 const helper=Object.create(SpaceRenderer.prototype);helper.jumpPointVisuals=[];
 function build(){if(gate)scene.remove(gate);helper.jumpPointVisuals=[];const red=document.querySelector('#system').value==='red';
- gate=helper.createJumpPointVisual('review',{position:[0,0,1],radius:460},new T.Color(red?'#d26759':'#80bad0'),new T.Color('#202c38'),()=>.5);const visual=helper.jumpPointVisuals[0];visual.portal.material.opacity=.027;visual.portalGlow.material.opacity=.12;scene.add(gate);orbit();}
+ gate=helper.createJumpPointVisual('review',{position:[0,0,1],radius:460,destinationLocationId:"meridian-verge-point"},new T.Color(red?'#d26759':'#80bad0'),new T.Color('#202c38'),()=>.5);scene.add(gate);orbit();}
 const ship=await loadGlb('/assets/models/ships/wayfarer.glb');ship.scale.setScalar(6.1);ship.rotation.y=Math.PI/2;ship.position.set(180,-95,125);scene.add(ship);
 function orbit(){camera.position.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)).multiplyScalar(distance).add(target);camera.lookAt(target);renderer.render(scene,camera);}
 function setView(view){if(view==='overview'){target.set(0,0,0);distance=2000;yaw=.55;pitch=.22;}else if(view==='approach'){target.set(0,0,0);distance=1250;yaw=.1;pitch=.04;}else if(view==='rear'){target.set(0,0,0);distance=1800;yaw=3.7;pitch=.22;}else{target.set(310,0,0);distance=450;yaw=.6;pitch=.15;}orbit();}

@@ -19,3 +19,15 @@ export function takeShipJumpArrival(ship, now) {
         && !ship.launchOwner && !ship.carrierLaunch && !ship.stationDock && !ship.race
         && (!ship.tutorialCompanion || ship.storyWing);
 }
+
+// A physical crossing remains on the fixed clock. Replace the system while
+// the throat fills the view, then fly down the exit axis and hand back at 28.
+export const GATE_SWAP_SECONDS = 2;
+export const GATE_TUNNEL_SECONDS = 2.4;
+export const GATE_TRANSIT_SECONDS = 3.5;
+export const GATE_EXIT_SPEED = 28;
+export function gateExitDistance(seconds) {
+    const left = Math.max(0, GATE_TRANSIT_SECONDS - seconds);
+    const t = left / (GATE_TRANSIT_SECONDS - GATE_TUNNEL_SECONDS);
+    return 100 - left * GATE_EXIT_SPEED - 630 * t * t;
+}

@@ -146,6 +146,10 @@ try {
                 if (point.destinationSystemId !== system) throw Error('Wrong gate ' + point.id + ' for ' + system);
                 const normal = runtime.jumpPointNormal(point, new Vector3());
                 const back = normal.clone().negate();
+                if (runtime.save.world.arrivalGateId === point.id) {
+                    stage(new Vector3(...point.position).addScaledVector(normal, 1010), back, 55);
+                    step();
+                }
                 stage(new Vector3(...point.position).addScaledVector(normal, 3), back, 55);
                 const credits = player.credits;
                 runtime.toggleHyperdrive();
@@ -167,9 +171,9 @@ try {
                 if (fromGate) {
                     const gate = runtime.readyJumpPoint();
                     if (!gate) throw Error('The pilot is outside the arrival gate zone');
-                    // Let the inbound gate arm on a normal flight tick.
+                    // The gate stays inhibited until we leave its activation zone.
                     step();
-                    if (runtime.armedJumpPointId !== gate.id) throw Error('The inbound gate did not arm');
+                    if (runtime.armedJumpPointId) throw Error('The inbound gate re-armed on arrival');
                 }
                 const direction = center.clone().sub(new Vector3(...player.position)).normalize();
                 player.rotation = new Quaternion().setFromUnitVectors(forward, direction).toArray();

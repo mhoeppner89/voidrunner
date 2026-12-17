@@ -5,6 +5,7 @@ import {makeCamera as paleRingsCamera,paths as paleRingsPaths} from './pale-ring
 import {makeCamera as acheronCamera} from './acheron.js';
 
 import {makeCamera as crucibleCamera,paths as cruciblePaths} from './crucible.js';
+import * as transit from './transit.js';
 import * as thunderhead from './thunderhead.js';
 
 export const locations=[{
@@ -46,4 +47,6 @@ export const locations=[{
 },{
     name:'Thunderhead Deck',site:'thunderhead-deck',environment:'asteroid-field',scenario:'free-flight',
     captureDirectory:'thunderhead',comparison:[['before','Previous deck'],['after','Revised deck']],...thunderhead,
+},{
+    name:'Warp and wormhole',site:'transit',scenario:'free-flight',comparison:[],...transit,
 }];

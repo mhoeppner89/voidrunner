@@ -147,3 +147,21 @@ test('renewing steering after easing off and explicitly toggling out do not keep
  s.toggleHyperdrive({...axes,yaw:.8});assert.equal(s.autopilot,true);s.toggleHyperdrive();assert.equal(s.autopilot,false);assert.equal(s.hyperdriveEntrySteering,undefined);
  s.toggleHyperdrive();assert.equal(s.autopilot,true);s.save.world.time+=1/60;s.updatePlayer(1/60,{...axes,yaw:.6});assert.equal(s.autopilot,false,'a new neutral engagement has no stale tolerance');
 });
+
+test('fixed steps drive charge, travel and the 0.6 second collapse once per leg',()=>{
+ const s=flight(100500),sounds=[];s.audio.play=id=>sounds.push(id);
+ s.toggleHyperdrive();
+ const advance=n=>{for(let i=0;i<n;i++){s.save.world.time+=1/60;s.updatePlayer(1/60,axes);}};
+ advance(60);
+ assert.equal(s.hyperdriveFxState().fx,'spooling');
+ assert.ok(Math.abs(s.hyperdriveFxState().progress-.5)<1e-8);
+ advance(61);
+ assert.equal(s.hyperdriveFxState().fx,'active');
+ for(let i=0;i<180&&s.autopilot;i++)advance(1);
+ assert.equal(s.hyperdriveFxState().fx,'drop');
+ advance(18);
+ assert.ok(Math.abs(s.hyperdriveFxState().progress-.5)<1e-7);
+ advance(19);
+ assert.equal(s.hyperdriveFxState().fx,'none');
+ assert.deepEqual(sounds.filter(id=>id.startsWith('hyper')),['hyperSpool','hyperActive','hyperDrop']);
+});

@@ -17,7 +17,7 @@ function compare(){
 function stop(){cancelAnimationFrame(animation);previous=0;$('pause').disabled=true;}
 function pathDuration(){return (selected.pathSeconds??selected.timedPaths)?.[$('preset').value]??12;}
 function draw(now){
-    const dt=previous?Math.min(.06,(now-previous)/1000):0;previous=now;elapsed+=dt;
+    const dt=previous?Math.min(.06,(now-previous)/1000)*Number($('speed').value):0;previous=now;elapsed+=dt;
     const [from,to]=selected.paths[$('preset').value],fraction=Math.min(1,elapsed/pathDuration());
     if(selected.simulationPaths?.includes($('preset').value)){
         for(let i=0;i<Math.floor(elapsed*60)-Math.floor((elapsed-dt)*60);i++)flight.updateSimulation(1/60,{});
@@ -28,20 +28,29 @@ function draw(now){
 async function select(){
     stop();selected=locations[$('location').value];
     choices($('preset'),Object.keys(selected.paths).map(key=>[key,key]));
+    $('capture').parentElement.firstChild.textContent=selected.moments?'Freeze at ':'Compare captures ';
     choices($('capture'),Object.entries(selected.captures).map(([label,key])=>[key,label]));compare();
     if(!flight)return;
+    flight.galaxyJump=null;flight.armedJumpPointId=null;flight.renderer.setArmedJumpPoint();
+    flight.autopilot=false;flight.hyperdriveFx='none';flight.save.world.arrivalGateId=undefined;
     flight.clearTransientSpace();
-    flight.setupArena({site:selected.site,environment:selected.environment??'open',scenario:selected.scenario??'1v2',testMode:'review'},false);
+    flight.setupArena({site:selected.site==='transit'?undefined:selected.site,environment:selected.environment??'open',scenario:selected.scenario??'1v2',testMode:'review'},false);
     flight.updateActiveInstance(true);
     camera=await selected.makeCamera(flight);$('play').disabled=false;
     reset();$('status').textContent='';
 }
 function reset(){stop();elapsed=0;camera(selected.paths[$('preset').value][0]);}
+window.reviewMoment=(name,fraction)=>{
+    const label=Object.keys(selected.paths).find(label=>selected.paths[label][0]===name);
+    $('preset').value=label;$('capture').value=name;stop();elapsed=pathDuration()*(fraction??selected.moments[name]);
+    camera(name,name,elapsed/pathDuration(),elapsed);
+};
 choices($('location'),locations.map((item,i)=>[i,item.name]));
 const requestedSite=new URLSearchParams(window.location.search).get('site');
 const requestedIndex=locations.findIndex(item=>item.site===requestedSite);
 if(requestedIndex>=0)$('location').value=String(requestedIndex);
-$('location').onchange=select;$('capture').onchange=compare;$('preset').onchange=()=>camera&&reset();
+$('speed').oninput=()=>$('rate').value=Number($('speed').value)+'×';
+$('location').onchange=select;$('capture').onchange=()=>selected.moments&&camera?window.reviewMoment($('capture').value):compare();$('preset').onchange=()=>camera&&reset();
 $('pause').onclick=stop;$('play').onclick=()=>{stop();if(elapsed>=pathDuration())elapsed=0;$('pause').disabled=false;animation=requestAnimationFrame(draw);};
 await select();
 try{
