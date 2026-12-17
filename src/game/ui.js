@@ -8138,11 +8138,25 @@ export class GameUI {
       </aside>
       <div class="observer-legend" aria-label="${t('Teams')}"><span><i data-team="blue"></i>${t('BLUE')}</span><span><i data-team="red"></i>${t('RED')}</span><span class="visual-bar-key"><i data-tone="shield"></i><i data-tone="hull"></i></span></div>
       <div id="observer-units" class="observer-units" aria-label="${t('Observed combat units')}"></div>`;
+        // Reading the toolbar after updating the clock and labels forces a
+        // full layout every frame. Only a resize can move the legend.
+        this.observerToolbarSize?.disconnect();
+        const toolbar = panel.querySelector('.observer-toolbar');
+        const legend = panel.querySelector('.observer-legend');
+        if (toolbar && legend && typeof ResizeObserver !== 'undefined') {
+            this.observerToolbarSize = new ResizeObserver(() => {
+                legend.style.top = `${toolbar.getBoundingClientRect().bottom - panel.getBoundingClientRect().top + 8}px`;
+            });
+            this.observerToolbarSize.observe(toolbar);
+            this.observerToolbarSize.observe(panel);
+        }
         panel.dataset.observerEnvironment = config.environment ?? 'open';
         panel.classList.remove('is-hidden');
         this.updateOrientationNotice();
     }
     hideObserverView() {
+        this.observerToolbarSize?.disconnect();
+        this.observerToolbarSize = undefined;
         const panel = this.root.querySelector('#observer-panel');
         this.observerNodes.clear();
         if (panel) {
@@ -8156,7 +8170,8 @@ export class GameUI {
         if (!panel || panel.classList.contains('is-hidden'))
             return;
         const editor = Boolean(model.editor);
-        panel.dataset.mode = editor ? 'editor' : 'battle';
+        const mode = editor ? 'editor' : 'battle';
+        if (panel.dataset.mode !== mode) panel.dataset.mode = mode;
         const time = panel.querySelector('#observer-time');
         const status = panel.querySelector('#observer-status');
         const matchup = panel.querySelector('#observer-matchup');
@@ -8186,37 +8201,37 @@ export class GameUI {
             aimError.disabled = !editor;
         }
         if (aimErrorValue)
-            aimErrorValue.textContent = `${aimErrorFactor.toFixed(2)}×`;
+            setHudText(aimErrorValue, `${aimErrorFactor.toFixed(2)}×`);
         if (cameraReadout) {
             const zoom = Math.round(Number(model.zoom ?? 1250));
             const panX = Math.round(Number(model.pan?.x ?? 0));
             const panZ = Math.round(Number(model.pan?.z ?? 0));
-            cameraReadout.textContent = `${t('ZOOM')} ${zoom} · X ${panX} · Z ${panZ}`;
+            setHudText(cameraReadout, `${t('ZOOM')} ${zoom} · X ${panX} · Z ${panZ}`);
         }
         if (time)
-            time.textContent = observerTime(model.elapsed);
+            setHudText(time, observerTime(model.elapsed));
         if (status) {
-            status.textContent = model.result ? (model.result==='DRAW' ? t('Draw').toUpperCase() : t(model.result)) : editor ? t('PLACE UNITS') : (model.paused ? t('PAUSED') : t('LIVE'));
+            setHudText(status, model.result ? (model.result==='DRAW' ? t('Draw').toUpperCase() : t(model.result)) : editor ? t('PLACE UNITS') : (model.paused ? t('PAUSED') : t('LIVE')));
             status.dataset.state = model.result ? 'complete' : editor ? 'editor' : model.paused ? 'paused' : 'live';
         }
         if (matchup)
-            matchup.textContent = editor
+            setHudText(matchup, editor
                 ? t(model.environmentLabel ?? 'OPEN SPACE')
-                : `${t('BLUE')} ${blueCount} · ${t('RED')} ${redCount}`;
+                : `${t('BLUE')} ${blueCount} · ${t('RED')} ${redCount}`);
         if (fit)
-            fit.textContent = editor
+            setHudText(fit, editor
                 ? (pendingLabel ? `${t('NEXT')}: ${t(pendingLabel)} · ${t(pendingFitLabel)}` : '')
-                : `${t('MAP')}: ${t(model.environmentLabel ?? 'OPEN SPACE')} · ${t('AIM ERROR')} ${aimErrorFactor.toFixed(2)}×`;
+                : `${t('MAP')}: ${t(model.environmentLabel ?? 'OPEN SPACE')} · ${t('AIM ERROR')} ${aimErrorFactor.toFixed(2)}×`);
         if (pause) {
             pause.hidden = editor || finished;
             pause.disabled = editor || finished;
-            pause.textContent = model.paused ? '▶' : 'Ⅱ';
+            setHudText(pause, model.paused ? '▶' : 'Ⅱ');
             pause.title = pause.ariaLabel = model.paused ? t('RESUME') : t('PAUSE');
         }
         if (speed) {
             speed.hidden = editor || finished;
             speed.disabled = editor || finished;
-            speed.textContent = `${model.speed ?? 1}×`;
+            setHudText(speed, `${model.speed ?? 1}×`);
             speed.title = speed.ariaLabel = `${t('SPEED')} ${model.speed ?? 1}×`;
         }
         if (fleet)
@@ -8231,25 +8246,22 @@ export class GameUI {
         panel.querySelectorAll('[data-observer-fit]').forEach((button) => button.classList.toggle('selected', button.dataset.observerFit === model.pendingFit));
         panel.querySelectorAll('[data-observer-ship]').forEach((button) => button.classList.toggle('selected', button.dataset.observerShip === model.pendingShip));
         const presetHull = panel.querySelector('#observer-preset-hull');
-        if (presetHull) presetHull.textContent = `${t(pendingLabel ?? 'WAYFARER')} · ${t(fitLabels[model.pendingFit] ?? fitLabels.varied)} · ${t('REPLACES FORMATION')}`;
+        if (presetHull) setHudText(presetHull, `${t(pendingLabel ?? 'WAYFARER')} · ${t(fitLabels[model.pendingFit] ?? fitLabels.varied)} · ${t('REPLACES FORMATION')}`);
         if (counts)
-            counts.textContent = `${t('BLUE')} ${blueCount} · ${t('RED')} ${redCount}`;
+            setHudText(counts, `${t('BLUE')} ${blueCount} · ${t('RED')} ${redCount}`);
         if (hint) {
             const placementHint = pendingLabel
                 ? t('TAP TO PLACE {ship} FOR {team}', { ship: t(pendingLabel), team: t(model.team === 'red' ? 'RED' : 'BLUE') })
                 : model.selectedShipId ? t('DRAG TO REPOSITION OR SELECT ANOTHER SHIP') : t('SELECT A SHIP TO PLACE');
-            hint.textContent = editor
+            setHudText(hint, editor
                 ? placementHint
-                : '';
+                : '');
         }
         if (start)
             start.disabled = editor && (!blueCount || !redCount);
         const layer = panel.querySelector('#observer-units');
         if (!layer)
             return;
-        const legend = panel.querySelector('.observer-legend');
-        const toolbar = panel.querySelector('.observer-toolbar');
-        if (legend && toolbar) legend.style.top = `${toolbar.getBoundingClientRect().bottom - panel.getBoundingClientRect().top + 8}px`;
         const seen = new Set();
         for (const ship of model.ships ?? []) {
             seen.add(ship.id);
@@ -8260,7 +8272,6 @@ export class GameUI {
                 layer.append(node);
                 this.observerNodes.set(ship.id, node);
             }
-            const mode = editor ? 'editor' : 'battle';
             if (node.dataset.mode !== mode) {
                 const remove = editor
                     ? `<button class="observer-unit-remove" data-ui-command="observer-remove" data-observer-unit="${escapeHtml(ship.draftId ?? '')}" aria-label="${escapeHtml(t('Remove unit'))}">×</button>`
@@ -8271,14 +8282,14 @@ export class GameUI {
             const projection = ship.projection;
             const x = Number(projection?.x ?? -1000);
             const y = Number(projection?.y ?? -1000);
-            node.dataset.team = ship.team ?? 'blue';
+            if (node.dataset.team !== (ship.team ?? 'blue')) node.dataset.team = ship.team ?? 'blue';
             node.classList.toggle('is-selected', editor && model.selectedShipId === ship.draftId);
             node.style.left = `${x.toFixed(1)}px`;
             node.style.top = `${y.toFixed(1)}px`;
             node.classList.toggle('is-offscreen', !projection?.visible);
             const label = node.querySelector('.observer-unit-label b');
             if (label)
-                label.textContent = ship.label ?? ship.id;
+                setHudText(label, ship.label ?? ship.id);
             const shield = node.querySelector('[data-observer-shield]');
             const hull = node.querySelector('[data-observer-hull]');
             if (shield)
@@ -8288,11 +8299,11 @@ export class GameUI {
             const state = node.querySelector('small');
             if (state) {
                 const shipType = catalog.find((entry) => entry.id === ship.shipType);
-                state.textContent = ship.hull > 0
+                setHudText(state, ship.hull > 0
                     ? editor
                         ? `${t(shipType?.label ?? ship.shipType ?? ship.role ?? '')} · ${t(ship.capital ? 'CAPITAL HULL' : fitLabels[ship.fit] ?? fitLabels.varied)}`
                         : `${ship.tier?.toUpperCase() ?? ''} · ${ship.hullId ?? ship.role ?? ''}`
-                    : t('DESTROYED');
+                    : t('DESTROYED'));
             }
 
         }

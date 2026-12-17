@@ -41,7 +41,16 @@ function define(sockets, readout, extents) {
     });
     const engines = mounts.filter(m => m.kind === 'engine');
     const weapons = mounts.filter(m => ['battery', 'pdc', 'laser', 'broadside'].includes(m.kind));
-    return { mounts, engines, weapons, readout };
+    // Bound the exposed sockets as well as the collision mesh. A rotating
+    // broadside keeps its existing exact barrel test.
+    let mountReach = 0;
+    for (const m of mounts) {
+        if (m.barrels) { mountReach = Infinity; break; }
+        const reach = m.hitShape === 'cylinder' ? Math.hypot(m.hitRadius, m.hitHalfLength)
+            : m.hitHalfExtents ? Math.hypot(...m.hitHalfExtents) : m.radius;
+        mountReach = Math.max(mountReach, Math.hypot(...m.hitCenter) + reach);
+    }
+    return { mounts, engines, weapons, readout, mountReach };
 }
 
 export const CAPITAL_HULLS = {

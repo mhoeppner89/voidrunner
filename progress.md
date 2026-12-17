@@ -2811,3 +2811,6 @@ Follow-up: Concord waits through combat and 30 quiet seconds before inspections.
 Chapter 1 review environment
 - The 13 starts use the real chapter triggers. The Loki measures 54,700 readiness with two tier I pulses, a seeker rack and 1,000 cr. The Balor adds a reactor and reaches 50,000. Checkpoints use the career save and a history entry for the test controls.
 - All 2,477 tests and the build passed. Muted Chrome covered all 13 starts, reload, recovery and navigation, plus a landscape Pixel 7 viewport with invulnerability. Voice extraction stayed at 4,194 lines.
+Follow-up on Pixel 8a and iPhone 11 performance, seed 718
+- Batched intact turret parts and removed per-frame toolbar layout in Spectator. Warmed the first pod, canopy, cargo and breakup resources. Recovered the iPhone sky after WebGL resets. The device harness now starts each flight in a fresh tab.
+- The eight fixed-step comparisons agreed. All 2,475 tests, the runtime build and the cold download check passed. Pixel Battery still misses the Arena 25 target, and the first combined iPhone ejection and canister release can exceed 50 ms. See output/playtest/devices/phone-pass.md for the matched measurements.

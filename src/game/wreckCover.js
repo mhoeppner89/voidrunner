@@ -94,7 +94,7 @@ function syncBox(body){
 function retire(session,index){
     session.coverSections[index].retired=true;
     session.coverSections.splice(index,1);
-    session.obstacleGridBuiltAt=-Infinity;
+    session.coverGridDirty=true;
 }
 export function spawnCover(session,ship,variant,scale){
     if(!SHIP_COLLIDERS[variant])return [];
@@ -123,7 +123,7 @@ export function spawnCover(session,ship,variant,scale){
             box:{hx:shape.half[0],hy:shape.half[1],hz:shape.half[2]},contacts:new Map()};
         syncBox(body);active.push(body);added.push(body);
     }
-    if(added.length)session.obstacleGridBuiltAt=-Infinity;
+    if(added.length)session.coverGridDirty=true;
     return added;
 }
 

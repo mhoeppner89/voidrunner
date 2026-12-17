@@ -935,9 +935,12 @@ function setSweepBounds(bounds,start,end) {
     return bounds;
 }
 function sweepReachesShip(bounds,ship,variant,padding) {
-    // Frigate mounts project beyond the fitted hull and require an exact test.
-    if(ship.capitalClass==='frigate')return true;
-    const r=(shotHullRadii[variant]??=SHIP_COLLIDERS[variant].radius*npcShipScaleForVariant(variant))+padding;
+    const hull=shotHullRadii[variant]??=SHIP_COLLIDERS[variant].radius*npcShipScaleForVariant(variant);
+    // Frigate sockets can project beyond the fitted hull. Padding expands
+    // all three local axes of a box, including when it is rotated.
+    const r=ship.capitalClass==='frigate'
+        ? Math.max(hull,capitalHull(ship).mountReach)+Math.sqrt(3)*padding+1e-5
+        : hull+padding;
     const pos=ship.position;
     return !(pos[0]+r<bounds.minX || pos[0]-r>bounds.maxX || pos[1]+r<bounds.minY ||
         pos[1]-r>bounds.maxY || pos[2]+r<bounds.minZ || pos[2]-r>bounds.maxZ);
@@ -1484,6 +1487,7 @@ export class GameSession extends FieldCollision {
         this.renderer.preloadGlbShips?.(forecast,{encounter:true,departure:true});
         const warrants = this.prepareWarrantFlight?.();
         await prepareFlightColliders([...forecast,playerShipVariant(this.save.player.shipId), preferredNpcHull('pirates','pirate'), ...this.ships.map(npcFlightVariant)]);
+        for (const ship of this.ships) this.prepareCapitalSections?.(ship);
         if (this.renderer.firstCombatVariant) {
             const variant=this.renderer.firstCombatVariant, preparation={};
             queueCapitalSections(preparation,{},variant,npcShipScaleForVariant(variant));

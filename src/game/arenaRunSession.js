@@ -124,6 +124,9 @@ export const ArenaRunMethods={
   // Warm every atlas that the faction can choose, including the dorsal rig.
   for(const actor of [...actors.values()]){
    this.renderer?.ensureGlbShipModel?.(actor.variant);
+   // The solid wreck uses the collision mesh, independently of the GLB
+   // cuts. Let the existing sliced queue prepare fighters before a kill.
+   this.prepareCapitalSections?.(actor);
    const paints=FIGHTER_PAINTS[actor.variant]?.paints;
    if(!paints)continue;
    actor.livery='original';

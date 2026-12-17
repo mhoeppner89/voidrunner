@@ -1,6 +1,13 @@
 // Physical-device baseline, from the repo root, with Node 24, adb and safaridriver.
 // LAN_IP=192.168.188.84 ADB=/path/to/adb IOS_UDID=<udid> node tools/playtest/probes/device-scenes.mjs
 // DEVICES=pixel,iphone  SCENES=open,shardbelt,dogfight,station,thunderhead,veil,breakup,concourse
+// FLIGHT_CHECK=1 POWER_MODE=battery (or performance) logs simulation and render costs on both phones.
+// With FLIGHT_CHECK, omit SCENES for seven standard flights plus the following battles:
+// SCENES=skirmish3,portraid3,arena25,spectator,kestrel,courier,bounty-swarm,burst
+// SOAK=1 SCENES=spectator runs five minutes with NPC damage refilled before each tick.
+// Each flight writes <device>-<scene>-<mode>[-soak].{json,png}. Reuse RUN_ID to resume.
+// The JSON includes draws [elapsed ms, interval ms, JS ms, NPCs, projectiles],
+// steps [elapsed ms, live combatants, sim ms] and widths [elapsed ms, width, height].
 // Ring poses: SCENES=azureabove,azureedge,azurecross,paleabove,paleedge,palecross
 // CAPACITY=1 CAPACITY_EXTRAS='' POWER_MODE=performance (or auto) times the shipping governor.
 // POWER_MODE=pinned freezes full width, 60 Hz and bloom for a release reference.
@@ -36,16 +43,23 @@ const labels = {open:'Open sky', shardbelt:'Shardbelt heart tunnel', dogfight:'T
     paleabove:'Pale Rings · above the plane', paleedge:'Pale Rings · edge-on', palecross:'Pale Rings · crossing',
     lowpass:'Azure low pass', rockface:'Shardbelt rock face', foundry:'Foundry slag', salvage:'Salvage close-up',
     carrier:'Unmoored carrier', parked:'Rook berthed Lancer', breakup:'Brigid frigate break-up', concourse:'Helix Station concourse'};
+const flightCheck=env.FLIGHT_CHECK==='1';
+const battleLabels={skirmish3:'Tier III skirmish',portraid3:'Cinder port raid',
+    arena25:'Arena 25',spectator:'Spectator 10v10',kestrel:'Mourning Line',courier:'Courier',
+    'bounty-swarm':'Tier III bounty',burst:'Ejections and loot'};
 const deviceNames = {pixel:'Pixel 8a · Chrome', iphone:'iPhone 11 · Safari'};
 function selection(value, choices) {
     const list = value ? [...new Set(value.split(',').map(s => s.trim()))] : Object.keys(choices);
     for (const id of list) if (!choices[id]) throw Error('Unknown selection: '+id);
     return list;
 }
-const devices = selection(env.DEVICES, deviceNames), scenes = selection(env.SCENES, labels);
+const devices = selection(env.DEVICES, deviceNames);
+const standardFlights=['open','shardbelt','dogfight','station','thunderhead','veil','breakup'];
+const scenes = selection(env.SCENES,flightCheck
+    ? {...Object.fromEntries(standardFlights.map(id=>[id,labels[id]])),...battleLabels} : labels);
 const seed = Number(env.SEED ?? 718);
 if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) throw Error('SEED must be a uint32');
-const capacity=env.CAPACITY==='1';
+const capacity=flightCheck||env.CAPACITY==='1';
 const reportOnly=env.REPORT_ONLY==='1';
 if(reportOnly&&!env.RUN_ID)throw Error('REPORT_ONLY needs an existing RUN_ID');
 const root = 'output/playtest/devices', runId = env.RUN_ID || new Date().toISOString().replaceAll(':','-');
@@ -77,6 +91,8 @@ async function service(url, command, args) {
 
 // This runs before the normal game entry. All saves and preferences live only in this page.
 export function bootstrap() {
+    // Flight fixtures use the served build and never install an offline worker.
+    document.documentElement.dataset.testBuild = 'device';
     const records=new Map();
     Object.defineProperty(window,'localStorage',{value:{getItem:k=>records.get(k)??null,
         setItem:(k,v)=>records.set(k,String(v)),removeItem:k=>records.delete(k),clear:()=>records.clear()}});
@@ -135,12 +151,16 @@ async function pixel(connectCleanup,url) {
             wake();return true;
         },'Pixel credential unlock',1800000);
     }else wake();
-    for (const [direction,local,remote] of [['forward','tcp:45222','localabstract:chrome_devtools_remote'],['reverse','tcp:'+httpPort,'tcp:'+httpPort],...(capacity?[['reverse','tcp:4199','tcp:4199']]:[])]){
+    for (const [direction,local,remote] of [['forward','tcp:45222','localabstract:chrome_devtools_remote'],['reverse','tcp:'+httpPort,'tcp:'+httpPort],...(capacity&&!flightCheck?[['reverse','tcp:4199','tcp:4199']]:[])]){
         const entries=adb(direction,'--list').split('\n').map(s=>s.trim().split(/\s+/));
         if(entries.some(parts=>parts.at(-2)===local && parts.at(-1)===remote)) continue;
         adb(direction,'--no-rebind',local,remote); connectCleanup.push(()=>adb(direction,'--remove',local));
     }
     adb('shell','am','start','-a','android.intent.action.VIEW','-d',url,'com.android.chrome');
+    if(flightCheck){
+        const {connectPixelTab}=await import('./device-pixel-tab.mjs');
+        return connectPixelTab(cdp,url,connectCleanup,wake,waitFor);
+    }
     const browser=await chromium.connectOverCDP(cdp);connectCleanup.push(()=>browser.close());
     const page=await waitFor(()=>browser.contexts().flatMap(c=>c.pages()).find(p=>p.url().startsWith(url)), 'Pixel test tab');
     connectCleanup.push(()=>page.close()); await page.bringToFront();
@@ -206,7 +226,7 @@ async function iphone(connectCleanup) {
             if(await evaluate(()=>innerWidth>innerHeight))return;
             const result=await evaluate(async()=>{try{await screen.orientation.lock('landscape');return 'applied';}catch(e){return [String(e),innerWidth,innerHeight,window.orientation,navigator.userAgent];}});
             console.log('iPhone orientation lock:',result);
-            await waitFor(()=>evaluate(()=>innerWidth>innerHeight),'landscape viewport',1800000);
+            await waitFor(()=>evaluate(()=>innerWidth>innerHeight),'landscape viewport',flightCheck?5000:1800000);
         },shot:async()=>Buffer.from(await send('/screenshot'),'base64'),
         async wake(){
             if(await evaluate(()=>deviceProbe.requestLock()))return;
@@ -466,13 +486,14 @@ export async function task(device,fn,...args){
             e=>{deviceProbe.job={done:true,error:String(e.message||e)+' '+e.stack};});
     },String(fn),args);
     await waitFor(async()=>{
+        if(flightCheck)await device.keepAwake?.();
         const status=await device.eval(()=>({done:deviceProbe.job.done,error:deviceProbe.job.error,
             portrait:innerHeight>=innerWidth,hidden:document.hidden}));
         if(status.portrait)throw Error('Portrait viewport: rotate the phone to landscape.');
         if(status.hidden)throw Error('Test page is hidden');
         if(status.error)throw Error(status.error);
         return status.done;
-    },fn.name,110000);
+    },fn.name,flightCheck?360000:110000);
     return device.eval(()=>deviceProbe.job.result);
 }
 export async function prepare(device,name,scene,url){
@@ -593,7 +614,8 @@ async function runDevice(name,url){
                     }
                 },
             };
-            await runCapacity({device:live,name,scenes,url,prepare,stageAction,task,seed,runDir,revision,comparisonPose,reconnect});
+            const runPanel=flightCheck?(await import('./device-flight-check.mjs')).runFlightCheck:runCapacity;
+            await runPanel({device:live,name,scenes,url,prepare,stageAction,task,seed,runDir,revision,comparisonPose,reconnect});
             return;
         }
         for(const scene of scenes){
@@ -631,13 +653,16 @@ async function run(){
             .replace('"imports": {','"imports": { "./src/game/flightPerformancePin.js": "./src/game/flightPerformancePin.js?capture='+version+'",');
     }
     const imageProbe=env.LAUNCH_WINDOW==='1'?'('+trackLaunchImages+')();':'';
+    // Keep Safari's trusted activity tap away from the top-centre radio log.
+    // WebKit can deliver a delayed tap after removing the temporary button.
+    if(flightCheck)entry=entry.replace('</head>','<style>#device-activity{left:23%!important;top:42%!important;touch-action:none}</style></head>');
     const fixture=entry.replace('<head>','<head><base href="/"><script>('+bootstrap+')();'+imageProbe+'</script>');
     await writeFile(join(runDir,'entry.html'),fixture);
     const path='/'+runDir+'/entry.html';
     const serverArgs=capacity?['-c',
         'import http.server,sys; http.server.ThreadingHTTPServer.request_queue_size=128; http.server.test(HandlerClass=http.server.SimpleHTTPRequestHandler,ServerClass=http.server.ThreadingHTTPServer,port=int(sys.argv[1]),bind="0.0.0.0",protocol="HTTP/1.1")',String(httpPort)]:
         ['-m','http.server',String(httpPort),'--bind','0.0.0.0'];
-    if(capacity&&(env.EXTRA??env.CAPACITY_EXTRAS??'cold,dock,thermal,lighting').split(',').includes('lighting')){
+    if(capacity&&!flightCheck&&(env.EXTRA??env.CAPACITY_EXTRAS??'cold,dock,thermal,lighting').split(',').includes('lighting')){
         await service('http://127.0.0.1:4199/src/game/asteroidMaterials.js','python3',
             ['tools/playtest/probes/device-shadow-fixture.py',join(root,'shardbelt-field-shadows.patch'),'4199']);
     }

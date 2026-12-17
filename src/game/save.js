@@ -408,6 +408,9 @@ const migrateLegacyPosition = (save, sourceVersion) => {
 };
 // Retain the original stored JSON before the first drone migration overwrite.
 // If storage is full, the surrounding save/load boundary keeps the old slot.
+// Keep one known-current value. A different slot value (including a
+// replacement by another tab) still gets the full legacy backup check.
+let lastWrittenCareer;
 const backupBeforeDroneMigration = (raw, parsed = raw ? JSON.parse(raw) : null) => {
     if (parsed && Number(parsed.version ?? 1) < 15
         && !window.localStorage.getItem(DRONE_MIGRATION_BACKUP_KEY))
@@ -442,8 +445,11 @@ export const saveGame = (save) => {
         delete persist.player.prevRotation;
         delete persist.player.shipStates;
         delete persist.player.turretRuntime;
-        backupBeforeDroneMigration(window.localStorage.getItem(SAVE_KEY));
-        window.localStorage.setItem(SAVE_KEY, JSON.stringify(persist));
+        const previous = window.localStorage.getItem(SAVE_KEY);
+        if (previous !== lastWrittenCareer) backupBeforeDroneMigration(previous);
+        const raw = JSON.stringify(persist);
+        window.localStorage.setItem(SAVE_KEY, raw);
+        lastWrittenCareer = persist.version >= 15 ? raw : undefined;
         return true;
     }
     catch (error) {

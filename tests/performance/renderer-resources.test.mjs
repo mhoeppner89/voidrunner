@@ -438,3 +438,39 @@ test('interleaved gas keeps odd-sized history and switches back to the full Thun
     assert.deepEqual([pass.gasTarget.width, pass.gasTarget.height], [436, 164]);
     pass.dispose();
 });
+
+test('flight batches preserve stock turret pivots and restore visibility even on a failed draw', async () => {
+    const {createTurretModel, TurretBatches} = await import('../../src/game/turretModels.js');
+    const {camera} = fieldRenderer(), scene = new THREE.Scene();
+    camera.position.x = 100000;
+    const guns = [0, 1, 2, 3].map(i => {
+        const gun = createTurretModel('pdc','M');
+        gun.position.set(camera.position.x + i, 0, -40);
+        gun.userData.yaw.rotation.y = .3;
+        gun.userData.pitch.rotation.x = .5;
+        scene.add(gun);
+        return gun;
+    });
+    guns[1].userData.fleetPainted = true; // no atlas, still the stock finish
+    guns[2].userData.coverage = .5;
+    guns[3].userData.healthFraction = 0;
+    const batches = new TurretBatches(), view = frustum(camera);
+    assert.throws(() => batches.draw({ render() {
+        assert.deepEqual(guns.map(g=>g.visible), [false,false,true,true]);
+        assert.ok(batches.group.children.length > 0);
+        batches.group.updateMatrixWorld();
+        const matrix = new THREE.Matrix4();
+        for (const mesh of batches.group.children) {
+            assert.equal(mesh.count, 2);
+            mesh.getMatrixAt(1, matrix);
+            matrix.premultiply(batches.group.matrixWorld);
+            const part = guns[1].getObjectByProperty('geometry', mesh.geometry);
+            assert.ok(matrix.elements.every((x,i)=>Math.abs(x-part.matrixWorld.elements[i]) < 1e-5));
+        }
+        throw Error('interrupted draw');
+    }}, scene, camera, guns, view), /interrupted draw/);
+    assert.ok(guns.every(g=>g.visible));
+    assert.equal(batches.group.parent, null);
+    assert.ok(batches.group.children.every(mesh=>!mesh.count));
+    batches.dispose();
+});
