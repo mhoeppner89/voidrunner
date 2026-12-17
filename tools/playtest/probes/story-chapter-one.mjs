@@ -5,7 +5,8 @@ import {Vector3,Quaternion} from 'three';
 import {career,rig} from '../../../tests/helpers/crew.mjs';
 import {createNewSave} from '../../../src/game/save.js';
 import {seededRandom} from '../../../src/game/random.js';
-import {capitalHull} from '../../../src/game/capitalHulls.js';
+import {COURIER_BAY} from '../../../src/game/capitalHulls.js';
+import {LOCATIONS} from '../../../src/game/data.js';
 import {chapterBeats,chapterOptions,createChapterStart} from '../../../src/game/chapterPlaytest.js';
 import {flightTurnAxes} from '../../../src/game/flightDynamics.js';
 import {relativeIntercept} from '../../../src/game/weaponFlight.js';
@@ -29,7 +30,7 @@ async function fly(mode){
     // Breakwater uses the actual chapter fit and full damage. Keep the
     // historical double durability only in the other chapter samples.
     const multiplier=step===8?1:.5;
-    if(start)Object.assign(result,{ship:p.shipId,engines:[],escortHits:0,lanceHits:0,maxGuardDistance:0});
+    if(start)Object.assign(result,{ship:p.shipId,bay:null,collected:null,drive:null,escaped:null,escortHits:0,lanceHits:0,maxGuardDistance:0});
     s.damagePlayer=(amount,...args)=>{
         const health=p.shield+p.hull;
         hurt(amount*multiplier,...args);
@@ -56,13 +57,31 @@ async function fly(mode){
             .sort((a,b)=>range(a)-range(b))[0]:s.storyGroup?.[0];
         let fire=false,throttleSet=0,afterburner=false;
         axes.set(0,0,0);
-        if(enemy){
+        if(start && c.scene?.keyId){
+            // Fly through the canister (the stock Loki has no tractor), then
+            // burn for Helix. Try the normal drive as soon as it is available.
+            if(c.foundKey){
+                target.fromArray(LOCATIONS.helix.position).sub(pos);
+                if(!s.autopilot && !s.hyperdriveBlockReason()){
+                    s.toggleHyperdrive();
+                    if(s.autopilot)result.drive??=result.seconds-result.firstShot;
+                }
+            }else{
+                const key=s.pickups.find(p=>p.id===c.scene.keyId);
+                if(!key)break;
+                s.pickupStore.getPos(key.slot,target).sub(pos);
+                target.addScaledVector(s.pickupStore.getVel(key.slot,velocity),Math.min(.8,target.length()/110));
+            }
+            const distance=target.length();
+            aim.setFromUnitVectors(forward,target.normalize());
+            q.fromArray(p.rotation);
+            afterburner=c.foundKey || distance>300;
+            throttleSet=c.foundKey || distance>100 ? 1 : .55;
+            if(!s.autopilot)flightTurnAxes(q,angular.fromArray(p.angularVelocity),aim,s.playerStats(),s.save.settings.flightAssist,afterburner,null,20,axes);
+        }else if(enemy){
             const distance=range(enemy);
             if(step===8){
-                // The initial mission lock supplies engine one. Cycle as a pilot
-                // would when it fails, without snapping the ship's rotation.
-                if(p.currentTargetId!==enemy.id)throw Error('Missing courier lock');
-                if(enemy.capitalMountHull[s.capitalSubtarget?.index]===0)s.cycleCapitalSubtarget();
+                if(p.currentTargetId!==enemy.id || s.capitalSubtarget?.index!==COURIER_BAY.index)throw Error('Missing cargo bay lock');
                 const lead=s.getTargetRef().position;
                 relativeIntercept(pos,lead,p.velocity,enemy.velocity,WEAPONS.pulse.speed,target);
                 aim.setFromUnitVectors(forward,target.normalize());
@@ -93,9 +112,15 @@ async function fly(mode){
         if(mode==='missiles'&&s.rackProgress===1)s.fireMissile();
         s.updateSimulation(dt,{pitch:axes.x,yaw:-axes.y,roll:-axes.z,throttleSet,afterburner,fire});
         if(start&&enemy){
-            if(c.scene?.attacked)result.firstShot??=result.seconds;
-            const down=capitalHull(enemy).mounts.filter(m=>m.kind==='engine'&&enemy.capitalMountHull[m.index]===0).length;
-            if(down>result.engines.length)result.engines.push(result.seconds-result.firstShot);
+            if(c.scene?.attacked && result.firstShot==null){
+                result.firstShot=result.seconds;
+                // Model the planned interception cooldown only for this probe.
+                s.combatDriveReadyAt=Math.max(s.combatDriveReadyAt??0,s.save.world.time+30);
+            }
+            const elapsed=result.seconds-result.firstShot;
+            if(enemy.capitalMountHull[COURIER_BAY.index]===0)result.bay??=elapsed;
+            if(c.foundKey)result.collected??=elapsed;
+            if(s.hyperdriveFx==='active' && c.foundKey && c.step===9 && p.navTargetId==='helix')result.escaped??=elapsed;
         }
         if(step===5&&s.storyGroup)result.kestrelHull=s.storyGroup[0].hull/s.storyGroup[0].maxHull;
     }

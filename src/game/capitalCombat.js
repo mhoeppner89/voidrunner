@@ -379,12 +379,11 @@ export function updateCorvetteWeapons(session,ship,dt,targetPosition,targetVeloc
   ship.energy-=weapon.energyCost;gun.fireAt=now+weapon.cooldown*(ship.variant==='ironjaw'&&ship.hull<=ship.maxHull/2?.8:1);
  }
 }
-export function updatePatrolCapitalAttack(session,ship,targetPosition,targetVelocity,dt){
+export function updatePatrolCapitalAttack(session,ship,targetPosition,targetVelocity,dt,courier){
  const n=navigationFor(ship),range=TRAFFIC_HULLS[ship.variant].preferredRange;
  n.position.fromArray(ship.position);n.q.fromArray(ship.rotation);
  if(targetPosition)n.heading.copy(targetPosition).sub(n.position).normalize();
  // Keep the lance on its own track while matching the courier's course.
- const courier=ship.storyRole==='heimdall' && session.storyGroup?.[0];
  if(courier){
   n.desired.fromArray(courier.position).sub(n.position);
   n.desired.y+=300;

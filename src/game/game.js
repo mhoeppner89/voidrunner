@@ -6,7 +6,7 @@ export {CAPTURE_BOUNTY_MULTIPLIER};
 import {gateNormal,GATE_APERTURE,fitsGate,gateRun,gateWaypoint} from './gateGeometry.js';
 import {missionGoals,missionMarkers,missionObjects,missionPickup,missionShip,missionWreck} from './missionMarkers.js';
 import {FLAGSHIP_POSITION,storySite,setFlagshipEntry,StoryRuntimeMethods} from './storyRuntime.js';
-import {COPY,SCRIP,storyCargo,storyDestination,CLERK,WRECKS,HOME,RELAY,READ_SECONDS,TAG_READ} from './storyCampaign.js';
+import {COPY,SCRIP,KEY,storyCargo,storyDestination,CLERK,WRECKS,HOME,MEETING,RELAY,READ_SECONDS,TAG_READ} from './storyCampaign.js';
 import {groupSize, groupCount} from './warrantPlan.js';
 import {formation, tickRaidReserve, cancelReserve, checkPortRaid, checkpointBattle, interruptedBattle, leaveBattle, resolveBattleSlot, startBattle, suspendBattle, tickBattle} from './careerWaves.js';
 import { VoiceChannel } from './voiceChannel.js';
@@ -40,7 +40,7 @@ import {FLEET_EQUIPMENT,droneDock} from './fleetEquipmentData.js';
 import {canonicalFaction,preferredNpcHull,FACTION_NAMES,HOSTILE_REPUTATION,ALLIED_REPUTATION} from './factions.js';
 import {CapitalMarkers} from './capitalMarkers.js';
 import {OrdnanceMarkers} from './ordnanceMarkers.js';
-import {capitalHull,capitalMountPosition,capitalReadout,restoreHeimdallLasers} from './capitalHulls.js';
+import {capitalHull,capitalMountPosition,capitalReadout,restoreHeimdallLasers,COURIER_BAY,courierBay,selectableMount} from './capitalHulls.js';
 import {carrierFighterDestroyed,updateCarrierDeparture,updateCarrierRecovery,updateTrafficLaunches} from './arenaBattle.js';
 import {FlareSalvo,FLARE_LIFE,COUNTERMEASURE_COOLDOWN,updateCountermeasures} from './countermeasures.js';
 import {inGas, radarLimit, advanceVeil, avoidVeilArc, holdVeilFire, veilGunFired, center as veilCenter, veilTraffic} from './locations/veil.js';
@@ -2754,7 +2754,10 @@ export class GameSession extends FieldCollision {
             return;
         }
         this.selectTarget(target.kind, target.id, 'visual');
-        if(Number.isInteger(target.mount)&&capitalHull(this.ships.find(s=>s.id===target.id)??{})?.mounts[target.mount]?.targetable)this.capitalSubtarget={id:target.id,index:target.mount};
+        if(Number.isInteger(target.mount)){
+            const ship=this.ships.find(s=>s.id===target.id);
+            if(ship && selectableMount(ship,capitalHull(ship)?.mounts[target.mount]))this.capitalSubtarget={id:target.id,index:target.mount};
+        }
     }
     nearestInstance(player) {
         let next;
@@ -6725,6 +6728,7 @@ export class GameSession extends FieldCollision {
     collectPickup(pickup) {
         if (pickup.life <= 0 || !pickupReady(pickup))
             return;
+        if (pickup.commodity===KEY) return this.collectCourierKey(pickup);
         if (pickup.source==='escapePod') {
             pickup.life=0;
             (this.save.world.surrenderedTo??={})[pickup.recognitionName]='captured';
@@ -7019,6 +7023,7 @@ export class GameSession extends FieldCollision {
     // Pickup labels: a commodity name for cargo crates, CREDITS for a
     // surrendered pilot's transfer.
     pickupLabel(pickup) {
+        if (pickup.commodity===KEY) return t(storyCargo[KEY]);
         if (pickup.source==='escapePod') return t('ESCAPE POD');
         if (pickup.distressSurvivor) return distressText(['RETTUNGSKAPSEL', 'SURVIVOR POD']);
         return pickup.commodity === 'credits' ? t('CREDITS') : t(COMMODITIES[pickup.commodity].name);
@@ -7267,9 +7272,7 @@ export class GameSession extends FieldCollision {
             if (ship) {
                 this.save.player.mode = 'combat';
                 ship.playerLockOccludedUntil = undefined;
-                // Start on the courier's first working engine or the Barrage's dish.
-                const kind = ship.storyRole === 'courier' ? 'engine' : 'dish';
-                const mount = ship.capitalMountHull && capitalHull(ship)?.mounts.find(m => m.kind === kind && ship.capitalMountHull[m.index] > 0);
+                const mount = courierBay(ship) ?? (ship.capitalMountHull && capitalHull(ship)?.mounts.find(m => m.kind === 'dish' && ship.capitalMountHull[m.index] > 0));
                 if (mount) this.capitalSubtarget = { id: ship.id, index: mount.index };
             }
         }
@@ -7375,7 +7378,7 @@ export class GameSession extends FieldCollision {
         const mounts=capitalHull(ship).mounts;
         const current=this.capitalSubtarget?.id===ship.id?this.capitalSubtarget.index:-1;
         let index=current+1;
-        while(index<mounts.length&&!mounts[index].targetable)index++;
+        while(index<mounts.length&&!selectableMount(ship,mounts[index]))index++;
         if(index===mounts.length)index=-1;
         this.capitalSubtarget=index>=0?{id:ship.id,index}:undefined;
     }
@@ -7395,7 +7398,7 @@ export class GameSession extends FieldCollision {
         const ship = this.ships.find((entry) => entry.id === id && entry.hull > 0);
         if (ship) {
             const mount=this.capitalSubtarget?.id===id?this.capitalSubtarget.index:undefined;
-            if(Number.isInteger(mount)&&capitalHull(ship)?.mounts[mount]?.targetable){
+            if(Number.isInteger(mount)&&selectableMount(ship,capitalHull(ship)?.mounts[mount])){
                 this.capitalTargetPoint??=new THREE.Vector3();this.capitalTargetTuple??=[];
                 return {kind:'ship',id,position:capitalMountPosition(ship,mount,this.capitalTargetPoint).toArray(this.capitalTargetTuple),name:ship.name,mount};
             }
@@ -8295,11 +8298,11 @@ export class GameSession extends FieldCollision {
         }else if(ship.storyRole==='courier'){
             this.updateSensorAwareness(ship,dt);
             this.updateTravelAI(ship,dt);
-        }else if(ship.storyRole==='heimdall'){
+        }else if(ship.storyRole==='heimdall' && this.storyGroup?.[0]?.storyRole==='courier' && this.storyGroup[0].hull>0){
             // The guard stays with the courier even when it loses contact.
             this.updateSensorAwareness(ship,dt);
             const target=this.resolveShipTarget(ship);
-            updatePatrolCapitalAttack(this,ship,target?.position,target?.velocity,dt);
+            updatePatrolCapitalAttack(this,ship,target?.position,target?.velocity,dt,this.storyGroup[0]);
         }else if(ship.crewPilot) updateCrew(this,ship,dt);
         else if (ship.tutorialCompanion)
             this.updateTutorialCompanion(ship, dt);
@@ -11814,7 +11817,6 @@ export class GameSession extends FieldCollision {
         if(disabledMount>=0&&ship.capitalMountHull[disabledMount]===0){
             this.renderer.spawnExplosion?.(position,true,(ship.capitalClass==='cruiser'?cruiserSubsystemExplosionScale(disabledMount):capitalSubsystemExplosionScale(disabledMount,capitalHull(ship))));
             if(TRAFFIC_HULLS[ship.variant])this.corvetteSubsystemDestroyed(ship,disabledMount);
-            if(ship.scuttled)return;
             if(attackerId==='player')this.ui.pushEvent(`${t(capitalHull(ship).mounts[disabledMount].labelKey)} · ${t('OFFLINE')}`,'info',3500, t('SUBSYSTEM OFF'));
         }
         if (amount > 0) disruptWeapons(ship, weapon, this.save.world.time, shieldBeforeHit);
@@ -12691,8 +12693,8 @@ export class GameSession extends FieldCollision {
         if (ship.distressVariant === 'sighting') this.onDistressActorDefeated(ship, credited?'player':attackerId);
         const lootWreck=ejected?undefined:this.addCareerWreck(ship,{blast:true});
         if (ship.encounterId) resolveBattleSlot(this,ship,credited);
-        if(ship.storyRole==='courier')this.finishCourier(ship.scuttled);
-        else if(ship.unmarked || ship.storyRole)this.persistSave();
+        if(courierBay(ship))this.dropCourierKey(ship);
+        if(ship.unmarked || ship.storyRole)this.persistSave();
         if (!this.arena && !this.activeRace && !this.save.player.raceReturn && ship.faction === 'pirates') {
             if (credited || this.ships.some(s => s.id === attackerId && s.role === 'patrol' && s.faction !== 'pirates'))
                 pirateKilled(this.save, ship.pilot?.tier);
@@ -14192,7 +14194,6 @@ export class GameSession extends FieldCollision {
     }
     corvetteSubsystemDestroyed(ship,index){
         const m=capitalHull(ship).mounts[index];
-        if(ship.storyRole==='courier' && ship.engineThrust===0)return this.scuttleCourier(ship);
         if(m.kind==='hangar')ship.repairDronesHeld=true;
         if(m.kind!=='pod'&&!m.partBit)return;
         const bit=m.partBit??1<<Number(m.node.slice(4));
@@ -14206,6 +14207,7 @@ export class GameSession extends FieldCollision {
             return;
         }
         this.renderer.detachCargoPod?.(ship,m);
+        if(ship.storyRole==='courier' && m===COURIER_BAY)return this.dropCourierKey(ship);
         if(this.arena||!ship.cargoHolds)return;
         // Assign any indivisible units to the earliest intact holds. The same
         // pod carries the same share regardless of the order in which others detach.
@@ -16761,7 +16763,7 @@ export class GameSession extends FieldCollision {
                     // stays off the HUD: it reads through behavior and comms.
                     trafficCapital: Boolean(TRAFFIC_HULLS[ship.variant]),
                     readout: lockJammed(this,this.save.player,ship)?t('JAMMED'):ship.derelict ? t('ABANDONED HULL') : ship.surrendered ? t('SURRENDERED · RUNNING')
-                        : ship.storyRole==='courier' ? t('Disable engines')
+                        : courierBay(ship) ? t('Destroy cargo bay')
                         : ship.capitalMountHull && identified ? capitalReadout(ship)
                         : ship.gunsDamaged && (!ship.crippled || Math.floor(this.save.world.time / 2) % 2) ? t('GUNS DAMAGED') : ship.crippled ? t('DRIVE DAMAGED') : !identified
                             ? distance > stats.scanRange
@@ -16826,9 +16828,11 @@ export class GameSession extends FieldCollision {
             }
             else if (target.kind === 'pickup') {
                 const pickup = this.pickups.find((entry) => entry.id === target.id);
+                const key = pickup?.commodity === KEY;
                 hudTarget = {
                     kind: 'pickup',
-                    name: target.name,
+                    name: key ? t('Key') : target.name,
+                    description: key ? target.name : undefined,
                     subtitle: pickup?.source==='escapePod' ? pickup.name : t('EJECTED CARGO'),
                     distance,
                     readout: stats.lootRange>0?t('AUTO COLLECTION · {range} km',{range:stats.lootRange}):t('FLY OVER TO COLLECT'),
@@ -16944,9 +16948,12 @@ export class GameSession extends FieldCollision {
             label: this.mugDemandLabel(mug.demand),
             seconds: mug.secondsLeft,
         } : undefined;
-        // The armed gate's six-minute fly-through prompt would cover the
-        // engine objective for the entire courier intercept.
-        const courierLocked = this.storyGroup?.[0]?.storyRole === 'courier' && this.save.player.currentTargetId === this.storyGroup[0].id;
+        // The automatic fly-through prompt would cover the courier objective
+        // and point the pilot away from Helix after recovering the key.
+        const ch1=this.save.story?.ch1;
+        const hideGatePrompt=this.armedJumpPointId===MEETING && this.save.player.currentTargetId!==MEETING
+            && (ch1?.step===8 && ch1.scene || ch1?.step===9 && nav.id==='helix')
+            && this.hyperdriveStatus===t('GATE LIVE · FLY THROUGH THE APERTURE');
         const showMonitorStatus = this.save.world.time < this.monitorStatusUntil
             && !(hudTarget?.signalMark && this.monitorStatusTone === 'signal');
         const cargo = cargoMass(this.save.player);
@@ -16993,7 +17000,7 @@ export class GameSession extends FieldCollision {
             autopilot: this.autopilot,
             hyperdrive: this.hyperdriveFxState(),
             hyperdriveStatus: driveRecoveryRemaining(this)>0 ? t('DRIVE RECOVERY · {seconds}s',{seconds:Math.ceil(driveRecoveryRemaining(this))})
-                : this.save.world.time < this.hyperdriveStatusUntil && !(courierLocked && this.armedJumpPointId) ? this.hyperdriveStatus : undefined,
+                : this.save.world.time < this.hyperdriveStatusUntil && !hideGatePrompt ? this.hyperdriveStatus : undefined,
             // Pursuit recovery uses the existing drive status; encounter grace remains separate.
             // Never advertise READY through a drop/interrupt flash. An
             // intercepting crew can transition into a non-hostile toll hail

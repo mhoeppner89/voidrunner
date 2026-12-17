@@ -1014,26 +1014,26 @@
       }
     },
     {
-      "id": "courier-captain.storycampaign.scuttle",
+      "id": "courier-captain.storycampaign.baylost",
       "speaker": "courier-captain",
       "context": "radio",
       "register": "urgent",
       "source": {
         "file": "src/game/storyCampaign.js",
-        "key": "scuttle"
+        "key": "bayLost"
       },
       "text": {
-        "de": "Sprengladungen zünden. Sofort!",
-        "en": "Blow the charges. Now!"
+        "de": "Die Fracht ist weg! Springt, sobald ihr könnt!",
+        "en": "We've lost the cargo! Jump as soon as you can!"
       },
       "hash": {
-        "de": "404780026dfa9f33ebf17d91401a433e8aa607de95ed5fcdf1cb14a3bc3de554",
-        "en": "da12071642a7c69ef6dc43781a33cff2f354258f0c8d0ba3ca4a3e043c1fc83d"
+        "de": "c61cdd03687dceac07187172ec24147841592ebac3cb5e5ba62cc87093c4469d",
+        "en": "57ec863ebea26a80daa3d54fd969086c81403e44c196f94835fd74c6d79183c2"
       },
       "flags": [],
       "spoken": {
-        "de": "Sprengladungen zünden. Sofort!",
-        "en": "Blow the charges. Now!"
+        "de": "Die Fracht ist weg! Springt, sobald ihr könnt!",
+        "en": "We've lost the cargo! Jump as soon as you can!"
       }
     },
     {
@@ -94626,6 +94626,30 @@
         "en": "Right on cue. Guns hot!"
       },
       "voice": "alliance-b"
+    },
+    {
+      "id": "stock-patrol-alliance.storycampaign.recoverkey",
+      "speaker": "stock-patrol-alliance",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/storyCampaign.js",
+        "key": "recoverKey"
+      },
+      "text": {
+        "de": "Holt den Schlüssel zurück. Keine Zeugen.",
+        "en": "Get that key back. No witnesses."
+      },
+      "hash": {
+        "de": "a02f74e8350be798b6b73df574d2223cf575ace634e6eda6876fe51477007339",
+        "en": "0d037fadf048b641785fbeb5afa505dce6f7de91a942a6d515c12f638e280b72"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Holt den Schlüssel zurück. Keine Zeugen.",
+        "en": "Get that key back. No witnesses."
+      },
+      "voice": "alliance-a"
     },
     {
       "id": "stock-patrol-concord.careermemory.memory_lines.backup.0",

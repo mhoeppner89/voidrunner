@@ -40,7 +40,7 @@ export function prepareLocalPursuit(session) {
     const p=new THREE.Vector3(...session.save.player.position);
     let count=0;
     for(const ship of session.ships) {
-        if(ship.hull<=0||!ship.hostile||ship.encounterId||ship.capitalClass||ship.surrendered||ship.poweredDown||ship.fleeing||ship.combatPlan?.recovery?.active||ship.jumpPursuit)continue;
+        if(ship.hull<=0||!ship.hostile||ship.encounterId||ship.storyRole||ship.capitalClass||ship.surrendered||ship.poweredDown||ship.fleeing||ship.combatPlan?.recovery?.active||ship.jumpPursuit)continue;
         if(ship.targetId!=='player'||(ship.playerAwareness??0)<.52)continue;
         const at=new THREE.Vector3(...ship.position);
         if(at.distanceTo(p)>1200||session.lineBlocked(at,p,ship.id))continue;

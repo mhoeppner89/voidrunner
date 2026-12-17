@@ -24,7 +24,7 @@ export const chapterBeats = [
     {step:7, label:'Back at Helix', description:'Talk to Mara at Helix.'},
     {step:7, part:'briefed', label:'The replacement clerk', description:'Ask about Tamsin at Gatehouse Twelve.'},
     {step:7, part:'tag', label:'Tamsin’s note', description:'Stay by the old relay buoy for five seconds to open Tamsin’s maintenance tag.'},
-    {step:8, label:'Breakwater Jump Point', description:'Disable both courier engines before the jump and collect the key.'},
+    {step:8, label:'Breakwater Jump Point', description:'Destroy the marked cargo bay before the courier jumps. Collect the key and escape or fight the escort.'},
     {step:9, label:'Rin and Mara', description:'Compare the records and the evidence at the Helix bar.'},
     {step:10, label:'Departing Helix', description:'Listen for Mother Ione’s off-band transmission.'},
 ];

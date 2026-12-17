@@ -77,12 +77,27 @@ export function normalizeStory(raw,world={}) {
         ch1.tag=ch1.briefed && input.tag===true;
         ch1.tagRead=bounded(input.tagRead,TAG_READ);
     }
-    if((step===5 || step===8) && input.scene && Array.isArray(input.scene.members)
-        && input.scene.members[0]?.state?.storyRole===(step===5?'kestrel':'courier')
-        && input.scene.members.length<=(step===5?12:4) && input.scene.members.every(member=>validActor(member?.state))){
+    const scene=input?.scene;
+    if((step===5 || step===8) && Array.isArray(scene?.members)
+        && (step===5 ? scene.members[0]?.state?.storyRole==='kestrel'
+            : (scene.members[0]?.state?.storyRole==='courier' || typeof scene.keyId==='string')
+                && scene.members.every(m=>courierRoles.includes(m?.state?.storyRole)))
+        && scene.members.length<=(step===5?12:4) && scene.members.every(member=>validActor(member?.state))){
         ch1.scene={members:input.scene.members,elapsed:bounded(input.scene.elapsed,step===5?EXTRACTION:SPOOL),
             attacked:input.scene.attacked===true};
+        if(step===8){
+            if(typeof scene.keyId==='string')ch1.scene.keyId=scene.keyId;
+            if(scene.keyLost)ch1.scene.keyLost=true;
+            if(Number.isFinite(scene.orderAt))ch1.scene.orderAt=scene.orderAt;
+            if(scene.lock && (scene.lock===scene.keyId || scene.members.some(m=>m.state.id===scene.lock))){
+                ch1.scene.lock=scene.lock;
+                if(Number.isInteger(scene.mount))ch1.scene.mount=scene.mount;
+            }
+        }
     }
+    if(step===9 && Array.isArray(input.departures) && input.departures.length<=3 && input.departures.every(m=>
+        validActor(m?.state) && courierRoles.includes(m.state.storyRole) && Number.isFinite(m.state.breakOffAt)))
+        ch1.departures=input.departures;
     if(step===3){
         ch1.cleared=input.cleared===true;
         if(!ch1.cleared && Array.isArray(input.patrol) && input.patrol.length===2 && input.patrol.every((actor,index)=>
@@ -115,6 +130,7 @@ export function normalizeStory(raw,world={}) {
     if(step===10 && input.departed)ch1.departed=true;
     return {ch1,ch2:{unlocked:raw?.ch2?.unlocked===true}};
 }
+const courierRoles=['courier','heimdall','guard-0','guard-1'];
 function validActor(h){
     if(!h?.storyRole || !vector(h.position) || !vector(h.velocity) || !vector(h.rotation,4)
         || !(h.hull>0) || !h.combatFit || !h.pilot || !h.task)return false;
@@ -135,7 +151,7 @@ export function storyDestination(save){
         case 3: return RELAY;
         case 5: return WRECKS;
         case 7: return c.tag ? RELAY : c.briefed ? CLERK : 'helix';
-        case 8: return MEETING;
+        case 8: return c.foundKey || c.scene?.keyLost ? 'helix' : MEETING;
     }
 }
 const objectives=[
@@ -158,7 +174,12 @@ export function storyObjective(save){
     }
     if(c?.step===7 && c.tag)return 'Lock onto the old relay buoy in Meridian to read Tamsin’s note.';
     if(c?.step===7 && c.briefed)return 'Ask for Tamsin at Gatehouse Twelve.';
-    if(c?.step===8 && c.scene)return 'Disable the courier’s engines before it jumps.';
+    if(c?.step===8 && c.scene){
+        if(c.foundKey)return 'Get away with the key.';
+        if(c.scene.keyLost)return 'Get clear of the escort.';
+        if(c.scene.keyId)return 'Pick up the transponder key.';
+        return 'Destroy the marked cargo bay before the courier jumps.';
+    }
     return objectives[c?.step];
 }
 
@@ -266,7 +287,10 @@ export const STORY_LINES={
         "Auf ihrem Schreibtisch liegt ein Wartungszettel für die alte Boje. Das ist ihre Handschrift."),
     spool:line('courier-captain',"Under fire. Spool the drive!",
         "Wir werden beschossen. Sprungantrieb hochfahren!",true),
-    scuttle:line('courier-captain',"Blow the charges. Now!",'Sprengladungen zünden. Sofort!',true),
+    bayLost:line('courier-captain',"We've lost the cargo! Jump as soon as you can!",
+        "Die Fracht ist weg! Springt, sobald ihr könnt!",true),
+    recoverKey:line('stock-patrol-alliance',"Get that key back. No witnesses.",
+        "Holt den Schlüssel zurück. Keine Zeugen.",true),
     record:line('rin',"Here is what Concord's record says: 'Wanderer turned away without clearance during the engagement.' Nothing about a call.",
         'Im Bericht von Concord steht: „Wanderer drehte während des Gefechts ohne Freigabe ab.“ Kein Wort von einem Funkspruch.'),
     short:line('rin',"Eleven forty. Ours is seven forty.",'Elf Minuten vierzig. Unsere Aufnahme läuft sieben vierzig.'),

@@ -1,7 +1,8 @@
 // Known coordinates are independent of sensor contacts. Tamsin's marked
 // courier is the only hostile with a known fix. Fighters still need sensors.
 import {missionTargetId} from './missions.js';
-import {storyDestination,KEY,SCRIP,SURVEY,WRECKS} from './storyCampaign.js';
+import {storyDestination,KEY,SCRIP,SURVEY,WRECKS,MEETING} from './storyCampaign.js';
+import {capitalMountPosition,courierBay} from './capitalHulls.js';
 import {PICKET_LOCKER} from './locations/minefieldSalvage.js';
 import {distressLabel,distressText} from './distressData.js';
 import {getTutorialQuest,isTutorialActive} from './tutorialCampaign.js';
@@ -12,13 +13,13 @@ const EDGE_INSET=32;
 
 export function missionShip(s,ship){
     if(ship.hull<=0 || ship.derelict || ship.jumpPursuit || ship.arenaJumped)return false;
-    if(ship.hostile)return ship.storyRole==='courier';
+    if(ship.hostile)return !!courierBay(ship);
     return ship.arenaFriendlyObjective || ship.storyWing || ship.tutorialCompanion ||
         (ship.distressNeutral && ship.distressEventId && ship.distressEventId===s.save.world.distress?.active?.id);
 }
 
 export function missionPickup(pickup){
-    return pickup.distressSurvivor || pickup.tutorialLoot || pickup.tutorialCargo;
+    return pickup.commodity===KEY || pickup.distressSurvivor || pickup.tutorialLoot || pickup.tutorialCargo;
 }
 
 export function missionWreck(s,id){
@@ -32,8 +33,11 @@ export function missionWreck(s,id){
 
 export function missionObjects(s){
     const goals=[];
-    for(const h of s.ships)if(missionShip(s,h))
-        goals.push({kind:'ship',id:h.id,name:h.name,position:h.position});
+    for(const h of s.ships)if(missionShip(s,h)){
+        const bay=courierBay(h);
+        const position=bay?capitalMountPosition(h,bay.index,s.tmpP0).toArray():h.position;
+        goals.push({kind:'ship',id:h.id,name:h.name,position,mount:bay?.index});
+    }
     if(s.arena)return goals;
     for(const id in s.save.world.combatWrecks)if(missionWreck(s,id)){
         const w=s.save.world.combatWrecks[id];
@@ -57,7 +61,7 @@ export function missionGoals(s){
     else if(isTutorialActive(save))site(s.tutorialSummary()?.destinationId);
     const story=storyDestination(save);
     // A physical objective replaces its rendezvous marker.
-    const courier=s.storyGroup?.[0]?.storyRole==='courier';
+    const courier=story===MEETING && save.story.ch1.scene;
     const paul=story===WRECKS && save.story.ch1.step===6 && (s.storyPaul || goals.some(g=>
         g.kind==='wreck' && save.world.combatWrecks[g.id]?.contents.some(e=>e.commodity===SURVEY)));
     if(!courier && !paul)site(story);
@@ -97,12 +101,13 @@ export function missionMarkers(s){
     if(enemy?.hostile && enemy.id!==p.currentTargetId && battle.objectiveSite && !battle.outcome && enemy.hull>0 && !enemy.arenaJumped)
         goals.push({kind:'waypoint',id:'arena-site',position:enemy.lastSeenPosition ?? battle.objectiveSite});
     for(const goal of goals){
-        if(goal.id===p.currentTargetId || markers.some(m=>m.id===goal.id))continue;
+        if(goal.id===p.currentTargetId && (goal.mount==null || s.capitalSubtarget?.index===goal.mount))continue;
+        if(markers.some(m=>m.id===goal.id))continue;
         // The call and its waiting crew often occupy exactly the same point.
         if(goal.kind==='waypoint' && goal.id===s.save.world.distress?.active?.id &&
             s.ships.some(h=>h.distressEventId===goal.id && missionShip(s,h)))continue;
         const {position}=goal;
-        const screen=s.renderer.projectTargetToScreen(goal.kind,goal.id,position);
+        const screen=s.renderer.projectTargetToScreen(goal.kind,goal.id,position,goal.mount);
         if(!screen)continue;
         const edge=s.targetEdge(screen,true,undefined,EDGE_INSET,sideInset);
         const {viewportWidth:w,viewportHeight:h}=s.renderer;

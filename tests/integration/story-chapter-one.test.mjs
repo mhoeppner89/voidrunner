@@ -10,7 +10,9 @@ import {checkpointBattle,interruptedBattle,startBattle} from '../../src/game/car
 import {updateCombatLoot,combatWreckNode} from '../../src/game/careerLoot.js';
 import {missionGoals,missionMarkers,missionWreck} from '../../src/game/missionMarkers.js';
 import {FLAGSHIP_POSITION,PAUL_POSITION} from '../../src/game/storyRuntime.js';
-import {capitalHull} from '../../src/game/capitalHulls.js';
+import {equipmentAction} from '../../src/game/equipmentInventory.js';
+import {checkpointEjections,restoreEjections} from '../../src/game/careerEjection.js';
+import {capitalHull,COURIER_BAY} from '../../src/game/capitalHulls.js';
 import {frigateMountHitPosition} from '../../src/game/capitalCombat.js';
 import {Quaternion,Vector3} from 'three';
 import {barMessagesAt,refreshMissionOffers} from '../../src/game/missions.js';
@@ -25,13 +27,14 @@ function rig(save,lines=[],banners=[]){
     s.ui.showPilotLine=(name,line)=>lines.push(line);
     s.ui.showObjectiveBanner=banner=>banners.push(banner);
     s.ui.setObjectiveStrip=model=>s.strip=model;
-    s.persistSave=()=>{checkpointBattle(s);s.checkpointStory();};
+    s.persistSave=()=>{checkpointBattle(s);checkpointEjections(s);s.checkpointStory();};
     // Keep unrelated traffic and random distress calls out of this fixed-seed sortie.
     s.spawnInitialTraffic=s.updateDynamicEncounters=s.updateDistress=()=>{};
     if(!save.player.dockedAt){
         s.updateActiveInstance(true);
         const raid=interruptedBattle(save);
         if(raid)assert.ok(startBattle(s,raid));
+        restoreEjections(s);
         s.restoreStory();
         s.wreckNodes=Object.values(save.world.combatWrecks??{}).map(combatWreckNode);
     }
@@ -115,6 +118,148 @@ test('the Heimdall guards the courier when the pilot stays out of sensor range',
     assert.ok(!s.shipTracksPlayer(guard));
     assert.ok(new Vector3(...guard.position).distanceTo(new Vector3(...courier.position))<400);
     assert.ok(!s.save.story.ch1.scene.attacked);
+});
+
+async function intercept(tractor=false){
+    const save=createNewSave(4242,{tutorial:false}),p=save.player;
+    if(tractor){
+        p.credits=1e5;
+        const {id}=equipmentAction(p,'buy',{baseId:'loot-collector',tier:1});
+        assert.ok(equipmentAction(p,'install',{id,mountId:'wayfarer-utility-0'}).ok);
+    }
+    const s=rig(save);
+    await s.startStoryStep(8);
+    awaitFleet(s);
+    return s;
+}
+
+test('the bay marker follows the mount, then a single loose canister beyond radar, without overriding combat locks',async()=>{
+    let s=await intercept(true);
+    const [ship,guard]=s.storyGroup, p=s.save.player;
+    const goal=missionGoals(s).find(g=>g.id===ship.id);
+    assert.equal(goal.mount,COURIER_BAY.index);
+    assert.deepEqual(goal.position,s.getTargetRef().position);
+    s.cycleCapitalSubtarget();
+    assert.equal(s.getTargetRef().mount,undefined);
+    let projected;
+    Object.assign(s.renderer,{viewportWidth:900,viewportHeight:500,projectTargetToScreen:(kind,id,point,mount)=>{
+        if(id===ship.id)projected=mount;
+        return {x:450,y:200,visible:true,behind:false};
+    }});
+    assert.ok(missionMarkers(s).some(m=>m.id===ship.id));
+    assert.equal(projected,COURIER_BAY.index);
+    for(let i=0;i<4;i++)s.cycleCapitalSubtarget();
+    assert.equal(s.getTargetRef().mount,COURIER_BAY.index);
+    s.selectTarget('ship',guard.id);
+    hitMount(s,ship,COURIER_BAY.index);
+    s.corvetteSubsystemDestroyed(ship,COURIER_BAY.index);
+    const key=s.pickups.find(h=>h.commodity===KEY);
+    assert.equal(s.pickups.filter(h=>h.commodity===KEY).length,1);
+    assert.equal(p.currentTargetId,guard.id);
+    s.pickupStore.setPos(key.slot,p.position[0],p.position[1],p.position[2]+3100);
+    const markers=missionMarkers(s);
+    assert.ok(markers.some(m=>m.id===key.id && !('name' in m) && !('distance' in m)));
+    assert.ok(!markers.some(m=>m.id===ship.id || m.id===MEETING));
+    s.selectTarget('pickup',key.id);
+    s.maintainTargetLock();
+    assert.equal(s.getTargetRef().id,key.id);
+    s.selectTarget('ship',guard.id);
+    assert.equal(s.playerStats().lootRange,150);
+    s.pickupStore.setPos(key.slot,p.position[0],p.position[1]+100,p.position[2]);
+    s.updatePickups(dt);
+    assert.equal(p.currentTargetId,guard.id);
+    assert.equal(p.navTargetId,'helix');
+    assert.equal(s.save.story.ch1.cargo[KEY],1);
+    assert.ok(s.storyGroup.every(h=>h.hull>0));
+    s=reload(s,8);
+    assert.equal(s.save.player.currentTargetId,guard.id);
+    s.save.player.hull=0;
+    s.recoverPlayer();
+    s=reload(s,9);
+    assert.ok(s.save.player.dockedAt);
+    assert.equal(s.save.story.ch1.cargo[KEY],1);
+    assert.ok(!s.save.story.ch1.outboundVector);
+});
+
+test('clearing the escort early leaves the key collectible and the courier on its original clock',async()=>{
+    let s=await intercept();
+    const [ship,...escorts]=s.storyGroup;
+    s.storyUnderFire();
+    s.save.story.ch1.scene.elapsed=20;
+    hitMount(s,ship,COURIER_BAY.index);
+    for(const h of escorts)s.destroyShip(h,'player');
+    tick(s);
+    assert.equal(s.save.story.ch1.step,8);
+    const remaining=SPOOL-s.save.story.ch1.scene.elapsed;
+    s.collectPickup(s.pickups.find(p=>p.commodity===KEY));
+    tick(s);
+    assert.equal(s.save.story.ch1.step,9);
+    assert.ok(ship.hull>0 && Math.abs(ship.breakOffAt-s.save.world.time+dt-remaining)<1e-6);
+    s=reload(s,9);
+    const courier=s.ships.find(h=>h.storyRole==='courier');
+    tick(s,290);
+    assert.ok(courier.hull>0);
+    tick(s,10);
+    assert.ok(courier.hull<0);
+    assert.equal(s.save.story.ch1.cargo[KEY],1);
+});
+
+test('destroying the whole courier releases the bay once and leaving the key behind gives no evidence',async()=>{
+    let s=await intercept();
+    const [ship]=s.storyGroup;
+    s.destroyShip(ship,'player');
+    assert.equal(s.pickups.filter(p=>p.commodity===KEY).length,1);
+    assert.ok(!Object.values(s.save.world.combatWrecks).some(w=>w.contents.some(e=>e.commodity===KEY)));
+    s=reload(s,8);
+    tick(s);
+    assert.equal(s.storyGroup.length,3);
+    s.selectTarget('location','rook','map');
+    s.hyperdriveFx='active';
+    s.updateStory(dt);
+    assert.equal(s.save.player.currentTargetId,'rook');
+    s=reload(s,9);
+    assert.ok(!s.save.story.ch1.foundKey && !s.save.story.ch1.outboundVector);
+    assert.ok(!s.pickups.some(p=>p.commodity===KEY));
+});
+
+test('an expired canister clears the pickup instruction and leaves the escort fighting until escape',async()=>{
+    let s=await intercept();
+    hitMount(s,s.storyGroup[0],COURIER_BAY.index);
+    s.pickups.find(p=>p.commodity===KEY).life=dt;
+    tick(s,2);
+    s=reload(s,8);
+    assert.equal(storyObjective(s.save),'Get clear of the escort.');
+    assert.equal(s.save.player.navTargetId,'helix');
+    assert.ok(s.storyGroup.slice(1).every(h=>h.hostile && !h.breakOffAt));
+    s.leaveStorySite();
+    assert.equal(s.save.story.ch1.step,9);
+    assert.ok(!s.save.story.ch1.foundKey);
+});
+
+test('a pre-bay checkpoint with the marked pod missing releases only one key',async()=>{
+    let s=await intercept();
+    const [ship]=s.storyGroup;
+    s.storyUnderFire();
+    s.save.story.ch1.scene.elapsed=9;
+    ship.capitalMountHull[COURIER_BAY.index]=0;
+    ship.missingPods=32;
+    s.clearTarget();
+    s=reload(s,8);
+    const id=s.save.story.ch1.scene.keyId;
+    assert.ok(id);
+    s=reload(s,8);
+    assert.equal(s.save.story.ch1.scene.elapsed,9);
+    assert.equal(s.save.player.currentTargetId,undefined);
+    assert.deepEqual(s.pickups.filter(p=>p.commodity===KEY).map(p=>p.id),[id]);
+});
+
+test('leaving before the courier jumps gives no outbound scan',async()=>{
+    const s=await intercept();
+    s.storyUnderFire();
+    s.leaveStorySite();
+    assert.equal(s.save.story.ch1.step,9);
+    assert.ok(!s.save.story.ch1.foundKey && !s.save.story.ch1.outboundVector);
+    assert.equal(s.banners.at(-1).title,'Key lost');
 });
 
 test('the 20 minute clock starts after the prologue or at legacy load, waits for Helios and an open channel',()=>{
@@ -433,9 +578,12 @@ for(const evade of [false,true])test('seed 4242 · skipped tutorial · '+(evade?
     assert.equal(s.storyGroup[1].variant,'siege');
     const [courier,heimdall]=s.storyGroup;
     assert.equal(s.save.player.currentTargetId,courier.id);
-    assert.equal(capitalHull(courier).mounts[s.getTargetRef().mount].kind,'engine');
+    assert.equal(capitalHull(courier).mounts[s.getTargetRef().mount],COURIER_BAY);
+    assert.equal(COURIER_BAY.kind,'pod');
+    assert.equal(storyObjective(s.save),'Destroy the marked cargo bay before the courier jumps.');
     assert.equal(s.save.player.navTargetId,MEETING);
-    assert.equal(s.strip.name,'Courier engines 2/2');
+    assert.equal(s.strip.name,'Cargo bay 100%');
+    assert.equal(s.strip.hull,1);
     assert.match(heimdall.name,/escort/);
     assert.deepEqual(missionGoals(s).filter(g=>g.kind==='ship'||g.id===MEETING).map(g=>g.id),[courier.id]);
     s.selectTarget('ship',heimdall.id);
@@ -458,23 +606,72 @@ for(const evade of [false,true])test('seed 4242 · skipped tutorial · '+(evade?
     s=reload(s,8);
     assert.ok(s.save.story.ch1.scene.elapsed>=2.99);
     assert.equal(s.storyGroup[1].capitalMountHull[0],0);
+    assert.equal(s.getTargetRef().mount,COURIER_BAY.index);
     if(evade){
+        for(const m of capitalHull(s.storyGroup[0]).engines)hitMount(s,s.storyGroup[0],m.index);
+        assert.equal(s.storyGroup[0].engineThrust,0);
+        assert.ok(!s.save.story.ch1.scene.keyId);
+        s.save.story.ch1.scene.elapsed=SPOOL-dt;
+        const streaks=[];
+        s.renderer.spawnHyperdriveStreak=(p,v,t,id)=>streaks.push(id);
+        tick(s);
+        assert.deepEqual(streaks,[courier.id]);
+        assert.ok(s.save.story.ch1.outboundVector);
+        assert.equal(s.save.player.currentTargetId,'helix');
+        assert.ok(!s.save.story.ch1.cargo[KEY]);
+        s=reload(s,9);
+        s.renderer.spawnHyperdriveStreak=(p,v,t,id)=>streaks.push(id);
+        for(let i=1;i<=3;i++){
+            tick(s,i===1?61:60);
+            assert.equal(streaks.length,i+1);
+        }
+        assert.equal(new Set(streaks).size,4);
+    }else{
+        const h=s.storyGroup[0];
+        hitMount(s,h,capitalHull(h).mounts.find(m=>m.kind==='pod' && m!==COURIER_BAY).index);
+        assert.ok(!s.save.story.ch1.scene.keyId);
+        s.damageShip(h,40,'player',frigateMountHitPosition(h,COURIER_BAY.index,new Vector3()).toArray());
+        s=reload(s,8);
+        tick(s);
+        assert.equal(s.strip.name,'Cargo bay 60%');
+        assert.equal(s.strip.hull,.6);
+        assert.match(s.strip.status,/Jump/);
+        hitMount(s,s.storyGroup[0],COURIER_BAY.index);
+        assert.ok(!s.save.story.ch1.foundKey);
+        assert.equal(storyObjective(s.save),'Pick up the transponder key.');
+        const key=s.pickups.find(p=>p.commodity===KEY);
+        assert.equal(s.save.player.currentTargetId,key.id);
+        const point=s.pickupStore.getPos(key.slot,new Vector3()).toArray();
+        s=reload(s,8);
+        assert.equal(s.getTargetRef().id,key.id);
+        assert.deepEqual(s.getTargetRef().position,point);
+        assert.equal(s.storyGroup[0].capitalMountHull[COURIER_BAY.index],0);
+        assert.ok(s.storyGroup[0].missingPods & 32);
         s.save.story.ch1.scene.elapsed=SPOOL-dt;
         tick(s);
-        assert.ok(s.save.story.ch1.outboundVector);
-        assert.ok(!s.save.story.ch1.cargo[KEY]);
-    }else{
-        const engines=capitalHull(s.storyGroup[0]).mounts.filter(m=>m.kind==='engine');
-        hitMount(s,s.storyGroup[0],engines[0].index);
+        assert.equal(s.save.story.ch1.step,8);
+        assert.ok(!s.save.story.ch1.outboundVector);
+        assert.ok(s.storyGroup[0].hull<0);
         s=reload(s,8);
-        assert.equal(s.storyGroup[0].engineThrust,.5);
+        assert.deepEqual(s.storyGroup.map(h=>h.storyRole),['heimdall','guard-0','guard-1']);
+        assert.ok(s.storyGroup.every(h=>h.hostile && !h.breakOffAt));
+        assert.equal(s.storyGroup[0].capitalMountHull[0],0);
+        tick(s,220);
+        assert.equal(s.lines.filter(line=>line===STORY_LINES.recoverKey.text.en).length,1);
+        s.save.player.position=[...s.getTargetRef().position];
+        s.resetPlayerInterpolation(true);
+        s.updatePickups(dt);
+        assert.equal(s.save.player.currentTargetId,'helix');
+        assert.equal(storyObjective(s.save),'Get away with the key.');
+        assert.equal(s.save.player.cargo[KEY],undefined);
+        s=reload(s,8);
+        assert.ok(!s.pickups.some(p=>p.commodity===KEY));
+        assert.equal(s.save.story.ch1.cargo[KEY],1);
+        assert.equal(s.save.story.ch1.cargo[SCRIP],3);
+        for(const escort of s.storyGroup)s.destroyShip(escort,'player');
         tick(s);
-        assert.equal(s.strip.name,'Courier engines 1/2');
-        assert.match(s.strip.status,/Jump/);
-        hitMount(s,s.storyGroup[0],engines[1].index);
-        assert.ok(!s.save.story.ch1.foundKey);
-        s=reload(s,9);
-        collect(s,KEY);
+        assert.equal(s.save.story.ch1.step,9);
+        assert.ok(!s.save.story.ch1.outboundVector);
     }
     s=reload(s,9);
     assert.equal(s.save.story.ch1.cargo[KEY],evade?undefined:1);

@@ -1,6 +1,7 @@
 import {retirePaulContracts} from './localContracts.js';
 import {nearestWingThreat} from './wingOrders.js';
-import {capitalHull} from './capitalHulls.js';
+import {capitalHull,capitalMountPosition,COURIER_BAY,selectableMount} from './capitalHulls.js';
+import {launchCargo} from './pickupLaunch.js';
 import {HULL_NPC_FITS} from './enemyLoadouts.js';
 import {REPAIR_DRONE_RANGE} from './repairDrones.js';
 import {crippleDrive} from './weaponFlight.js';
@@ -374,7 +375,7 @@ function beginScene(s,c){
         banner(s,'Flagship wreck','Hide in the wreck.');
     }else{
         s.selectTarget('ship',target.id,'mission');
-        banner(s,'Unmarked courier','Disable the courier’s engines before it jumps.');
+        banner(s,'Unmarked courier',storyObjective(s.save));
     }
     s.persistSave();
 }
@@ -395,7 +396,7 @@ function tickScene(s,c,dt){
     }
     const target=s.storyGroup?.[0],scene=c.scene;
     const leaving=s.hyperdriveFx==='active' || a.fromArray(s.save.player.position).distanceToSquared(flagship?flagshipCenter:meeting)>(flagship?3000:5000)**2;
-    if(!target || leaving)return flagship?s.leaveFlagship():s.finishCourier(false);
+    if(leaving || flagship && !target)return flagship?s.leaveFlagship():s.finishCourier(true);
     if(flagship){
         const prev=scene.elapsed;
         scene.elapsed+=dt;
@@ -403,20 +404,66 @@ function tickScene(s,c,dt){
         const cutting=s.storyGroup.some(h=>h.storyRole==='tug'&&h.hull>0);
         flagshipRadio(s,target,prev,scene.elapsed,cutting);
         strip(s,target,t(cutting?'Cutting · {seconds} s':'Grapple · {seconds} s',{seconds:Math.ceil(EXTRACTION-scene.elapsed)}),scene.elapsed/EXTRACTION);
-    }else{
-        if(scene.attacked)scene.elapsed+=dt;
-        if(scene.elapsed>=SPOOL-1e-6)return s.finishCourier(false);
-        if(s.save.world.time<(s.storyDisplayAt??0))return;
-        let engines=0;
-        for(const m of capitalHull(target).mounts)
-            if(m.kind==='engine' && target.capitalMountHull[m.index]>0)engines++;
-        const status=scene.attacked?t('Jump {seconds}s',{seconds:Math.ceil(SPOOL-scene.elapsed)}):'';
-        strip(s,target,status,scene.elapsed/SPOOL,'hostile',t('Courier engines {count}/2',{count:engines}));
+    }else tickCourier(s,c,scene,dt);
+}
+
+function tickCourier(s,c,scene,dt){
+    const lead=s.storyGroup[0];
+    const courier=lead?.storyRole==='courier' && lead.hull>0 ? lead : undefined;
+    if(courier && scene.attacked){
+        scene.elapsed+=dt;
+        if(scene.elapsed>=SPOOL-1e-6){
+            if(!scene.keyId)return s.finishCourier();
+            depart(s,courier);
+            s.persistSave();
+        }
     }
+    if(scene.orderAt<=s.save.world.time && !s.missionCommsActive()){
+        delete scene.orderAt;
+        const guard=s.storyGroup.find(h=>h.storyRole==='heimdall' && h.hull>0);
+        if(guard && s.storyGroup.some(h=>h.storyRole.startsWith('guard-') && h.hull>0))
+            transmit(s,'recoverKey',guard.name,'hostile',guard,3500);
+    }
+    if(scene.keyId && !c.foundKey && !scene.keyLost && !s.pickups.some(p=>p.id===scene.keyId && p.life>0)){
+        scene.keyLost=true;
+        routeHome(s,scene.keyId);
+        banner(s,'Key lost',storyObjective(s.save));
+        s.persistSave();
+    }
+    if((c.foundKey || scene.keyLost) && !s.storyGroup.some(h=>h.storyRole!=='courier' && h.hull>0))
+        return s.finishCourier();
+    if(s.save.world.time<(s.storyDisplayAt??0))return;
+    const status=courier?.hull>0 && scene.attacked?t(scene.keyId?'Courier {seconds}s':'Jump {seconds}s',{seconds:Math.ceil(SPOOL-scene.elapsed)}):'';
+    if(scene.keyId){
+        s.storyDisplayAt=s.save.world.time+.1;
+        s.ui.setObjectiveStrip?.({name:t(c.foundKey?'Get away':scene.keyLost?'Key lost':'Pick up key'),status,
+            tone:c.foundKey?'friendly':'hostile'});
+    }else if(courier){
+        const health=courier.capitalMountHull[COURIER_BAY.index]/COURIER_BAY.hull;
+        s.storyDisplayAt=s.save.world.time+.1;
+        s.ui.setObjectiveStrip?.({name:t('Cargo bay {percent}%',{percent:Math.ceil(health*100)}),status,
+            shield:courier.maxShield?courier.shield/courier.maxShield:0,hull:health,tone:'hostile'});
+    }
+}
+
+// Hand the lock from the objective to Helix once. Leave a pilot's combat
+// target, deliberate unlock, other planned route or active jump alone.
+function routeHome(s,objective){
+    const {player,world}=s.save;
+    const locked=player.currentTargetId===objective;
+    if(!s.autopilot && !world.plannedSystemId && player.navTargetId===MEETING){
+        if(locked)return s.selectTarget('location','helix','automatic');
+        s.changeNavTarget('helix');
+    }
+    if(locked)s.clearTarget();
 }
 
 function dismissGroup(s,c){
     for(const ship of s.storyGroup??[])depart(s,ship);
+    clearScene(s,c);
+}
+
+function clearScene(s,c){
     s.storyGroup=undefined;
     delete c.scene;
     s.ui.setObjectiveStrip?.(null);
@@ -499,7 +546,22 @@ export const StoryRuntimeMethods={
             c.paul=snapshot(this.storyPaul);
             c.paul.drones=checkpointShip(this.storyPaul).drones;
         }
-        if(c?.scene && this.storyGroup)c.scene.members=this.storyGroup.filter(h=>h.hull>0).map(checkpointShip);
+        if(c?.scene && this.storyGroup){
+            const scene=c.scene;
+            scene.members=this.storyGroup.filter(h=>h.hull>0).map(checkpointShip);
+            if(c.step===8){
+                const id=this.save.player.currentTargetId;
+                scene.lock=id===scene.keyId || scene.members.some(m=>m.state.id===id) ? id : undefined;
+                scene.mount=scene.lock && this.capitalSubtarget?.id===id?this.capitalSubtarget.index:undefined;
+            }
+        }
+        if(this.storyDepartures){
+            c.departures=this.storyDepartures.filter(h=>h.hull>0).map(checkpointShip);
+            if(!c.departures.length){
+                delete c.departures;
+                this.storyDepartures=undefined;
+            }
+        }
     },
     restoreStory(){
         const c=this.save.story?.ch1;
@@ -511,9 +573,22 @@ export const StoryRuntimeMethods={
         }
         if(c.scene){
             this.storyGroup=restoreEncounterMembers(this,c.scene.members);
+            const {lock,mount,keyId}=c.scene;
             const courier=this.storyGroup.find(h=>h.storyRole==='courier');
-            if(courier)courier.cargoHolds=0;
+            if(courier){
+                courier.cargoHolds=0;
+                // A checkpoint from the engine objective can already be missing this pod.
+                if(!keyId && courier.capitalMountHull[COURIER_BAY.index]===0)this.dropCourierKey(courier);
+            }
+            if(lock && !this.save.player.currentTargetId){
+                const ship=this.storyGroup.find(h=>h.id===lock);
+                if(ship){
+                    this.applyTarget({kind:'ship',id:lock});
+                    this.capitalSubtarget=selectableMount(ship,capitalHull(ship)?.mounts[mount])?{id:lock,index:mount}:undefined;
+                }else if(lock===keyId)this.selectTarget('pickup',keyId,'automatic');
+            }
         }
+        if(c.departures)this.storyDepartures=restoreEncounterMembers(this,c.departures);
         if(c.paul && !c.relocate && this.save.player.systemId===HOME && (!c.raid || this.waveOwner===c.raid) &&
             !this.waveRestore && (c.raid || c.clearedRaid || a.fromArray(c.paul.position).distanceToSquared(b.fromArray(this.save.player.position))<1200**2))
             paul(this,c.paul.position,c.paul);
@@ -543,34 +618,75 @@ export const StoryRuntimeMethods={
         if(c.step!==8 || !c.scene || c.scene.attacked)return;
         c.scene.attacked=true;
         const courier=this.storyGroup[0];
-        transmit(this,'spool',courier.name,'hostile',courier);
+        if(courier?.hull>0)transmit(this,'spool',t('Courier'),'hostile',courier,3500);
     },
-    scuttleCourier(ship){
-        ship.scuttled=true;
-        ship.cargo={[KEY]:1};
-        transmit(this,'scuttle',ship.name,'hostile',ship);
-        this.destroyShip(ship,'environment');
+    dropCourierKey(ship){
+        const c=this.save.story.ch1,scene=c.scene;
+        if(c.step!==8 || !scene || scene.keyId)return;
+        if(!scene.attacked)this.storyUnderFire();
+        const origin=capitalMountPosition(ship,COURIER_BAY.index,a).toArray();
+        const pickup=launchCargo(this,ship,KEY,1,0,origin);
+        scene.keyId=pickup.id;
+        if(ship.hull>0 && !this.missionCommsActive())transmit(this,'bayLost',t('Courier'),'hostile',ship,3500);
+        scene.orderAt=this.save.world.time+(ship.hull>0?3.5:0);
+        if(this.save.player.currentTargetId===ship.id && this.capitalSubtarget?.index===COURIER_BAY.index)
+            this.selectTarget('pickup',pickup.id,'automatic');
+        this.storyDisplayAt=0;
+        banner(this,'Cargo bay destroyed',storyObjective(this.save));
+        if(ship.hull>0)this.persistSave();
     },
-    finishCourier(scuttled){
+    collectCourierKey(pickup){
         const c=this.save.story.ch1;
-        if(c.step!==8 || !c.scene)return;
-        const wreckId='wreck-'+this.storyGroup[0].lootKey;
-        dismissGroup(this,c);
-        c.step=9;
-        if(scuttled){
-            this.selectTarget('wreck',wreckId,'auto');
-            banner(this,'Courier scuttled','Recover the transponder key from the wreck.');
-        }else{
+        pickup.life=0;
+        if(c.step!==8 || c.scene?.keyId!==pickup.id || c.foundKey)return;
+        c.foundKey=true;
+        c.cargo[KEY]=1;
+        this.audio.play('pickup',.7);
+        routeHome(this,pickup.id);
+        this.storyDisplayAt=0;
+        banner(this,'Key aboard',storyObjective(this.save));
+        this.persistSave();
+    },
+    finishCourier(leaving=false){
+        const c=this.save.story.ch1,scene=c.scene;
+        if(c.step!==8 || !scene)return;
+        const pickup=this.pickups.find(p=>p.id===scene.keyId);
+        if(pickup)pickup.life=0;
+        if(!c.foundKey && !scene.keyLost)routeHome(this,scene.keyId??this.storyGroup[0].id);
+        if(!scene.keyId && !leaving){
+            depart(this,this.storyGroup[0]);
             c.outboundVector=true;
             this.audio.play('scan');
-            banner(this,'Outbound vector recorded','Meet Rin and Mara in the Helix bar.');
         }
+        // When the pilot stays to watch, let the surviving ships make their
+        // own jumps. A lone courier still has to finish its original spool.
+        let delay=0;
+        for(const h of this.storyGroup){
+            if(h.hull<=0)continue;
+            if(leaving){
+                if(this.save.player.currentTargetId===h.id)this.clearTarget();
+                h.hull=-1;
+            }else{
+                h.breakOffAt=this.save.world.time+(h.storyRole==='courier'?SPOOL-scene.elapsed:++delay);
+                h.holdFire=h.pursuitHoldFire=h.standingDown=true;
+                h.targetId=undefined;
+                (this.storyDepartures??=[]).push(h);
+            }
+        }
+        clearScene(this,c);
+        c.step=9;
+        banner(this,c.foundKey?'Key aboard':c.outboundVector?'Outbound vector recorded':'Key lost',storyObjective(this.save));
         this.persistSave();
     },
     leaveStorySite(){
+        if(this.storyDepartures){
+            for(const h of this.storyDepartures)if(h.hull>0)h.hull=-1;
+            this.storyDepartures=undefined;
+            delete this.save.story.ch1.departures;
+        }
         if(this.storyGroup){
             if(this.save.story.ch1.step===5)this.leaveFlagship();
-            else this.finishCourier(false);
+            else this.finishCourier(true);
         }
         if(this.relayPatrol){
             const c=this.save.story.ch1;

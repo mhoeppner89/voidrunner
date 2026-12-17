@@ -32,7 +32,7 @@ async function open(device,language='de') {
     return page;
 }
 const capture = (page, name) => page.screenshot({scale:'css',path:fileURLToPath(new URL('../../output/chapter1/'+name+'.png',import.meta.url))});
-async function ready(page, index) {
+async function ready(page, index, suffix='') {
     await page.waitForFunction(index=>{
         if (!window.__CHAPTER1_TEST_READY__) return false;
         const s = __VOID_PRIVATEER__.getRuntime(), c = s.save.story.ch1;
@@ -72,13 +72,40 @@ async function ready(page, index) {
         assert.equal(state.encounter,'courier');
         assert.equal(state.target,'last-call-courier');
         await page.waitForSelector('#objective-strip:visible');
-        await page.waitForFunction(()=>/Disable engines|Triebwerke lahmlegen/i.test(document.querySelector('#screen-target-readout')?.textContent));
+        await page.waitForFunction(()=>/Destroy cargo bay|Frachtmodul zerstören/i.test(document.querySelector('#screen-target-readout')?.textContent));
         await page.evaluate(()=>__VOID_PRIVATEER__.getRuntime().storyUnderFire());
         await page.waitForFunction(()=>/Jump|Sprung/.test(document.querySelector('#objective-strip span')?.textContent));
         const label=page.locator('#objective-strip b');
-        assert.match(await label.textContent(),/2\/2/);
+        assert.match(await label.textContent(),/^(Cargo bay|Frachtmodul) 100%$/);
+        const pod=page.locator('#capital-subtarget-label');
+        assert.match(await pod.textContent(),/^(POD|MODUL) 6$/i);
+        assert.ok(await pod.evaluate(el=>el.scrollWidth<=el.clientWidth));
         assert.ok(await label.evaluate(el=>el.scrollWidth<=el.clientWidth));
-        await capture(page,'courier');
+        await capture(page,'courier'+suffix);
+        await page.evaluate(()=>{
+            const s=__VOID_PRIVATEER__.getRuntime(), h=s.storyGroup[0];
+            const {mount,position}=s.getTargetRef();
+            s.damageShip(h,h.shield+h.capitalMountHull[mount]+1,'player',position);
+        });
+        await page.waitForFunction(()=>/Pick up key|Schlüssel bergen/.test(document.querySelector('#objective-strip b')?.textContent));
+        assert.ok(await label.evaluate(el=>el.scrollWidth<=el.clientWidth));
+        await page.waitForFunction(()=>/^(KEY|SCHLÜSSEL)$/.test(document.querySelector('#screen-target-name')?.textContent));
+        assert.ok(await page.locator('#screen-target-name').evaluate(el=>el.scrollWidth<=el.clientWidth));
+        await capture(page,'courier-key'+suffix);
+        await page.reload({waitUntil:'domcontentloaded'});
+        await page.waitForFunction(()=>window.__CHAPTER1_TEST_READY__ && __VOID_PRIVATEER__.getRuntime().flightPrepared);
+        const result=await page.evaluate(()=>{
+            const s=__VOID_PRIVATEER__.getRuntime(), c=s.save.story.ch1;
+            const key=s.pickups.find(p=>p.id===c.scene.keyId);
+            const lock=s.getTargetRef();
+            s.pickupStore.setPos(key.slot,...s.save.player.position);
+            s.updatePickups(1/60);
+            return [lock.kind,lock.id===key.id,c.foundKey,c.step,s.save.player.navTargetId];
+        });
+        assert.deepEqual(result,['pickup',true,true,8,'helix']);
+        await page.waitForFunction(()=>/Get away|Entkommen/.test(document.querySelector('#objective-strip b')?.textContent));
+        assert.doesNotMatch(await page.locator('#screen-target-readout').textContent(),/GATE LIVE|TOR AKTIV/i);
+        await capture(page,'courier-escape'+suffix);
     }
     if (index===15) assert.equal(state.target,undefined);
     return state;
@@ -128,7 +155,7 @@ async function pause(page, dock=false) {
 async function go(page, action) {
     await Promise.all([page.waitForEvent('domcontentloaded'),page.locator(`[data-beat-action="${action}"]`).click()]);
 }
-try {
+async function checkChapter() {
     const page = await open({viewport:{width:1100,height:720}},'en');
     assert.equal(await page.locator('select').inputValue(),'loki');
     assert.deepEqual(await page.locator('input[type=checkbox]').evaluateAll(nodes=>nodes.map(el=>el.checked)),[true,false,false,false]);
@@ -193,6 +220,17 @@ try {
     await ready(phone,12);
     await readTag(phone,true);
     assert.deepEqual(errors,[]);
+}
+try {
+    if(process.argv.includes('--courier')){
+        for(const [device,language] of [[{viewport:{width:1100,height:720}},'en'],[devices['Pixel 7 landscape'],'de']]){
+            const page=await open(device,language);
+            await page.locator('main li a').nth(13).click();
+            await ready(page,13,'-'+language);
+            assert.deepEqual(errors,[]);
+            await page.close();
+        }
+    }else await checkChapter();
 } finally {
     await browser.close();
 }

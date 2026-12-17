@@ -3,7 +3,7 @@
 - You can lock and cycle through incoming attackers as soon as they jump in, out to 2,000 units. They leave your current target selected.
 - Passing greetings, cargo hails, traffic reports and local broadcasts share a 15-minute gap in flight. You hear each line once per career.
 - Reading Tamsin’s tag at the old relay buoy pauses flight until you close the note.
-- At Breakwater you start locked on a courier engine. The objective strip shows the remaining engines and time to jump. The Heimdall guards the courier, and both fighter escorts now carry pulse cannons and one seeker each.
+- At Breakwater, destroy the courier’s marked cargo bay before it jumps. Fly through the canister or use a tractor beam to recover the key. The escort stays to fight if the key drops. You can fight back or escape to Helix.
 - Chapter one has fewer radio calls at the flagship. Meet Paul at a second wreck in the Mourning Line, where his drones can repair your ship before the ambush.
 - Fight two waves alongside Paul and cover his retreat to Cairn Yard through two lighter waves of interceptors. Shoot a raider and its whole flight turns on you for half a minute. If he dies, recover his survey log from the marked wreck before returning to Helix.
 

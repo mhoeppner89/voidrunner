@@ -276,7 +276,7 @@ export async function extract() {
     }
     adventureScript(ADVENTURE_DIALOGUES,add);
     for(const [key,line] of Object.entries(STORY_LINES))
-        add('storyCampaign',key,line.speaker,line.text,{context:line.radio?'radio':'station',urgent:['paulWarning','pursuit','demand','cleanup','engines','spool','scuttle'].includes(key)});
+        add('storyCampaign',key,line.speaker,line.text,{context:line.radio?'radio':'station',urgent:['paulWarning','pursuit','demand','cleanup','engines','spool','bayLost','recoverKey'].includes(key)});
     for (const job of BAR_MESSAGES.values())
         add('localContracts', job.id + '.briefing', aliases[job.personId] ?? job.personId, job.briefing, {context:'station'});
     stationScript(add,cast);chatterScript(add);flightGuidance(add);inlineScript(add);distressScript(add);deedScript(add);marketScript(add);

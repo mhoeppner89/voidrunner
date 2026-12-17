@@ -36,7 +36,7 @@ function define(sockets, readout, extents) {
         // The Barrage's fire-control dish cycles first, then shields, then
         // engines (owner): socket order in corvetteMounts.js sets the cycle.
         const targetable = kind === 'dish' || kind === 'emitter' || kind === 'generator' || kind === 'engine' || kind === 'bay';
-        const compact = kind === 'dish' ? 'FIRE CONTROL' : kind === 'emitter' ? 'ECM' : targetable ? (kind === 'generator' ? 'SHIELD ' : kind === 'bay' ? 'BAY ' : 'ENGINE ') + serial : undefined;
+        const compact = kind === 'pod' ? 'POD ' + serial : kind === 'dish' ? 'FIRE CONTROL' : kind === 'emitter' ? 'ECM' : targetable ? (kind === 'generator' ? 'SHIELD ' : kind === 'bay' ? 'BAY ' : 'ENGINE ') + serial : undefined;
         return { ...socket, index, hull, radius, labelKey, compact, normal, localPosition, hitCenter, markerPosition, targetable };
     });
     const engines = mounts.filter(m => m.kind === 'engine');
@@ -58,6 +58,16 @@ export const CAPITAL_HULLS = {
     'concord-cruiser': define(CRUISER_MOUNTS, 'BATTERIES {guns}/4 · PDC {pdc}/6'),
     ...Object.fromEntries(Object.entries(TRAFFIC_HULLS).map(([id,spec])=>[id,define(spec.mounts,spec.readout)])),
 };
+
+// Only the courier's aft starboard pod is a selectable mission target.
+// Ordinary Njords keep their existing subsystem cycle.
+export const COURIER_BAY = CAPITAL_HULLS.drover.mounts.find(m=>m.node==='pod_5');
+export function courierBay(ship) {
+    if(ship?.storyRole==='courier' && ship.capitalMountHull[COURIER_BAY.index]>0)return COURIER_BAY;
+}
+export function selectableMount(ship,mount) {
+    return mount?.targetable || (mount===COURIER_BAY && !!courierBay(ship));
+}
 
 // Earlier Heimdall checkpoints stored one dorsal laser in slot five.
 export function restoreHeimdallLasers(ship) {

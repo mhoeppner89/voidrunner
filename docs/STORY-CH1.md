@@ -129,11 +129,13 @@ Objective line: *Find the unregistered transponder at Breakwater Jump Point.*
 
 ### 8. The courier (Helios Verge, boss fight 2)
 
-The pilot’s target is the **Unmarked courier**, a Njord. Its approach exposes both engines. The pilot starts locked on the first working engine. A mission marker points back to the courier if the pilot changes targets. The objective strip shows how many engines still work. Opening fire starts the 25-second jump countdown.
+The **Unmarked courier** is a Njord. The pilot starts locked on its aft starboard cargo bay. A marker points back to that bay if the pilot changes targets. The strip shows the bay’s health. Opening fire starts a 25-second jump countdown. Even losing both engines leaves the jump drive running.
 
 An unmarked **Heimdall** stays close to the courier and trains its bow lance on the pilot. Its silhouette is a clue. The pilot can disable the lance by hitting its capacitor or ignore the guard entirely. Two Balors screen the courier for the first five seconds. Each carries its standard pulse cannons and one seeker.
 
-When the courier's engines fail, its crew scuttles it before anyone can board. In the debris the pilot recovers an **encrypted transponder key**. Nothing on it can be read yet. (It belongs to the Ellida; chapter 3 decodes it.) If the courier jumps, the key is lost and the pilot only gets a scan of its outbound vector. Either way the chapter continues.
+Destroying the marked bay releases a canister with an **encrypted transponder key**. The marker moves to the canister. Fly through it or use a tractor beam to collect it. The three Haven chits come from the earlier ambush at the frigate. Both items stay outside trade. Nothing on the key can be read yet. It belongs to the Ellida, which chapter 3 reveals.
+
+The courier jumps when the clock runs out. If the bay is intact, the pilot records the outbound vector and the escort follows the courier out one ship at a time. If the key dropped, the escort stays to recover it and silence the witness. The pilot can collect it even after the courier jumps, then escape or finish the fight. A tow preserves a collected key. Leaving it behind or letting the canister expire costs the pilot the key. Either way, the next meeting is at Helix.
 
 ### 9. Short (Helix bar)
 
@@ -173,7 +175,7 @@ Chapter 1 ends here. The log line reads: *The relay says four minutes are missin
 - The flagship wreck encounter: Vey Corne (unmarked Artemis ace, escape-only, hull floor 35 %), two escorts, Red Njord, Red Njord Barrage, Red Brigid with four Balor bays, two cutter tugs and a 90-second extraction.
 - The frigate meeting, repair drones, four unmarked waves, the escort to Cairn Yard and recovery of Paul's survey log if he dies.
 - Tamsin's disappearance (two variants), a second buoy read and the unregistered transponder lead.
-- The courier boss: an unmarked Heimdall with escorts, a courier with a jump clock and disabling engines, scuttling, and the encrypted transponder key.
+- The courier fight includes an unmarked Heimdall, two Balors, a timed Njord jump and a marked cargo bay that drops the encrypted transponder key.
 - The recorder copy, Paul's survey log, Haven scrip and the transponder key as story cargo.
 - The off-band broadcast on the next Helix departure.
 - New voices to cast (original voices, no community library): Ada Vek, Aron Vek, the flagship officer, Tamsin Orl, Mother Ione, Vey Corne, the second clerk. Lead roles, Mara, Rin and Paul, already exist.
