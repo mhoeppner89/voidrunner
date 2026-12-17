@@ -4498,17 +4498,17 @@
         "key": "certify"
       },
       "text": {
-        "de": "Die Angreifer wussten, dass du die Kopie dabeihattest. Nur Tamsin wusste, dass du zum Wrack fliegst.",
-        "en": "The raiders knew you had the copy. Tamsin was the only one who knew you were going to the wreck."
+        "de": "Die Angreifer wussten, dass du die Kopie dabeihattest. Außer uns wusste nur Tamsin, dass du zum Wrack fliegst.",
+        "en": "The raiders knew you had the copy. Apart from us, only Tamsin knew you were going to the wreck."
       },
       "hash": {
-        "de": "331bb9ada1fd4dc7714c56ae3fd885759746cbb141431e919fc119828057daa7",
-        "en": "7454e4d52cf74249dcc1bd903623df38c26c6c2d50f18f77f330474ff7c11917"
+        "de": "4641b72126dac7df187cfbea43cb255ef3c29fad5d95433caf99ea3efc7bd87b",
+        "en": "c81bd3ac6a6afca51a52e0ed97d33325090e0728a691a6aed354a8af30436ca4"
       },
       "flags": [],
       "spoken": {
-        "de": "Die Angreifer wussten, dass du die Kopie dabeihattest. Nur Tamsin wusste, dass du zum Wrack fliegst.",
-        "en": "The raiders knew you had the copy. Tamsin was the only one who knew you were going to the wreck."
+        "de": "Die Angreifer wussten, dass du die Kopie dabeihattest. Außer uns wusste nur Tamsin, dass du zum Wrack fliegst.",
+        "en": "The raiders knew you had the copy. Apart from us, only Tamsin knew you were going to the wreck."
       }
     },
     {
