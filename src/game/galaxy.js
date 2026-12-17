@@ -59,6 +59,8 @@ const SYSTEM_DEFINITIONS = {
             'foundry-lanes',
             'meridian-verge-point',
             'verge-pale-point',
+            // Chapter 1 reads this buoy twice; it must exist in flight.
+            'meridian:old-relay',
         ],
     },
     redwake: {
