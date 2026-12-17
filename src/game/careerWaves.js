@@ -527,8 +527,8 @@ export function tickBattle(s) {
     const slots = job.plan.groups[b.index];
     if (!slots) return;
     if(job.kind==='story'){
-        // Clear both pairs before the drive fails. Give a lone pursuer a
-        // full pass before calling the last ship, even though it flies solo.
+        // Clear both pairs before the drive fails. The last escort flight
+        // waits 25 s and, with the four-ship cap, until one raider is left.
         if(b.index<=2 && count || b.index===3 && count && now-b.arrivedAt<25)return;
         const c=s.save.story.ch1;
         if(b.index===2 && !c.paulDead && (!c.warned || now<c.radioAt || s.missionCommsActive()))return;

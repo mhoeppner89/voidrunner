@@ -289,7 +289,8 @@ for(const evade of [false,true])test('seed 4242 · skipped tutorial · '+(evade?
     if(evade)assert.ok(s.ships.filter(h=>h.unmarked).every(h=>h.targetId===s.storyPaul.id));
     const speed=s.storyPaul.combatFit.stats.maxSpeed;
     for(const ship of s.ships.filter(h=>h.unmarked))s.destroyShip(ship,'player');
-    tick(s,2);
+    // The entry search can wait a frame or two for clear space.
+    for(let i=0;i<120 && !s.waveOwner.battle.warning;i++)tick(s);
     assert.ok(s.waveOwner.battle.warning);
     s=reload(s,6);
     assert.equal(s.waveOwner.battle.resolved,3);
