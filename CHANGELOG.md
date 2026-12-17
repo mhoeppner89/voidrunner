@@ -1,5 +1,8 @@
 ## Unreleased
 
+- The radar and target cycle now show places you can use. Scenery stays visible on the system map as dim, unselectable points. Jobs and story objectives bring their destinations into view when needed.
+- Unplanned jumps select a clear route to a port or onward gate. Nine map labels now distinguish a port from the planet or moon that shares its name.
+
 - A hostile interception knocks out the hyperdrive for 30 seconds. The target monitor counts down to the next jump. Reinforcements leave that countdown alone.
 - Some pirates carry long-range Snare missiles. A hit slips through shields and halves your top speed and afterburner speed for eight seconds. Break on the cue or use flares. Salvage a rare Snare rack to slow other ships the same way.
 - You can lock and cycle through incoming attackers as soon as they jump in, out to 2,000 units. They leave your current target selected.

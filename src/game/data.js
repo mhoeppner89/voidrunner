@@ -5,8 +5,8 @@ import { GALAXY_LOCATIONS } from './galaxyContent.js';
 import { GENERIC_STATION_PORTS } from './genericStationPorts.js';
 import { JUMP_ROUTES, SYSTEMS, systemHops } from './galaxy.js';
 import {careerRegion} from './careerDanger.js';
-import {relocatedPortIds, SECTOR_LOCATIONS, SECTOR_LEGACY_METADATA, SECTOR_GATE_POSITIONS, SECTOR_DEFAULT_DOCKS, SECTOR_DEFAULT_NAV, SECTOR_SUN_POSITIONS} from './sectorLocations.js';
-import {MARCH_LOCATIONS, MARCH_DEFAULT_DOCKS, MARCH_DEFAULT_NAV, MARCH_SUN_POSITIONS, RETIRED_HELIOS_PORTS} from './heliosMarch.js';
+import {relocatedPortIds, SECTOR_LOCATIONS, SECTOR_LEGACY_METADATA, SECTOR_GATE_POSITIONS, SECTOR_DEFAULT_DOCKS, SECTOR_SUN_POSITIONS} from './sectorLocations.js';
+import {MARCH_LOCATIONS, MARCH_DEFAULT_DOCKS, MARCH_SUN_POSITIONS, RETIRED_HELIOS_PORTS} from './heliosMarch.js';
 
 export {FACTION_NAMES} from './factions.js';
 export const GUILD_NAMES = {
@@ -486,14 +486,6 @@ export const SYSTEM_SUN_POSITIONS = Object.freeze({
 });
 export const SUN_POSITION = SYSTEM_SUN_POSITIONS['helios-verge'];
 export const sunPositionForSystem = (systemId) => SYSTEM_SUN_POSITIONS[systemId] ?? SUN_POSITION;
-export const DEFAULT_NAV_LOCATION_BY_SYSTEM = Object.freeze({
-    ...MARCH_DEFAULT_NAV, ...SECTOR_DEFAULT_NAV,
-    acheron: 'acheron-belt',
-    'helios-verge': 'shardbelt',
-    meridian: 'foundry-lanes',
-    redwake: 'redwake-belt',
-    'pale-ring': 'pale-rings',
-});
 export const DEFAULT_DOCK_LOCATION_BY_SYSTEM = Object.freeze({
     ...MARCH_DEFAULT_DOCKS, ...SECTOR_DEFAULT_DOCKS,
     acheron: 'haven',
@@ -502,6 +494,8 @@ export const DEFAULT_DOCK_LOCATION_BY_SYSTEM = Object.freeze({
     redwake: 'cinder',
     'pale-ring': 'nacre',
 });
+// A new career still starts with the mining belt selected at Helix.
+export const DEFAULT_NAV_LOCATION_BY_SYSTEM = Object.freeze({...DEFAULT_DOCK_LOCATION_BY_SYSTEM, 'helios-verge':'shardbelt'});
 // A dealer answers to the port, even when it sells another faction's hull.
 const portStanding = (player, port) => player.reputation?.[LOCATIONS[port]?.faction] ?? 0;
 export const dealerOpen = (player, port = player.dockedAt) => portStanding(player, port) > HOSTILE_REPUTATION;

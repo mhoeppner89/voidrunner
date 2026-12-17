@@ -1,3 +1,4 @@
+import {locationTargetable} from './locationTargets.js';
 import {validFleet} from './fleet.js';
 import {restoreWarrant,validBattle} from './warrantPlan.js';
 import {shipModel} from './shipInstances.js';
@@ -1106,6 +1107,14 @@ export const hydrateSave = (candidate) => {
     }
     save.player.ammo = {};
     migrateTutorialCampaign(save);
+    // Validate after restoring contracts, tutorial steps and story progress.
+    const {player, world} = save;
+    if (!locationTargetable(LOCATIONS[player.navTargetId], save))
+        player.navTargetId = DEFAULT_NAV_LOCATION_BY_SYSTEM[player.systemId] ?? 'shardbelt';
+    if (player.currentTargetId && !locationTargetable(LOCATIONS[player.currentTargetId], save))
+        player.currentTargetId = player.navTargetId;
+    if (world.plannedDestinationId && !locationTargetable(LOCATIONS[world.plannedDestinationId], save))
+        world.plannedDestinationId = null;
     return save;
 };
 export const loadGame = (onRetiredCareer) => {

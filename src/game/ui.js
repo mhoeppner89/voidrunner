@@ -1,3 +1,4 @@
+import {locationCharted, locationTargetable} from './locationTargets.js';
 import {warrantRisk} from './warrantPlan.js';
 import {shipModel,shipNumber} from './shipInstances.js';
 import {marketReport, marketLine} from './marketEvents.js';
@@ -1111,7 +1112,7 @@ const systemMapPoint = (position, locationId, systemId = 'helios-verge') => {
         top: Math.max(14, Math.min(86, 50 + (z / SYSTEM_MAP_EXTENT) * 36 + nudge.top)),
     };
 };
-const layoutSystemMapPoints = (locationIds, systemId) => {
+const layoutSystemMapPoints = (locationIds, systemId, dots, player) => {
     const points = locationIds.map((id) => ({ id, ...systemMapPoint(LOCATIONS[id].position, id, systemId) }));
     // The star is a real visual anchor again. Keep the centre clear enough for
     // its disc on both desktop and compact landscape screens before resolving
@@ -1130,43 +1131,45 @@ const layoutSystemMapPoints = (locationIds, systemId) => {
     // overlap. The spacing is sized for the compact landscape-phone map; on a
     // desktop it leaves a little extra breathing room. This is a label-layout
     // pass, not a grid: isolated points never move.
-    const minimumX = 23;
-    const minimumY = 18;
+    // A scenery dot needs much less room than a destination button. Leave
+    // the star and the pilot fixed while the chart labels settle around them.
+    points.push({left:50, top:50, fixed:true, width:6, height:5});
+    if (player) points.push({...player, fixed:true, width:2, height:3});
+    for (const point of points) {
+        if (point.fixed) continue;
+        point.width = dots.has(point.id) ? 2 : 11.5;
+        point.height = dots.has(point.id) ? 3 : 9;
+    }
     for (let iteration = 0; iteration < 48; iteration += 1) {
         let moved = false;
         for (let first = 0; first < points.length; first += 1) {
             for (let second = first + 1; second < points.length; second += 1) {
                 const a = points[first];
                 const b = points[second];
+                if (a.fixed) continue;
                 const dx = b.left - a.left;
                 const dy = b.top - a.top;
-                const overlapX = minimumX - Math.abs(dx);
-                const overlapY = minimumY - Math.abs(dy);
+                const overlapX = a.width + b.width - Math.abs(dx);
+                const overlapY = a.height + b.height - Math.abs(dy);
                 if (overlapX <= 0 || overlapY <= 0)
                     continue;
                 moved = true;
-                if (overlapX <= overlapY) {
-                    const direction = Math.abs(dx) > 0.01 ? Math.sign(dx) : ((first + second) % 2 ? 1 : -1);
-                    const push = overlapX / 2 + 0.08;
-                    a.left -= direction * push;
-                    b.left += direction * push;
-                }
-                else {
-                    const direction = Math.abs(dy) > 0.01 ? Math.sign(dy) : ((first + second) % 2 ? 1 : -1);
-                    const push = overlapY / 2 + 0.08;
-                    a.top -= direction * push;
-                    b.top += direction * push;
-                }
-                a.left = Math.max(13, Math.min(87, a.left));
-                b.left = Math.max(13, Math.min(87, b.left));
-                a.top = Math.max(11, Math.min(89, a.top));
-                b.top = Math.max(11, Math.min(89, b.top));
+                const axis = overlapX <= overlapY ? 'left' : 'top';
+                const delta = axis === 'left' ? dx : dy;
+                let direction = Math.abs(delta) > .01 ? Math.sign(delta) : ((first + second) % 2 ? 1 : -1);
+                const margin = axis === 'left' ? 13 : 11;
+                const push = Math.min(overlapX, overlapY) + .16;
+                if (b.fixed && (a[axis] - direction * push < margin || a[axis] - direction * push > 100 - margin))
+                    direction = -direction;
+                const clampPoint = value => Math.max(margin, Math.min(100 - margin, value));
+                a[axis] = clampPoint(a[axis] - direction * (b.fixed ? push : push / 2));
+                if (!b.fixed) b[axis] = clampPoint(b[axis] + direction * push / 2);
             }
         }
         if (!moved)
             break;
     }
-    return new Map(points.map(({ id, left, top }) => [id, { left, top }]));
+    return new Map(points.filter(p => !p.fixed).map(({ id, left, top }) => [id, { left, top }]));
 };
 const mapObjectiveCount = count => count === 1 ? t('1 objective') : t('{count} objectives', {count});
 const mapLocationLabel = (location) => location?.kind === 'jump-point' && location.destinationSystemId
@@ -7430,16 +7433,17 @@ export class GameUI {
         const here = system.id === model.systemId;
         if (focus) this.mapView = 'sector';
         const chartedRoutes = JUMP_ROUTES.filter(route => routeAvailable(route, this.save.world.discoveredRouteIds));
-        const chartedRouteIds = new Set(chartedRoutes.map(route => route.id));
-        const localIds = ((here ? model.navLocationIds : undefined) ?? navLocationIdsForSystem(system.id))
-            .filter(id => !LOCATIONS[id].discoveryRouteId || chartedRouteIds.has(LOCATIONS[id].discoveryRouteId));
+        const chartIds = navLocationIdsForSystem(system.id).filter(id => locationCharted(LOCATIONS[id], this.save));
+        const localIds = chartIds.filter(id => locationTargetable(LOCATIONS[id], this.save));
+        const scenery = chartIds.filter(id => !localIds.includes(id));
         const signals = new Map();
         for (const id of localIds) {
             const signal = signalDetails(this.save, LOCATIONS[id]);
             if (signal) signals.set(id, signal);
         }
-        const localMapPoints = layoutSystemMapPoints(localIds, system.id);
         const playerPoint = systemMapPoint(model.playerPosition, undefined, system.id);
+        const dots = new Set(scenery.filter(id => !localIds.some(key => LOCATIONS[key].shortName === LOCATIONS[id].shortName)));
+        const localMapPoints = layoutSystemMapPoints(chartIds, system.id, dots, here && playerPoint);
         const contactTone = (contact) => contact.gate ? 'gate' : contact.claim ? 'claim' : contact.hostile ? 'hostile' : contact.kind === 'asteroid' || contact.kind === 'pickup' ? 'resource' : contact.kind === 'wreck' ? 'wreck' : 'ship';
         const systems = model.systems ?? Object.values(SYSTEMS);
         const systemIds = new Set(systems.map(entry => entry.id));
@@ -7495,6 +7499,15 @@ export class GameUI {
                 <div class="map-orbit orbit-a" aria-hidden="true"></div><div class="map-orbit orbit-b" aria-hidden="true"></div><div class="map-orbit orbit-c" aria-hidden="true"></div>
                 <div class="map-star star-${escapeHtml(system.id)}" aria-hidden="true"></div>
                 ${here ? `<div class="map-player-marker" style="left:${playerPoint.left.toFixed(2)}%;top:${playerPoint.top.toFixed(2)}%" aria-label="${t('Current position')}"><i></i><span>${t('YOU')}</span></div>` : ''}
+                ${scenery.map(id => {
+            const site = LOCATIONS[id], point = localMapPoints.get(id);
+            const body = site.kind === 'planet';
+            const label = body && site.bodyKind !== 'comet' ? (site.bodyKind?.endsWith('-moon') ? t('{name} · Moon', {name:site.name})
+                : t('{name} · Planet', {name:site.name})) : site.name;
+            const shared = body && !dots.has(id);
+            const signal = signalDetails(this.save, site);
+            return `<span class="map-scenery ${body ? 'body' : ''}" data-scenery-id="${id}" style="left:${point.left.toFixed(2)}%;top:${point.top.toFixed(2)}%" role="img" aria-label="${escapeHtml(label)}" title="${escapeHtml(signal?.progress ?? label)}">${shared ? escapeHtml(label) : ''}</span>`;
+        }).join('')}
                 ${localIds.map((id) => {
             const location = LOCATIONS[id];
             const point = localMapPoints.get(id) ?? systemMapPoint(location.position, id, system.id);

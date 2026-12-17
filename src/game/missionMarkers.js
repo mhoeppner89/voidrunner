@@ -90,9 +90,8 @@ export function missionGoals(s){
     return goals;
 }
 
-export function missionMarkers(s){
+export function missionMarkers(s, goals=missionGoals(s)){
     const markers=[],p=s.save.player;
-    const goals=missionGoals(s);
     // Leave the throttle and weapon controls usable in a touch cockpit.
     const sideInset=s.ui?.cockpitArtwork?.layout?.touch ? 108 : EDGE_INSET;
     // An Arena target can move beyond sensors. Keep the last confirmed

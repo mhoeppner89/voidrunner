@@ -303,7 +303,8 @@ test('the Breakers Arc drop clears Rivet Yard, and Slatefall lanes avoid Gable',
     s.save.world.time+=30;
     visit(s,'claim-step');
     const lane=offers(s.save,'claim-step',m=>m.laneFrom==='claim-step');
-    p.navTargetId=lane.targetZone;
+    s.save.activeMissions=[lane];
+    assert.ok(s.setNav(lane.targetZone));
     const direction=new Vector3(...LOCATIONS[lane.targetZone].position).sub(new Vector3(...p.position)).normalize();
     p.rotation=new Quaternion().setFromUnitVectors(new Vector3(0,0,-1),direction).toArray();
     assert.equal(s.hyperdriveBlockReason(),null);

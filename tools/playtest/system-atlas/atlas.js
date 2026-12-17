@@ -77,10 +77,10 @@ const formation=f=>f?.map(i=>i.count+' × '+i.hullId).join(', ')||'none';
 const serviceIcons={market:'¤',repair:'✚',missions:'▤',shipyard:'⚙',ordnance:'◆',bar:'★',outfitting:'⊕',race:'⚑'};
 const serviceList=l=>Object.entries(l.services||{}).filter(([,v])=>v).map(([k])=>(serviceIcons[k]||'•')+' '+k).join(' · ');
 function locationDetail(l) {
-    const r=links.find(v=>v.id===l.routeId);
-    return [l.bodyKind||l.kind,l.faction,'radius '+fmt(l.radius)+' km','drop '+fmt(hyperdriveArrivalRadius(l))+' km',
+    const r=links.find(v=>v.id===l.routeId), target=byId[l.systemId].targets.includes(l);
+    return [l.bodyKind||l.kind,l.faction,'radius '+fmt(l.radius)+' km',target&&('drop '+fmt(hyperdriveArrivalRadius(l))+' km'),
         l.destinationSystemId&&('to '+byId[l.destinationSystemId]?.name),r&&(r.charted?'charted by default':r.discovery?.action),
-        r&&!r.charted&&('scan targets: '+r.fixes.map(f=>f.name).join(', ')),l.scanRouteId&&('scan for '+l.scanRouteId),l.kind==='planet'&&('obstruction radius '+fmt(locationCollisionRadius(l))+' km'),'arrival encounter '+pct(l.encounterRate),serviceList(l)].filter(Boolean).join(' · ');
+        r&&!r.charted&&('scan targets: '+r.fixes.map(f=>f.name).join(', ')),l.scanRouteId&&('scan for '+l.scanRouteId),l.kind==='planet'&&('obstruction radius '+fmt(locationCollisionRadius(l))+' km'),target&&('arrival encounter '+pct(l.encounterRate)),serviceList(l)].filter(Boolean).join(' · ');
 }
 function serviceDetail(v){
     return `${v.cadence.departuresPerTenMinutes} departures / 10 min (${v.cadence.basis}) · ${v.hullId}. ${v.stops.map(k=>LOCATIONS[k]?.name??k).join(' → ')}. Out: ${manifest(v.outbound)}. Return: ${manifest(v.backhaul)}. Escort: ${v.escort?formation(v.escort.formation)+' every '+v.escort.everyNthDeparture+' departure(s)':'none'}.`;
@@ -90,7 +90,7 @@ function inspection(s) {
     return v?note(v.name,serviceDetail(v)):'';
 }
 function localView(s) {
-    const locations=s.locations.map(l=>`<div class="entry"><button data-focus="${l.id}">${esc(l.name)}</button><p>${esc(locationDetail(l))}</p><small>XYZ ${l.position.map(v=>fmt(v)).join(' / ')} km</small></div>`).join('');
+    const locations=s.locations.map(l=>`<div class="entry"><button data-focus="${l.id}">${esc(l.name)}</button><p>${s.targets.includes(l)?'Target':s.hidden.includes(l)?'After discovery':'Scenery'} · ${esc(locationDetail(l))}</p><small>XYZ ${l.position.map(v=>fmt(v)).join(' / ')} km</small></div>`).join('');
     const shipping=s.services.map(v=>entry(v.name,serviceDetail(v))).join('');
     const m=measured[s.id],stats=m?['port','centre'].map(k=>entry(k==='port'?'Main port':'System centre',`${fmt(m[k].mean,2)} in range on average · ${m[k].distinct} distinct ships · ${fmt(m[k].range)} km radar`)).join(''):'';
     const census=m?['port','centre'].map(k=>{
@@ -101,10 +101,10 @@ function localView(s) {
     }).join(''):'';
     const details=s.discoveries.map(d=>entry(d.id,d.position.map(v=>fmt(v)).join(' / ')+' km')).join('');
     app.innerHTML=head(s.name,sector(s.sectorId),s.authority)+metrics([['Danger',pct(s.security.danger)],['Ports',s.ports.length],['Services',s.services.length],['Expected ships¹',fmt(s.expected,1)],['Radar mean',fmt(meanRadar(s.id),2)]])+
-    `<div class="layout"><div><div class="panel"><div class="panel-head"><h2>System map</h2><select aria-label="Highlight traffic service" data-service><option value="">All traffic lanes</option>${s.services.map(v=>`<option value="${v.id}" ${v.id===selectedService?'selected':''}>${esc(v.name)}</option>`).join('')}</select><div class="tools"><small>X / Z · km</small><button data-zoom=".65" aria-label="Zoom out">−</button><button data-zoom="1.6" aria-label="Zoom in">+</button><button data-fit>Fit</button></div></div><svg class="map local" viewBox="0 0 950 530" aria-label="Top-down system map"></svg><div class="filters">${Object.entries(toggles).map(([k,v])=>`<label><input type="checkbox" data-layer="${k}" ${v?'checked':''}>${k}</label>`).join('')}<button data-origin hidden>Inspect spawn ranges</button></div><div class="legend">◇ Jump point &nbsp; ■ Port &nbsp; ● Body / site &nbsp; <span style="color:var(--gold)">◇ Hidden vector</span> &nbsp; Drag to pan · Scroll to zoom</div></div><div class="foot"><span>${s.scheduled?'Scheduled calls stage within '+fmt(STAGING_RANGE)+' km of a stop.':'Legacy traffic in flight. Lines show the authored timetable.'}</span><span>¹ Reference scenario</span></div></div>
+    `<div class="layout"><div><div class="panel"><div class="panel-head"><h2>System map</h2><select aria-label="Highlight traffic service" data-service><option value="">All traffic lanes</option>${s.services.map(v=>`<option value="${v.id}" ${v.id===selectedService?'selected':''}>${esc(v.name)}</option>`).join('')}</select><div class="tools"><small>X / Z · km</small><button data-zoom=".65" aria-label="Zoom out">−</button><button data-zoom="1.6" aria-label="Zoom in">+</button><button data-fit>Fit</button></div></div><svg class="map local" viewBox="0 0 950 530" aria-label="Top-down system map"></svg><div class="filters">${Object.entries(toggles).map(([k,v])=>`<label><input type="checkbox" data-layer="${k}" ${v?'checked':''}>${k}</label>`).join('')}<button data-origin hidden>Inspect spawn ranges</button></div><div class="legend">◇ Jump point &nbsp; ■ Port &nbsp; ● Body / site &nbsp; Dim marks are scenery &nbsp; <span style="color:var(--gold)">◇ Hidden vector</span> &nbsp; Drag to pan · Scroll to zoom</div></div><div class="foot"><span>${s.scheduled?'Scheduled calls stage within '+fmt(STAGING_RANGE)+' km of a stop.':'Legacy traffic in flight. Lines show the authored timetable.'}</span><span>¹ Reference scenario</span></div></div>
     <aside><div id="inspection">${inspection(s)}</div><section><div class="cap">Traffic diagnosis</div><h2>${fmt(s.gap.length)} km outside traffic pockets</h2><p>Longest uncovered leg · ${esc(s.gap.from)} → ${esc(s.gap.to)}</p></section>
     ${stats?group('Measured contacts',stats+group('Mean live ships by hull',census),true):''}
-    ${group('Locations · '+s.locations.length,locations,true)}
+    ${group(s.targets.length+' targets · '+s.scenery.length+' scenery · '+s.hidden.length+' hidden',locations,true)}
     ${group('Sailings · '+s.services.length,shipping)}
     ${group('Patrols & jurisdiction',s.patrols.map(w=>entry(w.airspace,`${w.sortiesPerTenMinutes} sorties / 10 min · ${formation(w.formation)} · ${LOCATIONS[w.base]?.name||'No base'}. ${w.duties}`)).join(''))}
     ${group('Ambient encounters',entry('Encounter area','Spawn areas show fixed traffic pockets and a reference pilot at the origin. Inner rings mark nominal encounter distances before spread and terrain correction. Gold rings bound distress distances. Patrol cover falls with distance from lawful ports.')+entry('Open space',fmt(s.amb.rolls,1)+' eligible rolls / 10 min · '+fmt(s.security.encounterMin)+'–'+fmt(s.security.encounterMax)+' s between rolls')+Object.entries(s.amb.rates).map(([k,v])=>entry(k,fmt(v,2)+' ships / 10 min')).join('')+entry('Distress signals',`First attempt ${distress.first.join('–')} s, then ${distress.gap.join('–')} s. Signals form ${distress.distance.map(v=>fmt(v)).join('–')} km from the pilot.`))}
@@ -152,7 +152,7 @@ function drawLocal(s) {
     for(const l of sorted) {
         const [px,py]=project(l.position),port=s.ports.includes(l),gate=l.kind==='jump-point',selected=l.id===focus;
         const color=l.discoveryRouteId?'#efc37d':gate?'#a4c5dd':port?fc[l.faction]||'#ddd':l.accent||'#7b99a8';
-        if(toggles.Arrivals) {
+        if(toggles.Arrivals && s.targets.includes(l)) {
             out+=overlay(l.position,hyperdriveArrivalRadius(l),'#8cabc6','2 3');
             if(gate){const d=Math.hypot(...l.position)||1;out+=dot(...project(l.position.map(v=>v*(1+hyperdriveArrivalRadius(l)/d))),2,'#fff');}
         }
@@ -160,13 +160,14 @@ function drawLocal(s) {
         if(px < -50 || px > 1000 || py < -30 || py>560) continue;
         const glyph=gate?`<path d="M${px} ${py-5}l5 5 -5 5 -5 -5z" fill="#12242f" stroke="${color}" stroke-width="2"/>`:
             port?`<rect x="${px-3.5}" y="${py-3.5}" width="7" height="7" fill="${color}"/>`:dot(px,py,2.7,color);
-        marks+=`<g ${tip(l.name+' · '+locationDetail(l))} data-point="${esc(l.id)}">${dot(px,py,8,'transparent')}${glyph}${selected?ring(px,py,10,'white'):''}</g>`;
+        const dim=s.scenery.includes(l)&&!selected;
+        marks+=`<g opacity="${dim ? .45 : 1}" ${tip(l.name+' · '+locationDetail(l))} data-point="${esc(l.id)}">${dot(px,py,8,'transparent')}${glyph}${selected?ring(px,py,10,'white'):''}</g>`;
         const name=gate?'→ '+(SYSTEMS[l.destinationSystemId]?.name||'?'):l.name;
         const width=name.length*6.2+8;
         for(const dy of [-7,15,-23,31,-39]) {
             const lx=Math.max(4,Math.min(945-width,px+7)), ly=py+dy;
             if(ly<12||ly>518||labels.some(a=>Math.abs(a.y-ly)<14 && lx<a.x+a.w && lx+width>a.x)) continue;
-            labels.push({x:lx,y:ly,w:width});marks+=txt(lx,ly,name,'label','pointer-events="none"');break;
+            labels.push({x:lx,y:ly,w:width});marks+=txt(lx,ly,name,'label',dim?'pointer-events="none" opacity=".55"':'pointer-events="none"');break;
         }
     }
     const bar=10**Math.floor(Math.log10(150/k)), length=bar*k;

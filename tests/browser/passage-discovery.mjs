@@ -90,6 +90,9 @@ try {
             await page.evaluate(async () => {
                 const rt = __VOID_PRIVATEER__.getRuntime();
                 await rt.launch();
+                // Let the first flight frames clear the departure cover before
+                // stopping simulation to take the deterministic map capture.
+                while (rt.departureHandoff) await new Promise(requestAnimationFrame);
                 cancelAnimationFrame(rt.frameId);
                 rt.ui.hideStory(false);
                 rt.ui.closeAdventure(false);
@@ -144,8 +147,9 @@ try {
                 rt.autoScanTarget();
                 rt.ui.showMap(rt.buildNavigationMapModel());
             });
-            assert.ok(await page.locator('.map-node.signal-charted').count());
-            assert.ok(await page.locator('.contact-row.signal-charted').getByText('Passage charted').count());
+            assert.equal(await page.locator('.map-scenery[title="Passage charted"]').count(), 2);
+            assert.equal(await page.locator('[data-map-target-id^="kestrel-gap:distress-relay"]').count(), 0);
+            assert.equal(await page.locator('.map-node[data-map-target-id="kestrel-gap--siltbank-point"]').count(), 1);
             assert.deepEqual(errors, []);
             console.log(profile, 'verified rumour, scan range, first fix and charted passage');
             await page.context().close();

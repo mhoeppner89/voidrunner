@@ -80,6 +80,8 @@ export const REDWAKE_EXPANSE_LAYOUT = {
         coppercut:[625000,160000,-610000], torchline:[-610000,94000,640000], ringflame:[650000,60000,580000],
         saltvault:[610000,215000,-610000], ironlock:[-630000,130000,-610000], 'sable-cut':[655000,-80000,-580000], hushstep:[590000,90000,660000]},
     gatePositions:{
+        // Clear Gable on the direct approach to the quarry.
+        'slatefall--coppercut-point':[-209000,28000,-156000],
         'ember-drift--hushstep-point':[-81700,8800,-99000], 'hushstep--ember-drift-point':[66800,3300,90300],
         'ironlock--watchfire-point':[-83700,21000,121000], 'torchline--triskel-point':[103000,19900,61500],
         'ember-drift--coppercut-point':[-104000,22600,-117000], 'coppercut--ember-drift-point':[97900,15700,119000],

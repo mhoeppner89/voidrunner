@@ -1,3 +1,4 @@
+import {locationCharted, locationTargetable} from '../../../src/game/locationTargets.js';
 import {groupSize} from '../../../src/game/warrantPlan.js';
 import {SYSTEMS, JUMP_ROUTES, GALAXY_SECTORS, routeAvailable, planRoute, LOCATIONS as CHART} from '../../../src/game/galaxy.js';
 import {LOCATIONS, SHIPS, dockLocationIdsForSystem, locationIdsForSystem, hyperdriveArrivalRadius, locationCollisionRadius} from '../../../src/game/data.js';
@@ -90,7 +91,8 @@ function callEstimate(call) {
         : (leg-path.range)/speed;
     return duration*(1+escorts)/call.period;
 }
-export function buildAtlas() {
+// The default view is a free-flight career before contracts or discoveries.
+export function buildAtlas(save = {world:{},activeMissions:[]}) {
     const fixes=Object.values(LOCATIONS).filter(l=>l.scanRouteId);
     const links=JUMP_ROUTES.map(r=>({...r,charted:routeAvailable(r),fixes:fixes.filter(l=>l.scanRouteId===r.id)}));
     const services=MARCH_SERVICES.map(s=>({...s,stops:serviceStops(s),outbound:sailingManifest(s.outbound),backhaul:sailingManifest(s.backhaul)}));
@@ -110,6 +112,9 @@ export function buildAtlas() {
     }
     const systems=Object.values(SYSTEMS).map(s=>{
         const id=s.id, scheduled=stagesMarchTraffic(id), locations=locationIdsForSystem(id).map(k=>LOCATIONS[k]);
+        const targets=locations.filter(l=>locationTargetable(l,save));
+        const scenery=locations.filter(l=>locationCharted(l,save) && !targets.includes(l));
+        const hidden=locations.filter(l=>!locationCharted(l,save));
         const ports=dockLocationIdsForSystem(id).map(k=>LOCATIONS[k]);
         const gates=locations.filter(l=>l.kind==='jump-point'), routes=links.filter(r=>r.systemIds.includes(id));
         const local=services.filter(s=>s.itinerary.some(stop=>stop.systemId===id));
@@ -164,7 +169,7 @@ export function buildAtlas() {
         const races=Object.values(RACE_COURSES).filter(c=>LOCATIONS[c.zone].systemId===id).map(c=>generateRaceCourse(c.id,718));
         const discoveries=id===LOCATIONS.shardbelt.systemId?[...FREIGHTER_LOGS,...GRAVEYARD_CACHES,
             {id:'Kestrel Nine',position:FREIGHTER_POSITION},{id:'Lost convoy',position:CONVOY_POSITION}]:[];
-        return {...s,locations,ports,gates,routes,services:local,scheduled,lanes,patrols,pockets,legacy,races,discoveries,
+        return {...s,locations,targets,scenery,hidden,ports,gates,routes,services:local,scheduled,lanes,patrols,pockets,legacy,races,discoveries,
             amb,scheduledShips,expected,area,per1000:1000*expected/area,gap:uncoveredLeg(origins,pockets,planets),
             boards:ports.filter(p=>p.services.missions).length,police:ports.map(p=>({port:p,strength:portPoliceStrength(p)})),
             caps:MARCH_TRAFFIC_CAPS[s.density],sailings:local.reduce((n,l)=>n+l.cadence.departuresPerTenMinutes*(l.cadence.basis==='per-direction'?2:1),0)};

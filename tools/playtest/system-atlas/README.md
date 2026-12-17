@@ -14,6 +14,10 @@ node --import ./tests/helpers/offline-imports.mjs tools/playtest/system-atlas/sa
 
 The probe starts a fresh, non-tutorial career with seed 718 at each observation point. It advances five minutes at 60 steps per second with an invulnerable stationary starter ship, first near the default port’s cargo approach and then at the system origin. Once per simulated second it records the live fleet by hull and the ships inside the pilot’s 3D radar radius. Distinct contacts count unique ship IDs in those samples. The ranking gives the two positions equal weight. Occlusion, identification and active tracking are separate sensor mechanics.
 
+## Reading the map
+
+The inventory separates targets, dim scenery and hidden passages for a fresh free-flight career. Only targets have arrival shells. Scenery stays available for inspection in the atlas. A live job can temporarily make it selectable in flight.
+
 ## Reading the estimates
 
 - Local axes and radii use HUD kilometres. The map projects X and Z at equal scale. Navigation, staging and clearance checks retain altitude. The arrivals layer shows nominal drop shells and fixed gate approach points. Field terrain and final clearance correction can change a drop.

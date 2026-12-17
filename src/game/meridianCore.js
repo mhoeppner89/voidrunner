@@ -110,6 +110,8 @@ export const MERIDIAN_CORE_LAYOUT = {
         bulwark:[-610000,170000,590000], keelworks:[400000,-140000,750000], spindle:[690000,160000,-470000],
         wardline:[-490000,210000,683000], serein:[640000,205000,-570000], 'ash-register':[710000,-78000,-460000], crownlight:[-630000,175000,640000]},
     gatePositions:{
+        // Clear Filigree on the direct approach to Crownlight City.
+        'crownlight--meridian-point':[-209000,38000,-156000],
         'argent--dovetail-point':[69000,19000,39000], 'keelworks--acheron-point':[-32700,14800,-96700],
         'wardline--braidwater-point':[-124000,38500,141000], 'crownlight--horizon-drift-point':[146000,32500,96000],
         'serein--thalassa-point':[-118000,37300,136000],

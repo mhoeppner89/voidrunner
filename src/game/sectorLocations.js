@@ -20,7 +20,6 @@ export const SECTOR_SYSTEMS = {};
 export const SECTOR_LOCATIONS = {};
 export const SECTOR_LEGACY_METADATA = {};
 export const SECTOR_DEFAULT_DOCKS = {};
-export const SECTOR_DEFAULT_NAV = {};
 export const SECTOR_SUN_POSITIONS = {};
 const bodyColors = {
     rocky:['#ad9482','#574f51'], temperate:['#84b29b','#30576b'], ocean:['#629eb9','#224864'],
@@ -131,7 +130,6 @@ for (const system of integrated) {
             anchorId, kind:fix.kind ?? 'waypoint', radius:fix.radius ?? (fix.scanRouteId ? 12 : 42),
             position:shifted(host.position,fix.offset), accent:fix.scanRouteId ? '#e6b271' : '#83bcc9', secondary:'#385662',
             description:fix.description ?? flightSite, ...(fix.scanRouteId ? {scanRouteId:fix.scanRouteId} : {})};
-        SECTOR_DEFAULT_NAV[systemId] ??= fix.id;
     };
     for (const fix of layout.fixes.filter(fix => fix.id.startsWith(systemId + ':'))) addFix(fix);
     for (const site of system.workSites) {

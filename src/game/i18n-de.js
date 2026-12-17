@@ -25,6 +25,8 @@ import {EQUIPMENT_NAMING} from './equipmentNaming.js';
 // Player address is informal "du" throughout, matching the frontier voice of
 // the English lines. Values are plain text — never HTML.
 export const DE_CATALOG = {
+    '{name} · Moon':'{name} · Mond',
+    '{name} · Planet':'{name} · Planet',
     'The Last Call':'Der letzte Funkspruch',
     "Mara wants to talk at Helix.":"Mara will auf Helix mit dir reden.",
     'Find the relay log at Gatehouse Twelve, Meridian.':'Finde das Relaisprotokoll auf Gatehouse Twelve in Meridian.',

@@ -135,6 +135,7 @@ const CORE_ASSETS = [
   './src/game/combatTargeting.js',
   './src/game/missions.js',
   './src/game/warrantPlan.js',
+  './src/game/locationTargets.js',
   './src/game/passageDiscovery.js',
   './src/game/missionOfferRefresh.js',
   './src/game/outfitting.js',

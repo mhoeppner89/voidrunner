@@ -1297,6 +1297,31 @@
 #pause-panel .flight-key-list dt { min-width: 5.2em; font-weight: 700; color: var(--sx-gold); }
 #pause-panel .flight-key-list dd { margin: 0; }
 #map-panel .sector-system-map { container: system-chart / inline-size; }
+#map-panel .map-scenery {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 22%;
+  color: #8099af;
+  font: 500 10px/1.1 var(--ui-text-font);
+  text-align: left;
+}
+#map-panel .map-scenery::before {
+  content: "";
+  flex: none;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #536d86;
+}
+#map-panel .map-scenery.body::before {
+  width: 9px;
+  height: 9px;
+  border: 1px solid #617d94;
+  background: #21374e;
+}
 #map-panel .sector-system-map .map-node { width: max-content; }
 #map-panel .sector-system-map .map-node b { font-family: var(--ui-text-font); }
 #map-panel .sector-system-map .kind-jump-point.long-label b { font-size: 10px; }

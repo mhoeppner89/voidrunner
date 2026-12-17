@@ -2843,3 +2843,9 @@ Follow-up: escape rules for hostile career interceptions and the pirate Snare ra
 - Verified 0.2–0.5 s reactions to the 1.2375 s BREAK at 400 and 1,600. A salvaged rack also hit a shielded fighter at 1,200 through the real launch and impact paths.
 - Muted Chrome checks showed the countdown, speed limit, Snare label and expiry on desktop and a German Pixel 7. Captures and logs are under `output/escape/`.
 - The full suite passed 2,506 tests. Added and passed focused checks for the pilot’s shot, fleet and story deadlines, docking and emergency tow. The packaged first flight transferred 13,313,643 bytes. All three icon gallery profiles passed.
+
+Follow-up: keep scenery visible and reserve targeting for places with an activity.
+- Separated pilot destinations from the full chart used by physics and traffic. Active jobs, story steps and scans can change the selection while flying.
+- Compared 50 arrivals with seed 718. The map now has 258 selectable points across the galaxy. The 170 entry paths each have a clear default leg.
+- The counts, empty waypoints and four pairs of cockpit and map captures are in the main checkout under `output/visual-audit/targets-pass.md` and `targets-after/`.
+- All 2,519 tests and the build passed. Desktop Chrome verified the atlas, the arrival maps and the transition from scan signals to a charted jump point.

@@ -5852,9 +5852,9 @@ export class SpaceRenderer {
         this.raycaster.setFromCamera(this.pointer, this.camera);
         this.raycaster.params.Points.threshold = 5;
         const targets = [...this.shipMeshes.values(),...[...(this.turretMeshes?.values()??[])].filter(m=>m.visible)];
-        // Planets and stations are persistent landmarks: always rendered, always tappable.
-        for (const locationMesh of this.locationMeshes.values()) {
-            if (locationMesh.visible)
+        // Ignore scenery before raycasting so a surface port can still be picked.
+        for (const [id, locationMesh] of this.locationMeshes) {
+            if (locationMesh.visible && this.canPickLocation?.(id) !== false)
                 targets.push(locationMesh);
         }
         if (this.activeInstanceId === 'shardbelt') {

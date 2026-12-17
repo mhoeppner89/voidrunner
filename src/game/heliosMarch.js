@@ -234,9 +234,6 @@ export const MARCH_DEFAULT_DOCKS = {};
 for (const port of MARCH_PORTS) {
     if (port.systemId !== 'helios-verge') MARCH_DEFAULT_DOCKS[port.systemId] ??= marchPortId(port.id);
 }
-export const MARCH_DEFAULT_NAV = Object.fromEntries(fixes.filter(([id]) => !id.includes('distress-relay'))
-    .map(([id]) => [locations[id].systemId, id]));
-
 // A system's gates sit around its perimeter on separate flight approaches.
 // The unmarked evacuation route instead emerges beside the western fork.
 export const MARCH_GATE_POSITIONS = {};
