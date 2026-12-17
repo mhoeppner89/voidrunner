@@ -6064,32 +6064,15 @@ export class GameUI {
     updateMissionMarkers(markers=[]) {
         const layer=this.el('#mission-markers');
         if(!layer)return;
-        // Reuse the elements. Keep each bearing exact, stacking the range
-        // labels when several crates share one direction on the glass.
         while(layer.children.length<markers.length)
-            layer.insertAdjacentHTML('beforeend','<div><i></i><span><b></b><small></small></span></div>');
+            layer.insertAdjacentHTML('beforeend','<i></i>');
         for(let i=0;i<layer.children.length;i++){
             const element=layer.children[i],m=markers[i];
             element.hidden=!m;
             if(!m)continue;
-            const edge=m.angle!=null;
-            element.classList.toggle('edge',edge);
+            element.classList.toggle('edge',m.angle!=null);
             element.style.transform=`translate(${Math.round(m.x)}px,${Math.round(m.y)}px)`;
-            element.firstElementChild.style.transform=`rotate(${edge?m.angle:45}deg)`;
-            const label=element.lastElementChild;
-            setHudText(label.firstElementChild,m.name);
-            setHudText(label.lastElementChild,`${Math.round(m.distance)} km`);
-            const half=m.name?104:30;
-            const x=clamp(m.x,half,innerWidth-half);
-            label.style.left=`${x-m.x}px`;
-            const dir=m.y>=innerHeight/2?-1:1;
-            let y=m.y+dir*19;
-            // Do not place text over another bearing or its range.
-            while(markers.some(other=>Math.abs(other.x-x)<half+6 && Math.abs(other.y-y)<14) ||
-                markers.some((other,j)=>j<i && Math.abs(other.labelX-x)<half+(other.name?104:30) && Math.abs(other.labelY-y)<14))
-                y+=dir*14;
-            m.labelX=x; m.labelY=y;
-            label.style.top=`${Math.round(y-m.y)}px`;
+            if(m.angle!=null)element.style.setProperty('--bearing',`${m.angle}deg`);
         }
     }
     updateTarget(target, mode = this.lastHud?.mode ?? 'combat', drones, model) {

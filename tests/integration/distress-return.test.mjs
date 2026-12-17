@@ -105,10 +105,17 @@ test('the freighter and its containers retain bearings outside radar without exp
     Object.assign(s.renderer,{viewportWidth:900,viewportHeight:500,
         projectTargetToScreen:()=>({x:-800,y:100,visible:false,behind:false})});
     const markers=s.buildHudModel().missionMarkers;
-    for(const obj of [ship,crate]){
+    for(const obj of goals){
         const marker=markers.find(m=>m.id===obj.id);
-        assert.ok(marker.distance>7000 && Number.isFinite(marker.angle));
-        assert.equal(marker.x,69);
+        assert.ok(Number.isFinite(marker.angle));
+        assert.ok(!('name' in marker) && !('distance' in marker));
+        assert.equal(Math.round(marker.x),32);
     }
+    assert.equal(new Set(markers.map(m=>m.y)).size,markers.length);
     assert.ok(!markers.some(m=>m.id===pirate.id));
+    s.renderer.projectTargetToScreen=()=>({x:450,y:200,visible:true,behind:false});
+    const visible=s.buildHudModel().missionMarkers;
+    assert.equal(visible.length,markers.length);
+    assert.equal(new Set(visible.map(m=>m.x)).size,visible.length);
+    assert.ok(visible.every(m=>m.angle==null && m.y===200));
 });

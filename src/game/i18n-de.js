@@ -40,6 +40,7 @@ export const DE_CATALOG = {
     'Disable the courier’s engines before it jumps.':'Leg die Triebwerke des Kuriers vor dem Sprung lahm.',
     "Encrypted transponder key":"Codierter Transponderschlüssel",
     'Unmarked Artemis':'Artemis ohne Kennung',
+    'Fleet comms':'Flottenfunk',
     'Duty clerk':'Schichtleitung',
     'Deliver the salvage tags to Cairn Yard.':'Bring die Bergungsmarken nach Cairn Yard.',
     'Return the recovered tag to Rookhaven.':'Bring die geborgene Marke zurück nach Rookhaven.',

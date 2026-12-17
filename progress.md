@@ -2814,3 +2814,11 @@ Chapter 1 review environment
 Follow-up on Pixel 8a and iPhone 11 performance, seed 718
 - Batched intact turret parts and removed per-frame toolbar layout in Spectator. Warmed the first pod, canopy, cargo and breakup resources. Recovered the iPhone sky after WebGL resets. The device harness now starts each flight in a fresh tab.
 - The eight fixed-step comparisons agreed. All 2,475 tests, the runtime build and the cold download check passed. Pixel Battery still misses the Arena 25 target, and the first combined iPhone ejection and canister release can exceed 50 ms. See output/playtest/devices/phone-pass.md for the matched measurements.
+
+Chapter 1 flagship follow-up
+- Reproduced the blocked review bearing on seed 718. The course to Helix hit concord-battleship-wreck:section:7. The actual approach from the Meridian gate has a clear course. With a carrier selected, the drive kept the wreck as NAV after the fleet left. Beyond 5,500 units tickAmbush repeatedly dropped the drive before the sector and radio were clear. See output/flagship/before.log and geometry.log.
+- Anchored the eight ships to the wreck. The review start and gate approach share a drop 876 units from the Barrage, 904 from Red Brigid and 1,018 from Red Njord. The nearby hull blocks all three at a point 305 units from the drop. The guards hold through the opening calls unless attacked. The carrier launches at recognition.
+- Paul and Corne use the mission channel. The fleet orders follow the surviving tugs or grapple. The script now has 4,208 entries, with the original 4,201 unchanged.
+- The Helix leg waits for a successful ambush placement before dropping cruise. A test jumping under fire caught long-lived flak still reserving the encounter all the way to Helix. The interception now checks only nearby incoming fire in cruise. In the seed 718 session, the first pair stopped that flight 42,434 units before Helix.
+- Removed text from the pooled mission markers and spaced overlapping bearings. The selected flagship now shows its own name and range on the monitor. Checked the arrival, desktop and touch markers in muted Chrome on port 4396. Captures are under output/flagship. The phone monitor gives range priority and truncates long names.
+- All 2,492 tests passed and npm run build packaged the runtime successfully.

@@ -37,6 +37,7 @@ import {
     distressSetup, distressText, distressVariant, normalizeDistress,
 } from './distressData.js';
 
+const SECTOR_RANGE=8000;
 const near = (a, b, radius) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) <= radius;
 const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 // Distance from a point to a polyline, clamped to the first and last segment.
@@ -208,18 +209,21 @@ export const DistressMethods = {
 
     // Is there room for a new call right now? Autopilot is deliberately absent:
     // calls are picked up mid-hyperdrive, so the drive must not disqualify them.
-    distressSectorBusy() {
+    distressSectorBusy({cruiseIntercept=false}={}) {
         if (this.raidReserve || this.waveOwner || this.warrantVisit?.() || !this.distressEligible() || this.activeFrigateEncounterNearby?.()) return true;
         if (this.ui?.adventure || this.ui?.isModalOpen) return true;
-        if (this.save.world.time < this.lastCombatAt + 9 || this.save.world.time < this.combatDriveReadyAt) return true;
-        if (this.projectiles?.some(shot => shot.life > 0 && shot.targetId === 'player')) return true;
+        // A scheduled intercept can be hundreds of thousands of units from
+        // the last fight while its rockets are still alive at the departure site.
+        const player = this.save.player.position;
+        if (this.save.world.time < this.combatDriveReadyAt || !cruiseIntercept && this.save.world.time < this.lastCombatAt + 9) return true;
+        if (this.projectiles?.some(shot => shot.life > 0 && shot.targetId === 'player' &&
+            (!cruiseIntercept || this.projStore.getPos(shot.slot,this.tmpP0).distanceToSquared(this.tmpP1.fromArray(player)) <= SECTOR_RANGE**2))) return true;
         if (this.activeMug?.() || this.hyperdriveEncounterAt != null || this.missionCommsActive?.()) return true;
         if (['available', 'fighting'].includes(this.save.world.exploration?.finale)
             && this.ships.some(ship => ship.explorationGroup === 'salvagers' && ship.hull > 0)) return true;
-        const player = this.save.player.position;
         if (this.ships.some(ship => ship.hull > 0 && !ship.captured && !ship.surrendered &&
             (ship.jumpPursuit || ship.inspection || ship.pendingMug || ship.search ||
-                (ship.hostile || ship.missionId && !ship.distressLeaving) && near(ship.position, player, 8000)))) return true;
+                (ship.hostile || ship.missionId && !ship.distressLeaving) && near(ship.position, player, SECTOR_RANGE)))) return true;
         return false;
     },
 

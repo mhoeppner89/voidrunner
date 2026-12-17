@@ -390,20 +390,17 @@ button.compact {
 
 #mission-markers {
   position:absolute; inset:0; z-index:6; pointer-events:none; overflow:hidden;
-  color:#ffda8b; filter:drop-shadow(0 1px 1px #000) drop-shadow(0 0 1px #000);
+  color:#67ffdc; filter:drop-shadow(0 1px 1px #000) drop-shadow(0 0 1px #000);
 }
-#mission-markers div, #mission-markers i, #mission-markers span { position:absolute; top:0; left:0; }
-#mission-markers i { width:10px; height:10px; margin:-5px; border:2px solid currentColor; }
-#mission-markers .edge i {
-  width:16px; height:16px; margin:-8px; border:0; background:currentColor;
-  clip-path:polygon(50% 0,100% 100%,50% 70%,0 100%);
+#mission-markers i { position:absolute; top:0; left:0; }
+#mission-markers i::before, #mission-markers .edge::after {
+  content:''; position:absolute; box-sizing:border-box; top:-6px; left:-6px; width:12px; height:12px;
+  border:2px solid currentColor; transform:rotate(45deg);
 }
-#mission-markers span {
-  transform:translate(-50%,-50%); white-space:nowrap; font:700 11px/14px monospace;
-  display:flex; gap:5px; max-width:204px;
+#mission-markers .edge::after {
+  border-width:2px 0 0 2px;
+  transform:rotate(var(--bearing)) translateY(-13px) rotate(45deg);
 }
-#mission-markers b { overflow:hidden; text-overflow:ellipsis; }
-#mission-markers small { font:inherit; }
 .target-bracket.shake-tracking, .target-edge-pointer.shake-tracking { transition: none; }
 
 .target-bracket i {
@@ -9131,7 +9128,8 @@ dealer's tabs, or its two-column showroom) used to stretch the whole dock to
 }
 #game-shell .cockpit-screen-target.has-capital-target .screen-heading > span { display:none; }
 #game-shell .cockpit-screen-target.has-capital-target .screen-heading > b {
-  width:100%; text-align:left; font-size:clamp(10px,.85vw,13px); letter-spacing:.02em;
+  width:100%; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  text-align:left; font-size:clamp(10px,.85vw,13px); letter-spacing:.02em;
 }
 #game-shell .cockpit-screen-target.has-capital-target .screen-target-distance {
   grid-area:range; height:auto; justify-content:flex-end; padding:0 0 0 6px;
@@ -9152,7 +9150,7 @@ dealer's tabs, or its two-column showroom) used to stretch the whole dock to
   background:var(--console-recess); color:var(--void-cream);
   font:clamp(10px,.82vw,12px)/1 var(--pixel-font); letter-spacing:0; text-shadow:none;
 }
-#game-shell #capital-subtarget-label { min-width:0; white-space:nowrap; text-align:left; }
+#game-shell #capital-subtarget-label { min-width:0; white-space:nowrap; text-align:left; overflow:hidden; text-overflow:ellipsis; }
 #game-shell #capital-subtarget-health { color:var(--void-cyan); font-size:.9em; white-space:nowrap; }
 #game-shell #capital-subtarget .capital-cycle-arrow { color:var(--void-gold); font-size:16px; line-height:1; }
 #game-shell #capital-subtarget:is(:hover,:focus-visible) { border-color:var(--void-gold); outline:0; box-shadow:inset 0 0 0 1px var(--console-face); }
@@ -9163,7 +9161,6 @@ dealer's tabs, or its two-column showroom) used to stretch the whole dock to
   grid-area:gauges; display:block; height:auto; min-height:0; padding:4px 0 0;
 }
 #game-shell .screen-target-layout.has-capital-target > .hull-outline { display:none; }
-#game-shell .cockpit-screen-target.has-corvette-target { grid-template-columns:auto minmax(0,1fr); }
 #game-shell .has-corvette-target .screen-target-layout { display:grid; grid-template-columns:minmax(0,.38fr) minmax(0,.62fr); }
 #game-shell .has-corvette-target .screen-target-layout > .hull-outline { display:block; }
 #game-shell .screen-target-layout.has-capital-target > .screen-bars {

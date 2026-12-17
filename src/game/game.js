@@ -5,7 +5,7 @@ import {EJECTION_CHANCE, CAPTURE_BOUNTY_MULTIPLIER, civilian, canEject, launchPo
 export {CAPTURE_BOUNTY_MULTIPLIER};
 import {gateNormal,GATE_APERTURE,fitsGate,gateRun,gateWaypoint} from './gateGeometry.js';
 import {missionGoals,missionMarkers,missionObjects,missionPickup,missionShip,missionWreck} from './missionMarkers.js';
-import {FLAGSHIP_POSITION,StoryRuntimeMethods} from './storyRuntime.js';
+import {FLAGSHIP_POSITION,setFlagshipEntry,StoryRuntimeMethods} from './storyRuntime.js';
 import {COPY,SCRIP,storyCargo,storyDestination,CLERK,WRECKS,HOME,RELAY,READ_SECONDS,TAG_READ} from './storyCampaign.js';
 import {groupSize, groupCount} from './warrantPlan.js';
 import {formation, tickRaidReserve, cancelReserve, checkPortRaid, checkpointBattle, interruptedBattle, leaveBattle, resolveBattleSlot, startBattle, suspendBattle, tickBattle} from './careerWaves.js';
@@ -4587,7 +4587,7 @@ export class GameSession extends FieldCollision {
                 if (nav.kind === 'jump-point' && !nav.discoveryRouteId && this.tmpF.copy(position).sub(navPos).dot(outward) < 0)
                     outward.negate();
                 if (nav.kind === 'field' || nav.kind === 'graveyard' || nav.kind === 'rings')
-                    this.setFieldEntryPosition(position, nav.id, outward);
+                    this.setFieldEntryPosition(position, nav.id, outward, orientation);
                 else {
                     position.copy(navPos).addScaledVector(outward, arrivalRadius + (nav.kind === 'jump-point' ? 0 : 8));
                     if (nav.kind === 'jump-point')
@@ -4630,10 +4630,11 @@ export class GameSession extends FieldCollision {
             if (!hyperdriveDropped) {
                 const outward = this.tmpD.copy(position).sub(this.tmpE.set(nav.position[0], nav.position[1], nav.position[2])).normalize();
                 if (nav.kind === 'field' || nav.kind === 'graveyard' || nav.kind === 'rings')
-                    this.setFieldEntryPosition(position, nav.id, outward);
+                    this.setFieldEntryPosition(position, nav.id, outward, orientation);
                 else
                     this.ensurePlayerEntryClearance(position, nav.kind==='waypoint'?(nav.destinationId ?? nav.anchorId ?? nav.id):nav.id, outward);
                 this.save.player.position = tuple(position);
+                quatTupleInto(this.save.player.rotation, orientation);
             }
             this.autopilot = false;
             this.hyperdriveEncounterAt = null;
@@ -7109,7 +7110,7 @@ export class GameSession extends FieldCollision {
     }
     locationTarget(location) {
         if(location.id===WRECKS && this.save.story?.ch1.step===5)
-            return {kind:'location',id:WRECKS,position:FLAGSHIP_POSITION,name:t('Flagship wreck')};
+            return {kind:'location',id:WRECKS,position:FLAGSHIP_POSITION,flagship:true,name:t('Flagship wreck')};
         return {kind:'location',id:location.id,position:location.position,name:location.name};
     }
     localNavigationTarget(destinationId) {
@@ -7790,7 +7791,7 @@ export class GameSession extends FieldCollision {
         if (this.autopilot) this.disengageHyperdrive();
         this.save.player.navTargetId = locationId;
     }
-    disengageHyperdrive() {
+    disengageHyperdrive({intercept=false}={}) {
         this.hyperdriveEntrySteering=undefined;
         this.hyperdriveWaypoint=undefined;this.tutorialSurveyTrack=undefined;
         // Any reason to leave the leg also cancels a call that was still due
@@ -7804,11 +7805,12 @@ export class GameSession extends FieldCollision {
         this.autopilot = false;
         this.hyperdriveEncounterAt = null;
         this.approachGrid = undefined;
-        this.hyperdriveFx = 'drop';
-        this.hyperdriveFxUntil = this.save.world.time + HYPERDRIVE_FX_DURATION;
+        this.hyperdriveFx = intercept ? 'interrupt' : 'drop';
+        this.hyperdriveFxUntil = this.save.world.time + (intercept ? HYPERDRIVE_INTERRUPT_DURATION : HYPERDRIVE_FX_DURATION);
         this.snapToCombatSpeed();
         this.save.player.throttle = clamp(this.hyperdriveReturnThrottle, 0, 1);
-        this.setHyperdriveStatus(t('DISENGAGED'), undefined, t('DISENGAGED'));
+        if(intercept)this.setHyperdriveStatus(t('HYPERDRIVE BREAK · INTERCEPT'),4200,t('INTERCEPTED'));
+        else this.setHyperdriveStatus(t('DISENGAGED'), undefined, t('DISENGAGED'));
         this.audio.play('hyperDrop');
         if (cancelledGalaxyJump)
             this.persistSave();
@@ -7847,7 +7849,8 @@ export class GameSession extends FieldCollision {
         }
         const block = this.hyperdriveBlockReason(nav);
         if (block) {
-            const exit=this.activeInstanceId && this.ships.some(h=>h.hostile && h.hull>0) &&
+            const leavingWrecks=this.activeInstanceId===WRECKS && this.save.story?.ch1.step===6 && nav.id==='helix' && block.kind==='danger';
+            const exit=this.activeInstanceId && (leavingWrecks || this.ships.some(h=>h.hostile && h.hull>0)) &&
                 this.fieldExit(vec(nav.position).sub(vec(this.save.player.position)).normalize());
             const message=exit && exit.id!==nav.id ? t('Clear exit toward {name}.',{name:exit.shortName}) : block.message;
             this.setHyperdriveStatus(message, block.duration ?? 3000, t('DRIVE BLOCKED'));
@@ -7898,13 +7901,17 @@ export class GameSession extends FieldCollision {
         // A posted intercept owns this leg. Schedule it from the end of
         // spool-up so even a short run breaks in open space.
         const open = !isTutorialGuided(this.save) && !this.save.world.distress?.active && !this.waveOwner && !this.activeRace && !this.arena;
+        // The unmarked raiders own the first Helix leg out of the wrecks.
+        // A random intercept would itself block their entry for the whole leg.
+        const chapter=this.save.story?.ch1;
+        const storyIntercept=chapter?.step===6 && !chapter.clearedRaid && nav.id==='helix';
         this.laneJob = open && this.save.activeMissions.find(m => fliesLane(this.save.player,m,nav.id)
             && (m.deadline == null || m.deadline > this.save.world.time)
             && (m.kind === 'patrol' || m.plan));
         if (this.laneJob) {
             this.hyperdriveEncounterAt = this.hyperdriveSpoolStartedAt + HYPERDRIVE_SPOOL_SECONDS
                 + player.distanceTo(vec(nav.position)) / (2 * HYPERDRIVE_CRUISE_SPEED);
-        } else if (open && !this.warrantVisit(nav.id) && !hostileInSector && this.hyperdriveCooldownRemaining() <= 0 && rng() < encounterRisk) {
+        } else if (open && !storyIntercept && !this.warrantVisit(nav.id) && !hostileInSector && this.hyperdriveCooldownRemaining() <= 0 && rng() < encounterRisk) {
             const travelSeconds = HYPERDRIVE_SPOOL_SECONDS + player.distanceTo(vec(nav.position)) / HYPERDRIVE_CRUISE_SPEED;
             this.hyperdriveEncounterRegionId = nav.id;
             this.hyperdriveEncounterAt = this.save.world.time + travelSeconds * randomBetween(rng, 0.4, 0.75);
@@ -7912,7 +7919,7 @@ export class GameSession extends FieldCollision {
         // A distress call arrives on the leg itself: the drive listens on the
         // emergency band. One call per leg, never together with an ambush (the
         // ambush breaks the leg anyway), and never while a call is already live.
-        if (!hostileInSector && !this.hyperdriveEncounterAt && this.distressPickupDue()) {
+        if (!storyIntercept && !hostileInSector && !this.hyperdriveEncounterAt && this.distressPickupDue()) {
             const travelSeconds = HYPERDRIVE_SPOOL_SECONDS + player.distanceTo(vec(nav.position)) / HYPERDRIVE_CRUISE_SPEED;
             this.distressPickupAt = this.save.world.time + travelSeconds * randomBetween(rng, 0.3, 0.65);
         }
@@ -8291,7 +8298,9 @@ export class GameSession extends FieldCollision {
             }
             this.tmpD.set(slot*(ship.formationSpacing??45),10,ship.formationTrail??55).applyQuaternion(this.tmpQ.fromArray(leader.rotation)).add(this.tmpE.fromArray(leader.position)).toArray(ship.formationPoint);
             ship.destination=ship.formationPoint;this.updateTravelAI(ship,dt);
-        }else if(ship.storyRole==='tug'||ship.storyRole==='blockade'){
+        }else if(ship.storyRole==='tug'||ship.storyRole==='blockade'
+            // The bridge guards hold until recognition unless fired upon.
+            || ship.storyRole && this.save.story?.ch1.step===5 && this.save.story.ch1.scene?.elapsed<8 && !ship.combatThreatId){
             this.updateSensorAwareness(ship,dt);
             ship.velocity.fill(0);
         }else if(ship.storyRole==='courier'){
@@ -14751,12 +14760,12 @@ export class GameSession extends FieldCollision {
         position.set(obstacle.x, obstacle.y, obstacle.z).addScaledVector(this.tmpEntryNormal, minimum + 0.08);
         return true;
     }
-    setFieldEntryPosition(position, instanceId, preferredDirection = FORWARD) {
+    setFieldEntryPosition(position, instanceId, preferredDirection = FORWARD, orientation) {
         const location = LOCATIONS[instanceId];
         if (!location)
             return false;
         if (instanceId === 'mourning-line') {
-            return this.setMourningEntryPosition(position, preferredDirection);
+            return this.setMourningEntryPosition(position, preferredDirection, orientation);
         }
         const direction = this.tmpEntryPreferredDirection.copy(preferredDirection ?? FORWARD);
         if (direction.lengthSq() < 1e-8)
@@ -14802,7 +14811,7 @@ export class GameSession extends FieldCollision {
         }
         return true;
     }
-    setMourningEntryPosition(position, preferredDirection = FORWARD) {
+    setMourningEntryPosition(position, preferredDirection = FORWARD, orientation) {
         if (this.setTutorialSalvageEntryPosition(position, preferredDirection))
             return true;
         const location = LOCATIONS['mourning-line'];
@@ -14814,6 +14823,7 @@ export class GameSession extends FieldCollision {
             outward.copy(FORWARD);
         outward.normalize();
         const obstacles = this.activeFieldObstacles('mourning-line');
+        if (!this.arena && this.save.story?.ch1.step===5 && setFlagshipEntry(this,position,orientation,obstacles))return true;
         this.tmpEntryAnchor.set(
             location.position[0] + landmark.local[0],
             location.position[1] + landmark.local[1],
@@ -14972,6 +14982,7 @@ export class GameSession extends FieldCollision {
             return node?.combatLoot ? 0 : node ? wreckNodeCollisionRadius(node) : 0;
         }
         if (target.kind === 'location') {
+            if (target.flagship)return 0;
             const location = LOCATIONS[target.id];
             return location
                 ? location.kind === 'station' ? stationVisualSurfaceRadius(target.id) : this.locationCollisionRadius(location)
@@ -16619,7 +16630,7 @@ export class GameSession extends FieldCollision {
         return p.visible&&!p.behind&&p.x>=0&&p.x<this.renderer.viewportWidth&&p.y>=0&&p.y<this.renderer.viewportHeight
             &&(throughFrame||(this.ui?.cockpitPointVisible?.(p.x,p.y,this.save.player.shipId)??true));
     }
-    targetEdge(projection, throughFrame = false, out) {
+    targetEdge(projection, throughFrame = false, out, margin = 69, sideMargin = margin) {
         const width = this.renderer.viewportWidth;
         const height = this.renderer.viewportHeight;
         if(this.markerPointVisible(projection,throughFrame))return undefined;
@@ -16631,11 +16642,8 @@ export class GameSession extends FieldCollision {
             vx = -vx;
             vy = -vy;
         }
-        // The off-screen arrow is 84px across (see .target-edge-pointer); the
-        // clamp keeps its center 69px from the edge so the whole pointer —
-        // chevron, halo, and distance label — stays on screen.
-        const margin = 69;
-        const halfW = Math.max(1, width / 2 - margin);
+        // The default inset fits the full 84px target pointer and its halo.
+        const halfW = Math.max(1, width / 2 - sideMargin);
         const halfH = Math.max(1, height / 2 - margin);
         let t = Number.POSITIVE_INFINITY;
         if (vx > 0.0001)
@@ -16831,7 +16839,9 @@ export class GameSession extends FieldCollision {
             }
             else {
                 const location = LOCATIONS[target.id];
-                const signal = signalDetails(this.save, location);
+                // The selected wreck has its own bearing and range inside the
+                // graveyard. Its monitor must not show the charted passage.
+                const signal = target.flagship ? undefined : signalDetails(this.save, location);
                 const range = signal ? signalScanDistance(location, this.save.player.position) : distance;
                 hudTarget = {
                     kind: 'location',

@@ -8495,6 +8495,75 @@
       }
     },
     {
+      "id": "paul.storycampaign.paulcore",
+      "speaker": "paul",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/storyCampaign.js",
+        "key": "paulCore"
+      },
+      "text": {
+        "de": "Ich hab gesehen, wie sie den Funkspeicher aus dem Flaggschiff schneiden. Die wussten genau, wo der sitzt.",
+        "en": "I saw them cutting the comms core out of the flagship. They knew right where to look."
+      },
+      "hash": {
+        "de": "fed04e6aba39f9923efc28de4aa359609123a7f5da4543f22cefe99fd446ca3c",
+        "en": "bd36f971d87500441f48b85b6e7cf394d638fdae30ede0bcb1d62db9ff184290"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Ich hab gesehen, wie sie den Funkspeicher aus dem Flaggschiff schneiden. Die wussten genau, wo der sitzt.",
+        "en": "I saw them cutting the comms core out of the flagship. They knew right where to look."
+      }
+    },
+    {
+      "id": "paul.storycampaign.paulcover",
+      "speaker": "paul",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/storyCampaign.js",
+        "key": "paulCover"
+      },
+      "text": {
+        "de": "Ich bin zu weit weg, um dir Deckung zu geben. Bleib hinter einem der Wracks.",
+        "en": "I'm too far away to cover you. Keep a wreck between you and their guns."
+      },
+      "hash": {
+        "de": "8fad76b73e622e6dd47d125a090122bf05a2e83530d3d4df3e0f862c80b9a6da",
+        "en": "346373cbf4630163f7551fd13762c54a6095026e4742c7b1edbca01b3be7ac5e"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Ich bin zu weit weg, um dir Deckung zu geben. Bleib hinter einem der Wracks.",
+        "en": "I'm too far away to cover you. Keep a wreck between you and their guns."
+      }
+    },
+    {
+      "id": "paul.storycampaign.paulwarning",
+      "speaker": "paul",
+      "context": "radio",
+      "register": "urgent",
+      "source": {
+        "file": "src/game/storyCampaign.js",
+        "key": "paulWarning"
+      },
+      "text": {
+        "de": "Geh in Deckung! Kein Bergungstrupp hat solche Geschütze!",
+        "en": "Get behind a wreck! No salvage crew has guns like that!"
+      },
+      "hash": {
+        "de": "0db3fe830620b753a72bd18e947acb15ad5046ee855ed910c308ce0e22b26ba7",
+        "en": "cb3c1ac571842ca5140999ba49f48a9647eb031da220e5f6601f3646aa1a6ca6"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Geh in Deckung! Kein Bergungstrupp hat solche Geschütze!",
+        "en": "Get behind a wreck! No salvage crew has guns like that!"
+      }
+    },
+    {
       "id": "paul.storycampaign.pursuit",
       "speaker": "paul",
       "context": "radio",
@@ -101567,6 +101636,75 @@
       }
     },
     {
+      "id": "vey-corne.storycampaign.cutcore",
+      "speaker": "vey-corne",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/storyCampaign.js",
+        "key": "cutCore"
+      },
+      "text": {
+        "de": "Ihr habt noch eine Minute, um den Speicher freizuschneiden.",
+        "en": "Cutters, you've got one minute to get that core free."
+      },
+      "hash": {
+        "de": "d6dd02a1fa0cb50c73a450a55b934f844bb4d0d43da04437e0fd4d20414be34d",
+        "en": "9bfe64c50722592ee8449e73f73e16c180259cc8b8f9f73b6d0feab9dffd9141"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Ihr habt noch eine Minute, um den Speicher freizuschneiden.",
+        "en": "Cutters, you've got one minute to get that core free."
+      }
+    },
+    {
+      "id": "vey-corne.storycampaign.grapplecore",
+      "speaker": "vey-corne",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/storyCampaign.js",
+        "key": "grappleCore"
+      },
+      "text": {
+        "de": "Ich hol den Speicher mit dem Greifarm raus. Gebt mir eine Minute Deckung.",
+        "en": "I'll pull the core out with the grapple. Cover me for one minute."
+      },
+      "hash": {
+        "de": "0184bbc42915fdd1d3583a8cabb4c898d36f3e903b734cf94ad5b8db0b831088",
+        "en": "b41985bc40e7e0ccaa3a0d9866c4f489176a0227018592e31c0424d44b2b194c"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Ich hol den Speicher mit dem Greifarm raus. Gebt mir eine Minute Deckung.",
+        "en": "I'll pull the core out with the grapple. Cover me for one minute."
+      }
+    },
+    {
+      "id": "vey-corne.storycampaign.holdscreen",
+      "speaker": "vey-corne",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/storyCampaign.js",
+        "key": "holdScreen"
+      },
+      "text": {
+        "de": "Haltet eure Positionen, bis der Speicher an Bord ist. Wir springen zusammen.",
+        "en": "Hold your positions until the core is aboard. We jump together."
+      },
+      "hash": {
+        "de": "f968efaeef3e2ad39def44cd3e56a7b65548d40303a029f8842895e48e360e7a",
+        "en": "1082c0614a769d99e117c0c28b81b48b357e26a299f02c4d2f0b3841873f8a08"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Haltet eure Positionen, bis der Speicher an Bord ist. Wir springen zusammen.",
+        "en": "Hold your positions until the core is aboard. We jump together."
+      }
+    },
+    {
       "id": "vey-corne.storycampaign.leave",
       "speaker": "vey-corne",
       "context": "radio",
@@ -101610,6 +101748,29 @@
       "spoken": {
         "de": "Du bist Ada Veks Kind! Dachte ich mir.",
         "en": "You're Ada Vek's kid! Thought so."
+      }
+    },
+    {
+      "id": "vey-corne.storycampaign.screenbridge",
+      "speaker": "vey-corne",
+      "context": "radio",
+      "register": "calm",
+      "source": {
+        "file": "src/game/storyCampaign.js",
+        "key": "screenBridge"
+      },
+      "text": {
+        "de": "Begleitschutz, behaltet das Schiff im Visier. Lasst es nicht an die Brücke ran.",
+        "en": "Escorts, keep your guns on that ship. Don't let it near the bridge."
+      },
+      "hash": {
+        "de": "da49fecf0fbaeb81606c90b51a815389090402cc69d1c3ff281c076bf2c723a1",
+        "en": "13ff39c44bd18de890667911d22330797dd681ff95b782e1975f58bd69ba7967"
+      },
+      "flags": [],
+      "spoken": {
+        "de": "Begleitschutz, behaltet das Schiff im Visier. Lasst es nicht an die Brücke ran.",
+        "en": "Escorts, keep your guns on that ship. Don't let it near the bridge."
       }
     },
     {

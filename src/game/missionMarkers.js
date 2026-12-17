@@ -8,6 +8,9 @@ import {distressLabel,distressText} from './distressData.js';
 import {getTutorialQuest,isTutorialActive} from './tutorialCampaign.js';
 import {t} from './i18n.js';
 
+// Keep the small chevrons outside the target, ordnance and reinforcement arrows.
+const EDGE_INSET=32;
+
 export function missionShip(s,ship){
     if(ship.hostile || ship.hull<=0 || ship.derelict || ship.jumpPursuit || ship.arenaJumped)return false;
     return ship.arenaFriendlyObjective || ship.storyWing || ship.tutorialCompanion ||
@@ -34,8 +37,7 @@ export function missionObjects(s){
     if(s.arena)return goals;
     for(const id in s.save.world.combatWrecks)if(missionWreck(s,id)){
         const w=s.save.world.combatWrecks[id];
-        const container=w.distressEventId && s.save.world.distress?.active?.variant==='jettison';
-        goals.push({kind:'wreck',id,name:w.name,position:w.position,scanned:w.scanned,container});
+        goals.push({kind:'wreck',id,name:w.name,position:w.position,scanned:w.scanned});
     }
     for(const p of s.pickups)if(p.life>0 && !(p.launch?.age<0) && missionPickup(p))
         goals.push({kind:'pickup',id:p.id,name:s.pickupLabel(p),position:s.pickupStore.getPos(p.slot,s.tmpP0).toArray()});
@@ -82,12 +84,13 @@ export function missionGoals(s){
 export function missionMarkers(s){
     const markers=[],p=s.save.player;
     const goals=missionGoals(s);
+    // Leave the throttle and weapon controls usable in a touch cockpit.
+    const sideInset=s.ui?.cockpitArtwork?.layout?.touch ? 108 : EDGE_INSET;
     // An Arena target can move beyond sensors. Keep the last confirmed
     // position, falling back to the announced entry site before first contact.
     const battle=s.runBattle, enemy=battle?.target;
     if(enemy?.hostile && enemy.id!==p.currentTargetId && battle.objectiveSite && !battle.outcome && enemy.hull>0 && !enemy.arenaJumped)
-        goals.push({kind:'waypoint',id:'arena-site',name:t('MISSION OBJECTIVE'),
-            position:enemy.lastSeenPosition ?? battle.objectiveSite});
+        goals.push({kind:'waypoint',id:'arena-site',position:enemy.lastSeenPosition ?? battle.objectiveSite});
     for(const goal of goals){
         if(goal.id===p.currentTargetId || markers.some(m=>m.id===goal.id))continue;
         // The call and its waiting crew often occupy exactly the same point.
@@ -96,10 +99,23 @@ export function missionMarkers(s){
         const {position}=goal;
         const screen=s.renderer.projectTargetToScreen(goal.kind,goal.id,position);
         if(!screen)continue;
-        const edge=s.targetEdge(screen,true);
-        const distance=Math.hypot(position[0]-p.position[0],position[1]-p.position[1],position[2]-p.position[2]);
-        markers.push({id:goal.id,name:goal.container?'':t(goal.name),distance,
-            x:edge?.x??screen.x,y:edge?.y??screen.y,angle:edge?.angleDeg});
+        const edge=s.targetEdge(screen,true,undefined,EDGE_INSET,sideInset);
+        const {viewportWidth:w,viewportHeight:h}=s.renderer;
+        const x=edge?.x??Math.max(10,Math.min(w-10,screen.x));
+        const y=edge?.y??Math.max(10,Math.min(h-10,screen.y));
+        // Keep the first bearing exact. Fan shared bearings out on either
+        // side, along the edge for off-screen arrows.
+        const vertical=edge && (x<=sideInset+.5 || x>=w-sideInset-.5);
+        const marker={id:goal.id,x,y,angle:edge?.angleDeg};
+        for(let i=0;i<=markers.length*2;i++){
+            const offset=Math.ceil(i/2)*20*(i%2?1:-1);
+            const px=vertical?x:x+offset,py=vertical?y+offset:y;
+            if(px<10 || px>w-10 || py<10 || py>h-10)continue;
+            if(markers.some(m=>Math.abs(m.x-px)<18 && Math.abs(m.y-py)<18))continue;
+            marker.x=px;marker.y=py;
+            break;
+        }
+        markers.push(marker);
     }
     return markers;
 }

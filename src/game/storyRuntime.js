@@ -10,9 +10,9 @@ import {formation,snapshot,restoreShip,startBattle} from './careerWaves.js';
 import {normalizeStory,storyObjective,storyDestination,CLERK,ambush,CALL_DELAY,COPY,HOME,READ_SECONDS,RELAY,STORY_LINES,KEY,TAG_READ,WRECKS,MEETING,EXTRACTION,SPOOL,COVER} from './storyCampaign.js';
 import {getLanguage,t} from './i18n.js';
 
-function transmit(s,key,name,relation='story-friend',ship){
+function transmit(s,key,name,relation='story-friend',ship,duration=7000){
     const line=STORY_LINES[key];
-    s.ui.showPilotLine(name,line.text[getLanguage()],relation,7000,true,undefined,undefined,name,ship?.id,false,line.speaker);
+    s.ui.showPilotLine(name,line.text[getLanguage()],relation,duration,true,undefined,undefined,name,ship?.id,false,line.speaker);
     s.nextChatterAt=s.save.world.time+9;
 }
 
@@ -129,6 +129,21 @@ const flagshipCenter=new Vector3(...wreck.local).add(field);
 export const FLAGSHIP_POSITION=flagshipCenter.toArray();
 const nose=new Vector3(0,0,-1);
 
+// Fixed offsets from the flagship, in the same world axes as the graveyard.
+// The outer edge of the torn hull below this drop provides immediate cover.
+const flagshipDrop=new Vector3(1600,200,500).add(flagshipCenter);
+const bridgeView=new Vector3(550,310,165).add(flagshipCenter);
+export function setFlagshipEntry(s,position,orientation,obstacles){
+    const point=flagshipDrop.clone();
+    for(let i=0;i<10;i++,point.y+=40){
+        if(!s.entryPositionClear(point,obstacles,s.playerSpawnClearance()+40))continue;
+        position.copy(point);
+        orientation?.setFromUnitVectors(nose,bridgeView.clone().sub(point).normalize());
+        return true;
+    }
+    return false;
+}
+
 function banner(s,title,line){
     s.ui.showObjectiveBanner?.({kicker:t('The Last Call'),title:t(title),line:t(line),ms:6500});
 }
@@ -144,14 +159,16 @@ function tickAmbush(s,c,dt){
     const pos=a.fromArray(s.save.player.position);
     if(!s.waveOwner && !c.clearedRaid){
         if(pos.distanceToSquared(field)<5500**2 || s.waveRestore || s.waveRetry>s.save.world.time)return;
-        // Intercept the outbound leg before a fast crossing can skip the fight.
-        if(s.autopilot){
-            if(s.save.player.navTargetId!=='helix' || s.waveOwner || s.laneJob)return;
-            s.disengageHyperdrive();
-        }
-        if(!memoryEncounterOpen(s) || s.distressSectorBusy())return;
+        if(!c.raid && s.hyperdriveDestination().id!=='helix')return;
+        // A suspended raid can resume in normal flight, but must never
+        // intercept the escape leg again. Let the pilot finish spooling.
+        if(s.autopilot && (s.hyperdriveFx!=='active' || s.laneJob || c.raid))return;
+        if(!memoryEncounterOpen(s) || s.distressSectorBusy({cruiseIntercept:s.autopilot}))return;
         const job=c.raid??ambush(s.save.world.seed);
         if(!startBattle(s,job))return;
+        // Comms, incoming rounds and formation retries can all delay entry.
+        // Only a flight that actually arrived can pull the pilot out of cruise.
+        if(s.autopilot)s.disengageHyperdrive({intercept:true});
         c.raid=job;
         s.persistSave();
     }
@@ -181,7 +198,7 @@ const kestrelFit={guns:['pulse-cannon-t2','pulse-cannon-t2','gauss-cannon'],turr
     defense:'shield-mk2',drive:'thrusters-mk2',launchers:['swarm-launcher','seeker-launcher']};
 function storyFighter(s,role,position,hullId,tier,name,voiceId){
     const ship=s.spawnShip('escort',position,undefined,name,{tier,temperament:'aggressive'},
-        {hullId,voiceId,placed:true,livery:'original',fitSeed:s.save.world.seed+'-'+s.save.story.ch1.step+'-'+role,
+        {hullId,voiceId,placed:true,physical:s.save.story.ch1.step===5,livery:'original',fitSeed:s.save.world.seed+'-'+s.save.story.ch1.step+'-'+role,
             fit:role==='kestrel'?kestrelFit:role.startsWith('guard-')?interceptor:undefined});
     return Object.assign(ship,{id:'last-call-'+role,storyRole:role,noSurrender:true,unmarked:true,dark:true,cargo:{},identifiedByPlayer:true});
 }
@@ -204,41 +221,41 @@ function cutter(s,side){
     return ship;
 }
 
-// The heavy ships are already guarding the cutters. Place the broadsides
-// across the approach, with room on both sides for the carrier's bay rails.
+// The guards wait above the detached bridge. The three broadside stations
+// face out across the approach, clear of the bridge and the carrier rails.
 function blockade(s){
-    const eye=new Vector3(...s.save.player.position),view=new Quaternion(...s.save.player.rotation);
-    const stations=[];
-    for(const [variant,x,y,range] of [['rookery',0,.20,275],['ironjaw',-.52,.03,145],['barge',.5,.04,220]]){
-        let point;
-        for(const depth of [1,.8,1.25,.65]){
-            for(const lift of [0,.08,-.12]){
-                const pos=new Vector3(x,y+lift,-1).setLength(range*depth).applyQuaternion(view).add(eye);
-                if(stations.some(h=>pos.distanceToSquared(h.point)<125**2))continue;
-                if(s.visibleSpawnPosition(pos,{required:true,clearance:75,maxAngle:0})){point=pos;break;}
-            }
-            if(point)break;
+    const obstacles=s.activeFieldObstacles();
+    const points=[];
+    for(const [x,y,z,clearance] of [
+        [430,620,20,30],[550,650,150,30],[390,620,320,30],
+        [850,590,180,100],[815,500,-75,75],[770,480,490,75],
+    ]){
+        const point=new Vector3(x,y,z).add(flagshipCenter);
+        while(!s.entryPositionClear(point,obstacles,clearance)){
+            if(point.y>=flagshipCenter.y+y+500)return;
+            point.y+=20;
         }
-        if(!point)return;
-        stations.push({variant,point});
+        points.push(point.toArray());
     }
-    return stations.map(({variant,point})=>{
-        const ship=s.spawnTrafficCapital(variant,point.toArray(),false,{tier:'veteran'},true);
-        Object.assign(ship,{id:'last-call-'+variant,storyRole:'blockade',hostile:true,authorizedTarget:true,
-            identifiedByPlayer:true,careerJump:false,jumpArrivalAt:undefined,noSurrender:true});
-        const side=new Vector3(1,0,0).applyQuaternion(view);
-        new Quaternion().setFromUnitVectors(side,eye.clone().sub(point).normalize()).multiply(view).multiply(new Quaternion().setFromAxisAngle(new Vector3(0,0,1),-.75)).toArray(ship.rotation);
-        return ship;
-    });
+    return {points};
+}
+
+function stationCapital(s,variant,position){
+    const ship=s.spawnTrafficCapital(variant,position,false,{tier:'veteran'},true);
+    Object.assign(ship,{id:'last-call-'+variant,storyRole:'blockade',hostile:true,authorizedTarget:true,
+        identifiedByPlayer:true,careerJump:false,jumpArrivalAt:undefined,noSurrender:true});
+    const outward=flagshipDrop.clone().sub(new Vector3(...position)).normalize();
+    new Quaternion().setFromUnitVectors(new Vector3(1,0,0),outward)
+        .multiply(new Quaternion().setFromAxisAngle(new Vector3(0,0,1),-.75)).toArray(ship.rotation);
+    ship.velocity.fill(0);
+    return ship;
 }
 
 function beginScene(s,c){
     if(s.save.world.time<(s.waveRetry??0) || !memoryEncounterOpen(s) || s.distressSectorBusy())return;
     const flagship=c.step===5;
-    const entry=formation(s,flagship?3:5,flagship?flagshipCenter:undefined);
+    const entry=flagship?blockade(s):formation(s,5);
     if(!entry)return;
-    const sentries=flagship?blockade(s):[];
-    if(!sentries){s.waveRetry=s.save.world.time+.5;return;}
     const points=entry.points;
     const group=[];
     let target;
@@ -277,16 +294,35 @@ function beginScene(s,c){
         }
         group.push(fighter);
     }
-    group.push(...sentries);
+    if(flagship){
+        for(const h of group){
+            h.jumpArrivalAt=undefined;
+            h.velocity.fill(0);
+            new Quaternion().setFromUnitVectors(nose,flagshipDrop.clone().sub(a.fromArray(h.position)).normalize()).toArray(h.rotation);
+        }
+        group.push(stationCapital(s,'rookery',points[3]),stationCapital(s,'ironjaw',points[4]),stationCapital(s,'barge',points[5]));
+    }
     s.stageHunterGroup(group[0],group.slice(1));
     if(flagship)group.push(cutter(s,-1),cutter(s,1));
     s.storyGroup=group;
     c.scene={elapsed:0,attacked:false};
     if(flagship){
-        transmit(s,'warning',target.name,'hostile',target);
+        transmit(s,'paulWarning','Paul','story-friend',undefined,4000);
         banner(s,'Flagship wreck','Get clear of the wreck.');
     }else banner(s,'Unmarked courier','Disable the courier’s engines before it jumps.');
     s.persistSave();
+}
+
+// The saved extraction clock also marks which transmissions have played.
+// The two short opening calls leave the recognition and first launch at 8 s.
+function flagshipRadio(s,target,prev,elapsed,cutting){
+    if(prev<4 && elapsed>=4)transmit(s,'warning',target.name,'hostile',target,4000);
+    else if(prev<8 && elapsed>=8)transmit(s,'recognize',target.name,'hostile',target);
+    else if(prev<15.5 && elapsed>=15.5)transmit(s,'paulCore','Paul');
+    else if(prev<23 && elapsed>=23)transmit(s,'paulCover','Paul');
+    else if(prev<30 && elapsed>=30)transmit(s,cutting?'cutCore':'grappleCore',t('Fleet comms'),'hostile',target);
+    else if(prev<52 && elapsed>=52)transmit(s,'screenBridge',t('Fleet comms'),'hostile',target);
+    else if(prev<74 && elapsed>=74)transmit(s,'holdScreen',t('Fleet comms'),'hostile',target);
 }
 
 function tickScene(s,c,dt){
@@ -303,9 +339,9 @@ function tickScene(s,c,dt){
     if(flagship){
         const prev=scene.elapsed;
         scene.elapsed+=dt;
-        if(prev<8 && scene.elapsed>=8)transmit(s,'recognize',target.name,'hostile',target);
         if(scene.elapsed>=EXTRACTION-1e-6)return s.leaveFlagship();
         const cutting=s.storyGroup.some(h=>h.storyRole==='tug'&&h.hull>0);
+        flagshipRadio(s,target,prev,scene.elapsed,cutting);
         strip(s,target,t(cutting?'Cutting · {seconds} s':'Grapple · {seconds} s',{seconds:Math.ceil(EXTRACTION-scene.elapsed)}),scene.elapsed/EXTRACTION);
     }else{
         if(scene.attacked)scene.elapsed+=dt;
@@ -344,10 +380,14 @@ export const StoryRuntimeMethods={
         if(step===10)return;
         const site=step===0?'helix':step===3 || c.tag?RELAY:step===8?MEETING:WRECKS;
         const position=new Vector3(...LOCATIONS[site].position);
-        if(step===5)this.setMourningEntryPosition(position,new Vector3(0,0,1));
+        player.rotation=[0,0,0,1];
+        if(step===5){
+            const orientation=new Quaternion();
+            this.setMourningEntryPosition(position,undefined,orientation);
+            orientation.toArray(player.rotation);
+        }
         else position.z+=site===RELAY?100:step===6?5800:step===0?1500:750;
         player.position=position.toArray();
-        player.rotation=[0,0,0,1];
         player.velocity.fill(0);
         player.angularVelocity.fill(0);
         player.throttle=0;
@@ -401,12 +441,20 @@ export const StoryRuntimeMethods={
     leaveFlagship(){
         const c=this.save.story.ch1;
         if(c.step!==5 || !c.scene)return;
+        const p=this.save.player;
+        const fleetLock=this.storyGroup?.some(h=>h.id===p.currentTargetId || h.id===this.lostTargetId);
         const lead=this.storyGroup?.[0];
         if(lead)transmit(this,'leave',lead.name,'hostile',lead);
         dismissGroup(this,c);
         c.step=6;
-        if(this.save.player.currentTargetId===WRECKS && !this.autopilot)
-            this.selectTarget('location','helix','automatic');
+        // A ship lock leaves NAV on the old site. Advance that course too,
+        // without replacing a different course or a pilot's unrelated lock.
+        if(p.navTargetId===WRECKS && !this.autopilot){
+            const home=storyDestination(this.save);
+            if(fleetLock)this.lostTargetId=undefined;
+            if(fleetLock || p.currentTargetId===WRECKS)this.selectTarget('location',home,'automatic');
+            else this.changeNavTarget(home);
+        }
         banner(this,'Core removed','Take the log back to Helix.');
         this.persistSave();
     },

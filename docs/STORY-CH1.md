@@ -81,17 +81,23 @@ Objective line: *Find the flagship's comms core in the Mourning Line.*
 
 The pilot returns through the gate to the Mourning Line in Helios Verge. Two unmarked cutter tugs are clamped to the bridge of the wrecked Concord flagship. **Vey Corne**, Captain Rask's enforcer, commands the operation from an unmarked Artemis. The player learns neither name in this chapter: the HUD and radio show an unmarked Artemis.
 
+Paul spots the guns from his salvage site and tells the pilot to take cover. He can see the cutters going after the flagship’s comms core. He is too far away to cover the pilot.
+
 > **Corne:** "Wrong wreck, pilot. Turn around."
 
 Objective line: *Get clear of the wreck.*
 
-Three ships already hold station in sight of the arriving pilot. A Red Njord and a Red Njord Barrage cover opposite sides of the approach. Between them, a Red Brigid launches Balors from four damageable bays. The first launch follows the recognition call. A lost fighter takes 30 seconds to replace. Corne and two escorts jump in on the pilot. The pilot takes fire from several directions immediately. Against a pilot who holds course, the first Barrage salvo should arrive within 20 seconds, with the usual warning and BREAK cue.
+The pilot drops beside a torn section of hull, facing the fleet. A Red Njord and a Red Njord Barrage cover opposite sides of the approach. At 700–900 units from the nearest capital, the pilot is inside the Barrage’s lock range and beyond the Njord’s broadside. The first salvo should reach a pilot who holds course within 20 seconds, with the usual warning and BREAK cue.
+
+Corne and two escorts guard the cutters at the bridge. They hold until the recognition call unless attacked. A Red Brigid between the Njords launches Balors from four damageable bays after the call. A lost fighter takes 30 seconds to replace.
 
 > **Corne:** "Ada Vek's kid. Thought so."
 
 Corne knows whose child the pilot is. The other side knows the family, and the player knows it.
 
-The fleet stays with the extraction for 90 seconds. Corne is an ace and the Artemis holds at 35% hull even under sustained fire. Damaging Corne cannot end the operation early. The escorts and cutters can be destroyed. If both cutters are lost, Corne uses the Artemis grapple to take the core.
+The pilot overhears Corne on the fleet channel during the 90-second extraction. With one minute left, Corne orders the cutters to free the core or switches to the grapple if both tugs are lost. Corne tells the escorts to keep the pilot away from the bridge and hold position until the core is aboard.
+
+Corne is an ace and the Artemis holds at 35% hull even under sustained fire. Damaging Corne cannot end the operation early. The escorts and cutters can be destroyed. If both cutters are lost, Corne uses the Artemis grapple to take the core.
 
 A pilot who turns away promptly should get clear under fire. A pilot who stays to fight should lose a stock Mercury well before the cutters finish. The heavy ships hold station. Crossing 3,000 units from the flagship, jumping away or taking a tow ends the encounter immediately. If the pilot stays, the surviving ships jump out with the core when the extraction ends. The core is lost in every case.
 
