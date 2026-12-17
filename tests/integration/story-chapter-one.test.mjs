@@ -316,9 +316,9 @@ for(const evade of [false,true])test('seed 4242 · skipped tutorial · '+(evade?
     assert.ok(s.save.story.ch1.enginesOut && !s.campaignWingActive());
     assert.equal(s.save.player.navTargetId,YARD);
     assert.equal(storyObjective(s.save),'Cover Paul on the way to Cairn Yard.');
-    const third=s.ships.filter(h=>h.encounterSlot===4);
-    checkEntry(s,third,1);
-    assert.equal(third[0].pilot.tier,'novice');
+    const third=s.ships.filter(h=>h.encounterSlot>=4 && h.encounterSlot<=6);
+    checkEntry(s,third,3);
+    assert.deepEqual(third.map(h=>[h.variant,h.pilot.tier]),[['scrapper','novice'],['jackal','novice'],['jackal','novice']]);
     assert.equal(third[0].targetId,s.storyPaul.id);
     assert.equal(s.storyPaul.combatFit.stats.maxSpeed,speed/2);
     assert.equal(s.storyPaul.combatFit.stats.afterburnSpeed,speed/2);
@@ -329,12 +329,12 @@ for(const evade of [false,true])test('seed 4242 · skipped tutorial · '+(evade?
     assert.ok(s.storyPaul.crippled && !s.storyPaul.burning);
     assert.equal(s.storyPaul.combatFit.stats.maxSpeed,speed/2);
     assert.equal(s.waveOwner.battle.index,3);
-    s.destroyShip(s.ships.find(h=>h.encounterSlot===4),'player');
+    for(const slot of [4,5])s.destroyShip(s.ships.find(h=>h.encounterSlot===slot),'player');
     untilWave(s,4);
     tick(s);
-    const fourth=s.ships.filter(h=>h.encounterSlot===5);
-    checkEntry(s,fourth,1);
-    assert.equal(fourth[0].pilot.tier,'novice');
+    const fourth=s.ships.filter(h=>h.encounterSlot>=7);
+    checkEntry(s,fourth,3);
+    assert.deepEqual(fourth.map(h=>[h.variant,h.pilot.tier]),[['maul','veteran'],['jackal','novice'],['jackal','novice']]);
     assert.equal(fourth[0].targetId,s.storyPaul.id);
     if(evade){
         s.damageShip(s.storyPaul,1e6,'environment',s.storyPaul.position);
@@ -345,8 +345,12 @@ for(const evade of [false,true])test('seed 4242 · skipped tutorial · '+(evade?
         refreshMissionOffers(s.save);
         assert.ok(!s.save.world.offers.rook.some(m=>m.chainId==='paul-tag'));
     }
-    for(const h of s.ships.filter(h=>h.encounterSlot===5))s.destroyShip(h,'player');
-    tick(s,120);
+    // A reloaded flight is restored over the next frames.
+    for(let i=0;i<10;i++){
+        for(const h of s.ships.filter(h=>h.encounterSlot>=6 && h.hull>0))s.destroyShip(h,'player');
+        tick(s);
+    }
+    tick(s,110);
     s=reload(s,6);
     assert.ok(s.save.story.ch1.clearedRaid);
     assert.ok(!s.lines.includes(STORY_LINES.thanks.text.en));
@@ -361,8 +365,10 @@ for(const evade of [false,true])test('seed 4242 · skipped tutorial · '+(evade?
     }else{
         const paul=s.storyPaul;
         assert.ok(paul && !paul.burning);
+        // The Cethlenn's last seeker may still be flying at Paul.
+        for(let i=0;i<900 && !(s.save.story.ch1.clearSeconds>=1.99);i++)tick(s);
         const start=rangeFromYard(paul);
-        assert.ok(s.save.story.ch1.clearSeconds>=1.99);
+        assert.ok(s.save.story.ch1.clearSeconds>=1.99 && s.save.story.ch1.clearSeconds<5);
         tick(s,180);
         assert.ok(paul.storyDocking && !s.storyPaul);
         assert.ok(start>rangeFromYard(paul));
@@ -459,8 +465,17 @@ function parkByPaul(s,offset){
     s.updateActiveInstance(true);
 }
 function rangeFromYard(h){return new Vector3(...h.position).distanceTo(new Vector3(...LOCATIONS[YARD].position));}
+// Escort flights come in threes, and the next one only fits once a single
+// raider is left: stand in for the pilot by thinning the live flight.
+function thin(s){
+    const live=s.ships.filter(h=>h.encounterId==='last-call' && h.hull>0 && !h.surrendered && !h.derelict);
+    for(const h of live.slice(1))s.damageShip(h,1e6,'player',h.position);
+}
 function untilWave(s,index){
-    for(let i=0;i<1600 && s.waveOwner.battle.index<index;i++)tick(s);
+    for(let i=0;i<2400 && s.waveOwner.battle.index<index;i++){
+        if(index>=4 && s.waveOwner.battle.index===3 && i%60===59)thin(s);
+        tick(s);
+    }
     assert.equal(s.waveOwner.battle.index,index);
 }
 function collect(s,id){
@@ -585,10 +600,9 @@ test('Memento continues to the real Cairn berth after handing off the log',async
     s.renderer.stationDockObstacles=new Map();
     untilWave(s,3);
     const at=s.save.world.time,paul=s.storyPaul;
-    for(const slot of [4,5]){
-        s.destroyShip(s.ships.find(h=>h.encounterSlot===slot),'player');
-        if(slot===4)untilWave(s,4);
-    }
+    for(const slot of [4,5])s.destroyShip(s.ships.find(h=>h.encounterSlot===slot),'player');
+    untilWave(s,4);
+    for(const h of s.ships.filter(h=>h.encounterSlot>=6 && h.hull>0))s.destroyShip(h,'player');
     for(let i=0;i<8000 && !paul.stationDock;i++)tick(s);
     assert.ok(s.save.world.time-at>60 && s.save.world.time-at<=120,s.save.world.time-at);
     assert.equal(paul.stationDock?.id,YARD);
@@ -610,6 +624,7 @@ test('the escort crosses the field boundary with the turret firing and the raide
             s.save.player.position=paul.position.map((x,j)=>j===1?x+100:x);
             s.resetPlayerInterpolation(true);
         }
+        if(s.waveOwner?.battle.index===3 && i%600===599)thin(s);
         tick(s);
     }
     assert.notEqual(s.activeInstanceId,WRECKS);
@@ -759,7 +774,7 @@ test('legacy mid-ambush migration preserves a kill and does not roll a second co
     s=reload(s,6);
     tick(s);
     assert.equal(s.waveOwner.battle.resolved,1);
-    assert.equal(s.waveOwner.battle.survivors.length,6);
+    assert.equal(s.waveOwner.battle.survivors.length,10);
     assert.equal(s.save.story.ch1.cargo[COPY],1);
     assert.ok(!s.activeMug());
 });
@@ -773,7 +788,7 @@ test('a version 2 interception moves from Helix to the frigate without repeating
     const c=s.save.story.ch1;
     c.version=2;
     c.raid.battle.site='helix';
-    c.raid.battle.survivors.push(null);
+    c.raid.battle.survivors.length=7;
     s=reload(s,6);
     tick(s);
     assert.ok(!s.waveOwner && !s.storyPaul);
@@ -784,7 +799,7 @@ test('a version 2 interception moves from Helix to the frigate without repeating
     assert.ok(s.storyPaul && s.waveOwner);
     assert.ok(s.save.story.ch1.copySurrendered && !s.activeMug());
     assert.equal(s.save.story.ch1.cargo[COPY],undefined);
-    assert.equal(s.waveOwner.battle.survivors.length,6);
+    assert.equal(s.waveOwner.battle.survivors.length,10);
 });
 
 test('recovering the log under fire keeps it through reload and leaves the remaining waves to fight',async()=>{

@@ -25,9 +25,13 @@ export const CLERK = 'gatehouse-twelve';
 
 export function ambush(seed) {
     return {id:'last-call', kind:'story', targetZone:WRECKS, factionPatrol:true,
-        plan:{version:2, tier:1, groups:[[0,1],[2,3],[4],[5]], slots:['demon','scrapper','demon','scrapper','scrapper','scrapper'].map((hullId,i)=>({
-            hullId, grade:'novice', temperament:i===0?'steady':'aggressive', fitSeed:seed+'-last-call-'+i,
-        }))}};
+        // Two pairs while Paul fights, then two weaker escort flights:
+        // a Balor with two Badb interceptors, then a veteran Cethlenn bomber
+        // with two more Badbs.
+        plan:{version:2, tier:1, groups:[[0,1],[2,3],[4,5,6],[7,8,9]],
+            slots:['demon','scrapper','demon','scrapper','scrapper','jackal','jackal','maul','jackal','jackal'].map((hullId,i)=>({
+                hullId, grade:i===7?'veteran':'novice', temperament:i===0?'steady':'aggressive', fitSeed:seed+'-last-call-'+i,
+            }))}};
 }
 
 // Keep every paid slot of an old Helix interception. The old final trio,
@@ -42,8 +46,9 @@ function restoreRaid(input,world){
         job.plan.slots[0].hullId='scrapper';
     if(battle.index===3 && battle.survivors?.length===7){
         job.plan.groups=[[0,1],[2,3],[4,5,6]];
+        job.plan.slots=job.plan.slots.slice(0,7);
         Object.assign(job.plan.slots[4],{hullId:'demon',grade:'veteran'});
-        job.plan.slots.push({...job.plan.slots[5],fitSeed:world.seed+'-last-call-6'});
+        for(const i of [5,6])Object.assign(job.plan.slots[i],{hullId:'scrapper',grade:'novice'});
     }
     if(previous){
         const survivors=job.plan.slots.map((_,i)=>battle.survivors[i]??null);

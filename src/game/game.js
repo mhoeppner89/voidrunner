@@ -9704,7 +9704,14 @@ export class GameSession extends FieldCollision {
                 }
             }
         }
-        if(ship.encounterId==='last-call' && this.storyPaul?.hull>0 && !ship.holdFire
+        // A raider the pilot shoots turns on the pilot for 30 seconds,
+        // refreshed by every further hit, before going back for Paul.
+        if(ship.encounterId==='last-call' && ship.storyRetaliateUntil>now && playerAvailable && !ship.holdFire
+            && !ship.surrendered && !ship.derelict && this.shipTracksPlayer(ship)){
+            ship.targetId='player';
+            return npcTargetSnapshot(ship,this.save.player.position,this.save.player.velocity);
+        }
+        if(ship.encounterId==='last-call' && this.storyPaul?.hull>0 && !ship.holdFire && !(ship.storyRetaliateUntil>now)
             && (ship.encounterSlot>=4 || this.save.story.ch1.copySurrendered || ship.encounterSlot%2===1)
             && !ship.surrendered && !ship.derelict && !(ship.combatThreatUntil>now &&
                 (ship.combatThreatId==='player' || crewShot(ship.combatThreatId)))){
@@ -11805,6 +11812,7 @@ export class GameSession extends FieldCollision {
                 }
                 ship.combatThreatId = attackerId;
                 ship.combatThreatUntil = this.save.world.time + 2;
+                if (attackerId === 'player' && ship.encounterId === 'last-call') ship.storyRetaliateUntil = this.save.world.time + 30;
             }
         }
         const callRelief=ship.variant==='caravan'&&!ship.brigidRelief&&ship.hull>0&&ship.hull<ship.maxHull/2;

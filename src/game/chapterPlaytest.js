@@ -19,7 +19,7 @@ export const chapterBeats = [
     {step:5, label:'The flagship', description:'Escape Corne’s fleet in the Mourning Line.'},
     {step:6, label:'The frigate wreck', description:'Meet Paul, hear what he recorded and let his drones repair your hull.'},
     {step:6, part:'raid', label:'The ambush', description:'Answer the demand for the copy and fight two pairs alongside Paul.'},
-    {step:6, part:'escort', label:'Cairn Yard', description:'Protect Paul from two more fighters as his drive fails.'},
+    {step:6, part:'escort', label:'Cairn Yard', description:'Protect Paul from two weaker flights as his drive fails.'},
     {step:6, part:'pickup', label:'Paul’s wreck', description:'Recover his survey log after the last attacker is gone.'},
     {step:7, label:'Back at Helix', description:'Talk to Mara at Helix.'},
     {step:7, part:'briefed', label:'The replacement clerk', description:'Ask about Tamsin at Gatehouse Twelve.'},
