@@ -3,7 +3,7 @@ import {groupRadio} from './combatRadio.js';
 import {advanceFleet, assignFleet, checkpointFleet, defeated, departFleet, fleetHulls, fleetPlan, startFleet} from './careerFleet.js';
 import {routePirateHulls, clearDistressInbound, forcePending, routeRoster} from './distressWaves.js';
 import {careerLootTier, strengthenHostileFighter} from './careerDanger.js';
-import {hostileEntry} from './combatTravel.js';
+import {driveRecoveryRemaining, hostileEntry} from './combatTravel.js';
 import {t} from './i18n.js';
 import {protectConvoy} from './marketEvents.js';
 import {recordDeed} from './worldDeeds.js';
@@ -215,7 +215,7 @@ export const DistressMethods = {
         // A scheduled intercept can be hundreds of thousands of units from
         // the last fight while its rockets are still alive at the departure site.
         const player = this.save.player.position;
-        if (this.save.world.time < this.combatDriveReadyAt || !cruiseIntercept && this.save.world.time < this.lastCombatAt + 9) return true;
+        if (!cruiseIntercept && this.save.world.time < this.lastCombatAt + 9) return true;
         if (this.projectiles?.some(shot => shot.life > 0 && shot.targetId === 'player' &&
             (!cruiseIntercept || this.projStore.getPos(shot.slot,this.tmpP0).distanceToSquared(this.tmpP1.fromArray(player)) <= SECTOR_RANGE**2))) return true;
         if (this.activeMug?.() || this.hyperdriveEncounterAt != null || this.missionCommsActive?.()) return true;
@@ -285,7 +285,7 @@ export const DistressMethods = {
         const rep = this.save.player.reputation;
         for (const faction of ['concord','pirates'])
             rep[faction] = clamp(rep[faction] + (faction === side ? 2 : -4), -100, 100);
-        for (const ship of ships) if (ship.faction !== side) this.stageHunterGroup(ship);
+        for (const ship of ships) if (ship.faction !== side) this.stageHunterGroup(ship, [], {opening:false});
         this.retargetDistress(active);
         this.snapshotDistressActors(active);
         this.persistSave?.();
@@ -434,7 +434,9 @@ export const DistressMethods = {
 
     // Is a call owed to this pilot, and can the sector take one?
     distressPickupDue() {
-        if (this.distressSectorBusy()) return false;
+        // Recovery holds new radio calls but must not prevent a saved story
+        // battle from rebuilding its ships in an otherwise clear sector.
+        if (driveRecoveryRemaining(this) > 0 || this.distressSectorBusy()) return false;
         // Read-only check on purpose: normalizing here would replace the save's
         // distress object on every look, invalidating references held by the
         // caller (and by the leg that scheduled the pickup).
@@ -449,7 +451,7 @@ export const DistressMethods = {
     // pauses the flight: follow the bearing (drop out of the drive) or keep
     // flying. Nothing spawns in the world until the pilot decides.
     beginDistressPickup() {
-        if (this.save.world.distress?.active || this.distressSectorBusy()) return false;
+        if (this.save.world.distress?.active || driveRecoveryRemaining(this) > 0 || this.distressSectorBusy()) return false;
         const data = normalizeDistress(this.save.world);
         const now = nowOf(this);
         const rng = seededRandom(`${this.save.world.seed}:distress:${data.counter + 1}:${Math.floor(now)}`);
@@ -632,7 +634,7 @@ export const DistressMethods = {
         const snapshot = {
             key: ship.distressActor,
             gunWear: ship.gunWear, gunsDamaged: ship.gunsDamaged,
-            driveWear: ship.driveWear,
+            snaredUntil: ship.snaredUntil, driveWear: ship.driveWear,
             crippled: ship.crippled,
             role: ship.distressRole ?? ship.role,
             hullId: ship.hullId ?? ship.variant,
@@ -653,6 +655,14 @@ export const DistressMethods = {
         const index = active.actors.findIndex(actor => actor.key === snapshot.key);
         if (index < 0) active.actors.push(snapshot);
         else active.actors[index] = snapshot;
+    },
+
+    stageDistressHunters(active, lead, escorts = [], restoring = false) {
+        // Several route events stage one ship at a time. Only the first
+        // hostile entry of the call can hold the drive, even across a save.
+        const opening = !restoring && !active.progress.intercepted && active.variant !== 'skirmish';
+        this.stageHunterGroup(lead, escorts, {opening, restoring});
+        if (opening && lead.hostile) active.progress.intercepted = true;
     },
 
     spawnDistressActors(active, now, {raidersOnly = false} = {}) {
@@ -718,9 +728,11 @@ export const DistressMethods = {
             const hostileAtEntry = active.variant === 'skirmish'
                 ? Boolean(active.progress.side && active.progress.side !== entry.faction)
                 : !!warrant || entry.role === 'pirate';
-            const ship = entry.key === 'mark' ? this.spawnWarrantTarget(warrant, new THREE.Vector3(...point),undefined,{placed:true})
+            const options={placed:true,snareTier:active.force?.tier,snareSeed:active.id+':'+entry.key,
+                snareLead:entry.key==='mark' || entry.snareLead===true};
+            const ship = entry.key === 'mark' ? this.spawnWarrantTarget(warrant, new THREE.Vector3(...point),undefined,options)
                 : this.spawnShip(entry.role, [...point], `distress-${active.id}`, snapshot?.name ?? entry.name,
-                    {tier: entry.grade ?? 'veteran', temperament: 'steady'}, {hullId:entry.hullId, faction:entry.faction, voiceGroup,placed:true,hostile:hostileAtEntry});
+                    {tier: entry.grade ?? 'veteran', temperament: 'steady'}, {hullId:entry.hullId, faction:entry.faction, voiceGroup,...options,hostile:hostileAtEntry});
             ship.distressActor = entry.key;
             ship.distressEventId = active.id;
             ship.distressVariant = active.variant;
@@ -836,10 +848,10 @@ export const DistressMethods = {
             if (snapshot) ship.jumpArrivalAt = undefined;
             if (entry.jump) {
                 ship.careerJump = true;
-                if (hostileAtEntry && (active.variant !== 'convoy' || active.phase === 'involved')) this.stageHunterGroup(ship);
+                if (hostileAtEntry && (active.variant !== 'convoy' || active.phase === 'involved')) this.stageDistressHunters(active,ship);
             }
             if (!active.force && !snapshot && !warrant && ship.hostile && entry.role === 'pirate'
-                && active.variant !== 'convoy' && !ship.poweredDown) this.stageHunterGroup(ship);
+                && active.variant !== 'convoy' && !ship.poweredDown) this.stageDistressHunters(active,ship);
             if (entry.jump) this.snapshotDistressActor(active,ship);
             spawned.push(ship);
         }
@@ -847,8 +859,10 @@ export const DistressMethods = {
         if (raiders.length > 1) groupRadio(raiders);
         if (!active.force && warrant && spawned.length) {
             const mark = eventShip(this, active, 'mark');
-            if (mark && !outOfFight(mark))
-                this.stageHunterGroup(mark, spawned.filter(ship => ship !== mark && !outOfFight(ship)));
+            if (mark && !outOfFight(mark)) {
+                const restored = active.actors.some(actor => actor.key === 'mark');
+                this.stageDistressHunters(active,mark, spawned.filter(ship => ship !== mark && !outOfFight(ship)), restored);
+            }
         }
         return spawned;
     },
@@ -1044,7 +1058,7 @@ export const DistressMethods = {
             return;
         }
         if (active.variant === 'convoy' && active.phase !== 'involved') {
-            if (active.force) for (const h of eventRaiders(this,active)) this.stageHunterGroup(h);
+            for (const h of eventRaiders(this,active)) this.stageDistressHunters(active,h);
             active.choices.help = 'accepted';
             active.phase = 'involved';
             active.involvedAt = now;
@@ -1669,7 +1683,7 @@ export const DistressMethods = {
                 if (active.variant !== 'convoy' || active.progress.betrayed) return {ok: false};
                 if (active.phase === 'signal') this.discoverDistress(active, now);
                 active.choices.help = 'accepted';
-                if (active.force) for (const h of eventRaiders(this,active)) this.stageHunterGroup(h);
+                for (const h of eventRaiders(this,active)) this.stageDistressHunters(active,h);
                 active.phase = 'involved';
                 active.involvedAt = now;
                 active.deadline = now + 240;

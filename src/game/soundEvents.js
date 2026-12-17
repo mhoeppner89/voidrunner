@@ -126,6 +126,7 @@ export const SOUND_EVENTS = {
     targetCycle: { bus: 'ui', spacing: 0.05, layers: [['target-cycle', 1]] },
     targetLock: { bus: 'ui', spacing: 0.4, priority: 2, layers: [['target-lock', 1]] },
     lockWarble: { bus: 'cockpit', priority: 2, layers: [['lock-warble', .68]] },
+    driveSnare: { bus: 'cockpit', spacing: .3, priority: 2, layers: [['drive-snare', .85]] },
     missileBreak: { bus: 'cockpit', spacing: 0.6, priority: 3, layers: [['break-cue', .8]] },
     missileAlert: { bus: 'ui', channel: 'missile-pips', spacing: 0.45, priority: 3, layers: [['missile-alert', 1]] },
     alert: { bus: 'ui', spacing: 0.65, priority: 2, layers: [['alert', 1]] },

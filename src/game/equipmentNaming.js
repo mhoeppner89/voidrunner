@@ -51,6 +51,10 @@ export const EQUIPMENT_NAMING = {
       "en": "Seeking Missiles",
       "de": "Suchraketen"
     },
+    "snare-launcher": {
+      "en": "Snare rack",
+      "de": "Fangraketenwerfer"
+    },
     "swarm-launcher": {
       "en": "Swarm Rockets",
       "de": "Schwarmraketen"

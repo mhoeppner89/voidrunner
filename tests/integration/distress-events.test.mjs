@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {driveRecoveryRemaining} from '../../src/game/combatTravel.js';
 import {session} from '../helpers/session.mjs';
 import {hydrateSave, createNewSave} from '../../src/game/save.js';
 import {dialogueText} from '../../src/game/adventureDialogues.js';
@@ -211,6 +212,7 @@ test('following a pickup drops the leg and puts the bearing in the journal; pass
     assert.equal(card.nodes.main.mission.kicker, 'FUNK · NOTRUF AUFGEFANGEN');
     s.chooseDistress('follow');
     assert.equal(s.autopilot, false, 'accepting leaves the drive');
+    assert.equal(driveRecoveryRemaining(s),0);
     assert.equal(s.save.world.distress.active.id, active.id);
     assert.equal(active.progress.pickup, false);
     assert.equal(s.save.player.currentTargetId, active.id, 'the bearing is the selected target');
@@ -536,6 +538,7 @@ test('a trap stays disguised until an actual scan reveals it', () => {
     s.chooseDistress('scan');
     assert.equal(s.save.world.distress.active.progress.exposed, true);
     const raiders = s.ships.filter(ship => ship.distressRole === 'pirate');
+    assert.equal(driveRecoveryRemaining(s),30);
     assert.equal(raiders.length, 2, 'the hidden raiders appear when the trap is exposed');
     assert.ok(raiders.every(ship => ship.hostile && ship.distressTargetId === 'player'));
 });

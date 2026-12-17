@@ -48,7 +48,7 @@ import {stepWeather,stormHeading,batteryHeading,checkPreviousDeckTarget,hiddenBy
 import {advancePicketRotor,capitalRelation,fieldRackProgress,jammed,jammedRound,lockJammed,leavingScreen} from './picketField.js';
 import {TRAFFIC_HULLS,restorePicketMounts,restoreRookeryBays,FRIGATE_TRAFFIC,CORVETTE_TRAFFIC,patrolCapital,convoyVariant,raidCorvette,raidCarrier} from './corvetteMounts.js';
 import {CRUISER_GUN,equipCruiser,updateCruiserAttack,updateCruiserBatteries,damageCruiserMount,segmentCruiserMountHit,cruiserSubsystemExplosionScale} from './cruiserCombat.js';
-import { briefHunter, prepareLocalPursuit, updateLocalPursuit, driveRecoveryRemaining, PLAYER_RADAR_RANGE, PIRATE_ARRIVAL_MIN, HOSTILE_ENTRY, hostileEntry } from './combatTravel.js';
+import { briefHunter, prepareLocalPursuit, updateLocalPursuit, recoverDrive, driveRecoveryRemaining, PLAYER_RADAR_RANGE, PIRATE_ARRIVAL_MIN, HOSTILE_ENTRY, hostileEntry } from './combatTravel.js';
 import { ARRIVAL_DROP_SECONDS, DEPLOYMENT_SECONDS, DEPLOYMENT_DISTANCE, ARENA_COUNTDOWN_SECONDS, DEPLOYMENT_EASE } from './jumpArrival.js';
 import { nearestPlayerBerth, playerBerth, playerBerths, setPlayerBerthResolver, preparePlayerLaunch, stepPlayerDocking } from './playerDocking.js';
 import {fittedPlayerBerths,fitSessionPlayerBerths} from './shipLanding.js';
@@ -92,7 +92,7 @@ import { terrainCombatManeuver } from './terrainManeuvers.js';
 import { pilotJudgment, judgmentSpeed } from './pilotJudgment.js';
 import { integrateFlightTurn, integrateFlightVelocity, steerFlightTurn, registerHitReaction } from './flightDynamics.js';
 import { createEnemyLoadout, pirateFleetOptions } from './enemyLoadouts.js';
-import { weaponDamage, disruptWeapons, disruptionFactor } from './weaponDamage.js';
+import { weaponDamage, disruptWeapons, disruptionFactor, snareDrive, driveStats, capitalSpeed } from './weaponDamage.js';
 import {CAREER_WING_LINES,drawWingFire,drawingWing,wingTailThreat,WING_ORDER_GATE} from './wingOrders.js';
 import { combatProfile, interceptTime, tacticLegSpeed, advanceCoverSearches, releaseUnavailablePilot, flyFieldTactic, ambushShot } from './combatTactics.js';
 import * as THREE from 'three';
@@ -4516,7 +4516,7 @@ export class GameSession extends FieldCollision {
                 this.distressPickupAt = null;
                 // Stage the group after committing the player's scratch
                 // vectors and updating the local collision instance.
-                if (!this.laneDrop) this.spawnHyperdriveIntercept();
+                if (this.laneDrop || !this.spawnHyperdriveIntercept()) recoverDrive(this);
                 this.autopilot=false;this.hyperdriveFx='interrupt';
                 this.hyperdriveFxUntil=this.save.world.time+HYPERDRIVE_INTERRUPT_DURATION;
                 this.snapToCombatSpeed();velocity.copy(vec(this.save.player.velocity));
@@ -6587,7 +6587,7 @@ export class GameSession extends FieldCollision {
         // the event is genuinely rare (only ~half of wrecks are tech).
         if (rng() > 0.08)
             return;
-        const candidates = OUTFIT_ITEM_IDS.filter((id) => !['pulse-cannon', 'gauss-cannon', 'seeker-launcher'].includes(id));
+        const candidates = OUTFIT_ITEM_IDS.filter((id) => !['pulse-cannon', 'gauss-cannon', 'seeker-launcher', 'snare-launcher'].includes(id));
         if (!candidates.length || !drop || this.arena)
             return;
         const equipmentId = pick(rng, candidates);
@@ -7479,6 +7479,7 @@ export class GameSession extends FieldCollision {
         return true;
     }
     beginGalaxyGateTransition(jumpPoint) {
+        if (driveRecoveryRemaining(this) > 0) return false;
         if(!tutorialGateOpen(this.save)){this.setHyperdriveStatus(t('JUMP GATE CLOSED · REPAIRS IN PROGRESS'),5000, t('GATE CLOSED'));return false;}
         const route = getRoute(jumpPoint.routeId);
         if (!route || !routeAvailable(route,this.save.world.discoveredRouteIds) || !jumpPoint.destinationSystemId || !LOCATIONS[jumpPoint.destinationLocationId])
@@ -7567,11 +7568,7 @@ export class GameSession extends FieldCollision {
             this.audio.play('deny');
             return false;
         }
-        if (driveRecoveryRemaining(this) > 0) {
-            this.setHyperdriveStatus(t('DRIVE RECOVERY · {seconds}s', {seconds:Math.ceil(driveRecoveryRemaining(this))}), 2000, t('DRIVE RECOVERY'));
-            this.audio.play('deny');
-            return false;
-        }
+        if (this.denyDuringDriveRecovery()) return false;
         if (this.activeRace) {
             this.setHyperdriveStatus(t('Finish or abandon the active race before jumping systems.'), 3800, t('RACE ACTIVE'));
             this.audio.play('deny');
@@ -7798,8 +7795,10 @@ export class GameSession extends FieldCollision {
         this.hyperdriveFxUntil = this.save.world.time + (intercept ? HYPERDRIVE_INTERRUPT_DURATION : HYPERDRIVE_FX_DURATION);
         this.snapToCombatSpeed();
         this.save.player.throttle = clamp(this.hyperdriveReturnThrottle, 0, 1);
-        if(intercept)this.setHyperdriveStatus(t('HYPERDRIVE BREAK · INTERCEPT'),4200,t('INTERCEPTED'));
-        else this.setHyperdriveStatus(t('DISENGAGED'), undefined, t('DISENGAGED'));
+        if (intercept) {
+            recoverDrive(this);
+            this.setHyperdriveStatus(t('HYPERDRIVE BREAK · INTERCEPT'),4200,t('INTERCEPTED'));
+        } else this.setHyperdriveStatus(t('DISENGAGED'), undefined, t('DISENGAGED'));
         this.audio.play('hyperDrop');
         if (cancelledGalaxyJump)
             this.persistSave();
@@ -7813,6 +7812,13 @@ export class GameSession extends FieldCollision {
             return {...this.locationTarget(nav),kind:'waypoint',destinationId:WRECKS,systemId:HOME};
         return local??nav;
     }
+    denyDuringDriveRecovery() {
+        const remaining = driveRecoveryRemaining(this);
+        if (!remaining) return false;
+        this.setHyperdriveStatus(t('DRIVE RECOVERY · {seconds}s', {seconds:Math.ceil(remaining)}), Math.min(2000, remaining*1000), t('DRIVE RECOVERY'));
+        this.audio.play('deny');
+        return true;
+    }
     toggleHyperdrive(actions = {}) {
         if(this.save.player.raceReturn)return;
         if(this.arena?.run || this.arena?.multiplayer || this.playerDocking)return;
@@ -7821,6 +7827,7 @@ export class GameSession extends FieldCollision {
             this.disengageHyperdrive();
             return;
         }
+        if (this.denyDuringDriveRecovery()) return;
         const nav = this.hyperdriveDestination();
         if (this.armedJumpPointId === nav.id) {
             // Gates are physical fly-through links, not another drive toggle.
@@ -7919,8 +7926,7 @@ export class GameSession extends FieldCollision {
     // Why a jump cannot start right now (null = clear). Shared by the toggle
     // (toast hints on press) and the HUD model (identity-card ready glow), so
     // the button light and the press feedback can never drift apart.
-    // Encounter cooldown suppresses new ambushes; pursued local jumps separately
-    // need a short drive recovery before another escape leg.
+    // Recovery blocks every bearing, including suggested exits.
     fieldExit(away) {
         const p=this.save.player, eye=vec(p.position);
         let best,score=-Infinity;
@@ -8114,6 +8120,7 @@ export class GameSession extends FieldCollision {
         else
             this.ui.pushSensor(t('Pirate intercept. Weapons free.'), 'danger', 4800, t('PIRATES INBOUND'));
         this.audio.play('threat');
+        return true;
     }
     resolveHyperdriveIntercept(ship) {
         if (!this.hyperdriveInterceptIds.delete(ship.id) || this.hyperdriveInterceptIds.size > 0)
@@ -9938,7 +9945,7 @@ export class GameSession extends FieldCollision {
     }
     npcFlightStats(ship) {
         if (!ship.combatFit || (ship.tutorialEnemy || ship.tutorialCompanion) && !ship.campaignCombat || ship.capitalClass || ship.race) return;
-        const stats=ship.combatFit.stats;
+        const stats=driveStats(ship,ship.combatFit.stats,this.save.world.time);
         ship.speed=stats.maxSpeed;ship.afterburnSpeed=stats.afterburnSpeed;
         // A ship without a charge yet (fixtures, restored actors) starts full.
         if(!Number.isFinite(ship.energy))ship.energy=stats.energyCapacity;
@@ -10811,6 +10818,7 @@ export class GameSession extends FieldCollision {
             this.integrateNpcFlight(ship,position,velocity,orientation,this.tmpQ2,Math.min(requested,fieldNav.speedLimit),(urgentBurn || wingBurn) && !waitingForDrill,true,dt);
         }
         else {
+            if (ship.capitalClass && this.save.world.time < ship.snaredUntil) travelSpeed = Math.min(travelSpeed, capitalSpeed(ship, this.save.world.time));
             velocity.lerp(forward.multiplyScalar(travelSpeed), 1 - Math.exp(-0.55 * dt));
             position.addScaledVector(velocity, dt);
         }
@@ -11162,17 +11170,25 @@ export class GameSession extends FieldCollision {
         };
         const start=aim.start.fromArray(ship.position),forward=aim.forward.copy(FORWARD).applyQuaternion(aim.rotation.fromArray(ship.rotation));
         let targetId=ship.targetId,victim=targetId==='player'?this.save.player:this.ships.find(s=>s.id===targetId);
+        const snare=fit.racks?.find(r=>r.launcher==='snare'&&r.missiles>0);
+        let pursue=false;
+        if(snare && victim && !(time<victim.snaredUntil)){
+            const bearing=aim.direction.subVectors(targetPosition,start),range=bearing.length();
+            const away=aim.scratch.fromArray(victim.velocity).dot(bearing)>0;
+            pursue=range>ship.fireRange || away && (victim.fleeing || victim.burning || victim===this.save.player && this.afterburning
+                || aim.scratch.sub(aim.shot.fromArray(ship.velocity)).dot(bearing)>0);
+        }
         const tube=fit.racks?.find(r=>r.launcher==='torpedo'&&r.missiles>0);
         const torpedo=tube?(launcherForOutfit(tube.itemId)??LAUNCHERS.torpedo):!fit.racks&&fit.launcher==='torpedo'?LAUNCHERS.torpedo:null;
-        const preferred=torpedo&&this.preferredTorpedoTarget(ship,victim,targetPosition,torpedo,start,forward,80);
+        const preferred=!pursue&&torpedo&&this.preferredTorpedoTarget(ship,victim,targetPosition,torpedo,start,forward,80);
         if(preferred){
             targetId=preferred===this.save.player?'player':preferred.id;
             if(preferred!==victim)targetPosition=aim.targetPoint.fromArray(preferred.position);
             victim=preferred;
         }
         if(fit.racks){
-            const rack=preferred?tube:fit.racks.find(r=>r.missiles>0&&r.launcher==='swarm')??
-                fit.racks.find(r=>r.missiles>0&&r.launcher!=='torpedo')??first;
+            const rack=pursue?snare:preferred?tube:fit.racks.find(r=>r.missiles>0&&r.launcher==='swarm')??
+                fit.racks.find(r=>r.missiles>0&&r.launcher!=='torpedo'&&r.launcher!=='snare')??snare??first;
             fit.activeRack=rack;fit.launcher=rack.launcher;fit.missiles=rack.missiles;
         }
         const gap=ship.pilot?.tier==='novice'?10:6;
@@ -11817,6 +11833,7 @@ export class GameSession extends FieldCollision {
             if(ship.scuttled)return;
             if(attackerId==='player')this.ui.pushEvent(`${t(capitalHull(ship).mounts[disabledMount].labelKey)} · ${t('OFFLINE')}`,'info',3500, t('SUBSYSTEM OFF'));
         }
+        if (remaining > 0) snareDrive(ship, weapon, this.save.world.time);
         if (amount > 0) disruptWeapons(ship, weapon, this.save.world.time, shieldBeforeHit);
         // Range Control owns the escort's allegiance. Damage still wears its
         // systems and hull, but never starts a career crime or convoy response.
@@ -12296,13 +12313,14 @@ export class GameSession extends FieldCollision {
         corvette.convoyLeader=lead;corvette.formationSlot=1;corvette.formationPoint=[0,0,0];escorts.push(corvette);
         return corvette;
     }
-    stageHunterGroup(lead, escorts = [], { restoring = false, demand, mugOptions } = {}) {
+    stageHunterGroup(lead, escorts = [], { restoring = false, opening = !restoring, demand, mugOptions } = {}) {
         if (!lead)
             return;
         // Refresh a rapid cycle for the arriving flight without taking the pilot's lock.
         this.targetCycle = undefined;
         const intel = [...this.save.player.position];
         const group = [lead, ...escorts].filter(Boolean);
+        if (opening && group.some(ship => ship.hostile)) recoverDrive(this);
         if (group.length > 1 || !lead.radioGroup) groupRadio(group);
         for (const ship of group) {
             // The encounter already chose its opening for this entire group.
@@ -12732,6 +12750,8 @@ export class GameSession extends FieldCollision {
             this.renderer.flashShield?.(this.save.player, this.playerHullExtents(), .25, true, position, origin);
 
         const remaining = applied.hull;
+        if (remaining > 0 && snareDrive(this.save.player, weapon, this.save.world.time))
+            this.audio.playCockpit?.('driveSnare');
         if (disruptWeapons(this.save.player, weapon, this.save.world.time, shieldBeforeHit))
             this.setOwnMonitorStatus(t('WEAPONS DISRUPTED'), 1000, t('GUNS DISRUPTED'));
         if (remaining > 0) {
@@ -12872,6 +12892,7 @@ export class GameSession extends FieldCollision {
         player.shield = guided ? stats.shield : 0;
         player.hull = stats.hull * (guided ? 1 : .35);
         player.energy = stats.energyCapacity * (guided ? 1 : .35);
+        world.combatDriveReadyAt = player.snaredUntil = 0;
         player.dockedAt = player.lastDockedAt = dock;
         player.systemId = location.systemId;
         this.lostTargetId = undefined;
@@ -13830,7 +13851,8 @@ export class GameSession extends FieldCollision {
         const hullId = last && flight.index < 2
             ? pirateFighter(careerLootTier(region),flight.index===0,rng())
             : careerCombatHull('pirates',role,region,rng,tier,missionId ? 4 : undefined);
-        return this.spawnShip(role, position, missionId, undefined, {tier}, {...pirateFleetOptions(hullId),placed:true});
+        return this.spawnShip(role, position, missionId, undefined, {tier}, {...pirateFleetOptions(hullId),placed:true,
+            snareTier:careerLootTier(region),snareLead:role==='pirate' || flight?.index===0});
     }
     spawnThreat(position, missionId) {
         if (missionId) {
@@ -14062,6 +14084,8 @@ export class GameSession extends FieldCollision {
             for(const {item} of ship.equipmentRecords??[])registerInventoryDefinitions({items:{[item.id]:item}});
         } else if(!fleetOptions.crew && !this.restoringFrigateEncounter)equipCareerItems(this,ship,{
             tutorialMiningPirate:fleetOptions.tutorialEncounter==='mining', fitSeed:fleetOptions.fitSeed,
+            stockFighter:!fleetOptions.fit && !fleetOptions.capital && !fleetOptions.physical && !isTutorialGuided(this.save),
+            snareTier:fleetOptions.snareTier, snareLead:fleetOptions.snareLead, snareSeed:fleetOptions.snareSeed,
             postedTier:fleetOptions.postedTier, snapshot:fleetOptions.snapshot});
         // Keep the fitted value intact for stowage, refits and save restores.
         ship.maxShield=ship.shield=ship.combatFit.stats.shield;
@@ -14583,7 +14607,7 @@ export class GameSession extends FieldCollision {
             this._cachedStats = getEffectiveShipStats(this.save.player);
             this._statsDirty = false;
         }
-        return this._cachedStats;
+        return driveStats(this.save.player, this._cachedStats, this.save.world.time);
     }
     flightLoadScale(knownCargoMass) {
         if(this.save.player.raceReturn)return 1;
@@ -15225,6 +15249,7 @@ export class GameSession extends FieldCollision {
         this.liveFleet=undefined;
         this.leaveStorySite();
         for (const m of this.save.activeMissions) if (m.plan || m.authored) delete m.escapedVisit;
+        this.save.world.combatDriveReadyAt = this.save.player.snaredUntil = 0;
         this.save.player.dockedAt = locationId;
         this.lostTargetId = undefined;
         this.save.player.lastDockedAt = locationId;
@@ -16957,6 +16982,7 @@ export class GameSession extends FieldCollision {
             speed: this.autopilot ? speed / (HYPERDRIVE_CRUISE_SPEED / HYPERDRIVE_DISPLAY_SPEED) : displaySpeed(speed),
             maxSpeed: this.autopilot ? HYPERDRIVE_DISPLAY_SPEED : this.save.player.raceReturn?displaySpeed(stats.afterburnSpeed):displaySpeed(this.afterburning && speed >= 0.9 * stats.maxSpeed ? stats.afterburnSpeed : stats.maxSpeed),
             throttle: this.save.player.throttle,
+            snareSeconds: Math.max(0, Math.ceil((this.save.player.snaredUntil ?? 0) - this.save.world.time)),
             afterburner: this.afterburning,
             raceVector,
             raceControl:this.save.player.raceReturn?(this.raceBraking?'BRAKE':this.afterburning?'THRUST':'COAST'):undefined,

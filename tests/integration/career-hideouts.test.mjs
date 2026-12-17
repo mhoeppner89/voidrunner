@@ -104,9 +104,12 @@ test('the approach stays clear while a warrant waits for terrain and during its 
     assert.equal(s.careerRegionAt().danger,danger);
     for (let i=1;i<job.plan.groups.length;i++) {
         for (const h of s.ships) if (h.encounterId===job.id && h.hull>0) s.destroyShip(h,'player');
-        s.updateBountySpawns();
-        world.time+=5;
-        s.updateBountySpawns();
+        // Placement is time-sliced. Allow a retry if terrain consumed the first slice.
+        for (let attempt=0;attempt<20 && job.battle.index===i;attempt++) {
+            s.updateBountySpawns();
+            world.time=job.battle.warning?.at ?? world.time+.5;
+        }
+        assert.equal(job.battle.index,i+1);
     }
     const mark = s.ships.find(h=>h.missionId===job.id);
     s.destroyShip(mark,'player');
@@ -296,6 +299,8 @@ test('the Breakers Arc drop clears Rivet Yard, and Slatefall lanes avoid Gable',
     assert.ok(s.entryPositionClear(drop,s.activeFieldObstacles()));
     s.updateBountySpawns();
     assert.equal(s.waveOwner?.id,s.save.activeMissions[0].id);
+    assert.ok(s.hyperdriveBlockReason());
+    s.save.world.time+=30;
     visit(s,'claim-step');
     const lane=offers(s.save,'claim-step',m=>m.laneFrom==='claim-step');
     p.navTargetId=lane.targetZone;

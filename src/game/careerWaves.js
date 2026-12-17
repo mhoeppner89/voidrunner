@@ -87,7 +87,7 @@ export function interruptedBattle(save) {
     for (const m of save.activeMissions)
         if (m.battle && m.battle.suspendedAt == null) return m;
 }
-const scalarFields = ['hull','shield','energy','driveWear','gunWear','shieldDelay','fireCooldown','missileCooldown',
+const scalarFields = ['hull','shield','energy','snaredUntil','driveWear','gunWear','shieldDelay','fireCooldown','missileCooldown',
     'playerHullDamage','bountyValue','lifetime','gunBurstPauseUntil'];
 const flags = ['surrendered','fleeing','poweredDown','gunsDamaged','crippled','walletPaid','cargoEjected'];
 
@@ -311,7 +311,7 @@ export function tickRaidReserve(s) {
     const group = points.map((p,i) => s.spawnCareerRaider('escort',p,raid.region,raid.rng,false,undefined,
         {tier:raid.tier,final:raid.remaining===1,index:i,capitalSupport:!!capital}));
     if (raid.intercept) for (const h of group) s.hyperdriveInterceptIds.add(h.id);
-    s.stageHunterGroup(group[0],group.slice(1));
+    s.stageHunterGroup(group[0],group.slice(1),{opening:false});
     if (--raid.remaining === 0) return cancelReserve(s);
     raid.group = [...raid.group.filter(fighting), ...group];
     raid.at = world.time;
@@ -339,7 +339,7 @@ function stage(s,job,slots,positions,restoring = false) {
     const group = [], b = job.battle;
     for (const [j,i] of slots.entries()) {
         const spec = job.plan.slots[i], state = restoring ? b.survivors[i] : undefined;
-        const options = {placed:true,fitSeed:spec.fitSeed, postedTier:job.plan.tier, snapshot:state};
+        const options = {placed:true,fitSeed:spec.fitSeed, postedTier:job.plan.tier, snareLead:j===0, snapshot:state};
         const story=job.kind==='story';
         if(story)Object.assign(options,{livery:'original',voiceId:i===0?'pirate-veteran-b':undefined});
         const ship = i === 0 && job.kind !== 'raid' && !story
@@ -387,7 +387,11 @@ function stage(s,job,slots,positions,restoring = false) {
         }
         if (restoring && b.suspendedAt == null) ship.jumpArrivalAt = undefined;
     }
-    if (group.length) s.stageHunterGroup(group[0],group.slice(1),{restoring:restoring && b.suspendedAt == null});
+    if (group.length) s.stageHunterGroup(group[0],group.slice(1),{
+        restoring:restoring && b.suspendedAt == null,
+        // A lane drop already started recovery, even if formation had to wait.
+        opening:!restoring && !b.index && s.laneDrop!==job,
+    });
     if(job.kind==='story' && slots.includes(0) && group.length)s.storyStandoff(group,restoring);
     if (!restoring) {
         b.index++;

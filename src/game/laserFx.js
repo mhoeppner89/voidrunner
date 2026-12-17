@@ -282,7 +282,8 @@ export class LaserFx {
             // Same Blender-authored, textured geometry as the ordnance review.
             const group = new THREE.Group();
             const flak=projectile.launcherId==='flak';
-            const body = createOrdnanceModel(flak?'torpedo':projectile.launcherId);
+            // The Snare carries a different warhead in a seeker casing.
+            const body = createOrdnanceModel(flak ? 'torpedo' : projectile.launcherId === 'snare' ? 'seeker' : projectile.launcherId);
             if(flak){
                 body.material=body.material.clone();
                 body.material.userData.shared=false;body.material.userData.borrowedTextures=true;

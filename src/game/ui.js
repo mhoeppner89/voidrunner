@@ -6028,14 +6028,16 @@ export class GameUI {
         const raceDriveLive=model.race?.phase==='running'&&Number.isFinite(model.race.boost);
         const stabilizer=raceDriveLive&&model.race.stabilizerTime>0;
         const driveLabel=stabilizer?t('STABILIZER'):t(model.race?.racingHull?'THRUST':'BOOST');
-        // Outside a race the cell shows the throttle; races reuse it for the drive charge.
-        setText('#screen-own-drive-label',raceDriveLive?driveLabel:t('THR'));
-        setHudAttribute(this.el('#screen-own-drive-label'), 'data-short', raceDriveLive ? (stabilizer ? 'STAB' : driveLabel) : 'THR');
-        setText('#screen-own-drive',stabilizer?`${Math.ceil(model.race.stabilizerTime)}s`:Math.round(raceDriveLive?model.race.boost*100:(model.throttle??0)*100).toString());
+        // The snare shares the throttle cell, leaving the BREAK cue free.
+        const snared = !raceDriveLive && model.snareSeconds > 0;
+        const label = snared ? t('SNARED') : raceDriveLive ? driveLabel : t('THR');
+        setText('#screen-own-drive-label', label);
+        setHudAttribute(this.el('#screen-own-drive-label'), 'data-short', stabilizer ? 'STAB' : snared || raceDriveLive ? label : 'THR');
+        setText('#screen-own-drive',snared ? `${model.snareSeconds}s` : stabilizer?`${Math.ceil(model.race.stabilizerTime)}s`:Math.round(raceDriveLive?model.race.boost*100:(model.throttle??0)*100).toString());
         const boostValue=this.el('#screen-own-drive');
         if (boostValue) {
-            setHudAttribute(boostValue, 'data-boost', stabilizer ? 'stabilizer' : raceDriveLive && model.race.boostLocked ? 'recovering' : '');
-            setHudText(boostValue.nextElementSibling, stabilizer ? '' : '%');
+            setHudAttribute(boostValue, 'data-boost', stabilizer ? 'stabilizer' : snared || raceDriveLive && model.race.boostLocked ? 'recovering' : '');
+            setHudText(boostValue.nextElementSibling, stabilizer || snared ? '' : '%');
         }
         const standoff = this.el('#screen-standoff');
         if (standoff) {

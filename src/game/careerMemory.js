@@ -239,7 +239,7 @@ export function checkpointRival(s,lead) {
     if(!r || !lead.rival || lead.rivalDeparted || r.meetings<2 || lead.hull<=0 || s.save.player.dockedAt)return;
     r.active={system:s.save.player.systemId,position:[...lead.position],velocity:[...lead.velocity],rotation:[...lead.rotation],
         hull:lead.hull,shield:lead.shield,escapeAt:lead.escapeAt,
-        driveWear:lead.driveWear,crippled:lead.crippled,gunWear:lead.gunWear,gunsDamaged:lead.gunsDamaged,
+        snaredUntil:lead.snaredUntil,driveWear:lead.driveWear,crippled:lead.crippled,gunWear:lead.gunWear,gunsDamaged:lead.gunsDamaged,
         gunTier:primary(lead)?.item.tier,playerHullDamage:lead.playerHullDamage??0,wingAlive:!!(lead.rivalEscort?.hull>0),
         wingHull:lead.rivalEscort?.hullId,wingPaint:lead.rivalEscort && resolveFleetPaint(lead.rivalEscort.hullId,lead.rivalEscort),
         missionId:lead.missionId};

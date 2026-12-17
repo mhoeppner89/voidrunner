@@ -207,6 +207,16 @@ export default {
                 [key(NOTE.G5, 0.5, { tau: 0.14 }), 0.18, 0.8, 0.2], [key(NOTE.C6, 0.9, { tau: 0.3 }), 0.27, 1, 0.4], [key(NOTE.D6, 0.7, { tau: 0.2, index: 1.2 }), 0.42, 0.35, -0.3]]), { time: 1.8, mix: 0.3, seed: 217 });
         },
     },
+    // Snare impact: the motor winds down through a pair of relay clicks.
+    'drive-snare': {
+        variants: 1, peak: -8, group: 'flight', mono: true, sampleRate: 8000, bitrate: '8k',
+        make: (v, R) => {
+            const T = .21, pitch = d.line(T, [[0, 720], [.04, 440], [.16, 140], [T, 100]], 'exp');
+            const motor = d.mul(d.lowpass(d.osc(T, pitch, 'saw'), 1500),
+                d.curve(T, t => Math.min(1, t/.004, (T-t)/.07) * (.8 + .2*Math.sin(75*t))));
+            return sequence(T, [[motor], [softTick(R), 0, .6], [softTick(R), .09, .4]])[0];
+        },
+    },
     // ------------------------------------------- missile lock and dodge
     // These repeat through every dogfight, so they stay short, soft-edged
     // and on the panel's glass key in A minor pentatonic. The key's FM

@@ -2,7 +2,7 @@ import * as THREE from '../../vendor/three.module.min.js';
 import { LOCATIONS } from './data.js';
 import { SENSOR_TRACK_THRESHOLD } from './sensors.js';
 import { t } from './i18n.js';
-export const COMBAT_DRIVE_RECOVERY = 12;
+export const COMBAT_DRIVE_RECOVERY = 30;
 export const PIRATE_ARRIVAL_MIN = 1500;
 export const PLAYER_RADAR_RANGE = 2000;
 export const HOSTILE_ENTRY = 1700;
@@ -30,8 +30,16 @@ export function briefHunter(ship, now) {
     if (!ship.capitalClass) ship.entryIntelUntil = now + 18;
 }
 
+// The drive and the cockpit use the same flight clock, including after reload.
+// The separate encounter cooldown only suppresses rolls after the fight.
+export function recoverDrive(session) {
+    if (session.arena || session.activeRace || session.save.player.dockedAt) return;
+    const {world} = session.save;
+    world.combatDriveReadyAt = Math.max(world.combatDriveReadyAt ?? 0, world.time + COMBAT_DRIVE_RECOVERY);
+}
 export function driveRecoveryRemaining(session) {
-    return Math.max(0,(session.combatDriveReadyAt??0)-session.save.world.time);
+    const {world} = session.save;
+    return session.arena ? 0 : Math.max(0, (world.combatDriveReadyAt ?? 0) - world.time);
 }
 // Capture only pursuers that can observe this departure, never every hostile in the sector.
 export function prepareLocalPursuit(session) {
@@ -75,7 +83,7 @@ export function updateLocalPursuit(session) {
             if(!clear){delete ship.jumpPursuit;continue;}
             // Arrival is fixed now: moving behind cover does not drag pursuers to the player.
             jump.position=at.toArray();jump.arrivalAt=time+3.5+index*.75;
-            session.combatDriveReadyAt=Math.max(session.combatDriveReadyAt??0,time+COMBAT_DRIVE_RECOVERY);
+            if (!index) recoverDrive(session);
             index++;
         }
         if(time<jump.arrivalAt)continue;

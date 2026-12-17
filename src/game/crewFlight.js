@@ -89,7 +89,7 @@ export function checkpointCrew(session) {
         syncLauncherMissileTotal(hull);captureEquipmentAmmo(hull);
         Object.assign(berth.resources,{hull:s.hull,shield:s.shield,energy:s.energy,ammo:{...s.ammo},
             missiles:hull.missiles,launcherMagazines:hull.launcherMagazines});
-        berth.wear={driveWear:s.driveWear,gunWear:s.gunWear,crippled:s.crippled,gunsDamaged:s.gunsDamaged,shieldDelay:s.shieldDelay};
+        berth.wear={snaredUntil:s.snaredUntil,driveWear:s.driveWear,gunWear:s.gunWear,crippled:s.crippled,gunsDamaged:s.gunsDamaged,shieldDelay:s.shieldDelay};
         Object.assign(pilot.flight,{position:[...s.position],rotation:[...s.rotation],velocity:[...s.velocity]});
     }
 }

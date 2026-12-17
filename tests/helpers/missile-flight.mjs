@@ -85,14 +85,17 @@ export function missileCells(id,{npc,hullId,lead=0,circle,aspect=Math.PI,coast,r
  });
 }
 // A straight, unbroken course against an actual salvo. Retain a full shield
-// for each trial so all damage is reported in the same (shield) units.
+// for each trial. Count hull damage separately for shield-piercing rounds.
 export function countermeasureTrial(id,fitted,seed=1){
  const s=session(),p=s.save.player,rack=LAUNCHERS[id],random=seededRandom(seed);
  p.velocity=[0,0,-30];s.flareSalvo=new FlareSalvo();
  if(fitted)p.outfitting.loadouts[p.shipId].utility[0]='countermeasures';
  const stats=s.playerStats();s.playerStats=()=>stats;
- let damage=0;
- s.damagePlayer=(amount,reason,combat,weapon)=>{damage+=weaponDamage(Infinity,amount,weapon).shield;};
+ let damage=0,hull=0;
+ s.damagePlayer=(amount,reason,combat,weapon)=>{
+  const hit=weaponDamage(Infinity,amount,weapon);
+  damage+=hit.shield;hull+=hit.hull;
+ };
  for(let i=0;i<rack.volley;i++){
   const slot=s.projStore.alloc(),angle=2*Math.PI*(i+.5)/rack.volley;
   s.projStore.setPos(slot,0,0,-600);
@@ -107,21 +110,21 @@ export function countermeasureTrial(id,fitted,seed=1){
   p.position[2]+=p.velocity[2]*dt;
   s.updateProjectiles(dt);
  }
- return {damage,decoyed};
+ return {damage,hull,decoyed};
 }
 if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href){
  if(process.argv.includes('--countermeasures')){
-  for(const id of ['seeker','swarm'])for(const fitted of [false,true]){
-   let damage=0,decoyed=0;
+  for(const id of ['seeker','swarm','snare'])for(const fitted of [false,true]){
+   let damage=0,hull=0,decoyed=0;
    for(let seed=0;seed<100;seed++){
-    const trial=countermeasureTrial(id,fitted,seed);damage+=trial.damage;decoyed+=trial.decoyed;
+    const trial=countermeasureTrial(id,fitted,seed);damage+=trial.damage;hull+=trial.hull;decoyed+=trial.decoyed;
    }
-   console.log(id,{fitted,meanShieldDamage:damage/100,decoyed});
+   console.log(id,{fitted,meanShieldDamage:damage/100,meanHullDamage:hull/100,decoyed});
   }
   process.exit(0);
  }
  const rows=[];
- for(const npc of [undefined,npcFixture()])for(const id of ['seeker','swarm','torpedo'])
+ for(const npc of [undefined,npcFixture()])for(const id of ['seeker','swarm','torpedo','snare'])
   for(const move of [0,...Array.from({length:12},(_,i)=>(i+1)/4),'unboosted','boosted',...Object.keys(steadyFlights)]){
    const options=typeof move==='number'?{lead:move}:steadyFlights[move]??{circle:move};
    for(const cell of missileCells(id,{npc,...options}))rows.push({actor:npc?'NPC':'player',id,move,...cell});
