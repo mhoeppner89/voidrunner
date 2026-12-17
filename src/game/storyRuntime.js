@@ -7,7 +7,7 @@ import {LOCATIONS} from './data.js';
 import {isTutorialActive} from './tutorialCampaign.js';
 import {memoryEncounterOpen} from './careerMemory.js';
 import {formation,snapshot,restoreShip,startBattle} from './careerWaves.js';
-import {normalizeStory,CLERK,ambush,CALL_DELAY,COPY,HOME,READ_SECONDS,RELAY,STORY_LINES,KEY,TAG_READ,WRECKS,MEETING,EXTRACTION,SPOOL,COVER} from './storyCampaign.js';
+import {normalizeStory,storyObjective,CLERK,ambush,CALL_DELAY,COPY,HOME,READ_SECONDS,RELAY,STORY_LINES,KEY,TAG_READ,WRECKS,MEETING,EXTRACTION,SPOOL,COVER} from './storyCampaign.js';
 import {getLanguage,t} from './i18n.js';
 
 function transmit(s,key,name,relation='story-friend',ship){
@@ -522,7 +522,6 @@ export const StoryRuntimeMethods={
         this.storyPaul=undefined;
         if(this.save.player.currentTargetId===ship.id)this.clearTarget();
         this.ui.setObjectiveStrip?.(null);
-        banner(this,'Memento destroyed','Paul’s signal is gone.');
         this.publishCampaignWing();
         if(c.clearedRaid)this.finishAmbush();
         else this.persistSave();
@@ -537,6 +536,7 @@ export const StoryRuntimeMethods={
     },
     finishAmbush(){
         const c=this.save.story.ch1;
+        if(!c.paulDead)transmit(this,'thanks','Paul','story-friend',this.storyPaul);
         depart(this,this.storyPaul);
         this.storyPaul=undefined;
         delete c.paul;
@@ -545,6 +545,7 @@ export const StoryRuntimeMethods={
         delete c.clearedRaid;
         c.step=7;
         this.ui.setObjectiveStrip?.(null);
+        banner(this,c.paulDead?'Paul is dead':'Paul is safe',storyObjective(this.save));
         this.publishCampaignWing();
         this.persistSave();
     },

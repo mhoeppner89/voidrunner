@@ -119,6 +119,22 @@ test('all four ships retain their loadouts and full magazines after hydration',a
         checkFit(career(hydrateSave(JSON.parse(JSON.stringify(s.save)))),options);
     }
 });
+test('the first Gatehouse visit lets the pilot explain the call and ask how Tamsin knew Ada',async()=>{
+    const {save}=await start(chapterBeats[2]);
+    const {start:first,nodes}=storyConversation(save,'tamsin-orl',CLERK);
+    assert.equal(first,'inquiry');
+    assert.ok(Object.values(nodes).every(n=>n.speaker==='tamsin-orl' && !n.radio));
+    const replies=Object.values(nodes).flatMap(n=>n.choices??[]);
+    assert.deepEqual(replies.map(r=>r.next),['face','nightShift']);
+    for(const lang of ['en','de']){
+        assert.match(nodes.inquiry.choices[0].label[lang],/Wanderer/);
+        assert.match(nodes.face.choices[0].label[lang],/mum|Mutter/);
+        assert.match(nodes.nightShift.text[lang],/Ada.*Aron/);
+        assert.match(nodes.lamp.text[lang],/battery|Batterie/);
+        assert.match(nodes.risk.text[lang],/Concord/);
+        assert.match(nodes.unseen.text[lang],/transponder off|ausgeschaltetem Transponder/);
+    }
+});
 test('independent history choices reach the real clerk and family dialogue branches',async()=>{
     for(const loggedByConcord of [true,false]){
         const {save}=await start(chapterBeats[8],{...defaults,loggedByConcord});

@@ -18,7 +18,7 @@ export const chapterBeats = [
     {step:4, label:'Four minutes', description:'Take the header back to Tamsin at Gatehouse Twelve.'},
     {step:5, label:'The flagship', description:'Escape Corne’s fleet in the Mourning Line.'},
     {step:6, label:'The ambush', description:'Answer the demand for the copy and protect Paul through three waves of 2, 2 and 3.'},
-    {step:7, label:'Back at Helix', description:'Talk to Mara about certifying the header.'},
+    {step:7, label:'Back at Helix', description:'Talk to Mara at Helix.'},
     {step:7, part:'briefed', label:'The replacement clerk', description:'Ask about Tamsin at Gatehouse Twelve.'},
     {step:7, part:'tag', label:'Tamsin’s note', description:'Read the marked header on the old relay buoy.'},
     {step:8, label:'Breakwater Jump Point', description:'Disable both courier engines before the jump and collect the key.'},

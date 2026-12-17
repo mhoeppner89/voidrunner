@@ -14,11 +14,13 @@ import {barMessagesAt,refreshMissionOffers} from '../../src/game/missions.js';
 import {COPY,SCRIP,KEY,RELAY,WRECKS,MEETING,EXTRACTION,SPOOL,paulAvailable,storyObjective,storyConversation,finishStoryScene,STORY_LINES} from '../../src/game/storyCampaign.js';
 
 const dt=1/60;
-function rig(save,lines=[]){
+function rig(save,lines=[],banners=[]){
     const s=career(save);
     setLanguage('en');
     s.lines=lines;
+    s.banners=banners;
     s.ui.showPilotLine=(name,line)=>lines.push(line);
+    s.ui.showObjectiveBanner=banner=>banners.push(banner);
     s.persistSave=()=>{checkpointBattle(s);s.checkpointStory();};
     // Keep unrelated traffic and random distress calls out of this fixed-seed sortie.
     s.spawnInitialTraffic=s.updateDynamicEncounters=s.updateDistress=()=>{};
@@ -36,7 +38,7 @@ function reload(s,step){
     const storage=new Map();
     window.localStorage={getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)};
     assert.ok(saveGame(s.save));
-    const next=rig(hydrateSave(JSON.parse(storage.get(SAVE_KEY))),s.lines);
+    const next=rig(hydrateSave(JSON.parse(storage.get(SAVE_KEY))),s.lines,s.banners);
     assert.equal(next.save.story.ch1.step,step);
     assert.equal(next.save.story.ch1.read,s.save.story.ch1.read);
     return next;
@@ -140,12 +142,14 @@ for(const evade of [false,true])test('seed 4242 · skipped tutorial · '+(evade?
     assert.equal(s.lines.filter(l=>l===STORY_LINES.call.text.en).length,1);
     s.dockAt('helix',true);
     s=reload(s,1);
-    assert.equal(talk(s,'mara-vek',1,Number(evade)).includes('strike'),evade);
+    const bar=talk(s,evade?'rin-vek':'mara-vek',1,Number(evade));
+    assert.deepEqual(bar.slice(0,10),['welcome','impatient','playback','conduit','cover','repeat','dorsal','withdraw','hold','mum']);
+    assert.equal(bar.includes('strike'),evade);
     s=reload(s,2);
     assert.ok(await s.launch());
     jump(s,'verge-meridian-point');
     s.dockAt('gatehouse-twelve',true);
-    assert.deepEqual(talk(s,'tamsin-orl',2),['inquiry','lamp']);
+    assert.deepEqual(talk(s,'tamsin-orl',2),['inquiry','face','nightShift','favour','lamp','risk','unseen']);
     s=reload(s,3);
     assert.ok(await s.launch());
     park(s,RELAY);
@@ -212,6 +216,7 @@ for(const evade of [false,true])test('seed 4242 · skipped tutorial · '+(evade?
     assert.equal(s.save.story.ch1.step,6);
     assert.ok(!s.storyGroup);
     assert.equal(s.lines.filter(l=>l===STORY_LINES.leave.text.en).length,1);
+    s.banners.length=0;
     park(s,WRECKS,5800);
     for(let i=0;i<650 && !s.waveOwner;i++)tick(s);
     checkEntry(s,s.ships.filter(h=>h.unmarked && h.hull>0));
@@ -256,6 +261,7 @@ for(const evade of [false,true])test('seed 4242 · skipped tutorial · '+(evade?
     if(evade){
         s.damageShip(s.storyPaul,1e6,'environment',s.storyPaul.position);
         s=reload(s,6);
+        assert.equal(s.banners.length,0);
         assert.ok(s.save.story.ch1.paulDead && !s.storyPaul);
         assert.equal(barMessagesAt(s.save,'rook').some(m=>m.personId==='paul'),false);
         s.save.world.localContractOffersDirty=true;
@@ -271,17 +277,22 @@ for(const evade of [false,true])test('seed 4242 · skipped tutorial · '+(evade?
         tick(s,120);
         assert.notDeepEqual(s.storyPaul.position,start);
         assert.equal(s.save.story.ch1.step,6);
+        assert.equal(s.banners.length,0);
+        assert.ok(!s.lines.includes(STORY_LINES.thanks.text.en));
         tick(s,60);
         assert.equal(s.save.story.ch1.step,7);
     }
     assert.ok(s.save.player.credits>credits);
     for(const key of ['demand','help','engines','pursuit'])assert.equal(s.lines.filter(l=>l===STORY_LINES[key].text.en).length,1,key);
     s=reload(s,7);
+    assert.deepEqual(s.banners,[{kicker:'The Last Call',title:evade?'Paul is dead':'Paul is safe',line:'Talk to Mara at Helix.',ms:6500}]);
+    assert.equal(s.lines.filter(l=>l===STORY_LINES.thanks.text.en).length,evade?0:1);
     assert.equal(s.save.story.ch1.foundScrip,!evade);
     assert.equal(s.save.story.ch1.copySurrendered,evade);
     assert.ok(!paulAvailable(s.save));
     s.dockAt('helix',true);
-    assert.deepEqual(talk(s,'mara-vek',7),['certify']);
+    assert.deepEqual(talk(s,'mara-vek',7),['certify','findTamsin']);
+    assert.equal(storyObjective(s.save),'Ask for Tamsin at Gatehouse Twelve.');
     s=reload(s,7);
     await s.launch();
     jump(s,'verge-meridian-point');
