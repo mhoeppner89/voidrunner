@@ -2896,3 +2896,9 @@ Follow-up: model and integrate transfer berths, orbital depots and lighter traff
 - The real GLB loader freezes local matrices. Re-enabled placement for the support beams, apron and free-flyer equipment, then froze their fitted transforms. Rebuilt 80 distant stations and retained the closed-volume mask digest.
 - The 16 public gate legs to the six surface ports stayed clear. The lighter stayed at least 29.26 m off the pilot axis. The visibility probe recorded 103 visible passes in 4,562 frames without a violation.
 - All 2,564 tests passed. Production install was 2,385,117 bytes. Cold first flight used 15,267,339 bytes, with no request failures. The turntables, elevation overlays, flight captures, hull measurements and Metal and SwiftShader frame times are in output/transfer-berths/index.md.
+
+Follow-up on berth supports and surface landing ports
+- Fitted 143 braced booms to 72 station hulls, including five asteroid quays. Each boom spans 19–29 m and measures 5–7.6 m across. Restored Cairn Yard’s authored utility and cargo berths when the location lists merge. Rebaked 80 distant stations with unchanged closed-face masks.
+- All six surface ports share a single painted mesh beside the original LS-04 apron. Strip 01 has 36 × 64 m clear for the fleet. The longest playable hull is the Atlas Hauler at 54.19 m. Victoria is widest at 27.76 m.
+- Checked 5,952 positions along the mooring slides, 267 dock routes in both directions and all 16 gate approaches to the surface ports. The visibility probe recorded 103 visible passes in 4,562 frames without a violation.
+- All 2,566 tests passed. The build packaged 2,385,118 offline bytes. Cold first flight used 15,353,544 bytes with no request failures. See output/transfer-berths-2/index.md for the station measurements, desktop and phone comparisons and Metal and SwiftShader frame times.

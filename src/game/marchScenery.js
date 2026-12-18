@@ -314,24 +314,3 @@ export function createCometTail(location,sunPosition) {
     }
     root.name='Dust tail';return root;
 }
-
-function paintedMetal(color) {return new THREE.MeshStandardMaterial({color,metalness:.55,roughness:.68,fog:false});}
-function block(parent, material, size, position) {
-    const mesh=new THREE.Mesh(new THREE.BoxGeometry(...size),material);
-    mesh.position.set(...position);parent.add(mesh);return mesh;
-}
-
-export function createSurfacePort(location) {
-    const root=new THREE.Group(), steel=paintedMetal(location.secondary??'#4b5156'), paint=paintedMetal(location.accent??'#e8ded0');
-    const light=new THREE.MeshBasicMaterial({color:0xffd789,fog:false});
-    const radial=new THREE.Vector3(...location.surfaceNormal);
-    root.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),radial);
-    root.position.copy(radial).multiplyScalar(2);
-    block(root,steel,[112,3,80],[0,-2,0]);
-    for(const x of [-48,48])for(const z of [-31,31]){
-        block(root,paint,[3,11,3],[x,4,z]);block(root,light,[4,1.8,4],[x,10,z]);
-    }
-    for(const x of [-24,24])block(root,paint,[25,5,2],[x,.4,-15]);
-    block(root,paint,[18,12,16],[42,5,0]);block(root,steel,[13,5,14],[42,13,0]);
-    return root;
-}

@@ -109,23 +109,25 @@ function truss(root,source,paint,from,to) {
     root.add(beam);
 }
 
-// Find an actual mounting point on the station, including thin rings and
-// asteroid attachments. A nominal station radius can end in empty space.
-function mountingPoint(model,point) {
-    const nearest=new THREE.Vector3(),v=new THREE.Vector3();
-    const inverse=model.matrixWorld.clone().invert(),local=new THREE.Matrix4();
-    let distance=Infinity;
-    model.traverse(o=>{
-        if(!o.isMesh || o.isInstancedMesh || o.userData.stationOccupant)return;
-        local.multiplyMatrices(inverse,o.matrixWorld);
-        const p=o.geometry.attributes.position;
-        for(let i=0;i<p.count;i++){
-            v.fromBufferAttribute(p,i).applyMatrix4(local);
-            const d=v.distanceToSquared(point);
-            if(d<distance){nearest.copy(v);distance=d;}
-        }
-    });
-    return nearest;
+// The master has a 24 m span along +X, 4.02 m across the outside
+// chords and a flared foot. Keep the end plates parallel to the hull.
+function stationBoom(source,paint,type,berth,origin) {
+    const beam=part(source,type==='utility'?'UtilityBoom':'Boom',paint);
+    beam.name=type+' support';
+    beam.position.fromArray(berth.mount).sub(origin);
+    beam.quaternion.copy(berth.rotation);
+    beam.rotateY(-Math.PI/2);
+    beam.scale.set(berth.length/24,berth.width/4.02,berth.width/4.02);
+    return beam;
+}
+
+function createSurfacePort(source,paint,apron) {
+    // The main strip, dispatch building, crane and container yard are one
+    // vertex-occluded mesh. The separate LS-04 apron also serves legacy ports.
+    const port=part(source,'SurfacePort',paint);
+    port.name='Surface port';
+    port.quaternion.copy(apron.quaternion);
+    return port;
 }
 
 export function createTransferFixtures(location,source,time={value:0},station) {
@@ -138,7 +140,6 @@ export function createTransferFixtures(location,source,time={value:0},station) {
         group.scale.setScalar(100/stationVisualSurfaceRadius(location.id));
         group.rotation.y=-stationYaw(location.id);
         group.updateMatrix();
-        station.updateMatrixWorld(true);
     }else{
         const {center,rotation}=freightDepot(location);
         const hub=new THREE.Group();
@@ -154,6 +155,7 @@ export function createTransferFixtures(location,source,time={value:0},station) {
         deck.position.copy(apron.position).sub(origin);
         deck.quaternion.copy(apron.rotation);
         group.add(deck);
+        if(location.surfaceHostId)group.add(createSurfacePort(source,paint,deck));
     }
     for(const type of location.berthClasses){
         if(type==='pad')continue;
@@ -162,11 +164,7 @@ export function createTransferFixtures(location,source,time={value:0},station) {
         module.position.fromArray(berth.fixture).sub(origin);
         module.quaternion.copy(berth.rotation);
         group.add(module);
-        if(station){
-            const from=module.position.clone().addScaledVector(new THREE.Vector3(...berth.outward),rearBeam[type]);
-            const foot=mountingPoint(station,from.clone().applyMatrix4(group.matrix));
-            truss(group,source,paint,from,foot.applyMatrix4(group.matrix.clone().invert()));
-        }
+        if(station)group.add(stationBoom(source,paint,type,berth,origin));
     }
     group.traverse(object=>{
         if(object.matrixAutoUpdate)object.updateMatrix();

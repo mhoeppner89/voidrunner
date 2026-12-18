@@ -1,6 +1,7 @@
 ## Unreleased
 
 - Freighters slide under cargo rails, tankers connect to fuel lines and liners meet passenger gangways at stations. Look for the cyan lights along the docking edge.
+- Short, braced booms now anchor the berths to station hulls. The six surface ports have lighted landing strips, control towers and cargo cranes beside the shuttle pads.
 - At planet ports, small freight shuttles carry containers between an orbital depot and a marked spot beside the landing pad.
 - Target a planet or moon to fly straight to its surface port. Hyperdrive leaves you facing the pad. Keep it locked and slow down to land.
 - On Siltbank, targeting the planet picks your planned stop, then a contract destination, then the nearer pad. You can also choose Siltbank Colony or Netloft Workshop on the map or cycle between them.

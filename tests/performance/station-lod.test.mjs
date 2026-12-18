@@ -61,7 +61,7 @@ test('system files include the fitted transfer berths, both station finishes and
                 geometry.update(Buffer.from(a.buffer,a.byteOffset,a.byteLength));
         }
     }
-    assert.equal(geometry.digest('hex'),'5dc85121d4a7df69069c0a6a4612ff822c563b03bdde7ef866f43b386707e6f8');
+    assert.equal(geometry.digest('hex'),'310f187c2b83a97c0540df2821b64bf15bcd2c38daad04462743acf60fe4a94b');
     const faces=createHash('sha256');
     for(const layout of [...solids.keys()].sort()){
         faces.update(layout+'\0');

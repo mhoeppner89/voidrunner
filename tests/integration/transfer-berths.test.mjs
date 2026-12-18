@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {buildGlbScene} from '../../src/game/glbLoader.js';
 import {Box3, Line3, Quaternion, Vector3} from 'three';
-import {LOCATIONS, locationIdsForSystem} from '../../src/game/data.js';
+import {LOCATIONS, SHIPS, locationIdsForSystem} from '../../src/game/data.js';
 import {MARCH_HULLS} from '../../src/game/marchTrafficData.js';
 import {makeTimetable, stageLighter, stageMarchTraffic, stagesMarchTraffic} from '../../src/game/marchTraffic.js';
 import {npcShipScaleForVariant} from '../../src/game/render.js';
@@ -14,10 +14,11 @@ import {buildStationCollider, segmentStationHit} from '../../src/game/stationCol
 import {takeShipJumpArrival} from '../../src/game/jumpArrival.js';
 import {fleetRoom} from '../../src/game/fleet.js';
 import {lighterRoute} from '../../src/game/transferFlight.js';
-import {freightDepot, getTransferApproach, mooringSeat, mooringShoes} from '../../src/game/transferBerths.js';
+import {freightDepot, getTransferApproach, lighterApron, mooringSeat, mooringShoes} from '../../src/game/transferBerths.js';
 import {createTransferFixtures, transferModule} from '../../src/game/transferModels.js';
 import {career} from '../helpers/crew.mjs';
 import {stationModel} from '../helpers/station-model.mjs';
+import {stationBerth,stationDockRoute,stationPlayerBerths,stationTrafficBerthCount} from '../../src/game/stationTraffic.js';
 
 // Exercise the real loader, including the frozen matrices it gives to parts.
 const bytes=await readFile(new URL('../../assets/models/props/transfer-berths.glb',import.meta.url));
@@ -80,6 +81,88 @@ test('the live station transform seats all three Crosswind classes clear of the 
     assert.deepEqual([...seen].sort(),['cargo','passenger','utility']);
 });
 
+test('each support sits flush on the shipping hull and leaves the dock routes open',()=>{
+    for(const port of Object.values(LOCATIONS)){
+        if(port.kind!=='station'||!port.berthClasses?.some(b=>b!=='pad'))continue;
+        const {id,position}=port,station=stationModel(id);
+        const hull=buildStationCollider(station,position);
+        const group=createTransferFixtures(port,source,undefined,station);
+        station.add(group);
+        station.updateMatrixWorld(true);
+        for(const type of port.berthClasses.filter(type=>type!=='pad')){
+            const key=id+' '+type;
+            const beam=group.getObjectByName(type+' support');
+            const pier=group.getObjectByName(type+' transfer berth');
+            const berth=getTransferApproach(port,type);
+            const base=beam.localToWorld(new Vector3()).add(vector(position));
+            const delta=beam.localToWorld(new Vector3(24,0,0)).add(vector(position)).sub(base);
+            assert.ok(base.distanceTo(vector(berth.mount))<.001,key);
+            assert.ok(pier.getWorldPosition(new Vector3()).add(vector(position)).distanceTo(vector(berth.fixture))<.001,key);
+            assert.ok(delta.length()<=40 && delta.length()<=new Box3().setFromObject(pier.children[0]).getSize(new Vector3()).length(),key);
+            assert.ok(Math.abs(delta.length()-berth.length)<.001 && delta.normalize().dot(vector(berth.outward))>.99999,key);
+            for(const axis of [new Vector3(0,4.02,0),new Vector3(0,0,4.02)]){
+                const width=beam.localToWorld(axis).add(vector(position)).distanceTo(base);
+                assert.ok(width>=4 && width<=8 && Math.abs(width-berth.width)<.001,key);
+            }
+            // Sample the plate, including its perimeter, against the bare
+            // station. A nearby vertex or a clamp on a railing cannot pass.
+            for(const angle of [null,0,1,2,3,4,5,6,7]){
+                const radius=angle===null?0:3.2;
+                const end=beam.localToWorld(new Vector3(0,radius*Math.sin(angle*Math.PI/4),radius*Math.cos(angle*Math.PI/4))).add(vector(position));
+                const start=end.clone().addScaledVector(delta,4);
+                const hit=segmentStationHit(start,end.addScaledVector(delta,-1),hull);
+                assert.ok(Math.abs(hit*5-4)<.15,key+' plate '+angle);
+            }
+        }
+        // Check the additions alone so the largest hauler can be used as
+        // a clearance envelope even along gates reserved for small craft.
+        const fixtures=buildStationCollider(group,position);
+        const routes=stationPlayerBerths(id,5);
+        for(let i=0;i<stationTrafficBerthCount(id);i++)routes.push(stationBerth(id,i,5));
+        for(const route of routes){
+            const points=stationDockRoute(route).map(vector);
+            const direction=points[1].clone().sub(points[0]).normalize();
+            const q=new Quaternion().setFromUnitVectors(new Vector3(0,0,-1),direction);
+            for(let i=1;i<points.length;i++){
+                const line=new Line3(points[i-1],points[i]),steps=Math.ceil(line.distance()/10);
+                for(let j=0;j<=steps;j++)assert.equal(shipVsStation(line.at(j/steps,new Vector3()),q,
+                    'atlas-freighter',npcShipScaleForVariant('atlas-freighter'),fixtures,{}),false,id);
+            }
+        }
+    }
+});
+
+test('one painted landing complex fits the playable fleet and both lighter attitudes at all six pads',()=>{
+    const ground=source.getObjectByName('SurfacePort');
+    assert.equal(ground.children.length,1);
+    const mesh=ground.children[0];
+    assert.ok(mesh.geometry.attributes.uv && mesh.geometry.attributes.color);
+    for(const port of ports.filter(p=>p.surfaceHostId)){
+        const depot=createTransferFixtures(port,source);
+        const deck=depot.getObjectByName('Surface port'),apron=depot.children[1];
+        assert.equal(deck.geometry,mesh.geometry);
+        assert.equal(deck.material,apron.material);
+        assert.ok(deck.quaternion.angleTo(lighterApron(port).rotation)<1e-6);
+        const surface=buildStationCollider(depot,port.position);
+        const route=lighterRoute(port),normal=vector(port.surfaceNormal);
+        for(const attitude of [route.down,route.up]){
+            const q=new Quaternion(...attitude);
+            for(const height of [0,.5,2,5,10,20,40,62]){
+                const point=vector(route.points.at(-1)).addScaledVector(normal,height);
+                assert.equal(shipVsStation(point,q,'lighter',npcShipScaleForVariant('lighter'),surface,{}),false,port.id);
+            }
+        }
+        for(const [id,ship] of Object.entries(SHIPS)){
+            if(ship.npcOnly)continue;
+            const variant=ship.variant??id,scale=npcShipScaleForVariant(variant);
+            const [x,y,z]=SHIP_COLLIDERS[variant].extent.map(n=>n*scale);
+            assert.ok(x<16 && z<31,id);
+            const point=new Vector3(5,2.4+y,0).applyQuaternion(deck.quaternion).add(vector(port.position));
+            assert.equal(shipVsStation(point,deck.quaternion,variant,scale,surface,{}),false,id+' at '+port.id);
+        }
+    }
+});
+
 test('one depot per port, clear of drive drops, pad approaches and local gate legs',()=>{
     assert.equal(ports.filter(p=>p.surfaceHostId).length,6);
     for(const port of ports){
@@ -109,6 +192,7 @@ test('one depot per port, clear of drive drops, pad approaches and local gate le
         const apron=depot.children[1];
         assert.ok(new Box3().setFromObject(apron).getCenter(new Vector3()).distanceTo(apron.position)<1);
         depot.remove(apron);
+        if(port.surfaceHostId)depot.remove(depot.getObjectByName('Surface port'));
         const bounds=new Box3().setFromObject(depot,true).translate(origin);
         assert.ok(bounds.distanceToPoint(center)<.001);
         const reach=bounds.getSize(new Vector3()).length();

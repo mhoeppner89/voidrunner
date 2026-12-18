@@ -1,11 +1,9 @@
 import { Matrix4, Quaternion, Vector3 } from 'three';
 import { LOCATIONS } from './data.js';
+import { TRANSFER_MOUNTS } from './transferMounts.js';
 import { stationBerth, stationModelOffsetZ, stationVisualSurfaceRadius } from './stationTraffic.js';
 import { stationRotatePoint, stationYaw } from './stationOrientation.js';
 
-// These are exterior service approaches. A station keeps its player pad and
-// each cargo class has its own lane, above the station's horizontal hangars.
-const serviceBearing = {utility: -1.25, cargo: -.18, tanker: 1.05, passenger: 2.25, capital: -2.58, pad: 0};
 // Complete the last half unit on the deck before unloading or turning away.
 export function settleOnPad(ship, point) {
     if (!point || Math.hypot(ship.position[0]-point[0],ship.position[1]-point[1],ship.position[2]-point[2]) > .5) return false;
@@ -110,9 +108,32 @@ export function mooringShoes(variant,type) {
     }));
 }
 
+// Distances in metres from the flat hull plate to the receiving crosshead,
+// across the four chords, and from the crosshead to the fixture origin.
+// The utility yoke straddles the crew cabin. Tankers bear on the aft sill.
+const supports = {
+    utility:   {length:19, width:5,   inset:18},
+    cargo:     {length:26, width:6.6, inset:20},
+    tanker:    {length:25, width:6.2, inset:17},
+    passenger: {length:23, width:5.6, inset:10},
+    capital:   {length:29, width:7.6, inset:12},
+};
+
+function stationTransfer(location, type, socket, hullLength) {
+    const id=location.id, scale=stationVisualSurfaceRadius(id)/100;
+    const [x,y,z,nx,ny,nz]=socket;
+    const foot=stationRotatePoint(id,[x*scale,y*scale,z*scale+stationModelOffsetZ(id)]);
+    const outward=unit(stationRotatePoint(id,[nx,ny,nz]));
+    const normal=Math.abs(ny)>.999 ? stationRotatePoint(id,[0,0,1]) : [0,1,0];
+    const {length,width,inset}=supports[type];
+    const mount=foot.map((value,i)=>value+location.position[i]);
+    const fixture=offset(mount,outward,length+inset);
+    return {position:offset(fixture,outward,hullLength/2+12),fixture,outward,rotation:basis(outward,normal),
+        mount, length, width:location.radius<250 ? Math.min(width,6.6) : width};
+}
+
 export function getTransferApproach(location, berthClass, hullLength = 0) {
-    if (!location || !(berthClass in serviceBearing)) return undefined;
-    const bearing = serviceBearing[berthClass] + stationYaw(location.id);
+    if (!location || (berthClass!=='pad' && !Object.hasOwn(supports,berthClass))) return;
     if (location.kind === 'planet') {
         const {center,normal,side,rotation} = freightDepot(location);
         if (berthClass === 'pad') {
@@ -133,20 +154,26 @@ export function getTransferApproach(location, berthClass, hullLength = 0) {
             return {position: berth.pad, fixture: berth.pad, outward:clearBearing(location,berth.gate,outward,hullLength), gate: berth.gate, throat: berth.throat};
         }
     }
+    const socket=TRANSFER_MOUNTS[location.id]?.[berthClass];
+    if(socket)return stationTransfer(location,berthClass,socket,hullLength);
+}
+
+// Patrols stay in their original remote staging area, outside the transfer
+// lanes. Even a station without a capital berth may send out a patrol.
+export function stationPatrolStart(location,hullLength) {
+    const bearing = -2.58 + stationYaw(location.id);
     let outward = unit([Math.sin(bearing), .67, Math.cos(bearing)]);
     const anchor = LOCATIONS[location.placement?.anchorId];
     if (anchor && location.placement.kind === 'asteroid-attached') {
         const normal = unit(location.position.map((n,i) => n - anchor.position[i]));
-        // Approach a quay fixed to rock from its open hemisphere. Preserve the
-        // separate lateral bearings for cranes, couplings and the rescue collar.
+        // Stage on the open side of an asteroid quay.
         const radial = outward.reduce((sum,n,i) => sum + n * normal[i],0);
         outward = unit(outward.map((n,i) => n + Math.max(0,.5-radial) * normal[i]));
     }
     const origin=offset(location.position,stationRotatePoint(location.id,[0,0,1]),stationModelOffsetZ(location.id));
     if(location.id==='blackglass') outward=unit(stationRotatePoint(location.id,[.55,.72,1]));
     outward = clearBearing(location,origin,outward,200);
-    const fixture=offset(origin,outward,stationVisualSurfaceRadius(location.id)+95);
-    return {position:offset(fixture,outward,hullLength/2+12),fixture,outward,rotation:basis(outward,[0,1,0])};
+    return {position:offset(origin,outward,stationVisualSurfaceRadius(location.id)+607+1.5*hullLength),outward};
 }
 
 export function broadsideApproach(berth, variant, type, extent) {

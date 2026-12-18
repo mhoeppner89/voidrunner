@@ -69,7 +69,7 @@ import { createDockMesh } from './locations/drydock.js';
 import {BeaconModels} from './beacons.js';
 import {beaconKind} from './beaconLayout.js';
 import { siteFixtureMesh } from './marchSiteFixtures.js';
-import { createChartedBody,prepareChartedSurface,createRingPlane,createCometTail,createSurfacePort } from './marchScenery.js';
+import { createChartedBody,prepareChartedSurface,createRingPlane,createCometTail } from './marchScenery.js';
 import { TransferModels, createTransferFixtures, addMooringShoes } from './transferModels.js';
 import { LOCATIONS, SUN_POSITION, JUMP_POINT_ACTIVATION_RADIUS, sunPositionForSystem } from './data.js';
 import { createVoxelShipModel, paletteForFaction, shipVariantForRole } from './voxelModels.js';
@@ -1573,9 +1573,6 @@ export class SpaceRenderer {
         if(id===CRUCIBLE){
             this.crucibleView=createCrucible(group,this.touchDevice || this.sceneQuality==='low');
         }
-        else if (location.surfaceHostId) {
-            group.add(createSurfacePort(location));
-        }
         else if (id === DRYDOCK) {
             const dock = createDockMesh(this.touchDevice);
             group.add(dock);
@@ -1596,7 +1593,7 @@ export class SpaceRenderer {
             const fixtures=siteFixtureMesh(id);
             if (fixtures) group.add(fixtures);
         }
-        else if (location.bodyKind && location.kind === 'planet') {
+        else if (location.bodyKind && location.kind === 'planet' && !location.surfaceHostId) {
             const body = createChartedBody(location);
             group.add(body);
             this.worldSurfaceMaterials ??= new Map();
@@ -1623,7 +1620,7 @@ export class SpaceRenderer {
                 group.add(this.paleRing);
             } else if (rings) group.add(createRingPlane(location, rings, sunPositionForSystem(location.systemId)));
         }
-        else if (location.kind === 'planet') {
+        else if (location.kind === 'planet' && !location.surfaceHostId) {
             const planet = new THREE.Mesh(
                 new THREE.SphereGeometry(location.radius, 64, 40),
                 new THREE.MeshStandardMaterial({

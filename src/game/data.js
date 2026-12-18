@@ -327,7 +327,6 @@ const ACTIVITY_SERVICES = Object.freeze({
 });
 const HELIOS_WITH_SYSTEM = Object.fromEntries(Object.entries(HELIOS_LOCATIONS).map(([id, location]) => [id, {
     ...location,
-    berthClasses: HELIOS_BERTH_CLASSES[id],
     systemId: 'helios-verge',
     services: ['station', 'planet'].includes(location.kind) ? FULL_DOCK_SERVICES : ACTIVITY_SERVICES,
 }]));
@@ -463,6 +462,8 @@ export const LOCATIONS = Object.freeze(Object.fromEntries(Object.entries({
         accent:'#ae8963',secondary:'#364453',description:'Restricted gate approach. Maintenance traffic only.',
     },
 }).filter(([id]) => !RETIRED_HELIOS_PORTS.has(id) && !relocatedPortIds.has(id)).map(([id,location])=>[id,{...location,...SECTOR_LEGACY_METADATA[id],
+    // Cairn Yard comes from GALAXY_LOCATIONS, the other Helios ports from HELIOS_WITH_SYSTEM.
+    ...(HELIOS_BERTH_CLASSES[id] ? {berthClasses:HELIOS_BERTH_CLASSES[id]} : {}),
     ...(expansionConcourse[id] ? {
         dockArt: expansionConcourse[id],
         serviceArt: expansionConcourse[id] === id ? id : location.dockArt ?? id,

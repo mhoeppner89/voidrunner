@@ -70,7 +70,7 @@ test('install saves the opening room, portraits and the opening 3D hull rather t
 test('flight caches the prop modules and packed models on first use',async()=>{
  const w=workerFixture();w.online(true);await w.event('install');
  for (const path of ['./src/game/beacons.js','./src/game/beaconLayout.js','./assets/models/props/beacons.glb.gz',
-    './src/game/transferModels.js','./src/game/transferFlight.js','./assets/models/props/transfer-berths.glb.gz',
+    './src/game/transferModels.js','./src/game/transferMounts.js','./src/game/transferFlight.js','./assets/models/props/transfer-berths.glb.gz',
     './assets/models/ships/lighter.glb.gz','./src/game/civilianColliders/lighter.js',
     './src/game/cargoProps.js','./assets/models/props/cargo-salvage.glb.gz']) {
   assert.equal(await w.cache.match(path), undefined);

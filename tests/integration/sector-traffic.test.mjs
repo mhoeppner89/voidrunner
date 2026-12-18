@@ -5,7 +5,7 @@ import {CAPITAL_HULLS} from '../../src/game/capitalHulls.js';
 import {LOCATIONS} from '../../src/game/data.js';
 import {planRoute,SYSTEMS} from '../../src/game/galaxy.js';
 import {MARCH_SERVICES} from '../../src/game/marchTrafficData.js';
-import {settleUnloadedMarchFreight,stageMarchTraffic,stagesMarchTraffic,tickMarchTraffic} from '../../src/game/marchTraffic.js';
+import {settleUnloadedMarchFreight,stageMarchTraffic,stagesMarchTraffic,tickMarchTraffic,transferReleaseDistance} from '../../src/game/marchTraffic.js';
 import {npcShipScaleForVariant} from '../../src/game/render.js';
 import {hydrateSave} from '../../src/game/save.js';
 import {SHIP_COLLIDERS,shipVsStation} from '../../src/game/shipCollision.js';
@@ -13,7 +13,10 @@ import {updateShipAI} from '../../src/game/shipAI.js';
 import {buildStationCollider} from '../../src/game/stationCollision.js';
 import {fieldWorld} from '../helpers/field-world.mjs';
 import {session} from '../helpers/session.mjs';
-import {stationModel} from '../helpers/station-model.mjs';
+import {stationModel,modelGeometry} from '../helpers/station-model.mjs';
+import {createTransferFixtures} from '../../src/game/transferModels.js';
+
+const fittings=modelGeometry('assets/models/props/transfer-berths.glb');
 
 function timetable(game,systemId) {
     game.arena = undefined;
@@ -66,15 +69,24 @@ for (const sectorId of new Set(Object.values(SYSTEMS).filter(s => s.trafficModel
                 const key = [id,shape,!!call.watch].join('/');
                 if (checked.has(key)) continue;
                 checked.add(key);
-                if (!surfaces.has(id)) surfaces.set(id,buildStationCollider(stationModel(id),port.position));
+                if (!surfaces.has(id)) {
+                    const station=stationModel(id);
+                    station.add(createTransferFixtures(port,fittings,undefined,station));
+                    surfaces.set(id,buildStationCollider(station,port.position));
+                }
                 const collider = surfaces.get(id), scale = npcShipScaleForVariant(shape);
                 const normal = new Vector3(...call.berth.outward);
                 const facing = new Quaternion().setFromUnitVectors(new Vector3(0,0,-1),normal);
-                for (const distance of [0,20,80,350,700]) {
+                // Fly the real slide along berth +Z in both directions. The
+                // controller releases the bow only once the ship is clear.
+                const slide=call.berth.facing && new Quaternion(...call.berth.facing);
+                const release=slide ? transferReleaseDistance(call.hull) : 0;
+                for (const distance of [0,3,10,20,40,80,release,350,700]) {
                     const pos = new Vector3(...call.berth.position).addScaledVector(normal,distance);
-                    for (const angle of [0,Math.PI/2,Math.PI]) {
+                    if(slide)assert.equal(shipVsStation(pos,slide,shape,scale,collider,{}),false,key+' broadside at '+distance);
+                    if(distance>=release)for (const angle of [0,Math.PI/2,Math.PI]) {
                         const turn = facing.clone().multiply(new Quaternion().setFromAxisAngle(new Vector3(0,1,0),angle));
-                        assert.equal(shipVsStation(pos,turn,shape,scale,collider,{}),false,key+' at '+distance);
+                        assert.equal(shipVsStation(pos,turn,shape,scale,collider,{}),false,key+' turn at '+distance);
                     }
                     if (id === 'blackglass') assert.ok(pos.distanceTo(new Vector3(...port.position))
                         > port.radius*.82 + SHIP_COLLIDERS[shape].radius*scale,'Blackglass cliff approach');

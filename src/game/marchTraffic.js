@@ -10,7 +10,7 @@ import { loadCivilianCollider, SHIP_COLLIDERS, MARCH_HULL_EXTENTS } from './ship
 import { NPC_CAPITAL_SCALE, npcShipScaleForVariant } from './render.js';
 import { reserveStationDock } from './stationTraffic.js';
 import { lighterRoute } from './transferFlight.js';
-import { getTransferApproach, settleOnPad, broadsideApproach } from './transferBerths.js';
+import { getTransferApproach, settleOnPad, broadsideApproach, stationPatrolStart } from './transferBerths.js';
 import { MARCH_HULLS, MARCH_SERVICES, MARCH_TRAFFIC_CAPS, MARCH_TRAFFIC_SYSTEMS } from './marchTrafficData.js';
 
 const forward = new Vector3(0, 0, -1);
@@ -64,6 +64,7 @@ function transferAt(id, hull, patrol, variant) {
         const outward = unit([.3, .86, -.4]);
         return {position: offset(location.position, outward, location.radius + 160), outward};
     }
+    if(patrol && location.kind==='station')return stationPatrolStart(location,hull.length);
     const berth = getTransferApproach(location, patrol ? 'capital' : hull.berthClass, hull.length);
     if (patrol && berth) return {position: offset(berth.position, berth.outward, 500 + hull.length), outward: berth.outward};
     if(variant && berth?.rotation && location.berthClasses?.includes(hull.berthClass)){
@@ -183,6 +184,9 @@ function escortPositions(call, departure, pos, outward, gateHeading) {
     const formation = watch?.formation ?? (rule && Math.abs(departure) % rule.everyNthDeparture === 0 ? rule.formation : []);
     const frame = gateHeading && new Quaternion().setFromUnitVectors(forward,new Vector3(...gateHeading));
     const side = new Vector3(...outward).cross(new Vector3(0,1,0)).normalize();
+    // A berth on a horizontal deck has a vertical slide axis. Use its
+    // transverse direction so both escorts have distinct staging positions.
+    if(!side.lengthSq() && call.berth.rotation)side.set(1,0,0).applyQuaternion(call.berth.rotation);
     const result = [];
     for (const [row,entry] of formation.entries()) {
         const count = entry.count - Number(!!watch && row === 0);
@@ -209,6 +213,7 @@ function stagingClear(session, pos, radius) {
 }
 
 export const transferSeconds = 12;
+export const transferReleaseDistance = hull => hull.length*.65+55;
 export const civilianCruiseSpeed = hull => hull.berthClass === 'pad' ? 65 : 38;
 
 // Local flight geometry for one timetable call, before traffic separation.
@@ -301,7 +306,7 @@ function stageCall(session, call, departure, token) {
     if (gate && incoming) schedule.run = gateRun(zone,pos,true);
     face(lead, heading);
     if(berth.facing){
-        schedule.releaseDistance=hull.length*.65+55;
+        schedule.releaseDistance=transferReleaseDistance(hull);
         for(let i=0;i<4;i++)lead.rotation[i]=berth.facing[i];
     }
     if (isPad && !incoming && !watch && range === 0)
