@@ -135,16 +135,23 @@ export class GateSkies {
     }
 }
 
-// A single depth-tested sphere stays behind the real frame and nearby ships.
-// Its two sky frames use the same local -Z travel axis as transferGatePose.
-export function createWormhole(gate) {
+// In aperture units the two caps intersect at r=1, z=0. Their centres
+// are +/-2.4 and their radii 2.6, leaving 0.2 of rise on each face.
+const rise=.2, offset=(1-rise*rise)/(2*rise);
+
+// One depth-tested draw behind the real frame and nearby ships. The mesh
+// bounds the rays to trace. Both skies use transferGatePose's -Z travel axis.
+export function createWormhole(gate, membrane=false) {
     const radius=gate.radius*GATE_APERTURE;
     const material=createFlightEffectMaterial({
+        defines:{GATE_MEMBRANE:Number(membrane)},
         uniforms:{
             origin:{value:null},destination:{value:null},
             nearFrame:{value:new THREE.Matrix3()},farFrame:{value:new THREE.Matrix3()},
             viewToPath:{value:new THREE.Matrix3()},aperture:{value:radius},
             state:{value:new THREE.Vector4()},opening:{value:0},
+            eye:{value:new THREE.Vector3(0,0,2)},accent:{value:new THREE.Color(gate.accent)},
+            membrane:{value:Number(membrane)},swell:{value:0},
         },
         transparent:true,depthWrite:false,side:THREE.BackSide,
         vertexShader:`
@@ -183,7 +190,47 @@ export function createWormhole(gate) {
             vec3 skyRay(vec2 bearing,float angle){
                 return vec3(bearing*sin(angle),-cos(angle));
             }
-            void main(){
+            #if GATE_MEMBRANE
+            uniform vec3 eye, accent;
+            uniform float membrane, swell;
+            // Intersect the two ray intervals, including at a grazing angle
+            // where the ray can hit either cap without crossing the plane.
+            vec4 horizon(){
+                vec3 d=normalize(ray);
+                const vec2 centers=vec2(${offset},-${offset});
+                vec2 b=dot(eye,d)+centers*d.z;
+                vec2 det=b*b+1.-dot(eye,eye)-2.*centers*eye.z;
+                vec2 span=sqrt(max(det,vec2(0.)));
+                vec2 enter=-b-span, leave=-b+span;
+                float t=max(enter.x,enter.y);
+                if(min(det.x,det.y)<0. || min(leave.x,leave.y)<max(t,0.))return vec4(0.);
+                vec3 hit=eye+t*d;
+                vec3 normal=normalize(hit+vec3(0.,0.,enter.x>enter.y?centers.x:centers.y));
+                float r=length(hit.xy);
+                float rim=smoothstep(.76,.975,r);
+                float grazing=1.-smoothstep(.16,.43,eye.z/length(eye));
+                float fresnel=1.-clamp(-dot(d,normal),0.,1.);
+                // The centre looks down the pilot's actual sight line. Only
+                // the last fifth of the aperture gathers a wider arc of sky.
+                float time=state.x;
+                vec2 wave=sin(vec2(dot(hit.xy,vec2(4.3,2.1))+time,
+                                   dot(hit.xy,vec2(-2.6,5.7))-time*.81));
+                vec3 through=d*(1.-.72*rim);
+                through.xy+=hit.xy*(.12+.94*rim)+wave*(.009+.028*swell)*(1.-rim);
+                vec3 color=textureCube(destination,farFrame*through).rgb;
+                float reflection=max(grazing,rim*fresnel*fresnel);
+                if(reflection>0.)
+                    color=mix(color,textureCube(origin,nearFrame*reflect(d,normal)).rgb,reflection);
+                // A dark photon band separates the compressed sky from
+                // the charge rail. All of its light stays on the caps.
+                float seam=smoothstep(.968,1.,r);
+                float band=smoothstep(.923,.959,r);
+                color*=mix(1.55+rim*2.7,.065,band);
+                color+=accent*seam*(2.85+1.5*fresnel*fresnel);
+                return vec4(color,1.);
+            }
+            #endif
+            vec4 transit(){
                 vec3 dir=normalize(lensRay.xyz);
                 float time=state.x, charge=state.y, pulse=state.z;
                 bool returning=state.w>=0.;
@@ -200,8 +247,7 @@ export function createWormhole(gate) {
                 vec3 sky=vec3(0.);
                 if(lens<1.)sky=textureCube(origin,nearFrame*ray).rgb*gain;
                 if(lens==0.){
-                    gl_FragColor=vec4(finiteColour(sky+flash),alpha);
-                    return;
+                    return vec4(sky+flash,alpha);
                 }
                 float angle=length(dir.xy);
                 vec2 bearing=dir.xy/max(angle,.0001);
@@ -236,7 +282,23 @@ export function createWormhole(gate) {
                 // the live destination scene up through it. Keep home aft.
                 if(returning && !rear && release>0.)
                     color=mix(color,textureCube(destination,farFrame*ray).rgb,smoothstep(0.,.55,release));
-                gl_FragColor=vec4(finiteColour(mix(sky,color,lens)+flash),alpha);
+                return vec4(mix(sky,color,lens)+flash,alpha);
+            }
+            void main(){
+                #if GATE_MEMBRANE
+                vec4 result=horizon();
+                if(membrane<1.){
+                    vec4 crossing=transit();
+                    // The live local sky remains visible on rays that
+                    // miss the membrane until the crossing covers them.
+                    if(result.a==0.)result=vec4(crossing.rgb,1.-membrane);
+                    else result=mix(crossing,result,membrane);
+                }
+                if(result.a==0.)discard;
+                #else
+                vec4 result=transit();
+                #endif
+                gl_FragColor=vec4(finiteColour(result.rgb),result.a);
             }`,
     });
     const mesh=new THREE.Mesh(new THREE.SphereGeometry(radius,56,36),material);
@@ -319,18 +381,38 @@ export function updateWormholes(flight,jump,arrivalGateId) {
     u.viewToPath.value.setFromMatrix4(matrix.makeRotationFromQuaternion(rotation));
     u.origin.value=returning?remote.texture:local.texture;
     u.destination.value=returning?local.texture:remote.texture;
+    const radius=point.radius*GATE_APERTURE;
+    const eye=u.eye.value.copy(relative).applyQuaternion(active.toPath).multiplyScalar(1/radius);
     // Predict only the light, never the crossing. A pilot who stops or
     // turns away inside the sphere keeps control and the ordinary lens.
     const closing=armed && flight.gateVelocity?sign*relative.fromArray(flight.gateVelocity).dot(axis):0;
-    const lead=closing>0 && active.distance<(point.radius*GATE_APERTURE)**2?Math.abs(axial)/closing:Infinity;
+    const lead=closing>0 && active.distance<radius**2?Math.abs(axial)/closing:Infinity;
     const age=returning && jump?.entrySign?flight.hyperdriveFxProgress*GATE_SETTLE_SECONDS:Infinity;
     const release=returning?THREE.MathUtils.smoothstep(age,.085,GATE_SETTLE_SECONDS):-1;
     const pulse=returning?1-THREE.MathUtils.smoothstep(age,.035,.25):1-THREE.MathUtils.smoothstep(lead,0,GATE_LENS_LEAD);
     const reduced=flight.reducedHyperdriveMotion;
     const charge=armed?1:returning?1-.87*release:.13;
+    // Start the handoff at sphere entry. Dividing by axial distance
+    // shortens it on glancing passes, before the eye reaches either cap.
+    const depth=(1-eye.lengthSq())/Math.max(.00001,eye.z);
+    u.membrane.value=armed?1-Math.max(pulse,THREE.MathUtils.smoothstep(depth,0,.9)):0;
+    // Both variants are warm. Drop the cap intersection entirely once the
+    // crossing fills the view, especially on software WebGL.
+    const membrane=Number(u.membrane.value>0);
+    if(mesh.material.defines.GATE_MEMBRANE!==membrane){
+        mesh.material.defines.GATE_MEMBRANE=membrane;
+        mesh.material.needsUpdate=true;
+    }
+    const sinceEntry=flight.skyTime-(flight.gateEnteredAt??-Infinity);
+    u.swell.value=armed&&!reduced?THREE.MathUtils.smoothstep(sinceEntry,0,.12)*
+        (1-THREE.MathUtils.smoothstep(sinceEntry,.12,.68)):0;
+    // Tighten the proxy outside. The slight overscan covers the chords
+    // between mesh vertices. The exact ray intersection clips the edge.
+    if(armed && active.distance>=radius**2)mesh.scale.set(1.005,1.005,rise+.005);
+    else mesh.scale.setScalar(1);
     u.opening.value=(reduced?.3:1)*(returning?1+release:pulse);
     u.state.value.set(reduced?0:flight.skyTime*.54,charge,reduced?pulse*.3:pulse,release);
     illuminate(active,(reduced?.25:1)*(1-THREE.MathUtils.smoothstep(Math.min(age,lead),.025,.115)));
     mesh.visible=true;
-    flight.insideWormhole=(armed||release===0) && active.distance<(point.radius*GATE_APERTURE*.99)**2;
+    flight.insideWormhole=(armed||release===0) && !u.membrane.value && active.distance<(radius*.99)**2;
 }

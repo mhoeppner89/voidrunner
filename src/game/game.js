@@ -7582,6 +7582,7 @@ export class GameSession extends FieldCollision {
         const inside = distanceSq <= apertureRadius * apertureRadius;
         const entered = this.enteredGateSphere;
         if (inside && !entered) {
+            this.renderer.gateEnteredAt = this.renderer.skyTime;
             this.audio.play('gateEnter');
             // Give the destination archive the rest of the approach to load.
             if (!globalThis.navigator?.connection?.saveData)

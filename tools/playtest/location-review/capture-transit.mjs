@@ -31,7 +31,7 @@ async function strip(page,folder,view,rows,index){
     for(const row of rows){
         if(row.tick%6)continue;
         const t=row.tick/60, file=String(count++).padStart(3,'0')+'.png';
-        const event={[-2.8]:'Sphere entry · hyperActive',[-.2]:'Lens starts',0:'Plane · swap · lens peak',.3:'Control · hyperDrop'}[t];
+        const event={[-2.8]:'Sphere entry · gateEnter',[-.2]:'Lens starts',0:'Plane · swap · gateCross',.3:'Control returns'}[t];
         await page.evaluate(async ([view,t])=>{
             const {passSeconds,approachSeconds}=await import('./transit.js');
             window.reviewMoment(view,(approachSeconds+t)/passSeconds);
@@ -49,7 +49,7 @@ export async function reviewTransit(capture,gateContinuity){
     const browser=await launch();
     const index=['# One gate at 10 fps','',
         'Each strip runs from 1.5 s before sphere entry to 1.5 s after control returns. Read left to right, six frames per row.',
-        'The review pilot flies at constant speed. From arming, sphere entry is at 3.2 s, the plane and lens peak at 6 s, and control and hyperDrop at 6.3 s. In flight the pilot sets the approach speed.',
+        'The review pilot flies at constant speed. From arming, sphere entry is at 3.2 s, the plane and lens peak at 6 s, and control returns at 6.3 s. In flight the pilot sets the approach speed.',
         'The area traces sample the real frame at 60 Hz before cockpit paint. The phone preset uses Chrome touch emulation.','',
         '| Viewport | Route | '+stripViews.map(view=>labels[view]).join(' | ')+' |','| --- | --- | --- | --- | --- |'];
     const frames=[];
