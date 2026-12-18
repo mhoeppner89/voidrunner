@@ -8,10 +8,11 @@ const oreModels = ['Ore1','Ore2','Ore3'];
 const finishes = {CargoS:1, CargoM:2, CargoL:3, Ore1:4, Ore2:4, Ore3:4, Plate:5, Nacelle:5, Rack:5};
 const gold = new THREE.Color(0xffbf50), ice = new THREE.Color(0x87daff), iron = new THREE.Color(0xff5333);
 export const oreModel = id => oreModels[hashString(id) % 3];
+// Only mined pickups use ore lumps. Veins show the mineral, never trade goods.
 export function mineralVein(commodity) {
     switch (commodity) {
-        case 'gold': case 'luxuries': case 'food': return gold;
-        case 'water': case 'medicine': case 'electronics': return ice;
+        case 'gold': return gold;
+        case 'water': case 'ice': return ice;
         default: return iron;
     }
 }
