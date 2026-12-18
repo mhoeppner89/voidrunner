@@ -145,8 +145,16 @@ test('a loaded Hestia must fly through the armed gate before the destination loc
     const arrival=LOCATIONS[gate.destinationLocationId];
     const axis=new Vector3(...arrival.position).normalize(), origin=new Vector3(...arrival.position);
     const axial=()=>new Vector3(...p.position).sub(origin).dot(axis);
-    const cue=sounds.filter(c=>c.id==='hyperActive');
+    const cue=sounds.filter(c=>c.id==='gateEnter');
     assert.equal(cue.length,1);
+    assert.ok(!sounds.some(c=>c.id==='hyperActive'));
+    const swell=sounds.filter(c=>c.id==='gateSwell'),cross=sounds.filter(c=>c.id==='gateCross');
+    assert.equal(swell.length,1);
+    assert.equal(cross.length,1);
+    // The swell starts 1.2 s out at the current closing speed. This pilot
+    // brakes on the final approach, so the plane arrives later, never sooner.
+    const lead=cross[0].time-swell[0].time;
+    assert.ok(lead>=1.2-1/60 && lead<3,lead);
     assert.ok(cue[0].range<=gate.radius*.515 && cue[0].range>gate.radius*.515-2);
     assert.ok(cue[0].time<s.galaxyJump.startedAt);
     assert.equal(p.systemId,arrival.systemId);
@@ -167,7 +175,7 @@ test('a loaded Hestia must fly through the armed gate before the destination loc
     assert.equal(s.galaxyJump,null);
     assert.equal(s.autopilot,false);
     assert.equal(s.save.world.pendingJump,null);
-    assert.equal(sounds.filter(c=>c.id==='hyperDrop').length,1);
+    assert.equal(sounds.filter(c=>c.id==='hyperDrop').length,0,'the crossing carries the arrival');
     assert.equal(p.navTargetId, 'march-breakwater-bastion');
     assert.equal(p.currentTargetId, p.navTargetId);
     s.updateSimulation(step,{});

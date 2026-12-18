@@ -150,6 +150,8 @@ import { SENSOR_CLOSE_VISUAL_RANGE, SENSOR_CONTACT_THRESHOLD, SENSOR_HORIZON, SE
 // Location kinds that carry their own music when you fly near them.
 const MUSIC_REGION_CONTEXT = Object.freeze({ planet: 'planet', field: 'field', rings: 'field', graveyard: 'graveyard' });
 const DEFAULT_GUN_ANCHOR = [0, -.6, -2.8];
+// Seconds before the plane at which the gate swell starts; its recipe peaks here.
+const GATE_SWELL_LEAD = 1.2;
 // These temporaries belong to the short terrain forecast. They must never alias
 // the live ship or a steering vector which the integrator still needs.
 const surfaceTangent = new THREE.Vector3();
@@ -1189,6 +1191,7 @@ export class GameSession extends FieldCollision {
     hyperdriveSpoolStartedAt = 0;
     hyperdriveFxUntil = 0;
     tmpGateNormal = new THREE.Vector3();
+    tmpGateVelocity = new THREE.Vector3();
     tmpGateRelative = new THREE.Vector3();
     // Throttle the ship was holding when the current jump started; restored on
     // every hyperdrive exit so a jump never silently changes the cruise speed.
@@ -3163,7 +3166,8 @@ export class GameSession extends FieldCollision {
         flight.turn = flying && spin ? clamp(Math.hypot(spin[0], spin[1], spin[2]) / 1.4, 0, 1) || 0 : 0;
         flight.yaw = spin ? clamp(spin[1] / 1.2, -1, 1) || 0 : 0;
         flight.shield = stats.shield > 0 ? clamp(this.save.player.shield / stats.shield, 0, 1) || 0 : 1;
-        flight.hyper = this.deploymentActive() || this.hyperdriveFx === 'active' || this.hyperdriveFx === 'gate';
+        // A gate crossing carries its own sound; only passages use the drive bed.
+        flight.hyper = this.deploymentActive() || this.hyperdriveFx === 'active' || (this.hyperdriveFx === 'gate' && !this.galaxyJump?.entrySign);
         flight.dockRoom = this.save.player.dockedAt ? this.ui?.dockTerminal : undefined;
         flight.dockKind = LOCATIONS[this.save.player.dockedAt]?.kind;
         flight.dockId = this.save.player.dockedAt || undefined;
@@ -7495,8 +7499,9 @@ export class GameSession extends FieldCollision {
         this.armedJumpPointId = jumpPoint.id;
         this.armedJumpPointSide = playerPosition.sub(vec(jumpPoint.position)).dot(normal);
         this.renderer.setArmedJumpPoint?.(jumpPoint.id);
+        this.gateSwellPlayed = false;
         this.setHyperdriveStatus(t('GATE LIVE · FLY THROUGH THE APERTURE'), 360000, t('GATE READY'));
-        this.audio.play('hyperSpool');
+        this.audio.play('gateArm');
         return true;
     }
     beginGalaxyGateTransition(jumpPoint, entrySign = 1) {
@@ -7537,7 +7542,7 @@ export class GameSession extends FieldCollision {
             this.save.player.velocity = [0, 0, 0];
             this.save.player.angularVelocity = [0, 0, 0];
             this.audio.play('hyperActive');
-        }
+        } else this.audio.play('gateCross');
         this.setHyperdriveStatus(t(route.kind === 'ungated' ? 'UNCHARTED PASSAGE · {system}' : 'GATE TRANSIT · {system}', { system: SYSTEMS[jump.toSystemId].name }), 3600, t('JUMP IN PROGRESS'));
         // Checkpoint the origin pose. A reload during the blend completes
         // this same transfer once, without replaying the arrival cues.
@@ -7577,14 +7582,16 @@ export class GameSession extends FieldCollision {
         const inside = distanceSq <= apertureRadius * apertureRadius;
         const entered = this.enteredGateSphere;
         if (inside && !entered) {
-            this.audio.play('hyperActive');
+            this.audio.play('gateEnter');
             // Give the destination archive the rest of the approach to load.
             if (!globalThis.navigator?.connection?.saveData)
                 this.renderer.prefetchStationSystem?.(jumpPoint.destinationSystemId, 'low');
         }
         this.enteredGateSphere = inside;
-        if (!crossedPlane)
+        if (!crossedPlane) {
+            this.cueGateSwell(relative, normal, axial, apertureRadius);
             return false;
+        }
         // Evaluate the aperture at the exact point where the movement segment
         // intersects the plane. This remains correct for both a slow crawl and
         // a high-speed pass that ends well beyond the gate in one step.
@@ -7609,10 +7616,21 @@ export class GameSession extends FieldCollision {
             this.audio.play('deny');
             return false;
         }
-        // A single fast movement can span both sphere surfaces.
-        if (!inside && !entered)
-            this.audio.play('hyperActive');
         return this.beginGalaxyGateTransition(jumpPoint, previousAxial < 0 ? 1 : -1);
+    }
+    // The swell is timed to peak as the pilot meets the plane. It plays once,
+    // only when the current course crosses inside the open aperture.
+    cueGateSwell(relative, normal, axial, apertureRadius) {
+        if (this.gateSwellPlayed) return;
+        const velocity = this.tmpGateVelocity.fromArray(this.save.player.velocity);
+        const closing = -velocity.dot(normal) * Math.sign(axial);
+        if (!(closing > 0)) return;
+        const seconds = Math.abs(axial) / closing;
+        if (seconds > GATE_SWELL_LEAD) return;
+        const crossing = relative.addScaledVector(velocity, seconds);
+        if (crossing.lengthSq() > apertureRadius * apertureRadius) return;
+        this.gateSwellPlayed = true;
+        this.audio.play('gateSwell');
     }
     clearCombatDebris(localBoundary = false) {
         if(this.coverSections?.length){
@@ -7830,7 +7848,8 @@ export class GameSession extends FieldCollision {
         if (announce) {
             this.setHyperdriveStatus(t('JUMP COMPLETE · {system}', { system: SYSTEMS[player.systemId].name }), 4400, t('JUMP COMPLETE'));
             this.ui.pushEvent(t('Arrived in {system}.', { system: SYSTEMS[player.systemId].name }), intercepted ? 'warning' : 'success', 5200, t('JUMP COMPLETE'));
-            this.audio.play('hyperDrop');
+            // A gate crossing already sounded at the plane.
+            if (!jump.entrySign) this.audio.play('hyperDrop');
         }
         this.handleTutorialEvent('system-arrived', { systemId: player.systemId, locationId: arrival.id, at: this.save.world.time });
         this.persistSave();

@@ -288,6 +288,30 @@ export const FORGED_SOUNDS = {
   ],
   "group": "flight"
  },
+ "gate-arm": {
+  "files": [
+   "fx/gate-arm-0.mp3"
+  ],
+  "group": "flight"
+ },
+ "gate-enter": {
+  "files": [
+   "fx/gate-enter-0.mp3"
+  ],
+  "group": "flight"
+ },
+ "gate-swell": {
+  "files": [
+   "fx/gate-swell-0.mp3"
+  ],
+  "group": "flight"
+ },
+ "gate-cross": {
+  "files": [
+   "fx/gate-cross-0.mp3"
+  ],
+  "group": "flight"
+ },
  "loop-hyper-tunnel": {
   "files": [
    "fx/loop-hyper-tunnel-0.mp3"

@@ -441,6 +441,66 @@ export default {
             return d.reverb(d.widen(blend([decel, 1], [arrive, 1]), R, 0.7, 140), { time: 1.4, mix: 0.25, seed: 131 });
         },
     },
+    // ---------------------------------------------------------- jump gates
+    // The ring powers up for the pilot: twelve couplings close around it,
+    // faster each time, then the ring settles into a deep hum.
+    'gate-arm': {
+        variants: 1, peak: -4, group: 'flight', sampleRate: 32000, bitrate: '64k',
+        make: (v, R) => {
+            const T = 3, out = d.canvas(T);
+            let at = 0.05;
+            for (let i = 0; i < 12; i += 1) {
+                const relay = blend([strike(R, 0.4, modes(150 + 12 * i, BAR, { t60: 0.22, R, detune: 0.02 }), { hard: 2400 }), 1], [thud(0.16, 120, 58, { sweep: 0.02, tau: 0.04 }), 0.6]);
+                d.place(out, d.lowpass(relay, 4200), at, 0.55 + 0.45 * i / 11, 0.85 * Math.sin(i * Math.PI / 3));
+                at += 0.22 * Math.pow(0.86, i);
+            }
+            const hum = d.mul(d.curve(T, (t) => Math.sin(2 * Math.PI * 55 * t) + 0.5 * Math.sin(2 * Math.PI * 82.6 * t) + 0.3 * Math.sin(2 * Math.PI * 110.3 * t) + 0.12 * Math.sin(2 * Math.PI * 165 * t)), d.line(T, [[0, 0], [1.4, 0.55], [1.7, 1], [T, 0]]));
+            const field = d.mul(d.bandpass(d.noise(T, R, 'pink'), d.line(T, [[0, 280], [1.7, 1300], [T, 800]], 'exp'), 2.5), d.swell(T, 1.7, 2, 1.5));
+            d.place(out, d.widen(blend([d.drive(hum, 2.2), 0.55], [field, 0.5]), R, 0.6), 0, 1);
+            return d.reverb(out, { time: 2, mix: 0.24, seed: 141 });
+        },
+    },
+    // Entering the aperture sphere: the field takes hold of the hull.
+    'gate-enter': {
+        variants: 1, peak: -6, group: 'flight', sampleRate: 32000, bitrate: '48k',
+        make: (v, R) => {
+            const T = 1.8;
+            const sub = d.mul(d.osc(T, d.line(T, [[0, 34], [T, 46]])), d.swell(T, 0.35, 1.5, 2));
+            const glass = d.mul(d.modDelay(d.highpass(d.noise(T, R), 3000), d.curve(T, (t) => 0.004 + 0.003 * Math.sin(2 * Math.PI * 3 * t)), 0.75, 0.7), d.swell(T, 0.3, 2, 2.5));
+            const tone = d.mul(d.sum(d.osc(T, 110), d.scale(d.osc(T, 165.4), 0.6)), d.swell(T, 0.45, 2, 2));
+            return d.reverb(d.widen(blend([sub, 0.6], [glass, 0.75], [d.drive(tone, 1.8), 0.5]), R, 0.8), { time: 1.8, mix: 0.3, seed: 151 });
+        },
+    },
+    // The pull into the throat. Starts at GATE_SWELL_LEAD before the plane and
+    // peaks there (1.2 s). A pilot braking late hears the pull linger and fade.
+    'gate-swell': {
+        variants: 1, peak: -3, group: 'flight', sampleRate: 32000, bitrate: '64k',
+        make: (v, R) => {
+            const T = 2.6, P = 1.2, u = (t) => Math.min(1, t / P);
+            const rise = (shape) => d.curve(T, (t) => t < P ? Math.pow(t / P, shape) : Math.exp(-(t - P) / 0.45));
+            const suck = d.mul(d.bandpass(d.noise(T, R, 'pink'), d.curve(T, (t) => 250 * Math.pow(20, u(t))), 1.2), rise(1.6));
+            const sub = d.mul(d.osc(T, d.curve(T, (t) => 28 + 40 * u(t) * u(t))), rise(2));
+            let phase = 0;
+            const flutter = d.curve(T, (t) => { phase += (4 + 26 * u(t) * u(t)) / d.SR; return 0.65 + 0.35 * Math.sin(2 * Math.PI * phase); });
+            const tones = d.mul(d.lowpass(d.sum(...[110, 164.8, 220].map((f, i) => d.scale(d.osc(T, d.curve(T, (t) => f * Math.pow(1.5, Math.pow(u(t), 1.5))), i === 1 ? 'saw' : 'sine'), i === 1 ? 0.3 : 0.6))), 2400), d.mul(rise(1.6), flutter));
+            return d.fade(d.widen(blend([suck, 1], [sub, 0.6], [tones, 0.65]), R, 0.75), 0.02, 0.3);
+        },
+    },
+    // Through the plane: a pressure hit and a flanged rush down the throat,
+    // then a low chord opens out as the new sky arrives.
+    'gate-cross': {
+        variants: 1, peak: -1, group: 'flight', sampleRate: 44100, bitrate: '80k',
+        make: (v, R) => {
+            const T = 3.4;
+            const whump = thud(1.8, 64, 22, { sweep: 0.35, tau: 0.6, push: 2.4 });
+            const pressure = burst(R, 1.2, { color: 'pink', from: 9000, to: 220, sweep: 0.18, tau: 0.3 });
+            const throat = d.mul(d.comb(d.bandpass(d.noise(2.4, R, 'pink'), d.line(2.4, [[0, 2600], [2.4, 160]], 'exp'), 1.6), 0.0045, 0.55, 0.3), d.perc(2.4, 0.01, 0.55));
+            const bloom = d.mul(d.lowpass(d.sum(d.osc(T, 82.4), d.scale(d.osc(T, 123.5), 0.7), d.scale(d.osc(T, 164.8), 0.5)), 900), d.curve(T, (t) => (1 - Math.exp(-t / 0.15)) * Math.exp(-t / 1.1)));
+            const shear = d.mul(d.modDelay(d.highpass(d.noise(1.6, R), d.line(1.6, [[0, 5200], [1.6, 1800]], 'exp')), d.line(1.6, [[0, 0.0012], [1.6, 0.006]]), 0.7, 0.6), d.perc(1.6, 0.004, 0.32));
+            const mono = d.drive(blend([whump, 0.6], [pressure, 0.9], [throat, 1], [shear, 0.45], [d.drive(bloom, 2), 0.4]), 1.5);
+            return d.reverb(d.widen(mono, R, 0.8, 140), { time: 2.6, mix: 0.3, seed: 161 });
+        },
+    },
     // In-transit bed: a deep fifth under a slowly flanging slipstream.
     'loop-hyper-tunnel': {
         variants: 1, peak: -6, group: 'flight', loop: true,

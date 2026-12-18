@@ -110,6 +110,12 @@ export const SOUND_EVENTS = {
     hyperSpool: { bus: 'cockpit', room: 0.1, space: 0.2, priority: 3, layers: [['hyperSpool', 0.75], ['hyper-charge', 0.8]] },
     hyperActive: { bus: 'cockpit', space: 0.3, spacing: 1.5, duck: [0.4, 0.5, 1.8], muffle: 0.4, priority: 3, layers: [['hyper-engage', 1], ['hyperActive', 0.45]] },
     hyperDrop: { bus: 'cockpit', space: 0.3, spacing: 0.4, duck: [0.55, 0.2, 1], muffle: 0.3, priority: 3, layers: [['hyperDrop', 0.75], ['hyper-exit', 0.9]] },
+    // Jump gates: the ring arms, the field takes hold, the swell peaks at the
+    // plane and the crossing carries the arrival (no separate drop).
+    gateArm: { bus: 'cockpit', room: 0.1, space: 0.2, priority: 3, layers: [['gate-arm', 0.8], ['hyper-charge', 0.3, { rate: 0.7 }]] },
+    gateEnter: { bus: 'cockpit', space: 0.3, spacing: 1.5, priority: 2, layers: [['gate-enter', 0.55]] },
+    gateSwell: { bus: 'cockpit', space: 0.3, spacing: 2, priority: 3, layers: [['gate-swell', 0.85]] },
+    gateCross: { bus: 'cockpit', space: 0.3, spacing: 1.5, duck: [0.4, 0.4, 2.2], muffle: 0.4, priority: 3, layers: [['gate-cross', 0.8]] },
     slipstream: { bus: 'cockpit', room: 0.1, space: 0.2, layers: [['slipstream', 0.9, { vary: 0.06 }]] },
 
     // ----------------------------------------------------------- interface
