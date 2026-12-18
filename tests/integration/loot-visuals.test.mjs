@@ -20,14 +20,14 @@ test('loot appearance uses the best remaining rarity and treats cargo/invalid ra
  for(const rarity of ['common','uncommon','rare','epic','named']){
   const root=createLootVisual({radius:3,position:[0,0,0],lootRarity:rarity},res);
   assert.equal(root.userData.lootFrame.material.color.getHexString(),EQUIPMENT_RARITIES[rarity].color.slice(1));
-  // Rare and better crates add one light beam; the crate itself is unchanged.
+  // Rare and better crates add one pulsing sphere; the crate itself is unchanged.
   const beam=['rare','epic','named'].includes(rarity);
   assert.equal(root.children.length,beam?2:1);assert.equal(root.children[0].children.length,1);
-  if(beam){assert.equal(root.userData.lootBeam.material.color.getHexString(),EQUIPMENT_RARITIES[rarity].color.slice(1));assert.equal(root.userData.lootBeam.material.depthWrite,false);}
+  if(beam){assert.equal(root.userData.lootHalo.material.uniforms.color.value.getHexString(),EQUIPMENT_RARITIES[rarity].color.slice(1));assert.equal(root.userData.lootHalo.material.depthWrite,false);}
   const prize=createLootVisual({radius:3,position:[0,0,0],lootRarity:rarity,prize:true},res);
-  assert.ok(prize.userData.lootBeam.visible);
-  assert.equal(prize.userData.lootBeam.material.color.getHexString(),EQUIPMENT_RARITIES[rarity].color.slice(1));
-  setLootVisualRarity(root,res,'common');assert.equal(root.userData.lootBeam?.visible??false,false,'a downgraded crate drops its beam');
+  assert.ok(prize.userData.lootHalo.visible);
+  assert.equal(prize.userData.lootHalo.material.uniforms.color.value.getHexString(),EQUIPMENT_RARITIES[rarity].color.slice(1));
+  setLootVisualRarity(root,res,'common');assert.equal(root.userData.lootHalo?.visible??false,false,'a downgraded crate drops its sphere');
   assert.ok(root.userData.lootFrame.material.depthTest,'world occlusion stays enabled');
  }
  disposeLootVisualResources(res);
@@ -109,15 +109,15 @@ test('a wreck announces its best surviving item once and ordinary loot stays sil
  assert.deepEqual(sounds,['lootDrop','lootDrop','lootDrop']);
 });
 
-test('settling boxes flicker on independently without dimming a live beam of the same grade',()=>{
+test('settling boxes flicker on independently without dimming a live sphere of the same grade',()=>{
  const res=createLootVisualResources(),node={radius:3,position:[0,0,0],lootRarity:'rare'};
  const flying=createLootVisual(node,res),steady=createLootVisual(node,res);
  for(const [age,lit] of [[0,false],[.4,false],[1.84,true],[1.89,false],[2.5,true]]){
   poseLoot(flying,age,{age},true);
-  assert.equal(flying.userData.lootBeam.visible,lit);
+  assert.equal(flying.userData.lootHalo.visible,lit);
   assert.equal(flying.userData.lootFrame.visible,lit);
-  assert.equal(steady.userData.lootBeam.visible,true);
-  assert.equal(steady.userData.lootBeam.scale.y,1);
+  assert.equal(steady.userData.lootHalo.visible,true);
+  assert.equal(steady.userData.lootHalo.scale.x,steady.userData.lootHalo.userData.radius);
  }
  disposeLootVisualResources(res);
 });

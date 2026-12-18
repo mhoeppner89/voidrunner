@@ -3,13 +3,39 @@ import {COMMODITIES} from './data.js';
 import {EQUIPMENT_RARITIES,RARITY_ORDER} from './equipmentCatalog.js';
 
 const QUALITIES=RARITY_ORDER;
-// Rare and better crates raise a light beam so good drops read from a distance.
-const BEAM_FROM=QUALITIES.indexOf('rare');
-function beamGeometry(){
-    const geometry=new THREE.CylinderGeometry(.32,.32,46,6,1,true);geometry.translate(0,23,0);
-    const position=geometry.getAttribute('position'),alpha=new Float32Array(position.count*4);
-    for(let i=0;i<position.count;i++){alpha.set([1,1,1,Math.max(0,1-position.getY(i)/46)**1.6],i*4);}
-    geometry.setAttribute('color',new THREE.BufferAttribute(alpha,4));return geometry;
+// Rare and better crates sit in a pulsing sphere of their rarity colour, so
+// good drops read from a distance (owner: a sphere, not a light beam).
+const HALO_FROM=QUALITIES.indexOf('rare');
+const haloTime={value:0};
+// A fresnel shell: bright at the limb, nearly clear in front of the crate.
+// The shell breathes in the vertex shader; every grade shares one program.
+function haloMaterial(color,rank){
+    const epic=rank>=QUALITIES.indexOf('epic'), named=QUALITIES[rank]==='named';
+    return new THREE.ShaderMaterial({
+        uniforms:{time:haloTime,color:{value:new THREE.Color(color)},
+            pulse:{value:new THREE.Vector3(named?3.4:epic?2.4:1.6, epic?.09:.06, named?1.25:epic?1.05:.8)}},
+        vertexShader:`
+            uniform float time; uniform vec3 pulse;
+            varying vec3 vNormal, vView; varying float vBeat;
+            void main(){
+                float beat=.5+.5*sin(time*pulse.x);
+                vBeat=beat;
+                vec4 world=modelViewMatrix*vec4(position*(1.+pulse.y*beat),1.);
+                vNormal=normalize(normalMatrix*normal);
+                vView=normalize(-world.xyz);
+                gl_Position=projectionMatrix*world;
+            }`,
+        fragmentShader:`
+            uniform vec3 color; uniform vec3 pulse;
+            varying vec3 vNormal, vView; varying float vBeat;
+            void main(){
+                float facing=abs(dot(normalize(vNormal),normalize(vView)));
+                float rim=1.-facing; rim*=rim;
+                float glow=(.05+.75*rim)*(.55+.45*vBeat)*pulse.z;
+                gl_FragColor=vec4(color*glow,1.);
+            }`,
+        transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false,
+    });
 }
 export function highestLootRarity(contents=[]){
     let best=0;
@@ -45,14 +71,14 @@ export function createLootVisualResources(){
     const rock=new THREE.IcosahedronGeometry(1.19);
     const hull=new THREE.MeshStandardMaterial({color:0x283846,roughness:.7,metalness:.65});
     const stone=new THREE.MeshStandardMaterial({color:0x72695d,roughness:.96});
-    const beam=beamGeometry();
+    const halo=new THREE.IcosahedronGeometry(1,3);
     const qualities=new Map(QUALITIES.map((rarity,rank)=>[rarity,{
         frame:new THREE.LineBasicMaterial({color:EQUIPMENT_RARITIES[rarity].color,toneMapped:false}),
-        beam:new THREE.MeshBasicMaterial({color:EQUIPMENT_RARITIES[rarity].color,vertexColors:true,transparent:true,opacity:rank>=QUALITIES.indexOf('epic')?.55:.38,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}),
+        halo:haloMaterial(EQUIPMENT_RARITIES[rarity].color,rank),
     }]));
-    const materials=[...qualities.values()].flatMap(q=>q.beam?[q.frame,q.beam]:[q.frame]);
-    for(const resource of [...Object.values(boxes),rock,edges,hull,stone,beam,...materials])resource.userData.shared=true;
-    return {boxes,rock,edges,hull,stone,beam,qualities};
+    const materials=[...qualities.values()].flatMap(q=>[q.frame,q.halo]);
+    for(const resource of [...Object.values(boxes),rock,edges,hull,stone,halo,...materials])resource.userData.shared=true;
+    return {boxes,rock,edges,hull,stone,halo,qualities};
 }
 export function setLootVisualRarity(root,resources,rarity){
     const quality=resources.qualities.get(rarity)??resources.qualities.get('common');
@@ -60,17 +86,29 @@ export function setLootVisualRarity(root,resources,rarity){
     root.userData.lootRarity=resources.qualities.has(rarity)?rarity:'common';
     root.userData.ink=root.userData.lootNode.commodity ? commodityPaint(root.userData.lootNode.commodity)
         : root.userData.lootRarity==='common' ? plain : quality.frame.color;
-    let beam=root.userData.lootBeam;
-    if(resources.beam && (root.userData.lootNode?.prize || QUALITIES.indexOf(rarity)>=BEAM_FROM)){
-        if(!beam){beam=new THREE.Mesh(resources.beam,quality.beam);beam.raycast=()=>{};beam.renderOrder=2;root.add(beam);root.userData.lootBeam=beam;}
-        beam.material=quality.beam;beam.visible=true;
-    }else if(beam)beam.visible=false;
+    let halo=root.userData.lootHalo;
+    if(resources.halo && (root.userData.lootNode?.prize || QUALITIES.indexOf(rarity)>=HALO_FROM)){
+        if(!halo){
+            halo=new THREE.Mesh(resources.halo,quality.halo);halo.raycast=()=>{};halo.renderOrder=2;
+            root.add(halo);root.userData.lootHalo=halo;sizeHalo(root);
+        }
+        halo.material=quality.halo;halo.visible=true;
+    }else if(halo)halo.visible=false;
+}
+// The shell clears the crate's corners by a third of its half-diagonal.
+function sizeHalo(root){
+    const halo=root.userData.lootHalo;
+    if(!halo)return;
+    const [x,y,z]=sizes[root.userData.container??'CargoS'];
+    halo.userData.radius=Math.hypot(x,y,z)*.5*1.35;
+    halo.scale.setScalar(halo.userData.radius);
 }
 export function setContainer(root,kind) {
     const data=root.userData;
     data.container=kind;
     data.lootBody.geometry=data.lootPaint.boxes[kind];
     data.lootFrame.scale.fromArray(sizes[kind]);
+    sizeHalo(root);
 }
 export function createLootVisual(node,resources){
     const root=new THREE.Group(),body=new THREE.Mesh(resources.boxes.CargoS,resources.hull);
@@ -83,23 +121,20 @@ export function createLootVisual(node,resources){
     setLootVisualRarity(root,resources,node.lootRarity);
     return root;
 }
-// Epic and legendary beams breathe; shared materials, so one write per grade.
-export function pulseLootBeams(resources,time){
-    for(const [rarity,quality] of resources.qualities){
-        if(!quality.beam||QUALITIES.indexOf(rarity)<QUALITIES.indexOf('epic'))continue;
-        const fast=rarity==='named';quality.beam.opacity=(fast?.5:.42)+(fast?.22:.14)*Math.sin(time*(fast?4.2:2.6));
-    }
+// Every grade's shell shares one clock. Epic and legendary pulse faster.
+export function pulseLootHalos(resources,time){
+    haloTime.value=time;
 }
 export function disposeLootVisualResources(resources){
     if(!resources)return;
-    for(const resource of [...Object.values(resources.boxes),resources.rock,resources.edges,resources.hull,resources.stone,resources.beam,...[...resources.qualities.values()].flatMap(q=>q.beam?[q.frame,q.beam]:[q.frame])])resource?.dispose();
+    for(const resource of [...Object.values(resources.boxes),resources.rock,resources.edges,resources.hull,resources.stone,resources.halo,...[...resources.qualities.values()].flatMap(q=>[q.frame,q.halo])])resource?.dispose();
     resources.qualities.clear();
 }
 
-// Tumble the box inside the marker so the beam stays upright. Materials are
-// shared by rarity, so switch and grow the beam on its own mesh.
+// Tumble the box inside the marker. Materials are shared by rarity, so
+// switch and grow the shell on its own mesh.
 export function poseLoot(root,time,launch,blast=false) {
-    const {lootFrame,lootBeam,lootBody,lootNode,lootRarity}=root.userData;
+    const {lootFrame,lootHalo,lootBody,lootNode,lootRarity}=root.userData;
     if (lootNode.container && root.userData.container!==lootNode.container) setContainer(root,lootNode.container);
     if(!launch){
         root.rotation.set(time*.055,time*.085,time*.025);
@@ -117,8 +152,10 @@ export function poseLoot(root,time,launch,blast=false) {
     const onset=age-(blast?1.8:1.05);
     const lit=onset>=0 && !(onset>.055 && onset<.12 || onset>.2 && onset<.24);
     lootFrame.visible=lit;
-    if(lootBeam){
-        lootBeam.visible=lit && (lootNode.prize || QUALITIES.indexOf(lootRarity)>=BEAM_FROM);
-        lootBeam.scale.y=Math.min(1,Math.max(0,onset*3.4));
+    if(lootHalo){
+        lootHalo.visible=lit && (lootNode.prize || QUALITIES.indexOf(lootRarity)>=HALO_FROM);
+        // The shell swells out of the crate as its lights come on.
+        const grow=Math.min(1,Math.max(0,onset*3.4));
+        lootHalo.scale.setScalar(lootHalo.userData.radius*(.35+.65*grow*(2-grow)));
     }
 }

@@ -15,7 +15,7 @@ import {PickupFx,createEscapePod,posePod} from './pickupFx.js';
 import {PASSIVE_MARKER, syncSurveyMarkers} from './surveyMarkers.js';
 import {POD_BURN} from './pickupLaunch.js';
 import {CargoProps,CargoInstances,SALVAGE_MODELS,mineralVein,oreModel} from './cargoProps.js';
-import {poseLoot,pickupContainer,createLootVisualResources,createLootVisual,setLootVisualRarity,disposeLootVisualResources,pulseLootBeams} from './lootVisuals.js';
+import {poseLoot,pickupContainer,createLootVisualResources,createLootVisual,setLootVisualRarity,disposeLootVisualResources,pulseLootHalos} from './lootVisuals.js';
 import {FLEET_EQUIPMENT,equipmentHullId,droneDock} from './fleetEquipmentData.js';
 import {applyCustomShipPaint,hasCustomPaintSurface} from './customShipPaint.js';
 import {editablePaint} from './paintDesign.js';
@@ -6512,7 +6512,7 @@ export class SpaceRenderer {
             mesh.instanceMatrix.needsUpdate=true;
         }
         for(const mesh of this.combatLootMeshes?.values()??[])if(mesh.userData.derelictEffect?.object.visible)mesh.userData.derelictVents?.update(dt);
-        if(this.combatLootResources)pulseLootBeams(this.combatLootResources,this.skyTime??0);
+        if(this.combatLootResources)pulseLootHalos(this.combatLootResources,this.skyTime??0);
         this.updatePdcTracers(dt);
         this.updateRailPlumes(dt);
         for(const beam of this.combatBeams?.values() ?? []) {
