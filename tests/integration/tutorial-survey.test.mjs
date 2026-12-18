@@ -1,4 +1,7 @@
 import test from 'node:test';
+import {readFile} from 'node:fs/promises';
+import {syncSurveyMarkers, PASSIVE_MARKER} from '../../src/game/surveyMarkers.js';
+import {KIND} from '../../src/game/shipDamageFx.js';
 import assert from 'node:assert/strict';
 import * as THREE from '../../vendor/three.module.min.js';
 import {tutorialFixture} from '../helpers/tutorial.mjs';
@@ -35,7 +38,7 @@ test('short jumps enforce the strict 2000 km boundary, alignment, real cover and
  s.toggleHyperdrive();assert.equal(s.autopilot,true);s.selectTarget('location','vesper');assert.equal(s.autopilot,false);assert.equal(s.hyperdriveWaypoint,undefined);assert.equal(save.player.currentTargetId,'vesper');
  save.player.currentTargetId=marker.id;s.activeInstanceId='shardbelt';assert.equal(s.tutorialLocalWaypoint(),undefined);
 });
-test('a stalled pilot who changed target is nudged to reselect the survey star before jumping',()=>{
+test('a stalled pilot who changed target is nudged to reselect the survey marker before jumping',()=>{
  const {session:s,save,marker}=surveyFlight(3000);save.player.currentTargetId='paul';assert.match(s.tutorialFlightGuidance().text,/Select the highlighted marker/);
  save.player.currentTargetId=marker.id;assert.match(s.tutorialFlightGuidance().text,/engage HYPERDRIVE/);
 });
@@ -56,7 +59,7 @@ test('survey visits need less than 100 km, accept speed and catch swept flybys o
  assert.equal(s.updateTutorialSurveyProgress(),true);assert.equal(quest.flags.surveyIndex,2);
  const third=s.tutorialFieldTarget();p.position=[...third.position];s.autopilot=true;assert.equal(s.updateTutorialSurveyProgress(),false);assert.equal(quest.stepId,'survey-graveyard');
 });
-test('all survey stars and their 500 km drop points are clear of actual wreck collision surfaces',()=>{
+test('all survey markers and their 500 km drop points are clear of actual wreck collision surfaces',()=>{
  const {session:s,save,quest}=surveyFlight();s.graveyard=generateGraveyardPieces(save.world.seed);s.activeFieldObstacles=GameSession.prototype.activeFieldObstacles;const obstacles=s.activeFieldObstacles();s.forEachObstacleAlongSegment=(a,b,fn)=>{for(const obstacle of obstacles)if(fn(obstacle))break;};s.lineBlocked=GameSession.prototype.lineBlocked;
  let previous;
  for(let i=0;i<5;i++){
@@ -120,15 +123,99 @@ test('both languages explain genuine transponder controls and station access mat
  }
  const {session:s}=tutorialFixture();for(const location of Object.values(LOCATIONS).filter(l=>l.kind==='station'))assert.notEqual(s.darkDockPolicy(location.id),'deny',location.id);assert.equal(s.darkDockPolicy('helix'),'syndicate');
 });
-test('survey star keeps fighter-sized world dimensions and leaves distant navigation to the HUD',()=>{
- const r=Object.create(SpaceRenderer.prototype);r.scene=new THREE.Scene();r.camera=new THREE.PerspectiveCamera(70,1.6,.1,200000);r.viewportHeight=800;r.skyTime=0;r.setMissionMarker({position:[0,0,-1000]});
- const mesh=r.missionMarker.children[0],geometry=mesh.geometry,scale=r.missionMarker.scale.x,opacity=mesh.material.opacity;
- geometry.computeBoundingBox();assert.equal(geometry.boundingBox.getSize(new THREE.Vector3()).y*scale,6);
- const projectedHeight=()=>{r.camera.updateMatrixWorld();return new THREE.Vector3(0,scale,r.missionMarker.position.z).project(r.camera).y-new THREE.Vector3(0,-scale,r.missionMarker.position.z).project(r.camera).y;};
- const nearHeight=projectedHeight();r.setMissionMarker({position:[0,0,-2000]});assert.equal(r.missionMarker.scale.x,scale);assert.ok(Math.abs(projectedHeight()/nearHeight-.5)<1e-6);assert.ok(mesh.material.opacity<opacity);
- r.setMissionMarker({position:[0,0,-1000]});r.skyTime=.35;r.camera.rotation.set(.2,.3,0);r.updateMissionMarker();assert.equal(r.missionMarker.scale.x,scale);assert.notEqual(mesh.material.opacity,opacity);assert.ok(r.missionMarker.quaternion.equals(r.camera.quaternion));
- r.reducedHyperdriveMotion=true;r.updateMissionMarker();const still=mesh.material.opacity;r.skyTime=9;r.updateMissionMarker();assert.equal(mesh.material.opacity,still);
- const {session:s}=tutorialFixture('survey-graveyard');s.save.player.dockedAt=undefined;const target=s.ensureTutorialFieldTarget();r.camera.position.fromArray(LOCATIONS.vesper.position);r.setMissionMarker(target);assert.equal(r.missionMarker.visible,false,'no star visible from Vesper');assert.equal(s.save.player.currentTargetId,target.id,'distant target remains selected');
- r.camera.position.fromArray(target.position).add(new THREE.Vector3(0,0,500));r.updateMissionMarker();assert.equal(r.missionMarker.visible,true);assert.equal(mesh.geometry,geometry);r.setMissionMarker();assert.equal(r.missionMarker.visible,false);
- geometry.dispose();mesh.material.dispose();
+test('SV-12 keeps its authored dimensions, spin axis, HUD range and pooled jets', async t => {
+    const {session:s,marker} = surveyFlight();
+    const view = Object.assign(Object.create(SpaceRenderer.prototype), {
+        scene:new THREE.Scene(), camera:new THREE.PerspectiveCamera(), systemId:'helios-verge', skyTime:0,
+        locationMeshes:new Map(), surveyMissions:[],
+    });
+    const bitmap = globalThis.createImageBitmap;
+    globalThis.createImageBitmap = async () => ({width:512,height:512});
+    t.after(() => { globalThis.createImageBitmap = bitmap; view.disposeObject(view.scene); });
+    const requests = t.mock.method(globalThis,'fetch',async url => new Response(await readFile(new URL(url))));
+    syncSurveyMarkers(view);
+    assert.equal(requests.mock.callCount(),0,'no survey download for ordinary departures');
+    for (const kind of ['asteroid','wreck']) {
+        view.setMissionMarker({...marker,kind});
+        syncSurveyMarkers(view);
+        assert.equal(requests.mock.callCount(),0,kind);
+    }
+    view.setMissionMarker(marker);
+    view.camera.position.fromArray(LOCATIONS.vesper.position);
+    syncSurveyMarkers(view);
+    const batch = view.surveyMarkers;
+    await batch.ready;
+    syncSurveyMarkers(view);
+    const {mesh} = batch;
+    assert.ok(mesh.isInstancedMesh && mesh.geometry.index.count / 3 <= 1200);
+    assert.equal(mesh.visible,false);
+    assert.equal(s.save.player.currentTargetId,marker.id,'distant target remains selected');
+    const points = mesh.geometry.attributes.position;
+    let ring = 0, core = 0, tip = 0;
+    for (let i=0; i<points.count; i++) {
+        const radius = Math.hypot(points.getX(i),points.getZ(i)), y = points.getY(i);
+        if (Math.abs(y-.43)<1e-4) ring = Math.max(ring,radius);
+        if (Math.abs(y-1.34)<1e-4) core = Math.max(core,radius);
+        tip = Math.max(tip,y);
+    }
+    assert.ok(Math.abs(core-3.5)<1e-4 && Math.abs(ring-5.5)<1e-4 && Math.abs(tip-3.22-7)<1e-4);
+    const pose = () => { const matrix = new THREE.Matrix4(); mesh.getMatrixAt(0,matrix); return matrix; };
+    const emissions = [], fx = {emit(kind,pos,vel){emissions.push({kind,pos:pos.clone(),vel:vel.clone()});}};
+    const near = () => view.camera.position.fromArray(marker.position).addScalar(250);
+    near();
+    syncSurveyMarkers(view,fx);
+    assert.ok(mesh.visible && mesh.count === 1);
+    const start = pose();
+    view.camera.rotation.set(.6,.4,.2);
+    syncSurveyMarkers(view,fx);
+    assert.ok(pose().equals(start),'the probe never billboards');
+    const jetAt = batch.slots[0].nextPuff;
+    assert.ok(jetAt >= 3 && jetAt <= 5);
+    view.skyTime = jetAt;
+    syncSurveyMarkers(view,fx);
+    const spun = pose();
+    assert.ok(!spun.equals(start));
+    assert.deepEqual(spun.elements.slice(4,7),start.elements.slice(4,7),'fixed spin axis');
+    assert.ok(Math.abs(spun.getMaxScaleOnAxis()-1)<1e-6);
+    assert.equal(emissions.length,4);
+    for (const {kind,pos,vel} of emissions) {
+        assert.equal(kind,KIND.coldGas);
+        assert.ok(pos.equals(emissions[0].pos));
+        const normal = pos.clone().sub(new THREE.Vector3(...marker.position));
+        assert.ok(Math.abs(normal.length()-6.88)<1e-5 && normal.angleTo(vel)<1e-6);
+    }
+    view.skyTime = batch.slots[0].nextPuff;
+    assert.ok(view.skyTime-jetAt >= 3 && view.skyTime-jetAt <= 5);
+    view.camera.position.fromArray(marker.position).z += 2000;
+    syncSurveyMarkers(view,fx);
+    assert.ok(mesh.visible && Math.abs(pose().getMaxScaleOnAxis()-1)<1e-6);
+    assert.equal(emissions.length,4,'no distant jets');
+    near();
+    view.reducedHyperdriveMotion = true;
+    view.skyTime += 30;
+    syncSurveyMarkers(view,fx);
+    assert.ok(pose().equals(start) && batch.clock.value === 0 && emissions.length === 4);
+    view.setMissionMarker();
+    syncSurveyMarkers(view);
+    assert.equal(mesh.visible,false);
+
+    view.systemId = 'hushstep';
+    const proxy = new THREE.Group();
+    view.locationMeshes.set(PASSIVE_MARKER,{surveyProxy:proxy});
+    view.camera.position.fromArray(LOCATIONS[PASSIVE_MARKER].position).z += 200;
+    const job = {kind:'survey',destination:'hushstep:work-deadwater-service-drift'};
+    view.surveyMissions.push(job,job,{kind:'survey',destination:PASSIVE_MARKER});
+    syncSurveyMarkers(view);
+    assert.equal(proxy.visible,false);
+    assert.equal(batch.count,2,'a single probe per site, even with repeated jobs');
+    assert.equal(mesh.count,2,'the nearby passive marker and survey share a draw');
+    view.surveyMissions.length = 0;
+    syncSurveyMarkers(view);
+    assert.equal(mesh.count,1);
+    view.systemId = 'triskel';
+    view.surveyMissions.push({kind:'survey',destination:'triskel:sample-buoy'});
+    syncSurveyMarkers(view);
+    assert.equal(batch.count,0,'the sample buoy has its own hardware');
+    assert.equal(mesh.visible,false);
+    assert.equal(requests.mock.callCount(),1);
 });

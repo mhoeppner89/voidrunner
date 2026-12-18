@@ -273,10 +273,10 @@ Object.assign(TUTORIAL_TRANSLATIONS, {
 });
 
 Object.assign(TUTORIAL_TRANSLATIONS, {
- 'Fly within 100 km of each survey star.':'Nähere dich jedem Kartierungsstern auf unter 100 km.',
- 'Fly alone to Mourning Line. Fly within 100 km of each survey star to chart it.':'Fliege allein zur Mourning Line. Nähere dich jedem Kartierungsstern auf unter 100 km.',
- 'Aim at the survey star and engage HYPERDRIVE.':'Richte dein Schiff auf den Kartierungsstern und aktiviere HYPERDRIVE.',
- 'Fly within 100 km of the survey star.':'Nähere dich dem Kartierungsstern auf unter 100 km.',
+ 'Fly within 100 km of each survey marker.':'Nähere dich jedem Vermessungsmarker auf unter 100 km.',
+ 'Fly alone to Mourning Line. Fly within 100 km of each survey marker to chart it.':'Fliege allein zur Mourning Line. Nähere dich jedem Vermessungsmarker auf unter 100 km.',
+ 'Aim at the survey marker and engage HYPERDRIVE.':'Richte dein Schiff auf den Vermessungsmarker und aktiviere HYPERDRIVE.',
+ 'Fly within 100 km of the survey marker.':'Nähere dich dem Vermessungsmarker auf unter 100 km.',
  'Fly within 100 km of the star. Local jumps need over 2,000 km.':'Nähere dich dem Stern auf unter 100 km. Lokale Sprünge brauchen mehr als 2.000 km Abstand.',
  'WITHIN 100 KM':'AUF UNTER 100 KM NÄHERN',
  'Open the left ship monitor, choose Flight and switch the transponder OFF. Enter the marked carrier hangar, lower thrust and do not fire.':'Öffne den Schiffsmonitor links, wähle Flug und schalte den Transponder AUS. Fliege in den markierten Trägerhangar, nimm den Schub zurück und halte das Feuer.',

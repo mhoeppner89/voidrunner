@@ -12,6 +12,7 @@ import {pixelRenderSize} from './retroDisplay.js';
 import {createAsteroidTerrain, activateAsteroidTerrain, SHARDBELT_VISIBILITY_RANGE} from './asteroidTerrain.js';
 import {createAsteroidFragmentMaterials, ASTEROID_FINISH_PALETTES,configureAsteroidShadows} from './asteroidMaterials.js';
 import {PickupFx,createEscapePod,posePod} from './pickupFx.js';
+import {PASSIVE_MARKER, syncSurveyMarkers} from './surveyMarkers.js';
 import {POD_BURN} from './pickupLaunch.js';
 import {poseLoot,createLootVisualResources,createLootVisual,setLootVisualRarity,disposeLootVisualResources,pulseLootBeams} from './lootVisuals.js';
 import {FLEET_EQUIPMENT,equipmentHullId,droneDock} from './fleetEquipmentData.js';
@@ -1575,7 +1576,13 @@ export class SpaceRenderer {
             if(id==='sidereal:the-veil'){
                 this.veil=createVeil(this.touchDevice);
                 group.add(this.veil.userData.beacon,this.veil);
-            }else group.add(this.beaconModel(beaconKind(id), location, group));
+            }else{
+                const beacon=this.beaconModel(beaconKind(id), location, group);
+                group.add(beacon);
+                // Deadwater's passive marker shows the survey probe instead,
+                // once its batch is ready. The beacon stays as the fallback.
+                if (id === PASSIVE_MARKER) group.surveyProxy = beacon;
+            }
             const fixtures=siteFixtureMesh(id);
             if (fixtures) group.add(fixtures);
         }
@@ -3893,6 +3900,7 @@ export class SpaceRenderer {
             }
         });
         if(damageFx && this.pickupFx)this.pickupFx.update(dt,damageFx);
+        syncSurveyMarkers(this,damageFx);
         damageFx?.end();
         // Every current ID is in the map now. An equal-count replacement
         // leaves an extra old entry until this sweep removes it.
@@ -4925,32 +4933,8 @@ export class SpaceRenderer {
         return true;
     }
     setMissionMarker(marker) {
-        if(!this.missionMarker && marker){
-            this.missionMarker=new THREE.Group();
-            const material=new THREE.MeshBasicMaterial({color:0xffd56a,depthTest:false,depthWrite:false,transparent:true,opacity:.85,toneMapped:false,fog:false});
-            const shape=new THREE.Shape();
-            [[0,1],[.16,.22],[.75,0],[.16,-.22],[0,-1],[-.16,-.22],[-.75,0],[-.16,.22]].forEach(([x,y],i)=>i?shape.lineTo(x,y):shape.moveTo(x,y));shape.closePath();
-            const star=new THREE.Mesh(new THREE.ShapeGeometry(shape),material);star.renderOrder=50;
-            this.missionMarker.add(star);
-            this.scene.add(this.missionMarker);
-        }
-        if(!this.missionMarker)return;
-        this.missionMarker.userData.active=Boolean(marker);
-        if(marker)this.missionMarker.position.fromArray(marker.position);
-        this.updateMissionMarker();
-    }
-    updateMissionMarker(){
-        const marker=this.missionMarker;if(!marker)return;
-        const distance=this.camera.position.distanceTo(marker.position);
-        // A six-kilometre beacon is roughly half a Talon's span. Never
-        // enlarge it to preserve screen pixels: distant navigation uses the
-        // independent radar contact and HUD target brackets instead.
-        marker.visible=marker.userData.active&&distance>2&&distance<2500;
-        if(!marker.visible)return;
-        const pulse=this.reducedHyperdriveMotion?0:Math.sin((this.skyTime??0)*3.4);
-        marker.quaternion.copy(this.camera.quaternion);
-        marker.scale.setScalar(3);
-        marker.children[0].material.opacity=(.8+pulse*.18)*(1-THREE.MathUtils.smoothstep(distance,1500,2500));
+        // Mining claims and black boxes already have their own physical targets.
+        this.missionMarker = marker?.kind === 'waypoint' ? marker : undefined;
     }
     setTarget(targetId, asteroidId, wreckId, locationId, pickupId) {
         this.targetId = targetId;
@@ -7851,7 +7835,6 @@ export class SpaceRenderer {
         if (this.resizePending) this.applyResize();
         this.updateWorldVisuals();
         if(this.gateSkies) updateWormholes(this,this.gateJump,this.arrivalGateId);
-        this.updateMissionMarker();
         // Keep the atmosphere shells' camera-distance uniform fresh so the
         // near-field dome fade tracks the pilot's altitude.
         const cam = this.camera.position;
