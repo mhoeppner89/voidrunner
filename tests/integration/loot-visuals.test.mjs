@@ -34,14 +34,14 @@ test('loot appearance uses the best remaining rarity and treats cargo/invalid ra
 });
 test('capital recovery radius does not produce a ship-sized loot crate',()=>{
  const res=createLootVisualResources(),node={radius:35,position:[0,0,0],lootRarity:'rare'},root=createLootVisual(node,res);
- assert.equal(root.children[0].scale.x,2.2);assert.equal(root.userData.lootBodySize,2.2);assert.equal(node.radius,35);
+ assert.deepEqual(root.userData.lootFrame.scale.toArray(),[3,3,3]);assert.equal(root.userData.container,'CargoS');assert.equal(node.radius,35);
  disposeLootVisualResources(res);
 });
-test('recovered wreckage uses the same simple solid box and rarity edges',()=>{
+test('single recovered salvage items use the small shared container and rarity edges',()=>{
  const contents=[{id:'part',kind:'cargo',commodity:'scrap',quantity:1,sourceNodeId:'wreck-piece'}];
  const node=combatWreckNode({id:'wreck-salvage-1',name:'Part',contents,position:[0,0,0],radius:3,systemId:'helios-verge'});
  node.lootRarity='uncommon';const res=createLootVisualResources(),a=createLootVisual(node,res),b=createLootVisual(node,res);
- assert.equal(a.children[0].geometry,res.box);assert.equal(a.children[0].geometry,b.children[0].geometry);
+ assert.equal(a.children[0].geometry,res.boxes.CargoS);assert.equal(a.children[0].geometry,b.children[0].geometry);
  assert.equal(a.userData.lootFrame.material.color.getHexString(),EQUIPMENT_RARITIES.uncommon.color.slice(1));disposeLootVisualResources(res);
 });
 test('collecting the best item changes the actual wreck marker before it disappears when empty',()=>{

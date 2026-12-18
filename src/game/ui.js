@@ -6341,7 +6341,8 @@ export class GameUI {
             Boolean(this.save?.player.raceReturn), getLanguage()];
         if (this.weaponButtonState?.length === state.length && state.every((value, index) => value === this.weaponButtonState[index])) return;
         this.weaponButtonState = state;
-        fire.classList.remove('is-mining', 'is-salvage', 'is-surrendered', 'is-recalling');
+        fire.classList.remove('is-mining', 'is-surrendered', 'is-recalling');
+        fire.classList.toggle('is-salvage', salvage);
         missile.classList.remove('is-scan');
         missile.classList.toggle('is-hidden', salvage);
         missile.classList.toggle('is-mining', mining);
@@ -6357,10 +6358,10 @@ export class GameUI {
             for (const icon of button.querySelectorAll('svg'))
                 icon.classList.toggle('is-hidden', icon.dataset.icon !== name);
         };
-        showIcon(fire, 'fire');
+        showIcon(fire, salvage ? 'salvage' : 'fire');
         showIcon(missile, droneMining ? 'none' : 'missile');
         const fireText = this.el('#touch-drone-label');
-        if (fireText) { fireText.classList.remove('is-hidden'); fireText.textContent = t('FIRE'); }
+        if (fireText) { fireText.classList.remove('is-hidden'); fireText.textContent = salvage ? t('SALVAGE') : t('FIRE'); }
         let utilityText = missile.querySelector('.touch-utility-label');
         if (!utilityText) {
             utilityText = document.createElement('span');
@@ -6393,7 +6394,7 @@ export class GameUI {
         if(this.save?.player.raceReturn){
             showIcon(fire,'brake');if(fireText)fireText.textContent=t('BRAKE');fire.setAttribute('aria-label',t('Brake — hold'));return;
         }
-        fire.setAttribute('aria-label', t('Fire — hold'));
+        fire.setAttribute('aria-label', salvage ? t('Salvage — hold') : t('Fire — hold'));
         missile.setAttribute('aria-label', droneMining ? droneAction?.label ?? droneLabel
                     : launcher
                         ? `${t('Missile')} · ${launcher.name} · ${missileCurrent}/${missileCapacity}`

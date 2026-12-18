@@ -67,9 +67,10 @@ test('install saves the opening room, portraits and the opening 3D hull rather t
  }
 });
 
-test('flight caches the beacon modules and packed model on first use',async()=>{
+test('flight caches the prop modules and packed models on first use',async()=>{
  const w=workerFixture();w.online(true);await w.event('install');
- for (const path of ['./src/game/beacons.js','./src/game/beaconLayout.js','./assets/models/props/beacons.glb.gz']) {
+ for (const path of ['./src/game/beacons.js','./src/game/beaconLayout.js','./assets/models/props/beacons.glb.gz',
+    './src/game/cargoProps.js','./assets/models/props/cargo-salvage.glb.gz']) {
   assert.equal(await w.cache.match(path), undefined);
   w.online(true);await w.fetch(path,'cors');w.online(false);
   assert.equal(await (await w.fetch(path,'cors')).text(),'network asset');

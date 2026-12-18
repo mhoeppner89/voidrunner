@@ -1,7 +1,7 @@
 import {Quaternion,Vector3} from 'three';
 import {t} from './i18n.js';
 import {KEY,SCRIP,SURVEY} from './storyCampaign.js';
-import {highestLootRarity} from './lootVisuals.js';
+import {highestLootRarity,containerSize} from './lootVisuals.js';
 import {capitalHull} from './capitalHulls.js';
 import {registerInventoryDefinitions,refreshInventoryProjection} from './equipmentInventory.js';
 import {LAUNCHERS, weaponForOutfit} from './weapons.js';
@@ -81,12 +81,22 @@ export function equipCapitalLoot(session,ship){
  }
  for(const baseId of ['sustained-reactor',...(mounts.length?[]:['shield-mk2','engine-mk2','engine-mk2','pulse-cannon'])])ship.equipmentRecords.push({item:createEquipmentRecord(baseId),key:'utility',index:-1});
 }
+// Derived from the current manifest, never persisted or rolled separately.
+function cargoUnits(contents) {
+ let units=0;
+ for(const entry of contents)
+  if(entry.kind==='cargo' && Object.hasOwn(COMMODITIES,entry.commodity))units+=entry.quantity;
+ return units;
+}
 export function combatWreckNode(wreck, distress){
  const flightRecorder = wreck.contents.some(entry => entry.tutorialRecorder) ||
   (distress?.variant === 'recorder' && distress.id === wreck.distressEventId);
  for(const entry of wreck.contents)if(entry.item)registerInventoryDefinitions({items:{[entry.item.id]:entry.item}});
  const count=wreck.contents.reduce((n,e)=>n+(e.quantity??1),0);
- return {id:wreck.id,flightRecorder,name:wreck.name,position:wreck.position,blast:wreck.blast,rotation:[0,0,0],radius:wreck.radius,shape:0,salvage:'scrap',remaining:count,scanned:wreck.scanned??false,combatLoot:true,prize:wreck.prize===true,locked:Boolean(wreck.locked),derelict:wreck.derelict,sensorRange:wreck.sensorRange,lootRarity:highestLootRarity(wreck.contents),systemId:wreck.systemId,instanceId:wreck.instanceId};
+ const trade=wreck.id?.startsWith('wreck-jettison-') || wreck.distressEventId && !wreck.derelict && wreck.id?.startsWith('wreck-distress-');
+ const commodity=trade ? wreck.contents[0]?.commodity : undefined;
+ const container=containerSize(cargoUnits(wreck.contents),!!commodity);
+ return {id:wreck.id,flightRecorder,container,commodity,name:wreck.name,position:wreck.position,blast:wreck.blast,rotation:[0,0,0],radius:wreck.radius,shape:0,salvage:'scrap',remaining:count,scanned:wreck.scanned??false,combatLoot:true,prize:wreck.prize===true,locked:Boolean(wreck.locked),derelict:wreck.derelict,sensorRange:wreck.sensorRange,lootRarity:highestLootRarity(wreck.contents),systemId:wreck.systemId,instanceId:wreck.instanceId};
 }
 const DROP_LABELS={rare:'RARE DROP',epic:'EPIC DROP',named:'LEGENDARY DROP'};
 export function announceWreckDrop(session,wreck,node){
@@ -304,6 +314,7 @@ function transferWreckEntry(session,wreck,entryId,bulk){
   session.recordClaimSalvage?.(entry.sourceNodeId,result.amount??1,entry.sourceClaimId);
  if(entry.kind!=='cargo'||entry.quantity<=0)wreck.contents.splice(index,1);
  node.lootRarity=highestLootRarity(wreck.contents);
+ node.container=containerSize(cargoUnits(wreck.contents),!!node.commodity);
  if(!DROP_LABELS[node.lootRarity])delete node.lootPulseUntil;
  node.remaining=wreck.contents.reduce((n,e)=>n+(e.quantity??1),0);session._statsDirty=true;
  if(!node.remaining&&!wreck.derelict){delete session.save.world.combatWrecks[wreck.id];session.wreckNodes.splice(session.wreckNodes.indexOf(node),1);session.renderer?.removeCombatLootNode?.(node.id);if(session.save.player.currentTargetId===node.id)session.save.player.currentTargetId=undefined;}

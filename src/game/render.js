@@ -14,7 +14,8 @@ import {createAsteroidFragmentMaterials, ASTEROID_FINISH_PALETTES,configureAster
 import {PickupFx,createEscapePod,posePod} from './pickupFx.js';
 import {PASSIVE_MARKER, syncSurveyMarkers} from './surveyMarkers.js';
 import {POD_BURN} from './pickupLaunch.js';
-import {poseLoot,createLootVisualResources,createLootVisual,setLootVisualRarity,disposeLootVisualResources,pulseLootBeams} from './lootVisuals.js';
+import {CargoProps,CargoInstances,SALVAGE_MODELS,mineralVein,oreModel} from './cargoProps.js';
+import {poseLoot,pickupContainer,createLootVisualResources,createLootVisual,setLootVisualRarity,disposeLootVisualResources,pulseLootBeams} from './lootVisuals.js';
 import {FLEET_EQUIPMENT,equipmentHullId,droneDock} from './fleetEquipmentData.js';
 import {applyCustomShipPaint,hasCustomPaintSurface} from './customShipPaint.js';
 import {editablePaint} from './paintDesign.js';
@@ -72,7 +73,7 @@ import { createChartedBody,prepareChartedSurface,createRingPlane,createCometTail
 import { LOCATIONS, SUN_POSITION, JUMP_POINT_ACTIVATION_RADIUS, sunPositionForSystem } from './data.js';
 import { createVoxelShipModel, paletteForFaction, shipVariantForRole } from './voxelModels.js';
 import { clamp, seededRandom } from './random.js';
-import { GRAVEYARD_MODEL_COLLIDERS, GRAVEYARD_MODEL_WRECKS, getAsteroidBaseMeshes, getGraveyardGeometry, getWreckNodeGeometry, getDamagedWreckNodeGeometry, salvageImpactFace, wreckNodeVisualScale } from './worldData.js';
+import { GRAVEYARD_MODEL_COLLIDERS, GRAVEYARD_MODEL_WRECKS, getAsteroidBaseMeshes, getGraveyardGeometry, getWreckNodeGeometry, getDamagedWreckNodeGeometry, salvageImpactFace, salvageShape, recorderMount, wreckNodeVisualScale } from './worldData.js';
 import {fieldModelURL,fetchModelBytes,modelNetworkBusy} from './modelDelivery.js';
 import { decodeModelImage,loadGlb,loadModelAtlas,modelLoaderBusy } from './glbLoader.js';
 import { paintShipMaterial, shipPaintFrames } from './shipLivery.js';
@@ -553,6 +554,9 @@ export class SpaceRenderer {
         this.createAsteroids();
         yield;
         this.createGraveyard();
+        this.cargoProps = new CargoProps(this.renderer);
+        this.dropInstances = new CargoInstances(this.scene,this.cargoProps);
+        this.pickupInstances = new CargoInstances(this.dynamicRoot,this.cargoProps);
         this.createWreckNodes();
         yield;
         this.createHyperdriveFx();
@@ -2786,73 +2790,22 @@ export class SpaceRenderer {
     }
     createWreckNodes() {
         this.tmpWreckColor ??= new THREE.Color();
-        // Salvage nodes are solid chunks of the wreck, not wireframe markers: a
-        // handful of irregular geometries and a value tint read as debris worth
-        // extracting rather than "yellow lines forming a shape".
-        // Brighter base + stronger accent so the panel/dirt detail actually
-        // reads on a small chunk instead of collapsing into a flat dark blob.
-        // The material color stays a light value tint (it multiplies the map),
-        // which keeps the detail visible rather than crushing it into shadow.
-        const scrapMap = this.createPixelPanelTexture('wreck-node-scrap', 0x5c6a70, 0xa8b4ba, 'metal', 96);
-        scrapMap.repeat.set(2.2, 2.2);
-        const rustMap = this.createPixelPanelTexture('wreck-node-rust', 0x5c4638, 0xc48152, 'rust', 96);
-        rustMap.repeat.set(2.2, 2.2);
-        const geometries = [0, 1, 2, 3].map((shape) => getWreckNodeGeometry(shape));
-        // Two value-tinted materials instead of one per chunk: tech wrecks
-        // (arms/electronics) get the warm rust look, bulk wrecks (scrap/
-        // machinery) the cool scrap grey. Sharing materials keeps 64 nodes
-        // from becoming 64 state changes per frame.
-        const techMaterial = new THREE.MeshStandardMaterial({
-            color: 0xffe2a8,
-            map: rustMap,
-            roughness: 0.84,
-            metalness: 0.42,
-            flatShading: true,
-            bumpMap: rustMap,
-            bumpScale: 1.05,
-            emissive: 0x000000,
-            emissiveIntensity: 0,
-            side: THREE.DoubleSide,
-        });
-        const bulkMaterial = new THREE.MeshStandardMaterial({
-            color: 0xd4dce0,
-            map: scrapMap,
-            roughness: 0.84,
-            metalness: 0.6,
-            flatShading: true,
-            bumpMap: scrapMap,
-            bumpScale: 0.9,
-            emissive: 0x000000,
-            emissiveIntensity: 0,
-            side: THREE.DoubleSide,
-        });
-        const materialFor = (node) => (node.salvage === 'arms' || node.salvage === 'electronics' ? techMaterial : bulkMaterial);
         const groups = new Map();
-        this.wreckNodes.forEach((node, nodeIndex) => {
-            if(node.combatLoot){this.addCombatLootNode(node);return;}
-            const geometryIndex = node.shape % geometries.length;
-            const tier = materialFor(node) === techMaterial ? 'tech' : 'bulk';
-            const key = `${geometryIndex}:${tier}:${node.instanceId ?? "mourning-line"}`;
+        this.wreckNodes.forEach((node,nodeIndex) => {
+            if (node.combatLoot) { this.addCombatLootNode(node); return; }
+            const shape = salvageShape(node), instanceId = node.instanceId ?? 'mourning-line';
+            const key = shape + ':' + instanceId;
             const entries = groups.get(key) ?? [];
-            entries.push({
-                node,
-                nodeIndex,
-                rotation: node.rotation,
-            });
-            groups.set(key, entries);
+            entries.push({node,nodeIndex,shape,rotation:node.rotation,scale:wreckNodeVisualScale(node)});
+            groups.set(key,entries);
         });
-        // Wreck chunks share four geometries and two value-tinted materials.
-        // Keeping them as one instanced batch per combination removes dozens of
-        // draw calls without changing their shapes or scan targets.
-        const damagedMaterials={tech:techMaterial.clone(),bulk:bulkMaterial.clone()};
-        if (this.isIOS) for (const material of [techMaterial, bulkMaterial, ...Object.values(damagedMaterials)]) resolvedRockBump(material);
-        damagedMaterials.tech.vertexColors=true;damagedMaterials.bulk.vertexColors=true;
+        const scrap = new THREE.MeshStandardMaterial({color:0x887567,metalness:.4,roughness:.82});
         const plateShape=new THREE.Shape();
         plateShape.moveTo(-.26,-.16);plateShape.lineTo(.08,-.24);plateShape.lineTo(.27,-.06);
         plateShape.lineTo(.17,.20);plateShape.lineTo(-.12,.23);plateShape.lineTo(-.28,.04);plateShape.closePath();
         const loosePlate=new THREE.ExtrudeGeometry(plateShape,{depth:.055,bevelEnabled:false});
         groups.forEach((entries, key) => {
-            const [geometryIndex, tier] = key.split(':');
+            const shape = entries[0].shape;
             const instanceId=entries[0].node.instanceId ?? 'mourning-line';
             const root=this.instanceRoots.get(instanceId);
             const variants = [];
@@ -2862,7 +2815,8 @@ export class SpaceRenderer {
             }
           for(const face of [-1,0,1,2,3,4,5]){
             const damaged=face>=0;
-            const mesh = new THREE.InstancedMesh(damaged?getDamagedWreckNodeGeometry(Number(geometryIndex),face):geometries[Number(geometryIndex)], damaged?damagedMaterials[tier]:(tier === 'tech' ? techMaterial : bulkMaterial), entries.length);
+            const proxy = damaged ? getDamagedWreckNodeGeometry(shape,face) : getWreckNodeGeometry(shape);
+            const mesh = new THREE.InstancedMesh(proxy,scrap,entries.length);
             mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(entries.length * 3), 3).setUsage(THREE.DynamicDrawUsage);
             mesh.matrixAutoUpdate = false; // Instance transforms carry the motion.
             mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -2873,16 +2827,22 @@ export class SpaceRenderer {
             root?.add(mesh);
             let plate;
             if(damaged){
-                plate=new THREE.InstancedMesh(loosePlate,tier==='tech'?techMaterial:bulkMaterial,entries.length);
+                plate=new THREE.InstancedMesh(loosePlate,scrap,entries.length);
                 plate.matrixAutoUpdate = false;
                 plate.instanceMatrix.setUsage(THREE.DynamicDrawUsage);plate.frustumCulled=false;
                 plate.name='opened-wreck-loose-plate';root?.add(plate);
             }
-            const batch = { mesh, entries: [], damaged, face, plate, instanceId };
+            const batch = { mesh, entries: [], damaged, face, plate, instanceId, kind:SALVAGE_MODELS[shape] };
             variants.push(batch); // intact, then the six possible impact faces
             this.wreckBatches.push(batch);
             if(!damaged)entries.forEach((entry) => this.wreckNodeMeshes.set(entry.node.id, mesh));
           }
+        });
+        this.cargoProps?.ready.then(() => {
+            if (this.disposed) return;
+            for (const batch of this.wreckBatches) {
+                if (!batch.damaged || batch.mesh.count) this.cargoProps.fitWreck(batch);
+            }
         });
         this.updateWreckNodeInstances();
     }
@@ -2942,6 +2902,7 @@ export class SpaceRenderer {
         if(this.derelictCollisionObstacles?.delete(id))this.staticObstacleRevision=(this.staticObstacleRevision??0)+1;
     }
     updateCombatLootNodes() {
+        this.dropInstances?.begin();
         for(const mesh of this.combatLootMeshes?.values()??[]){const node=mesh.userData.lootNode;
             const dx=node.position[0]-this.camera.position.x,dy=node.position[1]-this.camera.position.y,dz=node.position[2]-this.camera.position.z;
             mesh.visible=node.remaining>0&&node.systemId===this.systemId&&dx*dx+dy*dy+dz*dz<WRECK_RENDER_DISTANCE_SQ;
@@ -2951,8 +2912,10 @@ export class SpaceRenderer {
                 if (node.flightRecorder) continue;
                 if(mesh.userData.lootRarity!==(node.lootRarity??'common'))setLootVisualRarity(mesh,this.combatLootResources,node.lootRarity);
                 if(!node.derelict)poseLoot(mesh,this.skyTime??0,node.blast,true);
+                this.dropInstances?.submit(mesh,mesh.userData.container,mesh.userData.ink);
             }
         }
+        this.dropInstances?.end();
     }
     setRecorderNode(node) {
         if (this.recorderNode === node) return;
@@ -2963,8 +2926,6 @@ export class SpaceRenderer {
                 this.instanceRoots.get('mourning-line').add(this.recorderMesh);
             }
             this.tagTargetable(this.recorderMesh,'wreck',node.id);
-            this.recorderMesh.position.fromArray(node.position);
-            this.recorderMesh.rotation.set(...node.rotation);
         }
         this.updateWreckNodeInstances();
     }
@@ -2980,12 +2941,12 @@ export class SpaceRenderer {
             const node = entry.node;
             const dx = node.position[0] - cam.x, dy = node.position[1] - cam.y, dz = node.position[2] - cam.z;
             if (dx * dx + dy * dy + dz * dz > WRECK_RENDER_DISTANCE_SQ && node.id !== this.selectedWreckId) continue;
-            if (node === this.recorderNode) {
-                this.recorderMesh.visible = true;
-                continue;
-            }
+            const mounted = node === this.recorderNode;
+            if (mounted) this.recorderMesh.visible = true;
             const damaged = Boolean(node.salvageDamaged || node.remaining <= 0);
             const batch = entry.variants[damaged ? 1 + salvageImpactFace(node) : 0];
+            if (this.cargoProps?.paint && batch.mesh.material !== this.cargoProps.paint)
+                this.cargoProps.fitWreck(batch);
             const index = batch.nextCount++;
             const reassigned = batch.entries[index] !== entry;
             if (reassigned) {
@@ -3004,30 +2965,36 @@ export class SpaceRenderer {
             if (dt > 0) {
                 entry.rotation[0] += dt * .22;
                 entry.rotation[1] -= dt * .17;
-            } else if (!colorChanged) continue;
+            } else if (!colorChanged && !mounted) continue;
 
-            const scale = wreckNodeVisualScale(node)*(1-THREE.MathUtils.smoothstep(dx*dx+dy*dy+dz*dz,34000**2,WRECK_RENDER_DISTANCE_SQ));
+            const scale = entry.scale*(1-THREE.MathUtils.smoothstep(dx*dx+dy*dy+dz*dz,34000**2,WRECK_RENDER_DISTANCE_SQ));
             this.tmpPosition.fromArray(node.position);
             this.tmpEuler.set(...entry.rotation);
             this.tmpQuaternion.setFromEuler(this.tmpEuler);
             this.tmpScale.setScalar(scale);
             this.tmpMatrix.compose(this.tmpPosition, this.tmpQuaternion, this.tmpScale);
             batch.mesh.setMatrixAt(index, this.tmpMatrix);
+            if (mounted) {
+                this.recorderMesh.quaternion.copy(this.tmpQuaternion);
+                this.recorderMesh.position.set(0,0,recorderMount(node)).applyQuaternion(this.tmpQuaternion).add(this.tmpPosition);
+            }
             if (batch.plate) {
                 const platePosition = this.tmpWreckPlatePosition ??= new THREE.Vector3();
                 const plateRotation = this.tmpWreckPlateRotation ??= new THREE.Quaternion();
                 const plateTilt = this.tmpWreckPlateTilt ??= new THREE.Quaternion().setFromEuler(new THREE.Euler(.28, -.22, .36));
+                // Saves store impact points in the original placement envelope.
+                const envelope = node.radius*1.6;
                 const local = node.salvageImpactLocal;
                 if (local) {
                     const normal = this.tmpWreckPlateNormal ??= new THREE.Vector3();
                     normal.fromArray(local).normalize();
-                    platePosition.fromArray(local).addScaledVector(normal, .10).multiplyScalar(scale).applyQuaternion(this.tmpQuaternion).add(this.tmpPosition);
+                    platePosition.fromArray(local).multiplyScalar(envelope).addScaledVector(normal, .2).applyQuaternion(this.tmpQuaternion).add(this.tmpPosition);
                     plateRotation.setFromUnitVectors(this.tmpWreckPlateAxis ??= new THREE.Vector3(0, 0, 1), normal).premultiply(this.tmpQuaternion).multiply(plateTilt);
                 } else {
-                    platePosition.set(.5, .22, .18).multiplyScalar(scale).applyQuaternion(this.tmpQuaternion).add(this.tmpPosition);
+                    platePosition.set(.5, .22, .18).multiplyScalar(envelope).applyQuaternion(this.tmpQuaternion).add(this.tmpPosition);
                     plateRotation.copy(this.tmpQuaternion).multiply(plateTilt);
                 }
-                this.tmpMatrix.compose(platePosition, plateRotation, this.tmpScale);
+                this.tmpMatrix.compose(platePosition, plateRotation, this.tmpScale.setScalar(3*scale));
                 batch.plate.setMatrixAt(index, this.tmpMatrix);
             }
             batch.matrixStart = Math.min(batch.matrixStart, index * 16);
@@ -4394,6 +4361,7 @@ export class SpaceRenderer {
     }
     syncPickups(pickups, store, alpha = 0) {
         let smoke;
+        this.pickupInstances?.begin();
         const revision = ++this.pickupSyncRevision;
         let liveCount = 0;
         const pos = store.pos;
@@ -4402,7 +4370,8 @@ export class SpaceRenderer {
             if(pickup.launch?.age<0)return;
             let mesh = this.pickupMeshes.get(pickup.slot);
             if (mesh?.userData.syncRevision !== revision) liveCount++;
-            if (mesh && mesh.userData.pickupSource !== pickup.source) {
+            if (mesh && (mesh.userData.pickupSource !== pickup.source ||
+                mesh.userData.targetId !== pickup.id && mesh.userData.lootBody)) {
                 this.dynamicRoot.remove(mesh);
                 this.disposeObject(mesh);
                 this.pickupMeshes.delete(pickup.slot);
@@ -4415,11 +4384,14 @@ export class SpaceRenderer {
                     this.readyPod=undefined;
                 } else if(pickup.source==='mining'){
                     group=new THREE.Group();
-                    group.add(new THREE.Mesh(new THREE.DodecahedronGeometry(.62,0),new THREE.MeshStandardMaterial({color:0xd7c07a,roughness:.55,metalness:.45})));
+                    const resources=this.combatLootResources??=createLootVisualResources();
+                    group.add(new THREE.Mesh(resources.rock,resources.stone));
                 }else{
                     this.combatLootResources??=createLootVisualResources();
                     const marked=pickup.source==='jettison';
-                    group=createLootVisual({radius:marked?2.2:1,prize:marked,position:[0,0,0],lootRarity:'common'},this.combatLootResources);
+                    const container=pickupContainer(pickup);
+                    const commodity=marked || pickup.source==='combat' && container==='CargoL' ? pickup.commodity : undefined;
+                    group=createLootVisual({container,commodity,prize:marked,position:[0,0,0],lootRarity:'common'},this.combatLootResources);
                 }
                 mesh = group;
                 // The group carries its target identity so a raycast hit walks
@@ -4428,6 +4400,10 @@ export class SpaceRenderer {
                 group.userData.pickupSource = pickup.source;
                 this.dynamicRoot.add(mesh);
                 this.pickupMeshes.set(pickup.slot, mesh);
+            }
+            if (pickup.source==='mining' && mesh.userData.targetId!==pickup.id) {
+                mesh.userData.container=oreModel(pickup.id);
+                mesh.userData.ink=mineralVein(pickup.commodity);
             }
             mesh.userData.targetId = pickup.id;
             const i = pickup.slot * 3;
@@ -4446,9 +4422,13 @@ export class SpaceRenderer {
                     smoke.begin(0,this.camera,this.sunDirection);
                 }
                 posePod(mesh,pickup,time,this.camera,smoke);
-            } else if(mesh.userData.lootBody)poseLoot(mesh,time,pickup.launch);
-            else mesh.rotation.set(time*.055,time*.085,time*.025);
+            } else {
+                if(mesh.userData.lootBody)poseLoot(mesh,time,pickup.launch);
+                else mesh.rotation.set(time*.055,time*.085,time*.025);
+                this.pickupInstances?.submit(mesh,mesh.userData.container,mesh.userData.ink);
+            }
         });
+        this.pickupInstances?.end();
         smoke?.end();
         if (this.pickupMeshes.size === liveCount) return;
         for (const [key, mesh] of this.pickupMeshes) {
@@ -6507,6 +6487,7 @@ export class SpaceRenderer {
         this.pendingWorldVisualDt = 0;
         if (dt <= 0) return;
         this.beacons?.update(this.skyTime,dt);
+        if (this.cargoProps) this.cargoProps.time.value=this.skyTime;
         if(this.activeInstanceId==='pale-rings' && this.paleDrifters) {
             const {entries,mesh,location}=this.paleDrifters;
             for(let i=0;i<entries.length;i++) {
@@ -6811,12 +6792,14 @@ export class SpaceRenderer {
         const pickupFx=this.preparePickupFx();
         this.combatLootResources??=createLootVisualResources();
         root.add(createLootVisual({radius:1,position:[0,0,0],lootRarity:'rare'},this.combatLootResources));
-        // Both the career buffer draw and every Arena batch visit this root.
-        // Use the actual first pod and the released crate paint. The active
-        // canopy plates stay in their pool while the hidden draw binds them.
-        const crate=createLootVisual({radius:1,position:[0,0,0],lootRarity:'common'},this.combatLootResources);
-        crate.userData.lootBody.material=this.combatLootResources.released;
-        root.add(crate);
+        // Submit the same instanced enamel program used by drops and wrecks
+        // in the hidden flight draw. Keep one representative for both modes.
+        this.cargoProps?.ready.then(() => {
+            if (this.disposed || this.combatWarmupRoot!==root || !this.cargoProps.paint) return;
+            const crate=new THREE.InstancedMesh(this.cargoProps.geometry.get('CargoS'),this.cargoProps.paint,1);
+            crate.setColorAt(0,new THREE.Color(0));
+            root.add(crate);
+        });
         this.readyPod=createEscapePod(this.laserFx);
         this.shipDamageFx ??= new ShipDamageFx(this.scene,{phone:this.touchDevice||this.isIOS});
         root.add(this.readyPod,createShipDamageWarmup(this.shipDamageFx),createCapitalEngineExhaust('caravan'));
@@ -7691,7 +7674,7 @@ export class SpaceRenderer {
             // Stations and parked hulls can finish loading after the primitive
             // scene. Include them before compiling, not on the first flyby.
             const encounterAssets = wait(Promise.race([
-                Promise.allSettled([layouts,nearby,this.galacticBandReady, this.stationLodLoad, ...(this.stationModelLoads?.values() ?? []), ...(this.glbShipLoading?.values() ?? [])]),
+                Promise.allSettled([layouts,nearby,this.cargoProps?.ready,this.galacticBandReady, this.stationLodLoad, ...(this.stationModelLoads?.values() ?? []), ...(this.glbShipLoading?.values() ?? [])]),
                 new Promise(resolve => { timeoutId = setTimeout(resolve, assetTimeoutMs); }),
             ]));
             // Build flight effects and request the drone models while nearby
@@ -8204,6 +8187,7 @@ export class SpaceRenderer {
     disposeResources() {
         this.clearEffects();
         this.beacons?.dispose();
+        this.cargoProps?.dispose();
         if(this.pickupFx){
             this.pickupFx.root.removeFromParent();
             this.disposeObject(this.pickupFx.root);

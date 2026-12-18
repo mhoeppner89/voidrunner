@@ -2655,6 +2655,11 @@ html[lang="de"] .comms-bar.story::after {
 #game-shell .screen-target-contents.is-hidden { display:none; }
 #game-shell .screen-target-contents b { color:var(--void-gold); }
 #game-shell .screen-target-contents span { color:#8fd1c1; font-size:.82em; }
+@media (max-height:520px) {
+  #game-shell .screen-target-contents {
+    padding-block:1px; gap:1px; font-size:clamp(9px,2.4vh,12px);
+  }
+}
 
 /* A locked ship the sensors can no longer resolve: the readout flashes the
    CONTACT LOST state in warning amber instead of pretending the picture is

@@ -135,9 +135,8 @@ const pointInWreckInterior = (wreck, local, reach = 0) => {
 };
 const graveyardWreckInteriorAt = (local, reach = 0) => GRAVEYARD_MODEL_WRECKS.find((wreck) => pointInWreckInterior(wreck, local, reach))?.id;
 
-// The four salvage-node geometries are fixed and their exact bounding radii
-// are the only collision detail needed for deterministic placement. These
-// values match the vertices used by worldData.getWreckNodeGeometry().
+// Keep the original four clearance envelopes so a seed places each wreck
+// at its saved position. Flight fits the three salvage hulls within them.
 const WRECK_NODE_GEOMETRY_RADII = [
     1.0000000091763788, // IcosahedronGeometry(1, 1)
     0.9999999820517685, // DodecahedronGeometry(1, 0)
