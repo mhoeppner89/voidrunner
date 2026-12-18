@@ -64,8 +64,10 @@ import {CRUCIBLE} from './locations/crucibleLayout.js';
 import {createCrucible} from './locations/crucibleView.js';
 import { DRYDOCK } from './locations/drydockLayout.js';
 import { createDockMesh } from './locations/drydock.js';
+import {BeaconModels} from './beacons.js';
+import {beaconKind} from './beaconLayout.js';
 import { siteFixtureMesh } from './marchSiteFixtures.js';
-import { createChartedBody,prepareChartedSurface,createRingPlane,createCometTail,createServiceBeacon,createSurfacePort,createTransferFixtures,batchTransferFixtures } from './marchScenery.js';
+import { createChartedBody,prepareChartedSurface,createRingPlane,createCometTail,createSurfacePort,createTransferFixtures,batchTransferFixtures } from './marchScenery.js';
 import { LOCATIONS, SUN_POSITION, JUMP_POINT_ACTIVATION_RADIUS, sunPositionForSystem } from './data.js';
 import { createVoxelShipModel, paletteForFaction, shipVariantForRole } from './voxelModels.js';
 import { clamp, seededRandom } from './random.js';
@@ -1543,6 +1545,10 @@ export class SpaceRenderer {
             this.createGenericLocation(id);
         }
     }
+    beaconModel(kind, location, owner) {
+        this.beacons ??= new BeaconModels(this.renderer);
+        return this.beacons.create(kind, location, owner);
+    }
     createGenericLocation(id) {
         const location = LOCATIONS[id];
         if (!location)
@@ -1557,7 +1563,7 @@ export class SpaceRenderer {
             this.crucibleView=createCrucible(group,this.touchDevice || this.sceneQuality==='low');
         }
         else if (location.surfaceHostId) {
-            group.add(createSurfacePort(location, LOCATIONS[location.surfaceHostId]));
+            group.add(createSurfacePort(location, LOCATIONS[location.surfaceHostId]), this.beaconModel('Nav',location,group));
         }
         else if (id === DRYDOCK) {
             const dock = createDockMesh(this.touchDevice);
@@ -1569,7 +1575,7 @@ export class SpaceRenderer {
             if(id==='sidereal:the-veil'){
                 this.veil=createVeil(this.touchDevice);
                 group.add(this.veil.userData.beacon,this.veil);
-            }else group.add(createServiceBeacon(id==='meridian:old-relay'));
+            }else group.add(this.beaconModel(beaconKind(id), location, group));
             const fixtures=siteFixtureMesh(id);
             if (fixtures) group.add(fixtures);
         }
@@ -2875,8 +2881,14 @@ export class SpaceRenderer {
     }
     addCombatLootNode(node) {
         this.combatLootMeshes??=new Map();if(this.combatLootMeshes.has(node.id))return;
-        this.combatLootResources??=createLootVisualResources();
-        const mesh=createLootVisual(node,this.combatLootResources);
+        let mesh;
+        if (node.flightRecorder) {
+            mesh = this.beaconModel('Recorder');
+            mesh.userData.lootNode = node;
+        } else {
+            this.combatLootResources??=createLootVisualResources();
+            mesh=createLootVisual(node,this.combatLootResources);
+        }
         this.tagTargetable(mesh,'wreck',node.id);this.scene.add(mesh);this.combatLootMeshes.set(node.id,mesh);
     }
     updateExplorationDerelict(mesh,node,visible){
@@ -2929,10 +2941,25 @@ export class SpaceRenderer {
             this.updateExplorationDerelict(mesh,node,node.systemId===this.systemId&&dx*dx+dy*dy+dz*dz<WRECK_RENDER_DISTANCE_SQ);
             if(mesh.visible){
                 mesh.position.fromArray(node.position);
+                if (node.flightRecorder) continue;
                 if(mesh.userData.lootRarity!==(node.lootRarity??'common'))setLootVisualRarity(mesh,this.combatLootResources,node.lootRarity);
                 if(!node.derelict)poseLoot(mesh,this.skyTime??0,node.blast,true);
             }
         }
+    }
+    setRecorderNode(node) {
+        if (this.recorderNode === node) return;
+        this.recorderNode = node;
+        if (node) {
+            if (!this.recorderMesh) {
+                this.recorderMesh = this.beaconModel('Recorder');
+                this.instanceRoots.get('mourning-line').add(this.recorderMesh);
+            }
+            this.tagTargetable(this.recorderMesh,'wreck',node.id);
+            this.recorderMesh.position.fromArray(node.position);
+            this.recorderMesh.rotation.set(...node.rotation);
+        }
+        this.updateWreckNodeInstances();
     }
     updateWreckNodeInstances(dt = 0) {
         const cam = this.camera.position;
@@ -2941,10 +2968,15 @@ export class SpaceRenderer {
             batch.matrixStart = batch.colorStart = Infinity;
             batch.matrixEnd = batch.colorEnd = 0;
         }
+        if (this.recorderMesh) this.recorderMesh.visible = false;
         for (const entry of this.wreckRenderEntries) {
             const node = entry.node;
             const dx = node.position[0] - cam.x, dy = node.position[1] - cam.y, dz = node.position[2] - cam.z;
             if (dx * dx + dy * dy + dz * dz > WRECK_RENDER_DISTANCE_SQ && node.id !== this.selectedWreckId) continue;
+            if (node === this.recorderNode) {
+                this.recorderMesh.visible = true;
+                continue;
+            }
             const damaged = Boolean(node.salvageDamaged || node.remaining <= 0);
             const batch = entry.variants[damaged ? 1 + salvageImpactFace(node) : 0];
             const index = batch.nextCount++;
@@ -5609,6 +5641,7 @@ export class SpaceRenderer {
                 targets.push(mesh);
         }
         if (this.activeInstanceId === 'mourning-line' || this.activeInstanceId===CRUCIBLE) {
+            if (this.recorderMesh?.visible && this.activeInstanceId === 'mourning-line') targets.push(this.recorderMesh);
             for (const { mesh, instanceId } of this.wreckBatches) if (mesh.visible && instanceId === this.activeInstanceId) targets.push(mesh);
         }
         targets.push(...[...(this.combatLootMeshes?.values()??[])].filter(m=>m.visible));
@@ -6489,6 +6522,7 @@ export class SpaceRenderer {
         const dt = this.pendingWorldVisualDt ?? 0;
         this.pendingWorldVisualDt = 0;
         if (dt <= 0) return;
+        this.beacons?.update(this.skyTime,dt);
         if(this.activeInstanceId==='pale-rings' && this.paleDrifters) {
             const {entries,mesh,location}=this.paleDrifters;
             for(let i=0;i<entries.length;i++) {
@@ -8186,6 +8220,7 @@ export class SpaceRenderer {
     }
     disposeResources() {
         this.clearEffects();
+        this.beacons?.dispose();
         if(this.pickupFx){
             this.pickupFx.root.removeFromParent();
             this.disposeObject(this.pickupFx.root);

@@ -634,7 +634,12 @@ export const getDamagedWreckNodeGeometry = (shape = 0, face = 0) => {
     }
     return damagedWreckNodeGeometryCache[key];
 };
+let recorderCollider;
 export const wreckNodeCollisionMesh = (node) => {
+    // The mounted recorder replaces one ordinary rotating salvage chunk.
+    // Once released, the remaining salvage uses its original damaged shape.
+    if (node.flightRecorder)
+        return recorderCollider ??= scaledGeometryCollisionMesh(new THREE.BoxGeometry(6,4,4), [1,1,1]);
     const damaged=Boolean(node.salvageDamaged || node.remaining<=0);
     const face=salvageImpactFace(node);
     if(!node._collisionMesh || node._collisionDamaged!==damaged || damaged&&node._collisionFace!==face){

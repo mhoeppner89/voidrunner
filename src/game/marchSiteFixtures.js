@@ -1,5 +1,6 @@
 import * as THREE from '../../vendor/three.module.min.js';
 import { LOCATIONS } from './data.js';
+import {beaconKind, relayAttitude, beaconBoxes} from './beaconLayout.js';
 
 // Positions and dimensions are in flight units relative to the named nav fix.
 // One set of box transforms supplies the instanced scenery and the physics.
@@ -80,7 +81,6 @@ function cargoStand(site, x, y, z, count, finish='cargo') {
 
 // Recorder recovered at the Dovetail salvage approach.
 cradle('dovetail:foundry-recorder',33,-3,-21,58,true);
-add('dovetail:foundry-recorder','enamel',[35,9,-29],[7,4,7],[.16,-.1,0]);
 
 for (let i=0;i<2;i++) frame('meridian:inspection-lane',-60+i*115,5,-150+i*325,128,88);
 for (let i=0;i<3;i++) {
@@ -139,8 +139,6 @@ for(let i=0;i<5;i++){
     if(i%2===0)add(site,'salvage',[-6+i*6,-17,z],[8,46,14],[0,0,-.13]);
 }
 for(let i=0;i<3;i++)frame('harrowbank:dead-straight',0,0,(i-1)*210,96,72,'oxide');
-add('harrowbank:instrument-pod','cargo',[22,12,-9],[22,14,28],[.22,.3,.41]);
-for(const sign of [-1,1])add('harrowbank:instrument-pod','mirror',[22+sign*16,12,-9],[13,2,21],[.22,.3,.41]);
 for(let i=0;i<2;i++)for(const side of [-1,1]){
     const x=side*130, z=(i-.5)*80;
     add('braidwater:transfer-plane','frame',[x,-23,z],[79,5,53]);
@@ -169,9 +167,6 @@ dish('parallax:aster-baseline',60,19,55,-.64);
 for(let i=0;i<3;i++)add('parallax:skein-reflector','mirror',[59,32,55+i*14],[52,25,3],[0,-.8,.08*i]);
 const vernier='sidereal:vernier-range';
 for(let i=0;i<4;i++)add(vernier,'blueLamp',[-65+i*34,12+i*6,(i-1.5)*95],[6,7,6]);
-dish('sidereal:timing-buoy-one',25,0,17,.27);dish('sidereal:timing-buoy-two',-26,4,13,-.71);
-add('sidereal:failed-clock','cargo',[25,8,15],[17,9,16],[.17,.44,.28]);
-add('sidereal:failed-clock','enamel',[27,8,24],[6,7,2],[.17,.44,.28]);
 for(let i=0;i<3;i++)dish('longwatch:cusp-receiver',-88+31*i,14,-99+i*97,.13);
 for(let i=0;i<3;i++) {
     const a=i*Math.PI*2/3;
@@ -179,8 +174,6 @@ for(let i=0;i<3;i++) {
     add('tripoint:receiving-arms','enamel',[Math.sin(a)*179,38,Math.cos(a)*179],[24,8,9],[0,a,0]);
 }
 dish('triskel:petrel-plumes',86,7,-70,.7);
-add('triskel:sample-buoy','cargo',[27,-4,-13],[12,19,13],[.15,.32,.3]);
-add('triskel:sample-buoy','mirror',[27,12,-13],[21,3,12],[.15,.32,.3]);
 for(let i=0;i<3;i++) {
     frame('lazaret:vented-arms',-110,23,(i-1)*88,63,78,'mirror');
     add('lazaret:vented-arms','enamel',[-142,50,(i-1)*88],[19,5,9]);
@@ -218,7 +211,6 @@ for(let i=0;i<3;i++){
 frame('ironlock:truce-gap',93,22,-87,76,46,'mirror');
 frame('ironlock:truce-gap',-141,63,95,58,46,'oxide');
 cradle('ironlock:distress-pod',29,11,27,30,false);
-add('ironlock:distress-pod','salvage',[29,14,27],[15,12,24],[.16,.31,.09]);
 for(const side of [-1,1])dish('sable-cut:the-fork',side*153,side*41,side*108,side*.73);
 cradle('hushstep:work-deadwater-service-drift',-106,23,-79,115,true);
 dish('hushstep:passive-marker',19,4,-23,.39);
@@ -234,6 +226,23 @@ for (const [id, parts] of Object.entries(sites)) {
         const [qx,qy,qz,qw]=new THREE.Quaternion().setFromEuler(new THREE.Euler(...tilt)).toArray();
         solids.push({id:id+'-fixture-'+index,x,y,z,radius,losRadius:radius,collisionRadius:radius,maxReach:radius,shape:'box',box:{hx,hy,hz,qx,qy,qz,qw}});
     });
+}
+// These sites already had solid mission hardware alongside the old post.
+// The lock now sits on the hardware. Cradles and traffic retain their own
+// colliders. Plain navigation marks and the chapter relay stay intangible.
+for (const id of ['sidereal:timing-buoy-one','sidereal:timing-buoy-two','sidereal:failed-clock',
+    'triskel:sample-buoy','harrowbank:instrument-pod','ironlock:distress-pod','dovetail:foundry-recorder']) {
+    const site = LOCATIONS[id], kind = beaconKind(id);
+    const attitude = (kind === 'Relay' && relayAttitude(site)) || new THREE.Quaternion();
+    const solids = obstacles[site.systemId] ??= [];
+    for (const [index,[cx,cy,cz,w,h,d,pitch=0]] of beaconBoxes(kind).entries()) {
+        const q = attitude.clone().multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),pitch));
+        const center = new THREE.Vector3(cx,cy,cz).applyQuaternion(attitude).add(new THREE.Vector3(...site.position));
+        const radius = Math.hypot(w,h,d)/2;
+        solids.push({id:id+'-hardware-'+index, x:center.x,y:center.y,z:center.z,
+            radius,losRadius:radius,collisionRadius:radius,maxReach:radius,shape:'box',
+            box:{hx:w/2,hy:h/2,hz:d/2,qx:q.x,qy:q.y,qz:q.z,qw:q.w}});
+    }
 }
 const empty=[];
 export function marchSiteObstacles(systemId) {

@@ -1,6 +1,8 @@
 import {Vector3} from 'three';
 import {FIELD, fixtures, mines, driftStart, drifters, lanes} from './minefieldLayout.js';
 import {LOCATIONS} from '../data.js';
+import {PICKET_LOCKER} from './minefieldSalvage.js';
+import {beaconBoxes} from '../beaconLayout.js';
 import {closestHullPoint} from '../weaponFlight.js';
 
 const radius=120, cell=180, chainRange=145;
@@ -59,8 +61,12 @@ export function createMinefield(s) {
     }
     if(saved)delete saved.awayAt;
     for(const [i,f] of fixtures.entries()){
-        const [x,y,z]=offset(f.local),[hx,hy,hz]=f.size.map(n=>n/2),r=Math.hypot(hx,hy,hz);
-        obstacles.push({id:i===2?'wardline:picket-recorder':'ward-fixture-'+i,x,y,z,radius:r,losRadius:r,shape:'box',box:{hx,hy,hz,qw:1,qx:0,qy:0,qz:0}});
+        // Picket Nine's recovery point is six units above the old bridge box.
+        const locker=i===2;
+        const [x,y,z]=locker?LOCATIONS[PICKET_LOCKER].position:offset(f.local);
+        const [w,h,d]=locker?beaconBoxes('Pod')[0].slice(3):f.size;
+        const hx=w/2,hy=h/2,hz=d/2,r=Math.hypot(hx,hy,hz);
+        obstacles.push({id:locker?PICKET_LOCKER:'ward-fixture-'+i,x,y,z,radius:r,losRadius:r,shape:'box',box:{hx,hy,hz,qw:1,qx:0,qy:0,qz:0}});
     }
     return field;
 }

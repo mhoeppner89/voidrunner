@@ -1200,7 +1200,7 @@ export const DistressMethods = {
             contents,
         };
         this.save.world.combatWrecks[id] = record;
-        const node = combatWreckNode(record);
+        const node = combatWreckNode(record, active);
         if (this.wreckNodes && !this.wreckNodes.some(entry => entry.id === id)) this.wreckNodes.push(node);
         this.renderer?.addCombatLootNode?.(node);
         this.renderer?.preloadGlbShips?.([record.derelict], {encounter:true});

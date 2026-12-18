@@ -109,7 +109,7 @@ async function packageRuntime(output) {
     }
     await packWrecks(output);
     await verifyWrecks(output);
-    for (const category of ['ships','capital'])
+    for (const category of ['ships','capital','props'])
         execFileSync('python3',['tools/assets/pack-hull-textures.py',join(output,'assets/models',category),category],{stdio:'inherit'});
     if (process.env.VR_KTX2_HULLS === '1') {
         execFileSync('python3',['tools/assets/pack-hull-ktx2.py',join(output,'assets/models/ships')],{stdio:'inherit'});

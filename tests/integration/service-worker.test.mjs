@@ -67,6 +67,15 @@ test('install saves the opening room, portraits and the opening 3D hull rather t
  }
 });
 
+test('flight caches the beacon modules and packed model on first use',async()=>{
+ const w=workerFixture();w.online(true);await w.event('install');
+ for (const path of ['./src/game/beacons.js','./src/game/beaconLayout.js','./assets/models/props/beacons.glb.gz']) {
+  assert.equal(await w.cache.match(path), undefined);
+  w.online(true);await w.fetch(path,'cors');w.online(false);
+  assert.equal(await (await w.fetch(path,'cors')).text(),'network asset');
+ }
+});
+
 test('an HTML fallback cannot poison precached opening artwork during install',async()=>{
  const w=workerFixture();w.online(true);w.contentType('text/html');await w.event('install');
  assert.equal(await w.cache.match('./art/portraits/simplified/rin-vek-hd-v1.webp'),undefined);

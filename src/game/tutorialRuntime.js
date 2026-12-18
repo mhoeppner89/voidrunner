@@ -387,6 +387,14 @@ export const TutorialRuntimeMethods={
         if(offer)Object.assign(offer,terms);
         else offers.unshift({id:TUTORIAL_MINING_CONTRACT_ID,tutorial:true,kind:'mining',title:t('Vesper starter mining claim'),issuer:'Vesper Mining Cooperative',origin:'vesper',destination:'vesper',claimName:t('Rin’s training deposit'),mined:0,deposit:0,deadline:null,status:'offered',guild:'mining',guildRep:6,faction:'independents',...terms});
     },
+    setTutorialRecorder(node) {
+        if (this.tutorialRecorder === node) return;
+        if (this.tutorialRecorder) this.tutorialRecorder.flightRecorder = false;
+        this.tutorialRecorder = node;
+        if (node) node.flightRecorder = true;
+        this.renderer?.setRecorderNode?.(node);
+        this.obstacleGridBuiltAt = -Infinity;
+    },
     ensureTutorialFieldTarget(){
         const q=getTutorialQuest(this.save);if(!isTutorialActive(this.save)||!this.renderer||this.save.player.systemId!=='helios-verge')return;
         if(q.stepId==='mine-shardbelt'){
@@ -398,7 +406,7 @@ export const TutorialRuntimeMethods={
             if(q.flags.blackBoxDropId&&!this.save.world.combatWrecks?.[q.flags.blackBoxDropId])delete q.flags.blackBoxDropId;
             let node=this.wreckNodes.find(n=>n.id===q.flags.blackBoxTargetId);
             node??=this.wreckNodes.find(n=>n.zone==='frigate-alpha'&&!n.insideWreckId&&n.remaining>0)??this.wreckNodes.find(n=>n.zone==='frigate-alpha');
-            if(node){q.flags.blackBoxTargetId=node.id;if(node.remaining<=0){node.remaining=1;this.save.world.depletedWrecks[node.id]=1;}this.selectTarget('wreck',node.id,'tutorial');}return node;
+            if(node){this.setTutorialRecorder(node);q.flags.blackBoxTargetId=node.id;if(node.remaining<=0){node.remaining=1;this.save.world.depletedWrecks[node.id]=1;}this.selectTarget('wreck',node.id,'tutorial');}return node;
         }
         const marker=this.tutorialFieldTarget();if(marker){if(this.tutorialMaySelectTarget())this.applyTarget(marker);this.renderer.setMissionMarker?.(marker);}return marker;
     },
@@ -445,6 +453,7 @@ export const TutorialRuntimeMethods={
     applyTutorialTransition(result){
         const q=getTutorialQuest(this.save),s=result.stepId;
         this.lastTutorialHint=undefined;this.tutorialNudge=undefined;this.tutorialGuidanceAt=0;this.ui.setTutorialHint?.();
+        if (this.tutorialRecorder && s !== 'salvage-black-box') this.setTutorialRecorder();
         if(result.skipped)return;
         this.voice?.step(s);
         if(['fit-upgrade','fit-pdc'].includes(s))this.ensureTutorialEquipment();

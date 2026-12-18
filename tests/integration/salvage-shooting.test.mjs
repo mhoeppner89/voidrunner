@@ -40,11 +40,14 @@ test('actual projectile impacts release cargo; misses and enemy weapons do not',
  assert.ok(node.remaining<start);assert.equal(Object.keys(save.world.combatWrecks).length,1);
 });
 test('flight recorder waits for cargo pickup and its drop survives reload',()=>{
- const {session:s,save,quest,node}=setup('salvage-black-box');quest.flags.blackBoxTargetId=node.id;fireBeam(s);
+ const {session:s,save,quest,node}=setup('salvage-black-box');quest.flags.blackBoxTargetId=node.id;
+ s.ensureTutorialFieldTarget();
+ assert.deepEqual([...wreckNodeCollisionMesh(node).halfExtents],[3,2,2]);
+ fireBeam(s);assert.equal(node.flightRecorder,false);
  assert.equal(quest.stepId,'salvage-black-box');const id=quest.flags.blackBoxDropId,drop=save.world.combatWrecks[id];assert.ok(drop);assert.equal(drop.contents[0].tutorialRecorder,true);
  const loaded=hydrateSave(JSON.parse(JSON.stringify(save))),restored=tutorialFixture('salvage-black-box',loaded);restored.save.player.dockedAt=undefined;restored.session.activeInstanceId='mourning-line';
  restored.session.wreckNodes.push(combatWreckNode(loaded.world.combatWrecks[id]));
- restored.session.ensureTutorialFieldTarget();assert.equal(restored.quest.flags.blackBoxDropId,id);
+ assert.equal(restored.session.ensureTutorialFieldTarget().flightRecorder,true);assert.equal(restored.quest.flags.blackBoxDropId,id);
  restored.save.player.position.splice(0,3,...drop.position);assert.equal(recoverWreckEntry(restored.session,id,drop.contents[0].id).ok,true);
  assert.equal(restored.quest.stepId,'black-box-fight');assert.ok(restored.save.player.sealedCargo.some(c=>c.missionId==='tutorial-black-box'));
 });

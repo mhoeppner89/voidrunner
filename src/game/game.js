@@ -1326,7 +1326,7 @@ export class GameSession extends FieldCollision {
         this.wreckNodes = generateWreckNodes(save.world.seed, save.world.depletedWrecks, save.world.scannedNodes);
         this.wreckNodes.push(crucibleSalvage(save.world.depletedWrecks,save.world.scannedNodes));
         for(const node of this.wreckNodes){const point=save.world.salvageImpactFaces?.[node.id];if(Array.isArray(point)&&point.length===3&&point.every(Number.isFinite)&&Math.hypot(...point)<3)node.salvageImpactLocal=point;}
-        if(!save.arena)for(const wreck of Object.values(save.world.combatWrecks??{}))if(wreck.contents?.length||wreck.derelict)this.wreckNodes.push(combatWreckNode(wreck));
+        if(!save.arena)for(const wreck of Object.values(save.world.combatWrecks??{}))if(wreck.contents?.length||wreck.derelict)this.wreckNodes.push(combatWreckNode(wreck,save.world.distress?.active));
         this.input = new InputManager(ui.root);
         this.haptics = new Haptics(() => this.save.settings.vibration, () => this.input.usingGamepad ? connectedGamepad(this.input.gamepadIndex) : undefined);
         this.input.haptics = this.haptics;
@@ -6457,7 +6457,7 @@ export class GameSession extends FieldCollision {
             this.save.world.combatWrecks??={};this.save.world.combatWrecks[id]=drop;
             const live=combatWreckNode(drop);this.wreckNodes.push(live);this.renderer.addCombatLootNode?.(live);
             node.remaining=Math.max(0,node.remaining-1);this.save.world.depletedWrecks[node.id]=node.remaining;
-            if(entry.tutorialRecorder){quest.flags.blackBoxDropId=id;if(this.tutorialMaySelectTarget())this.applyTarget({kind:'wreck',id,position,name:t('BLACK BOX SIGNAL')});break;}
+            if(entry.tutorialRecorder){this.setTutorialRecorder();quest.flags.blackBoxDropId=id;if(this.tutorialMaySelectTarget())this.applyTarget({kind:'wreck',id,position,name:t('BLACK BOX SIGNAL')});break;}
         }
         this.extractionCarry.set(node.id,Math.min(accumulated,threshold-.001));
         if(released){
@@ -14998,6 +14998,7 @@ export class GameSession extends FieldCollision {
                     if (!clear) continue;
                     position.fromArray(node.position).addScaledVector(direction, distance);
                     setFlag(this.save, getTutorialQuest(this.save).id, 'blackBoxTargetId', node.id);
+                    this.setTutorialRecorder(node);
                     this.selectTarget('wreck', node.id, 'tutorial');
                     return true;
                 }

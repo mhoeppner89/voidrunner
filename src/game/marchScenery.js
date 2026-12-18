@@ -330,7 +330,7 @@ export function createSurfacePort(location, host) {
     radial.normalize();
     root.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),radial);
     root.position.copy(radial).multiplyScalar(2-altitude);
-    group.add(root,createServiceBeacon());
+    group.add(root);
     block(root,steel,[112,3,80],[0,-2,0]);
     for(const x of [-48,48])for(const z of [-31,31]){
         block(root,paint,[3,11,3],[x,4,z]);block(root,light,[4,1.8,4],[x,10,z]);
@@ -338,23 +338,6 @@ export function createSurfacePort(location, host) {
     for(const x of [-24,24])block(root,paint,[25,5,2],[x,.4,-15]);
     block(root,paint,[18,12,16],[42,5,0]);block(root,steel,[13,5,14],[42,13,0]);
     return group;
-}
-
-export function createServiceBeacon(relay=false) {
-    if(relay){
-        const body=new THREE.Group(),shell=paintedMetal(0x303943),rim=paintedMetal(0x997957);
-        block(body,shell,[5,8,5],[0,0,0]);
-        for(const y of [-3,3])block(body,rim,[5.4,.4,5.4],[0,y,0]);
-        const dish=new THREE.Mesh(new THREE.CylinderGeometry(4,1,1.8,12),shell);
-        dish.position.y=5;body.add(dish);
-        block(body,rim,[.28,3,.28],[0,6,0]);
-        block(body,new THREE.MeshBasicMaterial({color:0xb15b28}),[.8,.7,.8],[0,7.5,0]);
-        return body;
-    }
-    const beacon=new THREE.Group(), metal=paintedMetal(0xa28c6b);
-    block(beacon,metal,[6,14,6],[0,0,0]);
-    const lamp=new THREE.Mesh(new THREE.OctahedronGeometry(4),new THREE.MeshBasicMaterial({color:0xffcd72,fog:false}));
-    lamp.position.y=10;beacon.add(lamp);return beacon;
 }
 
 // Free-standing transfer rigs use flight units. The working face stops short
