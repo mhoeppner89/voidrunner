@@ -87,8 +87,17 @@ for (const body of MARCH_BODIES) {
     };
 }
 
-// Offset from the port's host body, in thousands of units. A surface port is
-// a small, separately targetable atmospheric entry above the actual globe.
+// Vesper and Azure give clearance at about 30% of the planet radius.
+// Measure that same distance from a surface pad. Even at ground level this
+// covers only a 17° cap, keeping the two Siltbank approaches (63° apart) separate.
+export function surfacePad(host, offset) {
+    const length = Math.hypot(...offset);
+    const surfaceNormal = offset.map(n => n / length);
+    const position = host.position.map((n,i) => n + host.radius * surfaceNormal[i]);
+    return {surfaceHostId:host.id, surfaceNormal, position, dockRadius:Math.round(host.radius * .30)};
+}
+
+// Offsets in thousands of units. Surface entries specify a bearing only.
 const portOffsets = {
     'tideglass-cooperative': [0, 7.2, 0],
     'weir-exchange': [12, 15, -11],
@@ -184,14 +193,15 @@ for (const port of MARCH_PORTS) {
     locations[id] = {
         ...metadata, id, systemId:port.systemId, name:branchNames[port.id] ?? port.name,
         shortName:port.name.split(' ')[0].toUpperCase(), kind:surface ? 'planet' : 'station',
-        position:offset(host.position, portOffsets[port.id]), radius, dockRadius:surface ? 680 : radius + 650,
+        radius,
         major:true, faction:port.factionId, guilds:garrison ? ['bounty'] : port.systemId === 'dovetail' ? ['salvage','merchant'] : ['merchant'],
         accent, secondary, description:port.placement.description, economy,
         marketBias:Object.fromEntries(Object.entries(economy).map(([commodity, multiplier]) => [commodity,Math.round((1 - multiplier) * 70)])),
         services:{repair:true, ordnance:true, market:true, missions:true, outfitting:yard || garrison, shipyard:yard, bar:!!contact},
         shipsForSale:yard ? ['prospector','mule'] : [], people:contact ? [{...contact, dockRegular:true}] : [],
-        ...(surface ? {surfaceHostId:host.id, dockArt:port.visual.sourceLocationId}
-            : {stationTemplate:family, stationLayout:variant, dockArt:dockInteriors[family]}),
+        ...(surface ? {...surfacePad(host,portOffsets[port.id]), dockArt:port.visual.sourceLocationId}
+            : {position:offset(host.position,portOffsets[port.id]), dockRadius:radius + 650,
+                stationTemplate:family, stationLayout:variant, dockArt:dockInteriors[family]}),
     };
 }
 

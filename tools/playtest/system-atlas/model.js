@@ -1,4 +1,4 @@
-import {locationCharted, locationTargetable} from '../../../src/game/locationTargets.js';
+import {isSurfaceHost, locationCharted, locationTargetable} from '../../../src/game/locationTargets.js';
 import {groupSize} from '../../../src/game/warrantPlan.js';
 import {SYSTEMS, JUMP_ROUTES, GALAXY_SECTORS, routeAvailable, planRoute, LOCATIONS as CHART} from '../../../src/game/galaxy.js';
 import {LOCATIONS, SHIPS, dockLocationIdsForSystem, locationIdsForSystem, hyperdriveArrivalRadius, locationCollisionRadius} from '../../../src/game/data.js';
@@ -127,7 +127,15 @@ export function buildAtlas(save = {world:{},activeMissions:[]}) {
             if(scheduled && !unique.has(key)) {pockets.push({position:pos,radius:STAGING_RANGE});unique.add(key);}
             if(c.watch||c.reverse) continue;
             const next=calls.find(n=>n.service===c.service&&!n.reverse&&n.index===c.index+1);
-            if(next?.berth) lanes.push({service:c.service.id,a:pos,b:next.berth.gate??next.berth.position,from:c.id,to:next.id});
+            if(!next?.berth) continue;
+            // A surface shuttle climbs straight out before the onward leg.
+            // A direct line between the pad and a gate can cut through the moon.
+            const path = [pos];
+            if(c.berth.surfacePad) path.push(sailingApproach(c).exit);
+            if(next.berth.surfacePad) path.push(sailingApproach(next).exit);
+            path.push(next.berth.gate??next.berth.position);
+            for(let i=1;i<path.length;i++)
+                lanes.push({service:c.service.id,a:path[i-1],b:path[i],from:c.id,to:next.id});
         }
         const patrols=MARCH_TRAFFIC_SYSTEMS[id].patrols.map(w=>{
             const c=calls.find(c=>c.watch===w), path=c?.berth && sailingApproach(c);
@@ -139,7 +147,7 @@ export function buildAtlas(save = {world:{},activeMissions:[]}) {
         const expected=scheduledShips+amb.expected+legacy.length*STATION_TRAFFIC_TARGET;
         const boundary=hull(locations.map(l=>[l.position[0],l.position[2]]));
         const area=Math.abs(boundary.reduce((n,[x,z],i)=>{const b=boundary[(i+1)%boundary.length];return n+x*b[1]-z*b[0];},0))/2;
-        const planets=locations.filter(l=>l.kind==='planet'&&(l.bodyKind||l.dockRadius));
+        const planets=locations.filter(l=>l.kind==='planet'&&!l.surfaceHostId&&(l.bodyKind||l.dockRadius));
         const origins=[...ports.map(p=>({...p,position:getTransferApproach(p,'cargo',30)?.position??p.position})),...gates];
         for(const gate of gates) {
             if (!routes.some(r=>r.endpoints[id]===gate.id)) flag(id,'Unpaired gate',gate.name+' has no chart endpoint');
@@ -152,10 +160,12 @@ export function buildAtlas(save = {world:{},activeMissions:[]}) {
             }
         }
         for(const l of locations) {
+            if (isSurfaceHost(l)) continue;
             const arrival=hyperdriveArrivalRadius(l);
             for(const p of planets) if(p!==l) {
                 const d=Math.hypot(...delta(l.position,p.position));
-                const nearest=l.kind==='jump-point'?Math.hypot(...delta(offset(l.position,l.position,arrival/(Math.hypot(...l.position)||1)),p.position)):Math.abs(d-arrival-8);
+                const nearest=l.surfaceArrival ? Math.hypot(...delta(l.surfaceArrival,p.position))
+                    : l.kind==='jump-point'?Math.hypot(...delta(offset(l.position,l.position,arrival/(Math.hypot(...l.position)||1)),p.position)):Math.abs(d-arrival-8);
                 if(nearest<locationCollisionRadius(p)) flag(id,'Arrival intersects clearance',l.name+' / '+p.name);
             }
         }

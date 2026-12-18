@@ -16,11 +16,11 @@ The probe starts a fresh, non-tutorial career with seed 718 at each observation 
 
 ## Reading the map
 
-The inventory separates targets, dim scenery and hidden passages for a fresh free-flight career. Only targets have arrival shells. Scenery stays available for inspection in the atlas. A live job can temporarily make it selectable in flight.
+The inventory separates targets, dim scenery and hidden passages for a fresh free-flight career. Selecting an inhabited globe targets one of its surface pads. The pad owns the arrival point. Scenery stays available for inspection in the atlas. A live job can temporarily make it selectable in flight.
 
 ## Reading the estimates
 
-- Local axes and radii use HUD kilometres. The map projects X and Z at equal scale. Navigation, staging and clearance checks retain altitude. The arrivals layer shows nominal drop shells and fixed gate approach points. Field terrain and final clearance correction can change a drop.
+- Local axes and radii use HUD kilometres. The map projects X and Z at equal scale. Navigation, staging and clearance checks retain altitude. The arrivals layer shows nominal drop shells and fixed approach points for gates and surface pads. Field terrain and final clearance correction can change a drop.
 - Scheduled lines connect real transfer berths and gate calls. In 49 of the current 50 systems, the simulation stages short approaches and departures near eligible stops. Helios Verge has an authored freight timetable and uses legacy port traffic in flight. Sailings count both directions of bidirectional services and departures of round trips.
 - Expected ships estimates the population if each eligible stop were observed. It sums call frequency × nominal seconds at the stop × formation size, including duty cycles for escorts and patrols. It adds the legacy port targets and one calm, fully exposed open-space encounter stream. The ambient scenario assumes 60 seconds of residence because the simulation retires ships by distance, combat and docking. Rates include civilian attacks, raiders, eligible capital ships and convoy escorts. Local caps, berth queues, player proximity, ongoing encounters and recovery change how many actually spawn. The estimate excludes mission-specific and distress-event rosters.
 - Density divides that estimate by the convex hull of all navigation points in the X/Z plane. The longest gap is the longest uninterrupted stretch outside staging pockets on a planet-clear straight leg between ports or gates. It measures scheduled and port coverage. The pilot can also roll an ambient encounter along that stretch.

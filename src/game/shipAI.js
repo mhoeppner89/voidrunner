@@ -24,6 +24,7 @@ import { stationApproach, reserveStationDock, updateStationDock } from './statio
 // aiRng/proxRng combat streams, so headless combat probes stay byte-identical.
 import { COMMODITIES, LOCATIONS, activityLocationIdsForSystem, dockLocationIdsForSystem, marketLocationIdsForSystem } from './data.js';
 import { tickMarchTraffic } from './marchTraffic.js';
+import { getTransferApproach, settleOnPad } from './transferBerths.js';
 import { deliverCargo } from './economy.js';
 import { pick, randomBetween, seededRandom } from './random.js';
 import { interruptFieldTactic, releaseUnavailablePilot, flyFieldTactic, tryFieldAmbush } from './combatTactics.js';
@@ -99,7 +100,9 @@ const staleAt = (ship) => !ship.destination || dist2(ship.position, ship.destina
 // The per-ship route stream, keyed exactly like the old travel-AI re-roll so
 // each bucket is deterministic and the stream never touches aiRng/proxRng.
 const routeRng = (ship, session) => seededRandom(`${session.save.world.seed}:route:${ship.id}:${Math.floor(ship.lifetime / 20)}`);
-const dockPoint = (session, dock, rng) => stationApproach(dock) ?? [
+const dockPoint = (ship, session, dock, rng) => LOCATIONS[dock].surfaceHostId
+    ? getTransferApproach(LOCATIONS[dock], 'pad', 2 * session.npcHullExtents(ship)[2]).position
+    : stationApproach(dock) ?? [
     LOCATIONS[dock].position[0] + randomBetween(rng, -30, 30),
     LOCATIONS[dock].position[1] + randomBetween(rng, -20, 20),
     LOCATIONS[dock].position[2] + randomBetween(rng, -30, 30),
@@ -202,7 +205,7 @@ const createSalvageTask = (ship, session) => {
 // station traffic rolls a dark hold (see updateStationTraffic).
 export const createSmuggleTask = (ship, session, port) => {
     const task = { kind: 'smuggle', port, phase: 'leg', dwellUntil: 0, dwellPoint: undefined };
-    ship.destination = dockPoint(session, port, routeRng(ship, session));
+    ship.destination = dockPoint(ship, session, port, routeRng(ship, session));
     return task;
 };
 
@@ -456,7 +459,8 @@ const legTick = (ship, session, task, nextLeg) => {
         }
         if(!ship.stationDockCompleted)return;
     }
-    if (ship.stationDockCompleted || staleAt(ship)) {
+    const surface = LOCATIONS[task.port]?.surfaceHostId;
+    if (ship.stationDockCompleted || (surface ? settleOnPad(ship,ship.destination) : staleAt(ship))) {
         delete ship.stationDockCompleted;
         task.phase = 'dwell';
         task.dwellUntil = approach ? time : time + 4 + routeRng(ship, session)() * 6;
@@ -484,7 +488,7 @@ const nextTradeLeg = (ship, session, task) => {
     if (!dock)
         dock = randomDock(rng, session);
     task.port = dock;
-    return dockPoint(session, dock, rng);
+    return dockPoint(ship, session, dock, rng);
 };
 const nextSmuggleLeg = (ship, session, task) => {
     const rng = routeRng(ship, session);
@@ -492,7 +496,7 @@ const nextSmuggleLeg = (ship, session, task) => {
     const ports = activeDocks(session).filter((id) => id !== 'rook' && id !== task.port);
     const dock = pick(rng, ports);
     task.port = dock;
-    return dockPoint(session, dock, rng);
+    return dockPoint(ship, session, dock, rng);
 };
 // A patrol walks its seeded lane around Rook, pausing briefly at each
 // checkpoint so the sweep reads as a station beat, not a continuous orbit.
@@ -589,7 +593,7 @@ const huntTick = (ship, session, task) => {
     if (ship.standingDown && !ship.hostile) {
         if (staleAt(ship)) {
             const rng = routeRng(ship, session);
-            ship.destination = dockPoint(session, randomDock(rng, session), rng);
+            ship.destination = dockPoint(ship, session, randomDock(rng, session), rng);
         }
         return;
     }

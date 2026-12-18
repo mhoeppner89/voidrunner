@@ -905,7 +905,6 @@ const FIELD_ARRIVAL_MARGIN = -60;
 export const JUMP_POINT_ACTIVATION_RADIUS = 1000;
 export const hyperdriveArrivalRadius = (location) => {
     if(location.kind==='waypoint')return 500;
-    if (location.surfaceHostId) return location.dockRadius + 150;
     if (location.kind === 'field' || location.kind === 'graveyard' || location.kind === 'rings')
         return location.radius + FIELD_ARRIVAL_MARGIN;
     if (location.kind === 'jump-point')
@@ -919,6 +918,12 @@ export const hyperdriveArrivalRadius = (location) => {
         return location.dockRadius ? location.dockRadius + 900 : location.radius + 7000;
     return location.radius + 2000;
 };
+// A pad has a single drop point. Use it for both the obstruction test and
+// the actual flight, including approaches from behind the planet's limb.
+for (const site of Object.values(LOCATIONS)) {
+    if (site.surfaceNormal) site.surfaceArrival = site.position.map((n,i) =>
+        n + site.surfaceNormal[i] * (hyperdriveArrivalRadius(site) + 8));
+}
 export const spawnClearance = (location) => {
     // Ships must spawn well clear of the body and its landing zone.
     if (location.kind === 'field' || location.kind === 'graveyard' || location.kind === 'rings')
@@ -954,4 +959,6 @@ export const commodityIds = Object.keys(COMMODITIES);
 export const equipmentIds = Object.keys(EQUIPMENT);
 export const locationByDockId = (id) => LOCATIONS[id];
 
-export const locationCollisionRadius = location => location.kind === 'planet' ? location.radius + 2 : location.radius * 0.72;
+// The host supplies the globe. A pad is a point on it, never a second planet.
+export const locationCollisionRadius = location => location.surfaceHostId ? 0
+    : location.kind === 'planet' ? location.radius + 2 : location.radius * 0.72;

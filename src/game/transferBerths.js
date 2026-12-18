@@ -5,6 +5,13 @@ import { stationRotatePoint, stationYaw } from './stationOrientation.js';
 // These are exterior service approaches. A station keeps its player pad and
 // each cargo class has its own lane, above the station's horizontal hangars.
 const serviceBearing = {utility: -1.25, cargo: -.18, tanker: 1.05, passenger: 2.25, capital: -2.58, pad: 0};
+// Complete the last half unit on the deck before unloading or turning away.
+export function settleOnPad(ship, point) {
+    if (!point || Math.hypot(ship.position[0]-point[0],ship.position[1]-point[1],ship.position[2]-point[2]) > .5) return false;
+    for (let i=0;i<3;i++) ship.position[i] = point[i];
+    ship.velocity.fill(0);
+    return true;
+}
 const unit = vector => {
     const length = Math.hypot(...vector) || 1;
     return vector.map(value => value / length);
@@ -30,19 +37,23 @@ export function getTransferApproach(location, berthClass, hullLength = 0) {
     if (!location || !(berthClass in serviceBearing)) return undefined;
     const bearing = serviceBearing[berthClass] + stationYaw(location.id);
     const cliffTransfer = location.id === 'blackglass' && berthClass !== 'pad';
-    const host = LOCATIONS[location.surfaceHostId] ?? location;
     if (location.kind === 'planet' || cliffTransfer) {
-        const normal = cliffTransfer ? stationRotatePoint(location.id,[0,0,1]) : location.surfaceHostId
-            ? unit(location.position.map((value, axis) => value - host.position[axis]))
-            : [0, 1, 0];
+        const normal = cliffTransfer ? stationRotatePoint(location.id,[0,0,1]) : location.surfaceNormal ?? [0, 1, 0];
+        // Small transports descend directly to the real pad. Keep the centre
+        // of the landed hull above the deck, including room for its turn.
+        if (location.surfaceHostId && berthClass === 'pad')
+            return {position:offset(location.position,normal,hullLength / 2 + 8),fixture:location.position,outward:normal,surfacePad:true};
         // Tangents separate orbital lifts over the same surface site. A remote
         // transfer is high enough for the arriving ship to turn clear of ground.
-        const tangent = Math.abs(normal[1]) > .9 ? [1,0,0] : unit([normal[2],0,-normal[0]]);
+        const tangent = Math.hypot(normal[0],normal[2]) < 1e-8 ? [1,0,0] : unit([normal[2],0,-normal[0]]);
         const cross = [normal[1]*tangent[2]-normal[2]*tangent[1], normal[2]*tangent[0]-normal[0]*tangent[2], normal[0]*tangent[1]-normal[1]*tangent[0]];
         const side = tangent.map((v, i) => v * Math.cos(bearing) + cross[i] * Math.sin(bearing));
         const apron = berthClass === 'pad';
-        const surfaceRadius = location.surfaceHostId ? Math.hypot(...location.position.map((v,i)=>v-host.position[i])) : host.radius;
-        const hub = offset(offset(host.position, normal, surfaceRadius + (apron ? 36 : 900)), side, apron ? 70 : 450);
+        // The lifts sit outside landing clearance and off the radial glide.
+        // Each transfer lane runs farther outward from there.
+        const hub = location.surfaceHostId
+            ? offset(offset(location.position,normal,location.dockRadius + 300),side,900)
+            : offset(offset(location.position,normal,location.radius + (apron ? 36 : 900)),side,apron ? 70 : 450);
         const outward = unit(side.map((v,i) => v + normal[i] * .25));
         return {position: offset(hub, outward, hullLength / 2 + 12), fixture: hub, outward};
     }
